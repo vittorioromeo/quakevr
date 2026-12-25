@@ -42,6 +42,10 @@ Flat-screen or VR: Look at the grunt with a gun in each hand from eight metres, 
 VR: Tear a grunt's arm off and hold it by the upper arm, then by the hand: the elbow bends as the rest hangs, and stops where an elbow does. {tags:vr,enemies} {test:limbrip_grunt}
 VR: Knock the zombie down, then grab an arm of the body on the floor and yank hard: the arm comes off in your hand. Dragging or lifting the body by the arm does not tear it. {tags:vr,enemies} {test:limbrip_zombie}
 VR: Swing the axe through a grunt's arm, leg or neck: what you cut off stays on the edge, an arm or leg hangs from it by its joints, and a hard swing that stops throws it off the axe (one run through by a sword stays on until you pull it off). {tags:vr,enemies,weapons} {test:limb_blade_axe}
+VR: Tear an arm off the Enforcer, pass it from hand to hand and turn it: your palm and fingers lie on the limb the whole time, with no gap and no fingers inside it. It may turn in your fist as you take it. {tags:vr,enemies} {test:limbrip_lineup}
+VR: Pick up the rocks, bricks, torch, armour and crate by any side, corner or end, and look at your hand: your palm rests on the thing and your fingers lie on it, none deep inside. As your hand closes, the thing turns a little to lie flat, with no jump. {tags:vr,physics} {test:grip_touch}
+VR: Hold a rock, a brick or a head in both hands and let go with either one: it stays where it is and settles into the other hand as you move. {tags:vr,physics} {test:grip_touch}
+VR: Hold the large crate by two sides and pull it to your chest: it stops at your body, stays in both hands, and neither hand sinks into it. {tags:vr,physics} {test:grip_touch}
 
 ## Movement and grass
 
@@ -180,13 +184,26 @@ VR: In the Arena Wave Editor (Advanced Settings > Debug > Views), build, save an
 
 # Session: Flat-screen
 
-[7. Starting the game]
+[7. Start here on the flat screen: fixed since your 25 December test]
+
+## Sounds and liquids
+
+Flat-screen or VR: Start the chainsaw, then open and close the menu: its engine is silent in the menu and comes back as you close it. {tags:vr,flatscreen,weapons,audio} {test:tutorial_chainsaw}
+Flat-screen or VR: Let the ogre drill you: in your body its drill sounds like the same motor under load, no longer a low rumble. {tags:vr,flatscreen,enemies,audio} {test:ogre_armed_drill}
+Flat-screen or VR: Pour lava at one spot, let go, then pour at another: only the new spot has a stream, and the first one doesn't come back. {tags:vr,flatscreen,tools} {test:toolgun_lava}
+
+## Menus
+
+Flat-screen: Open the menu, press Ctrl+F and type "smooth turning": Search opens at once and the results follow each letter without a hitch. {tags:flatscreen,menus} {test:hub_campaigns}
+Flat-screen: Hold TAB in any map: the bar under the holsters names the skill (Easy, Normal, Hard or Nightmare) instead of a number. {tags:flatscreen,menus} {test:hub_campaigns}
+
+[8. Starting the game]
 
 Flat-screen or VR: Set Options > Start Game In to Ask Each Time and start ironwail.exe itself, not a shortcut: a page asks "Where do you want to play?", easy to read on the monitor and in the headset. It counts down to VR until you press a key or move the mouse. {tags:vr,flatscreen,menus} {test:start_game_in}
 Flat-screen: Start the game in VR with the headset off: it plays on the flat screen at once, and a page says why VR didn't start. Put the headset on and choose Try VR Again, there or in Options: VR starts. {tags:vr,flatscreen,menus} {test:start_game_in}
 Flat-screen: With Virtual Desktop's Streamer running and the headset not connected, start the game in VR: a page tells you to connect it in Virtual Desktop, and SteamVR stays closed. Close the Streamer too and start again: SteamVR starts by itself, with a panel that Escape stops. {tags:vr,flatscreen,menus} {test:start_game_in}
 
-[8. Hub, arena, effects and recording]
+[9. Hub, arena, effects and recording]
 
 Flat-screen or VR: In the hub, look along the ten campaign stones before the portal: one you don't have has a worn, faint name and a black button; the others are easy to read. {tags:flatscreen,vr,graphics,mods} {test:hub_campaigns}
 Flat-screen or VR: Play three or four Survival Arena waves: the pacing feels right, no hitch as a wave starts, and no grunt stands frozen. {tags:flatscreen,vr,arena,enemies} {test:arena_run}
@@ -194,7 +211,7 @@ Flat-screen or VR: Pour lava with the Toolgun high on a wall: the falling stream
 Flat-screen: Turn on Advanced Settings > Body and Display > Recording (Window View) > Log Highlights: the window flashes white once with a beep. Kill the grunt and press Y (Mark This Moment): nothing shows on the picture. Turn the log off: the newest file in quakevr/highlights has a "mark" row. {tags:flatscreen,recording,menus} {test:flat_trailer_tools}
 Flat-screen: Advanced Settings > Combat > Armed Humanoid Replacements > Loadout Rules opens a window with a tab for each armed enemy. On the Ogre tab, change a rule and watch its sentence and the odds per skill follow; Save keeps it, Revert and Defaults bring the old ones back. {tags:flatscreen,enemies} {test:ogre_loadouts}
 
-[9. Splitscreen and bots]
+[10. Splitscreen and bots]
 
 Flat-screen or VR: Kill the bot with the axe. In split-screen, check that player two stays unharmed. Cut an arm or a leg off the body and look for a bloody stump. Check that the limb stays off the old body after the bot respawns. {tags:flatscreen,vr,multiplayer,body} {test:mp_dm_limb}
 Flat-screen or VR: Take the red armour, die, then put on the green armour after you come back: your old body still wears the red plates. {tags:flatscreen,vr,multiplayer,body} {test:mp_dm_corpse_plates}
@@ -202,7 +219,7 @@ Flat-screen or VR: Fight the axe bot with a sword on Easy: it feels like a begin
 Flat-screen or VR: Let the bot see you, go through the door and round the corner: it comes after you through the door. {tags:flatscreen,vr,multiplayer} {test:mp_dm_door}
 Flat-screen or VR: Ride the lift up and leave your bot teammate below: it waits clear of the shaft, and gets on when the lift is down again. {tags:flatscreen,vr,multiplayer,physics} {test:mp_coop_shaft}
 
-[10. Online: host a game, press Test, then join]
+[11. Online: host a game, press Test, then join]
 
 ## The hub's Next Run panel
 
@@ -231,7 +248,7 @@ Flat-screen or VR: In a friend's co-op game, set Headshot Sound to 0 in your own
 Flat-screen or VR: As a guest with the Toolgun out, look at the host's permanent crate and ladder: each has a gold label. Move the crate with the physgun: its label goes with it. {tags:flatscreen,vr,multiplayer,tools,physics} {test:mp_net_toolgun}
 Flat-screen or VR: As a guest with the Toolgun out, preview a grunt with two different weapons, then spawn it: both hands hold what the preview showed. {tags:flatscreen,vr,multiplayer,tools,enemies} {test:mp_net_toolgun}
 
-[11. Rig Studio and Texture Tweaks]
+[12. Rig Studio and Texture Tweaks]
 
 Flat-screen: In the Rig Studio, pick Saw Swing under Pose and press Play: the armed ogre swings its saw. Drag a hand and the swing changes; Ctrl+Z puts it back. {tags:flatscreen,tools,enemies} {test:ogre_armed_studio}
 
@@ -251,7 +268,7 @@ Flat-screen: In the Rig Studio's Problems, after Scan This Humanoid, press Go on
 
 Flat-screen: In the Texture Tweaks window that opens on a computer's picture, press First Guess (greyed out: Remove All first), close the window with Escape and shoot the computer in front of you: its small screen cracks and goes dark, all of it at once. {tags:flatscreen,tools,graphics} {test:screens_texstudio}
 
-[12. PC installation]
+[13. PC installation]
 
 Flat-screen: Update an older installation with Setup: the desktop and the Start menu have the shortcuts you chose, with no doubles or old names. The desktop's two have a small headset and a small monitor on their icons, like the two buttons on Setup's Play page. {tags:flatscreen,installer} {test:hub_start}
 Flat-screen: Install or update with Setup, then start the game for the first time: the hub's arch already shows the chosen campaign's place. {tags:flatscreen,installer,graphics} {test:hub_arch}
