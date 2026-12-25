@@ -104,7 +104,7 @@ const Rule weaponstudioRules[] = {
     {"w_", Group::Weights, 2},        {"reload_", Group::Reload, 7},
     {"em_", Group::Embedded, 3},      {"embed", Group::Embedded, 0},
     {"bl_", Group::Blade, 3},         {"hol_", Group::Holstered, 4},
-    {"torch_", Group::Flashlight, 6}, {"wpnbtn", Group::Ammo, 0},
+    {"torch_", Group::Flashlight, 6}, {"wpnb", Group::Ammo, 0}, // (wpnbtn: its button, wpnbez_: its bezel)
     {"wpntxt", Group::Ammo, 0},       {"stock_", Group::Stock, 6},
     {"hs", Group::Hotspots, 4},       {"2h_", Group::TwoHanded, 3},
     {"fgr_", Group::Fingers, 4},      {"muzzle_", Group::Muzzle, 7},

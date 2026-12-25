@@ -1274,3 +1274,21 @@ frames over 1 ms in 32 s to none. One destruction run after the changes had a fr
 Tried and taken back: the decals' buffers through the frame's own mapped memory (no gain). **Open**: C9, the wait at the start of the
 headset's drawing (1.4 ms a frame in fight48, found: `GL_BeginRendering`, probably `glWaitSync` after the monitor's present); C4 and C5
 not begun; C2's hand-overs are all needed.
+
+## testclean: the list of known failing tests cleaned up (branch agent/testclean2, 2026-12-25)
+
+`qvr-kit/NEXT_FAILS.md` is sorted now: the game's faults, chance, setup. A row went only after a pass on 6e9be98c4b (one run for a
+steady one, four seeds or runs for one by chance). Each row says whether it was run that day.
+
+Tests whose fault was the test itself:
+
+- **In a lane** (`QVR_LANE`) 24 scripts read the tree's own game folder instead of the lane's; `settings_page_test.py` never runs in
+  one, since run.ps1 puts a lane's config back before every game.
+- **taa_attach, resets** started a Linux build only; they run through the kit's run.sh where there is none.
+- **gles_render**: "drew" is the share of lit pixels, not the mean: e1m1's start is dark, and properly drawn. The 13 calls on the
+  bound path (limit 10) are the game's and still fail.
+- **sndloops**: no rain (its bed is a loop as well). **swingdrawn**: twice the time for a slow swing. **flatads** d: the model FOV
+  is a player's setting, not a tunable. **vr_grass_slide_test**: always run on for its slide (a walk's 200 u/s is under 220).
+- **agrunt_305**: a cell without a disarm gets up to 48 tries, not 16, before it counts as "never".
+- Eight scripts with `tee /dev/stderr` lost their lines under a runner that reads both streams.
+- The game's, small: the Weapon Studio had no group for the ammo screen's bezel (`wpnbez_`); it is under Ammo Screen.
