@@ -716,6 +716,7 @@ struct Clear
     float     front{0.f};                    // its chest's front then, from up about its spine (rad)
     glm::vec3 turnWay{0.f}, turnPole{0.f};   // the arm's pose then, its chest's axes
     int       turnReach{0};
+    float     turnFor{0.f}; // s: turned, and still stuck
     za::U32   turnLook{0u};
 };
 

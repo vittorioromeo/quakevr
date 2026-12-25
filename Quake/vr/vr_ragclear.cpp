@@ -61,6 +61,7 @@ constexpr float stuckOff            = 0.26f; // rad: its best pose this far off 
 constexpr float stuckLine           = 0.5f;  // rad: ... this far, is stuck
 constexpr float heldOff             = 0.35f; // rad: its hand this far off the way it is led to is blocked
 constexpr float turnAfter           = 0.2f;  // ... this much of stuckTime: its body turns
+constexpr float turnGiveUp          = 1.5f;  // s: turned this long and still stuck: another turn is looked for
 constexpr float stuckTime           = 0.5f;  // s: ... for this long: its body helps
 constexpr int   gunAlong            = 7;     // points along the gun
 constexpr int   shotAlong           = 3;     // ... and along the shot before its muzzle
@@ -154,9 +155,8 @@ struct Pose
 struct Judged
 {
     float     cost{1e30f}, off{0.f}, gap{1e30f};
-    glm::vec3 way{0.f};                  // the way as its shoulder's range leaves it
-    glm::quat upper{1.f, 0.f, 0.f, 0.f}; // its upper arm's turn (world)
-    float     met{0.f};                  // the part of its cost that is its gun and arm in its body or the floor
+    glm::vec3 way{0.f}; // the way as its shoulder's range leaves it
+    float     met{0.f}; // the part of its cost that is its gun and arm in its body or the floor
 };
 
 [[nodiscard]] glm::vec3 across(const glm::vec3& v, const glm::vec3& axis)
@@ -202,7 +202,6 @@ struct Judged
     const auto over = [&](const glm::vec3& at) { return k.mid.z + glm::dot(at - k.mid, k.up); };
     Judged     j;
     j.way                = unit(qu * b.v, x.way);
-    j.upper              = qu;
     const glm::vec3 line = qh * s.aim.local;
     const glm::quat turn = qh * k.gunTurn;
     const glm::vec3 mid  = wrist + qh * k.gunOff;
@@ -399,7 +398,7 @@ void follow(glm::vec3& x, glm::vec3& v, const glm::vec3& want, float hz, float d
 
 // Where its whole body should turn to (swivelled on the floor, rolled about its spine) for a pose of its arm that points
 // its gun at you clear of it: some turns looked at a frame, each with a pose, against the one kept. `cost`: its best as it lies.
-void seekTurn(Clear& m, const Scene& now, const Parts& p, const glm::vec3& target, float cost)
+void seekTurn(Clear& m, const Scene& now, const Parts& p, const glm::vec3& target, float cost, float dt)
 {
     const float     most = glm::radians(za::clamp(vr_raggoals_gun_plan_turn.value, 0.f, 180.f));
     const int       ch   = chestOf(p);
@@ -436,6 +435,13 @@ void seekTurn(Clear& m, const Scene& now, const Parts& p, const glm::vec3& targe
     else if (cost < stuckCost)
     {
         return; // (none wanted yet)
+    }
+    m.turnFor = m.turned && m.stuck >= 1.f ? m.turnFor + dt : 0.f;
+    if (m.turnFor > turnGiveUp)
+    {
+        m.turning = m.turned = false; // (it can't get there)
+        m.turnFor            = 0.f;
+        return;
     }
     if (m.turned && best > turnBad && cost < turnBad)
     {
@@ -650,7 +656,7 @@ bool clearArm(State& s, const Parts& p, const Context& c, const glm::vec3& targe
     }
     const bool bad = got.cost > stuckCost || m.off > stuckOff || angle(k.line, unit(target - k.shoulder, k.line)) > stuckLine;
     m.stuck = za::clamp(m.stuck + (bad ? c.dt : -c.dt) / stuckTime, 0.f, 1.f);
-    seekTurn(m, k, p, target, bad ? za::max(got.cost, stuckCost) : got.cost);
+    seekTurn(m, k, p, target, bad ? za::max(got.cost, stuckCost) : got.cost, c.dt);
     const float hz = za::clamp(vr_raggoals_gun_plan_follow.value, 0.1f, 20.f);
     seekVia(m, k, Pose{k.now, elbow, nearest}, Pose{m.way, m.pole, m.reach}, target, c.dt);
     follow(m.hand, m.handVel, m.via ? m.viaWay * reaches[m.viaReach] : m.way * reaches[m.reach], hz, c.dt);
@@ -662,32 +668,6 @@ bool clearArm(State& s, const Parts& p, const Context& c, const glm::vec3& targe
     pole                = unit(across(m.bow, way), m.pole);
     if (vr_debug_ragdoll.value >= 2.f)
     {
-        const glm::quat relNow = glm::inverse(bodyRot(p, k.u)) * bodyRot(p, k.lo);
-        const auto      degs = [](const glm::quat& q) { return glm::degrees(glm::length(ragpose::rotationVector(q))); };
-        const glm::vec3 ePlan = got.upper * (L.pivot - U.pivot), eNow = bodyRot(p, k.u) * (L.pivot - U.pivot);
-        Con_Printf("ragarm: upper %.0f deg off its plan (its bone %.0f), elbow %.0f, floor %.2f m under its shoulder; on",
-                   degs(got.upper * glm::inverse(bodyRot(p, k.u))),
-                   glm::degrees(angle(unit(ePlan, ePlan), unit(eNow, eNow))),
-                   degs(k.bend[static_cast<za::SizeT>(m.reach)].rel * glm::inverse(relNow)),
-                   k.shoulder.z - k.floor);
-        for (const int b : {k.u, k.lo, k.hand})
-        {
-            za::Array<b3ContactData, 8> touch{};
-            const int                   n = b3Body_GetContactData(p.body[b], touch.data(), 8);
-            for (int i = 0; i < n; i++)
-            {
-                const b3ContactData& d  = touch[static_cast<za::SizeT>(i)];
-                const b3BodyId       a1 = b3Shape_GetBody(d.shapeIdA), b1 = b3Shape_GetBody(d.shapeIdB);
-                const b3BodyId       other = B3_ID_EQUALS(a1, p.body[b]) ? b1 : a1;
-                const char*          name  = "world";
-                for (int q = 0; q < p.count; q++)
-                {
-                    name = !cut(p, q) && B3_ID_EQUALS(other, p.body[q]) ? p.rig->bones[q].name : name;
-                }
-                Con_Printf(" %s/%s", p.rig->bones[b].name, name);
-            }
-        }
-        Con_Printf("\n");
         Con_Printf("ragturn: %d stuck %.2f blocked %.2f turn %d %d via %d\n",
                    c.num,
                    m.stuck,
