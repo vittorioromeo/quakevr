@@ -1564,17 +1564,15 @@ void endView(hands::State& s, const entity_s* const weapon[2], const bool mirror
                 r.shapeFrame  = r.frame;
             }
         }
-        // And the prop it holds alone, from the hand as drawn with it (moved by meeting the other's or a wall), at its
-        // place in the hand: held off it by the body it doesn't follow the hand, and a crate on the floor pushed the
-        // hand up for good (weaponShape: 10 units in a second).
+        // And the prop it holds alone, from the hand as drawn with it (moved by meeting the other's, a wall or the body: a
+        // crate on the floor the body held off its place in the hand pushed the hand up for good, 10 units in a second).
         r.prop.clear();
         glm::vec3 propOffset{0.f};
         if (const int prop = s.valid ? held::heldAlone(hand, &propOffset) : 0)
         {
             if (const za::Vector<glm::vec3>* pts = propSamples(prop))
             {
-                const glm::vec3 at        = s.pos[hand] + propOffset + held::bodyShift(hand);
-                const glm::mat4 fromWorld = glm::inverse(handFrame(at, s.visualRot[hand]));
+                const glm::mat4 fromWorld = glm::inverse(handFrame(s.pos[hand] + propOffset, s.visualRot[hand]));
                 for (const glm::vec3& w : *pts)
                 {
                     r.prop.pushBack(glm::vec3{fromWorld * glm::vec4{w, 1.f}});
