@@ -22,7 +22,9 @@
 # Each run ends on its verdict line (-QuitOn); the script ends `attach_test: N passed, M failed`.
 AGENT=${1:?agent}
 source "$(dirname "$0")/qvrtest.sh"
-START="map vrtesthall; god; notarget; developer 1; wait5; setpos 0 300 25 0 90 0; wait5"
+# Open floor for the grunt 54 ahead and beyond: from y 300 he stood in the hall's mantle block (y 352 to 416, 32 high), his
+# chest behind its face, and the VR stab met the block.
+START="map vrtesthall; god; notarget; developer 1; wait5; setpos 0 200 25 0 90 0; wait5"
 FILTER="^attach|2h grip: .* took|rror|^flathud: right hand|^held_report: off"
 vr=$(bash $KIT/run.sh $AGENT -Timeout 300 -Script "vr_debug_2h_grip 1; $START; vr_embed_test 79" -QuitOn "^attach: [0-9]+ passed" -Filter "$FILTER")
 echo "$vr"
