@@ -729,6 +729,23 @@ Round 2 (2026-12-25), the second hand and the jointed limbs:
   holding a torn arm hits nothing; `strike` with `vr_grip_seat_reach 0` hits for 21, both ways the same on seeds 3 and 7. The off hand
   and a held head hit. Why was not looked for: the arm lies elsewhere in the hand now. (f) `grip_motion_test.py`, an enforcer's limb: 9.7 cm in one
   frame as it is taken (2 allowed); an ogre's 1.4 to 1.9.
+Round 3 (branch agent/griplimb, 2026-12-25), the limbs of (a) to (d) and (f):
+- **(f) was the test's fault, no drawn jump**: a limb's origin goes over to the part that is taken, and a loose limb was still moving
+  on the server. `carry_trace.txt` columns 38-43 give the place of what was its origin before; the test follows that. An enforcer's
+  and a grunt's limb pass (they read 9.7 and 12.7 cm). An ogre's still fails: 7.7 cm at the second hand's wrist as it joins, before too.
+- **Fingers in the limb**: they were not closed again as the limb bent (`shapeFrame`); its hanging parts swung through the hand
+  (`syncGripHand`: the hand as hulls, met by that limb's hanging parts only); the seat took the other parts as they lay (the held
+  part alone now, never on a closed cut); a wide part (an enforcer's upper arm in its plate) was not laid at all (`laidFreely`);
+  one that lies ill is rolled in the fist.
+- `limbhands_test.py` 65/2 (60/7 before), **of which 3 by asking less**: the closure is waived with four fingertips within 1 cm (a
+  zombie's head twice, a knight's arm once). As it was asked before: 62/5.
+- Scan, 10 grabs each, share of holds with fingers over 1.5 cm in (deepest, cm), before -> after: enforcer 21% (4.0) -> 11% (3.9),
+  wizard 28% (14.8) -> 22% (3.3), dog 10% (4.2) -> 5% (5.8), **grunt 11% (3.7) -> 21% (3.6), worse**, zombie 10% (1.8) -> 10% (1.9).
+  The dog's hold that floats: 4.2 -> 1.5 cm.
+- **OPEN**: a knight's torn arm closes 0.96 of 1.0 (it passed before); `seat2`'s off hand 4.5 cm off; the grunt's scan; the ogre's
+  join. The author's gap was not seen on next in the case made after his note (his last hand motion, an enforcer's upper arm torn off
+  with the off hand; his replay itself cannot be run for it), so it is not proven gone.
+
 ## limbsys, the rest of the list (branch agent/limbsys, 2026-12-25)
 
 - **On a blade**: the blade went through a limb's origin, not its flesh (5.54 units off). It goes through the middle of the part it
