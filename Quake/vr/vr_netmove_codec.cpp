@@ -1,5 +1,6 @@
 // Wire encoding and decoding shared by both peers.
 #include "vr_netmove.hpp"
+#include "vr_protocol.hpp"
 #include "vr_move_fields.hpp"
 #include "q_types.h"
 #include <glm/vec2.hpp>
@@ -104,7 +105,6 @@ constexpr void visitMove(WireMove& m, V& v)
     v.integer(m.side);
     v.integer(m.up);
     v.integer(m.buttons);
-    v.integer(m.impulse);
     v.abs(r.headAngles, angScale);
     v.real(r.vrYaw, angScale);
     for (VrHandMove& h : r.hands)
@@ -189,16 +189,17 @@ constexpr void visitMove(WireMove& m, V& v)
     v.integer(hs.valid);
     v.integer(hs.weapons);
     v.integer(hs.mirrored);
+    // (78) The body's sway goes up once, in the holsters' points (side by side: few groups of the delta). The guns'
+    // places and turns in them don't: the others' clients work them out from the body (mpavatar's wearHolsters).
+    for (glm::vec3& at : hs.at)
+    {
+        v.framed(at, o, bodyAxes, drawnScale, hs.valid ? Placement::Anchor : Placement::Clear);
+    }
     for (int i = 0; i < VrDrawnHolsters::count; i++)
     {
-        v.framed(hs.at[i], o, bodyAxes, drawnScale, hs.valid ? Placement::Anchor : Placement::Clear);
         v.integer(hs.model[i]);
         v.integer(hs.frame[i]);
         v.integer(hs.skin[i]);
-        const bool hasWpn = hs.valid && (hs.weapons & (1 << i)) != 0;
-        const auto place  = hasWpn ? Placement::Drawn : Placement::Clear;
-        v.framed(hs.origin[i], o, bodyAxes, drawnScale, place);
-        v.turned(hs.angles[i], bodyTurn, gearAngScale, place);
     }
     VrDrawnGear& gear = r.gear; // (his worn gear as drawn: the others draw it, syncfix)
     v.integer(gear.shown);
@@ -215,12 +216,17 @@ constexpr void visitMove(WireMove& m, V& v)
         v.integer(gear.frame[i]);
         v.integer(gear.skin[i]);
         v.integer(gear.scale[i]);
+    }
+    for (int i = 0; i < VrDrawnGear::count; i++)
+    {
         const bool       onWrist = i >= VrDrawnGear::gadget && i < VrDrawnGear::pouch;
         const glm::vec3& from    = onWrist ? wristHand.handOrigin : o;
         const glm::vec3& turn    = onWrist ? wristHand.handAngles : bodyTurn;
         // (a piece not drawn: zeros from its frame, not the world's origin seen from a moving frame -- that changed
         // with every move; read back, it is left as it was)
-        const bool shown = (gear.shown & (1 << i)) != 0;
+        // (78) A sheath's neither, but a flat-screen player's hips': they ride his thighs (VrDrawnGear::placed).
+        const bool shown = (gear.shown & (1 << i)) != 0 &&
+                           VrDrawnGear::placed(i, (r.vrBits0 & protocol::moveFlatplayBit) != 0);
         const auto place = shown ? Placement::Drawn : Placement::Keep;
         v.framed(gear.origin[i], from, onWrist ? wristAxes : bodyAxes, gearScale, place);
         v.turned(gear.angles[i], turn, gearAngScale, place);
@@ -299,6 +305,12 @@ struct Counter : movefields::Coverage
     c.touch(m.vr.gear.pouchCount);
     c.touch(m.vr.gear.pouchKind2);
     c.touch(m.vr.gear.pouchCount2);
+    for (int i = 0; i < VrDrawnHolsters::count; i++) // (worked out by the others' clients)
+    {
+        c.touch(m.vr.holsters.origin[i]);
+        c.touch(m.vr.holsters.angles[i]);
+    }
+    c.touch(m.impulse); // (a Press: writePress)
     const auto& [time, frameTime, viewBack, angles, forward, side, up, buttons, impulse, vr] = m;
     return c.all(time, frameTime, viewBack, angles, forward, side, up, buttons, impulse, vr) ? c.n : -1;
 }
@@ -598,5 +610,71 @@ bool readDelta(const Quant& base, Quant& q)
     return true;
 }
 
+
+// [byte: 1 an impulse, 2 buttons, 4 a strike][varint how many moves before `newest`], then what the byte says.
+void writePress(sizebuf_t* buf, const Press& p, za::U32 newest)
+{
+    const bool strike = p.kick.tracked();
+    MSG_WriteByte(buf, (p.impulse ? 1 : 0) | (p.buttons ? 2 : 0) | (strike ? 4 : 0));
+    writeVarint(buf, newest - p.seq);
+    if (p.impulse)
+    {
+        MSG_WriteByte(buf, p.impulse);
+    }
+    if (p.buttons)
+    {
+        MSG_WriteByte(buf, p.buttons);
+    }
+    if (strike)
+    {
+        MSG_WriteByte(buf, p.kick.flags);
+        for (const glm::vec3* at : {&p.kick.hip, &p.kick.foot})
+        {
+            for (int k = 0; k < 3; k++)
+            {
+                writeVarint(buf, zigzag(toQuant((*at)[k], drawnScale)));
+            }
+        }
+        writeVarint(buf, zigzag(toQuant(p.yaw, gearAngScale)));
+    }
+}
+
+bool readPress(Press& p, za::U32 newest)
+{
+    p              = Press{};
+    const int what = MSG_ReadByte();
+    za::U32   back;
+    if (what < 1 || what > 7 || !readVarint(back) || back >= newest)
+    {
+        return false;
+    }
+    p.seq = newest - back;
+    if (what & 1)
+    {
+        p.impulse = static_cast<za::U8>(MSG_ReadByte());
+    }
+    if (what & 2)
+    {
+        p.buttons = static_cast<za::U8>(MSG_ReadByte());
+    }
+    if (what & 4)
+    {
+        p.kick.flags = static_cast<za::U8>(MSG_ReadByte());
+        float at[7];
+        for (float& x : at)
+        {
+            za::U32 u;
+            if (!readVarint(u))
+            {
+                return false;
+            }
+            x = static_cast<float>(unzigzag(u));
+        }
+        p.kick.hip  = glm::vec3{at[0], at[1], at[2]} / drawnScale;
+        p.kick.foot = glm::vec3{at[3], at[4], at[5]} / drawnScale;
+        p.yaw       = at[6] / gearAngScale;
+    }
+    return !msg_badread;
+}
 
 } // namespace qvr::netmove

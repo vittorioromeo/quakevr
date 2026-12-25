@@ -2472,6 +2472,10 @@ za::Vector<Item> pageDebugReports()
             .help("vr_mp_bodylog <seconds> [radius]: logs each tick the physics things within the radius (props, gibs, "
                   "dropped weapons, every ragdoll part): a listen host the server's truth, a remote client what it draws "
                   "(mp_bl, mp_bp lines). Run it on both games at once to compare (mp_test.py ragsync)."),
+        command("Network: Log Armed Enemies as Drawn (5 s)", "vr_mp_armlog 5 700")
+            .help("vr_mp_armlog <seconds> [radius]: logs each frame where the heads of the armed enemies within the radius look "
+                  "and where the tanks and packs on their backs sit, as this machine draws them (mp_ah, mp_aw lines). Run it "
+                  "on both games at once to compare (mp_test.py armsync)."),
         toggle("Network: Send Ragdolls' Parts", vr_net_ragdolls)
             .help("vr_net_ragdolls: hosting, each ragdoll in a remote player's sight goes in his snapshots by its parts "
                   "(drawn as the server has it); off, his game draws the corpse's death animation (as before ragsync)."),
@@ -2548,9 +2552,6 @@ za::Vector<Item> pageDebugReports()
             .help("vr_mp_body: the other players' bodies drawn under their heads and hands, posed by the same code as your "
                   "own from what their games send, at their height, arm length and build, with their bracers and pauldrons; "
                   "off: their player models."),
-        toggle("Network: Holsters On Their Bodies", vr_mp_holsters_on_body)
-            .help("vr_mp_holsters_on_body: the other players' holstered guns and sheaths placed on their bodies as drawn "
-                  "here, where yours sit on yours (as a bot's); off: as their games drew them on their own bodies."),
         slider("Network: Avatar Keyframe", vr_net_avatar_keyframe, 1.f, 72.f, 1.f, "%.0f frames")
             .help("vr_net_avatar_keyframe: hosting, a player's hands unchanged since they were last sent go again only every "
                   "this many frames (1: every frame). What a lost packet or a player just come into sight waits at most."),

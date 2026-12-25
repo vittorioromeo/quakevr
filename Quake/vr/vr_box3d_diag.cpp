@@ -551,7 +551,8 @@ void spawn_f()
 {
     if (!sv.active || Cmd_Argc() < 2 || svs.maxclients < 1)
     {
-        Con_Printf("usage: vr_physics_spawn <classname> [<distance> [<left>]]\n");
+        Con_Printf(
+            "usage: vr_physics_spawn <classname> [<distance> [<left> [<weapon>]]] (weapon: an armed humanoid's, its number)\n");
         return;
     }
     const progs::ServerVm vm;
@@ -617,7 +618,8 @@ void spawn_f()
                                                    : facing == 4.f ? 90.f
                                                                    : -90.f));
     }
-    edict_t* e = qvr::box3d::spawnClass(Cmd_Argv(1), origin, angles);
+    const float weapon = Cmd_Argc() > 4 ? static_cast<float>(Q_atof(Cmd_Argv(4))) : 0.f;
+    edict_t*    e      = qvr::box3d::spawnClass(Cmd_Argv(1), origin, angles, nullptr, "weapon", weapon);
     if (e)
     {
         Con_Printf("vr_physics_spawn: %d %s at %.0f %.0f %.0f\n",

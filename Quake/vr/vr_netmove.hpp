@@ -13,6 +13,11 @@
 // values as zigzag varints. Each packet repeats the moves after the acknowledged one, at most `repeats` before the new one:
 // a lost packet's moves come in the next one (the server runs each move once, in order, by its sequence number).
 // The client keeps the moves it sent and the server those it read (`ring` moves back), so both decode the same values.
+//
+// His presses (78: an impulse, a tap of fire, jump or the off hand's fire) don't hang on their move's repeats: with
+// `pressFlag` in the count, [byte n][varint the first's number] and n presses (writePress) stand between the first move's
+// number and the moves. Each is in every packet until the server acknowledged a move whose packet carried it, and has a
+// number of its own on this connection: the server runs each once, with its move, or with the first after it that came.
 
 #pragma once
 
@@ -36,9 +41,24 @@ struct WireMove
     glm::vec3 viewAngles{0.f};
     int       forward{0}, side{0}, up{0};
     int       buttons{0}; // clc_move's bits (1 attack, 2 jump)
-    int       impulse{0};
+    int       impulse{0}; // (not among the move's values: a Press)
     VrMove    vr;
 };
+
+// One move's presses (78). `buttons`: those that went down in it.
+struct Press
+{
+    static constexpr za::U8 attack = 1, jump = 2, offAttack = 4;
+    za::U32                 id{0};  // 1, 2, ... on this connection
+    za::U32                 seq{0}; // its move
+    za::U8                  impulse{0}, buttons{0};
+    VrKick                  kick; // a tracked foot's strike, with the head's yaw then (for one whose move is lost)
+    float                   yaw{0.f};
+};
+inline constexpr int pressFlag   = 0x80; // in the count of moves
+inline constexpr int pressesMost = 32;   // the client's not acknowledged yet (more: his impulses wait, clientPressRoom)
+void                 writePress(sizebuf_t* buf, const Press& p, za::U32 newest); // (its number is not written)
+[[nodiscard]] bool   readPress(Press& p, za::U32 newest); // false: the message ran out, or no such press
 
 inline constexpr int maxValues = 512; // (a move's integers: numValues() <= this)
 inline constexpr int ring      = 64;  // moves each side keeps (a base older than this: the move sent whole)

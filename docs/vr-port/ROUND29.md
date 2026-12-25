@@ -879,14 +879,13 @@ Four points of the flat-screen testers. Every number is of the body as drawn (`d
   to its enemy's, while it aims, strikes or has seen it in the last 5 s) and
   `headLook` turns neck and head there, level, on top of the twist, the lean and the kicks, eased over a tenth of a second.
   `vr_agrunt_head_look_most` (75 degrees from the chest; 0: as before). Not while it takes a weapon up nor behind its shield.
-  The look isn't in the pose's message: that would raise `QVR_NET_VERSION` (77, as in beta 14: the author, 2026-12-22). The views on
-  the machine the game runs on read it from the server (`aglook::of`); a joined co-op player sees the heads as before.
+  The look ends the pose's message (`QVR_SVC_ARMPOSE`; "coopsync" below), for every view, the host's too.
   The arms, the weapon and the aim are not touched. After: 2 to 7 degrees off on average, 13.8 in the worst single frame, tilted 2.9
   at most. The test allows 10 on average over a case and 15 in one frame (a few cases pass 10 for a frame).
 - **Tanks and packs** (307): the tank was put by the server's frame and carried by the entity's yaw alone, a pack by the chest bone as
   drawn the frame before: 3 to 7 units behind the back, walking, turning and staggering. Both are now fixed once in the chest bone's
   rest space (`adtank::wornPlace`, `agarmor::packRest`) and laid on that bone as drawn this frame (`relinkWorn`). The hoses start from
-  there. A joined co-op player still has the tank by the old way (his packs too): the server doesn't send the places.
+  there. A joined co-op player gets the places with the things' updates ("coopsync" below).
 - **The ogre's two-handed rest**: its idle was the hammer upright before its face, a fist on each side of it. Pose key 603000: the haft on its
   right shoulder, the head behind it, both hands low before the belly. Tried and dropped: head on the floor and haft low across to the
   left (the off hand doesn't reach the haft).
@@ -1474,3 +1473,89 @@ ad_tears: 5.4 -> 1.2 ms a tick; nothing beyond the spread on the Quest); Detour'
 **What holds AD's largest fights on the Quest** (the table: `qvr-kit/perf_1225/quest.md`): the main thread. In ad_tears a server tick costs 12-15 ms for
 13.9 ms of game, so each frame runs the most ticks allowed (3) and the game runs slow. Of the monsters' path searches there (2.4 ms a tick) most
 are whole searches that run to Detour's limit of 4,096 nodes without reaching the foe (PC: 465 of 630).
+
+## coopsync: a joined player sees the armed enemies' heads, tanks and packs as the host does (branch agent/coopsync, 2026-12-25)
+
+**The network version is 78** (77 in betas 13, 14 and 15; they can't join a 78 game, nor 78 theirs; both sides say so): a joined player's enemies looked where their frames had them, and the tanks and packs
+on their backs trailed behind (agpose sent neither). Neither can be worked out from what 77 sends: a humanoid's enemy isn't sent, nor how
+long ago it saw him, nor whose back a pack is on; and a tank's place comes from the host's own settings.
+
+- **The heads**: the weapon's number `w` in `QVR_SVC_ARMPOSE` written as `~w` (negative) says that two bytes end the message: whole degrees to
+  its left and up. The server holds each until it is more than 0.75 of a degree off (`aglookSend`), so a target that stands still costs
+  nothing; the views ease it as before. The host's own view reads it from the message too: `vr_aglook.hpp`, its way round the message, is gone.
+- **The tanks and packs**: their place on the wearer's chest bone goes with the thing's own update (`U_QVR_HOSE`: a wearer `w` written as
+  `~w`, then 11 bytes; gun -1 for a pack). It doesn't change while the thing is worn, so the snapshots carry it once. `adtank::wornRest`
+  is the one place that says it, for the host's view and the wire. The client lays them on its own drawn bone (`relinkWorn`), as the host does.
+- **Demos**: neither mark was ever written before 78, so older demos read as they did (no looks, the tanks by the old way).
+
+Measured by `mp_test.py armsync` (new, in the suite): seven armed enemies of all six kinds, three with flamethrowers, fight two players in
+vrtesthall for 8 s while B walks from side to side; both games log what they draw (`vr_mp_armlog`, Debug > Network: Log Armed Enemies as
+Drawn) and B's is compared with the host's at the same moment of game time.
+
+| B against the host (the seven enemies' lowest to highest) | before, 12 runs | after, 13 runs |
+|---|---|---|
+| a head, on average | 11.5 to 40 degrees | 0.0 to 2.2 |
+| a head, 95th percentile | 21.5 to 108 degrees | 0.1 to 11.3 |
+| a tank on its back, 95th percentile (3 and 4 runs) | 1.7 to 2.9 units | 0.01 |
+| a pack on its back, 95th percentile (3 and 4 runs) | 2.7 to 7.7 units | 0.01 |
+
+The test's limits for the heads are 4 and 16 degrees: the build before fails all 14 checks of the heads and the worn things by a wide margin.
+No moment is left out, but the two pictures' distance in time is taken out, a second at a time, from the bodies' yaw (`armsync_shifts`): a
+frame of about 0.1 s sets the two clocks up to 0.1 s apart, and they take seconds to come together. (Why so long wasn't looked for.)
+
+**Those long frames aren't this change's.** The build before against this one, six pairs in turn, alone on the machine, each frame logged
+in both games (`vr_frame_log`): none over 50 ms in 27,045 host and 28,150 client frames; the host's 99th percentile 5.0 to 12.1 ms before, 4.3 to 10.3
+after (its longest step `SV_Physics` itself, in both), the client's 2.5 to 3.2 and 2.6 to 3.1. Beside other games both builds have them, up to 128 and 142 ms:
+nearly all in `screen` (the wait for the GPU and the display).
+
+Bandwidth (`mp_armed`, two runs each, six armed grunts): B's link down in the fight 17.7 and 25.4 KB/s before, 17.2 and 17.4 after; a pose's
+entry 16.9 and 17.8 bytes before, 16.2 and 15.1 after: the fight decides, no cost shows. Idle 5.9 and 7.2 before, 6.2 and 6.1 after. `mp_loss` is over its
+budget on the link **up** (the player's own body), which this doesn't touch.
+
+`vr_physics_spawn <class> <distance> <left> <weapon>`: an armed humanoid with that weapon. The two format changes that waited in
+BACKLOG.md for this version follow.
+
+### A key press is never lost online (the author, 2026-12-22)
+
+A key's impulse and a kick went up with their move, which is sent three times: with three packets in a row lost they were gone. Now a move's
+presses (its impulse with a tracked foot's strike, and a tap of fire, jump or the off hand's fire) are a small record of their own in
+`QVR_CLC_MOVES` (`netmove::Press`, the count byte's top bit), in every packet until the server acknowledged one that carried it. Each has a
+number on its connection, so the server runs it once: with its move, or if that never came with the first move after it (`runMove`).
+Without a press nothing is added; a key takes 6 bytes or so a packet for a round trip.
+
+- **A level change** keeps both sides' numbers: a press lost as the level changes is done on the next one, one already done isn't done again.
+  The server no longer drops a remote player's waiting impulses while he joins the next level.
+- **A reconnect** starts from 1 (`clientConnected`, `serverReset`): presses of the connection that ended are forgotten.
+- At most 32 wait for their acknowledgement; past that his impulses wait in his own queue.
+- **Two taps** of the same button lost in the same gap are one when it ends (the buttons are a state, not impulses).
+
+`mp_test.py presses` (new, in the suite; `mp_proxy.py` drops the packet with the press and the next ones): gaps of 3, 5 and 10, two presses in one
+gap, the kick key, a tap of jump, the level change and the reconnect both ways. With 20 packets lost around each of 8 presses: 0 done before,
+8 after. `netcmds` now wants all 40 of its impulses at 10% loss.
+
+### The body's sway goes up once (the author, 2026-12-22)
+
+A walking headset player's packet was mostly his gear: as the body sways, each holstered gun, each sheath, each holster's point and the pouches
+got a new place in every move (some 85 of 117 bytes, the delta's masks included). A copy didn't use most of it: it hangs the guns and sheaths on
+its own body, from the owner's calibration (`solveBotGear`). So those places aren't sent any more. The six holsters' points still go (the server
+takes a holster's place from them), side by side in the delta, as do the pouches and the wrist's gadget.
+
+- **A flat-screen player's hip sheaths** are still sent: they ride his thighs, which the calibration can't tell (`VrDrawnGear::placed`).
+- **A copy without a body** (his body mode 0, or a hand not drawn) hangs them at the holsters' points as sent.
+- What the server sends the other players keeps its layout, so old demos read as before.
+- `vr_mp_holsters_on_body` and its Debug row are gone: with 0 there would be no places to draw them at.
+
+| | before | after |
+|---|---|---|
+| B's upload at 10% loss, walking forth and back 8 s (`mp_loss`), B/s | 10,008 to 10,440 (3 runs) | 6,696 to 7,992 (7 runs) |
+| Worn weapon at A against B's own (`cosmetics`), units | 0.23 | 0.23 |
+| ... with B's body mode 0 | 0.23 | 0.20 |
+| Headset player's guns and sheaths, standing (`holstersync`), m of the body | 0.041 and 0.002 | 0.041 and 0.002 |
+| ... walking (`holstersway`, two clients' samples a moment apart), m | 0.063 to 0.084 | 0.044 to 0.103 |
+| Flat-screen player walking, his hip pieces' median, m (chest 0.002) | 0.045 to 0.069 | 0.048 to 0.077 |
+
+The walking rows are the owner's own hip gear swinging on his drawn hips (known: `holstersway`'s text); the copy's pieces stay within 5 mm on
+its hips on both builds. `holstersway` allows 10 cm and went 3 mm over it once in three runs.
+
+`mp_loss` took B's rate from one second (74 packets), a part of it at a wall: 9.6 to 12.2 KB/s from run to run on one build. It now takes 8 s of
+walking forth and back. The 13 to 16 KB/s noted on 2026-12-22 did not come back on today's build before the change.

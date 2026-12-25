@@ -11,6 +11,10 @@ namespace qvr::netmove
 void               writeMoves(sizebuf_t* buf, const WireMove& m, bool record);
 // QVR_SVC_MOVEACK's body.
 void parseAck();
+// A new connection (not a level change): his presses are numbered from 1 again, those of the last one forgotten.
+void clientConnected();
+// Whether an impulse may go with the next move (false: `pressesMost` not acknowledged yet, it waits its turn).
+[[nodiscard]] bool clientPressRoom();
 // (B13) The moves' acknowledgements' round trip in seconds, smoothed (0: none yet on this connection); `newest`: the last.
 [[nodiscard]] double clientRoundTrip(double* newest = nullptr);
 // The newest move sent (0: none yet) and a sent move by number, as the server reads it (false: gone from the ring).

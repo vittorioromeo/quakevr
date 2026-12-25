@@ -27,7 +27,9 @@ inline constexpr int U_QVR_WEAPONUID   = 1 << 28; // long, byte: a weapon prop's
 inline constexpr int U_QVR_SPIN = 1 << 29; // no data: drawn spinning as an EF_ROTATE pickup (a weapon pickup drawn as its prop)
 inline constexpr int U_QVR_NOMAG = 1 << 30; // no data: a weapon prop with no magazine in (QC QVR_WPNFLAG_NOMAG: immersive reloading)
 // Protocol 71. Unsigned flag tests on the wire, including the sign bit.
-// Cut: gun=0. Otherwise gun and wearer (zero for a loose pair), then loose length in eighths.
+// Cut: gun=0. Otherwise gun and wearer (zero for a loose pair), then loose length in eighths. Protocol 78: gun -1 a
+// worn backpack, no gun; a wearer w written as ~w (negative): its place on w's chest bone follows (byte the bone,
+// short3 /128 in the bone's rest space, long its turn, vr_netquat.hpp). Older demos have neither.
 inline constexpr unsigned U_QVR_HOSE = 1u << 31;
 // The next flag is the protocol's spare
 // U_UNUSED21, set only by the VR server (VR_EntityUpdateBits) and read only by the VR client (VR_ParseEntityUpdate).
@@ -98,7 +100,9 @@ enum SvcQuakeVr : int
                           // rifle line's * 32000][byte wo * 255][byte wl * 255][coord3 vl]...[flags 4|16 both: the
                           // off-hand block, byte b, short3 x3 each for b & 4 and b & 8, byte stretch for b & 16; b & 32
                           // On the Gun, b & 64 the dazzle shield up (vr_hitreact.cpp parseArmPose)]: an armed grunt's
-                          // hands and held weapon this server frame (QC VR_AG_SendPose; vr_hitreact.cpp), unreliable
+                          // hands and held weapon this server frame (QC VR_AG_SendPose; vr_hitreact.cpp), unreliable.
+                          // Protocol 78: a weapon w written as ~w (negative): where its head looks ends the message
+                          // (char degrees to its left, char degrees up). Older demos have none.
     QVR_SVC_ARMOR = 38, // [short entity, -1 all cleared][byte type 0 none, 1 green, 2 yellow, 3 red][short pieces left,
                         // bits][short at 2/3 of their pool or under][short at 1/3 or under]: an armed humanoid's armour
                         // (QC .vr_ar_type, .vr_ar_mask, .vr_ar_wear; vr_agarmor.cpp serverFrame on a change,

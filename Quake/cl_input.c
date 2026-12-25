@@ -469,8 +469,8 @@ void CL_SendMove (const usercmd_t *cmd)
 		MSG_WriteByte (&buf, bits);
 
 		// QVR BEGIN: splitscreen: the seat's impulse; the VR move extras (vr/vr_netmove.cpp)
-		impulse = QVR_ImpulseTake (&in->impulses);
-		if (!impulse && !VR_FlatFlycamOwnsInput ())
+		impulse = VR_ImpulseRoom () ? QVR_ImpulseTake (&in->impulses) : 0;
+		if (!impulse && !VR_FlatFlycamOwnsInput () && VR_ImpulseRoom ())
 			impulse = VR_PendingFootImpulse ();
 		MSG_WriteByte (&buf, impulse);
 

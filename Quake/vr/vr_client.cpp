@@ -104,6 +104,9 @@
 #include "vr_posing.hpp"
 #include "vr_rope.hpp"
 #include "vr_protocol.hpp"
+#include "vr_netquat.hpp"
+#include "vr_ragdoll.hpp"
+#include "vr_adtank.hpp"
 #include "vr_adtank_hosted.hpp"
 #include "vr_serverrules.hpp"
 #include "vr_servertext.hpp"
@@ -1440,6 +1443,12 @@ extern "C" void VR_RagdollSwap(void)
     netrag::swapFrame(moveSeat());
 }
 
+extern "C" void VR_RelinkWornTanks(void)
+{
+    adtank::relinkWorn();
+    netrag::logArmed(moveSeat()); // (vr_mp_armlog)
+}
+
 extern "C" void VR_PlayerColourSignon()
 {
     playercolour::signon(moveSeat());
@@ -1477,6 +1486,11 @@ void cheatForTest(int bits, VrMove& m, float& time, float& viewBack)
 }
 
 } // namespace
+
+extern "C" int VR_ImpulseRoom(void)
+{
+    return netmove::clientPressRoom() ? 1 : 0;
+}
 
 extern "C" void VR_WriteMoveExtras(sizebuf_t* buf, int forward, int side, int up, int buttons, int impulse)
 {
@@ -1545,19 +1559,31 @@ extern "C" void VR_ParseEntityUpdate(int num, int bits)
     client::EntityVr& data = seatClientEnts().entityData[num];
     if ((bits & U_QVR_HOSE) || data.hose)
     {
-        adtank::Link link{num};
+        adtank::Link      link{num};
+        adtank::WornThing on{num};
         data.hose = (bits & U_QVR_HOSE) != 0;
         if (data.hose)
         {
-            link.gun = static_cast<unsigned short>(MSG_ReadShort());
+            link.gun = MSG_ReadShort(); // (-1: a worn backpack)
             if (link.gun)
             {
-                link.wearer = static_cast<unsigned short>(MSG_ReadShort());
-                if (!link.wearer)
+                link.wearer = MSG_ReadShort();
+                if (link.wearer < 0) // (its place on its wearer's chest bone follows)
+                {
+                    link.wearer = on.wearer = ~link.wearer;
+                    on.chest                = MSG_ReadByte();
+                    for (int i = 0; i < 3; i++)
+                    {
+                        on.rest.pos[i] = static_cast<float>(MSG_ReadShort()) / 128.f;
+                    }
+                    on.rest.rot = netquat::unpack(static_cast<za::U32>(MSG_ReadLong()));
+                }
+                else if (!link.wearer)
                     link.length = static_cast<float>(MSG_ReadShort()) * 0.125f;
             }
         }
-        adtank::receiveLink(link, data.hose);
+        adtank::receiveLink(link, data.hose && link.gun >= 0);
+        adtank::receiveWorn(num, on.chest >= 0 && on.chest < ragdoll::maxBones && !msg_badread ? &on : nullptr);
     }
     data.scale        = (bits & U_QVR_SCALE) ? readFloats3() : glm::vec3{0.f};
     data.scaleOrigin  = (bits & U_QVR_SCALEORIGIN) ? readCoords3() : glm::vec3{0.f};

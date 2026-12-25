@@ -163,9 +163,10 @@ constexpr int calSway = calVoice + 1;
 // ... and his Holsters and Pouches Follow the Sway (vr_body_holster_sway, hundredths): his copy's gear hangs as his own.
 constexpr int calHolsterSway = calSway + 1;
 static_assert(calHolsterSway + 1 == numCalFields);
-void                     fillOwnHolsters(Calibration& c);
-[[nodiscard]] const int* holsterFieldsOf(int e, bool bot);
-void                     holstersFromCal(const int* v, body::StandingHolsters& out);
+void                             fillOwnHolsters(Calibration& c);
+[[nodiscard]] const int*         holsterFieldsOf(int e, bool bot);
+void                             holstersFromCal(const int* v, body::StandingHolsters& out);
+[[nodiscard]] const Calibration* calOf(int e);
 
 // (The avatars: each seat's own, as its client read them: Copies below.)
 // The one before each (its msgTime: the last message it held at): drawn between the two in step with his entity's lerp
@@ -1342,7 +1343,7 @@ bool solveBotGear(const Drawn& d, const Avatar& a, bool bot, VrDrawnHolsters& hs
     // round from the front put the guns 6-14 cm from yours and turned 70-87 degrees (vr_mp_gearcheck's vsown).
     // (holstersync) His own settings' places, as his client sent them in his calibration; a bot's the shipped settings'
     // (before, every copy wore the viewer's own).
-    if (!d.bodyPosed)
+    if (!d.bodyPosed && bot)
     {
         hs.weapons = 0;
         return false;
@@ -1350,7 +1351,16 @@ bool solveBotGear(const Drawn& d, const Avatar& a, bool bot, VrDrawnHolsters& hs
     body::StandingHolsters ref;
     holstersFromCal(holsterFieldsOf(d.owner, bot), ref);
     const avatar::Skeleton& k       = d.skeleton;
-    const float             bodyYaw = trunkYaw(k, a.body.yaw);
+    const float             bodyYaw = d.bodyPosed ? trunkYaw(k, a.body.yaw) : a.body.yaw;
+    // A player drawn without a body (his body mode 0, vr_mp_body 0, a hand gone): at his holsters' points as sent (78),
+    // turned as on a standing body.
+    glm::vec3 fwd, right, up;
+    hands::angleVectors({0.f, bodyYaw, 0.f}, fwd, right, up);
+    const glm::mat3    standing{up, right, fwd}; // (avatar::Frame's columns)
+    const Calibration* c = calOf(d.owner);
+    const float m2w = d.bodyPosed ? k.m2w
+                                  : units::perMetre *
+                                        (c ? static_cast<float>(c->v[calScale]) / 1000.f : units::defaultWorldScale());
     // The owner sends seated placement in the calibration. His custom seated turns are not on the
     // wire, so keep their shipped zero offsets here. Never apply the viewer's personal settings.
     const auto layout = !bot && a.flat ? view::HolsterLayout::Flat : view::HolsterLayout::Standing;
@@ -1361,7 +1371,9 @@ bool solveBotGear(const Drawn& d, const Avatar& a, bool bot, VrDrawnHolsters& hs
         // (vrbody) ... and as one of his hands comes to it, at its steady spot, as on his own client.
         const avatar::Frame& still = hip ? k.pelvisSteady : k.chestSteady;
         const glm::vec3      onIt  = part.pos + part.rot * (ref.at[h] * k.m2w);
-        const glm::vec3 pos = k.gearSteady
+        const glm::vec3 pos = !d.bodyPosed
+                                  ? glm::vec3{d.placedAt} + ((hs.weapons & (1 << h)) ? hs.origin[h] : a.gear.origin[h])
+                              : k.gearSteady
                                   ? avatar::gearPoint(onIt, still.pos + still.rot * (ref.at[h] * k.m2w), k.gearHand)
                                   : onIt;
         const body::HolsterPlate& plate = ref.plate[h];
@@ -1369,9 +1381,9 @@ bool solveBotGear(const Drawn& d, const Avatar& a, bool bot, VrDrawnHolsters& hs
         const int                 model = (hs.weapons & (1 << h)) ? hs.model[h] : 0;
         view::holsterOnOther(h,
                              pos,
-                             part.rot * plate.out,
-                             part.rot * plate.up,
-                             plate.clearance * k.m2w,
+                             (d.bodyPosed ? part.rot : standing) * plate.out,
+                             (d.bodyPosed ? part.rot : standing) * plate.up,
+                             plate.clearance * m2w,
                              bodyYaw,
                              layout,
                              model > 0 && model < MAX_MODELS ? cl.model_precache[model] : nullptr,
@@ -1418,7 +1430,8 @@ void wearHolsters(int slot, const Avatar& a, int player)
     // such motion. Recover the shared translation from both sent sheaths in the pelvis
     // plane, leaving each pair's rotation and side placement on this copy's posed body.
     constexpr int hips = (1 << body::LeftHip) | (1 << body::RightHip);
-    if (placed && a.flat && !bot && (a.gear.shown & hips) == hips)
+    static_assert(VrDrawnGear::placed(body::LeftHip, true) && VrDrawnGear::placed(body::RightHip, true));
+    if (placed && d.bodyPosed && a.flat && !bot && (a.gear.shown & hips) == hips)
     {
         const auto      shift  = [&](int i) { return d.placedAt + a.gear.origin[i] - sheaths[i].origin; };
         const glm::vec3 mean   = (shift(body::LeftHip) + shift(body::RightHip)) * 0.5f;
@@ -1500,10 +1513,10 @@ void setupHands(const SeatCtx& ctx, int slot, int e, const Avatar& a, const glm:
     // His worn gear as he drew it; a bot's holstered weapons and sheaths placed on its body as drawn (syncfix).
     // (fbmisc1123; his report 2026-11-23) A player's holstered guns and the sheaths he shows too, as a bot's: his
     // client placed them on his own body, which his copy here (posed from his head and hands at his calibration) is not
-    // quite: they floated off its hips and chest. vr_mp_holsters_on_body 0, or no body posed last frame: as his client
-    // drew them. Placed on the body as posed this frame, after it (wearHolsters): none here.
+    // quite: they floated off its hips and chest. (78: their places aren't sent, only the holsters' points.) Placed on
+    // the body as posed this frame, after it (wearHolsters): none here.
     const bool bot = (a.gear.shown & VrDrawnGear::solveBit) != 0;
-    d.gearOnBody   = bot || (!doll && vr_mp_holsters_on_body.value != 0.f && a.holsters.valid && d.bodyPosed);
+    d.gearOnBody   = bot || (!doll && a.holsters.valid);
     const VrDrawnHolsters none{};
     in.holsters = d.gearOnBody ? &none : &a.holsters;
     view::GearDraw gear[VrDrawnGear::count];

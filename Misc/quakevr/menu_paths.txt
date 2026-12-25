@@ -7878,6 +7878,7 @@ vr_coop_flatseat|2|Debug - Reports|Diagnostic: Force Desktop Seat|Advanced Setti
 |2|Debug - Reports|Network: Other Players' Gear|Advanced Settings > Debug > Reports > Network: Other Players' Gear
 |2|Debug - Reports|Network: Holsters vs the Defaults|Advanced Settings > Debug > Reports > Network: Holsters vs the Defaults
 |2|Debug - Reports|Network: Log Physics Bodies (5 s)|Advanced Settings > Debug > Reports > Network: Log Physics Bodies (5 s)
+|2|Debug - Reports|Network: Log Armed Enemies as Drawn (5 s)|Advanced Settings > Debug > Reports > Network: Log Armed Enemies as Drawn (5 s)
 vr_net_ragdolls|2|Debug - Reports|Network: Send Ragdolls' Parts|Advanced Settings > Debug > Reports > Network: Send Ragdolls' Parts
 |2|Debug - Reports|Network: Follow the Next Player (Navmesh)|Advanced Settings > Debug > Reports > Network: Follow the Next Player (Navmesh)
 |2|Debug - Reports|Network: Lockstep Status|Advanced Settings > Debug > Reports > Network: Lockstep Status
@@ -7900,7 +7901,6 @@ vr_mp_avatar_draw|2|Debug - Reports|Network: Draw Player Hands|Advanced Settings
 vr_mp_avatar_lerp|2|Debug - Reports|Network: Smooth Player Hands|Advanced Settings > Debug > Reports > Network: Smooth Player Hands
 vr_mp_avatar_smooth|2|Debug - Reports|Network: Player Hands Filter|Advanced Settings > Debug > Reports > Network: Player Hands Filter
 vr_mp_body|2|Debug - Reports|Network: Draw Player Bodies|Advanced Settings > Debug > Reports > Network: Draw Player Bodies
-vr_mp_holsters_on_body|2|Debug - Reports|Network: Holsters On Their Bodies|Advanced Settings > Debug > Reports > Network: Holsters On Their Bodies
 vr_net_avatar_keyframe|2|Debug - Reports|Network: Avatar Keyframe|Advanced Settings > Debug > Reports > Network: Avatar Keyframe
 vr_net_avatarcal_interval|2|Debug - Reports|Network: Calibration Send Interval|Advanced Settings > Debug > Reports > Network: Calibration Send Interval
 vr_net_snapshots|2|Debug - Reports|Network: Delta Snapshots|Advanced Settings > Debug > Reports > Network: Delta Snapshots

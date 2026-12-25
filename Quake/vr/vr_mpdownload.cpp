@@ -10,6 +10,7 @@
 
 #include "vr_svstatus.hpp"
 #include "vr_mpdownload.hpp"
+#include "vr_netmove_client.hpp"
 
 #include "vr_api_core.h"
 #include "vr_api_host.h"
@@ -362,5 +363,6 @@ extern "C" void VR_MpNoteConnect(const char* host)
         mpdownload::joiningAgain = false;
         mpdownload::lastAddress  = za::String{host};
         browser::noteConnected(host); // (B13) first in the server browser's recent list
+        netmove::clientConnected();
     }
 }

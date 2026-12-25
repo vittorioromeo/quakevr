@@ -40,13 +40,17 @@ struct Attachment
     int            chest{-1};
     rigpose::Rigid rest;
 };
-// A worn backpack (the game's vr_wornpack.cpp) on its wearer's chest bone, as an Attachment's.
-struct WornPack
+// A worn backpack (the game's vr_wornpack.cpp) or tank on its wearer's chest bone, as an Attachment's.
+struct WornThing
 {
-    int            pack{0}, wearer{0}, chest{-1};
+    int            num{0}, wearer{0}, chest{-1};
     rigpose::Rigid rest;
 };
 constexpr int packMax = 64;
+// Entity `num`'s place on its wearer's back as a remote server sent it; nullptr: not worn, or no place known.
+void receiveWorn(int num, const WornThing* place);
+// The server's: where the worn tank or pack `e` sits on its wearer's chest bone (a tank's as wornPlace last had it).
+[[nodiscard]] bool wornRest(edict_t* e, WornThing& out);
 // The place of the worn tank `t` on `m`'s back (the game, each frame): its model's back's middle in its standing pose,
 // by the anchors `lo` and `hi` (two vertices each, their middles low and high on the back) and its kind's fit (Combat >
 // Worn Backpacks), then carried by its chest bone as its body is drawn now, else as its frame poses it (as
@@ -61,7 +65,7 @@ constexpr int packMax = 64;
                              glm::vec3&       angles);
 int crossLocalHose(int seatIndex, int tank, int gun, const glm::vec3& p0, const glm::vec3& p1, float radius, glm::vec3& at, float& share);
 int  wornAttachments(int limit, Attachment (&out)[wornMax]);
-int  wornPacks(int limit, WornPack (&out)[packMax]);
+int  wornPacks(int limit, WornThing (&out)[packMax]);
 int  nearestStubs(const glm::vec3& eye, int limit, int (&nums)[stubMax]);
 bool hoseCutEdict(int num);
 void serverCounts(int& tanks, int& guns, int& paired, int& orphans, int& bare);

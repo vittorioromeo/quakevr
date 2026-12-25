@@ -110,6 +110,8 @@ Tests:
              then deathmatch: B's thrust hurts A (vr_attach_report; the server's vr_dm_test 25/26).
     forcegrab  force grab of a weapon of the level in coop: a super shotgun pickup ahead (vr_test_spawn 116); B's force
              grab (point, trigger, flick, grip) brings it to his hand and the pickup stays for the others; then A's.
+    presses  (coopsync) B's presses with 3, 5 and 10 packets lost in a row, across a level change and a reconnect: each
+             done once.
     netcmds  (review1222) B's impulses, two a frame at 10% loss: each reaches the game code once; the console text a
              server sends: only the short list runs, its settings B's own again when he leaves.
     rules    server rules (B6): B joins with his own balance settings and plays by the server's (his rows and the
@@ -5267,6 +5269,166 @@ RAG_PART_POS, RAG_PART_TURN = 2.0, 3.0  # a moving ragdoll part at B against the
 RAG_ENT_POS, RAG_ENT_TURN = 2.0, 3.0    # a moving prop, gib or weapon
 
 
+# (coopsync) The armed kinds of mp_armsync: class, units ahead of A, units to his left, weapon (26: a flamethrower, its tank
+# worn; 0: its own roll).
+ARMSYNC_KINDS = (("monster_vr_grunt", 150, -60, 26), ("monster_vr_enforcer", 210, -60, 26), ("monster_vr_ogre", 290, -40, 26),
+                 ("monster_vr_grunt", 230, 60, 4), ("monster_vr_knight", 330, 60, 0), ("monster_vr_hknight", 400, 0, 0),
+                 ("monster_vr_dguard", 420, 90, 0))
+ARMSYNC_SECONDS = 8
+# (25 runs, 2026-12-25, quiet and busy machine: since coopsync at most 2.2 on average and 11.3 at p95, before it at least 11.5 and 21.5)
+ARMSYNC_HEAD = 4.0    # degrees between a head as B draws it and as the host does at the same moment, on average, ...
+ARMSYNC_HEAD95 = 16.0 # ... p95; no moment left out: armsync_shifts
+ARMSYNC_WORN = 0.5    # units a worn tank or pack may sit elsewhere on its wearer's back at B, p95
+ARMSYNC_TURN = 3.0    # ... and degrees
+MP_AH = re.compile(r"mp_ah: t=(\S+) n=(\d+) m=(\S+) yaw=(\S+) fw=(\S+) tilt=(\S+)")
+MP_AW = re.compile(r"mp_aw: t=(\S+) n=(\d+) m=(\S+) on=(\d+) p=(\S+) u=(\S+)")
+
+
+def vec_angle(u, v):
+    n = math.sqrt(sum(x * x for x in u) * sum(x * x for x in v))
+    return math.degrees(math.acos(max(-1.0, min(1.0, sum(x * y for x, y in zip(u, v)) / max(n, 1e-9)))))
+
+
+def armlog_series(lines):
+    """vr_mp_armlog's lines -> ({ent: [(t, head forward, body's yaw)]}, {(thing, wearer): [(t, place, its up, model)]})."""
+    heads, worn = {}, {}
+    for l in lines:
+        m = MP_AH.match(l)
+        if m:
+            heads.setdefault(int(m.group(2)), []).append((float(m.group(1)), rag_vec(m.group(5)), float(m.group(4))))
+            continue
+        m = MP_AW.match(l)
+        if m:
+            p, u = rag_vec(m.group(5)), rag_vec(m.group(6))
+            worn.setdefault((int(m.group(2)), int(m.group(4))), []).append(
+                (float(m.group(1)), p, [x - y for x, y in zip(u, p)], m.group(3)))
+    return heads, worn
+
+
+def mean_p95(v):
+    v = sorted(v)
+    return (sum(v) / len(v), v[min(len(v) - 1, int(0.95 * len(v)))]) if v else (0.0, 0.0)
+
+
+def armsync_near(hs, ts, t):
+    """armlog_series' line of `hs` (its times `ts`) nearest to time `t`, None: none within 20 ms."""
+    i = bisect.bisect_left(ts, t)
+    k = min((k for k in (i - 1, i) if 0 <= k < len(ts)), key=lambda k: abs(ts[k] - t))
+    return hs[k] if abs(ts[k] - t) < 0.02 else None
+
+
+def armsync_shifts(ha, hb):
+    """{second: seconds} the host's picture is ahead of B's at the same game time, from the BODIES' yaw of all the enemies
+    (their heads aren't looked at): a frame of 0.1 s (a busy machine: its wait for the screen) sets the two games' clocks
+    up to 0.1 s apart, and they take seconds to come together again."""
+    ts = {ent: [h[0] for h in hs] for ent, hs in ha.items()}
+    rows = {}
+    for ent, cs in hb.items():
+        for c in cs[::4] if ent in ha else ():
+            rows.setdefault(int(c[0]), []).append((ent, c))
+
+    def apart(sec, shift):
+        off = [abs((c[2] - h[2] + 180.0) % 360.0 - 180.0) for ent, c in rows[sec]
+               for h in [armsync_near(ha[ent], ts[ent], c[0] + shift)] if h]
+        return sum(off) / len(off) if len(off) > 10 else 999.0
+
+    return {sec: min((k * 0.005 for k in range(-4, 25)), key=lambda x: apart(sec, x)) for sec in rows}
+
+
+def armsync(s):
+    """coopsync (2026-12-25): the heads of the armed enemies and the tanks and packs on their backs as a joined player draws
+    them against the host's own drawing, at the same moment of game time (vr_mp_armlog on both), while they fight two
+    players: the heads within ARMSYNC_HEAD degrees on average, the things on a back within ARMSYNC_WORN units and
+    ARMSYNC_TURN degrees of where the host has them on it. B walks from side to side: their heads follow him."""
+    srv, a, b, ea, eb = join(s, listen=True, flat="AB", level="vrtesthall", srv_first="developer 1",
+                             first=lambda srv, a, ea: put_at(srv, a, ea, (-260.0, HALL_START_Y - 60.0, HALL_Z), 90))
+    a.cmd("god; notarget")
+    b.cmd("god; notarget")
+    put_at(srv, b, eb, ARMED_B, 90)
+    kinds = {}
+    for cls, ahead, left, wid in ARMSYNC_KINDS:
+        since = srv.mark()
+        srv.cmd("vr_physics_spawn %s %d %d %d" % (cls, ahead, left, wid))
+        _, made = srv.wait(r"vr_physics_spawn: \d+ %s at" % cls, 20, since, "a %s ahead" % cls)
+        kinds[int(made.split("vr_physics_spawn: ")[1].split()[0])] = cls[11:]
+    a.cmd("notarget")
+    b.cmd("notarget")
+    mark = srv.mark()
+    srv.cmd("vr_mp_after 2 armsync_on")  # (they turn on the players and raise their guns)
+    srv.wait(r"mp_after: .* armsync_on", 60, mark, "two seconds of the fight")
+    since_a, since_b, before = a.mark(), b.mark(), b.proxy.snapshot()
+    b.cmd("vr_net_bytes reset; vr_mp_armlog %d 900" % ARMSYNC_SECONDS)
+    a.cmd("vr_mp_armlog %d 900" % (ARMSYNC_SECONDS + 1))
+    for i, move in enumerate(("+moveright", "-moveright; +moveleft", "-moveleft; +moveright", "-moveright; +moveleft", "-moveleft")):
+        b.cmd(move)
+        mark = srv.mark()
+        srv.cmd("vr_mp_after 1.2 armsync%d" % i)
+        srv.wait(r"mp_after: .* armsync%d" % i, 60, mark, "B from side to side")
+    b.wait(r"mp_bodylog: done", 120, since_b, "B's log")
+    w = b.proxy.window(before, b.proxy.snapshot())
+    a.wait(r"mp_bodylog: done", 120, since_a, "A's log")
+    since = b.mark()
+    b.cmd("vr_net_bytes")
+    _, line = b.wait(r"mp_netbytes: ", 10, since)
+    s.note("B's link down %d B/s, poses %.0f B/s, entities %.0f B/s" % (
+        w["down"]["bytes_s"], float(fields(line)["snap_pose"]) / ARMSYNC_SECONDS, float(fields(line)["snap_ent"]) / ARMSYNC_SECONDS))
+    ha, wa = armlog_series(a.lines[since_a:])
+    hb, wb = armlog_series(b.lines[since_b:])
+    # The heads: B's against the host's at its time, the two clocks' distance taken out.
+    heads, shifts = 0, armsync_shifts(ha, hb)
+    s.note("the host's picture ahead of B's by, a second: %s ms" % " ".join("%.0f" % (x * 1000.0) for _, x in sorted(shifts.items())))
+    for ent, cs in sorted(hb.items()):
+        hs, off = ha.get(ent, []), []
+        ts = [h[0] for h in hs]
+        for t, fw, _ in cs if hs else ():
+            h = armsync_near(hs, ts, t + shifts.get(int(t), 0.0))
+            if h:
+                off.append(vec_angle(fw, h[1]))
+        if ent not in kinds or len(off) < 72:
+            s.note("head of %d (%s): %d moments to compare" % (ent, kinds.get(ent, "?"), len(off)))
+            continue
+        heads += 1
+        mean, p95 = mean_p95(off)
+        s.metric("armsync_head_%s_%d" % (kinds[ent], ent), round(mean, 2))
+        s.check("the %s's head at B within %.0f degrees of the host's on average (p95 %.0f)" % (
+            kinds[ent], ARMSYNC_HEAD, ARMSYNC_HEAD95), mean <= ARMSYNC_HEAD and p95 <= ARMSYNC_HEAD95,
+            "%.1f degrees, p95 %.1f, over %d moments" % (mean, p95, len(off)))
+    s.check("heads compared on most of the seven", heads >= 4, "%d" % heads)
+    # The things on their backs: each against its middle place on that back at the host.
+    tanks = packs = 0
+    for key, cs in sorted(wb.items()):
+        hs = wa.get(key, [])
+        if len(cs) < 72 or len(hs) < 72 or key[1] not in kinds:
+            continue
+        mid = [sorted(h[1][i] for h in hs)[len(hs) // 2] for i in range(3)]
+        up = [sorted(h[2][i] for h in hs)[len(hs) // 2] for i in range(3)]
+        # (while the host has it on that back: a pack shot off, or beside another's chest, is no longer worn)
+        times, on = [h[0] for h in hs], [dist(h[1], mid) <= ARMSYNC_WORN for h in hs]
+
+        def worn_at(t):
+            j = bisect.bisect_left(times, t)
+            near = [k for k in range(max(0, j - 8), min(len(hs), j + 8)) if abs(times[k] - t) <= 0.1]
+            return len(near) >= 4 and all(on[k] for k in near)
+
+        cs = [c for c in cs if worn_at(c[0])]
+        if len(cs) < 72:
+            s.note("the thing %d on %d: %d moments to compare" % (key[0], key[1], len(cs)))
+            continue
+        own, own95 = mean_p95([dist(h[1], mid) for h in hs if dist(h[1], mid) <= ARMSYNC_WORN])
+        mean, p95 = mean_p95([dist(c[1], mid) for c in cs])
+        turn, turn95 = mean_p95([vec_angle(c[2], up) for c in cs])
+        tank = "vr_fueltank" in cs[0][3]
+        tanks, packs = tanks + (1 if tank else 0), packs + (0 if tank else 1)
+        s.metric("armsync_%s_%s_%d" % ("tank" if tank else "pack", kinds[key[1]], key[1]), round(p95, 2))
+        s.check("the %s on the %s's back at B where the host has it (p95 %.1f units, %.0f degrees)" % (
+            "tank" if tank else "pack", kinds[key[1]], ARMSYNC_WORN, ARMSYNC_TURN), p95 <= ARMSYNC_WORN and turn95 <= ARMSYNC_TURN,
+            "%.2f units, p95 %.2f; turned %.1f degrees, p95 %.1f; the host's own moves %.2f, p95 %.2f; %d moments" % (
+                mean, p95, turn, turn95, own, own95, len(cs)))
+    s.check("tanks and packs compared", tanks >= 2 and packs >= 1, "%d tanks, %d packs" % (tanks, packs))
+    cs = client_snap_status(b)
+    s.check("B read every snapshot (none undecodable)", cs and int(cs["undecodable"]) == 0, "%s" % cs)
+
+
 def cosmetics_b6b(s, srv, a, b, ea, eb):
     """MP_PLAN B6b: B's holstered shotgun drawn at A where B drew it, and the server's holsterpos for B where B's
     holster is; B's pauldrons (steel, bigger) on A's copy of his body as on his own; B seated: A's copy posed as his own
@@ -5290,6 +5452,19 @@ def cosmetics_b6b(s, srv, a, b, ea, eb):
     s.metric("holster_off", dist(own["at"], at_a["at"]))
     s.check("A draws B's holstered shotgun where B drew it (within %g units)" % HOLSTER_UNITS, True, "%s %.2f off, after %d "
             "reports" % (at_a["model"], dist(own["at"], at_a["at"]), n))
+    # (coopsync) Without a body (body mode 0: his player model at A) A has no belt to hang it on: at the holster's point.
+    b.cmd("vr_body_mode 0")
+
+    def no_body(lines):
+        cal = [l for l in lines[0] if l.startswith("mp_body: ent=%d " % eb)]
+        return not cal and holstered(lines)
+
+    (la0, lb0, _), n = reports_until(s, [a, b, srv], no_body, "A draws B's holstered shotgun, B's body mode 0")
+    own0, at_a0 = holsters_of(lb0, "mp_holster_own")[(eb, HOLSTER_SLOT)], holsters_of(la0, "mp_holster")[(eb, HOLSTER_SLOT)]
+    s.metric("holster_off_nobody", dist(own0["at"], at_a0["at"]))
+    s.check("B's body mode 0: the same (within %g units)" % HOLSTER_UNITS, True,
+            "%.2f off, after %d reports" % (dist(own0["at"], at_a0["at"]), n))
+    b.cmd("vr_body_mode 3")
     point, sv = holsters_of(lb, "mp_holster_point_own").get((eb, HOLSTER_SLOT)), holsters_of(ls, "mp_holster_sv").get(
         (eb, HOLSTER_SLOT))
     off = dist(point["at"], sv["at"]) if point and sv else float("inf")
@@ -11579,6 +11754,121 @@ def impulses_given(srv, ent):
     return -1
 
 
+PRESS_ROUNDS = 4  # mp_presses: presses for each length of the gap
+
+
+def presses(s):
+    """(coopsync) Each press of B is done once, whatever is lost. Impulses while his next 3, 5 and 10 packets are lost, from
+    the one that carries the press on; a tap of jump lost the same way; a press lost, and one whose acknowledgement is
+    lost, across a level change; one the server had, and one it never had, when he leaves and joins again. (`given`: the
+    impulses the server gave his game code since he connected.) And with 20 packets lost from before the press on: how
+    many of 8 are done (a number any build can give)."""
+    srv, a, b, ea, eb = join(s, flat="AB")
+    p = b.proxy
+
+    def settled(want, at_most=60):
+        """`given` once it is `want`, then again 0.4 s later (a second one would have come)."""
+        for _ in range(at_most):
+            if impulses_given(srv, eb) >= want:
+                break
+            time.sleep(0.03)
+        time.sleep(0.4)
+        return impulses_given(srv, eb)
+
+    was = impulses_given(srv, eb)
+    for k in range(8):
+        p.drop_moves = 20
+        b.cmd("impulse %d" % IMPULSE_PAIR[k & 1])
+        time.sleep(0.6)
+    s.metric("presses_blind", settled(was + 8, 10) - was)
+    s.note("20 packets lost around each of 8 presses: %d done" % (impulses_given(srv, eb) - was))
+
+    for gap in (3, 5, 10):
+        was, late, dropped, done = impulses_given(srv, eb), int(netmoves_of(srv, eb).get("presses_late", 0)), p.moves_dropped, []
+        for k in range(PRESS_ROUNDS):
+            p.drop_at_press = gap
+            b.cmd("impulse %d" % IMPULSE_PAIR[k & 1])
+            done.append(settled(was + k + 1) - was)
+        s.check("a press whose packet and the next %d are lost: done once, %d of %d" % (gap - 1, PRESS_ROUNDS, PRESS_ROUNDS),
+                done == list(range(1, PRESS_ROUNDS + 1)) and p.moves_dropped - dropped == gap * PRESS_ROUNDS,
+                "given after each: %s; %d packets dropped; %d run after their move was lost" % (
+                    done, p.moves_dropped - dropped, int(netmoves_of(srv, eb).get("presses_late", 0)) - late))
+    # Two presses in one gap: both, in their order.
+    was = impulses_given(srv, eb)
+    p.drop_at_press = 10
+    b.cmd("impulse %d; impulse %d" % IMPULSE_PAIR)
+    s.check("two presses in a gap of 10: both done, once each", settled(was + 2) - was == 2, "%d" % (impulses_given(srv, eb) - was))
+    # The kick key: its blow goes to the server as an impulse of its own while the leg swings.
+    was = impulses_given(srv, eb)
+    for k in range(2):
+        p.drop_at_press = 10
+        b.cmd("vr_kick")
+        settled(was + k + 1)
+        time.sleep(1.0)  # (its cooldown)
+    s.check("2 kicks, each lost for 10 packets: each done once", impulses_given(srv, eb) - was == 2 and p.drop_at_press == 0,
+            "%d" % (impulses_given(srv, eb) - was))
+    # A tap of jump, over before the gap is.
+    z0 = positions_z(srv, eb)
+    p.drop_at_press = 10
+    b.cmd("+jump; wait; -jump")
+    high = max(positions_z(srv, eb) for _ in range(25))
+    s.check("a tap of jump lost for 10 packets: he jumps", high > z0 + 10.0 and p.drop_at_press == 0, "%.1f to %.1f units" % (z0, high))
+    time.sleep(1.0)
+
+    def next_level(level, during=None):
+        since_b = b.mark()
+        srv.cmd("changelevel %s" % level)
+        if during:
+            during()
+        b.wait(r"mp_event: .*joined map=%s" % level, 120, since_b, "B on %s" % level)
+
+    was = impulses_given(srv, eb)
+    p.drop_moves = 100000  # (nothing of his more on this level)
+    b.cmd("impulse %d" % IMPULSE_PAIR[0])
+    time.sleep(0.1)
+    before = impulses_given(srv, eb) - was
+    next_level("e1m2", lambda: setattr(p, "drop_moves", 0))
+    s.check("a press lost as the level changes: done once, on the next one", (before, settled(was + 1) - was) == (0, 1),
+            "%d before, %d after" % (before, impulses_given(srv, eb) - was))
+    was = impulses_given(srv, eb)
+    p.drop_down_datagrams = True  # (the server has it, and its acknowledgements are lost)
+    b.cmd("impulse %d" % IMPULSE_PAIR[1])
+    before = settled(was + 1) - was
+    next_level("e1m1", lambda: setattr(p, "drop_down_datagrams", False))
+    s.check("a press done, its acknowledgement lost as the level changes: not done again", (before, settled(was + 2, 20) - was) == (1, 1),
+            "%d before, %d after" % (before, impulses_given(srv, eb) - was))
+
+    def leave_and_join(what):
+        since_b = b.mark()
+        b.cmd("disconnect")
+        time.sleep(0.5)
+        p.drop_moves, p.drop_down_datagrams = 0, False
+        b.cmd(s.connect_cmd(b))
+        b.wait(r"mp_event: .*joined map=e1m1", 120, since_b, "B again")
+        old = settled(1, 20)
+        b.cmd("impulse %d" % IMPULSE_PAIR[0])
+        s.check("%s, then he leaves and joins again: not done there, his next one once" % what, (old, settled(1)) == (0, 1),
+                "%d, then %d" % (old, impulses_given(srv, eb)))
+
+    p.drop_down_datagrams = True
+    b.cmd("impulse %d" % IMPULSE_PAIR[1])
+    settled(1)
+    leave_and_join("a press done, its acknowledgement lost")
+    p.drop_moves = 100000
+    b.cmd("impulse %d" % IMPULSE_PAIR[1])
+    time.sleep(0.2)
+    leave_and_join("a press lost")
+
+
+def positions_z(srv, ent):
+    """Player `ent`'s height at the server now (mp_client org=)."""
+    for l in status(srv):
+        m = re.match(r"mp_client: slot=(\d+) .* org=\S+ \S+ (\S+)", l)
+        if m and int(m.group(1)) == ent - 1:
+            return float(m.group(2))
+    return -99999.0
+
+
 def cvar_value(inst, name):
     since = inst.mark()
     inst.cmd(name)
@@ -11604,8 +11894,8 @@ def server_text(b, text):
 
 def netcmds(s):
     """(review1222) What a move and the server's console text carry. B's pairs of impulses in one frame, his link losing
-    10% of the packets: the server gives his game code every one, once (all but those of a move it never had), with its
-    move buffer and without it (his moves then run as they come, several in a server frame). Then the server's text: a
+    10% of the packets: the server gives his game code every one, once (those of a move it never had too), with its move
+    buffer and without it (his moves then run as they come, several in a server frame). Then the server's text: a
     command B may not be sent is refused and said once, the rest of its line runs; a setting it may change is B's own
     again in his config, and once he has left."""
     srv, a, b, ea, eb = join(s, loss=LOSS)
@@ -11631,7 +11921,7 @@ def netcmds(s):
         lost = moves_lost(srv, eb) - lost
         s.metric("impulses_buffer%d" % buffer, {"given": got, "lost_moves": lost, "merged": merged_moves(srv, eb) - merged})
         s.check("%d impulses of B, two a frame, at %d%% loss, %s: each given to the game code once" % (
-            wanted, LOSS * 100, what), wanted - lost <= got <= wanted, "%d given; %d of his moves never came" % (got, lost))
+            wanted, LOSS * 100, what), got == wanted, "%d given; %d of his moves never came" % (got, lost))
     srv.cmd("vr_net_movebuffer 2")
 
     b.proxy.loss = 0.0
@@ -12163,6 +12453,9 @@ def loss_trace(s, a, b, ea, lerp, label):
     return body_j, hand_j, rough, fps
 
 
+LOSS_LEGS = 8  # mp_loss: B's walk forth and back for his link's rate, seconds
+
+
 def lossy(s):
     """MP_PLAN B7: B's link loses 10% of the game packets each way. B's moves still reach the server (each packet
     repeats the moves after the one it acknowledged: the server runs nearly all of them); B's copy of A, walking in a
@@ -12190,6 +12483,12 @@ def lossy(s):
     rough_tries = [on[2]]
     while rough_tries[-1] > SMOOTH_MOST and len(rough_tries) < 3:
         rough_tries.append(loss_trace(s, a, b, ea, 1, "lerp on, again (smoothness)")[2])
+    # (coopsync) B's link over LOSS_LEGS legs of a second, forth and back: over the traces alone it was one second, B at a
+    # wall for a part of it, 9.6 to 12.2 KB/s from run to run on one build.
+    start = proxy.snapshot()
+    for leg in range(LOSS_LEGS):
+        b.cmd("vr_mock_stick off 0 %d" % (-1 if leg % 2 == 0 else 1))
+        time.sleep(1.0)
     w = proxy.window(start, proxy.snapshot())
     a.cmd("vr_mock_stick off 0 0; vr_mock_stick main 0 0")
     b.cmd("vr_mock_stick off 0 0")
@@ -17175,6 +17474,8 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
             melee(s)
         elif test == "mp_flatparry":
             flatparry(s)
+        elif test == "mp_presses":
+            presses(s)
         elif test == "mp_netcmds":
             netcmds(s)
         elif test == "mp_blade":
@@ -17217,6 +17518,8 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
             deathbody(s)
         elif test == "mp_ragsync":
             ragsync(s)
+        elif test == "mp_armsync":
+            armsync(s)
         elif test == "mp_foehold":
             foehold(s)
         elif test in ("mp_cutmode", "mp_cutmode_vr"):
@@ -17467,6 +17770,7 @@ SUITE = [
     ("mp_melee", ()),
     ("mp_flatparry", ()),
     ("mp_netcmds", ()),
+    ("mp_presses", ()),
     ("mp_moves", ()),
     ("mp_flatswim", ()),
     ("mp_climb", ()),
@@ -17553,6 +17857,7 @@ SUITE = [
     ("mp_vanish", ()),
     ("mp_fuzz", ()),
     ("mp_guests", ()),
+    ("mp_armsync", ()),
     ("mp_jitter", ()),
     ("mp_nat", ()),
     ("mp_emptyflood", ()),

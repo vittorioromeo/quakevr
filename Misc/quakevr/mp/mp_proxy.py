@@ -41,6 +41,22 @@ def is_control(pkt):
     return len(pkt) >= 4 and (int.from_bytes(pkt[0:4], "big") & 0xFFFF0000) == NETFLAG_CTL
 
 
+CLC_MOVES = 16     # vr_api_core.h QVR_CLC_MOVES
+PRESS_FLAG = 0x80  # vr_netmove.hpp pressFlag
+
+
+def carries_press(pkt):
+    """Whether a client's unreliable datagram is his moves with presses the server hasn't acknowledged (vr_netmove.hpp)."""
+    if len(pkt) < 12 or pkt[8] != CLC_MOVES:
+        return False
+    at = 9
+    for _ in range(2):  # (two varints: the snapshot read, the moves' base)
+        while at < len(pkt) and pkt[at] & 0x80:
+            at += 1
+        at += 1
+    return at < len(pkt) and bool(pkt[at] & PRESS_FLAG)
+
+
 class Proxy:
     def __init__(self, listen_port, server_port, lag_ms=0.0, jitter_ms=0.0, loss=0.0, seed=1):
         self.listen_port = listen_port
@@ -65,6 +81,13 @@ class Proxy:
         self.blackout = False
         # (B25) the client gone silent at the server: every packet up dropped while set (a game hitched or stalled)
         self.blackout_up = False
+        # (coopsync) the client's next moves dropped in a row (drop_moves: how many are left), or from the first packet on
+        # that carries a press (drop_at_press); how many moves were
+        self.drop_moves = 0
+        self.drop_at_press = 0
+        self.moves_dropped = 0
+        # (coopsync) every unreliable datagram down dropped while set (his acknowledgements), the reliable ones not
+        self.drop_down_datagrams = False
         # (B18) game packets corrupted, each direction: the chance a packet is (mp_test.py fuzz: a hostile or broken
         # peer); how many were, by kind (bits flipped, cut short, random bytes, garbage after). The NetQuake header's
         # flags and sequence are kept, its length rewritten to the packet's: what reaches the message parsers.
@@ -222,7 +245,14 @@ class Proxy:
                 self.last_unreliable[direction] = int.from_bytes(pkt[4:8], "big")
             elif direction == "down" and head & NETFLAG_DATA and self.chunk_sends is not None:
                 self.chunk_sends.setdefault(int.from_bytes(pkt[4:8], "big"), []).append(time.monotonic())
+        if direction == "up" and not control and self.lose_move(pkt):
+            st[2] += 1
+            return
         if (direction == "down" and self.blackout) or (direction == "up" and self.blackout_up):
+            st[2] += 1
+            return
+        if (direction == "down" and self.drop_down_datagrams and not control_or_short(pkt)
+                and int.from_bytes(pkt[0:4], "big") & NETFLAG_UNRELIABLE):
             st[2] += 1
             return
         if direction == "down" and self.reliable_down(pkt):
@@ -242,6 +272,18 @@ class Proxy:
         self.seq += 1
         extra = self.reorder_extra_delay(pkt, direction)
         heapq.heappush(self.queue, (now + self.delay() + extra, self.seq, sock, addr, pkt))
+
+    def lose_move(self, pkt):
+        """Whether this packet up is one of the moves to drop (drop_moves, drop_at_press)."""
+        if control_or_short(pkt) or not int.from_bytes(pkt[0:4], "big") & NETFLAG_UNRELIABLE:
+            return False
+        if self.drop_at_press and carries_press(pkt):
+            self.drop_moves, self.drop_at_press = self.drop_at_press, 0
+        if self.drop_moves <= 0:
+            return False
+        self.drop_moves -= 1
+        self.moves_dropped += 1
+        return True
 
     def from_client(self, pkt, addr):
         self.client = addr

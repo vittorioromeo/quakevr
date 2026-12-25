@@ -57,6 +57,8 @@ void clientFrame(const SeatCtx& ctx);
 void              clientClear(const SeatCtx& ctx);
 // After the ragdolls' drawing (VR_RagdollSwap): vr_mp_bodylog's frame.
 void logFrame(const SeatCtx& ctx);
+// After the worn tanks' and packs' places (VR_RelinkWornTanks): vr_mp_armlog's frame.
+void logArmed(const SeatCtx& ctx);
 
 void swapFrame(const SeatCtx& ctx);
 void initClient();

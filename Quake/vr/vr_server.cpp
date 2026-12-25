@@ -84,6 +84,7 @@
 #include "vr_progs.hpp"
 #include "vr_debris.hpp"
 #include "vr_protocol.hpp"
+#include "vr_netquat.hpp"
 #include "vr_cheats_scene.hpp"
 #include "vr_adtank_hosted.hpp"
 #include "vr_playerhit.hpp"
@@ -2560,6 +2561,10 @@ extern "C" void VR_GiveImpulse(client_t* client)
 
 extern "C" void VR_ClearImpulses(client_t* client)
 {
+    if (netmove::serverSends(static_cast<int>(client - svs.clients)))
+    {
+        return; // (a remote client's: each is run once, those that came as the level changed in the new one)
+    }
     auto& bits    = clientBits.get(static_cast<int>(client - svs.clients));
     bits.impulses = {};
 }
@@ -2700,12 +2705,11 @@ extern "C" int VR_ClientCommandBudget(const char* s)
 namespace
 {
 
-// A move's VR block run on client `client` (clc_move's, read by VR_ReadMoveExtras; or a remote client's from
-// QVR_CLC_MOVES: vr_netmove.cpp).
-void applyVrMove(client_t* client, const VrMove& sent)
+// What client `client` sent of himself, held to a body's bounds (applyVrMove).
+[[nodiscard]] VrMove boundedMove(client_t* client, const VrMove& sent)
 {
-    const int clientNum = static_cast<int>(client - svs.clients);
-    edict_t*  ent       = client->edict;
+    const int      clientNum = static_cast<int>(client - svs.clients);
+    const edict_t* ent       = client->edict;
     // A remote player's own values first bounded (vr_moveguard.hpp; MP_DESIGN P2-6): every place within reach of the
     // move's origin (the server's of him when it has none), every speed a real arm's; what was held counted
     // (vr_mp_status's mp_guard). The listen host's own and single player's: as they come.
@@ -2722,6 +2726,16 @@ void applyVrMove(client_t* client, const VrMove& sent)
         if (static_cast<int>(ent->v.flags) & FL_ONGROUND)
             bounded.kick.flags &= ~VrKick::jump;
     }
+    return bounded;
+}
+
+// A move's VR block run on client `client` (clc_move's, read by VR_ReadMoveExtras; or a remote client's from
+// QVR_CLC_MOVES: vr_netmove.cpp).
+void applyVrMove(client_t* client, const VrMove& sent)
+{
+    const int    clientNum = static_cast<int>(client - svs.clients);
+    edict_t*     ent       = client->edict;
+    const VrMove bounded   = boundedMove(client, sent);
     clientBits.get(clientNum).impulses.attach(bounded);
     const VrMove& move = bounded;
     // A teleport asked in an earlier move of this server frame is kept with its spot: VR_ClientTeleport reads the
@@ -2866,6 +2880,17 @@ void applyVrMove(client_t* client, const VrMove& sent)
     setFieldFloat(ent, f.button3, offAttack ? 1.f : 0.f);
 }
 
+// The impulse of a move that never came (netmove::Press), with the strike it was.
+void applyLatePress(client_t* client, const netmove::Press& p)
+{
+    const int clientNum = static_cast<int>(client - svs.clients);
+    VR_QueueImpulse(client, p.impulse);
+    VrMove move       = clientMoves.get(clientNum).move;
+    move.kick         = p.kick;
+    move.headAngles.y = p.yaw;
+    clientBits.get(clientNum).impulses.attach(boundedMove(client, move));
+}
+
 // QVR_CLC_MOVES: each move not run yet, its NetQuake part then its VR block (as a clc_move is).
 void applyNetMove(client_t* client, const netmove::WireMove& m, bool /*newest*/)
 {
@@ -2875,6 +2900,8 @@ void applyNetMove(client_t* client, const netmove::WireMove& m, bool /*newest*/)
     applyVrMove(client, m.vr);
     predict::serverQueue(client, m); // (his walk runs move by move in the frame's physics, B8)
 }
+
+constexpr netmove::ApplyFn applyMoves{applyNetMove, applyLatePress};
 
 } // namespace
 
@@ -2900,7 +2927,7 @@ extern "C" int VR_ReadQvrMoves(client_t* client)
     {
         return 0;
     }
-    return netmove::serverRead(client, applyNetMove) ? 1 : 0;
+    return netmove::serverRead(client, applyMoves) ? 1 : 0;
 }
 
 extern "C" int VR_AcceptsStaleMoves(client_t* client)
@@ -2912,7 +2939,7 @@ extern "C" void VR_ReadStaleQvrMoves(client_t* client)
 {
     if (vrProtocol() && client->edict)
     {
-        (void)netmove::serverRead(client, applyNetMove, true); // (a malformed overtaken one: dropped, as NetQuake did)
+        (void)netmove::serverRead(client, applyMoves, true); // (a malformed overtaken one: dropped, as NetQuake did)
     }
 }
 
@@ -2928,7 +2955,7 @@ extern "C" void VR_LockstepRunMove(client_t* client)
     {
         return;
     }
-    (void)netmove::serverRunNext(client, applyNetMove);
+    (void)netmove::serverRunNext(client, applyMoves);
 }
 
 extern "C" void VR_RunBufferedMoves(client_t* client)
@@ -2938,7 +2965,7 @@ extern "C" void VR_RunBufferedMoves(client_t* client)
     {
         return;
     }
-    netmove::serverRunBuffered(client, applyNetMove);
+    netmove::serverRunBuffered(client, applyMoves);
 }
 
 constexpr int widRevolver = 31; // QC's WID_REVOLVER
@@ -3305,11 +3332,16 @@ namespace
 } // namespace
 
 // One link per tether, on its tank or loose flail head. Both surviving
-// props send the severed flag when a fuel hose has been cut.
+// props send the severed flag when a fuel hose has been cut. A worn backpack: its place on its wearer's back.
 static bool sendsHose(edict_t* ent, const FieldOffsets& fields)
 {
     if (fieldFloatOr(ent, fields.vr_hosecut, 0.f) > 0.f)
         return true;
+    if (const float pack = fieldFloatOr(ent, fields.vr_wp_state, 0.f); pack == 1.f || pack == 2.f)
+    {
+        qvr::adtank::WornThing on;
+        return qvr::adtank::wornRest(ent, on);
+    }
     if (fields.vr_fuellink < 0 || !fieldInt(ent, fields.vr_fuellink))
         return false;
     const char* name = PR_GetString(ent->v.classname);
@@ -3381,11 +3413,24 @@ extern "C" void VR_WriteEntityUpdate(sizebuf_t* msg, edict_t* ent, int bits)
     {
         const int link = fieldFloatOr(ent, f.vr_hosecut, 0.f) > 0.f ? 0 : fieldInt(ent, f.vr_fuellink);
         const int gun  = link ? NUM_FOR_EDICT(PROG_TO_EDICT(link)) : 0;
-        MSG_WriteShort(msg, gun);
-        if (gun)
+        // (coopsync: what is worn, on its wearer's chest bone: a constant, so the snapshots carry it once)
+        qvr::adtank::WornThing on;
+        const bool             placed = fieldFloatOr(ent, f.vr_hosecut, 0.f) <= 0.f && qvr::adtank::wornRest(ent, on);
+        const bool             tank   = qvr::entclass::is(ent, qvr::entclass::Kind::VrFueltankWorn);
+        MSG_WriteShort(msg, placed && !tank ? -1 : gun);
+        if (placed && (gun || !tank))
         {
-            const bool worn   = qvr::entclass::is(ent, qvr::entclass::Kind::VrFueltankWorn);
-            const int  wearer = worn && ent->v.owner ? NUM_FOR_EDICT(PROG_TO_EDICT(ent->v.owner)) : 0;
+            MSG_WriteShort(msg, ~on.wearer);
+            MSG_WriteByte(msg, on.chest);
+            for (int i = 0; i < 3; i++)
+            {
+                MSG_WriteShort(msg, static_cast<int>(za::clamp(za::round(on.rest.pos[i] * 128.f), -32767.f, 32767.f)));
+            }
+            MSG_WriteLong(msg, static_cast<int>(qvr::netquat::pack(on.rest.rot)));
+        }
+        else if (gun)
+        {
+            const int wearer = tank && ent->v.owner ? NUM_FOR_EDICT(PROG_TO_EDICT(ent->v.owner)) : 0;
             MSG_WriteShort(msg, wearer);
             if (!wearer)
             {
@@ -3714,7 +3759,15 @@ void writeAvatars()
         const VrBodyPose& wroteBody = m ? m->move.body : body; // (the yaw as the client reads it back: writeBodyPose)
         const float       wroteYaw  = wroteBody.valid ? wroteBody.yaw : 0.f;
         const VrDrawnHolsters botHolsters = bot ? botHolstered(ent) : noHolsters;
-        writeDrawnHolsters(&tmp, m ? m->move.holsters : botHolsters, origin, false, wroteYaw);
+        // (78) Each gun, and each sheath whose place isn't sent, at its holster's point, turned as the body: where a
+        // copy without a body draws it from (mpavatar's wearHolsters).
+        VrDrawnHolsters worn = m ? m->move.holsters : botHolsters;
+        for (int h = 0; m && h < VrDrawnHolsters::count; h++)
+        {
+            worn.origin[h] = worn.at[h];
+            worn.angles[h] = glm::vec3{0.f, wroteYaw, 0.f};
+        }
+        writeDrawnHolsters(&tmp, worn, origin, false, wroteYaw);
         const int gearBits = mpavatar::gearByte(ent);
         MSG_WriteByte(&tmp, gearBits); // (the armour he wears: his pauldrons' colour; his slide, his force grab)
         // (his guns as the server has them, and his torch as he drew it: wpnsync)
@@ -3726,6 +3779,14 @@ void writeAvatars()
         if (m)
         {
             gear = m->move.gear;
+            for (int h = 0; h < VrDrawnHolsters::count; h++)
+            {
+                if (!VrDrawnGear::placed(h, (m->move.vrBits0 & protocol::moveFlatplayBit) != 0))
+                {
+                    gear.origin[h] = m->move.holsters.at[h];
+                    gear.angles[h] = glm::vec3{0.f, wroteYaw, 0.f};
+                }
+            }
             // (what his ammo pouch holds, the server's word: your STAT_QVR_POUCHKIND and _POUCHCOUNT's fields, syncfix2)
             gear.pouchKind = static_cast<za::U8>(
                 za::clamp(static_cast<int>(fieldFloatOr(ent, f.vr_pouch_kind, 0.f)), 0, 255));

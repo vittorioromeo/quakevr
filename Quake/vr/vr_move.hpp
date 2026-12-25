@@ -179,6 +179,12 @@ struct VrDrawnGear
     za::U8                   scale[count]{};  // thirty-seconds (its size: Holster Setup's for a sheath)
     glm::vec3                origin[count]{}; // world (the avatar: from his entity's origin)
     glm::vec3                angles[count]{}; // entity_t's
+    // Whether piece `i`'s place goes over the network (78). The sheaths' (before `gadget`) are worked out from the body
+    // by each client, but a flat-screen player's hips' (2 and 3: body::LeftHip, RightHip): they ride his thighs.
+    [[nodiscard]] static constexpr bool placed(int i, bool flat)
+    {
+        return i >= gadget || (flat && (i == 2 || i == 3));
+    }
     // What the ammo pouch holds (syncfix2: the avatar only, the server's word: QC .vr_pouch_kind, .vr_pouch_count, what
     // your STAT_QVR_POUCHKIND and _POUCHCOUNT carry), its rounds drawn in his pouch by your pouch's code.
     za::U8 pouchKind{0};
