@@ -84,8 +84,8 @@ edict_t* newest(const char* model)
     return nullptr;
 }
 
-// "gib:<model>" (a gib or a head, any alias model: the game's ThrowGib), "limb:<monster's model>" (one of its limbs, by
-// the seed: VR_Limb_Throw), "debris:<model>" (a rock, a brick, dynamite), else a classname (its spawn function).
+// "gib:<model>" (a gib or a head, any alias model: the game's ThrowGib), "limb:<monster's model>[#bone]" (one of its
+// limbs, by the seed, or that one: VR_Limb_Throw), "debris:<model>" (a rock, a brick, dynamite), else a classname (its spawn function).
 edict_t* make(edict_t* player, const char* spec, const glm::vec3& at, double now)
 {
     const char* const colon = ZA_STRCHR(spec, ':');
@@ -93,7 +93,7 @@ edict_t* make(edict_t* player, const char* spec, const glm::vec3& at, double now
     {
         return box3d::spawnClass(spec, at, glm::vec3{0.f});
     }
-    const char* const what = colon + 1;
+    const char* what = colon + 1;
     if (!ZA_STRNCMP(spec, "debris:", 7))
     {
         return box3d::spawnClass("vr_debris_piece", at, glm::vec3{0.f}, what);
@@ -102,12 +102,17 @@ edict_t* make(edict_t* player, const char* spec, const glm::vec3& at, double now
     const func_t fn   = progs::findFunction(limb ? "VR_Limb_Throw" : "ThrowGib");
     const char*  name = what;
     int          bone = 0;
+    za::String   monster;
     if (limb)
     {
+        const char* const number = ZA_STRCHR(what, '#');
+        const int         asked  = number ? Q_atoi(number + 1) : -1;
+        monster.assign(what, number ? static_cast<za::SizeT>(number - what) : ZA_STRLEN(what));
+        what = monster.cStr();
         int bones[32], n = 0;
         for (int b = 0; b < 32; b++)
         {
-            if (limbmodel::available(what, b))
+            if ((asked < 0 || b == asked) && limbmodel::available(what, b))
             {
                 bones[n++] = b;
             }
@@ -153,12 +158,14 @@ edict_t* make(edict_t* player, const char* spec, const glm::vec3& at, double now
 
 } // namespace
 
-// vr_gripscan <thing> main|off <seed>: the thing (make's; the one made before while it lasts) at that hand.
+// vr_gripscan <thing> main|off <seed>: the thing (make's; the one made before while it lasts) at that hand. With nine
+// numbers after it, not at random: its origin, its x and its z axis in the hand's frame (forward, left, up).
 void qvr::grip::scanPlace_f()
 {
     if (!sv.active || Cmd_Argc() < 4)
     {
-        Con_Printf("usage: vr_gripscan <classname | gib:model | debris:model | limb:monster model> main|off <seed>\n");
+        Con_Printf(
+            "usage: vr_gripscan <classname | gib:model | debris:model | limb:monster model> main|off <seed> [its place, x axis, z axis in the hand]\n");
         return;
     }
     const progs::ServerVm vm;
@@ -242,14 +249,28 @@ void qvr::grip::scanPlace_f()
     const glm::vec3 nSide      = glm::normalize(glm::cross(n, direction()));
     const glm::mat3 from{n, nSide, glm::cross(n, nSide)};
     const glm::mat3 onto{to, side, glm::cross(to, side)};
-    const glm::mat3 rot   = onto * glm::transpose(from);
-    const float     cm    = 0.01f * units::metresToUnits();
-    const glm::vec3 at    = progs::fieldVec(player, progs::handFields(hand).pos) + axes * frame.channelPoint +
-                            direction() * (unit() * 1.5f * cm);
-    const int       index = static_cast<int>(e->v.modelindex);
-    const qmodel_t* model = index > 0 && index < MAX_MODELS ? sv.models[index] : nullptr;
-    held::anglesFromAxes(rot, e->v.angles, model && model->type == mod_brush);
-    geom::store(at - rot * p, e->v.origin);
+    const glm::mat3 rot    = onto * glm::transpose(from);
+    const float     cm     = 0.01f * units::metresToUnits();
+    const glm::vec3 at     = progs::fieldVec(player, progs::handFields(hand).pos) + axes * frame.channelPoint +
+                             direction() * (unit() * 1.5f * cm);
+    const int       index  = static_cast<int>(e->v.modelindex);
+    const qmodel_t* model  = index > 0 && index < MAX_MODELS ? sv.models[index] : nullptr;
+    glm::mat3       turned = rot;
+    glm::vec3       origin = at - rot * p;
+    if (Cmd_Argc() >= 13)
+    {
+        glm::vec3 given[3];
+        for (int i = 0; i < 9; i++)
+        {
+            given[i / 3][i % 3] = Q_atof(Cmd_Argv(4 + i));
+        }
+        const glm::vec3 x = glm::normalize(given[1]);
+        const glm::vec3 y = glm::normalize(glm::cross(given[2], x));
+        turned            = axes * glm::mat3{x, y, glm::cross(x, y)};
+        origin            = progs::fieldVec(player, progs::handFields(hand).pos) + axes * given[0];
+    }
+    held::anglesFromAxes(turned, e->v.angles, model && model->type == mod_brush);
+    geom::store(origin, e->v.origin);
     VectorCopy(vec3_origin, e->v.velocity);
     VectorCopy(vec3_origin, e->v.avelocity);
     progs::setFieldVec(e, progs::fields().vr_spin, glm::vec3{0.f});
