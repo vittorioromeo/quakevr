@@ -152,7 +152,7 @@ constexpr int   agc_VR_ATTR_ELITE               = 2; // (QC vr_attrs.qc's VR_ATT
     X(vr_ag_readyw) X(vr_agp_rdy) X(vr_agp_runw) X(vr_agk_tugt) X(vr_agk_tugw) X(vr_ag_tug_pl) X(vr_ag_strikes_l) \
     X(weaponflags) X(weaponinst) X(vr_ag_left) X(vr_agp_geo) X(vr_agp_muz) X(vr_agp_butt) X(vr_agp_sec) X(vr_ag_hk) \
     X(vr_ag_hk_at) X(vr_ag_pfw) X(vr_ag_pup) X(wi_adup) X(vr_knockdown) X(vr_ag_shieldw) X(vr_ag_shield_at) X(vr_ag_dazzle_hold) \
-    X(vr_attrs)
+    X(vr_attrs) X(search_time)
 #define AGP_GLOBALS(X) \
     X(vr_agp_wr) X(vr_agp_v) X(vr_agp_fw) X(vr_agp_up) X(vr_agp_wo) X(vr_agp_flags) X(vr_agp_wl) X(vr_agp_vl) \
     X(vr_agp_f) X(vr_agp_r) X(vr_agp_quiet) X(vr_agp_events) X(vr_agk_rp) X(vr_agk_rr) X(vr_agk_lp) X(vr_agk_lr) X(vr_agk_er) \
@@ -2319,6 +2319,40 @@ bool agShieldSend(edict_t* g, edict_t* p, edict_t* pL, int sendFl, float& stretc
     agShieldClear(g, p, pL, anchor);
     agShieldAim(g, p, anchor);
     return true;
+}
+
+// Where its head looks (agpose): from its eyes to its enemy's, in its body's space (degrees: `yaw` to its left, `pitch`
+// up), while it aims, strikes or has seen it in the last 5 s. False: nowhere of its own (its frames').
+[[nodiscard]] bool agLookAt(edict_t* g, float& yaw, float& pitch)
+{
+    if (!agpBound() || !agHas(g) || g->v.health <= 0)
+    {
+        return false;
+    }
+    edict_t* t = PROG_TO_EDICT(g->v.enemy);
+    // (the monsters' own search_time: 5 s from when it last saw it, ai.qc ai_run)
+    if (!agHas(t) || t->v.health <= 0 ||
+        (AF(g, vr_ag_aimw) <= 0.f && AF(g, vr_ag_act) == 0.f && AF(g, search_time) < agTime()))
+    {
+        return false;
+    }
+    agRow(AF(g, vr_ag_kind));
+    const bool player = agAnd(t->v.flags, FL_CLIENT) != 0.f;
+    AgV at = agOrigin(t) +
+             (player ? AgV{t->v.view_ofs[0], t->v.view_ofs[1], t->v.view_ofs[2]} : AgV{0.f, 0.f, t->v.maxs[2] * 0.8f});
+    if (player && progs::fields().headpos >= 0)
+    {
+        const glm::vec3 head = progs::fieldVec(t, progs::fields().headpos); // (a headset's own)
+        if (glm::distance(head, geom::vec(t->v.origin)) < 64.f)
+        {
+            at = {head.x, head.y, head.z};
+        }
+    }
+    const AgV   d   = agToLocal(at - agOrigin(g)) - AGV(vr_am_eye);
+    const float out = agVlen({d.x, d.y, 0.f});
+    yaw             = agAtan2(d.y, d.x) * agToDeg;
+    pitch           = agAtan2(d.z, out) * agToDeg;
+    return out > 1.f && za::fabs(yaw) < 115.f;
 }
 
 // VR_AGP_Pose. False: left to QuakeC (nothing done).

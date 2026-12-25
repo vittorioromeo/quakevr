@@ -253,6 +253,7 @@ static void weaponModelMuzzle(edict_t* e, float* r)
 }
 
 bool agSwingDryTime(float& s); // (vr_builtins_agpose.inc: true in a swing's dry run, `s` its time into the act)
+bool agLookAt(edict_t* g, float& yaw, float& pitch); // (vr_builtins_agpose.inc: where its head looks at its enemy)
 // riggrip (vr_agoffgrip.hpp): the off hand's two-handed hotspot of the humanoid whose keys are being added, decided
 // by the first key added (QC VR_AGK_Keys begins with weapondrawnpose 28, which clears it): every key's grip offset is
 // then that hotspot's, and agposesend tells the clients which. agGripSubject (vr_builtins_agpose.inc): humanoid `g`
@@ -1056,6 +1057,7 @@ void PF_agposesend()
     const int fl     = static_cast<int>(G_FLOAT(OFS_PARM3));
     int       bytes  = static_cast<int>(G_FLOAT(OFS_PARM4));
     int       sendFl = fl & 255, offFl = (fl >> 8) & 255;
+    bool      shieldUp = false;
     {
         // (the dazzle shield's place, reach, elbow and head clearance, vr_builtins_agpose.inc; its IK stretch the
         // shield's when the block carries one; its melee set's hint put back)
@@ -1094,6 +1096,7 @@ void PF_agposesend()
         }
         dazzledata::setMeleeHint(false);
         dazzledata::setGunClassHint(-1);
+        shieldUp = shielding;
     }
     // (riggrip: its off hand's two-handed hotspot where it is not the first: the off-hand block's 128, a byte at its
     // end; a client without it holds the first, as before. No block yet: one made, as the shield's above.)
@@ -1115,6 +1118,18 @@ void PF_agposesend()
             offFl |= 128;
         }
         agGripFrame = AgGripFrame{};
+    }
+    // (agpose: where its head looks, two bytes after that one, its high bit set: not in a take, nor behind its shield)
+    float lookYaw = 0.f, lookPitch = 0.f;
+    if ((sendFl & 1) == 0 && !shieldUp && agLookAt(G_EDICT(OFS_PARM0), lookYaw, lookPitch))
+    {
+        gripNth |= 128;
+        if (offFl == 0)
+        {
+            offFl = ((sendFl & 4) != 0 ? 1 : 0) | ((sendFl & 16) != 0 ? 2 : 0);
+            sendFl |= 4 | 16;
+        }
+        offFl |= 128;
     }
     const bool   body = (fl & 65536) != 0;
     const float* gx   = G_VECTOR(OFS_PARM5);
@@ -1185,6 +1200,11 @@ void PF_agposesend()
         if (offFl & 128)
         {
             agpsByte(static_cast<float>(gripNth));
+        }
+        if (gripNth & 128)
+        {
+            agpsByte(agpsRint(128.f + lookYaw));   // (degrees, 115 at most)
+            agpsByte(agpsRint(128.f + lookPitch)); // (90 at most)
         }
     }
     if (agpsScoped)

@@ -274,7 +274,8 @@ void armsOnRig(const Rig&            a,
 void legsOnRig(const Rig& a, const aglegs::Placed& lp, rigpose::Rigid* F);
 // hitreact.cpp relinkSkinned: an armed one drawn on the authored rig, its bones `posed` and kicked as that solve has
 // them, its arms and legs laid on; its weapons in `placed` carried by its hands as drawn. `keyedArms`: the Rig Studio's
-// animation has its arms (vr_rigseq.cpp): the arm bones as `posed` has them, not the solve's.
+// animation has its arms (vr_rigseq.cpp): the arm bones as `posed` has them, not the solve's. `steps`: its feet
+// stay where they stand on the floor and step (agfeet), else slide with it.
 void liveArmed(const entity_t*       e,
                const ragdoll::Rig&   rig,
                const rigpose::Rigid* posed,
@@ -283,7 +284,8 @@ void liveArmed(const entity_t*       e,
                int                   pose1,
                int                   pose2,
                float                 blend,
-               bool                  keyedArms = false);
+               bool                  keyedArms,
+               bool                  steps);
 // Every other live entity on an authored rig drawn so (VR_RagdollSwap, before swapModels): its frames, its kicks.
 void advanceLerps(); // VR_RagdollSwap (before the armed ones' arms): their frame lerps advanced, their .mdl drawn no more
 void liveAll();

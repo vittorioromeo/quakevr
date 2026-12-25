@@ -13,6 +13,7 @@
 #include "vr_agarms.hpp"
 #include "vr_agrigbase.hpp"
 #include "vr_agbody.hpp"
+#include "vr_agfeet.hpp"
 #include "vr_aglegs.hpp"
 #include "vr_playersteps.hpp"
 #include "vr_aggrip.hpp"
@@ -1510,8 +1511,14 @@ void parseArmPose()
         }
         if (b & 128)
         {
-            m.gripNth = static_cast<unsigned char>(
-                MSG_ReadByte()); // (riggrip: its off hand's two-handed hotspot, not the first)
+            const int k = MSG_ReadByte(); // (riggrip: its off hand's two-handed hotspot, not the first)
+            m.gripNth   = static_cast<unsigned char>(k & 127);
+            m.look      = (k & 128) != 0; // (agpose: where its head looks)
+            if (m.look)
+            {
+                m.lookYaw   = static_cast<float>(MSG_ReadByte() - 128);
+                m.lookPitch = static_cast<float>(MSG_ReadByte() - 128);
+            }
         }
     }
     // Unscoped poses (vr_net_cullposes 0 or the QC fallback) share the event span. Consume
@@ -2242,7 +2249,25 @@ bool boneTurns(const entity_t* e, const ragdoll::Rig& rig, const rigpose::Rigid*
     }
     rigpose::Rigid body[ragdoll::maxBones];
     const ArmPose* ap     = armPoseNow(e);
-    const bool     bodied = ap && agarms::active(e) && bodyTurn(rig, posedL, *ap, body);
+    bool           bodied = ap && agarms::active(e) && bodyTurn(rig, posedL, *ap, body);
+    if (ap && agarms::active(e))
+    {
+        // (its head on its enemy, on the body as turned: headLook, as relinkSkinned)
+        rigpose::Rigid look[ragdoll::maxBones];
+        for (int b = 0; b < rig.numBones; b++)
+        {
+            posedL[b] = bodied ? composeRigid(body[b], posedL[b]) : posedL[b];
+            body[b]   = bodied ? body[b] : rigpose::Rigid{};
+        }
+        if (headLook(rig, posedL, *ap, look))
+        {
+            for (int b = 0; b < rig.numBones; b++)
+            {
+                body[b] = composeRigid(look[b], body[b]);
+            }
+            bodied = true;
+        }
+    }
     for (int b = 0; b < rig.numBones && bodied; b++)
     {
         out[b] = composeRigid(out[b], body[b]);
@@ -3110,6 +3135,7 @@ void registerCommands()
     agarms::registerCommands();
     agrigbase::registerCommands();
     aglegs::registerCommands();
+    agfeet::registerCommands();
     playersteps::registerCommands();
 }
 

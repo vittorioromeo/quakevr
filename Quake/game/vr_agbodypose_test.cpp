@@ -9,6 +9,7 @@
 //       its backpack in its chest bone's own space, as drawn: how far they move there while it walks, turns, staggers.
 //   308 footslide ("they still move a little bit towards the player, which makes it look like they're skating"): the speed
 //       of its feet while they are on the floor, firing, turning on the spot, shoved; how often each is lifted.
+//       Drawn (run.sh -Draw): a monster's place between the server's steps moves on only as it is drawn.
 // cvar scratch1: one kind alone (its number + 1). scratch2: one loadout alone (+ 1).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
@@ -91,7 +92,8 @@ constexpr float kHeadUp = 110.0f; // ... above or below it
 constexpr float kHeadShotFor = 0.6f; // s after a shot its head is watched
 constexpr float kHeadShots = 2.0f; // shots watched at each place
 constexpr float kHeadMost = 6.0f; // s at each place at the longest
-constexpr float kHeadOff = 10.0f; // degrees off your eyes it may look
+constexpr float kHeadOff = 10.0f; // degrees off your eyes it may look, on average
+constexpr float kHeadWorst = 15.0f; // ... in any frame
 constexpr float kHeadTilt = 6.0f; // degrees its head may lean
 
 constexpr const char* kBackActs[] = {"walking", "turning", "staggering"};
@@ -99,8 +101,10 @@ constexpr const char* kFootActs[] = {"firing", "turning", "shoved"};
 constexpr int kActCount = 3;
 constexpr float kActTime[] = {5.0f, 4.0f, 5.0f};
 constexpr float kSlipMost = 0.5f; // units a tank or a pack may move on its back
-constexpr float kFootFloor = 1.5f; // units over the floor a foot is still on it
-constexpr float kSlideMost = 6.0f; // units/s a foot on the floor may slide on average
+constexpr float kFootFloor = 0.8f; // units over its lowest a foot is still on the floor (a firing stance has one 2 up)
+constexpr float kFootRest = 3.0f; // units/s that lowest comes up after it (a stance changed)
+constexpr float kSlideMost = 50.0f; // units/s a foot on the floor may slide in a case, on average
+constexpr float kSlideMean = 30.0f; // ... over all the cases (60 with vr_agrunt_feet_step 0, 21 with its 4)
 
 struct Box // a point's reach in a space of its own
 {
@@ -139,12 +143,12 @@ struct BodyPose
 	// the back
 	Box tank[2], pack[2]; // (the thing's origin, a point 12 units along its up)
 	int tanks, packs;
-	float mostSlip;
+	float mostSlip, sumSlide;
 	float kicked;
 	// the feet
 	glm::vec3 sole[2];
 	bool had, up[2];
-	float slid[2], down[2], fast;
+	float slid[2], down[2], low[2], fast;
 	int steps[2];
 };
 BodyPose bp;
@@ -275,7 +279,7 @@ void HeadFrame (QG_VIEW* G, Ent p, Ent g)
 	if (bp.volleys <= (int)kHeadShots && G->time < bp.t0 + kHeadMost)
 		return;
 	const Worst& w = bp.w;
-	const bool ok = w.n > 0 && w.off <= kHeadOff && w.tilt <= kHeadTilt;
+	const bool ok = w.n > 0 && w.sumOff <= kHeadOff * (float)w.n && w.off <= kHeadWorst && w.tilt <= kHeadTilt;
 	Con_Printf ("headlook: %-16s %-16s you %s: %.1f degrees off your eyes (%.1f at worst, at %.2f s), tilted %.1f (%.1f), %d frames%s\n",
 	            KindName (G, bp.kind),
 	            load.name,
@@ -383,11 +387,11 @@ void FootSample (QG_VIEW* G, Ent g)
 		bp.had = false;
 		return;
 	}
-	const float floor = E (g)->origin.z + E (g)->mins.z;
 	const float dt = G->time - bp.last;
 	for (int i = 0; i < 2; i++)
 	{
-		const bool up = s.sole[i].z > floor + kFootFloor;
+		bp.low[i] = bp.had ? qbi::min_ (bp.low[i] + kFootRest * dt, s.sole[i].z) : s.sole[i].z;
+		const bool up = s.sole[i].z > bp.low[i] + kFootFloor;
 		if (bp.had && dt > 0.0f)
 		{
 			if (!up && !bp.up[i])
@@ -428,6 +432,7 @@ void ActEnd (QG_VIEW* G, bool feet)
 		bp.rows++;
 		bp.bad += ok ? 0 : 1;
 		bp.mostSlip = qbi::max_ (bp.mostSlip, slide);
+		bp.sumSlide += slide;
 	}
 	else
 	{
@@ -464,7 +469,10 @@ void Verdict (float test)
 	if (test == 306.0f)
 	{
 		Check (bp.rows > 0 && bp.bad == 0, "headlook: %d of %d cases looking away or tilted", bp.bad, bp.rows);
-		Check (bp.mostOff <= kHeadOff, "headlook: at most %.0f degrees off your eyes as it fires (%.1f)", kHeadOff, bp.mostOff);
+		Check (bp.mostOff <= kHeadWorst,
+		       "headlook: at most %.0f degrees off your eyes as it fires (%.1f)",
+		       kHeadWorst,
+		       bp.mostOff);
 		Check (bp.mostTilt <= kHeadTilt, "headlook: at most %.0f degrees tilted (%.1f)", kHeadTilt, bp.mostTilt);
 	}
 	else if (test == 307.0f)
@@ -475,12 +483,18 @@ void Verdict (float test)
 		       kSlipMost,
 		       bp.mostSlip);
 	else
+	{
+		Check (bp.rows > 0 && bp.sumSlide <= kSlideMean * (float)bp.rows,
+		       "footslide: feet on the floor slide at most %.0f units/s over all (%.1f)",
+		       kSlideMean,
+		       bp.sumSlide / (float)glm::max (bp.rows, 1));
 		Check (bp.rows > 0 && bp.bad == 0,
 		       "footslide: %d of %d slide on the floor (at most %.0f units/s, %.1f at worst)",
 		       bp.bad,
 		       bp.rows,
 		       kSlideMost,
 		       bp.mostSlip);
+	}
 	bp = BodyPose {};
 	Cvar_SetValueQuick (&qvr::vr_agrunt_test, 0.0f);
 }

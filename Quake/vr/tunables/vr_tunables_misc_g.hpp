@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "90372d89c619d934")
+#pragma detect_mismatch("qvr_tunables_table", "713bcacd0c8b50da")
 #endif
 
 namespace qvr
@@ -84,7 +84,7 @@ inline constexpr Tunable vr_gate_transition{"vr_gate_transition", "1", tunableVa
 inline constexpr Tunable vr_gate_transition_in{"vr_gate_transition_in", "0.45", tunableValue("0.45")};
 inline constexpr Tunable vr_gate_transition_out{"vr_gate_transition_out", "0.55", tunableValue("0.55")};
 #else
-extern Tunable tunables[4000]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[4003]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_gunsfx_level = tunables[40];
 inline constexpr Tunable& vr_ghost_hands_solid = tunables[66];
 inline constexpr Tunable& vr_gear_anchor_deadzone = tunables[284];
@@ -120,40 +120,40 @@ inline constexpr Tunable& vr_gunfx_shell_trail = tunables[862];
 inline constexpr Tunable& vr_gunfx_heat_light_radius = tunables[863];
 inline constexpr Tunable& vr_gunfx_wisp_pixels = tunables[864];
 inline constexpr Tunable& vr_gunfx_wisp_near = tunables[865];
-inline constexpr Tunable& vr_grenade_held_fuse = tunables[1194];
-inline constexpr Tunable& vr_grenade_catch_radius = tunables[1195];
-inline constexpr Tunable& vr_grenade_catch_window = tunables[1196];
-inline constexpr Tunable& vr_grenade_shoot_pad = tunables[1197];
-inline constexpr Tunable& vr_grenade_melee_speed = tunables[1198];
-inline constexpr Tunable& vr_grenade_melee_speed_weapon = tunables[1199];
-inline constexpr Tunable& vr_grenade_melee_damage = tunables[1200];
-inline constexpr Tunable& vr_grenade_fuse = tunables[1201];
-inline constexpr Tunable& vr_gruntgun_ammo = tunables[1348];
-inline constexpr Tunable& vr_grunt_burst_damage = tunables[1349];
-inline constexpr Tunable& vr_gear_lights_sound_on = tunables[1847];
-inline constexpr Tunable& vr_gear_lights_sound_off = tunables[1848];
-inline constexpr Tunable& vr_gl_invalidate = tunables[3236];
-inline constexpr Tunable& vr_gl_alias_opaque = tunables[3237];
-inline constexpr Tunable& vr_gl_world_lite = tunables[3238];
-inline constexpr Tunable& vr_gl_alias_lite = tunables[3239];
-inline constexpr Tunable& vr_gles_define = tunables[3240];
-inline constexpr Tunable& vr_gl_lights_lite = tunables[3241];
-inline constexpr Tunable& vr_gl_lights_plain = tunables[3242];
-inline constexpr Tunable& vr_gl_mediump = tunables[3243];
-inline constexpr Tunable& vr_gl_world_unlit = tunables[3244];
-inline constexpr Tunable& vr_gl_pc_forms = tunables[3245];
-inline constexpr Tunable& vr_gl_alias_plain = tunables[3246];
-inline constexpr Tunable& vr_gl_alias_plain_mask = tunables[3247];
-inline constexpr Tunable& vr_gl_alias_gore = tunables[3248];
-inline constexpr Tunable& vr_gl_alias_body = tunables[3249];
-inline constexpr Tunable& vr_gl_alias_skin = tunables[3250];
-inline constexpr Tunable& vr_gl_alias_nofb = tunables[3251];
-inline constexpr Tunable& vr_gl_alias_flat = tunables[3252];
-inline constexpr Tunable& vr_gl_alias_vlight = tunables[3253];
-inline constexpr Tunable& vr_gl_foveation = tunables[3256];
-inline constexpr Tunable& vr_gate_transition = tunables[3944];
-inline constexpr Tunable& vr_gate_transition_in = tunables[3945];
-inline constexpr Tunable& vr_gate_transition_out = tunables[3946];
+inline constexpr Tunable& vr_grenade_held_fuse = tunables[1197];
+inline constexpr Tunable& vr_grenade_catch_radius = tunables[1198];
+inline constexpr Tunable& vr_grenade_catch_window = tunables[1199];
+inline constexpr Tunable& vr_grenade_shoot_pad = tunables[1200];
+inline constexpr Tunable& vr_grenade_melee_speed = tunables[1201];
+inline constexpr Tunable& vr_grenade_melee_speed_weapon = tunables[1202];
+inline constexpr Tunable& vr_grenade_melee_damage = tunables[1203];
+inline constexpr Tunable& vr_grenade_fuse = tunables[1204];
+inline constexpr Tunable& vr_gruntgun_ammo = tunables[1351];
+inline constexpr Tunable& vr_grunt_burst_damage = tunables[1352];
+inline constexpr Tunable& vr_gear_lights_sound_on = tunables[1850];
+inline constexpr Tunable& vr_gear_lights_sound_off = tunables[1851];
+inline constexpr Tunable& vr_gl_invalidate = tunables[3239];
+inline constexpr Tunable& vr_gl_alias_opaque = tunables[3240];
+inline constexpr Tunable& vr_gl_world_lite = tunables[3241];
+inline constexpr Tunable& vr_gl_alias_lite = tunables[3242];
+inline constexpr Tunable& vr_gles_define = tunables[3243];
+inline constexpr Tunable& vr_gl_lights_lite = tunables[3244];
+inline constexpr Tunable& vr_gl_lights_plain = tunables[3245];
+inline constexpr Tunable& vr_gl_mediump = tunables[3246];
+inline constexpr Tunable& vr_gl_world_unlit = tunables[3247];
+inline constexpr Tunable& vr_gl_pc_forms = tunables[3248];
+inline constexpr Tunable& vr_gl_alias_plain = tunables[3249];
+inline constexpr Tunable& vr_gl_alias_plain_mask = tunables[3250];
+inline constexpr Tunable& vr_gl_alias_gore = tunables[3251];
+inline constexpr Tunable& vr_gl_alias_body = tunables[3252];
+inline constexpr Tunable& vr_gl_alias_skin = tunables[3253];
+inline constexpr Tunable& vr_gl_alias_nofb = tunables[3254];
+inline constexpr Tunable& vr_gl_alias_flat = tunables[3255];
+inline constexpr Tunable& vr_gl_alias_vlight = tunables[3256];
+inline constexpr Tunable& vr_gl_foveation = tunables[3259];
+inline constexpr Tunable& vr_gate_transition = tunables[3947];
+inline constexpr Tunable& vr_gate_transition_in = tunables[3948];
+inline constexpr Tunable& vr_gate_transition_out = tunables[3949];
 #endif
 
 } // namespace qvr

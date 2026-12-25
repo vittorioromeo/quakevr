@@ -39,9 +39,12 @@
 #include "cvars/vr_cvars_agrunt.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
+#include "Zancle/Math/Remainder.hpp"
 
 namespace hitreact_detail
 {
+
+constexpr float lookEase = 0.1f, lookFollow = 0.05f; // s: a head's look taken up or let go, its way followed (headLook)
 
 ArmPoses      armPoses;
 ArmSeen       armSeen[maxArmPoses];   // seat-shared: a report's record by arm pose slot, like armPoses
@@ -239,6 +242,11 @@ bool placeArmPose(const entity_t* e, const aliashdr_t* hdr, int pose1, int pose2
         m.freeTurn = p.freeTurn + (m.freeTurn - p.freeTurn) * f;
         m.offKeyed = m.offKeyed || p.offKeyed;
         m.stretch  = p.stretch + (m.stretch - p.stretch) * f;
+        if (m.look && p.look)
+        {
+            m.lookYaw   = p.lookYaw + (m.lookYaw - p.lookYaw) * f;
+            m.lookPitch = p.lookPitch + (m.lookPitch - p.lookPitch) * f;
+        }
     }
     const float scale = za::max(ENTSCALE_DECODE(e->scale), 0.01f);
     glm::vec3   hr{0.f};
@@ -271,7 +279,16 @@ bool placeArmPose(const entity_t* e, const aliashdr_t* hdr, int pose1, int pose2
     const float dt = static_cast<float>(cl.time - s.handTime);
     s.hand = (s.handTime <= 0.0 || dt < 0.f || dt > 0.2f) ? hr : s.hand + (hr - s.hand) * (1.f - za::exp(-dt / handEase));
     s.handTime = cl.time;
-    hr         = s.hand;
+    // Its head's look: taken up and let go over a tenth of a second, its way followed faster.
+    const bool fresh = dt < 0.f || dt > 0.2f;
+    if (m.look)
+    {
+        const float k = fresh || s.lookW < 0.01f ? 1.f : 1.f - za::exp(-dt / lookFollow);
+        s.lookYaw += (m.lookYaw - s.lookYaw) * k;
+        s.lookPitch += (m.lookPitch - s.lookPitch) * k;
+    }
+    s.lookW += ((m.look ? 1.f : 0.f) - s.lookW) * (fresh ? 1.f : 1.f - za::exp(-dt / lookEase));
+    hr = s.hand;
     // vr_agarms: placed from its chest's anchor as drawn (the server placed them from it as it had it).
     const bool anchored = (m.flags & apAnchor) && a->anchor >= 0;
     glm::vec3  anchorAt = anchored ? mdldequant::modelVertex(hdr, pose1, pose2, blend, a->anchor) : glm::vec3{0.f};
@@ -394,6 +411,58 @@ bool bodyTurn(const ragdoll::Rig& rig, const rigpose::Rigid* posed, const ArmPos
         {
             const glm::quat back = glm::angleAxis(-hs * t.x, Z) * glm::angleAxis(-hs * t.y, Y);
             out[b]               = composeRigid(out[chest], about(back, rigpose::apply(posed[b], rig.bones[b].pivot)));
+        }
+    }
+    return true;
+}
+
+// Its head on its enemy (agpose; s.lookW, lookYaw, lookPitch): turned about its neck from where its frames, its twist and
+// its lean have it to where its eyes meet the enemy's, level, as far as a neck turns from its chest
+// (vr_agrunt_head_look_most); the neck half the way. Out: every bone's turn on `posed` (none: unturned). False: no look.
+bool headLook(const ragdoll::Rig& rig, const rigpose::Rigid* posed, const ArmPose& s, rigpose::Rigid* out)
+{
+    for (int b = 0; b < rig.numBones; b++)
+    {
+        out[b] = rigpose::Rigid{};
+    }
+    const int head  = rig.head >= 0 ? rig.head : boneNamed(rig, "head");
+    const int chest = chestOf(rig);
+    if (s.lookW < 0.002f || head < 0 || chest < 0)
+    {
+        return false;
+    }
+    const auto  about = [](const glm::quat& r, const glm::vec3& j) { return rigpose::Rigid{r, j - r * j}; };
+    const float most  = za::max(vr_agrunt_head_look_most.value, 0.f);
+    const float front = geom::yawOf(posed[chest].rot * glm::vec3{1.f, 0.f, 0.f});
+    const float yaw   = front + za::clamp(za::remainder(s.lookYaw - front, 360.f), -most, most);
+    const float pitch = za::clamp(s.lookPitch, -most * 0.7f, most * 0.7f);
+    glm::quat   want  = glm::angleAxis(glm::radians(yaw), glm::vec3{0.f, 0.f, 1.f}) *
+                        glm::angleAxis(glm::radians(-pitch), glm::vec3{0.f, 1.f, 0.f});
+    want              = glm::slerp(posed[head].rot, want, s.lookW);
+    const int neck    = rig.bones[head].parent;
+    if (neck >= 0 && neck != chest)
+    {
+        const glm::quat all = want * glm::inverse(posed[head].rot);
+        out[neck]           = about(glm::slerp(glm::quat{1.f, 0.f, 0.f, 0.f}, all, 0.5f),
+                                    rigpose::apply(posed[neck], rig.bones[neck].pivot));
+    }
+    const rigpose::Rigid carried = neck >= 0 ? composeRigid(out[neck], posed[head]) : posed[head];
+    out[head] = composeRigid(about(want * glm::inverse(carried.rot), rigpose::apply(carried, rig.bones[head].pivot)),
+                             neck >= 0 ? out[neck] : rigpose::Rigid{});
+    for (int b = 0; b < rig.numBones; b++)
+    {
+        // (what is on them: a helmet, a jaw; a loose bone keeps its own way)
+        if (b == head || b == neck || rig.bones[b].joint == ragdoll::Joint::Loose)
+        {
+            continue;
+        }
+        for (int p = rig.bones[b].parent, n = 0; p >= 0 && n < ragdoll::maxBones; p = rig.bones[p].parent, n++)
+        {
+            if (p == head || (p == neck && neck != chest))
+            {
+                out[b] = out[p];
+                break;
+            }
         }
     }
     return true;

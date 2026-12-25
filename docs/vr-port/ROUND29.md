@@ -713,3 +713,30 @@ The regression left open in "limbsys, the rest of the list".
   only the too heavy hand had not come back when the elbow was read. With the fix it read 1 degree of turn (wanted: over 15). The hand
   is moved by the motion's own keys now and stays there: 20 degrees, to the elbow's limit, the joint 0.40 units open.
 - On the merged commit: limbjobs 17/0, limbblade 32/0, limbrip 47/1, the 1 `bendtwo`, which passes alone since its motion was corrected.
+
+## agpose: armed humanoids' heads, feet, backs and the hammer ogre's rest (branch agent/agpose, 2026-12-25)
+
+Four points of the flat-screen testers. Every number is of the body as drawn (`drawnpose::seen`), by the new tests 306 to 308
+(`Quake/game/vr_agbodypose_test.cpp`, map vrmelee-recording; `scratch1` one kind, `scratch2` one loadout).
+
+- **Heads** (306): the head was the frames' and the torso's twist's, nothing turned it to you: 30 to 60 degrees off your eyes on a grunt
+  (82 at worst), tilted up to 29; the other kinds 4 to 29 off. Now the server sends where its head looks (`agLookAt`: from its eyes
+  to its enemy's, while it aims, strikes or has seen it in the last 5 s; two bytes in `QVR_SVC_ARMPOSE`, `QVR_NET_VERSION` 78) and
+  `headLook` turns neck and head there, level, on top of the twist, the lean and the kicks, eased over a tenth of a second.
+  `vr_agrunt_head_look_most` (75 degrees from the chest; 0: as before). Not while it takes a weapon up nor behind its shield.
+  The arms, the weapon and the aim are not touched.
+- **Tanks and packs** (307): the tank was put by the server's frame and carried by the entity's yaw alone, a pack by the chest bone as
+  drawn the frame before: 3 to 7 units behind the back, walking, turning and staggering. Both are now fixed once in the chest bone's
+  rest space (`adtank::wornPlace`, `agarmor::packRest`) and laid on that bone as drawn this frame (`relinkWorn`). The hoses start from
+  there. A joined co-op player still has the tank by the old way (his packs too): the server doesn't send the places.
+- **The ogre's two-handed rest**: its idle was the hammer upright before its face, a fist on each side of it. Pose key 603000: the haft on its
+  right shoulder, the head behind it, both hands low before the belly. Tried and dropped: head on the floor and haft low across to the
+  left (the off hand doesn't reach the haft).
+- **Feet** (308, needs `-Draw`: a monster's place between the server's steps moves on only as it is drawn): the firing stance is a still
+  frame on a body that walks. `vr_agfeet.cpp`: a foot its pose has on the floor stays where it stands in the world and steps to its
+  place, one foot at a time, once the body is `vr_agrunt_feet_step` (4) units or 20 degrees on, faster the faster the body goes; a foot
+  its pose lifts goes as the pose has it. Its middle is what stays, its heel comes up for a leg that trails. Legs only
+  (`rig2::legsOnRig`, the pickup's kneel's); within `vr_agrunt_feet_far` (1200) units of your eyes. `vr_agfeet_info`: its cost.
+  Feet on the floor slide 21 units/s on average over the 21 cases (3.6 to 41), 60 before (40 to 86); not nothing: joints' limits
+  as a leg crosses under the body, and the run frames' own stride against the body's speed. The knights' are the worst.
+  Rigs' leg bones are posed apart by a unit in the frames: the solve goes by the bones' own lengths.
