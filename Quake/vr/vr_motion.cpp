@@ -1700,7 +1700,7 @@ public:
     }
 
 private:
-    static constexpr za::SizeT blockSize = 64;
+    static constexpr za::SizeT blockSize = 16; // (37 KB a block: made one at a time while the ring fills)
     struct Block
     {
         T items[blockSize]{};
