@@ -55,7 +55,9 @@ change a test's limits before the cause is known.
 - **Thunder**: the ground and the walls flash too (archive/ROUND28.md "thunder").
 - **A burning player** costs up to 7 ms every half second.
 - **Big fights**, every monster awake (Quest 3, 12-25, main thread a frame): ad_magna 15.8 ms, ad_sepulcher 15.3, ad_tears
-  56.7 (before "reachyou" in ROUND30, which cut its path searches: to be measured again on the Quest).
+  56.7. The next evening's build (with "reachyou" of ROUND30, which cut its path searches), over the first 20 s after waking them, builds in turn,
+  2 launches each: ad_tears 74.9 and 73.3 -> 64.1 and 61.2 (13.3 -> 15.7 frames a second); calm, no difference. Not to be compared with the 56.7:
+  another stretch of the fight. The ticks still hold it.
 - **Memory in ad_tears**, what is left to take (ROUND29 "memory"):
   - Hulls kept of the map just left, 187 MB: `vr_hull_keep 0` frees them; going back costs 1 s on the PC (Quest: not timed).
   - World textures held twice, 91 MB: each a view of its array's layer (`glTextureView`, unproven there). Medium.
