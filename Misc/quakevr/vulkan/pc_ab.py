@@ -7,7 +7,8 @@ scenarios, by Misc/quakevr/bench/ab_trees.py (one game at a time, paced, after w
   python pc_ab.py report --label vk_1 [--noise vk_gl]                            the table and the verdict (ab_numbers.py)
 
 At night, with nothing else running: a number taken beside other work is worth nothing (--quiet is the CPU load in % that
-ab_trees.py waits for, up to 15 minutes a run). About 45 s a run; the core group's 13 scenarios, two trees, 3 repeats: an
+ab_trees.py waits for, up to 15 minutes a run). Never by day: each run claims the whole PC (run.sh --exclusive), and every
+other worker's game waits for it. First the ThinLTO builds: qvr-kit/build.sh <tree> --lto, or the plain release is timed. About 45 s a run; the core group's 13 scenarios, two trees, 3 repeats: an
 hour. A run that stopped goes on where it was. Results: qvr-kit/benchresults/<label>/<repeat>_<name>/."""
 import argparse
 import json

@@ -182,6 +182,7 @@ def record_one(scene, args, lane, out):
     if args.pipelines:  # (every draw's state, for pipelines.py)
         os.makedirs(out + "/pipelines", exist_ok=True)
         env["QVR_REF_PIPELINES"] = "%s/pipelines/%s.tsv" % (out, scene.name)
+        open(env["QVR_REF_PIPELINES"], "w").close()  # (the game adds to it)
     p = subprocess.run(cmd, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
     text = p.stdout + p.stderr
     os.makedirs(out + "/logs", exist_ok=True)

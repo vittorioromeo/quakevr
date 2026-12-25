@@ -52,6 +52,7 @@ VERTICES = {  # the layouts of DESIGN.md section 2, by what GL has set
     f"0:3,{F},0,0,20,0,0;1:2,{F},0,0,20,12,0": "POS_UV", f"0:3,{F},0,0,16,0,0;1:4,{UB},1,0,16,12,0": "POS_COLOR",
     f"0:3,{F},0,0,16,0,1;1:4,{UB},1,0,16,12,1": "POINTS",
     f"0:3,{F},0,0,40,0,0;1:2,{F},0,0,40,12,0;2:4,{F},0,0,40,20,0;3:1,{F},0,0,40,36,0": "GFX",
+    f"0:3,{F},0,0,40,0,0": "GFX",  # (the triangles' own motion: gfx's vertices, their place alone read)
     f"0:3,{F},0,0,28,0,0;1:2,{F},0,0,28,12,0;2:4,{UB},1,0,28,20,0;3:1,{F},0,0,28,24,0": "WEB",
     f"0:3,{F},0,0,56,0,0;1:2,{F},0,0,56,12,0;2:3,{F},0,0,56,20,0;3:3,{F},0,0,56,32,0;4:3,{F},0,0,56,44,0": "CARVED",
     f"0:4,{F},0,0,16,0,0": "VEC4", f"0:4,{F},0,0,32,0,0;1:4,{F},0,0,32,16,0": "VEC4_2",
@@ -78,6 +79,8 @@ def kind_of(d, program):
     for start, kind in KINDS:
         if label.startswith(start):
             return kind
+    if d["zs"] != "none":
+        return "scene?"
     return {"RGBA8": "canvas", "R11G11B10F": "bloom", "R32F": "distances", "RGB10_A2": "canvas"}.get(form, "post") + "?"  # (no label yet: by its format)
 
 
@@ -88,11 +91,27 @@ def program_name(label):
     return name + (f"[{','.join(opts)}]" if opts else "")
 
 
+# What GL compiles out by a define, as the settings word's bits (Quake/shaders/programs.txt; VR_GLESWorldLite, gl_shaders_async.c).
+# Bit 6, medium precision, is in no name: the Quest's whole pack is built with it.
+LITE = {"LITE_NOPARALLAX": 0, "LITE_NOCARVE": 1, "LITE_NOBUMP": 2, "LITE_NOAO": 3, "ALITE_NOAO": 3, "LITE_NOCAUSTICS": 4, "LITE_NORETROLIGHT": 5,
+        "LITE_NODETAIL": 7, "APLAIN_NOSKIN": 9, "APLAIN_NOGLOW": 10, "APLAIN_NOWOUNDS": 11, "APLAIN_NODENTS": 12, "APLAIN_NOSTUMP": 13,
+        "APLAIN_NOBUMP": 14, "APLAIN_NOMORPH": 15, "APLAIN_NORIM": 16, "APLAIN_NOAO": 17, "APLAIN_NODLIGHTS": 18, "LITE_NOMAPSHADOW": 19,
+        "LITE_NODLFALLOFF": 20, "LITE_SHADOWFILT": 21, "LITE_NOPORTALLIGHT": 24, "LITE_ONEFILTER": 25, "LITE_PLAINLIGHT": 26,
+        "LITE_RIGNOWORLD": 27, "APLAIN_VLIGHT": 28, "APLAIN_NOFB": 29}
+
+
+def settings_of(program):
+    """(the name without the options that are settings, the settings word that they are)"""
+    word = 0
+    for what, value in re.findall(r"QVR_((?:LITE|ALITE|APLAIN)_\w+)=(\d+)", program):
+        word |= 1 << LITE[what] | (int(value) << 22 if what == "LITE_SHADOWFILT" else 0)
+    name = re.sub(r",?QVR_(?:LITE|ALITE|APLAIN)_\w+=\d+", "", program).replace("[,", "[").replace("[]", "")
+    return name, f"{word:#x}" if word else "-"
+
+
 def line_of(d):
     """(program, settings, planes, state, pass) of a recorded draw or dispatch."""
-    program = program_name(d["program"])
-    lite = re.search(r"\b(?:LITE|QVR_LITE|WORLD_LITE)=(\w+)", program)
-    settings = lite[1] if lite else "-"
+    program, settings = settings_of(program_name(d["program"]))
     if d["mode"] == "dispatch":
         return program, settings, "-", "-", "dispatch"
     if d["site"].startswith("vr_imgui.cpp"):  # (noted before ImGui sets its own state)
@@ -131,13 +150,14 @@ HEAD = """\
 # First made from the GL golden runs of the reference tree by Misc/quakevr/vulkan/pipelines.py ({date}); from then on the
 # golden runs of the port add what is missing (-vkrecordpipelines).
 #
-# THE PROGRAM NAMES ARE OPENGL'S LABELS, blanks as '_', their options in brackets, until piece A4's programs.txt names the
-# port's programs: then each is replaced by its line there. Options that become fields or constants fold lines into one.
+# THE PROGRAM NAMES ARE OPENGL'S, blanks as '_', their options in brackets: programs.txt has that name behind each program ("#
+# world decal retro"), and the option's axis or define. Whoever ports a program puts its name in programs.txt here instead.
 #
 # group     start: the loading picture and the menu. play: a PC's game. quest: a Quest's (the ES profile and the Standalone
-#           preset's settings, recorded on a PC). debug: debug views. A Quest makes start and quest, a PC start and play;
+#           preset's settings, recorded on a PC: there the eyes went through the composite, so the direct path, the
+#           world drawn straight into the eye's picture, is NOT in here: the port records it on the headset). debug: debug views. A Quest makes start and quest, a PC start and play;
 #           what both draw stands in both.
-# settings  the "lite" word, where a GL program is built for one; "-": none, 0
+# settings  the settings word (programs.txt's `setting` bits: what the Quest's presets leave out of a shader); "-": none, 0
 # planes    the clip planes that apply: 0 a light's exit, 1 a teleporter's half, 2 the relief's split; "-": none
 # state     blend|colours written|flags|vertex layout|topology's class (qvk.h's names, without QVK_). Cull, front face, depth
 #           test, stencil and offset are dynamic and not here
@@ -184,7 +204,7 @@ def make(a):
             if not (debug and group == "quest"):
                 rows.append(("debug" if debug else group, key, v))
     rows.sort(key=lambda r: (GROUPS.index(r[0]), r[1]))
-    width = [max(len(r[1][i]) for r in rows) for i in range(5)]
+    width = [min(max(len(r[1][i]) for r in rows), 90) for i in range(5)]  # (a few names are far longer)
     lines = [HEAD.format(date=time.strftime("%Y-%m-%d"))]
     for group, key, (sites, scenes) in rows:
         seen_in = ", ".join(sorted(scenes)) if len(scenes) <= 3 else f"{len(scenes)} scenes"
@@ -206,7 +226,7 @@ def check(a):
         words = line.split("#")[0].split()
         if not words:
             continue
-        ok = len(words) == 6 and words[0] in GROUPS and (words[4] == "-" or words[4].count("|") == 4) and "?" not in words[4] and tuple(words) not in seen
+        ok = len(words) == 6 and words[0] in GROUPS and words[1].count("[") == words[1].count("]") and (words[2] == "-" or words[2].startswith("0x")) and (words[4] == "-" or words[4].count("|") == 4) and "?" not in words[4] and tuple(words) not in seen
         seen.add(tuple(words))
         if not ok:
             bad += 1

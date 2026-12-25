@@ -41,6 +41,9 @@ mem::Device<Page> page;
 
 void whenDrawing(void (*draw)())
 {
+    // Between two frames the buffer that GL_Upload writes into is the next one's already, and the GPU may still read it
+    // for an older frame (written over there, it hung now and then): waited for here as a frame's beginning does.
+    GL_AcquireFrameResources();
     draw();
 }
 

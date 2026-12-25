@@ -9,11 +9,11 @@ Build the APKs with QVR_ANDROID_TESTS=1 (Android/release_apk.sh build): a releas
 vr_test_monsters and no vr_limb_test, and its fights stay empty.
 
 A launch plays each scene, freezes it (`pause`) and measures 3 blocks of 360 frames: hub (vrstart, scale 0.80), fight (e1m1,
-six grunts coming apart, stopped 40 frames after the blow, 0.55), magna (Arcane Dimensions' ad_magna, every monster woken, 0.55); the graphics are the Quest
+one of six grunts coming apart close up, stopped 40 frames after the blow, 0.55), magna (Arcane Dimensions' ad_magna, every monster woken, 0.55); the graphics are the Quest
 preset's (Misc/quakevr/bench/quest_preset_quest3_72.cfg, --preset) with the scale held. The numbers are the game's perf
 recorder's (a CSV of every frame: GPU from the first to the last timestamp, CPU busy, draws) and the runtime's own GPU time
 (VrApi's App=, a line a second). The headset lowers the GPU's clock when a scene has room: two GPU times compare only at the
-same "GPU MHz" (the hub and ad_magna sit at the top one, 640; the fight at 456). A picture of each scene is kept: look at it before believing a number.
+same "GPU MHz" (640 is the top one; the fight's went between 456 and 640). A picture of each scene is kept: look at it before believing a number.
 
 The headset is shared: the lock (qvr-kit/scratch/quest_lock.sh) is taken for a visit of at most --minutes 10 and given back
 between visits; a visit puts back the APK that it found (kept in the label's folder). A run that stopped goes on where it
@@ -49,9 +49,11 @@ SEED = "sv_random_seed 7;vr_particle_seed 7;vr_map_seed 7;vr_bench_seed 7"
 # Every frame the same game time, or a fight ends differently in every launch (as qvrbench.py on the PC); no tint and no kick
 # of the view from a wound: what is measured is the same picture.
 STILL = "vr_fixed_frames 1;vr_fixed_frames_rate 72;gl_polyblend 0;v_kicktime 0;con_notifytime 0;developer 1;sv_autosave 0;vr_tips 0"
-FIGHT = ("setpos 1312 1150 -240 0 270 0;wait60;vr_physics_spawn monster_army 56 -30;vr_physics_spawn monster_army 56 30;"
-         "vr_physics_spawn monster_army 64 0;vr_physics_spawn monster_army 80 -55;vr_physics_spawn monster_army 80 55;"
-         "vr_physics_spawn monster_army 90 0;wait30;vr_limb_test 10;wait40")
+# Distances below 0: `ahead` is the player's body, which a headset lying there has the other way round than the posed head
+# (vr_debug_head_pose). With the plain ones the six stood behind the view, and an empty hall was measured.
+GRUNTS = ((56, -30), (56, 30), (64, 0), (80, -55), (80, 55), (90, 0))
+FIGHT = ("setpos 1312 1150 -240 0 270 0;wait60;" + ";".join(f"vr_physics_spawn monster_army {-ahead} {-left}" for ahead, left in GRUNTS)
+         + ";wait30;vr_limb_test 10;wait40")
 SCENES = {  # name: (scale, before the map, map, after it)
     "hub": (0.80, "", "vrstart", "wait30"),
     "fight": (0.55, "", "e1m1", FIGHT),
