@@ -544,6 +544,10 @@ Round 2 (2026-12-25), the second hand and the jointed limbs:
   (c) A zombie's head: held, four fingertips on it, the fingers closed 0.83 of the 1.0 asked. (d) In the scan (10 grabs each):
   a dog's limb floats 4.2 cm in one, a wizard's and an enforcer's have fingers in them in 21 to 28%. So the limbs are still
   measured there, not judged.
+- **OPEN, regressions of this change** (seen on the merged build): (e) `limbjobs_test.py strike` and `strikestiff`: the main hand
+  holding a torn arm hits nothing; `strike` with `vr_grip_seat_reach 0` hits for 21, both ways the same on seeds 3 and 7. The off hand
+  and a held head hit. Why was not looked for: the arm lies elsewhere in the hand now. (f) `grip_motion_test.py`, an enforcer's limb: 9.7 cm in one
+  frame as it is taken (2 allowed); an ogre's 1.4 to 1.9.
 ## limbsys, the rest of the list (branch agent/limbsys, 2026-12-25)
 
 - **On a blade**: the blade went through a limb's origin, not its flesh (5.54 units off). It goes through the middle of the part it
