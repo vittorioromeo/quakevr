@@ -588,7 +588,8 @@ map, which GL could not do. `-vkmobile` runs this path on a PC, flip, steps and 
   inside a draw use `QVR_2D_MIXED`. World and alias shaders never pass a table index through a function that also gets uniform ones [the reason: AMD crashed on such a shader in GL, not pinned down, r].
 - **If the table is slow on the Adreno** (probe Q3), the core pushes a draw's sampled images into set 2 on that device: `pack.py --textures pushed` compiles `QVR_2D` and its kin for it as plain samplers, from binding 32 on in the block's order. No caller changes.
   The Quest Pro takes 32 pushed descriptors and the 27 of the table above are one layout for all programs: 5 textures fit there, more need layouts of fewer buffers.
-- **One number of the view is one block** or buffer with one name and one layout in all texts; block 2 (`QVK_VB_OWN`) alone is each effect's own. `pack.py` refuses anything else, so today's five layouts of FrameDataUBO and two of FrameCullUBO become one each (B5).
+- **One number of the view is one block** or buffer with one name and one layout in all texts; block 2 (`QVK_VB_OWN`) alone is each effect's own. `pack.py` refuses anything else, so today's five layouts of FrameDataUBO and two of FrameCullUBO become one each,
+  and the light clusters' InputUBO, today at number 1 as well, becomes that program's `QVR_BLOCK` (B5).
 - Per-frame data is written into the ring by `qvk_upload`, the cull's commands into `qvk_gpu_space`.
 - **The world's indices are one kept buffer**: the static ones and the runtime brushes' first, then a region a view that its cull fills, `first` counted from the buffer's start. A multi-draw has one index buffer, and today's buckets mix culled world faces with
   brush models' static ones (r_world.c:655): so they stay one multi-draw. The regions are used again by the next frame (its cull waits for the last frame's vertex work, not its pixels); the light grids, read by pixels, are three sets.
@@ -628,7 +629,7 @@ typedef struct { float Texel[2]; qvk_tex Source_; float Threshold; } qvk_block_b
 - `gl_PrimitiveID` in fragment shaders needs the `geometryShader` feature: both devices have it [r]; required.
 - **The PC's pack is SPIR-V 1.6 for Vulkan 1.3, the Quest's 1.4 for Vulkan 1.1** (DECISIONS.md, 4). Programs that write `gl_ViewportIndex` in the vertex stage (the layered shadow casters) are `only pc` in `programs.txt`: their code isn't in the Quest's pack, and `pack.py` refuses one that lacks the mark.
 - No spirv-opt: 2.6 s of build instead of 17.6 [m], and drivers optimise themselves. (Only `pack.py --settings baked` runs its dead-code passes: glslang keeps the branches of a constant word.) A stage is ~90 KB as glslang writes it, the dump's 1431 variants ~100 MB [m];
-  the game's list is ~300 programs: its pack's size is known when B5 is done, and the APK compresses it.
+  the game's list is ~300 programs: its pack's size is known when B5 is done.
 
 **Pipelines.** Key: program, settings word, clip planes | blend, colour mask, polygon mode, samples, alpha to coverage, sample shading (the pass's share, or none), depth clamp, vertex layout | the pass's formats, samples, views, step, density map, flipped.
 Dynamic: cull, front face, topology within its class, depth test, write, compare, stencil, bias, viewport, scissor, on the PC the shading rate (`QVK_FULL_RATE`); blend and mask too where the device can (PC: `qvk_caps.dynamic_blend`), which saves 9.1 s of 302 blend-only variants [m].
