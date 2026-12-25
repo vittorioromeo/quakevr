@@ -1,0 +1,20 @@
+# Benchmark scene (qvr-kit/perf_1225): not a checklist test; places only.
+title Benchmark: 8 armed ogres and 8 armed grunts hunting you
+map vrtesthall
+god
+spawnarmed monster_vr_grunt 4 0 280 -210
+spawnarmed monster_vr_grunt 4 4 280 -150
+spawnarmed monster_vr_grunt 6 6 280 -90
+spawnarmed monster_vr_grunt 13 0 280 -30
+spawnarmed monster_vr_grunt 2 2 280 30
+spawnarmed monster_vr_grunt 14 0 280 90
+spawnarmed monster_vr_grunt 10 0 280 150
+spawnarmed monster_vr_grunt 7 0 280 210
+spawnarmed monster_vr_ogre 14 8 400 -240
+spawnarmed monster_vr_ogre 14 8 400 -170
+spawnarmed monster_vr_ogre 14 6 400 -100
+spawnarmed monster_vr_ogre 107 7 400 -30
+spawnarmed monster_vr_ogre 107 5 400 40
+spawnarmed monster_vr_ogre 14 4 400 110
+spawnarmed monster_vr_ogre 14 2 400 180
+spawnarmed monster_vr_ogre 5 0 400 250
