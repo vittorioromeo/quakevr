@@ -1325,22 +1325,21 @@ Measured by `mp_test.py armsync` (new, in the suite): seven armed enemies of all
 vrtesthall for 8 s while B walks from side to side; both games log what they draw (`vr_mp_armlog`, Debug > Network: Log Armed Enemies as
 Drawn) and B's is compared with the host's at the same moment of game time.
 
-| B against the host (the seven enemies' lowest to highest) | before, 3 runs | after, 4 runs |
+| B against the host (the seven enemies' lowest to highest) | before, 11 runs | after, 13 runs |
 |---|---|---|
-| a head, on average, the bodies within 3 degrees (what the test checks) | 12 to 32 degrees | 0.8 to 6.1 |
-| the same, 95th percentile | 21 to 97 degrees | 2.5 to 17.5 |
-| a head, on average, every moment | 12 to 32 degrees | 0.8 to 7.6 |
-| the same, 95th percentile | 21 to 97 degrees | 3 to 37 |
+| a head, on average | 11.5 to 40 degrees | 0.0 to 2.2 |
+| a head, 95th percentile | 21.5 to 108 degrees | 0.1 to 11.3 |
 | a tank on its back, 95th percentile | 1.7 to 2.9 units | 0.01 |
 | a pack on its back, 95th percentile | 2.7 to 7.7 units | 0.01 |
 
-The test leaves out the moments the two **bodies** are turned over 3 degrees apart: 0 to 19% of an enemy's before, 1 to 50% after. The bodies
-aren't sent differently; the two pictures drift apart in time. It jumps to 50 to 100 ms about when a game hitches for about 0.1 s and shrinks
-again over seconds (seen before too: the third run, -35 and -100 ms). In the last run, that one shift taken out, the heads are 0.7 to 1.7
-degrees off over every moment (p95 2 to 6). **Open:** a hitch of 98 to 121 ms came in all four runs after, in one of the three before (115 ms).
-That may be chance or the machine's load; the frame watch names only the one over 300 ms (a run before: waiting for the screen). Not looked
-for further, nor why the clocks take seconds to come together again. The averages' limit is 6 degrees and one grunt had 5.7: it may fail on
-such a run.
+The test's limits for the heads are 4 and 16 degrees: the build before fails all 14 checks of the heads and the worn things by a wide margin.
+No moment is left out, but the two pictures' distance in time is taken out, a second at a time, from the bodies' yaw (`armsync_shifts`): a
+frame of about 0.1 s sets the two clocks up to 0.1 s apart, and they take seconds to come together. (Why so long wasn't looked for.)
+
+**Those long frames aren't this change's.** The build before against this one, six pairs in turn, alone on the machine, each frame logged
+in both games (`vr_frame_log`): none over 50 ms in 27,045 host and 28,150 client frames; the host's 99th percentile 5.0 to 12.1 ms before, 4.3 to 10.3
+after (its longest step `SV_Physics` itself, in both), the client's 2.5 to 3.2 and 2.6 to 3.1. Beside other games both builds have them, up to 128 and 142 ms:
+nearly all in `screen` (the wait for the GPU and the display).
 
 Bandwidth (`mp_armed`, two runs each, six armed grunts): B's link down in the fight 17.7 and 25.4 KB/s before, 17.2 and 17.4 after; a pose's
 entry 16.9 and 17.8 bytes before, 16.2 and 15.1 after: the fight decides, no cost shows. Idle 5.9 and 7.2 before, 6.2 and 6.1 after. `mp_loss` is over its

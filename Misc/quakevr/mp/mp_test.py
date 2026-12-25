@@ -5273,9 +5273,9 @@ ARMSYNC_KINDS = (("monster_vr_grunt", 150, -60, 26), ("monster_vr_enforcer", 210
                  ("monster_vr_grunt", 230, 60, 4), ("monster_vr_knight", 330, 60, 0), ("monster_vr_hknight", 400, 0, 0),
                  ("monster_vr_dguard", 420, 90, 0))
 ARMSYNC_SECONDS = 8
-ARMSYNC_HEAD = 6.0    # degrees between a head as B draws it and as the host does at the same moment, on average,
-ARMSYNC_HEAD95 = 20.0 # ... p95 (up to 17.5 in four runs; before coopsync 21 to 97 in three)
-ARMSYNC_BODY = 3.0    # ... while their bodies face the same way within this: after a hitch of 0.1 s the two games' pictures are up to 0.1 s apart for seconds
+# (22 runs, 2026-12-25, quiet and busy machine: since coopsync at most 2.2 on average and 11.3 at p95, before it at least 11.5 and 21.5)
+ARMSYNC_HEAD = 4.0    # degrees between a head as B draws it and as the host does at the same moment, on average, ...
+ARMSYNC_HEAD95 = 16.0 # ... p95; no moment left out: armsync_shifts
 ARMSYNC_WORN = 0.5    # units a worn tank or pack may sit elsewhere on its wearer's back at B, p95
 ARMSYNC_TURN = 3.0    # ... and degrees
 MP_AH = re.compile(r"mp_ah: t=(\S+) n=(\d+) m=(\S+) yaw=(\S+) fw=(\S+) tilt=(\S+)")
@@ -5306,6 +5306,31 @@ def armlog_series(lines):
 def mean_p95(v):
     v = sorted(v)
     return (sum(v) / len(v), v[min(len(v) - 1, int(0.95 * len(v)))]) if v else (0.0, 0.0)
+
+
+def armsync_near(hs, ts, t):
+    """armlog_series' line of `hs` (its times `ts`) nearest to time `t`, None: none within 20 ms."""
+    i = bisect.bisect_left(ts, t)
+    k = min((k for k in (i - 1, i) if 0 <= k < len(ts)), key=lambda k: abs(ts[k] - t))
+    return hs[k] if abs(ts[k] - t) < 0.02 else None
+
+
+def armsync_shifts(ha, hb):
+    """{second: seconds} the host's picture is ahead of B's at the same game time, from the BODIES' yaw of all the enemies
+    (their heads aren't looked at): a frame of 0.1 s (a busy machine: its wait for the screen) sets the two games' clocks
+    up to 0.1 s apart, and they take seconds to come together again."""
+    ts = {ent: [h[0] for h in hs] for ent, hs in ha.items()}
+    rows = {}
+    for ent, cs in hb.items():
+        for c in cs[::4] if ent in ha else ():
+            rows.setdefault(int(c[0]), []).append((ent, c))
+
+    def apart(sec, shift):
+        off = [abs((c[2] - h[2] + 180.0) % 360.0 - 180.0) for ent, c in rows[sec]
+               for h in [armsync_near(ha[ent], ts[ent], c[0] + shift)] if h]
+        return sum(off) / len(off) if len(off) > 10 else 999.0
+
+    return {sec: min((k * 0.005 for k in range(-4, 25)), key=lambda x: apart(sec, x)) for sec in rows}
 
 
 def armsync(s):
@@ -5347,20 +5372,16 @@ def armsync(s):
         w["down"]["bytes_s"], float(fields(line)["snap_pose"]) / ARMSYNC_SECONDS, float(fields(line)["snap_ent"]) / ARMSYNC_SECONDS))
     ha, wa = armlog_series(a.lines[since_a:])
     hb, wb = armlog_series(b.lines[since_b:])
-    # The heads: B's against the host's at its time.
-    heads = 0
+    # The heads: B's against the host's at its time, the two clocks' distance taken out.
+    heads, shifts = 0, armsync_shifts(ha, hb)
+    s.note("the host's picture ahead of B's by, a second: %s ms" % " ".join("%.0f" % (x * 1000.0) for _, x in sorted(shifts.items())))
     for ent, cs in sorted(hb.items()):
-        hs, j, off, turning = ha.get(ent, []), 0, [], 0
-        for t, fw, yaw in cs:
-            while j + 1 < len(hs) and hs[j + 1][0] < t:
-                j += 1
-            if j + 1 >= len(hs) or not hs[j][0] <= t <= hs[j + 1][0] or hs[j + 1][0] - hs[j][0] > 0.05:
-                continue
-            if min(abs((yaw - h[2] + 180.0) % 360.0 - 180.0) for h in hs[j:j + 2]) > ARMSYNC_BODY:
-                turning += 1
-                continue
-            f = (t - hs[j][0]) / max(1e-9, hs[j + 1][0] - hs[j][0])
-            off.append(vec_angle(fw, [x + (y - x) * f for x, y in zip(hs[j][1], hs[j + 1][1])]))
+        hs, off = ha.get(ent, []), []
+        ts = [h[0] for h in hs]
+        for t, fw, _ in cs if hs else ():
+            h = armsync_near(hs, ts, t + shifts.get(int(t), 0.0))
+            if h:
+                off.append(vec_angle(fw, h[1]))
         if ent not in kinds or len(off) < 72:
             s.note("head of %d (%s): %d moments to compare" % (ent, kinds.get(ent, "?"), len(off)))
             continue
@@ -5369,7 +5390,7 @@ def armsync(s):
         s.metric("armsync_head_%s_%d" % (kinds[ent], ent), round(mean, 2))
         s.check("the %s's head at B within %.0f degrees of the host's on average (p95 %.0f)" % (
             kinds[ent], ARMSYNC_HEAD, ARMSYNC_HEAD95), mean <= ARMSYNC_HEAD and p95 <= ARMSYNC_HEAD95,
-            "%.1f degrees, p95 %.1f, over %d moments (%d more with the body turning)" % (mean, p95, len(off), turning))
+            "%.1f degrees, p95 %.1f, over %d moments" % (mean, p95, len(off)))
     s.check("heads compared on most of the seven", heads >= 4, "%d" % heads)
     # The things on their backs: each against its middle place on that back at the host.
     tanks = packs = 0
