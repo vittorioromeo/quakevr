@@ -19,6 +19,7 @@ medium; a gun on stone its own light metal), his own whoosh and pain besides, an
 "kick_sound_test: N passed, M failed".
 """
 import argparse
+import concurrent.futures
 import re
 import sys
 
@@ -153,20 +154,22 @@ def main():
     ap.add_argument("--log", default="")
     a = ap.parse_args()
     qvrtest.KIT = a.kit
-    for mode in ("flat", "vr", "fist", "gun"):
-        blow = mode in ("fist", "gun")
-        judged = judge_blow if blow else judge
-        if a.only not in ("", mode):
-            continue
+    modes = [m for m in ("flat", "vr", "fist", "gun") if a.only in ("", m)]
+
+    def run(mode):
         if a.log:
-            judged(mode, open(a.log, encoding="utf-8", errors="replace").read().replace("\r", ""))
-            continue
-        args = ["-Sound", "-Draw", "-ExtraArgs", "" if mode == "vr" else "-flatscreenmode", "-Script", blow_script(mode) if blow else script(mode),
-                "-Filter", "heardlog|gunfx impact|physsound: .* (kicks|punches|bashes)|KICK|SCNWHERE.(start|ahead)|^ *(the ear|ear)|dust",
-                "-QuitOn", "KICKSOUND end", "-Timeout", "170"]
-        text = qvrtest.run_sh(a.agent, args)
-        judged(mode, text)
-        print("\n".join(l for l in text.splitlines() if "physsound" in l or "SCNWHERE" in l))
+            return open(a.log, encoding="utf-8", errors="replace").read().replace("\r", "")
+        return qvrtest.run_sh(a.agent, [
+            "-Sound", "-Draw", "-ExtraArgs", "" if mode == "vr" else "-flatscreenmode",
+            "-Script", blow_script(mode) if mode in ("fist", "gun") else script(mode),
+            "-Filter", "heardlog|gunfx impact|physsound: .* (kicks|punches|bashes)|KICK|SCNWHERE.(start|ahead)|^ *(the ear|ear)|dust",
+            "-QuitOn", "KICKSOUND end", "-Timeout", "170"])
+
+    # (A game each, side by side; judged in their order.)
+    with concurrent.futures.ThreadPoolExecutor(len(modes)) as pool:
+        for mode, text in zip(modes, pool.map(run, modes)):
+            (judge_blow if mode in ("fist", "gun") else judge)(mode, text)
+            print("\n".join(l for l in text.splitlines() if "physsound" in l or "SCNWHERE" in l))
     print("kick_sound_test: %d passed, %d failed" % (passed, failed))
     return 1 if failed else 0
 
