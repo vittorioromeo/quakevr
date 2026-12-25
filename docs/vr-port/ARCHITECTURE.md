@@ -162,9 +162,8 @@ One implementation each; the full tables with signatures are in CODE_STYLE.md, "
   next to the state (the server's world or the client's state; CODE_STYLE.md, "Scratch buffers and caches"). A new view entity: an `Entities` member (vr_view_internal.hpp).
 - **Game rules** in QC unless they need the headset, physics or speed; a number both sides use goes in a shared `.h`.
 - **Settings**: a `QVR_CVAR` row in vr_cvars.inc (the QC handle file is regenerated), a menu row in its
-  `vr_menu_*.inc` page (rows via the `menu_detail` builders). A shipped default changes: edit the default alone (the
-  config is sparse since configVersion 218, so it reaches every player who left the setting alone; `defaultChanges` is
-  frozen: CODE_STYLE.md, "Settings and the config"). Renamed or moved menu rows: run `vr_menu_path_check maps/vrcalibration.map` and update
+  `vr_menu_*.inc` page (rows via the `menu_detail` builders). A shipped default changes: edit the default alone, with no
+  migration (CODE_STYLE.md, "Settings and the config" and "No compatibility with older builds"). Renamed or moved menu rows: run `vr_menu_path_check maps/vrcalibration.map` and update
   `Misc/quakevr/make_vrcalibration_map.py`. `Misc/quakevr/menu_paths.txt` is generated, never edited by hand: after any menu
   change regenerate it (`menu_paths.py` docstring) and check it with `vr_menu_path_check <full path>/menu_paths.txt` ("current").
 - **Tuning constants** (numbers tuned once that no player sets): a `QVR_TUNABLE` line in vr_tunables.inc and its row
@@ -208,12 +207,13 @@ tool is its own small CMake project (`python Misc/quakevr/qvr_paths.py checks --
   a game); checklist scenarios (`vr_scenario.cpp`, TESTING.md); the melee canary `eval.sh` (archived takes).
 - **Test numbers**: `Quake/game/test_numbers.txt` is the registry (dispatch lines and one line per number or block); claim a
   number there in the same commit as its dispatch branch (TESTING.md, "Test numbers").
-- **The full baseline** (coordinator): `qvr-kit/scratch/refactor/run_baseline.py <agent> --jobs 8 --compare
+- **While developing, run the changed feature's tests only** (TESTING.md, "The rules").
+- **The full baseline** (overnight, coordinator): `qvr-kit/scratch/refactor/run_baseline.py <agent> --jobs 8 --compare
   baseline.tsv` runs every suite, agrunt number, console test, script suite, eval and bench as one pool in
   lanes (`QVR_LANE=k`: each lane its own game folder; cases that read the agent's own folder stay in lane 0), then
   diffs verdicts and counts against `baseline.tsv`. Cases known to vary run to run (its `FLAKY` set) are reported
   apart as "FLAKY CHANGED" and do not fail the compare. `baseline_phase0.tsv` is the refactor's starting point.
-- **Benches**: `bench.sh <agent>` (exclusive, ThinLTO build: `build.sh --lto`); scenarios and records in
+- **Benches** (overnight): `bench.sh <agent>` (exclusive, ThinLTO build: `build.sh --lto`); scenarios and records in
   BENCHMARKS.md. **A/B method** for a change's cost: build both sides once (the exe saved per side), run them
   interleaved (`ABBAABBAAB`, one rep each: `qvr-kit/scratch/refactor/ab_bench.sh`) so drift and thermal state hit
   both alike, then compare medians per scenario (`ab_stats.py`); a single before/after pair is not evidence.

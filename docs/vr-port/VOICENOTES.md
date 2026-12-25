@@ -33,6 +33,9 @@ Reports > Check Menu Note) tests it.
 `transcribe_notes.py` writes `NOTES.md`: each note's transcript, then its context grouped (Where, Checklist, Hands,
 Nearby, Settings changed, Files, Other: every line kept) and its screenshot. `--md-only` rebuilds it without Whisper.
 
+**For whoever works on a note:** play its replay in the mock headset first, then fix, then test only that case
+([TESTING.md](TESTING.md), "The rules"). What can't be told from the note becomes a question on the kit's questions page.
+
 Code: `Quake/vr/vr_voicenotes.cpp` (recording, the files), `vr_notectx.cpp` (the context, the console and frame-time
 rings, the settings changed), `vr_motion.cpp` (the instant replay's rings: "The instant replay").
 

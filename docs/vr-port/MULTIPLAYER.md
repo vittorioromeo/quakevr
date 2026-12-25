@@ -1,12 +1,14 @@
 # Multiplayer in Quake VR (beta)
 
 Play Quake's campaigns together in VR (cooperative) or against each other (deathmatch), with your real hands, held
-weapons, bodies and voices. Multiplayer is a **beta**: it works and is tested on every build, but it has had little
+weapons, bodies and voices. Multiplayer is a **beta**: it works and has its own automatic tests, but it has had little
 play over the internet yet. Please report what you find (Advanced Settings > Headset > Create Bug Report).
 
 This is the players' guide. Splitscreen (up to 4 players on one PC) has its own document,
 [SPLITSCREEN.md](SPLITSCREEN.md). How it is built (what runs on the server and on each client) is in
-[archive/MP_DESIGN.md](archive/MP_DESIGN.md); the work log is [MP_PLAN.md](MP_PLAN.md).
+[archive/MP_DESIGN.md](archive/MP_DESIGN.md); the work log is [MP_PLAN.md](MP_PLAN.md). For developers: any change to
+what is sent raises the network version, which is free ([CODE_STYLE.md](CODE_STYLE.md), "No compatibility with older
+builds").
 
 ## The short version
 

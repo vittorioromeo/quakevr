@@ -424,16 +424,15 @@ promote <config>`, `props_data.py promote <config>`, `monsters_data.py promote <
 <config>`.
 
 - **A shipped default changes: edit the default only** (`vr_cvars.inc`, `vr_defaults.cfg`, `quakevr/data/weapons.txt`,
-  `quakevr/data/props.txt`, `quakevr/data/monsters.txt`, `quakevr/data/groups.txt`). No `defaultChanges` row and no `configVersion` bump: every player who left the setting alone gets
-  the new default. The `defaultChanges` table is frozen at 218 (it still moves configs written before then); add a row
-  only to override a player's own choice on purpose, which needs the author's say. The same for the slots' migration
-  steps (`vr_weapons.cpp` / `vr_props.cpp` `settingsVersion`): a step only to transform values (a rename, a new
-  encoding), never for a changed default.
+  `props.txt`, `monsters.txt`, `groups.txt`). Every player who left the setting alone gets it. No `defaultChanges` row, no
+  `configVersion` bump, no step in `vr_weapons.cpp` / `vr_props.cpp` (`settingsVersion`).
+- **A setting is renamed, removed or changes its unit: just do it.** The old value is lost ("No compatibility with older
+  builds", below).
 - **Not a default:** a value code sets at start-up after the cvar's registration looks changed and is saved; set it
   before `host_initialized` (it becomes the default) or leave it out of `CVAR_ARCHIVE`.
-- Check: `Misc/quakevr/config_sparse_test.sh <agent> [full config]` (an old full config loaded, written sparse, read
-  back to the same values from any state; a moved default reaches it; another copy's edits merged; the tracking that
-  decides a write: `vr_config_test tracked` / `trackedit`, below).
+- Check, only after a change to the config's reading or writing: `Misc/quakevr/config_sparse_test.sh <agent>` (a config
+  written sparse and read back to the same values; a moved default reaches it; another copy's edits merged; the tracking
+  that decides a write: `vr_config_test tracked` / `trackedit`, below).
 - A menu or console close writes the config only when an archived setting changed since it was read or written
   (`saveConfigNow`; vr_cvars.cpp `ConfigTrack`, archive/REVIEW_NEXT_2026-11-18.md finding 4). The tracking is read from the file
   at the config's load only: the close compares each setting where it is (no map of them made: 0.6 ms and no
@@ -465,6 +464,20 @@ promote <config>`, `props_data.py promote <config>`, `monsters_data.py promote <
   row with code in it (a lambda, a computed range, `unavailableBecause`) stays written on its page. Don't write a
   setting's menu path in its `vr_cvars.inc` comment: `vr_menu_dump_paths` prints every row's, and
   `Misc/quakevr/menu_paths.txt` (`menu_paths.py`) keeps them for scripts; the board maps' `{menu:...}` come from it.
+
+## No compatibility with older builds
+
+The project is in heavy development (the author's decision, 2026-12-25). Unless the author asks:
+
+- **Saves:** an older build's save may stop loading. Rename saved fields, globals and functions freely, or stop saving
+  them. Table rows keep their places and new ones go at the end, because the code holds their numbers.
+- **Configs:** no migration step, no table of old names or old defaults.
+- **Network:** any change to what client and server send raises `QVR_NET_VERSION` (`vr_api_core.h`). A bump is free: never
+  shape a change to avoid one. A game of another version is refused with a message, so no code reads an older one's data.
+- **Tests:** none for any of these.
+
+The migration code that exists stays until it is removed on purpose; don't add to it. A cache's version constant is another
+matter: raise it whenever the same input would give another result ([CACHES.md](CACHES.md)).
 
 ## Canonical helpers
 

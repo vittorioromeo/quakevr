@@ -4,6 +4,10 @@ How the Windows build works, what keeps it fast, and how to measure and debug it
 the engine or changes the build; the compiler flags and the tool scripts are in [BUILDING.md](../BUILDING.md), Linux in
 [LINUX.md](LINUX.md), Android in [ANDROID_RELEASE.md](ANDROID_RELEASE.md).
 
+**To go fast:** make a set of related edits, then build once; go on working while it builds. One build with
+`build.sh <tree>` and a smoke run is enough before the change's own tests. `--lto` is for timings, which run overnight, and
+for releases.
+
 Every measurement round behind it (2026-11-22 to 2026-12-09: tables, what was tried, the author's words) is in
 [archive/BUILD_SPEED_LOG.md](archive/BUILD_SPEED_LOG.md). Code comments that cite a round by its task name (buildtu,
 bs3game, includes-3, zanclelib...) mean a section there; the table at the end lists them.
@@ -173,10 +177,10 @@ file alone and stops on it. `python Misc/quakevr/includes/syntax_check.py --chan
 since the merge base with `origin/next` (`--base REF`: another), and each file whose includes reach a changed one
 (`--no-includers`: not those), is compiled alone with its own flags, syntax only; exit 1 when one fails. `--all` does it
 for all our own files (about 1,900, one and a half to two minutes). The kit's `build.sh` runs it
-with `--no-includers` after a good release compile, so a changed header that breaks an unchanged file shows only in the
-full `--changed`: `ship_any.sh` runs that, a merge done by hand runs it before `next` is pushed, and `--all` comes after
-a merge of many branches and before a Quest build. It sees neither the code under `__ANDROID__` nor the link:
-`release-check` and the real Android build stay.
+with `--no-includers` after a good release compile: enough while you work. The ship (`ship_any.sh`) runs the full
+`--changed`, which also finds a changed header that breaks an unchanged file; a merge done by hand runs it before `next`
+is pushed. `--all`: after a merge of many branches, before a Quest build. Neither sees the code under `__ANDROID__` or the
+link: that is the Android build's, and `release-check`'s at the ship.
 
 ### windows.h behind vr_platform.h
 
@@ -227,8 +231,8 @@ files, headers, templates, functions, and the change since the previous run ther
 (`$env:QVR_CBA`). `Misc/quakevr/includes/profile_build.sh <tree> <label>` is the same for a worktree, and
 `unity_bench.py` compares the game's unity groups on and off. Reference reports: `archive/build_reports/`.
 
-- **Read CPU-s and per-header averages, not wall time.** Other builds on the machine swing both by 20% or more;
-  interleave A and B and take medians.
+- **Measure overnight,** not while others work: their builds swing CPU-s and wall time by 20% or more. Read CPU-s and
+  per-header averages, interleave A and B, take medians.
 - **A benchmark must change code:** a comment-only edit is a ccache hit.
 - **Don't pass flags through `_CL_`:** under Ninja, clang-cl of Visual Studio 2026 takes its tokens for input files. The
   scripts pass them through `CMAKE_CXX_FLAGS`.
