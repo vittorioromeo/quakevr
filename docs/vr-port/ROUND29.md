@@ -918,7 +918,7 @@ Four points of the flat-screen testers. Every number is of the body as drawn (`d
   Measured before (one run) and after (three whole runs), units/s: Death Guard 70, 1.4 to 2.2; crossbow knight 48, 1.0 to 4.8; death
   knight 9 (45 at worst earlier), 5.0 to 7.7; knight 12, 1.2 to 1.9; grunt, enforcer and ogre 1.1 to 3.9. A foot is down 29 to 63% of a
   run, the knight least. The crossbow knight aiming, 9.5 in one run before, was 0.2 to 1.3 in four.
-  A drifting grunt's or knight's legs come close together or cross as it goes sideways: seen in the pictures, left so.
+  Legs that cross as it goes sideways, and both feet up in a run: "agfeet3" below.
 - **A falling body starts in its legs' own pose**: its parts and joints were made from the bones as drawn, with the planted legs up to 12
   degrees past the joints' limits, and the limits threw it as it began to fall. A tugged grunt's free hand moved 4.5 units (test 21, seed
   1, limit 3) and a dead grunt's shotgun ended 2 units in the floor (281, seed 2). `rig2::drawnBone` gives the legs as posed when asked
@@ -1367,3 +1367,51 @@ No change to the game: profiling zones only. The numbers are in `qvr-kit/perf_12
 - **C4, the opaque world's shading** (0.84 ms GPU in e1m1's walk): parallax 0.08 of it, carved decals nothing to be measured (one run
   each). Nothing found that keeps the picture; bump maps and dynamic lights were not measured.
 - Reading a capture: a list of stalls cut at a number of rows hides the later frames of a noisy run. It did here once.
+
+## agfeet3: armed humanoids' feet don't cross going sideways, and a run doesn't float (branch agent/agfeet3, 2026-12-25)
+
+Test 308 measures two more things of the feet as drawn, for all seven kinds: how much of the time they are crossed (from side to
+side of the body, the right one left of the left one) and how close the shins come; how much of the time neither foot is on the
+floor, for how long at most, how high the lower one is. Two new acts: "sidling" (it goes round you, its shots held, and turns back
+halfway) and "aside" (moved sideways at 60 units/s in its aim). `scratch4 n`: act n - 1 alone.
+
+Why it was so: the frames run forward whatever way the body goes, so a foot in the air went to its pose's place, across the other
+leg; and a kind faster than its frames step (every one but the grunt) waited for a leg's end with the other foot still up.
+
+What the feet do now (`agfeet::plant`, `vr_agfeet.cpp`):
+
+- **Sideways**: a foot in the air keeps 4.5 units to its own side of the other one (`keepApart`, `aside`), and a step doesn't land
+  further in than 2.5 units from its hip, less the way the body goes meanwhile. A foot that stands and has the body go over it steps
+  out before the other would have to cross it. "Side" is the body's own yaw: the hips' axis swings 60 degrees with a run.
+- **Running**: neither foot on the floor for 0.03 s: the one longer up comes down before its hip, in the last 0.7 of a stride,
+  whatever its pose does, and stands until its leg's end (`kept`). The lower foot is held to about 4 units over the floor
+  meanwhile. **The limit**: a run keeps its moment in the air, 0.1 to 0.2 s and a hand's width up (a real one's is 0.1 to 0.15 s);
+  what went is the long glide and the height. Test 308 fails at 0.4 s, at 12 units up, or on feet crossed for more than 5% of a
+  state's time. Its 0.4 leaves room for a body that turns back sharply, both feet still going the old way: 0.36 s, in three of nine runs.
+- **No skimming**: a foot lifted by its pose goes back to its pose's place only once it is clear of the floor, by its whole height, not
+  its lift alone.
+- **The leg's solve**: a foot moved to a side from where a run kicks its heel up to the hip turned the leg over, and it jumped up to 20
+  units in a frame. The further from its pose's place, the lower it now stays under the hip (`tooHigh`), a leg in the air may go
+  40 degrees past the falling body's limits (12 on the floor), and a try that throws the foot up is not taken (`feetOnRig`).
+
+Measured (308 drawn; before: next's feet with the same test, one run a kind; after: one whole run, the death knight three):
+
+| | before | after |
+|---|---|---|
+| feet crossed, sidling | 20 to 42% of the time | 0 to 0.4% |
+| feet crossed, running | 7 to 34% | 0 to 1.1% |
+| both feet up, running: grunt, enforcer, ogre | 33, 46, 40% | 24, 33, 21% |
+| ... death knight, Death Guard, crossbow knight | 63, 59, 64% | 46 to 48, 49, 45% |
+| ... knight | not read (64% sidling) | 45% (53% sidling) |
+| ... at one time, at most | 0.15 to 0.29 s (0.375 sidling) | 0.11 to 0.22 s (0.24 sidling; turning back 0.36) |
+| ... the lower foot's height, at most | 9 to 17 units | 6 to 9 |
+| slides, firing, aiming, turning (units/s) | 0.3 to 2.8 | 0.2 to 1.8 |
+| slides, running | 1.0 to 5.2 | 0.8 to 3.0 |
+| slides, sidling | 1.0 to 5.6 | 0.7 to 4.6, the crossbow knight 7.0 |
+
+The knights are still in the air for half a run: they go 90 to 160 units/s on frames made for a slower walk, and more steps would
+be a patter (4 to 6 a second now).
+Cost (`vr_agfeet_info`, Release with ThinLTO, three pairs in turn, medians, us a body): fight48 0.43 to 0.47, armed16 0.64 to 0.50,
+single runs 0.42 to 0.78: level within the noise, though it steps 1.6 times as often. The leg's solve after it (`feetOnRig`) isn't in
+that count and was not timed. `vr_agarms_pool_check`: 0 poses differ (fight48 flat, armed16 in the headset's view).
+Pictures (before over after): `review/agfeet3/sideways.png`, `running.png`.

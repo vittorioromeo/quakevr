@@ -67,6 +67,7 @@
 #include "Zancle/String/String.hpp"
 #include "vr_api_proto.h"
 
+#include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 #include <glm/mat3x3.hpp>
 #include <glm/common.hpp>
@@ -376,7 +377,7 @@ static void countArms(int num, const ArmLaid (&laid)[2])
     return kept + glm::clamp(want - kept, -most, most);
 }
 
-void legsOnRig(const Rig& a, const aglegs::Placed& lp, rigpose::Rigid* F, float slack)
+void legsOnRig(const Rig& a, const aglegs::Placed& lp, rigpose::Rigid* F, const glm::vec2& slack)
 {
     const Bones& k  = bonesOf(a);
     const float  on = za::clamp(lp.on, 0.f, 1.f);
@@ -403,7 +404,7 @@ void legsOnRig(const Rig& a, const aglegs::Placed& lp, rigpose::Rigid* F, float 
         const glm::vec3 n  = glm::cross(up, low);
         const glm::vec3 n1 = glm::length(n) > 1e-3f * glm::length(up) * glm::length(low) ? n : F[d.thigh].rot * A0;
         rigpose::Rigid  solved[3];
-        const bool      easy = slack > 0.f && d.foot >= 0;
+        const bool      easy = slack[s] > 0.f && d.foot >= 0;
         const glm::quat turn = align(t0, A0, up, n1);
         const auto      own  = [&](int b, const rigpose::Rigid& on, const rigpose::Rigid& is)
         { return anglesOf(a, b, glm::normalize(glm::inverse(on.rot) * is.rot)); };
@@ -416,7 +417,7 @@ void legsOnRig(const Rig& a, const aglegs::Placed& lp, rigpose::Rigid* F, float 
                                                 d.thigh,
                                                 anglesOf(a, d.thigh, glm::normalize(glm::inverse(Fp.rot) * turn)),
                                                 own(d.thigh, Fp, before[0]),
-                                                slack)));
+                                                slack[s])));
         const glm::vec3 knee = rigpose::apply(solved[0], Sh.pivot);
         glm::vec3       bend = aimAngles(a, d.shin, solved[0], lp.ankle[s] - knee, glm::vec3{0.f}, !easy);
         // (a knee doesn't bend back past its pose's: no slack of its own)
@@ -430,7 +431,7 @@ void legsOnRig(const Rig& a, const aglegs::Placed& lp, rigpose::Rigid* F, float 
                 glm::inverse(before[1].rot) * before[2].rot); // (its frame's, on its shin)
             const glm::vec3 cur = anglesOf(a, d.foot, footNow);
             glm::vec3       tip = aimAngles(a, d.foot, solved[1], lp.toe[s] - ankle, cur, !easy);
-            tip                 = easy ? eased(a, d.foot, tip, cur, slack) : tip;
+            tip                 = easy ? eased(a, d.foot, tip, cur, slack[s]) : tip;
             solved[2]           = child(Ft, solved[1], localOf(a, d.foot, tip));
         }
         const int bones[3] = {d.thigh, d.shin, d.foot};
@@ -806,7 +807,8 @@ static void feetOnRig(const Rig& a, const ragdoll::Rig& rig, const entity_t* e, 
     constexpr float heelMost = 4.f; // units
     constexpr int   tries    = 5;
     constexpr float near     = 0.05f; // units off that will do
-    constexpr float slack    = 12.f;  // degrees past a joint's limits
+    // (degrees past a joint's limits; a foot in the air further: held by them it jumps about)
+    const glm::vec2 slack = 12.f + 28.f * to.up;
     for (int n = 0; n < tries; n++)
     {
         for (int s = 0; s < 2; s++)
@@ -827,7 +829,9 @@ static void feetOnRig(const Rig& a, const ragdoll::Rig& rig, const entity_t* e, 
             const float     under      = feet.toe[s].z - toe[s].z;
             const glm::vec3 at{rigpose::apply(foot, soles[s])};
             const glm::vec3 off{to.sole[s].x - at.x, to.sole[s].y - at.y, 0.f};
-            if (const float bad = glm::length(off) + za::max(under, 0.f); bad < bestOff[s])
+            // (a try that throws the foot up at its knee's height is none, however near from side to side)
+            const float thrown = za::max(at.z - to.sole[s].z - heelMost, 0.f);
+            if (const float bad = glm::length(off) + za::max(under, 0.f) + thrown; bad < bestOff[s])
             {
                 bestOff[s] = bad;
                 sole[s]    = at;

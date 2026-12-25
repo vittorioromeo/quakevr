@@ -7,6 +7,7 @@
 
 #pragma once
 
+#include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 #include "vr_aglegs.hpp"
 
@@ -37,6 +38,7 @@ struct Target
 {
     aglegs::Placed legs;
     glm::vec3      sole[2]{glm::vec3{0.f}, glm::vec3{0.f}};
+    glm::vec2      up{0.f}; // how far each is in the air (0 to 1)
 };
 
 // `ent`'s feet this frame. `loose`: both follow the pose now (a take's kneel, a rig studio's arms). False: as the pose
