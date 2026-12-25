@@ -225,6 +225,8 @@ void finishStart(bool wait)
     Con_DPrintf("dlss: NGX started, DLSS available\n");
 }
 
+[[nodiscard]] bool ensureProgram();
+
 // ... then the device and NGX (once, the first time DLSS is chosen). NGX's own start (about 2 s: most of the game's
 // start-up when the config chooses DLSS, at its first redraw; startupfast) runs on a job thread: while the start-up
 // trace runs DLSS is "starting" (the loading frames drawn without it); after it, the first ask waits for it.
@@ -242,6 +244,7 @@ void dlssStart()
     {
         return; // (d3dbridge::failure() says why)
     }
+    (void)ensureProgram();                    // (here and not at the first view: that is a frame in play)
     void* const device = d3dbridge::device(); // (the D3D12 device is free-threaded; NGX's other calls wait for this)
     d.initPending      = true;
     d.initDone.storeRelease(false);
