@@ -46,6 +46,9 @@ VR: Pick up the rocks, bricks, torch, armour and crate by any side, corner or en
 VR: Hold a rock, a brick or a head in both hands and let go with either one: it stays where it is and settles into the other hand as you move. {tags:vr,physics} {test:grip_touch}
 VR: Hold the large crate by two sides and pull it to your chest: it stops at your body, stays in both hands, and neither hand sinks into it. {tags:vr,physics} {test:grip_touch}
 VR: Take the large crate in one hand, a little to that side, and pull it to your chest: your hand slides along the crate and stays on the end of your arm, with no jump and no loose hand. {tags:vr,physics} {test:grip_touch}
+VR: Take the drill in both hands and bore into the wall: your second hand sits on its handlebar, and the hold looks and feels right. {tags:vr,weapons} {test:drill_range}
+VR: Fire Dwell's Rotary Shotgun, then charge the Crystal Lance and let go: the shotgun's rate and the lance's charge both feel right. {tags:vr,weapons,dwell} {test:dwell_vrmodels}
+VR: Look down at your own neck and chest, then at yourself in the mirror: the neck joins the head and the chest naturally. {tags:vr,body} {test:body_neck}
 
 [4. Bots and the wrist display]
 
@@ -196,6 +199,7 @@ Flat-screen or VR: Take the red armour, die, then put on the green armour after 
 Flat-screen or VR: Fight the axe bot with a sword on Easy: it feels like a beginner, slow to strike and leaving you openings. {tags:flatscreen,vr,multiplayer,weapons} {test:mp_dm_axe_easy}
 Flat-screen or VR: Let the bot see you, go through the door and round the corner: it comes after you through the door. {tags:flatscreen,vr,multiplayer} {test:mp_dm_door}
 Flat-screen or VR: Ride the lift up and leave your bot teammate below: it waits clear of the shaft, and gets on when the lift is down again. {tags:flatscreen,vr,multiplayer,physics} {test:mp_coop_shaft}
+Flat-screen: Play a while in split-screen with DLSS on: both halves keep their picture, and neither goes black. {tags:flatscreen,splitscreen,graphics} {test:split_dlss}
 
 [13. Online: host a game, press Test, then join]
 
