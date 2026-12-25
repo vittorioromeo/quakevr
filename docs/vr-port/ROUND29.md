@@ -745,9 +745,13 @@ Round 3 (branch agent/griplimb, 2026-12-25), the limbs of (a) to (d) and (f), an
 - Scan with the mended test, 86286c3fe6 -> now. Every limb number of the lineup's five kinds (61, 6 grabs, both hands): worst gap of
   the nearest skin 5.0 -> 0.4 cm, holds with fingers over 1.5 cm in 9% -> 4%, deepest 4.9 -> 2.9. 30 grabs, the same seeds, over
   1.5 cm in: grunt 18% -> 4%, knight 8% -> 7%, enforcer 18% -> 10%, wizard 20% -> 6%, dog 9% -> 7% (deepest 2.4 -> 3.1), zombie 10%, 10%.
-- `limbhands_test.py` 64/3 (60/7 before). The closure is waived only with all four fingertips and the thumb or the palm within 1 cm.
-- **OPEN**: a zombie's head torn off (2 of the 3): four fingertips on it, the thumb 4.5 cm and the palm 2.3 off. `seat2`'s off hand
-  (a limb still on a living one, a flat player): 4.5 cm off, as before. The palm alone is up to 4.2 cm off in a few holds, the
+- `limbhands_test.py`: the closure is waived only with all four fingertips and the thumb or the palm within 1 cm, or with the skin of
+  all five fingers and of the palm that near (`vr_grip_contacts`). A zombie's torn head failed by the first alone: "palm 2.3, thumb 4.5"
+  were the hollow palm's middle and the thumb's tip; the skin is 0.15 cm off at most, the palm's and the thumb's too. The twelve
+  `h_*.mdl` heads (12 grabs each): the palm's skin 1.2 cm off at worst, the same.
+- **A death knight's torn head hung by its edge** (the palm's skin 4.7 cm off, the thumb's 4.2): a head comes off in one part, so it was
+  not known for a limb (`Prop::own` 0), and wider than 40 cm it was a load like a crate, never laid. It is laid now (0.0).
+- **OPEN**: `seat2`'s off hand (a limb still on a living one, a flat player): 4.5 cm off, as before. The palm alone is up to 4.2 cm off in a few holds, the
   fingers on it (worst: enforcer #17, death knight #11 and #10, grunt #17). His pass from hand to hand was not replayed as a whole
   (the limb lies elsewhere in the first hand now, so his other hand reaches past it): each of his holds was, by its place.
 - **The first of two hands lets go of a limb**: gripprops's rule (below: what one hand keeps stays where it is) left jointed limbs out, as the
@@ -757,12 +761,13 @@ Round 3 (branch agent/griplimb, 2026-12-25), the limbs of (a) to (d) and (f), an
   611, 8 grabs each: 0.0 cm in a frame at either let-go, the wrist 0.6 at most. The hand then moved 40 cm at 1 cm a frame (enforcer,
   zombie, grunt, 6 grabs each): the limb 1.5 cm in a frame at most, and the wrist back on its controller at the end
   (two of the grunt's, 18 and 19 cm off at the let-go, still 2 off).
-- **OPEN**: as the second hand JOINS a limb, its wrist goes 2.5 to 10.7 cm in the first frame in some grabs, so that test fails 5 of its
-  15 there (grunt at two seeds, zombie, death knight at two); the enforcer and the knight at seed 2903 fail by the take, 2.1 cm in a
-  frame of an eased 30 cm (2.0 allowed). The joins looked at frame by frame (zombie, death knight) were the first of their grab,
-  before any hand had let go. It looks like the empty hand's own push out of the thing (`vr_hand_collide_props_keep_out`, taken over by
-  `takePropPush`) coming in that very frame: in another grab the same push came at once, 4.3 cm, six frames before the join. Why it
-  falls on the join's frame in the others, the hand having stood there for three, was not found.
+- **As the second hand joined a limb, its wrist jumped** 2.5 to 10.7 cm in the first frame (5 of those 15): the empty hand's push out
+  of what the other holds (`vr_hand_collide_props_keep_out`) had come one frame before. `grasp::DistanceQuery::sample` told inside from
+  outside by the nearest triangle's side, wrong off the edge of a limb's open end: a hand 11.8 cm outside was 11.8 cm in, and pushed
+  4.5. Off an edge, a place is in it now only if the way on from there goes out through a side facing out. The first frame is 0.0
+  to 1.5 cm now. The trace shows the empty hand's push one frame late.
+- **OPEN**: at seed 611 one of the grunt's joins still goes 2.2 cm in a frame (2.0 allowed), ten frames into its ease (probably
+  the arm it eases to, still swinging; not looked at). The enforcer's and the knight's takes at seed 2903 are 2.1: some 30 cm in the 0.3 s an ease has at most.
 
 - **Fixed: a torn arm in the main hand hit nothing** (was (e); `limbjobs_test.py strike`, `strikestiff`). The seat only showed it: the arm
   lies elsewhere in the hand, so it now met the grunt one frame before the fist did and burst on him (6.4 m/s, 1.29 of its burst speed),
