@@ -387,6 +387,7 @@ void SV_NewChaseDir (edict_t *actor, edict_t *enemy, float dist)
 			return;
 
 	actor->v.ideal_yaw = olddir;		// can't move
+	PF_changeyaw();		// QVR: nor turned to the last way it tried (PF_TurnFrom)
 
 // if a bridge was pulled out from underneath a monster, it may not have
 // a valid standing position at all
