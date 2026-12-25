@@ -731,12 +731,15 @@ The regression left open in "limbsys, the rest of the list".
 - **Co-op**: a ragdoll's record says whether its receiver meets it (flags bit 6, no extra bytes); his prediction clips against the
   newest pose (`netrag::clientBodyTrace`).
 - **Test**: `vr_ragbody_test [rounds] [still] [wall] [pair]` (Debug > Tests), scenario `shove_run`, co-op `mp_test.py ragbody`.
-- **Numbers** (8 rounds of a grunt, an ogre, a knight, a zombie, forward held): in a body still up 776 of 2661 frames before (16.5
-  units at most, out behind it 14 times of 32), 0 of 2628 now, 0 times. VR (mock), 6 rounds: 0 frames of 1979. Two in a row: 0 of 2571.
-  Standing still after the shove 20 of 32 fall with and without it. Running on: 18 to 23 of 32 before, 18 to 25 now, the ogres' share
-  1 to 6 of 8 either way from run to run: too few to tell a small change. Cost: 0.4 us a ragdoll a step near a player, under 0.2 us a move.
-- **Against a wall** neither can give: an ogre's thigh stays up to 6 units in you; nothing pushes you out.
-- **Co-op, 100 ms round trip**: his screen has him 4.1 units from the server's place (median; 9.6 at the 90th of 100), 16.3 and 21.2
-  without the client's part. Corrections of 1 to 4 units (single ones of 25) while pressed against one: there were none when
-  he went through.
-- **Not checked**: stairs and corners by themselves, a crouched player, the headset, two real players on one enemy.
+- **Numbers** (`vr_ragbody_test 8`: a grunt, an ogre, a knight, a zombie 8 times each, forward held): in a body still up 776 of 2661
+  frames before (16.5 units at most; out behind it 14 times of 32, 7 ogres and 7 zombies), 0 of 2305 now, never behind. VR (mock) 0 of
+  1700, two in a row 0 of 2507, crouched 0 of 1366. Cost: 0.4 us a ragdoll a step, 0.05 to 0.2 us a move.
+- **How often a shove takes them down**: forward let go of, 20 of 32 with and without it. Forward held, 18 and 21 of 32 before, 23 to 25
+  now, the ogres most of it (1 and 2 of 8, then 4 to 7); with `vr_ragbody_push` 0 it is 22 and 23, so it is meeting you, not the push.
+  Small samples, and they vary from run to run.
+- **Against a wall** neither can give: an ogre's thigh was up to 6 units in you; nothing pushes you out (the test allows 7 there).
+- **Co-op, 100 ms round trip**: his screen has him 4.0 units from the server's place (median; 8.6 at the 90th of 100), against 16.3 and
+  21.2 without the client's part. Pressed against one he is corrected by a few units at a time, one of 25 seen; before, going through,
+  there was nothing to correct.
+- **Not checked**: stairs, corners, two players on one enemy, the headset.
+- `vr_flat_restagger_test` fails its known line (NEXT_FAILS.md), as on next.
