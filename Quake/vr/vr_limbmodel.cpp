@@ -61,9 +61,22 @@ constexpr za::SizeT limbmodelHeaderSize = 84;
 // The names handed out (keptName): never freed, the strings the QC and the precaches point at.
 struct KeptName
 {
-    char text[MAX_QPATH]{};
+    char            text[MAX_QPATH]{};
+    za::Vector<int> source; // its vertices' on the monster's model, as its file was last made (derivedFile; pieceOf)
 };
 za::Vector<za::UniquePtr<KeptName>> keptNames;
+
+[[nodiscard]] KeptName* keptEntry(const char* text)
+{
+    for (const za::UniquePtr<KeptName>& k : keptNames)
+    {
+        if (!ZA_STRCMP(k->text, text))
+        {
+            return k.get();
+        }
+    }
+    return nullptr;
+}
 constexpr int   stripRows        = 32;   // the flesh strip under each skin (texels): its left square the cap's
 constexpr int   minStripRows     = 8;    // (less room under a tall skin: as many rows as fit, at least these)
 constexpr int   maxSkinHeight    = 480;  // Mod_LoadAliasModel's MAX_LBM_HEIGHT
@@ -689,6 +702,7 @@ struct LateLimb
     const char*      name{nullptr};
     unsigned int     pathId{0};
     za::Vector<byte> file;
+    za::Vector<int>  source; // (Built's)
 };
 
 // A kind of monster with these bones cut off, seen on this map (cutFrame).
@@ -735,12 +749,9 @@ const char* keptName(const char* base, int bone, za::U32 bones)
     {
         return "";
     }
-    for (const za::UniquePtr<KeptName>& k : keptNames)
+    if (const KeptName* k = keptEntry(text))
     {
-        if (!ZA_STRCMP(k->text, text))
-        {
-            return k->text;
-        }
+        return k->text;
     }
     keptNames.pushBack(za::makeUnique<KeptName>());
     q_strlcpy(keptNames.back()->text, text, sizeof(keptNames.back()->text));
@@ -856,6 +867,10 @@ byte* derivedFile(const char* name, unsigned int* path_id)
             {
                 *path_id = l.pathId;
             }
+            if (KeptName* k = keptEntry(name))
+            {
+                k->source = ZA_MOVE(l.source);
+            }
             late.ready.erase(late.ready.begin() + i);
             Con_DPrintf("limb model: %s made (built ahead)\n", name);
             return out;
@@ -876,6 +891,10 @@ byte* derivedFile(const char* name, unsigned int* path_id)
     ZA_MEMCPY(out, b.file.data(), b.file.size());
     out[b.file.size()] = 0;
     com_filesize       = static_cast<int>(b.file.size());
+    if (KeptName* k = keptEntry(name))
+    {
+        k->source = ZA_MOVE(b.source);
+    }
     Con_DPrintf("limb model: %s made: %d triangles, %d in its cap, %d vertices\n", name, b.tris, b.cap, b.verts);
     return out;
 }
@@ -888,14 +907,24 @@ bool pieceOf(const char* name, Piece& out)
     {
         return false;
     }
-    Built       b;
-    const char* why = "";
-    out.rig         = rigOf(base);
-    if (!out.rig || !limbmodelBuildNamed(name, nullptr, b, why))
+    out.rig = rigOf(base);
+    if (!out.rig)
     {
         return false;
     }
-    out.bones  = ragdoll::limbBones(*out.rig, out.bone) & (only ? only : ~0u);
+    out.bones = ragdoll::limbBones(*out.rig, out.bone) & (only ? only : ~0u);
+    // (kept since its file was made: the .mdl read and the limb built again was 1.3 ms of its first piece's tick)
+    if (const KeptName* k = keptEntry(name); k && !k->source.empty())
+    {
+        out.source = k->source;
+        return true;
+    }
+    Built       b;
+    const char* why = "";
+    if (!limbmodelBuildNamed(name, nullptr, b, why))
+    {
+        return false;
+    }
     out.source = ZA_MOVE(b.source);
     return true;
 }
@@ -1065,7 +1094,7 @@ void prebuild()
         {
             if (!built[i].file.empty())
             {
-                late.ready.pushBack(LateLimb{kind.names[i], kind.pathId, ZA_MOVE(built[i].file)});
+                late.ready.pushBack(LateLimb{kind.names[i], kind.pathId, ZA_MOVE(built[i].file), ZA_MOVE(built[i].source)});
             }
         }
     }
@@ -1311,7 +1340,7 @@ void spawnFrame()
         {
             if (!built[i].file.empty())
             {
-                late.ready.pushBack(LateLimb{kind.names[i], kind.pathId, ZA_MOVE(built[i].file)});
+                late.ready.pushBack(LateLimb{kind.names[i], kind.pathId, ZA_MOVE(built[i].file), ZA_MOVE(built[i].source)});
             }
         }
         late.kinds.erase(late.kinds.begin());
