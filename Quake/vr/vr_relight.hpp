@@ -59,7 +59,7 @@ struct BatchResult
 [[nodiscard]] bool seeThroughAvailable();
 // What the page shows of the tool (found, a download running, its result) and of VisPatch's data (found), as a number:
 // a change rebuilds the page.
-[[nodiscard]] int toolPageState();
+[[nodiscard]] int toolPageState(bool asLastFound = false); // (true: the files not looked for again)
 
 // The compact line shown outside the menu while a relighting runs (the wrist gadget's screen, the flat screen's
 // corner): "RELIGHT 3/12 45% 2:10"; null when none runs (or vr_relight_indicator 0).

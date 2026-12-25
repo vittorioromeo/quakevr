@@ -15,16 +15,33 @@
 // one no longer found (renamed, removed) is left out of the list shown. menu_vr recent [clear] prints them (SRECENT,
 // with where each is drawn, for the tests) or clears them.
 
+// A text's words (vr_menu_search.inc's vocabulary, SearchState::words) and its letters: what the match reads.
+struct SearchText
+{
+    int     first{0}; // in SearchState::texts
+    int     count{0};
+    za::U64 letters{0};    // a bit a letter and digit in it (letterBit)
+    bool    single{false}; // the text is its one word, nothing else
+};
+
+// Where rows are: the pages above them and their section, one for all the rows there.
+struct SearchPlace
+{
+    za::String path; // the pages above, from their root (menuRoots): "Advanced Settings > Combat"
+    za::String section;
+    za::String lowPath; // both, lower case, for matching
+    SearchText pathWords;
+    int        depth{0}; // the path's '>'
+};
+
 struct SearchEntry
 {
-    za::String    label; // the row's label, or the page's title
-    za::String    path;  // the pages above it, from its root (menuRoots): "Advanced Settings > Combat"
-    za::String    section;
-    int           sourceRow{-1};
+    za::String    label;    // the row's label, or the page's title
     za::String    lowLabel; // lower case, for matching
-    za::String    lowHelp;
-    za::String    lowPath;
     za::String    lowCvar;
+    SearchText    labelWords, helpWords, cvarWords;
+    int           place{0}; // SearchState::places
+    int           sourceRow{-1};
     const cvar_t* cvar{nullptr}; // a setting's row: its cvar (menu::forEachSettingPath)
     int           page{-1};      // where it is (a page: itself)
     int           level{0};      // the Menu Detail it shows from
@@ -34,6 +51,9 @@ struct SearchEntry
     bool  ranged{false};  // a slider's or a cycle's row: the values it can set, lo..hi (menu::forEachSettingRange)
     float lo{0.f};
     float hi{0.f};
+
+    [[nodiscard]] const za::String& path() const;
+    [[nodiscard]] const za::String& section() const;
 };
 
 // The values a slider (its extent and a negative step's label included) or a cycle (its choices) can set; false: none.
@@ -94,39 +114,182 @@ constexpr int   searchRecentMax    = 20;   // results opened kept under the text
 constexpr float searchRecentHeight = 11.f; // a line of them (menu y)
 constexpr int   searchMaxQuery     = 48;   // (the longest cvars' names)
 
+// How long Search's parts take (menu_vr searchcost: the longest, the total; vr_menu_search_test.inc).
+enum SearchTimed
+{
+    SearchOpen,  // the page opened (openSearchPage)
+    SearchIndex, // the index built at once, or one step of it
+    SearchFind,  // the results found (runSearch)
+    SearchDraw,  // the page drawn
+    SearchTimedCount
+};
+constexpr const char* searchTimedNames[SearchTimedCount] = {"open", "index", "find", "draw"};
+struct SearchPartTime
+{
+    int    count{0};
+    double longest{0.0}; // seconds
+    double total{0.0};
+};
+
+// Every page reached from Options or Advanced Settings (menuRoots) through the pages' links, breadth first
+// (as menu paths, resolvePath), at Developer: each with the page whose link opens it, that link's label, the Menu
+// Detail the way there needs, and the way there ("Advanced Settings > Combat"). Search's index and Save Default's menu
+// paths (forEachSettingPath).
+struct PageTree
+{
+    int        from[pageCount];
+    za::String link[pageCount]; // (copies: a label may be a text written again)
+    int        needs[pageCount]{};
+    int        queue[pageCount];
+    int        queued{0};
+    za::String paths[pageCount]; // to each page, itself included
+};
+
+// A page's entries in the index: they follow each other. `signature`: what they were made from (searchPageSignature).
+struct SearchPart
+{
+    int     page{-1};
+    za::U64 signature{0};
+    int     first{0};
+    int     count{-1};   // (-1: the page is not in the index)
+    bool    kept{false}; // SearchRefresh: the index's own entries, not `made`'s
+};
+
+// The index being read again from the pages, a little each frame (searchStep).
+struct SearchRefresh
+{
+    bool                    running{false};
+    bool                    changed{false}; // a page's entries differ from the index's
+    PageTree                tree;
+    int                     at{0}; // the page being read (tree.queue)
+    bool                    rowsMade{false};
+    za::Vector<Item>        rows; // its rows, from `row` on not looked at yet
+    int                     row{0};
+    int                     place{-1}; // its section's place (-1: not made yet)
+    za::String              section;
+    SearchPart              part;
+    za::Vector<SearchEntry> made; // the entries of the pages that differ
+    za::Vector<SearchPart>  parts;
+};
+
+// How each word of the vocabulary and each place matches one word typed (kept while it is typed on: SearchTables).
+struct SearchWordTable
+{
+    za::String        word;
+    za::U64           letters{0};
+    za::Vector<float> words;  // wordPartMatch, by SearchState::words
+    za::Vector<float> places; // the paths' wordMatch, by SearchState::places
+};
+constexpr int searchTablesMax = 12;
+
+// What the pages depend on besides their own state: read again when it changes (searchFrame).
+struct SearchKey
+{
+    int        cvars{-1};
+    bool       vr{false};
+    bool       qcTests{false};
+    za::String game;
+    bool       operator==(const SearchKey& o) const
+    {
+        return cvars == o.cvars && vr == o.vr && qcTests == o.qcTests && game == o.game;
+    }
+};
+
+struct SearchWordHash
+{
+    using is_transparent = void;
+    using is_avalanching = void;
+    [[nodiscard]] za::U64 operator()(za::StringView word) const noexcept
+    {
+        return ankerl::unordered_dense::hash<za::StringView>{}(word);
+    }
+};
+struct SearchWordEqual
+{
+    using is_transparent = void;
+    [[nodiscard]] bool operator()(za::StringView a, za::StringView b) const noexcept
+    {
+        return a == b;
+    }
+};
+
 struct SearchState
 {
-    za::String               query;
-    textedit::StringField    edit; // the box's caret and selection (vr_textedit.hpp)
-    za::Vector<SearchEntry>  index;
-    za::Vector<SearchResult> results;
-    bool                     stale{true};
-    int                      parent[pageCount]{};
-    int                      pageEntry[pageCount]{};
-    int                      drag{-1};
-    bool                     barDrag{false};
-    int                      lag{0};
-    int                      resultScroll{0};   // the first result shown
-    int                      hoverResult{-1};   // under the laser or the mouse
-    int                      focusResult{-1};   // the sticks' selection: a result (-1: the laser's)
-    int                      visibleResults{1}; // as last drawn
-    za::Vector<za::String>   recent;        // the results opened last, the latest first (their keys: searchEntryKey)
-    za::Vector<int>          recentEntries; // each one's entry in `index` now (-1: not found)
-    bool                     recentLoaded{false};
-    int                      hoverRecent{-1};    // under the laser or the mouse
-    int                      focusRecent{-1};    // the sticks' selection
-    int                      filter{SearchBoth}; // the filter row's choice (SearchFilter)
-    int                      hoverFilter{-1};    // its button under the laser or the mouse
-    int                      focusFilter{-1};    // the sticks' selection
+    za::String              query;
+    textedit::StringField   edit; // the box's caret and selection (vr_textedit.hpp)
+    za::Vector<SearchEntry> index;
+    za::Vector<SearchPlace> places; // (added to only: searchForget)
+    za::Vector<za::String>  words;  // every different word of the entries' texts (added to only)
+    ankerl::unordered_dense::map<za::String, int, SearchWordHash, SearchWordEqual> wordIds; // its place in `words`
+    za::Vector<int>             texts;         // the texts' words, one text after another (SearchText)
+    za::SizeT                   textsWhole{0}; // its size as the whole index was last made
+    za::Vector<SearchWordTable> tables;
+    SearchPart                  parts[pageCount];
+    SearchRefresh               refresh;
+    SearchKey                   key;                   // as the last refresh started
+    float                       pageCost[pageCount]{}; // seconds each page's rows took to make last (0: never made)
+    bool                        started{false};        // searchFrame's look-ups at the start done
+    bool                        searched{false};       // runSearch since the last searchFrame: that frame's work
+    bool                        busy{false};           // it ran in this frame
+    za::Vector<SearchResult>    results;
+    bool                        stale{true};
+    int                         parent[pageCount]{};
+    int                         pageEntry[pageCount]{};
+    int                         drag{-1};
+    bool                        barDrag{false};
+    int                         lag{0};
+    int                         resultScroll{0};   // the first result shown
+    int                         hoverResult{-1};   // under the laser or the mouse
+    int                         focusResult{-1};   // the sticks' selection: a result (-1: the laser's)
+    int                         visibleResults{1}; // as last drawn
+    za::Vector<za::String>      recent;        // the results opened last, the latest first (their keys: searchEntryKey)
+    za::Vector<int>             recentEntries; // each one's entry in `index` now (-1: not found)
+    bool                        recentLoaded{false};
+    int                         hoverRecent{-1};    // under the laser or the mouse
+    int                         focusRecent{-1};    // the sticks' selection
+    int                         filter{SearchBoth}; // the filter row's choice (SearchFilter)
+    int                         hoverFilter{-1};    // its button under the laser or the mouse
+    int                         focusFilter{-1};    // the sticks' selection
+    SearchPartTime              times[SearchTimedCount];
 };
 SearchState search;
+
+const za::String& SearchEntry::path() const
+{
+    return search.places[place].path;
+}
+
+const za::String& SearchEntry::section() const
+{
+    return search.places[place].section;
+}
+
+// Times one part from here to the scope's end.
+struct SearchTimer
+{
+    SearchTimed part;
+    double      start{Sys_DoubleTime()};
+    explicit SearchTimer(SearchTimed p) : part{p}
+    {
+    }
+    ~SearchTimer()
+    {
+        const double    took = Sys_DoubleTime() - start;
+        SearchPartTime& t    = search.times[part];
+        t.count++;
+        t.longest = za::max(t.longest, took);
+        t.total += took;
+    }
+    SearchTimer(const SearchTimer&)            = delete;
+    SearchTimer& operator=(const SearchTimer&) = delete;
+};
 
 // A cvar identifies repeated labels within a page. Actions and pages retain their path keys.
 [[nodiscard]] za::String searchEntryKey(const SearchEntry& e)
 {
     if (e.cvar)
         return za::String{"setting|"} + pages[e.page].title + "|" + e.cvar->name;
-    return za::String{e.isPage ? "page|" : "row|"} + e.path + (e.path.empty() ? "" : " > ") + e.label;
+    return za::String{e.isPage ? "page|" : "row|"} + e.path() + (e.path().empty() ? "" : " > ") + e.label;
 }
 
 [[nodiscard]] za::String searchRecentPath()
@@ -157,7 +320,8 @@ void searchResolveRecent()
             {
                 if (!saved.endsWith(e.label.cStr()))
                     continue;
-                const auto old = za::String{e.isPage ? "page|" : "row|"} + e.path + (e.path.empty() ? "" : " > ") + e.label;
+                const auto old = za::String{e.isPage ? "page|" : "row|"} + e.path() + (e.path().empty() ? "" : " > ") +
+                                 e.label;
                 if (old != key)
                     continue;
             }
@@ -306,22 +470,26 @@ void searchNoteRecent(int entry)
     return d[n][m];
 }
 
-// How well one word typed matches a text (lower case): 1 the whole text, 0.9 a word of it, 0.8 a word's start (less as
-// the word goes on), 0.6 inside a word, 0.45 a word with one letter wrong (0.4 a word's start so), and, `fuzzy`, its
-// letters in order (up to 0.3, by how close they are); 0 none.
-[[nodiscard]] float wordMatch(const za::String& word, const za::String& text, bool fuzzy)
+// The bit of a letter or digit (0: neither) in a text's letters (SearchText).
+[[nodiscard]] constexpr za::U64 letterBit(char c)
 {
-    if (word.empty() || text.empty())
+    return c >= 'a' && c <= 'z' ? za::U64{1} << (c - 'a') : c >= '0' && c <= '9' ? za::U64{1} << (26 + c - '0') : 0;
+}
+
+[[nodiscard]] za::U64 lettersOf(za::StringView text)
+{
+    za::U64 letters = 0;
+    for (const char c : text)
     {
-        return 0.f;
+        letters |= letterBit(c);
     }
-    if (text == word)
-    {
-        return 1.f;
-    }
-    float                best = 0.f;
-    const za::StringView t{text};
-    const za::StringView w{word};
+    return letters;
+}
+
+// `f(word)` for each word (letters and digits) of a text.
+template <typename F>
+void forWords(za::StringView t, F&& f)
+{
     for (za::SizeT i = 0; i < t.size();)
     {
         if (!alnum(t[i]))
@@ -334,47 +502,70 @@ void searchNoteRecent(int entry)
         {
             j++;
         }
-        const za::StringView part = t.substrByPosLen(i, j - i);
-        if (part == w)
-        {
-            best = za::fmax(best, 0.9f);
-        }
-        else if (part.startsWith(w))
-        {
-            best = za::fmax(best, 0.8f - 0.1f * za::fmin(1.f, static_cast<float>(part.size() - w.size()) / 8.f));
-        }
-        else if (w.size() >= 4 && editDistance(part, w, 1) <= 1)
-        {
-            best = za::fmax(best, 0.45f);
-        }
-        else if (w.size() >= 5 && part.size() > w.size() && editDistance(part.substrByPosLen(0, w.size()), w, 1) <= 1)
-        {
-            best = za::fmax(best, 0.4f);
-        }
+        f(t.substrByPosLen(i, j - i));
         i = j;
     }
-    if (best < 0.6f && t.find(w) != za::StringView::nPos)
+}
+
+// How well one word typed matches one word of a text: 0.9 the word, 0.8 its start (less as it goes on), 0.6 inside it,
+// 0.45 with one letter wrong, 0.4 its start so; 0 none. (A word typed is letters and digits only: found in a text, it
+// is inside one of its words.)
+[[nodiscard]] float wordPartMatch(za::StringView w, za::StringView part)
+{
+    float best = 0.f;
+    if (part == w)
     {
-        best = 0.6f;
+        return 0.9f;
     }
-    if (best < 0.3f && fuzzy && w.size() >= 3)
+    if (part.startsWith(w))
     {
-        za::SizeT first = za::StringView::nPos, at = 0, k = 0;
-        for (; at < t.size() && k < w.size(); at++)
+        return 0.8f - 0.1f * za::fmin(1.f, static_cast<float>(part.size() - w.size()) / 8.f);
+    }
+    if (w.size() >= 4 && editDistance(part, w, 1) <= 1)
+    {
+        best = 0.45f;
+    }
+    else if (w.size() >= 5 && part.size() > w.size() && editDistance(part.substrByPosLen(0, w.size()), w, 1) <= 1)
+    {
+        best = 0.4f;
+    }
+    return part.size() > w.size() && part.find(w) != za::StringView::nPos ? 0.6f : best;
+}
+
+// A word typed's letters found in order in a text: up to 0.3, by how close they are; 0: not.
+[[nodiscard]] float lettersMatch(za::StringView w, za::StringView t)
+{
+    if (w.size() < 3)
+    {
+        return 0.f;
+    }
+    za::SizeT first = za::StringView::nPos, at = 0, k = 0;
+    for (; at < t.size() && k < w.size(); at++)
+    {
+        if (t[at] == w[k])
         {
-            if (t[at] == w[k])
-            {
-                first = k == 0 ? at : first;
-                k++;
-            }
-        }
-        if (k == w.size())
-        {
-            const float span = static_cast<float>(at - first);
-            best             = za::fmax(best, 0.3f * static_cast<float>(w.size()) / span);
+            first = k == 0 ? at : first;
+            k++;
         }
     }
-    return best;
+    return k == w.size() ? 0.3f * static_cast<float>(w.size()) / static_cast<float>(at - first) : 0.f;
+}
+
+// How well one word typed matches a text (lower case): 1 the whole text, else its best word (wordPartMatch), and,
+// `fuzzy`, its letters in order (lettersMatch); 0 none.
+[[nodiscard]] float wordMatch(za::StringView w, za::StringView t, bool fuzzy)
+{
+    if (w.empty() || t.empty())
+    {
+        return 0.f;
+    }
+    if (t == w)
+    {
+        return 1.f;
+    }
+    float best = 0.f;
+    forWords(t, [&](za::StringView part) { best = za::fmax(best, wordPartMatch(w, part)); });
+    return best < 0.3f && fuzzy ? za::fmax(best, lettersMatch(w, t)) : best;
 }
 
 // How well a name typed (its underscores kept) matches a cvar's whole name: 1 the name, 0.85 its end from an underscore
@@ -406,26 +597,109 @@ void searchNoteRecent(int entry)
     return t.size() >= 6 && editDistance(n, t, 1) <= 1 ? 0.45f : 0.f;
 }
 
-// The entry's score for the words typed (0: one of them found nowhere); `byCvar`: found by its cvar's name (`tokens`:
-// the text split at spaces only, underscores kept), below the labels' matches unless the name is typed in full.
-// `byPath` false: the pages above not looked in (the page filter: every row of a page shares them; vr_menu_filter.inc).
-[[nodiscard]] float searchScore(const SearchEntry&            e,
-                                const za::Vector<za::String>& words,
-                                const za::Vector<za::String>& tokens,
-                                const za::String&             phrase,
-                                bool&                         byCvar,
-                                bool                          byPath = true)
+// A text typed, as the match takes it: lower case, split into words (at spaces and punctuation) and tokens (not at
+// underscores: cvars' names). Search's and the page filters' (vr_menu_filter.inc, vr_menu_listfilter.inc).
+struct SearchQuery
 {
-    if (e.vrHidden && vrActive())
+    struct Alias
     {
-        return 0.f; // (vrfps: a row never shown in VR is not found there either)
+        const char* setting;
+        float       score;
+    };
+    za::String             phrase;
+    za::Vector<za::String> words;
+    za::Vector<za::String> tokens;
+    bool                   named{false}; // an underscore typed (no label has one): a cvar's name meant
+    za::Vector<Alias>      aliases;      // the settings the phrase is another name of
+};
+
+[[nodiscard]] SearchQuery searchQuery(const char* text)
+{
+    static constexpr struct
+    {
+        const char* alias;
+        const char* setting;
+        float       score{1.42f};
+    } aliases[] =
+        {{"brightness", "gamma"},
+         {"brightness", "vr_gamma"},
+         {"smooth turning", "vr_menu_turning"},
+         {"continuous turning", "vr_menu_turning"},
+         {"continuous turning", "vr_snap_turn"},
+         {"turn speed", "vr_turn_speed"},
+         {"resolution", "vr_render_scale"},
+         {"resolution", "vr_flat_render_scale"},
+         {"resolution", "vr_flat_upscale", 1.36f},
+         {"grass", "vr_menu_grass"},
+         {"vegetation", "vr_menu_grass"},
+         {"vegetation", "vr_grass_quality"},
+         {"destruction", "vr_geomod"},
+         {"unrestricted", "vr_geomod"},
+         {"extreme", "vr_geomod"}, // (volname: vr_geomod 2 was named Extreme until beta 14)
+         {"destructible walls", "vr_geomod"},
+         {"geomodding", "vr_geomod"},
+         {"shootable lights", "vr_shootlights"},
+         {"destroyable lights", "vr_shootlights"},
+         {"destructible lights", "vr_shootlights"},
+         {"breakable lights", "vr_shootlights"},
+         {"sound", "volume"},
+         {"music", "bgmvolume"},
+         {"turning speed", "vr_turn_speed"},
+         {"field of view", "fov"},
+         {"snap turning", "vr_menu_turning"}};
+    SearchQuery q;
+    q.phrase = lowered(text);
+    for (za::SizeT i = 0; i < q.phrase.size();)
+    {
+        const auto inName = [&](char c) { return alnum(c) || c == '_'; };
+        while (i < q.phrase.size() && !inName(q.phrase[i]))
+        {
+            i++;
+        }
+        za::SizeT j = i;
+        while (j < q.phrase.size() && inName(q.phrase[j]))
+        {
+            j++;
+        }
+        if (j > i)
+        {
+            q.tokens.pushBack(za::String{za::StringView{q.phrase}.substrByPosLen(i, j - i)});
+        }
+        i = j;
     }
-    float total = 0.f;
-    for (const za::String& w : words)
+    forWords(q.phrase, [&](za::StringView word) { q.words.pushBack(za::String{word}); });
+    q.named = za::StringView{q.phrase}.find('_') != za::StringView::nPos;
+    for (const auto& a : aliases)
     {
-        const float s = za::fmax(za::fmax(wordMatch(w, e.lowLabel, true), 0.55f * wordMatch(w, e.lowHelp, false)),
-                                 za::fmax(byPath ? 0.4f * wordMatch(w, e.lowPath, true) : 0.f,
-                                          0.5f * wordMatch(w, e.lowCvar, true)));
+        if (q.phrase == a.alias)
+        {
+            q.aliases.pushBack({a.setting, a.score});
+        }
+    }
+    return q;
+}
+
+// The score of a text for what is typed (0: one of the words found nowhere). `wordScore(i)`: word i's best match in it
+// (its label, its help a little less, the pages above and the cvar's name less again). `byCvar`: found by its cvar's
+// name, below the labels' matches unless the name is typed in full. `depth`: how many pages deep it is. `byPath` false:
+// the pages above not looked in (the page filter: every row of a page shares them; vr_menu_filter.inc).
+template <typename WordScore>
+[[nodiscard]] float searchScoreOf(
+    const SearchQuery& q,
+    const za::String&  lowLabel,
+    const za::String&  lowCvar,
+    int                level,
+    bool               isPage,
+    int                depth,
+    bool&              byCvar,
+    bool               byPath,
+    WordScore&&        wordScore)
+{
+    float     total = 0.f;
+    const int words = static_cast<int>(q.words.size());
+    for (int w = 0; w < words; w++)
+    {
+        const float s = wordScore(w);
         if (s <= 0.f)
         {
             total = 0.f;
@@ -433,36 +707,32 @@ void searchNoteRecent(int entry)
         }
         total += s;
     }
-    total /= static_cast<float>(words.size());
-    if (total > 0.f && e.lowLabel == phrase)
+    total /= static_cast<float>(words);
+    if (total > 0.f && lowLabel == q.phrase)
     {
         total += 0.6f;
     }
-    else if (total > 0.f && e.lowLabel.startsWith(phrase))
+    else if (total > 0.f && lowLabel.startsWith(q.phrase))
     {
         total += 0.35f;
     }
-    else if (total > 0.f && za::StringView{e.lowLabel}.find(za::StringView{phrase}) != za::StringView::nPos)
+    else if (total > 0.f && za::StringView{lowLabel}.find(za::StringView{q.phrase}) != za::StringView::nPos)
     {
         total += 0.2f;
     }
     // The cvar's name: each name typed found in it (a word without an underscore, in the words above too). An
-    // underscore typed (no label has one): a cvar's name meant, the words' matches less.
+    // underscore typed: a cvar's name meant, the words' matches less.
     byCvar = false;
-    if (za::anyOf(tokens.begin(), tokens.end(), [](const za::String& t) {
-        return za::StringView{t}.find('_') != za::StringView::nPos;
-    }))
+    if (q.named)
     {
         total *= 0.8f;
     }
-    if (!e.lowCvar.empty() && za::anyOf(tokens.begin(), tokens.end(), [](const za::String& t) {
-        return za::StringView{t}.find('_') != za::StringView::nPos;
-    }))
+    if (q.named && !lowCvar.empty())
     {
         float named = 0.f;
-        for (const za::String& t : tokens)
+        for (const za::String& t : q.tokens)
         {
-            const float s = cvarMatch(t, e.lowCvar);
+            const float s = cvarMatch(t, lowCvar);
             if (s <= 0.f)
             {
                 named = 0.f;
@@ -470,8 +740,8 @@ void searchNoteRecent(int entry)
             }
             named += s;
         }
-        named = 0.9f * named / static_cast<float>(tokens.size());
-        named += tokens.size() == 1 && tokens[0] == e.lowCvar ? 0.9f : 0.f; // the whole name: first
+        named = 0.9f * named / static_cast<float>(q.tokens.size());
+        named += q.tokens.size() == 1 && q.tokens[0] == lowCvar ? 0.9f : 0.f; // the whole name: first
         if (named > total)
         {
             total  = named;
@@ -479,75 +749,167 @@ void searchNoteRecent(int entry)
         }
     }
     // A synonym beats a partial or help match, but never the exact label.
-    if (byPath && !e.lowCvar.empty())
+    if (byPath)
     {
-        static constexpr struct
+        for (const SearchQuery::Alias& a : q.aliases)
         {
-            const char* alias;
-            const char* setting;
-            float       score{1.42f};
-        } aliases[] =
-            {{"brightness", "gamma"},
-             {"brightness", "vr_gamma"},
-             {"smooth turning", "vr_menu_turning"},
-             {"continuous turning", "vr_menu_turning"},
-             {"continuous turning", "vr_snap_turn"},
-             {"turn speed", "vr_turn_speed"},
-             {"resolution", "vr_render_scale"},
-             {"resolution", "vr_flat_render_scale"},
-             {"resolution", "vr_flat_upscale", 1.36f},
-             {"grass", "vr_menu_grass"},
-             {"vegetation", "vr_menu_grass"},
-             {"vegetation", "vr_grass_quality"},
-             {"destruction", "vr_geomod"},
-             {"unrestricted", "vr_geomod"},
-             {"extreme", "vr_geomod"}, // (volname: vr_geomod 2 was named Extreme until beta 14)
-             {"destructible walls", "vr_geomod"},
-             {"geomodding", "vr_geomod"},
-             {"shootable lights", "vr_shootlights"},
-             {"destroyable lights", "vr_shootlights"},
-             {"destructible lights", "vr_shootlights"},
-             {"breakable lights", "vr_shootlights"},
-             {"sound", "volume"},
-             {"music", "bgmvolume"},
-             {"turning speed", "vr_turn_speed"},
-             {"field of view", "fov"},
-             {"snap turning", "vr_menu_turning"}};
-        for (const auto& a : aliases)
-            if (phrase == a.alias && e.lowCvar == a.setting)
+            if (lowCvar == a.setting)
+            {
                 total = za::fmax(total, a.score);
+            }
+        }
     }
-    if (e.lowLabel == phrase)
+    if (lowLabel == q.phrase)
+    {
         total = za::fmax(total, 2.f);
+    }
     if (total <= 0.f)
     {
         return 0.f;
     }
-    total += e.isPage ? 0.05f : 0.f;                         // a page first among equals
-    total += e.level <= menuLevel() ? 0.08f : 0.f;           // one shown now before one above Menu Detail
-    total -= 0.002f * static_cast<float>(e.lowLabel.size()); // shorter labels first among equals
-    total -= 0.01f * static_cast<float>(za::count(e.path.begin(), e.path.end(), '>')); // and nearer Options
+    total += isPage ? 0.05f : 0.f;                         // a page first among equals
+    total += level <= menuLevel() ? 0.08f : 0.f;           // one shown now before one above Menu Detail
+    total -= 0.002f * static_cast<float>(lowLabel.size()); // shorter labels first among equals
+    total -= 0.01f * static_cast<float>(depth);            // and nearer Options
     return total;
 }
 
-// Every page reached from Options or Advanced Settings (menuRoots) through the pages' links, breadth first
-// (as menu paths, resolvePath), at Developer: each with the page whose link opens it, that link's label, the Menu
-// Detail the way there needs, and the way there ("Advanced Settings > Combat"). Search's index and Save Default's menu
-// paths (forEachSettingPath).
-struct PageTree
+// The index matched: each word typed is compared once with each different word of the index (its vocabulary) and each
+// place, then every entry's score is looked up by its words. (Compared with every text of every entry, a letter typed
+// took 14-31 ms: flatmenu, 2026-12-25.) A word's table is kept while the text goes on, and filled up as the
+// vocabulary grows.
+struct SearchTables
 {
-    int         from[pageCount];
-    const char* link[pageCount]{};
-    int         needs[pageCount]{};
-    int         queue[pageCount];
-    int         queued{0};
-    za::String  paths[pageCount]; // to each page, itself included
+    const SearchWordTable* of[searchTablesMax]{};
+    int                    count{0};
 };
 
-// The tree walked (levelOverride and tunablesPageUnfiltered set by the caller: every page and row). With `until`
-// (Sys_DoubleTime), the walk stops once a page's build ends after it: false (the pages built so far stay built).
-bool walkPageTree(PageTree& t, double until = 0.0)
+[[nodiscard]] SearchTables searchTables(const SearchQuery& q)
 {
+    SearchTables out;
+    if (static_cast<int>(search.tables.size() + q.words.size()) > searchTablesMax)
+    {
+        search.tables.clear();
+    }
+    search.tables.reserve(searchTablesMax); // (their addresses kept below)
+    for (const za::String& word : q.words)
+    {
+        if (out.count == searchTablesMax)
+        {
+            break; // (more words than any text typed has: the rest not looked for)
+        }
+        SearchWordTable* table = nullptr;
+        for (SearchWordTable& t : search.tables)
+        {
+            table = t.word == word ? &t : table;
+        }
+        if (!table)
+        {
+            table          = &search.tables.emplaceBack();
+            table->word    = word;
+            table->letters = lettersOf(word);
+        }
+        table->words.reserve(search.words.size());
+        for (za::SizeT i = table->words.size(); i < search.words.size(); i++)
+        {
+            table->words.pushBack(wordPartMatch(word, search.words[i]));
+        }
+        for (za::SizeT i = table->places.size(); i < search.places.size(); i++)
+        {
+            table->places.pushBack(wordMatch(word, search.places[i].lowPath, true));
+        }
+        out.of[out.count++] = table;
+    }
+    return out;
+}
+
+// wordMatch without its `fuzzy` letters, from the word's table.
+[[nodiscard]] float tableMatch(const SearchWordTable& table, const SearchText& text)
+{
+    float best = 0.f;
+    for (int i = text.first; i < text.first + text.count; i++)
+    {
+        best = za::max(best, table.words[search.texts[i]]);
+    }
+    return text.single && best == 0.9f ? 1.f : best;
+}
+
+// An entry's score for what is typed (searchScoreOf), `tables` the query's.
+[[nodiscard]] float searchScore(const SearchEntry& e, const SearchQuery& q, const SearchTables& tables, bool& byCvar, bool byPath = true)
+{
+    byCvar = false;
+    if (e.vrHidden && vrActive())
+    {
+        return 0.f; // (vrfps: a row never shown in VR is not found there either)
+    }
+    const auto wordScore = [&](int w)
+    {
+        if (w >= tables.count)
+        {
+            return 1.f;
+        }
+        // (The most any part can still give is known: the parts that can't change the best are not looked at.)
+        const SearchWordTable& t     = *tables.of[w];
+        const float            label = tableMatch(t, e.labelWords);
+        float                  best  = label;
+        if (best < 0.55f)
+        {
+            best = za::max(best, 0.55f * tableMatch(t, e.helpWords));
+        }
+        float cvar = 1.f;
+        if (best < 0.5f)
+        {
+            cvar = tableMatch(t, e.cvarWords);
+            best = za::max(best, 0.5f * cvar);
+        }
+        if (byPath && best < 0.4f)
+        {
+            best = za::max(best, 0.4f * t.places[e.place]);
+        }
+        if (label < 0.3f && best < 0.3f && !(t.letters & ~e.labelWords.letters))
+        {
+            best = za::max(best, lettersMatch(t.word, e.lowLabel));
+        }
+        if (cvar < 0.3f && best < 0.15f && !(t.letters & ~e.cvarWords.letters))
+        {
+            best = za::max(best, 0.5f * lettersMatch(t.word, e.lowCvar));
+        }
+        return best;
+    };
+    return searchScoreOf(q, e.lowLabel, e.lowCvar, e.level, e.isPage, search.places[e.place].depth, byCvar, byPath, wordScore);
+}
+
+// The pages walked as Search's index has them, every page and row (Developer; the Tunables page's every row), each
+// built for its links and rows alone (pathsOnly: no row's mode, as resolvePath; a page shown is built again for it).
+// Undone when it goes.
+struct SettingPathsWalk
+{
+    int  wasLevel{levelOverride};
+    bool wasPathsOnly{pathsOnly};
+    SettingPathsWalk()
+    {
+        levelOverride = LevelDeveloper;
+        pathsOnly     = true;
+#ifndef QVR_RELEASE
+        tunablesPageUnfiltered = true; // (vr_menu_tunables.inc)
+#endif
+    }
+    ~SettingPathsWalk()
+    {
+        levelOverride = wasLevel;
+        pathsOnly     = wasPathsOnly;
+#ifndef QVR_RELEASE
+        tunablesPageUnfiltered = false;
+#endif
+    }
+    SettingPathsWalk(const SettingPathsWalk&)            = delete;
+    SettingPathsWalk& operator=(const SettingPathsWalk&) = delete;
+};
+
+// The walk's start: the roots, each its own way in.
+void startPageTree(PageTree& t)
+{
+    t.queued = 0;
     for (int& f : t.from)
     {
         f = -1;
@@ -559,33 +921,49 @@ bool walkPageTree(PageTree& t, double until = 0.0)
         t.needs[root]       = pages[root].level;
         t.queue[t.queued++] = root;
     }
+}
+
+// The walk's next page `p`, its rows `rows`: its path made, and the pages its links open queued.
+void walkPage(PageTree& t, int p, const za::Vector<Item>& rows)
+{
+    t.paths[p] = isMenuRoot(p) ? za::String{pages[p].title} : t.paths[t.from[p]] + " > " + t.link[p];
+    for (const Item& item : rows)
+    {
+        const bool isLink = item.kind == Item::Action && item.page >= 0 && item.page < pageCount && !item.actionArg;
+        if (isLink && item.label && t.from[item.page] < 0)
+        {
+            t.from[item.page]   = p;
+            t.link[item.page]   = item.label;
+            t.needs[item.page]  = q_max(q_max(t.needs[p], item.level), pages[item.page].level);
+            t.queue[t.queued++] = item.page;
+        }
+    }
+}
+
+// A page whose rows are other pages' (Search, Modified Settings, Favorites...): not walked.
+[[nodiscard]] bool listsOtherPages(int p)
+{
+    return p == pageIndex(pageSearch) || p == pageIndex(pageChanged) || shortcutList(p);
+}
+
+// The tree walked (levelOverride and tunablesPageUnfiltered set by the caller: every page and row). With `until`
+// (Sys_DoubleTime), the walk stops once a page's build ends after it: false (the pages built so far stay built).
+bool walkPageTree(PageTree& t, double until = 0.0)
+{
+    startPageTree(t);
     for (int q = 0; q < t.queued; q++)
     {
         const int p = t.queue[q];
-        if (p == pageIndex(pageSearch) || p == pageIndex(pageChanged) || shortcutList(p))
+        if (listsOtherPages(p))
         {
+            walkPage(t, p, {});
             continue;
         }
-        for (const Item& item : items(p))
-        {
-            const bool isLink = item.kind == Item::Action && item.page >= 0 && item.page < pageCount && !item.actionArg;
-            if (isLink && item.label && t.from[item.page] < 0)
-            {
-                t.from[item.page]   = p;
-                t.link[item.page]   = item.label;
-                t.needs[item.page]  = q_max(q_max(t.needs[p], item.level), pages[item.page].level);
-                t.queue[t.queued++] = item.page;
-            }
-        }
+        walkPage(t, p, items(p));
         if (until > 0.0 && Sys_DoubleTime() > until)
         {
             return false;
         }
-    }
-    for (int q = 0; q < t.queued; q++)
-    {
-        const int p = t.queue[q];
-        t.paths[p]  = isMenuRoot(p) ? za::String{pages[p].title} : t.paths[t.from[p]] + " > " + t.link[p];
     }
     return true;
 }
@@ -598,106 +976,403 @@ bool walkPageTree(PageTree& t, double until = 0.0)
     return !isLink && item.label && item.label[0] && selectable(item) && !item.wide && item.cvar != &vr_menu_level;
 }
 
-// Every page reached from Options or Advanced Settings (menuRoots) and every row on it, at Developer (the
-// pages built for it again as they are next shown), with the way there: the links' labels, breadth first (as menu
-// paths, resolvePath).
-void buildSearchIndex()
+// On the Tunables pages (Search's filter row: SearchTunables).
+[[nodiscard]] bool onTunablesPages([[maybe_unused]] int p)
 {
-    search.index.clear();
-    search.drag   = -1;
-    const int was = levelOverride;
-    levelOverride = LevelDeveloper;
 #ifndef QVR_RELEASE
-    tunablesPageUnfiltered = true; // the Tunables page's every row, whatever it shows (vr_menu_tunables.inc)
-#endif
-    PageTree tree;
-    (void)walkPageTree(tree);
-    const auto& from   = tree.from;
-    const auto& link   = tree.link;
-    const auto& needs  = tree.needs;
-    const auto& queue  = tree.queue;
-    const int   queued = tree.queued;
-    const auto& paths  = tree.paths;
-    // The Tunables pages (Search's filter row: SearchTunables).
-    const auto onTunables = [](int p)
-    {
-#ifndef QVR_RELEASE
-        return p == pageIndex(pageTunables) || tunablesTitle(p) != nullptr;
+    return p == pageIndex(pageTunables) || tunablesTitle(p) != nullptr;
 #else
-        (void)p;
-        return false;
+    return false;
 #endif
-    };
-    for (int q = 0; q < queued; q++)
+}
+
+// A text's words kept (the vocabulary's numbers), those not met before added to the vocabulary.
+[[nodiscard]] SearchText searchTextOf(za::StringView low)
+{
+    SearchText out;
+    out.first   = static_cast<int>(search.texts.size());
+    out.letters = lettersOf(low);
+    forWords(low,
+             [&](za::StringView word)
     {
-        const int p = queue[q];
-        if (p == pageIndex(pageSearch) || p == pageIndex(pageChanged) || shortcutList(p))
+        out.single = word.size() == low.size();
+        auto it    = search.wordIds.find(word);
+        if (it == search.wordIds.end())
+        {
+            it = search.wordIds.emplace(za::String{word}, static_cast<int>(search.words.size())).first;
+            search.words.pushBack(za::String{word});
+        }
+        search.texts.pushBack(it->second);
+        out.count++;
+    });
+    return out;
+}
+
+[[nodiscard]] int searchPlaceOf(const za::String& path, const za::String& section)
+{
+    SearchPlace p;
+    p.path    = path;
+    p.section = section;
+    p.lowPath = lowered(path.cStr());
+    if (!section.empty())
+    {
+        p.lowPath += za::String{" > "} + lowered(section.cStr());
+    }
+    p.pathWords = searchTextOf(p.lowPath);
+    p.depth     = static_cast<int>(za::count(path.begin(), path.end(), '>'));
+    search.places.pushBack(ZA_MOVE(p));
+    return static_cast<int>(search.places.size()) - 1;
+}
+
+// Everything `p`'s entries are made from, as a number: the same, they are too.
+[[nodiscard]] za::U64 searchPageSignature(int p, const PageTree& tree, const za::Vector<Item>& rows)
+{
+    za::U64    h     = hashBytesSeed;
+    const auto text  = [&h](const char* t) { h = t ? hashBytes(h, t, ZA_STRLEN(t) + 1) : hashBytes(h, "\1", 2); };
+    const auto value = [&h](const auto& v) { h = hashBytes(h, &v, sizeof(v)); };
+    text(tree.paths[p].cStr());
+    text(tree.link[p].cStr());
+    value(tree.needs[p]);
+    value(onTunablesPages(p));
+    for (int i = 0; i < static_cast<int>(rows.size()); i++)
+    {
+        const Item& item = rows[i];
+        if (item.kind == Item::Header)
+        {
+            text(item.label);
+        }
+        if (!indexedRow(item))
         {
             continue;
         }
-        search.parent[p]    = from[p];
-        search.pageEntry[p] = -1;
-        if (p != PageMain)
+        value(i);
+        value(item.kind);
+        value(item.level);
+        value(item.vrHidden);
+        value(item.cvar);
+        text(item.label);
+        text(item.helpText);
+        float lo = 0.f, hi = 0.f;
+        if (item.cvar && itemRange(item, lo, hi))
         {
-            search.pageEntry[p] = static_cast<int>(search.index.size());
-            SearchEntry e;
-            e.label    = link[p];
-            e.path     = isMenuRoot(p) ? za::String{} : paths[from[p]]; // (Advanced Settings: its own root)
-            e.page     = p;
-            e.level    = needs[p];
-            e.isPage   = true;
-            e.tunable  = onTunables(p);
-            e.lowLabel = lowered(link[p]);
-            e.lowHelp  = lowered(pages[p].title);
-            e.lowPath  = lowered(e.path.cStr());
-            search.index.pushBack(ZA_MOVE(e));
-        }
-        const auto& rows = items(p);
-        za::String  section;
-        for (const Item& item : rows)
-        {
-            if (item.kind == Item::Header)
-            {
-                section          = item.label ? item.label : "";
-                const auto split = za::StringView{section}.find('>');
-                if (split > 0 && split != za::StringView::nPos &&
-                    za::StringView{section}.substrByPosLen(0, split - 1) ==
-                        za::StringView{section}.substrByPosLen(split + 2))
-                    section = za::String{za::StringView{section}.substrByPosLen(0, split - 1)};
-            }
-            if (!indexedRow(item))
-            {
-                continue; // (links: their pages; the lists' rows: their own)
-            }
-            SearchEntry e;
-            e.sourceRow = static_cast<int>(&item - &rows[0]);
-            e.section   = section;
-            e.label     = item.label;
-            e.path      = paths[p];
-            e.page      = p;
-            e.level     = q_max(needs[p], item.level);
-            e.vrHidden  = item.vrHidden;
-            e.tunable   = onTunables(p);
-            e.lowLabel  = lowered(item.label);
-            e.lowHelp   = lowered(item.helpText);
-            e.lowPath   = lowered(e.path.cStr());
-            if (!section.empty())
-                e.lowPath += za::String{" > "} + lowered(section.cStr());
-            e.lowCvar = item.cvar ? lowered(item.cvar->name) : za::String{};
-            e.cvar    = item.kind != Item::Action && item.kind != Item::Key ? item.cvar : nullptr;
-            e.ranged  = e.cvar && itemRange(item, e.lo, e.hi);
-            search.index.pushBack(ZA_MOVE(e));
+            value(lo);
+            value(hi);
         }
     }
-    levelOverride = was;
-#ifndef QVR_RELEASE
-    tunablesPageUnfiltered = false;
-#endif
+    return h;
+}
+
+// The page's own entry (not Options': the root the others are under).
+void searchMakePage(int p)
+{
+    SearchRefresh&  r    = search.refresh;
+    const PageTree& tree = r.tree;
+    if (p == PageMain)
+    {
+        return;
+    }
+    SearchEntry e;
+    e.label      = tree.link[p];
+    e.place      = searchPlaceOf(isMenuRoot(p) ? za::String{} : tree.paths[tree.from[p]],
+                                 za::String{}); // (Advanced Settings: its own root)
+    e.page       = p;
+    e.level      = tree.needs[p];
+    e.isPage     = true;
+    e.tunable    = onTunablesPages(p);
+    e.lowLabel   = lowered(tree.link[p].cStr());
+    e.labelWords = searchTextOf(e.lowLabel);
+    e.helpWords  = searchTextOf(lowered(pages[p].title));
+    r.made.pushBack(ZA_MOVE(e));
+}
+
+// The refresh's page's next row: its section, or its entry.
+void searchMakeRow(int p)
+{
+    SearchRefresh&  r    = search.refresh;
+    const PageTree& tree = r.tree;
+    const Item&     item = r.rows[r.row];
+    if (item.kind == Item::Header)
+    {
+        r.section        = item.label ? item.label : "";
+        r.place          = -1;
+        const auto split = za::StringView{r.section}.find('>');
+        if (split > 0 && split != za::StringView::nPos &&
+            za::StringView{r.section}.substrByPosLen(0, split - 1) == za::StringView{r.section}.substrByPosLen(split + 2))
+        {
+            r.section = za::String{za::StringView{r.section}.substrByPosLen(0, split - 1)};
+        }
+    }
+    if (!indexedRow(item))
+    {
+        return; // (links: their pages; the lists' rows: their own)
+    }
+    if (r.place < 0)
+    {
+        r.place = searchPlaceOf(tree.paths[p], r.section);
+    }
+    SearchEntry e;
+    e.sourceRow  = r.row;
+    e.label      = item.label;
+    e.place      = r.place;
+    e.page       = p;
+    e.level      = q_max(tree.needs[p], item.level);
+    e.vrHidden   = item.vrHidden;
+    e.tunable    = onTunablesPages(p);
+    e.lowLabel   = lowered(item.label);
+    e.labelWords = searchTextOf(e.lowLabel);
+    e.helpWords  = searchTextOf(lowered(item.helpText));
+    e.lowCvar    = item.cvar ? lowered(item.cvar->name) : za::String{};
+    e.cvarWords  = searchTextOf(e.lowCvar);
+    e.cvar       = item.kind != Item::Action && item.kind != Item::Key ? item.cvar : nullptr;
+    e.ranged     = e.cvar && itemRange(item, e.lo, e.hi);
+    r.made.pushBack(ZA_MOVE(e));
+}
+
+void runSearch();
+
+// The whole index dropped (its vocabulary too).
+void searchForget()
+{
+    search.index.clear();
+    search.results.clear();
+    search.places.clear();
+    search.words.clear();
+    search.wordIds.clear();
+    search.texts.clear();
+    search.tables.clear();
+    search.textsWhole = 0;
+    for (SearchPart& part : search.parts)
+    {
+        part = {};
+    }
+    search.refresh.running = false;
+}
+
+[[nodiscard]] SearchKey searchKeyNow()
+{
+    return {Cvar_Count(), vrActive(), qcTestsBuilt(), za::String{com_gamedir}};
+}
+
+// The index read again from the pages as they are now, from the next searchStep on; the one there is kept meanwhile.
+void searchRefresh()
+{
+    if (search.texts.size() > 2 * search.textsWhole + 100000)
+    {
+        searchForget(); // (the texts of pages that changed many times over)
+    }
+    SearchRefresh& r = search.refresh;
+    r.running        = true;
+    r.changed        = false;
+    r.at             = 0;
+    r.rowsMade       = false;
+    r.made.clear();
+    r.parts.clear();
+    startPageTree(r.tree);
+    search.key = searchKeyNow();
+}
+
+// The refresh done: the index put together from its own entries and the new ones, the results found again in it where
+// they were scrolled.
+void searchFinishRefresh()
+{
+    SearchRefresh& r = search.refresh;
+    r.running        = false;
+    r.rows.clear();
+    for (int p = 0; p < pageCount; p++)
+    {
+        search.parent[p] = r.tree.from[p];
+    }
+    // (Another page gone, or the pages in another order: as a change.)
+    int  first = 0;
+    bool same  = !r.changed;
+    for (const SearchPart& part : r.parts)
+    {
+        same = same && part.first == first;
+        first += part.count;
+    }
+    same = same && first == static_cast<int>(search.index.size());
+    if (!same)
+    {
+        za::Vector<SearchEntry> index;
+        for (SearchPart& part : search.parts)
+        {
+            part = {};
+        }
+        const bool allNew = static_cast<int>(r.made.size()) == first; // (the first time: taken as it is)
+        index.reserve(allNew ? 0 : first);
+        for (SearchPart part : r.parts)
+        {
+            if (allNew)
+            {
+                search.parts[part.page]     = part;
+                search.pageEntry[part.page] = part.page == PageMain ? -1 : part.first;
+                continue;
+            }
+            auto&     from = part.kept ? search.index : r.made;
+            const int to   = static_cast<int>(index.size());
+            for (int i = part.first; i < part.first + part.count; i++)
+            {
+                index.pushBack(ZA_MOVE(from[i]));
+            }
+            part.first                  = to;
+            search.parts[part.page]     = part;
+            search.pageEntry[part.page] = part.page == PageMain ? -1 : to;
+        }
+        if (search.index.empty())
+        {
+            search.textsWhole = search.texts.size();
+        }
+        search.index      = allNew ? ZA_MOVE(r.made) : ZA_MOVE(index);
+        const int  scroll = search.resultScroll, focus = search.focusResult, hover = search.hoverResult;
+        const auto shown = search.results.size();
+        runSearch();
+        if (search.results.size() == shown)
+        {
+            search.resultScroll = scroll;
+            search.focusResult  = focus;
+            search.hoverResult  = hover;
+        }
+    }
+    r.made.clear();
     if (!search.recentLoaded)
     {
         searchLoadRecent();
+        same = false;
     }
-    searchResolveRecent();
+    if (!same)
+    {
+        searchResolveRecent();
+    }
+    // The pages keep the state they were made for (the weapon in hand, a phase): a page shown is made again for it.
+    for (const MenuInstance& m : menuInstances)
+    {
+        if (m.open || &m == &ui())
+        {
+            menuPages.done[m.page] = false;
+        }
+    }
+}
+
+constexpr double searchStepSeconds = 0.0015; // of a frame, while a menu is open and the index is read (searchFrame)
+constexpr float  searchNewPageCost = 0.001f; // seconds a page's rows are taken to need the first time
+
+// What a page's rows need that takes long, done a little at a time or alone: true once they can be made.
+[[nodiscard]] bool searchPageReady(int p, double until)
+{
+    if (p == pageIndex(pageAdMonsterTests) || p == pageIndex(pageSpawnWeapons))
+    {
+        return adFilesReady(until);
+    }
+#ifndef QVR_RELEASE
+    if (p == pageIndex(pageTunables) && until > 0.0 && tunablesHelpToMake())
+    {
+        tunablesMakeHelp();
+        return false;
+    }
+#endif
+    return true;
+}
+
+// The refresh gone on with, for about `seconds` (0: to its end): true once it is done. Every page reached from Options
+// or Advanced Settings (menuRoots) and every row on it, at Developer, with the way there: the links' labels, breadth
+// first (as menu paths, resolvePath). A page that gives what it gave keeps its entries.
+bool searchStep(double seconds)
+{
+    SearchRefresh& r = search.refresh;
+    if (!r.running)
+    {
+        return true;
+    }
+    const SearchTimer      timer{SearchIndex};
+    const double           until = seconds > 0.0 ? timer.start + seconds : 0.0;
+    const auto             over  = [until](double more) { return until > 0.0 && Sys_DoubleTime() + more > until; };
+    const SettingPathsWalk walk;
+#ifndef QVR_RELEASE
+    // (The Tunables page's list the menu shows is not touched: neither is what it was made for.)
+    struct KeepKey
+    {
+        int was{tunablesPageKey};
+        KeepKey()                          = default;
+        KeepKey(const KeepKey&)            = delete;
+        KeepKey& operator=(const KeepKey&) = delete;
+        ~KeepKey()
+        {
+            tunablesPageKey = was;
+        }
+    } const keepKey;
+#endif
+    bool worked = false;
+    while (r.at < r.tree.queued)
+    {
+        const int p = r.tree.queue[r.at];
+        if (listsOtherPages(p))
+        {
+            walkPage(r.tree, p, {});
+            r.at++;
+            continue;
+        }
+        if (!r.rowsMade)
+        {
+            // (A page's rows are made at once: only started when they should fit, by the time they took before.)
+            const float cost = search.pageCost[p] > 0.f ? search.pageCost[p] : searchNewPageCost;
+            if ((worked && over(static_cast<double>(cost))) || !searchPageReady(p, until))
+            {
+                return false;
+            }
+            const double t0 = Sys_DoubleTime();
+            makePageRows(p, LevelDeveloper, false, r.rows);
+            search.pageCost[p] = static_cast<float>(Sys_DoubleTime() - t0);
+            worked             = true;
+            walkPage(r.tree, p, r.rows);
+            r.part                 = {p, searchPageSignature(p, r.tree, r.rows), 0, 0, false};
+            const SearchPart& have = search.parts[p];
+            if (have.count >= 0 && have.signature == r.part.signature)
+            {
+                r.part.first = have.first;
+                r.part.count = have.count;
+                r.part.kept  = true;
+                r.parts.pushBack(r.part);
+                r.at++;
+                continue;
+            }
+            r.changed    = true;
+            r.rowsMade   = true;
+            r.row        = 0;
+            r.place      = -1;
+            r.section    = za::String{};
+            r.part.first = static_cast<int>(r.made.size());
+            searchMakePage(p);
+        }
+        while (r.row < static_cast<int>(r.rows.size()))
+        {
+            searchMakeRow(p);
+            r.row++;
+            // (Between frames only the Tunables page's, thousands with lasting texts: another's may be written over.)
+            if (r.row % 16 == 0 && onTunablesPages(p) && over(0.0))
+            {
+                return false;
+            }
+        }
+        worked       = true;
+        r.part.count = static_cast<int>(r.made.size()) - r.part.first;
+        r.parts.pushBack(r.part);
+        r.rowsMade = false;
+        r.at++;
+    }
+    if (worked && r.changed && until > 0.0)
+    {
+        return false; // (a frame of its own)
+    }
+    searchFinishRefresh();
+    return true;
+}
+
+// The index as the pages are now, at once.
+void buildSearchIndex()
+{
+    searchRefresh();
+    (void)searchStep(0.0);
+    search.drag = -1;
     search.results.clear();
     search.stale = true;
 }
@@ -709,51 +1384,11 @@ void buildSearchIndex()
     return search.filter == SearchBoth || e.tunable == (search.filter == SearchTunables);
 }
 
-// The text typed (lower case: `phrase`) split into words (at spaces and punctuation) and tokens (at spaces and
-// punctuation, but not at underscores: cvars' names), as searchScore takes them. Search's and the page filter's
-// (vr_menu_filter.inc).
-void splitQuery(const za::String& phrase, za::Vector<za::String>& words, za::Vector<za::String>& tokens)
-{
-    for (za::SizeT i = 0; i < phrase.size();)
-    {
-        const auto inName = [&](char c) { return alnum(c) || c == '_'; };
-        while (i < phrase.size() && !inName(phrase[i]))
-        {
-            i++;
-        }
-        za::SizeT j = i;
-        while (j < phrase.size() && inName(phrase[j]))
-        {
-            j++;
-        }
-        if (j > i)
-        {
-            tokens.pushBack(za::String{za::StringView{phrase}.substrByPosLen(i, j - i)});
-        }
-        i = j;
-    }
-    for (za::SizeT i = 0; i < phrase.size();)
-    {
-        while (i < phrase.size() && !alnum(phrase[i]))
-        {
-            i++;
-        }
-        za::SizeT j = i;
-        while (j < phrase.size() && alnum(phrase[j]))
-        {
-            j++;
-        }
-        if (j > i)
-        {
-            words.pushBack(za::String{za::StringView{phrase}.substrByPosLen(i, j - i)});
-        }
-        i = j;
-    }
-}
-
 void runSearch()
 {
-    search.stale = false;
+    const SearchTimer timer{SearchFind};
+    search.stale    = false;
+    search.searched = true;
     search.drag = search.hoverResult = -1;
     search.results.clear();
     search.resultScroll = 0;
@@ -761,15 +1396,13 @@ void runSearch()
     search.barDrag      = false;
     if (ui().page == pageIndex(pageSearch))
         ui().lagPage = -1;
-    search.focusResult = -1;
-    za::Vector<za::String> words;
-    za::Vector<za::String> tokens;
-    const za::String       phrase = lowered(search.query.cStr());
-    splitQuery(phrase, words, tokens);
-    if (words.empty())
+    search.focusResult  = -1;
+    const SearchQuery q = searchQuery(search.query.cStr());
+    if (q.words.empty())
     {
         return;
     }
+    const SearchTables tables = searchTables(q);
     for (int i = 0; i < static_cast<int>(search.index.size()); i++)
     {
         if (!searchFilterPasses(search.index[i]))
@@ -777,7 +1410,7 @@ void runSearch()
             continue;
         }
         bool        byCvar = false;
-        const float s      = searchScore(search.index[i], words, tokens, phrase, byCvar);
+        const float s      = searchScore(search.index[i], q, tables, byCvar);
         if (s > 0.25f)
         {
             search.results.pushBack({i, s, byCvar});
@@ -796,7 +1429,7 @@ void runSearch()
                                              [&](const SearchResult& k)
         {
             const SearchEntry& o = search.index[k.entry];
-            return o.page == e.page && o.isPage == e.isPage && o.label == e.label && o.section == e.section &&
+            return o.page == e.page && o.isPage == e.isPage && o.label == e.label && o.section() == e.section() &&
                    o.cvar == e.cvar;
         });
         if (!twice && static_cast<int>(kept.size()) < searchMaxResults)
@@ -1123,23 +1756,20 @@ const Item* searchSource(int r)
     const auto& e = search.index[search.results[r].entry];
     if (!e.cvar || slotValue(*e.cvar))
         return nullptr;
-    const int was = levelOverride;
-    levelOverride = LevelDeveloper;
-#ifndef QVR_RELEASE
-    const bool unfiltered  = tunablesPageUnfiltered;
-    tunablesPageUnfiltered = true;
-#endif
-    const auto& rows = items(e.page);
-    levelOverride    = was;
-#ifndef QVR_RELEASE
-    tunablesPageUnfiltered = unfiltered;
-#endif
+    if (search.busy && e.tunable && !menuPages.done[e.page])
+        return nullptr;          // (thousands of rows made: not in the frame of a search, the next)
+    const SettingPathsWalk walk; // (no page's modes: this row's alone, below)
+    (void)items(e.page);
+    auto& rows = menuPages.built[e.page];
     if (e.sourceRow < 0 || e.sourceRow >= static_cast<int>(rows.size()))
         return nullptr;
-    const Item& item = rows[e.sourceRow];
+    Item& item = rows[e.sourceRow];
     if (item.cvar != e.cvar || !item.label || e.label != item.label)
         return nullptr;
-    return canFavorite(item, e.page) ? &item : nullptr;
+    if (!canFavorite(item, e.page))
+        return nullptr;
+    stampMode(item, e.page);
+    return &item;
 }
 
 bool searchEditable(const Item& item)
@@ -1201,10 +1831,10 @@ int searchTrail(const SearchLayout& s, int r, float mx, float my, bool paint)
         used += w + 2.f * size;
         return true;
     };
-    if (!e.section.empty())
-        add(e.section.cStr(), search.results[r].entry);
+    if (!e.section().empty())
+        add(e.section().cStr(), search.results[r].entry);
     int page = e.isPage ? search.parent[e.page] : e.page;
-    if (!e.section.empty() && e.section == pages[page].title)
+    if (!e.section().empty() && e.section() == pages[page].title)
         page = search.parent[page];
     while (page >= 0)
     {
@@ -1230,9 +1860,10 @@ int searchTrail(const SearchLayout& s, int r, float mx, float my, bool paint)
 
 void drawSearch()
 {
-    if (search.index.empty())
+    const SearchTimer timer{SearchDraw};
+    if (search.index.empty() && !search.refresh.running)
     {
-        buildSearchIndex(); // (opened another way than its button: the menu reopened on it, menu_vr)
+        searchRefresh(); // (opened another way than its button: the menu reopened on it, menu_vr)
     }
     if (search.stale)
         runSearch();
@@ -1309,7 +1940,7 @@ void drawSearch()
             {
                 p.rounded(s.left - 1.f, s.split - 5.f, y + 3.5f, 6.f * s.k, 2.f, colors::listHover);
             }
-            za::StringView  where{e.section.empty() ? e.path : e.section};
+            za::StringView  where{e.section().empty() ? e.path() : e.section()};
             const za::SizeT cut = where.rfind('>');
             if (cut != za::StringView::nPos && cut + 2 <= where.size())
             {
@@ -1339,7 +1970,8 @@ void drawSearch()
                    s.resultsTop + 2.f,
                    6.f,
                    width,
-                   search.query.empty()              ? "Results show here"
+                   search.index.empty()              ? "Reading the settings..."
+                   : search.query.empty()            ? "Results show here"
                    : search.filter == SearchCvars    ? "Nothing found (Show: Cvars)"
                    : search.filter == SearchTunables ? "Nothing found (Show: Tunables)"
                                                      : "Nothing found",
@@ -1435,10 +2067,10 @@ void drawSearch()
     {
         const auto& e = search.index[search.results[selected].entry];
         drawHelp(va("%s%s%s%s%s%s%s%s",
-                    e.path.cStr(),
-                    e.section.empty() ? "" : " > ",
-                    e.section.cStr(),
-                    e.path.empty() ? "" : " > ",
+                    e.path().cStr(),
+                    e.section().empty() ? "" : " > ",
+                    e.section().cStr(),
+                    e.path().empty() ? "" : " > ",
                     e.label.cStr(),
                     e.cvar ? " = " : "",
                     e.cvar ? e.cvar->string : "",
@@ -1784,7 +2416,11 @@ void openSearchPage()
         S_LocalSound("misc/menu1.wav");
         return;
     }
-    buildSearchIndex();
+    const SearchTimer timer{SearchOpen};
+    if (!search.refresh.running)
+    {
+        searchRefresh(); // (the index there is searched meanwhile; built ahead by searchFrame)
+    }
     runSearch();
     search.hoverResult = search.hoverRecent = search.hoverFilter = -1;
     search.focusResult = search.focusRecent = search.focusFilter = -1;
@@ -1820,7 +2456,7 @@ void searchRecentCommand(bool clear)
         Con_Printf("SRECENT|%d|%s|%s|%.0f %.0f\n",
                    shown,
                    e.label.cStr(),
-                   e.path.cStr(),
+                   e.path().cStr(),
                    (s.left + s.split - 6.f) * 0.5f,
                    searchRecentY(s, shown) + 3.5f);
         shown++;

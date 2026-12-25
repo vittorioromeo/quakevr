@@ -109,6 +109,11 @@ void tunablesResetAllAction()
     return node;
 }
 
+bool tunablesHelpToMake()
+{
+    return tunablesHelp.empty();
+}
+
 void tunablesMakeHelp()
 {
     if (!tunablesHelp.empty())

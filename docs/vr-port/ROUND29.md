@@ -713,3 +713,34 @@ The regression left open in "limbsys, the rest of the list".
   only the too heavy hand had not come back when the elbow was read. With the fix it read 1 degree of turn (wanted: over 15). The hand
   is moved by the motion's own keys now and stays there: 20 degrees, to the elbow's limit, the joint 0.40 units open.
 - On the merged commit: limbjobs 17/0, limbblade 32/0, limbrip 47/1, the 1 `bendtwo`, which passes alone since its motion was corrected.
+
+## flatmenu: Search opens without a hitch; the skill's name (branch agent/flatmenu, 2026-12-25)
+
+**Search.** Opening it built its whole index (13,594 rows) in that frame, and each letter typed compared every word with every text.
+
+- **Read ahead** (`menu::searchFrame`, `searchStep`): while a menu is open, about 1.5 ms a frame (`searchStepSeconds`), about 35
+  frames the first time. Search opened sooner than that says "Reading the settings..." and fills in. It is read again each time Search opens and
+  when the cvars, the game folder, the QC tests or the headset's session change; meanwhile the old index is searched. A page that
+  gives what it gave before (`searchPageSignature`) keeps its entries. `buildSearchIndex` still does it all at once (console
+  commands and checks).
+- **Rows alone**: the index makes pages through `makePageRows`, not `items()`, so the menu's own pages, cursors and modes are not
+  touched. A link's mode (`contentMode`) looks at the linked page's rows until one is for both modes, instead of building and
+  stamping everything under it.
+- **Matching** (`searchTables`): a word typed is compared once with each different word of the index and each place; the entries
+  look their words up. The page filters and Search share one `SearchQuery` and one score (`searchScoreOf`).
+- **At the game's start**: one look for the relight tool on the PATH, about 4 ms in the first frame. The AD models' files are looked up a few at a
+  time (`adFilesReady`).
+- **Checks**: `menu_vr searchcost` (each part's longest and total time), `menu_vr searchdump <file> [fresh]` (the index and what 84
+  queries find under each of the 4 filters, as text; `fresh`: built at once first, to compare with the one read over frames).
+
+| Longest in one frame, flat, e1m1 | Before | After |
+|---|---|---|
+| First opening | 44-56 ms | 4 ms (index, a frame with the Tunables page) |
+| A letter typed | 24-31 ms | 2.4 ms; 4.6 ms in the next frame when a tuning constant is among the first results shown |
+| Opened again | 6-9 ms, and up to 31 ms for the text left in the box | 3.7 ms |
+
+Release build without LTO, on a machine with other work running: single frames read up to 8 ms in one run of five.
+
+**The skill's name** (`Host_SkillName`): Easy, Normal, Hard, Nightmare on the TAB menu's level bar, the scoreboard, the window's
+title and a dedicated server's status line; any other value keeps its number. The scoreboard shows the server's skill
+(`VR_GameSkill`), and the number where the kills and secrets leave no room for the name.

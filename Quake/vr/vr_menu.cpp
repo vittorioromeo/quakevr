@@ -133,6 +133,8 @@
 #include "vr_worldui.hpp" // (vrstart's Next Run panel: worldui::showsPage)
 #include "vr_files.hpp"
 #include "vr_menu_internal.hpp"
+#include "vr_hash.hpp"
+#include "Zancle/Container/AnkerlUnorderedDense.hpp"
 #include "vr_dlss.hpp"   // (graphicsRowsTest)
 #include "vr_dlssfg.hpp" // (graphicsRowsTest)
 #include "vr_reflex.hpp" // (graphicsRowsTest)
@@ -853,7 +855,10 @@ const char* campaignContinueAge(int index)
 [[nodiscard]] za::Vector<Item> pageCampaigns()
 {
     za::Vector<Item> items{header("Official Campaigns")};
-    VR_LaunchContinueRefresh(); // (the page is built again each time it is shown)
+    if (!pathsOnly) // (the saves' rows are no way to a page, nor Search's)
+    {
+        VR_LaunchContinueRefresh(); // (the page is built again each time it is shown)
+    }
     // (No Bloody Nightmare row: his call 2026-11-15, runsetup3. Dawn of the Machine's own way in is its hub's relay.)
     for (int i = 0; i < VR_CampaignCount(); ++i) // (Arcane Dimensions too: its row dim until it is ready)
     {
@@ -2666,8 +2671,8 @@ int builds[pageCount]{}; // how many times each page's list was built (its rows 
 // modes (stampMode's contentMode builds every page under each link: 0.6-1 s of vrstart's spawn, startupfast2), each
 // built again, stamped, when next used.
 // seat-shared: a path resolved inside one call (the pages are every seat's)
-bool       pathsOnly = false;
-za::String positionsParsed; // vr_menu_positions as last read (loadPositions)
+bool       pathsOnly = false; // (extern: vr_menu_internal.hpp)
+za::String positionsParsed;   // vr_menu_positions as last read (loadPositions)
 bool       positionsLoaded = false;
 
 // The pages' items, built on first use and again when a page's rows change (items()). Never released: the menu's
@@ -3055,6 +3060,40 @@ void applyFolds(int page, za::Vector<Item>& list)
     return -1;
 }
 
+// `page`'s rows made (into `list`) as they are now for Menu Detail `level`, menuLevel() (items() keeps them; Search's
+// index reads them). `first`: a row left out for want of its cvar is said.
+void makePageRows(int page, int level, bool first, za::Vector<Item>& list)
+{
+    list.clear();
+    if (page == pageIndex(pageDebugTests) || page == pageIndex(pageDebugAutomation))
+    {
+        // Progs built without the QC tests (QVR_NO_TESTS, the release flavour): the rows below set cvars nothing reads.
+        if (!qcTestsBuilt())
+        {
+            list.pushBack(info(qcTestsNotice));
+        }
+    }
+    for (Item& item : pages[page].build())
+    {
+        if (item.kind != Item::Header && item.kind != Item::Action && item.kind != Item::Info &&
+            item.kind != Item::Classic && !item.cvar && !(item.kind == Item::Key && item.command))
+        { // (tutbinds: a bind row has its command, no cvar)
+            // A setting named by a cvar that doesn't exist (renamed, removed): left out, but said (once a page).
+            if (first)
+            {
+                Con_DWarning("menu: \"%s\" on %s names no cvar: left out\n", item.label ? item.label : "?", pages[page].title);
+            }
+            continue;
+        }
+        if (shownAt(item, level))
+        {
+            list.pushBack(ZA_MOVE(item));
+        }
+    }
+    dropEmptyHeaders(list);
+    addMenuDetail(list, page);
+}
+
 // NOLINTBEGIN(clang-analyzer-security.ArrayBound): items(page): page is a page index (callers')
 [[nodiscard]] const za::Vector<Item>& items(int page)
 {
@@ -3277,35 +3316,7 @@ void applyFolds(int page, za::Vector<Item>& list)
         menuPages.qcTests[page] = qcTestsBuilt();
         menuPages.vr[page]      = vrActive();
         menuPages.aa[page]      = aaState;
-        if (page == pageIndex(pageDebugTests) || page == pageIndex(pageDebugAutomation))
-        {
-            // Progs built without the QC tests (QVR_NO_TESTS, the release flavour): the rows below set cvars nothing reads.
-            if (!qcTestsBuilt())
-            {
-                built[page].pushBack(info(qcTestsNotice));
-            }
-        }
-        for (Item& item : pages[page].build())
-        {
-            if (item.kind != Item::Header && item.kind != Item::Action && item.kind != Item::Info &&
-                item.kind != Item::Classic && !item.cvar && !(item.kind == Item::Key && item.command))
-            { // (tutbinds: a bind row has its command, no cvar)
-                // A setting named by a cvar that doesn't exist (renamed, removed): left out, but said (once a page).
-                if (builds[page] == 1)
-                {
-                    Con_DWarning("menu: \"%s\" on %s names no cvar: left out\n",
-                                 item.label ? item.label : "?",
-                                 pages[page].title);
-                }
-                continue;
-            }
-            if (shownAt(item, level))
-            {
-                built[page].pushBack(ZA_MOVE(item));
-            }
-        }
-        dropEmptyHeaders(built[page]);
-        addMenuDetail(built[page], page);
+        makePageRows(page, level, builds[page] == 1, built[page]);
         menuPages.unstamped[page] = pathsOnly; // (resolvePath's: its rows unstamped, built again when next used)
         if (!pathsOnly)
         {
@@ -4695,39 +4706,43 @@ constexpr const char* flatOnlyCvars[] = {"vr_flat_*"}; // flatscreen play's own 
 
 // A built row's mode (menumerge): its own tag; else its cvar's (the lists above); else a link's page's (a page one mode
 // alone uses: Height and Hand Calibration's link dimmed on the flat screen), else the page's it is on (pageModes).
-void stampMode(Item& item, int page)
+[[nodiscard]] Item::Mode builtMode(const Item& item, int page)
 {
-    if (item.mode != Item::AnyMode || item.kind == Item::Header || item.kind == Item::Info)
+    if (item.mode != Item::AnyMode)
     {
-        if (item.mode == Item::AnyMode)
-        {
-            item.mode = Item::BothModes; // (a header or a line of text: for both, never dimmed)
-        }
-        return;
+        return item.mode;
+    }
+    if (item.kind == Item::Header || item.kind == Item::Info)
+    {
+        return Item::BothModes; // (a header or a line of text: for both, never dimmed)
     }
     if (item.cvar && item.kind != Item::Action)
     {
         if (const Item::Mode m = rowMode(item); m != Item::BothModes)
         {
-            item.mode = m;
-            return;
+            return m;
         }
     }
     if (item.kind == Item::Action && item.page >= 0 && item.page < pageCount)
     {
-        item.mode = pageModes.of[item.page] != Item::BothModes || item.actionArg
-                        ? pageModes.of[item.page]
-                        : contentMode(item.page);
-        return;
+        return pageModes.of[item.page] != Item::BothModes || item.actionArg
+                   ? pageModes.of[item.page]
+                   : contentMode(item.page);
     }
-    item.mode = page >= 0 && page < pageCount ? pageModes.of[page] : Item::BothModes;
+    return page >= 0 && page < pageCount ? pageModes.of[page] : Item::BothModes;
+}
+
+void stampMode(Item& item, int page)
+{
+    item.mode = builtMode(item, page);
 }
 
 // A submenu's mode from what is in it (menuvis3, his item 7, 2026-11-30: "All items inside the "item collections"
 // submenu are VR-only, so the submenu entry itself should also be greyed out or hidden in the parent menu. Apply this
-// logic to every submenu, recursively."): the page built (as Search builds every page), then VR only when every row
-// of it is (its links too: their own pages', stamped as it was built), flat only likewise, else both. A page being
-// built up the way here (a link back to it), Search, Changed Settings, the Console and the Map Library: both.
+// logic to every submenu, recursively."): the page built, then VR only when every row of it is (its links too: their
+// own pages'), flat only likewise, else both. A page being looked through up the way here (a link back to it), Search,
+// Changed Settings, the Console and the Map Library: both. (Its rows looked at till one is for both, which most pages
+// have near their top: each stamped, and so every page under it built, opening Options took 50 ms, flatmenu.)
 [[nodiscard]] Item::Mode contentMode(int page)
 {
     if (page < 0 || page >= pageCount || shortcutList(page) || menuPages.stamping[page] || page == pageIndex(pageSearch) ||
@@ -4735,20 +4750,28 @@ void stampMode(Item& item, int page)
     {
         return Item::BothModes;
     }
-    Item::Mode found = Item::AnyMode;
-    for (const Item& item : items(page))
+    const bool was   = pathsOnly;
+    pathsOnly        = true;
+    const auto& rows = items(page);
+    pathsOnly        = was;
+
+    menuPages.stamping[page] = true;
+    Item::Mode found         = Item::AnyMode;
+    for (const Item& item : rows)
     {
         if (item.kind == Item::Header || item.kind == Item::Info || footerRow(item))
         {
             continue; // (and every page's footer: addMenuDetail)
         }
-        const Item::Mode m = rowMode(item);
+        const Item::Mode m = builtMode(item, page);
         if (m == Item::BothModes || (found != Item::AnyMode && m != found))
         {
-            return Item::BothModes;
+            found = Item::BothModes;
+            break;
         }
         found = m;
     }
+    menuPages.stamping[page] = false;
     return found == Item::AnyMode ? Item::BothModes : found;
 }
 
@@ -7429,6 +7452,8 @@ void anchorTest()
     tally.verdict("menu_anchor_test");
 }
 
+#include "vr_menu_search_test.inc" // menu_vr searchdump, searchcost
+
 // menu_vr buildcost [n] (archive/REVIEW_NEXT_2026-11-18.md, finding 19: Item's modifiers): every page built anew, Changed
 // Settings and Search's index (each building every page anew at Developer), n times each: the time and heap
 // allocations a time on this thread. MBUILD lines.
@@ -7995,16 +8020,13 @@ void fpsRowsShownCheck(const char* name, testkit::Tally& tally, int page)
         tally.check(row && shown == !vr,
                     name,
                     va("%s: %s row %s", vr ? "VR" : "flat screen", label, shown ? "shown" : "hidden"));
-        za::Vector<za::String> words;
-        za::Vector<za::String> tokens;
-        const za::String       phrase = lowered(label);
-        splitQuery(phrase, words, tokens);
-        bool found = false;
+        const SearchQuery  q      = searchQuery(label);
+        const SearchTables tables = searchTables(q);
+        bool               found  = false;
         for (const SearchEntry& e : search.index)
         {
             bool byCvar = false;
-            found       = found || (!e.isPage && !ZA_STRCMP(e.label.cStr(), label) &&
-                                    searchScore(e, words, tokens, phrase, byCvar) > 0.f);
+            found = found || (!e.isPage && !ZA_STRCMP(e.label.cStr(), label) && searchScore(e, q, tables, byCvar) > 0.f);
         }
         tally.check(found == !vr,
                     name,
@@ -8989,6 +9011,16 @@ void qvr::menu::command_f()
     if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "buildcost"))
     {
         buildCost(Cmd_Argc() > 2 ? za::max(Q_atoi(Cmd_Argv(2)), 1) : 5);
+        return;
+    }
+    if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "searchcost"))
+    {
+        searchCost();
+        return;
+    }
+    if (Cmd_Argc() > 2 && !q_strcasecmp(Cmd_Argv(1), "searchdump"))
+    {
+        searchDump(Cmd_Argv(2), Cmd_Argc() > 3 && !q_strcasecmp(Cmd_Argv(3), "fresh"));
         return;
     }
     if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "doomtest"))

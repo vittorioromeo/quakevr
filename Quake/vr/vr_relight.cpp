@@ -2211,11 +2211,14 @@ bool seeThroughAvailable()
     return visWasFound;
 }
 
-int toolPageState()
+int toolPageState(bool asLastFound)
 {
     // (what the page shows of the tool: found or not, a download running, its result; a change rebuilds the page)
-    return (toolFound() ? 1 : 0) | (tool::running() ? 2 : 0) | (tool::statusLine()[0] ? 4 : 0) |
-           (seeThroughAvailable() ? 8 : 0);
+    if (!asLastFound || !toolText[0])
+    {
+        (void)toolLine();
+    }
+    return (toolWasFound ? 1 : 0) | (tool::running() ? 2 : 0) | (tool::statusLine()[0] ? 4 : 0) | (visWasFound ? 8 : 0);
 }
 
 } // namespace qvr::relight

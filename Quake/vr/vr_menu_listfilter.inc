@@ -25,9 +25,7 @@ struct ListFilter
     int                       version{1};
     za::Vector<ListFilterRow> rows;    // as the menu last listed them (VR_ListFilterAdd)
     za::Vector<int>           matches; // of them, those matched (with text), best first once sorted
-    za::String                phrase;  // the text lowered, its words and tokens: once a listing (VR_ListFilterBegin)
-    za::Vector<za::String>    words;
-    za::Vector<za::String>    tokens;
+    SearchQuery               typed;   // the text split into its words: once a listing (VR_ListFilterBegin)
     bool                      sorted{true};
     int                       shown{0};
     FilterLayout              layout;         // as last drawn
@@ -103,10 +101,7 @@ extern "C" void VR_ListFilterBegin(int list)
         lf->matches.clear();
         lf->shown = 0;
         // (the text split once for every row of this listing, not again a row: gemrev2 perf 3)
-        lf->words.clear();
-        lf->tokens.clear();
-        lf->phrase = lowered(VR_ListFilterText(list));
-        splitQuery(lf->phrase, lf->words, lf->tokens);
+        lf->typed = searchQuery(VR_ListFilterText(list));
     }
 }
 
@@ -121,11 +116,11 @@ extern "C" int VR_ListFilterAdd(int list, int id, const char* name, const char* 
     r.id     = id;
     r.name   = za::String{name ? name : ""};
     r.detail = za::String{detail ? detail : ""};
-    if (!lf->words.empty())
+    if (!lf->typed.words.empty())
     {
         // The settings pages' match (filterTextScore: fuzzy, near misses kept, his "Keep showing near misses" of
         // 2026-12-05, menufix1205): the best first, the exact name before the near misses.
-        r.score = filterTextScore(r.name.cStr(), r.detail.cStr(), nullptr, 0, false, lf->words, lf->tokens, lf->phrase);
+        r.score = filterTextScore(r.name.cStr(), r.detail.cStr(), nullptr, 0, false, lf->typed);
         r.shown = r.score > filterMatch;
         if (r.shown)
         {

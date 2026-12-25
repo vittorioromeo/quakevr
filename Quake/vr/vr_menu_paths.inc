@@ -65,32 +65,33 @@ za::String qvr::menu::expandPaths(za::StringView text, int width, int* missing)
     return out;
 }
 
-// The settings' pages walked as Search's index has them, every page and row (Developer; the Tunables page's every row),
-// each built for its links and rows alone (pathsOnly: no row's mode, as resolvePath; a page shown is built again for
-// it). Undone when it goes.
-struct SettingPathsWalk
+// Search's index read ahead (vr_menu_search.inc), a little each frame while a menu is open: the first time, and again
+// when the cvars, the game folder, the game's code or the headset's session changed. (Built as Search was opened, it
+// held that frame for 40-55 ms: flatmenu, 2026-12-25.)
+void qvr::menu::searchFrame()
 {
-    int  wasLevel{levelOverride};
-    bool wasPathsOnly{pathsOnly};
-    SettingPathsWalk()
+    if (!search.started)
     {
-        levelOverride = LevelDeveloper;
-        pathsOnly     = true;
-#ifndef QVR_RELEASE
-        tunablesPageUnfiltered = true; // (vr_menu_tunables.inc)
-#endif
+        // (The relight tool looked for on the PATH: about 4 ms, in the game's first frame.)
+        search.started = true;
+        (void)relight::toolFound();
     }
-    ~SettingPathsWalk()
+    if (key_dest != key_menu)
     {
-        levelOverride = wasLevel;
-        pathsOnly     = wasPathsOnly;
-#ifndef QVR_RELEASE
-        tunablesPageUnfiltered = false;
-#endif
+        return;
     }
-    SettingPathsWalk(const SettingPathsWalk&)            = delete;
-    SettingPathsWalk& operator=(const SettingPathsWalk&) = delete;
-};
+    search.busy     = search.searched;
+    search.searched = false;
+    if (search.busy)
+    {
+        return; // (typed into: the search is this frame's work)
+    }
+    if (!search.refresh.running && !(searchKeyNow() == search.key))
+    {
+        searchRefresh();
+    }
+    (void)searchStep(searchStepSeconds);
+}
 
 bool qvr::menu::warmSettingPaths(double seconds)
 {
@@ -374,7 +375,7 @@ static za::Vector<za::String> pathRows()
     za::Vector<za::String> rows;
     for (const SearchEntry& e : search.index)
     {
-        const za::String full = e.path.empty() ? e.label : e.path + " > " + e.label;
+        const za::String full = e.path().empty() ? e.label : e.path() + " > " + e.label;
         rows.pushBack(za::String{
             va("%s%s|%d|%s|%s|%s",
                e.isPage ? "@" : "",
@@ -532,7 +533,7 @@ void dumpSetting(const char* name)
             {
                 Con_Printf("MS|%s|path|%s\n",
                            name,
-                           jsonText((e.path.empty() ? e.label : e.path + " > " + e.label).cStr()).cStr());
+                           jsonText((e.path().empty() ? e.label : e.path() + " > " + e.label).cStr()).cStr());
                 Con_Printf("MS|%s|label|%s\n", name, jsonText(e.label.cStr()).cStr());
                 break;
             }
@@ -619,7 +620,7 @@ void dumpSetting(const char* name)
             Con_Printf("MS|%s|label|%s\n", name, jsonText(e.label.cStr()).cStr());
             Con_Printf("MS|%s|path|%s\n",
                        name,
-                       jsonText((e.path.empty() ? e.label : e.path + " > " + e.label).cStr()).cStr());
+                       jsonText((e.path().empty() ? e.label : e.path() + " > " + e.label).cStr()).cStr());
             Con_Printf("MS|%s|level|%d\n", name, e.level);
             if (item.helpText)
             {

@@ -2556,12 +2556,10 @@ void qvr::menu::filterTest_f()
         }
         check(filterPanel.query[look] == za::String{"gap"},
               va("\"gap\" typed into the box (got \"%s\")", filterPanel.query[look].cStr()));
-        const za::Vector<Item>& list = items(look);
-        za::Vector<za::String>  words;
-        za::Vector<za::String>  tokens;
-        splitQuery(za::String{"gap"}, words, tokens);
-        int       shown = 0, hidden = 0, wrong = 0, lonelyHeaders = 0;
-        const int n = static_cast<int>(list.size());
+        const za::Vector<Item>& list  = items(look);
+        const SearchQuery       q     = searchQuery("gap");
+        int                     shown = 0, hidden = 0, wrong = 0, lonelyHeaders = 0;
+        const int               n = static_cast<int>(list.size());
         for (int i = 0; i < n; i++)
         {
             const Item& item = list[i];
@@ -2575,7 +2573,7 @@ void qvr::menu::filterTest_f()
                 lonelyHeaders += !item.hidden && !any;
                 continue;
             }
-            const bool match = filterRowScore(item, words, tokens, za::String{"gap"}) > filterMatch;
+            const bool match = filterRowScore(item, q) > filterMatch;
             shown += !item.hidden;
             hidden += item.hidden;
             wrong += item.partOf == 0 && item.hidden == match;
@@ -2701,14 +2699,11 @@ void qvr::menu::filterTest_f()
     if (!strcmp(phase, "recoil"))
     {
         filterRefresh();
-        const za::Vector<Item>& list = items(PageMain);
-        za::Vector<za::String>  words;
-        za::Vector<za::String>  tokens;
-        const za::String        phrase{"recoil"};
-        splitQuery(phrase, words, tokens);
+        const za::Vector<Item>&      list    = items(PageMain);
+        const SearchQuery            q       = searchQuery("recoil");
         const int                    display = pageIndex(pageVrsDisplayGraphics);
         za::Vector<FilterSuggestion> matches;
-        filterIndexMatches(words, tokens, phrase, matches);
+        filterIndexMatches(q, matches);
         int  kept = 0, wrong = 0, shownRows = 0;
         bool displayKept = false;
         for (const Item& item : list)
@@ -2717,7 +2712,7 @@ void qvr::menu::filterTest_f()
             {
                 continue;
             }
-            const bool direct = filterRowScore(item, words, tokens, phrase) > filterMatch;
+            const bool direct = filterRowScore(item, q) > filterMatch;
             const bool link   = item.kind == Item::Action && item.page >= 0 && !item.actionArg;
             const int  inside = link ? filterMatchesIn(item.page, matches) : 0;
             shownRows += !item.hidden && selectable(item);
@@ -2737,7 +2732,7 @@ void qvr::menu::filterTest_f()
                    kept,
                    filterPanel.here,
                    filterPanel.below);
-        check(filterPanel.query[PageMain] == phrase,
+        check(filterPanel.query[PageMain] == q.phrase,
               va("\"recoil\" typed on Options (got \"%s\")", filterPanel.query[PageMain].cStr()));
         check(displayKept, "Display and Graphics kept, marked with its matches");
         check(wrong == 0, va("each row shown matches or has matches below, each left out neither (%d wrong)", wrong));
@@ -2796,7 +2791,7 @@ void qvr::menu::filterTest_f()
         const SearchEntry& e = search.index[filterPanel.suggestions[0].entry];
         t.target             = e.page;
         t.label              = e.label;
-        Con_Printf("menu_filter: best \"%s\" at %s\n", e.label.cStr(), e.path.cStr());
+        Con_Printf("menu_filter: best \"%s\" at %s\n", e.label.cStr(), e.path().cStr());
         press(FilterSuggest, "jumped");
         return;
     }
@@ -3685,10 +3680,10 @@ void qvr::menu::searchFilterTest_f()
         for (int r = 0; r < static_cast<int>(search.results.size()); ++r)
         {
             const auto& e = search.index[search.results[r].entry];
-            if (e.label == "Brightness" && !e.section.empty())
+            if (e.label == "Brightness" && !e.section().empty())
                 ++named;
             if (e.lowCvar == "vr_flashlight_brightness")
-                flashlight = e.section == "Flashlight" && searchControl(r) != nullptr;
+                flashlight = e.section() == "Flashlight" && searchControl(r) != nullptr;
         }
         check(flashlight && named >= 2, "Brightness keeps Flashlight and other sections distinct and editable");
         search.query = searchFilterTestText;
@@ -3960,9 +3955,9 @@ void qvr::menu::search_f()
                    search.results[r].score,
                    e.label.cStr(),
                    e.isPage ? " (page)" : "",
-                   e.path.cStr(),
-                   e.section.empty() ? "" : " > ",
-                   e.section.cStr(),
+                   e.path().cStr(),
+                   e.section().empty() ? "" : " > ",
+                   e.section().cStr(),
                    search.results[r].byCvar ? va(": %s", e.lowCvar.cStr()) : "",
                    e.level > menuLevel() ? va(" (%s)", levelName(e.level)) : "");
     }

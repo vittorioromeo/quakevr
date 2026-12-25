@@ -138,6 +138,8 @@ void forEachSettingPath(za::FunctionRef<void(const struct cvar_s& var, const cha
 // The pages forEachSettingPath walks built ahead, for about `seconds` (the pages built so far stay built): true once
 // every one is (Save Default armed: its second press then walks built pages, savelag).
 bool warmSettingPaths(double seconds);
+// Each frame: Search's index read ahead while a menu is open.
+void searchFrame();
 // Every slider's and cycle's row on those pages (Search's index, built afresh): its cvar and the values it can set,
 // lo..hi (a slider's extent and negative step included; a cycle's choices). A setting on two pages: twice. The server
 // rules' check of a remote server's values (vr_serverrules.cpp).
