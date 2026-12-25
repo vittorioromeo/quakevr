@@ -37,7 +37,9 @@ from PIL import Image, ImageDraw, ImageFilter
 
 import golden_scenes
 
-KIT = "C:/OHWorkspace/qvr-kit"
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from qvrtest import KIT  # noqa: E402
+
 AGENTS = "C:/OHWorkspace/qvr-agents"
 ROOT = KIT + "/bases/vulkan_golden"
 BASH = "C:/Program Files/Git/bin/bash.exe"
@@ -95,7 +97,8 @@ def record_one(scene, args, lane, out):
     extra = " ".join(x for x in (args.extra_args, "-flatscreenmode -noudp" if scene.mode == "flat" else "") if x)
     cmd = [BASH, KIT + "/run.sh", args.tree, "-Draw", "-Base", scene.base, "-Script", scene.commands(args.pre), "-Timeout",
            str(scene.timeout), "-QuitOn", scene.until or "GOLDEN_DONE", "-Filter", LOG_FILTER] + (["-ExtraArgs", extra] if extra else [])
-    env = dict(os.environ, QVR_LANE=str(lane), **dict(e.split("=", 1) for e in args.env))
+    env = dict({"SLOTS": "6"}, **os.environ)  # (slots.sh: six games at once on this PC, the other sessions' counted)
+    env.update({"QVR_LANE": str(lane)}, **dict(e.split("=", 1) for e in args.env))
     p = subprocess.run(cmd, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
     text = p.stdout + p.stderr
     os.makedirs(out + "/logs", exist_ok=True)
