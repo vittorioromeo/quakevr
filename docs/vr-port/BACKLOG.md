@@ -12,6 +12,9 @@ Tests that fail on next: the kit's `NEXT_FAILS.md`. Flaky tests the runners know
 change a test's limits before the cause is known.
 
 ### In the game
+- **An armed body's yaw** sometimes spins tens of degrees a frame. Cause unknown (seen 12-25).
+- **A grunt with a revolver lying on its back** never fires it (`vr_agrunt_test` 237).
+- **The hand on a large crate** is 4 to 8 cm off it after the other hand lets go (12-25).
 - **Quest 2: black screen with sound** (beta 14, a player's logs: no shader link error, 12 storage blocks a stage). Next: a
   run on a headset with a current build; read the first projection and the eye checks in its log (ROUND29 "quest2black").
 - **Embedded blades**: a held gib sits 2.25 units off the hand and snaps 8.3 cm (`vr_embed_test` 34: `carry2h::reaches` and
@@ -54,6 +57,8 @@ change a test's limits before the cause is known.
   prints the `flatpak override` to run.
 
 ### Quest
+- **Thunder**: the ground and the walls flash too (archive/ROUND28.md "thunder").
+- **A burning player** costs up to 7 ms every half second.
 - **Big fights**, every monster awake (Quest 3, 12-25, main thread a frame): ad_magna 15.8 ms, ad_sepulcher 15.3, ad_tears
   56.7. In ad_tears most of the path searches run to Detour's limit of 4,096 nodes and find no way (ROUND29 "questperf2").
 - **Memory in ad_tears**, what is left to take (ROUND29 "memory"):
@@ -214,6 +219,9 @@ Each is verified by an unchanged physics hash, the melee tests and `vr_menu_path
 - **Multiplayer**: ideas left from Quakespasm-VR (GPL): archive/MP_DESIGN.md, "Open items moved from BACKLOG.md".
 
 ## 11. Performance and parked
+- **Hitches left** (12-25): r2m7 when the navmesh's tiles come in batches (vr_nav.cpp); 65 ms as a held limb is torn, 67 ms in heavy gore;
+  `fileexists` reads the disk for each monster made in play (1 to 2 ms, an estimate): answer it from the load's listings.
+- **Timings that need the PC alone**: REVIEW_NEXT_1222.md, items 45, 46, 51, 53, 54, 59, 62, 63, and the gun effects in split-screen.
 - **Single-pass stereo as ONE render pass on the Quest (S2)** (the author's decision, 2026-12-07; STEREO.md stages 4-5): sky,
   water, particles, text, translucency, view entities and the grade in the multiview pass. Expected 1 to 2 ms of GPU less
   (now, hub: 11.9 ms against two passes' 8.67). Every pass pixel-equal (`stereo_single_es_test`).
