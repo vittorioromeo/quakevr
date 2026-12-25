@@ -1191,6 +1191,8 @@ static void VR_AG_Patience (Ent g_)
 		{
 			g_.set (&qfields::vr_ag_rush_till, 0.0f);
 			g_.set (&qfields::vr_ag_rush_quit, now);
+			if (qc::VR_AGG_HoldFire (g_) != 0.0f)
+				qc::VR_AGG_Drop (g_); // (raised for you up close: it held its fire for up to 1.5 s after you had gone)
 			g_.set (&qfields::vr_ag_idle_at, now); // (its patience anew)
 			g_.set (&qfields::attack_finished, qbi::min_ (g_->attack_finished, now)); // (a blow's pause: not its gun's)
 		}

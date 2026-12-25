@@ -1242,6 +1242,15 @@ float VR_AGS_ProjDamage (Ent e, float kind)
 		// return VR_WpnDmg(e.owner, cvarh_vr_dmg_nailpistol, 9);
 		return qc::VR_WpnDmg (E (e)->owner, G->cvarh_vr_dmg_nailpistol, 9.0f);
 	}
+	// (agbrain: the bolts' own damage, HeldProjKind)
+	if (E (e)->touch == G->VR_ADGun_BoltTouch || E (e)->touch == G->VR_ADGun_PlasmaTouch)
+		return E (e)->vr_adgun_dmg;
+	if (E (e)->touch == G->VR_RifleLaser_Touch)
+		return E (e)->vr_laser_damage;
+	if (E (e)->touch == G->HIP_LaserTouch)
+		return E (e)->dmg;
+	if (E (e)->touch == G->ad_Touch_PlasmaProjectile)
+		return G->ad_map_plasmagundmg.x;
 	// if(e.touch == superspike_touch || e.touch == superlavaspike_touch)
 	t0 = QI (E (e)->touch == G->superspike_touch);
 	if (!t0)
@@ -1265,6 +1274,26 @@ float VR_AGS_ProjDamage (Ent e, float kind)
 }
 
 // vr_armedgrunt_shot.qc:571
+// What projectile `e` is to the weapon in an armed one's hands (agbrain): VR_AGS_ProjKind's, and the add-ons' that flew past
+// it unseen: lava nails, crossbow bolts and the bolts of energy guns stop on it as nails do, the add-ons' grenades and
+// rockets count as id's do. Not in VR_AGS_ProjKind: your own held weapon asks that one too (vr_playerdisarm.cpp).
+static float HeldProjKind (Ent e)
+{
+	QCPP_VM ();
+	const float kind = qc::VR_AGS_ProjKind (e);
+	if (kind >= 0.0f)
+		return kind;
+	const game::Fn touch = E (e)->touch;
+	if (touch == G->lavaspike_touch || touch == G->superlavaspike_touch || touch == G->VR_ADGun_BoltTouch ||
+	    touch == G->VR_ADGun_PlasmaTouch || touch == G->ad_Touch_PlasmaProjectile || touch == G->VR_RifleLaser_Touch ||
+	    touch == G->HIP_LaserTouch)
+		return qk::QVR_AGS_NAIL;
+	if (touch == G->MultiGrenadeTouch || touch == G->MultiRocketTouch || touch == G->ProximityGrenadeTouch ||
+	    touch == G->PlasmaTouch)
+		return G->QVR_HS_LEFT_SHOULDER_HOLSTER_; // (QVR_AGS_BLAST)
+	return -1.0f;
+}
+
 void VR_AGS_ProjRoll (Ent g_, Ent p, Ent e, float kind, glm::vec3 a, glm::vec3 b)
 {
 	QCPP_VM ();
@@ -1491,7 +1520,7 @@ void VR_AGS_Projectiles (Ent g_, Ent p)
 		}
 		if (t0 && t1)
 		{
-			t0 = qc::VR_AGS_ProjKind (Ent (e));
+			t0 = HeldProjKind (Ent (e));
 			ternary = t0;
 		}
 		else

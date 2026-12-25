@@ -18,20 +18,28 @@ struct qgv_vr_agbrain_test
 	float trace_startsolid; // 69
 	float trace_fraction; // 70
 	glm::vec3 trace_endpos; // 71
-	int _74[652];
+	int _74[562];
+	float AID_PLASMA_; // 636
+	int _637[89];
 	float vr_pellet_damage; // 726
 	int _727[6];
 	float vr_tracer_hand; // 733
 	glm::vec3 vr_tracer_from; // 734
-	int _737[861];
+	int _737[736];
+	float cvarh_vr_ad_plasmagun_speed; // 1473
+	int _1474[124];
 	float cvarh_vr_agrunt_debug; // 1598
 	int _1599[182];
 	float cvarh_vr_agrunt_test_kind; // 1781
-	int _1782[488];
+	int _1782[465];
+	float cvarh_vr_dmg_ad_plasmagun; // 2247
+	int _2248[22];
 	float cvarh_vr_dmg_shotgun; // 2270
 	int _2271[2];
 	float cvarh_vr_dmg_super_shotgun; // 2273
-	int _2274[34337];
+	int _2274[21826];
+	glm::vec3 ad_map_plasmagundmg; // 24100
+	int _24103[12508];
 	game::Str vr_am_name; // 36611
 	int _36612[121];
 	float vr_ag_shots_fired; // 36733
@@ -45,6 +53,8 @@ struct qgv_vr_agbrain_test
 	int _39394[4];
 	game::Ent vr_agt_grunt; // 39398
 	game::Ent vr_agt_player; // 39399
+	int _39400[5];
+	float vr_agt_weapon2; // 39405
 };
 
 #endif

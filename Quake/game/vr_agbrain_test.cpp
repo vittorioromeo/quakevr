@@ -8,8 +8,8 @@
 //       this kind / weapon (its number + 1); vr_agrunt_debug 1 traces it.
 //   305 shotsmeet (his words: "if I shoot the ogre hammer or ogre mace while being held by the ogres, my bullets go right
 //       through"): an armed ogre's saw, axe, hammer, mace and shotgun, each shot at its head and its haft with id's hitscan
-//       shotgun and super shotgun, nails, and AD's flying pellets (a shotgun's and a super shotgun's): how many of the shots
-//       are stopped, how often it is disarmed. scratch1: tries of each (16). AD's pellets need `vr_campaign_native ad`.
+//       shotgun and super shotgun, nails, and AD's flying pellets (a shotgun's and a super shotgun's), lava nails,
+//       AD's plasma gun, the laser cannon; and a saw in its left hand beside a shotgun as well: how often it is disarmed. scratch1: tries of each (16); scratch2: only this weapon (its number + 1). AD's pellets need `vr_campaign_native ad`.
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
 #include "game_bi.h"
@@ -21,6 +21,8 @@
 #include "decls/vr_ad.h"
 #include "decls/vr_util.h"
 #include "decls/weapons.h"
+#include "decls/ad_ai.h"
+#include "decls/rogue.h"
 #include "gview/vr_agbrain_test.h"
 #include "game_fields.h"
 #include "game_consts.h"
@@ -96,6 +98,7 @@ struct GiveUp
 {
 	int kind, load, round, phase; // phase: 0 spawn, 1 it waits, 2 you back off, 3 to and fro
 	bool loading;
+	float geomodWas; // (its rockets' craters and rubble held you beside it for good: off while it runs)
 	glm::vec3 home;
 	float yaw, t0, last;
 	float passed; // when you passed the distance
@@ -171,10 +174,12 @@ void Hold (Ent p, Ent g, float d, float dt)
 	}
 }
 
-// The nearest its gun is safe from, whichever hand it is in now.
-float GunFrom (Ent g)
+// The nearest its gun is safe from, whichever hand it is in now; with a blade in the other, where it changes to the gun
+// (nearer, it rightly fights with the blade).
+float GunFrom (Ent g, bool change = true)
 {
-	return qbi::max_ (qbi::max_ (qc::VR_AG_FireMin (g, kLoads[gu.load].wid), 0.0f), 84.0f) + kPast;
+	const float safe = qbi::max_ (qbi::max_ (qc::VR_AG_FireMin (g, kLoads[gu.load].wid), 0.0f), 84.0f);
+	return (change && kLoads[gu.load].wid2 != 0.0f ? qbi::max_ (safe, qc::VR_AGR_GunFrom (g)) : safe) + kPast;
 }
 
 void GiveNext (QG_VIEW* G, Ent g)
@@ -215,10 +220,11 @@ void GiveNext (QG_VIEW* G, Ent g)
 
 // ---- 305 shotsmeet
 
-constexpr float kWids[] = {armed::chainsaw, WID_AXE, 115.0f, 116.0f, 4.0f};
-constexpr const char* kWidNames[] = {"saw", "axe", "hammer", "mace", "shotgun"};
-constexpr int kWidCount = 5;
-constexpr int kSwung = 4; // the first ones, the blades and clubs
+constexpr float kWids[] = {armed::chainsaw, WID_AXE, 115.0f, 116.0f, 4.0f, 4.0f};
+constexpr const char* kWidNames[] = {"saw", "axe", "hammer", "mace", "saw, second hand", "shotgun"};
+constexpr int kWidCount = 6;
+constexpr int kSwung = 5; // the first ones, the blades and clubs
+constexpr int kLeft = 4; // ... a shotgun in its right hand, the saw in its left: the saw shot at
 
 enum Gun
 {
@@ -227,13 +233,22 @@ enum Gun
 	Nails,
 	AdPellets,
 	AdSuperPellets,
+	LavaNails,
+	AdPlasma,
+	Laser,
 	Guns
 };
-constexpr const char* kGunNames[Guns] = {"id's shotgun", "id's super shotgun", "nails", "AD's shotgun", "AD's super shotgun"};
-constexpr float kShots[Guns] = {6.0f, 14.0f, 4.0f, 6.0f, 14.0f};
+constexpr const char* kGunNames[Guns] =
+    {"id's shotgun", "id's super shotgun", "nails", "AD's shotgun", "AD's super shotgun", "lava nails", "AD's plasma gun", "laser cannon"};
+constexpr float kShots[Guns] = {6.0f, 14.0f, 4.0f, 6.0f, 14.0f, 4.0f, 4.0f, 4.0f};
 constexpr const char* kAims[] = {"head", "haft"};
 constexpr int kAimCount = 2;
 constexpr float kFrom = 96.0f; // units the shots start from it
+
+constexpr bool OneByOne (int gun) // a shot at a time, each aimed
+{
+	return gun == Nails || gun >= LavaNails;
+}
 
 struct Meet
 {
@@ -268,13 +283,29 @@ void MeetFire (QG_VIEW* G, Ent p, Ent g, Ent w)
 	sm.hull = gap.z != 0.0f;
 	sm.on += gap.z != 0.0f && gap.x <= 0.0f ? 1.0f : 0.0f;
 	sm.blasts += 1.0f;
-	sm.fired += sm.gun == Nails ? 1.0f : kShots[sm.gun];
+	sm.fired += OneByOne (sm.gun) ? 1.0f : kShots[sm.gun];
 	const SelfScope selfScope (p);
 	const bool super = sm.gun == SuperPellets || sm.gun == AdSuperPellets;
 	const glm::vec3 spread (0.01f, 0.01f, 0.0f);
 	if (sm.gun == Nails)
 	{
 		qc::launch_spike (from, dir);
+		return;
+	}
+	if (sm.gun == LavaNails)
+	{
+		qc::launch_lava_spike (p, from, dir);
+		return;
+	}
+	if (sm.gun == AdPlasma)
+	{
+		G->ad_map_plasmagundmg = glm::vec3 (qbi::cvar_hget (G->cvarh_vr_dmg_ad_plasmagun), 0.0f, 0.0f);
+		qc::ad_launch_plasma (p, from, dir, G->AID_PLASMA_, qbi::cvar_hget (G->cvarh_vr_ad_plasmagun_speed)); // (AD_FirePlasma)
+		return;
+	}
+	if (sm.gun == Laser)
+	{
+		qc::HIP_LaunchLaser (p, from, dir, glm::vec3 (0.0f), 0.0f);
 		return;
 	}
 	G->vr_pellet_damage = qbi::cvar_hget (super ? G->cvarh_vr_dmg_super_shotgun : G->cvarh_vr_dmg_shotgun);
@@ -324,7 +355,7 @@ void MeetNext (QG_VIEW* G)
 	if (++sm.gun < Guns)
 		return;
 	sm.gun = 0;
-	sm.wid++;
+	sm.wid = (int)Cvar_VariableValue ("scratch2") > 0 ? kWidCount : sm.wid + 1;
 }
 } // namespace
 
@@ -344,6 +375,8 @@ void VR_AGGive_Frame ()
 		if (!GiveMap ())
 			return;
 		gu = GiveUp {};
+		gu.geomodWas = (float)Cvar_VariableValue ("vr_geomod");
+		Cvar_SetValue ("vr_geomod", 0.0f);
 		p.set (&qfields::flags, (float)((int)E (p)->flags | 64)); // (FL_GODMODE)
 		gu.home = E (p)->origin;
 		gu.yaw = E (p)->angles.y;
@@ -356,6 +389,7 @@ void VR_AGGive_Frame ()
 		Check (gu.never == 0, "giveup: %d of %d weapons with which it never came at you", gu.never, kKindCount * kLoadCount);
 		Check (gu.slow == 0, "giveup: %d of %d slower than %.1f s to their first shot", gu.slow, kKindCount * kLoadCount, kSoon);
 		Check (gu.dither == 0, "giveup: %d of %d changing their minds to and fro at the edge", gu.dither, kKindCount * kLoadCount);
+		Cvar_SetValue ("vr_geomod", gu.geomodWas);
 		gu = GiveUp {};
 		Cvar_SetValueQuick (&qvr::vr_agrunt_test, 0.0f);
 		return;
@@ -462,7 +496,7 @@ void VR_AGGive_Frame ()
 		return;
 	}
 	// (the last one: you to and fro over that distance, 40 units to each side, a second there and back)
-	Hold (p, g, gu.from + 40.0f * qbi::cos ((now - gu.t0) * 6.2831853f), dt);
+	Hold (p, g, GunFrom (g, false) + 40.0f * qbi::cos ((now - gu.t0) * 6.2831853f), dt);
 	if (rushing && !gu.rushing)
 		gu.changes++;
 	gu.rushing = rushing;
@@ -483,6 +517,7 @@ void VR_AGShots_Frame ()
 	if (G->vr_agt_step == 0.0f)
 	{
 		sm = Meet {};
+		sm.wid = (int)qbi::max_ (0.0f, (float)Cvar_VariableValue ("scratch2") - 1.0f);
 		sm.kindWas = qbi::cvar_hget (G->cvarh_vr_agrunt_test_kind);
 		sm.flagsWas = E (p)->flags;
 		p.set (&qfields::flags, (float)((int)E (p)->flags | 128 | 64)); // (FL_NOTARGET, FL_GODMODE)
@@ -491,7 +526,7 @@ void VR_AGShots_Frame ()
 	}
 	if (sm.wid >= kWidCount)
 	{
-		constexpr int cells = kSwung * Guns * kAimCount;
+		const int cells = (Cvar_VariableValue ("scratch2") > 0 ? 1 : kSwung) * Guns * kAimCount;
 		Check (sm.through == 0,
 		       "shotsmeet: %d of %d stopped less than half as often as id's shotgun's pellets there",
 		       sm.through,
@@ -507,12 +542,17 @@ void VR_AGShots_Frame ()
 	{
 		qc::VR_AGT_ClearShots ();
 		qc::VR_AGT_ClearWeapons ();
-		G->vr_agt_grunt = qc::VR_AGT_Spawn (kWids[sm.wid], 160.0f);
+		G->vr_agt_weapon2 = sm.wid == kLeft ? 4.0f : 0.0f; // (an ogre begins with its saw at the ready: changed over below)
+		G->vr_agt_grunt = qc::VR_AGT_Spawn (sm.wid == kLeft ? armed::chainsaw : kWids[sm.wid], 160.0f);
+		G->vr_agt_weapon2 = 0.0f;
 		sm.since = now;
 		sm.phase = 1;
 		return;
 	}
-	const Ent w = E (g)->vr_ag_prop;
+	const bool second = sm.wid == kLeft && E (g)->vr_ag_prop2 && E (E (g)->vr_ag_prop2)->weapon == armed::chainsaw;
+	const bool gone = sm.wid == kLeft && !second &&
+	                  (!E (g)->vr_ag_prop || E (E (g)->vr_ag_prop)->weapon != armed::chainsaw);
+	const Ent w = gone ? G->world : second ? E (g)->vr_ag_prop2 : E (g)->vr_ag_prop;
 	if (sm.phase == 1)
 	{
 		if ((!w || now < sm.since + 0.4f) && now < sm.since + 5.0f)
@@ -524,9 +564,19 @@ void VR_AGShots_Frame ()
 			return;
 		}
 		qc::VR_AGST_Hold (g, 1.0f); // (it stands: no think, you its enemy)
+		if (sm.wid == kLeft && w == E (g)->vr_ag_prop)
+		{
+			if (!E (g)->vr_ag_prop2)
+			{
+				Check (false, "shotsmeet: no %s in its other hand", "shotgun");
+				sm.wid = kWidCount;
+				return;
+			}
+			qc::VR_AG_Swap (g); // (`w` is its second hand's now)
+		}
 		sm.absorbed = G->vr_ags_absorbed;
 		sm.hp = E (g)->health;
-		sm.left = sm.gun == Nails ? (int)kShots[Nails] : 1;
+		sm.left = OneByOne (sm.gun) ? (int)kShots[sm.gun] : 1;
 		sm.since = now;
 		sm.phase = 2;
 	}
