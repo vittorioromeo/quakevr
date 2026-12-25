@@ -3104,6 +3104,11 @@ void func_enemy_dispenser (Ent self)
 		{
 			// precache_model(mdl);
 			bi::precache_model (Str (mdl));
+			// (the phantom swordsman's sword, made for its fall: with the map, not in its first dispensing, 14-20 ms)
+			if (self->weapon == 15.0f)
+			{
+				qc::VR_ADMelee_Ensure (G->AID_PLASMA_);
+			}
 		}
 		// self.movetype = MOVETYPE_NONE;
 	}
