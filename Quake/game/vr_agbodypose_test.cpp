@@ -120,7 +120,7 @@ struct Box // a point's reach in a space of its own
 
 struct Worst
 {
-	float off, tilt, sumOff, sumTilt;
+	float off, tilt, sumOff, sumTilt, at; // (at: s from its place that it was furthest off)
 	int n;
 };
 
@@ -231,7 +231,7 @@ bool NextKind ()
 
 // ---- 306
 
-void HeadSample (Ent p, Ent g)
+void HeadSample (QG_VIEW* G, Ent p, Ent g)
 {
 	drawnpose::Seen s;
 	if (!drawnpose::seen (NUM_FOR_EDICT (g.ed ()), s) || !s.body)
@@ -239,6 +239,8 @@ void HeadSample (Ent p, Ent g)
 	const glm::vec3 to = glm::normalize (Eyes (p) - s.headAt);
 	const float off = kDeg * za::acos (qbi::max_ (-1.0f, qbi::min_ (1.0f, glm::dot (to, s.headFw))));
 	const float tilt = kDeg * za::fabs (za::asin (qbi::max_ (-1.0f, qbi::min_ (1.0f, s.headLeft.z))));
+	if (off > bp.w.off)
+		bp.w.at = G->time - bp.t0;
 	bp.w.off = qbi::max_ (bp.w.off, off);
 	bp.w.tilt = qbi::max_ (bp.w.tilt, tilt);
 	bp.w.sumOff += off;
@@ -269,17 +271,18 @@ void HeadFrame (QG_VIEW* G, Ent p, Ent g)
 		bp.shots = E (g)->vr_ag_shots;
 	}
 	if (G->time < bp.shotAt + kHeadShotFor)
-		HeadSample (p, g);
+		HeadSample (G, p, g);
 	if (bp.volleys <= (int)kHeadShots && G->time < bp.t0 + kHeadMost)
 		return;
 	const Worst& w = bp.w;
 	const bool ok = w.n > 0 && w.off <= kHeadOff && w.tilt <= kHeadTilt;
-	Con_Printf ("headlook: %-16s %-16s you %s: %.1f degrees off your eyes (%.1f at worst), tilted %.1f (%.1f), %d frames%s\n",
+	Con_Printf ("headlook: %-16s %-16s you %s: %.1f degrees off your eyes (%.1f at worst, at %.2f s), tilted %.1f (%.1f), %d frames%s\n",
 	            KindName (G, bp.kind),
 	            load.name,
 	            kPlaces[bp.place],
 	            w.sumOff / (float)glm::max (w.n, 1),
 	            w.off,
+	            w.at,
 	            w.sumTilt / (float)glm::max (w.n, 1),
 	            w.tilt,
 	            w.n,
@@ -567,7 +570,12 @@ void VR_AGBP_Frame (float test)
 	ActEnd (G, feet);
 	bp.t0 = G->time;
 	if (++bp.act < kActCount)
+	{
+		// (another: its fuel and its rounds run out)
+		if (!feet)
+			Done (G);
 		return;
+	}
 	bp.act = 0;
 	Done (G);
 	if (++bp.load >= bp.loads)

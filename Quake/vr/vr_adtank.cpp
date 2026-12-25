@@ -52,6 +52,10 @@
 #include "vr_seat.hpp"
 #include "vr_geom.hpp"
 #include "vr_entlists.hpp"
+#include "vr_drawnpose.hpp"
+#include "vr_held.hpp"
+#include "vr_rigpose.hpp"
+#include <glm/gtc/quaternion.hpp>
 
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strcmp.hpp"
@@ -1611,35 +1615,79 @@ int replicaAttachments(Attachment (&out)[wornMax])
     }
     return n;
 }
+// Client entity `num` if this frame's message had it, with its model.
+[[nodiscard]] static entity_t* partNow(int num)
+{
+    entity_t* e = &cl_entities[num];
+    return e->model && e->msgtime == cl.mtime[0] ? e : nullptr;
+}
+
+// `e`, worn at `rest` on `wearer`'s chest bone (its rest space), where that bone is drawn this frame. False: not drawn.
+[[nodiscard]] static bool rideChest(entity_t& e, int wearer, int chest, const rigpose::Rigid& rest)
+{
+    rigpose::Rigid bone;
+    float          scale = 1.f;
+    if (drawnpose::bone(wearer, chest, bone, scale) == drawnpose::Source::None)
+    {
+        return false;
+    }
+    geom::store(bone.pos + bone.rot * (scale * rest.pos), e.origin);
+    held::anglesFromAxes(glm::mat3_cast(bone.rot * rest.rot), e.angles, false);
+    return true;
+}
+
 void relinkWorn()
 {
     auto&      localTank = tankState();
     Attachment attachments[wornMax];
-    localTank.wornCount = cl.worldmodel && vr_adgun_tank_worn.value != 0.f
-                              ? (svstatus::local().active ? bodyview::local().wornAttachments(cl.num_entities, attachments)
-                                                          : replicaAttachments(attachments))
-                              : 0;
+    localTank.wornCount = 0;
+    if (!cl.worldmodel)
+    {
+        return;
+    }
+    const bool hosted = svstatus::local().active;
+    const int  limit  = cl.num_entities;
+    if (hosted)
+    {
+        // The worn backpacks, and the tanks below, on the chest bones as drawn this frame: the server places them on the bone
+        // as it was last drawn, or as its frame has it, behind a body that walks, turns or staggers (agpose: 3 to 7 units).
+        WornPack  packs[packMax];
+        const int count = bodyview::local().wornPacks(limit, packs);
+        for (int i = 0; i < count; i++)
+        {
+            entity_t* e = partNow(packs[i].pack);
+            if (e && partNow(packs[i].wearer))
+            {
+                (void)rideChest(*e, packs[i].wearer, packs[i].chest, packs[i].rest);
+            }
+        }
+    }
+    if (vr_adgun_tank_worn.value != 0.f)
+    {
+        localTank.wornCount = hosted ? bodyview::local().wornAttachments(limit, attachments)
+                                     : replicaAttachments(attachments);
+    }
     for (int i = 0; i < localTank.wornCount; ++i)
     {
-        const auto& a     = attachments[i];
-        localTank.worn[i] = a.ids;
-        const int n = a.ids.tank, wearer = a.ids.wearer;
-        // Its place on its wearer as the server has it, carried onto the wearer as drawn (its movement smoothed, its
-        // turn): on the drawn body, as its weapon is on the drawn hands (vr_hitreact.cpp relinkArms).
-        entity_t&       ce = cl_entities[n];
-        const entity_t& cm = cl_entities[wearer];
-        if (ce.model && cm.model && ce.msgtime == cl.mtime[0] && cm.msgtime == cl.mtime[0])
+        const auto& a            = attachments[i];
+        localTank.worn[i]        = a.ids;
+        entity_t* const       ce = partNow(a.ids.tank);
+        const entity_t* const cm = partNow(a.ids.wearer);
+        if (!ce || !cm || (a.chest >= 0 && rideChest(*ce, a.ids.wearer, a.chest, a.rest)))
         {
-            const float turn = (cm.angles[1] - a.wearerYaw) * (3.14159265f / 180.f);
-            const float c = ZA_MATH_COSF(turn), s = ZA_MATH_SINF(turn);
-            const float dx = a.offset.x, dy = a.offset.y;
-            ce.origin[0] = cm.origin[0] + dx * c - dy * s;
-            ce.origin[1] = cm.origin[1] + dx * s + dy * c;
-            ce.origin[2] = cm.origin[2] + a.offset.z;
-            ce.angles[0] = a.angles[0];
-            ce.angles[1] = a.angles[1] + (cm.angles[1] - a.wearerYaw);
-            ce.angles[2] = a.angles[2];
+            continue;
         }
+        // (its bones not drawn, or another machine's game) Its place on its wearer as the server has it, carried onto
+        // the wearer as drawn (its movement smoothed, its turn).
+        const float turn = (cm->angles[1] - a.wearerYaw) * (3.14159265f / 180.f);
+        const float c = ZA_MATH_COSF(turn), s = ZA_MATH_SINF(turn);
+        const float dx = a.offset.x, dy = a.offset.y;
+        ce->origin[0] = cm->origin[0] + dx * c - dy * s;
+        ce->origin[1] = cm->origin[1] + dx * s + dy * c;
+        ce->origin[2] = cm->origin[2] + a.offset.z;
+        ce->angles[0] = a.angles[0];
+        ce->angles[1] = a.angles[1] + (cm->angles[1] - a.wearerYaw);
+        ce->angles[2] = a.angles[2];
     }
 }
 

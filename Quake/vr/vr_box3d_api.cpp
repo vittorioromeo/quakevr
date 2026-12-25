@@ -153,7 +153,8 @@ void init()
          adtank::serverCounts,
          adtank::hoseCutEdict,
          adtank::nearestStubs,
-         adtank::wornAttachments});
+         adtank::wornAttachments,
+         adtank::wornPacks});
     startup();
 }
 

@@ -28,6 +28,7 @@ struct Queries
     decltype(&adtank::hoseCutEdict)    hoseCutEdict;
     decltype(&adtank::nearestStubs)    nearestStubs;
     decltype(&adtank::wornAttachments) wornAttachments;
+    decltype(&adtank::wornPacks)       wornPacks;
 };
 #ifdef QVR_SERVER_TU
 void install(const Queries&);
