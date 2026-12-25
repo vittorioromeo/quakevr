@@ -1,5 +1,7 @@
 # path|name storage-type rationale. Review again when the storage type changes.
 Quake/vr/vr_box3d_bladebody.cpp|bladeWindows SharedWorld Server edict windows belong to the shared physics world.
+Quake/vr/vr_builtins_agpose.inc|agLooks SharedWorld The server's armed humanoids' looks, one world's.
+Quake/vr/vr_adtank_server.cpp|wornRests SharedWorld The server's worn tanks' places on their wearers, one world's.
 Quake/vr/vr_burn_server.cpp|fireHistory SharedWorld Server vegetation heat is shared by all players in one world.
 Quake/vr/vr_meleeroom_server.cpp|room SharedWorld One practice enemy and selection sequence belong to the server map shared by all players.
 Quake/vr/vr_map_resources.cpp|maps Process The process map registry keeps independent host and replica publications, released after readers finish and on client reset.
@@ -379,6 +381,8 @@ Quake/vr/vr_view_diag.cpp|viewModelSlotsReset mem::Reset ModelSlots State regist
 Quake/vr/vr_walltorch.cpp|walltorchModelSlotsReset mem::Reset ModelSlots State registration for walltorch calls walltorch::onGameDirChanged.
 Quake/game/vr_agdrop_test.cpp|ad TestFixture Only the server agdrop test.cpp|ad test owns this fixture during its run.
 Quake/game/vr_agposecache_test.cpp|pc TestFixture Only the server agposecache test.cpp|pc test owns this fixture during its run.
+Quake/game/vr_agbodypose_test.cpp|bp TestFixture Only the server agbodypose test.cpp|bp test owns this fixture during its run.
+Quake/game/vr_agbodypose_test.cpp|words TestFixture Only the server agbodypose test.cpp|words test owns this fixture during its run.
 Quake/game/vr_ogrepress_test.cpp|ho TestFixture Only the server ogrepress test.cpp|ho test owns this fixture during its run.
 Quake/game/vr_ogrepress_test.cpp|pr TestFixture Only the server ogrepress test.cpp|pr test owns this fixture during its run.
 Quake/game/vr_ogrepress_test.cpp|pg TestFixture Only the server ogrepress test.cpp|pg test owns this fixture during its run.
@@ -672,12 +676,14 @@ Quake/vr/vr_dazzle_test.cpp|test TestFixture The studio key test advances once p
 Quake/vr/vr_dazzle_test.cpp|sweep TestFixture The sweep measures successive loadouts on the studio subject.
 Quake/vr/vr_arm_skin.cpp|cache AssetCache Rest vertices and bone bindings belong to the loaded model and survive queued pose jobs. Clear on rig or model reload.
 Quake/vr/vr_agarms.cpp|armPoses ClientScene The animated arm pose and its reuse interval belong to the same entity across views.
+Quake/vr/vr_agfeet.cpp|stands ClientScene All views see the same planted feet of each armed humanoid.
 Quake/vr/vr_aglegs.cpp|legPoses ClientScene All views see the same planted feet and lean for each animated entity.
 Quake/vr/vr_leg_skin.cpp|legModels AssetCache Leg skin weights are loaded once for each rig and invalidated on model reload.
 Quake/vr/vr_agarms.cpp|batch ClientScene The queued jobs reference the current scene's entities. Each worker owns a distinct job.
 Quake/vr/vr_agarms.cpp|soloJob ClientScene The immediate main-thread solve holds references to the current scene.
 Quake/vr/vr_animsmooth.cpp|stats ClientMetrics Spline and vertex measurements accumulate until the animation info command.
 Quake/vr/vr_agarms.cpp|state ClientMetrics Pose timings, hash comparisons and reach measurements accumulate across map loads.
+Quake/vr/vr_agfeet.cpp|numbers ClientMetrics The feet's solves, steps and cost for their report.
 Quake/vr/vr_aglegs.cpp|aglegsState ClientMetrics Per-kind knee and lean measurements accumulate until cleared by their report.
 Quake/vr/vr_perfrec.cpp|rec Process One capture owns its output, pending events and timing ring across worlds and views.
 Quake/vr/vr_perfrec.cpp|segment Process Capture segments track the same host frames as the recording.

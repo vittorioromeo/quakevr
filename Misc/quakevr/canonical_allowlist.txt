@@ -325,6 +325,7 @@ game-test-check Quake/game/vr_agarmor_test.cpp 1  # the test's own
 game-test-check Quake/game/vr_agdrop_test.cpp 1  # the test's own
 game-test-check Quake/game/vr_agposecache_test.cpp 1  # the test's own
 game-test-check Quake/game/vr_ogretough_test.cpp 1  # the test's own
+game-test-check Quake/game/vr_agbodypose_test.cpp 1  # the test's own
 game-test-check Quake/game/vr_ogrepress_test.cpp 1  # the test's own
 game-test-check Quake/game/vr_agbrain_test.cpp 1  # the test's own
 game-test-check Quake/game/vr_aihear_test.cpp 1  # the test's own

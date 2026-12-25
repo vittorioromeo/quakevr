@@ -14,8 +14,7 @@ struct qgv_vr_adtankworn
 	float time; // 31
 	int _32[27];
 	glm::vec3 v_forward; // 59
-	int _62[8];
-	float trace_fraction; // 70
+	int _62[9];
 	glm::vec3 trace_endpos; // 71
 	int _74[542];
 	float cVR_OffHand; // 616
@@ -34,9 +33,7 @@ struct qgv_vr_adtankworn
 	float cvarh_vr_adgun_tank_health; // 1510
 	int _1511[3];
 	float cvarh_vr_adgun_tank_worn; // 1514
-	float cvarh_vr_adgun_tank_worn_back; // 1515
-	float cvarh_vr_adgun_tank_worn_side; // 1516
-	int _1517[3997];
+	int _1515[3999];
 	game::Fn SUB_Null; // 5514
 	int _5515[30507];
 	game::Fn VR_FuelTank_Burst; // 36022
@@ -50,20 +47,6 @@ struct qgv_vr_adtankworn
 	int _36664[2709];
 	game::Fn VR_FuelTank_WornPain; // 39373
 	game::Fn VR_FuelTank_WornThink; // 39374
-	int _39375[48654];
-	float cvarh_vr_adgun_tank_worn_enforcer_back; // 88029
-	float cvarh_vr_adgun_tank_worn_enforcer_side; // 88030
-	float cvarh_vr_adgun_tank_worn_enforcer_up; // 88031
-	float cvarh_vr_adgun_tank_worn_enforcer_pitch; // 88032
-	float cvarh_vr_adgun_tank_worn_enforcer_yaw; // 88033
-	float cvarh_vr_adgun_tank_worn_enforcer_roll; // 88034
-	int _88035[4];
-	float cvarh_vr_adgun_tank_worn_ogre_back; // 88039
-	float cvarh_vr_adgun_tank_worn_ogre_side; // 88040
-	float cvarh_vr_adgun_tank_worn_ogre_up; // 88041
-	float cvarh_vr_adgun_tank_worn_ogre_pitch; // 88042
-	float cvarh_vr_adgun_tank_worn_ogre_yaw; // 88043
-	float cvarh_vr_adgun_tank_worn_ogre_roll; // 88044
 };
 
 #endif

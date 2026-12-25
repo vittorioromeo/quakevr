@@ -1192,6 +1192,9 @@ QVR_TUNABLE(vr_agrunt_w_nailpistol, "1") // the nail pistol (one in each hand wh
 QVR_TUNABLE(vr_agrunt_w_revolver, "0.25") // the heavy revolver (rare)
 QVR_TUNABLE(vr_agrunt_strike_hips, "0.3") // ... the share of the torso's twist the hips take (the legs stay planted; client)
 QVR_TUNABLE(vr_agrunt_strike_head, "0.5") // ... the share of the torso's turn the head takes back (its eyes kept on its target; client)
+QVR_TUNABLE(vr_agrunt_feet_step, "4") // an armed humanoid's foot stays where it stands on the floor until its body has gone on this far from it (units of the model; or turned 20 degrees), then takes a short step to its place, one foot at a time; 0: its feet slide along with its body, as its frames have them (client; agpose)
+QVR_TUNABLE(vr_agrunt_feet_far, "1200") // ... of those within this distance of your eyes (units)
+QVR_TUNABLE(vr_agrunt_head_look_most, "75") // an armed humanoid's head kept on its enemy, level, while it aims, fires, strikes or sees it: turned from its chest by at most this many degrees, up and down 0.7 of it; 0: as its frames have it (client; agpose)
 
 // Combat > Armed Grunts - Bayonet Thrust (thrusttune: the thrust's timing and step; its look is its Bayonet Thrust pose
 // keys per kind in the Rig Studio, QC vr_armedgrunt_pose.qc VR_AGP_ThrustPose)

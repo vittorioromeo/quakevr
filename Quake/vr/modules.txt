@@ -186,6 +186,7 @@ server authoritative game/vr_mg_world game/vr_mg_world_test game/vr_momentum_tes
 server authoritative game/vr_monsters_test game/vr_motion game/vr_mount game/vr_mpgame_test
 server authoritative game/vr_mpwpnhands_test game/vr_nail_test game/vr_nailpistol game/vr_nailpistol_test
 server authoritative game/vr_nplava_test game/vr_ogre_friends game/vr_ogre_friends_test game/vr_ogrereach_test
+server authoritative game/vr_agbodypose_test
 server authoritative game/vr_agbrain_test game/vr_ogrepress_test game/vr_ogresaw_test game/vr_ogretough_test game/vr_ogrevariants_test game/vr_ownclash
 server authoritative game/vr_ownclash_test game/vr_packutil game/vr_parry_test game/vr_pickup_test
 server authoritative game/vr_pitkill_test game/vr_playerdisarm game/vr_playerdisarm_grab game/vr_playerdisarm_test
@@ -230,7 +231,7 @@ server authoritative vr/vr_unstick
 shared replicated vr/vr_move
 shared stateless vr/vr_handfit
 client local vr/vr_agarmor_bridge vr/vr_agarms vr/vr_agbody
-client local vr/vr_agglitch vr/vr_aglegs vr/vr_aliasprep vr/vr_amb_sunvol vr/vr_anchor vr/vr_animrec_data
+client local vr/vr_agfeet vr/vr_agglitch vr/vr_aglegs vr/vr_aliasprep vr/vr_amb_sunvol vr/vr_anchor vr/vr_animrec_data
 client local vr/vr_animsmooth vr/vr_animsmooth_diag vr/vr_ao vr/vr_ao_cache vr/vr_audio vr/vr_audio_cmds
 client local vr/vr_audio_io vr/vr_audiobench vr/vr_audiocarve vr/vr_audiosim vr/vr_audiotest
 client local vr/vr_audiotest_mix vr/vr_audiotest_out vr/vr_audiotest_own vr/vr_audiotest_room

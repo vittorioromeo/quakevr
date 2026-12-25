@@ -22,6 +22,7 @@
 #include "vr_agarms.hpp"
 #include "vr_agbody.hpp"
 #include "vr_animsmooth.hpp"
+#include "vr_agfeet.hpp"
 #include "vr_aglegs.hpp"
 #include "cvars/vr_cvars_misc_h.hpp"
 #include "cvars/vr_cvars_misc_r.hpp"
@@ -682,6 +683,80 @@ void lerpOf(const entity_t* e, const aliashdr_t* hdr, int& pose1, int& pose2, fl
 }
 } // namespace
 
+// The legs in `F` taken to where their feet stand on the floor (agfeet::plant).
+static void feetOnRig(const Rig& a, const entity_t* e, int num, rigpose::Rigid* F, bool loose)
+{
+    const Bones& k = bonesOf(a);
+    agfeet::Leg  legs[2];
+    for (int s = 0; s < 2; s++)
+    {
+        const Side& d = k.side[s];
+        if (d.thigh < 0 || d.shin < 0 || d.foot < 0)
+        {
+            return;
+        }
+        const Bone &T = a.bones[d.thigh], &Sh = a.bones[d.shin], &Ft = a.bones[d.foot];
+        legs[s].hip   = rigpose::apply(F[T.parent], T.pivot);
+        legs[s].knee  = rigpose::apply(F[d.shin], Sh.pivot);
+        legs[s].ankle = rigpose::apply(F[d.foot], Ft.pivot);
+        legs[s].toe   = rigpose::apply(F[d.foot], Ft.end);
+        legs[s].hinge = F[d.thigh].rot * Sh.axis;
+        legs[s].thigh = glm::distance(T.pivot, Sh.pivot);
+        legs[s].shin  = glm::distance(Sh.pivot, Ft.pivot);
+        legs[s].rise  = 0.5f * (legs[s].ankle.z - Ft.pivot.z + legs[s].toe.z - Ft.end.z);
+    }
+    agfeet::Place at;
+    glm::vec3     angles;
+    render::drawnPlace(*e, at.origin, angles);
+    at.yaw   = angles[1];
+    at.scale = za::max(ENTSCALE_DECODE(e->scale), 0.01f);
+    aglegs::Placed feet;
+    if (!agfeet::plant(num, legs, at, loose, feet))
+    {
+        return;
+    }
+    // Its ankle bends only so far: the toes of a leg that trails would go into the floor. Its heel comes up as far.
+    rigpose::Rigid  was[2][3];
+    glm::vec3       ankle[2], toe[2];
+    float           heel[2]{0.f, 0.f};
+    constexpr float heelMost = 4.f; // units
+    constexpr int   tries    = 3;
+    for (int n = 0; n < tries; n++)
+    {
+        for (int s = 0; s < 2; s++)
+        {
+            const int bones[3] = {k.side[s].thigh, k.side[s].shin, k.side[s].foot};
+            for (int i = 0; i < 3; i++)
+            {
+                (n == 0 ? was[s][i] : F[bones[i]]) = n == 0 ? F[bones[i]] : was[s][i];
+            }
+        }
+        legsOnRig(a, feet, F);
+        bool sunk = false;
+        for (int s = 0; s < 2; s++)
+        {
+            const Bone&           Ft   = a.bones[k.side[s].foot];
+            const rigpose::Rigid& foot = F[k.side[s].foot];
+            toe[s]                     = rigpose::apply(foot, Ft.end);
+            const float under          = feet.toe[s].z - toe[s].z;
+            ankle[s]                   = rigpose::apply(foot, Ft.pivot);
+            const float up             = za::min(under, heelMost - heel[s]);
+            if (under > 0.3f && up > 0.1f)
+            {
+                heel[s] += up;
+                feet.ankle[s].z += up;
+                feet.knee[s] = agfeet::kneeFor(legs[s], feet.ankle[s]);
+                sunk         = true;
+            }
+        }
+        if (!sunk)
+        {
+            break;
+        }
+    }
+    agfeet::drawnAt(num, ankle, toe, at);
+}
+
 void liveArmed(const entity_t*       e,
                const ragdoll::Rig&   rig,
                const rigpose::Rigid* posed,
@@ -690,7 +765,8 @@ void liveArmed(const entity_t*       e,
                int                   pose1,
                int                   pose2,
                float                 blend,
-               bool                  keyedArms)
+               bool                  keyedArms,
+               bool                  steps)
 {
     const Rig* a = rigFor(rig.model);
     if (!a || a->numBones != rig.numBones || !e || e->model != rig.model)
@@ -708,8 +784,14 @@ void liveArmed(const entity_t*       e,
         armedAt.resize(static_cast<za::SizeT>(num + 1));
     }
     armedAt[static_cast<za::SizeT>(num)] = host_framecount;
+    // Its feet where they stand on the floor (agfeet), then a take's kneel over them.
     aglegs::Placed lp;
-    if (aglegs::placed(num, lp))
+    const bool     kneels = aglegs::placed(num, lp) && lp.on > 0.f;
+    if (steps)
+    {
+        feetOnRig(*a, e, num, F, kneels || keyedArms);
+    }
+    if (kneels)
     {
         legsOnRig(*a, lp, F);
     }

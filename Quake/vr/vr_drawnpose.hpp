@@ -49,4 +49,17 @@ enum class Source : int
 [[nodiscard]] bool armedMeshView(int num, const glm::vec3*& pos, const glm::vec3*& nor, za::SizeT& count, za::U32& build);
 [[nodiscard]] bool armedMeshView(edict_s* ent, const glm::vec3*& pos, const glm::vec3*& nor, za::SizeT& count, za::U32& build);
 
+// What is drawn of an entity now, for the checks that hold the drawn body to account (vr_agbodypose_test.cpp): its own
+// place (any entity: a worn tank, a pack), and an armed humanoid's or a ragdoll's head, chest and feet (world).
+struct Seen
+{
+    glm::vec3 origin{0.f}, angles{0.f};                                    // the entity's (as drawn between its moves)
+    bool      body{false};                                                 // its bones known: the rest too
+    glm::vec3 headAt{0.f}, headFw{1.f, 0.f, 0.f}, headLeft{0.f, 1.f, 0.f}; // the head's middle, where it looks, its left
+    rigpose::Rigid chest;                                                  // the chest bone (rest space to the world)
+    bool           feet{false};
+    glm::vec3      sole[2]{glm::vec3{0.f}, glm::vec3{0.f}}; // under each foot's middle: right, left
+};
+[[nodiscard]] bool seen(int num, Seen& out);
+
 } // namespace qvr::drawnpose

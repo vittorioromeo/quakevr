@@ -252,7 +252,8 @@ static void weaponModelMuzzle(edict_t* e, float* r)
     }
 }
 
-bool agSwingDryTime(float& s); // (vr_builtins_agpose.inc: true in a swing's dry run, `s` its time into the act)
+bool agSwingDryTime(float& s);         // (vr_builtins_agpose.inc: true in a swing's dry run, `s` its time into the act)
+void aglookNote(edict_t* g, bool may); // (vr_builtins_agpose.inc: where its head looks at its enemy, kept: aglook::of)
 // riggrip (vr_agoffgrip.hpp): the off hand's two-handed hotspot of the humanoid whose keys are being added, decided
 // by the first key added (QC VR_AGK_Keys begins with weapondrawnpose 28, which clears it): every key's grip offset is
 // then that hotspot's, and agposesend tells the clients which. agGripSubject (vr_builtins_agpose.inc): humanoid `g`
@@ -1056,6 +1057,7 @@ void PF_agposesend()
     const int fl     = static_cast<int>(G_FLOAT(OFS_PARM3));
     int       bytes  = static_cast<int>(G_FLOAT(OFS_PARM4));
     int       sendFl = fl & 255, offFl = (fl >> 8) & 255;
+    bool      shieldUp = false;
     {
         // (the dazzle shield's place, reach, elbow and head clearance, vr_builtins_agpose.inc; its IK stretch the
         // shield's when the block carries one; its melee set's hint put back)
@@ -1094,6 +1096,7 @@ void PF_agposesend()
         }
         dazzledata::setMeleeHint(false);
         dazzledata::setGunClassHint(-1);
+        shieldUp = shielding;
     }
     // (riggrip: its off hand's two-handed hotspot where it is not the first: the off-hand block's 128, a byte at its
     // end; a client without it holds the first, as before. No block yet: one made, as the shield's above.)
@@ -1116,6 +1119,8 @@ void PF_agposesend()
         }
         agGripFrame = AgGripFrame{};
     }
+    // (agpose: where its head looks, for the views here: not in a take, nor behind its shield)
+    aglookNote(G_EDICT(OFS_PARM0), (sendFl & 1) == 0 && !shieldUp);
     const bool   body = (fl & 65536) != 0;
     const float* gx   = G_VECTOR(OFS_PARM5);
     const float* gy   = G_VECTOR(OFS_PARM6);

@@ -107,6 +107,8 @@ struct ArmPoseMsg
     glm::vec3 gripPos{0.f}, gripTurn{0.f};
     glm::vec3 freePos{0.f}, freeTurn{0.f};
     float     stretch{1.f}; // its kind and class's IK stretch (agpose::stretch; the block's 16)
+    bool      look{false};  // agpose: its head looks at its enemy, this far left and up of its body's front (degrees)
+    float     lookYaw{0.f}, lookPitch{0.f};
 };
 
 struct ArmPose
@@ -133,7 +135,8 @@ struct ArmPose
     bool       keyGun{false};   // its key's Off Hand On the Gun (ArmPoseMsg's; in offKeyed's padding)
     unsigned char gripNth{0}; // riggrip: its off hand's two-handed hotspot (ArmPoseMsg's; 0 the first; in the padding too)
     glm::vec3 gripPos{0.f}, gripTurn{0.f}, freePos{0.f}, freeTurn{0.f};
-    float     stretch{1.f}; // its IK stretch (ArmPoseMsg's: the arms' Targets::stretch)
+    float     stretch{1.f};                         // its IK stretch (ArmPoseMsg's: the arms' Targets::stretch)
+    float lookW{0.f}, lookYaw{0.f}, lookPitch{0.f}; // its head's look, eased (headLook): its share, its way (degrees)
     // vr_agholds_report: as its arms were last solved (vr_agarms): its kind, its weapon's slot, its off hand's goal (0
     // free, 1 the second grip, 2 cupping the right hand, 3 its own point, 4 its own weapon), the grip held, its point
     // (the weapon's frame, units).
@@ -209,6 +212,7 @@ void layOnChest(const ragdoll::Rig& rig, int chest, const rigpose::Rigid& corr, 
 bool placeArmPose(const entity_t* e, const aliashdr_t* hdr, int pose1, int pose2, float blend, ArmPose& s);
 [[nodiscard]] const ArmPose* armPoseNow(const entity_t* e);
 bool bodyTurn(const ragdoll::Rig& rig, const rigpose::Rigid* posed, const ArmPose& s, rigpose::Rigid* out);
+bool headLook(const ragdoll::Rig& rig, const rigpose::Rigid* posed, const ArmPose& s, rigpose::Rigid* out);
 using rigpose::fitRigid; // (vr_rigpose.hpp)
 [[nodiscard]] rigpose::Rigid inverseRigid(const rigpose::Rigid& a);
 void                         handFrames_f(); // vr_agarms_handframes (adrigs)

@@ -46,6 +46,7 @@
 #include "vr_tracy.h"
 #include "vr_seat.hpp" // (the seat that posed a shared arm pose)
 #include "cvars/vr_cvars_agrunt.hpp"
+#include "tunables/vr_tunables_agrunt.hpp"
 #include "cvars/vr_cvars_misc_a.hpp"
 #include "cvars/vr_cvars_misc_h.hpp"
 #include "Zancle/Math/Ceil.hpp"
@@ -759,6 +760,13 @@ bool relinkSkinnedBegin(const ArmPose&    s,
     {
         posed[i] = composeRigid(body[i], posed[i]);
     }
+    if (headLook(*rig, posed, s, body)) // (its head on its enemy: agpose)
+    {
+        for (int i = 0; i < rig->numBones; i++)
+        {
+            posed[i] = composeRigid(body[i], posed[i]);
+        }
+    }
     rigpose::Rigid* kick = w.kick;
     const bool kicked = vr_hit_react.value == 1.f && hitreact::reacting(e) && hitreact::boneKicks(e, *rig, posed, kick);
     const rigpose::Rigid chestKick = kicked && spec.chest >= 0 ? kick[spec.chest] : rigpose::Rigid{};
@@ -1023,7 +1031,16 @@ void relinkSkinnedEnd(SkinWork& w, GripTarget* target)
         // drawn on the authored rig, its arms laid on its arm bones within their limits, its weapons carried
         // by its hands as drawn (vr_rig2_game.cpp)
         QVR_TRACY_SCOPE(tracyLive, "armed pose: rig2 live armed");
-        rig2::liveArmed(e, *rig, posed, kicked ? kick : nullptr, placed, pose1, pose2, blend, layerArms);
+        rig2::liveArmed(e,
+                        *rig,
+                        posed,
+                        kicked ? kick : nullptr,
+                        placed,
+                        pose1,
+                        pose2,
+                        blend,
+                        layerArms,
+                        viewDistance(e) < vr_agrunt_feet_far.value);
     }
     if (ArmPose* seen = armPoseOf(s.ent, false))
     {

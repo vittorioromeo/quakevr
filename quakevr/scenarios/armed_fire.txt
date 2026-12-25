@@ -1,0 +1,10 @@
+# armed_fire: armed humanoids shooting at you on the flat (agpose, ROUND29.md): their heads on you, their feet on the floor,
+# the tank and the packs on their backs.
+title Armed humanoids shoot at you: heads, feet and backs
+map vrtesthall
+start 0 -288 25 90
+god
+spawnarmed monster_vr_grunt 4 0 260 -90
+spawnarmed monster_vr_ogre 6 0 320 0
+spawnarmed monster_vr_grunt 26 0 420 110
+hint Armed humanoids shoot at you: look at their heads, their feet and what is on their backs.

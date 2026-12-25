@@ -1,0 +1,604 @@
+// vr_agbodypose_test.cpp -- agpose's tests (ROUND29.md "agpose"), hand-written C++: the armed humanoids' bodies as they
+// are drawn (drawnpose::seen: every drawn frame, undrawn runs too, the bones are placed all the same). Each ends on
+// `agtest: test N over`.
+//   306 headlook (a tester's words 2026-12-25: "Armed grunts firing their weapons tend to tilt their head to the side
+//       instead of looking directly at the player"): every kind firing every sort of gun, one and two, with you ahead, 30
+//       degrees aside, above and below: the angle from where its head looks to your eyes, and its head's tilt, over the
+//       0.6 s from each shot.
+//   307 backslip ("The fuel/gas tanks [...] seem to lag behind/forward a bit as the humanoids move/rotate"): its tank and
+//       its backpack in its chest bone's own space, as drawn: how far they move there while it walks, turns, staggers.
+//   308 footslide ("they still move a little bit towards the player, which makes it look like they're skating"): the speed
+//       of its feet while they are on the floor, firing, turning on the spot, shoved; how often each is lifted.
+//       Drawn (run.sh -Draw): a monster's place between the server's steps moves on only as it is drawn.
+// cvar scratch1: one kind alone (its number + 1). scratch2: one loadout alone (+ 1).
+// A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
+#include "game_rt.h"
+#include "game_bi.h"
+#include "decls/vr_armedgrunt.h"
+#include "decls/vr_armedgrunt_play.h"
+#include "decls/vr.h"
+#include "decls/vr_melee.h"
+#include "gview/vr_agbodypose_test.h"
+#include "game_fields.h"
+#include "game_ent.h"
+#include "../cmd.h"
+#include "console.h"
+#include "vr_armedkinds.h"
+#include "../vr/cvars/vr_cvars_agrunt.hpp"
+#include "../vr/vr_drawnpose.hpp"
+#include "../vr/vr_flatkick.hpp"
+#include "../vr/vr_held.hpp"
+#include "Zancle/Math/Acos.hpp"
+#include "Zancle/Math/Asin.hpp"
+#include "Zancle/Math/Fabs.hpp"
+
+#ifdef QVR_TESTS
+
+	#include <stdio.h>
+	#include <string.h>
+	#include <glm/common.hpp>
+	#include <glm/geometric.hpp>
+
+namespace
+{
+namespace bi = game::bi;
+using game::Ent;
+using game::SelfScope;
+using game::Str;
+namespace drawnpose = qvr::drawnpose;
+
+constexpr int kMsgs = 8;
+constexpr float kDeg = 57.29578f;
+
+struct Words
+{
+	char text[kMsgs][400];
+	int next;
+};
+Words words;
+
+template <typename... Args>
+void Check (bool ok, const char* format, Args... args)
+{
+	char* const text = words.text[words.next++ % kMsgs];
+	snprintf (text, sizeof words.text[0], format, args...);
+	qc::VR_AGT_Check (Str (PR_SetEngineString (text)), ok ? 1.0f : 0.0f);
+}
+
+struct Load
+{
+	const char* name;
+	float wid, wid2;
+};
+constexpr Load kLoads[] = {
+    {"shotgun", 4.0f, 0.0f},
+    {"super shotgun", 5.0f, 0.0f},
+    {"nailgun", 6.0f, 0.0f},
+    {"grenade launcher", 8.0f, 0.0f},
+    {"rocket launcher", 10.0f, 0.0f},
+    {"lightning gun", 11.0f, 0.0f},
+    {"two shotguns", 4.0f, 4.0f},
+    {"two nailguns", 6.0f, 6.0f},
+};
+constexpr int kLoadCount = (int)(sizeof kLoads / sizeof kLoads[0]);
+constexpr Load kFlamer = {"flamethrower", 26.0f, 0.0f};
+constexpr Load kNailgun = {"nailgun", 6.0f, 0.0f};
+constexpr Load kShotgun = {"shotgun", 4.0f, 0.0f};
+
+constexpr const char* kPlaces[] = {"ahead", "aside", "above", "below"};
+constexpr int kPlaceCount = 4;
+constexpr float kHeadDist = 220.0f; // units you stand off
+constexpr float kHeadUp = 110.0f; // ... above or below it
+constexpr float kHeadShotFor = 0.6f; // s after a shot its head is watched
+constexpr float kHeadShots = 2.0f; // shots watched at each place
+constexpr float kHeadMost = 6.0f; // s at each place at the longest
+constexpr float kHeadOff = 10.0f; // degrees off your eyes it may look, on average
+constexpr float kHeadWorst = 15.0f; // ... in any frame
+constexpr float kHeadTilt = 6.0f; // degrees its head may lean
+
+constexpr const char* kBackActs[] = {"walking", "turning", "staggering"};
+constexpr const char* kFootActs[] = {"firing", "turning", "shoved"};
+constexpr int kActCount = 3;
+constexpr float kActTime[] = {5.0f, 4.0f, 5.0f};
+constexpr float kSlipMost = 0.5f; // units a tank or a pack may move on its back
+constexpr float kFootFloor = 0.8f; // units over its lowest a foot is still on the floor (a firing stance has one 2 up)
+constexpr float kFootRest = 3.0f; // units/s that lowest comes up after it (a stance changed)
+constexpr float kSlideMost = 50.0f; // units/s a foot on the floor may slide in a case, on average
+constexpr float kSlideMean = 30.0f; // ... over all the cases (60 with vr_agrunt_feet_step 0, 21 with its 4)
+
+struct Box // a point's reach in a space of its own
+{
+	glm::vec3 lo, hi;
+	int n;
+	void add (const glm::vec3& p)
+	{
+		lo = n > 0 ? glm::min (lo, p) : p;
+		hi = n > 0 ? glm::max (hi, p) : p;
+		n++;
+	}
+	float reach () const
+	{
+		return n > 1 ? 0.5f * glm::length (hi - lo) : 0.0f;
+	}
+};
+
+struct Worst
+{
+	float off, tilt, sumOff, sumTilt, at; // (at: s from its place that it was furthest off)
+	int n;
+};
+
+struct BodyPose
+{
+	bool begun, loading;
+	int kind, kinds, load, loads, place, act;
+	glm::vec3 home;
+	float yaw, t0, last, spawnAt;
+	bool armed;
+	float shots, shotAt;
+	int volleys;
+	Worst w;
+	int rows, bad;
+	float mostOff, mostTilt;
+	// the back
+	Box tank[2], pack[2]; // (the thing's origin, a point 12 units along its up)
+	int tanks, packs;
+	float mostSlip, sumSlide;
+	float kicked;
+	// the feet
+	glm::vec3 sole[2];
+	bool had, up[2];
+	float slid[2], down[2], low[2], fast;
+	int steps[2];
+};
+BodyPose bp;
+
+glm::vec3 Eyes (Ent p)
+{
+	return E (p)->origin + E (p)->view_ofs;
+}
+
+const char* KindName (QG_VIEW* G, int kind)
+{
+	qc::VR_AM_Row ((float)kind);
+	return G->vr_am_name.c_str ();
+}
+
+// Its map, an empty room 1,280 units wide: loaded when another runs. True once you are there, the others put away.
+bool Room (QG_VIEW* G)
+{
+	if (strcmp (sv.name, "vrmelee-recording") != 0)
+	{
+		if (!bp.loading)
+			Cbuf_AddText ("map vrmelee-recording\n");
+		bp.loading = true;
+		return false;
+	}
+	for (int e = 1; e < qcvm->num_edicts; e++)
+		if (!EDICT_NUM (e)->free && ((int)EDICT_NUM (e)->v.flags & FL_MONSTER) != 0)
+			bi::remove (Ent (EDICT_TO_PROG (EDICT_NUM (e))));
+	return true;
+}
+
+void SpawnIt (QG_VIEW* G, const Load& load)
+{
+	const Ent was = G->self;
+	const Ent m = bi::spawn ();
+	G->self = m;
+	bi::setorigin (m, bp.home);
+	E (m)->angles = glm::vec3 (0.0f, bp.yaw, 0.0f);
+	E (m)->weapon = load.wid;
+	E (m)->weapon2 = load.wid2;
+	qc::VR_AM_Spawn ((float)bp.kind);
+	G->self = was;
+	G->vr_agt_grunt = m;
+	bi::makevectors (glm::vec3 (0.0f, bp.yaw, 0.0f));
+	bi::setorigin (G->vr_agt_player, bp.home + G->v_forward * kHeadDist);
+	qc::VR_AGT_Hunt (m);
+	bp.t0 = bp.spawnAt = bp.last = G->time;
+	bp.armed = false;
+	bp.shots = 0.0f;
+	bp.shotAt = -10.0f;
+	bp.volleys = 0;
+	bp.kicked = 0.0f;
+	bp.had = false;
+}
+
+void Done (QG_VIEW* G)
+{
+	qc::VR_AGT_Remove (G->vr_agt_grunt);
+	qc::VR_AGT_ClearWeapons ();
+	G->vr_agt_grunt = G->world;
+	G->vr_agt_step = 0.0f;
+}
+
+bool Holds (const Load& load, Ent g)
+{
+	return E (g)->vr_ag_prop && E (E (g)->vr_ag_prop)->weapon == load.wid && (load.wid2 == 0.0f || E (g)->vr_ag_prop2);
+}
+
+// You at `at`, still.
+void Stand (Ent p, const glm::vec3& at)
+{
+	bi::setorigin (p, at);
+	E (p)->velocity = glm::vec3 (0.0f);
+	E (p)->health = 100.0f;
+}
+
+bool NextKind ()
+{
+	bp.kind++;
+	while (bp.kind < bp.kinds && (bp.kind == 4 || bp.kind == 5) && Cvar_VariableValue ("vr_ad_mounted") == 0.0)
+		bp.kind++; // (AD's knights: with its data)
+	return bp.kind < bp.kinds;
+}
+
+// ---- 306
+
+void HeadSample (QG_VIEW* G, Ent p, Ent g)
+{
+	drawnpose::Seen s;
+	if (!drawnpose::seen (NUM_FOR_EDICT (g.ed ()), s) || !s.body)
+		return;
+	const glm::vec3 to = glm::normalize (Eyes (p) - s.headAt);
+	const float off = kDeg * za::acos (qbi::max_ (-1.0f, qbi::min_ (1.0f, glm::dot (to, s.headFw))));
+	const float tilt = kDeg * za::fabs (za::asin (qbi::max_ (-1.0f, qbi::min_ (1.0f, s.headLeft.z))));
+	if (off > bp.w.off)
+		bp.w.at = G->time - bp.t0;
+	bp.w.off = qbi::max_ (bp.w.off, off);
+	bp.w.tilt = qbi::max_ (bp.w.tilt, tilt);
+	bp.w.sumOff += off;
+	bp.w.sumTilt += tilt;
+	bp.w.n++;
+}
+
+void HeadFrame (QG_VIEW* G, Ent p, Ent g)
+{
+	const Load& load = kLoads[bp.load];
+	// (you where the place says, against the way it faces: held 30 degrees aside, it cannot turn to you)
+	bi::makevectors (glm::vec3 (0.0f, bp.yaw + (bp.place == 1 ? 30.0f : 0.0f), 0.0f));
+	const float up = bp.place == 2 ? kHeadUp : bp.place == 3 ? -kHeadUp : 0.0f;
+	// (below: it stands on nothing, up in the room, you on the floor)
+	bi::setorigin (g, bp.home + glm::vec3 (0.0f, 0.0f, up < 0.0f ? -up : 0.0f));
+	E (g)->velocity = glm::vec3 (0.0f);
+	E (g)->flags = (float)((int)E (g)->flags | FL_ONGROUND);
+	E (g)->angles = glm::vec3 (0.0f, bp.yaw, 0.0f);
+	E (g)->health = 1000.0f;
+	Stand (p, bp.home + G->v_forward * kHeadDist + glm::vec3 (0.0f, 0.0f, up > 0.0f ? up : 0.0f));
+	if (E (g)->vr_ag_shots != bp.shots)
+	{
+		if (E (g)->vr_ag_shots > 0.0f && G->time > bp.t0 + 0.5f)
+		{
+			bp.volleys += G->time > bp.shotAt + kHeadShotFor ? 1 : 0;
+			bp.shotAt = G->time;
+		}
+		bp.shots = E (g)->vr_ag_shots;
+	}
+	if (G->time < bp.shotAt + kHeadShotFor)
+		HeadSample (G, p, g);
+	if (bp.volleys <= (int)kHeadShots && G->time < bp.t0 + kHeadMost)
+		return;
+	const Worst& w = bp.w;
+	const bool ok = w.n > 0 && w.sumOff <= kHeadOff * (float)w.n && w.off <= kHeadWorst && w.tilt <= kHeadTilt;
+	Con_Printf ("headlook: %-16s %-16s you %s: %.1f degrees off your eyes (%.1f at worst, at %.2f s), tilted %.1f (%.1f), %d frames%s\n",
+	            KindName (G, bp.kind),
+	            load.name,
+	            kPlaces[bp.place],
+	            w.sumOff / (float)glm::max (w.n, 1),
+	            w.off,
+	            w.at,
+	            w.sumTilt / (float)glm::max (w.n, 1),
+	            w.tilt,
+	            w.n,
+	            w.n == 0 ? ": never fired"
+	            : ok     ? ""
+	                     : " BAD");
+	if (w.n > 0)
+	{
+		bp.rows++;
+		bp.bad += ok ? 0 : 1;
+		bp.mostOff = qbi::max_ (bp.mostOff, w.off);
+		bp.mostTilt = qbi::max_ (bp.mostTilt, w.tilt);
+	}
+	bp.w = Worst {};
+	bp.t0 = G->time;
+	bp.shotAt = -10.0f;
+	bp.volleys = 0;
+	if (++bp.place < kPlaceCount)
+		return;
+	bp.place = 0;
+	Done (G);
+	if (++bp.load >= bp.loads)
+	{
+		bp.load = bp.loads == kLoadCount ? 0 : bp.loads - 1;
+		(void)NextKind ();
+	}
+}
+
+// ---- 307, 308: what it does
+
+// You make it walk (you run round it far off), turn on the spot (you circle near it) or stagger (you kick it).
+void ActFrame (QG_VIEW* G, Ent p, Ent g, bool feet)
+{
+	const float t = G->time - bp.t0;
+	const glm::vec3 from = E (g)->origin;
+	const float now = bi::vectoyaw (E (p)->origin - from);
+	E (g)->health = 1000.0f;
+	E (p)->health = 100.0f;
+	E (p)->velocity = glm::vec3 (0.0f);
+	const bool shoved = bp.act == 2;
+	const float dt = G->time - bp.last;
+	const float turn = bp.act == 1 ? 120.0f : shoved || feet ? 0.0f : 35.0f; // (degrees/s round it)
+	const float dist = shoved && !feet ? 48.0f : bp.act == 1 ? 150.0f : feet ? 220.0f : 520.0f;
+	bi::makevectors (glm::vec3 (0.0f, now + turn * dt, 0.0f));
+	glm::vec3 at = from + G->v_forward * dist;
+	at.z = E (p)->origin.z;
+	bi::setorigin (p, at);
+	if (!shoved || t < bp.kicked)
+		return;
+	bp.kicked = t + 1.3f;
+	if (feet)
+	{
+		// (pushed back, on its feet)
+		E (g)->velocity = G->v_forward * -160.0f;
+		return;
+	}
+	bi::vectoangles (from - E (p)->origin);
+	E (p)->angles = E (p)->v_angle = glm::vec3 (0.0f, now + 180.0f, 0.0f);
+	p.set (&qfields::vr_bash_time, 0.0f);
+	const SelfScope selfScope (p);
+	qvr::flatkick::setGameKicking (true, false);
+	qc::VR_FlatShove (0.0f, 1.0f);
+	qvr::flatkick::setGameKicking (false);
+}
+
+// A worn thing's origin and up in its wearer's chest bone's space, as drawn.
+bool OnBack (int num, const drawnpose::Seen& body, Box (&box)[2])
+{
+	drawnpose::Seen s;
+	if (!drawnpose::seen (num, s))
+		return false;
+	const glm::quat back = glm::inverse (body.chest.rot);
+	const glm::mat3 axes = qvr::held::axesFromAngles (&s.angles[0], false);
+	box[0].add (back * (s.origin - body.chest.pos));
+	box[1].add (back * (s.origin + axes[2] * 12.0f - body.chest.pos));
+	return true;
+}
+
+void BackSample (Ent g)
+{
+	drawnpose::Seen body;
+	if (!drawnpose::seen (NUM_FOR_EDICT (g.ed ()), body) || !body.body)
+		return;
+	const Ent prop = E (g)->vr_ag_prop;
+	const Ent tank = prop ? Ent (E (prop)->vr_fuellink) : Ent (0);
+	const Ent pack = E (g)->vr_wp_pack;
+	if (tank && E (tank)->modelindex)
+		bp.tanks += OnBack (NUM_FOR_EDICT (tank.ed ()), body, bp.tank) ? 1 : 0;
+	if (pack && E (pack)->vr_wp_state == 1.0f && E (pack)->modelindex)
+		bp.packs += OnBack (NUM_FOR_EDICT (pack.ed ()), body, bp.pack) ? 1 : 0;
+}
+
+void FootSample (QG_VIEW* G, Ent g)
+{
+	drawnpose::Seen s;
+	if (!drawnpose::seen (NUM_FOR_EDICT (g.ed ()), s) || !s.feet)
+	{
+		bp.had = false;
+		return;
+	}
+	const float dt = G->time - bp.last;
+	for (int i = 0; i < 2; i++)
+	{
+		bp.low[i] = bp.had ? qbi::min_ (bp.low[i] + kFootRest * dt, s.sole[i].z) : s.sole[i].z;
+		const bool up = s.sole[i].z > bp.low[i] + kFootFloor;
+		if (bp.had && dt > 0.0f)
+		{
+			if (!up && !bp.up[i])
+			{
+				glm::vec3 d = s.sole[i] - bp.sole[i];
+				d.z = 0.0f;
+				const float way = glm::length (d);
+				bp.slid[i] += way;
+				bp.down[i] += dt;
+				bp.fast = qbi::max_ (bp.fast, way / dt);
+			}
+			bp.steps[i] += up && !bp.up[i] ? 1 : 0;
+		}
+		bp.up[i] = up;
+		bp.sole[i] = s.sole[i];
+	}
+	bp.had = true;
+}
+
+void ActEnd (QG_VIEW* G, bool feet)
+{
+	const char* name = KindName (G, bp.kind);
+	if (feet)
+	{
+		const float down = bp.down[0] + bp.down[1];
+		const float slide = down > 0.0f ? (bp.slid[0] + bp.slid[1]) / down : 0.0f;
+		const bool ok = down > 0.5f && slide <= kSlideMost;
+		Con_Printf ("footslide: %-16s %-10s feet on the floor slide %.1f units/s (%.0f at worst); lifted %d and %d times in %.0f s; off the floor %.0f%%%s\n",
+		            name,
+		            kFootActs[bp.act],
+		            slide,
+		            bp.fast,
+		            bp.steps[0],
+		            bp.steps[1],
+		            kActTime[bp.act],
+		            100.0f * (1.0f - down / (2.0f * kActTime[bp.act])),
+		            ok ? "" : " BAD");
+		bp.rows++;
+		bp.bad += ok ? 0 : 1;
+		bp.mostSlip = qbi::max_ (bp.mostSlip, slide);
+		bp.sumSlide += slide;
+	}
+	else
+	{
+		const float tank = qbi::max_ (bp.tank[0].reach (), bp.tank[1].reach ());
+		const float pack = qbi::max_ (bp.pack[0].reach (), bp.pack[1].reach ());
+		const bool ok = bp.tanks + bp.packs > 0 && tank <= kSlipMost && pack <= kSlipMost;
+		Con_Printf ("backslip: %-16s %-16s %-10s tank %.2f units (%d frames), pack %.2f (%d)%s\n",
+		            name,
+		            bp.load == 0 ? kFlamer.name : kNailgun.name,
+		            kBackActs[bp.act],
+		            tank,
+		            bp.tanks,
+		            pack,
+		            bp.packs,
+		            ok ? "" : " BAD");
+		bp.rows++;
+		bp.bad += ok ? 0 : 1;
+		bp.mostSlip = qbi::max_ (bp.mostSlip, qbi::max_ (tank, pack));
+	}
+	for (int i = 0; i < 2; i++)
+	{
+		bp.tank[i] = bp.pack[i] = Box {};
+		bp.slid[i] = bp.down[i] = 0.0f;
+		bp.steps[i] = 0;
+	}
+	bp.fast = 0.0f;
+	bp.tanks = bp.packs = 0;
+	bp.kicked = 0.0f;
+	bp.had = false;
+}
+
+void Verdict (float test)
+{
+	if (test == 306.0f)
+	{
+		Check (bp.rows > 0 && bp.bad == 0, "headlook: %d of %d cases looking away or tilted", bp.bad, bp.rows);
+		Check (bp.mostOff <= kHeadWorst,
+		       "headlook: at most %.0f degrees off your eyes as it fires (%.1f)",
+		       kHeadWorst,
+		       bp.mostOff);
+		Check (bp.mostTilt <= kHeadTilt, "headlook: at most %.0f degrees tilted (%.1f)", kHeadTilt, bp.mostTilt);
+	}
+	else if (test == 307.0f)
+		Check (bp.rows > 0 && bp.bad == 0,
+		       "backslip: %d of %d slip on the back (at most %.1f units, %.2f at worst)",
+		       bp.bad,
+		       bp.rows,
+		       kSlipMost,
+		       bp.mostSlip);
+	else
+	{
+		Check (bp.rows > 0 && bp.sumSlide <= kSlideMean * (float)bp.rows,
+		       "footslide: feet on the floor slide at most %.0f units/s over all (%.1f)",
+		       kSlideMean,
+		       bp.sumSlide / (float)glm::max (bp.rows, 1));
+		Check (bp.rows > 0 && bp.bad == 0,
+		       "footslide: %d of %d slide on the floor (at most %.0f units/s, %.1f at worst)",
+		       bp.bad,
+		       bp.rows,
+		       kSlideMost,
+		       bp.mostSlip);
+	}
+	bp = BodyPose {};
+	Cvar_SetValueQuick (&qvr::vr_agrunt_test, 0.0f);
+}
+} // namespace
+
+namespace qc
+{
+
+void VR_AGBP_Frame (float test)
+{
+	float* const qg = qcvm->globals;
+	QG_VIEW* const G = (QG_VIEW*)qg;
+	const Ent p = G->vr_agt_player;
+	const Ent g = G->vr_agt_grunt;
+	const bool heads = test == 306.0f, feet = test == 308.0f;
+	E (p)->health = 100.0f;
+	if (G->vr_agt_step == 0.0f)
+	{
+		if (!bp.begun)
+		{
+			if (!Room (G))
+				return;
+			bp = BodyPose {};
+			bp.begun = true;
+			p.set (&qfields::flags, (float)((int)E (p)->flags | 64)); // (FL_GODMODE)
+			bp.home = E (p)->origin;
+			bp.yaw = E (p)->angles.y;
+			const int kind = (int)Cvar_VariableValue ("scratch1"), load = (int)Cvar_VariableValue ("scratch2");
+			bp.kind = kind > 0 ? kind - 1 : 0;
+			bp.kinds = kind > 0 ? kind : (int)armed::rows;
+			bp.load = load > 0 ? load - 1 : 0;
+			bp.loads = load > 0 ? load : heads ? kLoadCount : feet ? 1 : 2;
+		}
+		qc::VR_AGT_ClearShots ();
+		if (bp.kind >= bp.kinds)
+		{
+			Verdict (test);
+			return;
+		}
+		qc::VR_AGPT_EmptyHand (p);
+		SpawnIt (G, heads ? kLoads[bp.load] : feet ? kShotgun : bp.load == 0 ? kFlamer : kNailgun);
+		G->vr_agt_step = 1.0f;
+		return;
+	}
+	if (!bp.armed)
+	{
+		// (its weapon made and in its hands; no such one for it: the next)
+		const Load& load = heads ? kLoads[bp.load] : feet ? kShotgun : bp.load == 0 ? kFlamer : kNailgun;
+		const bool holds = Holds (load, g);
+		if (G->time < bp.spawnAt + (holds ? 1.0f : 1.5f))
+			return;
+		if (!holds)
+		{
+			Con_Printf ("agbodypose: %s cannot hold a %s\n", KindName (G, bp.kind), load.name);
+			Done (G);
+			if (++bp.load >= bp.loads)
+			{
+				bp.load = 0;
+				(void)NextKind ();
+			}
+			return;
+		}
+		bp.armed = true;
+		bp.t0 = bp.last = G->time;
+		return;
+	}
+	if (heads)
+	{
+		HeadFrame (G, p, g);
+		return;
+	}
+	if (g.ed ()->free || E (g)->health <= 0.0f)
+	{
+		Con_Printf ("agbodypose: it died\n");
+		Done (G);
+		(void)NextKind ();
+		return;
+	}
+	if (feet)
+		FootSample (G, g);
+	else
+		BackSample (g);
+	ActFrame (G, p, g, feet);
+	bp.last = G->time;
+	if (G->time < bp.t0 + kActTime[bp.act])
+		return;
+	ActEnd (G, feet);
+	bp.t0 = G->time;
+	if (++bp.act < kActCount)
+	{
+		// (another: its fuel and its rounds run out)
+		if (!feet)
+			Done (G);
+		return;
+	}
+	bp.act = 0;
+	Done (G);
+	if (++bp.load >= bp.loads)
+	{
+		bp.load = 0;
+		(void)NextKind ();
+	}
+}
+
+} // namespace qc
+
+#endif

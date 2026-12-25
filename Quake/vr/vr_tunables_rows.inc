@@ -1186,6 +1186,9 @@ QVR_TUNABLE_SLIDER(vr_agrunt_w_nailpistol, "Nail Pistol", 0.0f, 5.0f, 0.25f, "%.
 QVR_TUNABLE_SLIDER(vr_agrunt_w_revolver, "Heavy Revolver", 0.0f, 5.0f, 0.25f, "%.2f", 0.0f, 100.0f, "the heavy revolver (rare)")
 QVR_TUNABLE_SLIDER(vr_agrunt_strike_hips, "Hips in the Twist", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 1.0f, "The share of the torso's twist its hips take; its feet stay planted (vr_agrunt_strike_hips).")
 QVR_TUNABLE_SLIDER(vr_agrunt_strike_head, "Head Steady", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 1.0f, "The share of the torso's turn its head takes back, its eyes kept on you (vr_agrunt_strike_head).")
+QVR_TUNABLE_SLIDER(vr_agrunt_feet_step, "Foot Step", 0.0f, 10.0f, 0.5f, "%.1f", 0.0f, 15.0f, "An armed humanoid's foot stays where it stands until its body has gone on this far from it (units), then takes a short step to its place; 0: its feet slide along with its body (vr_agrunt_feet_step).")
+QVR_TUNABLE_SLIDER(vr_agrunt_feet_far, "Foot Steps Within", 0.0f, 3000.0f, 100.0f, "%.0f", 0.0f, 8000.0f, "... those within this distance of your eyes, in units (vr_agrunt_feet_far).")
+QVR_TUNABLE_SLIDER(vr_agrunt_head_look_most, "Head on You", 0.0f, 90.0f, 5.0f, "%.0f", 0.0f, 120.0f, "An armed humanoid that aims, fires, strikes or sees you keeps its head on you, level: turned from its chest by at most this many degrees; 0: as its animation has it (vr_agrunt_head_look_most).")
 
 QVR_TUNABLE_GROUP("Combat > Armed Grunts - Bayonet Thrust")
 QVR_TUNABLE_SLIDER(vr_agrunt_thrust_draw_t, "Draw Back Time", 0.05f, 1.0f, 0.01f, "%.2f s", 0.0f, 3.0f, "How long a bayonet grunt draws its gun back before the thrust: the tell you parry on. Its look is the Bayonet Thrust pose's Draw Back key (Rig Studio) (vr_agrunt_thrust_draw_t).")

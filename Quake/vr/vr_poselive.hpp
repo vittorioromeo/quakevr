@@ -39,7 +39,7 @@ enum Loop : int
 };
 
 inline constexpr int maxUses   = 8;   // keys QC lays on in one frame
-inline constexpr int poseBytes = 768; // vr_hitreact.cpp's arm pose
+inline constexpr int poseBytes = 832; // vr_hitreact.cpp's arm pose
 inline constexpr int entBytes  = 512; // ... its entity
 
 // A key QC laid on the subject in a frame: its code, share, whether mirrored (a left hook), the key as it was.

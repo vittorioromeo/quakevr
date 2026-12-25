@@ -579,6 +579,12 @@ Source bone(int num, int b, rigpose::Rigid& out, float& scale)
     return Source::None;
 }
 
+bool seen(int num, Seen& out)
+{
+    const auto* h = clientview::viewSink.get();
+    return h && h->drawnposeSeen && h->drawnposeSeen(num, out);
+}
+
 bool armedMesh(int num, za::Vector<glm::vec3>& out, za::Vector<glm::vec3>* normals, za::U32* build)
 {
     if (const auto* h = clientview::viewSink.get(); h && h->drawnposeArmedMesh)

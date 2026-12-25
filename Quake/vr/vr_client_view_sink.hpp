@@ -179,6 +179,7 @@ struct Hooks
     bool (*disarmviewSkinned)(int num)                                                    = nullptr;
     bool (*disarmviewRenderedVertices)(int num, za::Vector<glm::vec3>& out)               = nullptr;
     drawnpose::Source (*drawnposeBone)(int num, int b, rigpose::Rigid& out, float& scale) = nullptr;
+    bool (*drawnposeSeen)(int num, drawnpose::Seen& out)                                  = nullptr;
     bool (*drawnposeArmedMesh)(int num, za::Vector<glm::vec3>& out, za::Vector<glm::vec3>* normals, za::U32* build) = nullptr;
     bool (*drawnposeArmedPoints)(int num, const int* vertices, int count, glm::vec3* out) = nullptr;
     bool (*drawnposeArmedMeshView)(int num, const glm::vec3*& pos, const glm::vec3*& nor, za::SizeT& count, za::U32& build) = nullptr;
