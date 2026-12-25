@@ -363,6 +363,21 @@ void VR_AGGF_Frame ()
 			{
 				if (gb.gun[i].falls)
 					PrintFalls (kFallGuns[i].name, gb.gun[i]);
+				if (gb.gun[i].aimedN > 0.0f)
+				{
+					// (gunclear: from its first aimed frame lying on, never more than kClear in its own body)
+					const FallSum& f = gb.gun[i];
+					char* const clear = gb.msgs[gb.msg++ % kMsgs];
+					snprintf (clear,
+					          sizeof gb.msgs[0],
+					          "gunclear: %s: once it aims, %.1f cm in its own body at most (%.0f allowed), over that %.1f%% of the time; its chest %.1f cm",
+					          kFallGuns[i].name,
+					          f.clearMost,
+					          kClear,
+					          Share (f.clearOver, f.clearFrames),
+					          f.chestMost);
+					qc::VR_AGT_Check (Str (PR_SetEngineString (clear)), f.clearMost <= kClear ? 1.0f : 0.0f);
+				}
 				AddFall (all, gb.gun[i]);
 			}
 			for (int i = 0; i < kNWays; i++)
@@ -450,7 +465,7 @@ void VR_AGGF_Frame ()
 			const glm::vec3 to = qbi::normalize (E (p)->origin - m);
 			const float c = glm::dot (fw, to);
 			const float ang = bi::atan2 (qbi::vlen (to - fw * c), c) * 57.2957802f;
-			if (ang <= kAimed && f.aimedN == 0.0f)
+			if (lying && ang <= kAimed && f.aimedN == 0.0f)
 			{
 				f.aimedN = 1.0f;
 				f.aimedAt = t;

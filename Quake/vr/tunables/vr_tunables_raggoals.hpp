@@ -19,10 +19,10 @@ inline constexpr Tunable vr_raggoals_gun_clear_up{"vr_raggoals_gun_clear_up", "0
 inline constexpr Tunable vr_raggoals_gun_clear_side{"vr_raggoals_gun_clear_side", "0.7", tunableValue("0.7")};
 inline constexpr Tunable vr_raggoals_gun_clear_most{"vr_raggoals_gun_clear_most", "2.5", tunableValue("2.5")};
 inline constexpr Tunable vr_raggoals_gun_solid_weight{"vr_raggoals_gun_solid_weight", "2", tunableValue("2")};
-inline constexpr Tunable vr_raggoals_gun_plan{"vr_raggoals_gun_plan", "60", tunableValue("60")};
-inline constexpr Tunable vr_raggoals_gun_plan_follow{"vr_raggoals_gun_plan_follow", "1.6", tunableValue("1.6")};
+inline constexpr Tunable vr_raggoals_gun_plan{"vr_raggoals_gun_plan", "20", tunableValue("20")};
+inline constexpr Tunable vr_raggoals_gun_plan_follow{"vr_raggoals_gun_plan_follow", "2.2", tunableValue("2.2")};
 inline constexpr Tunable vr_raggoals_gun_plan_swing{"vr_raggoals_gun_plan_swing", "0.2", tunableValue("0.2")};
-inline constexpr Tunable vr_raggoals_gun_plan_via{"vr_raggoals_gun_plan_via", "0.5", tunableValue("0.5")};
+inline constexpr Tunable vr_raggoals_gun_plan_via{"vr_raggoals_gun_plan_via", "1", tunableValue("1")};
 inline constexpr Tunable vr_raggoals_gun_plan_turn{"vr_raggoals_gun_plan_turn", "70", tunableValue("70")};
 inline constexpr Tunable vr_raggoals_gun_lift{"vr_raggoals_gun_lift", "0", tunableValue("0")};
 inline constexpr Tunable vr_raggoals_torso_time{"vr_raggoals_torso_time", "0.8", tunableValue("0.8")};

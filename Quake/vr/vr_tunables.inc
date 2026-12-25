@@ -3805,10 +3805,10 @@ QVR_TUNABLE(vr_raggoals_gun_clear_up, "0.7") // its barrel lying through its own
 QVR_TUNABLE(vr_raggoals_gun_clear_side, "0.7") // ... and out to its gun's side by this
 QVR_TUNABLE(vr_raggoals_gun_clear_most, "2.5") // ... and up to this many times both while the barrel stays in them
 QVR_TUNABLE(vr_raggoals_gun_solid_weight, "2") // gunclear: ... and weighs this many times vr_knockdown_gun_weight while its body pushes it (weightless, the push hardly moved its arm)
-QVR_TUNABLE(vr_raggoals_gun_plan, "60") // gunclear: a downed gunner's arm planned round its own body (vr_ragclear.cpp): this many fresh poses of it looked at a frame, beside those about the one kept; 0 its arm straight at you, as before
-QVR_TUNABLE(vr_raggoals_gun_plan_follow, "1.6") // gunclear: Hz: its arm led to the pose planned as a critically damped spring this fast
+QVR_TUNABLE(vr_raggoals_gun_plan, "20") // gunclear: a downed gunner's arm planned round its own body (vr_ragclear.cpp): this many fresh poses of it looked at a frame, beside those about the one kept; 0 its arm straight at you, as before
+QVR_TUNABLE(vr_raggoals_gun_plan_follow, "2.2") // gunclear: Hz: its arm led to the pose planned as a critically damped spring this fast
 QVR_TUNABLE(vr_raggoals_gun_plan_swing, "0.2") // the cost of each radian its gun arm has to swing to a pose
-QVR_TUNABLE(vr_raggoals_gun_plan_via, "0.5") // 0..1: its arm held back by its own body this much, a way round is looked for (2: never)
+QVR_TUNABLE(vr_raggoals_gun_plan_via, "1") // 0..1: its arm held back by its own body this much, a way round is looked for (2: never)
 QVR_TUNABLE(vr_raggoals_gun_plan_turn, "70") // gunclear: deg: no pose of its arm points its gun at you clear of its body: its whole body swivels on the floor up to this far, and rolls, to where one does; 0 it doesn't
 QVR_TUNABLE(vr_raggoals_gun_lift, "0") // m: the gun goal's hand this far above its shoulder's line to you (his "a bit above shoulder length"; ragfire3: 0.15 -> 0: the lift tilts the arm, and so the gun, up past what the wrist takes back; test 248 gun aim median/90% 23/87 -> 10/53 deg)
 QVR_TUNABLE(vr_raggoals_torso_time, "0.8") // s: the torso goal's time

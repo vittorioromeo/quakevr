@@ -60,6 +60,7 @@ constexpr float viaMost             = 0.8f;  // s: ... or given up
 constexpr float stuckOff            = 0.26f; // rad: its best pose this far off you, or its gun
 constexpr float stuckLine           = 0.5f;  // rad: ... this far, is stuck
 constexpr float heldOff             = 0.35f; // rad: its hand this far off the way it is led to is blocked
+constexpr float turnAfter           = 0.2f;  // ... this much of stuckTime: its body turns
 constexpr float stuckTime           = 0.5f;  // s: ... for this long: its body helps
 constexpr int   gunAlong            = 7;     // points along the gun
 constexpr int   shotAlong           = 3;     // ... and along the shot before its muzzle
@@ -476,7 +477,7 @@ void seekTurn(Clear& m, const Scene& now, const Parts& p, const glm::vec3& targe
             m.turnReach = pose.reach;
         }
     }
-    m.turned = m.turned || (m.turning && m.stuck > 0.5f && best < cost - turnGain);
+    m.turned = m.turned || (m.turning && m.stuck > turnAfter && best < cost - turnGain);
 }
 
 // Its gun caught on its own body on its way to `goal`: the pose it goes through first (kept in `m`), the one of those looked
