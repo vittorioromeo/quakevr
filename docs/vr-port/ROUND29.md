@@ -913,3 +913,41 @@ Release build without LTO, on a machine with other work running, typical runs. I
 **The skill's name** (`Host_SkillName`): Easy, Normal, Hard, Nightmare on the TAB menu's level bar, the scoreboard, the window's
 title and a dedicated server's status line; any other value keeps its number. The scoreboard shows the server's skill
 (`VR_GameSkill`), and the number where the kills and secrets leave no room for the name.
+
+## flatgrab: H holds a thing as the force grab does (branch agent/flatgrab, 2026-12-25)
+
+His note: small gibs, brain chunks and torn limbs taken with H (Grab / Pull) sat awkwardly in the hand; bricks and rocks too, and
+nothing could be struck with them.
+
+- **Why**: H put the thing in the hand at once, the hand in its guard; a force grab's catch finds the palm turned out to it. The same
+  brick was held 90 degrees and 2 to 4 cm apart, an enforcer's limb up to 137 degrees. And anything H held made its hand "busy", so
+  the fire button, V and the leg sweep did nothing. H on a torch lying on the floor took nothing.
+- **Now** (`VR_FlatGrab_TakeFlight`): what goes in one hand flies there by the force grab's own launch and catch, and the hand turns
+  its palm to it meanwhile (`flatfgrab::startTurn`, the same turn as E's). It takes about 0.4 s, with the force grab's sound and
+  tendril. H again, or letting go of it in the hold mode, stops the flight. Loose weapons and things stuck in something are still
+  taken at once.
+- **Heavy things** are dragged with both hands as before (`vr_flat_grab_drag_mass`, 15 kg), but gibs, heads and limbs never: they
+  go in the hand whatever they weigh.
+- **Blows**: only a two-handed hold (a crate, a body) keeps the hands busy (`flatgrenade::busy`, `pullHolds`).
+- **The palm's aim** (`noteTarget`), both keys: it turns to where the thing lay and stays there. It followed the thing in, and
+  a hand's breadth away that direction was arbitrary: the same rock from the same place was held differently each time.
+- **The catch, flat**: in the last 0.08 s of the flight (`flatCatchLast`), not as soon as the thing is within
+  `vr_forcegrab_catch_radius`: from near by it was caught before the palm had turned. In a headset nothing changed.
+- `3` (the hands swapped) takes H's mark along, so H still lets go of the thing.
+
+| | Force grab | H before | H now |
+|---|---|---|---|
+| Brick, rock, gib, brain chunk, head, limb | one hand, palm to it | one hand, 40 to 140 degrees off | as the force grab |
+| Torch on the floor | one hand | not taken | as the force grab |
+| Dynamite | one hand (the button strikes no blow) | the same | the same |
+| Crate (40 kg) | not compared | both hands, dragged | the same |
+| Fire button, V | strikes with it | nothing | as the force grab |
+| Right button | the empty off hand punches | not compared | as the force grab |
+| Shove key | both hands shove | refused | as the force grab |
+| B held | throws it | throws it | throws it |
+
+`flatsamehold_test.py <agent>`: 12 things, two ways of lying each, taken by both keys: the hold within 1 cm and 3 degrees, a blow
+that hurts a grunt, a throw. 2 of 24 before, 22 of 24 now, those to 0.0 cm and 0.0 degrees. `vr_hold_place` prints the held thing's place in the hand and the hand's in the
+view; `vr_gripscan <thing> floor <seed>` lays a thing in front of you and `vr_gripscan look` turns to it.
+
+**Open**: two limbs (a grunt's and an ogre's, each lying one way) are still held 9 to 10 cm and 20 to 135 degrees off the force grab's hold. Each way gives the same hold every time, so it is no chance: the limb reaches the hand turned differently, and `gripfit` picks another of its grips. Cause not found. Loose weapons after H were not compared. The hold itself is the force grab's as it was: big gibs, an ogre's head and its limb cover much of the view with either key.
