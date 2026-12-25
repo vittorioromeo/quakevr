@@ -1,0 +1,9 @@
+# shove_run: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". Flat-screen or VR: run on into an enemy
+# you shoved: its staggering body stays in your way (ROUND29.md "flatshove"; vr_ragbody_test).
+title Flat-screen or VR: shove an ogre and keep running into it
+map vrtesthall
+start 0 -300 25 90
+god
+notarget
+spawn "Ogre" 110 0
+hint Hold forward into the ogre, shove it and keep running: you stay behind its body and walk it back as it staggers. Before, you often went through it. Once it lies on the floor you can walk onto it, to grab or stomp it.

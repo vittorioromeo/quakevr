@@ -265,6 +265,7 @@ struct EdictBody final : pmove::Body
     {
         store();
         const trace_t t = SV_Move(const_cast<float*>(start), ent->v.mins, ent->v.maxs, const_cast<float*>(end), MOVE_NORMAL, ent);
+        bodyMet = bodyMet || VR_RagBody(ent, t.ent);
         traceLog.logTrace("box", start, end, t);
         return t;
     }

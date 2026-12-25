@@ -259,6 +259,16 @@ extern "C"
         struct edict_s* ground,
         const float*    normal); // SV_FlyMove, a floor that isn't SOLID_BSP (met at normal): nonzero if it is ground to
                                  // ent (a player on a solid Box3D prop's face no steeper than vr_box3d_player_slope)
+    // A living ragdoll (staggering, falling, getting up) before a player's own move: not met by the box (SV_ClipToLinks) ...
+    int VR_RagBody(struct edict_s* mover, struct edict_s* touch);
+    int VR_RagBodyMet(struct edict_s* player); // SV_WalkMove, before its unstick: one stopped him this frame
+    // ... but by its body as it stands (SV_MoveRun, after the links: trace cut short, its ent the ragdoll's).
+    void VR_RagBodiesClip(struct edict_s* mover,
+                          const float*    start,
+                          const float*    mins,
+                          const float*    maxs,
+                          const float*    end,
+                          trace_t*        trace);
     int VR_CorpseBox(struct edict_s* mover,
                      struct edict_s* touch,
                      const float*    start,

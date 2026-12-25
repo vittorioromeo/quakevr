@@ -1,6 +1,7 @@
 #include "vr_deathview.hpp"
 #include "vr_ragdoll_server.hpp"
 #include "vr_netragdoll.hpp"
+#include "vr_box3d_ragbody.hpp"
 #include "vr_netrag_wire.hpp"
 #include "vr_netsnap_server.hpp"
 #include "vr_progs.hpp"
@@ -170,7 +171,8 @@ bool serverWrite(int num, sizebuf_t* m)
     MSG_WriteByte(m, p.bodies | (p.rig->authored ? 128 : 0));
     MSG_WriteByte(m,
                   (p.bleeds ? 1 : 0) | (heldBy << 1) | (hasCut ? 8 : 0) | (hasScale ? 16 : 0) |
-                      (ownDoll ? ownDeathDollFlag : 0));
+                      (ownDoll ? ownDeathDollFlag : 0) |
+                      (player > 0 && ::box3d::ragBodyMeets(player, num) ? bodyMetFlag : 0));
     if (hasCut)
     {
         MSG_WriteLong(m, static_cast<int>(p.cut));

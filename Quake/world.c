@@ -809,6 +809,9 @@ void SV_ClipToLinks ( areanode_t *node, moveclip_t *clip )
 			// the move's (the player's narrower one where it narrows, as SV_ClipMoveToBoxEntityQVR)
 			if (!clip->bodymove || clip->hitmodel >= 0 || touch == clip->passedict)
 				continue;
+			// QVR: a living ragdoll (staggering, falling, getting up): its body as it stands, after the links (flatshove)
+			if (VR_RagBody (clip->passedict, touch))
+				continue;
 			narrow = clip->entbox;
 			if (!VR_CorpseBox (clip->passedict, touch, clip->start, narrow ? clip->entmins : clip->mins,
 				narrow ? clip->entmaxs : clip->maxs, corpsemins, corpsemaxs))
@@ -1191,6 +1194,10 @@ static trace_t SV_MoveRun (vec3_t start, vec3_t mins, vec3_t maxs, vec3_t end, i
 
 // clip to entities
 	SV_ClipToLinks ( sv_areanodes, &clip );
+	// QVR: a player's body meets the living ragdolls' as they stand (flatshove; not by the links: a staggering one's legs
+	// reach out of its box)
+	if (clip.bodymove && type != MOVE_NOMONSTERS && !clip.trace.allsolid)
+		VR_RagBodiesClip (passedict, start, mins, maxs, end, &clip.trace);
 	// QVR BEGIN: a flat-screen player's leant upper body (vr/vr_flatmove.cpp)
 	if (!clip.bodymove && type != MOVE_NOMONSTERS && !clip.trace.allsolid)
 		SV_ClipToLeanBoxes (&clip); // QVR: a flat-screen player's leant upper body (vr/vr_flatmove.cpp)

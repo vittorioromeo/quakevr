@@ -18,6 +18,7 @@
 #include "q_defs.h"
 #include "common.h"
 
+struct trace_t;
 namespace qvr
 {
 class SeatCtx;
@@ -27,6 +28,8 @@ namespace qvr::netrag
 
 // QVR_SVC_RAGPOSE flags bit 5. No extra bytes. Older readers ignore unknown bits.
 inline constexpr int ownDeathDollFlag = 1 << 5;
+// ... bit 6: this snapshot's player meets its body (vr_ragbody: staggering, falling or getting up, not in his hands).
+inline constexpr int bodyMetFlag = 1 << 6;
 
 // Server (VR_SnapEnd): ragdoll `num`'s record into the client's snapshot being made, if it is one (vr_net_ragdolls).
 void serverRecord(int num);
@@ -39,6 +42,16 @@ void clientParse(const SeatCtx& ctx);
 void clientSnapshotBegin(const SeatCtx& ctx);
 void clientSnapshotEnd(const SeatCtx& ctx);
 void clientFrame(const SeatCtx& ctx);
+// `ahead` (s after the newest message): where each is carried on to at its pace. The predicted player's move (his box
+// mins, maxs) against the bodies he meets, each as last sent: true if one stops him before `best` does (then `best`). As the server's VR_RagBodiesClip.
+[[nodiscard]] bool clientBodyTrace(
+    const SeatCtx& ctx,
+    float          ahead,
+    const float*   start,
+    const float*   mins,
+    const float*   maxs,
+    const float*   end,
+    trace_t&       best);
 // The owner's held-by mask is replicated even though exact limb-local grips are not.
 [[nodiscard]] int heldBody(int seatIndex, int hand);
 void              clientClear(const SeatCtx& ctx);

@@ -602,6 +602,7 @@ void walkMove(Body& b, const Input& in, const Rules& r, double dt, MoveNotes* no
 {
     const int oldonground = b.flags & FL_ONGROUND;
     b.flags &= ~FL_ONGROUND;
+    b.bodyMet = false;
 
     vec3_t oldorg, oldvel, nosteporg, nostepvel, upmove{0.f, 0.f, 0.f}, downmove{0.f, 0.f, 0.f};
     VectorCopy(b.origin, oldorg);
@@ -647,7 +648,8 @@ void walkMove(Body& b, const Input& in, const Rules& r, double dt, MoveNotes* no
         return;
     }
 
-    if (clip && ZA_MATH_FABSF(oldorg[1] - b.origin[1]) < 0.03125f && ZA_MATH_FABSF(oldorg[0] - b.origin[0]) < 0.03125f)
+    if (clip && !b.bodyMet && ZA_MATH_FABSF(oldorg[1] - b.origin[1]) < 0.03125f &&
+        ZA_MATH_FABSF(oldorg[0] - b.origin[0]) < 0.03125f)
     {
         clip = tryUnstick(b, oldvel, notes);
         if (b.removed)

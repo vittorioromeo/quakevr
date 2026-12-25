@@ -418,9 +418,12 @@ void shoveBumped(float dt)
     const float g     = -b3World_GetGravity(world->id).z;
     for (const World::Bump& b : world->bumps)
     {
-        if (share <= 0.f || (!solidProp(b.num) && !pushableCorpse(b.num)) || dragsProp(b.player, b.num))
+        if (share <= 0.f || (!solidProp(b.num) && !pushableCorpse(b.num)) || dragsProp(b.player, b.num) ||
+            ragBodyBump(b.num))
         {
-            continue; // (what he pushes with his hands: the push comes through them, holdPropDrag)
+            // (what he pushes with his hands: the push comes through them, holdPropDrag; a living ragdoll:
+            // walkIntoRagdolls, before this)
+            continue;
         }
         const b3BodyId       body = world->slots[b.num].body;
         const RagdollBodies* rag  = ragdollOf(b.num); // (a ragdoll: shoved whole, each part its share)
@@ -1178,7 +1181,7 @@ extern "C" void VR_PlayerBumps(edict_t* ent, edict_t* other, const float* normal
         return;
     }
     const int num = NUM_FOR_EDICT(ent), g = NUM_FOR_EDICT(other);
-    if (num < 1 || num > svs.maxclients || (!solidProp(g) && !pushableCorpse(g)) || normal[2] < -0.7f)
+    if (num < 1 || num > svs.maxclients || (!solidProp(g) && !pushableCorpse(g) && !ragBodyBump(g)) || normal[2] < -0.7f)
     {
         return;
     }

@@ -1080,3 +1080,50 @@ view; `vr_gripscan <thing> floor <seed>` lays a thing in front of you and `vr_gr
 
 **Open**: loose weapons after H were not compared. Working the place out takes 0.1 to 0.6 ms, once a hold, but 7 ms for a
 shambler's limb (a debug print in a normal build, not a timing run).
+## flatshove: a staggering enemy's body stays in your way (branch agent/flatshove, 2026-12-25)
+
+- **Was**: a shoved enemy is a ragdoll not solid to a player (`SV_ClipToLinks`: only a corpse's box, and
+  `vr_corpse_collide_player` is 0), so forward held went through it.
+- **Now**: your body (a round column, as wide as your box) meets its hips, chest, head and legs as they stand, one capsule a bone
+  (`vr_ragbody`; the server's moves: `VR_RagBodiesClip`, `vr_box3d_ragbody.cpp`). Its arms do not count. It only ever stops a move
+  going deeper, level: never a floor, never a push on you, so one inside it is not thrown or held. The step up over a ledge does not
+  clear its legs.
+- **Down**: the reach fades with the height of its hips and chest over its feet, a share of the standing one: whole from
+  `vr_ragbody_up` 0.36, none at `vr_ragbody_down` 0.26 (measured: lowest stagger 0.32, highest lying 0.24).
+- **Walking on** adds level speed to its whole body, up to `vr_ragbody_push` 80 units/s, and moves a leg swung into you back out.
+  Its pin could not do that: at its force's cap as it staggers, it trails by up to 1.3 m. Steps taken for your push are not its
+  balance's.
+- **Not met**: one your hands hold or drag, one just thrown, while you slide, one climbing or swimming (as before).
+- **Co-op**: a ragdoll's record says whether its receiver meets it (flags bit 6, no extra bytes); his prediction clips against the
+  newest pose (`netrag::clientBodyTrace`).
+- **Test**: `vr_ragbody_test [rounds] [still] [wall] [pair]` (Debug > Tests), scenario `shove_run`, co-op `mp_test.py ragbody`.
+- **Numbers** (`vr_ragbody_test 8`: a grunt, an ogre, a knight, a zombie 8 times each, forward held): in a body still up 776 of 2661
+  frames before (16.5 units at most; out behind it 14 times of 32, 7 ogres and 7 zombies), 0 of 2305 now, never behind. VR (mock) 0 of
+  1700, two in a row 0 of 2507, crouched 0 of 1366. Cost: 0.4 us a ragdoll a step, 0.05 to 0.2 us a move.
+- **How often a shove takes them down**: forward let go of, 20 of 32 with and without it. Forward held, 18 and 21 of 32 before, 23 to 25
+  now, the ogres most of it (1 and 2 of 8, then 4 to 7); with `vr_ragbody_push` 0 it is 22 and 23, so it is meeting you, not the push.
+  Small samples, and they vary from run to run.
+- **Against a wall** neither can give: an ogre's thigh was up to 6 units in you; nothing pushes you out (the test allows 7 there).
+- **Co-op, 100 ms round trip**: his screen has him 4.0 units from the server's place (median; 8.6 at the 90th of 100), against 16.3 and
+  21.2 without the client's part. Pressed against one he is corrected by a few units at a time, one of 25 seen; before, going through,
+  there was nothing to correct.
+- **Not checked**: stairs, corners, two players on one enemy, the headset.
+- `vr_flat_restagger_test` fails its known line (NEXT_FAILS.md), as on next.
+
+**Never stuck, never launched (the soak: `vr_ragbody_soak`, 20 tries a case; `door` on e1m1, `step`/`lean` in the mock headset).**
+
+- Found: shut in by a body in a doorway for 1.6 s, on the stairs, between two of them, under one getting up. Now, with no level way
+  left to him by the bodies and the level (8 ways, 4 units), those at him let him through until he is out of them (`letOut`,
+  `bodyLets`; his client is told by the same flag). So does one falling that has stopped him 0.25 s, and one getting up.
+- Found: hops of 8-19 units in a frame. Quake's unstick (0.1 s of way at once, for seams in the level) took him round the body: not
+  run when a body stopped the walk (`bodyMet`, `VR_RagBodyMet`).
+- Found, older than this: `SV_WalkMove`'s step trace was read unset by the wall friction after an all solid move (a crate wedged into
+  him): velocities over 11000 u/s. It starts empty now. Quake's unstick still hops him out of such a crate.
+- After: every way out in time, no throw. Worst seen: shut in for 4 frames (56 ms), once in some 60 tries with his back in a corner.
+  One back on its feet before a cornered player boxes him in as any monster does (with the bodies not met too): counted apart.
+- Mock headset, the head 45 cm into one at the wall, or 40 cm over it and 25 down: the view never moves faster than the head, nor
+  while the head is still. The box stops at the body and the head stops 8 units past it, as at a wall; stepping in off its middle he
+  slides round it, up to 4 units to the side.
+- Co-op at 100 ms, a second player crossing the same enemy, over 2 minutes: 37 corrections over 10 units (2 over 20, at most 29),
+  drawn eased over 0.1 s. Two causes: the enemy carried on at its shoved pace while it had braked (its pace now fades), and its first
+  record alone stopping him (now it needs two). After: at most 14.5 in 12 runs with one player.

@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "65caf81fd4e08978")
+#pragma detect_mismatch("qvr_tunables_table", "e44b677146005dd9")
 #endif
 
 namespace qvr
@@ -20,12 +20,12 @@ inline constexpr Tunable vr_quad_melee_damage{"vr_quad_melee_damage", "1.1", tun
 inline constexpr Tunable vr_quad_melee_range{"vr_quad_melee_range", "1", tunableValue("1")};
 inline constexpr Tunable vr_qc_scan_share{"vr_qc_scan_share", "1", tunableValue("1")};
 #else
-extern Tunable tunables[4013]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[4017]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_quad_glow = tunables[269];
 inline constexpr Tunable& vr_quad_glow_light = tunables[270];
-inline constexpr Tunable& vr_quad_melee_damage = tunables[1497];
-inline constexpr Tunable& vr_quad_melee_range = tunables[1498];
-inline constexpr Tunable& vr_qc_scan_share = tunables[1887];
+inline constexpr Tunable& vr_quad_melee_damage = tunables[1501];
+inline constexpr Tunable& vr_quad_melee_range = tunables[1502];
+inline constexpr Tunable& vr_qc_scan_share = tunables[1891];
 #endif
 
 } // namespace qvr

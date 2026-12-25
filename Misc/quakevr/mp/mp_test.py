@@ -10072,6 +10072,55 @@ CRATERGRIP_WALK_S = 3.0  # mp_cratergrip: the server's seconds a player has to w
 CRATERGRIP_CORR_MOST = 4.0  # mp_cratergrip: B's prediction corrections climbing out of a crater at most, units
 
 
+def predicted_off(lines):
+    """How far each place predicted for B's newest move was from where the server then had him for that move (vr_mp_watch 3's
+    mp_predict_corr lines; not a test's putting him back) -> sorted units."""
+    first, had = {}, {}
+    for l in lines:
+        m = re.search(r"mp_predict_corr: .* s=(\d+) seq=(\d+) .* now=(\S+) (\S+) \S+ sv=(\S+) (\S+) ", l)
+        if m:
+            first.setdefault(int(m[1]), (float(m[3]), float(m[4])))
+            had[int(m[2])] = (float(m[5]), float(m[6]))
+    off = [((x - had[k][0]) ** 2 + (y - had[k][1]) ** 2) ** 0.5 for k, (x, y) in first.items() if k in had]
+    return sorted(d for d in off if d < 100.0)
+
+
+def ragbody(s, lag=50.0, b_set="", rounds=3, both=False):
+    """mp_ragbody (flatshove): a dedicated server, B (flat, `lag` ms behind each way) its first player: vr_ragbody_test's
+    grunt, ogre, knight and zombie, each shoved as he runs into them and on (his forward held here). He never goes through
+    one, and his prediction meets their bodies (vr_netragdoll's bodyMetFlag): how far it had him from where the server did (4
+    units in the middle, 10 at the 90th of 100; without it 16 and 21). `both`: A walks into the same one from its other
+    side."""
+    srv, a, b, ea, eb = join(s, flat="AB", level="vrtesthall", lag=lag, a_second=True)
+    srv.cmd("notarget 1; god 1")
+    put_at(srv, a, ea, (-420.0, -420.0, 25.0), 90)
+    put_at(srv, b, eb, (0.0, -300.0, 25.0), 90)
+    b.cmd("centerview; vr_mp_watch 3" + ("; " + b_set if b_set else ""))
+    since, bsince, runs = srv.mark(), b.mark(), []
+    srv.cmd("vr_ragbody_test %d" % rounds)
+    for k in range(4 * rounds):
+        srv.wait(r"ragbody_test: (run %d\b|\d+ passed)" % k, 30, since, "run %d" % k)
+        if both:
+            a.cmd("setpos 100 -165 25 0 180 0; noclip; +forward")
+        b.cmd("vr_mp_predict_report reset; +forward")
+        srv.wait(r"ragbody_test: (trial %d |\d+ passed)" % k, 30, since, "its end")
+        at = b.mark()
+        b.cmd("vr_mp_predict_report; -forward")
+        if both:
+            a.cmd("-forward")
+        runs.append(fields(b.wait(r"mp_predict: ", 10, at, "B's prediction report")[1]))
+    _, line = srv.wait(r"ragbody_test: \d+ passed, \d+ failed", 60, since, "the shoves' verdict")
+    for l in srv.lines[since:]:
+        if re.search(r"ragbody_test: (trial|all|FAIL|grunt|ogre|knight|zombie)", l):
+            s.note(l.strip())
+    off = predicted_off(b.lines[bsince:]) or [999.0]
+    mid, most = off[len(off) // 2], off[int(0.9 * len(off))]
+    s.note("prediction (on=%s): corr_max of each run %s" % (runs[0]["on"], " ".join(f["corr_max"] for f in runs)))
+    s.check("he is never through or in one that is up, nor thrown or held: %s" % line.strip(), " 0 failed" in line)
+    s.check("B's prediction meets them as the server does: %.1f units off in the middle of %d moves (8), %.1f at the 90th of "
+            "100 (14)" % (mid, len(off), most), mid <= 8.0 and most <= 14.0)
+
+
 def cratergrip(s):
     """cratergrip (slopegrip): a listen host A blasts three holes in vrdestruct's ground (a rocket's, a grenade's, a
     stick of dynamite's); remote B, put in each, walks out 4 ways by the stick alone, and his prediction climbs the
@@ -17276,6 +17325,9 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
             doormodels(s)
         elif test == "mp_geomodobsidian":
             geomodobsidian(s)
+        elif test == "mp_ragbody":
+            ragbody(s, b_set=os.environ.get("QVR_RAGBODY_B", ""), rounds=int(os.environ.get("QVR_RAGBODY_ROUNDS", "3")),
+                    both="QVR_RAGBODY_BOTH" in os.environ)
         elif test == "mp_cratergrip":
             cratergrip(s)
         elif test == "mp_geomodents":
@@ -17474,6 +17526,7 @@ SUITE = [
     ("mp_geomodslow", ()),
     ("mp_geomodroom", ()),
     ("mp_cratergrip", ()),
+    ("mp_ragbody", ()),
     ("mp_geomodents", ()),
     ("mp_geomodjoin", ()),
     ("mp_drill", ()),

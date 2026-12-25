@@ -20,6 +20,7 @@
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/Exp.hpp"
 #include "Zancle/Math/Sin.hpp"
+#include "vr_netragdoll.hpp"
 #include "vr_netmove_client.hpp"
 #include "vr_geomod.hpp"
 #include "vr_geomod_net.hpp"
@@ -400,6 +401,11 @@ struct ClientBody final : pmove::Body
         if (climbrope::clientSolidTrace(start, mins, maxs, end, best))
         {
             hit = 0;
+        }
+        if (netrag::clientBodyTrace(ctx, moveTime, start, mins, maxs, end, best)) // (a staggering enemy's body: flatshove)
+        {
+            hit     = 0;
+            bodyMet = true;
         }
         traceLog.logTrace("box", start, end, best);
         return best;

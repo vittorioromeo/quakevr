@@ -34,6 +34,7 @@
 #include "vr_b3glm.hpp"
 #include "vr_geom.hpp"
 #include "vr_convex.hpp"
+#include "vr_ragbody.hpp"
 #include "vr_jobs.hpp"
 #include "cvars/vr_cvars_box3d.hpp"
 #include "cvars/vr_cvars_debug.hpp"
@@ -537,6 +538,12 @@ struct RagdollBodies
     // Each part's squeeze between a brush entity and the level (vr_box3d_crush.cpp): s it has held so far; negative,
     // its crush handed to the QC, s left before it counts again.
     za::Array<float, ragdoll::maxBones> crushFor{};
+    // Its body in a player's way (vr_box3d_ragbody.cpp): fitted to its rig once, placed as of World::steps `bodyStep`.
+    qvr::ragbody::Fit   bodyFit{};
+    qvr::ragbody::Shape bodyShape{};
+    int                 bodyStep{-1};
+    za::U32             bodyLets{0}; // the players (a bit a client) it lets through until they are out of it (letOut)
+    float               bodyPressed{0.f}; // s a player has been stopped by it as it falls
 };
 
 // A knocked-down monster getting up ("Knockdowns"): its ragdoll's last pose blended into its animation as it plays.
@@ -1930,6 +1937,12 @@ void               beforeStanding();
 [[nodiscard]] bool solidProp(int num);
 void               nudgeWalkedRagdolls(float dt);
 void               shoveBumped(float dt);
+[[nodiscard]] bool ragBodyBump(int num); // a living ragdoll, which a player's walk meets (vr_box3d_ragbody.cpp)
+void               walkIntoRagdolls(float dt);
+void               ragBodyTestFrame(float dt); // vr_ragbody_test (vr_box3d_ragbodytest.cpp)
+void               ragBodyTest_f();
+void               ragBodySoakFrame(float dt); // vr_ragbody_soak (the same file)
+void               ragBodySoak_f();
 void               unstickProps();
 void               pressStanding(float dt);
 void               rideStanding();
