@@ -662,9 +662,14 @@ static void carryParts(Limb& l, edict_t* ent, b3BodyId base, bool loose)
     grip::Place now;
     const bool  inHand = !loose && grip::serverPlace(l.num, now);
     const auto  rot    = inHand ? glm::normalize(glm::quat_cast(now.rot)) : l.handRot;
-    const bool  laid   = inHand && (!l.inHand || glm::distance(now.pos, l.handPos) > 0.2f ||
-                                    za::fabs(glm::dot(rot, l.handRot)) < 0.9998f); // (2 degrees)
-    l.inHand           = inHand;
+    // (Kept as the other hand let go, it comes onto this one as that moves: carried there, its joints free.)
+    glm::vec3  slackPos;
+    glm::quat  slackTurn;
+    const bool slack = l.inHand && inHand && grip::handSlack(l.num, slackPos, slackTurn);
+    const bool laid  = inHand && !slack &&
+                       (!l.inHand || glm::distance(now.pos, l.handPos) > 0.2f ||
+                        za::fabs(glm::dot(rot, l.handRot)) < 0.9998f); // (2 degrees)
+    l.inHand         = inHand;
     if (!inHand)
     {
         return;

@@ -750,6 +750,18 @@ Round 3 (branch agent/griplimb, 2026-12-25), the limbs of (a) to (d) and (f), an
   (a limb still on a living one, a flat player): 4.5 cm off, as before. The palm alone is up to 4.2 cm off in a few holds, the
   fingers on it (worst: enforcer #17, death knight #11 and #10, grunt #17). His pass from hand to hand was not replayed as a whole
   (the limb lies elsewhere in the first hand now, so his other hand reaches past it): each of his holds was, by its place.
+- **The first of two hands lets go of a limb**: gripprops's rule (below: what one hand keeps stays where it is) left jointed limbs out, as the
+  entity goes over to the other hand's part then; that part was put at the controller at once (enforcer: 8.3 cm in a frame, the wrist
+  6.7). Now the rule takes that part's own pose and grip (`carry2h::keep`), and its other parts are carried
+  with it as it comes onto the hand, not put there (`carryParts`). `grip_motion_test.py`, the lineup's five kinds at seeds 1427, 2903 and
+  611, 8 grabs each: 0.0 cm in a frame at either let-go, the wrist 0.6 at most. The hand then moved 40 cm at 1 cm a frame (enforcer,
+  zombie, grunt, 6 grabs each): the limb 1.4 cm in a frame at most, and the wrist back on its controller at the end.
+- **OPEN**: as the second hand JOINS a limb, its wrist goes 2.5 to 10.7 cm in the first frame in some grabs, so that test fails 5 of its
+  15 there (grunt at two seeds, zombie, death knight at two); the enforcer and the knight at seed 2903 fail by the take, 2.1 cm in a
+  frame of an eased 30 cm (2.0 allowed). The joins looked at frame by frame (zombie, death knight) were the first of their grab,
+  before any hand had let go. It looks like the empty hand's own push out of the thing (`vr_hand_collide_props_keep_out`, taken over by
+  `takePropPush`) coming in that very frame: in another grab the same push came at once, 4.3 cm, six frames before the join. Why it
+  falls on the join's frame in the others, the hand having stood there for three, was not found.
 
 - **Fixed: a torn arm in the main hand hit nothing** (was (e); `limbjobs_test.py strike`, `strikestiff`). The seat only showed it: the arm
   lies elsewhere in the hand, so it now met the grunt one frame before the fist did and burst on him (6.4 m/s, 1.29 of its burst speed),
