@@ -102,10 +102,21 @@ bool drawnBox(int num, glm::vec3& lo, glm::vec3& hi);
 // none, or one that bends (a jointed limb: its box is not where it is).
 [[nodiscard]] int heldBox(int hand, glm::vec3& centre, glm::mat3& axes, glm::vec3& half);
 
+// Stable inputs to the held outline, independent of the entity's world pose.
+struct DrawnAs
+{
+    const qmodel_t* model{nullptr};
+    glm::vec3       scale{0.f}, scaleOrigin{0.f}, offset{0.f};
+    float           size{1.f};
+    int             frame{0};
+    bool operator==(const DrawnAs&) const = default;
+};
+[[nodiscard]] bool drawnAs(int num, DrawnAs& out);
+
 // The same thing's outermost points (at most 26: one each way out; a brush model's box's corners), in its axes relative
-// to its origin; an alias model's in its first pose (a jointed limb's straight). False: as drawnBox.
+// to its origin; an alias model's in its first pose (a jointed limb's straight).
 // `held`: those of the part of a jointed limb that is the entity, in the hand; else the same.
-bool outerPoints(int num, za::Vector<glm::vec3>& out, za::Vector<glm::vec3>& held);
+void outerPoints(const DrawnAs& d, za::Vector<glm::vec3>& out, za::Vector<glm::vec3>& held);
 bool outerPoints(const qmodel_t*        model,
                  const glm::vec3&       scale,
                  const glm::vec3&       scaleOrigin,

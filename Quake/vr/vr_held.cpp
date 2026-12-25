@@ -127,17 +127,6 @@ float roundPortEase(const hands::State& s, int roundHand)
     return geom::smoothstep(near, near * 2.f + 2.f, glm::distance(ref, s.loadPort[1 - roundHand]));
 }
 
-namespace
-{
-// What client entity `num` is drawn with: its model and the networked scale and offset, `size` Ironwail's scale.
-struct DrawnAs
-{
-    const qmodel_t* model{nullptr};
-    glm::vec3       scale{0.f}, scaleOrigin{0.f}, offset{0.f};
-    float           size{1.f};
-    int             frame{0};
-};
-
 bool drawnAs(int num, DrawnAs& out)
 {
     const entity_t& e = cl_entities[num];
@@ -156,7 +145,6 @@ bool drawnAs(int num, DrawnAs& out)
     out.frame = e.frame;
     return true;
 }
-} // namespace
 
 bool drawnBox(int num, glm::vec3& lo, glm::vec3& hi)
 {
@@ -1598,16 +1586,11 @@ void traceEntityImpl(int num)
     hs().traceEnt = num;
 }
 
-bool outerPoints(int num, za::Vector<glm::vec3>& out, za::Vector<glm::vec3>& held)
+void outerPoints(const DrawnAs& d, za::Vector<glm::vec3>& out, za::Vector<glm::vec3>& held)
 {
-    DrawnAs   d;
     glm::vec3 lo, hi;
     out.clear();
     held.clear();
-    if (!drawnAs(num, d))
-    {
-        return false;
-    }
     if (!outerPoints(d.model, d.scale, d.scaleOrigin, d.offset, out))
     {
         modelBox(d.model, d.scale, d.scaleOrigin, d.offset, lo, hi);
@@ -1627,7 +1610,6 @@ bool outerPoints(int num, za::Vector<glm::vec3>& out, za::Vector<glm::vec3>& hel
             p *= d.size;
         }
     }
-    return true;
 }
 
 int placeInHand(int hand, glm::vec3& origin, glm::mat3& axes, bool& bothHands, glm::vec3& otherHand)

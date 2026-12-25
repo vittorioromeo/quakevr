@@ -4,6 +4,7 @@
 
 #pragma once
 
+#include "vr_held.hpp"
 #include <glm/mat3x3.hpp>
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
@@ -15,8 +16,19 @@ namespace qvr::flatbulk
 
 [[nodiscard]] glm::vec2 viewLens();
 
+struct Settings
+{
+    glm::vec3 guard, wanted;
+    float guardPitch, pitch, yaw, share, reach;
+    bool operator==(const Settings&) const = default;
+};
+[[nodiscard]] Settings settings();
+
 struct Fit
 {
+    held::DrawnAs shape{};
+    Settings      options{};
+    glm::vec3     shoulder{0.f};
     int       ent{0};      // what it is of; 0: none
     bool      on{false};   // the thing is in the way in the guard: the hand goes to `at`, `axes`
     glm::vec3 origin{0.f}; // its place in the hand it was worked out for (held::placeInHand)
@@ -28,7 +40,7 @@ struct Fit
 
 // (`outer` and `held` below: at most 26 points each.)
 // Whether `fit` still is of thing `ent`, held so, seen through `lens`.
-[[nodiscard]] bool fits(const Fit& fit, int ent, const glm::vec3& origin, const glm::mat3& turn, const glm::vec2& lens);
+[[nodiscard]] bool fits(const Fit& fit, int ent, const glm::vec3& origin, const glm::mat3& turn, const glm::vec2& lens, const held::DrawnAs& shape, const Settings& options, const glm::vec3& shoulder);
 
 // `fit` worked out anew: its ent, origin, turn and lens set by the caller. `outer`: the thing's outermost points in its
 // own axes, `held` those of the part of it that is in the hand (a jointed limb's: the rest may hang down out of the
@@ -36,8 +48,6 @@ struct Fit
 void solve(Fit&                         fit,
            const za::Vector<glm::vec3>& outer,
            const za::Vector<glm::vec3>& held,
-           const glm::vec3&             shoulder,
-           float                        span,
            float                        side);
 
 } // namespace qvr::flatbulk

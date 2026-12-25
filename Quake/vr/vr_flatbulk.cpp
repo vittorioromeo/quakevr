@@ -280,22 +280,33 @@ glm::vec2 viewLens()
     return {za::tan(glm::radians(r_refdef.fov_x) * 0.5f), za::tan(glm::radians(r_refdef.fov_y) * 0.5f)};
 }
 
-bool fits(const Fit& fit, int ent, const glm::vec3& origin, const glm::mat3& turn, const glm::vec2& lens)
+Settings settings()
 {
-    return fit.ent == ent && glm::distance(fit.origin, origin) < 0.25f && glm::dot(fit.turn[0], turn[0]) > 0.9995f &&
+    using flatplay::poseNum;
+    return {{poseNum(vr_flat_guard_fwd), poseNum(vr_flat_guard_out), poseNum(vr_flat_guard_down)},
+            {vr_flat_bulk_fwd.value, vr_flat_bulk_out.value, vr_flat_bulk_down.value},
+            poseNum(vr_flat_guard_pitch), vr_flat_bulk_pitch.value, vr_flat_bulk_yaw.value,
+            vr_flat_bulk_share.value, flatplay::armReach()};
+}
+
+bool fits(const Fit& fit, int ent, const glm::vec3& origin, const glm::mat3& turn, const glm::vec2& lens,
+          const held::DrawnAs& shape, const Settings& options, const glm::vec3& shoulder)
+{
+    return fit.ent == ent && fit.shape == shape && fit.options == options &&
+           glm::distance(fit.shoulder, shoulder) < 0.25f && glm::distance(fit.origin, origin) < 0.25f && glm::dot(fit.turn[0], turn[0]) > 0.9995f &&
            glm::dot(fit.turn[2], turn[2]) > 0.9995f && glm::distance(fit.lens, lens) < 0.01f;
 }
 
 void solve(Fit&                         fit,
            const za::Vector<glm::vec3>& outer,
            const za::Vector<glm::vec3>& held,
-           const glm::vec3&             shoulder,
-           float                        span,
            float                        side)
 {
     QVR_TRACY_SCOPE(tracyScope, "flat: a big held thing's place");
-    using flatplay::poseNum;
-    const float most  = za::clamp(vr_flat_bulk_share.value, 5.f, 100.f) * 0.01f;
+    const Settings& opt = fit.options;
+    const glm::vec3 shoulder = fit.shoulder;
+    const float span = opt.reach;
+    const float most  = za::clamp(opt.share, 5.f, 100.f) * 0.01f;
     const auto  place = [&](float fwd, float out, float down) { return glm::vec3{fwd, -side * out, -down} * span; };
 
     bool loose = outer.size() != held.size();
@@ -306,11 +317,9 @@ void solve(Fit&                         fit,
 
     // In the fist's guard, as any prop: small enough, it stays there.
     const Points whole = inHand(fit, outer);
-    const Shape  guard = outlineOf(turnedBy(turned(poseNum(vr_flat_guard_pitch), 0.f), whole),
+    const Shape  guard = outlineOf(turnedBy(turned(opt.guardPitch, 0.f), whole),
                                    fit.lens,
-                                   shoulder + place(poseNum(vr_flat_guard_fwd),
-                                                    poseNum(vr_flat_guard_out),
-                                                    poseNum(vr_flat_guard_down)));
+                                   shoulder + place(opt.guard.x, opt.guard.y, opt.guard.z));
     fit.on             = shareOf(guard, middleOf) > 0.002f || shareOf(guard) > most * 0.4f;
     if (!fit.on)
     {
@@ -319,8 +328,8 @@ void solve(Fit&                         fit,
 
     // Else the place and turn nearest the wanted one that leave the middle free and cover little: the nearer first, so
     // the far ones are never measured.
-    const glm::vec3 wanted{vr_flat_bulk_fwd.value, vr_flat_bulk_out.value, vr_flat_bulk_down.value};
-    const float     pitch0 = vr_flat_bulk_pitch.value, yaw0 = vr_flat_bulk_yaw.value;
+    const glm::vec3 wanted = opt.wanted;
+    const float     pitch0 = opt.pitch, yaw0 = opt.yaw;
     struct Try
     {
         float     off; // how far from the wanted one
