@@ -1365,3 +1365,30 @@ Without a press nothing is added; a key takes 6 bytes or so a packet for a round
 `mp_test.py presses` (new, in the suite; `mp_proxy.py` drops the packet with the press and the next ones): gaps of 3, 5 and 10, two presses in one
 gap, the kick key, a tap of jump, the level change and the reconnect both ways. With 20 packets lost around each of 8 presses: 0 done before,
 8 after. `netcmds` now wants all 40 of its impulses at 10% loss.
+
+### The body's sway goes up once (the author, 2026-12-22)
+
+A walking headset player's packet was mostly his gear: as the body sways, each holstered gun, each sheath, each holster's point and the pouches
+got a new place in every move (some 85 of 117 bytes, the delta's masks included). A copy didn't use most of it: it hangs the guns and sheaths on
+its own body, from the owner's calibration (`solveBotGear`). So those places aren't sent any more. The six holsters' points still go (the server
+takes a holster's place from them), side by side in the delta, as do the pouches and the wrist's gadget.
+
+- **A flat-screen player's hip sheaths** are still sent: they ride his thighs, which the calibration can't tell (`VrDrawnGear::placed`).
+- **A copy without a body** (his body mode 0, or a hand not drawn) hangs them at the holsters' points as sent.
+- What the server sends the other players keeps its layout, so old demos read as before.
+- `vr_mp_holsters_on_body` and its Debug row are gone: with 0 there would be no places to draw them at.
+
+| | before | after |
+|---|---|---|
+| B's upload at 10% loss, walking forth and back 8 s (`mp_loss`), B/s | 10,008 to 10,440 (3 runs) | 6,696 to 7,992 (7 runs) |
+| Worn weapon at A against B's own (`cosmetics`), units | 0.23 | 0.23 |
+| ... with B's body mode 0 | 0.23 | 0.20 |
+| Headset player's guns and sheaths, standing (`holstersync`), m of the body | 0.041 and 0.002 | 0.041 and 0.002 |
+| ... walking (`holstersway`, two clients' samples a moment apart), m | 0.063 to 0.084 | 0.044 to 0.103 |
+| Flat-screen player walking, his hip pieces' median, m (chest 0.002) | 0.045 to 0.069 | 0.048 to 0.077 |
+
+The walking rows are the owner's own hip gear swinging on his drawn hips (known: `holstersway`'s text); the copy's pieces stay within 5 mm on
+its hips on both builds. `holstersway` allows 10 cm and went 3 mm over it once in three runs.
+
+`mp_loss` took B's rate from one second (74 packets), a part of it at a wall: 9.6 to 12.2 KB/s from run to run on one build. It now takes 8 s of
+walking forth and back. The 13 to 16 KB/s noted on 2026-12-22 did not come back on today's build before the change.

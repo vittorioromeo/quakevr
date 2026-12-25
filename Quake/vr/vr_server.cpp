@@ -3759,7 +3759,15 @@ void writeAvatars()
         const VrBodyPose& wroteBody = m ? m->move.body : body; // (the yaw as the client reads it back: writeBodyPose)
         const float       wroteYaw  = wroteBody.valid ? wroteBody.yaw : 0.f;
         const VrDrawnHolsters botHolsters = bot ? botHolstered(ent) : noHolsters;
-        writeDrawnHolsters(&tmp, m ? m->move.holsters : botHolsters, origin, false, wroteYaw);
+        // (78) Each gun, and each sheath whose place isn't sent, at its holster's point, turned as the body: where a
+        // copy without a body draws it from (mpavatar's wearHolsters).
+        VrDrawnHolsters worn = m ? m->move.holsters : botHolsters;
+        for (int h = 0; m && h < VrDrawnHolsters::count; h++)
+        {
+            worn.origin[h] = worn.at[h];
+            worn.angles[h] = glm::vec3{0.f, wroteYaw, 0.f};
+        }
+        writeDrawnHolsters(&tmp, worn, origin, false, wroteYaw);
         const int gearBits = mpavatar::gearByte(ent);
         MSG_WriteByte(&tmp, gearBits); // (the armour he wears: his pauldrons' colour; his slide, his force grab)
         // (his guns as the server has them, and his torch as he drew it: wpnsync)
@@ -3771,6 +3779,14 @@ void writeAvatars()
         if (m)
         {
             gear = m->move.gear;
+            for (int h = 0; h < VrDrawnHolsters::count; h++)
+            {
+                if (!VrDrawnGear::placed(h, (m->move.vrBits0 & protocol::moveFlatplayBit) != 0))
+                {
+                    gear.origin[h] = m->move.holsters.at[h];
+                    gear.angles[h] = glm::vec3{0.f, wroteYaw, 0.f};
+                }
+            }
             // (what his ammo pouch holds, the server's word: your STAT_QVR_POUCHKIND and _POUCHCOUNT's fields, syncfix2)
             gear.pouchKind = static_cast<za::U8>(
                 za::clamp(static_cast<int>(fieldFloatOr(ent, f.vr_pouch_kind, 0.f)), 0, 255));

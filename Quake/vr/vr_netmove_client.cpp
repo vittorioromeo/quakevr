@@ -433,10 +433,9 @@ void selftest_f()
     check(ZA_MEMCMP(t.q.v, t.q2.v, sizeof(t.q.v)) == 0 &&
               glm::distance(move.hands[0].throwPos, t.back.vr.hands[0].throwPos) < 0.02f &&
               glm::distance(move.magBox[0][0], t.back.vr.magBox[0][0]) < 0.02f &&
-              glm::distance(move.ammoPouch[0], t.back.vr.ammoPouch[0]) < 0.02f &&
-              t.back.vr.magBox[1][0] == glm::vec3{0.f} && glm::distance(h.origin[0], t.back.vr.holsters.origin[0]) < 0.12f &&
-              glm::distance(h.angles[0], t.back.vr.holsters.angles[0]) < 0.08f,
-          "relative throw, box, sub-quantum axis and rotated holster survive a move round trip");
+              glm::distance(move.ammoPouch[0], t.back.vr.ammoPouch[0]) < 0.02f && t.back.vr.magBox[1][0] == glm::vec3{0.f} &&
+              glm::distance(h.at[0], t.back.vr.holsters.at[0]) < 0.12f && t.back.vr.holsters.model[0] == h.model[0],
+          "relative throw, box, sub-quantum axis and a holster's point and gun survive a move round trip");
     // A quarter turn in place must leave the entire avatar holster payload unchanged.
     sizebuf_t avatar{};
     avatar.data    = t.data;

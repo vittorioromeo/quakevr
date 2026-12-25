@@ -5452,6 +5452,19 @@ def cosmetics_b6b(s, srv, a, b, ea, eb):
     s.metric("holster_off", dist(own["at"], at_a["at"]))
     s.check("A draws B's holstered shotgun where B drew it (within %g units)" % HOLSTER_UNITS, True, "%s %.2f off, after %d "
             "reports" % (at_a["model"], dist(own["at"], at_a["at"]), n))
+    # (coopsync) Without a body (body mode 0: his player model at A) A has no belt to hang it on: at the holster's point.
+    b.cmd("vr_body_mode 0")
+
+    def no_body(lines):
+        cal = [l for l in lines[0] if l.startswith("mp_body: ent=%d " % eb)]
+        return not cal and holstered(lines)
+
+    (la0, lb0, _), n = reports_until(s, [a, b, srv], no_body, "A draws B's holstered shotgun, B's body mode 0")
+    own0, at_a0 = holsters_of(lb0, "mp_holster_own")[(eb, HOLSTER_SLOT)], holsters_of(la0, "mp_holster")[(eb, HOLSTER_SLOT)]
+    s.metric("holster_off_nobody", dist(own0["at"], at_a0["at"]))
+    s.check("B's body mode 0: the same (within %g units)" % HOLSTER_UNITS, True,
+            "%.2f off, after %d reports" % (dist(own0["at"], at_a0["at"]), n))
+    b.cmd("vr_body_mode 3")
     point, sv = holsters_of(lb, "mp_holster_point_own").get((eb, HOLSTER_SLOT)), holsters_of(ls, "mp_holster_sv").get(
         (eb, HOLSTER_SLOT))
     off = dist(point["at"], sv["at"]) if point and sv else float("inf")
@@ -12440,6 +12453,9 @@ def loss_trace(s, a, b, ea, lerp, label):
     return body_j, hand_j, rough, fps
 
 
+LOSS_LEGS = 8  # mp_loss: B's walk forth and back for his link's rate, seconds
+
+
 def lossy(s):
     """MP_PLAN B7: B's link loses 10% of the game packets each way. B's moves still reach the server (each packet
     repeats the moves after the one it acknowledged: the server runs nearly all of them); B's copy of A, walking in a
@@ -12467,6 +12483,12 @@ def lossy(s):
     rough_tries = [on[2]]
     while rough_tries[-1] > SMOOTH_MOST and len(rough_tries) < 3:
         rough_tries.append(loss_trace(s, a, b, ea, 1, "lerp on, again (smoothness)")[2])
+    # (coopsync) B's link over LOSS_LEGS legs of a second, forth and back: over the traces alone it was one second, B at a
+    # wall for a part of it, 9.6 to 12.2 KB/s from run to run on one build.
+    start = proxy.snapshot()
+    for leg in range(LOSS_LEGS):
+        b.cmd("vr_mock_stick off 0 %d" % (-1 if leg % 2 == 0 else 1))
+        time.sleep(1.0)
     w = proxy.window(start, proxy.snapshot())
     a.cmd("vr_mock_stick off 0 0; vr_mock_stick main 0 0")
     b.cmd("vr_mock_stick off 0 0")

@@ -51,7 +51,8 @@ extern "C"
 #define QVR_NET_VERSION \
     78 // (78: coopsync: where an armed humanoid's head looks at the end of its QVR_SVC_ARMPOSE, and a worn tank's or
        // backpack's place on its wearer's chest bone in its update (U_QVR_HOSE); a player's
-       // presses in QVR_CLC_MOVES until they are acknowledged, no more with their move; 77: host-services: what a
+       // presses in QVR_CLC_MOVES until they are acknowledged, no more with their move; the holstered guns' and
+       // sheaths' places no more in them (VrDrawnGear::placed); 77: host-services: what a
        // remote client asks for, QVR_SVC_TOOLCATALOG, PORTALS, FLAIL, BOARDS, PERMANENT, LADDERS and SKEWER_LOAD (75 to
        // 81) with their requests (vr_portal_replica, vr_ladder_replica, vr_map_labels, vr_flail_view, vr_skewer_load,
        // vr_toolact armed); new bits in old messages: the owner's corpse in QVR_SVC_RAGPOSE, his cheats, shove and
