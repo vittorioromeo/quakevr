@@ -1299,5 +1299,7 @@ screen's two ways the same to 0.3 cm but for scraps that differ from run to run.
 frame (2.3 cm at most) of both crates at five distances. `carry/grip_scan_test.py` (30 grabs, seed 1427) 13/0, every head and the crate grab
 for grab the same. `vr_grip_contacts` prints each arm's gap too.
 
+**Cost**: a catch's seats, once as it is caught (PC, Release, 41 things): median 0.28 -> 0.71 ms, the most 1.2 -> 2.4 ms; not measured on a Quest.
+
 **Left**: when the other hand is pulled off a large crate, the hand that keeps it is drawn 4 to 8 cm off it until it moves (its slack,
 "gripmodel"'s design; the same before). The slid hand's thumb is not fitted by itself.
