@@ -355,7 +355,7 @@ bool agfeet::plant(int ent, const Leg (&pose)[2], const Place& at, bool loose, T
             {
                 st->look.why[i] = agfeet::Why::Pose;
                 // (up first, then to its pose's place: it stood elsewhere)
-                const float up = floating ? 1.f : za::clamp(2.f * f.lift / clear - 0.6f, 0.f, 1.f);
+                const float up = floating ? 1.f : za::clamp(2.f * (f.high + f.lift) / clear - 0.6f, 0.f, 1.f);
                 // (... to its own side of where the other one is or comes down)
                 const glm::vec2 to = floating ? want[i] : want[i] + aside(want[i], other.step >= 0.f ? other.to : other.at);
                 f.at += (to - f.at) * ((1.f - keep) * up);
@@ -491,7 +491,8 @@ bool agfeet::plant(int ent, const Leg (&pose)[2], const Place& at, bool loose, T
         const glm::vec2 turn  = turned(flatOf(way), by);
         const glm::vec2 back  = turned(flatOf(pose[i].ankle - pose[i].sole), by); // (its ankle from its sole)
         glm::vec3       flat{local.x + back.x, local.y + back.y, pose[i].ankle.z - f.down + f.lift};
-        const float     under = za::min(tooHigh(pose[i], flat), za::max(f.high + f.lift, 0.f));
+        const float under = za::min(tooHigh(pose[i], flat),
+                                    za::max(f.high + f.lift - (st->look.why[i] == agfeet::Why::Pose ? flightHigh : 0.f), 0.f));
         flat.z -= under;
         glm::vec3  ankle = flat, drawn{0.f};
         const bool in    = withinReach(pose[i], ankle);

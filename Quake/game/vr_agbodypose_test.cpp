@@ -8,7 +8,8 @@
 //   307 backslip ("The fuel/gas tanks [...] seem to lag behind/forward a bit as the humanoids move/rotate"): its tank and
 //       its backpack in its chest bone's own space, as drawn: how far they move there while it walks, turns, staggers.
 //   308 footslide ("they still move a little bit towards the player, which makes it look like they're skating"): the speed
-//       of its feet while they are on the floor, firing, turning on the spot, shoved; how often each is lifted.
+//       of its feet while they are on the floor, firing, turning on the spot, shoved, going round you, running; how often
+//       each is lifted; whether they cross; how long neither is on the floor (agfeet3).
 //       Drawn (run.sh -Draw): a monster's place between the server's steps moves on only as it is drawn.
 // cvar scratch1: one kind alone (its number + 1). scratch2: one loadout alone (+ 1). scratch3: 308 traces every frame.
 // scratch4: 308 does one act alone (+ 1; kFootActs).
@@ -126,7 +127,8 @@ constexpr float kStateLeast = 1.0f; // foot seconds on the floor a state is judg
 constexpr float kRunLeast = 1.0f; // ... seconds of walking or running,
 constexpr float kStoodLeast = 0.15f; // ... a foot down for at least this share of them (the frames' own: 0.25 and more; one that floats, 0.05)
 constexpr float kHeelUp = 4.5f; // units over the floor the middle of a foot that stands on its toes is at most
-constexpr float kFlightMost = 0.3f; // s neither foot may be on the floor at a time (its poses' own frames: up to 1.8)
+constexpr float kFlightMost = 0.4f; // s neither foot may be on the floor at a time (a run's 0.1 to 0.2; one that turns back 0.36)
+constexpr float kFlightHigh = 12.0f; // units the lower of the two may be up meanwhile (7 to 10; its poses' own: 9 to 17)
 constexpr float kCrossMost = 0.05f; // share of the time its feet may be crossed
 constexpr float kShinsNear = 3.0f; // units between the middles of two shins that go through each other
 constexpr float kReloadAt = 2.5f; // s into the firing it reloads, asked to
@@ -619,7 +621,7 @@ void ActEnd (QG_VIEW* G, bool feet)
 					            f.why[w] / f.whyDown[w]);
 			const float slide = f.slid / down;
 			const bool ok = slide <= (runs ? kSlideRun : kSlideMost) && (!runs || f.stood >= kStoodLeast * f.time) &&
-			                f.most <= kFlightMost && f.crossed <= kCrossMost * f.time;
+			                f.most <= kFlightMost && f.high <= kFlightHigh && f.crossed <= kCrossMost * f.time;
 			const bool judged = runs ? f.time >= kRunLeast : f.down >= kStateLeast;
 			Con_Printf (" a foot down %.0f%%%s\n",
 			            100.0f * f.stood / f.time,
