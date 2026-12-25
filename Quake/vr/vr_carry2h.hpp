@@ -67,6 +67,10 @@ struct Hold
 // has in record and solve).
 [[nodiscard]] Frame onGrip(const Hold& hold, const Frame& object, int hand);
 
+// The turn a hand is drawn at while both hold the thing: its grip's, `grip`, but no more than 40 degrees off its
+// controller's, `controller` (a hand's own twist the other doesn't share).
+[[nodiscard]] glm::quat drawnTurn(const glm::quat& grip, const glm::quat& controller);
+
 // A turn from angles (held::axesFromAngles's conventions) and back.
 [[nodiscard]] glm::quat fromAngles(const float* angles, bool brush);
 void                    toAngles(const glm::quat& q, float* out, bool brush);
