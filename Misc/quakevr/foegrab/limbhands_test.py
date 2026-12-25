@@ -35,7 +35,7 @@ SINK_THUMB = 4.5  # cm: ... where the thumb alone goes in (known: 3.4 under an e
 #                   ragged chest, flat-screen's grip)
 WRIST = 1.0     # cm: the wrist past the end of its forearm, at most
 CLOSED = 1.0    # the fingers' closure, at least, unless they all lie on it, or
-ONIT = 1.0      # cm: four fingertips this near it (a zombie's head is wide: 0.4 to 0.6 cm at a closure of 0.83)
+ONIT = 1.0      # cm: all four fingertips this near what is drawn, and the thumb's or the palm
 TWO = 2         # fingertips within TIP cm of the surface or more (a fist round a thin limb closes past it)
 TIP = 2.8  # (2.7: the little finger on a knight's sleeve)
 FIST = 2.9      # closed as far as this with the palm within ROUND cm: a whole fist round a limb thinner than its hollow (a
@@ -137,7 +137,7 @@ def good(name, flat, tag, hand, deep=SINK):
     palm, tips, closed, sink, wrist = f
     near = sum(abs(t) <= TIP for t in tips)
     carried = abs(palm) > GRIP and tag in ("tore", "torn", "loose")
-    TALLY.check(abs(palm) <= (CARRIED if carried else GRIP) and (near >= (CARRYTIPS if carried else TWO) or closed >= FIST and abs(palm) <= ROUND and sum(abs(t) <= FISTTIP for t in tips) >= 3) and (closed >= CLOSED or near == 5 or sum(abs(t) <= ONIT for t in tips) >= 4) and sink <= deep and 0.0 <= wrist <= WRIST,
+    TALLY.check(abs(palm) <= (CARRIED if carried else GRIP) and (near >= (CARRYTIPS if carried else TWO) or closed >= FIST and abs(palm) <= ROUND and sum(abs(t) <= FISTTIP for t in tips) >= 3) and (closed >= CLOSED or near == 5 or all(abs(t) <= ONIT for t in tips[1:]) and min(abs(tips[0]), abs(palm)) <= ONIT) and sink <= deep and 0.0 <= wrist <= WRIST,
                 f"{name}, {tag}, {hand} hand: palm {palm:.1f} cm off, fingertips {' '.join('%.1f' % t for t in tips)} ({near} on it), closed {closed:.2f}, "
                 f"{sink:.1f} cm in it, wrist {wrist:.2f} cm off its arm")
 
