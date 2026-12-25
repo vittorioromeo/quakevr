@@ -1622,8 +1622,9 @@ void PF_changeyaw (void)
 }
 /*
 QVR: the yaw this turn starts from. A think turns an armed humanoid or an ogre once (VR_TurnsOnce), by its yaw_speed, to the
-last way it is asked to: each turn starts where the think's first did. Others as ever. Quake turned it that far at every call, and a think has many: its chase turns it to each way it
-tries (SV_NewChaseDir), so one with others in its way spun 40 to 160 degrees in a think, there and back.
+last way it is asked to: each turn starts where the think's first did. Others as ever. Quake turned it that far at every
+call, and a think has many: its chase turns it to each way it tries (SV_NewChaseDir), so one with others in its way spun 40
+to 160 degrees in a think, there and back.
 */
 static float PF_TurnFrom (edict_t *ent, float current)
 {
