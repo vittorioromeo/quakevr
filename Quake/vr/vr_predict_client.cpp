@@ -48,6 +48,7 @@
 #include "cvars/vr_cvars_prone.hpp"
 #include "tunables/vr_tunables_misc_c.hpp"
 #include "vr_hull.hpp"
+#include "cvars/vr_cvars_hull.hpp"
 #include "vr_brushes.hpp"
 #include "vr_geom.hpp"
 #include "vr_netsnap.hpp"
@@ -394,9 +395,9 @@ struct ClientBody final : pmove::Body
                 best.startsolid = true;
             }
         }
-        // (ropes8d) The poles' boxes (QC vr_pole_solid: no model, never sent), from the poles as sent: his box as the
-        // server's moves meet boxes (hull::entBox: vr_hull_ent_width's default, vr_hull_width's; his crouched height).
-        const float half = (cp.hullWidth > 0.f ? cp.hullWidth : 32.f) * 0.5f;
+        // Both traces meet entities, using the same synchronized rule as VR_HullEntBox.
+        const float width = hull::entityWidth(cp.hullWidth, vr_hull_ent_width.value);
+        const float half = (width > 0.f ? width : 32.f) * 0.5f;
         const float mins[3]{-half, -half, -24.f}, maxs[3]{half, half, -24.f + (boxHeight > 0.f ? boxHeight : 56.f)};
         if (climbrope::clientSolidTrace(start, mins, maxs, end, best))
         {
