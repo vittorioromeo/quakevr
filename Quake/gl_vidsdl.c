@@ -1734,8 +1734,12 @@ void GL_BeginRendering (int *x, int *y, int *width, int *height)
 
 	VR_TracyBegin ("frame resources, palette, texture settings", 0); // QVR: (profiling builds)
 	GL_AcquireFrameResources ();
+	VR_TracyBegin ("palette table", 0); // QVR: (profiling builds)
 	GLPalette_UpdateLookupTable ();
+	VR_TracyEnd (); // QVR
+	VR_TracyBegin ("texture settings", 0); // QVR: (profiling builds)
 	TexMgr_ApplySettings ();
+	VR_TracyEnd (); // QVR
 	VR_FlatHdrFrame (); // QVR: flat-screen HDR output's choice for this frame and its float target (vr/vr_flathdr.cpp)
 	VR_TracyEnd (); // QVR
 

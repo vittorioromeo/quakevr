@@ -50,6 +50,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "cvar_type.h"
 #include "vr/vr_api_render.h"
 #include "vr/vr_gltexels.h"
+#include "vr/vr_tracy.h"
 // QVR END
 
 //johnfitz -- new cvars
@@ -1108,8 +1109,10 @@ void GL_AcquireFrameResources (void)
 	frameres_t *frame = &frameres[frameres_idx];
 	size_t i, num_garbage_bufs;
 
+	VR_TracyBegin ("frame resources: glWaitSync", 0); // QVR: (profiling builds)
 	if (prev_frame->fence)
 		GL_WaitSyncFunc (prev_frame->fence, 0, GL_TIMEOUT_IGNORED);
+	VR_TracyEnd (); // QVR
 
 	if (frame->fence)
 	{
@@ -1126,14 +1129,18 @@ void GL_AcquireFrameResources (void)
 			Sys_Error ("GL_AcquireFrameResources: wait failed (0x%04X)", glGetError ());
 		else if (result != GL_CONDITION_SATISFIED && result != GL_ALREADY_SIGNALED)
 			Sys_Error ("GL_AcquireFrameResources: sync failed (0x%04X)", result);
+		VR_TracyBegin ("frame resources: fence deleted", 0); // QVR: (profiling builds)
 		GL_DeleteSyncFunc (frame->fence);
+		VR_TracyEnd (); // QVR
 		frame->fence = NULL;
 	}
 
+	VR_TracyBegin ("frame resources: old buffers deleted", 0); // QVR: (profiling builds)
 	num_garbage_bufs = VEC_SIZE (frame->garbage);
 	for (i = 0; i < num_garbage_bufs; i++)
 		GL_DeleteBuffer (frame->garbage[i]);
 	VEC_CLEAR (frame->garbage);
+	VR_TracyEnd (); // QVR
 }
 
 /*
