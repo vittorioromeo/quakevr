@@ -1312,10 +1312,22 @@ of that is out again.
   2 to 4 units): one then steps out at once.
 - Between two bursts the game shows a run's frame for a moment while the body goes on; the legs are that frame's there too.
 
-Test 308 (`-Draw`): in a run's frames the leg bones as drawn must equal the frames' (`rig2::legsOff`), 0 may differ; in a stance a foot on
+Test 308 (`-Draw`): in a run's or a walk's frames (the walk's put on it by the test: an armed one fights in its run's alone) the leg bones as drawn must equal the frames' (`rig2::legsOff`), 0 may differ; in a stance a foot on
 the floor slides 6 units/s at most and the feet are crossed for 5% of the time at most, not counting the 0.25 s after a run's frame. Acts alone
-(`scratch4 n`): 6 only runs, 7 runs, fires near you and runs on, 8 fires and is moved towards you and then to its left. Repeatable with
+(`scratch4 n`): 6 only runs, 8 runs, fires near you and runs on, 9 fires and is moved towards you and then to its left. Repeatable with
 `sv_random_seed` set before the map. `vr_agcam_fixed 1`: the camera's yaw is the world's.
 
-Measured, all seven kinds: @@NUM@@
+Measured, all seven kinds, one run each (seed 7), the animation alone (`vr_agrunt_feet_step 0`) against this:
+
+| units/s a foot on the floor slides | animation alone | now |
+|---|---|---|
+| firing | 35 to 63 | 0.1 to 2.1 |
+| moved sideways at 60 in its aim | 50 to 78 | 0.5 to 1.4 |
+| aiming, turning, reloading | | 0 to 2.2 |
+
+Leg bones in a run's and a walk's frames: 0 of 6718 frames differ. Pictures of a running grunt and knight: 0 pixels differ (333 pictures).
+Within 0.1 s of a change between a run and a stance a foot goes at most 8 to 42 units in a frame against its body, by kind, as the
+animation alone does (the knight 31.5 to its 29.8; 99th percentile 4.7 to 8.0 against 4.7 to 6.9). `vr_agarms_pool_check`: 0 poses
+differ (fight48 flat, armed16 in the headset's view). Not timed: less work than before.
+
 Clips (original, 6e9be98c4b, this): `review/agfeet3/clips`.
