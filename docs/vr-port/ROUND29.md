@@ -540,7 +540,7 @@ Round 2 (2026-12-25), the second hand and the jointed limbs:
 - A ball at each holding hand, for the hanging parts to rest on, was tried: the readings were the same to the last digit. Not kept.
 - **OPEN**: `limbhands_test.py` 60 passed, 7 failed (66/1 before the limbs were jointed, 62/5 on limbsys alone; the seventh
   is seat 2's off hand on a held body, 4.5 cm off). (a) A torn enforcer's arm: well held as it is torn (1.7 cm in), 6.4 cm in 0.4 s later
-  with nothing moved: its forearm swings into the fingers. (b) A torn grunt's arm: two fingertips on it of the three asked.
+  with the hand still. Its forearm swinging into the fingers is a guess, not proved. (b) A torn grunt's arm: two fingertips on it of the three asked.
   (c) A zombie's head: held, four fingertips on it, the fingers closed 0.83 of the 1.0 asked. (d) In the scan (10 grabs each):
   a dog's limb floats 4.2 cm in one, a wizard's and an enforcer's have fingers in them in 21 to 28%. So the limbs are still
   measured there, not judged.
