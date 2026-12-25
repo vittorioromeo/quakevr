@@ -13,7 +13,7 @@ Section 9 says what was not read. Readback sites in play: MAP_VR_PASSES.md secti
 | Tolerance | Calibrated on a second implementation we have: desktop GL against the ES profile, 136 pictures of 33 like-for-like scenes: at most 0.38% over 8/255, 0.13% with one pixel of slack, PSNR at least 44.6. Limits set: 0.2% with slack, PSNR 38 |
 | Speed | `bench.sh` + `ab_trees.py` do it but know no renderer: they need a variant option (section 5). No GL baseline taken now (other work on the PC) |
 | Validation layer | Works by environment variables alone, checked with `vulkaninfoSDK` (section 6) |
-| lavapipe | Installed in WSL (`vulkan-swrast` 26.2.5); the validation layers are not (section 6.4) |
+| lavapipe | Installed in WSL (`vulkan-swrast` 26.2.5), with the validation layer 1.4.363 (section 6.4) |
 
 ## 2. The test machinery and what it assumes of GL
 
@@ -96,7 +96,7 @@ already runs on lavapipe there, so **XR_KHR_vulkan_enable2 can be tested without
 
 | Script | What | For Vulkan |
 |---|---|---|
-| `KIT/quest_build.sh [ref]` | tree perf4, PC build + `Android/release_apk.sh build`; exit 4: perf4 dirty | manifest: `android.hardware.vulkan.version`; the validation layer's arm64 .so in a debug APK's `lib/arm64-v8a` (not on this PC: MAP_PLATFORM.md) |
+| `KIT/quest_build.sh [ref]` | tree perf4, PC build + `Android/release_apk.sh build`; exit 4: perf4 dirty | manifest: `android.hardware.vulkan.version`; the validation layer's arm64 .so in a debug APK's `lib/arm64-v8a` (`F:/QuakeVRDev/vulkan-validation-android/1.4.370.0/android-binaries-1.4.370.0/arm64-v8a/libVkLayer_khronos_validation.so`, 27 MB; not tried on the headset yet) |
 | `KIT/quest_visit.sh` | about 10 min: lock, `adb install -r`, data sync, `quest_smoke.py` | smoke with `-vulkan` too |
 | `KIT/quest_lock.sh` | one user of the headset | as is |
 | `Android/README.md` | arguments by `am start --es args`; `adb logcat -s QuakeVR SDL VrApi` (FPS, GPU level); unworn it sleeps after about 15 s | `adb shell setprop debug.vulkan.layers VK_LAYER_KHRONOS_validation` or `VK_EXT_layer_settings` |
@@ -260,7 +260,9 @@ A known-good list with a reason per VUID, like `M/canonical_allowlist.txt`.
 
 ### 6.4 lavapipe on WSL
 
-`archlinux` has vulkan-swrast 26.2.5, vulkan-icd-loader and headers 1.4.363, glslang, spirv-tools; **missing**: `vulkan-validation-layers`, `vulkan-tools`, `shaderc` (pacman; needs the author's word).
+`archlinux` has vulkan-swrast 26.2.5, vulkan-icd-loader and headers 1.4.363, glslang, spirv-tools; `vulkan-validation-layers` 1.4.363 (since 2026-12-25; `VK_INSTANCE_LAYERS=VK_LAYER_KHRONOS_validation` or named at `vkCreateInstance`, no path needed; a buffer of size 0 is reported on
+lavapipe, a right one isn't [run]). **Missing**: `vulkan-tools`, `shaderc`. The mirrors no longer hold packages of this system's age: `pacman -S` fails with 404; an older package comes from archive.archlinux.org by `pacman -U`,
+with the author's word. No `pacman -Syu`: it would change Mesa, and with it lavapipe's pictures.
 lavapipe is a second conformant implementation: it catches what NVIDIA forgives (undefined layouts, descriptor misuse), at 5 to 8 fps: `--only` a dozen scenes, eyes 512.
 
 ## 7. Order

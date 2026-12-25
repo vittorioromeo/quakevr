@@ -675,10 +675,10 @@ Old swapchains live until the timeline passes. The PC acquires late (after the v
 
 **Foveation.** Quest: `XR_FB_foveation_vulkan` gives a density map an image; a flat map of our own for mock eyes. PC: `VK_KHR_fragment_shading_rate` attachment where the device has it (texel size and 4x4 asked of it), any vendor; `QVK_FULL_RATE` keeps the pipeline's 1x1 against it. One field, `qvk_pass.rate`.
 
-**Window.** Our own RGBA8 (HDR: RGBA16F) image, always there; `qvk_present` draws it flipped into the swapchain. In VR: acquire with timeout 0, never FIFO, at most `vr_mirror_hz`. `vid_vsync` 0 IMMEDIATE or MAILBOX, 1 FIFO, negative FIFO_RELAXED.
+**Window.** Our own RGBA8 (HDR: RGBA16F) image, always there; `qvk_present` draws it flipped into the swapchain. In VR: acquire with timeout 0, never FIFO, at most `vr_mirror_hz`. `vid_vsync` 0 IMMEDIATE or MAILBOX, 1 and more FIFO, negative FIFO_RELAXED.
 Out of date, suboptimal, minimised, surface lost (Android takes the window away and gives it back): the frame goes on, the present is skipped, the swapchain made again. HDR is a colour space of the swapchain, on any vendor.
 
-**Tests without a window.** `-novkwindow`: no surface, no swapchain, `qvk_window_image` stays, all tests and golden runs use it. `-vkdebug`: validation with synchronization checks, from `VK_ADD_LAYER_PATH`; the log ends with `vk validation: N errors`,
+**Tests without a window.** `-novkwindow`: no surface, no swapchain, `qvk_window_image` stays, all tests and golden runs use it. `-vkdebug`: validation with synchronization checks, from `VK_ADD_LAYER_PATH` on Windows, the system's own layer on Linux, a layer packed into the development APK on the Quest (DECISIONS.md, 5); the log ends with `vk validation: N errors`,
 and 0 is part of every check. `-vkmobile`: the Quest's limits, formats, dynamic state and direct path. The first log line is `VK_DEVICE: ...`. Mock eyes are two of our images. fakexr gets a Vulkan twin. lavapipe in WSL runs every golden scene from the skeleton on.
 
 **The checker** (`vk_check.c`, developer builds, always on; validation is for tests): samples an attachment of its own pass; samples what was dropped or never written; a write, or a later dispatch into BEFORE, to what a recorded draw reads; a dispatch or copy with that stream's pass open; a draw outside a pass
@@ -737,7 +737,7 @@ or without a view; a block of the wrong size; a storage buffer missing; an image
 | `glDeleteTextures, glDeleteBuffers, glDeleteQueries`, `GL_DeleteNativeTexture, GL_DeleteBuffer, GL_AddGarbageBuffer` | `qvk_image_destroy`, `qvk_buffer_destroy`: always safe, always later. No cache to clear (`GL_ClearBindings, GL_ClearBufferBindings`) |
 | `glTexSubImage2D/3D`, `glPixelStorei` | `qvk_image_write(..., rowbytes)`; between draws of the same frame: an image of its own or `qvk_upload`; a runtime's image: a flipped pass that draws an image of ours |
 | `GL_RGB8`; `GL_LUMINANCE`, swizzles | RGBA8 with alpha 255; expanded at the write |
-| `GL_COMPRESSED_*_BPTC` by the driver (`gl_compress_textures`, off) | no encoder in Vulkan: section 12, question 1 |
+| `GL_COMPRESSED_*_BPTC` by the driver (`gl_compress_textures`, off) | gone, with its cvar and its code (DECISIONS.md) |
 | `glTexParameteri`, `glGenSamplers`, `glSamplerParameteri`, `glBindSampler`, `glDeleteSamplers` | the `qvk_sampler` beside the image: a sum of flags for today's kinds (under 40) (textures `BY_MODE + TUNED + MIP_LINEAR + REPEAT`, detail `LINEAR + MIP_LINEAR + REPEAT + ANISO8`, canvases `CANVAS_BIAS + ANISO8`, the liquids' volume `BORDER0`). The scene read once nearest, once linear: two `qvk_tex` of one image |
 | **The sampler that vr_water.cpp leaves on unit 6** (linear, clamped, for whoever samples 6 next) | nothing leaks. Who relied on it says `QVK_LINEAR` itself: section 12 |
 | `GL_DEPTH_STENCIL_TEXTURE_MODE` | `qvk_sample_part` with `QVK_ASPECT_STENCIL` or `_DEPTH`; plain `qvk_sample` of a depth image is its depth |
@@ -907,8 +907,8 @@ a Hipnotic and a Rogue map (D1), over 4096 draws (D1), video capture (C2). Buffe
 **Behaviour of today that the port meets.** Fixed on `next` under GL first, or copied as it is, never changed in passing: the sampler left on unit 6; block 2 overwritten by grass, moss and carved text for later AO readers; the reactive mark that ends at the first `once` or reverse-order draw (vr_gfx_gl.cpp:1904, 2300; copied: that draw is followed by `qvk_stencil_default(c, QVK_ST_OFF)`);
 (medium precision picked by a shared bit was the fourth: mended on `next` on 2026-12-25). Work-arounds for the Adreno's GL compiler (split struct copies, no `centroid`, the retro block's odd guard) are tried again on the device by G2: neither kept nor dropped by faith.
 
-**Questions for the author.** 1 `gl_compress_textures` (off by default): drop it, or a BC7 encoder on the job threads? 2 `vid_vsync` 2-4 have no Vulkan mode: pace them ourselves, or drop? 3 Machines without the SDK (CI, Flatpak): glslang's source in the tree, or the finished pack beside the release? 4 May fixes for the three behaviours above, and
-moves that make the port smaller (dispatches before the scene, effects split into gather and draw), land on `next` under GL now? 5 The Quest 2: `adb shell cmd gpu vkjson` on one, or dropped? 6 Validation layers for WSL and for Android: a package and a download.
+**Questions for the author** (what is answered stands in DECISIONS.md). 3 Machines without the SDK (CI, Flatpak): glslang's source in the tree, or the finished pack beside the release? 4 May fixes for the three behaviours above, and
+moves that make the port smaller (dispatches before the scene, effects split into gather and draw), land on `next` under GL now? 5 The Quest 2: `adb shell cmd gpu vkjson` on one, or dropped?
 
 ## 13. Rejected
 
