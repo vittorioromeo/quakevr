@@ -69,6 +69,8 @@ be measured again with the density map before anything is built on it.
 
 ### 1.5 Quest 2 against the 1.3 minimum
 
+**Settled on 2026-12-25: its driver has Vulkan 1.1 with the extensions we need; the Quest 2 and the Quest Pro are supported** (DECISIONS.md, 4; CAPS.md, "Adreno 650"). As it was found:
+
 The game ships a Quest 2 preset and picks it by Adreno 650 at the first start (vr_gfxpresets.cpp:62, 166, 856-857). DECISIONS.md 3 makes 1.3 the minimum and drops what has no 1.3; whether the Quest 2's driver has it is **unknown**. If not, the port drops a
 device that works today. Closes it: `adb shell cmd gpu vkjson` on a Quest 2 before the design relies on either answer. The author's decision if the answer is no.
 
