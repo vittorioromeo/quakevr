@@ -175,7 +175,7 @@ Depth needs nothing: `glClipControl(GL_LOWER_LEFT, GL_ZERO_TO_ONE)` (gl_vidsdl.c
 
 ### 5.2 Clip planes: found by reading, not by any tool
 
-GL applies `gl_ClipDistance[N]` only while plane N is enabled. **Vulkan applies every one the shader writes.** All 8 world families always write plane 2, meant only for the solid
+GL applies `gl_ClipDistance[N]` only while plane N is enabled (the Quest's GL ES driver doesn't: it cuts by every one written, [PROBES.md](PROBES.md), 6). **Vulkan applies every one the shader writes.** All 8 world families always write plane 2, meant only for the solid
 split (iw/r_world_solidsplit.c:100-108). Converted word for word, the world would lose its walls: 6 families write `gl_Position.w - (Parallax3.y - 1.0)` (all nearer than the parallax's reach
 cut, when vr_lighting.cpp:3473 sets one), and `world pdo` and `world depth pdo` write `Parallax3.y + 1.0 - gl_Position.w` (with no reach set, all farther than 1 unit cut).
 The first version of the script had this fault and passed validation. Now all 259 writes in 132 vertex stages go through a specialization constant
@@ -187,6 +187,7 @@ The first version of the script had this fault and passed validation. Now all 25
 |---|---|---|
 | Vertex attribute signedness | `ivec4 in_styles`, `in_indices`, fed GL_UNSIGNED_BYTE (r_world.c:644, iw/r_alias_meshpool.c:57, vr_envmap.cpp:769, vr_water.cpp:4686) | must match in Vulkan; the script makes them unsigned (107 stages) |
 | `flat` varyings: GL takes the last vertex, Vulkan the first | 36 names; MAP_GL_API.md section 10 looked at which differ inside a triangle | `VK_EXT_provoking_vertex` is on both devices |
+| Varyings: a location for each float | 102 of the Quest's 315 fragment stages reach past component 108, up to 120; `maxFragmentInputComponents` is 112 there, 4 of them for built-ins | share locations by `component =`; none has more than 52 (PROBES.md, 5.4) |
 | Texture table index | flat, one per draw, 7 forms | plain indexing is enough if each sub-draw of a multi-draw is its own invocation group [spec]; else `--nonuniform` |
 | Storage writes in a vertex shader | `MotionCurBuffer`, 21 stages | `vertexPipelineStoresAndAtomics`: both have it |
 | Adreno work-arounds in the ES text | struct copies vr_glsafe.cpp:1198, centroid :1260, RetroBegin :844-848 | the Vulkan compiler is another one: check each again, neither keep nor drop blindly |
@@ -272,7 +273,7 @@ Samplers and images by unit, with all owners: `scratch/shaderdump/live.txt`.
 | all, `-O` | not run | 48.44 | 28.13 | 17.57 |
 
 About 12 ms a stage without the optimiser, ~115 with; the largest (a `world decal retro` fragment, 0.28 MB of SPIR-V) 98 ms and 507 ms. This is only GLSL to SPIR-V: the driver's own pipeline compile comes after it and
-**was not measured**. For scale, the GL driver took 7.6 to 14.4 s for the 119-program start set without its cache. The Quest's own CPU was not measured.
+is in [PROBES.md](PROBES.md), 5.1: the Quest's 326 programs 24 s on its 4 threads, 0.08 s from a cache file. For scale, the GL driver took 7.6 to 14.4 s for the 119-program start set without its cache.
 
 | SPIR-V | Stages | Plain MB | `-O` MB | `-O`, deflated MB |
 |---|---|---|---|---|
@@ -290,7 +291,7 @@ Debug names removed but not optimised, all 1100 are 91.3 MB (28.9 deflated).
 |---|---|---|---|
 | All variants | not possible | | the lite word (1.3) |
 | Presets offline, the rest at run time | ~5-7 MB a platform, plus a compiler | glslang or shaderc linked into the PC and the Quest build (the NDK carries shaderc's source; its glslc compiled all 1100), a disk cache by text hash | a setting change compiles on the device |
-| **Lite word as specialization constants** | one SPIR-V a program, ~5-7 MB, no compiler on the device | `#if` over the lite defines turned into `if` over constants, in vr_glsl_world.h, vr_glsl_alias.h, gl_shaders.h; declarations stay | whether Adreno drops dead code from specialization as well as from missing text must be **measured**: the comment at vr_glsafe.cpp:776 says it pays for mere presence |
+| **Lite word as specialization constants** | one SPIR-V a program, ~5-7 MB, no compiler on the device | `#if` over the lite defines turned into `if` over constants, in vr_glsl_world.h, vr_glsl_alias.h, gl_shaders.h; declarations stay | Adreno drops dead code from specialization as well as from missing text (**measured**: world x1.021, models x1.000, PROBES.md, 5.2); the comment at vr_glsafe.cpp:776 says it pays for mere presence: true of uniform branches (x3.18) |
 | Developer | GLSL compiled at run time behind `vr_shader_reload` | the same compiler, developer builds only | |
 
 162 macros are tested in `#if` lines; about 70 are `QVR_PROBE_*`, never set in play.
@@ -308,9 +309,9 @@ Debug names removed but not optimised, all 1100 are 91.3 MB (28.9 deflated).
 ## 9. Not read, not known
 
 - gl_shaders.h and the vr_glsl files were searched and seen through the dumps, not read line by line; ImGui's shaders were not converted.
-- No module was given to a Vulkan driver, on either machine. No picture was compared.
+- No picture was compared. (Every module became a pipeline on the RTX 4090, the Quest 3 and lavapipe since: PROBES.md, 5.1.)
 - Quest 2: nothing measured, its set here is the PC driver told to have the Quest 2's limits. AMD, Intel, Mesa: not measured.
-- Driver pipeline time and its hitches; compile time on the Quest's CPU.
+- Hitches from pipelines made in play.
 - `alias min`, the in-tile grade's real text and the twins named in section 2 were never dumped.
 - The rate at which the lite word changes in real play (each change remakes the set today) was not measured.
 

@@ -1,0 +1,127 @@
+#!/usr/bin/env python3
+"""pipelines_pack.py -- a set of the game's converted shader programs as two files for probe_pipelines.
+
+  python pipelines_pack.py                       the Quest 3's set and the PC's, each as glslang left it and after spirv-opt -O
+  python pipelines_pack.py --sets quest3 --converted DIR --corpus FILE
+
+Input: a dump of the game's programs (docs/vr-port/vulkan/MAP_SHADERS.md section 2: corpus.json) turned into SPIR-V by
+glsl_to_vk.py (its --out folder: report.json, <key>.<stage>.spv and, with --opt, <key>.<stage>.opt.spv).
+Output, in scratch/probe/build/<platform>/pipelines/shaders/: <set>.bin, all modules one after the other, and <set>.txt:
+
+  set <name> <programs> <modules>
+  program <index> <class> <blend> <depth> <samplerate> <views> <drawn> <push bytes> <name>
+  stage <vert|frag|comp> <offset in .bin> <bytes>          the lines up to the next program are this one's
+  binding <set> <binding> <type> <count>                   live in one of its stages (spirv_reflect.py)
+  input <location> <scalar><components>                    vertex attributes
+  output <location> <scalar><components>
+
+The state is a plausible one, by the program's name: the game's own states aren't in the dump. The class says which pass
+it draws in (docs/vr-port/vulkan/MAP_FRAME.md section 2); probe_pipelines knows the formats and samples of each.
+"""
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+
+import spirv_reflect
+from build_probe import OUT, PLATFORMS, TREE
+
+DUMP = TREE / "scratch" / "shaderdump"
+SETS = {"quest3": "es_quest3", "pc": "pc_vr"}
+
+# (name, class, blend, depth): the first pattern that is found in "family|defines" wins. Depth: rw, r (tested only), - (none).
+STATES = [
+    (r"^oit resolve", "scene", "alpha", "r"),
+    (r"^(alias depth layered|vr shadow depth|vr rope shadow|grass shadow)", "shadow", "none", "rw"),
+    (r"^(world depth|alias depth|sky stencil)", "scene", "none", "rw"),
+    (r"^(world|alias)\b.*MODE 2", "scene", "alpha", "r"),
+    (r"^(world|alias)", "scene", "none", "rw"),
+    (r"^(sky|grass(?! contact)|moss|vr mirror|vr bent mesh|vr triangles\|?$)", "scene", "none", "rw"),
+    (r"^vr triangles' own motion", "motion", "none", "r"),
+    (r"^vr envmap", "cube", "none", "rw"),
+    (r"^vr bloom", "bloom", "none", "-"),
+    (r"^vr scene distances", "distance", "none", "-"),
+    (r"^(wound paint|vr permanent decals bake)", "bake", "alpha", "-"),
+    (r"half size\)|^ambient sun volume(?! composite)|reverse order, opaque", "half", "alpha", "r"),
+    (r"^(gui|viewblend|view warp|postprocess|vr flat|vr visor|vr upscale|vr fsr|vr taa apply|vr foveated debug|vr dynres)", "post", "alpha", "-"),
+    (r"", "scene", "alpha", "r"),  # water, particles, sprites, beams, motes, rain, webs, text, haze, trails, ...
+]
+
+
+def state_of(name, outputs, views):
+    group, blend, depth = next((g, b, d) for pattern, g, b, d in STATES if re.search(pattern, name))
+    if [o[1:3] for o in outputs] == [("float", 4), ("float", 1)]:
+        group, blend, depth = "oit", "oit", "r"
+    return group, blend, depth
+
+
+def programs_of(corpus, report, wanted):
+    """The set's distinct programs in the order in which the game linked them."""
+    converted = {tuple(sorted(p["source"].items())): p for p in report["programs"]}
+    found = {}
+    for p in corpus["programs"]:
+        if p["set"] == wanted:
+            key = tuple(sorted((e, f"{h}.{e}") for e, h in p["stages"].items()))
+            one = found.setdefault(key, {"name": p["name"], "views": 2 if p["mv"] else 1, "drawn": False, "stages": converted[key]["stages"]})
+            one["drawn"] = one["drawn"] or p["used"] is not None
+    return list(found.values())
+
+
+def pack(programs, converted, suffix):
+    """(text lines, binary)"""
+    lines, blob, places, modules = [], bytearray(), {}, {}
+    for index, p in enumerate(programs):
+        stages = {}
+        for e in ("vert", "frag", "comp"):
+            if e in p["stages"]:
+                name = f"{p['stages'][e]}.{e}"
+                if name not in places:
+                    data = (converted / f"{name}{suffix}.spv").read_bytes()
+                    places[name] = (len(blob), len(data))
+                    modules[name] = spirv_reflect.Module(data)
+                    blob += data
+                stages[e] = name
+        bindings, types = {}, {}
+        for name in stages.values():
+            for group, binding, kind, count in modules[name].bindings():
+                if types.setdefault((group, binding), kind) != kind:
+                    raise ValueError(f"{p['name']}: set {group} binding {binding} is {types[(group, binding)]} and {kind}")
+                bindings[(group, binding)] = max(count, bindings.get((group, binding), 0))
+        outputs = modules[stages["frag"]].interface(spirv_reflect.OUTPUT) if "frag" in stages else []
+        inputs = modules[stages["vert"]].interface(spirv_reflect.INPUT) if "vert" in stages else []
+        group, blend, depth = ("compute", "none", "-") if "comp" in stages else state_of(p["name"], outputs, p["views"])
+        rate = int("frag" in stages and 18 in modules[stages["frag"]].builtins(spirv_reflect.INPUT))  # (SampleId)
+        push = max(modules[name].push_bytes() for name in stages.values())
+        lines.append(f"program {index} {group} {blend} {depth} {rate} {p['views']} {int(p['drawn'])} {push} {p['name']}")
+        lines += [f"stage {e} {places[name][0]} {places[name][1]}" for e, name in stages.items()]
+        lines += [f"binding {s} {b} {types[(s, b)]} {count}" for (s, b), count in sorted(bindings.items())]
+        lines += [f"input {location} {scalar}{size}" for location, scalar, size, _ in inputs]
+        lines += [f"output {location} {scalar}{size}" for location, scalar, size, _ in outputs]
+    return [f"{len(programs)} {len(places)}", *lines], bytes(blob)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--sets", default="quest3,pc")
+    parser.add_argument("--corpus", type=Path, default=DUMP / "corpus.json")
+    parser.add_argument("--converted", type=Path, default=DUMP / "vk13b", help="glsl_to_vk.py's output (vulkan1.3, --push-limit 256, --opt)")
+    arguments = parser.parse_args()
+    corpus = json.loads(arguments.corpus.read_text(encoding="utf-8"))
+    report = json.loads((arguments.converted / "report.json").read_text(encoding="utf-8"))
+    for name in arguments.sets.split(","):
+        programs = programs_of(corpus, report, SETS[name])
+        for label, suffix in ((name, ""), (f"{name}_opt", ".opt")):
+            (counts, *lines), blob = pack(programs, arguments.converted, suffix)
+            text = "\n".join([f"set {label} {counts}", *lines]) + "\n"
+            for platform in PLATFORMS:
+                folder = OUT / "build" / platform / "pipelines" / "shaders"
+                folder.mkdir(parents=True, exist_ok=True)
+                (folder / f"{label}.txt").write_text(text, encoding="utf-8", newline="\n")
+                (folder / f"{label}.bin").write_bytes(blob)
+            print(f"{label}: {counts.split()[0]} programs, {counts.split()[1]} modules, {len(blob) / 1e6:.1f} MB")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

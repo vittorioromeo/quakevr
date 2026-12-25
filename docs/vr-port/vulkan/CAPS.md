@@ -1,7 +1,7 @@
 # What the targets' Vulkan drivers can do (measured 2026-12-25)
 
 Sources: `adb shell cmd gpu vkjson` on the author's Quest 3; the SDK's `vulkaninfoSDK --json` on the PC. Not measured: Quest 2
-(Adreno 650), Quest 3S (same SoC as the 3), AMD, Intel, Steam Frame, lavapipe (Mesa 26.2.5 on WSL Arch, no `vulkaninfo` there).
+(Adreno 650), Quest 3S (same SoC as the 3), AMD, Intel, Steam Frame. Lavapipe (Mesa 26.2.5 on WSL Arch) runs the probes: samples 1, 4, 8, no blit into B10G11R11 ([PROBES.md](PROBES.md), 6).
 
 | | Quest 3 (Adreno 740) | PC (RTX 4090, 621.47) |
 |---|---|---|
@@ -17,9 +17,10 @@ Sources: `adb shell cmd gpu vkjson` on the author's Quest 3; the SDK's `vulkanin
 | Push constants | **256 bytes** | 256 bytes |
 | Bound descriptor sets | **7** | 32 |
 | UBO range / alignment; SSBO range | 64 KB / 64; 128 MB | 64 KB / 64; 4 GB |
-| Push descriptors, update templates | yes | yes |
+| Push descriptors, update templates | yes, 32 at most | yes, 32 at most |
 | Multiview | 6 views, no geometry or tessellation shaders with it | yes |
 | MSAA | 1, 2, 4 | 1..8 |
+| Inputs of a fragment shader | **112 components**, 4 of them for built-ins: locations 0 to 26 (PROBES.md, 5.4) | 128 |
 | Pipelines: creation cache control, creation feedback, `VK_KHR_pipeline_binary` | yes; **no** graphics_pipeline_library, **no** shader_object | all |
 | Dynamic state: extended 1, 2, vertex input | yes; **no** extended 3 (blend, polygon mode, samples are baked into the pipeline) | all |
 | `VK_EXT_host_image_copy` | yes | yes |
@@ -30,7 +31,7 @@ Sources: `adb shell cmd gpu vkjson` on the author's Quest 3; the SDK's `vulkanin
 Tiler extensions of the Quest 3: `VK_EXT_fragment_density_map` + `2`, `VK_QCOM_fragment_density_map_offset`,
 `VK_EXT_multisampled_render_to_single_sampled`, `VK_KHR_depth_stencil_resolve`, `VK_EXT_load_store_op_none`,
 `VK_QCOM_render_pass_shader_resolve` (needs a render pass object, not dynamic rendering), `VK_QCOM_render_pass_store_ops`,
-`VK_QCOM_multiview_per_view_viewports` / `_render_areas`, `VK_QCOM_tile_properties`, `VK_KHR_fragment_shading_rate`.
+`VK_QCOM_multiview_per_view_viewports` / `_render_areas` (leave the features off unless used: they change what one viewport means and cost up to x1.37), `VK_QCOM_tile_properties`, `VK_KHR_fragment_shading_rate` (not together with the density map in one device; PROBES.md, 3 and 4.3).
 **Not there:** `VK_KHR_dynamic_rendering_local_read` (reading the tile inside a dynamic rendering scope needs input
 attachments of a real render pass), `VK_EXT_rasterization_order_attachment_access`.
 
@@ -46,7 +47,7 @@ Formats of the Quest 3 (optimal tiling), against today's ES work-arounds:
 | R8_UINT, R8_UNORM storage | yes | r32ui for the palette, rgba8 for the TAA mask |
 | B10G11R11 storage, colour, blend | yes | |
 | BC7 sampled, ASTC 4x4 sampled | both | |
-| D32_SFLOAT, D32_SFLOAT_S8, D24_S8, D16 | yes (D32_S8 without linear filtering) | |
+| D32_SFLOAT, D32_SFLOAT_S8, D24_S8, D16 | yes (D32_S8 without linear filtering; no blit into any of them, `vkCmdCopyImage` works) | |
 | R8G8B8 (24 bit) | **no**: expand to RGBA at the upload | |
 
 ## Adreno 650: the Quest Pro (and the Quest 2)

@@ -1,0 +1,30 @@
+#version 460
+// Reads one texel of a colour target that was just drawn: a race when no barrier is between. The image is reached
+// VARIANT array: -DBY_ARRAY=1
+// as the renderer will reach its textures, or, without the variant, through a descriptor of its own.
+#extension GL_EXT_nonuniform_qualifier : require
+
+layout(local_size_x = 1) in;
+
+layout(set = 0, binding = 0, std430) writeonly buffer Out
+{
+    vec4 result;
+};
+
+layout(push_constant) uniform Push
+{
+    uint index;
+};
+
+#if defined(BY_ARRAY)
+layout(set = 0, binding = 1) uniform sampler2D images[];
+    #define IMAGE images[index]
+#else
+layout(set = 0, binding = 1) uniform sampler2D image;
+    #define IMAGE image
+#endif
+
+void main()
+{
+    result = texelFetch(IMAGE, ivec2(1), 0);
+}
