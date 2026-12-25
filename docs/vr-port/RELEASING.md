@@ -6,6 +6,9 @@ that is checked out (no branch name is written in it). Everything it writes goes
 (git-ignored). From Git Bash, `bash Misc/release/make_release.sh ...` runs the same script. The version released is the
 repository's `VERSION` file ("Versions" below).
 
+**Release only.** Nothing here applies to everyday work: a change ships to `next` with its own tests ([TESTING.md](TESTING.md),
+"The rules"). The full suite, the installer's checks and the online check belong to a release.
+
 ## Branches
 
 | Branch | What |
@@ -76,7 +79,7 @@ delete that line. `-Publish` reads that file (or `-Notes <file>`) and **refuses 
 (`-AutoNotes` publishes the draft as it is). A run without `-Publish` drafts it too when it is missing. The body
 uploaded is `release-body.md`: the notes plus the files' sizes and SHA-256.
 
-### Tests before publishing
+### Tests before publishing (release only)
 
 `-RunTests` runs `Misc\release\run_test_suite.py` before anything is built: the Misc\quakevr test scripts that give a
 verdict (50: reloading, melee, carry and grabs, parry, throws, teleporter chase, stealth, the update notice, the OpenXR
@@ -375,10 +378,11 @@ shows `vMAJOR.MINOR` while PATCH is 0 ("v1.0", "v1.1") and the whole version oth
 
 - **PATCH** (1.0.0 to 1.0.1): fixes only: crashes, bugs, balance tweaks, docs; nothing a player must relearn and no
   setting renamed; saves and configs keep working.
-- **MINOR** (1.0.x to 1.1.0): new features, new settings or pages, changed defaults, new content; old saves and configs
-  still load (or are migrated).
-- **MAJOR** (0.x to 1.0.0, then 1.x to 2.0.0): 1.0.0 is the first release called finished; after it, a break: saves or
-  configs that no longer load, a removed or reworked system, a new minimum (a runtime, a Quake data set).
+- **MINOR** (1.0.x to 1.1.0) and its betas: new features, new settings or pages, changed defaults, new content. Old saves
+  and configs may stop working, and the network version may change: the release notes say so in a line, no code is written
+  for it (CODE_STYLE.md, "No compatibility with older builds").
+- **MAJOR** (0.x to 1.0.0, then 1.x to 2.0.0): 1.0.0 is the first release called finished; after it, a removed or
+  reworked system, or a new minimum (a runtime, a Quake data set).
 - **Prereleases** (`1.0.0-beta.1`, `-beta.2`, `-rc.1`): test builds of the version named; GitHub marks them as
   prereleases. The final release drops the suffix (1.0.0-rc.2 to 1.0.0).
 

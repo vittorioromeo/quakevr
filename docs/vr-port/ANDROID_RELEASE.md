@@ -2,7 +2,10 @@
 
 A current guide, for who makes a release: how the Quest APK is built, what differs from the development APK, and the
 release key (made in 2026-11: `Android/release-cert.sha256`; its setup is kept for reference).
-Build tools and the development APK: Android/README.md. The release script: RELEASING.md ("Prereleases", `-Apk build`).
+**Release only,** all but the next paragraph. Build tools and the development APK: Android/README.md. The release script: RELEASING.md ("Prereleases", `-Apk build`).
+
+**While developing:** the Quest keeps the newest development build. Install over it whenever there is a new one; nothing is
+put back afterwards, no earlier build, no saves, no settings.
 
 ## Development APK and release APK
 
@@ -63,7 +66,7 @@ the build itself runs and measures nothing. Android only; the PC's builds do not
         python Android/make_profile.py build-android-release/counting/apk/QuakeVR.apk
 
   The first builds an APK that counts (slow, never published), the second installs it over the game, plays the scenes, takes
-  the counts and writes `Android/quakevr.profdata`; commit it, then put the release back on the headset. By hand:
+  the counts and writes `Android/quakevr.profdata`; commit it, then install the newest development build. By hand:
   `vr_android_profile start` and `vr_android_profile write <name>` in the counting APK.
 - **"invalid profile created"** from `llvm-profdata` as the counts are merged: the NDK's own check, its cause not found (some launches'
   counts set it off, others' not, from the same APK). Those counts were compared with a launch's it accepts: the same functions, the same
@@ -116,10 +119,12 @@ Nobody but you creates or types its password; no script stores it, the repositor
 - **Players of betas 1 and 2** have the development APK (a debug key). Moving to the first release-key APK needs one
   uninstall and reinstall, which deletes the app's folder: the game data (Setup copies it again) **and the saves and
   settings**. Say so in that release's notes, with the backup steps below. After that, updates install in place.
-- **Development headsets** (yours, the agents' quest tree) keep development APKs, debug key: a release-key APK there
-  would need the same uninstall, and back. Test release builds on them with the debug-key test APK above.
+- **Development headsets** (yours, the agents' quest tree) keep development APKs, debug key. Test release builds on them
+  with the debug-key test APK above, which installs over a development build.
 
-### Backing up the saves before the uninstall (betas 1 and 2: a development APK)
+### Backing up the saves before the uninstall (release only: for players of betas 1 and 2)
+
+Never needed on a development headset.
 
 What the game writes in its folder (saves, `autosave/`, its config) is owned by the app, 0660: adb's shell can list it
 but not read it, and `run-as` can't enter the external folder either (checked on the Quest 3, 2026-11-23). The beta's

@@ -209,7 +209,8 @@ And none of the 20 of plain logic. These are the numbers with everything moved. 
 
 ## 5. The plan
 
-Best value for its risk first. Each step ships alone. "With" names the group of WAVE4 that has the same files open now.
+Best value for its risk first. Each step ships alone. The *proofs* below are what was done then. A new step needs its own
+tests only; whole-game comparisons run overnight (TESTING.md, "The rules"). "With" names the group of WAVE4 that has the same files open now.
 
 1. **Wake the dead checks.** Done. The 10 `qc-*` rules are `game-*` and read `Quake/game`; `game-first-player` is new
    ("the first player outside a loop", test files left out). A check that finds none of its files is an error in every
@@ -260,8 +261,7 @@ Best value for its risk first. Each step ships alone. "With" names the group of 
     number read raw and then used in brackets. Written down there: 22 reads in 18 files that look at the number first, most to leave out that
     one effect (a server may have more entities than this client draws; ending the game for a spark would be worse).
     *Names:* the rule `command-name` refuses a `%s`, or a `+`, after a command that takes a name; no site is left.
-    *Numbers:* a save's, all of them; the text is the old one wherever that was exact already, so old saves load and
-    old builds read new ones. *Found:* a server could name a weapon model past the list by a console line it sends
+    *Numbers:* a save's, all of them. *Found:* a server could name a weapon model past the list by a console line it sends
     ("//st"), and the client read past the list's end; a gun setting under 0.0001 was written "3e-06" and read as 3; an
     explosion's colour range could read past the palette. *Left out:* a mod's own `localcmd` with text from its map (that is
     what the feature is); settings are kept as the text the game plays by, so there is nothing to lose.

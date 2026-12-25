@@ -150,6 +150,8 @@ beyond 256 characters. Use an `autoexec.cfg` for long test setups.
 
 ## Testing without a headset
 
+Test what you changed, not everything ([vr-port/TESTING.md](vr-port/TESTING.md), "The rules").
+
 `vr_backend mock; vr_enabled 1` runs everything with a pretend headset, driven from the console:
 
 - `vr_mock_hand <main|off|head> <x> <y> <z> [<pitch> <yaw> <roll>]` and `vr_mock_look <pitch> <yaw>` pose it;

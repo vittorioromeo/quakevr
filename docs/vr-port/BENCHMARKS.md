@@ -4,6 +4,10 @@ How to measure Quake VR's speed: the fixed benchmark scenarios and their runner,
 current guide for anyone who makes a performance claim. Past runs' tables are in
 [archive/BENCHMARKS_LOG.md](archive/BENCHMARKS_LOG.md).
 
+**When:** overnight. Timing runs need the machine to themselves and hold everyone else up. While developing, take no
+timings: say in the report what could cost frame time, and the night's run measures it. Trying out a scenario
+(`--validate`, `--fast --shared`) is fine at any time; its numbers mean nothing.
+
 The suite is a repeatable benchmarking and profiling round for every part of Quake VR: idle scenes, teleporters, combat,
 physics, gore (crowds dismembered at once, limbs lying about, first-cut hitches), particles and decals, dynamic lights,
 liquids, texture packs, menus, map loads (by phase, cold and warm) and complex custom maps, in VR (the
@@ -48,7 +52,7 @@ bash kit/bench.sh list [<group>]
   eyes' GPU time (mean, p99), the whole 3D refresh's GPU time and the heap events a frame, each window part's worst
   frame (`mark.<label>.max_ms`) and each map load's total, first frame and worst frame after (`load<k>.*`), with the
   change; a change of at least `--threshold` percent and 0.05 ms (0.5 for counts) is marked `**`.
-- Time: a timing run is ~20-40 s (start-up, map load, set-up, 180 frames of warm-up, 900 measured at 90 Hz); `core` x 3
+- Time (overnight): a timing run is ~20-40 s (start-up, map load, set-up, 180 frames of warm-up, 900 measured at 90 Hz); `core` x 3
   is ~20 minutes, `all` x 3 about an hour and a half.
 
 ## What a run records
@@ -213,7 +217,7 @@ flat holster menu held open: its body preview).
 the holster menu, the flat body, the flat hands' systems) needs the `-flatscreenmode` start argument, which `bench.sh`
 does not pass (`holster_menu_open_flat` then shows no menu). `Misc/quakevr/bench/ab_trees.py` passes it.
 
-**A/B of two trees** (`Misc/quakevr/bench/ab_trees.py --label L --scenarios ... --trees old,new`): the same scenarios on
+**A/B of two trees**, overnight (`Misc/quakevr/bench/ab_trees.py --label L --scenarios ... --trees old,new`): the same scenarios on
 two kit trees (an older commit: `new_agent.sh <name> <commit>`, then `build.sh <name> --lto`), interleaved by scenario
 and repeat, each run exclusive and paced, after waiting for the machine to be idle (other workers' builds made `core`
 read 15-25% slower with 100-500 ms hitches on 2026-11-28: `--exclusive` keeps other games out, not compiles). Then

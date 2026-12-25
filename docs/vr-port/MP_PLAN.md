@@ -169,7 +169,8 @@ priority accumulator to thin far players and monsters.
 - **Voice needs third-party code** (Opus, a noise suppressor such as RNNoise): both BSD-licensed, to be vendored as
   source; the author's go-ahead before adding them (see Decisions).
 - **NAT traversal** (ICE/WebRTC) needs TLS libraries: deferred to polish, optional.
-- **Save format**: coop saves add per-player blocks; old saves must still load (versioned).
+- **Save format**: coop saves add per-player blocks. Older builds' saves need not load (CODE_STYLE.md, "No
+  compatibility with older builds").
 
 ## 3. Phases
 

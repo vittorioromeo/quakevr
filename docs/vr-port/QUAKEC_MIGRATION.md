@@ -119,13 +119,13 @@ QVR_TESTS`.
 ## 4. Saves, and what is refused
 
 - **Saves are by name.** Fields, globals and function values are written and read by name and type
-  (`ED_WriteGlobals`, `ED_Write`, `ED_ParseEpair`); a save made by an older or newer build loads while the names exist
-  (a missing one is ignored with a console note). The header's `// qvr_save ... progs %04x` carries the build's hash
+  (`ED_WriteGlobals`, `ED_Write`, `ED_ParseEpair`); a name the build doesn't have is ignored with a console note.
+  Another build's saves need not load (CODE_STYLE.md, "No compatibility with older builds"). The header's `// qvr_save ... progs %04x` carries the build's hash
   (from the built tables, informational); a save without the `// qvr_save` line (every Quake VR save since 2026-10-06
   has it) is refused, and so is one of a newer format than the build reads. Model and sound indices come from the save's
   own list.
-- **Rules that keep saves loading:** append to the tables; never renumber or retype; no state in C++ statics (not
-  saved); keep precache order. `Misc/quakevr/saveload_test.sh <tree>` and `mp_test.py` load/save scenes check it.
+- **Rules:** append to the tables, never renumber (the code holds the numbers); no game state in C++ statics (not
+  saved). `Misc/quakevr/saveload_test.sh <tree>` and `mp_test.py` load/save scenes check a build's own saves.
 - **A mod's own `progs.dat` is refused**, not interpreted: there is no interpreter any more (vmremove), and every
   system in the game (hands, poses, melee, saves, the model dequantiser) reads the C++ tables. `game <mod>` (or the
   Mods menu) of a mod with its own progs.dat stops at the map's spawn with `Host_Error: <mod>'s progs.dat is not
@@ -428,7 +428,6 @@ identical).
   `test_numbers`, `fgd`, `statics`, `std_uses`).
 - A spawn census of the mod's map and a verdict-line test per feature (section 7; a test number in
   `Quake/game/test_numbers.txt`); `tests_for.py` for the existing tests the change reaches.
-- Saves: `Misc/quakevr/saveload_test.sh <tree>`, a save made before the change loads (missing names ignored) and one
-  made with it reloads; the function table only appended to.
+- Saves: `Misc/quakevr/saveload_test.sh <tree>` (a save made with this build loads); the function table only appended to.
 - Section 9's pitfalls: tempstrings rotate (copy a `bi::ftos (...)` result before the next one), random-number order
   is state, a new engine -> game entry makes the server's VM current first.

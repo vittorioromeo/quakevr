@@ -296,14 +296,15 @@ For players:
 
 [docs/README.md](docs/README.md) lists every document, with a line on each.
 
-For developers:
+For developers (the project is in heavy development: a new build may not load old saves or settings, and players need the
+same version to play together):
 
 - [docs/BUILDING.md](docs/BUILDING.md): building the engine with its C++ game code and the release package, and the
   tool scripts.
 - [Installer/README.md](Installer/README.md): the installer (C#, WPF): its build, command lines and tests.
 - [docs/vr-port/RELEASING.md](docs/vr-port/RELEASING.md): making a release.
 - [docs/vr-port/](docs/vr-port/): the port's design notes. [PLAYTEST.md](docs/vr-port/PLAYTEST.md) is the playtest
-  guide, [TESTING.md](docs/vr-port/TESTING.md) the testing tools, [ROUND29.md](docs/vr-port/ROUND29.md) the log of
+  guide, [TESTING.md](docs/vr-port/TESTING.md) how to test a change quickly, [ROUND29.md](docs/vr-port/ROUND29.md) the log of
   the current feedback round (the earlier rounds are in [archive/](docs/vr-port/archive/)), and there are deep dives
   into graphics, lighting, throwing, hitboxes and body IK.
 

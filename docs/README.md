@@ -46,7 +46,7 @@ round as it happens; the durable parts belong in a guide or topic note.
 | [ARCHITECTURE.md](vr-port/ARCHITECTURE.md) | The map for anyone adding code: subsystems and their files, the QC <-> C++ bridge, a frame's flow, the canonical helpers, where new code goes, the build's checks, tests and benches |
 | [ARCHITECTURE_GUARDS.md](vr-port/ARCHITECTURE_GUARDS.md) | What kinds of mistakes the December 2026 review found, and the guards that would stop them |
 | [SOURCE_MAP.md](vr-port/SOURCE_MAP.md) | Which file holds what (the biggest Quake/vr files were split by pure moves) |
-| [CODE_STYLE.md](vr-port/CODE_STYLE.md) | Conventions of the VR module: state, Zancle instead of the standard library, scratch buffers and caches |
+| [CODE_STYLE.md](vr-port/CODE_STYLE.md) | Conventions of the VR module: state, Zancle instead of the standard library, scratch buffers and caches, settings, no compatibility with older builds |
 | [GAME_CPP_IDIOMS.md](vr-port/GAME_CPP_IDIOMS.md) | The game code's C++ style, for turning converted QuakeC into idiomatic C++ |
 | [WEAPON_IDENTITY.md](vr-port/WEAPON_IDENTITY.md) | The rule that no weapon turns into another, and what to do when adding one |
 | [WEAPON_STATE.md](vr-port/WEAPON_STATE.md) | Where a weapon's state is kept (one record) and the rules for touching it |
@@ -54,7 +54,7 @@ round as it happens; the durable parts belong in a guide or topic note.
 | [SOUND_MIX.md](vr-port/SOUND_MIX.md) | The Sound Mixer: adding a sound or a category |
 | [ZANCLE.md](vr-port/ZANCLE.md) | Zancle instead of std:: (the mapping) |
 | [PLAYTEST.md](vr-port/PLAYTEST.md) | The playtest guide: build and install, controls, voice notes, what to try now, troubleshooting |
-| [TESTING.md](vr-port/TESTING.md) | The testing guide: the mock headset, writing a test, test numbers, checklist scenarios, batched suites (the per-feature recipes are in the archive) |
+| [TESTING.md](vr-port/TESTING.md) | How to test a change quickly: the rules, running one test or a change's tests, writing a test, the mock headset, checklist scenes (the long form and the recipes by feature are in the archive) |
 | [BENCHMARKS.md](vr-port/BENCHMARKS.md) | The benchmark scenario suite (running it, what a run records, the scenarios) and the in-game profiling tools |
 | [TRACY.md](vr-port/TRACY.md) | Profiling with Tracy |
 | [BUILD_SPEED.md](vr-port/BUILD_SPEED.md) | How the Windows build works, what keeps it fast, how to measure and debug it |
