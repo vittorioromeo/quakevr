@@ -674,6 +674,7 @@ Quake/vr/vr_adcrossbow.cpp|crossbow AssetCache Mounted sound and alias frame met
 Quake/vr/vr_handrig_pose.cpp|rigs Process Shared loaded hand definitions and revision for the selected rig, installed together by the model loader.
 Quake/vr/vr_grasp.cpp|gripCache Cache Meshes and pure grip solutions are keyed by model, pose, rig and solver inputs. Invalidate their pointers together.
 Quake/vr/vr_handrig.cpp|rigModels Cache Shared model validation and reload reporting belong to the hand mesh loader.
+Quake/vr/vr_gripfit_points.cpp|rigPoints Process The shared hand rig points are chosen once and again when its generation changes.
 Quake/vr/vr_handrig_view.cpp|shells Cache The local glove surfaces follow retained model slots across campaign changes.
 Quake/vr/vr_reverse_geometry.cpp|geometry AssetCache Shared handle axes and pivots by model and settings generation. Clear on model reload.
 Quake/vr/vr_dazzle_test.cpp|sub TestFixture The single active studio test owns a subject and restores the edited keys.

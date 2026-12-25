@@ -62,6 +62,7 @@
 #include "vr_grasp.hpp"
 #include "vr_grip.hpp"
 #include "vr_gripfit.hpp"
+#include "vr_gripfit_points.hpp"
 #include "Zancle/Chrono/Clock.hpp"
 #include "vr_handrig.hpp"
 #include "vr_hands.hpp"

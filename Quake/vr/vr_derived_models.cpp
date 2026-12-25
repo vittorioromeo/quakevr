@@ -35,6 +35,7 @@ struct Hooks
     byte* (*rubbleDerivedFile)(const char* name, unsigned int* path_id) = nullptr;
     bool (*paletteOf)(const texture_s* tex, za::U8* out)                = nullptr;
     byte* (*limbDerivedFile)(const char* name, unsigned int* path_id)   = nullptr;
+    bool (*limbPieceOf)(const char* name, limbmodel::Piece& out)        = nullptr;
 };
 seat::LocalSink<Hooks> hooks;
 
@@ -291,7 +292,14 @@ void attachServer(const ServerHooks& in)
 {
     Hooks next           = hooks.get() ? *hooks.get() : Hooks{};
     next.limbDerivedFile = in.limbDerivedFile;
+    next.limbPieceOf     = in.limbPieceOf;
     hooks.attach(next);
+}
+
+bool limbPiece(const char* name, limbmodel::Piece& out)
+{
+    const Hooks* h = hooks.get();
+    return h && h->limbPieceOf && h->limbPieceOf(name, out);
 }
 } // namespace qvr::derivedModels
 

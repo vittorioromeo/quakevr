@@ -687,7 +687,7 @@ shared process vr/vr_anchor_mesh
 shared stateless vr/vr_model_space
 shared process vr/vr_load_geometry
 shared stateless vr/vr_held_place
-shared process vr/vr_handrig vr/vr_handrig_pose vr/vr_grasp
+shared process vr/vr_handrig vr/vr_handrig_pose vr/vr_grasp vr/vr_gripfit_points
 shared stateless vr/vr_grip_geometry
 shared process vr/vr_reverse_geometry
 shared stateless vr/vr_arm_models

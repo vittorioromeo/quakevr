@@ -5,6 +5,7 @@
 #include "q_types.h"
 #include <glm/vec3.hpp>
 #include "gl_model.h"
+#include "vr_derived_models.hpp"
 #include "vr_limbmodel.hpp"
 #include "vr_asset_cache.hpp"
 #include "strl_fn.h"
@@ -42,7 +43,7 @@ mem::AssetCache<LimbRigs> limbRigs{"limb rigs"};
 [[nodiscard]] za::UniquePtr<Rig> makeLimbRig(qmodel_t* model)
 {
     limbmodel::Piece piece;
-    if (!limbmodel::pieceOf(model->name, piece) || piece.bone == piece.rig->head)
+    if (!derivedModels::limbPiece(model->name, piece) || piece.bone == piece.rig->head)
     {
         return nullptr;
     }

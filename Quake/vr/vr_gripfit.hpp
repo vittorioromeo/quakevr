@@ -122,10 +122,6 @@ bool seat(int                          hand,
 // tightest): the palm and wrist's, then each finger's (vr_box3d_limb.cpp's hulls). False: not known.
 bool handPoints(int player, int hand, float curl, za::Vector<glm::vec3> (&out)[1 + rigFingers]);
 
-// Client side: whether the open palm's skin, as placed, lies on `shape` at `inRig` (the hand's rig space; `cm` in its
-// units): seat's work, which the hand's own fit then leaves alone.
-[[nodiscard]] bool palmLaid(const grasp::Shape& shape, const glm::mat4& inRig, float cm);
-
 // vr_grip_fit_last: the last fit, then its inputs fitted again 1000 times as the worst case (every point sunk in every
 // hull), timed.
 void last_f();

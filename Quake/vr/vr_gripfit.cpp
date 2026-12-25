@@ -2,6 +2,7 @@
 
 #include "vr_grip_measure.hpp"
 #include "vr_gripfit.hpp"
+#include "vr_gripfit_points.hpp"
 #include "q_types.h"
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
@@ -50,8 +51,6 @@ namespace
 constexpr int   fingers             = handrig::FingerCount;
 constexpr int   samples             = 3; // each finger's curls: open, half, the tightest fist
 constexpr float sampleCurl[samples] = {0.f, 2.f, 4.f};
-constexpr int   bodyMost            = 40; // the palm, the back of the hand, the wrist
-constexpr int   fingerMost          = 4;  // a finger's (the thumb's with its ball)
 constexpr int   maxPoints           = bodyMost + fingers * samples * fingerMost;
 constexpr int   maxPlanes           = 256;
 constexpr int   maxHulls            = 16;
@@ -59,8 +58,6 @@ constexpr int   maxDirections       = 5;
 constexpr int   mostMeasured        = 2;   // the ways out measured where they lead
 constexpr int   drawnMost           = 128; // the drawn vertices the faces are pushed out to, at most
 constexpr float drawnReachCm        = 6.f; // a drawn vertex further out of a hull is another part's
-constexpr int   palmSkinMost        = 24;  // seat's points: the palm's side
-constexpr int   padMost             = 8;   // a finger's
 constexpr int   seatCells           = 56;  // seat's height field: cells a side
 constexpr float fingerIn  = 0.6f;  // cm an open finger may be in the thing laid on the palm (it lies back a little)
 constexpr float turnCost  = 0.02f; // against each degree it is turned
@@ -69,23 +66,7 @@ constexpr float goodSeat  = 6.f;   // of the 7 there is at most: not turned to l
 constexpr float thumbIn   = 2.5f;  // the thumb (it lies back beside the palm: vr_grasp.cpp laidTurns)
 constexpr float backCost  = 1.5f;  // seat's: against each cm the thing is off the palm for a finger
 constexpr float otherCost = 1.f;   // seat's: against each cm another part of a limb is in the hand
-constexpr float backMost  = 1.25f; // cm it is off the palm for a finger at most (deeper in it, the finger stays in it)
 constexpr float none      = handfit::none;
-
-// The rig's points (its vertices' indices), chosen once per rig: the palm joint's, and each finger's.
-struct RigPoints
-{
-    bool            made{false};
-    unsigned        generation{0};
-    za::Vector<int> body;
-    za::Vector<int> finger[fingers];
-    za::Vector<int> palmSkin;      // seat's: the palm's side, short of the wrist
-    za::Vector<int> pads[fingers]; // and each finger's
-    float           length{0.f};   // the hand's length (rig units, along +x)
-};
-
-// seat-shared: chosen once per rig model (a cache)
-RigPoints rigPoints;
 
 // The hand's rig frame, kept every frame (setHandRig).
 struct HandRig
@@ -135,109 +116,6 @@ struct Scratch
 };
 // seat-shared: scratch, used within one call
 Scratch gripfitScratch;
-
-// The `most` of `from` (vertex indices) spread over them: each the furthest from those chosen before, from the one
-// furthest from their middle (once per rig).
-void farthest(const za::Vector<int>& from, int most, za::Vector<int>& out)
-{
-    out.clear();
-    const za::Vector<handrig::Vertex>& vs = handrig::rig().vertices;
-    if (from.empty())
-    {
-        return;
-    }
-    glm::vec3 mid{0.f};
-    for (const int i : from)
-    {
-        mid += vs[static_cast<za::SizeT>(i)].pos;
-    }
-    mid /= static_cast<float>(from.size());
-    za::Vector<float> dist; // (squared: from the middle, then from the nearest chosen)
-    for (const int i : from)
-    {
-        const glm::vec3 d = vs[static_cast<za::SizeT>(i)].pos - mid;
-        dist.pushBack(glm::dot(d, d));
-    }
-    for (int n = 0; n < most && n < static_cast<int>(from.size()); n++)
-    {
-        za::SizeT pick = 0;
-        for (za::SizeT k = 1; k < dist.size(); k++)
-        {
-            pick = dist[k] > dist[pick] ? k : pick;
-        }
-        if (n > 0 && dist[pick] <= 0.f)
-        {
-            break; // (every vertex already chosen)
-        }
-        const glm::vec3 c = vs[static_cast<za::SizeT>(from[pick])].pos;
-        out.pushBack(from[pick]);
-        for (za::SizeT k = 0; k < dist.size(); k++)
-        {
-            const glm::vec3 d = vs[static_cast<za::SizeT>(from[k])].pos - c;
-            dist[k]           = n == 0 ? glm::dot(d, d) : za::fmin(dist[k], glm::dot(d, d));
-        }
-    }
-}
-
-const RigPoints& rigPointsNow()
-{
-    RigPoints& r = rigPoints;
-    if (r.made && r.generation == handrig::generation())
-    {
-        return r;
-    }
-    r.made                  = true;
-    r.generation            = handrig::generation();
-    const handrig::Rig& rig = handrig::rig();
-    za::Vector<int>     groups[1 + fingers];
-    float               lo = none, hi = -none;
-    for (za::SizeT i = 0; i < rig.vertices.size(); i++)
-    {
-        const handrig::Vertex& v    = rig.vertices[i];
-        int                    best = 0;
-        for (int k = 1; k < v.count && k < 4; k++)
-        {
-            best = v.weight[k] > v.weight[best] ? k : best;
-        }
-        const int  joint = v.joint[best];
-        const bool palm  = joint < 0 || joint >= handrig::data::numJoints ||
-                           handrig::data::joints[joint].kind == handrig::data::PalmJoint;
-        const int finger = palm ? -1 : za::clamp(static_cast<int>(handrig::data::joints[joint].finger), 0, fingers - 1);
-        groups[palm ? 0 : 1 + finger].pushBack(static_cast<int>(i));
-        lo = za::fmin(lo, v.pos.x);
-        hi = za::fmax(hi, v.pos.x);
-    }
-    r.length = hi > lo ? hi - lo : 0.f;
-    farthest(groups[0], bodyMost, r.body);
-    for (int f = 0; f < fingers; f++)
-    {
-        farthest(groups[1 + f], fingerMost, r.finger[f]);
-    }
-    // seat's: the vertices on the palm's side (+y) of each part's middle; of the palm's, the wrist's third left out.
-    for (int g = 0; g <= fingers; g++)
-    {
-        float x0 = none, x1 = -none, mid = 0.f;
-        for (const int i : groups[g])
-        {
-            const glm::vec3& p = rig.vertices[static_cast<za::SizeT>(i)].pos;
-            x0                 = za::fmin(x0, p.x);
-            x1                 = za::fmax(x1, p.x);
-            mid += p.y / static_cast<float>(groups[g].size());
-        }
-        const float     from = g == 0 ? x0 + (x1 - x0) * 0.33f : x0;
-        za::Vector<int> side;
-        for (const int i : groups[g])
-        {
-            const glm::vec3& p = rig.vertices[static_cast<za::SizeT>(i)].pos;
-            if (p.y > mid && p.x >= from)
-            {
-                side.pushBack(i);
-            }
-        }
-        farthest(side, g == 0 ? palmSkinMost : padMost, g == 0 ? r.palmSkin : r.pads[g - 1]);
-    }
-    return r;
-}
 
 [[nodiscard]] glm::vec3 blend(const handrig::Posed& posed, const handrig::Vertex& v)
 {
@@ -810,42 +688,6 @@ bool handPoints(int player, int hand, float curl, za::Vector<glm::vec3> (&out)[1
         }
     }
     return true;
-}
-
-bool palmLaid(const grasp::Shape& shape, const glm::mat4& inRig, float cm)
-{
-    if (!vr_grip_fit.value || vr_grip_seat_reach.value <= 0.f)
-    {
-        return false;
-    }
-    constexpr float            in = 0.6f, off = backMost + 0.35f; // cm (its points are sparse)
-    const RigPoints&           r = rigPointsNow();
-    const grasp::DistanceQuery query{shape, inRig};
-    float                      least = none;
-    int                        on = 0, deep = 0;
-    for (const int i : r.palmSkin)
-    {
-        float     d;
-        glm::vec3 at, n;
-        if (query.sample(handrig::rig().vertices[static_cast<za::SizeT>(i)].pos, (off + 0.1f) * cm, d, at, n))
-        {
-            least = za::fmin(least, d / cm);
-            on += d > -in * cm && d < off * cm ? 1 : 0;
-            deep += d <= -in * cm ? 1 : 0;
-        }
-    }
-    // (a few points deep in it are its hollow or open side's, where inside and outside are told apart wrongly: an armour
-    // plate, a limb's torn end. A thing not laid on the palm has most of the palm in it, or none of the palm near)
-    const bool laid = on > 0 && deep <= on;
-    if (vr_debug_carry.value)
-    {
-        Con_Printf("gripseat: client: %s, %d of the palm's points on it, %d deep, the nearest %.2f cm\n",
-                   laid ? "laid" : "not laid",
-                   on,
-                   deep,
-                   least);
-    }
-    return laid;
 }
 
 bool seat(int                          hand,
