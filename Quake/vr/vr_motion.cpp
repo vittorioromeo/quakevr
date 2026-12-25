@@ -1618,55 +1618,98 @@ void pollSaves(bool wait)
 
 constexpr double entityStep = 0.1; // the nearby entities' snapshots: 10 a second
 
-// A ring of items kept for `window` seconds: the oldest overwritten once it is older than that, else one more added.
+// Items kept for `window` seconds, oldest first, in blocks: a new item never moves the others, however long the window
+// and however uneven the frames. (In one array until perfopt_c: grown by moving every row, and made straight again each
+// time the frame rate rose: 3 to 5 ms of a frame at 360 a second.)
 template <typename T>
-struct TimeRing
+class TimeRing
 {
-    za::Vector<T> items;
-    za::SizeT     head{0}; // the oldest
-
+public:
     template <typename TimeOf>
     void push(T&& item, double window, TimeOf&& timeOf)
     {
-        const double now = timeOf(item);
-        if (!items.empty() && timeOf(items[head]) < now - window)
+        const double from = timeOf(item) - window;
+        while (count_ > 0 && timeOf(at(0)) < from)
         {
-            items[head] = ZA_MOVE(item);
-            head        = (head + 1) % items.size();
-            return;
+            first_++;
+            count_--;
+            if (first_ == blockSize)
+            {
+                first_ = 0;
+                spare_ = ZA_MOVE(blocks_[0]); // (its items' own storage reused as they are written over)
+                blocks_.erase(blocks_.begin());
+            }
         }
-        if (head != 0) // (the rate rose: once, the ring made straight to grow)
+        if (first_ + count_ == blocks_.size() * blockSize)
         {
-            za::rotate(items.begin(), items.begin() + static_cast<za::PtrDiffT>(head), items.end());
-            head = 0;
+            blocks_.pushBack(spare_ ? ZA_MOVE(spare_) : za::makeUnique<Block>());
         }
-        items.pushBack(ZA_MOVE(item));
+        count_++;
+        at(count_ - 1) = ZA_MOVE(item);
     }
 
-    // Handed over (the ring left empty, room for as many again): its items in ring order, and the oldest's index.
-    [[nodiscard]] za::Vector<T> take(za::SizeT& oldest)
+    [[nodiscard]] za::SizeT size() const
+    {
+        return count_;
+    }
+    [[nodiscard]] za::SizeT bytes() const
+    {
+        return (blocks_.size() + (spare_ ? 1u : 0u)) * sizeof(Block);
+    }
+    [[nodiscard]] T& at(za::SizeT k) // the k-th oldest
+    {
+        const za::SizeT i = first_ + k;
+        return blocks_[i / blockSize]->items[i % blockSize];
+    }
+    [[nodiscard]] const T& newest()
+    {
+        return at(count_ - 1);
+    }
+    void clear()
+    {
+        blocks_.clear();
+        first_ = count_ = 0;
+    }
+
+    // The items at `from` or later, oldest first, moved out (on the pool, from a ring handed over: ZA_MOVE).
+    template <typename TimeOf>
+    [[nodiscard]] za::Vector<T> straight(double from, TimeOf&& timeOf)
     {
         za::Vector<T> out;
-        out.swap(items);
-        oldest = head;
-        head   = 0;
-        items.reserve(out.size());
+        out.reserve(count_);
+        for (za::SizeT k = 0; k < count_; k++)
+        {
+            if (!out.empty() || timeOf(at(k)) >= from)
+            {
+                out.pushBack(ZA_MOVE(at(k)));
+            }
+        }
+        clear();
         return out;
     }
-};
 
-// A ring's items handed over (take), oldest first, from the first at `from` or later (on the pool).
-template <typename T, typename TimeOf>
-void straighten(za::Vector<T>& items, za::SizeT oldest, double from, TimeOf&& timeOf)
-{
-    za::rotate(items.begin(), items.begin() + static_cast<za::PtrDiffT>(oldest), items.end());
-    za::SizeT drop = 0;
-    while (drop < items.size() && timeOf(items[drop]) < from)
+    // Handed over: the ring left empty.
+    [[nodiscard]] TimeRing take()
     {
-        drop++;
+        TimeRing out;
+        out.blocks_.swap(blocks_);
+        out.first_ = first_;
+        out.count_ = count_;
+        first_ = count_ = 0;
+        return out;
     }
-    items.erase(items.begin(), items.begin() + static_cast<za::PtrDiffT>(drop));
-}
+
+private:
+    static constexpr za::SizeT blockSize = 64;
+    struct Block
+    {
+        T items[blockSize]{};
+    };
+    za::Vector<za::UniquePtr<Block>> blocks_;
+    za::UniquePtr<Block>             spare_;    // the last block emptied, the next one filled
+    za::SizeT                        first_{0}; // the oldest item, in the first block
+    za::SizeT                        count_{0};
+};
 
 
 // seat-shared: the motion recorder's, a tool of the headset (one headset, one recording at a time)
@@ -1700,18 +1743,15 @@ int replayEntCount = 0;
 // A new map (or a saved game loaded: the server's clock went back): the replay starts again (a take spans one map).
 void replayRestartOnNewMap(const Row& r)
 {
-    if (replayRows.items.empty())
+    if (replayRows.size() == 0)
     {
         return;
     }
-    const za::SizeT n      = replayRows.items.size();
-    const Row&      newest = replayRows.items[(replayRows.head + n - 1) % n];
+    const Row& newest = replayRows.newest();
     if (replayMap != cl.mapname || (newest.sv && r.sv && r.sv->time + 0.001 < newest.sv->time))
     {
-        replayRows.items.clear();
-        replayRows.head = 0;
-        replayEnts.items.clear();
-        replayEnts.head = 0;
+        replayRows.clear();
+        replayEnts.clear();
     }
 }
 
@@ -1970,21 +2010,21 @@ void shutdown()
 bool saveReplay(const za::String& takePath, const za::String& entsPath, za::String& summary)
 {
     pollReplays(false);
-    if (replayRows.items.empty())
+    if (replayRows.size() == 0)
     {
         return false;
     }
     // The window's rows: from the newest back vr_note_replay_seconds (an older row left from a longer window or a
     // slower rate is dropped on the pool).
-    const za::SizeT n            = replayRows.items.size();
-    const Row&      newest       = replayRows.items[(replayRows.head + n - 1) % n];
+    const za::SizeT n            = replayRows.size();
+    const Row&      newest       = replayRows.newest();
     const double    from         = newest.realtime - replayWindow();
     const Row*      first        = nullptr;
     int             count        = 0;
     bool            dummyAttacks = false;
     for (za::SizeT k = 0; k < n; k++)
     {
-        const Row& r = replayRows.items[(replayRows.head + k) % n];
+        const Row& r = replayRows.at(k);
         if (r.realtime < from)
         {
             continue;
@@ -2020,16 +2060,11 @@ bool saveReplay(const za::String& takePath, const za::String& entsPath, za::Stri
     summary               = va("%d frames, %.1f s", count, seconds);
 
     // Handed over to the pool as they are (no copy, nothing sorted here: no hitch); the rings start again.
-    za::SizeT              oldestRow = 0, oldestEnt = 0;
-    za::Vector<Row>        taken     = replayRows.take(oldestRow);
-    za::Vector<EntitySnap> takenEnts = replayEnts.take(oldestEnt);
-    PendingReplay          p;
+    PendingReplay p;
     p.path = takePath;
     p.done = jobs::async(
-        [rows = ZA_MOVE(taken),
-         oldestRow,
-         ents = ZA_MOVE(takenEnts),
-         oldestEnt,
+        [rowRing = replayRows.take(),
+         entRing = replayEnts.take(),
          from,
          takePath,
          entsPath,
@@ -2039,9 +2074,9 @@ bool saveReplay(const za::String& takePath, const za::String& entsPath, za::Stri
          u2m = 1.f / units::metresToUnits()]() mutable
     {
         fillSettings(header, settings);
-        straighten(rows, oldestRow, from, [](const Row& r) { return r.realtime; });
-        straighten(ents, oldestEnt, from, [](const EntitySnap& e) { return e.realtime; });
-        const bool take = writeTakeFile(takePath, header, info, u2m, rows);
+        const za::Vector<Row>        rows = rowRing.straight(from, [](const Row& r) { return r.realtime; });
+        const za::Vector<EntitySnap> ents = entRing.straight(from, [](const EntitySnap& e) { return e.realtime; });
+        const bool                   take = writeTakeFile(takePath, header, info, u2m, rows);
         return writeEntities(entsPath, info.t0, ents) && take;
     });
     pendingReplays.pushBack(ZA_MOVE(p));
@@ -2061,14 +2096,13 @@ void replayCost(double& rowMicros, double& serverMicros)
 
 void replayStats(za::SizeT& bytes, int& rows, int& ents, double& seconds)
 {
-    bytes   = replayRows.items.capacity() * sizeof(Row) + replayEnts.items.capacity() * sizeof(EntitySnap);
-    rows    = static_cast<int>(replayRows.items.size());
-    ents    = static_cast<int>(replayEnts.items.size());
+    bytes   = replayRows.bytes() + replayEnts.bytes();
+    rows    = static_cast<int>(replayRows.size());
+    ents    = static_cast<int>(replayEnts.size());
     seconds = 0.0;
-    if (!replayRows.items.empty())
+    if (replayRows.size() > 0)
     {
-        const za::SizeT n = replayRows.items.size();
-        seconds = replayRows.items[(replayRows.head + n - 1) % n].realtime - replayRows.items[replayRows.head].realtime;
+        seconds = replayRows.newest().realtime - replayRows.at(0).realtime;
     }
 }
 
