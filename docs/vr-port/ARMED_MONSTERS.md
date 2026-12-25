@@ -52,7 +52,7 @@ name; the settings keep their cvars): read "AG" as "armed".
 | `vr_am_classes` | the weapon classes it may hold (1 << `VR_AG_CLASS_*`) | all | all |
 | `vr_am_fit_scale`, `_fit_shift` | the poses (made on the grunt's body) onto its body: scaled, then moved | 1 1 1, 0 0 0 | 1 1.35 1.1, -3 0 7 |
 
-How much a kind stands its ground is not in the row but a tunable each (`vr_agrunt_stand_<kind>`, `VR_AM_Stand`: ROUND29.md,
+How much a kind stands its ground is not in the row but a tunable each (`vr_agrunt_stand_<kind>`, `VR_AM_Stand`: archive/ROUND29.md,
 "ogrereach"): a new kind needs its own there.
 
 The engine's row (`armedRigs` in `vr_hitreact.cpp`): its model id, vertex count, the right hand's and the gun's
@@ -576,3 +576,17 @@ pack, and the toolgun's Items > Enforcer's Backpack is `item_vr_enfpack`). AD's 
 (`createRagdollPack`: the rig's `chest` bone) and the loot. Cost: archive/PERF_1102.md measured the worn packs (`limbpiece` 0.97 ms
 a frame in E1M1's fight with 29 wearers, cut by about that much with one look a wearer (`box3d::wornPackAll`) and one link a
 pack a frame): each wearer costs a little.
+
+### Enemy behaviour ideas (the author's, 2026-11-29)
+
+- **Grenades thrown as you throw them**, with an arc and a cook time; `VR_AG_FriendHold` for friends in the way.
+- **Throwing your grenades back** while the fuse allows (`VR_AG_TakeBegin`, on the grenade).
+- **Rolling or diving from explosives**: today they back off and dodge (`VR_AG_MinRange`, `VR_AG_Walk`).
+- **Leading moving targets** with rockets, grenades, nails and plasma, less on easy (`VR_AGAI_Accuracy`).
+- **Lunges**: a run-up thrust from further off (bayonet, spear, sword). Start: `VR_AGP_Frame`'s step in, the thrust poses.
+- **Charges**: shoulder down, running at you, knocking you back. Start: the enemy shove's push, the parry's lunge line.
+- **Thrown melee weapons parried mid-air**: the thrown-weapon props, `VR_Parry_LineBlocks` on a swept line.
+- **Enemy blades that stick in the player** (low priority): a body that takes a blade, a way to pull it out; cost and comfort
+  first.
+- Ours: flanking in pairs; suppressing fire on your cover; feints that bait your parry; bayonet charges in a line; a torch in
+  your eyes; kicking a grenade away; calling for help; blind fire round a corner.

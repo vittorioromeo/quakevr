@@ -1,5 +1,5 @@
 # ogre_rest: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". The armed ogre holding a heavy
-# two-handed weapon, calm (agpose; ROUND29.md): how he rests it.
+# two-handed weapon, calm (agpose; archive/ROUND29.md): how he rests it.
 title The hammer and mace ogres at rest
 campaign ad
 map vrtesthall

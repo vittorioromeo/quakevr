@@ -114,3 +114,28 @@ One more line was held back for a few hours (the hammer ogre's) and is on the li
   (merged: "the hammer about as hard as another ogre's saw")
 - Flat-screen or VR: Kick and punch the hammer ogre: its hammer is no easier to take than another ogre's saw. {tags:enemies,flatscreen,vr,mods} {test:ogre_special}
   (merged: "the hammer about as hard as another ogre's saw")
+
+## Second tidy of 2026-12-25: in-game lines only
+
+To the questions page (they can't be tried inside the game):
+
+- VR: Install on the headset with Setup (Meta Quest (standalone), no local APK) and start it from Library > Unknown Sources: the first load of the hub takes about ten seconds. {tags:vr,quest,installer} {test:hubcold}
+- VR: Run Setup again over a Quest installation: it skips the files that haven't changed, and your saves and settings are still there. {tags:vr,quest,installer} {test:hubcold}
+- VR: Copy Dwell, Quoth and Doom over with Setup: each arrives, or an error names the folder. {tags:vr,quest,installer,mods,dwell,quoth} {test:hubcold}
+- Flat-screen or VR: Set Options > Start Game In to Ask Each Time and start ironwail.exe itself, not a shortcut: a page asks "Where do you want to play?", easy to read on the monitor and in the headset. It counts down to VR until you press a key or move the mouse. {tags:vr,flatscreen,menus} {test:start_game_in}
+- Flat-screen: Start the game in VR with the headset off: it plays on the flat screen at once, and a page says why VR didn't start. Put the headset on and choose Try VR Again, there or in Options: VR starts. {tags:vr,flatscreen,menus} {test:start_game_in}
+- Flat-screen: With Virtual Desktop's Streamer running and the headset not connected, start the game in VR: a page tells you to connect it in Virtual Desktop, and SteamVR stays closed. Close the Streamer too and start again: SteamVR starts by itself, with a panel that Escape stops. {tags:vr,flatscreen,menus} {test:start_game_in}
+- Flat-screen: Update an older installation with Setup: the desktop and the Start menu have the shortcuts you chose, with no doubles or old names. The desktop's two have a small headset and a small monitor on their icons, like the two buttons on Setup's Play page. {tags:flatscreen,installer} {test:hub_start}
+- Flat-screen: Install or update with Setup, then start the game for the first time: the hub's arch already shows the chosen campaign's place. {tags:flatscreen,installer,graphics} {test:hub_arch}
+- Flat-screen: Run Update in Setup on an install whose maps are relit: it doesn't spend minutes relighting them again, and the maps keep their new light. {tags:flatscreen,installer,graphics} {test:hub_start}
+- Flat-screen: Install without NVIDIA DLSS and look at Options > Display and Graphics > DLSS Mode: it is greyed and says how to get DLSS. {tags:flatscreen,installer,graphics,menus} {test:setup_dlss}
+- Flat-screen: On an install without NVIDIA DLSS run Setup and add NVIDIA DLSS (the Update screen offers it): the last page says it is installed, and DLSS works in the game. {tags:flatscreen,installer,graphics} {test:setup_dlss}
+- Flat-screen: While Setup prepares the game, after the files are copied, press Skip: Setup goes on to its next step, and the log says the game does that work at its first start. {tags:flatscreen,installer} {test:hub_start}
+- Flat-screen: With Dwell or Quoth in your install, press Make Reliefs Only on Setup's first page: the bar and the log show how far it is. Press Cancel, then run it again: it makes only what is missing. {tags:flatscreen,installer,graphics,mods,dwell,quoth} {test:hub_start}
+- Flat-screen: On Setup's Options page with only an old Arcane Dimensions copy in your Quake folder: its row says the copy isn't 1.80 patch 1 and offers the download, and Quoth's row is greyed and says it needs Arcane Dimensions. {tags:flatscreen,installer,mods,ad,quoth} {test:hub_start}
+- Flat-screen: In a throwaway install run Setup and press Reinstall: none of the four groups to reset is ticked. Tick Move Saved Games to Backup and go on: Setup asks first, with Cancel as the default. {tags:flatscreen,installer} {test:hub_start}
+- Flat-screen: In that throwaway install press Restore Backup in Setup, tick Saved Games and restore: the saves are back in the game's Load menu. {tags:flatscreen,installer} {test:setup_saves}
+
+Merged into another line about the same thing:
+
+- Flat-screen or VR: Watch the unarmed ogre: it kneels to take up the shotgun, then a second gun. Reset, take both weapons first: it boxes. {tags:flatscreen,vr,enemies} {test:ogre_armed_fists}

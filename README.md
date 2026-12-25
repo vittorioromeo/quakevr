@@ -304,7 +304,7 @@ same version to play together):
 - [Installer/README.md](Installer/README.md): the installer (C#, WPF): its build, command lines and tests.
 - [docs/vr-port/RELEASING.md](docs/vr-port/RELEASING.md): making a release.
 - [docs/vr-port/](docs/vr-port/): the port's design notes. [PLAYTEST.md](docs/vr-port/PLAYTEST.md) is the playtest
-  guide, [TESTING.md](docs/vr-port/TESTING.md) how to test a change quickly, [ROUND29.md](docs/vr-port/ROUND29.md) the log of
+  guide, [TESTING.md](docs/vr-port/TESTING.md) how to test a change quickly, [ROUND30.md](docs/vr-port/ROUND30.md) the log of
   the current feedback round (the earlier rounds are in [archive/](docs/vr-port/archive/)), and there are deep dives
   into graphics, lighting, throwing, hitboxes and body IK.
 

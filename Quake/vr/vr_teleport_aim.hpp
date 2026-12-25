@@ -1,4 +1,4 @@
-// vr_teleport_aim.hpp -- where a teleport's aim lands (throughgate, docs/vr-port/ROUND29.md): one resolve for the
+// vr_teleport_aim.hpp -- where a teleport's aim lands (throughgate, ROUND29): one resolve for the
 // client's aim (vr_teleport.cpp) and the server's check of an aim that went through teleporters (vr_portals_gates.cpp).
 // Pure queries: the traces, the gates and the plain teleporters come from the caller.
 #pragma once

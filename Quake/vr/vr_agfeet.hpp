@@ -1,4 +1,4 @@
-// vr_agfeet.hpp -- the armed humanoids' feet kept on the floor (ROUND29.md "agpose"; a tester's words 2026-12-25: "legs
+// vr_agfeet.hpp -- the armed humanoids' feet kept on the floor (ROUND29 "agpose"; a tester's words 2026-12-25: "legs
 // have a static "standing" pose when they're firing their weapons, but they still move a little bit towards the player,
 // which makes it look like they're skating"). Their frames say nothing of where they go: a foot its pose has on the
 // floor stays where it stands in the world until its body has gone or turned on past it, and then takes one long calm

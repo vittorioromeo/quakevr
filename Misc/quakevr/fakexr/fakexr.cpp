@@ -5,6 +5,9 @@
 //
 //   FAKEXR_LOG            a file each copy appends to: loaded, instance made, instance destroyed, unloaded
 //   FAKEXR_FAIL_INSTANCE  copies (file names without .dll, comma-separated) whose xrCreateInstance fails
+//   FAKEXR_FAIL_SESSION   copies whose xrCreateSession gives XR_ERROR_INITIALIZATION_FAILED (-6)
+//   FAKEXR_LAYER_SWITCH   an environment variable's name: once that one is set, FAKEXR_FAIL_SESSION and FAKEXR_FAULT_*
+//                         do nothing (as if an API layer did them, turned off by its disable_environment variable)
 //   FAKEXR_FAIL_GRAPHICS copies rejecting the graphics device at xrCreateSession
 //   FAKEXR_HEADSET        copies with a headset: a session, OpenGL swapchains (3 images each, made in the game's
 //                         context), frames (90 Hz times, not paced unless FAKEXR_PERIOD_MS), no input; at
@@ -199,6 +202,13 @@ bool listed(const char* variable)
         }
     }
     return false;
+}
+
+// FAKEXR_LAYER_SWITCH's variable is set: the layer that breaks the runtime is off.
+bool layerOff()
+{
+    char name[256], value[16];
+    return envText("FAKEXR_LAYER_SWITCH", name, sizeof(name)) && envText(name, value, sizeof(value));
 }
 
 #ifdef _WIN32
@@ -463,6 +473,11 @@ XRAPI_ATTR XrResult XRAPI_CALL createSession(XrInstance, const XrSessionCreateIn
     {
         log("xrCreateSession rejected graphics device");
         return XR_ERROR_GRAPHICS_DEVICE_INVALID;
+    }
+    if(listed("FAKEXR_FAIL_SESSION") && !layerOff())
+    {
+        log("xrCreateSession failed (FAKEXR_FAIL_SESSION)");
+        return XR_ERROR_INITIALIZATION_FAILED;
     }
     hs = Headset{};
     if(envText("FAKEXR_EYE", text, sizeof(text)))
@@ -752,7 +767,7 @@ XRAPI_ATTR XrResult XRAPI_CALL enumerateSwapchainImages(
     }
     *count = imageCount;
     // VDXR 1.1.0's crash (1.0.1): a null read filling the images, in the runtime.
-    if(capacity > 0 && (listed("FAKEXR_FAULT_IMAGES") || (sc->format == glSrgb8Alpha8 && listed("FAKEXR_FAULT_SRGB"))))
+    if(capacity > 0 && !layerOff() && (listed("FAKEXR_FAULT_IMAGES") || (sc->format == glSrgb8Alpha8 && listed("FAKEXR_FAULT_SRGB"))))
     {
         log("xrEnumerateSwapchainImages: crashing (FAKEXR_FAULT_*)");
         volatile const unsigned* nowhere = nullptr;

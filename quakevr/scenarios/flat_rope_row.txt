@@ -1,0 +1,8 @@
+# flat_rope_row: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". (flatfix) vrropes' row of four ropes
+# 192 units apart: on the ledge before the first, looking along the row, to swing and jump from rope to rope (vr_rope_flat_test).
+title Flat-screen: swing and jump from rope to rope
+map vrropes
+god
+notarget
+start -500 0 153 0
+cvar vr_climb_stamina 0

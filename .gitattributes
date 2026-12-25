@@ -9,7 +9,8 @@ docs/vr-port/archive/ROUND25.md merge=union
 docs/vr-port/archive/ROUND26.md merge=union
 docs/vr-port/archive/ROUND27.md merge=union
 docs/vr-port/archive/ROUND28.md merge=union
-docs/vr-port/ROUND29.md merge=union
+docs/vr-port/archive/ROUND29.md merge=union
+docs/vr-port/ROUND*.md merge=union
 # The installer's reliefs models (Misc/quakevr/pbr_export_onnx.py): binary.
 *.onnx binary
 # The Quest build's profile (Android/make_profile.py): binary.

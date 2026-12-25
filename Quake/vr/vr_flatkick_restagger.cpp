@@ -13,7 +13,8 @@
 //    again mid-stagger at the game's knockdown chance and Shove Again: Topple Boost as they are, toppleTrials times: each
 //    counted a restagger, at least toppleRate of them over at once.
 // Each wait is a condition (the grunt there, the shove counted, its stagger seen); a wait past giveUp frames is a FAIL
-// "timed out". Ends "flat_restagger_test: N passed, M failed".
+// "timed out". Ends "flat_restagger_test: N passed, M failed". `vr_flat_restagger_test shots`: the first grunt shoved
+// twice, a screenshot every shotEvery frames (vr_flat_orbit 90 130 first: from the side).
 
 #include "vr_flatkick_pose.hpp"
 #include "q_limits.h"
@@ -44,19 +45,20 @@ namespace
 {
 
 constexpr const char* testName      = "flat_restagger_test";
-constexpr int         giveUp        = 600;   // frames any one wait may take
-constexpr int         staggerFrames = 10;    // the second shove asked this many frames into its stagger (mid-backpedal)
-constexpr float       againGap      = 40.f;  // units from him to the staggering grunt's middle for the second shove
-constexpr int         travelFrames  = 216;   // the travel series' farthest read over 3 s from the first shove
-constexpr int         toppleFrames  = 24;    // the topple series watched after the second shove
-constexpr float       travelChance  = 0.01f; // the travel series' knockdown chance: a steady stagger (no fall)
-constexpr float       moreTravel    = 1.25f; // shoved twice, its farthest more than this times shoved once
-constexpr float       toppleRate    = 0.6f;  // shoved again at the game's chance: at least this share over at once
-constexpr int         onceTrials    = 3;
-constexpr int         twiceTrials   = 3;
-constexpr int         toppleTrials  = 8;
-constexpr int         trials        = onceTrials + twiceTrials + toppleTrials;
-constexpr za::U64     seedBase      = 1202u;
+constexpr int         giveUp        = 600;  // frames any one wait may take
+constexpr int         staggerFrames = 10;   // the second shove asked this many frames into its stagger (mid-backpedal)
+constexpr float       againGap      = 40.f; // units from him to the staggering grunt's middle for the second shove
+constexpr int         travelFrames  = 216;  // the travel series' farthest read over 3 s from the first shove
+constexpr int         toppleFrames  = 24;   // the topple series watched after the second shove
+constexpr float       travelChance = 0.0001f; // the first shove's knockdown chance: a steady stagger, whatever its roll
+constexpr float       moreTravel   = 1.25f;   // shoved twice, its farthest more than this times shoved once
+constexpr float       toppleRate   = 0.6f;    // shoved again at the game's chance: at least this share over at once
+constexpr int         onceTrials   = 3;
+constexpr int         twiceTrials  = 3;
+constexpr int         toppleTrials = 8;
+constexpr int         trials       = onceTrials + twiceTrials + toppleTrials;
+constexpr za::U64     seedBase     = 1202u;
+constexpr int         shotEvery    = 3; // `shots`: frames
 
 enum class Stage
 {
@@ -74,6 +76,7 @@ struct RestaggerTest
 {
     int            seat{-1};
     bool           on{false};
+    bool           shots{false};
     Stage          stage{Stage::Wait};
     int            trial{0};
     int            frames{0};
@@ -223,6 +226,10 @@ void next(RestaggerTest& t)
     if (g && t.stage >= Stage::Blow && t.stage <= Stage::Watch)
     {
         t.travelMax = za::max(t.travelMax, levelGap(geom::vec(g->v.origin), t.from));
+        if (t.shots && t.trial == onceTrials && t.total % shotEvery == 0)
+        {
+            Cbuf_AddText("screenshot\n");
+        }
     }
     switch (t.stage)
     {
@@ -417,6 +424,7 @@ void restaggerTest_f()
     if (rt.seat < 0)
         return;
     rt.on          = true;
+    rt.shots       = Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "shots");
     rt.chanceWas   = vr_knockdown_chance.value;
     rt.surpriseWas = vr_knockdown_surprise.value;
     rt.toppleWas   = vr_knockdown_restagger_topple.value;

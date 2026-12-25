@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""limbrip_test.py <agent> [cases...] -- a held enemy's limb torn off by the hands (vr_foegrab_rip; ROUND29.md "limbrip"),
+"""limbrip_test.py <agent> [cases...] -- a held enemy's limb torn off by the hands (vr_foegrab_rip; archive/ROUND29.md "limbrip"),
 with raggrab_test.py's room, mock hands and motions (one game a case; vr_mock_play, tracking space: x right, y up).
 
 Torn (the limb in the hand, the enemy dead, one kill, a zombie for good):

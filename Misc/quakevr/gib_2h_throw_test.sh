@@ -4,9 +4,12 @@
 # vr_test_held_destroy 1) or a small gib (vr_smallgibs_test 9) taken in the off hand, then the main hand, and thrown by
 # both along several arcs (both hands let go together, or the off hand 40 ms first). Prints one line a throw:
 #   <throw> <kind>: burst <0|1> (what burst it), its speed as it left
-# and the totals. The hands are 14 cm apart (HALF), the gib between them. KINDS="gib0 gib2 gib3 ...": that model of
-# impulse 252 (vr_test_held_pick: 0 gib1, 1 h_player, 2 gib2 (the torso), 3 gib3 (the big chunk), 4-8 heads).
+# and the totals. The gib is between the hands: it lies by its surface on the palm that took it (ROUND29 "gripmodel"), so
+# they are as far apart as it is wide, 48 cm for a gib, 3 for a small one (each hand half of it off the middle, HALF: another
+# for all). At 14 cm, as they were, both were in the one and a hand short of the other: 28 of 28 not held in both.
+# KINDS="gib0 gib2 gib3 ...": that model of impulse 252 (vr_test_held_pick: 0 gib1, 1 h_player, 2 gib2 (the torso), 3 gib3 (the big chunk), 4-8 heads).
 # CFG=his.cfg: exec'd first (a config in the game folder: the author's settings, his gib masses).
+# SEED: sv_random_seed. Ends on "gib_2h_throw_test: PASS", or FAIL: throws that both hands never held.
 # STAGGERS ("0 1"): 0 both let go together, 1 the off hand 40 ms first, 2 the main hand 22 ms first, 3 the off hand a
 # frame (11 ms) first. LAG: the off hand's path that much later (s); OSCALE: its length times this (the hands apart).
 #   push     from the chest straight ahead, 5 degrees up, 6 m/s at the peak
@@ -26,7 +29,6 @@ python - "$HERE" "$OUT" <<'PY'
 import sys, math, importlib.util
 spec = importlib.util.spec_from_file_location("tp", sys.argv[1] + "/throw_plays.py"); tp = importlib.util.module_from_spec(spec); spec.loader.exec_module(tp)
 import os
-HALF = float(os.environ.get("HALF", "0.07"))  # each hand's x off the middle (HALF=0.03: a small gib)
 def line(elev, peak, duration, p0=(0.0, 1.25, -0.25)):
     keys, rel = [], 0.5 * duration
     n = int(duration * tp.RATE); length = peak * duration / 1.875; e = math.radians(elev)
@@ -46,7 +48,10 @@ throws = {
 }
 LAG = float(os.environ.get("LAG", "0"))      # the off hand's path this much later (s): the hands not quite together
 OSCALE = float(os.environ.get("OSCALE", "1"))  # and its path's length times this (a weaker arm)
-for name, (keys, rel) in throws.items():
+# Each hand's x off the middle, by kind (run's)
+halves = {"small": 0.015, "gib": 0.24, "other": 0.07}
+halves = {k: float(os.environ.get("HALF", v)) for k, v in halves.items()}
+for name, (keys, rel), (kind, HALF) in [(n, t, h) for n, t in throws.items() for h in halves.items()]:
     for stagger in (0, 1, 2, 3):
         L = []
         for hand, sx in (("main", 1), ("off", -1)):
@@ -59,20 +64,21 @@ for name, (keys, rel) in throws.items():
         offrel = rel - {0: 0.0, 1: 0.04, 2: -0.022, 3: 0.011}[stagger]
         L += [f"{0.3 + offrel:.4f} cmd -graboff", f"{0.3 + offrel:.4f} button off grip 0"]
         L += [f"{0.3 + rel:.4f} cmd -grabright", f"{0.3 + rel:.4f} button main grip 0"]
-        open(f"{sys.argv[2]}/{name}{stagger}.txt", "w", newline="\n").write("\n".join(L) + "\n")
+        open(f"{sys.argv[2]}/{kind}_{name}{stagger}.txt", "w", newline="\n").write("\n".join(L) + "\n")
         if stagger == 0:
             k0 = keys[0]
-            open(f"{sys.argv[2]}/{name}.start", "w").write(f"{k0[1] - HALF:.4f} {k0[2]:.4f} {k0[3]:.4f} {k0[4] + 70:.2f} 0 0|"
+            open(f"{sys.argv[2]}/{kind}_{name}.start", "w").write(f"{k0[1] - HALF:.4f} {k0[2]:.4f} {k0[3]:.4f} {k0[4] + 70:.2f} 0 0|"
                                                          f"{k0[1] + HALF:.4f} {k0[2]:.4f} {k0[3]:.4f} {k0[4] + 70:.2f} 0 0")
 PY
 SUMMARY="$OUT/summary.txt"; : > "$SUMMARY"
 run() { # <throw> <stagger 0|1> <kind: gib|small|gib<pick>: vr_test_held_pick's model>
-    local start; start=$(cat "$OUT/$1.start"); local offp=${start%%|*} mainp=${start##*|}
+    local wide=other; case $3 in gib|gib0) wide=gib;; small) wide=small;; esac
+    local start; start=$(cat "$OUT/${wide}_$1.start"); local offp=${start%%|*} mainp=${start##*|}
     local take="impulse 252"
     [ "$3" = small ] && take="vr_smallgibs_test 9"
     case $3 in gib[0-9]*) take="vr_test_held_pick ${3#gib};impulse 252";; esac
     local cfg=""; [ -n "$CFG" ] && cfg="exec $CFG;"
-    tb_run_sh -Script "map vrfiringrange;wait60;${cfg}god;notarget;developer 1;vr_test_held_destroy 1;vr_debug_box3d 1;$EXTRA;vr_mock_hand off $offp;vr_mock_hand main $mainp;wait10;+graboff;vr_mock_button off grip 1;$take;wait20;+grabright;vr_mock_button main grip 1;wait20;vr_mock_play $OUT/$1$2.txt;wait200;toggleconsole;quit" \
+    tb_run_sh -Script "${SEED:+sv_random_seed $SEED;}map vrfiringrange;wait60;${cfg}god;notarget;developer 1;vr_test_held_destroy 1;vr_debug_box3d 1;$EXTRA;vr_mock_hand off $offp;vr_mock_hand main $mainp;wait10;+graboff;vr_mock_button off grip 1;$take;wait20;+grabright;vr_mock_button main grip 1;wait20;vr_mock_play $OUT/${wide}_$1$2.txt;wait200;toggleconsole;quit" \
         -Filter "carry:|gib: |test: |throw: two|box3d: [0-9]+ .*thrown by|throw (grace|watched)|blow|smallgib: a gib burst|sgibtest: held" > "$OUT/$1$2_$3.log" 2>&1
     local both=$(grep -c "carry: both hands$" "$OUT/$1$2_$3.log")
     local burst=$(grep -c "gib: burst" "$OUT/$1$2_$3.log")
@@ -85,7 +91,9 @@ for kind in ${KINDS:-gib small}; do
         for s in ${STAGGERS:-0 1}; do run $t $s $kind; done
     done
 done
-echo "total bursts: $(grep -c "burst [1-9]" "$SUMMARY") of $(wc -l < "$SUMMARY") throws ($(grep -c "both 0" "$SUMMARY") not held in both)"
+local none; none=$(grep -c "both 0" "$SUMMARY")
+echo "total bursts: $(grep -c "burst [1-9]" "$SUMMARY") of $(wc -l < "$SUMMARY") throws ($none not held in both)"
+[ "$none" = 0 ] && echo "gib_2h_throw_test: PASS" || echo "gib_2h_throw_test: FAIL ($none throws not held in both hands)"
 }
 source "$(dirname "$0")/testbatch/testbatch.sh"
 tb_main "$AGENT" tb_body "$@"

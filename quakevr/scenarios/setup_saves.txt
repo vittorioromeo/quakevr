@@ -1,8 +1,0 @@
-# setup_saves: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one".
-title The Load menu, after Setup's Restore Backup
-map start
-god
-notarget
-cvar vr_scenario_hint_time 60
-cmd menu_load
-hint With the game closed, run Setup, press Restore Backup, tick Saved games and restore. Then run this test in that install: the Load menu opens and lists the saves again.

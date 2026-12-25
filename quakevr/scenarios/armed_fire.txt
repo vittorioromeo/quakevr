@@ -1,4 +1,4 @@
-# armed_fire: armed humanoids shooting at you on the flat (agpose, ROUND29.md): their heads on you, their feet on the floor,
+# armed_fire: armed humanoids shooting at you on the flat (agpose, archive/ROUND29.md): their heads on you, their feet on the floor,
 # the tank and the packs on their backs.
 title Armed humanoids shoot at you: heads, feet and backs
 map vrtesthall

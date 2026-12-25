@@ -113,7 +113,7 @@ context and screenshot.
 - **The checklist:** Advanced Settings > Debug > Checklist (also the menus' corner button) lists what to test in
   the headset or on the flat screen, from `quakevr/checklist.txt`. **Test** under a line sets its scene up; then press
   **Pass** or **Fail**. Only things to judge in the game are there: other questions are on the kit's questions page.
-- **What changed lately:** [ROUND29.md](ROUND29.md), newest at the end; each section says what to try. Before that: [ROUND28.md](archive/ROUND28.md).
+- **What changed lately:** [ROUND30.md](ROUND30.md), newest at the end. Before 2026-12-26: [ROUND29.md](archive/ROUND29.md), [ROUND28.md](archive/ROUND28.md).
 - **What the port does:** [FEATURES.md](../FEATURES.md).
 - **Old saves and settings may not survive a new development build.** Start a new game when a save won't load.
 

@@ -2,6 +2,7 @@
 
 #include "vr_unstick.hpp"
 #include "q_types.h"
+#include <glm/trigonometric.hpp>
 #include <glm/vec3.hpp>
 #include <glm/geometric.hpp>
 #include "q_limits.h"
@@ -49,10 +50,11 @@ za::Array<double, MAX_SCOREBOARD + 1> nextTry{}; // per client: no search before
 
 // Monsters (and any other live walking body: SOLID_SLIDEBOX, MOVETYPE_STEP) found inside the map or a brush model, as
 // they move against it, and not moving, for vr_unstick_monsters_time seconds: moved to the nearest free spot.
-constexpr double monsterCheckEvery  = 0.2;  // seconds between one body's tests (one box test each)
-constexpr float  monsterStillWithin = 2.f;  // moved less than this since it was first found inside: not getting out
-constexpr double monsterBackoffMax  = 30.0; // seconds: the longest wait a run of failed searches grows to
-constexpr float  ownBoxInset        = 1.f;  // its own box tested this far in from each face (touching is not inside)
+constexpr double monsterCheckEvery  = 0.2;   // seconds between one body's tests (one box test each)
+constexpr float  monsterStillWithin = 2.f;   // moved less than this since it was first found inside: not getting out
+constexpr double monsterBackoffMax  = 30.0;  // seconds: the longest wait a run of failed searches grows to
+constexpr float  offHeadSpeed       = 100.f; // units/s: a monster sliding off the head it came down on
+constexpr float  ownBoxInset        = 1.f;   // its own box tested this far in from each face (touching is not inside)
 
 struct MonsterWatch
 {
@@ -138,10 +140,18 @@ const char* nameOf(const edict_t* e)
     return e == qcvm->edicts ? "the world" : PR_GetString(e->v.classname);
 }
 
+// Its box moved from one place to another.
+trace_t moveBox(edict_t* ent, const vec3_t from, const vec3_t to, int type)
+{
+    vec3_t a, b;
+    VectorCopy(from, a);
+    VectorCopy(to, b);
+    return SV_Move(a, ent->v.mins, ent->v.maxs, b, type, ent);
+}
+
 bool boxFreeAt(edict_t* ent, const vec3_t p, int type)
 {
-    vec3_t at{p[0], p[1], p[2]};
-    return !SV_Move(at, ent->v.mins, ent->v.maxs, at, type, ent).startsolid;
+    return !moveBox(ent, p, p, type).startsolid;
 }
 
 // The nearest spot to `from` where the player's box is free of `type`'s solids, reached from `from` without its centre
@@ -418,6 +428,42 @@ void init()
 }
 
 } // namespace qvr::unstick
+
+// A monster that came down on somebody's head (a player's, another monster's) hung there for good: Quake's falling body
+// is on the ground only on a floor (SV_FlyMove: SOLID_BSP), so it never walked again, nor fell. It slides off, away
+// from the middle of the one below (reachyou: ogres that dropped off the arena's dais onto the player).
+extern "C" void VR_MonsterOffHead(edict_t* ent)
+{
+    using namespace qvr;
+    using namespace qvr::unstick;
+    if ((static_cast<int>(ent->v.flags) & FL_ONGROUND) || za::fabs(ent->v.velocity[2]) > 1.f || !walker(ent))
+    {
+        return;
+    }
+    vec3_t below;
+    VectorCopy(ent->v.origin, below);
+    below[2] -= 2.f;
+    const trace_t tr = moveBox(ent, ent->v.origin, below, MOVE_NORMAL);
+    if (tr.fraction >= 1.f || !tr.ent || static_cast<int>(tr.ent->v.solid) == SOLID_BSP)
+    {
+        return;
+    }
+    float       x = ent->v.origin[0] - tr.ent->v.origin[0], y = ent->v.origin[1] - tr.ent->v.origin[1];
+    const float d = za::sqrt(x * x + y * y);
+    if (d < 1.f) // (right over it: the way it faces)
+    {
+        const float yaw = ent->v.angles[1] * static_cast<float>(M_PI_DIV_180);
+        x               = glm::cos(yaw);
+        y               = glm::sin(yaw);
+    }
+    else
+    {
+        x /= d;
+        y /= d;
+    }
+    ent->v.velocity[0] = x * offHeadSpeed;
+    ent->v.velocity[1] = y * offHeadSpeed;
+}
 
 // SV_Physics_Step, after its think: a monster inside the map or a brush model (as its own moves meet them: its narrow
 // box or its hull) that hasn't moved for vr_unstick_monsters_time seconds is moved to the nearest free spot, as a
