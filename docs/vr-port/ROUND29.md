@@ -887,13 +887,25 @@ Four points of the flat-screen testers. Every number is of the body as drawn (`d
 - **Feet** (308, needs `-Draw`: a monster's place between the server's steps moves on only as it is drawn): the firing stance is a still
   frame on a body that walks. `vr_agfeet.cpp`: a foot its pose has on the floor stays where it stands in the world and steps to its
   place, one foot at a time, once the body is `vr_agrunt_feet_step` (4) units or 20 degrees on, faster the faster the body goes; a foot
-  its pose lifts goes as the pose has it. Its middle is what stays, its heel comes up for a leg that trails. Legs only
-  (`rig2::legsOnRig`, the pickup's kneel's); within `vr_agrunt_feet_far` (1200) units of your eyes. `vr_agfeet_info`: its cost.
-  Feet on the floor slide 22 units/s on average over the 21 cases (41 to 49 at worst, by the run), about 60 before (40 to 86, by an
-  earlier way of telling a foot on the floor). The aim was 6: not met, and the test's limits (30 on average, 50 in a case) only hold
-  what there is. Reloads aren't measured. 0.62 us a solve in the scene `armed_fire`. What is left: joints' limits
-  as a leg crosses under the body, and the run frames' own stride against the body's speed. The knights' are the worst.
-  Rigs' leg bones are posed apart by a unit in the frames: the solve goes by the bones' own lengths.
+  its pose lifts goes as the pose has it. Legs only, within `vr_agrunt_feet_far` (1200) units of your eyes. `vr_agfeet_info`: its cost.
+  The first version still slid 22 units/s on average. By cause (the test tells them apart, `feetstate:`): the joints' limits left the foot
+  off its place for half to nearly all of its time on the floor; steps moved on before they were up; and the knee changed sides in some
+  frames (8 units in one frame). Now:
+  - the leg's solve is corrected on the sole, up to five tries from the pose, the best kept (`feetOnRig`); its joints go as far past their
+    limits as the stance's own frame does and 12 degrees more (`legsOnRig`'s `slack`; the limits are a falling body's);
+  - the knee's side comes from its hinge, no longer from the toes (`kneeFor`);
+  - a step goes up, then on, then down; it takes 0.13 to 0.28 s (it was 0.11 to 0.24: 8 to 9 steps a second at 50 units/s, now 5 to 6);
+  - a leg at its end steps at once; a planted foot comes down to the floor (a firing frame holds one 2 units up).
+  Test 308 judges each stance by itself, 6 units/s at most, 25 running; `scratch3 1` traces every frame. Its measure changed too: a foot
+  over 2.5 units above the lowest its kind stands at is in the air (it counted one 6 to 11 up as on the floor after a spawn).
+  Measured, each kind alone, one to four runs (units/s; before: firing 3 to 12, aiming 7 to 31, turning 15 to 25): firing 0.3 to 3.4,
+  aiming 0.2 to 2.5, turning 0.2 to 2.8. One miss: AD's crossbow knight aiming, 9.5 in one run of four (its joints), so 308 can fail on it.
+  **Running is not solved for AD's two knights**: 25 to 68 units/s, a stretched leg or its pose's own long strides (the others 4 to 15 in
+  these runs, a death knight up to 45 earlier). 308 does not fail on it: their feet are on the floor for under the second in all it asks
+  before it judges a state ("too short to judge").
+  A drifting grunt's or knight's legs come close together or cross as it goes sideways: seen in the pictures, left so.
+- **Test 298 and the feet**: with the first version a staggering crossbow knight's grab counted 5 cm past its wrist (-11 without the
+  feet): its falling body started from legs whose knee had changed sides. With the new solve it is -11 again, whatever the feet's step.
 ## flatsound: loops in the menu, the ogre's drill in a body, a pour's stream (branch agent/flatsound, 2026-12-25)
 
 - **Loops in the menu**: a looping sound went on while single player's menu, console or pause stopped the world. Now the mixer
