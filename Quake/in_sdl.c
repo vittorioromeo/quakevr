@@ -680,7 +680,7 @@ void IN_StartupJoystick (void)
     int nummappings;
     char controllerdb[MAX_OSPATH];
 
-    if (COM_CheckParm("-nojoy"))
+    if (COM_CheckParm("-nojoy") || COM_PrepareRun ()) // QVR: (a hidden preparation run plays nothing: no device asked, which can wait on its driver)
         return;
 
 #if SDL_VERSION_ATLEAST(2, 0, 12)

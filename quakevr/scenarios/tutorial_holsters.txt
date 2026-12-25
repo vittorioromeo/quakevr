@@ -1,8 +1,7 @@
-# tutorial_holsters: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". tuttips (ROUND28):
-# vrtutorial's lesson 8, at the bench under the HOLSTERS board (t2_magholster, after the shotgun's and shells').
-# Test: Misc/quakevr/tutorial_steps_test.sh.
+# tutorial_holsters: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". tutwalls (ROUND29):
+# vrtutorial's lesson 8, before the HOLSTERS board over the bench (its last lines: chaining a gun to its holster).
 title Tutorial lesson 8: the magnetic holsters
 map vrtutorial
-start 4930 312 -120 90
+start 4928 260 -120 90
 god
-hint You stand at the bench under the HOLSTERS board. Green screens about the shotgun, the shells and chaining a gun to its holster come one after another as you look along the bench.
+hint The HOLSTERS board is on the wall ahead, over the bench. Its last lines say how to chain a gun to its holster: take the shotgun and do what they say.

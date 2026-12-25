@@ -712,9 +712,15 @@ float VR_AG_StrikeGap (glm::vec3 a, glm::vec3 b, float r, float extra)
 	// float grow = cvar_hget(cvarh_vr_agrunt_vol_strike);
 	grow = qbi::cvar_hget (G->cvarh_vr_agrunt_vol_strike);
 	// float dw = max(0, VR_AGS_HullGap(vr_ag_strike_g, vr_ag_strike_p, 1, a, b, grow));
-	dw = qbi::max_ (0.0f, qc::VR_AGS_HullGap (G->vr_ag_strike_g, G->vr_ag_strike_p, 1.0f, a, b, grow));
+	dw = qc::VR_AGS_HullGap (G->vr_ag_strike_g, G->vr_ag_strike_p, 1.0f, a, b, grow);
 	// float dh = max(0, VR_AGS_HullGap(vr_ag_strike_g, vr_ag_strike_p, 2, a, b, grow));
-	dh = qbi::max_ (0.0f, qc::VR_AGS_HullGap (G->vr_ag_strike_g, G->vr_ag_strike_p, 2.0f, a, b, grow));
+	dh = qc::VR_AGS_HullGap (G->vr_ag_strike_g, G->vr_ag_strike_p, 2.0f, a, b, grow);
+	// (the strike's own size reaches 5 units round it: one on the forearm is no blow on the hand or the weapon beside it)
+	const float off = qbi::min_ (dw, dh);
+	const bool onForearm = off > 0.0f && off <= r &&
+	                       qc::VR_AGS_OnForearm (G->vr_ag_strike_g, G->vr_ag_strike_p, a, b, off + qbi::max_ (0.0f, grow));
+	dw = qbi::max_ (0.0f, dw);
+	dh = qbi::max_ (0.0f, dh);
 	// vr_ag_strike_part = dh < dw ? 2 : 1;
 	if (dh < dw)
 	{
@@ -746,7 +752,7 @@ float VR_AG_StrikeGap (glm::vec3 a, glm::vec3 b, float r, float extra)
 	G->vr_ag_strike_x = G->vr_ag_wa + (w * f);
 	// return min(dw, dh) - r;
 	t0 = qbi::min_ (dw, dh) - r;
-	return t0;
+	return onForearm ? 1000.0f : t0;
 }
 
 // vr_armedgrunt_parry.qc:365

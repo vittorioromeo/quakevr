@@ -8,11 +8,13 @@
 #include "decls/vr.h"
 #include "decls/vr_armedgrunt_play.h"
 #include "decls/vr_armedgrunt_pose.h"
+#include "decls/vr_wpnholster.h"
 #include "decls/weapons.h"
 #include "gview/vr_armedgrunt_shot.h"
 #include "game_fields.h"
 #include "game_ent.h"
 #include "vr_radiuslist.h"
+#include "../vr/tunables/vr_tunables_agrunt.hpp"
 
 namespace
 {
@@ -262,7 +264,13 @@ float VR_AGS_Closest (glm::vec3 a0, glm::vec3 a1, glm::vec3 b0, glm::vec3 b1)
 }
 
 // vr_armedgrunt_shot.qc:145
-void VR_AGS_HandLine (Ent g_, Ent p)
+namespace
+{
+constexpr float handLength = 3.5f; // units from its grip to its wrist, towards its shoulder: its hand where none is drawn
+constexpr float forearmLength = 11.0f; // ... to its elbow
+
+// The line from `p`'s grip `upTo` units up `g_`'s arm into vr_ags_ha, vr_ags_hb.
+void ArmLine (Ent g_, Ent p, float upTo)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGS_HandLine);
@@ -290,7 +298,7 @@ void VR_AGS_HandLine (Ent g_, Ent p)
 			G->vr_ags_ha = E (p)->origin;
 			// vr_ags_hb = p.origin + normalize(lm - p.origin) * VR_AGS_FOREARM;
 			v0 = E (p)->origin;
-			G->vr_ags_hb = v0 + (qbi::normalize (lm - E (p)->origin) * G->IID_WETSUIT_);
+			G->vr_ags_hb = v0 + (qbi::normalize (lm - E (p)->origin) * upTo);
 			// return;
 			return;
 		}
@@ -362,7 +370,7 @@ void VR_AGS_HandLine (Ent g_, Ent p)
 	if (QI (t0))
 	{
 		v0 = qbi::normalize (d);
-		v0 = v0 * qbi::min_ (G->IID_WETSUIT_, qbi::vlen (d));
+		v0 = v0 * qbi::min_ (upTo, qbi::vlen (d));
 		ternary_77523 = G->vr_ag_df_o + v0;
 	}
 	else
@@ -371,6 +379,35 @@ void VR_AGS_HandLine (Ent g_, Ent p)
 	}
 	G->vr_ags_hb = ternary_77523;
 	// };
+}
+} // namespace
+
+void VR_AGS_HandLine (Ent g_, Ent p)
+{
+	ArmLine (g_, p, handLength);
+}
+
+// Whether a..b, `near_` units off `p` and the hand of `g_` on it at the nearest, is on that hand's forearm instead: nearer
+// to it by more than the wrist (vr_agrunt_wrist). His note 2026-12-24 20:45: "the actual hand only and the actual weapon
+// only"; met (near_ 0 or less) it is on them.
+bool VR_AGS_OnForearm (Ent g_, Ent p, glm::vec3 a, glm::vec3 b, float near_)
+{
+	QCPP_VM ();
+	if (near_ <= 0.0f)
+		return false;
+	const glm::vec3 fore = bi::disarmhull (g_, E (p)->vr_ag_left != 0.0f ? 6.0f : 5.0f, a, b, 0.0f);
+	float gap = fore.x;
+	if (fore.z == 0.0f)
+	{
+		ArmLine (g_, p, forearmLength);
+		const glm::vec3 up = G->vr_ags_hb - G->vr_ags_ha;
+		const float len = qbi::vlen (up);
+		if (len <= handLength)
+			return false;
+		gap = qc::VR_AGS_Closest (a, b, G->vr_ags_ha + up * (handLength / len), G->vr_ags_hb) - G->VR_HEAD_MARGIN_;
+	}
+	const float wrist = qbi::max_ (0.0f, qvr::vr_agrunt_wrist.value) * 0.01f * qc::VRMetersToUnits ();
+	return qbi::max_ (gap, 0.0f) + wrist < near_;
 }
 
 // vr_armedgrunt_shot.qc:202
@@ -556,6 +593,21 @@ float VR_AGS_HullGap (Ent g_, Ent p, float part, glm::vec3 a, glm::vec3 b, float
 	return QRET (d - grow);
 }
 
+namespace
+{
+// VR_AGS_OnForearm for a miss `d` off, the share along a..b of the volume just measured (vr_ags_hs) kept.
+bool OnForearmKept (Ent g_, Ent p, glm::vec3 a, glm::vec3 b, float d)
+{
+	QCPP_VM ();
+	if (d <= 0.0f)
+		return false;
+	const float at = G->vr_ags_hs;
+	const bool on = qc::VR_AGS_OnForearm (g_, p, a, b, d);
+	G->vr_ags_hs = at;
+	return on;
+}
+} // namespace
+
 // vr_armedgrunt_shot.qc:296
 void VR_AGS_MeetOne (Ent g_, Ent p, glm::vec3 a, glm::vec3 b)
 {
@@ -604,7 +656,7 @@ void VR_AGS_MeetOne (Ent g_, Ent p, glm::vec3 a, glm::vec3 b)
 		}
 		d = qc::VR_AGS_HullGap (g_, p, 1.0f, a, b, ternary_77512);
 		// if(d <= near && vr_ags_hs < vr_ags_ms)
-		if ((d <= near_) && (G->vr_ags_hs < G->vr_ags_ms))
+		if ((d <= near_) && (G->vr_ags_hs < G->vr_ags_ms) && !OnForearmKept (g_, p, a, b, d))
 		{
 			// vr_ags_mp = p;
 			G->vr_ags_mp = p;
@@ -638,7 +690,7 @@ void VR_AGS_MeetOne (Ent g_, Ent p, glm::vec3 a, glm::vec3 b)
 		}
 		d = qc::VR_AGS_HullGap (g_, p, 2.0f, a, b, ternary_77514);
 		// if(d <= near && vr_ags_hs < vr_ags_ms)
-		if ((d <= near_) && (G->vr_ags_hs < G->vr_ags_ms))
+		if ((d <= near_) && (G->vr_ags_hs < G->vr_ags_ms) && !OnForearmKept (g_, p, a, b, d))
 		{
 			// vr_ags_mp = p;
 			G->vr_ags_mp = p;
@@ -1263,6 +1315,8 @@ void VR_AGS_ProjRoll (Ent g_, Ent p, Ent e, float kind, glm::vec3 a, glm::vec3 b
 			ternary = ternary_77517;
 		}
 		f = ternary;
+		if (f > 0.0f && OnForearmKept (g_, p, a, b, d))
+			f = 0.0f;
 		// f = f * cvar_hget(cvarh_vr_agrunt_shotdisarm_weapon_w);
 		f = f * qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm_weapon_w);
 		// if(f > best) { best = f; part = 1; s = vr_ags_hs; }
@@ -1298,6 +1352,8 @@ void VR_AGS_ProjRoll (Ent g_, Ent p, Ent e, float kind, glm::vec3 a, glm::vec3 b
 			ternary_77518 = ternary_77519;
 		}
 		f = ternary_77518;
+		if (f > 0.0f && OnForearmKept (g_, p, a, b, d))
+			f = 0.0f;
 		// f = f * cvar_hget(cvarh_vr_agrunt_shotdisarm_hand_w);
 		f = f * qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm_hand_w);
 		// if(f > best) { best = f; part = 2; s = vr_ags_hs; }

@@ -54,10 +54,8 @@ constexpr game::StrImm nail_pistol {72223}; // "nail pistol"
 constexpr game::StrImm right {60611}; // "right"
 constexpr game::StrImm rocket_launcher {72231}; // "rocket launcher"
 constexpr game::StrImm s_a_blow_2f_units_off {73925}; // "%s: a blow %.2f units off its hand and weapon keeps it"
-constexpr game::StrImm s_a_blow_on_its_drawn {73926}; // "%s: a blow on its drawn forearm (gap %.2f; struck at %v, ..."
 constexpr game::StrImm s_a_shot_2f_units_off {73923}; // "%s: a shot %.2f units off its hull does not count (part %g)"
 constexpr game::StrImm s_a_shot_across_its_far {73922}; // "%s: a shot across its far half meets its hull (gap %.2f) ..."
-constexpr game::StrImm s_a_shot_down_through_its {73924}; // "%s: a shot down through its drawn forearm counts (part %g)"
 constexpr game::StrImm s_held_in_its_s_hand {73930}; // "%s: held in its %s hand (left %g)"
 constexpr game::StrImm s_its_hand_s_hulls_hold {73917}; // "%s: its hand's hulls hold its drawn hand (%g vertices) an..."
 constexpr game::StrImm s_its_hand_s_hulls_hold_2 {73918}; // "%s: its hand's hulls hold none of its upper arm (%g of it..."
@@ -334,7 +332,7 @@ void VR_DHT_Measure (Ent g_, Ent p, float side, Str wn)
 	t0 = (!off) && (g2 >= 1.79999995f);
 	qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))), float (t0 && (g2 <= 2.20000005f)));
 	// vector f = weapondrawnpose(g, side, 37);
-	f = bi::weapondrawnpose (g_, side, 37.0f);
+	f = bi::weapondrawnpose (g_, side, 41.0f);
 	// through = VR_DHT_Shot(g, p, f + '0 0 30', f - '0 0 30');
 	through = qc::VR_DHT_Shot (g_, p, f + glm::vec3 (0.0f, 0.0f, 30.0f), f - glm::vec3 (0.0f, 0.0f, 30.0f));
 	// VR_AGT_Check(sprintf("%s: a shot down through its drawn forearm counts (part %g)", wn, through ? vr_ags_mpart : 0),
@@ -347,7 +345,11 @@ void VR_DHT_Measure (Ent g_, Ent p, float side, Str wn)
 		ternary_77556 = 0.0f;
 	}
 	// through);
-	qc::VR_AGT_Check (Str (QI (bi::sprintf (qstr::s_a_shot_down_through_its, wn, ternary_77556).bits ())), through);
+	qc::VR_AGT_Check (Str (QI (bi::sprintf (Str (PR_SetEngineString ("%s: a shot down through its drawn hand counts (part %g)")),
+	                                        wn,
+	                                        ternary_77556)
+	                               .bits ())),
+	                  through);
 	// vector side = normalize(VR_Cross(normalize(to), '0 0 1'));
 	side_77557 = qbi::normalize (qc::VR_Cross (qbi::normalize (to), glm::vec3 (0.0f, 0.0f, 1.0f)));
 	// float gk = VR_AG_BlowGap(g, p, f);
@@ -386,7 +388,13 @@ void VR_DHT_Measure (Ent g_, Ent p, float side, Str wn)
 		dis = !qc::VR_DHT_Blow (g_, p, f);
 		// vr_hr_at, vlen(vr_hr_at - f)), dis);
 		F (OFS_RETURN) = qbi::vlen (G->vr_hr_at - f);
-		qc::VR_AGT_Check (Str (QI (bi::sprintf (qstr::s_a_blow_on_its_drawn, wn, gf, G->vr_hr_at, F (OFS_RETURN)).bits ())),
+		qc::VR_AGT_Check (Str (QI (bi::sprintf (Str (PR_SetEngineString (
+		                                            "%s: a blow on its drawn hand (gap %.2f; struck at %v, %.1f off) disarms it")),
+		                                        wn,
+		                                        gf,
+		                                        G->vr_hr_at,
+		                                        F (OFS_RETURN))
+		                               .bits ())),
 		                  dis);
 	}
 	// };

@@ -29,9 +29,7 @@ struct qgv_vr_armedgrunt_shot
 	int _620[13];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 	float AID_LAVA_NAILS_; // 634
-	int _635[4];
-	float IID_WETSUIT_; // 639
-	int _640[49];
+	int _635[54];
 	float QVR_PARTICLE_PRESET_CONTACTSPARKS_; // 689
 	int _690[1049];
 	float cvarh_vr_agrunt_shotdisarm; // 1739

@@ -29625,13 +29625,23 @@
 }
 // entity 171
 {
-"classname" "func_vr_tip"
-"origin" "5216 780 -74"
-"tipname" "t2_parry"
-"message" "PARRY: hold your fist or weapon across\nan enemy's blow: it staggers. Strike\nwithin a second: a counter, 1.75x.{flat}PARRY: hold {key:+offhandattack} to guard (a melee\nweapon in hand): a blocked blow staggers\nit. Strike within 1 s: a counter, 1.75x."
-"distance" "253"
+"classname" "func_worldtext_banner"
+"origin" "5060 420 -40"
+"worldtext" "PARRY\n\nWith a weapon: hold it across\nthe enemy's blow.\nWith empty hands: cross your\nforearms in an X.\nThe enemy staggers.\n\nStrike back within a second:\na counter, 1.75x the damage.{flat}PARRY\n\nWith one melee weapon in hand,\nhold {key:+offhandattack} to guard.\nA blocked blow staggers the enemy.\n\nStrike back within a second:\na counter, 1.75x the damage."
+"worldtext_halign" "1"
+"worldtext_scale" "0.45"
+"angle" "90"
 }
 // entity 172
+{
+"classname" "func_worldtext_banner"
+"origin" "5372 420 -40"
+"worldtext" "GET PHYSICAL\n\nGRAB: {btn:grip}grip an arm or a leg\nwith an empty hand and pull.\nTHROW: both hands on its body,\nlift it, swing and let go.\nNECK SNAP: both hands on its\nhead, twist hard.\nSHOVE: push it hard with\nan open palm.{flat}GET PHYSICAL\n\nSHOVE: {key:vr_flat_key_shove} staggers it.\nKICK: {key:vr_flat_key_kick}.\nLook down at a fallen enemy\nand kick: a stomp.\n\nGrabbing an enemy by hand\nneeds a headset."
+"worldtext_halign" "1"
+"worldtext_scale" "0.45"
+"angle" "90"
+}
+// entity 173
 {
 "classname" "func_vr_tip"
 "origin" "5216 640 -104"
@@ -29642,7 +29652,7 @@
 "spawnflags" "8"
 "tip_delay" "0"
 }
-// entity 173
+// entity 174
 {
 "classname" "func_button"
 "angle" "180"
@@ -29662,7 +29672,7 @@
 ( 4902 530 -38 ) ( 4902 530 -10 ) ( 4902 558 -38 ) +0shoot [ 0 1 0 3.428571 ] [ 0 0 -1 30.857143 ] 0 0.583333 0.583333
 }
 }
-// entity 174
+// entity 175
 {
 "classname" "func_button"
 "angle" "180"
@@ -29682,7 +29692,7 @@
 ( 4902 658 -38 ) ( 4902 658 -10 ) ( 4902 686 -38 ) +0shoot [ 0 1 0 24 ] [ 0 0 -1 30.857143 ] 0 0.583333 0.583333
 }
 }
-// entity 175
+// entity 176
 {
 "classname" "func_button"
 "angle" "180"
@@ -29702,7 +29712,7 @@
 ( 4902 786 -38 ) ( 4902 786 -10 ) ( 4902 814 -38 ) +0shoot [ 0 1 0 44.571429 ] [ 0 0 -1 30.857143 ] 0 0.583333 0.583333
 }
 }
-// entity 176
+// entity 177
 {
 "classname" "trigger_counter"
 "origin" "5216 672 -80"
@@ -29710,7 +29720,7 @@
 "targetname" "r7_count"
 "target" "r7_open"
 }
-// entity 177
+// entity 178
 {
 "classname" "func_worldtext_banner"
 "origin" "4900 672 56"
@@ -29719,7 +29729,7 @@
 "worldtext_scale" "0.45"
 "angle" "0"
 }
-// entity 178
+// entity 179
 {
 "classname" "func_door"
 "angle" "180"
@@ -29738,7 +29748,7 @@
 ( 5216 404 -144 ) ( 5216 404 -16 ) ( 5216 412 -144 ) metal1_1 [ 0 1 0 44 ] [ 0 0 -1 48 ] 0 1 1
 }
 }
-// entity 179
+// entity 180
 {
 "classname" "func_door"
 "angle" "0"
@@ -29757,7 +29767,7 @@
 ( 5280 404 -144 ) ( 5280 404 -16 ) ( 5280 412 -144 ) metal1_1 [ 0 1 0 44 ] [ 0 0 -1 48 ] 0 1 1
 }
 }
-// entity 180
+// entity 181
 {
 "classname" "info_vr_checkpoint"
 "origin" "5216 352 -120"
@@ -29765,7 +29775,7 @@
 "distance" "96"
 "targetname" "cp8"
 }
-// entity 181
+// entity 182
 {
 "classname" "light"
 "origin" "4880 272 88"
@@ -29773,7 +29783,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 182
+// entity 183
 {
 "classname" "light"
 "origin" "5104 272 88"
@@ -29781,7 +29791,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 183
+// entity 184
 {
 "classname" "light"
 "origin" "5328 272 88"
@@ -29789,7 +29799,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 184
+// entity 185
 {
 "classname" "light"
 "origin" "5552 272 88"
@@ -29797,7 +29807,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 185
+// entity 186
 {
 "classname" "light"
 "origin" "4917.33 -429.333 88"
@@ -29805,7 +29815,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 186
+// entity 187
 {
 "classname" "light"
 "origin" "4917.33 -200 88"
@@ -29813,7 +29823,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 187
+// entity 188
 {
 "classname" "light"
 "origin" "4917.33 29.3333 88"
@@ -29821,7 +29831,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 188
+// entity 189
 {
 "classname" "light"
 "origin" "5216 -429.333 88"
@@ -29829,7 +29839,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 189
+// entity 190
 {
 "classname" "light"
 "origin" "5216 -200 88"
@@ -29837,7 +29847,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 190
+// entity 191
 {
 "classname" "light"
 "origin" "5216 29.3333 88"
@@ -29845,7 +29855,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 191
+// entity 192
 {
 "classname" "light"
 "origin" "5514.67 -429.333 88"
@@ -29853,7 +29863,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 192
+// entity 193
 {
 "classname" "light"
 "origin" "5514.67 -200 88"
@@ -29861,7 +29871,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 193
+// entity 194
 {
 "classname" "light"
 "origin" "5514.67 29.3333 88"
@@ -29869,23 +29879,23 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 194
+// entity 195
 {
 "classname" "weapon_shotgun"
 "origin" "4880 368 -104"
 "spawnflags" "8192"
 }
-// entity 195
+// entity 196
 {
 "classname" "item_shells"
 "origin" "4960 352 -104"
 }
-// entity 196
+// entity 197
 {
 "classname" "item_shells"
 "origin" "5024 352 -104"
 }
-// entity 197
+// entity 198
 {
 "classname" "func_vr_restock"
 "origin" "4880 368 -104"
@@ -29895,7 +29905,7 @@
 "distance" "128"
 "contentsflags" "8192"
 }
-// entity 198
+// entity 199
 {
 "classname" "func_vr_restock"
 "origin" "5008 368 -104"
@@ -29904,7 +29914,7 @@
 "wait" "6"
 "distance" "96"
 }
-// entity 199
+// entity 200
 {
 "classname" "func_vr_target"
 "health" "10"
@@ -29919,7 +29929,7 @@
 ( 4896 -66 -112 ) ( 4896 -66 -80 ) ( 4896 -62 -112 ) wood1_1 [ 0 1 0 2 ] [ 0 0 -1 48 ] 0 1 1
 }
 }
-// entity 200
+// entity 201
 {
 "classname" "func_vr_target"
 "health" "10"
@@ -29934,7 +29944,7 @@
 ( 5056 -226 -96 ) ( 5056 -226 -64 ) ( 5056 -222 -96 ) wood1_1 [ 0 1 0 34 ] [ 0 0 -1 0 ] 0 1 1
 }
 }
-// entity 201
+// entity 202
 {
 "classname" "func_vr_target"
 "health" "10"
@@ -29949,7 +29959,7 @@
 ( 5216 -98 -120 ) ( 5216 -98 -88 ) ( 5216 -94 -120 ) wood1_1 [ 0 1 0 34 ] [ 0 0 -1 40 ] 0 1 1
 }
 }
-// entity 202
+// entity 203
 {
 "classname" "func_vr_target"
 "health" "10"
@@ -29964,7 +29974,7 @@
 ( 5376 -322 -88 ) ( 5376 -322 -56 ) ( 5376 -318 -88 ) wood1_1 [ 0 1 0 2 ] [ 0 0 -1 8 ] 0 1 1
 }
 }
-// entity 203
+// entity 204
 {
 "classname" "func_vr_target"
 "health" "10"
@@ -29979,7 +29989,7 @@
 ( 5536 -162 -104 ) ( 5536 -162 -72 ) ( 5536 -158 -104 ) wood1_1 [ 0 1 0 34 ] [ 0 0 -1 56 ] 0 1 1
 }
 }
-// entity 204
+// entity 205
 {
 "classname" "func_vr_target"
 "health" "10"
@@ -29994,7 +30004,7 @@
 ( 4976 -402 -80 ) ( 4976 -402 -48 ) ( 4976 -398 -80 ) wood1_1 [ 0 1 0 18 ] [ 0 0 -1 16 ] 0 1 1
 }
 }
-// entity 205
+// entity 206
 {
 "classname" "func_vr_target"
 "health" "10"
@@ -30009,7 +30019,7 @@
 ( 5296 -466 -112 ) ( 5296 -466 -80 ) ( 5296 -462 -112 ) wood1_1 [ 0 1 0 18 ] [ 0 0 -1 48 ] 0 1 1
 }
 }
-// entity 206
+// entity 207
 {
 "classname" "func_vr_target"
 "health" "10"
@@ -30024,7 +30034,7 @@
 ( 5616 -418 -64 ) ( 5616 -418 -32 ) ( 5616 -414 -64 ) wood1_1 [ 0 1 0 34 ] [ 0 0 -1 32 ] 0 1 1
 }
 }
-// entity 207
+// entity 208
 {
 "classname" "func_vr_target"
 "health" "10"
@@ -30039,7 +30049,7 @@
 ( 5136 -34 -72 ) ( 5136 -34 -40 ) ( 5136 -30 -72 ) wood1_1 [ 0 1 0 34 ] [ 0 0 -1 24 ] 0 1 1
 }
 }
-// entity 208
+// entity 209
 {
 "classname" "func_vr_target"
 "health" "10"
@@ -30054,7 +30064,7 @@
 ( 5456 14 -100 ) ( 5456 14 -68 ) ( 5456 18 -100 ) wood1_1 [ 0 1 0 50 ] [ 0 0 -1 60 ] 0 1 1
 }
 }
-// entity 209
+// entity 210
 {
 "classname" "trigger_counter"
 "origin" "5216 0 -80"
@@ -30062,7 +30072,7 @@
 "targetname" "r8_count"
 "target" "r8_open"
 }
-// entity 210
+// entity 211
 {
 "classname" "func_vr_worldui"
 "origin" "5504 399 -80"
@@ -30071,7 +30081,7 @@
 "clip" "fit"
 "width" "112"
 }
-// entity 211
+// entity 212
 {
 "classname" "func_worldtext_banner"
 "origin" "5216 -540 6"
@@ -30080,16 +30090,16 @@
 "worldtext_scale" "1"
 "angle" "90"
 }
-// entity 212
+// entity 213
 {
 "classname" "func_worldtext_banner"
-"origin" "4928 396 6"
-"worldtext" "HOLSTERS: let go of a gun at your hip\nor shoulder to put it away; {btn:grip}grip there\nto draw it again.{flat}HOLSTERS: {key:vr_flat_key_holster_right} puts the gun away,\n{key:vr_flat_key_cycle_right} draws the next one;\n{key:vr_flat_key_holster_menu} held: the holster menu."
+"origin" "4928 396 -32"
+"worldtext" "HOLSTERS: let go of a gun at your hip\nor shoulder to put it away; {btn:grip}grip there\nto draw it again.\n\nCHAIN: hold a gun at its holster and\nclick the {btn:click_l}left stick. Let go of it\nanywhere: it flies back to you.{flat}HOLSTERS: {key:vr_flat_key_holster_right} puts the gun away,\n{key:vr_flat_key_cycle_right} draws the next one;\n{key:vr_flat_key_holster_menu} held: the holster menu."
 "worldtext_halign" "1"
 "worldtext_scale" "0.38"
 "angle" "270"
 }
-// entity 213
+// entity 214
 {
 "classname" "func_worldtext_banner"
 "origin" "5504 396 6"
@@ -30098,7 +30108,7 @@
 "worldtext_scale" "0.38"
 "angle" "270"
 }
-// entity 214
+// entity 215
 {
 "classname" "func_vr_tip"
 "origin" "4880 350 -74"
@@ -30107,7 +30117,7 @@
 "distance" "184"
 "spawnflags" "32"
 }
-// entity 215
+// entity 216
 {
 "classname" "func_vr_tip"
 "origin" "5008 350 -74"
@@ -30116,7 +30126,7 @@
 "distance" "184"
 "spawnflags" "32"
 }
-// entity 216
+// entity 217
 {
 "classname" "func_vr_tip"
 "origin" "5216 260 -84"
@@ -30125,7 +30135,7 @@
 "distance" "230"
 "spawnflags" "32"
 }
-// entity 217
+// entity 218
 {
 "classname" "func_vr_tip"
 "origin" "5216 190 -80"
@@ -30134,7 +30144,7 @@
 "distance" "253"
 "spawnflags" "32"
 }
-// entity 218
+// entity 219
 {
 "classname" "func_door"
 "angle" "270"
@@ -30153,7 +30163,7 @@
 ( 4764 224 -144 ) ( 4764 224 -16 ) ( 4764 288 -144 ) tech06_2 [ 0 1 0 32 ] [ 0 0 -1 112 ] 0 1 1
 }
 }
-// entity 219
+// entity 220
 {
 "classname" "func_door"
 "angle" "90"
@@ -30172,7 +30182,7 @@
 ( 4764 288 -144 ) ( 4764 288 -16 ) ( 4764 352 -144 ) tech06_2 [ 0 1 0 32 ] [ 0 0 -1 112 ] 0 1 1
 }
 }
-// entity 220
+// entity 221
 {
 "classname" "light"
 "origin" "4640 256 24"
@@ -30180,7 +30190,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 221
+// entity 222
 {
 "classname" "info_vr_checkpoint"
 "origin" "4704 288 -120"
@@ -30188,7 +30198,7 @@
 "distance" "96"
 "targetname" "cp9"
 }
-// entity 222
+// entity 223
 {
 "classname" "func_worldtext_banner"
 "origin" "4640 164 -24"
@@ -30197,7 +30207,7 @@
 "worldtext_scale" "0.42"
 "angle" "90"
 }
-// entity 223
+// entity 224
 {
 "classname" "func_vr_tip"
 "origin" "4640 200 -84"
@@ -30207,7 +30217,7 @@
 "targetname" "r9v_in"
 "spawnflags" "44"
 }
-// entity 224
+// entity 225
 {
 "classname" "func_vr_worldui"
 "origin" "4640 351 -80"
@@ -30216,7 +30226,7 @@
 "clip" "fit"
 "width" "112"
 }
-// entity 225
+// entity 226
 {
 "classname" "func_door"
 "angle" "270"
@@ -30234,7 +30244,7 @@
 ( 4524 192 -144 ) ( 4524 192 -16 ) ( 4524 256 -144 ) tech06_2 [ 0 1 0 64 ] [ 0 0 -1 112 ] 0 1 1
 }
 }
-// entity 226
+// entity 227
 {
 "classname" "func_door"
 "angle" "90"
@@ -30252,7 +30262,7 @@
 ( 4524 256 -144 ) ( 4524 256 -16 ) ( 4524 320 -144 ) tech06_2 [ 0 1 0 64 ] [ 0 0 -1 112 ] 0 1 1
 }
 }
-// entity 227
+// entity 228
 {
 "classname" "func_vr_tip"
 "origin" "4400 200 -84"
@@ -30262,7 +30272,7 @@
 "targetname" "r9_in"
 "spawnflags" "44"
 }
-// entity 228
+// entity 229
 {
 "classname" "func_vr_tip"
 "origin" "4136 -260 -84"
@@ -30271,7 +30281,7 @@
 "distance" "184"
 "spawnflags" "32"
 }
-// entity 229
+// entity 230
 {
 "classname" "func_vr_tip"
 "origin" "3880 260 -84"
@@ -30280,7 +30290,7 @@
 "distance" "184"
 "spawnflags" "32"
 }
-// entity 230
+// entity 231
 {
 "classname" "func_vr_tip"
 "origin" "3600 -200 -84"
@@ -30289,7 +30299,7 @@
 "distance" "184"
 "spawnflags" "32"
 }
-// entity 231
+// entity 232
 {
 "classname" "func_door"
 "angle" "270"
@@ -30307,7 +30317,7 @@
 ( 3452 192 -144 ) ( 3452 192 -16 ) ( 3452 256 -144 ) tech06_2 [ 0 1 0 64 ] [ 0 0 -1 112 ] 0 1 1
 }
 }
-// entity 232
+// entity 233
 {
 "classname" "func_door"
 "angle" "90"
@@ -30325,7 +30335,7 @@
 ( 3452 256 -144 ) ( 3452 256 -16 ) ( 3452 320 -144 ) tech06_2 [ 0 1 0 64 ] [ 0 0 -1 112 ] 0 1 1
 }
 }
-// entity 233
+// entity 234
 {
 "classname" "info_vr_checkpoint"
 "origin" "3380 256 -120"
@@ -30333,7 +30343,7 @@
 "distance" "96"
 "targetname" "cp10"
 }
-// entity 234
+// entity 235
 {
 "classname" "light"
 "origin" "3000 -336 -24"
@@ -30341,7 +30351,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.8"
 }
-// entity 235
+// entity 236
 {
 "classname" "light"
 "origin" "3312 336 -24"
@@ -30349,7 +30359,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.8"
 }
-// entity 236
+// entity 237
 {
 "classname" "func_button"
 "angle" "270"
@@ -30371,7 +30381,7 @@
 ( 2948 -414 -100 ) ( 2948 -414 -60 ) ( 2948 -406 -100 ) +0basebtn [ 0 -1 0 21 ] [ 0 0 -1 16 ] 0 2 1.25
 }
 }
-// entity 237
+// entity 238
 {
 "classname" "light"
 "origin" "2928 -400 -32"
@@ -30379,42 +30389,42 @@
 "_color" "0.96 0.97 1"
 "wait" "0.8"
 }
-// entity 238
+// entity 239
 {
 "classname" "vr_debris_piece"
 "origin" "2768 -296 -104"
 "model" "progs/vr_rock1.mdl"
 "angle" "60"
 }
-// entity 239
+// entity 240
 {
 "classname" "vr_debris_piece"
 "origin" "2784 -296 -104"
 "model" "progs/vr_brick1.mdl"
 "angle" "163"
 }
-// entity 240
+// entity 241
 {
 "classname" "vr_debris_piece"
 "origin" "2800 -296 -104"
 "model" "progs/vr_rock3.mdl"
 "angle" "257"
 }
-// entity 241
+// entity 242
 {
 "classname" "vr_debris_piece"
 "origin" "2816 -296 -104"
 "model" "progs/vr_brick2.mdl"
 "angle" "262"
 }
-// entity 242
+// entity 243
 {
 "classname" "vr_debris_piece"
 "origin" "2832 -296 -104"
 "model" "progs/vr_rock5.mdl"
 "angle" "331"
 }
-// entity 243
+// entity 244
 {
 "classname" "func_vr_restock"
 "origin" "2784 -296 -104"
@@ -30424,7 +30434,7 @@
 "distance" "64"
 "model" "progs/vr_rock3.mdl"
 }
-// entity 244
+// entity 245
 {
 "classname" "func_vr_restock"
 "origin" "2816 -296 -104"
@@ -30434,7 +30444,7 @@
 "distance" "64"
 "model" "progs/vr_brick1.mdl"
 }
-// entity 245
+// entity 246
 {
 "classname" "func_worldtext_banner"
 "origin" "3188 248 -24"
@@ -30443,7 +30453,7 @@
 "worldtext_scale" "0.55"
 "angle" "0"
 }
-// entity 246
+// entity 247
 {
 "classname" "func_vr_tip"
 "origin" "2800 -260 -74"
@@ -30452,17 +30462,17 @@
 "distance" "230"
 "spawnflags" "32"
 }
-// entity 247
+// entity 248
 {
 "classname" "item_rockets"
 "origin" "3216 -312 -108"
 }
-// entity 248
+// entity 249
 {
 "classname" "item_rockets"
 "origin" "3280 -312 -108"
 }
-// entity 249
+// entity 250
 {
 "classname" "func_vr_restock"
 "origin" "3264 -296 -108"
@@ -30471,7 +30481,7 @@
 "wait" "8"
 "distance" "96"
 }
-// entity 250
+// entity 251
 {
 "classname" "func_worldtext_banner"
 "origin" "3264 -348 -24"
@@ -30480,7 +30490,7 @@
 "worldtext_scale" "0.7"
 "angle" "90"
 }
-// entity 251
+// entity 252
 {
 "classname" "func_vr_tip"
 "origin" "3264 -296 -80"
@@ -30489,7 +30499,7 @@
 "distance" "207"
 "spawnflags" "32"
 }
-// entity 252
+// entity 253
 {
 "classname" "func_door"
 "angle" "270"
@@ -30508,7 +30518,7 @@
 ( 2556 -256 -144 ) ( 2556 -256 -16 ) ( 2556 -192 -144 ) tech06_2 [ 0 1 0 0 ] [ 0 0 -1 112 ] 0 1 1
 }
 }
-// entity 253
+// entity 254
 {
 "classname" "func_door"
 "angle" "90"
@@ -30527,7 +30537,7 @@
 ( 2556 -192 -144 ) ( 2556 -192 -16 ) ( 2556 -128 -144 ) tech06_2 [ 0 1 0 0 ] [ 0 0 -1 112 ] 0 1 1
 }
 }
-// entity 254
+// entity 255
 {
 "classname" "info_vr_checkpoint"
 "origin" "2480 -256 -120"
@@ -30535,7 +30545,7 @@
 "distance" "96"
 "targetname" "cp11"
 }
-// entity 255
+// entity 256
 {
 "classname" "light"
 "origin" "2256 -144 88"
@@ -30543,7 +30553,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 256
+// entity 257
 {
 "classname" "light"
 "origin" "2256 144 88"
@@ -30551,7 +30561,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 257
+// entity 258
 {
 "classname" "light"
 "origin" "2448 -144 88"
@@ -30559,7 +30569,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 258
+// entity 259
 {
 "classname" "light"
 "origin" "2448 144 88"
@@ -30567,7 +30577,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 259
+// entity 260
 {
 "classname" "light_torch_small_walltorch"
 "origin" "2272 -281 -80"
@@ -30576,7 +30586,7 @@
 "_color" "1 0.6 0.28"
 "wait" "1.1"
 }
-// entity 260
+// entity 261
 {
 "classname" "light_torch_small_walltorch"
 "origin" "2432 -281 -80"
@@ -30585,7 +30595,7 @@
 "_color" "1 0.6 0.28"
 "wait" "1.1"
 }
-// entity 261
+// entity 262
 {
 "classname" "light_torch_small_walltorch"
 "origin" "2272 281 -80"
@@ -30594,7 +30604,7 @@
 "_color" "1 0.6 0.28"
 "wait" "1.1"
 }
-// entity 262
+// entity 263
 {
 "classname" "light_torch_small_walltorch"
 "origin" "2432 281 -80"
@@ -30603,7 +30613,7 @@
 "_color" "1 0.6 0.28"
 "wait" "1.1"
 }
-// entity 263
+// entity 264
 {
 "classname" "vr_crate"
 "origin" "2072 -42 -142"
@@ -30611,7 +30621,7 @@
 "angle" "0"
 "skin" "0"
 }
-// entity 264
+// entity 265
 {
 "classname" "vr_crate"
 "origin" "2072 0 -142"
@@ -30619,7 +30629,7 @@
 "angle" "7"
 "skin" "1"
 }
-// entity 265
+// entity 266
 {
 "classname" "vr_crate"
 "origin" "2072 42 -142"
@@ -30627,7 +30637,7 @@
 "angle" "14"
 "skin" "2"
 }
-// entity 266
+// entity 267
 {
 "classname" "vr_crate"
 "origin" "2120 -42 -142"
@@ -30635,7 +30645,7 @@
 "angle" "1"
 "skin" "0"
 }
-// entity 267
+// entity 268
 {
 "classname" "vr_crate"
 "origin" "2120 0 -142"
@@ -30643,7 +30653,7 @@
 "angle" "8"
 "skin" "1"
 }
-// entity 268
+// entity 269
 {
 "classname" "vr_crate"
 "origin" "2120 42 -142"
@@ -30651,7 +30661,7 @@
 "angle" "15"
 "skin" "2"
 }
-// entity 269
+// entity 270
 {
 "classname" "vr_crate"
 "origin" "2072 -42 -94"
@@ -30659,7 +30669,7 @@
 "angle" "2"
 "skin" "0"
 }
-// entity 270
+// entity 271
 {
 "classname" "vr_crate"
 "origin" "2072 0 -94"
@@ -30667,7 +30677,7 @@
 "angle" "9"
 "skin" "1"
 }
-// entity 271
+// entity 272
 {
 "classname" "vr_crate"
 "origin" "2072 42 -94"
@@ -30675,7 +30685,7 @@
 "angle" "16"
 "skin" "2"
 }
-// entity 272
+// entity 273
 {
 "classname" "vr_crate"
 "origin" "2120 -42 -94"
@@ -30683,7 +30693,7 @@
 "angle" "3"
 "skin" "0"
 }
-// entity 273
+// entity 274
 {
 "classname" "vr_crate"
 "origin" "2120 0 -94"
@@ -30691,7 +30701,7 @@
 "angle" "10"
 "skin" "1"
 }
-// entity 274
+// entity 275
 {
 "classname" "vr_crate"
 "origin" "2120 42 -94"
@@ -30699,25 +30709,25 @@
 "angle" "17"
 "skin" "2"
 }
-// entity 275
+// entity 276
 {
 "classname" "vr_barrel"
 "origin" "2190 -100 -126"
 "skin" "0"
 }
-// entity 276
+// entity 277
 {
 "classname" "vr_barrel"
 "origin" "2190 100 -126"
 "skin" "1"
 }
-// entity 277
+// entity 278
 {
 "classname" "vr_barrel"
 "origin" "2220 -128 -126"
 "skin" "2"
 }
-// entity 278
+// entity 279
 {
 "classname" "func_worldtext_banner"
 "origin" "2164 -192 -26"
@@ -30726,7 +30736,7 @@
 "worldtext_scale" "0.45"
 "angle" "0"
 }
-// entity 279
+// entity 280
 {
 "classname" "func_vr_tip"
 "origin" "2272 -264 -80"
@@ -30735,7 +30745,7 @@
 "distance" "184"
 "spawnflags" "32"
 }
-// entity 280
+// entity 281
 {
 "classname" "func_vr_tip"
 "origin" "2200 0 -80"
@@ -30744,7 +30754,7 @@
 "distance" "184"
 "spawnflags" "32"
 }
-// entity 281
+// entity 282
 {
 "classname" "light"
 "origin" "1756 -144 88"
@@ -30752,7 +30762,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 282
+// entity 283
 {
 "classname" "light"
 "origin" "1756 144 88"
@@ -30760,7 +30770,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 283
+// entity 284
 {
 "classname" "light"
 "origin" "1940 -144 88"
@@ -30768,7 +30778,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 284
+// entity 285
 {
 "classname" "light"
 "origin" "1940 144 88"
@@ -30776,7 +30786,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 285
+// entity 286
 {
 "classname" "light_torch_small_walltorch"
 "origin" "1671 -128 -80"
@@ -30785,7 +30795,7 @@
 "_color" "1 0.6 0.28"
 "wait" "1.1"
 }
-// entity 286
+// entity 287
 {
 "classname" "light_torch_small_walltorch"
 "origin" "1671 128 -80"
@@ -30794,23 +30804,23 @@
 "_color" "1 0.6 0.28"
 "wait" "1.1"
 }
-// entity 287
+// entity 288
 {
 "classname" "weapon_nailgun"
 "origin" "1792 208 -104"
 "spawnflags" "8192"
 }
-// entity 288
+// entity 289
 {
 "classname" "item_spikes"
 "origin" "1840 192 -104"
 }
-// entity 289
+// entity 290
 {
 "classname" "item_spikes"
 "origin" "1872 192 -104"
 }
-// entity 290
+// entity 291
 {
 "classname" "func_vr_restock"
 "origin" "1872 208 -104"
@@ -30819,7 +30829,7 @@
 "wait" "6"
 "distance" "128"
 }
-// entity 291
+// entity 292
 {
 "classname" "func_vr_restock"
 "origin" "1792 208 -104"
@@ -30829,7 +30839,7 @@
 "distance" "128"
 "contentsflags" "8192"
 }
-// entity 292
+// entity 293
 {
 "classname" "func_worldtext_banner"
 "origin" "1840 284 -24"
@@ -30838,7 +30848,7 @@
 "worldtext_scale" "0.42"
 "angle" "270"
 }
-// entity 293
+// entity 294
 {
 "classname" "func_vr_tip"
 "origin" "1840 200 -74"
@@ -30847,7 +30857,7 @@
 "distance" "207"
 "spawnflags" "32"
 }
-// entity 294
+// entity 295
 {
 "classname" "func_door"
 "angle" "180"
@@ -30865,7 +30875,7 @@
 ( 1856 -300 -144 ) ( 1856 -300 -16 ) ( 1856 -292 -144 ) metal1_1 [ 0 1 0 44 ] [ 0 0 -1 48 ] 0 1 1
 }
 }
-// entity 295
+// entity 296
 {
 "classname" "func_door"
 "angle" "0"
@@ -30883,7 +30893,7 @@
 ( 1920 -300 -144 ) ( 1920 -300 -16 ) ( 1920 -292 -144 ) metal1_1 [ 0 1 0 44 ] [ 0 0 -1 48 ] 0 1 1
 }
 }
-// entity 296
+// entity 297
 {
 "classname" "func_door"
 "angle" "270"
@@ -30903,7 +30913,7 @@
 ( 1420 -656 -144 ) ( 1420 -656 -16 ) ( 1420 -592 -144 ) tech06_2 [ 0 1 0 16 ] [ 0 0 -1 112 ] 0 1 1
 }
 }
-// entity 297
+// entity 298
 {
 "classname" "func_door"
 "angle" "90"
@@ -30923,7 +30933,7 @@
 ( 1420 -592 -144 ) ( 1420 -592 -16 ) ( 1420 -528 -144 ) tech06_2 [ 0 1 0 16 ] [ 0 0 -1 112 ] 0 1 1
 }
 }
-// entity 298
+// entity 299
 {
 "classname" "info_vr_checkpoint"
 "origin" "1488 -624 -120"
@@ -30933,86 +30943,86 @@
 "spawnflags" "1"
 "message" "Saved. If you die in the arena,\nyou come back here."
 }
-// entity 299
+// entity 300
 {
 "classname" "vr_crate"
 "origin" "1100 -760 -142"
 "angle" "27"
 "skin" "0"
 }
-// entity 300
+// entity 301
 {
 "classname" "vr_crate"
 "origin" "1140 -760 -142"
 "angle" "3"
 "skin" "1"
 }
-// entity 301
+// entity 302
 {
 "classname" "vr_crate"
 "origin" "1120 -720 -142"
 "angle" "28"
 "skin" "2"
 }
-// entity 302
+// entity 303
 {
 "classname" "vr_crate"
 "origin" "600 -1460 -142"
 "angle" "7"
 "skin" "0"
 }
-// entity 303
+// entity 304
 {
 "classname" "vr_crate"
 "origin" "420 -1200 -142"
 "angle" "28"
 "skin" "1"
 }
-// entity 304
+// entity 305
 {
 "classname" "vr_barrel"
 "origin" "1300 -1450 -126"
 }
-// entity 305
+// entity 306
 {
 "classname" "vr_barrel"
 "origin" "1330 -1430 -126"
 }
-// entity 306
+// entity 307
 {
 "classname" "vr_barrel"
 "origin" "300 -650 -126"
 }
-// entity 307
+// entity 308
 {
 "classname" "weapon_shotgun"
 "origin" "1368 -700 -104"
 "angle" "90"
 "spawnflags" "8192"
 }
-// entity 308
+// entity 309
 {
 "classname" "weapon_nailgun"
 "origin" "1368 -768 -104"
 "angle" "90"
 "spawnflags" "8192"
 }
-// entity 309
+// entity 310
 {
 "classname" "item_shells"
 "origin" "1352 -872 -104"
 }
-// entity 310
+// entity 311
 {
 "classname" "item_spikes"
 "origin" "1352 -912 -104"
 }
-// entity 311
+// entity 312
 {
 "classname" "item_rockets"
 "origin" "1352 -952 -104"
 }
-// entity 312
+// entity 313
 {
 "classname" "func_vr_restock"
 "origin" "1368 -856 -104"
@@ -31021,7 +31031,7 @@
 "wait" "10"
 "distance" "32"
 }
-// entity 313
+// entity 314
 {
 "classname" "func_vr_restock"
 "origin" "1368 -896 -104"
@@ -31030,7 +31040,7 @@
 "wait" "10"
 "distance" "32"
 }
-// entity 314
+// entity 315
 {
 "classname" "func_vr_restock"
 "origin" "1368 -700 -104"
@@ -31040,27 +31050,27 @@
 "distance" "128"
 "contentsflags" "8192"
 }
-// entity 315
+// entity 316
 {
 "classname" "item_health"
 "origin" "284 -1516 -142"
 }
-// entity 316
+// entity 317
 {
 "classname" "item_health"
 "origin" "1354 -1516 -142"
 }
-// entity 317
+// entity 318
 {
 "classname" "item_health"
 "origin" "432 -576 -142"
 }
-// entity 318
+// entity 319
 {
 "classname" "item_health"
 "origin" "814 -1126 -142"
 }
-// entity 319
+// entity 320
 {
 "classname" "func_vr_restock"
 "origin" "1370 -1500 -142"
@@ -31069,13 +31079,13 @@
 "wait" "15"
 "distance" "96"
 }
-// entity 320
+// entity 321
 {
 "classname" "item_health"
 "origin" "314 -476 34"
 "spawnflags" "2"
 }
-// entity 321
+// entity 322
 {
 "classname" "light"
 "origin" "512 -1520 -4"
@@ -31083,7 +31093,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.8"
 }
-// entity 322
+// entity 323
 {
 "classname" "light"
 "origin" "832 -1520 -4"
@@ -31091,7 +31101,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.8"
 }
-// entity 323
+// entity 324
 {
 "classname" "light"
 "origin" "1152 -1520 -4"
@@ -31099,7 +31109,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.8"
 }
-// entity 324
+// entity 325
 {
 "classname" "trigger_once"
 "target" "r12_go"
@@ -31113,14 +31123,14 @@
 ( 1152 -768 -144 ) ( 1152 -768 -48 ) ( 1152 -512 -144 ) trigger [ 0 1 0 0 ] [ 0 0 -1 0 ] 0 1 1
 }
 }
-// entity 325
+// entity 326
 {
 "classname" "trigger_relay"
 "origin" "1300 -600 -104"
 "targetname" "r12_go"
 "target" "r12_shut"
 }
-// entity 326
+// entity 327
 {
 "classname" "trigger_relay"
 "origin" "1300 -600 -96"
@@ -31128,7 +31138,7 @@
 "delay" "1"
 "message" "Get ready..."
 }
-// entity 327
+// entity 328
 {
 "classname" "trigger_relay"
 "origin" "1300 -600 -88"
@@ -31136,7 +31146,7 @@
 "delay" "3"
 "message" "3"
 }
-// entity 328
+// entity 329
 {
 "classname" "trigger_relay"
 "origin" "1300 -600 -80"
@@ -31144,7 +31154,7 @@
 "delay" "4"
 "message" "2"
 }
-// entity 329
+// entity 330
 {
 "classname" "trigger_relay"
 "origin" "1300 -600 -72"
@@ -31152,7 +31162,7 @@
 "delay" "5"
 "message" "1"
 }
-// entity 330
+// entity 331
 {
 "classname" "trigger_relay"
 "origin" "1300 -600 -64"
@@ -31161,7 +31171,7 @@
 "message" "FIGHT!"
 "target" "r12_w1"
 }
-// entity 331
+// entity 332
 {
 "classname" "func_vr_spawner"
 "origin" "1200 -1300 -112"
@@ -31171,7 +31181,7 @@
 "targetname" "r12_w1"
 "target" "r12_w1_done"
 }
-// entity 332
+// entity 333
 {
 "classname" "func_vr_spawner"
 "origin" "450 -1200 -112"
@@ -31181,7 +31191,7 @@
 "targetname" "r12_w1"
 "target" "r12_w1_done"
 }
-// entity 333
+// entity 334
 {
 "classname" "func_vr_spawner"
 "origin" "830 -620 -112"
@@ -31191,7 +31201,7 @@
 "targetname" "r12_w1"
 "target" "r12_w1_done"
 }
-// entity 334
+// entity 335
 {
 "classname" "trigger_counter"
 "origin" "830 -900 -80"
@@ -31200,7 +31210,7 @@
 "spawnflags" "1"
 "target" "r12_w1_next"
 }
-// entity 335
+// entity 336
 {
 "classname" "trigger_relay"
 "origin" "830 -900 -72"
@@ -31209,7 +31219,7 @@
 "target" "r12_w2"
 "message" "Wave 2!"
 }
-// entity 336
+// entity 337
 {
 "classname" "func_vr_spawner"
 "origin" "440 -640 -112"
@@ -31219,7 +31229,7 @@
 "targetname" "r12_w2"
 "target" "r12_w2_done"
 }
-// entity 337
+// entity 338
 {
 "classname" "func_vr_spawner"
 "origin" "1300 -1000 -112"
@@ -31229,7 +31239,7 @@
 "targetname" "r12_w2"
 "target" "r12_w2_done"
 }
-// entity 338
+// entity 339
 {
 "classname" "func_vr_spawner"
 "origin" "1100 -620 -112"
@@ -31239,7 +31249,7 @@
 "targetname" "r12_w2"
 "target" "r12_w2_done"
 }
-// entity 339
+// entity 340
 {
 "classname" "trigger_counter"
 "origin" "830 -900 -80"
@@ -31248,7 +31258,7 @@
 "spawnflags" "1"
 "target" "r12_w2_next"
 }
-// entity 340
+// entity 341
 {
 "classname" "trigger_relay"
 "origin" "830 -900 -72"
@@ -31257,7 +31267,7 @@
 "target" "r12_w3"
 "message" "Wave 3!"
 }
-// entity 341
+// entity 342
 {
 "classname" "func_vr_spawner"
 "origin" "440 -900 -112"
@@ -31267,7 +31277,7 @@
 "targetname" "r12_w3"
 "target" "r12_w3_done"
 }
-// entity 342
+// entity 343
 {
 "classname" "func_vr_spawner"
 "origin" "1220 -1100 -112"
@@ -31277,7 +31287,7 @@
 "targetname" "r12_w3"
 "target" "r12_w3_done"
 }
-// entity 343
+// entity 344
 {
 "classname" "func_vr_spawner"
 "origin" "830 -1450 -112"
@@ -31287,7 +31297,7 @@
 "targetname" "r12_w3"
 "target" "r12_w3_done"
 }
-// entity 344
+// entity 345
 {
 "classname" "trigger_counter"
 "origin" "830 -900 -80"
@@ -31296,7 +31306,7 @@
 "spawnflags" "1"
 "target" "r12_w3_next"
 }
-// entity 345
+// entity 346
 {
 "classname" "trigger_relay"
 "origin" "830 -900 -72"
@@ -31304,7 +31314,7 @@
 "delay" "3"
 "target" "r12_won"
 }
-// entity 346
+// entity 347
 {
 "classname" "trigger_relay"
 "origin" "830 -900 -64"
@@ -31312,7 +31322,7 @@
 "target" "r12_exit"
 "message" "Arena cleared! The way out is open."
 }
-// entity 347
+// entity 348
 {
 "classname" "func_worldtext_banner"
 "origin" "1400 -800 -14"
@@ -31321,7 +31331,7 @@
 "worldtext_scale" "0.45"
 "angle" "180"
 }
-// entity 348
+// entity 349
 {
 "classname" "func_vr_tip"
 "origin" "1340 -760 -74"
@@ -31330,7 +31340,7 @@
 "distance" "230"
 "spawnflags" "32"
 }
-// entity 349
+// entity 350
 {
 "classname" "func_door"
 "angle" "180"
@@ -31349,7 +31359,7 @@
 ( 832 -1548 -144 ) ( 832 -1548 -16 ) ( 832 -1540 -144 ) metal1_1 [ 0 1 0 12 ] [ 0 0 -1 48 ] 0 1 1
 }
 }
-// entity 350
+// entity 351
 {
 "classname" "func_door"
 "angle" "0"
@@ -31368,7 +31378,7 @@
 ( 896 -1548 -144 ) ( 896 -1548 -16 ) ( 896 -1540 -144 ) metal1_1 [ 0 1 0 12 ] [ 0 0 -1 48 ] 0 1 1
 }
 }
-// entity 351
+// entity 352
 {
 "classname" "light"
 "origin" "736 -1704 56"
@@ -31376,7 +31386,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 352
+// entity 353
 {
 "classname" "light"
 "origin" "928 -1704 56"
@@ -31384,7 +31394,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 353
+// entity 354
 {
 "classname" "func_illusionary"
 // brush 0
@@ -31397,7 +31407,7 @@
 ( 896 -1852 -144 ) ( 896 -1852 -16 ) ( 896 -1844 -144 ) *teleport [ 0 1 0 0 ] [ 0 0 -1 0 ] 0 1 1
 }
 }
-// entity 354
+// entity 355
 {
 "classname" "trigger_changelevel"
 "map" "vrstart"
@@ -31412,14 +31422,14 @@
 ( 896 -1856 -144 ) ( 896 -1856 -16 ) ( 896 -1832 -144 ) trigger [ 0 1 0 0 ] [ 0 0 -1 0 ] 0 1 1
 }
 }
-// entity 355
+// entity 356
 {
 "classname" "light"
 "origin" "832 -1830 -80"
 "light" "250"
 "_color" "0.8 0.6 1"
 }
-// entity 356
+// entity 357
 {
 "classname" "func_worldtext_banner"
 "origin" "832 -1836 32"
@@ -31428,7 +31438,7 @@
 "worldtext_scale" "0.45"
 "angle" "90"
 }
-// entity 357
+// entity 358
 {
 "classname" "info_vr_checkpoint"
 "origin" "2256 -448 -120"
@@ -31436,7 +31446,7 @@
 "distance" "96"
 "targetname" "cp13"
 }
-// entity 358
+// entity 359
 {
 "classname" "light"
 "origin" "2298.67 -752 88"
@@ -31444,7 +31454,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 359
+// entity 360
 {
 "classname" "light"
 "origin" "2298.67 -496 88"
@@ -31452,7 +31462,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 360
+// entity 361
 {
 "classname" "light"
 "origin" "2512 -752 88"
@@ -31460,7 +31470,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 361
+// entity 362
 {
 "classname" "light"
 "origin" "2512 -496 88"
@@ -31468,7 +31478,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 362
+// entity 363
 {
 "classname" "light"
 "origin" "2725.33 -752 88"
@@ -31476,7 +31486,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 363
+// entity 364
 {
 "classname" "light"
 "origin" "2725.33 -496 88"
@@ -31484,7 +31494,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 364
+// entity 365
 {
 "classname" "trigger_hurt"
 "dmg" "1000"
@@ -31498,7 +31508,7 @@
 ( 2640 -880 -272 ) ( 2640 -880 -240 ) ( 2640 -672 -272 ) trigger [ 0 1 0 0 ] [ 0 0 -1 0 ] 0 1 1
 }
 }
-// entity 365
+// entity 366
 {
 "classname" "trigger_hurt"
 "dmg" "1000"
@@ -31512,7 +31522,7 @@
 ( 2640 -576 -272 ) ( 2640 -576 -240 ) ( 2640 -368 -272 ) trigger [ 0 1 0 0 ] [ 0 0 -1 0 ] 0 1 1
 }
 }
-// entity 366
+// entity 367
 {
 "classname" "func_vr_spawner"
 "origin" "2768 -624 -112"
@@ -31524,7 +31534,7 @@
 "target" "r13_open"
 "message" "Finish this one first."
 }
-// entity 367
+// entity 368
 {
 "classname" "trigger_once"
 "target" "r13_spawn"
@@ -31539,7 +31549,7 @@
 ( 2384 -880 -144 ) ( 2384 -880 -48 ) ( 2384 -368 -144 ) trigger [ 0 1 0 0 ] [ 0 0 -1 0 ] 0 1 1
 }
 }
-// entity 368
+// entity 369
 {
 "classname" "func_button"
 "angle" "180"
@@ -31561,21 +31571,21 @@
 ( 2198 -810 -102 ) ( 2198 -810 -82 ) ( 2198 -790 -102 ) +0basebtn [ 0 1 0 16 ] [ 0 0 -1 28.8 ] 0 0.625 0.625
 }
 }
-// entity 369
+// entity 370
 {
 "classname" "trap_vr_shooter"
 "origin" "2816 -448 -88"
 "targetname" "r13_spike"
 "style" "0"
 }
-// entity 370
+// entity 371
 {
 "classname" "trap_vr_shooter"
 "origin" "2816 -416 -64"
 "targetname" "r13_grenade"
 "style" "1"
 }
-// entity 371
+// entity 372
 {
 "classname" "func_button"
 "angle" "90"
@@ -31598,7 +31608,7 @@
 ( 2282 -374 -102 ) ( 2282 -374 -82 ) ( 2282 -368 -102 ) +0basebtn [ 0 1 0 25.333333 ] [ 0 0 -1 28.8 ] 0 1.5 0.625
 }
 }
-// entity 372
+// entity 373
 {
 "classname" "func_button"
 "angle" "90"
@@ -31621,12 +31631,12 @@
 ( 2378 -374 -102 ) ( 2378 -374 -82 ) ( 2378 -368 -102 ) +0basebtn [ 0 1 0 25.333333 ] [ 0 0 -1 28.8 ] 0 1.5 0.625
 }
 }
-// entity 373
+// entity 374
 {
 "classname" "item_health"
 "origin" "2216 -856 -142"
 }
-// entity 374
+// entity 375
 {
 "classname" "func_vr_restock"
 "origin" "2232 -840 -142"
@@ -31635,7 +31645,7 @@
 "wait" "10"
 "distance" "64"
 }
-// entity 375
+// entity 376
 {
 "classname" "func_worldtext_banner"
 "origin" "2320 -372 6"
@@ -31644,7 +31654,7 @@
 "worldtext_scale" "0.42"
 "angle" "270"
 }
-// entity 376
+// entity 377
 {
 "classname" "func_vr_tip"
 "origin" "2400 -624 -84"
@@ -31653,7 +31663,7 @@
 "distance" "253"
 "spawnflags" "32"
 }
-// entity 377
+// entity 378
 {
 "classname" "func_vr_tip"
 "origin" "2400 -624 -104"
@@ -31664,7 +31674,7 @@
 "spawnflags" "40"
 "tip_delay" "3"
 }
-// entity 378
+// entity 379
 {
 "classname" "func_vr_tip"
 "origin" "2272 -420 -84"
@@ -31675,7 +31685,7 @@
 "spawnflags" "40"
 "tip_delay" "0"
 }
-// entity 379
+// entity 380
 {
 "classname" "func_vr_tip"
 "origin" "2368 -420 -104"
@@ -31686,7 +31696,7 @@
 "spawnflags" "40"
 "tip_delay" "0"
 }
-// entity 380
+// entity 381
 {
 "classname" "func_door"
 "angle" "180"
@@ -31705,7 +31715,7 @@
 ( 2272 -892 -144 ) ( 2272 -892 -16 ) ( 2272 -884 -144 ) metal1_1 [ 0 1 0 60 ] [ 0 0 -1 48 ] 0 1 1
 }
 }
-// entity 381
+// entity 382
 {
 "classname" "func_door"
 "angle" "0"
@@ -31724,7 +31734,7 @@
 ( 2336 -892 -144 ) ( 2336 -892 -16 ) ( 2336 -884 -144 ) metal1_1 [ 0 1 0 60 ] [ 0 0 -1 48 ] 0 1 1
 }
 }
-// entity 382
+// entity 383
 {
 "classname" "info_vr_checkpoint"
 "origin" "2272 -960 -120"
@@ -31732,7 +31742,7 @@
 "distance" "96"
 "targetname" "cp14"
 }
-// entity 383
+// entity 384
 {
 "classname" "light"
 "origin" "1552 -1280 280"
@@ -31740,7 +31750,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 384
+// entity 385
 {
 "classname" "light"
 "origin" "1552 -1024 280"
@@ -31748,7 +31758,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 385
+// entity 386
 {
 "classname" "light"
 "origin" "1808 -1280 280"
@@ -31756,7 +31766,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 386
+// entity 387
 {
 "classname" "light"
 "origin" "1808 -1024 280"
@@ -31764,7 +31774,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 387
+// entity 388
 {
 "classname" "light"
 "origin" "2064 -1280 280"
@@ -31772,7 +31782,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 388
+// entity 389
 {
 "classname" "light"
 "origin" "2064 -1024 280"
@@ -31780,7 +31790,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 389
+// entity 390
 {
 "classname" "light"
 "origin" "2320 -1280 280"
@@ -31788,7 +31798,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 390
+// entity 391
 {
 "classname" "light"
 "origin" "2320 -1024 280"
@@ -31796,7 +31806,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 391
+// entity 392
 {
 "classname" "light"
 "origin" "1808 -1312 -240"
@@ -31804,7 +31814,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.8"
 }
-// entity 392
+// entity 393
 {
 "classname" "light"
 "origin" "1808 -1152 -240"
@@ -31812,7 +31822,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.8"
 }
-// entity 393
+// entity 394
 {
 "classname" "light"
 "origin" "2032 -1152 -240"
@@ -31820,7 +31830,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.8"
 }
-// entity 394
+// entity 395
 {
 "classname" "light"
 "origin" "1808 -992 -240"
@@ -31828,7 +31838,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.8"
 }
-// entity 395
+// entity 396
 {
 "classname" "light"
 "origin" "2032 -992 -240"
@@ -31836,7 +31846,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.8"
 }
-// entity 396
+// entity 397
 {
 "classname" "light"
 "origin" "1920 -1392 16"
@@ -31844,7 +31854,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.8"
 }
-// entity 397
+// entity 398
 {
 "classname" "light"
 "origin" "1920 -912 16"
@@ -31852,20 +31862,20 @@
 "_color" "0.96 0.97 1"
 "wait" "0.8"
 }
-// entity 398
+// entity 399
 {
 "classname" "vr_rope"
 "origin" "2040 -1104 294"
 "rope_length" "430"
 "rope_thickness" "2"
 }
-// entity 399
+// entity 400
 {
 "classname" "vr_chain"
 "origin" "2040 -1200 294"
 "rope_length" "430"
 }
-// entity 400
+// entity 401
 {
 "classname" "func_worldtext_banner"
 "origin" "2272 -1404 -4"
@@ -31874,7 +31884,7 @@
 "worldtext_scale" "0.45"
 "angle" "90"
 }
-// entity 401
+// entity 402
 {
 "classname" "func_vr_tip"
 "origin" "2080 -1104 -84"
@@ -31883,12 +31893,12 @@
 "distance" "173"
 "spawnflags" "32"
 }
-// entity 402
+// entity 403
 {
 "classname" "item_armor1"
 "origin" "1600 -1372 -104"
 }
-// entity 403
+// entity 404
 {
 "classname" "func_vr_restock"
 "origin" "1600 -1372 -104"
@@ -31897,7 +31907,7 @@
 "wait" "10"
 "distance" "64"
 }
-// entity 404
+// entity 405
 {
 "classname" "func_worldtext_banner"
 "origin" "1600 -1404 -24"
@@ -31906,7 +31916,7 @@
 "worldtext_scale" "0.45"
 "angle" "90"
 }
-// entity 405
+// entity 406
 {
 "classname" "func_vr_tip"
 "origin" "1600 -1340 -84"
@@ -31915,7 +31925,7 @@
 "distance" "173"
 "spawnflags" "32"
 }
-// entity 406
+// entity 407
 {
 "classname" "func_vr_tip"
 "origin" "5216 720 -94"
@@ -31926,7 +31936,7 @@
 "spawnflags" "40"
 "tip_delay" "4"
 }
-// entity 407
+// entity 408
 {
 "classname" "func_vr_tip"
 "origin" "1100 -640 -84"
@@ -31937,7 +31947,7 @@
 "spawnflags" "40"
 "tip_delay" "3"
 }
-// entity 408
+// entity 409
 {
 "classname" "light"
 "origin" "2448 768 384"
@@ -31947,7 +31957,7 @@
 "_dirt" "-1"
 "_shadow" "0"
 }
-// entity 409
+// entity 410
 {
 "classname" "light"
 "origin" "2832 768 384"
@@ -31957,7 +31967,7 @@
 "_dirt" "-1"
 "_shadow" "0"
 }
-// entity 410
+// entity 411
 {
 "classname" "light"
 "origin" "3216 768 384"
@@ -31967,7 +31977,7 @@
 "_dirt" "-1"
 "_shadow" "0"
 }
-// entity 411
+// entity 412
 {
 "classname" "light"
 "origin" "2752 -160 256"
@@ -31977,7 +31987,7 @@
 "_dirt" "-1"
 "_shadow" "0"
 }
-// entity 412
+// entity 413
 {
 "classname" "light"
 "origin" "3312 224 256"
@@ -31987,7 +31997,7 @@
 "_dirt" "-1"
 "_shadow" "0"
 }
-// entity 413
+// entity 414
 {
 "classname" "light"
 "origin" "3136 -160 256"
@@ -31997,7 +32007,7 @@
 "_dirt" "-1"
 "_shadow" "0"
 }
-// entity 414
+// entity 415
 {
 "classname" "light"
 "origin" "3312 32 256"
@@ -32007,7 +32017,7 @@
 "_dirt" "-1"
 "_shadow" "0"
 }
-// entity 415
+// entity 416
 {
 "classname" "light"
 "origin" "448 -1344 304"
@@ -32017,7 +32027,7 @@
 "_dirt" "-1"
 "_shadow" "0"
 }
-// entity 416
+// entity 417
 {
 "classname" "light"
 "origin" "448 -960 304"
@@ -32027,7 +32037,7 @@
 "_dirt" "-1"
 "_shadow" "0"
 }
-// entity 417
+// entity 418
 {
 "classname" "light"
 "origin" "448 -576 304"
@@ -32037,7 +32047,7 @@
 "_dirt" "-1"
 "_shadow" "0"
 }
-// entity 418
+// entity 419
 {
 "classname" "light"
 "origin" "832 -1344 304"
@@ -32047,7 +32057,7 @@
 "_dirt" "-1"
 "_shadow" "0"
 }
-// entity 419
+// entity 420
 {
 "classname" "light"
 "origin" "832 -960 304"
@@ -32057,7 +32067,7 @@
 "_dirt" "-1"
 "_shadow" "0"
 }
-// entity 420
+// entity 421
 {
 "classname" "light"
 "origin" "832 -576 304"
@@ -32067,7 +32077,7 @@
 "_dirt" "-1"
 "_shadow" "0"
 }
-// entity 421
+// entity 422
 {
 "classname" "light"
 "origin" "1216 -1344 304"
@@ -32077,7 +32087,7 @@
 "_dirt" "-1"
 "_shadow" "0"
 }
-// entity 422
+// entity 423
 {
 "classname" "light"
 "origin" "1216 -960 304"
@@ -32087,7 +32097,7 @@
 "_dirt" "-1"
 "_shadow" "0"
 }
-// entity 423
+// entity 424
 {
 "classname" "light"
 "origin" "1216 -576 304"
@@ -32097,7 +32107,7 @@
 "_dirt" "-1"
 "_shadow" "0"
 }
-// entity 424
+// entity 425
 {
 "classname" "func_vr_worldui"
 "origin" "1826 1023 112"
@@ -32108,7 +32118,7 @@
 "menuheight" "360"
 "session" "keyboard"
 }
-// entity 425
+// entity 426
 {
 "classname" "func_vr_worldui"
 "origin" "1982 1023 112"
@@ -32119,7 +32129,7 @@
 "menuheight" "360"
 "session" "keyboard"
 }
-// entity 426
+// entity 427
 {
 "classname" "func_vr_worldui"
 "origin" "1904 1023 112"
@@ -32129,7 +32139,7 @@
 "width" "320"
 "session" "controller"
 }
-// entity 427
+// entity 428
 {
 "classname" "func_vr_worldui"
 "origin" "1660 385 64"
@@ -32138,7 +32148,7 @@
 "clip" "fit"
 "width" "104"
 }
-// entity 428
+// entity 429
 {
 "classname" "func_worldtext_banner"
 "origin" "1536 388 76"
@@ -32147,7 +32157,7 @@
 "worldtext_scale" "0.42"
 "angle" "90"
 }
-// entity 429
+// entity 430
 {
 "classname" "light"
 "origin" "1844 468 232"
@@ -32155,14 +32165,14 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 430
+// entity 431
 {
 "classname" "vr_debris_piece"
 "origin" "1840 414 40"
 "model" "progs/vr_rock1.mdl"
 "angle" "0"
 }
-// entity 431
+// entity 432
 {
 "classname" "func_vr_restock"
 "origin" "1840 414 40"
@@ -32172,14 +32182,14 @@
 "distance" "20"
 "model" "progs/vr_rock1.mdl"
 }
-// entity 432
+// entity 433
 {
 "classname" "vr_debris_piece"
 "origin" "1840 450 40"
 "model" "progs/vr_brick1.mdl"
 "angle" "45"
 }
-// entity 433
+// entity 434
 {
 "classname" "func_vr_restock"
 "origin" "1840 450 40"
@@ -32189,14 +32199,14 @@
 "distance" "20"
 "model" "progs/vr_brick1.mdl"
 }
-// entity 434
+// entity 435
 {
 "classname" "vr_debris_piece"
 "origin" "1840 486 40"
 "model" "progs/vr_rock3.mdl"
 "angle" "90"
 }
-// entity 435
+// entity 436
 {
 "classname" "func_vr_restock"
 "origin" "1840 486 40"
@@ -32206,14 +32216,14 @@
 "distance" "20"
 "model" "progs/vr_rock3.mdl"
 }
-// entity 436
+// entity 437
 {
 "classname" "vr_debris_piece"
 "origin" "1840 522 40"
 "model" "progs/vr_brick2.mdl"
 "angle" "135"
 }
-// entity 437
+// entity 438
 {
 "classname" "func_vr_restock"
 "origin" "1840 522 40"
@@ -32223,7 +32233,7 @@
 "distance" "20"
 "model" "progs/vr_brick2.mdl"
 }
-// entity 438
+// entity 439
 {
 "classname" "light"
 "origin" "2058 578 232"
@@ -32231,14 +32241,14 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 439
+// entity 440
 {
 "classname" "vr_debris_piece"
 "origin" "2056 561 40"
 "model" "progs/vr_rock5.mdl"
 "angle" "0"
 }
-// entity 440
+// entity 441
 {
 "classname" "func_vr_restock"
 "origin" "2056 561 40"
@@ -32248,14 +32258,14 @@
 "distance" "20"
 "model" "progs/vr_rock5.mdl"
 }
-// entity 441
+// entity 442
 {
 "classname" "vr_debris_piece"
 "origin" "2056 595 40"
 "model" "progs/vr_brick1.mdl"
 "angle" "45"
 }
-// entity 442
+// entity 443
 {
 "classname" "func_vr_restock"
 "origin" "2056 595 40"
@@ -32265,7 +32275,7 @@
 "distance" "20"
 "model" "progs/vr_brick1.mdl"
 }
-// entity 443
+// entity 444
 {
 "classname" "func_vr_worldui"
 "origin" "2712 641 64"
@@ -32274,7 +32284,7 @@
 "clip" "fit"
 "width" "112"
 }
-// entity 444
+// entity 445
 {
 "classname" "light"
 "origin" "4896 1456 -36"
@@ -32282,14 +32292,14 @@
 "_color" "0.96 0.97 1"
 "wait" "0.8"
 }
-// entity 445
+// entity 446
 {
 "classname" "light"
 "origin" "4872 1400 -104"
 "light" "160"
 "_color" "0.96 0.97 1"
 }
-// entity 446
+// entity 447
 {
 "classname" "func_vr_tip"
 "origin" "4688 1112 -84"
@@ -32298,7 +32308,7 @@
 "distance" "138"
 "spawnflags" "64"
 }
-// entity 447
+// entity 448
 {
 "classname" "trigger_once"
 "target" "r9v_in"
@@ -32312,7 +32322,7 @@
 ( 4736 176 -144 ) ( 4736 176 -48 ) ( 4736 336 -144 ) trigger [ 0 1 0 0 ] [ 0 0 -1 0 ] 0 1 1
 }
 }
-// entity 448
+// entity 449
 {
 "classname" "trigger_once"
 "target" "r9_in"
@@ -32326,7 +32336,7 @@
 ( 4480 176 -144 ) ( 4480 176 -48 ) ( 4480 336 -144 ) trigger [ 0 1 0 0 ] [ 0 0 -1 0 ] 0 1 1
 }
 }
-// entity 449
+// entity 450
 {
 "classname" "target_vr_music"
 "origin" "1300 -600 -48"
@@ -32334,14 +32344,14 @@
 "sounds" "4"
 "music_folder" "hipnotic"
 }
-// entity 450
+// entity 451
 {
 "classname" "target_vr_music"
 "origin" "830 -900 -48"
 "targetname" "r12_won"
 "sounds" "0"
 }
-// entity 451
+// entity 452
 {
 "classname" "target_vr_message"
 "origin" "96 256 64"
@@ -32349,7 +32359,7 @@
 "wait" "8"
 "delay" "0.1"
 }
-// entity 452
+// entity 453
 {
 "classname" "func_worldtext_banner"
 "origin" "1499 -532 -48"
@@ -32358,7 +32368,7 @@
 "worldtext_scale" "0.42"
 "angle" "270"
 }
-// entity 453
+// entity 454
 {
 "classname" "light"
 "origin" "1488 -800 -8"
@@ -32366,7 +32376,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 454
+// entity 455
 {
 "classname" "light"
 "origin" "1488 -608 -8"
@@ -32374,7 +32384,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 455
+// entity 456
 {
 "classname" "func_vr_tip"
 "origin" "520 256 60"
@@ -32383,7 +32393,7 @@
 "distance" "184"
 "spawnflags" "64"
 }
-// entity 456
+// entity 457
 {
 "classname" "info_vr_checkpoint"
 "origin" "1856 -376 -120"
@@ -32391,7 +32401,7 @@
 "distance" "96"
 "targetname" "cp12"
 }
-// entity 457
+// entity 458
 {
 "classname" "light"
 "origin" "1792 -688 88"
@@ -32399,7 +32409,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 458
+// entity 459
 {
 "classname" "light"
 "origin" "1792 -432 88"
@@ -32407,7 +32417,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 459
+// entity 460
 {
 "classname" "light"
 "origin" "2048 -688 88"
@@ -32415,7 +32425,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 460
+// entity 461
 {
 "classname" "light"
 "origin" "2048 -432 88"
@@ -32423,13 +32433,13 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 461
+// entity 462
 {
 "classname" "weapon_knight_sword"
 "origin" "1710 -448 -104"
 "angle" "90"
 }
-// entity 462
+// entity 463
 {
 "classname" "func_vr_restock"
 "origin" "1710 -448 -104"
@@ -32438,14 +32448,14 @@
 "wait" "6"
 "distance" "48"
 }
-// entity 463
+// entity 464
 {
 "classname" "weapon_dagger"
 "origin" "1710 -512 -104"
 "angle" "90"
 "targetname" "r12_dagger"
 }
-// entity 464
+// entity 465
 {
 "classname" "func_vr_restock"
 "origin" "1710 -512 -104"
@@ -32454,13 +32464,13 @@
 "wait" "6"
 "distance" "48"
 }
-// entity 465
+// entity 466
 {
 "classname" "weapon_axe"
 "origin" "1710 -576 -104"
 "angle" "90"
 }
-// entity 466
+// entity 467
 {
 "classname" "func_vr_restock"
 "origin" "1710 -576 -104"
@@ -32469,13 +32479,13 @@
 "wait" "6"
 "distance" "48"
 }
-// entity 467
+// entity 468
 {
 "classname" "vr_dummy"
 "origin" "1920 -560 -120"
 "angle" "90"
 }
-// entity 468
+// entity 469
 {
 "classname" "func_button"
 "angle" "270"
@@ -32497,7 +32507,7 @@
 ( 1952 -814 0 ) ( 1952 -814 64 ) ( 1952 -806 0 ) +0basebtn [ 0 -1 0 13 ] [ 0 0 -1 0 ] 0 2 2
 }
 }
-// entity 469
+// entity 470
 {
 "classname" "func_worldtext_banner"
 "origin" "1760 -812 -32"
@@ -32506,7 +32516,7 @@
 "worldtext_scale" "0.45"
 "angle" "90"
 }
-// entity 470
+// entity 471
 {
 "classname" "func_vr_tip"
 "origin" "1750 -512 -84"
@@ -32515,7 +32525,7 @@
 "distance" "184"
 "spawnflags" "32"
 }
-// entity 471
+// entity 472
 {
 "classname" "func_vr_tip"
 "origin" "1920 -520 -84"
@@ -32524,7 +32534,7 @@
 "distance" "126"
 "spawnflags" "32"
 }
-// entity 472
+// entity 473
 {
 "classname" "func_vr_tip"
 "origin" "1710 -512 -104"
@@ -32535,7 +32545,7 @@
 "spawnflags" "52"
 "tip_delay" "0"
 }
-// entity 473
+// entity 474
 {
 "classname" "func_vr_tip"
 "origin" "1920 -690 -84"
@@ -32544,7 +32554,7 @@
 "distance" "184"
 "spawnflags" "32"
 }
-// entity 474
+// entity 475
 {
 "classname" "func_door"
 "angle" "270"
@@ -32563,7 +32573,7 @@
 ( 2188 -512 -144 ) ( 2188 -512 -16 ) ( 2188 -448 -144 ) tech06_2 [ 0 1 0 0 ] [ 0 0 -1 112 ] 0 1 1
 }
 }
-// entity 475
+// entity 476
 {
 "classname" "func_door"
 "angle" "90"
@@ -32582,45 +32592,45 @@
 ( 2188 -448 -144 ) ( 2188 -448 -16 ) ( 2188 -384 -144 ) tech06_2 [ 0 1 0 0 ] [ 0 0 -1 112 ] 0 1 1
 }
 }
-// entity 476
+// entity 477
 {
 "classname" "weapon_shotgun"
 "origin" "2136 -600 -104"
 "angle" "90"
 "spawnflags" "8192"
 }
-// entity 477
+// entity 478
 {
 "classname" "weapon_nailgun"
 "origin" "2136 -672 -104"
 "angle" "90"
 "spawnflags" "8192"
 }
-// entity 478
+// entity 479
 {
 "classname" "vr_bayonet"
 "origin" "2130 -724 -104"
 "angle" "90"
 }
-// entity 479
+// entity 480
 {
 "classname" "vr_bayonet"
 "origin" "2146 -724 -104"
 "angle" "90"
 }
-// entity 480
+// entity 481
 {
 "classname" "weapon_dagger"
 "origin" "2130 -760 -104"
 "angle" "90"
 }
-// entity 481
+// entity 482
 {
 "classname" "weapon_dagger"
 "origin" "2146 -760 -104"
 "angle" "90"
 }
-// entity 482
+// entity 483
 {
 "classname" "func_worldtext_banner"
 "origin" "2172 -672 -28"
@@ -32629,7 +32639,7 @@
 "worldtext_scale" "0.42"
 "angle" "180"
 }
-// entity 483
+// entity 484
 {
 "classname" "func_vr_tip"
 "origin" "560 400 60"
@@ -32638,7 +32648,7 @@
 "distance" "4025"
 "spawnflags" "4"
 }
-// entity 484
+// entity 485
 {
 "classname" "func_vr_tip"
 "origin" "1776 704 60"
@@ -32646,17 +32656,6 @@
 "message" "Recording a video? Switch on the\nSpectator Camera (bottom left of the\nmenu); Recording settings tune it.{flat}Recording a video? The menu's\nRecording settings tune the window."
 "distance" "345"
 "spawnflags" "68"
-}
-// entity 485
-{
-"classname" "func_vr_tip"
-"origin" "5216 830 -104"
-"tipname" "t2_limbs"
-"message" "Grab an arm or a leg and pull it off\nbalance. Both hands on its head, twist\nhard: a neck snap.{flat}Up close, shove it ({key:vr_flat_key_shove}) off\nbalance, then strike."
-"distance" "345"
-"targetname" "r7_spawn"
-"spawnflags" "76"
-"tip_delay" "10"
 }
 // entity 486
 {
@@ -32672,15 +32671,6 @@
 // entity 487
 {
 "classname" "func_vr_tip"
-"origin" "4928 384 -74"
-"tipname" "t2_magholster"
-"message" "Chain a gun to its holster: hold it\nthere, click the {btn:click_l}left stick. Let go\nanywhere: it comes back on its chain.{flat}In a headset a gun can be chained to\nits holster: let go, it comes back."
-"distance" "230"
-"spawnflags" "64"
-}
-// entity 488
-{
-"classname" "func_vr_tip"
 "origin" "4380 120 -104"
 "tipname" "t2_beam"
 "message" "Careful: enemies see your beam and\ncome for it. It starts off on each\nnew level: switch it on when you need it."
@@ -32689,7 +32679,7 @@
 "spawnflags" "12"
 "tip_delay" "6"
 }
-// entity 489
+// entity 488
 {
 "classname" "weapon_chainsaw"
 "origin" "1704 -384 -116"
@@ -32697,7 +32687,7 @@
 "spawnflags" "1"
 "targetname" "r12_chainsaw"
 }
-// entity 490
+// entity 489
 {
 "classname" "func_vr_tip"
 "origin" "1704 -384 -104"
@@ -32706,7 +32696,7 @@
 "distance" "230"
 "spawnflags" "4"
 }
-// entity 491
+// entity 490
 {
 "classname" "func_vr_tip"
 "origin" "2400 -540 -94"

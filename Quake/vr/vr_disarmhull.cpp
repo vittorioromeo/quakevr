@@ -648,27 +648,11 @@ bool handShown(edict_t* g, int side, HandPlaced& out)
 
 float gap(const HandPlaced& h, const glm::vec3& a, const glm::vec3& b, float grow, float* along)
 {
-    // (both met: the one the path enters first)
-    float best = 1e6f, bestAt = 0.f;
-    for (int k = 0; k < handParts; k++)
-    {
-        if (!h.part[k].hull)
-        {
-            continue;
-        }
-        float       at = 0.f;
-        const float g  = gap(h.part[k], a, b, grow, &at);
-        if ((g <= 0.f && best <= 0.f) ? at < bestAt : g < best)
-        {
-            best   = g;
-            bestAt = at;
-        }
-    }
     if (along)
     {
-        *along = bestAt;
+        *along = 0.f;
     }
-    return best;
+    return h.part[0].hull ? gap(h.part[0], a, b, grow, along) : 1e6f;
 }
 
 float boxGap(const Placed& p, const glm::vec3& lo, const glm::vec3& hi, float grow)
@@ -700,23 +684,12 @@ float boxGap(const Placed& p, const glm::vec3& lo, const glm::vec3& hi, float gr
 
 float boxGap(const HandPlaced& h, const glm::vec3& lo, const glm::vec3& hi, float grow)
 {
-    float best = 1e6f;
-    for (const Placed& p : h.part)
-    {
-        if (p.hull)
-        {
-            best = za::min(best, boxGap(p, lo, hi, grow));
-        }
-    }
-    return best;
+    return h.part[0].hull ? boxGap(h.part[0], lo, hi, grow) : 1e6f;
 }
 
 void draw(const HandPlaced& h, float grow, const glm::vec4& colour, float width)
 {
-    for (const Placed& p : h.part)
-    {
-        draw(p, grow, colour, width);
-    }
+    draw(h.part[0], grow, colour, width);
 }
 
 void draw(const Placed& p, float grow, const glm::vec4& colour, float width)
@@ -749,10 +722,10 @@ namespace
 [[nodiscard]] bool handQuery(edict_t* e, int what, const glm::vec3& a, const glm::vec3& b, float grow)
 {
     const int side = (what == 1 || what == 11 || what == 15 || what == 17 || what == 21 || what == 23 || what == 25 ||
-                      what == 31)
+                      what == 31 || what == 5 || what == 27)
                          ? 0
                      : (what == 2 || what == 12 || what == 16 || what == 18 || what == 22 || what == 24 || what == 26 ||
-                        what == 32)
+                        what == 32 || what == 6 || what == 28)
                          ? 1
                          : -1;
     if (side < 0)
@@ -801,6 +774,44 @@ namespace
         float       along = 0.f;
         const float g     = gap(hp, a, b, grow, &along);
         progs::returnVec({g, along, 1.f});
+        return true;
+    }
+    if (what == 5 || what == 6)
+    {
+        float       along = 0.f;
+        const float g     = gap(hp.part[1], a, b, grow, &along);
+        progs::returnVec(hp.part[1].hull ? glm::vec3{g, along, 1.f} : glm::vec3{1e6f, 0.f, 0.f});
+        return true;
+    }
+    if (what == 27 || what == 28)
+    {
+        // (a test's: how far its hand and its forearm reach along the line from the hand's middle to the forearm's)
+        if (!hp.part[0].hull || !hp.part[1].hull)
+        {
+            progs::returnVec({0.f, 0.f, -1.f});
+            return true;
+        }
+        const auto middle = [](const Hull& h)
+        {
+            glm::vec3 mid{0.f};
+            for (const b3Vec3& c : h.corners)
+            {
+                mid += gv(c);
+            }
+            return mid / static_cast<float>(za::max<za::SizeT>(h.corners.size(), 1));
+        };
+        const glm::vec3 from = middle(*hp.part[0].hull);
+        const glm::vec3 way  = glm::normalize(middle(*hp.part[1].hull) - from);
+        const auto      most = [&](const Hull& h)
+        {
+            float far = -ZA_FLOAT_MAX;
+            for (const b3Vec3& c : h.corners)
+            {
+                far = za::max(far, glm::dot(gv(c) - from, way));
+            }
+            return far;
+        };
+        progs::returnVec({most(*hp.part[0].hull), most(*hp.part[1].hull), 1.f});
         return true;
     }
     if (what == 15 || what == 16)
@@ -901,10 +912,11 @@ namespace
 } // namespace
 
 // vector disarmhull(entity e, float what, vector a, vector b, float grow):
-//   what 0: held weapon `e`'s volume (its drawn model's hull, where drawn); 1 / 2: armed humanoid `e`'s hand and forearm
-//     (two hulls: the nearer counts) on side 0 (its main weapon's) / 1 (its left one's): '<gap> <share> <1>' (gap: the
+//   what 0: held weapon `e`'s volume (its drawn model's hull, where drawn); 1 / 2: armed humanoid `e`'s hand (not
+//     its forearm) on side 0 (its main weapon's) / 1 (its left one's): '<gap> <share> <1>' (gap: the
 //     path a..b to it grown by `grow`, 0 or less met; share: along the path where it is first met, or its nearest
 //     point); '<huge> 0 0' none.
+//   what 5 / 6: that arm's forearm, the same way (a blow or a hand on it is not on the hand).
 //   what 10: weapon `e`'s hull against its vertices as the renderer draws its client entity: '<the most one lies outside
 //     it (units)> <the hull's box's diagonal over theirs> <its slack>'; '0 0 -1' not drawn. 11 / 12: the hand on side 0 /
 //     1 against the vertices they were made of: '<most outside> <the hand's vertices> <the forearm's>'.
@@ -921,6 +933,8 @@ namespace
 //     '<huge> 0 -1' none drawn.
 //   what 25 / 26: the forearm's middle on side 0 / 1 (as 21 / 22; vr_armedgrunt_shot_test's shots on the forearm aim at
 //     it); '0 0 -1' none.
+//   what 27 / 28: '<how far the hand's hull reaches from its middle towards the forearm's middle> <how far the forearm's
+//     does: its elbow> 1' (vr_agrunt_test 298).
 //   what 30 / 31 / 32: as 0 / 1 / 2 for the box a..b (its least and most corners): '<no more than the gap of any path
 //     in it> 0 1'; '<huge> 0 0' none (VR_AG_StrikeMeets' broad test, boxGap).
 namespace

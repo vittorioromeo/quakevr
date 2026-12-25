@@ -509,6 +509,15 @@ void start()
     {
         return;
     }
+    if (COM_CheckParm("-preparehang"))
+    {
+        // (a test: gate_pictures_hang_test.py) a copy stuck before its first line, as his of 2026-12-24 was.
+        Con_Printf("Prepare: -preparehang: waiting to be stopped\n");
+        for (const double until = Sys_DoubleTime() + 600.0; Sys_DoubleTime() < until;)
+        {
+            Sys_Sleep(50);
+        }
+    }
     const int arg = COM_CheckParm("-prepare"); // the progress file follows the flag itself: an implied -prepare
                                                // (-preparerelight alone) has no path to write to
     if (arg && arg + 1 < com_argc && com_argv[arg + 1][0] != '-' && com_argv[arg + 1][0] != '+')

@@ -10,6 +10,10 @@
 #include "vr_geom.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Container/Array.hpp"
+namespace qvr::teleport
+{
+struct PlainTeleporter;
+}
 namespace qvr::portals::detail
 {
 
@@ -82,6 +86,7 @@ struct Source
     bool (*open)(const Side&, bool);
     bool (*reportReach)(int);
     glm::vec3 (*pull)(const glm::vec3&, const glm::vec3&);
+    void (*plain)(za::Vector<teleport::PlainTeleporter>&); // the teleporters no gate carries a player through
 };
 #if defined(QVR_SERVER_TU)
 void attachSource(const Source&);

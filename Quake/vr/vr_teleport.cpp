@@ -2,18 +2,22 @@
 //
 // While +teleport is held, the player's own box (as wide as he is: vr_hull_width hosting, Quake's 32 on a remote
 // client; as tall as he is now, crouched too) is swept from him along the off hand's aim, up to vr_teleport_range
-// units; triggers (a teleporter's, the start map's skill gates) are not solid to it, so it aims through them and lands
-// beyond. Where the box stops is a spot where he fits. It is valid when the box came down on a floor or a gentle slope
-// (normal z 0.75 .. 1). Otherwise (teleport2, issue #30: a wall, a steep slope, a ledge's edge) it snaps to the nearest
-// spot he can stand on (resolve: the box swept there from the aimed spot, so never through a wall or a grate, a floor
-// under it), vr_teleport_snap across and vr_teleport_snap_drop down at most, towards the player first; red when none.
-// A grate whose gaps are narrower than the box is never aimed through (the box doesn't fit them). Landing inside a
-// teleporter's trigger is allowed: the teleporter then fires (the start map's skill gates: aim into one).
-// Letting go on a valid or snapped spot sends it with the move (VRBITS0_TELEPORTING); the server moves the player
-// there (VR_ClientTeleport: his box must fit, as here). The aim is drawn as a line to a ghost of the player standing
-// there (teleport2, his words 2026-12-10: "a ghost version of the player model", the flat TAB menu's body: his body as
-// posed now, avatar::posedMesh, see-through; a fading cylinder where no body is posed), tinted: his teleport hue valid,
-// amber snapped, red where it can't land.
+// units (vr_teleport_aim.cpp). It goes through seamless teleporters: into an opening he fits, on from the exit turned
+// with it, up to four in a row, the range counting the whole way; the line and the ghost are drawn on the far side,
+// seen through the teleporter, and letting go takes him through each on the way (its triggers, the turn of his view and
+// hands). A teleporter that isn't seamless takes him where he lands in it: the ghost stands at its exit. Other triggers
+// are not solid to it. Where the box stops is a spot where he fits. It is valid when the box came down on a floor or a
+// gentle slope (normal z 0.75 .. 1). Otherwise (teleport2, issue #30: a wall, a steep slope, a ledge's edge) it snaps
+// to the nearest spot he can stand on (resolve: the box swept there from the aimed spot, so never through a wall or a
+// grate, a floor under it), vr_teleport_snap across and vr_teleport_snap_drop down at most, towards the player first;
+// red when none. A grate whose gaps are narrower than the box is never aimed through (the box doesn't fit them).
+// Landing inside a teleporter's trigger is allowed: the teleporter then fires. Letting go on a valid or snapped spot
+// sends it with the move (VRBITS0_TELEPORTING); the server moves the player there (VR_ClientTeleport: his box must fit,
+// as here). Through teleporters the aim's end is sent instead, and the server resolves the aim itself from where it has
+// him: a client can't name a spot in a far room. The aim is drawn as a line to a ghost of the player standing there
+// (teleport2, his words 2026-12-10: "a ghost version of the player model", the flat TAB menu's body: his body as posed
+// now, avatar::posedMesh, see-through; a fading cylinder where no body is posed), tinted: his teleport hue valid, amber
+// snapped, red where it can't land.
 //
 // Smooth + Teleport (vr_teleport_enabled 2; archive/ROUND24.md "Teleport and smooth locomotion together"): the moving
 // stick walks as ever and the turning stick's push forward aims with that stick's hand (vr_input.cpp routeSticks: back
@@ -23,6 +27,7 @@
 
 #include "vr_seat_observations.hpp"
 #include "vr_teleport.hpp"
+#include <stdlib.h>
 #include "vr_hand.hpp"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
@@ -34,6 +39,7 @@
 #include "common.h"
 #include "cvar.h"
 #include "cmd.h"
+#include "client.h"
 #include "edict.h"
 #include "console.h"
 #include "world.h"
@@ -52,6 +58,7 @@
 #include "vr_seat_dispatch.hpp"
 #include "vr_testkit.hpp"
 #include "vr_trace_client.hpp"
+#include "vr_portals_scene.hpp"
 #include "vr_teleport_fixture.hpp"
 #include "vr_seat.hpp"
 #include "vr_avatar.hpp"
@@ -78,18 +85,15 @@ struct Gesture
     bool      wasHeld{false};
     bool      impactValid{false};
     glm::vec3 impact{0.f};
-    Aim       lastAim; // as last resolved (teleport2)
-    int       sent{0}; // teleports sent (vr_teleport_both_test's count)
+    Aim       lastAim;     // as last resolved (teleport2)
+    glm::vec3 aimEnd{0.f}; // what it was resolved towards
+    int       sent{0};     // teleports sent (vr_teleport_both_test's count)
 };
 
 [[nodiscard]] Gesture& gesture()
 {
     return seat::part<Gesture>(seat::current(), seat::Part::Teleport);
 }
-
-constexpr float floorNormal   = 0.75f; // a floor or a gentle slope
-constexpr float aimHalfHeight = 12.f; // the aimed box's feet this far under the aim's line (its height is the player's)
-constexpr float snapStep      = 12.f; // the snap's search: rings this far apart
 
 // The ghost's mesh (avatar::posedMesh: the flat TAB menu's body), rebuilt each frame it is drawn.
 struct GhostScratch
@@ -104,6 +108,17 @@ struct GhostScratch
 };
 mem::Scratch<GhostScratch> ghostScratch{// seat-shared: rebuilt before each use (VR plays one seat)
                                         "teleport ghost"};
+
+struct PlainScratch
+{
+    za::Vector<PlainTeleporter> list;
+    auto                        members()
+    {
+        return mem::list(list);
+    }
+};
+mem::Scratch<PlainScratch> plainScratch{// seat-shared: rebuilt before each use
+                                        "teleport plain teleporters"};
 
 void teleportDown_f()
 {
@@ -132,29 +147,6 @@ void teleportUp_f()
     return player.onGround && player.waterLevel < 2;
 }
 
-// A floor under the player's box at `at` within `drop` units: where the box comes down on it.
-[[nodiscard]] za::Optional<glm::vec3> floorUnder(const glm::vec3& at, float drop, const glm::vec3& lo, const glm::vec3& hi)
-{
-    const auto tr = worldtrace::move(at, lo, hi, at - glm::vec3{0.f, 0.f, drop}, MOVE_NOMONSTERS);
-    if (!tr || tr->startsolid || tr->allsolid || tr->fraction >= 1.f || tr->plane.normal[2] < floorNormal)
-    {
-        return za::nullOpt;
-    }
-    return za::makeOptional(worldtrace::endPos(*tr));
-}
-
-// The player's box from `from` towards `to`: where it gets, if all the way (a blocked sweep's nearer spots are other
-// rings' of the snap's search).
-[[nodiscard]] za::Optional<glm::vec3> sweptTo(const glm::vec3& from, const glm::vec3& to, const glm::vec3& lo, const glm::vec3& hi)
-{
-    const auto tr = worldtrace::move(from, lo, hi, to, MOVE_NOMONSTERS);
-    if (!tr || tr->startsolid || tr->allsolid || tr->fraction < 1.f)
-    {
-        return za::nullOpt;
-    }
-    return za::makeOptional(worldtrace::endPos(*tr));
-}
-
 [[nodiscard]] glm::vec3 turnedZ(const glm::vec3& d, float degrees)
 {
     const float r = glm::radians(degrees);
@@ -163,19 +155,34 @@ void teleportUp_f()
 }
 
 // The ghost: the player's body as posed now (the flat TAB menu's, avatar::posedMesh with its head) moved to stand on
-// `spot` (his origin there; facing as he does: a teleport keeps his yaw), see-through in `tint`, its faces turned away
-// from the eyes left out and its outline stronger (a ghost's rim); a cylinder fading upwards where no body is posed.
-// A ring on the floor under it either way.
+// `spot` (his origin there; facing as he does, turned as the teleporters on the way turn him), see-through in `tint`,
+// its faces turned away from the eyes left out and its outline stronger (a ghost's rim); a cylinder fading upwards
+// where no body is posed. A ring on the floor under it either way.
 void drawGhost(const hands::State& s, const Aim& aim, const glm::vec4& tint)
 {
-    const auto&     spot = aim.spot;
+    const auto&     spot = aim.taken ? aim.arrive : aim.spot;
     const auto&     lo   = aim.mins;
     const auto&     hi   = aim.maxs;
     const glm::vec3 feet = spot + glm::vec3{0.f, 0.f, lo.z};
     GhostScratch&   g    = ghostScratch;
+    // Turned with the teleporters gone through (Quake's teleport: to the way it faces him), seen from where the eyes
+    // are carried to by them.
+    glm::mat3 turn{1.f};
+    glm::vec3 eye = s.head;
+    for (int i = 0; i < aim.through; i++)
+    {
+        const Passage& p = aim.passages[i];
+        eye              = p.turn * (eye - p.in) + p.out;
+        turn             = p.turn * turn;
+    }
+    if (aim.taken)
+    {
+        turn = portals::detail::turnAboutZ(aim.arriveYaw - s.headAngles.y);
+        eye  = spot + turn * (s.head - s.playerOrigin) - turn * glm::vec3{glm::vec2{aim.spot - s.playerOrigin}, 0.f};
+    }
     if (avatar::posedMesh(g.verts, g.tris, g.parts, true) && g.tris.size() >= 3 && !g.verts.empty())
     {
-        const glm::vec3 shift = spot - s.playerOrigin;
+        const auto placed = [&](const glm::vec3& v) { return turn * (v - s.playerOrigin) + spot; };
         // The way the mesh's triangles wind: their normals out from its middle.
         glm::vec3 mid{0.f};
         for (const glm::vec3& v : g.verts)
@@ -193,9 +200,9 @@ void drawGhost(const hands::State& s, const Aim& aim, const glm::vec4& tint)
         const glm::vec3 light = glm::normalize(glm::vec3{0.4f, 0.3f, 1.f});
         for (za::SizeT i = 0; i + 2 < g.tris.size(); i += 3)
         {
-            const glm::vec3 a = g.verts[g.tris[i]] + shift;
-            const glm::vec3 b = g.verts[g.tris[i + 1]] + shift;
-            const glm::vec3 c = g.verts[g.tris[i + 2]] + shift;
+            const glm::vec3 a = placed(g.verts[g.tris[i]]);
+            const glm::vec3 b = placed(g.verts[g.tris[i + 1]]);
+            const glm::vec3 c = placed(g.verts[g.tris[i + 2]]);
             glm::vec3       n = glm::cross(b - a, c - a) * wind;
             const float     l = glm::length(n);
             if (l < 1e-6f)
@@ -203,7 +210,7 @@ void drawGhost(const hands::State& s, const Aim& aim, const glm::vec4& tint)
                 continue;
             }
             n /= l;
-            const float facing = glm::dot(n, glm::normalize(s.head - a));
+            const float facing = glm::dot(n, glm::normalize(eye - a));
             if (facing <= 0.f)
             {
                 continue;
@@ -261,12 +268,19 @@ void drawAim(const hands::State& s, const Aim& aim, int hand)
                                                               : glm::vec4{1.f, 0.f, 0.f, 0.5f};
     const glm::vec4 faded{color.r, color.g, color.b, 0.f};
 
-    const auto&     lo       = aim.mins;
-    const glm::vec3 start    = s.pos[hand];
-    const glm::vec3 feet     = aim.spot + glm::vec3{0.f, 0.f, lo.z};
-    const glm::vec3 fadedEnd = glm::mix(start, feet, 0.15f);
+    const auto&     lo    = aim.mins;
+    const glm::vec3 start = s.pos[hand];
+    const glm::vec3 feet  = aim.spot + glm::vec3{0.f, 0.f, lo.z};
+    // To the first teleporter on the way over all that is drawn, as ever; past it in the scene of each room, seen
+    // through the teleporter's opening (its view draws them).
+    const glm::vec3 first    = aim.through > 0 ? aim.passages[0].lineIn : feet;
+    const glm::vec3 fadedEnd = glm::mix(start, first, 0.15f);
     lines::line(start, fadedEnd, 0.6f, faded, color);
-    lines::line(fadedEnd, feet, 0.6f, color, color);
+    lines::line(fadedEnd, first, 0.6f, color, color);
+    for (int i = 0; i < aim.through; i++)
+    {
+        lines::sceneLine(aim.passages[i].lineOut, i + 1 < aim.through ? aim.passages[i + 1].lineIn : feet, 1.f, color, color);
+    }
     if (aim.struck)
     {
         drawGhost(s, aim, color);
@@ -663,8 +677,23 @@ void bothTest_f()
 
 } // namespace
 
+namespace
+{
+// The server follows an aim through teleporters: its word as he joined (vr_teleport_aim.hpp serverWriteAll).
+[[nodiscard]] qboolean& serverFollows(int seat)
+{
+    return CL_SeatNetOf(seat)->cstate.qvr_aimthrough;
+}
+
+void aimThrough_f()
+{
+    serverFollows(CL_SeatIndex()) = atoi(Cmd_Argv(1)) != 0;
+}
+} // namespace
+
 void init()
 {
+    Cmd_AddCommand_ServerCommand("vr_aimthrough", aimThrough_f);
     Cmd_AddCommand("+teleport", teleportDown_f);
     Cmd_AddCommand("-teleport", teleportUp_f);
     Cmd_AddCommand("vr_teleport_both_test", bothTest_f);
@@ -674,7 +703,7 @@ void init()
 Status status()
 {
     const Gesture& g = gesture();
-    return {g.wasHeld, g.impactValid, g.impact, g.sent};
+    return {g.wasHeld, g.impactValid, g.lastAim.taken ? g.lastAim.arrive : g.impact, g.sent, g.lastAim.through};
 }
 
 void playerBox(int seat, glm::vec3& lo, glm::vec3& hi)
@@ -691,91 +720,20 @@ void playerBox(int seat, glm::vec3& lo, glm::vec3& hi)
 
 Aim resolve(int seat, const glm::vec3& start, const glm::vec3& end)
 {
-    Aim aim;
-    playerBox(seat, aim.mins, aim.maxs);
-    const auto& lo = aim.mins;
-    const auto& hi = aim.maxs;
-    // The aimed box: the player's width (32 wide: his own narrowed box hosting, vr_hull.hpp moveBox) and height (Quake's
-    // hull's, or his crouched box's, from its feet), its feet aimHalfHeight under the line: where it stops, his box fits.
-    const auto found = worldtrace::move(start, {lo.x, lo.y, -aimHalfHeight}, {hi.x, hi.y, aimHalfHeight}, end, MOVE_NORMAL);
-    if (!found)
+    using namespace portals::detail;
+    glm::vec3 lo, hi;
+    playerBox(seat, lo, hi);
+    PlainScratch& plain = plainScratch;
+    plain.list.clear();
+    if (const Source* const local = localSource())
     {
-        return aim;
+        local->plain(plain.list); // (a remote client isn't told of them: it aims past them, and lands in one as before)
     }
-    const trace_t& tr = *found;
-    aim.hit  = worldtrace::endPos(tr) + glm::vec3{0.f, 0.f, -aimHalfHeight - lo.z}; // (his origin: feet the same)
-    aim.spot = aim.hit;
-    if (tr.allsolid || tr.fraction >= 1.f)
-    {
-        return aim; // (nothing within range: no spot)
-    }
-    aim.struck = true;
-    if (tr.plane.normal[2] >= floorNormal)
-    {
-        aim.landing = Landing::Valid;
-        return aim;
-    }
-
-    // Snapped: the nearest spot he can stand on, his box swept there from the aimed spot (so never through a wall or a
-    // grate), then down onto a floor; across in rings round it (eight ways), from the aimed spot's height and from as
-    // high as the box rises over it (a ledge's lip aimed at from under it: its top; a pit's wall: its rim). Nearest by
-    // the way across (half again away from the player: towards him first) and a quarter of the way up or down (a drop
-    // to a wall's foot is near); the rings stop once no further one can be nearer.
-    const float most = vr_teleport_snap.value;
-    const float drop = vr_teleport_snap_drop.value;
-    if (most <= 0.f || drop <= 0.f)
-    {
-        return aim;
-    }
-    glm::vec3 back{start.x - aim.hit.x, start.y - aim.hit.y, 0.f};
-    if (glm::length(back) < 1.f)
-    {
-        back = {tr.plane.normal[0], tr.plane.normal[1], 0.f};
-    }
-    back             = glm::length(back) > 1e-3f ? glm::normalize(back) : glm::vec3{1.f, 0.f, 0.f};
-    glm::vec3 raised = aim.hit;
-    if (const auto up = worldtrace::move(aim.hit, lo, hi, aim.hit + glm::vec3{0.f, 0.f, most}, MOVE_NOMONSTERS);
-        up && !up->startsolid && !up->allsolid)
-    {
-        raised = worldtrace::endPos(*up);
-    }
-    const bool  rises   = raised.z - aim.hit.z > snapStep;
-    const float turns[] = {0.f, 45.f, -45.f, 90.f, -90.f, 135.f, -135.f, 180.f};
-    float       best    = 1e30f;
-    for (float r = 0.f; r <= most + 0.01f && best > r; r += snapStep)
-    {
-        for (int level = 0; level < (rises ? 2 : 1); level++)
-        {
-            const glm::vec3 from = level == 0 ? aim.hit : raised;
-            const float     down = drop + (from.z - aim.hit.z);
-            for (const float t : turns)
-            {
-                if (r == 0.f && (t != 0.f || level > 0))
-                {
-                    break; // (the aimed spot's own column: once)
-                }
-                const glm::vec3 way = turnedZ(back, t);
-                const za::Optional<glm::vec3> at = r == 0.f ? za::makeOptional(from) : sweptTo(from, from + way * r, lo, hi);
-                if (!at)
-                {
-                    continue;
-                }
-                if (const auto floor = floorUnder(*at, down, lo, hi))
-                {
-                    const float across = glm::length(glm::vec2{floor->x - aim.hit.x, floor->y - aim.hit.y});
-                    const float cost   = across * (glm::dot(way, back) < -0.1f ? 1.5f : 1.f) +
-                                         0.25f * za::fabs(floor->z - aim.hit.z);
-                    if (cost < best)
-                    {
-                        best        = cost;
-                        aim.spot    = *floor;
-                        aim.landing = Landing::Snapped;
-                    }
-                }
-            }
-        }
-    }
-    return aim;
+    const auto move = [](const glm::vec3& from, const glm::vec3& mins, const glm::vec3& maxs, const glm::vec3& to, int type)
+    { return worldtrace::move(from, mins, maxs, to, type); };
+    const auto open    = [](const Side& side) { return viewOpen(side, false); };
+    const bool through = viewWalk() && (localSource() || serverFollows(seat));
+    return resolveIn({move, through ? &viewGates() : nullptr, open, plain.list}, lo, hi, start, end);
 }
 
 bool stickMode()
@@ -794,19 +752,21 @@ void stickAim(const SeatCtx& ctx, int hand, bool on, bool cancel)
     }
 }
 
-bool update(const SeatCtx& ctx, const hands::State& s, glm::vec3& target)
+Send update(const SeatCtx& ctx, const hands::State& s, glm::vec3& target)
 {
     Gesture& g = seat::part<Gesture>(ctx.mutableSeat(), seat::Part::Teleport);
     if (auto* both = seat::partIfMade<BothTest>(ctx.mutableSeat(), seat::Part::TeleportBoth); both && both->active)
         BothRun{*both, g, ctx, s}.bothTick();
-    switch (snapTestTick(ctx, vrActive(), s.valid, g.lastAim, target))
+    const SnapAction action = snapTestTick(ctx, vrActive(), s.valid, g.lastAim, target);
+    switch (action)
     {
         case SnapAction::Show:
             drawAim(s, g.lastAim, HAND_OFF);
-            return false;
+            return Send::None;
         case SnapAction::Send:
+        case SnapAction::SendThrough:
             ++g.sent;
-            return true;
+            return action == SnapAction::Send ? Send::Spot : Send::Through;
         case SnapAction::None:
             break;
     }
@@ -819,12 +779,11 @@ bool update(const SeatCtx& ctx, const hands::State& s, glm::vec3& target)
         g.aimHand = stick ? g.stickHand : HAND_OFF;
     }
 
-    bool release = false;
+    Send release = Send::None;
     if (aiming)
     {
-        g.lastAim     = resolve(ctx.index(),
-                                s.playerOrigin,
-                                s.pos[g.aimHand] + hands::forward(s.rot[g.aimHand]) * vr_teleport_range.value);
+        g.aimEnd      = s.pos[g.aimHand] + hands::forward(s.rot[g.aimHand]) * vr_teleport_range.value;
+        g.lastAim     = resolve(ctx.index(), s.playerOrigin, g.aimEnd);
         g.impact      = g.lastAim.spot;
         g.impactValid = g.lastAim.landing != Landing::None && (!stickMode() || standing(ctx));
         if (!g.impactValid)
@@ -835,9 +794,11 @@ bool update(const SeatCtx& ctx, const hands::State& s, glm::vec3& target)
     }
     else if (g.wasHeld && g.impactValid)
     {
-        release       = true;
-        target        = g.impact;
-        g.impactValid = false;
+        // (Let go before a teleporter's opening too: the server then knows that he meant to stand there, not to go in.)
+        const bool resolved = g.lastAim.through > 0 || g.lastAim.atGate;
+        release             = resolved ? Send::Through : Send::Spot;
+        target              = resolved ? g.aimEnd : g.impact;
+        g.impactValid       = false;
         g.sent++;
     }
 

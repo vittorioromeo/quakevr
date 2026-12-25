@@ -15,6 +15,8 @@
 #                island's: a dark or bright line along the seams when filtered (normal maps: always filtered)
 #   normal       a vertex whose normal (Quake's table) points against the faces around it: lit from the wrong side
 #   zfight       two triangles in one plane facing the same way and overlapping, with different texels
+#   sparkle      long thin faces painted nearly white (the shotgun's guide rods until 2026-12-24): in an enemy's hands
+#                eight metres off they are thinner than a pixel, and flicker as white dots that look like holes
 #   normalmap    a <model>_0_norm.png whose size does not match the skin's shape, or covered texels with z < 0
 #
 # Usage: python Misc/quakevr/check_mdl_art.py [-v] [model.mdl | model.md5mesh ...]   (default: the VR gear)
@@ -477,6 +479,35 @@ def stretch_summary(a, verbose):
                 t, p[t].mean(0).round(1).tolist(), area[t], ratio[t], dens[t], "" if varied[t] else " (one colour)"))
 
 
+SPARKLE_WIDE = 0.45  # model units: a face thinner than this...
+SPARKLE_LONG = 5.0   # ...and longer than this...
+SPARKLE_LUMA = 120.0  # ...and brighter than this on average sparkles far off
+SPARKLE_AREA = 5.0   # square units of them in a model worth a line
+
+
+def sparkle(a):
+    """The long thin bright faces of a model: (their area, where), as main's findings."""
+    p, _, area, _, _ = tri_geo(a)
+    lum = a.rgb(0) @ np.array([0.299, 0.587, 0.114])
+    u, v = np.meshgrid(np.linspace(0.02, 0.98, 12), np.linspace(0.02, 0.98, 12))
+    u, v = u[u + v < 1], v[u + v < 1]
+    total, where = 0.0, []
+    for t in range(len(area)):
+        longest = max(np.linalg.norm(p[t][i] - p[t][(i + 1) % 3]) for i in range(3))
+        if longest < SPARKLE_LONG or area[t] < 1e-6 or 2 * area[t] / longest > SPARKLE_WIDE:
+            continue
+        q = a.uv[t]
+        xy = q[0] + u[:, None] * (q[1] - q[0]) + v[:, None] * (q[2] - q[0])
+        mean = lum[np.clip(xy[:, 1].astype(int), 0, a.h - 1), np.clip(xy[:, 0].astype(int), 0, a.w - 1)].mean()
+        if mean > SPARKLE_LUMA:
+            total += area[t]
+            where.append("tri %d at %s: brightness %.0f" % (t, p[t].mean(0).round(1).tolist(), mean))
+    if total < SPARKLE_AREA:
+        return []
+    return [("MED", "sparkle", len(where), "long thin faces painted nearly white (%.1f square units): dots that "
+             "flicker far off" % total, where[:12])]
+
+
 def main():
     args = [x for x in sys.argv[1:] if not x.startswith("-")]
     verbose = "-v" in sys.argv
@@ -491,7 +522,7 @@ def main():
     for path in args:
         try:
             a = load_md5(path) if path.endswith(".md5mesh") else load_mdl(path)
-            res = check(a, verbose)
+            res = check(a, verbose) + sparkle(a)
         except Exception as e:  # report and go on
             print("%-28s ERROR %s" % (os.path.basename(path), e))
             continue

@@ -1047,6 +1047,7 @@ za::Vector<Item>               pageWofsSights();
 za::Vector<Item>               pageWofsStock();
 za::Vector<Item>               pageWofsTwoHanded();
 extern int                     relightToolState;
+[[nodiscard]] int              relightPageState();
 extern int                     weaponOffsetsHand;
 extern int                     weaponOffsetsHeldSlot;
 extern int                     wofsAttachKind; // Weapon Offsets > Attachments: the kind edited (vr_attach.hpp)

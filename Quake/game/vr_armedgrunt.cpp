@@ -1134,6 +1134,95 @@ float VR_AG_Threat (Ent g_, Ent e)
 	return t0 || t3;
 }
 
+// How near an enemy may be for humanoid `g_` to fire `wid` at it, 0 but for a launcher (ogrepress, his words 2026-12-24: "even
+// if the Armed Ogre will get a little bit of splash damage, they should still shoot"): nearer than out of its own blast
+// (VR_AG_MinRange) as long as that costs it a small share of the health it has left.
+float VR_AG_FireMin (Ent g_, float wid)
+{
+	QCPP_VM ();
+	const float clear = qc::VR_AG_MinRange (wid);
+	const float share = qbi::min_ (0.5f, qvr::vr_agrunt_splash_share.value * qc::VR_AM_Stand (g_->vr_ag_kind));
+	if (clear <= 0.0f || share <= 0.0f)
+		return clear;
+	constexpr float splash = 120.0f,
+	                nearest = 100.0f; // (T_RadiusDamage: its points less half the distance, halved for its owner)
+	const float d = 2.0f * (splash - 2.0f * share * g_->health);
+	return qbi::max_ (qbi::min_ (d, clear), nearest);
+}
+
+// Out of patience, `g_` goes for its enemy up close (VR_AG_Patience).
+bool VR_AG_Rushing (Ent g_)
+{
+	QCPP_VM ();
+	return G->time < g_->vr_ag_rush_till;
+}
+
+// Patience (ogrepress, his words 2026-12-24: "if nothing happens for some period because the player is too close, the Armed
+// Humanoid would realize that they cannot shoot and just go for melee and rush the player"): a gun in its hand, ready to
+// attack, its enemy in sight but too near for that gun (or its shot held back by its own blast) for vr_agrunt_patience
+// seconds: for the next few it goes for it (VR_AG_Rushing), and again while that lasts.
+static void VR_AG_Patience (Ent g_)
+{
+	QCPP_VM ();
+	const Ent e = g_->enemy;
+	const float now = G->time;
+	float after = qvr::vr_agrunt_patience.value;
+	if (qc::VR_AG_Rushing (g_))
+	{
+		return;
+	}
+	bool held = after > 0.0f && qc::VR_AG_Ranges (g_, g_) != 0.0f && qc::visible (g_, e) != 0.0f;
+	if (held)
+	{
+		const float d = qbi::vlen (E (e)->origin - g_->origin);
+		constexpr float past = 40.0f, dodged = 0.3f; // (a launcher at the edge of its blast waited as well)
+		// (too near, or backing off still, or its shot held back)
+		held = d < G->vr_ag_rmin + past || g_->vr_ag_rback != 0.0f || now < g_->vr_ag_dodge_until + dodged;
+		if (!held && d < G->vr_ag_rpref + past)
+		{
+			held = true; // (as near as it wants to be, but no shot: something low in its line. Twice as long)
+			after = after * 2.0f;
+		}
+	}
+	// (0: its first look at an enemy, nothing waited for yet: counted from 0 it rushed before its first shot)
+	if (!held || g_->vr_ag_idle_at == 0.0f)
+	{
+		g_.set (&qfields::vr_ag_idle_at, now);
+		return;
+	}
+	const float since = qbi::max_ (g_->vr_ag_idle_at, qbi::max_ (g_->attack_finished, g_->vr_ag_act_at));
+	if (now > since + after)
+	{
+		g_.set (&qfields::vr_ag_rush_till, now + qvr::vr_agrunt_patience_rush.value);
+		g_.set (&qfields::vr_ag_dodge_until, 0.0f);
+		g_.set (&qfields::vr_ag_rback, 0.0f);
+	}
+}
+
+// Out to reach you up close but walking away from you or past you (ogrepress): the engine's chase (SV_NewChaseDir) never
+// turns right round, so with you straight behind it, along one of the map's axes, an ogre went on away from you to the next
+// wall; and as you slid along a wall it went to and fro. The way to you free for its body: about, and a step at you.
+static bool VR_AG_TurnBack (Ent self, float step)
+{
+	QCPP_VM ();
+	const Ent e = self->enemy;
+	const glm::vec3 to = E (e)->origin - self->origin;
+	const float yaw = bi::vectoyaw (to);
+	if (qbi::cos ((self->ideal_yaw - yaw) * 0.0174532924f) > 0.34f) // (within 70 degrees of the way to you)
+	{
+		return false;
+	}
+	const glm::vec3 up (0.0f, 0.0f, 4.0f);
+	bi::tracebox (self->origin + up, self->mins, self->maxs, E (e)->origin + up, 0.0f, self);
+	if (G->trace_startsolid != 0.0f || (G->trace_fraction < 1.0f && G->trace_ent != e))
+	{
+		return false;
+	}
+	self.set (&qfields::ideal_yaw, yaw);
+	bi::ChangeYaw ();
+	return qc::VR_AG_Walk (self, yaw, step) != 0.0f;
+}
+
 // How near an enemy sends humanoid `g_`, a gun in hand, at it (ogrereach): its blade drawn (VR_AGR_GunAxe) or its step in
 // to a shove (VR_AG_ShoveClose).
 static float VR_AG_RushFrom (Ent g_)
@@ -1141,7 +1230,7 @@ static float VR_AG_RushFrom (Ent g_)
 	QCPP_VM ();
 	if (g_->vr_ag_gunaxe && g_->vr_ag_prop2)
 	{
-		return G->VR_AGR_AXE_NEAR_ * qc::VR_AM_Rush (g_->vr_ag_kind);
+		return qc::VR_AGR_BladeFrom (g_);
 	}
 	return qc::VR_EnemyShove_Reach (g_) + qvr::vr_agrunt_shove_close.value * qc::VR_AM_Rush (g_->vr_ag_kind);
 }
@@ -1180,6 +1269,10 @@ float VR_AG_Ranges (Ent self, Ent g_)
 		return 0.0f;
 	}
 	// VR_AM_Row(g.vr_ag_kind);
+	if (qc::VR_AG_Rushing (g_))
+	{
+		return 0.0f; // (out of patience: no distance of its gun's kept, no backing off)
+	}
 	qc::VR_AM_Row (E (g_)->vr_ag_kind);
 	// float s = max(0, cvar_hget(cvarh_vr_agrunt_range_scale)) * vr_am_range;
 	const float stand = qc::VR_AM_Stand (E (g_)->vr_ag_kind);
@@ -1215,7 +1308,7 @@ float VR_AG_Ranges (Ent self, Ent g_)
 		constexpr float past = 16.0f;
 		t0 = qbi::max_ (t0, qbi::min_ (t0 * stand, VR_AG_RushFrom (g_) + past));
 	}
-	t1 = QI (qc::VR_AG_MinRange (E (g_)->vr_ag_wid) + 10.0f);
+	t1 = QI (qc::VR_AG_FireMin (g_, E (g_)->vr_ag_wid) + 10.0f);
 	G->vr_ag_rmin = qbi::max_ (t0, QF (t1));
 	// vr_ag_rpref = max(vr_ag_rpref * wary * press, vr_ag_rmin + 40);
 	G->vr_ag_rpref = qbi::max_ ((G->vr_ag_rpref * wary) * press, G->vr_ag_rmin + 40.0f);
@@ -1639,6 +1732,10 @@ float VR_AG_RangeMove (Ent self, float dist)
 	{
 		// self.vr_ag_rback = 0;
 		self.set (&qfields::vr_ag_rback, 0.0f);
+		if (G->enemy_vis != 0.0f && VR_AG_TurnBack (self, dist * qc::VR_AG_Speed (self)))
+		{
+			return G->TRUE_;
+		}
 		// return VR_AG_MeleeSpaceMove(dist); // (a melee weapon: its standoff; vr_agrunt_mspace)
 		return qc::VR_AG_MeleeSpaceMove (self, dist);
 	}
@@ -1829,9 +1926,9 @@ float VR_AG_ShoveClose (Ent self, Ent g_)
 	}
 	t0 = t0 || t2;
 	t0 = t0 || E (g_)->vr_ag_tug_pl.bits ();
-	if (t0 || E (g_)->vr_ag_gunaxe)
+	if (t0 || (E (g_)->vr_ag_gunaxe && E (g_)->vr_ag_prop2))
 	{
-		// return FALSE; // (a gun and an axe: its axe up close, not a shove: VR_AGR_GunAxe)
+		// return FALSE; // (a gun and an axe: its axe up close, not a shove: VR_AGR_GunAxe; the axe lost: a shove)
 		return 0.0f;
 	}
 	// vector to = e.origin - g.origin;
@@ -1851,7 +1948,7 @@ float VR_AG_ShoveClose (Ent self, Ent g_)
 		close = close * qc::VR_AM_Rush (E (g_)->vr_ag_kind); // (a launcher's holder: no further into its blast)
 	}
 	t2 = qc::VR_EnemyShove_Reach (g_) + close;
-	t0 = t0 <= t2;
+	t0 = t0 <= t2 || qc::VR_AG_Rushing (g_); // (out of patience: from any distance)
 	if (QI (t0))
 	{
 		F (OFS_RETURN) = qc::visible (self, Ent (e));
@@ -5090,7 +5187,8 @@ float VR_AG_BlastSafe (Ent self, Ent p, glm::vec3 dir)
 	G->vr_ag_blast_at = qc::VR_AG_BlastPoint (self, wid, from, dir);
 	// return vlen(vr_ag_blast_at - self.origin) >= VR_AG_SafeDist(wid);
 	t0 = qbi::vlen (G->vr_ag_blast_at - self->origin);
-	t0 = t0 >= qc::VR_AG_SafeDist (wid);
+	// (as much nearer as it may fire from: VR_AG_FireMin)
+	t0 = t0 >= qc::VR_AG_SafeDist (wid) - (qc::VR_AG_MinRange (wid) - qc::VR_AG_FireMin (self, wid));
 	return t0;
 }
 
@@ -5238,6 +5336,7 @@ void VR_AG_ShootProp (Ent p)
 		game::self ().set (&qfields::vr_ag_held, E (G->self)->vr_ag_held + 1.0f);
 		// vr_ag_held_fire = vr_ag_held_fire + 1;
 		G->vr_ag_held_fire = G->vr_ag_held_fire + 1.0f;
+		game::self ().set (&qfields::attack_finished, 0.0f); // (no shot, so no pause after it: VR_AG_Patience counts on)
 		// self.vr_ag_dodge_until = time + 0.6 + random() * 0.6;
 		t0 = G->time + 0.600000024f;
 		t6 = QI (qbi::random () * 0.600000024f);
@@ -5265,6 +5364,7 @@ void VR_AG_ShootProp (Ent p)
 		// return;
 		return;
 	}
+	game::self ().set (&qfields::vr_ag_idle_at, G->time); // (it fires: VR_AG_Patience from here on)
 	// makevectors(self.handrot); // (VR_AG_BlastSafe's arc used the globals)
 	bi::makevectors (E (G->self)->handrot);
 	// float aid = WeaponIdToAmmoId(wid, p.weaponflags);
@@ -7783,6 +7883,12 @@ void VR_AG_Run (float d)
 		// return;
 		return;
 	}
+	qc::VR_AG_Patience (G->self);
+	if (E (G->self)->vr_ag_gunaxe != 0.0f && qc::visible (game::self (), E (G->self)->enemy) != 0.0f)
+	{
+		// (ogrepress: its blade drawn here too: backing off with a launcher, below, it never came to VR_AG_CheckAttack)
+		qc::VR_AGR_GunAxe (qbi::vlen (E (E (G->self)->enemy)->origin - E (G->self)->origin));
+	}
 	// float explosive = self.vr_ag_prop && VR_AG_MinRange(self.vr_ag_wid) > 0;
 	t0 = E (G->self)->vr_ag_prop.ofs ();
 	if (t0)
@@ -7837,7 +7943,19 @@ void VR_AG_Run (float d)
 	if (t0)
 	{
 		t1 = qbi::vlen (E (E (G->self)->enemy)->origin - E (G->self)->origin);
-		t1 = t1 < qc::VR_AG_MinRange (E (G->self)->vr_ag_wid);
+		const float d1 = t1;
+		t1 = t1 < qc::VR_AG_FireMin (G->self, E (G->self)->vr_ag_wid);
+		if (t1 && qc::VR_AG_Rushing (G->self))
+		{
+			// (out of patience, no blade: a blow with the gun, or on at you)
+			if (d1 < 60.0f && G->time >= E (G->self)->attack_finished)
+			{
+				QCALLD (E (G->self)->th_melee);
+				qc::SUB_AttackFinished (game::self (), 1.0f);
+				return;
+			}
+			t1 = 0.0f;
+		}
 	}
 	if (QF (t0) && t1)
 	{
@@ -8101,7 +8219,7 @@ float VR_AG_CheckAttack ()
 			t2 = explosive != 0.0f;
 			if (QI (t2))
 			{
-				t2 = d < qc::VR_AG_MinRange (E (G->self)->vr_ag_wid);
+				t2 = d < qc::VR_AG_FireMin (G->self, E (G->self)->vr_ag_wid);
 			}
 			t2 = explosive && t2;
 		}
@@ -8280,7 +8398,7 @@ float VR_AG_CheckAttack ()
 		return 0.0f;
 	}
 	// if(VR_AG_MinRange(self.vr_ag_wid) > 0 && d < VR_AG_MinRange(self.vr_ag_wid))
-	if (qc::VR_AG_MinRange (E (G->self)->vr_ag_wid) > 0.0f && d < qc::VR_AG_MinRange (E (G->self)->vr_ag_wid))
+	if (d < qc::VR_AG_FireMin (G->self, E (G->self)->vr_ag_wid))
 	{
 		// return FALSE; // (backing off: VR_AG_Run)
 		return 0.0f;
@@ -8660,7 +8778,8 @@ void VR_AG_Hit (Ent targ, Ent inflictor, Ent attacker, float take)
 	// entity dvp = targ.vr_ag_prop;
 	dvp = E (targ)->vr_ag_prop.ofs ();
 	// float dis = near <= cvar_hget(cvarh_vr_agrunt_vol_blow);
-	dis = near_ <= qbi::cvar_hget (G->cvarh_vr_agrunt_vol_blow);
+	dis = near_ <= qbi::cvar_hget (G->cvarh_vr_agrunt_vol_blow) &&
+	      !qc::VR_AGS_OnForearm (targ, E (targ)->vr_ag_prop, G->vr_hr_at, G->vr_hr_at, near_);
 	// if(dis)
 	if (dis != 0.0f)
 	{

@@ -3108,9 +3108,9 @@ void applyFolds(int page, za::Vector<Item>& list)
         weaponOffsetsStale      = true; // Align Sights to My Aim: its phase or its result changed
         weaponOffsetsSightFocus = true;
     }
-    if (page == pageIndex(pageGraphicsRelighting) && relightToolState >= 0 && relightToolState != relight::toolPageState())
+    if (page == pageIndex(pageGraphicsRelighting) && relightToolState >= 0 && relightToolState != relightPageState())
     {
-        done[page] = false; // light.exe found or not, a download started or ended: Download ericw-tools shown or not
+        done[page] = false; // light.exe found or not, a download started or ended (Download ericw-tools shown or not); the pictures' button
     }
     if (page == pageIndex(pageRunSetupHub) && runSetupHubStale())
     {

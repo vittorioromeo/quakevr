@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "6f014779c118f7ba")
+#pragma detect_mismatch("qvr_tunables_table", "e7e0542152a8a867")
 #endif
 
 namespace qvr
@@ -38,30 +38,30 @@ inline constexpr Tunable vr_parry_stamina_delay{"vr_parry_stamina_delay", "2", t
 inline constexpr Tunable vr_parry_stamina_regen{"vr_parry_stamina_regen", "25", tunableValue("25")};
 inline constexpr Tunable vr_parry_stamina_warn{"vr_parry_stamina_warn", "1", tunableValue("1")};
 #else
-extern Tunable tunables[3993]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[4002]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_parry_muzzle_angle = tunables[128];
-inline constexpr Tunable& vr_parry_stagger_frames = tunables[1502];
-inline constexpr Tunable& vr_parry_stagger_sway = tunables[1503];
-inline constexpr Tunable& vr_parry_angle = tunables[1504];
-inline constexpr Tunable& vr_parry_reach = tunables[1505];
-inline constexpr Tunable& vr_parry_unarmed_reduction = tunables[1506];
-inline constexpr Tunable& vr_parry_cooldown = tunables[1511];
-inline constexpr Tunable& vr_parry_tool_hand = tunables[1512];
-inline constexpr Tunable& vr_parry_tool_weapon = tunables[1513];
-inline constexpr Tunable& vr_parry_tool_heavy = tunables[1514];
-inline constexpr Tunable& vr_parry_grip_2h = tunables[1515];
-inline constexpr Tunable& vr_parry_timed = tunables[1516];
-inline constexpr Tunable& vr_parry_timed_window = tunables[1517];
-inline constexpr Tunable& vr_parry_block_below = tunables[1518];
-inline constexpr Tunable& vr_parry_flinch = tunables[1519];
-inline constexpr Tunable& vr_parry_repeat = tunables[1520];
-inline constexpr Tunable& vr_parry_repeat_window = tunables[1521];
-inline constexpr Tunable& vr_parry_stamina_max = tunables[1600];
-inline constexpr Tunable& vr_parry_stamina_cost = tunables[1601];
-inline constexpr Tunable& vr_parry_stamina_cost_2h = tunables[1602];
-inline constexpr Tunable& vr_parry_stamina_delay = tunables[1603];
-inline constexpr Tunable& vr_parry_stamina_regen = tunables[1604];
-inline constexpr Tunable& vr_parry_stamina_warn = tunables[1605];
+inline constexpr Tunable& vr_parry_stagger_frames = tunables[1508];
+inline constexpr Tunable& vr_parry_stagger_sway = tunables[1509];
+inline constexpr Tunable& vr_parry_angle = tunables[1510];
+inline constexpr Tunable& vr_parry_reach = tunables[1511];
+inline constexpr Tunable& vr_parry_unarmed_reduction = tunables[1512];
+inline constexpr Tunable& vr_parry_cooldown = tunables[1517];
+inline constexpr Tunable& vr_parry_tool_hand = tunables[1518];
+inline constexpr Tunable& vr_parry_tool_weapon = tunables[1519];
+inline constexpr Tunable& vr_parry_tool_heavy = tunables[1520];
+inline constexpr Tunable& vr_parry_grip_2h = tunables[1521];
+inline constexpr Tunable& vr_parry_timed = tunables[1522];
+inline constexpr Tunable& vr_parry_timed_window = tunables[1523];
+inline constexpr Tunable& vr_parry_block_below = tunables[1524];
+inline constexpr Tunable& vr_parry_flinch = tunables[1525];
+inline constexpr Tunable& vr_parry_repeat = tunables[1526];
+inline constexpr Tunable& vr_parry_repeat_window = tunables[1527];
+inline constexpr Tunable& vr_parry_stamina_max = tunables[1606];
+inline constexpr Tunable& vr_parry_stamina_cost = tunables[1607];
+inline constexpr Tunable& vr_parry_stamina_cost_2h = tunables[1608];
+inline constexpr Tunable& vr_parry_stamina_delay = tunables[1609];
+inline constexpr Tunable& vr_parry_stamina_regen = tunables[1610];
+inline constexpr Tunable& vr_parry_stamina_warn = tunables[1611];
 #endif
 
 } // namespace qvr

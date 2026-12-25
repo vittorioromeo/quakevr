@@ -1166,7 +1166,8 @@ QVR_TUNABLE(vr_agrunt_fall_impact_window, "0.085") // s: ... and loses vr_agrunt
 QVR_TUNABLE(vr_agrunt_fall_impact_held, "0.6") // your hands' bang: your swing must drive the body at this share of vr_agrunt_fall_keep_impact or faster as your hand reaches a surface, having kept up this share of vr_agrunt_fall_impact_speed (your grip drives it at about 5 m/s at most)
 QVR_TUNABLE(vr_agrunt_fall_impact_reach, "8") // units: your hands' bang: the swinging hand holding it this near a surface ahead (your hand stops at the wall, the body softly at your hand)
 QVR_TUNABLE(vr_agrunt_rag_grab_weapon, "8") // cm: on a living (active) ragdoll your fist this near its weapon's drawn surface takes the weapon, not the limb beside it (the grab query: vr_physics.cpp armedAllowance, box3d grabRagdoll)
-QVR_TUNABLE(vr_agrunt_rag_limb_grab, "1") // a grab on a living ragdoll's weapon hand or forearm is a grab on its weapon (a tug); 0: the limb is held, as any
+QVR_TUNABLE(vr_agrunt_wrist, "3") // cm: how far up an armed humanoid's forearm from its hand a punch, a blow, a shot, a kick or a grab still counts as on the hand (or its weapon beside it); further up it is the forearm: nothing to disarm
+QVR_TUNABLE(vr_agrunt_rag_limb_grab, "1") // a grab on a living ragdoll's weapon hand is a grab on its weapon (a tug); 0: the limb is held, as any
 QVR_TUNABLE(vr_agrunt_tug_pull_force, "270") // N (was 200: a still hold peaked at 211): the physical tug's pull that counts: only above it does its grip give (its force x time, the time below)
 QVR_TUNABLE(vr_agrunt_tug_snap, "2.5") // a yank this many times the break force tears it out at once, before that time (0: never)
 QVR_TUNABLE(vr_agrunt_tug_hurt_ease, "0.4") // how much its wounds weaken its grip (0: not at all; 1: in proportion to its health lost)
@@ -1251,6 +1252,7 @@ QVR_TUNABLE(vr_unarmed_tell_mul_recover, "1.15") // ... the way back to its guar
 
 // Combat > Armed Grunts - AI Behaviour
 QVR_TUNABLE(vr_agrunt_parry_damage, "0.25") // share of a parried blow's damage it still takes
+QVR_TUNABLE(vr_agrunt_parry_wear, "0.25") // a tough one (its group's Disarm Resistance over 1: the armed ogres), its blows parried by you: the first has this share of the usual chance (vr_agrunt_parry_disarm) to take its weapon, each further one as much more: 0.25: 4 to 5 well timed parries on average, seldom one or two
 QVR_TUNABLE(vr_agrunt_parry_cost, "1") // stamina a parry spends (of vr_agrunt_parry_count)
 QVR_TUNABLE(vr_agrunt_parry_count, "2") // its stamina: the parry that spends it all knocks its weapon out of its hand (2: the second parry in a row)
 QVR_TUNABLE(vr_agrunt_parry_recover, "0.35") // stamina it recovers a second
@@ -1269,6 +1271,7 @@ QVR_TUNABLE(vr_agrunt_melee_dmg_sword, "22") // ... its sword's (times vr_sword_
 QVR_TUNABLE(vr_agrunt_melee_dmg_hammer, "26") // ... its hammer's (Mjolnir as a hammer)
 QVR_TUNABLE(vr_agrunt_melee_dmg_chainsaw, "18") // ... its chainsaw's swing
 QVR_TUNABLE(vr_agrunt_disarm_kick_tough, "0.1") // ogretough: a kick fast enough on the weapon of one whose group's Disarm Resistance is over 1 (the armed ogres): its chance to knock it away, times a fist's as fast (1: as a fist's; a jumping kick took an ogre's hammer 7 times in 10, its haft before its body)
+QVR_TUNABLE(vr_agrunt_disarm_haft_tough, "0.8") // hammerpunch: a fist's or a held weapon's strike on such a one's long-handled weapon (a hammer, a mace, an axe, in both hands): its chance to knock it away, times that on a saw or a gun (1: the same; a hard punch then took the hammer 75 times in 100, a saw 60: the haft lies in a fist's way more often)
 QVR_TUNABLE(vr_agrunt_saw_dmg_ogre, "76") // ... all a whole stroke of the ogre's one-handed chainsaw or drill takes from you if it stays in you (thrust, swing, smash alike; 76 at the scale's 0.5 is 38: id's ogre's chainsaw attack, 36 to 42 of the six or seven bites it takes)
 QVR_TUNABLE(vr_agrunt_melee_dmg_gunbutt, "18") // ... a gun's butt
 QVR_TUNABLE(vr_agrunt_melee_dmg_bayonet, "24") // ... a bayonet's thrust (agbayonet: a gun with a bayonet on it, up close)
@@ -1281,6 +1284,9 @@ QVR_TUNABLE(vr_agrunt_stand_dknight, "1.5") // ... an armed death knight
 QVR_TUNABLE(vr_agrunt_stand_dguard, "1.25") // ... an armed death guard
 QVR_TUNABLE(vr_agrunt_stand_dcrossbow, "1") // ... an armed crossbow knight
 QVR_TUNABLE(vr_agrunt_stand_ogre, "2") // ... an armed ogre
+QVR_TUNABLE(vr_agrunt_splash_share, "0.06") // an armed humanoid fires its launcher at you nearer than out of its own blast, as long as that costs it at most this share of the health it has left, times its stand your ground (an ogre's 2: 0.12, a fresh one from 144 units); never nearer than 100 units; 0: only from outside it, as before
+QVR_TUNABLE(vr_agrunt_patience, "1.5") // s an armed humanoid with a gun, ready to attack and you too near for it, puts up with that before it goes for you up close (its blade drawn, or its step in to a shove or a blow with the gun); 0: never
+QVR_TUNABLE(vr_agrunt_patience_rush, "3") // s it keeps at it then before it thinks of its gun again
 QVR_TUNABLE(vr_agrunt_stand_rush, "0.25") // how much further it goes for you up close (its blade drawn for its gun, its step in to a shove) per 1 of its stand your ground above 1: 0.25, an ogre's 2 a quarter further; 0: never
 QVR_TUNABLE(vr_agrunt_range_walkfire, "50") // units/s: with vr_agrunt_range, an armed humanoid walks while it fires (on, back or round you, by its fighting distance); 0: it stands to fire, as before
 QVR_TUNABLE(vr_agrunt_friendly_care, "1") // 0..1: how careful an armed humanoid is not to shoot or strike its friends: the chance it holds fire (and sidesteps) when a monster not its enemy is in its line of fire (0: never, the old way)
@@ -3920,6 +3926,9 @@ QVR_TUNABLE(vr_grass_blade_max, "24") // units: the tallest tuft's height (most 
 QVR_TUNABLE(vr_grass_lean, "1.35") // how far the blades splay out of their tuft and droop, times
 QVR_TUNABLE(vr_grass_clump, "7") // blades a tuft has on average (0.6..1.4 times; kelp under half)
 QVR_TUNABLE(vr_grass_spacing, "12") // units between tufts on average at vr_grass_density 1 (density: tufts per area)
+QVR_TUNABLE(vr_grass_thin_start, "450") // units: past this from the eye the grass thins out blade by blade (each shrinks into the ground on its own, the same ones every time) and the blades left are wider, up to Grass Distance
+QVR_TUNABLE(vr_grass_thin_power, "1.5") // how fast it thins past vr_grass_thin_start: the share of the blades left is (start / distance) to this power (0: never)
+QVR_TUNABLE(vr_grass_thin_wide, "2.5") // the far blades widened up to this many times, to cover the ground as the near ones do (1: as wide as near)
 QVR_TUNABLE(vr_grass_bare, "0.2") // bare patches between the tufts: the share of the floor left bare (0: tufts everywhere)
 QVR_TUNABLE(vr_grass_desat, "0") // colour: the blades' colour washed out toward grey by this share (after the floor's own colour is mixed in)
 QVR_TUNABLE(vr_grass_bright, "1") // colour: the blades' brightness, times (lit by the floor's lightmap and dynamic lights)

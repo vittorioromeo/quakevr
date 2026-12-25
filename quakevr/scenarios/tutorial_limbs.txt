@@ -1,6 +1,7 @@
-# tutorial_limbs: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". The limbs' tip (t2_limbs) alone.
-title Tutorial lesson 7: grab a limb, snap the neck
+# tutorial_limbs: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". tutwalls (ROUND29):
+# vrtutorial's lesson 7, before the GET PHYSICAL and PARRY boards either side of the way out.
+title Tutorial lesson 7: the grabbing and parrying boards
 map vrtutorial
-start 5216 1000 -120 270
+start 5216 640 -120 270
 god
-hint Walk in: an enemy comes out of the alcove on your left. Don't kill it yet: after about ten seconds a green screen tells you how to grab a limb and snap its neck. Try both.
+hint The boards on either side of the exit door say how to grab, throw, shove and parry. For an enemy to try it on, turn round and press ANOTHER ENEMY on the far wall.

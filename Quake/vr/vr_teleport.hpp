@@ -5,6 +5,7 @@
 
 #include <glm/vec3.hpp>
 #include "vr_hands.hpp"
+#include "vr_teleport_aim.hpp"
 
 namespace qvr
 {
@@ -15,9 +16,17 @@ namespace qvr::teleport
 
 void init(); // registers +teleport/-teleport, vr_teleport_both_test
 
-// Once per move: aims while +teleport is held (vr_teleport_enabled 1 or 2) or the turning stick aims (2). Returns true,
-// with the destination, when a teleport is released onto a valid spot.
-[[nodiscard]] bool update(const SeatCtx& ctx, const hands::State& s, glm::vec3& target);
+// What a move sends of a teleport let go: the spot; or, for an aim through teleporters or to just before one, the aim's
+// end, which the server resolves by itself (protocol::moveTeleportThroughBit).
+enum class Send
+{
+    None,
+    Spot,
+    Through,
+};
+// Once per move: aims while +teleport is held (vr_teleport_enabled 1 or 2) or the turning stick aims (2). When it is
+// let go onto a valid spot: what to send, in `target`.
+[[nodiscard]] Send update(const SeatCtx& ctx, const hands::State& s, glm::vec3& target);
 
 // vr_teleport_enabled 2 (Smooth + Teleport): the turning stick's push forward aims (vr_input.cpp routeSticks).
 [[nodiscard]] bool stickMode();
@@ -31,31 +40,16 @@ struct Status
 {
     bool      aiming{false};
     bool      valid{false};
-    glm::vec3 impact{0.f};
+    glm::vec3 impact{0.f}; // where he will stand: past a teleporter the spot is in, its exit
     int       sent{0};
+    int       through{0}; // teleporters the aim goes through
 };
 [[nodiscard]] Status status();
 
-// teleport2: the aim from `start` towards `end` (the player's origin, the hand's aim at vr_teleport_range), as update
-// aims: the player's box swept along it (triggers are not solid to it); Valid where it came down on a floor, Snapped to
-// the nearest spot he can stand on (vr_teleport_snap across, vr_teleport_snap_drop down, towards `start` first; swept
-// there from the aimed spot), None (red) otherwise. `hit`: the player's origin where the box stopped; `spot`: where he
-// lands (`hit` when Valid); `struck`: the aim met something within range. Hosting: the server's world, his own box
-// (narrowed, crouched as he is); a remote client: his map, Quake's 32 box (worldtrace::move).
-enum class Landing
-{
-    None,
-    Valid,
-    Snapped,
-};
-struct Aim
-{
-    Landing   landing{Landing::None};
-    glm::vec3 hit{0.f};
-    glm::vec3 spot{0.f};
-    bool      struck{false};
-    glm::vec3 mins{}, maxs{}; // box used to resolve this aim and draw its ghost
-};
+// The aim from `start` towards `end` (the player's origin, the hand's aim at vr_teleport_range), as update aims
+// (vr_teleport_aim.hpp's resolveIn, through the seamless teleporters it meets). Hosting: the server's world, his own
+// box (narrowed, crouched as he is); a remote client: his map and the teleporters his server told him of, Quake's 32
+// box (worldtrace::move).
 [[nodiscard]] Aim resolve(int seat, const glm::vec3& start, const glm::vec3& end);
 // The player's box, as the server checks a teleport's spot (his edict's mins and maxs hosting; Quake's otherwise).
 void playerBox(int seat, glm::vec3& lo, glm::vec3& hi);
@@ -64,7 +58,8 @@ enum class SnapAction
 {
     None,
     Show,
-    Send
+    Send,
+    SendThrough
 };
 [[nodiscard]] SnapAction snapTestTick(const SeatCtx& ctx, bool active, bool tracked, Aim& aim, glm::vec3& target);
 

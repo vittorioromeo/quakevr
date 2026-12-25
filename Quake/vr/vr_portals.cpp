@@ -53,6 +53,7 @@
 #include "vr_testkit.hpp"
 #include "vr_geom.hpp"
 #include "vr_portals_internal.hpp"
+#include "vr_teleport_aim.hpp"
 
 #include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/Memset.hpp"
@@ -247,6 +248,24 @@ void pairExits()
 }
 
 // The map's gates: each trigger_teleport's teleport faces, by plane, and its destination (the server's entities).
+// Where a trigger_teleport leads: its info_teleport_destination, the way it faces an arrival. Null: no target, or none there.
+[[nodiscard]] const edict_t* destinationOf(const edict_t* trigger, float& yaw)
+{
+    const char* const target = PR_GetString(trigger->v.target);
+    for (int j = 1; target[0] && j < qcvm->num_edicts; j++)
+    {
+        edict_t* const t = EDICT_NUM(j);
+        if (!t->free && !ZA_STRCMP(PR_GetString(t->v.targetname), target))
+        {
+            const int           field  = ED_FindFieldOffset("mangle");
+            const eval_t* const mangle = field >= 0 ? GetEdictFieldValue(t, field) : nullptr;
+            yaw                        = mangle ? mangle->vector[1] : t->v.angles[1];
+            return t;
+        }
+    }
+    return nullptr;
+}
+
 void build()
 {
     gateWorld.sides.clear();
@@ -261,7 +280,6 @@ void build()
         return;
     }
     progs::ServerVm serverVm;
-    const int       mangleField = ED_FindFieldOffset("mangle");
     for (int i = 1; i < qcvm->num_edicts; i++)
     {
         edict_t* e = EDICT_NUM(i);
@@ -269,20 +287,8 @@ void build()
         {
             continue;
         }
-        const char* target = PR_GetString(e->v.target);
-        if (!target[0])
-        {
-            continue;
-        }
-        edict_t* d = nullptr;
-        for (int j = 1; j < qcvm->num_edicts && !d; j++)
-        {
-            edict_t* t = EDICT_NUM(j);
-            if (!t->free && !ZA_STRCMP(PR_GetString(t->v.targetname), target))
-            {
-                d = t;
-            }
-        }
+        float                destYaw = 0.f;
+        const edict_t* const d       = destinationOf(e, destYaw);
         // A destination that moves (end's misc_teleporttrain, the spiked ball one rides into Shub-Niggurath to telefrag
         // her) is no gate: its point is the train's at build time (the map's load, or a save's), so the walk carried
         // the player there and the view showed it, and a ball inside Shub left no room to walk out. Quake's teleport
@@ -292,8 +298,6 @@ void build()
         {
             continue;
         }
-        const eval_t*   mangle  = mangleField >= 0 ? GetEdictFieldValue(d, mangleField) : nullptr;
-        const float     destYaw = mangle ? mangle->vector[1] : d->v.angles[1];
         const glm::vec3 lo = vec(e->v.absmin) - kReach, hi = vec(e->v.absmax) + kReach;
 
         const za::SizeT first = gateWorld.sides.size();
@@ -410,6 +414,31 @@ void forgetGates()
 bool hostedMap(const qmodel_t* world)
 {
     return sv.active && sv.state == ss_active && world && world == sv.worldmodel;
+}
+// The teleporters no gate carries a player through (no faces found, a moving destination, vr_portals_walk 0): a
+// teleport's aim into one (vr_teleport_aim.hpp).
+void plainTeleporters(za::Vector<teleport::PlainTeleporter>& out)
+{
+    const progs::ServerVm vm;
+    const bool            walks = walkOn();
+    if (walks && !current())
+    {
+        build();
+    }
+    progs::forEachEdict(1,
+                        [&](edict_t* e)
+    {
+        if (ZA_STRCMP(PR_GetString(e->v.classname), "trigger_teleport") != 0 || !triggerActive(e) ||
+            (walks && engineCarries(NUM_FOR_EDICT(e))))
+        {
+            return;
+        }
+        float yaw = 0.f;
+        if (const edict_t* const d = destinationOf(e, yaw))
+        {
+            out.pushBack({vec(e->v.absmin), vec(e->v.absmax), vec(d->v.origin), yaw});
+        }
+    });
 }
 // One VM scope per root view, independent of model count and recursive draws.
 void refreshModelGates()
@@ -738,7 +767,7 @@ void rebuild_f()
 }
 void registerCommands()
 {
-    attachSource({&gateWorld, prepareView, prepareWalk, forgetGates, openGate, reportReach, hostedPull});
+    attachSource({&gateWorld, prepareView, prepareWalk, forgetGates, openGate, reportReach, hostedPull, plainTeleporters});
     registerSubscriber();
     Cmd_AddCommand("vr_portals_rebuild", rebuild_f);
     Cmd_AddCommand("vr_portals_turned_test", turnedTest_f);

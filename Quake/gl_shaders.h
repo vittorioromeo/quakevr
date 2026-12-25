@@ -2661,6 +2661,7 @@ CARVEDTEXT_FRAGMENT_MAIN;
 "	vec4 GrassParams3; // x: gust speed, y: texel size, z: most bend (radians), w: 0\n" \
 "	vec4 GrassLook0;   // x: desaturation, y: brightness, z: tip brightness, w: root brightness\n" \
 "	vec4 GrassLook1;   // x: floor colour mix, y: mottling, z: dark specks, w: contact shading (grassshade)\n" \
+"	vec4 GrassThin;    // the far grass: x: thins past this (units), y: how fast (a power), z: the blades left at most this much wider, w: 0\n" \
 "	vec4 GrassParams4; // x: crushed blade's angle (radians, 0 off), y: the bend's share at the root, z: a burning blade's glow (vr_burnfx_glow), w: 0\n" \
 "	vec4 GrassMap0;    // the bend map (vr_grassbend.cpp): x: texel size (units), y: texels across, zw: the window's centre cell\n" \
 "	vec4 GrassMap1;    // x, y: its bends fade out between these distances from its centre, z: spring, w: 1 shows it (Debug)\n" \
@@ -2672,6 +2673,22 @@ CARVEDTEXT_FRAGMENT_MAIN;
 "	vec4 GrassDlightShadow[16]; // its shadow map's tile in ShadowAtlas: xy origin, z size (0: none), w a spot's spread (0: six faces)\n" \
 "	vec4 GrassLightStyles[" QS_STRINGIFY (MAX_LIGHTSTYLES) " / 4]; // grassshade: the light styles' levels now (1: 'm'), 4 a vec4\n" \
 "};\n"
+
+// The far grass (vr_grass.cpp, "Far grass"): a blade's size at `dist` (0: not there), from its rank (0..1, in its seed:
+// seedWithRank): past GrassThin.x fewer and fewer ranks stand, each blade shrinking into the ground at its own
+// distance, always the same one; `wide`: how much wider the ones left are, to cover the ground as the near ones do. The
+// last of them end one by one too, over the outer fifth of the reach.
+#define GRASS_THIN_GLSL \
+"float GrassSize(float seed, float dist, out float wide)\n" \
+"{\n" \
+"	float rank = fract(seed * 1024.0);\n" \
+"	float share = pow(GrassThin.x / max(dist, 1.0), GrassThin.y);\n" \
+"	wide = clamp(1.175 / max(share, 0.001), 1.0, GrassThin.z);\n" \
+"	float maxDist = GrassParams0.z;\n" \
+"	float fadeStart = GrassParams1.x;\n" \
+"	float end = mix(fadeStart, maxDist, 0.4 + 0.6 * fract(seed * 37.31));\n" \
+"	return smoothstep(0.0, 0.35, share / max(rank, 0.0001) - 1.0) * (1.0 - smoothstep(end - 0.4 * (maxDist - fadeStart), end, dist));\n" \
+"}\n"
 
 static const char grass_vertex_shader[] =
 FRAMEDATA_BUFFER
@@ -2696,6 +2713,8 @@ GRASS_UBO
 "// grassshade: the floor's light under the tuft at its light styles' levels now (as the world's lightmap); no styles:\n"
 "// the light as it is (a marker's), a style left out (past the table) at its level 1\n"
 QVR_STYLED_LIGHT_GLSL(GrassStyledLight, in_lightStyles, GrassLightStyles, 0.06)
+"\n"
+GRASS_THIN_GLSL
 "\n"
 "layout(location=0) out vec3 out_color;\n"
 "layout(location=1) out vec3 out_viewVec;\n"
@@ -2794,7 +2813,6 @@ QVR_FIRE_CLOCK_GLSL
 "	float windStrength = GrassParams0.y;\n"
 "	float maxDist = GrassParams0.z;\n"
 "	float heightScale = GrassParams0.w;\n"
-"	float fadeStart = GrassParams1.x;\n"
 "	int segments = int(GrassParams1.y + 0.5);\n"
 "	int numDlights = int(GrassParams2.x + 0.5);\n"
 "	bool interactOn = (GrassParams2.y > 0.5);\n"
@@ -2808,7 +2826,13 @@ QVR_FIRE_CLOCK_GLSL
 "#else\n"
 "	float dist = length(rootPos - EyePos);\n"
 "#endif\n"
-"	float distFade = 1.0 - smoothstep(fadeStart, maxDist, dist);\n"
+"	float wide;\n"
+"	float distFade = GrassSize(seed, dist, wide);\n"
+"	if (clip)\n"
+"	{\n"
+"		wide = 1.0;\n"
+"		distFade = 1.0 - smoothstep(GrassParams1.x, maxDist, dist);\n"
+"	}\n"
 "	if (distFade <= 0.001)\n"
 "	{\n"
 "		gl_Position = vec4(2.0, 2.0, 2.0, 1.0);\n"
@@ -2876,7 +2900,7 @@ QVR_FIRE_CLOCK_GLSL
 "	float H = min(fullH, cutH * distFade);\n"
 "	// a leaf's outline: widest a little above the root, tapering to a point; a cut one its own outline up to the cut\n"
 "	float tw = t * H / max(fullH, 0.001);\n"
-"	float W = baseWidth * (1.0 - pow(tw, 1.8)) * (0.8 + 0.4 * tw) * (0.5 + 0.5 * distFade);\n"
+"	float W = baseWidth * wide * (1.0 - pow(tw, 1.8)) * (0.8 + 0.4 * tw) * (0.5 + 0.5 * distFade);\n"
 "\n"
 "	// Blade local basis anchored to floor normal\n"
 "	float cy = cos(yaw);\n"
@@ -3028,6 +3052,9 @@ QVR_FIRE_CLOCK_GLSL
 "	vec3 floorAtPal = floorCol * (GrassLuma(pal) / max(GrassLuma(floorCol), 0.02));\n"
 "	vec3 alb = mix(pal, floorAtPal, GrassLook1.x);\n"
 "	alb = mix(alb, vec3(GrassLuma(alb)), GrassLook0.x) * GrassLook0.y;\n"
+"	// (the farthest grass toward the ground's own colour: its end is no line)\n"
+"	if (!clip)\n"
+"		alb = mix(alb, floorCol, smoothstep(0.6, 1.0, dist / maxDist));\n"
 "	// Burnt: scorched brown, then charred black (a little each its own)\n"
 "	if (burn > 0.0)\n"
 "	{\n"
@@ -3087,6 +3114,9 @@ GRASS_UBO
 "layout(location=0) in vec4 in_posHeight;\n"
 "layout(location=1) in vec4 in_normYaw;\n"
 "layout(location=2) in vec4 in_lightWidth;\n"
+"layout(location=3) in vec4 in_floorSeed;\n"
+"\n"
+GRASS_THIN_GLSL
 "\n"
 "layout(location=0) out vec3 out_disc; // xy: across the disc (-1..1), z: its darkness\n"
 "\n"
@@ -3094,7 +3124,8 @@ GRASS_UBO
 "{\n"
 "	vec3 root = in_posHeight.xyz;\n"
 "	float dist = length(root - EyePos);\n"
-"	float fade = 1.0 - smoothstep(GrassParams1.x, GrassParams0.z, dist);\n"
+"	float wide;\n"
+"	float fade = GrassSize(in_floorSeed.a, dist, wide);\n"
 "	if (in_lightWidth.a < 0.0 || fade <= 0.001 || GrassLook1.w <= 0.0)\n"
 "	{\n"
 "		gl_Position = vec4(2.0, 2.0, 2.0, 1.0); // (under water, too far, off: none)\n"
@@ -3105,7 +3136,7 @@ GRASS_UBO
 "	vec3 u = normalize(cross(n, abs(n.z) < 0.9 ? vec3(0.0, 0.0, 1.0) : vec3(1.0, 0.0, 0.0)));\n"
 "	vec3 v = cross(n, u);\n"
 "	vec2 c = vec2((gl_VertexID & 1) == 0 ? -1.0 : 1.0, (gl_VertexID & 2) == 0 ? -1.0 : 1.0);\n"
-"	float r = clamp(in_posHeight.w * GrassParams0.w * 0.45, 2.0, 7.0); // (a tall blade's a wider disc)\n"
+"	float r = clamp(in_posHeight.w * GrassParams0.w * 0.45, 2.0, 7.0) * sqrt(wide); // (a tall blade's a wider disc)\n"
 "	// (the root sunk 0.35 into the floor: the disc just over it, a little more far off against z-fighting)\n"
 "	vec3 p = root + n * (0.45 + dist * 0.0015) + (u * c.x + v * c.y) * r;\n"
 "	out_disc = vec3(c, GrassLook1.w * fade);\n"

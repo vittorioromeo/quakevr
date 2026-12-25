@@ -321,6 +321,22 @@ int spawnId(void* process)
     return static_cast<int>(pidOf(process));
 }
 
+double spawnCpuSeconds(void* process)
+{
+    char path[64];
+    snprintf(path, sizeof(path), "/proc/%d/stat", static_cast<int>(pidOf(process)));
+    FILE* const f = fopen(path, "r");
+    if (!f)
+    {
+        return -1.0;
+    }
+    // (its 14th and 15th values, after the name in brackets, which may hold spaces)
+    unsigned long user = 0, kernel = 0;
+    const int     got = fscanf(f, "%*d (%*[^)]) %*c %*d %*d %*d %*d %*d %*u %*u %*u %*u %*u %lu %lu", &user, &kernel);
+    fclose(f);
+    return got == 2 ? static_cast<double>(user + kernel) / static_cast<double>(sysconf(_SC_CLK_TCK)) : -1.0;
+}
+
 void spawnCloseJob()
 {
 }

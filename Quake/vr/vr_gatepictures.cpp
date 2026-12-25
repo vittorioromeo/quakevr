@@ -36,6 +36,14 @@ namespace
 
 constexpr double pollSeconds = 0.25;
 
+// A copy with no sign of life is stuck: neither its progress nor its graphics start-up log grew and it used no more
+// than `idleCpu` seconds of processor time for `idleSeconds` (a driver compiling or a map loading uses far more), or,
+// busy or not, nothing was written for `silentSeconds`.
+constexpr double idleSeconds   = 10.0;
+constexpr double idleCpu       = 0.25;
+constexpr double silentSeconds = 120.0;
+constexpr int    startsAtMost  = 2; // the first, and once more by itself
+
 struct Job
 {
     void*      process = nullptr;
@@ -44,8 +52,14 @@ struct Job
     double     began    = 0.0;
     double     nextPoll = 0.0;
     int        made = 0, kept = 0, failed = 0;
-    bool       done = false; // its last line came
-    char       status[160]{};
+    bool       done   = false; // its last line came
+    bool       heard  = false; // its first line came: the copy has started
+    int        starts = 0;     // copies started for this job
+    char       mode[16]{}, folder[32]{};
+    // Its last signs of life: the bytes written and when, the processor time and when.
+    za::U64 written = 0;
+    double  wroteAt = 0.0, cpu = 0.0, busyAt = 0.0;
+    char    status[160]{};
 };
 mem::Device<Job> job;
 
@@ -58,6 +72,7 @@ void say(const char* text)
 // A line of the copy's progress file (vr_prepare.hpp).
 void take(const char* line)
 {
+    job.heard = true;
     char folder[32], how[32];
     int  i = 0, n = 0;
     if (sscanf(line, "step pictures %d %d %31s", &i, &n, folder) == 3)
@@ -109,9 +124,58 @@ void readProgress()
     }
 }
 
-void start(const char* mode, const char* folder)
+// The copy's start-up logs (vr_startlog.cpp, vr_glsafe.cpp; -evalcopy's own), each line written before its step runs.
+[[nodiscard]] za::String startLog(const char* name)
+{
+    return za::String{com_gamedir} + "/" + name;
+}
+constexpr const char* startLogs[]{"startup_copy.log", "crash/gl_startup_copy.log"};
+
+// (Not startup_copy.log's: its watchdog thread goes on writing "still in ..." while the copy hangs.)
+[[nodiscard]] za::U64 bytesWritten()
+{
+    za::U64          n    = files::isFile(job.progressPath.cStr()) ? files::fileSize(job.progressPath.cStr()) : 0;
+    const za::String path = startLog("crash/gl_startup_copy.log");
+    return n + (files::isFile(path.cStr()) ? files::fileSize(path.cStr()) : 0);
+}
+
+// Where a stuck copy stands: its start-up logs' last few lines; both kept beside them (the next copy writes them anew).
+void sayWhereStuck()
+{
+    for (const char* name : startLogs)
+    {
+        const za::String path = startLog(name);
+        za::String       text;
+        if (!files::isFile(path.cStr()) || !files::readText(path.cStr(), text))
+        {
+            continue;
+        }
+        constexpr int shown = 6;
+        za::String    last[shown];
+        int           lines = 0;
+        files::forLines(text,
+                        [&](const za::StringView line)
+        {
+            if (!line.empty())
+            {
+                last[lines++ % shown] = za::String{line.data(), line.size()};
+            }
+        });
+        Con_Printf("Hub pictures: %s ends with:\n", name);
+        for (int i = lines > shown ? lines - shown : 0; i < lines; i++)
+        {
+            Con_Printf("  %s\n", last[i % shown].cStr());
+        }
+        (void)files::writeText((path + ".stuck").cStr(), text);
+    }
+}
+
+void start(const char* mode, const char* folder, int starts)
 {
     Job fresh;
+    fresh.starts = starts;
+    q_strlcpy(fresh.mode, mode, sizeof(fresh.mode));
+    q_strlcpy(fresh.folder, folder, sizeof(fresh.folder));
     fresh.progressPath = diskcache::root() + "/gate_pictures.txt";
     files::remove(fresh.progressPath.cStr());
 
@@ -133,6 +197,12 @@ void start(const char* mode, const char* folder)
          {"-evalcopy", "-noconfigwrite", "-noautoexec", "-nosound", "-nomapindex", "-window", "-width", "640", "-height", "360"})
     {
         args.emplaceBack(flag);
+    }
+    // (a test: this game's -testcopyhang <n>: its first n copies hang at their start)
+    if (const int hang = COM_CheckParm("-testcopyhang");
+        hang && hang + 1 < com_argc && starts <= Q_atoi(com_argv[hang + 1]))
+    {
+        args.emplaceBack("-preparehang");
     }
     bool baseDir = false;
     for (int i = 1; i < com_argc; i++)
@@ -176,9 +246,13 @@ void start(const char* mode, const char* folder)
         say(va("can't start the second copy of the game: %s", why));
         return;
     }
-    fresh.began            = Sys_DoubleTime();
-    static_cast<Job&>(job) = ZA_MOVE(fresh);
-    say("starting");
+    fresh.began = fresh.wroteAt = fresh.busyAt = Sys_DoubleTime();
+    static_cast<Job&>(job)                     = ZA_MOVE(fresh);
+    if (starts > 1)
+    {
+        return;
+    }
+    say("preparing: the second copy of the game is starting");
     Con_Printf(
         "A second copy of the game, hidden, loads the campaigns' first maps and takes their pictures. Play on (it "
         "may stutter meanwhile): your game, saves and settings are not touched. vr_gate_pictures cancel stops it.\n");
@@ -188,6 +262,48 @@ void stop()
 {
     plat::spawnStop(job.process);
     job.process = nullptr;
+}
+
+[[nodiscard]] bool stuck(double now)
+{
+    if (const za::U64 n = bytesWritten(); n != job.written)
+    {
+        job.written = n;
+        job.wroteAt = job.busyAt = now;
+    }
+    if (const double cpu = plat::spawnCpuSeconds(job.process); cpu < 0.0 || cpu - job.cpu > idleCpu)
+    {
+        job.cpu    = cpu;
+        job.busyAt = now;
+    }
+    return now - job.busyAt >= idleSeconds || now - job.wroteAt >= silentSeconds;
+}
+
+// The copy is stuck: stopped, and started again the first time (keeping what it made: "missing"), else given up.
+void restart(double now)
+{
+    const Job    was   = static_cast<Job&>(job);
+    const double quiet = now - job.wroteAt;
+    stop();
+    readProgress();
+    sayWhereStuck();
+    if (was.starts < startsAtMost)
+    {
+        Con_Printf("Hub pictures: the second copy of the game said nothing for %.0f s: stopped, and started again\n", quiet);
+        const int made = job.made, kept = job.kept, failed = job.failed;
+        start(made > 0 ? "missing" : was.mode, was.folder, was.starts + 1);
+        if (job.process)
+        {
+            job.made   = made;
+            job.kept   = kept;
+            job.failed = failed;
+            say("the second copy got stuck: preparing once more");
+        }
+        return;
+    }
+    say(va("given up: the second copy of the game got stuck %d times (the console says where); %d made before that stay",
+           was.starts,
+           job.made));
 }
 
 void command_f()
@@ -233,7 +349,7 @@ void command_f()
         Con_Printf("\n");
         return;
     }
-    start(missing ? "missing" : "all", one >= 0 ? gatepicture::choiceName(one) : "");
+    start(missing ? "missing" : "all", one >= 0 ? gatepicture::choiceName(one) : "", 1);
 }
 
 } // namespace
@@ -255,6 +371,18 @@ void frame()
     readProgress(); // (after the look at the process: its last lines are there by then)
     if (running)
     {
+        if (const double now = Sys_DoubleTime(); stuck(now))
+        {
+            restart(now);
+        }
+        else if (!job.heard)
+        {
+            q_snprintf(job.status,
+                       sizeof(job.status),
+                       "%s: the second copy of the game is starting (%.0f s)",
+                       job.starts > 1 ? "stuck once, preparing again" : "preparing",
+                       now - job.began);
+        }
         return;
     }
     job.process = nullptr;
@@ -279,6 +407,17 @@ void shutdown()
 const char* statusLine()
 {
     return job.status[0] ? job.status : "The pictures the hub's arch shows of the campaigns.";
+}
+
+int buttonState()
+{
+    return !job.process ? 0 : job.heard ? 2 : 1;
+}
+
+const char* buttonLabel()
+{
+    constexpr const char* labels[]{"Make Every Campaign's Picture", "Preparing The Pictures...", "Making The Pictures..."};
+    return labels[buttonState()];
 }
 
 } // namespace qvr::gatepictures

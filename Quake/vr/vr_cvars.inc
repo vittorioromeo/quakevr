@@ -3234,7 +3234,7 @@ QVR_CVAR(vr_menu_grass, QVR_MENU_GRASS_DEFAULT, CVAR_NONE)
 #undef QVR_MENU_GRASS_DEFAULT
 QVR_CVAR(vr_grass_density, "1.5", CVAR_ARCHIVE)                // grass blade density multiplier (0.2..2.5; triggers rebuild when changed)
 QVR_CVAR(vr_grass_quality, "1", CVAR_ARCHIVE)                // blade mesh detail: 0 Low (1-seg tri), 1 Medium (2-seg curved), 2 High (3-seg curved)
-QVR_CVAR(vr_grass_distance, "900", CVAR_ARCHIVE)             // maximum grass draw distance in Quake units (250..2400; smooth fade over outer 20%)
+QVR_CVAR(vr_grass_distance, "2400", CVAR_ARCHIVE)            // how far grass is drawn, Quake units (250..3600; thinner and wider past vr_grass_thin_start, into the ground's colour at the end)
 QVR_CVAR(vr_grass_height, "1", CVAR_ARCHIVE)                 // grass blade height multiplier (0.4..2.0)
 QVR_CVAR(vr_grass_wind, "1", CVAR_ARCHIVE)                   // ambient wind / underwater current sway strength (0..2.5)
 QVR_CVAR(vr_grass_interact, "1", CVAR_ARCHIVE)               // real-time bending from players, enemies, props, ragdolls, shots and explosions (0 off, 1 on)
@@ -3574,12 +3574,12 @@ QVR_CVAR(vr_agrunt_preparry, "1", CVAR_ARCHIVE | QVR_RULE) // 1: you up close an
 QVR_CVAR(vr_agrunt_windup_parry, "1", CVAR_ARCHIVE | QVR_RULE) // 1: you raising a weapon (a gun, a prop, a fist) overhead, to your side or drawn back near it, it may raise its guard for a while, then drop it (tunables vr_agrunt_windup_*)
 // Shooting its weapon out of its hand (QC vr_armedgrunt_shot.qc; archive/ROUND22.md "Armed grunts: shooting the weapon out").
 QVR_CVAR(vr_agrunt_shotdisarm, "1", CVAR_ARCHIVE | QVR_RULE)              // 1: your shots on its weapon or its weapon hand add up; past the threshold, a roll knocks it out
-QVR_CVAR(vr_agrunt_shotdisarm_parts, "2", CVAR_ARCHIVE | QVR_RULE)        // what counts: 0 the weapon only, 1 the hand (and forearm) only, 2 either
+QVR_CVAR(vr_agrunt_shotdisarm_parts, "2", CVAR_ARCHIVE | QVR_RULE)        // what counts: 0 the weapon only, 1 the hand only, 2 either
 // The disarm leniency (Armed Grunts > Disarm Leniency): a grab's, then the volumes.
 QVR_CVAR(vr_agrunt_grab_leniency, "5", CVAR_ARCHIVE | QVR_RULE)           // cm more than vr_agrunt_grab_slack: your fist closing within this of its weapon's drawn surface takes it (a tug), however it moves (archive/ROUND22.md, "Armed humanoids: grabs, holding on, running chainsaws"; a tunable till 2026-11-01)
 // The disarm volumes: the hulls of the triangles drawn (vr_disarmhull.hpp), each grown (or, under 0, shrunk) by these units.
 QVR_CVAR(vr_agrunt_vol_shot_weapon, "1", CVAR_ARCHIVE | QVR_RULE)         // a shot on its weapon: its drawn model's hull grown by this
-QVR_CVAR(vr_agrunt_vol_shot_hand, "1", CVAR_ARCHIVE | QVR_RULE)           // a shot on the hand holding it: its drawn hand and forearm's hull grown by this
+QVR_CVAR(vr_agrunt_vol_shot_hand, "1", CVAR_ARCHIVE | QVR_RULE)           // a shot on the hand holding it: its drawn hand's hull (not its forearm) grown by this
 QVR_CVAR(vr_agrunt_vol_strike, "1", CVAR_ARCHIVE | QVR_RULE)              // your blow's sweep striking its weapon or that hand: both hulls grown by this
 QVR_CVAR(vr_agrunt_strike_broad, "1", CVAR_NONE)               // debug: that sweep skipped when its points' box is clear of both hulls (the same verdicts, cheaper: ragperf2); 0 always swept; 2 both, each disagreement printed and a count every 256 sweeps
 QVR_CVAR(vr_agrunt_vol_blow, "0", CVAR_ARCHIVE | QVR_RULE)                // a body blow this near its weapon or that hand disarms it (was a 10-unit sphere round its grip)

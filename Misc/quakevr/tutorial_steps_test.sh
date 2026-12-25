@@ -13,8 +13,8 @@ for a in "$@"; do case "$a" in shots) SHOTS=1 ;; flat | vr) MODES=$a ;; esac; do
 source "$(dirname "$0")/qvrtest.sh"
 LOW=-120 # (the lower floor -144, the origin 24 over it)
 # (tipcut: the rest of the tutorial's tips are OFF in the map; HEADSET ones never come on a flat screen)
-TIPS="t1_crouch t2_parry t2_rifle t2_beam t3_chainsaw t3_kick"
-HEADSET="t1_spectator t2_limbs t2_magholster"
+TIPS="t1_crouch t2_rifle t2_beam t3_chainsaw t3_kick"
+HEADSET="t1_spectator"
 # goto <x> <y> <z> <yaw>; tip <name> <most frames>: until its line is printed (then a picture)
 goto() { echo "setpos $1 $2 $3 0 $4 0;noclip 0;"; }
 tip() { echo "vr_waitprint $2 $1;"; [ $SHOTS = 1 ] && echo "wait50;screenshot;"; }
@@ -28,16 +28,15 @@ S="developer 1;map vrtutorial;wait30;god;notarget;"
 S+="$(goto 1300 640 24 0)vr_waitprint 2600 t1_crouch;wait40;screenshot;vr_tips 0;wait3;screenshot;vr_tips 1;$(tip t1_crouch 600)"
 S+="wait30;$(goto 1300 640 24 150)wait72;echo TURNED;vr_tips_test shown;"
 S+="$(goto 1700 704 24 0)$(vronly "$(tip t1_spectator 2600)")"
-# lesson 7: the board, round the pillar facing the alcove; the enemy dies; its rifle, the targets
-S+="$clear$(goto 5216 940 $LOW 270)$(tip t2_parry 300)"
-S+="$(goto 5330 850 $LOW 315)$(vronly "$(tip t2_limbs 1800)")"
-S+="wait30;echo CUT;impulse 205;$(goto 5400 700 $LOW 180)$(tip t2_rifle 600)"
-S+="wait30;$(vronly "vr_waitprint 2400 t2_limbs;")"
-# lesson 8: at the bench
-S+="$clear$(goto 4930 310 $LOW 90)$(vronly "$(tip t2_magholster 2600)")"
-# lesson 9: through the lit hall, into the dark course
-S+="$clear$(goto 4716 256 $LOW 180)wait750;"
-S+="$(goto 4470 256 $LOW 180)wait10;$(goto 4400 200 $LOW 270)$(tip t2_beam 2400)"
+# lesson 7: the board, round the pillar facing the alcove; the enemy dies; its rifle's tip, cut short by the beam's
+# (lesson 9's trigger touched, that tip's own place not reached); back in lesson 7 the rifle's comes again
+S+="$clear$(goto 5216 940 $LOW 270)wait30;$(goto 5330 850 $LOW 315)wait300;"
+S+="impulse 205;$(goto 5400 700 $LOW 180)$(tip t2_rifle 600)"
+S+="echo CUT;$(goto 4470 256 $LOW 180)vr_waitprint 300 makes way;$(goto 5400 700 $LOW 180)vr_waitprint 1200 t2_rifle;"
+# lesson 8: at the bench (no tip: its board says it)
+S+="$clear$(goto 4930 310 $LOW 90)wait300;"
+# lesson 9: the dark course (its tip, fired above, waited for its place)
+S+="$clear$(goto 4400 200 $LOW 270)$(tip t2_beam 2400)"
 # lesson 12: in by the north door; lesson 13: at its way in
 S+="$clear$(goto 1856 -340 $LOW 200)$(tip t3_chainsaw 2600)"
 S+="$clear$(goto 2260 -600 $LOW 0)$(tip t3_kick 3600)wait60;echo END;toggleconsole;quit"
@@ -70,7 +69,7 @@ for m in $MODES; do
         check "$([ -n "$deg" ] && [ "$deg" -le 30 ] && echo 1 || echo 0)" "$m: turned away, the crouch tip's screen still in view (${deg:-none} degrees off, 30 at most)"
     fi
     cut=$(sed -n '/^CUT/,$p' <<<"$log")
-    [ $m = vr ] && check "$(grep -qa 'tips: "t2_limbs" makes way' <<<"$cut" && grep -qa '^tips: "t2_limbs" at' <<<"$cut" && echo 1 || echo 0)" "$m: t2_limbs cut short by the enemy's death comes back"
+    check "$(grep -qa 'tips: "t2_rifle" makes way' <<<"$cut" && grep -qaE '^tips: "t2_rifle" (at|by)' <<<"$cut" && echo 1 || echo 0)" "$m: t2_rifle cut short by a fired tip comes back"
     check "$(has '^END')" "$m: the walk reached its end"
 done
 if [[ $MODES == *flat* ]]; then
@@ -86,7 +85,7 @@ if [[ $MODES == *flat* ]]; then
     H+="disconnect;wait30;vr_tips_reset;record tutsteps vrstart;wait900;stop;disconnect;wait30;"
     H+="vr_tips_reset;echo PLAY;playdemo tutsteps;wait240;vr_tips_test shown;echo PLAYED;disconnect;wait30;"
     take() { echo "vr_cache_dir $C/$1;wait5;echo TAKE_$1;vr_gate_picture take;vr_waitprint 2400 gate picture: id1/start;wait400;"; }
-    H+="vr_tips 0;map start;wait400;god;notarget;vr_tips 1;vr_tips_test walltorch;wait60;pause;wait30;$(take with)echo UP;vr_tips_test shown;"
+    H+="vr_tips 0;map start;wait400;god;notarget;vr_tips 1;vr_tips_test walltorch;wait60;pause;wait30;echo UP;vr_tips_test shown;$(take with)"
     H+="vr_tips 0;wait30;$(take without)pause;vr_tips 1;reset vr_cache_dir;echo END;toggleconsole;quit"
     G="^WALK|^OFFTIPS|^OFFEND|^PANEL|^AWAY|^PLAY|^UP|^TAKE|^Playing demo|^gate picture: .* packed"
     log=$(bash "$KIT/run.sh" "$AGENT" -ExtraArgs "-flatscreenmode" -Out "tutsteps_hub.png" -Timeout 300 -QuitOn "^END" \

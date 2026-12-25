@@ -1167,8 +1167,9 @@ int aaRowsState()
                   "shipped; Off on the Quest."),
         slider("Grass Density", vr_grass_density, 0.2f, 2.5f, 0.1f, "%.1f")
             .help("How densely grass blades cover grassy and mossy ground."),
-        slider("Grass Distance", vr_grass_distance, 250.f, 2400.f, 50.f, "%.0f")
-            .help("Maximum draw distance for 3D grass in Quake units (smoothly fades out over the outer 20%)."),
+        slider("Grass Distance", vr_grass_distance, 250.f, 3600.f, 50.f, "%.0f")
+            .help("How far away grass is drawn, in Quake units. Far grass has fewer, wider blades and fades into the "
+                  "ground's colour at the end."),
         slider("Grass Height", vr_grass_height, 0.4f, 2.f, 0.1f, "%.1f")
             .help("How tall the grass blades grow, times (1: as shipped)."),
         slider("Grass Wind", vr_grass_wind, 0.f, 2.5f, 0.1f, "%.1f")

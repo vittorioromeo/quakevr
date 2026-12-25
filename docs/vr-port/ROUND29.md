@@ -344,6 +344,23 @@ The test turns craters off: a stray ogre grenade holed the floor and every later
 
 Fixed on the way: `VR_Knockdown_Restagger`'s debug print (`vr_knockdown_debug 1`) named the monster by the wrong string number.
 
+**The hammer (branch agent/hammerpunch, 2026-12-25).** Test 285 had a 9 m/s punch take the hammer about twice as often as the saw
+(49% and 18%, six runs). Most of that was the test. A fist that stops on a blade makes the game take that hand's next 0.3 s
+of punches for the same one, and the tries came a frame apart: 7 in 10 of the saw's counted for nothing, 4 in 10 of the
+hammer's. Now a punch that met a blade is followed by a new ogre, and the fist's blow ends with its try. 960 punches each:
+gun 72%, saw 60%, hammer 75%.
+
+The 15 points left are real. The haft runs through the hand, the saw lies beside it: a fist aimed at the hand touches the
+hammer in 6 tries of 10 and the saw in 2 to 3; it stops on the saw's blade in 7%, on the hammer's haft in 1%.
+`vr_agrunt_disarm_haft_tough` (0.8, Tunables, "Punches Disarm Hammer Ogres") scales a strike's chance on a long-handled weapon held
+in both hands (hammer, mace, axe), only on those whose Disarm Resistance is over 1 (the armed ogres). Saw 62%, hammer 57%.
+The saw's, the guns' and the grunts' rules are unchanged; the saw's row above and in the older runs is too low.
+
+Test 285 tries what is compared between saw and hammer 160 times (hard punch, tugs, jumping kick): at 40 the tugs differed by
+up to 30 points by chance, at 320 each they are 55% and 54%. `scratch1` to `scratch4`: some columns, one blow, a seed, a line a punch.
+Six runs: the hammer's check 6 of 6 (before 2 of 6), hard punch saw 58 to 66%, hammer 52 to 63%. "From behind it goes down much more
+often than from the front" failed in 2 of the 6 (12% and 17%, 12% and 25%; 15 points asked, 40 tries): a shove, not touched here.
+
 The add-ons' special ogres and the Survival Arena's are armed ogres, so in the same group.
 
 Open: the numbers are measured on the mock with scripted blows, not with real hands.
@@ -390,6 +407,170 @@ ogre stood by him unstaggered for over 1 s.
   don't fit the armed model. An ogre felled in the arena drops its saw or drill, from wave 8 on; the arena's own chainsaws
   start at wave 16.
 
+## tutwalls: the tutorial says more on its walls, less in floating tips (branch agent/tutwalls, 2026-12-24)
+
+- Lesson 7 has two boards on the wall either side of the way out, the lesson board's size and height: GET PHYSICAL (grab an
+  arm or a leg, throw, neck snap, shove) and PARRY (a weapon across the blow, crossed forearms with empty hands, the
+  counter). On a flat screen they give its keys: shove, kick and stomp; the parry key with one melee weapon in hand.
+- Lesson 8's HOLSTERS board also says how to chain a gun to its holster, and hangs lower (112 up, was 150): from the bench it
+  was over the view. Its flat-screen text is as before (the chain needs a headset).
+- The floating tips `t2_parry`, `t2_limbs` and `t2_magholster` are gone from the map. The parry one was also wrong for empty
+  hands: a fist held across does not parry, crossed forearms do (`vr_parry_unarmed`). The other tips are untouched.
+- Scenes `tutorial_limbs` and `tutorial_holsters` start in front of the boards.
+- Test: `tutorial_steps_test.sh`; its check of a tip cut short that comes back is now `t2_rifle`'s, on a flat screen too.
+## grassfar: far grass, and the far shotgun that flickered (branch agent/grassfar, 2026-12-24)
+
+Grass (his note vrstart_2026-12-24_20-17-28):
+
+- Before: every blade to `vr_grass_distance` 900 units, all shrinking together over the last 180. Now it is drawn to 2400
+  (High; Low 1200, Medium 1600, Ultra 3600; the slider goes to 3600). The bare dark ground in the middle of his picture is
+  the gully's bank, rock: no grass grows on it at any distance. The bare far shore was the limit.
+- Past `vr_grass_thin_start` (450 units) the grass thins out blade by blade. Each blade has a rank, spread evenly over its
+  tuft and kept in the low part of its seed (`thinning::seedWithRank`); at a distance only the ranks under
+  (start / distance) ^ `vr_grass_thin_power` (1.5) stand. A blade shrinks into the ground at its own distance, always the
+  same one, so no patch and no tuft goes at once. The ones left are up to `vr_grass_thin_wide` (2.5) times wider and cover
+  the ground as the near ones do (their contact discs grow too). Over the last 40% of the reach their colour goes to the
+  ground's own; over the last fifth they end one by one.
+- A chunk's buffer holds its blades in rank order, so a far chunk sends its first ones only (`standing`). Light, wind,
+  burns, cuts, portal views and splitscreen are the near grass's: the same blades, the same shader (`GRASS_THIN_GLSL`).
+- Sent at his spot: 45,400 blades an eye (44,000 before, 91,800 if all were drawn to 2400); at the lookout 64,000 (56,000
+  before, 199,500 all).
+- Cost (PC, 2064-pixel eyes, High, medians of 4 interleaved windows of 200 frames): GPU an eye 0.092 ms at his spot (0.085
+  before) and 0.180 at the lookout (0.122); drawing's CPU, both eyes, 0.08 ms (0.05). The whole frame's GPU: 2.81 ms (2.79)
+  and 3.35 (3.23). Thinned but ended at 900, as on the Quest: 0.075 and 0.122. Not measured on a headset.
+- The Quest's presets keep grass off; turned on there by hand it ends at 900 (Quest 2: 700), thinned.
+- Tests: `vr_grass_far_test` (on the map you are on; it needs no picture) 5/0, two seats 10/0; with the old reach and no
+  thinning 4/1 (nothing at 1000 units and past). On a walk of 600 units the far grass changes by at most 1.07% a step of 8
+  units (2.43% before) and no blade by more than 0.08 of its size (0.15 before).
+- Open: the bend map is 2048 units across, so grass flattened under a thing about 1000 units away stands up again. Cuts and
+  burns show at any distance. `vr_grass_stream_test`'s "no hitch" line fails when other games run beside it (12 to 15 ms;
+  alone 1.8 ms, limit 6).
+
+The gun (his note vrtesthall_2026-12-24_20-25-14):
+
+- Not the dual wielding, the off hand, transparency or the map: both guns are drawn once, whole and steady. The shotgun's
+  two guide rods (the auto pump's) were painted nearly white. Eight metres off they are thinner than a pixel, so they broke
+  into bright dots as bright as the floor behind, which came and went with every small move, and looked like holes. The nail
+  pistol has no such line.
+- The rods are painted in grey steel now, in the gun's source `.blend` skin, so every shotgun has them: enemies' and yours.
+  White dots on the gun over 16 small head turns at 4 / 8 / 12 m: 130 / 10.5 / 3.7 before, 125 / 5.2 / 1.2 after (the nail
+  pistol: 69 / 5.3 / 2).
+- `check_mdl_art.py` has a `sparkle` line for long thin near-white faces: the old shotgun 13.9 square units, now none; the
+  only other weapon with them is the toolgun, which no monster holds. Scenario: `agrunt_dual_far`.
+## throughgate: the teleport's aim through teleporters, no black behind the hub's portal, a stuck picture copy (branch agent/throughgate, 2026-12-24)
+
+**The aim.** A VR teleport aimed into a seamless teleporter goes on out of its exit, turned with it, up to four in a row
+(`teleport::maxPassages`); `vr_teleport_range` counts the whole way. The line and the ghost are drawn on both sides, the
+ghost where he will stand, facing as he will.
+
+- `vr_teleport_aim.cpp` is the one aim: the client's (with its own map's traces and gates) and the server's. Through a
+  teleporter the client sends only where the aim ends, and a bit (`moveTeleportThroughBit`); the server follows it from
+  where it has him, takes him through each opening (its triggers touched: the start map's skill gates set the skill) and
+  puts him on the spot it found. A false end is refused or lands where that aim really goes.
+- An opening is passed where his whole box fits; a line up to 20 units under its bottom counts as aimed into it (a sill).
+  A gate too small for him, a shut one and a one-way one's back stop the aim, as they stop a walker.
+- A teleporter that is not seamless (`vr_portals_walk 0`, no faces found): the ghost stands at its exit.
+- `QVR_NET_VERSION` is unchanged. A server says at the join that it follows such aims (`//vr_aimthrough 1`, a comment to an
+  older client); at one that doesn't, the client aims as before. So a mix of old and new works as two old ones do
+  (`mp_test.py --server-exe`, both ways). A remote guest's client doesn't know the teleporters that are not seamless: it
+  aims past them as before.
+- Tests: `teleport_aim_test.py` 73/0 (18 cases; before, no aim went through and he landed behind the blasted frame), `mp_teleport_through` 10/0,
+  `vr_teleport_snap_test` (vrteleporters 5/0, start 7/0, vrbrushholes 32/0), `vr_teleport_both_test` 14/0.
+
+**The hub's portal.** The black was ours: a frame begun behind the cover, with nothing drawn for it, ended with no layer,
+which a runtime shows as black, for as long as the load then blocked. Now such a frame ends with the eyes' last images
+(`gatetransition::holdFrame`), and the load gives the headset one ten times a second from its first moment (before: after
+a second). The same code runs on the Quest and for every other covered way out of a level.
+
+- `vr_mock_submits 1`, then `0`: the mock headset writes down each frame it was given. `hub_portal_frames_test.py`: before,
+  305 frames without the eyes on the way into the start map, one of them up for 501 ms; now none.
+- The held images stand where they were in the room: a head turned far during the load sees past their edge. What a real
+  runtime does between two of them only a headset shows.
+
+**Make Every Campaign's Picture.** The second copy of the game that takes the pictures can hang as it starts. With no sign
+of life for 10 s and no CPU time used (or 120 s of silence) it is stopped, the last six lines of its two start-up logs go to the console, the
+whole logs to `<log>.stuck`, and it is started again once; then the menu says it gave up. What it hung on is not known (not reproduced in
+23 starts). Tests: `gate_pictures_hang_test.py` 13/0, `gate_pictures_test.py` 29/0.
+## ogrepress: no distance at which an armed humanoid leaves you alone; only its hand and weapon disarm it (branch agent/ogrepress, 2026-12-24)
+
+**The sweet spot.** A launcher's holder nearer to you than its own blast (190 units a rocket, 210 a grenade) only backed off: it
+never came to `VR_AG_CheckAttack`, so it did not draw its blade either. Held at 80 to 200 units it did nothing at all, every
+kind alike. Now:
+
+- `VR_AG_FireMin`: it fires nearer when its own splash costs it at most `vr_agrunt_splash_share` (0.06) of the health it has
+  left, times its stand your ground: a fresh ogre from 144 units, the others hardly nearer than before; hurt, it wants more room.
+  Never under 100. `VR_AG_BlastSafe` allows as much.
+- A gun and a blade: the blade is drawn from that distance on (`VR_AGR_BladeFrom`), also while it backs off (`VR_AG_Run`).
+- Patience (`VR_AG_Patience`): ready to attack, but you too near for its gun, or it still backing off, or its shot held back
+  because it would burst too near it, for `vr_agrunt_patience` (1.5 s): it goes for you for `vr_agrunt_patience_rush` (3 s),
+  again while it lasts: its blade at any distance, or a step in to a shove or a blow with the gun. Twice as long where it
+  stands as near as it wants to be but has no shot. A gun-and-blade holder that lost its blade shoves again.
+- The gap that was left, a rocket launcher's holder at 180 to 220 units idle for 7 s, was three faults: the wait began anew
+  whenever backing off took it past the gun's nearest distance; a shot held back still cost the pause after a shot
+  (`attack_finished`), and the wait counts from there; and in the rush it went on backing off (`VR_AG_Ranges` is 0 now while
+  it rushes).
+- `VR_AG_TurnBack`: out to reach you up close, an ogre could walk away from you to the next wall: the engine's chase
+  (`SV_NewChaseDir`) never turns right round, so not with you straight behind it along an axis; and as you slid along a wall it
+  went to and fro. More than 70 degrees off the way to you, that way free, it turns to you.
+
+`vr_agrunt_test 299` pressure: you hold a distance (you follow it back, give way as it comes, 320 units/s), 40 to 300 units in
+steps of 20, 10 s each, 7 kinds x 9 loadouts. `scratch1` / `scratch2`: one kind / loadout (its number + 1); `scratch3 1`: you
+stand still, and it must attack within 5 s; `scratch3 50`: your speed, slower than it: it must attack, not only come;
+`vr_agrunt_debug 1` traces it. It loads `vrmelee-recording`, an empty room 1,280 units wide (`scratch4 1`: the map that runs).
+Doing nothing = neither attacking (nor 2 s after) nor coming at you. The limits: no distance failed, none idle over 3 s, for
+every kind and weapon, none left out. Share of time at 80 to 200 units / longest, any distance / shots + strokes per 10 s at
+80 to 200 / distances failed:
+
+| who, weapon | hall, before | hall, now | empty room, now | ... you slower |
+|---|---|---|---|---|
+| ogre, grenade launcher | 51% / 8.0 s / 1.5 + 0.0 / 3 of 13 | 10% / 1.7 s / 2.6 + 0.0 / 0 of 14 | 7% / 1.2 s / 1.9 + 0.0 / 0 of 14 | 8% / 1.5 s / 3.7 + 0.6 / 0 of 14 |
+| ogre, rocket launcher | 58% / 8.0 s / 1.4 + 0.0 / 5 of 14 | 7% / 0.8 s / 1.9 + 0.0 / 0 of 14 | 9% / 0.9 s / 1.4 + 0.0 / 0 of 14 | 9% / 1.0 s / 3.1 + 0.7 / 0 of 14 |
+| ogre, shotgun | 2% / 0.5 s / 4.6 + 0.0 / 0 of 14 | 1% / 0.2 s / 4.7 + 0.0 / 0 of 14 | 0% / 0.2 s / 4.7 + 0.0 / 0 of 14 | 1% / 0.4 s / 5.4 + 0.1 / 0 of 14 |
+| ogre, nailgun | 1% / 0.3 s / 6.4 + 0.0 / 0 of 14 | 1% / 0.5 s / 5.9 + 0.0 / 0 of 14 | 2% / 1.0 s / 6.6 + 0.0 / 0 of 14 | 1% / 0.2 s / 6.6 + 0.6 / 0 of 14 |
+| ogre, grenade launcher and blade | 32% / 6.2 s / 0.6 + 0.6 / 1 of 14 | 17% / 3.5 s / 0.0 + 0.8 / 1 of 12 | 2% / 0.5 s / 0.0 + 0.0 / 0 of 14 | 1% / 0.5 s / 0.0 + 4.0 / 0 of 14 |
+| ogre, nailgun and blade | 21% / 6.2 s / 1.4 + 1.4 / 1 of 14 | 12% / 1.1 s / 1.6 + 2.4 / 0 of 12 | 2% / 0.8 s / 1.0 + 0.7 / 0 of 14 | 1% / 0.3 s / 1.0 + 3.3 / 0 of 14 |
+| ogre, saw | 41% / 6.0 s / 0.0 + 0.1 / 1 of 14 | 9% / 3.0 s / 0.0 + 1.6 / 0 of 14 | 1% / 0.2 s / 0.0 + 0.3 / 0 of 14 | 1% / 0.7 s / 0.0 + 3.9 / 0 of 14 |
+| ogre, fists | 32% / 6.0 s / 0.0 + 1.6 / 1 of 14 | 13% / 2.2 s / 0.0 + 2.0 / 0 of 14 | 1% / 0.2 s / 0.0 + 0.6 / 0 of 14 | 0% / 0.0 s / 0.0 + 8.6 / 0 of 14 |
+| ogre, rocket launcher and blade | 28% / 6.2 s / 0.7 + 0.6 / 1 of 14 | 19% / 1.5 s / 0.0 + 0.4 / 0 of 12 | 0% / 0.3 s / 0.0 + 0.6 / 0 of 14 | 2% / 0.5 s / 0.0 + 3.6 / 0 of 14 |
+| the others, grenade launcher | 43% / 8.0 s / 2.0 + 0.2 / 17 of 76 | 9% / 3.2 s / 1.1 + 0.2 / 2 of 83 | 8% / 1.1 s / 0.3 + 0.1 / 0 of 84 | 6% / 0.9 s / 4.4 + 0.3 / 0 of 84 |
+| the others, rocket launcher | 50% / 8.0 s / 1.8 + 0.1 / 24 of 81 | 10% / 3.0 s / 1.1 + 0.4 / 5 of 84 | 8% / 1.2 s / 0.7 + 0.1 / 0 of 84 | 6% / 1.1 s / 3.7 + 0.8 / 0 of 84 |
+| the others, shotgun | 2% / 1.0 s / 5.2 + 0.2 / 0 of 84 | 1% / 0.7 s / 5.2 + 0.2 / 0 of 84 | 3% / 1.0 s / 5.1 + 0.2 / 0 of 84 | 2% / 0.7 s / 5.3 + 0.2 / 0 of 84 |
+| the others, nailgun | 2% / 4.7 s / 6.4 + 0.3 / 1 of 76 | 1% / 0.6 s / 5.8 + 0.2 / 0 of 82 | 1% / 0.8 s / 5.6 + 0.1 / 0 of 84 | 1% / 0.9 s / 6.3 + 0.4 / 0 of 84 |
+| the others, grenade launcher and blade | 42% / 8.0 s / 2.2 + 0.1 / 28 of 76 | 17% / 3.0 s / 0.3 + 2.0 / 0 of 78 | 1% / 0.9 s / 0.3 + 1.6 / 0 of 84 | 2% / 1.8 s / 0.3 + 5.5 / 0 of 84 |
+| the others, nailgun and blade | 8% / 2.5 s / 5.3 + 0.4 / 0 of 74 | 3% / 1.5 s / 4.5 + 0.7 / 0 of 82 | 1% / 0.8 s / 4.8 + 0.5 / 0 of 84 | 1% / 0.8 s / 5.0 + 1.3 / 0 of 84 |
+| the others, saw | 25% / 6.2 s / 0.0 + 1.8 / 5 of 84 | 15% / 4.5 s / 0.0 + 1.3 / 1 of 83 | 1% / 1.1 s / 0.0 + 1.0 / 0 of 84 | 3% / 0.5 s / 0.0 + 3.8 / 0 of 84 |
+| the others, fists | 27% / 6.2 s / 0.0 + 2.4 / 6 of 84 | 16% / 2.5 s / 0.0 + 1.1 / 0 of 83 | 1% / 0.5 s / 0.0 + 1.0 / 0 of 84 | 0% / 0.0 s / 0.0 + 8.7 / 0 of 84 |
+
+Totals of 798 distances: the hall before 94 failed, 90 idle over 3 s, longest 8.0 s; the hall now 9, 3, 4.5 s; the empty room
+now 0, 0, 1.2 s; you slower than it 0, 0, 1.8 s, an attack at every one; standing still 0, 0, 1.8 s, an attack within 5 s at
+every one. The old rules in the empty room (grunt and ogre only): 31 of 238 failed, 8.0 s.
+
+The hall (vrtesthall) is not the test's map any more: of its 9 the 4 looked at are its floor's, not a distance's. The pool: the
+ogre with grenade launcher and saw at 180 and the death knight with the saw at 60 stood in it or at its edge below or above
+you. The low wall north of the middle: the grunt's and the enforcer's launchers at 180 to 220, you behind it, no way through.
+
+Coming at you counts as doing something: at 337 of the 798 it only did that for over 6 s, launchers under about 200 units and
+blades and fists mostly. You run at 320 units/s, faster than any of them, so none can reach you; the slower run shows that they
+strike as soon as they can.
+
+**Only the hand and the weapon.** A punch, a blow, a shot, a grab on the forearm disarmed or tugged as on the hand: the disarm
+hull's forearm part counted, up to the elbow. Now the hand's part alone, to the wrist and `vr_agrunt_wrist` (3 cm) past it; what
+is nearer the forearm than the hand or weapon is on the forearm (a grab there is a limb's). `vr_agrunt_test 298` handonly (`-Draw`):
+how far past the wrist each still counts, cm, the most of punch, blow, shot and grab, before: grunt 8, enforcer 22,
+knight 23, death knight 21, death guard 39, crossbow knight 24, ogre 46; now at most 3 (a grab 4). Kicks met the weapon only
+already. Test 94's fist on the forearm now expects no disarm; test 16 aims at the hand. A fist that touches the weapon itself takes it,
+however near the forearm (test 67 had a few such grabs refused: six runs each: 95.2% of the grabs taken before, 94.5% with those refused, 97.3% now).
+
+**Parries.** An armed ogre lost its weapon to one parry in 3.6, half the time within two. For a tough one (Disarm Resistance
+over 1) the first parried blow has `vr_agrunt_parry_wear` (0.25) of the usual chance, each further one as much more, until it
+loses the weapon; a parry the wrong way wears it by its share only. `vr_agrunt_test 300` parrygrip (60 tries):
+
+well timed 3.4 parries on average before (52% lost within two), 4.4 to 4.9 now (15 to 22%); on time 4.9 before, 5.2 now; the wrong way 24 before, 28 now. Grunts lose theirs after 2.0 to 2.4 as before.
+
+Test 285 failed on next in six runs of six, as here (the same lead-ins). Its kicks and the sweep key have 120 tries now, not
+40, "a staff's sweep never took it down before" allows 5% (1% on average), and the last ogre's grenades are cleared before the
+next one comes (one took its weapon in 0.3 s: "every try stood armed"). Six runs since: 2 clean, "nothing takes a hammer more
+easily than a saw" in 4, the kick's half in 1. The hammer's: mended on agent/hammerpunch (the ogretough section).
 ## limbsys: cut-off limbs keep their joints (branch agent/limbsys, 2026-12-24)
 
 An arm or a leg off a body bends at the elbow or the knee, whichever way it came off: pulled, cut by a blade, or thrown by a

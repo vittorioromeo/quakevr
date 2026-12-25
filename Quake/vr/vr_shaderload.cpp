@@ -195,8 +195,8 @@ void toHeadset()
         load.panelFrames++;
     }
     // (a level's change: the panel before what covers the load, the eyes' last frame)
-    const bool covered = qvr::gatetransition::covers() && image &&
-                         (be->holdEyes() || qvr::stereo::fillEyes(*be, qvr::gatetransition::colour()));
+    const bool covered = qvr::gatetransition::covers() && qvr::frameState().shouldRender &&
+                         qvr::gatetransition::holdOrFill(*be);
     be->endFrame(covered);
 }
 
@@ -620,6 +620,7 @@ struct LoadBar
     bool     active   = false;
     double   start    = 0.0;              // the load's (its command's) start (Sys_DoubleTime)
     double   lastDraw = 0.0, drawn = 0.0; // the last frame's time; the time spent drawing them (s: the panel's cost)
+    double   lastHeld          = 0.0;     // behind a level's cover, before there is a panel: the headset's last frame
     double   longestGap        = 0.0;     // s: the longest time between two of its frames (a stage that doesn't pump)
     char     gapAt[stageName]  = "";      // ... the stage it ended in
     char     lastAt[stageName] = "";      // the stage of the last frame
@@ -701,6 +702,16 @@ void pump()
     }
     if (!shotOf && (now - bar.lastDraw < drawEvery || (shotAt <= 0.f && now - bar.start < showAfter)))
     {
+        // (behind a level's cover the headset gets its frames from the first moment on, before there is a panel: the
+        // eyes' last images again, which the runtime keeps turning with the head)
+        if (qvr::gatetransition::covers() && now - za::max(bar.lastDraw, bar.lastHeld) >= drawEvery)
+        {
+            bar.lastHeld = now;
+            if (qvr::loadingFrameBegin())
+            {
+                qvr::gatetransition::holdFrame();
+            }
+        }
         return;
     }
     if (!VR_MapLoadingWanted())

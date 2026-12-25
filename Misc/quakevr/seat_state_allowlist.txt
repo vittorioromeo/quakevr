@@ -379,6 +379,10 @@ Quake/vr/vr_view_diag.cpp|viewModelSlotsReset mem::Reset ModelSlots State regist
 Quake/vr/vr_walltorch.cpp|walltorchModelSlotsReset mem::Reset ModelSlots State registration for walltorch calls walltorch::onGameDirChanged.
 Quake/game/vr_agdrop_test.cpp|ad TestFixture Only the server agdrop test.cpp|ad test owns this fixture during its run.
 Quake/game/vr_agposecache_test.cpp|pc TestFixture Only the server agposecache test.cpp|pc test owns this fixture during its run.
+Quake/game/vr_ogrepress_test.cpp|ho TestFixture Only the server ogrepress test.cpp|ho test owns this fixture during its run.
+Quake/game/vr_ogrepress_test.cpp|pr TestFixture Only the server ogrepress test.cpp|pr test owns this fixture during its run.
+Quake/game/vr_ogrepress_test.cpp|pg TestFixture Only the server ogrepress test.cpp|pg test owns this fixture during its run.
+Quake/game/vr_ogrepress_test.cpp|words TestFixture Only the server ogrepress test.cpp|words test owns this fixture during its run.
 Quake/game/vr_ogretough_test.cpp|ot TestFixture Only the server ogretough test.cpp|ot test owns this fixture during its run.
 Quake/game/vr_aihear_test.cpp|sv_ TestFixture Only the server aihear test.cpp|sv  test owns this fixture during its run.
 Quake/game/vr_aihear_test.cpp|fi_ TestFixture Only the server aihear test.cpp|fi  test owns this fixture during its run.
@@ -612,6 +616,8 @@ Quake/vr/vr_skinedge.cpp|skinedgeScratch Scratch Reusable skin edges buffers, re
 Quake/vr/vr_skinedge.cpp|triScratch Scratch Reusable skin edges triangles buffers, released at map change.
 Quake/vr/vr_smoulder.cpp|smoulderScratch Scratch Reusable smoulder buffers, released at map change.
 Quake/vr/vr_teleport.cpp|ghostScratch Scratch Reusable teleport ghost buffers, released at map change.
+Quake/vr/vr_teleport.cpp|plainScratch Scratch Reusable list of plain teleporters, rebuilt for each aim, released at map change.
+Quake/vr/vr_portals_gates.cpp|plainScratch Scratch Reusable list of plain teleporters, rebuilt for each aim, released at map change.
 Quake/vr/vr_texmips.cpp|texMipsScratch Scratch Reusable texture mips buffers, released at map change.
 Quake/vr/vr_tips.cpp|tipsScratch Scratch Reusable tips buffers, released at map change.
 Quake/vr/vr_toolgun_icons.cpp|toolgunIconsScratch Scratch Reusable toolgun icons buffers, released at map change.
@@ -812,6 +818,7 @@ Quake/vr/vr_ladders.cpp|subscribers PerMapConnection Each remote ladder subscrib
 Quake/vr/vr_mapui.cpp|source LocalSink Immutable local map queries registered at startup. No player or connection data.
 Quake/vr/vr_setup_server.cpp|optionScreens SharedWorld Button placements belong to the server map. Views supply their own option values and visibility.
 Quake/vr/vr_permanent.cpp|subscribers PerMapConnection Per-connection map label opt-in and reliable paging cursor expire at map change or disconnect.
+Quake/vr/vr_backend_mock.cpp|submits Device One mock headset's record of the frames it was given, a test aid.
 Quake/vr/vr_backend_mock.cpp|overrides Device A single mock headset supplies tracking and controller glides to its active view.
 Quake/vr/vr_glutil.cpp|reserves Device Texture and framebuffer names not used yet and the target formats found complete, of the one GL context all views share.
 Quake/vr/vr_stumpjet.cpp|scene ClientScene The jets out of the map's stumps, one scene for all local views, gone with its map.

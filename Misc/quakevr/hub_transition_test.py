@@ -136,7 +136,7 @@ def main():
 
     def stepped(what, where):
         m = wait_for(r"gate transition: stepping in \((.*?)\): (.*)")
-        check(m is not None and m.group(1) == "black" and re.match(where, m.group(2)) is not None,
+        check(m is not None and m.group(1) == "black" and re.match(where, m.group(2).replace('"', '')) is not None,
               "%s: into the black (%s)" % (what, m and m.group(0)[-60:]))
 
     def status():

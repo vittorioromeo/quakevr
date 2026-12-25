@@ -325,6 +325,7 @@ game-test-check Quake/game/vr_agarmor_test.cpp 1  # the test's own
 game-test-check Quake/game/vr_agdrop_test.cpp 1  # the test's own
 game-test-check Quake/game/vr_agposecache_test.cpp 1  # the test's own
 game-test-check Quake/game/vr_ogretough_test.cpp 1  # the test's own
+game-test-check Quake/game/vr_ogrepress_test.cpp 1  # the test's own
 game-test-check Quake/game/vr_aihear_test.cpp 1  # the test's own
 game-test-check Quake/game/vr_ammosync_test.cpp 1  # the test's own
 game-test-check Quake/game/vr_arena_coop_test.cpp 1  # the test's own
@@ -486,6 +487,7 @@ seat-index Quake/cl_parse.c 4  # 4 engine code of the current client
 seat-index Quake/client.h 1  # 1 engine code of the current client
 seat-index Quake/console.c 2  # 2 engine code of the current client
 seat-index Quake/gl_model_view.c 1  # 1 engine code of the current client
+seat-index Quake/vr/vr_teleport.cpp 1  # a server command (vr_aimthrough), run for the client whose message is being read
 seat-index Quake/gl_rmain.c 1  # 1 engine code of the current client
 seat-index Quake/gl_rmisc.c 1  # 1 engine code of the current client
 seat-index Quake/gl_screen.c 4  # 4 engine code of the current client; the one view's picture (VR_FlatRenderView)
