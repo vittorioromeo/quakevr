@@ -94,6 +94,7 @@ struct Watch
     glm::vec3 placedBody{0.f};
     bool      placed{false};
     double blocked{-1e9}; // when it was last stopped by the level (clear): the hands pushing it in may go wallSlack further
+    bool byBody{false}; // ... or by the player's own body, this frame (bodyPlace)
 };
 // Grip and detachment history always have the same lifetime. Find both with one lookup.
 struct ActiveHold
@@ -328,7 +329,14 @@ glm::vec3 serverPlace(edict_t* ent, edict_t* player, bool grab)
             for (int h = 0; h < 2; h++)
             {
                 if (h == first)
+                {
+                    // (off its controller still, as it kept it: slacken)
+                    if (grip::handSlack(num, reach[h], wrist[h]))
+                    {
+                        hands[h].pos += hands[h].rot * reach[h];
+                    }
                     continue;
+                }
                 glm::vec3 out;
                 (void)secondGrip(ent, player, h, hands[h], out, &fitLimit, &wrist[h]);
                 if (out == glm::vec3{0.f})
@@ -538,6 +546,24 @@ bool constrain(const glm::vec3& lo, const glm::vec3& hi, const Frame& from, Fram
     return ent && !ent->free && progs::fieldFloatOr(ent, progs::fields().carry_rigid, 0.f) == 2.f;
 }
 
+// Its drawn box, in its own frame. False: no model.
+[[nodiscard]] bool drawnBox(edict_t* ent, glm::vec3& lo, glm::vec3& hi)
+{
+    const int index = static_cast<int>(ent->v.modelindex);
+    if (index <= 0 || index >= MAX_MODELS || !sv.models[index])
+    {
+        return false;
+    }
+    const auto& f = progs::fields();
+    held::modelBox(sv.models[index],
+                   progs::fieldVec(ent, f.model_scale),
+                   progs::fieldVec(ent, f.model_scale_origin),
+                   progs::fieldVec(ent, f.model_offset),
+                   lo,
+                   hi);
+    return true;
+}
+
 testkit::Tally dragTally; // vr_carry_drag_test's
 } // namespace
 
@@ -550,18 +576,10 @@ bool bodyClear(edict_t* ent, edict_t* player, const Frame& from, Frame& to)
         return false;
     }
     glm::vec3 lo, hi;
-    const int modelIndex = static_cast<int>(ent->v.modelindex);
-    if (modelIndex <= 0 || modelIndex >= MAX_MODELS || !sv.models[modelIndex])
+    if (!drawnBox(ent, lo, hi))
     {
         return false;
     }
-    const auto& f = progs::fields();
-    held::modelBox(sv.models[modelIndex],
-                   progs::fieldVec(ent, f.model_scale),
-                   progs::fieldVec(ent, f.model_scale_origin),
-                   progs::fieldVec(ent, f.model_offset),
-                   lo,
-                   hi);
     const float     radius = za::max(vr_box3d_player_radius.value, 1.f) * 0.01f * units::metresToUnits();
     const glm::vec3 origin{player->v.origin[0], player->v.origin[1], player->v.origin[2]};
     const bool      blocked = constrain(lo,
@@ -586,19 +604,11 @@ bool bodyFits(edict_t* ent, edict_t* player, const Frame& at)
     {
         return true;
     }
-    const int index = static_cast<int>(ent->v.modelindex);
-    if (index <= 0 || index >= MAX_MODELS || !sv.models[index])
+    glm::vec3 lo, hi;
+    if (!drawnBox(ent, lo, hi))
     {
         return true;
     }
-    const auto& f = progs::fields();
-    glm::vec3   lo, hi;
-    held::modelBox(sv.models[index],
-                   progs::fieldVec(ent, f.model_scale),
-                   progs::fieldVec(ent, f.model_scale_origin),
-                   progs::fieldVec(ent, f.model_offset),
-                   lo,
-                   hi);
     const float     radius = za::max(vr_box3d_player_radius.value, 1.f) * 0.01f * units::metresToUnits();
     const glm::vec3 origin{player->v.origin[0], player->v.origin[1], player->v.origin[2]};
     return glm::length(separation(lo,
@@ -613,8 +623,42 @@ glm::vec3 bodyPlace(edict_t* ent, edict_t* player, const glm::vec3& target)
     const glm::quat rot = fromAngles(ent->v.angles, brushModel(ent));
     Frame           to{target, rot};
     const Frame     from{geom::vec(ent->v.origin), rot};
-    bodyClear(ent, player, from, to);
+    const bool      byBody = bodyClear(ent, player, from, to);
+    if (const auto it = holds.find(NUM_FOR_EDICT(ent)); it != holds.end())
+    {
+        it->second.watch.byBody = byBody;
+    }
     return to.pos;
+}
+
+bool pulledOff(edict_t* ent, edict_t* player, const glm::vec3& wanted, const glm::vec3& at)
+{
+    constexpr float bodyReach = 32.f; // units
+    if (glm::distance(wanted, at) <= bodyReach)
+    {
+        return false;
+    }
+    glm::vec3 lo, hi;
+    if (!drawnBox(ent, lo, hi))
+    {
+        return true;
+    }
+    const auto&     f    = progs::fields();
+    const glm::quat back = glm::inverse(fromAngles(ent->v.angles, brushModel(ent)));
+    for (int h = 0; h < 2; h++)
+    {
+        if ((h == 0 ? f.offhand_held : f.mainhand_held) < 0 ||
+            progs::fieldInt(player, h == 0 ? f.offhand_held : f.mainhand_held) != EDICT_TO_PROG(ent))
+        {
+            continue;
+        }
+        const glm::vec3 local = back * (grip::fistPoint(player, h) - at);
+        if (glm::distance(local, glm::clamp(local, lo, hi)) <= bodyReach)
+        {
+            return false;
+        }
+    }
+    return true;
 }
 
 DragLoad dragLoad(edict_t* player)
@@ -1040,9 +1084,9 @@ int detached(edict_t* ent, edict_t* player)
     const bool      brush = brushModel(ent);
     const glm::vec3 body{player->v.origin[0], player->v.origin[1], player->v.origin[2]};
     Watch&          w = it->second.watch;
-    // Stopped by the level a moment ago (clear): the hands pushing it into a wall pass into it and the wall, as far
-    // again as wallSlack, before they let go.
-    const float limit = qcvm->time - w.blocked < wallTime ? most + wallSlack * m2u : most;
+    // Stopped by the level (clear) or the player's body a moment ago: the hands pushing it into a wall pass into it and
+    // the wall, as far again as wallSlack, before they let go.
+    const float limit = w.byBody || qcvm->time - w.blocked < wallTime ? most + wallSlack * m2u : most;
     // (Moved with the body since it was placed: see Watch.)
     const glm::vec3 carried = w.placed ? body - w.placedBody : glm::vec3{0.f};
     const Frame     object{geom::vec(ent->v.origin) + carried, fromAngles(ent->v.angles, brush)};
@@ -1155,7 +1199,22 @@ void keep(edict_t* ent, edict_t* player, int hand)
         }
         glm::vec3  to    = fieldVec(player, pos) + axes * p.pos;
         const bool refit = grip::handOff(num, player, hand, p, part ? rot : wrist * glm::mat3_cast(pose.inHand[hand]));
-        if (part || refit || it->second.pose.wrist[hand].w < 0.99999f)
+        // This machine's own player: it stays where it is and comes onto the hand as that moves, the drawn hand with it.
+        const bool stays = !part && progs::loopbackSeat(player) >= 0 && !hull::isFlat(player);
+        if (stays)
+        {
+            // (no further off its grip than the hands are drawn on it: held off both by a wall or the body, it goes to it)
+            const glm::mat3 back   = glm::transpose(axes);
+            const glm::vec3 grip   = back * (geom::vec(ent->v.origin) - fieldVec(player, pos)) +
+                                     back * object * pose.grip[hand];
+            const glm::vec3 off    = grip - pose.reach[hand];
+            const float     drift  = za::fmax(vr_carry_two_hands_drift.value, 0.f) * 0.01f * units::metresToUnits();
+            const float     far    = za::max(0.f, glm::length(off) - drift);
+            const glm::vec3 nearer = far > 0.f ? axes * (glm::normalize(off) * -far) : glm::vec3{0.f};
+            to                     = geom::vec(ent->v.origin) + nearer;
+            grip::slacken(num, player, {back * (to - fieldVec(player, pos)), back * object}, p);
+        }
+        else if (part || refit || it->second.pose.wrist[hand].w < 0.99999f)
         {
             held::anglesFromAxes(axes * p.rot, ent->v.angles, brushModel(ent));
             to = fieldVec(player, pos) + axes * p.pos;
