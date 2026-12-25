@@ -271,7 +271,7 @@ crossfaded into themselves and given cue points, each brought to a loudness and 
 
 The files: `start.wav` (the cord's pull, the motor catching and settling: the game's), `idle.wav` and `run.wav` (the
 motor's loops: the client's, crossfaded and pitched by the bit's spin and load; `idle.wav` also a dropped drill's),
-`grind_stone/metal/wood.wav` (the bit on a wall, by its material: the client's), `flesh.wav` (the bit in a body),
+`grind_stone/metal/wood.wav` (the bit on a wall, by its material: the client's), `flesh.wav` (the bit in a body), `flesh_motor.wav` (the same with the running motor, a monster's),
 `bind.wav` (bound in a tough foe: a jolt, the motor bogging; a synthesised thump under it), `stop.wav` (out of fuel).
 
 ### Burst rifle sounds (`quakevr/sound/vr/burst1..3.wav`)
