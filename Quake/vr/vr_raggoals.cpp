@@ -767,6 +767,14 @@ void aimGoals(State& s, const Parts& p, const Context& c)
         const float     side     = a.arm == 1 ? 0.3f : -0.3f;
         glm::vec3       way      = crossbow ? unitOr(sight + up * 0.35f + glm::cross(sight, up) * side, sight)
                                             : aimArmWay(s, p, a.arm, shoulder, sight);
+        // Its barrel lies through its own hips: flat on its back the arm's way to you runs along them, and the gun,
+        // aimed, stayed in them and never fired. Up and outboard till it is clear, still looking at you.
+        if (!crossbow && !c.held && a.lift > 0.f)
+        {
+            const glm::vec3 clear = up * vr_raggoals_gun_clear_up.value +
+                                    glm::cross(sight, up) * (a.arm == 1 ? 1.f : -1.f) * vr_raggoals_gun_clear_side.value;
+            way = unitOr(way + clear * smooth01(a.lift), way);
+        }
         // (ragfire2 night: kept within its shoulder's cone, less a margin: asked past it (you square to its side, its
         // gun side, flat on its back: the cone's 90 degrees from its body's line) the arm fought the limit, short and
         // shaking, its gun 30-60 deg off; at the cone's edge its wrist and the shot's turn take the rest.)
