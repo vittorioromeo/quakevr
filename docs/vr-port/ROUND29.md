@@ -750,6 +750,18 @@ Round 3 (branch agent/griplimb, 2026-12-25), the limbs of (a) to (d) and (f), an
   (a limb still on a living one, a flat player): 4.5 cm off, as before. The palm alone is up to 4.2 cm off in a few holds, the
   fingers on it (worst: enforcer #17, death knight #11 and #10, grunt #17). His pass from hand to hand was not replayed as a whole
   (the limb lies elsewhere in the first hand now, so his other hand reaches past it): each of his holds was, by its place.
+- **The first of two hands lets go of a limb**: gripprops's rule (below: what one hand keeps stays where it is) left jointed limbs out, as the
+  entity goes over to the other hand's part then; that part was put at the controller at once (enforcer: 8.3 cm in a frame, the wrist
+  6.7). Now the rule takes that part's own pose and grip (`carry2h::keep`), and its other parts are carried
+  with it as it comes onto the hand, not put there (`carryParts`). `grip_motion_test.py`, the lineup's five kinds at seeds 1427, 2903 and
+  611, 8 grabs each: 0.0 cm in a frame at either let-go, the wrist 0.6 at most. The hand then moved 40 cm at 1 cm a frame (enforcer,
+  zombie, grunt, 6 grabs each): the limb 1.4 cm in a frame at most, and the wrist back on its controller at the end.
+- **OPEN**: as the second hand JOINS a limb, its wrist goes 2.5 to 10.7 cm in the first frame in some grabs, so that test fails 5 of its
+  15 there (grunt at two seeds, zombie, death knight at two); the enforcer and the knight at seed 2903 fail by the take, 2.1 cm in a
+  frame of an eased 30 cm (2.0 allowed). The joins looked at frame by frame (zombie, death knight) were the first of their grab,
+  before any hand had let go. It looks like the empty hand's own push out of the thing (`vr_hand_collide_props_keep_out`, taken over by
+  `takePropPush`) coming in that very frame: in another grab the same push came at once, 4.3 cm, six frames before the join. Why it
+  falls on the join's frame in the others, the hand having stood there for three, was not found.
 
 - **Fixed: a torn arm in the main hand hit nothing** (was (e); `limbjobs_test.py strike`, `strikestiff`). The seat only showed it: the arm
   lies elsewhere in the hand, so it now met the grunt one frame before the fist did and burst on him (6.4 m/s, 1.29 of its burst speed),
@@ -776,9 +788,25 @@ Round 3 (2026-12-25, branch agent/gripprops), the ordinary things:
 - **After a heavy throw** (an ogre's head, 14 kg; the hand 15 cm behind): the hand is 9.5 cm behind after 0.05 s, 0.2 cm after 0.1 s (next: 0 at
   once). A punch begun 0.1, 0.2 or 0.3 s later hits as hard as with nothing thrown (28, 29, 25), a brick is taken as without a throw. A first
   version of that test missed every grab here: the head, lower in the hand by the seat, had pushed the brick away before the throw.
-- **OPEN**: the large crate (vr_test_spawn 108), its middle put in the hand and pulled to 10 cm before the head: let go ("stopped at the body"), one
-  hand and two; on next it stays held, with the hand deep inside it. At 30 cm it is held. The small crate is held at both. The body is
-  moved as much as on next. Not looked at in play.
+- **A large thing pulled to the body** was let go ("stopped at the body") and taken again. The body stops it, and `VR_Carry_Follow` let go of
+  what was over 32 units from its place in the hand, measured at its middle. With the hand in its middle (next) that place is never far; with the
+  hand on its side the body holds a crate of 48 units over 32 off with the hand still on it. Now it is let go when the hand itself is over 32 units
+  from its box (`carry2h::pulledOff`; for a small thing the same as before). The large crate, one hand and two, at 40, 30, 20 and 10 cm before
+  the head's axis, standing and crouched, in the middle and to the side: held every time, no let-go and retake; also the small crate, a barrel, a gib torso.
+  In both hands the body counts as a wall does (the hands may pass it 30 cm more before one is pulled off, `Watch::byBody`): held by its two
+  sides it stays in both all the way in; the small one too, which on next goes over to one hand at 10 cm. Pulled further in than
+  the thing can come, the drawn hands stay on it and leave the controllers, in one hand and in both.
+- **The hand drawn inside the crate** (31 cm at 40 cm before the head, the other hand 17 off it): three causes. The drawn hands went at most
+  `vr_carry_two_hands_drift` (8 cm) off their controllers, so when the body held the crate away from the place both hands gave it, the hand on
+  the side it was pushed to went in and the other out; now a hand that holds is drawn on its grip, and `detached` alone decides when it lets go.
+  The main hand, which had the crate alone first with the body already holding it off, was recorded at its controller, 50 cm deep in it
+  (`heldOffByBody`: now where it is drawn; `easeReach` takes that back as the hand moves with the crate off the body). And alone, the drawn hand
+  did not follow what the body moved (`drawnHand` leaves out `bodyShift` no more). Fist to surface at 40, 30, 20 and 10 cm, main and off hand, now
+  the same at all four: large crate -3.7 / -0.4 cm, small -3.8 / -0.9, which is the grip as it was taken (next: 13 in to 13 out / 13 to 28 out).
+- Not solved: the large crate is a metre across. Held by its far side with the body in the way, the main hand is drawn past the arm's reach (the arm
+  stretches to 1.5, `vr_body_arm_stretch`) and stands some 10 cm or more off the end of the arm. On next the arm goes into the crate instead.
+- Seen by that: crouched, the hand holding the large crate rose by itself, 10 units in a second. The hand is pushed out of the floor by the points of what it
+  holds (`weaponShape`), and those were taken where the body had put the crate, which doesn't follow the hand. Now where the hand has it (`held::bodyShift`).
 
 ## limbsys, the rest of the list (branch agent/limbsys, 2026-12-25)
 

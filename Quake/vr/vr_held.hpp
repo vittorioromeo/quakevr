@@ -121,10 +121,9 @@ bool drawnHand(int hand, glm::vec3& pos, glm::vec3& angles);
 
 // Client side (archive/ROUND21.md, "Held props against weapons, monsters and walls"): the entity the local player's
 // `hand` holds in it alone (not in both hands), drawn there this frame (0: none), and how far it and the hand are drawn
-// moved off the hand's place by meeting the other hand's prop or weapon, and the walls (`drawnOffset`, units).
+// moved off the hand's place by meeting the other hand's prop or weapon, the walls and the player's body
+// (`drawnOffset`, units).
 [[nodiscard]] int heldAlone(int hand, glm::vec3* drawnOffset = nullptr);
-// How far the player's body holds what `hand` holds alone off its place in the hand this frame (units).
-[[nodiscard]] glm::vec3 bodyShift(int hand);
 
 // Client side, for vr_embed_probe (vr_view_weapon.cpp, as the weapon in `hand` is drawn: `weapon`, its entity's rigid
 // place in the world; `handPose`, the hand's pose it was drawn from): the most a gib skewered on that blade (QC
