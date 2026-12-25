@@ -5120,6 +5120,7 @@ reviewed:Quake/vr/vr_held.cpp|carryTrace 1
 reviewed:Quake/vr/vr_held_server.cpp|carryProbes 1
 reviewed:Quake/vr/vr_held_server.cpp|drawnCentres 1
 reviewed:Quake/vr/vr_hitmodel_diag.cpp|lerpWatch 1
+reviewed:Quake/vr/vr_hitmodel_diag.cpp|linesSoFar 1
 reviewed:Quake/vr/vr_hitmodel_internal.hpp|boxCheckMode 1
 reviewed:Quake/vr/vr_hitreact.cpp|adGrip 1
 reviewed:Quake/vr/vr_hitreact.cpp|adRigs 1
