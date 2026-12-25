@@ -784,8 +784,8 @@ extern "C" int VR_GLESDefineChanged(void)
 }
 
 // The lite form's bits the settings give, ES or not (VR_GLESWorldLite: the PC's share of them, vr_gl_pc_forms).
-// Every bit but the sign's is taken, each by one setting (medium precision once shared vr_gl_alias_nofb's: the Quest's
-// shaders were at medium precision with vr_gl_mediump 0). A new one goes into this check too.
+// Every bit but the sign's is taken, each by one setting (medium precision once shared vr_gl_alias_nofb's, so
+// vr_gl_mediump did nothing). A new one goes into this check too.
 constexpr long long liteWorldBits  = 0xbf;      // the world's features (gl_shaders.c gl_world_lite_names)
 constexpr long long liteAliasBits  = 1 << 8;    // vr_gl_alias_lite
 constexpr long long litePlainBits  = 1023 << 9; // vr_gl_alias_plain_mask
