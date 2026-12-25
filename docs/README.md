@@ -6,7 +6,7 @@ Quake VR is, the short installation and the default controls. New documents go i
 **Kinds of document.** *Guides* describe the game as it is now and are kept current. *Topic notes* explain one
 system: how it works and why. *Research and plans* say in their opening lines how much of them exists. Finished or
 superseded documents, dated reports and each topic's history (`<NAME>_LOG.md`) are in the
-[archive](vr-port/archive/README.md). The *round log* ([ROUND29.md](vr-port/ROUND29.md)) records the current feedback
+[archive](vr-port/archive/README.md). The *round log* ([ROUND30.md](vr-port/ROUND30.md)) records the current feedback
 round as it happens; the durable parts belong in a guide or topic note.
 
 ## For players and the game's systems from the outside
@@ -140,11 +140,11 @@ round as it happens; the durable parts belong in a guide or topic note.
 
 ## Round log and archive
 
-[ROUND29.md](vr-port/ROUND29.md) is round 29, the current round: a running log of every change, newest at the end. To
-find why something is the way it is, search it and the finished rounds for the cvar's or the feature's name (most of 1.2 is
-in [ROUND28.md](vr-port/archive/ROUND28.md)); they are too long to read through.
+[ROUND30.md](vr-port/ROUND30.md) is the current round: every change, newest at the end. To find why something is the way
+it is, search it and the finished rounds for the cvar's or the feature's name (most of 1.2 is in
+[ROUND28.md](vr-port/archive/ROUND28.md) and [ROUND29.md](vr-port/archive/ROUND29.md)). They are too long to read through.
 
-[vr-port/archive/](vr-port/archive/README.md) keeps what is finished and no longer updated: rounds 21 to 28, the topics'
+[vr-port/archive/](vr-port/archive/README.md) keeps what is finished and no longer updated: rounds 21 to 29, the topics'
 logs, reviews, reports, built plans, old release documents. Documents removed altogether are in git's history:
 `git log --diff-filter=D --oneline -- <path>` gives the commit that removed a file, `git show <commit>^:<path>` prints it.
 

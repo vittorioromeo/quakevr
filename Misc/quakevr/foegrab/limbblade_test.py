@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """limbblade_test.py <agent> [cases...] -- cut-off limbs and heads on a blade in the player's hand (vr_skewer.cpp, vr_box3d_limb.cpp;
-ROUND29.md "limbsys"). The hand is the mock headset's, so the client draws the blade where the server has it: both are read.
+archive/ROUND29.md "limbsys"). The hand is the mock headset's, so the client draws the blade where the server has it: both are read.
 
   sword_limb  sword_head  axe_limb  axe_head
       put on the blade as a stab (the sword) or a cut (the axe) puts it (vr_limb_test 47, 48), then:

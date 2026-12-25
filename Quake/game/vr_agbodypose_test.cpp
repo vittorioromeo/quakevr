@@ -1,4 +1,4 @@
-// vr_agbodypose_test.cpp -- agpose's tests (ROUND29.md "agpose"), hand-written C++: the armed humanoids' bodies as they
+// vr_agbodypose_test.cpp -- agpose's tests (ROUND29 "agpose"), hand-written C++: the armed humanoids' bodies as they
 // are drawn (drawnpose::seen: every drawn frame, undrawn runs too, the bones are placed all the same). Each ends on
 // `agtest: test N over`.
 //   306 headlook (a tester's words 2026-12-25: "Armed grunts firing their weapons tend to tilt their head to the side

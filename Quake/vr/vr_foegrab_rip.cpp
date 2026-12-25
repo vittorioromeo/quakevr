@@ -1,4 +1,4 @@
-// vr_foegrab_rip.cpp -- a held enemy's arm, leg or head torn off by the hands (vr_foegrab_rip; docs/vr-port/ROUND29.md
+// vr_foegrab_rip.cpp -- a held enemy's arm, leg or head torn off by the hands (vr_foegrab_rip; ROUND29
 // "limbrip"): the pull measured, and which joint gives. What may be torn and what comes of it is the game's
 // (vr_foegrab_throw.cpp VR_FoeGrab_LimbRip).
 

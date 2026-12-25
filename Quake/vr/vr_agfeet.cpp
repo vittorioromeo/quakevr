@@ -1,4 +1,4 @@
-// vr_agfeet.cpp -- the armed humanoids' feet kept on the floor (vr_agfeet.hpp; ROUND29.md "agpose").
+// vr_agfeet.cpp -- the armed humanoids' feet kept on the floor (vr_agfeet.hpp; archive/ROUND29.md "agpose").
 
 #include "vr_agfeet.hpp"
 

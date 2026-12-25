@@ -112,7 +112,7 @@ context and screenshot.
 
 - **The checklist:** Advanced Settings > Debug > Checklist (also the menus' corner button) lists what to test in
   the headset or give feedback on, from `quakevr/checklist.txt`; tick each item as you go.
-- **What changed lately:** [ROUND29.md](ROUND29.md), newest at the end; each section says what to try. Before that: [ROUND28.md](archive/ROUND28.md).
+- **What changed lately:** [ROUND30.md](ROUND30.md), newest at the end. Before 2026-12-26: [ROUND29.md](archive/ROUND29.md), [ROUND28.md](archive/ROUND28.md).
 - **What the port does:** [FEATURES.md](../FEATURES.md).
 
 Rounds 21 to 27 are in [archive/](archive/). The logs before them (`ROUND6.md` to `ROUND20.md`) were removed on

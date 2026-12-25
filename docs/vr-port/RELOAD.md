@@ -58,7 +58,7 @@ the gun's port are, as drawn) and draws.
 - The mode switch never creates or destroys ammo: magazines keep what they hold whatever the mode.
 - Two ammo kinds (ammomags, 2026-11-28; archive/ROUND26.md "ammomags"): in the headset a gun with two kinds fires the kind loaded
   in it (no ammo button); the pouch splits, the basic kind on its right half, the other on its left; a launcher's tube
-  takes the other kind only once empty (no mixed loads: BACKLOG section 11).
+  takes the other kind only once empty (no mixed loads: BACKLOG section 11; the plan is at the end).
 
 ## Model work per weapon
 
@@ -159,3 +159,16 @@ Headless (mock hands, `vr_fixed_frames 1`), per phase:
    rockets don't light, but a shot (hitscan, a nail, a blast) sets them off, lying about (the launcher grenade's blast).
    The pouch's frames show the rounds since (archive/ROUND21.md, "One grenade from either pouch"): up to 3 rockets, 4 grenades,
    4 proximity grenades, as many as the reserve has.
+
+## Not built: mixed loads in a launcher's tube
+
+The author, 2026-11-28; blocked for now by their decision (BACKLOG section 11). About 1 to 2 days (archive/ROUND26.md "ammomags"). Today the
+tube takes the other kind only once empty (`VR_Reload_GunTakesAid`).
+
+- Each round's kind in tube order, as a bitmask on the weapon's record (bit i the i-th round from the muzzle), pushed at
+  `VR_Reload_LoadInto`, popped per shot (last in, first out). Saves come free.
+- `W_AttackImpl_Fire` picks by the next round's kind; the flag, the model, the HUD's tile and `currentammo` follow it.
+- Every refund by kind: `VRTryUnloadWeapon`, holsters and the level's end, the eject, flat play's unload and procedural
+  reload, the gun as a prop (`VR_Reload_IntoProp`), `VR_FlatReload_CycleIn`.
+- The ammo screen and gadget show "2 + 1" or the next kind; flat play's N chooses what the next reload pushes.
+- Tests: load 2 rockets and 1 multi, fire 3, refunds per kind, a save mid-tube.

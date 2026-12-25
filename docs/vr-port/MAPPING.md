@@ -509,6 +509,18 @@ terrain's lattice seed, `TERRAIN_SEED` 6: seeds 5 and 7 gave a clip hull's fill 
 brushes, the .bsp 7.2 MB (vrstart's 17.7). Map load (`vr_startup_times`, `--exclusive`): 1016 ms as the first map of a
 start, 180 ms again, 313 ms after vrstart (vrstart's 989).
 
+### Not built: taking the headset off
+
+A trailer (the author's idea, 2026-11-19; once flat play is fully polished). It opens in VR; the player lifts both hands to their
+face as if taking the headset off; cut to an in-game room with a desk and a computer; Ranger sits down and starts playing
+the flat-screen version. Three in-engine shots joined in Resolve:
+
+1. A VR take: the hands fill the view, cut on black (optional: a fade when both hands are within ~15 cm of the head).
+2. A small generated map (desk, chair, monitor, lamp). The monitor's face is fullbright green, replaced in Resolve by flat
+   gameplay.
+3. Ranger as a scripted actor (the body drawn for bots, along path_corners), filmed by a scripted camera from behind so the
+   chair hides the legs (player.mdl has no sit), then a push into the monitor and a cross-fade to a real flat take.
+
 ## vrtutorial: the tutorial (a generated map)
 
 `quakevr/maps/vrtutorial.map` is written by `Misc/quakevr/maps/vrtutorial_gen.py` (**edit the script, not the .map**;

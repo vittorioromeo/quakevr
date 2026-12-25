@@ -1,6 +1,6 @@
 // vr_limb_rig.cpp -- the ragdoll rig of a cut-off limb's model ("<monster>.mdl#limb<bone>", vr_limbmodel.cpp): the
 // bones the cut took off its monster's rig, with their joints, limits, hulls and skin weights, in the limb model's own
-// space. See docs/vr-port/ROUND29.md, "limbsys".
+// space. See docs/vr-port/archive/ROUND29.md, "limbsys".
 
 #include "q_types.h"
 #include <glm/vec3.hpp>

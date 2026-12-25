@@ -1,7 +1,7 @@
 # Round 28: from 2026-12-10, towards 1.2
 
 A per-feature reference: current behaviour only. Finished on 2026-12-22 (18,500 lines): the next round is
-[../ROUND29.md](../ROUND29.md). Grep it; never read it whole. Each section: one feature or fix (branch, date in its
+[ROUND29.md](ROUND29.md). Grep it; never read it whole. Each section: one feature or fix (branch, date in its
 title).
 
 Open work and bugs: ../BACKLOG.md. A picture or sound named `review/...` here or in an earlier round is in the kit:

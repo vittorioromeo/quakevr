@@ -15,8 +15,9 @@ Code comments cite these as `archive/<name>.md`. Test scripts that only these do
 | [ROUND26.md](ROUND26.md) | Late November to early December 2026 |
 | [ROUND27.md](ROUND27.md) | From 2026-12-07, towards 1.2 |
 | [ROUND28.md](ROUND28.md) | 2026-12-10 to 12-22, towards 1.2: the largest (carved worlds, split screen, flat play, the drill, gore) |
+| [ROUND29.md](ROUND29.md) | 2026-12-22 to 12-25, towards 1.2: armed ogres, jointed limbs, grips, less memory, speed |
 
-The live round is [../ROUND29.md](../ROUND29.md).
+The live round is [../ROUND30.md](../ROUND30.md).
 
 ## Topic logs
 
@@ -29,7 +30,8 @@ The dated history, measurements and first designs behind a live document of the 
 [MULTI_MENU](MULTI_MENU_LOG.md), [NAVMESH](NAVMESH_LOG.md), [RAGFIRE](RAGFIRE_LOG.md), [TEMPORAL](TEMPORAL_LOG.md),
 [THROWING](THROWING_LOG.md), [TRACY](TRACY_LOG.md).
 
-[BACKLOG_CLOSED_1222.md](BACKLOG_CLOSED_1222.md): the backlog items closed on 2026-12-22, and what closed each.
+[BACKLOG_CLOSED_1222.md](BACKLOG_CLOSED_1222.md), [BACKLOG_CLOSED_1225.md](BACKLOG_CLOSED_1225.md): the backlog items closed on those
+days, and what closed each.
 [TESTING_RECIPES.md](TESTING_RECIPES.md): "how to retest feature X", feature by feature.
 
 ## Releases 1.1, 1.1.1 and the road to 1.2

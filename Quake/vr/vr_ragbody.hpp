@@ -1,4 +1,4 @@
-// vr_ragbody.hpp -- a living ragdoll's body in a player's way (flatshove, 2026-12-25; docs/vr-port/ROUND29.md).
+// vr_ragbody.hpp -- a living ragdoll's body in a player's way (flatshove, 2026-12-25; docs/vr-port/archive/ROUND29.md).
 //
 // An enemy staggering, falling or getting up is a ragdoll, touchable and not solid: a player running into it as he
 // shoved it went through it. Its torso, hips, head and legs, as they stand, now stop him or let him slide along them. The

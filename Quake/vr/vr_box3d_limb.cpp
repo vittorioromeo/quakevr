@@ -1,4 +1,4 @@
-// vr_box3d_limb.cpp -- a cut-off limb as a small ragdoll of its own (docs/vr-port/ROUND29.md, "limbsys").
+// vr_box3d_limb.cpp -- a cut-off limb as a small ragdoll of its own (docs/vr-port/archive/ROUND29.md, "limbsys").
 //
 // The piece stays the one prop it always was (QC's vr_limb: carried, thrown, skewered, burnt, saved by the code every
 // prop has): its entity is one part of it, the root (the entity's .frame says which: the cut end's as it is made, the

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""limbjobs_test.py <agent> [cases...] -- what a torn-off limb did as one stiff piece it does with its joints (ROUND29.md
+"""limbjobs_test.py <agent> [cases...] -- what a torn-off limb did as one stiff piece it does with its joints (archive/ROUND29.md
 "limbsys, the rest of the list"), with limbrip_test.py's room, mock hands and motions (one game a case;
 LIMBJOBS_SHOW=1 prints their lines):
 
