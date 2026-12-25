@@ -188,6 +188,7 @@ QVR_TUNABLE_SLIDER(vr_decap_pop_projectile, "Decap Pop Projectile", 0.0f, 1.0f, 
 
 QVR_TUNABLE_GROUP("Combat > Other")
 QVR_TUNABLE_SLIDER(vr_melee_carried_blade_stab, "Carried Blade Stab", 0.0f, 2.0f, 0.05f, "%.2f", 0.0f, 5.0f, "share of the fist's blow a blade carried in the hand (the loose bayonet) deals as a VR stab by its tip (its slash stays the fist's blow; flat play's blows untouched): about half the dagger's same stab, as its throw is")
+QVR_TUNABLE_SLIDER(vr_melee_wall_volume, "Punch And Bash On Walls Volume", 0.f, 1.f, 0.05f, "%.2f", 0.f, 1.f, "How loud a fist or a gun sounds on a wall, a door or a loose prop, by what it is made of: wood, metal, stone (0: the old slap and clink).")
 QVR_TUNABLE_SLIDER(vr_parry_muzzle_angle, "Parry Muzzle Angle", 0.0f, 90.0f, 5.0f, "%.0f", 0.0f, 450.0f, "degrees: a weapon whose far end (a gun's muzzle, a blade's tip) points within this of the attacker doesn't parry")
 
 QVR_TUNABLE_GROUP("Carrying and Throwing > Other")

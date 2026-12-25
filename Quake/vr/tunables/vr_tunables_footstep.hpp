@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "91dad2e3044d6eb8")
+#pragma detect_mismatch("qvr_tunables_table", "fe5c312276964985")
 #endif
 
 namespace qvr
@@ -41,33 +41,33 @@ inline constexpr Tunable vr_footstep_range{"vr_footstep_range", "1000", tunableV
 inline constexpr Tunable vr_footstep_rate{"vr_footstep_rate", "14", tunableValue("14")};
 inline constexpr Tunable vr_footstep_log{"vr_footstep_log", "0", tunableValue("0")};
 #else
-extern Tunable tunables[4018]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
-inline constexpr Tunable& vr_footstep_player_volume = tunables[1312];
-inline constexpr Tunable& vr_footstep_player_walk_vol = tunables[1313];
-inline constexpr Tunable& vr_footstep_player_run_vol = tunables[1314];
-inline constexpr Tunable& vr_footstep_player_walk_speed = tunables[1315];
-inline constexpr Tunable& vr_footstep_player_run_speed = tunables[1316];
-inline constexpr Tunable& vr_footstep_player_curve = tunables[1317];
-inline constexpr Tunable& vr_footstep_player_adjust_vol = tunables[1318];
-inline constexpr Tunable& vr_footstep_player_adjust_gap = tunables[1319];
-inline constexpr Tunable& vr_footstep_player_room_speed = tunables[1320];
-inline constexpr Tunable& vr_footstep_crawl_vol = tunables[1321];
-inline constexpr Tunable& vr_footstep_crawl_phase = tunables[1322];
-inline constexpr Tunable& vr_footstep_volume = tunables[1323];
-inline constexpr Tunable& vr_footstep_walk_speed = tunables[1324];
-inline constexpr Tunable& vr_footstep_run_speed = tunables[1325];
-inline constexpr Tunable& vr_footstep_walk_vol = tunables[1326];
-inline constexpr Tunable& vr_footstep_run_vol = tunables[1327];
-inline constexpr Tunable& vr_footstep_walk_atten = tunables[1328];
-inline constexpr Tunable& vr_footstep_run_atten = tunables[1329];
-inline constexpr Tunable& vr_footstep_min_speed = tunables[1330];
-inline constexpr Tunable& vr_footstep_heavy_volume = tunables[1331];
-inline constexpr Tunable& vr_footstep_heavy_speed = tunables[1332];
-inline constexpr Tunable& vr_footstep_heavy_carry = tunables[1333];
-inline constexpr Tunable& vr_footstep_nearest = tunables[1334];
-inline constexpr Tunable& vr_footstep_range = tunables[1335];
-inline constexpr Tunable& vr_footstep_rate = tunables[1336];
-inline constexpr Tunable& vr_footstep_log = tunables[1337];
+extern Tunable tunables[4019]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+inline constexpr Tunable& vr_footstep_player_volume = tunables[1313];
+inline constexpr Tunable& vr_footstep_player_walk_vol = tunables[1314];
+inline constexpr Tunable& vr_footstep_player_run_vol = tunables[1315];
+inline constexpr Tunable& vr_footstep_player_walk_speed = tunables[1316];
+inline constexpr Tunable& vr_footstep_player_run_speed = tunables[1317];
+inline constexpr Tunable& vr_footstep_player_curve = tunables[1318];
+inline constexpr Tunable& vr_footstep_player_adjust_vol = tunables[1319];
+inline constexpr Tunable& vr_footstep_player_adjust_gap = tunables[1320];
+inline constexpr Tunable& vr_footstep_player_room_speed = tunables[1321];
+inline constexpr Tunable& vr_footstep_crawl_vol = tunables[1322];
+inline constexpr Tunable& vr_footstep_crawl_phase = tunables[1323];
+inline constexpr Tunable& vr_footstep_volume = tunables[1324];
+inline constexpr Tunable& vr_footstep_walk_speed = tunables[1325];
+inline constexpr Tunable& vr_footstep_run_speed = tunables[1326];
+inline constexpr Tunable& vr_footstep_walk_vol = tunables[1327];
+inline constexpr Tunable& vr_footstep_run_vol = tunables[1328];
+inline constexpr Tunable& vr_footstep_walk_atten = tunables[1329];
+inline constexpr Tunable& vr_footstep_run_atten = tunables[1330];
+inline constexpr Tunable& vr_footstep_min_speed = tunables[1331];
+inline constexpr Tunable& vr_footstep_heavy_volume = tunables[1332];
+inline constexpr Tunable& vr_footstep_heavy_speed = tunables[1333];
+inline constexpr Tunable& vr_footstep_heavy_carry = tunables[1334];
+inline constexpr Tunable& vr_footstep_nearest = tunables[1335];
+inline constexpr Tunable& vr_footstep_range = tunables[1336];
+inline constexpr Tunable& vr_footstep_rate = tunables[1337];
+inline constexpr Tunable& vr_footstep_log = tunables[1338];
 #endif
 
 } // namespace qvr

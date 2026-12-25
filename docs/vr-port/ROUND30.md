@@ -32,3 +32,17 @@ Files: `Misc/quakevr/attach_test.sh`, `Quake/game/vr_waterzap_test.cpp`.
   Run 34 without a `setpos` first: its crate half failed five checks from 0 300 25 (why: not looked into).
 - **Gibs in both hands**: the game was right, the tests' hands were wrong. A gib lies on the palm by its surface since "gripmodel"
   and is 45 cm wide; the hands were 14 cm apart, inside it. `twohand_regrip_test.sh`, `gib_2h_throw_test.sh`: as far apart as it is.
+
+## wallsound: punches and gun bashes on a wall sound of the wall; no sound lost on a wall's face (agent/wallsound, 2026-12-25)
+- **Punch, gun bash on the level**: one short dull hit from the contact (the kick's recordings, 1.12 times higher) and a light knock of
+  the wood or metal struck; a gun: a medium one, on stone its own light metal. No slap, axe clink, bullet hit or ricochet.
+  `VR_Melee_WallSound` (vr_melee_bash.cpp) from `W_FistMelee` and `W_GunMelee`, `physsound::wallBlow`; it goes out before the dust, whose
+  bullet hit it silences as the kick's does. Tunable `vr_melee_wall_volume` 0.9. With `vr_physsound 0`: the old sounds. A carried blade or
+  debris, corpses, axes and swords: as before.
+- **Sounds on a face**: the network rounds a contact to 1/8 unit, exactly onto the face, and Steam Audio hid it: 1 to 5 dB lost on
+  average on the level, 4 to 13 on doors and lifts (which `outOfSolid` didn't know), up to 21 singly. `outOfSolid` (vr_audio.cpp) now keeps
+  a place 4 units off the nearest face, on its own side; one up to 3 units deep comes out of that face, no longer through a thin
+  wall towards the head. The kick's and the wall jump's own 8 units are gone.
+- **Cost**: 0.1 to 0.5 us in the open (as before), 1.5 to 2.4 us on a wall (before: up to 0.6). So a voice keeps its place until it moves, and
+  is looked at again ten times a second. Not covered: a rotated door, and the mix thread's stand-in guess, which knows the world alone.
+- Tests: `vr_snd_test walls` (new: 6 kinds of senders against 8 units off, thin walls, the time), `kick_sound_test.py --only fist|gun`.

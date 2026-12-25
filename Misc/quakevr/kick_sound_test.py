@@ -1,7 +1,7 @@
 """kick_sound_test.py -- every sound one front kick starts (kicksound; vr_melee_bash.cpp VR_FlatKick_Sound): on a stone, a
 metal and a wooden wall, a wooden door, a brush that takes damage, a crate, and at nothing.
 
-    python Misc/quakevr/kick_sound_test.py <agent> [--kit C:/OHWorkspace/qvr-kit] [--only flat|vr] [--log <file>]
+    python Misc/quakevr/kick_sound_test.py <agent> [--kit C:/OHWorkspace/qvr-kit] [--only flat|vr|fist|gun] [--log <file>]
 
 A game each on the flat screen (the kick's key) and in the headset (its button), with sound (SDL's dummy device) and
 vr_debug_sound_log 3: each sound the client starts is a "heardlog" line, those cut off at once included. He is put 30
@@ -12,6 +12,9 @@ compared with what is meant:
 - the metal wall with Physics Sounds at 0 (vr_physsound): a fist's hit, not the dust's ricochet alone;
 - a crate: its own hit on his channel, no wall's impact, no whoosh;
 - nothing: the whoosh alone.
+Then (wallsound; weapons.cpp W_FistMelee, W_GunMelee) a punch and a shotgun's bash on the same walls, on the flat screen
+(vr_flat_punch, V's): the same dull impact from the contact with the knock of the wood or metal struck (a fist's light, a gun's
+medium; a gun on stone its own light metal), his own whoosh and pain besides, and no body's slap, blade's clink or bullet's hit.
 --log judges that run's saved output instead of playing (an older build's). Prints PASS/FAIL lines and
 "kick_sound_test: N passed, M failed".
 """
@@ -107,25 +110,62 @@ def judge(mode, text):
           "%s: a kick on a crate keeps the crate's hit: %s" % (mode, ", ".join(heard) or "nothing"))
 
 
+def blow_script(mode):
+    s, was = "nomonsters 1;vr_rain 0", ""
+    for name, level, (x, y, z, yaw), _ in WALLS:
+        if level != was:
+            s += ";map %s;wait40;%s;vr_test_give_wid %d;impulse 149;wait20" % (level, SETUP, 0 if mode == "fist" else 4)
+            was = level
+        # (To the wall, noclip off (setpos turns it on): a step forward until it stops him.)
+        s += (";setpos %d %d %d 0 %d 0;noclip;wait40;+forward;wait20;-forward;wait30;vr_scenario where;echo KICKAT %s;"
+              "vr_flat_punch main v;wait90;echo KICKEND") % (x, y, z, yaw, name)
+    return s + ";echo KICKSOUND end;toggleconsole;quit"
+
+
+OLD = re.compile(r"fisthit|vr/phys/soft|vr/slap|axhit2|weapons/(ric|tink)|vr/derived/impact")
+
+
+def judge_blow(mode, text):
+    text = re.sub(r"\n(?!heardlog|sndlog|gunfx|physsound|KICK|SCN|impsnd)", " ", text)
+    check("KICKSOUND end" in text, "%s: the run reached its end" % mode)
+    for name, _, _, material in WALLS:
+        m = re.search(r"KICKAT %s\b(.*?)KICKEND" % name, text, re.S)
+        heard = [(int(h.group(2)), h.group(4), h.group(1)) for h in HEARD.finditer(m.group(1) if m else "")]
+        if name == "brush": # (the gun's muzzle meets the steel door beside the button)
+            said = re.search(r"physsound: .* (?:punches|bashes) a wall of \S+ \(\w+\): (\w+)", m.group(1) if m else "")
+            material = said.group(1) if said else material
+        blow = [h for h in heard if h[1].startswith(("vr/wallkick", "vr/phys/"))]
+        knock = {"stone": "metal_l" if mode == "gun" else "", "wood": "wood_m" if mode == "gun" else "wood_l",
+                 "metal": "metal_m" if mode == "gun" else "metal_l"}[material]
+        want = [r"vr/wallkick\d\.wav"] + ([r"vr/phys/%s\d\.wav" % knock] if knock else [])
+        ok = (len(blow) == len(want) and all(re.fullmatch(w, h[1]) for w, h in zip(want, blow)) and
+              all(h[0] == 0 for h in blow) and len({h[2] for h in blow}) == 1)
+        old = [h[1] for h in heard if OLD.search(h[1])]
+        check(ok and not old, "%s: a blow on %s (%s) sounds of it alone, from the contact: %s" % (
+            mode, name, material, ", ".join(h[1] for h in heard) or "nothing"))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("agent")
     ap.add_argument("--kit", default=qvrtest.KIT)
-    ap.add_argument("--only", default="", choices=["", "flat", "vr"])
+    ap.add_argument("--only", default="", choices=["", "flat", "vr", "fist", "gun"])
     ap.add_argument("--log", default="")
     a = ap.parse_args()
     qvrtest.KIT = a.kit
-    for mode in ("flat", "vr"):
+    for mode in ("flat", "vr", "fist", "gun"):
+        blow = mode in ("fist", "gun")
+        judged = judge_blow if blow else judge
         if a.only not in ("", mode):
             continue
         if a.log:
-            judge(mode, open(a.log, encoding="utf-8", errors="replace").read().replace("\r", ""))
+            judged(mode, open(a.log, encoding="utf-8", errors="replace").read().replace("\r", ""))
             continue
-        args = ["-Sound", "-Draw", "-ExtraArgs", "-flatscreenmode" if mode == "flat" else "", "-Script", script(mode),
-                "-Filter", "heardlog|gunfx impact|physsound: .* kicks|KICK|SCNWHERE.(start|ahead)|^ *(the ear|ear)|dust",
+        args = ["-Sound", "-Draw", "-ExtraArgs", "" if mode == "vr" else "-flatscreenmode", "-Script", blow_script(mode) if blow else script(mode),
+                "-Filter", "heardlog|gunfx impact|physsound: .* (kicks|punches|bashes)|KICK|SCNWHERE.(start|ahead)|^ *(the ear|ear)|dust",
                 "-QuitOn", "KICKSOUND end", "-Timeout", "170"]
         text = qvrtest.run_sh(a.agent, args)
-        judge(mode, text)
+        judged(mode, text)
         print("\n".join(l for l in text.splitlines() if "physsound" in l or "SCNWHERE" in l))
     print("kick_sound_test: %d passed, %d failed" % (passed, failed))
     return 1 if failed else 0

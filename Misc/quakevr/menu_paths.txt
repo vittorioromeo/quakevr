@@ -3166,6 +3166,7 @@ vr_limbs_hinge_damping|2|Tunables|Limbs Elbow And Knee Damping|Advanced Settings
 vr_limbs_hang_damping|2|Tunables|Limbs Hanging Damping|Advanced Settings > Debug > Tunables > Limbs Hanging Damping
 vr_decap_pop_projectile|2|Tunables|Decap Pop Projectile|Advanced Settings > Debug > Tunables > Decap Pop Projectile
 vr_melee_carried_blade_stab|2|Tunables|Carried Blade Stab|Advanced Settings > Debug > Tunables > Carried Blade Stab
+vr_melee_wall_volume|2|Tunables|Punch And Bash On Walls Volume|Advanced Settings > Debug > Tunables > Punch And Bash On Walls Volume
 vr_parry_muzzle_angle|2|Tunables|Parry Muzzle Angle|Advanced Settings > Debug > Tunables > Parry Muzzle Angle
 vr_forcegrab_miss_speed|2|Tunables|Forcegrab Miss Speed|Advanced Settings > Debug > Tunables > Forcegrab Miss Speed
 vr_forcegrab_settle|2|Tunables|Force Grab: Settle Time|Advanced Settings > Debug > Tunables > Force Grab: Settle Time

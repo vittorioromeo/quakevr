@@ -185,6 +185,7 @@ QVR_TUNABLE(vr_decap_pop_projectile, "0.5") // any other projectile's kill at th
 
 // Combat > Other
 QVR_TUNABLE(vr_melee_carried_blade_stab, "0.75") // share of the fist's blow a blade carried in the hand (the loose bayonet) deals as a VR stab by its tip (its slash stays the fist's blow; flat play's blows untouched): about half the dagger's same stab, as its throw is
+QVR_TUNABLE(vr_melee_wall_volume, "0.9") // a fist's or a gun's blow on a wall, a door or a loose prop: how loud its material sounds (0: the old slap and clink)
 QVR_TUNABLE(vr_parry_muzzle_angle, "45") // degrees: a weapon whose far end (a gun's muzzle, a blade's tip) points within this of the attacker doesn't parry
 
 // Carrying and Throwing > Other

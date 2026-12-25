@@ -28,9 +28,6 @@ change a test's limits before the cause is known.
   left the hand after a shaft hit (1 run of 10).
 - **Leaning**: Copper, Rogue's eel and lavaman, and AD's own checkattack don't aim at a leaning player. Start:
   `VR_Lean_Clear` as fight.cpp calls it (ROUND26 "leanaim").
-- **Fists and gun bashes on a wall** still have the slap and the ricochet a kick had (ROUND29 "kicksound").
-- **Sounds sent from right on a wall's face** lose 10 dB: `outOfSolid` (vr_audio.cpp) moves only those inside it. Kicks and
-  wall jumps are mended; others not checked.
 - **A staggering grunt's off hand** ends over 6 units from its gun's grip in 2 of 12 (ROUND28 "gunfriction").
 - **Ragdoll climb** at seed 8: the pull works 4 times of 6 (archive/ROUND25.md "Ragdoll climb leftovers").
 - **Finite water**: a spill under a lip is unproven (`lipcheck` needs a breach whose tunnel dips). Online, a Toolgun brush
