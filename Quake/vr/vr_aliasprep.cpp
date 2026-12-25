@@ -5,6 +5,7 @@
 #include "console.h"
 #include "cvar.h"
 #include "vr_ambient.hpp"
+#include "vr_animsmooth.hpp"
 #include "vr_api_render.h"
 #include "vr_jobs.hpp"
 #include "vr_mem.hpp"
@@ -99,8 +100,9 @@ void transformPrepEntity(za::SizeT slot, const entity_t* e)
     a.ok     = R_AliasTransformAhead(&a.after, e, &a.lerp, a.matrix) != 0;
 }
 
-// vr_alias_rows_hash: the alias batches' instance rows hashed since the last call (compare vr_alias_jobs 0 and 1 over
-// the same seeded run), the lists run ahead and the parts taken (vr_alias_jobs 2: compared, and how many differed)
+// vr_alias_rows_hash: the alias batches' instance rows, bones and swing rows hashed since the last call (compare
+// vr_alias_jobs 0 and 1 over the same seeded run), the lists run ahead and the parts taken (vr_alias_jobs 2: compared,
+// and how many differed)
 void rowsHash_f()
 {
     if (!hashing)
@@ -265,7 +267,7 @@ extern "C" void VR_AliasTransformChecked(int same)
     aliasprep::checked(aliasprep::Part::Transform, same != 0);
 }
 
-extern "C" void VR_AliasRowsHash(const void* rows, int bytes, int count, int extra)
+extern "C" void VR_AliasRowsHash(const void* rows, int bytes, int count, int extra, const entity_t* const* posed, qboolean depth)
 {
     if (!hashing)
     {
@@ -277,6 +279,17 @@ extern "C" void VR_AliasRowsHash(const void* rows, int bytes, int count, int ext
     }
     hashBytes(&count, sizeof(count));
     hashBytes(&extra, sizeof(extra));
+    for (int i = 0; posed && i < count; i++)
+    {
+        const float* bones = nullptr;
+        const int    n     = depth ? VR_AliasShadowBonePoses(posed[i], &bones) : VR_AliasBonePoses(posed[i], &bones);
+        if (n > 0 && bones)
+        {
+            hashBytes(bones, sizeof(float) * 12u * static_cast<za::SizeT>(n));
+        }
+    }
+    const za::Vector<glm::vec4>& swings = animsmooth::batchSwings();
+    hashBytes(swings.data(), swings.size() * sizeof(glm::vec4));
     tally.batches++;
     tally.rows += static_cast<za::U64>(count > 0 ? count : 0);
 }

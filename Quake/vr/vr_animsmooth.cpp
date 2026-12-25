@@ -729,6 +729,11 @@ bool animsmooth::drawnPoints(const entity_s* e, int pose1, int pose2, float blen
 }
 
 
+const za::Vector<glm::vec4>& animsmooth::batchSwings()
+{
+    return batches.swing0;
+}
+
 void animsmooth::captureDraws(const entity_s* e)
 {
     smoothDebug.capture     = Capture{};

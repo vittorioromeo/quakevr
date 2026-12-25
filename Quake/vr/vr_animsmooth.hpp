@@ -4,6 +4,7 @@
 #pragma once
 
 #include <glm/fwd.hpp>
+#include "Zancle/Container/Vector.hpp"
 
 struct entity_s;
 struct qmodel_s; // (declared here, at global scope: an elaborated `struct qmodel_s*` below would name a new type in
@@ -72,5 +73,7 @@ bool serverBox(struct qmodel_s* model, const ServerLerp& lerp, glm::vec3& lo, gl
 // drawnPoints) if it was drawn at client time `time`.
 void captureDraws(const entity_s* e);
 bool capturedPoints(double time, const int* verts, int n, glm::vec3* out);
+// The swing rows of the batch being filled (vr_alias_rows_hash).
+[[nodiscard]] const za::Vector<glm::vec4>& batchSwings();
 
 } // namespace qvr::animsmooth
