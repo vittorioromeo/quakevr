@@ -1217,7 +1217,7 @@ Numbers: ThinLTO, author's settings, 3440x1441, each run alone, base and new alt
 | scene | what | before | after |
 |---|---|---|---|
 | search_first, flat, 3 runs | worst frame | 26.6 ms (25.7-31.5) | 11.4 (10.9-15.1) |
-| search_first, mock headset, 2 runs | worst frame | 24.1 (24.0-24.2) | 7.0 (6.7-7.2) |
+| search_first, mock headset, 3 runs | worst frame | 24.2 (24.0-25.5) | 7.2 (6.7-7.6) |
 | gore, 3 runs | worst frame | 67.5 (67.4-67.9) | 42.2 and 46.7; 67.1 in the one run without the kept piece list |
 | gore, 3 runs | frames over 33 ms | 5, 5, 8 | 2, 2, 3 |
 | gore, 3 runs | p50 / p99 | 4.66 / 10.84 | 4.61 / 10.89: no change |
@@ -1228,8 +1228,8 @@ A big held thing's place (LTO, alone; old and new timed 9 times each at the same
 limb 5.10 and 5.98 ms -> 0.55 and 0.63 (at most 0.68); three others 0.30-0.43 -> 0.14-0.17; the easy ones 0.05-0.09 -> 0.08-0.09,
 up to 0.05 ms more, once a hold. Every answer the same, as in 1,311 random holds offline.
 
-Not explained: `limb_held` had one frame of 41 ms in one of three runs before, and one of 65 ms in one of three after. `limbs_flung`
-(2 runs) went from 45.7 and 17.1 to 15.1 and 15.2 at its worst, too spread before to call a gain.
+Not explained: `limb_held` had one frame of 41 ms in one of three runs before, and one of 65 ms in one of three after. `limbs_flung`'s
+worst frames (17.1, 18.6, 45.7 before; 15.1, 15.2, 17.1 after) meet at their ends: no gain claimed.
 
 **Left**: A2 (what `T_Damage` itself does, 2-3 ms a kill) not begun: it needs zones first. A3's budget for props' bodies not done: a
 prop without a body for a tick changes the physics. The cut limb's normal map is still made in the hit when the disk cache has
