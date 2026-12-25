@@ -166,8 +166,24 @@ const char* OpenXrBackend::runtimeName() const
     return runtime[0] ? runtime : "openxr";
 }
 
+void OpenXrBackend::sayCrashed(const char* next, bool layersTried) const
+{
+    const char* const who = runtime[0] ? runtime : currentAttempt.label.cStr();
+    // (What to change; the log has the layers and overlays.)
+    Con_Printf("\x02VR: %s crashed (%s): the game caught it and %s.\n", who, faultText, next);
+    if (!layersTried)
+    {
+        Con_Printf(
+            "VR: %svr_xr_api_layers 0 turns off the OpenXR API layers installed (overlays, toolkits); "
+            "qvr_openxr.txt has the details\n",
+            vdxr ? "set Virtual Desktop's OpenXR runtime to SteamVR (the Streamer's settings), or " : "");
+    }
+    VR_LogsIncident(va("%s crashed (%s), caught", who, faultText));
+}
+
 bool OpenXrBackend::start()
 {
+    layersNotice.clear();
     xrruntime::beginLog();
     xrruntime::loaderDebug();
     const xrruntime::Plan plan = xrruntime::plan();
@@ -199,7 +215,55 @@ bool OpenXrBackend::start()
             xrruntime::note("OpenXR: SteamVR isn't running: the game starts it\n");
             (void)startmode::waitForSteamVr(0.0, vr_xr_steamvr_cold.value, false);
         }
-        if (startRuntime())
+        bool started     = startRuntime();
+        bool layersTried = false; // (without the API layers too: once a runtime)
+        if (!started && layersSuspected)
+        {
+            // An API layer (an overlay's, a toolkit's) sits between the game and the runtime and can break either: the
+            // same runtime once more without them, this start only. A missing headset is not a layer's doing.
+            const xrruntime::LayersOn on = xrruntime::layersOn();
+            if (!on.fixed.empty())
+            {
+                xrruntime::warn("OpenXR: API layers the game can't turn off (no switch in their manifests): %s\n",
+                                xrruntime::namesOf(on.fixed).cStr());
+            }
+            if (!on.switchable.empty())
+            {
+                const za::String names = xrruntime::namesOf(on.switchable);
+                const bool       one   = on.switchable.size() == 1;
+                layersTried            = true;
+                if (runtimeFaulted)
+                {
+                    sayCrashed("tries it again without the API layers", true);
+                }
+                xrruntime::warn("OpenXR: %s failed to start: once more without the API layers (%s)\n",
+                                attempt.label.cStr(),
+                                names.cStr());
+                stop();
+                resetRuntimeState();
+                xrruntime::use(plan, attempt, true);
+                q_snprintf(crashBase, sizeof(crashBase), "OpenXR, starting %s without API layers", attempt.label.cStr());
+                VR_SetCrashVr(crashBase);
+                started = startRuntime();
+                if (started)
+                {
+                    const char* const what = one ? "layer" : "layers";
+                    const char* const why  = one ? "it stopped VR" : "one of them stopped it";
+                    xrruntime::warn("VR started without the add-on %s %s: %s\n", what, names.cStr(), why);
+                    xrruntime::note(
+                        "VR: to start without API layers every time: Advanced Settings > Debug > Profiling and Memory > "
+                        "OpenXR API Layers off\n");
+                    layersNotice = va("VR started without the add-on %s\n", what);
+                    layersNotice += xrruntime::namesOf(on.switchable, "\n");
+                    layersNotice += va("\n%s.", why);
+                }
+                else
+                {
+                    xrruntime::warn("OpenXR: %s failed without the API layers too\n", attempt.label.cStr());
+                }
+            }
+        }
+        if (started)
         {
             xrruntime::setOutcome(plan, static_cast<int>(i));
             step("started");
@@ -208,16 +272,7 @@ bool OpenXrBackend::start()
         xrruntime::warn("OpenXR: %s failed to start\n", attempt.label.cStr());
         if (runtimeFaulted)
         {
-            // Said in the game too: what to change (the log has the layers and overlays).
-            Con_Printf("\x02VR: %s crashed (%s): the game caught it and %s.\n",
-                       runtime[0] ? runtime : attempt.label.cStr(),
-                       faultText,
-                       i + 1 < plan.attempts.size() && plan.fallback ? "tries the next runtime" : "plays flat");
-            Con_Printf(
-                "VR: %svr_xr_api_layers 0 turns off the OpenXR API layers installed (overlays, toolkits); "
-                "qvr_openxr.txt has the details\n",
-                vdxr ? "set Virtual Desktop's OpenXR runtime to SteamVR (the Streamer's settings), or " : "");
-            VR_LogsIncident(va("%s crashed (%s), caught", runtime[0] ? runtime : attempt.label.cStr(), faultText));
+            sayCrashed(i + 1 < plan.attempts.size() && plan.fallback ? "tries the next runtime" : "plays flat", layersTried);
         }
         stop(); // (all of it: the next runtime starts from nothing)
         resetRuntimeState();
@@ -232,6 +287,7 @@ bool OpenXrBackend::start()
 
 bool OpenXrBackend::startRuntime()
 {
+    layersSuspected = false;
     // Each a step of the start-up trace (vr_startlog.cpp): a runtime that hangs in one shows which.
     const auto traced = [this](const char* what, bool (OpenXrBackend::*create)(), const char* reason)
     {
@@ -242,13 +298,16 @@ bool OpenXrBackend::startRuntime()
         VR_StepEnd();
         if (ok)
             return true;
-        const char* advice = "Run Diagnostics for the full log.";
+        const bool noContext = lastCheck == XR_SUCCESS && create == &OpenXrBackend::createSession; // (the game's own)
+        layersSuspected      = create != &OpenXrBackend::createInstance &&
+                               (runtimeFaulted || (!noContext && lastCheck != XR_ERROR_FORM_FACTOR_UNAVAILABLE));
+        const char* advice   = "Run Diagnostics for the full log.";
         if (runtimeFaulted)
         {
             reason = "The VR runtime crashed.";
             advice = "Disable OpenXR overlays and retry.";
         }
-        else if (lastCheck == XR_SUCCESS && create == &OpenXrBackend::createSession)
+        else if (noContext)
         {
             reason = "OpenGL context unavailable.";
             advice = "Check GPU drivers and VR runtime.";
