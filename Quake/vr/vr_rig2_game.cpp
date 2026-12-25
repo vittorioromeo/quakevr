@@ -747,7 +747,9 @@ static void feetOnRig(const Rig& a, const ragdoll::Rig& rig, const entity_t* e, 
         legs[s].hinge = F[d.thigh].rot * (Sh.range.y > -Sh.range.x ? -Sh.axis : Sh.axis);
         legs[s].thigh = glm::distance(T.pivot, Sh.pivot);
         legs[s].shin  = glm::distance(Sh.pivot, Ft.pivot);
-        legs[s].rise  = 0.5f * (legs[s].ankle.z - Ft.pivot.z + legs[s].toe.z - Ft.end.z);
+        // (its sole's as well: a run's foot comes down on its heel, its toes up)
+        legs[s].rise = za::min(0.5f * (legs[s].ankle.z - Ft.pivot.z + legs[s].toe.z - Ft.end.z),
+                               legs[s].sole.z - soles[s].z);
     }
     agfeet::Place at;
     glm::vec3     angles;
