@@ -40,8 +40,10 @@ SCENES = [
 ]
 
 
-def adb(*a, timeout=300):
+def adb(*a, timeout=300, required=True):
     r = subprocess.run([ADB, *a], capture_output=True, text=True, errors="replace", env=ENV, timeout=timeout, stdin=subprocess.DEVNULL)
+    if required:
+        r.check_returncode()
     return (r.stdout + r.stderr).strip()
 
 
@@ -64,7 +66,7 @@ def run(name, text, keep):
     adb("shell", "mv -f /data/local/tmp/qvr_profile.cfg %s/quakevr/qvr_profile.cfg && chmod 666 %s/quakevr/qvr_profile.cfg" % (FILES, FILES))
     adb("shell", "am force-stop " + APP)
     adb("logcat", "-c")
-    adb("shell", "input keyevent KEYCODE_WAKEUP")
+    adb("shell", "input keyevent KEYCODE_WAKEUP", required=False)
     adb("shell", "am start -n %s/.QuakeVRActivity --es args '-noconfigwrite -unattended +exec qvr_profile.cfg'" % APP)
     end = time.time() + MINUTES * 60
     while "PROFILE DONE" not in adb("logcat", "-d", "-s", "QuakeVR:*"):
@@ -73,15 +75,20 @@ def run(name, text, keep):
             return None
         time.sleep(5)
     adb("shell", "am force-stop " + APP)
-    files = []
-    for part in ("load", "play"):
-        there, here = "%s/export/%s_%s.profraw" % (FILES, name, part), os.path.join(keep, "%s_%s.profraw" % (name, part))
-        adb("pull", there, here)
-        adb("shell", "rm -f " + there)
-        if not os.path.exists(here):
-            print("%s: no counts (is it the counting APK?)" % name)
-            return None
-        files.append(here)
+    # Failed pulls must never turn last run's --keep files into this run's counts.
+    names = [f"{name}_{part}.profraw" for part in ("load", "play")]
+    files = [os.path.join(keep, f) for f in names]
+    with tempfile.TemporaryDirectory(dir=keep) as staging:
+        for f in names:
+            staged = os.path.join(staging, f)
+            adb("pull", f"{FILES}/export/{f}", staged)
+            if not os.path.isfile(staged) or not os.path.getsize(staged):
+                print("%s: no counts (is it the counting APK?)" % name)
+                return None
+        for f, dest in zip(names, files):
+            os.replace(os.path.join(staging, f), dest)
+    for f in names:
+        adb("shell", f"rm -f {FILES}/export/{f}", required=False)
     print("%s: counted" % name, flush=True)
     return files
 
@@ -109,11 +116,12 @@ def main():
                 sys.exit("make_profile: %s failed: the profile is as it was" % name)
             counts += ["-weighted-input=1," + files[0], "-weighted-input=10," + files[1]]
     finally:
-        adb("shell", "am force-stop " + APP)
-        adb("shell", "rm -f %s/quakevr/qvr_profile.cfg" % FILES)
-        adb("shell", "am broadcast -a com.oculus.vrpowermanager.automation_disable")
+        adb("shell", "am force-stop " + APP, required=False)
+        adb("shell", "rm -f %s/quakevr/qvr_profile.cfg" % FILES, required=False)
+        adb("shell", "am broadcast -a com.oculus.vrpowermanager.automation_disable", required=False)
     subprocess.run([tool[0], "merge", "--sparse", *counts, "-o", OUT], check=True, stdin=subprocess.DEVNULL)
     print("make_profile: %s, %.1f MB (counts in %s)" % (OUT, os.path.getsize(OUT) / 1e6, keep))
 
 
-main()
+if __name__ == "__main__":
+    main()
