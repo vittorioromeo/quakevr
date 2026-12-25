@@ -252,8 +252,9 @@ static void weaponModelMuzzle(edict_t* e, float* r)
     }
 }
 
-bool agSwingDryTime(float& s);         // (vr_builtins_agpose.inc: true in a swing's dry run, `s` its time into the act)
-void aglookNote(edict_t* g, bool may); // (vr_builtins_agpose.inc: where its head looks at its enemy, kept: aglook::of)
+bool agSwingDryTime(float& s); // (vr_builtins_agpose.inc: true in a swing's dry run, `s` its time into the act)
+// (vr_builtins_agpose.inc) Where its head looks at its enemy, in whole degrees to its left and up; false: nowhere of its own.
+bool aglookSend(edict_t* g, bool may, int& yaw, int& pitch);
 // riggrip (vr_agoffgrip.hpp): the off hand's two-handed hotspot of the humanoid whose keys are being added, decided
 // by the first key added (QC VR_AGK_Keys begins with weapondrawnpose 28, which clears it): every key's grip offset is
 // then that hotspot's, and agposesend tells the clients which. agGripSubject (vr_builtins_agpose.inc): humanoid `g`
@@ -1119,8 +1120,9 @@ void PF_agposesend()
         }
         agGripFrame = AgGripFrame{};
     }
-    // (agpose: where its head looks, for the views here: not in a take, nor behind its shield)
-    aglookNote(G_EDICT(OFS_PARM0), (sendFl & 1) == 0 && !shieldUp);
+    // (agpose: where its head looks: not in a take, nor behind its shield)
+    int          lookYaw = 0, lookPitch = 0;
+    const bool   look = aglookSend(G_EDICT(OFS_PARM0), (sendFl & 1) == 0 && !shieldUp, lookYaw, lookPitch);
     const bool   body = (fl & 65536) != 0;
     const float* gx   = G_VECTOR(OFS_PARM5);
     const float* gy   = G_VECTOR(OFS_PARM6);
@@ -1135,7 +1137,8 @@ void PF_agposesend()
     const int  grunt   = G_EDICTNUM(OFS_PARM0);
     const bool compact = svs.maxclients > 1 && grunt > 0;
     agpsShort(static_cast<float>(compact ? -grunt : grunt));
-    agpsShort(static_cast<float>(G_EDICTNUM(OFS_PARM1)));
+    const int weapon = G_EDICTNUM(OFS_PARM1);
+    agpsShort(static_cast<float>(look ? ~weapon : weapon)); // (negative: its look ends the message)
     agpsByte(static_cast<float>(sendFl));
     agpsByte(agpsRint(agpsMin(1, agpsMax(0, *glob(Bindings::agpWr))) * 255));
     agpsShorts(glob(Bindings::agpV), 64); // (meleesmooth: sixty-fourths, as QC's)
@@ -1191,6 +1194,11 @@ void PF_agposesend()
         {
             agpsByte(static_cast<float>(gripNth));
         }
+    }
+    if (look)
+    {
+        agpsByte(static_cast<float>(lookYaw & 255));
+        agpsByte(static_cast<float>(lookPitch & 255));
     }
     if (agpsScoped)
     {

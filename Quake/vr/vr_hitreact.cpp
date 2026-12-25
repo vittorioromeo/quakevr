@@ -55,8 +55,6 @@
 #include "vr_modelmetadata.hpp"
 #include "vr_ragdoll.hpp"
 #include "vr_rigpose.hpp"
-#include "vr_body_queries.hpp"
-#include "vr_svstatus.hpp"
 #include "vr_mem.hpp"
 #include "vr_poselive.hpp"
 #include "vr_posestudio.hpp"
@@ -1417,6 +1415,8 @@ void parseArmPose()
     const int  wire      = MSG_ReadShort();
     const int  ent       = wire < 0 ? -wire : wire;
     m.prop               = MSG_ReadShort();
+    m.look               = m.prop < 0; // (where its head looks ends the message)
+    m.prop               = m.look ? ~m.prop : m.prop;
     m.flags              = MSG_ReadByte();
     m.wr                 = static_cast<float>(MSG_ReadByte()) / 255.f;
     const auto readFrame = [wire](glm::vec3& fw, glm::vec3& up)
@@ -1518,15 +1518,18 @@ void parseArmPose()
                 MSG_ReadByte()); // (riggrip: its off hand's two-handed hotspot, not the first)
         }
     }
+    if (m.look)
+    {
+        m.lookYaw   = static_cast<float>(MSG_ReadChar());
+        m.lookPitch = static_cast<float>(MSG_ReadChar());
+    }
     // Unscoped poses (vr_net_cullposes 0 or the QC fallback) share the event span. Consume
     // their bytes on a late datagram but never let them replace a newer pose.
     if (msg_badread || cl_stalemessage || ent <= 0 || ent >= cl_max_edicts)
     {
         return;
     }
-    m.t = cl.mtime[0];
-    // (where its head looks: the game's on this machine, not in the message: vr_aglook.hpp)
-    m.look     = svstatus::local().active && bodyview::local().headLook(ent, m.lookYaw, m.lookPitch);
+    m.t        = cl.mtime[0];
     ArmPose* s = armPoseOf(ent, true);
     if (!s)
     {

@@ -84,6 +84,7 @@
 #include "vr_progs.hpp"
 #include "vr_debris.hpp"
 #include "vr_protocol.hpp"
+#include "vr_netquat.hpp"
 #include "vr_cheats_scene.hpp"
 #include "vr_adtank_hosted.hpp"
 #include "vr_playerhit.hpp"
@@ -3305,11 +3306,16 @@ namespace
 } // namespace
 
 // One link per tether, on its tank or loose flail head. Both surviving
-// props send the severed flag when a fuel hose has been cut.
+// props send the severed flag when a fuel hose has been cut. A worn backpack: its place on its wearer's back.
 static bool sendsHose(edict_t* ent, const FieldOffsets& fields)
 {
     if (fieldFloatOr(ent, fields.vr_hosecut, 0.f) > 0.f)
         return true;
+    if (const float pack = fieldFloatOr(ent, fields.vr_wp_state, 0.f); pack == 1.f || pack == 2.f)
+    {
+        qvr::adtank::WornThing on;
+        return qvr::adtank::wornRest(ent, on);
+    }
     if (fields.vr_fuellink < 0 || !fieldInt(ent, fields.vr_fuellink))
         return false;
     const char* name = PR_GetString(ent->v.classname);
@@ -3381,11 +3387,24 @@ extern "C" void VR_WriteEntityUpdate(sizebuf_t* msg, edict_t* ent, int bits)
     {
         const int link = fieldFloatOr(ent, f.vr_hosecut, 0.f) > 0.f ? 0 : fieldInt(ent, f.vr_fuellink);
         const int gun  = link ? NUM_FOR_EDICT(PROG_TO_EDICT(link)) : 0;
-        MSG_WriteShort(msg, gun);
-        if (gun)
+        // (coopsync: what is worn, on its wearer's chest bone: a constant, so the snapshots carry it once)
+        qvr::adtank::WornThing on;
+        const bool             placed = fieldFloatOr(ent, f.vr_hosecut, 0.f) <= 0.f && qvr::adtank::wornRest(ent, on);
+        const bool             tank   = qvr::entclass::is(ent, qvr::entclass::Kind::VrFueltankWorn);
+        MSG_WriteShort(msg, placed && !tank ? -1 : gun);
+        if (placed && (gun || !tank))
         {
-            const bool worn   = qvr::entclass::is(ent, qvr::entclass::Kind::VrFueltankWorn);
-            const int  wearer = worn && ent->v.owner ? NUM_FOR_EDICT(PROG_TO_EDICT(ent->v.owner)) : 0;
+            MSG_WriteShort(msg, ~on.wearer);
+            MSG_WriteByte(msg, on.chest);
+            for (int i = 0; i < 3; i++)
+            {
+                MSG_WriteShort(msg, static_cast<int>(za::clamp(za::round(on.rest.pos[i] * 128.f), -32767.f, 32767.f)));
+            }
+            MSG_WriteLong(msg, static_cast<int>(qvr::netquat::pack(on.rest.rot)));
+        }
+        else if (gun)
+        {
+            const int wearer = tank && ent->v.owner ? NUM_FOR_EDICT(PROG_TO_EDICT(ent->v.owner)) : 0;
             MSG_WriteShort(msg, wearer);
             if (!wearer)
             {

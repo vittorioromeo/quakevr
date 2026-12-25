@@ -6,6 +6,7 @@
 #include "vr_players_iter.hpp"
 #include "vr_netragdoll.hpp"
 #include "vr_ragbody.hpp"
+#include "vr_drawnpose.hpp"
 #include "q_types.h"
 #include "vr_netquat.hpp"
 #include <glm/vec3.hpp>
@@ -32,6 +33,10 @@
 #include "Zancle/Math/Exp.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strchr.hpp"
+#include "Zancle/Base/Strstr.hpp"
+#include "Zancle/Math/MinMax.hpp"
+#include "vr_held.hpp"
+#include "vr_rigpose.hpp"
 #include "vr_seat.hpp"
 #include "vr_api_render.h"
 #include "vr_box3d.hpp"
@@ -97,6 +102,7 @@ struct Ring
 struct ClientRags
 {
     BodyLog          log;
+    BodyLog          armLog; // vr_mp_armlog's
     za::Vector<Ring> rings;
     int              held[2]{}; // ragdoll entity owned by each hand in this seat's current snapshot
     za::U32          stamp{0};
@@ -202,6 +208,100 @@ void bodylog_f()
         qvr::svstatus::queries().logBodies(seatId, seconds, radius);
     else
         seat::withLocalSeat(seatId, [&](const SeatCtx& ctx) { rags(ctx).log.begin(seconds, radius, "cl"); });
+}
+
+void armlog_f()
+{
+    if (Cmd_Argc() < 2)
+    {
+        Con_Printf(
+            "usage: vr_mp_armlog <seconds> [radius]: the armed humanoids near you as this machine draws them, each frame "
+            "of game time (mp_ah: where each one's head looks; mp_aw: the tanks and packs on their backs)\n");
+        return;
+    }
+    const double seconds = Q_atof(Cmd_Argv(1));
+    const float  radius  = Cmd_Argc() > 2 ? static_cast<float>(Q_atof(Cmd_Argv(2))) : 700.f;
+    seat::withLocalSeat(Cmd_LocalSeat(), [&](const SeatCtx& ctx) { rags(ctx).armLog.begin(seconds, radius, "drawn"); });
+}
+
+// A tank or a pack of its own that an armed humanoid may wear.
+[[nodiscard]] bool wornModel(const char* name)
+{
+    return ZA_STRSTR(name, "vr_fueltank") || ZA_STRSTR(name, "progs/backpack.mdl") || ZA_STRSTR(name, "vrenfpack");
+}
+
+void logArmedClient(const SeatCtx& ctx, BodyLog& log)
+{
+    if (log.seconds <= 0 || ctx.viewEntity() <= 0 || ctx.viewEntity() >= ctx.client().num_entities)
+        return;
+    const double t = netsnap::drawClock(ctx).time;
+    if (!log.sample(t, 1.0 / 144.0))
+        return;
+    struct Body
+    {
+        int            num{0};
+        rigpose::Rigid chest;
+    };
+    za::Vector<Body> bodies;
+    const float*     me = ctx.entities()[ctx.viewEntity()].origin;
+    for (const entity_t& e : nonPlayerEntities(ctx))
+    {
+        const int       num = static_cast<int>(&e - ctx.entities());
+        drawnpose::Seen s;
+        if (!e.model || e.model->type != mod_alias || !near(e.origin, me, log.radius) || ragdoll::published(num) ||
+            !drawnpose::seen(num, s) || !s.body)
+        {
+            continue;
+        }
+        bodies.pushBack({num, s.chest});
+        Con_Printf("mp_ah: t=%.4f n=%d m=%s yaw=%.2f fw=%.4f,%.4f,%.4f tilt=%.4f f=%s\n",
+                   t,
+                   num,
+                   e.model->name,
+                   s.angles.y,
+                   s.headFw.x,
+                   s.headFw.y,
+                   s.headFw.z,
+                   s.headLeft.z,
+                   s.frame);
+    }
+    for (const entity_t& e : nonPlayerEntities(ctx))
+    {
+        const int       num = static_cast<int>(&e - ctx.entities());
+        drawnpose::Seen s;
+        if (!e.model || e.model->type != mod_alias || !wornModel(e.model->name) || !near(e.origin, me, log.radius) ||
+            !drawnpose::seen(num, s))
+        {
+            continue;
+        }
+        // (on whose back: the nearest chest; its place and a point 12 units along its up, in that chest's space)
+        const Body* on   = nullptr;
+        float       most = 40.f;
+        for (const Body& b : bodies)
+        {
+            const float d = glm::distance(b.chest.pos + b.chest.rot * glm::vec3{0.f, 0.f, 30.f}, s.origin);
+            on            = d < most ? &b : on;
+            most          = za::min(most, d);
+        }
+        if (!on)
+        {
+            continue;
+        }
+        const glm::quat undo = glm::inverse(on->chest.rot);
+        const glm::mat3 axes = held::axesFromAngles(&s.angles[0], false);
+        const glm::vec3 at = undo * (s.origin - on->chest.pos), up = undo * (s.origin + axes[2] * 12.f - on->chest.pos);
+        Con_Printf("mp_aw: t=%.4f n=%d m=%s on=%d p=%.3f,%.3f,%.3f u=%.3f,%.3f,%.3f\n",
+                   t,
+                   num,
+                   e.model->name,
+                   on->num,
+                   at.x,
+                   at.y,
+                   at.z,
+                   up.x,
+                   up.y,
+                   up.z);
+    }
 }
 
 void logClient(const SeatCtx& ctx, ClientRags& state)
@@ -550,8 +650,15 @@ void logFrame(const SeatCtx& ctx)
         logClient(ctx, *data);
 }
 
+void logArmed(const SeatCtx& ctx)
+{
+    if (auto* data = seat::partIfMade<ClientRags>(ctx.mutableSeat(), seat::Part::NetRagdoll))
+        logArmedClient(ctx, data->armLog);
+}
+
 void initClient()
 {
+    Cmd_AddCommand("vr_mp_armlog", armlog_f);
     Cmd_AddCommand("vr_mp_bodylog", bodylog_f);
 }
 } // namespace qvr::netrag

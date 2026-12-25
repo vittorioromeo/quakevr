@@ -193,17 +193,18 @@ struct ArmMetric
 // Simulation history and render batches must survive a different seat being drawn.
 struct TankState
 {
-    za::Vector<Link> links;
-    Worn             worn[wornMax];
-    int              wornCount = 0;
-    ArmCapsule       armCaps[armCapsuleCount];
-    int              armCapCount = 0;
-    ArmMetric        armMetrics[2];
-    Hose             carried[carriedCount];
-    Hose             worldHoses[worldHoseMax];
-    Hose             stubs[stubMax];
-    int              stubsDrawn = 0; // (vr_adgun_hose_info)
-    BackTank         back;
+    za::Vector<Link>      links;
+    za::Vector<WornThing> placed; // (a remote server's: the worn tanks' and packs' places on their wearers' backs)
+    Worn                  worn[wornMax];
+    int                   wornCount = 0;
+    ArmCapsule            armCaps[armCapsuleCount];
+    int                   armCapCount = 0;
+    ArmMetric             armMetrics[2];
+    Hose                  carried[carriedCount];
+    Hose                  worldHoses[worldHoseMax];
+    Hose                  stubs[stubMax];
+    int                   stubsDrawn = 0; // (vr_adgun_hose_info)
+    BackTank              back;
     int lastHeld[2]{-1, -1}; // each hand's fuelled gun last frame (-1: none): a gun newly in a hand gives the tank its colour
     int lastWant[carriedCount]{}; // every carried slot's fuelled gun last frame, its variant + 1 (0 none): a draw from a holster
     SeenTank  seenTanks[seenMax];
@@ -1576,6 +1577,7 @@ void clearLinks(const SeatCtx& ctx)
         return;
     auto& state = seat::part<TankState>(ctx.mutableSeat(), seat::Part::AdTank);
     state.links.clear();
+    state.placed.clear();
     state.wornCount = 0;
     for (auto& h : state.worldHoses)
         h.live = false;
@@ -1597,6 +1599,23 @@ void receiveLink(const Link& link, bool present)
     if (present)
         links.pushBack(link);
 }
+void receiveWorn(int num, const WornThing* place)
+{
+    auto& placed = tankState().placed;
+    for (auto it = placed.begin(); it != placed.end(); ++it)
+    {
+        if (it->num == num)
+        {
+            if (place)
+                *it = *place;
+            else
+                placed.erase(it);
+            return;
+        }
+    }
+    if (place)
+        placed.pushBack(*place);
+}
 int replicaAttachments(Attachment (&out)[wornMax])
 {
     int n = 0;
@@ -1610,6 +1629,14 @@ int replicaAttachments(Attachment (&out)[wornMax])
                          geom::vec(t.msg_origins[0]) - geom::vec(m.msg_origins[0]),
                          geom::vec(t.msg_angles[0]),
                          m.msg_angles[0][1]};
+        for (const WornThing& w : tankState().placed)
+        {
+            if (w.num == link.tank && w.wearer == link.wearer)
+            {
+                out[n - 1].chest = w.chest;
+                out[n - 1].rest  = w.rest;
+            }
+        }
         if (n == wornMax)
             break;
     }
@@ -1647,20 +1674,20 @@ void relinkWorn()
     }
     const bool hosted = svstatus::local().active;
     const int  limit  = cl.num_entities;
-    if (hosted)
+    // The worn backpacks, and the tanks below, on the chest bones as drawn this frame: the server places them on the
+    // bone as it was last drawn, or as its frame has it, behind a body that walks, turns or staggers (agpose: 3 to 7
+    // units). A remote server's come with each one's update, the tanks among them (coopsync).
+    WornThing        packs[packMax];
+    const WornThing* worn = hosted ? packs : localTank.placed.data();
+    const int  count = hosted ? bodyview::local().wornPacks(limit, packs) : static_cast<int>(localTank.placed.size());
+    const auto rides = [limit](const WornThing& w)
     {
-        // The worn backpacks, and the tanks below, on the chest bones as drawn this frame: the server places them on the bone
-        // as it was last drawn, or as its frame has it, behind a body that walks, turns or staggers (agpose: 3 to 7 units).
-        WornPack  packs[packMax];
-        const int count = bodyview::local().wornPacks(limit, packs);
-        for (int i = 0; i < count; i++)
-        {
-            entity_t* e = partNow(packs[i].pack);
-            if (e && partNow(packs[i].wearer))
-            {
-                (void)rideChest(*e, packs[i].wearer, packs[i].chest, packs[i].rest);
-            }
-        }
+        entity_t* e = w.num < limit && w.wearer < limit ? partNow(w.num) : nullptr;
+        return e && partNow(w.wearer) && rideChest(*e, w.wearer, w.chest, w.rest);
+    };
+    for (int i = 0; i < count; i++)
+    {
+        (void)rides(worn[i]);
     }
     if (vr_adgun_tank_worn.value != 0.f)
     {
@@ -1859,8 +1886,3 @@ void drawOpaque()
 }
 
 } // namespace qvr::adtank
-
-extern "C" void VR_RelinkWornTanks(void)
-{
-    qvr::adtank::relinkWorn();
-}

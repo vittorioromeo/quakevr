@@ -5267,6 +5267,145 @@ RAG_PART_POS, RAG_PART_TURN = 2.0, 3.0  # a moving ragdoll part at B against the
 RAG_ENT_POS, RAG_ENT_TURN = 2.0, 3.0    # a moving prop, gib or weapon
 
 
+# (coopsync) The armed kinds of mp_armsync: class, units ahead of A, units to his left, weapon (26: a flamethrower, its tank
+# worn; 0: its own roll).
+ARMSYNC_KINDS = (("monster_vr_grunt", 150, -60, 26), ("monster_vr_enforcer", 210, -60, 26), ("monster_vr_ogre", 290, -40, 26),
+                 ("monster_vr_grunt", 230, 60, 4), ("monster_vr_knight", 330, 60, 0), ("monster_vr_hknight", 400, 0, 0),
+                 ("monster_vr_dguard", 420, 90, 0))
+ARMSYNC_SECONDS = 8
+ARMSYNC_HEAD = 6.0    # degrees between a head as B draws it and as the host does at the same moment, on average,
+ARMSYNC_HEAD95 = 20.0 # ... p95: a flinch's shake is each machine's own (up to 17.5; before coopsync 29 to 80)
+ARMSYNC_BODY = 3.0    # ... while their bodies face the same way within this: one that turns 300 degrees/s is drawn a few ms apart
+ARMSYNC_WORN = 0.5    # units a worn tank or pack may sit elsewhere on its wearer's back at B, p95
+ARMSYNC_TURN = 3.0    # ... and degrees
+MP_AH = re.compile(r"mp_ah: t=(\S+) n=(\d+) m=(\S+) yaw=(\S+) fw=(\S+) tilt=(\S+)")
+MP_AW = re.compile(r"mp_aw: t=(\S+) n=(\d+) m=(\S+) on=(\d+) p=(\S+) u=(\S+)")
+
+
+def vec_angle(u, v):
+    n = math.sqrt(sum(x * x for x in u) * sum(x * x for x in v))
+    return math.degrees(math.acos(max(-1.0, min(1.0, sum(x * y for x, y in zip(u, v)) / max(n, 1e-9)))))
+
+
+def armlog_series(lines):
+    """vr_mp_armlog's lines -> ({ent: [(t, head forward, body's yaw)]}, {(thing, wearer): [(t, place, its up, model)]})."""
+    heads, worn = {}, {}
+    for l in lines:
+        m = MP_AH.match(l)
+        if m:
+            heads.setdefault(int(m.group(2)), []).append((float(m.group(1)), rag_vec(m.group(5)), float(m.group(4))))
+            continue
+        m = MP_AW.match(l)
+        if m:
+            p, u = rag_vec(m.group(5)), rag_vec(m.group(6))
+            worn.setdefault((int(m.group(2)), int(m.group(4))), []).append(
+                (float(m.group(1)), p, [x - y for x, y in zip(u, p)], m.group(3)))
+    return heads, worn
+
+
+def mean_p95(v):
+    v = sorted(v)
+    return (sum(v) / len(v), v[min(len(v) - 1, int(0.95 * len(v)))]) if v else (0.0, 0.0)
+
+
+def armsync(s):
+    """coopsync (2026-12-25): the heads of the armed enemies and the tanks and packs on their backs as a joined player draws
+    them against the host's own drawing, at the same moment of game time (vr_mp_armlog on both), while they fight two
+    players: the heads within ARMSYNC_HEAD degrees on average, the things on a back within ARMSYNC_WORN units and
+    ARMSYNC_TURN degrees of where the host has them on it. B walks from side to side: their heads follow him."""
+    srv, a, b, ea, eb = join(s, listen=True, flat="AB", level="vrtesthall", srv_first="developer 1",
+                             first=lambda srv, a, ea: put_at(srv, a, ea, (-260.0, HALL_START_Y - 60.0, HALL_Z), 90))
+    a.cmd("god; notarget")
+    b.cmd("god; notarget")
+    put_at(srv, b, eb, ARMED_B, 90)
+    kinds = {}
+    for cls, ahead, left, wid in ARMSYNC_KINDS:
+        since = srv.mark()
+        srv.cmd("vr_physics_spawn %s %d %d %d" % (cls, ahead, left, wid))
+        _, made = srv.wait(r"vr_physics_spawn: \d+ %s at" % cls, 20, since, "a %s ahead" % cls)
+        kinds[int(made.split("vr_physics_spawn: ")[1].split()[0])] = cls[11:]
+    a.cmd("notarget")
+    b.cmd("notarget")
+    mark = srv.mark()
+    srv.cmd("vr_mp_after 2 armsync_on")  # (they turn on the players and raise their guns)
+    srv.wait(r"mp_after: .* armsync_on", 60, mark, "two seconds of the fight")
+    since_a, since_b, before = a.mark(), b.mark(), b.proxy.snapshot()
+    b.cmd("vr_net_bytes reset; vr_mp_armlog %d 900" % ARMSYNC_SECONDS)
+    a.cmd("vr_mp_armlog %d 900" % (ARMSYNC_SECONDS + 1))
+    for i, move in enumerate(("+moveright", "-moveright; +moveleft", "-moveleft; +moveright", "-moveright; +moveleft", "-moveleft")):
+        b.cmd(move)
+        mark = srv.mark()
+        srv.cmd("vr_mp_after 1.2 armsync%d" % i)
+        srv.wait(r"mp_after: .* armsync%d" % i, 60, mark, "B from side to side")
+    b.wait(r"mp_bodylog: done", 120, since_b, "B's log")
+    w = b.proxy.window(before, b.proxy.snapshot())
+    a.wait(r"mp_bodylog: done", 120, since_a, "A's log")
+    since = b.mark()
+    b.cmd("vr_net_bytes")
+    _, line = b.wait(r"mp_netbytes: ", 10, since)
+    s.note("B's link down %d B/s, poses %.0f B/s, entities %.0f B/s" % (
+        w["down"]["bytes_s"], float(fields(line)["snap_pose"]) / ARMSYNC_SECONDS, float(fields(line)["snap_ent"]) / ARMSYNC_SECONDS))
+    ha, wa = armlog_series(a.lines[since_a:])
+    hb, wb = armlog_series(b.lines[since_b:])
+    # The heads: B's against the host's at its time.
+    heads = 0
+    for ent, cs in sorted(hb.items()):
+        hs, j, off, turning = ha.get(ent, []), 0, [], 0
+        for t, fw, yaw in cs:
+            while j + 1 < len(hs) and hs[j + 1][0] < t:
+                j += 1
+            if j + 1 >= len(hs) or not hs[j][0] <= t <= hs[j + 1][0] or hs[j + 1][0] - hs[j][0] > 0.05:
+                continue
+            if min(abs((yaw - h[2] + 180.0) % 360.0 - 180.0) for h in hs[j:j + 2]) > ARMSYNC_BODY:
+                turning += 1
+                continue
+            f = (t - hs[j][0]) / max(1e-9, hs[j + 1][0] - hs[j][0])
+            off.append(vec_angle(fw, [x + (y - x) * f for x, y in zip(hs[j][1], hs[j + 1][1])]))
+        if ent not in kinds or len(off) < 72:
+            s.note("head of %d (%s): %d moments to compare" % (ent, kinds.get(ent, "?"), len(off)))
+            continue
+        heads += 1
+        mean, p95 = mean_p95(off)
+        s.metric("armsync_head_%s_%d" % (kinds[ent], ent), round(mean, 2))
+        s.check("the %s's head at B within %.0f degrees of the host's on average (p95 %.0f)" % (
+            kinds[ent], ARMSYNC_HEAD, ARMSYNC_HEAD95), mean <= ARMSYNC_HEAD and p95 <= ARMSYNC_HEAD95,
+            "%.1f degrees, p95 %.1f, over %d moments (%d more with the body turning)" % (mean, p95, len(off), turning))
+    s.check("heads compared on most of the seven", heads >= 4, "%d" % heads)
+    # The things on their backs: each against its middle place on that back at the host.
+    tanks = packs = 0
+    for key, cs in sorted(wb.items()):
+        hs = wa.get(key, [])
+        if len(cs) < 72 or len(hs) < 72 or key[1] not in kinds:
+            continue
+        mid = [sorted(h[1][i] for h in hs)[len(hs) // 2] for i in range(3)]
+        up = [sorted(h[2][i] for h in hs)[len(hs) // 2] for i in range(3)]
+        # (while the host has it on that back: a pack shot off, or beside another's chest, is no longer worn)
+        times, on = [h[0] for h in hs], [dist(h[1], mid) <= ARMSYNC_WORN for h in hs]
+
+        def worn_at(t):
+            j = bisect.bisect_left(times, t)
+            near = [k for k in range(max(0, j - 8), min(len(hs), j + 8)) if abs(times[k] - t) <= 0.1]
+            return len(near) >= 4 and all(on[k] for k in near)
+
+        cs = [c for c in cs if worn_at(c[0])]
+        if len(cs) < 72:
+            s.note("the thing %d on %d: %d moments to compare" % (key[0], key[1], len(cs)))
+            continue
+        own, own95 = mean_p95([dist(h[1], mid) for h in hs if dist(h[1], mid) <= ARMSYNC_WORN])
+        mean, p95 = mean_p95([dist(c[1], mid) for c in cs])
+        turn, turn95 = mean_p95([vec_angle(c[2], up) for c in cs])
+        tank = "vr_fueltank" in cs[0][3]
+        tanks, packs = tanks + (1 if tank else 0), packs + (0 if tank else 1)
+        s.metric("armsync_%s_%s_%d" % ("tank" if tank else "pack", kinds[key[1]], key[1]), round(p95, 2))
+        s.check("the %s on the %s's back at B where the host has it (p95 %.1f units, %.0f degrees)" % (
+            "tank" if tank else "pack", kinds[key[1]], ARMSYNC_WORN, ARMSYNC_TURN), p95 <= ARMSYNC_WORN and turn95 <= ARMSYNC_TURN,
+            "%.2f units, p95 %.2f; turned %.1f degrees, p95 %.1f; the host's own moves %.2f, p95 %.2f; %d moments" % (
+                mean, p95, turn, turn95, own, own95, len(cs)))
+    s.check("tanks and packs compared", tanks >= 2 and packs >= 1, "%d tanks, %d packs" % (tanks, packs))
+    cs = client_snap_status(b)
+    s.check("B read every snapshot (none undecodable)", cs and int(cs["undecodable"]) == 0, "%s" % cs)
+
+
 def cosmetics_b6b(s, srv, a, b, ea, eb):
     """MP_PLAN B6b: B's holstered shotgun drawn at A where B drew it, and the server's holsterpos for B where B's
     holster is; B's pauldrons (steel, bigger) on A's copy of his body as on his own; B seated: A's copy posed as his own
@@ -17217,6 +17356,8 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
             deathbody(s)
         elif test == "mp_ragsync":
             ragsync(s)
+        elif test == "mp_armsync":
+            armsync(s)
         elif test == "mp_foehold":
             foehold(s)
         elif test in ("mp_cutmode", "mp_cutmode_vr"):
@@ -17553,6 +17694,7 @@ SUITE = [
     ("mp_vanish", ()),
     ("mp_fuzz", ()),
     ("mp_guests", ()),
+    ("mp_armsync", ()),
     ("mp_jitter", ()),
     ("mp_nat", ()),
     ("mp_emptyflood", ()),

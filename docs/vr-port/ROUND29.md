@@ -879,14 +879,13 @@ Four points of the flat-screen testers. Every number is of the body as drawn (`d
   to its enemy's, while it aims, strikes or has seen it in the last 5 s) and
   `headLook` turns neck and head there, level, on top of the twist, the lean and the kicks, eased over a tenth of a second.
   `vr_agrunt_head_look_most` (75 degrees from the chest; 0: as before). Not while it takes a weapon up nor behind its shield.
-  The look isn't in the pose's message: that would raise `QVR_NET_VERSION` (77, as in beta 14: the author, 2026-12-22). The views on
-  the machine the game runs on read it from the server (`aglook::of`); a joined co-op player sees the heads as before.
+  The look ends the pose's message (`QVR_SVC_ARMPOSE`; "coopsync" below), for every view, the host's too.
   The arms, the weapon and the aim are not touched. After: 2 to 7 degrees off on average, 13.8 in the worst single frame, tilted 2.9
   at most. The test allows 10 on average over a case and 15 in one frame (a few cases pass 10 for a frame).
 - **Tanks and packs** (307): the tank was put by the server's frame and carried by the entity's yaw alone, a pack by the chest bone as
   drawn the frame before: 3 to 7 units behind the back, walking, turning and staggering. Both are now fixed once in the chest bone's
   rest space (`adtank::wornPlace`, `agarmor::packRest`) and laid on that bone as drawn this frame (`relinkWorn`). The hoses start from
-  there. A joined co-op player still has the tank by the old way (his packs too): the server doesn't send the places.
+  there. A joined co-op player gets the places with the things' updates ("coopsync" below).
 - **The ogre's two-handed rest**: its idle was the hammer upright before its face, a fist on each side of it. Pose key 603000: the haft on its
   right shoulder, the head behind it, both hands low before the belly. Tried and dropped: head on the floor and haft low across to the
   left (the off hand doesn't reach the haft).
@@ -1307,3 +1306,38 @@ some twenty small steps, the largest (the smoothing's rows) 0.1 ms in fight48.
 
 Not taken up: `vr_alias_jobs` (light, grid and transform run ahead) stays 0. It was measured slower on the Quest and level on
 the PC (archive/ROUND26.md, aliaspool2). The first round's table said these already run on the pool; they do not.
+
+## coopsync: a joined player sees the armed enemies' heads, tanks and packs as the host does (branch agent/coopsync, 2026-12-25)
+
+**The network version is 78** (77 in betas 13 and 14): a joined player's enemies looked where their frames had them, and the tanks and packs
+on their backs trailed behind (agpose sent neither). Neither can be worked out from what 77 sends: a humanoid's enemy isn't sent, nor how
+long ago it saw him, nor whose back a pack is on; and a tank's place comes from the host's own settings.
+
+- **The heads**: the weapon's number `w` in `QVR_SVC_ARMPOSE` written as `~w` (negative) says that two bytes end the message: whole degrees to
+  its left and up. The server holds each until it is more than 0.75 of a degree off (`aglookSend`), so a target that stands still costs
+  nothing; the views ease it as before. The host's own view reads it from the message too: `vr_aglook.hpp`, its way round the message, is gone.
+- **The tanks and packs**: their place on the wearer's chest bone goes with the thing's own update (`U_QVR_HOSE`: a wearer `w` written as
+  `~w`, then 11 bytes; gun -1 for a pack). It doesn't change while the thing is worn, so the snapshots carry it once. `adtank::wornRest`
+  is the one place that says it, for the host's view and the wire. The client lays them on its own drawn bone (`relinkWorn`), as the host does.
+- **Demos**: neither mark was ever written before 78, so older demos read as they did (no looks, the tanks by the old way).
+
+Measured by `mp_test.py armsync` (new, in the suite): seven armed enemies of all six kinds, three with flamethrowers, fight two players in
+vrtesthall for 8 s while B walks from side to side; both games log what they draw (`vr_mp_armlog`, Debug > Network: Log Armed Enemies as
+Drawn) and B's is compared with the host's at the same moment of game time.
+
+| B against the host | before | after |
+|---|---|---|
+| a head, on average (one row a kind) | 14 to 27 degrees | 0.8 to 3.6 |
+| a head, 95th percentile | 29 to 81 degrees | 2.5 to 17.5 |
+| a tank on its back, 95th percentile | 1.7 to 2.5 units | 0.01 |
+| a pack on its back, 95th percentile | 4.5 to 4.7 units | 0.01 |
+
+What is left of the heads is a flinch's shake (each machine's own). Moments with the two bodies turned over 3 degrees apart are left out:
+one that spins is drawn a few milliseconds apart.
+
+Bandwidth (`mp_armed`, two runs each, six armed grunts): B's link down in the fight 17.7 and 25.4 KB/s before, 17.2 and 17.4 after; a pose's
+entry 16.9 and 17.8 bytes before, 16.2 and 15.1 after: the fight decides, no cost shows. Idle 5.9 and 7.2 before, 6.2 and 6.1 after. `mp_loss` is over its
+budget on the link **up** (the player's own body), which this doesn't touch.
+
+`vr_physics_spawn <class> <distance> <left> <weapon>`: an armed humanoid with that weapon. The two format changes that wait in
+BACKLOG.md ("With the next change of the network format") are not in this.

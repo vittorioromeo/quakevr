@@ -152,7 +152,47 @@ bool wornPlace(edict_t* t, edict_t* m, const glm::vec3& lo, const glm::vec3& hi,
     return true;
 }
 
-int wornPacks(int limit, WornPack (&out)[packMax])
+bool wornRest(edict_t* e, WornThing& out)
+{
+    const int num = NUM_FOR_EDICT(e);
+    if (e->free || !e->v.modelindex)
+    {
+        return false;
+    }
+    if (entclass::is(e, entclass::Kind::VrFueltankWorn))
+    {
+        const int wearer = e->v.owner ? NUM_FOR_EDICT(PROG_TO_EDICT(e->v.owner)) : 0;
+        for (const WornRest& w : wornRests.get())
+        {
+            if (w.tank == num && w.wearer == wearer && w.chest >= 0 && w.frame > host_framecount - 72)
+            {
+                out = {num, wearer, w.chest, w.rest};
+                return true;
+            }
+        }
+        return false;
+    }
+    // (1 on a living one, 2 on a dead one; 3 off)
+    const float state = progs::fieldFloatOr(e, progs::fields().vr_wp_state, 0.f);
+    if ((state != 1.f && state != 2.f) || progs::fields().vr_wp_wearer < 0)
+    {
+        return false;
+    }
+    const int ofs    = progs::fieldInt(e, progs::fields().vr_wp_wearer);
+    const int wearer = ofs ? NUM_FOR_EDICT(PROG_TO_EDICT(ofs)) : 0;
+    edict_t*  m      = wearer > 0 ? progs::edictAt(wearer) : nullptr;
+    glm::vec3 at, mid, half;
+    glm::mat3 axes;
+    const int chest = m ? agarmor::packBone(m) : -1;
+    if (chest < 0 || !agarmor::packRest(m, at, axes, mid, half))
+    {
+        return false;
+    }
+    out = {num, wearer, chest, {glm::quat_cast(axes), at}};
+    return true;
+}
+
+int wornPacks(int limit, WornThing (&out)[packMax])
 {
     int n = 0;
     if (!serving(progs::fields().vr_wp_wearer))
@@ -163,24 +203,10 @@ int wornPacks(int limit, WornPack (&out)[packMax])
     for (int k = edictindex::nextClassname(svs.maxclients, "vr_wornpack"); k > 0 && n < packMax;
          k     = edictindex::nextClassname(k, "vr_wornpack"))
     {
-        edict_t* e = EDICT_NUM(k);
-        // (1 on a living one, 2 on a dead one; 3 off)
-        const float state = e->free ? 0.f : progs::fieldFloatOr(e, progs::fields().vr_wp_state, 0.f);
-        if ((state != 1.f && state != 2.f) || !e->v.modelindex || k >= limit)
+        if (k < limit && wornRest(EDICT_NUM(k), out[n]) && out[n].wearer < limit)
         {
-            continue;
+            n++;
         }
-        const int ofs    = progs::fieldInt(e, progs::fields().vr_wp_wearer);
-        const int wearer = ofs ? NUM_FOR_EDICT(PROG_TO_EDICT(ofs)) : 0;
-        edict_t*  m      = wearer > 0 && wearer < limit ? progs::edictAt(wearer) : nullptr;
-        glm::vec3 at, mid, half;
-        glm::mat3 axes;
-        const int chest = m ? agarmor::packBone(m) : -1;
-        if (chest < 0 || !agarmor::packRest(m, at, axes, mid, half))
-        {
-            continue;
-        }
-        out[n++] = {k, wearer, chest, {glm::quat_cast(axes), at}};
     }
     return n;
 }
@@ -357,13 +383,10 @@ int wornAttachments(int limit, Attachment (&out)[wornMax])
             continue;
         Attachment& a = out[wornCount++];
         a = {{n, gun, wearer}, geom::vec(e->v.origin) - geom::vec(m->v.origin), geom::vec(e->v.angles), m->v.angles[1]};
-        for (const WornRest& w : wornRests.get())
+        if (WornThing w; wornRest(e, w))
         {
-            if (w.tank == n && w.wearer == wearer && w.frame > host_framecount - 72)
-            {
-                a.chest = w.chest;
-                a.rest  = w.rest;
-            }
+            a.chest = w.chest;
+            a.rest  = w.rest;
         }
     }
     return wornCount;

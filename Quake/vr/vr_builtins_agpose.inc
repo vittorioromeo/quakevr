@@ -2355,15 +2355,18 @@ bool agShieldSend(edict_t* g, edict_t* p, edict_t* pL, int sendFl, float& stretc
     return out > 1.f && za::fabs(yaw) < 115.f;
 }
 
+// ... as its pose's messages have it: whole degrees, held until it is off by more than that: a target almost still
+// costs a remote player no bytes.
 struct AgLook
 {
-    int   ent{0}, frame{-1};
-    bool  on{false};
-    float yaw{0.f}, pitch{0.f};
+    int  ent{0}, frame{-1};
+    bool on{false};
+    int  yaw{0}, pitch{0};
 };
+constexpr float agLookHeld = 0.75f;
 seat::SharedWorld<za::Array<AgLook, rigpose::maxArmedPosed>, seat::Replication::Authoritative> agLooks{"armed heads' looks"};
 
-void aglookNote(edict_t* g, bool may)
+bool aglookSend(edict_t* g, bool may, int& yaw, int& pitch)
 {
     const int num  = NUM_FOR_EDICT(g);
     AgLook*   slot = &agLooks.get()[0];
@@ -2376,9 +2379,21 @@ void aglookNote(edict_t* g, bool may)
         }
         slot = l.frame < slot->frame ? &l : slot; // (the one longest unused)
     }
-    slot->ent   = num;
-    slot->frame = host_framecount;
-    slot->on    = may && agLookAt(g, slot->yaw, slot->pitch);
+    const bool had = slot->ent == num && slot->on;
+    float      y = 0.f, p = 0.f;
+    slot->ent       = num;
+    slot->frame     = host_framecount;
+    slot->on        = may && agLookAt(g, y, p);
+    const auto hold = [&](int& held, float now)
+    { held = had && za::fabs(now - static_cast<float>(held)) <= agLookHeld ? held : static_cast<int>(za::lround(now)); };
+    if (slot->on)
+    {
+        hold(slot->yaw, y);
+        hold(slot->pitch, p);
+    }
+    yaw   = slot->yaw;
+    pitch = slot->pitch;
+    return slot->on;
 }
 
 // VR_AGP_Pose. False: left to QuakeC (nothing done).
