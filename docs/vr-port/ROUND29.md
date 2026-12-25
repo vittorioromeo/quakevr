@@ -1195,3 +1195,42 @@ triangles. 40 of 41.
 them, as before. Loose weapons after H were not compared. Working the place out takes 0.1 to 0.6 ms, once a hold, but 6 ms for a
 shambler's limb (a debug print in a normal build, not a timing run): no loop over its triangles, but some 1,500 places tried
 with part of it behind the eye.
+
+## perfopt_a: loading and creating things in play, made ahead (branch agent/perfopt_a, 2026-12-25)
+
+From `qvr-kit/perf_1225/table.md`, set A. Nothing here changes what is seen, heard or saved; no settings.
+
+- **A cut body's next limb** (`limbmodel::cutFrame`, `takePart`): a monster with its hand off loses the rest of the arm as a model
+  of its own (`#limb6m192`). It was read and built inside `T_Damage`. Its file is built on the pool once the first cut is seen, and
+  only precached at its cut, so model order and saved indexes stay. At most 48 bodies' files are kept, the oldest go first.
+- **No skin files looked for by a limb's name** (`VR_ExternalSkin`): three folder searches of 0.9 ms a limb. The map load's listings
+  answer them, but any new folder made in play (a cache's) drops those until the next map. A skin file named for a limb
+  (`ogre.mdl#limb3_0.png`) would no longer be found; none is shipped.
+- **A limb's first piece** (`limbmodel::pieceOf`): keeps the list of its vertices from the model's making; it built the limb again.
+- **The main menu** (`bigfont::prepare`) and **the menu's pages** (`menu::prepareSearch`): in `VR_NewMap`'s prewarm, 14 and 33 ms more
+  on the first map only.
+- **A big held thing's place** (`flatbulk::solve`): a lower bound of each place's cost first, only those that could win measured in
+  full, later lots on the pool. The same place, bit for bit.
+
+Numbers: ThinLTO, author's settings, 3440x1441, each run alone, base and new alternating; medians, the range in brackets.
+
+| scene | what | before | after |
+|---|---|---|---|
+| search_first, flat, 3 runs | worst frame | 26.6 ms (25.7-31.5) | 11.4 (10.9-15.1) |
+| search_first, mock headset, 2 runs | worst frame | 24.1 (24.0-24.2) | 7.0 (6.7-7.2) |
+| gore, 3 runs | worst frame | 67.5 (67.4-67.9) | 42.2 and 46.7; 67.1 in the one run without the kept piece list |
+| gore, 3 runs | frames over 33 ms | 5, 5, 8 | 2, 2, 3 |
+| gore, 3 runs | p50 / p99 | 4.66 / 10.84 | 4.61 / 10.89: no change |
+| gore, Release, one run each | cut limb's load in the hit | 10.3, 11.2, 11.3 | 0.6, 0.7, 1.3 |
+| gore, Release, one run, both ways timed | a limb's first piece, 63 of them | 0.7-3.3 each, 102 in all | 0.001 each |
+
+A big held thing's place (LTO, alone; old and new timed 9 times each at the same 19 holds of real things, medians): a shambler's
+limb 5.10 and 5.98 ms -> 0.55 and 0.63 (at most 0.68); three others 0.30-0.43 -> 0.14-0.17; the easy ones 0.05-0.09 -> 0.08-0.09,
+up to 0.05 ms more, once a hold. Every answer the same, as in 1,311 random holds offline.
+
+Not explained: `limb_held` had one frame of 41 ms in one of three runs before, and one of 65 ms in one of three after. `limbs_flung`
+(2 runs) went from 45.7 and 17.1 to 15.1 and 15.2 at its worst, too spread before to call a gain.
+
+**Left**: A2 (what `T_Damage` itself does, 2-3 ms a kill) not begun: it needs zones first. A3's budget for props' bodies not done: a
+prop without a body for a tick changes the physics. The cut limb's normal map is still made in the hit when the disk cache has
+none (an ogre's: 21.6 ms once, with the skin files' searches still in it). `progs/vrenfpack.mdl` loads in play, 5.6 ms.
