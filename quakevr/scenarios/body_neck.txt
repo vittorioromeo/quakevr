@@ -1,0 +1,6 @@
+# body_neck: the player's own neck, looked at from above and in the mirror (a tick makes today's shape the body test's reference).
+title Your neck: from above and in the mirror
+map vrtesthall
+god
+notarget
+hint Look down at your neck and chest, then at yourself in the mirror beside Options > Player Appearance's panel: the neck joins the head and the chest without a step, a gap or a kink.
