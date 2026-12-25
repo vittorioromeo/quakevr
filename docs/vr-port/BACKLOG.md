@@ -79,6 +79,10 @@ change a test's limits before the cause is known.
   `world_switch_test.sh`; a steep or drop spawn map; a drill bit hidden and shown again.
 - **`vr_hull_preloadtest`**: 36, 56, 24 and 18 hulls missing on e1m1, e2m1, vrstart and ad_tears, on every build tried.
 - **`vr_wornpack_test` 21**: the death knight's pack box, and a shot through it. 33 once gave no verdict in 420 s.
+- **`vr_wornpack_test` 3, 13, 33, "thrown"** (vrtesthall, 3 of 9 runs; none of 15 on e1m1): the body flies -15 to 4 units, 8.7 asked. Carried, it
+  trails the hand by 13 to 33 units either way and the hold is at its cap (1.2 times its weight) before the swing, so 17.5 units of
+  swing add nothing. Bringing the hand over the pack first helped the hall (8 of 9) but not e1m1 (8 of 9): not kept. Next: film
+  seed 1 of 13 and 2 of 3 from the side (`vr_mock_camera 2.2 1.3 -0.9 0 90`), and see what holds the body as it is pulled.
 - **`flatwall` "tilted"**: a shotgun at a wall peaks 0.1125 degrees off (0.1 allowed). Run it again: ff4c1ce694 changed the
   wall search. From run to run: `flateject` `ssg` and `vr`, `flatmelee_test.sh`'s last check.
 - **Kicks** (vrtesthall): `flat_kick_tilt_test` seldom gets its downed grunt; `flat_kick_jump_test` lands at 5.05 units (4

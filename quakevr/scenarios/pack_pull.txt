@@ -1,0 +1,8 @@
+# pack_pull: a grunt with a backpack, its back to you, to hold and pull by the pack (packpull, ROUND30.md).
+title A grunt stands with its back to you: pull it by the backpack
+map vrtesthall
+start 0 -288 25 90
+god
+notarget
+spawnarmed monster_vr_grunt 4 0 45 0 0 0
+hint Take hold of the grunt's backpack and pull a little: it stays on its feet in front of you. Then yank it hard: it is lifted off its feet by the pack. Reset Test: a new grunt.

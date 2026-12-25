@@ -54,3 +54,16 @@ Turning it off was the plan; measured on the headset, it is what makes a gib fig
 difference at e1m1's start or in the hub and none to see in the pictures. So it stays, now as the default.
 Files: `vr_glsafe.cpp`, `vr_api_fs.h`, `iw/gl_shaders_async.c`, `iw/gl_shaders_strings.c`, `vr_tunables.inc`. Numbers:
 QUEST_OPTIMISATIONS.md "Medium precision".
+
+## packpull: an enemy held by its backpack stands its ground (agent/packpull, 2026-12-25)
+
+Hold a standing enemy by its worn backpack and pull gently: it struggles on the spot and stays on its feet. Before, it was lifted off
+them within a third of a second. A hard pull (1.5 m/s) still lifts it, after a quarter of a second; the limit of 1500 N is unchanged.
+- **Cause**: the pull is how far the pack is from your hand. Grabbed, the enemy ran off and turned round, and its own way counted as
+  your pull: 4 units of hand read as 11 to 17 (1741 N the grunt, 2348 the knight, 2624 the enforcer). Now 635 to 884 N.
+- **Mend** (`foeStep`, `packGripOn` in `vr_foegrab.cpp`): its own step or turn that would take the pack farther from your hand isn't
+  taken, if your hands are stronger than it. An ogre is stronger, and walks on as before. The hold also starts at 0 N: the hand put onto
+  the pack's surface began 1.8 units stretched.
+- **A lying one** dragged slowly still reads up to 1500 to 4000 N and may be lifted: its weight on the floor, as decided in ROUND23
+  ("Lift only"). Not changed.
+- `vr_wornpack_test` 3, 13, 33: 12/0 at 3 seeds on e1m1. The throw at their end still flips on vrtesthall: BACKLOG.md. Scene `pack_pull`.
