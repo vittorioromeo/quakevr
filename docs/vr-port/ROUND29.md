@@ -905,7 +905,7 @@ Four points of the flat-screen testers. Every number is of the body as drawn (`d
   over 2.5 units above the lowest its kind stands at is in the air (it counted one 6 to 11 up as on the floor after a spawn).
   Measured, each kind alone, one to four runs (units/s; before: firing 3 to 12, aiming 7 to 31, turning 15 to 25): firing 0.3 to 3.4,
   aiming 0.2 to 2.5, turning 0.2 to 2.8. One miss: AD's crossbow knight aiming, 9.5 in one run of four (its joints), so 308 can fail on it.
-  **Running and walking are not touched** (the author, 2026-12-25): see "agfeet4" below. For a while (agent/agfeet2, shipped in
+  **Running and walking are not touched** (the author, 2026-12-25): see "agfeet4" below. **The steps are long and calm since** "agfeet4, calmer steps" (below); the step times and distances above are the older ones. For a while (agent/agfeet2, shipped in
   6e9be98c4b) the feet were planted and strode in a run too.
 - **A falling body starts in its legs' own pose**: its parts and joints were made from the bones as drawn, with the planted legs up to 12
   degrees past the joints' limits, and the limits threw it as it began to fall. A tugged grunt's free hand moved 4.5 units (test 21, seed
@@ -1576,3 +1576,40 @@ animation alone does (the knight 31.5 to its 29.8; 99th percentile 4.7 to 8.0 ag
 differ (fight48 flat, armed16 in the headset's view). Not timed: less work than before.
 
 Clips (original, 6e9be98c4b, this): `review/agfeet3/clips`.
+
+### agfeet4, calmer steps (2026-12-25)
+
+The author on the steps above: "the only issue is that the steps are too frequent, I would prefer less frequent steps, otherwise it
+looks like tip-toeing", and of the ogre "steps are too small and too frequent". Of three versions in clips they picked the middle one,
+CALMER, in all four, with "the leg spread a tiny tiny bit less wide, but very little".
+
+What a firing body does (`vr_agfeet_info`: by kind, s in its stance, units/s, steps/s, units and s a step): in a fight left to itself it
+goes about 32 units/s, half to three quarters of the time at 25 to 35, and mostly **sideways**, about 90 degrees off its facing. A run's
+frame breaks the stance every 0.7 to 2 s, so most stances have two or three steps.
+
+`agfeet::plant` now:
+- a step takes `vr_agrunt_feet_step` (0.4 s now, a grunt's; the ogre's 0.45, by its leg) and less only for a body faster than its legs reach
+  (0.2 at least) or to uncross the feet;
+- a foot lands ahead of its **hip** along the body's way and stands until its body is well past it, its heel up behind by 3.5 units at most, a leg
+  at 98% of its length at most;
+- the foot whose time comes first steps, early enough that the other can follow;
+- a body going sideways opens with its leading foot and the other closes up to it: they never pass each other. (The trailing one went
+  first at the start, had no room and stepped again at once: a third of all steps.);
+- a landing keeps 4.5 units to its own side of the other foot, both as it lands and as its body has turned on over it;
+- on the spot it steps at 38 degrees (it was 20) and lands turned on by up to 26;
+- `wideFrom`, `wideCut`: of a landing's distance to the other foot, what is over 26 units (a grunt's) is 27% shorter: the author's tweak.
+
+| fight left to itself | steps/s before | now | units a step | s a step |
+|---|---|---|---|---|
+| grunt | 5.9 | 3.1 | 13.6, now 24 | 0.22, now 0.37 |
+| ogre | 5.5 | 3.3 | 15.1, now 28 | 0.23, now 0.43 |
+
+Pushed along at 58 to 70 units/s the grunt went from 8.4 to 4.7, the ogre from 8.4 to 4.0. A third of the old rate, which was the aim, is out of reach at these
+speeds: sideways a foot can only close up to the other, about 20 units of ground for a pair of steps. A longer step (0.52 s, CALMEST) gave
+3.0 and 2.6 in a fight.
+
+Feet apart in a stance (units, all four of the acts; CALMER as in the clips, and now): the grunt's widest 41.1 and 37.1, 95th percentile
+35.7 and 33.2; the ogre's 45.8 and 42.2, 39.5 and 37.5. The medians hardly change (17.0 and 16.7; 22.9 and 23.0).
+
+308's acts alone, by `scratch4`: 10 a fight left to itself, you going from side to side; 11 you run round it at 50 degrees/s. In all of 308 a kind may
+take 5 steps/s at most while it fires (the old steps: 5.2 to 7.2).

@@ -69,7 +69,7 @@ inline constexpr Tunable vr_agrunt_w_nailpistol{"vr_agrunt_w_nailpistol", "1", t
 inline constexpr Tunable vr_agrunt_w_revolver{"vr_agrunt_w_revolver", "0.25", tunableValue("0.25")};
 inline constexpr Tunable vr_agrunt_strike_hips{"vr_agrunt_strike_hips", "0.3", tunableValue("0.3")};
 inline constexpr Tunable vr_agrunt_strike_head{"vr_agrunt_strike_head", "0.5", tunableValue("0.5")};
-inline constexpr Tunable vr_agrunt_feet_step{"vr_agrunt_feet_step", "4", tunableValue("4")};
+inline constexpr Tunable vr_agrunt_feet_step{"vr_agrunt_feet_step", "0.4", tunableValue("0.4")};
 inline constexpr Tunable vr_agrunt_feet_far{"vr_agrunt_feet_far", "1200", tunableValue("1200")};
 inline constexpr Tunable vr_agrunt_head_look_most{"vr_agrunt_head_look_most", "75", tunableValue("75")};
 inline constexpr Tunable vr_agrunt_thrust_draw_t{"vr_agrunt_thrust_draw_t", "0.32", tunableValue("0.32")};

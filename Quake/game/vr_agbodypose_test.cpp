@@ -9,7 +9,7 @@
 //       its backpack in its chest bone's own space, as drawn: how far they move there while it walks, turns, staggers.
 //   308 footslide ("they still move a little bit towards the player, which makes it look like they're skating"): the speed
 //       of its feet while they are on the floor, firing, turning on the spot, shoved, moved sideways in its aim; how often
-//       each is lifted; whether they cross. In a run's frames (chasing you, going round you) its legs are the frames' own:
+//       each is lifted (long calm steps: 5 a second at most as it fires); whether they cross. In a run's frames (chasing you, going round you) its legs are the frames' own:
 //       drawn without a difference (the author, 2026-12-25: "The regular run/walk animations were fine").
 //       Drawn (run.sh -Draw): a monster's place between the server's steps moves on only as it is drawn.
 // cvar scratch1: one kind alone (its number + 1). scratch2: one loadout alone (+ 1). scratch3: 308 traces every frame.
@@ -104,12 +104,16 @@ constexpr float kHeadTilt = 6.0f; // degrees its head may lean
 
 constexpr const char* kBackActs[] = {"walking", "turning", "staggering"};
 constexpr const char* kFootActs[] =
-    {"firing", "turning", "shoved", "sidling", "aside", "chasing", "walking", "stopping", "drifting"};
+    {"firing", "turning", "shoved", "sidling", "aside", "chasing", "walking", "stopping", "drifting", "fighting", "circled"};
 constexpr int kActCount = 3;
-constexpr int kFootActsAlone = 9; // (the last two by scratch4 alone: a run, firing near you, a run; firing, then moved aside too)
+constexpr int kFootActsAlone = 11; // (the last two by scratch4 alone: a run, firing near you, a run; firing, then moved aside too)
 constexpr int kFootActCount = 7; // (the feet: going sideways round you, running and in its aim, chasing you, far off, and in its walk's frames)
-constexpr int kSidling = 3, kAside = 4, kChasing = 5, kWalking = 6, kStopping = 7, kDrifting = 8;
-constexpr float kActTime[] = {5.0f, 4.0f, 5.0f, 5.0f, 5.0f, 6.0f, 3.0f, 6.0f, 5.0f};
+constexpr int kSidling = 3, kAside = 4, kChasing = 5, kWalking = 6, kStopping = 7, kDrifting = 8, kFighting = 9,
+              kCircled = 10;
+constexpr float kActTime[] = {5.0f, 4.0f, 5.0f, 5.0f, 5.0f, 6.0f, 3.0f, 6.0f, 9.0f, 14.0f, 9.0f};
+constexpr float kStrafe = 180.0f, kStrafeFor = 1.3f,
+                kFightFrom = 300.0f; // fighting: you go from side to side before it (units/s, s, units), it does what it will
+constexpr float kCircle = 50.0f; // circled: degrees/s you run round it
 constexpr float kNearAt = 1.7f, kFarAt = 3.3f; // s: you are near it, far off again
 constexpr float kDriftAt = 2.2f, kDriftSpeed = 40.0f; // s, units/s: moved on towards you, then to its left
 constexpr float kAsideFlip = 2.5f; // s to one side, then to the other
@@ -131,6 +135,7 @@ constexpr const char* kWhys[] = {"its pose", "a step", "held", "too short", "its
 constexpr int kWhyCount = 5;
 constexpr float kStateLeast = 1.0f; // foot seconds on the floor a state is judged by,
 constexpr float kRunLeast = 1.0f; // ... seconds of walking or running,
+constexpr float kStepsMost = 5.0f; // steps/s while it fires (the author: "the steps are too frequent"; 5 to 7 then)
 constexpr float kCrossMost = 0.05f; // share of the time its feet may be crossed
 constexpr float kShinsNear = 3.0f; // units between the middles of two shins that go through each other
 constexpr float kReloadAt = 2.5f; // s into the firing it reloads, asked to
@@ -393,7 +398,8 @@ void ActFrame (QG_VIEW* G, Ent p, Ent g, bool feet)
 {
 	const float t = G->time - bp.t0;
 	const glm::vec3 from = E (g)->origin;
-	const float now = bi::vectoyaw (E (p)->origin - from);
+	// (circled: by the clock; vectoyaw gives whole degrees, a tick's way is less)
+	const float now = feet && bp.act == kCircled ? bp.yaw + kCircle * t : bi::vectoyaw (E (p)->origin - from);
 	E (g)->health = 1000.0f;
 	E (p)->health = 100.0f;
 	E (p)->velocity = glm::vec3 (0.0f);
@@ -403,9 +409,19 @@ void ActFrame (QG_VIEW* G, Ent p, Ent g, bool feet)
 	const float dist = shoved && !feet                                             ? 48.0f
 	                   : bp.act == 1                                               ? 150.0f
 	                   : feet && bp.act == kStopping && t >= kNearAt && t < kFarAt ? 200.0f
-	                   : feet && (bp.act < kChasing || bp.act == kWalking || bp.act == kDrifting)
+	                   : feet && (bp.act < kChasing || bp.act == kWalking || bp.act == kDrifting || bp.act == kCircled)
 	                       ? 220.0f
 	                       : 520.0f;
+	if (feet && bp.act == kFighting)
+	{
+		// (you before the place it began at, not before it: nothing moves it but itself)
+		const int leg = (int)(t / kStrafeFor);
+		const float in = t - (float)leg * kStrafeFor;
+		const float side = kStrafe * (leg % 2 == 0 ? in - 0.5f * kStrafeFor : 0.5f * kStrafeFor - in);
+		bi::makevectors (glm::vec3 (0.0f, bp.yaw, 0.0f));
+		bi::setorigin (p, bp.home + G->v_forward * kFightFrom + G->v_right * side);
+		return;
+	}
 	bi::makevectors (glm::vec3 (0.0f, now + turn * dt, 0.0f));
 	glm::vec3 at = from + G->v_forward * dist;
 	at.z = E (p)->origin.z;
@@ -425,6 +441,8 @@ void ActFrame (QG_VIEW* G, Ent p, Ent g, bool feet)
 		g.set (&qfields::attack_finished, G->time + 0.3f);
 		E (g)->frame = (float)(walk.walk + (int)(t * 10.0f) % walk.walks);
 	}
+	if (feet && bp.act == kCircled)
+		g.set (&qfields::attack_finished, 0.0f);
 	if (feet && bp.act == kDrifting)
 	{
 		// (it fires on, its own steps to its left as well)
@@ -540,7 +558,7 @@ void FootSample (QG_VIEW* G, Ent g)
 	qvr::agfeet::Look look;
 	const bool known = qvr::agfeet::lookOf (NUM_FOR_EDICT (g.ed ()), look);
 	if (bp.had && Cvar_VariableValue ("scratch3") != 0.0)
-		Con_Printf ("feettrace: %.3f %s %s body %.1f %.1f yaw %.1f; %s %.2f %.1f %.1f %.1f; %s %.2f %.1f %.1f %.1f; hips %.2f %.2f %.2f chest %.2f %.2f %.2f\n",
+		Con_Printf ("feettrace: %.3f %s %s body %.1f %.1f yaw %.1f; %s %.2f %.1f %.1f %.1f; %s %.2f %.1f %.1f %.1f; hips %.2f %.2f %.2f chest %.2f %.2f %.2f you %.1f\n",
 		            G->time - bp.t0,
 		            kStates[state],
 		            s.frame,
@@ -562,7 +580,8 @@ void FootSample (QG_VIEW* G, Ent g)
 		            0.5f * (s.hip[0].z + s.hip[1].z),
 		            s.chest.pos.x,
 		            s.chest.pos.y,
-		            s.chest.pos.z);
+		            s.chest.pos.z,
+		            bi::vectoyaw (E (G->vr_agt_player)->origin - s.origin));
 	if (bp.had)
 	{
 		f.way += glm::length (glm::vec2 (s.origin) - glm::vec2 (bp.body));
@@ -642,7 +661,8 @@ void ActEnd (QG_VIEW* G, bool feet)
 					            100.0f * f.whyDown[w] / down,
 					            f.why[w] / f.whyDown[w]);
 			const float slide = f.slid / down;
-			const bool ok = runs ? f.differ == 0 : slide <= kSlideMost && f.crossed <= kCrossMost * f.time;
+			const bool calm = i != 0 || f.steps <= kStepsMost * f.time;
+			const bool ok = runs ? f.differ == 0 : slide <= kSlideMost && f.crossed <= kCrossMost * f.time && calm;
 			const bool judged = runs ? f.time >= kRunLeast : i != kStateChanging && f.down >= kStateLeast;
 			Con_Printf (" legs not the frames' own in %d of %d frames (%.3f at most)%s\n",
 			            f.differ,
