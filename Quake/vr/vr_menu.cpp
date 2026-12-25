@@ -109,6 +109,7 @@
 #include "vr_motion_take.hpp"
 #include "vr_props.hpp"
 #include "vr_protocol.hpp"
+#include "vr_ragdoll.hpp"
 #include "vr_relight.hpp"
 #include "vr_serverrules.hpp"
 #include "vr_setup.hpp"

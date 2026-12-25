@@ -1092,6 +1092,10 @@ float propBodyMass(int num)
         return 0.f;
     }
     const Slot& s = world->slots[num];
+    if (limbFor(num) && s.kind == Kind::Prop)
+    {
+        return propMass(EDICT_NUM(num)); // (a jointed limb: all its parts)
+    }
     return s.kind == Kind::Prop && !B3_IS_NULL(s.body) && b3Body_IsValid(s.body) ? b3Body_GetMass(s.body) : 0.f;
 }
 

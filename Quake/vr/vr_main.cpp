@@ -3083,6 +3083,7 @@ extern "C" void VR_ClientInit()
     Cmd_AddCommand("vr_test_confirm", testConfirm_f);
     kickcancel::registerCommands(); // vr_kickcancel_info, vr_kickcancel_test
     Cmd_AddCommand("vr_ragdoll_info", ragdoll::info_f);
+    grasp::setBentMesh(ragdoll::pieceMesh); // (the hands on a cut-off limb: its mesh as it hangs)
     Cmd_AddCommand("vr_torso_report", torso::report_f);
     bodytrack::registerCommands();    // vr_bodytrack_status, vr_bodytrack_stats
     dlightmap::registerCommands();    // vr_gl_world_dlmap_info
@@ -3161,6 +3162,7 @@ extern "C" void VR_ClientInit()
     meleeaudit::initView();
     Cmd_AddCommand("vr_ragdoll_draw_info", ragdoll::drawInfo_f);
     Cmd_AddCommand("vr_drawn_motion_test", ragdoll::motionTest_f);
+    Cmd_AddCommand("vr_limb_drawn", ragdoll::limbDrawn_f);
     doom::init();  // vr_doom and its commands (qvr_doom.dll loaded when first opened)
     audio::init(); // spatial audio's commands (vr_snd_info, vr_snd_test...); Steam Audio is loaded on first use
     mapindex::registerCommands();   // maps_list, maps_info, maps_stats, maps_fetch

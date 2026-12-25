@@ -12,6 +12,7 @@
 #include "gview/vr_skewer.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "../vr/vr_box3d.hpp"
 
 namespace
 {
@@ -499,7 +500,7 @@ float VR_Skewer_Place (Ent g_)
 	// makevectors(ang);
 	bi::makevectors (ang);
 	// vector mid = (g.mins + g.maxs) * 0.5;
-	mid = (E (g_)->mins + E (g_)->maxs) * 0.5f;
+	mid = qvr::box3d::limbMid (PROG_TO_EDICT (g_.ofs ())); // (limbsys: a limb by the part on the blade)
 	// g.angles = ang;
 	g_.set (&qfields::angles, ang);
 	// g.angles_x = -ang_x;
@@ -2132,6 +2133,8 @@ float VR_Skewer_Blow (Ent self, float xHand, Ent b, Ent g_, glm::vec3 xAt, glm::
 	}
 	// VR_Head_StopFlies(g);
 	qc::VR_Head_StopFlies (g_);
+	// (limbsys: a jointed limb is on the blade by the part it went through, the rest hanging from it)
+	qvr::box3d::limbGrip (PROG_TO_EDICT (g_.ofs ()), xAt);
 	// g.vr_skewer_cut = FALSE;
 	g_.set (&qfields::vr_skewer_cut, 0.0f);
 	// g.vr_skewer_p = self;
@@ -2455,6 +2458,7 @@ float VR_Skewer_CutOn (Ent g_, Ent c, Ent by, float xHow, glm::vec3 xCut)
 	qc::VR_Head_StopFlies (g_);
 	// setorigin(g, g.origin + (on - xCut)); // (its cut end on the edge)
 	bi::setorigin (g_, E (g_)->origin + (on - xCut));
+	qvr::box3d::limbGrip (PROG_TO_EDICT (g_.ofs ()), on); // (limbsys: as VR_Skewer_Blow)
 	// float depthShare = max(0, min(1, cvar_hget(cvarh_vr_embed_cuton_depth)));
 	F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_embed_cuton_depth);
 	depthShare = qbi::max_ (0.0f, qbi::min_ (1.0f, F (OFS_RETURN)));
@@ -2476,7 +2480,7 @@ float VR_Skewer_CutOn (Ent g_, Ent c, Ent by, float xHow, glm::vec3 xCut)
 		// makevectors(a0);
 		bi::makevectors (a0);
 		// vector mid0 = (g.mins + g.maxs) * 0.5;
-		mid0 = (E (g_)->mins + E (g_)->maxs) * 0.5f;
+		mid0 = qvr::box3d::limbMid (PROG_TO_EDICT (g_.ofs ()));
 		// vector cNow = g.origin + v_forward * mid0_x - v_right * mid0_y + v_up * mid0_z;
 		v0 = E (g_)->origin + (G->v_forward * mid0.x);
 		v0 = v0 - (G->v_right * mid0.y);
@@ -2575,7 +2579,7 @@ float VR_Skewer_CutOn (Ent g_, Ent c, Ent by, float xHow, glm::vec3 xCut)
 	// vector u = v_up;
 	u = G->v_up;
 	// vector mid = (g.mins + g.maxs) * 0.5;
-	mid = (E (g_)->mins + E (g_)->maxs) * 0.5f;
+	mid = qvr::box3d::limbMid (PROG_TO_EDICT (g_.ofs ())); // (limbsys: a limb by the part on the blade)
 	// vector c0 = g.origin + v_forward * mid_x - v_right * mid_y + v_up * mid_z;
 	v3 = E (g_)->origin + (G->v_forward * mid.x);
 	v3 = v3 - (G->v_right * mid.y);

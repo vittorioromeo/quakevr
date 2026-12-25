@@ -54,7 +54,10 @@ struct qgv_vr_limbs_test
 	game::Ent vr_test_only; // 5285
 	int _5286[228];
 	game::Fn SUB_Null; // 5514
-	int _5515[6737];
+	int _5515[1683];
+	glm::vec3 vr_mline_grip; // 7198
+	glm::vec3 vr_mline_far; // 7201
+	int _7204[5048];
 	float xHeadForward; // 12252
 	float xHeadUp; // 12253
 	int _12254[2442];

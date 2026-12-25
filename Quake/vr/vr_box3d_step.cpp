@@ -1883,13 +1883,14 @@ void callBodyHits(float dt)
         {
             continue;
         }
-        const bool thrown = r.thrownAt >= 0.0 && qcvm->time >= r.thrownAt && qcvm->time - r.thrownAt <= window;
-        const int  num    = r.num;
-        const bool held   = za::findIf(world->ragdollGrabs.begin(),
-                                       world->ragdollGrabs.end(),
-                                       [num](const World::RagdollGrab& g)
+        const double sinceThrown = qcvm->time - r.thrownAt;
+        const bool   thrown      = r.thrownAt >= 0.0 && sinceThrown >= 0.0 && sinceThrown <= window;
+        const int    num         = r.num;
+        const bool   held        = za::findIf(world->ragdollGrabs.begin(),
+                                              world->ragdollGrabs.end(),
+                                              [num](const World::RagdollGrab& g)
         { return g.num == num && g.player >= 1; }) != world->ragdollGrabs.end();
-        const bool flung  = vr_kdtrig_flung.value != 0.f && !held;
+        const bool   flung       = vr_kdtrig_flung.value != 0.f && !held;
         if (!thrown && !flung && !(held && !dragged(num)))
         {
             continue;
@@ -2186,6 +2187,7 @@ extern "C" void VR_PhysicsFrameEnd(void)
     carveFrame(); // (geomodphys: the carved world's boxes taken out of the level's mesh, vr_box3d_carve.cpp)
     const double       t0 = Sys_DoubleTime();
     World::FrameSample sample;
+    const double       now = qcvm->time; // (the server's: its clock moves on after the physics)
     updateSettings();
     {
         QVR_PROFILE("box3d sync");
@@ -2193,6 +2195,7 @@ extern "C" void VR_PhysicsFrameEnd(void)
             QVR_PROFILE("box3d sync entities"); // (questspikes: the new bodies' share, for the hitch log)
             QVR_TRACY_CALL("box3d sync entities", syncEntities(dt));
         }
+        QVR_TRACY_CALL("box3d sync limbs", syncLimbs(dt, now));
         QVR_TRACY_CALL("box3d sync hands", syncHands(dt));
         QVR_TRACY_CALL("box3d sync ragdoll grabs", syncRagdollGrabs(dt));
         if (!world->ragdollsInside.empty())
@@ -2212,6 +2215,9 @@ extern "C" void VR_PhysicsFrameEnd(void)
         QVR_TRACY_CALL("box3d before step", beforeStep(dt));
         QVR_TRACY_CALL("box3d cap awake gibs", capAwakeGibs());
         QVR_TRACY_CALL("box3d ragdolls in liquids", ragdollsInLiquids(dt));
+        QVR_TRACY_CALL("box3d limbs in liquids",
+                       limbsInLiquids(dt / static_cast<float>(
+                                               za::max(1, CLAMP(1, static_cast<int>(za::ceil(dt * 45.f - 0.01f)), 3)))));
         QVR_TRACY_CALL("box3d before standing", beforeStanding());
         QVR_TRACY_CALL("box3d shove bumped", shoveBumped(dt));
         QVR_TRACY_CALL("box3d nudge walked ragdolls", nudgeWalkedRagdolls(dt));
@@ -2237,6 +2243,7 @@ extern "C" void VR_PhysicsFrameEnd(void)
             if (i > 0)
             {
                 liftAgain(); // (Box3D clears the forces after each step)
+                limbsInLiquids(dt / static_cast<float>(pieces));
             }
             feedPortalCopies();
             notePushed(dt / static_cast<float>(pieces));
@@ -2402,6 +2409,7 @@ extern "C" void VR_PhysicsFrameEnd(void)
                 }
             }
         }
+        QVR_TRACY_CALL("box3d limb write", writeLimbs(now + host_frametime));
         QVR_TRACY_CALL("box3d ride standing", rideStanding());
     }
     // A live monster knocked down meets the trigger_hurt brushes its ragdoll lies in (fixes1206: one shoved into a

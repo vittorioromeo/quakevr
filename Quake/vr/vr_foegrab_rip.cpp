@@ -123,8 +123,8 @@ void limbRip(int c, edict_t* m, const Grip& g, int h, const char* how, float spe
 }
 } // namespace
 
-// Each frame, for player `c`: the hands holding a part of an enemy's ragdoll that lived when they took it (a limb
-// grab's, a knocked-down or lifted one's). One hand alone on it: its own motion (the controller's: walking, turning by
+// Each frame, for player `c`: the hands holding a part of an enemy's ragdoll, alive (a limb grab's, a knocked-down or
+// lifted one's) or dead. One hand alone on it: its own motion (the controller's: walking, turning by
 // the stick and being carried are not in it, turning on the spot is taken out) away from the limb's joint, at
 // vr_foegrab_rip_yank m/s on average over vr_foegrab_rip_time s. Both hands on it, on
 // different parts: how fast they part, at vr_foegrab_rip_apart, the hand pulling harder tears its limb; two hands
@@ -160,9 +160,8 @@ void limbRipCheck(int c, float dt)
         const int num = grips[h].num;
         if (num != s.ent[h])
         {
-            s.ent[h]  = num;
-            s.live[h] = num != 0 && (EDICT_NUM(num)->v.health > 0.f || (grips[1 - h].num == num && s.live[1 - h]));
-            s.count   = 0;
+            s.ent[h] = num;
+            s.count  = 0;
         }
     }
     const float yaw  = move->headAngles.y - move->vrYaw;
@@ -184,7 +183,7 @@ void limbRipCheck(int c, float dt)
         Grip&     g = grips[h];
         edict_t*  m = EDICT_NUM(g.num);
         glm::vec3 joint{0.f};
-        if (!g.num || !s.live[h])
+        if (!g.num)
         {
             continue;
         }

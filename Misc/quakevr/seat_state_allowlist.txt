@@ -37,6 +37,7 @@ Quake/vr/vr_agarmor_server.cpp|published SharedWorld Reliable armour state share
 Quake/vr/vr_portals_gates.cpp|clients PerConnection Each player retains their own exit side and unsent crossing turn until disconnect or map change.
 Quake/vr/vr_rig2_files.cpp|catalog AssetCache Authored skeletons and missing-file results are keyed by model name in the mounted game.
 Quake/vr/vr_rigdata.cpp|registry AssetCache Animation tracks are shared model assets loaded from game files, independent of playback.
+Quake/vr/vr_limb_rig.cpp|limbRigs AssetCache All players use the same limb models and the skeletons derived for them.
 Quake/vr/vr_ragdoll_rigs.cpp|rigCache AssetCache All players use the same model frame data for derived skeletons.
 Quake/vr/vr_ragdoll_rigs.cpp|authoredRigs AssetCache Authored skeletons and failed loads are keyed by model, separate from individual ragdoll motion.
 Quake/vr/vr_ragdoll_rigs.cpp|proportionedRigs AssetCache Model proportions identify the shared rest skeleton, independent of any player's pose.

@@ -932,6 +932,7 @@ float VR_Limb_TopJoints (game::Ent);
 float VR_Limb_BlastPops (game::Ent, float);
 void VR_Limb_BlastKilled (game::Ent);
 void VR_Limb_GibAll (game::Ent, float);
+game::Str VR_Decap_OwnHead (game::Ent, game::Str);
 float VR_Limb_GibsWanted (game::Ent);
 float VR_Decap_Blow (game::Ent, game::Ent, game::Ent, float);
 float VR_Decap_CorpseBlow (game::Ent, float, glm::vec3);

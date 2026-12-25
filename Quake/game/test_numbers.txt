@@ -723,6 +723,7 @@ vr_limb_test     30-38    vr_limbs_test.cpp                 (VR_Limb_WearTest)
 vr_limb_test     39       vr_limbs_test.cpp                 (VR_Limb_TestLookAtCut)
 vr_limb_test     40       vr_limbs_test.cpp                 (VR_Limb_TestLookAtCut)
 vr_limb_test     41-46    vr_limbs_test.cpp                 (VR_Limb_WearTest: fists at a corpse's head and limb, corpse strike and swept blow; 45 every limb; 46 a gun swung)
+vr_limb_test     47-49    vr_limbs_test.cpp                 (limbBladeTest: a limb, a head put on the main hand's blade or axe; 49 how what is on the blades sits; limbblade_test.py)
 
 vr_melee_sweep_test 1*       vr_melee_sweep_test.cpp           (the Debug menu runs it: the dispatcher's fall-through)
 vr_melee_sweep_test 2        vr_melee_sweep_test.cpp           (VR_BladeDump)

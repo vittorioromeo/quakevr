@@ -80,6 +80,10 @@ void addPropShapes(edict_t* ent, int num, qmodel_t* model, const glm::vec3& lo, 
         addChunkShape(ent, num, body);
         return;
     }
+    if (addLimbShapes(ent, num, body, held))
+    {
+        return; // (a jointed limb: its root part's hull)
+    }
     // geomoddoors: a door blown off its hinges, its brushes' convex pieces (its mover body's: moverHulls), as heavy as
     // its material makes it (densityOf: geomoddoors::density).
     if (!held && model->type == mod_brush && geomoddoors::isBody(ent))
@@ -1276,6 +1280,7 @@ void feedProp(edict_t* ent, Slot& s)
             v *= sv_maxvelocity.value / speed;
         }
         b3Body_SetAwake(s.body, true);
+        limbKnocked(NUM_FOR_EDICT(ent), v - world->toU(b3Body_GetLinearVelocity(s.body)));
         b3Body_SetLinearVelocity(s.body, world->toM(v));
         b3Body_SetAngularVelocity(s.body, b3v(spin));
         wake = true;
@@ -1340,7 +1345,7 @@ void prebuildPropHulls(const za::Vector<za::U8>& carried)
             continue;
         }
         qmodel_t* model = modelOf(ent);
-        if (!model || (model->type != mod_alias && model->type != mod_brush) || isChunk(model) ||
+        if (!model || (model->type != mod_alias && model->type != mod_brush) || isChunk(model) || limbFor(num) ||
             (!toolRecords.pinned.empty() && toolPinned(num)))
         {
             continue;

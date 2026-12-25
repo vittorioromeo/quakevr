@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "373b5eb05d6eef7c")
+#pragma detect_mismatch("qvr_tunables_table", "90372d89c619d934")
 #endif
 
 namespace qvr
@@ -66,7 +66,7 @@ inline constexpr Tunable vr_tips_flat_width{"vr_tips_flat_width", "0.62", tunabl
 inline constexpr Tunable vr_tips_flat_bottom{"vr_tips_flat_bottom", "0.42", tunableValue("0.42")};
 inline constexpr Tunable vr_tips_flat_gap{"vr_tips_flat_gap", "1.5", tunableValue("1.5")};
 #else
-extern Tunable tunables[3996]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[4000]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_touch_depth = tunables[54];
 inline constexpr Tunable& vr_touch_hover = tunables[55];
 inline constexpr Tunable& vr_touch_margin = tunables[56];
@@ -76,48 +76,48 @@ inline constexpr Tunable& vr_teeth_mass = tunables[79];
 inline constexpr Tunable& vr_taa_blend = tunables[84];
 inline constexpr Tunable& vr_taa_clip = tunables[85];
 inline constexpr Tunable& vr_taa_reactive = tunables[86];
-inline constexpr Tunable& vr_teleport_snap = tunables[135];
-inline constexpr Tunable& vr_teleport_snap_drop = tunables[136];
-inline constexpr Tunable& vr_torso_head = tunables[271];
-inline constexpr Tunable& vr_torso_head_history = tunables[272];
-inline constexpr Tunable& vr_torso_hands = tunables[273];
-inline constexpr Tunable& vr_torso_one_hand = tunables[274];
-inline constexpr Tunable& vr_torso_hands_down = tunables[275];
-inline constexpr Tunable& vr_torso_head_lag = tunables[276];
-inline constexpr Tunable& vr_torso_side_angle = tunables[277];
-inline constexpr Tunable& vr_torso_deadzone = tunables[278];
-inline constexpr Tunable& vr_torso_speed = tunables[279];
-inline constexpr Tunable& vr_torso_neck_max = tunables[286];
-inline constexpr Tunable& vr_tracer_speed = tunables[848];
-inline constexpr Tunable& vr_tracer_length = tunables[849];
-inline constexpr Tunable& vr_tracer_width = tunables[850];
-inline constexpr Tunable& vr_tracer_chance = tunables[851];
-inline constexpr Tunable& vr_tracer_r = tunables[852];
-inline constexpr Tunable& vr_tracer_g = tunables[853];
-inline constexpr Tunable& vr_tracer_b = tunables[854];
-inline constexpr Tunable& vr_tracer_brightness = tunables[855];
-inline constexpr Tunable& vr_thunder_volume = tunables[3711];
-inline constexpr Tunable& vr_tree_touch = tunables[3732];
-inline constexpr Tunable& vr_tree_spring = tunables[3733];
-inline constexpr Tunable& vr_tree_damping = tunables[3734];
-inline constexpr Tunable& vr_tree_blast = tunables[3735];
-inline constexpr Tunable& vr_tree_burn = tunables[3736];
-inline constexpr Tunable& vr_tree_burn_blast = tunables[3737];
-inline constexpr Tunable& vr_tree_burn_flame = tunables[3738];
-inline constexpr Tunable& vr_tree_burn_spread = tunables[3739];
-inline constexpr Tunable& vr_tree_burn_light = tunables[3740];
-inline constexpr Tunable& vr_tree_burn_light_reach = tunables[3741];
-inline constexpr Tunable& vr_tree_burn_light_shadows = tunables[3742];
-inline constexpr Tunable& vr_tree_burn_lights = tunables[3743];
-inline constexpr Tunable& vr_tree_burn_smoke = tunables[3744];
-inline constexpr Tunable& vr_tree_burn_time = tunables[3745];
-inline constexpr Tunable& vr_tips_keep_angle = tunables[3943];
-inline constexpr Tunable& vr_tips_line_angle = tunables[3944];
-inline constexpr Tunable& vr_tips_read_time = tunables[3945];
-inline constexpr Tunable& vr_tips_flat_size = tunables[3946];
-inline constexpr Tunable& vr_tips_flat_width = tunables[3947];
-inline constexpr Tunable& vr_tips_flat_bottom = tunables[3948];
-inline constexpr Tunable& vr_tips_flat_gap = tunables[3949];
+inline constexpr Tunable& vr_teleport_snap = tunables[139];
+inline constexpr Tunable& vr_teleport_snap_drop = tunables[140];
+inline constexpr Tunable& vr_torso_head = tunables[275];
+inline constexpr Tunable& vr_torso_head_history = tunables[276];
+inline constexpr Tunable& vr_torso_hands = tunables[277];
+inline constexpr Tunable& vr_torso_one_hand = tunables[278];
+inline constexpr Tunable& vr_torso_hands_down = tunables[279];
+inline constexpr Tunable& vr_torso_head_lag = tunables[280];
+inline constexpr Tunable& vr_torso_side_angle = tunables[281];
+inline constexpr Tunable& vr_torso_deadzone = tunables[282];
+inline constexpr Tunable& vr_torso_speed = tunables[283];
+inline constexpr Tunable& vr_torso_neck_max = tunables[290];
+inline constexpr Tunable& vr_tracer_speed = tunables[852];
+inline constexpr Tunable& vr_tracer_length = tunables[853];
+inline constexpr Tunable& vr_tracer_width = tunables[854];
+inline constexpr Tunable& vr_tracer_chance = tunables[855];
+inline constexpr Tunable& vr_tracer_r = tunables[856];
+inline constexpr Tunable& vr_tracer_g = tunables[857];
+inline constexpr Tunable& vr_tracer_b = tunables[858];
+inline constexpr Tunable& vr_tracer_brightness = tunables[859];
+inline constexpr Tunable& vr_thunder_volume = tunables[3715];
+inline constexpr Tunable& vr_tree_touch = tunables[3736];
+inline constexpr Tunable& vr_tree_spring = tunables[3737];
+inline constexpr Tunable& vr_tree_damping = tunables[3738];
+inline constexpr Tunable& vr_tree_blast = tunables[3739];
+inline constexpr Tunable& vr_tree_burn = tunables[3740];
+inline constexpr Tunable& vr_tree_burn_blast = tunables[3741];
+inline constexpr Tunable& vr_tree_burn_flame = tunables[3742];
+inline constexpr Tunable& vr_tree_burn_spread = tunables[3743];
+inline constexpr Tunable& vr_tree_burn_light = tunables[3744];
+inline constexpr Tunable& vr_tree_burn_light_reach = tunables[3745];
+inline constexpr Tunable& vr_tree_burn_light_shadows = tunables[3746];
+inline constexpr Tunable& vr_tree_burn_lights = tunables[3747];
+inline constexpr Tunable& vr_tree_burn_smoke = tunables[3748];
+inline constexpr Tunable& vr_tree_burn_time = tunables[3749];
+inline constexpr Tunable& vr_tips_keep_angle = tunables[3947];
+inline constexpr Tunable& vr_tips_line_angle = tunables[3948];
+inline constexpr Tunable& vr_tips_read_time = tunables[3949];
+inline constexpr Tunable& vr_tips_flat_size = tunables[3950];
+inline constexpr Tunable& vr_tips_flat_width = tunables[3951];
+inline constexpr Tunable& vr_tips_flat_bottom = tunables[3952];
+inline constexpr Tunable& vr_tips_flat_gap = tunables[3953];
 #endif
 
 } // namespace qvr

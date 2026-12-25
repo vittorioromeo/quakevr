@@ -112,12 +112,10 @@ struct RipSample
 };
 constexpr int ripSamples = 96; // (0.6 s, vr_foegrab_rip_time's most, at 144 frames a second)
 
-// Per player: the ragdoll each hand holds a part of (0 none), whether it was alive in that hand (a corpse picked up
-// is not torn), the last samples (a ring, the newest at head - 1), the head's own turn at the last one.
+// Per player: the ragdoll each hand holds a part of (0 none), the last samples (a ring, the newest at head - 1), the head's own turn at the last one.
 struct RipState
 {
     int       ent[2]{0, 0};
-    bool      live[2]{false, false};
     RipSample ring[ripSamples];
     int       head{0};
     int       count{0};

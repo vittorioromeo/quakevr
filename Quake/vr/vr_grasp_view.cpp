@@ -15,6 +15,12 @@ glm::mat4 shapeToWorld(const entity_t& e, bool mirrored)
         R_EntityMatrix(m, origin, angles, e.scale);
         VR_BrushTransform(&e, m);
     }
+    else if (const qmodel_t* bent = bentModel(e); bent && bent != e.model)
+    {
+        entity_t own = e; // (a cut-off limb: its skinned copy's vertices are not in its own model's coordinates)
+        own.model    = const_cast<qmodel_t*>(bent);
+        render::entityMatrix(own, mirrored, e.scale, glm::vec3{0.f}, m);
+    }
     else
     {
         render::entityMatrix(e, mirrored, e.scale, glm::vec3{0.f}, m);

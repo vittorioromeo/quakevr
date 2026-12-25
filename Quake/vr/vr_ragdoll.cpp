@@ -53,6 +53,7 @@
 #include "vr_box3d.hpp"
 #include "vr_decals.hpp"
 #include "vr_drawnpose.hpp"
+#include "vr_grasp.hpp"
 #include "vr_hands.hpp"
 #include "vr_mdldequant.hpp"
 #include "vr_mem.hpp"
@@ -345,9 +346,16 @@ using ragdoll::Neck;
 using ragdoll::neckShrink;
 constexpr float stumpReach = 1.25f; // a stump's flesh reaches this many times its limb's thickness round its joint (stumpLook)
 
+// The number of client entity `e` (-1: a view, static or temporary one).
+[[nodiscard]] int numOf(const entity_t* e)
+{
+    const int num = cl_entities && e >= cl_entities ? static_cast<int>(e - cl_entities) : -1;
+    return num < cl_max_edicts ? num : -1;
+}
+
 [[nodiscard]] const Swapped* swappedOf(const entity_t* e)
 {
-    if (swappedHere().empty() || !cl_entities || e < cl_entities || e >= cl_entities + cl_max_edicts)
+    if (swappedHere().empty() || numOf(e) < 0)
     {
         return nullptr; // not a client entity (the view entities, the static and temporary ones): none of them (the
                         // shadow casters and the alias batches ask for every model, several times a light)
@@ -355,7 +363,7 @@ constexpr float stumpReach = 1.25f; // a stump's flesh reaches this many times i
     // questopt5-10: found by halves (swapModels lists them in order of their number; this is asked several times a
     // model in each pass: a walk of the list was every ragdoll's for each); r_perf_off 16384: walked
     const za::Vector<Swapped>& list = swappedHere();
-    const int                  num  = static_cast<int>(e - cl_entities);
+    const int                  num  = numOf(e);
     if (static_cast<int>(r_perf_off.value) & 16384)
     {
         for (const Swapped& s : list)
@@ -1180,7 +1188,7 @@ void swapModels()
         if (!p.drawn)
         {
             draw.byNum[static_cast<za::SizeT>(num)].drawn = true;
-            if (vr_debug_ragdoll.value)
+            if (vr_debug_ragdoll.value && !p.rig->piece)
             {
                 // Its first frame drawn against what the animated model would have drawn now: the switch unseen.
                 int   pose1 = 0, pose2 = 0;
@@ -1241,7 +1249,8 @@ void swapModels()
         s.lerpTime               = e->lerptime;
         s.lerpFlags              = e->lerpflags;
         s.skinned                = skinned;
-        s.ref                    = p.drawPos[0];
+        s.ref                    = p.rig->piece ? glm::vec3{0.f} : p.drawPos[0];
+        s.piece                  = p.rig->piece;
         s.bones                  = p.rig->numBones;
         const za::U32 viewHidden = num == hiddenHeadNum ? headBones(*p.rig) : 0u; // (the death view's camera in it)
         for (int b = 0; b < s.bones; b++)
@@ -1257,6 +1266,14 @@ void swapModels()
                 r            = glm::mat3_cast(n.rot) * (p.scale * neckShrink);
                 t            = n.at - r * n.pivot - s.ref;
             }
+            if (s.piece) // (in the entity's own space: where it is drawn, a hand's or a blade's place too)
+            {
+                glm::quat rot;
+                glm::vec3 pos;
+                (void)piecePart(num, e->frame, b, rot, pos);
+                r = glm::mat3_cast(rot);
+                t = pos / p.scale;
+            }
             float* out = &s.skin[static_cast<za::SizeT>(b * 12)];
             for (int row = 0; row < 3; row++)
             {
@@ -1267,7 +1284,7 @@ void swapModels()
             }
         }
         // Its limbs' ends: blood trails when flung (vr_ragdoll_blood), a corpse's or a wounded one's (not shoved down unhurt).
-        for (int b = 0; b < p.bodies; b++)
+        for (int b = 0; b < p.bodies && !s.piece; b++) // (a cut-off limb's trail: its model's EF_GIB)
         {
             const Bone& bone = p.rig->bones[b];
             if (bone.joint != Joint::Loose && bone.parent >= 0 && !(p.cut & (1u << b)))
@@ -1340,6 +1357,12 @@ void tracyPlots()
     VR_TracyPlot("Published ragdoll bodies", bodies);
 }
 #endif
+qmodel_t* ownModel(const entity_t& e)
+{
+    const Swapped* s = swappedOf(&e);
+    return s && e.model == s->skinned ? s->original : e.model;
+}
+
 void restoreModels()
 {
     for (const Swapped& s : swappedHere())
@@ -1525,9 +1548,9 @@ bool drawnBox(const entity_t* e, glm::vec3& centre, glm::vec3 axes[3], glm::vec3
 bool drawMatrix(const entity_t* e, float matrix[16])
 {
     const Swapped* s = swappedOf(e);
-    if (!s || e->model != s->skinned || s->look == 1)
+    if (!s || e->model != s->skinned || s->look == 1 || s->piece)
     {
-        return false; // (vr_debug_ragdoll_look 1: the entity's own matrix)
+        return false; // (a cut-off limb's and) (vr_debug_ragdoll_look 1: the entity's own matrix)
     }
     for (int i = 0; i < 16; i++)
     {
@@ -1577,6 +1600,87 @@ bool drawnPart(int num, int part, glm::quat& rot, glm::vec3& pos, float& scale, 
     rot   = p.drawRot[static_cast<za::SizeT>(part)];
     pos   = p.drawPos[static_cast<za::SizeT>(part)];
     scale = p.scale;
+    return true;
+}
+
+bool piecePart(int num, int root, int part, glm::quat& rot, glm::vec3& pos)
+{
+    rot = glm::quat{1.f, 0.f, 0.f, 0.f};
+    pos = glm::vec3{0.f};
+    if (num < 0 || num >= static_cast<int>(draw.byNum.size()))
+    {
+        return false;
+    }
+    drawnPose(num);
+    const Published& p = draw.byNum[static_cast<za::SizeT>(num)];
+    if (!p.rig || !p.rig->piece || root < 0 || root >= p.bodies || part < 0 || part >= p.bodies)
+    {
+        return false;
+    }
+    const glm::quat back = glm::inverse(p.drawRot[static_cast<za::SizeT>(root)]);
+    rot                  = glm::normalize(back * p.drawRot[static_cast<za::SizeT>(part)]);
+    pos                  = back * (p.drawPos[static_cast<za::SizeT>(part)] - p.drawPos[static_cast<za::SizeT>(root)]);
+    return true;
+}
+
+bool pieceMesh(const entity_t& e, int& num, int& serial, const qmodel_t*& model, za::Vector<grasp::Triangle>* out)
+{
+    num = numOf(&e);
+    if (num < 0 || num >= static_cast<int>(draw.byNum.size()))
+    {
+        return false;
+    }
+    Published& p = draw.byNum[static_cast<za::SizeT>(num)];
+    if (!p.rig || !p.rig->piece || e.frame < 0 || e.frame >= p.bodies)
+    {
+        return false;
+    }
+    za::Array<glm::quat, maxBones> rot{};
+    za::Array<glm::vec3, maxBones> pos{};
+    float same = 1.f, still = 1.f; // (|dot| of the most turned part since the mesh, since a step)
+    for (int b = 0; b < p.bodies; b++)
+    {
+        const auto i = static_cast<za::SizeT>(b);
+        (void)piecePart(num, e.frame, b, rot[i], pos[i]);
+        same  = za::min(same, za::fabs(glm::dot(rot[i], p.meshRot[i])));
+        still = za::min(still, za::fabs(glm::dot(p.rot[i], p.prevRot[i])));
+    }
+    const float far = 0.98481f, near = 0.99939f, rest = 0.99999f; // (the cosines of half of 20, 4 and 0.5 degrees)
+    if (!p.meshSerial || p.meshRoot != e.frame || same < far || (same < near && still > rest))
+    {
+        p.meshRot  = rot;
+        p.meshRoot = e.frame;
+        p.meshSerial++;
+    }
+    serial = p.meshSerial;
+    model  = p.rig->model;
+    if (out)
+    {
+        const auto*     hdr     = static_cast<const aliashdr_t*>(Mod_Extradata(const_cast<qmodel_t*>(model)));
+        const auto*     base    = reinterpret_cast<const byte*>(hdr);
+        const auto*     mesh    = reinterpret_cast<const aliasmesh_t*>(base + hdr->meshdesc);
+        const auto*     indexes = reinterpret_cast<const unsigned short*>(base + hdr->indexes);
+        const glm::vec3 size{hdr->scale[0], hdr->scale[1], hdr->scale[2]};
+        const glm::vec3 from{hdr->scale_origin[0], hdr->scale_origin[1], hdr->scale_origin[2]};
+        mdldequant::prepare(model);
+        const auto vertex = [&](int i)
+        {
+            const int          v = mesh[indexes[i]].vertindex;
+            const glm::vec3    r = mdldequant::poseVertex(hdr, 0, v) * size + from;
+            const VertWeights& w = p.rig->weights[static_cast<za::SizeT>(v)];
+            glm::vec3          at{0.f};
+            for (int k = 0; k < w.n; k++)
+            {
+                at += w.w[k] * (rot[w.bone[k]] * r + pos[w.bone[k]] / p.scale);
+            }
+            return (at - from) / size; // (raw, as a model's own vertices)
+        };
+        out->clear();
+        for (int i = 0; i + 2 < hdr->numindexes; i += 3)
+        {
+            out->pushBack({{vertex(i), vertex(i + 1), vertex(i + 2)}});
+        }
+    }
     return true;
 }
 
@@ -1678,7 +1782,12 @@ extern "C" int VR_SyntheticModel(qmodel_t* mod)
     char base[MAX_QPATH];
     q_strlcpy(base, mod->name, za::min(sizeof(base), len - suffix + 1));
     qmodel_t*  src = Mod_ForName(base, false);
-    const Rig* rig = src ? ragdoll::derivedRigFor(src) : nullptr; // (an authored rig's ragdoll: "#rig2", vr_rig2.cpp)
+    const Rig* rig = src ? ragdoll::derivedRigFor(src) : nullptr;
+    if (src && !rig)
+    {
+        rig = ragdoll::limbRigFor(src); // (a cut-off limb's)
+    }
+    // (an authored rig's ragdoll: "#rig2", vr_rig2.cpp)
     if (!rig)
     {
         return false;
@@ -1759,6 +1868,17 @@ extern "C" int VR_SyntheticModel(qmodel_t* mod)
         o.weight[1] = o.weight[2] = o.weight[3] = 0;
         o.idx[0]                                = rig->vertBone[desc[v].vertindex];
         o.idx[1] = o.idx[2] = o.idx[3] = 0;
+        if (rig->piece)
+        {
+            const ragdoll::VertWeights& w    = rig->weights[desc[v].vertindex];
+            int                         left = 255;
+            for (int i = w.n - 1; i >= 0; i--) // (the heaviest has what rounding leaves)
+            {
+                o.idx[i]    = w.bone[i];
+                o.weight[i] = static_cast<byte>(i == 0 ? left : za::min(left, static_cast<int>(w.w[i] * 255.f + 0.5f)));
+                left -= o.weight[i];
+            }
+        }
     }
     (void)fillAO(*rig, verts, numVerts); // (else later: catchUpAO)
     ZA_MEMCPY(indexes,

@@ -194,7 +194,7 @@ bool cutLimb(RagdollBodies& r, edict_t* ent, int bone, const CutLaunch* launch)
     // The piece as it is (its middle), and the joint (its pivot on the part it is cut from).
     const b3BodyId         hb   = r.body[static_cast<za::SizeT>(head)];
     const b3WorldTransform hx   = b3Body_GetTransform(hb);
-    const glm::vec3        mid  = ragdoll::limbMiddle(rig, isHead ? (1u << head) : bones);
+    const glm::vec3        mid  = ragdoll::limbMiddle(rig, bones); // (its model's origin: vr_limbmodel.cpp)
     r.headRot                   = fromB3(hx.q);
     r.headMid                   = r.headRot * (mid * r.scale) + world->toU(hx.p);
     r.lastCut                   = bone;
@@ -235,6 +235,7 @@ bool cutLimb(RagdollBodies& r, edict_t* ent, int bone, const CutLaunch* launch)
     {
         if (bones & (1u << b))
         {
+            r.cutRot[static_cast<za::SizeT>(b)] = fromB3(b3Body_GetRotation(r.body[static_cast<za::SizeT>(b)]));
             b3DestroyBody(r.body[static_cast<za::SizeT>(b)]);
         }
     }
@@ -3053,6 +3054,10 @@ int ragdollPartCentre(const glm::vec3& from, int part, glm::vec3& out, const cha
                 break;
             }
         }
+        if (part == best->count && name)
+        {
+            return limbNamedPart(from, name, out); // (cut off it: the piece's)
+        }
     }
     else if (best && part < 0) // (the part nearest `from`)
     {
@@ -3772,6 +3777,28 @@ constexpr float thighShare = 0.095f, shinShare = 0.045f, footShare = 0.015f;
     return whole > 0.f ? own / whole : 0.f;
 }
 
+} // namespace qvr::box3d
+namespace box3d::detail
+{
+bool limbPartTurn(edict_t* ent, int bone, int b, glm::quat& rot)
+{
+    const ragdoll::Rig*                     rig = nullptr;
+    za::Array<glm::quat, ragdoll::maxBones> rots{};
+    za::Array<glm::vec3, ragdoll::maxBones> pos{};
+    float                                   scale = 1.f;
+    za::U32                                 cut   = 0;
+    if (!qvr::box3d::posedBones(ent, rig, rots, pos, scale, cut) || b < 0 || b >= rig->numBones)
+    {
+        return false;
+    }
+    const RagdollBodies* r       = world ? ragdollOf(NUM_FOR_EDICT(ent)) : nullptr;
+    const bool           justCut = r && r->lastCut == bone && (r->lastCutBones & (1u << b)) != 0;
+    rot                          = justCut ? r->cutRot[static_cast<za::SizeT>(b)] : rots[static_cast<za::SizeT>(b)];
+    return true;
+}
+} // namespace box3d::detail
+namespace qvr::box3d
+{
 glm::vec3 limbPiece(edict_t* ent, int bone, int what)
 {
     const ragdoll::Rig*                     rig = nullptr;

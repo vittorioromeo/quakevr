@@ -62,6 +62,7 @@
 #include "vr_profile.hpp"
 #include "vr_physics.hpp"
 #include "vr_props.hpp"
+#include "vr_ragdoll.hpp"
 #include "vr_netsnap.hpp"
 #include "vr_protocol.hpp"
 #include "vr_seat.hpp"
@@ -127,14 +128,15 @@ float roundPortEase(const hands::State& s, int roundHand)
 
 bool drawnBox(int num, glm::vec3& lo, glm::vec3& hi)
 {
-    const entity_t& e = cl_entities[num];
-    if (!e.model || (e.model->type != mod_alias && e.model->type != mod_brush))
+    const entity_t& e     = cl_entities[num];
+    const qmodel_t* model = ragdoll::ownModel(e); // (a skinned copy's bounds are 64 units every way)
+    if (!model || (model->type != mod_alias && model->type != mod_brush))
     {
         return false;
     }
     const client::EntityVr* net = client::entityVr(num);
     const glm::vec3         zero{0.f};
-    modelBox(e.model, net ? net->scale : zero, net ? net->scaleOrigin : zero, net ? net->offset : zero, lo, hi);
+    modelBox(model, net ? net->scale : zero, net ? net->scaleOrigin : zero, net ? net->offset : zero, lo, hi);
     lo *= ENTSCALE_DECODE(e.scale); // and Ironwail's scale
     hi *= ENTSCALE_DECODE(e.scale);
     return true;
@@ -513,8 +515,8 @@ struct Box
 
 [[nodiscard]] bool valid(int ent, const qmodel_t* model)
 {
-    return ent > 0 && ent < cl.num_entities && cl_entities[ent].model && (!model || cl_entities[ent].model == model) &&
-           cl_entities[ent].model->type != mod_sprite;
+    return ent > 0 && ent < cl.num_entities && cl_entities[ent].model &&
+           (!model || ragdoll::ownModel(cl_entities[ent]) == model) && cl_entities[ent].model->type != mod_sprite;
 }
 
 [[nodiscard]] bool netPlace(int ent, int h, glm::vec3& pos, glm::mat3& rot)
@@ -683,8 +685,17 @@ void holdFrame(int h, const hands::State& s, int bothEnt)
             hd.fromTime    = vr_carry_grab_ease.value;
             hd.fromStarted = false;
             // (the server put it in the hand at once: its last message before that has where it was)
-            hd.fromPos = glm::vec3{e.msg_origins[1][0], e.msg_origins[1][1], e.msg_origins[1][2]};
-            hd.fromRot = glm::quat_cast(held::axesFromAngles(e.msg_angles[1], brush));
+            hd.fromPos                    = glm::vec3{e.msg_origins[1][0], e.msg_origins[1][1], e.msg_origins[1][2]};
+            hd.fromRot                    = glm::quat_cast(held::axesFromAngles(e.msg_angles[1], brush));
+            float               partScale = 1.f;
+            const ragdoll::Rig* partRig   = nullptr;
+            glm::quat           partRot;
+            glm::vec3           partPos;
+            if (ragdoll::drawnPart(hd.ent, e.frame, partRot, partPos, partScale, &partRig) && partRig->piece)
+            {
+                hd.fromPos = partPos; // (a jointed limb: from where the part taken was, another was the entity's before)
+                hd.fromRot = partRot;
+            }
         }
     }
     if (!hd.placed || cl.time - hd.since < placeTime)
@@ -699,7 +710,7 @@ void holdFrame(int h, const hands::State& s, int bothEnt)
             hd.pos = glm::transpose(hand) * (o - s.pos[h]);
             hd.rot = glm::transpose(hand) * held::axesFromAngles(e.msg_angles[0], brush);
         }
-        hd.model      = e.model;
+        hd.model      = ragdoll::ownModel(e);
         hd.placed     = true;
         hd.generation = props::settingsGeneration();
     }
@@ -1241,7 +1252,7 @@ void bothFrame(const hands::State& s, int ent, double now)
         for (int h = 0; h < 2; h++)
         {
             const Held& hd = hs().holding[h];
-            if (hd.ent == ent && hd.placed && hd.model == e.model)
+            if (hd.ent == ent && hd.placed && hd.model == ragdoll::ownModel(e))
             {
                 const glm::mat3 hand = glm::mat3_cast(hands[h].rot);
                 joining              = 1 - h;
@@ -1251,7 +1262,7 @@ void bothFrame(const hands::State& s, int ent, double now)
         }
         hs().both       = Both{};
         hs().both.ent   = ent;
-        hs().both.model = e.model;
+        hs().both.model = ragdoll::ownModel(e);
         // A listen server: the server's own hold (its grips and turns in the hands as it took them when the second
         // hand gripped), so that both place it alike. Recorded here, a frame or more later from hands that moved since,
         // the grips differed from the server's by as much. A remote server: from where it is drawn now.
@@ -1266,7 +1277,7 @@ void bothFrame(const hands::State& s, int ent, double now)
         auto& prop = hs().remoteSurface;
         if (!local && joining >= 0 && held::drawnBox(ent, prop.lo, prop.hi))
         {
-            prop.slot  = props::slotForModel(e.model);
+            prop.slot  = props::slotForModel(ragdoll::ownModel(e));
             prop.brush = brush;
             if (grip::freeGrip(prop))
             {
@@ -1319,7 +1330,7 @@ void bothFrame(const hands::State& s, int ent, double now)
     for (Held& hd : hs().holding)
     {
         hd.drawn   = true;
-        hd.model   = e.model;
+        hd.model   = ragdoll::ownModel(e);
         hd.lastPos = hs().both.object.pos;
         hd.lastRot = rot;
     }
@@ -1331,9 +1342,16 @@ void bothFrame(const hands::State& s, int ent, double now)
     const float entering = carryEaseRemaining(now - hs().both.joinedAt, vr_carry_grab_ease.value);
     for (int h = 0; h < 2; h++)
     {
-        const auto&          at     = hs().both.contact[h];
-        const auto&          object = hs().both.object;
-        const carry2h::Frame grip{object.pos + object.rot * at.pos, object.rot * at.rot};
+        const auto&    at     = hs().both.contact[h];
+        const auto&    object = hs().both.object;
+        carry2h::Frame grip{object.pos + object.rot * at.pos, object.rot * at.rot};
+        const auto&    hold = hs().both.hold;
+        glm::quat      partRot;
+        glm::vec3      partPos;
+        if (hold.lead >= 0 && h != hold.lead && ragdoll::piecePart(ent, e.frame, hold.part, partRot, partPos))
+        {
+            grip = {object.pos + object.rot * (partRot * hold.partGrip + partPos), object.rot * partRot * hold.partTurn};
+        }
         const glm::vec3 from = carry2h::reached(hs().both.hold, hands[h], h).pos; // (a hand held out of it: from its reach)
         glm::vec3   off    = grip.pos - from;
         const float length = glm::length(off);
