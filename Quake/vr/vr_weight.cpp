@@ -637,8 +637,8 @@ namespace
 
 // What a hand carried has left it (thrown, let go, burst on what it was swung at) and its weight had the hand behind
 // its controller: the hand comes back by the spring, as heavy as before (looseMass at most). Put there at once it went
-// up to 35 cm in a frame: seen as a jump, and the melee lost its swing (VR_Melee_Track: over 30 cm is no swing), so
-// that a fist whose limb burst on a grunt went through him.
+// 39 cm in a frame in a swing (28 of them its lag): a jump, and the melee lost the swing (VR_Melee_Track: over 30 cm is
+// no swing), so that a fist whose limb burst on a grunt went through him.
 void looseHand(int h, Load& l, Body& b)
 {
     if (l.prop)
