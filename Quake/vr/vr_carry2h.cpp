@@ -1093,9 +1093,12 @@ bool reachesSkewered(int seatIndex, int hand)
 
 bool reaches(edict_t* ent, edict_t* player, int hand)
 {
-    // What the other hand holds: a little farther than a thing lying about (vr_carry_two_hands_reach), so that the hand that
-    // let go of it grips it again where it is (it was fitted to the fist's drawn shape, about 1 cm off the fist's test).
-    const float reach = za::fmax(vr_carry_two_hands_reach.value, 0.f) * 0.01f * units::metresToUnits();
+    // What the other hand holds: a little farther than a thing lying about (vr_carry_two_hands_reach), so that the hand
+    // that let go of it grips it again where it is (it was fitted to the fist's drawn shape, about 1 cm off the fist's
+    // test). Not what no hand has held (a gib on a blade): that is taken as what lies about is, by a fist that touches
+    // it; the hand is laid on it from there (held::surfaceFit), the more visibly the farther off it took hold.
+    const bool  carried = grip::serverHand(NUM_FOR_EDICT(ent)) >= 0;
+    const float reach = carried ? za::fmax(vr_carry_two_hands_reach.value, 0.f) * 0.01f * units::metresToUnits() : 0.f;
     if (hand < 0 || hand > 1)
         return false;
     if (held::grabTouch(ent, player, hand, reach))
