@@ -1,0 +1,10 @@
+# grip_limbs: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". The big pieces the open hand lies on (vr_grip.cpp, ROUND29 "gripgap").
+title An axe, a dead shambler and an ogre: a torn limb and a head to force-grab
+map vrtesthall
+start 0 -288 25 90
+god
+notarget
+give "Axe" main
+spawn "Shambler Corpse" 80 40
+spawn "Ogre" 90 -50
+hint Chop a limb off the dead shambler and the ogre's head off its shoulders (it doesn't fight back). Step back and force-grab each piece with your empty hand: the hand lies on it, no finger deep inside, and it doesn't cover too much of your view.

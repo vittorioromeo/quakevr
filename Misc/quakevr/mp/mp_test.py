@@ -3094,11 +3094,11 @@ def rules(s):
                 hs.get("count"), h.get("count")))
     # (Review 2026-11-18, finding 14: each setting's kind written where it is declared, vr_cvars.inc's QVR_RULE, QVR_PREF,
     # QVR_OWN; every setting on a rule page has one, the old substring list only the check's guess)
-    # (review1222) the flat level bar shows the game's skill (1: join), not his own setting
+    # (review1222) the flat level bar shows the game's skill (1, Normal: join), not his own setting
     since = b.mark()
     b.cmd("skill 3; vr_flat_holster_menu_dump")
     _, bar = b.wait(r"level bar \(", 10, since, "B's level bar")
-    s.check("B's level bar shows the game's skill, not his own", "SKILL 1," in bar, bar.strip())
+    s.check("B's level bar shows the game's skill, not his own", "SKILL Normal," in bar, bar.strip())
     kinds = {k: rs.get(k, {}).get("kind") for k in list(RULES) + ["vr_gunangle", "vr_bash_sound", "vr_geomod_rubble",
                                                              "vr_geomod_rubble_amount"]}
     want = dict({k: "rule" for k in RULES}, vr_gunangle="pref", vr_bash_sound="own", vr_geomod_rubble="own",
@@ -17981,9 +17981,16 @@ def main_run(args):
         if not ok:
             print("mp_suite: FAILED (mp_netsafe: the network fences are broken; nothing else run)")
             sys.exit(1)
+        # (A game saves its settings as it quits: mp_toolsync's sticky grip kept mp_ground's shotgun in an open hand. Each
+        # scenario starts from the ones the suite began with.)
+        cfg = os.path.join(args.base, "quakevr", "ironwail.cfg")
+        cfg_was = open(cfg, "rb").read() if os.path.exists(cfg) else None
         for _ in range(max(1, args.suite_repeat)):
             for name, link in SUITE:
                 if (name in only) if only else in_profile(name, args.profile):
+                    if cfg_was is not None:
+                        with open(cfg, "wb") as f:
+                            f.write(cfg_was)
                     ok = run(args, name, *link) and ok
         # B's link per scenario (MP_PLAN B7: byte counts against mp_bandwidth's): what the next phases cut.
         print_bytes_table()
