@@ -66,6 +66,8 @@ struct Seen
     glm::vec3      sole[2]{glm::vec3{0.f}, glm::vec3{0.f}}; // under each foot's middle: right, left
     glm::vec3      hip[2]{glm::vec3{0.f}, glm::vec3{0.f}};  // its legs' joints: right, left,
     glm::vec3      knee[2]{glm::vec3{0.f}, glm::vec3{0.f}}, ankle[2]{glm::vec3{0.f}, glm::vec3{0.f}};
+    float          legsOff{-1.f};    // how far its leg bones are off its frames' own (rig2::legsOff; -1: not known),
+    int            from{-1}, to{-1}; // ... the frames it is drawn between
 };
 [[nodiscard]] bool seen(int num, Seen& out);
 

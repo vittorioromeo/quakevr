@@ -67,7 +67,6 @@
 #include "Zancle/String/String.hpp"
 #include "vr_api_proto.h"
 
-#include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 #include <glm/mat3x3.hpp>
 #include <glm/common.hpp>
@@ -377,7 +376,7 @@ static void countArms(int num, const ArmLaid (&laid)[2])
     return kept + glm::clamp(want - kept, -most, most);
 }
 
-void legsOnRig(const Rig& a, const aglegs::Placed& lp, rigpose::Rigid* F, const glm::vec2& slack)
+void legsOnRig(const Rig& a, const aglegs::Placed& lp, rigpose::Rigid* F, float slack)
 {
     const Bones& k  = bonesOf(a);
     const float  on = za::clamp(lp.on, 0.f, 1.f);
@@ -404,7 +403,7 @@ void legsOnRig(const Rig& a, const aglegs::Placed& lp, rigpose::Rigid* F, const 
         const glm::vec3 n  = glm::cross(up, low);
         const glm::vec3 n1 = glm::length(n) > 1e-3f * glm::length(up) * glm::length(low) ? n : F[d.thigh].rot * A0;
         rigpose::Rigid  solved[3];
-        const bool      easy = slack[s] > 0.f && d.foot >= 0;
+        const bool      easy = slack > 0.f && d.foot >= 0;
         const glm::quat turn = align(t0, A0, up, n1);
         const auto      own  = [&](int b, const rigpose::Rigid& on, const rigpose::Rigid& is)
         { return anglesOf(a, b, glm::normalize(glm::inverse(on.rot) * is.rot)); };
@@ -417,7 +416,7 @@ void legsOnRig(const Rig& a, const aglegs::Placed& lp, rigpose::Rigid* F, const 
                                                 d.thigh,
                                                 anglesOf(a, d.thigh, glm::normalize(glm::inverse(Fp.rot) * turn)),
                                                 own(d.thigh, Fp, before[0]),
-                                                slack[s])));
+                                                slack)));
         const glm::vec3 knee = rigpose::apply(solved[0], Sh.pivot);
         glm::vec3       bend = aimAngles(a, d.shin, solved[0], lp.ankle[s] - knee, glm::vec3{0.f}, !easy);
         // (a knee doesn't bend back past its pose's: no slack of its own)
@@ -431,7 +430,7 @@ void legsOnRig(const Rig& a, const aglegs::Placed& lp, rigpose::Rigid* F, const 
                 glm::inverse(before[1].rot) * before[2].rot); // (its frame's, on its shin)
             const glm::vec3 cur = anglesOf(a, d.foot, footNow);
             glm::vec3       tip = aimAngles(a, d.foot, solved[1], lp.toe[s] - ankle, cur, !easy);
-            tip                 = easy ? eased(a, d.foot, tip, cur, slack[s]) : tip;
+            tip                 = easy ? eased(a, d.foot, tip, cur, slack) : tip;
             solved[2]           = child(Ft, solved[1], localOf(a, d.foot, tip));
         }
         const int bones[3] = {d.thigh, d.shin, d.foot};
@@ -761,7 +760,7 @@ void lerpOf(const entity_t* e, const aliashdr_t* hdr, int& pose1, int& pose2, fl
 }
 
 // The legs in `F` taken to where their feet stand on the floor (agfeet::plant).
-static void feetOnRig(const Rig& a, const ragdoll::Rig& rig, const entity_t* e, int num, rigpose::Rigid* F, bool loose)
+static void feetOnRig(const Rig& a, const ragdoll::Rig& rig, const entity_t* e, int num, rigpose::Rigid* F, bool loose, float stands)
 {
     if (!feetRigged(a))
     {
@@ -793,7 +792,7 @@ static void feetOnRig(const Rig& a, const ragdoll::Rig& rig, const entity_t* e, 
     at.yaw   = angles[1];
     at.scale = za::max(ENTSCALE_DECODE(e->scale), 0.01f);
     agfeet::Target to;
-    if (!agfeet::plant(num, legs, at, loose, to))
+    if (!agfeet::plant(num, legs, at, loose, stands, to))
     {
         return;
     }
@@ -807,8 +806,7 @@ static void feetOnRig(const Rig& a, const ragdoll::Rig& rig, const entity_t* e, 
     constexpr float heelMost = 4.f; // units
     constexpr int   tries    = 5;
     constexpr float near     = 0.05f; // units off that will do
-    // (degrees past a joint's limits; a foot in the air further: held by them it jumps about)
-    const glm::vec2 slack = 12.f + 28.f * to.up;
+    constexpr float slack    = 12.f;  // degrees past a joint's limits
     for (int n = 0; n < tries; n++)
     {
         for (int s = 0; s < 2; s++)
@@ -829,9 +827,7 @@ static void feetOnRig(const Rig& a, const ragdoll::Rig& rig, const entity_t* e, 
             const float     under      = feet.toe[s].z - toe[s].z;
             const glm::vec3 at{rigpose::apply(foot, soles[s])};
             const glm::vec3 off{to.sole[s].x - at.x, to.sole[s].y - at.y, 0.f};
-            // (a try that throws the foot up at its knee's height is none, however near from side to side)
-            const float thrown = za::max(at.z - to.sole[s].z - heelMost, 0.f);
-            if (const float bad = glm::length(off) + za::max(under, 0.f) + thrown; bad < bestOff[s])
+            if (const float bad = glm::length(off) + za::max(under, 0.f); bad < bestOff[s])
             {
                 bestOff[s] = bad;
                 sole[s]    = at;
@@ -866,10 +862,24 @@ static void feetOnRig(const Rig& a, const ragdoll::Rig& rig, const entity_t* e, 
         F[k.side[s].shin]  = best[s][1];
         F[k.side[s].foot]  = best[s][2];
     }
-    agfeet::drawnAt(num, sole, at);
+    if (to.on >= 1.f)
+    {
+        agfeet::drawnAt(num, sole, at);
+        return;
+    }
+    // (on its way into a walk or a run: between its pose's legs and these)
+    for (int s = 0; s < 2; s++)
+    {
+        const int bones[3] = {k.side[s].thigh, k.side[s].shin, k.side[s].foot};
+        for (int i = 0; i < 3; i++)
+        {
+            F[bones[i]].rot = glm::normalize(glm::slerp(was[s][i].rot, best[s][i].rot, to.on));
+            F[bones[i]].pos = glm::mix(was[s][i].pos, best[s][i].pos, to.on);
+        }
+    }
 }
 
-bool armedBegin(ArmedPose& p, const entity_t* e, const ragdoll::Rig& rig, bool keyedArms, bool steps)
+bool armedBegin(ArmedPose& p, const entity_t* e, const ragdoll::Rig& rig, bool keyedArms, float stands)
 {
     p.done       = false;
     const Rig* a = rigFor(rig.model);
@@ -881,12 +891,12 @@ bool armedBegin(ArmedPose& p, const entity_t* e, const ragdoll::Rig& rig, bool k
     p.e         = e;
     p.num       = static_cast<int>(e - cl_entities);
     p.keyedArms = keyedArms;
-    p.steps     = steps;
+    p.stands    = stands;
     p.kneels    = aglegs::placed(p.num, p.kneel) && p.kneel.on > 0.f;
     // (what armedPose only reads: the rig's bones by name, its feet's own record)
-    if (feetRigged(*a) && steps)
+    if (feetRigged(*a))
     {
-        agfeet::claim(p.num);
+        (stands > 0.f ? agfeet::claim : agfeet::letGo)(p.num);
     }
     return true;
 }
@@ -907,15 +917,15 @@ void armedPose(ArmedPose&            p,
     const Bones& k = bonesOf(a);
     // Its feet where they stand on the floor (agfeet), then a take's kneel over them.
     p.own = PosedLegs{};
-    if (p.steps)
+    for (int i = 0; i < 6; i++)
     {
-        for (int i = 0; i < 6; i++)
-        {
-            const Side& d = k.side[i / 3];
-            p.own.bone[i] = i % 3 == 0 ? d.thigh : i % 3 == 1 ? d.shin : d.foot;
-            p.own.F[i]    = p.own.bone[i] >= 0 ? F[p.own.bone[i]] : p.own.F[i];
-        }
-        feetOnRig(a, rig, p.e, num, F, p.kneels || p.keyedArms);
+        const Side& d = k.side[i / 3];
+        p.own.bone[i] = i % 3 == 0 ? d.thigh : i % 3 == 1 ? d.shin : d.foot;
+        p.own.F[i]    = p.own.bone[i] >= 0 ? F[p.own.bone[i]] : p.own.F[i];
+    }
+    if (p.stands > 0.f)
+    {
+        feetOnRig(a, rig, p.e, num, F, p.kneels || p.keyedArms, p.stands);
     }
     if (p.kneels)
     {
@@ -953,7 +963,7 @@ void armedDraw(ArmedPose& p, const ragdoll::Rig& rig, agarms::Placed& placed, in
         armedAt.resize(static_cast<za::SizeT>(num + 1));
     }
     armedAt[static_cast<za::SizeT>(num)] = host_framecount;
-    if (p.steps)
+    if (p.stands > 0.f)
     {
         agfeet::count(num);
     }
@@ -966,9 +976,9 @@ void armedDraw(ArmedPose& p, const ragdoll::Rig& rig, agarms::Placed& placed, in
     }
     keep(1, num, *p.a, p.F, cl.time, recorder.every, &p.stretches); // (vr_rig2_record armed)
     drawLive(num, rig.model, p.F, rig.numBones, hiddenOf(rig, pose1, pose2, blend), p.stretches.n > 0 ? &p.stretches : nullptr);
-    if (p.steps && !p.kneels)
+    if (!p.kneels)
     {
-        keepLegs(num, p.own);
+        keepLegs(num, p.own, pose1, pose2, blend);
     }
 }
 

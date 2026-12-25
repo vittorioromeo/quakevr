@@ -3,6 +3,7 @@
 // with the humanoid: vr_agcam_yaw 0 its front, 90 its left, 180 its back, -90 its right.
 
 #include "client.h"
+#include "cmd.h"
 #include "vr_agcam.hpp"
 #include "vr_arm_models.hpp"
 #include "vr_flatplay.hpp"
@@ -72,8 +73,13 @@ bool view(const SeatCtx& ctx, float* eye, float* angles)
     {
         return false;
     }
+    // (the frame drawn before this one: a script's "wait" goes by the server's ticks, not by these)
+    if (vr_agcam_film.value != 0.f)
+    {
+        Cmd_ExecuteString("screenshot jpg 95", src_command);
+    }
     const entity_t& e     = ctx.entities()[ent];
-    const float     yaw   = glm::radians(e.angles[YAW] + vr_agcam_yaw.value);
+    const float     yaw   = glm::radians((vr_agcam_fixed.value != 0.f ? 0.f : e.angles[YAW]) + vr_agcam_yaw.value);
     const glm::vec3 focus = glm::vec3{e.origin[0], e.origin[1], e.origin[2] + vr_agcam_look.value};
     const glm::vec3 at    = focus + glm::vec3{za::cos(yaw), za::sin(yaw), 0.f} * vr_agcam_dist.value +
                             glm::vec3{0.f, 0.f, vr_agcam_height.value};

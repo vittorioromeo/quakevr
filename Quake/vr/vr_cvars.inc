@@ -3492,6 +3492,8 @@ QVR_CVAR(vr_agknight_ranged_pickup, "0", CVAR_ARCHIVE | QVR_RULE) // armed knigh
 QVR_CVAR(vr_agdknight, "1", CVAR_ARCHIVE | QVR_RULE)              // 1: every death knight (hell knight) a map spawns is an armed humanoid holding his sword, still casting his fireballs (0 until 2026-11-03; QC vr_armedrepl.qc VR_AKN_Replace; docs/vr-port/ARMED_MONSTERS.md)
 QVR_CVAR(vr_agcam, "0", CVAR_NONE)          // debug, flat-screen: 1 a camera round the nearest armed humanoid, turning with it (vr_agcam.cpp)
 QVR_CVAR(vr_agcam_yaw, "0", CVAR_NONE)      // vr_agcam: from where, degrees: 0 its front, 90 its left, 180 its back, -90 its right
+QVR_CVAR(vr_agcam_fixed, "0", CVAR_NONE)    // vr_agcam: 1 vr_agcam_yaw is the world's: it goes with the humanoid, not round as that turns
+QVR_CVAR(vr_agcam_film, "0", CVAR_NONE)     // vr_agcam: 1 a screenshot (jpg) of every drawn frame, for a slow-motion clip (vr_fixed_frames_rate 240)
 QVR_CVAR(vr_agcam_dist, "110", CVAR_NONE)   // vr_agcam: units from it
 QVR_CVAR(vr_agcam_height, "14", CVAR_NONE)  // vr_agcam: units above what it looks at
 QVR_CVAR(vr_agcam_look, "8", CVAR_NONE)     // vr_agcam: units over the humanoid's origin it looks at

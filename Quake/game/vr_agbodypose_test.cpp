@@ -8,8 +8,9 @@
 //   307 backslip ("The fuel/gas tanks [...] seem to lag behind/forward a bit as the humanoids move/rotate"): its tank and
 //       its backpack in its chest bone's own space, as drawn: how far they move there while it walks, turns, staggers.
 //   308 footslide ("they still move a little bit towards the player, which makes it look like they're skating"): the speed
-//       of its feet while they are on the floor, firing, turning on the spot, shoved, going round you, running; how often
-//       each is lifted; whether they cross; how long neither is on the floor (agfeet3).
+//       of its feet while they are on the floor, firing, turning on the spot, shoved, moved sideways in its aim; how often
+//       each is lifted; whether they cross. In a run's frames (chasing you, going round you) its legs are the frames' own:
+//       drawn without a difference (the author, 2026-12-25: "The regular run/walk animations were fine").
 //       Drawn (run.sh -Draw): a monster's place between the server's steps moves on only as it is drawn.
 // cvar scratch1: one kind alone (its number + 1). scratch2: one loadout alone (+ 1). scratch3: 308 traces every frame.
 // scratch4: 308 does one act alone (+ 1; kFootActs).
@@ -38,6 +39,7 @@
 #ifdef QVR_TESTS
 
 	#include <stdio.h>
+	#include <stdlib.h>
 	#include <string.h>
 	#include <glm/common.hpp>
 	#include <glm/vec2.hpp>
@@ -101,11 +103,15 @@ constexpr float kHeadWorst = 15.0f; // ... in any frame
 constexpr float kHeadTilt = 6.0f; // degrees its head may lean
 
 constexpr const char* kBackActs[] = {"walking", "turning", "staggering"};
-constexpr const char* kFootActs[] = {"firing", "turning", "shoved", "sidling", "aside", "chasing"};
+constexpr const char* kFootActs[] =
+    {"firing", "turning", "shoved", "sidling", "aside", "chasing", "walking", "stopping", "drifting"};
 constexpr int kActCount = 3;
-constexpr int kFootActCount = 6; // (the feet: going sideways round you, running and in its aim, and chasing you too, far off)
-constexpr int kSidling = 3, kAside = 4, kChasing = 5;
-constexpr float kActTime[] = {5.0f, 4.0f, 5.0f, 5.0f, 5.0f, 6.0f};
+constexpr int kFootActsAlone = 9; // (the last two by scratch4 alone: a run, firing near you, a run; firing, then moved aside too)
+constexpr int kFootActCount = 7; // (the feet: going sideways round you, running and in its aim, chasing you, far off, and in its walk's frames)
+constexpr int kSidling = 3, kAside = 4, kChasing = 5, kWalking = 6, kStopping = 7, kDrifting = 8;
+constexpr float kActTime[] = {5.0f, 4.0f, 5.0f, 5.0f, 5.0f, 6.0f, 3.0f, 6.0f, 5.0f};
+constexpr float kNearAt = 1.7f, kFarAt = 3.3f; // s: you are near it, far off again
+constexpr float kDriftAt = 2.2f, kDriftSpeed = 40.0f; // s, units/s: moved on towards you, then to its left
 constexpr float kAsideFlip = 2.5f; // s to one side, then to the other
 constexpr float kPutFor = 0.4f; // s from its being put back home its feet are not looked at
 constexpr float kAsideSpeed = 60.0f; // units/s it is moved sideways in its aim
@@ -113,22 +119,18 @@ constexpr float kSlipMost = 0.5f; // units a tank or a pack may move on its back
 constexpr float kFootFloor = 0.8f; // units over its lowest a foot is still on the floor (a firing stance has one 2 up)
 constexpr float kFootHigh = 2.5f; // units over the floor that lowest is at most: higher is in the air
 constexpr float kFootRest = 3.0f; // units/s that lowest comes up after it (a stance changed)
+constexpr float kUncross = 0.25f; // s after a run's frame its feet may be crossed yet (those put them down so: a step sets it right)
 constexpr float kSlideMost = 6.0f; // units/s a foot on the floor may slide, on average, whatever it does but
-constexpr float kSlideRun = 10.0f; // ... walking or running
 
 // What it does, for the feet (by what it was put to, its animation and its shots), and why a foot on the floor moved.
 constexpr const char* kStates[] =
-    {"firing", "aiming", "reloading", "turning", "shoved", "walking", "running", "other", "sidling", "aside"};
-constexpr int kStateCount = 10;
-constexpr int kStateSidling = 8, kStateAside = 9;
+    {"firing", "aiming", "reloading", "turning", "shoved", "walking", "running", "other", "sidling", "aside", "changing", "walking"};
+constexpr int kStateCount = 12; // (changing: between a run's frames and a stance's)
+constexpr int kStateSidling = 8, kStateAside = 9, kStateChanging = 10, kStateWalking = 11;
 constexpr const char* kWhys[] = {"its pose", "a step", "held", "too short", "its joints"};
 constexpr int kWhyCount = 5;
 constexpr float kStateLeast = 1.0f; // foot seconds on the floor a state is judged by,
 constexpr float kRunLeast = 1.0f; // ... seconds of walking or running,
-constexpr float kStoodLeast = 0.15f; // ... a foot down for at least this share of them (the frames' own: 0.25 and more; one that floats, 0.05)
-constexpr float kHeelUp = 4.5f; // units over the floor the middle of a foot that stands on its toes is at most
-constexpr float kFlightMost = 0.4f; // s neither foot may be on the floor at a time (a run's 0.1 to 0.2; one that turns back 0.36)
-constexpr float kFlightHigh = 12.0f; // units the lower of the two may be up meanwhile (7 to 10; its poses' own: 9 to 17)
 constexpr float kCrossMost = 0.05f; // share of the time its feet may be crossed
 constexpr float kShinsNear = 3.0f; // units between the middles of two shins that go through each other
 constexpr float kReloadAt = 2.5f; // s into the firing it reloads, asked to
@@ -138,13 +140,13 @@ constexpr float kFireFor = 0.4f; // s after a shot it is still firing
 struct Feet
 {
 	float down, slid; // foot seconds on the floor, units slid
-	float stood; // seconds a foot or both were down
 	float why[kWhyCount], whyDown[kWhyCount];
 	float way, time; // the body's
 	int steps;
 	float crossed, near; // s its feet were crossed (from side to side of its body), its shins as good as through each other
 	float gap, shins; // the least of its feet from side to side, and between its shins
-	float flight, flights, most, high; // s of the flight now, how many, the longest, the most its lower foot was up in one
+	int frames, differ; // drawn; its legs not the frames' own in
+	float off; // ... by how much at most (rig2::legsOff)
 };
 
 struct Box // a point's reach in a space of its own
@@ -184,11 +186,14 @@ struct BodyPose
 	// the back
 	Box tank[2], pack[2]; // (the thing's origin, a point 12 units along its up)
 	int tanks, packs;
-	float mostSlip, mostRun;
+	float mostSlip;
+	int runFrames, runDiffer; // frames of a run drawn, those whose legs weren't the frames' own
 	float kicked;
 	// the feet
 	glm::vec3 sole[2];
 	bool had, up[2];
+	float ranAt; // when it was last drawn in a run's frame
+	int gait; // how many of the frames it was last drawn between are a run's
 	float slid[2], down[2], low[2], fast;
 	int steps[2];
 	Feet states[kStateCount];
@@ -377,6 +382,12 @@ void HeadFrame (QG_VIEW* G, Ent p, Ent g)
 
 // ---- 307, 308: what it does
 
+// The one act asked for (scratch4), or -1.
+int OneAct ()
+{
+	return qbi::min_ ((int)Cvar_VariableValue ("scratch4"), kFootActsAlone) - 1;
+}
+
 // You make it walk (you run round it far off), turn on the spot (you circle near it) or stagger (you kick it).
 void ActFrame (QG_VIEW* G, Ent p, Ent g, bool feet)
 {
@@ -389,7 +400,12 @@ void ActFrame (QG_VIEW* G, Ent p, Ent g, bool feet)
 	const bool shoved = bp.act == 2;
 	const float dt = G->time - bp.last;
 	const float turn = bp.act == 1 ? 120.0f : shoved || feet ? 0.0f : 35.0f; // (degrees/s round it)
-	const float dist = shoved && !feet ? 48.0f : bp.act == 1 ? 150.0f : feet && bp.act != kChasing ? 220.0f : 520.0f;
+	const float dist = shoved && !feet                                             ? 48.0f
+	                   : bp.act == 1                                               ? 150.0f
+	                   : feet && bp.act == kStopping && t >= kNearAt && t < kFarAt ? 200.0f
+	                   : feet && (bp.act < kChasing || bp.act == kWalking || bp.act == kDrifting)
+	                       ? 220.0f
+	                       : 520.0f;
 	bi::makevectors (glm::vec3 (0.0f, now + turn * dt, 0.0f));
 	glm::vec3 at = from + G->v_forward * dist;
 	at.z = E (p)->origin.z;
@@ -402,13 +418,30 @@ void ActFrame (QG_VIEW* G, Ent p, Ent g, bool feet)
 		g.set (&qfields::vr_ag_rflip, G->time + 1.0f);
 	}
 	bi::setorigin (p, at);
-	if (feet && bp.act == kAside && G->time >= bp.kicked)
+	if (feet && bp.act == kWalking)
+	{
+		// (an armed one fights in its run's frames alone: its walk's put on it as it runs, its shots held)
+		const qvr::agfeet::Gait& walk = qvr::agfeet::gaits[bp.kind];
+		g.set (&qfields::attack_finished, G->time + 0.3f);
+		E (g)->frame = (float)(walk.walk + (int)(t * 10.0f) % walk.walks);
+	}
+	if (feet && bp.act == kDrifting)
+	{
+		// (it fires on, its own steps to its left as well)
+		g.set (&qfields::attack_finished, 0.0f);
+		g.set (&qfields::lefty, 1.0f);
+		g.set (&qfields::vr_ag_rflip, G->time + 1.0f);
+	}
+	if (feet && OneAct () >= 0 && (bp.act == kChasing || (bp.act == kStopping && (t < kNearAt || t >= kFarAt))))
+		g.set (&qfields::attack_finished, G->time + 0.3f); // (it only runs)
+	if (feet && (bp.act == kAside || bp.act == kDrifting) && G->time >= bp.kicked)
 	{
 		// (a tenth of a second's way, as its own steps)
 		constexpr float each = 0.1f;
 		bp.kicked = G->time + each;
 		const SelfScope selfScope (g);
-		bi::walkmove (E (g)->angles.y + (t < kAsideFlip ? 90.0f : -90.0f), kAsideSpeed * each);
+		const float way = bp.act == kDrifting ? (t < kDriftAt ? 0.0f : 90.0f) : t < kAsideFlip ? 90.0f : -90.0f;
+		bi::walkmove (E (g)->angles.y + way, (bp.act == kDrifting ? kDriftSpeed : kAsideSpeed) * each);
 	}
 	if (feet && bp.act == 0 && bp.kicked == 0.0f && t > kReloadAt)
 	{
@@ -476,18 +509,22 @@ void FootSample (QG_VIEW* G, Ent g)
 		bp.feetShots = E (g)->vr_ag_shots;
 		bp.feetShotAt = G->time;
 	}
-	const auto frameIs = [&s] (const char* name) { return strncmp (s.frame, name, strlen (name)) == 0; };
+	// (by the frames it is drawn between; the run's are the server's own row's)
+	qc::VR_AM_Row ((float)bp.kind);
+	const auto runsIn = [&] (int frame) { return frame >= (int)G->vr_am_f_run && frame < (int)G->vr_am_f_run + 8; };
+	const auto gaitIn = [&] (int frame)
+	{ return runsIn (frame) || (bp.act == kWalking && qvr::agfeet::walks (bp.kind, frame)); };
+	const int gait = (gaitIn (s.from) ? 1 : 0) + (gaitIn (s.to) ? 1 : 0);
 	const bool moving = bp.had && dt > 0.0f && glm::length (glm::vec2 (s.origin) - glm::vec2 (bp.body)) > 40.0f * dt;
-	const int running = bp.act == kSidling || bp.act == kAside ? kStateSidling : 6;
-	int state = moving ? running : 7; // (some have no frames' names)
-	if (bp.act == 1 && !frameIs ("run") && !moving)
+	int state = 7;
+	if (gait == 2)
+		state = bp.act == kSidling || bp.act == kAside ? kStateSidling : bp.act == kWalking ? kStateWalking : 6;
+	else if (gait == 1 || bp.gait > 0) // (its feet's way since the last frame)
+		state = kStateChanging;
+	else if (bp.act == 1 && !moving)
 		state = 3;
 	else if (bp.act == 2 && G->time < bp.kicked - 0.5f)
 		state = 4;
-	else if (frameIs ("run"))
-		state = running;
-	else if (frameIs ("walk") || frameIs ("prowl"))
-		state = 5;
 	else if (bp.act == kAside)
 		state = kStateAside;
 	else if (E (g)->vr_agp_rl_at > 0.0f && G->time < E (g)->vr_agp_rl_at + kReloadFor)
@@ -496,12 +533,14 @@ void FootSample (QG_VIEW* G, Ent g)
 		state = 0;
 	else if (E (g)->vr_ag_aimw > 0.0f)
 		state = 1;
+	bp.gait = gait;
+	bp.ranAt = gait > 0 ? G->time : bp.ranAt;
 	Feet& f = bp.states[state];
 	bp.floor = qbi::min_ (bp.floor, qbi::min_ (s.sole[0].z, s.sole[1].z)); // (some kinds' soles rest under the floor)
 	qvr::agfeet::Look look;
 	const bool known = qvr::agfeet::lookOf (NUM_FOR_EDICT (g.ed ()), look);
 	if (bp.had && Cvar_VariableValue ("scratch3") != 0.0)
-		Con_Printf ("feettrace: %.3f %s %s body %.1f %.1f yaw %.1f; %s %.2f %.1f %.1f %.1f; %s %.2f %.1f %.1f %.1f\n",
+		Con_Printf ("feettrace: %.3f %s %s body %.1f %.1f yaw %.1f; %s %.2f %.1f %.1f %.1f; %s %.2f %.1f %.1f %.1f; hips %.2f %.2f %.2f chest %.2f %.2f %.2f\n",
 		            G->time - bp.t0,
 		            kStates[state],
 		            s.frame,
@@ -517,14 +556,21 @@ void FootSample (QG_VIEW* G, Ent g)
 		            look.missed[1],
 		            s.sole[1].x,
 		            s.sole[1].y,
-		            s.sole[1].z);
+		            s.sole[1].z,
+		            0.5f * (s.hip[0].x + s.hip[1].x),
+		            0.5f * (s.hip[0].y + s.hip[1].y),
+		            0.5f * (s.hip[0].z + s.hip[1].z),
+		            s.chest.pos.x,
+		            s.chest.pos.y,
+		            s.chest.pos.z);
 	if (bp.had)
 	{
 		f.way += glm::length (glm::vec2 (s.origin) - glm::vec2 (bp.body));
 		f.time += dt;
 	}
-	if (bp.had && qbi::min_ (s.sole[0].z, s.sole[1].z) < kFootHigh + kFootFloor)
-		f.stood += dt;
+	f.frames++;
+	f.differ += s.legsOff != 0.0f ? 1 : 0;
+	f.off = qbi::max_ (f.off, s.legsOff);
 	if (bp.had && dt > 0.0f)
 	{
 		bi::makevectors (glm::vec3 (0.0f, s.angles.y, 0.0f));
@@ -533,28 +579,10 @@ void FootSample (QG_VIEW* G, Ent g)
 		const float shins = Apart (s.knee[0], s.ankle[0], s.knee[1], s.ankle[1]);
 		f.gap = f.time <= dt * 1.5f ? gap : qbi::min_ (f.gap, gap);
 		f.shins = f.time <= dt * 1.5f ? shins : qbi::min_ (f.shins, shins);
-		f.crossed += gap < 0.0f ? dt : 0.0f;
+		f.crossed += gap < 0.0f && (gait > 0 || G->time > bp.ranAt + kUncross) ? dt : 0.0f;
 		f.near += shins < kShinsNear ? dt : 0.0f;
-		const float lower = qbi::min_ (s.sole[0].z, s.sole[1].z) - (s.origin.z + E (g)->mins.z);
-		const auto stands = [&] (int i)
-		{ return known && look.why[i] >= qvr::agfeet::Why::Held && s.sole[i].z - s.origin.z - E (g)->mins.z < kHeelUp; };
-		if (lower > kFootHigh && !stands (0) && !stands (1))
-		{
-			f.flights += f.flight <= 0.0f ? 1.0f : 0.0f;
-			f.flight += dt;
-			f.most = qbi::max_ (f.most, f.flight);
-			f.high = qbi::max_ (f.high, lower);
-		}
-		else
-			f.flight = 0.0f;
 		if (Cvar_VariableValue ("scratch3") != 0.0)
-			Con_Printf ("feetgap: %.3f %s %s gap %.1f shins %.1f lower %.1f\n",
-			            G->time - bp.t0,
-			            kStates[state],
-			            s.frame,
-			            gap,
-			            shins,
-			            lower);
+			Con_Printf ("feetgap: %.3f %s %s gap %.1f shins %.1f\n", G->time - bp.t0, kStates[state], s.frame, gap, shins);
 	}
 	bp.body = s.origin;
 	for (int i = 0; i < 2; i++)
@@ -587,12 +615,6 @@ void FootSample (QG_VIEW* G, Ent g)
 	bp.had = true;
 }
 
-// The one act asked for (scratch4), or -1.
-int OneAct ()
-{
-	return qbi::min_ ((int)Cvar_VariableValue ("scratch4"), kFootActCount) - 1;
-}
-
 void ActEnd (QG_VIEW* G, bool feet)
 {
 	const char* name = KindName (G, bp.kind);
@@ -601,8 +623,8 @@ void ActEnd (QG_VIEW* G, bool feet)
 		for (int i = 0; i < kStateCount; i++)
 		{
 			const Feet& f = bp.states[i];
-			const bool runs = i == 5 || i == 6 || i == kStateSidling;
-			if (f.time <= 0.0f || (f.down <= 0.0f && !runs))
+			const bool runs = i == 6 || i == kStateSidling || i == kStateWalking;
+			if (f.time <= 0.0f)
 				continue;
 			const float down = qbi::max_ (f.down, 0.001f);
 			Con_Printf ("feetstate: %-16s %-10s %5.1f units/s; body %4.0f units/s, %.1f s, %.1f steps/s;",
@@ -620,31 +642,34 @@ void ActEnd (QG_VIEW* G, bool feet)
 					            100.0f * f.whyDown[w] / down,
 					            f.why[w] / f.whyDown[w]);
 			const float slide = f.slid / down;
-			const bool ok = slide <= (runs ? kSlideRun : kSlideMost) && (!runs || f.stood >= kStoodLeast * f.time) &&
-			                f.most <= kFlightMost && f.high <= kFlightHigh && f.crossed <= kCrossMost * f.time;
-			const bool judged = runs ? f.time >= kRunLeast : f.down >= kStateLeast;
-			Con_Printf (" a foot down %.0f%%%s\n",
-			            100.0f * f.stood / f.time,
+			const bool ok = runs ? f.differ == 0 : slide <= kSlideMost && f.crossed <= kCrossMost * f.time;
+			const bool judged = runs ? f.time >= kRunLeast : i != kStateChanging && f.down >= kStateLeast;
+			Con_Printf (" legs not the frames' own in %d of %d frames (%.3f at most)%s\n",
+			            f.differ,
+			            f.frames,
+			            f.off,
 			            !judged ? " (too short to judge)"
 			            : ok    ? ""
 			                    : " BAD");
-			Con_Printf ("feetcross: %-16s %-10s crossed %.1f%% of %.1f s, shins near %.1f%%, gap %.1f and shins %.1f at least; both up %.0f%%, %.0f times, %.3f s at most, %.1f up\n",
+			Con_Printf ("feetcross: %-16s %-10s crossed %.1f%% of %.1f s, shins near %.1f%%, gap %.1f and shins %.1f at least\n",
 			            name,
 			            kStates[i],
 			            100.0f * f.crossed / f.time,
 			            f.time,
 			            100.0f * f.near / f.time,
 			            f.gap,
-			            f.shins,
-			            100.0f * (1.0f - f.stood / f.time),
-			            f.flights,
-			            f.most,
-			            f.high);
+			            f.shins);
 			if (judged)
 			{
 				bp.rows++;
 				bp.bad += ok ? 0 : 1;
-				(runs ? bp.mostRun : bp.mostSlip) = qbi::max_ (runs ? bp.mostRun : bp.mostSlip, slide);
+				if (runs)
+				{
+					bp.runFrames += f.frames;
+					bp.runDiffer += f.differ;
+				}
+				else
+					bp.mostSlip = qbi::max_ (bp.mostSlip, slide);
 			}
 			bp.states[i] = Feet {};
 		}
@@ -714,14 +739,17 @@ void Verdict (float test)
 	else
 	{
 		Check (bp.rows > 0 && bp.bad == 0,
-		       "footslide: %d of %d slide on the floor, float over it or cross their feet",
+		       "footslide: %d of %d slide on the floor, cross their feet or run on other legs than their frames'",
 		       bp.bad,
 		       bp.rows);
 		Check (bp.mostSlip <= kSlideMost,
-		       "footslide: at most %.0f units/s firing, aiming, reloading, turning, shoved (%.1f)",
+		       "footslide: at most %.0f units/s firing, aiming, reloading, turning, shoved, aside (%.1f)",
 		       kSlideMost,
 		       bp.mostSlip);
-		Check (bp.mostRun <= kSlideRun, "footslide: at most %.0f units/s running (%.1f)", kSlideRun, bp.mostRun);
+		Check (bp.runFrames > 0 && bp.runDiffer == 0,
+		       "footslide: in a run's and a walk's frames the legs are the frames' own (%d frames, %d differ)",
+		       bp.runFrames,
+		       bp.runDiffer);
 	}
 	bp = BodyPose {};
 	Cvar_SetValueQuick (&qvr::vr_agrunt_test, 0.0f);
@@ -788,6 +816,7 @@ void VR_AGBP_Frame (float test)
 		}
 		bp.armed = true;
 		bp.act = feet && OneAct () > 0 ? OneAct () : bp.act;
+		srand (1); // (the same draws every time: one act alone goes the same way in every run)
 		bp.t0 = bp.last = G->time;
 		return;
 	}
@@ -820,6 +849,8 @@ void VR_AGBP_Frame (float test)
 			Done (G);
 		else if (bp.act >= kSidling)
 			bi::setorigin (g, bp.home); // (room to go)
+		if (feet && bp.act == kWalking)
+			bi::setorigin (p, bp.home); // (back in the room, on its floor: the chase leads you out through its wall)
 		return;
 	}
 	bp.act = 0;
