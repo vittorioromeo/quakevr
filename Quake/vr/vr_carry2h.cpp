@@ -1166,9 +1166,16 @@ void keep(edict_t* ent, edict_t* player, int hand)
         const bool stays = !part && progs::loopbackSeat(player) >= 0 && !hull::isFlat(player);
         if (stays)
         {
-            const glm::mat3 back = glm::transpose(axes);
-            grip::slacken(num, player, {back * (geom::vec(ent->v.origin) - fieldVec(player, pos)), back * object}, p);
-            to = geom::vec(ent->v.origin);
+            // (no further off its grip than the hands are drawn on it: held off both by a wall or the body, it goes to it)
+            const glm::mat3 back   = glm::transpose(axes);
+            const glm::vec3 grip   = back * (geom::vec(ent->v.origin) - fieldVec(player, pos)) +
+                                     back * object * pose.grip[hand];
+            const glm::vec3 off    = grip - pose.reach[hand];
+            const float     drift  = za::fmax(vr_carry_two_hands_drift.value, 0.f) * 0.01f * units::metresToUnits();
+            const float     far    = za::max(0.f, glm::length(off) - drift);
+            const glm::vec3 nearer = far > 0.f ? axes * (glm::normalize(off) * -far) : glm::vec3{0.f};
+            to                     = geom::vec(ent->v.origin) + nearer;
+            grip::slacken(num, player, {back * (to - fieldVec(player, pos)), back * object}, p);
         }
         else if (part || refit || it->second.pose.wrist[hand].w < 0.99999f)
         {
