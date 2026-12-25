@@ -19,7 +19,6 @@ namespace g
 namespace fld
 {
 constexpr int classname = 28;
-constexpr int flags = 76;
 } // namespace fld
 namespace qb
 {
@@ -44,6 +43,7 @@ constexpr game::StrImm impulse_153_nl {58715}; // "impulse 153\n"
 constexpr game::StrImm impulse_161_nl {58716}; // "impulse 161\n"
 constexpr game::StrImm impulse_241_nl {58717}; // "impulse 241\n"
 constexpr game::StrImm impulse_9_nl {58714}; // "impulse 9\n"
+constexpr game::StrImm monster_knight {53524}; // "monster_knight"
 constexpr game::StrImm monster_shambler {53630}; // "monster_shambler"
 constexpr game::StrImm n0 {53525}; // "0"
 constexpr game::StrImm n1 {54853}; // "1"
@@ -496,8 +496,8 @@ void VR_WaterZap_TestFrame ()
 	}
 	if ((G->vr_wz_case == 3.0f) && (G->vr_wz_frame > 14.0f))
 	{
-		// entity m = findflags(world, flags, FL_MONSTER);
-		m = bi::findflags (G->world, fld::flags, G->FL_MONSTER_).ofs ();
+		// (the knight impulse 241 made, by its name: the maps' own grunts come first among the monsters)
+		m = bi::find (G->world, fld::classname, qstr::monster_knight).ofs ();
 		// if(m)
 		if (m)
 		{
@@ -505,6 +505,8 @@ void VR_WaterZap_TestFrame ()
 			Ent (m).set (&qfields::movetype, 0.0f);
 			// m.health = 5000;
 			Ent (m).set (&qfields::health, 5000.0f);
+			// (DAMAGE_AIM: his start's own think gives it, held off below; without it no VR blow strikes him)
+			Ent (m).set (&qfields::takedamage, 2.0f);
 			// m.nextthink = time + 1;
 			Ent (m).set (&qfields::nextthink, G->time + 1.0f);
 			// if(vr_wz_frame <= VR_WZ_FRAME_FIRE)
