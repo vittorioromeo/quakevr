@@ -705,6 +705,11 @@ struct Clear
     za::U32   turn{0u}, fine{0u}; // where its look round has got to
     float     blocked{0.f};       // its arm held off the pose kept for a while (0..1): nearer poses preferred
     float     stuck{0.f};         // no clear pose points at you, or its arm can't get there, for a while (0..1)
+    // Blocked, its gun caught on its own body: a pose it goes through first, round what is in the way.
+    bool      via{false};
+    glm::vec3 viaWay{0.f}, viaPole{0.f};
+    int       viaReach{0};
+    float     viaFor{0.f}; // s: on its way there
     // Its whole body turned to where a clear pose is (aimRoll, aimPivot): kept while that is good.
     bool      turning{false}, turned{false}; // a turn found; ... and gone to
     glm::vec3 heading{0.f};                  // its spine's way then (world, level)

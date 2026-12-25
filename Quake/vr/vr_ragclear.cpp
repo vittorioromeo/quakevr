@@ -53,6 +53,10 @@ constexpr float turnYaw             = 0.25f; // ... a cost for each radian swive
 constexpr float turnRoll            = 0.12f; // ... and rolled
 constexpr float turnBad             = 0.9f;  // ... one kept is left when this bad
 constexpr float turnGain            = 0.25f; // ... one is gone to when this much better than as it lies
+constexpr int   viaLooks            = 64;    // poses to go through first looked at, blocked
+constexpr float viaTurn             = 0.15f; // ... a cost for each radian of the way
+constexpr float viaNear             = 0.35f; // rad: ... there
+constexpr float viaMost             = 0.8f;  // s: ... or given up
 constexpr float stuckOff            = 0.26f; // rad: its best pose this far off you, or its gun
 constexpr float stuckLine           = 0.5f;  // rad: ... this far, is stuck
 constexpr float heldOff             = 0.35f; // rad: its hand this far off the way it is led to is blocked
@@ -67,7 +71,6 @@ struct Obstacle
     b3Capsule         capsule{};
     glm::vec3         mid{0.f}; // world: its bounds' middle
     float             radius{0.f};
-    bool              chest{false};
 };
 
 // How far (m) world point `w` is outside obstacle `o` (negative: in it). A hull's by its planes: at most its distance.
@@ -151,6 +154,7 @@ struct Judged
     float     cost{1e30f}, off{0.f}, gap{1e30f};
     glm::vec3 way{0.f};                  // the way as its shoulder's range leaves it
     glm::quat upper{1.f, 0.f, 0.f, 0.f}; // its upper arm's turn (world)
+    float     met{0.f};                  // the part of its cost that is its gun and arm in its body or the floor
 };
 
 [[nodiscard]] glm::vec3 across(const glm::vec3& v, const glm::vec3& axis)
@@ -222,7 +226,7 @@ struct Judged
         {
             const float     f    = -1.f + 2.f * static_cast<float>(i) / static_cast<float>(gunAlong - 1);
             const glm::vec3 ball = row + turn * glm::vec3{f * za::max(k.gunHalf.x - thin, 0.f), 0.f, 0.f};
-            float           gap = over(ball) - thin - k.floor, chest = 1e30f;
+            float           gap  = over(ball) - thin - k.floor;
             for (int q = 0; q < k.n; q++)
             {
                 const Obstacle& c = k.body[static_cast<za::SizeT>(q)];
@@ -230,12 +234,10 @@ struct Judged
                 {
                     continue;
                 }
-                float& g = c.chest && f < 0.2f ? chest : gap; // (a stock on its chest)
-                g        = za::min(g, gapTo(c, ball) - thin);
+                gap = za::min(gap, gapTo(c, ball) - thin);
             }
             j.gap = za::min(j.gap, gap);
             add(gap, 1.f);
-            add(chest + planMargin, 0.5f);
         }
     }
     const glm::vec3 muzzle = mid + line * k.gunHalf.x;
@@ -270,8 +272,8 @@ struct Judged
     limb(elbow, k.thickL, false);
     limb(elbow + (wrist - elbow) * 0.5f, k.thickL, false);
     limb(wrist, k.thickL, false);
-    j.cost = 1.2f * za::max(0.f, j.off - planLine) + 0.5f * worst + 0.05f * sum + 0.35f * arm +
-             (0.08f + 0.6f * s.aim.clear.blocked) * angle(j.way, k.now);
+    j.met  = 0.5f * worst + 0.05f * sum + 0.35f * arm;
+    j.cost = 1.2f * za::max(0.f, j.off - planLine) + j.met + (0.08f + 0.6f * s.aim.clear.blocked) * angle(j.way, k.now);
     return j;
 }
 
@@ -375,7 +377,6 @@ struct Judged
             o.at             = b3Body_GetTransform(p.body[b]);
             o.hull           = type == b3_hullShape ? b3Shape_GetHull(shape) : nullptr;
             o.capsule        = type == b3_capsuleShape ? b3Shape_GetCapsule(shape) : b3Capsule{};
-            o.chest          = b == U.parent || !ZA_STRNCMP(bone.name, "chest", 5);
             const b3AABB box = b3Shape_GetAABB(shape);
             o.mid            = (glmv(box.lowerBound) + glmv(box.upperBound)) * 0.5f;
             o.radius         = glm::length(glmv(box.upperBound) - glmv(box.lowerBound)) * 0.5f;
@@ -474,6 +475,52 @@ void seekTurn(Clear& m, const Scene& now, const Parts& p, const glm::vec3& targe
         }
     }
     m.turned = m.turned || (m.turning && m.stuck > 0.5f && best < cost - turnGain);
+}
+
+// Its gun caught on its own body on its way to `goal`: the pose it goes through first (kept in `m`), the one of those looked
+// at whose two ways, from the arm as it is and on to `goal`, meet its body least, when that is better than straight there.
+void seekVia(Clear& m, const Scene& k, const Pose& now, const Pose& goal, const glm::vec3& target, float dt)
+{
+    const auto between = [&](const Pose& a, const Pose& b, float f)
+    {
+        Pose x;
+        x.way   = unit(glm::mix(a.way, b.way, f), b.way);
+        x.pole  = unit(glm::mix(a.pole, b.pole, f), b.pole);
+        x.reach = f < 0.5f ? a.reach : b.reach;
+        return judge(k, x, target).met;
+    };
+    if (m.via)
+    {
+        m.viaFor += dt;
+        if (angle(k.now, m.viaWay) < viaNear || m.viaFor > viaMost)
+        {
+            m.via     = false; // (there, or not to be reached either)
+            m.blocked = 0.f;
+        }
+        return;
+    }
+    if (m.blocked < 1.f)
+    {
+        return;
+    }
+    float best = between(now, goal, 0.33f) + between(now, goal, 0.67f) + viaTurn * angle(now.way, goal.way) - planKeep;
+    for (int i = 0; i < viaLooks; i++)
+    {
+        const Pose x = anywhere(++m.turnLook, goal.pole);
+        float      j = viaTurn * (angle(now.way, x.way) + angle(x.way, goal.way));
+        j            = j < best ? j + judge(k, x, target).met : j;
+        j            = j < best ? j + between(now, x, 0.5f) : j;
+        j            = j < best ? j + between(x, goal, 0.33f) + between(x, goal, 0.67f) : j;
+        if (j < best)
+        {
+            best       = j;
+            m.via      = true;
+            m.viaFor   = 0.f;
+            m.viaWay   = x.way;
+            m.viaPole  = x.pole;
+            m.viaReach = x.reach;
+        }
+    }
 }
 
 } // namespace
@@ -590,9 +637,16 @@ bool clearArm(State& s, const Parts& p, const Context& c, const glm::vec3& targe
     const bool bad = got.cost > stuckCost || m.off > stuckOff || angle(k.line, unit(target - k.shoulder, k.line)) > stuckLine;
     m.stuck = za::clamp(m.stuck + (bad ? c.dt : -c.dt) / stuckTime, 0.f, 1.f);
     seekTurn(m, k, p, target, bad ? za::max(got.cost, stuckCost) : got.cost);
-    const float hz = za::clamp(vr_raggoals_gun_plan_follow.value, 0.1f, 20.f);
-    follow(m.hand, m.handVel, m.way * reaches[m.reach], hz, c.dt);
-    follow(m.bow, m.bowVel, m.pole, hz, c.dt);
+    const float hz      = za::clamp(vr_raggoals_gun_plan_follow.value, 0.1f, 20.f);
+    int         nearest = 0; // (its arm as it is, as a pose)
+    for (int i = 1; i < reachCount; i++)
+    {
+        const float len = glm::length(limbEnd(s, p, s.aim.arm) - k.shoulder) / za::max(limbLength(s, p, s.aim.arm), 1e-6f);
+        nearest = za::abs(reaches[i] - len) < za::abs(reaches[nearest] - len) ? i : nearest;
+    }
+    seekVia(m, k, Pose{k.now, elbow, nearest}, Pose{m.way, m.pole, m.reach}, target, c.dt);
+    follow(m.hand, m.handVel, m.via ? m.viaWay * reaches[m.viaReach] : m.way * reaches[m.reach], hz, c.dt);
+    follow(m.bow, m.bowVel, m.via ? m.viaPole : m.pole, hz, c.dt);
     // (Opposite ways: eased through its shoulder, it would fold; out at its least reach instead.)
     const float     out = glm::length(m.hand);
     const glm::vec3 way = unit(m.hand, m.way);
@@ -626,12 +680,13 @@ bool clearArm(State& s, const Parts& p, const Context& c, const glm::vec3& targe
             }
         }
         Con_Printf("\n");
-        Con_Printf("ragturn: %d stuck %.2f blocked %.2f turn %d %d\n",
+        Con_Printf("ragturn: %d stuck %.2f blocked %.2f turn %d %d via %d\n",
                    c.num,
                    m.stuck,
                    m.blocked,
                    m.turning ? 1 : 0,
-                   m.turned ? 1 : 0);
+                   m.turned ? 1 : 0,
+                   m.via ? 1 : 0);
         Con_Printf("ragclear: %d gun %.0f deg off, %.1f cm clear (cost %.2f, kept %.2f), reach %.2f; now %.0f deg from it\n",
                    c.num,
                    glm::degrees(m.off),

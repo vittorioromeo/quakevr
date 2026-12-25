@@ -902,8 +902,8 @@ bool gunPressed(const RagdollBodies& r, b3ShapeId shape)
 bool gunClears(const RagdollBodies& r)
 {
     const ragactive::State& a = r.active;
-    return vr_raggoals_gun_solid.value != 0.f && r.knocked && !r.manhandled && a.on && a.aim.on && !a.stagger.on &&
-           !a.rise.on && !a.climb.on && (a.mode == ragactive::Mode::Limp || a.mode == ragactive::Mode::Falling);
+    return r.knocked && !r.manhandled && a.on && a.aim.on && !a.stagger.on && !a.rise.on && !a.climb.on &&
+           (a.mode == ragactive::Mode::Limp || a.mode == ragactive::Mode::Falling);
 }
 
 namespace

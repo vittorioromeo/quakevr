@@ -486,6 +486,7 @@ void rollOver(const Parts&     p,
 constexpr float rollRadius = 0.12f; // m: the body's reach round its spine (its turn's inertia: its weight at this)
 constexpr float rollEase   = 0.12f; // s: the roll drive's spin brought to the speed wanted over this
 constexpr float rollReach  = 0.25f; // m: the roll drive's torque at most its weight on this arm
+constexpr float rollFree   = 0.5f;  // m: ... rolling off its own gun arm and gun (gunclear)
 
 // ragfire4: lying with you over its head (its head's end of its spine within pivotFrom of the way to you, level), its
 // gun arm cannot come round: its shoulder's cone stops it out to its side, and no roll turns its front up past its
@@ -737,7 +738,7 @@ void aimRoll(State& s, const Parts& p, const Context& c)
     }
     spin /= torsoMass;
     const float inertia = mass * rollRadius * rollRadius;
-    const float most2   = mass * c.gravity * rollReach;
+    const float most2   = mass * c.gravity * (freed ? rollFree : rollReach);
     const float tq = za::clamp(inertia * (rate - spin) / rollEase + (rate > 0.f ? 1.f : -1.f) * mass * c.gravity * lever,
                                -most2,
                                most2) *

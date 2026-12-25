@@ -3804,7 +3804,6 @@ QVR_TUNABLE(vr_raggoals_gun_time, "0.55") // s: the gun goal's time (its hand an
 QVR_TUNABLE(vr_raggoals_gun_clear_up, "0.7") // its barrel lying through its own hips as it aims: its hand led up off them by this share of its arm's way to you, until it is clear
 QVR_TUNABLE(vr_raggoals_gun_clear_side, "0.7") // ... and out to its gun's side by this
 QVR_TUNABLE(vr_raggoals_gun_clear_most, "2.5") // ... and up to this many times both while the barrel stays in them
-QVR_TUNABLE(vr_raggoals_gun_solid, "1") // gunclear: 1 an aiming one's gun, down, always meets its own body (hips, legs, belly, head, other arm): pushed out however deep it got; 0 left in once deep, as before
 QVR_TUNABLE(vr_raggoals_gun_solid_weight, "2") // gunclear: ... and weighs this many times vr_knockdown_gun_weight while its body pushes it (weightless, the push hardly moved its arm)
 QVR_TUNABLE(vr_raggoals_gun_plan, "20") // gunclear: a downed gunner's arm planned round its own body (vr_ragclear.cpp): this many fresh poses of it looked at a frame, beside those about the one kept; 0 its arm straight at you, as before
 QVR_TUNABLE(vr_raggoals_gun_plan_follow, "1.6") // gunclear: Hz: its arm led to the pose planned as a critically damped spring this fast

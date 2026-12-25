@@ -33,7 +33,6 @@
 #include "cvars/vr_cvars_misc_c.hpp"
 #include "cvars/vr_cvars_ragdoll.hpp"
 #include "tunables/vr_tunables_misc_b.hpp"
-#include "tunables/vr_tunables_raggoals.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strncmp.hpp"
 #include "Zancle/Container/Array.hpp"
@@ -256,8 +255,8 @@ constexpr float gunCore = 0.35f;
         return 2.f * r.gunHalf[i].x * world->m2u > compactLength &&
                b3InvTransformPoint(r.gunLocal[i], b3Body_GetLocalPoint(b3Shape_GetBody(gunShape), point)).x < 0.f;
     };
-    // (gunclear: down, aiming, its stock may sink into its chest alone.)
-    if (gun && gunClears(r) && ZA_STRNCMP(r.rig->bones[aGun ? pb : pa].name, "chest", 5) != 0)
+    // (gunclear: down, aiming, no part of it: its arm and body are planned round it, vr_ragclear.cpp)
+    if (gun && gunClears(r))
     {
         return true;
     }
