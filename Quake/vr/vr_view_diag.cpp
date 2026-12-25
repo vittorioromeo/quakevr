@@ -2780,6 +2780,10 @@ static void gripContacts_f()
                    gap[3],
                    gap[4],
                    gap[5]);
+        Con_Printf("arm: %s hand %.1f cm past its arm's end, stretched %.2f\n",
+                   h == HAND_OFF ? "off" : "main",
+                   avatar::embedArmGapCm(h),
+                   avatar::armStretched(h));
     }
 }
 #endif

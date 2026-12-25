@@ -1,12 +1,12 @@
 """grip_caught_test.py -- what a force grab brings is in the hand, not floating by the fist (ROUND29 "flatgrab").
 
-    python grip_caught_test.py <agent> [--ways fg h vr] [--logs folder] [--only regex]
+    python grip_caught_test.py <agent> [--ways fg h vr] [--logs folder] [--only regex] [--seeds n]
 
 Every monster's head, each gib model, the lineup's limbs (grip_scan_test.py's lists) and small gibs as a hit tears them out
 (scraps of meat, chunks of brain, a tooth) taken from the floor: on the flat screen by the force grab's key and by H, in the
 mock headset by the grip (squeezed, flicked, kept closed). Then the drawn hand against the thing's drawn triangles
 (vr_grip_contacts): the gaps in cm of the thumb, the four fingers and the palm (negative: in it).
-A line a thing; one fails when any way fewer than TWO of the six are within NEAR of it, or nothing was held.
+Each thing once, or as --seeds of the ways it can lie. A line a thing; one fails when any way fewer than TWO of the six are within NEAR of it, or nothing was held.
 Verdict: `grip caught: N passed, M failed`.
 """
 import argparse
@@ -50,7 +50,7 @@ def lane(a, k, way, things):
     for i in range(0, len(things), A_GAME):
         out += run_sh(a.agent, [*([] if way == "vr" else ["-ExtraArgs", "-flatscreenmode -loopbackonly"]), "-Timeout", "240", "-Draw", "-Script",
                                 "map vrtesthall;wait30;" + ";".join(script(way, things[i:i + A_GAME])) + ";echo CAUGHT DONE;toggleconsole;quit",
-                                "-Filter", r"^CAUGHT|^GQA|gripseat: (main|off)|gripscan|force grab: caught|Unknown command|ERROR|exit="], None, lane_env(k))
+                                "-Filter", r"^CAUGHT|^GQA|gripseat: (main|off|client)|gripscan|force grab: caught|Unknown command|ERROR|exit="], None, lane_env(k))
     return out
 
 
@@ -68,8 +68,9 @@ def main():
     ap.add_argument("--ways", nargs="+", default=["fg", "h", "vr"], choices=["fg", "h", "vr"])
     ap.add_argument("--logs")
     ap.add_argument("--only", default="")
+    ap.add_argument("--seeds", type=int, default=1)
     a = ap.parse_args()
-    things = [t for t in LIST if re.search(a.only, "%s#%d" % t)]
+    things = [t for t in LIST + [(t, s) for t, first in LIST if not t.startswith("smallgib") for s in range(2, a.seeds + 1)] if re.search(a.only, "%s#%d" % t)]
     jobs, got = [], {}
     chunks = [(way, things[i:i + A_GAME]) for way in a.ways for i in range(0, len(things), A_GAME)]
     with ThreadPoolExecutor(4) as pool:  # (each lane its own games, one after another)

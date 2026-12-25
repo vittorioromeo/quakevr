@@ -52,6 +52,7 @@
 #include "vr_modelmetadata.hpp"
 #include "vr_fatigue.hpp"
 #include "vr_painknock.hpp"
+#include "vr_grasp.hpp"
 #include "vr_grip.hpp"
 #include "vr_handfit.hpp"
 #include "vr_hands.hpp"
@@ -170,17 +171,31 @@ bool drawnBox(int num, glm::vec3& lo, glm::vec3& hi)
     return true;
 }
 
-glm::vec3 drawnCentre(int num)
+// The box client entity `num` is drawn in now, in the world (its middle its origin if it has none: false); whether it
+// bends (a jointed limb: the box is its straight pose's).
+static bool placedBox(int num, glm::vec3& centre, glm::mat3& axes, glm::vec3& half, bool& bends)
 {
     const entity_t& e = cl_entities[num];
-    const glm::vec3 origin{e.origin[0], e.origin[1], e.origin[2]};
-    glm::vec3       lo, hi;
+    centre            = geom::vec(e.origin);
+    glm::vec3 lo, hi;
     if (!drawnBox(num, lo, hi))
     {
-        return origin;
+        return false;
     }
-    const bool brush = e.model->type == mod_brush;
-    return origin + axesFromAngles(e.angles, brush) * ((lo + hi) * 0.5f);
+    axes = axesFromAngles(e.angles, e.model->type == mod_brush);
+    centre += axes * ((lo + hi) * 0.5f);
+    half  = (hi - lo) * 0.5f;
+    bends = grasp::bentModel(e) != nullptr;
+    return true;
+}
+
+glm::vec3 drawnCentre(int num)
+{
+    glm::vec3 centre, half;
+    glm::mat3 axes;
+    bool      bends = false;
+    (void)placedBox(num, centre, axes, half, bends);
+    return centre;
 }
 
 namespace
@@ -1693,6 +1708,13 @@ int heldEntity(int hand)
 {
     const Held& hd = hs().holding[hand];
     return hd.drawn && valid(hd.ent, hd.model) ? hd.ent : 0;
+}
+
+int heldBox(int hand, glm::vec3& centre, glm::mat3& axes, glm::vec3& half)
+{
+    const int num   = heldEntity(hand);
+    bool      bends = false;
+    return num > 0 && placedBox(num, centre, axes, half, bends) && !bends ? num : 0;
 }
 
 bool handEmpty(int hand)

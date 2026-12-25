@@ -767,7 +767,7 @@ Place shapedPlace(const Prop& prop, const HandFrame& frame)
 
 // Laid in the hand by what is drawn of it (gripfit::seat); what that can't place, moved out of the hand (fitPlace).
 // `how`: how well it lies (gripfit::seat's).
-void settle(int num, edict_t* player, int hand, const Held& h, float turnMost, bool torn, Place& p, float* how = nullptr)
+void settle(int num, edict_t* player, int hand, const Held& h, float turnMost, bool torn, Place& p, float* how = nullptr, bool ownOnly = false)
 {
     // (by its handle: it stays in the fist's channel, and its hull, wide round its head, says nothing of the handle)
     const bool  handle = settingsOf(h.prop.slot, h.left).mode == Mode::Handle;
@@ -781,7 +781,8 @@ void settle(int num, edict_t* player, int hand, const Held& h, float turnMost, b
                       turnMost,
                       p.rot,
                       p.pos,
-                      how))
+                      how,
+                      ownOnly))
     {
         return;
     }
@@ -924,12 +925,15 @@ glm::vec3 serverTake(edict_t*         e,
             const float     most   = h.kept ? za::max(vr_grip_seat_turn.value, 0.f) : 0.f;
             const Place     from   = h.now;
             float           best   = -1e9f;
-            settle(num, player, hand, h, most, torn || shaped, h.now, &best);
+            const bool loosed = caught && !flat && !torn &&
+                                settingsOf(h.prop.slot, left).mode == Mode::WhereTaken; // (as it flew in, any way round)
+            settle(num, player, hand, h, most, torn || shaped, h.now, &best, loosed);
             // (flatgrab: caught, a thing's origin is at the hand's, further off the palm than a small thing reaches: a
-            // chunk of brain, a tooth, a scrap of meat was laid nowhere and floated by the fist, a grunt's arm hung from
-            // two fingertips. Its surface is brought to the palm. A big thing that lies on it somewhere stays there)
+            // chunk of brain, a tooth, a scrap of meat was laid nowhere and floated by the fist, a grunt's arm hung
+            // from two fingertips. Its surface is brought to the palm. A big thing that lies on it somewhere stays
+            // there) (gripgap: a headset's stays only if it lies well: an ogre's head had the fingers 5 cm in it)
             constexpr float poor  = 1.f; // (seat's value: hardly on the hand)
-            const bool      bring = (h.prop.own > 0 && !shaped) ||
+            const bool      bring = (h.prop.own > 0 && !shaped) || (caught && !flat) ||
                                     glm::distance(h.prop.lo, h.prop.hi) < 0.15f * units::metresToUnits();
             // (a flat player sees nothing of what is that small in the fist: held up at its thumb's side, by finger and thumb)
             const bool pinched = flat && !torn && !shaped && progs::fieldFloatOr(e, progs::fields().vr_gib, 0.f) != 0.f &&
@@ -940,7 +944,7 @@ glm::vec3 serverTake(edict_t*         e,
             {
                 Place p{surfacePlace(h.prop, h.frame, from), from.rot};
                 float how = -1e9f;
-                settle(num, player, hand, h, za::max(vr_grip_seat_turn.value, 0.f), true, p, &how);
+                settle(num, player, hand, h, za::max(vr_grip_seat_turn.value, 0.f), true, p, &how, loosed);
                 if (pinched)
                 {
                     const glm::vec3 cd = glm::normalize(h.frame.channelDir);
@@ -954,29 +958,48 @@ glm::vec3 serverTake(edict_t*         e,
                 }
             }
             constexpr float fair = 4.5f; // (of the 7 there is at most)
-            if ((torn || shaped || h.prop.own > 0) && best < fair)
+            if (((torn || shaped || h.prop.own > 0) && best < fair) || (loosed && best < poor))
             {
                 // A limb, it lies ill in the hand that way round (an enforcer's arm: the fingers in its shoulder's
                 // plate): rolled in the fist, the least that is better.
-                constexpr float rollCost = 0.015f; // a degree
+                const float     rollCost = loosed ? 0.005f : 0.015f; // a degree
                 const glm::vec3 cp       = h.frame.channelPoint;
+                Place           rolled   = from; // (the best roll, before it was settled)
+                float           cost     = 0.f;  // (and what is taken off it for the roll)
+                const auto      consider = [&](const Place& at, float roll, float turnMost)
+                {
+                    Place p   = at;
+                    float how = -1e9f;
+                    settle(num, player, hand, h, turnMost, torn || shaped, p, &how, loosed);
+                    if (how - roll > best)
+                    {
+                        best   = how - roll;
+                        h.now  = p;
+                        rolled = at;
+                        cost   = roll;
+                    }
+                    return how;
+                };
                 for (const float roll : {45.f, -45.f, 90.f, -90.f, 135.f, -135.f, 180.f})
                 {
                     const glm::mat3 by = glm::mat3_cast(
                         glm::angleAxis(glm::radians(roll), glm::normalize(h.frame.channelDir)));
                     Place p{cp + by * (from.pos - cp), by * from.rot};
                     outOfPalm(h.prop, h.frame, p);
-                    float how = -1e9f;
-                    settle(num, player, hand, h, most, torn || shaped, p, &how);
-                    if (how - rollCost * za::fabs(roll) > best)
+                    if (consider(p, rollCost * za::fabs(roll), most) < poor && loosed)
                     {
-                        best  = how - rollCost * za::fabs(roll);
-                        h.now = p;
+                        // (its origin is at the hand's, its surface out of the seat's reach)
+                        p.pos = surfacePlace(h.prop, h.frame, p);
+                        (void)consider(p, rollCost * za::fabs(roll), most);
                     }
                     if (best >= fair)
                     {
                         break;
                     }
+                }
+                if (loosed && best < fair)
+                {
+                    (void)consider(rolled, cost, za::max(vr_grip_seat_turn.value, 0.f)); // (the turns cost the most: one)
                 }
             }
             h.taken.rot = h.now.rot * glm::transpose(turned) * h.taken.rot;

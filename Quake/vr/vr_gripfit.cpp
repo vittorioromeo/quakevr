@@ -699,7 +699,8 @@ bool seat(int                          hand,
           float                        turnMost,
           glm::mat3&                   rot,
           glm::vec3&                   pos,
-          float*                       how)
+          float*                       how,
+          bool                         ownOnly)
 {
     if (!vr_grip_fit.value || vr_grip_seat_reach.value <= 0.f || (hand != 0 && hand != 1) || player < 1 ||
         player > svs.maxclients || drawn.size() < 3)
@@ -784,7 +785,8 @@ bool seat(int                          hand,
         best.places = l.places;
     };
     consider(tilt);
-    if (own > 0 && best.value <= -none)
+    const bool onOther = own > 0 && best.value <= -none && !ownOnly;
+    if (onOther)
     {
         own = 0; // (its held part is under another there: laid on that one)
         consider(tilt);
@@ -828,7 +830,7 @@ bool seat(int                          hand,
     {
         Con_Printf(
             "gripseat: %s hand: %d places, value %.2f, moved %.2f cm (towards the palm %.2f), turned %.0f degrees, "
-            "%d triangles, %.1f us\n",
+            "%d triangles, %.1f us%s\n",
             hand ? "main" : "off",
             best.places,
             found ? best.value : 0.f,
@@ -836,7 +838,8 @@ bool seat(int                          hand,
             -best.move.y / cm,
             glm::length(tilt),
             static_cast<int>(drawn.size() / 3),
-            static_cast<double>(za::Clock::nowNanoseconds() - t0) / 1000.0);
+            static_cast<double>(za::Clock::nowNanoseconds() - t0) / 1000.0,
+            onOther ? ", on another part" : "");
     }
     return found;
 }

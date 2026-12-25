@@ -453,7 +453,7 @@ client local vr/vr_teleport_snaptest
 server authoritative vr/vr_toolgun_ropeghost_test
 server authoritative vr/vr_drawnpose_server
 server authoritative vr/vr_grip vr/vr_gripfit
-client local vr/vr_grip_client
+client local vr/vr_grip_client vr/vr_handslide
 shared stateless vr/vr_grip_default vr/vr_carry_frames
 client local vr/vr_held
 server authoritative vr/vr_held_server
