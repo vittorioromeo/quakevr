@@ -574,5 +574,72 @@ check "$OUT/presence_off_openxr.txt" "vr_xr_user_presence 0: the event logged, i
 if grep -q "VR: the game paused\|VR: the headset was taken off$" "$OUT/presence_off.log"; then echo "FAIL: vr_xr_user_presence 0: paused"; fails=$((fails + 1))
 else echo "PASS: vr_xr_user_presence 0: the game plays on"; fi
 fi
+if want 12; then
+# 12. An implicit API layer that stops VR (a player's VDXR: xrCreateSession gave -6): the same runtime once more without the
+# layers, that start only. Fake manifests (vr_xr_test_layers: the loader never sees them), the fake runtime failing until the
+# layer's own variable is set (FAKEXR_LAYER_SWITCH). The games run side by side, each with its fake runtime's log.
+W="$OUT/layers"; mkdir -p "$W"
+layer() { # layer <file> <name> [disable_environment]
+    printf '{\n  "file_format_version": "1.0.0",\n  "api_layer": {\n    "name": "%s",\n    "library_path": "./%s.dll"%s\n  }\n}\n' \
+        "$2" "$1" "${3:+,
+    \"disable_environment\": \"$3\"}" > "$W/$1.json"
+}
+layer bad XR_APILAYER_TEST_bad DISABLE_QVR_TEST_BAD
+layer good XR_APILAYER_TEST_good DISABLE_QVR_TEST_GOOD
+layer fixed XR_APILAYER_TEST_fixed
+unset FAKEXR_FAIL_INSTANCE FAKEXR_D3D11 FAKEXR_EYE FAKEXR_UNFOCUS FAKEXR_SYSTEM FAKEXR_EXTENSIONS FAKEXR_REJECT_PATH FAKEXR_PROFILE
+P="vr_xr_test 1;vr_xr_runtime 1;vr_xr_test_runtimes \"$VD\";vr_xr_test_active \"$VD\";vr_xr_test_processes VirtualDesktop.Streamer.exe"
+layered() { # layered <tag> <layers> <script before the start> <script after it> [VAR=value...]
+    local tag="$1" list="$2" before="$3" after="$4"; shift 4
+    : > "$W/${tag}_fake.log"
+    env FAKEXR_LOG="$(cygpath -w "$W/${tag}_fake.log")" "$@" bash "$KIT/run.sh" "$NAME" -QuitOn "^layers_done" -Timeout 120 -Full \
+        -Script "$P;vr_xr_test_layers \"$list\";${before}vr_backend openxr;wait20;vr_startmode_status;${after}echo layers_done" \
+        -Filter "OpenXR|VR|^startmode|LAYERS|vr_xr_api_layers|XR_APILAYER|one of them" > "$W/$tag.log" 2>&1
+}
+made() { # made <tag> <n> <what>: the fake runtime's instances
+    local n; n=$(grep -c "xrCreateInstance" "$W/$1_fake.log")
+    if [ "$n" -eq "$2" ]; then echo "PASS: $3: $n"; else echo "FAIL: $3: $n, not $2"; fails=$((fails + 1)); fi
+}
+BAD="FAKEXR_HEADSET=fakexr_vd FAKEXR_FAIL_SESSION=fakexr_vd"
+OFF="FAKEXR_LAYER_SWITCH=DISABLE_QVR_TEST_BAD"
+layered works "$W/good.json,$W/bad.json,$W/fixed.json" "" "vr_xr_api_layers;echo LAYERS2;vr_restart;wait20;" $BAD $OFF &
+layered one "$W/bad.json" "" "" $BAD $OFF &
+layered fails "$W/bad.json" "" "" $BAD &
+layered crash "$W/bad.json" "" "" FAKEXR_HEADSET=fakexr_vd FAKEXR_FAULT_IMAGES=fakexr_vd $OFF &
+wait
+# The instance itself: a layer stops it (the runtime is there, it lists its extensions); then no runtime there at all (its
+# manifest names a library that doesn't exist): the same -51, one try.
+mkdir -p "$W/gone"
+printf '{\n  "file_format_version": "1.0.0",\n  "runtime": {\n    "library_path": "./no_such_runtime.dll"\n  }\n}\n' > "$W/gone/virtualdesktop-openxr.json"
+layered instance "$W/bad.json" "" "" FAKEXR_HEADSET=fakexr_vd FAKEXR_FAIL_INSTANCE=fakexr_vd $OFF &
+layered gone "$W/bad.json" "vr_xr_test_runtimes \"$W/gone/virtualdesktop-openxr.json\";vr_xr_test_active \"\";" "" $OFF &
+layered none "" "" "" $BAD &
+layered switched "$W/bad.json" "vr_xr_api_layers 0;" "vr_xr_api_layers 1;" $BAD &
+layered fixed "$W/fixed.json" "" "" $BAD &
+layered nohmd "$W/bad.json" "" "" FAKEXR_EYE=400x440 &
+wait
+L="$W/works.log"
+check $L "a layer stops the session: VR starts without the layers, said" "xrCreateSession failed: XR_ERROR_INITIALIZATION_FAILED \(-6\)" \
+    "can't turn off .*: XR_APILAYER_TEST_fixed" "once more without the API layers" "API layer XR_APILAYER_TEST_good off for this start" \
+    "API layer XR_APILAYER_TEST_bad off for this start" "VR started without the add-on layers XR_APILAYER_TEST_good" "VR: started openxr" \
+    "^startmode: settled, flat play off, VR on" "\"vr_xr_api_layers\" is \"1\""
+check $L "... that start only: on again at the next one" "LAYERS2" "xrCreateSession failed" "once more without the API layers" "VR: started openxr"
+made works 4 "... two tries a start, two starts"
+check "$W/one.log" "one layer: named as the one" "VR started without the add-on layer XR_APILAYER_TEST_bad: it stopped VR"
+check "$W/fails.log" "it fails both ways: the flat screen, the first try's reason" "once more without the API layers" "failed without the API layers too" \
+    "failed to start openxr" "^startmode: reason: VR session setup failed.*VDXR / session / XR -6"
+made fails 2 "... two tries, no more"
+check "$W/crash.log" "a crash in the swapchains: the same" "crashed inside xrEnumerateSwapchainImages" "tries it again without the API" "VR started without the add-on layer"
+check "$W/instance.log" "a layer stops the instance: the same" "xrCreateInstance failed: XR_ERROR_RUNTIME_UNAVAILABLE" "once more without the API layers" \
+    "VR started without the add-on layer XR_APILAYER_TEST_bad" "VR: started openxr"
+# (The first start calls xrCreateInstance twice: its own retry without the debug messenger; the second start once.)
+made instance 3 "... two calls in the first start, one in the second"
+check "$W/gone.log" "no runtime there: the flat screen" "xrCreateInstance failed: XR_ERROR_RUNTIME_UNAVAILABLE" "failed to start openxr"
+if grep -q "once more without" "$W/gone.log"; then echo "FAIL: no runtime there: tried again"; fails=$((fails + 1)); else echo "PASS: ... one try"; fi
+for t in none:"no layers" switched:"the layers off already (vr_xr_api_layers 0)" fixed:"a layer without a switch" nohmd:"no headset"; do
+    made "${t%%:*}" 1 "${t#*:}: one try"
+done
+check "$W/fixed.log" "a layer without a switch: named" "can't turn off .*: XR_APILAYER_TEST_fixed" "failed to start openxr"
+fi
 echo "xr_runtime_test: $fails failed"
 exit $((fails > 0))

@@ -1453,6 +1453,8 @@ void SV_Physics_Step (edict_t *ent)
 			if (fall > 0)
 				VR_MonsterFell (ent, fall); // QVR: a live monster's fall damage (QC VR_Monster_Fall)
 		}
+		else
+			VR_MonsterOffHead (ent); // QVR: held up by somebody's head: it slides off (vr/vr_unstick.cpp)
 	}
 
 // regular thinking

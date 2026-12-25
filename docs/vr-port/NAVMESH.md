@@ -753,3 +753,31 @@ requiring a full rebuild that could be very expensive on large maps." A carve (v
   it goes round (507 units) before the carve, through the hole (257) after; 6 tiles flagged, 6 rebuilt, no other; a
   ramp's trough (a cylinder of 48 sloping down 56 over 160) carved into the floor: the path to its bottom ended on the
   floor before, now goes down to 48 under it.
+
+## 27. A foe that can't be reached is known as such; walkers that stood still for good (2026-12-25, reachyou)
+- **The cause in ad_tears**: a class has 32,000 to 44,000 polygons, its islands are larger than the 4,096 nodes of a
+  search. A search for an unreachable foe ended out of nodes, not out of ways, so section 25 never shared it.
+- **Floods** (`Flood`, `makeFlood`, `floodAt`): the polygons one can get to from a walker's own (its filter counts),
+  walked over the mesh's links without a queue: 0.2-0.4 ms, at most one a server frame, eight kept a class, void when
+  the class's `gen` moves. A foe outside it can't be reached: the walkers share the way to the flood's polygon nearest
+  the foe (`floodNearest`), as they shared a finished failed search before.
+- **Ways kept** (`keepWay`): a walker whose goal is still the same polygon keeps the rest of its path. A foe that can be
+  reached but is farther than the nodes go: its cut path is kept while more than an eighth of it is left.
+- **Measured** (`vr_nav_sharestats`, ad_tears, all awake, 1152 frames, no-LTO, seed 7): at the start 1551 searches out of
+  nodes -> 423, 1.09 ms a frame -> 0.39; at -1252 396 -132: 639 -> 312, 0.83 -> 0.53 ms (nearly all that are left there
+  are for a foe that can be reached, far away). As many walkers near the player after 2304 frames as before.
+- **The start polygon** (`startPoly`): the one within a step of the feet first, then the old 32. On a stair the nearest one
+  could be the floor beside it, 30 below: the path led over the stair's side, where no step goes.
+- **On somebody's head** (`VR_MonsterOffHead`): a monster that dropped onto a player or a monster hung there for good
+  (Quake's falling body is on the ground only on a floor). It slides off.
+- **Steep ground** (`VR_NAV_UnevenStep`): a crater's sides are walkable to the mesh, but a wide box's corner hangs too far
+  over them for `SV_CheckBottom`. Refused straight and sideways, it takes short steps there without the corner check, never
+  off a ledge. With nothing under it at all, it falls (it stood in the air).
+- **Drops**: `FL_PARTIALGROUND` no longer lets it leave its path over a ledge, and a drop link is taken in steps of 8: a
+  dog's whole step (up to 70) carried it over the stair's 64 and down the tower's far side.
+- **Tests**: `vr_arena_test 36`: 16 of 16 at seeds 7, 8, 9 (was 14). `vr_arena_test 41`: 15 of 15 at seeds 7 and 8, 11 of 15
+  at 9. The ogres' grenades dig real craters, so each run is another arena.
+- **Left of 41** (seed 9): (a) dogs stand in a crater 45 to 50 from the player, every step free, `navstuck` "why 3": look
+  first at what the dog's run does that near on uneven ground. (b) An ogre across from tower 0 falls off a top (a 210 drop)
+  and walks round again, over 40 s: its own grenades' blast is suspected, not shown. (c) An ogre against a wall at a crater's
+  rim (543 249): all steps `corner` or `solid`, its path partial.

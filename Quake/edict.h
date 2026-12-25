@@ -51,6 +51,8 @@ typedef struct edict_s
 	unsigned int	vr_life;	/* QVR: which entity this is of all that ever had an edict (ED_NewLife; vr/vr_entref.hpp) */
 	double		thinkcount;		/* QVR: its thinks run (SV_RunThink; the game's thinkcount: the armed grunts' census) */
 	unsigned char	thinkdefer;	/* QVR: server frames its due think has waited (vr_think_spread: VR_ThinkSpreadDefer) */
+	double		turntime;		/* QVR: when ChangeYaw last turned it, from which yaw, to which (PF_TurnFrom) */
+	float		turnfrom, turnto;
 	// QVR BEGIN: self-validating cached classname classification (vr_entclass.hpp)
 	string_t	vr_cls_str;
 	unsigned int	vr_cls_gen;

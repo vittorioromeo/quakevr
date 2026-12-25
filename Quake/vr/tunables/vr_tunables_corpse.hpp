@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "91dad2e3044d6eb8")
+#pragma detect_mismatch("qvr_tunables_table", "be4659211680554e")
 #endif
 
 namespace qvr
@@ -47,39 +47,39 @@ inline constexpr Tunable vr_corpse_dmg_bash{"vr_corpse_dmg_bash", "1", tunableVa
 inline constexpr Tunable vr_corpse_dmg_other{"vr_corpse_dmg_other", "1", tunableValue("1")};
 inline constexpr Tunable vr_corpse_placed_wake{"vr_corpse_placed_wake", "160", tunableValue("160")};
 #else
-extern Tunable tunables[4018]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
-inline constexpr Tunable& vr_corpse_health_mult = tunables[460];
-inline constexpr Tunable& vr_corpse_collide_mass = tunables[461];
-inline constexpr Tunable& vr_corpse_collide_friction = tunables[462];
-inline constexpr Tunable& vr_corpse_health_grunt = tunables[463];
-inline constexpr Tunable& vr_corpse_health_enforcer = tunables[464];
-inline constexpr Tunable& vr_corpse_health_dog = tunables[465];
-inline constexpr Tunable& vr_corpse_health_fiend = tunables[466];
-inline constexpr Tunable& vr_corpse_health_ogre = tunables[467];
-inline constexpr Tunable& vr_corpse_health_knight = tunables[468];
-inline constexpr Tunable& vr_corpse_health_hellknight = tunables[469];
-inline constexpr Tunable& vr_corpse_health_vore = tunables[470];
-inline constexpr Tunable& vr_corpse_health_shambler = tunables[471];
-inline constexpr Tunable& vr_corpse_health_scrag = tunables[472];
-inline constexpr Tunable& vr_corpse_health_fish = tunables[473];
-inline constexpr Tunable& vr_corpse_health_zombie = tunables[474];
-inline constexpr Tunable& vr_corpse_health_mummy = tunables[475];
-inline constexpr Tunable& vr_corpse_health_gremlin = tunables[476];
-inline constexpr Tunable& vr_corpse_health_scourge = tunables[477];
-inline constexpr Tunable& vr_corpse_health_eel = tunables[478];
-inline constexpr Tunable& vr_corpse_dmg_shots = tunables[479];
-inline constexpr Tunable& vr_corpse_dmg_nails = tunables[480];
-inline constexpr Tunable& vr_corpse_dmg_explosions = tunables[481];
-inline constexpr Tunable& vr_corpse_dmg_lightning = tunables[482];
-inline constexpr Tunable& vr_corpse_dmg_blunt = tunables[483];
-inline constexpr Tunable& vr_corpse_dmg_fists = tunables[484];
-inline constexpr Tunable& vr_corpse_dmg_blades = tunables[485];
-inline constexpr Tunable& vr_corpse_dmg_chainsaw = tunables[486];
-inline constexpr Tunable& vr_corpse_dmg_props = tunables[487];
-inline constexpr Tunable& vr_corpse_dmg_fire = tunables[488];
-inline constexpr Tunable& vr_corpse_dmg_bash = tunables[489];
-inline constexpr Tunable& vr_corpse_dmg_other = tunables[490];
-inline constexpr Tunable& vr_corpse_placed_wake = tunables[491];
+extern Tunable tunables[4022]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+inline constexpr Tunable& vr_corpse_health_mult = tunables[461];
+inline constexpr Tunable& vr_corpse_collide_mass = tunables[462];
+inline constexpr Tunable& vr_corpse_collide_friction = tunables[463];
+inline constexpr Tunable& vr_corpse_health_grunt = tunables[464];
+inline constexpr Tunable& vr_corpse_health_enforcer = tunables[465];
+inline constexpr Tunable& vr_corpse_health_dog = tunables[466];
+inline constexpr Tunable& vr_corpse_health_fiend = tunables[467];
+inline constexpr Tunable& vr_corpse_health_ogre = tunables[468];
+inline constexpr Tunable& vr_corpse_health_knight = tunables[469];
+inline constexpr Tunable& vr_corpse_health_hellknight = tunables[470];
+inline constexpr Tunable& vr_corpse_health_vore = tunables[471];
+inline constexpr Tunable& vr_corpse_health_shambler = tunables[472];
+inline constexpr Tunable& vr_corpse_health_scrag = tunables[473];
+inline constexpr Tunable& vr_corpse_health_fish = tunables[474];
+inline constexpr Tunable& vr_corpse_health_zombie = tunables[475];
+inline constexpr Tunable& vr_corpse_health_mummy = tunables[476];
+inline constexpr Tunable& vr_corpse_health_gremlin = tunables[477];
+inline constexpr Tunable& vr_corpse_health_scourge = tunables[478];
+inline constexpr Tunable& vr_corpse_health_eel = tunables[479];
+inline constexpr Tunable& vr_corpse_dmg_shots = tunables[480];
+inline constexpr Tunable& vr_corpse_dmg_nails = tunables[481];
+inline constexpr Tunable& vr_corpse_dmg_explosions = tunables[482];
+inline constexpr Tunable& vr_corpse_dmg_lightning = tunables[483];
+inline constexpr Tunable& vr_corpse_dmg_blunt = tunables[484];
+inline constexpr Tunable& vr_corpse_dmg_fists = tunables[485];
+inline constexpr Tunable& vr_corpse_dmg_blades = tunables[486];
+inline constexpr Tunable& vr_corpse_dmg_chainsaw = tunables[487];
+inline constexpr Tunable& vr_corpse_dmg_props = tunables[488];
+inline constexpr Tunable& vr_corpse_dmg_fire = tunables[489];
+inline constexpr Tunable& vr_corpse_dmg_bash = tunables[490];
+inline constexpr Tunable& vr_corpse_dmg_other = tunables[491];
+inline constexpr Tunable& vr_corpse_placed_wake = tunables[492];
 #endif
 
 } // namespace qvr

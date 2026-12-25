@@ -12,8 +12,6 @@ Tests that fail on next: the kit's `NEXT_FAILS.md`. Flaky tests the runners know
 change a test's limits before the cause is known.
 
 ### In the game
-- **An armed body's yaw** sometimes spins tens of degrees a frame. Cause unknown (seen 12-25).
-- **A grunt with a revolver lying on its back** never fires it (`vr_agrunt_test` 237).
 - **The off hand on a large crate, its wrist twisted over 40 degrees**: fingers 3 to 7 cm off it, in both hands and after the
   main one lets go (`carry2h::drawnTurn`'s limit). `carry/grip_reach_test.py` with x -0.08: 2.2 cm. The rest: ROUND30 "handhold".
 - **Quest 2: black screen with sound** (beta 14, a player's logs: no shader link error, 12 storage blocks a stage). Next: a
@@ -28,9 +26,6 @@ change a test's limits before the cause is known.
   left the hand after a shaft hit (1 run of 10).
 - **Leaning**: Copper, Rogue's eel and lavaman, and AD's own checkattack don't aim at a leaning player. Start:
   `VR_Lean_Clear` as fight.cpp calls it (ROUND26 "leanaim").
-- **Fists and gun bashes on a wall** still have the slap and the ricochet a kick had (ROUND29 "kicksound").
-- **Sounds sent from right on a wall's face** lose 10 dB: `outOfSolid` (vr_audio.cpp) moves only those inside it. Kicks and
-  wall jumps are mended; others not checked.
 - **A staggering grunt's off hand** ends over 6 units from its gun's grip in 2 of 12 (ROUND28 "gunfriction").
 - **Ragdoll climb** at seed 8: the pull works 4 times of 6 (archive/ROUND25.md "Ragdoll climb leftovers").
 - **Finite water**: a spill under a lip is unproven (`lipcheck` needs a breach whose tunnel dips). Online, a Toolgun brush
@@ -60,7 +55,7 @@ change a test's limits before the cause is known.
 - **Thunder**: the ground and the walls flash too (archive/ROUND28.md "thunder").
 - **A burning player** costs up to 7 ms every half second.
 - **Big fights**, every monster awake (Quest 3, 12-25, main thread a frame): ad_magna 15.8 ms, ad_sepulcher 15.3, ad_tears
-  56.7. In ad_tears most of the path searches run to Detour's limit of 4,096 nodes and find no way (ROUND29 "questperf2").
+  56.7 (before "reachyou" in ROUND30, which cut its path searches: to be measured again on the Quest).
 - **Memory in ad_tears**, what is left to take (ROUND29 "memory"):
   - Hulls kept of the map just left, 187 MB: `vr_hull_keep 0` frees them; going back costs 1 s on the PC (Quest: not timed).
   - World textures held twice, 91 MB: each a view of its array's layer (`glTextureView`, unproven there). Medium.
@@ -141,7 +136,7 @@ change a test's limits before the cause is known.
   onto the lift and off again at the top before it rides.
 - **Teleporters** (16 to 18), scenes for: a teleporter a button opens; AD's `trigger_teleport` states (STARTOFF, estate); a
   hunter led through by the trail alone (`nav_tele`'s dog sees you go in). The debug view didn't show in a headless picture.
-- **The tower dog** (15): `vr_arena_test 41`: a dog left the south-west tower's top and died of the fall (1 of 60).
+- **The arena's towers** (27): `vr_arena_test 41`, what still doesn't arrive in 40 s and why: the end of NAVMESH.md 27.
 
 ## 5. Survival Arena (ARENA_DIRECTOR.md)
 - **Arena geometry that changes between waves** (the author's request, round 24), the navmesh following it.

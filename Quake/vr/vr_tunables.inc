@@ -185,6 +185,7 @@ QVR_TUNABLE(vr_decap_pop_projectile, "0.5") // any other projectile's kill at th
 
 // Combat > Other
 QVR_TUNABLE(vr_melee_carried_blade_stab, "0.75") // share of the fist's blow a blade carried in the hand (the loose bayonet) deals as a VR stab by its tip (its slash stays the fist's blow; flat play's blows untouched): about half the dagger's same stab, as its throw is
+QVR_TUNABLE(vr_melee_wall_volume, "0.9") // a fist's or a gun's blow on a wall, a door or a loose prop: how loud its material sounds (0: the old slap and clink)
 QVR_TUNABLE(vr_parry_muzzle_angle, "45") // degrees: a weapon whose far end (a gun's muzzle, a blade's tip) points within this of the attacker doesn't parry
 
 // Carrying and Throwing > Other
@@ -3800,6 +3801,9 @@ QVR_TUNABLE(vr_agrunt_ragfire_wrist, "1") // 1: its gun hand's wrist turns the g
 QVR_TUNABLE(vr_agrunt_ragfire_torso, "0.7") // its torso's strength turning it towards its target while it aims lying (0..1; ragfire3: on its back a crunch, its chest off the floor; on its side a twist; on its front an arch); 0 none
 QVR_TUNABLE(vr_agrunt_ragfire_lift, "40") // degrees: ... its torso bends or twists towards its target by at most this (shared over its spine's bones; their ranges clamp it)
 QVR_TUNABLE(vr_raggoals_gun_time, "0.55") // s: the gun goal's time (its hand and line on their min-jerk path to you)
+QVR_TUNABLE(vr_raggoals_gun_clear_up, "0.7") // its barrel lying through its own hips as it aims: its hand led up off them by this share of its arm's way to you, until it is clear
+QVR_TUNABLE(vr_raggoals_gun_clear_side, "0.7") // ... and out to its gun's side by this
+QVR_TUNABLE(vr_raggoals_gun_clear_most, "2.5") // ... and up to this many times both while the barrel stays in them
 QVR_TUNABLE(vr_raggoals_gun_lift, "0") // m: the gun goal's hand this far above its shoulder's line to you (his "a bit above shoulder length"; ragfire3: 0.15 -> 0: the lift tilts the arm, and so the gun, up past what the wrist takes back; test 248 gun aim median/90% 23/87 -> 10/53 deg)
 QVR_TUNABLE(vr_raggoals_torso_time, "0.8") // s: the torso goal's time
 QVR_TUNABLE(vr_raggoals_torso_angle, "50") // degrees: the torso goal's most bend and twist towards you (lying; its joints' ranges clamp it)

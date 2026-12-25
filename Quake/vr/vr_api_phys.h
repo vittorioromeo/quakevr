@@ -56,6 +56,7 @@ extern "C"
                                                     // (vr_climb_mover_crush), else it lets go
     void VR_ClimbCarried(struct edict_s* pusher, const float* move); // SV_PushMove, moved: the holds on it moved with it
     void VR_ClientRoomscaleMove(struct edict_s* ent);                // SV_Physics_Client, after the move
+    void VR_MonsterOffHead(struct edict_s* ent); // SV_Physics_Step: a falling monster held up by somebody's head slides off
     void VR_UnstickMonster(struct edict_s* ent); // SV_Physics_Step: a monster inside the map, not moving, for a while:
                                                  // to the nearest free spot (vr_unstick_monsters; vr_unstick.cpp)
     int VR_Unstick(struct edict_s* ent); // SV_CheckStuck, found in solid: nonzero if moved to the nearest free spot (vr_unstick; vr_unstick.cpp)
@@ -238,6 +239,7 @@ extern "C"
                               const float*    from,
                               const float*    to); // SV_movestep: a monster's step nearer a hurting field (QC
                                                    // .vr_monster_avoid; vr_hull.cpp): nonzero refuses it
+    int VR_TurnsOnce(struct edict_s* ent); // ChangeYaw: an armed humanoid or an ogre turns once a think (vr_mgroups.cpp)
     int VR_MonsterShaftStep(struct edict_s* ent,
                             const float*    from,
                             const float* to); // SV_movestep: a monster's step into (or deeper into) a raised lift's shaft
