@@ -1,0 +1,28 @@
+#version 460
+// Samples one place of the table for a long time and counts how often it wasn't what it should be.
+#extension GL_GOOGLE_include_directive : require
+#include "probe_rules_table.glsl"
+layout(local_size_x = 64) in;
+
+layout(set = 2, binding = 0, std430) buffer Out { uint wrong; uint looked; };
+
+layout(push_constant) uniform Push
+{
+    uint  at;
+    uint  times;
+    float wanted;
+};
+
+void main()
+{
+    uint bad = 0u;
+
+    for (uint i = 0u; i < times; ++i)
+    {
+        const float x = fract(float(i ^ gl_LocalInvocationIndex) * 0.618);
+        bad += abs(textureLod(QVR_2D(at), vec2(x), 0.0).r - wanted) > 0.003 ? 1u : 0u;
+    }
+
+    atomicAdd(wrong, bad);
+    atomicAdd(looked, times);
+}

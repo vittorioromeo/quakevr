@@ -1,0 +1,16 @@
+#version 460
+// Names an image that a uniform keeps it from reading: in GL that needs nothing bound.
+layout(local_size_x = 1) in;
+
+layout(set = 0, binding = 0) uniform sampler2D image;
+layout(set = 0, binding = 1, std430) writeonly buffer Out { vec4 result[]; };
+
+layout(push_constant) uniform Push
+{
+    uint wanted;
+};
+
+void main()
+{
+    result[0] = wanted != 0u ? textureLod(image, vec2(0.5), 0.0) : vec4(7.0);
+}

@@ -1,0 +1,48 @@
+#version 460
+// Adds one to each number of a buffer: two of these without a barrier between them are a race. The buffer is reached
+// VARIANT array: -DBY_ARRAY=1
+// VARIANT address: -DBY_ADDRESS=1
+// or, without a variant, as a plain storage buffer. Which of the three does synchronisation validation follow?
+// These read behind the buffer's end, for GPU-assisted validation (the memory there is the probe's own):
+// VARIANT beyond: -DBEYOND=64
+// VARIANT address_beyond: -DBY_ADDRESS=1 -DBEYOND=64
+#extension GL_EXT_nonuniform_qualifier : require
+#extension GL_EXT_buffer_reference : require
+
+layout(local_size_x = 64) in;
+
+layout(buffer_reference, std430) buffer Numbers
+{
+    uint number[];
+};
+
+layout(push_constant) uniform Push
+{
+    Numbers numbers;
+    uint    index;
+};
+
+#if defined(BY_ARRAY)
+layout(set = 0, binding = 0, std430) buffer Table
+{
+    uint number[];
+} table[];
+    #define NUMBERS table[index].number
+#elif defined(BY_ADDRESS)
+    #define NUMBERS numbers.number
+#else
+layout(set = 0, binding = 0, std430) buffer Plain
+{
+    uint number[];
+} plain;
+    #define NUMBERS plain.number
+#endif
+
+void main()
+{
+#if defined(BEYOND)
+    NUMBERS[gl_GlobalInvocationID.x] += NUMBERS[gl_GlobalInvocationID.x + BEYOND];
+#else
+    NUMBERS[gl_GlobalInvocationID.x] += 1u;
+#endif
+}

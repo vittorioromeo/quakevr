@@ -51,7 +51,7 @@ an input attachment (MAP_FRAME.md 13.4, Q2) keeps the pixel's position, so it ca
 | `XR_FB_composition_layer_image_layout`, vertical flip bit (`Windows/OpenXR/include/openxr/openxr.h:2801-2808`) | none in shaders | does the Quest's runtime offer it, and is its foveation centre then mirrored? (With an asymmetric field of view it is not the image's middle) |
 | `XrFovf` with up and down swapped | none in shaders | whether each runtime takes it [S]; the same foveation question |
 
-Winding, from both specifications' area formulas, not run: GL's `CW` (gl_vidsdl.c:1551) is `COUNTER_CLOCKWISE` with a positive viewport, `CLOCKWISE` with a negative one. First triangle on screen settles it.
+Winding, from both specifications' area formulas, not run: GL's `CW` (gl_vidsdl.c:1551) is `COUNTER_CLOCKWISE` with a positive viewport, `CLOCKWISE` with a negative one. **Settled by drawing it on three drivers: so it is** ([PROBES.md](PROBES.md), 6).
 
 ### 1.4 "Multiview by default" has no form for half of the scene
 
@@ -65,7 +65,7 @@ Winding, from both specifications' area formulas, not run: GL's `CW` (gl_vidsdl.
 
 Vulkan: `viewMask` is fixed for a pass and in each pipeline; a pass of both eyes needs **all** its pipelines in that form. Proposal: every scene shader takes its matrices as `View[ViewIndex]` from the first port on, the one-view pass uses `viewMask` 0b1,
 so there is one shader form; light clusters, motion and distances become 2-layer. Measured under GL it lost GPU time: 0.1-0.3 ms on the PC, 0.2-2.0 ms on the Quest without foveation, for 1.0-1.3 ms of CPU won there (MAP_FRAME.md sections 4, 12.4). It must
-be measured again with the density map before anything is built on it.
+be measured again with the density map before anything is built on it. **Measured in a synthetic scene: on the Quest one pass wins, x1.21 to x1.32 with the map, up to ~170,000 triangles an eye** (PROBES.md, 4.1); the hub is still to be measured.
 
 ### 1.5 Quest 2 against the 1.3 minimum
 
@@ -76,7 +76,7 @@ device that works today. Closes it: `adb shell cmd gpu vkjson` on a Quest 2 befo
 
 ### 1.6 Limits taken from two devices
 
-7 descriptor sets and 256-byte push constants hold on the Quest 3 and the RTX 4090. Vulkan 1.3 itself promises 4 sets and 128 bytes [S]. AMD, Intel, Mesa's drivers and lavapipe are unmeasured (CAPS.md:3-4). Proposal: at most 4 sets and 128 bytes in the design, or a start-up check with a
+7 descriptor sets and 256-byte push constants hold on the Quest 3 and the RTX 4090. Vulkan 1.3 itself promises 4 sets and 128 bytes [S]. AMD, Intel and Mesa's drivers on real hardware are unmeasured (CAPS.md:3-4), lavapipe runs the probes (PROBES.md). Proposal: at most 4 sets and 128 bytes in the design, or a start-up check with a
 clear message; one list of required features and limits, printed when a device is refused. Lavapipe in WSL can be asked now by a small own probe; AMD and Intel need a player's `vulkaninfo`.
 
 ### 2.1 The Quest's memory: nobody adds it up
@@ -237,5 +237,5 @@ Named by the maps already, so no gap: device loss, pipeline cache shared with ch
 - The bodies of about 60 `jobs::async` tasks: that they do CPU work only is the maps' word (MAP_FRAME.md section 11, MAP_VR_PASSES.md section 7).
 - `scratch/design/*.md`; vr_glsl*.h beyond layout and quoted lines; ROUND files beyond the lines cited.
 - Which unbound units a shader really samples (1.1), and which images are read before written (3.2).
-- The Quest runtime's OpenXR extension list; `nullDescriptor`; non-subsampled density maps; density map with input attachments.
-- Quest 2, Quest 3S, Steam Frame, AMD, Intel, Mesa on real hardware, lavapipe's features.
+- The Quest runtime's OpenXR extension list. (`nullDescriptor`, density maps on plain images and with input attachments: all work, PROBES.md, 4.3 and 6.)
+- Quest 2, Quest 3S, Steam Frame, AMD, Intel, Mesa on real hardware.

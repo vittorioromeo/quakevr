@@ -434,7 +434,7 @@ at a fixed scale. `xr submit` 0.47-0.52 ms of CPU a frame.
 | World geometry (vertices walked per bin and per eye): ad_magna's world 11.4 of 19.2 ms, a constant fragment shader saves 0.2 | | 3231-3248 |
 | Single-pass into the 2-layer image, unfoveated, leftovers per layer: hub +2.0, ad_magna +0.3, ad_tears +0.2 GPU; CPU -1.0 to -1.3 | | 3400-3418 |
 | A bin costs ~0.25-0.3 ms however few its fragments | | ROUND25.md:11539 |
-| LRZ kills nothing: `GL_BLEND` is always enabled, a depth write with blending on ends LRZ for the pass; the opaque pass's models end it again | not measured as a gain | ROUND25.md:11616-11658 |
+| LRZ kills nothing: `GL_BLEND` is always enabled, a depth write with blending on ends LRZ for the pass; the opaque pass's models end it again | measured under Vulkan: a pass without it x1.72; `blendEnable` with ONE and ZERO keeps it, a stencil write that later draws don't repeat ends it ([PROBES.md](PROBES.md), 4.4) | ROUND25.md:11616-11658 |
 
 ## 13. Proposal: the Vulkan scopes **[P]**
 
