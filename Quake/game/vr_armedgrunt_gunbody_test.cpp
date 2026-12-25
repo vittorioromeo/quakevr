@@ -10,6 +10,7 @@
 // at you and holds its fire for its own body, how far its aim is off you and when it first fires.
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_ent.h"
 #include "game_bi.h"
 #include "decls/vr_armedgrunt.h"
 #include "decls/vr.h"
