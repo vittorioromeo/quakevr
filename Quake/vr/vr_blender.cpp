@@ -43,6 +43,7 @@
 #include "Zancle/Math/Atan2.hpp"
 #include "Zancle/Math/Constants.hpp"
 #include "vr_files.hpp"
+#include "vr_filestamp.hpp"
 #include "vr_strings.hpp"
 #include "vr_testkit.hpp"
 #include "vr_view.hpp"
@@ -74,9 +75,10 @@ constexpr float       lookReach   = 2000.f;                // vr_edit_in_blender
 
 struct Link
 {
-    bool    started{false};
-    double  nextPoll{0.0};
-    za::I64 seen{0}; // the request file's time last run (or found at the start)
+    bool            started{false};
+    double          nextPoll{0.0};
+    za::I64         seen{0}; // the request file's time last run (or found at the start)
+    files::StampAsk ask;     // its time now, on its way
 };
 
 struct Preview
@@ -725,12 +727,17 @@ void frame()
         link.nextPoll = now + pollSeconds;
         return;
     }
+    za::I64 stamp = 0;
+    if (link.ask.take(stamp) && stamp != 0 && stamp != link.seen)
+    {
+        (void)poll();
+    }
     if (now < link.nextPoll)
     {
         return;
     }
     link.nextPoll = now + pollSeconds;
-    (void)poll();
+    link.ask.ask(requestPath().cStr());
 }
 
 void addPreview()
