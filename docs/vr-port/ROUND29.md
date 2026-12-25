@@ -904,6 +904,8 @@ Four points of the flat-screen testers. Every number is of the body as drawn (`d
   these runs, a death knight up to 45 earlier). 308 does not fail on it: their feet are on the floor for under the second in all it asks
   before it judges a state ("too short to judge").
   A drifting grunt's or knight's legs come close together or cross as it goes sideways: seen in the pictures, left so.
+- **Open, test 284 (gunfall)**: it passes, but the barrel lies in its own body 1.1 to 4.5% of the time (four runs, limit 5) against 1.2 to
+  1.8% with the feet and the head look off (three runs): a falling body likely starts from the moved legs or head. Cause not found.
 - **Test 298 and the feet**: with the first version a staggering crossbow knight's grab counted 5 cm past its wrist (-11 without the
   feet): its falling body started from legs whose knee had changed sides. With the new solve it is -11 again, whatever the feet's step.
 ## flatsound: loops in the menu, the ogre's drill in a body, a pour's stream (branch agent/flatsound, 2026-12-25)
