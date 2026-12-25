@@ -76,8 +76,13 @@ void qvr::menu::searchFrame()
         search.started = true;
         (void)relight::toolFound();
     }
-    if (key_dest != key_menu)
+    // (The menu's seat: beside a desk seat each has its own key_dest, and the menu may be the other's.)
+    if (key_dest != key_menu && VR_SeatKeyDestElsewhere(key_menu) < 0)
     {
+        if (search.refresh.running)
+        {
+            searchAbandon();
+        }
         return;
     }
     search.busy     = search.searched;
@@ -86,7 +91,7 @@ void qvr::menu::searchFrame()
     {
         return; // (typed into: the search is this frame's work)
     }
-    if (!search.refresh.running && !(searchKeyNow() == search.key))
+    if (!(searchKeyNow() == search.key))
     {
         searchRefresh();
     }

@@ -144,11 +144,12 @@ void searchDump(const char* name, bool fresh)
     search.filter = filterWas;
     runSearch();
     const bool ok = files::writeText(va("%s/%s", com_gamedir, name), text);
-    Con_Printf("SDUMP|%s|%d entries|%d bytes|%s\n",
+    Con_Printf("SDUMP|%s|%d entries|%d bytes|%s|%s\n",
                name,
                static_cast<int>(search.index.size()),
                static_cast<int>(text.size()),
-               ok ? "written" : "NOT WRITTEN");
+               ok ? "written" : "NOT WRITTEN",
+               search.refresh.running ? "reading" : "whole");
 }
 
 // menu_vr searchcost [reset]: the longest and the total time of each part of Search since the last reset (SCOST lines).

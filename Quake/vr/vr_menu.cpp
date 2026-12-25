@@ -134,6 +134,8 @@
 #include "vr_files.hpp"
 #include "vr_menu_internal.hpp"
 #include "vr_hash.hpp"
+#include "vr_seat_observations.hpp"
+#include "vr_toolgun_catalog.hpp"
 #include "Zancle/Container/AnkerlUnorderedDense.hpp"
 #include "vr_dlss.hpp"   // (graphicsRowsTest)
 #include "vr_dlssfg.hpp" // (graphicsRowsTest)

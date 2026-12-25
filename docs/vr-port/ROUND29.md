@@ -723,6 +723,10 @@ The regression left open in "limbsys, the rest of the list".
   when the cvars, the game folder, the QC tests or the headset's session change; meanwhile the old index is searched. A page that
   gives what it gave before (`searchPageSignature`) keeps its entries. `buildSearchIndex` still does it all at once (console
   commands and checks).
+- **No index of two states**: a read is given up when the menu closes and starts over when the level, the weapons in the hands or
+  the game folders change (a campaign's switch keeps `com_gamedir`, so their list is in `SearchKey`); Search opened during a read
+  has it gone over once more. Before this, the hub loaded during a read left a mixed index until Search was next opened. Beside
+  a desk seat the read goes on for the other seat's menu too.
 - **Rows alone**: the index makes pages through `makePageRows`, not `items()`, so the menu's own pages, cursors and modes are not
   touched. A link's mode (`contentMode`) looks at the linked page's rows until one is for both modes, instead of building and
   stamping everything under it.
@@ -739,7 +743,8 @@ The regression left open in "limbsys, the rest of the list".
 | A letter typed | 24-31 ms | 2.4 ms; 4.6 ms in the next frame when a tuning constant is among the first results shown |
 | Opened again | 6-9 ms, and up to 31 ms for the text left in the box | 3.7 ms |
 
-Release build without LTO, on a machine with other work running: single frames read up to 8 ms in one run of five.
+Release build without LTO, on a machine with other work running, typical runs. In 3 runs of about 10 one frame took 8 to 34 ms
+(in one of them the first look at the pages that read folders: Review Takes, Doom, Display and Graphics).
 
 **The skill's name** (`Host_SkillName`): Easy, Normal, Hard, Nightmare on the TAB menu's level bar, the scoreboard, the window's
 title and a dedicated server's status line; any other value keeps its number. The scoreboard shows the server's skill

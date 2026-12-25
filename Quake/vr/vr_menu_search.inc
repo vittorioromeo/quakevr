@@ -159,6 +159,7 @@ struct SearchPart
 struct SearchRefresh
 {
     bool                    running{false};
+    bool                    again{false};   // Search opened meanwhile: read once more after this
     bool                    changed{false}; // a page's entries differ from the index's
     PageTree                tree;
     int                     at{0}; // the page being read (tree.queue)
@@ -188,10 +189,14 @@ struct SearchKey
     int        cvars{-1};
     bool       vr{false};
     bool       qcTests{false};
+    bool       inLevel{false};
+    int        held[2]{-1, -1}; // the weapons in the hands (Weapon Offsets' and Weights' rows)
+    unsigned   paths{0};        // the game folders (a campaign's: com_gamedir stays quakevr)
     za::String game;
     bool       operator==(const SearchKey& o) const
     {
-        return cvars == o.cvars && vr == o.vr && qcTests == o.qcTests && game == o.game;
+        return cvars == o.cvars && vr == o.vr && qcTests == o.qcTests && inLevel == o.inLevel && held[0] == o.held[0] &&
+               held[1] == o.held[1] && paths == o.paths && game == o.game;
     }
 };
 
@@ -1150,7 +1155,14 @@ void searchForget()
 
 [[nodiscard]] SearchKey searchKeyNow()
 {
-    return {Cvar_Count(), vrActive(), qcTestsBuilt(), za::String{com_gamedir}};
+    const bool inLevel = seatobs::signedOn(0);
+    return {Cvar_Count(),
+            vrActive(),
+            qcTestsBuilt(),
+            inLevel,
+            {inLevel ? weapons::heldSlot(0) : -1, inLevel ? weapons::heldSlot(1) : -1},
+            toolgun::searchPathsStamp(),
+            za::String{com_gamedir}};
 }
 
 // The index read again from the pages as they are now, from the next searchStep on; the one there is kept meanwhile.
@@ -1162,6 +1174,7 @@ void searchRefresh()
     }
     SearchRefresh& r = search.refresh;
     r.running        = true;
+    r.again          = false;
     r.changed        = false;
     r.at             = 0;
     r.rowsMade       = false;
@@ -1169,6 +1182,17 @@ void searchRefresh()
     r.parts.clear();
     startPageTree(r.tree);
     search.key = searchKeyNow();
+}
+
+// The refresh given up half way (the menu closed, the game or its state changed): the next one starts over, so that no
+// index is half of one state and half of another. The index there is kept.
+void searchAbandon()
+{
+    search.refresh.running  = false;
+    search.refresh.rowsMade = false;
+    search.refresh.rows.clear();
+    search.refresh.made.clear();
+    search.key = {};
 }
 
 // The refresh done: the index put together from its own entries and the new ones, the results found again in it where
@@ -1363,8 +1387,13 @@ bool searchStep(double seconds)
     {
         return false; // (a frame of its own)
     }
+    const bool again = r.again && until > 0.0;
     searchFinishRefresh();
-    return true;
+    if (again)
+    {
+        searchRefresh();
+    }
+    return !again;
 }
 
 // The index as the pages are now, at once.
@@ -2417,7 +2446,11 @@ void openSearchPage()
         return;
     }
     const SearchTimer timer{SearchOpen};
-    if (!search.refresh.running)
+    if (search.refresh.running)
+    {
+        search.refresh.again = true; // (settings changed since it began: gone over once more after it)
+    }
+    else
     {
         searchRefresh(); // (the index there is searched meanwhile; built ahead by searchFrame)
     }
