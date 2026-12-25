@@ -1,0 +1,21 @@
+#version 460
+// One texel out of each kind of image, through its view and a sampler.
+layout(local_size_x = 1) in;
+
+layout(set = 0, binding = 0) uniform sampler2D      flatImage;
+layout(set = 0, binding = 1) uniform sampler2DArray layers;
+layout(set = 0, binding = 2) uniform sampler3D      volume;
+layout(set = 0, binding = 3) uniform samplerCube    cube;
+
+layout(set = 0, binding = 4, std430) writeonly buffer Out
+{
+    vec4 result[4];
+};
+
+void main()
+{
+    result[0] = textureLod(flatImage, vec2(0.5), 1.0);            // mip 1
+    result[1] = textureLod(layers, vec3(0.5, 0.5, 2.0), 0.0);     // layer 2
+    result[2] = textureLod(volume, vec3(0.5, 0.5, 0.875), 0.0);   // the last of 4 slices
+    result[3] = textureLod(cube, vec3(0.1, 0.1, 1.0), 0.0);       // the +z face, layer 4
+}

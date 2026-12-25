@@ -1,0 +1,19 @@
+#version 460
+// Adds the push constant to a number in a buffer.
+layout(local_size_x = 1) in;
+
+layout(push_constant) uniform Push
+{
+    uint add;
+    uint spare;
+};
+
+layout(set = 0, binding = 0, std430) buffer Sum
+{
+    uint sum;
+};
+
+void main()
+{
+    sum += add;
+}

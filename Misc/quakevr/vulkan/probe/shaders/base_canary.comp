@@ -1,0 +1,26 @@
+#version 460
+// Arithmetic alone, a fixed amount of it: how long it takes says how fast the GPU runs now (Base::measure).
+layout(local_size_x = 64) in;
+
+layout(push_constant) uniform Push
+{
+    uint steps;
+};
+
+layout(set = 0, binding = 0, std430) writeonly buffer Out
+{
+    uint result[];
+};
+
+void main()
+{
+    uint x = gl_LocalInvocationIndex;
+
+    for(uint i = 0; i < steps; ++i)
+    {
+        x = x * 1664525u + 1013904223u;
+        x ^= x >> 7;
+    }
+
+    result[gl_LocalInvocationIndex] = x; // (or the compiler drops the loop)
+}

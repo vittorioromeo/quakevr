@@ -1,0 +1,35 @@
+#version 460
+// Reads what a set holds at the places it is told, and nothing else of the set.
+#extension GL_EXT_nonuniform_qualifier : require
+layout(local_size_x = 1) in;
+
+layout(set = 0, binding = 0) uniform sampler2D images[];
+layout(set = 0, binding = 1, std430) writeonly buffer Out { vec4 result[]; };
+layout(set = 0, binding = 2, std430) readonly buffer Numbers { vec4 numbers[]; } buffers[2];
+layout(set = 0, binding = 3) uniform sampler2DArray layers;
+layout(set = 0, binding = 4) uniform sampler3D volume;
+layout(set = 0, binding = 5) uniform samplerCube cube;
+layout(set = 0, binding = 6) uniform sampler2DShadow shadow;
+
+layout(push_constant) uniform Push
+{
+    uint image;  // which of images
+    uint store;  // which of buffers
+    uint others; // whether to read the other kinds
+};
+
+void main()
+{
+    result[0] = textureLod(images[image], vec2(0.5), 0.0);
+    result[1] = vec4(textureSize(images[image], 0), 0.0, 0.0);
+    result[2] = buffers[store].numbers[1];
+    result[3] = vec4(float(buffers[store].numbers.length()), 0.0, 0.0, 0.0);
+
+    if (others != 0u)
+    {
+        result[4] = textureLod(layers, vec3(0.5), 0.0);
+        result[5] = textureLod(volume, vec3(0.5), 0.0);
+        result[6] = textureLod(cube, vec3(0.1, 0.2, 1.0), 0.0);
+        result[7] = vec4(textureLod(shadow, vec3(0.5), 0.0));
+    }
+}
