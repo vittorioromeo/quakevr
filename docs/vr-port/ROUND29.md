@@ -1225,5 +1225,5 @@ the frame's CPU time and cycles did not move at all).
 **Tests**: `flatpose_test.sh` reads the same on the old and the new build, every aim number too (18/4 on both: the four fail
 without this change as well), `flatads_test.sh` sections d and e likewise (1/2 on both). With B3 and B5 still in: animsmooth 9/0,
 agarmor 1 and 5 38/0 and 24/0, agrunt 80-82 and 298-300 all passed, mp_debugviz 9/0, agarms_seat 4/0, flatads whole 11/2 (those two).
-mp_lagcomp 16/1 beside other games (its view-time line; see NEXT_FAILS, "the online suite beside builds"). `build_boundary_test.py` fails on three names
+On the final build: agrunt again, agarms_seat 4/0, ao_seat 43/0, toolgun_fire passed, mp_lagcomp 17/0 (16/1 once beside other games). `build_boundary_test.py` fails on three names
 that are not this branch's (`gripfit::palmLaid`, `held::traceEntity`, `limbmodel::pieceOf`).
