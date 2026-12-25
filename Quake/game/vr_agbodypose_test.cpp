@@ -632,6 +632,7 @@ void VR_AGBP_Frame (float test)
 				return;
 			bp = BodyPose {};
 			bp.begun = true;
+			qc::VR_AGT_NeedsDrawn (); // (the drawn pose is what they look at)
 			p.set (&qfields::flags, (float)((int)E (p)->flags | 64)); // (FL_GODMODE)
 			bp.home = E (p)->origin;
 			bp.yaw = E (p)->angles.y;
