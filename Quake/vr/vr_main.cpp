@@ -292,9 +292,11 @@
 #include "vr_selfcollide.hpp"
 #include "vr_gpustats.hpp"
 #include "vr_vram.hpp"
+#include "vr_ref.hpp"
 #include "vr_foveated.hpp"
 #include "vr_jobs.hpp"
 #include "vr_gfx.hpp"
+#include "vr_gfx_selftest.hpp"
 #include "vr_glutil.hpp"
 #include "vr_monsterdata.hpp"
 #include "vr_props.hpp"
@@ -3138,6 +3140,8 @@ extern "C" void VR_ClientInit()
     Cmd_AddCommand("vr_memstats", VR_MemStats_f);
     Cmd_AddCommand("vr_prepare_models", prepare::precacheModels_f); // (Setup's preparation run, vr_prepare.cpp)
     Cmd_AddCommand("vr_vram_report", vram::report_f);
+    Cmd_AddCommand("vr_gfx_selftest", gfx::selftest::command_f); // (a page of all that gfx:: draws, vr_gfx_selftest.cpp)
+    ref::registerCommands(); // vr_ref_files, vr_dump, vr_dump_test (the Vulkan port's reference, vr_ref.cpp)
     Cmd_AddCommand("vr_foveated_gaze_test", foveated::gazeTest_f); // (vr_foveated.cpp: eye-tracked foveation)
     Cmd_AddCommand("vr_crash_test", VR_CrashTest_f);
     lighting::init();

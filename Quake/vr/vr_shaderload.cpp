@@ -248,6 +248,7 @@ void takeBackdrop(int w, int h)
         GL_GenFramebuffersFunc(1, &load.backdropFbo);
     }
     GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, load.backdropTexture);
+    GL_ObjectLabelFunc(GL_TEXTURE, load.backdropTexture, -1, "loading backdrop"); // (vr_dump)
     glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
     glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, px.data());
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
@@ -299,6 +300,7 @@ void toWindow()
     {
         glGenTextures(1, &load.windowTexture);
         GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, load.windowTexture);
+        GL_ObjectLabelFunc(GL_TEXTURE, load.windowTexture, -1, "loading picture"); // (vr_dump)
         glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, imageWidth, imageHeight, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);

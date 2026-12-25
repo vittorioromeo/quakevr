@@ -1879,6 +1879,7 @@ qboolean TexMgr_GrowLightmap (gltexture_t *glt, int height, byte *data)
 	glt->source_offset = (src_offset_t) data;
 	GL_Bind (GL_TEXTURE0, NULL); // (GL_Bind skips a texture already bound there: the null texture first)
 	GL_Bind (GL_TEXTURE0, glt);
+	GL_ObjectLabelFunc (GL_TEXTURE, fresh, -1, glt->name); // (vr_dump)
 	glTexImage2D (GL_TEXTURE_2D, 0, GL_RGBA8, glt->width, height, 0, gl_lightmap_format, GL_UNSIGNED_BYTE, NULL);
 	TexMgr_SetFilterModes (glt);
 	texmgr_copyimage (old, GL_TEXTURE_2D, 0, 0, 0, 0, fresh, GL_TEXTURE_2D, 0, 0, 0, 0, glt->width, oldh, 1);

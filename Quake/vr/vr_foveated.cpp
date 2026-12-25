@@ -451,6 +451,7 @@ void beginSceneLayered(unsigned fbo, int width, int height)
         glGenTextures(1, &layered.texture);
         GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D_ARRAY, layered.texture);
         GL_TexStorage3DFunc(GL_TEXTURE_2D_ARRAY, 1, GL_R8UI, left.tilesX, left.tilesY, 2);
+        GL_ObjectLabelFunc(GL_TEXTURE, layered.texture, -1, "vr shading rates (two layers)"); // (vr_dump)
         glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
         glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
         GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D_ARRAY, 0);

@@ -694,6 +694,7 @@ void ensureBuffers()
         GL_BindBuffer(GL_SHADER_STORAGE_BUFFER, temporalState.statsBuffer);
         const za::U32 zero[statsViews * 4] = {};
         GL_BufferDataFunc(GL_SHADER_STORAGE_BUFFER, sizeof(zero), zero, GL_DYNAMIC_READ);
+        GL_ObjectLabelFunc(GL_BUFFER, temporalState.statsBuffer, -1, "taa stats"); // (vr_dump)
         GL_BindBuffer(GL_SHADER_STORAGE_BUFFER, 0);
     }
 }

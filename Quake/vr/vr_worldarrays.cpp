@@ -409,6 +409,10 @@ void build()
             const int layers = slot.shared ? 1 : static_cast<int>(s.members.size());
             glGenTextures(1, &slot.array);
             GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D_ARRAY, slot.array);
+            GL_ObjectLabelFunc(GL_TEXTURE,
+                               slot.array,
+                               -1,
+                               va("world array %d map %d", static_cast<int>(&s - st.sets.data()), k)); // (vr_dump)
             GL_TexStorage3DFunc(GL_TEXTURE_2D_ARRAY,
                                 slot.info.levels,
                                 static_cast<GLenum>(slot.info.format),

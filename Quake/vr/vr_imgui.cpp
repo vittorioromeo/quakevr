@@ -453,7 +453,9 @@ extern "C" void VR_ImGuiRender(void)
             glEnable(GL_SCISSOR_TEST);
         }
     }
-    ImGui_ImplOpenGL3_RenderDrawData(data); // (its own state saved and put back: programs, buffers, textures, blend, ...)
+    VR_REF_DRAW(GL_TRIANGLES,
+                ImGui_ImplOpenGL3_RenderDrawData(
+                    data)); // (its own state saved and put back: programs, buffers, textures, blend, ...)
     glPixelStorei(GL_UNPACK_ALIGNMENT, unpackAlign);
     glPixelStorei(GL_UNPACK_ROW_LENGTH, unpackRow);
     glPixelStorei(GL_UNPACK_SKIP_ROWS, unpackSkipRows);

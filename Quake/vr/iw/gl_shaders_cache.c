@@ -71,6 +71,16 @@ const char *GL_ProgramName (GLuint program)
 	return "?";
 }
 
+// QVR (the Vulkan port's reference): its options, all of them ("#define OIT 0\n..."): a name and a label are cut
+const char *GL_ProgramMacros (GLuint program)
+{
+	int i;
+	for (i = 0; i < gl_num_progsources; i++)
+		if (program && (gl_progsources[i].program == program || gl_progsources[i].twin == program || gl_progsources[i].arraytwin == program))
+			return gl_progsources[i].macros;
+	return "";
+}
+
 static void GL_ProgramRegister (GLuint program)
 {
 	if (gl_num_programs == countof(gl_programs))

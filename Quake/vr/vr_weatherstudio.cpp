@@ -313,6 +313,7 @@ void drawMap()
             glGenTextures(1, &win.tex);
         }
         GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, win.tex);
+        GL_ObjectLabelFunc(GL_TEXTURE, win.tex, -1, "weather studio map"); // (vr_dump)
         glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
         glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, MAP_SIDE, MAP_SIDE, 0, GL_RGBA, GL_UNSIGNED_BYTE, win.texels.data());
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);

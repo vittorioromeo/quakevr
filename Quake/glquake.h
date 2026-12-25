@@ -720,6 +720,7 @@ extern glprogs_t glprogs;
 void GL_UseProgram (GLuint program);
 GLuint GL_CurrentProgram (void); // QVR (questopt5-8)
 const char *GL_ProgramName (GLuint program); // QVR (drawcalls): its name, for the debug traces
+const char *GL_ProgramMacros (GLuint program); // QVR: its options' defines, "" for one without any (vr/vr_ref_pipelines.cpp)
 void GL_ClearCachedProgram (void);
 void GL_CreateShaders (void);
 // QVR BEGIN: the shaders made over the loading panel's frames (gl_shaders.c; QUEST_OPTIMISATIONS.md 6zi)
@@ -915,15 +916,22 @@ extern "C"
 #endif
 void VR_GLGetSite (const char *file, int line, unsigned pname);
 #define VR_GLGET_SITE(p) (vr_glget_sites ? VR_GLGetSite (__FILE__, __LINE__, (unsigned) (p)) : (void) 0)
+// QVR (the Vulkan port's reference, vr/vr_ref.cpp): a file outside vr_ref_files' mask makes no draw and no dispatch, and
+// each pipeline is noted (QVR_REF_PIPELINES); off, a load and a branch
+#define VR_REF_DISPATCH 0xFFFFu
+extern int vr_ref_on;
+int VR_RefMayDraw (const char *file, int line, unsigned mode);
+#define VR_REF_DRAW(mode, call) ((vr_ref_on && !VR_RefMayDraw (__FILE__, __LINE__, (unsigned) (mode))) ? (void) 0 : (void) (call))
+#define GL_DispatchComputeFunc(x, y, z) VR_REF_DRAW (VR_REF_DISPATCH, GL_DispatchComputeFunc (x, y, z))
 // drawcalls: while vr_gl_passes traces a frame, each draw's scope, program and site noted (VR_GLDrawNote)
 #define VR_GLDRAW_NOTE(multi) (++vr_profcounts.drawcalls, vr_glpass_trace ? VR_GLDrawNote (multi, __FILE__, __LINE__) : (void) 0)
-#define glDrawArrays(mode, first, count) (VR_GLDRAW_NOTE (0), VR_GLCT (VR_GLCT_DRAW, glDrawArrays (mode, first, count)))
-#define glDrawElements(mode, count, type, indices) (VR_GLDRAW_NOTE (0), VR_GLCT (VR_GLCT_DRAW, glDrawElements (mode, count, type, indices)))
-#define GL_DrawArraysInstancedFunc(mode, first, count, n) (VR_GLDRAW_NOTE (0), VR_GLCT (VR_GLCT_DRAW, GL_DrawArraysInstancedFunc (mode, first, count, n)))
-#define GL_DrawElementsInstancedFunc(mode, count, type, indices, n) (VR_GLDRAW_NOTE (0), VR_GLCT (VR_GLCT_DRAW, GL_DrawElementsInstancedFunc (mode, count, type, indices, n)))
-#define GL_DrawElementsIndirectFunc(mode, type, indirect) (VR_GLDRAW_NOTE (0), VR_GLCT (VR_GLCT_DRAW, GL_DrawElementsIndirectFunc (mode, type, indirect)))
-#define GL_MultiDrawElementsIndirectFunc(mode, type, indirect, n, stride) (VR_GLDRAW_NOTE (n), VR_GLCT (VR_GLCT_DRAW, GL_MultiDrawElementsIndirectFunc (mode, type, indirect, n, stride)))
-#define GL_DrawElementsInstancedBaseVertexFunc(mode, count, type, indices, n, base) (VR_GLDRAW_NOTE (0), VR_GLCT (VR_GLCT_DRAW, GL_DrawElementsInstancedBaseVertexFunc (mode, count, type, indices, n, base)))
+#define glDrawArrays(mode, first, count) VR_REF_DRAW (mode, (VR_GLDRAW_NOTE (0), VR_GLCT (VR_GLCT_DRAW, glDrawArrays (mode, first, count))))
+#define glDrawElements(mode, count, type, indices) VR_REF_DRAW (mode, (VR_GLDRAW_NOTE (0), VR_GLCT (VR_GLCT_DRAW, glDrawElements (mode, count, type, indices))))
+#define GL_DrawArraysInstancedFunc(mode, first, count, n) VR_REF_DRAW (mode, (VR_GLDRAW_NOTE (0), VR_GLCT (VR_GLCT_DRAW, GL_DrawArraysInstancedFunc (mode, first, count, n))))
+#define GL_DrawElementsInstancedFunc(mode, count, type, indices, n) VR_REF_DRAW (mode, (VR_GLDRAW_NOTE (0), VR_GLCT (VR_GLCT_DRAW, GL_DrawElementsInstancedFunc (mode, count, type, indices, n))))
+#define GL_DrawElementsIndirectFunc(mode, type, indirect) VR_REF_DRAW (mode, (VR_GLDRAW_NOTE (0), VR_GLCT (VR_GLCT_DRAW, GL_DrawElementsIndirectFunc (mode, type, indirect))))
+#define GL_MultiDrawElementsIndirectFunc(mode, type, indirect, n, stride) VR_REF_DRAW (mode, (VR_GLDRAW_NOTE (n), VR_GLCT (VR_GLCT_DRAW, GL_MultiDrawElementsIndirectFunc (mode, type, indirect, n, stride))))
+#define GL_DrawElementsInstancedBaseVertexFunc(mode, count, type, indices, n, base) VR_REF_DRAW (mode, (VR_GLDRAW_NOTE (0), VR_GLCT (VR_GLCT_DRAW, GL_DrawElementsInstancedBaseVertexFunc (mode, count, type, indices, n, base))))
 // QVR (questopt5-12): every vertex attribute pointer set is counted, so that R_FlushAliasInstances keeps the alias mesh
 // pools' attributes (r_alias.c aliaspoolattribs) while nothing else has set any since
 extern unsigned int gl_attribserial;
