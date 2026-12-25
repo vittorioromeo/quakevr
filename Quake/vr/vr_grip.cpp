@@ -800,9 +800,9 @@ glm::vec3 serverTake(edict_t*         e,
             float           best   = -1e9f;
             settle(num, player, hand, h, most, torn, h.now, &best);
             constexpr float fair = 4.5f; // (of the 7 there is at most)
-            if (torn && best < fair)
+            if ((torn || h.prop.own > 0) && best < fair)
             {
-                // Torn off, it lies ill in the hand that way round (an enforcer's arm: the fingers in its shoulder's
+                // A limb, it lies ill in the hand that way round (an enforcer's arm: the fingers in its shoulder's
                 // plate): rolled in the fist, the least that is better.
                 constexpr float rollCost = 0.015f; // a degree
                 const glm::vec3 cp       = h.frame.channelPoint;
