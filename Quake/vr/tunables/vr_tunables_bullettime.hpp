@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "e44b677146005dd9")
+#pragma detect_mismatch("qvr_tunables_table", "91dad2e3044d6eb8")
 #endif
 
 namespace qvr
@@ -46,7 +46,7 @@ inline constexpr Tunable vr_bullettime_sound_on{"vr_bullettime_sound_on", "items
 inline constexpr Tunable vr_bullettime_sound_off{"vr_bullettime_sound_off", "items/inv2.wav", tunableValue("items/inv2.wav")};
 inline constexpr Tunable vr_bullettime_sound_denied{"vr_bullettime_sound_denied", "misc/menu2.wav", tunableValue("misc/menu2.wav")};
 #else
-extern Tunable tunables[4017]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[4018]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_bullettime_fx_tint = tunables[42];
 inline constexpr Tunable& vr_bullettime_min = tunables[1212];
 inline constexpr Tunable& vr_bullettime_fx_desat = tunables[1213];

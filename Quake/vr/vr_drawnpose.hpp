@@ -57,6 +57,7 @@ struct Seen
     bool      body{false};                                                 // its bones known: the rest too
     glm::vec3 headAt{0.f}, headFw{1.f, 0.f, 0.f}, headLeft{0.f, 1.f, 0.f}; // the head's middle, where it looks, its left
     rigpose::Rigid chest;                                                  // the chest bone (rest space to the world)
+    char           frame[16]{};                                            // its animation frame's name
     bool           feet{false};
     glm::vec3      sole[2]{glm::vec3{0.f}, glm::vec3{0.f}}; // under each foot's middle: right, left
 };

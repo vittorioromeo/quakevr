@@ -94,7 +94,8 @@ edict_t* newest(const char* model)
 }
 
 // "gib:<model>" (a gib or a head, any alias model: the game's ThrowGib), "limb:<monster's model>[#bone]" (one of its
-// limbs, by the seed, or that one: VR_Limb_Throw), "debris:<model>" (a rock, a brick, dynamite), else a classname (its spawn function).
+// limbs, by the seed, or that one: VR_Limb_Throw), "smallgib:meat|brain|tooth" (as a hit tears one out, that small:
+// VR_SmallGib_SpawnAs), "debris:<model>" (a rock, a brick, dynamite), else a classname (its spawn function).
 edict_t* make(edict_t* player, const char* spec, const glm::vec3& at, double now)
 {
     const char* const colon = ZA_STRCHR(spec, ':');
@@ -106,6 +107,23 @@ edict_t* make(edict_t* player, const char* spec, const glm::vec3& at, double now
     if (!ZA_STRNCMP(spec, "debris:", 7))
     {
         return box3d::spawnClass("vr_debris_piece", at, glm::vec3{0.f}, what);
+    }
+    if (!ZA_STRNCMP(spec, "smallgib:", 9))
+    {
+        const func_t small = progs::findFunction("VR_SmallGib_SpawnAs");
+        if (!small)
+        {
+            return nullptr;
+        }
+        pr_global_struct->time = static_cast<float>(now);
+        pr_global_struct->self = EDICT_TO_PROG(player);
+        geom::store(at, G_VECTOR(OFS_PARM0));
+        geom::store(glm::vec3{0.f}, G_VECTOR(OFS_PARM1));
+        G_INT(OFS_PARM2)   = EDICT_TO_PROG(player);
+        G_FLOAT(OFS_PARM3) = !ZA_STRCMP(what, "brain") ? 1.f : !ZA_STRCMP(what, "tooth") ? 2.f : 0.f;
+        PR_ExecuteProgram(small);
+        const int made = G_INT(OFS_RETURN);
+        return made ? PROG_TO_EDICT(made) : nullptr;
     }
     const bool   limb = !ZA_STRNCMP(spec, "limb:", 5);
     const func_t fn   = progs::findFunction(limb ? "VR_Limb_Throw" : "ThrowGib");
