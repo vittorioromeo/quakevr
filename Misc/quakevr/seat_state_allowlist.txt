@@ -1,5 +1,6 @@
 # path|name storage-type rationale. Review again when the storage type changes.
 Quake/vr/vr_box3d_bladebody.cpp|bladeWindows SharedWorld Server edict windows belong to the shared physics world.
+Quake/vr/vr_builtins_agpose.inc|agLooks SharedWorld The server's armed humanoids' looks, one world's.
 Quake/vr/vr_adtank_server.cpp|wornRests SharedWorld The server's worn tanks' places on their wearers, one world's.
 Quake/vr/vr_burn_server.cpp|fireHistory SharedWorld Server vegetation heat is shared by all players in one world.
 Quake/vr/vr_meleeroom_server.cpp|room SharedWorld One practice enemy and selection sequence belong to the server map shared by all players.

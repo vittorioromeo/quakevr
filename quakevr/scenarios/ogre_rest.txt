@@ -9,4 +9,4 @@ god
 notarget
 spawn monster_hogreham 170 60
 spawn monster_hogremac 170 -60
-hint Arcane Dimensions' hammer ogre and mace ogre standing calm: the heavy weapon rests across the body in both hands. Notarget is on: type notarget and he brings it up and comes at you.
+hint Arcane Dimensions' hammer ogre and mace ogre standing calm: the heavy weapon rests on the right shoulder, both hands on it. Notarget is on: type notarget and he brings it up and comes at you.

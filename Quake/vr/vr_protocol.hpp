@@ -97,9 +97,7 @@ enum SvcQuakeVr : int
     QVR_SVC_ARMPOSE = 36, // [short grunt][short weapon][byte flags][byte wr * 255][coord3 v][short3 fw, up: body's,
                           // rifle line's * 32000][byte wo * 255][byte wl * 255][coord3 vl]...[flags 4|16 both: the
                           // off-hand block, byte b, short3 x3 each for b & 4 and b & 8, byte stretch for b & 16; b & 32
-                          // On the Gun, b & 64 the dazzle shield up, b & 128 a byte: its off
-                          // hand's hotspot, + 128: byte yaw, byte pitch, 128 + the degrees its head looks at
-                          // its enemy by (vr_hitreact.cpp parseArmPose)]: an armed grunt's
+                          // On the Gun, b & 64 the dazzle shield up (vr_hitreact.cpp parseArmPose)]: an armed grunt's
                           // hands and held weapon this server frame (QC VR_AG_SendPose; vr_hitreact.cpp), unreliable
     QVR_SVC_ARMOR = 38, // [short entity, -1 all cleared][byte type 0 none, 1 green, 2 yellow, 3 red][short pieces left,
                         // bits][short at 2/3 of their pool or under][short at 1/3 or under]: an armed humanoid's armour

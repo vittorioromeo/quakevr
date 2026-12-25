@@ -252,8 +252,8 @@ static void weaponModelMuzzle(edict_t* e, float* r)
     }
 }
 
-bool agSwingDryTime(float& s); // (vr_builtins_agpose.inc: true in a swing's dry run, `s` its time into the act)
-bool agLookAt(edict_t* g, float& yaw, float& pitch); // (vr_builtins_agpose.inc: where its head looks at its enemy)
+bool agSwingDryTime(float& s);         // (vr_builtins_agpose.inc: true in a swing's dry run, `s` its time into the act)
+void aglookNote(edict_t* g, bool may); // (vr_builtins_agpose.inc: where its head looks at its enemy, kept: aglook::of)
 // riggrip (vr_agoffgrip.hpp): the off hand's two-handed hotspot of the humanoid whose keys are being added, decided
 // by the first key added (QC VR_AGK_Keys begins with weapondrawnpose 28, which clears it): every key's grip offset is
 // then that hotspot's, and agposesend tells the clients which. agGripSubject (vr_builtins_agpose.inc): humanoid `g`
@@ -1119,18 +1119,8 @@ void PF_agposesend()
         }
         agGripFrame = AgGripFrame{};
     }
-    // (agpose: where its head looks, two bytes after that one, its high bit set: not in a take, nor behind its shield)
-    float lookYaw = 0.f, lookPitch = 0.f;
-    if ((sendFl & 1) == 0 && !shieldUp && agLookAt(G_EDICT(OFS_PARM0), lookYaw, lookPitch))
-    {
-        gripNth |= 128;
-        if (offFl == 0)
-        {
-            offFl = ((sendFl & 4) != 0 ? 1 : 0) | ((sendFl & 16) != 0 ? 2 : 0);
-            sendFl |= 4 | 16;
-        }
-        offFl |= 128;
-    }
+    // (agpose: where its head looks, for the views here: not in a take, nor behind its shield)
+    aglookNote(G_EDICT(OFS_PARM0), (sendFl & 1) == 0 && !shieldUp);
     const bool   body = (fl & 65536) != 0;
     const float* gx   = G_VECTOR(OFS_PARM5);
     const float* gy   = G_VECTOR(OFS_PARM6);
@@ -1200,11 +1190,6 @@ void PF_agposesend()
         if (offFl & 128)
         {
             agpsByte(static_cast<float>(gripNth));
-        }
-        if (gripNth & 128)
-        {
-            agpsByte(agpsRint(128.f + lookYaw));   // (degrees, 115 at most)
-            agpsByte(agpsRint(128.f + lookPitch)); // (90 at most)
         }
     }
     if (agpsScoped)

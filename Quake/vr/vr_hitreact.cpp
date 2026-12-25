@@ -54,6 +54,8 @@
 #include "vr_modelmetadata.hpp"
 #include "vr_ragdoll.hpp"
 #include "vr_rigpose.hpp"
+#include "vr_body_queries.hpp"
+#include "vr_svstatus.hpp"
 #include "vr_mem.hpp"
 #include "vr_poselive.hpp"
 #include "vr_posestudio.hpp"
@@ -1511,14 +1513,8 @@ void parseArmPose()
         }
         if (b & 128)
         {
-            const int k = MSG_ReadByte(); // (riggrip: its off hand's two-handed hotspot, not the first)
-            m.gripNth   = static_cast<unsigned char>(k & 127);
-            m.look      = (k & 128) != 0; // (agpose: where its head looks)
-            if (m.look)
-            {
-                m.lookYaw   = static_cast<float>(MSG_ReadByte() - 128);
-                m.lookPitch = static_cast<float>(MSG_ReadByte() - 128);
-            }
+            m.gripNth = static_cast<unsigned char>(
+                MSG_ReadByte()); // (riggrip: its off hand's two-handed hotspot, not the first)
         }
     }
     // Unscoped poses (vr_net_cullposes 0 or the QC fallback) share the event span. Consume
@@ -1527,7 +1523,9 @@ void parseArmPose()
     {
         return;
     }
-    m.t        = cl.mtime[0];
+    m.t = cl.mtime[0];
+    // (where its head looks: the game's on this machine, not in the message: vr_aglook.hpp)
+    m.look     = svstatus::local().active && bodyview::local().headLook(ent, m.lookYaw, m.lookPitch);
     ArmPose* s = armPoseOf(ent, true);
     if (!s)
     {

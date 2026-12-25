@@ -154,7 +154,8 @@ void init()
          adtank::hoseCutEdict,
          adtank::nearestStubs,
          adtank::wornAttachments,
-         adtank::wornPacks});
+         adtank::wornPacks,
+         aglook::of});
     startup();
 }
 

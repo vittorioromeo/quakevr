@@ -2355,6 +2355,32 @@ bool agShieldSend(edict_t* g, edict_t* p, edict_t* pL, int sendFl, float& stretc
     return out > 1.f && za::fabs(yaw) < 115.f;
 }
 
+struct AgLook
+{
+    int   ent{0}, frame{-1};
+    bool  on{false};
+    float yaw{0.f}, pitch{0.f};
+};
+seat::SharedWorld<za::Array<AgLook, rigpose::maxArmedPosed>, seat::Replication::Authoritative> agLooks{"armed heads' looks"};
+
+void aglookNote(edict_t* g, bool may)
+{
+    const int num  = NUM_FOR_EDICT(g);
+    AgLook*   slot = &agLooks.get()[0];
+    for (AgLook& l : agLooks.get())
+    {
+        if (l.ent == num)
+        {
+            slot = &l;
+            break;
+        }
+        slot = l.frame < slot->frame ? &l : slot; // (the one longest unused)
+    }
+    slot->ent   = num;
+    slot->frame = host_framecount;
+    slot->on    = may && agLookAt(g, slot->yaw, slot->pitch);
+}
+
 // VR_AGP_Pose. False: left to QuakeC (nothing done).
 [[nodiscard]] bool agPose(edict_t* g, edict_t* p)
 {

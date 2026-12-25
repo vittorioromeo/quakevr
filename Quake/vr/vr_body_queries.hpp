@@ -3,6 +3,7 @@
 #pragma once
 #include "vr_box3d.hpp"
 #include "vr_adtank_hosted.hpp"
+#include "vr_aglook.hpp"
 
 namespace qvr::bodyview
 {
@@ -29,6 +30,7 @@ struct Queries
     decltype(&adtank::nearestStubs)    nearestStubs;
     decltype(&adtank::wornAttachments) wornAttachments;
     decltype(&adtank::wornPacks)       wornPacks;
+    decltype(&aglook::of)              headLook;
 };
 #ifdef QVR_SERVER_TU
 void install(const Queries&);

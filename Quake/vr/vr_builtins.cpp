@@ -86,8 +86,10 @@
 #include "vr_backend.hpp"     // (its .inc files)
 #include "vr_pmove.hpp"       // (its .inc files)
 #include "vr_ragdoll.hpp"     // (its .inc files)
-#include "vr_rigpose.hpp"     // (its .inc files)
-#include "host.h"             // developer, host_framecount (the .inc files)
+#include "vr_aglook.hpp"
+#include "vr_shared_world.hpp"
+#include "vr_rigpose.hpp" // (its .inc files)
+#include "host.h"         // developer, host_framecount (the .inc files)
 #include "q_limits.h"
 #include "sys.h"
 #include "common.h"
@@ -1323,6 +1325,20 @@ mem::Reset serverWorldReset{"builtins", mem::ResetEvent::ServerWorld, mem::Reset
 } // namespace
 
 } // namespace qvr::progs
+
+bool qvr::aglook::of(int ent, float& yaw, float& pitch)
+{
+    for (const qvr::progs::AgLook& l : qvr::progs::agLooks.get())
+    {
+        if (l.ent == ent)
+        {
+            yaw   = l.yaw;
+            pitch = l.pitch;
+            return l.on;
+        }
+    }
+    return false;
+}
 
 // The C++ QuakeC's cvar_hget (Quake/game/game_rt.h's qbi::cvar_hget, called straight): PF_cvar_hget's value.
 float VR_QC_CvarHGet(float h)

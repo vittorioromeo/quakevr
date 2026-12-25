@@ -721,9 +721,11 @@ Four points of the flat-screen testers. Every number is of the body as drawn (`d
 
 - **Heads** (306): the head was the frames' and the torso's twist's, nothing turned it to you: 30 to 60 degrees off your eyes on a grunt
   (82 at worst), tilted up to 29; the other kinds 4 to 29 off. Now the server sends where its head looks (`agLookAt`: from its eyes
-  to its enemy's, while it aims, strikes or has seen it in the last 5 s; two bytes in `QVR_SVC_ARMPOSE`, `QVR_NET_VERSION` 78) and
+  to its enemy's, while it aims, strikes or has seen it in the last 5 s) and
   `headLook` turns neck and head there, level, on top of the twist, the lean and the kicks, eased over a tenth of a second.
   `vr_agrunt_head_look_most` (75 degrees from the chest; 0: as before). Not while it takes a weapon up nor behind its shield.
+  The look isn't in the pose's message: that would raise `QVR_NET_VERSION` (77, as in beta 14: the author, 2026-12-22). The views on
+  the machine the game runs on read it from the server (`aglook::of`); a joined co-op player sees the heads as before.
   The arms, the weapon and the aim are not touched.
 - **Tanks and packs** (307): the tank was put by the server's frame and carried by the entity's yaw alone, a pack by the chest bone as
   drawn the frame before: 3 to 7 units behind the back, walking, turning and staggering. Both are now fixed once in the chest bone's
