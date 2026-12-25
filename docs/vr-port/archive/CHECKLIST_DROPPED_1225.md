@@ -96,7 +96,4 @@ After the voice notes of 24 December: 45 of 174 lines go, 10 new ones come, 139 
 - Flat-screen or VR: Fight the armed ogre, far and near: it shoots grenades with its left hand from afar and saws up close, across, down or straight in. {tags:flatscreen,vr,enemies} {test:ogre_armed}
   (covered by "Stand anywhere between touching distance and 10 metres")
 
-## Held back (1)
-
-- Flat-screen or VR: Kick and punch the hammer ogre: its hammer is no easier to take than another ogre's saw. {tags:enemies,flatscreen,vr,mods} {test:ogre_special}
-  (a hard punch still takes the hammer more often than a saw: comes back when that is mended)
+One more line was held back for a few hours (the hammer ogre's) and is on the list again, with three for the limbs.

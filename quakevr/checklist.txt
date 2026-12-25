@@ -37,6 +37,12 @@ VR: Punch or grab the armed ogre's forearm, just below the elbow: it keeps its w
 VR: Parry the armed ogre's chainsaw again and again: it usually takes about five good parries to knock it out of its hand, seldom one or two. {tags:enemies,weapons,vr,quest} {test:ogre_armed}
 Flat-screen or VR: Look at the grunt with a gun in each hand from eight metres, moving your head a little: the shotgun in its left hand is solid, with no white dots blinking on it. {tags:vr,flatscreen,enemies,weapons} {test:agrunt_dual_far}
 
+## Limbs and hands
+
+VR: Tear a grunt's arm off and hold it by the upper arm, then by the hand: the elbow bends as the rest hangs, and stops where an elbow does. {tags:vr,enemies} {test:limbrip_grunt}
+VR: Knock the zombie down, then grab an arm of the body on the floor and yank hard: the arm comes off in your hand. Dragging or lifting the body by the arm does not tear it. {tags:vr,enemies} {test:limbrip_zombie}
+VR: Swing the axe through a grunt's arm, leg or neck: what you cut off stays on the edge, an arm or leg hangs from it by its joints, and a hard swing that stops throws it off the axe (one run through by a sword stays on until you pull it off). {tags:vr,enemies,weapons} {test:limb_blade_axe}
+
 ## Movement and grass
 
 VR: Aim the teleport into the teleporter with the blasted frame, near and far: the line and the ghost go on in the room beyond, and letting go puts you where the ghost stands. {tags:vr,physics} {test:telecarve_arc}
@@ -80,6 +86,7 @@ Flat-screen or VR: With Armed Ogres on, most ogres of a map still hold a chainsa
 Flat-screen: Advanced Settings > Combat > Armed Humanoid Replacements > Loadout Rules opens a window with a tab for each armed enemy. On the Ogre tab, change a rule and watch its sentence and the odds per skill follow; Save keeps it, Revert and Defaults bring the old ones back. {tags:flatscreen,enemies} {test:ogre_loadouts}
 Flat-screen or VR: An armed ogre's backpack and its flamethrower's fuel tank sit on its back, and have their own fit rows at Combat > Worn Backpacks > Ogres. {tags:enemies} {test:ogre_packs}
 Flat-screen or VR: With Armed Ogres on, fight Arcane Dimensions' special ogres: the hammer ogre swings its hammer, the mace ogre its mace, the cleaver ogre an axe, and you can take each weapon from them. {tags:flatscreen,vr,enemies,mods} {test:ogre_special}
+Flat-screen or VR: Kick and punch the hammer ogre: its hammer is no easier to take than another ogre's saw. {tags:enemies,flatscreen,vr,mods} {test:ogre_special}
 Flat-screen or VR: In the Survival Arena the ogres hold a chainsaw or a drill and a gun of their wave (from wave 8; a boss from wave 10), also with Armed Ogres off. {tags:flatscreen,vr,enemies,weapons} {test:arena_ogres}
 
 [4. Destruction, props and liquids]
