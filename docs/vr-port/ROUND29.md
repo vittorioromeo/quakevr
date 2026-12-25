@@ -344,6 +344,23 @@ The test turns craters off: a stray ogre grenade holed the floor and every later
 
 Fixed on the way: `VR_Knockdown_Restagger`'s debug print (`vr_knockdown_debug 1`) named the monster by the wrong string number.
 
+**The hammer (branch agent/hammerpunch, 2026-12-25).** Test 285 had a 9 m/s punch take the hammer about twice as often as the saw
+(49% and 18%, six runs). Most of that was the test. A fist that stops on a blade makes the game take that hand's next 0.3 s
+of punches for the same one, and the tries came a frame apart: 7 in 10 of the saw's counted for nothing, 4 in 10 of the
+hammer's. Now a punch that met a blade is followed by a new ogre, and the fist's blow ends with its try. 960 punches each:
+gun 72%, saw 60%, hammer 75%.
+
+The 15 points left are real. The haft runs through the hand, the saw lies beside it: a fist aimed at the hand touches the
+hammer in 6 tries of 10 and the saw in 2 to 3; it stops on the saw's blade in 7%, on the hammer's haft in 1%.
+`vr_agrunt_disarm_haft_tough` (0.8, Tunables, "Punches Disarm Hammer Ogres") scales a strike's chance on a long-handled weapon held
+in both hands (hammer, mace, axe), only on those whose Disarm Resistance is over 1 (the armed ogres). Saw 62%, hammer 57%.
+The saw's, the guns' and the grunts' rules are unchanged; the saw's row above and in the older runs is too low.
+
+Test 285 tries what is compared between saw and hammer 160 times (hard punch, tugs, jumping kick): at 40 the tugs differed by
+up to 30 points by chance, at 320 each they are 55% and 54%. `scratch1` to `scratch4`: some columns, one blow, a seed, a line a punch.
+Six runs: the hammer's check 6 of 6 (before 2 of 6), hard punch saw 58 to 66%, hammer 52 to 63%. "From behind it goes down much more
+often than from the front" failed in 2 of the 6 (12% and 17%, 12% and 25%; 15 points asked, 40 tries): a shove, not touched here.
+
 The add-ons' special ogres and the Survival Arena's are armed ogres, so in the same group.
 
 Open: the numbers are measured on the mock with scripted blows, not with real hands.
@@ -553,8 +570,7 @@ well timed 3.4 parries on average before (52% lost within two), 4.4 to 4.9 now (
 Test 285 failed on next in six runs of six, as here (the same lead-ins). Its kicks and the sweep key have 120 tries now, not
 40, "a staff's sweep never took it down before" allows 5% (1% on average), and the last ogre's grenades are cleared before the
 next one comes (one took its weapon in 0.3 s: "every try stood armed"). Six runs since: 2 clean, "nothing takes a hammer more
-easily than a saw" in 4, the kick's half in 1. The hammer's is no noise: a 9 m/s punch takes the hammer 55% of the time and
-the saw 29% on next: left failing, in NEXT_FAILS.
+easily than a saw" in 4, the kick's half in 1. The hammer's: mended on agent/hammerpunch (the ogretough section).
 ## zancleup2: Zancle upgraded to upstream master bf6715c40, its full review's fixes (branch agent/zancleup2, 2026-12-24)
 
 The vendored Zancle went from `b794edb2` to `bf6715c4` (the merge of vittorioromeo/zancle#64) with `zancle_vendor.py --update`.

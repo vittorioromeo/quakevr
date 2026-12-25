@@ -1265,6 +1265,7 @@ QVR_TUNABLE(vr_agrunt_melee_dmg_sword, "22") // ... its sword's (times vr_sword_
 QVR_TUNABLE(vr_agrunt_melee_dmg_hammer, "26") // ... its hammer's (Mjolnir as a hammer)
 QVR_TUNABLE(vr_agrunt_melee_dmg_chainsaw, "18") // ... its chainsaw's swing
 QVR_TUNABLE(vr_agrunt_disarm_kick_tough, "0.1") // ogretough: a kick fast enough on the weapon of one whose group's Disarm Resistance is over 1 (the armed ogres): its chance to knock it away, times a fist's as fast (1: as a fist's; a jumping kick took an ogre's hammer 7 times in 10, its haft before its body)
+QVR_TUNABLE(vr_agrunt_disarm_haft_tough, "0.8") // hammerpunch: a fist's or a held weapon's strike on such a one's long-handled weapon (a hammer, a mace, an axe, in both hands): its chance to knock it away, times that on a saw or a gun (1: the same; a hard punch then took the hammer 75 times in 100, a saw 60: the haft lies in a fist's way more often)
 QVR_TUNABLE(vr_agrunt_saw_dmg_ogre, "76") // ... all a whole stroke of the ogre's one-handed chainsaw or drill takes from you if it stays in you (thrust, swing, smash alike; 76 at the scale's 0.5 is 38: id's ogre's chainsaw attack, 36 to 42 of the six or seven bites it takes)
 QVR_TUNABLE(vr_agrunt_melee_dmg_gunbutt, "18") // ... a gun's butt
 QVR_TUNABLE(vr_agrunt_melee_dmg_bayonet, "24") // ... a bayonet's thrust (agbayonet: a gun with a bayonet on it, up close)

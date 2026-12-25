@@ -17,6 +17,7 @@
 #include "game_fields.h"
 #include "game_ent.h"
 #include "vr_radiuslist.h"
+#include "vr_armedkinds.h"
 #include "console.h"
 #include "../vr/tunables/vr_tunables_agrunt.hpp"
 #include "../vr/vr_flatkick.hpp"
@@ -2693,8 +2694,12 @@ need:
 	// hand knocked back as by a strike that takes it.)
 	if (resist > 1.0f)
 	{
-		// (A kick at its body meets a long weapon held before it, a hammer's haft, on the way: a small share of a strike's.)
-		const float aimed = foot.on ? qbi::max_ (0.0f, qvr::vr_agrunt_disarm_kick_tough.value) : 1.0f;
+		// (A kick at its body meets a long weapon held before it, a hammer's haft, on the way: a small share of a strike's.
+		// hammerpunch: so does a fist at its hand or arm, where one misses a saw or stops on its blade: a somewhat smaller one.)
+		const bool hafted = qc::VR_AGP_Heavy (p) != 0.0f && E (p)->weapon != armed::chainsaw;
+		const float aimed = foot.on  ? qbi::max_ (0.0f, qvr::vr_agrunt_disarm_kick_tough.value)
+		                    : hafted ? qbi::max_ (0.0f, qvr::vr_agrunt_disarm_haft_tough.value)
+		                             : 1.0f;
 		const float chance = qbi::min_ (1.0f, aimed * (sp / need) / resist);
 		if (qbi::random () >= chance)
 		{

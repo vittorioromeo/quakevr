@@ -39,7 +39,11 @@ struct qgv_vr_ogretough_test
 	float vr_ag_tug_test_force; // 37420
 	int _37421[140];
 	glm::vec3 vr_ags_hb; // 37561
-	int _37564[1829];
+	int _37564[114];
+	game::Str vr_ag_strike_why; // 37678
+	int _37679[3];
+	game::Str vr_agbc_why; // 37682
+	int _37683[1710];
 	float vr_agt_step; // 39393
 	int _39394[4];
 	game::Ent vr_agt_grunt; // 39398
