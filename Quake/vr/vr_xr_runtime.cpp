@@ -891,7 +891,8 @@ struct XrRuntimeState
     za::String status;             // statusLine()
     bool       logging    = false; // since the backend's first start: lines go to the log too
     bool       logStarted = false;
-    za::String videoNote; // what beforeVideoInit did (Linux), in each start's log
+    za::String videoNote;         // what beforeVideoInit did (Linux), in each start's log
+    bool       layersOff = false; // use's: the API layers off for one start, which failed with them on
     // The last start that failed, for the player (failureLine)
     za::String failure[3];
 };
@@ -1230,11 +1231,12 @@ constexpr IncompatibleLayer incompatibleLayers[] = {
 }
 
 // Before each xrCreateInstance (the loader reads the variables then): the ones the game set before cleared, then
-// vr_xr_api_layers 0: every implicit layer's disable_environment variable set; else, with
+// vr_xr_api_layers 0, or offForStart: every implicit layer's disable_environment variable set; else, with
 // vr_xr_skip_incompatible_layers 1, the known incompatible layers' (each said, to the console and qvr_openxr.txt). A
 // variable set outside the game is left as it is.
-void applyLayerSwitch(const za::Vector<ApiLayer>& layers)
+void applyLayerSwitch(const za::Vector<ApiLayer>& layers, bool offForStart)
 {
+    xrRuntimeState.layersOff = offForStart;
     for (const za::String& var : layerVarsSet)
     {
         plat::setEnvironment(var.cStr(), nullptr);
@@ -1245,8 +1247,9 @@ void applyLayerSwitch(const za::Vector<ApiLayer>& layers)
     const bool skip   = vr_xr_skip_incompatible_layers.value != 0.f;
     for (const ApiLayer& layer : layers)
     {
-        const char* why = incompatibility(layer);
-        if (!allOff && (!skip || !why[0]))
+        const char* why     = incompatibility(layer);
+        const bool  skipped = !allOff && skip && why[0];
+        if (!allOff && !offForStart && !skipped)
         {
             if (why[0] && !layer.registryOff)
             {
@@ -1259,7 +1262,7 @@ void applyLayerSwitch(const za::Vector<ApiLayer>& layers)
         const char* name = layer.name.empty() ? layer.manifest.cStr() : layer.name.cStr();
         if (layer.registryOff || envSet(layer.disableVar))
         {
-            if (why[0] && !allOff)
+            if (skipped)
             {
                 note("OpenXR: API layer %s: off already (%s)\n",
                      name,
@@ -1281,13 +1284,20 @@ void applyLayerSwitch(const za::Vector<ApiLayer>& layers)
         }
         plat::setEnvironment(layer.disableVar.cStr(), "1");
         layerVarsSet.pushBack(layer.disableVar);
-        if (why[0] && !allOff)
+        if (skipped)
         {
             skippedVarsSet.pushBack(layer.disableVar);
             note("OpenXR: API layer %s skipped: %s (%s=1 set; vr_xr_skip_incompatible_layers 0 allows it)\n",
                  name,
                  why,
                  layer.disableVar.cStr());
+        }
+        else if (offForStart)
+        {
+            note("OpenXR: API layer %s off for this start\n", name);
+            logLine(va("  %s=1 set; its library: %s\n",
+                       layer.disableVar.cStr(),
+                       layer.library.empty() ? "unknown" : layer.library.cStr()));
         }
     }
 }
@@ -1317,9 +1327,10 @@ void applyLayerSwitch(const za::Vector<ApiLayer>& layers)
         }
         return va("off (%s set%s)",
                   layer.disableVar.cStr(),
-                  skipped ? " by vr_xr_skip_incompatible_layers 1: known not to work with OpenGL"
-                  : ours  ? " by vr_xr_api_layers 0"
-                          : "");
+                  skipped                    ? " by vr_xr_skip_incompatible_layers 1: known not to work with OpenGL"
+                  : !ours                    ? ""
+                  : xrRuntimeState.layersOff ? " for the last start: VR failed with the layers on"
+                                             : " by vr_xr_api_layers 0");
     }
     if (!layer.enableVar.empty() && !envSet(layer.enableVar))
     {
@@ -1330,6 +1341,11 @@ void applyLayerSwitch(const za::Vector<ApiLayer>& layers)
         return "ON now; skipped at each VR start (vr_xr_skip_incompatible_layers 1: known not to work with OpenGL)";
     }
     return layer.disableVar.empty() ? "ON (no switch to turn it off)" : "ON";
+}
+
+[[nodiscard]] bool layerIsOn(const ApiLayer& layer)
+{
+    return !ZA_STRNCMP(layerState(layer).cStr(), "ON", 2);
 }
 
 // The other programs' DLLs in the game's process, with what the known ones are: overlays and hooks that sit on the
@@ -2054,8 +2070,13 @@ Plan plan()
     return makePlan(env, installedRuntimes(env));
 }
 
-void use(const Plan& plan, const Attempt& attempt)
+void use(const Plan& plan, const Attempt& attempt, bool layersOff)
 {
+#ifdef _WIN32
+    applyLayerSwitch(implicitLayers(), layersOff); // (with an outside XR_RUNTIME_JSON too)
+#else
+    (void)layersOff;
+#endif
     if (plan.keepEnvironment)
     {
         note("OpenXR: XR_RUNTIME_JSON is set outside the game (%s): vr_xr_runtime is ignored\n", attempt.manifest.cStr());
@@ -2064,7 +2085,6 @@ void use(const Plan& plan, const Attempt& attempt)
     const char* value = attempt.manifest.empty() ? nullptr : attempt.manifest.cStr();
 #ifdef _WIN32
     plat::setEnvironment("XR_RUNTIME_JSON", value);
-    applyLayerSwitch(implicitLayers());
 #else
     if (value)
     {
@@ -2081,6 +2101,32 @@ void use(const Plan& plan, const Attempt& attempt)
          value ? value : "the system's active runtime");
 }
 
+LayersOn layersOn()
+{
+    LayersOn on;
+#ifdef _WIN32
+    for (const ApiLayer& layer : implicitLayers())
+    {
+        if (layerIsOn(layer))
+        {
+            (layer.disableVar.empty() ? on.fixed : on.switchable).pushBack(layer.name);
+        }
+    }
+#endif
+    return on;
+}
+
+za::String namesOf(const za::Vector<za::String>& layers, const char* separator)
+{
+    za::String text;
+    for (const za::String& name : layers)
+    {
+        text += text.empty() ? "" : separator;
+        text += name;
+    }
+    return text;
+}
+
 za::String layersAndOverlays()
 {
     za::String text;
@@ -2089,8 +2135,7 @@ za::String layersAndOverlays()
     za::String names;
     for (const ApiLayer& layer : implicitLayers())
     {
-        const za::String st     = layerState(layer);
-        const bool       active = !ZA_STRNCMP(st.cStr(), "ON", 2);
+        const bool active = layerIsOn(layer);
         on += active ? 1 : 0;
         if (names.size() < 400)
         {

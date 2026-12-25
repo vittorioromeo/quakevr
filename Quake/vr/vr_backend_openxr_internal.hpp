@@ -222,6 +222,9 @@ public:
 
     [[nodiscard]] bool startRuntime();
 
+    // The runtime crashed in this start, caught: said in the game too, with what the game does next.
+    void sayCrashed(const char* next, bool layersTried) const;
+
     void stop() override;
 
     [[nodiscard]] bool beginFrame(TrackingState& tracking, FrameState& frame) override;
@@ -438,7 +441,8 @@ private:
     bool                     steamVrStarts{false}; // this attempt's SteamVR wasn't running: the game starts it
     mutable XrResult         lastCheck{XR_SUCCESS};
     unsigned                 startupFault{};
-    bool                     runtimeFaulted{false}; // it crashed inside a guarded call (guarded): this start fails
+    bool                     layersSuspected{false}; // startRuntime failed as an API layer can make it (start)
+    bool                     runtimeFaulted{false};  // it crashed inside a guarded call (guarded): this start fails
     char                     faultText[512]{};  // "xrEnumerateSwapchainImages: an access violation reading 0x0 in ..."
     char                     crashBase[1024]{}; // the crash report's VR line: the runtime, its version, the headset
     za::Vector<za::I64>      offeredFormats;    // xrEnumerateSwapchainFormats' (createSwapchain checks against it)
@@ -637,9 +641,10 @@ private:
     // XR_TYPE_EVENT_DATA_INTERACTION_PROFILE_CHANGED (and when vr_debug_buttons is turned on); a change is logged in
     // qvr_openxr.txt and the console, and named in the crash report's VR line. VDXR may report Index controllers for
     // Quest ones ("Emulate Index controllers").
-    char profileName[2][XR_MAX_PATH_LENGTH]{}; // per side (0 left); "" none yet
-    bool limitedWarned{false};                 // the limited-controls warning given (once a start)
-    char limitedNotice[320]{};                 // to centre-print once in a game (pollEvents)
+    char       profileName[2][XR_MAX_PATH_LENGTH]{}; // per side (0 left); "" none yet
+    bool       limitedWarned{false};                 // the limited-controls warning given (once a start)
+    char       limitedNotice[320]{};                 // to centre-print once in a game (pollEvents)
+    za::String layersNotice;                         // the same: VR started without the API layers (start)
 
     // Profiles suggestBindings has buttons for (the simple controller has only a trigger and a menu button).
     static constexpr const char* fullProfiles[] =

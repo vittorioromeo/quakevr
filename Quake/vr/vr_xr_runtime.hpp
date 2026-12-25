@@ -43,8 +43,19 @@ void registerCommands();
 // What vr_xr_runtime and the system say now (reads the registry and the running processes, or vr_xr_test_*'s).
 [[nodiscard]] Plan plan();
 
-// XR_RUNTIME_JSON for the attempt (before xrCreateInstance).
-void use(const Plan& plan, const Attempt& attempt);
+// XR_RUNTIME_JSON for the attempt, and the implicit API layers' switches (before xrCreateInstance). layersOff: every
+// layer that has a switch turned off until the next use(), whatever vr_xr_api_layers says.
+void use(const Plan& plan, const Attempt& attempt, bool layersOff = false);
+
+// The implicit API layers on now, by name: those use(..., true) turns off, and those it can't (the manifest has no
+// disable_environment). Windows only: empty elsewhere.
+struct LayersOn
+{
+    za::Vector<za::String> switchable;
+    za::Vector<za::String> fixed;
+};
+[[nodiscard]] LayersOn   layersOn();
+[[nodiscard]] za::String namesOf(const za::Vector<za::String>& layers, const char* separator = ", ");
 
 // The attempt fails without loading anything (vr_xr_test_fail; in the test environment, no manifest).
 [[nodiscard]] bool simulatedFailure(const Attempt& attempt);
