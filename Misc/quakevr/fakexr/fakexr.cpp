@@ -53,8 +53,7 @@
 //                         (XrEventDataUserPresenceChangedEXT; the session stays FOCUSED, as SteamVR's on the Frame)
 //
 // Built by Misc/quakevr/fakexr/build.sh into <worktree>/scratch/fakexr (docs/vr-port/TESTING.md, "OpenXR runtime
-// choice"): a DLL on Windows, a shared object on Linux (fakexr_<copy>.so; its GL calls go to the game's current GLX or
-// EGL context, through the libGL it loaded; FAKEXR_D3D11 and the FAULT_* crashes are Windows' alone: the game's
+// choice"): a DLL on Windows, a shared object on Linux (fakexr_<copy>.so; no GL calls on either; FAKEXR_D3D11 and the FAULT_* crashes are Windows' alone: the game's
 // vr_xr_guard catches a runtime's crash on Windows only).
 
 #ifdef _WIN32
@@ -138,35 +137,6 @@ void sleepMs(int ms)
     Sleep(static_cast<DWORD>(ms));
 #else
     usleep(static_cast<useconds_t>(ms) * 1000u);
-#endif
-}
-
-// A GL context current on this thread (WGL's; on Linux GLX's or EGL's, looked up in what the game loaded).
-[[nodiscard]] bool glContextCurrent()
-{
-#ifdef _WIN32
-    return wglGetCurrentContext() != nullptr;
-#else
-    using Current = void* (*)();
-    static constexpr const char* names[] = {"glXGetCurrentContext", "eglGetCurrentContext"};
-    for(const char* name : names)
-    {
-        const auto current = reinterpret_cast<Current>(dlsym(RTLD_DEFAULT, name));
-        if(current && current())
-        {
-            return true;
-        }
-    }
-    return false;
-#endif
-}
-
-[[nodiscard]] void* glProc(const char* name)
-{
-#ifdef _WIN32
-    return reinterpret_cast<void*>(wglGetProcAddress(name));
-#else
-    return dlsym(RTLD_DEFAULT, name);
 #endif
 }
 
@@ -335,8 +305,6 @@ XRAPI_ATTR XrResult XRAPI_CALL getSystem(XrInstance /* instance */, const XrSyst
 
 constexpr GLenum glSrgb8Alpha8 = 0x8C43;
 constexpr GLenum glRgba16f = 0x881A;
-constexpr GLenum glPixelUnpackBuffer = 0x88EC;
-constexpr GLenum glPixelUnpackBufferBinding = 0x88EF;
 constexpr XrDuration displayPeriod = 11111111; // 90 Hz
 constexpr int imageCount = 3;
 
@@ -356,6 +324,7 @@ struct FakeSwapchain
 struct Headset
 {
     uint64_t nextHandle{0x1000};
+    GLuint nextTexture = 1000001;
     uint64_t viewSpace{0};
     FakeSwapchain swapchains[16];
     XrSessionState queue[32]{};
@@ -703,31 +672,11 @@ XRAPI_ATTR XrResult XRAPI_CALL createSwapchain(XrSession, const XrSwapchainCreat
         sc.usage = info->usageFlags;
         sc.width = info->width;
         sc.height = info->height;
-        if(!glContextCurrent())
+        // Names alone, far above the game's own: nothing is drawn into them (the game's GL is Quake/gl_null.c, which has no
+        // context to share with a library).
+        for(GLuint& t : sc.textures)
         {
-            log("xrCreateSwapchain: NO GL CONTEXT CURRENT");
-        }
-        // In the game's context (current on this thread), its bindings kept.
-        GLint texture = 0, unpack = 0;
-        glGetIntegerv(GL_TEXTURE_BINDING_2D, &texture);
-        glGetIntegerv(glPixelUnpackBufferBinding, &unpack);
-        using BindBuffer = void(APIENTRY*)(GLenum, GLuint);
-        const auto bindBuffer = reinterpret_cast<BindBuffer>(glProc("glBindBuffer"));
-        if(unpack && bindBuffer)
-        {
-            bindBuffer(glPixelUnpackBuffer, 0);
-        }
-        glGenTextures(imageCount, sc.textures);
-        for(GLuint t : sc.textures)
-        {
-            glBindTexture(GL_TEXTURE_2D, t);
-            glTexImage2D(GL_TEXTURE_2D, 0, static_cast<GLint>(info->format), static_cast<GLsizei>(info->width),
-                static_cast<GLsizei>(info->height), 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
-        }
-        glBindTexture(GL_TEXTURE_2D, static_cast<GLuint>(texture));
-        if(unpack && bindBuffer)
-        {
-            bindBuffer(glPixelUnpackBuffer, static_cast<GLuint>(unpack));
+            t = hs.nextTexture++;
         }
         *swapchain = reinterpret_cast<XrSwapchain>(static_cast<uintptr_t>(sc.handle));
         char text[128];
@@ -752,7 +701,6 @@ XRAPI_ATTR XrResult XRAPI_CALL destroySwapchain(XrSwapchain swapchain)
         snprintf(text, sizeof(text), "xrDestroySwapchain %ux%u: the one whose images failed", sc->width, sc->height);
         log(text);
     }
-    glDeleteTextures(imageCount, sc->textures);
     *sc = FakeSwapchain{};
     return XR_SUCCESS;
 }
