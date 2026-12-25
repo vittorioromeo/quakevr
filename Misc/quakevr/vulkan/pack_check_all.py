@@ -194,15 +194,19 @@ def check(out, dump, jobs, say, build, read_report, read_back):
         lines = f.read().splitlines()
     tile = [a for a, b in zip(lines, lines[1:]) if "QVR_TILE_READS" in b]
     say(any("sun volume fetch" in x for x in tile) and any("in-tile grade" in x for x in tile), f"{len(tile)} of them read their own tile, the sun volume's fetch form and the in-tile grade among them")
-    count = int(re.match(r"(\d+)", said[-1])[1])
+    count, layered = int(re.match(r"(\d+)", said[-1])[1]), sum(x.strip() == "only pc" for x in lines)
+    say(count == len(programs) and layered > 0, f"{layered} of the {count} write a viewport index in the vertex stage: `only pc`")
     for platform in pack.PLATFORMS:
         folder = os.path.join(out, "all_" + platform)
-        code, said, err = build(folder, platform, "--jobs", str(jobs), "--force", shaders=shaders)
+        code, said, err = build(folder, platform, "--jobs", str(jobs), "--force", "--converted", shaders=shaders)
         say(code == 0, f"{platform}: " + (said.strip() or "\n".join(err.splitlines()[:20])))
         if code:
             continue
         report = read_report(folder)
-        say(len(report["programs"]) == count == len(programs), f"{platform}: {len(report['programs'])} programs in the pack, of {len(programs)}")
+        want = count - (layered if platform == "quest" else 0)
+        say(len(report["programs"]) == want, f"{platform}: {len(report['programs'])} programs in the pack, of {want}")
+        say({v for p in report["programs"].values() for v in p["versions"]} == {"1.4" if platform == "quest" else "1.6"}, f"{platform}: SPIR-V " + ("1.4" if platform == "quest" else "1.6")
+            + ", its capabilities: " + " ".join(map(str, sorted({c for p in report["programs"].values() for c in p["capabilities"]}))))
         fields = [f for p in report["programs"].values() for f in p["fields"]]
         used = [f for f in fields if f["kind"] != pack.UNUSED]
         say(all((f["kind"] == pack.UNUSED) == (f["stages"] == 0) for f in fields), f"{platform}: {len(used)} texture fields with a kind and a number type, {len(fields) - len(used)} that no stage samples")

@@ -441,8 +441,12 @@ struct ParticleBatch { qvk_range range{}; za::SizeT count{0}; bool trim{false}; 
 // Quake/shaders/prelude.glsl: the pack tool puts it before every text. QVR_VS, QVR_FS or QVR_CS is defined, and QVR_BIG_BLOCK when the block is over 128 bytes.
 #version 460
 #extension GL_EXT_nonuniform_qualifier : require
+#extension GL_EXT_scalar_block_layout : require
 #ifndef QVR_CS
 #extension GL_EXT_multiview : require
+#endif
+#ifdef QVR_VS
+#extension GL_ARB_shader_viewport_layer_array : require // gl_ViewportIndex: only in programs that are `only pc`
 #endif
 layout(constant_id = 0) const uint QVR_PLANES = 0u;     // the clip planes that apply (qvk_state.planes)
 layout(constant_id = 1) const uint QVR_SETTINGS = 0u;   // the lite word (qvk_constants): `if ((QVR_SETTINGS & QVR_NO_PARALLAX) == 0u)`
@@ -456,18 +460,23 @@ layout(set = 1, binding = 0) uniform texture2DMS QvrTMS[];
 layout(set = 1, binding = 0) uniform texture2DMSArray QvrTMSArray[];
 layout(set = 1, binding = 0) uniform utexture2D QvrTU2D[];
 layout(set = 1, binding = 0) uniform itexture2D QvrTI2D[];
+layout(set = 1, binding = 0) uniform utexture3D QvrTU3D[];
 layout(set = 1, binding = 1) uniform sampler QvrSmp[64];
+layout(set = 1, binding = 1) uniform samplerShadow QvrSmpShadow[64];
 #define QVR_2D(i) sampler2D(QvrT2D[(i) & 0xFFFFFu], QvrSmp[(i) >> 20])
 #define QVR_ARRAY(i) sampler2DArray(QvrTArray[(i) & 0xFFFFFu], QvrSmp[(i) >> 20])
 #define QVR_CUBE(i) samplerCube(QvrTCube[(i) & 0xFFFFFu], QvrSmp[(i) >> 20])
 #define QVR_3D(i) sampler3D(QvrT3D[(i) & 0xFFFFFu], QvrSmp[(i) >> 20])
 #define QVR_MS(i) sampler2DMS(QvrTMS[(i) & 0xFFFFFu], QvrSmp[(i) >> 20])
 #define QVR_MS_ARRAY(i) sampler2DMSArray(QvrTMSArray[(i) & 0xFFFFFu], QvrSmp[(i) >> 20])
+#define QVR_U2D(i) usampler2D(QvrTU2D[(i) & 0xFFFFFu], QvrSmp[(i) >> 20])
+#define QVR_I2D(i) isampler2D(QvrTI2D[(i) & 0xFFFFFu], QvrSmp[(i) >> 20])
+#define QVR_U3D(i) usampler3D(QvrTU3D[(i) & 0xFFFFFu], QvrSmp[(i) >> 20])
+#define QVR_2D_SHADOW(i) sampler2DShadow(QvrT2D[(i) & 0xFFFFFu], QvrSmpShadow[(i) >> 20]) // its sampler has QVK_SHADOW
 #define QVR_2D_MIXED(i) sampler2D(QvrT2D[nonuniformEXT((i) & 0xFFFFFu)], QvrSmp[nonuniformEXT((i) >> 20)]) // the index differs inside one draw
 #define QVR_TEX uint                                    // a texture in a block: `QVR_TEX Scene_;` then `#define Scene QVR_2D(Scene_)`
 #ifdef QVR_BIG_BLOCK
 #define QVR_BLOCK layout(set = 2, binding = 31, std430) uniform QvrBlock
-#extension GL_EXT_scalar_block_layout : require
 #else
 #define QVR_BLOCK layout(push_constant, std430) uniform QvrBlock
 #endif
@@ -483,7 +492,7 @@ layout(set = 1, binding = 1) uniform sampler QvrSmp[64];
 #ifdef QVR_FS
 #define QVR_FRAGCOORD (QVR_FLIPPED != 0u ? vec4(gl_FragCoord.x, QvrTarget.y - gl_FragCoord.y, gl_FragCoord.zw) : gl_FragCoord)
 #define QVR_DFDY(x) (QVR_FLIPPED != 0u ? -dFdy(x) : dFdy(x))
-#ifdef QVR_TILE_READS                                   // in a chain's later step: the pixel's own colour and depth
+#if QVR_TILE_READS                                      // in a chain's later step: the pixel's own colour and depth. The program has `define QVR_TILE_READS` in programs.txt
 layout(input_attachment_index = 0, set = 2, binding = 24) uniform subpassInput QvrTileColor;
 layout(input_attachment_index = 1, set = 2, binding = 25) uniform subpassInput QvrTileDepth;
 #endif
@@ -508,6 +517,7 @@ Rules that the types don't say:
   is `v->clusters`, the cull's and the gather's output `qvk_gpu_space` or a region of the view's own. The checker reports a dispatch that overwrites what a recorded draw reads.
 - A texture that isn't there is 0 and reads as (0,0,0,1), as GL's empty unit does, whatever the kind of its field; only an index in a record of your own needs `qvk_black(kind)`.
 - `gfx::draw`, the 2D batch and `VR_` helpers draw into `R_OpenPass()`. Outside a pass they are an error, not a silent no-op.
+- What the pack knows of a program beyond `vk_program` (each texture field's kind, number type, stages and pushed place; the view's parts, settings and planes that it reads; vertex inputs) is in `vk/vk_pack.h`.
 - What a hook wants for later passes it says in its gather (`wants_*`): a pass that nobody wants doesn't exist.
 
 ## 3. The frame and its passes
@@ -576,7 +586,9 @@ map, which GL could not do. `-vkmobile` runs this path on a PC, flip, steps and 
 - Empty storage is a real 256-byte buffer of zeros, empty images are real 1x1 images of each kind and number type (float, int, uint: a float view read as `utexture2D` is undefined); `pack.py` lists each field's. No null descriptors (the Quest's support is unread).
 - The alias shader takes texture indices from the instance and surface records, not from the block. So models of one mesh and different skins **can** become one draw (a batch cost ~13 us of CPU on the Quest [m]); today a shaded batch ends where the skin changes (r_alias.c:1196). D3 does it once its pictures match, and measures it alone. Indices that differ
   inside a draw use `QVR_2D_MIXED`. World and alias shaders never pass a table index through a function that also gets uniform ones [the reason: AMD crashed on such a shader in GL, not pinned down, r].
-- **If the table is slow on the Adreno** (probe Q3), the core pushes a draw's sampled images into set 2 on that device: `pack.py` compiles `QVR_2D` for it as a plain sampler. No caller changes.
+- **If the table is slow on the Adreno** (probe Q3), the core pushes a draw's sampled images into set 2 on that device: `pack.py --textures pushed` compiles `QVR_2D` and its kin for it as plain samplers, from binding 32 on in the block's order. No caller changes.
+  The Quest Pro takes 32 pushed descriptors and the 27 of the table above are one layout for all programs: 5 textures fit there, more need layouts of fewer buffers.
+- **One number of the view is one block** or buffer with one name and one layout in all texts; block 2 (`QVK_VB_OWN`) alone is each effect's own. `pack.py` refuses anything else, so today's five layouts of FrameDataUBO and two of FrameCullUBO become one each (B5).
 - Per-frame data is written into the ring by `qvk_upload`, the cull's commands into `qvk_gpu_space`.
 - **The world's indices are one kept buffer**: the static ones and the runtime brushes' first, then a region a view that its cull fills, `first` counted from the buffer's start. A multi-draw has one index buffer, and today's buckets mix culled world faces with
   brush models' static ones (r_world.c:655): so they stay one multi-draw. The regions are used again by the next frame (its cull waits for the last frame's vertex work, not its pixels); the light grids, read by pixels, are three sets.
@@ -614,7 +626,9 @@ typedef struct { float Texel[2]; qvk_tex Source_; float Threshold; } qvk_block_b
 - `invariant gl_Position` stays, and prepass and main pass get the same constants: GEQUAL on equal depth needs equal positions.
 - Flat varyings take the last vertex as in GL (`VK_EXT_provoking_vertex`, on both devices [r]; required).
 - `gl_PrimitiveID` in fragment shaders needs the `geometryShader` feature: both devices have it [r]; required.
-- No spirv-opt: 2.6 s of build instead of 17.6 [m], and drivers optimise themselves. A pack is 5-7 MB a platform [m].
+- **The PC's pack is SPIR-V 1.6 for Vulkan 1.3, the Quest's 1.4 for Vulkan 1.1** (DECISIONS.md, 4). Programs that write `gl_ViewportIndex` in the vertex stage (the layered shadow casters) are `only pc` in `programs.txt`: their code isn't in the Quest's pack, and `pack.py` refuses one that lacks the mark.
+- No spirv-opt: 2.6 s of build instead of 17.6 [m], and drivers optimise themselves. (Only `pack.py --settings baked` runs its dead-code passes: glslang keeps the branches of a constant word.) A stage is ~90 KB as glslang writes it, the dump's 1431 variants ~100 MB [m];
+  the game's list is ~300 programs: its pack's size is known when B5 is done, and the APK compresses it.
 
 **Pipelines.** Key: program, settings word, clip planes | blend, colour mask, polygon mode, samples, alpha to coverage, sample shading (the pass's share, or none), depth clamp, vertex layout | the pass's formats, samples, views, step, density map, flipped.
 Dynamic: cull, front face, topology within its class, depth test, write, compare, stencil, bias, viewport, scissor, on the PC the shading rate (`QVK_FULL_RATE`); blend and mask too where the device can (PC: `qvk_caps.dynamic_blend`), which saves 9.1 s of 302 blend-only variants [m].
@@ -622,7 +636,8 @@ Dynamic: cull, front face, topology within its class, depth test, write, compare
 - `pipelines.txt`: lines `group program settings planes state pass`, recorded by the golden runs (`-vkrecordpipelines` adds what is missing), first made from the GL golden runs' states. Groups: `start`, `play`, `quest`, `debug`.
 - At start the job threads make the `start` and `play` groups; the loading picture waits for `start` only. Cold on the 4090: 201 pipelines 43.5 s on one thread, 101 on 16 threads 3.5 s; from the cache 5-209 ms [m]. Quest: unknown (Q8).
 - The cache file is checked (vendor, device, driver, UUID, our pack's hash), written to a second name and renamed; test children read it and never write it.
-- A pipeline asked for in play and not there: made at once on a job, the draw left out meanwhile, one log line `PIPELINE MISSED ...`. Shader reload in developer builds: the pack tool rebuilds one program, the pipelines of it are dropped.
+- A pipeline asked for in play and not there: made at once on a job, the draw left out meanwhile, one log line `PIPELINE MISSED ...`. Shader reload in developer builds: the pack tool runs again (it compiles what changed), `vk_pack_load` takes the new pack if no block changed, and the pipelines of what
+  `vk_pack_changed` names are dropped.
 
 ## 6. Coordinates
 
@@ -813,7 +828,7 @@ the Quest once D1, D3 and G0 are in; masked against the masked GL reference (sam
 | **A5** | The signatures that files share | The declarations of section 2's list in `vr/vr_{backend.hpp, stereo.hpp, temporal.hpp, upscale.hpp, spacewarp.hpp, haze.hpp, water.hpp, portals.hpp, gatetransition.hpp, flathdr.hpp, dlss.hpp, text3d.hpp, visor.hpp, flatholster.hpp, gadget.hpp, grassbend.hpp, grassburn.hpp, imgui.hpp, dynres.hpp, amb_sunvol.hpp}` and in `vr_api_render.h`, with their definitions and calls (a framebuffer that an unported body still wants is 0); `tonemap::eyeshot` moved from vr_tonemap.cpp into vr_stereo.cpp (E2 needs it, E5 comes later) | A1 | Three platforms build; `ledger.py --headers` finds no shared header with a framebuffer's or a texture's name as `unsigned` or `GLuint`; the scenes still run 200 frames each | 600 |
 | **A2** | Reference and test tools | The reference worktree (`next` at the merged commit, and one commit of ours: the file mask, `vr_dump` for GL with the labels it lacks), vr/vr_gfx_selftest.cpp (through gfx:: alone: the same file in both trees), golden.py (new: `--flat`, a headset scene on the flat screen), golden_scenes.py, Misc/quakevr/vulkan/quest_ab.py (two APKs in turns on the headset, fixed scale, the quest_preset cfgs), pipelines.txt from the GL golden runs | - | Masked reference with an empty mask = golden pictures bit for bit; a file taken out of the mask changes them; `vr_dump` of a planted texture and buffer gives their bytes; the 53 headset scenes run with `--flat`, twice alike; quest_ab.py with one APK twice gives the noise; the fresh GL numbers (PC, Quest) are on file | 1100 |
 | **A3** | Probes for what only the devices can say | Misc/quakevr/vulkan/probe/** (its base exists), a small OpenXR probe APK, docs/vr-port/vulkan/PROBES.md | - | Each question of section 12 (Q1: one, two and three steps; Q10: the runtime's list of extensions) has a number with its twin's noise and a fault that the probe notices; answers go into PROBES.md | 2500 |
-| **A4** | Shader pack tool | Misc/quakevr/vulkan/{pack.py, glsl_to_vk.py}, Quake/shaders/{programs.txt, prelude.glsl}, vk/vk_pack.c, the generated qvk_programs.h | - | All 1325 programs and the forms in no dump compile, pass spirv-val and are packed for PC and Quest; a wrong binding, a missing location and a block that disagrees with its C struct are refused; each texture field's kind and number type is in the pack | 1200 |
+| **A4** | Shader pack tool | Misc/quakevr/vulkan/{pack.py, pack_spirv.py, pack_check.py, pack_check_all.py, pack_check_main.c, glsl_to_vk.py}, Quake/shaders/{programs.txt, prelude.glsl, forms/**}, vk/{vk_pack.c, vk_pack.h}, the generated qvk_programs.h | - (vk_pack.c goes into the build with A1's vk_local.h) | `pack_check.py forms faults c again list all`: all 1325 programs and the forms in no dump compile, pass spirv-val and are packed for PC and Quest (there without those that need a viewport index in the vertex stage); a wrong binding, a missing location and a block that disagrees with its C struct are refused; each texture field's kind and number type is in the pack | 1200 |
 | **B1** | Core: device, memory, images, buffers, frame | vk/{vk_device.c, vk_memory.c, vk_image.c, vk_buffer.c, vk_frame.c}; `qvk_read` and `qvk_read_buffer` are here, for its own tests and B2's | A1 | -vkselftest objects: 100,000 creates, writes, grows, destroys over 500 frames, contents read back right, validation silent, memory back to its start; creates and uploads between two frames; two deliberate faults reported; Windows, lavapipe, Quest | 2000 |
 | **B2** | Core: passes, descriptors, pipelines, draws, dispatches | vk/{vk_pass.c, vk_pipeline.c, vk_descriptor.c, vk_draw.c} | A1 A4 B1 | -vkselftest draws: every blend, depth, stencil, mask, cull, topology, vertex layout and kind of sampler against pictures computed on the CPU; flipped and not; one and two views; chains of three steps that read colour and depth; sample shading and full rate; a buffer written by a vertex shader and read by the next dispatch; an empty field of each kind; warm list, cache file, a missing pipeline | 2300 |
 | **B3** | Core: checker, copies, later reads, queries, labels, recorder | vk/{vk_check.c, vk_copy.c, vk_query.c, vk_record.c}, the command `vr_dump` for Vulkan, Misc/quakevr/vulkan/replay | A1 B1 | -vkselftest copies, every level and layer; a 33 MB read mapped, read by a job and freed; each of the checker's rules fires on its fault; `vr_dump` of a written image and buffer gives their bytes; a recorded frame replayed gives the same picture | 1500 |

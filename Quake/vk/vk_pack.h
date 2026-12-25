@@ -38,6 +38,7 @@ typedef struct {
 	uint8_t kind, number, flags; // as a field's
 } vk_view_image_kind;
 
+// A program that this platform has no code for (`only pc` in the Quest's pack) has its name and no stages.
 // The first call opens the pack (the main thread's, at start); after it any thread may ask.
 const vk_field           *vk_fields (void);                      // from vk_program.firstfield on, vk_program.fields of them
 const vk_program_more    *vk_more (uint16_t program);
@@ -47,5 +48,6 @@ const uint32_t           *vk_pack_code (uint16_t program, int stage /* 0 or 1 */
 uint16_t                  vk_pack_find (const char *name);       // "world MODE=1 MARKS=0"; 0: not there
 uint64_t                  vk_pack_hash (void);                   // names the pipeline cache's file with it
 bool                      vk_pack_pushes_textures (void);        // made with --textures pushed
-bool                      vk_pack_load (const char *path);       // developer builds: another pack from a file, made with the same blocks. False, and nothing changed: it can't be used
+bool                      vk_pack_load (const char *path);       // developer builds: another whole pack from a file (pack.py run again). False, and nothing changed: it can't be used, for
+                                                                 // instance because a block is another one now. After it: is vk_pack_pushes_textures what the layouts were made for?
 bool                      vk_pack_changed (uint16_t program);    // by the last vk_pack_load: its pipelines are out of date

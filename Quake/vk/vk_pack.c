@@ -91,7 +91,7 @@ static const char *OpenPack (const byte *data, uint32_t size, pack_t *out)
 	if (h->format != VK_PACK_FORMAT)
 		return "another version of the format";
 	if (h->interface_hash != QVK_INTERFACE_HASH || h->count != QVK_PROGRAM_COUNT)
-		return "made for other programs or blocks than this executable";
+		return "a block, a setting or the list of programs isn't what this executable was built with: build it again";
 	if (!PartFits (&h->programs, size, h->count * sizeof (file_program_t)) || !PartFits (&h->fields, size, 0) || !PartFits (&h->bakes, size, 0) ||
 		!PartFits (&h->modules, size, h->nummodules * sizeof (part_t)) || !PartFits (&h->viewimages, size, QVK_VIEW_IMAGES * 4) ||
 		!PartFits (&h->viewblocks, size, QVK_VIEW_BLOCKS * 4) || !PartFits (&h->strings, size, 4) || !PartFits (&h->code, size, 0) || data[h->strings.ofs + h->strings.size - 1])
@@ -247,7 +247,7 @@ uint16_t vk_pack_find (const char *name)
 	const pack_t *p = Pack ();
 	uint32_t	  i;
 	for (i = 1; i < p->head->count; i++)
-		if (!strcmp (p->programs[i].name, name))
+		if (p->programs[i].stages && !strcmp (p->programs[i].name, name))
 			return (uint16_t) i;
 	return 0;
 }

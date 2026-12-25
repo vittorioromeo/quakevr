@@ -53,6 +53,7 @@ program forms_mesh vs=forms/mesh.vert fs=forms/surface.frag
     without MODE=holes MARKS=1
     define FORMS_SOLID if MODE=solid
 program forms_layered vs=forms/mesh.vert
+    only pc                             # (gl_ViewportIndex: the Quest Pro and the Quest 2 have none here)
     define LAYERED
     define DEPTH_ONLY
 program forms_depth vs=forms/depth.vert
@@ -182,6 +183,7 @@ program forms_store cs=forms/store.comp
 #     axis POSEVERTTYPE 0 1 2
 #     define MODE 0
 # program alias_depth_layered vs=alias/alias.vert   # alias depth layered
+#     only pc
 #     axis POSEVERTTYPE 0 1 2
 #     define MODE 0
 #     define LAYERED 1
@@ -277,7 +279,9 @@ program forms_store cs=forms/store.comp
 # program shadow_depth_holes vs=lighting/shadow.vert fs=lighting/shadow_holes.frag   # vr shadow depth holes
 #     define QVR_HOLES 1
 # program shadow_depth_layered vs=lighting/shadow_layered.vert   # vr shadow depth layered
+#     only pc
 # program shadow_depth_layered_holes vs=lighting/shadow_layered.vert fs=lighting/shadow_holes.frag   # vr shadow depth layered holes
+#     only pc
 #     define QVR_HOLES 1
 # program rope_shadow vs=lighting/rope_shadow.vert   # vr rope shadow
 # program permdecals_bake vs=decals/permdecals_bake.vert fs=decals/permdecals_bake.frag   # vr permanent decals bake

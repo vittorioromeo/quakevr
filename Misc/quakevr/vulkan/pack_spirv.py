@@ -10,7 +10,7 @@ import json
 import struct
 import sys
 
-NAME, MEMBER_NAME, EXT_INST, ENTRY_POINT, EXECUTION_MODE = 5, 6, 12, 15, 16
+NAME, MEMBER_NAME, EXT_INST, ENTRY_POINT, EXECUTION_MODE, CAPABILITY = 5, 6, 12, 15, 16, 17
 T_VOID, T_BOOL, T_INT, T_FLOAT, T_VECTOR, T_MATRIX, T_IMAGE, T_SAMPLER, T_SAMPLED, T_ARRAY, T_RUNTIME, T_STRUCT, T_POINTER = 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 32
 CONSTANT, SPEC_TRUE, SPEC_FALSE, SPEC, SPEC_OP = 43, 48, 49, 50, 52
 FUNCTION, PARAMETER, FUNCTION_END, CALL, VARIABLE, TEXEL_POINTER, LOAD, STORE, COPY_MEMORY, CHAIN, CHAIN_IN, ARRAY_LENGTH = 54, 55, 56, 57, 59, 60, 61, 62, 63, 65, 66, 68
@@ -46,6 +46,15 @@ def stripped(data):
     return b"".join(out)
 
 
+def rebound(data, places):
+    """The module with other bindings for the variables named here: {name: binding}."""
+    m, words = Module(data), list(memoryview(data).cast("I"))
+    for at in m.starts:
+        if words[at] & 0xFFFF == DECORATE and words[at + 2] == D_BINDING and m.names.get(words[at + 1]) in places:
+            words[at + 3] = places[m.names[words[at + 1]]]
+    return struct.pack(f"<{len(words)}I", *words)
+
+
 def size_of(t):
     if t[0] == "n":
         return t[2] // 8 * t[3] if t[4] == 1 else t[5] * t[4]
@@ -64,6 +73,7 @@ class Module:
         self.deco, self.mdeco, self.spec, self.result = {}, {}, {}, {}
         self.stores, self.calls, self.params, self.localsize = {}, {}, {}, None
         self.sampled = []  # (sampled image type, image)
+        self.version, self.capabilities = [words[1] >> 16 & 255, words[1] >> 8 & 255], []
         reads, called, writes = {}, {}, {}
         entry, here, arg, i, n = None, None, 0, 5, len(words)
         starts, result, deco, mdeco = self.starts, self.result, self.deco, self.mdeco
@@ -129,6 +139,8 @@ class Module:
                 self.variables[words[i + 2]] = (words[i + 1], words[i + 3])
             elif op == ENTRY_POINT:
                 self.stage, entry = STAGE[words[i + 1]], words[i + 2]
+            elif op == CAPABILITY:
+                self.capabilities.append(words[i + 1])
             elif op == EXECUTION_MODE and words[i + 2] == 17:
                 self.localsize = list(words[i + 3:i + 6])
             i += count
@@ -272,7 +284,7 @@ class Module:
 
     def reflect(self):
         out = dict(stage=self.stage, inputs=[], outputs=[], bindings=[], block=None, textures=[], loose=[], settings=0, planes=0, flipped=False, constants=[], relaxed=0,
-                   localsize=self.localsize, tables=False)
+                   localsize=self.localsize, tables=False, version=self.version, capabilities=self.capabilities)
         out["relaxed"] = sum(1 for m in self.deco.values() if D_RELAXED in m)
         for v, (t, storage) in self.variables.items():
             name, inner = self.names.get(v, ""), self.pointee(v)

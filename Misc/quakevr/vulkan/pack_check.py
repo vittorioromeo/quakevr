@@ -27,6 +27,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.normpath(os.path.join(HERE, "..", "..", ".."))
 sys.path[:0] = [HERE, os.path.join(HERE, "..")]
 import pack  # noqa: E402
+import pack_spirv  # noqa: E402
 
 PACK = os.path.join(HERE, "pack.py")
 SHADERS = os.path.join(REPO, "Quake", "shaders")
@@ -54,6 +55,34 @@ def report(out):
         return json.load(f)
 
 
+def modules(out, r):
+    """The code in shaders.qvkpack itself, by the numbers that a program's `code` has: it is the file's last part."""
+    with open(os.path.join(out, "shaders.qvkpack"), "rb") as f:
+        data = f.read()
+    at, found = len(data) - sum(r["modulesizes"]), []
+    for size in r["modulesizes"]:
+        found.append(data[at:at + size])
+        at += size
+    return found
+
+
+FULL = "layout(location = 0) out vec2 out_uv;\nvoid main()\n{\n    out_uv = vec2(gl_VertexIndex & 1, gl_VertexIndex >> 1);\n    gl_Position = vec4(out_uv, 0.0, 1.0);\n}\n"
+FRAG = "layout(location = 0) in vec2 in_uv;\nlayout(location = 0) out vec4 o;\n"
+
+
+def small(out, name, programs, texts, *more, platform="pc"):
+    """pack.py on a folder of a few texts of its own: (exit code, what it said, the folder of its pack)."""
+    shaders, folder = os.path.join(out, "small", name, "shaders"), os.path.join(out, "small", name, "out")
+    os.makedirs(shaders, exist_ok=True)
+    with open(os.path.join(SHADERS, "prelude.glsl"), encoding="utf-8") as f:
+        texts = dict(texts, **{"full.vert": FULL, "prelude.glsl": f.read(), "programs.txt": programs})
+    for file, text in texts.items():
+        with open(os.path.join(shaders, file), "w", encoding="utf-8", newline="\n") as f:
+            f.write(text)
+    code, said, err = build(folder, platform, "--force", *more, shaders=shaders)
+    return code, said + err, folder
+
+
 # ---- forms
 
 WAYS = [("pc", ()), ("quest", ()), ("pc", ("--textures", "pushed")), ("quest", ("--textures", "pushed", "--settings", "baked")), ("pc", ("--settings", "baked")), ("pc", ("--ship",))]
@@ -61,6 +90,31 @@ WAYS = [("pc", ()), ("quest", ()), ("pc", ("--textures", "pushed")), ("quest", (
 # forms_textures' fields: kind, number type, flags, as textures.frag's macros say.
 FIELDS = dict(Flat_=("2d", "float", 0), Layers_=("array", "float", 0), Cube_=("cube", "float", 0), Volume_=("3d", "float", 0), Samples_=("2d", "float", 1), SampleLayers_=("array", "float", 1),
               Counts_=("2d", "uint", 0), Signed_=("2d", "int", 0), Lookup_=("3d", "uint", 0), Shadows_=("2d", "float", 2), Steps_=("2d", "float", 0))
+
+
+# What the texts do with buffers, images and the view, as bits: forms/store.comp, and forms/mesh.vert with surface.frag with marks and without.
+MASKS = {"forms_store": dict(storage=1 << 0 | 1 << 6, written=1 << 6, images=0b111 | 0b111 << 8, readimages=0b110, viewblocks=0, viewstorages=0, viewimages=0),
+         "forms_mesh MODE=0 BONES=0 MARKS=1 DIRECT=0": dict(storage=1 << 2 | 1 << 3 | 1 << 9, written=1 << 9, images=0, readimages=0, viewblocks=1 << 2 | 1 << 5, viewstorages=1 << 0,
+                                                            viewimages=1 << 0 | 1 << 1 | 1 << 2 | 1 << 3 | 1 << 6 | 1 << 8 | 1 << 17 | 1 << 21),
+         "forms_mesh MODE=0 BONES=0 MARKS=0 DIRECT=0": dict(storage=1 << 2 | 1 << 3, written=0)}
+
+
+def pushed_places(folder, r):
+    """What is wrong with the pushed samplers: each module's own, by binding, against the fields of each program that has it."""
+    wrong, code = [], modules(folder, r)
+    for p in r["programs"].values():
+        fields = {f["binding"]: f for f in p["fields"]}
+        for m, stage in zip(p["code"], (4, 2) if p["stages"] == 4 else (1, 2)):
+            if m == 0xFFFFFFFF:
+                continue
+            for b in pack_spirv.reflect(code[m])["bindings"]:
+                if b["set"] != 2 or b["binding"] < pack.PUSHED:
+                    continue
+                f = fields.get(b["binding"])
+                flags = (pack.MS if "ms" in b["flags"] else 0) | (pack.SHADOW if "shadow" in b["flags"] else 0)
+                if not f or (b["kind"], b["number"], flags, b["count"]) != (pack.KINDS[f["kind"]], pack.NUMBERS[f["number"]], f["flags"], f["count"]) or (b["live"] and not f["stages"] & stage):
+                    wrong.append(f"{p['name']}: binding {b['binding']}: {b['kind']} {b['number']} in the code, {f and f['name']} in the pack")
+    return wrong
 
 
 def forms(out):
@@ -83,14 +137,35 @@ def forms(out):
         say(got == FIELDS, f"{name}: the kind and number type of each of forms_textures' {len(FIELDS)} fields" + ("" if got == FIELDS else f": {got}"))
         if "pushed" in more:
             say(sorted(bound.values()) == list(range(32, 32 + len(FIELDS))), f"{name}: each has a place of its own in set 2")
+            wrong = pushed_places(folder, r)
+            say(not wrong, f"{name}: the code has each sampler where the pack says" + "".join("\n        " + w for w in wrong[:5]))
+        there = {p["name"]: p for p in r["programs"].values()}
+        wrong = [f"{n}: {k} {there[n][k]:#x}, not {v:#x}" for n, masks in MASKS.items() for k, v in masks.items() if there[n][k] != v]
+        say(not wrong, f"{name}: what is written, read, stored and taken from the view, as the texts say" + "".join("\n        " + w for w in wrong))
+        made = [pack_spirv.Module(m) for m in modules(folder, r)]
+        versions, caps = {tuple(m.version) for m in made}, {c for m in made for c in m.capabilities}
+        say(versions == {(1, 4) if platform == "quest" else (1, 6)} and bool(caps & pack.NOT_ON_QUEST) == (platform == "pc"),
+            f"{name}: SPIR-V {', '.join('%d.%d' % v for v in versions)}, a viewport index from the vertex stage in {sum(bool(pack.NOT_ON_QUEST & set(m.capabilities)) for m in made)} stages")
         relaxed = sum(p["relaxed"] for p in r["programs"].values())
         say((relaxed > 0) == (platform == "quest"), f"{name}: {relaxed} RelaxedPrecision values")
         own = sum(p["name"].startswith("forms_") for p in r["programs"].values())
-        say(own == (12 if "--ship" in more else 18), f"{name}: {own} programs: the Quest's own ones are " + ("left out" if "--ship" in more else "there too"))
-        if "--ship" not in more:
-            with open(os.path.join(folder, "qvk_programs.h"), encoding="utf-8") as f:
-                headers.add(f.read())
+        want = 17 if platform == "quest" else 12 if "--ship" in more else 18
+        say(own == want, f"{name}: {own} programs: " + ("the PC's own one is left out" if platform == "quest" else "the Quest's own ones are " + ("left out" if "--ship" in more else "there too")))
+        with open(os.path.join(folder, "qvk_programs.h"), encoding="utf-8") as f:
+            headers.add(f.read())
     say(len(headers) == 1, "qvk_programs.h is the same for both platforms and all ways")
+    # A field that one stage's text has under an #if that is false: the samplers' places are counted after it.
+    both = "QVR_BLOCK\n{\n#if EXTRA\n    QVR_TEX A_;\n#endif\n    QVR_TEX B_;\n    QVR_TEX C_;\n};\n"
+    code, said, folder = small(out, "pushed", "program a vs=v.vert fs=f.frag\n    define EXTRA 0\n", {
+        "v.vert": both.replace("#if EXTRA\n    QVR_TEX A_;\n#endif\n", "") + "layout(location = 0) out vec2 out_uv;\nvoid main() { out_uv = texture(QVR_CUBE(C_), vec3(0.0)).xy; gl_Position = vec4(0.0); }\n",
+        "f.frag": both + FRAG + "void main() { o = texture(QVR_2D(B_), in_uv) + texture(QVR_CUBE(C_), vec3(in_uv, 1.0)); }\n"}, "--textures", "pushed")
+    wrong = [said] if code else pushed_places(folder, report(folder))
+    say(not wrong, "pushed: two stages, one with a field under #if 0: the same places in both and in the pack" + "".join("\n        " + w for w in wrong))
+    # A define whose value is an axis.
+    code, said, folder = small(out, "defines", "program a vs=full.vert fs=f.frag\n    axis SIDE 0 1\n    define WAY SIDE\n",
+                               {"f.frag": FRAG + "void main()\n{\n#if WAY\n    o = vec4(1.0);\n#else\n    o = vec4(in_uv, 0.0, 0.0);\n#endif\n}\n"})
+    codes = [p["code"][1] for p in report(folder)["programs"].values()] if not code else [said]
+    say(len(set(codes)) == 2, f"a define whose value is an axis: a code for each of its values: {codes}")
 
 
 GLOW, FILTER2 = 1 << 10, 2 << 22  # programs.txt's MODEL_NO_GLOW, and SHADOW_FILTER at 2: the second word that the Quest's copies are made for
@@ -141,6 +216,11 @@ FAULTS = [
     ("an axis with a gap", "programs.txt", "axis BONES 0 1", "axis BONES 0 2", "as numbers they are"),
     ("a combination of no axis", "programs.txt", "without MODE=holes MARKS=1", "without MODE=water MARKS=1", "without AXIS=value"),
     ("a define for a value of no axis", "programs.txt", "define FORMS_SOLID if MODE=solid", "define FORMS_SOLID if MODE=water", "if AXIS=value"),
+    ("the prelude's block's number for a block of its own", "forms/tile.frag", "layout(location = 0) in vec2 in_uv;", "QVR_VIEW_BLOCK(QVR_VB_EYES) Mine { vec4 Radius; };\nlayout(location = 0) in vec2 in_uv;", "the prelude's QvrEyes has that one"),
+    ("another buffer at a number of the view's", "forms/tile.frag", "layout(location = 0) in vec2 in_uv;", "QVR_VIEW_BUFFER(QVR_VS_LIGHTS) Others { vec4 Other[]; };\nlayout(location = 0) in vec2 in_uv;", "FormsLights has that one"),
+    ("a prelude's name at another place", "forms/tile.frag", "layout(location = 0) in vec2 in_uv;", "QVR_BUFFER(6) buffer QvrBlock { uint Count; };\nlayout(location = 0) in vec2 in_uv;", "the prelude has that name"),
+    ("a bit of the settings word that nobody has", "forms/surface.frag", "(QVR_SETTINGS & QVR_MODEL_NO_GLOW)", "(QVR_SETTINGS & 0x40000000u)", "QVR_SETTINGS: bit 30"),
+    ("more bits of the settings word than a setting has", "forms/surface.frag", "(QVR_SHADOW_FILTER > 1u)", "((QVR_SETTINGS >> 22) > 1u)", "QVR_SETTINGS: bit 30, 31"),
     ("a wrong binding under a name like the prelude's", "forms/store.comp", "QVR_BUFFER(6) writeonly buffer FormsOut", "QVR_BUFFER(22) writeonly buffer QvrOut", "QVR_BUFFER(22)"),
 ]
 
@@ -188,6 +268,26 @@ def faults(out, jobs):
     with concurrent.futures.ThreadPoolExecutor(jobs) as pool:
         for ok, what, _ in pool.map(lambda p: fault(out, *p), enumerate(FAULTS)):
             say(ok, what)
+    # What takes two texts, or the Quest.
+    code, said, _ = small(out, "two_blocks", "program a vs=full.vert fs=a.frag\nprogram b vs=full.vert fs=b.frag\n", {
+        "a.frag": FRAG + "QVR_VIEW_BLOCK(QVR_VB_FRAME) FrameA { vec4 A; };\nvoid main() { o = A; }\n",
+        "b.frag": FRAG + "QVR_VIEW_BLOCK(QVR_VB_FRAME) FrameB { float B; vec4 C; };\nvoid main() { o = C * B; }\n"})
+    hit = re.search(r"b\.frag:3: error: FrameB: set 0, binding 0: FrameA has that one, in .*a\.frag:3", said)
+    say(code == 1 and bool(hit), "two names for the view's block 0, laid out differently: " + (hit[0] if hit else said))
+    code, said, _ = small(out, "half_texture", "program a vs=v.vert fs=f.frag\n", {
+        "v.vert": "QVR_BLOCK { uint A_; };\nlayout(location = 0) out vec2 out_uv;\nvoid main() { out_uv = vec2(A_); gl_Position = vec4(0.0); }\n",
+        "f.frag": "QVR_BLOCK { QVR_TEX A_; };\n" + FRAG + "void main() { o = texture(QVR_2D(A_), in_uv); }\n"})
+    hit = re.search(r"f\.frag:1: error: A_: a QVR_TEX in one of .* alone", said)
+    say(code == 1 and bool(hit), "a field that is a texture in one stage alone: " + (hit[0] if hit else said))
+    shaders = os.path.join(out, "faults", "viewport", "shaders")
+    shutil.copytree(SHADERS, shaders, dirs_exist_ok=True)
+    with open(os.path.join(SHADERS, "programs.txt"), encoding="utf-8") as f:
+        text = f.read()
+    with open(os.path.join(shaders, "programs.txt"), "w", encoding="utf-8", newline="\n") as f:
+        f.write(re.sub(r"(program forms_layered .*\n)    only pc.*\n", r"\1", text))
+    code, _, err = build(os.path.join(out, "faults", "viewport", "out"), "quest", shaders=shaders)
+    hit = re.search(r"forms/mesh\.vert:43: error: gl_ViewportIndex: .*only pc.*", err)
+    say(code == 1 and bool(hit), "a viewport index from the vertex stage in the Quest's pack: " + (hit[0] if hit else err))
     # Every word that a text may not name, each on a line of its own.
     shaders = os.path.join(out, "faults", "words", "shaders")
     shutil.copytree(SHADERS, shaders, dirs_exist_ok=True)
@@ -287,7 +387,7 @@ QVK_SAME_AS_FormsView (mine_t)"""
         code, said = one("right", view % "")
         say(code == 0, f"qvk_programs.h as {std}, with a struct of our own beside FormsView" + (":\n" + said if code else ""))
         code, said = one("wrong", view.replace("FormsRadius; uint32_t FormsGrid[2]", "FormsRadius; uint32_t extra, FormsGrid[2]") % "")
-        hit = re.search(r"Quake/shaders/forms/view\.glsl:\d+: FormsGrid", said)
+        hit = re.search(r"forms/view\.glsl: FormsGrid", said)
         say(code != 0 and bool(hit), f"a struct of our own that disagrees is refused as {std}: " + (hit[0] if hit else said[:300]))
         bent = os.path.join(out, "bent")
         os.makedirs(bent, exist_ok=True)
@@ -296,7 +396,7 @@ QVK_SAME_AS_FormsView (mine_t)"""
         with open(os.path.join(bent, "qvk_programs.h"), "w", encoding="utf-8", newline="\n") as f:
             f.write(h.replace("    float Scale[3];\n    float Exit;", "    float Exit;\n    float Scale[3];", 1))
         code, said = one("bent", "", bent)
-        hit = re.search(r"Quake/shaders/forms/mesh\.vert:\d+: Scale", said)
+        hit = re.search(r"forms/mesh\.vert: Scale", said)
         say(code != 0 and bool(hit), f"a generated struct that somebody changed is refused as {std}: " + (hit[0] if hit else said[:300]))
     for way in ("forms_pc", "forms_quest_textures_pushed_settings_baked"):
         if os.path.isfile(os.path.join(out, way, "report.json")):
@@ -327,12 +427,19 @@ def again(out):
     shutil.copyfile(os.path.join(folder, "shaders.qvkpack"), old)
     before = {n: os.stat(os.path.join(folder, n)).st_mtime_ns for n in ("qvk_programs.h", "qvk_pack_data.h", "shaders.qvkpack")}
     exe, said = reader(folder)
+    def change(file, what):
+        with open(os.path.join(shaders, file), encoding="utf-8") as f:
+            text = f.read()
+        with open(os.path.join(shaders, file), "w", encoding="utf-8", newline="\n") as f:
+            f.write(what(text))
+        return text
+    # Above the blocks: no line of a text may be in what C compiles.
+    for file, stages in (("forms/mesh.vert", 3), ("forms/view.glsl", 9)):
+        change(file, lambda t: "// a remark\n" + t)
+        code, said, _ = run(args)
+        same = all(os.stat(os.path.join(folder, n)).st_mtime_ns == t for n, t in before.items())
+        say(code == 0 and f"{stages} compiled" in said and "the same as before" in said and same, f"a remark at the top of {file}: {stages} stages compiled, no file written: {said.strip()}")
     path = os.path.join(shaders, "forms", "tile.frag")
-    with open(path, "a", encoding="utf-8", newline="\n") as f:
-        f.write("// a remark\n")
-    code, said, _ = run(args)
-    same = all(os.stat(os.path.join(folder, n)).st_mtime_ns == t for n, t in before.items())
-    say(code == 0 and "1 compiled" in said and "the same as before" in said and same, f"a remark in one text: one stage compiled, no file written: {said.strip()}")
     with open(path, encoding="utf-8") as f:
         text = f.read()
     with open(path, "w", encoding="utf-8", newline="\n") as f:
@@ -352,7 +459,29 @@ def again(out):
             f.write(data[:len(data) // 2])
         r = subprocess.run([exe, "load", os.path.join(folder, "shaders.qvkpack"), broken, old], capture_output=True, text=True).stdout.splitlines()
         loads = [x for x in r if x.startswith("load")]
-        say(len(loads) == 3 and loads[0].endswith(" forms_tile;") and loads[1].startswith("load 0") and loads[2].endswith(" forms_tile;"), "a pack loaded while running: " + " / ".join(r))
+        say(len(loads) == 3 and loads[0].startswith("load 1") and loads[0][28:] == " forms_tile;" and loads[1].startswith("load 0") and loads[2][28:] == " forms_tile;",
+            "a pack loaded while running: only forms_tile changed: " + " / ".join(r))
+        # Another block: the running game's structs don't fit any more.
+        old = change("forms/big.frag", lambda t: t.replace("{\n    vec4 Weights", "{\n    vec4 Added;\n    vec4 Weights"))
+        code, said, err = run(args)
+        r = subprocess.run([exe, "load", os.path.join(folder, "shaders.qvkpack")], capture_output=True, text=True).stdout.splitlines()
+        say(code == 0 and r[-1].startswith("load 0") and "build it again" in r[0], "a pack with another block is refused: " + " / ".join(r) + err)
+        change("forms/big.frag", lambda t: old)
+        run(args)
+    # --only: checks, and leaves the pack alone.
+    before = pack.file_state([os.path.join(folder, n) for n in (*before, "stamp")])
+    change("forms/tile.frag", lambda t: t.replace("2.0 - ", "3.0 - "))
+    broken = change("forms/big.frag", lambda t: t.replace("vec3 sum", "vce3 sum"))
+    first, second = run([*args, "--only", "forms_tile"]), run([*args, "--only", "forms_(tile|big)"])
+    say(first[0] == 0 and "1 stages compiled" in first[1] and second[0] == 1 and "forms/big.frag:16: error" in second[2] and pack.file_state(before) == before,
+        f"--only: one program is right while another is wrong, and no pack is made: {first[1].strip()} / {second[2].strip().splitlines()[0]}")
+    say(run([*args, "--only", "nothing"])[0] == 1, "--only with a name that no program has is an error")
+    # A mistake somewhere: what did compile needn't again.
+    change("prelude.glsl", lambda t: t + "// changed\n")
+    first = run(args)
+    change("forms/big.frag", lambda t: broken)
+    second = run(args)
+    say(first[0] == 1 and second[0] == 0 and " 1 compiled" in second[1], f"all compiled anew with a mistake in one text: after it is mended, one stage is: {second[1].strip()}")
 
 
 def main():

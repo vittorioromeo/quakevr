@@ -6,15 +6,18 @@
 Into <folder>: qvk_programs.h (ids, blocks as C structs; the same on every platform), qvk_pack_data.h (puts shaders.qvkpack into
 vk/vk_pack.c), shaders.qvkpack, and cache.bin (what was compiled: only what changed is compiled again). A file whose content stays
 isn't written. The stamp is touched at the end; <stamp>.d lists what was read (a Makefile's rule, for Ninja's depfile).
-Anything wrong with a text: `Quake/shaders/bloom/down.frag:12: error: ...` and exit code 1; nothing is written then.
+Anything wrong with a text: `Quake/shaders/bloom/down.frag:12: error: ...` and exit code 1; cache.bin alone is written then.
+A shader changed while the game runs: the same command again, then vk_pack_load (vk/vk_pack.h) on the new shaders.qvkpack.
+The PC's pack is SPIR-V 1.6 for Vulkan 1.3, the Quest's 1.4 for Vulkan 1.1 (docs/vr-port/vulkan/DECISIONS.md, 4).
 
 Options: --shaders <folder>       other texts (default Quake/shaders)
-         --only <regex>           these programs alone are compiled; the others keep their numbers and have no code
-         --ship                   leaves out what is `only` the other platform's (else the PC has it too: -vkmobile runs the Quest's path)
+         --only <regex>           checks these programs alone, while others are still wrong: makes no pack and no header
+         --ship                   the PC's pack without the code that is `only quest` (else it is there: -vkmobile runs the Quest's path)
          --textures table|pushed  a block's textures from the table (default), or as samplers pushed into set 2, binding 32 on
          --settings constant|baked  the settings as a specialisation constant (default), or also a copy of the code for each `bake` word
          --report <json>          everything known of each program
-         --jobs N, --force (compile all again), --verbose
+         --converted              the texts are glsl_to_vk.py --prelude's: the view's blocks 0 and 1 have several layouts there still
+         --jobs N, --force (compile all again)
 
 programs.txt (# starts a comment):
     setting NO_PARALLAX 0                       bit 0 of the settings word: QVR_NO_PARALLAX in a text, QVK_SET_NO_PARALLAX in C
@@ -25,7 +28,7 @@ programs.txt (# starts a comment):
         axis MODE solid alphatest water         a text gets MODE 0, 1 or 2 and MODE_SOLID 0, ...; C gets QVK_BLOOM_DOWN_AT(mode, ...)
         axis MARKS 0 1
         only quest DIRECT 0 1                   an axis that is always 0 on the other platform
-        only quest                              the whole program is for one platform
+        only quest                              the whole program is for one platform; what is `only pc` has no code in the Quest's pack
         without MODE=water MARKS=1              a combination that isn't there; its number stays free
 """
 import argparse
@@ -58,6 +61,11 @@ KINDS = ("2d", "array", "cube", "3d")
 NUMBERS = ("float", "int", "uint")
 MS, SHADOW = 1, 2
 UNUSED = 255
+WHOLE_WORD = 0xFFFFFFFF
+# What glslc and spirv-val are asked for. The Quest Pro's and Quest 2's driver is 1.1 with VK_KHR_spirv_1_4.
+TARGETS = {"pc": (["--target-env=vulkan1.3"], "vulkan1.3"), "quest": (["--target-env=vulkan1.1", "--target-spv=spv1.4"], "vulkan1.1spv1.4")}
+# SPIR-V's capabilities for gl_Layer and gl_ViewportIndex out of a vertex shader (VK_EXT_shader_viewport_index_layer): not on those two.
+NOT_ON_QUEST = {69, 70, 5254}
 
 # The view's numbers, as in vk/qvk.h (compared with it), and what each image is.
 VIEW_BLOCKS = "FRAME CULL OWN RETRO BOUGHS EYES WET TEMPORAL".split()
@@ -94,6 +102,16 @@ using virtual void volatile while small interface near far""".split())
 
 # The names that the prelude declares itself; pushed_textures adds the QvrS_ ones.
 PRELUDE_NAME = re.compile(r"Qvr(Eyes|Block|TileColor|TileDepth|Smp|SmpShadow|S_\w+|T(2D|Array|Cube|3D|MS|MSArray|U2D|I2D|U3D))")
+PRELUDE_FIELD = re.compile(r"Qvr(ViewProj|EyePos|Target)")  # QvrEyes'
+PRELUDE_AT = {"QvrEyes": (0, VIEW_BLOCKS.index("EYES")), "QvrBlock": (2, 31), "QvrTileColor": (2, 24), "QvrTileDepth": (2, 25), "QvrSmp": (1, 1), "QvrSmpShadow": (1, 1)}
+
+
+def is_prelude(name, where, binding):
+    """Whether what has one of the prelude's names is the prelude's own."""
+    if name in PRELUDE_AT:
+        return PRELUDE_AT[name] == (where, binding)
+    return where == 2 and binding >= PUSHED if name.startswith("QvrS_") else (where, binding) == (1, 0)
+
 
 Program = collections.namedtuple("Program", "name files line defines axes only without base count")
 Axis = collections.namedtuple("Axis", "name values words only")
@@ -228,7 +246,7 @@ def without_comments(text):
 
 
 class Text:
-    """A stage's text with its includes in place: lines of (file, number, line without comments)."""
+    """A stage's text with its includes in place: lines of (file, number, line without comments), a file by its path in the folder."""
     def __init__(self, root, name, shown, asked):
         self.root, self.shown, self.files, self.lines, self.errors, once = root, shown, [], [], [], set()
         out = []
@@ -261,7 +279,7 @@ class Text:
                     once.add(name)
                     line = ""
                 out.append(line)
-                self.lines.append((label, n, bare))
+                self.lines.append((name, n, bare))
 
         read(name, [name], asked)
         self.name, self.text = name, "\n".join(out) + "\n"
@@ -272,9 +290,9 @@ class Text:
         self.textures = dict((n, a) for n, a in re.findall(r"\bQVR_TEX\s+(\w+)\s*(\[[^\]]*\])?\s*;", block[1])) if block else {}
 
     def check(self):
-        for label, n, line in self.lines:
+        for name, n, line in self.lines:
             def bad(what):
-                self.errors.append(f"{label}:{n}: error: {what}")
+                self.errors.append(f"{self.shown(name)}:{n}: error: {what}")
             for w in re.findall(r"[A-Za-z_]\w*", line):
                 if w in FORBIDDEN:
                     bad(f"{w}: use {FORBIDDEN[w]}" if not FORBIDDEN[w].startswith("nothing") else f"{w}: {FORBIDDEN[w][9:]}")
@@ -284,21 +302,30 @@ class Text:
             if m and re.search(r"\b(set|binding|input_attachment_index)\s*=", m[1]):
                 bad("a set or a binding of its own: use QVR_BLOCK, QVR_VIEW_BLOCK, QVR_VIEW_BUFFER, QVR_VIEW_IMAGE, QVR_BUFFER or QVR_STORE")
 
-    def place(self, name, fallback=True):
-        """Where a name is declared, as well as that can be seen."""
-        if PRELUDE_NAME.fullmatch(name):
-            return self.shown("prelude.glsl")
+    def find(self, name):
+        """(file, line) where a name is declared, as well as that can be seen."""
+        if PRELUDE_NAME.fullmatch(name) or PRELUDE_FIELD.fullmatch(name):
+            return "prelude.glsl", 1
         first = None
-        for label, n, line in self.lines:
+        for file, n, line in self.lines:
             if re.search(rf"\b{re.escape(name)}\b", line):
                 if re.search(rf"^\s*(layout|QVR_|flat|in\b|out\b|uniform|buffer|struct|\w+\s+{re.escape(name)}\s*[;\[])", line):
-                    return f"{label}:{n}"
-                first = first or f"{label}:{n}"
-        return first or (f"{self.shown(self.name)}:1" if fallback else None)
+                    return file, n
+                first = first or (file, n)
+        return first or (self.name, 1)
+
+    def place(self, name):
+        file, n = self.find(name)
+        return f"{self.shown(file)}:{n}"
+
+    def home(self, name):
+        """The file alone, for qvk_programs.h: with a line in it, a remark in a text would compile every C file again."""
+        return self.find(name)[0]
 
 
 def pushed_textures(text, fields):
-    """The text with its block's textures as samplers of their own (set 2, binding 32 on). Indices from records stay the table's."""
+    """The text with its block's textures as samplers of their own (set 2, binding 32 on). Indices from records stay the table's.
+    The numbers here are not the last ones: which fields a block really has shows when #if is done (compile_one)."""
     seen, order = {}, list(fields)
 
     def one(m):
@@ -341,20 +368,21 @@ def run(cmd, data):
     return subprocess.run(cmd, input=data, capture_output=True, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
 
 
-def compile_stage(sdk, stage, source, bake):
+def compile_stage(sdk, platform, stage, source, bake):
     """(SPIR-V or None, what the compiler said). Reads and writes pipes: no files."""
-    r = run([sdk["glslc"], f"-fshader-stage={GLSLC_STAGE[stage]}", "--target-env=vulkan1.3", "-O0", "-o", "-", "-"], source.encode())
+    target, env = TARGETS[platform]
+    r = run([sdk["glslc"], f"-fshader-stage={GLSLC_STAGE[stage]}", *target, "-O0", "-o", "-", "-"], source.encode())
     said = r.stderr.decode("utf-8", "replace").strip()
     if r.returncode or not r.stdout:
         return None, said or "glslc gave nothing"
     code = r.stdout
     if bake:  # a constant word's branches go, as #if would have it
-        r = run([sdk["spirv-opt"], "--target-env=vulkan1.3", "--scalar-block-layout", "--eliminate-dead-branches", "--merge-blocks", "--eliminate-dead-functions", "--eliminate-dead-variables",
+        r = run([sdk["spirv-opt"], f"--target-env={env}", "--scalar-block-layout", "--eliminate-dead-branches", "--merge-blocks", "--eliminate-dead-functions", "--eliminate-dead-variables",
                  "--eliminate-dead-const", "-", "-o", "-"], code)
         if r.returncode or not r.stdout:
             return None, "spirv-opt: " + r.stderr.decode("utf-8", "replace").strip()
         code = r.stdout
-    r = run([sdk["spirv-val"], "--target-env", "vulkan1.3", "--scalar-block-layout", "--uniform-buffer-standard-layout", "-"], code)
+    r = run([sdk["spirv-val"], "--target-env", env, "--scalar-block-layout", "--uniform-buffer-standard-layout", "-"], code)
     if r.returncode:
         return None, "spirv-val: " + (r.stderr + r.stdout).decode("utf-8", "replace").strip()
     return code, said
@@ -367,16 +395,24 @@ class Stage:
         self.code = self.info = None
 
 
-def compile_one(sdk, s):
+def textures_of(block, text):
+    """A compiled block's fields that are textures, in its order: the order of the pushed samplers' bindings."""
+    return [name for name, _, _ in block["type"][2] if name in text.textures] if block else []
+
+
+def compile_one(sdk, platform, s):
     """Fills what the cache keeps: the code without names, and what it says of itself. Or errors."""
-    code, said = compile_stage(sdk, s.stage, s.source, s.bake)
+    code, said = compile_stage(sdk, platform, s.stage, s.source, s.bake)
     if code is None:
         return None, None, said
     info = pack_spirv.reflect(code)
     if info["block"] and pack_spirv.size_of(info["block"]["type"]) > PUSH_LIMIT:
-        code, said = compile_stage(sdk, s.stage, s.big_source, s.bake)
+        code, said = compile_stage(sdk, platform, s.stage, s.big_source, s.bake)
         if code is None:
             return None, None, said
+        info = pack_spirv.reflect(code)
+    if any(b["name"].startswith("QvrS_") for b in info["bindings"]):
+        code = pack_spirv.rebound(code, {f"QvrS_{f}": PUSHED + k for k, f in enumerate(textures_of(info["block"], s.text))})
         info = pack_spirv.reflect(code)
     for b in info["bindings"]:  # --textures pushed: the fields' own samplers
         if b["name"].startswith("QvrS_"):
@@ -409,18 +445,22 @@ def differs(a, b):
     return None
 
 
-def check_stage(s, bad):
-    """The bindings against the prelude's, the textures against their fields. Errors go to bad(place, what)."""
+def check_stage(s, bad, settings):
+    """The bindings against the prelude's, the textures against their fields. Errors go to bad(place, what). settings: programs.txt's."""
     info, place = s.info, s.text.place
     slots = {}
     for b in info["bindings"]:
         where, n, what, name = b["set"], b["binding"], b["what"], b["name"]
-        if PRELUDE_NAME.fullmatch(name):
-            continue  # the prelude's own
         shown = f"{name}: set {where}, binding {n}"
+        if PRELUDE_NAME.fullmatch(name):
+            if not is_prelude(name, where, n):
+                bad(next((f"{s.text.shown(f)}:{k}" for f, k, line in s.text.lines if re.search(rf"\b{name}\b", line)), place(name)), f"{shown}: the prelude has that name, for another place")
+            continue
         if where == 0 and what == "uniform":
             if n >= len(VIEW_BLOCKS):
                 bad(place(name), f"{shown}: QVR_VIEW_BLOCK({n}): there are {len(VIEW_BLOCKS)} (QVR_VB_*)")
+            elif PRELUDE_AT["QvrEyes"] == (where, n):
+                bad(place(name), f"{shown}: the prelude's QvrEyes has that one")
         elif where == 0 and what == "buffer":
             if not 8 <= n < 8 + len(VIEW_STORAGES):
                 bad(place(name), f"{shown}: QVR_VIEW_BUFFER({n - 8}): there are {len(VIEW_STORAGES)} (QVR_VS_*)")
@@ -456,6 +496,11 @@ def check_stage(s, bad):
             bad(place(name), f"{name}: a QVR_TEX is a uint")
     for n, name in info["constants"]:
         bad(place(name), f"{name}: specialisation constant {n}: nobody sets it")
+    strange = info["settings"] & ~sum(((1 << width) - 1) << bit for bit, width in settings.values())
+    if strange and info["settings"] != WHOLE_WORD:
+        asks = [(any(f"QVR_{n}" in line for n in settings), f"{s.text.shown(f)}:{k}") for f, k, line in s.text.lines if re.search(r"\bQVR_SETTINGS\b", line)]
+        bad(min(asks, key=lambda a: a[0])[1] if asks else place("QVR_SETTINGS"),
+            "QVR_SETTINGS: bit " + ", ".join(str(b) for b in range(32) if strange >> b & 1) + ": no `setting` line of programs.txt has it: nobody would set it")
     for v in info["inputs"] + info["outputs"]:
         if v["location"] is None:
             bad(place(v["name"]), f"{v['name']}: no location")
@@ -495,6 +540,8 @@ def check_block(a, b, bad):
         d = differs(a.info["block"]["type"], b.info["block"]["type"])
         if d:
             bad(b.text.place(d[0]), f"{d[0]}: the block isn't {a.text.name}'s ({a.who}): {d[1]} (there: this text)")
+        for f in sorted(set(textures_of(a.info["block"], a.text)) ^ set(textures_of(b.info["block"], b.text))) if not d else ():
+            bad(b.text.place(f), f"{f}: a QVR_TEX in one of {a.text.name} and {b.text.name} alone")
 
 
 def check_buffers(vs, fs, bad):
@@ -607,7 +654,7 @@ def header(lst, blocks, views):
         if element:
             e = element[3]
             if e[0] != "s":
-                o.append(f"typedef {c_type(e, 'qvk_data_' + name)}; // {v['where'](v.get('raw', name))}, {element[2]} bytes apart")
+                o.append(f"typedef {c_type(e, 'qvk_data_' + name)}; // {element[2]} bytes apart")
                 continue
             t, size = e, element[2]
         else:
@@ -629,7 +676,12 @@ def attribute(t):
     return t[3] | (0x10 if t[1] == "uint" else 0)
 
 
-def write_pack(platform, args, count, records, modules, views, interface):
+def interface_of(text):
+    """What the C side was built with, as 8 bytes: the header without its asserts' words, which only say where a text has a field."""
+    return hashlib.sha256(re.sub(r'"[^"]*"', '""', text).encode()).digest()[:8]
+
+
+def write_pack(platform, args, count, records, names, modules, views, interface):
     """shaders.qvkpack. Everything little-endian, 4-byte aligned; vk_pack.c reads it (struct vk_pack_header and the ones after it)."""
     strings, at = bytearray(b"\0"), {}
 
@@ -640,11 +692,10 @@ def write_pack(platform, args, count, records, modules, views, interface):
         return at[s]
     fields, bakes, programs = bytearray(), bytearray(), bytearray()
     numfields = numbakes = 0
-    empty = struct.pack("<3I", 0, 0xFFFFFFFF, 0xFFFFFFFF) + bytes(64)
     for i in range(count):
         r = records.get(i)
         if not r:
-            programs += empty
+            programs += struct.pack("<3I", text(names.get(i, "")), 0xFFFFFFFF, 0xFFFFFFFF) + bytes(64)  # its name, for whoever asks for it all the same
             continue
         programs += struct.pack("<3I", text(r["name"]), r["code"][0], r["code"][1])
         programs += struct.pack("<8H4I", r["stages"], r["blocksize"], r["storage"], r["written"], r["images"], len(r["fields"]), r["readimages"], r["outputs"],
@@ -737,14 +788,17 @@ def main(argv=None):
     ap.add_argument("--textures", choices=("table", "pushed"), default="table")
     ap.add_argument("--settings", choices=("constant", "baked"), default="constant")
     ap.add_argument("--report")
+    ap.add_argument("--converted", action="store_true")
     ap.add_argument("--jobs", type=int, default=min(12, os.cpu_count() or 4))
     ap.add_argument("--force", action="store_true")
-    ap.add_argument("--verbose", action="store_true")
     args = ap.parse_args(argv)
     platform, out, root = args.platform, os.path.abspath(args.out), os.path.abspath(args.shaders)
     os.makedirs(out, exist_ok=True)
-    top = os.path.relpath(root, REPO).replace("\\", "/")
-    if top.startswith("..") or os.path.isabs(top):
+    try:  # (real paths: a tree may be a link to another drive, and has two names then)
+        top = os.path.relpath(os.path.realpath(root), os.path.realpath(REPO)).replace("\\", "/")
+    except ValueError:  # another drive
+        top = ".."
+    if top.startswith(".."):
         top = root.replace("\\", "/")
 
     def shown(name):
@@ -753,7 +807,7 @@ def main(argv=None):
     tool = [os.path.join(HERE, "pack.py"), os.path.join(HERE, "pack_spirv.py")]
     made = [os.path.join(out, n) for n in ("qvk_programs.h", "qvk_pack_data.h", "shaders.qvkpack")]
     cache_path = os.path.join(out, "cache.bin")
-    options = [platform, args.only, args.ship, args.textures, args.settings, root, os.environ.get("VULKAN_SDK")]
+    options = [platform, args.ship, args.textures, args.settings, args.converted, root, os.environ.get("VULKAN_SDK")]
     cache = {}
     if not args.force:
         try:
@@ -762,7 +816,7 @@ def main(argv=None):
         except (OSError, EOFError, pickle.UnpicklingError, AttributeError, ValueError):
             cache = {}
     last = cache.get("last")
-    if last and last["options"] == options and not args.report and last["inputs"] == file_state(last["inputs"]) and all(os.path.isfile(m) for m in made):
+    if last and last["options"] == options and not args.report and not args.only and last["inputs"] == file_state(last["inputs"]) and all(os.path.isfile(m) for m in made):
         touch(args.stamp, last["inputs"], out)
         print(f"pack {platform}: nothing changed ({time.perf_counter() - started:.2f} s)")
         return 0
@@ -773,6 +827,14 @@ def main(argv=None):
             print(e + (f" [{count[e]} times]" if count[e] > 1 else ""), file=sys.stderr)
         print(f"pack {platform}: {len(count)} errors, nothing written", file=sys.stderr)
         return 1
+
+    def save(last, spent):
+        """cache.bin: what this run used and, for a few runs that `spent` it (another branch, a change taken back), what it didn't."""
+        keep = {s.key: (s.code, s.info) for s in stages.values() if s.info}
+        old = {k: v for k, v in cache.get("stages", {}).items() if k not in keep}
+        ages = {k: cache.get("ages", {}).get(k, 0) + spent for k in old}
+        keep.update({k: v for k, v in old.items() if ages[k] <= 5})
+        write_if_new(cache_path, pickle.dumps(dict(stages=keep, ages={k: a for k, a in ages.items() if a <= 5}, last=last)))
 
     errors = []
     lst = List(os.path.join(root, "programs.txt"), shown("programs.txt"))
@@ -810,7 +872,11 @@ def main(argv=None):
             errors.extend(t.errors)
         if t.errors:
             return None
-        mine = tuple(f"{k} {v}" for k, v in sorted(defines.items()) if k in t.words or k == "QVR_TILE_READS")
+        words, taken = t.words | {"QVR_TILE_READS"}, {}
+        while more := {k: v for k, v in defines.items() if k in words and k not in taken}:
+            taken.update(more)  # a define's value may name another one, or an axis
+            words = words.union(*(re.findall(r"[A-Za-z_]\w*", v) for v in more.values()))
+        mine = tuple(f"{k} {v}" for k, v in sorted(taken.items()))
         at = (name, stage, mine, bake)
         if at in stages:
             return stages[at]
@@ -820,7 +886,7 @@ def main(argv=None):
             head += ["precision highp float;", "precision highp int;"]  # what they are anyway: glslang wants it said where mediump is
         if bake is not None:
             head.append(f"#define QVR_BAKED_SETTINGS {bake}u")
-        head += [f"#define {d}" for d in mine] + [f"#define {d}" for w, d in fixed if w in t.words]
+        head += [f"#define {d}" for d in mine] + [f"#define {d}" for w, d in fixed if w in words]
         head = "\n".join(head) + "\n"
         tail = f'#line 1 "{shown("prelude.glsl")}"\n{prelude}\n{body}'
         key = base.copy()
@@ -830,12 +896,15 @@ def main(argv=None):
 
     picked = re.compile(args.only) if args.only else None
     variants, bakes = [], sorted(set(lst.bakes[platform])) if args.settings == "baked" else []
+    if picked and not any(picked.search(p.name) for p in lst.programs):
+        return fail([f"{shown('programs.txt')}:1: error: --only {args.only}: no program has such a name"])
+    elsewhere = set()  # programs that this pack has no code for. They are compiled all the same: their blocks are in the header, which is one for all
     for p in lst.programs:
         if picked and not picked.search(p.name):
             continue
         for number, chosen, only in lst.variants(p):
-            if args.ship and only and only != platform:
-                continue
+            if only and only != platform and (platform == "quest" or args.ship):
+                elsewhere.add(number)
             defines = defines_of(p, chosen)
             for a in p.axes:
                 defines[a.name] = str(chosen[a.name])
@@ -857,7 +926,7 @@ def main(argv=None):
             todo.setdefault(s.key, []).append(s)
     warnings = []
     with concurrent.futures.ThreadPoolExecutor(args.jobs) as pool:
-        work = {pool.submit(compile_one, sdk, same[0]): same for same in todo.values()}
+        work = {pool.submit(compile_one, sdk, platform, same[0]): same for same in todo.values()}
         for job in concurrent.futures.as_completed(work):
             same = work[job]
             code, info, said = job.result()
@@ -880,7 +949,7 @@ def main(argv=None):
 
     done = [s for s in stages.values() if s.info]
     for s in done:
-        check_stage(s, bad)
+        check_stage(s, bad, lst.settings)
     relaxed = [s for s in done if "QVR_MP" in s.text.words]
     if platform == "quest" and relaxed and not any(s.info["relaxed"] for s in relaxed):
         bad(shown(relaxed[0].text.name) + ":1", "QVR_MP is in the texts and no value is RelaxedPrecision")
@@ -896,7 +965,7 @@ def main(argv=None):
             modules.append(s.code)
         return places[s.code]
 
-    pairs = set()
+    pairs, parts = set(), {}
     fieldkinds, storages = {}, {}
     for p, number, who, of, baked in variants:
         if any(s.info is None for s in of.values()) or any(s.info is None for _, b in baked for s in b.values()):
@@ -906,11 +975,13 @@ def main(argv=None):
             check_pair(of["vs"], of["fs"], bad)
             check_buffers(of["vs"], of["fs"], bad)
         for s in of.values():
+            if platform == "quest" and number not in elsewhere and NOT_ON_QUEST & set(s.info["capabilities"]):
+                name = next((w for w in ("gl_ViewportIndex", "gl_Layer") if w in s.text.words), "gl_Layer")
+                bad(s.text.place(name), f"{name}: the Quest Pro and the Quest 2 can't write it in a vertex shader: `only pc` in programs.txt ({who})")
             if s.info["block"]:
-                first = blocks.setdefault(p.name, dict(type=s.info["block"]["type"], stage=s, textures={}, where=s.text.place))
+                first = blocks.setdefault(p.name, dict(type=s.info["block"]["type"], stage=s, textures=textures_of(s.info["block"], s.text), where=s.text.home))
                 if first["stage"] is not s:
                     check_block(first["stage"], s, bad)
-                first["textures"].update(s.text.textures)
             for name, kinds in s.info["textures"]:
                 k, n, f = kinds[0]
                 kind = (k, n, (MS if "ms" in f else 0) | (SHADOW if "shadow" in f else 0))
@@ -922,28 +993,35 @@ def main(argv=None):
                     continue
                 name = b["name"] if b["set"] == 0 else f"{p.name}_{b['name']}"
                 if b["set"] == 2:  # a program's variants may have a buffer each in its own way (poses): then there is no struct
-                    if storages.setdefault(name, dict(type=b["type"], uniform=False, where=s.text.place, raw=b["name"]))["type"] != b["type"]:
+                    if storages.setdefault(name, dict(type=b["type"], uniform=False, where=s.text.home))["type"] != b["type"]:
                         storages[name]["type"] = None
                     continue
-                first = views.setdefault(name, dict(type=b["type"], stage=s, binding=b["binding"], uniform=b["what"] == "uniform", where=s.text.place))
+                first = views.setdefault(name, dict(type=b["type"], stage=s, binding=b["binding"], uniform=b["what"] == "uniform", where=s.text.home))
                 d = None if first["stage"] is s else differs(first["type"], b["type"])
                 if d:
                     bad(s.text.place(d[0]), f"{d[0]}: {name} isn't what it is in {first['stage'].text.name}: {d[1]} (there: this text)")
                 elif first["binding"] != b["binding"]:
                     bad(s.text.place(name), f"{name}: the view's number {first['binding']} in {first['stage'].text.name}, {b['binding']} here")
+                # One number is one block for the whole game. Block 2 is each effect's own (DESIGN.md, 4).
+                if b["binding"] != VIEW_BLOCKS.index("OWN") and not (args.converted and b["binding"] < 2):
+                    there = parts.setdefault(b["binding"], (name, s))
+                    if there[0] != name:
+                        bad(s.text.place(name), f"{name}: set 0, binding {b['binding']}: {there[0]} has that one, in {there[1].text.place(there[0])}")
                 if b["what"] == "uniform":
                     viewsizes[b["binding"]] = max(viewsizes.get(b["binding"], 0), (pack_spirv.size_of(b["type"]) + 15) // 16 * 16)
     if errors:
+        save(last, 0)  # what did compile needn't again
         return fail(errors)
 
     for p, number, who, of, baked in variants:
+        if number in elsewhere:
+            continue
         infos = {s: st.info for s, st in of.items()}
         live = [b for i in infos.values() for b in i["bindings"] if b["live"]]
         block = blocks.get(p.name)
         pick = collections.defaultdict(int)
         fields = []
         if block:
-            order = {n: k for k, n in enumerate(block["textures"])}
             for name, offset, t in block["type"][2]:
                 if name not in block["textures"]:
                     continue
@@ -951,7 +1029,7 @@ def main(argv=None):
                 fields.append(dict(name=name, offset=offset, count=t[1] if t[0] == "a" else 1, kind=KINDS.index(kind[0]) if kind else UNUSED, number=NUMBERS.index(kind[1]) if kind else UNUSED,
                                    flags=kind[2] if kind else 0, stages=sum(1 << STAGES.index(s) for s, i in infos.items() if any(name == n for n, _ in i["textures"])
                                                                            or any(b["name"] == "QvrS_" + name and b["live"] for b in i["bindings"])),
-                                   binding=PUSHED + order[name] if args.textures == "pushed" else 0))
+                                   binding=PUSHED + block["textures"].index(name) if args.textures == "pushed" else 0))
         first = module(of.get("vs") or of.get("cs"))
         for b in live:
             if b["set"] == 2 and b["what"] == "buffer":
@@ -982,23 +1060,24 @@ def main(argv=None):
             outputs=mask(v["location"] for v in infos.get("fs", {}).get("outputs", [])), viewimages=pick["viewimages"], viewblocks=pick["viewblocks"], viewstorages=pick["viewstorages"],
             settings=mask(b for i in infos.values() for b in range(32) if i["settings"] >> b & 1), planes=mask(b for i in infos.values() for b in range(8) if i["planes"] >> b & 1),
             flags=flags, localsize=local, attributes=inputs, bakes=[(w, (module(b.get("vs") or b.get("cs")), module(b.get("fs")))) for w, b in baked],
-            loose=sorted({k for i in infos.values() for k in i["loose"]}), relaxed=sum(i["relaxed"] for i in infos.values()))
+            loose=sorted({k for i in infos.values() for k in i["loose"]}), relaxed=sum(i["relaxed"] for i in infos.values()),
+            versions=sorted({"%d.%d" % tuple(i["version"]) for i in infos.values()}), capabilities=sorted({c for i in infos.values() for c in i["capabilities"]}))
     if errors:
+        save(last, 0)
         return fail(errors)
+    if args.report:
+        write_if_new(args.report, json.dumps(dict(platform=platform, programs={str(k): v for k, v in records.items()}, modules=len(modules), modulesizes=[len(m) for m in modules],
+                                                  blocks={n: b["type"] for n, b in blocks.items()}, viewsizes=viewsizes, count=lst.programs[-1].base + lst.programs[-1].count if lst.programs else 1), indent=1))
+    if picked:
+        save(last, 0)
+        print(f"pack {platform}: --only {args.only}: {len(records)} programs are right, {len(todo)} stages compiled, no pack made, {time.perf_counter() - started:.1f} s")
+        return 0
 
-    if picked:  # the header is for all programs, whatever --only compiles: it stays as it is
-        text = None
-        try:
-            with open(made[0], encoding="utf-8") as f:
-                text = f.read()
-        except OSError:
-            pass
-    if not picked or text is None:
-        views.update({n: v for n, v in storages.items() if v["type"]})
-        text = header(lst, blocks, {n: views[n] for n in sorted(views)})
-    interface = hashlib.sha256(text.encode()).digest()[:8]
+    views.update({n: v for n, v in storages.items() if v["type"]})
+    text = header(lst, blocks, {n: views[n] for n in sorted(views)})
+    interface = interface_of(text)
     count = lst.programs[-1].base + lst.programs[-1].count if lst.programs else 1
-    data, digest = write_pack(platform, args, count, records, modules, viewsizes, interface)
+    data, digest = write_pack(platform, args, count, records, {number: who for _, number, who, _, _ in variants}, modules, viewsizes, interface)
     pack_file = made[2].replace("\\", "/")
     embed = f"""// Made by Misc/quakevr/vulkan/pack.py, for vk/vk_pack.c alone. Its text changes when the pack does, so that vk_pack.c is compiled again.
 #define QVK_PACK_FILE "{pack_file}"
@@ -1008,15 +1087,7 @@ def main(argv=None):
 """
     fresh = [write_if_new(made[0], text), write_if_new(made[2], data), write_if_new(made[1], embed)]
     inputs = [os.path.join(root, "programs.txt"), os.path.join(root, "prelude.glsl")] + [os.path.join(root, f) for f in sorted({f for t in texts.values() for f in t.files})] + tool + ([qvk] if qvk else [])
-    keep = {s.key: (s.code, s.info) for s in stages.values()}
-    # What wasn't used now stays for a few runs (another branch, a change taken back), then goes.
-    old = {k: v for k, v in cache.get("stages", {}).items() if k not in keep}
-    ages = {k: cache.get("ages", {}).get(k, 0) + 1 for k in old}
-    keep.update({k: v for k, v in old.items() if ages[k] <= 5})
-    write_if_new(cache_path, pickle.dumps(dict(stages=keep, ages={k: a for k, a in ages.items() if a <= 5}, last=dict(options=options, inputs=file_state(inputs)))))
-    if args.report:
-        write_if_new(args.report, json.dumps(dict(platform=platform, programs={str(k): v for k, v in records.items()}, modules=len(modules),
-                                                  modulesizes=[len(m) for m in modules], blocks={n: b["type"] for n, b in blocks.items()}, viewsizes=viewsizes, count=count), indent=1))
+    save(dict(options=options, inputs=file_state(inputs)), 1)
     touch(args.stamp, inputs, out)
     print(f"pack {platform}: {len(records)} programs of {len(lst.programs)} lines, {len(modules)} different stages, {len(todo)} compiled, "
           + (f"{sum(1 for s in relaxed if s.info['relaxed'])} of {len(relaxed)} stages with QVR_MP relaxed, " if relaxed else "")

@@ -674,6 +674,8 @@ def write_prelude(progs, pp, folder):
         name = re.sub(r"[^a-z0-9]+", "_", p["name"].split("|")[0].lower()).strip("_")
         lines.append(f"program {name}_{i} " + " ".join(f"{s}={files[e]}" for s, e in (("vs", "vert"), ("fs", "frag"), ("cs", "comp")) if e in files) + f"   # {p['name']}")
         lines += [f"    define {d}" for d in defines]
+        if re.search(r"\bgl_(ViewportIndex|Layer)\s*=", texts.get("vert", "")):
+            lines.append("    only pc")
     put("programs.txt", "\n".join(lines) + "\n")
     print(f"{len(progs)} programs, {len(stages)} different texts in the prelude's form, {bad} programs with notes")
     return bad
