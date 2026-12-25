@@ -28,6 +28,7 @@
 
 #include <glm/vec3.hpp>
 #include <glm/mat3x3.hpp>
+#include <glm/gtc/quaternion.hpp>
 #include "q_defs.h"
 #include "edict.h"
 
@@ -163,8 +164,13 @@ void serverKeep(edict_t* e, const float* handAngles, const glm::vec3& offset);
                              glm::mat3*   turn = nullptr);
 // Hand-off: refresh the hand/frame before serverKeep records its new relative grip.
 bool handOff(int num, edict_t* player, int hand, Place& current, const glm::mat3& recorded);
-void forget(int num);
-void resetServer();
+// Let go of by the other hand (before serverKeep): `num` stays where it is, `at` in this hand's frame, and goes to its place
+// on this hand's palm, `rest`, as the hand moves (serverFrame), the drawn hand with it (handSlack): nothing moves by itself.
+void slacken(int num, edict_t* player, const Place& at, const Place& rest);
+// How far off its controller the hand that holds `num` is drawn, for that (its frame). False: not at all.
+[[nodiscard]] bool handSlack(int num, glm::vec3& pos, glm::quat& turn);
+void               forget(int num);
+void               resetServer();
 
 // Client side, a listen server: the place in the hand the server has for entity `num` (placed again first if the
 // settings changed). False: none (not held, or a remote server).

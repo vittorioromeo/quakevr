@@ -328,7 +328,14 @@ glm::vec3 serverPlace(edict_t* ent, edict_t* player, bool grab)
             for (int h = 0; h < 2; h++)
             {
                 if (h == first)
+                {
+                    // (off its controller still, as it kept it: slacken)
+                    if (grip::handSlack(num, reach[h], wrist[h]))
+                    {
+                        hands[h].pos += hands[h].rot * reach[h];
+                    }
                     continue;
+                }
                 glm::vec3 out;
                 (void)secondGrip(ent, player, h, hands[h], out, &fitLimit, &wrist[h]);
                 if (out == glm::vec3{0.f})
@@ -1155,7 +1162,15 @@ void keep(edict_t* ent, edict_t* player, int hand)
         }
         glm::vec3  to    = fieldVec(player, pos) + axes * p.pos;
         const bool refit = grip::handOff(num, player, hand, p, part ? rot : wrist * glm::mat3_cast(pose.inHand[hand]));
-        if (part || refit || it->second.pose.wrist[hand].w < 0.99999f)
+        // This machine's own player: it stays where it is and comes onto the hand as that moves, the drawn hand with it.
+        const bool stays = !part && progs::loopbackSeat(player) >= 0 && !hull::isFlat(player);
+        if (stays)
+        {
+            const glm::mat3 back = glm::transpose(axes);
+            grip::slacken(num, player, {back * (geom::vec(ent->v.origin) - fieldVec(player, pos)), back * object}, p);
+            to = geom::vec(ent->v.origin);
+        }
+        else if (part || refit || it->second.pose.wrist[hand].w < 0.99999f)
         {
             held::anglesFromAxes(axes * p.rot, ent->v.angles, brushModel(ent));
             to = fieldVec(player, pos) + axes * p.pos;

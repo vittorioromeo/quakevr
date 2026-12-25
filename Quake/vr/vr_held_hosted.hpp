@@ -48,6 +48,7 @@ struct Queries
 {
     bool (&inHand)(int seat, int ent, int hand, const qmodel_t* model, glm::vec3& pos, glm::mat3& rot);
     bool (&reposition)(int ent, grip::Place&);
+    bool (&slack)(int ent, glm::vec3& pos, glm::quat& turn);
     bool (&both)(int ent, carry2h::Hold&);
     void (&constrain)(int seat, int ent, carry2h::Frame& to, const carry2h::Frame* from);
     void (&visitSkewers)(int seat, int entity, int count, SkewerVisit);

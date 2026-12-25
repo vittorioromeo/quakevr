@@ -2015,6 +2015,7 @@ void visitSkewers(int seat, int entity, int count, SkewerVisit visit)
 }
 extern constexpr Queries queries{.inHand       = serverInHand,
                                  .reposition   = grip::serverPlace,
+                                 .slack        = grip::handSlack,
                                  .both         = both,
                                  .constrain    = localBodyFrame,
                                  .visitSkewers = visitSkewers,

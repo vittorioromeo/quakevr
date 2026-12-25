@@ -494,6 +494,14 @@ struct Held
     bool      frontPouch{false}; // (a launcher's round from the ammo pouch: by vr_reload_front_hold_*)
     glm::vec3 pouchTurn{0.f};    // the turn it was placed with (pitch, yaw, roll; mirrored for the left hand)
     glm::vec3 fit{0.f}; // the grip fit's move at the grab (hand frame; vr_gripfit.hpp), on top of its grip's place
+    // Kept by this hand as the other let go of it, off its place on the palm still (slacken):
+    float     slack{0.f};    // the share of it left (0: none)
+    int       slackOf{0};    // whose hand (his entity)
+    Place     rest;          // its place on the palm
+    glm::vec3 slackPos{0.f}; // from there to where it was (the hand's frame), as the hand was drawn off its controller
+    glm::quat slackTurn{1.f, 0.f, 0.f, 0.f};
+    glm::vec3 slackAt{0.f}; // the hand when last seen, from the body
+    glm::mat3 slackAxes{1.f};
 };
 
 // Whether the grip fit moves a prop held by grip mode `mode`: Where Taken and In the Palm; Fixed and Along the Handle
@@ -826,6 +834,71 @@ glm::vec3 serverTake(edict_t*         e,
     return out;
 }
 
+namespace
+{
+// Held from `current` in the hand: what it was taken at is there, its offset taken off (placeNow puts it back on).
+void keepAt(Held& h, const Place& current)
+{
+    const Settings s     = settingsOf(h.prop.slot, h.left);
+    glm::vec3      pivot = h.frame.palm;
+    if (s.mode == Mode::Palm)
+    {
+        pivot = current.pos + current.rot * (middleOf(h.prop) + s.com) - s.move;
+    }
+    else if (s.mode == Mode::Handle)
+    {
+        pivot = h.frame.channelPoint;
+    }
+    const float     angles[3]{-s.turn.x, s.turn.y, s.turn.z};
+    const glm::mat3 mt = glm::transpose(held::axesFromAngles(angles, true));
+    h.taken            = {pivot + mt * (current.pos - s.move - pivot), orthonormal(mt * current.rot)};
+    h.kept             = true;
+    h.keptMode         = s.mode;
+    if (s.mode == Mode::Fixed)
+    {
+        h.now        = current; // until a setting changes
+        h.generation = props::settingsGeneration();
+    }
+    else
+    {
+        placeNow(h);
+    }
+}
+
+// The hand from the body it is on, and its axes.
+void slackHand(const Held& h, const float* handAngles, glm::vec3& at, glm::mat3& axes)
+{
+    edict_t* player = EDICT_NUM(h.slackOf);
+    at              = progs::fieldVec(player, progs::handFields(h.hand).pos) - geom::vec(player->v.origin);
+    axes            = held::axesFromAngles(handAngles, true);
+}
+
+// The slack goes as the hand moves: all of it over slackTravel times its length, at least slackLeast.
+void slackFrame(Held& h, const float* handAngles)
+{
+    constexpr float slackTravel = 2.f;
+    constexpr float slackLeast  = 0.1f;  // m
+    constexpr float arm         = 0.15f; // m: a turn of the hand counts as a move at this distance
+    glm::vec3       at;
+    glm::mat3       axes;
+    slackHand(h, handAngles, at, axes);
+    const float m2u    = units::metresToUnits();
+    const auto  turned = [&](const glm::quat& q) { return 2.f * za::acos(za::min(za::fabs(q.w), 1.f)) * arm * m2u; };
+    const float went   = glm::distance(at, h.slackAt) + turned(glm::quat_cast(glm::transpose(h.slackAxes) * axes));
+    h.slackAt          = at;
+    h.slackAxes        = axes;
+    if (went < 0.001f * m2u) // (held still: nothing at all moves)
+    {
+        return;
+    }
+    const float length   = glm::length(h.slackPos) + turned(h.slackTurn);
+    h.slack              = za::max(0.f, h.slack - went / za::max(length * slackTravel, slackLeast * m2u));
+    const glm::mat3 turn = glm::mat3_cast(glm::slerp(glm::quat{1.f, 0.f, 0.f, 0.f}, h.slackTurn, h.slack));
+    keepAt(h, {turn * h.rest.pos + h.slackPos * h.slack, orthonormal(turn * h.rest.rot)});
+    h.turnStale = true;
+}
+} // namespace
+
 glm::vec3 serverFrame(edict_t* e, const float* handAngles, const glm::vec3& offset)
 {
     const int  num = NUM_FOR_EDICT(e);
@@ -842,6 +915,10 @@ glm::vec3 serverFrame(edict_t* e, const float* handAngles, const glm::vec3& offs
         return offset;
     }
     Held& h = it->second;
+    if (h.slack > 0.f)
+    {
+        slackFrame(h, handAngles);
+    }
     if (stale(h))
     {
         placeNow(h);
@@ -869,36 +946,15 @@ void serverKeep(edict_t* e, const float* handAngles, const glm::vec3& offset)
     {
         return;
     }
-    Held& h          = it->second;
-    h.pouch          = false;          // (regripped: held where it is, the pouch's turn in it)
-    h.fit            = glm::vec3{0.f}; // (where it is has it)
-    const Settings s = settingsOf(h.prop.slot, h.left);
-    const Place    current{{offset.x, -offset.y, offset.z},
-                           glm::transpose(held::axesFromAngles(handAngles, true)) *
-                               held::axesFromAngles(e->v.angles, h.prop.brush)};
-    // What it was taken at: where it is, its offset taken off (placeNow puts it back on).
-    glm::vec3 pivot = h.frame.palm;
-    if (s.mode == Mode::Palm)
+    Held& h = it->second;
+    h.pouch = false;          // (regripped: held where it is, the pouch's turn in it)
+    h.fit   = glm::vec3{0.f}; // (where it is has it)
+    keepAt(h,
+           {{offset.x, -offset.y, offset.z},
+            glm::transpose(held::axesFromAngles(handAngles, true)) * held::axesFromAngles(e->v.angles, h.prop.brush)});
+    if (h.slack > 0.f)
     {
-        pivot = current.pos + current.rot * (middleOf(h.prop) + s.com) - s.move;
-    }
-    else if (s.mode == Mode::Handle)
-    {
-        pivot = h.frame.channelPoint;
-    }
-    const float     angles[3]{-s.turn.x, s.turn.y, s.turn.z};
-    const glm::mat3 mt = glm::transpose(held::axesFromAngles(angles, true));
-    h.taken            = {pivot + mt * (current.pos - s.move - pivot), orthonormal(mt * current.rot)};
-    h.kept             = true;
-    h.keptMode         = s.mode;
-    if (s.mode == Mode::Fixed)
-    {
-        h.now        = current; // until a setting changes
-        h.generation = props::settingsGeneration();
-    }
-    else
-    {
-        placeNow(h);
+        slackHand(h, handAngles, h.slackAt, h.slackAxes);
     }
     h.turnStale  = false;
     h.lastOffset = offset;
@@ -1029,6 +1085,39 @@ bool handOff(int num, edict_t* player, int hand, Place& current, const glm::mat3
     current.pos = surfacePlace(h.prop, h.frame, current);
     if (settingsOf(h.prop.slot, h.left).mode != Mode::Handle)
         fitPlace(num, player, hand, h, current);
+    return true;
+}
+
+void slacken(int num, edict_t* player, const Place& at, const Place& rest)
+{
+    const auto it = heldProps.find(num);
+    if (it == heldProps.end())
+    {
+        return;
+    }
+    Held&           h    = it->second;
+    const glm::mat3 turn = orthonormal(at.rot * glm::transpose(rest.rot));
+    h.slack              = 1.f;
+    h.slackOf            = NUM_FOR_EDICT(player);
+    h.rest               = rest;
+    h.slackPos           = at.pos - turn * rest.pos;
+    h.slackTurn          = glm::quat_cast(turn);
+    if (h.slackTurn.w < 0.f)
+    {
+        h.slackTurn = -h.slackTurn; // (the short way round)
+    }
+}
+
+bool handSlack(int num, glm::vec3& pos, glm::quat& turn)
+{
+    const auto it = heldProps.find(num);
+    if (it == heldProps.end() || it->second.slack <= 0.f)
+    {
+        return false;
+    }
+    const Held& h = it->second;
+    pos           = h.slackPos * h.slack;
+    turn          = glm::slerp(glm::quat{1.f, 0.f, 0.f, 0.f}, h.slackTurn, h.slack);
     return true;
 }
 

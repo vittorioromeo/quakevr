@@ -715,7 +715,20 @@ void holdFrame(int h, const hands::State& s, int bothEnt)
             }
         }
     }
-    if (!hd.placed || cl.time - hd.since < placeTime)
+    // Kept as the other hand let go of it, still off its place on this one (grip::slacken): both drawn as far off the
+    // controller as the server has it, until the hand has moved.
+    const double now = cl.time;
+    glm::vec3    slackPos;
+    glm::quat    slackTurn;
+    const bool   slack = svstatus::local().active && localpose::host().carry.slack(hd.ent, slackPos, slackTurn);
+    if (slack)
+    {
+        const glm::quat at    = glm::quat_cast(hand);
+        hs().handEase[h]      = {now, hand * slackPos, glm::normalize(at * slackTurn * glm::inverse(at))};
+        hs().handEase[h].time = carryEaseTime(glm::length(slackPos), handEaseTime);
+        hd.fromSince          = -1.0;
+    }
+    if (!hd.placed || slack || now - hd.since < placeTime)
     {
         const bool placed = svstatus::local().active
                                 ? localpose::host().carry.inHand(CL_SeatIndex(), hd.ent, h, e.model, hd.pos, hd.rot)
