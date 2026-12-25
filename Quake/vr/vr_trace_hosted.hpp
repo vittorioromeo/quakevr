@@ -31,6 +31,7 @@ struct Host
     bool (*handPasses)(const trace_t& tr);
     float (*bodyDistance)(const trace_t& hit, const glm::vec3& org, const glm::vec3& dir, float most);
     bool (*propTrace)(const glm::vec3& from, const glm::vec3& to, box3d::PropHit& hit, bool& inside);
+    void (*standStill)(bool on); // (hitmodel::standStill)
 };
 [[nodiscard]] const Host& host();
 #ifndef QVR_CLIENT_TU

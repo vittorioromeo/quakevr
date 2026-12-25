@@ -188,6 +188,7 @@ bool   seenImpl(int num, Seen& out);
 bool   armedMeshImpl(int num, za::Vector<glm::vec3>& out, za::Vector<glm::vec3>* normals, za::U32* build);
 bool   armedPointsImpl(int num, const int* vertices, int count, glm::vec3* out);
 bool   armedMeshViewImpl(int num, const glm::vec3*& pos, const glm::vec3*& nor, za::SizeT& count, za::U32& build);
+bool   armedBoxImpl(int num, glm::vec3& lo, glm::vec3& hi, za::SizeT& count);
 } // namespace drawnpose
 namespace crosshair
 {
@@ -370,6 +371,7 @@ void attachAll()
     h.drawnposeArmedMesh         = drawnpose::armedMeshImpl;
     h.drawnposeArmedPoints       = drawnpose::armedPointsImpl;
     h.drawnposeArmedMeshView     = drawnpose::armedMeshViewImpl;
+    h.drawnposeArmedBox          = drawnpose::armedBoxImpl;
     h.crosshairTarget            = crosshair::targetImpl;
     h.heldFist                   = held::fistImpl;
     h.heldFistInWorld            = held::fistInWorldImpl;

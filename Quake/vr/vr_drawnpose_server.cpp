@@ -26,4 +26,9 @@ bool armedMeshView(edict_t* ent, const glm::vec3*& pos, const glm::vec3*& nor, z
 {
     return armedMeshView(viewNum(ent), pos, nor, count, build);
 }
+
+bool armedBox(edict_t* ent, glm::vec3& lo, glm::vec3& hi, za::SizeT& count)
+{
+    return armedBox(viewNum(ent), lo, hi, count);
+}
 } // namespace qvr::drawnpose

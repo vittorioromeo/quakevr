@@ -51,6 +51,7 @@ mem::Cache<SmoothCache> smoothCache{"anim smooth", mem::GameDirChange | mem::Mod
 namespace
 {
 using namespace qvr::animsmooth::detail;
+unsigned        makings         = 0;    // seat-shared: serverMakings'
 constexpr float rebuildMinShare = 0.5f; // a model with fewer of its vertices rebuilt fully than this isn't rebuilt
 constexpr float rebuildPoseLimit = 2.f; // (the blend) a bone is rebuilt in a pose its refit fits within this times the swing's limit
 struct ServerRows
@@ -727,6 +728,7 @@ void rigRest(SmoothModel& m, qmodel_t* model, const aliashdr_t* hdr, const RigFi
     const za::Vector<float>&     rebuildRms = fit.rebuildRms;
     m.rest.clear();
     m.rest.resize(static_cast<za::SizeT>(hdr->numverts_vbo) * restStride);
+    makings++;
     m.restMade      = za::max(m.restMade + 1u, 1u); // (hitbox9: serverBox's bone ranges made again)
     m.restUploaded  = false;
     const auto arms = agarms::restRows(model, hdr, rig);
@@ -1127,6 +1129,11 @@ bool animsmooth::detail::serverRowsHeld()
 {
     const ServerRows& r = serverRows;
     return r.kept.model != nullptr && !r.rows.empty();
+}
+
+unsigned animsmooth::serverMakings()
+{
+    return makings;
 }
 
 bool animsmooth::serverPoints(qmodel_t* model, const ServerLerp& l, glm::vec3* out, int n, const int* verts)

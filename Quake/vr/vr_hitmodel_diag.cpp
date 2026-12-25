@@ -29,7 +29,9 @@
 #include "tunables/vr_tunables_misc_a.hpp"
 #include "tunables/vr_tunables_misc_h.hpp"
 #include "vr_held.hpp"
+#include "vr_edictindex.hpp"
 #include "vr_progs.hpp"
+#include "vr_trace_hosted.hpp"
 
 #include "Zancle/Algorithm/NthElement.hpp"
 #include "Zancle/Base/BitCast.hpp"
@@ -47,6 +49,7 @@
 #include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/Random/FastNonCryptoRng.hpp"
 #include "Zancle/String/String.hpp"
+#include "Zancle/Vocabulary/Optional.hpp"
 #include "Zancle/Vocabulary/UniquePtr.hpp"
 
 namespace qvr::hitmodel
@@ -440,6 +443,110 @@ void bench_f()
     PR_PopQCVM(oldvm);
 }
 
+// vr_hitmodel_lines' answers and cost over the run.
+struct LinesSoFar
+{
+    long long lines{0}, clips{0};
+    double    ns{0.}, stillNs{0.};
+    long long stillDiffer{0}, plainDiffer{0}; // lines answered otherwise in a standStill, with every shortcut off (never)
+    za::U64 hash{1469598103934665603ull};
+};
+LinesSoFar linesSoFar; // seat-shared: a test command's tally
+
+// vr_hitmodel_lines [n [quiet]]: `n` lines a monster as the flat screen's guns trace them (flatsight's lineStop: a
+// point from about the player's eye through a random one in the monster's box, 4096 units on), the same every time for
+// the same world: a hash of every answer (where each line stops), so two builds playing the same fight can be compared,
+// and what a line costs; both also added up over the run ("so far").
+void lines_f()
+{
+    const int      n      = Cmd_Argc() > 1 ? za::max(1, Q_atoi(Cmd_Argv(1))) : 64;
+    const int      seat   = Cmd_LocalSeat();
+    edict_t* const player = progs::placementPlayer(seat);
+    if (!player)
+    {
+        Con_Printf("vr_hitmodel_lines: no local game\n");
+        return;
+    }
+    progs::ServerVm       serverVm;
+    za::Vector<glm::vec3> ends;       // (from, to by turns)
+    za::FastNonCryptoRng  rng{4321u}; // the same lines every call
+    const auto            uni      = [&rng] { return rng.getF(-1.f, 1.f); };
+    int                   monsters = 0;
+    for (int num = edictindex::nextFlagged(0, FL_MONSTER); num > 0; num = edictindex::nextFlagged(num, FL_MONSTER))
+    {
+        edict_t* ent = EDICT_NUM(num);
+        if (!target(ent))
+        {
+            continue;
+        }
+        monsters++;
+        const glm::vec3 lo = vec(ent->v.absmin), hi = vec(ent->v.absmax);
+        for (int i = 0; i < n; i++)
+        {
+            const glm::vec3 from = vec(player->v.origin) + glm::vec3{uni() * 12.f, uni() * 12.f, 16.f + uni() * 8.f};
+            const glm::vec3 at   = (lo + hi) * 0.5f + (hi - lo) * 0.5f * glm::vec3{uni(), uni(), uni()};
+            ends.pushBack(from);
+            ends.pushBack(from + (at - from) * (4096.f / za::max(glm::distance(from, at), 1.f)));
+        }
+    }
+    constexpr int type   = MOVE_NORMAL | MOVE_HITGIBS | MOVE_HITMODEL;
+    const auto    answer = [](za::U64 h, const za::Optional<worldtrace::ShotStop>& stop)
+    {
+        const glm::vec3 at = stop ? stop->at : glm::vec3{0.f}, seen = stop ? stop->seen : glm::vec3{0.f};
+        for (int k = 0; k < 3; k++)
+        {
+            h = (h ^ ZA_BIT_CAST(za::U32, at[k])) * 1099511628211ull;
+            h = (h ^ ZA_BIT_CAST(za::U32, seen[k])) * 1099511628211ull;
+        }
+        return h;
+    };
+    const long long     clips = stats.clips;
+    za::U64             hash  = 1469598103934665603ull; // FNV-1a
+    za::Vector<za::U64> each;                           // each line's own answer
+    const auto          t0 = za::Clock::nowNanoseconds();
+    for (za::SizeT i = 0; i < ends.size(); i += 2)
+    {
+        each.pushBack(answer(0u, worldtrace::hostedShotLine(seat, ends[i], ends[i + 1], type)));
+        hash = (hash ^ each.back()) * 1099511628211ull;
+    }
+    linesSoFar.ns += static_cast<double>(za::Clock::nowNanoseconds() - t0);
+    // The same lines as the flat pose traces its own (standStill): each answer the same, or counted.
+    standStill(true);
+    const auto t1 = za::Clock::nowNanoseconds();
+    for (za::SizeT i = 0; i < ends.size(); i += 2)
+    {
+        linesSoFar.stillDiffer += answer(0u, worldtrace::hostedShotLine(seat, ends[i], ends[i + 1], type)) != each[i / 2];
+    }
+    linesSoFar.stillNs += static_cast<double>(za::Clock::nowNanoseconds() - t1);
+    standStill(false);
+    // ... and as they were with every shortcut off: no box asked, no shape kept (vr_hitmodel_boxcheck 2).
+    const int mode = boxCheckMode;
+    boxCheckMode   = 2;
+    for (za::SizeT i = 0; i < ends.size(); i += 2)
+    {
+        linesSoFar.plainDiffer += answer(0u, worldtrace::hostedShotLine(seat, ends[i], ends[i + 1], type)) != each[i / 2];
+    }
+    boxCheckMode    = mode;
+    linesSoFar.hash = (linesSoFar.hash ^ hash) * 1099511628211ull;
+    linesSoFar.lines += static_cast<long long>(ends.size() / 2);
+    linesSoFar.clips += stats.clips - clips;
+    if (Cmd_Argc() > 2) // (quiet: added up only)
+    {
+        return;
+    }
+    const double all = static_cast<double>(za::max(linesSoFar.lines, 1ll));
+    Con_Printf("vr_hitmodel_lines: %d monsters, hash %016llx; so far %lld lines, %.1f model tests and %.2f us a line (%.2f standing still); differ standing still %lld, from the reference %lld; hash %016llx\n",
+               monsters,
+               static_cast<unsigned long long>(hash),
+               linesSoFar.lines,
+               static_cast<double>(linesSoFar.clips) / all,
+               linesSoFar.ns / 1000. / all,
+               linesSoFar.stillNs / 1000. / all,
+               linesSoFar.stillDiffer,
+               linesSoFar.plainDiffer,
+               static_cast<unsigned long long>(linesSoFar.hash));
+}
+
 // vr_drawnlerp_watch <classname | 0 [label]>: a monster's drawn body, frame by frame (the test: vr_agarmor_test 21;
 // archive/ROUND26.md, "doglerp"). Each drawn frame, the renderer's lerp of the newest edict of that classname (R_AliasTransform:
 // its poses, blend, origin, angles: VR_DrawnLerpSample) is laid on its model (relerp), against two others: the lerp the
@@ -615,7 +722,8 @@ void boxCheck_f()
     {
         boxCheckMode = za::clamp(Q_atoi(Cmd_Argv(1)), 0, 3);
     }
-    Con_Printf("vr_hitmodel_boxcheck %d (0 skip, 1 skip and check, 2 never skip, 3 no sure box)\n", boxCheckMode);
+    Con_Printf("vr_hitmodel_boxcheck %d (0 skip, 1 skip and check, 2 never skip, nothing kept, 3 no sure box)\n",
+               boxCheckMode);
 }
 
 } // namespace
@@ -630,6 +738,7 @@ void registerDiagCommands()
     }
     Cmd_AddCommand("vr_hitmodel_boxcheck", boxCheck_f);
     Cmd_AddCommand("vr_hitmodel_bench", bench_f);
+    Cmd_AddCommand("vr_hitmodel_lines", lines_f);
     Cmd_AddCommand("vr_hitmodel_stats", stats_f);
 }
 

@@ -117,6 +117,28 @@ struct UnkeyedMesh
 // seat-shared: a cache of the shared models (and its counter, its scratch)
 mem::Scratch<UnkeyedMesh> unkeyedMesh{"drawn pose unkeyed mesh"};
 
+// armedBox's by entity number: a body's sure box (world) as published and placed (its key; asked for by every line).
+struct BoxMemo
+{
+    MeshKey   key;
+    bool      ok{false};
+    glm::vec3 lo{0.f}, hi{0.f};
+    za::SizeT count{0};
+};
+struct ArmedBoxes
+{
+    za::Vector<BoxMemo> byNum;
+    auto                members()
+    {
+        return mem::list(byNum);
+    }
+};
+// seat-shared: a cache of the shared models
+mem::Cache<ArmedBoxes> armedBoxes{"drawn pose armed boxes", mem::MapChange | mem::ModelReload};
+
+// Whether entity num is drawn as armedMesh says: an armed humanoid alive (armedBody's first part).
+[[nodiscard]] bool armedAlive(int num);
+
 // Whether entity num is drawn as armedMesh says (an armed humanoid alive on the authored rig); `memo`: its body made
 // already for this publish and placement (a frame's melee sweeps, shots and arm checks ask for the same body dozens of
 // times: the same vertices again), else null; `keyed`: whether `key` may keep it.
@@ -270,6 +292,39 @@ bool armedMeshViewImpl(int num, const glm::vec3*& pos, const glm::vec3*& nor, za
     return true;
 }
 
+bool armedBoxImpl(int num, glm::vec3& lo, glm::vec3& hi, za::SizeT& count)
+{
+    MeshKey key;
+    if (!armedAlive(num) || !rig2::liveKey(num, key.serial, key.generation) || !livePlacement(num, key.m))
+    {
+        return false;
+    }
+    key.num                    = num;
+    za::Vector<BoxMemo>& boxes = armedBoxes.byNum;
+    if (boxes.size() <= static_cast<za::SizeT>(num))
+    {
+        boxes.resize(static_cast<za::SizeT>(num) + 1u);
+    }
+    BoxMemo& b = boxes[static_cast<za::SizeT>(num)];
+    if (!(b.key == key))
+    {
+        b.key = key;
+        b.ok  = rig2::liveBox(num, b.lo, b.hi, b.count);
+        if (b.ok)
+        {
+            const glm::mat3 a{key.m};
+            const glm::vec3 c = a * ((b.lo + b.hi) * 0.5f) + glm::vec3{key.m[3]}, e = (b.hi - b.lo) * 0.5f;
+            const glm::vec3 half = glm::abs(a[0]) * e.x + glm::abs(a[1]) * e.y + glm::abs(a[2]) * e.z;
+            b.lo                 = c - half;
+            b.hi                 = c + half;
+        }
+    }
+    lo    = b.lo;
+    hi    = b.hi;
+    count = b.count;
+    return b.ok;
+}
+
 bool armedPointsImpl(int num, const int* vertices, int count, glm::vec3* out)
 {
     MeshKey         key;
@@ -307,17 +362,22 @@ bool armedPointsImpl(int num, const int* vertices, int count, glm::vec3* out)
 
 namespace
 {
-bool armedBody(int num, bool normals, MeshKey& key, bool& keyed, const MeshMemo*& memo)
+bool armedAlive(int num)
 {
-    keyed = false;
-    memo  = nullptr;
     // (its own .mdl: while a frame draws it, between rig2::swapModels and restoreModels, cl_entities[num].model is its
     // skinned copy, armsWanted on which says no: Show Disarm Volumes drew its hand's hull from its animation frame
     // then, archive/ROUND23.md "The cyan hand hull off")
     if (!visibleEntity(num))
         return false;
     const qmodel_t* own = rig2::sourceModel(&cl_entities[num]);
-    if (ragdoll::published(num) || !hitreact::armsWantedAs(&cl_entities[num], own ? own : cl_entities[num].model))
+    return !ragdoll::published(num) && hitreact::armsWantedAs(&cl_entities[num], own ? own : cl_entities[num].model);
+}
+
+bool armedBody(int num, bool normals, MeshKey& key, bool& keyed, const MeshMemo*& memo)
+{
+    keyed = false;
+    memo  = nullptr;
+    if (!armedAlive(num))
     {
         return false;
     }

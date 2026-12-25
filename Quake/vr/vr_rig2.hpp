@@ -191,6 +191,10 @@ bool liveVertices(int num, za::Vector<glm::vec3>& out, za::Vector<glm::vec3>* no
 // its rig's generation (the weights). False: liveVertices finds none (not drawn on it lately). The same key, the same
 // vertices (drawnpose::armedMesh keeps them by it).
 [[nodiscard]] bool liveKey(int num, za::U32& serial, int& generation);
+// A box sure to hold every vertex liveVertices(num) would make (its model space) and their `count`, from the bones alone:
+// a vertex is its bones' places of it mixed (weights 0 or more, summing to 1), so it lies within the box round each bone's
+// place for the rest box of the vertices it holds. False: liveVertices finds none, or a weight that is no such share.
+[[nodiscard]] bool liveBox(int num, glm::vec3& lo, glm::vec3& hi, za::SizeT& count);
 // The Rig Studio's subject posed on the authored rig lately (drawPosed this frame or the last), swapped or not: its
 // .mdl, else nullptr. (The swap is undone after each frame's drawing, so code before the next swap,
 // VR_RelinkArmedGrunts, sees the .mdl: sourceModel misses it there.)

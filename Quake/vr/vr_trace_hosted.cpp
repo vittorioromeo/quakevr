@@ -2,6 +2,7 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "vr_progs.hpp"
 #include "vr_trace_hosted.hpp"
+#include "vr_hitmodel.hpp"
 #include "vr_box3d.hpp"
 #include "vr_api_content.h"
 namespace qvr::worldtrace
@@ -63,6 +64,6 @@ float bodyDistance(const trace_t& hit, const glm::vec3& org, const glm::vec3& di
 }
 void registerHost()
 {
-    attachHost({hostedShotLine, hostedMove, hitNonPlayer, handPasses, bodyDistance, box3d::propTrace});
+    attachHost({hostedShotLine, hostedMove, hitNonPlayer, handPasses, bodyDistance, box3d::propTrace, hitmodel::standStill});
 }
 } // namespace qvr::worldtrace

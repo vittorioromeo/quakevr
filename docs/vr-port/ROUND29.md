@@ -1214,3 +1214,34 @@ worst frames (17.1, 18.6, 45.7 before; 15.1, 15.2, 17.1 after) meet at their end
 **Left**: A2 (what `T_Damage` itself does, 2-3 ms a kill) not begun: it needs zones first. A3's budget for props' bodies not done: a
 prop without a body for a tick changes the physics. The cut limb's normal map is still made in the hit when the disk cache has
 none (an ogre's: 21.6 ms once, with the skin files' searches still in it). `progs/vrenfpack.mdl` loads in play, 5.6 ms.
+## perfopt_b: the guns' lines cost less in a fight (branch agent/perfopt_b, 2026-12-25)
+
+Flat play makes the hand pose three times a drawn frame, and each time traces each gun's line (flatsight's `lineStop`) against the
+drawn body of every monster near it. Three things were done again and again; the answers are the same:
+
+- An armed humanoid's whole mesh was skinned as soon as a line's Quake box met him. Now a box from his bones alone is asked first
+  (`rig2::liveBox`, placed by `drawnpose::armedBox`): each bone's place of the rest vertices it holds, so every drawn vertex is in it.
+- The other bodies' drawn shapes and sure boxes were made anew every drawn frame. They now live as long as the server's time
+  and what they are made from stay the same (`ShapeKey`: `cvar_changes`, `animsmooth::serverMakings`), so for a whole tick.
+- Within one pose nothing moves, so the box each monster's first test finds turns away the pose's other lines
+  (`hitmodel::standStill`, held by `worldtrace::StandStill` in `flatsight::apply`).
+
+**Proof.** `vr_hitmodel_lines [n [quiet]]`: `n` lines through every monster as the guns trace them, each traced three ways in the same
+instant (as built, standing still, and with no box asked and nothing kept: `vr_hitmodel_boxcheck 2`), the differences counted, and all answers
+hashed. Its counts and `vr_hitmodel_boxcheck 1` (every vertex of a skipped body looked for outside its box): 0 of 41,733 lines differed
+(fight48 20,847, armed16 6,561, gore 14,325), and none of the vertices of 293,325 skipped bodies in fight48 was outside.
+Two builds' hashes can only be compared on a scene that repeats itself: `gore` does not (three outcomes in six runs of the old build), and
+fight48 came out differently once while a build loaded the machine.
+
+**Cost** (Release, flat, `fight48`, 360 frames a second at most, 3 runs each): the CPU's median frame
+4.46, 4.34, 4.36 -> 4.02, 4.04, 4.02 ms, the whole frame's 4.84, 4.72, 4.74 -> 4.42, 4.45, 4.42 ms.
+
+**Tried and taken out again** (no gain in the whole frame): an authored rig found by its model's pointer instead of its name (B3), and
+the wet ground's lights worked out only in reach, their lines by the time gone by (B5: the "lights" phase fell from 0.22 to 0.11 ms,
+the frame's CPU time and cycles did not move at all).
+
+**Tests**: `flatpose_test.sh` reads the same on the old and the new build, every aim number too (18/4 on both: the four fail
+without this change as well), `flatads_test.sh` sections d and e likewise (1/2 on both). With B3 and B5 still in: animsmooth 9/0,
+agarmor 1 and 5 38/0 and 24/0, agrunt 80-82 and 298-300 all passed, mp_debugviz 9/0, agarms_seat 4/0, flatads whole 11/2 (those two).
+On the final build: agrunt again, agarms_seat 4/0, ao_seat 43/0, toolgun_fire passed, mp_lagcomp 17/0 (16/1 once beside other games). `build_boundary_test.py` fails on three names
+that are not this branch's (`gripfit::palmLaid`, `held::traceEntity`, `limbmodel::pieceOf`).

@@ -63,6 +63,9 @@ bool serverPoints(struct qmodel_s* model, const ServerLerp& lerp, glm::vec3* out
 // share 0..1). True: serverPoints would return true too, and its rows are kept: the next serverPoints of this lerp (all
 // its vertices) makes only the vertices. False: no box (serverPoints would draw Quake's blend, or a share past 0..1).
 bool serverBox(struct qmodel_s* model, const ServerLerp& lerp, glm::vec3& lo, glm::vec3& hi);
+// How many times any model's rebuild data was made (a model's first use, a rig edited): with the settings
+// (cvar_changes) all that serverPoints and serverBox read beside the model and the lerp: the same, the same points.
+[[nodiscard]] unsigned serverMakings();
 
 // vr_drawnlerp_watch: `e`'s shader inputs kept from each frame's first draw of it (VR_AnimSmooth: its poses, weights,
 // rows, a kick's), null none; capturedPoints replays that draw on the CPU for its vertices `verts` (byte units, as
