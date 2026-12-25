@@ -1327,7 +1327,7 @@ What the feet do now (`agfeet::plant`, `vr_agfeet.cpp`):
   whatever its pose does, and stands until its leg's end (`kept`). The lower foot is held to about 4 units over the floor
   meanwhile. **The limit**: a run keeps its moment in the air, 0.1 to 0.2 s and a hand's width up (a real one's is 0.1 to 0.15 s);
   what went is the long glide and the height. Test 308 fails at 0.4 s, at 12 units up, or on feet crossed for more than 5% of a
-  state's time. Its 0.4 leaves room for a body that turns back sharply, both feet still going the old way: 0.36 s, twice in nine runs.
+  state's time. Its 0.4 leaves room for a body that turns back sharply, both feet still going the old way: 0.36 s, in three of nine runs.
 - **No skimming**: a foot lifted by its pose goes back to its pose's place only once it is clear of the floor, by its whole height, not
   its lift alone.
 - **The leg's solve**: a foot moved to a side from where a run kicks its heel up to the hip turned the leg over, and it jumped up to 20
