@@ -39,7 +39,7 @@ INCLUDE = re.compile(r'^[ \t]*#[ \t]*include[ \t]*[<"]([^>"\n]+)[>"]', re.M)
 
 
 def rel(path):
-    return os.path.relpath(path, TREE).replace("\\", "/")
+    return os.path.relpath(os.path.realpath(path), os.path.realpath(TREE)).replace("\\", "/")
 
 
 def read(path):
