@@ -17,8 +17,10 @@
 #include "vr_api_render.h"
 #include "vr_mem.hpp"
 #include "vr_ragdoll.hpp"
+#include "vr_render.hpp"
 #include "vr_rig2.hpp"
 #include "Zancle/Base/Memcmp.hpp"
+#include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/MinMax.hpp"
 
@@ -26,6 +28,7 @@
 #include <glm/vec3.hpp>
 #include <glm/mat3x3.hpp>
 #include <glm/mat4x4.hpp>
+#include <glm/common.hpp>
 #include <glm/geometric.hpp>
 #include <glm/matrix.hpp>
 #include <glm/gtc/quaternion.hpp>
@@ -149,7 +152,7 @@ Source boneImpl(int num, int b, rigpose::Rigid& out, float& scale)
     glm::quat brot;
     glm::vec3 bpos;
     glm::mat4 m;
-    if (!cl_entities[num].model || !rig2::drawnBone(num, b, brot, bpos) || !livePlacement(num, m))
+    if (!rig2::drawnBone(num, b, brot, bpos) || !livePlacement(num, m))
     {
         return Source::None;
     }
@@ -159,6 +162,71 @@ Source boneImpl(int num, int b, rigpose::Rigid& out, float& scale)
     out.pos           = a * bpos + glm::vec3{m[3]};
     scale             = s;
     return Source::Live;
+}
+
+bool seenImpl(int num, Seen& out)
+{
+    out                = Seen{};
+    const entity_t* at = visibleEntity(num) ? &cl_entities[num] : nullptr;
+    if (!at || !at->model)
+    {
+        return false;
+    }
+    const entity_t& e = *at;
+    render::drawnPlace(e, out.origin, out.angles);
+    const qmodel_t* live = rig2::sourceModel(&e);
+    const qmodel_t* dead = ragdoll::sourceModel(&e);
+    const auto*     rig  = e.model->type == mod_alias
+                               ? ragdoll::rigFor(const_cast<qmodel_t*>(live   ? live
+                                                                       : dead ? dead
+                                                                              : e.model))
+                               : nullptr;
+    if (!rig)
+    {
+        return true;
+    }
+    const auto named = [rig](const char* name)
+    {
+        for (int b = 0; b < rig->numBones; b++)
+        {
+            if (!ZA_STRCMP(rig->bones[b].name, name))
+            {
+                return b;
+            }
+        }
+        return -1;
+    };
+    const int      head = rig->head >= 0 ? rig->head : named("head");
+    rigpose::Rigid h;
+    float          scale = 1.f;
+    if (head < 0 || boneImpl(num, head, h, scale) == Source::None ||
+        boneImpl(num, named("chest"), out.chest, scale) == Source::None)
+    {
+        return true;
+    }
+    out.body     = true;
+    out.headAt   = h.pos + h.rot * (scale * 0.5f * (rig->bones[head].pivot + rig->bones[head].end));
+    out.headFw   = h.rot * glm::vec3{1.f, 0.f, 0.f};
+    out.headLeft = h.rot * glm::vec3{0.f, 1.f, 0.f};
+    out.feet     = true;
+    for (int side = 0; side < 2; side++)
+    {
+        const int      foot = named(side == 0 ? "foot_r" : "foot_l");
+        rigpose::Rigid f;
+        if (foot < 0 || rig->bones[foot].points.empty() || boneImpl(num, foot, f, scale) == Source::None)
+        {
+            out.feet = false;
+            break;
+        }
+        glm::vec3 lo = rig->bones[foot].points[0], hi = lo;
+        for (const glm::vec3& p : rig->bones[foot].points)
+        {
+            lo = glm::min(lo, p);
+            hi = glm::max(hi, p);
+        }
+        out.sole[side] = f.pos + f.rot * (scale * glm::vec3{0.5f * (lo.x + hi.x), 0.5f * (lo.y + hi.y), lo.z});
+    }
+    return true;
 }
 
 bool armedMeshImpl(int num, za::Vector<glm::vec3>& out, za::Vector<glm::vec3>* normals, za::U32* build)

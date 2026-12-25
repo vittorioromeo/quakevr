@@ -379,6 +379,8 @@ Quake/vr/vr_view_diag.cpp|viewModelSlotsReset mem::Reset ModelSlots State regist
 Quake/vr/vr_walltorch.cpp|walltorchModelSlotsReset mem::Reset ModelSlots State registration for walltorch calls walltorch::onGameDirChanged.
 Quake/game/vr_agdrop_test.cpp|ad TestFixture Only the server agdrop test.cpp|ad test owns this fixture during its run.
 Quake/game/vr_agposecache_test.cpp|pc TestFixture Only the server agposecache test.cpp|pc test owns this fixture during its run.
+Quake/game/vr_agbodypose_test.cpp|bp TestFixture Only the server agbodypose test.cpp|bp test owns this fixture during its run.
+Quake/game/vr_agbodypose_test.cpp|words TestFixture Only the server agbodypose test.cpp|words test owns this fixture during its run.
 Quake/game/vr_ogrepress_test.cpp|ho TestFixture Only the server ogrepress test.cpp|ho test owns this fixture during its run.
 Quake/game/vr_ogrepress_test.cpp|pr TestFixture Only the server ogrepress test.cpp|pr test owns this fixture during its run.
 Quake/game/vr_ogrepress_test.cpp|pg TestFixture Only the server ogrepress test.cpp|pg test owns this fixture during its run.

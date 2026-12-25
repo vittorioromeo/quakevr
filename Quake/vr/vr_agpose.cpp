@@ -63,7 +63,7 @@ struct ShippedRow
     int   code;
     float v[agpose::NumParts * 3];
 };
-// pose_golden b2755813b44c9a1f: 812 keys, 72 IK stretch rows
+// pose_golden d547214776336016: 813 keys, 72 IK stretch rows
 // clang-format off
 constexpr ShippedRow shipped[] = {
     // grunt, fists, Guard
@@ -1684,6 +1684,9 @@ constexpr ShippedRow shipped[] = {
     {600031, {0.f, 0.f, 0.f, -8.f, 0.f, 0.f, -2.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // ogre, a rifle, Aim
     {601010, {2.f, 1.f, -4.f, -3.1f, 1.7f, -2.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.7f, -0.7f, -0.2f, 0.5f, -0.85f, 0.f, 0.f, 0.f}},
+    // ogre, a two-handed melee weapon (AD's hammer and mace), Idle / Carry: the haft on its right shoulder, both hands low
+    // before its belly, the head behind it (agpose: the grunts' port held it up before its face)
+    {603000, {-2.8f, -0.65f, 6.55f, 55.7f, -45.64f, 15.95f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // ogre, the pickup (any weapon): its long arm down to the floor beside its planted foot, its left on its thigh
     {607030, {0.f, 0.f, 2.f, 0.f, 0.f, 0.f, 6.f, -2.f, -4.f, 0.f, 0.f, 0.f, 0.2f, -0.9f, 0.3f, -0.3f, 0.9f, 0.2f, 12.f, -14.f, 8.f}},
     // ogre, a pistol, Aim

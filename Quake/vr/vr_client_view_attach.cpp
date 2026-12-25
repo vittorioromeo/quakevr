@@ -184,6 +184,7 @@ bool renderedVerticesImpl(int num, za::Vector<glm::vec3>& out);
 namespace drawnpose
 {
 Source boneImpl(int num, int b, rigpose::Rigid& out, float& scale);
+bool   seenImpl(int num, Seen& out);
 bool   armedMeshImpl(int num, za::Vector<glm::vec3>& out, za::Vector<glm::vec3>* normals, za::U32* build);
 bool   armedPointsImpl(int num, const int* vertices, int count, glm::vec3* out);
 bool   armedMeshViewImpl(int num, const glm::vec3*& pos, const glm::vec3*& nor, za::SizeT& count, za::U32& build);
@@ -365,6 +366,7 @@ void attachAll()
     h.disarmviewSkinned          = disarmview::skinnedImpl;
     h.disarmviewRenderedVertices = disarmview::renderedVerticesImpl;
     h.drawnposeBone              = drawnpose::boneImpl;
+    h.drawnposeSeen              = drawnpose::seenImpl;
     h.drawnposeArmedMesh         = drawnpose::armedMeshImpl;
     h.drawnposeArmedPoints       = drawnpose::armedPointsImpl;
     h.drawnposeArmedMeshView     = drawnpose::armedMeshViewImpl;
