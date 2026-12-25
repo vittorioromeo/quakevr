@@ -1716,7 +1716,7 @@ def dedicated(s):
     _, mark = srv.wait(r"vr_geomod_tex: adoor01_2 ", 10, since, "a marked door material")
     s.check("the server loads material overrides without a renderer", "material wood (its mark)" in mark and "inside qvrinwood" in mark,
             mark.strip())
-    _, empty = srv.wait(r"status: e1m1 \(coop, skill 1\) \| 0 of 4 players \| map ", 30, what="the empty server's status line")
+    _, empty = srv.wait(r"status: e1m1 \(coop, Normal\) \| 0 of 4 players \| map ", 30, what="the empty server's status line")
     s.check("the dedicated server's status line at the map's start (map, mode, players, times)", True, empty.strip())
     a = s.client("A").start()
     since = srv.mark()
@@ -1811,7 +1811,7 @@ def dedicated(s):
     before = physics_world()
     since = srv.mark()
     srv.cmd("map e1m1")
-    srv.wait(r"status: e1m1 \(coop, skill 1\)", 30, since, "same map loaded again without a local renderer")
+    srv.wait(r"status: e1m1 \(coop, Normal\)", 30, since, "same map loaded again without a local renderer")
     after = physics_world()
     s.check("physics tracks a fresh world when the dedicated server reloads the same map",
             before[0] == before[1] and after[0] == after[1] and before[1] != after[1],

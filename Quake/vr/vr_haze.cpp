@@ -891,8 +891,12 @@ void draw()
 unsigned copyScene(unsigned sceneFbo, unsigned color, int samples, const int viewport[4], int x0, int y0, int x1, int y1, float copySize[2])
 {
     const Copy* made = copyPart(sceneFbo, color, samples, viewport, x0, y0, x1, y1, false);
-    copySize[0]      = static_cast<float>(made->width);
-    copySize[1]      = static_cast<float>(made->height);
+    if (!made)
+    {
+        return 0;
+    }
+    copySize[0] = static_cast<float>(made->width);
+    copySize[1] = static_cast<float>(made->height);
     return made->texture;
 }
 

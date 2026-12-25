@@ -8,6 +8,7 @@
 #include "Zancle/String/StringView.hpp"
 #include "Zancle/Vocabulary/FunctionRef.hpp"
 #include "Zancle/Vocabulary/Span.hpp"
+#include "vr_agfeet.hpp"
 #include "vr_agshot_view.hpp"
 #include "vr_audiocarve_probe.hpp"
 #include "vr_avatar.hpp"
@@ -206,6 +207,8 @@ struct Hooks
                                       float           scale,
                                       rigpose::Rigid& out)                                                   = nullptr;
     bool (*rig2DrawnBone)(int num, int b, glm::quat& rot, glm::vec3& pos, bool posedLegs)                    = nullptr;
+    void (*heldTraceEntity)(int num)                                                                         = nullptr;
+    bool (*agfeetLookOf)(int ent, agfeet::Look& out)                                                         = nullptr;
     int (*agarmsOldWays)()                                                                                   = nullptr;
     bool (*agarmsDrawnArmBone)(int num, const qmodel_s* model, const ragdoll::Rig& rig, int bone, glm::quat& rot, glm::vec3& pos) =
         nullptr;

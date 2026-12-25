@@ -1590,7 +1590,7 @@ void trace(const hands::State& s)
 namespace qvr::held
 {
 
-void traceEntity(int num)
+void traceEntityImpl(int num)
 {
     hs().traceEnt = num;
 }

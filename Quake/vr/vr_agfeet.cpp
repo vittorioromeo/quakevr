@@ -403,7 +403,9 @@ void agfeet::drawnAt(int ent, const glm::vec3 (&sole)[2], const Place& at)
     }
 }
 
-bool agfeet::lookOf(int ent, Look& out)
+namespace qvr::agfeet
+{
+bool lookOfImpl(int ent, Look& out)
 {
     for (const Stand& s : stands.get().all)
     {
@@ -415,6 +417,7 @@ bool agfeet::lookOf(int ent, Look& out)
     }
     return false;
 }
+} // namespace qvr::agfeet
 
 // vr_agfeet_info: the armed humanoids' feet solved, their steps, what a solve costs.
 static void info_f()

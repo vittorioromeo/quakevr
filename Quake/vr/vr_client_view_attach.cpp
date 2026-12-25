@@ -197,8 +197,13 @@ bool targetImpl(glm::vec3& from, glm::vec3& dir, glm::vec3& at);
 namespace held
 {
 const za::Vector<glm::vec4>& fistImpl(int hand);
+void                         traceEntityImpl(int num);
 void fistInWorldImpl(int hand, const glm::vec3& pos, const glm::vec3& angles, za::Vector<glm::vec4>& out);
 } // namespace held
+namespace agfeet
+{
+bool lookOfImpl(int ent, Look& out);
+}
 namespace selfshot
 {
 bool     headsetOwnerImpl(int seat, int entity);
@@ -374,6 +379,8 @@ void attachAll()
     h.drawnposeArmedBox          = drawnpose::armedBoxImpl;
     h.crosshairTarget            = crosshair::targetImpl;
     h.heldFist                   = held::fistImpl;
+    h.heldTraceEntity            = held::traceEntityImpl;
+    h.agfeetLookOf               = agfeet::lookOfImpl;
     h.heldFistInWorld            = held::fistInWorldImpl;
     h.selfshotHeadsetOwner       = selfshot::headsetOwnerImpl;
     h.selfshotCurrent            = selfshot::currentImpl;

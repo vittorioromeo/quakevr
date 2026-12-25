@@ -640,7 +640,23 @@ void fistInWorld(int hand, const glm::vec3& pos, const glm::vec3& angles, za::Ve
     else
         out.clear();
 }
+
+void traceEntity(int num)
+{
+    if (const auto* h = clientview::viewSink.get(); h && h->heldTraceEntity)
+        h->heldTraceEntity(num);
+}
 } // namespace held
+
+namespace agfeet
+{
+bool lookOf(int ent, Look& out)
+{
+    if (const auto* h = clientview::viewSink.get(); h && h->agfeetLookOf)
+        return h->agfeetLookOf(ent, out);
+    return false;
+}
+} // namespace agfeet
 
 namespace selfshot
 {
