@@ -204,7 +204,7 @@ struct Hooks
                                       int             side,
                                       float           scale,
                                       rigpose::Rigid& out)                                                   = nullptr;
-    bool (*rig2DrawnBone)(int num, int b, glm::quat& rot, glm::vec3& pos)                                    = nullptr;
+    bool (*rig2DrawnBone)(int num, int b, glm::quat& rot, glm::vec3& pos, bool posedLegs)                    = nullptr;
     int (*agarmsOldWays)()                                                                                   = nullptr;
     bool (*agarmsDrawnArmBone)(int num, const qmodel_s* model, const ragdoll::Rig& rig, int bone, glm::quat& rot, glm::vec3& pos) =
         nullptr;

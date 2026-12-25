@@ -228,7 +228,7 @@ bool ragdollWeaponStepImpl(int num, const qmodel_s* src, const qmodel_s* weapon,
 } // namespace hitreact
 namespace rig2
 {
-bool drawnBoneImpl(int num, int b, glm::quat& rot, glm::vec3& pos);
+bool drawnBoneImpl(int num, int b, glm::quat& rot, glm::vec3& pos, bool posedLegs);
 }
 namespace agarms
 {

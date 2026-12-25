@@ -97,6 +97,8 @@ struct Drawn
     int     studioFrame{-1};      // the Rig Studio's pose published at (drawPosed: the game's drawLive yields to it)
     za::U32 serial{0};            // its publish (drawnSerial's at it): liveKey, what liveVertices makes of it the same
     rigpose::Rigid F[maxBones];   // the bones as published (drawnBone: a ragdoll made of it starts there)
+    PosedLegs      legs;          // ... its legs before its feet were planted (keepLegs),
+    za::U32        legsOf{0};     // the publish they belong to
     za::U32        poseSerial{0}; // questopt5-10: its skin's pose serial (VR_NewPoseSerial), a new one when it changed
 };
 // questopt5-10: a publish's skin before it (publishDrawn: compared with the new one)
@@ -333,15 +335,29 @@ void drawLive(int entnum, const qmodel_t* model, const rigpose::Rigid* F, int nu
     publishDrawn(entnum, model, F, numBones, false, hidden, st);
 }
 
-bool drawnBoneImpl(int num, int b, glm::quat& rot, glm::vec3& pos)
+void keepLegs(int num, const PosedLegs& legs)
+{
+    if (Drawn* d = drawnOf(num))
+    {
+        d->legs   = legs;
+        d->legsOf = d->serial;
+    }
+}
+
+bool drawnBoneImpl(int num, int b, glm::quat& rot, glm::vec3& pos, bool posedLegs)
 {
     const Drawn* d = drawnOf(num);
     if (!d || d->frame < host_framecount - 2 || b < 0 || b >= d->bones)
     {
         return false;
     }
-    rot = d->F[b].rot;
-    pos = d->F[b].pos;
+    const rigpose::Rigid* from = &d->F[b];
+    for (int i = 0; posedLegs && d->legsOf == d->serial && i < 6; i++)
+    {
+        from = d->legs.bone[i] == b ? &d->legs.F[i] : from;
+    }
+    rot = from->rot;
+    pos = from->pos;
     return true;
 }
 

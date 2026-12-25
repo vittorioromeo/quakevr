@@ -1060,7 +1060,7 @@ auto drawnBoneOf(const CreateWork& w, int num)
     return [&w, num](int b, glm::quat& rot, glm::vec3& pos)
     {
         ragdoll::bonePose(*w.rig, w.drawnPose, b, rot, pos);
-        if (w.rig->authored && rig2::drawnBone(num, b, rot, pos))
+        if (w.rig->authored && rig2::drawnBone(num, b, rot, pos, true))
         {
             return; // (where the authored rig drew it, its arms on its weapons too: vr_rig2_game.cpp)
         }

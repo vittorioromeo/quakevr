@@ -860,8 +860,16 @@ void liveArmed(const entity_t*       e,
     // Its feet where they stand on the floor (agfeet), then a take's kneel over them.
     aglegs::Placed lp;
     const bool     kneels = aglegs::placed(num, lp) && lp.on > 0.f;
+    PosedLegs      own;
     if (steps)
     {
+        const Bones& k = bonesOf(*a);
+        for (int i = 0; i < 6; i++)
+        {
+            const Side& d = k.side[i / 3];
+            own.bone[i]   = i % 3 == 0 ? d.thigh : i % 3 == 1 ? d.shin : d.foot;
+            own.F[i]      = own.bone[i] >= 0 ? F[own.bone[i]] : own.F[i];
+        }
         feetOnRig(*a, rig, e, num, F, kneels || keyedArms);
     }
     if (kneels)
@@ -899,6 +907,10 @@ void liveArmed(const entity_t*       e,
     }
     keep(1, num, *a, F, cl.time, recorder.every, &stretches); // (vr_rig2_record armed)
     drawLive(num, rig.model, F, rig.numBones, hiddenOf(rig, pose1, pose2, blend), stretches.n > 0 ? &stretches : nullptr);
+    if (steps && !kneels)
+    {
+        keepLegs(num, own);
+    }
 }
 
 void advanceLerps()
