@@ -296,6 +296,9 @@ void R_MoveLerpStart (const entity_t *e, vec3_t origin, vec3_t angles)
 		if (d < -180) d += 360;
 		origin[i] = e->previousorigin[i] + (e->currentorigin[i] - e->previousorigin[i]) * blend;
 		angles[i] = e->previousangles[i] + d * blend;
+		// (within half a turn of 0: begun where the last one was drawn, a body turning on and on one way wound up past
+		// 360, then 720, and the next lerp, folded once, spun it nearly all the way round in a think)
+		angles[i] -= 360.f * floor ((angles[i] + 180.f) / 360.f);
 	}
 	// QVR END
 }
@@ -385,7 +388,7 @@ static void R_SetupEntityTransformOn (entity_t *e, const entity_t *id, lerpdata_
 
 	// QVR BEGIN: a stepping monster's drawn place jumping between frames, logged; riders on lifts
 	if (VR_DebugDrawnOn ()) // QVR: a stepping monster's drawn place jumping between frames, logged
-		VR_DebugDrawnMove (e, lerpdata->origin);
+		VR_DebugDrawnMove (e, lerpdata->origin, lerpdata->angles[YAW]);
 	if (VR_DebugLiftOn ()) // QVR: riders sinking into a moving lift, measured (vr_debug_lift)
 		VR_DebugLiftDrawn (e, lerpdata->origin);
 	// QVR END

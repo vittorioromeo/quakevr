@@ -6410,6 +6410,9 @@ vr_agrunt_ragfire_wrist|2|Tunables|Ragfire: Wrist|Advanced Settings > Debug > Tu
 vr_agrunt_ragfire_torso|2|Tunables|Ragfire: Torso|Advanced Settings > Debug > Tunables > Ragfire: Torso
 vr_agrunt_ragfire_lift|2|Tunables|Ragfire: Torso Turn|Advanced Settings > Debug > Tunables > Ragfire: Torso Turn
 vr_raggoals_gun_time|2|Tunables|Ragfire Goals: Gun Time|Advanced Settings > Debug > Tunables > Ragfire Goals: Gun Time
+vr_raggoals_gun_clear_up|2|Tunables|Ragfire Goals: Gun Clear Up|Advanced Settings > Debug > Tunables > Ragfire Goals: Gun Clear Up
+vr_raggoals_gun_clear_side|2|Tunables|Ragfire Goals: Gun Clear Side|Advanced Settings > Debug > Tunables > Ragfire Goals: Gun Clear Side
+vr_raggoals_gun_clear_most|2|Tunables|Ragfire Goals: Gun Clear Most|Advanced Settings > Debug > Tunables > Ragfire Goals: Gun Clear Most
 vr_raggoals_gun_lift|2|Tunables|Ragfire Goals: Gun Lift|Advanced Settings > Debug > Tunables > Ragfire Goals: Gun Lift
 vr_raggoals_torso_time|2|Tunables|Ragfire Goals: Torso Time|Advanced Settings > Debug > Tunables > Ragfire Goals: Torso Time
 vr_raggoals_torso_angle|2|Tunables|Ragfire Goals: Torso Angle|Advanced Settings > Debug > Tunables > Ragfire Goals: Torso Angle

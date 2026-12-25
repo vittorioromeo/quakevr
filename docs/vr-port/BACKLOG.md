@@ -12,8 +12,6 @@ Tests that fail on next: the kit's `NEXT_FAILS.md`. Flaky tests the runners know
 change a test's limits before the cause is known.
 
 ### In the game
-- **An armed body's yaw** sometimes spins tens of degrees a frame. Cause unknown (seen 12-25).
-- **A grunt with a revolver lying on its back** never fires it (`vr_agrunt_test` 237).
 - **The off hand on a large crate, its wrist twisted over 40 degrees**: fingers 3 to 7 cm off it, in both hands and after the
   main one lets go (`carry2h::drawnTurn`'s limit). `carry/grip_reach_test.py` with x -0.08: 2.2 cm. The rest: ROUND30 "handhold".
 - **Quest 2: black screen with sound** (beta 14, a player's logs: no shader link error, 12 storage blocks a stage). Next: a

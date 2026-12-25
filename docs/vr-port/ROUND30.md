@@ -6,6 +6,19 @@ No test logs and no worker diaries. A follow-up goes into its task's section. Ne
 
 Open work: [BACKLOG.md](BACKLOG.md). Earlier rounds: [archive/](archive/README.md); search them, don't read them through.
 
+## armyaw: ogres and armed ones no longer spin on the spot, a gunner on its back fires its revolver (agent/armyaw, 2026-12-25)
+- **Drawn spin** (`r_alias.c` `R_MoveLerpStart`): each lerp began where the last was drawn, never folded back, so a body that
+  had turned two laps one way was drawn turning almost a full lap in a think. Kept within half a turn of 0; the same in the
+  server's hit model (`vr_hitmodel.cpp`).
+- **Turned too far** (`pr_cmds.c` `PF_TurnFrom`, `edict.h`, `sv_move.c`): `ChangeYaw` turns by `yaw_speed` at each call, and
+  a blocked chase calls it for each way it tries: 40 to 160 degrees a think, there and back. Now a think turns an ogre or
+  an armed humanoid once (`VR_TurnsOnce`), to the last way asked; dogs, fiends and all others as before. Left as it was: the ogre's chainsaw swing (Quake's own random
+  turn, up to 45 a think) and the yaw set as a ragdoll gets up (drawn from the ragdoll's pose).
+- **Revolver on its back** (`vr_box3d_gunbody.cpp`, `vr_raggoals.cpp`): its barrel lay through its own hips, so each shot was
+  refused. While it does, its hand is led up and outboard (`vr_raggoals_gun_clear_up`, `_side`), further the longer it stays
+  in them (`_most`; a strong lift at once swung its aim off you, `vr_agrunt_test` 248), then slowly back.
+- Measure: `vr_debug_drawn_moves <part of a model's name>` logs turns too ("drawnturn"), drawn and sent. `vr_agcam` films downed ones too.
+
 ## reachyou: monsters that stood still on their way to you, and ad_tears' endless path searches (agent/reachyou, 2026-12-25)
 - An ogre that dropped onto your head hung there for good: it slides off (`VR_MonsterOffHead`, vr_unstick.cpp).
 - A monster at the rim of a crater, with you in it, walks in (`VR_NAV_UnevenStep`, vr_ai_props.cpp). One whose floor was

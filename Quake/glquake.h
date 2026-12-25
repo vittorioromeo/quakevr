@@ -543,7 +543,7 @@ qboolean R_CullModelForEntity (entity_t *e);
 // QVR BEGIN: drawn-move debugging and continuous move lerps (vr_stealth.cpp)
 int VR_DebugDrawnOn (void); // QVR: vr_debug_drawn_moves set: some models' drawn moves are logged (vr_stealth.cpp)
 void VR_DebugDrawnRestart (const entity_t *e, int moved); // QVR: a new move lerp starts (moved: its origin changed, not only its angles)
-void VR_DebugDrawnMove (const entity_t *e, const float *drawn); // QVR: where it is drawn this frame
+void VR_DebugDrawnMove (const entity_t *e, const float *drawn, float yaw); // QVR: where it is drawn this frame, its way
 int VR_DebugLiftOn (void); // QVR: vr_debug_lift: riders sinking into a moving lift measured (vr_stealth.cpp)
 void VR_DebugLiftDrawn (const entity_t *e, const float *drawn); // QVR: a model drawn this frame, where (a monster on a lift)
 float VR_ViewLiftRise (float rise, float frametime); // QVR: V_CalcRefdef: the part of this frame's rise a lift carried (followed at once, not smoothed as a step; vr_view_lift_follow)
