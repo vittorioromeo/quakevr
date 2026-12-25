@@ -690,6 +690,29 @@ enum class LimbDamp : za::U8 // how its parts are damped (dampLimb)
     Hanging
 };
 
+// Even a stiff piece with no bodies to wake must publish both interpolation
+// samples after a local edit. Grip queries need the new serial immediately.
+struct LimbUpdates
+{
+    za::U32 serial{0};
+    int     still{0};
+
+    constexpr void edited()
+    {
+        ++serial;
+        still = 0;
+    }
+
+    constexpr bool publish(bool awake)
+    {
+        if (!awake && still >= 2)
+            return false;
+        still = awake ? 0 : still + 1;
+        ++serial;
+        return true;
+    }
+};
+
 struct Limb
 {
     int                                num{0}; // its entity
@@ -698,11 +721,10 @@ struct Limb
     float                              scale{1.f};
     float                              born{0.f};
     za::U64                            order{0};  // (the oldest go stiff first: vr_limbs_jointed_max)
-    za::U32                            serial{0}; // its pose's: another whenever it was written
+    LimbUpdates                        updates;
     bool                               made{false}, loose{false}, asleep{false};
     LimbDamp                           damp{LimbDamp::Unset};
     bool                               stiff{false}; // over the cap: one body with every part's hull, bent as it was
-    int                                still{0};
     float                              gravity{-1.f};
     za::Array<LimbPose, maxLimbParts>  local{}; // each part in the root's space
     za::Array<float, maxLimbParts>     share{}; // ... its share of the piece's mass (its hull's of their volume)
