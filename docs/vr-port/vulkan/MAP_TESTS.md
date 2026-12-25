@@ -227,13 +227,14 @@ VK_ADD_LAYER_PATH=F:\QVR-Work\gpulight\VulkanSDK\Bin
 VK_INSTANCE_LAYERS=VK_LAYER_KHRONOS_validation
 VK_LOADER_LAYERS_DISABLE=~implicit~          # this PC has OBS, Steam, EOS, Nsight, Overwolf and RTSS layers: they change what is tested
 VK_LAYER_VALIDATE_SYNC=1                     # synchronization validation
+VK_LAYER_SYNCVAL_SHADER_ACCESSES_HEURISTIC=1 # races between shaders: without it they go unreported
 VK_LAYER_GPUAV_ENABLE=1                      # GPU-assisted: descriptor indexing, bindless bounds (slow: nightly)
 VK_LAYER_VALIDATE_BEST_PRACTICES=1           # weekly, read by eye
 VK_LAYER_REPORT_FLAGS=error,warn
 ```
 
 Pass them to a golden run: `--env VK_ADD_LAYER_PATH=... VK_INSTANCE_LAYERS=...` (run.ps1 hands the environment on). Layer 1.4.370, driver 621.47 (Vulkan 1.4.357), RTX 4090.
-GPU-AV and the warnings visibly took effect; that sync validation reports is not proven: it needs a test that omits a barrier on purpose.
+All of it was shown deliberate faults and reported them, left out barriers too; but nothing that a shader reaches through the table or by address is followed (PROBES.md, 2).
 Also there: `spirv-val`, `spirv-opt`, `glslangValidator`, `dxc`, `VkLayer_gfxreconstruct`, `_crash_diagnostic`, `_api_dump`. RenderDoc captures only, no replay (blue screens).
 
 ### 6.2 Plumbing the verdict
@@ -292,5 +293,5 @@ lavapipe is a second conformant implementation: it catches what NVIDIA forgives 
 
 * Not read: `vr_wounds_diag.cpp`, `vr_flathdr.cpp`, `vr_worldui.cpp`'s tests beyond their registration; `vr_eyecheck.cpp` after l.110; most of the 100 judging scripts (sorted by pattern only); `obs_test.py`, `mp/`.
 * Not run: anything on the Quest, on lavapipe or with the game on Vulkan (there is none yet); any timing.
-* Not proven: that `VK_LAYER_VALIDATE_SYNC` reports in this layer build; why ragdolls differ between runs; the ES profile's menu blur (6.6%): cause not traced.
+* Not proven: why ragdolls differ between runs; the ES profile's menu blur (6.6%): cause not traced.
 * `r_fastsky` is registered (gl_sky.c:61, 677) and never read: nothing to port.

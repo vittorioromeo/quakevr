@@ -188,7 +188,7 @@ The first version of the script had this fault and passed validation. Now all 25
 | Vertex attribute signedness | `ivec4 in_styles`, `in_indices`, fed GL_UNSIGNED_BYTE (r_world.c:644, iw/r_alias_meshpool.c:57, vr_envmap.cpp:769, vr_water.cpp:4686) | must match in Vulkan; the script makes them unsigned (107 stages) |
 | `flat` varyings: GL takes the last vertex, Vulkan the first | 36 names; MAP_GL_API.md section 10 looked at which differ inside a triangle | `VK_EXT_provoking_vertex` is on both devices |
 | Varyings: a location for each float | 102 of the Quest's 315 fragment stages reach past component 108, up to 120; `maxFragmentInputComponents` is 112 there, 4 of them for built-ins | share locations by `component =`; none has more than 52 (PROBES.md, 5.4) |
-| Texture table index | flat, one per draw, 7 forms | plain indexing is enough if each sub-draw of a multi-draw is its own invocation group [spec]; else `--nonuniform` |
+| Texture table index | flat, one per draw, 7 forms | plain indexing is enough for an index that is the same in a draw, in multi-draws too (measured: PROBES.md, 6) |
 | Storage writes in a vertex shader | `MotionCurBuffer`, 21 stages | `vertexPipelineStoresAndAtomics`: both have it |
 | Adreno work-arounds in the ES text | struct copies vr_glsafe.cpp:1198, centroid :1260, RetroBegin :844-848 | the Vulkan compiler is another one: check each again, neither keep nor drop blindly |
 | Equal-depth pre-pass | `invariant gl_Position` gl_shaders.h:705, 1951 | kept in the SPIR-V; pre-pass and main pass must also take the same specialization values |
@@ -301,7 +301,7 @@ Debug names removed but not optimised, all 1100 are 91.3 MB (28.9 deflated).
 | Goes | Why |
 |---|---|
 | The ES text and all its rewriting (vr_glsafe.cpp:983-1340) | one Vulkan GLSL for all; `mediump` (QVR_MP) for the Quest as a choice of its own, not a shared bit |
-| The no-bindless form, the ES texture arrays and their merge (iw/r_world_arrays.c) | descriptor indexing on the Quest 3 (CAPS.md) |
+| The no-bindless form | descriptor indexing on the Quest 3 (CAPS.md). The texture arrays and their merge (iw/r_world_arrays.c) stay until the replayed frames show something faster (PROBES.md, 4.7) |
 | Texel buffer forms (vr_gltexels.cpp) | storage blocks are not scarce |
 | Multiview twins linked apart | still a module each: `gl_ViewIndex` needs the MultiView capability, and a pipeline is tied to its view mask |
 | Program binary cache (vr_program_cache.cpp) | `VkPipelineCache`, `VK_KHR_pipeline_binary` |

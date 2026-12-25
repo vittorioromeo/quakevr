@@ -382,7 +382,7 @@ Tests that name GL (23 files, 88 matches under `Misc/quakevr`), the ones to re-t
 | 2 | Release and `xrEndFrame` only after the submit; the queue is shared with the runtime | One submit per frame before the releases; mirror after `xrEndFrame`; one queue lock |
 | 3 | Gamma-encoded colours into sRGB images | UNORM view of a mutable sRGB image; format list; test on every runtime; fall back to the UNORM format |
 | 4 | Lower-left origin everywhere | Negative viewport height everywhere, images stored as GL stored them or not: one decision for eyes, window, shadow maps, screenshots, `imageRect`, HDR flip, loading panel rows. Note by the critic: a negative viewport cannot keep images "as GL stored them": it mirrors every target's rows. That is way B of MAP_GL_API.md section 4, which recommends way A (positive viewport, same rows as GL, one flip at the end); the exception and the proposed single rule: MAP_GAPS.md 1.3 |
-| 5 | Quest foveation by density map | Map on every eye pass; settle subsampled or not first, on the device |
+| 5 | Quest foveation by density map | Map on the pass of both eyes, plain images: subsampled ones gain 1 % (PROBES.md, 4.3) |
 | 6 | HDR/Reflex/DLSS/DLSS-G live on a GL interop | HDR and Reflex by Vulkan extensions; DLSS by NGX's Vulkan entry points; DLSS-G last |
 | 7 | Vsync intervals 2-4, adaptive, and the mirror | FIFO / FIFO_RELAXED / IMMEDIATE + own pacing; acquire with timeout 0 in VR |
 | 8 | Panels presented in the middle of loads; reading the presented image | Own composed image; a small "submit now" path |
