@@ -20,7 +20,7 @@ while [ $# -gt 0 ]; do
 done
 KIT=C:/OHWorkspace/qvr-kit
 HERE=$(dirname "$0")
-SHOTS=$KIT/bases/$AGENT/qbase/quakevr/screenshots
+SHOTS=$KIT/bases/$AGENT/qbase${QVR_LANE:+.lane$QVR_LANE}/quakevr/screenshots
 # (Between the two runs a bolt's own model and particles differ: 1300 blue pixels at most, next's flat frames; the arcs from 3000.)
 MIN_BLUE=${MIN_BLUE:-2000}
 mkdir -p "$OUT"

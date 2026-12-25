@@ -12,7 +12,7 @@ AGENT=${1:-quest}
 source "$(dirname "$0")/qvrtest.sh"
 QT_NAME=geomodbatch
 S=$TREE/scratch/geomodbatch; mkdir -p "$S/on" "$S/off"
-GAME=$KIT/bases/$AGENT/qbase/quakevr
+GAME=$KIT/bases/$AGENT/qbase${QVR_LANE:+.lane$QVR_LANE}/quakevr
 : > "$S/on/eye.png"; : > "$S/off/eye.png" # (this run's, not an earlier one's: emptied until copied)
 started="$S/started"; touch "$started"
 SCRIPT="sv_random_seed 7; vr_particle_seed 7; vr_taa 0; vr_geomod 1; map e1m1; wait15; god; notarget; vr_geomodx_test find; vr_geomodx_test capfill 30; wait600; vr_geomodx_test view 0; wait30; vr_world_texarrays_report; vr_eyeshot 1; wait3; vr_world_texarrays 0; wait3; vr_world_texarrays_report; vr_eyeshot 1; wait3; echo geomodbatch run done; toggleconsole; quit"

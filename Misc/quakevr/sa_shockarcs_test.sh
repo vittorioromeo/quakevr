@@ -27,7 +27,7 @@ while [ $# -gt 0 ]; do
 done
 KIT=C:/OHWorkspace/qvr-kit
 HERE=$(dirname "$0")
-SHOTS=$KIT/bases/$AGENT/qbase/quakevr/screenshots
+SHOTS=$KIT/bases/$AGENT/qbase${QVR_LANE:+.lane$QVR_LANE}/quakevr/screenshots
 MIN_BLUE=${MIN_BLUE:-150}
 MIN_SHOTS=${MIN_SHOTS:-3}
 mkdir -p "$OUT"

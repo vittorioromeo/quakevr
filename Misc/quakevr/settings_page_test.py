@@ -25,6 +25,8 @@ import time
 
 import qvrtest  # noqa: E402  (the tests' library: Misc/quakevr/qvrtest.py)
 
+os.environ.pop("QVR_LANE", None)  # (never in a lane: run.ps1 puts a lane's ironwail.cfg back before every run, and games 2
+# and 3 read the config the game before them saved)
 AGENT = sys.argv[1] if len(sys.argv) > 1 else "instset"
 TREE = qvrtest.tree(AGENT)
 SCRATCH = os.path.join(TREE, "scratch", "settings_page_%d" % int(time.time()))

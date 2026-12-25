@@ -7,4 +7,4 @@
 AGENT=${1:?agent}
 KIT=${KIT:-C:/OHWorkspace/qvr-kit}
 bash $KIT/run.sh $AGENT -Script "map e1m1; menu_vr pouchtest; toggleconsole; quit" -QuitOn "^menu_pouch_test: [0-9]+ passed" \
-    -Timeout 180 -Filter "^menu_pouch_test|rror|CRASH" 2>&1 | grep -v "^$" | tee /dev/stderr | grep -q "^menu_pouch_test: [1-9][0-9]* passed, 0 failed"
+    -Timeout 180 -Filter "^menu_pouch_test|rror|CRASH" 2>&1 | grep -v "^$" | tee >(cat >&2) | grep -q "^menu_pouch_test: [1-9][0-9]* passed, 0 failed"

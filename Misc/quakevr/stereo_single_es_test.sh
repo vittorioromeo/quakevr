@@ -17,7 +17,7 @@
 AGENT=${1:-quest}
 source "$(dirname "$0")/qvrtest.sh"
 S=$TREE/scratch/stereo_single_es; mkdir -p "$S"
-GAME=$KIT/bases/$AGENT/qbase/quakevr
+GAME=$KIT/bases/$AGENT/qbase${QVR_LANE:+.lane$QVR_LANE}/quakevr
 SHOT="vr_eyeshot 1; wait3"
 GRUNTS="vr_physics_spawn monster_army 56 -30;vr_physics_spawn monster_army 56 30;vr_physics_spawn monster_army 64 0;vr_physics_spawn monster_army 80 -55"
 # (600 paused frames: what the pause still changes settled; then single-pass on, its twins compiled in the driver's

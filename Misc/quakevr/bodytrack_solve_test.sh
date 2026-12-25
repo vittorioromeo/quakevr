@@ -18,7 +18,7 @@ S="$S;vr_bodycal_shoulders_out -0.018;vr_bodycal_shoulder_rise 28.8;vr_bodycal_s
 S="$S;vr_bodytrack_replay scenarios/bodytrack/take.csv;wait30;vr_bodytrack_dump 999 $OUT;wait250"
 S="$S;vr_bodytrack_dump 0;vr_bodytrack_replay \"\";toggleconsole;quit"
 bash "$KIT/run.sh" "$AGENT" -Filter "vr_bodytrack|rror" -Timeout 120 -Script "$S" | tr -d '\r' | grep -E "can't|rror|not a"
-DUMP="C:/OHWorkspace/qvr-kit/bases/$AGENT/qbase/quakevr/$OUT"
+DUMP="C:/OHWorkspace/qvr-kit/bases/$AGENT/qbase${QVR_LANE:+.lane$QVR_LANE}/quakevr/$OUT"
 if [ "$2" = "--update" ]; then
     python "$TREE/Misc/quakevr/bodytrack_solve_check.py" ref "$DUMP" "$DIR/solve_ref.csv" 240
     echo "bodytrack_solve: reference written"

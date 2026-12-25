@@ -6,4 +6,4 @@
 AGENT=${1:?agent}
 KIT=${KIT:-C:/OHWorkspace/qvr-kit}
 bash $KIT/run.sh $AGENT -Script "menu_vr doomtest; toggleconsole; quit" -QuitOn "^menu_doom_test: [0-9]+ passed" \
-    -Timeout 120 -Filter "^menu_doom_test|rror|CRASH" 2>&1 | grep -v "^$" | tee /dev/stderr | grep -q "^menu_doom_test: [1-9][0-9]* passed, 0 failed"
+    -Timeout 120 -Filter "^menu_doom_test|rror|CRASH" 2>&1 | grep -v "^$" | tee >(cat >&2) | grep -q "^menu_doom_test: [1-9][0-9]* passed, 0 failed"

@@ -28,7 +28,7 @@ grep -a -E "ENGINE|TIMEOUT|timed out" <<<"$log" | cut -c1-160
 check $(grep -q "vrarms: shots done" <<<"$log" && echo 1 || echo 0) "the run reached its end"
 check $(grep -q "Body: the measured shoulders (vr_bodycal_shoulders_back 10," <<<"$log" && echo 1 || echo 0) \
 	"his shoulders_back 10 warned about in the console"
-EYES="$KIT/bases/$AGENT/qbase/quakevr/eyeshots"
+EYES="$KIT/bases/$AGENT/qbase${QVR_LANE:+.lane$QVR_LANE}/quakevr/eyeshots"
 res=$(python "$HERE/vrarms_check.py" "$EYES")
 echo "$res" | grep -a -v ": PASS \|: FAIL "
 while IFS= read -r line; do

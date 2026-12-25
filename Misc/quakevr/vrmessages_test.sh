@@ -18,4 +18,4 @@ CLEAN="vr_window_view 0;$WRIST;vr_recording_clean 1;wait300;$SHOT;vr_message_tes
 OUT=$(bash $KIT/run.sh $AGENT -Clean -Timeout 300 -Filter "Wrote eyeshots|ENGINE|exit=|TIMEOUT" \
     -Script "vr_particle_seed 7;sv_random_seed 7;map start;wait15;god;vr_messages_hologram_time 1;$(phase 0);$(phase 2);$CLEAN;wait5;toggleconsole;quit" 2>&1)
 echo "$OUT" | grep -E "ENGINE|TIMEOUT|exit=[1-9]"
-python "$(dirname "$0")/vrmessages_check.py" "$KIT/bases/$AGENT/qbase/quakevr/eyeshots"
+python "$(dirname "$0")/vrmessages_check.py" "$KIT/bases/$AGENT/qbase${QVR_LANE:+.lane$QVR_LANE}/quakevr/eyeshots"

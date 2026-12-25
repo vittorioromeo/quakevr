@@ -9,7 +9,7 @@
 AGENT=${1:-limbpfx}; KIT=${KIT:-C:/OHWorkspace/qvr-kit}
 source "$(dirname "$0")/qvrtest.sh"
 S=$TREE/scratch; mkdir -p "$S"
-SHOTS=$KIT/bases/$AGENT/qbase/quakevr/screenshots
+SHOTS=$KIT/bases/$AGENT/qbase${QVR_LANE:+.lane$QVR_LANE}/quakevr/screenshots
 shot() {
     bash $KIT/run.sh $AGENT -Clean -ExtraArgs "-flatscreenmode" -Timeout 200 -Filter "vr_water_blood_spray|rror" \
         -Script "map vrfiringrange; wait60; god; notarget; vr_particle_seed 7; vr_particle_halfres_force 1; vr_flat_taa $1; wait30; screenshot; vr_water_blood_spray 24 400; wait22; screenshot; toggleconsole; quit" \

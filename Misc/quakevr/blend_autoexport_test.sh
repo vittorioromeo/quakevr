@@ -15,7 +15,7 @@ AGENT=$1
 source "$(dirname "$0")/qvrtest.sh"
 TREE=C:/OHWorkspace/qvr-agents/$AGENT
 BLENDER=${BLENDER:-"C:/Program Files/Blender Foundation/Blender 5.2/blender.exe"}
-LOG=${QVR_LOG:-$KIT/bases/$AGENT/qbase/qconsole.log}
+LOG=${QVR_LOG:-$KIT/bases/$AGENT/qbase${QVR_LANE:+.lane$QVR_LANE}/qconsole.log}
 T=$TREE/scratch/ba_autoexport
 # BA_MODEL=<model> (default v_shot): another source .blend, one the game loads on e1m1 (soldier: its export writes
 # vrgrunt.mdl too).

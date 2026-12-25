@@ -4,6 +4,8 @@ gles_render_test.sh collects them in each folder: eye.png (the left eye), envmap
 reflections' cube), imagehash.txt (every loaded texture as the GPU holds it, the PBR companions among them).
 Prints one line each (numbers only; the shell test judges them):
   eye <mean abs diff per channel> <share of pixels moved by more than 60 of 765> <pc mean> <es mean>
+  eyelit <share of the pc picture's pixels brighter than 8 of 255> <the es one's>: whether a picture was drawn at all (a dark
+    map's mean is near a black picture's, its lit share is not)
   envmap <mean abs diff> <share moved> <pc mean> <es mean>
   imagehash <textures> <differing> (the sorted lines compared; -1 -1 when a file is missing)
 A missing image prints -1 for its numbers. Standard library only (pixdiff_ab.read_png)."""
@@ -38,6 +40,14 @@ def compare(a, b):
     return f"{total / (n * 3):.3f} {moved / n:.4f} {sum(pa) / (n * 3):.1f} {sum(pb) / (n * 3):.1f}"
 
 
+def lit(path):
+    """The share of a picture's pixels brighter than 8 of 255 (a missing one: -1)."""
+    if not os.path.exists(path):
+        return -1.0
+    w, h, px = read_png(path)
+    return sum(px[p] + px[p + 1] + px[p + 2] > 24 for p in range(0, w * h * 3, 3)) / (w * h)
+
+
 def image(reader, a, b):
     if not (os.path.exists(a) and os.path.exists(b)):
         return "-1 -1 -1 -1"
@@ -47,6 +57,7 @@ def image(reader, a, b):
 def main():
     pc, es = sys.argv[1], sys.argv[2]
     print("eye", image(read_png, os.path.join(pc, "eye.png"), os.path.join(es, "eye.png")))
+    print("eyelit %.3f %.3f" % (lit(os.path.join(pc, "eye.png")), lit(os.path.join(es, "eye.png"))))
     # (the eyes' sizes, and the pixels differing at all: an exact comparison; -1 when either is missing)
     ea, eb = os.path.join(pc, "eye.png"), os.path.join(es, "eye.png")
     if os.path.exists(ea) and os.path.exists(eb):

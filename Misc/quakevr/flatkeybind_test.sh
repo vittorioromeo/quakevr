@@ -28,6 +28,7 @@
 AGENT=${1:?agent}
 source "$(dirname "$0")/qvrtest.sh"
 S=$TREE/scratch/flatkeybind; mkdir -p "$S"
+GAME=$KIT/bases/$AGENT/qbase${QVR_LANE:+.lane$QVR_LANE}/quakevr # (the game's own folder: a lane writes and reads its own)
 N=19 # Locomotion (vr_menu_table.inc)
 FILTER='^("vr_flat_key|"vr_gear_lights"|flatplay: |flatgrab: |flatkeybind|menu_keys)'
 PRE="map e1m1; wait40; developer 1; vr_flatplay_debug 1; god; notarget; impulse 152; wait10"
@@ -82,10 +83,10 @@ check $(awk '/flatkeybind: press r/{a=1; next} /flatkeybind: pressed/{exit} a &&
 check $(awk '/flatkeybind: esc2/{a=1; next} a{print; exit}' "$L" | grep -q '"vr_flat_key_pull" is "h BBUTTON_ALT"' && echo 1 || echo 0) "second: Escape on a waiting second slot leaves Grab / pull as it was (h)"
 check $(awk '/flatkeybind: clear2/{a=1; next} a{print; exit}' "$L" | grep -q '"vr_flat_key_reload" is "r XBUTTON"' && echo 1 || echo 0) "second: Backspace on the second slot clears it alone (\"r\")"
 check $(awk '/flatkeybind: clear1/{a=1; next} a{print; exit}' "$L" | grep -q '"vr_flat_key_crouch" is "CTRL BBUTTON"' && echo 1 || echo 0) "second: Backspace on the first slot clears it, the second moves up (\"CTRL\")"
-check $(grep -q '^vr_flat_key_reload "r t XBUTTON"' "$TREE/quakevr/flatkeys2_test.cfg" 2>/dev/null && echo 1 || echo 0) "second: the config written keeps both keys (vr_flat_key_reload \"r t\")"
+check $(grep -q '^vr_flat_key_reload "r t XBUTTON"' "$GAME/flatkeys2_test.cfg" 2>/dev/null && echo 1 || echo 0) "second: the config written keeps both keys (vr_flat_key_reload \"r t\")"
 
 # Run 3: a restart (a fresh game reads the written config), and an older config (with retired vr_flat_key_drop).
-printf 'vr_cfg_version "224"\nvr_flat_key_drop "k"\nvr_flat_key_swap "u"\n' > "$TREE/quakevr/flatkeys2_old.cfg"
+printf 'vr_cfg_version "224"\nvr_flat_key_drop "k"\nvr_flat_key_swap "u"\n' > "$GAME/flatkeys2_old.cfg"
 F3='^("vr_flat_key|flatkeybind|flatreload: |Unknown command)'
 OLD="wait30; exec flatkeys2_old.cfg; vr_migrate_config; echo flatkeybind: old; vr_flat_key_ammo; vr_flat_key_throw; vr_flat_key_pull; vr_flat_key_crouch; vr_flat_key_swap"
 RS="exec flatkeys2_test.cfg; echo flatkeybind: restart; vr_flat_key_reload; map e1m1; wait40; vr_flat_reload_debug 1; vr_mock_key t down; wait4; vr_mock_key t up; wait4"

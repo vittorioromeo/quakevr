@@ -85,7 +85,7 @@ done
 if [ -n "$EYES" ]; then
     # One sheet (the kit's scratch: env_sheet.png): a row per case and monster (EYECASES), its frames 0.1, 0.4, 0.8,
     # 1.4, 2.2 and 4 s after the kill, seen from his side (OVERLAY=1: vr_ragdoll_active_debug's lines over him).
-    SHOTS="$KIT/bases/$AGENT/qbase/quakevr/screenshots"
+    SHOTS="$KIT/bases/$AGENT/qbase${QVR_LANE:+.lane$QVR_LANE}/quakevr/screenshots"
     ROWS=""
     for c in ${EYECASES:-wall along ledge crate}; do
         for m in $MONS; do

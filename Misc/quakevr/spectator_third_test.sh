@@ -64,7 +64,7 @@ check $(grep -q "rror" "$S/run.log" && echo 0 || echo 1) "no errors"
 # The eyes' pictures (the menus, the left eye), cropped to the menu's lower part.
 EYES=$(grep -oE 'eyeshots/[A-Za-z0-9_]+_L\.png' "$S/run.log" | tr '\n' ' ')
 py -3 -c "import sys; from PIL import Image
-base = 'C:/OHWorkspace/qvr-kit/bases/$AGENT/qbase/quakevr/'
+base = 'C:/OHWorkspace/qvr-kit/bases/$AGENT/qbase${QVR_LANE:+.lane$QVR_LANE}/quakevr/'
 for src, dst in zip(sys.argv[1].split(), ('eye_main.png', 'eye_recording.png')):
     Image.open(base + src).crop((0, 400, 1024, 800)).resize((768, 300)).save('$S/' + dst)" "$EYES" 2>/dev/null
 verdict

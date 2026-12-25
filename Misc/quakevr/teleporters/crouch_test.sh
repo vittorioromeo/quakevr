@@ -15,7 +15,7 @@
 #              it no damage, standing damage; crouched in the open damage (the aim lower: aim, units over his feet)
 AGENT=${1:?agent}
 KIT=C:/OHWorkspace/qvr-kit
-LOG=$KIT/bases/$AGENT/qbase/qconsole.log
+LOG=$KIT/bases/$AGENT/qbase${QVR_LANE:+.lane$QVR_LANE}/qconsole.log
 STAND="vr_mock_hand head"; HALF="vr_mock_hand head 0 1.3 0"; LOW="vr_mock_hand head 0 1.0 0"
 walk() { echo -n "echo CASE $1;$2;wait5;setpos $3;wait5;noclip 0;wait5;vr_mock_stick off 0 1;wait${4:-120};vr_mock_stick off 0 0;wait5;vr_crouch_status;"; }
 S="developer 1;map vrteleporters;wait60;god;notarget;"

@@ -7,8 +7,9 @@
 # Scale changes (0.5, 1), after dynamic resolution steps (vr_dynres 2 with vr_dynres_test_load: a step down, then the load
 # gone; each step logged, vr_dynres_log 1, and at least one checked to have happened) and after VR stopped and started
 # again. Prints `taa_attach: PASS|FAIL <what>` per check and the verdict `taa_attach: N passed, M failed`.
-# Linux (the game run directly, hidden, as resets_test.sh): QVR_ENGINE the game (default build/ironwail), QUAKE_DIR
-# Quake's data (default Steam's).
+# taa_attach_test.sh <agent> on Windows (the kit's run.sh). Linux (the game run directly, hidden, as resets_test.sh):
+# QVR_ENGINE the game (default build/ironwail), QUAKE_DIR Quake's data (default Steam's).
+AGENT=${1:-}
 TREE=${TREE:-$(cd "$(dirname "$0")/../.." && pwd)}
 QT_NAME=taa_attach
 source "$TREE/Misc/quakevr/qvrtest.sh"
@@ -21,6 +22,10 @@ mkdir -p "$OUT"
 game() {
     local tag="$1" script="$2" expanded="" c i
     shift 2
+    if [ ! -x "$ENGINE" ] && [ -f "$KIT/run.sh" ]; then # (Windows: the kit's run of the agent's build)
+        bash "$KIT/run.sh" "$AGENT" -Draw -ExtraArgs "-loopbackonly $*" -Timeout 300 -Filter "." -Script "$script" 2>&1 | tr -d '\r' > "$OUT/$tag.log"
+        return
+    fi
     IFS=';' read -ra parts <<<"$script"
     for c in "${parts[@]}"; do
         if [[ "$c" =~ ^wait([0-9]+)$ ]]; then

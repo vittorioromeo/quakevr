@@ -59,4 +59,4 @@ vr_worldui_add; wait20; vr_worldui_point 0 0.5 0.5; wait6; echo flatxhair_test: 
 tune_reset; echo flatxhair_test: end"
 bash $KIT/run.sh $AGENT -ExtraArgs "-flatscreenmode" -Clean -Out "$S/flatxhair_strip.png" -QuitOn "flatxhair_test: end" -Timeout 180 \
     -Filter "^flatxhair" -Script "$SCRIPT; toggleconsole; quit" > "$LOG" 2>&1
-python "$WT/Misc/quakevr/flatxhair_check.py" "$LOG" "$KIT/bases/$AGENT/qbase/quakevr/screenshots"
+python "$WT/Misc/quakevr/flatxhair_check.py" "$LOG" "$KIT/bases/$AGENT/qbase${QVR_LANE:+.lane$QVR_LANE}/quakevr/screenshots"

@@ -21,7 +21,7 @@
 AGENT=${1:-quest}
 source "$(dirname "$0")/qvrtest.sh"
 S=$TREE/scratch/gles_render; mkdir -p "$S/pc" "$S/es" "$S/esw" "$S/esnoext"
-GAME=$KIT/bases/$AGENT/qbase/quakevr
+GAME=$KIT/bases/$AGENT/qbase${QVR_LANE:+.lane$QVR_LANE}/quakevr
 BASE="sv_random_seed 7; vr_particle_seed 7; vr_taa 1; map e1m1; wait120; vr_eyeshot 1; wait3; vr_envmap_dump; imagehash; vr_gles_report; vr_world_texarrays_report; toggleconsole; quit"
 SCRIPT=$BASE
 FILTER="Wrote|imagehash|shader errors|need|GLES compat|rror|world arrays|texarrays"
@@ -85,8 +85,14 @@ grep "^eye" "$S/check_subimage.txt"
 read -r _ sbDiff sbMoved sbA sbB < <(grep "^eye " "$S/check_subimage.txt")
 read -r _ sbW sbH _ _ sbExact < <(grep "^eyesize " "$S/check_subimage.txt")
 read -r _ pcW pcH _ _ _ < <(grep "^eyesize " "$S/check_subimage_pc.txt")
+# drew <a check file> <what>: both pictures are drawn (a tenth of the pixels or more lit; e1m1's start: 0.23 to 0.33)
+drew() {
+    local a b
+    read -r _ a b < <(grep "^eyelit " "$1")
+    check $(awk -v a="${a:-0}" -v b="${b:-0}" 'BEGIN{exit !(a > 0.1 && b > 0.1)}' && echo 1 || echo 0) "$2 (lit shares ${a:-?}, ${b:-?}, over 0.1)"
+}
 lt() { awk -v a="$1" -v b="$2" 'BEGIN{exit !(a != "" && a >= 0 && a < b)}' && echo 1 || echo 0; }
-check $(awk -v a="$eyePc" -v b="$eyeEs" 'BEGIN{exit !(a > 8 && b > 8)}' && echo 1 || echo 0) "both runs drew the eye (means ${eyePc:-?}, ${eyeEs:-?})"
+drew "$S/check.txt" "both runs drew the eye"
 check $([ "$esErrors" = "0 shader errors" ] && echo 1 || echo 0) "ES compiled every program (${esErrors:-no report})"
 check $([ "$esOff" = "0" ] && echo 1 || echo 0) "ES turned no feature off for a missing extension ($esOff lines)"
 check $(lt "$eyeMoved" 0.02) "eye: ${eyeMoved:-?} of the pixels moved (under 0.02)"
@@ -95,16 +101,16 @@ check $(lt "$envMoved" 0.02) "envmap: ${envMoved:-?} of the texels moved (under 
 check $(lt "$envDiff" 3) "envmap: ${envDiff:-?} mean difference per channel (under 3)"
 check $([ "${texDiff:--1}" = "0" ] && [ "${texN:-0}" -gt 100 ] && echo 1 || echo 0) "textures: ${texDiff:-?} of ${texN:-?} differ (none)"
 check $([ "${nxOn:-0}" -gt 0 ] && [ "$nxErrors" = "0 shader errors" ] && echo 1 || echo 0) "-glesnoext: on, every program compiled (${nxErrors:-no report})"
-check $(awk -v a="$nxA" -v b="$nxB" 'BEGIN{exit !(a > 8 && b > 8)}' && echo 1 || echo 0) "-glesnoext: both drew (means ${nxA:-?}, ${nxB:-?})"
+drew "$S/check_noext.txt" "-glesnoext: both drew"
 check $(lt "$nxMoved" 0.0001) "-glesnoext: eye ${nxMoved:-?} of the pixels moved (under 0.0001)"
 check $(lt "$nxDiff" 0.1) "-glesnoext: eye ${nxDiff:-?} mean difference per channel (under 0.1)"
 check $([ "${arMany:-0}" -gt 0 ] && [ "${arCalls:-0}" -ge 50 ] && [ "${arBound:-99}" -le 10 ] && echo 1 || echo 0) "arrays: ES drew ${arCalls:-?} calls as ${arMany:-?} draws (${arAlone:-?} alone, ${arBound:-?} on the bound path; ${arSets:-no report})"
 check $(echo "$arOffDraws" | grep -q "0 draws of many, 0 calls in them, 0 alone" && echo 1 || echo 0) "arrays off: none drawn from them (${arOffDraws:-no report})"
-check $(awk -v a="$arA" -v b="$arB" 'BEGIN{exit !(a > 8 && b > 8)}' && echo 1 || echo 0) "arrays: both drew (means ${arA:-?}, ${arB:-?})"
+drew "$S/check_arrays.txt" "arrays: both drew"
 check $(lt "$arMoved" 0.0001) "arrays: eye ${arMoved:-?} of the pixels moved against a draw a texture (under 0.0001)"
 check $(lt "$arDiff" 0.1) "arrays: eye ${arDiff:-?} mean difference per channel (under 0.1)"
 check $([ "${arTexDiff:--1}" = "0" ] && echo 1 || echo 0) "arrays: textures ${arTexDiff:-?} of ${arTexN:-?} differ (none)"
-check $(awk -v a="$sbA" -v b="$sbB" 'BEGIN{exit !(a > 8 && b > 8)}' && echo 1 || echo 0) "sub-image: both drew (means ${sbA:-?}, ${sbB:-?})"
+drew "$S/check_subimage.txt" "sub-image: both drew"
 check $([ "${sbExact:--1}" = "0" ] && echo 1 || echo 0) "sub-image: the eye's part (${sbW:-?} x ${sbH:-?}) identical to the resample target's (${sbExact:-?} pixels differ)"
 check $([ "${pcW:-0}" -gt "${sbW:-0}" ] && [ "${pcH:-0}" -gt "${sbH:-0}" ] && echo 1 || echo 0) "sub-image: the PC fills its image (${pcW:-?} x ${pcH:-?}, the ES part ${sbW:-?} x ${sbH:-?})"
 verdict; exit $fail

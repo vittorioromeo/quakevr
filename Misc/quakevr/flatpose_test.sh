@@ -200,7 +200,7 @@ check $(awk -v o="${coff:-0}" -v p="${con:-1}" 'BEGIN { exit !(o > 3) }' && echo
 log=$HERE/scratch/pose_near.log
 CLOSE="tune vr_flat_ads_relief 3; tune vr_flat_aim_fov 40; tune vr_flat_aim_time 0.15; tune vr_flat_cam_fwd 3.5; tune vr_flat_cam_up 3.5; tune vr_flat_bob 0"
 tb_run_sh -Low -Clean -ExtraArgs "-flatscreenmode" -Script "$P; wait60; $CLOSE; vr_flat_aim 1; wait40; vr_flatplay_status; screenshot; wait2; screenshot; vr_nearclip 4; vr_nearclip_held 0; wait2; screenshot; toggleconsole; quit" -Full -Filter "near plane" > "$log" 2>&1
-SHOTS="$KIT/bases/$AGENT/qbase/quakevr/screenshots"
+SHOTS="$KIT/bases/$AGENT/qbase${QVR_LANE:+.lane$QVR_LANE}/quakevr/screenshots"
 mapfile -t near < <(ls -tr "$SHOTS"/*.png | tail -3)
 mad() { python "$HERE/pixdiff_ab.py" "$1" "$2" | grep -a -o "per channel [0-9.]*" | awk '{ print $3 }'; }
 same=$(mad "${near[0]}" "${near[1]}"); cut=$(mad "${near[0]}" "${near[2]}")

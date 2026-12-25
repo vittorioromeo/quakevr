@@ -18,7 +18,7 @@ AGENT=${1:?worker name}
 K=C:/OHWorkspace/qvr-kit
 TREE=C:/OHWorkspace/qvr-agents/$AGENT
 OUT=$TREE/scratch/permdecal_test.log
-SHOTS=$TREE/quakevr/screenshots
+SHOTS=$K/bases/$AGENT/qbase${QVR_LANE:+.lane$QVR_LANE}/quakevr/screenshots
 fail() { printf 'permdecal FAIL: %s (%s)\n' "$1" "$OUT"; exit 1; }
 
 # 1. Cap, brush entities, saves.

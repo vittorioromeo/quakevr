@@ -87,6 +87,7 @@ struct Test
     bool       slide{true};
     bool       old{false};   // `old`: vr_grass_slide_width 0 for the run (the slide's crush before grassslide)
     za::String savedWidth{}; // ("" at its default)
+    float      runWas{-1.f}; // cl_alwaysrun before it (-1: not changed): a walk's 200 u/s is under vr_flat_slide_min
     glm::vec3  start{0.f};
     float      yaw{0.f};
     glm::vec2  dir{1.f, 0.f};
@@ -201,6 +202,10 @@ void next(const int phase)
 void finish()
 {
     Cbuf_InsertText("-forward\n-flatcrouch\n");
+    if (test.runWas >= 0.f)
+    {
+        Cvar_SetValueQuick(&cl_alwaysrun, test.runWas);
+    }
     const auto share = [](const int n, const int of)
     { return of > 0 ? static_cast<float>(n) / static_cast<float>(of) : 0.f; };
     Con_Printf("%s: lane %.0f u at yaw %.0f from %.0f %.0f %.0f (feet); slid %.0f..%.0f u; %s\n",
@@ -271,9 +276,10 @@ void testCmd_f()
         testkit::verdict(NAME, 0, 1);
         return;
     }
-    test       = Test{};
-    test.slide = !(Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "noslide"));
-    test.old   = Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "old");
+    const float runWas = test.phase != 0 && test.runWas >= 0.f ? test.runWas : cl_alwaysrun.value;
+    test               = Test{};
+    test.slide         = !(Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "noslide"));
+    test.old           = Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "old");
 #ifndef QVR_RELEASE
     if (test.old) // (his own value put back as it ends)
     {
@@ -282,7 +288,9 @@ void testCmd_f()
         tunableSet(id, "0");
     }
 #endif
-    test.phase = 1;
+    test.phase  = 1;
+    test.runWas = runWas;
+    Cvar_SetValueQuick(&cl_alwaysrun, 1.f);
     Cbuf_InsertText("-forward\n-flatcrouch\nvr_grass_goto land\n");
 }
 

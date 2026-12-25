@@ -72,7 +72,7 @@ for c in $CASES; do
     esac
 done
 if [ -n "$EYES" ]; then
-    SHOTS="$KIT/bases/$AGENT/qbase/quakevr/screenshots"
+    SHOTS="$KIT/bases/$AGENT/qbase${QVR_LANE:+.lane$QVR_LANE}/quakevr/screenshots"
     for m in $MONS; do
         for a in 1 0; do
             S="sv_random_seed ${SEED:-7};map vrfiringrange;wait30;god;notarget;vr_ragdoll_active $a;vr_kill_push ${KP:-1};vr_ragdoll_active_seed ${SEED:-0};vr_test_spawn $m;vr_test_spawn_dist ${DIST:-110}"

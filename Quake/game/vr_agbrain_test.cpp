@@ -609,7 +609,8 @@ void VR_AGShots_Frame ()
 	qc::VR_AGT_Remove (g);
 	G->vr_agt_grunt = G->world;
 	sm.phase = 0;
-	if (sm.tries >= Rounds (16))
+	// (none disarmed yet: up to three times the tries before it counts as "never", 16 miss a rare one in 1 of 80 cells)
+	if (sm.tries >= Rounds (16) && (sm.disarmed > 0.0f || sm.wid >= kSwung || sm.tries >= 3 * Rounds (16)))
 		MeetNext (G);
 }
 } // namespace qc

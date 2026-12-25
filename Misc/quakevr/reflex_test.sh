@@ -14,7 +14,7 @@ one() { # <script> [run.sh options]
     local script=$1
     shift
     bash $KIT/run.sh $AGENT -ExtraArgs "-flatscreenmode" "$@" -Script "$script" -QuitOn "^reflex_test: [0-9]+ passed" \
-        -Timeout 120 -Filter "^reflex|^d3dbridge|rror|CRASH" 2>&1 | grep -v "^$" | tee /dev/stderr \
+        -Timeout 120 -Filter "^reflex|^d3dbridge|rror|CRASH" 2>&1 | grep -v "^$" | tee >(cat >&2) \
         | grep -q "^reflex_test: [1-9][0-9]* passed, 0 failed" || fails=$((fails + 1))
 }
 one "vr_nvidia_force_unavailable 3; vr_flat_reflex 1; map e1m1; vr_reflex_test 60"

@@ -49,7 +49,7 @@ expect_verdict "$(cat "$T/feminine.txt")" blend_md5_feminine "the feminine hand 
 # 3. Edits saved while the game watches.
 cp "$TREE/Misc/quakevr/src_models/blend/hand_rig/hand_rig.blend" "$TREE/Misc/quakevr/src_models/blend/vrbody/vrbody.blend" "$T/"
 TOKEN=bmd5_ready_$$
-LOG=${QVR_LOG:-$KIT/bases/$AGENT/qbase/qconsole.log}
+LOG=${QVR_LOG:-$KIT/bases/$AGENT/qbase${QVR_LANE:+.lane$QVR_LANE}/qconsole.log}
 bash "$KIT/run.sh" "$AGENT" -Script "map e1m1;wait10;vr_model_watch_status;echo $TOKEN" \
     -QuitOn "vr_model_watch: changed on disk, read again:.*vrbody" -Timeout 400 \
     -Filter "vr_model_watch|vr_model_reload|hand|exit=" > "$T/game.out" 2>&1 &

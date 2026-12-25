@@ -6,8 +6,9 @@
 # times as the old lists ran (traced on the code before the registry): a first map, a map change and a changelevel 2
 # and 2, a loaded game 2 and 2, a disconnect none; a dedicated server's map 2 server runs and no client run.
 # Prints `resets: PASS|FAIL <what>` per check and the verdict `resets: N passed, M failed`.
-# Linux (the game run directly, hidden, as LINUX.md's): QVR_ENGINE the game (default build/ironwail), QUAKE_DIR Quake's
-# data (default Steam's).
+# resets_test.sh <agent> on Windows (the kit's run.sh). Linux (the game run directly, hidden, as LINUX.md's): QVR_ENGINE
+# the game (default build/ironwail), QUAKE_DIR Quake's data (default Steam's).
+AGENT=${1:-}
 TREE=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 QT_NAME=resets
 source "$TREE/Misc/quakevr/qvrtest.sh"
@@ -20,6 +21,10 @@ mkdir -p "$OUT"
 game() {
     local tag="$1" script="$2" expanded="" c i
     shift 2
+    if [ ! -x "$ENGINE" ] && [ -f "$KIT/run.sh" ]; then # (Windows: the kit's run of the agent's build)
+        bash "$KIT/run.sh" "$AGENT" -Draw -ExtraArgs "-loopbackonly $*" -Timeout 300 -Filter "." -Script "$script" 2>&1 | tr -d '\r' > "$OUT/$tag.log"
+        return
+    fi
     IFS=';' read -ra parts <<<"$script"
     for c in "${parts[@]}"; do
         if [[ "$c" =~ ^wait([0-9]+)$ ]]; then

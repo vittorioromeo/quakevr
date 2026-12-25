@@ -13,7 +13,7 @@ KIT=${KIT:-C:/OHWorkspace/qvr-kit}
 fails=0
 one() { # <script>
     bash $KIT/run.sh $AGENT -ExtraArgs "-flatscreenmode" -Script "$1" -QuitOn "^flathdr_test: [0-9]+ passed" \
-        -Timeout 120 -Filter "^flathdr|^d3dbridge|rror|CRASH|TIMEOUT" 2>&1 | grep -v "^$" | tee /dev/stderr \
+        -Timeout 120 -Filter "^flathdr|^d3dbridge|rror|CRASH|TIMEOUT" 2>&1 | grep -v "^$" | tee >(cat >&2) \
         | grep -q "^flathdr_test: [1-9][0-9]* passed, 0 failed" || fails=$((fails + 1))
 }
 one "map e1m1; wait15; god; vr_flathdr_test off"

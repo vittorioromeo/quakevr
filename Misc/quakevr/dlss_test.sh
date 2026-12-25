@@ -15,7 +15,7 @@ KIT=${KIT:-C:/OHWorkspace/qvr-kit}
 fails=0
 one() { # <settings>
     bash $KIT/run.sh $AGENT -ExtraArgs "-flatscreenmode" -Script "vid_fsaa 0; vr_flat_upscale 4; $1; map e1m1; vr_dlss_test 90" \
-        -QuitOn "^dlss_test: [0-9]+ passed" -Timeout 120 -Filter "^dlss|rror|CRASH" 2>&1 | grep -v "^$" | tee /dev/stderr \
+        -QuitOn "^dlss_test: [0-9]+ passed" -Timeout 120 -Filter "^dlss|rror|CRASH" 2>&1 | grep -v "^$" | tee >(cat >&2) \
         | grep -q "^dlss_test: [1-9][0-9]* passed, 0 failed" || fails=$((fails + 1))
 }
 one "vr_nvidia_force_unavailable 5; vid_fsaa 4"

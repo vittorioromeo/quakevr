@@ -16,7 +16,7 @@ CASES=${*:-trace eyes ai slow cost}
 MON=${MON:-0}
 PY=${PY:-py -3.13}
 HERE=$TREE/Misc/quakevr/ragdoll
-SHOTS="$KIT/bases/$AGENT/qbase/quakevr/screenshots"
+SHOTS="$KIT/bases/$AGENT/qbase${QVR_LANE:+.lane$QVR_LANE}/quakevr/screenshots"
 SCR=$TREE/scratch/hitreact
 mkdir -p $SCR
 PRE="sv_random_seed ${SEED:-7};map vrtesthall;wait30;god;developer 1;setpos -150 0 24 0 90 0"

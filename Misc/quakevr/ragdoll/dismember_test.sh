@@ -69,7 +69,7 @@ for c in $CASES; do
     fi
 done
 if [ -n "$EYES" ]; then
-    SHOTS="$KIT/bases/$AGENT/qbase/quakevr/screenshots"
+    SHOTS="$KIT/bases/$AGENT/qbase${QVR_LANE:+.lane$QVR_LANE}/quakevr/screenshots"
     EC=${EYESCASE:-leg}
     case $EC in arm) N=1;; leg) N=3;; legs) N=5;; shin) N=7;; *) N=3;; esac
     for m in $MONS; do

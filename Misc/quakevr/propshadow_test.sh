@@ -9,7 +9,7 @@ AGENT=${1:-round25}
 shift
 source "$(dirname "$0")/qvrtest.sh"
 S=$TREE/scratch/propshadow; mkdir -p "$S"
-GAME=$KIT/bases/$AGENT/qbase/quakevr
+GAME=$KIT/bases/$AGENT/qbase${QVR_LANE:+.lane$QVR_LANE}/quakevr
 STEP="wait10; vr_eyeshot 1; wait3"
 SCRIPT="vr_scenario propshadow; wait120; vr_mock_camera 0.4 2.6 1.6 40 0; vr_shadow_self 2; vr_shadow_maplight_models 0; $STEP; vr_shadow_maplight_models 1; $STEP; vr_shadow_self 0; $STEP; vr_shadow_maplight_models 0; $STEP; echo propshadow: shots taken; toggleconsole; quit"
 started="$S/run.started"
