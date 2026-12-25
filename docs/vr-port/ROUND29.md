@@ -713,3 +713,50 @@ The regression left open in "limbsys, the rest of the list".
   only the too heavy hand had not come back when the elbow was read. With the fix it read 1 degree of turn (wanted: over 15). The hand
   is moved by the motion's own keys now and stays there: 20 degrees, to the elbow's limit, the joint 0.40 units open.
 - On the merged commit: limbjobs 17/0, limbblade 32/0, limbrip 47/1, the 1 `bendtwo`, which passes alone since its motion was corrected.
+
+## agbrain: armed humanoids give a chase up, the unarmed ogre's two guns, AD's pellets on a held weapon (branch agent/agbrain, 2026-12-25)
+
+- **The chase** (`launcher_close`): a charge out of patience always lasted `vr_agrunt_patience_rush` (3 s), and nothing in it looked at the
+  distance; a new one often followed before a shot. It now ends (`VR_AG_GiveUpFrom`) once you are in sight, out of its gun's own blast
+  and `vr_agrunt_patience_giveup` (32 units) further off than the nearest it has come in that charge; with a blade in the other hand,
+  where it draws the gun again (`VR_AGR_GunFrom`, one formula for both now). For 2 s its shot waits for no chance. The first version
+  counted from where the charge *began*: one that began 300 units off, its shot blocked, was then not given up at 230.
+- `vr_agrunt_test 304` (grunt, knight, ogre; launchers, a gun and a blade): you hold 118 units until it charges, run back to 320; the time from
+  the gun's safe distance to its first shot; then ten seconds to and fro over that distance. A nailgun fires from 118 units, so after 2 s
+  the test sets its patience to its end. An ogre with a saw and a gun charges with the saw drawn, not out of patience: not changed here.
+
+| s to the first shot (6 rounds each) | grunt, before | grunt, now | knight, before | knight, now | ogre, before | ogre, now |
+|---|---|---|---|---|---|---|
+| rocket launcher | none in 6 s | 0.39 | none in 6 s | 0.39 | 2.64 | 0.42 |
+| grenade launcher | none in 6 s | 0.44 | none in 6 s | 0.40 | 2.80 | 0.42 |
+| rocket launcher and blade | none in 6 s | 0.39 | none in 6 s | 0.39 | 0.92 | 0 of 6 charged |
+| nailgun and blade | 2.91 | 2.36, 2 of 6 none in 6 s | 2.87 | 0.78 | 1.21 | none in 6 s |
+
+  "Before" is the same exe with `vr_agrunt_patience_giveup 1000` (never given up); next's own exe was measured only with the test's
+  first version, which read a counter that starts anew with each burst. To and fro at the edge: at most 1 change of mind in 10 s.
+- **Open: the gun-and-blade rows swing from run to run, so test 304 fails (1/2 in this run).** The ogre's two odd rows did not come back in a run
+  of the ogre alone (0.81 and 0.91 s, 2 rounds each), nor in the earlier full runs (0.9 to 1.1 s); the grunt's two rounds
+  without a shot are not explained. In earlier rounds the test's player had been stuck against a brush, 31 units from it.
+- **The unarmed ogre** (`ogre_armed_fists`): the rocket launcher takes both hands (`hands "2"` in weapons.txt), so `VR_AG_PairsFor` refused it beside
+  the shotgun: it threw the empty shotgun away first. The scene has a shotgun and a grenade launcher now; both seen in its hands at
+  once. In a fight it fetches a second weapon only within `vr_agrunt_second_combat_range` (64 units): not changed.
+- **Shots through the hammer and the mace** (`ogre_special`): not the hulls, and every weapon, the chainsaw as well. In AD's campaign the
+  shotguns fire flying pellets (`ad_Touch_Bullet`), which nothing asked about held weapons. `VR_AD_PelletOnWeapon` asks where the pellet
+  strikes, over its whole way, with id's hitscan code (`VR_AGS_Shot`): it is too fast to be met frame by frame. A nail once counted near a weapon
+  was no longer stopped by it a frame later (`VR_AGS_Projectiles`): it is.
+- `vr_agrunt_test 305` (`vr_campaign_native ad`), 16 tries a cell; stopped / tries that disarmed, in %, head and haft; the cleaver ogre holds the axe:
+
+| weapon | id's shotgun, now | nails, before | nails, now | AD's shotgun, before | AD's shotgun, now | AD's super shotgun, before | AD's super shotgun, now |
+|---|---|---|---|---|---|---|---|
+| hammer, head | 88 / 19 | 64 / 44 | 98 / 38 | 0 / 0 | 98 / 62 | 0 / 0 | 89 / 69 |
+| hammer, haft | 100 / 56 | 41 / 25 | 98 / 38 | 0 / 0 | 65 / 56 | 0 / 0 | 98 / 69 |
+| mace, head | 100 / 50 | 75 / 50 | 100 / 50 | 0 / 0 | 98 / 62 | 0 / 0 | 87 / 81 |
+| mace, haft | 100 / 62 | 77 / 50 | 100 / 12 | 0 / 0 | 97 / 50 | 0 / 0 | 88 / 44 |
+| axe, head | 65 / 62 | 28 / 69 | 35 / 31 | 0 / 0 | 52 / 44 | 0 / 0 | 44 / 62 |
+| axe, haft | 53 / 44 | 30 / 31 | 46 / 38 | 0 / 0 | 53 / 38 | 0 / 0 | 63 / 31 |
+
+  The nails' "before" was shared out over 4 nails a try though up to 14 a try were fired: compare its order, not its size. The axe's
+  thin blade lets about half of any gun's shots by, id's too, so the check is against id's shotgun at the same spot (it was a
+  flat 50 % at first, which the axe failed with nails and one of AD's cells).
+- Not checked: the headset; a projectile is tested against the main hand's weapon only; AD's and Quoth's other projectiles; AD's
+  foes' pellets on a weapon in your own hands. The hammer's toughness against parries and punches was not touched, nor its test run.
