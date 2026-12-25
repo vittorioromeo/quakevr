@@ -49,6 +49,27 @@ Formats of the Quest 3 (optimal tiling), against today's ES work-arounds:
 | D32_SFLOAT, D32_SFLOAT_S8, D24_S8, D16 | yes (D32_S8 without linear filtering) | |
 | R8G8B8 (24 bit) | **no**: expand to RGBA at the upload | |
 
-**What it means.** One baseline fits both: Vulkan 1.3 core with descriptor indexing and multi-draw indirect. The bindless,
+## Adreno 650: the Quest Pro (and the Quest 2)
+
+**From the web, 2026-12-25, not measured by us.** To be replaced by `adb shell cmd gpu vkjson` on the author's Quest Pro. [P]: a Quest Pro, [2]: a Quest 2 (same chip, same driver by all reports).
+
+| | |
+|---|---|
+| API | **1.1.295**; the loader's instance says 1.3.0 [P, 2] |
+| Driver | 512.819.0, build 274d25476a of 2025-04-19, Android 14 [P: one report of 2026-05-17; 2: 2026-09-29 and 2026-12-12] |
+| **Not there** | `VK_KHR_dynamic_rendering`, `VK_KHR_maintenance4`, `VK_EXT_shader_viewport_index_layer`, `VK_KHR_8bit_storage`, `VK_KHR_format_feature_flags2`, `VK_EXT_inline_uniform_block`, `VK_EXT_depth_clip_control`, `VK_EXT_multisampled_render_to_single_sampled`, `VK_EXT_load_store_op_none`, `VK_EXT_host_image_copy`, extended dynamic state 3, graphics pipeline library [2] |
+| There, as extensions | synchronization2, timeline_semaphore, create_renderpass2, depth_stencil_resolve, copy_commands2, spirv_1_4, descriptor_indexing, push_descriptor (32 [P]), draw_indirect_count, shader_draw_parameters, buffer_device_address, scalar_block_layout, uniform_buffer_standard_layout, provoking_vertex, imageless_framebuffer, separate_depth_stencil_layouts, host_query_reset, extended dynamic state 1 and 2, vertex_input_dynamic_state, pipeline_creation_cache_control, shader_float16_int8, 16bit_storage, demote_to_helper_invocation, subgroup_size_control, fragment_shading_rate, device_fault [2] |
+| Tiler | fragment_density_map 1 and 2, QCOM density_map_offset, render_pass_store_ops, render_pass_shader_resolve, tile_properties, multiview_per_view_viewports [2] |
+| Limits | 4 descriptor sets, 128 bytes of push constants, 32 push descriptors: exactly the least the standard allows, no room above [P] |
+| Core features of DESIGN.md section 8 | all true, a stage's storage buffers, storage images and sampled images 524288 [P: one report, vulkan.gpuinfo.org 48786] |
+| Known faults | sample shading with MSAA draws white speckles (PPSSPP pull 23373); a crash with density maps in early 2025, worked round in Godot (issue 102780); a wrong texture with an ubershader (Godot 126410) [2] |
+| Upkeep | Horizon OS v2.13 (by March 2027) is the last, security patches to December 2027 (Meta, 2026-11-02): don't expect a 1.3 driver |
+
+Sources: github.com/system-vr/PyrolinkVR releases v0.100 and v0.101; github.com/NI-yy/openxr-vulkan-lab docs/quest2-runtime-2026-09-29.md (its whole list of 101 extensions) and docs/foveation-benchmark.md;
+github.com/neguse/lub pull 373 (a renderer that asked for dynamic rendering found no device on a Quest 2; with render passes it ran at 72 Hz); developers.meta.com/vr/resources/quest-2-quest-pro-legacy-support.
+
+The viewport index is only used by the layered shadow casters (`gl_viewport_layer_able`, vr_lighting.cpp): without it a caster is drawn once for each face, as GLES does today.
+
+**What it means (the two measured devices).** One baseline fits both: Vulkan 1.3 core with descriptor indexing and multi-draw indirect. The bindless,
 GPU-driven world (off on GLES: no bindless, no `gl_DrawID`, a loop of single draws) can run on the Quest. Blend state, polygon
 mode and sample count must be part of the pipeline key everywhere (no extended dynamic state 3 on the Quest). At most 7 sets.
