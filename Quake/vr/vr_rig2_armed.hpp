@@ -21,7 +21,8 @@ struct ArmedPose
     const Rig*      a{nullptr}; // (null: not drawn on an authored rig)
     const entity_t* e{nullptr};
     int             num{0};
-    bool            keyedArms{false}, steps{false}, kneels{false};
+    bool            keyedArms{false}, kneels{false};
+    float           stands{0.f};
     aglegs::Placed  kneel;
     // armedPose's
     bool           done{false};
@@ -33,8 +34,9 @@ struct ArmedPose
 };
 
 // `keyedArms`: the Rig Studio's animation has its arms (vr_rigseq.cpp): the arm bones as posed, not the solve's.
-// `steps`: its feet stay where they stand on the floor and step (agfeet), else slide with it. False: none to draw.
-bool armedBegin(ArmedPose& p, const entity_t* e, const ragdoll::Rig& rig, bool keyedArms, bool steps);
+// `stands`: how far its feet stay where they stand on the floor and step (agfeet::standing; 0: its legs are its
+// frames'). False: none to draw.
+bool armedBegin(ArmedPose& p, const entity_t* e, const ragdoll::Rig& rig, bool keyedArms, float stands);
 // Its bones `posed` and kicked as its arms' solve has them (`placed`), its arms and legs laid on.
 void armedPose(ArmedPose&            p,
                const ragdoll::Rig&   rig,

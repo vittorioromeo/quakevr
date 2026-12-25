@@ -95,11 +95,13 @@ struct Drawn
         return sw[0].swapped || sw[1].swapped || sw[2].swapped || sw[3].swapped;
     }
     int     drawsFrame{-1}, draws{0}, lastDraws{0}; // its bone matrices handed to the renderer (vr_rig2_draw_info)
-    int     studioFrame{-1};      // the Rig Studio's pose published at (drawPosed: the game's drawLive yields to it)
-    za::U32 serial{0};            // its publish (drawnSerial's at it): liveKey, what liveVertices makes of it the same
-    rigpose::Rigid F[maxBones];   // the bones as published (drawnBone: a ragdoll made of it starts there)
-    PosedLegs      legs;          // ... its legs before its feet were planted (keepLegs),
-    za::U32        legsOf{0};     // the publish they belong to
+    int     studioFrame{-1};    // the Rig Studio's pose published at (drawPosed: the game's drawLive yields to it)
+    za::U32 serial{0};          // its publish (drawnSerial's at it): liveKey, what liveVertices makes of it the same
+    rigpose::Rigid F[maxBones]; // the bones as published (drawnBone: a ragdoll made of it starts there)
+    PosedLegs      legs;        // ... its legs before its feet were planted (keepLegs),
+    za::U32        legsOf{0};   // the publish they belong to
+    int            legsFrom{0}, legsTo{0}; // ... the frames they are between
+    float          legsBlend{0.f};
     za::U32        poseSerial{0}; // questopt5-10: its skin's pose serial (VR_NewPoseSerial), a new one when it changed
 };
 // questopt5-10: a publish's skin before it (publishDrawn: compared with the new one)
@@ -336,13 +338,44 @@ void drawLive(int entnum, const qmodel_t* model, const rigpose::Rigid* F, int nu
     publishDrawn(entnum, model, F, numBones, false, hidden, st);
 }
 
-void keepLegs(int num, const PosedLegs& legs)
+void keepLegs(int num, const PosedLegs& legs, int from, int to, float blend)
 {
     if (Drawn* d = drawnOf(num))
     {
-        d->legs   = legs;
-        d->legsOf = d->serial;
+        d->legs      = legs;
+        d->legsOf    = d->serial;
+        d->legsFrom  = from;
+        d->legsTo    = to;
+        d->legsBlend = blend;
     }
+}
+
+bool legsOff(int num, LegsOff& out)
+{
+    const Drawn* d = drawnOf(num);
+    if (!d || d->frame < host_framecount - 2 || d->legsOf != d->serial)
+    {
+        return false;
+    }
+    out = {0.f, d->legsBlend, d->legsFrom, d->legsTo};
+    for (int i = 0; i < 6; i++)
+    {
+        const int b = d->legs.bone[i];
+        if (b < 0 || b >= d->bones)
+        {
+            return false;
+        }
+        const rigpose::Rigid &is = d->F[b], &was = d->legs.F[i];
+        for (int k = 0; k < 4; k++)
+        {
+            out.most = za::max(out.most, za::fabs(is.rot[k] - was.rot[k]));
+        }
+        for (int k = 0; k < 3; k++)
+        {
+            out.most = za::max(out.most, za::fabs(is.pos[k] - was.pos[k]));
+        }
+    }
+    return true;
 }
 
 bool drawnBoneImpl(int num, int b, glm::quat& rot, glm::vec3& pos, bool posedLegs)

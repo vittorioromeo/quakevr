@@ -18,7 +18,9 @@ struct qgv_vr_agbodypose_test
 	glm::vec3 v_right; // 65
 	int _68[36543];
 	game::Str vr_am_name; // 36611
-	int _36612[135];
+	int _36612[18];
+	float vr_am_f_run; // 36630
+	int _36631[116];
 	float vr_ag_rpref; // 36747
 	int _36748[2645];
 	float vr_agt_step; // 39393

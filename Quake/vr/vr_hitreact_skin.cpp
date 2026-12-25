@@ -33,6 +33,7 @@
 #include "vr_poselive.hpp"
 #include "vr_posestudio.hpp"
 #include "vr_ragdoll.hpp"
+#include "vr_agfeet.hpp"
 #include "vr_rig2.hpp"
 #include "vr_rigpose.hpp"
 #include "vr_rigseq.hpp"
@@ -1010,8 +1011,15 @@ void GripTarget::consider(const entity_t* e, int modelKind, int mainSlot, int of
 
 bool relinkSkinnedDrawBegin(SkinWork& w)
 {
-    return w.rig->authored &&
-           rig2::armedBegin(w.drawn, w.e, *w.rig, w.layerArms, viewDistance(w.e) < vr_agrunt_feet_far.value);
+    if (!w.rig->authored)
+    {
+        return false;
+    }
+    const ArmedRig* row    = armedRigOf(w.rig->model);
+    const float     stands = row && viewDistance(w.e) < vr_agrunt_feet_far.value
+                                 ? agfeet::standing(static_cast<int>(row - armedRigs), w.pose1, w.pose2, w.blend)
+                                 : 0.f;
+    return rig2::armedBegin(w.drawn, w.e, *w.rig, w.layerArms, stands);
 }
 
 void relinkSkinnedEnd(SkinWork& w, GripTarget* target)

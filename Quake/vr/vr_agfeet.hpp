@@ -2,12 +2,12 @@
 // have a static "standing" pose when they're firing their weapons, but they still move a little bit towards the player,
 // which makes it look like they're skating"). Their frames say nothing of where they go: a foot its pose has on the
 // floor stays where it stands in the world, and as its body has gone or turned on past vr_agrunt_feet_step it takes a
-// short step to its place under the body, one foot at a time, faster the faster the body goes. A foot its pose lifts (a
-// walk's, a run's) goes as the pose has it. Legs only: the pelvis, the upper body and the aim are the pose's.
+// short step to its place under the body, one foot at a time, faster the faster the body goes. Only while its frames
+// stand: a walk's and a run's legs are the frames' own, untouched (the author, 2026-12-25). Legs only: the pelvis, the
+// upper body and the aim are the pose's.
 
 #pragma once
 
-#include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 #include "vr_aglegs.hpp"
 
@@ -33,20 +33,49 @@ struct Place
     float     scale{1.f};
 };
 
+// The frames an armed humanoid (vr_armedkinds.h's rows) walks and runs in, its .mdl's: first, count.
+struct Gait
+{
+    int run, runs, walk, walks;
+};
+inline constexpr Gait gaits[7] = {
+    {73, 8, 90, 24}, // the grunt (its walk: prowl)
+    {23, 8, 7, 16},  // the enforcer
+    {9, 8, 52, 14},  // the knight,
+    {29, 8, 9, 20},  // the death knight,
+    {9, 8, 52, 14},  // the Death Guard and
+    {9, 8, 52, 14},  // the crossbow knight, in the knight's order
+    {25, 8, 9, 16},  // the ogre
+};
+[[nodiscard]] constexpr bool walks(int row, int frame)
+{
+    const Gait& g = gaits[row];
+    return (frame >= g.run && frame < g.run + g.runs) || (frame >= g.walk && frame < g.walk + g.walks);
+}
+
+// How far one drawn `blend` of the way from frame `from` to `to` stands: 0 in a walk or a run and on its way out of
+// one, less and less on its way into one.
+[[nodiscard]] constexpr float standing(int row, int from, int to, float blend)
+{
+    return walks(row, from) ? 0.f : walks(row, to) ? 1.f - blend : 1.f;
+}
+
 // Where its feet go (model space): its knees, ankles and toes, for rig2::legsOnRig, and where its soles are to be then.
 struct Target
 {
     aglegs::Placed legs;
     glm::vec3      sole[2]{glm::vec3{0.f}, glm::vec3{0.f}};
-    glm::vec2      up{0.f}; // how far each is in the air (0 to 1)
+    float          on{0.f}; // how far its legs are these, not its pose's (0 to 1)
 };
 
-// `ent`'s feet this frame. `loose`: both follow the pose now (a take's kneel, a rig studio's arms). False: as the pose
-// has them.
+// `ent`'s feet this frame. `loose`: both follow the pose now (a take's kneel, a rig studio's arms). `stands`: standing()
+// (over 0). False: as the pose has them.
 // (its record claimed before: plant and drawnAt touch that alone, so different entities' may run beside each other)
-bool plant(int ent, const Leg (&pose)[2], const Place& at, bool loose, Target& out);
+bool plant(int ent, const Leg (&pose)[2], const Place& at, bool loose, float stands, Target& out);
 // `ent`'s record found or made for this frame's plant (main thread), and its solves added to vr_agfeet_info's (after).
 void claim(int ent);
+// ... or its feet the pose's own this frame: planted afresh the next time (main thread).
+void letGo(int ent);
 void count(int ent);
 // vr_agarms_pool_check: `ent`'s record copied out and put back (false: none).
 inline constexpr int stateBytes = 512;

@@ -48,6 +48,7 @@ extern cvar_t vr_agknight_ranged_pickup;
 extern cvar_t vr_agdknight;
 extern cvar_t vr_agcam;
 extern cvar_t vr_agcam_yaw;
+extern cvar_t vr_agcam_fixed;
 extern cvar_t vr_agcam_dist;
 extern cvar_t vr_agcam_height;
 extern cvar_t vr_agcam_look;

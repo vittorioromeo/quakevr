@@ -236,6 +236,12 @@ bool seenImpl(int num, Seen& out)
     out.headFw   = h.rot * glm::vec3{1.f, 0.f, 0.f};
     out.headLeft = h.rot * glm::vec3{0.f, 1.f, 0.f};
     out.feet     = true;
+    if (rig2::LegsOff legs; rig2::legsOff(num, legs))
+    {
+        out.legsOff = legs.most;
+        out.from    = legs.from;
+        out.to      = legs.to;
+    }
     for (int side = 0; side < 2; side++)
     {
         const int      foot  = named(side == 0 ? "foot_r" : "foot_l");
