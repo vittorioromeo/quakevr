@@ -16,7 +16,7 @@ struct qgv_vr_agbrain_test
 	glm::vec3 v_forward; // 59
 	int _62[7];
 	float trace_startsolid; // 69
-	int _70[1];
+	float trace_fraction; // 70
 	glm::vec3 trace_endpos; // 71
 	int _74[652];
 	float vr_pellet_damage; // 726
@@ -33,7 +33,9 @@ struct qgv_vr_agbrain_test
 	float cvarh_vr_dmg_super_shotgun; // 2273
 	int _2274[34337];
 	game::Str vr_am_name; // 36611
-	int _36612[798];
+	int _36612[121];
+	float vr_ag_shots_fired; // 36733
+	int _36734[676];
 	glm::vec3 vr_ag_wa; // 37410
 	glm::vec3 vr_ag_wb; // 37413
 	int _37416[156];

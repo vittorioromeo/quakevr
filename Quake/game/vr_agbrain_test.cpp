@@ -86,7 +86,8 @@ constexpr float kNear = 118.0f; // units: three metres
 constexpr float kFar = 320.0f; // ... where you stop
 constexpr float kRun = 320.0f; // units/s, yours
 constexpr float kPast = 20.0f; // units past the nearest its gun is safe from: "you made distance"
-constexpr float kWaitRush = 15.0f; // s it may take to lose its patience (a nailgun's shots go on for a while up close)
+constexpr float kWaitRush = 12.0f; // s it may take to lose its patience
+constexpr float kPatient = 2.0f; // ... after this many it is made to (a nailgunner backs off across the room, you after it, into its brushes)
 constexpr float kWaitShot = 6.0f; // ... to fire
 constexpr float kEdgeFor = 10.0f; // s of going to and fro
 constexpr float kSoon = 1.2f; // s its first shot may take, on average
@@ -156,11 +157,18 @@ void Hold (Ent p, Ent g, float d, float dt)
 	if (now < 1.0f)
 		return;
 	const float step = qc::clamp (d - now, -kRun * dt, kRun * dt);
-	const glm::vec3 at = E (p)->origin + to * (step / now);
 	QG_VIEW* const G = (QG_VIEW*)qcvm->globals;
-	bi::tracebox (E (p)->origin, E (p)->mins, E (p)->maxs, at, 1.0f, p);
-	if (G->trace_startsolid == 0.0f)
+	// (round the pieces of brush that stand in the room: straight, else ever more to a side)
+	const glm::vec3 on = to * (step / now), side (-on.y, on.x, 0.0f);
+	const glm::vec3 ways[] = {on, on + side, on - side, side, -side};
+	for (const glm::vec3& way : ways)
+	{
+		bi::tracebox (E (p)->origin, E (p)->mins, E (p)->maxs, E (p)->origin + way, 1.0f, p);
+		if (G->trace_startsolid != 0.0f || G->trace_fraction < 1.0f)
+			continue;
 		bi::setorigin (p, G->trace_endpos);
+		return;
+	}
 }
 
 // The nearest its gun is safe from, whichever hand it is in now.
@@ -378,7 +386,7 @@ void VR_AGGive_Frame ()
 	if (qbi::cvar_hget (G->cvarh_vr_agrunt_debug) != 0.0f && now >= gu.traceAt)
 	{
 		gu.traceAt = now + 0.25f;
-		Con_Printf ("giveup trace: phase %d, %.2f s: %.0f away, weapon %.0f, act %.0f, rush %.1f from %.0f, ready in %.1f, dodge %.1f, back %.0f, sees you %.0f, you at %.0f %.0f\n",
+		Con_Printf ("giveup trace: phase %d, %.2f s: %.0f away, weapon %.0f, act %.0f, rush %.1f from %.0f, ready in %.1f, dodge %.1f, back %.0f, sees you %.0f, you at %.0f %.0f, spare rounds %.0f %.0f\n",
 		            gu.phase,
 		            now - gu.t0,
 		            dist,
@@ -391,13 +399,22 @@ void VR_AGGive_Frame ()
 		            E (g)->vr_ag_rback,
 		            qc::visible (g, p),
 		            E (p)->origin.x,
-		            E (p)->origin.y);
+		            E (p)->origin.y,
+		            E (g)->vr_ag_reserve,
+		            E (g)->vr_ag_reserve2);
 	}
 	if (gu.phase == 1)
 	{
 		const bool blade = kLoads[gu.load].wid2 != 0.0f && qc::VR_AG_Class (E (g)->vr_ag_wid) == armed::classMelee;
 		if (!rushing && !blade)
 			Hold (p, g, kNear, dt);
+		if (!rushing && now > gu.t0 + kPatient)
+		{
+			// (a nailgun goes on firing from there: its patience at its end, as a missing shot makes it)
+			g.set (&qfields::vr_ag_idle_at, now - kPatient);
+			g.set (&qfields::attack_finished, now - kPatient);
+			g.set (&qfields::vr_ag_act_at, qbi::min_ (E (g)->vr_ag_act_at, now - kPatient));
+		}
 		// (it came at you, out of patience or its blade drawn: a little nearer than it began)
 		if ((rushing || blade) && dist < kNear - 30.0f)
 		{
@@ -415,7 +432,7 @@ void VR_AGGive_Frame ()
 		Hold (p, g, kFar, dt);
 		if (gu.passed == 0.0f)
 		{
-			gu.shots = E (g)->vr_ag_shots;
+			gu.shots = G->vr_ag_shots_fired; // (its own vr_ag_shots starts anew with each burst)
 			if (dist >= gu.from)
 				gu.passed = now;
 			else if (now > gu.t0 + 5.0f)
@@ -424,7 +441,7 @@ void VR_AGGive_Frame ()
 		}
 		if (gu.quit == 0.0f && !rushing && qc::VR_AG_Class (E (g)->vr_ag_wid) != armed::classMelee)
 			gu.quit = now;
-		const bool fired = E (g)->vr_ag_shots > gu.shots;
+		const bool fired = G->vr_ag_shots_fired > gu.shots;
 		if (!fired && now < gu.passed + kWaitShot)
 			return;
 		const float took = now - gu.passed;

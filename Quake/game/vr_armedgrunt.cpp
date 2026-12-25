@@ -1159,8 +1159,9 @@ bool VR_AG_Rushing (Ent g_)
 
 // How far off its enemy must be for humanoid `g_`, charging it out of patience, to give that up (agbrain, his words
 // 2026-12-25: "he should almost immediately give up the melee chase if the player creates distance again, and quickly go back
-// to shooting"): its gun safe to fire again, and clearly further than where the charge began (no going to and fro there); with
-// a blade in the other hand, where it puts the blade away.
+// to shooting"): its gun safe to fire again, and clearly further than the nearest it has come (no going to and fro at the
+// distance a charge starts from; not where it began: one from 300 units, its shot blocked, would have to be outrun past that);
+// with a blade in the other hand, where it puts the blade away.
 static float VR_AG_GiveUpFrom (Ent g_)
 {
 	QCPP_VM ();
@@ -1184,7 +1185,9 @@ static void VR_AG_Patience (Ent g_)
 	float after = qvr::vr_agrunt_patience.value;
 	if (qc::VR_AG_Rushing (g_))
 	{
-		if (qbi::vlen (E (e)->origin - g_->origin) > VR_AG_GiveUpFrom (g_) && qc::visible (g_, e) != 0.0f)
+		const float d = qbi::vlen (E (e)->origin - g_->origin);
+		g_.set (&qfields::vr_ag_rush_from, qbi::min_ (g_->vr_ag_rush_from, d));
+		if (d > VR_AG_GiveUpFrom (g_) && qc::visible (g_, e) != 0.0f)
 		{
 			g_.set (&qfields::vr_ag_rush_till, 0.0f);
 			g_.set (&qfields::vr_ag_rush_quit, now);
