@@ -182,6 +182,7 @@ struct SmoothMemos
     }
 };
 mem::Cache<SmoothMemos> memos{"anim smooth entities", mem::MapChange | mem::ModelReload};
+Memo                    onceMemo; // seat-shared: drawnPoints' `once` rows, meaningless past the call
 
 
 [[nodiscard]] bool pinned(const entity_t* e)
@@ -309,7 +310,16 @@ void keysOf(const entity_t* e, const aliashdr_t* hdr, SmoothModel& m, Memo& memo
 // The entity's smoothing for this lerp (its memo: the spline's four keys and weights, its swing or rebuild rows), made
 // when its key changed since it was last drawn or read; null: drawn as Quake's blend (not smoothed, not rebuilt). The
 // draw's (smoothInstance) and the armour's (drawnPoints: the same rows, whichever comes first in the frame).
-[[nodiscard]] const Memo* instanceMemo(const entity_t* e, const aliashdr_t* hdr, int pose1, int pose2, float blend, int zeroblend)
+// `once` given: rows not made yet are made for those `onceN` vertices alone, into onceMemo.
+[[nodiscard]] const Memo* instanceMemo(
+    const entity_t*   e,
+    const aliashdr_t* hdr,
+    int               pose1,
+    int               pose2,
+    float             blend,
+    int               zeroblend,
+    const int*        once  = nullptr,
+    int               onceN = 0)
 {
     if (!e->model || hdr->poseverttype == aliashdr_t::PV_IQM)
     {
@@ -338,7 +348,9 @@ void keysOf(const entity_t* e, const aliashdr_t* hdr, SmoothModel& m, Memo& memo
     {
         return nullptr;
     }
-    Memo& memo = memos.entities[e];
+    Memo&      memo = memos.entities[e];
+    Memo&      made = once ? onceMemo : memo;
+    const auto want = [&] { return once ? pointBones(m, hdr, once, onceN, rebuild) : ~0u; };
     if (!splined)
     {
         // Rebuilt on Quake's blend (any Model Animation but Smooth mid-frame; at a frame itself, Smooth's too): the
@@ -348,15 +360,16 @@ void keysOf(const entity_t* e, const aliashdr_t* hdr, SmoothModel& m, Memo& memo
         const Key key{{poses[0], poses[1], poses[2], poses[3]}, {0.f, 0.f, 0.f}, b, -1.f, m.rigError, 2, m.rebuildError, e->model};
         if (!(memo.key == key))
         {
-            memo.key           = key;
-            memo.spline        = rigpose::Spline{};
-            memo.spline.w[1]   = 1.f - b;
-            memo.spline.w[2]   = b;
-            memo.spline.rot[1] = b;
-            rebuildRows(m, poses, memo.spline, b, false, memo.rows);
-            memo.swung   = true;
-            memo.numRows = rebuildRowsPerBone * m.rig->numBones;
+            made.key           = key;
+            made.spline        = rigpose::Spline{};
+            made.spline.w[1]   = 1.f - b;
+            made.spline.w[2]   = b;
+            made.spline.rot[1] = b;
+            rebuildRows(m, poses, made.spline, b, false, made.rows, want());
+            made.swung   = true;
+            made.numRows = rebuildRowsPerBone * m.rig->numBones;
             stats.rebuilt++;
+            return &made;
         }
         return &memo;
     }
@@ -378,24 +391,25 @@ void keysOf(const entity_t* e, const aliashdr_t* hdr, SmoothModel& m, Memo& memo
     if (!(memo.key == key))
     {
         // Not drawn so yet (another view, another light: the same)
-        memo.key    = key;
-        memo.spline = rigpose::spline(blend, span, tension);
+        made.key    = key;
+        made.spline = rigpose::spline(blend, span, tension);
         if (rebuild)
         {
-            rebuildRows(m, poses, memo.spline, blend, rigged, memo.rows);
-            memo.swung   = true;
-            memo.numRows = rebuildRowsPerBone * m.rig->numBones;
+            rebuildRows(m, poses, made.spline, blend, rigged, made.rows, want());
+            made.swung   = true;
+            made.numRows = rebuildRowsPerBone * m.rig->numBones;
             stats.rebuilt++;
         }
         else
         {
-            memo.swung   = rigged && swings(m, poses, memo.spline, memo.rows);
-            memo.numRows = rigged ? 3 * m.rig->numBones : 0;
+            made.swung   = rigged && swings(m, poses, made.spline, made.rows, 3, nullptr, want());
+            made.numRows = rigged ? 3 * m.rig->numBones : 0;
         }
         stats.splines++;
         stats.history += poses[0] != poses[1] ? 1 : 0;
         stats.ahead += poses[3] != poses[2] ? 1 : 0;
-        stats.swung += memo.swung ? 1 : 0;
+        stats.swung += made.swung ? 1 : 0;
+        return &made;
     }
     return &memo;
 }
@@ -678,7 +692,7 @@ bool animsmooth::splineOf(const entity_s* e,
     return true;
 }
 
-bool animsmooth::drawnPoints(const entity_s* e, int pose1, int pose2, float blend, const int* verts, int n, glm::vec3* out)
+bool animsmooth::drawnPoints(const entity_s* e, int pose1, int pose2, float blend, const int* verts, int n, glm::vec3* out, bool once)
 {
     if (!e || !e->model || e->model->type != mod_alias)
     {
@@ -690,11 +704,18 @@ bool animsmooth::drawnPoints(const entity_s* e, int pose1, int pose2, float blen
     {
         return false;
     }
+    for (int i = 0; i < n; i++)
+    {
+        if (verts[i] < 0 || verts[i] >= hdr->numverts)
+        {
+            return false;
+        }
+    }
     const double t0 = Sys_DoubleTime();
     stats.pointCalls++;
     stats.points += n;
     // The draw's own memo (its key the same this frame: the draw then reuses what is made here, or this what it made)
-    const Memo*            memo     = instanceMemo(e, hdr, pose1, pose2, blend, 0);
+    const Memo*            memo     = instanceMemo(e, hdr, pose1, pose2, blend, 0, once ? verts : nullptr, n);
     SmoothModel*           m        = memo && memo->swung ? &modelData(e->model, hdr) : nullptr;
     const float            b        = pose1 == pose2 ? 0.f : blend;
     const int              quake[4] = {pose1, pose1, pose2, pose2};
@@ -706,11 +727,7 @@ bool animsmooth::drawnPoints(const entity_s* e, int pose1, int pose2, float blen
     const za::Vector<int>* vbo      = m ? &vboOfVert(*m, hdr) : nullptr;
     for (int i = 0; i < n; i++)
     {
-        const int v = verts[i];
-        if (v < 0 || v >= hdr->numverts)
-        {
-            return false;
-        }
+        const int v  = verts[i];
         const int vi = vbo ? (*vbo)[static_cast<za::SizeT>(v)] : -1;
         if (vi >= 0)
         {

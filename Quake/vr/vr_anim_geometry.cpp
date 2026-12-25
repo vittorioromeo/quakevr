@@ -1031,12 +1031,41 @@ void rebuildRows(const SmoothModel&     m,
     return m.vboOfVert;
 }
 
+// (all ones: no rig yet, or a bone past it)
+za::U32 pointBones(SmoothModel& m, const aliashdr_t* hdr, const int* verts, int n, bool rebuild)
+{
+    if (!m.rig)
+    {
+        return ~0u;
+    }
+    const za::Vector<int>& vbo   = vboOfVert(m, hdr);
+    const int              bones = m.rig->numBones;
+    za::U32                want  = 0u;
+    const auto             add   = [&](float w)
+    {
+        const int b = static_cast<int>(za::floor(w));
+        want |= b >= 0 && b < bones ? 1u << b : ~0u; // (a bone past the rig's: all made, as before)
+    };
+    for (int i = 0; i < n; i++)
+    {
+        const int vi = vbo[static_cast<za::SizeT>(verts[i])];
+        if (vi < 0 || static_cast<za::SizeT>(vi + 1) * restStride > m.rest.size())
+        {
+            continue; // (drawnVertex reads no rows for it)
+        }
+        const glm::vec4* r = m.rest.data() + static_cast<za::SizeT>(vi) * restStride;
+        add(r[0].w);
+        if (rebuild && r[2].w > 0.f)
+        {
+            add(r[2].w); // (a joint's vertex: its second bone's rows too)
+        }
+    }
+    return want == ~0u ? want : rigpose::wantWithParents(*m.rig, want);
+}
+
 } // namespace qvr::animsmooth::detail
 namespace
 {
-// serverPoints's vertices `verts`: the bones whose rows drawnVertex reads for them, with their parents (all ones: every
-// bone, as before: no rig yet, or a bone past it).
-[[nodiscard]] za::U32 pointBones(SmoothModel& m, const aliashdr_t* hdr, const int* verts, int n, bool rebuild);
 // serverPoints's rows for the bones in `want` (rebuildRows, swings) into serverRows, with the vertices' other inputs
 // (its poses, its spline, whether swung).
 void serverRowsMade(qmodel_t*                     model,
@@ -1353,37 +1382,6 @@ bool animsmooth::serverBox(qmodel_t* model, const ServerLerp& l, glm::vec3& lo, 
 
 namespace
 {
-za::U32 pointBones(SmoothModel& m, const aliashdr_t* hdr, const int* verts, int n, bool rebuild)
-{
-    if (!m.rig)
-    {
-        return ~0u;
-    }
-    const za::Vector<int>& vbo   = vboOfVert(m, hdr);
-    const int              bones = m.rig->numBones;
-    za::U32                want  = 0u;
-    const auto             add   = [&](float w)
-    {
-        const int b = static_cast<int>(za::floor(w));
-        want |= b >= 0 && b < bones ? 1u << b : ~0u; // (a bone past the rig's: all made, as before)
-    };
-    for (int i = 0; i < n; i++)
-    {
-        const int vi = vbo[static_cast<za::SizeT>(verts[i])];
-        if (vi < 0 || static_cast<za::SizeT>(vi + 1) * restStride > m.rest.size())
-        {
-            continue; // (drawnVertex reads no rows for it)
-        }
-        const glm::vec4* r = m.rest.data() + static_cast<za::SizeT>(vi) * restStride;
-        add(r[0].w);
-        if (rebuild && r[2].w > 0.f)
-        {
-            add(r[2].w); // (a joint's vertex: its second bone's rows too)
-        }
-    }
-    return want == ~0u ? want : rigpose::wantWithParents(*m.rig, want);
-}
-
 void serverRowsMade(qmodel_t*                     model,
                     const aliashdr_t*             hdr,
                     SmoothModel&                  m,

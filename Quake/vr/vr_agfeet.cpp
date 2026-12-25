@@ -18,6 +18,7 @@
 #include "vr_geom_closest.hpp"
 #include "vr_rigpose.hpp"
 
+#include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Math/Atan2.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Cos.hpp"
@@ -80,12 +81,20 @@ struct Foot
     float     down{0.f};     // how far under its pose it is, to the floor: a stance's own frames hold one up
 };
 
+struct Numbers
+{
+    int    solves{0}, steps{0};
+    double spent{0.0};
+};
+mem::ClientMetrics<Numbers> numbers;
+
 struct Stand
 {
     int          ent{0};
     int          frame{-1};
-    ClientStamp  drawn;   // when
-    glm::vec3    at{0.f}; // its place then,
+    int          claimed{-1}; // the frame claim() last had it for
+    ClientStamp  drawn;       // when
+    glm::vec3    at{0.f};     // its place then,
     float        yaw{0.f};
     glm::vec3    vel{0.f};    // ... its speed, smoothed
     float        turn{0.f};   // ... and its turn's (degrees/s)
@@ -93,6 +102,7 @@ struct Stand
     int          lastStep{1}; // the foot that stepped last
     Foot         foot[2];
     agfeet::Look look;
+    Numbers      own; // since count()
 };
 
 struct Stands
@@ -101,14 +111,19 @@ struct Stands
 };
 mem::ClientScene<Stands> stands{"agfeet"};
 
-struct Numbers
-{
-    int    solves{0}, steps{0};
-    double spent{0.0};
-};
-mem::ClientMetrics<Numbers> numbers;
-
 [[nodiscard]] Stand* standOf(int ent)
+{
+    for (Stand& s : stands.get().all)
+    {
+        if (s.ent == ent)
+        {
+            return &s;
+        }
+    }
+    return nullptr;
+}
+
+[[nodiscard]] Stand* standMade(int ent)
 {
     Stand* old = nullptr;
     for (Stand& s : stands.get().all)
@@ -117,7 +132,7 @@ mem::ClientMetrics<Numbers> numbers;
         {
             return &s;
         }
-        if (!old && (s.ent == 0 || s.frame < host_framecount - 600))
+        if (!old && (s.ent == 0 || za::max(s.frame, s.claimed) < host_framecount - 600))
         {
             old = &s;
         }
@@ -161,7 +176,7 @@ void begin(Stand& st, int i)
     f.from = f.to = f.at;
     f.fromYaw     = f.yaw;
     st.lastStep   = i;
-    numbers.steps++;
+    st.own.steps++;
 }
 
 // A leg's ankle to `A`: its heel up as far as it is out of its reach, then drawn in under the hip. True: drawn in.
@@ -375,9 +390,53 @@ bool agfeet::plant(int ent, const Leg (&pose)[2], const Place& at, bool loose, T
         out.legs.toe[i]   = flat + drawn + glm::vec3{turn.x, turn.y, way.z}; // (on the floor, its heel up or not)
         out.sole[i]       = glm::vec3{local.x + drawn.x, local.y + drawn.y, pose[i].sole.z - f.down + f.lift};
     }
-    numbers.solves++;
-    numbers.spent += Sys_DoubleTime() - t0;
+    st->own.solves++;
+    st->own.spent += Sys_DoubleTime() - t0;
     return true;
+}
+
+void agfeet::claim(int ent)
+{
+    if (vr_agrunt_feet_step.value > 0.f)
+    {
+        if (Stand* st = standMade(ent))
+        {
+            st->claimed = host_framecount;
+        }
+    }
+}
+
+bool agfeet::saveState(int ent, unsigned char* out)
+{
+    static_assert(sizeof(Stand) <= stateBytes, "the check's room for it");
+    const Stand* st = standOf(ent);
+    if (!st)
+    {
+        return false;
+    }
+    Stand copy     = *st;
+    copy.own.spent = 0.0; // (a time: never the same twice)
+    ZA_MEMCPY(out, static_cast<const void*>(&copy), sizeof(copy));
+    return true;
+}
+
+void agfeet::loadState(int ent, const unsigned char* in)
+{
+    if (Stand* st = standOf(ent))
+    {
+        ZA_MEMCPY(static_cast<void*>(st), in, sizeof(*st));
+    }
+}
+
+void agfeet::count(int ent)
+{
+    if (Stand* st = standOf(ent))
+    {
+        numbers.solves += st->own.solves;
+        numbers.steps += st->own.steps;
+        numbers.spent += st->own.spent;
+        st->own = Numbers{};
+    }
 }
 
 void agfeet::drawnAt(int ent, const glm::vec3 (&sole)[2], const Place& at)

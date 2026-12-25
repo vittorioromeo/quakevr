@@ -24,6 +24,7 @@
 #include "cvars/vr_cvars_misc_h.hpp"
 #include "tunables/vr_tunables_misc_h.hpp"
 #include "vr_seat.hpp" // (seat-shared arm poses: the seat posing, the seats compared by its test)
+#include "Zancle/Algorithm/Fill.hpp"
 #include "Zancle/Math/Remainder.hpp"
 #include "vr_netquat.hpp"
 #include <glm/vec3.hpp>
@@ -1784,6 +1785,105 @@ void seatTest_f()
     Con_Printf("agarms_seat_test: waiting for seat 2 and %d armed humanoids drawn in both seats\n", seatTestMinArmed);
 }
 
+// vr_agarms_pool_check [frames]: for so many frames each armed humanoid's bones as the pool laid them made again here,
+// alone, from the same state in the same instant, and compared byte for byte (its feet's record too).
+struct PoolCheck
+{
+    int           frames{0};
+    int           poses{0}, differ{0};
+    bool          have[maxSkinWorks]{};
+    unsigned char before[maxSkinWorks][agfeet::stateBytes]{};
+};
+PoolCheck poolCheck; // seat-shared: a debug check
+
+void poolCheck_f()
+{
+    poolCheck.frames = Cmd_Argc() > 1 ? za::max(1, Q_atoi(Cmd_Argv(1))) : 72;
+    poolCheck.poses = poolCheck.differ = 0;
+}
+
+void poolCheckBefore()
+{
+    for (int i = 0; i < skinWorkN; i++)
+    {
+        poolCheck.have[i] = skinWorks[i].drawn.a && agfeet::saveState(skinWorks[i].drawn.num, poolCheck.before[i]);
+    }
+}
+
+void poolCheckAfter()
+{
+    for (int i = 0; i < skinWorkN; i++)
+    {
+        SkinWork&       w = skinWorks[i];
+        agarms::Placed  placed;
+        unsigned char   now[agfeet::stateBytes]{}, again[agfeet::stateBytes]{};
+        rig2::ArmedPose p = w.drawn;
+        if (!p.done || !poolCheck.have[i] || (w.ticket >= 0 && !agarms::batchPeek(w.ticket, placed)))
+        {
+            continue;
+        }
+        (void)agfeet::saveState(p.num, now);
+        agfeet::loadState(p.num, poolCheck.before[i]);
+        rig2::armedPose(p, *w.rig, w.posed, w.kicked ? w.kick : nullptr, w.ticket >= 0 ? placed : w.placed);
+        (void)agfeet::saveState(p.num, again);
+        const auto same = [](const auto& a, const auto& b) { return ZA_MEMCMP(&a, &b, sizeof(a)) == 0; };
+        poolCheck.poses++;
+        poolCheck.differ += same(p.F, w.drawn.F) && same(p.corr, w.drawn.corr) && same(p.own, w.drawn.own) &&
+                                    p.stretches.n == w.drawn.stretches.n && ZA_MEMCMP(now, again, sizeof(now)) == 0
+                                ? 0
+                                : 1;
+    }
+    if (--poolCheck.frames == 0)
+    {
+        Con_Printf("vr_agarms_pool_check: %d poses laid on the pool made again alone, %d differ\n",
+                   poolCheck.poses,
+                   poolCheck.differ);
+    }
+}
+
+// The queued arms' solves on the pool, each humanoid's bones laid on its authored rig right after its own.
+void solveAndPose()
+{
+    int byTicket[maxSkinWorks];
+    int others[maxSkinWorks];
+    int otherN = 0;
+    za::fill(byTicket, byTicket + maxSkinWorks, -1);
+    for (int i = 0; i < skinWorkN; i++)
+    {
+        SkinWork& w = skinWorks[i];
+        if (!relinkSkinnedDrawBegin(w))
+        {
+            continue;
+        }
+        if (w.ticket < 0)
+        {
+            others[otherN++] = i;
+        }
+        else if (w.ticket < maxSkinWorks)
+        {
+            byTicket[w.ticket] = i;
+        }
+    }
+    if (poolCheck.frames > 0)
+    {
+        poolCheckBefore();
+    }
+    agarms::batchRun(otherN,
+                     [&](int ticket, const agarms::Placed* solved)
+    {
+        const int i = ticket < 0 ? others[-1 - ticket] : ticket < maxSkinWorks && solved ? byTicket[ticket] : -1;
+        if (i >= 0)
+        {
+            SkinWork& w = skinWorks[i];
+            rig2::armedPose(w.drawn, *w.rig, w.posed, w.kicked ? w.kick : nullptr, solved ? *solved : w.placed);
+        }
+    });
+    if (poolCheck.frames > 0)
+    {
+        poolCheckAfter();
+    }
+}
+
 void relinkArms()
 {
     if (!vr_agrunt_ik.value)
@@ -1872,20 +1972,21 @@ void relinkArms()
         QVR_TRACY_SCOPE(tracySkinned, "armed arms: skinned props");
         if (skinWorkN < maxSkinWorks)
         {
-            // (the arms' jobs: the rest after the frame's solves, below, in this order)
+            // (the arms' jobs: the rest after the frame's solves, below, in this order; one whose arms are its last
+            // solve's too, its bones laid on the pool with the others')
             SkinWork& w = skinWorks[skinWorkN];
             w.sig       = sig;
             w.share     = true;
             w.seat      = seatIndex;
             if (relinkSkinnedBegin(s, e, hdr, pose1, pose2, blend, w, true))
             {
-                if (w.ticket >= 0)
+                if (w.ticket >= 0 || (agarms::batching() && !rec))
                 {
                     w.rec = rec;
                     skinWorkN++;
                     continue;
                 }
-                relinkSkinnedEnd(w, target); // (solved or reused in place: finished now, as before)
+                relinkSkinnedEnd(w, target); // (no jobs, or measured: finished now)
             }
         }
         else
@@ -1897,7 +1998,7 @@ void relinkArms()
             poselive::recorded();
         }
     }
-    agarms::batchRun();
+    solveAndPose();
     for (int i = 0; i < skinWorkN; i++)
     {
         QVR_TRACY_SCOPE(tracyCommit, "armed arms: skinned props (after the solves)");
@@ -3128,6 +3229,7 @@ void registerCommands()
     Cmd_AddCommand("vr_agholds_pose", holdPose_f);
     Cmd_AddCommand("vr_adgrip_test", adGripTest_f);
     Cmd_AddCommand("vr_agarms_seat_test", seatTest_f);
+    Cmd_AddCommand("vr_agarms_pool_check", poolCheck_f);
     aggrip::registerCommands();
     agoffgrip::registerCommands();
     agarms::registerCommands();

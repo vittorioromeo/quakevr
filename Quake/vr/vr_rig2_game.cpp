@@ -8,7 +8,7 @@
 // - live: each bone's local motion between the frame lerp's two poses (their fits; a bone's turn about its joint, not a
 //   straight line between its places), its hit reaction's kick (hitreact::boneKicks, per authored bone), a hidden bone
 //   collapsed (his dropped gun);
-// - armed (hitreact.cpp relinkSkinned, liveArmed): the bones as that solve has them (the frame, legs, upper body, turns,
+// - armed (hitreact.cpp relinkSkinned, armedDraw): the bones as that solve has them (the frame, legs, upper body, turns,
 //   kicks), the arms from agarms' solve laid on the authored arm bones within their limits (armsOnRig: the clavicle aimed
 //   at its shoulder, the upper arm at its elbow with its twist the solve's, the forearm's hinge at its wrist, the hand to
 //   its grip frame's turn), its weapons carried with the hands as drawn; a take's legs (aglegs) on the leg bones
@@ -19,6 +19,7 @@
 #include <stdlib.h>
 #include "vr_testkit.hpp"
 #include "vr_rig2.hpp"
+#include "vr_rig2_armed.hpp"
 #include "vr_agarms.hpp"
 #include "vr_agbody.hpp"
 #include "vr_animsmooth.hpp"
@@ -164,7 +165,6 @@ struct ArmStats
     float elbowOff{0.f}, elbowOffMost{0.f}; // the elbow from the solve's (units)
     // each entity's most hand off (vr_rig2_arms lists them: which pose moved; adikrelax2, 2026-12-03)
     static constexpr int entMax = 512;
-    int                  curEnt{-1}; // (the entity being laid: liveArmed)
     float                entOff[entMax]{}, entElbow[entMax]{};
 };
 ArmStats armStats;
@@ -242,7 +242,12 @@ BonesCache bonesCache;
 
 // ---- The arms and legs laid on the authored rig ----
 
-void armsOnRig(const Rig& a, const agarms::Placed& placed, rigpose::Rigid* F, rigpose::Rigid* weaponCorr, Stretches* stretchOut)
+void armsOnRig(const Rig&            a,
+               const agarms::Placed& placed,
+               rigpose::Rigid*       F,
+               rigpose::Rigid*       weaponCorr,
+               Stretches*            stretchOut,
+               ArmLaid (&laid)[2])
 {
     const Bones& k = bonesOf(a);
     if (stretchOut)
@@ -318,30 +323,47 @@ void armsOnRig(const Rig& a, const agarms::Placed& placed, rigpose::Rigid* F, ri
             F[k.weapon] = F[d.hand]; // (fixed on the right hand)
         }
         // Its weapon carried as its hand is drawn; the numbers.
-        weaponCorr[s]        = compose(F[d.hand], inverse(placed.handM[s]));
-        const float off      = glm::length(rigpose::apply(F[d.hand], H.end) - rigpose::apply(placed.handM[s], H.end));
-        const float turn     = turnDeg(F[d.hand].rot, placed.handM[s].rot);
-        const float elbowOff = glm::length(E - placed.elbow[s]);
-        ArmStats&   t        = armStats;
+        weaponCorr[s]    = compose(F[d.hand], inverse(placed.handM[s]));
+        laid[s].on       = true;
+        laid[s].handOff  = glm::length(rigpose::apply(F[d.hand], H.end) - rigpose::apply(placed.handM[s], H.end));
+        laid[s].gripTurn = turnDeg(F[d.hand].rot, placed.handM[s].rot);
+        laid[s].elbowOff = glm::length(E - placed.elbow[s]);
+        for (int i = 0; i < 4; i++)
+        {
+            laid[s].part[i] = hp[i];
+        }
+    }
+}
+
+// Entity `num`'s arms as laid, into the numbers vr_rig2_arms prints (main thread).
+static void countArms(int num, const ArmLaid (&laid)[2])
+{
+    for (const ArmLaid& l : laid)
+    {
+        if (!l.on)
+        {
+            continue;
+        }
+        ArmStats& t = armStats;
         t.n++;
-        t.handOff += off;
-        t.handOffMost = za::max(t.handOffMost, off);
-        t.gripTurn += turn;
-        t.gripTurnMost   = za::max(t.gripTurnMost, turn);
-        const float held = hp[0] + hp[1] + hp[2] + hp[3];
+        t.handOff += l.handOff;
+        t.handOffMost = za::max(t.handOffMost, l.handOff);
+        t.gripTurn += l.gripTurn;
+        t.gripTurnMost   = za::max(t.gripTurnMost, l.gripTurn);
+        const float held = l.part[0] + l.part[1] + l.part[2] + l.part[3];
         t.held += held;
         t.heldMost = za::max(t.heldMost, held);
         for (int i = 0; i < 4; i++)
         {
-            t.part[i] += hp[i];
-            t.partMost[i] = za::max(t.partMost[i], hp[i]);
+            t.part[i] += l.part[i];
+            t.partMost[i] = za::max(t.partMost[i], l.part[i]);
         }
-        t.elbowOff += elbowOff;
-        t.elbowOffMost = za::max(t.elbowOffMost, elbowOff);
-        if (t.curEnt >= 0 && t.curEnt < ArmStats::entMax)
+        t.elbowOff += l.elbowOff;
+        t.elbowOffMost = za::max(t.elbowOffMost, l.elbowOff);
+        if (num >= 0 && num < ArmStats::entMax)
         {
-            t.entOff[t.curEnt]   = za::max(t.entOff[t.curEnt], off);
-            t.entElbow[t.curEnt] = za::max(t.entElbow[t.curEnt], hp[2]);
+            t.entOff[num]   = za::max(t.entOff[num], l.handOff);
+            t.entElbow[num] = za::max(t.entElbow[num], l.part[2]);
         }
     }
 }
@@ -663,7 +685,7 @@ struct LerpNow
     float blend{0.f};
 };
 za::Vector<LerpNow> lerps;
-za::Vector<int>     armedAt; // (by entity number: the frame liveArmed last drew it; vr_rig2_motion_test)
+za::Vector<int>     armedAt; // (by entity number: the frame armedDraw last drew it; vr_rig2_motion_test)
 
 // R_SetupAliasFrame's lerp, read (hitreact.cpp drawnPoses').
 void lerpOf(const entity_t* e, const aliashdr_t* hdr, int& pose1, int& pose2, float& blend)
@@ -724,19 +746,32 @@ void lerpOf(const entity_t* e, const aliashdr_t* hdr, int& pose1, int& pose2, fl
     return {0.5f * (lo.x + hi.x), 0.5f * (lo.y + hi.y), lo.z};
 }
 
+// Whether feetOnRig has the bones it needs.
+[[nodiscard]] static bool feetRigged(const Rig& a)
+{
+    for (const Side& d : bonesOf(a).side)
+    {
+        if (d.thigh < 0 || d.shin < 0 || d.foot < 0)
+        {
+            return false;
+        }
+    }
+    return true;
+}
+
 // The legs in `F` taken to where their feet stand on the floor (agfeet::plant).
 static void feetOnRig(const Rig& a, const ragdoll::Rig& rig, const entity_t* e, int num, rigpose::Rigid* F, bool loose)
 {
+    if (!feetRigged(a))
+    {
+        return;
+    }
     const Bones& k = bonesOf(a);
     agfeet::Leg  legs[2];
     glm::vec3    soles[2]; // (at rest)
     for (int s = 0; s < 2; s++)
     {
         const Side& d = k.side[s];
-        if (d.thigh < 0 || d.shin < 0 || d.foot < 0)
-        {
-            return;
-        }
         const Bone &T = a.bones[d.thigh], &Sh = a.bones[d.shin], &Ft = a.bones[d.foot];
         legs[s].hip   = rigpose::apply(F[T.parent], T.pivot);
         legs[s].knee  = rigpose::apply(F[d.shin], Sh.pivot);
@@ -830,63 +865,69 @@ static void feetOnRig(const Rig& a, const ragdoll::Rig& rig, const entity_t* e, 
     agfeet::drawnAt(num, sole, at);
 }
 
-void liveArmed(const entity_t*       e,
+bool armedBegin(ArmedPose& p, const entity_t* e, const ragdoll::Rig& rig, bool keyedArms, bool steps)
+{
+    p.done       = false;
+    const Rig* a = rigFor(rig.model);
+    p.a          = a && a->numBones == rig.numBones && e && e->model == rig.model ? a : nullptr;
+    if (!p.a)
+    {
+        return false;
+    }
+    p.e         = e;
+    p.num       = static_cast<int>(e - cl_entities);
+    p.keyedArms = keyedArms;
+    p.steps     = steps;
+    p.kneels    = aglegs::placed(p.num, p.kneel) && p.kneel.on > 0.f;
+    // (what armedPose only reads: the rig's bones by name, its feet's own record)
+    if (feetRigged(*a) && steps)
+    {
+        agfeet::claim(p.num);
+    }
+    return true;
+}
+
+void armedPose(ArmedPose&            p,
                const ragdoll::Rig&   rig,
                const rigpose::Rigid* posed,
                const rigpose::Rigid* kick,
-               agarms::Placed&       placed,
-               int                   pose1,
-               int                   pose2,
-               float                 blend,
-               bool                  keyedArms,
-               bool                  steps)
+               const agarms::Placed& placed)
 {
-    const Rig* a = rigFor(rig.model);
-    if (!a || a->numBones != rig.numBones || !e || e->model != rig.model)
-    {
-        return;
-    }
-    rigpose::Rigid F[maxBones];
+    const Rig&            a   = *p.a;
+    rigpose::Rigid* const F   = p.F;
+    const int             num = p.num;
     for (int b = 0; b < rig.numBones; b++)
     {
         F[b] = kick ? compose(kick[b], posed[b]) : posed[b];
     }
-    const int num = static_cast<int>(e - cl_entities);
-    if (static_cast<int>(armedAt.size()) <= num)
-    {
-        armedAt.resize(static_cast<za::SizeT>(num + 1));
-    }
-    armedAt[static_cast<za::SizeT>(num)] = host_framecount;
+    const Bones& k = bonesOf(a);
     // Its feet where they stand on the floor (agfeet), then a take's kneel over them.
-    aglegs::Placed lp;
-    const bool     kneels = aglegs::placed(num, lp) && lp.on > 0.f;
-    PosedLegs      own;
-    if (steps)
+    p.own = PosedLegs{};
+    if (p.steps)
     {
-        const Bones& k = bonesOf(*a);
         for (int i = 0; i < 6; i++)
         {
             const Side& d = k.side[i / 3];
-            own.bone[i]   = i % 3 == 0 ? d.thigh : i % 3 == 1 ? d.shin : d.foot;
-            own.F[i]      = own.bone[i] >= 0 ? F[own.bone[i]] : own.F[i];
+            p.own.bone[i] = i % 3 == 0 ? d.thigh : i % 3 == 1 ? d.shin : d.foot;
+            p.own.F[i]    = p.own.bone[i] >= 0 ? F[p.own.bone[i]] : p.own.F[i];
         }
-        feetOnRig(*a, rig, e, num, F, kneels || keyedArms);
+        feetOnRig(a, rig, p.e, num, F, p.kneels || p.keyedArms);
     }
-    if (kneels)
+    if (p.kneels)
     {
-        legsOnRig(*a, lp, F);
+        legsOnRig(a, p.kneel, F);
     }
-    rigpose::Rigid corr[2];
-    Stretches      stretches;
-    if (keyedArms)
+    p.corr[0] = p.corr[1] = rigpose::Rigid{};
+    p.arms[0] = p.arms[1] = ArmLaid{};
+    p.stretches.n         = 0;
+    if (p.keyedArms)
     {
         // The Rig Studio's arm keys (a sequence's Arms, an override track on an arm bone; vr_rigseq.cpp): the arm bones
         // as keyed (and drawn: `posed`), the weapons on the hands so (the right on the weapon bone, fixed to its hand).
-        const Bones& k = bonesOf(*a);
         for (int s = 0; s < 2; s++)
         {
             const int hand = k.side[s].hand;
-            corr[s]        = hand >= 0 ? compose(F[hand], inverse(placed.handM[s])) : rigpose::Rigid{};
+            p.corr[s]      = hand >= 0 ? compose(F[hand], inverse(placed.handM[s])) : rigpose::Rigid{};
             if (s == 0 && hand >= 0 && k.weapon >= 0)
             {
                 F[k.weapon] = F[hand];
@@ -895,21 +936,35 @@ void liveArmed(const entity_t*       e,
     }
     else
     {
-        armStats.curEnt = num;
-        armsOnRig(*a, placed, F, corr, &stretches);
-        armStats.curEnt = -1;
+        armsOnRig(a, placed, F, p.corr, &p.stretches, p.arms);
     }
+    p.done = true;
+}
+
+void armedDraw(ArmedPose& p, const ragdoll::Rig& rig, agarms::Placed& placed, int pose1, int pose2, float blend)
+{
+    const int num = p.num;
+    if (static_cast<int>(armedAt.size()) <= num)
+    {
+        armedAt.resize(static_cast<za::SizeT>(num + 1));
+    }
+    armedAt[static_cast<za::SizeT>(num)] = host_framecount;
+    if (p.steps)
+    {
+        agfeet::count(num);
+    }
+    countArms(num, p.arms);
     for (int s = 0; s < 2; s++)
     {
         const glm::vec3 was = placed.weapon[s].pos;
-        placed.weapon[s]    = compose(corr[s], placed.weapon[s]);
+        placed.weapon[s]    = compose(p.corr[s], placed.weapon[s]);
         placed.rigMoved[s]  = glm::length(placed.weapon[s].pos - was);
     }
-    keep(1, num, *a, F, cl.time, recorder.every, &stretches); // (vr_rig2_record armed)
-    drawLive(num, rig.model, F, rig.numBones, hiddenOf(rig, pose1, pose2, blend), stretches.n > 0 ? &stretches : nullptr);
-    if (steps && !kneels)
+    keep(1, num, *p.a, p.F, cl.time, recorder.every, &p.stretches); // (vr_rig2_record armed)
+    drawLive(num, rig.model, p.F, rig.numBones, hiddenOf(rig, pose1, pose2, blend), p.stretches.n > 0 ? &p.stretches : nullptr);
+    if (p.steps && !p.kneels)
     {
-        keepLegs(num, own);
+        keepLegs(num, p.own);
     }
 }
 

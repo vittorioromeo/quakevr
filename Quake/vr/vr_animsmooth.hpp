@@ -40,7 +40,9 @@ bool splineOf(const entity_s* e, const void* aliashdr, int pose1, int pose2, flo
 // them), on the dequantised poses, in the poses' byte units (times the header's scale plus scale_origin: model units).
 // Not a hit reaction's kick (RigKick). The beasts' armour (hitmodel::drawnVertexPoints with a client lerp;
 // archive/ROUND26.md "armourrebuild"). False: not a Quake .mdl, a pose or a vertex out of range.
-bool drawnPoints(const entity_s* e, int pose1, int pose2, float blend, const int* verts, int n, glm::vec3* out);
+// `once`: the .mdl itself is not drawn now (an armed humanoid's: drawn on its authored rig): where no rows are at hand
+// only those the vertices need are made, and not kept.
+bool drawnPoints(const entity_s* e, int pose1, int pose2, float blend, const int* verts, int n, glm::vec3* out, bool once = false);
 
 // The server's lerp of a monster (hitmodel's track: the client's lerp copied, vr_hitmodel.cpp): pose1 -> pose2 at `blend`
 // over `span1` seconds, the lerp before it from `pose0` over `span0` (-1 / 0: none, as R_AnimHistoryPush decides).

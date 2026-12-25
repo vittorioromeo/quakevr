@@ -23,6 +23,7 @@
 #include "vr_ragdoll.hpp"
 #include "vr_rigpose.hpp"
 #include "Zancle/Container/Vector.hpp"
+#include "Zancle/Vocabulary/FunctionRef.hpp"
 
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
@@ -226,17 +227,22 @@ bool solve(const entity_t*       e,
 // taken): a ticket, or -1 (solve it in place now: batching off, a debug mode, the batch full); batchRun runs every
 // queued solve (on the pool); batchTake each ticket's result (solve's: false none), in any order; batchEnd. The results
 // are the same as solve's, bit for bit.
-void              batchBegin();
-[[nodiscard]] int batchQueue(const entity_t*       e,
-                             const aliashdr_t*     hdr,
-                             const ragdoll::Rig&   rig,
-                             const Spec&           spec,
-                             const rigpose::Rigid* posed,
-                             const rigpose::Rigid* kick,
-                             const Targets&        t);
-void              batchRun();
-bool              batchTake(int ticket, Placed& out);
-void              batchEnd();
+// batchRun's `then`: called right after each solve on the thread that made it, with its ticket and result (null: none);
+// and beside them for `others` more, (-1 - i, null). One the solves already run in place had no call. It touches only
+// that humanoid's own data.
+void               batchBegin();
+[[nodiscard]] bool batching(); // (batchQueue takes solves)
+[[nodiscard]] int  batchQueue(const entity_t*       e,
+                              const aliashdr_t*     hdr,
+                              const ragdoll::Rig&   rig,
+                              const Spec&           spec,
+                              const rigpose::Rigid* posed,
+                              const rigpose::Rigid* kick,
+                              const Targets&        t);
+void               batchRun(int others, za::FunctionRef<void(int ticket, const Placed* solved)> then);
+bool               batchTake(int ticket, Placed& out);
+[[nodiscard]] bool batchPeek(int ticket, Placed& out); // (a run solve's result, not taken: a check)
+void               batchEnd();
 
 // vr_agarms_lod (Graphics > Performance): instead of solve, `e`'s last solve reused this frame (true; `out` placed as
 // solve's) when it is far (past vr_agarms_lod_near from the view) and not its turn: solved every vr_agarms_lod_far

@@ -597,6 +597,7 @@ bool relinkSkinnedBegin(const ArmPose&    s,
     w.pose2                  = pose2;
     w.blend                  = blend;
     w.ticket                 = -1;
+    w.drawn.done             = false;
     const ArmedRig*     a    = armedRigOf(e->model);
     const ragdoll::Rig* rig  = ragdoll::rigFor(e->model);
     agarms::Spec&       spec = w.spec;
@@ -1007,6 +1008,12 @@ void GripTarget::consider(const entity_t* e, int modelKind, int mainSlot, int of
         *this = {modelKind, mainSlot, offSlot, d};
 }
 
+bool relinkSkinnedDrawBegin(SkinWork& w)
+{
+    return w.rig->authored &&
+           rig2::armedBegin(w.drawn, w.e, *w.rig, w.layerArms, viewDistance(w.e) < vr_agrunt_feet_far.value);
+}
+
 void relinkSkinnedEnd(SkinWork& w, GripTarget* target)
 {
     if (w.ticket >= 0 && !agarms::batchTake(w.ticket, w.placed))
@@ -1017,11 +1024,11 @@ void relinkSkinnedEnd(SkinWork& w, GripTarget* target)
     const entity_t*        e     = w.e;
     const ragdoll::Rig*    rig   = w.rig;
     const int              pose1 = w.pose1, pose2 = w.pose2;
-    const float            blend     = w.blend;
-    const rigpose::Rigid*  posed     = w.posed;
-    const rigpose::Rigid*  kick      = w.kick;
-    const bool             kicked    = w.kicked;
-    const bool             layerArms = w.layerArms, hasR = w.hasR;
+    const float            blend  = w.blend;
+    const rigpose::Rigid*  posed  = w.posed;
+    const rigpose::Rigid*  kick   = w.kick;
+    const bool             kicked = w.kicked;
+    const bool             hasR   = w.hasR;
     const int              kind = w.kind, slot = w.slot, slotL = w.slotL;
     const glm::vec3&       secondPoint = w.secondPoint;
     const agarms::Targets& t           = w.t;
@@ -1031,16 +1038,14 @@ void relinkSkinnedEnd(SkinWork& w, GripTarget* target)
         // drawn on the authored rig, its arms laid on its arm bones within their limits, its weapons carried
         // by its hands as drawn (vr_rig2_game.cpp)
         QVR_TRACY_SCOPE(tracyLive, "armed pose: rig2 live armed");
-        rig2::liveArmed(e,
-                        *rig,
-                        posed,
-                        kicked ? kick : nullptr,
-                        placed,
-                        pose1,
-                        pose2,
-                        blend,
-                        layerArms,
-                        viewDistance(e) < vr_agrunt_feet_far.value);
+        if (!w.drawn.done && relinkSkinnedDrawBegin(w))
+        {
+            rig2::armedPose(w.drawn, *rig, posed, kicked ? kick : nullptr, placed);
+        }
+        if (w.drawn.done)
+        {
+            rig2::armedDraw(w.drawn, *rig, placed, pose1, pose2, blend);
+        }
     }
     if (ArmPose* seen = armPoseOf(s.ent, false))
     {

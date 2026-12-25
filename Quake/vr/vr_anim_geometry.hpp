@@ -111,5 +111,7 @@ glm::vec3              drawnVertex(const SmoothModel* m,
                                    const glm::vec4*   rows,
                                    bool               rebuild);
 const za::Vector<int>& vboOfVert(SmoothModel& m, const aliashdr_t* hdr);
-int                    nextPose(const SmoothModel& m, const aliashdr_t* hdr, int pose);
+// The bones whose rows drawnVertex reads for the .mdl vertices `verts`, with their parents (all ones: every bone).
+[[nodiscard]] za::U32 pointBones(SmoothModel& m, const aliashdr_t* hdr, const int* verts, int n, bool rebuild);
+int                   nextPose(const SmoothModel& m, const aliashdr_t* hdr, int pose);
 } // namespace qvr::animsmooth::detail
