@@ -784,6 +784,18 @@ extern "C" int VR_GLESDefineChanged(void)
 }
 
 // The lite form's bits the settings give, ES or not (VR_GLESWorldLite: the PC's share of them, vr_gl_pc_forms).
+// Every bit but the sign's is taken, each by one setting (medium precision once shared vr_gl_alias_nofb's, so
+// vr_gl_mediump did nothing). A new one goes into this check too.
+constexpr long long liteWorldBits  = 0xbf;      // the world's features (gl_shaders.c gl_world_lite_names)
+constexpr long long liteAliasBits  = 1 << 8;    // vr_gl_alias_lite
+constexpr long long litePlainBits  = 1023 << 9; // vr_gl_alias_plain_mask
+constexpr long long liteLightsBits = 511 << 19; // the lights' loops (gl_shaders.c GL_LightsLiteDefines)
+constexpr long long liteVlightBit  = 1 << 28;   // vr_gl_alias_vlight
+static_assert((liteWorldBits | VR_GL_LITE_MEDIUMP_BIT | liteAliasBits | litePlainBits | liteLightsBits | liteVlightBit |
+               VR_GL_LITE_NOFB_BIT | VR_GL_LITE_FLAT_BIT) ==
+                  liteWorldBits + VR_GL_LITE_MEDIUMP_BIT + liteAliasBits + litePlainBits + liteLightsBits +
+                      liteVlightBit + VR_GL_LITE_NOFB_BIT + VR_GL_LITE_FLAT_BIT,
+              "two of the lite form's settings share a bit");
 static int worldLiteBits(void)
 {
     if (vr_gl_world_lite.value <= 0.f || eyecheck::way() == eyecheck::Way::WholeShaders)
@@ -801,7 +813,7 @@ static int worldLiteBits(void)
     }
     if (vr_gl_mediump.value != 0.f)
     {
-        lite |= 1 << 29; // qworld: colours and light terms at medium precision (gl_shaders.c QVR_MP; the PC's mask never keeps it)
+        lite |= VR_GL_LITE_MEDIUMP_BIT; // qworld: colours and light terms at medium precision (gl_shaders.c QVR_MP; the PC's mask never keeps it)
     }
     if (vr_gl_alias_lite.value != 0.f)
     {
@@ -818,11 +830,11 @@ static int worldLiteBits(void)
         // lights are all added flat on the CPU: your body and, with vr_gl_alias_flat, the gore; Quake's lights only)
         if (vr_gl_alias_nofb.value != 0.f)
         {
-            lite |= 1 << 29;
+            lite |= VR_GL_LITE_NOFB_BIT;
         }
         if (vr_gl_alias_flat.value != 0.f && (vr_gl_quake_dlights.value != 0.f || vr_gl_alias_body.value >= 2.f))
         {
-            lite |= 1 << 30;
+            lite |= VR_GL_LITE_FLAT_BIT;
         }
     }
     if (vr_gl_world_lite.value < 2.f)
@@ -831,7 +843,7 @@ static int worldLiteBits(void)
     }
     // C4i (QUEST_OPTIMISATIONS.md 6p): the other switches off in the Quest preset or his settings, each a uniform the
     // shader tests (gl_shaders.h QVR_WORLD_FS_LITE): 4 normal maps, 8 the dynamic ambient occlusion, 16 caustics, 32
-    // retro lighting, 64 retro textures, 128 detail textures.
+    // retro lighting, 128 detail textures.
     const struct
     {
         bool off;
@@ -841,7 +853,7 @@ static int worldLiteBits(void)
         {vr_ao_dynamic.value <= 0.f && vr_ao_brush.value <= 0.f, 8},
         {vr_water_caustics.value == 0.f, 16},
         {vr_retrolight.value == 0.f, 32},
-        // (64, retro textures, never: with RetroBegin compiled out Adreno's compiler (Quest 3, driver 0837) can read
+        // (Retro textures, never: with RetroBegin compiled out Adreno's compiler (Quest 3, driver 0837) can read
         // every world texture at its smallest mip level, the walls flat in their average colours (C4j,
         // QUEST_OPTIMISATIONS.md 6q). It depends on the rest of the shader: C4m's eyeshots had them textured with the
         // lights' lite form on, flat with it off (6t), so it is no safe cut (-0.8 ms in a fight, -0.4 at the start).

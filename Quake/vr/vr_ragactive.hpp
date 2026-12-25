@@ -496,8 +496,9 @@ struct Stagger
     double                  stepFrom{0.0};
     float                   stepTime{0.22f}; // s: this step's
     glm::vec3               stepA{0.f}, stepB{0.f};
-    int                     steps{0};
-    int                     stepsMost{4}; // its backpedal's steps at most (vr_ragdoll_active_stagger_steps)
+    bool stepAnew{false}; // struck again mid-step (restagger): that step sized anew for its new speed, next frame
+    int  steps{0};
+    int  stepsMost{4}; // its backpedal's steps at most (vr_ragdoll_active_stagger_steps)
     // (foeshove4) Held by a limb in its place: the steps forgotten since (staggerHeldStepBack) and when the last
     // was (its drive's clock, < 0 not yet).
     int   stepsBack{0};

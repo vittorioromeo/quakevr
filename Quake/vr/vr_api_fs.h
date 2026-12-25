@@ -98,7 +98,11 @@ extern "C"
         VR_GL_PCFORM_LITEWORLD   = 1 << 3 // the lite world: the settings' dead features compiled out (vr_gl_world_lite)
     };
 #define VR_GL_PCFORM_UNLIT_BIT \
-    (1 << 30)                     // VR_GLESWorldLite's bit on the PC: the unlit world's programs made (gl_shaders.c)
+    (1 << 30) // VR_GLESWorldLite's bit on the PC: the unlit world's programs made (gl_shaders.c)
+#define VR_GL_LITE_MEDIUMP_BIT \
+    (1 << 6) // VR_GLESWorldLite's bit under the ES profile: colours and light terms at medium precision (vr_gl_mediump)
+#define VR_GL_LITE_NOFB_BIT (1 << 29) // ... the models' variant without the fullbright read (vr_gl_alias_nofb)
+#define VR_GL_LITE_FLAT_BIT (1 << 30) // ... and the one without the dynamic lights' loop (vr_gl_alias_flat)
     int VR_GLLiteForms(int part); // vr_glsafe.cpp: nonzero: the program forms of `part` (VR_GL_PCFORM_*) in use (ES: all)
 #define VR_ALIAS_GORE_NEEDS \
     (4 | 8) // C4x: the features the models' gore form keeps (wounds and the wet coat, dents: vr_api_render.h VR_AliasPlainNeeds' bits)

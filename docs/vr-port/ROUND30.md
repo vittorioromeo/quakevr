@@ -44,3 +44,25 @@ Files: `Misc/quakevr/attach_test.sh`, `Quake/game/vr_waterzap_test.cpp`.
   Run 34 without a `setpos` first: its crate half failed five checks from 0 300 25 (why: not looked into).
 - **Gibs in both hands**: the game was right, the tests' hands were wrong. A gib lies on the palm by its surface since "gripmodel"
   and is 45 cm wide; the hands were 14 cm apart, inside it. `twohand_regrip_test.sh`, `gib_2h_throw_test.sh`: as far apart as it is.
+
+## flatfix: a second shove throws a staggering enemy farther; rope to rope catches at once (agent/flatfix, 2026-12-25)
+
+- **Shoved again as it staggers**, an enemy goes 1.4 times as far as with one shove (was 1.13) before it falls. The step it was in was sized
+  for the first shove's slowing end: its hips ran out over the planted foot and it sagged. `restagger` now sizes that step anew
+  (`Stagger::stepAnew`), and the next ones are quicker until the feet have caught up. A single shove is as before. Also in VR.
+  `vr_ragactive.cpp/.hpp`; `vr_flat_restagger_test shots` takes pictures of it.
+- **Flat screen, rope to rope**: jumping off a swinging rope, you catch the next one you fly into (0.14 s; was 0.79 s and the rope after it).
+  The wait of 0.4 s before a new grab holds only for the rope you left. You hang half a unit farther off a rope (`flatRopeGap` 10.5), so that
+  no elbow folds past 150 degrees. `vr_climb.cpp`; new scene `flat_rope_row`.
+- **Tests that were outdated, the game right**: `flatpose_test.sh` (the eyes and the crouch are at the body's own height since deskcam; the look at
+  the near knight went over its head; the visor's moving lines counted as a cut gun; dying knights stood in the next shot's way) and test 9 of
+  `flatfg2h_test.sh` (the brick fell before the grab).
+## mpbit: the Quest's medium precision is a setting again, and on (agent/mpbit, 2026-12-25)
+
+Nothing changes to the eye or in speed: the Quest had been drawing colours and light at medium precision since 2026-11-23, by
+mistake. "Medium Precision Colours" (`vr_gl_mediump`, off by default) and "No Fullbright Read" (`vr_gl_alias_nofb`, on) had
+the same bit, so the first did nothing. Each has its own now, and two settings on one bit no longer compile.
+Turning it off was the plan; measured on the headset, it is what makes a gib fight 0.2 to 0.6 ms a frame faster, with no
+difference at e1m1's start or in the hub and none to see in the pictures. So it stays, now as the default.
+Files: `vr_glsafe.cpp`, `vr_api_fs.h`, `iw/gl_shaders_async.c`, `iw/gl_shaders_strings.c`, `vr_tunables.inc`. Numbers:
+QUEST_OPTIMISATIONS.md "Medium precision".
