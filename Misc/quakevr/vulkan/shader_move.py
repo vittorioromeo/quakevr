@@ -245,9 +245,12 @@ class Mover:
         for f in self.files:  # a macro with parameters that one stage uses twice is defined twice there
             if f.endswith(STAGES):
                 uses = collections.Counter()
-                for r in self.files[f]:
-                    if r.source != "=":
-                        self.value(r.source, r.text, uses=uses)
+                try:
+                    for r in self.files[f]:
+                        if r.source != "=":
+                            self.value(r.source, r.text, uses=uses)
+                except Bad:  # (file() says it, when the file is asked for)
+                    pass
                 self.many |= {n for n, c in uses.items() if c > 1}
 
     def known(self, source, name):
@@ -505,10 +508,18 @@ def is_empty(d):
 
 
 def check(mover, folder):
-    bad, empty = [], [k for k in mover.home if (d := mover.src.find(*k)) and is_empty(d)]
-    if empty and len(empty) < len(mover.home):
-        bad += [f"{s}: {n} has a text, and other names of {TABLE} are empty: give the text to its file" for s, n in mover.home if (s, n) not in empty]
-    files = [NUMBERS] if empty else list(mover.files)
+    bad, empty, full = [], [], []
+    for source, name in mover.home:
+        try:
+            d = mover.src.find(source, name)
+        except Bad:  # (its file is gone)
+            d = None
+        if d:
+            (empty if is_empty(d) else full).append(f"{source}: {name}")
+    emptied = len(full) < len(mover.home)  # (--empty was here, or whoever has a file by now took the name away)
+    if emptied:
+        bad += [f"{x} has a text, and other names of {TABLE} are empty: the text belongs into its file" for x in full]
+    files = [NUMBERS] if emptied else list(mover.files)
     for f in files:
         want = mover.file(f)
         try:
@@ -519,7 +530,7 @@ def check(mover, folder):
         if have != want:
             n = 0 if have is None else next((i for i, (a, b) in enumerate(zip(have.split("\n"), want.split("\n")), 1) if a != b), 0)
             bad.append(f"{folder}/{f}: " + ("isn't there" if have is None else f"line {n} isn't what its string says"))
-    print("\n".join(bad) if bad else f"{len(files)} files say what the C side says" + (f"; {len(empty)} strings are empty" if empty else ""))
+    print("\n".join(bad) if bad else f"{len(files)} files say what the C side says" + (f"; {len(empty)} strings are empty, {len(mover.home) - len(empty)} names gone" if emptied else ""))
     return 1 if bad else 0
 
 
