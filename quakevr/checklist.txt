@@ -32,7 +32,6 @@ VR: In the tutorial's lesson 8, read the HOLSTERS board over the bench and chain
 ## Armed ogres and grunts
 
 Flat-screen or VR: Stand anywhere between touching distance and 10 metres from the armed ogre, or keep stepping back and forward to hold a distance: it never just stands or backs off. Far it shoots grenades, nearer than about 4.5 metres it comes at you with the chainsaw. {tags:enemies,weapons,vr,flatscreen} {test:ogre_armed}
-Flat-screen or VR: Stay about three metres from the grunt with the rocket launcher: after a moment it runs at you and shoves or strikes you instead of only backing off. {tags:enemies,weapons,vr,flatscreen} {test:launcher_close}
 VR: Punch or grab the armed ogre's forearm, just below the elbow: it keeps its weapon. Then punch its fist hard, or grab the hand or the weapon itself and pull: that can disarm it. {tags:enemies,vr,quest} {test:ogre_armed}
 VR: Parry the armed ogre's chainsaw again and again: it usually takes about five good parries to knock it out of its hand, seldom one or two. {tags:enemies,weapons,vr,quest} {test:ogre_armed}
 Flat-screen or VR: Look at the grunt with a gun in each hand from eight metres, moving your head a little: the shotgun in its left hand is solid, with no white dots blinking on it. {tags:vr,flatscreen,enemies,weapons} {test:agrunt_dual_far}
@@ -185,6 +184,23 @@ VR: In the Arena Wave Editor (Advanced Settings > Debug > Views), build, save an
 # Session: Flat-screen
 
 [7. Start here on the flat screen: fixed since your 25 December test]
+
+## Armed enemies
+
+Flat-screen or VR: Stay about three metres from the grunt with the rocket launcher until it runs at you, then back away fast: it gives up the chase at once and fires again within about half a second. {tags:flatscreen,vr,enemies,weapons} {test:launcher_close}
+Flat-screen or VR: Let the grunts and the ogre shoot at you and strafe round them: each one's face stays on you as it fires, level, not tilted to a side. {tags:flatscreen,vr,enemies} {test:armed_fire}
+Flat-screen or VR: Watch the grunts' and the ogre's feet while they fire and drift toward you: a foot on the floor stays where it is and they take short steps, with no skating. {tags:flatscreen,vr,enemies} {test:armed_fire}
+Flat-screen or VR: Run round the grunt with the flamethrower: its fuel tank and the others' backpacks stay fixed on their backs as they walk and turn. {tags:flatscreen,vr,enemies} {test:armed_fire}
+Flat-screen or VR: Leave both weapons on the floor and watch the unarmed ogre: it kneels for the shotgun, then for the grenade launcher, and holds one in each hand. {tags:flatscreen,vr,enemies} {test:ogre_armed_fists}
+Flat-screen or VR: Look at the two calm ogres with a hammer and a mace: each rests it on its right shoulder with both hands on the haft. {tags:flatscreen,vr,enemies} {test:ogre_rest}
+Flat-screen or VR: With the shotgun, shoot the hammer and the mace in the ogres' hands: sparks and a ricochet, the ogre behind the weapon unhurt, and after a few shots the weapon flies out of its hands. {tags:flatscreen,vr,enemies,weapons,mods} {test:ogre_special}
+Flat-screen or VR: Shove the ogre and keep running into it: you stay behind its body and walk it back as it staggers, never through it. Once it lies on the floor you can walk onto it. {tags:flatscreen,vr,enemies,physics} {test:shove_run}
+
+## Things in your hand
+
+Flat-screen: Take a brick, a rock or a gib with H (Grab / Pull), then with the force grab, and hit something with it (fire or V): it sits in your hand the same way with both keys, and you can strike with it and throw it (B). {tags:flatscreen,physics,weapons} {test:flat_grab_pull}
+Flat-screen: Take a monster's head, a big gib and a torn limb, walk, look about and hit something: each is held low at your side, leaves the middle of the screen free and stays in your hand. {tags:flatscreen,physics,weapons} {test:flat_grab_pull}
+Flat-screen or VR: Burst a head and take the smallest pieces with the force grab: chunks of brain, scraps of meat and a tooth are in your hand, and none floats beside the fist. {tags:flatscreen,vr,physics} {test:flat_grab_pull}
 
 ## Sounds and liquids
 
