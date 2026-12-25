@@ -227,6 +227,13 @@ bool ragBodyMeets(int player, int num)
     {
         return false;
     }
+    // (Climbing or swimming, its way takes it where it must: walked through, as before.)
+    const RagdollBodies* r = ragdollOf(num);
+    if (!r || (r->active.on &&
+               (r->active.mode == qvr::ragactive::Mode::Climbing || r->active.mode == qvr::ragactive::Mode::Swimming)))
+    {
+        return false;
+    }
     edict_t* p = qvr::progs::edictAt(player);
     edict_t* m = qvr::progs::edictAt(num);
     if (!p || qvr::foegrab::holds(p, m) || dragsProp(player, num) || qvr::slide::onServer(p))

@@ -5,6 +5,7 @@
 #include "vr_svstatus.hpp"
 #include "vr_players_iter.hpp"
 #include "vr_netragdoll.hpp"
+#include "vr_ragbody.hpp"
 #include "q_types.h"
 #include "vr_netquat.hpp"
 #include <glm/vec3.hpp>
@@ -24,6 +25,8 @@
 #include "render.h"
 #include "client.h"
 #include "gl_model.h"
+#include "progs.h"
+#include "world.h"
 #include "mathlib.h"
 #include "glquake.h"
 #include "Zancle/Base/SizeT.hpp"
@@ -55,6 +58,9 @@ constexpr int ringLen = 40; // poses kept per ragdoll on the client: 0.55 s at 7
 static_assert(ringLen / 72.0 >= netsnap::interpReach, "the ragdolls' pose ring must outlast the clock's lag");
 // ---- Client --------------------------------------------------------------------------------------------------------
 
+constexpr float paceOver  = 0.05f; // s: a body's pace measured over (clientBodyTrace)
+constexpr float aheadMost = 0.4f;  // s: ... and carried on for at most
+
 struct Sample
 {
     double                                  time{0.0};
@@ -74,6 +80,10 @@ struct Ring
     const ragdoll::Rig* rig{nullptr};
     int                 n{0}, head{0}; // its samples: s[(head + i) % ringLen], i 0 the oldest
     za::U32             seen{0};
+    bool                met{false}; // his body meets it (bodyMetFlag): its newest sample's shape in his way
+    ragbody::Fit        fit{};
+    ragbody::Shape      shape{};
+    glm::vec2           pace{0.f};
     Sample              s[ringLen];
 
     [[nodiscard]] const Sample& at(int i) const
@@ -140,6 +150,33 @@ void dropRing(Ring& r)
     p.hand[0] = s.hand[0];
     p.hand[1] = s.hand[1];
     return p;
+}
+
+// Its body in his way, as its newest sample has it.
+void shapeNow(Ring& r)
+{
+    if (r.n <= 0)
+    {
+        return;
+    }
+    if (r.fit.rig != r.rig)
+    {
+        r.fit = ragbody::fit(*r.rig);
+    }
+    r.shape = ragbody::place(r.fit, poseOf(r, r.at(r.n - 1)));
+    // Its hips' level pace, over about paceOver s.
+    const Sample& now = r.at(r.n - 1);
+    r.pace            = glm::vec2{0.f};
+    for (int k = r.n - 2; k >= 0; k--)
+    {
+        const Sample& was = r.at(k);
+        const float   dt  = static_cast<float>(now.time - was.time);
+        if (dt >= paceOver || (k == 0 && dt > 0.01f))
+        {
+            r.pace = glm::vec2{now.pos[0] - was.pos[0]} / dt;
+            break;
+        }
+    }
 }
 
 // ---- vr_mp_bodylog ---------------------------------------------------------------------------------------------------
@@ -352,7 +389,9 @@ void clientParse(const SeatCtx& ctx)
         r->model = model;
         r->rig   = rig;
     }
-    r->seen = state.stamp;
+    r->seen           = state.stamp;
+    const bool metNow = (flags & bodyMetFlag) != 0 && !r->met;
+    r->met            = (flags & bodyMetFlag) != 0;
     if (flags & ownDeathDollFlag)
         deathview::receiveDoll(ctx, num);
     for (int h = 0; h < 2; ++h)
@@ -360,6 +399,10 @@ void clientParse(const SeatCtx& ctx)
             state.held[h] = num;
     if (r->n > 0 && !(in.time > r->at(r->n - 1).time))
     {
+        if (metNow)
+        {
+            shapeNow(*r);
+        }
         return; // (the same pose: its record unchanged, read again with each snapshot)
     }
     if (r->n < ringLen)
@@ -372,6 +415,45 @@ void clientParse(const SeatCtx& ctx)
         r->s[r->head] = in;
         r->head       = (r->head + 1) % ringLen;
     }
+    if (r->met)
+    {
+        shapeNow(*r);
+    }
+}
+
+bool clientBodyTrace(const SeatCtx& ctx,
+                     float          ahead,
+                     const float*   start,
+                     const float*   mins,
+                     const float*   maxs,
+                     const float*   end,
+                     trace_t&       best)
+{
+    bool met = false;
+    for (const Ring& r : rags(ctx).rings)
+    {
+        if (r.num <= 0 || !r.met || r.n <= 0)
+        {
+            continue;
+        }
+        // (Carried on to the move's time at its hips' level pace: by its place as sent, a round trip old, it stopped
+        // him where the server had it 20 units farther on.) His move met in its frame instead, the same.
+        const float on = za::clamp(static_cast<float>(ctx.client().mtime[0] - r.at(r.n - 1).time) + ahead, 0.f, aheadMost);
+        const glm::vec2 by = r.pace * on;
+        const vec3_t    from{start[0] - by.x, start[1] - by.y, start[2]}, to{end[0] - by.x, end[1] - by.y, end[2]};
+        trace_t         t;
+        if (ragbody::near(r.shape, from, mins, maxs, to) && ragbody::clip(r.shape, from, mins, maxs, to, t) &&
+            t.fraction < best.fraction)
+        {
+            t.startsolid = best.startsolid;
+            t.endpos[0] += by.x;
+            t.endpos[1] += by.y;
+            t.plane.dist = t.plane.normal[0] * t.endpos[0] + t.plane.normal[1] * t.endpos[1];
+            best         = t;
+            met          = true;
+        }
+    }
+    return met;
 }
 
 void clientSnapshotBegin(const SeatCtx& ctx)

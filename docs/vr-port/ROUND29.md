@@ -713,3 +713,30 @@ The regression left open in "limbsys, the rest of the list".
   only the too heavy hand had not come back when the elbow was read. With the fix it read 1 degree of turn (wanted: over 15). The hand
   is moved by the motion's own keys now and stays there: 20 degrees, to the elbow's limit, the joint 0.40 units open.
 - On the merged commit: limbjobs 17/0, limbblade 32/0, limbrip 47/1, the 1 `bendtwo`, which passes alone since its motion was corrected.
+
+## flatshove: a staggering enemy's body stays in your way (branch agent/flatshove, 2026-12-25)
+
+- **Was**: a shoved enemy is a ragdoll not solid to a player (`SV_ClipToLinks`: only a corpse's box, and
+  `vr_corpse_collide_player` is 0), so forward held went through it.
+- **Now**: your body (a round column, as wide as your box) meets its hips, chest, head and legs as they stand, one capsule a bone
+  (`vr_ragbody`; the server's moves: `VR_RagBodiesClip`, `vr_box3d_ragbody.cpp`). Its arms do not count. It only ever stops a move
+  going deeper, level: never a floor, never a push on you, so one inside it is not thrown or held. The step up over a ledge does not
+  clear its legs.
+- **Down**: the reach fades with the height of its hips and chest over its feet, a share of the standing one: whole from
+  `vr_ragbody_up` 0.36, none at `vr_ragbody_down` 0.26 (measured: lowest stagger 0.32, highest lying 0.24).
+- **Walking on** adds level speed to its whole body, up to `vr_ragbody_push` 80 units/s, and moves a leg swung into you back out.
+  Its pin could not do that: at its force's cap as it staggers, it trails by up to 1.3 m. Steps taken for your push are not its
+  balance's.
+- **Not met**: one your hands hold or drag, one just thrown, while you slide, one climbing or swimming (as before).
+- **Co-op**: a ragdoll's record says whether its receiver meets it (flags bit 6, no extra bytes); his prediction clips against the
+  newest pose (`netrag::clientBodyTrace`).
+- **Test**: `vr_ragbody_test [rounds] [still] [wall] [pair]` (Debug > Tests), scenario `shove_run`, co-op `mp_test.py ragbody`.
+- **Numbers** (8 rounds of a grunt, an ogre, a knight, a zombie, forward held): in a body still up 776 of 2661 frames before (16.5
+  units at most, out behind it 14 times of 32), 0 of 2628 now, 0 times. VR (mock), 6 rounds: 0 frames of 1979. Two in a row: 0 of 2571.
+  Standing still after the shove 20 of 32 fall with and without it. Running on: 18 to 23 of 32 before, 18 to 25 now, the ogres' share
+  1 to 6 of 8 either way from run to run: too few to tell a small change. Cost: 0.4 us a ragdoll a step near a player, under 0.2 us a move.
+- **Against a wall** neither can give: an ogre's thigh stays up to 6 units in you; nothing pushes you out.
+- **Co-op, 100 ms round trip**: his screen has him 4.1 units from the server's place (median; 9.6 at the 90th of 100), 16.3 and 21.2
+  without the client's part. Corrections of 1 to 4 units (single ones of 25) while pressed against one: there were none when
+  he went through.
+- **Not checked**: stairs and corners by themselves, a crouched player, the headset, two real players on one enemy.

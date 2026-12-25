@@ -19,7 +19,7 @@
 // run on for watchFor s. Every frame: how deep your body is in its torso, hips, head and legs, while it is up (its
 // hips and chest over `upShare` of their standing height), on its way down, and down; whether you came out behind it;
 // how far you moved. `still`: forward let go of as you shove (how often a shove takes it down, to compare). `wall`: a
-// wall `wallAt` behind it. `pair`: two of them side by side. Ends "ragbody_test: N passed, M failed".
+// wall `wallAt` behind it. `pair`: another of them behind it. Ends "ragbody_test: N passed, M failed".
 
 #include "vr_box3d_internal.hpp"
 #include "vr_box3d_ragbody.hpp"
@@ -47,17 +47,19 @@ constexpr const char* rbName       = "ragbody_test";
 constexpr int         kinds        = 4;
 constexpr int         spawnKinds[] = {0, 1, 5, 2}; // (vr_test_spawn's)
 constexpr const char* kindName[]   = {"grunt", "ogre", "knight", "zombie"};
+constexpr const char* kindClass[]  = {"monster_army", "monster_ogre", "monster_knight", "monster_zombie"};
 constexpr float       spawnAhead   = 110.f;
 constexpr float       shoveAt      = 46.f; // units between the two middles
 constexpr float       watchFor     = 3.f;  // s
 constexpr float       wallAt       = 50.f; // units
-constexpr float       pairApart    = 20.f; // units each side
+constexpr float       pairApart    = 70.f; // units
 constexpr float       upShare      = 0.4f;
 constexpr float       downShare    = 0.26f;
 constexpr float       deepUnits    = 3.f; // in its body, seen as in it
-constexpr float       hopMost      = 9.f; // units a frame at most (a run's is 4.5)
-constexpr float       riseMost     = 4.f; // units up a frame at most on a flat floor
-constexpr int         giveUp       = 900; // frames any one wait may take
+constexpr float       wedgedUnits = 7.f; // ... between you and a wall (nothing to give but you, and nothing pushes you)
+constexpr float       hopMost     = 9.f; // units a frame at most (a run's is 4.5)
+constexpr float       riseMost    = 4.f; // units up a frame at most on a flat floor
+constexpr int         giveUp      = 900; // frames any one wait may take
 
 enum class RbStage
 {
@@ -80,7 +82,7 @@ struct RbSums // a kind's
 struct RbTest
 {
     RbStage        stage{RbStage::Off};
-    int            seat{0}, rounds{4}, trial{0}, frames{0};
+    int            player{0}, rounds{4}, trial{0}, frames{0};
     bool           still{false}, wall{false}, pair{false};
     bool           asked{false};
     int            ent[2]{0, 0}, stageOf{0};
@@ -112,6 +114,16 @@ void rbCheck(bool ok, const char* what)
     if (rb.tally.check(ok, rbName, what))
     {
         Con_Printf("%s: PASS %s\n", rbName, what);
+    }
+}
+
+// `text` run by the player's own client; a remote one's keys are its scenario's to hold (mp_test.py ragbody: a client
+// takes no such command from a server).
+void rbTell(const edict_t* p, const char* text)
+{
+    if (progs::loopbackSeat(p) >= 0)
+    {
+        Cbuf_AddText(text);
     }
 }
 
@@ -167,7 +179,11 @@ void rbCost(int num, edict_t* p)
 
 void rbEnd()
 {
-    Cbuf_AddText("-forward; vr_debug_stamina_hold 0\n");
+    Cbuf_AddText("vr_debug_stamina_hold 0\n");
+    if (const edict_t* p = progs::edictAt(rb.player))
+    {
+        rbTell(p, "-forward\n");
+    }
     int   through = 0, upFrames = 0, upDeep = 0, hops = 0, stuck = 0, rounds = 0, fell = 0, contact = 0;
     float upMost = 0.f, rise = 0.f;
     for (int k = 0; k < kinds; k++)
@@ -245,7 +261,8 @@ void rbWatch(edict_t* p, float dt)
         s.hopMost             = za::max(s.hopMost, far);
         s.backMost            = za::max(s.backMost, -glm::dot(moved, rb.fwd));
         s.riseMost            = za::max(s.riseMost, moved.z);
-        s.hops += far > hopMost ? 1 : 0;
+        // (a remote one's moves come by the packet)
+        s.hops += far > (progs::loopbackSeat(p) < 0 ? 3.f * hopMost : hopMost) ? 1 : 0;
         rb.gone += far;
         if (static_cast<float>(rb.frames) * dt > watchFor - 0.5f)
         {
@@ -272,6 +289,11 @@ void rbWatch(edict_t* p, float dt)
             continue;
         }
         rb.ragged = rb.ragged || k == 0;
+        if (!ragBodyMeets(NUM_FOR_EDICT(p), rb.ent[k]))
+        {
+            rb.inIt = rb.inIt && k != 0; // (climbing off, over the wall: not in the way)
+            continue;
+        }
         rbCost(rb.ent[k], p);
         glm::vec2   out{0.f};
         const float deep = qvr::ragbody::depth(*body, c, out);
@@ -318,13 +340,13 @@ void rbWatch(edict_t* p, float dt)
         if (body->height >= upShare)
         {
             s.upFrames++;
-            s.upDeep += deep > deepUnits ? 1 : 0;
+            s.upDeep += deep > (rb.wall ? wedgedUnits : deepUnits) ? 1 : 0;
             s.upMost = za::max(s.upMost, deep);
             s.contact += deep > -4.f ? 1 : 0;
             if (k == 0)
             {
-                rb.inIt   = along > 0.f ? rb.inIt || deep > deepUnits : rb.inIt;
-                rb.passed = rb.passed || (rb.inIt && rb.ahead && along < 0.f); // (through it, not round it)
+                rb.inIt = rb.inIt || (along > 0.f && deep > deepUnits && !rb.wasDown); // (one getting up under you: not)
+                rb.passed = rb.passed || (rb.inIt && rb.ahead && along < 0.f);         // (through it, not round it)
                 rb.ahead  = along > 0.f;
             }
         }
@@ -377,7 +399,7 @@ void ragBodyTestFrame(float dt)
     {
         return;
     }
-    edict_t* p = progs::placementPlayer(rb.seat);
+    edict_t* p = progs::edictAt(rb.player);
     if (!p || dt <= 0.f)
     {
         return;
@@ -395,7 +417,8 @@ void ragBodyTestFrame(float dt)
         {
             if (rb.frames == 1)
             {
-                Cbuf_AddText("-forward; vr_debug_stamina_hold 0; vr_stamina_set 1; vr_debug_stamina_hold 1\n");
+                rbTell(p, "-forward\n");
+                Cbuf_AddText("vr_debug_stamina_hold 0; vr_stamina_set 1; vr_debug_stamina_hold 1\n");
                 for (int& e : rb.ent)
                 {
                     if (e > 0 && progs::edictAt(e))
@@ -424,9 +447,14 @@ void ragBodyTestFrame(float dt)
                 else
                 {
                     rb.asked = true;
-                    Cbuf_AddText(va("vr_test_spawn %d; vr_test_spawn_dist %g; impulse 241\n",
+                    Cbuf_AddText(va("vr_test_spawn %d; vr_test_spawn_dist %g\n",
                                     spawnKinds[rbKind()],
                                     static_cast<double>(spawnAhead)));
+                    rbTell(p, "impulse 241\n");
+                    if (progs::loopbackSeat(p) < 0)
+                    {
+                        Cbuf_AddText(va("vr_physics_spawn %s %g 0\n", kindClass[rbKind()], static_cast<double>(spawnAhead)));
+                    }
                 }
             }
             else if (rb.asked && !rb.ent[0])
@@ -434,7 +462,8 @@ void ragBodyTestFrame(float dt)
                 rb.ent[0] = rbFind(p, 0);
                 if (rb.ent[0] && rb.pair)
                 {
-                    Cbuf_AddText("vr_test_spawn_dist 180; impulse 241\n");
+                    Cbuf_AddText("vr_test_spawn_dist 180\n");
+                    rbTell(p, "impulse 241\n");
                 }
             }
             else if (rb.asked && rb.pair && !rb.ent[1])
@@ -451,26 +480,25 @@ void ragBodyTestFrame(float dt)
         {
             edict_t* e = progs::edictAt(rb.ent[0]);
             rbPlace(p, rb.home);
-            if (!e || rb.frames < 20)
+            if (!e || rb.frames < 45)
             {
                 break;
             }
             glm::vec3 way = geom::vec(e->v.origin) - geom::vec(p->v.origin);
             way.z         = 0.f;
             rb.fwd        = glm::normalize(way);
-            const glm::vec3 side{-rb.fwd.y, rb.fwd.x, 0.f};
             if (rb.pair)
             {
                 edict_t*        f   = progs::edictAt(rb.ent[1]);
                 const glm::vec3 mid = geom::vec(e->v.origin);
                 if (f)
                 {
-                    rbPlace(e, mid + side * pairApart);
-                    rbPlace(f, mid - side * pairApart);
+                    rbPlace(f, mid + rb.fwd * pairApart); // (behind it: it is shoved into that one)
                 }
             }
             srvrandom::seedNow(5200u + static_cast<za::U64>(rb.trial % rb.rounds));
-            Cbuf_AddText("+forward\n");
+            rbTell(p, "+forward\n");
+            Con_Printf("%s: run %d\n", rbName, rb.trial);
             rb.ragged = rb.wasDown = rb.stood = rb.passed = rb.inIt = false;
             rb.ahead                                                = true;
             rb.gone = rb.lateSpeed = 0.f;
@@ -484,7 +512,11 @@ void ragBodyTestFrame(float dt)
             if (e && glm::length(glm::vec2{geom::vec(e->v.origin) - geom::vec(p->v.origin)}) <= shoveAt)
             {
                 rb.from = geom::vec(e->v.origin);
-                Cbuf_AddText(rb.still ? "vr_knockdown_test 22; -forward\n" : "vr_knockdown_test 22\n");
+                Cbuf_AddText("vr_knockdown_test 22\n");
+                if (rb.still)
+                {
+                    rbTell(p, "-forward\n");
+                }
                 rb.last = geom::vec(p->v.origin);
                 rbStage(RbStage::Watch);
             }
@@ -507,12 +539,12 @@ void ragBodyTest_f()
     }
     const progs::ServerVm vm;
     rb         = RbTest{};
-    rb.seat    = Cmd_LocalSeat();
-    edict_t* p = progs::placementPlayer(rb.seat);
+    edict_t* p = progs::placementPlayer(Cmd_LocalSeat()); // (a dedicated server's: its first player)
     if (!p)
     {
         return;
     }
+    rb.player = NUM_FOR_EDICT(p);
     for (int k = 1; k < Cmd_Argc(); k++)
     {
         const char* a = Cmd_Argv(k);
