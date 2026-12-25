@@ -752,9 +752,17 @@ Round 3 (2026-12-25, branch agent/gripprops), the ordinary things:
 - **After a heavy throw** (an ogre's head, 14 kg; the hand 15 cm behind): the hand is 9.5 cm behind after 0.05 s, 0.2 cm after 0.1 s (next: 0 at
   once). A punch begun 0.1, 0.2 or 0.3 s later hits as hard as with nothing thrown (28, 29, 25), a brick is taken as without a throw. A first
   version of that test missed every grab here: the head, lower in the hand by the seat, had pushed the brick away before the throw.
-- **OPEN**: the large crate (vr_test_spawn 108), its middle put in the hand and pulled to 10 cm before the head: let go ("stopped at the body"), one
-  hand and two; on next it stays held, with the hand deep inside it. At 30 cm it is held. The small crate is held at both. The body is
-  moved as much as on next. Not looked at in play.
+- **A large thing pulled to the body** was let go ("stopped at the body") and taken again. The body stops it, and `VR_Carry_Follow` let go of
+  what was over 32 units from its place in the hand, measured at its middle. With the hand in its middle (next) that place is never far; with the
+  hand on its side the body holds a crate of 48 units over 32 off with the hand still on it. Now it is let go when the hand itself is over 32 units
+  from its box (`carry2h::pulledOff`; for a small thing the same as before). The large crate, one hand and two, at 40, 30, 20 and 10 cm before
+  the head's axis, standing and crouched, in the middle and to the side: held every time, no let-go and retake; also the small crate, a barrel, a gib torso.
+  In both hands the body counts as a wall does (the hands may pass it 30 cm more before one is pulled off, `Watch::byBody`): held by its two
+  sides it stays in both all the way in; the small one too, which on next goes over to one hand at 10 cm. The main hand is then drawn inside
+  the large crate, 31 cm at 40 cm before the head and 10 at 10 cm (next 13, and out of it at 20). Pulled further in than the thing can come, the hand goes on
+  to its controller, up to 20 to 30 cm off the crate, as on next (17 to 30).
+- Seen by that: crouched, the hand holding the large crate rose by itself, 10 units in a second. The hand is pushed out of the floor by the points of what it
+  holds (`weaponShape`), and those were taken where the body had put the crate, which doesn't follow the hand. Now where the hand has it (`held::bodyShift`).
 
 ## limbsys, the rest of the list (branch agent/limbsys, 2026-12-25)
 
