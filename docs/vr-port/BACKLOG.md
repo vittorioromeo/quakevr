@@ -12,8 +12,6 @@ Tests that fail on next: the kit's `NEXT_FAILS.md`. Flaky tests the runners know
 change a test's limits before the cause is known.
 
 ### In the game
-- **An armed body's yaw** sometimes spins tens of degrees a frame. Cause unknown (seen 12-25).
-- **A grunt with a revolver lying on its back** never fires it (`vr_agrunt_test` 237).
 - **The hand on a large crate** is 4 to 8 cm off it after the other hand lets go (12-25).
 - **Quest 2: black screen with sound** (beta 14, a player's logs: no shader link error, 12 storage blocks a stage). Next: a
   run on a headset with a current build; read the first projection and the eye checks in its log (ROUND29 "quest2black").
