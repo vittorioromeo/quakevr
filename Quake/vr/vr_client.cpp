@@ -1582,8 +1582,7 @@ extern "C" void VR_ParseEntityUpdate(int num, int bits)
                     link.length = static_cast<float>(MSG_ReadShort()) * 0.125f;
             }
         }
-        adtank::receiveLink(link, data.hose && link.gun >= 0);
-        adtank::receiveWorn(num, on.chest >= 0 && on.chest < ragdoll::maxBones && !msg_badread ? &on : nullptr);
+        adtank::receiveLink(link, data.hose, on.chest >= 0 && on.chest < ragdoll::maxBones && !msg_badread ? &on : nullptr);
     }
     data.scale        = (bits & U_QVR_SCALE) ? readFloats3() : glm::vec3{0.f};
     data.scaleOrigin  = (bits & U_QVR_SCALEORIGIN) ? readCoords3() : glm::vec3{0.f};
