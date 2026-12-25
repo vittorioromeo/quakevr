@@ -1582,8 +1582,19 @@ void VR_WPL_Standing (Ent p)
 		// return;
 		return;
 	}
+	// (First the hand comes over the pack, as one throws what hangs from the hand: carried, the body trails it by 15 to 30
+	// units either way, farther than the swing is long, and a swing begun behind it pulled it backwards.)
+	constexpr float throwOver = 36.0f;
+	if (G->vr_wpt_frames <= throwOver)
+	{
+		G->vr_wpt_b0 = bi::limbpiece (Ent (g_), 0.0f, 22.0f);
+		const glm::vec3 off = G->vr_wpt_b0 - G->vr_wpt_hand;
+		G->vr_wpt_hand = G->vr_wpt_hand + glm::vec3 (off.x, off.y, 0.0f) * 0.15f;
+		bi::localcmd (bi::sprintf (qstr::vr_mock_hand_to_main_g, G->vr_wpt_hand.x, G->vr_wpt_hand.y, G->vr_wpt_hand.z));
+		return;
+	}
 	// if(vr_wpt_frames <= 10)
-	if (G->vr_wpt_frames <= 10.0f)
+	if (G->vr_wpt_frames <= throwOver + 10.0f)
 	{
 		// vr_wpt_hand = vr_wpt_hand - vr_wpt_pull * (4 * VRMetersToUnits() / 72) + '0 0 0.5';
 		t0 = 4.0f * qc::VRMetersToUnits ();
@@ -1591,7 +1602,7 @@ void VR_WPL_Standing (Ent p)
 		// localcmd(sprintf("vr_mock_hand_to main %g %g %g\n", vr_wpt_hand_x, vr_wpt_hand_y, vr_wpt_hand_z));
 		bi::localcmd (bi::sprintf (qstr::vr_mock_hand_to_main_g, G->vr_wpt_hand.x, G->vr_wpt_hand.y, G->vr_wpt_hand.z));
 		// if(vr_wpt_frames == 10)
-		if (G->vr_wpt_frames == 10.0f)
+		if (G->vr_wpt_frames == throwOver + 10.0f)
 		{
 			// localcmd("-grabmain\n");
 			bi::localcmd (qstr::grabmain_nl);
@@ -1600,7 +1611,7 @@ void VR_WPL_Standing (Ent p)
 		return;
 	}
 	// if(vr_wpt_frames < 46)
-	if (G->vr_wpt_frames < 46.0f)
+	if (G->vr_wpt_frames < throwOver + 46.0f)
 	{
 		// return;
 		return;
