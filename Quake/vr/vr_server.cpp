@@ -2945,7 +2945,8 @@ extern "C" void VR_ReadStaleQvrMoves(client_t* client)
 
 extern "C" void VR_WriteMoveAck(sizebuf_t* msg, client_t* client)
 {
-    netmove::serverWriteAck(msg, static_cast<int>(client - svs.clients));
+    const int slot = static_cast<int>(client - svs.clients);
+    netmove::serverWriteAck(msg, slot, clientBits.get(slot).impulses);
 }
 
 extern "C" void VR_LockstepRunMove(client_t* client)

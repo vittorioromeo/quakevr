@@ -1,6 +1,6 @@
 #pragma once
 #include "vr_move.hpp"
-#include "vr_impulsequeue.h"
+#include "vr_netmove.hpp"
 
 namespace qvr
 {
@@ -14,7 +14,14 @@ struct MoveImpulses
         VrKick pose{};
         float  yaw{};
     };
-    Event waiting[QVR_IMPULSES_MAX]{}, delivered{};
+    // A move acknowledgement lets the sender refill its entire reliable press window.
+    // Leave room for that burst even when previous impulses are still waiting for QC.
+    static constexpr int capacity = 2 * netmove::pressesMost;
+    [[nodiscard]] bool canAcknowledge(int buffered) const
+    {
+        return count + buffered <= capacity - netmove::pressesMost;
+    }
+    Event waiting[capacity]{}, delivered{};
     int   first{}, count{};
     bool  bindStrike{};
 
@@ -23,12 +30,12 @@ struct MoveImpulses
         bindStrike = impulse == 19 || impulse == 113 || impulse == 114;
         if (!impulse)
             return;
-        if (count == QVR_IMPULSES_MAX)
+        if (count == capacity)
         {
-            first = (first + 1) % QVR_IMPULSES_MAX;
+            first = (first + 1) % capacity;
             --count;
         }
-        waiting[(first + count) % QVR_IMPULSES_MAX] = Event{impulse};
+        waiting[(first + count) % capacity] = Event{impulse};
         ++count;
     }
     // Called after the VR block of this same move passes moveguard.
@@ -36,7 +43,7 @@ struct MoveImpulses
     {
         if (bindStrike && count && move.kick.tracked())
         {
-            auto& e = waiting[(first + count - 1) % QVR_IMPULSES_MAX];
+            auto& e = waiting[(first + count - 1) % capacity];
             e.pose  = move.kick;
             e.yaw   = move.headAngles.y;
         }
@@ -46,7 +53,7 @@ struct MoveImpulses
     {
         if (count <= 1)
             return;
-        first = (first + count - 1) % QVR_IMPULSES_MAX;
+        first = (first + count - 1) % capacity;
         count = 1;
     }
     int take()
@@ -55,7 +62,7 @@ struct MoveImpulses
         if (!count)
             return 0;
         delivered = waiting[first];
-        first     = (first + 1) % QVR_IMPULSES_MAX;
+        first     = (first + 1) % capacity;
         --count;
         return delivered.impulse;
     }

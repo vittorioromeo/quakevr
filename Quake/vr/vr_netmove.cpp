@@ -1,5 +1,6 @@
 // Server receive, reorder and apply. Each connected client owns its own history.
 #include "vr_netmove_server.hpp"
+#include "vr_move_impulses.hpp"
 #include "q_types.h"
 #include "vr_netsnap_server.hpp"
 #include <glm/vec2.hpp>
@@ -398,10 +399,11 @@ bool serverRead(client_t* client, const ApplyFn& apply, bool stale)
     return true;
 }
 
-void serverWriteAck(sizebuf_t* msg, int slotNum)
+void serverWriteAck(sizebuf_t* msg, int slotNum, const MoveImpulses& impulses)
 {
     const ServerSlot* slot = netmoveSlotOf(slotNum, false);
-    if (!slot || !slot->sends || slot->last == 0 || msg->cursize + 6 > msg->maxsize)
+    if (!slot || !slot->sends || slot->last == 0 || msg->cursize + 6 > msg->maxsize ||
+        !impulses.canAcknowledge(slot->pressCount))
     {
         return;
     }
