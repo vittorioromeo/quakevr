@@ -61,9 +61,6 @@
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sin.hpp"
-#include "Zancle/Math/Tan.hpp"
-
-extern "C" cvar_t scr_fov, scr_fov_adapt; // gl_screen.c
 
 namespace qvr::flatfgrab
 {
@@ -485,10 +482,9 @@ void carryPose(hands::State& s, int h, const glm::vec3& aim)
     {
         return ent == 0 && fit.on && fit.ent == held::heldEntity(h);
     }
-    const float     w = static_cast<float>(za::max(vid.width, 1)), tall = static_cast<float>(za::max(vid.height, 1));
-    const float     wide = scr_fov_adapt.value != 0.f ? za::max(1.f, w / tall * 0.75f) : 1.f;
-    const float     half = wide * za::tan(glm::radians(za::clamp(scr_fov.value, 10.f, 170.f)) * 0.5f);
-    const glm::vec2 lens{half, half * tall / w};
+    const glm::vec2 lens = flatbulk::viewLens();
+    if (lens.x <= 0.f || lens.y <= 0.f)
+        return false;
     const bool      still = glm::distance(gs().fitWas[h], origin) < 0.02f;
     gs().fitStill[h]      = still ? gs().fitStill[h] + dt : 0.f;
     gs().fitWas[h]        = origin;

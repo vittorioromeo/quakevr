@@ -78,6 +78,7 @@
 
 #include "Zancle/Math/Abs.hpp"
 #include "vr_testkit.hpp"
+#include "vr_flatbulk.hpp"
 
 
 namespace qvr::seat
@@ -378,6 +379,10 @@ void checkViews()
             // split12: r_refdef is the current seat's (Seat::refdef): its input (the sighted mouse's fov scale) and its
             // client frame read its own view, not the last drawn seat's
             const Scope in(at(s));
+            const glm::vec2 lens = flatbulk::viewLens();
+            check(lens.y > 0.f && za::abs(lens.x / lens.y - static_cast<float>(v->viewrect.width) /
+                                                              static_cast<float>(v->viewrect.height)) < 0.001f,
+                  va("seat %d's prop projection matches its rendered viewport", s + 1));
             const float d = flatDistance(r_refdef.vieworg, v->drawnorg) + za::abs(r_refdef.vieworg[2] - v->drawnorg[2]);
             check(d < 0.01f,
                   va("seat %d's r_refdef is its own view's in its frame (%.2f units off; its fov %.1f)",

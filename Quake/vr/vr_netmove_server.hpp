@@ -4,6 +4,7 @@
 #endif
 #include "server.h"
 #include "vr_netmove.hpp"
+namespace qvr { struct MoveImpulses; }
 namespace qvr::netmove
 {
 // Server: QVR_CLC_MOVES's body from client slot `slot`; `apply` runs each move it has not run yet, in order. False: a
@@ -22,7 +23,7 @@ struct ApplyFn
 [[nodiscard]] bool serverTakesStale(int slot);
 // The acknowledgement into the client's datagram (QVR_SVC_MOVEACK: the newest move read, kept by the buffer or run),
 // once it sent QVR_CLC_MOVES.
-void               serverWriteAck(sizebuf_t* msg, int slot);
+void               serverWriteAck(sizebuf_t* msg, int slot, const MoveImpulses& impulses);
 void               serverReset(int slot);
 [[nodiscard]] bool serverSends(int slot); // it sent QVR_CLC_MOVES since its connection or map began (its snapshots too)
 [[nodiscard]] za::U32 serverLast(int slot); // the newest move run (0: none)

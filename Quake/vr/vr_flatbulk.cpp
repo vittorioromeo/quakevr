@@ -1,6 +1,9 @@
 // vr_flatbulk.cpp -- see vr_flatbulk.hpp.
 
 #include "vr_flatbulk.hpp"
+#include "render.h"
+#include "Zancle/Math/Tan.hpp"
+#include <glm/trigonometric.hpp>
 
 #include "vr_flatplay.hpp"
 #include "vr_hands.hpp"
@@ -270,6 +273,12 @@ struct Points
 }
 
 } // namespace
+
+// The current seat's last rendered projection includes its tile, zoom and status bar.
+glm::vec2 viewLens()
+{
+    return {za::tan(glm::radians(r_refdef.fov_x) * 0.5f), za::tan(glm::radians(r_refdef.fov_y) * 0.5f)};
+}
 
 bool fits(const Fit& fit, int ent, const glm::vec3& origin, const glm::mat3& turn, const glm::vec2& lens)
 {

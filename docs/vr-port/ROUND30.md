@@ -132,3 +132,11 @@ swivels or rolls its body when its arm alone can't point at you.
   By 248 the revolver, nail pistol and nailgun fire as soon as before armyaw; the shotguns, super nailgun and Thunderbolt 0.2 to 0.4 s later.
 - **Worse**: guns over 48 units aim from fewer places than when they went through the body (BACKLOG "Long guns lying down").
 - About 0.2 ms a frame for each enemy that lies and aims. Tunables `vr_raggoals_gun_plan*`, `vr_raggoals_gun_solid_weight`; `vr_raggoals_pivot` 2.5.
+## zancleup3: Zancle upgraded to upstream master e5abd2cc (agent/zancleup3, 2026-12-26)
+
+No change in play is expected. From `bf6715c4`, with `zancle_vendor.py --update`: three files, no edit of ours needed.
+- `ParallelFor`: compiled once, in the library, instead of at each call. We have one call (`vr_jobs.cpp`), so the build gains little.
+  A chunk costs 0.5 to 0.9 ns more; ours are few and costly.
+- `WindowsHeader.hpp`: changed for MinGW only, nothing for clang-cl.
+- Built: Release and Debug, no warning, with the source checks. No test was run (the author's word): `vr_jobs_test` is the one for
+  `ParallelFor`. Not built: ThinLTO, the Quest, Linux.

@@ -13,6 +13,8 @@
 namespace qvr::flatbulk
 {
 
+[[nodiscard]] glm::vec2 viewLens();
+
 struct Fit
 {
     int       ent{0};      // what it is of; 0: none
