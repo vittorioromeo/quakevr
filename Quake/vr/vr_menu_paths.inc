@@ -98,6 +98,16 @@ void qvr::menu::searchFrame()
     (void)searchStep(searchStepSeconds);
 }
 
+void qvr::menu::prepareSearch()
+{
+    loadShortcuts();
+    if (search.index.empty() && !search.refresh.running)
+    {
+        searchRefresh();
+        (void)searchStep(0.0);
+    }
+}
+
 bool qvr::menu::warmSettingPaths(double seconds)
 {
     const SettingPathsWalk walk;

@@ -140,6 +140,9 @@ void forEachSettingPath(za::FunctionRef<void(const struct cvar_s& var, const cha
 bool warmSettingPaths(double seconds);
 // Each frame: Search's index read ahead while a menu is open.
 void searchFrame();
+// VR_NewMap's prewarm: the favorites' file read, every page's rows made once for Search's index (once a session), so
+// that the menu's first opening does neither in play (its frames went over by a page's rows: up to 8 ms, perfopt_a).
+void prepareSearch();
 // Every slider's and cycle's row on those pages (Search's index, built afresh): its cvar and the values it can set,
 // lo..hi (a slider's extent and negative step included; a cycle's choices). A setting on two pages: twice. The server
 // rules' check of a remote server's values (vr_serverrules.cpp).
