@@ -720,13 +720,14 @@ Four points of the flat-screen testers. Every number is of the body as drawn (`d
 (`Quake/game/vr_agbodypose_test.cpp`, map vrmelee-recording; `scratch1` one kind, `scratch2` one loadout).
 
 - **Heads** (306): the head was the frames' and the torso's twist's, nothing turned it to you: 30 to 60 degrees off your eyes on a grunt
-  (82 at worst), tilted up to 29; the other kinds 4 to 29 off. Now the server sends where its head looks (`agLookAt`: from its eyes
+  (82 at worst), tilted up to 29; the other kinds 4 to 29 off. Now the server works out where its head looks (`agLookAt`: from its eyes
   to its enemy's, while it aims, strikes or has seen it in the last 5 s) and
   `headLook` turns neck and head there, level, on top of the twist, the lean and the kicks, eased over a tenth of a second.
   `vr_agrunt_head_look_most` (75 degrees from the chest; 0: as before). Not while it takes a weapon up nor behind its shield.
   The look isn't in the pose's message: that would raise `QVR_NET_VERSION` (77, as in beta 14: the author, 2026-12-22). The views on
   the machine the game runs on read it from the server (`aglook::of`); a joined co-op player sees the heads as before.
-  The arms, the weapon and the aim are not touched.
+  The arms, the weapon and the aim are not touched. After: 2 to 7 degrees off on average, 13.8 in the worst single frame, tilted 2.9
+  at most. The test allows 10 on average over a case and 15 in one frame (a few cases pass 10 for a frame).
 - **Tanks and packs** (307): the tank was put by the server's frame and carried by the entity's yaw alone, a pack by the chest bone as
   drawn the frame before: 3 to 7 units behind the back, walking, turning and staggering. Both are now fixed once in the chest bone's
   rest space (`adtank::wornPlace`, `agarmor::packRest`) and laid on that bone as drawn this frame (`relinkWorn`). The hoses start from
@@ -739,6 +740,8 @@ Four points of the flat-screen testers. Every number is of the body as drawn (`d
   place, one foot at a time, once the body is `vr_agrunt_feet_step` (4) units or 20 degrees on, faster the faster the body goes; a foot
   its pose lifts goes as the pose has it. Its middle is what stays, its heel comes up for a leg that trails. Legs only
   (`rig2::legsOnRig`, the pickup's kneel's); within `vr_agrunt_feet_far` (1200) units of your eyes. `vr_agfeet_info`: its cost.
-  Feet on the floor slide 21 units/s on average over the 21 cases (3.6 to 41), 60 before (40 to 86); not nothing: joints' limits
+  Feet on the floor slide 22 units/s on average over the 21 cases (41 to 49 at worst, by the run), about 60 before (40 to 86, by an
+  earlier way of telling a foot on the floor). The aim was 6: not met, and the test's limits (30 on average, 50 in a case) only hold
+  what there is. Reloads aren't measured. 0.62 us a solve in the scene `armed_fire`. What is left: joints' limits
   as a leg crosses under the body, and the run frames' own stride against the body's speed. The knights' are the worst.
   Rigs' leg bones are posed apart by a unit in the frames: the solve goes by the bones' own lengths.
