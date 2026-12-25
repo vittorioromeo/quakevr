@@ -303,7 +303,8 @@ def case_bendtwo():
     keys = HARD + [(HELD + 0.25, "cmd vr_mock_hand_turn main 180 0 0"), (t, "cmd vr_mock_hand_to off ragdoll " + UPPER), (t + 0.1, "cmd +graboff")]  # (out of its middle first: a palm on it)
     keys += [go_rel(t + 0.02, "off", (0, 0, 0)), go_rel(t + 0.08, "off", (0.0, 0.0, 0.0))]
     keys += [(t + 0.5, "cmd echo MARK apart"), (t + 0.5, "cmd vr_limb_list"), (t + 0.5, "cmd vr_foegrab_status")]
-    keys += [(t + 0.6, "cmd vr_mock_hand_glide 0.35"), (t + 0.62, "cmd vr_mock_hand_to off by 0 4 3")]  # (units; the elbow open first: the hands need room)
+    # (4 units left, 3 up; keys of the motion's own: a glide's end puts the hand back where the motion has it.)
+    keys += [go_rel(t + 0.6, "off", (0, 0, 0)), go_rel(t + 0.95, "off", (-0.10, 0.075, 0.0))]
     keys += [(t + 1.6, "cmd echo MARK together"), (t + 1.6, "cmd vr_limb_list")]
     keys += [(t + 1.8, "cmd -grabmain"), (t + 2.2, "cmd echo MARK one"), (t + 2.2, "cmd vr_limb_list")]
     flat = go("bendtwo", ZOMBIE, keys, "vr_gib_destroy 0;vr_carry_two_hands_drift 30;tune vr_carry_two_hands_drift 30", wait=400)  # (the hand leaps to it: no blow)
