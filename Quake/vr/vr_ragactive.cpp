@@ -30,6 +30,7 @@
 #include "tunables/vr_tunables_misc_r.hpp"
 #include "tunables/vr_tunables_knockdown.hpp"
 #include "tunables/vr_tunables_ragdoll.hpp"
+#include "tunables/vr_tunables_raggoals.hpp"
 #include "vr_lines.hpp"
 #include "vr_ragpose.hpp"
 

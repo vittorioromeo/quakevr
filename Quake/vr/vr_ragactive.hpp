@@ -696,7 +696,7 @@ struct Aim
 {
     bool      on{false};
     float     buried{0.f}; // seconds the barrel has stayed inside the lower body
-    float     lift{0.f};   // 0..1: how far its hand is held up and out to take the barrel off it (ragdollCheckBarrel)
+    float     lift{0.f};   // how far its hand is held up and out to take the barrel off it; past 1: still in it
     int       gunArm{-1};  // arm carrying the weapon shape, if known
     int       arm{-1};     // the arm it reached with last frame (-1 none yet)
     double    from{0.0}, until{0.0};

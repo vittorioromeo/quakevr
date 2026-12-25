@@ -25,7 +25,7 @@
 
 #include "cvars/vr_cvars_debug.hpp"
 #include "tunables/vr_tunables_agrunt.hpp"
-#include "tunables/vr_tunables_misc_r.hpp"
+#include "tunables/vr_tunables_raggoals.hpp"
 #include "tunables/vr_tunables_ragdoll.hpp"
 #include "vr_ragpose.hpp"
 #include "vr_testkit.hpp"
@@ -773,7 +773,7 @@ void aimGoals(State& s, const Parts& p, const Context& c)
         {
             const glm::vec3 clear = up * vr_raggoals_gun_clear_up.value +
                                     glm::cross(sight, up) * (a.arm == 1 ? 1.f : -1.f) * vr_raggoals_gun_clear_side.value;
-            way = unitOr(way + clear * smooth01(a.lift), way);
+            way = unitOr(way + clear * (smooth01(za::min(a.lift, 1.f)) + za::max(a.lift - 1.f, 0.f)), way);
         }
         // (ragfire2 night: kept within its shoulder's cone, less a margin: asked past it (you square to its side, its
         // gun side, flat on its back: the cone's 90 degrees from its body's line) the arm fought the limit, short and

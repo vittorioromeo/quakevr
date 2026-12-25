@@ -27,6 +27,7 @@
 #include "vr_grip_geometry.hpp"
 #include "cvars/vr_cvars_knockdown.hpp"
 #include "tunables/vr_tunables_knockdown.hpp"
+#include "tunables/vr_tunables_raggoals.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strncmp.hpp"
 #include "Zancle/Math/Clamp.hpp"
@@ -1447,13 +1448,14 @@ void ragdollCheckBarrel(int num, float dt, const glm::vec3& grip, const glm::vec
                 if (!jam && onTarget && aim.buried >= 1.f)
                     aim.buried = ragactive::barrelStuckSeconds;
                 if (aim.buried > 0.3f)
-                    aim.lift = za::min(1.f, aim.lift + h * 3.f);
+                    aim.lift = za::min(za::max(1.f, vr_raggoals_gun_clear_most.value), // (its first step soon, more slowly)
+                                       aim.lift + h * (aim.lift < 1.f ? 3.f : 1.f));
                 return;
             }
         }
     }
     aim.buried = jam ? aim.buried : 0.f;
-    aim.lift   = za::max(0.f, aim.lift - h * 0.4f); // (slowly: back down at once it lay in its hips again)
+    aim.lift = za::max(0.f, aim.lift - h * 0.4f * za::max(1.f, aim.lift)); // (slowly: back down at once it lay in its hips again)
 }
 
 // Game traces deliberately skip the shooter. Check the drawn barrel and outgoing ray against
