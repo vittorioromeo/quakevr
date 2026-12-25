@@ -38,6 +38,7 @@ Quake/vr/vr_mpavatar_server.cpp|received PerConnection Calibration for each conn
 Quake/vr/vr_agarmor_server.cpp|published SharedWorld Reliable armour state shared by active clients and join snapshots for this map.
 Quake/vr/vr_portals_gates.cpp|clients PerConnection Each player retains their own exit side and unsent crossing turn until disconnect or map change.
 Quake/vr/vr_rig2_files.cpp|catalog AssetCache Authored skeletons and missing-file results are keyed by model name in the mounted game.
+Quake/vr/vr_rig2.cpp|boneBoxes Cache Boxes of the shared models rest vertices, by rig and model.
 Quake/vr/vr_rigdata.cpp|registry AssetCache Animation tracks are shared model assets loaded from game files, independent of playback.
 Quake/vr/vr_limb_rig.cpp|limbRigs AssetCache All players use the same limb models and the skeletons derived for them.
 Quake/vr/vr_ragdoll_rigs.cpp|rigCache AssetCache All players use the same model frame data for derived skeletons.
@@ -534,6 +535,7 @@ Quake/vr/vr_disarmhull.cpp|makeScratch Scratch Reusable disarm hulls buffers, re
 Quake/vr/vr_dlightmap.cpp|written Cache Dirty lighting blocks belong to the shared map atlas.
 Quake/vr/vr_dlightmap.cpp|dlightmapScratch Scratch Reusable dlightmap buffers, released at map change.
 Quake/vr/vr_drawnpose.cpp|armedMeshes Cache Mesh data describes the posed entity.
+Quake/vr/vr_drawnpose.cpp|armedBoxes Cache A box round the posed entity, keyed by its publish and placement.
 Quake/vr/vr_drawnpose.cpp|unkeyedMesh Scratch Reusable drawn pose unkeyed mesh buffers, released at map change.
 Quake/vr/vr_edictindex.cpp|edictIndex Cache The authoritative index follows the server edict table.
 Quake/vr/vr_emissive.cpp|emissiveScratch Scratch Reusable emissive buffers, released at map change.
@@ -560,6 +562,7 @@ Quake/vr/vr_held_server.cpp|drawnMeshes Cache Posed meshes describe objects in t
 Quake/vr/vr_held_server.cpp|heldScratch Scratch Reusable held buffers, released at map change.
 Quake/vr/vr_hitmodel.cpp|ragdollScratch Scratch Reusable hit model ragdolls buffers, released at map change.
 Quake/vr/vr_hitmodel.cpp|skinTrees Cache Skinned bounds depend on model geometry.
+Quake/vr/vr_hitmodel.cpp|stillBoxes Cache Boxes round the shared world's monsters, kept within one call of the main thread.
 Quake/vr/vr_hitmodel.cpp|shapes Cache Collision data follows posed shape inputs.
 Quake/vr/vr_hitmodel.cpp|posedScratch Scratch Reusable hit model posed buffers, released at map change.
 Quake/vr/vr_hitreact.cpp|reacts Cache Reactions are indexed by entity number.

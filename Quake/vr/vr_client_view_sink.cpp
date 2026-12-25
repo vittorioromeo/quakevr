@@ -605,6 +605,13 @@ bool armedMeshView(int num, const glm::vec3*& pos, const glm::vec3*& nor, za::Si
         return h->drawnposeArmedMeshView(num, pos, nor, count, build);
     return false;
 }
+
+bool armedBox(int num, glm::vec3& lo, glm::vec3& hi, za::SizeT& count)
+{
+    if (const auto* h = clientview::viewSink.get(); h && h->drawnposeArmedBox)
+        return h->drawnposeArmedBox(num, lo, hi, count);
+    return false;
+}
 } // namespace drawnpose
 
 namespace crosshair

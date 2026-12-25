@@ -4878,6 +4878,7 @@ reviewed:Quake/vr/vr_dlightmap.cpp|writtenTexels 1
 reviewed:Quake/vr/vr_dlss.cpp|d 1
 reviewed:Quake/vr/vr_dlssfg.cpp|fg 1
 reviewed:Quake/vr/vr_drawnpose.cpp|lastBuild 1
+reviewed:Quake/vr/vr_anim_geometry.cpp|makings 1
 reviewed:Quake/vr/vr_drill_server.cpp|counts 1
 reviewed:Quake/vr/vr_drill_server.cpp|whyCount 1
 reviewed:Quake/vr/vr_drill_server.cpp|whyLines 1
@@ -5121,6 +5122,9 @@ reviewed:Quake/vr/vr_held_server.cpp|carryProbes 1
 reviewed:Quake/vr/vr_held_server.cpp|drawnCentres 1
 reviewed:Quake/vr/vr_hitmodel_diag.cpp|lerpWatch 1
 reviewed:Quake/vr/vr_hitmodel_diag.cpp|linesSoFar 1
+reviewed:Quake/vr/vr_hitmodel.cpp|stillCount 1
+reviewed:Quake/vr/vr_hitmodel.cpp|stillOn 1
+reviewed:Quake/vr/vr_hitmodel.cpp|stillFound 1
 reviewed:Quake/vr/vr_hitmodel_internal.hpp|boxCheckMode 1
 reviewed:Quake/vr/vr_hitreact.cpp|adGrip 1
 reviewed:Quake/vr/vr_hitreact.cpp|adRigs 1

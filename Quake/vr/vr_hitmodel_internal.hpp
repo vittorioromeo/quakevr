@@ -150,8 +150,10 @@ struct Drawn
     glm::vec3 shapeLo{0.f}, shapeHi{0.f};
     // (hitbox9) Set by the caller before drawnOf (segment): a drawn shape not made yet may be left unmade, its sure box
     // (animsmooth::serverBox, in the world) in `shapeLo/Hi` and `shapePending` set; shapeMade makes it once needed.
+    // An armed humanoid's body likewise (drawnpose::armedBox: `armedPending` too, nothing else of it worked out).
     bool lazyShape{false};
     bool shapePending{false};
+    bool armedPending{false};
 };
 
 inline bool checkNoLerp = false; // (vr_hitmodel_check: the model at its frame and origin, for comparison)

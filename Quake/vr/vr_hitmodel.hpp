@@ -176,6 +176,11 @@ bool boneAnchor(edict_s* ent, int tri, int (&verts)[3], const glm::vec3* at = nu
 // normal), the point the first. False: no target, or a vertex out of range.
 bool vertsFrame(edict_s* ent, const int (&verts)[3], glm::vec3& point, glm::mat3& axes, bool notSolid = false);
 
+// While on, nothing a model test reads changes (no server tick, no message read, nothing drawn): the box each monster is
+// sure to lie in, found by its first test, turns away the lines that miss it with none of the test's set-up, the answers
+// the same. The flat screen's pose, which traces its lines through every monster round them (worldtrace::StandStill).
+void standStill(bool on);
+
 void serverFrame(); // the lerp's state (VR_ServerFrameEnd)
 void afterLoad();   // every precached alias model's hierarchy built
 void reset();       // the world is going (the hunk: models, edicts)

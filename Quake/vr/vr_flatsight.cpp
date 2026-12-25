@@ -2921,6 +2921,7 @@ void apply(hands::State& s, const glm::vec3& aim, const glm::vec3& reach)
         m.mtime = mtime;
     }
     m.armed = true;
+    const worldtrace::StandStill still; // (the pose moves only the hands)
     oneHanded(st().holding, st().helping);
     st().adsWanted = adsApplies();
     // The pose is made several times a frame in flatscreen play (flatplay::poseHands: at the frame's start, for the

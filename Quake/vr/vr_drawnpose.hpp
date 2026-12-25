@@ -48,6 +48,10 @@ enum class Source : int
 // archive/PERF_1102.md): `pos` and `nor` (`count` of each) are good until the next armedMesh or armedMeshView call.
 [[nodiscard]] bool armedMeshView(int num, const glm::vec3*& pos, const glm::vec3*& nor, za::SizeT& count, za::U32& build);
 [[nodiscard]] bool armedMeshView(edict_s* ent, const glm::vec3*& pos, const glm::vec3*& nor, za::SizeT& count, za::U32& build);
+// A box (world) sure to hold every vertex armedMeshView would give, with no vertex made (rig2::liveBox), and their
+// `count`. False: none known (armedMeshView may still have the body). For a line that passes far from it.
+[[nodiscard]] bool armedBox(int num, glm::vec3& lo, glm::vec3& hi, za::SizeT& count);
+[[nodiscard]] bool armedBox(edict_s* ent, glm::vec3& lo, glm::vec3& hi, za::SizeT& count);
 
 // What is drawn of an entity now, for the checks that hold the drawn body to account (vr_agbodypose_test.cpp): its own
 // place (any entity: a worn tank, a pack), and an armed humanoid's or a ragdoll's head, chest and feet (world).

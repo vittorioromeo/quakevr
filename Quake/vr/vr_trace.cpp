@@ -257,6 +257,18 @@ za::Optional<ShotStop> shotLine(const glm::vec3& start, const glm::vec3& end, in
     return za::makeOptional(ShotStop{at, at, 0});
 }
 
+StandStill::StandStill() : on(svstatus::local().active)
+{
+    if (on)
+        host().standStill(true);
+}
+
+StandStill::~StandStill()
+{
+    if (on)
+        host().standStill(false);
+}
+
 za::Optional<trace_t> move(const glm::vec3& start, const glm::vec3& mins, const glm::vec3& maxs, const glm::vec3& end, int type, int pass)
 {
     if (svstatus::local().active)

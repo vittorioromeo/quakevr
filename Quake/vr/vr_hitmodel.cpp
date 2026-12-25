@@ -565,20 +565,23 @@ float entityScale(edict_t* ent)
 }
 
 // The drawn shapes (vr_hitmodel_drawn; shapeOf): each entity's last, in the world, kept while its lerp, place and time
-// are the same (a frame's shots, blows and armour queries share one; lag compensation's rewound pose is another).
+// are the same (a frame's shots, blows and armour queries share one, as do the drawn frames between two server ticks:
+// the flat screen's aim traces its lines at every one of them; lag compensation's rewound pose is another).
 struct ShapeKey
 {
-    const Mesh*        mesh{nullptr};
-    double             time{-1.};
-    int                frame{-1};
-    int                pose0{-1}, pose1{0}, pose2{0};
-    float              blend{0.f}, span0{0.f}, span1{0.f};
-    glm::mat3          A{1.f};
-    glm::vec3          b{0.f};
+    const Mesh* mesh{nullptr};
+    double      time{-1.};
+    unsigned    settings{0}, makings{0}; // cvar_changes, animsmooth::serverMakings: what else the drawn shape reads
+    int         dequant{0};              // (and the model's dequantised places, once they are ready)
+    int         pose0{-1}, pose1{0}, pose2{0};
+    float       blend{0.f}, span0{0.f}, span1{0.f};
+    glm::mat3   A{1.f};
+    glm::vec3   b{0.f};
     [[nodiscard]] bool operator==(const ShapeKey& o) const
     {
-        return mesh == o.mesh && time == o.time && frame == o.frame && pose0 == o.pose0 && pose1 == o.pose1 &&
-               pose2 == o.pose2 && blend == o.blend && span0 == o.span0 && span1 == o.span1 && A == o.A && b == o.b;
+        return mesh == o.mesh && time == o.time && settings == o.settings && makings == o.makings &&
+               dequant == o.dequant && pose0 == o.pose0 && pose1 == o.pose1 && pose2 == o.pose2 && blend == o.blend &&
+               span0 == o.span0 && span1 == o.span1 && A == o.A && b == o.b;
     }
 };
 struct Shape
@@ -640,8 +643,20 @@ void shapeOf(edict_t* ent, Drawn& d)
     {
         all.resize(static_cast<za::SizeT>(num) + 1);
     }
-    Shape& s = all[static_cast<za::SizeT>(num)];
-    const ShapeKey key{d.mesh, poseNow(), host_framecount, d.pose0, d.pose1, d.pose2, d.blend, d.span0, d.span1, d.A, d.b};
+    Shape&                 s = all[static_cast<za::SizeT>(num)];
+    const ShapeKey         key{d.mesh,
+                               poseNow(),
+                               cvar_changes,
+                               animsmooth::serverMakings(),
+                               d.hdr->dequantready,
+                               d.pose0,
+                               d.pose1,
+                               d.pose2,
+                               d.blend,
+                               d.span0,
+                               d.span1,
+                               d.A,
+                               d.b};
     animsmooth::ServerLerp l;
     l.pose0          = d.pose0;
     l.pose1          = d.pose1;
@@ -649,7 +664,7 @@ void shapeOf(edict_t* ent, Drawn& d)
     l.blend          = d.blend;
     l.span0          = d.span0;
     l.span1          = d.span1;
-    const bool fresh = !(s.key == key);
+    const bool fresh = !(s.key == key) || boxCheckMode == 2; // (2, the checks' reference: none kept either)
     if (fresh)
     {
         s.key     = key;
@@ -754,19 +769,41 @@ void shapeMade(edict_t* ent, Drawn& d)
     d.shapePending = false;
     d.lazyShape    = false;
     shapeOf(ent, d);
+    if (!d.skinned)
+    {
+        d.Ainv = glm::inverse(d.A); // (no shape after all: the frames' lerp, tested in its own space)
+    }
+}
+
+// ... or a pending armed body (Drawn::armedPending): all of drawnOf, its mesh made.
+void armedMade(edict_t* ent, Drawn& d)
+{
+    d.shapePending = false;
+    d.armedPending = false;
+    d.lazyShape    = false;
+    d.mesh         = nullptr;
+    if (!drawnOf(ent, d))
+    {
+        d.mesh = nullptr;
+    }
 }
 
 // (deepquest2) Whether segment a + dir t (t in 0..maxT) misses a drawn shape's vertices' box grown by more than
 // firstCrossing's root ever is (a normal's part at most 1, its margins, 0.1 more): then it crosses none of its
 // triangles, and a shaped body has no start inside (inside()): the same answer without its normals or refit.
-[[nodiscard]] bool shapeBoxMissed(const Drawn& d, const glm::vec3& a, const glm::vec3& dir, float grow, float maxT)
+[[nodiscard]] bool boxMissed(const glm::vec3& boxLo,
+                             const glm::vec3& boxHi,
+                             const glm::vec3& a,
+                             const glm::vec3& dir,
+                             float            grow,
+                             float            maxT)
 {
     const float g  = za::fabs(grow) * 1.001f + 0.1f;
     float       t0 = 0.f, t1 = maxT;
     for (int k = 0; k < 3; k++)
     {
-        const float pad = g + (d.shapeHi[k] - d.shapeLo[k]) * 1e-3f + 0.05f;
-        const float lo = d.shapeLo[k] - pad, hi = d.shapeHi[k] + pad;
+        const float pad = g + (boxHi[k] - boxLo[k]) * 1e-3f + 0.05f;
+        const float lo = boxLo[k] - pad, hi = boxHi[k] + pad;
         if (za::fabs(dir[k]) < 1e-9f)
         {
             if (a[k] < lo || a[k] > hi)
@@ -803,8 +840,26 @@ bool drawnOf(edict_t* ent, Drawn& d, bool asDrawn, bool shape)
         return false;
     }
     const double now = poseNow();
-    d.origin         = vec(ent->v.origin);
-    d.angles         = vec(ent->v.angles);
+    // A segment's test (lazyShape) of an armed humanoid alive: the box its drawn body is sure to lie in first
+    // (drawnpose::armedBox: its bones' alone); its mesh only once the segment meets that (armedMade). Not where drawnOf
+    // finds another body below: a ragdoll's, a mesh short of vertices, a scale of nothing (no body at all).
+    if (za::SizeT count = 0;
+        d.lazyShape && asDrawn && shape && !checkNoLerp && vr_hitmodel_skin_keep.value != 0.f &&
+        !ragdoll::server::published(NUM_FOR_EDICT(ent)) && drawnpose::armedBox(ent, d.shapeLo, d.shapeHi, count) &&
+        count >= static_cast<za::SizeT>(d.mesh->numverts))
+    {
+        const glm::vec3 ns = glm::vec3{1.f} + progs::fieldVec(ent, progs::fields().model_scale);
+        const float     es = entityScale(ent);
+        if (za::fabs(es * es * es * ns.x * ns.y * ns.z * d.hdr->scale[0] * d.hdr->scale[1] * d.hdr->scale[2]) > 1e-7f)
+        {
+            d.num          = NUM_FOR_EDICT(ent);
+            d.shapePending = true;
+            d.armedPending = true;
+            return true;
+        }
+    }
+    d.origin = vec(ent->v.origin);
+    d.angles = vec(ent->v.angles);
     d.pose1 = d.pose2 = poseAt(d.hdr, ent->v.frame, now, nullptr);
     d.blend           = 0.f;
     const int num     = NUM_FOR_EDICT(ent);
@@ -863,7 +918,6 @@ bool drawnOf(edict_t* ent, Drawn& d, bool asDrawn, bool shape)
     {
         return false;
     }
-    d.Ainv        = glm::inverse(d.A);
     d.b           = d.origin + d.R * d.l;
     d.invNetScale = glm::vec3{1.f} / glm::max(glm::abs(ns), glm::vec3{1e-3f});
     d.num         = num;
@@ -926,11 +980,73 @@ bool drawnOf(edict_t* ent, Drawn& d, bool asDrawn, bool shape)
     {
         shapeOf(ent, d);
     }
+    if (!d.skinned && !d.shapePending)
+    {
+        d.Ainv = glm::inverse(d.A); // (only the frames' lerp is tested in its own space)
+    }
     return true;
 }
 } // namespace detail
 namespace
 {
+
+[[nodiscard]] bool shapeBoxMissed(const Drawn& d, const glm::vec3& a, const glm::vec3& dir, float grow, float maxT)
+{
+    return boxMissed(d.shapeLo, d.shapeHi, a, dir, grow, maxT);
+}
+
+// standStill's: each monster's sure box (and its worn pack's), by entity number, found by its first test since it began.
+struct StillBox
+{
+    za::U32   when{0}; // the standStill it was found in
+    glm::vec3 lo{0.f}, hi{0.f};
+};
+struct StillBoxes
+{
+    za::Vector<StillBox> byNum;
+    auto                 members()
+    {
+        return mem::list(byNum);
+    }
+};
+mem::Cache<StillBoxes> stillBoxes{"hit model still boxes", mem::MapChange}; // seat-shared: within one call of the main thread
+za::U32 stillCount = 0;                                                     // seat-shared: the standStills so far
+bool    stillOn    = false;                                                 // seat-shared: one now
+// The box segment() found for the monster under VR_HitModelClip's test (`num`; -1 none).
+struct StillFound
+{
+    int       num{-1};
+    bool      found{false};
+    glm::vec3 lo{0.f}, hi{0.f};
+};
+StillFound stillFound; // seat-shared: within one test
+
+// That box kept, its worn pack's in it (met as the monster too). Not one with a part drawn as an entity of its own.
+void keepStill(edict_t* ent)
+{
+    const StillFound f = stillFound;
+    stillFound.num     = -1;
+    const int partOfs  = qvr::progs::fields().vr_hit_extra;
+    if (!f.found || (partOfs >= 0 && qvr::progs::fieldInt(ent, partOfs) != 0))
+    {
+        return;
+    }
+    StillBox  b{stillCount, f.lo, f.hi};
+    glm::vec3 mid, half;
+    glm::mat3 axes;
+    if (ent->v.health > 0.f && box3d::wornPackBox(ent, mid, axes, half))
+    {
+        const glm::vec3 e = glm::abs(axes[0]) * half.x + glm::abs(axes[1]) * half.y + glm::abs(axes[2]) * half.z;
+        b.lo              = glm::min(b.lo, mid - e);
+        b.hi              = glm::max(b.hi, mid + e);
+    }
+    const auto num = static_cast<za::SizeT>(f.num);
+    if (stillBoxes.byNum.size() <= num)
+    {
+        stillBoxes.byNum.resize(num + 1u);
+    }
+    stillBoxes.byNum[num] = b;
+}
 
 // A vertex as drawn (the blend of its two poses), in the world, grown by `grow` along its normal.
 
@@ -1333,6 +1449,17 @@ void record(edict_t* ent, const Drawn& d, const glm::vec3& a, const glm::vec3& b
 
 } // namespace
 
+void standStill(bool on)
+{
+    stillOn    = on;
+    stillFound = StillFound{};
+    if (on && ++stillCount == 0u)
+    {
+        stillBoxes.byNum.clear(); // (wrapped)
+        stillCount = 1u;
+    }
+}
+
 bool target(edict_t* ent)
 {
     if (!isTarget(ent))
@@ -1381,6 +1508,14 @@ bool segment(edict_t* ent, const glm::vec3& a, const glm::vec3& b, float radius,
     {
         return false;
     }
+    if (d.lazyShape && stillFound.num == NUM_FOR_EDICT(ent))
+    {
+        const bool        boxed  = d.shapePending || d.shaped;
+        const SkinBounds* bounds = !boxed && d.ragdollPose && d.build != 0u ? skinBoundsOf(d) : nullptr;
+        stillFound.found         = boxed || bounds;
+        stillFound.lo            = bounds ? bounds[0].lo : d.shapeLo;
+        stillFound.hi            = bounds ? bounds[0].hi : d.shapeHi;
+    }
     const auto t0 = za::Clock::nowNanoseconds();
     stats.narrow++;
     const glm::vec3 dir   = b - a;
@@ -1396,16 +1531,27 @@ bool segment(edict_t* ent, const glm::vec3& a, const glm::vec3& b, float radius,
     {
         const glm::vec3 lo = d.shapeLo, hi = d.shapeHi;
         const long long outsideBefore = stats.boundOutside;
-        shapeMade(ent, d);
+        if (d.armedPending)
+        {
+            armedMade(ent, d);
+            if (!d.mesh)
+            {
+                return false;
+            }
+        }
+        else
+        {
+            shapeMade(ent, d);
+        }
         if (sureSkip)
         {
             stats.boundChecked++;
-            for (int i = 0; d.shaped && i < d.mesh->numverts; i++)
+            for (int i = 0; d.skinned && i < d.mesh->numverts; i++)
             {
                 const glm::vec3 p = d.skinned[i];
                 stats.boundOutside += p.x < lo.x || p.y < lo.y || p.z < lo.z || p.x > hi.x || p.y > hi.y || p.z > hi.z ? 1 : 0;
             }
-            stats.boundOutside += d.shaped ? 0 : 1; // (no shape after all: the box promised one)
+            stats.boundOutside += d.skinned ? 0 : 1; // (no shape after all: the box promised one)
             if (stats.boundOutside != outsideBefore)
             {
                 Con_Printf("hitbox9 sure box error: %s %d, %lld vertices outside its sure box\n",
@@ -2462,6 +2608,25 @@ extern "C" int VR_HitModelClip(
     Hit             h;
     const Class     c    = static_cast<Class>((type >> MOVE_HITMODEL_CLASS_SHIFT) & 3);
     const bool      fine = vr_profile_fine != 0;
+    const int       num  = NUM_FOR_EDICT(ent);
+    bool            keep = stillOn && boxCheckMode == 0; // (standStill)
+    if (keep && static_cast<za::SizeT>(num) < stillBoxes.byNum.size() &&
+        stillBoxes.byNum[static_cast<za::SizeT>(num)].when == stillCount)
+    {
+        const StillBox& box = stillBoxes.byNum[static_cast<za::SizeT>(num)];
+        const float grow    = tolerance + za::max(glm::length(qvr::geom::vec(mins)), glm::length(qvr::geom::vec(maxs)));
+        if (boxMissed(box.lo, box.hi, a, b - a, grow, za::min(maxfraction, 1.f)))
+        {
+            stats.clips++;
+            stats.boundSkips++;
+            return 0;
+        }
+        keep = false;
+    }
+    if (keep)
+    {
+        stillFound = {num, false};
+    }
     if (fine)
     {
         VR_ProfileBegin("hit model");
@@ -2489,6 +2654,10 @@ extern "C" int VR_HitModelClip(
             h.normal      = normal;
             hit           = true;
         }
+    }
+    if (keep)
+    {
+        keepStill(ent);
     }
     if (!hit)
     {

@@ -26,6 +26,7 @@
 #include "Zancle/Base/Memcmp.hpp"
 #include "vr_rigpose.hpp"
 #include "vr_mdldequant.hpp"
+#include "vr_mem.hpp"
 #include "vr_geom_closest.hpp"
 
 #include "Zancle/Base/Memcpy.hpp"
@@ -557,13 +558,19 @@ struct LiveSkin
                          o[8] * n.x + o[9] * n.y + o[10] * n.z};
     }
 
+    [[nodiscard]] glm::vec3 restOf(int v) const
+    {
+        const trivertx_t& t = rest[v];
+        return {t.v[0] * sh->scale[0] + sh->scale_origin[0],
+                t.v[1] * sh->scale[1] + sh->scale_origin[1],
+                t.v[2] * sh->scale[2] + sh->scale_origin[2]};
+    }
+
     // Vertex `v`; its normal too where asked for.
     [[nodiscard]] glm::vec3 vertex(int v, glm::vec3* normal) const
     {
         const trivertx_t& t = rest[v];
-        const glm::vec3   r{t.v[0] * sh->scale[0] + sh->scale_origin[0],
-                            t.v[1] * sh->scale[1] + sh->scale_origin[1],
-                            t.v[2] * sh->scale[2] + sh->scale_origin[2]};
+        const glm::vec3   r = restOf(v);
         const Weights* w = v < static_cast<int>(rig->weights.size()) ? &rig->weights[static_cast<za::SizeT>(v)] : nullptr;
         glm::vec3 at{0.f};
         float     sum = 0.f;
@@ -624,6 +631,139 @@ bool livePoints(int num, const int* vertices, int count, glm::vec3* out)
         }
         out[i] = skin.vertex(vertices[i], nullptr);
     }
+    return true;
+}
+
+namespace
+{
+// Each bone's box of the rest vertices it holds (LiveSkin::vertex's), a rig's and its model's (liveBox).
+struct BoneBoxes
+{
+    const Rig*            rig{nullptr};
+    const aliashdr_t*     sh{nullptr};
+    int                   generation{-1};
+    bool                  ok{false};
+    za::Vector<glm::vec3> box; // lo, hi by turns; lo.x above hi.x: it holds none
+};
+[[nodiscard]] za::SizeT heldBytes(const BoneBoxes& x) // (vr_mem.hpp)
+{
+    return mem::heldBytes(x.box);
+}
+struct BoneBoxList
+{
+    za::Vector<BoneBoxes> models;
+    auto                  members()
+    {
+        return mem::list(models);
+    }
+};
+// seat-shared: made from the shared models
+mem::Cache<BoneBoxList> boneBoxes{"authored rig bone boxes", mem::MapChange | mem::ModelReload | mem::GameDirChange};
+
+[[nodiscard]] const BoneBoxes& boneBoxesOf(const LiveSkin& skin)
+{
+    BoneBoxes* found = nullptr;
+    for (BoneBoxes& x : boneBoxes.models)
+    {
+        if (x.rig == skin.rig && x.sh == skin.sh)
+        {
+            found = &x;
+            break;
+        }
+    }
+    if (found && found->generation == skin.rig->generation)
+    {
+        return *found;
+    }
+    if (!found)
+    {
+        boneBoxes.models.pushBack(BoneBoxes{});
+        found = &boneBoxes.models.back();
+    }
+    BoneBoxes& x = *found;
+    x.rig        = skin.rig;
+    x.sh         = skin.sh;
+    x.generation = skin.rig->generation;
+    x.ok         = true;
+    x.box.assign(2u * static_cast<za::SizeT>(maxBones), glm::vec3{0.f});
+    for (int b = 0; b < maxBones; b++)
+    {
+        x.box[2u * static_cast<za::SizeT>(b)]      = glm::vec3{1e30f};
+        x.box[2u * static_cast<za::SizeT>(b) + 1u] = glm::vec3{-1e30f};
+    }
+    for (int v = 0; v < skin.sh->numverts; v++)
+    {
+        const glm::vec3 r    = skin.restOf(v);
+        const auto      hold = [&](int bone)
+        {
+            const za::SizeT at = 2u * static_cast<za::SizeT>(za::clamp(bone, 0, maxBones - 1));
+            x.box[at]          = glm::min(x.box[at], r);
+            x.box[at + 1u]     = glm::max(x.box[at + 1u], r);
+        };
+        const Weights* w   = v < static_cast<int>(skin.rig->weights.size())
+                                 ? &skin.rig->weights[static_cast<za::SizeT>(v)]
+                                 : nullptr;
+        float          sum = 0.f;
+        for (int i = 0; w && i < w->n; i++)
+        {
+            x.ok = x.ok && w->w[i] >= 0.f && w->bone[i] < maxBones;
+            sum += w->w[i];
+            hold(w->bone[i]);
+        }
+        if (!(sum > 0.f))
+        {
+            hold(0); // (unweighted: bone 0)
+        }
+    }
+    return x;
+}
+} // namespace
+
+bool liveBox(int num, glm::vec3& lo, glm::vec3& hi, za::SizeT& count)
+{
+    LiveSkin skin;
+    if (!skin.find(num))
+    {
+        return false;
+    }
+    const BoneBoxes& x = boneBoxesOf(skin);
+    if (!x.ok)
+    {
+        return false;
+    }
+    lo = glm::vec3{1e30f};
+    hi = glm::vec3{-1e30f};
+    for (int b = 0; b < maxBones; b++)
+    {
+        const glm::vec3 &a = x.box[2u * static_cast<za::SizeT>(b)], &z = x.box[2u * static_cast<za::SizeT>(b) + 1u];
+        if (a.x > z.x)
+        {
+            continue;
+        }
+        const float*    o = skin.skinOf(b);
+        const glm::vec3 c = (a + z) * 0.5f, e = (z - a) * 0.5f;
+        for (int j = 0; j < 3; j++)
+        {
+            const float* row = o + 4 * j;
+            const float  mid = row[0] * c.x + row[1] * c.y + row[2] * c.z + row[3];
+            const float  ext = za::abs(row[0]) * e.x + za::abs(row[1]) * e.y + za::abs(row[2]) * e.z;
+            lo[j]            = za::min(lo[j], mid - ext);
+            hi[j]            = za::max(hi[j], mid + ext);
+        }
+    }
+    float most = 0.f;
+    for (int j = 0; j < 3; j++)
+    {
+        if (!(za::abs(lo[j]) < 1e20f && za::abs(hi[j]) < 1e20f)) // (a NaN or a runaway: no box)
+        {
+            return false;
+        }
+        most = za::max(most, za::abs(lo[j]), za::abs(hi[j]));
+    }
+    const glm::vec3 pad{0.01f + most * 1e-4f}; // (the sums' rounding)
+    lo -= pad;
+    hi += pad;
+    count = static_cast<za::SizeT>(skin.sh->numverts);
     return true;
 }
 

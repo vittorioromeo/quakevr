@@ -49,6 +49,7 @@
 #include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/Random/FastNonCryptoRng.hpp"
 #include "Zancle/String/String.hpp"
+#include "Zancle/Vocabulary/Optional.hpp"
 #include "Zancle/Vocabulary/UniquePtr.hpp"
 
 namespace qvr::hitmodel
@@ -446,8 +447,9 @@ void bench_f()
 struct LinesSoFar
 {
     long long lines{0}, clips{0};
-    double    ns{0.};
-    za::U64   hash{1469598103934665603ull};
+    double    ns{0.}, stillNs{0.};
+    long long stillDiffer{0}, plainDiffer{0}; // lines answered otherwise in a standStill, with every shortcut off (never)
+    za::U64 hash{1469598103934665603ull};
 };
 LinesSoFar linesSoFar; // seat-shared: a test command's tally
 
@@ -487,20 +489,44 @@ void lines_f()
             ends.pushBack(from + (at - from) * (4096.f / za::max(glm::distance(from, at), 1.f)));
         }
     }
-    const long long clips = stats.clips;
-    za::U64         hash  = 1469598103934665603ull; // FNV-1a
-    const auto      t0    = za::Clock::nowNanoseconds();
-    for (za::SizeT i = 0; i < ends.size(); i += 2)
+    constexpr int type   = MOVE_NORMAL | MOVE_HITGIBS | MOVE_HITMODEL;
+    const auto    answer = [](za::U64 h, const za::Optional<worldtrace::ShotStop>& stop)
     {
-        const auto stop = worldtrace::hostedShotLine(seat, ends[i], ends[i + 1], MOVE_NORMAL | MOVE_HITGIBS | MOVE_HITMODEL);
         const glm::vec3 at = stop ? stop->at : glm::vec3{0.f}, seen = stop ? stop->seen : glm::vec3{0.f};
         for (int k = 0; k < 3; k++)
         {
-            hash = (hash ^ ZA_BIT_CAST(za::U32, at[k])) * 1099511628211ull;
-            hash = (hash ^ ZA_BIT_CAST(za::U32, seen[k])) * 1099511628211ull;
+            h = (h ^ ZA_BIT_CAST(za::U32, at[k])) * 1099511628211ull;
+            h = (h ^ ZA_BIT_CAST(za::U32, seen[k])) * 1099511628211ull;
         }
+        return h;
+    };
+    const long long     clips = stats.clips;
+    za::U64             hash  = 1469598103934665603ull; // FNV-1a
+    za::Vector<za::U64> each;                           // each line's own answer
+    const auto          t0 = za::Clock::nowNanoseconds();
+    for (za::SizeT i = 0; i < ends.size(); i += 2)
+    {
+        each.pushBack(answer(0u, worldtrace::hostedShotLine(seat, ends[i], ends[i + 1], type)));
+        hash = (hash ^ each.back()) * 1099511628211ull;
     }
     linesSoFar.ns += static_cast<double>(za::Clock::nowNanoseconds() - t0);
+    // The same lines as the flat pose traces its own (standStill): each answer the same, or counted.
+    standStill(true);
+    const auto t1 = za::Clock::nowNanoseconds();
+    for (za::SizeT i = 0; i < ends.size(); i += 2)
+    {
+        linesSoFar.stillDiffer += answer(0u, worldtrace::hostedShotLine(seat, ends[i], ends[i + 1], type)) != each[i / 2];
+    }
+    linesSoFar.stillNs += static_cast<double>(za::Clock::nowNanoseconds() - t1);
+    standStill(false);
+    // ... and as they were with every shortcut off: no box asked, no shape kept (vr_hitmodel_boxcheck 2).
+    const int mode = boxCheckMode;
+    boxCheckMode   = 2;
+    for (za::SizeT i = 0; i < ends.size(); i += 2)
+    {
+        linesSoFar.plainDiffer += answer(0u, worldtrace::hostedShotLine(seat, ends[i], ends[i + 1], type)) != each[i / 2];
+    }
+    boxCheckMode    = mode;
     linesSoFar.hash = (linesSoFar.hash ^ hash) * 1099511628211ull;
     linesSoFar.lines += static_cast<long long>(ends.size() / 2);
     linesSoFar.clips += stats.clips - clips;
@@ -509,12 +535,15 @@ void lines_f()
         return;
     }
     const double all = static_cast<double>(za::max(linesSoFar.lines, 1ll));
-    Con_Printf("vr_hitmodel_lines: %d monsters, hash %016llx; so far %lld lines, %.1f model tests and %.2f us a line, hash %016llx\n",
+    Con_Printf("vr_hitmodel_lines: %d monsters, hash %016llx; so far %lld lines, %.1f model tests and %.2f us a line (%.2f standing still); differ standing still %lld, from the reference %lld; hash %016llx\n",
                monsters,
                static_cast<unsigned long long>(hash),
                linesSoFar.lines,
                static_cast<double>(linesSoFar.clips) / all,
                linesSoFar.ns / 1000. / all,
+               linesSoFar.stillNs / 1000. / all,
+               linesSoFar.stillDiffer,
+               linesSoFar.plainDiffer,
                static_cast<unsigned long long>(linesSoFar.hash));
 }
 
@@ -693,7 +722,8 @@ void boxCheck_f()
     {
         boxCheckMode = za::clamp(Q_atoi(Cmd_Argv(1)), 0, 3);
     }
-    Con_Printf("vr_hitmodel_boxcheck %d (0 skip, 1 skip and check, 2 never skip, 3 no sure box)\n", boxCheckMode);
+    Con_Printf("vr_hitmodel_boxcheck %d (0 skip, 1 skip and check, 2 never skip, nothing kept, 3 no sure box)\n",
+               boxCheckMode);
 }
 
 } // namespace

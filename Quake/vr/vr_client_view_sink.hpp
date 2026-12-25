@@ -183,8 +183,9 @@ struct Hooks
     bool (*drawnposeArmedMesh)(int num, za::Vector<glm::vec3>& out, za::Vector<glm::vec3>* normals, za::U32* build) = nullptr;
     bool (*drawnposeArmedPoints)(int num, const int* vertices, int count, glm::vec3* out) = nullptr;
     bool (*drawnposeArmedMeshView)(int num, const glm::vec3*& pos, const glm::vec3*& nor, za::SizeT& count, za::U32& build) = nullptr;
-    bool (*crosshairTarget)(glm::vec3& from, glm::vec3& dir, glm::vec3& at) = nullptr;
-    const za::Vector<glm::vec4>& (*heldFist)(int hand)                      = nullptr;
+    bool (*drawnposeArmedBox)(int num, glm::vec3& lo, glm::vec3& hi, za::SizeT& count) = nullptr;
+    bool (*crosshairTarget)(glm::vec3& from, glm::vec3& dir, glm::vec3& at)            = nullptr;
+    const za::Vector<glm::vec4>& (*heldFist)(int hand)                                 = nullptr;
     void (*heldFistInWorld)(int hand, const glm::vec3& pos, const glm::vec3& angles, za::Vector<glm::vec4>& out) = nullptr;
     bool (*selfshotHeadsetOwner)(int seat, int entity)                                                       = nullptr;
     selfshot::Capsules (*selfshotCurrent)()                                                                  = nullptr;

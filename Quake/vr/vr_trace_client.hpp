@@ -46,6 +46,19 @@ namespace qvr::worldtrace
 // other entities' solidity are server-only. Nothing without a map or during demo playback.
 [[nodiscard]] za::Optional<ShotStop> shotLine(const glm::vec3& start, const glm::vec3& end, int type);
 
+// While one lives the caller only traces: no server tick, no message read, nothing drawn or moved. The lines past the
+// same monsters then cost little (hitmodel::standStill), their answers the same. Not one inside another.
+struct StandStill
+{
+    StandStill();
+    ~StandStill();
+    StandStill(const StandStill&)            = delete;
+    StandStill& operator=(const StandStill&) = delete;
+
+private:
+    bool on;
+};
+
 // A line through the world's geometry and, with `brushEntities`, the moving brush models the
 // client has (lifts, doors, platforms; not rotated), from the client's own data: works without
 // the local server; with `ownFiles` also those whose models are files of their own (a func_wall of
