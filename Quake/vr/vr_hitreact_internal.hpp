@@ -18,6 +18,7 @@
 #include "vr_ragdoll.hpp"
 #include "vr_rigpose.hpp"
 #include "vr_rig2.hpp"
+#include "vr_rig2_armed.hpp"
 
 
 #include "Zancle/Math/Cos.hpp"
@@ -250,7 +251,10 @@ struct SkinWork
     unsigned long long  sig{0};       // (seat-shared poses: relinkArms' poseSig, noted in armShared by End)
     bool                share{false}; // ... noted (relinkArms' main path only)
     int                 seat{0};      // (the seat posing it: relinkArms')
+    rig2::ArmedPose     drawn;        // its bones as drawn on the authored rig
 };
+// The entity's share of drawing it on the authored rig (rig2::armedBegin; main thread). False: not on one.
+bool relinkSkinnedDrawBegin(SkinWork& w);
 bool relinkSkinnedBegin(const ArmPose&    s,
                         const entity_t*   e,
                         const aliashdr_t* hdr,

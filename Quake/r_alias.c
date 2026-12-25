@@ -582,7 +582,7 @@ void R_FlushAliasInstances (qboolean showtris)
 	// QVR BEGIN: the flush timed (vr_profile_detail 3), Tracy
 	if (!ibuf.count) // QVR: skip empty batches before profiling
 		return;
-	VR_AliasRowsHash (ibuf.inst, (int) (ibuf.count * sizeof (ibuf.inst[0])), ibuf.count, aliasnear | aliasneeds << 4);
+	VR_AliasRowsHash (ibuf.inst, (int) (ibuf.count * sizeof (ibuf.inst[0])), ibuf.count, aliasnear | aliasneeds << 4, ibuf.posed ? aliasinstents : NULL, aliasdepth);
 	if (vr_profile_render) // QVR: (vr_profile_detail 3)
 	{
 		VR_ProfileBegin ("alias flush");

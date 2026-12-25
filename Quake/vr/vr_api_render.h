@@ -429,8 +429,9 @@ extern "C"
     // whether it may run this list (main thread)
     qboolean R_AliasTransformAhead(entity_t* st, const entity_t* id, lerpdata_t* lerpdata, float entity_matrix[16]);
     qboolean R_AliasTransformAheadOn(void);
-    void     VR_AliasRowsHash(const void* rows, int bytes, int count, int extra);
-    int      VR_AnimSmoothPinned(
+    // (`posed`: a posed batch's entities, their bones hashed too; the batch's swing rows always)
+    void VR_AliasRowsHash(const void* rows, int bytes, int count, int extra, const entity_t* const* posed, qboolean depth);
+    int VR_AnimSmoothPinned(
         const struct entity_s* e,
         const void*            aliashdr,
         short*                 pose1,

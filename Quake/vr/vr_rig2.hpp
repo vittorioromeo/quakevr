@@ -278,6 +278,13 @@ void posedSmooth(const entity_t*     e,
                  int                 pose2,
                  float               blend,
                  rigpose::Rigid*     out);
+// How far an arm laid on the rig is from the solve's (vr_rig2_arms).
+struct ArmLaid
+{
+    bool  on{false};
+    float handOff{0.f}, gripTurn{0.f}, elbowOff{0.f}; // units, degrees, units
+    float part[4]{}; // the limits' hold on its clavicle, shoulder, elbow, wrist (degrees)
+};
 // An armed one's arms (agarms' solve) on the authored bones within their limits: `F` every bone as drawn, its arm bones
 // (clavicle, upper arm, forearm, hand, the weapon on the right hand) set from `placed`; `weaponCorr` each hand's drawn
 // motion against the solve's (its weapon carried by it).
@@ -287,25 +294,13 @@ void armsOnRig(const Rig&            a,
                const agarms::Placed& placed,
                rigpose::Rigid*       F,
                rigpose::Rigid*       weaponCorr,
-               Stretches*            stretchOut = nullptr);
+               Stretches*            stretchOut,
+               ArmLaid (&laid)[2]);
 // A take's legs (aglegs' solve) on the leg bones (thigh at the knee, the shin's hinge at the ankle, the foot at the
 // toe). `slack` over 0: its joints bend as far past their limits as the pose in `F` already does, and that many degrees
 // more (the limits are a falling body's; a stance's own frames go past them).
 void legsOnRig(const Rig& a, const aglegs::Placed& lp, rigpose::Rigid* F, float slack = 0.f);
-// hitreact.cpp relinkSkinned: an armed one drawn on the authored rig, its bones `posed` and kicked as that solve has
-// them, its arms and legs laid on; its weapons in `placed` carried by its hands as drawn. `keyedArms`: the Rig Studio's
-// animation has its arms (vr_rigseq.cpp): the arm bones as `posed` has them, not the solve's. `steps`: its feet
-// stay where they stand on the floor and step (agfeet), else slide with it.
-void liveArmed(const entity_t*       e,
-               const ragdoll::Rig&   rig,
-               const rigpose::Rigid* posed,
-               const rigpose::Rigid* kick,
-               agarms::Placed&       placed,
-               int                   pose1,
-               int                   pose2,
-               float                 blend,
-               bool                  keyedArms,
-               bool                  steps);
+// (an armed one drawn on the authored rig: vr_rig2_armed.hpp)
 // Every other live entity on an authored rig drawn so (VR_RagdollSwap, before swapModels): its frames, its kicks.
 void advanceLerps(); // VR_RagdollSwap (before the armed ones' arms): their frame lerps advanced, their .mdl drawn no more
 void liveAll();

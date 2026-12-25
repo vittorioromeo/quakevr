@@ -2989,9 +2989,11 @@ struct Batch
 mem::ClientScene<Batch> batch{"batched arm solves"};
 jobs::Site              solveSite{"armed humanoids' arms solves"}; // (its parallelFor: vr_jobs_sites)
 
-void batchFlush()
+using AfterSolve = za::FunctionRef<void(int ticket, const Placed* solved)>;
+
+void batchFlushWith(int others, const AfterSolve* then)
 {
-    if (batch.get().ran >= batch.get().n)
+    if (batch.get().ran >= batch.get().n && others <= 0)
     {
         return;
     }
@@ -3023,19 +3025,38 @@ void batchFlush()
     }
     // (each job writes only its own humanoid's Ent, Lod and job: the same results on any thread, in any order)
     jobs::parallelFor(solveSite,
-                      static_cast<za::SizeT>(count),
+                      static_cast<za::SizeT>(count + others),
                       1,
-                      [&order](za::SizeT b, za::SizeT e)
+                      [&order, count, then](za::SizeT b, za::SizeT e)
     {
         for (za::SizeT i = b; i < e; i++)
         {
-            solveCore(batch.get().jobs[order[i]]);
+            const int at = static_cast<int>(i);
+            if (at >= count)
+            {
+                (*then)(count - 1 - at, nullptr);
+                continue;
+            }
+            SolveJob& j = batch.get().jobs[order[at]];
+            solveCore(j);
+            if (then)
+            {
+                (*then)(order[at], j.ready&& j.ok ? &j.out : nullptr);
+            }
         }
     },
-                      count > 1);
-    state.batchedN += count;
-    state.batchRuns++;
-    state.batchUs += (Sys_DoubleTime() - t0) * 1e6;
+                      count + others > 1);
+    if (count > 0)
+    {
+        state.batchedN += count;
+        state.batchRuns++;
+        state.batchUs += (Sys_DoubleTime() - t0) * 1e6;
+    }
+}
+
+void batchFlush()
+{
+    batchFlushWith(0, nullptr);
 }
 } // namespace
 
@@ -3094,9 +3115,14 @@ int batchQueue(const entity_t*       e,
     return batch.get().n++;
 }
 
-void batchRun()
+bool batching()
 {
-    batchFlush();
+    return batch.get().on;
+}
+
+void batchRun(int others, AfterSolve then)
+{
+    batchFlushWith(others, &then);
 }
 
 int takeNoRoom()
@@ -3104,6 +3130,16 @@ int takeNoRoom()
     const int n  = state.noRoom;
     state.noRoom = 0;
     return n;
+}
+
+bool batchPeek(int ticket, Placed& out)
+{
+    if (ticket < 0 || ticket >= batch.get().ran || !batch.get().jobs[ticket].ready || !batch.get().jobs[ticket].ok)
+    {
+        return false;
+    }
+    out = batch.get().jobs[ticket].out;
+    return true;
 }
 
 bool batchTake(int ticket, Placed& out)

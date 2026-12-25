@@ -1316,3 +1316,35 @@ play does not. At a cut the largest part is the ragdoll made there (`ragdollcutl
 **Open.** `fileexists` asks the disk for about 0.14 ms a missing file: a monster made in play costs 1 to 2 ms (`VR_Has4`), a lying
 Arcane Dimensions melee weapon 0.2 ms (`VR_ADMelee_Model`). Answering `PF_fileexists` from the map load's listings
 (`VR_FileCacheDerived`, as the limb models' late loads do) should take most of that; not tried.
+## perfopt2_b: the armed enemies' bones laid on the job pool (branch agent/perfopt2_b, 2026-12-25)
+
+Rows B2 and B3 of `qvr-kit/perf_1225/table.md`, second round. Nothing to be seen changes; no pose is made less often.
+
+- **An armed humanoid's drawn pose in three steps** (`vr_rig2_armed.hpp`, was `rig2::liveArmed`): `armedBegin` (main thread, in
+  the entities' order: its rig, its kneel, its feet's record claimed with `agfeet::claim`), `armedPose` (any thread: its bones,
+  feet, kneel, arms and limits, from its own data alone), `armedDraw` (main thread, in order: the weapons carried by its
+  hands, the counts, `drawLive`). `agarms::batchRun(others, then)` calls `then` right after each arms' solve on the thread
+  that made it, and for `others` more whose arms are their last solve's (the far ones). Without jobs, or with the relink's
+  recorder on, all three run in place as before.
+- **What a step on the pool may touch**: its own `SkinWork` and its own feet's record. `agfeet::plant` and `drawnAt` find the
+  record, they no longer make one: a caller claims it first, on the main thread.
+- **The anchor on its hand** (`animsmooth::drawnPoints`, `once`): only the rows of the bones its vertex reads are made. The .mdl
+  itself is not drawn, so the whole model's rows were made for one point.
+- **`vr_agarms_pool_check [frames]`**: each pose the pool laid made again alone, from the same state in the same instant, and
+  compared byte for byte, its feet's record too (Debug > Profiling and Memory). 0 of 69,235 differ (fight48 flat and in the
+  headset's view, armed16, gore). It proves the pool against the main thread, not the new code against the old: next line.
+- `vr_alias_rows_hash` takes in the batches' bones and swing rows. Two runs of one build often do not hash alike in fight48 (its
+  fight goes one of several ways), so only equal hashes say something: two runs of the new build had an old run's hashes, bit
+  for bit, in four windows of 2 s in a row (233,341 rows).
+
+Measured (fight48, Release with ThinLTO, 3440x1441, three pairs in turn, alone on the PC): CPU median 4.42 3.84 3.83 to 4.11 3.62
+3.59 ms, 99th percentile 8.42 7.68 7.65 to 8.25 7.52 7.46. armed16: the frame unchanged (3.37 to 3.38), its "client read" 0.09 less;
+why the rest of its frame takes that back is not known. Not timed in the headset or on the Quest.
+
+Tried and taken back (B2): one address test that ends the look-ups among the view's own entities (`view::gunPartSource`, `handOf`,
+`attachmentGun`, `drawnAttachment`, `gunPartHand`) for every other model. Same answers (2.3 million models, 0 differ), but no gain
+shown: one pair on a quiet PC 3.77 to 3.83, the others disturbed by a Quest build. Commit b98cbb6bea has it. What is left of B2 is
+some twenty small steps, the largest (the smoothing's rows) 0.1 ms in fight48.
+
+Not taken up: `vr_alias_jobs` (light, grid and transform run ahead) stays 0. It was measured slower on the Quest and level on
+the PC (archive/ROUND26.md, aliaspool2). The first round's table said these already run on the pool; they do not.

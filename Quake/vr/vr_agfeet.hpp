@@ -41,7 +41,15 @@ struct Target
 
 // `ent`'s feet this frame. `loose`: both follow the pose now (a take's kneel, a rig studio's arms). False: as the pose
 // has them.
+// (its record claimed before: plant and drawnAt touch that alone, so different entities' may run beside each other)
 bool plant(int ent, const Leg (&pose)[2], const Place& at, bool loose, Target& out);
+// `ent`'s record found or made for this frame's plant (main thread), and its solves added to vr_agfeet_info's (after).
+void claim(int ent);
+void count(int ent);
+// vr_agarms_pool_check: `ent`'s record copied out and put back (false: none).
+inline constexpr int stateBytes = 512;
+bool                 saveState(int ent, unsigned char* out);
+void                 loadState(int ent, const unsigned char* in);
 
 // The knee of a leg whose ankle goes to `ankle` (within its reach), bent the way its pose's is.
 [[nodiscard]] glm::vec3 kneeFor(const Leg& leg, const glm::vec3& ankle);

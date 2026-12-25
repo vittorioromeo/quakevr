@@ -292,8 +292,8 @@ bool placeArmPose(const entity_t* e, const aliashdr_t* hdr, int pose1, int pose2
     // vr_agarms: placed from its chest's anchor as drawn (the server placed them from it as it had it).
     const bool anchored = (m.flags & apAnchor) && a->anchor >= 0;
     glm::vec3  anchorAt = anchored ? mdldequant::modelVertex(hdr, pose1, pose2, blend, a->anchor) : glm::vec3{0.f};
-    if (glm::vec3 drawn{0.f};
-        anchored && !(agarms::oldWays() & 4) && animsmooth::drawnPoints(e, pose1, pose2, blend, &a->anchor, 1, &drawn))
+    if (glm::vec3 drawn{0.f}; anchored && !(agarms::oldWays() & 4) &&
+                              animsmooth::drawnPoints(e, pose1, pose2, blend, &a->anchor, 1, &drawn, true))
     {
         // (meleesmooth: the anchor as the body is drawn, along r_lerpmodels 3's spline: between the lerp's two poses
         // the hands went straight from frame to frame, a change of speed ten times a second, beside a chest that

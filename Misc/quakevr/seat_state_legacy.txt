@@ -5725,3 +5725,5 @@ reviewed:Quake/vr/vr_wounds.cpp|sharedMasks 1
 reviewed:Quake/vr/vr_wounds_diag.cpp|rainTest 1
 reviewed:Quake/vr/vr_wounds_internal.hpp|splashesHeld 1
 reviewed:Quake/vr/vr_wounds_net.cpp|queue 1
+reviewed:Quake/vr/vr_animsmooth.cpp|onceMemo 1
+reviewed:Quake/vr/vr_hitreact.cpp|poolCheck 1
