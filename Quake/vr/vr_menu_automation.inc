@@ -506,6 +506,9 @@ za::Vector<Item> pageDebugAutomation()
             .help("vr_gripscan <class | gib:model | debris:model | limb:monster's model> main|off <seed>: the thing put with a "
                   "random point of its surface at your closing fingers (the seed's), to be gripped at once; Grip Scan: Gaps then "
                   "measures the hold. Misc/quakevr/carry/grip_scan_test.py does it 50 times for every kind of thing."),
+        command("Hold Place", "vr_hold_place")
+            .help("vr_hold_place: for each hand, what it holds, where that sits in the hand and where the hand is in the view, as "
+                  "drawn (cm; the x and z axes). Misc/quakevr/flatsamehold_test.py compares H's holds with a force grab's by it."),
         command("Grip Scan: Gaps", "vr_grip_contacts")
             .help("vr_grip_contacts [reach in cm]: for each hand holding something, how far the thumb, the four fingers and the "
                   "palm are from its drawn surface (cm; negative: that deep in it)."),
