@@ -19,6 +19,7 @@ Nothing changes for the player: only tests were mended.
 - `mp_attach`'s seldom failure (the online bayonet stab) didn't show in 5 runs; its cause is not known.
 
 Files: `Misc/quakevr/attach_test.sh`, `Quake/game/vr_waterzap_test.cpp`.
+
 ## handhold: the hand stays on a crate the other lets go of, and on a gib taken off a blade (agent/handhold, 2026-12-25)
 - **Crate**: let go of by one hand, it left the other hand's skin 8 to 13 cm off it. `carry2h::keep` laid it by the controller's
   turn, not by the turn the hand was drawn at. Now by the drawn one (`carry2h::drawnTurn`, one helper with vr_held.cpp).
