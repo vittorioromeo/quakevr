@@ -725,9 +725,7 @@ Round 2 (2026-12-25), the second hand and the jointed limbs:
   (c) A zombie's head: held, four fingertips on it, the fingers closed 0.83 of the 1.0 asked. (d) In the scan (10 grabs each):
   a dog's limb floats 4.2 cm in one, a wizard's and an enforcer's have fingers in them in 21 to 28%. So the limbs are still
   measured there, not judged.
-- **OPEN, regressions of this change** (seen on the merged build): (e) `limbjobs_test.py strike` and `strikestiff`: the main hand
-  holding a torn arm hits nothing; `strike` with `vr_grip_seat_reach 0` hits for 21, both ways the same on seeds 3 and 7. The off hand
-  and a held head hit. Why was not looked for: the arm lies elsewhere in the hand now. (f) `grip_motion_test.py`, an enforcer's limb: 9.7 cm in one
+- **OPEN, a regression of this change** (seen on the merged build): (f) `grip_motion_test.py`, an enforcer's limb: 9.7 cm in one
   frame as it is taken (2 allowed); an ogre's 1.4 to 1.9.
 Round 3 (branch agent/griplimb, 2026-12-25), the limbs of (a) to (d) and (f):
 - **(f) was the test's fault, no drawn jump**: a limb's origin goes over to the part that is taken, and a loose limb was still moving
@@ -746,6 +744,15 @@ Round 3 (branch agent/griplimb, 2026-12-25), the limbs of (a) to (d) and (f):
   join. The author's gap was not seen on next in the case made after his note (his last hand motion, an enforcer's upper arm torn off
   with the off hand; his replay itself cannot be run for it), so it is not proven gone.
 
+- **Fixed: a torn arm in the main hand hit nothing** (was (e); `limbjobs_test.py strike`, `strikestiff`). The seat only showed it: the arm
+  lies elsewhere in the hand, so it now met the grunt one frame before the fist did and burst on him (6.4 m/s, 1.29 of its burst speed),
+  as a held head always had. Its weight had the hand 28 cm behind the controller, and with the arm gone the hand was put at the
+  controller at once: 39 cm in one frame. The melee takes over 30 cm in a frame for a jump and starts the swing anew
+  (`VR_Melee_Track`), so the fist was in the grunt with 0.11 and 0.22 m of run, too little for a blow. Now a hand that loses what
+  it carried (burst, let go, thrown) comes back by its spring, as heavy as before but 5 kg at most (`looseHand`, vr_weight.cpp): in the
+  same frame it goes 12 cm, the swing keeps its 0.54 m of run and the fist hits at 9.2 m/s for 14. (21 without the seat: there the fist
+  came first, with the arm's weight still in it.) A held head's blow, which had landed late at 4.8 m/s for 12, lands at 9.6 for 25.
+  `strike strikeoff strikestiff strikehead` at seeds 1 to 4: 48/0.
 ## limbsys, the rest of the list (branch agent/limbsys, 2026-12-25)
 
 - **On a blade**: the blade went through a limb's origin, not its flesh (5.54 units off). It goes through the middle of the part it

@@ -87,6 +87,8 @@ namespace
 constexpr float       jumpSpeed = 20.f; // m/s: a hand's target moving faster jumped (put back in the hand at once)
 constexpr const char* flashlightModel = "progs/vrflashlight.mdl";
 constexpr const char* emptyHandModel  = "empty hand";
+constexpr float       looseMass       = 5.f; // kg, at most: what a hand weighs on its way back from a thing it carried
+constexpr float       looseDistance = 1.f, looseAngle = 2.f; // cm, degrees off the controller: back at it
 
 
 // Wrenched out (vr_weight_drop): each hand's controller turns over the last moments (the grip pose as tracked, the
@@ -187,14 +189,20 @@ void withStamina(Load& l)
     l.staminaAdd  = l.empty ? 0.f : za::max(vr_weight_stamina_add.value, 0.f) * staminaShare();
 }
 
-// Tired, an empty hand weighs vr_weight_stamina_empty kg at none (on the stamina's curve): a fist. Not a hand holding a
-// ledge or a rung (the climb pulls by the controller) nor one steadying the other's weapon (it stays on its grip).
+// Not a hand holding a ledge or a rung (the climb pulls by the controller) nor one steadying the other's weapon (it
+// stays on its grip).
+[[nodiscard]] bool atItsController(int h)
+{
+    const bool climbing = (cl.protocolflags & PRFL_QUAKEVR) && (cl.stats[protocol::STAT_QVR_CLIMB] & (1 << h)) != 0;
+    return !climbing && !twohand::helping(h);
+}
+
+// Tired, an empty hand weighs vr_weight_stamina_empty kg at none (on the stamina's curve): a fist (atItsController).
 [[nodiscard]] Load emptyHandLoad(int h)
 {
     Load        l;
-    const float mass     = za::max(vr_weight_stamina_empty.value, 0.f) * staminaShare();
-    const bool  climbing = (cl.protocolflags & PRFL_QUAKEVR) && (cl.stats[protocol::STAT_QVR_CLIMB] & (1 << h)) != 0;
-    if (mass <= 0.01f || climbing || twohand::helping(h))
+    const float mass = za::max(vr_weight_stamina_empty.value, 0.f) * staminaShare();
+    if (mass <= 0.01f || !atItsController(h))
     {
         return l;
     }
@@ -624,6 +632,39 @@ void heavyKick(int hand)
     }
 }
 
+namespace
+{
+
+// What a hand carried has left it (thrown, let go, burst on what it was swung at) and its weight had the hand behind
+// its controller: the hand comes back by the spring, as heavy as before (looseMass at most). Put there at once it went
+// 39 cm in a frame in a swing (28 of them its lag): a jump, and the melee lost the swing (VR_Melee_Track: over 30 cm is
+// no swing), so that a fist whose limb burst on a grunt went through him.
+void looseHand(int h, Load& l, Body& b)
+{
+    if (l.prop)
+    {
+        b.carriedMass = effectiveMass(l);
+        b.loose       = false;
+        return;
+    }
+    const bool away = b.off.distance > looseDistance || b.off.angle > looseAngle;
+    b.loose         = b.active && b.carriedMass > 0.f && (!l.valid || l.empty) && away && atItsController(h);
+    if (!b.loose)
+    {
+        b.carriedMass = 0.f;
+        return;
+    }
+    const float mass = za::max(za::min(b.carriedMass, looseMass), l.mass);
+    l                = {};
+    l.valid          = true;
+    l.empty          = true;
+    l.model          = b.model; // (the same thing to the spring: not taken afresh)
+    l.entity         = b.entity;
+    rodLoad(l, mass, 0.04f, 0.12f, 0.04f);
+}
+
+} // namespace
+
 void spring(hands::State& s, float turnYaw, float dt, bool newFrame)
 {
     QVR_PROFILE("weight");
@@ -649,6 +690,7 @@ void spring(hands::State& s, float turnYaw, float dt, bool newFrame)
         glm::quat       qt = quatFromAngles(s.rot[h] - glm::vec3{0.f, turnYaw, 0.f});
         Load            l  = computeLoad(h, &s);
         withStamina(l);
+        looseHand(h, l, b);
         if (newFrame && dt > 0.f)
         {
             wrenchFrame(h, s, turnYaw, l, dt);
