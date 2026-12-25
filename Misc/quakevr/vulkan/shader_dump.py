@@ -13,8 +13,8 @@ import argparse, collections, concurrent.futures, os, re, shutil, subprocess, sy
 sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__))
 TREE = os.path.normpath(os.path.join(HERE, "..", "..", "..")).replace("\\", "/")
-KIT = os.environ.get("QVR_KIT", "C:/OHWorkspace/qvr-kit")
-BASH = "C:/Program Files/Git/bin/bash.exe"  # (a plain "bash" is WSL's here)
+sys.path.insert(0, os.path.dirname(HERE))
+from qvrtest import KIT, find_bash
 UNIT = r"CMakeFiles\qvr_client.dir\Unity\unity_qvr_cxx_vr_glsafe_cxx.cxx"
 ES = "-glescompat -glesclipcontrol -shadersasync 0"
 E1M1 = "map e1m1;wait60;vr_multiview_check;wait5;toggleconsole;quit"
@@ -229,7 +229,7 @@ def build(out):
 def game(out, lane, script, extra, **env):
     out = os.path.abspath(out).replace("\\", "/")
     env = dict(os.environ, SLOTS="6", QVR_LANE=str(lane), QVR_RUN_PS1=out + "/run_dump.ps1", **env)
-    r = subprocess.run([BASH, KIT + "/run.sh", os.path.basename(TREE), "-Draw", "-Script", script, "-Full", "-Timeout", "170", "-ExtraArgs", extra],
+    r = subprocess.run([find_bash(), KIT + "/run.sh", os.path.basename(TREE), "-Draw", "-Script", script, "-Full", "-Timeout", "170", "-ExtraArgs", extra],
                        env=env, capture_output=True, text=True, errors="replace")
     return r.stdout + r.stderr
 

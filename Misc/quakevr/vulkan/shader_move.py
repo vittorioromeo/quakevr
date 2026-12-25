@@ -129,14 +129,13 @@ class Sources:
             kind = ";"
         if not m:
             return None
-        tokens, end, last = [], m.end(), m.end()
+        tokens, end = [], m.end()
         for t in lex(text, m.end(), text.count("\n", 0, m.end()) + 1):
             if t.kind == "nl" and kind == "nl" or t.kind == "p" and t.text == kind:
                 break
             end = t.end
             if t.kind not in ("sp", "join", "nl"):
                 tokens.append(t)
-                last = t.end if t.kind != "comment" else last
         else:
             raise Bad(f"{source}: {name} has no end")
         if kind == ";":  # a remark behind the semicolon belongs to it
@@ -144,7 +143,7 @@ class Sources:
             if rest:
                 tokens.append(Token("comment", rest[1], tokens[-1].line, 0))
         params = [p.strip() for p in m["params"].split(",")] if kind == "nl" and m["params"] is not None else None
-        return Def(source, name, params, tokens, said_above(text, text.rfind("\n", 0, m.start() + 1) + 1), (m.end(), last))
+        return Def(source, name, params, tokens, said_above(text, text.rfind("\n", 0, m.start() + 1) + 1), (m.end(), end))
 
     def number(self, source, name):
         if (source, name) not in self.values:
@@ -526,20 +525,32 @@ def check(mover, folder):
 
 def empty(mover):
     cuts = collections.defaultdict(list)
-    for source, name in mover.home:
+    for (source, name), home in mover.home.items():
         d = mover.src.find(source, name)
-        if not is_empty(d):
-            cuts[source].append((d.span, ' {""}' if d.tokens[0].text == "{" else ' ""'))
+        if is_empty(d):
+            continue
+        a, b = d.span
+        new, text = ' {""}' if d.tokens[0].text == "{" else ' ""', mover.src.read(source)
+        if text[b:b + 1] == ";":
+            b += re.match(r";[ \t]*(?://[^\n]*)?", text[b:]).end()
+            new += ";"
+        if text[:b].rstrip(" \t").endswith("\\\n"):
+            new += "\n"  # (the empty line that ends a macro)
+        cuts[source].append(((a, b), new))
     for source, list_ in cuts.items():
         with open(f"{mover.src.tree}/{source}", "rb") as f:
             crlf = b"\r\n" in f.read()
         text = mover.src.read(source)
         for (a, b), new in sorted(list_, reverse=True):
             text = text[:a] + new + text[b:]
+        if not source.startswith(("Quake/vr/", "Quake/thirdparty/")):  # Ironwail's: iw_diff.py wants a change marked, and marks don't nest
+            top = text.rfind("\n", 0, min(a for (a, _), _ in list_)) + 1
+            rest = re.sub(r"^// QVR END\n", "", text[top:], flags=re.M).replace("QVR BEGIN:", "QVR:")
+            text = f"{text[:top]}// QVR BEGIN: the texts are in Quake/shaders, by its moved.txt\n{rest}// QVR END\n"
         with open(f"{mover.src.tree}/{source}", "w", encoding="utf-8", newline="\r\n" if crlf else "\n") as f:
             f.write(text)
         print(f"{source}: {len(list_)} texts out")
-    return 0
+    return subprocess.run([sys.executable, "-B", f"{mover.src.tree}/Misc/quakevr/clang_checks.py", "format", "--fix"]).returncode
 
 
 # ---- the proof
