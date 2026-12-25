@@ -108,6 +108,8 @@ check $(awk -v a="$a0" -v c="$c0" -v w="$w0" -v o="$w1" -v s1="$s1" -v s2="$s2" 
 log=$HERE/scratch/pose_cam.log
 tb_run_sh -Low -ExtraArgs "-flatscreenmode" -Script "$P; wait60; vr_flatplay_debug 2; vr_flat_aim 1; wait20; vr_test_spawn 5; vr_test_spawn_dist 24; impulse 241; wait8; vr_test_hurt 1; wait3; +attack; wait10; -attack; wait10; vr_test_hurt 1; wait10; vr_flatplay_status; wait5; vr_test_kill 1; tune vr_flat_cam_fwd 12; tune vr_flat_cam_up 6; tune vr_flat_cam_side 4; vr_test_spawn 5; vr_test_spawn_dist 64; impulse 241; wait8; vr_test_hurt 1; wait3; +attack; wait10; -attack; wait10; vr_test_hurt 1; wait10; vr_flatplay_status; wait; tune_reset; toggleconsole; quit" -Filter "^flatsight: |^flatcam: |test spawn: |test hurt: |^  ironsight: " > "$log" 2>&1
 read -r eye0 org0 nx ny nz <<<"$(recs "$log" | grep -a "^flatcam: " | tail -4 | camread)"
+# (His standing eye, read before the nudges: his body's own eye height, flatplay::eyeLift over Quake's 22.)
+eyeOwn=$(recs "$log" | grep -a "^flatcam: " | grep -a -m1 "nudge 0.00 0.00 0.00" | awk '{ for (i = 1; i <= NF; i++) if ($i == "above") printf "%.1f", $(i+2) + 0 }')
 # (k: what the sight's place asks the muzzle to be off the ray, "asked": the bore stands under the sights, by the model's
 # own sight line -- the shotgun's 0.98 became 1.02 when its irons' tops became the aim line, c91b135b6 -- so the muzzle
 # is gated against that, not against a fixed 1 unit.)
@@ -119,15 +121,16 @@ read -r n0b n0a n1b n1a n1k <<<"$(recs "$log" | awk '
                   if (nudged) { b2 = b; a2 = a; k2 = k } else { b1 = b; a1 = a } }
     END { printf "%.2f %.2f %.2f %.2f %.2f", b1 + 0, a1 + 0, b2 + 0, a2 + 0, k2 + 0 }')"
 read -r dmg0 dmg1 <<<"$(gaps "$log")"
-echo "  vr_flat_cam_fwd 12 vr_flat_cam_up 6 vr_flat_cam_side 4: the drawn eye $eye0 units above his origin, the nudges read as $nx $ny $nz in the world at this look, his origin $org0; the muzzle $n0a units off the crosshair's ray with the sight settled before the nudges and $n1b / $n1a after them (the sight asks $n1k: the bore under the sights); the knight on the crosshair took ${dmg0:-no read} units from the shot before the nudges and ${dmg1:-no read} from the one after them, $log"
+echo "  vr_flat_cam_fwd 12 vr_flat_cam_up 6 vr_flat_cam_side 4: the drawn eye $eye0 units above his origin ($eyeOwn before them), the nudges read as $nx $ny $nz in the world at this look, his origin $org0; the muzzle $n0a units off the crosshair's ray with the sight settled before the nudges and $n1b / $n1a after them (the sight asks $n1k: the bore under the sights); the knight on the crosshair took ${dmg0:-no read} units from the shot before the nudges and ${dmg1:-no read} from the one after them, $log"
 check $(awk -v o="$org0" 'BEGIN { exit o == 88 }' && echo 1 || echo 0) "view: the nudges move the drawn eye and leave his origin at 88"
-check $(awk -v e="$eye0" -v x="$nx" -v y="$ny" -v z="$nz" 'BEGIN { exit !(e > 27 && e < 29 && x == 12 && y == 4 && z == 6) }' && echo 1 || echo 0) "view: at this look the nudges read as 12 forward, 4 to the world's east and 6 up"
+check $(awk -v e="$eye0" -v o="${eyeOwn:-0}" -v x="$nx" -v y="$ny" -v z="$nz" 'BEGIN { d = e - o; exit !(o >= 22 && d > 5.8 && d < 6.2 && x == 12 && y == 4 && z == 6) }' && echo 1 || echo 0) "view: at this look the nudges read as 12 forward, 4 to the world's east and 6 up, and the drawn eye is 6 over his own"
 check $(awk -v b="$n1b" -v a="$n1a" -v k="$n1k" 'BEGIN { d = a - k; exit !((d < 0 ? -d : d) <= 0.25 && k < 2 && b > 4) }' && echo 1 || echo 0) "view: the sight closes the muzzle back onto the nudged camera's crosshair ray (to what the bore under the sights asks)"
 check $(awk -v d0="${dmg0:-0}" 'BEGIN { exit !(d0 + 0 > 0) }' && echo 1 || echo 0) "view: the foe standing on the crosshair is hit by the shot fired before the nudges"
 
 # e. the same nudges with Left Ctrl held: the crouch comes down on top of them. The game's own report (vr_flatkeys_test 1)
 # is the one that says whether the *player* moved: its eye is his head above the bottom of his box (headpos_z - absmin_z)
-# and its origin is the server's player.origin_z.
+# and its origin is the server's player.origin_z. (The crouch goes from his body's own standing eyes, eyeOwn, down to where
+# Quake's crouched eyes are, 18 under its 46 over the feet: crouchDrop. absmin is a unit under his box's bottom.)
 log=$HERE/scratch/pose_camcrouch.log
 tb_run_sh -Low -ExtraArgs "-flatscreenmode" -Script "$P; wait60; tune vr_flat_cam_fwd 12; tune vr_flat_cam_up 6; tune vr_flat_cam_side 4; wait30; vr_flatplay_debug 2; wait20; vr_flatkeys_test 1; wait10; +flatcrouch; wait40; vr_flatkeys_test 1; wait10; -flatcrouch; wait30; vr_flatkeys_test 1; wait10; wait; tune_reset; toggleconsole; quit" -Filter "^flatcam: |^flatkeys: crouched" > "$log" 2>&1
 fk() { grep -a "^flatkeys: crouched" "$log" | sed -n "${1}p" | awk '{ for (i = 1; i <= NF; i++) { if ($i == "crouched") c = $(i+1) + 0; if ($i == "eye") e = $(i+1) + 0; if ($i == "origin") o = $(i+1) + 0 } printf "%.1f %.1f %.1f", c + 0, e + 0, o + 0 }'; }
@@ -138,7 +141,7 @@ read -r eyeStand eyeCouch orgC <<<"$(recs "$log" | grep -a "^flatcam: " | awk '
     END { printf "%.1f %.1f %.1f", top + 0, bottom + 0, z + 0 }')"
 echo "  the nudges held, Left Ctrl with them: the game's own readings -- eye $h0 units above the bottom of his box standing, $h1 held, $h2 let go again, his origin $o0 / $o1 / $o2; the drawn eye $eyeStand units above his origin standing and $eyeCouch held (his origin $orgC), $log"
 check $(awk -v a="$o0" -v b="$o1" -v c="$o2" 'BEGIN { exit !(a == 88 && b == 88 && c == 88) }' && echo 1 || echo 0) "view: his origin is 88 standing, crouched and let go again, with the nudges held"
-check $(awk -v a="$h0" -v b="$h1" -v c="$k1" 'BEGIN { exit !(c == 1 && a - b > 17 && a - b < 19) }' && echo 1 || echo 0) "view: the crouch still lets his head 18 units down with the nudges held"
+check $(awk -v a="$h0" -v b="$h1" -v c="$k1" -v l="$(awk -v o="${eyeOwn:-0}" 'BEGIN { print o - 22 }')" 'BEGIN { d = a - b - l; exit !(c == 1 && d > 17.8 && d < 18.2 && b > 28.8 && b < 29.2) }' && echo 1 || echo 0) "view: the crouch still lets his head down to Quake's crouched eyes (18 units and his own height over Quake's) with the nudges held"
 
 # f. The crosshair's point against the shot the server fires, near and far. From the test hall's start, its flat floor
 # ahead: for each of the three aims -- the sight moved well off the ray, the eye nudged with the sight on, and
@@ -147,11 +150,12 @@ check $(awk -v a="$h0" -v b="$h1" -v c="$k1" 'BEGIN { exit !(c == 1 && a - b > 1
 # aim's offsets with vr_flat_aim_point 0, a shot along the view, at the knight at 64.
 # Two things keep it the same every run (2026-11-09): the shots come from the reserve (vr_flat_reload 0, put back at the
 # end): with the clips of 2026-11-08 the shotgun's 8 ran dry before the hipfire wall and the control, which never fired;
-# and the look is 2 degrees down (setpos at the hall's start), so the crosshair crosses the knight at 300 at his chest:
-# level, at the eye's 22 units, it grazed the top of his animated head, and his idle frames took it off him now and then
-# (the hipfire and nudged-eye knight at 300 failing at random). The wall at 900 is still the wall (the floor is 1300 away).
-AT="tune vr_flat_sway 0; tune vr_flat_bob 0; tune vr_flat_turnlag 0; vr_flat_reload 0; setpos 0 -288 25 2 90 0"
-K() { echo "vr_test_spawn 5; vr_test_spawn_dist $1; impulse 241; wait25; +attack; wait3; -attack; wait30; vr_test_kill 1; wait10"; }
+# and the look is 3.5 degrees down (setpos at the hall's start), so the crosshair crosses the knights at 64 and at 300 under
+# the top of their animated heads, which his idle frames took off it now and then. (2 degrees until his eyes rose to his
+# body's own height, 25 units over his origin: the crosshair then passed over the knight at 64, and the shot with it.) The
+# wall at 640 is still the wall (the floor is 700 away with the eye nudged down).
+AT="tune vr_flat_sway 0; tune vr_flat_bob 0; tune vr_flat_turnlag 0; vr_flat_reload 0; setpos 0 -288 25 3.5 90 0"
+K() { echo "vr_test_spawn 5; vr_test_spawn_dist $1; impulse 241; wait25; +attack; wait3; -attack; wait30; vr_test_kill 1; wait90"; } # (the shot body at rest on the floor before the next shot: it flew through its ray)
 W="wait10; +attack; wait3; -attack; wait30"
 ALL="$(K 64); $(K 300); $W"
 log=$HERE/scratch/pose_point.log
@@ -196,9 +200,10 @@ check $(awk -v o="${coff:-0}" -v p="${con:-1}" 'BEGIN { exit !(o > 3) }' && echo
 # keeps its own numbers rather than following the defaults, because what it measures is a gun standing at the near plane.
 # Two frames at the pinned pose, and
 # one with vr_nearclip 4 and vr_nearclip_held 0, the desktop's plane this mode drew at. Without the mode's near plane
-# (VR_FlatNearPlane) vr_nearclip does nothing here: the third frame reads as the first and the check fails.
+# (VR_FlatNearPlane) vr_nearclip does nothing here: the third frame reads as the first and the check fails. The visor is off:
+# the lines moving in its corner panels were the whole difference between the two frames at the pinned pose (1.42).
 log=$HERE/scratch/pose_near.log
-CLOSE="tune vr_flat_ads_relief 3; tune vr_flat_aim_fov 40; tune vr_flat_aim_time 0.15; tune vr_flat_cam_fwd 3.5; tune vr_flat_cam_up 3.5; tune vr_flat_bob 0"
+CLOSE="tune vr_flat_ads_relief 3; tune vr_flat_aim_fov 40; tune vr_flat_aim_time 0.15; tune vr_flat_cam_fwd 3.5; tune vr_flat_cam_up 3.5; tune vr_flat_bob 0; vr_flat_visor 0"
 tb_run_sh -Low -Clean -ExtraArgs "-flatscreenmode" -Script "$P; wait60; $CLOSE; vr_flat_aim 1; wait40; vr_flatplay_status; screenshot; wait2; screenshot; vr_nearclip 4; vr_nearclip_held 0; wait2; screenshot; toggleconsole; quit" -Full -Filter "near plane" > "$log" 2>&1
 SHOTS="$KIT/bases/$AGENT/qbase${QVR_LANE:+.lane$QVR_LANE}/quakevr/screenshots"
 mapfile -t near < <(ls -tr "$SHOTS"/*.png | tail -3)
