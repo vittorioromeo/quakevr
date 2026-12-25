@@ -247,7 +247,16 @@ void drawLive(int                   entnum,
               const Stretches* st = nullptr); // (hidden: bones collapsed; st: the IK stretch's bones, scaled along their axes)
 // Entity `num`'s bone `b` as last drawn on the authored rig (rest -> drawn, model space) if drawn in the last frames (a
 // ragdoll made of it starts there: vr_box3d_ragdoll.cpp). False: not drawn so lately.
-bool               drawnBone(int num, int b, glm::quat& rot, glm::vec3& pos);
+// posedLegs: an armed humanoid's leg as its pose has it, not on the foot it stands on (keepLegs).
+bool drawnBone(int num, int b, glm::quat& rot, glm::vec3& pos, bool posedLegs = false);
+// Entity `num`'s leg bones before its feet were kept on the floor (vr_agfeet.cpp), of the pose published last: a
+// planted leg is bent past its joints' limits, and a ragdoll begun in it is thrown by them.
+struct PosedLegs
+{
+    int            bone[6]{-1, -1, -1, -1, -1, -1};
+    rigpose::Rigid F[6];
+};
+void               keepLegs(int num, const PosedLegs& legs);
 [[nodiscard]] bool drawnNow(int num); // published for this frame already (drawLive, drawPosed)
 // Entity `num` as it is outside a frame's drawing (its own model and lerp, not its swapped copy's). False: none.
 bool unswapped(int num, entity_t& out);

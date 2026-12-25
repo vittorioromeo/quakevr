@@ -99,22 +99,25 @@ constexpr float kHeadWorst = 15.0f; // ... in any frame
 constexpr float kHeadTilt = 6.0f; // degrees its head may lean
 
 constexpr const char* kBackActs[] = {"walking", "turning", "staggering"};
-constexpr const char* kFootActs[] = {"firing", "turning", "shoved"};
+constexpr const char* kFootActs[] = {"firing", "turning", "shoved", "chasing"};
 constexpr int kActCount = 3;
-constexpr float kActTime[] = {5.0f, 4.0f, 5.0f};
+constexpr int kFootActCount = 4; // (the feet: chasing you too, far off)
+constexpr float kActTime[] = {5.0f, 4.0f, 5.0f, 6.0f};
 constexpr float kSlipMost = 0.5f; // units a tank or a pack may move on its back
 constexpr float kFootFloor = 0.8f; // units over its lowest a foot is still on the floor (a firing stance has one 2 up)
 constexpr float kFootHigh = 2.5f; // units over the floor that lowest is at most: higher is in the air
 constexpr float kFootRest = 3.0f; // units/s that lowest comes up after it (a stance changed)
 constexpr float kSlideMost = 6.0f; // units/s a foot on the floor may slide, on average, whatever it does but
-constexpr float kSlideRun = 25.0f; // ... walking or running (the frames' own stride)
+constexpr float kSlideRun = 10.0f; // ... walking or running
 
 // What it does, for the feet (by what it was put to, its animation and its shots), and why a foot on the floor moved.
 constexpr const char* kStates[] = {"firing", "aiming", "reloading", "turning", "shoved", "walking", "running", "other"};
 constexpr int kStateCount = 8;
 constexpr const char* kWhys[] = {"its pose", "a step", "held", "too short", "its joints"};
 constexpr int kWhyCount = 5;
-constexpr float kStateLeast = 1.0f; // foot seconds on the floor a state is judged by
+constexpr float kStateLeast = 1.0f; // foot seconds on the floor a state is judged by,
+constexpr float kRunLeast = 1.0f; // ... seconds of walking or running,
+constexpr float kStoodLeast = 0.15f; // ... a foot down for at least this share of them (the frames' own: 0.25 and more; one that floats, 0.05)
 constexpr float kReloadAt = 2.5f; // s into the firing it reloads, asked to
 constexpr float kReloadFor = 1.0f; // s it takes at the least
 constexpr float kFireFor = 0.4f; // s after a shot it is still firing
@@ -122,6 +125,7 @@ constexpr float kFireFor = 0.4f; // s after a shot it is still firing
 struct Feet
 {
 	float down, slid; // foot seconds on the floor, units slid
+	float stood; // seconds a foot or both were down
 	float why[kWhyCount], whyDown[kWhyCount];
 	float way, time; // the body's
 	int steps;
@@ -227,7 +231,7 @@ void SpawnIt (QG_VIEW* G, const Load& load)
 	bp.volleys = 0;
 	bp.kicked = 0.0f;
 	bp.had = false;
-	bp.floor = 1.0e6f;
+	bp.floor = 0.0f;
 }
 
 void Done (QG_VIEW* G)
@@ -355,7 +359,7 @@ void ActFrame (QG_VIEW* G, Ent p, Ent g, bool feet)
 	const bool shoved = bp.act == 2;
 	const float dt = G->time - bp.last;
 	const float turn = bp.act == 1 ? 120.0f : shoved || feet ? 0.0f : 35.0f; // (degrees/s round it)
-	const float dist = shoved && !feet ? 48.0f : bp.act == 1 ? 150.0f : feet ? 220.0f : 520.0f;
+	const float dist = shoved && !feet ? 48.0f : bp.act == 1 ? 150.0f : feet && bp.act != 3 ? 220.0f : 520.0f;
 	bi::makevectors (glm::vec3 (0.0f, now + turn * dt, 0.0f));
 	glm::vec3 at = from + G->v_forward * dist;
 	at.z = E (p)->origin.z;
@@ -469,6 +473,8 @@ void FootSample (QG_VIEW* G, Ent g)
 		f.way += glm::length (glm::vec2 (s.origin) - glm::vec2 (bp.body));
 		f.time += dt;
 	}
+	if (bp.had && qbi::min_ (s.sole[0].z, s.sole[1].z) < kFootHigh + kFootFloor)
+		f.stood += dt;
 	bp.body = s.origin;
 	for (int i = 0; i < 2; i++)
 	{
@@ -503,17 +509,18 @@ void FootSample (QG_VIEW* G, Ent g)
 void ActEnd (QG_VIEW* G, bool feet)
 {
 	const char* name = KindName (G, bp.kind);
-	if (feet && bp.act == kActCount - 1)
+	if (feet && bp.act == kFootActCount - 1)
 	{
 		for (int i = 0; i < kStateCount; i++)
 		{
 			const Feet& f = bp.states[i];
-			if (f.down <= 0.0f)
+			if (f.time <= 0.0f || (f.down <= 0.0f && i != 5 && i != 6))
 				continue;
+			const float down = qbi::max_ (f.down, 0.001f);
 			Con_Printf ("feetstate: %-16s %-10s %5.1f units/s; body %4.0f units/s, %.1f s, %.1f steps/s;",
 			            name,
 			            kStates[i],
-			            f.slid / f.down,
+			            f.slid / down,
 			            f.way / qbi::max_ (f.time, 0.01f),
 			            f.time,
 			            f.steps / qbi::max_ (f.time, 0.01f));
@@ -521,14 +528,19 @@ void ActEnd (QG_VIEW* G, bool feet)
 				if (f.whyDown[w] > 0.0f)
 					Con_Printf (" %s %.1f (%.0f%% at %.0f)",
 					            kWhys[w],
-					            f.why[w] / f.down,
-					            100.0f * f.whyDown[w] / f.down,
+					            f.why[w] / down,
+					            100.0f * f.whyDown[w] / down,
 					            f.why[w] / f.whyDown[w]);
 			const bool runs = i == 5 || i == 6;
-			const float slide = f.slid / f.down;
-			const bool ok = slide <= (runs ? kSlideRun : kSlideMost);
-			Con_Printf (f.down < kStateLeast ? " (too short to judge)\n" : ok ? "\n" : " BAD\n");
-			if (f.down >= kStateLeast)
+			const float slide = f.slid / down;
+			const bool ok = slide <= (runs ? kSlideRun : kSlideMost) && (!runs || f.stood >= kStoodLeast * f.time);
+			const bool judged = runs ? f.time >= kRunLeast : f.down >= kStateLeast;
+			Con_Printf (" a foot down %.0f%%%s\n",
+			            100.0f * f.stood / f.time,
+			            !judged ? " (too short to judge)"
+			            : ok    ? ""
+			                    : " BAD");
+			if (judged)
 			{
 				bp.rows++;
 				bp.bad += ok ? 0 : 1;
@@ -601,7 +613,7 @@ void Verdict (float test)
 		       bp.mostSlip);
 	else
 	{
-		Check (bp.rows > 0 && bp.bad == 0, "footslide: %d of %d slide on the floor", bp.bad, bp.rows);
+		Check (bp.rows > 0 && bp.bad == 0, "footslide: %d of %d slide on the floor, or float over it", bp.bad, bp.rows);
 		Check (bp.mostSlip <= kSlideMost,
 		       "footslide: at most %.0f units/s firing, aiming, reloading, turning, shoved (%.1f)",
 		       kSlideMost,
@@ -697,7 +709,7 @@ void VR_AGBP_Frame (float test)
 		return;
 	ActEnd (G, feet);
 	bp.t0 = G->time;
-	if (++bp.act < kActCount)
+	if (++bp.act < (feet ? kFootActCount : kActCount))
 	{
 		// (another: its fuel and its rounds run out)
 		if (!feet)

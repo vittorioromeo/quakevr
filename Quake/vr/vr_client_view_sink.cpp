@@ -744,10 +744,10 @@ bool ragdollWeaponStep(int num, const qmodel_s* src, const qmodel_s* weapon, int
 
 namespace rig2
 {
-bool drawnBone(int num, int b, glm::quat& rot, glm::vec3& pos)
+bool drawnBone(int num, int b, glm::quat& rot, glm::vec3& pos, bool posedLegs)
 {
     if (const auto* h = clientview::viewSink.get(); h && h->rig2DrawnBone)
-        return h->rig2DrawnBone(num, b, rot, pos);
+        return h->rig2DrawnBone(num, b, rot, pos, posedLegs);
     return false;
 }
 } // namespace rig2
