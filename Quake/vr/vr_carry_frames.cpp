@@ -108,6 +108,19 @@ Frame onGrip(const Hold& hold, const Frame& object, int hand)
     return {object.pos + object.rot * hold.grip[hand], glm::normalize(object.rot * glm::inverse(hold.inHand[hand]))};
 }
 
+glm::quat drawnTurn(const glm::quat& grip, const glm::quat& controller)
+{
+    constexpr float mostHandTurn = glm::radians(40.f);
+    glm::quat       turn         = glm::normalize(grip * glm::inverse(controller));
+    if (turn.w < 0.f)
+    {
+        turn = -turn; // (the short way round)
+    }
+    const float angle = glm::angle(turn);
+    const float share = angle > mostHandTurn ? mostHandTurn / angle : 1.f;
+    return glm::normalize(glm::slerp(glm::quat{1.f, 0.f, 0.f, 0.f}, turn, share) * controller);
+}
+
 glm::quat fromAngles(const float* angles, bool brush)
 {
     return glm::normalize(glm::quat_cast(held::axesFromAngles(angles, brush)));

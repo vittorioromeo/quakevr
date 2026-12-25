@@ -509,10 +509,6 @@ constexpr int handsInWorld = 2;
 constexpr double easeTime = 0.2;
 
 
-// The most a drawn hand turns off its controller to stay on its grip (a hand's own twist the other doesn't share).
-constexpr float mostHandTurn = glm::radians(40.f);
-
-
 constexpr double meetEaseTime = 0.04; // s: the offsets follow the push this fast (and back when apart)
 
 struct Box
@@ -1449,7 +1445,7 @@ void bothFrame(const hands::State& s, int ent, double now)
     // Each hand on its grip as long as both hold it, wherever its controller is (the body or a wall stopping the thing short
     // of the hands, a hand pushed into it): kept within vr_carry_two_hands_drift of the controller, the one on the side the
     // thing was pushed to was drawn deep in it and the other off it. A hand pulled further off lets go (carry2h::detached).
-    // Not turned more than mostHandTurn off its controller. (vr_carry_two_hands_drift 0: drawn at the controllers.)
+    // Not turned too far off its controller (carry2h::drawnTurn). (vr_carry_two_hands_drift 0: drawn at the controllers.)
     const bool onGrips = vr_carry_two_hands_drift.value > 0.f;
     for (int h = 0; h < 2; h++)
     {
@@ -1464,18 +1460,10 @@ void bothFrame(const hands::State& s, int ent, double now)
             grip = {object.pos + object.rot * (partRot * hold.partGrip + partPos), object.rot * partRot * hold.partTurn};
         }
         const glm::vec3 from = carry2h::reached(hs().both.hold, hands[h], h).pos; // (a hand held out of it: from its reach)
-        glm::quat turn = grip.rot * glm::inverse(hands[h].rot);
-        if (turn.w < 0.f)
-        {
-            turn = -turn;
-        }
-        const float angle = glm::angle(turn);
-        const float share = !onGrips ? 0.f : angle > mostHandTurn ? mostHandTurn / angle : 1.f;
         // Blend only the visual wrist correction. Tracking stays live and
         // releasing mid-transition starts from the actual pose drawn here.
-        auto&           drawn = hs().both.drawn[h];
-        const glm::quat identity{1.f, 0.f, 0.f, 0.f};
-        drawn = {onGrips ? grip.pos : from, glm::normalize(glm::slerp(identity, turn, share) * hands[h].rot)};
+        auto& drawn = hs().both.drawn[h];
+        drawn       = {onGrips ? grip.pos : from, onGrips ? carry2h::drawnTurn(grip.rot, hands[h].rot) : hands[h].rot};
         const auto& start = hs().handEase[h];
         double&     time  = hs().both.enterTime[h];
         if (time < 0.0)
