@@ -1309,7 +1309,7 @@ the PC (archive/ROUND26.md, aliaspool2). The first round's table said these alre
 
 ## coopsync: a joined player sees the armed enemies' heads, tanks and packs as the host does (branch agent/coopsync, 2026-12-25)
 
-**The network version is 78** (77 in betas 13 and 14): a joined player's enemies looked where their frames had them, and the tanks and packs
+**The network version is 78** (77 in betas 13, 14 and 15; they can't join a 78 game, nor 78 theirs; both sides say so): a joined player's enemies looked where their frames had them, and the tanks and packs
 on their backs trailed behind (agpose sent neither). Neither can be worked out from what 77 sends: a humanoid's enemy isn't sent, nor how
 long ago it saw him, nor whose back a pack is on; and a tank's place comes from the host's own settings.
 

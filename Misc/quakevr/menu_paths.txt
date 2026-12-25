@@ -7878,6 +7878,7 @@ vr_coop_flatseat|2|Debug - Reports|Diagnostic: Force Desktop Seat|Advanced Setti
 |2|Debug - Reports|Network: Other Players' Gear|Advanced Settings > Debug > Reports > Network: Other Players' Gear
 |2|Debug - Reports|Network: Holsters vs the Defaults|Advanced Settings > Debug > Reports > Network: Holsters vs the Defaults
 |2|Debug - Reports|Network: Log Physics Bodies (5 s)|Advanced Settings > Debug > Reports > Network: Log Physics Bodies (5 s)
+|2|Debug - Reports|Network: Log Armed Enemies as Drawn (5 s)|Advanced Settings > Debug > Reports > Network: Log Armed Enemies as Drawn (5 s)
 vr_net_ragdolls|2|Debug - Reports|Network: Send Ragdolls' Parts|Advanced Settings > Debug > Reports > Network: Send Ragdolls' Parts
 |2|Debug - Reports|Network: Follow the Next Player (Navmesh)|Advanced Settings > Debug > Reports > Network: Follow the Next Player (Navmesh)
 |2|Debug - Reports|Network: Lockstep Status|Advanced Settings > Debug > Reports > Network: Lockstep Status

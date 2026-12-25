@@ -139,7 +139,7 @@ ones the runners know. Keep a test's limits until its cause is known.
   initial stance up to 5.3 off). B's copy of a fast leg move really differs, or the limit is too tight: undecided. Look
   at the first placement across interpolated teleports.
 - **`mp_loss`** 15/1, steady: B's link over 12,288 B/s at 10% loss (the body's sway sends each worn piece again).
-- **With the next change of the network format** (the author, 2026-12-22; it is 78 since ROUND29 "coopsync", 77 in beta 14: these two
+- **With the next change of the network format** (the author, 2026-12-22; it is 78 since ROUND29 "coopsync", 77 in betas 13 to 15: these two
   can still go into 78 before the next beta):
   the body's sway sent once and each PC works the worn weapons out from it (`mp_loss` passes then); and the last way a key press
   gets lost online closed (three lost packets in a row).
