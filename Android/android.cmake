@@ -28,6 +28,33 @@ if (QVR_ANDROID_LTO)
 	message(STATUS "Quake VR (Android): ThinLTO on")
 endif()
 
+# Profile-guided optimisation (docs/vr-port/ANDROID_RELEASE.md, "The profile"): the release is compiled with a count of
+# what ran in the Quest's big fights (Android/quakevr.profdata, kept in the repository): the hot code inlined and laid
+# out together, the cold out of its way. It changes no result (no fast maths, no contraction, as above). No file: a
+# warning, a build without it; one older than the source: clang warns and leaves the changed functions without.
+# QVR_ANDROID_PROFILE=generate in the environment: the counting build that makes a new one; =off: without; =<file>.
+# The functions of one file are told from another's by the file's name alone, not its folder: any checkout can use it.
+set(qvrProfile "$ENV{QVR_ANDROID_PROFILE}")
+set(qvrProfileNames "SHELL:-mllvm -static-func-full-module-prefix=false")
+if (qvrProfile STREQUAL "generate")
+	add_compile_options(-fprofile-generate "${qvrProfileNames}")
+	add_compile_definitions(QVR_PROFILE_GENERATE)
+	add_link_options(-fprofile-generate)
+	message(STATUS "Quake VR (Android): counting for a profile (vr_android_profile writes it)")
+elseif (QVR_ANDROID_LTO AND NOT qvrProfile STREQUAL "off")
+	if (qvrProfile STREQUAL "")
+		set(qvrProfile "${CMAKE_CURRENT_LIST_DIR}/quakevr.profdata")
+	endif()
+	if (EXISTS "${qvrProfile}")
+		file(SHA256 "${qvrProfile}" qvrProfileSum) # (in the command line: a new profile compiles everything again)
+		add_compile_options("-fprofile-use=${qvrProfile}" "${qvrProfileNames}")
+		add_compile_definitions(QVR_PROFILE_SUM=${qvrProfileSum})
+		message(STATUS "Quake VR (Android): profile-guided (${qvrProfile})")
+	else()
+		message(WARNING "Quake VR (Android): no profile (${qvrProfile}): built without it, slower on the Quest")
+	endif()
+endif()
+
 set(QVR_SDL2_DIR "$ENV{QVR_SDL2_DIR}" CACHE PATH "SDL2's source folder (2.30.x): built here as libSDL2.so")
 if (NOT EXISTS "${QVR_SDL2_DIR}/CMakeLists.txt")
 	message(FATAL_ERROR "Quake VR (Android): QVR_SDL2_DIR must name SDL2's source folder (got '${QVR_SDL2_DIR}')")

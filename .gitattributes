@@ -12,6 +12,8 @@ docs/vr-port/archive/ROUND28.md merge=union
 docs/vr-port/ROUND29.md merge=union
 # The installer's reliefs models (Misc/quakevr/pbr_export_onnx.py): binary.
 *.onnx binary
+# The Quest build's profile (Android/make_profile.py): binary.
+*.profdata binary
 # Append-only lists where parallel branches each add lines (a number, a row, an allowlist entry): a merge keeps both
 # sides' lines (union) instead of stopping on a conflict. Safe because every line stands alone (no closing bracket, no
 # order, nothing generated) and a line both sides added is caught by the build (test_numbers, the QVR_TUNABLE
