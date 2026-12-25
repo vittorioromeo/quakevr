@@ -221,6 +221,7 @@ server authoritative game/weaponident_test game/weapons game/weapons_test game/w
 server authoritative vr/vr_blowline vr/vr_bodycontact vr/vr_box3d_api vr/vr_box3d_corpses
 server authoritative vr/vr_box3d_crush vr/vr_box3d_diag_piles vr/vr_box3d_diag_player vr/vr_box3d_flail vr/vr_box3d_limb
 server authoritative vr/vr_box3d_ledgebreak vr/vr_box3d_floattest vr/vr_box3d_portaltest vr/vr_box3d_watertest vr/vr_box3d_presstest vr/vr_box3d_ragparts
+server authoritative vr/vr_box3d_ragbody vr/vr_box3d_ragbodytest
 server authoritative vr/vr_box3d_standing vr/vr_box3d_struggle vr/vr_box3d_wornpack vr/vr_brushes_diag
 server authoritative vr/vr_burn_server vr/vr_closequarters vr/vr_edictindex vr/vr_foegrab_diag vr/vr_foegrab_rip
 server authoritative vr/vr_geomodledge_test vr/vr_geomodprotect_test vr/vr_hull_diag
@@ -481,6 +482,7 @@ shared process vr/vr_body_queries
 shared stateless vr/vr_flail_pose
 client local vr/vr_ragdoll
 shared process vr/vr_limb_rig vr/vr_ragdoll_rigs vr/vr_rigdata vr/vr_ragdoll_view
+shared stateless vr/vr_ragbody
 shared stateless vr/vr_ragdoll_pose vr/vr_ragdoll_skin vr/vr_hand_angles vr/vr_weight_physics
 server authoritative vr/vr_box3d_ragdoll
 shared replicated vr/vr_geomod_water

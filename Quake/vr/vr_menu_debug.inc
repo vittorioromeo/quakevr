@@ -1953,6 +1953,11 @@ za::Vector<Item> pageDebugReports()
             .help("vr_flat_restagger_test: flat-screen, a grunt shoved, then shoved again while it staggers: it goes farther "
                   "than shoved once, and at the game's knockdown chance it mostly topples at once (Shove Again rows). Ends "
                   "\"flat_restagger_test: N passed, M failed\"."),
+        command("Run Into Shoved Enemies Test",
+                "map vrtesthall; god; notarget; wait5; setpos 0 -300 25 0 90 0; noclip; wait15; vr_ragbody_test")
+            .help("vr_ragbody_test [rounds] [still] [wall] [pair]: a grunt, an ogre, a knight and a zombie shoved while you run "
+                  "on into them: how often and how deep you go into them as they stagger, fall and lie, and that nothing "
+                  "holds or throws you. Ends \"ragbody_test: N passed, M failed\"."),
         command("Front Kick Report", "vr_flat_kick_report")
             .help("vr_flat_kick_report: the front kick as drawn (its parts' shares, the leg, the aim) and the game's last kick "
                   "(its aim, target, hits, push, stamina, knockdown chance). vr_flat_kick_now kicks from the console."),

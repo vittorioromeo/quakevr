@@ -478,6 +478,7 @@ struct Stagger
     glm::vec3 pelvis0{0.f};  // its pelvis then (world, metres)
     glm::vec3 lift{0.f};     // its pin's anchor from the stand frame's pelvis to where its pelvis was (metres)
     glm::vec3 led{0.f};      // ... and from there, where a blade in it has led it (metres; level)
+    float     walked{0.f};   // m a player's walk has moved it since a step was last forgiven for it (box3d walkBack)
     float     ledGive{0.f};  // this step: 1/s, how readily its stance gives way to a hold by a blade (0: none holds it)
     float     lean{0.f}, leanMost{0.f}; // deg: its middle over its feet now, at most
     float leanOwn{-1.f};  // deg: as its stagger began (its stance's own: an armed grunt's hunch reads 15); < 0 not yet

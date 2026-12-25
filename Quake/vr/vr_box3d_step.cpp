@@ -2219,10 +2219,12 @@ extern "C" void VR_PhysicsFrameEnd(void)
                        limbsInLiquids(dt / static_cast<float>(
                                                za::max(1, CLAMP(1, static_cast<int>(za::ceil(dt * 45.f - 0.01f)), 3)))));
         QVR_TRACY_CALL("box3d before standing", beforeStanding());
+        QVR_TRACY_CALL("box3d walk into ragdolls", walkIntoRagdolls(dt)); // (before shoveBumped clears the bumps)
         QVR_TRACY_CALL("box3d shove bumped", shoveBumped(dt));
         QVR_TRACY_CALL("box3d nudge walked ragdolls", nudgeWalkedRagdolls(dt));
         QVR_TRACY_CALL("box3d ledge stomps", ledgeStompFrame()); // (feet on a hand holding a ledge: ledgebreak)
         QVR_TRACY_CALL("box3d ledge break test", ledgeBreakTestFrame());
+        QVR_TRACY_CALL("box3d ragdoll body test", ragBodyTestFrame(dt));
         QVR_TRACY_CALL("box3d unstick props", unstickProps());
     }
     const double t1          = Sys_DoubleTime();
