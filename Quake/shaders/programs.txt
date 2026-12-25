@@ -1,0 +1,19 @@
+setting FORMS_NO_GLOW 0
+setting FORMS_FILTER 1 2
+bake quest 0x0 0x5
+bake pc 0x1
+program forms_mesh vs=forms/mesh.vert fs=forms/surface.frag
+    axis MODE solid holes
+    axis BONES 0 1
+    axis MARKS 0 1
+    only quest DIRECT 0 1
+    without MODE=holes MARKS=1
+program forms_layered vs=forms/mesh.vert
+    define LAYERED
+    define DEPTH_ONLY
+program forms_depth vs=forms/depth.vert
+program forms_textures vs=forms/fullscreen.vert fs=forms/textures.frag
+program forms_big vs=forms/fullscreen.vert fs=forms/big.frag
+program forms_tile vs=forms/fullscreen.vert fs=forms/tile.frag
+    define QVR_TILE_READS
+program forms_store cs=forms/store.comp
