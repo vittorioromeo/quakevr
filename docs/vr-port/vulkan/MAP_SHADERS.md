@@ -50,7 +50,8 @@ vr_spacewarp.cpp:174, vr_temporal.cpp:549, vr_upscale.cpp:253. Dear ImGui compil
 - `vr_stereo_single 1; r_oit 1; vr_gl_pc_forms 15` ends the game with `gl_programs overflow` (the 256 of gl_shaders.c:46).
 - **The Quest's shaders run at medium precision although `vr_gl_mediump` is 0.** Its bit 29 is also set by `vr_gl_alias_nofb`, default 1 (vr_glsafe.cpp:804, :821), and `QVR_MP` asks only for the
   bit (iw/gl_shaders_strings.c:18). No config of the runs sets either, yet `QVR_MP mediump` is in 227 of 296, 527 of 594 and 617 of 686 stages of the three ES sets, and in no PC set (their mask drops the bit).
-  Measurements that compared `vr_gl_mediump` 0 and 1 on the Quest with nofb at 1 compared the same shaders. The port must choose: today's Quest picture is the medium one.
+  Measurements that compared `vr_gl_mediump` 0 and 1 on the Quest with nofb at 1 compared the same shaders. **Mended on `next` on 2026-12-25**: medium precision has bit 6 of its own (`VR_GL_LITE_MEDIUMP_BIT`) and is on
+  by default, because it measured faster (QUEST_OPTIMISATIONS.md, "Medium precision"). The port keeps it for the Quest.
 
 ### 1.3 The variants' axes
 
@@ -67,12 +68,13 @@ The lite word, `worldLiteBits` vr/vr_glsafe.cpp:787-905 (on the PC only what `vr
 
 | Bits | Meaning | From |
 |---|---|---|
-| 1, 2, 4, 8, 16, 32, 128 | no parallax, carving, normal maps, ambient occlusion, caustics, retro light, detail | cvars :794-853 (64, retro textures, never: Adreno miscompiled it, :844-848) |
+| 1, 2, 4, 8, 16, 32, 128 | no parallax, carving, normal maps, ambient occlusion, caustics, retro light, detail | cvars :794-853 (64 was retro textures, never set: Adreno miscompiled it, :844-848; now medium precision) |
 | 1<<8, 9-18 | models' lite form; plain form's 10 feature bits (default mask 255) | :806, :810-814 |
 | 1<<19..25 | shadow and light parts, filter in 22-23 | `vr_gl_lights_lite`, default 0 (:869) |
 | 1<<26, 27 | plain lights' loop, without the rig's lights | :855-867 |
 | 1<<28 | models lit at their vertices | :897 |
-| **1<<29** | **two meanings**: medium precision (:804) and "form without the fullbright read" (:821) | see the bug below |
+| **1<<6** | medium precision, `vr_gl_mediump` (default 1, the Quest only); until 2026-12-25 it shared 1<<29 | see the bug above |
+| 1<<29 | form without the fullbright read (:821) | `vr_gl_alias_nofb`, default 1 |
 | 1<<30 | form without the dynamic lights' loop | :825 |
 
 With the defaults (`vr_gl_lights_lite 0`) the world's part alone can take 96 x 3 = 288 values, for each of its 18 programs and their twins. It cannot be enumerated offline.

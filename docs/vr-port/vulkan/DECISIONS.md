@@ -10,4 +10,11 @@ The author's word, 2026-12-25. Workers follow these; a design may not reopen the
    [CAPS.md](CAPS.md). Quest 2 is unmeasured: nothing may be claimed about it.
 
 Standing rules that bind this work too: nothing is downloaded or installed without the author's word; `next` is merged into
-`agent/vulkan` regularly; a performance change stays only if it measures faster; no push without asking.
+`agent/vulkan` regularly; a performance change stays only if it measures faster. `land.sh` pushes `next`; `agent/vulkan` and its pieces
+stay on this PC.
+
+## Chosen by the coordinator, open to the author's word
+
+4. **The port is native** ([DESIGN.md](DESIGN.md)): every file is written once into its last form; no layer that looks like GL. Chosen on 2026-12-25 from three designs: two
+   of three judges (speed, correctness) preferred it. The third (delivery) preferred a layer first, because a whole game then runs on Vulkan sooner. What answers that: `next` stays the game to play,
+   and every ported file is compared by picture with a GL reference that draws only the ported files.

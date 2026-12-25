@@ -1,8 +1,9 @@
 # Vulkan migration (living document)
 
-Status: **no decision, no code.** This page collects what we know about moving Quake VR: UNLEASHED (Ironwail, OpenGL
-4.x) to Vulkan, so the decision can be made later with facts. Update it when a spike or a measurement adds one.
-Written 2026-10-18; its line counts and call counts are from that day.
+Status: **decided on 2026-12-25, the port runs** on `agent/vulkan`. What is decided: [vulkan/DECISIONS.md](vulkan/DECISIONS.md); how it is
+built, piece by piece: [vulkan/DESIGN.md](vulkan/DESIGN.md); what is done: [vulkan/PROGRESS.md](vulkan/PROGRESS.md). The page below is the
+history of the question, written 2026-10-18; its line counts and call counts are from that day, and where it disagrees with those three, they
+are right.
 
 **What changed since:** the standalone Quest port shipped on OpenGL ES 3.2
 ([QUEST_OPTIMISATIONS.md](QUEST_OPTIMISATIONS.md), Android/README.md), so standalone no longer needs Vulkan; it stays

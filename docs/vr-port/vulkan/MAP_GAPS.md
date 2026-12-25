@@ -140,13 +140,13 @@ Pictures are compared with GL, so each must be fixed under GL first, or excused 
 
 | Bug, by reading (none seen in a picture) | Where |
 |---|---|
-| Quest shaders run at medium precision: `vr_gl_alias_nofb` (default 1, vr_tunables.inc:3678) sets the same bit 29 that `QVR_MP` tests | vr_glsafe.cpp:804, 821; iw/gl_shaders_strings.c:18; MAP_SHADERS.md:51-53 |
+| Mended on `next` 2026-12-25: Quest shaders ran at medium precision because `vr_gl_alias_nofb` set the bit that `QVR_MP` tests. Medium measured faster and is the default now, with its own bit | vr_glsafe.cpp; QUEST_OPTIMISATIONS.md "Medium precision" |
 | Uniform block 2 (the AO's occluders) overwritten by grass, moss and carved text, never bound again in the view | vr_ao.cpp:2441, vr_grass.cpp:7758, vr_text3d.cpp:2563-2579 |
 | A linear, clamped sampler left on unit 6 | vr_water.cpp:682-696 |
 | The reactive stencil mark ends at the first `State::once` or reverse-order draw | vr_gfx_gl.cpp:1904, 2300 |
 | Instance range bound for `count`, uploaded for `totalinst` | r_world.c:1449 |
 
-The first matters most: "same picture" on the Quest means the medium one, and full precision may cost time there.
+"Same picture" on the Quest means the medium one; full precision costs 0.2-0.6 ms in a gib fight there [measured in GL].
 
 ### 3.4 Threads that will touch the device
 
