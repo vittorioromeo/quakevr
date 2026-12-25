@@ -58,7 +58,7 @@ def grip(t, hand, on):
 
 
 def read(t, tag):
-    return [(t, "cmd echo MARK " + tag), (t + 0.03, "cmd vr_ragdoll_hand_probe"), (t + 0.05, "cmd vr_body_wrist_info"), (t + 0.08, "cmd echo MARK end")] + [
+    return [(t, "cmd echo MARK " + tag), (t + 0.03, "cmd vr_ragdoll_hand_probe"), (t + 0.05, "cmd vr_body_wrist_info"), (t + 0.06, "cmd vr_grip_contacts 30"), (t + 0.08, "cmd echo MARK end")] + [
         k for i, c in enumerate(SHOTS) for k in ((t + 0.1 + 0.08 * i, "cmd vr_mock_camera " + c), (t + 0.15 + 0.08 * i, "cmd screenshot"))]
 
 
@@ -95,7 +95,7 @@ def tear(spots, lead, d):
 
 
 PROBED = ("|^grip|MARK|ragdoll hand|hand main|hand off|drawn .* degrees|grasp|limb's|cm from|deepest|pulls at|vr_mock_hand_to|"
-          "^wrist [01]|wrist off|the hand's|the wrist")
+          "^wrist [01]|wrist off|the hand's|the wrist|^GQA")
 
 
 def go(name, plays, spawn=None, mon=ZOMBIE):
@@ -124,6 +124,14 @@ def fits(flat, tag, hand):
             float(wrist.group(1)) / 10 if wrist else -1.0)  # (-1: no arm drawn)
 
 
+def skin(flat, tag, hand):
+    """The gaps of the thumb's to the little finger's and the palm's skin (vr_grip_contacts, cm; negative: in it); None: not read."""
+    m = re.search(rf"MARK {tag} (.*?)MARK end", flat)
+    g = re.findall(r"GQA %d \S+ ([-\d. ]+)" % (hand == "main"), m.group(1) if m else "")
+    g = [float(x) for x in g[-1].split()] if g else []
+    return g if len(g) == 6 else None
+
+
 def joined(name, flat, tag, hand):
     f = fits(flat, tag, hand)
     TALLY.check(bool(f) and 0.0 <= f[4] <= WRIST, f"{name}, {tag}, {hand} hand: " + (f"wrist {f[4]:.2f} cm off its arm" if f else "nothing held"))
@@ -136,10 +144,12 @@ def good(name, flat, tag, hand, deep=SINK):
         return
     palm, tips, closed, sink, wrist = f
     near = sum(abs(t) <= TIP for t in tips)
+    touch = skin(flat, tag, hand)
+    held = touch is not None and max(touch) <= ONIT  # (laid on it with all its skin: the palm's middle is hollow, the thumb lies on its side)
     carried = abs(palm) > GRIP and tag in ("tore", "torn", "loose")
-    TALLY.check(abs(palm) <= (CARRIED if carried else GRIP) and (near >= (CARRYTIPS if carried else TWO) or closed >= FIST and abs(palm) <= ROUND and sum(abs(t) <= FISTTIP for t in tips) >= 3) and (closed >= CLOSED or near == 5 or all(abs(t) <= ONIT for t in tips[1:]) and min(abs(tips[0]), abs(palm)) <= ONIT) and sink <= deep and 0.0 <= wrist <= WRIST,
+    TALLY.check(abs(palm) <= (CARRIED if carried else GRIP) and (near >= (CARRYTIPS if carried else TWO) or closed >= FIST and abs(palm) <= ROUND and sum(abs(t) <= FISTTIP for t in tips) >= 3) and (closed >= CLOSED or near == 5 or all(abs(t) <= ONIT for t in tips[1:]) and min(abs(tips[0]), abs(palm)) <= ONIT or held) and sink <= deep and 0.0 <= wrist <= WRIST,
                 f"{name}, {tag}, {hand} hand: palm {palm:.1f} cm off, fingertips {' '.join('%.1f' % t for t in tips)} ({near} on it), closed {closed:.2f}, "
-                f"{sink:.1f} cm in it, wrist {wrist:.2f} cm off its arm")
+                f"{sink:.1f} cm in it, wrist {wrist:.2f} cm off its arm, skin {' '.join('%.1f' % t for t in touch) if touch else 'not read'}")
 
 
 ARM, LEG, HEAD, UPPER = "forearm_l", "shin_l", "head", "upperarm_l"
@@ -174,6 +184,15 @@ def case_leg():
 
 def case_head():
     case_part("head", {"main": HEAD})
+    # (a head comes off in one part; the death knight's, over 40 cm wide with its helm, hung by its neck's edge)
+    for name, mon in (("grunt", 0), ("knight", 5), ("death knight", "monster_hell_knight")):
+        flat = go("head_" + name.replace(" ", "_"), [hold({"main": HEAD}, LEAD[HEAD]) + tear({"main": HEAD}, LEAD[HEAD], YANK[HEAD])], mon=mon)
+        n = len(re.findall(r"ahead of it: torn off", flat))
+        TALLY.check(n == 1, f"{name}'s head: {n} torn off")
+        for tag in ("tore", "torn"):
+            good(f"{name}'s head", flat, tag, "main", SINK)
+            touch = skin(flat, tag, "main")
+            TALLY.check(bool(touch) and max(touch) <= ONIT, f"{name}'s head, {tag}: the furthest skin " + (f"{max(touch):.1f} cm off" if touch else "not read"))
 
 
 def case_left():
