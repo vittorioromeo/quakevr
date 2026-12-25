@@ -21,7 +21,7 @@ programs.txt (# starts a comment):
     setting SHADOW_FILTER 22 2                  two bits from 22 on: QVR_SHADOW_FILTER is their value, QVK_SET_SHADOW_FILTER(n) in C
     bake quest 0x141 0x40                       words that --settings baked makes copies for
     program bloom_down vs=common/fullscreen.vert fs=bloom/down.frag     (or cs=; a program that only writes depth has no fs)
-        define NAME [value]                     for its texts
+        define NAME [value]                     for its texts; or only where an axis has a value: define NAME 1 if MODE=solid
         axis MODE solid alphatest water         a text gets MODE 0, 1 or 2 and MODE_SOLID 0, ...; C gets QVK_BLOOM_DOWN_AT(mode, ...)
         axis MARKS 0 1
         only quest DIRECT 0 1                   an axis that is always 0 on the other platform
@@ -92,6 +92,9 @@ C_WORDS = set("""alignas alignof and asm auto bool break case catch char class c
 long mutable namespace near far new not operator or private protected public register restrict return short signed sizeof static struct switch template this throw true try typedef typename union unsigned
 using virtual void volatile while small interface near far""".split())
 
+# The names that the prelude declares itself; pushed_textures adds the QvrS_ ones.
+PRELUDE_NAME = re.compile(r"Qvr(Eyes|Block|TileColor|TileDepth|Smp|SmpShadow|S_\w+|T(2D|Array|Cube|3D|MS|MSArray|U2D|I2D|U3D))")
+
 Program = collections.namedtuple("Program", "name files line defines axes only without base count")
 Axis = collections.namedtuple("Axis", "name values words only")
 
@@ -158,11 +161,23 @@ class List:
                     bad(n, f"program {rest[0]} is there twice")
                     continue
                 names.add(rest[0])
-                at = dict(name=rest[0], files=files, line=n, defines={}, axes=[], only=None, without=[])
+                at = dict(name=rest[0], files=files, line=n, defines=[], axes=[], only=None, without=[])
             elif at is None:
                 bad(n, f"`{what}`: before any program, or after a broken one")
-            elif what == "define" and rest:
-                at["defines"][rest[0]] = " ".join(rest[1:]) or "1"
+            elif what in ("define", "without") and rest:
+                name, where = rest[0], rest
+                if what == "define":
+                    rest, where = (rest[:rest.index("if")], rest[rest.index("if") + 1:]) if "if" in rest else (rest, None)
+                pairs = dict(w.split("=", 1) for w in where or () if "=" in w)
+                axes = {a.name: a for a in at["axes"]}
+                if where is not None and (not where or len(pairs) != len(where) or any(k not in axes or v not in axes[k].values for k, v in pairs.items())):
+                    bad(n, f"{'define NAME [value] if' if what == 'define' else what} AXIS=value ...: of the axes above it")
+                elif what == "without":
+                    at["without"].append(pairs)
+                elif name in axes or any(d[0] == name and not (d[2] and pairs) for d in at["defines"]):
+                    bad(n, f"{name} is there twice")
+                else:
+                    at["defines"].append((name, " ".join(rest[1:]) or "1", pairs))
             elif what == "axis" or (what == "only" and len(rest) > 1):
                 only = None
                 if what == "only":
@@ -174,19 +189,12 @@ class List:
                 numbers = all(v.isdigit() for v in values)
                 if len(values) < 2 or not re.fullmatch(r"[A-Z]\w*", rest[0]) or (numbers and [int(v) for v in values] != list(range(len(values)))):
                     bad(n, f"{what}: a name in capitals and two values or more; as numbers they are 0 1 2 ...")
-                elif rest[0] in at["defines"] or any(a.name == rest[0] for a in at["axes"]):
+                elif rest[0] in [d[0] for d in at["defines"]] or any(a.name == rest[0] for a in at["axes"]):
                     bad(n, f"{rest[0]} is there twice")
                 else:
                     at["axes"].append(Axis(rest[0], values, not numbers, only))
             elif what == "only" and len(rest) == 1 and rest[0] in PLATFORMS:
                 at["only"] = rest[0]
-            elif what == "without" and rest:
-                pairs = dict(r.split("=", 1) for r in rest if "=" in r)
-                axes = {a.name: a for a in at["axes"]}
-                if len(pairs) != len(rest) or any(k not in axes or v not in axes[k].values for k, v in pairs.items()):
-                    bad(n, "without AXIS=value ...: of the axes above it")
-                else:
-                    at["without"].append(pairs)
             else:
                 bad(n, f"`{what}`: not known, or nothing after it")
         close()
@@ -205,6 +213,12 @@ class List:
                     only = a.only if only in (None, a.only) else "nobody"
             if only != "nobody":
                 yield p.base + i, dict(zip((a.name for a in p.axes), values)), only
+
+
+def defines_of(p, chosen):
+    """A program's `define` lines that hold for these values of its axes ({axis: number})."""
+    words = {a.name: a.values[chosen[a.name]] for a in p.axes}
+    return {name: value for name, value, where in p.defines if all(words[k] == v for k, v in where.items())}
 
 
 # ---- texts
@@ -272,7 +286,7 @@ class Text:
 
     def place(self, name, fallback=True):
         """Where a name is declared, as well as that can be seen."""
-        if name.startswith("Qvr"):
+        if PRELUDE_NAME.fullmatch(name):
             return self.shown("prelude.glsl")
         first = None
         for label, n, line in self.lines:
@@ -401,7 +415,7 @@ def check_stage(s, bad):
     slots = {}
     for b in info["bindings"]:
         where, n, what, name = b["set"], b["binding"], b["what"], b["name"]
-        if name.startswith("Qvr"):
+        if PRELUDE_NAME.fullmatch(name):
             continue  # the prelude's own
         shown = f"{name}: set {where}, binding {n}"
         if where == 0 and what == "uniform":
@@ -691,11 +705,13 @@ def view_numbers(errors, lst, shown):
         if have != names:
             k = next((i for i, (a, b) in enumerate(itertools.zip_longest(have, names)) if a != b), 0)
             errors.append(f"Quake/vk/qvk.h: error: {prefix}*: number {k} is {(have + [None] * 99)[k]} there and {(names + [None] * 99)[k]} in Misc/quakevr/vulkan/pack.py")
-    taken = set(re.findall(r"\bQVK_\w+", text)) | {"QVK_PROGRAM_COUNT", "QVK_NO_PROGRAM", "QVK_SAME"}
-    for p in lst.programs:
-        if "QVK_" + p.name.upper() in taken:
-            errors.append(f"{shown('programs.txt')}:{p.line}: error: program {p.name}: QVK_{p.name.upper()} is something else already in vk/qvk.h: another name")
+    errors += name_clashes(lst, shown("programs.txt"), text)
     return path
+
+
+def name_clashes(lst, shown, qvk):
+    taken = set(re.findall(r"\bQVK_\w+", qvk)) | {"QVK_PROGRAM_COUNT", "QVK_NO_PROGRAM", "QVK_SAME"}
+    return [f"{shown}:{p.line}: error: program {p.name}: QVK_{p.name.upper()} is something else already in vk/qvk.h: another name" for p in lst.programs if "QVK_" + p.name.upper() in taken]
 
 
 def file_state(paths):
@@ -820,7 +836,7 @@ def main(argv=None):
         for number, chosen, only in lst.variants(p):
             if args.ship and only and only != platform:
                 continue
-            defines = dict(p.defines)
+            defines = defines_of(p, chosen)
             for a in p.axes:
                 defines[a.name] = str(chosen[a.name])
                 if a.words:
@@ -902,7 +918,7 @@ def main(argv=None):
                 if there[0] != kind:
                     bad(s.text.place(name), f"{name}: a {kind_name(*kind)} here and a {kind_name(*there[0])} in {there[1].text.place(name)}")
             for b in s.info["bindings"]:
-                if b["what"] not in ("uniform", "buffer") or b["name"] == "QvrBlock" or (b["set"] == 2 and b["name"].startswith("Qvr")):
+                if b["what"] not in ("uniform", "buffer") or (PRELUDE_NAME.fullmatch(b["name"]) and b["name"] != "QvrEyes"):
                     continue
                 name = b["name"] if b["set"] == 0 else f"{p.name}_{b['name']}"
                 if b["set"] == 2:  # a program's variants may have a buffer each in its own way (poses): then there is no struct

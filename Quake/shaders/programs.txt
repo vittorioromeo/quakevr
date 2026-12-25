@@ -1,13 +1,57 @@
-setting FORMS_NO_GLOW 0
-setting FORMS_FILTER 1 2
-bake quest 0x0 0x5
-bake pc 0x1
+# Every shader program of the game. Misc/quakevr/vulkan/pack.py compiles them (its head has the grammar); C gets their numbers and
+# blocks from qvk_programs.h: QVK_BLOOM_DOWN, QVK_WORLD_AT (oit, dither, mode), qvk_block_bloom_down.
+#
+# The programs whose texts aren't here yet are commented out with their axes ("# " in front). The remark behind a program is the name
+# the OpenGL game gives it (GL_CreateProgram, gfx::glProgram): pack_check.py's `list` compares them with what the game made.
+# When a text arrives in its file, in the prelude's forms, take the "# " away from its lines.
+
+# The settings word (qvk_constants, specialisation constant 1): what a player's settings leave out of the shaders. The bits are the
+# OpenGL game's (VR_GLESWorldLite) but for 6 (medium precision: the Quest's pack is built with it), 8 (the models' programs take
+# their bits or not: whoever draws them gives them another word) and 30 (a batch without lights: that is MODEL_NO_DLIGHTS).
+# Today's texts ask with #ifdef QVR_LITE_NOPARALLAX, the new ones with (QVR_SETTINGS & QVR_NO_PARALLAX): another name on purpose, for
+# an #ifdef of a name that is always there would be true without a word.
+setting NO_PARALLAX 0
+setting NO_CARVE 1
+setting NO_NORMALMAPS 2
+setting NO_AO 3
+setting NO_CAUSTICS 4
+setting NO_RETROLIGHT 5
+setting NO_DETAIL 7
+setting MODEL_NO_SKIN 9
+setting MODEL_NO_GLOW 10
+setting MODEL_NO_WOUNDS 11
+setting MODEL_NO_DENTS 12
+setting MODEL_NO_STUMP 13
+setting MODEL_NO_BUMP 14
+setting MODEL_NO_MORPH 15
+setting MODEL_NO_RIM 16
+setting MODEL_NO_AO 17
+setting MODEL_NO_DLIGHTS 18
+setting NO_MAPSHADOWS 19
+setting NO_DLIGHT_FALLOFF 20
+setting SHADOW_FILTER_FIXED 21          # the filter is SHADOW_FILTER's, not the frame's
+setting SHADOW_FILTER 22 2
+setting NO_PORTALLIGHTS 24
+setting ONE_FILTER 25
+setting PLAIN_LIGHTS 26
+setting RIG_NOT_ON_WORLD 27
+setting MODEL_VERTEX_LIGHT 28
+setting MODEL_NO_FULLBRIGHT 29
+
+# The words that `pack.py --settings baked` makes copies of the code for: whole presets, if probe Q2 says that a constant isn't enough
+# on the Adreno. These are the check's.
+bake quest 0x0 0x800400
+bake pc 0x400
+
+# ---- pack_check.py's own: between them they use every form of the prelude. Nothing draws with them.
+
 program forms_mesh vs=forms/mesh.vert fs=forms/surface.frag
     axis MODE solid holes
     axis BONES 0 1
     axis MARKS 0 1
     only quest DIRECT 0 1
     without MODE=holes MARKS=1
+    define FORMS_SOLID if MODE=solid
 program forms_layered vs=forms/mesh.vert
     define LAYERED
     define DEPTH_ONLY
@@ -17,3 +61,289 @@ program forms_big vs=forms/fullscreen.vert fs=forms/big.frag
 program forms_tile vs=forms/fullscreen.vert fs=forms/tile.frag
     define QVR_TILE_READS
 program forms_store cs=forms/store.comp
+
+# ---- the world
+
+# program world vs=world/world.vert fs=world/world.frag   # world
+#     axis OIT 0 1
+#     axis DITHER 0 1 2
+#     axis MODE solid alphatest water
+#     define NO_DECAL_RETRO 1 if MODE=solid
+# program world_unlit vs=world/world.vert fs=world/world.frag   # world
+#     axis DITHER 0 1 2
+#     axis MODE solid alphatest
+#     define OIT 0
+#     define QVR_NOLIGHTS 1
+#     define NO_DECAL_RETRO 1 if MODE=solid
+# program world_unlit_nomarks vs=world/world.vert fs=world/world.frag   # world
+#     axis DITHER 0 1 2
+#     define OIT 0
+#     define MODE 0
+#     define QVR_NOLIGHTS 1
+#     define QVR_NOMARKS 1
+#     define NO_DECAL_RETRO 1
+# program world_decal_retro vs=world/world.vert fs=world/world.frag   # world decal retro
+#     axis OIT 0 1
+#     axis DITHER 0 1 2
+#     define MODE 0
+# program world_unlit_decal_retro vs=world/world.vert fs=world/world.frag   # world unlit decal retro
+#     axis DITHER 0 1 2
+#     define OIT 0
+#     define MODE 0
+#     define QVR_NOLIGHTS 1
+# program world_boughs vs=world/world.vert fs=world/world.frag   # world boughs
+#     axis OIT 0 1
+#     axis DITHER 0 1 2
+#     axis UNLIT 0 1
+#     define MODE 1
+#     define QVR_BOUGHS_LIVE 1
+#     define QVR_NOLIGHTS 1 if UNLIT=1
+# program world_pdo vs=world/world.vert fs=world/world.frag   # world pdo
+#     axis DITHER 0 1 2
+#     define OIT 0
+#     define MODE 0
+#     define PDO 1
+#     define NO_DECAL_RETRO 1
+# program world_depth vs=world/world.vert   # world depth
+#     define OIT 0
+#     define DITHER 0
+#     define MODE 0
+# program world_depth_pdo vs=world/world.vert fs=world/depth.frag   # world depth pdo
+#     define OIT 0
+#     define DITHER 0
+#     define MODE 0
+#     define PDO 1
+# program world_depth_holes vs=world/world.vert fs=world/depth_holes.frag   # world depth holes
+#     define OIT 0
+#     define DITHER 0
+#     define MODE 0
+# program water vs=world/water.vert fs=world/water.frag   # water
+#     axis OIT 0 1
+#     axis DITHER 0 1
+
+# ---- the sky
+
+# program sky_stencil vs=sky/stencil.vert   # sky stencil
+# program sky_layers vs=sky/layers.vert fs=sky/layers.frag   # sky layers
+#     axis DITHER 0 1
+# program sky_cubemap vs=sky/cubemap.vert fs=sky/cubemap.frag   # sky cubemap
+#     axis ANIM 0 1
+#     axis DITHER 0 1
+# program sky_boxside vs=sky/boxside.vert fs=sky/boxside.frag   # skybox side
+#     axis DITHER 0 1
+
+# ---- models. alias_plain, _gore and _skin are alias_opaque with another settings word each (MODEL_*): a number of their own costs
+# nothing (the same code is in the pack once).
+
+# program alias vs=alias/alias.vert fs=alias/alias.frag   # alias
+#     axis OIT 0 1
+#     axis MODE 0 1 2
+#     axis ALPHATEST 0 1
+#     axis POSEVERTTYPE 0 1 2
+# program alias_opaque vs=alias/alias.vert fs=alias/alias.frag   # alias opaque
+#     axis MODE 0 1 2
+#     axis POSEVERTTYPE 0 1 2
+#     define OIT 0
+#     define ALPHATEST 0
+#     define QVR_ALIAS_OPAQUE 1
+# program alias_plain vs=alias/alias.vert fs=alias/alias.frag   # alias plain
+#     axis MODE 0 1 2
+#     axis POSEVERTTYPE 0 1 2
+#     define OIT 0
+#     define ALPHATEST 0
+#     define QVR_ALIAS_OPAQUE 1
+# program alias_gore vs=alias/alias.vert fs=alias/alias.frag   # alias gore
+#     axis MODE 0 1 2
+#     axis POSEVERTTYPE 0 1 2
+#     define OIT 0
+#     define ALPHATEST 0
+#     define QVR_ALIAS_OPAQUE 1
+# program alias_skin vs=alias/alias.vert fs=alias/alias.frag   # alias skin
+#     axis MODE 0 1 2
+#     axis POSEVERTTYPE 0 1 2
+#     define OIT 0
+#     define ALPHATEST 0
+#     define QVR_ALIAS_OPAQUE 1
+# program alias_lean vs=alias/alias.vert fs=alias/alias.frag   # alias lean
+#     axis MODE 0 1 2
+#     axis POSEVERTTYPE 0 1 2
+#     define OIT 0
+#     define ALPHATEST 0
+#     define QVR_ALIAS_OPAQUE 1
+#     define QVR_ALIAS_LEAN 1
+# program alias_min vs=alias/alias.vert fs=alias/alias.frag   # alias min
+#     axis MODE 0 1 2
+#     axis POSEVERTTYPE 0 1 2
+#     define OIT 0
+#     define ALPHATEST 0
+#     define QVR_ALIAS_OPAQUE 1
+#     define QVR_PROBE_AMIN 1
+# program alias_depth vs=alias/alias.vert   # alias depth
+#     axis POSEVERTTYPE 0 1 2
+#     define MODE 0
+# program alias_depth_layered vs=alias/alias.vert   # alias depth layered
+#     axis POSEVERTTYPE 0 1 2
+#     define MODE 0
+#     define LAYERED 1
+# program wound_paint vs=alias/alias.vert fs=alias/wound_paint.frag   # wound paint
+#     axis POSEVERTTYPE 0 1 2
+#     define MODE 0
+#     define WOUNDPAINT 1
+# program wound_paint_box vs=alias/wound_paint_box.vert fs=alias/wound_paint.frag   # wound paint box
+# program sprites vs=alias/sprites.vert fs=alias/sprites.frag   # sprites
+#     axis DITHER 0 1
+
+# ---- particles, triangles, the canvas
+
+# program particles vs=particles/engine.vert fs=particles/engine.frag   # particles
+#     axis OIT 0 1
+#     axis DITHER 0 1
+# program debug3d vs=common/debug3d.vert fs=common/debug3d.frag   # debug3d
+# program gui vs=common/gui.vert fs=common/gui.frag   # gui
+# program imgui vs=common/imgui.vert fs=common/imgui.frag   # imgui
+
+# (vr_gfx_gl.cpp's fragmentFor: Shade, whether it blends, retro textures. BLENDED 0 discards what is clear.)
+# program vr_triangles vs=gfx/triangles.vert fs=gfx/shade.frag   # vr triangles, vr triangles (retro)
+#     axis MODE color soft_edge texture cutout screen hologram
+#     axis BLENDED 0 1
+#     axis RETRO 0 1
+#     without MODE=color RETRO=1
+#     without MODE=soft_edge RETRO=1
+#     without MODE=cutout RETRO=1
+#     without MODE=screen RETRO=1
+#     without MODE=hologram RETRO=1
+# program vr_triangles_motion vs=gfx/motion.vert fs=gfx/motion.frag   # vr triangles' own motion
+# program tube vs=gfx/tube.vert fs=gfx/shade.frag   # vr tube
+#     define MODE 0
+#     define BLENDED 0
+#     define RETRO 0
+#     define TUBE_PATTERN 1
+# program bent vs=gfx/bent.vert fs=gfx/bent.frag   # vr bent mesh
+
+# (particleProgramFor: no retro textures, the reference, the fast grid, the grid near a texel's centre; half size; trimmed quads;
+# vr_debug_particle_waste)
+# program vr_particles vs=gfx/particles.vert fs=gfx/shade.frag   # vr particles, vr particles (half size), vr particles (retro reference), vr particles (retro fast), vr particles (retro fast half size), vr particles (retro centre near), vr particles (retro centre near half size)
+#     axis PARTICLE_FORM modern reference fast near
+#     axis PARTICLE_HALF 0 1
+#     axis PARTICLE_TRIMMED 0 1
+#     axis PARTICLE_WASTED 0 1
+#     without PARTICLE_FORM=reference PARTICLE_HALF=1
+#     without PARTICLE_FORM=reference PARTICLE_TRIMMED=1
+#     without PARTICLE_FORM=fast PARTICLE_TRIMMED=1
+#     define MODE 2
+#     define BLENDED 1
+#     define RETRO 0 if PARTICLE_FORM=modern
+#     define RETRO 1 if PARTICLE_FORM=reference
+#     define RETRO 1 if PARTICLE_FORM=fast
+#     define RETRO 1 if PARTICLE_FORM=near
+#     define PARTICLE_PLAIN 1 if PARTICLE_FORM=reference
+#     define PARTICLE_PLAIN 1 if PARTICLE_FORM=fast
+#     define PARTICLE_PLAIN 1 if PARTICLE_FORM=near
+#     define PARTICLE_RETRO_GRID 1 if PARTICLE_FORM=fast
+#     define PARTICLE_RETRO_GRID 1 if PARTICLE_FORM=near
+#     define PARTICLE_RETRO_CENTRE_NEAR 1 if PARTICLE_FORM=near
+#     define HALFRES 1 if PARTICLE_HALF=1
+#     define PARTICLE_TRIM 1 if PARTICLE_TRIMMED=1
+#     define PARTICLE_WASTE 1 if PARTICLE_WASTED=1
+# program vr_particles_under_mark vs=gfx/composite.vert fs=gfx/under_mark.frag   # vr particles (reverse order, opaque marked)
+# program vr_particles_under vs=gfx/composite.vert fs=gfx/under.frag   # vr particles (reverse order, blended in)
+# program vr_particles_half_depth vs=gfx/composite.vert fs=gfx/half_depth.frag   # vr particles (half size, depth-aware)
+# program vr_particles_half vs=gfx/composite.vert fs=gfx/half.frag   # vr particles (half size, blended in)
+
+# ---- what grows and falls
+
+# program grass vs=ambient/grass.vert fs=ambient/grass.frag   # grass
+# program grass_shadow vs=ambient/grass.vert   # grass shadow
+#     define GRASS_SHADOW 1
+# program grass_contact vs=ambient/grass_contact.vert fs=ambient/grass_contact.frag   # grass contact
+# program moss vs=ambient/moss.vert fs=ambient/moss.frag   # moss
+# program ambwebs vs=ambient/webs.vert fs=ambient/webs.frag   # ambwebs
+# program light_shafts vs=ambient/shafts.vert fs=ambient/shafts.frag   # ambient light shafts
+# program sun_volume vs=ambient/sunvol.vert fs=ambient/sunvol.frag   # ambient sun volume
+# program sun_volume_cached vs=ambient/sunvol.vert fs=ambient/sunvol.frag   # ambient sun volume cached
+#     define SUN_DUST_CACHE 1
+# program sun_volume_fetch vs=ambient/sunvol.vert fs=ambient/sunvol.frag   # ambient sun volume fetch
+#     only quest
+#     define SUNVOL_FETCH 1
+#     define QVR_TILE_READS 1
+# program sun_volume_composite vs=ambient/sunvol_composite.vert fs=ambient/sunvol_composite.frag   # ambient sun volume composite
+# program dust_motes vs=ambient/motes.vert fs=ambient/motes.frag   # ambient dust motes
+# program rain vs=ambient/rain.vert fs=ambient/rain.frag   # rain
+# program carved_text vs=ambient/carvedtext.vert fs=ambient/carvedtext.frag   # carved text
+
+# ---- shadows, decals, what is read back
+
+# program shadow_depth vs=lighting/shadow.vert   # vr shadow depth
+# program shadow_depth_holes vs=lighting/shadow.vert fs=lighting/shadow_holes.frag   # vr shadow depth holes
+#     define QVR_HOLES 1
+# program shadow_depth_layered vs=lighting/shadow_layered.vert   # vr shadow depth layered
+# program shadow_depth_layered_holes vs=lighting/shadow_layered.vert fs=lighting/shadow_holes.frag   # vr shadow depth layered holes
+#     define QVR_HOLES 1
+# program rope_shadow vs=lighting/rope_shadow.vert   # vr rope shadow
+# program permdecals_bake vs=decals/permdecals_bake.vert fs=decals/permdecals_bake.frag   # vr permanent decals bake
+# program envmap vs=lighting/envmap.vert fs=lighting/envmap.frag   # vr envmap
+# program scene_distances vs=common/fullscreen.vert fs=scene/distances.frag   # vr scene distances
+#     axis SAMPLES one many
+#     define MULTISAMPLED 1 if SAMPLES=many
+# (OpenGL ES's only: it can't read a depth image back)
+# program depth_bits vs=common/depth_bits.vert fs=common/depth_bits.frag   # readback depth bits
+
+# ---- the whole picture
+
+# program viewblend vs=post/viewblend.vert fs=post/viewblend.frag   # viewblend
+# program warpscale vs=post/warpscale.vert fs=post/warpscale.frag   # view warp/scale
+#     axis WARP 0 1
+# program postprocess vs=post/postprocess.vert fs=post/postprocess.frag   # postprocess
+#     axis PALETTIZE 0 1 2
+# program oit_resolve vs=post/oit_resolve.vert fs=post/oit_resolve.frag   # oit resolve
+#     axis MSAA 0 1
+# program tile_grade vs=common/fullscreen.vert fs=post/tile_grade.frag   # vr in-tile grade
+#     only quest
+#     define QVR_TILE_READS 1
+# program bloom_bright vs=common/fullscreen.vert fs=bloom/bright.frag   # vr bloom bright pass
+# program bloom_down vs=common/fullscreen.vert fs=bloom/down.frag   # vr bloom down
+# program bloom_up vs=common/fullscreen.vert fs=bloom/up.frag   # vr bloom up
+# program bloom_mean vs=common/fullscreen.vert fs=bloom/mean.frag   # vr bloom mean
+# program heat_haze vs=post/haze.vert fs=post/haze.frag   # vr heat haze
+# program bullet_trails vs=post/bttrails.vert fs=post/bttrails.frag   # vr bullet time trails
+# program flat_look vs=common/fullscreen.vert fs=post/flatlook.frag   # vr flat look
+# program gate_picture vs=common/fullscreen.vert fs=post/gatepicture.frag   # vr gate picture
+# program gate_transition vs=common/fullscreen.vert fs=post/gatetransition.frag   # vr gate transition
+# program visor_layer vs=common/fullscreen.vert fs=post/visor.frag   # vr visor layer
+# program visor_blur vs=common/fullscreen.vert fs=post/visor_blur.frag   # vr visor glass blur
+# program mirror vs=common/fullscreen.vert fs=post/mirror.frag   # vr mirror
+# program flat_hdr_sdr vs=common/fullscreen.vert fs=post/flathdr_sdr.frag   # vr flat hdr sdr
+# program flat_hdr_present vs=common/fullscreen.vert fs=post/flathdr_present.frag   # vr flat hdr present
+# program foveated_debug vs=common/fullscreen.vert fs=post/foveated_debug.frag   # vr foveated debug
+# program dynres_load vs=common/fullscreen.vert fs=post/dynres_load.frag   # vr dynres test load
+# program probe_world vs=post/probe_world.vert fs=post/probe_world.frag   # vr gl probe world
+# program probe_draw vs=post/probe_draw.vert fs=post/probe_draw.frag   # vr gl probe draw
+
+# ---- sharper and smoother
+
+# program taa_resolve cs=temporal/resolve.comp   # vr taa resolve
+# program taa_mask cs=temporal/mask.comp   # vr taa mask
+# program taa_apply vs=common/fullscreen.vert fs=temporal/apply.frag   # vr taa apply
+# program spacewarp vs=common/fullscreen.vert fs=temporal/spacewarp.frag   # vr spacewarp
+# program fsr_easu vs=common/fullscreen.vert fs=upscale/fsr_easu.frag   # vr fsr easu
+# program upscale_compose vs=common/fullscreen.vert fs=upscale/compose.frag   # vr upscale compose
+# program nis cs=upscale/nis.comp   # vr nis, vr nis window
+#     only pc
+#     axis NIS_WINDOW 0 1
+# program dlss_depth cs=upscale/dlss_depth.comp   # vr dlss depth copy
+#     only pc
+
+# ---- compute
+
+# program clear_indirect cs=world/clear_indirect.comp   # clear indirect draw params
+#     axis LITSPLIT 0 1
+#     define QVR_LITSPLIT 1 if LITSPLIT=1
+# program gather_indirect cs=world/gather_indirect.comp   # indirect draw gather
+# program cull_mark cs=world/cull_mark.comp   # cull/mark
+#     axis LITSPLIT 0 1
+#     define QVR_LITSPLIT 1 if LITSPLIT=1
+# program world_arrays_merge cs=world/arrays_merge.comp   # world arrays merge
+# program cluster_lights cs=lighting/clusters.comp   # light cluster
+# program palette_init cs=post/palette_init.comp   # palette init
+#     axis MODE 0 1 2
+# program palette_postprocess cs=post/palette_postprocess.comp   # palette postprocess

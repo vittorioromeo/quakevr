@@ -43,9 +43,9 @@ void main()
     if (color.a < 0.5)
         discard;
 #endif
-    if ((QVR_SETTINGS & QVR_FORMS_NO_GLOW) == 0u)
+    if ((QVR_SETTINGS & QVR_MODEL_NO_GLOW) == 0u)
         color += Skin(Skins[in_skin].Glow_, in_uv);
-    if (QVR_FORMS_FILTER > 1u)
+    if (QVR_SHADOW_FILTER > 1u)
         color.rgb *= texture(ShadowAtlas, vec3(at.xy * QvrTarget.zw, at.z)) + texture(ShadowAtlasStatic, vec3(in_uv, at.z));
     color.rgb += texture(LightMap, in_uv).rgb * FormsStyles[texelFetch(Clusters, ivec3(at.xy, 0), 0).r & 63u] * FormsLight[0].rgb;
     color.rgb += textureLod(OpaqueScene, vec3(in_uv, QVR_VIEW), 0.0).rgb + textureLod(LiquidVolume, in_normal, 0.0).rgb + textureLod(EnvCube, in_normal, 0.0).rgb;

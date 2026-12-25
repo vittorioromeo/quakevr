@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
 """pack_check.py -- the shader pack tool's own check.
 
-    python Misc/quakevr/vulkan/pack_check.py [forms] [faults] [c] [again] [all] [--out <folder>] [--jobs N]
+    python Misc/quakevr/vulkan/pack_check.py [forms] [faults] [c] [again] [list] [all] [--out <folder>] [--jobs N]
 
 forms   the texts in Quake/shaders for PC and Quest, textures from the table and pushed, settings as a constant and baked: they compile,
         pass spirv-val; each texture field's kind and number type is in the pack; the Quest's is medium precision and the PC's isn't
 faults  planted faults, one at a time: each is refused, with the file and the line
 c       qvk_programs.h as C11 and C++20, a struct that disagrees is refused by its assert; vk/vk_pack.c reads what pack.py wrote
 again   nothing changed: nothing done; one text changed: only its stages are compiled; what a second pack changed is found
+list    programs.txt with its commented-out programs in: every program of the game's dump is there, by its name and its defines
 all     every program of the game's dump (corpus.json) through glsl_to_vk.py --prelude and pack.py, for both platforms, and the forms
-        that no dump has. Needs --dump <folder>; a few minutes
-Without a word: the first four, about 20 seconds.
+        that no dump has; about five minutes
+list and all need --dump <the folder with corpus.json and corpus/>. Without a word: the first four, about 25 seconds.
 """
 import argparse
 import concurrent.futures
@@ -33,7 +34,7 @@ failed = []
 
 
 def say(ok, what):
-    print(("  ok    " if ok else "  WRONG ") + what)
+    print(("  ok    " if ok else "  WRONG ") + what, flush=True)
     if not ok:
         failed.append(what)
 
@@ -84,11 +85,15 @@ def forms(out):
             say(sorted(bound.values()) == list(range(32, 32 + len(FIELDS))), f"{name}: each has a place of its own in set 2")
         relaxed = sum(p["relaxed"] for p in r["programs"].values())
         say((relaxed > 0) == (platform == "quest"), f"{name}: {relaxed} RelaxedPrecision values")
-        say(len(r["programs"]) == (12 if "--ship" in more else 18), f"{name}: {len(r['programs'])} programs: the Quest's own ones are " + ("left out" if "--ship" in more else "there too"))
+        own = sum(p["name"].startswith("forms_") for p in r["programs"].values())
+        say(own == (12 if "--ship" in more else 18), f"{name}: {own} programs: the Quest's own ones are " + ("left out" if "--ship" in more else "there too"))
         if "--ship" not in more:
             with open(os.path.join(folder, "qvk_programs.h"), encoding="utf-8") as f:
                 headers.add(f.read())
     say(len(headers) == 1, "qvk_programs.h is the same for both platforms and all ways")
+
+
+GLOW, FILTER2 = 1 << 10, 2 << 22  # programs.txt's MODEL_NO_GLOW, and SHADOW_FILTER at 2: the second word that the Quest's copies are made for
 
 
 # ---- faults: (name, file, text there, what stands there instead, what the message has). The line expected is that of `at`, or of the change.
@@ -132,9 +137,11 @@ FAULTS = [
     ("a program's text that isn't there", "programs.txt", "vs=forms/depth.vert", "vs=forms/deep.vert", "deep.vert"),
     ("two programs of one name", "programs.txt", "program forms_tile ", "program forms_big ", "is there twice"),
     ("a program with qvk.h's name", "programs.txt", "program forms_tile ", "program repeat ", "QVK_REPEAT is something else"),
-    ("two settings in one bit", "programs.txt", "setting FORMS_FILTER 1 2", "setting FORMS_FILTER 0 2", "that another one has"),
+    ("two settings in one bit", "programs.txt", "setting SHADOW_FILTER 22 2", "setting SHADOW_FILTER 21 2", "that another one has"),
     ("an axis with a gap", "programs.txt", "axis BONES 0 1", "axis BONES 0 2", "as numbers they are"),
     ("a combination of no axis", "programs.txt", "without MODE=holes MARKS=1", "without MODE=water MARKS=1", "without AXIS=value"),
+    ("a define for a value of no axis", "programs.txt", "define FORMS_SOLID if MODE=solid", "define FORMS_SOLID if MODE=water", "if AXIS=value"),
+    ("a wrong binding under a name like the prelude's", "forms/store.comp", "QVR_BUFFER(6) writeonly buffer FormsOut", "QVR_BUFFER(22) writeonly buffer QvrOut", "QVR_BUFFER(22)"),
 ]
 
 
@@ -266,7 +273,7 @@ def in_c(out):
         build(folder, "pc")
     use = os.path.join(out, "use")
     text = """#include "qvk_programs.h"
-int uses (int mode) { qvk_block_forms_mesh b; b.FirstPose = 1; return (int) b.FirstPose + QVK_FORMS_MESH_AT (mode, 1, 0, 0) + (int) sizeof (b) + QVK_FORMS_MESH_MODE_HOLES + (int) QVK_SET_FORMS_FILTER (2); }
+int uses (int mode) { qvk_block_forms_mesh b; b.FirstPose = 1; return (int) b.FirstPose + QVK_FORMS_MESH_AT (mode, 1, 0, 0) + (int) sizeof (b) + QVK_FORMS_MESH_MODE_HOLES + (int) QVK_SET_SHADOW_FILTER (2); }
 %s
 """
     view = """typedef struct { float FormsMatrix[16], FormsCentre[3], FormsRadius; uint32_t FormsGrid[2], fill%s[2]; float FormsColors[4][4]; } mine_t;
@@ -297,10 +304,10 @@ QVK_SAME_AS_FormsView (mine_t)"""
             if exe and "baked" in way:
                 r = report(os.path.join(out, way))
                 p = next(k for k, v in r["programs"].items() if v["name"].startswith("forms_mesh MODE=0"))
-                size = [subprocess.run([exe, "code", p, "1", w], capture_output=True, text=True).stdout.strip() for w in ("0", "5", "7")]
+                size = [subprocess.run([exe, "code", p, "1", w], capture_output=True, text=True).stdout.strip() for w in ("0", str(GLOW | FILTER2), str(GLOW | 3 << 22))]
                 baked = {w: r["modulesizes"][c[1]] for w, c in r["programs"][p]["bakes"]}
                 plain = r["modulesizes"][r["programs"][p]["code"][1]]
-                say(size == [f"code {baked[0]}", f"code {baked[5]}", f"code {plain}"] and max(baked.values()) < plain, f"baked copies: {size[0]} bytes for word 0, {size[1]} for 5, {size[2]} (the one with the constant) for 7")
+                say(size == [f"code {baked[0]}", f"code {baked[GLOW | FILTER2]}", f"code {plain}"] and max(baked.values()) < plain, f"baked copies: {size[0]} bytes for word 0, {size[1]} for the second, {size[2]} (the one with the constant) for a word without a copy")
 
 
 # ---- again
@@ -350,7 +357,7 @@ def again(out):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", nargs="*", choices=["forms", "faults", "c", "again", "all", []])
+    ap.add_argument("what", nargs="*", choices=["forms", "faults", "c", "again", "list", "all", []])
     ap.add_argument("--out", default=os.path.join(REPO, "build", "pack_check"))
     ap.add_argument("--dump")
     ap.add_argument("--jobs", type=int, default=6)
@@ -367,8 +374,10 @@ def main():
         in_c(out)
     if "again" in what:
         again(out)
+    import pack_check_all
+    if "list" in what:
+        pack_check_all.check_list(out, args.dump, say)
     if "all" in what:
-        import pack_check_all
         pack_check_all.check(out, args.dump, args.jobs, say, build, report, read_back)
     print(f"pack_check: {'PASSED' if not failed else f'FAILED, {len(failed)} wrong'} ({time.perf_counter() - start:.0f} s)")
     return 1 if failed else 0
