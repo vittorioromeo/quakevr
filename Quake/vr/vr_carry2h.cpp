@@ -101,6 +101,10 @@ struct ActiveHold
 {
     Hold  pose;
     Watch watch;
+    // The first hand took part in it with the body holding it off that hand (serverPlace): its reach goes as it moves.
+    int       eased{-1};      // that hand,
+    glm::vec3 easedFrom{0.f}; // its whole reach
+    glm::vec3 easedAt{0.f};   // and where the hand was last, from the player's origin
 };
 ankerl::unordered_dense::map<int, ActiveHold> holds;
 
@@ -296,6 +300,42 @@ static void fitGrip(edict_t* ent, edict_t* player, Hold& hold, const Frame& obje
     }
 }
 
+// How far the player's body holds `ent`, in the hand at `hand` alone, off its place in it (0: it doesn't).
+[[nodiscard]] static glm::vec3 heldOffByBody(edict_t* ent, edict_t* player, const Frame& hand)
+{
+    const auto& f = progs::fields();
+    if (f.carry_offset < 0)
+    {
+        return glm::vec3{0.f};
+    }
+    const glm::vec3 o = progs::fieldVec(ent, f.carry_offset); // (forward, right, up)
+    const Frame     from{geom::vec(ent->v.origin), fromAngles(ent->v.angles, brushModel(ent))};
+    const Frame     place{hand.pos + hand.rot * glm::vec3{o.x, -o.y, o.z}, from.rot};
+    Frame           to = place;
+    return bodyClear(ent, player, from, to) ? from.pos - place.pos : glm::vec3{0.f};
+}
+
+// The reach the body gave the first hand (ActiveHold::eased) goes as that hand moves with the thing off the body: all
+// of it over twice its length.
+static void easeReach(ActiveHold& active, edict_t* player, const Frame hands[2])
+{
+    if (active.eased < 0)
+    {
+        return;
+    }
+    glm::vec3&      reach = active.pose.reach[active.eased];
+    const glm::vec3 at    = hands[active.eased].pos - geom::vec(player->v.origin);
+    const float     went  = glm::distance(at, active.easedAt);
+    active.easedAt        = at;
+    if (active.watch.byBody)
+    {
+        return;
+    }
+    const float left = glm::length(reach) - went * 0.5f;
+    reach            = left > 0.f ? glm::normalize(active.easedFrom) * left : glm::vec3{0.f};
+    active.eased     = left > 0.f ? active.eased : -1;
+}
+
 glm::vec3 serverPlace(edict_t* ent, edict_t* player, bool grab)
 {
     QVR_PROFILE("carry2h");
@@ -323,6 +363,7 @@ glm::vec3 serverPlace(edict_t* ent, edict_t* player, bool grab)
         glm::vec3 reach[2]{glm::vec3{0.f}, glm::vec3{0.f}};
         glm::quat wrist[2]{glm::quat{1.f, 0.f, 0.f, 0.f}, glm::quat{1.f, 0.f, 0.f, 0.f}};
         float     fitLimit = -1.f;
+        int       eased    = -1;
         if (grab)
         {
             const int first = grip::serverHand(num);
@@ -334,6 +375,13 @@ glm::vec3 serverPlace(edict_t* ent, edict_t* player, bool grab)
                     if (grip::handSlack(num, reach[h], wrist[h]))
                     {
                         hands[h].pos += hands[h].rot * reach[h];
+                    }
+                    else if (const glm::vec3 off = heldOffByBody(ent, player, hands[h]); off != glm::vec3{0.f})
+                    {
+                        // (drawn on it there: recorded where the controller was, that was deep in it)
+                        reach[h] = glm::inverse(hands[h].rot) * off;
+                        hands[h].pos += off;
+                        eased = h;
                     }
                     continue;
                 }
@@ -386,9 +434,16 @@ glm::vec3 serverPlace(edict_t* ent, edict_t* player, bool grab)
             }
         }
         active.watch = {};
+        active.eased = eased;
+        if (eased >= 0)
+        {
+            active.easedFrom = reach[eased];
+            active.easedAt   = hands[eased].pos - hands[eased].rot * reach[eased] - geom::vec(player->v.origin);
+        }
         letGo.erase(num); // (in both hands again)
         return origin;
     }
+    easeReach(it->second, player, hands);
     Frame      object  = solve(it->second.pose, hands);
     const bool blocked = clear(num, {origin, fromAngles(ent->v.angles, brush)}, object);
     sampleGrips(it->second.pose, object, hands);
@@ -1216,6 +1271,10 @@ void keep(edict_t* ent, edict_t* player, int hand)
             const glm::vec3 nearer = far > 0.f ? axes * (glm::normalize(off) * -far) : glm::vec3{0.f};
             to                     = geom::vec(ent->v.origin) + nearer;
             grip::slacken(num, player, {back * (to - fieldVec(player, pos)), back * object}, p);
+            if (it->second.watch.byBody)
+            {
+                to = geom::vec(ent->v.origin); // (the body holds it there: not into it)
+            }
         }
         else if (part || refit || it->second.pose.wrist[hand].w < 0.99999f)
         {

@@ -476,7 +476,7 @@ QVR_TUNABLE(vr_grip_seat_turn, "30") // with it: degrees it may be turned as it 
 QVR_TUNABLE(vr_carry_grab_bias, "0") // cm: a hand takes a box, gib, backpack or armour if its fist (the palm and the curled fingers) is within this of the thing's drawn surface (negative: pressed that far into it; vr_held.cpp grabTouch)
 QVR_TUNABLE(vr_weapon_catch_window, "0.25") // s (the game's): a weapon in the air is caught by a grip closed up to this long before it reaches the fist (0.125 for one lying about), and the hand that tossed it may close again at once: it catches it once it comes back down (not within 0.05 s of letting go); 0: as a weapon lying about (QC wpnthrow_midair_catch)
 QVR_TUNABLE(vr_carry_two_hands_reach, "2") // with it: cm past Grab Distance Bias the other hand may be off the surface of what one hand holds and still take it (the hand that let go of it grips it again where it is: a fitted prop sits about 1 cm off the fist test; vr_carry2h.cpp reaches)
-QVR_TUNABLE(vr_carry_two_hands_drift, "8") // with it: cm each drawn hand may be off its controller to stay on its grip (hands pulled apart or pushed together)
+QVR_TUNABLE(vr_carry_two_hands_drift, "8") // with it: cm each hand may be off its grip (hands pulled apart or pushed together) before vr_carry_two_hands_detach counts; the drawn hands stay on their grips (0: on the controllers)
 QVR_TUNABLE(vr_armor_scale, "0.5") // with it: the armour's size (1: Quake's, a metre tall; next map)
 QVR_TUNABLE(vr_carry_nudge, "1") // how hard hands and guns push them
 QVR_TUNABLE(vr_pickup_float_grace_time, "0.4") // with it: how long (seconds from the hand reaching it) before a hand still pushing into it knocks it loose
