@@ -49,6 +49,8 @@ static uint32_t	  staged; // since the last submit of uploads
 static deferred_t *deferred;
 static int		   numdeferred, maxdeferred;
 
+static VkSemaphore shownwait, shownsignal; // of the next submit: the screen's image is ours, it is drawn (vk_submit_shown)
+
 static struct {
 	qvk_image images[32];
 	int		  count;
@@ -195,18 +197,24 @@ static VkCommandBuffer EndUploads (void)
 static void Submit (const VkCommandBuffer *cbs, int count, const char *what)
 {
 	VkCommandBufferSubmitInfo	list[QVK_STREAMS + 1];
-	const VkSemaphoreSubmitInfo signal = {
-		.sType = VK_STRUCTURE_TYPE_SEMAPHORE_SUBMIT_INFO, .semaphore = timeline, .value = submitted + 1, .stageMask = VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT};
+	const VkSemaphoreSubmitInfo wait = {
+		.sType = VK_STRUCTURE_TYPE_SEMAPHORE_SUBMIT_INFO, .semaphore = shownwait, .stageMask = VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT};
+	const VkSemaphoreSubmitInfo signals[2] = {
+		{.sType = VK_STRUCTURE_TYPE_SEMAPHORE_SUBMIT_INFO, .semaphore = timeline, .value = submitted + 1, .stageMask = VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT},
+		{.sType = VK_STRUCTURE_TYPE_SEMAPHORE_SUBMIT_INFO, .semaphore = shownsignal, .stageMask = VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT}};
 	const VkSubmitInfo2 info = {.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO_2,
+								.waitSemaphoreInfoCount = shownwait ? 1 : 0,
+								.pWaitSemaphoreInfos = &wait,
 								.commandBufferInfoCount = (uint32_t) count,
 								.pCommandBufferInfos = list,
-								.signalSemaphoreInfoCount = 1,
-								.pSignalSemaphoreInfos = &signal};
+								.signalSemaphoreInfoCount = shownsignal ? 2 : 1,
+								.pSignalSemaphoreInfos = signals};
 	int					i;
 	for (i = 0; i < count; i++)
 		list[i] = (VkCommandBufferSubmitInfo) {.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_SUBMIT_INFO, .commandBuffer = cbs[i]};
 	vk_crumb (what);
 	vk_queue_submit (&info);
+	shownwait = shownsignal = VK_NULL_HANDLE;
 	submitted++;
 	frames[current].value = submitted;
 }
@@ -402,6 +410,14 @@ void qvk_submit (qvk_stream upto)
 		if (streams[s].cb)
 			vk_error ("qvk_submit (%s): something is recorded in %s, which would run before what comes next", streamnames[upto], streamnames[s]);
 	SubmitAll (va ("submit %s of frame %u", streamnames[upto], (unsigned) framenumber));
+}
+
+void vk_submit_shown (VkSemaphore wait, VkSemaphore signal)
+{
+	ExpectClosed ("the window's present");
+	shownwait = wait;
+	shownsignal = signal;
+	SubmitAll (va ("the window's present in frame %u", (unsigned) framenumber));
 }
 
 static void OpenFrame (void)

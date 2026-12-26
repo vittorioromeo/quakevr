@@ -382,6 +382,12 @@ if (NOT QVR_DEDICATED)
 			add_dependencies(${t} qvr_shaderpack)
 		endforeach()
 	endif()
+	# The pipelines made at start, the list in the program (vr_shaderload.cpp): qvk_pipelines.h. Numbers: the compilers' strings are too short.
+	set(QVR_VK_LIST "${CMAKE_CURRENT_LIST_DIR}/../shaders/pipelines.txt")
+	set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${QVR_VK_LIST}")
+	file(READ "${QVR_VK_LIST}" text HEX)
+	string(REGEX REPLACE "(..)" "0x\\1," text "${text}")
+	file(CONFIGURE OUTPUT "${QVR_VK_SHADERS}/qvk_pipelines.h" CONTENT "static const char qvk_pipelines_txt[] = {${text}0};\n" @ONLY)
 	target_include_directories(ironwail PRIVATE "${QVR_VK_SHADERS}")
 endif()
 
