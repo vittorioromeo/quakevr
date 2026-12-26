@@ -255,6 +255,33 @@ static void Late (void)
 	FAULT (qvk_ptr (space), "a stale buffer or range", "the frame's GPU memory");
 }
 
+// An image of three that take turns (QVK_IN_TURNS): written again once the frames that read it are done, not before.
+static void Turns (void)
+{
+	qvk_block_forms_textures b = {0};
+	qvk_image				 one = Image ("one of three", QVK_RGBA16F, QVK_2D, 8, 1, 1, QVK_STORED | QVK_IN_TURNS);
+	int						 k, after;
+	for (after = 1; after <= VK_FRAMES; after++)
+	{
+		qvk_cmd *c = qvk_stream_cmd (QVK_BEFORE);
+		if (after == 1)
+			RIGHT (Dispatch (c, qvk_gpu_space (256), one));
+		c = Begin (QVK_VIEWS, QVK_STORE);
+		b.Flat_ = qvk_sample (one, QVK_LINEAR);
+		Textures (c, &b);
+		qvk_pass_end (c);
+		for (k = 0; k < after; k++)
+			qvk_frame_end ();
+		c = qvk_stream_cmd (QVK_BEFORE);
+		if (after < VK_FRAMES)
+			FAULT (Dispatch (c, qvk_gpu_space (256), one), va ("\"one of three\", which a draw %d frames ago read", after), "QVK_IN_TURNS");
+		else
+			RIGHT (Dispatch (c, qvk_gpu_space (256), one));
+	}
+	qvk_image_destroy (&one);
+	qvk_frame_end ();
+}
+
 // The same of a part of an image: another level or layer, and a place that nobody has filled yet, are nobody's business.
 static void Parts (void)
 {
@@ -510,6 +537,7 @@ void vk_selftest_checker (void)
 	vk_check (vk_checking, "the checker is off");
 	Sampling ();
 	Late ();
+	Turns ();
 	Parts ();
 	Whole ();
 	Runtime ();

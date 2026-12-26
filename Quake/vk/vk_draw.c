@@ -449,7 +449,8 @@ void qvk_draw (qvk_cmd *c, const qvk_draw_desc *d)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-// The images that it writes wait for whoever may still read them. Buffers don't, but for the vertices' work since the last
+// The images that it writes wait for whoever may still read them (but those that take turns, QVK_IN_TURNS: the frames that read
+// one are done). Buffers don't, but for the vertices' work since the last
 // dispatch: a pass's pixels that still read one would hold a tiler up, so who writes such a buffer each frame has three.
 VkPipelineStageFlags2 vk_dispatch_waits (const qvk_cmd *c, const qvk_dispatch_desc *d)
 {
@@ -462,7 +463,7 @@ VkPipelineStageFlags2 vk_dispatch_waits (const qvk_cmd *c, const qvk_dispatch_de
 		if (p->images >> (8 + d->images[k].slot) & 1)
 		{ // (all that may read it: nobody notes who samples through an index that was kept)
 			const vk_image_slot *slot = vk_image (d->images[k].image);
-			stages |= slot ? slot->readers : 0;
+			stages |= slot && !(slot->desc.use & QVK_IN_TURNS) ? slot->readers : 0;
 		}
 	return d->apart ? stages & ~VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT : stages;
 }

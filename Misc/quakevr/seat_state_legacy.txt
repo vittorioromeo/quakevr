@@ -176,11 +176,11 @@ Quake/gl_null.c|vertexarrays 1
 Quake/gl_null.c|write_staging 1
 Quake/gl_refrag.c|cl_efrags 1
 Quake/gl_refrag.c|r_emaxs 1
-Quake/gl_rlight.c|gl_lightclustertexture 1
+Quake/gl_rlight.c|light_grid_frame 1
+Quake/gl_rlight.c|light_grid_test 1
+Quake/gl_rlight.c|light_grids 1
 Quake/gl_rlight.c|lightcolor 1
 Quake/gl_rlight.c|r_lightbuffer 1
-Quake/gl_rlight.c|stereo_clusters_serial 1
-Quake/gl_rlight.c|stereo_numlights 1
 Quake/gl_rmain.c|bbox_edicts 1
 Quake/gl_rmain.c|cameras 1
 Quake/gl_rmain.c|cl_modtype_ofs 1
@@ -1788,7 +1788,7 @@ Quake/vr/vr_dlightmap.cpp|bands 1
 Quake/vr/vr_dlightmap.cpp|batching 1
 Quake/vr/vr_dlightmap.cpp|builtFrame 1
 Quake/vr/vr_dlightmap.cpp|dlHeight 1
-Quake/vr/vr_dlightmap.cpp|dlTexture 1
+Quake/vr/vr_dlightmap.cpp|dlImage 1
 Quake/vr/vr_dlightmap.cpp|dlWidth 1
 Quake/vr/vr_dlightmap.cpp|frameActive 1
 Quake/vr/vr_dlightmap.cpp|frameStamp 1

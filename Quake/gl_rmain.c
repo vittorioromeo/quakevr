@@ -864,6 +864,54 @@ void R_ViewFromRefdef (r_view_t *v)
 
 /*
 ===============
+R_EyeMatrices -- QVR
+
+An eye's projection and view matrix out of the whole, which is all that a view keeps.
+===============
+*/
+void R_EyeMatrices (const r_view_t *v, int eye, float proj[16], float view[16])
+{
+	const float *origin = v->origin[eye];
+	float inverse[16], axes[3][3];
+	int i;
+
+	if (eye == 0 && !memcmp (r_matviewproj, v->viewproj[0], sizeof (r_matviewproj))) // (as they were made: not a bit is lost)
+	{
+		memmove (proj, r_matproj, sizeof (r_matproj)); // (R_GlobalsFromView gives these very ones)
+		memmove (view, r_matview, sizeof (r_matview));
+		return;
+	}
+	if (eye == 0)
+		memcpy (axes, v->axes, sizeof (axes));
+	else
+	{
+		r_view_t one = {.eyes = 1};
+		memcpy (one.viewproj[0], v->viewproj[eye], sizeof (one.viewproj[0]));
+		VectorCopy (origin, one.origin[0]);
+		R_ViewFrustum (&one);
+		memcpy (axes, one.axes, sizeof (axes));
+	}
+
+	// The view matrix: forward, left, up. The projection is what is left of the whole without it.
+	memset (view, 0, 16 * sizeof (float));
+	memset (inverse, 0, sizeof (inverse));
+	for (i = 0; i < 3; i++)
+	{
+		inverse[0*4 + i] = view[i*4 + 0] = axes[0][i];
+		inverse[1*4 + i] = view[i*4 + 1] = -axes[1][i];
+		inverse[2*4 + i] = view[i*4 + 2] = axes[2][i];
+		inverse[3*4 + i] = origin[i];
+	}
+	view[3*4 + 0] = -DotProduct (axes[0], origin);
+	view[3*4 + 1] = DotProduct (axes[1], origin);
+	view[3*4 + 2] = -DotProduct (axes[2], origin);
+	view[3*4 + 3] = inverse[3*4 + 3] = 1.f;
+	memcpy (proj, v->viewproj[eye], 16 * sizeof (float));
+	MatrixMultiply (proj, inverse, use_simd);
+}
+
+/*
+===============
 R_GlobalsFromView -- QVR
 
 A view that wasn't made from r_refdef (through a gate), or was, before another one was set up: r_origin to r_matviewproj
@@ -872,9 +920,6 @@ out of the view itself, of the first eye when it has two.
 */
 static void R_GlobalsFromView (const r_view_t *v)
 {
-	float inverse[16];
-	int i;
-
 	VectorCopy (v->origin[0], r_refdef.vieworg);
 	VectorCopy (v->origin[0], r_origin);
 	VectorCopy (v->axes[0], vpn);
@@ -882,23 +927,8 @@ static void R_GlobalsFromView (const r_view_t *v)
 	VectorCopy (v->axes[2], vup);
 	R_SetupEye ();
 
-	// The view matrix: forward, left, up. The projection is what is left of the whole without it.
-	memset (r_matview, 0, sizeof (r_matview));
-	memset (inverse, 0, sizeof (inverse));
-	for (i = 0; i < 3; i++)
-	{
-		inverse[0*4 + i] = r_matview[i*4 + 0] = vpn[i];
-		inverse[1*4 + i] = r_matview[i*4 + 1] = -vright[i];
-		inverse[2*4 + i] = r_matview[i*4 + 2] = vup[i];
-		inverse[3*4 + i] = r_origin[i];
-	}
-	r_matview[3*4 + 0] = -DotProduct (vpn, r_origin);
-	r_matview[3*4 + 1] = DotProduct (vright, r_origin);
-	r_matview[3*4 + 2] = -DotProduct (vup, r_origin);
-	r_matview[3*4 + 3] = inverse[3*4 + 3] = 1.f;
+	R_EyeMatrices (v, 0, r_matproj, r_matview);
 	memcpy (r_matviewproj, v->viewproj[0], sizeof (r_matviewproj));
-	memcpy (r_matproj, r_matviewproj, sizeof (r_matproj));
-	MatrixMultiply (r_matproj, inverse, use_simd);
 }
 
 /*
@@ -945,7 +975,7 @@ void R_SetupView (r_view_t *v)
 
 	VR_RenderShadowMaps (); // QVR: vr/vr_lighting.cpp
 
-	VR_ProfileBeginGPU ("lights"); // QVR: profile (clustering)
+	VR_ProfileBegin ("lights"); // QVR: profile
 	R_PushDlights ();
 	VR_ProfileEnd (); // QVR
 	VR_ProfileBegin ("world lit cull"); // QVR: profile

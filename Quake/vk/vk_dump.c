@@ -7,7 +7,8 @@
 //   vr_dump_test [<folder>]                planted ones, dumped and compared
 //   vr_vk_memory [list]                    the memory in use after vk_trim: the same at the same map, or something leaks; each image and buffer
 //   vr_vk_samplers                         what the settings' samplers mean now: qvk_sampler_settings as applied
-// A '_' in a name stands for a blank too; "<name>:stencil"; "<name>#<n>" where several have the name.
+// A '_' in a name stands for a blank too; "<name>:stencil"; "<name>#<n>" where several have the name, "<name>#new" of these
+// the image that was used last (of three that take turns: the last frame's).
 #include "../q_stdinc.h"
 #include "../sys.h"
 #include "../common.h"
@@ -144,7 +145,7 @@ static bool Dump (bool image, const char *wanted, int level, const char *path)
 	uint32_t	at = 0;
 	size_t		size, written;
 	int			nth = -1, count = 0;
-	bool		stencil = false, found = false;
+	bool		stencil = false, found = false, newest = false;
 	byte	   *bytes;
 	FILE	   *f;
 	q_strlcpy (name, wanted, sizeof (name));
@@ -152,6 +153,11 @@ static bool Dump (bool image, const char *wanted, int level, const char *path)
 	if (p && p[1] >= '0' && p[1] <= '9')
 	{
 		nth = Q_atoi (p + 1);
+		*p = 0;
+	}
+	else if (image && p && !strcmp (p + 1, "new"))
+	{
+		newest = true;
 		*p = 0;
 	}
 	if (image && strlen (name) > strlen (suffix) && !strcmp (name + strlen (name) - strlen (suffix), suffix))
@@ -162,7 +168,7 @@ static bool Dump (bool image, const char *wanted, int level, const char *path)
 	while (Next (image, &at, &o))
 		if (IsNamed (o.name, name))
 		{
-			if (count++ == q_max (nth, 0))
+			if (count++ == q_max (nth, 0) || (newest && vk_image (o.i)->usedframe > vk_image (first.i)->usedframe))
 			{
 				first = o;
 				found = true;
@@ -173,7 +179,7 @@ static bool Dump (bool image, const char *wanted, int level, const char *path)
 		Con_Printf ("vr_dump: FAIL no %s \"%s\"%s\n", image ? "image" : "buffer", wanted, count ? va (" (%d with that name)", count) : "");
 		return false;
 	}
-	if (count > 1 && nth < 0)
+	if (count > 1 && nth < 0 && !newest)
 	{
 		Con_Printf ("vr_dump: %d with the name \"%s\", the first taken (\"%s#<n>\" names one):\n", count, wanted, wanted);
 		for (at = 0, count = 0; Next (image, &at, &o) && count < 8;)

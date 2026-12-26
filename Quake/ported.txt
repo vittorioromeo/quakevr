@@ -12,6 +12,7 @@ console.c
 gl_draw.c
 gl_mesh.c
 gl_model_view.c
+gl_rlight.c
 gl_rmain.c
 gl_rmisc.c
 gl_screen.c
@@ -34,6 +35,7 @@ vr/iw/gl_draw_menurecolor.c
 vr/iw/gl_draw_runtimepics.c
 vr/iw/gl_draw_texrect.c
 vr/iw/gl_mesh_pools.c
+vr/iw/gl_rlight_holdspoint.c
 vr/iw/gl_rmain_sceneviewport.c
 vr/iw/gl_screen_drawsbar.c
 vr/iw/gl_screen_nethud.c
@@ -54,6 +56,8 @@ vr/iw/menu_main.c
 vr/iw/r_brush_runtime.c
 vr/vr_bindsetup.cpp
 vr/vr_brush_draw.h
+vr/vr_dlightmap.cpp
+vr/vr_dlightmap.hpp
 vr/vr_engine_render.hpp
 vr/vr_eyecheck.cpp
 vr/vr_eyecheck.h

@@ -28,6 +28,12 @@ float R_LightmapVScale (void)
 	return lightmap_vheight > 0 && lightmap_height > 0 ? (float) lightmap_vheight / (float) lightmap_height : 1.f;
 }
 
+// Nothing is left for the frame: a piece is written where it is made or changed (R_RuntimeBrushUpload, R_LightPart), before any view.
+void VR_RuntimeBrushes_Frame (const r_view_t *views, int count)
+{
+	(void) views, (void) count;
+}
+
 // A page's part from its copy, before this frame's passes; the frames in flight have read the old texels by then. In a frame that
 // made the page taller its old rows arrive by a copy of their own, behind the frame's uploads (TexMgr_GrowLightmap), and would cover
 // what an upload wrote there: such a part goes in behind that copy.

@@ -63,7 +63,8 @@ typedef enum { QVK_FMT_NONE, QVK_RGBA8, QVK_RGBA8_SRGB, QVK_BGRA8, QVK_RGB10A2, 
     QVK_R32F, QVK_RG16F, QVK_RG32UI, QVK_RGBA16I, QVK_RGBA32UI, QVK_D16, QVK_D32F, QVK_D32F_S8, QVK_D24_S8, QVK_FMT_COUNT } qvk_format;
 typedef enum { QVK_2D, QVK_2D_ARRAY, QVK_CUBE, QVK_3D } qvk_kind;
 enum { QVK_DRAWN = 1, QVK_STORED = 2 /* imageStore */, QVK_TILE = 4 /* lives in the tile only, no memory on a tiler */, QVK_COPIED = 8 /* source or target of copies */,
-    QVK_IN_VERTEX = 16 /* vertex shaders sample it too: only then do its barriers hold them back */, QVK_TILE_READ = 32 /* a later step reads it in the tile (tile_reads) */, QVK_RATE = 64 /* a pass's `rate`: R8UI on the PC, RG8 on the Quest */ };
+    QVK_IN_VERTEX = 16 /* vertex shaders sample it too: only then do its barriers hold them back */, QVK_TILE_READ = 32 /* a later step reads it in the tile (tile_reads) */, QVK_RATE = 64 /* a pass's `rate`: R8UI on the PC, RG8 on the Quest */,
+    QVK_IN_TURNS = 128 /* its owner has three, a frame each in turns: a dispatch that writes it waits for no pixels of the frames before (a tiler would stand still) */ };
 typedef uint16_t qvk_sampler;                                  // a sum of these; clamped to the edge without REPEAT or BORDER0. One sampler of each sum in use (64 places)
 enum { QVK_NEAREST = 0, QVK_LINEAR = 1, QVK_MIP_NEAREST = 2, QVK_MIP_LINEAR = 4 /* neither: level 0 alone */, QVK_REPEAT = 8, QVK_BORDER0 = 16, QVK_SHADOW = 32 /* compares, GREATER_OR_EQUAL */,
     QVK_ANISO8 = 64, QVK_ANISO16 = 128, QVK_BY_MODE = 256 /* gl_texturemode's filters; without QVK_MIP_*: its magnification alone */, QVK_TUNED = 512 /* the settings' anisotropy, LOD bias */,
@@ -670,7 +671,7 @@ Without eyes (menus before a map, console, loading) the canvas goes to the runti
   and the light clusters' InputUBO, today at number 1 as well, becomes that program's `QVR_BLOCK` (B5).
 - Per-frame data is written into the ring by `qvk_upload`, the cull's commands into `qvk_gpu_space`.
 - **The world's indices are one kept buffer**: the static ones and the runtime brushes' first, then a region a view that its cull fills, `first` counted from the buffer's start. A multi-draw has one index buffer, and today's buckets mix culled world faces with
-  brush models' static ones (r_world.c:655): so they stay one multi-draw. The regions are used again by the next frame (its cull waits for the last frame's vertex work, not its pixels); the light grids, read by pixels, are three sets.
+  brush models' static ones (r_world.c:655): so they stay one multi-draw. The regions are used again by the next frame (its cull waits for the last frame's vertex work, not its pixels); the light grids, read by pixels, are three sets (images of `QVK_IN_TURNS`: the core has a dispatch wait for whoever still reads the image that it writes, but not for these).
 - Kept buffers written in place today (runtime brushes, masks, dents, palettes) use `qvk_buffer_write` when changed before drawing, else a ring slice. Many small writes are joined first (the lightmap pages' `R_LightPagesHold`): the frame's first upload costs the CPU about 15 us, each further one about 1 us with its 8 KB [r].
 
 ## 5. Shaders and pipelines

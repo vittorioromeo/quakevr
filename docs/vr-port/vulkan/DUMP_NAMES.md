@@ -13,7 +13,7 @@ vr_dump_test [<folder>]                  images and a buffer planted with known 
 ```
 
 - `_` in the name also stands for a blank: `vr_dump image shadow_atlas 0 f.bin`, or `"shadow atlas"`.
-- Several with one name: `<name>#0`, `#1` ..., in the order of the list (the order they were made in, as a rule). Without a number the first is taken, and the console says so.
+- Several with one name: `<name>#0`, `#1` ..., in the order of the list (the order they were made in, as a rule). Without a number the first is taken, and the console says so. On Vulkan `<name>#new` is the image of them that was used last: the last frame's of three that take turns (`light clusters`).
 - `<name>:stencil`: a depth and stencil image's stencil. Without it, its depth.
 - A failure is a line `vr_dump: FAIL ...`; success a line with the size, the format and the hash.
 
@@ -67,10 +67,10 @@ Formats and sizes are those of `vr_dump list` in 16 golden scenes on the PC (two
 | `taa motion` | motion vectors and depth (RGBA16F when only SpaceWarp needs them) | RGBA32F | w x h | vr_temporal.cpp |
 | `taa reactive mask`, `taa debug view` | where history counts less; the debug picture | R8; RGBA16F | w x h | vr_temporal.cpp |
 | `vr shading rates L` †, `R` †, `(two layers)` † | foveation on the PC: a rate a tile | R8UI | w/16 x h/16 | vr_foveated.cpp |
-| `light clusters`, `light clusters (right eye)` | which lights reach a cell of the view: written by a compute shader | RG32UI | 32x16x32 | gl_rlight.c, vr_stereo_single.cpp |
+| `light clusters`, `light clusters (right eye)` | which lights reach a cell of the view: written by a compute shader. The reference's first one holds the last view drawn, the right eye's is there with `vr_stereo_single 1`; on Vulkan each view of a frame has its own, `light clusters, view 2` the second one's, and one of two eyes the right eye's cells behind the left's (64 deep) | RG32UI | 32x16x32 | gl_rlight.c, vr_stereo_single.cpp |
 | `shadow atlas`, `shadow static atlas` | the lights' shadow maps; those that don't change. `shadow atlas placeholder`: 1x1, when there are none | D32F | 8192 x 5120, 6144 x 4096: as many tiles as there are lights | vr_lighting.cpp |
 | `lightmap`, `luxmap` | the world's light and its directions, pages side by side | RGBA8 | 3840 x 768 in e1m1 | r_brush.c |
-| `dynamic lightmap` † | the lights' share, by a compute shader (the Quest) | R11G11B10F or RGBA16F | the lightmap's | vr_dlightmap.cpp |
+| `dynamic lightmap` † | the dynamic lights on the world's faces, added up on the CPU and uploaded (the Quest's form, or `vr_gl_pc_forms 4`) | RGB10_A2 | the lightmap's | vr_dlightmap.cpp |
 | `palette lut` | the nearest palette colour of every colour (retro) | R8UI | 128x128x128 | gl_texmgr.c |
 | `vr grade <name>` | a colour grade | RGBA8 | 32 x 32 x 32 | vr_tonemap.cpp |
 | `decal atlas` | decals drawn into slots | RGBA8, 12 levels | 2048 x 1280 | vr_decals.cpp |
