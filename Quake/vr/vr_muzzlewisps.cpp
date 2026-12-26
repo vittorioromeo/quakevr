@@ -44,6 +44,7 @@ namespace qvr::muzzlewisps
 namespace
 {
 
+constexpr int   kSubdivisions = 3;
 constexpr int   kMaxNodes     = 128;        // points a barrel's trail keeps (the oldest let go first)
 constexpr float kEmitInterval = 1.f / 30.f; // seconds between the points let go at the muzzle
 constexpr float kEmitDistance = 2.5f;       // ... or units the muzzle moved
@@ -411,7 +412,7 @@ int build(HandWisps& h, Strand& s, int barrel, const ribbons::View& view, za::Ve
         // NOLINTNEXTLINE(clang-analyzer-core.CallAndMessage): analyzer: a [&] capture/reference seen as unset
         if (points.size() >= 2)
         {
-            drawn += ribbons::append(out, view, {points.data(), points.size()}, 3);
+            drawn += ribbons::append(out, view, {points.data(), points.size()}, kSubdivisions);
         }
         points.clear();
     };
@@ -746,6 +747,9 @@ void drawTranslucent()
     QVR_GPU_PROFILE("muzzle wisps");
     za::Vector<gfx::Vertex>& out = muzzlewispsScratch.triangles;
     out.clear();
+    // One full strand plus the muzzle point, two triangles per subdivision.
+    muzzlewispsScratch.points.reserve(kMaxNodes + 1);
+    out.reserve(kMaxNodes * kSubdivisions * 6);
     ribbons::View view = ribbons::sceneView(za::clamp(vr_gunfx_wisp_pixels.value, 0.5f, 8.f));
     // Faded out only this near the eye (vr_gunfx_wisp_near; the ribbons' own 6 units, about 18 cm, hid the smoke of a
     // gun held at the mouth, where you blow on it: his message, 2026-11-08).

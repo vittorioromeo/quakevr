@@ -3563,6 +3563,7 @@ void prepare()
         // Start with room for a short fight. Larger grids still grow with the number of cells in use.
         const za::SizeT marks = za::min<za::SizeT>(decals.capacity(), 64);
         const za::SizeT buckets = 2 * marks * slotBuckets;
+        holes.reserve(128); // Bullet sprites stay in the entity list independently of the decal ring.
         worldDecals.reserve(marks);
         worldMarkListed.reserve(marks);
         bakedNow.reserve(marks);
