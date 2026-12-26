@@ -92,7 +92,8 @@ inline constexpr const char* prefNames[] = {
     "vr_cellcord_laser",
     "vr_cellcord_hammer",
     "vr_cellcord_superaxe",
-    "vr_cellcord_lance"};
+    "vr_cellcord_lance",
+    "vr_death_view"};
 constexpr int prefCount = static_cast<int>(sizeof(prefNames) / sizeof(prefNames[0]));
 // A preference's place in prefNames by name, at compile time (-1: none).
 [[nodiscard]] constexpr int prefIndex(const char* name)

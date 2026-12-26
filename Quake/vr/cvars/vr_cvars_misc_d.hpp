@@ -4,6 +4,7 @@
 #pragma once
 
 #include "cvar_type.h"
+#include "vr_prefcvar.hpp"
 
 namespace qvr
 {
@@ -25,7 +26,7 @@ extern cvar_t vr_dynres_log;
 extern cvar_t vr_dynres_test_load;
 extern cvar_t vr_deadzone;
 extern cvar_t vr_deadzone_outer;
-extern cvar_t vr_death_view;
+extern PrefCvar vr_death_view;
 extern cvar_t vr_death_view_vomit;
 extern cvar_t vr_death_view_turn;
 extern cvar_t vr_dead_hide_gear;
