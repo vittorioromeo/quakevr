@@ -84,11 +84,13 @@ under them, its direction, the ambient cube, glows, rim and reflections) is work
 void R_DrawAliasModelsDepth (entity_t **ents, int count)
 {
 	int i;
+	R_AliasPassBegin ();
 	aliasdepth = true;
 	for (i = 0; i < count; i++)
 		R_ALIAS_STEP ("alias shadow model", R_DrawAliasModel_Real (ents[i], ALIAS_DEPTH)); // QVR: (vr_tracy_render_detail)
 	R_FlushAliasInstances (false);
 	aliasdepth = false;
+	R_AliasPassEnd ();
 }
 
 /*
@@ -98,12 +100,13 @@ R_DrawAliasModelsDepthLayered -- QVR
 The shadow maps' casters drawn once into all of a light's faces they reach (vr/vr_lighting.cpp, vr_shadow_layered):
 casters[i].bits the faces of casters[i].e (bit f: face f, drawn into viewport f through faceviewproj[f], 16 floats each; the
 caller has culled them by face), their lerp, transforms and bones set up once instead of once per face. Needs
-glprogs.alias_depth_layered (gl_viewport_layer_able) and opaque skins (not MF_HOLEY: those keep their fragment shader).
+qvk_device ()->viewport_index and opaque skins (not MF_HOLEY: those keep their fragment shader).
 =================
 */
 void R_DrawAliasModelsDepthLayered (const alias_caster_t *casters, int count, const float *faceviewproj)
 {
 	int i;
+	R_AliasPassBegin ();
 	memcpy (aliasfacebuf.viewproj, faceviewproj, sizeof (aliasfacebuf.viewproj));
 	aliasdepth = true;
 	for (i = 0; i < count; i++)
@@ -114,4 +117,5 @@ void R_DrawAliasModelsDepthLayered (const alias_caster_t *casters, int count, co
 	R_FlushAliasInstances (false);
 	aliasfaces = NULL;
 	aliasdepth = false;
+	R_AliasPassEnd ();
 }

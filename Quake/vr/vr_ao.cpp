@@ -37,6 +37,7 @@
 #include "modelgen.h"
 #include "gl_model.h"
 #include "glquake.h"
+#include "r_passes.h"
 #include "host.h"
 #include "SDL_stdinc.h"
 #include "vr_agarmor.hpp"
@@ -952,18 +953,13 @@ void build(AoSeat& as)
 // Single-pass stereo's multiview pass (vr_stereo_single.cpp): both eyes' tiles OR'd (each view reads them at its own
 // pixels: an occluder is in a tile if either eye sees it there).
 void binTiles(AoSeat& as, const float* m);
-void binTiles(AoSeat& as)
+void binTiles(AoSeat& as, const r_view_t& v)
 {
     ZA_MEMSET(as.block.tiles, 0, sizeof(as.block.tiles));
     ZA_MEMSET(as.block.slices, 0, sizeof(as.block.slices));
-    binTiles(as, r_matviewproj);
-    if (VR_StereoSinglePhase() == 1)
+    for (int eye = 0; eye < v.eyes; eye++)
     {
-        float proj[16], view[16], viewProj[16];
-        VR_StereoSingleEyeMatrices(1, proj, view);
-        ZA_MEMCPY(viewProj, proj, sizeof(viewProj));
-        MatrixMultiply(viewProj, view, use_simd);
-        binTiles(as, viewProj);
+        binTiles(as, v.viewproj[eye]);
     }
 }
 
@@ -2425,18 +2421,21 @@ void ao::upload()
         QVR_PROFILE("ao occluders");
         build(as);
     }
+}
+
+// The view's own block (R_Alias_Gather; the world's shader reads it too): the occluders, by its eyes' light tiles.
+extern "C" qvk_range VR_AoBlock(const r_view_t* v)
+{
+    AoSeat& as = aoSeat();
     if (as.chosen.empty())
     {
         as.block.params[0] = 0.f;
     }
     else
     {
-        binTiles(as);
+        binTiles(as, *v);
     }
-    GLuint  buf;
-    GLbyte* ofs;
-    GL_Upload(GL_UNIFORM_BUFFER, &as.block, sizeof(as.block), &buf, &ofs);
-    GL_BindBufferRange(GL_UNIFORM_BUFFER, 2, buf, reinterpret_cast<GLintptr>(ofs), static_cast<GLsizeiptr>(sizeof(as.block)));
+    return qvk_upload(&as.block, sizeof(as.block));
 }
 
 int ao::bakeVersion()

@@ -41,7 +41,7 @@ struct SmoothModel
     int   rebuiltVerts{0}, rebuildFaded{0};
     float rebuildMedian{0.f}, rebuildP90{0.f}, rebuildMost{0.f};
     bool  rebuildOk{false};
-    bool  restUploaded{false}; // `rest` is in the model's restBuffers buffer (VR_AnimSmoothBind)
+    bool  restUploaded{false}; // `rest` is in the model's restBuffers buffer (VR_AnimSmoothBuffers)
     bool  armSkin{false}; // its rest data has arm skin rows (vr_agarms): each instance's kicks then carry its arm rows
     bool  legSkin{false}; // ... and leg skin rows (vr_aglegs): its leg rows after the arm rows
     za::Vector<int> vboOfVert; // per .mdl vertex: its first VBO vertex (its rest rows), -1 none (drawnPoints'; made when first read)

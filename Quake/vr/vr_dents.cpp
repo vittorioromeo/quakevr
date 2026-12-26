@@ -134,12 +134,12 @@ struct DentsState
 };
 mem::Cache<DentsState> dentsState{"flesh dents", mem::MapChange | mem::GameDirChange | mem::ModelReload};
 
-GLuint  buffer    = 0;                     // the rows (SSBO 12), maxBodies blocks
-float   seenDepth = -1.f, seenSize = -1.f; // the scales the rows were written with
-za::U32 rng           = 0x2545f491u;
-int     writesTotal   = 0;   // bodies' rows written (the info)
-double  strikeSeconds = 0.0; // time spent placing dents (the info)
-int     strikes       = 0;
+qvk_buffer buffer{};                          // the rows (storage 12), maxBodies blocks
+float      seenDepth = -1.f, seenSize = -1.f; // the scales the rows were written with
+za::U32    rng           = 0x2545f491u;
+int        writesTotal   = 0;   // bodies' rows written (the info)
+double     strikeSeconds = 0.0; // time spent placing dents (the info)
+int        strikes       = 0;
 
 [[nodiscard]] const qmodel_t* sourceOf(const entity_t* e)
 {
@@ -604,11 +604,10 @@ void writeRows(const Body& b, float depthScale, float sizeScale)
     {
         return;
     }
-    GL_BindBuffer(GL_SHADER_STORAGE_BUFFER, buffer);
-    GL_BufferSubDataFunc(GL_SHADER_STORAGE_BUFFER,
-                         static_cast<GLintptr>(b.slot) * rowsPerBody * static_cast<GLintptr>(sizeof(glm::vec4)),
-                         static_cast<GLsizeiptr>((1 + b.count * rowsPerDent) * static_cast<int>(sizeof(glm::vec4))),
-                         rows);
+    qvk_buffer_write(buffer,
+                     static_cast<uint32_t>(b.slot * rowsPerBody * static_cast<int>(sizeof(glm::vec4))),
+                     rows,
+                     static_cast<uint32_t>((1 + b.count * rowsPerDent) * static_cast<int>(sizeof(glm::vec4))));
     writesTotal++;
 }
 
@@ -880,28 +879,25 @@ extern "C" void VR_AliasDent(const entity_t* e, const void* aliashdr, float dent
     scale[3]        = hdr->scale_origin[2];
 }
 
-// R_FlushAliasInstances, R_PaintAliasWounds: the dents' rows bound for the alias shaders (SSBO 12), the changed ones
+// R_FlushAliasInstances, R_PaintAliasWounds: the dents' rows for the alias shaders (storage 12), the changed ones
 // written first.
-extern "C" void VR_DentBind(void)
+extern "C" qvk_range VR_DentRows(void)
 {
-    if (!dents::buffer)
+    if (!dents::buffer.id)
     {
-        dents::buffer = GL_CreateBuffer(GL_SHADER_STORAGE_BUFFER,
-                                        GL_DYNAMIC_DRAW,
-                                        "vr flesh dents",
-                                        sizeof(glm::vec4) * (dents::rowsPerBody * dents::maxBodies + dents::fleshRows),
-                                        nullptr);
+        dents::buffer = qvk_buffer_create("vr flesh dents",
+                                          sizeof(glm::vec4) * (dents::rowsPerBody * dents::maxBodies + dents::fleshRows),
+                                          nullptr);
     }
     for (auto& [m, f] : dents::dentsState.flesh) // a model's flesh table, before the first body's rows that read it
     {
         if (f.row >= 0 && !f.written)
         {
-            GL_BindBuffer(GL_SHADER_STORAGE_BUFFER, dents::buffer);
-            GL_BufferSubDataFunc(GL_SHADER_STORAGE_BUFFER,
-                                 static_cast<GLintptr>(dents::rowsPerBody * dents::maxBodies + f.row) *
-                                     static_cast<GLintptr>(sizeof(glm::vec4)),
-                                 static_cast<GLsizeiptr>(f.drawn.size() * sizeof(float)),
-                                 f.drawn.data());
+            qvk_buffer_write(dents::buffer,
+                             static_cast<uint32_t>(
+                                 (dents::rowsPerBody * dents::maxBodies + f.row) * static_cast<int>(sizeof(glm::vec4))),
+                             f.drawn.data(),
+                             static_cast<uint32_t>(f.drawn.size() * sizeof(float)));
             f.written = true;
         }
     }
@@ -917,10 +913,5 @@ extern "C" void VR_DentBind(void)
             b.dirty = false;
         }
     }
-    GL_BindBufferRange(GL_SHADER_STORAGE_BUFFER,
-                       12,
-                       dents::buffer,
-                       0,
-                       static_cast<GLsizeiptr>(
-                           sizeof(glm::vec4) * (dents::rowsPerBody * dents::maxBodies + dents::fleshRows)));
+    return qvk_all(dents::buffer);
 }

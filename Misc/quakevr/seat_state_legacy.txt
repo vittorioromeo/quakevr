@@ -830,6 +830,9 @@ Quake/vr/iw/r_alias_caches.c|aliasinstfaces 1
 Quake/vr/iw/r_alias_caches.c|aliasinstflat 1
 Quake/vr/iw/r_alias_caches.c|aliasinstperpixel 1
 Quake/vr/iw/r_alias_caches.c|aliaslightflat 1
+Quake/vr/iw/r_alias_forms.c|@cl 1
+Quake/vr/iw/r_alias_hooks.c|@cl 1
+Quake/vr/iw/r_alias_meshpool.c|@cl_entities 1
 Quake/vr/iw/r_alias_posedbox.c|aliasboneboxes 1
 Quake/vr/iw/r_alias_posedbox.c|aliasboneboxnext 1
 Quake/vr/iw/r_brush_runtime.c|@cl 5
@@ -4555,6 +4558,15 @@ reviewed:Quake/vr/iw/r_alias_posedbox.c|aliasboneboxgen 1
 reviewed:Quake/vr/iw/r_alias_posedbox.c|aliasposedkept 1
 reviewed:Quake/vr/iw/r_alias_posedbox.c|aliasposedstats 1
 reviewed:Quake/vr/iw/r_alias_sortdepth.c|aliassortbins 1
+reviewed:Quake/vr/iw/r_alias_eyestest.c|aliaseyestest 1
+reviewed:Quake/vr/iw/r_alias_forms.c|aliaslite 1
+reviewed:Quake/vr/iw/r_alias_forms.c|aliasoitpass 1
+reviewed:Quake/vr/iw/r_alias_forms.c|aliasshadowclip 1
+reviewed:Quake/vr/iw/r_alias_forms.c|aliasshadowclipped 1
+reviewed:Quake/vr/iw/r_alias_forms.c|aliasview 1
+reviewed:Quake/vr/iw/r_alias_forms.c|aliaszrange 1
+reviewed:Quake/vr/iw/r_alias_hooks.c|aliasfirst 1
+reviewed:Quake/vr/iw/r_alias_hooks.c|aliasrest 1
 reviewed:Quake/vr/iw/r_alias_sortdepth.c|aliassortbusy 1
 reviewed:Quake/vr/iw/r_alias_sortdepth.c|aliassorted 1
 reviewed:Quake/vr/iw/r_brush_runtime.c|brush_lightmap_part 1

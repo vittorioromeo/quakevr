@@ -161,7 +161,7 @@ MaskSet maskSet;
 za::Vector<Skin> skins; // the masks known: read from the masks' file, or made for a drawn skin
 
 // seat-shared: the GPU's copy of the masks
-GLuint buffer = 0;
+qvk_buffer buffer{};
 // seat-shared: with buffer
 int bufferUsed = 0;
 // seat-shared: scratch text
@@ -742,18 +742,12 @@ void build(Skin& s, za::Vector<za::U32>& words)
         return -1;
     }
     const int words = (s.w * s.h + 15) / 16;
-    if (!buffer)
-    {
-        buffer = GL_CreateBuffer(GL_SHADER_STORAGE_BUFFER,
-                                 GL_DYNAMIC_DRAW,
-                                 "vr humlook masks",
-                                 sizeof(za::U32) * bufferWords,
-                                 nullptr);
-    }
     if (s.first < 0)
     {
-        if (bufferUsed + words > bufferWords) // (full: from the start again, the others written again when next drawn)
+        if (bufferUsed + words >
+            bufferWords) // (full: another buffer, the others written again when next drawn: what this frame has drawn reads the old one)
         {
+            qvk_buffer_destroy(&buffer);
             bufferUsed = 0;
             for (Skin& other : skins)
             {
@@ -764,15 +758,18 @@ void build(Skin& s, za::Vector<za::U32>& words)
         bufferUsed += words;
         s.dirty = true;
     }
+    if (!buffer.id)
+    {
+        buffer = qvk_buffer_create("vr humlook masks", sizeof(za::U32) * bufferWords, nullptr);
+    }
     if (s.dirty)
     {
         za::Vector<za::U32> bits;
         build(s, bits);
-        GL_BindBuffer(GL_SHADER_STORAGE_BUFFER, buffer);
-        GL_BufferSubDataFunc(GL_SHADER_STORAGE_BUFFER,
-                             static_cast<GLintptr>(s.first) * static_cast<GLintptr>(sizeof(za::U32)),
-                             static_cast<GLsizeiptr>(words) * static_cast<GLsizeiptr>(sizeof(za::U32)),
-                             bits.data());
+        qvk_buffer_write(buffer,
+                         static_cast<uint32_t>(s.first) * sizeof(za::U32),
+                         bits.data(),
+                         static_cast<uint32_t>(words) * sizeof(za::U32));
         s.dirty = false;
     }
     return s.first;
@@ -2245,14 +2242,8 @@ void testFrame()
 
 } // namespace qvr::humlook
 
-extern "C" void VR_HumlookBind(void)
+extern "C" qvk_range VR_HumlookWords(void)
 {
-    if (qvr::humlook::buffer && VR_GLFeatureOn(QVR_GLFEAT_HUMMASK)) // (off: the driver's storage limits, vr_gllimits.cpp)
-    {
-        GL_BindBufferRange(GL_SHADER_STORAGE_BUFFER,
-                           QVR_SSBO_BINDING_HUMMASK,
-                           qvr::humlook::buffer,
-                           0,
-                           sizeof(za::U32) * qvr::humlook::bufferWords);
-    }
+    // (what is used so far: the masks of the models drawn next are written behind it)
+    return {qvr::humlook::buffer, 0, static_cast<uint32_t>(qvr::humlook::bufferUsed * static_cast<int>(sizeof(za::U32)))};
 }

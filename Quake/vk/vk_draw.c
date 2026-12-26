@@ -86,6 +86,14 @@ static const void *Filled (const vk_program *p, const void *block, uint32_t tmp[
 
 static bool SameRange (const qvk_range *a, const qvk_range *b) { return a->buf.id == b->buf.id && a->ofs == b->ofs && a->size == b->size; }
 
+// A written buffer that nothing is given for: the layer takes the empty one for a place that two draws race for, though none
+// writes it. While it looks, each draw has a place of its own.
+static qvk_range WrittenRange (const vk_program *p, uint32_t slot, qvk_range r)
+{
+	static const uint32_t none[4];
+	return r.size || !vk_validating || !(p->written >> slot & 1) ? r : qvk_upload (none, sizeof (none));
+}
+
 static void GiveStorage (qvk_cmd *c, const vk_program *p, const qvk_bind *binds, uint32_t numbinds)
 {
 	uint32_t left = p->storage, k;
@@ -93,11 +101,11 @@ static void GiveStorage (qvk_cmd *c, const vk_program *p, const qvk_bind *binds,
 		if (left >> binds[k].slot & 1) // (another isn't the program's: the checker's matter)
 		{
 			left &= ~(1u << binds[k].slot);
-			vk_give_buffer (c, binds[k].slot, binds[k].r);
+			vk_give_buffer (c, binds[k].slot, WrittenRange (p, binds[k].slot, binds[k].r));
 		}
 	for (k = 0; left; k++, left >>= 1) // nobody named these: the empty buffer
 		if (left & 1)
-			vk_give_buffer (c, k, (qvk_range) {{0}, 0, 0});
+			vk_give_buffer (c, k, WrittenRange (p, k, (qvk_range) {{0}, 0, 0}));
 }
 
 static void GiveBlock (qvk_cmd *c, vk_bound *b, const vk_program *p, const vk_program_more *m, uint16_t program, const void *block, VkPipelineBindPoint point)

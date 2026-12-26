@@ -562,7 +562,7 @@ void ensure(qmodel_t* model, aliashdr_t* hdr)
     }
     ZA_MEMCPY(posesOf(hdr), m->cancelled.data(), poseBytes(hdr));
     hdr->dequantready = 0;
-    if (model->meshvbo)
+    if (model->meshvbo.id)
     {
         GLMesh_LoadVertexBuffer(model, hdr);
     }

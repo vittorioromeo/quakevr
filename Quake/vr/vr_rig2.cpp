@@ -1046,7 +1046,7 @@ bool makeSkinnedModel(qmodel_t* mod)
     hdr->vertexes     = reinterpret_cast<byte*>(verts) - reinterpret_cast<byte*>(hdr);
     hdr->indexes      = reinterpret_cast<byte*>(indexes) - reinterpret_cast<byte*>(hdr);
 
-    if (mod->meshvbo)
+    if (mod->meshvbo.id)
     {
         GLMesh_DeleteVertexBuffer(mod);
     }

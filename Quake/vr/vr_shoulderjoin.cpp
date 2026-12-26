@@ -637,7 +637,7 @@ bool build(qmodel_t* mod, const Info& info, const aliashdr_t* kh)
     hdr->boneposedata = reinterpret_cast<byte*>(poses) - reinterpret_cast<byte*>(hdr);
     hdr->vertexes     = reinterpret_cast<byte*>(verts) - reinterpret_cast<byte*>(hdr);
     hdr->indexes      = reinterpret_cast<byte*>(indexes) - reinterpret_cast<byte*>(hdr);
-    if (mod->meshvbo)
+    if (mod->meshvbo.id)
     {
         GLMesh_DeleteVertexBuffer(mod);
     }
