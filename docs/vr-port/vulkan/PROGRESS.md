@@ -23,3 +23,6 @@ One line a landed piece, newest last, written by `Misc/quakevr/vulkan/vk_land.sh
 | 12-26 10:23 | C2 | 11461edb05 | The window shows our image through a swapchain; screenshots, loading panel, resize, minimise, vsync and a lost surface work without a validation error on the PC |
 | 12-26 10:43 | C5 | f256bf5ab6 | The 2D draws on Vulkan: console, menus, text, canvases, status bar, equal to OpenGL's within the limits; canvas_check.py and flat_menuclip catch planted faults |
 | 12-26 10:58 | D0 | 563927f729 | The world's buffers and lightmap pages are Vulkan's, byte for byte the reference's; brushes grow in place; the CPU cost of small writes is still B6's |
+
+**Joined, not landed (2026-12-26 13:03, 9a096ba9ec):** D1, D2, D3, E1, E2, E4, E5, E10, B6, C6, F7 and G5 were stopped in the middle of their work and merged as they were. None has been reviewed to its end and mended; they get their line above when
+`vk_land.sh` lands them. What each still needs: [HANDOFF.md](HANDOFF.md).

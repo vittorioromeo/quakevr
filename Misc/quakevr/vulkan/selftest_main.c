@@ -10,6 +10,7 @@
 #include "cmd.h"
 #include "console.h"
 #include "platform.h"
+#include "vr/vr_profile.h"
 #include "vk/vk_selftest.h"
 #include "SDL.h"
 #include "SDL_vulkan.h"
@@ -98,6 +99,7 @@ unsigned VR_DescribeCallers (char *out, int outSize, int skip, int depth)
 }
 
 int VR_HeadsetUp (void) { return 0; } // (vr_main.cpp's)
+vr_profcounts_t vr_profcounts;		   // (vr_profile.cpp's: the draws counted)
 
 int Q_atoi (const char *str) { return atoi (str); }
 
@@ -290,6 +292,7 @@ void SDL_MinimizeWindow (SDL_Window *window) { (void) window; }
 void SDL_RestoreWindow (SDL_Window *window) { (void) window; }
 Uint32 SDL_GetWindowFlags (SDL_Window *window) { return window ? 0 : 0; }
 const char *SDL_GetError (void) { return "no SDL here"; }
+const char *SDL_GetCurrentVideoDriver (void) { return "none"; }
 
 #ifdef QVR_REPLAY
 int VK_Replay (void); // replay/replay.c

@@ -22,8 +22,8 @@ The author's word, 2026-12-25. Workers follow these; a design may not reopen the
    `F:/QuakeVRDev/vulkan-validation-android/1.4.370.0`. Neither ships with the game.
 
 Standing rules that bind this work too: nothing is downloaded or installed without the author's word; `next` is merged into
-`agent/vulkan` regularly; a performance change stays only if it measures faster. `land.sh` pushes `next`; `agent/vulkan` and its pieces
-stay on this PC.
+`agent/vulkan` regularly; a performance change stays only if it measures faster. `land.sh` pushes `next`. Since 2026-12-26 `agent/vulkan` is on
+GitHub too, so that the work can't be lost (the author's word that day); the repository is public.
 
 ## Chosen by the coordinator, open to the author's word
 
