@@ -138,3 +138,25 @@ build exposed four additional pipeline forms on the headset.
 The flat hit marker check now uses the same server and particle seeds on both
 renderers. Random recoil previously shifted unrelated pixels under the ring.
 Both renderers found 407 marker pixels on the right with the fixed seeds.
+
+## Models, timing, and dynamic resolution
+
+- Validate the models with `python Misc/quakevr/vulkan/models_check.py --lane 41 --pool`.
+  The joined build passed all 32 checks. Its 1,216 mesh parts (15,551,710 bytes) match
+  the reference. The 3D preparation test compares the worker output with the main thread.
+  The alias scope no longer charges nested timers or counts each draw twice.
+- Build both local Android benchmarks with game tests. The ordinary distribution build
+  omits the commands that populate the two combat scenes. Apply the same isolated
+  test fix 999de92449 to the OpenGL benchmark. It waits for the real model before
+  starting its AI. Without a monster command, ad_magna reached the same server state
+  at 7.728 s (3,957 edicts, 3,947 in use). Never distribute a benchmark package.
+- The mock controller now reduces the eye dimensions under load and restores full size
+  after unloading. All 14 motion target attachments and the four harness checks passed.
+  The subtests for flat scaling, scene captures, temporal particles and the underwater
+  discharge were also re-enabled.
+- The Windows profiler assigns 98.6% of active GPU time in the flat scene and 99.3%
+  in the mock scene. The sums exclude time waiting for the swapchain and queue idle.
+  Use `gpu_idle_ms` and `gpu_wait_ms` to see waits separately. The mobile profile
+  avoids extra timestamps outside render passes to keep rendering in tiles.
+  The memory check matched 1,532 and 1,533 resources on desktop, 1,621 and 1,620
+  on the mobile profile. Both profiles passed planted loss and version errors.

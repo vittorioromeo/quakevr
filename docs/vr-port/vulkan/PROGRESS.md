@@ -56,3 +56,9 @@ This table tracks local commits and the verification still open for each. See [t
 | F5 | 3cbbbb6649 | Visor, crosshairs, guest seats and overlays. Both profiles passed 35 eye checks. |
 | F4 | bfc5fab619 | Wound and blood masks. All 98 checks pass including the mobile profile under synchronization validation. |
 | G4 | 1ce177fd36 | Native DLSS, HUD and frame generation. All 9 scenarios, 17 surface tests, 152 upscaling and 60 hot-plug checks passed. |
+| E1 | e3bc3c127a | Particle uploads, stereo culling and half-resolution blends. Both profiles passed 38 reference pictures. |
+| D1 | 3faa55700f | World, lit and brush draws. All 42 world view checks passed. |
+| C6 | 5bb67f30ee | Time the queue gaps and compute work. All profiler, memory, lost-device and version checks passed on both profiles. |
+| D3 | ce3dee341b | Models, instance batching and the AD monster test. All 32 validation checks passed, including 1,216 matched mesh parts. |
+| E5 | d0fe8a9223 | Fix the palette path and test switches. Default anisotropic sampling still needs image comparisons. |
+| E2, E3, G2 | c575de7587, cf5f809c05 | Warm 74 stereo and foveated pipelines. Test both resolution transitions and VR restart. |
