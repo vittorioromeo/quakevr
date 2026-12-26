@@ -544,23 +544,26 @@ void forcegrabCheck_f()
     }
 }
 
-// vr_physics_spawn <classname> [<distance> [<left>]]: a map entity made by its spawn function (a key, a weapon, the
-// biosuit, a powerup...) on the floor `distance` units (48) ahead of the first player and `left` units to the left, as
-// the map would place it there, turned as vr_test_spawn_facing says. For tests.
+// vr_physics_spawn <classname> [<distance> [<left> [<weapon> [<yaw>]]]]: a map entity made by its spawn function (a
+// key, a weapon, the biosuit, a powerup...) on the floor `distance` units (48) ahead of the first player and `left`
+// units to the left, as the map would place it there, turned as vr_test_spawn_facing says. For tests.
 void spawn_f()
 {
     if (!sv.active || Cmd_Argc() < 2 || svs.maxclients < 1)
     {
         Con_Printf(
-            "usage: vr_physics_spawn <classname> [<distance> [<left> [<weapon>]]] (weapon: an armed humanoid's, its number)\n");
+            "usage: vr_physics_spawn <classname> [<distance> [<left> [<weapon> [<yaw>]]]] (weapon: an armed humanoid's, its number)\n");
         return;
     }
     const progs::ServerVm vm;
     edict_t*              player = progs::placementPlayer(Cmd_LocalSeat());
     if (!player)
         return;
-    vec3_t yaw{0.f, player->v.angles[1], 0.f};
-    vec3_t forward, right, up;
+    // A repeatable benchmark can fix the placement direction. On an unworn
+    // headset the body's yaw can point away from the posed camera.
+    const float heading = Cmd_Argc() > 5 ? static_cast<float>(Q_atof(Cmd_Argv(5))) : player->v.angles[1];
+    vec3_t      yaw{0.f, heading, 0.f};
+    vec3_t      forward, right, up;
     AngleVectors(yaw, forward, right, up);
     const bool  reach    = Cmd_Argc() > 2 && !q_strcasecmp(Cmd_Argv(2), "reach");
     const float distance = Cmd_Argc() > 2 && !reach ? static_cast<float>(Q_atof(Cmd_Argv(2))) : 48.f;
@@ -613,10 +616,7 @@ void spawn_f()
     const float facing = vr_test_spawn_facing.value;
     if (facing == 1.f || facing == 2.f || facing == 4.f || facing == 5.f)
     {
-        angles.y = anglemod(player->v.angles[1] + (facing == 1.f   ? 180.f
-                                                   : facing == 2.f ? 0.f
-                                                   : facing == 4.f ? 90.f
-                                                                   : -90.f));
+        angles.y = anglemod(heading + (facing == 1.f ? 180.f : facing == 2.f ? 0.f : facing == 4.f ? 90.f : -90.f));
     }
     const float weapon = Cmd_Argc() > 4 ? static_cast<float>(Q_atof(Cmd_Argv(4))) : 0.f;
     edict_t*    e      = qvr::box3d::spawnClass(Cmd_Argv(1), origin, angles, nullptr, "weapon", weapon);
