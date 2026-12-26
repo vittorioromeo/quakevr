@@ -140,8 +140,8 @@ def words_of(side, tag, name):
 
 
 def slots_dump(side, tag, names):
-    """... and where the slots lie then, for unread()."""
-    return ("" if side.ref else "echo SLOTS_%s;vr_brush_regions;" % tag) + side.dump(tag, names)
+    """... and where the slots lie then, for unread(), and the groups' runs of commands, for group_runs()."""
+    return ("" if side.ref else "echo SLOTS_%s;vr_brush_regions;" % tag) + "echo GROUPS_%s;vr_brush_groups;" % tag + side.dump(tag, names)
 
 
 def slots_of(side, tag):
@@ -150,14 +150,36 @@ def slots_of(side, tag):
     return tuple(map(int, said.groups()))
 
 
+def group_runs(sides, tag):
+    """The groups' commands (copies of their pieces'): where their room begins and ends, whether each live group has the same ones on
+    both sides, and that side's room with the live ones alone. A group takes a free run of the room anew at each change: which one,
+    and what an old one keeps, goes by the frame a cut was done in, and that by the threads."""
+    import numpy
+    slots, first, _, _, _ = slots_of(sides[0], tag)
+    begin, end = first + slots * SLOT_CMDS, first + slots * SLOT_CMDS * 3
+    groups, live = [], []
+    for s in sides:
+        said = s.console.split("\nGROUPS_%s" % tag, 1)[1].split("vr_dump", 1)[0]
+        runs = re.findall(r"^  group \d+: cell (-?\d+ -?\d+ -?\d+), \d+ members \(\d+ drawn\), run (-?\d+)\+(\d+)( dirty)?,", said, re.M)
+        rows = words_of(s, tag, "bmodel_indirect_cmds").reshape(-1, 5)
+        mask = numpy.zeros(len(rows), bool)
+        for _, at, n, _ in runs:
+            mask[begin + int(at):begin + int(at) + int(n)] = int(n) > 0
+        groups.append({cell: dirty or rows[begin + int(at):begin + int(at) + int(n)].tolist() for cell, at, n, dirty in runs})
+        live.append(mask)
+    same = bool(groups[0]) and any(groups[0].values()) and groups[0] == groups[1] and " dirty" not in groups[0].values()
+    return begin, end, same, live[0], len(groups[0])
+
+
 def drawn_slots(side, tag):
     """For each slot whether it has commands."""
     slots, first, _, _, _ = slots_of(side, tag)
     return words_of(side, tag, "bmodel_indirect_cmds").reshape(-1, 5)[first:first + slots * SLOT_CMDS, 0].reshape(-1, SLOT_CMDS).any(axis=1)
 
 
-def unread(side, tag, name):
-    """Which words of a buffer or page nothing drawn reads: the commands lead to indices, those to vertices, a slot's vertices to its light."""
+def unread(side, tag, name, live):
+    """Which words of a buffer or page nothing drawn reads: the commands lead to indices, those to vertices, a slot's vertices to its light.
+    live: the commands that aren't an old run's of a group."""
     import numpy
     words = words_of(side, tag, name)
     if name in PAGES:
@@ -175,7 +197,7 @@ def unread(side, tag, name):
         return numpy.zeros(len(words), bool)
     indices = words_of(side, tag, "bmodel_indices")
     read = numpy.zeros(len(indices), bool)
-    for count, _, first, _, _ in words_of(side, tag, "bmodel_indirect_cmds").reshape(-1, 5):
+    for count, _, first, _, _ in words_of(side, tag, "bmodel_indirect_cmds").reshape(-1, 5)[live]:
         read[first:first + count] = True
     if name == "bmodel_indices":
         return ~read
@@ -189,6 +211,11 @@ def unread(side, tag, name):
 def compare(sides, tag, names, grown=False):
     """The files of both sides: equal but (`grown`) for words that nothing reads."""
     said, good = [], True
+    if grown:
+        begin, end, same, live, many = group_runs(sides, tag)
+        live[:begin] = live[end:] = True
+        good = same
+        said.append("%d groups' commands%s" % (many, "" if same else " OTHER"))
     for name in names:
         there = [os.path.isfile(p) and os.path.getmtime(p) >= s.started for s in sides for p in ["%s/%s_%s.bin" % (s.out, tag, name)]]
         if not any(there) and name == "luxmap":
@@ -207,7 +234,11 @@ def compare(sides, tag, names, grown=False):
         if not len(other):
             said.append("%s %d" % (name, len(a) * 4))
             continue
-        passes = unread(sides[0], tag, name) & ((a == struct.unpack("<I", UNWRITTEN)[0]) | (name in PAGES)) if grown else numpy.zeros(len(a), bool)
+        passes = numpy.zeros(len(a), bool)
+        if grown and name == "bmodel_indirect_cmds":  # (the groups' room is looked at group by group, above)
+            passes[begin * 5:end * 5] = True
+        elif grown:
+            passes = unread(sides[0], tag, name, live) & ((a == struct.unpack("<I", UNWRITTEN)[0]) | (name in PAGES))
         real = other[~passes[other]]
         good = good and not len(real)
         said.append("%s %d%s" % (name, len(a) * 4, ", %d words OTHER, the first at %d (%08x, the reference's %08x)" % (
