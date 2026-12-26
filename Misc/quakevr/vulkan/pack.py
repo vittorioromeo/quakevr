@@ -1091,7 +1091,8 @@ def main(argv=None):
                 inputs[v["location"] + k] = attribute(t)
         local = next((i["localsize"] for i in infos.values() if i["localsize"]), None) or [0, 0, 0]
         flags = (1 if any(i["flipped"] for i in infos.values()) else 0) | (2 if any(b["what"] == "tile" for b in live) else 0) | \
-                (4 if any(i["loose"] for i in infos.values()) else 0) | (8 if block and pack_spirv.size_of(block["type"]) > PUSH_LIMIT else 0)
+                (4 if any(i["loose"] for i in infos.values()) else 0) | (8 if block and pack_spirv.size_of(block["type"]) > PUSH_LIMIT else 0) | \
+                (16 if any(VIEWPORT_INDEX & {*i["capabilities"]} for i in infos.values()) else 0)
         records[number] = dict(
             name=who, code=(first, module(of.get("fs"))), stages=sum(1 << STAGES.index(s) for s in of), blocksize=pack_spirv.size_of(block["type"]) if block else 0,
             storage=pick["storage"], written=pick["written"], images=pick["images"], fields=fields, readimages=pick["readimages"],
