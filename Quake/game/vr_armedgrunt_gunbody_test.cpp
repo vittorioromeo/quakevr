@@ -61,7 +61,7 @@ struct FallGun
 constexpr FallGun kFallGuns[] = {
 	{31.0f, 0.0f, "revolver", 1.0f}, {29.0f, 0.0f, "nail pistol", 1.0f}, {4.0f, 0.0f, "shotgun", 2.0f},
 	{5.0f, 0.0f, "super shotgun", 3.5f}, {6.0f, 0.0f, "nailgun", 1.6f}, {15.0f, 0.0f, "grunt's rifle", 1.0f},
-	{16.0f, 1.0f, "enforcer's rifle", 1.0f}, {11.0f, 0.0f, "thunderbolt", 1.8f}, {10.0f, 0.0f, "rocket launcher", 2.8f},
+	{16.0f, 1.0f, "enforcer's rifle", 1.0f}, {11.0f, 0.0f, "thunderbolt", 1.0f}, {10.0f, 0.0f, "rocket launcher", 2.8f},
 	{13.0f, 2.0f, "knight's sword", 1.0f},
 };
 constexpr const char* kWays[] = {"back", "its left", "front", "its right"}; // (90 degrees on each)
