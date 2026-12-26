@@ -180,13 +180,15 @@ void vk_sets_frame (int frame)
 
 void qvk_set_view (qvk_cmd *c, const qvk_view *v)
 {
-	vk_stream_state *st = &vk_states[c->stream];
+	vk_stream_state *st = c ? &vk_states[c->stream] : NULL; // (NULL: a pass that was refused)
 	uint32_t		 key[KEY_WORDS], n = 0;
 	VkBuffer		 blocks[QVK_VIEW_BLOCKS];
 	uint32_t		 ranges[QVK_VIEW_BLOCKS];
 	bool			 fresh;
 	int				 i;
 
+	if (!c)
+		return;
 	vk_stream_begin (c);
 	st->view = *v;
 	c->view = &st->view;

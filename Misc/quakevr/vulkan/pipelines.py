@@ -176,7 +176,7 @@ HEAD = """\
 # pass      kind:colour formats/depth format/x samples/v views (GL's: a layered draw of both eyes counts its layers). The
 #           kind says which pass it is, for people; "dispatch": a compute program. What GL doesn't know, as the port writes it:
 #           a chain's steps with ">" between them, each with its formats, its depth and its samples, then /rHH what it reads in
-#           the tile (qvk_pass.tile_reads, hexadecimal) and /eHH what it resolves (bit 7: the depth); behind the last one the
+#           the tile (qvk_pass.tile_reads, hexadecimal; +10: a colour that it draws into, too) and /eHH what it resolves (bit 7: the depth); behind the last one the
 #           views and any of /stepN (which step draws, from 0), /shadingNN (the least share of the samples shaded, in %), /map
 #           (a density map), /rate (a shading rate image), /flipped (qvk_pass.flipped), /viewports (16 of them).
 #           Without /flipped it is made not flipped: a line for each, where both are drawn

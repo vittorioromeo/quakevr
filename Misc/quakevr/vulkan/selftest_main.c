@@ -271,7 +271,7 @@ char com_basedirs[MAX_BASEDIRS][MAX_OSPATH];
 FILE *Sys_fopen (const char *path, const char *mode) { return fopen (path, mode); }
 int	  SDL_SetThreadPriority (SDL_ThreadPriority priority) { return (int) priority * 0; }
 #ifdef _WIN32
-int	  Sys_rename (const char *oldname, const char *newname) { return MoveFileExA (oldname, newname, MOVEFILE_REPLACE_EXISTING) ? 0 : -1; }
+int	  Sys_ReplaceFile (const char *oldname, const char *newname) { return MoveFileExA (oldname, newname, MOVEFILE_REPLACE_EXISTING) ? 0 : -1; }
 void  Sys_mkdir (const char *path) { CreateDirectoryA (path, NULL); }
 int	  SDL_GetCPUCount (void)
 {
@@ -297,7 +297,7 @@ int SDL_CondBroadcast (SDL_cond *c)
 }
 int SDL_CondWait (SDL_cond *c, SDL_mutex *m) { return SleepConditionVariableCS ((CONDITION_VARIABLE *) c, (CRITICAL_SECTION *) m, INFINITE) ? 0 : -1; }
 #else
-int	 Sys_rename (const char *oldname, const char *newname) { return rename (oldname, newname); }
+int	 Sys_ReplaceFile (const char *oldname, const char *newname) { return rename (oldname, newname); }
 void Sys_mkdir (const char *path) { mkdir (path, 0777); }
 int	 SDL_GetCPUCount (void) { return (int) sysconf (_SC_NPROCESSORS_ONLN); }
 SDL_cond *SDL_CreateCond (void)
