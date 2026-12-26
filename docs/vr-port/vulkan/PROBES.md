@@ -24,8 +24,8 @@ Marks: **[2]** measured by two workers, each with their own runs; **[1]** by one
 | Use **one table of 65,536 images** with three sets, 27 pushed descriptors, 128 bytes; write free places while the GPU reads others | 0 wrong reads on all three drivers | [2] | 6 |
 | Push **input attachments** as descriptors | same time as in an allocated set (x1.001) | [2] | 4.2 |
 | Record on one thread | a draw with push constants and 3 pushed descriptors: 0.57 us on the Quest, 0.15 us on the PC | [2] Quest | 4.8 |
-| Draw both eyes in one pass into **one runtime image of two layers with the runtime's density map** | the map has two layers, each eye its own centre; an eye a pass costs x1.14 to x1.18 with it | [1] | 7.2, 7.4 |
-| **Read the runtime's image in the tile** (the finish of step 3) on the Quest | made an input attachment by `XR_META_vulkan_swapchain_create_info`; costs nothing when unused; with the map three steps x1.04 against x1.18 through an image of ours | [1] | 7.3 |
+| Draw both eyes in one pass into **one runtime image of two layers with the runtime's density map** | the map has two layers, each eye its own centre; with it an eye a pass costs x1.15 to x1.18 in one step, x1.03 to x1.47 in three | [2] | 7.2, 7.4 |
+| **Read the runtime's image in the tile** (the finish of step 3) on the Quest | made an input attachment by `XR_META_vulkan_swapchain_create_info`; costs nothing when unused; against the way through an image of ours the whole chain takes x0.88 at foveation medium, x1.00 without, **x1.04 at level high** | [2] | 7.3, 7.4 |
 | Ask every Quest for a **Vulkan 1.1 device** with extensions by name | every check of the 1.3 device that doesn't need dynamic rendering passes; times within 0.5 % | [1] | 8 |
 | Compile shaders at **medium precision** for the Quest | x0.917, positions alone at full precision x0.910; no texel differs by more than 1/255 in the first form | [2] | 4.7 |
 
@@ -47,7 +47,7 @@ Marks: **[2]** measured by two workers, each with their own runs; **[1]** by one
 | Trust **synchronisation validation** for what is reached through the table or by address | it follows plain descriptors only: 0 of 3 such races reported | [2] | 6 |
 | Take a **timestamp at ALL_COMMANDS** behind a dispatch on the Quest | it reads 6 us for 511 and for 4032 us of work; BOTTOM_OF_PIPE is right | [2] | 6 |
 | Blit **into a depth format** on the Quest; resolve depth and stencil by different modes | not offered there; `vkCmdCopyImage` works, SAMPLE_ZERO for both works everywhere | [2] | 6 |
-| Make the Quest's eye images **sRGB, mutable, drawn through a UNORM view** | the runtime can't be told the formats, so the image loses its compression: x1.12 to x1.16. **A UNORM swapchain looks the same on the screen and keeps it** | [1] | 7.1 |
+| Make the Quest's eye images **sRGB, mutable, drawn through a UNORM view** | the runtime can't be told the formats, so the image loses its compression: x1.12 to x1.16. **A UNORM swapchain looks the same on the screen and keeps it** | [2] | 7.1 |
 | Rely on the driver's own cache | Quest: none, also minutes later. NVIDIA: there is one, written some seconds late | [2] | 5.1 |
 
 ### The questions of DESIGN.md, section 12
@@ -57,13 +57,13 @@ Marks: **[2]** measured by two workers, each with their own runs; **[1]** by one
 | Q1 | Works, one hardware pass, no message of the layer. Steps cost 126, 227 and 378 us; with the map 110, 190 and 300 |
 | Q2 | Constants are as good as `#if`. They take 1.2 to 4 times as long to compile: once, then the cache |
 | Q3 | It depends on the shader, from x0.89 to x1.91, and no way of indexing the *table* wins everywhere. One indirect call over the layers of texture arrays was never slower than sets (x0.80, x0.96, x0.98). The ported world is measured in the replayed frames (G0) before the Quest's form is fixed; D1 doesn't wait for it |
-| Q4 | Faster than two passes up to ~170,000 triangles an eye with the map, up to 345,600 and more without it. In the runtime's images, at 38,400, too (7.4) |
+| Q4 | Faster than two passes up to ~170,000 triangles an eye with the map, up to 345,600 and more without it. In the runtime's images, at 38,400, too: with one step and with three, in both forms of the finish (7.4) |
 | Q5 | A negative viewport costs nothing (x1.003; with the map x1.006) and keeps LRZ. The runtime's map lies in the image's rows, whatever the viewport: the centre is right in a flipped eye, no layer flip needed (7.2) |
 | Q6 | Yes: x0.90 to x0.98 |
 | Q7 | Table 4.4. `blendEnable` with ONE and ZERO is harmless; alpha blending without depth write too |
 | Q8 | 24 to 27 s cold on 4 threads for 326 programs, 20 s on 6; the 42 that a game drew with 4 s on one thread; 0.08 s warm |
 | Q9 | Pushed inputs work; reading and drawing the same image in GENERAL layout costs no more than a second image; SAMPLE_ZERO resolves work; the Quest's limit is 32 pushed descriptors |
-| Q10 | `XR_KHR_swapchain_usage_input_attachment_bit` isn't offered, nor MND's. **It works all the same**, by `XR_META_vulkan_swapchain_create_info`'s `additionalUsageFlags`; the image keeps its compression; one map of two layers serves one pass of both (7.2, 7.3) |
+| Q10 | `XR_KHR_swapchain_usage_input_attachment_bit` isn't offered, nor MND's. **It works all the same**, by `XR_META_vulkan_swapchain_create_info`'s `additionalUsageFlags`; the image keeps its compression; one map of two layers serves one pass of both, each eye by its own layer (7.2, 7.3) |
 
 **Decisions 6 and 7 hold.** One pass of both eyes, with the map: 2676 us against 3531 for the full chain in images of our own, and faster in the runtime's image too, with the map in every run. The GL result against it was measured without foveation.
 The switch exists (`vr_stereo_single`), so build both and let the hub, the gib fight and ad_magna decide: ad_magna is the kind of map that may lie beyond the crossover.
@@ -251,13 +251,16 @@ PC 183 checks, Quest 192, none failed; lavapipe 173, two known failures (no blit
 
 **The layer on a device without an app:** `--validate-all` loads Khronos' Android layer from `/data/local/tmp/qvrprobe/layer` by hand (`HeadsetLayer` in probe_base.cpp); no property or setting of the headset is touched. The core's own Quest build can do the same.
 
-## 7. `probe_xr`: the runtime's images [1]
+## 7. `probe_xr`: the runtime's images [2]
 
     python -B Misc/quakevr/vulkan/probe/run_xr.py --serial <adb's number>                          (--validation: under the layer; no times then)
-    python -B Misc/quakevr/vulkan/probe/run_xr.py --serial <...> -- --only=map,steps,frames --unorm --repeats=40
+    python -B Misc/quakevr/vulkan/probe/run_xr.py --serial <...> -- --only=map,steps,frames --unorm --repeats=30
+    python -B Misc/quakevr/vulkan/probe/run_xr.py --serial <...> -- --only=frames --chain --unorm      (several starts: 7.4)
 
 A small app (`com.quakevr.vkprobe`, debug key) that the script builds, installs, wakes the headset for, reads and uninstalls. Quest 3, Horizon's runtime "Oculus 210.222.0", an instance and a device of Vulkan 1.1 made by the runtime.
-17 checks, 7 deliberate faults, 0 errors of the layer, which sees the runtime's own calls here. `runtime.txt` beside the results has the runtime's 75 extensions with versions, its 71 formats, and the Vulkan extensions it adds to ours.
+30 checks, 16 deliberate faults (75 s), 0 errors of the layer, which sees the runtime's own calls here. `runtime.txt` beside the results has the runtime's 75 extensions with versions, its 71 formats, and the Vulkan extensions it adds to ours.
+Each table of times has the first kind twice (x0.998 to x1.003 with `--unorm`) and once with a quarter more arithmetic, which must come out dearer in nine rounds of ten (x1.13 to x1.18).
+A swapchain that a runtime refuses is named and what needs it left out; `-- --refuse=<part of its name>` or `=all` tries that.
 
 **Extensions.** There: `XR_KHR_vulkan_enable2`, `XR_FB_foveation` with `_configuration` and `_vulkan`, `XR_FB_swapchain_update_state` with `_vulkan`, `XR_FB_composition_layer_image_layout`, `XR_META_vulkan_swapchain_create_info`.
 Not there: `XR_KHR_swapchain_usage_input_attachment_bit`, `XR_MND_...` the same, `XR_KHR_vulkan_swapchain_format_list`, `XR_META_foveation_eye_tracked`. It names Vulkan 1.0 to 1.2 as what it takes; a 1.3 instance works too. No B8G8R8A8_SRGB, but R8G8B8A8 as SRGB and UNORM.
@@ -283,49 +286,61 @@ Not there: `XR_KHR_swapchain_usage_input_attachment_bit`, `XR_MND_...` the same,
 
 - R8G8_UNORM, 53x55 for 1680x1760 (a texel is 32x32), **two layers**, usage density map alone, one for each of the 3 images. A render pass of both layers takes it: one hardware pass, tiles of 864x224 of both layers.
 - **Each layer has its own centre**, where that eye looks straight ahead: left 0.628 of the width (straight ahead 0.621), right 0.371 (0.379); 0.445 of the height from the top (0.403; a row of tiles is 0.13).
-- **A tile has one density, and tiles are large**: with one step there are two columns of them, so both eyes get the same rows and 38 % of the picture stays fine at level high; with tiles of 96x224 it is 15 %. Making the tiles smaller on purpose gains nothing (x1.016, x1.19).
-  Steps make them smaller anyway: that is why a second step costs less than nothing with the map (7.3).
+  An eye a pass the same (right 0.343, larger tiles). The deliberate fault, the left eye's layer for both, puts the right one's at 0.628.
+- **A tile has one density, and tiles are large**: with one step there are two columns of them, so both eyes get the same rows and 38 % of the picture stays fine at level high; with tiles of 96x224 it is 15 %. Making the tiles smaller on purpose gains nothing (UNORM x1.014 and x1.19, mutable sRGB x1.00 and x1.14).
+  Steps make them smaller anyway: at level medium a second step costs less than nothing (7.3).
 - **Upside down is right**: the same rows are fine with a negative and a positive viewport height, and a pattern moved 15 degrees up lies in earlier rows with both (0.318, 0.445, 0.572 for up, none, down).
-- Subsampled images work, by `additionalCreateFlags`: x0.962 (level high), an eye a pass x1.14 against x1.17 plain. What the compositor pays for reading them wasn't measured.
+- Subsampled images work, by `additionalCreateFlags`. Level high, against plain ones: **UNORM x0.962**, an eye a pass x1.14 where plain ones take x1.17; mutable sRGB, which isn't compressed, x0.90, and x1.07 where plain ones take x1.15. What the compositor pays for reading them wasn't measured.
 
 ### 7.3 Steps in the runtime's image (`steps`)
 
-UNORM swapchains, 40 rounds; one step 3907 us without foveation, 3497 with level medium, twins x1.000.
+UNORM swapchains, both eyes in one pass, 3 starts of 30 rounds. Each column against its own first line, which takes x1, x0.88 and x0.75 of the time without foveation:
 
-| | No foveation | Medium |
-|---|---|---|
-| One step, the image has the input attachment usage | x1.000 | x1.000 |
-| Two steps: the smoke reads the depth | x1.119 | x0.967 |
-| A finish that reads the runtime's image | x1.109 | x0.950 |
-| A finish that reads an image of ours in the tile | x1.111 | x1.082 |
-| Three steps, reading the runtime's image | x1.216 | **x1.038** |
-| Three steps, reading an image of ours | x1.218 | x1.184 |
-
-- Both forms give the same picture, one pass or an eye a pass (compared without foveation). The usage bit costs nothing and the image keeps its compression (the same memory).
-- Tiles: 864x224 with one step, 576x320 with three in the runtime's image, 288x448 with an image of ours beside it.
-
-### 7.4 One pass of both layers, or an eye a pass (`frames`)
-
-UNORM swapchains. An eye a pass against one pass of the same level; twins x0.995 to x1.003:
-
-| | Foveation off | Medium | High |
+| | No foveation | Medium | High |
 |---|---|---|---|
-| One pass, against foveation off | 1 | x0.88 | x0.75 |
-| An eye a pass, one step (5 runs) | x1.05 to x1.06 | x1.14 to x1.15 | x1.17 to x1.18 |
-| An eye a pass, three steps, in 5 of 8 starts of the app | x1.14 | x1.13 | x1.18 to x1.19 |
-| The same, in the other 3 | x1.00 | x1.03 | x1.09 |
+| One step (3845 us at 545 MHz) | 1 | 1 | 1 |
+| The same, the image has the input attachment usage | x1.000 | x1.000 | x1.000 |
+| Two steps: the smoke reads the depth | x1.119 | x0.968 | x1.133 |
+| A finish that reads the runtime's image | x1.105 | x0.951 | x1.117 |
+| A finish that reads an image of ours in the tile | x1.107 | x1.076 | x1.072 |
+| Three steps, reading the runtime's image | x1.215 | **x1.037** | x1.217 |
+| Three steps, reading an image of ours | x1.217 | x1.181 | **x1.174** |
 
-- With three steps a whole run of the app is of the one kind or the other, whatever the clock. The difference is about the second eye's loss of 4.5; why it is sometimes spared isn't known. One pass is never slower and doesn't jump.
-- In mutable sRGB images, which aren't compressed: x0.95 to x0.97, x1.12 to x1.14, x1.14 to x1.16.
+- **Which form is faster depends on the level**: the runtime's image at medium, an image of ours at high, no difference without foveation. In the runtime's image a chain gains nothing from high over medium (7.4).
+  Likely because of the tiles, each of which has one density: 864x224 with one step, 576x320 with more in the runtime's image, 288x448 with an image of ours beside it. [b]
+- Both forms give the same picture, one pass or an eye a pass (compared without foveation). The usage bit costs nothing and the image keeps its compression (the same memory).
+
+### 7.4 One pass of both layers, or an eye a pass (`frames`, `--chain`)
+
+UNORM swapchains, 20 to 30 rounds a start; twins x0.995 to x1.003. One pass, against one pass without foveation (which takes the same with both forms of the finish):
+
+| One pass | Medium | High |
+|---|---|---|
+| One step | x0.88 | x0.75 |
+| Three steps, the finish reads the runtime's image | **x0.75** | x0.75 |
+| Three steps, the scene in an image of ours | x0.85 | **x0.72** |
+
+An eye a pass, against one pass of the same form and level:
+
+| An eye a pass | Foveation off | Medium | High |
+|---|---|---|---|
+| One step (8 starts) | x1.05 to x1.06 | x1.14 to x1.16 | x1.17 to x1.18 |
+| Three steps, the runtime's image: in 4 of 8 starts of the app | x1.00 | x1.31 to x1.32 | x1.14 |
+| the same, in the other 4 | x1.14 | x1.46 to x1.47 | x1.25 |
+| Three steps, an image of ours: in the first 4 | x1.00 | x1.03 | x1.09 |
+| the same, in the other 4 | x1.14 | x1.13 | x1.19 |
+
+- With three steps a whole start of the app is of the one kind or the other, for both forms alike, whatever the clock: compare over several starts, never by one. The difference is about the second eye's loss of 4.5; why it is sometimes spared isn't known. One pass doesn't jump and is never slower.
+- In mutable sRGB images, which aren't compressed, with one step: x0.95 to x0.97, x1.12 to x1.14, x1.13 to x1.16.
 
 ## 8. The 1.1 device, and other headsets [1]
 
     python -B Misc/quakevr/vulkan/probe/run_probe.py hello --on quest --serial <adb's number> --device11       (then rules, mixed, passes, shaderforms)
     python -B Misc/quakevr/vulkan/probe/run_pipelines.py --on quest --serial <...> --set quest3 --threads 4 --device11 --cache cold,warm
     python -B Misc/quakevr/vulkan/probe/run_xr.py --serial <...>                       (is a 1.1 device already)
-    python -B Misc/quakevr/vulkan/probe/compare_runs.py passes quest quest11           (what does the second run lack?)
+    python -B Misc/quakevr/vulkan/probe/compare_runs.py passes quest quest11 --missing 11           (what does the second run lack?)
 
-- `--device11` asks for Vulkan 1.1, takes 13 extensions by name, their features by their own structures, their functions by name with KHR, EXT or none, and shaders as SPIR-V 1.3. On an Adreno 650 it is chosen by itself. What a device lacks ends as `skipped: ... lacks <name>`;
+- `--device11` asks for Vulkan 1.1, takes 13 extensions by name and one of the three that bring store operation NONE, their features by their own structures, their functions by name with KHR, EXT or none, and shaders as SPIR-V 1.3. On an Adreno 650 it is chosen by itself. What a device lacks ends as `skipped: ... lacks <name>`;
   `--lacking=<extension>,...` tries that on a device that has it.
 - With two headsets connected nothing runs without `--serial` (or `ANDROID_SERIAL`).
 - Quest 3, 1.1 against 1.3: hello 44 of 44 checks and faults, mixed 86 of 86, rules 255 of 257 (these three under the layer), passes 159 of 170. What is missing needs dynamic rendering, the viewport's index from the vertex shader, or the extension that hides samples. `passes`' GPU times agree within 0.5 %.
@@ -340,6 +355,7 @@ UNORM swapchains. An eye a pass against one pass of the same level; twins x0.995
 - What the compositor pays for: its own time with subsampled or uncompressed images. Whether another runtime than Horizon's shows a UNORM swapchain as sRGB.
 - The headset worn: clocks between 285 and 690 MHz were seen, also in runs under the layer. CPU clocks weren't controlled, so compile times are for a sleeping headset.
 - Whether shading rates look good enough, and how they behave with MSAA and heavy blending.
+- Why a chain in the runtime's image gains nothing from level high (7.3), and whether the Quest Pro's tiles turn the choice of form again.
 - Why the second eye loses LRZ, and why in some starts of the app it doesn't; why `-O`'s module crashes NVIDIA; why lavapipe crashes with several of `passes`' variants in one command buffer (not found by `mixed`: run one a submission).
 - The game's own pipeline states: the sets have plausible ones. Hitches from pipelines made in play.
 - AMD, Intel and Mesa on real hardware; a desktop GL reference on the PC for section 6 (the reference is GL ES, on the Quest and on lavapipe's Mesa).
