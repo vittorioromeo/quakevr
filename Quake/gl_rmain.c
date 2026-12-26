@@ -451,7 +451,8 @@ void GL_PostProcess (void)
 	palidx =  GLPalette_Postprocess ();
 	dither = (softemu == SOFTEMU_FINE) ? NOISESCALE * r_dither.value * r_softemu_dither_screen.value : 0.f;
 
-	GL_BindFramebufferFunc (GL_FRAMEBUFFER, VR_PostProcessTarget ()); // QVR: 0 unless rendering an eye
+	(void) VR_PostProcessTarget (); // QVR: the image it writes (an eye's; the window's HDR target is noted as written): no name of OpenGL's
+	GL_BindFramebufferFunc (GL_FRAMEBUFFER, 0);
 	glViewport (glx, gly, glwidth, glheight);
 
 	variant = q_min ((int)softemu, 2);
@@ -2199,8 +2200,8 @@ GLuint R_WarpScaleView (void) // QVR: was void
 	qboolean upscale; // (flatscale)
 	qboolean changes; // the warp changes the view's colours
 	const vrect_t *view = &r_refdef.vrect;
-	GLuint lookdest, looktex; // the flat look's source, a framebuffer and its texture
-	GLuint dlsstex, dlssfbo; // DLSS's result where it wrote it
+	qvk_tex looktex; // the flat look's source: its texture (0: none)
+	qvk_tex dlsstex; // DLSS's result where it wrote it
 	// QVR END
 	GLuint fbodest;
 	double t;
@@ -2217,10 +2218,10 @@ GLuint R_WarpScaleView (void) // QVR: was void
 	fbodest = GL_NeedsPostprocess () ? framebufs.composite.fbo : 0;
 	// QVR BEGIN: flatscreen play's look is next (vr/vr_flatlook.cpp): the view straight into the texture it reads
 	changes = water_warp || VR_BloodActive () || (V_SeatView ()->blend[3] && gl_polyblend.value && !softemu);
-	lookdest = VR_FlatLookSource (&looktex);
-	if (lookdest)
+	(void) VR_FlatLookSource (&looktex);
+	if (looktex)
 	{
-		fbodest = lookdest;
+		fbodest = 0; // (the look's image: no name of OpenGL's)
 		srcx = srcy = 0;
 	}
 	// QVR END
@@ -2270,15 +2271,15 @@ GLuint R_WarpScaleView (void) // QVR: was void
 	// splitshadow (the perf audit's P-B): nothing to warp (r_refdef.scale alone): the scene's own image upscaled, no copy
 	// DLSS's result (the view's full size, srcw x srch) read where it was written when nothing warps it, by the sharpening
 	// or the look; else copied back into the scene first
-	dlsstex = VR_DlssOutput (&dlssfbo);
-	if (dlsstex && (changes || !(upscale || lookdest)))
+	dlsstex = VR_DlssOutput ();
+	if (dlsstex && (changes || !(upscale || looktex)))
 	{
 		VR_DlssSettle ();
 		dlsstex = 0;
 	}
 	if (upscale && !changes && dlsstex)
 	{
-		VR_FlatUpscaleResolve (dlsstex, dlssfbo, srcw, srch, srcw, srch, fbodest, srcx, srcy, view->width, view->height);
+		VR_FlatUpscaleResolve (dlsstex, srcw, srch, srcw, srch, (qvk_image) {0}, srcx, srcy, view->width, view->height);
 		GL_BindFramebufferFunc (GL_FRAMEBUFFER, fbodest);
 		glViewport (srcx, srcy, view->width, view->height);
 		GL_EndGroup ();
@@ -2286,16 +2287,15 @@ GLuint R_WarpScaleView (void) // QVR: was void
 	}
 	if (upscale && !changes && !VR_FlatTaaActive ())
 	{
-		VR_FlatUpscaleResolve (msaa ? framebufs.resolved_scene.color_tex : framebufs.scene.color_tex,
-			msaa ? framebufs.resolved_scene.fbo : framebufs.scene.fbo, srcw, srch, targetw, targeth, fbodest, srcx, srcy,
-			r_refdef.vrect.width, r_refdef.vrect.height);
+		VR_FlatUpscaleResolve (msaa ? framebufs.resolved_scene.color_tex : framebufs.scene.color_tex, srcw, srch, targetw, targeth,
+			(qvk_image) {0}, srcx, srcy, r_refdef.vrect.width, r_refdef.vrect.height);
 		GL_BindFramebufferFunc (GL_FRAMEBUFFER, fbodest);
 		glViewport (srcx, srcy, r_refdef.vrect.width, r_refdef.vrect.height);
 		GL_EndGroup ();
 		return looktex;
 	}
 	// nothing to warp, scale or sharpen (flat TAA and DLSS alone bring one here): the look reads the scene itself
-	if (lookdest && !upscale && !changes && !msaa && srcw == view->width && srch == view->height
+	if (looktex && !upscale && !changes && !msaa && srcw == view->width && srch == view->height
 		&& (dlsstex || (srcw == targetw && srch == targeth)))
 	{
 		GL_EndGroup ();
@@ -2303,7 +2303,8 @@ GLuint R_WarpScaleView (void) // QVR: was void
 	}
 	if (upscale)
 	{
-		GL_BindFramebufferFunc (GL_FRAMEBUFFER, VR_FlatUpscaleSource (targetw, targeth));
+		(void) VR_FlatUpscaleSource (targetw, targeth); // (its image: no name of OpenGL's)
+		GL_BindFramebufferFunc (GL_FRAMEBUFFER, 0);
 		glViewport (0, 0, srcw, srch);
 	}
 	// QVR END
@@ -2327,7 +2328,8 @@ GLuint R_WarpScaleView (void) // QVR: was void
 	// QVR BEGIN: flatscale: the upscaler brings the scene back to the window's size (vr_flat_render_scale)
 	if (upscale)
 	{
-		VR_FlatUpscaleResolve (0, 0, srcw, srch, targetw, targeth, fbodest, srcx, srcy, r_refdef.vrect.width, r_refdef.vrect.height);
+		GL_BindFramebufferFunc (GL_FRAMEBUFFER, fbodest);
+		VR_FlatUpscaleResolve (0, srcw, srch, targetw, targeth, (qvk_image) {0}, srcx, srcy, r_refdef.vrect.width, r_refdef.vrect.height);
 		GL_BindFramebufferFunc (GL_FRAMEBUFFER, fbodest);
 		glViewport (srcx, srcy, r_refdef.vrect.width, r_refdef.vrect.height);
 	}
@@ -2385,9 +2387,9 @@ void R_RenderView (void)
 	// QVR BEGIN: temporal anti-aliasing (vr/vr_temporal.cpp), before the warp and post-processing
 	VR_ProfileEnd (); // QVR
 	if (framesetup.scene_fbo == framebufs.scene.fbo) // QVR: temporal anti-aliasing (vr/vr_temporal.cpp), before the warp and post-processing
-		VR_TemporalResolve (framebufs.scene.fbo, framebufs.scene.color_tex, framebufs.scene.depth_stencil_tex);
+		VR_TemporalResolve (framebufs.scene.color_tex, framebufs.scene.depth_stencil_tex);
 	else
-		VR_TemporalResolve (framebufs.composite.fbo, framebufs.composite.color_tex, framebufs.composite.depth_stencil_tex);
+		VR_TemporalResolve (framebufs.composite.color_tex, framebufs.composite.depth_stencil_tex);
 	VR_ProfileBeginGPU ("resolve/warp"); // QVR: profile
 	// QVR END
 	looktex = R_WarpScaleView (); // QVR: looktex
@@ -2396,9 +2398,9 @@ void R_RenderView (void)
 	VR_GateTransitionDraw (); // QVR: where the hub's portal leads, over the view as one steps in and arrives (vr/vr_gatetransition.cpp)
 	VR_FlatLookApply (looktex); // QVR: flatscreen play's glow, grade and vignette, before the HUD (vr/vr_flatlook.cpp)
 	VR_FrameGenView (); // QVR: DLSS Frame Generation's HUD-less copy: the view before the visor HUD and crosshair (vr/vr_dlssfg.cpp)
-	VR_DrawVisor (GL_NeedsPostprocess () ? framebufs.composite.fbo : 0u, glx + r_refdef.vrect.x, // QVR: flatscreen play's visor HUD (vr/vr_visor.cpp)
+	VR_DrawVisor ((qvk_image) {0}, glx + r_refdef.vrect.x, // QVR: flatscreen play's visor HUD (vr/vr_visor.cpp)
 		gly + glheight - r_refdef.vrect.y - r_refdef.vrect.height, r_refdef.vrect.width, r_refdef.vrect.height);
-	VR_DrawFlatCrosshair (GL_NeedsPostprocess () ? framebufs.composite.fbo : 0u, glx + r_refdef.vrect.x, // QVR: and its crosshair (vr/vr_flatxhair.cpp)
+	VR_DrawFlatCrosshair ((qvk_image) {0}, glx + r_refdef.vrect.x, // QVR: and its crosshair (vr/vr_flatxhair.cpp)
 		gly + glheight - r_refdef.vrect.y - r_refdef.vrect.height, r_refdef.vrect.width, r_refdef.vrect.height);
 
 	memcpy (cl_visedicts, r_view_visedicts, view_numvisedicts * sizeof(cl_visedicts[0]));

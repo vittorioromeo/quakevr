@@ -728,9 +728,16 @@ void begin(unsigned sceneFbo,
 
 } // namespace
 
-void beginFrame(unsigned sceneFbo, unsigned compositeFbo, const stereo::ViewSize& size, int samples)
+void beginFrame(const stereo::ViewSize& size, int samples)
 {
-    begin(sceneFbo, compositeFbo, size.drawnWidth, size.drawnHeight, size.allocatedWidth, size.allocatedHeight, samples, false);
+    begin(framebufs.scene.fbo,
+          framebufs.composite.fbo,
+          size.drawnWidth,
+          size.drawnHeight,
+          size.allocatedWidth,
+          size.allocatedHeight,
+          samples,
+          false);
 }
 
 void beginEye(int eye)
@@ -1075,7 +1082,7 @@ extern "C" void VR_TemporalReactive(int on)
 }
 
 // R_RenderView, after the scene: the eye's temporal pass (TAA, or a debug view) into its scene colour.
-extern "C" void VR_TemporalResolve(unsigned fbo, unsigned color, unsigned depth)
+extern "C" void VR_TemporalResolve(qvk_tex color, qvk_tex depth)
 {
     if (temporalState.resolvedEye || !temporal::collecting())
     {
@@ -1159,28 +1166,29 @@ extern "C" void VR_TemporalResolve(unsigned fbo, unsigned color, unsigned depth)
     if (temporalState.flat && mode == 0 && dlss::active())
     {
         QVR_GPU_PROFILE("dlss");
-        const dlss::Inputs
-            in{fbo,
-               color,
-               depth,
-               temporalState.motionTex,
-               temporalState.maskTex,
-               temporalState.maskProgram,
-               temporalState.width,
-               temporalState.height,
-               temporalState.jitter[0],
-               temporalState.jitter[1],
-               jump,
-               gl_clipcontrol_able != 0,
-               e.proj,
-               e.viewProj,
-               e.havePrev ? e.prevViewProj : e.viewProj,
-               e.origin,
-               e.angles,
-               e.nearUnits,
-               e.farUnits,
-               temporalState.eye -
-                   temporal::flatView}; // (jump: DLSS keeps its own history; e.valid is the TAA's; the view: the seat's own feature)
+        r_view_t view{};
+        view.kind    = R_VIEW_FLAT;
+        view.seat    = temporalState.eye - temporal::flatView;
+        view.eyes    = 1;
+        view.width   = temporalState.width;
+        view.height  = temporalState.height;
+        view.samples = 1;
+        const dlss::Inputs in{&view,
+                              temporalState.width,
+                              temporalState.height,
+                              temporalState.jitter[0],
+                              temporalState.jitter[1],
+                              jump,
+                              gl_clipcontrol_able != 0,
+                              e.proj,
+                              e.viewProj,
+                              e.havePrev ? e.prevViewProj : e.viewProj,
+                              e.origin,
+                              e.angles,
+                              e.nearUnits,
+                              e.farUnits,
+                              temporalState.eye - temporal::flatView}; // (jump: DLSS keeps its own history; e.valid is
+                                                                       // the TAA's; the view: the seat's own feature)
         if (dlss::evaluate(in))
         {
             e.valid = false;
@@ -1240,7 +1248,8 @@ extern "C" void VR_TemporalResolve(unsigned fbo, unsigned color, unsigned depth)
 
     { // into the scene
         QVR_GPU_PROFILE("taa apply");
-        GL_BindFramebufferFunc(GL_FRAMEBUFFER, fbo);
+        GL_BindFramebufferFunc(GL_FRAMEBUFFER,
+                               color == framebufs.scene.color_tex ? framebufs.scene.fbo : framebufs.composite.fbo);
         glViewport(0, 0, temporalState.width, temporalState.height);
         GL_UseProgram(temporalState.applyProgram);
         GL_SetState(GLS_BLEND_OPAQUE | GLS_NO_ZTEST | GLS_NO_ZWRITE | GLS_CULL_NONE | GLS_ATTRIBS(0));

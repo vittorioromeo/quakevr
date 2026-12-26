@@ -18,6 +18,8 @@
 
 #pragma once
 
+#include "r_passes.h"
+
 namespace qvr::dynres
 {
 
@@ -46,10 +48,10 @@ void gpuFrame(unsigned long long serial, double eyesMs);
 [[nodiscard]] bool statusLine(char* out, int size);
 
 // vr_dynres_test_load: an artificial GPU cost in the eye being drawn (Debug > Profiling), a full-view pass that costs
-// this many units of work a pixel (it changes no pixel), to test the controller without a heavy scene. Into `fbo`
-// (width x height); the framebuffer bound before is bound again. Negative: that load for one frame (its two eyes), a
-// spike, then 0.
-void testLoad(int eye, unsigned fbo, int width, int height);
+// this many units of work a pixel (it changes no pixel), to test the controller without a heavy scene. Into the pass
+// `c` (OpenGL: null, into the eye's composite), over the view's v.width x v.height. Negative: that load for one frame
+// (its two eyes), a spike, then 0.
+void testLoad(qvk_cmd* c, const r_view_t& v);
 
 // The per-map rules (questdefaults, his call 2026-12-07 on deepquest P8; the Quest's values, none on a PC): the hub
 // (vrstart) lowers the floor to vr_dynres_min_hub, Arcane Dimensions' maps cap Render Scale at vr_render_scale_ad_max.

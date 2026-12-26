@@ -2183,7 +2183,7 @@ void clientFrame()
         testClosedFrame();
         return;
     }
-    imgui::setPanel(0, 0, 0, 1.f); // (the screen only: this tool has no headset panel)
+    imgui::setPanel({}, 0, 0, 1.f); // (the screen only: this tool has no headset panel)
     imgui::want(true);
     if (st.clickPhase > 0 || st.keyPhase > 0)
         feedMock();

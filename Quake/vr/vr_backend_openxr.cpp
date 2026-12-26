@@ -403,7 +403,7 @@ void OpenXrBackend::stop()
         {
             const XrSwapchain handle = sc->handle;
             guarded("xrDestroySwapchain", [handle] { return xrDestroySwapchain(handle); });
-            *sc = Swapchain{};
+            forget(*sc);
         }
     }
     destroyRetired(true); // (before the session they belong to)

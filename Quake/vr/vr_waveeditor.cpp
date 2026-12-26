@@ -1211,7 +1211,7 @@ void closeEditor()
     ed.testing    = false;
     ed.clickPhase = 0;
     imgui::want(false);
-    imgui::setPanel(0, 0, 0, 1.f);
+    imgui::setPanel({}, 0, 0, 1.f);
     ed.target.destroy();
     ed.panelUp = false;
     ed.placed  = false;
@@ -1669,11 +1669,11 @@ void clientFrame()
             Con_Warning("VR: the wave editor's framebuffer is incomplete\n");
         }
         GL_BindFramebufferFunc(GL_FRAMEBUFFER, bound);
-        imgui::setPanel(ed.target.fbo, panelPixelsX, panelPixelsY, panelTexels);
+        imgui::setPanel({}, ed.target.fbo ? panelPixelsX : 0, panelPixelsY, panelTexels); // (its image: OpenGL's still)
     }
     else
     {
-        imgui::setPanel(0, 0, 0, 1.f);
+        imgui::setPanel({}, 0, 0, 1.f);
     }
     imgui::want(true);
     if (ed.clickPhase > 0)

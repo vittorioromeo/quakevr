@@ -483,9 +483,9 @@ void drawView()
     {
         return;
     }
-    GLuint       color = 0, depth = 0;
-    int          samples  = 1, viewport[4];
-    const GLuint sceneFbo = VR_SceneTarget(&color, &depth, &samples, viewport);
+    qvk_tex color = 0, depth = 0;
+    int     samples = 1, viewport[4];
+    VR_SceneTarget(&color, &depth, &samples, viewport);
     if (!color || viewport[2] <= 0 || viewport[3] <= 0)
     {
         return;
@@ -540,8 +540,16 @@ void drawView()
         QVR_GPU_PROFILE("distances");
         distances = water::opaqueSceneDistances();
     }
-    float        copySize[2] = {};
-    const GLuint copy        = haze::copyScene(sceneFbo, color, samples, viewport, x0, y0, x1, y1, copySize);
+    r_view_t view{}; // (the view being drawn: its area and samples are what the copy goes by)
+    view.kind                 = stereo::isWindowView() ? R_VIEW_FLAT : R_VIEW_EYE;
+    view.eye                  = stereo::eye();
+    view.eyes                 = 1;
+    view.width                = vw;
+    view.height               = vh;
+    view.samples              = samples;
+    view.area                 = {viewport[0], viewport[1], vw, vh};
+    float         copySize[2] = {};
+    const qvk_tex copy        = haze::copyScene(view, {x0, y0, x1 - x0, y1 - y0}, copySize);
     if (!copy)
     {
         return;

@@ -16,6 +16,7 @@
 #include <glm/trigonometric.hpp>
 #include <glm/gtc/quaternion.hpp>
 
+#include "vk/qvk.h"
 #include "vr_hand.hpp"
 
 
@@ -232,11 +233,11 @@ public:
         return false;
     }
 
-    // GL texture to render an eye into, between acquire and release.
-    [[nodiscard]] virtual unsigned acquireEyeImage(int eye) = 0;
-    virtual void                   releaseEyeImage(int eye) = 0;
-    // Changes whenever the eye images are new (new swapchains: a GL name acquireEyeImage gave before may now be another
-    // image): framebuffers kept per image (form 2) are made again.
+    // The image to render an eye into, between acquire and release (0: none).
+    [[nodiscard]] virtual qvk_image acquireEyeImage(int eye) = 0;
+    virtual void                    releaseEyeImage(int eye) = 0;
+    // Changes whenever the eye images are new (new swapchains: an id acquireEyeImage gave before may now be another
+    // image): what is kept per image (form 2) is made again.
     [[nodiscard]] virtual unsigned eyeImagesSerial() const
     {
         return 0;
@@ -249,8 +250,8 @@ public:
         return false;
     }
     // 2 while the eyes share one swapchain of two-layer images (the Quest with vr_stereo_single: the
-    // multiview pass drawn straight into it, questopt6e): acquireEyeImage gives both eyes the same GL_TEXTURE_2D_ARRAY,
-    // eye N its layer N, acquired once a frame and released with the right eye's. 1: an image an eye (GL_TEXTURE_2D).
+    // multiview pass drawn straight into it, questopt6e): acquireEyeImage gives both eyes the same image, eye N its
+    // layer N, acquired once a frame and released with the right eye's. 1: an image an eye.
     [[nodiscard]] virtual int eyeImageLayers() const
     {
         return 1;
@@ -263,10 +264,10 @@ public:
     // carries them only when both eyes' were released.
     struct SpaceWarpImages
     {
-        unsigned motion{0}; // RGBA16F: xyz this frame's NDC minus the last frame's
-        unsigned depth{0};  // the eye's depth: OpenGL's form, near plane nearZ, the far one infinite (vr_spacewarp.cpp)
-        int      width{0};
-        int      height{0};
+        qvk_image motion{}; // RGBA16F: xyz this frame's NDC minus the last frame's
+        qvk_image depth{};  // the eye's depth: OpenGL's form, near plane nearZ, the far one infinite (vr_spacewarp.cpp)
+        int       width{0};
+        int       height{0};
     };
     struct SpaceWarpFrame
     {
@@ -302,11 +303,11 @@ public:
     virtual void endFrame(bool rendered) = 0;
 
     // A flat panel the runtime shows in front of the player while the world is not rendered
-    // (menus before a map, the console, loading): the GL texture to copy the 2D layer into, or
+    // (menus before a map, the console, loading): the image to copy the 2D layer into, or
     // 0 without one. At most once per frame; shown with the frame endFrame finishes.
-    [[nodiscard]] virtual unsigned acquirePanelImage(int /* width */, int /* height */)
+    [[nodiscard]] virtual qvk_image acquirePanelImage(int /* width */, int /* height */)
     {
-        return 0;
+        return {};
     }
     virtual void releasePanelImage()
     {

@@ -2388,9 +2388,9 @@ public:
         return true;
     }
 
-    [[nodiscard]] unsigned acquireEyeImage(int eye) override
+    [[nodiscard]] qvk_image acquireEyeImage(int eye) override
     {
-        return textures[eye];
+        return images[eye];
     }
 
     void releaseEyeImage(int /* eye */) override
@@ -2412,10 +2412,10 @@ public:
     }
 
     // (no image of its own: only that a menu's frame had one)
-    [[nodiscard]] unsigned acquirePanelImage(int /* width */, int /* height */) override
+    [[nodiscard]] qvk_image acquirePanelImage(int /* width */, int /* height */) override
     {
         panelCopied = true;
-        return 0;
+        return {};
     }
 
     // The runtime's panel as a runtime shows it while the eyes are not rendered (menus before a map), placed as
@@ -2474,7 +2474,8 @@ private:
     bool   panelCopied{false};              // this frame's panel asked for
     double panelLastShown{-10.0};
 
-    gfx::Texture       textures[2]{};
+    qvk_image          images[2]{};
+    gfx::Texture       textures[2]{}; // OpenGL's stand-ins for them (endFrame reads their brightness)
     int                width_{0};
     int                height_{0};
     mutable HiddenArea hidden_;
@@ -2498,6 +2499,15 @@ private:
         for (gfx::Texture& tex : textures)
         {
             tex = gfx::createTexture(size, height, nullptr, false, "xr swapchain image (mock)");
+        }
+        const qvk_image_desc desc{.name   = "xr swapchain image (mock)",
+                                  .format = QVK_RGBA8,
+                                  .width  = size,
+                                  .height = height,
+                                  .use    = QVK_DRAWN | QVK_COPIED};
+        for (qvk_image& image : images)
+        {
+            image = qvk_image_create(&desc);
         }
         width_  = size;
         height_ = height;
