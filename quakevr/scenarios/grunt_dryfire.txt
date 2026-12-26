@@ -1,0 +1,8 @@
+# grunt_dryfire: an armed grunt with no spare shells fires its last ones: its gun clicks, then it throws it away (launchershove)
+title A grunt with two shells and no more
+map vrtesthall
+start 0 -288 25 90
+god
+cvar vr_agrunt_reserve 0
+spawnarmed monster_vr_grunt 5 0 200 0
+hint It fires both shells. Listen: its empty gun clicks, then it throws it away.
