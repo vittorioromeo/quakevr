@@ -26,6 +26,9 @@ void vk_error (const char *fmt, ...) // a developer build's core stops here; the
 	va_end (args);
 	Con_SafePrintf ("qvk: %s\n", text);
 }
+void vk_check_draw (qvk_cmd *c, const qvk_draw_desc *d) { (void) c, (void) d; } // (the core's other files call these three)
+void vk_check_dispatch (qvk_cmd *c, const qvk_dispatch_desc *d) { (void) c, (void) d; }
+void vk_check_pass (qvk_cmd *c, bool begin) { (void) c, (void) begin; }
 #endif
 
 #ifndef QVK_HAVE_VK_DEVICE
@@ -43,8 +46,14 @@ static qvk_native stubnative;
 
 bool qvk_init (const qvk_init_desc *d)
 {
-	stubcaps.tiler = d->mobile;
-	stubcaps.viewport_index = stubcaps.dynamic_blend = !d->mobile;
+#ifdef __ANDROID__
+	const bool mobile = true;
+#else
+	const bool mobile = d->mobile;
+#endif
+	(void) d;
+	stubcaps.tiler = mobile;
+	stubcaps.viewport_index = stubcaps.dynamic_blend = !mobile;
 	return true;
 }
 void qvk_shutdown (void) {}
@@ -106,10 +115,14 @@ static qvk_image_desc WholeDesc (const qvk_image_desc *d)
 
 qvk_image qvk_image_create (const qvk_image_desc *d)
 {
-	uint32_t	 i;
-	stubimage_t *slot;
-	qvk_image	 out;
+	uint32_t	   i;
+	stubimage_t	  *slot;
+	qvk_image	   out;
+	qvk_image_desc want = WholeDesc (d); // copied, and its name, before the table moves: d may be qvk_image_info's
+	char		   name[sizeof (slot->name)];
 
+	q_strlcpy (name, d->name ? d->name : "?", sizeof (name));
+	want.name = NULL; // (qvk_image_info gives the slot's own)
 	for (i = 1; i < numimages && images[i].used; i++)
 		;
 	if (i >= numimages)
@@ -125,9 +138,8 @@ qvk_image qvk_image_create (const qvk_image_desc *d)
 	slot = &images[i];
 	slot->used = true;
 	slot->generation = (slot->generation + 1) & 0xFFF;
-	slot->desc = WholeDesc (d);
-	q_strlcpy (slot->name, d->name ? d->name : "?", sizeof (slot->name));
-	slot->desc.name = NULL; // (qvk_image_info: the slots move when there are more)
+	slot->desc = want;
+	q_strlcpy (slot->name, name, sizeof (slot->name));
 	out.id = SLOT_ID (i, slot->generation);
 	return out;
 }
@@ -279,11 +291,13 @@ typedef struct
 
 static stubbuffer_t *buffers;
 static uint32_t		 numbuffers;
-static uint32_t		 framepos; // where the next qvk_upload goes in buffer 1: a ring, never emptied (its ranges live a frame)
+// The frame's memory, as in the core: chunks one after another, all of them free again when the next frame opens.
+static qvk_buffer	 chunks[256];
+static uint32_t		 numchunks, chunk, chunkpos; // chunkpos: where the next range goes in chunks[chunk]
+static uint64_t		 chunkframe;
 
-#define FRAME_BUFFER 1
-#define FRAME_BYTES	 (64u << 20)
-#define FRAME_ALIGN	 256u
+#define CHUNK_BYTES (8u << 20)
+#define CHUNK_ALIGN 256u
 
 static stubbuffer_t *BufferSlot (qvk_buffer b, const char *what)
 {
@@ -294,12 +308,12 @@ static stubbuffer_t *BufferSlot (qvk_buffer b, const char *what)
 	return NULL;
 }
 
-static qvk_buffer NewBuffer (const char *name, uint32_t size, uint32_t from)
+static qvk_buffer NewBuffer (const char *name, uint32_t size)
 {
 	uint32_t	  i;
 	stubbuffer_t *slot;
 	qvk_buffer	  out;
-	for (i = from; i < numbuffers && buffers[i].used; i++)
+	for (i = 1; i < numbuffers && buffers[i].used; i++)
 		;
 	if (i >= numbuffers)
 	{
@@ -308,7 +322,7 @@ static qvk_buffer NewBuffer (const char *name, uint32_t size, uint32_t from)
 		if (!buffers)
 			Sys_Error ("qvk_buffer_create: no memory");
 		memset (buffers + numbuffers, 0, (count - numbuffers) * sizeof (*buffers));
-		i = q_max (numbuffers, from);
+		i = q_max (numbuffers, 1u);
 		numbuffers = count;
 	}
 	slot = &buffers[i];
@@ -325,7 +339,7 @@ static qvk_buffer NewBuffer (const char *name, uint32_t size, uint32_t from)
 
 qvk_buffer qvk_buffer_create (const char *name, uint32_t size, const void *data)
 {
-	const qvk_buffer b = NewBuffer (name, size, FRAME_BUFFER + 1);
+	const qvk_buffer b = NewBuffer (name, size);
 	if (data)
 		qvk_buffer_write (b, 0, data, size);
 	return b;
@@ -350,7 +364,7 @@ void qvk_buffer_grow (qvk_buffer *b, uint32_t size)
 	if (slot && slot->size >= size)
 		return;
 	q_strlcpy (name, slot ? slot->name : "?", sizeof (name));
-	larger = NewBuffer (name, size, FRAME_BUFFER + 1);
+	larger = NewBuffer (name, size);
 	slot = b->id ? BufferSlot (*b, "qvk_buffer_grow") : NULL; // (the slots may have moved)
 	if (slot)
 		qvk_buffer_write (larger, 0, slot->data, slot->size);
@@ -379,15 +393,22 @@ qvk_range qvk_all (qvk_buffer b)
 qvk_range qvk_gpu_space (uint32_t size)
 {
 	qvk_range r = {.size = size};
-	if (numbuffers <= FRAME_BUFFER || !buffers[FRAME_BUFFER].used)
-		NewBuffer ("the frame's memory", FRAME_BYTES, FRAME_BUFFER);
-	if (size > FRAME_BYTES)
-		Sys_Error ("qvk_upload: %u bytes at once", size);
-	if (size > FRAME_BYTES - framepos)
-		framepos = 0;
-	r.buf.id = SLOT_ID (FRAME_BUFFER, buffers[FRAME_BUFFER].generation);
-	r.ofs = framepos;
-	framepos = q_min (framepos + ((size + FRAME_ALIGN - 1) & ~(FRAME_ALIGN - 1)), FRAME_BYTES);
+	uint32_t  room;
+	if (chunkframe != qvk_frame_number ())
+	{
+		chunkframe = qvk_frame_number ();
+		chunk = chunkpos = 0;
+	}
+	for (; chunk < numchunks && size > qvk_all (chunks[chunk]).size - chunkpos; chunk++)
+		chunkpos = 0;
+	if (chunk == countof (chunks))
+		Sys_Error ("qvk_upload: over %u chunks in one frame", numchunks);
+	if (chunk == numchunks)
+		chunks[numchunks++] = NewBuffer ("the frame's memory", q_max (size, CHUNK_BYTES));
+	r.buf = chunks[chunk];
+	r.ofs = chunkpos;
+	room = qvk_all (r.buf).size - chunkpos;
+	chunkpos += room - size < CHUNK_ALIGN ? room : (size + CHUNK_ALIGN - 1) & ~(CHUNK_ALIGN - 1);
 	return r;
 }
 
@@ -497,6 +518,13 @@ void qvk_pass_end (qvk_cmd *c)
 	else if (c->step + 1 != c->steps)
 		vk_error ("pass \"%s\" ended at step %d of %d", c->chain[c->step].name, c->step + 1, c->steps);
 	c->open = false;
+}
+
+void qvk_passes_abort (void)
+{
+	int s;
+	for (s = 0; s < QVK_STREAMS; s++)
+		passes[s].open = false;
 }
 
 void qvk_viewports (qvk_cmd *c, const qvk_rect *r, int count)
@@ -624,6 +652,9 @@ void qvk_read_free (uint32_t ticket)
 #endif
 
 #ifndef QVK_HAVE_VK_QUERY
+void vk_query_reset (int frame) { (void) frame; } // (the core's frames and passes call these two)
+void vk_pass_time (qvk_cmd *c, bool begin) { (void) c, (void) begin; }
+
 static struct
 {
 	qvk_query_kind kind;

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """null_scenes.py -- every golden scene (golden_scenes.py) started, played through its own script and 200 frames more, and
 quit, with whatever renders in the tree now. No picture is judged (what isn't ported yet is black): only that the game gets
-through the scene and out again, says nothing it shouldn't, and that every picture asked for was written.
+through the scene and out again by itself with exit code 0, says nothing it shouldn't, and that every picture asked for was written.
 
   python Misc/quakevr/vulkan/null_scenes.py <tree> [--only RE] [--jobs 2] [--frames 200] [--undrawn] [--flat] [--pre "cmd;cmd"]
                                             [--extra-args "-vkallpasses"]
@@ -42,7 +42,7 @@ def run(scene, args, lane):
     if args.undrawn:  # (its pictures would make run.sh draw)
         script = ";".join(c for c in script.split(";") if c != "screenshot" and not c.startswith("vr_eyeshot"))
     cmd = [golden.BASH, golden.KIT + "/run.sh", args.tree, "-NoDraw" if args.undrawn else "-Draw", "-Base", scene.base, "-Script", script,
-           "-Timeout", str(scene.timeout + 60), "-QuitOn", "GOLDEN_DONE", "-Filter", FILTER] + (["-ExtraArgs", extra] if extra else [])
+           "-Timeout", str(scene.timeout + 60), "-Filter", FILTER] + (["-ExtraArgs", extra] if extra else [])  # (no -QuitOn: it ends the game before its shutdown)
     env = dict({"SLOTS": "6"}, **os.environ)
     env["QVR_LANE"] = str(lane)
     p = subprocess.run(cmd, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace", check=False)
@@ -50,13 +50,15 @@ def run(scene, args, lane):
     os.makedirs(args.logs, exist_ok=True)
     with open("%s/%s.log" % (args.logs, scene.name), "w", encoding="utf-8") as f:
         f.write(text)
+    # run.sh's own line. TIMEOUT, a crash's code, or none when no game was started: the console is an older run's then
+    ended = re.findall(r"^(?:exit=\S*|TIMEOUT.*)", text, re.M)
+    if ended != ["exit=0"]:
+        return ["it didn't end by itself with exit=0: %s" % ("; ".join(ended) or "no game ran")] + sorted(set(BAD.findall(text)))[:4], time.time() - t0
     with open("%s/bases/%s/%s.lane%d/qconsole.log" % (golden.KIT, args.tree, scene.base, lane), encoding="utf-8", errors="replace") as f:
         console = f.read()
     problems = [] if re.search(r"^NULL_DONE", console, re.M) else ["it never got to the end of its frames"]
     if scene.until and not re.search(scene.until, console):
         problems.append("no line like %r" % scene.until)
-    if not re.search(r"^quit: ", console, re.M):
-        problems.append("it didn't quit by itself")
     wrote = len(re.findall(r"^Wrote (?:eyeshots|screenshots)/\S+\.png", console, re.M))
     if not args.undrawn and not scene.until and wrote != len(scene.files()):
         problems.append("%d pictures of %d" % (wrote, len(scene.files())))
@@ -83,7 +85,8 @@ def main():
         for base in {s.base for s in golden.scenes(args)}:
             lane_links.link(args.tree, base, lane)
     todo = queue.Queue()
-    for s in golden.scenes(args)[part - 1 :: parts]:
+    asked = golden.scenes(args)[part - 1 :: parts]
+    for s in asked:
         todo.put(s)
     results, lock = [], threading.Lock()
 
@@ -103,8 +106,8 @@ def main():
         t.start()
     for t in threads:
         t.join()
-    print("null_scenes: %d passed, %d failed" % (sum(results), len(results) - sum(results)))
-    return 0 if results and all(results) else 1
+    print("null_scenes: %d passed, %d failed" % (sum(results), len(asked) - sum(results)))  # (a scene without a result failed)
+    return 0 if asked and sum(results) == len(asked) else 1
 
 
 if __name__ == "__main__":

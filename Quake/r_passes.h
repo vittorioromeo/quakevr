@@ -61,6 +61,7 @@ void VR_UiDraw (qvk_cmd *c, const r_view_t *v);                // over it: HUD, 
 qvk_cmd *R_BeginPass (qvk_stream s, const qvk_pass *chain, int count, const r_view_t *v);
 void     R_EndPass (qvk_cmd *c);
 qvk_cmd *R_OpenPass (const r_view_t **v);                      // NULL: none is open
+void     R_AbortPasses (void);                                 // Host_Error and Host_EndGame, which jump over the R_EndPass: all that are open end
 #ifdef __cplusplus
 }
 #endif

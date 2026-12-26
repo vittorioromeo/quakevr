@@ -60,6 +60,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "cdaudio.h"
 #include "vr/vr_profile.h"
 #include "glquake.h"
+#include "r_passes.h" // QVR
 #include "host.h"
 #include "filelist.h"
 #include "vr/vr_alloccount.h"
@@ -241,6 +242,10 @@ static void Map_Checks_f (cvar_t *var)
 static void Host_UnwindGame (void)
 {
 	PR_SwitchQCVM (NULL);
+#ifndef QVR_DEDICATED
+	if (!isDedicated)
+		R_AbortPasses (); // (before anything prints: a print may draw the screen)
+#endif
 	VR_OnHostError ();
 }
 // QVR END
@@ -1075,6 +1080,7 @@ void _Host_Frame (double time)
 #ifndef QVR_DEDICATED
 	int seat; // the seat loop's (Host_NextSeat)
 	usercmd_t pendingcmds[MAX_SPLITSEATS]; // each seat's look and move gathered this frame
+	uint64_t coreframe; // the core's frame (vk/qvk.h) before the screen's update
 #endif
 	qboolean shaderwait;
 	// QVR END
@@ -1355,7 +1361,10 @@ void _Host_Frame (double time)
 		VR_ReflexMark (1); // QVR: Reflex: the simulation's end
 		VR_ReflexMark (2); // QVR: ... the render submission's start (its end and the present's: VR_ReflexPresent)
 		// QVR END
+		coreframe = qvk_frame_number ();
 		SCR_UpdateScreen ();
+		if (qvk_frame_number () == coreframe)
+			VID_EndCoreFrame (); // QVR: nothing was drawn (undrawn tests, a load): what was uploaded and deleted since goes all the same
 		VR_Rig2Restore (); // QVR: live grunts drawn on the authored rig given their own models back once drawn (vr/vr_rig2.cpp)
 		VR_ProfileEnd (); // QVR
 

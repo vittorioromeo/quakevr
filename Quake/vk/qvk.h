@@ -35,7 +35,7 @@ typedef struct { int level, levels, layer, layers; qvk_format as; qvk_aspect asp
 qvk_image             qvk_image_create (const qvk_image_desc *d);
 bool                  qvk_image_ensure (qvk_image *i, const qvk_image_desc *d);  // made again only when d differs; true when it was (its content is then undefined)
 void                  qvk_image_destroy (qvk_image *i);                          // freed when the frames that use it are done; *i becomes 0
-const qvk_image_desc *qvk_image_info (qvk_image i);                              // instead of glGetTexLevelParameteriv; never NULL (none: a 1x1 desc)
+const qvk_image_desc *qvk_image_info (qvk_image i);                              // instead of glGetTexLevelParameteriv; never NULL (none: a 1x1 desc). Good till the next create, which may be given it
 void                  qvk_image_write (qvk_image i, int level, int layer, qvk_rect r, const void *rows, int rowbytes); // 3D: layer is z. Before all of this frame's passes
 void                  qvk_image_clear (qvk_image i, const float rgba[4]);        // the whole of it, before all of this frame's passes. Neither goes into a runtime's image
 qvk_tex               qvk_sample (qvk_image i, qvk_sampler s);                   // of image 0: the 2D dummy
@@ -81,6 +81,7 @@ typedef struct {
 qvk_cmd *qvk_pass_begin (qvk_stream s, const qvk_pass *chain, int count); // count > 1: one render pass whose steps are joined in the tile
 void     qvk_pass_next (qvk_cmd *c);
 void     qvk_pass_end (qvk_cmd *c);
+void     qvk_passes_abort (void);                                        // an error jumped out of them (R_AbortPasses): every open pass ended at whatever step it stands, with the queries and labels left open. No error
 void     qvk_viewports (qvk_cmd *c, const qvk_rect *r, int count);        // one; up to 16 (gl_ViewportIndex) where qvk_caps.viewport_index; till the pass ends or the next call
 void     qvk_clear_rect (qvk_cmd *c, int target /* 0-3, 4: depth and stencil */, qvk_rect r, const float value[4]); // whole channels, whole bits
 void     qvk_stencil_default (qvk_cmd *c, uint8_t stencil);               // what QVK_ST_OFF means for the draws that follow (r_passes.c: QVK_ST_MARK_REACTIVE); till the pass ends or the next call

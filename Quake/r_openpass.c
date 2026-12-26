@@ -64,6 +64,13 @@ void R_EndPass (qvk_cmd *c)
 		openpasses[i] = openpasses[i + 1];
 }
 
+// An error's longjmp skips every R_EndPass on its way: without this the streams would stay taken till the program ends.
+void R_AbortPasses (void)
+{
+	numopenpasses = 0;
+	qvk_passes_abort ();
+}
+
 qvk_cmd *R_OpenPass (const r_view_t **v)
 {
 	const openpass_t *open = numopenpasses ? &openpasses[numopenpasses - 1] : NULL;

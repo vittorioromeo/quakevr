@@ -316,6 +316,7 @@ Quake/gl_vidsdl.c|ssbo_align 1
 Quake/gl_vidsdl.c|ubo_align 1
 Quake/gl_vidsdl.c|vid 1
 Quake/gl_vidsdl.c|vid_changed 1
+Quake/gl_vidsdl.c|vid_corestarted 1
 Quake/gl_vidsdl.c|vid_cmdline_haspos 1
 Quake/gl_vidsdl.c|vid_cmdline_window 1
 Quake/gl_vidsdl.c|vid_cmdline_x 1
