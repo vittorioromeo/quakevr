@@ -159,7 +159,7 @@ static void ReadFile (void)
 			if (h.bytes != sizeof (head))
 				Sys_Error ("replay: %s is no recorded frame of this version of the core", opt.file);
 			Read (&head, sizeof (head));
-			if (head.magic != VKR_MAGIC || !head.whole || head.structs != VKR_STRUCTS)
+			if (head.magic != VKR_MAGIC || !head.whole || (head.structs != VKR_STRUCTS && head.structs != VKR_STRUCTS_FOR (2)))
 				Sys_Error ("replay: %s %s", opt.file, head.magic != VKR_MAGIC || !head.whole ? "is no recorded frame, or was never finished" : "was recorded by another version of the core");
 			break;
 		case VKR_IMAGE:
@@ -589,9 +589,13 @@ static void One (const vkr_call *e, int eye)
 	}
 	else
 		s->c = qvk_stream_cmd ((qvk_stream) e->stream);
-	switch (e->op)
-	{
-	case VKR_VIEWPORTS:
+	// v2 kept just one word for the frame. The world and even adjacent model
+    // batches can require different specialisation constants in the same pass.
+    if (head.structs == VKR_STRUCTS && (e->op == VKR_DRAW || e->op == VKR_DISPATCH))
+        qvk_constants (e->settings);
+    switch (e->op)
+    {
+    case VKR_VIEWPORTS:
 		qvk_viewports (s->c, (const qvk_rect *) (e + 1), e->count);
 		break;
 	case VKR_CLEAR:

@@ -195,12 +195,16 @@ static void Cubes (qvk_cmd *c, qvk_tex color, uint32_t count)
 	s[0] = (skin_t) {color, qvk_black (QVK_2D)}; // (textures out of a buffer: the recorder must find them there)
 	s[1] = (skin_t) {qvk_sample_part (t.mipped, QVK_LINEAR | QVK_MIP_LINEAR, &(qvk_view_of) {.layer = 1, .layers = 1}), qvk_sample (t.picture, QVK_LINEAR)};
 	memcpy (qvk_ptr (command), indirect, sizeof (indirect));
-	qvk_draw (c, &d);
-	b.Offset[0] = 0.2f;
+	const uint32_t saved = vk_settings_word ();
+    qvk_constants (0x1234u);
+    qvk_draw (c, &d);
+    qvk_constants (0x2345u);
+    b.Offset[0] = 0.2f;
 	d.instances = 0;
 	d.indirect = command;
 	d.numindirect = 1;
 	qvk_draw (c, &d);
+	qvk_constants (saved);
 }
 
 static void Fullscreen (qvk_cmd *c, uint16_t program, const void *block, uint32_t size)
@@ -230,7 +234,10 @@ static void Dispatch (qvk_cmd *c)
 	const qvk_bind_image	images[3] = {{0, t.stored, 0}, {1, t.history, 0}, {2, t.grid, 0}};
 	const qvk_dispatch_desc d = {
 		.program = QVK_FORMS_STORE, .block = &b, .blocksize = sizeof (b), .storage = binds, .numstorage = 2, .images = images, .numimages = 3, .x = SIZE / 8, .y = SIZE / 8, .z = 1};
+	const uint32_t saved = vk_settings_word ();
+	qvk_constants (0x3456u);
 	qvk_dispatch (c, &d);
+	qvk_constants (saved);
 }
 
 static void BothEyes (const qvk_view *v, qvk_tex color)
@@ -340,6 +347,7 @@ static void Look (const char *path)
 	byte		  *data = Load (path, &size);
 	uint32_t	   count[VKR_END + 1] = {0}, ops[VKR_MIPS + 1] = {0}, results = 0, late = 0, i, latenumber = 0, gone = 0, goneplaces = 0, resultsnumber = 0, wrote = 0;
 	const vkr_head *h = (const vkr_head *) (data + sizeof (vkr_chunk));
+	uint32_t words = 0;
 	vkr_image	   images[64];
 	int			   pass;
 	memset (images, 0, sizeof (images));
@@ -367,7 +375,16 @@ static void Look (const char *path)
 				if (k->type == VKR_BUFFER && !strcmp (((const vkr_buffer *) p)->name, "results"))
 					resultsnumber = k->index;
 				for (i = 0; k->type == VKR_CALLS && i < k->bytes; i += (uint32_t) sizeof (vkr_call) + ((const vkr_call *) (p + i))->bytes)
-					ops[((const vkr_call *) (p + i))->op]++;
+					{
+                    const vkr_call *call = (const vkr_call *)(p + i);
+                    ops[call->op]++;
+                    if (call->op == VKR_DRAW && call->settings == 0x1234u)
+                        words |= 1;
+                    if (call->op == VKR_DRAW && call->settings == 0x2345u)
+                        words |= 2;
+                    if (call->op == VKR_DISPATCH && call->settings == 0x3456u)
+                        words |= 4;
+                }
 				continue;
 			}
 			for (i = 0; k->type == VKR_PLACE && i < k->bytes / sizeof (vkr_place); i++)
@@ -403,6 +420,7 @@ static void Look (const char *path)
 		}
 	free (data);
 	vk_check (count[VKR_HEAD] == 1 && count[VKR_END] == 1 && count[VKR_CALLS] == 2, "%u heads, %u ends, %u rounds", count[VKR_HEAD], count[VKR_END], count[VKR_CALLS]);
+	vk_check (words == 7, "distinct draw and compute settings in the same frame");
 	vk_check (ops[VKR_PASS] == 4 && ops[VKR_PASS_END] == 4 && ops[VKR_NEXT] == 1 && ops[VKR_VIEWPORTS] == 1 && ops[VKR_CLEAR] == 1 && ops[VKR_STENCIL] == 1 && ops[VKR_DRAW] == 10 &&
 				  ops[VKR_DISPATCH] == 1 && ops[VKR_COPY] == 1 && ops[VKR_SCALE_LINEAR] == 1 && ops[VKR_MIPS] == 1 && ops[VKR_VIEW] == 6,
 			  "%u passes, %u ends, %u steps, %u viewports, %u clears, %u stencils, %u views, %u draws, %u dispatches, %u copies, %u scaled, %u mips", ops[VKR_PASS], ops[VKR_PASS_END],

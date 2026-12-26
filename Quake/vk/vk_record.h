@@ -7,9 +7,10 @@
 #include "vk_core.h"
 
 #define VKR_MAGIC	0x52564B51u // "QKVR"
-#define VKR_VERSION 2
-#define VKR_STRUCTS                                                                                                                                                  \
-	((uint32_t) (VKR_VERSION * 1000003u ^ sizeof (qvk_pass) * 8191u ^ sizeof (qvk_draw_desc) * 131u ^ sizeof (qvk_dispatch_desc) * 17u ^ sizeof (qvk_view) ^ QVK_V_COUNT << 20 ^ \
+#define VKR_VERSION 3
+#define VKR_STRUCTS VKR_STRUCTS_FOR (VKR_VERSION)
+#define VKR_STRUCTS_FOR(version)                                                                                                                                                  \
+	((uint32_t) ((version) * 1000003u ^ sizeof (qvk_pass) * 8191u ^ sizeof (qvk_draw_desc) * 131u ^ sizeof (qvk_dispatch_desc) * 17u ^ sizeof (qvk_view) ^ QVK_V_COUNT << 20 ^ \
 				 QVK_FMT_COUNT << 25 ^ sizeof (vkr_head) << 5))
 
 typedef enum {
@@ -95,7 +96,7 @@ typedef enum {
 
 typedef struct {
 	uint16_t op, count;
-	uint32_t stream, bytes /* of the payload, a multiple of 16 */, pad;
+	uint32_t stream, bytes /* of the payload, a multiple of 16 */, settings; // v3: active qvk_constants for each draw and dispatch
 } vkr_call;
 
 typedef struct {

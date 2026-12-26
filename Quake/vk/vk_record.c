@@ -267,6 +267,7 @@ static byte *Call (vkr_op op, const qvk_cmd *c, int count, size_t bytes) // the 
 	e->count = (uint16_t) count;
 	e->stream = c->stream;
 	e->bytes = padded;
+    e->settings = op == VKR_DRAW || op == VKR_DISPATCH ? vk_settings_word () : 0;
 	sequence++;
 	return (byte *) (e + 1);
 }
