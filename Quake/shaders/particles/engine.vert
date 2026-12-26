@@ -7,7 +7,7 @@ layout(location=0) out vec2 out_uv;
 layout(location=1) out vec4 out_color;
 layout(location=2) out vec3 out_pos;
 
-layout(location=0) uniform vec3 Params;
+#include "particles/engine_block.glsl"
 #define ProjScale	Params.xy
 #define UVScale	Params.z
 
@@ -15,7 +15,7 @@ layout(location=0) uniform vec3 Params;
 void main()
 {
 	// figure the current corner: (-1, -1), (-1, 1), (1, -1) or (1, 1)
-	uvec2 flipsign = uvec2(gl_VertexID, gl_VertexID >> 1) << 31;
+	uvec2 flipsign = uvec2(gl_VertexIndex, gl_VertexIndex >> 1) << 31;
 	vec2 corner = uintBitsToFloat(floatBitsToUint(-1.0) ^ flipsign);
 
 	// project the center of the particle

@@ -1,0 +1,8 @@
+--- world/water.frag
++++ world/water.frag
+@@ -12,3 +12,4 @@
+ layout(location=0) in vec3 in_pos;
+-	layout(location=3) flat in uvec2 in_sampler;
++layout(location=3) flat in uint in_texture;
++#define Tex QVR_2D(in_texture)
+ layout(location=3, component=1) flat in uint in_flags; // QVR

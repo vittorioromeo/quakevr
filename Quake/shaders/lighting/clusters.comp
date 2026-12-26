@@ -3,13 +3,13 @@ layout(local_size_x=8, local_size_y=8, local_size_z=1) in;
 #include "common/framedata.glsl"
 #include "lighting/lights.glsl"
 
-#define LIGHT_CLUSTER_IMAGE_MODE writeonly
-#include "lighting/cluster_image.glsl"
+QVR_STORE(0, rg32ui) writeonly uimage3D LightClusters;
 
-layout(std140, binding=1) uniform InputUBO
+QVR_BLOCK
 {
 	mat4	TransposedProj;
 	mat4	View;
+	int		FirstSlice; // the second eye's: LIGHT_TILES_Z (lighting/cluster_image.glsl)
 };
 
 shared vec4 local_lights[MAX_LIGHTS]; // xyz = view space pos; w = radius
@@ -88,7 +88,7 @@ void main()
 	uint numlights = NumLights;
 	if (numlights == 0u)
 	{
-		imageStore(LightClusters, ivec3(gid), uvec4(0u));
+		imageStore(LightClusters, ivec3(gid) + ivec3(0, 0, FirstSlice), uvec4(0u));
 		return;
 	}
 	uint groupsize = gl_WorkGroupSize.x * gl_WorkGroupSize.y * gl_WorkGroupSize.z;
@@ -128,5 +128,5 @@ void main()
 	for (i = 0u; i < numlights; i++)
 		if (LightTouchesCluster(local_lights[i]))
 			clustermask[i >> 5u] |= 1u << (i & 31u);
-	imageStore(LightClusters, ivec3(gid), uvec4(clustermask[0], clustermask[1], 0u, 0u));
+	imageStore(LightClusters, ivec3(gid) + ivec3(0, 0, FirstSlice), uvec4(clustermask[0], clustermask[1], 0u, 0u));
 }

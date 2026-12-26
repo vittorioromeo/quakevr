@@ -1,0 +1,32 @@
+--- lighting/shadows.glsl
++++ lighting/shadows.glsl
+@@ -28,7 +28,4 @@
+ 	vec2 inv = 1.0 / vec2(textureSize(atlas, 0));
+-#ifdef QVR_LITE_SHADOWFILT // the ES lite form (C4l, QUEST_OPTIMISATIONS.md 6s): the kernel vr_shadow_filter chooses as a constant, the other three's code out (retro lighting off)
+-	const uint filt = uint(QVR_LITE_SHADOWFILT);
+-#else
+-	uint filt = ShadowFlags & 3u;
+-	if (RetroLight[3].x > 0.) // QVR: retro lighting's hard shadows: one tap; 2: on the shadow map's texels (blocky)
++	uint filt = (QVR_SETTINGS & QVR_SHADOW_FILTER_FIXED) != 0u ? QVR_SHADOW_FILTER : ShadowFlags & 3u; // (fixed: vr_shadow_filter's kernel a constant, the other three's code out; retro lighting off)
++	if ((QVR_SETTINGS & QVR_SHADOW_FILTER_FIXED) == 0u && RetroLight[3].x > 0.) // QVR: retro lighting's hard shadows: one tap; 2: on the shadow map's texels (blocky)
+ 	{
+@@ -38,3 +35,2 @@
+ 	}
+-#endif
+ 	if (filt == 0u)
+@@ -128,5 +124,4 @@
+ {
+-#ifdef QVR_LITE_NOPORTALLIGHT // vr_gles_define's probe (C4l); the ES lite form (C4l): no portal lights (vr_portals 0: none made)
+-    return 1.0;
+-#endif
++    if ((QVR_SETTINGS & QVR_NO_PORTALLIGHTS) != 0u) // (vr_portals 0: none made)
++        return 1.0;
+     vec4 gatelo = Lights[lk].gatelo;
+@@ -276,5 +271,4 @@
+ {
+-#ifdef QVR_LITE_NOMAPSHADOW // vr_gles_define's probe (C4e): no shadow code; the ES lite form (C4l): no map light shadows (vr_shadow_maplights 0: no light has one)
+-	return 1.0;
+-#endif
++	if ((QVR_SETTINGS & QVR_NO_MAPSHADOWS) != 0u) // (vr_shadow_maplights 0: no light has one)
++		return 1.0;
+ 	vec3 d = pos - origin;

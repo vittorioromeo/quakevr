@@ -1,4 +1,4 @@
-layout(std140, binding=2) uniform CarvedTextUBO
+QVR_VIEW_BLOCK(QVR_VB_OWN) CarvedTextUBO
 {
 	vec4	Right; // xyz the line's way, w texels a unit
 	vec4	Up; // xyz the letters' way up, w how strong the relief is (a greyed one's less)

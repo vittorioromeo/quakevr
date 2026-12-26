@@ -1,0 +1,200 @@
+--- alias/alias.frag
++++ alias/alias.frag
+@@ -3,7 +3,16 @@
+ // the frame data, lights and functions the alias fragment shader uses
+-#include "alias/framedata.glsl"
++#include "common/framedata.glsl"
++#define QVR_MIXED_TEXTURES 1
++#define ALIAS_TEXTURE(n) instances[in_instance].Textures[n]
++#define Tex_ ALIAS_TEXTURE(ALIAS_TEX_SKIN)
++#define FullbrightTex_ ALIAS_TEXTURE(ALIAS_TEX_FULLBRIGHT)
++#define NormalTex_ ALIAS_TEXTURE(ALIAS_TEX_NORMAL)
++#define Tex QVR_2D_MIXED(Tex_)
++#define FullbrightTex QVR_2D_MIXED(FullbrightTex_)
++#define SkinMaskTex QVR_2D_MIXED(ALIAS_TEXTURE(ALIAS_TEX_SKINMASK))
++#define GloveTex QVR_2D_MIXED(ALIAS_TEXTURE(ALIAS_TEX_GLOVE))
++#define GloveHeightTex QVR_2D_MIXED(ALIAS_TEXTURE(ALIAS_TEX_GLOVEHEIGHT))
++#define NailTex QVR_2D_MIXED(ALIAS_TEXTURE(ALIAS_TEX_NAIL))
+ #include "lighting/lights.glsl"
+-#define LIGHT_CLUSTER_IMAGE_MODE readonly
+ #include "lighting/cluster_image.glsl"
+-#define QVR_RETRO_LUT QVR_RETRO_LUT_UNIT_ALIAS
+ #include "common/retro.glsl"
+@@ -39,6 +48,4 @@
+ layout(location=13) in vec4 in_stump; // QVR: a stump's flesh (StumpFlesh): xyz the rest pose's place, w how near a cut joint (1 its reach)
+-#ifdef QVR_APLAIN_VLIGHT
+ layout(location=14) in vec3 in_vlight; // QVR: the own light worked out at the vertices (QVR_ALIAS_VS_VLIGHT)
+ layout(location=15) in vec3 in_vdyn; // QVR: ... and the dynamic lights
+-#endif
+ QVR_BUFFER(15) readonly buffer BarrelMaskBuffer { uint BarrelMasks[]; }; // QVR: hot barrels' triangles, a bit each (vr/vr_barrelmask.cpp; ssbo16: was 16)
+@@ -75,20 +82,7 @@
+ } // HSL for the armed humanoids' recolours (vr/vr_humlook.cpp)
+-#define PortalPlane FramePortalPlane
+-#define PortalMin FramePortalMin
+-#define PortalMax FramePortalMax
+-#define EyePos FrameEyePos
+ #include "common/behind_gate.glsl"
+-#undef EyePos
+-// The ES lite form (GL_AliasLiteDefines, C4j; QUEST_OPTIMISATIONS.md 6q): retro lighting (vr_retrolight 0: its frame data all
+-// 0, so RetroLight[5].z 0) taken out of main() as constants, as the world's QVR_WORLD_FS_LITE; after every function.
+-// vr_gles_define's probe (C4l): the models' retro textures' code out (vr_retro 0;
+-// C4m: no safe cut, QUEST_OPTIMISATIONS.md 6t)
+-#ifdef QVR_LITE_NORETROLIGHT
+-#define RetroLightBegin(a, b, c, d, e, f)
+-#define RetroLightModel(a, b, c)
+-#endif
+ // The models' plain form (glprogs.alias_plain, C4k; QUEST_OPTIMISATIONS.md 6r): a batch whose every instance leaves a
+-// feature off (vr_render.cpp VR_AliasPlainNeeds: its instance data's switch 0) is drawn by a program without that
+-// feature's code, as the lite form does for the settings; Adreno pays for an untaken branch's registers. Each
+-// QVR_APLAIN_* one feature: NOSKIN skin tone, gloves, nails, glove shells, forearm tint; NOGLOW hot blades and barrels,
++// feature off (vr_render.cpp VR_AliasPlainNeeds: its instance data's switch 0) is drawn without that
++// feature's code (QVR_SETTINGS); Adreno pays for an untaken branch's registers. Each
++// MODEL_* one feature: NOSKIN skin tone, gloves, nails, glove shells, forearm tint; NOGLOW hot blades and barrels,
+ // power-up and force grab glows; NOWOUNDS painted wounds and the wet coat; NODENTS flesh dents; NOSTUMP stumps; NOBUMP
+@@ -96,15 +90,3 @@
+ // dynamic occlusion, NODLIGHTS the dynamic lights.
+-#ifdef QVR_APLAIN_NOSKIN
+-#define GloveSheen(b, c) vec3(0.0)
+-#define NailGloss(b, c, g) vec3(0.0)
+-#endif
+-#ifdef QVR_APLAIN_NOWOUNDS
+-#define WoundSheen(w, b) vec3(0.0)
+-#endif
+-#ifdef QVR_APLAIN_NORIM
+-#define ModelRimReflect(n, b, s, l) vec3(0.0)
+-#endif
+ #if QVR_ALIAS_LEAN // questspikes3: the lean form (gl_shaders.c GL_AliasLeanDefines): no sheen; of the rim, the elite marker alone
+-#define WoundSheen(w, b) vec3(0.0)
+-#define ModelRimReflect(n, b, s, l) LeanElite(n)
+ vec3 LeanElite(vec3 n)
+@@ -120,8 +102,2 @@
+ #endif
+-#if defined(QVR_APLAIN_NOAO) || defined(QVR_ALITE_NOAO) // (C4x: the lite form's when the settings leave no occluder)
+-#define DynamicAO(p, n, s, c, d) 1.0
+-#endif
+-#ifdef QVR_APLAIN_NODLIGHTS
+-#define ModelDynamicLights(n, b, o, h, s) ((h) = 1.0, (s) = vec3(0.0), vec3(0.0))
+-#endif // the ES lite form's switches compiled out of main (GL_AliasLiteDefines; QUEST_OPTIMISATIONS.md 6q)
+ void main()
+@@ -131,7 +107,3 @@
+ 	vec2 uv = in_texcoord;
+-#ifdef QVR_APLAIN_NOSKIN // the models' plain form (QVR_ALIAS_FS_PLAIN)
+-	const bool gloveShell = false;
+-#else
+-	bool gloveShell = uv.x >= 1.5 && instances[in_instance].GloveShell.x > 0.0; // QVR: a glove's shell (its u 2 along)
+-#endif
++	bool gloveShell = (QVR_SETTINGS & QVR_MODEL_NO_SKIN) == 0u && uv.x >= 1.5 && instances[in_instance].GloveShell.x > 0.0; // QVR: a glove's shell (its u 2 along)
+ 	if (gloveShell)
+@@ -147,9 +119,6 @@
+ 	}
+-#ifdef QVR_APLAIN_NOMORPH // the models' plain form (QVR_ALIAS_FS_PLAIN)
+-	const vec3 morphSeam = vec3(0.0);
+-	const bool morphShown = true;
+-#else
+-	vec3 morphSeam; // QVR
+-	bool morphShown = Morph(morphSeam); // QVR: discarded at the end (after the derivatives)
+-#endif
++	vec3 morphSeam = vec3(0.0); // QVR
++	bool morphShown = true;
++	if ((QVR_SETTINGS & QVR_MODEL_NO_MORPH) == 0u)
++		morphShown = Morph(morphSeam); // QVR: discarded at the end (after the derivatives)
+ #if MODE == ALIASSHADER_NOPERSP
+@@ -164,6 +133,6 @@
+ // parallax occlusion mapping on the skin's heights (none in the ES lite form without parallax: every in_pdepth 0)
+-#if !defined(QVR_LITE_NOPARALLAX) && !QVR_ALIAS_LEAN
++#if !QVR_ALIAS_LEAN
+ 	// QVR: parallax occlusion mapping (vr_parallax_models) on the skin's heights, in the triangle's own frame, with
+ 	// fewer steps than the world's; read with the surface's mip level (the moved coordinates jump at occlusions)
+-	if (in_pdepth != 0.) // < 0: an authored map's heights (real steep relief: all the world's steps)
++	if ((QVR_SETTINGS & QVR_NO_PARALLAX) == 0u && in_pdepth != 0.) // < 0: an authored map's heights (real steep relief: all the world's steps)
+ 	{
+@@ -184,3 +153,7 @@
+ 	}
+-	QVR_MP vec4 result = Retro > 0 ? RetroSample(Tex_, uv, duvdx, duvdy, true) : textureGrad(Tex, uv, duvdx, duvdy);
++	QVR_MP vec4 result; // (no ?: with RetroSample, which is of full precision: the other read would be too)
++	if (Retro > 0)
++		result = RetroSample(Tex_, uv, duvdx, duvdy, true);
++	else
++		result = textureGrad(Tex, uv, duvdx, duvdy);
+ #endif
+@@ -195,3 +168,3 @@
+ 	float seamFlat = 0.0;
+-#ifndef QVR_APLAIN_NOSKIN
++	if ((QVR_SETTINGS & QVR_MODEL_NO_SKIN) == 0u)
+ 	{
+@@ -204,3 +177,2 @@
+ 	}
+-#endif // bare forearms' ends tinted to the hand's skin
+ // the skin's masked texels dyed (Recolor: vr/vr_humlook.cpp instanceRows; [3].x 0: none); [3].w the mask shown (the
+@@ -247,6 +219,17 @@
+ 	result.rgb += spec; // QVR
+-	result.rgb += WoundSheen(wounds, bumped); // QVR: wet blood and water shine
+-	result.rgb += GloveSheen(bumped, leatherGloss * leatherCover); // QVR: a glove's leather's soft sheen
+-	result.rgb += NailGloss(bumped, nailCover, nails.w - 1.0); // QVR: painted nails' gloss (vr_nail_gloss)
+-	result.rgb += ModelRimReflect(n, bumped, skin, result.a); // QVR: rim light and reflections (vr/vr_envmap.cpp)
++#if !QVR_ALIAS_LEAN
++	if ((QVR_SETTINGS & QVR_MODEL_NO_WOUNDS) == 0u)
++		result.rgb += WoundSheen(wounds, bumped); // QVR: wet blood and water shine
++#endif
++	if ((QVR_SETTINGS & QVR_MODEL_NO_SKIN) == 0u)
++	{
++		result.rgb += GloveSheen(bumped, leatherGloss * leatherCover); // QVR: a glove's leather's soft sheen
++		result.rgb += NailGloss(bumped, nailCover, nails.w - 1.0); // QVR: painted nails' gloss (vr_nail_gloss)
++	}
++#if QVR_ALIAS_LEAN
++	result.rgb += LeanElite(n);
++#else
++	if ((QVR_SETTINGS & QVR_MODEL_NO_RIM) == 0u)
++		result.rgb += ModelRimReflect(n, bumped, skin, result.a); // QVR: rim light and reflections (vr/vr_envmap.cpp)
++#endif
+ #if POSEVERTTYPE == 2
+@@ -262,6 +245,11 @@
+ 	QVR_MP vec3 fullbright = textureLod(FullbrightTex, uv, 0.).rgb; // fullbright: dimmed or boosted (QVR_ALIAS_FS_GLOW)
+-#elif defined(QVR_APLAIN_NOFB) // vr_gles_define's probe (C5f); qtune: a batch whose skins have no fullbrights (gl_shaders.c ALIASVAR_NOFB): no fullbright fetch
++#else
+ 	QVR_MP vec3 fullbright = vec3(0.0);
+-#else
+-	QVR_MP vec3 fullbright = Retro > 0 ? RetroSample(FullbrightTex_, uv, duvdx, duvdy, false).rgb : textureGrad(FullbrightTex, uv, duvdx, duvdy).rgb; // QVR: uv moved by parallax mapping; retro textures
++	if ((QVR_SETTINGS & QVR_MODEL_NO_FULLBRIGHT) == 0u) // (a batch whose skins have none: no fetch)
++	{
++		if (Retro > 0) // retro textures
++			fullbright = RetroSample(FullbrightTex_, uv, duvdx, duvdy, false).rgb;
++		else
++			fullbright = textureGrad(FullbrightTex, uv, duvdx, duvdy).rgb; // QVR: uv moved by parallax mapping
++	}
+ #endif
+@@ -273,4 +261,6 @@
+ 	result.rgb += wounds.glow; // QVR: a fresh burn's embers
+-#ifndef QVR_APLAIN_NOGLOW
+-	if (in_glow > 3.5) // QVR: an incandescent blade (vr/vr_meleehud.cpp hotGlow): 4 + 2 x its colour (16 levels a channel: r + 16g + 256b) + its strength (0..2); the metal glows from within, its bright parts most and yellower
++	if ((QVR_SETTINGS & QVR_MODEL_NO_GLOW) != 0u)
++	{
++	}
++	else if (in_glow > 3.5) // QVR: an incandescent blade (vr/vr_meleehud.cpp hotGlow): 4 + 2 x its colour (16 levels a channel: r + 16g + 256b) + its strength (0..2); the metal glows from within, its bright parts most and yellower
+ 	{
+@@ -312,3 +302,2 @@
+ 	}
+-#endif
+ 	result.rgb += morphSeam; // QVR: a morph's glowing seam
+@@ -323,5 +312,5 @@
+ 	result.rgb = QvrSceneTone(result.rgb); // QVR: above 1 in the eyes' float scene (vr_tonemap); rolled off straight into an eye's image
+-	float fog = exp2(abs(Fog.w) * -dot(in_pos, in_pos));
++	float fog = exp2(abs(BatchFog.w) * -dot(in_pos, in_pos));
+ 	fog = clamp(fog, 0.0, 1.0);
+-	result.rgb = mix(Fog.rgb, result.rgb, fog);
++	result.rgb = mix(BatchFog.rgb, result.rgb, fog);
+ 	out_fragcolor = result;
+@@ -329,6 +318,6 @@
+ 	// Note: sign bit is used as overbright flag
+-	if (abs(Fog.w) > 0.)
++	if (abs(BatchFog.w) > 0.)
+ 	{
+ 		out_fragcolor.rgb = sqrt(out_fragcolor.rgb);
+-		if (ScreenDither != 0.) out_fragcolor.rgb += SCREEN_SPACE_NOISE() * ScreenDither; // QVR: 0 in the eyes (vr_dither: VR_SceneDither): no noise made to be multiplied by 0
++		if (BatchScreenDither != 0.) out_fragcolor.rgb += SCREEN_SPACE_NOISE() * BatchScreenDither; // QVR: 0 in the eyes (vr_dither: VR_SceneDither): no noise made to be multiplied by 0
+ 		out_fragcolor.rgb *= out_fragcolor.rgb;
+@@ -336,3 +325,3 @@
+ #else
+-	if (ScreenDither != 0.) out_fragcolor.rgb += QvrScreenDither(out_fragcolor.rgb, ScreenDither); // QVR: 0 in the eyes (vr_dither: VR_SceneDither), but drawn straight into an image (negative: the eyes' own dither); no noise made to be multiplied by 0
++	if (BatchScreenDither != 0.) out_fragcolor.rgb += QvrScreenDither(out_fragcolor.rgb, BatchScreenDither); // QVR: 0 in the eyes (vr_dither: VR_SceneDither), but drawn straight into an image (negative: the eyes' own dither); no noise made to be multiplied by 0
+ #endif

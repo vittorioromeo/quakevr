@@ -6,9 +6,7 @@ layout(location = 0) in vec4 InPos;
 layout(location = 1) in vec4 InNormal;
 layout(location = 2) in vec4 InColor;
 layout(location = 3) in vec4 InExtra;
-layout(location = 1) uniform vec4 Eye; // w: the clock (s);        // xyz, w the clock (s)
-layout(location = 4) uniform vec4 GlowParams; // x size, y pulled toward the eye (of its radius)
-layout(location = 8) uniform vec4 Styles[16]; // the light styles' levels (1: 'm')
+#include "ambient/shafts_block.glsl"
 layout(location = 0) out vec3 vWorld;
 layout(location = 1) out vec4 vAlong;  // x along, y around, z kind, w end fade start
 layout(location = 2) out vec3 vColor;

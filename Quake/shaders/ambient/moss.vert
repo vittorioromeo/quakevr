@@ -44,9 +44,9 @@ void main()
 		return;
 	}
 	int segs = int(MossParams1.y + 0.5);
-	int row = min(gl_VertexID >> 1, segs);
+	int row = min(gl_VertexIndex >> 1, segs);
 	float t = float(row) / float(segs);
-	float side = (gl_VertexID & 1) == 0 ? -1.0 : 1.0;
+	float side = (gl_VertexIndex & 1) == 0 ? -1.0 : 1.0;
 	float kind = floor(in_colorSeed.a);
 	float seed = fract(in_colorSeed.a);
 	// burnall: the grass's fire on a strand (QvrFireClock, QvrFireLight). It waits for the fire's front (age under 0: as

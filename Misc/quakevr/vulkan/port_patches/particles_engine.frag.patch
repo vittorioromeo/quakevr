@@ -1,0 +1,6 @@
+--- particles/engine.frag
++++ particles/engine.frag
+@@ -9,3 +9,2 @@
+ #include "particles/engine_block.glsl"
+-#define QVR_RETRO_LUT QVR_RETRO_LUT_UNIT_SPRITE
+ #include "common/retro.glsl" // retro textures (vr/vr_retro.h)

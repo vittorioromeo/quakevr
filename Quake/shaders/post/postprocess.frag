@@ -1,10 +1,6 @@
-layout(binding=0) uniform sampler2D GammaTexture;
-layout(binding=1) uniform usampler3D PaletteLUT;
-
 #include "common/palette.glsl"
 #include "common/noise.glsl"
 
-layout(location=0) uniform vec4 Params;
 #include "post/postprocess.glsl" // the eyes' bloom (vr_bloom.cpp), under-water view (vr/vr_water.cpp), tone curve, grade and dither (vr/vr_tonemap.cpp)
 
 layout(location=0) out vec4 out_fragcolor;
@@ -16,14 +12,14 @@ void main()
 	float scale = Params.z;
 	float dither = Params.w;
 #if PALETTIZE // the Quake VR underwater taps below only without PALETTIZE
-	out_fragcolor = texelFetch(GammaTexture, ivec2(gl_FragCoord), 0);
+	out_fragcolor = texelFetch(GammaTexture, ivec3(ivec2(QVR_FRAGCOORD), QVR_VIEW), 0);
 #else
 	if (!(WaterParams.y + WaterParams.z > 0.0)) // QVR: under water the four taps below are the colour (alpha: 1 below)
-		out_fragcolor = texelFetch(GammaTexture, ivec2(gl_FragCoord), 0);
+		out_fragcolor = texelFetch(GammaTexture, ivec3(ivec2(QVR_FRAGCOORD), QVR_VIEW), 0);
 #endif
 // under water, the view wobbled and blurred; the bloom added
 	vec2 pp_size = PostView.xy; // QVR: the view's size, its drawn part (QVR_POSTPROCESS_GRADE_DITHER's too: its targets may be larger)
-	vec2 buv = gl_FragCoord.xy / pp_size;
+	vec2 buv = QVR_FRAGCOORD.xy / pp_size;
 	if (WaterParams.y + WaterParams.z > 0.0) // QVR: under water: a slow wobble of the direction looked in, in the world
 	{ // (the same in both eyes, fixed to the world as the head turns), and a little blur
 		vec2 buv0 = buv; // (the UI mask is read here: unwarped)
@@ -40,20 +36,20 @@ void main()
 		tuv = clamp(tuv + w * (WaterParams.y * aspect), vec2(0.0), vec2(1.0));
 		buv = tile.xy + tuv * tile.zw;
 		vec2 b = max(WaterParams.z, 0.5 / size.y) * aspect;
-		out_fragcolor.rgb = (texture(WaterScene, QvrViewUV(tile.xy + clamp(tuv + b, lo, 1.0 - lo) * tile.zw, SceneMap)).rgb +
-			texture(WaterScene, QvrViewUV(tile.xy + clamp(tuv - b, lo, 1.0 - lo) * tile.zw, SceneMap)).rgb +
-			texture(WaterScene, QvrViewUV(tile.xy + clamp(tuv + vec2(b.x, -b.y), lo, 1.0 - lo) * tile.zw, SceneMap)).rgb +
-			texture(WaterScene, QvrViewUV(tile.xy + clamp(tuv + vec2(-b.x, b.y), lo, 1.0 - lo) * tile.zw, SceneMap)).rgb) * 0.25;
+		out_fragcolor.rgb = (texture(WaterScene, vec3(QvrViewUV(tile.xy + clamp(tuv + b, lo, 1.0 - lo) * tile.zw, SceneMap), QVR_VIEW)).rgb +
+			texture(WaterScene, vec3(QvrViewUV(tile.xy + clamp(tuv - b, lo, 1.0 - lo) * tile.zw, SceneMap), QVR_VIEW)).rgb +
+			texture(WaterScene, vec3(QvrViewUV(tile.xy + clamp(tuv + vec2(b.x, -b.y), lo, 1.0 - lo) * tile.zw, SceneMap), QVR_VIEW)).rgb +
+			texture(WaterScene, vec3(QvrViewUV(tile.xy + clamp(tuv + vec2(-b.x, b.y), lo, 1.0 - lo) * tile.zw, SceneMap), QVR_VIEW)).rgb) * 0.25;
 		if (WaterParams.w > 0.0) // QVR: flat: the 2D layer (menu, console, HUD) over the scene: any pixel it covers (alpha, 2 bits: a fade too) stays unwarped
 		{
-			vec4 ui = texture(WaterScene, QvrViewUV(buv0, SceneMap));
+			vec4 ui = texture(WaterScene, vec3(QvrViewUV(buv0, SceneMap), QVR_VIEW));
 			out_fragcolor.rgb = mix(out_fragcolor.rgb, ui.rgb, smoothstep(0.0, 0.34, ui.a));
 		}
 	}
 	if (BloomStrength > 0.0) // QVR: by one bilinear tap, the smoothing done at the quarter (vr_bloom.cpp)
-		out_fragcolor.rgb += texture(BloomTexture, QvrViewUV(buv, BloomMap)).rgb * BloomStrength; // under water, the view wobbled and blurred; the bloom added
+		out_fragcolor.rgb += texture(BloomTexture, vec3(QvrViewUV(buv, BloomMap), QVR_VIEW)).rgb * BloomStrength; // under water, the view wobbled and blurred; the bloom added
 #if PALETTIZE == 1
-	vec2 noiseuv = floor(gl_FragCoord.xy * scale) + 0.5;
+	vec2 noiseuv = floor(QVR_FRAGCOORD.xy * scale) + 0.5;
 	out_fragcolor.rgb = sqrt(out_fragcolor.rgb);
 	out_fragcolor.rgb += DITHER_NOISE(noiseuv) * dither;
 	out_fragcolor.rgb *= out_fragcolor.rgb;

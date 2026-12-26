@@ -1,14 +1,13 @@
 layout(local_size_x=128) in;
 
-layout(location=0) uniform int Offset;
+QVR_BLOCK
+{
+	int Offset;
+};
 
 #include "common/palette.glsl"
 
-#ifdef GL_ES // ES 3.1 has no r8ui images: r32ui there (VR_GLESImageFormat)
-layout(r32ui, binding=0) uniform writeonly uimage3D PaletteLUT;
-#else
-layout(r8ui, binding=0) uniform writeonly uimage3D PaletteLUT;
-#endif
+QVR_STORE(0, r8ui) writeonly uimage3D PaletteLUT;
 
 vec3 sRGBToLinearRGB(vec3 v)
 {
@@ -39,9 +38,9 @@ vec3 NormalizeColor(uvec3 clr8)
 	vec3 clr = vec3(clr8) * (1./255.);
 #if MODE >= 1
 	clr = sRGBToLinearRGB(clr);
-	#if MODE >= 2
+#if MODE >= 2
 		clr = LinearRGBToOKLab(clr);
-	#endif
+#endif
 #endif
 	return clr;
 }

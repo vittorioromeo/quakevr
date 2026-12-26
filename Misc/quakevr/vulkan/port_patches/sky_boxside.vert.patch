@@ -1,0 +1,10 @@
+--- sky/boxside.vert
++++ sky/boxside.vert
+@@ -1 +1,2 @@
++#include "common/stereo_views.glsl"
+ #include "sky/boxside_block.glsl"
+@@ -10,3 +11,3 @@
+ {
+-	gl_Position = MVP * vec4(BoxEye + in_dir, 1.0); // QVR: was EyePos
++	gl_Position = ViewProj * vec4(EyePos + in_dir, 1.0);
+ 	gl_Position.z = gl_Position.w; // map to far plane

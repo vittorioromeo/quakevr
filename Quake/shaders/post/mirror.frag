@@ -1,28 +1,34 @@
-layout(binding = 0) uniform sampler2D Scene;
-layout(binding = 1) uniform sampler2D Bloom;
-layout(binding = 3) uniform sampler3D GradeLUT;
-layout(location = 1) uniform vec4 Dest;   // the window's rectangle: x0, y0, 1 / width, 1 / height
-layout(location = 2) uniform float BloomStrength;
-layout(location = 3) uniform vec4 Tone;   // as the post-process's (vr_tonemap.hpp: tonemap::bind)
-layout(location = 4) uniform vec4 Params; // x: 0 nearest (an eye as it is), 1 Catmull-Rom, 2 bilinear
-layout(location = 5) uniform vec4 WaterParams; // the post-process's: time, wobble, blur (both 0: not under water)
-layout(location = 6) uniform vec4 WaterProj;   // ndc x = x + y * left / forward, ndc y = z + w * up / forward
-layout(location = 7) uniform vec3 WaterFwd;    // the scene's view axes in the world
-layout(location = 8) uniform vec3 WaterLeft;
-layout(location = 9) uniform vec3 WaterUp;
-layout(location = 10) uniform vec3 Map0;  // Map's columns: the window (-1..1, 1) to the scene's uv (homogeneous)
-layout(location = 11) uniform vec3 Map1;
-layout(location = 12) uniform vec3 Map2;
-layout(location = 13) uniform vec4 SlowLook; // bullet time: strength, desaturation, vignette, unused
-layout(location = 14) uniform vec3 SlowTint;
-layout(location = 15) uniform vec2 SceneSize; // the scene's drawn part's size (its texture can be larger: dynamic resolution's ceiling)
-layout(location = 16) uniform vec4 SceneMap;  // QvrViewUV's map of it: uv over the drawn part to the texture's
-layout(location = 17) uniform vec4 BloomMap;  // ... of the glow
+QVR_BLOCK
+{
+	vec4 Dest;   // the window's rectangle: x0, y0, 1 / width, 1 / height
+	vec4 Tone;   // as the post-process's (vr_tonemap.hpp: tonemap::bind)
+	vec4 Params; // x: 0 nearest (an eye as it is), 1 Catmull-Rom, 2 bilinear
+	vec4 WaterParams; // the post-process's: time, wobble, blur (both 0: not under water)
+	vec4 WaterProj;   // ndc x = x + y * left / forward, ndc y = z + w * up / forward
+	vec4 SlowLook; // bullet time: strength, desaturation, vignette, unused
+	vec4 SceneMap;  // QvrViewUV's map of it: uv over the drawn part to the texture's
+	vec4 BloomMap;  // ... of the glow
+	vec3 WaterFwd;    // the scene's view axes in the world
+	vec3 WaterLeft;
+	vec3 WaterUp;
+	vec3 Map0;  // Map's columns: the window (-1..1, 1) to the scene's uv (homogeneous)
+	vec3 Map1;
+	vec3 Map2;
+	vec3 SlowTint;
+	vec2 SceneSize; // the scene's drawn part's size (its texture can be larger: dynamic resolution's ceiling)
+	float BloomStrength;
+	float Eye; // the layer shown: a view of both eyes has two
+	QVR_TEX Scene_;
+	QVR_TEX Bloom_;
+	QVR_TEX GradeLUT_;
+};
+#define Scene QVR_ARRAY(Scene_)
+#define Bloom QVR_ARRAY(Bloom_)
 layout(location = 0) out vec4 Out;
 #include "common/tone.glsl"
 #include "common/view_uv.glsl"
 
-vec3 SceneTap(vec2 uv) { return texture(Scene, QvrViewUV(uv, SceneMap)).rgb; } // (uv over the drawn part)
+vec3 SceneTap(vec2 uv) { return texture(Scene, vec3(QvrViewUV(uv, SceneMap), Eye)).rgb; } // (uv over the drawn part)
 
 // Catmull-Rom in nine bilinear reads (the middle two texels of each axis in one).
 vec3 CatmullRom(vec2 uv)
@@ -50,7 +56,7 @@ vec3 CatmullRom(vec2 uv)
 
 void main()
 {
-    vec2 ndc = (gl_FragCoord.xy - Dest.xy) * Dest.zw * 2.0 - 1.0;
+    vec2 ndc = (QVR_FRAGCOORD.xy - Dest.xy) * Dest.zw * 2.0 - 1.0;
     vec3 h = mat3(Map0, Map1, Map2) * vec3(ndc, 1.0);
     vec2 uv = h.xy / h.z;
     vec3 c;
@@ -87,7 +93,7 @@ void main()
     }
     if(BloomStrength > 0.0) // by one bilinear tap, the smoothing done at the quarter (vr_bloom.cpp)
     {
-        c += texture(Bloom, QvrViewUV(uv, BloomMap)).rgb * BloomStrength;
+        c += texture(Bloom, vec3(QvrViewUV(uv, BloomMap), Eye)).rgb * BloomStrength;
     }
     if(Tone.x > 0.0)
         c = QvrTonemap(c * Tone.x, Tone.yz);
@@ -100,6 +106,6 @@ void main()
         c *= 1.0 - SlowLook.x * SlowLook.z * smoothstep(0.35, 1.7, dot(ndc, ndc));
     }
     if(Tone.w > 0.0)
-        c = QvrGrade(GradeLUT, c, Tone.w);
+        c = QvrGrade(GradeLUT_, c, Tone.w);
     Out = vec4(c, 1.0);
 }

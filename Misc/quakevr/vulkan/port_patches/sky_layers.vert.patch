@@ -1,0 +1,13 @@
+--- sky/layers.vert
++++ sky/layers.vert
+@@ -7,3 +7,3 @@
+ layout(location=0) out vec3 out_dir;
+-	layout(location=1) flat out uvec4 out_samplers;
++layout(location=1) flat out uvec2 out_textures;
+ 
+@@ -18,4 +18,3 @@
+ 	out_dir.z *= 3.0; // flatten the sphere
+-	out_samplers.xy = call.txhandle;
+-	out_samplers.zw = call.fbhandle;
++	out_textures = uvec2(call.tex, call.fullbright);
+ }

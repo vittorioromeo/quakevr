@@ -1,0 +1,43 @@
+--- alias/functions.glsl
++++ alias/functions.glsl
+@@ -24,8 +24,4 @@
+ 	vec3 spos = RetroShadowAt(in_pos + EyePos, pos); /* ... where the shadows are looked up */
+-#ifdef QVR_LITE_NODLFALLOFF // the ES lite form (C4l): no DarkPlaces falloff (vr_dlight_falloff 0)
+-	const bool darkplaces = false;
+-#else
+-	bool darkplaces = (ShadowFlags & 16u) != 0u;
+-#endif
+-	float unit = (ShadowFlags & 32u) != 0u ? 1.0 / 128.0 : Fog.w < 0. ? 2.0 / 200.0 : 1.0 / 200.0; // the sign of Fog.w: overbright models
++	bool darkplaces = (QVR_SETTINGS & QVR_NO_DLIGHT_FALLOFF) == 0u && (ShadowFlags & 16u) != 0u;
++	float unit = (ShadowFlags & 32u) != 0u ? 1.0 / 128.0 : BatchFog.w < 0. ? 2.0 / 200.0 : 1.0 / 200.0; // the sign of BatchFog.w: overbright models
+ 	float angleScale = darkplaces ? 1.0 : 2.0; // LightAngle doubles the lit part (over its ambient 0.3)
+@@ -42,3 +38,3 @@
+ 			mask ^= 1u << j;
+-#ifdef QVR_LITE_PLAINLIGHT // the ES lite form (C4q, QUEST_OPTIMISATIONS.md 6x): plain lights alone
++			if ((QVR_SETTINGS & QVR_PLAIN_LIGHTS) != 0u) // plain lights alone (QUEST_OPTIMISATIONS.md 6x)
+ 			{ // (no shadow maps: their code out of the loop, the light's members read one by one; a spot's cone, DarkPlaces' falloff kept)
+@@ -65,4 +61,4 @@
+ 					spec += plit * (pow(max(dot(bumped, normalize(pdir + toEye)), 0.0), SpecLobe.x) * SpecLobe.y * LightTweak.z) * pcol;
++				continue;
+ 			}
+-#else
+ 			uint lk = ofs + uint(j);
+@@ -103,3 +99,2 @@
+ 				spec += lit * (pow(max(dot(bumped, normalize(dir + toEye)), 0.0), SpecLobe.x) * SpecLobe.y * LightTweak.z) * l_color;
+-#endif // (the plain form)
+ 		}
+@@ -337,3 +332,3 @@
+ // A fine mask's relief in units: blood sunk into the skin (a little at its edge, most at a wound's core), char
+-// crusted and cracked (FrameWater3.zw: their strengths).
++// crusted and cracked (Water3.zw: their strengths).
+ float WoundHeight(vec2 uv, vec4 wi, ivec3 fineSize)
+@@ -345,3 +340,3 @@
+ 	float blood = smoothstep(0.2, 0.44, m.r) * 0.35 + smoothstep(0.5, 0.95, m.r) * 0.65;
+-	return FrameWater3.z * burn * (1.0 - 0.6 * smoothstep(0.2, 0.44, m.r)) * (0.3 * crust - 0.1) - FrameWater3.w * 0.2 * blood; // (blood over char smooths it)
++	return Water3.z * burn * (1.0 - 0.6 * smoothstep(0.2, 0.44, m.r)) * (0.3 * crust - 0.1) - Water3.w * 0.2 * blood; // (blood over char smooths it)
+ }
+@@ -379,3 +374,3 @@
+ 		soft = 1.0;
+-		if (FrameWater3.z + FrameWater3.w > 0.0 && m.r + m.g > 0.0)
++		if (Water3.z + Water3.w > 0.0 && m.r + m.g > 0.0)
+ 		{

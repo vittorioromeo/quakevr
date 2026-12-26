@@ -1,6 +1,5 @@
 #include "common/constants.glsl"
 #if RETRO
-#define QVR_RETRO_LUT QVR_RETRO_LUT_UNIT_GFX
 #include "common/retro.glsl"
 #endif
 // MODE: the Shade, one program each (compiled with "#define MODE n" and BLENDED, programFor): each gets only the
@@ -21,57 +20,30 @@
 // shown in its own colours (its near-white text, its red warnings, its tinted background), each channel torn apart as
 // the phosphor's were; only white strokes get the whitish cores, and the halo is in the strokes' own colours.
 
-layout(location = 2) uniform vec4 Params;
-layout(location = 3) uniform vec3 Size; // Mode 4's virtual screen: pixels across, down, scanlines a pixel
-layout(location = 16) uniform float TrueColor; // Mode 4: 1 the texture's own colours, 0 its brightness in the vertex colour
-layout(location = 18) uniform vec4 Frame; // Mode 4 as rounded glass (State::frame): corner radius, bevel (pixels), vignette, sheen
-layout(location = 19) uniform vec4 Glass; // and the glass's colour under the face (rgb), the digits' softness (a)
-layout(location = 20) uniform float Taper; // and its shape (State::taper): a trapezoid, its top this much of its bottom
-layout(location = 22) uniform float LodBias; // Mode 4 (State::lodBias): texture levels sharper
-layout(location = 21) uniform float InkAlpha; // Mode 4 (State::inkAlpha): > 0 its face translucent, its lit strokes opaque, all times this
-layout(location = 4) uniform int SoftOn; // State::sceneDistances on unit 1
-#if MODE == 1
-layout(location = 17) uniform vec2 Band; // the falloffs drawn: above x, up to y (State::once's bands; else all)
-#endif
-// Teleporters shown in this view (vr_portals.cpp VR_PortalFrameData; set for the particles only, else none): what lies
-// behind one, seen through its aperture from the eye, is hidden by the view through it (a translucent gate surface,
-// vr_teleporter_surface_opacity under 1, writes no depth: torch fire behind it showed over it).
-layout(location = 64) uniform int PortalCount;
-layout(location = 65) uniform vec3 PortalEye;
-layout(location = 66) uniform vec4 PortalPlanes[8];
-layout(location = 74) uniform vec4 PortalLo[8];
-layout(location = 82) uniform vec4 PortalHi[8];
-layout(binding = 0) uniform sampler2D Tex;
-layout(binding = 1) uniform sampler2D SceneDistances;
-in vec2 uv;
-in vec4 color;
-in float soft;
-in float viewDepth;
-in vec3 worldPos;
-out vec4 result;
-#ifdef PARTICLE_WASTE
+#include "gfx/shade_block.glsl"
+QVR_VIEW_IMAGE(QVR_VI_DISTANCES) sampler2DArray SceneDistances;
+layout(location = 0) in vec2 uv;
+layout(location = 1) in vec4 color;
+layout(location = 2) in float soft;
+layout(location = 3) in float viewDepth;
+layout(location = 4) in vec3 worldPos;
+layout(location = 0) out vec4 result;
+#if PARTICLE_WASTE
 // vr_debug_particle_waste: each slot's fragments shaded, visible, and more than faint (readParticleWaste). Early tests
 // declared, as the plain shader gets them (no depth written): only the fragments it would shade are counted.
 layout(early_fragment_tests) in;
-layout(std430, binding = 13) buffer ParticleWaste
+QVR_BUFFER(13) buffer ParticleWaste
 {
     uint wasteCounts[];
 };
-layout(location = 93) uniform float WasteFaint;
-flat in int wasteSlot;
+layout(location = 5) flat in int wasteSlot;
 #endif
-#if RETRO
-layout(location = 9) uniform int RetroSet; // retro textures' set (vr_retro.h; 0 none): blocks in world units
+#if PARTICLE_PLAIN
+layout(location = 6) flat in float particlePlain; // (the particles' vertex shader: 1, never through retro textures)
+layout(location = 7) flat in vec2 particleCell;   // its cell's size in the atlas (UVs)
 #endif
-#ifdef PARTICLE_PLAIN
-flat in float particlePlain; // (the particles' vertex shader: 1, never through retro textures)
-flat in vec2 particleCell;   // its cell's size in the atlas (UVs)
-// vr_particle_retro_min_blocks: at least this many retro blocks across a particle's texture (0: the world-unit grid
-// alone). A drop smaller than a block was one flat square, big and untextured near the eye.
-layout(location = 97) uniform float MinBlocks; // (94-96: QVR_FLATFOV_GFX_GLSL's)
-#endif
-#ifdef PARTICLE_RETRO_GRID
-flat in vec3 particleGridScale;
+#if PARTICLE_RETRO_GRID
+layout(location = 8) flat in vec3 particleGridScale;
 // A planar particle's UV density is constant. The vertex shader derives it from the final
 // stretched/pulled quad; keep the view-dependent edge filtering and colour conversion here.
 void RetroBeginParticle(vec2 duvdx, vec2 duvdy, vec3 dpdx, vec3 dpdy)
@@ -95,7 +67,7 @@ void RetroBeginParticle(vec2 duvdx, vec2 duvdy, vec3 dpdx, vec3 dpdy)
     if(RetroP2.y > 0.0)
         RetroGrid *= particleGridScale.xy;
     vec2 w = (abs(duvdx) + abs(duvdy)) * RetroGrid;
-#ifdef PARTICLE_RETRO_CENTRE_NEAR
+#if PARTICLE_RETRO_CENTRE_NEAR
     RetroFar = 0.0;
 #else
     float fade = RetroP0.z;
@@ -106,13 +78,7 @@ void RetroBeginParticle(vec2 duvdx, vec2 duvdy, vec3 dpdx, vec3 dpdy)
 #endif
 // The mipmap level the hardware would pick at uv (textureQueryLod's .y). OpenGL ES has no textureQueryLod (desktop
 // GL 4.0): there the same from the derivatives of uv in texels (the Quest's Adreno refuses it; C4b).
-#ifdef TUBE_PATTERN
-// (ropes8a) A tube's surface pattern (drawTube's `pattern`): 0 plain, 1 wood, 2 metal. `q` the surface point: x, y round
-// the tube's axis, z along it (units; the tube vertex shader's worldPos). Value noise, seamless round the tube (3D).
-layout(location = 6) uniform vec3 Albedo;
-layout(location = 9) uniform vec3 Rust;
-layout(location = 10) uniform int Flat;
-layout(location = 12) uniform int Pattern;
+#if TUBE_PATTERN
 float tubeHash(vec3 p)
 {
     p = fract(p * 0.3183099 + 0.1);
@@ -145,16 +111,12 @@ vec3 tubePattern(vec3 q)
     }
     return vec3(1.0); // (a metal pole, Pattern 2, is metalPoleShade's)
 }
-// (ropetex) Pattern 3, a braided rope: `Braid` strands (x) laid round it, a full turn every |y| thicknesses (y > 0:
-// the grooves also shift with the view, parallax, on desktop GL), their relief (z: 0 flat, 1 round strands) and colour
-// variation (w). (One uniform, used by every build: the GLES one has no parallax.)
-layout(location = 98) uniform vec4 Braid;
-in vec4 tubeLit;
-in vec4 tubeLamp;
-in vec4 tubeKey;
-in vec3 tubeLampDir;
-in vec3 tubeEye;
-in vec2 tubeWear;
+layout(location = 9) in vec4 tubeLit;
+layout(location = 10) in vec4 tubeLamp;
+layout(location = 11) in vec4 tubeKey;
+layout(location = 12) in vec3 tubeLampDir;
+layout(location = 13) in vec3 tubeEye;
+layout(location=14) in vec2 tubeWear;
 // The strands crossed at angle th round the tube (radians) and s along it (units): its whole part the strand, its
 // fraction the place across it (0 and 1 the grooves).
 float braidPhase(float th, float s, float pitch)
@@ -183,7 +145,7 @@ vec3 braidShade()
     vec3 eu = vec3(-sin(th), cos(th), 0.0);
     vec3 v = normalize(tubeEye - nrm * r);
     float hu = relief * 3.14159265 * r / n; // a crown's height over a groove (units)
-#ifndef GL_ES
+#ifndef QVR_QUEST
     if(Braid.y > 0.0 && relief > 0.0)
     {
         // Parallax: where the view meets the strands sunk into the tube (one step: the height at the first guess).
@@ -247,7 +209,7 @@ vec3 hoseShade()
     float hu = 0.28 * r * relief;
     vec3 nrm = vec3(cos(th), sin(th), 0.0);
     vec3 v = normalize(tubeEye - nrm * r);
-#ifndef GL_ES
+#ifndef QVR_QUEST
     if(relief > 0.0)
     {
         float h0 = hoseProfile(fract(s / pitch)).x;
@@ -317,7 +279,7 @@ vec3 metalPoleShade()
     vec3 nrm = vec3(cos(th), sin(th), 0.0);
     vec3 eu  = vec3(-sin(th), cos(th), 0.0);
     vec3 v   = normalize(tubeEye - nrm * r);
-#ifndef GL_ES
+#ifndef QVR_QUEST
     if (detailFade > 0.0)
     {
         // 2-step parallax along the view ray in cylindrical (th, s) coordinates.
@@ -416,7 +378,7 @@ vec3 chainShade()
     float detailFade = 1.0 - smoothstep(0.35, 1.15, foot);
     vec3 surfLocal = nrm * halfFace + eu * u;
     vec3 v = normalize(tubeEye - surfLocal);
-#ifndef GL_ES
+#ifndef QVR_QUEST
     if (detailFade > 0.0)
     {
         // 2-step parallax in link-local (uNorm, sNorm) coordinates.
@@ -464,7 +426,7 @@ vec3 chainShade()
 // (ropefray) A cut rope's face (tubeEnd +-1; worldPos.xy across it in radii, tubeKey.w where along the rope) and its
 // loose fibres (2), lit per vertex (`c`): the face's fibre ends speckled, the braid's strands' seams darker (where its
 // grooves meet the face), the skin round its rim darker; a loose fibre a little uneven along it.
-in float tubeEnd;
+layout(location=14, component=2) in float tubeEnd;
 vec3 cutShade(vec3 c)
 {
     if (tubeEnd > 1.5)
@@ -485,9 +447,9 @@ vec3 cutShade(vec3 c)
 #endif
 float queryLod()
 {
-#ifdef GL_ES
+#ifdef QVR_QUEST
     vec2 t = uv * vec2(textureSize(Tex, 0));
-    vec2 dx = dFdx(t), dy = dFdy(t);
+    vec2 dx = dFdx(t), dy = QVR_DFDY(t);
     return 0.5 * log2(max(dot(dx, dx), dot(dy, dy)));
 #else
     return textureQueryLod(Tex, uv).y;
@@ -763,28 +725,28 @@ vec4 hologram()
 }
 void main()
 {
-#ifdef PARTICLE_WASTE
+#if PARTICLE_WASTE
     atomicAdd(wasteCounts[wasteSlot * 3], 1u);
 #endif
 #if MODE == 2
     // Derivatives before any discard. Half-resolution has no hardware scene-depth test;
     // reject covered fragments before their retro texture/palette work.
-    vec2 duvdx = dFdx(uv), duvdy = dFdy(uv);
+    vec2 duvdx = dFdx(uv), duvdy = QVR_DFDY(uv);
 #if RETRO
-    vec3 dpdx = dFdx(worldPos), dpdy = dFdy(worldPos);
+    vec3 dpdx = dFdx(worldPos), dpdy = QVR_DFDY(worldPos);
 #endif
-#ifdef HALFRES
-    float halfDistance = texelFetch(SceneDistances, ivec2(gl_FragCoord.xy), 0).r;
+#if HALFRES
+    float halfDistance = texelFetch(SceneDistances, ivec3(ivec2(QVR_FRAGCOORD.xy), QVR_VIEW), 0).r;
     if(halfDistance < viewDepth)
         discard;
 #endif
     for(int i = 0; i < PortalCount; ++i)
     {
-        float a = dot(PortalEye, PortalPlanes[i].xyz) - PortalPlanes[i].w;
+        float a = dot(Eye, PortalPlanes[i].xyz) - PortalPlanes[i].w;
         float b = dot(worldPos, PortalPlanes[i].xyz) - PortalPlanes[i].w;
         if(a <= 0.0 || b >= 0.0)
             continue;
-        vec3 c = PortalEye + (worldPos - PortalEye) * (a / (a - b));
+        vec3 c = Eye + (worldPos - Eye) * (a / (a - b));
         if(all(greaterThanEqual(c, PortalLo[i].xyz - 1.0)) && all(lessThanEqual(c, PortalHi[i].xyz + 1.0)))
             discard;
     }
@@ -796,18 +758,18 @@ void main()
     result = vec4(color.rgb, color.a * falloff);
 #elif MODE == 2
 #if RETRO
-#ifdef PARTICLE_RETRO_GRID
+#if PARTICLE_RETRO_GRID
     RetroBeginParticle(duvdx, duvdy, dpdx, dpdy);
 #else
     RetroBegin(float(RetroSet), vec2(textureSize(Tex, 0)), duvdx, duvdy, dpdx, dpdy, normalize(cross(dpdx, dpdy)));
 #endif
-#ifdef PARTICLE_PLAIN
+#if PARTICLE_PLAIN
     if(Retro > 0 && MinBlocks > 0.0)
     {
         // Small particles keep their texture's shape: the grid no coarser than MinBlocks across their cell (fixed for
         // the particle's life, so it does not crawl as it nears).
         RetroGrid = max(RetroGrid, MinBlocks / max(particleCell, vec2(1e-6)));
-#ifndef PARTICLE_RETRO_CENTRE_NEAR
+#if !PARTICLE_RETRO_CENTRE_NEAR
         vec2 w = (abs(duvdx) + abs(duvdy)) * RetroGrid;
         RetroFar = RetroP0.z > 0.0 ? smoothstep(0.5 * RetroP0.z, RetroP0.z, sqrt(w.x * w.y)) : 0.0;
 #endif
@@ -817,21 +779,21 @@ void main()
 #endif
     if(Retro > 0)
     {
-#ifdef PARTICLE_RETRO_CENTRE_NEAR
+#if PARTICLE_RETRO_CENTRE_NEAR
         // Selected only when the effective set has these exact values. A settings edit
         // selects the general variant on the next draw, without an atlas rebuild.
         RetroP2.x = 0.0;
         RetroP1.x = 1.0;
         RetroFar = 0.0;
-        result = RetroQuantPremul(RetroBlocks(Tex, uv, duvdx, duvdy, false) * color, floor(uv * RetroGrid));
+        result = RetroQuantPremul(RetroBlocks(Tex_, uv, duvdx, duvdy, false) * color, floor(uv * RetroGrid));
 #else
-        result = RetroQuantPremul(RetroSample(Tex, uv, duvdx, duvdy, false) * color, floor(uv * RetroGrid));
+        result = RetroQuantPremul(RetroSample(Tex_, uv, duvdx, duvdy, false) * color, floor(uv * RetroGrid));
 #endif
     }
     else
         result = texture(Tex, uv) * color;
 #else
-#ifdef HALFRES
+#if HALFRES
     result = textureGrad(Tex, uv, duvdx, duvdy) * color;
 #else
     result = texture(Tex, uv) * color;
@@ -848,7 +810,7 @@ void main()
     result = hologram();
 #else
     result = color;
-#ifdef TUBE_PATTERN
+#if TUBE_PATTERN
     if(tubeEnd != 0.0)
         result.rgb = cutShade(result.rgb);
     else if(Pattern == 2)
@@ -863,11 +825,11 @@ void main()
         result.rgb = clamp(result.rgb * tubePattern(worldPos), 0.0, 1.0);
 #endif
 #endif
-#if BLENDED && !defined(PARTICLE_WASTE)
+#if BLENDED && !PARTICLE_WASTE
     if(result == vec4(0.0))
         discard;
 #endif
-#ifdef HALFRES
+#if HALFRES
     // Drawn at half the scene's size (drawParticlesHalf), the size of its distances: with no depth buffer, hidden
     // behind them instead (each texel the nearest of its four pixels).
     {
@@ -882,12 +844,12 @@ void main()
     // target's size, each the nearest of its four pixels.
     if(SoftOn != 0 && soft > 0.0)
     {
-        ivec2 p = min(ivec2(gl_FragCoord.xy) >> 1, textureSize(SceneDistances, 0) - 1);
-        float f = clamp((texelFetch(SceneDistances, p, 0).r - viewDepth) / soft, 0.0, 1.0);
+        ivec2 p = min(ivec2(QVR_FRAGCOORD.xy) >> 1, textureSize(SceneDistances, 0).xy - 1);
+        float f = clamp((texelFetch(SceneDistances, ivec3(p, QVR_VIEW), 0).r - viewDepth) / soft, 0.0, 1.0);
         result *= f * f * (3.0 - 2.0 * f);
     }
 #endif
-#ifdef PARTICLE_WASTE
+#if PARTICLE_WASTE
     // What it adds over the scene (premultiplied): at most its largest channel.
     float shown = max(max(result.r, result.g), max(result.b, result.a));
     if(shown >= 0.5 / 255.0)

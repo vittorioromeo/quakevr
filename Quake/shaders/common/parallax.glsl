@@ -35,35 +35,13 @@ float ParallaxFragDepth(mat4 viewproj, vec3 p, vec3 dir, float s, bool zfix)
 {
 	vec4 clip = viewproj * vec4(p + dir * s, 1.0);
 	float ndc = (zfix ? QVR_ZFixDepth(clip.z, clip.w) : clip.z) / clip.w;
-#if REVERSED_Z
-	float d = gl_DepthRange.near + gl_DepthRange.diff * ndc;
-	return s > 0. ? min(d, gl_FragCoord.z) : d;
-#else
-	float d = gl_DepthRange.near + gl_DepthRange.diff * (ndc * 0.5 + 0.5);
-	return s > 0. ? max(d, gl_FragCoord.z) : d;
-#endif
+	float d = ndc;
+	return s > 0. ? min(d, QVR_FRAGCOORD.z) : d;
 }
 // Where the surface's polygon sits in the relief, 0..1 (0: at its top, the relief carved down from it; 1 its bottom,
 // the relief raised over it), at most at the texture's average height. Set before ParallaxUV (0 unless the world's
 // shader sets it: 1, Parallax3.x): the ray is walked from where it crosses the relief's top, that share of the depth
 // over the surface
 float ParallaxPlane = 0.;
-// the functions reading a texture, twice where the world's textures are in arrays (QVR_WORLD_ARRAYS: the bound
-// path's array twins, vr/vr_worldarrays.cpp): for sampler2D, then for sampler2DArray (the layer: WLayer, the call's,
-// the same in all four of its arrays). `funcs` names the sampler type QVR_S and wraps each coordinate in QVR_UV().
-#define QVR_S sampler2D
-#define QVR_UV(x) (x)
+#include "common/texture_form.glsl"
 #include "common/parallax_uv.glsl"
-#undef QVR_S
-#undef QVR_UV
-#ifdef QVR_WORLD_ARRAYS
-#ifndef QVR_WLAYER_DECL
-#define QVR_WLAYER_DECL
-float WLayer = 0.0;
-#endif
-#define QVR_S sampler2DArray
-#define QVR_UV(x) vec3(x, WLayer)
-#include "common/parallax_uv.glsl"
-#undef QVR_S
-#undef QVR_UV
-#endif

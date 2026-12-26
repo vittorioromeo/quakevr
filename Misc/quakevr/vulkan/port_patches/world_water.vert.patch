@@ -1,0 +1,21 @@
+--- world/water.vert
++++ world/water.vert
+@@ -9,5 +9,6 @@
+ 
+-layout(location=2) flat out float out_alpha;layout(location=1) out vec2 out_uv;
++layout(location=2) flat out float out_alpha;
++layout(location=1) out vec2 out_uv;
+ layout(location=0) out vec3 out_pos;
+-	layout(location=3) flat out uvec2 out_sampler;
++layout(location=3) flat out uint out_texture;
+ layout(location=3, component=1) flat out uint out_flags; // QVR: the liquid's kind
+@@ -30,3 +31,3 @@
+ 	out_prevclip = vec4(0.0); // QVR: temporal AA: where it was a frame ago (the waves as now)
+-	if (TemporalJitter.w > 0.0)
++	if (QVR_MOTION)
+ 		out_prevclip = PrevViewProj * vec4(in_swellpin > 0. ? LiquidDisplace(TransformPrev(position, instance), in_swellpin, LiquidKind(call.flags)) : TransformPrev(position, instance), 1.0);
+@@ -37,3 +38,3 @@
+ 	out_alpha = instance.alpha < 0.0 ? call.wateralpha : instance.alpha;
+-	out_sampler = call.txhandle;
++	out_texture = call.tex;
+ }

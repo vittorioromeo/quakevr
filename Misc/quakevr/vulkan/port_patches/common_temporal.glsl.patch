@@ -1,0 +1,5 @@
+--- common/temporal.glsl
++++ common/temporal.glsl
+@@ -8 +8,2 @@
+ };
++#define QVR_MOTION ((QVR_SETTINGS & QVR_NO_MOTION) == 0u && TemporalJitter.w > 0.0)

@@ -22,12 +22,8 @@ vec3 ModelDynamicLights(vec3 n, vec3 bumped, vec3 baked, out float ownShade, out
 		return vec3(0.);
 	vec3 pos = RetroLightAt(in_pos + EyePos, RetroLight[5].y); /* QVR: or its retro lighting block's (vr_retrolight.h) */
 	vec3 spos = RetroShadowAt(in_pos + EyePos, pos); /* ... where the shadows are looked up */
-#ifdef QVR_LITE_NODLFALLOFF // the ES lite form (C4l): no DarkPlaces falloff (vr_dlight_falloff 0)
-	const bool darkplaces = false;
-#else
-	bool darkplaces = (ShadowFlags & 16u) != 0u;
-#endif
-	float unit = (ShadowFlags & 32u) != 0u ? 1.0 / 128.0 : Fog.w < 0. ? 2.0 / 200.0 : 1.0 / 200.0; // the sign of Fog.w: overbright models
+	bool darkplaces = (QVR_SETTINGS & QVR_NO_DLIGHT_FALLOFF) == 0u && (ShadowFlags & 16u) != 0u;
+	float unit = (ShadowFlags & 32u) != 0u ? 1.0 / 128.0 : BatchFog.w < 0. ? 2.0 / 200.0 : 1.0 / 200.0; // the sign of BatchFog.w: overbright models
 	float angleScale = darkplaces ? 1.0 : 2.0; // LightAngle doubles the lit part (over its ambient 0.3)
 	vec3 toEye = normalize(EyePos - pos);
 	vec3 total = vec3(0.);
@@ -40,7 +36,7 @@ vec3 ModelDynamicLights(vec3 n, vec3 bumped, vec3 baked, out float ownShade, out
 		{
 			int j = findLSB(mask);
 			mask ^= 1u << j;
-#if defined(QVR_LITE_PLAINLIGHT) && !defined(QVR_PROBE_NOAPLAIN) // the ES lite form (C4q, QUEST_OPTIMISATIONS.md 6x): plain lights alone
+			if ((QVR_SETTINGS & QVR_PLAIN_LIGHTS) != 0u) // plain lights alone (QUEST_OPTIMISATIONS.md 6x)
 			{ // (no shadow maps: their code out of the loop, the light's members read one by one; a spot's cone, DarkPlaces' falloff kept)
 				uint pk = ofs + uint(j);
 				if (Lights[pk].shadow.w != 0.)
@@ -63,8 +59,8 @@ vec3 ModelDynamicLights(vec3 n, vec3 bumped, vec3 baked, out float ownShade, out
 				total += plit * mix(1.0, pamb + (1.0 - pamb) * angleScale * max(pndl, 0.0), DlightAngle) * pcol;
 				if (LightTweak.z > 0. && pndl > 0.)
 					spec += plit * (pow(max(dot(bumped, normalize(pdir + toEye)), 0.0), SpecLobe.x) * SpecLobe.y * LightTweak.z) * pcol;
+				continue;
 			}
-#else
 			uint lk = ofs + uint(j);
 			vec4 l_shadow = Lights[lk].shadow;
 			vec3 l_origin = Lights[lk].origin;
@@ -101,7 +97,6 @@ vec3 ModelDynamicLights(vec3 n, vec3 bumped, vec3 baked, out float ownShade, out
 			total += lit * mix(1.0, ambient + (1.0 - ambient) * angleScale * max(ndl, 0.0), DlightAngle) * l_color;
 			if (LightTweak.z > 0. && ndl > 0.)
 				spec += lit * (pow(max(dot(bumped, normalize(dir + toEye)), 0.0), SpecLobe.x) * SpecLobe.y * LightTweak.z) * l_color;
-#endif // (the plain form)
 		}
 	}
 	return total;
@@ -146,7 +141,7 @@ vec3 ModelAmbient(vec3 n, vec3 bumped)
 }
 
 // QVR: rim light and reflections (vr/vr_envmap.cpp; the instance's Surface). EnvCube: the world round the hands.
-layout(binding=14) uniform samplerCube EnvCube;
+QVR_VIEW_IMAGE(QVR_VI_ENV_CUBE) samplerCube EnvCube;
 
 // QVR: how much a skin's texel looks like metal: greys and blue-greys (Quake's palette rows 0-15, 32-47, the
 // green-greys), not warm colours (skin, wood, leather, rust) nor saturated ones, nor black.
@@ -230,9 +225,9 @@ float MorphNoise(vec3 x)
 // the skin's own grid, in Quake's palette colours, as the skins' painted ones. Your own body's and hands' (the fine
 // masks, vr_wounds_own_res; the instance's Wound.x negative) are finer than their skin and read smoothly: soft edges,
 // the same colours, and a relief (char crusted and cracked, blood sunk into the skin).
-layout(binding=13) uniform sampler2DArray WoundMasks;
-layout(binding=15) uniform sampler2DArray WoundMasksFine;
-layout(binding=10) uniform sampler2DArray WoundBloodFine; // the blood on yours that isn't yours (spatter, gibs): healing leaves it (fine or chunky)
+QVR_VIEW_IMAGE(QVR_VI_WOUNDS) sampler2DArray WoundMasks;
+QVR_VIEW_IMAGE(QVR_VI_WOUNDS_FINE) sampler2DArray WoundMasksFine;
+QVR_VIEW_IMAGE(QVR_VI_WOUNDS_BLOOD) sampler2DArray WoundBloodFine; // the blood on yours that isn't yours (spatter, gibs): healing leaves it (fine or chunky)
 
 struct Wounds
 {
@@ -335,7 +330,7 @@ float WoundOther(vec2 uv, vec4 wi)
 }
 
 // A fine mask's relief in units: blood sunk into the skin (a little at its edge, most at a wound's core), char
-// crusted and cracked (FrameWater3.zw: their strengths).
+// crusted and cracked (Water3.zw: their strengths).
 float WoundHeight(vec2 uv, vec4 wi, ivec3 fineSize)
 {
 	vec2 p = clamp(clamp(uv, 0.0, 1.0) * wi.yz, vec2(0.5), wi.yz - 0.5) / vec2(fineSize.xy);
@@ -343,7 +338,7 @@ float WoundHeight(vec2 uv, vec4 wi, ivec3 fineSize)
 	float burn = smoothstep(0.16, 0.44, m.g);
 	float crust = burn > 0.0 ? WoundNoise(uv * 150.0) * 0.6 + WoundNoise(uv * 380.0 + 3.1) * 0.4 : 0.0;
 	float blood = smoothstep(0.2, 0.44, m.r) * 0.35 + smoothstep(0.5, 0.95, m.r) * 0.65;
-	return FrameWater3.z * burn * (1.0 - 0.6 * smoothstep(0.2, 0.44, m.r)) * (0.3 * crust - 0.1) - FrameWater3.w * 0.2 * blood; // (blood over char smooths it)
+	return Water3.z * burn * (1.0 - 0.6 * smoothstep(0.2, 0.44, m.r)) * (0.3 * crust - 0.1) - Water3.w * 0.2 * blood; // (blood over char smooths it)
 }
 
 Wounds WoundsAt(vec2 uv, vec3 skin)
@@ -353,7 +348,7 @@ Wounds WoundsAt(vec2 uv, vec3 skin)
 	float coat = instances[in_instance].GloveShell.z;
 	w.blood = 0.0; w.burn = 0.0; w.wet = instances[in_instance].GloveShell.w > 0.5 ? coat : 0.0; w.look = skin; w.gloss = 0.0; w.flatten = 0.0; w.glow = vec3(0.0); w.slope = vec2(0.0);
 	vec4 wi = instances[in_instance].Wound; // x its layer + 1 (0 none; negative: -(its layer + 1) in the fine masks), yz its size in texels, w the time
-#ifdef QVR_ALIAS_LEAN // questspikes3: the lean form draws no rig of yours: the coarse masks only (one fetch, no relief)
+#if QVR_ALIAS_LEAN // questspikes3: the lean form draws no rig of yours: the coarse masks only (one fetch, no relief)
 	if (wi.x < 0.5)
 		return w;
 	const bool fine = false;
@@ -377,7 +372,7 @@ Wounds WoundsAt(vec2 uv, vec3 skin)
 		spot = smoothstep(0.7, 0.78, WoundNoise(uv * 420.0 + 7.7));
 		flick = WoundNoise(uv * 160.0 + floor(wi.w * 7.0) * 1.37);
 		soft = 1.0;
-		if (FrameWater3.z + FrameWater3.w > 0.0 && m.r + m.g > 0.0)
+		if (Water3.z + Water3.w > 0.0 && m.r + m.g > 0.0)
 		{
 			ivec3 fineSize = textureSize(WoundMasksFine, 0);
 			vec2 e = 1.5 / wi.yz; // central differences, a texel and a half each way (soft rims)

@@ -1,6 +1,6 @@
 // The grass's uniform block (vr_grass.cpp GrassUbo), in both stages.
 #include "common/constants.glsl"
-layout(std140, binding=2) uniform GrassUBO
+QVR_VIEW_BLOCK(QVR_VB_OWN) GrassUBO
 {
 	vec4 GrassParams0; // x: time, y: windStrength, z: maxDist, w: heightScale
 	vec4 GrassParams1; // x: fadeStart, y: segments, z: the cut map's span (grasscut: the tallest blade, units), w: 0

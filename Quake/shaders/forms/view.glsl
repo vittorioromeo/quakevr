@@ -9,8 +9,4 @@ QVR_VIEW_BLOCK(QVR_VB_OWN) FormsView
     vec4 FormsColors[4];
 };
 
-QVR_VIEW_BUFFER(QVR_VS_LIGHTS) FormsLights
-{
-    float FormsStyles[64];
-    vec4 FormsLight[];
-};
+#include "lighting/lights.glsl"
