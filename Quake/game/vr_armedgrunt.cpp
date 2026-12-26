@@ -261,6 +261,7 @@ constexpr game::StrImm its_fists {71505}; // "its fists"
 constexpr game::StrImm its_flare_gun_gone_takes_its {71528}; // "its flare gun gone: takes its %s (%g in reserve)"
 constexpr game::StrImm its_reach_for_a_weapon_cut {71485}; // "its reach for a weapon cut short: it stays on the floor"
 constexpr game::StrImm its_s_in_the_way_1f {71499}; // "its %s in the way %.1f s: fires anyway"
+constexpr game::StrImm gunclick_wav {54712}; // "gunclick.wav"
 constexpr game::StrImm its_second_gun_spent_thrown_away {71511}; // "its second gun spent: thrown away"
 constexpr game::StrImm its_stowed_s_dropped {71529}; // "its stowed %s dropped"
 constexpr game::StrImm its_weapon_gone {71486}; // "its weapon gone"
@@ -6256,11 +6257,44 @@ void vr_ag_hunt ()
 	// };
 }
 
+// Held gun `p` is empty with nothing to load it with: its holder pulls the trigger once more, the player's empty click, from
+// the gun, then lets go of it (launchershove, his words 2026-12-26: "it would be cool if the "dry fire" sound was played before
+// dropping it, as a hint to the player"). True: it clicked a moment ago, it may go now.
+bool VR_AG_DryFired (Ent p)
+{
+	QCPP_VM ();
+	constexpr float before = 0.25f, stale = 1.0f; // s (thinks are 0.1 apart: 0.3)
+	const float since = G->time - E (p)->vr_ag_dry_at;
+	if (E (p)->vr_ag_dry_at > 0.0f && since >= before && since < stale)
+	{
+		return true;
+	}
+	if (E (p)->vr_ag_dry_at <= 0.0f || since >= stale || since < 0.0f)
+	{
+		p.set (&qfields::vr_ag_dry_at, G->time);
+		qc::sound (p, G->cVR_OffHand, qstr::gunclick_wav, 1.0f, G->TRUE_); // (CHAN_AUTO, ATTN_NORM)
+	}
+	return false;
+}
+
 // vr_armedgrunt.qc:2442
 void VR_AG_AfterAttack ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AG_AfterAttack);
+	{
+		const Ent self = game::self ();
+		const Ent a = self->vr_ag_prop, b = self->vr_ag_prop2;
+		const bool dryB = !b || qc::VR_AG_Spent (b) == 0.0f || self->vr_ag_reserve2 > 0.0f || qc::VR_AG_DryFired (b);
+		const bool dryA = !a || qc::VR_AG_Spent (a) == 0.0f || self->vr_ag_reserve > 0.0f || qc::VR_AG_DryFired (a);
+		if (!dryA || !dryB)
+		{
+			qc::VR_ADGun_MonsterStreamEnd (self, self->vr_ag_wid, G->cVR_OffHand);
+			self.set (&qfields::think, G->VR_AG_AfterAttack); // (its gun still on you)
+			self.set (&qfields::nextthink, G->time + 0.1f);
+			return;
+		}
+	}
 	float reload, sideQ, ternary, sideP, ternary_77505;
 	int p, q, t0;
 	// self.vr_ag_aim = '0 0 0';
@@ -7341,20 +7375,8 @@ void VR_AG_TakeDone (Ent g_)
 		return;
 	}
 	agAmmoSyncStats ().spurned++;
-	qc::VR_AG_SpurnDrop (g_, p);
-	const float side = E (p)->vr_ag_left != 0.0f ? -1.0f : 1.0f;
-	if (second)
-	{
-		qc::VR_AG_Swap (g_);
-	}
-	bi::makevectors (E (g_)->angles);
-	qc::VR_AG_DropHeld (g_, ((G->v_right * (90.0f * side)) + (G->v_forward * 40.0f)) + glm::vec3 (0.0f, 0.0f, 120.0f));
 	qc::VR_AG_Log (game::Str (PR_SetEngineString ("took it empty, nothing to load it with: thrown away")));
-	if (!E (g_)->vr_ag_prop)
-	{
-		qc::VR_AG_DrawMain (g_); // (its own weapon, if it has one stowed: its flare gun's owner)
-	}
-	qc::vr_ag_run1 ();
+	qc::VR_AG_AfterAttack (); // (its click, then away with it: SpurnDrop, its own weapon if it has one stowed)
 }
 
 // vr_armedgrunt.qc:2738

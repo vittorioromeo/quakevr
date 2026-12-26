@@ -2891,6 +2891,10 @@ void VR_AGR_GunAxe (float d)
 	// if(!rounds)
 	if (!QI (rounds))
 	{
+		if (!qc::VR_AG_DryFired (Ent (gun)))
+		{
+			return; // (its empty click first)
+		}
 		// if(onAxe)
 		if (onAxe != 0.0f)
 		{
