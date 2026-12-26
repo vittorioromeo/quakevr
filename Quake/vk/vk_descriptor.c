@@ -329,6 +329,22 @@ void vk_bind_given (qvk_cmd *c, VkPipelineBindPoint point)
 		b->given = 0;
 		return;
 	}
+	if (!vk_on11 && b->fresh == 1u << 31)
+	{ // a block alone: what most draws of a list change
+		const vk_given		  *g = &b->give[31];
+		VkDescriptorBufferInfo info;
+		VkWriteDescriptorSet   one = {.sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET,
+									  .dstBinding = 31,
+									  .descriptorCount = 1,
+									  .descriptorType = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER,
+									  .pBufferInfo = &info};
+		info.buffer = vk_buffer ((qvk_range) {{(uint32_t) g->object}, g->ofs, g->size}, &info.offset);
+		info.range = g->size ? g->size : VK_WHOLE_SIZE;
+		vkCmdPushDescriptorSetKHR (c->cb, point, layout, 2, 1, &one);
+		b->has |= b->fresh;
+		b->given = b->fresh = 0;
+		return;
+	}
 	if (vk_on11)
 	{ // the whole of what the program has
 		key[0] = given;
