@@ -1839,3 +1839,66 @@ quest  world_unlit_nomarks[DITHER=0,WORLD_ARRAYS=1]                             
 quest  world_unlit_nomarks[DITHER=0,WORLD_ARRAYS=1]                                0x840000bd  1    NONE|RGBA|-|WORLD|TRIANGLES                scene:RGBA8/D24S8/x2/v2/map/flipped    # G2 Quest 3 OpenXR
 quest  world_unlit_nomarks[DITHER=0,WORLD_ARRAYS=1]                                0x840000bd  1    NONE|RGBA|-|WORLD|TRIANGLES                scene:RGBA8/D24S8/x4/v2/map/flipped    # G2 Quest 3 OpenXR
 quest  alias_gore[MODE=0,POSEVERTTYPE=0]                                           0xa407e621  1    NONE|RGBA|-|MDL|TRIANGLES                  scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 OpenXR
+play   alias[OIT=0,MODE=0,ALPHATEST=1,POSEVERTTYPE=0]           0x80000000  0+1  NONE|NO_COLOR|-|MDL|TRIANGLES              shadow:-/D32F/x1/v1
+play   alias_depth[POSEVERTTYPE=0]                              0x80000000  0+1  NONE|NO_COLOR|-|MDL|TRIANGLES              shadow:-/D32F/x1/v1
+play   alias_depth[POSEVERTTYPE=0]                              0x80000000  1    NONE|NO_COLOR|-|MDL|TRIANGLES              shadow:-/D32F/x1/v1
+play   alias_depth[POSEVERTTYPE=1]                              0x80000000  0+1  NONE|NO_COLOR|-|IQM|TRIANGLES              shadow:-/D32F/x1/v1
+play   alias_depth[POSEVERTTYPE=1]                              0x80000000  1    NONE|NO_COLOR|-|IQM|TRIANGLES              shadow:-/D32F/x1/v1
+play   alias_depth[POSEVERTTYPE=2]                              0x80000000  0+1  NONE|NO_COLOR|-|MDL|TRIANGLES              shadow:-/D32F/x1/v1
+play   alias_depth[POSEVERTTYPE=2]                              0x80000000  1    NONE|NO_COLOR|-|MDL|TRIANGLES              shadow:-/D32F/x1/v1
+play   alias_depth_layered[POSEVERTTYPE=0]                      -           0+1  NONE|NO_COLOR|-|MDL|TRIANGLES              shadow:-/D32F/x1/v1/viewports
+play   alias_depth_layered[POSEVERTTYPE=0]                      -           1    NONE|NO_COLOR|-|MDL|TRIANGLES              shadow:-/D32F/x1/v1/viewports
+play   alias_depth_layered[POSEVERTTYPE=1]                      -           0+1  NONE|NO_COLOR|-|IQM|TRIANGLES              shadow:-/D32F/x1/v1/viewports
+play   alias_depth_layered[POSEVERTTYPE=1]                      -           1    NONE|NO_COLOR|-|IQM|TRIANGLES              shadow:-/D32F/x1/v1/viewports
+play   alias_depth_layered[POSEVERTTYPE=2]                      -           0+1  NONE|NO_COLOR|-|MDL|TRIANGLES              shadow:-/D32F/x1/v1/viewports
+play   alias_depth_layered[POSEVERTTYPE=2]                      -           1    NONE|NO_COLOR|-|MDL|TRIANGLES              shadow:-/D32F/x1/v1
+play   alias_depth_layered[POSEVERTTYPE=2]                      -           1    NONE|NO_COLOR|-|MDL|TRIANGLES              shadow:-/D32F/x1/v1/viewports
+play   shadow_depth                                             -           -    NONE|RGBA|-|SHADOW|TRIANGLES               shadow:-/D32F/x1/v1
+play   shadow_depth                                             -           0    NONE|RGBA|-|SHADOW|TRIANGLES               shadow:-/D32F/x1/v1
+play   shadow_depth_holes                                       -           -    NONE|NO_COLOR|-|SHADOW|TRIANGLES           shadow:-/D32F/x1/v1
+play   shadow_depth_holes                                       -           0    NONE|NO_COLOR|-|SHADOW|TRIANGLES           shadow:-/D32F/x1/v1
+play   shadow_depth_layered                                     -           -    NONE|RGBA|-|SHADOW_FACES|TRIANGLES         shadow:-/D32F/x1/v1/viewports
+play   shadow_depth_layered                                     -           0    NONE|RGBA|-|SHADOW_FACES|TRIANGLES         shadow:-/D32F/x1/v1/viewports
+play   shadow_depth_layered_holes                               -           -    NONE|RGBA|-|SHADOW_FACES|TRIANGLES         shadow:-/D32F/x1/v1/viewports
+play   shadow_depth_layered_holes                               -           0    NONE|NO_COLOR|-|SHADOW_FACES|TRIANGLES     shadow:-/D32F/x1/v1/viewports
+quest  alias[OIT=0,MODE=0,ALPHATEST=1,POSEVERTTYPE=0]           0x80000000  0+1  NONE|NO_COLOR|-|MDL|TRIANGLES              shadow:-/D32F/x1/v1
+quest  alias[OIT=0,MODE=0,ALPHATEST=1,POSEVERTTYPE=0]           0x80000000  1    NONE|NO_COLOR|-|MDL|TRIANGLES              shadow:-/D32F/x1/v1
+quest  alias_depth[POSEVERTTYPE=0]                              0x80000000  0+1  NONE|NO_COLOR|-|MDL|TRIANGLES              shadow:-/D32F/x1/v1
+quest  alias_depth[POSEVERTTYPE=1]                              0x80000000  0+1  NONE|NO_COLOR|-|IQM|TRIANGLES              shadow:-/D32F/x1/v1
+quest  alias_depth[POSEVERTTYPE=2]                              0x80000000  0+1  NONE|NO_COLOR|-|MDL|TRIANGLES              shadow:-/D32F/x1/v1
+quest  alias_depth[POSEVERTTYPE=2]                              0x80000000  1    NONE|NO_COLOR|-|MDL|TRIANGLES              shadow:-/D32F/x1/v1
+quest  rope_shadow                                              -           -    NONE|RGBA|-|NONE|TRIANGLES                 shadow:-/D32F/x1/v1
+quest  shadow_depth                                             -           0    NONE|RGBA|-|SHADOW|TRIANGLES               shadow:-/D32F/x1/v1
+quest  shadow_depth_holes                                       -           -    NONE|RGBA|-|SHADOW|TRIANGLES               shadow:-/D32F/x1/v1
+quest  shadow_depth_holes                                       -           0    NONE|NO_COLOR|-|SHADOW|TRIANGLES           shadow:-/D32F/x1/v1
+play   alias_depth[POSEVERTTYPE=0]                              0x80000000  1    NONE|NO_COLOR|DEPTH_CLAMP|MDL|TRIANGLES    scene:R11G11B10F/D32FS8/x4/v1/rate
+play   vr_triangles[MODE=0,BLENDED=1,RETRO=0]                   -           -    ALPHA_ADD|RGBA|-|GFX|TRIANGLES             scene:R11G11B10F/D32FS8/x4/v1/rate
+play   vr_triangles[MODE=0,BLENDED=1,RETRO=0]                   -           -    ALPHA_ADD|RGBA|-|GFX|TRIANGLES             scene:RGBA16F/D32FS8/x4/v1
+play   vr_triangles[MODE=0,BLENDED=1,RETRO=0]                   -           -    PREMUL|RGBA|-|GFX|TRIANGLES                scene:R11G11B10F/D32FS8/x4/v1/rate
+play   vr_triangles[MODE=2,BLENDED=1,RETRO=0]                   -           -    MOD|RGBA|-|GFX|TRIANGLES                   scene:R11G11B10F/D32FS8/x4/v1/rate
+quest  alias_depth[POSEVERTTYPE=0]                              0x80000000  1    NONE|NO_COLOR|DEPTH_CLAMP|MDL|TRIANGLES    scene:RGBA16F/D24S8/x4/v1
+quest  sky_layers[DITHER=0]                                     -           -    NONE|RGBA|-|WORLD|TRIANGLES                scene:RGB10_A2/D24S8/x4/v1
+quest  sky_layers[DITHER=0]                                     -           -    NONE|RGBA|-|WORLD|TRIANGLES                scene:RGBA16F/D24S8/x4/v1
+quest  vr_particles_half                                        -           -    PREMUL|RGBA|NOT_PER_SAMPLE|NONE|TRIANGLES  scene:RGBA16F/D24S8/x4/v1
+quest  vr_triangles[MODE=0,BLENDED=0,RETRO=0]                   -           -    NONE|RGBA|-|GFX|TRIANGLES                  scene:RGBA16F/D24S8/x4/v1
+quest  vr_triangles[MODE=0,BLENDED=1,RETRO=0]                   -           -    ALPHA_ADD|RGBA|-|GFX|TRIANGLES             scene:R11G11B10F/D24S8/x4/v1
+quest  vr_triangles[MODE=0,BLENDED=1,RETRO=0]                   -           -    ALPHA_ADD|RGBA|-|GFX|TRIANGLES             scene:RGBA16F/D24S8/x4/v1
+quest  vr_triangles[MODE=1,BLENDED=1,RETRO=0]                   -           -    ALPHA_ADD|RGBA|-|GFX|TRIANGLES             scene:RGBA16F/D24S8/x4/v1
+quest  vr_triangles[MODE=2,BLENDED=1,RETRO=0]                   -           -    MOD|RGBA|-|GFX|TRIANGLES                   scene:R11G11B10F/D24S8/x4/v1
+quest  vr_triangles[MODE=3,BLENDED=0,RETRO=0]                   -           -    NONE|RGBA|-|GFX|TRIANGLES                  scene:RGBA16F/D24S8/x4/v1
+quest  vr_triangles[MODE=4,BLENDED=0,RETRO=0]                   -           -    NONE|RGBA|-|GFX|TRIANGLES                  scene:RGBA16F/D24S8/x4/v1
+quest  world[OIT=0,DITHER=0,MODE=0,WORLD_ARRAYS=0]              -           1    NONE|RGBA|-|WORLD|TRIANGLES                scene:RGBA16F/D24S8/x4/v1
+quest  world[OIT=0,DITHER=0,MODE=0,WORLD_ARRAYS=1]              -           1    NONE|RGBA|-|WORLD|TRIANGLES                scene:RGBA16F/D24S8/x4/v1
+quest  world_unlit_nomarks[DITHER=0,WORLD_ARRAYS=1]             -           1    NONE|RGBA|-|WORLD|TRIANGLES                scene:RGBA16F/D24S8/x4/v1
+quest  alias_opaque[MODE=0,POSEVERTTYPE=0]                                         0x80000000  1    NONE|RGBA|-|MDL|TRIANGLES                  scene:R11G11B10F/D24S8/x4/v1           # E6 x4 standalone light and caster forms
+quest  alias_opaque[MODE=0,POSEVERTTYPE=0]                                         0x80000000  1    NONE|RGBA|DEPTH_CLAMP|MDL|TRIANGLES        scene:R11G11B10F/D24S8/x4/v1           # E6 x4 standalone light and caster forms
+quest  alias_opaque[MODE=0,POSEVERTTYPE=1]                                         0x80000000  1    NONE|RGBA|-|IQM|TRIANGLES                  scene:R11G11B10F/D24S8/x4/v1           # E6 x4 standalone light and caster forms
+quest  alias_opaque[MODE=0,POSEVERTTYPE=1]                                         0x80000000  1    NONE|RGBA|DEPTH_CLAMP|IQM|TRIANGLES        scene:R11G11B10F/D24S8/x4/v1           # E6 x4 standalone light and caster forms
+quest  water[OIT=1,DITHER=0]                                                       0x80000000  -    OIT|RGBA|-|LIQUID|TRIANGLES                scene:RGBA16F+R8/D24S8/x4/v1           # E6 x4 standalone light and caster forms
+quest  water[OIT=1,DITHER=0]                                                       0x80000000  -    OIT|RGBA|-|WORLD_WIND|TRIANGLES            scene:RGBA16F+R8/D24S8/x1/v1           # E6 x4 standalone light and caster forms
+quest  water[OIT=1,DITHER=0]                                                       0x80000000  -    OIT|RGBA|-|WORLD_WIND|TRIANGLES            scene:RGBA16F+R8/D24S8/x4/v1           # E6 x4 standalone light and caster forms
+quest  world[OIT=0,DITHER=0,MODE=0,WORLD_ARRAYS=0]                                 0x80000080  1    NONE|RGBA|-|WORLD|TRIANGLES                scene:R11G11B10F/D24S8/x4/v1           # E6 x4 standalone light and caster forms
+quest  world[OIT=0,DITHER=0,MODE=0,WORLD_ARRAYS=1]                                 0x80000080  1    NONE|RGBA|-|WORLD|TRIANGLES                scene:R11G11B10F/D24S8/x4/v1           # E6 x4 standalone light and caster forms
+quest  world[OIT=1,DITHER=0,MODE=2,WORLD_ARRAYS=0]                                 0x80000000  -    OIT|RGBA|-|LIQUID|TRIANGLES                scene:RGBA16F+R8/D24S8/x4/v1           # E6 x4 standalone light and caster forms
+quest  world_unlit[DITHER=0,MODE=0,WORLD_ARRAYS=1]                                 0x80000080  1    NONE|RGBA|-|WORLD|TRIANGLES                scene:R11G11B10F/D24S8/x4/v1           # E6 x4 standalone light and caster forms
+quest  world_unlit_nomarks[DITHER=0,WORLD_ARRAYS=1]                                0x80000080  1    NONE|RGBA|-|WORLD|TRIANGLES                scene:R11G11B10F/D24S8/x4/v1           # E6 x4 standalone light and caster forms

@@ -13,8 +13,7 @@
 #include "vr_api_render.h"
 #include "gl_model.h"
 #include "render.h"
-#include "vr_gfx.hpp"
-#include "vr_glutil_gl.hpp"
+#include "vk/qvk.h"
 #include "vr_geomod.hpp"
 
 namespace qvr::geomod
@@ -22,13 +21,8 @@ namespace qvr::geomod
 namespace
 {
 
-// Binding 11: the alias shaders' PoseFracBuffer is the slot's other reader, bound for the models' draws after the
-// world's (the same sharing as the recolour masks' 4 and the decals'); the world's path never binds it -- 7 is the
-// gather's remap (r_world.c), the array items and the casters' FaceBuffer.
-constexpr unsigned boxBinding = 11;
-
-unsigned           uploaded = 0; // seat-shared: the one world buffer's state (the boxes' version it holds; 0: none)
-gfx::StorageBuffer boxBuffer;    // seat-shared: the one world buffer (one GL context)
+unsigned   uploaded = 0; // seat-shared: version of the boxes in the world buffer
+qvk_buffer boxBuffer{};  // seat-shared: the world's QVK_VS_HOLES
 
 const void* warmWorld = nullptr; // seat-shared: the world VR_GeomodHolesWarm last drew the holes' program early for
 int         warmFrame = -1;      // seat-shared: ... in this frame (r_framecount: every view of it)
@@ -135,22 +129,32 @@ void uploadBoxes()
         d[0]       = floatBits(static_cast<float>(first[h]));
         d[1]       = floatBits(static_cast<float>(count[h]));
     }
-    gfx::upload(boxBuffer, words.data(), words.size() * sizeof(za::U32));
+    // Another view of this frame may still read the previous version.
+    qvk_buffer_destroy(&boxBuffer);
+    boxBuffer = qvk_buffer_create("world holes", static_cast<uint32_t>(words.size() * sizeof(za::U32)), words.data());
 }
 
 } // namespace
 } // namespace qvr::geomod
 
-// The renderer's bridge (vr_api_render.h): the boxes' buffer on binding 11, uploaded when they changed. Main thread.
-extern "C" void VR_GeomodBoxesBind(void)
+// World and shadow draws share the same grid of carved boxes. Never retain a range past this version.
+extern "C" qvk_range VR_GeomodBoxes(void)
 {
     using namespace qvr::geomod;
-    if (version() != uploaded)
+    if (!boxCount())
+    {
+        if (boxBuffer.id)
+        {
+            qvk_buffer_destroy(&boxBuffer);
+        }
+        return {};
+    }
+    if (version() != uploaded || !boxBuffer.id)
     {
         uploaded = version();
         uploadBoxes();
     }
-    qvr::gfx::bindStorage(boxBinding, boxBuffer);
+    return qvk_all(boxBuffer);
 }
 
 // ... how many boxes there are (r_world.c: the pre-pass's program, while any are; the shadows' discard).
@@ -159,12 +163,7 @@ extern "C" int VR_GeomodBoxesCount(void)
     return qvr::geomod::boxCount();
 }
 
-// grassblast: the holes pre-pass's program (glprogs.world_depth_holes) drawn with before the first crater. A program's
-// first draw is finished by the PC's driver when it comes (11.7-12.4 ms for this one, every run: ROUND28,
-// "grassblast"), and the first crater's frame paid it: the main thread waited at the frame's next GL call that returns
-// a value, which was the grass's glGenBuffers. While the destructible world is on, the first frame a world is drawn
-// (the map's load, behind the loading screen; vr_geomod turned on in play: that frame) takes the holes' program with
-// no box in its buffer: nothing discarded, the same picture, the program's first use there.
+// Use the holes pipeline on the first frame of a destructible map, before the first crater.
 extern "C" int VR_GeomodHolesWarm(const void* world, int frame)
 {
     using namespace qvr::geomod;

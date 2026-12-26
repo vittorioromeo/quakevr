@@ -233,6 +233,50 @@ static byte *R_ChooseVis (mleaf_t *viewleaf, const vec3_t origin) // QVR: (split
 		return (byte *) VR_GeomodViewVis (Mod_LeafPVS (viewleaf, cl.worldmodel), origin, cl.worldmodel); // QVR: opened through the carved world's boxes (vr/vr_geomod_vis.cpp)
 }
 
+// QVR: scratch for a union of leaves, used before any other PVS lookup.
+static void R_StereoVis (size_t size)
+{
+	if (r_stereovissize < size)
+	{
+		free (r_stereovis);
+		r_stereovis = (byte *) malloc (size);
+		if (!r_stereovis)
+			Sys_Error ("R_StereoVis: out of memory (%d bytes)", (int) size);
+		r_stereovissize = size;
+	}
+}
+
+// QVR: the shadow maps are made before any view calls R_MarkSurfaces. Add the static models once for
+// the union of the cameras' leaves. Through a gate the camera can be behind a wall: let the lights cull.
+void R_AddShadowStatics (const r_view_t *views, int count)
+{
+	const size_t size = R_VisBytes ();
+	mleaf_t *last = NULL;
+	int i, eye;
+	if (views[0].kind == R_VIEW_PORTAL)
+	{
+		R_AddStaticModels (Mod_NoVisPVS (cl.worldmodel));
+		return;
+	}
+	R_StereoVis (size);
+	memset (r_stereovis, 0, size);
+	for (i = 0; i < count; ++i)
+		for (eye = 0; eye < views[i].eyes; ++eye)
+		{
+			const float *origin = views[i].origin[eye];
+			mleaf_t *leaf = Mod_PointInLeaf ((float *) origin, cl.worldmodel);
+			if (leaf != last)
+			{
+				const byte *vis = R_ChooseVis (leaf, origin);
+				size_t k;
+				for (k = 0; k < size; k++)
+					r_stereovis[k] |= vis[k];
+				last = leaf;
+			}
+		}
+	R_AddStaticModels (r_stereovis);
+}
+
 void R_MarkSurfaces (const r_view_t *v) // QVR: the view: its eyes, its frustum
 {
 	const size_t	size = R_VisBytes ();
@@ -248,14 +292,7 @@ void R_MarkSurfaces (const r_view_t *v) // QVR: the view: its eyes, its frustum
 		{
 			size_t i;
 			byte *othervis;
-			if (r_stereovissize < size)
-			{
-				free (r_stereovis);
-				r_stereovis = (byte *) malloc (size);
-				if (!r_stereovis)
-					Sys_Error ("R_MarkSurfaces: out of memory (both eyes' PVS, %d bytes)", (int) size);
-				r_stereovissize = size;
-			}
+			R_StereoVis (size);
 			memcpy (r_stereovis, vis, size);
 			othervis = R_ChooseVis (otherleaf, v->origin[1]);
 			for (i = 0; i < size; i++)
