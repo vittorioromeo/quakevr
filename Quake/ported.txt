@@ -47,6 +47,7 @@ vr/vr_eyecheck.h
 vr/vr_eyecheck.hpp
 vr/vr_shaderload.cpp
 r_world.c
+vr/iw/r_world_arrays.c
 vr/iw/r_world_bmodelwounds.c
 vr/iw/r_world_calltextures.c
 vr/iw/r_world_fragments.c
@@ -54,3 +55,4 @@ vr/iw/r_world_liquidmesh.c
 vr/iw/r_world_litgrid.c
 vr/iw/r_world_marksplit.c
 vr/iw/r_world_solidsplit.c
+vr/vr_worldarrays.cpp

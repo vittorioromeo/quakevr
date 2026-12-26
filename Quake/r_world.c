@@ -373,7 +373,15 @@ typedef struct bmodel_batch_s {
 	bool		mesh;			// the liquids' wave mesh: its own vertices, indices and commands
 	int			first, count;	// its calls
 	int			firstcmd;		// mesh: the first of meshcmds
+	// drawn from the textures' arrays (iw/r_world_arrays.c):
+	bool		arrays;
+	int			firstmerge, nummerges, mergeditems;	// its merged draws, the calls in them
+	int			firstrun, numruns;	// the rest of its calls
+	qvk_range	cmdcall;		// a command's call
 } bmodel_batch_t;
+
+typedef struct { int cmd, instances; bool arrays; } bmodel_place_t; // what a call draws: its command, whether its textures are arrays
+typedef struct { int first, count; bool arrays; } bmodel_run_t; // calls in a row that are drawn a command each
 
 static struct { // seat-shared: the view's that is drawn now, made again by each R_World_Gather
 	entity_t				**ents;		// the brush entities in sight, the opaque ones first
@@ -381,7 +389,11 @@ static struct { // seat-shared: the view's that is drawn now, made again by each
 	int						numinstances;
 	bmodel_gpu_call_t		*calls;
 	bmodel_gpu_call_remap_t	*remaps;	// a call's command
-	int						numcalls, maxcalls, maxremaps;
+	bmodel_place_t			*places;	// a call's, for the arrays' merges
+	int						numcalls, maxcalls, maxremaps, maxplaces;
+	bmodel_run_t			*runs;
+	int						numruns, maxruns;
+	bool					inarrays;	// the opaque world is drawn from its textures' arrays (vr/vr_worldarrays.cpp)
 	bmodel_batch_t			*batches;
 	int						numbatches, maxbatches;
 	bmodel_draw_indirect_t	*meshcmds;	// the wave mesh's commands
@@ -541,6 +553,9 @@ typedef struct
 	float			detail[4];
 	float			puddle[4];
 	int				retroplain; // VR_RetroTexturePlain: VR_RetroCall's set 0 for every entity
+	bool			inarrays;	// its maps are layers `layer` of `arrays`
+	int				layer;
+	qvk_tex			arrays[4];
 } bmodel_callcache_t;
 #define BMODEL_CALLCACHE_SIZE 1024 // (a power of two; a group's model holds at most a few dozen textures)
 // seat-shared: a view's scratch, made again at each view (one renderer draws every seat)
@@ -566,6 +581,12 @@ static const bmodel_callcache_t *R_BModelCallCache (texture_t *t)
 		c->fullbright = TexMgr_Use (fb ? fb : blacktexture);
 		c->normalmap = TexMgr_Use (nm);
 		c->specularmap = TexMgr_Use (spec ? spec : whitetexture);
+		c->inarrays = false;
+		if (bplan.inarrays && t)
+		{
+			gltexture_t *const maps[4] = {tx ? tx : greytexture, fb ? fb : blacktexture, nm, spec ? spec : whitetexture};
+			c->inarrays = VR_WorldArraysLookup (t, maps, &c->layer, c->arrays) != 0;
+		}
 	}
 	return c;
 }
@@ -609,6 +630,7 @@ static void R_AddBModelCall (int index, int first_instance, int num_instances, t
 {
 	bmodel_gpu_call_t			*call;
 	const bmodel_callcache_t	*cc = R_BModelCallCache (t); // QVR: piececost: a texture's maps once a view
+	const bool					arrays = cc->inarrays && bplan.batches[bplan.numbatches - 1].list == BL_OPAQUE;
 
 	SDL_assert (num_instances > 0 && num_instances <= MAX_BMODEL_INSTANCES);
 
@@ -620,17 +642,20 @@ static void R_AddBModelCall (int index, int first_instance, int num_instances, t
 	bplan.calls = (bmodel_gpu_call_t *) R_PlanRoom (bplan.calls, &bplan.maxcalls, bplan.numcalls + 1, sizeof (bplan.calls[0]));
 	bplan.remaps = (bmodel_gpu_call_remap_t *) R_PlanRoom (bplan.remaps, &bplan.maxremaps, bplan.numcalls + 1, sizeof (bplan.remaps[0]));
 
+	bplan.places = (bmodel_place_t *) R_PlanRoom (bplan.places, &bplan.maxplaces, bplan.numcalls + 1, sizeof (bplan.places[0]));
+
 	call = &bplan.calls[bplan.numcalls];
 	memset (call, 0, sizeof (*call));
 	call->flags = (zfix != 0) | ((r_fullbright_cheatsafe != false) << 2) | cc->flags;
 	if (t && TEXTYPE_ISLIQUID (t->type)) // QVR: the liquid's kind for its look (LiquidKind)
 		call->flags |= (t->type - TEXTYPE_FIRSTLIQUID + 1) << 3;
 	call->wateralpha = t ? GL_WaterAlphaForTextureType (t->type) : 1.f;
-	call->tex = cc->tex;
-	call->fullbright = cc->fullbright;
+	call->tex = arrays ? cc->arrays[0] : cc->tex;
+	call->fullbright = arrays ? cc->arrays[1] : cc->fullbright;
 	// QVR: the call's normal and specular maps, clamp, detail and retro
-	call->normalmap = cc->normalmap;
-	call->specularmap = cc->specularmap;
+	call->normalmap = arrays ? cc->arrays[2] : cc->normalmap;
+	call->specularmap = arrays ? cc->arrays[3] : cc->specularmap;
+	call->layer = arrays ? (uint32_t) cc->layer : 0;
 	call->baseinstance = (uint32_t) first_instance;
 	if (t)
 		memcpy (call->uvclamp, t->uvclamp, sizeof (call->uvclamp));
@@ -641,6 +666,7 @@ static void R_AddBModelCall (int index, int first_instance, int num_instances, t
 
 	bplan.remaps[bplan.numcalls].src_call = R_ViewCommand (index);
 	bplan.remaps[bplan.numcalls].instance_data = (uint32_t) first_instance * MAX_BMODEL_INSTANCES + (uint32_t) (num_instances - 1);
+	bplan.places[bplan.numcalls] = (bmodel_place_t) {index, num_instances, arrays};
 	bplan.numcalls++;
 }
 
@@ -1054,6 +1080,8 @@ static void R_PlanSimple (int count, bmodel_list_t list, qvk_state state, textyp
 	R_EndBatch (b);
 }
 
+#include "vr/iw/r_world_arrays.c" // QVR: the textures' arrays: the calls merged, their draws (vr/vr_worldarrays.cpp)
+
 /*
 =============
 R_DispatchPlan -- QVR
@@ -1094,6 +1122,7 @@ static void R_DispatchPlan (r_view_t *v)
 		};
 		qvk_dispatch (c, &(qvk_dispatch_desc) {.program = QVK_GATHER_INDIRECT, .storage = bufs, .numstorage = countof (bufs), .x = (uint32_t) (bplan.numcalls + 63) / 64, .y = 1, .z = 1});
 	}
+	R_DispatchMerges (c);
 	qvk_label_end (c);
 }
 
@@ -1112,6 +1141,7 @@ bool R_World_Gather (r_view_t *v)
 
 	R_WorldFragmentsRead ();
 
+	bplan.inarrays = VR_WorldArraysBegin () != 0;
 	++bmodel_callcache_gen;
 	bplan.numcalls = bplan.numbatches = bplan.nummeshcmds = bplan.numinstances = 0;
 	bplan.split = false;
@@ -1141,6 +1171,7 @@ bool R_World_Gather (r_view_t *v)
 
 	if (!bplan.numcalls)
 		return false;
+	R_PlanMerges ();
 	R_DispatchPlan (v);
 	return true;
 }
@@ -1175,6 +1206,11 @@ static void R_DrawBModelBatch (qvk_cmd *c, const bmodel_batch_t *b, const qvk_st
 	d.indirect = (qvk_range) {cmds.buf, cmds.ofs + (uint32_t) (b->mesh ? b->firstcmd : b->first) * stride, (uint32_t) b->count * stride};
 	if (b->mesh)
 		VR_WaterMeshBuffers (&d.vertices[0], &d.indices);
+	if (b->arrays)
+	{
+		R_DrawBatchArrays (c, b, &d, &block);
+		return;
+	}
 	qvk_draw (c, &d);
 }
 

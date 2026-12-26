@@ -835,6 +835,7 @@ Quake/vr/iw/r_alias_posedbox.c|aliasboneboxnext 1
 Quake/vr/iw/r_brush_runtime.c|@cl 5
 Quake/vr/iw/r_sprite_copies.c|@cl 2
 Quake/vr/iw/r_world_arrays.c|@cl 1
+Quake/vr/iw/r_world_arrays.c|bmerge 1
 Quake/vr/iw/r_world_arrays.c|bmodel_merge 1
 Quake/vr/iw/r_world_arrays.c|bmodel_premerge 1
 Quake/vr/iw/r_world_arrays.c|bmodel_premerge_count 1

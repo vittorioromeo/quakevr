@@ -135,17 +135,15 @@ extern "C"
                        float out[4]); // R_AddBModelCall: a texture's detail (s and t scales, strength, layer; zero: none)
     struct gltexture_s;
     void VR_WorldArraysNewMap(
-        void); // GL_BuildBModelMarkBuffers: the world's textures in arrays (vr_worldarrays.cpp), made at the next batch
+        void); // GL_BuildBModelMarkBuffers: the world's textures in arrays (vr_worldarrays.cpp), made at the next view
     void VR_WorldArraysClear(void);                            // GL_DeleteBModelBuffers
     void VR_WorldArraysTexture(const struct gltexture_s* glt); // textweaks: its texels changed in place: copied again
-    int  VR_WorldArraysBegin(
-        void); // R_ResetBModelCalls: made (again) when wanted; nonzero: in use (the bound path, vr_world_texarrays)
-    int  VR_WorldArraysLookup(const struct texture_s*   t,
-                              struct gltexture_s* const maps[4],
-                              int*                      layer); // R_AddBModelCall: its set (-1: none) and layer
-    void VR_WorldArraysBind(int set); // R_FlushBModelCalls: a set's four arrays on units 0, 1, 3, 11
-    void VR_WorldArraysCount(int manydraws, int callsinmany, int alone, int bound); // ... its draws (vr_world_texarrays_report)
-    void  VR_WorldArraysFlush(int gathered); // ... a flush, and whether it ran the gather's compute (the same report)
+    int VR_WorldArraysBegin(void); // R_World_Gather: made (again) when wanted; nonzero: in use (R_WorldInArrays, vr_world_texarrays)
+    int VR_WorldArraysLookup(const struct texture_s*   t,
+                             struct gltexture_s* const maps[4],
+                             int*                      layer,
+                             qvk_tex arrays[4]); // R_BModelCallCache: 0: in none; else its four arrays and its layer
+    void VR_WorldArraysCount(int manydraws, int callsinmany, int alone, int bound); // a batch's draws (vr_world_texarrays_report)
     float VR_LightstyleLevel(int   style,
                              int   step,
                              int   next,
