@@ -1058,6 +1058,8 @@ struct Context
     // Its aimed weapon's box where it is now (world, metres; half sizes, x along the barrel) and its hand's part (-1 none).
     int       gunHand{-1};
     glm::vec3 gunMid{0.f}, gunHalf{0.f};
+    float     gunGive{0.f};  // (m: how deep it may go into its own body: vr_agrunt_ragfire_overlap)
+    float     gunGraze{0.f}; // (... and its shot: vr_agrunt_ragfire_graze)
     glm::quat gunTurn{1.f, 0.f, 0.f, 0.f};
 };
 

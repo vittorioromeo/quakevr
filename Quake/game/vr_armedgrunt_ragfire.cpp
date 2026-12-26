@@ -115,6 +115,27 @@ float VR_AG_RagFireGun (Ent p)
 	return t0 || (wid == 16.0f);
 }
 
+// groundshots: a pistol's own share of the rate (a revolver's or a nail pistol's: one shot, then a pause; slower, it
+// mostly fired once a knockdown).
+static bool RagFireIsPistol (Ent p)
+{
+	return E (p)->weapon == 29.0f || E (p)->weapon == 31.0f; // (WID_NAILPISTOL, WID_REVOLVER)
+}
+static float RagFirePistol (Ent p)
+{
+	return RagFireIsPistol (p) ? qbi::max_ (0.05f, qvr::vr_agrunt_ragfire_pistol.value) : 1.0f;
+}
+
+// groundshots: how much longer one whose pistol fires as it lies stays down (VR_KD_DownScale); 1 anyone else.
+float VR_AG_RagFireTime (Ent g_)
+{
+	QCPP_VM ();
+	const Ent p = E (g_)->vr_ag_prop;
+	const bool fires = p && RagFireIsPistol (p) && qbi::cvar_hget (G->cvarh_vr_agrunt_ragfire) != 0.0f &&
+	                   VR_AG_RagFireGun (p) != 0.0f;
+	return fires ? qbi::max_ (0.05f, qvr::vr_agrunt_ragfire_time.value) : 1.0f;
+}
+
 // vr_armedgrunt_ragfire.qc:53 (ragrate: the held weapon's own standing rate, times vr_agrunt_ragfire_rate)
 // How long its gun waits after a shot as a ragdoll: what the standing armed humanoid waits, divided by the rate (0.75:
 // a bit slower than standing). A burst gun (the nailgun, the nail pistol: VR_AG_CLASS_AUTO) fires its animation's frames
@@ -126,7 +147,7 @@ float VR_AG_RagFireInterval (int g_, int p, float first)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AG_RagFireInterval);
 	float rate, iv, fr;
-	rate = qbi::max_ (0.0500000007f, qbi::cvar_hget (G->cvarh_vr_agrunt_ragfire_rate));
+	rate = qbi::max_ (0.0500000007f, qbi::cvar_hget (G->cvarh_vr_agrunt_ragfire_rate)) * RagFirePistol (Ent (p));
 	if (first == 0.0f && qc::VR_AG_FireClass (Ent (p)) == 4.0f && (int)(E (g_)->vr_ag_rf_shots + 1.0f) % 5 != 0)
 	{
 		iv = qc::VR_AG_FireInterval (game::self (), Ent (p));
@@ -296,7 +317,7 @@ void VR_AG_RagFire (Ent g_, Ent p)
 		g_.set (&qfields::vr_ag_rf_since, E (g_)->vr_kd_since);
 		// (ragfire2 night: its first shot soon, vr_agrunt_ragfire_first plus up to as much again; it was one standing
 		// pause, 1-2 s, on top of its arm coming round: "they struggle too much to aim at the player and fire")
-		const float soon = qbi::max_ (0.0f, qvr::vr_agrunt_ragfire_first.value);
+		const float soon = qbi::max_ (0.0f, qvr::vr_agrunt_ragfire_first.value) / RagFirePistol (p);
 		g_.set (&qfields::vr_ag_rf_next, G->time + soon * (holder ? 0.65f : 1.f) * (1.0f + qbi::random ()));
 		// g.vr_ag_rf_corr = '0 0 0';
 		g_.set (&qfields::vr_ag_rf_corr, glm::vec3 (0.0f, 0.0f, 0.0f));

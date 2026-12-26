@@ -140,3 +140,15 @@ No change in play is expected. From `bf6715c4`, with `zancle_vendor.py --update`
 - `WindowsHeader.hpp`: changed for MinGW only, nothing for clang-cl.
 - Built: Release and Debug, no warning, with the source checks. No test was run (the author's word): `vr_jobs_test` is the one for
   `ParallelFor`. Not built: ThinLTO, the Quest, Linux.
+
+## groundshots: downed gunners aim sooner, pistols fire twice (agent/groundshots, 2026-12-26)
+- **Why**: kept wholly out of its own body (gunclear), a downed gunner's gun came round to you later, and its shots went wide. A pistol mostly
+  fired once before its owner got up.
+- **Overlap allowed**: `vr_agrunt_ragfire_overlap` (1 unit; Debug > Tunables "Ragfire: Own Body Overlap"; 0 as before): its gun may sink that far
+  into its own body, never through it (`gunSolid`, vr_box3d_gunbody.cpp; the planner, vr_ragclear.cpp); its shot grazes 3 times as deep.
+- **Two pistol shots** in 83% of a revolver grunt's falls (56% before), 88% with a nail pistol: turning 14% faster, pistols firing 15% faster
+  while down, their owners down 12% longer (`vr_agrunt_ragfire_pistol`, `_time`). RAGFIRE.md 4j has each one's share.
+- **Measured**: `vr_agrunt_test 312`: shots, hits, seconds down and overlap for five guns from 16 places. Hits a fall, before and now: revolver 0.69
+  and 1.04, nail pistol 0.95 and 1.39, shotgun 0.69 and 0.67, nailgun 4.12 and 4.39, super shotgun 0.70 and 0.82.
+- **Tried**: overlap 1.5 and 2: twice the overlap, no more hits. 3 brings the shotguns' hits back too, but the super shotgun is then in its
+  owner's side two thirds of the time.

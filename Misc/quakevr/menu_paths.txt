@@ -6513,6 +6513,10 @@ vr_walljump_dust_count|2|Tunables|Dust Puff: Motes|Advanced Settings > Debug > T
 vr_walljump_dust_size|2|Tunables|Dust Puff: Size|Advanced Settings > Debug > Tunables > Dust Puff: Size
 vr_walljump_dust_speed|2|Tunables|Dust Puff: Drift|Advanced Settings > Debug > Tunables > Dust Puff: Drift
 vr_walljump_dust_life|2|Tunables|Dust Puff: Time|Advanced Settings > Debug > Tunables > Dust Puff: Time
+vr_agrunt_ragfire_overlap|2|Tunables|Ragfire: Own Body Overlap|Advanced Settings > Debug > Tunables > Ragfire: Own Body Overlap
+vr_agrunt_ragfire_graze|2|Tunables|Ragfire: Own Body Graze|Advanced Settings > Debug > Tunables > Ragfire: Own Body Graze
+vr_agrunt_ragfire_time|2|Tunables|Ragfire: Pistol Time Down|Advanced Settings > Debug > Tunables > Ragfire: Pistol Time Down
+vr_agrunt_ragfire_pistol|2|Tunables|Ragfire: Pistol Fire Rate|Advanced Settings > Debug > Tunables > Ragfire: Pistol Fire Rate
 vr_agrunt_ragfire_downmax|2|Tunables|Ragfire: Most Time Down|Advanced Settings > Debug > Tunables > Ragfire: Most Time Down
 vr_grass_bend|2|Tunables|Bend: Strength|Advanced Settings > Debug > Tunables > Bend: Strength
 vr_grass_bend_max|2|Tunables|Bend: Most|Advanced Settings > Debug > Tunables > Bend: Most

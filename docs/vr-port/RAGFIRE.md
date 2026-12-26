@@ -122,3 +122,19 @@ During aim, weapons with a collision box up to 16 units long retain contact alon
 Try vr_scenario ragclear and pull the grunt over by a leg. Run raggrab_test.py with the fight case for the held-fire toggle, test 258 for owner clearance and tests 248 and 264 for grounded aim and tracking.
 
 Test 237 also checks the nail-pistol grunt after a shove. It measures the centre of the skinned hand vertices and the fitted weapon box against the torso and pelvis at each physics pose. It fails if either centre stays over one unit inside for more than 250 ms or a case yields no samples. Use vr_scenario raghand for a manual check.
+
+## 4j. Two shots from a pistol (groundshots, 2026-12-26)
+
+The author: "grunts only have time to fire one single pistol shot, I think at least two would be nicer". Small changes, each measured alone on a
+revolver grunt (`vr_agrunt_test 312`, 3 seeds, 144 falls; falls with two shots or more, hits a fall):
+
+| added in turn | two shots | hits |
+| --- | --- | --- |
+| before | 56% | 0.69 |
+| 1 unit of overlap (GUN_CLEARANCE.md) | 53% | 0.68 |
+| turning 14% faster: `vr_raggoals_gun_plan_follow` 2.5, `_gun_time` 0.5, `_roll` and `_pivot` 2.85 | 62% | 0.77 |
+| pistols fire 15% faster lying, the first shot as much sooner: `vr_agrunt_ragfire_pistol` 1.15 | 71% | 0.83 |
+| ... and their owners stay down 12% longer: `vr_agrunt_ragfire_time` 1.12 (2.6 to 2.9 s) | 83% | 1.04 |
+
+The nail pistol: 56% to 88%, 0.95 to 1.39 hits. The last two are for the revolver and the nail pistol alone. Other guns, before and now: the
+shotgun 0.69 and 0.67, the nailgun 4.12 and 4.39, the super shotgun 0.70 and 0.82.

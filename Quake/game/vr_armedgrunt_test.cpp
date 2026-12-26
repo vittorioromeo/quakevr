@@ -5306,6 +5306,12 @@ void VR_AGTest_Frame ()
 		qc::VR_AGGF_Frame ();
 		return;
 	}
+	// else if(t == 312) { VR_AGGS_Frame(); } // (groundshots: how many shots a downed gunner fires and lands: vr_armedgrunt_gunbody_test.cpp)
+	if (t == 312.0f)
+	{
+		qc::VR_AGGS_Frame ();
+		return;
+	}
 	// else if(t == 280) { VR_AGCG_Frame(); } // (corpsegrip: the grip on a gun on a corpse, or in its dead hand, takes the gun; a limb beyond its reach the limb: vr_corpsegun_test.cpp)
 	if (t == 280.0f)
 	{

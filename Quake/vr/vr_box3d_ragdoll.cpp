@@ -3175,7 +3175,9 @@ void driveActive(Slot& s, float dt)
     }
     if (r.active.on && r.active.aim.on)
     {
-        c.gunHand = ragdollGunBox(r, c.gunMid, c.gunHalf, c.gunTurn);
+        c.gunHand  = ragdollGunBox(r, c.gunMid, c.gunHalf, c.gunTurn);
+        c.gunGive  = gunGive(r);
+        c.gunGraze = gunGraze(r);
     }
     if (const ragtest::Force* f = ragtest::forced(r.num); f && f->grab)
     {

@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "36be077c25248113")
+#pragma detect_mismatch("qvr_tunables_table", "e1eed32bcf0a6111")
 #endif
 
 namespace qvr
@@ -253,9 +253,13 @@ inline constexpr Tunable vr_agrunt_ragfire_wrist{"vr_agrunt_ragfire_wrist", "1",
 inline constexpr Tunable vr_agrunt_ragfire_torso{"vr_agrunt_ragfire_torso", "0.7", tunableValue("0.7")};
 inline constexpr Tunable vr_agrunt_ragfire_lift{"vr_agrunt_ragfire_lift", "40", tunableValue("40")};
 inline constexpr Tunable vr_agrunt_ragfire_head{"vr_agrunt_ragfire_head", "0.8", tunableValue("0.8")};
+inline constexpr Tunable vr_agrunt_ragfire_overlap{"vr_agrunt_ragfire_overlap", "1", tunableValue("1")};
+inline constexpr Tunable vr_agrunt_ragfire_graze{"vr_agrunt_ragfire_graze", "3", tunableValue("3")};
+inline constexpr Tunable vr_agrunt_ragfire_time{"vr_agrunt_ragfire_time", "1.12", tunableValue("1.12")};
+inline constexpr Tunable vr_agrunt_ragfire_pistol{"vr_agrunt_ragfire_pistol", "1.15", tunableValue("1.15")};
 inline constexpr Tunable vr_agrunt_ragfire_downmax{"vr_agrunt_ragfire_downmax", "12", tunableValue("12")};
 #else
-extern Tunable tunables[4028]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[4032]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_agrunt_second_reach = tunables[107];
 inline constexpr Tunable& vr_agrunt_atk_stand = tunables[108];
 inline constexpr Tunable& vr_agrunt_pose_lod = tunables[507];
@@ -495,7 +499,11 @@ inline constexpr Tunable& vr_agrunt_ragfire_wrist = tunables[3379];
 inline constexpr Tunable& vr_agrunt_ragfire_torso = tunables[3380];
 inline constexpr Tunable& vr_agrunt_ragfire_lift = tunables[3381];
 inline constexpr Tunable& vr_agrunt_ragfire_head = tunables[3408];
-inline constexpr Tunable& vr_agrunt_ragfire_downmax = tunables[3491];
+inline constexpr Tunable& vr_agrunt_ragfire_overlap = tunables[3491];
+inline constexpr Tunable& vr_agrunt_ragfire_graze = tunables[3492];
+inline constexpr Tunable& vr_agrunt_ragfire_time = tunables[3493];
+inline constexpr Tunable& vr_agrunt_ragfire_pistol = tunables[3494];
+inline constexpr Tunable& vr_agrunt_ragfire_downmax = tunables[3495];
 #endif
 
 } // namespace qvr
