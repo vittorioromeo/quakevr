@@ -429,7 +429,14 @@ void main()
 		RetroLightBegin(rl_t, dFdx(rl_t), QVR_DFDY(rl_t), dpdx, dpdy, RetroLight[0]);
 	}
 	if ((in_flags & CF_USE_FULLBRIGHT) != 0u) // parallax: the moved coordinates
-		fullbright = Retro > 0 ? RetroSample(FullbrightTex_, puv, duvdx, duvdy, false).rgb : parallax ? textureGrad(FullbrightTex, QVR_UV(puv), duvdx, duvdy).rgb : texture(FullbrightTex, QVR_UV(uv)).rgb;
+	{ // (no ?: with RetroSample, which is of full precision: the others' reads would be too)
+		if (Retro > 0)
+			fullbright = RetroSample(FullbrightTex_, puv, duvdx, duvdy, false).rgb;
+		else if (parallax)
+			fullbright = textureGrad(FullbrightTex, QVR_UV(puv), duvdx, duvdy).rgb;
+		else
+			fullbright = texture(FullbrightTex, QVR_UV(uv)).rgb;
+	}
 	QVR_MP vec4 result;
 	if (Retro > 0)
 		result = RetroSample(Tex_, puv, duvdx, duvdy, true);

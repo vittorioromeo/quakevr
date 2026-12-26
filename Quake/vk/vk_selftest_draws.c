@@ -1349,6 +1349,23 @@ static void Textures (void)
 			vk_check (good, "samplers that change with the settings, or a part of an image: step %d is wrong", k);
 			checked++;
 		}
+		for (k = 0; k < 8; k++)
+		{ // the bias of the world's textures and that of a canvas: of the samplers that ask for them, and added up
+			const int			  s = QVK_REPEAT | QVK_LINEAR | QVK_MIP_LINEAR;
+			const float			  world = k & 4 ? -0.5f : 0.75f, canvas = 0.5f;
+			const double		  lod = 0.625 + (k & 1 ? world : 0) + (k & 2 ? canvas : 0);
+			qvk_block_test_sample q = {.At = {-0.713f, -0.617f, 0, 0}, .Step = {0.1521f, 0.1373f}, .Lod = 0.625f};
+			qvk_sampler_settings (5, 1.f, world, canvas);
+			qvk_frame_end ();
+			q.Flat_ = qvk_sample (a, (qvk_sampler) (s | (k & 1 ? QVK_TUNED : 0) | (k & 2 ? QVK_CANVAS_BIAS : 0)));
+			DrawSample (&q, "test: samplers with a bias");
+			for (good = true, y = 0; y < 16 && good; y++)
+				for (x = 0; x < 16 && good; x++)
+					if (Sample (&flat, q.At[0] + (x + 0.5) * q.Step[0], q.At[1] + (y + 0.5) * q.Step[1], 0, lod, s, want))
+						good = Near4 (&got32[(y * 16 + x) * 4], want, 0.02);
+			vk_check (good, "a sampler's bias: step %d isn't what level %g gives", k, lod);
+			checked++;
+		}
 		qvk_sampler_settings (5, 1.f, 0, 0);
 		{
 			qvk_image i = srgb;
@@ -1553,6 +1570,7 @@ static void Shadings (void)
 		byte				 bytes[32 * 32 * 2];
 		memset (bytes, map ? 64 : 5 /* 2x2 */, sizeof (bytes)); // a quarter of the density each way
 		qvk_image_write (rate, 0, 0, (qvk_rect) {0, 0, 32, 32}, bytes, map ? 64 : 32);
+		CountShadings (1, 0, 0, none, 64, false); // the frame that fills it: a density map is read when a pass begins to be recorded
 		n = CountShadings (1, 0, 0, rate, 512, false);
 		vk_check (n > 1000 && n <= 512 * 512 / 4 + 4096, "512x512 at %s: %u shadings", map ? "a quarter of the density" : "the rate 2x2", n);
 		Con_SafePrintf ("draws: foveation by a %s: %u shadings for 262144 pixels", map ? "density map" : "shading rate image", n);
@@ -1567,6 +1585,97 @@ static void Shadings (void)
 	else
 		Con_SafePrintf ("draws: no foveation on this device\n");
 	qvk_frame_end ();
+}
+
+// Scissors and clears across the picture's edges and wholly beyond them.
+static void Edges (void)
+{
+	static const qvk_rect r[] = {{0, 20, 4, 4}, {-10, -10, 4, 4}, {20, 0, 4, 4}, {0, 14, 4, 8}, {0, -40, 16, 4}, {12, -2, 9, 4}, {-3, 5, 5, 2}, {16, 16, 1, 1}};
+	int					  n, k, x, y;
+	for (n = 0; n < 4; n++)
+	{
+		const bool flipped = n & 1, clears = n & 2;
+		bool	   good = true;
+		qvk_image  i;
+		qvk_cmd	  *c = Floats (&i, 16, 16, "test: beyond the edges", flipped);
+		test_t	   t = Whole (QVK_TEST_RECT, 16, 16);
+		qvk_set_view (c, &noview);
+		for (k = 0; k < (int) countof (r); k++)
+		{
+			const qvk_draw_desc d = {.state = &t.s, .block = &t.b, .blocksize = sizeof (t.b), .count = 6, .scissor = r[k]};
+			t.b.Color[0] = (float) (k + 1);
+			if (clears)
+				qvk_clear_rect (c, 0, r[k], t.b.Color);
+			else
+				qvk_draw (c, &d);
+		}
+		TakeFloats (c, &i, 16, 16);
+		for (y = 0; y < 16; y++)
+			for (x = 0; x < 16; x++)
+			{
+				float want = -2;
+				for (k = 0; k < (int) countof (r); k++)
+					want = Inside (r[k], x, y) ? (float) (k + 1) : want;
+				good &= got32[((flipped ? 15 - y : y) * 16 + x) * 4] == want;
+			}
+		vk_check (good, "%s beyond the picture's edges, %sflipped", clears ? "clears" : "scissors", flipped ? "" : "not ");
+	}
+}
+
+// Slices of a volume, one a pass and two in one: a pass that clears its own leaves the others alone.
+static void Slices (void)
+{
+	const qvk_image_desc desc = {.name = "test volume", .format = QVK_RGBA16F, .kind = QVK_3D, .width = 16, .height = 16, .depth = 4, .levels = 2, .use = QVK_DRAWN};
+	qvk_image			 i = qvk_image_create (&desc);
+	float				 want[4] = {1, 2, 3, 4};
+	int					 k, round;
+	for (round = 0; round < 3; round++)
+	{
+		if (!round)
+			for (k = 0; k < 4; k++)
+			{
+				const qvk_pass p = {.name = "test: a slice", .color = {{.image = i, .layer = k, .load = QVK_CLEAR, .clear = {want[k]}}}};
+				qvk_pass_end (qvk_pass_begin (QVK_VIEWS, &p, 1));
+			}
+		else
+		{ // (round 2: one of them is kept and drawn into, one cleared)
+			const qvk_pass p = {.name = "test: two slices", .color = {{.image = i, .layer = 3, .load = round == 2 ? QVK_LOAD : QVK_CLEAR, .clear = {10}}, {.image = i, .layer = 1, .load = QVK_CLEAR, .clear = {(float) round * 20}}}};
+			const float	   value[4] = {50};
+			qvk_cmd		  *c = qvk_pass_begin (QVK_VIEWS, &p, 1);
+			if (round == 2)
+				qvk_clear_rect (c, 0, (qvk_rect) {8, 0, 8, 16}, value);
+			qvk_pass_end (c);
+			want[1] = (float) round * 20;
+			want[3] = 10;
+		}
+		for (k = 0; k < 4; k++)
+		{
+			qvk_read (i, 0, k, (qvk_rect) {0, 0, 16, 16}, QVK_RGBA32F, got32);
+			vk_check (got32[0] == want[k] && got32[255 * 4] == (round == 2 && k == 3 ? 50 : want[k]), "slices of a volume, round %d: slice %d has %g and %g, not %g", round, k, got32[0], got32[255 * 4], want[k]);
+		}
+	}
+	qvk_image_destroy (&i);
+}
+
+// The settings word changes between two draws of one state in one pass.
+static void Settings (void)
+{
+	static const uint32_t words[] = {0, 0x2, 0xA, 0x8, 0x8, 0};
+	qvk_image			  i;
+	qvk_cmd				 *c = Floats (&i, 6, 1, "test: settings", false);
+	const test_t		  t = Whole (QVK_TEST_SETTINGS, 6, 1);
+	int					  k;
+	qvk_set_view (c, &noview);
+	for (k = 0; k < 6; k++)
+	{
+		const qvk_draw_desc d = {.state = &t.s, .block = &t.b, .blocksize = sizeof (t.b), .count = 6, .scissor = {k, 0, 1, 1}};
+		qvk_constants (words[k]);
+		qvk_draw (c, &d);
+	}
+	qvk_constants (0);
+	TakeFloats (c, &i, 6, 1);
+	for (k = 0; k < 6; k++)
+		vk_check (got32[k * 4] == (words[k] & 2 ? 1 : 0) && got32[k * 4 + 1] == (words[k] & 8 ? 1 : 0), "the settings word %x: a draw had %g %g of it", words[k], got32[k * 4], got32[k * 4 + 1]);
 }
 
 static void Wires (void)
@@ -1667,8 +1776,11 @@ static void Wires (void)
 			}
 		vk_check (good, "a draw into 15 of 16 viewports");
 	}
+	Edges ();
+	Slices ();
+	Settings ();
 	qvk_frame_end ();
-	Con_SafePrintf ("draws: places, wires, slopes%s\n", vk_caps.viewport_index ? ", 16 viewports" : "");
+	Con_SafePrintf ("draws: places, wires, slopes, edges, a volume's slices, the settings word%s\n", vk_caps.viewport_index ? ", 16 viewports" : "");
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -1678,7 +1790,7 @@ static void Words (qvk_cmd *c, qvk_range from, qvk_range to, uint32_t count, uin
 {
 	const qvk_block_test_words b = {count, times, plus};
 	const qvk_bind			   binds[2] = {{0, from}, {1, to}};
-	const qvk_dispatch_desc	   d = {.program = QVK_TEST_WORDS, .block = &b, .blocksize = sizeof (b), .storage = binds, .numstorage = 2, .x = (count + 15) / 16, .apart = apart};
+	const qvk_dispatch_desc	   d = {.program = QVK_TEST_WORDS, .block = &b, .blocksize = sizeof (b), .storage = binds, .numstorage = 2, .x = (count + 15) / 16, .y = 1, .z = 1, .apart = apart};
 	qvk_dispatch (c, &d);
 }
 
@@ -1843,6 +1955,76 @@ static void Buffers (void)
 			}
 		}
 	}
+	{ // a draw reads vertices, indices and its numbers, a dispatch then writes them anew for the next draw: it waits for the first
+		float				  mesh[2][3][4];
+		const uint32_t		  index[3] = {0, 1, 2}, args[5] = {3, 1, 0, 0, 0};
+		const qvk_state		  s = {.program = QVK_TEST_LAYOUT_AT (QVK_V_VEC4), .vertex = QVK_V_VEC4, .cull = QVK_CULL_NONE};
+		qvk_block_test_layout b = {{2 / 8.f, 2 / 8.f}, 0, 1};
+		qvk_buffer			  v = qvk_buffer_create ("test vertices", sizeof (mesh[0]), NULL), x = qvk_buffer_create ("test indices", sizeof (index), NULL), a = qvk_buffer_create ("test numbers", sizeof (args), NULL);
+		qvk_draw_desc		  d = {.state = &s, .block = &b, .blocksize = sizeof (b), .vertices = {qvk_all (v)}, .indices = qvk_all (x), .indexbytes = 4, .indirect = qvk_all (a), .numindirect = 1};
+		const VkPipelineStageFlags2 all = VK_PIPELINE_STAGE_2_DRAW_INDIRECT_BIT | VK_PIPELINE_STAGE_2_VERTEX_INPUT_BIT | VK_PIPELINE_STAGE_2_VERTEX_SHADER_BIT;
+		const qvk_dispatch_desc	 any = {.program = QVK_TEST_WORDS};
+		qvk_image			  i[2];
+		int					  round;
+		for (round = 0; round < 2; round++)
+		{
+			qvk_cmd *c = qvk_stream_cmd (QVK_VIEWS);
+			qvk_pass p = {.name = "test: vertices of a dispatch"};
+			for (k = 0; k < 12; k++)
+				mesh[round][k / 4][k % 4] = (float) (Below (100) + 1);
+			vk_check (!round || (vk_dispatch_waits (c, &any) & all) == all, "a dispatch behind a pass doesn't wait for its vertices");
+			Words (c, qvk_upload (mesh[round], sizeof (mesh[round])), qvk_all (v), 12, 1, 0, false);
+			vk_check (!vk_dispatch_waits (c, &any), "a second dispatch waits for the vertices again");
+			Words (c, qvk_upload (index, sizeof (index)), qvk_all (x), 3, 1, 0, true);
+			Words (c, qvk_upload (args, sizeof (args)), qvk_all (a), 5, 1, 0, true);
+			i[round] = Target ("test floats", QVK_RGBA32F, 8, 8, 1, 1, 0);
+			p.color[0] = (qvk_target) {.image = i[round], .load = QVK_CLEAR};
+			c = qvk_pass_begin (QVK_VIEWS, &p, 1);
+			qvk_set_view (c, &noview);
+			qvk_draw (c, &d);
+			qvk_pass_end (c);
+		}
+		for (round = 0; round < 2; round++)
+		{
+			double want[4];
+			for (e = 0; e < 4; e++)
+				want[e] = mesh[round][2][e];
+			qvk_read (i[round], 0, 0, (qvk_rect) {0, 0, 8, 8}, QVK_RGBA32F, got32);
+			vk_check (Near4 (got32, want, 1e-3), "vertices written behind a draw that reads them, picture %d: %f, not %f", round, got32[0], want[0]);
+			qvk_image_destroy (&i[round]);
+		}
+		{ // the same behind a target that has no way home, whose barrier would hide a missing one from the layer
+			const qvk_draw_desc plain = {.state = &s, .block = &b, .blocksize = sizeof (b), .vertices = {qvk_all (v)}, .count = 3};
+			qvk_image tile = Target ("test tile", QVK_RGBA8, 8, 8, 1, 1, QVK_TILE);
+			qvk_pass  p = {.name = "test: vertices, nothing kept", .color = {{.image = tile, .load = QVK_CLEAR, .store = QVK_DROP}}};
+			qvk_cmd	 *c = qvk_pass_begin (QVK_VIEWS, &p, 1);
+			qvk_set_view (c, &noview);
+			qvk_draw (c, &d);
+			qvk_draw (c, &plain); // (the layer doesn't look what an indirect one reads)
+			qvk_pass_end (c);
+			Words (qvk_stream_cmd (QVK_VIEWS), qvk_upload (mesh[0], sizeof (mesh[0])), qvk_all (v), 12, 1, 0, false);
+			qvk_image_destroy (&tile);
+		}
+		qvk_buffer_destroy (&v);
+		qvk_buffer_destroy (&x);
+		qvk_buffer_destroy (&a);
+	}
+	{ // a dispatch of no groups does nothing
+		const uint32_t			   ones[16] = {1, 1, 1, 1}, zeros[16] = {0};
+		uint32_t				   got[16];
+		qvk_buffer				   from = qvk_buffer_create ("test ones", sizeof (ones), ones), to = qvk_buffer_create ("test zeros", sizeof (zeros), zeros);
+		const qvk_block_test_words b = {16, 7, 3};
+		const qvk_bind			   binds[2] = {{0, qvk_all (from)}, {1, qvk_all (to)}};
+		for (k = 0; k < 3; k++)
+		{
+			const qvk_dispatch_desc d = {.program = QVK_TEST_WORDS, .block = &b, .blocksize = sizeof (b), .storage = binds, .numstorage = 2, .x = k != 0, .y = k != 1, .z = k != 2};
+			qvk_dispatch (qvk_stream_cmd (QVK_VIEWS), &d);
+			qvk_read_buffer (qvk_all (to), got);
+			vk_check (!got[0], "a dispatch of 0 groups wrote %u", got[0]);
+		}
+		qvk_buffer_destroy (&from);
+		qvk_buffer_destroy (&to);
+	}
 	{ // images as storage: one read, a level of another written, which a pass then samples
 		const qvk_image_desc fromdesc = {.name = "test from", .format = QVK_RGBA16F, .width = 16, .height = 16, .use = QVK_STORED};
 		const qvk_image_desc todesc = {.name = "test to", .format = QVK_RGBA16F, .width = 32, .height = 32, .levels = 2, .use = QVK_STORED | QVK_DRAWN};
@@ -1864,7 +2046,11 @@ static void Buffers (void)
 			qvk_view					  v = {0};
 			qvk_cmd						 *c = qvk_stream_cmd (QVK_VIEWS);
 			eyes[32] = 10;
+			if (round == 4) // (its index was kept: whoever samples through it isn't known)
+				for (k = 0; k < 6; k++)
+					qvk_frame_end ();
 			v.block[QVK_VB_EYES] = qvk_upload (eyes, sizeof (eyes));
+			vk_check (vk_dispatch_waits (c, &d) & VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT, "a dispatch that writes an image doesn't wait for its readers, round %d", round);
 			qvk_set_view (c, &v);
 			qvk_dispatch (c, &d);
 			DrawSample (&q, "test: a stored image");
@@ -1917,7 +2103,7 @@ static void Same (void) // some passes and chains, each time the same ones
 }
 
 // What a run records is what a later one's warm list needs: nothing is missed then.
-static void RoundTrip (void)
+static char *RoundTrip (void) // the list; free it
 {
 	const char	  *path = "vkselftest_pipelines.txt", *mine[] = {"test", "-vkselftest", "-vkrecordpipelines", path};
 	const uint64_t kept = seed;
@@ -1951,8 +2137,84 @@ static void RoundTrip (void)
 	Same ();
 	vk_check (size > 0 && vk_pipelines_missed () == missed, "%u pipelines missed that an earlier run had recorded (%ld bytes)", vk_pipelines_missed () - missed, size);
 	vk_pipelines_patient (true);
-	free (text);
 	seed = kept;
+	return text;
+}
+
+// The game's own list (selftest.py --warm): its programs with this device's layouts and passes.
+static void GameList (const char *path)
+{
+	const double start = Sys_DoubleTime ();
+	double		 end;
+	FILE		*f = Sys_fopen (path, "rb");
+	char		*text;
+	int			 all;
+	vk_check (f != NULL, "%s isn't there", path);
+	if (!f)
+		return;
+	text = (char *) calloc (1, 1 << 20);
+	vk_check (fread (text, 1, (1 << 20) - 1, f) > 0, "%s is empty", path);
+	fclose (f);
+	qvk_pipelines_warm (text, NULL);
+	all = qvk_pipelines_left ();
+	for (end = start + 240; qvk_pipelines_left () && Sys_DoubleTime () < end;)
+		;
+	vk_check (all && !qvk_pipelines_left (), "%d of the game's %d pipelines aren't made", qvk_pipelines_left (), all);
+	Con_SafePrintf ("draws: %d pipelines of the game's list in %.1f s\n", all, Sys_DoubleTime () - start);
+	free (text);
+}
+
+// A long warm list, and somebody asks in play for one that it hasn't, then for its last one: they are made next, not at the end.
+// The file is written as the list gets done.
+static void LongList (const char *recorded)
+{
+	static const char *const blends[] = {"NONE", "ALPHA", "ADD"}, *const samples[] = {"x1", "x4"};
+	static const char *const formats[] = {"RGBA8", "RGBA16F", "RGBA32F"}, *const planes[] = {"-", "0", "1", "0+1", "2", "0+2", "0+1+2"};
+	const char	   *path = "vkselftest_long.bin", *mine[] = {"test", "-vkselftest", "-vkcache", path};
+	const char	   *end = "play test_rect[TARGETS=0] - 1+2 NONE|RGBA|DEPTH_CLAMP|NONE|TRIANGLES scene:RGBA32F/-/x1/v1\n";
+	const qvk_state asked = {.program = QVK_TEST_RECT, .cull = QVK_CULL_NONE, .flags = QVK_DEPTH_CLAMP, .planes = 6};
+	const size_t	room = strlen (recorded) + 65536;
+	char		   *text = (char *) malloc (room);
+	int				round, a, b, s, p, d;
+	com_argv = (void *) mine;
+	com_argc = 4;
+	for (round = 0; round < 2; round++)
+	{
+		int		 all, before, left, pictures_ = 0;
+		double	 start, seconds;
+		uint32_t saves;
+		fclose (Sys_fopen (path, "wb"));
+		qvk_wait_idle ();
+		vk_pipelines_close ();
+		vk_pipelines_open ();
+		vk_pipelines_patient (false);
+		q_strlcpy (text, recorded, room);
+		for (a = 0; a < 3; a++)
+			for (b = 0; b < 3; b++)
+				for (s = 0; s < 2; s++)
+					for (p = 0; p < 7; p++)
+						for (d = 0; d < 2; d++)
+							q_strlcat (text, va ("play test_rect[TARGETS=0] - %s %s|RGBA|-|NONE|TRIANGLES scene:%s/%s/%s/v1\n", planes[p], blends[a], formats[b], d ? "D32FS8" : "-", samples[s]), room);
+		if (round)
+			q_strlcat (text, end, room);
+		start = Sys_DoubleTime ();
+		qvk_pipelines_warm (text, NULL);
+		all = qvk_pipelines_left ();
+		vk_check (!Red (&asked), "a pipeline %s is there at once", round ? "of a warm list that was just read" : "that nobody made");
+		before = qvk_pipelines_left ();
+		while (!Red (&asked) && Sys_DoubleTime () < start + 60)
+			pictures_++;
+		left = qvk_pipelines_left ();
+		Con_SafePrintf ("draws: a state %s: drawn after %.0f ms and %d pictures without it, %d of %d pipelines still to be made\n", round ? "that ends the warm list" : "that isn't in the list",
+						(Sys_DoubleTime () - start) * 1000, pictures_ + 1, left, all);
+		vk_check (before < all / 2 || left > before / 3, "a pipeline %s was made behind %d others", round ? "of the warm list's end that is needed now" : "that is needed now", before - left);
+		vk_check (WaitForThem (), "a long warm list isn't done after a minute");
+		saves = vk_pipelines_saves (&seconds);
+		vk_check (saves > 1, "the pipelines' file was written %u times while %d were made", saves, all);
+		Con_SafePrintf ("draws: %d pipelines in %.0f ms; their file was written %u times, %.0f ms in all\n", all, (Sys_DoubleTime () - start) * 1000, saves, seconds * 1000);
+	}
+	vk_pipelines_patient (true);
+	free (text);
 }
 
 static void Pipelines (void)
@@ -1970,7 +2232,7 @@ static void Pipelines (void)
 	uint32_t		missed;
 	int				k;
 	const char	  **argv = (const char **) com_argv, *mine[4] = {"test", "-vkselftest", "-vkcache", "vkselftest_pipelines.bin"};
-	const int		argc = com_argc;
+	const int		argc = com_argc, game = COM_CheckParm ("-vkwarmlist");
 
 	if (COM_CheckParm ("-vkpack")) // the pack that is there already, taken anew: nothing in it is another one, so no pipeline goes
 		vk_check (vk_pipelines_reload (com_argv[COM_CheckParm ("-vkpack") + 1]) && Red (&warm), "the shader pack can't be taken anew");
@@ -2013,7 +2275,13 @@ static void Pipelines (void)
 	vk_check (Red (&cold) && vk_pipelines_missed () == missed + 1, "another settings word made another pipeline of a program that doesn't read it");
 	qvk_constants (0);
 
-	RoundTrip ();
+	{
+		char *text = RoundTrip ();
+		LongList (text);
+		free (text);
+		if (game)
+			GameList (argv[game + 1]);
+	}
 
 	// The file: made, taken back, refused when a byte is another one, and when it is cut short.
 	com_argv = (void *) mine;
@@ -2110,11 +2378,11 @@ static void Faults (void)
 	t.s.program = QVK_TEST_TILE_AT (0);
 	qvk_draw (c, &d);
 	Fault ("reads the tile, and this step has no tile_reads");
-	if (!vk_programs (NULL)[QVK_TEST_MANY].stages)
+	if (!vk_caps.viewport_index)
 	{
 		t.s.program = QVK_TEST_MANY;
 		qvk_draw (c, &d);
-		Fault ("only pc");
+		Fault (vk_programs (NULL)[QVK_TEST_MANY].stages ? "it writes gl_ViewportIndex" : "only pc");
 	}
 	qvk_dispatch (c, &w);
 	Fault ("qvk_dispatch in pass \"test: faults\"");
@@ -2130,8 +2398,43 @@ static void Faults (void)
 		vk_check (!qvk_pass_begin (QVK_VIEWS, chain, 2), "a chain that reads an image without QVK_TILE_READ begins");
 		Fault ("wasn't made with QVK_TILE_READ");
 	}
-	vk_check (!qvk_pass_begin (QVK_VIEWS, &(qvk_pass) {.name = "test: nothing"}, 1), "a pass without targets begins");
+	c = qvk_pass_begin (QVK_VIEWS, &(qvk_pass) {.name = "test: nothing"}, 1);
+	vk_check (!c, "a pass without targets begins");
 	Fault ("no target");
+	{ // what is drawn into it goes nowhere, and nothing more is said
+		const uint32_t	 so_far = vk_errors;
+		const float		 value[4] = {1};
+		qvk_set_view (c, &noview);
+		qvk_viewports (c, &(qvk_rect) {0, 0, 4, 4}, 1);
+		qvk_stencil_default (c, QVK_ST_OFF);
+		qvk_clear_rect (c, 0, (qvk_rect) {0, 0, 4, 4}, value);
+		qvk_draw (c, &d);
+		qvk_pass_next (c);
+		qvk_pass_end (c);
+		vk_check (vk_errors == so_far, "a refused pass that is drawn into: %s", vk_errortext);
+	}
+	{ // a storage image that is missing, one that nobody may store to; and the same dispatch without a fault
+		const qvk_image_desc	   desc = {.name = "test stored", .format = QVK_RGBA16F, .width = 16, .height = 16, .use = QVK_STORED};
+		qvk_image				   stored = qvk_image_create (&desc);
+		const qvk_block_test_image b = {{1, 1, 1, 1}, qvk_sample (tile, QVK_NEAREST)};
+		qvk_bind_image			   images[2] = {{0, stored, 0}, {1, i, 0}};
+		qvk_dispatch_desc		   e = {.program = QVK_TEST_IMAGE, .block = &b, .blocksize = sizeof (b), .images = images, .numimages = 1, .x = 1, .y = 1, .z = 1};
+		uint32_t				   so_far;
+		qvk_image				   other = qvk_image_create (&desc);
+		c = qvk_stream_cmd (QVK_VIEWS);
+		qvk_set_view (c, &noview);
+		qvk_dispatch (c, &e);
+		Fault ("a storage image that it uses is missing");
+		e.numimages = 2;
+		qvk_dispatch (c, &e);
+		Fault ("wasn't made with QVK_STORED");
+		images[1].image = other;
+		so_far = vk_errors;
+		qvk_dispatch (c, &e);
+		vk_check (vk_errors == so_far, "a dispatch after two that were refused: %s", vk_errortext);
+		qvk_image_destroy (&stored);
+		qvk_image_destroy (&other);
+	}
 	vk_errors_expected = false;
 	k = (int) (vk_errors - counted);
 	vk_errors = counted; // (they were asked for)

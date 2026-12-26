@@ -151,7 +151,11 @@ void main()
 		vec4 retro = instances[in_instance].Retro;
 		RetroBegin(in_retroset, retro.y > 0.0 ? retro.yz : vec2(textureSize(Tex, 0)), duvdx, duvdy, dpdx, dpdy, normalize(cross(dpdx, dpdy)));
 	}
-	QVR_MP vec4 result = Retro > 0 ? RetroSample(Tex_, uv, duvdx, duvdy, true) : textureGrad(Tex, uv, duvdx, duvdy);
+	QVR_MP vec4 result; // (no ?: with RetroSample, which is of full precision: the other read would be too)
+	if (Retro > 0)
+		result = RetroSample(Tex_, uv, duvdx, duvdy, true);
+	else
+		result = textureGrad(Tex, uv, duvdx, duvdy);
 #endif
 // the wrist's shared look (armseams; vr/vr_view.cpp skinTint): a bare forearm's skin block's rows towards the wrist
 // (SkinTint.w > 0: SkinTintRange x below this u, from v y to v z, below v w) turn into SkinTint's colour, the hand's
@@ -242,7 +246,12 @@ void main()
 #else
 	QVR_MP vec3 fullbright = vec3(0.0);
 	if ((QVR_SETTINGS & QVR_MODEL_NO_FULLBRIGHT) == 0u) // (a batch whose skins have none: no fetch)
-		fullbright = Retro > 0 ? RetroSample(FullbrightTex_, uv, duvdx, duvdy, false).rgb : textureGrad(FullbrightTex, uv, duvdx, duvdy).rgb; // QVR: uv moved by parallax mapping; retro textures
+	{
+		if (Retro > 0) // retro textures
+			fullbright = RetroSample(FullbrightTex_, uv, duvdx, duvdy, false).rgb;
+		else
+			fullbright = textureGrad(FullbrightTex, uv, duvdx, duvdy).rgb; // QVR: uv moved by parallax mapping
+	}
 #endif
 // fullbrights, wounds' glow, force grab's glow, morphs
 	// QVR: the held weapons' dim fullbrights (sights) shine brighter, bright ones stay (vr/vr_emissive.cpp)
