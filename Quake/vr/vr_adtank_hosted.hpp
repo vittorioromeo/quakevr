@@ -30,7 +30,6 @@ struct Link
     float length{}; // positive for a fuel hose, negative for a flail chain
 };
 void clearLinks(const SeatCtx& ctx); // its client's state cleared: no hoses
-void receiveLink(const Link& link, bool present);
 struct Attachment
 {
     Worn      ids;
@@ -47,8 +46,8 @@ struct WornThing
     rigpose::Rigid rest;
 };
 constexpr int packMax = 64;
-// Entity `num`'s place on its wearer's back as a remote server sent it; nullptr: not worn, or no place known.
-void receiveWorn(int num, const WornThing* place);
+// One update replaces all state for a tank, pack or loose hose.
+void receiveLink(const Link& link, bool present, const WornThing* place);
 // The server's: where the worn tank or pack `e` sits on its wearer's chest bone (a tank's as wornPlace last had it).
 [[nodiscard]] bool wornRest(edict_t* e, WornThing& out);
 // The place of the worn tank `t` on `m`'s back (the game, each frame): its model's back's middle in its standing pose,

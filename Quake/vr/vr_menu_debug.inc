@@ -3107,8 +3107,6 @@ za::Vector<Item> pageTextureStudio()
 za::Vector<Item> pageDebugTools()
 {
     return {
-        header("Drill"),
-        row(opt::vr_drill_sound_old), // drillsound: the recorded set or the old synthesised one (an A/B)
         header("Armour"),
         open("Armour Studio", pageIndex(pageArmourStudio))
             .help("The armour's plates tweaked by hand per kind and piece (moved, turned, scaled, further off the skin, longer, "

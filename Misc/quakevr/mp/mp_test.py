@@ -910,6 +910,9 @@ def portal_turn(s):
         srv.cmd("vr_portals_walk %d" % walk)
         _, status = b.wait(r"VR portal: replica .* walking %d \(flags\)" % walk, 8, mark, "updated portal flags")
         s.check("B received walking %d without a geometry resend" % walk, True, status)
+        if not walk:
+            _, line = b.wait(r"VR portal: plain triggers [1-9]", 8, mark, "ordinary teleport preview")
+            s.check("B received ordinary teleport triggers when walking was disabled", True, line)
 
     before = view(a)
     ma, mb = a.mark(), b.mark()
@@ -11798,6 +11801,19 @@ def presses(s):
     p.drop_at_press = 10
     b.cmd("impulse %d; impulse %d" % IMPULSE_PAIR)
     s.check("two presses in a gap of 10: both done, once each", settled(was + 2) - was == 2, "%d" % (impulses_given(srv, eb) - was))
+    # Keep one gap open across a whole press window. Space commands across
+    # moves so the local seat FIFO never has to store the burst itself.
+    for burst in (16, 17, 32):
+        was, mark = impulses_given(srv, eb), b.mark()
+        p.drop_moves = 10000
+        try:
+            b.cmd("".join("impulse %d; wait; " % IMPULSE_PAIR[k & 1] for k in range(burst)) +
+                  "echo press_burst_done")
+            b.wait(r"^press_burst_done", 15, mark, "press burst sent")
+        finally:
+            p.drop_moves = 0
+        got = settled(was + burst, 120) - was
+        s.check("%d impulses in one gap delivered exactly once" % burst, got == burst, "%d given" % got)
     # The kick key: its blow goes to the server as an impulse of its own while the leg swings.
     was = impulses_given(srv, eb)
     for k in range(2):

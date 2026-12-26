@@ -25,6 +25,7 @@
 #include "vr_throw.hpp"
 
 #include "Zancle/Container/Vector.hpp"
+#include "Zancle/Container/InPlaceVector.hpp"
 
 namespace qvr::hands
 {
@@ -102,15 +103,27 @@ bool drawnBox(int num, glm::vec3& lo, glm::vec3& hi);
 // none, or one that bends (a jointed limb: its box is not where it is).
 [[nodiscard]] int heldBox(int hand, glm::vec3& centre, glm::mat3& axes, glm::vec3& half);
 
+// Stable inputs to the held outline, independent of the entity's world pose.
+struct DrawnAs
+{
+    const qmodel_t* model{nullptr};
+    glm::vec3       scale{0.f}, scaleOrigin{0.f}, offset{0.f};
+    float           size{1.f};
+    int             frame{0};
+    bool operator==(const DrawnAs&) const = default;
+};
+[[nodiscard]] bool drawnAs(int num, DrawnAs& out);
+
 // The same thing's outermost points (at most 26: one each way out; a brush model's box's corners), in its axes relative
-// to its origin; an alias model's in its first pose (a jointed limb's straight). False: as drawnBox.
+// to its origin; an alias model's in its first pose (a jointed limb's straight).
 // `held`: those of the part of a jointed limb that is the entity, in the hand; else the same.
-bool outerPoints(int num, za::Vector<glm::vec3>& out, za::Vector<glm::vec3>& held);
+using Outline = za::InPlaceVector<glm::vec3, 26>;
+void outerPoints(const DrawnAs& d, Outline& out, Outline& held);
 bool outerPoints(const qmodel_t*        model,
                  const glm::vec3&       scale,
                  const glm::vec3&       scaleOrigin,
                  const glm::vec3&       offset,
-                 za::Vector<glm::vec3>& out);
+                 Outline& out);
 
 // The corners of the box round part `part` of a jointed limb's model at rest, drawn so. False: no such limb or part.
 bool limbPartBox(const qmodel_t*        model,
@@ -118,7 +131,7 @@ bool limbPartBox(const qmodel_t*        model,
                  const glm::vec3&       scaleOrigin,
                  const glm::vec3&       offset,
                  int                    part,
-                 za::Vector<glm::vec3>& out);
+                 Outline& out);
 
 // Client side: how much the hands, and a round and the gun, are drawn kept apart as the round `roundHand` holds (a
 // shell, a magazine: view::heldRoundRef's point) comes to the loading port of the gun in the other hand: 1 well away,
@@ -176,7 +189,7 @@ void followHand(int hand, const glm::vec3& pos, const glm::vec3& rot);
 // go now, while held in both. False: not held in both (the hand's own estimate stands).
 bool bothHandsThrow(int hand, double at, bool release, throwing::Estimate& out);
 
-[[nodiscard]] glm::vec3 surfaceFit(edict_t* ent, const glm::vec3& hand, const glm::vec3& palm);
+[[nodiscard]] glm::vec3 surfaceFit(edict_t* ent, const glm::vec3& hand, const glm::vec3& palm, glm::vec3 forward, glm::vec3 up);
 
 // Round 21, second pass: the distance (units) from `point` to the drawn surface of `ent` (its model as drawn: the
 // networked scale and offset), its nearest point in `nearest`; -1 if it has no surface to measure.

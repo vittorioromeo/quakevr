@@ -8,6 +8,7 @@
 #include "vr_flatplay.hpp"
 #include "vr_hands.hpp"
 #include "vr_jobs.hpp"
+#include "vr_mem.hpp"
 #include "vr_tracy.h"
 #include "tunables/vr_tunables_flat.hpp"
 
@@ -101,7 +102,7 @@ struct Points
     int                      n{0};
 };
 
-[[nodiscard]] Points inHand(const Fit& fit, const za::Vector<glm::vec3>& outer)
+[[nodiscard]] Points inHand(const Fit& fit, const held::Outline& outer)
 {
     Points out;
     out.n = static_cast<int>(za::min(outer.size(), out.p.size()));
@@ -280,22 +281,33 @@ glm::vec2 viewLens()
     return {za::tan(glm::radians(r_refdef.fov_x) * 0.5f), za::tan(glm::radians(r_refdef.fov_y) * 0.5f)};
 }
 
-bool fits(const Fit& fit, int ent, const glm::vec3& origin, const glm::mat3& turn, const glm::vec2& lens)
+Settings settings()
 {
-    return fit.ent == ent && glm::distance(fit.origin, origin) < 0.25f && glm::dot(fit.turn[0], turn[0]) > 0.9995f &&
+    using flatplay::poseNum;
+    return {{poseNum(vr_flat_guard_fwd), poseNum(vr_flat_guard_out), poseNum(vr_flat_guard_down)},
+            {vr_flat_bulk_fwd.value, vr_flat_bulk_out.value, vr_flat_bulk_down.value},
+            poseNum(vr_flat_guard_pitch), vr_flat_bulk_pitch.value, vr_flat_bulk_yaw.value,
+            vr_flat_bulk_share.value, flatplay::armReach()};
+}
+
+bool fits(const Fit& fit, int ent, const glm::vec3& origin, const glm::mat3& turn, const glm::vec2& lens,
+          const held::DrawnAs& shape, const Settings& options, const glm::vec3& shoulder)
+{
+    return fit.ent == ent && fit.shape == shape && fit.options == options &&
+           glm::distance(fit.shoulder, shoulder) < 0.25f && glm::distance(fit.origin, origin) < 0.25f && glm::dot(fit.turn[0], turn[0]) > 0.9995f &&
            glm::dot(fit.turn[2], turn[2]) > 0.9995f && glm::distance(fit.lens, lens) < 0.01f;
 }
 
 void solve(Fit&                         fit,
-           const za::Vector<glm::vec3>& outer,
-           const za::Vector<glm::vec3>& held,
-           const glm::vec3&             shoulder,
-           float                        span,
+           const held::Outline& outer,
+           const held::Outline& held,
            float                        side)
 {
     QVR_TRACY_SCOPE(tracyScope, "flat: a big held thing's place");
-    using flatplay::poseNum;
-    const float most  = za::clamp(vr_flat_bulk_share.value, 5.f, 100.f) * 0.01f;
+    const Settings& opt = fit.options;
+    const glm::vec3 shoulder = fit.shoulder;
+    const float span = opt.reach;
+    const float most  = za::clamp(opt.share, 5.f, 100.f) * 0.01f;
     const auto  place = [&](float fwd, float out, float down) { return glm::vec3{fwd, -side * out, -down} * span; };
 
     bool loose = outer.size() != held.size();
@@ -306,11 +318,9 @@ void solve(Fit&                         fit,
 
     // In the fist's guard, as any prop: small enough, it stays there.
     const Points whole = inHand(fit, outer);
-    const Shape  guard = outlineOf(turnedBy(turned(poseNum(vr_flat_guard_pitch), 0.f), whole),
+    const Shape  guard = outlineOf(turnedBy(turned(opt.guardPitch, 0.f), whole),
                                    fit.lens,
-                                   shoulder + place(poseNum(vr_flat_guard_fwd),
-                                                    poseNum(vr_flat_guard_out),
-                                                    poseNum(vr_flat_guard_down)));
+                                   shoulder + place(opt.guard.x, opt.guard.y, opt.guard.z));
     fit.on             = shareOf(guard, middleOf) > 0.002f || shareOf(guard) > most * 0.4f;
     if (!fit.on)
     {
@@ -319,8 +329,8 @@ void solve(Fit&                         fit,
 
     // Else the place and turn nearest the wanted one that leave the middle free and cover little: the nearer first, so
     // the far ones are never measured.
-    const glm::vec3 wanted{vr_flat_bulk_fwd.value, vr_flat_bulk_out.value, vr_flat_bulk_down.value};
-    const float     pitch0 = vr_flat_bulk_pitch.value, yaw0 = vr_flat_bulk_yaw.value;
+    const glm::vec3 wanted = opt.wanted;
+    const float     pitch0 = opt.pitch, yaw0 = opt.yaw;
     struct Try
     {
         float     off; // how far from the wanted one
@@ -345,26 +355,40 @@ void solve(Fit&                         fit,
         t.held  = turnedBy(t.axes, part);
         t.few   = corners(t.whole);
     }
-    za::Vector<Try> tries;
-    tries.reserve(6 * 5 * 4 * 16);
-    for (const float down : {0.f, 0.15f, 0.3f, 0.45f, 0.6f, 0.75f})
+    struct Candidates
     {
-        for (const float out : {0.f, 0.15f, 0.3f, 0.45f, 0.6f})
+        glm::vec3 wanted{};
+        za::Vector<Try> tries;
+        auto members() { return mem::list(wanted, tries); }
+    };
+    // The ordering is independent of geometry, hand, view and reach. Each solve
+    // overwrites the scores it uses and joins its workers before the next seat.
+    static mem::Cache<Candidates> cache{"flat grab candidates", mem::MapChange}; // seat-shared
+    auto& tries = cache.tries;
+    if (tries.empty() || cache.wanted != wanted)
+    {
+        cache.wanted = wanted;
+        tries.clear();
+        tries.reserve(6 * 5 * 4 * 16);
+        for (const float down : {0.f, 0.15f, 0.3f, 0.45f, 0.6f, 0.75f})
         {
-            for (const float fwd : {0.7f, 0.55f, 0.4f, 0.25f})
+            for (const float out : {0.f, 0.15f, 0.3f, 0.45f, 0.6f})
             {
-                const glm::vec3 share{fwd, out, down};
-                for (int i = 0; i < 16 && glm::length(share) <= 0.95f; i++) // (within the arm)
+                for (const float fwd : {0.7f, 0.55f, 0.4f, 0.25f})
                 {
-                    tries.pushBack(
-                        {glm::distance(share, wanted) + za::fabs(leans[i / 4]) / 90.f + za::fabs(leans[i % 4]) / 120.f,
-                         share,
-                         i});
+                    const glm::vec3 share{fwd, out, down};
+                    for (int i = 0; i < 16 && glm::length(share) <= 0.95f; i++) // (within the arm)
+                    {
+                        tries.pushBack(
+                            {glm::distance(share, wanted) + za::fabs(leans[i / 4]) / 90.f + za::fabs(leans[i % 4]) / 120.f,
+                             share,
+                             i});
+                    }
                 }
             }
         }
+        za::quickSort(tries.begin(), tries.end(), [](const Try& a, const Try& b) { return a.off < b.off; });
     }
-    za::quickSort(tries.begin(), tries.end(), [](const Try& a, const Try& b) { return a.off < b.off; });
     const float mid  = loose ? middleLoose : middleOf;
     const auto  at   = [&](const Try& t) { return shoulder + place(t.share.x, t.share.y, t.share.z); };
     const auto  dear = [&](const Shape& o) { return 8.f * shareOf(o, mid) + 10.f * za::max(0.f, shareOf(o) - most); };

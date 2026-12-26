@@ -268,7 +268,7 @@ void moverNote(int e, const edict_t* ent)
 //   (VR_FindRadius_MayMove: sv_phys.c's gravity, Box3D's bodies, the throws, the tools);
 // - a reset (a map, a load, the edicts' count changed): every edict in use read again at the next search.
 // A search drops the listed ones that are no movers now (a change lists them again). vr_findradius_movercheck 1: each
-// search made by the walk too and compared. sv_perf_off 16384: the grid's way (A/B).
+// search and proximity test checked against a full walk.
 // Each listed edict's box as it was last linked is kept beside the list (nearboxes): a clean edict's middle is in it
 // (what the grid stands on, above), so one whose box is outside the sphere's is passed over without its edict being
 // read (ad_tears, every monster awake: 500 searches a tick of 540 listed edicts, each two or three cache misses). A
@@ -644,19 +644,14 @@ void search(const float* org, float rad)
     const bool grid       = gridUsable && (mode == 2 || (mode == 1 && qcvm->num_edicts >= gridMinEdicts));
 
     za::Vector<edict_t*>& found = lists.found;
-    MayMove* m = moverSpeed >= 0.f && t && !(static_cast<int>(sv_perf_off.value) & 16384) ? mayMoveReady() : nullptr;
+    MayMove* m = moverSpeed >= 0.f && t ? mayMoveReady() : nullptr;
     if (m)
     {
         moverSearch(*t, *m, org, rad, found);
         if (moverCheck)
         {
             za::Vector<edict_t*>& other = lists.candidates; // (the grid's own scratch: gridSearch's after it is read)
-            za::Vector<edict_t*>  mine;
-            mine.reserve(found.size());
-            for (edict_t* e : found)
-            {
-                mine.pushBack(e);
-            }
+            const auto& mine = found;
             walk(org, rad, other);
             bool same = other.size() == mine.size();
             for (za::SizeT i = 0; same && i < mine.size(); i++)
@@ -797,6 +792,14 @@ extern "C" int VR_FindRadius_MoverNear(const float* org, float rad)
         {
             break;
         }
+    }
+    if (moverCheck)
+    {
+        bool reference = false;
+        for (int i = 1; i < qcvm->num_edicts && !reference; ++i)
+            reference = wanted(findradiusEdictAt(i), org, r2);
+        if (reference != near && ++moverDiffs <= 8)
+            Con_Printf("findradius movers: near %d, the walk %d\n", near, reference);
     }
     moverSpeed = -1.f;
     return near ? 1 : 0;
