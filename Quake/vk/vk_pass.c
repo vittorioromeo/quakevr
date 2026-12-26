@@ -834,7 +834,8 @@ static void EnterStep (open_t *o)
 		{
 			const qvk_view_of of = {.level = o->uses[at].level, .levels = 1, .layer = o->uses[at].layer, .layers = o->recipe.views, .aspect = QVK_ASPECT_DEPTH};
 			st->inputs[k] = vk_image_view (o->uses[at].image, &of, false);
-			// The layer takes the reading of the depth and the stencil's writing beside it, in one draw, for a race (mail/B2.md, 5).
+			// Allowed: the specification has a rule for each aspect (VUID-vkCmdDraw-None-10796, -10797), and nothing writes the depth here.
+			// The layer took the stencil's writing for a race in the probe, never yet in a pass of ours (mail/B2.md, 5).
 			if (st->hasstencil && f->depth == at)
 				vk_validation_apart (o->object->name, vk_image (o->uses[at].image)->name);
 		}

@@ -338,9 +338,12 @@ def own_textures(text, fields):
             return m[0]
         seen.setdefault(field, form)
         return f"QvrS_{field}"
+
+    def index(m):  # (2D_MIXED: it differs inside one draw)
+        return f"[nonuniformEXT({m[3][1:-1]})]" if m[3] and m[1] == "2D_MIXED" else m[3]
     out = []
     for line in text.split("\n"):  # (`#define Scene QVR_2D(Scene_)` is a line too)
-        out.append(re.sub(r"\bQVR_(2D_SHADOW|2D_MIXED|MS_ARRAY|2D|ARRAY|CUBE|3D|MS|U2D|I2D|U3D)\s*\(\s*(\w+)\s*(?=[)\[])((?:\[[^\]]*\])?)\s*\)", lambda m: one(m) + (m[3] if m[2] in seen else ""), line))
+        out.append(re.sub(r"\bQVR_(2D_SHADOW|2D_MIXED|MS_ARRAY|2D|ARRAY|CUBE|3D|MS|U2D|I2D|U3D)\s*\(\s*(\w+)\s*(?=[)\[])((?:\[[^\]]*\])?)\s*\)", lambda m: one(m) + (index(m) if m[2] in seen else ""), line))
     head = "".join(f"layout(set = {TEXTURE_SET}, binding = {order.index(f)}) uniform {TABLE_FORMS[form][0]} QvrS_{f}{fields[f]};\n" for f, form in seen.items())
     return head + "\n".join(out)
 
