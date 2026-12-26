@@ -43,7 +43,6 @@ static void R_AliasDrawSurf (aliasdraw_t *a, const aliashdr_t *hdr)
 	a->d.first = (uint32_t) (hdr->eboofs / (intptr_t) sizeof (unsigned short));
 	a->d.count = (uint32_t) hdr->numindexes;
 	qvk_draw (a->c, &a->d);
-	vr_profcounts.drawcalls++;
 }
 
 // QVR: a surface's skin (NULL: it isn't drawn)
