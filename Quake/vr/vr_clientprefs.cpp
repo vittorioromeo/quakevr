@@ -240,7 +240,7 @@ void mpPrefs_f()
 } // namespace
 void send(const SeatCtx& ctx)
 {
-    if (cls.state != ca_connected || cls.signon != SIGNONS || cls.demoplayback || cl.maxclients <= 1)
+    if (cls.state != ca_connected || cls.signon != SIGNONS || cls.demoplayback || (cl.maxclients <= 1 && ownSlot() >= 0))
     {
         return;
     }

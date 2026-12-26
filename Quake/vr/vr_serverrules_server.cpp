@@ -14,6 +14,12 @@ namespace qvr::serverrules
 {
 namespace
 {
+// Even a single slot can be a remote player on a dedicated server.
+bool localSolo()
+{
+    return Host_HasClient() && svs.maxclients <= 1;
+}
+
 struct Broadcast
 {
     bool                built{};
@@ -74,7 +80,7 @@ void writeRules(const Broadcast& state, sizebuf_t* msg, const int* which, int co
 void serverWriteAll(sizebuf_t* msg)
 {
     auto& state = broadcast.get();
-    if (svs.maxclients <= 1)
+    if (localSolo())
     {
         return; // (single player: its own rules)
     }
@@ -93,7 +99,7 @@ void serverWriteAll(sizebuf_t* msg)
 void serverFrame()
 {
     auto& state = broadcast.get();
-    if (!state.built || svs.maxclients <= 1)
+    if (!state.built || localSolo())
     {
         return; // (serverReset builds them with the map)
     }
@@ -116,7 +122,7 @@ void serverFrame()
 void serverReset()
 {
     auto& state = broadcast.get();
-    if (svs.maxclients <= 1)
+    if (localSolo())
     {
         return; // (single player: nothing to send, nothing gathered)
     }
