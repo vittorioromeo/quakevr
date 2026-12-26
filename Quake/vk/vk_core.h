@@ -169,9 +169,10 @@ void vk_passes_break (void);  // ends what is open, its targets stored and home
 void vk_passes_resume (void); // opens it again, loaded: in a new command buffer (qvk_stream_cmd)
 
 // ---- vk_pass.c
+#define VK_READS_OWN 0x10
 typedef struct {
 	uint8_t color[4], depth, samples; // qvk_format
-	uint8_t reads, resolves;		  // bits 0-3 the colours, 7 the depth
+	uint8_t reads, resolves;		  // bits 0-3 the colours, 7 the depth. reads, VK_READS_OWN: the colour it reads is one that it draws into, too
 } vk_stepshape;
 typedef struct { // what a pipeline must know of a pass: any render pass object of the same shape will do
 	vk_stepshape step[4];

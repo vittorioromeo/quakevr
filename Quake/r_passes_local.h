@@ -16,10 +16,11 @@ typedef struct
 	uint32_t want;												 // bits of r_between_t, and:
 	bool foam, late, oit, wash;
 	void (*between) (r_view_t *v, r_between_t what);			 // instead of a hook that wasn't asked for
-	void (*mark) (qvk_cmd *c, const r_view_t *v, int number);	 // the pass's test triangle, last in it
+	void (*mark) (qvk_cmd *c, const r_view_t *v, int number, int tile_reads); // the pass's test triangle, last in it; tile_reads: qvk_pass's
 } r_passtest_t;
 extern const r_passtest_t *r_passtest; // NULL: play
 
 void R_PassesTestInit (void);  // the command and the switch
 void R_PassesTestFrame (void); // once, before the first view is drawn
+extern bool r_passlisting;
 void R_PassListPrint (bool on); // each pass that begins from now on, a line

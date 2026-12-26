@@ -541,13 +541,16 @@ Quake/r_part.c|ramp2 1
 Quake/r_part.c|ramp3 1
 Quake/r_part.c|texturescalefactor 1
 Quake/r_part.c|uvscale 1
-Quake/r_passes.c|listing 1
 Quake/r_passes.c|loadnames 1
 Quake/r_passes.c|r_clearvalue 1
+Quake/r_passes.c|r_passlisting 1
 Quake/r_passes.c|r_passtest 1
 Quake/r_passes.c|round_views 1
 Quake/r_passes.c|sides 1
 Quake/r_passes.c|streamnames 1
+Quake/r_passes_test.c|betweennames 1
+Quake/r_passes_test.c|drawn 1
+Quake/r_passes_test.c|test 1
 Quake/r_sprite.c|badspritesaid 1
 Quake/r_sprite.c|batchalpha 1
 Quake/r_sprite.c|batchentity 1

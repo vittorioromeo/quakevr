@@ -295,10 +295,10 @@ typedef struct
 
 static float SampleShading (const r_view_t *v) { return v->samples > 1 && VR_GLSampleShading () ? CLAMP (0.f, vid_fsaamode.value, 1.f) : 0.f; }
 
-static void Mark (qvk_cmd *c, const r_view_t *v, int number)
+static void Mark (qvk_cmd *c, const r_view_t *v, int number, int tile_reads)
 {
 	if (c && r_passtest)
-		r_passtest->mark (c, v, number);
+		r_passtest->mark (c, v, number, tile_reads);
 }
 
 // V1 and V5, in as many pieces as the view needs.
@@ -347,7 +347,7 @@ static void Break (walk_t *w)
 {
 	if (w->open && !w->counting)
 	{
-		Mark (w->c, w->v, w->passes - 1);
+		Mark (w->c, w->v, w->passes - 1, 0);
 		R_EndPass (w->c);
 	}
 	w->open = false;
@@ -472,7 +472,7 @@ static void Translucent (walk_t *w)
 		return;
 	qvk_set_view (w->c, &v->set);
 	R_HOOKS_OIT (DRAW)
-	Mark (w->c, v, R_MARK_OIT);
+	Mark (w->c, v, R_MARK_OIT, 0);
 	R_EndPass (w->c);
 	w->c = NULL;
 }
@@ -557,10 +557,12 @@ static void Direct (walk_t *w)
 	DRAW (VR_SceneEffects)
 	if (volume)
 	{
-		Mark (w->c, v, w->passes++);
+		Mark (w->c, v, w->passes, chain[w->passes].tile_reads);
+		w->passes++;
 		qvk_pass_next (w->c);
 		qvk_set_view (w->c, &v->set);
-		DRAW (VR_SunVolume)
+		if (!NOT_IN_PLAY)
+			VR_SunVolume_Draw (w->c, v);
 	}
 	DRAW (VR_SceneTranslucent)
 	DRAW (VR_ArenaXray)
@@ -568,7 +570,8 @@ static void Direct (walk_t *w)
 	DRAW (R_DebugLines)
 	if (finish)
 	{
-		Mark (w->c, v, w->passes++);
+		Mark (w->c, v, w->passes, chain[w->passes].tile_reads);
+		w->passes++;
 		qvk_pass_next (w->c);
 		qvk_set_view (w->c, &v->set);
 		if (!NOT_IN_PLAY)
@@ -577,7 +580,7 @@ static void Direct (walk_t *w)
 	R_HOOKS_FINISH (DRAW)
 	if (!NOT_IN_PLAY)
 		VR_UiDraw (w->c, v);
-	Mark (w->c, v, w->passes++);
+	Mark (w->c, v, w->passes, chain[w->passes].tile_reads);
 	R_EndPass (w->c);
 	w->c = NULL;
 }
@@ -591,7 +594,7 @@ static void Wash (walk_t *w)
 		return;
 	qvk_set_view (w->c, &v->set);
 	R_HOOKS_FINISH (DRAW)
-	Mark (w->c, v, R_MARK_WASH);
+	Mark (w->c, v, R_MARK_WASH, 0);
 	R_EndPass (w->c);
 	w->c = NULL;
 }
@@ -701,7 +704,7 @@ void R_DrawPost (r_view_t *v, qvk_stream s, const qvk_rect *area)
 		if (eyes)
 			VR_UiDraw (c, v);
 	}
-	Mark (c, v, R_MARK_POST);
+	Mark (c, v, R_MARK_POST, 0);
 	R_EndPass (c);
 }
 
@@ -731,9 +734,9 @@ void R_DrawRound (r_view_t *views, int count)
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // The list of what was really begun: r_passlist [0 or 1]. One line a step, as the table of DESIGN.md, 3 has it.
 
-static bool listing;
+bool r_passlisting;
 
-void R_PassListPrint (bool on) { listing = on; }
+void R_PassListPrint (bool on) { r_passlisting = on; }
 
 static const char *const loadnames[] = {"load", "clear", "discard"};
 static const char *const streamnames[] = {"before", "views", "eyes", "window"};
@@ -752,7 +755,7 @@ static void TargetText (char *out, size_t size, const qvk_target *t, bool readon
 void R_PassSeen (qvk_stream s, const qvk_pass *chain, int count)
 {
 	int i, t;
-	if (!listing)
+	if (!r_passlisting)
 		return;
 	for (i = 0; i < count; i++)
 	{
@@ -770,7 +773,7 @@ void R_PassSeen (qvk_stream s, const qvk_pass *chain, int count)
 	}
 }
 
-static void PassList_f (void) { listing = Cmd_Argc () < 2 ? !listing : Q_atoi (Cmd_Argv (1)) != 0; }
+static void PassList_f (void) { r_passlisting = Cmd_Argc () < 2 ? !r_passlisting : Q_atoi (Cmd_Argv (1)) != 0; }
 
 void R_PassesInit (void)
 {
