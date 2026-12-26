@@ -1,19 +1,23 @@
 // the rain (vr/vr_rain.cpp): drawn per eye in the translucent pass, as the dust motes
 #include "common/framedata.glsl"
 
-layout(location = 1) uniform vec4 Box;    // x half the box's side, y its height, z gone this near the eye, w seed
-layout(location = 2) uniform vec4 Part;   // each speed's fall: the share of a box since the last whole one (splashes: x)
-layout(location = 3) uniform vec4 Whole;  // ... and the whole boxes (16 bits)
-layout(location = 4) uniform vec4 Fall;   // xy units across for each unit down, z a streak's length, w half its width
-layout(location = 5) uniform vec4 Map;    // xy the rain map's corner, z one over a cell, w units a height step
-layout(location = 6) uniform vec4 MapDim; // xy its cells, zw the light's points
-layout(location = 7) uniform vec4 Look;   // x brightness, y the light left in the dark, z opacity, w most pixels across
-layout(location = 8) uniform vec4 Mode;   // xy the gusts' sway (units), z 1: splashes, w how plain (1; more seen from under a roof)
-layout(location = 9) uniform vec4 Tint;   // rgb, w dynamic lights
-layout(location = 10) uniform vec4 Gust;  // xy a gust's slant: units further across for each unit down (vr_wind.hpp)
-layout(location = 16) uniform vec4 Dl[18]; // each: xyz radius, rgb, the spot's cone
-layout(binding = 19) uniform isampler2D RainMap; // (QVR_WET_UNIT)
-layout(binding = 6) uniform sampler2D RainLight;
+QVR_BLOCK
+{
+	vec4 Box;    // x half the box's side, y its height, z gone this near the eye, w seed
+	vec4 Part;   // each speed's fall: the share of a box since the last whole one (splashes: x)
+	vec4 Whole;  // ... and the whole boxes (16 bits)
+	vec4 Fall;   // xy units across for each unit down, z a streak's length, w half its width
+	vec4 Map;    // xy the rain map's corner, z one over a cell, w units a height step
+	vec4 MapDim; // xy its cells, zw the light's points
+	vec4 Look;   // x brightness, y the light left in the dark, z opacity, w most pixels across
+	vec4 Mode;   // xy the gusts' sway (units), z 1: splashes, w how plain (1; more seen from under a roof)
+	vec4 Tint;   // rgb, w dynamic lights
+	vec4 Gust;  // xy a gust's slant: units further across for each unit down (vr_wind.hpp)
+	vec4 Dl[18]; // each: xyz radius, rgb, the spot's cone
+	QVR_TEX RainLight_;
+};
+#define RainLight QVR_2D(RainLight_)
+QVR_VIEW_IMAGE(QVR_VI_RAIN_MAP) isampler2D RainMap; // (QVR_WET_UNIT)
 layout(location = 0) flat out vec4 vColor; // premultiplied
 layout(location = 1) out vec3 vRing;       // xy over a ring's square (-1..1), z its radius (0: a solid streak)
 
@@ -86,10 +90,10 @@ void main()
     gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
     vColor = vec4(0.0);
     vRing = vec3(0.0);
-    uint id = uint(gl_InstanceID) * 2654435761u + uint(Box.w);
+    uint id = uint(QVR_INSTANCE) * 2654435761u + uint(Box.w);
     vec4 r = RainRand4(id);
     float B = 2.0 * Box.x;
-    int vert = gl_VertexID % 6;
+    int vert = gl_VertexIndex % 6;
     vec2 k = vec2((vert == 1 || vert == 2 || vert == 4) ? 1.0 : -1.0, (vert == 2 || vert == 4 || vert == 5) ? 1.0 : -1.0);
     vec3 f;
     vec3 low;
@@ -100,7 +104,7 @@ void main()
     if (Mode.z < 0.5)
     {
         // A drop: its fall wrapped in the box's height, each time in another place across.
-        int cls = gl_InstanceID & 3;
+        int cls = QVR_INSTANCE & 3;
         float z0 = (r.x - Part[cls]) * Box.y;
         float m = floor((EyePos.z - Box.y * 0.4 - z0) / Box.y) + 1.0;
         float z = z0 + m * Box.y;
@@ -139,7 +143,7 @@ void main()
         if (!RainColumn(c, EyePos.z, f) || abs(f.y - EyePos.z) > Box.y)
             return;
         vec3 at = vec3(c - Fall.xy * f.y, f.y);
-        int speck = gl_VertexID / 6;
+        int speck = gl_VertexIndex / 6;
         if (f.z > 0.5)
         {
             // On a liquid: a ring lying on it, growing, three turns long.

@@ -1,0 +1,7 @@
+--- post/grade_dither.glsl
++++ post/grade_dither.glsl
+@@ -23,3 +23,3 @@
+ 	if (Tone.w > 0.0) // QVR: graded (vr_grade)
+-		out_fragcolor.rgb = QvrGrade(GradeLUT, out_fragcolor.rgb, Tone.w);
++		out_fragcolor.rgb = QvrGrade(GradeLUT_, out_fragcolor.rgb, Tone.w);
+ 	if (Dither.x > 0.0) // QVR: dithered last, into the 8-bit image: triangular noise, 1/255 either way, from two hashes

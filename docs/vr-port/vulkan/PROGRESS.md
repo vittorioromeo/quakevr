@@ -13,3 +13,4 @@ One line a landed piece, newest last, written by `Misc/quakevr/vulkan/vk_land.sh
 | 12-26 04:29 | QPRO | 1e659c0970 | The Quest Pro measured: caps, probes beside the Quest 3's, no OpenGL numbers there; pushed descriptors and big shaders are dear on it |
 | 12-26 05:21 | B4 | 7a993fa703 | Step 2: the shader strings in C are empty, their texts live in Quake/shaders alone; --check refuses a text that comes back; the null GL runs |
 | 12-26 06:00 | A5 | cb5ac58fac | Shared headers name qvk images, textures and views instead of OpenGL's numbers; eyeshot lives in vr_stereo.cpp; ledger.py --headers guards it |
+| 12-26 06:52 | B5 | 99b97717f0 | All 196 shader texts use the prelude's forms, proven equal to GL's for both eyes; both packs make every pipeline without a validation error |

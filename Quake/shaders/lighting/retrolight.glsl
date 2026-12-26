@@ -11,6 +11,8 @@ float RLBayer4(vec2 a) { return RLBayer2(0.5 * a) * 0.25 + RLBayer2(a); } // 0 .
 // position's. group: its kind's levels, softness, dither, dither cell (RetroLight[0] or [4]).
 void RetroLightBegin(vec2 texel, vec2 dtx, vec2 dty, vec3 dpdx, vec3 dpdy, vec4 group)
 {
+	if ((QVR_SETTINGS & QVR_NO_RETROLIGHT) != 0u)
+		return;
 	RLTexel = texel;
 	RLTexelDx = dtx;
 	RLTexelDy = dty;
@@ -43,7 +45,7 @@ vec2 RetroLightGrid(vec2 t, float block, float soft)
 // pos (the pixel's, on the surface) moved to its block's centre on the grid (block texels, whole or a fraction; 0: pos).
 vec3 RetroLightAt(vec3 pos, float block)
 {
-	if (block <= 0.)
+	if ((QVR_SETTINGS & QVR_NO_RETROLIGHT) != 0u || block <= 0.)
 		return pos;
 	vec2 d = RetroLightGrid(RLTexel, block, RetroLight[1].z) - RLTexel;
 	return pos + RLDs * d.x + RLDt * d.y;
@@ -52,7 +54,7 @@ vec3 RetroLightAt(vec3 pos, float block)
 // Where a dynamic light's shadow is looked up: on the shadows' own grid (RetroLight[3].z), else at lit (the light's).
 vec3 RetroShadowAt(vec3 pos, vec3 lit)
 {
-	return RetroLight[3].z > 0. ? RetroLightAt(pos, RetroLight[3].z) : lit;
+	return (QVR_SETTINGS & QVR_NO_RETROLIGHT) == 0u && RetroLight[3].z > 0. ? RetroLightAt(pos, RetroLight[3].z) : lit;
 }
 
 // The lightmap's coordinates on its blocky grid (RetroLight[1]): lmsize the atlas in Quake texels (luxels x 16).
@@ -60,7 +62,7 @@ vec3 RetroShadowAt(vec3 pos, vec3 lit)
 // luxel, centred on it (nearest), smaller ones are texels' (Quake's software renderer lit each texel: 1).
 vec2 RetroLightmapUV(vec2 lmuv, vec2 lmsize)
 {
-	if (RetroLight[1].x <= 0.)
+	if ((QVR_SETTINGS & QVR_NO_RETROLIGHT) != 0u || RetroLight[1].x <= 0.)
 		return lmuv;
 	float b = exp2(clamp(floor(log2(max(RetroLight[1].y, 1.0)) + 0.5), 0.0, 4.0)); // 1, 2, 4, 8 or 16
 	return RetroLightGrid(RLTexel + 8.0, b, RetroLight[1].z) / lmsize;
@@ -102,6 +104,8 @@ float RetroShadowQuant(float s)
 // face has a lightmap (not a liquid's or a sky's); aa: derivatives may be taken here.
 void RetroLightWorld(inout vec3 baked, inout vec3 dyn, bool lightmapped, bool aa)
 {
+	if ((QVR_SETTINGS & QVR_NO_RETROLIGHT) != 0u)
+		return;
 	float aab = aa ? RetroLightAA(baked, RetroLight[0].x) : 0.0, aad = aa ? RetroLightAA(dyn, RetroLight[2].x) : 0.0;
 	if (lightmapped)
 		baked = RetroLightQuant(baked, RetroLight[0].x, RetroLight[0].y, aab);
@@ -111,6 +115,8 @@ void RetroLightWorld(inout vec3 baked, inout vec3 dyn, bool lightmapped, bool aa
 // A model's own light and its dynamic lights (1: the skin as it is, as the world's light doubled) in their levels.
 void RetroLightModel(inout vec3 own, inout vec3 dyn, bool aa)
 {
+	if ((QVR_SETTINGS & QVR_NO_RETROLIGHT) != 0u)
+		return;
 	float so = RetroLight[4].x * 0.5, sd = RetroLight[5].x * 0.5;
 	float aao = aa ? RetroLightAA(own, so) : 0.0, aad = aa ? RetroLightAA(dyn, sd) : 0.0;
 	own = RetroLightQuant(own, so, RetroLight[4].y, aao);

@@ -1,0 +1,12 @@
+--- world/liquid.glsl
++++ world/liquid.glsl
+@@ -4,3 +4,3 @@
+ QVR_VIEW_IMAGE(QVR_VI_LIQUID_CUBE) samplerCube LiquidCube; // the room over the water (vr_envmap.cpp), each texel's distance in alpha
+-QVR_VIEW_IMAGE(QVR_VI_PORTALS) sampler2DArray PortalScene; // the view through a teleporter for this eye (vr_portals.cpp), by the eye's pixels
++QVR_VIEW_IMAGE(QVR_VI_PORTALS) sampler2DArray PortalScene; // the view through a teleporter for this eye (vr_portals.cpp), by the eye's pixels; a view of both eyes: the second's in the other half of the layers
+ 
+@@ -106,3 +106,3 @@
+         eye = dot(EyePos, PortalPlane[i].xyz) - PortalPlane[i].w;
+-        return vec4(textureLod(PortalScene, vec3(uv, float(i)), 0.0).rgb, PortalMin[i].w); // (one level: textureLod, no derivatives in this loop)
++        return vec4(textureLod(PortalScene, vec3(uv, float(i + QVR_VIEW * (textureSize(PortalScene, 0).z / 2))), 0.0).rgb, PortalMin[i].w); // (one level: textureLod, no derivatives in this loop)
+     }

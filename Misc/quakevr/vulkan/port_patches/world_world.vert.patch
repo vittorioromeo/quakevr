@@ -1,0 +1,59 @@
+--- world/world.vert
++++ world/world.vert
+@@ -6,3 +6,3 @@
+ #undef DRAW_ID
+-#define DRAW_ID (DrawID >= 0 ? DrawID : int(cmd_call[vert_cmd[gl_VertexIndex]]))
++#define DRAW_ID (FirstCall >= 0 ? FirstCall + gl_DrawID : int(cmd_call[vert_cmd[gl_VertexIndex]]))
+ #endif // the bound path's array twins: many calls a draw (vr/vr_worldarrays.cpp)
+@@ -94,7 +94,6 @@
+ #if WORLD_ARRAYS
+-	layout(location=16, component=1) flat out float out_layer;
+-#endif
+-	layout(location=9) flat out uvec4 out_samplers;
++layout(location=16, component=1) flat out float out_layer;
++#endif
++layout(location=8) flat out uvec4 out_textures; // its texture, its fullbrights, the normal map, the specular map
+ // the world vertex shader's Quake VR outputs
+-	layout(location=11) flat out uvec4 out_nmsampler; // QVR: the normal map, the specular map
+ layout(location=15, component=2) flat out float out_glow; // QVR
+@@ -164,3 +163,3 @@
+ // on any polygon), the plain ones what is further, overlapping by 2 units (no seam; the same depth there)
+-#if PDO && PDO
++#if PDO
+ 	QVR_CLIP(2, Parallax3.y + 1.0 - gl_Position.w);
+@@ -170,6 +169,6 @@
+ 	out_prevclip = vec4(0.0); // QVR: temporal AA (vr/vr_temporal.cpp): where it was a frame ago, if it moves by itself or is a liquid
+-	if (TemporalJitter.w > 0.0 && (instance.prevmat[0] != instance.mat[0] || instance.prevmat[1] != instance.mat[1] || instance.prevmat[2] != instance.mat[2]))
++	if (QVR_MOTION && (instance.prevmat[0] != instance.mat[0] || instance.prevmat[1] != instance.mat[1] || instance.prevmat[2] != instance.mat[2]))
+ 		out_prevclip = PrevViewProj * vec4(TransformPrev(position, instance), 1.0);
+ #if MODE == WORLDSHADER_WATER
+-	if (TemporalJitter.w > 0.0)
++	if (QVR_MOTION)
+ 		out_prevclip = PrevViewProj * vec4(in_swellpin > 0. ? LiquidDisplace(TransformPrev(position, instance), in_swellpin, LiquidKind(call.flags)) : TransformPrev(position, instance), 1.0);
+@@ -178,3 +177,3 @@
+ #if MODE == WORLDSHADER_ALPHATEST
+-	if (TemporalJitter.w > 0.0 && in_swellpin < 0.0) // QVR
++	if (QVR_MOTION && in_swellpin < 0.0) // QVR
+ 	{
+@@ -229,5 +228,5 @@
+ 	out_styles.x = GetLightStyle(in_styles.x);
+-	if (in_styles.y == 255)
++	if (in_styles.y == 255u)
+ 		out_styles.yzw = vec3(-1.);
+-	else if (in_styles.z == 255)
++	else if (in_styles.z == 255u)
+ 		out_styles.yzw = vec3(GetLightStyle(in_styles.y), -1., -1.);
+@@ -246,9 +245,8 @@
+ #endif
+-	out_samplers.xy = call.txhandle;
++	out_textures.x = call.tex;
+ 	if ((call.flags & CF_USE_FULLBRIGHT) != 0u)
+-		out_samplers.zw = call.fbhandle;
++		out_textures.y = call.fullbright;
+ 	else
+-		out_samplers.zw = out_samplers.xy;
+-// normal maps and the specular map
+-	out_nmsampler = uvec4(call.nmhandle, call.sphandle); // QVR: and the specular map
++		out_textures.y = call.tex;
++	out_textures.zw = uvec2(call.normalmap, call.specularmap);
+ }

@@ -22,8 +22,8 @@ vec3 QvrTonemap(vec3 c, vec2 kw)
 {
 	return QvrTonemapTo(c, kw, 1.0);
 }
-vec3 QvrGrade(sampler3D lut, vec3 c, float strength)
+vec3 QvrGrade(QVR_TEX lut, vec3 c, float strength)
 {
-	vec3 n = vec3(textureSize(lut, 0));
-	return mix(c, texture(lut, clamp(c, 0.0, 1.0) * ((n - 1.0) / n) + 0.5 / n).rgb, strength);
+	vec3 n = vec3(textureSize(QVR_3D(lut), 0));
+	return mix(c, texture(QVR_3D(lut), clamp(c, 0.0, 1.0) * ((n - 1.0) / n) + 0.5 / n).rgb, strength);
 }

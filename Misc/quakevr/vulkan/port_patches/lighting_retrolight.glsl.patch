@@ -1,0 +1,32 @@
+--- lighting/retrolight.glsl
++++ lighting/retrolight.glsl
+@@ -13,2 +13,4 @@
+ {
++	if ((QVR_SETTINGS & QVR_NO_RETROLIGHT) != 0u)
++		return;
+ 	RLTexel = texel;
+@@ -45,3 +47,3 @@
+ {
+-	if (block <= 0.)
++	if ((QVR_SETTINGS & QVR_NO_RETROLIGHT) != 0u || block <= 0.)
+ 		return pos;
+@@ -54,3 +56,3 @@
+ {
+-	return RetroLight[3].z > 0. ? RetroLightAt(pos, RetroLight[3].z) : lit;
++	return (QVR_SETTINGS & QVR_NO_RETROLIGHT) == 0u && RetroLight[3].z > 0. ? RetroLightAt(pos, RetroLight[3].z) : lit;
+ }
+@@ -62,3 +64,3 @@
+ {
+-	if (RetroLight[1].x <= 0.)
++	if ((QVR_SETTINGS & QVR_NO_RETROLIGHT) != 0u || RetroLight[1].x <= 0.)
+ 		return lmuv;
+@@ -104,2 +106,4 @@
+ {
++	if ((QVR_SETTINGS & QVR_NO_RETROLIGHT) != 0u)
++		return;
+ 	float aab = aa ? RetroLightAA(baked, RetroLight[0].x) : 0.0, aad = aa ? RetroLightAA(dyn, RetroLight[2].x) : 0.0;
+@@ -113,2 +117,4 @@
+ {
++	if ((QVR_SETTINGS & QVR_NO_RETROLIGHT) != 0u)
++		return;
+ 	float so = RetroLight[4].x * 0.5, sd = RetroLight[5].x * 0.5;

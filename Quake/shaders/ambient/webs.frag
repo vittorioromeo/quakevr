@@ -1,8 +1,11 @@
 #include "common/framedata.glsl"
 
-layout(binding=0) uniform sampler2D Tex;
-
-layout(location=0) uniform vec4 WebFire; // x: the fire's glow (vr_burnfx_glow), y: a thread's fire time (s), z: time (the flicker), w: 0
+QVR_BLOCK
+{
+	vec4 WebFire; // x: the fire's glow (vr_burnfx_glow), y: a thread's fire time (s), z: time (the flicker), w: 0
+	QVR_TEX Tex_;
+};
+#define Tex QVR_2D(Tex_)
 
 layout(location=0) in vec2 in_uv;
 layout(location=1) in vec4 in_color;

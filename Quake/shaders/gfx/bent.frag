@@ -1,14 +1,9 @@
 // As the alias models' (gl_shaders.h): an ALPHABRIGHT skin's lit texels (alpha 1) times the light, its fullbright ones
 // (alpha 0) as they are, a fullbright texture added; clamped to the scene's brightest (vr_tonemap), fogged.
-layout(location = 4) uniform vec3 Light;
-layout(location = 5) uniform vec4 Fog; // rgb, density (the frame's)
-layout(location = 6) uniform float Tone;
-layout(location = 7) uniform int HasFullbright;
-layout(binding = 0) uniform sampler2D Skin;
-layout(binding = 1) uniform sampler2D Fullbright;
-in vec2 uv;
-in vec3 fromEye;
-out vec4 result;
+#include "gfx/bent_block.glsl"
+layout(location = 0) in vec2 uv;
+layout(location=1) in vec3 fromEye;
+layout(location = 0) out vec4 result;
 void main()
 {
     vec4 c = texture(Skin, uv);

@@ -11,10 +11,22 @@ layout(location=1) in vec4 in_normYaw;    // xyz: floor normal, w: yaw (radians;
 layout(location=2) in vec4 in_lightWidth; // rgb: the floor's lightmap, a: +half width (land) or -half width (underwater)
 layout(location=3) in vec4 in_floorSeed;  // rgb: the floor's colour under the tuft, a: the blade's seed [0, 1)
 layout(location=4) in vec4 in_lightStyles; // grassshade: up to 4 light styles, each style * 256 + its share of the light (0-255)
-#ifdef GRASS_SHADOW
-// grassshade: the blades near you into the flashlight's shadow tile (depth only: vr_grass.cpp drawShadow)
-layout(location=0) uniform mat4 GrassShadowViewProj; // the tile's view-projection (vr_lighting.cpp viewProj)
-layout(location=4) uniform vec4 GrassShadowReach;    // xyz: where the reach is from (you), w: its radius (units)
+QVR_BLOCK
+{
+	// grassshade: the blades near you into the flashlight's shadow tile (depth only: vr_grass.cpp drawShadow)
+	mat4 GrassShadowViewProj; // the tile's view-projection (vr_lighting.cpp viewProj)
+	vec4 GrassShadowReach;    // xyz: where the reach is from (you), w: its radius (units)
+	// The bend map (vr_grassbend.cpp), a texel a cell: x the push (snorm16 x2, times 8), y the crush and the bottom's
+	// height (snorm16 x2, the height times 8192), z when written (float bits; 0 nothing), w its spring-back time and
+	// the push's vertical reach (half x2)
+	QVR_TEX GrassBendMap_;
+	// The burn map (vr_grassburn.cpp): RGBA8 (r the burn, g grasscut's cut, b alight: 1 as it catches to 0), a texel a cell of 8 units, a 256-unit chunk a
+	// 32x32 tile at its key mod 32
+	QVR_TEX GrassBurnMap_;
+};
+#define GrassBendMap QVR_U2D(GrassBendMap_)
+#define GrassBurnMap QVR_2D(GrassBurnMap_)
+#if GRASS_SHADOW
 #endif
 
 // grassshade: the floor's light under the tuft at its light styles' levels now (as the world's lightmap); no styles:
@@ -32,14 +44,6 @@ layout(location=1) out vec3 out_viewVec;
 layout(location=2) out vec4 out_blade; // x: across (units), y: along (units), z: its length, w: its seed
 layout(location=3) out vec4 out_fire;  // grassfire: x: the blade's burn 0..1, y: its embers 1..0, z: the glow (0: not alight), w: across, -1..1
 
-// The bend map (vr_grassbend.cpp), a texel a cell: x the push (snorm16 x2, times 8), y the crush and the bottom's
-// height (snorm16 x2, the height times 8192), z when written (float bits; 0 nothing), w its spring-back time and
-// the push's vertical reach (half x2)
-layout(binding=0) uniform usampler2D GrassBendMap;
-// The burn map (vr_grassburn.cpp): RGBA8 (r the burn, g grasscut's cut, b alight: 1 as it catches to 0), a texel a cell of 8 units, a 256-unit chunk a
-// 32x32 tile at its key mod 32
-layout(binding=1) uniform sampler2D GrassBurnMap;
-
 float GrassLuma(vec3 c)
 {
 	return dot(c, vec3(0.299, 0.587, 0.114));
@@ -48,7 +52,7 @@ float GrassLuma(vec3 c)
 #include "ambient/fire_clock.glsl"
 
 // The dynamic lights' shadow maps (vr_lighting.cpp; the world's ShadowAtlas, unit 4)
-layout(binding=4) uniform sampler2DShadow ShadowAtlas;
+QVR_VIEW_IMAGE(QVR_VI_SHADOWS) sampler2DShadow ShadowAtlas;
 
 // How much of dynamic light i reaches pos (n: the floor's normal, the receiver's offset), 0..1: its shadow map read as
 // the world reads it (vr_glsl_lighting.h: SpotShadowAt for a spot's one tile, ShadowOffset + ShadowFace for six faces),
@@ -132,7 +136,7 @@ void main()
 	float tg = time * GrassParams3.x; // (the gusts' time)
 	float maxBend = GrassParams3.z;
 
-#ifdef GRASS_SHADOW
+#if GRASS_SHADOW
 	float dist = length(rootPos - GrassShadowReach.xyz); // (you: no eye's frame data in a shadow pass)
 #else
 	float dist = length(rootPos - EyePos);
@@ -153,7 +157,7 @@ void main()
 		out_fire = vec4(0.0);
 		return;
 	}
-#ifdef GRASS_SHADOW
+#if GRASS_SHADOW
 	// (a blade past the reach left out: past the clip volume, its triangles culled)
 	vec3 fromReach = rootPos - GrassShadowReach.xyz;
 	if (dot(fromReach, fromReach) > GrassShadowReach.w * GrassShadowReach.w)
@@ -164,10 +168,10 @@ void main()
 #endif
 
 	int numVerts = segments * 2 + 1;
-	bool isTip = (gl_VertexID >= numVerts - 1);
-	int row = isTip ? segments : (gl_VertexID >> 1);
+	bool isTip = (gl_VertexIndex >= numVerts - 1);
+	int row = isTip ? segments : (gl_VertexIndex >> 1);
 	float t = float(row) / float(segments);
-	float side = isTip ? 0.0 : ((gl_VertexID & 1) == 0 ? -1.0 : 1.0);
+	float side = isTip ? 0.0 : ((gl_VertexIndex & 1) == 0 ? -1.0 : 1.0);
 
 	// Burnt (vr_grassburn.cpp): the burn under the root, if its chunk is in the map's window (filtered: a soft edge);
 	// a burnt blade is shorter, pressed down, barely moved by wind or bending, scorched then charred
@@ -335,7 +339,7 @@ void main()
 		spine += (surfNorm * cos(ang) + bDir * sin(ang)) * segLen;
 	}
 	vec3 worldPos = rootPos + spine + bladeRight * (side * W);
-#ifdef GRASS_SHADOW
+#if GRASS_SHADOW
 	gl_Position = GrassShadowViewProj * vec4(worldPos, 1.0);
 	return;
 #endif

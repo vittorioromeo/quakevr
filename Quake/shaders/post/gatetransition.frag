@@ -2,15 +2,18 @@
 // way (equal areas: vr_gatepicture.cpp; in a headset followed to its distance, so each eye sees it in depth). Stepping:
 // inside a growing circle round the gate, its rim glowing. Melting: dissolving in soft patches. An exit's black: the
 // same circle, with sparks off its rim, over a fade. Premultiplied.
-layout(binding = 0) uniform sampler2D GatePictureTex;
-layout(location = 0) uniform vec4 Ahead; // w: 1 the picture, 0 black
-layout(location = 1) uniform vec4 Right; // w: the sparks
-layout(location = 2) uniform vec4 Up;    // w: how far it has dissolved (0: whole)
-layout(location = 3) uniform vec4 Gate;  // xyz the gate's middle in the view (right, up, ahead), w the circle's angle
-layout(location = 4) uniform vec4 Rect;  // the view in the target: x, y, 1 / w, 1 / h
-layout(location = 5) uniform vec4 Glow;  // rgb the rim's, w the time
-layout(location = 6) uniform vec4 Lens;  // -1..1 over the view to the tangents: scale, offset
-layout(location = 7) uniform vec4 Head;  // xyz the eye off the picture's, w the fade over all the view
+QVR_VIEW_IMAGE(QVR_VI_GATE_PICTURE) sampler2D GatePictureTex;
+QVR_BLOCK
+{
+	vec4 Ahead; // w: 1 the picture, 0 black
+	vec4 Right; // w: the sparks
+	vec4 Up;    // w: how far it has dissolved (0: whole)
+	vec4 Gate;  // xyz the gate's middle in the view (right, up, ahead), w the circle's angle
+	vec4 Rect;  // the view in the target: x, y, 1 / w, 1 / h
+	vec4 Glow;  // rgb the rim's, w the time
+	vec4 Lens;  // -1..1 over the view to the tangents: scale, offset
+	vec4 Head;  // xyz the eye off the picture's, w the fade over all the view
+};
 layout(location = 0) out vec4 Out;
 float Hash(vec2 p)
 {
@@ -26,7 +29,7 @@ float Noise(vec2 p)
 
 void main()
 {
-    vec2 at = ((gl_FragCoord.xy - Rect.xy) * Rect.zw * 2.0 - 1.0) * Lens.xy + Lens.zw;
+    vec2 at = ((QVR_FRAGCOORD.xy - Rect.xy) * Rect.zw * 2.0 - 1.0) * Lens.xy + Lens.zw;
     vec3 d = normalize(Ahead.xyz + Right.xyz * at.x + Up.xyz * at.y);
     float spread = length(fwidth(d));
     vec3 c = vec3(0.0);

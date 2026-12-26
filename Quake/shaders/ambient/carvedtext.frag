@@ -5,7 +5,11 @@
 #define CARVE_HIGH 59.5
 #include "ambient/carvedtext.glsl"
 
-layout(binding=0) uniform sampler2D CarvedLetters;
+QVR_BLOCK
+{
+	QVR_TEX CarvedLetters_;
+};
+#define CarvedLetters QVR_2D(CarvedLetters_)
 
 layout(location=0) in vec3 in_pos;
 layout(location=1) in vec2 in_line;
@@ -36,7 +40,7 @@ float CarveDepth(vec2 t, float lod)
 
 void main()
 {
-	float texel = max(max(length(dFdx(in_line)), length(dFdy(in_line))), 1e-4); // texels a pixel
+	float texel = max(max(length(dFdx(in_line)), length(QVR_DFDY(in_line))), 1e-4); // texels a pixel
 	float lod = max(log2(texel) - 0.5, 0.0);
 	float relief = 1.0 - smoothstep(1.4, 4.0, texel); // (small on the screen: flat, the colour alone)
 	vec2 t = in_line;

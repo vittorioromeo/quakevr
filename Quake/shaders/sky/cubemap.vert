@@ -1,4 +1,4 @@
-#include "world/bindless.glsl"
+#include "sky/cubemap_block.glsl"
 #include "common/framedata.glsl"
 #include "world/calls.glsl"
 #include "world/instances.glsl"

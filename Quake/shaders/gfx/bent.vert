@@ -1,20 +1,17 @@
 // The bent mesh (BentDraw, drawBent): gl_VertexID's copy and mesh vertex; the curve's sample at its arc length by a
 // binary search (the samples' pos.w), interpolated, extrapolated along the end segments past the ends.
-layout(location = 0) uniform mat4 MVP;
-layout(location = 1) uniform vec3 Eye;
-layout(location = 2) uniform vec4 Counts; // the mesh's first vec4, its vertices, the curve's first vec4, its samples (whole)
-layout(location = 3) uniform vec2 Along;   // period, scale
-layout(std430, binding = 0) readonly buffer Data
+#include "gfx/bent_block.glsl"
+QVR_BUFFER(0) readonly buffer Data
 {
     vec4 data[];
 };
-out vec2 uv;
-out vec3 fromEye;
+layout(location = 0) out vec2 uv;
+layout(location=1) out vec3 fromEye;
 void main()
 {
     ivec4 n = ivec4(Counts + 0.5);
-    int copy = gl_VertexID / n.y;
-    int k = n.x + 2 * (gl_VertexID % n.y);
+    int copy = gl_VertexIndex / n.y;
+    int k = n.x + 2 * (gl_VertexIndex % n.y);
     vec4 mp = data[k];
     float s = (float(copy) * Along.x + mp.x) * Along.y;
     int lo = 0, hi = n.w - 1; // the segment lo .. lo + 1 holding s

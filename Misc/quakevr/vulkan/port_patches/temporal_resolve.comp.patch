@@ -1,0 +1,7 @@
+--- temporal/resolve.comp
++++ temporal/resolve.comp
+@@ -9,3 +9,3 @@
+ 	int Mode; // 0 TAA, 1 vectors, 2 mask, 3 reprojection test
+-	int Eye;
++	int Eye; // its place in Stats: a view with a history holds one eye, its images one layer
+ 	QVR_TEX SceneColor_;

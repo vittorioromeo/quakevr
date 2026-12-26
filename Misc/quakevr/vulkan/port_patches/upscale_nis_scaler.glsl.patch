@@ -1,0 +1,15 @@
+--- upscale/nis_scaler.glsl
++++ upscale/nis_scaler.glsl
+@@ -213,7 +213,7 @@
+ #define NVSHARED shared
+-#define NVTEX_LOAD(x, pos) texelFetch(sampler2D(x, samplerLinearClamp), pos, 0)
+-#define NVTEX_SAMPLE(x, sampler, pos) textureLod(sampler2D(x, sampler), pos, 0)
+-#define NVTEX_SAMPLE_RED(x, sampler, pos) textureGather(sampler2D(x, sampler), pos, 0)
+-#define NVTEX_SAMPLE_GREEN(x, sampler, pos) textureGather(sampler2D(x, sampler), pos, 1)
+-#define NVTEX_SAMPLE_BLUE(x, sampler, pos) textureGather(sampler2D(x, sampler), pos, 2)
++#define NVTEX_LOAD(x, pos) texelFetch(x, pos, 0)
++#define NVTEX_SAMPLE(x, sampler, pos) textureLod(x, vec3(pos, 0.0), 0.0)
++#define NVTEX_SAMPLE_RED(x, sampler, pos) textureGather(x, vec3(pos, 0.0), 0)
++#define NVTEX_SAMPLE_GREEN(x, sampler, pos) textureGather(x, vec3(pos, 0.0), 1)
++#define NVTEX_SAMPLE_BLUE(x, sampler, pos) textureGather(x, vec3(pos, 0.0), 2)
+ #define NVTEX_STORE(x, pos, v) imageStore(x, NVI2(pos), v)

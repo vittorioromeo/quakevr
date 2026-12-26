@@ -1,0 +1,25 @@
+--- post/mirror.frag
++++ post/mirror.frag
+@@ -19,2 +19,3 @@
+ 	float BloomStrength;
++	float Eye; // the layer shown: a view of both eyes has two
+ 	QVR_TEX Scene_;
+@@ -25,3 +26,2 @@
+ #define Bloom QVR_ARRAY(Bloom_)
+-#define GradeLUT QVR_3D(GradeLUT_)
+ layout(location = 0) out vec4 Out;
+@@ -30,3 +30,3 @@
+ 
+-vec3 SceneTap(vec2 uv) { return texture(Scene, vec3(QvrViewUV(uv, SceneMap), QVR_VIEW)).rgb; } // (uv over the drawn part)
++vec3 SceneTap(vec2 uv) { return texture(Scene, vec3(QvrViewUV(uv, SceneMap), Eye)).rgb; } // (uv over the drawn part)
+ 
+@@ -95,3 +95,3 @@
+     {
+-        c += texture(Bloom, vec3(QvrViewUV(uv, BloomMap), QVR_VIEW)).rgb * BloomStrength;
++        c += texture(Bloom, vec3(QvrViewUV(uv, BloomMap), Eye)).rgb * BloomStrength;
+     }
+@@ -108,3 +108,3 @@
+     if(Tone.w > 0.0)
+-        c = QvrGrade(GradeLUT, c, Tone.w);
++        c = QvrGrade(GradeLUT_, c, Tone.w);
+     Out = vec4(c, 1.0);

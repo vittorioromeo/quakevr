@@ -1,18 +1,15 @@
-#ifndef RETRO
-#define RETRO 0
-#endif
-layout(location = 0) uniform mat4 MVP;
+#include "gfx/shade_block.glsl"
 #include "gfx/flatfov.glsl"
 
 layout(location = 0) in vec3 Pos;
 layout(location = 1) in vec2 UV;
 layout(location = 2) in vec4 Color;
 layout(location = 3) in float Soft;
-out vec2 uv;
-out vec4 color;
-out float soft;
-out float viewDepth;
-out vec3 worldPos; // (RETRO: in the scene, MVP the scene's)
+layout(location = 0) out vec2 uv;
+layout(location = 1) out vec4 color;
+layout(location = 2) out float soft;
+layout(location = 3) out float viewDepth;
+layout(location = 4) out vec3 worldPos; // (RETRO: in the scene, MVP the scene's)
 void main()
 {
     uv = UV;

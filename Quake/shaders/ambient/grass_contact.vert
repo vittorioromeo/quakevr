@@ -29,7 +29,7 @@ void main()
 	vec3 n = normalize(in_normYaw.xyz);
 	vec3 u = normalize(cross(n, abs(n.z) < 0.9 ? vec3(0.0, 0.0, 1.0) : vec3(1.0, 0.0, 0.0)));
 	vec3 v = cross(n, u);
-	vec2 c = vec2((gl_VertexID & 1) == 0 ? -1.0 : 1.0, (gl_VertexID & 2) == 0 ? -1.0 : 1.0);
+	vec2 c = vec2((gl_VertexIndex & 1) == 0 ? -1.0 : 1.0, (gl_VertexIndex & 2) == 0 ? -1.0 : 1.0);
 	float r = clamp(in_posHeight.w * GrassParams0.w * 0.45, 2.0, 7.0) * sqrt(wide); // (a tall blade's a wider disc)
 	// (the root sunk 0.35 into the floor: the disc just over it, a little more far off against z-fighting)
 	vec3 p = root + n * (0.45 + dist * 0.0015) + (u * c.x + v * c.y) * r;

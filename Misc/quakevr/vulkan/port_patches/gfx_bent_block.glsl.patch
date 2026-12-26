@@ -1,0 +1,17 @@
+--- gfx/bent_block.glsl
++++ gfx/bent_block.glsl
+@@ -2,3 +2,4 @@
+ {
+-	mat4 MVP;
++	mat4 Mvps[2]; // each eye's
++	vec4 Eyes[2];
+ 	vec4 Fog; // rgb, density (the frame's)
+@@ -6,3 +7,2 @@
+ 	vec3 Light;
+-	vec3 Eye;
+ 	vec2 Along;   // period, scale
+@@ -13,2 +13,4 @@
+ };
++#define MVP Mvps[QVR_VIEW]
++#define Eye Eyes[QVR_VIEW].xyz
+ #define Skin QVR_2D(Skin_)
