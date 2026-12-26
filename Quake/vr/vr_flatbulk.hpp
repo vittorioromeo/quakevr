@@ -52,4 +52,7 @@ struct Fit
 // view); `shoulder`: hand `side`'s (1 right, -1 left) off the eye, level; `span`: the arm's reach.
 void solve(Fit& fit, const held::Outline& outer, const held::Outline& held, float side);
 
+#ifndef QVR_NO_TESTS
+[[nodiscard]] bool projectionOrderTest();
+#endif
 } // namespace qvr::flatbulk

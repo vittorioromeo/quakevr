@@ -481,4 +481,27 @@ void solve(Fit& fit, const held::Outline& outer, const held::Outline& held, floa
     fit.axes = turns[static_cast<za::SizeT>(tryOf(won).turn)].axes;
 }
 
+#ifndef QVR_NO_TESTS
+bool projectionOrderTest()
+{
+    // This 26-point sphere straddles the near plane. The old 160-candidate
+    // limit discarded an extreme edge in just one of these two orders.
+    const glm::vec3 x = glm::normalize(glm::vec3{1.f, -3.f, 2.f});
+    const glm::vec3 y = glm::normalize(glm::cross(glm::vec3{0.f, 0.f, 1.f}, x));
+    const glm::vec3 z = glm::cross(x, y);
+    Points forward, reverse;
+    for (int i = 0; i < 27; ++i)
+    {
+        if (i == 13)
+            continue;
+        const glm::vec3 v = glm::normalize(glm::vec3(i % 3 - 1, i / 3 % 3 - 1, i / 9 - 1)) * 3.f;
+        const glm::vec3 point{glm::dot(v, x), glm::dot(v, y), glm::dot(v, z)};
+        forward.p[static_cast<za::SizeT>(forward.n++)] = point;
+        reverse.p[static_cast<za::SizeT>(25 - reverse.n++)] = point;
+    }
+    const auto share = [](const Points& p) { return shareOf(outlineOf(p, glm::vec2{1.f}, {1.f, -1.f, -2.f})); };
+    const float area = share(forward);
+    return za::abs(area - 0.763872f) < 0.0001f && za::abs(area - share(reverse)) < 0.0001f;
+}
+#endif
 } // namespace qvr::flatbulk

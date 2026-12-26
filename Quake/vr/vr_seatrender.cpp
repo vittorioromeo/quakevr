@@ -382,6 +382,8 @@ void checkViews()
             const glm::vec3 otherEye = geom::vec(V_SeatViewOf(s == 0 ? 1 : 0)->drawnorg);
             check(nearView(otherEye, 1.f) && !nearView(otherEye, 0.f),
                   va("seat %d shares the other seat's near pose regardless of order", s + 1));
+            if (s == 0)
+                check(flatbulk::projectionOrderTest(), "near-plane prop coverage is independent of point order");
             const glm::vec2 lens = flatbulk::viewLens();
             check(lens.y > 0.f && za::abs(lens.x / lens.y - static_cast<float>(v->viewrect.width) /
                                                                 static_cast<float>(v->viewrect.height)) < 0.001f,
