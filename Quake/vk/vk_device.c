@@ -1128,6 +1128,7 @@ static void FillCaps (bool mobile)
 #else
 	vk_caps.tiler = mobile;
 #endif
+	vk_caps.rg11_blit = vk_can_scale (QVK_RG11B10F, QVK_RG11B10F, true);
 	vk_caps.subsampled = want.density.fragmentDensityMap && !want.density.fragmentDensityMapNonSubsampledImages;
 	vk_caps.dynamic_blend = want.dynamic3.extendedDynamicState3ColorBlendEnable && want.dynamic3.extendedDynamicState3ColorBlendEquation &&
 							want.dynamic3.extendedDynamicState3ColorWriteMask;

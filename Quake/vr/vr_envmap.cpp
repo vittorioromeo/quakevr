@@ -404,7 +404,9 @@ void buildWorld()
 {
     if (!w.cube.id)
     {
-        w.cube  = makeCube("vr weapon cube", size, levels, QVK_RG11B10F);
+        // The reflection's roughness levels use filtered blits. Some devices can
+        // draw the packed format but cannot scale it (including lavapipe).
+        w.cube  = makeCube("vr weapon cube", size, levels, qvk_device()->rg11_blit ? QVK_RG11B10F : QVK_RGBA16F);
         w.depth = makeDepth(size);
     }
     return w.cube.id && w.depth.id;

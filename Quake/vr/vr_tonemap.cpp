@@ -118,8 +118,8 @@ bool active()
 
 qvk_format sceneImageFormat()
 {
-    // 2: the cheaper float format (coarser)
-    return !active() ? QVK_RGB10A2 : vr_tonemap.value >= 2.f ? QVK_RG11B10F : QVK_RGBA16F;
+    // The cheaper packed format must support the scene's scaled copies too (haze, upscaling).
+    return !active() ? QVK_RGB10A2 : vr_tonemap.value >= 2.f && qvk_device()->rg11_blit ? QVK_RG11B10F : QVK_RGBA16F;
 }
 
 glm::vec4 toneOf(qvk_tex& grade)
