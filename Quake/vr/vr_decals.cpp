@@ -1788,10 +1788,11 @@ void along(const glm::vec3& from, const glm::vec3& to, float spacing, float& sin
     since = n == max ? 0.f : len - (at - spacing);
 }
 
-// A drop on the floor under a gib at `org` (its blood falls straight down).
-void drip(const glm::vec3& org)
+// A drop on the floor under a gib at `org` (its blood falls straight down). `share`: the gib's size beside a usual
+// one's (bloodflow::pieceShare: a brain chunk's drops are small).
+void drip(const glm::vec3& org, float share = 1.f)
 {
-    const glm::vec3 o = org + glm::vec3{random(-2.f, 2.f), random(-2.f, 2.f), 0.f};
+    const glm::vec3 o = org + glm::vec3{random(-2.f, 2.f), random(-2.f, 2.f), 0.f} * share;
     glm::vec3       where, normal;
     float           f;
     if (hitWorld(o, o - glm::vec3{0, 0, 128}, where, normal, f) && normal.z > 0.6f)
@@ -1801,7 +1802,7 @@ void drip(const glm::vec3& org)
         MarkOptions o;
         o.grow     = 0.14f;
         o.growFrom = 0.10f;
-        add(BloodDrop, where, normal, f * 128.f < 16.f ? random(12.f, 20.f) : random(8.f, 15.f), o);
+        add(BloodDrop, where, normal, (f * 128.f < 16.f ? random(12.f, 20.f) : random(8.f, 15.f)) * share, o);
     }
 }
 
@@ -3843,10 +3844,11 @@ extern "C" int VR_GibTrail(int ent, int zombie)
     const entity_t& e = cl_entities[ent];
     const glm::vec3 o{e.origin[0], e.origin[1], e.origin[2]};
     const bool brain = modelmeta::has(e.model, modelmeta::Trait::GibBrain); // a brain chunk: small, a small gib's blood
+    const float share = bloodflow::pieceShare(e, ent);
     if (bloodflow::smearEnabled())
     {
         // (The same mover as the bloodflow scan's, as wide: one smear, not one of each.)
-        bloodflow::trackMover(bloodflow::moverKey(bloodflow::MoverKind::Entity, ent), o, true, 12.f);
+        bloodflow::trackMover(bloodflow::moverKey(bloodflow::MoverKind::Entity, ent), o, true, 12.f, &e);
     }
 
     // Forgotten when not seen for a second.
@@ -3883,7 +3885,7 @@ extern "C" int VR_GibTrail(int ent, int zombie)
             if (glm::length(change) > gibSplatSpeed)
             {
                 g.splatTime = cl.time;
-                splat(p1, p0, g.velocity, change, brain ? 0.6f : 1.f);
+                splat(p1, p0, g.velocity, change, za::max(0.4f, za::sqrt(share))); // (a small piece's splash is small)
             }
         }
         g.velocity = v;
@@ -3916,7 +3918,7 @@ extern "C" int VR_GibTrail(int ent, int zombie)
                   za::min(4, g.dropsLeft),
                   [&](const glm::vec3& p)
             {
-                drip(p);
+                drip(p, za::max(share, 0.15f));
                 g.dropsLeft--;
             });
         }
