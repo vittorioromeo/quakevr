@@ -26,11 +26,10 @@ permdecal_test.sh F3
 plates_model_test.sh D3
 propshadow_test.sh E6
 sa_shockarcs_test.sh E1
-seat_mixed_test.sh E2
-seat_render_test.sh E2
+seat_mixed_test.sh D3
+seat_render_test.sh F6
 shotframe_test.sh C2
 spacewarp_test.sh E4
-stereo_single_es_test.sh E2
 taaparticles_test.sh E4
 vrarms_test.sh D3
 vrmessages_test.sh F6

@@ -923,6 +923,7 @@ void R_SetupView (r_view_t *v)
 		frustum[i].type = PLANE_ANYZ;
 		frustum[i].signbits = SignbitsForPlane (&frustum[i]);
 	}
+	VR_DebugViewTrace (v->eyes == 2); // QVR: vr_debug_views (vr/vr_viewtrace.cpp)
 
 	VR_ProfileBegin ("decals frame"); // QVR: profile
 	VR_DecalsFrame (r_framedata.decalclock); // QVR: the decals on the world (vr/vr_decals.cpp)
@@ -1761,7 +1762,6 @@ void R_RenderRound (r_view_t *views, int count)
 
 	VR_ProfileBeginGPU ("scene"); // QVR: profile
 	R_DrawRound (views, count);
-	VR_DebugViewTrace (0); // QVR: vr_debug_views (vr/vr_viewtrace.cpp)
 	for (i = 0; i < count; i++)
 	{
 		oit_views++;

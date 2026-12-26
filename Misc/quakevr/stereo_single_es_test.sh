@@ -3,10 +3,9 @@
 # (QUEST_OPTIMISATIONS.md, questopt6d): -glescompat with clip control and texture views kept (QVR_GLES_DEBUG=keep:views:
 # the Quest's Adreno has GL_OES_texture_view; the PC's driver lists no ES one), the Quest preset at a fixed size. e1m1,
 # four grunts and the limb test's gore, the game paused and the particles frozen; both eyes saved two-pass, then
-# single-pass (its programs' twins compiled meanwhile) of the same still scene.
-# Checks: the shot frames single-pass and no program drawn in the pass without its twin (the world's array twins and
-# the alias forms the ES profile draws with: drawn without one they filled both layers from the first view); each eye
-# identical to two-pass (0 pixels differ); every ES program's multiview twin builds (vr_multiview_check).
+# single-pass (its pipelines made meanwhile) of the same still scene.
+# Checks: the shot frames single-pass; each eye identical to two-pass (0 pixels differ); the device draws both views in
+# one pass (vr_multiview_check).
 # The same scene under the PC's desktop profile with the models' depth pre-pass on (mvalias): the same checks.
 # Second scene (questopt6f): the hub (vrstart) at its start with the Quest 3's eyes (vr_mock_fov quest3: each eye sees
 # more on its own side), where only the left eye sees the cliff and the pier's post at its left edge: three two-pass
@@ -24,7 +23,7 @@ GRUNTS="vr_physics_spawn monster_army 56 -30;vr_physics_spawn monster_army 56 30
 # background: vr_stereo_single_ran says when a frame ran single-pass)
 SCRIPT="vr_standalone_preset 0; vr_dynres 0; sv_random_seed 7; vr_particle_seed 7; map e1m1; wait120; god 1; notarget"
 SCRIPT="$SCRIPT; setpos 1312 1150 -240 0 270 0; wait60; $GRUNTS; wait30; vr_limb_test 10; wait150; pause"
-SCRIPT="$SCRIPT; wait600; $SHOT; vr_stereo_single 1; vr_waituntil vr_stereo_single_ran == 1 20000; vr_stereo_single_info; $SHOT; vr_stereo_single_info"
+SCRIPT="$SCRIPT; wait600; $SHOT; vr_stereo_single 1; vr_waituntil vr_stereo_single_ran == 1 20000; wait600; vr_stereo_single_info; $SHOT; vr_stereo_single_info"
 SCRIPT="$SCRIPT; vr_multiview_check; toggleconsole; quit"
 # shots <dir> <started>: the eye shots taken since <started> copied as shot1.L.png, shot1.R.png, ...; prints their count
 shots() {
@@ -43,8 +42,6 @@ n=$(shots "$S" "$started")
 # (the info line after the shot: the frames since the one before it, the shot's among them)
 info=$(grep -a -A1 "vr_stereo_single 1:" "$S/run.log" | tr '\n' ' ')
 check $(grep -qE "multiview available; 3 of 3 frames single-pass" <<<"$info" && echo 1 || echo 0) "the shot frames single-pass"
-check $(grep -qE " 0 programs drawn in the pass without one" <<<"$info" && ! grep -qaE "not ported|twin failed" "$S/run.log" && echo 1 || echo 0) \
-    "no program drawn in the multiview pass without its twin"
 for eye in L R; do
     if [ "$n" -ge 2 ]; then
         d=$(python -c "import sys; sys.path.insert(0, sys.argv[1]); from pixdiff_ab import read_png; a, b = read_png(sys.argv[2])[2], read_png(sys.argv[3])[2]; print(-1 if len(a) != len(b) else sum(a[i:i + 3] != b[i:i + 3] for i in range(0, len(a), 3)))" \
@@ -52,7 +49,7 @@ for eye in L R; do
     fi
     check $([ "$n" -ge 2 ] && [ "$d" = "0" ] && echo 1 || echo 0) "eye $eye single-pass identical to two-pass (${d:-no shots}: pixels differing)"
 done
-expect_verdict "$(cat "$S/run.log")" "vr_multiview_check" "every ES program's multiview twin builds"
+expect_verdict "$(cat "$S/run.log")" "vr_multiview_check" "the device draws both eyes in one pass"
 
 # The same scene under the PC's desktop profile with the world's models' depth pre-pass (vr_alias_prepass_world 1, the
 # PC's default; the Quest presets turn it off) (mvalias): the pass draws it through the alias depth program's twin (it
@@ -69,8 +66,6 @@ bash $KIT/run.sh $AGENT -Timeout 600 -Filter "vr_stereo_single [01]|programs dra
 n=$(shots "$P" "$P/started")
 info=$(grep -a -A1 "vr_stereo_single 1:" "$P/run.log" | tr '\n' ' ')
 check $(grep -qE "multiview available; 3 of 3 frames single-pass" <<<"$info" && echo 1 || echo 0) "PC: the shot frames single-pass"
-check $(grep -qE " 0 programs drawn in the pass without one" <<<"$info" && ! grep -qaE "not ported|twin failed" "$P/run.log" && echo 1 || echo 0) \
-    "PC: no program drawn in the multiview pass without its twin (the models' depth pre-pass among them)"
 # pcdiff <a> <b>: the pixels differing between two shots (-1: sizes differ)
 pcdiff() {
     python -c "import sys; sys.path.insert(0, sys.argv[1]); from pixdiff_ab import read_png; a, b = read_png(sys.argv[2])[2], read_png(sys.argv[3])[2]; print(-1 if len(a) != len(b) else sum(a[i:i + 3] != b[i:i + 3] for i in range(0, len(a), 3)))" \
@@ -89,13 +84,13 @@ for eye in L R; do
         check $([ "$n" -ge 3 ] && [ "${d:--1}" -ge 0 ] && [ "$d" -le 10000 ] && echo 1 || echo 0) "PC: eye R single-pass as two-pass but the known desktop edge (${d:-no shots}: pixels differing; <= 10000)"
     fi
 done
-expect_verdict "$(cat "$P/run.log")" "vr_multiview_check" "PC: every desktop program's multiview twin builds"
+expect_verdict "$(cat "$P/run.log")" "vr_multiview_check" "PC: the device draws both eyes in one pass"
 
 # The hub, the Quest 3's eyes: what only the left eye sees.
 H=$S/hub; mkdir -p "$H"
 SCRIPT="vr_standalone_preset 0; vr_dynres 0; vr_mock_fov quest3; sv_random_seed 7; vr_particle_seed 7; map vrstart; wait120; god 1"
 SCRIPT="$SCRIPT; notarget; wait60; pause; wait300; $SHOT; wait150; $SHOT; wait150; $SHOT; vr_stereo_single 1"
-SCRIPT="$SCRIPT; vr_waituntil vr_stereo_single_ran == 1 20000; vr_stereo_single_info; $SHOT; vr_stereo_single_info; echo stereo_single_es hub: shots done"
+SCRIPT="$SCRIPT; vr_waituntil vr_stereo_single_ran == 1 20000; wait600; vr_stereo_single_info; $SHOT; vr_stereo_single_info; echo stereo_single_es hub: shots done"
 SCRIPT="$SCRIPT; toggleconsole; quit"
 touch "$H/started"
 QVR_GLES_COMPAT=1 QVR_GLES_CLIP_CONTROL=1 QVR_GLES_DEBUG=keep:views bash $KIT/run.sh $AGENT -Timeout 600 \

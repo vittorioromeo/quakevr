@@ -117,6 +117,7 @@ add("flat_aa", "flat TAA; render scale 0.6; MSAA 4x", HALL + ";vr_flat_taa 1;wai
 add("flat_hdr", "HDR output forced on: the 8-bit view of it", HALL + ";vr_flat_hdr_force 1;wait80;@shot hdr", mode="flat")
 add("flat_imgui", "ImGui windows over the game", E1M1 + ";wait30;vr_weatherstudio;wait20;@shot weather;vr_weatherstudio;vr_loadoutstudio;wait20;@shot loadout", mode="flat")
 add("flat_split", "split screen, four seats: each its own view, HUD, visor, screen flashes", "deathmatch 0;coop 1;maxplayers 4;vr_seat_render_test 4;map e1m1;@expect tiles;@expect flashes", mode="flat", timeout=150, until="seat_render_test: [0-9]+ passed")
+add("mixed_seats", "a headset's player and one at the desk: both eyes, the window with the second one's view and HUD, nobody's again when they leave", "deathmatch 0;coop 1;maxplayers 2;map e1m1;" + CALM + ";wait30;vr_coop_flatseat 1;wait80;@win desk;@ui eyes;vr_coop_flatseat 0;wait40;@win left")
 add("flat_loading", "the loading panel, over the console's frame dimmed: as drawn, and the window under it", E1M1 + ";wait30;vr_load_panel_shot 0.5;map e1m2;wait30;vr_load_panel_shot 0;" + ";".join(
     "@expect %s_window;@expect %s" % (p, p) for p in ("entities", "models", "sounds")), mode="flat", unstable="the seconds under the bar")
 add("flat_maps", "maps one after another: the new map's picture, nothing left of the old", E1M1 + ";wait30;map e1m2;wait60;@shot e1m2;map e1m1;" + CALM + ";wait100;@shot back", mode="flat")
