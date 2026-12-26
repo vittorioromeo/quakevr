@@ -782,7 +782,9 @@ void R_PrewarmTranslucentDecalPrograms (void); // QVR: the translucent brush mod
 void R_WorldFragments_f (void); // QVR: vr_world_fragments (r_world.c)
 void R_ModelFragments_f (void); // QVR: vr_model_fragments (gl_rmain.c)
 extern qboolean gl_multiview_draw; // QVR: the multiview pass draws: GL_UseProgram takes the twins (single-pass stereo)
-void R_RenderStereoSingle (void); // QVR: gl_rmain.c: single-pass stereo's multiview pass (vr/vr_stereo_single.cpp)
+struct r_view_s;
+void R_ViewFromRefdef (struct r_view_s *v); // QVR: gl_rmain.c: the view of r_refdef, without its targets (vr/vr_stereo.cpp's)
+void R_RenderRound (struct r_view_s *views, int count); // QVR: gl_rmain.c: views drawn as one round (R_DrawRound and what is round it)
 void R_StereoViewMatrices (float proj[16], float view[16], float viewproj[16]); // QVR: the current eye's, from r_refdef
 void GL_MultiviewStats (int *twins, int *missing); // QVR
 int GL_MultiviewPrepare (int async); // QVR: every ported program's twin begun now (single-pass stereo on)

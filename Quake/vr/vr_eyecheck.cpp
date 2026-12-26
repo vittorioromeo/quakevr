@@ -239,7 +239,7 @@ void keepWay()
 
 void paintBlack(qvk_image image, int layer, int x, int y, int width, int height)
 {
-    qvk_pass pass{.name = "eyes check: black"};
+    qvk_pass pass{.name = "eyes check: black", .flipped = true}; // (a headset's image)
     pass.color[0]            = {.image = image, .layer = layer, .load = QVK_LOAD};
     qvk_cmd* const  c        = qvk_pass_begin(QVK_EYES, &pass, 1);
     constexpr float black[4] = {0.f, 0.f, 0.f, 1.f};

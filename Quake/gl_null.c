@@ -2340,7 +2340,6 @@ void R_RestoreTranslucentTarget (void) {}
 void R_Clear (void) {}
 void R_UploadFrameData (void) {}
 void R_PrepareOITDraw (int site) { UNUSED (site); }
-void R_RenderStereoSingle (void) {} // (both eyes in one view: r_view_t.eyes)
 
 static GLuint current_array_buffer;
 static GLuint current_element_array_buffer;

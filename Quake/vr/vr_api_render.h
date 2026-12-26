@@ -94,31 +94,19 @@ extern "C"
     // a lift or a rising pillar to move with it (vr_shootlights_client.cpp).
     void VR_ShootlightsBrushEntities(struct entity_s** ents, int count);
     void VR_LrzProbe(int point); // R_RenderScene: vr_debug_lrz_probe's quads at this point of an eye's scene (Debug > Profiling)
-    void VR_DrawHiddenArea(void); // R_RenderScene, after R_Clear: the lenses' hidden area at the near plane (vr_visibility_mask)
-    // Single-pass stereo (vr_stereo_single.cpp, docs/vr-port/STEREO.md).
-    int  VR_StereoSinglePhase(void);       // 1 the multiview pass (both eyes), 2 an eye's own view after it, 0 neither
-    void VR_DebugViewTrace(int multiview); // R_RenderView, R_RenderStereoSingle: vr_debug_views (vr_viewtrace.cpp)
-    struct mplane_s;
-    void VR_StereoSingleFrustum(struct mplane_s* frustum); // R_SetFrustum, the multiview pass: frustum[4] made to hold both eyes'
-    void VR_StereoSingleEyeOrigin(int eye, float out[3]);                     // the multiview pass: an eye's position
-    void VR_StereoSingleEyeMatrices(int eye, float proj[16], float view[16]); // ... an eye's projection and view matrices
-    qvk_tex VR_StereoSingleClusterTexture(void); // R_PushDlights, the multiview pass: the right eye's light clusters (image unit 1)
-    qvk_tex VR_StereoSingleEyeClusters(
-        qvk_tex usual); // ... an eye's own view after it: its clusters made there (the right's own image, else `usual`)
-    void VR_StereoSingleBeginScene(void); // R_RenderStereoSingle: the arrays cleared, the hidden areas, the views'
-                                          // block; the multiview targets left bound
-    void VR_StereoSingleEndScene(void);
-    void VR_StereoSingleEyeTargets(
-        void); // R_SetupGL, an eye's own view after the pass: framebufs with its layer's views as its scene target
-    int VR_StereoSingleSceneBegun(
-        void); // R_RenderScene, an eye's own view after the pass: its layer begun there (nonzero: no clear)
-    int VR_StereoSingleTakesAlias(const struct entity_s* e); // drawn in the multiview pass, not per eye
-    int VR_StereoSingleTakesBrush(void); // the opaque world and brush models: drawn in the multiview pass
-    int VR_StereoSingleViewReady(void); // V_RenderView: this eye's V_SetupView already done (before the pass): not again
-    void VR_DrawSceneOpaque(void);      // R_RenderScene, after the opaque entities
-    void VR_GrassImpulse(const vec3_t pos,
-                         float        radius,
-                         float        strength); // cl_tent.c: radial blast/impact shockwave on grass (vr_grass.cpp)
+    struct r_view_s;
+    void VR_ViewSetup(const struct r_view_s* v); // R_SetupView: `v` is drawn next: an eye's own r_refdef again (vr_stereo.cpp)
+    void VR_DebugViewTrace(int multiview); // R_RenderRound: vr_debug_views (vr_viewtrace.cpp)
+    // Both eyes in one view (vr_stereo_single.cpp, docs/vr-port/STEREO.md).
+    int     VR_StereoSinglePhase(void);                      // 1 while a view of both eyes is set up and drawn, else 0
+    void    VR_StereoSingleEyeOrigin(int eye, float out[3]); // of such a view: an eye's position
+    void    VR_StereoSingleEyeMatrices(int eye, float proj[16], float view[16]); // ... its projection and view matrices
+    qvk_tex VR_StereoSingleClusterTexture(void);       // (gl_rlight.c, until its lights are a view's: 0)
+    qvk_tex VR_StereoSingleEyeClusters(qvk_tex usual); // (the same: `usual`)
+    void    VR_DrawSceneOpaque(void);                  // R_RenderScene, after the opaque entities
+    void    VR_GrassImpulse(const vec3_t pos,
+                            float        radius,
+                            float        strength); // cl_tent.c: radial blast/impact shockwave on grass (vr_grass.cpp)
     void VR_GrassBurn(const vec3_t pos, float scale); // cl_tent.c: an explosion burns the grass under it (vr_grassburn.cpp)
     void VR_AmbWebsHit(const vec3_t pos, float radius, qboolean burn); // cl_tent.c: an explosion burns the cobwebs near
                                                                        // it, a shot's impact tears one (vr_amb_webs.cpp)
@@ -206,9 +194,8 @@ extern "C"
                         float                  out[4],
                         float part[4]); // VR_AliasInstance: its set, its skin's Quake size; your body's parts by bone
     void  VR_WaterFog(float fog[4], float skyfog[4]); // Fog_SetupFrame: an eye's fog in a liquid (vr_water.cpp)
-    void VR_PostProcessView(void); // GL_PostProcess, program in use: the view's drawn size and its targets' map (PostView, SceneMap)
-    int VR_PostProcessWater(void); // GL_PostProcess, program in use: a view's underwater wobble and blur (an eye's, a
-                                   // flat screen's); splitscreen: the seats' tile draws (0: one)
+    int   VR_PostProcessWater(void); // GL_PostProcess, program in use: a view's underwater wobble and blur (an eye's, a
+                                     // flat screen's); splitscreen: the seats' tile draws (0: one)
     void VR_PostProcessWaterTile(int i); // GL_PostProcess: draw i of VR_PostProcessWater's, its seat's tile and warp (scissored)
     void VR_WaterSeatDrawn(int seat); // SCR_DrawSeatPass after a seat's view: its warp kept for its tile's post-process
     void VR_WaterUiMaskFrame(int seats); // SCR_UpdateScreen before the views (seats: the views drawn): whether this

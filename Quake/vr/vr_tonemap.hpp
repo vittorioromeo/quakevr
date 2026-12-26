@@ -6,6 +6,7 @@
 #include <glm/vec2.hpp>
 #include <glm/vec4.hpp>
 #include "vr_tonemap.h"
+#include "vk/qvk.h"
 #include "Zancle/Base/SizeT.hpp"
 
 namespace qvr::tonemap
@@ -24,7 +25,8 @@ inline constexpr float sceneMax = 8.f;
 [[nodiscard]] bool active();
 
 // The eyes' scene colour format: RGBA16F with vr_tonemap (2: R11F_G11F_B10F), else Ironwail's RGB10_A2.
-[[nodiscard]] unsigned sceneFormat();
+[[nodiscard]] unsigned   sceneFormat();
+[[nodiscard]] qvk_format sceneImageFormat(); // (the same, as an image is made with it)
 
 // The post-process's (and the mirror's) Tone: exposure (0: no curve), knee, white point, grade strength (0: none);
 // binds the grade chosen to texture unit `unit`.

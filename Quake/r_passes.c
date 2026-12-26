@@ -200,15 +200,30 @@ void R_ViewTargets (r_view_t *v, r_targets_t *t, int width, int height, qvk_form
 	v->motion = motion ? t->motion : (qvk_image) {0};
 }
 
-void R_EyesBlock (r_view_t *v, qvk_image target)
+static void EyesBlock (r_view_t *v, int width, int height)
 {
-	const qvk_image_desc *d = qvk_image_info (target);
-	qvk_data_QvrEyes	  eyes = {.QvrTarget = {(float) d->width, (float) d->height, 1.f / (float) q_max (d->width, 1), 1.f / (float) q_max (d->height, 1)}};
+	qvk_data_QvrEyes	  eyes = {.QvrTarget = {(float) width, (float) height, 1.f / (float) q_max (width, 1), 1.f / (float) q_max (height, 1)}};
 	int					  e;
 	memcpy (eyes.QvrViewProj, v->viewproj, sizeof (eyes.QvrViewProj));
 	for (e = 0; e < 2; e++)
 		VectorCopy (v->origin[e], eyes.QvrEyePos[e]);
 	v->set.block[QVK_VB_EYES] = qvk_upload (&eyes, sizeof (eyes));
+}
+
+void R_EyesBlock (r_view_t *v, qvk_image target)
+{
+	const qvk_image_desc *d = qvk_image_info (target);
+	EyesBlock (v, d->width, d->height);
+}
+
+// For passes into a part of a flipped image, an eye smaller than the headset's: the part lies at the image's first row, so with
+// its own height QVR_FRAGCOORD counts from its lower left corner, as in an image of ours.
+static void R_EyesBlockFlipped (r_view_t *v, qvk_image target, const qvk_rect *part)
+{
+	if (part && part->h)
+		EyesBlock (v, part->w, part->h);
+	else
+		R_EyesBlock (v, target);
 }
 
 enum { SIDE_ACCUM, SIDE_REVEAL, SIDE_OPAQUE, SIDE_DISTANCES, SIDE_HALFSUN, SIDE_HALFPARTICLES, SIDE_MOTION /* of several samples */, SIDE_COUNT };
@@ -612,7 +627,10 @@ void R_DrawView (r_view_t *v)
 	sides_t *s;
 	int		 i;
 
-	R_EyesBlock (v, v->scene);
+	if (v->direct)
+		R_EyesBlockFlipped (v, v->scene, &v->area);
+	else
+		R_EyesBlock (v, v->scene);
 	if (!NOT_IN_PLAY)
 	{
 		R_ViewUploads (v, false);
@@ -700,7 +718,10 @@ void R_DrawPost (r_view_t *v, qvk_stream s, const qvk_rect *area)
 	const qvk_pass p = {.name = eyes ? "post and UI" : "window post", .color = {{.image = v->output, .layer = v->layer, .load = QVK_DISCARD}}, .views = (uint8_t) v->eyes, .flipped = eyes,
 						.area = area ? *area : (qvk_rect) {0}};
 	qvk_cmd		  *c;
-	R_EyesBlock (v, v->output); // (of another size than the scene, maybe)
+	if (eyes)
+		R_EyesBlockFlipped (v, v->output, area);
+	else
+		R_EyesBlock (v, v->output); // (of another size than the scene, maybe)
 	c = R_BeginPass (s, &p, 1, v);
 	if (!c)
 		return;
