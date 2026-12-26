@@ -2206,7 +2206,7 @@ void render()
     toolgun::icons::makePending(2);
     if (!ps().target.ensure(static_cast<int>(panelWidth) * texelsPerPixel,
                             static_cast<int>(panelHeight) * texelsPerPixel,
-                            gfx::RenderTargetFormat{.mipmaps = true, .fboName = "vr canvas"},
+                            gfx::RenderTargetFormat{.mipmaps = true},
                             "toolgun panel"))
     {
         Con_Warning("VR: the toolgun panel's framebuffer is incomplete\n");

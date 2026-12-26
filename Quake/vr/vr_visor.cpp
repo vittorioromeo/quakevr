@@ -1147,10 +1147,8 @@ void drawPanel(LayerPass& lp, int p, bool all)
     }
     lp.ss  = ss + 1;
     height = (height + 255) / 256 * 256;
-    if (height <= 0 || !lp.atlas.ensure(atlasWidth,
-                                        za::max(height, lp.atlas.height),
-                                        gfx::RenderTargetFormat{.internalFormat = GL_RGBA8},
-                                        "vr visor atlas"))
+    if (height <= 0 ||
+        !lp.atlas.ensure(atlasWidth, za::max(height, lp.atlas.height), gfx::RenderTargetFormat{}, "vr visor atlas"))
     {
         return false;
     }
@@ -1277,7 +1275,7 @@ void ensureGlassProgram()
     GlassPass& gp = glassPass;
     ensureGlassProgram();
     const int                     hw = za::max(1, w / 2), hh = za::max(1, h / 2);
-    const gfx::RenderTargetFormat color{.internalFormat = GL_RGB10_A2};
+    const gfx::RenderTargetFormat color{.format = QVK_RGB10A2};
     return !gp.failed && gp.sceneA.ensure(hw, hh, color, "vr visor glass a") &&
            gp.sceneB.ensure(hw, hh, color, "vr visor glass b");
 }
@@ -1625,7 +1623,7 @@ void draw(unsigned framebuffer, int x, int y, int w, int h)
     }
     // Bullet time's mask wanted (its look leaves the panels alone: tintMask), its target ready.
     lp.tintDrawn = vr_flat_visor_no_bt_tint.value != 0.f && bullettime::look().strength > 0.f &&
-                   lp.tint.ensure(w, h, gfx::RenderTargetFormat{.internalFormat = GL_RGBA8}, "vr visor tint mask");
+                   lp.tint.ensure(w, h, gfx::RenderTargetFormat{}, "vr visor tint mask");
     {
         // How far the sway moves the panels from where they lie at rest now (view pixels: the lens magnifies it at most
         // about 1.6 times towards the corners).
@@ -1763,7 +1761,7 @@ void renderHeadset()
     const PanelLayer& pl = lp.panels[p];
     const int         w = static_cast<int>(pl.box.z), h = static_cast<int>(pl.box.w);
     if (!hp.signature || !pl.built || w <= 0 || h <= 0 ||
-        !hp.out.ensure(w, h, gfx::RenderTargetFormat{.internalFormat = GL_RGBA8}, "vr headset centre popup"))
+        !hp.out.ensure(w, h, gfx::RenderTargetFormat{}, "vr headset centre popup"))
     {
         restore();
         return;

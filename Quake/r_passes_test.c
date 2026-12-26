@@ -371,6 +371,7 @@ typedef struct
 	bool	 shade, rate; // half of the samples shaded; 2x2 pixels at once
 	bool	 ghost;		  // a hand that writes depth in V4
 	uint32_t reactive;	  // with motion: whose marks have the reactive one. Those of the passes that end between the haze's draws and the view model's
+	uint32_t reactive1;	  // with one sample: a pass more (depth read); and V5u clears the bits that it shares, after the haze when that is late
 } ask_t;
 
 static const char *Asked (const ask_t *a) { return va ("%s%s%s%s", a->motion ? " motion" : "", a->shade ? " shade" : "", a->rate && test.rate.id ? " rate" : "", a->ghost ? " ghost" : ""); }
@@ -411,7 +412,7 @@ static void Case (int samples, int eyes, const char *kind, const r_passtest_t *t
 
 static void TryChain (int samples, int eyes, const ask_t *a)
 {
-	const uint32_t want = a->want;
+	const uint32_t want = a->want, reactive = samples == 1 ? a->reactive1 : a->reactive;
 	const bool	   foam = a->foam, late = a->late, oit = a->oit, wash = a->wash, motion = a->motion;
 	r_passtest_t   t = {.want = want, .foam = foam, .late = late, .oit = oit, .wash = wash};
 	r_targets_t	 targets = {0};
@@ -471,7 +472,7 @@ static void TryChain (int samples, int eyes, const ask_t *a)
 		if (motion)
 		{
 			ExpectOne ("the motion, cleared", v.motion, e, &v.area, 0, 0.f, 0.f, false);
-			ExpectReactive (&v, e, late && samples == 1 && want >> R_IN_UNDER & 1 ? 0 : a->reactive); // (V5u, then after them, clears the bits that it shares)
+			ExpectReactive (&v, e, reactive);
 			if (oit)
 				ExpectOne ("the depth that V4 writes", v.depth1x, e, &v.area, CELL_OIT, a->ghost ? 0.5f : 0.f, 0.f, true);
 		}
@@ -683,9 +684,9 @@ static void Run (void)
 		{.foam = true},
 		{.want = 1u << R_IN_DISTANCES | 1u << R_IN_HALFSUN, .foam = true, .shade = true},
 		{.want = 1u << R_IN_HAZE, .oit = true, .motion = true, .ghost = true},
-		{.want = ALL_BETWEEN & ~(1u << R_IN_BLOOM), .oit = true, .wash = true, .motion = true, .shade = true, .reactive = 1u << 2},
+		{.want = ALL_BETWEEN & ~(1u << R_IN_BLOOM), .oit = true, .wash = true, .motion = true, .shade = true, .reactive = 1u << 2, .reactive1 = 1u << 2 | 1u << 3 | 1u << 4},
 		{.want = ALL_BETWEEN, .foam = true, .late = true, .oit = true, .wash = true, .rate = true},
-		{.want = ALL_BETWEEN, .foam = true, .late = true, .oit = true, .wash = true, .motion = true, .reactive = 1u << 3 | 1u << 4}};
+		{.want = ALL_BETWEEN, .foam = true, .late = true, .oit = true, .wash = true, .motion = true, .reactive = 1u << 3 | 1u << 4, .reactive1 = 1u << 5}};
 	const float		mode = vid_fsaamode.value;
 	int				samples, eyes, k, frustumpoints = 0, frustumwrong = 0;
 	const r_passtest_t *was = r_passtest;

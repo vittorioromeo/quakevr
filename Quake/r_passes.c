@@ -307,7 +307,7 @@ typedef struct
 	bool	  foam, late, oit, wash, motion1x;
 	qvk_image motionms;
 	// the walk's own
-	bool	 counting, open;
+	bool	 counting, open, depthread; // depthread: the scene's next pass reads its depth and doesn't write it
 	int		 passes, total;
 	bool	 reactive;
 	qvk_cmd *c;
@@ -339,6 +339,7 @@ static void Scene (walk_t *w, const char *name)
 		qvk_pass	   p = {.name = name,
 							.color = {{.image = v->scene, .load = load, .clear = {r_clearvalue[0], r_clearvalue[1], r_clearvalue[2], r_clearvalue[3]}}},
 							.depth = {.image = v->zbuffer, .load = load}, // reversed: 0 is far
+							.depth_readonly = w->depthread,
 							.views = (uint8_t) v->eyes, .area = v->area, .rate = v->rate, .sample_shading = SampleShading (v)};
 		if (v->motion.id)
 			p.color[1] = (qvk_target) {.image = w->motionms.id ? w->motionms : v->motion, .load = load};
@@ -434,6 +435,15 @@ static void Reactive (walk_t *w, bool on)
 		name##_Draw (w->c, w->v);
 #define DRAW(name) DRAW_IF (name, w->has[HAS_##name])
 
+// The half-size particles find their edges by the depth, which can't be read where it is written (of several samples not at all).
+static void DepthRead (walk_t *w, bool on)
+{
+	if (w->depthread == on || (on && (!(w->want >> R_IN_HALFPARTICLES & 1) || w->v->samples > 1)))
+		return;
+	Break (w);
+	w->depthread = on;
+}
+
 // What an effect asks for before it draws.
 static void BeforeEffect (walk_t *w, int effect)
 {
@@ -452,6 +462,10 @@ static void BeforeEffect (walk_t *w, int effect)
 			Distances (w);
 			OfDistances (w);
 		}
+		DepthRead (w, true);
+		break;
+	case HAS_VR_ArenaXray:
+		DepthRead (w, false);
 		break;
 	case HAS_R_ViewModel:
 		Reactive (w, false);
@@ -459,7 +473,7 @@ static void BeforeEffect (walk_t *w, int effect)
 	default:
 		break;
 	}
-	Scene (w, "effects");
+	Scene (w, w->depthread ? "effects (depth read)" : "effects");
 }
 
 static const qvk_state resolvestates[2] = {
@@ -504,7 +518,7 @@ static void Translucent (walk_t *w)
 static void Walk (walk_t *w, bool counting)
 {
 	w->counting = counting;
-	w->open = w->reactive = false;
+	w->open = w->reactive = w->depthread = false;
 	w->passes = 0;
 	w->c = NULL;
 
@@ -686,7 +700,7 @@ void R_DrawView (r_view_t *v)
 	}
 	if (w.want >> R_IN_HALFSUN & 1)
 		v->halfsun = Side (s, SIDE_HALFSUN, "vr sun volume half", QVK_RGBA16F, 2, 1, 0);
-	if (w.want >> R_IN_HALFPARTICLES & 1)
+	if ((w.want & ~w.real) >> R_IN_HALFPARTICLES & 1) // (the test's: gfx::prepareParticlesHalf makes its own)
 		v->halfparticles = Side (s, SIDE_HALFPARTICLES, "vr particles (half size)", QVK_RGBA16F, 2, 1, 0);
 	if (v->motion.id && v->samples > 1)
 		w.motionms = Side (s, SIDE_MOTION, "taa motion (samples)", QVK_RGBA32F, 1, v->samples, 0);

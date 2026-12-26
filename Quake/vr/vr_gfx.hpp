@@ -3,10 +3,10 @@
 // colour targets (the 2D canvas, the wrist gadget's screen), and 2D drawing onto them with the
 // engine's own 2D functions.
 //
-// This interface is engine-free; vr_gfx_gl.cpp implements it on Ironwail's OpenGL renderer.
-// Porting the module to another renderer (vkQuake's Vulkan) means implementing this file again,
-// along with the stereo view setup (vr_stereo.cpp) and the entity hooks (vr_api_render.h):
-// see docs/vr-port/PORTING.md.
+// Everything here draws into the pass that is open (R_OpenPass, r_passes.h), whoever began it: the
+// scene's, a canvas's, an atlas's. With none open it draws nothing and says so. In a pass of both
+// eyes one draw makes both: the caller gives the first eye's transform, the other's is made here.
+// vr_gfx_gl.cpp implements it on the renderer's core (vk/qvk.h).
 
 #pragma once
 
@@ -22,11 +22,13 @@
 
 #include "vk/qvk.h"
 
+struct r_view_s; // r_passes.h
+
 
 namespace qvr::gfx
 {
 
-// A texture of the engine's renderer (for OpenGL, its name). 0 is none.
+// What a shader reads an image by: the image with its sampler. 0 is none.
 using Texture = qvk_tex;
 
 struct Vertex
@@ -106,10 +108,14 @@ struct State
     // camera's motion, as if fixed in the world: SpaceWarp's made-up frames left the wrist gadget's screen behind its
     // moving hand. Only opaque, depth-writing draws (a translucent one's depth is not the scene's: ignored there).
     const glm::mat4* prevFromNow{nullptr};
+    // `mvp` ends in clip space without the view in it (the visor, the crosshair, a full-screen fade): the same in both eyes.
+    // Without it a pass of both eyes takes `mvp` as the first eye's, world and all, and makes the second eye's from it.
+    bool    clipSpace{false};
+    za::U16 mask{0}; // the channels drawn alone (QVK_ONLY_*), or QVK_NO_COLOR; 0: all of them
 };
 
-// Triangles (three vertices each), transformed by `mvp` to clip space. No culling. They are copied into the frame's
-// upload buffer at each call.
+// Triangles (three vertices each), transformed by `mvp` to clip space (the first eye's). No culling. They are copied
+// into the frame's upload buffer at each call.
 void draw(za::Span<const Vertex> triangles, const glm::mat4& mvp, const State& state, Texture texture = 0);
 
 // Whether a draw now with `state` and a State::prevFromNow would write its own motion (its prevFromNow aside): when
@@ -120,29 +126,31 @@ void draw(za::Span<const Vertex> triangles, const glm::mat4& mvp, const State& s
 // uploaded when they change, then drawn from it in both eyes and every frame until they change again.
 struct StaticTriangles
 {
-    unsigned  buffer{0};
-    za::SizeT capacity{0}; // bytes
-    za::SizeT count{0};    // vertices
-    long long uploads{0};  // so far (vr_decal_count)
+    qvk_buffer      buffer{};
+    za::SizeT       capacity{0}; // bytes
+    za::SizeT       count{0};    // vertices
+    long long       uploads{0};  // so far (vr_decal_count)
+    mutable za::U64 drawnIn{0};  // the frame it was last drawn in: uploaded again in that one, it gets a new buffer
 };
 void upload(StaticTriangles& triangles, za::Span<const Vertex> vertices);
 void draw(const StaticTriangles& triangles, const glm::mat4& mvp, const State& state, Texture texture = 0);
 
 // A shader storage buffer (std430) an engine shader reads (the decals on the world: vr_decals.cpp), uploaded when its
-// contents change (orphaned: frames still reading the old contents keep them).
+// contents change (draws recorded before that keep reading the old contents, frames still on the GPU too).
 struct StorageBuffer
 {
-    unsigned  buffer{0};
-    za::SizeT capacity{0}; // bytes
-    za::SizeT size{0};     // bytes uploaded
+    qvk_buffer      buffer{};
+    za::SizeT       capacity{0}; // bytes
+    za::SizeT       size{0};     // bytes uploaded
+    mutable za::U64 readIn{0};   // the frame it was last given out in (range)
 };
 void upload(StorageBuffer& buffer, const void* data, za::SizeT bytes);
-// `bytes` of it from `offset` changed in place (not orphaned: the rest kept; within what was uploaded, else nothing).
-void update(StorageBuffer& buffer, const void* data, za::SizeT offset, za::SizeT bytes);
-// Bound to `binding` (GL_SHADER_STORAGE_BUFFER), as uploaded; nothing if empty.
-void bindStorage(unsigned binding, const StorageBuffer& buffer);
-// A 2D texture on texture unit `unit`.
-void bindTexture(unsigned unit, Texture texture);
+// `bytes` of it from `offset` changed, the rest kept; within what was uploaded, else nothing. `contents`: all of it, as
+// it is now (from its start, not from `offset`): sent whole where this frame's draws still read the old contents.
+void update(StorageBuffer& buffer, const void* contents, za::SizeT offset, za::SizeT bytes);
+// What was uploaded, for a view's storage (qvk_view::storage) or a draw's own (qvk_bind). Asked for again in each frame
+// that reads it: a later upload of the same frame then knows that the old contents are still to be read. Empty if empty.
+[[nodiscard]] qvk_range range(const StorageBuffer& buffer);
 
 // Camera-facing particles (vr_particles.cpp), made into quads on the GPU: one record each, uploaded once a frame and
 // drawn from the same buffer in every view (each view's quads built in the vertex shader from its own camera), rather
@@ -171,11 +179,10 @@ static_assert(sizeof(ParticleInstance) == 96);
 // Particles uploaded for this frame (uploadParticles), valid until the frame ends.
 struct ParticleBatch
 {
-    unsigned  buffer{0};
-    za::SizeT offset{0};
+    qvk_range range{};
     za::SizeT count{0};
     bool      trim{false}; // at least one sprite has useful transparent margins
-    unsigned serial{0}; // the frame it was uploaded in (gl_frameres_serial): drawn in another, vr_debug_glstate says so
+    unsigned  serial{0};   // the frame it was uploaded in: in another it isn't drawn, and said
 };
 // Base-level nonzero RGBA bounds, including a 16-texel atlas guard; in atlas UVs.
 void                        particleSupportBounds(za::Span<const glm::vec4> bounds, int width, int height);
@@ -200,9 +207,7 @@ struct ParticleSplit
 constexpr int      particleWasteSlots = 64;
 [[nodiscard]] bool readParticleWaste(za::Span<za::U32> counts);
 // Draws them in the scene view (sceneViewProjection, sceneCamera); `pull`: moved towards the eye by their pull.
-// `reverse` (vr_particle_saturate): composited in reverse order into a target of their own, the pixels already opaque
-// skipped by the ones under them, then blended over the scene (the same image, less fill), when the scene's target
-// allows it.
+// `reverse`: as prepareParticlesUnder drew them for this view, if it did; else as without it.
 void drawParticles(const ParticleBatch& batch,
                    bool                 pull,
                    const State&         state,
@@ -210,27 +215,39 @@ void drawParticles(const ParticleBatch& batch,
                    ParticlePass         pass    = ParticlePass::All,
                    const ParticleSplit& split   = {},
                    bool                 reverse = false);
-// The large ones (split) drawn at half the scene's size into a target of their own, hidden behind the scene's
-// `distances` (width x height, water::opaqueSceneDistances; `soft`: fading against them too), then blended into the
-// scene in one pass. A quarter of their fragments, a little softer. `retro`: their effective retro set (0 off). `viewport`: the
-// scene's (R_SceneViewport); `restore` binds the scene's framebuffer again. False if it could not (drawn nothing).
-[[nodiscard]] int halfTargetsMade();  // its targets made so far (vr_frame_log)
-[[nodiscard]] int underTargetsMade(); // vr_particle_saturate's framebuffers made (attached and checked) so far
-// VR stopped (stereo::releaseTargets): the particles' scene-sized targets (half size, reverse order) freed, made again
-// at their next use.
-void               releaseSceneTargets();
-[[nodiscard]] bool drawParticlesHalf(
+// The two below draw into passes of their own, so they are called before the scene's pass that shows their image begins
+// (VR_ParticlesHalf_Between), with no pass open in the view's stream. Neither is for a direct view.
+//
+// vr_particle_saturate: the same particles composited in reverse order into a target of their own, tested against the
+// view's depth, the pixels already opaque skipped by the ones under them (the same image, less fill). False, and
+// nothing drawn, when it can't be (a view of several samples): drawParticles draws them itself then.
+[[nodiscard]] bool prepareParticlesUnder(
+    const r_view_s&      view,
+    const ParticleBatch& batch,
+    bool                 pull,
+    const State&         state,
+    Texture              texture,
+    ParticlePass         pass,
+    const ParticleSplit& split);
+// The large ones (split) drawn at half the scene's size into a target of their own (`view`.halfparticles, set here),
+// hidden behind the view's distances (which must be drawn; `soft`: fading against them too). A quarter of their
+// fragments, a little softer. `retro`: their effective retro set (0 off). False, and nothing drawn, when it can't be.
+[[nodiscard]] bool prepareParticlesHalf(
+    r_view_s&            view,
     const ParticleBatch& batch,
     bool                 pull,
     Texture              texture,
     const ParticleSplit& split,
-    Texture              distances,
-    int                  width,
-    int                  height,
-    const int            viewport[4],
     bool                 soft,
-    int                  retro,
-    void (*restore)());
+    int                  retro);
+// Then, in the scene's pass: that image blended over the scene in one draw. `depthReadable`: the pass doesn't write the
+// view's depth (depth_readonly), so that it can be read: edges are kept by it, else filtered over. False when there is none.
+[[nodiscard]] bool drawParticlesHalf(bool depthReadable);
+[[nodiscard]] int  halfTargetsMade();  // its targets made so far (vr_frame_log)
+[[nodiscard]] int  underTargetsMade(); // vr_particle_saturate's
+// VR stopped (stereo::releaseTargets): the particles' scene-sized targets (half size, reverse order) freed, made again
+// at their next use.
+void releaseSceneTargets();
 
 // A lit tube made on the GPU from one record a ring (the flashlight's chain, the chainsaw's cord: vr_coil.cpp): `sides`
 // vertices round each ring, consecutive rings joined; opaque, depth-tested and written, in the scene view. Each vertex
@@ -251,8 +268,7 @@ struct TubeRing
 static_assert(sizeof(TubeRing) == 96);
 struct TubeBatch
 {
-    unsigned  buffer{0};
-    za::SizeT offset{0};
+    qvk_range range{};
     za::SizeT count{0};  // rings
     unsigned  serial{0}; // (as ParticleBatch's)
 };
@@ -284,8 +300,6 @@ void drawTube(const TubeBatch& batch,
               float            alpha   = 1.f,
               int              pattern = 0,
               const TubeBraid* braid   = nullptr);
-// In a map's load (VR_NewMap): the tube's program made and drawn once, not at a cord's first frame in play.
-void prepareTube();
 
 // A model's mesh bent along a curve, copy after copy (the grappling hook's rope, vr_rope.cpp: Rogue's chain links laid
 // end to end along the hanging rope, each bent with it, so that it is drawn in one piece): made on the GPU from one
@@ -310,8 +324,7 @@ struct CurveSample
 static_assert(sizeof(BentVertex) == 32 && sizeof(CurveSample) == 48);
 struct BentBatch
 {
-    unsigned  buffer{0};
-    za::SizeT offset{0};
+    qvk_range range{};
     za::SizeT count{0};  // vec4s
     unsigned  serial{0}; // (as ParticleBatch's)
 };
@@ -331,10 +344,12 @@ struct BentDraw
 };
 void drawBent(const BentBatch& batch, const BentDraw& draw);
 
-// The scene view's world-to-clip transform, while the scene (or an eye) is rendered.
+// The scene view's world-to-clip transform, while the scene (or an eye) is rendered: with both eyes in the view the
+// first one's.
 [[nodiscard]] glm::mat4 sceneViewProjection();
 
-// The scene view's position and its right and up directions (for camera-facing sprites).
+// The scene view's position and its right and up directions (for camera-facing sprites): with both eyes in the view the
+// point between them.
 void sceneCamera(glm::vec3& origin, glm::vec3& right, glm::vec3& up);
 
 // The console font: its texture (or its restyled copy: vr_fontstyle.cpp, Menu > Fonts), and a character's texture
@@ -352,9 +367,11 @@ struct RenderTarget;
 
 // Draws into `target` with the engine's 2D functions (the 2D pass's own blend and state), on a
 // virtual screen of `virtualWidth` x `virtualHeight` covering it, until end2D() restores the 2D
-// canvas and goes back to where the engine draws its 2D pass (the window: begin2D is used from it),
-// and rebuilds its mipmaps if it has them.
-void begin2D(const RenderTarget& target, int virtualWidth, int virtualHeight);
+// canvas, and rebuilds its mipmaps if it has them. What `target` held stays under what is drawn.
+// `stream`: when the GPU draws it: QVK_WINDOW, after this frame's views, which show what it held before;
+// QVK_BEFORE, before them. With a pass open already (a canvas asked for while something else is drawn)
+// it is BEFORE whatever is said.
+void begin2D(const RenderTarget& target, int virtualWidth, int virtualHeight, qvk_stream stream = QVK_WINDOW);
 void end2D();
 
 // The game directory changed (VR_OnGameDirChanged): Mod_ResetAll reuses the models' slots for other models, and the
@@ -394,18 +411,15 @@ void                             sign(const void* bytes, za::SizeT size);
 } // namespace draw2D
 
 // The engine's 2D pass (menus, console, HUD) redirected into `canvas` (made for the size), cleared to transparent
-// black; endCanvas() points the 2D pass back where the engine draws it (the window). With `mipmaps` the canvas has a
-// mipmap chain, rebuilt by endCanvas(), sampled trilinearly with anisotropy and `lodBias` (negative: sharper).
-void beginCanvas(RenderTarget& canvas, int width, int height, bool mipmaps = false, float lodBias = 0.f);
+// black, until endCanvas(). With `mipmaps` the canvas has a mipmap chain, rebuilt by endCanvas(), sampled trilinearly
+// with anisotropy and, unless `lodBias` is 0, the canvases' own bias (qvk_sampler_settings: vr_menu_sharpen).
+// `stream`: as begin2D's. QVK_BEFORE where this frame's eyes or the runtime's panel (copy) are to show it.
+void beginCanvas(RenderTarget& canvas, int width, int height, bool mipmaps = false, float lodBias = 0.f, qvk_stream stream = QVK_WINDOW);
 void endCanvas();
 
-// Alpha blending for the 2D pass while it draws into the canvas: colours as usual, alpha built
-// up as coverage (ONE, ONE_MINUS_SRC_ALPHA), so that the canvas holds premultiplied colours.
-// False if the renderer cannot (the canvas is then only a little too transparent).
-[[nodiscard]] bool applyCanvasBlend();
-
-// Copies all of `target` into `image`, a texture of the same size (a runtime's swapchain image).
-void copy(const RenderTarget& target, Texture image);
+// Draws all of `target` into `image`, an image of the same size of the headset's runtime, in QVK_EYES: `target` as it
+// is then, so what is to be seen was drawn in QVK_BEFORE or QVK_VIEWS, not in QVK_WINDOW, which the GPU runs later.
+void copy(const RenderTarget& target, qvk_image image);
 
 // RGBA8 colour textures: the mock backend's eye images (no data), or images such as the particle
 // atlas (`rgba`, rows top first; linear filtering, clamped). `mipmaps`: with a full mipmap chain
@@ -414,58 +428,9 @@ void copy(const RenderTarget& target, Texture image);
                                     int         height,
                                     const void* rgba    = nullptr,
                                     bool        mipmaps = false,
-                                    const char* label   = nullptr); // label: its GL label (vr_vram_report)
+                                    const char* label   = nullptr); // label: its name (vr_vram_report)
+// `image`, made by the caller, as a texture read with `sampler`: destroyTexture frees both.
+[[nodiscard]] Texture adoptImage(qvk_image image, qvk_sampler sampler);
 void                  destroyTexture(Texture texture);
 
-// OpenGL only, for the module's own GL passes (vr_bloom.cpp, vr_lighting.cpp): a program from GLSL
-// sources (no `fragment`: depth only), labelled `name`; 0, with a warning, if it does not build.
-[[nodiscard]] unsigned glProgram(const char* vertex, const char* fragment, const char* name);
-
-// Every VR program made lazily (programFor's, the particles', the modules' below) made now: at start-up
-// (VR_PrecompilePrograms, after GL_CreateShaders), so that no first draw compiles one in play. The permanent decals'
-// bake program is made in each map's load (vr_permdecals.cpp), the envmap's with its targets.
-void precompilePrograms();
-
 } // namespace qvr::gfx
-
-// The modules' own (each as its first use would make them; gfx::precompilePrograms calls them).
-namespace qvr::bloom
-{
-void precompilePrograms();
-}
-namespace qvr::bttrails
-{
-void precompilePrograms();
-}
-namespace qvr::dynres
-{
-void precompilePrograms();
-}
-namespace qvr::foveated
-{
-void precompilePrograms();
-}
-namespace qvr::haze
-{
-void precompilePrograms();
-}
-namespace qvr::lighting
-{
-void precompilePrograms();
-}
-namespace qvr::stereo
-{
-void precompilePrograms();
-}
-namespace qvr::temporal
-{
-void precompilePrograms();
-}
-namespace qvr::upscale
-{
-void precompilePrograms();
-}
-namespace qvr::water
-{
-void precompilePrograms();
-}

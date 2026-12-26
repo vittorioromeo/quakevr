@@ -1663,7 +1663,7 @@ void clientFrame()
         const GLuint bound = GL_BoundDrawFramebuffer();
         if (!ed.target.ensure(static_cast<int>(panelPixelsX * panelTexels),
                               static_cast<int>(panelPixelsY * panelTexels),
-                              gfx::RenderTargetFormat{.fboName = "vr canvas"},
+                              gfx::RenderTargetFormat{},
                               "wave editor"))
         {
             Con_Warning("VR: the wave editor's framebuffer is incomplete\n");

@@ -60,7 +60,7 @@ def chain(want, eyes, samples, motion, tiler, scene="scene colors", bloom="test 
     """V1 to V7 of a view that wants these: names of what lies between the scene's passes, and foam, late, oit, wash, shade, rate, ghost."""
     several = samples > 1
     how = shaded(want, samples)
-    scenes = []  # (index in the list, name) of the scene's passes: what the last one stores is known at the end
+    scenes = []  # (index in the list, name, reads its depth) of the scene's passes: what the last one stores is known at the end
     out = []
     hooks = []  # that draw in the pass that is open
 
@@ -71,9 +71,9 @@ def chain(want, eyes, samples, motion, tiler, scene="scene colors", bloom="test 
         if text != "":
             out.append(text)
 
-    def scene_pass(name):
+    def scene_pass(name, reads=False):
         add("")
-        scenes.append((len(out), name))
+        scenes.append((len(out), name, reads))
         out.append(None)
 
     def between(*names):
@@ -120,10 +120,15 @@ def chain(want, eyes, samples, motion, tiler, scene="scene colors", bloom="test 
     if "late" in want:
         add(line("views", "distances", eyes, 1, ["vr scene distances discard/store"]))
         between(*of_distances)
+    reads = "halfparticles" in want and not several  # their edges by the depth
+    if reads or "late" in want:
+        scene_pass("effects (depth read)" if reads else "effects", reads)
+    hooks += ["VR_SunVolume", "VR_SceneTranslucent"]
+    if reads:
         scene_pass("effects")
-    hooks += ["VR_SunVolume", "VR_SceneTranslucent", "VR_ArenaXray", "R_ViewModel", "R_DebugLines"]
+    hooks += ["VR_ArenaXray", "R_ViewModel", "R_DebugLines"]
     add("")
-    for i, (at, name) in enumerate(scenes):
+    for i, (at, name, reads) in enumerate(scenes):
         last = i == len(scenes) - 1
         load = "clear" if not i else "load"
         color = depth = mot = "store"
@@ -134,7 +139,7 @@ def chain(want, eyes, samples, motion, tiler, scene="scene colors", bloom="test 
         targets = ["%s %s/%s%s" % (scene, load, color, " > resolved scene colors" if resolve else "")]
         if motion:
             targets.append("taa motion%s %s/%s%s" % (" (samples)" if several else "", load, mot, " > taa motion" if resolve else ""))
-        targets.append("scene depth/stencil %s/%s%s" % (load, depth, " > resolved depth/stencil" if resolve and motion else ""))
+        targets.append("scene depth/stencil %s/%s%s%s" % (load, depth, " readonly" if reads else "", " > resolved depth/stencil" if resolve and motion else ""))
         out[at] = line("views", name, eyes, samples, targets, scene=how)
     if "temporal" in want:
         add("HOOK temporal")  # V6
@@ -171,7 +176,7 @@ def literal():
     everything = {"foam", "late", "oit", "wash", "distances", "opaque", "halfsun", "halfparticles", "haze", "trails", "under", "temporal", "bloom"}
     assert [re.sub(r'PASS \S+ (\S+) "([^"]*)".*', r"\1 \2", s) for s in chain(everything, 2, 1, False, False) if not s.startswith("DRAWS")] == [
         "1/1 opaque", "1/1 distances", "1/1 opaque liquids", "1/1 distances", "HOOK opaque copy", "1/1 oit", "1/1 effects", "HOOK haze copy", "1/1 effects", "HOOK trails copy", "1/1 effects",
-        "1/1 distances", "1/1 sun volume", "1/1 particles (half size)", "1/1 particles (reverse order)", "1/1 effects", "HOOK temporal", "1/1 wash", "1/1 bloom down", "1/1 bloom down", "1/1 bloom down",
+        "1/1 distances", "1/1 sun volume", "1/1 particles (half size)", "1/1 particles (reverse order)", "1/1 effects (depth read)", "1/1 effects", "HOOK temporal", "1/1 wash", "1/1 bloom down", "1/1 bloom down", "1/1 bloom down",
         "1/1 bloom up", "1/1 bloom up", "1/1 bloom up"]
     in_order = "VR_HiddenArea VR_PortalMask R_WorldPrepass R_World R_Alias R_Sprites R_Particles VR_SceneOpaque R_Sky R_WaterOpaque R_WaterTranslucent R_AliasTranslucent R_ParticlesTranslucent " \
                "VR_Haze VR_BulletTrails VR_SceneEffects VR_SunVolume VR_SceneTranslucent VR_ArenaXray R_ViewModel R_DebugLines"
@@ -303,7 +308,7 @@ def check_dump(device, samples, image, text, path):
         return fault("%s: %s" % (device, text))
     width, height, kind = int(m[1]), int(m[2]), m[3]
     data = path.read_bytes()
-    scene = {0: mark_color(0), 1: mark_color(1), 2: mark_color(2), 3: mark_color(3), 4: mark_color(4), 5: mark_color(5), 8: mark_color(8), 9: mark_color(9)}
+    scene = {0: mark_color(0), 1: mark_color(1), 2: mark_color(2), 3: mark_color(3), 4: mark_color(4), 5: mark_color(5), **({6: mark_color(6)} if samples == 1 else {}), 8: mark_color(8), 9: mark_color(9)}
     wanted = {"oit accum": {8: mark_color(8)}, "oit revealage": {8: [0, 0, 0]}, "window": {**scene, 10: mark_color(10)}}.get(image, scene)
     wrong = 0
     for cell, color in wanted.items():
