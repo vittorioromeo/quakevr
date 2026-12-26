@@ -1,26 +1,30 @@
 #!/usr/bin/env python3
-"""world_buffers.py [maps] [grow] [changes] [cpu] [--tree vkd0] [--ref vkref] [--forms pc,quest] [--no-validation] [--jobs 2]
+"""world_buffers.py [maps] [grow] [late] [regions] [changes] [cpu] [--tree vkd0] [--ref vkref] [--forms pc,quest] [--no-validation] [--jobs 2]
 
 The brush models' buffers and the lightmap pages (r_brush.c, vr/iw/r_brush_runtime.c) as the reference tree makes them on OpenGL,
-byte for byte (vr_dump on both sides). The first three without a name. Prints PASS and FAIL lines, the last one the numbers of both.
+byte for byte (vr_dump on both sides). All but cpu without a name. Prints PASS and FAIL lines, the last one the numbers of both.
 
   maps     five maps at their load: e1m1, e4m7 (id's biggest), vrstart (BSP2), ad_sepulcher (the most commands of any map
            installed) and qvr_many, made here from vrtesthall: its world's faces as brush models over and over, more than 4096
            commands of the map's own
-  grow     e1m1, a rocket's crater in its wall, the room for brushes doubled in place twice, more craters in the frame of the
-           second growth; the 300 frames after it, of flickering lights and of walls whose new light fades in: the port's pages against
-           the CPU's copies at 60 of them (vr_lightmap_check), against the reference's at 11 (a fade's step comes when a worker is
-           done, on either side: a page with a fade under way in one of them is counted, not failed), then 300 after
-           another load, the view on, for the styles' levels (vr_lightstyle_rate: they weigh the pages in the shader, no texel changes)
+  grow     e1m1 with room for 16 brushes, a crater in its wall and two more: the room grows in place, twice, and the pieces fill
+           what is new; then grown once more in the frame of a fourth, and 300 frames of new light that fades in: the port's pages
+           against the CPU's copies at 60 of them (vr_lightmap_check). Then 300 after another load, the view on, for the styles'
+           levels (vr_lightstyle_rate: they weigh the pages in the shader, no texel changes)
+  late     the pages made taller while light fades in, so that parts are written in the very frame of a growth
+  regions  (the port alone) the index regions of 1, 2 and 5 views, after a growth and after a map change: no two commands of any two
+           views share an index, none lies in the static ones or past the buffer's end
   changes  (the port alone) five map changes and back: every object there again, and the memory
-  cpu      (only by name; no validation) four pairs of runs of 12 craters and their fading light, one side after the other: the main
-           thread's ms in the steps that write buffers and pages, and in three that call no graphics at all (vr_geomod_perf): those say
-           whether both sides had the same CPU. With the mock headset: Windows puts a hidden flat window on the slow cores
-           (fullSpeedInBackground). Rough on a busy PC: numbers, no verdict
+  cpu      (only by name; no validation, no checker: a player's build has neither) four pairs of runs of 12 craters and their fading
+           light, one side after the other: the main thread's ms in the steps that write buffers and pages, and in three that call no
+           graphics at all (vr_geomod_perf): those say whether both sides had the same CPU. Fails when the port takes over OPENING more a
+           frame. With the mock headset: Windows puts a hidden flat window on the slow cores (fullSpeedInBackground). Rough on a busy PC
 
 forms: pc: the port against the reference as they start; quest: -vkmobile against -glescompat (the split world, the still brush
 models, the vertex commands). The port runs under the validation layer; 0 errors only counts where it was on.
-What a growth leaves unwritten (a slot that no brush has had) is anything in both: those words are counted, not compared."""
+Two things are the CPU's business on either side, and not compared. How far the light's worker threads are in some frame: a dump waits till
+it is at rest (REST). And what nothing draws: words that a growth left unwritten, where no command leads to them, and the light of a slot whose
+piece is gone (its commands empty), which stays as far as it had faded in."""
 import argparse
 import collections
 import concurrent.futures
@@ -39,6 +43,9 @@ BUFFERS = ("brushverts", "bmodel_indices", "bmodel_indirect_cmds", "bmodel_surfs
 PAGES = ("lightmap", "luxmap")
 UNWRITTEN = b"\xcd\xcd\xcd\xcd"  # (qvk_buffer_grow, a developer build)
 FORMS = {"pc": ("", {}, ""), "quest": ("-vkmobile", {"QVR_GLES_COMPAT": "1", "QVR_GLES_CLIP_CONTROL": "1"}, "-vkmobile")}
+REST = "vr_brush_rebake check;wait5;"  # (`vr_geomodx_test settle` waits for the carving alone)
+OPENING = 0.012  # ms: the frame's first upload opens a command buffer, whoever makes it (GL's driver does that on a thread of its own)
+SLOT_CMDS, SLOT_VERTS, SLOT_LMW, SLOT_LMH, VERTEX_WORDS, VERTEX_LIGHT = 8, 96, 64, 32, 17, 5  # (vr_api_render.h, glvert_t: its words, st[2]'s)
 START = "sv_random_seed 1;vr_particle_seed 1;r_norefresh 1;"  # (no view drawn: the reference's cull writes into these buffers)
 MANY = "qvr_many"
 passed = failed = 0
@@ -117,36 +124,85 @@ class Side:
         return console
 
 
+def words_of(side, tag, name):
+    import numpy
+    data = open("%s/%s_%s.bin" % (side.out, tag, name), "rb").read()
+    return numpy.frombuffer(data[:len(data) // 4 * 4], "<u4")
+
+
+def slots_dump(side, tag, names):
+    """... and where the slots lie then, for unread()."""
+    return ("" if side.ref else "echo SLOTS_%s;vr_brush_regions;" % tag) + side.dump(tag, names)
+
+
+def slots_of(side, tag):
+    """How many slots, and which command, vertex and light they start from."""
+    said = re.search(r"^SLOTS_%s\s+vr_brush_regions: .* (\d+) slots from command (\d+), vertex (\d+), light (\d+)x(\d+)" % tag, side.console, re.M)
+    return tuple(map(int, said.groups()))
+
+
+def drawn_slots(side, tag):
+    """For each slot whether it has commands."""
+    slots, first, _, _, _ = slots_of(side, tag)
+    return words_of(side, tag, "bmodel_indirect_cmds").reshape(-1, 5)[first:first + slots * SLOT_CMDS, 0].reshape(-1, SLOT_CMDS).any(axis=1)
+
+
+def unread(side, tag, name):
+    """Which words of a buffer or page nothing drawn reads: the commands lead to indices, those to vertices, a slot's vertices to its light."""
+    import numpy
+    words = words_of(side, tag, name)
+    if name in PAGES:
+        _, _, first, width, height = slots_of(side, tag)
+        page = numpy.zeros(len(words), bool).reshape(-1, width)
+        vertices = words_of(side, tag, "brushverts").reshape(-1, VERTEX_WORDS)
+        for slot in numpy.flatnonzero(~drawn_slots(side, tag)):
+            v = vertices[first + slot * SLOT_VERTS]
+            if v[0] != struct.unpack("<I", UNWRITTEN)[0]:  # (it had a piece: its first vertex says where its rectangle is)
+                s, t = v[VERTEX_LIGHT:VERTEX_LIGHT + 2].view("<f4")
+                x, y = int(s * width) // SLOT_LMW * SLOT_LMW, int(t * height) // SLOT_LMH * SLOT_LMH
+                page[y:y + SLOT_LMH, x:x + SLOT_LMW] = True
+        return page.reshape(-1)
+    if name not in ("bmodel_indices", "brushverts", "bmodel_vertex_commands"):
+        return numpy.zeros(len(words), bool)
+    indices = words_of(side, tag, "bmodel_indices")
+    read = numpy.zeros(len(indices), bool)
+    for count, _, first, _, _ in words_of(side, tag, "bmodel_indirect_cmds").reshape(-1, 5):
+        read[first:first + count] = True
+    if name == "bmodel_indices":
+        return ~read
+    each = VERTEX_WORDS if name == "brushverts" else 1
+    vertices = numpy.zeros(len(words) // each, bool)
+    own = numpy.unique(indices[read])
+    vertices[own[own < len(vertices)]] = True
+    return numpy.repeat(~vertices, each)
+
+
 def compare(sides, tag, names, grown=False):
-    """The files of both sides: equal but for the words that a growth left unwritten."""
+    """The files of both sides: equal but (`grown`) for words that nothing reads."""
     said, good = [], True
     for name in names:
-        a, b = [], []
-        for side, to in zip(sides, (a, b)):
-            path = "%s/%s_%s.bin" % (side.out, tag, name)
-            if os.path.isfile(path) and os.path.getmtime(path) >= side.started:
-                to.append(open(path, "rb").read())
-        if not a and not b and name == "luxmap":
+        there = [os.path.isfile(p) and os.path.getmtime(p) >= s.started for s in sides for p in ["%s/%s_%s.bin" % (s.out, tag, name)]]
+        if not any(there) and name == "luxmap":
             continue
-        if not a or not b:
+        if not all(there):
             good = False
-            said.append("%s: only %s has it" % (name, "the port" if a else "the reference" if b else "neither"))
-            continue
-        a, b = a[0], b[0]
-        if a == b:
-            said.append("%s %d" % (name, len(a)))
+            said.append("%s: only %s has it" % (name, "the port" if there[0] else "the reference" if there[1] else "neither"))
             continue
         import numpy
-        words = [numpy.frombuffer(x[:len(x) // 4 * 4], "<u4") for x in (a, b)]
+        a, b = (words_of(s, tag, name) for s in sides)
         if len(a) != len(b):
             good = False
-            said.append("%s: %d bytes, the reference's %d" % (name, len(a), len(b)))
+            said.append("%s: %d bytes, the reference's %d" % (name, len(a) * 4, len(b) * 4))
             continue
-        other = numpy.flatnonzero(words[0] != words[1])
-        real = other[words[0][other] != struct.unpack("<I", UNWRITTEN)[0]] if grown else other
+        other = numpy.flatnonzero(a != b)
+        if not len(other):
+            said.append("%s %d" % (name, len(a) * 4))
+            continue
+        passes = unread(sides[0], tag, name) & ((a == struct.unpack("<I", UNWRITTEN)[0]) | (name in PAGES)) if grown else numpy.zeros(len(a), bool)
+        real = other[~passes[other]]
         good = good and not len(real)
-        said.append("%s %d%s" % (name, len(a), ", %d words OTHER, the first at %d (%08x, the reference's %08x)" % (
-            len(real), real[0] * 4, words[0][real[0]], words[1][real[0]]) if len(real) else ", but %d words nobody wrote" % len(other)))
+        said.append("%s %d%s" % (name, len(a) * 4, ", %d words OTHER, the first at %d (%08x, the reference's %08x)" % (
+            len(real), real[0] * 4, a[real[0]], b[real[0]]) if len(real) else ", but %d words nobody reads" % len(other)))
     return check(good, "%s %s: the reference's bytes: %s" % (sides[0].form, tag, "; ".join(said)))
 
 
@@ -159,8 +215,9 @@ def both(args, form, lane, name, script, **more):
     sides = [Side(args, form, False, lane), Side(args, form, True, lane)]
     for s in sides:
         s.started = time.time() - 2
-    consoles = [s.run(name, script(s), **more) for s in sides]
-    return sides, consoles
+    for s in sides:
+        s.console = s.run(name, script(s), **more)
+    return sides, [s.console for s in sides]
 
 
 def commands_of(side, tag):
@@ -182,33 +239,98 @@ def maps(args, form, lane):
             check(more > 4096, "%s %s: %d commands, %d more than e1m1" % (form, MANY, n, more))
 
 
+TEST = "vr_geomodx_test "
+CARVE = "developer 1;vr_geomod 1;vr_geomod_protect 0;vr_brush_slots_start %d;vr_brush_slots_start_carving %d;map e1m1;wait15;god;notarget;impulse 9;" + TEST + "find;"
+
+
+def pages_right(console):
+    """How often vr_lightmap_check looked, how often the pages were their copies, and the parts written behind a growth."""
+    said = re.findall(r"^vr_lightmap_check: .*: (-?\d+) texels, (-?\d+) directions; (\d+) parts", console, re.M)
+    return len(said), sum(s[:2] == ("0", "0") for s in said), int(said[-1][2]) if said else 0
+
+
+def grown_in_place(form, consoles, least):
+    for who, c in zip(("the port", "the reference"), consoles):
+        rooms = re.findall(r"^brushes: grown in place (\d+) -> (\d+)", c, re.M)
+        check(len(rooms) >= least and not re.search(r"^brushes: rebuilt", c, re.M), "%s, %s: grown in place, nothing rebuilt: %s" % (
+            form, who, ", ".join("%s to %s" % r for r in rooms)))
+
+
 def grow(args, form, lane):
     names = names_of(form)
-    test = "vr_geomodx_test "
 
     def script(s):
         every = ";".join(["wait5" if s.ref else "vr_lightmap_check;wait5"] * 6)
-        frames = ";".join("%s;%s" % (s.dump("flicker%d" % (30 * k), PAGES), every) for k in range(11))
-        return ("vr_geomod 1;vr_geomod_protect 0;map e1m1;wait15;god;notarget;impulse 9;" + test + "find;" + test + "blastat 0;" + test + "settle;developer 1;wait5;" +
-                s.dump("crater", names) + ";vr_brush_grow;wait2;" + s.dump("grown", names) + ";" + test + "blastat 1;" + test + "settle;vr_brush_grow;" +
-                test + "blastat 2;" + frames + ";" + test + "settle;wait60;" + s.dump("grown2", names) + ";r_norefresh 0;map e1m1;wait60;vr_lightstyle_rate 4;wait300")
+        return (CARVE % (16, 16) + TEST + "blastat 0;" + TEST + "settle;" + REST + slots_dump(s, "crater", names) + ";" + TEST + "blastat 1;" + TEST + "settle;" +
+                TEST + "blastat 2;" + TEST + "settle;" + REST + slots_dump(s, "grown", names) + ";vr_brush_grow;" + TEST + "blastat 3;" + ";".join([every] * 10) + ";" +
+                TEST + "settle;" + REST + slots_dump(s, "grown2", names) + ";r_norefresh 0;map e1m1;wait60;" + s.dump("still0", PAGES) + ";vr_lightstyle_rate 4;wait300;" +
+                s.dump("still300", PAGES))
     sides, consoles = both(args, form, lane, "grow", script, extra="-flatscreenmode", timeout=400)
-    for tag, grown in (("crater", False), ("grown", True), ("grown2", True)):
-        compare(sides, tag, names, grown)
-    said = re.findall(r"^vr_lightmap_check: .*: (-?\d+) texels, (-?\d+) directions$", consoles[0], re.M)
-    check(len(said) == 66 and set(said) == {("0", "0")}, "%s: the port's pages are their copies' in %d of 66 frames looked at" % (form, said.count(("0", "0"))))
-    pages = [[[open("%s/flicker%d_%s.bin" % (s.out, 30 * k, n), "rb").read() for n in PAGES] for k in range(11)] for s in sides]
-    same = [a == b for a, b in zip(*pages)]
-    still = [all(p[k] == p[10] for p in pages) for k in range(11)]
-    check(all(s for s, at_rest in zip(same, still) if at_rest) and still.count(True) >= 5 and all(a[1] == b[1] for a, b in zip(*pages)),
-          "%s: the reference's pages in %d of 11 frames; a fade was under way in %d (%d of them the same all the same)" % (
-              form, same.count(True), still.count(False), sum(s for s, at_rest in zip(same, still) if not at_rest)))
-    for who, c in zip(("the port", "the reference"), consoles):
-        check(len(re.findall(r"^brushes: grown in place", c, re.M)) >= 2 and not re.search(r"^brushes: rebuilt", c, re.M), "%s, %s: grown in place twice, nothing rebuilt" % (form, who))
+    for tag in ("crater", "grown", "grown2"):
+        compare(sides, tag, names, True)
+    grown_in_place(form, consoles, 3)
+    drawn = drawn_slots(sides[0], "grown")
+    check(drawn[16:].sum() >= 16 and drawn[64:].any(), "%s: %d slots of %d drawn, %d of them in the first growth's room, %d in the second's" % (
+        form, drawn.sum(), len(drawn), drawn[16:64].sum(), drawn[64:].sum()))
+    looks, right, _ = pages_right(consoles[0])
+    check(looks == 60 and right == 60, "%s: the port's pages are their copies' in %d of 60 frames looked at" % (form, right))
     rates = [[re.sub(r"\|[^|]*s wall$", "", line) for line in re.findall(r"^LSRATE\|.*$", c, re.M)] for c in consoles]
     check(rates[0] and rates[0] == rates[1] and "LSRATE|done" in rates[0], "%s: %d lines of the lights' levels over 4 s, the reference's" % (form, len(rates[0])))
-    lights = {p[0] for p in pages[0]}
-    check(len(lights) > 1, "%s: the pages changed in these frames (%d different ones of 11)" % (form, len(lights)))
+    for tag in ("still0", "still300"):
+        compare(sides, tag, PAGES)
+    check(all((words_of(s, "still0", "lightmap") == words_of(s, "still300", "lightmap")).all() for s in sides), "%s: 300 frames of flickering lights change no texel" % form)
+
+
+def late(args, form, lane):
+    names = names_of(form)
+
+    def script(s):
+        look = "" if s.ref else "vr_lightmap_check;"
+        # (room for 200: twice that needs more rows. A fade of 5 s with a step in every frame: one is under way when craters have
+        # filled the room and it grows by itself, which it does ahead of that frame's fades. Looked at in each frame: the next one's
+        # step would cover a wrong texel)
+        return (CARVE % (200, 200) + "vr_brush_bake_world_fade 5;vr_brush_bake_world_steps 20000;" +
+                "".join(TEST + "blastat %d;" % n + (look + "wait1;") * 20 + TEST + "settle;" for n in range(12)) + REST + look + slots_dump(s, "late", names))
+    sides, consoles = both(args, form, lane, "late", script, extra="-flatscreenmode", timeout=400)
+    looks, right, behind = pages_right(consoles[0])
+    check(looks == 241 and right == 241 and behind > 0, "%s: the port's pages are their copies' in %d of 241 frames looked at, %d parts written in the frame of a growth" % (form, right, behind))
+    grown_in_place(form, consoles, 1)
+    compare(sides, "late", names, True)
+
+
+def regions(args, form, lane):
+    side = Side(args, form, False, lane)
+    looks = []
+
+    def look(tag, ask=""):
+        looks.append(tag)
+        return "vr_brush_regions %s;wait2;%s;" % (ask, side.dump("regions_" + tag, BUFFERS[1:3]))
+    script = (CARVE % (16, 16) + look("none") + look("one", "1") + look("two", "2") + look("five", "5") + look("fewer", "3") + TEST + "blastat 0;" + TEST + "settle;" + REST +
+              look("grown") + "map e1m2;wait30;" + look("map") + look("maptwo", "2") + "vr_gl_pc_forms 4;" + look("asked") + "map e1m1;wait30;" + look("split", "2"))
+    console = side.run("regions", script, extra="-flatscreenmode")
+    said = re.split(r"^(?=vr_brush_regions: \d+ views)", console, flags=re.M)[1:]
+    if not check(len(said) == len(looks), "%s: %d answers of vr_brush_regions" % (form, len(said))):
+        return
+    views, splits, wrong, held = [], [], [], 0
+    for tag, text in zip(looks, said):
+        n, static, culled, lit, firstlit, split = map(int, re.match(r"vr_brush_regions: (\d+) views, (\d+) static bytes, (\d+) culled commands, lit (\d+) from (-?\d+), split (\d)", text).groups())
+        views.append(n)
+        splits.append(split)
+        size = len(words_of(side, "regions_" + tag, "bmodel_indices"))
+        cmds = [tuple(int(x) for x in c) for c in words_of(side, "regions_" + tag, "bmodel_indirect_cmds").reshape(-1, 5)]
+        taken = [(0, static // 4, "the static ones")]
+        at = re.findall(r"^vr_brush_regions: view (\d+): culled (\d+), lit (\d+)", text, re.M)
+        for v, a, b in at:
+            taken += [((c[2] + int(a)) % 2 ** 32, c[0], "view %s, command %d" % (v, i)) for i, c in enumerate(cmds[:culled])]
+            taken += [((cmds[firstlit + i][2] + int(b)) % 2 ** 32, cmds[i][0], "view %s, lit command %d" % (v, i)) for i in range(lit)]
+        taken = sorted(x for x in taken if x[1])
+        held += len(taken)
+        wrong += ["%s: %s reaches into %s" % (tag, p[2], q[2]) for p, q in zip(taken, taken[1:]) if p[0] + p[1] > q[0]]
+        if len(at) != n or taken[-1][0] + taken[-1][1] != size or (split == 1) != (lit > 0):
+            wrong.append("%s: %d views told, the last index at %d of %d, split %d with %d lit commands" % (tag, len(at), taken[-1][0] + taken[-1][1], size, split, lit))
+    want = ([0, 1, 2, 5, 5, 5, 0, 2, 2, 2], [0] * 9 + [1] if form == "pc" else [1] * 10)
+    check((views, splits) == want, "%s: views with a region %s, the split forms %s: made anew with a map, and the setting counts from a load on" % (form, views, splits))
+    check(not wrong, "%s: %d ranges of commands and views apart, to the buffer's last index%s" % (form, held, ": " + "; ".join(wrong[:4]) if wrong else ""))
 
 
 def changes(args, form, lane):
@@ -224,23 +346,29 @@ def changes(args, form, lane):
 
 def cpu(args, form, lane):
     sides = [Side(args, form, False, lane), Side(args, form, True, lane)]
-    test = "vr_geomodx_test "
-    script = ("vr_geomod 1;vr_geomod_protect 0;map e1m1;wait60;god;notarget;impulse 9;" + test + "find;vr_geomod_perf reset;" +
-              "".join("%sblastat %d;%ssettle;wait30;" % (test, i % 4, test) for i in range(12)) + "wait120;vr_geomod_perf sum d0")
-    got = {}
+    script = ("vr_geomod 1;vr_geomod_protect 0;map e1m1;wait60;god;notarget;impulse 9;" + TEST + "find;vr_geomod_perf reset;" +
+              "".join("%sblastat %d;%ssettle;wait30;" % (TEST, i % 4, TEST) for i in range(12)) + "wait120;vr_geomod_perf sum d0")
+    got, over = {}, []
     for turn in range(4):
         for i in ((0, 1) if turn % 2 == 0 else (1, 0)):
-            console = sides[i].run("cpu%d" % turn, script, layer=False)
+            console = sides[i].run("cpu%d" % turn, script, layer=False, extra="" if i else "-vknocheck")
             for step, total, worst in re.findall(r" (upload|lightmap|relight|merge|cut|create) ([\d.]+)/([\d.]+)", "".join(re.findall(r"^carveperf_steps d0.*$", console, re.M))):
                 got.setdefault(step, ([], []))[i].append((float(total), float(worst)))
-    check(len(got) == 6 and all(len(s) == 4 for pair in got.values() for s in pair), "%s: the six steps timed in every run" % form)
+            frames = re.search(r"^carveperf_sum d0: frames \d+, carve frames (\d+)", console, re.M)
+            if not i:
+                over.append(int(frames.group(1)) if frames else 0)
+    if not check(len(got) == 6 and all(len(s) == 4 for pair in got.values() for s in pair) and all(over), "%s: the six steps timed in every run" % form):
+        return
     for step, pair in got.items():
         print("%s %s, ms a run (worst frame): the port %s; the reference %s" % ((form, step) + tuple(", ".join("%.2f (%.2f)" % n for n in s) for s in pair)))
+    more = sorted(sum(got[step][0][k][0] - got[step][1][k][0] for step in ("upload", "lightmap", "relight")) / over[k] for k in range(4))
+    check((more[1] + more[2]) / 2 <= OPENING, "%s: what writes takes the port %s ms more a frame of carving than the reference (at most %.3f in the middle)" % (
+        form, ", ".join("%.4f" % m for m in more), OPENING))
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("what", nargs="*", metavar="maps|grow|changes|cpu")
+    p.add_argument("what", nargs="*", metavar="maps|grow|late|regions|changes|cpu")
     p.add_argument("--tree", default=os.path.basename(os.path.dirname(os.path.dirname(os.path.dirname(HERE)))))
     p.add_argument("--ref", default="vkref")
     p.add_argument("--forms", default="pc,quest")
@@ -250,11 +378,11 @@ def main():
     p.add_argument("--out", default="")
     args = p.parse_args()
     args.out = (args.out or "F:/QVR-Work/vktrees/%s_out/world_buffers" % args.tree).replace("\\", "/")
-    tasks = [(f, form) for f in (maps, grow, changes) if not args.what or f.__name__ in args.what for form in args.forms.split(",")]
+    tasks = [(f, form) for f in (maps, grow, late, regions, changes) if not args.what or f.__name__ in args.what for form in args.forms.split(",")]
     if "cpu" in args.what:  # (alone: nothing of ours beside what is timed)
         tasks, args.jobs = tasks + [(cpu, form) for form in args.forms.split(",")], 1
     if not tasks:
-        p.error("nothing named: maps, grow, changes, cpu")
+        p.error("nothing named: maps, grow, late, regions, changes, cpu")
     with concurrent.futures.ThreadPoolExecutor(max(1, min(args.jobs, 2))) as pool:
         for r in [pool.submit(f, args, form, args.first_lane + i) for i, (f, form) in enumerate(tasks)]:
             r.result()
