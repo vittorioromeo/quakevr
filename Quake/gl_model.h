@@ -28,6 +28,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "bspfile.h"
 #include "zone.h"
 #include "q_gltypes.h" /* (GLuint; the GL API is q_gl.h) */
+#include "vk/qvk.h"
 // QVR END
 
 #include "modelgen.h"
@@ -555,8 +556,8 @@ typedef struct qmodel_s
 // alias model
 //
 
-	GLuint		meshvbo;
-	GLuint		meshindexesvbo;
+	qvk_buffer	meshvbo;
+	qvk_buffer	meshindexesvbo;
 	// QVR BEGIN (questopt5-12): its vertices and indices in a shared buffer (gl_mesh.c's pools, r_alias_pool): 1 + the pool (0:
 	// its own two buffers), the block's offset and size in it; meshvbo and meshindexesvbo are then the pool's buffer, its
 	// surfaces' vbo and ebo offsets within the pool

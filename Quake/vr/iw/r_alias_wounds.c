@@ -99,26 +99,23 @@ qboolean R_PaintAliasWounds (entity_t *e, int numsplats, const float *splats, in
 	}
 	else if (hdr->poseverttype == PV_IQM)
 	{
-		buffers[1] = e->model->meshvbo; offsets[1] = hdr->vboposeofs; sizes[1] = sizeof (bonepose_t) * hdr->numbones * hdr->numposes;
+		buffers[1] = e->model->meshvbo.id; offsets[1] = hdr->vboposeofs; sizes[1] = sizeof (bonepose_t) * hdr->numbones * hdr->numposes;
 	}
 	else if (hdr->poseverttype == PV_MD3)
 	{
-		buffers[1] = e->model->meshvbo; offsets[1] = hdr->vbovertofs; sizes[1] = sizeof (md3pose_t) * totalverts * hdr->numposes;
+		buffers[1] = e->model->meshvbo.id; offsets[1] = hdr->vbovertofs; sizes[1] = sizeof (md3pose_t) * totalverts * hdr->numposes;
 	}
 	else
 	{
-		buffers[1] = e->model->meshvbo; offsets[1] = hdr->vbovertofs; sizes[1] = sizeof (meshxyz_t) * totalverts * hdr->numposes;
+		buffers[1] = e->model->meshvbo.id; offsets[1] = hdr->vbovertofs; sizes[1] = sizeof (meshxyz_t) * totalverts * hdr->numposes;
 	}
 
-	GL_BindBuffer (GL_ARRAY_BUFFER, e->model->meshvbo);
-	GL_BindBuffer (GL_ELEMENT_ARRAY_BUFFER, e->model->meshindexesvbo);
+	GL_BindBuffer (GL_ARRAY_BUFFER, e->model->meshvbo.id);
+	GL_BindBuffer (GL_ELEMENT_ARRAY_BUFFER, e->model->meshindexesvbo.id);
 	GL_BindBuffersRange (GL_SHADER_STORAGE_BUFFER, 1, 2, buffers, offsets, sizes);
 	if (hdr->poseverttype == PV_QUAKE1) // QVR: the dequantised offsets (PoseFrac: vr/vr_mdldequant.cpp)
-		GL_BindBufferRange (GL_SHADER_STORAGE_BUFFER, 11, e->model->meshvbo, hdr->vbofracofs, sizeof (unsigned) * totalverts * hdr->numposes);
-	VR_AnimSmoothBind (e, 1); // QVR: r_lerpmodels 3's swings (its rig: the rest pose, the bones)
-	VR_DentBind (); // QVR: the flesh dents (Dents: vr/vr_dents.cpp)
-	VR_BarrelMaskBind (); // QVR: hot barrels' masks (BarrelMasks: vr/vr_barrelmask.cpp)
-	VR_HumlookBind (); // QVR: the armed humanoids' recolour masks (HumMasks: vr/vr_humlook.cpp)
+		GL_BindBufferRange (GL_SHADER_STORAGE_BUFFER, 11, e->model->meshvbo.id, hdr->vbofracofs, sizeof (unsigned) * totalverts * hdr->numposes);
+	// (F4: VR_AnimSmoothBuffers (e, 1, ...), VR_DentRows, VR_BarrelMaskWords, VR_HumlookWords go to the draw's storage)
 	if (hdr->poseverttype == PV_IQM)
 	{
 		GL_VertexAttribPointerFunc (0, 3, GL_FLOAT, GL_FALSE, sizeof (iqmvert_t), (void*)(hdr->vbovertofs + offsetof (iqmvert_t, xyz)));

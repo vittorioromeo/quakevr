@@ -46,3 +46,23 @@ vr/vr_eyecheck.cpp
 vr/vr_eyecheck.h
 vr/vr_eyecheck.hpp
 vr/vr_shaderload.cpp
+
+# D3: models, their buffers, the moving occluders
+r_alias.c
+gl_mesh.c
+vr/iw/gl_mesh_pools.c
+vr/iw/r_alias_caches.c
+vr/iw/r_alias_forms.c
+vr/iw/r_alias_hooks.c
+vr/iw/r_alias_meshpool.c
+vr/iw/r_alias_posedbox.c
+vr/iw/r_alias_sortdepth.c
+vr/vr_agarmor.cpp
+vr/vr_agarmor_bridge.cpp
+vr/vr_animsmooth.cpp
+vr/vr_ao.cpp
+vr/vr_kickcancel.cpp
+vr/vr_ragdoll.cpp
+vr/vr_rig2.cpp
+vr/vr_seatplay.cpp
+vr/vr_shoulderjoin.cpp

@@ -996,7 +996,7 @@ entity_t **R_GetVisEntities (modtype_t type, qboolean translucent, int *outcount
 R_IsViewModelVisible
 =============
 */
-static qboolean R_IsViewModelVisible (void)
+qboolean R_IsViewModelVisible (void)
 {
 	entity_t *e = &cl.viewent;
 	if (VR_HideViewModel ()) // QVR: VR draws its own weapons

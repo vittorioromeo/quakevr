@@ -35,6 +35,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "bspfile.h"
 #include "modelgen.h"
 #include "vk/qvk.h" // qvk_tex, qvk_image
+struct r_view_s;    // (r_passes.h)
 
 #include "vr_retro.h"    // QVR_RETRO_LUT_UNIT_* (VR_RetroBind)
 #include "vr_gllimits.h" // VR_GLLimitsDecide, VR_GLLimitDefines, VR_GLFeatureOn (ssbo16)
@@ -292,7 +293,9 @@ extern "C"
     int VR_AliasNearEye(
         const struct entity_s* e,
         const float            matrix[16],
-        const void* aliashdr); // R_DrawAliasModel: a held item at the eyes: 1 depth clamp, 2 both sides (vr_nearclip_held)
+        const void*            aliashdr,
+        const float (*eyes)[3],
+        int numeyes); // R_DrawAliasModel: a held item at the eyes: 1 depth clamp, 2 both sides (vr_nearclip_held)
     void VR_AliasPreTransform(const struct entity_s* e, float matrix[16]);  // after R_EntityMatrix
     void VR_AliasPostTransform(const struct entity_s* e, float matrix[16]); // after the model scale
     void VR_BrushTransform(const struct entity_s* e, float matrix[16]); // brush entities: the networked scale and offset
@@ -375,11 +378,12 @@ extern "C"
                       const void*            aliashdr,
                       float                  dent[4],
                       float                  scale[4]); // instance: its flesh dents (vr_dents.cpp)
-    void VR_BarrelMaskBind(void); // the hot barrels' triangle masks bound for the alias shaders (SSBO
-                                  // QVR_SSBO_BINDING_BARRELMASK; vr_barrelmask.cpp)
-    void VR_HumlookBind(
-        void); // the armed humanoids' recolour masks bound for the alias shaders (SSBO QVR_SSBO_BINDING_HUMMASK; vr_humlook.cpp)
-    void VR_DentBind(void); // the flesh dents' rows bound for the alias shaders (SSBO 12), the changed ones written first
+    // What the alias shaders read beside the instances (0: none yet), given to each of their draws by r_alias.c
+    qvk_range VR_BarrelMaskWords(void); // storage 15: the hot barrels' triangle masks (vr_barrelmask.cpp)
+    qvk_range VR_HumlookWords(void);    // storage 4: the armed humanoids' recolour masks (vr_humlook.cpp)
+    qvk_range VR_DentRows(void); // storage 12: the flesh dents' rows, the changed ones written first (vr_dents.cpp)
+    int R_AliasWritesDepth(void); // r_alias.c: a solid ghost is among the gathered view's translucent models: V4 writes depth
+    qvk_range VR_AoBlock(const struct r_view_s* v); // QVK_VB_OWN of the scene: the moving occluders (vr_ao.cpp)
     struct gltexture_s* VR_AliasSkinMask(const struct entity_s* e);
     void                VR_PrecacheSkinMasks(void);
     void VR_PrewarmSkinMasks(void); // the load's prewarm: the masks' and glove layers' textures, before any view entity
@@ -431,15 +435,24 @@ extern "C"
     qboolean R_AliasTransformAhead(entity_t* st, const entity_t* id, lerpdata_t* lerpdata, float entity_matrix[16]);
     qboolean R_AliasTransformAheadOn(void);
     // (`posed`: a posed batch's entities, their bones hashed too; the batch's swing rows always)
-    void VR_AliasRowsHash(const void* rows, int bytes, int count, int extra, const entity_t* const* posed, qboolean depth);
-    int VR_AnimSmoothPinned(
+    void VR_AliasRowsHash(const void*            rows,
+                          int                    stride,
+                          int                    hole,
+                          int                    holesize,
+                          int                    count,
+                          int                    extra,
+                          const entity_t* const* posed,
+                          qboolean               depth);
+    int  VR_AnimSmoothPinned(
         const struct entity_s* e,
         const void*            aliashdr,
         short*                 pose1,
         short*                 pose2,
         float* blend); // R_SetupAliasFrame: the entity vr_anim_smooth_pin holds between two frames: its lerp
-    void VR_AnimSmoothBind(const struct entity_s* e, int channel); // the batch's swings and its model's rest pose bound
-                                                                   // for the alias shader (SSBOs 8, 9), after its pose buffers
+    void VR_AnimSmoothBuffers(const struct entity_s* e,
+                              int                    channel,
+                              qvk_range*             rest,
+                              qvk_range* swings); // storage 8, 9: its model's rest pose and the batch's swings
     void VR_AliasInstance(
         const struct entity_s* e,
         const float            matrix[16],

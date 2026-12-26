@@ -472,7 +472,7 @@ static void Translucent (walk_t *w)
 		const qvk_pass p = {.name = "oit",
 							.color = {{.image = v->accum, .load = QVK_CLEAR}, {.image = v->reveal, .load = QVK_CLEAR, .clear = {1, 1, 1, 1}}},
 							.depth = {.image = v->zbuffer, .load = QVK_LOAD},
-							.depth_readonly = true, .views = (uint8_t) v->eyes, .area = v->area, .rate = v->rate, .sample_shading = SampleShading (v)};
+							.depth_readonly = !R_AliasWritesDepth (), .views = (uint8_t) v->eyes, .area = v->area, .rate = v->rate, .sample_shading = SampleShading (v)};
 		w->c = R_BeginPass (v->stream, &p, 1, v);
 	}
 	if (!w->c)

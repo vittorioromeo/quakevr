@@ -720,12 +720,14 @@ extern "C" int VR_ViewEntityGroup(const entity_t* e)
 
 // What you hold, right at the eyes (vr_nearclip_held): 1 its parts nearer than the near plane are drawn at it (depth
 // clamp) rather than cut away, which showed the world through a shouldered gun; 2 also both sides of it while the eye
-// is inside its bounds, so a gun pushed into the face blocks the view with its inside. In a headset and in flatscreen play.
-// `matrix` maps its vertices to the world (R_DrawAliasModel's, all of VR_AliasPreTransform's and VR_AliasPostTransform's in it).
-// crouchview: not your own body, never drawn from inside (the depth clamp only): wherever a pose let the eye into the
-// trunk, within the model's bounds, its inside filled the whole view (his note 2026-12-12: flat play, crouched and
-// looking straight up, on and off with the walk's bob). An eye in the trunk sees past it.
-extern "C" int VR_AliasNearEye(const entity_t* e, const float matrix[16], const void* aliashdr)
+// is inside its bounds, so a gun pushed into the face blocks the view with its inside. In a headset and in flatscreen
+// play. `matrix` maps its vertices to the world (R_DrawAliasModel's, all of VR_AliasPreTransform's and
+// VR_AliasPostTransform's in it). crouchview: not your own body, never drawn from inside (the depth clamp only):
+// wherever a pose let the eye into the trunk, within the model's bounds, its inside filled the whole view (his note
+// 2026-12-12: flat play, crouched and looking straight up, on and off with the walk's bob). An eye in the trunk sees
+// past it. `eyes`: the places the pass draws from, two when it draws both eyes at once: inside for one is inside for
+// both (they share the draw).
+extern "C" int VR_AliasNearEye(const entity_t* e, const float matrix[16], const void* aliashdr, const float (*eyes)[3], int numeyes)
 {
     const int mode = static_cast<int>(vr_nearclip_held.value);
     if (mode <= 0 || (!VR_RenderingEye() && !flatplay::active()) || !VR_IsViewEntity(e))
@@ -740,18 +742,23 @@ extern "C" int VR_AliasNearEye(const entity_t* e, const float matrix[16], const 
     // The eye in the model's own space (the vertices' before their packing: scale and scale_origin), against its
     // bounds over every frame.
     const aliashdr_t* hdr    = static_cast<const aliashdr_t*>(aliashdr);
-    const glm::vec4   v      = glm::inverse(glm::make_mat4(matrix)) *
-                               glm::vec4{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2], 1.f};
+    const glm::mat4   toItem = glm::inverse(glm::make_mat4(matrix));
     constexpr float   margin = 0.25f; // model units: an eye just outside a face
-    for (int i = 0; i < 3; ++i)
+    for (int eye = 0; eye < numeyes; ++eye)
     {
-        const float p = v[i] * hdr->scale[i] + hdr->scale_origin[i];
-        if (p < e->model->mins[i] - margin || p > e->model->maxs[i] + margin)
+        const glm::vec4 v      = toItem * glm::vec4{eyes[eye][0], eyes[eye][1], eyes[eye][2], 1.f};
+        bool            inside = true;
+        for (int i = 0; i < 3; ++i)
         {
-            return 1;
+            const float p = v[i] * hdr->scale[i] + hdr->scale_origin[i];
+            inside        = inside && p >= e->model->mins[i] - margin && p <= e->model->maxs[i] + margin;
+        }
+        if (inside)
+        {
+            return 3;
         }
     }
-    return 3;
+    return 1;
 }
 
 extern "C" void VR_AliasPreTransform(const entity_t* e, float matrix[16])

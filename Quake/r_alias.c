@@ -43,6 +43,9 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "glquake.h"
 #include "host.h"
 #include "q_gl.h"
+#include "vk/qvk.h"
+#include "qvk_programs.h"
+#include "r_passes.h"
 #include "vr/vr_retro.h"
 #include "vr/vr_tracy.h" // QVR: profiling scopes (compiled out of normal builds)
 #include "vr/vr_api_fs.h"
@@ -54,7 +57,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 extern cvar_t gl_overbright_models, gl_fullbrights, r_lerpmodels, r_lerpmove; //johnfitz
 extern cvar_t scr_fov, cl_gun_fovscale, cl_gun_x, cl_gun_y, cl_gun_z;
-extern cvar_t r_oit;
+extern cvar_t r_showtris; // QVR: was r_oit
 
 //up to 16 color translated skins
 gltexture_t *playertextures[MAX_SCOREBOARD]; //johnfitz -- changed to an array of pointers
@@ -66,19 +69,9 @@ typedef enum { ALIAS_STANDARD, ALIAS_SHOWTRIS, ALIAS_SHOWSKEL, ALIAS_DEPTH, ALIA
 extern vec3_t	lightcolor; //johnfitz -- replaces "float shadelight" for lit support
 
 static float	entalpha; //johnfitz
-// QVR BEGIN: the depth, outline and clip passes' state (aliasdepth, aliasxray, aliasclipon)
+// QVR BEGIN: the depth and outline passes' state (aliasdepth, aliasxray)
 static qboolean	aliasdepth; // QVR: drawing the shadow maps' casters (R_DrawAliasModelsDepth)
 static qboolean	aliasxray; // QVR: drawing models' outlines through walls (R_DrawAliasModels_Xray)
-// QVR (questopt5-8): GL_CLIP_DISTANCE1 (the teleporter's half, the shadow clip) on; left on between R_DrawAliasModels'
-// batches (aliasclipkeep: nothing else is drawn between them), off after its last (r_perf_off 64: off after each batch).
-static qboolean	aliasclipon; // seat-shared: the GL context's state
-static qboolean	aliasclipkeep; // seat-shared: within R_DrawAliasModels
-static void R_AliasClipOff (void)
-{
-	if (aliasclipon)
-		glDisable (GL_CLIP_DISTANCE1);
-	aliasclipon = false;
-}
 static int		aliasnear; // QVR: the batch's VR_AliasNearEye flags (1 depth clamp, 2 both sides)
 // QVR (drawcalls): why the batch was drawn (vr_gl_passes' alias rows): 0 the list's end, else ALIASBREAK_* (the next
 // model's difference); R_Alias_CanAddToBatch's result
@@ -90,10 +83,6 @@ static int		aliasneeds; // QVR: the per-model features the batch's instances tur
 // QVR: a shadow map's casters drawn once into all the light's faces they reach (R_DrawAliasModelsDepthLayered): the
 // faces of the entity being added (bit f: face f, its viewport f), NULL one face at a time (R_DrawAliasModelsDepth)
 static const alias_caster_t *aliasfaces; // QVR: current layered caster
-
-#ifndef GL_DEPTH_CLAMP
-#define GL_DEPTH_CLAMP 0x864F
-#endif
 // QVR END
 
 //johnfitz -- struct for passing lerp information to drawing functions
@@ -111,18 +100,21 @@ typedef struct aliasinstance_s {
 	float		blend;
 	int32_t		padding;
 	vraliasinstance_t	vr; // QVR: Quake VR's (vr_api_render.h: VR_AliasInstance)
+	uint32_t	textures[8]; // QVR: what it samples (qvk_tex, in instances.glsl's order: R_AliasTextures), set at the draw
 	int32_t		motion[4]; // QVR: temporal AA's vertex slots (VR_TemporalAliasMotion; the shader's Motion)
 } aliasinstance_t;
+// QVR: the shader's InstanceData
+_Static_assert (sizeof (aliasinstance_t) == sizeof (qvk_data_alias_InstanceBuffer) && offsetof (aliasinstance_t, vr) == offsetof (qvk_data_alias_InstanceBuffer, LightDir)
+	&& offsetof (aliasinstance_t, textures) == offsetof (qvk_data_alias_InstanceBuffer, Textures), "alias/instances.glsl");
 
 struct ibuf_s {
 	qboolean	posed; // QVR: first model's pose classification for batch joins
 	int			count;
 	entity_t	*ent;
 
-	struct {
-		float	matviewproj[16];
-		vec3_t	eyepos;
+	struct { // the head of the shader's InstanceBuffer (alias/instances.glsl)
 		float	dlightsflat; // QVR (C5h): the shader's BatchDlightsFlat: 1 the batch's dynamic lights added flat on the CPU (your body, vr_gl_alias_body 2)
+		float	_flatpad[3];
 		vec4_t	fog;
 		float	dither;
 		// QVR BEGIN: the shader's flat FOV numbers; the mesh pools' base vertex and bases (questopt5-12)
@@ -498,6 +490,7 @@ static void R_AliasLightFinish (entity_t *e)
 	VectorMA (lightcolor, gl_overbright_models.value ? 0.5f : 1.f, flatdyn, lightcolor); // QVR (C5f): (the vertex shader doubles overbright models' light)
 }
 
+#include "vr/iw/r_alias_forms.c" // QVR: whose pass a list draws into, the models' forms and settings, the shadow clip
 /*
 =================
 R_AliasLightFinishBody -- QVR (C5f, QUEST_OPTIMISATIONS.md 6zq)
@@ -511,7 +504,7 @@ per-pixel finish runs last, so what it hands on (the bare hands take your body's
 static void R_AliasLightFinishBody (entity_t *e)
 {
 	vec3_t base, flat;
-	aliasbodyflat = VR_ModelDlightsPerPixel () && GL_AliasFormAvailable (ALIASFORM_SKIN) && VR_AliasBodyFlat (e);
+	aliasbodyflat = VR_ModelDlightsPerPixel () && R_AliasFormsOn () && VR_AliasBodyFlat (e);
 	if (!aliasbodyflat)
 	{
 		R_AliasLightFinish (e);
@@ -572,20 +565,22 @@ int R_AliasShaderMode (void)
 	// QVR END
 }
 
+// QVR BEGIN: the draws moved out; the flush timed
 /*
 =================
 R_FlushAliasInstances
 =================
 */
-#include "vr/iw/r_alias_meshpool.c" // QVR: questopt5-12: the alias mesh pools' draws (base vertex, attributes; R_AliasDrawSurf, R_AliasMeshBase, R_AliasMeshAttribs) (moved out as it was)
+#include "vr/iw/r_alias_meshpool.c" // QVR: questopt5-12: the alias mesh pools' draws (R_AliasMesh, R_AliasPoses, R_AliasDrawSurf)
 
 static void R_FlushAliasInstancesNow (qboolean showtris);
+// QVR END
 void R_FlushAliasInstances (qboolean showtris)
 {
 	// QVR BEGIN: the flush timed (vr_profile_detail 3), Tracy
 	if (!ibuf.count) // QVR: skip empty batches before profiling
 		return;
-	VR_AliasRowsHash (ibuf.inst, (int) (ibuf.count * sizeof (ibuf.inst[0])), ibuf.count, aliasnear | aliasneeds << 4, ibuf.posed ? aliasinstents : NULL, aliasdepth);
+	VR_AliasRowsHash (ibuf.inst, (int) sizeof (ibuf.inst[0]), (int) offsetof (aliasinstance_t, textures), (int) sizeof (ibuf.inst[0].textures), ibuf.count, aliasnear | aliasneeds << 4, ibuf.posed ? aliasinstents : NULL, aliasdepth);
 	if (vr_profile_render) // QVR: (vr_profile_detail 3)
 	{
 		VR_ProfileBegin ("alias flush");
@@ -599,52 +594,48 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 {
 	VR_TRACY_SCOPE ("alias flush"); // QVR: the batch's upload and draw (profiling builds)
 	// QVR END
-	qmodel_t* model;
-	aliashdr_t* mainhdr, *hdr;
-	qboolean	alphatest, translucent, oit;
+	qmodel_t		*model;
+	aliashdr_t		*mainhdr, *hdr;
+	const r_view_t	*v;
+	aliasdraw_t		a;
+	qvk_state		depth; // QVR: its depth alone
+	qvk_state		shaded;
+	uint32_t		settings;
+	qboolean		alphatest, translucent, oit;
 	// QVR BEGIN: layered shadow casters; depth-only casters; the instances drawn
-	qboolean	a2c; // QVR
-	qboolean	layered; // QVR: into all their faces at once (aliasfaces)
-	qboolean	depthonly, notex; // QVR: a caster without a fragment shader; and so no textures bound for it
-	int			drawcount; // QVR: instances drawn (layered: an instance once per face)
-	int			i, f; // QVR
+	qboolean		layered; // QVR: into all their faces at once (aliasfaces)
+	qboolean		depthonly; // QVR: a caster without a fragment shader; and so no textures for it
+	int				drawcount; // QVR: instances drawn (layered: an instance once per face)
+	int				i, f; // QVR
 	// QVR END
-	int			totalverts;
-	int			poseverttype;
-	int			skinnum, anim, mode;
-	unsigned	state, opaque_state, transparent_state;
-	GLuint		buf;
-	GLbyte* ofs;
-	size_t		ibuf_size;
-	GLuint		buffers[2];
-	GLintptr	offsets[2];
-	GLsizeiptr	sizes[2];
-	// QVR BEGIN: the normal map; the gloves' paint; the IK bones; the mesh pools
-	gltexture_t* textures[4];	// QVR: and the normal map
-	gltexture_t* glovepaint[3];	// QVR: a glove's painted leather (vr_glove_paint), painted nails' mask (vr_nails)
-	const float	*vrbones;	// QVR: bone matrices of an IK-posed body
-	int			numvrbones;	// QVR
-	GLuint		vrbonebuf;	// QVR
-	GLbyte		*vrboneofs;	// QVR
-	GLuint		shadeprog;	// QVR: the shading program (glprogs.alias, or its opaque form without discard)
-	qboolean	dlightsflat;	// QVR (C5h): the batch's dynamic lights added flat on the CPU (BatchDlightsFlat)
-	int			formid;		// QVR: the program's form for vr_gl_passes (1 full, 2 opaque, 3 plain, 4 gore, 5 skin, 7 lean; ALIASVAR_* << 3)
-	int			draws0;		// QVR: the draw count before the batch (vr_gl_passes)
-	int			lrzflags;	// QVR: VR_LRZ_* states drawn with (vr_gl_passes; qlrz2)
-	int			dbglrz, probeafter; // QVR: vr_debug_alias_lrz's bits; the LRZ probe after this batch (questperf2)
-	intptr_t	meshbase;	// QVR (questopt5-12): its first vertex's offset in its pool when drawn by base vertex (0: not)
-	GLsizeiptr	poolbind;	// QVR (questopt5-12): its poses read through its whole pool bound, the pool's size (0: its own range)
-	qboolean	texmeasure;	// QVR (questopt5-13, r_perf_off 4194304): no texture bound (aliastexmeasureview)
+	int				poseverttype;
+	int				anim, mode;
+	// QVR BEGIN: the IK bones; the traces
+	const float		*vrbones;	// QVR: bone matrices of an IK-posed body
+	int				numvrbones;	// QVR
+	qboolean		dlightsflat;	// QVR (C5h): the batch's dynamic lights added flat on the CPU (BatchDlightsFlat)
+	int				formid;		// QVR: the program's form for vr_gl_passes (1 full, 2 opaque, 3 plain, 4 gore, 5 skin, 7 lean; ALIASVAR_* << 3)
+	int				draws0;		// QVR: the draw count before the batch (vr_gl_passes)
+	int				lrzflags;	// QVR: VR_LRZ_* states drawn with (vr_gl_passes; qlrz2)
+	int				dbglrz, probeafter; // QVR: vr_debug_alias_lrz's bits; the LRZ probe after this batch (questperf2)
 	// QVR END
 
+	// QVR BEGIN: the pass that is open
+	a.c = R_OpenPass (&v);
+	if (!a.c) // QVR: nowhere to draw
+	{
+		ibuf.count = 0;
+		return;
+	}
+	// QVR END
 	draws0 = vr_profcounts.drawcalls; // QVR: vr_gl_passes' alias batches
 	lrzflags = 0; // QVR
 
-	model = ibuf.ent->model;
+	model = ibuf.ent->model; // QVR: its label at the draws
 	mainhdr = (aliashdr_t*)Mod_Extradata (model);
 
 	// QVR BEGIN: layered shadow casters: a draw per instance and face it reaches (the faces in aliasinstfaces)
-	layered = aliasdepth && aliasfaces && glprogs.alias_depth_layered[mainhdr->poseverttype];
+	layered = aliasdepth && aliasfaces;
 	drawcount = ibuf.count;
 	if (layered)
 	{
@@ -663,7 +654,7 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 	anim = (int)(cl.time * 10) & 3;
 
 	// QVR BEGIN: questperf2's bisect of the opaque pass's batches (vr_debug_alias_first/_count/_probe_at, vr_debug_alias_lrz)
-	dbglrz = 0; // QVR: questperf2's bisect of the opaque pass's batches (vr_debug_alias_first/_count/_probe_at, vr_debug_alias_lrz)
+	dbglrz = 0;
 	probeafter = 0;
 	if (r_alias_opaque_pass && !aliasdepth && !aliasxray && !showtris && ENTALPHA_OPAQUE (ibuf.ent->alpha))
 	{
@@ -685,20 +676,16 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 	}
 	// QVR END
 
-	GL_BeginGroup (model->name);
 	if (vr_profile_render == 2) // QVR (questopt5-8, vr_profile_detail 4): the batch's steps (R_FLUSH_STEP)
 		VR_ProfileBegin ("flush setup");
 	poseverttype = mainhdr->poseverttype;
 
 	alphatest = model->flags & MF_HOLEY ? 1 : 0;
 	translucent = !aliasxray && !ENTALPHA_OPAQUE (ibuf.ent->alpha); // QVR: (an outline through walls is its own blend)
-	oit = translucent && R_GetEffectiveAlphaMode () == ALPHAMODE_OIT;
-	// QVR BEGIN: the OIT targets cleared at their first draw; the shader's mode; the depth-only and opaque forms
-	if (oit) // QVR: the OIT targets cleared at their first draw
-		R_PrepareOITDraw (1);
+	oit = translucent && aliasoitpass;
+	// QVR BEGIN: the shader's mode; the depth-only and opaque forms
 	mode = R_AliasShaderMode ();
 	depthonly = aliasdepth && !alphatest && !translucent; // QVR: a shadow map's opaque casters: no fragment shader (holey skins keep theirs)
-	shadeprog = GL_AliasProgram (oit, mode, alphatest, poseverttype); // QVR: made when first asked for under ES (GL_ShadersLazyStart)
 	// QVR (C5h, QUEST_OPTIMISATIONS.md 6zs): your body under vr_gl_alias_body 2 (qtune: and the gore, vr_gl_alias_flat): its dynamic
 	// lights added flat on the CPU, drawn by the form it would take anyway with the shader's loop over them skipped for the
 	// batch (BatchDlightsFlat), compiled out in the plain, gore and skin forms' flat variant (ALIASVAR_FLAT). Its own
@@ -711,8 +698,13 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 		for (i = 0; i < ibuf.count; i++)
 			if (aliasinstflat[i])
 				VectorCopy (aliasinstperpixel[i], ibuf.inst[i].lightcolor);
+
+	memset (&shaded, 0, sizeof (shaded));
+	shaded.program = QVK_ALIAS_AT (oit, mode, alphatest, poseverttype);
+	shaded.planes = 2; // QVR: each instance keeps its half of the teleporter
+	settings = R_AliasSettings ();
 	formid = 1;
-	if (!translucent && !alphatest && !aliasdepth && !aliasxray && !showtris && GL_AliasFormAvailable (ALIASFORM_OPAQUE) && VR_AliasOpaqueForm (ibuf.ent)
+	if (!translucent && !alphatest && !aliasdepth && !aliasxray && !showtris && VR_AliasOpaqueForm (ibuf.ent)
 		&& !(r_perf_mask & 128)) // QVR (questopt5-8, r_perf_off 128: the forms off, every batch the full program: the programs' switches' CPU cost)
 	// QVR END
 	{
@@ -720,124 +712,109 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 		// qtune: the forms' variant: no fullbright read when none of the batch's skins has fullbrights (each pixel read
 		// the 1x1 black texture: -1.05 ms of the Quest 3's posed head, C5h), no lights' loop when they are all added flat
 		int variant = dlightsflat ? ALIASVAR_FLAT : 0;
+		qboolean fb = false;
 		if (gl_fullbrights.value && !r_lightmap_cheatsafe)
-		{
-			qboolean fb = false;
-			for (hdr = VR_AliasSurfaceFirst (ibuf.ent, mainhdr); hdr && !fb; hdr = VR_AliasSurfaceNext (ibuf.ent, mainhdr, hdr))
-			{
-				skinnum = ibuf.ent->skinnum;
-				if ((skinnum >= hdr->numskins) || (skinnum < 0)) skinnum = 0;
-				fb = hdr->fbtextures[skinnum][anim] != NULL;
-			}
-			variant |= fb ? 0 : ALIASVAR_NOFB;
-		}
-		else
-			variant |= ALIASVAR_NOFB;
-		formid = 2;
-		if (VR_GLESForm (VR_GLES_FORM_GLSL)) // (the PC's plain forms, vr_gl_pc_forms 1, only where one fits: no bare opaque form)
-			shadeprog = GL_AliasFormProgram (ALIASFORM_OPAQUE, mode, poseverttype); // QVR: no discard: hidden pixels rejected before shading on a tiler (vr_gl_alias_opaque)
-		else
-			formid = 1;
-		if (GL_AliasFormAvailable (ALIASFORM_LEAN) && VR_AliasLeanUse (ibuf.ent, aliasneeds))
-		{
-			variant &= GL_AliasFormVariants (); // QVR (questspikes3): the world's models' lean form (vr_models_lean)
-			shadeprog = GL_AliasFormProgramV (ALIASFORM_LEAN, variant | VR_AliasLeanVertexLight (), mode, poseverttype);
-			formid = 7 | (variant << 3);
-		}
-		else if (GL_AliasFormAvailable (ALIASFORM_PLAIN) && VR_AliasPlainUse (aliasneeds))
-			formid = 3; // QVR: ... nor the features none of its instances has (vr_gl_alias_plain)
-		else if (GL_AliasFormAvailable (ALIASFORM_GORE) && VR_AliasGoreUse (aliasneeds))
-			formid = 4; // QVR: ... or all but the wounds and dents (vr_gl_alias_gore)
-		else if (GL_AliasFormAvailable (ALIASFORM_SKIN) && VR_AliasSkinUse (aliasneeds))
-			formid = 5; // QVR: ... or all but those and the skin tone (vr_gl_alias_skin)
-		if (formid >= 3 && formid <= 5)
-		{
-			variant &= GL_AliasFormVariants ();
-			shadeprog = GL_AliasFormProgramV (formid == 3 ? ALIASFORM_PLAIN : formid == 4 ? ALIASFORM_GORE : ALIASFORM_SKIN, variant, mode, poseverttype);
-			formid |= variant << 3;
-		}
+			for (i = 0; i < ibuf.count && !fb; i++)
+				if (!i || aliasinstents[i]->skinnum != aliasinstents[i - 1]->skinnum)
+					for (hdr = VR_AliasSurfaceFirst (ibuf.ent, mainhdr); hdr && !fb; hdr = VR_AliasSurfaceNext (ibuf.ent, mainhdr, hdr))
+					{
+						int skinnum = aliasinstents[i]->skinnum;
+						if ((skinnum >= hdr->numskins) || (skinnum < 0)) skinnum = 0;
+						fb = hdr->fbtextures[skinnum][anim] != NULL;
+					}
+		variant |= fb ? 0 : ALIASVAR_NOFB;
+		shaded.program = R_AliasForm (ibuf.ent, mode, poseverttype, variant, &settings, &formid);
+		if ((dbglrz & 128) && R_AliasFormsOn ()) // QVR (questspikes6, vr_debug_armour 128): its pixels the skin times the vertex light
+			shaded.program = QVK_ALIAS_MIN_AT (mode, poseverttype);
 	}
-	if ((dbglrz & 128) && formid >= 2 && GL_AliasMinProgram (mode, poseverttype)) // QVR (questspikes6, vr_debug_armour 128): its pixels the skin times the vertex light
-		shadeprog = GL_AliasMinProgram (mode, poseverttype);
-	if (dbglrz & 4) // QVR (questperf2): shaded by the depth-only program
-		shadeprog = glprogs.alias_depth[poseverttype];
-	if (depthonly)
-		GL_UseProgram (layered ? glprogs.alias_depth_layered[poseverttype] : glprogs.alias_depth[poseverttype]);
+	// QVR: the opaque ones write their motion vectors (vr/vr_temporal.cpp); without them their code is compiled out
+	if (!translucent && !aliasdepth && !aliasxray && !(dbglrz & (4 | 32)) && v && v->motion.id && v->set.block[QVK_VB_TEMPORAL].size)
+		shaded.flags |= QVK_MOTION;
 	else
-		GL_UseProgram (shadeprog);
+		settings |= QVK_SET_NO_MOTION;
 	if (!aliasdepth && !aliasxray && !showtris && !translucent) // QVR (questopt5-8): its next frame's place (R_AliasSortByProgram)
-		model->vrdrawprog = shadeprog;
-	notex = depthonly && aliasdepthshare; // QVR: none of the fragment shader's textures bound (vr_shadow_setup_share)
-	texmeasure = (r_perf_mask & 4194304) && aliastexmeasureview == r_framecount; // QVR (questopt5-13: a measure)
-	if (!notex)
-		aliastexmeasureview = r_framecount;
-	if (layered) // QVR: the faces' view-projections and the draws (holey skins are drawn a face at a time: vr_lighting.cpp)
-	{
-		GLuint		facebuf;
-		GLbyte		*faceofs;
-		GLsizeiptr	facesize = (GLsizeiptr)(sizeof (aliasfacebuf.viewproj) + sizeof (aliasfacebuf.draws[0]) * drawcount);
-		GL_Upload (GL_SHADER_STORAGE_BUFFER, &aliasfacebuf, facesize, &facebuf, &faceofs);
-		GL_BindBufferRange (GL_SHADER_STORAGE_BUFFER, 7, facebuf, (GLintptr)faceofs, facesize);
-	}
+		model->vrdrawprog = ((uint32_t) shaded.program * 31 + settings) * 2654435761u >> 24;
 
-	if (!(dbglrz & 2)) // QVR (questperf2)
-	{
-	if (!aliasclipon) // QVR (questopt5-8: kept on through R_DrawAliasModels' batches)
-		glEnable (GL_CLIP_DISTANCE1); // QVR: each instance keeps its half of the teleporter
-	aliasclipon = true;
-	VR_AliasShadowClip (); // QVR: clipped virtual-light shadow, or a disabled plane
-		// QVR END
-	}
-	else
-		R_AliasClipOff (); // QVR
-
-	if (poseverttype == PV_IQM)
-		state = GLS_CULL_BACK | GLS_ATTRIBS (5);
-	else
-		state = GLS_CULL_BACK | GLS_ATTRIBS (1);
-	// QVR BEGIN: mirroring flips the winding; two-sided leather; qlrz2's trace
 	if (VR_AliasMirrored (ibuf.ent)) // QVR: mirroring flips the winding
-		state = (state & ~GLS_MASK_CULL) | GLS_CULL_FRONT;
+		shaded.cull = QVK_CULL_FRONT;
 	if (VR_AliasTwoSided (ibuf.ent)) // QVR: the joints' leather, a sheet: its lap where the plates' rows cross seen from behind
-		state = (state & ~GLS_MASK_CULL) | GLS_CULL_NONE;
+		shaded.cull = QVK_CULL_NONE;
 	if (aliasnear & 2) // QVR: an eye inside a held item: its inside blocks the view (vr_nearclip_held 2)
-		state = (state & ~GLS_MASK_CULL) | GLS_CULL_NONE;
-	if ((aliasnear & 1) && VR_GLDepthClamp ()) // QVR: a held item nearer than the near plane is drawn at it, not cut (vr_nearclip_held)
-		glEnable (GL_DEPTH_CLAMP);
+		shaded.cull = QVK_CULL_NONE;
+	if (aliasnear & 1) // QVR: a held item nearer than the near plane is drawn at it, not cut (vr_nearclip_held)
+		shaded.flags |= QVK_DEPTH_CLAMP;
 	if (vr_glpass_trace) // QVR (qlrz2)
-		lrzflags |= ((aliasnear & 1) ? VR_LRZ_CLAMP : 0) | ((state & GLS_MASK_CULL) == GLS_CULL_NONE ? VR_LRZ_TWOSIDED : 0)
+		lrzflags |= ((aliasnear & 1) ? VR_LRZ_CLAMP : 0) | (shaded.cull == QVK_CULL_NONE ? VR_LRZ_TWOSIDED : 0)
 			| (!depthonly && (formid == 1 || alphatest) ? VR_LRZ_DISCARD : 0);
-	// QVR END
 
-	opaque_state = (state | GLS_BLEND_OPAQUE) & ~(GLS_BLEND_ALPHA_OIT | GLS_NO_ZWRITE);
-	transparent_state = (state | GLS_BLEND_ALPHA) & ~(GLS_BLEND_OPAQUE | GLS_CULL_BACK);
+	depth = shaded;
+	depth.program = QVK_ALIAS_DEPTH_AT (poseverttype);
+	depth.z = QVK_Z_WRITE;
+	depth.flags = (shaded.flags & QVK_DEPTH_CLAMP) | QVK_NO_COLOR;
 
+	shaded.z = QVK_Z_WRITE;
 	if (translucent)
 	{
-		GL_SetState ((state | GLS_BLEND_ALPHA_OIT | GLS_NO_ZWRITE) & ~GLS_CULL_BACK);
+		shaded.blend = oit ? QVK_BLEND_OIT : QVK_BLEND_ALPHA;
+		shaded.z = QVK_Z_TEST;
 	}
+	if (aliasxray) // QVR: an outline through walls (R_DrawAliasModels_Xray): added onto the scene's colour (not its alpha),
+	{			   // only where something stands in front of it, writing no depth
+		shaded.blend = QVK_BLEND_ADD;
+		shaded.z = QVK_Z_BEHIND;
+		shaded.flags |= QVK_ONLY_RGB;
+	}
+	if (showtris)
+	{
+		shaded.flags |= QVK_WIRE;
+		shaded.offset = -3;
+	}
+	if (aliasdepth) // QVR: a shadow map's caster
+	{
+		if (aliasshadowclipped)
+			shaded.planes |= 1, depth.planes |= 1;
+		shaded.flags |= QVK_NO_COLOR;
+		if (layered)
+			depth.program = QVK_ALIAS_DEPTH_LAYERED_AT (poseverttype);
+		if (depthonly)
+			shaded = depth, settings = QVK_SET_NO_MOTION;
+	}
+	if (alphatest && !translucent && !aliasxray && !aliasdepth && v && v->samples > 1 && VR_AlphaToCoverage ()) // QVR: holey skins' edges by alpha to coverage (vr_alpha_coverage, MSAA)
+		shaded.flags |= QVK_COVERAGE;
+	if (dbglrz & 4) // QVR (questperf2): shaded by the depth-only program
+		shaded.program = depth.program;
+	if (dbglrz & 2) // QVR (questperf2)
+		shaded.planes = depth.planes = 0;
+	// QVR END
 
-	memcpy (ibuf.global.matviewproj, r_matviewproj, sizeof (r_matviewproj));
-	memcpy (ibuf.global.eyepos, r_refdef.vieworg, sizeof (r_refdef.vieworg));
+	memset (&a.d, 0, sizeof (a.d));
+	for (i = 0; i < ALIASBIND_COUNT; i++)
+		a.binds[i] = (qvk_bind) {.slot = aliasslots[i]};
+	a.d.state = &a.state;
+	a.d.block = a.clip;
+	a.d.blocksize = sizeof (a.clip);
+	a.d.storage = a.binds;
+	a.d.numstorage = ALIASBIND_COUNT - !layered; // (ALIASBIND_FACES, the last: the layered program's alone)
+	a.d.zrange = aliaszrange;
+	a.d.instances = (uint32_t) drawcount;
+	memset (a.clip, 0, sizeof (a.clip));
+	a.clip[3] = 1.f;
+	if (aliasdepth && aliasshadowclipped) // QVR: clipped virtual-light shadow
+		memcpy (a.clip, aliasshadowclip, sizeof (a.clip));
+
+	memset (&ibuf.global, 0, sizeof (ibuf.global));
 	VR_FlatModelFovNumbers (ibuf.global.flatfov, aliasdepth); // QVR: flatscreen play's model FOV (never a shadow map's)
-	memcpy (ibuf.global.fog, r_framedata.fogdata, 3 * sizeof (float));
-	ibuf.global.fog[3] =
-		gl_overbright_models.value ?
-		-fabs (r_framedata.fogdata[3]) :
-		fabs (r_framedata.fogdata[3])
-		;
+	if (!showtris) // (their view has no fog: R_ShowTris)
+		memcpy (ibuf.global.fog, r_framedata.fogdata, sizeof (ibuf.global.fog));
+	ibuf.global.fog[3] = gl_overbright_models.value ? -fabs (ibuf.global.fog[3]) : fabs (ibuf.global.fog[3]);
 	if (aliasxray) // QVR: an outline through walls fades into black fog, not into the fog's colour (it is added on)
 		ibuf.global.fog[0] = ibuf.global.fog[1] = ibuf.global.fog[2] = 0.f;
 	ibuf.global.dither = r_framedata.screendither;
 	// QVR BEGIN: C5h: flat lights; the mesh pools' base vertex and bound pool; the IK bones
 	ibuf.global.dlightsflat = dlightsflat ? 1.f : 0.f; // QVR (C5h)
-	meshbase = R_AliasMeshBase (model, mainhdr, poseverttype); // QVR (questopt5-12): drawn by base vertex in its pool
-	ibuf.global.basevertex = aliasbasevertex;
-	// QVR (questopt5-12): the poses read through the whole pool bound (the same binding for every batch in it), from
-	// their first element (r_perf_off 2097152: its own range bound, as before)
-	poolbind = poseverttype != PV_IQM && !(r_perf_mask & 2097152) ? GLMesh_PoolBindSize (model) : 0;
-	ibuf.global.posebase = poolbind ? (unsigned) (mainhdr->vbovertofs / (intptr_t) sizeof (meshxyz_t)) : 0;
-	ibuf.global.fracbase = poolbind && poseverttype == PV_QUAKE1 ? (unsigned) (mainhdr->vbofracofs / (intptr_t) sizeof (unsigned)) : 0;
+	R_AliasMesh (model, mainhdr, poseverttype, &a); // QVR (questopt5-12): drawn by base vertex in its pool
+	depth.vertex = shaded.vertex = a.state.vertex;
+	ibuf.global.basevertex = a.d.base;
 
 	R_FLUSH_STEP ("flush upload bind"); // QVR
 	numvrbones = poseverttype == PV_IQM ? (aliasdepth ? VR_AliasShadowBonePoses (ibuf.ent, &vrbones) : VR_AliasBonePoses (ibuf.ent, &vrbones)) : 0; // QVR: the shadow maps' with your head
@@ -865,272 +842,66 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 		vrbones = (const float *) aliasbatchbones;
 		numvrbones *= ibuf.count;
 	}
-	// QVR END
-	ibuf_size = sizeof (ibuf.global) + sizeof (ibuf.inst[0]) * ibuf.count;
-	GL_Upload (GL_SHADER_STORAGE_BUFFER, &ibuf.global, ibuf_size, &buf, &ofs);
-	// QVR BEGIN: profile (a model drawn into a view: layered, once per face)
+	if (numvrbones) // QVR: the entity's own bone matrices instead of the model's poses
+		a.binds[ALIASBIND_POSES].r = qvk_upload (vrbones, (uint32_t) (sizeof (bonepose_t) * numvrbones));
+	else if (poseverttype == PV_IQM)
+		a.binds[ALIASBIND_POSES].r = (qvk_range) {model->meshvbo, (uint32_t) mainhdr->vboposeofs, (uint32_t) (sizeof (bonepose_t) * mainhdr->numbones * mainhdr->numposes)};
+	else
+		R_AliasPoses (model, mainhdr, poseverttype, &a, &ibuf.global.posebase, &ibuf.global.fracbase);
+	VR_AnimSmoothBuffers (ibuf.ent, 0, &a.binds[ALIASBIND_REST].r, &a.binds[ALIASBIND_SWINGS].r); // QVR: r_lerpmodels 3's swings (the model's rig: its rest pose, the instances' bones)
+	a.binds[ALIASBIND_DENTS].r = VR_DentRows (); // QVR: the flesh dents (Dents: vr/vr_dents.cpp)
+	a.binds[ALIASBIND_BARRELS].r = VR_BarrelMaskWords (); // QVR: hot barrels' masks (BarrelMasks: vr/vr_barrelmask.cpp)
+	a.binds[ALIASBIND_HUM].r = VR_HumlookWords (); // QVR: the armed humanoids' recolour masks (HumMasks: vr/vr_humlook.cpp)
+	if (layered) // QVR: the faces' view-projections and the draws (holey skins are drawn a face at a time: vr_lighting.cpp)
+		a.binds[ALIASBIND_FACES].r = qvk_upload (&aliasfacebuf, (uint32_t) (sizeof (aliasfacebuf.viewproj) + sizeof (aliasfacebuf.draws[0]) * drawcount));
 	vr_profcounts.aliasdrawn += drawcount; // QVR: profile (a model drawn into a view: layered, once per face)
 
-	if (numvrbones) // QVR
-		GL_Upload (GL_SHADER_STORAGE_BUFFER, vrbones, sizeof (bonepose_t) * numvrbones, &vrbonebuf, &vrboneofs);
-	// QVR END
-
-	for (hdr = mainhdr, totalverts = 0; hdr; hdr = Mod_NextSurface (hdr))
-		totalverts += hdr->numverts_vbo;
-
-	buffers[0] = buf;
-	offsets[0] = (GLintptr)ofs;
-	sizes[0] = ibuf_size;
-	switch (poseverttype)
-	{
-	case PV_IQM:
-		// QVR BEGIN: the entity's own bone matrices instead of the model's poses
-		if (numvrbones) // QVR: the entity's own bone matrices instead of the model's poses
-		{
-			buffers[1] = vrbonebuf; offsets[1] = (GLintptr)vrboneofs; sizes[1] = sizeof (bonepose_t) * numvrbones; // QVR
-			break; // QVR
-		} // QVR
-		// QVR END
-		buffers[1] = model->meshvbo; offsets[1] = mainhdr->vboposeofs; sizes[1] = sizeof (bonepose_t) * mainhdr->numbones * mainhdr->numposes;
-		break;
-	case PV_MD3:
-		buffers[1] = model->meshvbo; offsets[1] = mainhdr->vbovertofs; sizes[1] = sizeof (md3pose_t) * totalverts * mainhdr->numposes;
-		break;
-	case PV_QUAKE1:
-		buffers[1] = model->meshvbo; offsets[1] = mainhdr->vbovertofs; sizes[1] = sizeof (meshxyz_t) * totalverts * mainhdr->numposes;
-		break;
-	default:
-		if (vr_profile_render == 2) // QVR
-			VR_ProfileEnd ();
-		return;
-	}
-
-	GL_BindBuffer (GL_ARRAY_BUFFER, model->meshvbo);
-	GL_BindBuffer (GL_ELEMENT_ARRAY_BUFFER, model->meshindexesvbo);
-	// QVR BEGIN: the whole pool, each binding by itself (GL_BindBufferRange keeps one that holds it)
-	if (poolbind) // QVR (questopt5-12): the whole pool, each binding by itself (GL_BindBufferRange keeps one that holds it)
-	{
-		GL_BindBufferRange (GL_SHADER_STORAGE_BUFFER, 1, buffers[0], offsets[0], sizes[0]);
-		GL_BindBufferRange (GL_SHADER_STORAGE_BUFFER, 2, model->meshvbo, 0, poolbind);
-		if (poseverttype == PV_QUAKE1)
-			GL_BindBufferRange (GL_SHADER_STORAGE_BUFFER, 11, model->meshvbo, 0, poolbind);
-	}
-	else
-	{
-	// QVR END
-	GL_BindBuffersRange (GL_SHADER_STORAGE_BUFFER, 1, 2, buffers, offsets, sizes);
-	// QVR BEGIN: the dequantised offsets (PoseFrac: vr/vr_mdldequant.cpp); r_lerpmodels 3's swings
-	if (poseverttype == PV_QUAKE1) // QVR: the dequantised offsets (PoseFrac: vr/vr_mdldequant.cpp)
-		GL_BindBufferRange (GL_SHADER_STORAGE_BUFFER, 11, model->meshvbo, mainhdr->vbofracofs, sizeof (unsigned) * totalverts * mainhdr->numposes);
-	}
-	VR_AnimSmoothBind (ibuf.ent, 0); // QVR: r_lerpmodels 3's swings (the model's rig: its rest pose, the instances' bones)
-	if (!(dbglrz & 8)) // QVR (questperf2)
-	// QVR END
-	{
-	VR_DentBind (); // QVR: the flesh dents (Dents: vr/vr_dents.cpp)
-	VR_BarrelMaskBind (); // QVR: hot barrels' masks (BarrelMasks: vr/vr_barrelmask.cpp)
-	VR_HumlookBind (); // QVR: the armed humanoids' recolour masks (HumMasks: vr/vr_humlook.cpp)
-	}
-	if (!notex && !(dbglrz & 8) && !texmeasure) // QVR: (the fragment shader's only)
-	{
-		// QVR BEGIN: the reflections' cube map (EnvCube) and the wound masks
-		GL_BindNative (GL_TEXTURE14, GL_TEXTURE_CUBE_MAP, VR_EnvCubeTexture ()); // QVR: the reflections' cube map (EnvCube)
-		GL_BindNative (GL_TEXTURE13, GL_TEXTURE_2D_ARRAY, VR_WoundTexture ()); // QVR: the wound masks (WoundMasks)
-		GL_BindNative (GL_TEXTURE15, GL_TEXTURE_2D_ARRAY, VR_WoundFineTexture ()); // QVR: your own finer ones (WoundMasksFine)
-		GL_BindNative (GL_TEXTURE10, GL_TEXTURE_2D_ARRAY, VR_WoundBloodTexture ()); // QVR: the blood on them not yours (WoundBloodFine)
-		// QVR END
-	}
-
-	R_AliasMeshAttribs (model, mainhdr, poseverttype, meshbase); // QVR (questopt5-12): a pool's kept, or its own
-
 	R_FLUSH_STEP ("flush draw"); // QVR
-	if (!translucent)
-		GL_SetState (opaque_state);
-	// QVR BEGIN: an outline through walls (R_DrawAliasModels_Xray); alpha to coverage
-	if (aliasxray) // QVR: an outline through walls (R_DrawAliasModels_Xray): added onto the scene's colour (not its alpha),
-	{			   // only where something stands in front of it, writing no depth
-		GL_SetState (state | GLS_BLEND_ALPHA | GLS_NO_ZWRITE);
-		glBlendFunc (GL_ONE, GL_ONE);
-		glColorMask (GL_TRUE, GL_TRUE, GL_TRUE, GL_FALSE);
-		glDepthFunc (gl_clipcontrol_able ? GL_LESS : GL_GREATER);
-	}
-	VR_TemporalMotionWrites (!translucent && !aliasdepth && !aliasxray && !(dbglrz & 32)); // QVR: the opaque ones write their motion vectors (vr/vr_temporal.cpp)
-	if (!translucent && !aliasdepth && !aliasxray && !alphatest && !showtris && !(dbglrz & 16) && VR_AliasDepthPrepass (ibuf.ent)) // QVR (mvalias: the multiview pass's too, its depth program's twin)
+	qvk_label_begin (a.c, model->name);
+	if (!translucent && !aliasdepth && !aliasxray && !alphatest && !showtris && !(dbglrz & 16) && VR_AliasDepthPrepass (ibuf.ent))
 	{ // QVR: your body's depth first (the world's models too): its opaque skins with no fragment shader, the same instances and
 	  // the same invariant gl_Position, so that the shading below runs once a pixel (it passes the depth equal, no writes)
-		VR_GPUZoneBegin ("body depth prepass");
 		lrzflags |= VR_LRZ_PREPASS; // QVR (qlrz2)
-		GL_UseProgram (glprogs.alias_depth[poseverttype]);
-		VR_AliasShadowClip (); // (its own program's plane, the same as the shading's)
-		glColorMask (GL_FALSE, GL_FALSE, GL_FALSE, GL_FALSE);
-		for (hdr = VR_AliasSurfaceFirst (ibuf.ent, mainhdr); hdr; hdr = VR_AliasSurfaceNext (ibuf.ent, mainhdr, hdr)) // QVR: a glove's shell first
-		{
-			skinnum = ibuf.ent->skinnum;
-			if ((skinnum >= hdr->numskins) || (skinnum < 0)) skinnum = 0;
-			if (!hdr->gltextures[skinnum][anim] || (hdr->gltextures[skinnum][anim]->flags & TEXPREF_ALPHAPIXELS))
-				continue;
-			R_AliasDrawSurf (hdr, drawcount);
-		}
-		glColorMask (GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
-		GL_UseProgram (shadeprog);
-		GL_SetState (opaque_state | GLS_NO_ZWRITE);
-		VR_GPUZoneEnd ();
+		qvk_constants (QVK_SET_NO_MOTION); // (the depth programs have one form)
+		a.state = depth;
+		R_AliasDrawSurfs (&a, mainhdr, ALIASSKINS_SOLID, !Mod_NextSurface (mainhdr), showtris, anim); // (one surface: the same copy of the instances)
+		shaded.z = QVK_Z_TEST;
 	}
 	if (translucent && !aliasdepth && !showtris && VR_AliasSolidGhost (ibuf.ent))
 	{ // QVR: a Ghost Hands hand as one solid translucent object: its nearest surface's depth first (colour off, back faces
 	  // culled), then the blend below passes the depth test on that surface only, so the fingers behind the palm and the
 	  // far side stay hidden
-		VR_GPUZoneBegin ("ghost depth prepass");
-		GL_UseProgram (glprogs.alias_depth[poseverttype]);
-		VR_AliasShadowClip ();
-		GL_SetState (opaque_state);
-		glColorMask (GL_FALSE, GL_FALSE, GL_FALSE, GL_FALSE);
-		for (hdr = VR_AliasSurfaceFirst (ibuf.ent, mainhdr); hdr; hdr = VR_AliasSurfaceNext (ibuf.ent, mainhdr, hdr))
-		{
-			skinnum = ibuf.ent->skinnum;
-			if ((skinnum >= hdr->numskins) || (skinnum < 0)) skinnum = 0;
-			if (!hdr->gltextures[skinnum][anim])
-				continue;
-			R_AliasDrawSurf (hdr, drawcount);
-		}
-		glColorMask (GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
-		GL_UseProgram (GL_AliasProgram (oit, mode, alphatest, poseverttype));
-		GL_SetState ((state | GLS_BLEND_ALPHA_OIT | GLS_NO_ZWRITE) & ~GLS_CULL_BACK);
-		VR_GPUZoneEnd ();
-	}
-	if (!notex && !(dbglrz & 8) && !texmeasure)
-		VR_RetroBind (QVR_RETRO_LUT_UNIT_ALIAS); // QVR: the palette's table for retro textures (vr/vr_retro.cpp)
-	a2c = alphatest && !translucent && !aliasxray && VR_AlphaToCoverage (); // QVR: holey skins' edges by alpha to coverage (vr_alpha_coverage, MSAA)
-	if (a2c)
-	{
-		glEnable (GL_SAMPLE_ALPHA_TO_COVERAGE);
-		glEnable (GL_SAMPLE_ALPHA_TO_ONE);
+		qvk_constants (QVK_SET_NO_MOTION); // (the depth programs have one form)
+		a.state = depth;
+		R_AliasDrawSurfs (&a, mainhdr, ALIASSKINS_ALL, !Mod_NextSurface (mainhdr), showtris, anim);
 	}
 	// QVR END
-
-	for (hdr = VR_AliasSurfaceFirst (ibuf.ent, mainhdr); hdr; hdr = VR_AliasSurfaceNext (ibuf.ent, mainhdr, hdr)) // QVR: a glove's shell first
+	// QVR BEGIN: the shading
+	qvk_constants (settings);
+	a.state = shaded;
+	R_AliasDrawSurfs (&a, mainhdr, translucent ? ALIASSKINS_ALL : ALIASSKINS_SOLID, !depthonly, showtris, anim);
+	if (dbglrz & 64) // QVR (questspikes5, vr_debug_armour 64): drawn again, every pixel failing the depth test: its geometry's cost again, unshaded
 	{
-		skinnum = ibuf.ent->skinnum;
-		if ((skinnum >= hdr->numskins) || (skinnum < 0)) skinnum = 0;
-		textures[0] = hdr->gltextures[skinnum][anim];
-		if (!textures[0]) continue;
-
-		if (!translucent && (textures[0]->flags & TEXPREF_ALPHAPIXELS))
-		{
-			continue;
-		}
-		// QVR BEGIN: no textures for a depth-only caster (no fragment shader to read them)
-		if (notex) // QVR: (no fragment shader to read them)
-		{
-			R_AliasDrawSurf (hdr, drawcount);
-			rs_aliaspasses += hdr->numtris * drawcount;
-			continue;
-		}
-		// QVR END
-		textures[1] = hdr->fbtextures[skinnum][anim];
-		if (hdr == mainhdr && ibuf.ent->colormap != vid.colormap && !gl_nocolors.value)
-			if (CL_IsPlayerEnt (ibuf.ent)) textures[0] = playertextures[ibuf.ent - cl_entities - 1];
-		if (!gl_fullbrights.value) textures[1] = blacktexture;
-		if (r_lightmap_cheatsafe) { textures[0] = greytexture; textures[1] = blacktexture; }
-		if (!textures[1]) textures[1] = blacktexture;
-		if (showtris) { textures[0] = blacktexture; textures[1] = whitetexture; }
-		if (aliasxray) { textures[0] = blacktexture; textures[1] = blacktexture; } // QVR: its glow only (the rest black: adds nothing)
-		textures[2] = TexMgr_NormalMap (showtris || aliasxray || r_lightmap_cheatsafe ? NULL : hdr->gltextures[skinnum][anim]); // QVR
-
-		// QVR BEGIN: a glove's painted leather (GloveTex, GloveHeightTex)
-		textures[3] = showtris || aliasxray || r_lightmap_cheatsafe ? blacktexture : VR_AliasSkinMask (ibuf.ent);
-		VR_AliasGlovePaint (ibuf.ent, glovepaint); // QVR: a glove's painted leather (GloveTex, GloveHeightTex)
-		if (!texmeasure) // QVR (questopt5-13)
-		{
-		GL_BindTextures (0, 3, textures); // QVR: normal map
-		GL_BindTextures (6, 1, &textures[3]); // QVR: skin mask, separate from retro LUT on unit 3
-		GL_BindTextures (7, 3, glovepaint); // (GloveTex, GloveHeightTex, NailTex)
-		}
-		if (vr_sightprobe) // QVR (sightmixed): the test's probe of the sights' images each view binds
-			VR_SightProbeBound (textures[0], textures[1]);
-		R_AliasDrawSurf (hdr, drawcount); // QVR: drawcount
-		rs_aliaspasses += hdr->numtris * drawcount;
-		if (dbglrz & 64) // QVR (questspikes5, vr_debug_armour 64): drawn again, every pixel failing the depth test: its geometry's cost again, unshaded
-		{
-			glDepthFunc (gl_clipcontrol_able ? GL_GREATER : GL_LESS);
-			R_AliasDrawSurf (hdr, drawcount);
-			glDepthFunc (gl_clipcontrol_able ? GL_GEQUAL : GL_LEQUAL);
-		}
-		// QVR END
+		a.state.z = QVK_Z_NEARER;
+		R_AliasDrawSurfs (&a, mainhdr, translucent ? ALIASSKINS_ALL : ALIASSKINS_SOLID, !depthonly, showtris, anim);
 	}
-
-	// QVR BEGIN: the scene's own state back (what GLS_BLEND_ALPHA and the depth test expect)
-	if (aliasxray) // QVR: the scene's own state back (what GLS_BLEND_ALPHA and the depth test expect)
-	{
-		glBlendFunc (GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-		glColorMask (GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
-		glDepthFunc (gl_clipcontrol_able ? GL_GEQUAL : GL_LEQUAL);
-	}
-
-	if (a2c) // QVR
-	{
-		glDisable (GL_SAMPLE_ALPHA_TO_COVERAGE);
-		glDisable (GL_SAMPLE_ALPHA_TO_ONE);
-	}
-
 	if (!translucent && !aliasxray) // QVR: (an outline through walls: the opaque skins' only)
-	// QVR END
 	{
-		GL_SetState (transparent_state);
-
-		for (hdr = VR_AliasSurfaceFirst (ibuf.ent, mainhdr); hdr; hdr = VR_AliasSurfaceNext (ibuf.ent, mainhdr, hdr)) // QVR: a glove's shell first
-		{
-			skinnum = ibuf.ent->skinnum;
-			if ((skinnum >= hdr->numskins) || (skinnum < 0)) skinnum = 0;
-			textures[0] = hdr->gltextures[skinnum][anim];
-			if (!textures[0]) continue;
-
-			if (!(textures[0]->flags & TEXPREF_ALPHAPIXELS))
-			// QVR BEGIN: temporal AA's motion writes (not blended into the motion target)
-			{
-				continue;
-			}
-			VR_TemporalMotionWrites (0); // QVR: (not blended into the motion target)
-			lrzflags |= (transparent_state & GLS_NO_ZWRITE) ? 0 : VR_LRZ_BLENDZ; // QVR (qlrz2): blended, writing depth
-			if (notex) // QVR: (no fragment shader to read them)
-			{
-				R_AliasDrawSurf (hdr, drawcount);
-				rs_aliaspasses += hdr->numtris * drawcount;
-			// QVR END
-				continue;
-			}
-
-			textures[1] = hdr->fbtextures[skinnum][anim];
-			if (hdr == mainhdr && ibuf.ent->colormap != vid.colormap && !gl_nocolors.value)
-				if (CL_IsPlayerEnt (ibuf.ent)) textures[0] = playertextures[ibuf.ent - cl_entities - 1];
-			if (!gl_fullbrights.value) textures[1] = blacktexture;
-			if (r_lightmap_cheatsafe) { textures[0] = greytexture; textures[1] = blacktexture; }
-			if (!textures[1]) textures[1] = blacktexture;
-			if (showtris) { textures[0] = blacktexture; textures[1] = whitetexture; }
-			// QVR BEGIN: a glove's painted leather (GloveTex, GloveHeightTex)
-			textures[2] = TexMgr_NormalMap (showtris || r_lightmap_cheatsafe ? NULL : hdr->gltextures[skinnum][anim]); // QVR
-
-			textures[3] = showtris || r_lightmap_cheatsafe ? blacktexture : VR_AliasSkinMask (ibuf.ent);
-			VR_AliasGlovePaint (ibuf.ent, glovepaint); // QVR: a glove's painted leather (GloveTex, GloveHeightTex)
-			if (!texmeasure) // QVR (questopt5-13)
-			{
-			GL_BindTextures (0, 3, textures); // QVR: normal map
-			GL_BindTextures (6, 1, &textures[3]); // QVR: skin mask, separate from retro LUT on unit 3
-			GL_BindTextures (7, 3, glovepaint); // (GloveTex, GloveHeightTex, NailTex)
-			}
-			R_AliasDrawSurf (hdr, drawcount); // QVR: drawcount
-			rs_aliaspasses += hdr->numtris * drawcount;
-			// QVR END
-		}
-
+		a.state = shaded;
+		a.state.z = QVK_Z_WRITE;
+		if (!aliasdepth)
+			a.state.blend = QVK_BLEND_ALPHA;
+		a.state.flags &= ~(QVK_MOTION | QVK_COVERAGE); // QVR: (not blended into the motion target)
+		if (shaded.flags & QVK_MOTION)
+			qvk_constants (settings | QVK_SET_NO_MOTION);
+		if (R_AliasDrawSurfs (&a, mainhdr, ALIASSKINS_BLENDED, !depthonly, showtris, anim))
+			lrzflags |= VR_LRZ_BLENDZ; // QVR (qlrz2): blended, writing depth
 	}
+	qvk_label_end (a.c);
+	for (hdr = VR_AliasSurfaceFirst (ibuf.ent, mainhdr); hdr; hdr = VR_AliasSurfaceNext (ibuf.ent, mainhdr, hdr))
+		rs_aliaspasses += hdr->numtris * drawcount;
 
-	// QVR BEGIN: questopt5-8: the clip kept on; the batch's state reset
-	if ((aliasnear & 1) && VR_GLDepthClamp ()) // QVR
-		glDisable (GL_DEPTH_CLAMP);
-
-	if (!aliasclipkeep || (r_perf_mask & 64)) // QVR (questopt5-8)
-		R_AliasClipOff ();
+	// QVR BEGIN: the batch's trace
 	if (vr_profile_render == 2) // QVR (the draws' step's end)
 		VR_ProfileEnd ();
 	if (vr_glpass_trace) // QVR
@@ -1143,7 +914,6 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 	}
 	// QVR END
 	ibuf.count = 0;
-	GL_EndGroup ();
 	if (probeafter) // QVR (questperf2)
 		VR_LrzProbe (8);
 }
@@ -1633,7 +1403,7 @@ cull:
 	if (mode == ALIAS_SHOWTRIS || mode == ALIAS_XRAY) // QVR: (an outline is added on, whole)
 		entalpha = 1.f;
 
-	nearflags = mode == ALIAS_STANDARD ? VR_AliasNearEye (e, model_matrix, paliashdr) : 0; // QVR
+	nearflags = mode == ALIAS_STANDARD ? VR_AliasNearEye (e, model_matrix, paliashdr, aliasview ? aliasview->origin : (const float (*)[3]) &r_refdef.vieworg, aliasview ? aliasview->eyes : 1) : 0; // QVR
 	// QVR BEGIN (drawcalls): why (vr_gl_passes); near the eyes: its own batch
 	aliasbatchbreak = R_Alias_CanAddToBatch (e, posed);
 	if (!aliasbatchbreak && portal_split && ibuf.count + 2 > countof(ibuf.inst))
@@ -1808,7 +1578,7 @@ R_DrawAliasModels
 void R_DrawAliasModels (entity_t **ents, int count)
 {
 	int i;
-	aliasclipkeep = true; // QVR (questopt5-8)
+	R_AliasPassBegin (); // QVR
 	// QVR BEGIN (aliaspool): parts of their set-up run ahead on the job pool (vr_alias_jobs), the model being set up named
 	VR_AliasPrepBegin (ents, aliaseyemode >= 2 ? 0 : count); // (none in the second eye: its models take the first's, vr_alias_eye_cache)
 	for (i = 0; i < count; i++)
@@ -1821,9 +1591,7 @@ void R_DrawAliasModels (entity_t **ents, int count)
 	R_FlushAliasInstances (false);
 	VR_AliasPrepEnd ();
 	// QVR END
-	aliasclipkeep = false; // QVR
-	R_AliasClipOff (); // QVR
-	VR_TemporalMotionWrites (0); // QVR: on through the models' batches (switching the draw buffers a batch cost GPU time)
+	R_AliasPassEnd (); // QVR
 }
 
 #include "vr/iw/r_alias_sortdepth.c" // QVR: the opaque pass's order (R_AliasSortByProgram, R_AliasDrawsFirst); the shadow maps' casters (R_DrawAliasModelsDepth, R_DrawAliasModelsDepthLayered) (moved out as it was)
@@ -1836,9 +1604,13 @@ R_DrawAliasModels_ShowTris
 void R_DrawAliasModels_ShowTris (entity_t **ents, int count)
 {
 	int i;
+	R_AliasPassBegin (); // QVR
+	aliaszrange = R_AliasTrianglesRange (count ? ents[0] : NULL); // QVR
 	for (i = 0; i < count; i++)
 		R_DrawAliasModel_Real (ents[i], ALIAS_SHOWTRIS);
 	R_FlushAliasInstances (true);
+	aliaszrange = QVK_RANGE_FULL;
+	R_AliasPassEnd (); // QVR
 }
 
 // QVR BEGIN: the models drawn again as a glowing outline where something stands in front of them
@@ -1853,12 +1625,13 @@ void R_DrawAliasModels_Xray (entity_t **ents, int count)
 	int i;
 	if (!count)
 		return;
-	R_FlushAliasInstances (false); // (a batch left from before is drawn as it was)
+	R_AliasPassBegin ();
 	aliasxray = true;
 	for (i = 0; i < count; i++)
 		R_DrawAliasModel_Real (ents[i], ALIAS_XRAY);
 	R_FlushAliasInstances (false);
 	aliasxray = false;
+	R_AliasPassEnd ();
 }
 // QVR END
 
@@ -1873,3 +1646,5 @@ void R_DrawAliasModels_ShowSkel (entity_t **ents, int count)
 	for (i = 0; i < count; i++)
 		R_DrawAliasModel_Real (ents[i], ALIAS_SHOWSKEL);
 }
+
+#include "vr/iw/r_alias_hooks.c" // QVR: what r_passes.c calls (R_Alias_Gather, R_Alias_Draw, R_AliasTranslucent_Draw, R_ViewModel_Draw)

@@ -101,12 +101,12 @@ namespace
 using namespace animsmooth::detail;
 
 // Each model's rest data on the GPU (SmoothModel::rest), uploaded when it is made (and again when
-// vr_anim_smooth_rig_error remakes it): a buffer per model slot, kept (not with smoothCache: its GL buffer would be
+// vr_anim_smooth_rig_error remakes it): a buffer per model slot, kept (not with smoothCache: the buffer would be
 // lost), made again when the slot's data is new or another size.
 struct RestBuffer
 {
-    GLuint     buf{0};
-    GLsizeiptr size{0};
+    qvk_buffer buf{};
+    za::U32    size{0};
 };
 struct RestBuffers
 {
@@ -119,7 +119,7 @@ struct RestBuffers
 mem::Cache<RestBuffers> restBuffers{"anim smooth rest", mem::Never};
 
 // The swings of the instances in the batch being filled (channel 0: R_DrawAliasModel_Real's batches; 1: a wound paint's
-// one instance), 3 rows per bone, bound with it (VR_AnimSmoothBind). Filled from a batch's first instance on (the
+// one instance), 3 rows per bone, bound with it (VR_AnimSmoothBuffers). Filled from a batch's first instance on (the
 // renderer's thread); meaningless past the draw.
 struct SmoothBatches
 {
@@ -911,8 +911,9 @@ extern "C" int VR_AnimSmooth(
     return on;
 }
 
-extern "C" void VR_AnimSmoothBind(const entity_t* e, int channel)
+extern "C" void VR_AnimSmoothBuffers(const entity_t* e, int channel, qvk_range* rest, qvk_range* swings)
 {
+    *rest = *swings              = {};
     za::Vector<glm::vec4>& swing = swingsOf(channel);
     if (swing.empty() || !e || !e->model)
     {
@@ -923,29 +924,21 @@ extern "C" void VR_AnimSmoothBind(const entity_t* e, int channel)
     {
         return;
     }
-    SmoothModel&     m        = *it->second;
-    const GLsizeiptr restSize = static_cast<GLsizeiptr>(m.rest.size() * sizeof(glm::vec4));
-    RestBuffer&      rest     = restBuffers.models[e->model];
-    if (!m.restUploaded || !rest.buf || rest.size != restSize)
+    SmoothModel&  m        = *it->second;
+    const za::U32 restSize = static_cast<za::U32>(m.rest.size() * sizeof(glm::vec4));
+    RestBuffer&   kept     = restBuffers.models[e->model];
+    if (!m.restUploaded || !kept.buf.id || kept.size != restSize)
     {
-        if (rest.buf)
+        if (kept.buf.id)
         {
-            GL_DeleteBuffer(rest.buf);
+            qvk_buffer_destroy(&kept.buf);
         }
-        rest.buf       = GL_CreateBuffer(GL_SHADER_STORAGE_BUFFER,
-                                         GL_STATIC_DRAW,
-                                         "vr anim smooth rest",
-                                         static_cast<za::SizeT>(restSize),
-                                         m.rest.data());
-        rest.size      = restSize;
+        kept.buf       = qvk_buffer_create("vr anim smooth rest", restSize, m.rest.data());
+        kept.size      = restSize;
         m.restUploaded = true;
     }
-    GLuint           swingBuf;
-    GLbyte*          swingOfs;
-    const GLsizeiptr swingSize = static_cast<GLsizeiptr>(swing.size() * sizeof(glm::vec4));
-    GL_Upload(GL_SHADER_STORAGE_BUFFER, swing.data(), static_cast<za::SizeT>(swingSize), &swingBuf, &swingOfs);
-    GL_BindBufferRange(GL_SHADER_STORAGE_BUFFER, 8, rest.buf, 0, restSize);
-    GL_BindBufferRange(GL_SHADER_STORAGE_BUFFER, 9, swingBuf, reinterpret_cast<GLintptr>(swingOfs), swingSize);
+    *rest   = qvk_all(kept.buf);
+    *swings = qvk_upload(swing.data(), static_cast<uint32_t>(swing.size() * sizeof(glm::vec4)));
 }
 
 // R_SetupAliasFrame's end: a pinned entity's lerp (vr_anim_smooth_pin); false if it isn't the pinned one.

@@ -11,11 +11,6 @@ void R_WaterTranslucent_Draw (qvk_cmd *c, const r_view_t *v) { (void) c, (void) 
 // ---- D2
 void VR_RuntimeBrushes_Frame (const r_view_t *views, int count) { (void) views, (void) count; }
 bool R_Clusters_Gather (r_view_t *v) { (void) v; return false; }
-// ---- D3
-bool R_Alias_Gather (r_view_t *v) { (void) v; return false; }
-void R_Alias_Draw (qvk_cmd *c, const r_view_t *v) { (void) c, (void) v; }
-void R_AliasTranslucent_Draw (qvk_cmd *c, const r_view_t *v) { (void) c, (void) v; }
-void R_ViewModel_Draw (qvk_cmd *c, const r_view_t *v) { (void) c, (void) v; }
 // ---- D4
 bool R_Sprites_Gather (r_view_t *v) { (void) v; return false; }
 bool R_Particles_Gather (r_view_t *v) { (void) v; return false; }

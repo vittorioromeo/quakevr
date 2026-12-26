@@ -100,8 +100,8 @@ void GLMesh_LoadVertexBuffer (qmodel_t *m, aliashdr_t *mainhdr)
 		Sys_Error ("Model %s has too many verts (%d)", m->name, numverts);
 
 	if (mainhdr->poseverttype == PV_QUAKE1) // QVR: the dequantised offsets after the poses (PoseFrac)
-		totalvbosize = GL_AlignSSBO (totalvbosize) + mainhdr->numposes * numverts * sizeof (unsigned);
-	totalvbosize = GL_AlignSSBO (totalvbosize);
+		totalvbosize = GLMesh_Align (totalvbosize) + mainhdr->numposes * numverts * sizeof (unsigned);
+	totalvbosize = GLMesh_Align (totalvbosize);
 	if (mainhdr->poseverttype == PV_QUAKE1 || mainhdr->poseverttype == PV_MD3)
 		totalvbosize += numverts * sizeof (meshst_t);
 	else
@@ -238,7 +238,7 @@ void GLMesh_LoadVertexBuffer (qmodel_t *m, aliashdr_t *mainhdr)
 		if (mainhdr->poseverttype == PV_QUAKE1)
 		{
 			unsigned *frac;
-			vertofs = GL_AlignSSBO (vertofs);
+			vertofs = GLMesh_Align (vertofs);
 			for (hdr = mainhdr; hdr; hdr = Mod_NextSurface (hdr))
 				hdr->vbofracofs = vertofs;
 			frac = (unsigned *) (vbodata + vertofs);
@@ -266,13 +266,13 @@ void GLMesh_LoadVertexBuffer (qmodel_t *m, aliashdr_t *mainhdr)
 		}
 
 		// copy bone poses
-		vertofs = GL_AlignSSBO (vertofs);
+		vertofs = GLMesh_Align (vertofs); // QVR
 		for (hdr = mainhdr; hdr; hdr = Mod_NextSurface (hdr))
 			hdr->vboposeofs = vertofs;
 		memcpy (vbodata + mainhdr->vboposeofs, (byte *)mainhdr + mainhdr->boneposedata, mainhdr->numposes * mainhdr->numbones * sizeof (bonepose_t));
 	}
 
-	vertofs = GL_AlignSSBO (vertofs);
+	vertofs = GLMesh_Align (vertofs); // QVR
 
 	// fill in the ST coords at the end of the buffer
 	if (mainhdr->poseverttype == PV_QUAKE1 || mainhdr->poseverttype == PV_MD3)
@@ -299,13 +299,13 @@ void GLMesh_LoadVertexBuffer (qmodel_t *m, aliashdr_t *mainhdr)
 	GLMesh_ReleaseBuffers (m); // QVR (questopt5-12): its block in a pool, or its own buffers
 
 	// QVR (questopt5-12): into a pool: the vertices at the block's start, the indices after them; every offset made the pool's
-	if (r_alias_pool.value && GLMesh_PoolAlloc ((int) GL_AlignSSBO (totalvbosize) + (int) (numindexes * sizeof (unsigned short)), &m->meshpool, &m->meshpoolofs))
+	if (r_alias_pool.value && GLMesh_PoolAlloc ((int) GLMesh_Align (totalvbosize) + (int) (numindexes * sizeof (unsigned short)), &m->meshpool, &m->meshpoolofs))
 	{
 		const meshpool_t *p = &meshpools[m->meshpool];
-		const intptr_t base = m->meshpoolofs, idxbase = base + (intptr_t) GL_AlignSSBO (totalvbosize);
+		const intptr_t base = m->meshpoolofs, idxbase = base + (intptr_t) GLMesh_Align (totalvbosize);
 		const int align = GLMesh_PoolAlign ();
 
-		m->meshpoolsize = ((int) GL_AlignSSBO (totalvbosize) + (int) (numindexes * sizeof (unsigned short)) + align - 1) / align * align;
+		m->meshpoolsize = ((int) GLMesh_Align (totalvbosize) + (int) (numindexes * sizeof (unsigned short)) + align - 1) / align * align;
 		m->meshpool++;
 		for (hdr = mainhdr; hdr; hdr = Mod_NextSurface (hdr))
 		{
@@ -318,9 +318,8 @@ void GLMesh_LoadVertexBuffer (qmodel_t *m, aliashdr_t *mainhdr)
 				hdr->vbofracofs += base;
 			hdr->eboofs += idxbase;
 		}
-		GL_BindBuffer (GL_ARRAY_BUFFER, p->buffer);
-		GL_WriteBufferRange (GL_ARRAY_BUFFER, base, totalvbosize, vbodata); // QVR (geomodquest2): a rested block (gl_mesh_pools.c)
-		GL_WriteBufferRange (GL_ARRAY_BUFFER, idxbase, numindexes * sizeof (unsigned short), ebodata);
+		qvk_buffer_write (p->buffer, (uint32_t) base, vbodata, (uint32_t) totalvbosize); // QVR (geomodquest2): a rested block (gl_mesh_pools.c)
+		qvk_buffer_write (p->buffer, (uint32_t) idxbase, ebodata, (uint32_t) (numindexes * sizeof (unsigned short)));
 		m->meshvbo = m->meshindexesvbo = p->buffer;
 		VR_HeapFree (vbodata);
 		VR_HeapFree (ebodata);
@@ -330,12 +329,10 @@ void GLMesh_LoadVertexBuffer (qmodel_t *m, aliashdr_t *mainhdr)
 	// QVR END
 
 	// upload indexes buffer
-	// QVR: was GL_DeleteBuffer (m->meshindexesvbo): GLMesh_ReleaseBuffers above
-	m->meshindexesvbo = GL_CreateBuffer (GL_ELEMENT_ARRAY_BUFFER, GL_STATIC_DRAW, va ("%s indices", m->name), numindexes * sizeof (unsigned short), ebodata);
+	m->meshindexesvbo = qvk_buffer_create (va ("%s indices", m->name), (uint32_t) (numindexes * sizeof (unsigned short)), ebodata); // QVR
 
 	// upload vertexes buffer
-	// QVR: was GL_DeleteBuffer (m->meshvbo): GLMesh_ReleaseBuffers above
-	m->meshvbo = GL_CreateBuffer (GL_ARRAY_BUFFER, GL_STATIC_DRAW, va ("%s vertices", m->name), totalvbosize, vbodata);
+	m->meshvbo = qvk_buffer_create (va ("%s vertices", m->name), (uint32_t) totalvbosize, vbodata); // QVR
 
 	VR_HeapFree (vbodata); // QVR: the engine's counted heap
 	VR_HeapFree (ebodata); // QVR: the engine's counted heap
@@ -377,8 +374,6 @@ void GLMesh_DeleteVertexBuffer (qmodel_t *m) // QVR: one model's (Mod_ReloadAlia
 {
 	if (isDedicated)
 		return;
-	// QVR (questopt5-8): through GL_DeleteBuffer, so that no cached binding keeps the name (GL_BindBufferRange);
-	// questopt5-12: or its pool block freed
 	GLMesh_ReleaseBuffers (m);
 }
 // QVR END
@@ -397,19 +392,7 @@ void GLMesh_DeleteVertexBuffers (void)
 		if (m->type != mod_alias) continue;
 		if (VR_ModelKept (m)) continue; // QVR: a campaign switch keeps it (vr_modelkeep.cpp)
 		
-		if (m->meshpool) // QVR BEGIN (questopt5-12): its pool block freed
-		{
-			GLMesh_ReleaseBuffers (m);
-			continue;
-		}
-		// QVR END
-		GL_DeleteBuffersFunc (1, &m->meshvbo);
-		m->meshvbo = 0;
-
-		GL_DeleteBuffersFunc (1, &m->meshindexesvbo);
-		m->meshindexesvbo = 0;
+		GLMesh_ReleaseBuffers (m); // QVR (questopt5-12): or its pool block freed
 	}
-	GLMesh_PoolSettle (true); // QVR (geomodquest2): the map's blocks given back at once (a load: the GPU waited for)
-
-	GL_ClearBufferBindings ();
+	GLMesh_PoolSettle (true); // QVR (geomodquest2): the map's blocks given back at once (a load: nothing drawn this frame reads them)
 }

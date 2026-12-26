@@ -118,8 +118,8 @@ void forgetModels()
 mem::Reset barrelmaskModelSlotsReset{"barrelmask", mem::ResetEvent::ModelSlots, mem::ResetPhase::State, &forgetModels};
 
 constexpr int bufferWords = 1 << 15; // (128 KB; written from the start again when full)
-GLuint        buffer      = 0;
-int           bufferUsed  = 0;
+qvk_buffer    buffer{};
+int           bufferUsed = 0;
 
 constexpr char sextets[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
 
@@ -852,12 +852,10 @@ float gpuMask(const qmodel_t* drawn, const qmodel_t* gun, int slot)
     {
         return 0.f;
     }
-    if (!buffer)
+    if (bufferUsed + words >
+        bufferWords) // (full: another buffer, the others written again when next drawn: what this frame has drawn reads the old one)
     {
-        buffer = GL_CreateBuffer(GL_SHADER_STORAGE_BUFFER, GL_DYNAMIC_DRAW, "vr barrel masks", sizeof(za::U32) * bufferWords, nullptr);
-    }
-    if (bufferUsed + words > bufferWords) // (full: from the start again, the others written again when next drawn)
-    {
+        qvk_buffer_destroy(&buffer);
         bufferUsed = 0;
         for (auto& [k, other] : uploaded)
         {
@@ -865,22 +863,23 @@ float gpuMask(const qmodel_t* drawn, const qmodel_t* gun, int slot)
         }
         u.generation = weapons::settingsGeneration();
     }
-    GL_BindBuffer(GL_SHADER_STORAGE_BUFFER, buffer);
-    GL_BufferSubDataFunc(GL_SHADER_STORAGE_BUFFER,
-                         static_cast<GLintptr>(bufferUsed) * static_cast<GLintptr>(sizeof(za::U32)),
-                         static_cast<GLsizeiptr>(words) * static_cast<GLsizeiptr>(sizeof(za::U32)),
-                         bits.data());
+    if (!buffer.id)
+    {
+        buffer = qvk_buffer_create("vr barrel masks", sizeof(za::U32) * bufferWords, nullptr);
+    }
+    qvk_buffer_write(buffer,
+                     static_cast<uint32_t>(bufferUsed) * sizeof(za::U32),
+                     bits.data(),
+                     static_cast<uint32_t>(words) * sizeof(za::U32));
     u.first = bufferUsed;
     bufferUsed += words;
     return static_cast<float>(u.first + 1);
 }
 
-void bind()
+qvk_range words()
 {
-    if (buffer && VR_GLFeatureOn(QVR_GLFEAT_BARRELMASK)) // (off: the driver's storage limits, vr_gllimits.cpp)
-    {
-        GL_BindBufferRange(GL_SHADER_STORAGE_BUFFER, QVR_SSBO_BINDING_BARRELMASK, buffer, 0, sizeof(za::U32) * bufferWords);
-    }
+    // (what is used so far: the masks of the models drawn next are written behind it)
+    return {buffer, 0, static_cast<uint32_t>(bufferUsed * static_cast<int>(sizeof(za::U32)))};
 }
 
 bool active()
@@ -1075,7 +1074,7 @@ void frame()
 
 } // namespace qvr::barrelmask
 
-extern "C" void VR_BarrelMaskBind(void)
+extern "C" qvk_range VR_BarrelMaskWords(void)
 {
-    qvr::barrelmask::bind();
+    return qvr::barrelmask::words();
 }

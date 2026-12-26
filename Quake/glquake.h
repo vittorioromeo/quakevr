@@ -580,9 +580,13 @@ void R_DrawBrushModels_SkyLayers (entity_t **ents, int count);
 void R_DrawBrushModels_SkyCubemap (entity_t **ents, int count);
 void R_DrawBrushModels_SkyStencil (entity_t **ents, int count);
 void R_DrawAliasModels (entity_t **ents, int count);
+// QVR BEGIN
+void R_AliasShadowClip (const float plane[4]); // QVR: the shadow maps' casters cut by a light's exit plane from now on (NULL: none)
+qboolean R_IsViewModelVisible (void);
 entity_t **R_AliasSortByProgram (entity_t **ents, int count); // QVR (questopt5-8)
 void R_AliasSortDone (entity_t **list); // QVR
 int R_AliasDrawsFirst (entity_t *e); // QVR: drawn before the world in the opaque pass (VR_AliasPlayerFirst, vr_alias_near_first; 2 before the 1s)
+// QVR END
 void R_DrawSpriteModels (entity_t **ents, int count);
 void R_DrawBrushModels_ShowTris (entity_t **ents, int count);
 void R_DrawAliasModels_ShowTris (entity_t **ents, int count);
@@ -635,7 +639,6 @@ void GLMesh_LoadVertexBuffers (void);
 void GLMesh_DeleteVertexBuffers (void);
 void GLMesh_DeleteVertexBuffer (qmodel_t *m); // QVR: one model's (Mod_ReloadAliasModel)
 void GLMesh_PoolInit (void); // QVR (questopt5-12): the alias mesh pools' cvar and command (r_alias_pool, r_alias_pool_info)
-GLsizeiptr GLMesh_PoolBindSize (const qmodel_t *m); // QVR (questopt5-12): its pool's size to bind whole (0: not)
 
 int R_LightPoint (vec3_t p, float ofs, lightcache_t *cache);
 // QVR BEGIN

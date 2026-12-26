@@ -267,15 +267,27 @@ extern "C" void VR_AliasTransformChecked(int same)
     aliasprep::checked(aliasprep::Part::Transform, same != 0);
 }
 
-extern "C" void VR_AliasRowsHash(const void* rows, int bytes, int count, int extra, const entity_t* const* posed, qboolean depth)
+// `rows`: `stride` bytes each, of which `holesize` from `hole` on are not hashed (the textures' places in the table
+// differ from run to run).
+extern "C" void VR_AliasRowsHash(
+    const void*            rows,
+    int                    stride,
+    int                    hole,
+    int                    holesize,
+    int                    count,
+    int                    extra,
+    const entity_t* const* posed,
+    qboolean               depth)
 {
     if (!hashing)
     {
         return;
     }
-    if (bytes > 0)
+    for (int i = 0; i < count; i++)
     {
-        hashBytes(rows, static_cast<za::SizeT>(bytes));
+        const za::U8* row = static_cast<const za::U8*>(rows) + static_cast<za::SizeT>(i) * static_cast<za::SizeT>(stride);
+        hashBytes(row, static_cast<za::SizeT>(hole));
+        hashBytes(row + hole + holesize, static_cast<za::SizeT>(stride - hole - holesize));
     }
     hashBytes(&count, sizeof(count));
     hashBytes(&extra, sizeof(extra));

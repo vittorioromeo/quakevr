@@ -34,7 +34,7 @@ void init(); // the commands
 [[nodiscard]] float gpuMask(const qmodel_t* drawn, const qmodel_t* gun, int slot);
 
 // R_FlushAliasInstances: the masks bound for the alias shaders (SSBO 16).
-void bind();
+qvk_range words();
 
 // Paint mode.
 [[nodiscard]] bool active();
