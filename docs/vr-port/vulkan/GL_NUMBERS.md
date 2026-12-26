@@ -45,14 +45,36 @@ Headset at 35-36 C, battery 97-100%, on the charger.
 - Raw data: `qvr-kit/benchresults/vk_quest_ref`, `vk_quest_ref_fight` (a CSV of every frame, the logs, a picture of each scene).
   `vk_quest_gl`, `vk_quest_gl2` and the fight inside `vk_quest_ref` are worthless: the grunts stood behind the view.
 
-## The author's Quest Pro
+## The author's Quest Pro, 2026-12-26
 
-Not taken: it wasn't on the cable. With it (its serial from `adb devices`) and the author's yes, before GL goes; the first line is ad_tears' memory:
+**No times: today's OpenGL game draws nothing on it.** It starts, takes its preset and holds 72 Hz, but both eyes are black. As soon as something of a level is drawn the driver reports trouble of the GPU (`Adreno-GSL: log_gpu_snapshot`) in the first frames, frames take up to seconds, and the GL context is lost
+(`EGL_CONTEXT_LOST`), mostly within 2.5 s, in single launches after 22 and 65 s, in one not within 117 s (1 to 3 frames a second). Whether the GPU hangs or faults isn't known; frames of seconds speak for a draw that hardly ends.
 
-    python Misc/quakevr/vulkan/quest_ab.py run --label vk_questpro_tears --serial <serial> --model "Quest Pro" --scenes tears --launches 1 --apk gl=<A> \
-        --preset Misc/quakevr/bench/quest_preset_quest2_72.cfg
-    python Misc/quakevr/vulkan/quest_ab.py run --label vk_questpro_gl --serial <serial> --model "Quest Pro" --apk gl=<A> --apk twin=<A> \
-        --preset Misc/quakevr/bench/quest_preset_quest2_72.cfg
+A: the Quest 3's APK (md5 a5fc0e8449b435729580b2aee3e8ea21). Adreno 650, GL driver 0819.0 (274d25476a), Android 14, runtime 210, on USB, battery 84 to 72 %, 19-22 C.
+
+| scene (scale) | figure | GL |
+|---|---|---|
+| hub (0.80), gib fight (0.55), ad_magna (0.55) | all | **none**: black eyes |
+| ad_tears (0.55), loaded, **nothing of the level drawn** | memory of the process | 2981 and 2964 MB (two launches) |
+| | GL's part of it | 1001 MB, both times |
+
+- Not to be compared with the Quest 3's 3198 MB, which is drawn, at another preset and eye size.
+- **Tried, all lost:** the hub, id's start map, e1m1; ad_magna and ad_tears, first drawn on a context that still lived. The world alone or the entities alone are enough; with both off the context lives (12 of 12 launches). No setting of a release build avoids it: foveation, the in-tile pass, dynamic lights, particles, texture arrays,
+  lightmap or fullbright alone, `r_oit`, `vid_fsaa 4`, `vr_stereo_single`, `-glesdebug noclipcontrol`; nor `-glsafe`, which hides the message of the loss and shows the same lines of the driver. Which pass or shader it is, isn't known. The world's Vulkan shaders do draw there (PROBES_QUESTPRO.md, 5).
+- A Quest 2 player's open report, "black screen with sound", is of the same chip. That it is the same fault is likely, not shown.
+- `vr_eyecheck` doesn't help here: its simpler ways are tried on the same context, mostly a lost one (black too on one that still lived), and its question whether OpenGL answers gets a yes after the loss.
+- **It runs as a Quest 2**: the runtime says "Oculus Quest2", eyes of 1440x1584, 72, 80 and 90 Hz, and the game takes `vr_standalone_preset 2` by itself. The game's manifest lacks `questpro` in `supportedDevices`. The probe's app names it there
+  and was told "Meta Quest Pro", with the same 1440x1584: so that list is the likely reason, and the size won't change with it.
+- **For the bar:** there is no OpenGL time to hold Vulkan against on this chip. It is judged there by its own target, 72 Hz.
+- **Carefully:** a GL launch that drew a level probably hung the whole headset, until somebody restarts it by hand (PROBES_QUESTPRO.md, 8). Don't repeat them without need.
+
+The memory again (`<nodraw>`: quest_preset_quest2_72.cfg with `r_drawworld 0` and `r_drawentities 0`):
+
+    export ANDROID_SERIAL=<serial> QUEST_LOCK_FILE=<a lock file of its own>
+    python Misc/quakevr/vulkan/quest_ab.py run --label <new> --serial <serial> --model "Quest Pro" --scenes tears --launches 1 --apk gl=<A> --preset <nodraw>
+
+quest_ab.py refuses a launch whose GPU timer stops before its end (a lost context). The game's own "BLACK" is a note only: it says that of an empty view too.
+Raw data: `qvr-kit/benchresults/vk_questpro_tears_nodraw`, `vk_questpro_check_nodraw` (the memory), `vk_questpro_tears`, `vk_questpro_gl` (refused); single launches with their logs in `F:/QVR-Work/questpro/gl/` and `glcheck/`.
 
 ## PC
 
