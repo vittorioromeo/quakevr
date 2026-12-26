@@ -160,3 +160,29 @@ Both renderers found 407 marker pixels on the right with the fixed seeds.
   avoids extra timestamps outside render passes to keep rendering in tiles.
   The memory check matched 1,532 and 1,533 resources on desktop, 1,621 and 1,620
   on the mobile profile. Both profiles passed planted loss and version errors.
+
+## Quest 3: pipelines by sample count (2026-12-26)
+
+The integrated APK (224181416b), two launches of each side. Total PSS in MiB, first and second launch:
+
+| Scene | only the chosen sample count's (default) | `-vkfullwarm` |
+| --- | --- | --- |
+| vrstart | 2195 / 2239 | 2473 / 2445 |
+| e1m1 combat | 2239 / 2103 | 2363 / 2325 |
+| ad_magna | 2728 / 2681 | 2892 / 2899 |
+
+The GPU's p50 is the same within the launches' spread (about 11.7, 11.5 and 11.8 ms), so is the start (the map shown
+after 6.9 and 7.2 s), and no launch missed a pipeline. **Kept as the default.** MSAA changed while playing costs once:
+1 to 2 about 35 ms of late pipelines, then to 4 about 50 ms; back to 1 and to 4 again nothing. A map loaded 7 s after
+that had four late ones. The process still takes more than OpenGL's did (1920, 1759 and 2389 MiB there).
+
+## The full suite on 224181416b (2026-12-26)
+
+364 cases against `next`'s results of the same morning. Two that failed there pass (reload_eject, reload_front). What
+failed here and not there:
+
+- settings_page: its list was stale; made again with H3.
+- xr_runtime: the test wanted d3d11.dll unloaded with the runtime, but NVIDIA's Vulkan driver loads it for itself before
+  any runtime. The test compares with the state before the runtime now.
+- oneusecues ran out of time on the busy PC; alone it passes 27/0. agrunt_284 (10/0) and agrunt_285 (18/0, 320 s: slow on a busy PC, it timed out in earlier runs of OpenGL too) pass alone.
+- agrunt_248 varies between 20 and 26 of 26 in OpenGL's runs too.

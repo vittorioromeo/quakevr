@@ -65,7 +65,7 @@ This table tracks local commits and the verification still open for each. See [t
 | G5 | 37be1a6512, bd6effa807 | Fall back to a blit-capable scene and reflection format on lavapipe. Seven scenes in two sets, repeat images and both window checks passed. |
 | H1, E2 | 1f0363b0dc, b7f1cd6457 | Compare real Vulkan stereo modes and mobile paths, share viewer-facing geometry and batch ladder materials. Stereo 20, mobile 29, geomodbatch 6 checks passed. |
 | H2 | b183302a0e, 21734537c2, 6b75962b8a, edeefefbd3 | Repeatability diagnostics, fixed Quest pose and spawn direction. New clock requires device comparison. See HANDOFF.md for measured builds. |
-| G2 trial | a92a3be0f3 | Prewarm the mobile sample counts used. Device memory, timing and switch tests pending. |
+| G2 trial | a92a3be0f3 | Prewarm the mobile sample counts used. Kept: 170-240 MiB less on average on the Quest 3 at the same GPU time and start (CONTINUATION.md, "Quest 3: pipelines by sample count"). |
 | F7, C5 | 13f32c1efd, 3a3e41fa15 | ImGui editing and HDR tests, canvas and console timing controls. CPU timing remains open. |
 | D2 | 75b0733091 | Exercise real stereo light grids and reject stale profiler output. Fresh quiet timing is pending. |
 | G6 | 511f7981c0 | Preset, installer and recovery checks for Quest variants. Pro and 2 have only simulated coverage here. |
