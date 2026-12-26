@@ -69,6 +69,7 @@
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strncmp.hpp"
 #include "Zancle/Container/AnkerlUnorderedDense.hpp"
+#include "Zancle/Container/SmallVector.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Atan2.hpp"
 #include "Zancle/Math/Clamp.hpp"
@@ -179,6 +180,8 @@ struct DecalScratch
 };
 mem::Scratch<DecalScratch> decalsScratch{"decals"};
 
+using ReachedFaces = za::SmallVector<za::U32, 8>;
+
 struct Decal
 {
     glm::vec3          centre{}, u{}, v{}; // u, v: half extents on the surface (at its full size)
@@ -196,10 +199,10 @@ struct Decal
     za::Vector<za::U32> buckets;
     za::U32             bucketsMask = 0;
     // The world faces it reaches (worldReachMark, questopt5-15), found for the reach base `reachOf` (0: not yet).
-    za::Vector<za::U32> reach;
-    za::U32             reachOf = 0;
-    int                 brush = 0; // the runtime brush (vr_brushes.cpp) it lies on, by id (0: none; -1: more than one)
-    bool                permTried = false; // the permanent layer has no face there or can't show it (it stays live)
+    ReachedFaces reach;
+    za::U32      reachOf   = 0;
+    int          brush     = 0;     // the runtime brush (vr_brushes.cpp) it lies on, by id (0: none; -1: more than one)
+    bool         permTried = false; // the permanent layer has no face there or can't show it (it stays live)
     // Carved (vr_decal_carve; the shader's Decal.carve): its crater's depth in units (0: flat), radius in units, rim's
     // height over its depth, dark core's part of the radius + 2 x its shape (0 a pit, 1 a nail's hole, 2 a blast's).
     glm::vec4 carve{0.f};
@@ -1399,8 +1402,9 @@ void pushDecal(Decal&& d, const za::Vector<Corner>& tris, int max)
     pushedEver++;
     za::Vector<Corner>  buffer       = ZA_MOVE(slot.tris);
     za::Vector<za::U32> bucketBuffer = ZA_MOVE(slot.buckets);
-    za::Vector<za::U32> reachBuffer  = ZA_MOVE(slot.reach);
-    const bool          ownTris      = &tris == &d.tris;
+    slot.reach.clear();
+    ReachedFaces reachBuffer = ZA_MOVE(slot.reach);
+    const bool   ownTris     = &tris == &d.tris;
     if (!ownTris)
     {
         buffer.assignRange(tris.begin(), tris.end());
@@ -1412,8 +1416,7 @@ void pushDecal(Decal&& d, const za::Vector<Corner>& tris, int max)
     }
     slot.buckets = ZA_MOVE(bucketBuffer);
     slot.buckets.clear();
-    slot.reach = ZA_MOVE(reachBuffer);
-    slot.reach.clear();
+    slot.reach       = ZA_MOVE(reachBuffer);
     slot.reachOf     = 0;
     slot.bucketsMask = 0;
     dropCount += isDrop(slot);
@@ -2473,10 +2476,10 @@ void worldReachMakeBase()
 // as the grid's) and a unit's rounding on each. u, v and n are square (laid on the face: n its normal, u and v along it).
 struct ReachQuery
 {
-    glm::vec3            c, u, v, n;
-    float                nw, au, av;
-    float                lo[3], hi[3]; // the box any such q is in (the faces looked for in the BSP)
-    za::Vector<za::U32>* out;
+    glm::vec3     c, u, v, n;
+    float         nw, au, av;
+    float         lo[3], hi[3]; // the box any such q is in (the faces looked for in the BSP)
+    ReachedFaces* out;
 };
 
 void worldReachFace(za::U32 index, const ReachQuery& q)
@@ -2534,7 +2537,7 @@ void worldReachNode(mnode_t* node, const ReachQuery& q)
 }
 
 // Mark `w`'s faces into `out`: found once a mark (its place is kept), again only for a new base (a new map).
-void worldReachMark(const WorldDecal& w, za::Vector<za::U32>& out)
+void worldReachMark(const WorldDecal& w, ReachedFaces& out)
 {
     out.clear();
     constexpr float shift = worldReach + 4.f; // the parallax's shift along the face (the grid's reach, and more)
@@ -2739,6 +2742,8 @@ void buildWorld()
         QVR_PROFILE("decal grid count");
         // Newest first, a mark is listed if each of its buckets has room (its header counts the marks listed in it,
         // then holds its list's start and length: the prefix pass): in all of them, or none.
+        // Below the bucket cap there are at most buckets / 2 entries, even before deduplication.
+        worldGrid.reserve(1 + buckets + buckets / 2);
         worldGrid.assign(1 + buckets, 0u);
         if (worldBucketStamp.size() != buckets)
         {
@@ -3555,6 +3560,15 @@ void prepare()
         {
             decals.setCapacity(static_cast<za::SizeT>(max));
         }
+        // Start with room for a short fight. Larger grids still grow with the number of cells in use.
+        const za::SizeT marks = za::min<za::SizeT>(decals.capacity(), 64);
+        const za::SizeT buckets = 2 * marks * slotBuckets;
+        worldDecals.reserve(marks);
+        worldMarkListed.reserve(marks);
+        bakedNow.reserve(marks);
+        worldBucketStamp.reserve(buckets);
+        worldGrid.reserve(1 + buckets + buckets / 2);
+        decalsScratch.tris.reserve(slotCorners * 2);
         decals.forEachSlot([](Decal& d)
         {
             d.tris.reserve(slotCorners);
