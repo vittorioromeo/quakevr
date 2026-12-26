@@ -3,6 +3,7 @@
 #include "vr_glutil.hpp"
 #include "q_stdinc.h"
 #include "console.h"
+#include "cvar.h"
 #include "r_passes.h"
 #include "vr_testkit.hpp"
 

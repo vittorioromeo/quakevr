@@ -134,6 +134,14 @@ void Con_Printf (const char *fmt, ...)
 	va_end (args);
 }
 
+void Con_DPrintf (const char *fmt, ...)
+{
+	va_list args;
+	va_start (args, fmt);
+	Print (fmt, args);
+	va_end (args);
+}
+
 void Sys_ReportError (const char *fmt, ...)
 {
 	va_list args;
@@ -262,6 +270,11 @@ SDL_bool SDL_Vulkan_GetInstanceExtensions (SDL_Window *window, unsigned int *cou
 	return SDL_FALSE;
 }
 void		SDL_Vulkan_UnloadLibrary (void) {}
+SDL_bool	SDL_Vulkan_CreateSurface (SDL_Window *window, VkInstance instance, VkSurfaceKHR *surface)
+{
+	(void) window, (void) instance, (void) surface;
+	return SDL_FALSE;
+}
 const char *SDL_GetError (void) { return "no SDL here"; }
 
 // What the pipelines' threads and their file need beside (vk_pipeline.c).

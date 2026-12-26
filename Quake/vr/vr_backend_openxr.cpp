@@ -412,7 +412,7 @@ void OpenXrBackend::stop()
     destroyRetired(true); // (before the session they belong to)
     panelPending = panelShown = false;
     clearTrackingHistory();
-    spaceWarpFailed         = false;
+    spaceWarpFailed      = false;
     spaceWarpAcquired[0] = spaceWarpAcquired[1] = spaceWarpReleased[0] = spaceWarpReleased[1] = false;
     timing                                                                                    = Timing{};
     for (int eye = 0; eye < 2; eye++)

@@ -2029,7 +2029,8 @@ glframebufs_t framebufs;
 int gl_framebufs_serial; // QVR (flatscale); seat-shared: the GL framebuffers' making
 
 /*
-======GL_CreateFBOAttachment
+=============
+GL_CreateFBOAttachment
 =============
 */
 // QVR: flatscale: width, height: the attachments sized (the scene's targets can be larger than the window); was vid's
@@ -2866,7 +2867,7 @@ void GL_ReserveDeviceMemory (GLenum target, size_t numbytes, GLuint *outbuf, siz
 
 	frameres_device_offset += numbytes;
 }
-=======
+
 // ---- the texture manager's binding (gl_texmgr.h), for the files that still bind: gl_texmgr.c hands out qvk_tex, which are no names here --
 
 qboolean GL_BindNative (GLenum texunit, GLenum type, GLuint handle)
