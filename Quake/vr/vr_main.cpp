@@ -373,8 +373,8 @@
 #include "vr_api_host.h"
 #include "vr_api_runtime.h"
 #include "vr_api_fs.h"
-#include "vr_gltexels.h"
 #include "vr_eyecheck.h"
+#include "vk/qvk.h"
 #include "vr_api_client.h"
 #include "vr_api_content.h"
 #include "vr_api_startup.h"
@@ -892,92 +892,16 @@ extern "C" __declspec(dllimport) int __stdcall   K32GetProcessMemoryInfo(void*  
                                                                          unsigned long          size);
 #endif
 
-// Live GL objects of a kind: the names that are objects, from 1 until 4096 in a row are not. `freeNames` (sorted; may
-// be empty): names known to be no object (glGen*'s: freeGlNames), counted as misses without asking glIs*.
-using GlIsFn = GLboolean(APIENTRY*)(GLuint);
-int countGlObjects(GlIsFn isObject, GLuint& highest, const za::Vector<GLuint>& freeNames = {})
-{
-    int count                = 0;
-    highest                  = 0;
-    const GLuint*       f    = freeNames.data();
-    const GLuint* const fEnd = f + freeNames.size();
-    for (GLuint name = 1, misses = 0; misses < 4096 && name < (1u << 22); name++)
-    {
-        while (f != fEnd && *f < name)
-        {
-            ++f;
-        }
-        if (f != fEnd && *f == name)
-        {
-            misses++;
-            continue;
-        }
-        if (isObject(name))
-        {
-            count++;
-            highest = name;
-            misses  = 0;
-        }
-        else
-        {
-            misses++;
-        }
-    }
-    return count;
-}
-
-// The memory log's count at each load (vr_memstats_glscan 1): each glIs* call waits for the driver's thread (0.5 us
-// each, 12-13 ms for some 25,000), and most names it asks about are no object: the gaps between them and the 4096 after
-// the last. glGen* hands out names that are no object (the GL spec: "names not currently in use"), so one glGen* call
-// of a few thousand names (deleted again at once) answers for all of those: the count skips them and asks glIs* only
-// about the rest. The same count by construction (vr_memstats_glscan 2 checks it); a driver that hands out other names
-// (never reused, from a counter) only saves less. Programs have no glGen* (glCreateProgram makes one at a time): asked
-// as before.
-struct GlFreeNames
-{
-    za::Vector<GLuint> textures, buffers, framebuffers, queries;
-    // How many to ask for next time, per kind: the last count's gaps (its highest name less its objects) and the 4096
-    // after the last, with a margin (a shortfall only asks glIs* about the names past them).
-    za::U32 want[4]{8192, 8192, 8192, 8192};
-};
-GlFreeNames glFreeNames;
-
-using GlGenFn    = void(APIENTRY*)(GLsizei, GLuint*);
-using GlDeleteFn = void(APIENTRY*)(GLsizei, const GLuint*);
-
-void freeGlNames(za::Vector<GLuint>& out, za::U32 want, GlGenFn gen, GlDeleteFn remove)
-{
-    out.clear();
-    if (!gen || !remove)
-    {
-        return;
-    }
-    out.resize(want);
-    gen(static_cast<GLsizei>(want), out.data());
-    remove(static_cast<GLsizei>(want), out.data());
-    za::quickSort(out.begin(), out.end());
-}
-
-void APIENTRY genTextures(GLsizei n, GLuint* names)
-{
-    glGenTextures(n, names);
-}
-void APIENTRY deleteTextures(GLsizei n, const GLuint* names)
-{
-    glDeleteTextures(n, names);
-}
-
 struct MemSample
 {
-    int    vramTotal{-1}, vramFree{-1}, evictions{-1}, evictedMb{-1}; // MB; -1: not reported
+    int    vramTotal{-1}, vramFree{-1}; // MB; -1: not reported
     int    vramSelf{-1}; // MB, this process's alone (Windows' count, gpustats::latestVram); -1: not known
     double workingSet{0.0}, peakWorkingSet{0.0}, privateBytes{0.0}; // MB
     double hunk{0.0};                                               // MB
     int    textures{0}, normalmaps{0};
     double textureMb{0.0};
-    int    glTextures{0}, buffers{-1}, framebuffers{-1}, queries{-1}, programs{-1};
-    double scanMs{0.0};  // what counting the GL objects took
-    double queryMs{0.0}; // what the GPU memory query took (its glGets wait for the driver's thread)
+    int    images{0}, buffers{0}; // the renderer's, all of them (qvk_memory_report)
+    double rendererMb{0.0};       // and their bytes
 };
 
 struct StatusSampleState
@@ -988,13 +912,6 @@ struct StatusSampleState
     MemSample memory;
 };
 StatusSampleState statusSample;
-
-// The GL functions sampleMemory counts objects with (looked up on its first scan).
-struct GlIsFns
-{
-    GlIsFn isBuffer = nullptr, isFramebuffer = nullptr, isQuery = nullptr, isProgram = nullptr;
-};
-GlIsFns glIsFns;
 
 #if defined(__linux__) // (Android's too)
 // The process's memory and the C allocator's (Windows': the working set, sampleMemory).
@@ -1065,43 +982,15 @@ struct MemStatsCalls
 };
 MemStatsCalls memStatsCalls;
 
-// queryGpu: the GPU's memory asked of GL (its glGets wait for the driver's thread: 2-4 ms when the GPU is busy; the
-// memory log and the status line read NVML's on a worker instead, gpustats::latestVram, where there is one).
-// skipFree: the names glGen* hands out not asked about (GlFreeNames: the same count, a tenth of the calls).
-MemSample sampleMemory(bool scanGl = true, bool queryGpu = true, bool skipFree = false)
+// The renderer's images and buffers: a count that grows from one load of a map to the next is a leak. The GPU's memory:
+// NVML's, read on a worker (gpustats::requestVram asks for the next read); without NVML (AMD, Intel) the device's alone.
+MemSample sampleMemory(bool countObjects = true)
 {
-    MemSample m;
-
-    // The GPU's memory (NVIDIA: GL_NVX_gpu_memory_info, all processes'; AMD: GL_ATI_meminfo, free only).
-    const double queryStart = Sys_DoubleTime();
-    if (queryGpu)
-    {
-        while (glGetError() != GL_NO_ERROR)
-        {
-        }
-        GLint total = 0, available = 0, evictions = 0, evicted = 0;
-        glGetIntegerv(0x9048, &total); // GL_GPU_MEMORY_INFO_TOTAL_AVAILABLE_MEMORY_NVX, KB
-        if (glGetError() == GL_NO_ERROR && total > 0)
-        {
-            glGetIntegerv(0x9049, &available); // GL_GPU_MEMORY_INFO_CURRENT_AVAILABLE_VIDMEM_NVX
-            glGetIntegerv(0x904A, &evictions); // GL_GPU_MEMORY_INFO_EVICTION_COUNT_NVX
-            glGetIntegerv(0x904B, &evicted);   // GL_GPU_MEMORY_INFO_EVICTED_MEMORY_NVX
-            m.vramTotal = total / 1024;
-            m.vramFree  = available / 1024;
-            m.evictions = evictions;
-            m.evictedMb = evicted / 1024;
-        }
-        else
-        {
-            GLint ati[4] = {};
-            glGetIntegerv(0x87FC, ati); // GL_TEXTURE_FREE_MEMORY_ATI
-            if (glGetError() == GL_NO_ERROR && ati[0] > 0)
-            {
-                m.vramFree = ati[0] / 1024;
-            }
-        }
-    }
-    m.queryMs = (Sys_DoubleTime() - queryStart) * 1000.0;
+    MemSample            m;
+    const gpustats::Vram vram = gpustats::latestVram();
+    m.vramTotal               = vram.totalMb > 0 ? vram.totalMb : static_cast<int>(qvk_device()->memory >> 20);
+    m.vramFree                = vram.totalMb > 0 ? vram.freeMb : -1;
+    m.vramSelf                = vram.selfMb;
 
 #ifdef _WIN32
     ProcessMemoryCounters pmc{};
@@ -1116,54 +1005,16 @@ MemSample sampleMemory(bool scanGl = true, bool queryGpu = true, bool skipFree =
     m.hunk = Hunk_LowMark() / 1048576.0;
     TexMgr_MemStats(&m.textures, &m.normalmaps, &m.textureMb);
 
-    // Every live GL object of the kinds that hold memory, the engine's, the module's and the OpenXR
-    // runtime's in this context (its swapchain images): a count that grows from one load of a map to
-    // the next is a leak.
-    if (!scanGl)
+    if (countObjects)
     {
-        return m;
-    }
-    const za::Clock scanClock;
-    GlIsFn&         isBuffer      = glIsFns.isBuffer;
-    GlIsFn&         isFramebuffer = glIsFns.isFramebuffer;
-    GlIsFn&         isQuery       = glIsFns.isQuery;
-    GlIsFn&         isProgram     = glIsFns.isProgram;
-    if (!isBuffer)
-    {
-        isBuffer      = reinterpret_cast<GlIsFn>(SDL_GL_GetProcAddress("glIsBuffer"));
-        isFramebuffer = reinterpret_cast<GlIsFn>(SDL_GL_GetProcAddress("glIsFramebuffer"));
-        isQuery       = reinterpret_cast<GlIsFn>(SDL_GL_GetProcAddress("glIsQuery"));
-        isProgram     = reinterpret_cast<GlIsFn>(SDL_GL_GetProcAddress("glIsProgram"));
-    }
-    GlFreeNames& fn = glFreeNames;
-    if (skipFree)
-    {
-        freeGlNames(fn.textures, fn.want[0], genTextures, deleteTextures);
-        freeGlNames(fn.buffers, fn.want[1], GL_GenBuffersFunc, GL_DeleteBuffersFunc);
-        freeGlNames(fn.framebuffers, fn.want[2], GL_GenFramebuffersFunc, GL_DeleteFramebuffersFunc);
-        freeGlNames(fn.queries, fn.want[3], GL_GenQueriesFunc, GL_DeleteQueriesFunc);
-    }
-    const za::Vector<GLuint> none;
-    GLuint                   highest = 0;
-    const auto               count   = [&](GlIsFn is, const za::Vector<GLuint>& skip, za::U32* want)
-    {
-        if (!is)
+        const auto add = [](void* ctx, const char*, qvk_image image, uint64_t bytes, uint32_t)
         {
-            return -1;
-        }
-        const int n = countGlObjects(is, highest, skipFree ? skip : none);
-        if (want)
-        {
-            *want = za::min<za::U32>(65536u, highest - static_cast<za::U32>(n) + 4096u + 256u);
-        }
-        return n;
-    };
-    m.glTextures   = count(glIsTexture, fn.textures, skipFree ? &fn.want[0] : nullptr);
-    m.buffers      = count(isBuffer, fn.buffers, skipFree ? &fn.want[1] : nullptr);
-    m.framebuffers = count(isFramebuffer, fn.framebuffers, skipFree ? &fn.want[2] : nullptr);
-    m.queries      = count(isQuery, fn.queries, skipFree ? &fn.want[3] : nullptr);
-    m.programs     = count(isProgram, none, nullptr);
-    m.scanMs       = static_cast<double>(scanClock.getElapsedTime().asMicroseconds()) / 1e3;
+            MemSample& to = *static_cast<MemSample*>(ctx);
+            (image.id ? to.images : to.buffers)++;
+            to.rendererMb += static_cast<double>(bytes) / 1048576.0;
+        };
+        qvk_memory_report(add, &m);
+    }
     return m;
 }
 
@@ -1380,15 +1231,11 @@ void VR_MemStats_f()
     lastTime   = realtime;
     lastFrames = host_framecount;
 
+    gpustats::readVramNow();
     const MemSample m = sampleMemory();
-    if (m.vramTotal > 0)
+    if (m.vramTotal > 0 && m.vramFree >= 0)
     {
-        Con_Printf("  VRAM  %d MB used of %d (all processes), %d MB free; %d evictions (%d MB) so far\n",
-                   m.vramTotal - m.vramFree,
-                   m.vramTotal,
-                   m.vramFree,
-                   m.evictions,
-                   m.evictedMb);
+        Con_Printf("  VRAM  %d MB used of %d (all processes), %d MB free\n", m.vramTotal - m.vramFree, m.vramTotal, m.vramFree);
         // Ours alone (Windows' count): the rest is other programs' (vr_vram_report names them).
         double self = -1.0;
         for (const gpustats::ProgramVram& p : gpustats::programVram())
@@ -1402,13 +1249,9 @@ void VR_MemStats_f()
                        (m.vramTotal - m.vramFree) - self);
         }
     }
-    else if (m.vramFree > 0)
-    {
-        Con_Printf("  VRAM  %d MB free for textures\n", m.vramFree);
-    }
     else
     {
-        Con_Printf("  VRAM  not reported by this driver\n");
+        Con_Printf("  VRAM  %d MB on the device (what is in use: this driver doesn't say)\n", m.vramTotal);
     }
 #ifdef _WIN32
     Con_Printf("  RAM   working set %.1f MB (peak %.1f), private %.1f MB\n", m.workingSet, m.peakWorkingSet, m.privateBytes);
@@ -1417,14 +1260,11 @@ void VR_MemStats_f()
 #endif
     Con_Printf("  hunk  %.1f MB used\n", m.hunk);
     Con_Printf("  textures (managed) %d, %d of them normal maps, %.1f MB\n", m.textures, m.normalmaps, m.textureMb);
-    Con_Printf("  GL    %d textures (%d not managed), %d buffers, %d framebuffers, %d queries, %d programs (%.1f ms to count)\n",
-               m.glTextures,
-               m.glTextures - m.textures,
+    Con_Printf("  GPU   %d images (%d not managed), %d buffers, %.1f MB in all (vr_vram_report: each)\n",
+               m.images,
+               m.images - m.textures,
                m.buffers,
-               m.framebuffers,
-               m.queries,
-               m.programs,
-               m.scanMs);
+               m.rendererMb);
     Con_Printf("  VR    render targets (re)made %d times so far (%s); ", gfx::targetsMade, gfx::targetsMadeByName().cStr());
     {
         int draws = 0, shared = 0;
@@ -1607,47 +1447,6 @@ struct MemLog
 
 MemLog memLog;
 
-// The GL objects counted as each map loads (VR_NewMap): every name tested with glIs* up to 4096 past the last one
-// found, some 25,000 calls that wait for the driver's thread, 12-13 ms: a dropped frame when a row did it in play. A
-// count that grows from one load to the next is a leak; the rows repeat the last load's. vr_memstats_glscan 1
-// (GlFreeNames): the names glGen* hands out not asked about, the same count in a few ms; 2: both, compared.
-MemSample glCounted;
-
-void countGlForLog()
-{
-    if (vr_memstats_log.value <= 0.f)
-    {
-        return;
-    }
-    QVR_PROFILE("memory log");
-    const int mode = static_cast<int>(vr_memstats_glscan.value);
-    glCounted      = sampleMemory(true, true, mode > 0);
-    if (mode < 2)
-    {
-        return;
-    }
-    const MemSample  whole = sampleMemory(true);
-    const MemSample& c     = glCounted;
-    const bool same = c.glTextures == whole.glTextures && c.buffers == whole.buffers &&
-                      c.framebuffers == whole.framebuffers && c.queries == whole.queries && c.programs == whole.programs;
-    Con_Printf(
-        "vr_memstats_glscan 2: %s; %.2f ms skipping glGen*'s names, %.2f ms every name (textures %d %d, buffers "
-        "%d %d, framebuffers %d %d, queries %d %d, programs %d %d)\n",
-        same ? "the same counts" : "THE COUNTS DIFFER",
-        c.scanMs,
-        whole.scanMs,
-        c.glTextures,
-        whole.glTextures,
-        c.buffers,
-        whole.buffers,
-        c.framebuffers,
-        whole.framebuffers,
-        c.queries,
-        whole.queries,
-        c.programs,
-        whole.programs);
-}
-
 void writeMemLogRow(const char* reason)
 {
     const double seconds = realtime - memLog.lastTime;
@@ -1656,28 +1455,11 @@ void writeMemLogRow(const char* reason)
     memLog.lastFrames    = host_framecount;
 
     QVR_PROFILE("memory log");
-    const double rowStart = Sys_DoubleTime();
-    // The GPU's memory: NVML's, read on a worker half a second ago (no GL: no wait for the driver's thread); its
-    // evictions (GL_NVX's only) as of the map's load (countGlForLog). No NVML (AMD, Intel): GL's as before. Not read
-    // yet (NVML still opening): the load's.
-    const gpustats::Vram vram    = gpustats::latestVram();
-    const bool           askGl   = vram.reads > 0 && !vram.readable;
-    MemSample            m       = sampleMemory(false, askGl);
-    const double         sampled = Sys_DoubleTime();
-    if (!askGl)
-    {
-        m.vramTotal = vram.totalMb > 0 ? vram.totalMb : glCounted.vramTotal;
-        m.vramFree  = vram.totalMb > 0 ? vram.freeMb : glCounted.vramFree;
-        m.evictions = glCounted.evictions;
-        m.evictedMb = glCounted.evictedMb;
-    }
-    memLog.vramAsked = false;
-    m.glTextures     = glCounted.glTextures;
-    m.buffers        = glCounted.buffers;
-    m.framebuffers   = glCounted.framebuffers;
-    m.queries        = glCounted.queries;
-    m.programs       = glCounted.programs;
-    m.scanMs         = glCounted.scanMs;
+    const double         rowStart = Sys_DoubleTime();
+    const gpustats::Vram vram     = gpustats::latestVram(); // (read on a worker half a second ago)
+    const MemSample      m        = sampleMemory();
+    const double         sampled  = Sys_DoubleTime();
+    memLog.vramAsked              = false;
 
     const time_t now = time(nullptr);
     char         clock[32];
@@ -1689,12 +1471,10 @@ void writeMemLogRow(const char* reason)
     column(c, "map", "%s", cl.worldmodel ? cl.worldmodel->name : "");
     column(c, "frames", "%d", frames);
     column(c, "ms_per_frame", "%.3f", frames > 0 ? 1000.0 * seconds / frames : 0.0);
-    column(c, "vram_used_mb", "%d", m.vramTotal > 0 ? m.vramTotal - m.vramFree : -1);
+    column(c, "vram_used_mb", "%d", m.vramFree >= 0 ? m.vramTotal - m.vramFree : -1);
     column(c, "vram_total_mb", "%d", m.vramTotal);
     column(c, "vram_free_mb", "%d", m.vramFree);
     column(c, "vram_quake_mb", "%d", vram.selfMb); // ours alone (Windows' count; the columns above: every program's)
-    column(c, "evictions", "%d", m.evictions);
-    column(c, "evicted_mb", "%d", m.evictedMb);
     column(c, "working_set_mb", "%.1f", m.workingSet);
     column(c, "peak_working_set_mb", "%.1f", m.peakWorkingSet);
     column(c, "private_mb", "%.1f", m.privateBytes);
@@ -1702,13 +1482,10 @@ void writeMemLogRow(const char* reason)
     column(c, "textures", "%d", m.textures);
     column(c, "normal_maps", "%d", m.normalmaps);
     column(c, "texture_mb", "%.1f", m.textureMb);
-    column(c, "gl_textures", "%d", m.glTextures);
-    column(c, "gl_buffers", "%d", m.buffers);
-    column(c, "gl_framebuffers", "%d", m.framebuffers);
-    column(c, "gl_queries", "%d", m.queries);
-    column(c, "gl_programs", "%d", m.programs);
+    column(c, "images", "%d", m.images); // the renderer's, and its buffers
+    column(c, "buffers", "%d", m.buffers);
+    column(c, "renderer_mb", "%.1f", m.rendererMb);
     column(c, "targets_made", "%d", gfx::targetsMade);
-    column(c, "gl_scan_ms", "%.2f", m.scanMs); // the count's time, at the map's load
     drainPhases();
     timingColumns(c, logReader);
     logReader = Readers{};
@@ -1756,12 +1533,10 @@ void writeMemLogRow(const char* reason)
     });
     const double end = Sys_DoubleTime();
     Con_DPrintf(
-        "vr_memstats_log: a row in %.2f ms on the main thread (GPU memory %s %.2f, the rest of the sample %.2f, "
+        "vr_memstats_log: a row in %.2f ms on the main thread (the sample %.2f, "
         "columns %.2f, handing the file over %.2f)\n",
         (end - rowStart) * 1000.0,
-        askGl ? "asked of GL" : "NVML's, read ahead",
-        m.queryMs,
-        (sampled - rowStart) * 1000.0 - m.queryMs,
+        (sampled - rowStart) * 1000.0,
         (made - sampled) * 1000.0,
         (end - made) * 1000.0);
 }
@@ -2213,11 +1988,11 @@ void statusLines(za::Vector<za::String>& out)
                vr ? " - " : "",
                runtimeKind);
     out.pushBack(za::String{line});
-    // GL safe mode (vr_glsafe.cpp): a warning line (white on red), the graphics' optional features off this run; the
+    // Safe mode (vr_glsafe.cpp): a warning line (white on red), the graphics' optional features off this run; the
     // reason in the console and gl_startup.log, Debug > Profiling and Memory's Retry Full Renderer (vr_glsafe_retry) to leave it.
     if (VR_GLSafeMode())
     {
-        out.pushBack(za::String{"! GL safe mode: reduced graphics"});
+        out.pushBack(za::String{"! Safe mode: reduced graphics"});
         out.pushBack(za::String{"! Debug > Profiling and Memory: why, and retry"});
     }
     if (vr && !mock)
@@ -2333,17 +2108,7 @@ void statusLines(za::Vector<za::String>& out)
     auto& mem       = statusSample.memory;
     if (realtime - sampledAt >= 1.0 || realtime < sampledAt)
     {
-        // The GPU's memory: NVML's, read on a worker (the last second's); GL's without NVML (AMD, Intel).
-        const gpustats::Vram vram      = gpustats::latestVram();
-        const bool           askGl     = vram.reads > 0 && !vram.readable;
-        const int            vramTotal = mem.vramTotal, vramFree = mem.vramFree;
-        mem = sampleMemory(false, askGl);
-        if (!askGl)
-        {
-            mem.vramTotal = vram.totalMb > 0 ? vram.totalMb : vramTotal;
-            mem.vramFree  = vram.totalMb > 0 ? vram.freeMb : vramFree;
-        }
-        mem.vramSelf = vram.selfMb;
+        mem = sampleMemory(false);
         gpustats::requestVram();
 #ifndef _WIN32
         if (FILE* f = fopen("/proc/self/statm", "r"))
@@ -2568,9 +2333,6 @@ extern "C" void VR_NewMap()
         VR_TimeMark(va("VR_NewMap: %s", step.name));
     }
     Con_DPrintf("vr prewarm: %.1f ms (%s)\n", total, times.cStr());
-
-    countGlForLog(); // the memory log's GL objects, in the load (12-13 ms)
-    VR_TimeMark("VR_NewMap: GL object count");
 }
 
 // The client's signon 3 (the server's spawn data in: the world texts, the stats): its next frame is still the loading
@@ -2641,6 +2403,13 @@ struct UnpacedSwap
 };
 UnpacedSwap unpacedSwap;
 
+[[nodiscard]] int swapIntervalNow()
+{
+    return unpacedSwap.interval != swapIntervalFlat
+               ? unpacedSwap.interval
+               : CLAMP(-4, static_cast<int>(Cvar_VariableValue("vid_vsync")), 4);
+}
+
 // vr_debug_clock: the host's frame count and the wall clock (ms), and, from the previous call, the frames' mean period:
 // `vr_debug_clock;wait120;vr_debug_clock` measures a throttle (vr_debug_window_unfocused) in a test run.
 struct DebugClock
@@ -2694,7 +2463,7 @@ void       debugClock_f()
             s.clockSwapMax,
             s.skipped - c.skipped,
             s.capHz,
-            SDL_GL_GetSwapInterval(),
+            swapIntervalNow(),
             mirrorcap::debugLine());
     }
     else
@@ -2839,7 +2608,6 @@ extern "C" void VR_ClientAttach()
 extern "C" void VR_ClientInit()
 {
     VR_GLSafeInit();      // vr_glsafe_retry, vr_glsafe_status, vr_gles_report
-    VR_GLTexelsInit();    // vr_gltexels_test
     VR_EyeCheckInit();    // vr_eyecheck, vr_eyecheck_test
     imgprefetch::start(); // the images the start-up and the first map load decode, decoded ahead (the file system is up)
     Cmd_AddCommand("vr_menu_body_clone_info", bodyclone::info_f);
@@ -3945,8 +3713,8 @@ static void fpscapTest_f()
     t.verdict(fpscapName);
 }
 
-// Each frame: the interval VR_SwapIntervalOverride says, set as it changes (VR starting or stopping, vr_mock_fast);
-// vid_vsync's again once neither holds (a flat screen's untouched otherwise).
+// Each frame: the interval VR_SwapIntervalOverride says, noted as it changes (VR starting or stopping, vr_mock_fast);
+// vid_vsync's again once neither holds. The swapchain takes it at its next present (gl_vidsdl.c's VID_PresentInterval).
 static void applySwapInterval()
 {
     int       interval = 0;
@@ -3955,14 +3723,7 @@ static void applySwapInterval()
     {
         unpacedSwap.interval = wanted;
         plat::fullSpeedInBackground(headsetUp()); // (a covered window must not slow the headset's game)
-        const int set    = wanted != swapIntervalFlat ? wanted
-                                                      : CLAMP(-4, static_cast<int>(Cvar_VariableValue("vid_vsync")), 4);
-        const int result = SDL_GL_SetSwapInterval(set);
-        Con_DPrintf("swap interval %d (%s): %s, now %d\n",
-                    set,
-                    wanted != swapIntervalFlat ? "VR" : "vid_vsync",
-                    result == 0 ? "set" : SDL_GetError(),
-                    SDL_GL_GetSwapInterval());
+        Con_DPrintf("swap interval %d (%s)\n", swapIntervalNow(), wanted != swapIntervalFlat ? "VR" : "vid_vsync");
     }
 }
 

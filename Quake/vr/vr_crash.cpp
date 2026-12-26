@@ -788,7 +788,7 @@ void appendHeader(const CrashRequest& req)
             t.wMinute,
             t.wSecond,
             (double)(GetTickCount64() - startTick) / 1000.0);
-    appendf("GPU: %s; GL safe mode %s\n", crashGpu[0] ? crashGpu : "no GL context yet", graphicsStatus());
+    appendf("GPU: %s; safe mode %s\n", crashGpu[0] ? crashGpu : "no Vulkan device yet", graphicsStatus());
     if (crashGlLimits[0])
         appendf("GL limits: %s\n", crashGlLimits);
     if (crashVr[0])
@@ -848,13 +848,13 @@ void tryMainStack(const CrashRequest* req)
     }
 }
 
-// The last GL steps (vr_glsafe.cpp): the start-up's, and the shaders compiled since.
+// The last steps (vr_glsafe.cpp): the start-up's, and the shaders compiled since.
 void tryGLSteps()
 {
     __try
     {
         if (graphicsSteps(glSteps, sizeof(glSteps), 12) > 0)
-            appendf("\nLast GL steps (oldest first; each named before its GL calls ran):\n%s", glSteps);
+            appendf("\nLast steps (oldest first; each named before its calls ran):\n%s", glSteps);
     } __except (EXCEPTION_EXECUTE_HANDLER)
     {
     }
@@ -897,6 +897,10 @@ void tryDump(const CrashRequest* req)
         mei.ExceptionPointers = req->ep;
         mei.ClientPointers    = FALSE;
         // Small: every thread's stack and registers, the memory they point at, the modules (a few MB).
+        // It halts every other thread, then allocates: one halted inside the process's heap would hang it for ever
+        // (seen with a lost Vulkan device, 2 times in 9: the drivers' and the layers' threads run on). With the heap's
+        // lock ours, none is inside.
+        const BOOL heapLocked = HeapLock(GetProcessHeap());
         dbgHelp.miniDumpWriteDump(GetCurrentProcess(),
                                   GetCurrentProcessId(),
                                   h,
@@ -905,6 +909,8 @@ void tryDump(const CrashRequest* req)
                                   &mei,
                                   NULL,
                                   NULL);
+        if (heapLocked)
+            HeapUnlock(GetProcessHeap());
         CloseHandle(h);
     } __except (EXCEPTION_EXECUTE_HANDLER)
     {

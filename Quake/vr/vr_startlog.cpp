@@ -1,7 +1,7 @@
 // vr_startlog.cpp -- the start-up trace (vr_startup_log; docs/vr-port/archive/ROUND25.md, "startuplog"): each step of
 // the start-up and of the first map's load logged as it begins and ends, with the wall clock since the process started:
-//   [startup +1.234s] video (window, GL context, the engine's shaders) begin
-//   [startup +1.811s] video (window, GL context, the engine's shaders) end (took 577.0 ms)
+//   [startup +1.234s] video (window, Vulkan device, the renderer) begin
+//   [startup +1.811s] video (window, Vulkan device, the renderer) end (took 577.0 ms)
 // (nested steps indented), the stages that only end (VR_TimeMark with no step of their name open) as "done", notes (a
 // pak's files, progs.dat's size and CRC), "first frame shown" and a summary with the slowest steps. The same code on
 // the PC and the Quest: the lines go to the console (Sys_Printf: the terminal, the run's log, logcat on Android, a line
@@ -9,7 +9,8 @@
 // Quest in the app's files folder: vr_android_export startup.log).
 // The heartbeat: a watchdog thread reads what the main thread is in (a seqlock snapshot: no lock the main thread waits
 // on) and, while one step has run longer than 2 s, says every 2 s "still in <step> (<its progress>)": the step's own
-// progress (models 12/40, the signon's frames) and the last GL step (each shader compile and link, the OpenXR calls).
+// progress (models 12/40, the signon's frames) and the last step of the renderer's (the device, its targets, the
+// OpenXR calls).
 // A hang shows where it is. The trace runs from the process's start to the first frame drawn and, when no map loaded
 // in the start-up, on to the first map's first frame. vr_startup_log 0: no console lines (the file still written).
 
@@ -93,8 +94,8 @@ struct Trace
     double               lastMark                 = 0.0;
     char                 lastMarkName[nameLength] = "process start";
     char                 progress[nameLength]     = ""; // the innermost step's (VR_StepProgress, a load's frames)
-    char                 glStep[nameLength]       = ""; // the last GL step since the innermost step began
-    long                 glSteps                  = 0;
+    char                 renderStep[nameLength]   = ""; // the renderer's last step since the innermost step began
+    long                 renderSteps              = 0;
     za::Vector<DoneStep> done;
     int                  phaseFirstDone = 0; // done's first step of the phase being summed up
     za::String           pending;            // the lines before the game folder is known (the file opens then)
@@ -205,14 +206,14 @@ void publish()
         q_snprintf(label, sizeof(label), "the stage after \"%s\"", trace.lastMarkName);
     }
     const za::SizeT n = ZA_STRLEN(label);
-    if (trace.progress[0] || trace.glStep[0])
+    if (trace.progress[0] || trace.renderStep[0])
     {
         q_snprintf(label + n,
                    sizeof(label) - n,
                    " (%s%s%s)",
                    trace.progress,
-                   trace.progress[0] && trace.glStep[0] ? "; " : "",
-                   trace.glStep[0] ? va("GL step %ld: %s", trace.glSteps, trace.glStep) : "");
+                   trace.progress[0] && trace.renderStep[0] ? "; " : "",
+                   trace.renderStep[0] ? va("renderer's step %ld: %s", trace.renderSteps, trace.renderStep) : "");
     }
     const bool active = trace.phase == Phase::Startup || trace.depth > 0 || trace.loadOpen;
 
@@ -227,8 +228,8 @@ void publish()
 
 void clearProgress()
 {
-    trace.progress[0] = 0;
-    trace.glStep[0]   = 0;
+    trace.progress[0]   = 0;
+    trace.renderStep[0] = 0;
 }
 
 void beginStep(const char* name)
@@ -556,14 +557,14 @@ void frameEnd()
     }
 }
 
-void glStep(const char* text)
+void renderStep(const char* text)
 {
     if (trace.phase == Phase::Off || !onMain())
     {
         return;
     }
-    trace.glSteps++;
-    q_strlcpy(trace.glStep, text, sizeof(trace.glStep));
+    trace.renderSteps++;
+    q_strlcpy(trace.renderStep, text, sizeof(trace.renderStep));
     publish();
 }
 

@@ -4150,7 +4150,6 @@ Quake/vr/vr_voicenotes.cpp|startTime 1
 Quake/vr/vr_voicerelay.cpp|@loop:for(ints=0;s<slots;s++) 1
 Quake/vr/vr_voicerelay.cpp|@sv 2
 Quake/vr/vr_vram.cpp|@cl 2
-Quake/vr/vr_vram.cpp|gl 1
 Quake/vr/vr_vram.cpp|last 1
 Quake/vr/vr_vrkick.cpp|@cl 2
 Quake/vr/vr_vrkick.cpp|@cls 1
@@ -5018,7 +5017,7 @@ reviewed:Quake/vr/vr_geomodx_test.cpp|thrownBefore 1
 reviewed:Quake/vr/vr_geomodx_test.cpp|viewAt 1
 reviewed:Quake/vr/vr_geomodx_test.cpp|viewHit 1
 reviewed:Quake/vr/vr_gfxpresets.cpp|pickUndo 1
-reviewed:Quake/vr/vr_gllimits.cpp|gllimits 1
+reviewed:Quake/vr/vr_gltexels.cpp|texels 1
 reviewed:Quake/vr/vr_glsafe.cpp|glGetSites 1
 reviewed:Quake/vr/vr_glsafe.cpp|playCompiles 1
 reviewed:Quake/vr/vr_glutil_gl.cpp|failedNames 1

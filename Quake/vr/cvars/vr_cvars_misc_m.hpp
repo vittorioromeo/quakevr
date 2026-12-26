@@ -46,7 +46,6 @@ extern cvar_t vr_motion_relabel_category;
 extern cvar_t vr_motion_relabel_detail;
 extern cvar_t vr_memstats_log_gpu;
 extern cvar_t vr_memstats_log;
-extern cvar_t vr_memstats_glscan;
 extern cvar_t vr_monsters_press_buttons;
 extern cvar_t vr_monsters_press_buttons_mass;
 extern cvar_t vr_model_watch;

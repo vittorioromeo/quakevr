@@ -15,6 +15,7 @@ extern bool		vk_validating;	 // the layer is on
 extern bool		vk_named;		 // VK_EXT_debug_utils: names and labels reach the layer and RenderDoc
 extern bool		vk_on11;		 // asked for as Vulkan 1.1: every Quest, -vkmobile
 extern bool		vk_lost;		 // the device is gone
+extern bool		vk_lose_planted; // or a test says so (vr_vk_lose): the driver isn't asked why
 extern uint32_t vk_pushedmax;	 // descriptors in the pushed set: 32 with -vkmobile, whatever the PC has
 extern uint32_t vk_tablemax;	 // places in the texture table: 65536 where the device has them
 bool vk_has (const char *extension); // it is on
@@ -110,7 +111,7 @@ qvk_buffer		vk_chunk_create (const char *name, uint32_t size, vk_memkind kind);
 void			vk_ring_end (void);
 void			vk_ring_open (int frame);
 void			vk_ring_trim (void);
-void			vk_buffers_report (void (*line) (void *ctx, const char *name, uint64_t bytes, uint32_t frame), void *ctx);
+void			vk_buffers_report (void (*line) (void *ctx, const char *name, qvk_image image, uint64_t bytes, uint32_t frame), void *ctx);
 
 // ---- vk_frame.c
 void	 vk_frame_open (void); // the first one, by qvk_init

@@ -182,7 +182,7 @@ void      qvk_present (void);                                                   
 void      qvk_constants (uint32_t settings);                                                 // the "lite" word: specialisation constant 1 of every program
 void      qvk_pipelines_warm (const char *list, const char *group);                          // on the job threads
 int       qvk_pipelines_left (void);
-void      qvk_memory_report (void (*line) (void *ctx, const char *name, uint64_t bytes, uint32_t frame), void *ctx);
+void      qvk_memory_report (void (*line) (void *ctx, const char *name, qvk_image image /* 0: a buffer */, uint64_t bytes /* 0: in the tile only, or a runtime's */, uint32_t frame), void *ctx);
 #ifdef __cplusplus
 }
 #endif

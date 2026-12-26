@@ -25,7 +25,7 @@
 qvk_native			   vk;
 qvk_caps			   vk_caps;
 VkPhysicalDeviceLimits vk_limits;
-bool				   vk_validating, vk_named, vk_on11, vk_lost;
+bool				   vk_validating, vk_named, vk_on11, vk_lost, vk_lose_planted;
 uint32_t			   vk_pushedmax, vk_tablemax;
 
 static SDL_mutex		*queuelock, *messagelock;
@@ -359,7 +359,10 @@ static FUNC_NORETURN void DeviceLost (const char *what)
 	at = q_snprintf (text, sizeof (text), "The graphics device was lost (%s, frame %u).\nLast:", what, (unsigned) qvk_frame_number ());
 	for (i = first; i < numcrumbs && at < sizeof (text); i++)
 		at += q_snprintf (text + at, sizeof (text) - at, " %s;", crumbs[i % countof (crumbs)]);
-	if (vkGetDeviceFaultInfoEXT && vk_has (VK_EXT_DEVICE_FAULT_EXTENSION_NAME))
+	for (i = 0; i < QVK_STREAMS && at < sizeof (text); i++)
+		if (vk_stream ((qvk_stream) i)->open)
+			at += q_snprintf (text + at, sizeof (text) - at, "\nOpen: \"%s\"", vk_stream ((qvk_stream) i)->chain[vk_stream ((qvk_stream) i)->step].name);
+	if (!vk_lose_planted && vkGetDeviceFaultInfoEXT && vk_has (VK_EXT_DEVICE_FAULT_EXTENSION_NAME))
 	{
 		VkDeviceFaultCountsEXT counts = {.sType = VK_STRUCTURE_TYPE_DEVICE_FAULT_COUNTS_EXT};
 		if (vkGetDeviceFaultInfoEXT (vk.device, &counts, NULL) >= 0)
@@ -795,6 +798,8 @@ static bool Check (VkPhysicalDevice gpu, bool window, char *lacks, size_t size)
 
 	*lacks = 0;
 	vkGetPhysicalDeviceProperties2 (gpu, &p);
+	if (COM_CheckParm ("-vkold")) // a check of the message: a driver of before
+		p.properties.apiVersion = VK_API_VERSION_1_0;
 	if (p.properties.apiVersion < api)
 	{
 		q_snprintf (lacks, size, "Vulkan %d.%d (it has %d.%d)", VK_API_VERSION_MAJOR (api), VK_API_VERSION_MINOR (api), VK_API_VERSION_MAJOR (p.properties.apiVersion),

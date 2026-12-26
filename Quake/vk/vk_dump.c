@@ -4,6 +4,7 @@
 //   vr_dump buffer <name> 0 <file>         the whole buffer
 //   vr_dump list <file>                    all of them with their sizes and hashes
 //   vr_dump_test [<folder>]                planted ones, dumped and compared
+//   vr_vk_lose [<a pass's name>]            the core told that the device was lost (no GPU is hung), with such a pass open: its report, then the end
 //   vr_vk_memory [list]                    the memory in use after vk_trim: the same at the same map, or something leaks; each image and buffer
 //   vr_vk_samplers                         what the settings' samplers mean now: qvk_sampler_settings as applied
 // A '_' in a name stands for a blank too; "<name>:stencil"; "<name>#<n>" where several have the name.
@@ -410,9 +411,10 @@ static void DumpTest_f (void)
 		Con_Printf ("vr_dump_test: FAIL no device\n");
 }
 
-static void MemoryLine (void *ctx, const char *name, uint64_t bytes, uint32_t frame)
+static void MemoryLine (void *ctx, const char *name, qvk_image image, uint64_t bytes, uint32_t frame)
 {
 	(void) ctx;
+	(void) image;
 	(void) frame;
 	Con_Printf ("  %s: %llu bytes\n", name, (unsigned long long) bytes);
 }
@@ -433,6 +435,25 @@ static void Memory_f (void)
 				(unsigned long long) n.blockbytes);
 }
 
+static void Lose_f (void)
+{
+	const qvk_image_desc d = {.name = "a planted pass's target", .format = QVK_RGBA8, .width = 16, .height = 16, .use = QVK_DRAWN};
+	qvk_pass			 p = {.name = Cmd_Argv (1), .color = {{.load = QVK_DISCARD}}};
+	if (!qvk_native_device ()->device)
+	{
+		Con_Printf ("vr_vk_lose: FAIL no device\n");
+		return;
+	}
+	if (Cmd_Argc () > 1)
+	{
+		p.color[0].image = qvk_image_create (&d);
+		qvk_pass_begin (QVK_WINDOW, &p, 1);
+	}
+	vkDeviceWaitIdle (vk.device); // (a lost device runs nothing: what the end destroys is free)
+	vk_lose_planted = true;
+	vk_must (VK_ERROR_DEVICE_LOST, "planted by vr_vk_lose");
+}
+
 static void Samplers_f (void)
 {
 	int	  mode;
@@ -448,6 +469,7 @@ void vk_dump_commands (void)
 	havecommands = true;
 	Cmd_AddCommand ("vr_dump", Dump_f);
 	Cmd_AddCommand ("vr_dump_test", DumpTest_f);
+	Cmd_AddCommand ("vr_vk_lose", Lose_f);
 	Cmd_AddCommand ("vr_vk_memory", Memory_f);
 	Cmd_AddCommand ("vr_vk_samplers", Samplers_f);
 }

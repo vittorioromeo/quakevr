@@ -285,12 +285,12 @@ VkImageView qvk_native_view (qvk_image i, const qvk_view_of *v)
 	return VK_NULL_HANDLE;
 }
 
-void qvk_memory_report (void (*line) (void *ctx, const char *name, uint64_t bytes, uint32_t frame), void *ctx)
+void qvk_memory_report (void (*line) (void *ctx, const char *name, qvk_image image, uint64_t bytes, uint32_t frame), void *ctx)
 {
 	uint32_t i;
 	for (i = 1; i < numimages; i++)
 		if (images[i].used)
-			line (ctx, images[i].name, 0, 0);
+			line (ctx, images[i].name, (qvk_image) {i}, 0, 0);
 }
 #endif
 

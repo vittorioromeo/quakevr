@@ -33,6 +33,7 @@
     #include "console.h"
     #include "cmd.h"
     #include "host.h"
+    #include "progs.h"
     #include "vk/qvk.h"
     #include "vid.h"
     #include "vr_jobs.hpp"

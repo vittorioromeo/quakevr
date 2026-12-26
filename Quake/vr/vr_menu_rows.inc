@@ -15300,14 +15300,6 @@ QVR_CYCLE_BYNAME(vr_memstats_log,
                  {30.f, "Every 30 s"},
                  {60.f, "Every minute"},
                  {300.f, "Every 5 minutes"})
-QVR_CYCLE_BYNAME(vr_memstats_glscan,
-                 "Memory Log: GL Count",
-                 "vr_memstats_glscan: the log's count of GL objects at each map load. Skip free names (5 ms): the names "
-                 "the driver hands out as free are not asked about, the same count; every name (13 ms): each asked up "
-                 "to 4096 past the last object; both: compared at every load, printed.",
-                 {0.f, "Every name"},
-                 {1.f, "Skip free names"},
-                 {2.f, "Both, compared"})
 QVR_TOGGLE(vr_memstats_log_gpu,
            "Memory Log: GPU",
            "Also sample the GPU for the Memory Log (its clocks, slowdowns, and each program's use of it: SteamVR, "

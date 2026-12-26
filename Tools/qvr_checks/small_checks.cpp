@@ -797,7 +797,7 @@ int checkGlslMain(const Ctx& ctx, const Args&, Out& out)
 namespace
 {
 
-// glsl_bindings (ssbo16): the smallest limits we run on (Quake/vr/vr_gllimits.cpp: Intel's 16 storage bindings; ES
+// glsl_bindings (ssbo16): the smallest limits we run on (Intel's 16 storage bindings; ES
 // 3.1's 24 uniform buffer bindings and 8 image units).
 constexpr int glslStorageBindings = 16, glslUniformBindings = 24, glslImageUnits = 8;
 
@@ -899,7 +899,7 @@ int checkBindingsText(za::StringView text, const za::String& rel, Out& out, int&
         ++found;
         if (binding >= limit)
         {
-            out.line("glsl_bindings: {}:{}: {} binding {} (the limit we target: under {}; Quake/vr/vr_gllimits.cpp)",
+            out.line("glsl_bindings: {}:{}: {} binding {} (the limit we target: under {})",
                      rel,
                      lineAt(text, at),
                      kind,
@@ -922,7 +922,7 @@ int checkBindingsText(za::StringView text, const za::String& rel, Out& out, int&
             ++found;
             if (binding >= glslStorageBindings)
             {
-                out.line("glsl_bindings: {}:{}: a storage buffer bound at {} (the limit we target: under {}; Quake/vr/vr_gllimits.cpp)",
+                out.line("glsl_bindings: {}:{}: a storage buffer bound at {} (the limit we target: under {})",
                          rel,
                          lineAt(text, at),
                          binding,

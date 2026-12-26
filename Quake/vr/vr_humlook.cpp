@@ -2247,7 +2247,7 @@ void testFrame()
 
 extern "C" void VR_HumlookBind(void)
 {
-    if (qvr::humlook::buffer && VR_GLFeatureOn(QVR_GLFEAT_HUMMASK)) // (off: the driver's storage limits, vr_gllimits.cpp)
+    if (qvr::humlook::buffer)
     {
         GL_BindBufferRange(GL_SHADER_STORAGE_BUFFER,
                            QVR_SSBO_BINDING_HUMMASK,

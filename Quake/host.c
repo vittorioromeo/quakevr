@@ -1612,9 +1612,9 @@ void Host_Init (void)
 		Chase_Init ();
 		M_Init ();
 		VR_TimeMark ("colormap, view, menu init"); // QVR
-		VR_StepBegin ("video (window, GL context, the engine's shaders)"); // QVR
+		VR_StepBegin ("video (window, Vulkan device, the renderer)"); // QVR
 		VID_Init ();
-		VR_TimeMark ("video (window, GL context, the engine's shaders)"); // QVR
+		VR_TimeMark ("video (window, Vulkan device, the renderer)"); // QVR
 		VR_StepBegin ("input (SDL game controllers)"); // QVR
 		IN_Init ();
 		VR_TimeMark ("input (SDL game controllers)"); // QVR
@@ -1737,7 +1737,7 @@ void Host_Shutdown(void)
 #endif
 	VR_LogsEnd (); // QVR: the OpenXR messages' summary (vr/vr_runlogs.cpp)
 	VR_DiagnosticsEnd (0); // QVR: diagnostics mode: the summaries, the logs copied, the folder shown (vr/vr_diagnostics.cpp)
-	VR_TimeQuitMark ("logs ended (GL start-up, OpenXR, diagnostics)"); // QVR
+	VR_TimeQuitMark ("logs ended (start-up, OpenXR, diagnostics)"); // QVR
 	// QVR END
 
 // keep Con_Printf from trying to update the screen
@@ -1792,7 +1792,7 @@ void Host_Shutdown(void)
 		VR_ServerShutdown (); // QVR
 		VR_TimeQuitMark ("VR shut down (backend, pool, caches)"); // QVR
 		VID_Shutdown();
-		VR_TimeQuitMark ("video (GL context, window)"); // QVR
+		VR_TimeQuitMark ("video (Vulkan device, window)"); // QVR
 	}
 	else
 #endif

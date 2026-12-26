@@ -36,8 +36,12 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "modelgen.h"
 #include "vk/qvk.h" // qvk_tex, qvk_image
 
-#include "vr_retro.h"    // QVR_RETRO_LUT_UNIT_* (VR_RetroBind)
-#include "vr_gllimits.h" // VR_GLLimitsDecide, VR_GLLimitDefines, VR_GLFeatureOn (ssbo16)
+#include "vr_retro.h" // QVR_RETRO_LUT_UNIT_* (VR_RetroBind)
+
+// The storage buffer bindings of the models' optional masks: the hot barrels' triangles (vr_barrelmask.cpp), the armed
+// humanoids' recolours (vr_humlook.cpp).
+#define QVR_SSBO_BINDING_BARRELMASK 15
+#define QVR_SSBO_BINDING_HUMMASK    4
 
 // johnfitz's struct for passing lerp information to drawing functions (was r_alias.c's; aliaspool2: vr_aliasprep.cpp
 // keeps the ones run ahead)

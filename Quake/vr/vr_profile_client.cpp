@@ -454,10 +454,11 @@ void cost_f()
     za::Vector<double> stamps, records, bare;
     for (int k = 0; k < rounds; k++)
     {
-        const double none = frame(0, 0);
-        stamps.pushBack(frame(passes, 0) - none);
-        records.pushBack(frame(0, passes) - frame(0, 0));
-        bare.pushBack(none);
+        const double before = frame(0, 0), stamped = frame(passes, 0), between = frame(0, 0);
+        const double recorded = frame(0, passes), after = frame(0, 0);
+        stamps.pushBack(stamped - (before + between) / 2.0); // (each beside the two bare ones around it)
+        records.pushBack(recorded - (between + after) / 2.0);
+        bare.pushBack(between);
     }
     Con_Printf(
         "vr_profile_cost: %d pairs, %d passes a frame: their timestamps %.2f us of the CPU's, the profiler's records "

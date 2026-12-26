@@ -1520,13 +1520,12 @@ za::Vector<Item> pageDebugProfiling()
                   "same, to the last bit?), and the afresh solve timed both ways. Long output."),
         header("Memory"),
         row(opt::vr_memstats_log),
-        row(opt::vr_memstats_glscan),
         row(opt::vr_memstats_log_gpu),
         command("Print Memory Now", "vr_memstats")
             .help("vr_memstats: video and system memory, the textures and models loaded, the frame times since the last one."),
         command("Video Memory Report", "vr_vram_report diff")
             .help("vr_vram_report [diff] [csv] [all]: the game's GPU memory by category (eye targets, post effects, world, "
-                  "lightmaps, model skins, text screens, wounds, buffers...) from every GL object's own size, against "
+                  "lightmaps, model skins, text screens, wounds, buffers...) from the renderer's own list of every image and buffer, against "
                   "Windows' count for the process and the other programs (SteamVR, Virtual Desktop). diff: what was made "
                   "and freed since the last report (a leak: a group that keeps growing). csv: every object to quakevr/profile."),
         command("Allocation Sites", "vr_alloc_sites 300")
@@ -1562,10 +1561,6 @@ za::Vector<Item> pageDebugProfiling()
         command("GL Safe Mode Status", "vr_glsafe_status")
             .help("vr_glsafe_status: whether this run is in safe mode and why, each feature, and the last GL steps "
                   "(quakevr/crash/gl_startup.log has the start-up's)."),
-        command("GL Storage Limits Audit", "vr_gl_limits_audit")
-            .help("vr_gl_limits_audit [1]: every linked program's storage and uniform blocks against the driver's limits "
-                  "(or -gllimits <bindings> <blocks> [<fragment blocks> [<compute blocks>]]'s, a smaller GPU's): the programs past them and "
-                  "the heaviest stages; 1: every program. The features the limits turned off are in gl_startup.log."),
         command("Retry the Full Renderer", "vr_glsafe_retry")
             .help("vr_glsafe_retry: the automatic safe mode (kept after a start that crashed, or a safe start that was stopped) "
                   "off from the next start."),

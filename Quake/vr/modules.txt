@@ -248,7 +248,7 @@ client local vr/vr_fallencam vr/vr_fireparticles vr/vr_flamewobble vr/vr_flathdr
 client local vr/vr_fontstyle vr/vr_foveated vr/vr_gadget vr/vr_geomod_draw vr/vr_geomod_rock
 shared process vr/vr_geomodtex vr/vr_geomod_materials
 client local vr/vr_program_cache
-client local vr/vr_gfx_gl vr/vr_gfxpresets vr/vr_gizmo vr/vr_gllimits vr/vr_glsafe vr/vr_gltexels vr/vr_glutil vr/vr_glutil_gl
+client local vr/vr_gfx_gl vr/vr_gfxpresets vr/vr_gizmo vr/vr_glsafe vr/vr_gltexels vr/vr_glutil vr/vr_glutil_gl
 client local vr/vr_eyecheck
 client local vr/vr_gorepresets vr/vr_gpustats vr/vr_grasp_view vr/vr_handsource vr/vr_headaim vr/vr_hitreact_arms
 client local vr/vr_hotsources vr/vr_imgcache vr/vr_imgprefetch vr/vr_imgui vr/vr_kickcancel

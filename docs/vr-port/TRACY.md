@@ -42,9 +42,8 @@ Existing `vr_profile`, panel, CSV captures and benchmark commands remain functio
 
 | Profiling-build control | Default | Purpose |
 |---|---|---|
-| `vr_tracy_status` | command | Connection, nesting depth, drops, GPU pending queries and context generation |
-| `vr_tracy_gpu` | 1 | Enable GPU zones; 0 keeps CPU tracing and drains pending GPU timestamps |
-| `vr_tracy_gpu_detail` | 0 | 0: whole 3D, eyes (and the single-pass multiview pass), shadow maps and window view; 1: every GPU scope, and the draws split where one call drew several passes (see "Full capture") |
+| `vr_tracy_status` | command | Connection, nesting depth, drops, GPU lanes given out |
+| `vr_tracy_gpu` | 1 | The GPU's lane: every render pass, and the GPU work outside passes that has a name |
 | `vr_tracy_render_detail` | 0 | Per-model draw steps (r_alias.c: `alias model`, `alias frame`, `alias light point/finish`, `alias vr instance`, `alias smooth`, `alias motion`, `alias shadow model`): a few zones a model an eye |
 | `vr_tracy_physics_detail` | 0 | A zone per server edict a tick, by its movetype (sv_phys.c) |
 | `vr_tracy_preset full\|off` | command | Every detail cvar for a full capture, or all back to the defaults (Debug > Profiling and Memory: "Tracy Full Capture Preset") |
@@ -52,11 +51,10 @@ Existing `vr_profile`, panel, CSV captures and benchmark commands remain functio
 | `vr_tracy_memory_detail` | 0 | Live baseline and allocation/free/reset events for Zone, Hunk and Cache |
 | `vr_tracy_test_memory` | command | Realloc, forced cache relocation, hunk reset, detail changes and independent byte/count checks |
 
-GPU queries are allocated lazily after the first connection. Collection only reads available results, never waits
-per frame. Context/connection initialization synchronizes a timestamp once; exclude that warmup from measurements.
-The existing always-on phase timers remain enabled for in-game stats. Default Tracy GPU coverage is coarse to avoid
-duplicating all their queries. Detailed GPU zones and many tiny CPU zones can change performance: measure the
-profiling overhead with the workload and settings you are investigating.
+The GPU zones are the renderer's own pass times (`qvk_pass_times`, taken whether Tracy is connected or not), handed over
+a few frames late as whole zones in a lane of their own, "Vulkan": they cost no timestamps of Tracy's and don't nest under
+the CPU's zones. Many tiny CPU zones can change performance: measure the profiling overhead with the workload and
+settings you are investigating.
 
 ### QC zones (`vr_tracy_qc_detail`)
 
@@ -96,7 +94,6 @@ them back to their defaults. Both are on Debug > Profiling and Memory ("Tracy Fu
 | cvar | full | what it adds |
 |---|---|---|
 | `vr_tracy_gpu` | 1 | GPU zones at all |
-| `vr_tracy_gpu_detail` | 1 | every pass its own GPU zone, per eye (below) |
 | `vr_tracy_qc_detail` | 1 | a zone at each engine call into the game code (see "QC zones") |
 | `vr_tracy_physics_detail` | 1 | each server edict's physics by movetype |
 | `vr_tracy_render_detail` | 1 | each alias model's draw steps |
@@ -118,20 +115,10 @@ Steps for a VR capture:
 4. Play (a 60 s fight is plenty). Quit or stop the capture; `vr_tracy_preset off` restores the defaults.
 5. Export as usual (`tracy-csvexport -u -p`, `-g`).
 
-GPU zones with `vr_tracy_gpu_detail 1`, under `eye L`/`eye R` (or `eyes: single pass`):
-
-| Pass | Zone(s) |
-|---|---|
-| depth pre-pass (world and brush models) | `depth prepass` (inside `world` / `brush entities`) |
-| world opaque, parallax, PBR, shadows, **carved decals** | `shading: opaque (parallax, carved decals)`; fences `shading: fences`, sky layers `shading: sky` |
-| world against brush entities | `world`, `brush entities` (split only in this mode: the brush entities then miss the world's pre-pass, so the world shades a few more pixels) |
-| alias models | opaque pass: `alias: world models` (monsters, items, gibs) and `alias: player models` (hands, body, gloves, held and holstered gear); translucent: `alias`; `view model`, `sprite models` |
-| water, sky, particles | `water` (opaque and translucent), `sky`, `particles` (classic), `vr particles`, `sprites`, `half size`, `vr scene distances` |
-| decals | `decals` (the stuck decals), `permanent decals bake`, `permdecal quads/clears/table`, `wounds`, `blob shadows` |
-| lights and shadows | `lights` (clustering), `shadow maps` > `map light world`, `atlas clear`, `dlight shadows`, `portal light shadows`, `map light shadows` |
-| TAA, render scale, post | `taa`, `taa mask/resolve/apply`, `resolve/warp`, `postprocess`, `bloom`, `upscale`, `refraction resolve`, `heat haze`, `haze` |
-| mirror, window, UI | `mirror`, `window view`, `spectator`, `ui`, `hud panel`, `menu panels`, `hidden area`, `portal`, the gadget's zones |
-| runtime | `xr acquire`, `xr release`, `xr submit` (the GPU between the eyes: the runtime's work on our context and its waits) |
+GPU zones: one for each render pass, by its name (`r_passlist 1` lists them; docs/vr-port/vulkan/DESIGN.md), one for each
+named piece of work outside passes (texture and canvas mips), and "waiting for the window's next image" inside the pass that
+draws the window. What shares a pass has one time together: tell its parts apart by A/B (`r_perf_mask`, a cvar off). On a
+tiler (`-vkmobile`, a Quest) nothing outside passes can be timed.
 
 The carved decals' parallax march has no pass of its own: it runs in the world's opaque shader. Measure it by A/B
 (`vr_decal_carve 0`) in the same scene. Blood streams draw as particles, so they are in `vr particles`, and gore draws
@@ -172,11 +159,9 @@ new C scopes and C++ `Scope` use their caller file/line. Native Box3D zones keep
 
 CPU stacks are per-thread and bounded at 256, with a bounded process-lifetime source-location cache (1024 names).
 Overflow suppresses entire zones while preserving nesting; `vr_tracy_status` reports drops. Shared source locations
-survive worker exit. GPU timestamps use a 4096-entry ring and reserve every open zone's end before accepting another
-zone; a full ring drops whole zones rather than blocking. Connection IDs suppress cross-session ends. Main-thread
+survive worker exit. Connection IDs suppress cross-session ends. Main-thread
 non-local Host_Error/Host_EndGame exits explicitly close outstanding bridge zones at the setjmp recovery boundary.
-Before GL destruction, queries are deleted with the context current; the next connection/frame recreates them.
-Tracy's 8-bit GPU context identifier is never wrapped: after 254 reconnect/recreation generations, restart the game
+Tracy's 8-bit GPU context identifier is never wrapped: after 254 reconnections' lanes, restart the game
 to restore GPU tracing (CPU tracing still works).
 
 Stage 2 adds the following targeted coverage, independent of `vr_profile`:
@@ -263,5 +248,5 @@ in [archive/TRACY_LOG.md](archive/TRACY_LOG.md).
   to find who calls what, not to time.
 - These are the mock's numbers: measure again with the workload and headset in question.
 
-The profiling builds have three self-tests: `vr_tracy_test_stack` (nesting past the limit), `vr_tracy_test_error` (ends
-the map with a Host_Error) and `vr_tracy_test_gl_reset` (GPU queries made again). Use them in disposable sessions.
+The profiling builds have two self-tests: `vr_tracy_test_stack` (nesting past the limit) and `vr_tracy_test_error` (ends
+the map with a Host_Error). Use them in disposable sessions.

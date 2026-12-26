@@ -852,6 +852,7 @@ static void VID_StartRenderer (void)
 	VR_EyeCheckStart (gl_renderer, gl_version); // the way of drawing that gave this chip a picture (vr/vr_eyecheck.cpp)
 	gpu = va ("%s | driver %s | Vulkan", caps->name, caps->driver);
 	VR_SetCrashGpu (gpu); // the crash report's "GPU:" line
+	VR_StepNote ("GPU: %s", gpu); // the start-up trace's (vr/vr_startlog.cpp)
 	VR_LogsSystemLine (va ("GPU: %s\n", gpu)); // the run's system.txt (vr/vr_runlogs.cpp)
 
 	if (GL_ShadersAsyncOn ()) // queued: made over the loading panel's frames (GL_ShadersPump)
