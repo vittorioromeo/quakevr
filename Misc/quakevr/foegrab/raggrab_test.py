@@ -95,7 +95,7 @@ gripped, then a vr_mock_play motion moves them (tracking space: x right, y up, -
            again; both hands on its arms: held by 2 hands; killed
            with no hand on it: its death is not an active one ("active death" never printed), as before.
            Its kindlook, kindsave, kindkill and shove (a thrash, 1.2 s held) run with the other kinds' cases.
-  still    (foeshove4) with held fire off, a grunt, an enforcer and an armed knight held 3 times each in a still hand and
+  still    (foeshove4) with held fire off, a grunt, an enforcer and an armed knight held 3 times each (TAKES) in a still hand and
            in a slightly moving one (3 cm about): never "pulled off", never over before its time: each shoves at its
            time and stands.
 """
@@ -125,11 +125,16 @@ FIEND = "monster_demon1"
 DIST = {FIEND: 44, "monster_dog": 42}  # (units ahead: a fiend's head is 33 units ahead of its origin)
 
 
-def pre(mon=GRUNT, notarget=True, extra=""):
+# Frames from the spawn to the take: each finds it at another frame of its idle, so at another part of its body. One take
+# alone changes with anything in the map (its entity's number moves its thinks): the hall's buttons gone, 1b82180398.
+TAKES = (40, 49, 58)
+
+
+def pre(mon=GRUNT, notarget=True, extra="", take=40):
     return ("sv_random_seed 7;map vrtesthall;wait60;setpos -300 0 24 0 0 0;wait5;noclip 0;wait10;god;" + ("notarget;" if notarget else "") +
             "developer 1;vr_foegrab_debug 1;vr_knockdown_debug 1;vr_debug_ragdoll 1;vr_foegrab_leniency 8;" +
-            (f"vr_test_spawn_facing 1;vr_physics_spawn {mon} {DIST.get(mon, 36)};wait40" if isinstance(mon, str) else
-             f"vr_test_spawn {mon};vr_test_spawn_dist 36;impulse 241;wait40") + (";" + extra if extra else ""))
+            (f"vr_test_spawn_facing 1;vr_physics_spawn {mon} {DIST.get(mon, 36)};wait{take}" if isinstance(mon, str) else
+             f"vr_test_spawn {mon};vr_test_spawn_dist 36;impulse 241;wait{take}") + (";" + extra if extra else ""))
 
 
 TALLY = qvrtest.Tally("raggrab")
@@ -374,13 +379,13 @@ def case_lift():
             f"{moved:.0f} units")
 
 
-def led(mon, name, more="", hold=None):
+def led(mon, name, more="", hold=None, take=40):
     arm = hold or TORSO  # (its belly: the same part on both, a knight's forearm is not where a grunt's is)
     keys = [at(0, "main", arm), at(0, "off", REST), (0.3, "cmd +grabmain"), at(0.8, "main", arm),
             at(1.2, "main", add(arm, (0.7, 0.0, 0.0)))]  # (a firm pull: 0.7 m in 0.4 s)
     keys += status(0.75) + status(1.3)
     path = motion("raggrab_" + name, keys)
-    flat = run(name, pre(mon, extra="tune vr_foegrab_raggrab_free 10" + more) + f";vr_mock_play {path};wait200;-grabmain;wait5;"
+    flat = run(name, pre(mon, extra="tune vr_foegrab_raggrab_free 10" + more, take=take) + f";vr_mock_play {path};wait200;-grabmain;wait5;"
                "toggleconsole;quit")
     cls, num = taken(flat)
     pm = pelvis_moves(flat)
@@ -414,11 +419,21 @@ def by_class(name, spawn, cls_want, stands, hold=None, led_most=None, part=None)
 
 
 def case_ogre():
-    cls, flat, st = led(1, "ogre")
-    fell = bool(re.search(r"stagger: \d+ fell", flat))
-    up = "it recovers" in flat or bool(re.search(r"stagger: \d+ recovered", flat))
-    verdict(cls == "monster_ogre" and not fell and up and not bad(flat),
-            f"ogre, the same pull: taken {cls}, fell {fell}, recovered {up} (led {st:.1f} units)")
+    stood = 0
+    takes = TAKES + (67,)
+    for take in takes:
+        cls, flat, st = led(1, f"ogre_{take}", take=take)
+        fell = bool(re.search(r"stagger: \d+ fell", flat))
+        up = "it recovers" in flat or bool(re.search(r"stagger: \d+ recovered", flat))
+        # (Taken at frame 8 of its idle, one of nine, it is led out over its feet and slips out of the hand leaning past
+        # vr_foegrab_slip_lean: over by that rule, a knockdown.)
+        slip = re.search(r"limb grab slipped: \S+ \(\d+\) leaning ([\d.]+) degrees \(it catches itself under ([\d.]+)\)", flat)
+        over = bool(slip) and float(slip.group(1)) > float(slip.group(2)) and "it goes over" in flat
+        stood += up
+        verdict(cls == "monster_ogre" and not fell and (up or over) and not bad(flat),
+                f"ogre, the same pull (taken {take} frames on): taken {cls}, fell in the hand {fell}, recovered {up}, slipped out "
+                f"leaning {slip.group(1) + ' of ' + slip.group(2) if slip else '-'} degrees (led {st:.1f} units)")
+    verdict(stood >= len(takes) - 1, f"ogre, the same pull: stood {stood} takes of {len(takes)} (all but one at least)")
 
 
 def case_hurt():
@@ -748,12 +763,12 @@ def shove_lines(flat):
     return wind, land, float(push.group(1)) if push else 0.0, float(slid.group(1)) if slid else 0.0
 
 
-def shove_play(name, spawn, belly, keys_more=(), extra="", wait=330, free=1.5, end=4.2):
+def shove_play(name, spawn, belly, keys_more=(), extra="", wait=330, free=1.5, end=4.2, take=40):
     """(`free` None: its group's own time, every setting at its default)"""
     keys = [at(0, "main", belly), at(0, "off", REST), (0.3, "cmd +grabmain")] + list(keys_more) + named(end, "end")
     path = motion("raggrab_" + name, keys)
     tune = (f"tune vr_foegrab_raggrab_free {free}" if free is not None else "") + extra
-    return run(name, pre(spawn, extra=tune.lstrip(";")) +
+    return run(name, pre(spawn, extra=tune.lstrip(";"), take=take) +
                f";vr_mock_play {path};wait{wait};-grabmain;wait5;toggleconsole;quit")
 
 
@@ -795,6 +810,21 @@ def case_shove():
         shove_verdict(kind, want, keyed, flat)
 
 
+def shovehand_take(kind, how, want, keyed, take, flat):
+    cls, num = taken(flat)
+    if skipped("shovehand", kind, cls, flat):
+        return
+    if kind == "grunt" and how == "struggling" and re.search(r"stagger: \d+ fell", flat):
+        # (The lightest kind: a hand working it 12 cm to and fro uses its steps up and takes it over at about
+        # 3 s, before its 4: toppled by the struggle, which is no yank and no shove.)
+        wind, land, push, slid = shove_lines(flat)
+        verdict(cls == want and not land and "yanked" not in flat and not bad(flat),
+                f"grunt in a struggling hand, at the defaults: taken over by the struggle before its time (fell True), "
+                f"no push landed {not land}, read as a yank {'yanked' in flat}")
+        return
+    shove_verdict(kind, want, keyed, flat, how=f"in a {how} hand (taken {take} frames on)")
+
+
 def case_shovehand():
     for kind in ("grunt", "crossbowknight"):
         spawn, want, belly, keyed = SHOVERS[kind]
@@ -810,20 +840,11 @@ def case_shovehand():
                     d = (0.12 * math.sin(2 * math.pi * 1.5 * u), 0.0, 0.08 * math.sin(2 * math.pi * 1.1 * u))
                 keys.append(at(t, "main", add(belly, (k * d[0], k * d[1], k * d[2]))))
                 t += 1.0 / 72
-            flat = shove_play(f"shovehand_{kind}_{how}", spawn, belly, keys, free=None, wait=460, end=6.0)
-            cls, num = taken(flat)
-            if skipped("shovehand", kind, cls, flat):
-                continue
-            fell = bool(re.search(r"stagger: \d+ fell", flat))
-            if kind == "grunt" and how == "struggling" and fell:
-                # (The lightest kind: a hand working it 12 cm to and fro uses its steps up and takes it over at about
-                # 3 s, before its 4: toppled by the struggle, which is no yank and no shove.)
-                wind, land, push, slid = shove_lines(flat)
-                verdict(cls == want and not land and "yanked" not in flat and not bad(flat),
-                        f"grunt in a struggling hand, at the defaults: taken over by the struggle before its time (fell {fell}), "
-                        f"no push landed {not land}, read as a yank {'yanked' in flat}")
-                continue
-            shove_verdict(kind, want, keyed, flat, how=f"in a {how} hand")
+            # (The grunt fires at you, and its blast knocks you back, your hand with you: no yank either; it was in 1 take
+            # of 4, 40 and 57 among them.)
+            for take in (TAKES + (57,) if kind == "grunt" and how == "natural" else TAKES[:1]):
+                shovehand_take(kind, how, want, keyed, take, shove_play(
+                    f"shovehand_{kind}_{how}_{take}", spawn, belly, keys, free=None, wait=460, end=6.0, take=take))
 
 
 def case_shovetopple():
@@ -942,7 +963,7 @@ def case_still():
             continue
         spawn, want, belly, keyed = SHOVERS[kind]
         for how in ("still", "slightly moving"):
-            for seed in (7, 8, 9):
+            for take in TAKES:
                 keys, t = [], 0.6
                 while how != "still" and t < 6.0:
                     u = t - 0.6
@@ -953,15 +974,15 @@ def case_still():
                     t += 1.0 / 72
                 # Isolate balance under 3 cm of hand wobble from aiming, shooting and
                 # hit reactions. Fight and liftgun cover live fire separately.
-                flat = shove_play(f"still_{kind}_{how.split()[0]}_{seed}", spawn, belly, keys, free=None, wait=460, end=6.0,
-                                  extra=f";sv_random_seed {seed};tune vr_agrunt_ragfire_held 0")
+                flat = shove_play(f"still_{kind}_{how.split()[0]}_{take}", spawn, belly, keys, free=None, wait=460, end=6.0,
+                                  extra=";tune vr_agrunt_ragfire_held 0", take=take)
                 cls, num = taken(flat)
                 if skipped("still", kind, cls, flat):
                     continue
                 off = "pulled off its feet" in flat
-                shove_verdict(kind, want, keyed, flat, how=f"in a {how} hand (held fire off, seed {seed}, pulled off its feet {off})")
+                shove_verdict(kind, want, keyed, flat, how=f"in a {how} hand (held fire off, taken {take} frames on, pulled off its feet {off})")
                 if off:
-                    verdict(False, f"{kind} in a {how} hand (seed {seed}): pulled off its feet by a hand that did not pull")
+                    verdict(False, f"{kind} in a {how} hand (taken {take} frames on): pulled off its feet by a hand that did not pull")
 
 
 def case_fiend():

@@ -246,3 +246,18 @@ floor, then stands up.
   both feet off for 0.11 s (0.10). Armed ogres end every rise 1.5 to 4 units high, rolled or not: another cause, left. Mean time 2.9 s as before; one that lay on its side and now rolls takes up to 0.8 s longer.
 - **Test**: `Misc/quakevr/ragdoll/rise_test.sh` (`ALL=1`: the others' numbers too). Scene `ogre_getup`.
 - **Left**: the hell knight's get-up is a jump of its own: its death played backwards, its pelvis at 95 to 103 units/s, no roll in it.
+
+## stillhand2: a held grunt's shot at you is not your yank (agent/stillhand2, 2026-12-26)
+
+- **The grunt** (`raggrab_test.py shovehand`): held, it fires at you; its blast knocks you back, your hand with you, at 1.8 m/s. That read
+  as you yanking it: its shove was called off, its time began again, and it often fell. The yank is now the arm's motion against your own
+  place, as the firm pull's (`ragdollLimbHeld`). So walking off with one is no yank either. A real yank still is (`shoveyank`).
+- **Measured**, the take at 26 moments 1/72 s apart: 8 yanks with the hall's buttons, 6 without: not the hall's doing. Mended: none, 25 shove.
+  The other one falls at 4.03 s, 33 degrees over: the knock had dragged it 13 units off its place, and led off its place its lean counts.
+- **The ogre** (`ogre`, the 0.7 m pull): not a fault, and it doesn't stay in its stagger. Taken at frame 8 of its idle it is led out over its
+  feet, slips out of the hand at 1.7 s leaning 41 degrees (it catches itself under 24, `vr_foegrab_slip_lean`), goes down for 2 s and gets
+  up. 7 of 26 moments, all of frame 8; at every other frame seen it catches itself, in the old hall too (which never gave frame 8).
+- **The test**: `still`, `ogre` and the grunt's natural hand take it at 3 or 4 moments (`TAKES`). `still`'s seeds 7, 8, 9 were one and the same
+  take. The ogre may go over only by that slip, in one take of four at most.
+- **Open**: an enforcer in a still hand sinks at the hips, drifts 37 cm out of the hand and goes over, in 3 of 34 moments. As often before
+  "stillhand" above. `still` shows it (taken 58 frames on). Forgetting its steps twice as fast (0.3 s) didn't cure it: tried, taken out.

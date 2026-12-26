@@ -575,8 +575,8 @@ struct LimbRelease
 int ragdollLimbRelease(edict_t* ent, LimbRelease& p, float& speed);
 // (foeshove2) A limb grab's stagger, going (standing, held or just let go of): how far it leans now, the lean it goes
 // over at while held (degrees), its body's level speed (m/s: its parts' momentum over its mass, as
-// ragdollLimbRelease's) and (foeshove3) the speed of the fastest hand holding it (m/s, the hand's own: a yank is the
-// hand's, not the body's sway under a still one). False: none (down, recovered, no ragdoll).
+// ragdollLimbRelease's) and (foeshove3) the speed of the fastest hand holding it (m/s, against its player's own place:
+// a yank is the arm's, not the body's sway under a still one, nor a knock that takes the player along). False: none (down, recovered, no ragdoll).
 struct LimbStance
 {
     float lean{0.f}, limit{0.f}, speed{0.f}, hand{0.f};

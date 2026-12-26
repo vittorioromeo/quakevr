@@ -1703,7 +1703,9 @@ bool ragdollLimbHeld(edict_t* ent, const LimbHold& hold)
         {
             motion.holdVel += ((at - motion.holdAt) / since - motion.holdVel) * (1.f - za::exp(-since / limbHandEven));
             motion.armVel += ((arm - motion.armAt) / since - motion.armVel) * (1.f - za::exp(-since / limbHandEven));
-            g.handSpeed = za::max(g.handSpeed, glm::length(motion.holdVel));
+            // (stillhand2: the arm's motion, as the pull's below. A held grunt's own shotgun blast knocks you, your
+            // hand with you, at 1.8 m/s: that read as your yank, and its shove's time started again: 14 takes of 52.)
+            g.handSpeed = za::max(g.handSpeed, glm::length(motion.armVel));
         }
         else
         {
