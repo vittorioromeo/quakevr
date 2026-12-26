@@ -421,6 +421,12 @@ constexpr const char* extRobustness2       = "VK_EXT_robustness2";
 constexpr const char* extShaderClock       = "VK_KHR_shader_clock";
 constexpr const char* extDeviceFault       = "VK_EXT_device_fault";
 constexpr const char* extMemoryBudget      = "VK_EXT_memory_budget";
+constexpr const char* extStoreOpsQcom      = "VK_QCOM_render_pass_store_ops";
+constexpr const char* extStoreOps          = "VK_EXT_load_store_op_none";
+constexpr const char* extStoreOpsKhr       = "VK_KHR_load_store_op_none";
+
+/// Each of them brings store operation NONE.
+constexpr const char* storeOpsNone[] = {extStoreOpsQcom, extStoreOps, extStoreOpsKhr};
 
 // Extensions, in an order that has each one after what it needs. One with features is on when one of them is.
 constexpr ExtensionRow extensionRows[] = {
@@ -446,9 +452,10 @@ constexpr ExtensionRow extensionRows[] = {
     {extDensityOffset, extDensityMap},
     {extShadingRate, nullptr},
     {extSingleSampled, nullptr},
-    {"VK_EXT_load_store_op_none", nullptr},
+    {extStoreOps, nullptr},
+    {extStoreOpsKhr, nullptr},
     {"VK_QCOM_render_pass_shader_resolve", nullptr},
-    {"VK_QCOM_render_pass_store_ops", nullptr},
+    {extStoreOpsQcom, nullptr},
     {extPerViewViewports, nullptr},
     {extPerViewAreas, nullptr},
     {extTileProperties, nullptr},
@@ -676,18 +683,250 @@ constexpr const char* baseNeeds[] = {"timelineSemaphore", "synchronization2", "h
     return *reinterpret_cast<VkBool32*>(reinterpret_cast<std::byte*>(&features) + row.offset);
 }
 
-/// Chains the core structures and those of the extensions `present` says yes to behind `core`.
+////////////////////////////////////////////////////////////
+// A device asked for as Vulkan 1.1 (DESIGN.md section 8).
+
+/// What Vulkan 1.2 and 1.3 have made core, by the name a 1.1 device has it under.
+constexpr std::string_view laterFunctions[] = {
+#include "probe_later.inc"
+};
+
+/// The features that lie in Features::v11, v12 and v13, each in its own extension's structure (the first three are core 1.1).
+struct Features11
+{
+    VkPhysicalDeviceMultiviewFeatures            multiview{.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MULTIVIEW_FEATURES};
+    VkPhysicalDeviceShaderDrawParametersFeatures drawParameters{
+        .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_DRAW_PARAMETERS_FEATURES};
+    VkPhysicalDevice16BitStorageFeatures         storage16{.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_16BIT_STORAGE_FEATURES};
+    VkPhysicalDeviceTimelineSemaphoreFeaturesKHR timeline{
+        .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_TIMELINE_SEMAPHORE_FEATURES_KHR};
+    VkPhysicalDeviceHostQueryResetFeaturesEXT hostQueryReset{
+        .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_HOST_QUERY_RESET_FEATURES_EXT};
+    VkPhysicalDeviceDescriptorIndexingFeaturesEXT indexing{
+        .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DESCRIPTOR_INDEXING_FEATURES_EXT};
+    VkPhysicalDeviceScalarBlockLayoutFeaturesEXT scalar{
+        .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SCALAR_BLOCK_LAYOUT_FEATURES_EXT};
+    VkPhysicalDeviceUniformBufferStandardLayoutFeaturesKHR standardLayout{
+        .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_UNIFORM_BUFFER_STANDARD_LAYOUT_FEATURES_KHR};
+    VkPhysicalDeviceSynchronization2FeaturesKHR synchronization2{
+        .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SYNCHRONIZATION_2_FEATURES_KHR};
+    VkPhysicalDeviceExtendedDynamicStateFeaturesEXT dynamicState{
+        .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTENDED_DYNAMIC_STATE_FEATURES_EXT};
+    VkPhysicalDeviceExtendedDynamicState2FeaturesEXT dynamicState2{
+        .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTENDED_DYNAMIC_STATE_2_FEATURES_EXT};
+    VkPhysicalDeviceShaderFloat16Int8FeaturesKHR small{
+        .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_FLOAT16_INT8_FEATURES_KHR};
+    VkPhysicalDeviceImagelessFramebufferFeaturesKHR imageless{
+        .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_IMAGELESS_FRAMEBUFFER_FEATURES_KHR};
+    VkPhysicalDeviceSeparateDepthStencilLayoutsFeaturesKHR separateLayouts{
+        .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SEPARATE_DEPTH_STENCIL_LAYOUTS_FEATURES_KHR};
+    VkPhysicalDeviceBufferDeviceAddressFeaturesKHR address{
+        .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_BUFFER_DEVICE_ADDRESS_FEATURES_KHR};
+    VkPhysicalDevicePipelineCreationCacheControlFeaturesEXT cacheControl{
+        .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PIPELINE_CREATION_CACHE_CONTROL_FEATURES_EXT};
+    VkPhysicalDeviceShaderDemoteToHelperInvocationFeaturesEXT demote{
+        .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_DEMOTE_TO_HELPER_INVOCATION_FEATURES_EXT};
+    VkPhysicalDeviceSubgroupSizeControlFeaturesEXT subgroupSize{
+        .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SUBGROUP_SIZE_CONTROL_FEATURES_EXT};
+};
+
+struct Extension11
+{
+    const char* name;
+    bool        required; // one of the 13 that the design asks a 1.1 device for
+};
+
+constexpr const char* extTimeline        = "VK_KHR_timeline_semaphore";
+constexpr const char* extHostQueryReset  = "VK_EXT_host_query_reset";
+constexpr const char* extIndexing        = "VK_EXT_descriptor_indexing";
+constexpr const char* extScalar          = "VK_EXT_scalar_block_layout";
+constexpr const char* extStandardLayout  = "VK_KHR_uniform_buffer_standard_layout";
+constexpr const char* extSync2           = "VK_KHR_synchronization2";
+constexpr const char* extDynamicState    = "VK_EXT_extended_dynamic_state";
+constexpr const char* extDynamicState2   = "VK_EXT_extended_dynamic_state2";
+constexpr const char* extDrawCount       = "VK_KHR_draw_indirect_count";
+constexpr const char* extMirrorOnce      = "VK_KHR_sampler_mirror_clamp_to_edge";
+constexpr const char* extSmall           = "VK_KHR_shader_float16_int8";
+constexpr const char* extImageless       = "VK_KHR_imageless_framebuffer";
+constexpr const char* extSeparateLayouts = "VK_KHR_separate_depth_stencil_layouts";
+constexpr const char* extAddress         = "VK_KHR_buffer_device_address";
+constexpr const char* extCacheControl    = "VK_EXT_pipeline_creation_cache_control";
+constexpr const char* extDemote          = "VK_EXT_shader_demote_to_helper_invocation";
+constexpr const char* extSubgroupSize    = "VK_EXT_subgroup_size_control";
+constexpr const char* extToolingInfo     = "VK_EXT_tooling_info";
+constexpr const char* extFormatList      = "VK_KHR_image_format_list";
+constexpr const char* extDriver          = "VK_KHR_driver_properties";
+constexpr const char* extDepthResolve    = "VK_KHR_depth_stencil_resolve";
+
+constexpr Extension11 extensions11[] = {
+    {extSync2, true},
+    {extTimeline, true},
+    {"VK_KHR_create_renderpass2", true},
+    {extDepthResolve, true},
+    {"VK_KHR_copy_commands2", true},
+    {extStandardLayout, true},
+    {"VK_KHR_push_descriptor", true},
+    {extIndexing, true},
+    {extScalar, true},
+    {extHostQueryReset, true},
+    {extDynamicState, true},
+    {extDynamicState2, true},
+    {extProvokingVertex, true},
+    {extDrawCount, false},
+    {extMirrorOnce, false},
+    {extSmall, false},
+    {extImageless, false},
+    {extSeparateLayouts, false},
+    {extAddress, false},
+    {extCacheControl, false},
+    {extDemote, false},
+    {extSubgroupSize, false},
+    {extToolingInfo, false},
+    {extFormatList, false},
+    {extDriver, false},
+    {"VK_EXT_pipeline_creation_feedback", false},
+};
+
+/// What the Adreno 650 hasn't got (CAPS.md), or what needs more than Vulkan 1.1: never looked at on a 1.1 device, so that a
+/// PC and a Quest 3 stand in for a Quest Pro. Tools for looking at a driver (executables, clocks) aren't hidden.
+constexpr const char* hidden11[] = {
+    "VK_KHR_dynamic_rendering",
+    extLocalRead,
+    "VK_KHR_maintenance4",
+    extMaintenance5,
+    "VK_EXT_shader_viewport_index_layer",
+    "VK_KHR_8bit_storage",
+    "VK_KHR_format_feature_flags2",
+    "VK_EXT_inline_uniform_block",
+    "VK_KHR_vulkan_memory_model",
+    extDepthClipControl,
+    extDepthClampZeroOne,
+    extSingleSampled,
+    extHostImageCopy,
+    extDynamicState3,
+    extLibrary,
+    extGraphicsLibrary,
+    extPipelineBinary,
+    extShaderObject,
+    extPerViewAreas,
+    extDeferredHost,
+    extAcceleration,
+    extRayQuery,
+};
+
+struct StructRow11
+{
+    const char* extension; // null: core 1.1
+    size_t      offset;    // into Features11
+};
+
+constexpr StructRow11 structRows11[] = {
+    {nullptr, offsetof(Features11, multiview)},
+    {nullptr, offsetof(Features11, drawParameters)},
+    {nullptr, offsetof(Features11, storage16)},
+    {extTimeline, offsetof(Features11, timeline)},
+    {extHostQueryReset, offsetof(Features11, hostQueryReset)},
+    {extIndexing, offsetof(Features11, indexing)},
+    {extScalar, offsetof(Features11, scalar)},
+    {extStandardLayout, offsetof(Features11, standardLayout)},
+    {extSync2, offsetof(Features11, synchronization2)},
+    {extDynamicState, offsetof(Features11, dynamicState)},
+    {extDynamicState2, offsetof(Features11, dynamicState2)},
+    {extSmall, offsetof(Features11, small)},
+    {extImageless, offsetof(Features11, imageless)},
+    {extSeparateLayouts, offsetof(Features11, separateLayouts)},
+    {extAddress, offsetof(Features11, address)},
+    {extCacheControl, offsetof(Features11, cacheControl)},
+    {extDemote, offsetof(Features11, demote)},
+    {extSubgroupSize, offsetof(Features11, subgroupSize)},
+};
+
+/// Where a feature of v11, v12 or v13 comes from on a 1.1 device. A feature without a row here counts as lacking.
+struct FieldRow11
+{
+    const char* extension; // null: core 1.1
+    size_t      own;       // into Features11; noField: the extension has no features, being there is enough
+    size_t      feature;   // into Features
+};
+
+constexpr size_t noField = ~size_t{0};
+
+#define PROBE_11(extension, member, group, field) {extension, offsetof(Features11, member.field), offsetof(Features, group.field)}
+
+constexpr FieldRow11 fieldRows11[] = {
+    PROBE_11(nullptr, multiview, v11, multiview),
+    PROBE_11(nullptr, drawParameters, v11, shaderDrawParameters),
+    PROBE_11(nullptr, storage16, v11, storageBuffer16BitAccess),
+    PROBE_11(nullptr, storage16, v11, uniformAndStorageBuffer16BitAccess),
+    PROBE_11(nullptr, storage16, v11, storageInputOutput16),
+    {extDrawCount, noField, offsetof(Features, v12.drawIndirectCount)},
+    {extMirrorOnce, noField, offsetof(Features, v12.samplerMirrorClampToEdge)},
+    {extIndexing, noField, offsetof(Features, v12.descriptorIndexing)},
+    PROBE_11(extSmall, small, v12, shaderFloat16),
+    PROBE_11(extSmall, small, v12, shaderInt8),
+    PROBE_11(extIndexing, indexing, v12, shaderUniformBufferArrayNonUniformIndexing),
+    PROBE_11(extIndexing, indexing, v12, shaderSampledImageArrayNonUniformIndexing),
+    PROBE_11(extIndexing, indexing, v12, shaderStorageBufferArrayNonUniformIndexing),
+    PROBE_11(extIndexing, indexing, v12, shaderStorageImageArrayNonUniformIndexing),
+    PROBE_11(extIndexing, indexing, v12, shaderInputAttachmentArrayNonUniformIndexing),
+    PROBE_11(extIndexing, indexing, v12, descriptorBindingUniformBufferUpdateAfterBind),
+    PROBE_11(extIndexing, indexing, v12, descriptorBindingSampledImageUpdateAfterBind),
+    PROBE_11(extIndexing, indexing, v12, descriptorBindingStorageImageUpdateAfterBind),
+    PROBE_11(extIndexing, indexing, v12, descriptorBindingStorageBufferUpdateAfterBind),
+    PROBE_11(extIndexing, indexing, v12, descriptorBindingUpdateUnusedWhilePending),
+    PROBE_11(extIndexing, indexing, v12, descriptorBindingPartiallyBound),
+    PROBE_11(extIndexing, indexing, v12, descriptorBindingVariableDescriptorCount),
+    PROBE_11(extIndexing, indexing, v12, runtimeDescriptorArray),
+    PROBE_11(extScalar, scalar, v12, scalarBlockLayout),
+    PROBE_11(extImageless, imageless, v12, imagelessFramebuffer),
+    PROBE_11(extStandardLayout, standardLayout, v12, uniformBufferStandardLayout),
+    PROBE_11(extSeparateLayouts, separateLayouts, v12, separateDepthStencilLayouts),
+    PROBE_11(extHostQueryReset, hostQueryReset, v12, hostQueryReset),
+    PROBE_11(extTimeline, timeline, v12, timelineSemaphore),
+    PROBE_11(extAddress, address, v12, bufferDeviceAddress),
+    PROBE_11(extCacheControl, cacheControl, v13, pipelineCreationCacheControl),
+    PROBE_11(extDemote, demote, v13, shaderDemoteToHelperInvocation),
+    PROBE_11(extSubgroupSize, subgroupSize, v13, subgroupSizeControl),
+    PROBE_11(extSubgroupSize, subgroupSize, v13, computeFullSubgroups),
+    PROBE_11(extSync2, synchronization2, v13, synchronization2),
+};
+
+#undef PROBE_11
+
+[[nodiscard]] VkBool32& boolAt(void* structure, size_t offset)
+{
+    return *reinterpret_cast<VkBool32*>(static_cast<std::byte*>(structure) + offset);
+}
+
+/// Chains the core structures and those of the extensions `present` says yes to behind `core`; on a 1.1 device (`own`)
+/// each extension's own structure in place of the core ones.
 template <typename Present>
-void chain(Features& features, Present&& present)
+void chain(Features& features, Features11* own, Present&& present)
 {
     VkBaseOutStructure* last = reinterpret_cast<VkBaseOutStructure*>(&features.core);
 
+    const auto add = [&](void* structure)
+    {
+        last->pNext = static_cast<VkBaseOutStructure*>(structure);
+        last        = last->pNext;
+    };
+
+    if (own != nullptr)
+    {
+        for (const StructRow11& row : structRows11)
+        {
+            if (row.extension == nullptr || present(row.extension))
+            {
+                add(reinterpret_cast<std::byte*>(own) + row.offset);
+            }
+        }
+    }
+
     for (const StructRow& row : structRows)
     {
-        if (row.extension == nullptr || present(row.extension))
+        if (row.extension == nullptr ? own == nullptr : present(row.extension))
         {
-            last->pNext = reinterpret_cast<VkBaseOutStructure*>(reinterpret_cast<std::byte*>(&features) + row.offset);
-            last        = last->pNext;
+            add(reinterpret_cast<std::byte*>(&features) + row.offset);
         }
     }
 
@@ -918,8 +1157,10 @@ void catchCrashes()
     return textOf("%u.%u.%u", VK_API_VERSION_MAJOR(version), VK_API_VERSION_MINOR(version), VK_API_VERSION_PATCH(version));
 }
 
-/// The GPU's clock in MHz now, 0 where it can't be read. (The Adreno driver's file, open to everybody on the Quest.)
-[[nodiscard]] double gpuMegahertz()
+} // namespace
+
+/// (The Adreno driver's file, open to everybody on the Quest.)
+double gpuMegahertz()
 {
 #if defined(__ANDROID__)
     double     megahertz = 0.0;
@@ -940,7 +1181,23 @@ void catchCrashes()
     return 0.0;
 #endif
 }
-} // namespace
+
+
+Shuffle::Shuffle(size_t count) : order(count)
+{
+    std::iota(order.begin(), order.end(), size_t{0});
+}
+
+const std::vector<size_t>& Shuffle::next()
+{
+    for (size_t i = order.size(); i > 1; --i)
+    {
+        state = state * 6364136223846793005u + 1442695040888963407u; // (Knuth's generator)
+        std::swap(order[i - 1], order[(state >> 33) % i]);
+    }
+
+    return order;
+}
 
 
 ////////////////////////////////////////////////////////////
@@ -1021,6 +1278,7 @@ void Base::parse(int argc, char** argv)
     }
 
     report.verbose = flag("verbose");
+    device11       = flag("device11");
 
     if (const std::string json = textOption("json", ""); !json.empty())
     {
@@ -1033,7 +1291,7 @@ void Base::parse(int argc, char** argv)
     }
 
     // These are looked at later, or perhaps never.
-    askedFor.insert({"shaders", "out", "only", "repeats", "raw", "alone", "in-flight", "with", "without", "device", "list"});
+    askedFor.insert({"shaders", "out", "only", "repeats", "raw", "alone", "in-flight", "with", "without", "lacking", "device", "list"});
 }
 
 long Base::option(std::string_view name, long fallback)
@@ -1068,6 +1326,34 @@ bool Base::section(std::string_view name)
     return true;
 }
 
+/// A function of the instance or the device; on a 1.1 device one that is newer under its extension's name first.
+template <typename Function>
+Function Base::load(const char* name, bool ofDevice)
+{
+    const auto ask = [&](const std::string& called)
+    { return ofDevice ? vkGetDeviceProcAddr(device, called.c_str()) : vkGetInstanceProcAddr(instance, called.c_str()); };
+
+    if (!device11 || std::ranges::find(laterFunctions, std::string_view{name}) == std::end(laterFunctions))
+    {
+        return reinterpret_cast<Function>(ask(name));
+    }
+
+    for (const char* const suffix : {"KHR", "EXT", ""})
+    {
+        if (const PFN_vkVoidFunction found = ask(name + std::string{suffix}); found != nullptr)
+        {
+            if (*suffix == '\0')
+            {
+                plain.emplace_back(name);
+            }
+
+            return reinterpret_cast<Function>(found);
+        }
+    }
+
+    return nullptr;
+}
+
 void Base::makeInstance()
 {
     const PFN_vkGetInstanceProcAddr ask = openLoader();
@@ -1093,7 +1379,7 @@ void Base::makeInstance()
         PROBE_VK(vkEnumerateInstanceVersion(&loader));
     }
 
-    if (loader < VK_API_VERSION_1_3)
+    if (loader < VK_API_VERSION_1_1)
     {
         fatal("the Vulkan loader is only %s", versionText(loader).c_str());
     }
@@ -1104,6 +1390,7 @@ void Base::makeInstance()
     PROBE_VK(vkEnumerateInstanceExtensionProperties(nullptr, &count, offered.data()));
 
     std::vector<const char*> wanted;
+    debugMessages = false; // (a second instance is made for a 1.1 device)
 
     for (const VkExtensionProperties& extension : offered)
     {
@@ -1117,23 +1404,27 @@ void Base::makeInstance()
     // The layer, when it is wanted, comes from the environment (VK_INSTANCE_LAYERS: run_probe.py), on the headset by hand.
     const VkApplicationInfo application{.sType            = VK_STRUCTURE_TYPE_APPLICATION_INFO,
                                         .pApplicationName = "Quake VR Vulkan probe",
-                                        .apiVersion       = VK_API_VERSION_1_3};
+                                        .apiVersion = device11 ? VK_API_VERSION_1_1 : std::min(loader, VK_API_VERSION_1_3)};
 
     const VkDebugUtilsMessengerCreateInfoEXT messages = messengerInfo();
     const void*                              next     = &messages;
 
 #if defined(__ANDROID__)
     // The layer reads its settings from the environment everywhere but on Android.
-    constexpr const char*               layerName = "VK_LAYER_KHRONOS_validation";
+    const char* const                   layerName = "VK_LAYER_KHRONOS_validation";
     const VkBool32                      on        = VK_TRUE;
+    const VkBool32 off = VK_FALSE;
     std::vector<VkLayerSettingEXT>      settings;
     VkLayerSettingsCreateInfoEXT        settingsInfo{.sType = VK_STRUCTURE_TYPE_LAYER_SETTINGS_CREATE_INFO_EXT};
     VkLayerInstanceLink                 link{.pfnNextGetInstanceProcAddr = &askBelowLayer};
     VkLayerInstanceCreateInfo           linkInfo{.sType = VK_STRUCTURE_TYPE_LOADER_INSTANCE_CREATE_INFO, .function = VK_LAYER_LINK_INFO};
 
+    // An app names the layer in its package (probe_xr): the loader then puts it below everybody's calls, the OpenXR
+    // runtime's own too, which never hears of a layer that the probe opens.
+    const bool packaged = std::getenv("QVR_PROBE_LAYER_IN_PACKAGE") != nullptr;
     openHeadsetLayer(ask);
 
-    if (headsetLayer.ask != nullptr)
+    if (headsetLayer.ask != nullptr || packaged)
     {
         for (const auto& [variable, setting] : {std::pair{"VK_LAYER_VALIDATE_SYNC", "validate_sync"},
                                                 std::pair{"VK_LAYER_SYNCVAL_SHADER_ACCESSES_HEURISTIC",
@@ -1145,15 +1436,26 @@ void Base::makeInstance()
             }
         }
 
+        if (packaged) // (who asks the layer on purpose, as probe_xr does, asks more than ten times)
+        {
+            settings.push_back({layerName, "enable_message_limit", VK_LAYER_SETTING_TYPE_BOOL32_EXT, 1, &off});
+        }
+
         if (!debugMessages)
         {
-            headsetLayer.ownMessages = debugMessages = true;
+            headsetLayer.ownMessages = !packaged;
+            debugMessages            = true;
             wanted.push_back(VK_EXT_DEBUG_UTILS_EXTENSION_NAME);
         }
 
         settingsInfo.pNext        = next;
         settingsInfo.settingCount = static_cast<uint32_t>(settings.size());
         settingsInfo.pSettings    = settings.data();
+        next                      = &settingsInfo;
+    }
+
+    if (headsetLayer.ask != nullptr)
+    {
         linkInfo.pNext            = &settingsInfo;
         linkInfo.u.pLayerInfo     = &link;
         next                      = &linkInfo;
@@ -1162,13 +1464,19 @@ void Base::makeInstance()
     }
 #endif
 
-    const VkInstanceCreateInfo info{.sType                   = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO,
-                                    .pNext                   = debugMessages ? next : nullptr,
-                                    .pApplicationInfo        = &application,
-                                    .enabledExtensionCount   = static_cast<uint32_t>(wanted.size()),
-                                    .ppEnabledExtensionNames = wanted.data()};
+    VkInstanceCreateInfo info{.sType                   = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO,
+                              .pNext                   = debugMessages ? next : nullptr,
+                              .pApplicationInfo        = &application,
+                              .enabledExtensionCount   = static_cast<uint32_t>(wanted.size()),
+                              .ppEnabledExtensionNames = wanted.data()};
 
-    PROBE_VK(vkCreateInstance(&info, nullptr, &instance));
+#if defined(__ANDROID__)
+    info.enabledLayerCount   = packaged ? 1 : 0;
+    info.ppEnabledLayerNames = &layerName;
+#endif
+
+    PROBE_VK(config.maker.instance ? config.maker.instance(vkGetInstanceProcAddr, info, &instance)
+                                   : vkCreateInstance(&info, nullptr, &instance));
 
 #if defined(__ANDROID__)
     if (headsetLayer.ask != nullptr)
@@ -1178,7 +1486,7 @@ void Base::makeInstance()
 #endif
 
 #define PROBE_GLOBAL(name)
-#define PROBE_INSTANCE(name) name = reinterpret_cast<PFN_##name>(vkGetInstanceProcAddr(instance, #name));
+#define PROBE_INSTANCE(name) name = load<PFN_##name>(#name, false);
 #define PROBE_DEVICE(name)
 #include "probe_functions.inc"
 #undef PROBE_GLOBAL
@@ -1253,6 +1561,13 @@ void Base::pickDevice()
         chosen = chosen < 0 && count > 0 ? 0 : chosen;
     }
 
+    if (config.maker.gpu)
+    {
+        const VkPhysicalDevice theirs = config.maker.gpu(instance);
+        const auto             found  = std::ranges::find(all, theirs);
+        chosen                        = found == all.end() ? -1 : static_cast<int>(found - all.begin());
+    }
+
     if (chosen < 0)
     {
         fatal("no Vulkan device '%s' among %u", wanted.c_str(), count);
@@ -1260,11 +1575,27 @@ void Base::pickDevice()
 
     gpu = all[static_cast<size_t>(chosen)];
 
-    if (each[static_cast<size_t>(chosen)].apiVersion < VK_API_VERSION_1_3)
+    const uint32_t api = each[static_cast<size_t>(chosen)].apiVersion;
+
+    if (api < VK_API_VERSION_1_1)
     {
-        fatal("%s has only Vulkan %s",
-              each[static_cast<size_t>(chosen)].deviceName,
-              versionText(each[static_cast<size_t>(chosen)].apiVersion).c_str());
+        fatal("%s has only Vulkan %s", each[static_cast<size_t>(chosen)].deviceName, versionText(api).c_str());
+    }
+
+    if (api < VK_API_VERSION_1_3 && !device11)
+    {
+        note("probe: %s has only Vulkan %s: as --device11", each[static_cast<size_t>(chosen)].deviceName, versionText(api).c_str());
+
+        if (messenger != VK_NULL_HANDLE)
+        {
+            vkDestroyDebugUtilsMessengerEXT(instance, messenger, nullptr);
+            messenger = VK_NULL_HANDLE;
+        }
+
+        vkDestroyInstance(instance, nullptr);
+        device11 = true;
+        makeInstance();
+        pickDevice();
     }
 }
 
@@ -1282,8 +1613,77 @@ void Base::chooseFeatures()
         offered.insert(extension.extensionName);
     }
 
-    chain(supported, [&](const char* extension) { return offered.contains(extension); });
+    for (const std::string& name : namesIn(textOption("lacking", "")))
+    {
+        if (offered.erase(name) == 0)
+        {
+            fatal("--lacking=%s: the device has no such extension anyway", name.c_str());
+        }
+    }
+
+    const auto skip = [&](const std::vector<std::string>& missing)
+    {
+        VkPhysicalDeviceProperties mine;
+        vkGetPhysicalDeviceProperties(gpu, &mine);
+        Line{"skip"}.add("device", mine.deviceName).add("platform", platformName()).add("device11", device11).add("lacks", missing);
+        printEnd(nullptr);
+        leave(3);
+    };
+
+    if (device11)
+    {
+        for (const char* name : hidden11)
+        {
+            if (offered.erase(name) > 0)
+            {
+                hidden.emplace_back(name);
+            }
+        }
+
+        // (Of the three extensions for store operation NONE the Adreno 650 has Qualcomm's alone.)
+        for (const char* const name : {extStoreOps, extStoreOpsKhr})
+        {
+            if (offered.contains(extStoreOpsQcom) && offered.erase(name) > 0)
+            {
+                hidden.emplace_back(name);
+            }
+        }
+    }
+
+    Features11 own;
+    chain(supported, device11 ? &own : nullptr, [&](const char* extension) { return offered.contains(extension); });
     vkGetPhysicalDeviceFeatures2(gpu, &supported.core);
+
+    if (device11)
+    {
+        supported.core.pNext = nullptr; // (`own` goes)
+
+        for (const FieldRow11& row : fieldRows11)
+        {
+            boolAt(&supported, row.feature) = row.own != noField ? boolAt(&own, row.own)
+                                                                 : (offered.contains(row.extension) ? VK_TRUE : VK_FALSE);
+        }
+
+        std::vector<std::string> missing;
+
+        for (const Extension11& extension : extensions11)
+        {
+            if (extension.required && !offered.contains(extension.name))
+            {
+                missing.emplace_back(extension.name);
+            }
+        }
+
+        if (missing.empty() && (own.dynamicState.extendedDynamicState != VK_TRUE || own.dynamicState2.extendedDynamicState2 != VK_TRUE))
+        {
+            missing.emplace_back("extendedDynamicState and extendedDynamicState2");
+        }
+
+        if (!missing.empty())
+        {
+            skip(missing);
+        }
+    }
 
     // What was asked for, by name.
     std::set<std::string> with    = namesIn(textOption("with", ""));
@@ -1294,6 +1694,7 @@ void Base::chooseFeatures()
     const bool withoutAll = without.erase("all") > 0;
 
     std::set<std::string> known = offered;
+    known.insert(hidden.begin(), hidden.end());
 
     for (const FeatureRow& row : featureRows)
     {
@@ -1394,6 +1795,29 @@ void Base::chooseFeatures()
         }
     }
 
+    // What a 1.1 device has by an extension's name: the 13 always, the others when they are wanted.
+    if (device11)
+    {
+        for (const Extension11& extension : extensions11)
+        {
+            if (offered.contains(extension.name) && (extension.required || wanted(extension.name, nullptr, byDefault)))
+            {
+                extensions.insert(extension.name);
+            }
+        }
+
+        for (const FeatureRow& row : featureRows)
+        {
+            const FieldRow11* const from = std::ranges::find(fieldRows11, row.offset, &FieldRow11::feature);
+
+            if (from != std::end(fieldRows11) && from->extension != nullptr && !extensions.contains(from->extension) &&
+                bitOf(features, row) == VK_TRUE)
+            {
+                turnOff(row);
+            }
+        }
+    }
+
     // Extensions: those with features when one of them is on, the others when they are wanted.
     for (const ExtensionRow& row : extensionRows)
     {
@@ -1470,14 +1894,18 @@ void Base::chooseFeatures()
         }
     }
 
+    // Store operation NONE is core in Vulkan 1.3; before that one of three extensions has to bring it.
+    if (device11 && std::ranges::none_of(storeOpsNone, [&](const char* name) { return extensions.contains(name); }))
+    {
+        missing.insert(missing.end(), std::begin(storeOpsNone), std::end(storeOpsNone));
+    }
+
     if (!missing.empty())
     {
-        VkPhysicalDeviceProperties mine;
-        vkGetPhysicalDeviceProperties(gpu, &mine);
-        Line{"skip"}.add("device", mine.deviceName).add("platform", platformName()).add("lacks", missing);
-        printEnd(nullptr);
-        leave(3);
+        skip(missing);
     }
+
+    toolQuery = offered.contains(extToolingInfo);
 }
 
 void Base::makeDevice()
@@ -1537,7 +1965,23 @@ void Base::makeDevice()
         }
     }
 
-    chain(features, [&](const char* extension) { return extensions.contains(extension); });
+    Features11 own;
+
+    if (device11)
+    {
+        for (const FieldRow11& row : fieldRows11)
+        {
+            if (row.own != noField)
+            {
+                boolAt(&own, row.own) = boolAt(&features, row.feature);
+            }
+        }
+
+        own.dynamicState.extendedDynamicState   = VK_TRUE;
+        own.dynamicState2.extendedDynamicState2 = VK_TRUE;
+    }
+
+    chain(features, device11 ? &own : nullptr, [&](const char* extension) { return extensions.contains(extension); });
 
     if (config.extraFeatures != nullptr)
     {
@@ -1578,11 +2022,13 @@ void Base::makeDevice()
                                   .enabledExtensionCount   = static_cast<uint32_t>(names.size()),
                                   .ppEnabledExtensionNames = names.data()};
 
-    PROBE_VK(vkCreateDevice(gpu, &info, nullptr, &device));
+    PROBE_VK(config.maker.device ? config.maker.device(vkGetInstanceProcAddr, gpu, info, &device)
+                                 : vkCreateDevice(gpu, &info, nullptr, &device));
+    features.core.pNext = nullptr; // (what is chained there doesn't outlive this)
 
 #define PROBE_GLOBAL(name)
 #define PROBE_INSTANCE(name)
-#define PROBE_DEVICE(name) name = reinterpret_cast<PFN_##name>(vkGetDeviceProcAddr(device, #name));
+#define PROBE_DEVICE(name) name = load<PFN_##name>(#name, true);
 #include "probe_functions.inc"
 #undef PROBE_GLOBAL
 #undef PROBE_INSTANCE
@@ -1611,7 +2057,7 @@ void Base::describe()
     {
         structure.sType = type;
 
-        if (extension == nullptr || extensions.contains(extension))
+        if (extension == nullptr ? !device11 : extensions.contains(extension))
         {
             *last = &structure;
             last  = &structure.pNext;
@@ -1627,14 +2073,78 @@ void Base::describe()
         VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FRAGMENT_DENSITY_MAP_OFFSET_PROPERTIES_QCOM,
         extDensityOffset);
     add(shadingRateProperties, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FRAGMENT_SHADING_RATE_PROPERTIES_KHR, extShadingRate);
+
+    // On a 1.1 device each structure from where it comes there, and then into the ones that hold them for the probes.
+    VkPhysicalDeviceSubgroupProperties            subgroup{.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SUBGROUP_PROPERTIES};
+    VkPhysicalDeviceMultiviewProperties           multiview{.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MULTIVIEW_PROPERTIES};
+    VkPhysicalDeviceDriverPropertiesKHR           driver{};
+    VkPhysicalDeviceDepthStencilResolveProperties depthResolve{};
+    VkPhysicalDeviceDescriptorIndexingProperties  indexing{};
+
+    if (device11)
+    {
+        multiview.pNext = &subgroup;
+        *last           = &multiview;
+        last            = &subgroup.pNext;
+        add(driver, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DRIVER_PROPERTIES, extDriver);
+        add(depthResolve, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DEPTH_STENCIL_RESOLVE_PROPERTIES, extDepthResolve);
+        add(indexing, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DESCRIPTOR_INDEXING_PROPERTIES, extIndexing);
+    }
+
     vkGetPhysicalDeviceProperties2(gpu, &all);
     properties = all.properties;
 
+    if (device11)
+    {
+        properties11.subgroupSize                = subgroup.subgroupSize;
+        properties11.subgroupSupportedStages     = subgroup.supportedStages;
+        properties11.subgroupSupportedOperations = subgroup.supportedOperations;
+        properties11.maxMultiviewViewCount       = multiview.maxMultiviewViewCount;
+        properties11.maxMultiviewInstanceIndex   = multiview.maxMultiviewInstanceIndex;
+        properties12.driverID                    = driver.driverID;
+        std::ranges::copy(driver.driverName, properties12.driverName);
+        std::ranges::copy(driver.driverInfo, properties12.driverInfo);
+        properties12.supportedDepthResolveModes   = depthResolve.supportedDepthResolveModes;
+        properties12.supportedStencilResolveModes = depthResolve.supportedStencilResolveModes;
+        properties12.independentResolveNone       = depthResolve.independentResolveNone;
+        properties12.independentResolve           = depthResolve.independentResolve;
+
+#define PROBE_SAME(field) properties12.field = indexing.field;
+        PROBE_SAME(maxUpdateAfterBindDescriptorsInAllPools)
+        PROBE_SAME(maxPerStageDescriptorUpdateAfterBindSamplers)
+        PROBE_SAME(maxPerStageDescriptorUpdateAfterBindUniformBuffers)
+        PROBE_SAME(maxPerStageDescriptorUpdateAfterBindStorageBuffers)
+        PROBE_SAME(maxPerStageDescriptorUpdateAfterBindSampledImages)
+        PROBE_SAME(maxPerStageDescriptorUpdateAfterBindStorageImages)
+        PROBE_SAME(maxPerStageDescriptorUpdateAfterBindInputAttachments)
+        PROBE_SAME(maxPerStageUpdateAfterBindResources)
+        PROBE_SAME(maxDescriptorSetUpdateAfterBindSamplers)
+        PROBE_SAME(maxDescriptorSetUpdateAfterBindUniformBuffers)
+        PROBE_SAME(maxDescriptorSetUpdateAfterBindUniformBuffersDynamic)
+        PROBE_SAME(maxDescriptorSetUpdateAfterBindStorageBuffers)
+        PROBE_SAME(maxDescriptorSetUpdateAfterBindStorageBuffersDynamic)
+        PROBE_SAME(maxDescriptorSetUpdateAfterBindSampledImages)
+        PROBE_SAME(maxDescriptorSetUpdateAfterBindStorageImages)
+        PROBE_SAME(maxDescriptorSetUpdateAfterBindInputAttachments)
+#undef PROBE_SAME
+    }
+
     // Which layers are in the way of a call.
-    uint32_t count = 0;
-    PROBE_VK(vkGetPhysicalDeviceToolProperties(gpu, &count, nullptr));
-    std::vector<VkPhysicalDeviceToolProperties> tools(count, {.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_TOOL_PROPERTIES});
-    PROBE_VK(vkGetPhysicalDeviceToolProperties(gpu, &count, tools.data()));
+    uint32_t                                    count = 0;
+    std::vector<VkPhysicalDeviceToolProperties> tools;
+    bool                                        canAsk = !device11 || toolQuery;
+
+#if defined(__ANDROID__)
+    canAsk    = canAsk || headsetLayer.ask != nullptr; // (the layer answers for itself)
+    validated = headsetLayer.ask != nullptr;
+#endif
+
+    if (canAsk && vkGetPhysicalDeviceToolProperties != nullptr)
+    {
+        PROBE_VK(vkGetPhysicalDeviceToolProperties(gpu, &count, nullptr));
+        tools.resize(count, {.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_TOOL_PROPERTIES});
+        PROBE_VK(vkGetPhysicalDeviceToolProperties(gpu, &count, tools.data()));
+    }
 
     std::vector<std::string> toolNames;
 
@@ -1710,6 +2220,9 @@ void Base::describe()
         .add("platform", platformName())
         .add("type", deviceTypeName(properties.deviceType))
         .add("api", versionText(properties.apiVersion))
+        .add("device11", device11)
+        .add("hidden", hidden)
+        .add("plain_functions", plain)
         .add("driver", std::string{properties12.driverName} + " " + properties12.driverInfo)
         .add("driver_version", properties.driverVersion)
         .add("validated", validated)
@@ -1853,6 +2366,16 @@ void Base::destroyAll()
         }
     }
 
+    for (const auto& [of, record] : framebuffers)
+    {
+        vkDestroyFramebuffer(device, record.framebuffer, nullptr);
+    }
+
+    for (const auto& [of, pass] : passes)
+    {
+        vkDestroyRenderPass(device, pass, nullptr);
+    }
+
     for (const auto& [name, module] : shaders)
     {
         vkDestroyShaderModule(device, module, nullptr);
@@ -1865,7 +2388,10 @@ void Base::destroyAll()
             vkDestroyImageView(device, view, nullptr);
         }
 
-        vkDestroyImage(device, image, nullptr);
+        if (!record.adopted)
+        {
+            vkDestroyImage(device, image, nullptr);
+        }
     }
 
     for (const auto& [buffer, memory] : buffers)
@@ -2109,6 +2635,21 @@ void fillImageInfo(ImageInfo& out, const ImageDesc& desc)
                 .tiling      = desc.tiling,
                 .usage = desc.usage | (desc.transient ? VkFlags{VK_IMAGE_USAGE_TRANSIENT_ATTACHMENT_BIT} : VkFlags{0})};
 }
+
+[[nodiscard]] VkImageViewType viewTypeOf(const ImageDesc& desc)
+{
+    if (desc.depth > 1)
+    {
+        return VK_IMAGE_VIEW_TYPE_3D;
+    }
+
+    if (desc.cube)
+    {
+        return desc.layers > 6 ? VK_IMAGE_VIEW_TYPE_CUBE_ARRAY : VK_IMAGE_VIEW_TYPE_CUBE;
+    }
+
+    return desc.layers > 1 || desc.array ? VK_IMAGE_VIEW_TYPE_2D_ARRAY : VK_IMAGE_VIEW_TYPE_2D;
+}
 } // namespace
 
 bool Base::canMake(const ImageDesc& desc) const
@@ -2169,18 +2710,7 @@ Image Base::makeImage(const ImageDesc& desc)
     image.memory = allocateFrom(needs.memoryRequirements, type, linear, wantsOwn || image.lazy, wantsOwn ? image.image : VK_NULL_HANDLE);
     PROBE_VK(vkBindImageMemory(device, image.image, image.memory.memory, image.memory.offset));
 
-    if (desc.depth > 1)
-    {
-        image.viewType = VK_IMAGE_VIEW_TYPE_3D;
-    }
-    else if (desc.cube)
-    {
-        image.viewType = desc.layers > 6 ? VK_IMAGE_VIEW_TYPE_CUBE_ARRAY : VK_IMAGE_VIEW_TYPE_CUBE;
-    }
-    else
-    {
-        image.viewType = desc.layers > 1 || desc.array ? VK_IMAGE_VIEW_TYPE_2D_ARRAY : VK_IMAGE_VIEW_TYPE_2D;
-    }
+    image.viewType = viewTypeOf(desc);
 
     {
         const std::lock_guard lock{mutex};
@@ -2193,6 +2723,22 @@ Image Base::makeImage(const ImageDesc& desc)
         image.view = makeView(image, {});
     }
 
+    return image;
+}
+
+Image Base::adopt(VkImage theirs, const ImageDesc& desc)
+{
+    Image image;
+    image.image    = theirs;
+    image.desc     = desc;
+    image.viewType = viewTypeOf(desc);
+
+    {
+        const std::lock_guard lock{mutex};
+        images[theirs].adopted = true;
+    }
+
+    image.view = makeView(image, {});
     return image;
 }
 
@@ -2226,6 +2772,7 @@ VkImageView Base::makeView(const Image& image, const ViewDesc& desc)
 
     const std::lock_guard lock{mutex};
     images[image.image].views.push_back(view);
+    views[view] = {.image = image.image, .format = info.format, .samples = image.desc.samples};
     return view;
 }
 
@@ -2294,11 +2841,29 @@ void Base::destroy(Image& image)
 
     for (const VkImageView view : found->second.views)
     {
+        // (A later view may get the same handle.)
+        for (auto at = framebuffers.begin(); at != framebuffers.end();)
+        {
+            if (std::ranges::find(at->second.views, view) == at->second.views.end())
+            {
+                ++at;
+                continue;
+            }
+
+            vkDestroyFramebuffer(device, at->second.framebuffer, nullptr);
+            at = framebuffers.erase(at);
+        }
+
+        views.erase(view);
         vkDestroyImageView(device, view, nullptr);
     }
 
-    vkDestroyImage(device, image.image, nullptr);
-    free(found->second.memory);
+    if (!found->second.adopted)
+    {
+        vkDestroyImage(device, image.image, nullptr);
+        free(found->second.memory);
+    }
+
     images.erase(found);
     image = {};
 }
@@ -3344,10 +3909,21 @@ VkPipeline Base::makeGraphics(const GraphicsDesc& desc)
                                                   .depthAttachmentFormat   = desc.depth,
                                                   .stencilAttachmentFormat = desc.stencil};
 
+    // A 1.1 device has render pass objects alone.
+    constexpr VkPipelineCreateFlags byRate = VK_PIPELINE_CREATE_RENDERING_FRAGMENT_SHADING_RATE_ATTACHMENT_BIT_KHR;
+    const bool                      translated = device11 && desc.renderPass == VK_NULL_HANDLE;
+    const VkRenderPass              pass       = translated ? renderPassFor(desc.colours,
+                                                                    desc.depth,
+                                                                    desc.stencil,
+                                                                    desc.samples,
+                                                                    desc.viewMask,
+                                                                    (desc.flags & byRate) != 0)
+                                                            : desc.renderPass;
+
     const VkGraphicsPipelineCreateInfo
         info{.sType               = VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO,
-             .pNext               = desc.renderPass == VK_NULL_HANDLE ? &rendering : desc.next,
-             .flags               = desc.flags,
+             .pNext               = pass == VK_NULL_HANDLE ? &rendering : desc.next,
+             .flags               = translated ? desc.flags & ~byRate : desc.flags,
              .stageCount          = static_cast<uint32_t>(stages.size()),
              .pStages             = stages.data(),
              .pVertexInputState   = &vertexInput,
@@ -3359,7 +3935,7 @@ VkPipeline Base::makeGraphics(const GraphicsDesc& desc)
              .pColorBlendState    = &blending,
              .pDynamicState       = &dynamic,
              .layout              = desc.layout,
-             .renderPass          = desc.renderPass,
+             .renderPass          = pass,
              .subpass             = desc.subpass};
 
     VkPipeline pipeline = VK_NULL_HANDLE;
@@ -3398,8 +3974,340 @@ void Base::setViewport(VkCommandBuffer cmd, VkExtent2D size, bool flipped)
     vkCmdSetScissor(cmd, 0, 1, &scissor);
 }
 
+
+////////////////////////////////////////////////////////////
+// Render pass objects for a device without dynamic rendering.
+
+/// Everything a render pass object depends on: its attachments as beginRendering was given them, one subpass.
+struct Base::PassKey
+{
+    struct Part
+    {
+        VkFormat            format       = VK_FORMAT_UNDEFINED;
+        uint32_t            samples      = 1;
+        VkAttachmentLoadOp  load         = VK_ATTACHMENT_LOAD_OP_LOAD;
+        VkAttachmentStoreOp store        = VK_ATTACHMENT_STORE_OP_STORE;
+        VkAttachmentLoadOp  stencilLoad  = VK_ATTACHMENT_LOAD_OP_LOAD;
+        VkAttachmentStoreOp stencilStore = VK_ATTACHMENT_STORE_OP_STORE;
+        VkImageLayout       layout       = VK_IMAGE_LAYOUT_GENERAL; // before, in and after the pass: it changes none
+    };
+
+    std::vector<Part>     parts;
+    std::vector<uint32_t> colours;  // places in `parts`, or VK_ATTACHMENT_UNUSED
+    std::vector<uint32_t> resolves; // as many
+    uint32_t              depth        = VK_ATTACHMENT_UNUSED;
+    uint32_t              depthResolve = VK_ATTACHMENT_UNUSED;
+    VkResolveModeFlagBits depthMode    = VK_RESOLVE_MODE_NONE;
+    VkResolveModeFlagBits stencilMode  = VK_RESOLVE_MODE_NONE;
+    uint32_t              rate         = VK_ATTACHMENT_UNUSED;
+    VkExtent2D            rateTexel{};
+    uint32_t              viewMask = 0;
+
+    uint32_t add(const Part& part)
+    {
+        parts.push_back(part);
+        return static_cast<uint32_t>(parts.size() - 1);
+    }
+
+    [[nodiscard]] std::vector<uint32_t> words() const
+    {
+        std::vector<uint32_t> out{static_cast<uint32_t>(parts.size()),
+                                  static_cast<uint32_t>(colours.size()),
+                                  depth,
+                                  depthResolve,
+                                  static_cast<uint32_t>(depthMode),
+                                  static_cast<uint32_t>(stencilMode),
+                                  rate,
+                                  rateTexel.width,
+                                  rateTexel.height,
+                                  viewMask};
+
+        for (const Part& part : parts)
+        {
+            out.insert(out.end(),
+                       {static_cast<uint32_t>(part.format),
+                        part.samples,
+                        static_cast<uint32_t>(part.load),
+                        static_cast<uint32_t>(part.store),
+                        static_cast<uint32_t>(part.stencilLoad),
+                        static_cast<uint32_t>(part.stencilStore),
+                        static_cast<uint32_t>(part.layout)});
+        }
+
+        out.insert(out.end(), colours.begin(), colours.end());
+        out.insert(out.end(), resolves.begin(), resolves.end());
+        return out;
+    }
+};
+
+VkRenderPass Base::renderPass(const PassKey& key) const
+{
+    const std::lock_guard lock{mutex};
+    const auto [found, isNew] = passes.try_emplace(key.words(), VK_NULL_HANDLE);
+
+    if (!isNew)
+    {
+        return found->second;
+    }
+
+    std::vector<VkAttachmentDescription2> attachments;
+
+    for (const PassKey::Part& part : key.parts)
+    {
+        attachments.push_back({.sType          = VK_STRUCTURE_TYPE_ATTACHMENT_DESCRIPTION_2,
+                               .format         = part.format,
+                               .samples        = static_cast<VkSampleCountFlagBits>(part.samples),
+                               .loadOp         = part.load,
+                               .storeOp        = part.store,
+                               .stencilLoadOp  = part.stencilLoad,
+                               .stencilStoreOp = part.stencilStore,
+                               .initialLayout  = part.layout,
+                               .finalLayout    = part.layout});
+    }
+
+    const auto refer = [&](uint32_t part)
+    {
+        return VkAttachmentReference2{.sType      = VK_STRUCTURE_TYPE_ATTACHMENT_REFERENCE_2,
+                                      .attachment = part,
+                                      .layout     = part == VK_ATTACHMENT_UNUSED ? VK_IMAGE_LAYOUT_UNDEFINED
+                                                                                 : key.parts[part].layout};
+    };
+    std::vector<VkAttachmentReference2> colours;
+    std::vector<VkAttachmentReference2> resolves;
+
+    for (size_t i = 0; i < key.colours.size(); ++i)
+    {
+        colours.push_back(refer(key.colours[i]));
+        resolves.push_back(refer(key.resolves[i]));
+    }
+
+    const VkAttachmentReference2                 depth        = refer(key.depth);
+    const VkAttachmentReference2                 depthResolve = refer(key.depthResolve);
+    const VkAttachmentReference2                 rate         = refer(key.rate);
+    const VkFragmentShadingRateAttachmentInfoKHR rateInfo{
+        .sType                          = VK_STRUCTURE_TYPE_FRAGMENT_SHADING_RATE_ATTACHMENT_INFO_KHR,
+        .pFragmentShadingRateAttachment = &rate,
+        .shadingRateAttachmentTexelSize = key.rateTexel};
+    const VkSubpassDescriptionDepthStencilResolve resolveInfo{
+        .sType                          = VK_STRUCTURE_TYPE_SUBPASS_DESCRIPTION_DEPTH_STENCIL_RESOLVE,
+        .pNext                          = key.rate != VK_ATTACHMENT_UNUSED ? &rateInfo : nullptr,
+        .depthResolveMode               = key.depthMode,
+        .stencilResolveMode             = key.stencilMode,
+        .pDepthStencilResolveAttachment = &depthResolve};
+    const bool resolvesColour = std::ranges::any_of(key.resolves, [](uint32_t part) { return part != VK_ATTACHMENT_UNUSED; });
+    const VkSubpassDescription2 subpass{.sType                   = VK_STRUCTURE_TYPE_SUBPASS_DESCRIPTION_2,
+                                        .pNext                   = key.depthResolve != VK_ATTACHMENT_UNUSED ? &resolveInfo
+                                                                                                            : resolveInfo.pNext,
+                                        .pipelineBindPoint       = VK_PIPELINE_BIND_POINT_GRAPHICS,
+                                        .viewMask                = key.viewMask,
+                                        .colorAttachmentCount    = static_cast<uint32_t>(colours.size()),
+                                        .pColorAttachments       = colours.data(),
+                                        .pResolveAttachments     = resolvesColour ? resolves.data() : nullptr,
+                                        .pDepthStencilAttachment = key.depth != VK_ATTACHMENT_UNUSED ? &depth : nullptr};
+    // (No dependencies: like dynamic rendering it changes no layout and waits for nothing; the probe's barriers do.)
+    const VkRenderPassCreateInfo2 info{.sType           = VK_STRUCTURE_TYPE_RENDER_PASS_CREATE_INFO_2,
+                                       .attachmentCount = static_cast<uint32_t>(attachments.size()),
+                                       .pAttachments    = attachments.data(),
+                                       .subpassCount    = 1,
+                                       .pSubpasses      = &subpass};
+    PROBE_VK(vkCreateRenderPass2(device, &info, nullptr, &found->second));
+    return found->second;
+}
+
+VkRenderPass Base::renderPassFor(const std::vector<VkFormat>& colours,
+                                 VkFormat                     depth,
+                                 VkFormat                     stencil,
+                                 uint32_t                     samples,
+                                 uint32_t                     viewMask,
+                                 bool                         rate) const
+{
+    PassKey key{.viewMask = viewMask};
+
+    for (const VkFormat format : colours)
+    {
+        key.colours.push_back(format == VK_FORMAT_UNDEFINED
+                                  ? VK_ATTACHMENT_UNUSED
+                                  : key.add({.format = format, .samples = samples, .layout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL}));
+        key.resolves.push_back(VK_ATTACHMENT_UNUSED);
+    }
+
+    if (const VkFormat format = depth != VK_FORMAT_UNDEFINED ? depth : stencil; format != VK_FORMAT_UNDEFINED)
+    {
+        key.depth = key.add({.format = format, .samples = samples, .layout = VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL});
+    }
+
+    if (rate)
+    {
+        key.rate      = key.add({.format = VK_FORMAT_R8_UINT, .layout = VK_IMAGE_LAYOUT_FRAGMENT_SHADING_RATE_ATTACHMENT_OPTIMAL_KHR});
+        key.rateTexel = shadingRateProperties.maxFragmentShadingRateAttachmentTexelSize;
+    }
+
+    return renderPass(key);
+}
+
+/// beginRendering on a device without it.
+void Base::beginPass(VkCommandBuffer cmd, VkExtent2D size, const std::vector<Target>& colours, const RenderingDesc& more) const
+{
+    const std::lock_guard lock{mutex};
+
+    PassKey                   key{.viewMask = more.viewMask};
+    std::vector<VkImageView>  attached;
+    std::vector<VkClearValue> clears;
+
+    const auto recordOf = [&](VkImageView view) -> const ViewRecord&
+    {
+        const auto found = views.find(view);
+
+        if (found == views.end())
+        {
+            fatal("beginRendering on a 1.1 device: a view that the base didn't make");
+        }
+
+        return found->second;
+    };
+    const auto attach = [&](VkImageView view, PassKey::Part part, const VkClearValue& clear)
+    {
+        const ViewRecord& record = recordOf(view);
+        part.format              = record.format;
+        part.samples             = record.samples;
+        attached.push_back(view);
+        clears.push_back(clear);
+        return key.add(part);
+    };
+    const auto layoutOf = [](const Target& target, VkImageLayout usual)
+    { return target.layout == VK_IMAGE_LAYOUT_UNDEFINED ? usual : target.layout; };
+
+    for (const Target& target : colours)
+    {
+        if (target.hiddenSamples)
+        {
+            fatal("beginRendering on a 1.1 device: no multisampled rendering to a single sampled image");
+        }
+
+        const VkImageLayout layout = layoutOf(target, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL);
+        key.colours.push_back(target.view == VK_NULL_HANDLE
+                                  ? VK_ATTACHMENT_UNUSED
+                                  : attach(target.view, {.load = target.load, .store = target.store, .layout = layout}, target.clear));
+        key.resolves.push_back(target.resolve == VK_NULL_HANDLE
+                                   ? VK_ATTACHMENT_UNUSED
+                                   : attach(target.resolve, {.load = VK_ATTACHMENT_LOAD_OP_DONT_CARE, .layout = layout}, {}));
+    }
+
+    if (const Target* const either = more.depth != nullptr ? more.depth : more.stencil; either != nullptr)
+    {
+        // An aspect that isn't drawn into stays as it is: loaded and stored.
+        const Target    kept{.view    = either->view,
+                             .load    = VK_ATTACHMENT_LOAD_OP_LOAD,
+                             .resolve = VK_NULL_HANDLE,
+                             .layout  = either->layout};
+        const Target&   depth   = more.depth != nullptr ? *more.depth : kept;
+        const Target&   stencil = more.stencil != nullptr ? *more.stencil : kept;
+        constexpr auto  usual   = VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL;
+
+        if (depth.view != stencil.view || layoutOf(depth, usual) != layoutOf(stencil, usual))
+        {
+            fatal("beginRendering on a 1.1 device: depth and stencil in one view and one layout, please");
+        }
+
+        key.depth = attach(depth.view,
+                           {.load         = depth.load,
+                            .store        = depth.store,
+                            .stencilLoad  = stencil.load,
+                            .stencilStore = stencil.store,
+                            .layout       = layoutOf(depth, usual)},
+                           {.depthStencil = {depth.clear.depthStencil.depth, stencil.clear.depthStencil.stencil}});
+
+        if (depth.resolve != VK_NULL_HANDLE || stencil.resolve != VK_NULL_HANDLE)
+        {
+            const bool ofDepth   = depth.resolve != VK_NULL_HANDLE;
+            const bool ofStencil = stencil.resolve != VK_NULL_HANDLE;
+            key.depthMode        = ofDepth ? depth.resolveMode : VK_RESOLVE_MODE_NONE;
+            key.stencilMode      = ofStencil ? stencil.resolveMode : VK_RESOLVE_MODE_NONE;
+            key.depthResolve     = attach(ofDepth ? depth.resolve : stencil.resolve,
+                                          {.load        = ofDepth ? VK_ATTACHMENT_LOAD_OP_DONT_CARE : VK_ATTACHMENT_LOAD_OP_LOAD,
+                                           .stencilLoad = ofStencil ? VK_ATTACHMENT_LOAD_OP_DONT_CARE : VK_ATTACHMENT_LOAD_OP_LOAD,
+                                           .layout      = layoutOf(depth, usual)},
+                                          {});
+        }
+    }
+
+    for (const auto* next = static_cast<const VkBaseInStructure*>(more.next); next != nullptr; next = next->pNext)
+    {
+        if (next->sType != VK_STRUCTURE_TYPE_RENDERING_FRAGMENT_SHADING_RATE_ATTACHMENT_INFO_KHR)
+        {
+            fatal("beginRendering on a 1.1 device: a structure %s that it can't translate", string_VkStructureType(next->sType));
+        }
+
+        const auto& rate = *reinterpret_cast<const VkRenderingFragmentShadingRateAttachmentInfoKHR*>(next);
+        const bool  none = extensions.contains(extStoreOpsQcom) || extensions.contains(extStoreOps);
+        key.rate         = attach(rate.imageView,
+                                  {.store = none ? VK_ATTACHMENT_STORE_OP_NONE : VK_ATTACHMENT_STORE_OP_STORE, .layout = rate.imageLayout},
+                                  {});
+        key.rateTexel    = rate.shadingRateAttachmentTexelSize;
+    }
+
+    if ((more.flags & ~VkFlags{VK_RENDERING_CONTENTS_SECONDARY_COMMAND_BUFFERS_BIT}) != 0)
+    {
+        fatal("beginRendering on a 1.1 device: flags 0x%x", more.flags);
+    }
+
+    const VkRenderPass    pass   = renderPass(key);
+    const uint32_t        layers = more.viewMask != 0 ? 1 : more.layers;
+    std::vector<uint64_t> of{reinterpret_cast<uint64_t>(pass), size.width, size.height, layers};
+
+    for (const VkImageView view : attached)
+    {
+        of.push_back(reinterpret_cast<uint64_t>(view));
+    }
+
+    const auto [found, isNew] = framebuffers.try_emplace(of);
+
+    if (isNew)
+    {
+        const VkFramebufferCreateInfo info{.sType           = VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO,
+                                           .renderPass      = pass,
+                                           .attachmentCount = static_cast<uint32_t>(attached.size()),
+                                           .pAttachments    = attached.data(),
+                                           .width           = size.width,
+                                           .height          = size.height,
+                                           .layers          = layers};
+        PROBE_VK(vkCreateFramebuffer(device, &info, nullptr, &found->second.framebuffer));
+        found->second.views = attached;
+    }
+
+    const VkRenderPassBeginInfo begins{.sType           = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO,
+                                       .renderPass      = pass,
+                                       .framebuffer     = found->second.framebuffer,
+                                       .renderArea      = {{0, 0}, size},
+                                       .clearValueCount = static_cast<uint32_t>(clears.size()),
+                                       .pClearValues    = clears.data()};
+    const VkSubpassBeginInfo    subpass{.sType    = VK_STRUCTURE_TYPE_SUBPASS_BEGIN_INFO,
+                                        .contents = more.flags != 0 ? VK_SUBPASS_CONTENTS_SECONDARY_COMMAND_BUFFERS
+                                                                    : VK_SUBPASS_CONTENTS_INLINE};
+    vkCmdBeginRenderPass2(cmd, &begins, &subpass);
+}
+
+void Base::endRendering(VkCommandBuffer cmd) const
+{
+    if (device11)
+    {
+        constexpr VkSubpassEndInfo end{.sType = VK_STRUCTURE_TYPE_SUBPASS_END_INFO};
+        vkCmdEndRenderPass2(cmd, &end);
+        return;
+    }
+
+    vkCmdEndRendering(cmd);
+}
+
 void Base::beginRendering(VkCommandBuffer cmd, VkExtent2D size, const std::vector<Target>& colours, const RenderingDesc& more) const
 {
+    if (device11)
+    {
+        beginPass(cmd, size, colours, more);
+        setViewport(cmd, size);
+        return;
+    }
+
     const auto attachment = [](const Target& target, VkImageLayout usual)
     {
         const VkImageLayout layout  = target.layout == VK_IMAGE_LAYOUT_UNDEFINED ? usual : target.layout;
@@ -3577,31 +4485,6 @@ void Base::recordCanary(VkCommandBuffer cmd) const
 
 namespace
 {
-/// The order in which a round runs its variants: a new one each round, the same in every run.
-class Shuffle
-{
-public:
-    explicit Shuffle(size_t count) : order(count)
-    {
-        std::iota(order.begin(), order.end(), size_t{0});
-    }
-
-    const std::vector<size_t>& next()
-    {
-        for (size_t i = order.size(); i > 1; --i)
-        {
-            state = state * 6364136223846793005u + 1442695040888963407u; // (Knuth's generator)
-            std::swap(order[i - 1], order[(state >> 33) % i]);
-        }
-
-        return order;
-    }
-
-private:
-    std::vector<size_t> order;
-    uint64_t            state = 12345;
-};
-
 /// Fills the ratios to the first variant and prints the "time" lines.
 void printTimings(std::string_view what, std::vector<Timing>& timings, bool gpu, bool validated, bool raw)
 {
@@ -3785,6 +4668,11 @@ std::vector<Timing> Base::measure(std::string_view what, const std::vector<Varia
     return timings;
 }
 
+void Base::printTimes(std::string_view what, std::vector<Timing>& timings)
+{
+    printTimings(what, timings, true, validated, flag("raw"));
+}
+
 std::vector<Timing> Base::measureCpu(std::string_view what, const std::vector<CpuVariant>& variants, const MeasureOptions& options)
 {
     const size_t rounds = static_cast<size_t>(
@@ -3823,7 +4711,11 @@ std::vector<Timing> Base::measureCpu(std::string_view what, const std::vector<Cp
 ////////////////////////////////////////////////////////////
 // Expected messages.
 
-ExpectMessages::ExpectMessages(Base&, std::string part)
+ExpectMessages::ExpectMessages(Base&, std::string part) : ExpectMessages{std::move(part)}
+{
+}
+
+ExpectMessages::ExpectMessages(std::string part)
 {
     const std::lock_guard lock{report.messageMutex};
     slot = report.expectations.size();

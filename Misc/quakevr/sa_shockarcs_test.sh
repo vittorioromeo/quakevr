@@ -6,6 +6,7 @@
 # they are reshaped every frame and some frames have few. PASS: in at least MIN_SHOTS of them at least MIN_BLUE pixels went
 # brighter and bluer in the view's lower half, on the arms (sa_shockarcs_diff.py), and the bolts reached the client.
 # Ends `shockarcs: <n> passed, <m> failed`.
+source "$(dirname "$0")/vulkan/not_drawn.sh"
 AGENT=${1:?agent}
 OUT=C:/OHWorkspace/qvr-kit/scratch/shockarcs
 shift

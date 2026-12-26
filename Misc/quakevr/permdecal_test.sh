@@ -13,6 +13,7 @@
 #     goes when the box changes.
 #  6. The page table's buffer ring (vr_permdecal_table_ring 1, switched off and on mid-bake) gives the frame the table
 #     changed in place does, and the bound table reads back equal to the CPU's.
+source "$(dirname "$0")/vulkan/not_drawn.sh"
 set -eu
 AGENT=${1:?worker name}
 K=C:/OHWorkspace/qvr-kit

@@ -32,7 +32,7 @@ import clang_checks  # noqa: E402
 import compile_db  # noqa: E402
 
 TREE = clang_checks.REPO
-OURS = re.compile(r"Quake/([^/]+\.(c|cpp)|game/.*|vr/(?!external/).*)\Z")
+OURS = re.compile(r"Quake/([^/]+\.(c|cpp)|game/.*|vk/.*|vr/(?!external/).*)\Z")
 SOURCE = (".c", ".cpp")
 CODE = SOURCE + (".h", ".hpp", ".inc", ".inl")
 INCLUDE = re.compile(r'^[ \t]*#[ \t]*include[ \t]*[<"]([^>"\n]+)[>"]', re.M)

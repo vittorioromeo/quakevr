@@ -73,8 +73,9 @@ add_custom_target(qvr_buildinfo ALL
 	VERBATIM)
 add_dependencies(ironwail qvr_buildinfo)
 target_include_directories(ironwail PRIVATE "${QVR_GEN_DIR}")
-# OpenXR: the vendored Windows loader (the WGL binding); on Linux the system's loader and headers (pkg-config openxr:
-# Arch's openxr, Debian's libopenxr-dev and libopenxr-loader1) and the GLX (Xlib) binding (docs/vr-port/LINUX.md).
+# OpenXR: the vendored Windows loader; on Linux the system's loader and headers (pkg-config openxr: Arch's openxr,
+# Debian's libopenxr-dev and libopenxr-loader1) and Xlib and the GL headers, which the GLX binding's file names
+# (docs/vr-port/LINUX.md; no GL library: Quake/gl_null.c).
 # Without them (or QVR_OPENXR OFF) the Linux build has the mock backend alone.
 option(QVR_OPENXR "Linux: the OpenXR backend (needs the OpenXR loader, pkg-config openxr, and X11/GLX)" ON)
 if (UNIX AND NOT APPLE AND QVR_OPENXR AND NOT QVR_DEDICATED)
@@ -87,9 +88,6 @@ if (UNIX AND NOT APPLE AND QVR_OPENXR AND NOT QVR_DEDICATED)
 		target_link_libraries(ironwail PRIVATE PkgConfig::QVR_OPENXR_PC ${X11_LIBRARIES})
 		target_include_directories(ironwail PRIVATE ${X11_INCLUDE_DIR})
 		target_compile_definitions(ironwail PRIVATE QVR_HAVE_OPENXR)
-		if (TARGET OpenGL::GLX)
-			target_link_libraries(ironwail PRIVATE OpenGL::GLX)
-		endif()
 		message(STATUS "Quake VR: OpenXR backend on (loader ${QVR_OPENXR_PC_VERSION}, GLX binding)")
 	else()
 		message(STATUS "Quake VR: OpenXR backend off (no pkg-config openxr or X11): the mock backend alone")
@@ -272,6 +270,9 @@ endforeach()
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_LIST_DIR}/modules.txt")
 qvr_classify("${CMAKE_CURRENT_LIST_DIR}/modules.txt" ${QVR_SRC} ${QVR_GAME_SRC})
+# The Vulkan core's C++ (Quake/vk: vk_ngx.cpp): the client's, as its C files (qvr_partition_engine).
+file(GLOB QVR_VK_CPP CONFIGURE_DEPENDS "${CMAKE_CURRENT_LIST_DIR}/../vk/*.cpp")
+list(APPEND QVR_CLIENT_SRC ${QVR_VK_CPP})
 # Only view-driven test modules may request render observations from the client.
 if(QVR_INTERACTIVE_TEST_SRC)
     qvr_source_define(QVR_INTERACTIVE_TEST_TU ${QVR_INTERACTIVE_TEST_SRC})
@@ -320,6 +321,69 @@ foreach(side IN LISTS QVR_SIDES)
 	qvr_add_objects(qvr_${suffix} ${side} CXX ${QVR_${side}_SRC})
 	qvr_add_objects(qvr_engine_${suffix} ${side} C ${QVR_ENGINE_${side}_SRC})
 endforeach()
+
+# The Vulkan port (docs/vr-port/vulkan/DESIGN.md, 11). Quake/vk's files, and the null GL, compile on their own: file-local
+# names as short as `state` and `images`, and nobody else sees the Vulkan headers.
+if (NOT QVR_DEDICATED)
+	file(GLOB QVR_VK_SRC CONFIGURE_DEPENDS "${CMAKE_CURRENT_LIST_DIR}/../vk/*.c" "${CMAKE_CURRENT_LIST_DIR}/../vk/*.cpp")
+	set_source_files_properties(${QVR_VK_SRC} "${CMAKE_CURRENT_LIST_DIR}/../gl_null.c" PROPERTIES SKIP_UNITY_BUILD_INCLUSION ON)
+	# vk_stub.c answers for each file of the core that isn't there yet: it is told which are (QVK_HAVE_VK_IMAGE, ...).
+	set(QVR_VK_STUB "${CMAKE_CURRENT_LIST_DIR}/../vk/vk_stub.c")
+	if (EXISTS "${QVR_VK_STUB}")
+		foreach(f IN LISTS QVR_VK_SRC)
+			get_filename_component(name "${f}" NAME_WE)
+			string(TOUPPER "${name}" name)
+			set_property(SOURCE "${QVR_VK_STUB}" APPEND PROPERTY COMPILE_DEFINITIONS "QVK_HAVE_${name}")
+		endforeach()
+	endif()
+	# The shader pack (Misc/quakevr/vulkan/pack.py: its head): shaders.qvkpack, qvk_programs.h and qvk_pack_data.h in the
+	# build's qvr_shaders, on the include path; a file whose content stays isn't written. It is made before anything that may
+	# include them compiles, whenever a file of Quake/shaders, a vk/ header or the tool has changed. It needs glslc.
+	set(QVR_VK_PACK "${CMAKE_CURRENT_LIST_DIR}/../../Misc/quakevr/vulkan/pack.py")
+	set(QVR_VK_SHADERS "${CMAKE_BINARY_DIR}/qvr_shaders")
+	file(MAKE_DIRECTORY "${QVR_VK_SHADERS}")
+	# A machine without a shader compiler takes a finished pack of the same platform: by itself the one that this tree's Windows
+	# build has made (WSL: build that first).
+	set(QVR_VK_PACK_FROM "" CACHE PATH "Quake VR: a folder with a finished shader pack (pack.py's --out), for a machine without glslc")
+	set(from "${QVR_VK_PACK_FROM}")
+	if (NOT from AND NOT WIN32 AND NOT ANDROID AND "$ENV{VULKAN_SDK}" STREQUAL "")
+		find_program(QVR_GLSLC glslc)
+		if (NOT QVR_GLSLC AND EXISTS "${CMAKE_CURRENT_LIST_DIR}/../../build/win-release/qvr_shaders/pack.stamp")
+			set(from "${CMAKE_CURRENT_LIST_DIR}/../../build/win-release/qvr_shaders")
+		endif()
+	endif()
+	if (from)
+		message(STATUS "Quake VR: the shader pack is a finished one, from ${from}")
+		foreach(f qvk_programs.h shaders.qvkpack)
+			configure_file("${from}/${f}" "${QVR_VK_SHADERS}/${f}" COPYONLY) # (configures again when it changes)
+		endforeach()
+		# (qvk_pack_data.h names the pack where it was made)
+		set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${from}/qvk_pack_data.h")
+		file(READ "${from}/qvk_pack_data.h" text)
+		string(REGEX REPLACE "QVK_PACK_FILE \"[^\"]*\"" "QVK_PACK_FILE \"${QVR_VK_SHADERS}/shaders.qvkpack\"" text "${text}")
+		file(CONFIGURE OUTPUT "${QVR_VK_SHADERS}/qvk_pack_data.h" CONTENT "${text}" @ONLY)
+	else()
+		find_package(Python3 REQUIRED COMPONENTS Interpreter)
+		set(QVR_VK_PLATFORM pc)
+		if (ANDROID)
+			set(QVR_VK_PLATFORM quest)
+		endif()
+		file(GLOB_RECURSE QVR_VK_PACK_IN CONFIGURE_DEPENDS "${CMAKE_CURRENT_LIST_DIR}/../shaders/*"
+			"${CMAKE_CURRENT_LIST_DIR}/../../Misc/quakevr/vulkan/pack*.py")
+		add_custom_command(OUTPUT "${QVR_VK_SHADERS}/pack.stamp"
+			COMMAND "${Python3_EXECUTABLE}" "${QVR_VK_PACK}" --platform ${QVR_VK_PLATFORM} --out "${QVR_VK_SHADERS}"
+				--stamp "${QVR_VK_SHADERS}/pack.stamp"
+			DEPENDS ${QVR_VK_PACK_IN} "${CMAKE_CURRENT_LIST_DIR}/../vk/qvk.h" "${CMAKE_CURRENT_LIST_DIR}/../vk/qvk_vertex.inc"
+			BYPRODUCTS "${QVR_VK_SHADERS}/qvk_programs.h" "${QVR_VK_SHADERS}/qvk_pack_data.h" "${QVR_VK_SHADERS}/shaders.qvkpack"
+			COMMENT "Quake VR shader pack (${QVR_VK_PLATFORM})"
+			VERBATIM)
+		add_custom_target(qvr_shaderpack DEPENDS "${QVR_VK_SHADERS}/pack.stamp")
+		foreach(t ironwail qvr_client qvr_engine_client)
+			add_dependencies(${t} qvr_shaderpack)
+		endforeach()
+	endif()
+	target_include_directories(ironwail PRIVATE "${QVR_VK_SHADERS}")
+endif()
 
 # The game code reads and writes the VM's memory as both floats and ints (a field stored as bits, then compared as a
 # float: the VM's own loads and stores): no type-based alias analysis, as clang-cl's default on the PC. (Android's

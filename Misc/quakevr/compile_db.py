@@ -5,7 +5,7 @@ clang-tidy, clangd and clang-include-cleaner (docs/vr-port/BUILD_SPEED.md, "Lint
 CMake writes it (CMAKE_EXPORT_COMPILE_COMMANDS): the preset compdb (CMakePresets.json) is the release build's settings
 with every game file compiled on its own (QVR_GAME_UNITY=0: the files, not their unity groups) and no precompiled
 header (QVR_PCH=OFF: each entry stands alone). This configures it (Misc/quakevr/qvr_paths.py), generates the build's
-own header (qvr_buildver.h: the target qvr_buildinfo; nothing is compiled) and copies its compile_commands.json, /WX
+own headers (qvr_buildver.h and the shader pack's: qvr_buildinfo, qvr_shaderpack; no C is compiled) and copies its compile_commands.json, /WX
 dropped (a tool's own warnings must not become errors that stop it), to <repo>/compile_commands.json by default
 (git-ignored), which clangd finds by itself. Any preset works (--preset release: the unity groups, as built).
 Each entry has both of the format's forms: `command` (CMake's own line) and `arguments` (the same as a list, which the
@@ -76,8 +76,8 @@ def entries(preset='compdb', quiet=True):
     """The preset's compile_commands.json (configured and qvr_buildver.h generated first), /WX dropped."""
     if qvr_paths.needs_configure(preset) and qvr_paths.configure(preset, quiet=quiet):
         sys.exit(f'compile_db: configuring the preset {preset} failed')
-    if qvr_paths.build(preset, targets=['qvr_buildinfo'], quiet=quiet):
-        sys.exit('compile_db: generating qvr_buildver.h failed')
+    if qvr_paths.build(preset, targets=['qvr_buildinfo', 'qvr_shaderpack'], quiet=quiet):
+        sys.exit('compile_db: generating qvr_buildver.h or the shader pack failed')
     src = os.path.join(qvr_paths.bin_dir(preset), 'compile_commands.json')
     if not os.path.isfile(src):
         sys.exit(f'compile_db: no {src} (CMAKE_EXPORT_COMPILE_COMMANDS)')
