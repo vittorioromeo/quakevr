@@ -545,16 +545,6 @@ void playCompiles_f()
 
 extern "C" void VR_GLStep(const char* fmt, ...)
 {
-    if (glsafe.esCompat && glsafe.log && glsafe.total > 0)
-    {
-        // (the start-up's GL errors by step; the shaders' own steps apart: their errors are the links')
-        const Step& last = glsafe.steps[(glsafe.total - 1) % stepCount];
-        if (!strings::startsWith(last.text, "compile ") && !strings::startsWith(last.text, "link ") &&
-            !strings::startsWith(last.text, "program "))
-        {
-            VR_GLErrorsSay(last.text);
-        }
-    }
     Step& s = glsafe.steps[glsafe.total % stepCount];
     s.ms    = nowMs();
     va_list args;

@@ -245,6 +245,8 @@ program debug3d vs=common/debug3d.vert fs=common/debug3d.frag   # debug3d
 program gui vs=common/gui.vert fs=common/gui.frag   # gui
 program imgui vs=common/imgui.vert fs=common/imgui.frag   # imgui
 
+program hidden_area vs=gfx/hidden_area.vert fs=gfx/hidden_area.frag   # the lenses' hidden area (vr_stereo.cpp)
+
 # (vr_gfx_gl.cpp's fragmentFor: Shade, whether it blends, retro textures. BLENDED 0 discards what is clear.)
 program vr_triangles vs=gfx/triangles.vert fs=gfx/shade.frag   # vr triangles, vr triangles (retro)
     axis MODE color soft_edge texture cutout screen hologram
@@ -336,6 +338,7 @@ program depth_bits vs=common/depth_bits.vert fs=common/depth_bits.frag   # readb
 
 # ---- the whole picture
 
+program picture vs=post/picture.vert fs=post/picture.frag   # the window's picture to the screen, the loading panel
 program viewblend vs=post/viewblend.vert fs=post/viewblend.frag   # viewblend
 program warpscale vs=post/warpscale.vert fs=post/warpscale.frag   # view warp/scale
     axis WARP 0 1

@@ -2417,7 +2417,7 @@ void SCR_UpdateScreen (void)
 		VR_FrameGenHudless (); // QVR: DLSS Frame Generation's test frame (its HUD-less copy: VR_FrameGenView, R_RenderView) (vr/vr_dlssfg.cpp)
 	// QVR END
 
-	GL_BeginGroup ("2D");
+	VR_GLMarkerBegin ("2D"); // QVR
 	VR_ProfileBeginGPU ("2D"); // QVR: profile
 
 	VR_Begin2D (); // QVR: to a canvas shown in the headset
@@ -2515,19 +2515,9 @@ void SCR_UpdateScreen (void)
 	// QVR END
 	VR_ProfileEnd (); // QVR
 
-	GL_EndGroup ();
-
-	// QVR BEGIN: the texture bind cache and framebuffer bindings checked against GL, the clip rectangle off
-	if (VR_DebugGLState ()) // QVR: the texture bind cache and framebuffer bindings checked against GL, the clip rectangle off
-	{
-		GL_CheckBindCache ();
-		GL_CheckBoundFramebuffers ("frame end");
-		if (glIsEnabled (GL_SCISSOR_TEST))
-			Con_Printf ("glstate: clip rectangle left on at the frame's end\n");
-	}
+	VR_GLMarkerEnd (); // QVR
 
 	VR_ProfileBegin ("swap"); // QVR: profile
-	// QVR END
 	GL_EndRendering ();
 	VR_ProfileEnd (); // QVR
 }

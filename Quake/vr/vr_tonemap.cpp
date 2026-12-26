@@ -143,6 +143,11 @@ unsigned sceneFormat()
     return vr_tonemap.value >= 2.f ? GL_R11F_G11F_B10F : GL_RGBA16F; // 2: the cheaper float format (coarser)
 }
 
+qvk_format sceneImageFormat()
+{
+    return !active() ? QVK_RGB10A2 : vr_tonemap.value >= 2.f ? QVK_RG11B10F : QVK_RGBA16F;
+}
+
 glm::vec4 bind(unsigned unit)
 {
     glm::vec4 p{0.f, knee, white, 0.f};

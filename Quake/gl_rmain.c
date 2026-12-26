@@ -480,9 +480,21 @@ void R_SetAlphaMode (alphamode_t mode)
 static uint32_t visedict_keys[MAX_VISEDICTS];
 static uint16_t visedict_order[2][MAX_VISEDICTS];
 static entity_t *cl_sorted_visedicts[MAX_VISEDICTS + 1]; // +1 for worldspawn
-// QVR: R_MarkSurfaces adds view-dependent statics and R_SortEntities compacts the list in place.
+// QVR BEGIN: R_MarkSurfaces adds view-dependent statics and R_SortEntities compacts the list in place.
 // Preserve the frame's input for the next eye, portal or spectator view (rendering is sequential).
-static entity_t *r_view_visedicts[MAX_VISEDICTS];
+static struct
+{
+	entity_t *list[MAX_VISEDICTS];
+	int count;
+	bool kept; // in a round: each of its views begins with them
+} r_view_visedicts;
+
+static void R_VisedictsBack (void)
+{
+	cl_numvisedicts = r_view_visedicts.count;
+	memcpy (cl_visedicts, r_view_visedicts.list, r_view_visedicts.count * sizeof(r_view_visedicts.list[0]));
+}
+// QVR END
 static int cl_modtype_ofs[mod_numtypes*2 + 1]; // x2: opaque/translucent; +1: total in last slot
 
 // QVR: was framesetup (the framebuffers of the view being drawn): the passes' targets are r_view_t's
@@ -820,7 +832,7 @@ R_ViewFromRefdef -- QVR
 r_refdef's view: its place, matrices and frustum, and what is known of it only here (the water's fov, the near plane).
 ===============
 */
-static void R_ViewFromRefdef (r_view_t *v)
+void R_ViewFromRefdef (r_view_t *v)
 {
 	float znear, logznear, logzfar;
 
@@ -898,6 +910,9 @@ void R_SetupView (r_view_t *v)
 	int i;
 
 	VR_PortalSetup (v); // QVR: through a teleporter: r_refdef there (vr/vr_portals_view.cpp)
+	if (r_view_visedicts.kept)
+		R_VisedictsBack ();
+	VR_ViewSetup (v); // QVR: an eye's own r_refdef again (vr/vr_stereo.cpp)
 	if (memcmp (r_matviewproj, v->viewproj[0], sizeof (r_matviewproj)) || !VectorCompare (r_origin, v->origin[0]))
 		R_GlobalsFromView (v);
 	memcpy (r_framedata.viewproj, r_matviewproj, sizeof (r_framedata.viewproj));
@@ -1711,22 +1726,19 @@ static bool R_ChooseTargets (r_view_t *v)
 
 /*
 ================
-R_RenderView
+R_RenderRound -- QVR
+
+What is round a round of views (r_passes.c): the views of one camera, or of both eyes, made from r_refdef
+(R_ViewFromRefdef) and given their targets. Split out of R_RenderView, whose view is the round's only one.
 ================
 */
-void R_RenderView (void)
+void R_RenderRound (r_view_t *views, int count)
 {
-	r_view_t v = {0};
 	double	time1, time2;
-	qvk_tex	looktex = 0; // QVR: what the flat look reads the view from
-	int		view_numvisedicts; // QVR: the view's entities kept
-	bool	effects;
+	int		i;
 
 	if (r_norefresh.value)
 		return;
-
-	if (!cl.worldmodel)
-		Sys_Error ("R_RenderView: NULL worldmodel");
 
 	time1 = 0; /* avoid compiler warning */
 	if (r_speeds.value)
@@ -1739,44 +1751,26 @@ void R_RenderView (void)
 	}
 
 	R_PassesTestFrame (); // QVR: vr_allpasses (r_passes_test.c)
-	view_numvisedicts = cl_numvisedicts;
-	memcpy (r_view_visedicts, cl_visedicts, view_numvisedicts * sizeof(cl_visedicts[0]));
-
-	VR_ProfileBeginGPU ("setup view"); // QVR: profile
-	R_ViewFromRefdef (&v);
-	effects = R_ChooseTargets (&v);
-	VR_ProfileEnd (); // QVR
+	r_view_visedicts.count = cl_numvisedicts;
+	memcpy (r_view_visedicts.list, cl_visedicts, r_view_visedicts.count * sizeof(r_view_visedicts.list[0]));
+	r_view_visedicts.kept = true;
 
 	VR_ProfileBegin ("sound mix"); // QVR: profile
 	S_MixKick (true); // don't let sound get messed up if going slow -- QVR: on the thread pool, joined by S_Update (snd_mixasync)
 	VR_ProfileEnd (); // QVR
 
 	VR_ProfileBeginGPU ("scene"); // QVR: profile
-	R_DrawRound (&v, 1);
+	R_DrawRound (views, count);
 	VR_DebugViewTrace (0); // QVR: vr_debug_views (vr/vr_viewtrace.cpp)
-	oit_views++;
-	oit_viewsdrawn += v.oit;
-	VR_ProfileEnd (); // QVR
-
-	VR_ProfileBeginGPU ("resolve/warp"); // QVR: profile
-	if (effects)
-		looktex = R_WarpScaleView (&v);
-	VR_ProfileEnd (); // QVR
-	// flatscreen play's glow, grade and vignette, before the HUD (vr/vr_flatlook.cpp)
-	VR_GateTransitionDraw (); // QVR: where the hub's portal leads, over the view as one steps in and arrives (vr/vr_gatetransition.cpp)
-	VR_FlatLookApply (looktex); // QVR: flatscreen play's glow, grade and vignette, before the HUD (vr/vr_flatlook.cpp)
-	VR_FrameGenView (); // QVR: DLSS Frame Generation's HUD-less copy: the view before the visor HUD and crosshair (vr/vr_dlssfg.cpp)
+	for (i = 0; i < count; i++)
 	{
-		const qvk_image target = R_WindowTarget ();
-		const qvk_rect r = R_WindowRect ();
-		VR_DrawVisor (target, r.x, r.y, r.w, r.h); // QVR: flatscreen play's visor HUD (vr/vr_visor.cpp)
-		VR_DrawFlatCrosshair (target, r.x, r.y, r.w, r.h); // QVR: and its crosshair (vr/vr_flatxhair.cpp)
+		oit_views++;
+		oit_viewsdrawn += views[i].oit;
 	}
+	VR_ProfileEnd (); // QVR
 
-	memcpy (cl_visedicts, r_view_visedicts, view_numvisedicts * sizeof(cl_visedicts[0]));
-	cl_numvisedicts = view_numvisedicts;
-
-	// QVR END
+	R_VisedictsBack ();
+	r_view_visedicts.kept = false;
 
 	//johnfitz -- modified r_speeds output
 	time2 = Sys_DoubleTime ();
@@ -1806,5 +1800,46 @@ void R_RenderView (void)
 					rs_aliaspolys,
 					rs_dynamiclightmaps);
 	//johnfitz
+}
+
+/*
+================
+R_RenderView
+================
+*/
+void R_RenderView (void)
+{
+	r_view_t v = {0};
+	qvk_tex	looktex = 0; // QVR: what the flat look reads the view from
+	bool	effects;
+
+	if (r_norefresh.value)
+		return;
+
+	if (!cl.worldmodel)
+		Sys_Error ("R_RenderView: NULL worldmodel");
+
+	VR_ProfileBeginGPU ("setup view"); // QVR: profile
+	R_ViewFromRefdef (&v);
+	effects = R_ChooseTargets (&v);
+	VR_ProfileEnd (); // QVR
+
+	R_RenderRound (&v, 1); // QVR
+
+	VR_ProfileBeginGPU ("resolve/warp"); // QVR: profile
+	if (effects)
+		looktex = R_WarpScaleView (&v);
+	VR_ProfileEnd (); // QVR
+	// flatscreen play's glow, grade and vignette, before the HUD (vr/vr_flatlook.cpp)
+	VR_GateTransitionDraw (); // QVR: where the hub's portal leads, over the view as one steps in and arrives (vr/vr_gatetransition.cpp)
+	VR_FlatLookApply (looktex); // QVR: flatscreen play's glow, grade and vignette, before the HUD (vr/vr_flatlook.cpp)
+	VR_FrameGenView (); // QVR: DLSS Frame Generation's HUD-less copy: the view before the visor HUD and crosshair (vr/vr_dlssfg.cpp)
+	{
+		const qvk_image target = R_WindowTarget ();
+		const qvk_rect r = R_WindowRect ();
+		VR_DrawVisor (target, r.x, r.y, r.w, r.h); // QVR: flatscreen play's visor HUD (vr/vr_visor.cpp)
+		VR_DrawFlatCrosshair (target, r.x, r.y, r.w, r.h); // QVR: and its crosshair (vr/vr_flatxhair.cpp)
+	}
+	// QVR END
 }
 

@@ -46,7 +46,7 @@ void GL_CreateShadersAsync (qboolean vrprograms)
 
 qboolean GL_ShadersPending (void)
 {
-	return gl_queue_active;
+	return gl_queue_active || VR_PipelinesPending (); // (vr/vr_shaderload.cpp)
 }
 
 /*

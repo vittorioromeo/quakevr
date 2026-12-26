@@ -34,10 +34,12 @@
 #include "client.h"
 #include "input.h"
 #include "glquake.h"
+#include "r_passes.h"
 #include "host.h"
 #include "vr_gadget.hpp"
 #include "vr_move.hpp"
 #include "vr_mpavatar.hpp"
+#include "Zancle/Base/Memcpy.hpp"
 #include "vr_portals.hpp"
 #include "vr_testkit.hpp"
 #include "vr_view.hpp"
@@ -153,9 +155,10 @@ extern "C" void VR_SeatSeparators(void)
     if (scr_seatmarkers.value >= 2 && probeX >= 0) // (vr_seat_view_test: the line read back where it was drawn)
     {
         Draw_Flush();
-        glPixelStorei(GL_PACK_ALIGNMENT, 1);
-        glReadPixels(glx + probeX, gly + glheight - 1 - probeY, 1, 1, GL_RGB, GL_UNSIGNED_BYTE, seat::lineProbe.px);
-        glPixelStorei(GL_PACK_ALIGNMENT, 4);
+        unsigned char  px[4]{};
+        const qvk_rect at{glx + probeX, gly + glheight - 1 - probeY, 1, 1};
+        qvk_read(R_WindowTarget(), 0, 0, at, QVK_RGBA8, px); // (none: black, which the test refuses)
+        ZA_MEMCPY(seat::lineProbe.px, px, sizeof(seat::lineProbe.px));
         seat::lineProbe.frame = host_framecount;
         seat::lineProbe.edges = edges;
         seat::lineProbe.want  = c.line * 255.f;

@@ -35,6 +35,10 @@
 #include "image.h"
 #include "glquake.h"
 #include "r_passes.h"
+extern "C"
+{
+#include "r_passes_local.h"
+}
 #include "host.h"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Vocabulary/Optional.hpp"
@@ -51,6 +55,7 @@
 #include "vr_protocol.hpp"
 #include "vr_stereo.hpp"
 #include "vr_testkit.hpp"
+#include "vr_tonemap.hpp"
 #include "vr_view.hpp"
 #include "vr_geom.hpp"
 #include "vr_portals_scene.hpp"
@@ -96,9 +101,10 @@ namespace detail
 struct Camera
 {
     glm::vec3  origin{0.f}, forward{1.f, 0.f, 0.f};
-    glm::mat4  clip{1.f};  // world to clip space, whose -1..1 is `area`
-    glm::ivec4 area{0};    // x, y, width, height
-    float      margin = 0; // pixels round a gate's box (its faces' waver, the filter)
+    glm::mat4  clip{1.f};               // world to clip space, whose -1..1 is `area`
+    glm::ivec4 area{0};                 // x, y, width, height
+    float      margin = 0;              // pixels round a gate's box (its faces' waver, the filter)
+    glm::vec4  cut{1.f, 1.f, 0.f, 0.f}; // `area` in the image of the root's view (cutOfEye)
 };
 
 // A gate that a camera shows, or both eyes' cameras: its box in each one's image (x, y, its far corner).
@@ -139,6 +145,7 @@ struct Record
     bool       window = false;     // (not the eyes')
     glm::vec3  origin{0.f}, angles{0.f};
     glm::ivec4 area{0};
+    glm::vec4  cut{1.f, 1.f, 0.f, 0.f};
     int        side = -1, parent = -1, root = -1, layer = 0; // through which gate, for which view, its layer there
     int        scale = 1;                                    // its pixels are this many of the root's a side
     int        shown = 0;                                    // the gates it shows, in their layers' order
@@ -493,6 +500,7 @@ int rank(const Camera* cams, int eyes, int through, int depth, za::Array<ViewCan
     const glm::vec2 size{out.area.z, out.area.w}, whole{cam.area.z, cam.area.w};
     const glm::vec2 k = whole * cut / size;
     const glm::vec2 b = (2.f * glm::vec2{cam.area.x, cam.area.y} + whole) * cut / size - 2.f * glm::vec2{x0, y0} / size - 1.f;
+    out.cut = glm::vec4{k * glm::vec2{cam.cut}, k * glm::vec2{cam.cut.z, cam.cut.w} + b};
     for (int c = 0; c < 4; c++)
     {
         const float w = out.clip[c].w;
@@ -643,6 +651,7 @@ void addViews(Making& m, const Camera* cams, int eyes, int by)
             r.origin     = cam.origin;
             r.angles     = anglesOf(v);
             r.area       = cam.area;
+            r.cut        = cam.cut;
             r.side       = c.side;
             r.parent     = by;
             r.root       = m.root;
@@ -707,12 +716,6 @@ void copyPending()
 #endif
 }
 
-// Of a view that is drawn straight into a headset's image: the picture is light still, toned with the eye's own pixels.
-[[nodiscard]] qvk_format directFormat()
-{
-    return qvk_device()->tiler ? QVK_RG11B10F : QVK_RGBA16F;
-}
-
 void freePictures(Pictures& p)
 {
     R_FreeTargets(&p.targets);
@@ -771,6 +774,12 @@ bool viewing()
 int viewDepth()
 {
     return drawnDepth();
+}
+
+glm::vec4 cutOfEye()
+{
+    const Record* r = currentRecord();
+    return r ? r->cut : glm::vec4{1.f, 1.f, 0.f, 0.f};
 }
 
 glm::vec3 cameraOrigin()
@@ -1043,6 +1052,10 @@ extern "C" int VR_PortalViews(const r_view_t* of, r_view_t* out, int max)
         marksRound(of);
 #endif
     }
+    if (const int test = R_PassesTestGates(of, out, max)) // (`vr_allpasses gates`)
+    {
+        return test;
+    }
     if (round.count >= mostRecords)
     {
         return 0;
@@ -1066,7 +1079,7 @@ extern "C" int VR_PortalViews(const r_view_t* of, r_view_t* out, int max)
     // As large as the image that shows them, so that their size stays while a part of it is drawn (dynamic resolution,
     // a seat's tile); a headset's image is larger than anything drawn into it.
     m.image  = of->direct ? glm::ivec2{of->width, of->height} : glm::ivec2{image.width, image.height};
-    m.format = of->direct ? directFormat() : image.format;
+    m.format = of->direct ? tonemap::sceneImageFormat() : image.format;
     m.out    = out;
     m.max    = max;
     m.root   = root;

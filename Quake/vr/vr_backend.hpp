@@ -224,20 +224,30 @@ public:
         return nullptr;
     }
 
-    // The part of the eye's image (from its lower left corner, GL's) the layer shows this frame, scaled to the view by
-    // the compositor (vr_eye_subimage: eyes drawn smaller than the image, no resample of ours); 0 x 0: the whole image.
-    // x, y: the part's lower left corner in the image (GL's: vr_eye_rect_place, the part centred on the foveation's
-    // bins). False if the backend can't show a part (the eye then fills its image).
+    // The part of the eye's image the layer shows this frame, scaled to the view by the compositor (vr_eye_subimage:
+    // eyes drawn smaller than the image, no resample of ours); 0 x 0: the whole image. x, y: its upper left corner, in
+    // the image's own rows (XrSwapchainSubImage's: the first row is the picture's top); the eyes' always lies at 0, 0,
+    // whatever its size. False if the backend can't show a part (the eye then fills its image).
     virtual bool setEyeImageRect(int /* eye */, int /* width */, int /* height */, int /* x */ = 0, int /* y */ = 0)
     {
         return false;
     }
 
-    // The image to render an eye into, between acquire and release (0: none).
+    // The image to render an eye into, between acquire and release (0: none). Its format is one that the finished picture
+    // goes into as it is: QVK_RGBA8 or QVK_BGRA8, or RGBA8_SRGB drawn through a UNORM view (then the image says RGBA8);
+    // its use QVK_DRAWN | QVK_COPIED (vr_eyeshot, the eyes' check) | QVK_TILE_READ (the direct path's finish reads it in
+    // the tile). Its first row is the picture's top: every pass into it is `flipped`. Whoever draws the eyes
+    // (VR_RenderView) acquires left, then right, records QVK_EYES, submits it, and only then releases left, then right.
     [[nodiscard]] virtual qvk_image acquireEyeImage(int eye) = 0;
     virtual void                    releaseEyeImage(int eye) = 0;
+    // The eyes' images are of our own making, no runtime's: qvk_read gives their rows as they lie, the picture's top
+    // first (of a runtime's image it gives GL's).
+    [[nodiscard]] virtual bool eyeImagesOurs() const
+    {
+        return false;
+    }
     // Changes whenever the eye images are new (new swapchains: an id acquireEyeImage gave before may now be another
-    // image): what is kept per image (form 2) is made again.
+    // image).
     [[nodiscard]] virtual unsigned eyeImagesSerial() const
     {
         return 0;
@@ -249,9 +259,10 @@ public:
     {
         return false;
     }
-    // 2 while the eyes share one swapchain of two-layer images (the Quest with vr_stereo_single: the
-    // multiview pass drawn straight into it, questopt6e): acquireEyeImage gives both eyes the same image, eye N its
-    // layer N, acquired once a frame and released with the right eye's. 1: an image an eye.
+    // 2 while the eyes share one swapchain of two-layer images: always on a tiler (the Quest, -vkmobile), whatever
+    // vr_stereo_single says, and elsewhere while vr_stereo_single is on. acquireEyeImage then gives both eyes the same
+    // image, eye N its layer N, acquired by the first ask and released with the second release; an eye a pass draws
+    // into its own layer. 1: an image of one layer an eye. It changes between frames alone, eyeImagesSerial with it.
     [[nodiscard]] virtual int eyeImageLayers() const
     {
         return 1;
