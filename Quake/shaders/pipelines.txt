@@ -279,6 +279,12 @@ play   tube                                                                     
 play   tube                                                                        -           -    NONE|RGBA|-|NONE|TRIANGLES                 window:window/x1/v1                    # vr_gfx_gl.cpp:2773; 64 scenes
 play   upscale_compose                                                             -           -    NONE|RGBA|-|NONE|TRIANGLES                 eye:RGBA8/-/x1/v1                      # vr_upscale.cpp:725; upscale
 play   upscale_compose                                                             -           -    NONE|RGBA|-|NONE|TRIANGLES                 post:RGBA16F/-/x1/v1                   # vr_upscale.cpp:725; flat_aa
+play   viewblend                                                                   -           -    ALPHA|RGBA|-|NONE|TRIANGLES                scene:R11G11B10F/-/x1/v1               # vr_stereo.cpp
+play   viewblend                                                                   -           -    ALPHA|RGBA|-|NONE|TRIANGLES                scene:R11G11B10F/-/x1/v2               # vr_stereo.cpp
+play   viewblend                                                                   -           -    ALPHA|RGBA|-|NONE|TRIANGLES                window:RGB10_A2/-/x1/v2                # vr_stereo.cpp
+play   viewblend                                                                   -           -    ALPHA|RGBA|-|NONE|TRIANGLES                window:RGB10_A2/-/x1/v1                # vr_stereo.cpp
+play   viewblend                                                                   -           -    ALPHA|RGBA|-|NONE|TRIANGLES                scene:RGBA16F/-/x1/v1                  # vr_stereo.cpp
+play   viewblend                                                                   -           -    ALPHA|RGBA|-|NONE|TRIANGLES                scene:RGBA16F/-/x1/v2                  # vr_stereo.cpp
 play   visor_blur                                                                  -           -    NONE|RGBA|-|NONE|TRIANGLES                 canvas:RGB10_A2/-/x1/v1                # vr_visor.cpp:1493; 64 scenes
 play   visor_layer                                                                 -           -    PREMUL|RGBA|-|NONE|TRIANGLES               canvas:RGBA8/-/x1/v1                   # vr_visor.cpp:1574; bullettime
 play   visor_layer                                                                 -           -    PREMUL|RGBA|-|NONE|TRIANGLES               post:RGBA16F/D32FS8/x1/v1              # vr_visor.cpp:1574; 64 scenes
@@ -301,6 +307,12 @@ play   vr_triangles[MODE=2,BLENDED=1,RETRO=0]                                   
 play   vr_triangles[MODE=2,BLENDED=1,RETRO=0]                                      -           -    PREMUL|RGBA|-|GFX|TRIANGLES                eye:RGBA8/-/x1/v2/flipped              # vr_gfx_gl.cpp
 play   vr_triangles[MODE=2,BLENDED=1,RETRO=0]                                      -           -    PREMUL|RGBA|-|GFX|TRIANGLES                window:RGB10_A2/-/x1/v1                # vr_gfx_gl.cpp
 play   vr_triangles[MODE=2,BLENDED=1,RETRO=0]                                      -           -    PREMUL|RGBA|-|GFX|TRIANGLES                scene:RGBA16F/-/x1/v1                  # vr_gfx_gl.cpp
+play   warpscale[WARP=1]                                                           -           -    NONE|RGBA|-|NONE|TRIANGLES                 scene:R11G11B10F/-/x1/v1               # vr_stereo.cpp
+play   warpscale[WARP=1]                                                           -           -    NONE|RGBA|-|NONE|TRIANGLES                 scene:R11G11B10F/-/x1/v2               # vr_stereo.cpp
+play   warpscale[WARP=1]                                                           -           -    NONE|RGBA|-|NONE|TRIANGLES                 window:RGB10_A2/-/x1/v2                # vr_stereo.cpp
+play   warpscale[WARP=1]                                                           -           -    NONE|RGBA|-|NONE|TRIANGLES                 window:RGB10_A2/-/x1/v1                # vr_stereo.cpp
+play   warpscale[WARP=1]                                                           -           -    NONE|RGBA|-|NONE|TRIANGLES                 scene:RGBA16F/-/x1/v1                  # vr_stereo.cpp
+play   warpscale[WARP=1]                                                           -           -    NONE|RGBA|-|NONE|TRIANGLES                 scene:RGBA16F/-/x1/v2                  # vr_stereo.cpp
 play   water[OIT=1,DITHER=0]                                                       -           -    OIT|RGBA|-|LIQUID|TRIANGLES                oit:RGBA16F+R8/D32FS8/x1/v1            # r_world_liquidmesh.c:34; 4 scenes
 play   water[OIT=1,DITHER=0]                                                       -           -    OIT|RGBA|-|LIQUID|TRIANGLES                oit:RGBA16F+R8/D32FS8/x4/v1            # r_world_liquidmesh.c:34; 27 scenes
 play   water[OIT=1,DITHER=0]                                                       -           -    OIT|RGBA|-|WORLD_WIND|TRIANGLES            oit:RGBA16F+R8/D24S8/x4/v1             # r_world.c:655; grass
@@ -622,6 +634,12 @@ quest  tube                                                                     
 quest  tube                                                                        -           -    NONE|RGBA|-|NONE|TRIANGLES                 window:window/x1/v1                    # vr_gfx_gl.cpp:2773; 64 scenes
 quest  upscale_compose                                                             -           -    NONE|RGBA|-|NONE|TRIANGLES                 eye:RGBA8/-/x1/v1                      # vr_upscale.cpp:725; upscale
 quest  upscale_compose                                                             -           -    NONE|RGBA|-|NONE|TRIANGLES                 post:RGBA16F/-/x1/v1                   # vr_upscale.cpp:725; flat_aa
+quest  viewblend                                                                   -           -    ALPHA|RGBA|-|NONE|TRIANGLES                scene:R11G11B10F/-/x1/v1               # vr_stereo.cpp
+quest  viewblend                                                                   -           -    ALPHA|RGBA|-|NONE|TRIANGLES                scene:R11G11B10F/-/x1/v2               # vr_stereo.cpp
+quest  viewblend                                                                   -           -    ALPHA|RGBA|-|NONE|TRIANGLES                window:RGB10_A2/-/x1/v2                # vr_stereo.cpp
+quest  viewblend                                                                   -           -    ALPHA|RGBA|-|NONE|TRIANGLES                window:RGB10_A2/-/x1/v1                # vr_stereo.cpp
+quest  viewblend                                                                   -           -    ALPHA|RGBA|-|NONE|TRIANGLES                scene:RGBA16F/-/x1/v1                  # vr_stereo.cpp
+quest  viewblend                                                                   -           -    ALPHA|RGBA|-|NONE|TRIANGLES                scene:RGBA16F/-/x1/v2                  # vr_stereo.cpp
 quest  visor_blur                                                                  -           -    NONE|RGBA|-|NONE|TRIANGLES                 canvas:RGB10_A2/-/x1/v1                # vr_visor.cpp:1493; 11 scenes
 quest  visor_layer                                                                 -           -    PREMUL|RGBA|-|NONE|TRIANGLES               post:RGBA16F/D24S8/x1/v1               # vr_visor.cpp:1574; 11 scenes
 quest  vr_triangles[MODE=0,BLENDED=1,RETRO=0]                                      -           -    ALPHA|RGBA|-|GFX|TRIANGLES                 eye:RGBA8/-/x1/v1/flipped              # vr_gfx_gl.cpp
@@ -655,6 +673,12 @@ quest  vr_triangles[MODE=2,BLENDED=1,RETRO=0]                                   
 quest  vr_triangles[MODE=2,BLENDED=1,RETRO=0]                                      -           -    PREMUL|RGBA|-|GFX|TRIANGLES                scene:RGBA16F/-/x1/v1                  # vr_gfx_gl.cpp
 quest  vr_triangles[MODE=2,BLENDED=1,RETRO=0]                                      -           -    PREMUL|RGBA|-|GFX|TRIANGLES                eye:RGBA8/D24S8/x1/v2/flipped          # vr_gfx_gl.cpp
 quest  vr_triangles[MODE=2,BLENDED=1,RETRO=0]                                      -           -    PREMUL|RGBA|-|GFX|TRIANGLES                eye:RGBA8/D24S8/x1/v1/flipped          # vr_gfx_gl.cpp
+quest  warpscale[WARP=1]                                                           -           -    NONE|RGBA|-|NONE|TRIANGLES                 scene:R11G11B10F/-/x1/v1               # vr_stereo.cpp
+quest  warpscale[WARP=1]                                                           -           -    NONE|RGBA|-|NONE|TRIANGLES                 scene:R11G11B10F/-/x1/v2               # vr_stereo.cpp
+quest  warpscale[WARP=1]                                                           -           -    NONE|RGBA|-|NONE|TRIANGLES                 window:RGB10_A2/-/x1/v2                # vr_stereo.cpp
+quest  warpscale[WARP=1]                                                           -           -    NONE|RGBA|-|NONE|TRIANGLES                 window:RGB10_A2/-/x1/v1                # vr_stereo.cpp
+quest  warpscale[WARP=1]                                                           -           -    NONE|RGBA|-|NONE|TRIANGLES                 scene:RGBA16F/-/x1/v1                  # vr_stereo.cpp
+quest  warpscale[WARP=1]                                                           -           -    NONE|RGBA|-|NONE|TRIANGLES                 scene:RGBA16F/-/x1/v2                  # vr_stereo.cpp
 quest  water[OIT=0,DITHER=0]                                                       -           -    ALPHA|RGBA|-|WORLD_WIND|TRIANGLES          scene:R11G11B10F/D24S8/x1/v1           # r_world.c:697; 26 scenes
 quest  water[OIT=0,DITHER=0]                                                       -           -    ALPHA|RGBA|-|WORLD_WIND|TRIANGLES          scene:R11G11B10F/D24S8/x4/v1           # r_world.c:697; msaa
 quest  water[OIT=0,DITHER=0]                                                       -           -    ALPHA|RGBA|-|WORLD_WIND|TRIANGLES          scene:RGB10_A2/D24S8/x1/v1             # r_world.c:697; post_tone, world_depthwrite

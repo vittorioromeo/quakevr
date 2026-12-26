@@ -1301,12 +1301,13 @@ void shootEyes(const r_view_t* views, int count, const EyeFrame& f, const qvk_im
 // Both eyes of this frame, drawn and given to the runtime; false: it gave no images. The mirror's pictures in `shown`.
 [[nodiscard]] bool renderEyes(Backend& be, const EyeFrame& f, Shown shown[2])
 {
-    bool        single = stereosingle::wanted();
-    const char* why    = !single                ? nullptr
-                         : temporal::wanted()   ? "temporal antialiasing"
-                         : spacewarp::frameOn() ? "SpaceWarp"
-                         : resampling           ? "resampled into the images"
-                                                : nullptr;
+    bool single = stereosingle::wanted();
+    const char* why = !single                ? nullptr
+                      : temporal::wanted()   ? "temporal antialiasing"
+                      : spacewarp::frameOn() ? "SpaceWarp"
+                      : resampling && !upscale::resamplesBilinearly(f.drawnWidth, f.drawnHeight, f.imageWidth, f.imageHeight)
+                          ? "an upscaling pass"
+                          : nullptr;
     if (why)
     {
         stereosingle::twoPass(why);
