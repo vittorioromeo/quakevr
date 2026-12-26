@@ -109,11 +109,12 @@ void GLMesh_LoadVertexBuffer (qmodel_t *m, aliashdr_t *mainhdr)
 	if (!totalvbosize) return;
 	if (!numindexes) return;
 
-	// QVR: uploads are serial. Reuse staging for the next model, including batches of finished AO bakes.
+	// QVR BEGIN: uploads are serial. Reuse staging for the next model, including batches of finished AO bakes.
 	const unsigned int flameCount = mainhdr->poseverttype == PV_QUAKE1 && !Mod_NextSurface (mainhdr) ? mainhdr->numverts_vbo : 0;
 	const qvr_alias_upload_t upload = VR_AliasUploadBuffers (totalvbosize, numindexes * sizeof (unsigned short), flameCount);
 	ebodata = upload.indices;
 	vbodata = upload.vertices;
+	// QVR END
 
 	// fill in index data
 	for (hdr = mainhdr, numverts = 0, numindexes = 0; hdr; hdr = Mod_NextSurface (hdr))
