@@ -515,7 +515,8 @@ void VR_AG_RagFire (Ent g_, Ent p)
 		// dir = v_forward;
 		dir = G->v_forward;
 	}
-	if (!blocked && qvr::box3d::ragdollBlocksShot (num, p.ed (), m, m + dir * qbi::vlen (at - m)))
+	const bool ownBody = !blocked && qvr::box3d::ragdollBlocksShot (num, p.ed (), m, m + dir * qbi::vlen (at - m));
+	if (ownBody)
 		blocked = 1.f;
 	// if(blocked)
 	if (blocked != 0.0f)
@@ -523,6 +524,11 @@ void VR_AG_RagFire (Ent g_, Ent p)
 		// vr_ag_rf_blocked = vr_ag_rf_blocked + 1;
 		G->vr_ag_rf_blocked = G->vr_ag_rf_blocked + 1.0f;
 		ragfireStats ().blocked++;
+		if (qbi::cvar_hget (G->cvarh_vr_agrunt_debug) >= 2.0f)
+			Con_Printf ("ragfire: shot held at %.2f: %s, %.0f degrees off\n",
+			            G->time,
+			            ownBody ? "its own body" : "the level or another in its way",
+			            ang);
 		// Recheck clearance as the barrel swings past the body.
 		g_.set (&qfields::vr_ag_rf_next, G->time + (holder ? 0.05f : 0.1f));
 		// return;
