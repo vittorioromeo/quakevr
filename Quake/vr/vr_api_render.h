@@ -312,7 +312,7 @@ extern "C"
     void VR_TemporalBrushPrev(const struct entity_s* e, const float world[12], float prev[12]); // its previous matrix
     void VR_TemporalMotionWrites(int on); // the following draws write the motion target (the eye's scene bound)
     // ... the buffers of an alias instance's slots, for every draw of its programs: this frame's (MotionCur), the last's
-    void VR_TemporalPositions(qvk_range* now, qvk_range* before);
+    void VR_TemporalPositions(int* motion, int stride, int count, qvk_range* now, qvk_range* before);
     struct r_view_s;
     void VR_TemporalView(struct r_view_s* v); // R_ViewUploads: QVK_VB_TEMPORAL of the view that collects
     // SCR_UpdateScreen: seat `seat`'s V_RenderView in the window, with flat-screen play's TAA (vr_flat_taa) around it
@@ -1082,6 +1082,9 @@ extern "C"
     int R_WorldSurfaceLightmap(void* surf, unsigned* from, unsigned* to, int cap, int rect[4]);
     // `texels` (rect's w x h) written into the lightmap texture and its copy (lightmap_data) at rect.
     void R_WorldLightmapWrite(const int rect[4], const unsigned* texels);
+    // Parts written between the two are gathered, joined and written at the last release: round whatever writes many.
+    void R_LightPagesHold(void);
+    void R_LightPagesRelease(void);
     // The copy's texels at rect (what the texture shows there); 0: none.
     int R_WorldLightmapRead(const int rect[4], unsigned* texels);
     // perfnight_pc2: the surfaces whose relight is fading in (their rects as above, up to `cap`): their count.

@@ -121,12 +121,13 @@ static void SCR_DrawSeatPass (int s, int was, const vrect_t *tile_in, int turn)
 		}
 		if (scr_seatmarkers.value)
 			SCR_DrawSeatMarker (s);
-		Draw_Flush ();
+		Draw_EndWindow (); // (flushed; the next seat's view comes)
 		if (scr_seatmarkers.value >= 2 || VR_SeatHueProbeOn ())
 			SCR_SeatProbe (sv);
 		sv->drawnrect = tile;
 		sv->drawnframes++;
 		SCR_SeatPassEnd (&saved);
+		qvk_submit (QVK_WINDOW); // (the next seat writes again into what this one's draws read: its atlas, its light grid, the targets)
 	}
 	VR_ProfileEnd ();
 }
@@ -153,7 +154,7 @@ static void SCR_DrawGapTile (void)
 		GL_SetCanvas (CANVAS_MENU);
 		Draw_String (160 - 4 * (int) strlen (line), 96, line);
 	}
-	Draw_Flush ();
+	Draw_EndWindow ();
 	SCR_SeatPassEnd (&saved);
 	scr_gaptiles++;
 }

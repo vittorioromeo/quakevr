@@ -73,7 +73,7 @@ BLACK = 0.3      # the mean brightness under which a picture counts as black
 LOOK = "vr/vr_flatlook.cpp"
 LOOK_OFF = "vr_flat_grade 0;vr_flat_vignette 0;vr_flat_bloom 0;vr_flat_tonemap 0"
 VR_ONLY = re.compile(r"vr_mock_|vr_waituntil |vr_stereo_single|vr_window_view |\+grabright|-grabright")  # commands --flat leaves out
-LOG_FILTER = r"^Wrote (eyeshots|screenshots)/|ENGINE|exit=|TIMEOUT|Unknown command|couldn't|can't find|rror|not found"
+LOG_FILTER = r"^Wrote (eyeshots|screenshots)/|^loading panel: saved |ENGINE|exit=|TIMEOUT|Unknown command|couldn't|can't find|rror|not found"
 BAD_LINES = re.compile(r"^(?:ENGINE.*|TIMEOUT.*|Unknown command.*|.*VUID-.*|.*SYNC-HAZARD.*|Shader pack .*)$", re.M)  # (the last: -vkpack's was refused, the game went on with its own)
 
 
@@ -128,7 +128,8 @@ class Scene:
 
     def commands(self, pre, look=True, single=False, masked=False):
         """look: vr_flatlook.cpp may draw; single: both eyes in one pass; masked: the mask's counts at the end."""
-        first = ["sv_random_seed 1", "vr_particle_seed 1", "vr_dither 0", "vr_dynres 0", "con_notifytime 0", "vr_tips 0"]
+        first = ["sv_random_seed 1", "vr_particle_seed 1", "vr_dither 0", "vr_dynres 0", "con_notifytime 0", "vr_tips 0",
+                 "r_clearcolor 0"]  # (where no view covers the window: behind the reference's mask nobody asks OpenGL for the colour)
         if self.mode == "vr" or self.as_flat:
             first += ["vr_gate_picture off"]  # (the hub gate's still: from the disk, if an earlier run made it)
         if self.mode == "vr":
@@ -276,7 +277,7 @@ def record_one(scene, args, lane, out):
     game = base + "/quakevr/"
     with open(base + "/qconsole.log", encoding="utf-8", errors="replace") as f:  # (the whole log: run.ps1 leaves out what is before autoexec.cfg)
         console = f.read()
-    wrote = re.findall(r"^Wrote ((?:eyeshots|screenshots)/\S+\.png)", text, re.M)
+    wrote = re.findall(r"^(?:Wrote|loading panel: saved) ((?:eyeshots|screenshots)/\S+\.png)", text, re.M)
     want = scene.files()
     problems = [] if len(wrote) == len(want) else ["%d pictures of %d" % (len(wrote), len(want))]
     for src, (name, kind) in zip(wrote, want):

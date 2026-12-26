@@ -660,6 +660,7 @@ void fades()
     za::Vector<int> gone;
     int             fading = 0;
     QVR_PROFILE("relight: fades");
+    R_LightPagesHold();
     for (auto& [item, r] : state.relit)
     {
         if (r.fade.empty())
@@ -695,6 +696,7 @@ void fades()
         brushlight::blendTexels(r.fade.data(), r.target(), state.texels.size(), a, state.texels.data());
         R_WorldLightmapWrite(r.rect, state.texels.data());
     }
+    R_LightPagesRelease();
     for (const int item : gone)
     {
         state.relit.erase(item);

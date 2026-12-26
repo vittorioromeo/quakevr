@@ -612,7 +612,7 @@ static uint32_t settingsword;
 
 void qvk_constants (uint32_t settings) { settingsword = settings; }
 uint32_t vk_settings_word (void) { return settingsword; }
-void vk_pipelines_patient (bool on) { (void) on; }
+bool vk_pipelines_patient (bool on) { return on; }
 void qvk_pipelines_warm (const char *list, const char *group) { (void) list, (void) group; }
 int	 qvk_pipelines_left (void) { return 0; }
 #endif

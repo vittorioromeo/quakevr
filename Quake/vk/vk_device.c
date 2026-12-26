@@ -245,6 +245,14 @@ static VkBool32 VKAPI_PTR OnMessage (VkDebugUtilsMessageSeverityFlagBitsEXT seve
 				SDL_UnlockMutex (messagelock);
 				return VK_FALSE;
 			}
+	// A model's surfaces, drawn one after the other, write where their vertices are, each its own, into the range of the model's
+	// instances (VR_TemporalPositions gives no two models the same): the layer knows the range alone. A read of what is written is an error.
+	if (error && strstr (id, "WRITE-AFTER-WRITE") && strstr (text, "[taa model positions]") && strstr (text, "by another vkCmdDrawIndexed"))
+	{
+		apart++;
+		SDL_UnlockMutex (messagelock);
+		return VK_FALSE;
+	}
 	errors_ += error;
 	for (i = 0; i < nummessages && strcmp (messages[i].id, id); i++)
 		;
@@ -625,10 +633,11 @@ static bool HasLayer (const char *name)
 #endif
 
 // (static: the layer reads its settings after vkCreateInstance too)
-static const VkBool32		   on = VK_TRUE;
+static const VkBool32		   on = VK_TRUE, off = VK_FALSE;
 static const VkLayerSettingEXT layersettings[] = {
 	{layername, "validate_sync", VK_LAYER_SETTING_TYPE_BOOL32_EXT, 1, &on},
 	{layername, "syncval_shader_accesses_heuristic", VK_LAYER_SETTING_TYPE_BOOL32_EXT, 1, &on}, // or no race between two shaders is ever seen
+	{layername, "enable_message_limit", VK_LAYER_SETTING_TYPE_BOOL32_EXT, 1, &off}, // or it says nothing more of a kind after ten, those counted apart among them
 };
 static const VkLayerSettingsCreateInfoEXT layersettingsinfo = {VK_STRUCTURE_TYPE_LAYER_SETTINGS_CREATE_INFO_EXT, NULL, countof (layersettings), layersettings};
 
@@ -1082,7 +1091,7 @@ static void Close (void)
 		for (i = 0; i < nummessages; i++)
 			if (messages[i].count > 1)
 				Con_SafePrintf ("vk validation: %s x%u\n", messages[i].id, messages[i].count);
-		Con_SafePrintf ("vk validation: %u errors%s\n", errors_, apart ? va (", %u counted apart (a step that writes the stencil and reads the depth)", apart) : "");
+		Con_SafePrintf ("vk validation: %u errors%s\n", errors_, apart ? va (", %u counted apart (a step that writes the stencil and reads the depth; a model's surfaces that write their vertices' places)", apart) : "");
 	}
 	for (i = 0; i < nummessages; i++)
 		free (messages[i].text);
@@ -1144,6 +1153,7 @@ bool qvk_init (const qvk_init_desc *d)
 	vk_passes_open ();
 	vk_sets_open ();
 	vk_pipelines_open ();
+	vk_window_open (d, bysdl);
 	return true;
 }
 
@@ -1152,6 +1162,7 @@ void qvk_shutdown (void)
 	if (!vk.device)
 		return;
 	qvk_wait_idle ();
+	vk_window_close ();
 	vk_copies_close ();
 	vk_query_close ();
 	vk_check_close ();

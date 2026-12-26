@@ -44,6 +44,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "input.h"
 #include "menu.h"
 #include "glquake.h"
+#include "r_passes.h"
 #include "host.h"
 #include "filelist.h"
 #include "vr/vr_alloccount.h"
@@ -1505,23 +1506,20 @@ static const double con_printredraw_gap = 0.1;
 static double con_lastprintredraw = -1.0; // seat-shared: one window
 void Con_PresentLine (const char *msg, qboolean safe)
 {
-	static qboolean inupdate;
 	VR_NoteConsolePrint (msg);
 	if (!con_initialized)
 		return;
 	Con_Print (msg);
 
-	// Throttle startup bursts and guard against prints from inside SCR_UpdateScreen.
-	if (!safe && cls.signon != SIGNONS && !scr_disabled_for_loading && !VR_LoadPanelOwnsWindow ())
+	// Throttle startup bursts. A pass that is open belongs to someone who isn't done: no frame ends inside it (and none
+	// begins inside another: SCR_UpdateScreen).
+	if (!safe && cls.signon != SIGNONS && !scr_disabled_for_loading && !VR_LoadPanelOwnsWindow () && !R_OpenPass (NULL))
 	{
 		double now = Sys_DoubleTime ();
-		if (!inupdate && now - con_lastprintredraw >= con_printredraw_gap)
+		if (now - con_lastprintredraw >= con_printredraw_gap)
 		{
-			inupdate = true;
 			con_lastprintredraw = now;
-
 			SCR_UpdateScreen ();
-			inupdate = false;
 		}
 	}
 }

@@ -13,11 +13,7 @@
 //   it; another version of the app or the driver starts anew.
 // - A finished image that is not black, with a headset that shows nothing, is a fault past the game's drawing: the log's
 //   line says there is a picture.
-// - OpenGL gone: a context lost to a GPU fault answers nothing and draws nothing, while the game goes on. Asked once a
-//   second (a number the driver knows by itself). Gone three times: the next way is remembered and the game ends with
-//   the reason, instead of going on black.
-// - GL errors (VR_EyeCheckPass) with the pass they came from, while the check looks; the start-up's by its steps
-//   (vr_glsafe.cpp VR_GLStep).
+// - A lost device isn't its business: it answers nothing, the core says so and ends the game (vk/vk_device.c vk_must).
 //
 // vr_eyecheck: what is known now. vr_eyecheck_test: the ladder and its memory on made-up looks. vr_eyecheck_test live <n>:
 // the check on this run's own eyes (the PC's too), each image painted black before it is looked at until way n is reached.
@@ -33,9 +29,9 @@
 #include "client_seat.h"
 #include "host.h"
 #include "glquake.h"
+#include "r_passes.h"
 #include "render.h"
 #include "strl_fn.h"
-#include "SDL_video.h"
 #include "vr_api_fs.h"
 #include "vr_api_runtime.h"
 #include "vr_files.hpp"
@@ -59,6 +55,8 @@
 extern "C" char com_gamedir[];
 extern "C" void VR_GLStep(const char* fmt, ...);
 
+extern "C" void vk_window_runtimes(void (*draw)(qvk_image to), const byte* rows, int w, int h, int wrong[3]); // vk/vk_selftest_window.c
+
 namespace qvr::eyecheck
 {
 namespace
@@ -71,7 +69,6 @@ constexpr int   litLevel       = 40;    // a lit wall's light (0..255)
 constexpr int   blackLooks     = 3;     // in a row
 constexpr float firstLookAfter = 2.f;   // s after a map is up, or a new way
 constexpr int   blackBelow     = 4;     // of 255, each channel: black (the dither's and the grade's floor)
-constexpr float errorsFor      = 15.f;  // s after a map is up: the GL errors asked for pass by pass
 
 constexpr const char* wayNames[wayCount] = {
     "as usual",
@@ -217,98 +214,41 @@ void keepWay()
 }
 
 // The share of the pixels not black in 24 rows of the image (read as stored: no sRGB conversion); below 0: it could not
-// be read, which says nothing about the picture.
-[[nodiscard]] float sharePicture(unsigned fbo, int x, int y, int width, int height)
+// be read, which says nothing about the picture. Read in one piece: each read waits for the GPU.
+[[nodiscard]] float sharePicture(qvk_image image, int layer, int x, int y, int width, int height)
 {
-    constexpr int rows     = 24;
-    GLint         previous = 0;
-    glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &previous);
-    VR_GLErrorsSay(state().pass); // (what waits is not the read's)
-    GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, fbo);
-    const GLenum status = GL_CheckFramebufferStatusFunc(GL_READ_FRAMEBUFFER);
-    if (status != GL_FRAMEBUFFER_COMPLETE)
+    constexpr int    rows   = 24;
+    const qvk_format format = image.id ? qvk_image_info(image)->format : QVK_FMT_NONE;
+    const bool       bytes  = format == QVK_RGBA8 || format == QVK_RGBA8_SRGB || format == QVK_BGRA8;
+    za::Vector<byte> picture(bytes ? static_cast<za::SizeT>(width) * static_cast<za::SizeT>(height) * 4 : 0);
+    if (!bytes || !qvk_read(image, 0, layer, qvk_rect{x, y, width, height}, format, picture.data()))
     {
-        GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, static_cast<GLuint>(previous));
-        Con_Printf("VR: eyes check: the finished image can't be read (status 0x%x): no word on it\n", status);
+        Con_Printf("VR: eyes check: the finished image can't be read (format %d): no word on it\n",
+                   static_cast<int>(format));
         return -1.f;
     }
-    glPixelStorei(GL_PACK_ALIGNMENT, 1);
-    za::Vector<byte> row(static_cast<za::SizeT>(width) * 4);
-    int              lit = 0;
+    int lit = 0;
     for (int r = 0; r < rows; r++)
     {
-        for (byte& b : row)
-        {
-            b = 0;
-        }
-        glReadPixels(x, y + (2 * r + 1) * height / (2 * rows), width, 1, GL_RGBA, GL_UNSIGNED_BYTE, row.data());
+        const byte* row = &picture[static_cast<za::SizeT>((2 * r + 1) * height / (2 * rows)) * static_cast<za::SizeT>(width) * 4];
         for (int i = 0; i < width; i++)
         {
-            const byte* p = &row[static_cast<za::SizeT>(i) * 4];
+            const byte* p = row + static_cast<za::SizeT>(i) * 4;
             lit += p[0] >= blackBelow || p[1] >= blackBelow || p[2] >= blackBelow ? 1 : 0;
         }
-    }
-    const GLenum error = glGetError();
-    GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, static_cast<GLuint>(previous));
-    if (error != GL_NO_ERROR)
-    {
-        Con_Printf("VR: eyes check: the finished image can't be read (GL error 0x%x): no word on it\n", error);
-        return -1.f;
     }
     return static_cast<float>(lit) / static_cast<float>(rows * width);
 }
 
-void paintBlack(unsigned fbo, int x, int y, int width, int height)
+// (flipped, as all that draws into an eye's image: its first row is the top)
+void paintBlack(qvk_image image, int layer, int x, int y, int width, int height)
 {
-    GLint previous = 0;
-    glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &previous);
-    GL_BindFramebufferFunc(GL_DRAW_FRAMEBUFFER, fbo);
-    glEnable(GL_SCISSOR_TEST);
-    glScissor(x, y, width, height);
-    constexpr GLfloat black[4] = {0.f, 0.f, 0.f, 1.f};
-    GL_ClearBufferfvFunc(GL_COLOR, 0, black);
-    glDisable(GL_SCISSOR_TEST);
-    GL_BindFramebufferFunc(GL_DRAW_FRAMEBUFFER, static_cast<GLuint>(previous));
-}
-
-// Whether OpenGL still answers: a limit the driver knows by itself. (A lost context leaves the value as it was.)
-[[nodiscard]] bool glAnswers()
-{
-    GLint size = -1;
-    glGetIntegerv(GL_MAX_TEXTURE_SIZE, &size);
-    return size > 0;
-}
-
-void askGl()
-{
-    if (realtime < state().nextAsk && state().nextAsk - realtime <= 1.0) // (the clock may go back)
-    {
-        return;
-    }
-    state().nextAsk = realtime + 1.0;
-    state().silent  = glAnswers() ? 0 : state().silent + 1;
-    if (state().silent < 3)
-    {
-        return;
-    }
-    using StatusFn    = GLenum(APIENTRY*)();
-    const auto status = reinterpret_cast<StatusFn>(SDL_GL_GetProcAddress("glGetGraphicsResetStatus"));
-    const auto next   = static_cast<int>(state().ladder.way) + 1;
-    VR_GLStep("eyes check: OpenGL answers no more (reset status 0x%x, error 0x%x), way %d",
-              status ? status() : 0u,
-              glGetError(),
-              static_cast<int>(state().ladder.way));
-    Con_Printf(
-        "VR: eyes check: OpenGL answers no more (reset status 0x%x, error 0x%x; the last pass \"%s\"): the driver "
-        "dropped the game's context, nothing is drawn any more\n",
-        status ? status() : 0u,
-        glGetError(),
-        state().pass);
-    state().ladder.triedAll = state().ladder.triedAll || next >= wayCount;
-    state().ladder.way      = state().ladder.triedAll ? Way::Usual : static_cast<Way>(next);
-    keepWay();
-    Sys_Error("The graphics driver stopped drawing (OpenGL answers no more).\nStart the game again: it will draw %s.",
-              wayNames[static_cast<int>(state().ladder.way)]);
+    qvk_pass pass{.name = "eyes check: black", .flipped = true};
+    pass.color[0]            = {.image = image, .layer = layer, .load = QVK_LOAD};
+    qvk_cmd* const  c        = R_BeginPass(QVK_EYES, &pass, 1, nullptr);
+    constexpr float black[4] = {0.f, 0.f, 0.f, 1.f};
+    qvk_clear_rect(c, 0, qvk_rect{x, y, width, height}, black);
+    R_EndPass(c);
 }
 
 void finishTest(Answer answer)
@@ -324,9 +264,8 @@ void finishTest(Answer answer)
     t.check(state().testUntil == Way::Usual || (read && kept.way == state().ladder.way && kept.triedAll == none),
             "vr_eyecheck_test",
             "the way remembered for the next start");
-    state().test     = false;
-    state().watching = false;
-    state().ladder   = {}; // (the usual way again)
+    state().test   = false;
+    state().ladder = {}; // (the usual way again)
     t.verdict("vr_eyecheck_test");
 }
 
@@ -377,7 +316,7 @@ void status_f()
     const Ladder& l = state().ladder;
     Con_Printf(
         "vr_eyecheck: the eyes are drawn %s (way %d)%s; %s; the last look: %.1f%% and %.1f%% not black, %.0f%% of "
-        "the view should be lit; OpenGL %s\n",
+        "the view should be lit\n",
         wayNames[static_cast<int>(l.way)],
         static_cast<int>(l.way),
         l.triedAll ? ", every way was black" : "",
@@ -386,8 +325,7 @@ void status_f()
                        : "it looks on the Quest only",
         state().eyes[0] * 100.f,
         state().eyes[1] * 100.f,
-        state().expected * 100.f,
-        glAnswers() ? "answers" : "ANSWERS NO MORE");
+        state().expected * 100.f);
 }
 
 void ladderTest(testkit::Tally& t)
@@ -459,11 +397,37 @@ void ladderTest(testkit::Tally& t)
                 name,
                 "\"none\" remembered");
     }
+    t.check(sharePicture(qvk_image{}, 0, 0, 0, 16, 16) < 0.f, name, "an image that can't be read is no black one");
     {
-        GLuint empty = 0;
-        GL_GenFramebuffersFunc(1, &empty);
-        t.check(sharePicture(empty, 0, 0, 16, 16) < 0.f, name, "an image that can't be read is no black one");
-        GL_DeleteFramebuffersFunc(1, &empty);
+        const qvk_image_desc desc{.name   = "eyes check: a test",
+                                  .format = QVK_RGBA8,
+                                  .width  = 64,
+                                  .height = 48,
+                                  .use    = QVK_DRAWN | QVK_COPIED};
+        constexpr float      grey[4] = {0.5f, 0.5f, 0.5f, 1.f};
+        qvk_image            image   = qvk_image_create(&desc);
+        qvk_image_clear(image, grey);
+        t.check(sharePicture(image, 0, 0, 0, 64, 48) == 1.f, name, "a grey image is a picture");
+        paintBlack(image, 0, 0, 0, 32, 48);
+        t.check(sharePicture(image, 0, 0, 0, 64, 48) == 0.5f, name, "painted black on its left half: half of one");
+        t.check(sharePicture(image, 0, 0, 0, 32, 48) == 0.f, name, "... and that half alone is black");
+        qvk_image_destroy(&image);
+    }
+    {
+        constexpr int w = 64, h = 48;
+        int           wrong[3]{};
+        za::Vector<byte> rows(static_cast<za::SizeT>(w * h * 4)); // vk_window_runtimes' grey, its lower left quarter black
+        for (int i = 0; i < w * h; i++)
+        {
+            const bool  black = i % w < w / 2 && i / w < h / 2;
+            byte* const p     = &rows[static_cast<za::SizeT>(i * 4)];
+            p[0] = p[1] = p[2] = black ? 0 : 51;
+            p[3]               = 255;
+        }
+        vk_window_runtimes([](qvk_image image) { paintBlack(image, 0, 0, 0, w / 2, h / 2); }, rows.data(), w, h, wrong);
+        t.check(!wrong[2] || (!wrong[0] && !wrong[1]), // (without the core's tests there is nothing to compare)
+                name,
+                va("a runtime's image painted black at its lower left: %d and %d pixels wrong", wrong[0], wrong[1]));
     }
 }
 
@@ -494,7 +458,7 @@ float foveation()
     return state().ladder.way == Way::Usual ? vr_xr_foveation.value : 0.f;
 }
 
-void lookAt(int eye, unsigned fbo, int x, int y, int width, int height)
+void lookAt(int eye, qvk_image image, int layer, int x, int y, int width, int height)
 {
     if (!VR_Android() && !state().test)
     {
@@ -502,7 +466,6 @@ void lookAt(int eye, unsigned fbo, int x, int y, int width, int height)
     }
     if (eye == 0)
     {
-        askGl();
         const qmodel_t* world = nullptr;
         seat::withLocalSeat(0, [&](const SeatCtx& ctx) { world = ctx.client().worldmodel; });
         if (world != state().world) // (a map just up)
@@ -511,12 +474,10 @@ void lookAt(int eye, unsigned fbo, int x, int y, int width, int height)
             state().ladder.known = false;
             state().ladder.black = 0;
             state().nextLook     = realtime + firstLookAfter;
-            state().watchUntil   = realtime + errorsFor;
             state().read         = false;
         }
-        state().watching = !state().ladder.known && realtime < state().watchUntil;
-        state().looking  = state().world && !state().ladder.known &&
-                           (realtime >= state().nextLook || state().nextLook - realtime > 10.0);
+        state().looking = state().world && !state().ladder.known &&
+                          (realtime >= state().nextLook || state().nextLook - realtime > 10.0);
         if (state().looking)
         {
             state().nextLook = realtime + 1.0;
@@ -537,9 +498,9 @@ void lookAt(int eye, unsigned fbo, int x, int y, int width, int height)
     }
     if (state().test && state().ladder.way < state().testUntil)
     {
-        paintBlack(fbo, x, y, width, height);
+        paintBlack(image, layer, x, y, width, height);
     }
-    state().eyes[eye & 1] = sharePicture(fbo, x, y, width, height);
+    state().eyes[eye & 1] = sharePicture(image, layer, x, y, width, height);
     if (eye == 1)
     {
         state().looking = false;
@@ -569,50 +530,6 @@ extern "C" void VR_EyeCheckStart(const char* renderer, const char* version)
         Con_SafePrintf("VR: eyes check: on this headset an earlier start had black eyes: %s%s\n",
                        state().ladder.triedAll ? "no way of drawing helped, so drawn " : "drawn ",
                        wayNames[static_cast<int>(state().ladder.way)]);
-    }
-}
-
-extern "C" void VR_GLErrorsSay(const char* where)
-{
-    for (int i = 0; i < 8; i++)
-    {
-        const GLenum error = glGetError();
-        if (error == GL_NO_ERROR)
-        {
-            return;
-        }
-        bool known = state().saidCount >= static_cast<int>(sizeof(state().said) / sizeof(state().said[0]));
-        for (int k = 0; k < state().saidCount && !known; k++)
-        {
-            known = state().said[k].error == error && !ZA_STRCMP(state().said[k].where, where);
-        }
-        if (known)
-        {
-            continue;
-        }
-        SaidError& s = state().said[state().saidCount++];
-        q_strlcpy(s.where, where, sizeof(s.where));
-        s.error = error;
-        Con_SafePrintf("VR: GL error 0x%x from \"%s\"\n", error, s.where);
-    }
-}
-
-extern "C" void VR_EyeCheckPass(const char* name)
-{
-    if (!state().watching)
-    {
-        return;
-    }
-    VR_GLErrorsSay(state().pass);
-    if (name)
-    {
-        q_strlcpy(state().pass, name, sizeof(state().pass));
-    }
-    else if (!strings::startsWith(state().pass, "after "))
-    {
-        char last[sizeof(state().pass)];
-        q_strlcpy(last, state().pass, sizeof(last));
-        q_snprintf(state().pass, sizeof(state().pass), "after %s", last);
     }
 }
 

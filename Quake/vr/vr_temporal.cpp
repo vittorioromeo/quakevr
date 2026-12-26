@@ -976,7 +976,7 @@ extern "C" void VR_TemporalAliasMotion(const entity_t* e, int totalverts, int st
         if (temporalState.posUsed + totalverts <= temporal::vertsPerHalf)
         {
             s->base = temporalState.posUsed;
-            temporalState.posUsed += totalverts;
+            temporalState.posUsed += (totalverts + 15) & ~15; // (256 bytes: VR_TemporalPositions' ranges begin there)
         }
         s->frame = temporalState.frameIndex;
         s->model = e->model;
@@ -984,19 +984,46 @@ extern "C" void VR_TemporalAliasMotion(const entity_t* e, int totalverts, int st
     }
     out[0] = s->base;
     out[1] = s->base >= 0 ? s->prevBase : -1;
+    out[3] = totalverts; // (for VR_TemporalPositions: no shader reads it)
 }
 
-// The buffers of those slots, for every draw of an alias program: where this frame's positions go, and the last
-// frame's. Empty while nothing collects (the slots are -1 then).
-extern "C" void VR_TemporalPositions(qvk_range* now, qvk_range* before)
+// The buffers of those slots for a draw of `count` instances (`motion`: the first one's numbers of
+// VR_TemporalAliasMotion, `stride` bytes from one to the next): where this frame's positions go, and the last frame's.
+// Where they go is the part of the instances' own slots, their numbers made to count from its start: no two draws of a
+// pass name the same bytes to write. Empty while nothing collects, or for instances without slots.
+extern "C" void VR_TemporalPositions(int* motion, int stride, int count, qvk_range* now, qvk_range* before)
 {
     *now = *before = {};
-    if (temporalState.frameActive && temporal::shared.positions.id)
+    if (!temporalState.frameActive || !temporal::shared.positions.id)
     {
-        const uint32_t half = static_cast<uint32_t>(temporalState.frameIndex & 1);
-        *now                = {temporal::shared.positions, half * temporal::halfBytes, temporal::halfBytes};
-        *before             = {temporal::shared.positions, (half ^ 1u) * temporal::halfBytes, temporal::halfBytes};
+        return;
     }
+    const auto at = [&](int i)
+    { return reinterpret_cast<int*>(reinterpret_cast<char*>(motion) + static_cast<za::PtrDiffT>(i) * stride); };
+    int lo = temporal::vertsPerHalf, hi = 0;
+    for (int i = 0; i < count; i++)
+    {
+        const int* m = at(i);
+        if (m[0] >= 0)
+        {
+            lo = q_min(lo, m[0]);
+            hi = q_max(hi, m[0] + m[3]);
+        }
+    }
+    if (lo >= hi)
+    {
+        return;
+    }
+    for (int i = 0; i < count; i++)
+    {
+        at(i)[0] -= at(i)[0] >= 0 ? lo : 0;
+    }
+    constexpr uint32_t vertex = temporal::halfBytes / temporal::vertsPerHalf;
+    const uint32_t     half   = static_cast<uint32_t>(temporalState.frameIndex & 1);
+    *now                      = {temporal::shared.positions,
+                                 half * temporal::halfBytes + static_cast<uint32_t>(lo) * vertex,
+                                 static_cast<uint32_t>(hi - lo) * vertex};
+    *before                   = {temporal::shared.positions, (half ^ 1u) * temporal::halfBytes, temporal::halfBytes};
 }
 
 // A brush instance's previous matrix (transposed 4x3, as `world`): last frame's, or `world` itself.
@@ -1051,17 +1078,15 @@ extern "C" void VR_FlatRenderView(int seat, int turn)
         envmap::update(ctx, {ctx.eye(), (at.pos[0] + at.pos[1]) * 0.5f}, turn != 0);
     });
     dlss::frameBegin(); // (vr_dlss.cpp: nothing of DLSS's in this frame's view yet)
-    if (temporal::flatWanted())
+    // (once more after it is turned off: a frame counted that no view was resolved in, so that the last history isn't
+    // the frame before's when it is turned on again)
+    if (temporal::flatWanted() || temporalState.flat)
     {
         int w = 0, h = 0;
         R_SceneDrawnSize(&w, &h);
         // Splitscreen's tiles (splitdlss): each seat its own view and history
         temporal::begin(w, h, framebufs.scene.samples, true, SCR_SeatsDrawn() > 1 ? CL_SeatIndex() : 0);
         temporalState.flat = temporalState.frameActive;
-    }
-    else if (temporalState.flat) // turned off
-    {
-        temporalState.flat = temporalState.frameActive = false;
     }
     if (!temporalState.flat)
     {

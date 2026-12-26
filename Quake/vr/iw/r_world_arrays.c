@@ -37,11 +37,11 @@ static void R_DispatchBModelMerge (const bmodel_merge_item_t *items, int numitem
 	GLbyte	*ofs;
 
 	GL_UseProgram (GL_WorldArraysMergeProgram ());
-	GL_BindBufferRange (GL_SHADER_STORAGE_BUFFER, 5, gl_bmodel_indirect_buffer, 0, gl_bmodel_indirect_buffer_size);
+	GL_BindBufferRange (GL_SHADER_STORAGE_BUFFER, 5, gl_bmodel_indirect_buffer.id, 0, gl_bmodel_indirect_buffer_size);
 	GL_BindBufferRange (GL_SHADER_STORAGE_BUFFER, 6, grpbuf, grpofs, sizeof (bmodel_draw_indirect_t) * numgroups);
 	GL_Upload (GL_SHADER_STORAGE_BUFFER, items, sizeof (items[0]) * numitems, &buf, &ofs);
 	GL_BindBufferRange (GL_SHADER_STORAGE_BUFFER, 7, buf, (GLintptr)ofs, sizeof (items[0]) * numitems);
-	GL_BindBufferRange (GL_SHADER_STORAGE_BUFFER, 8, gl_bmodel_ibo, 0, gl_bmodel_ibo_size);
+	GL_BindBufferRange (GL_SHADER_STORAGE_BUFFER, 8, gl_bmodel_ibo.id, 0, gl_bmodel_ibo_size);
 	GL_BindBufferRange (GL_SHADER_STORAGE_BUFFER, 9, idxbuf, idxofs, sizeof (GLuint) * q_max (capacity, 1u));
 	GL_Uniform1iFunc (0, (GLint) (idxofs / sizeof (GLuint)));
 	GL_DispatchComputeFunc (numitems, 1, 1);
@@ -230,7 +230,7 @@ void R_PreMergeBModelCalls (void)
 			p->numitems = 0; // draw no world): not dispatched again until a flush plans it anew (questopt6f)
 		p->ready = false;
 		if (p->numitems <= 0 || p->serial != gl_bmodel_buildserial || gl_bindless_able || !VR_GLOnePass () ||
-			!gl_bmodel_indirect_buffer || !GL_WorldArraysMergeProgram ())
+			!gl_bmodel_indirect_buffer.id || !GL_WorldArraysMergeProgram ())
 			continue;
 		if (!dispatched)
 			GL_BeginGroup ("cs: arrays merges (before the clear)");
@@ -306,7 +306,7 @@ static void R_DrawBModelCallsArrays (GLuint twin, GLuint twin2, qboolean depthon
 	qboolean	*merged = bmodel_call_merged;
 
 	GL_UseProgram (twin);
-	GL_BindBufferRange (GL_SHADER_STORAGE_BUFFER, 5, gl_bmodel_vertcmd_buffer, 0, gl_bmodel_vbo_size / sizeof (glvert_t) * sizeof (GLuint));
+	GL_BindBufferRange (GL_SHADER_STORAGE_BUFFER, 5, gl_bmodel_vertcmd_buffer.id, 0, gl_bmodel_vbo_size / sizeof (glvert_t) * sizeof (GLuint));
 	GL_Upload (GL_SHADER_STORAGE_BUFFER, bmodel_cmd_call, sizeof (bmodel_cmd_call[0]) * q_max (bmodel_cmd_top, 1), &buf, &ofs); // (up to bmodel_cmd_top: the slots' and groups' reserve past it is 96 KB at 1024 slots, 0.04 ms a frame on the Quest)
 	GL_BindBufferRange (GL_SHADER_STORAGE_BUFFER, 6, buf, (GLintptr)ofs, sizeof (bmodel_cmd_call[0]) * q_max (bmodel_cmd_top, 1));
 	for (g = 0; g < numgroups; g++)
@@ -324,7 +324,7 @@ static void R_DrawBModelCallsArrays (GLuint twin, GLuint twin2, qboolean depthon
 			GL_DrawElementsIndirectFunc (GL_TRIANGLES, GL_UNSIGNED_INT, (const byte *)(bmodel_merge.grpofs + g * sizeof (bmodel_draw_indirect_t)));
 			many++;
 		}
-		GL_BindBuffer (GL_ELEMENT_ARRAY_BUFFER, gl_bmodel_ibo);
+		GL_BindBuffer (GL_ELEMENT_ARRAY_BUFFER, gl_bmodel_ibo.id);
 		GL_BindBuffer (GL_DRAW_INDIRECT_BUFFER, cmdbuf);
 		for (i = 0; i < num_bmodel_calls; i++)
 		{
@@ -390,7 +390,7 @@ static qboolean R_BModelCallsOnePass (void)
 	{
 		if (bmodel_calls.bound.numinst[i] == 1)
 		{
-			bmodel_call_cmdbuf[i] = gl_bmodel_indirect_buffer;
+			bmodel_call_cmdbuf[i] = gl_bmodel_indirect_buffer.id;
 			bmodel_call_cmdofs[i] = (size_t) bmodel_calls.bound.cmd[i] * sizeof (bmodel_draw_indirect_t);
 		}
 		else
