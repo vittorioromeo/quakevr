@@ -55,6 +55,18 @@ vk_buffer_slot *vk_buffer_slot_of (qvk_buffer b, const char *what)
 }
 
 uint32_t vk_buffers_live (void) { return buffers.live; }
+bool	 vk_buffer_alive (qvk_buffer b) { return vk_slot_of (&buffers, b.id) != NULL; }
+bool	 vk_buffer_mapped (qvk_buffer b)
+{
+	const buffer_t *slot = (const buffer_t *) vk_slot_of (&buffers, b.id);
+	return slot && slot->kind != VKM_GPU;
+}
+
+vk_buffer_slot *vk_buffer_each (uint32_t *at, qvk_buffer *b)
+{
+	buffer_t *slot = (buffer_t *) vk_slot_each (&buffers, at, &b->id);
+	return slot ? &slot->s : NULL;
+}
 
 static buffer_t *NewBuffer (const char *name, uint32_t size, vk_memkind kind, qvk_buffer *out)
 {
@@ -164,7 +176,10 @@ void qvk_buffer_write (qvk_buffer b, uint32_t ofs, const void *data, uint32_t si
 	else if (slot->kind != VKM_GPU)
 		vk_error ("qvk_buffer_write: \"%s\" is the frame's memory: qvk_ptr", slot->s.name);
 	else
+	{
+		vk_check_buffer_write ((qvk_range) {b, ofs, size}, "qvk_buffer_write");
 		Write (slot, ofs, data, size);
+	}
 }
 
 void qvk_buffer_grow (qvk_buffer *b, uint32_t size)
