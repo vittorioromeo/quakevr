@@ -66,7 +66,7 @@ typedef struct {
 	VkFramebuffer framebuffer;
 	const object_t *object;
 	VkRect2D	 area;
-	bool		 whole, broken;
+	bool		 whole, broken, begun; // begun: its render pass is open
 } open_t;
 
 vk_stream_state vk_states[QVK_STREAMS];
@@ -223,6 +223,19 @@ static VkRenderPass MakeObject (const recipe_t *r)
 
 const vk_shape *vk_shape_of (uint32_t signature) { return shapes[signature >> 2]; }
 
+// A shading rate image's texel size, two powers of two: pipelines of passes that differ there can't be shared.
+static uint8_t RateWord (const int32_t texel[2])
+{
+	int k, n, word = 0;
+	for (k = 0; k < 2; k++)
+	{
+		for (n = 1; texel[k] >> n; n++)
+			;
+		word |= n << k * 4;
+	}
+	return (uint8_t) word;
+}
+
 static vk_shape *FindShape (const vk_shape *want, uint32_t *at)
 {
 	vk_shape *s;
@@ -271,15 +284,22 @@ static const object_t *FindObject (const recipe_t *r, const vk_shape *shape, con
 }
 
 // For a pipeline that is made before its first pass: any object of the shape will do.
-uint32_t vk_shape_find (const vk_shape *want)
+uint32_t vk_shape_find (const vk_shape *any)
 {
-	uint32_t  at;
-	vk_shape *shape = FindShape (want, &at);
-	recipe_t  r;
-	int		  s, k, i;
+	uint32_t	   at;
+	const vk_shape *want, *shape;
+	vk_shape	   own = *any;
+	recipe_t	   r;
+	int			   s, k, i;
+	memset (&r, 0, sizeof (r));
+	r.texel[0] = own.rate ? (int32_t) texelmax[0] : 0;
+	r.texel[1] = own.rate ? (int32_t) texelmax[1] : 0;
+	if (own.rate)
+		own.rate = RateWord (r.texel);
+	want = &own;
+	shape = FindShape (want, &at);
 	if (shape->renderpass)
 		return at << 2;
-	memset (&r, 0, sizeof (r));
 	r.steps = want->steps;
 	r.views = want->views;
 	r.map = r.rate = NONE;
@@ -337,8 +357,6 @@ uint32_t vk_shape_find (const vk_shape *want)
 	{
 		const int32_t layout = VK_IMAGE_LAYOUT_FRAGMENT_SHADING_RATE_ATTACHMENT_OPTIMAL_KHR;
 		r.rate = r.count++;
-		r.texel[0] = (int32_t) texelmax[0];
-		r.texel[1] = (int32_t) texelmax[1];
 		r.att[r.rate] = (attachment_t) {VK_FORMAT_R8_UINT, 1, VK_ATTACHMENT_LOAD_OP_LOAD, VK_ATTACHMENT_STORE_OP_NONE, VK_ATTACHMENT_LOAD_OP_DONT_CARE,
 										VK_ATTACHMENT_STORE_OP_DONT_CARE, layout, layout};
 	}
@@ -659,7 +677,7 @@ static bool Describe (open_t *o, vk_shape *shape)
 	shape->steps = (uint8_t) c->steps;
 	shape->views = (uint8_t) r->views;
 	shape->map = r->map != NONE;
-	shape->rate = r->rate != NONE;
+	shape->rate = r->rate != NONE ? RateWord (r->texel) : 0;
 	return true;
 }
 
@@ -713,7 +731,12 @@ static void Travel (const open_t *o, bool out, bool again)
 		const VkImageAspectFlags  aspect = !u->depth ? VK_IMAGE_ASPECT_COLOR_BIT
 															 : VK_IMAGE_ASPECT_DEPTH_BIT | (vk_has_stencil (slot ? slot->desc.format : QVK_D16) ? VK_IMAGE_ASPECT_STENCIL_BIT : 0);
 		VkImageMemoryBarrier2	 *b;
+		int						  k = 0;
 		if (!slot || (u->tile && !out) || (u->map && a->first == (int32_t) u->home))
+			continue;
+		while (is3d && k < i && !(o->uses[k].image.id == u->image.id && o->uses[k].level == u->level))
+			k++;
+		if (is3d && k < i) // another slice of it is a target too, and a level of a volume travels as a whole
 			continue;
 		b = &list[d.imageMemoryBarrierCount++];
 		*b = (VkImageMemoryBarrier2) {.sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER_2,
@@ -724,7 +747,7 @@ static void Travel (const open_t *o, bool out, bool again)
 		if (out)
 		{
 			// What a clear or a full screen replaces needn't be brought along; outside of a smaller area it stays.
-			const bool fresh = u->tile || (u->load != QVK_LOAD && o->whole && !again && !u->map);
+			const bool fresh = u->tile || (u->load != QVK_LOAD && o->whole && !again && !u->map && !is3d); // (3D: its other slices stay)
 			b->srcStageMask = u->tile ? u->stages : slot->readers;
 			b->srcAccessMask = u->tile ? u->access & WRITES : 0;
 			b->oldLayout = fresh ? VK_IMAGE_LAYOUT_UNDEFINED : u->home;
@@ -787,6 +810,7 @@ static void Begin (open_t *o, const vk_shape *shape, bool again)
 	info.clearValueCount = (uint32_t) o->recipe.count;
 	Travel (o, true, again);
 	vkCmdBeginRenderPass2 (c->cb, &info, &inlined);
+	o->begun = true;
 	c->renderpass = o->object->pass;
 	c->signature = o->object->shape << 2 | (uint32_t) c->step;
 	memset (&c->sent, 0, sizeof (c->sent));
@@ -800,6 +824,7 @@ static void End (open_t *o)
 	for (s = c->step + 1; s < c->steps; s++)
 		vkCmdNextSubpass2 (c->cb, &inlined, &ended);
 	vkCmdEndRenderPass2 (c->cb, &ended);
+	o->begun = false;
 	Travel (o, false, false);
 	memset (&c->sent, 0, sizeof (c->sent));
 }
@@ -834,7 +859,8 @@ static void EnterStep (open_t *o)
 		{
 			const qvk_view_of of = {.level = o->uses[at].level, .levels = 1, .layer = o->uses[at].layer, .layers = o->recipe.views, .aspect = QVK_ASPECT_DEPTH};
 			st->inputs[k] = vk_image_view (o->uses[at].image, &of, false);
-			// The layer takes the reading of the depth and the stencil's writing beside it, in one draw, for a race (mail/B2.md, 5).
+			// Allowed: the specification has a rule for each aspect (VUID-vkCmdDraw-None-10796, -10797), and nothing writes the depth here.
+			// The layer took the stencil's writing for a race in the probe, never yet in a pass of ours (mail/B2.md, 5).
 			if (st->hasstencil && f->depth == at)
 				vk_validation_apart (o->object->name, vk_image (o->uses[at].image)->name);
 		}
@@ -845,8 +871,8 @@ static void EnterStep (open_t *o)
 static qvk_rect Within (qvk_rect r, const qvk_rect *area)
 {
 	const int x1 = q_min (r.x + r.w, area->x + area->w), y1 = q_min (r.y + r.h, area->y + area->h);
-	r.x = q_max (r.x, area->x);
-	r.y = q_max (r.y, area->y);
+	r.x = CLAMP (area->x, r.x, area->x + area->w); // (one that lies beyond the far edge too: a flipped pass counts from there)
+	r.y = CLAMP (area->y, r.y, area->y + area->h);
 	r.w = q_max (x1 - r.x, 0);
 	r.h = q_max (y1 - r.y, 0);
 	return r;
@@ -938,7 +964,9 @@ qvk_cmd *qvk_pass_begin (qvk_stream s, const qvk_pass *chain, int count)
 
 void qvk_pass_next (qvk_cmd *c)
 {
-	open_t *o = &opened[c->stream];
+	open_t *o = c ? &opened[c->stream] : NULL;
+	if (!c)
+		return;
 	if (!c->open || c->step + 1 >= c->steps)
 	{
 		vk_error ("pass \"%s\": no step after its %d", c->chain[c->step].name, c->steps);
@@ -973,6 +1001,8 @@ static void Finish (open_t *o)
 
 void qvk_pass_end (qvk_cmd *c)
 {
+	if (!c)
+		return;
 	if (!c->open)
 	{
 		vk_error ("pass \"%s\" ended twice", c->chain[c->step].name);
@@ -989,10 +1019,16 @@ void qvk_passes_abort (void)
 	int s;
 	for (s = 0; s < QVK_STREAMS; s++)
 	{
-		if (opened[s].c)
+		if (opened[s].begun)
 		{
 			vk_query_leave (opened[s].c, true);
 			Finish (&opened[s]);
+		}
+		else if (opened[s].c) // the error came as it began
+		{
+			opened[s].c->open = opened[s].broken = false;
+			opened[s].c->view = NULL;
+			opened[s].c = NULL;
 		}
 		vk_query_abort (vk_stream ((qvk_stream) s));
 	}
@@ -1030,7 +1066,9 @@ void vk_passes_resume (void)
 
 void qvk_viewports (qvk_cmd *c, const qvk_rect *r, int count)
 {
-	vk_stream_state *st = &vk_states[c->stream];
+	vk_stream_state *st = c ? &vk_states[c->stream] : NULL;
+	if (!c)
+		return;
 	if (!c->open || count < 1 || count > (int) countof (st->viewports))
 	{
 		vk_error ("qvk_viewports: %d of them, pass %s", count, c->open ? "open" : "not open");
@@ -1050,11 +1088,13 @@ void qvk_viewports (qvk_cmd *c, const qvk_rect *r, int count)
 
 void qvk_clear_rect (qvk_cmd *c, int target, qvk_rect r, const float value[4])
 {
-	const qvk_pass	 *p = &c->chain[c->step];
-	const qvk_target *t = target == 4 ? &p->depth : &p->color[CLAMP (0, target, 3)];
+	const qvk_pass	 *p = c ? &c->chain[c->step] : NULL;
+	const qvk_target *t = !c ? NULL : target == 4 ? &p->depth : &p->color[CLAMP (0, target, 3)];
 	VkClearAttachment what = {.colorAttachment = (uint32_t) CLAMP (0, target, 3)};
 	VkClearRect		  where = {.layerCount = 1};
 	qvk_format		  format;
+	if (!c)
+		return;
 	if (!c->open || target < 0 || target > 4 || !t->image.id)
 	{
 		vk_error ("qvk_clear_rect: target %d, pass %s", target, c->open ? "open" : "not open");
@@ -1074,6 +1114,8 @@ void qvk_clear_rect (qvk_cmd *c, int target, qvk_rect r, const float value[4])
 
 void qvk_stencil_default (qvk_cmd *c, uint8_t stencil)
 {
+	if (!c)
+		return;
 	if (!c->open)
 		vk_error ("qvk_stencil_default: no pass open");
 	else
