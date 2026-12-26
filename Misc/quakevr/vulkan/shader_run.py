@@ -454,7 +454,7 @@ def prove(pairs, out, folder, seeds=4, quiet=False):
         except (Skip, same.Bad) as e:
             left.append(f"{f} in {pair.name()}: {str(e)[:200]}")
     if not tests:
-        return [], 0, 0, left
+        return [], 0, [], left, 0.0
     results = batch.run()
     wrong, compared, far = [], 0, 0.0
     shown = collections.defaultdict(set)
