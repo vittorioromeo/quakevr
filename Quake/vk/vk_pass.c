@@ -1048,7 +1048,7 @@ void vk_passes_break (void)
 	for (s = 0; s < QVK_STREAMS; s++)
 		if (opened[s].c)
 		{
-			vk_query_break (opened[s].c);
+			vk_query_break (opened[s].c, true);
 			End (&opened[s]);
 			opened[s].broken = true;
 		}

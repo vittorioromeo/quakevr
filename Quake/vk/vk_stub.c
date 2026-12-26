@@ -687,7 +687,7 @@ void vk_query_reset (int frame) { (void) frame; } // (the core's frames and pass
 void vk_pass_time (qvk_cmd *c, bool begin) { (void) c, (void) begin; }
 void vk_query_leave (qvk_cmd *c, bool jumped) { (void) c, (void) jumped; }
 void vk_query_abort (qvk_cmd *c) { (void) c; }
-void vk_query_break (qvk_cmd *c) { (void) c; }
+void vk_query_break (qvk_cmd *c, bool inpass) { (void) c, (void) inpass; }
 void vk_query_resume (qvk_cmd *c, bool inpass) { (void) c, (void) inpass; }
 
 static struct
