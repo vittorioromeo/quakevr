@@ -689,7 +689,7 @@ void beginGrab(World::RagdollGrab& g, const GrabStart& gs, edict_t* player, int 
     world->ragdollGrabs.pushBack(g);
 }
 
-// Shared between VR hand touch (grabRagdoll) and flatscreen Grab / Pull (grabRagdollReach): a living staggering
+// Shared between VR hand touch (grabRagdoll) and flatscreen Grab (grabRagdollReach): a living staggering
 // ragdoll taken by a hand loses its footing and goes down.
 void manhandleStagger(edict_t* corpse, RagdollBodies& r, int num, int hand)
 {
@@ -768,7 +768,7 @@ qvr::box3d::RagdollGrabResult grabRagdoll(edict_t* corpse, edict_t* player, int 
     return Result::Limb;
 }
 
-// Flatscreen Grab / Pull: hand `hand` of `player` takes the non-cut limb of `corpse`'s ragdoll nearest `target`
+// Flatscreen Grab: hand `hand` of `player` takes the non-cut limb of `corpse`'s ragdoll nearest `target`
 // within `reach` units (preferring a distinct part from `avoidPart` when >= 0 so both hands grab separate limbs/parts).
 // Anchors on the actual closest surface point on that bone so the Box3D motor joint pulls it smoothly to the hand.
 // `aim` (unit; zero: none) is the crosshair's direction through `target` (where it enters the ragdoll's box): the limb
@@ -1708,7 +1708,7 @@ void endPropBlade(int index)
            b3Body_IsValid(h.anchor) && B3_ID_EQUALS(b3Joint_GetBodyB(h.joint), world->slots[h.num].body);
 }
 
-// ---- Pushed as well as dragged (vr_flat_grab_push; World::PushKeep): flat-screen Grab / Pull's holds, a big prop's drag
+// ---- Pushed as well as dragged (vr_flat_grab_push; World::PushKeep): flat-screen Grab's holds, a big prop's drag
 // (holdPropDrag, syncPropBlades) and a ragdoll's limb (grabRagdollReachImpl, syncRagdollGrabs), the same rules for both.
 
 // The level forward and left of `player`'s yaw (a pushed hold's arm, PushKeep::arm).
@@ -2042,7 +2042,7 @@ float holdPropBlade(int              num,
     return glm::length(glmv(b3Joint_GetConstraintForce(h.joint)));
 }
 
-// ---- A big prop dragged by its surface (flat-screen Grab / Pull, his note 2026-11-26: "for larger props (crates/barrels,
+// ---- A big prop dragged by its surface (flat-screen Grab, his note 2026-11-26: "for larger props (crates/barrels,
 // explosive boxes), the hands should connect to their visible model and drag them similarly to ragdolls"; QC vr_flatgrab.qc
 // propdrag). The blade hold's kinematic body at the hand and motor joint, at the point of the prop's shape nearest `target`,
 // but its spring linear only: the prop hangs from the hand by that point (two hands: from the line between them), swings and
@@ -2376,7 +2376,7 @@ void syncRagdollGrabs(float dt)
         glm::quat turn;
         handPose(player, g.hand, at, turn);
         at += g.bladeShift + bladeReachNow(g, turn) + bladeGapNow(g);
-        keepTarget(g.push, player, at); // (flat-screen Grab / Pull: kept at the grab's arm length, pushed and dragged)
+        keepTarget(g.push, player, at); // (flat-screen Grab: kept at the grab's arm length, pushed and dragged)
         const b3BodyId part = r->body[static_cast<za::SizeT>(g.part)];
         if (B3_IS_NULL(g.anchor) || !b3Body_IsValid(g.anchor) || B3_IS_NULL(g.joint) || !b3Joint_IsValid(g.joint))
         {
@@ -2680,19 +2680,73 @@ RagdollGrabResult ragdollGrab(edict_t* corpse, edict_t* player, int hand)
     return took;
 }
 
-int ragdollGrabReach(edict_t*         corpse,
-                     edict_t*         player,
-                     int              hand,
-                     const glm::vec3& target,
-                     float            reach,
-                     int              avoidPart,
-                     const glm::vec3& aim)
+namespace
 {
-    const int took = world && corpse && player ? grabRagdollReachImpl(corpse, player, hand, target, reach, avoidPart, aim)
-                                               : 0;
-    // (Flat-screen Grab / Pull's: kept at the grab's arm length, pushed as you walk into it, dragged as you back away,
-    // let go of when too steep or too heavy for the pace, as a big prop's drag: PushKeep.)
-    if (const int index = took > 0 ? grabIndex(NUM_FOR_EDICT(player), hand) : -1; index >= 0)
+// Where the limb held by grab `g` is held (units), and how far left of `player`'s middle that is, by his yaw.
+[[nodiscard]] float heldLeft(const World::RagdollGrab& g, const RagdollBodies& r, const edict_t* player, const glm::vec3& eye)
+{
+    glm::vec2 forward, left;
+    yawAxes(player, forward, left);
+    const glm::vec3 at = world->toU(
+        b3Body_GetWorldPoint(r.body[static_cast<za::SizeT>(g.part)], b3Joint_GetLocalFrameB(g.joint).p));
+    return glm::dot(glm::vec2{at.x - eye.x, at.y - eye.y}, left);
+}
+
+// Both hands of `player` on the ragdoll `num` just now (H): the left hand to the limb on the left as he sees them, the right
+// one to the other (the second limb is the nearest to the first, on either side of it: the wrists crossed half the time).
+void uncrossGrabs(edict_t* player, int num)
+{
+    const int            pnum = NUM_FOR_EDICT(player);
+    const int            a = grabIndex(pnum, 0), b = grabIndex(pnum, 1);
+    const RagdollBodies* r = ragdollOf(num);
+    if (a < 0 || b < 0 || !r)
+    {
+        return;
+    }
+    const World::RagdollGrab off = world->ragdollGrabs[static_cast<za::SizeT>(a)];
+    const World::RagdollGrab on  = world->ragdollGrabs[static_cast<za::SizeT>(b)];
+    if (off.num != num || on.num != num)
+    {
+        return;
+    }
+    glm::vec3 offAt, mainAt;
+    glm::quat turn;
+    handPose(player, 0, offAt, turn);
+    handPose(player, 1, mainAt, turn);
+    glm::vec2 forward, left;
+    yawAxes(player, forward, left);
+    const float hands = glm::dot(glm::vec2{offAt.x - mainAt.x, offAt.y - mainAt.y}, left);
+    if ((heldLeft(off, *r, player, offAt) - heldLeft(on, *r, player, offAt)) * hands >= 0.f)
+    {
+        return;
+    }
+    const b3Vec3 offPoint = b3Joint_GetLocalFrameB(off.joint).p, onPoint = b3Joint_GetLocalFrameB(on.joint).p;
+    endGrab(grabIndex(pnum, 0));
+    endGrab(grabIndex(pnum, 1));
+    const auto hold = [&](int hand, const World::RagdollGrab& was, const b3Vec3& point)
+    {
+        World::RagdollGrab g;
+        g.player = pnum;
+        g.hand   = hand;
+        g.num    = num;
+        g.part   = was.part;
+        g.stuck  = za::max(off.stuck, on.stuck);
+        startHold(g, player, *r, point, false, false);
+        world->ragdollGrabs.pushBack(g);
+    };
+    hold(0, on, onPoint);
+    hold(1, off, offPoint);
+    if (vr_debug_ragdoll.value)
+    {
+        Con_Printf("ragdoll: %d: the hands change limbs, not to cross\n", num);
+    }
+}
+
+// (Flat-screen Grab's: kept at the grab's arm length, pushed as you walk into it, dragged as you back away, let go of
+// when too steep or too heavy for the pace, as a big prop's drag: PushKeep.)
+void keepReachGrab(edict_t* player, int hand)
+{
+    if (const int index = grabIndex(NUM_FOR_EDICT(player), hand); index >= 0)
     {
         World::RagdollGrab&  g = world->ragdollGrabs[static_cast<za::SizeT>(index)];
         const RagdollBodies* r = ragdollOf(g.num);
@@ -2727,6 +2781,32 @@ int ragdollGrabReach(edict_t*         corpse,
                            hand,
                            g.push.arm.x,
                            g.push.arm.y);
+            }
+        }
+    }
+}
+} // namespace
+
+int ragdollGrabReach(edict_t*         corpse,
+                     edict_t*         player,
+                     int              hand,
+                     const glm::vec3& target,
+                     float            reach,
+                     int              avoidPart,
+                     const glm::vec3& aim)
+{
+    const int took = world && corpse && player ? grabRagdollReachImpl(corpse, player, hand, target, reach, avoidPart, aim)
+                                               : 0;
+    if (took > 0)
+    {
+        const int num = NUM_FOR_EDICT(corpse);
+        uncrossGrabs(player, num);
+        for (const int h : {0, 1})
+        {
+            if (const int index = grabIndex(NUM_FOR_EDICT(player), h);
+                index >= 0 && world->ragdollGrabs[static_cast<za::SizeT>(index)].num == num)
+            {
+                keepReachGrab(player, h);
             }
         }
     }

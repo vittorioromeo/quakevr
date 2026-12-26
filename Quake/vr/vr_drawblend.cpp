@@ -32,6 +32,7 @@
 #include "cvars/vr_cvars_holster.hpp"
 #include "tunables/vr_tunables_misc_f.hpp"
 #include "tunables/vr_tunables_misc_w.hpp"
+#include "vr_flatfgrab.hpp"
 #include "vr_geom.hpp"
 #include "vr_seat.hpp"
 #include "vr_seat_ctx.hpp"
@@ -261,6 +262,15 @@ void hand(const hands::State& s, int hand, entity_t& e, bool gun)
                 start(st.blend, from.drawn, poseOf(e), time);
             }
         }
+    }
+    // Taken by H's hand where it lay: turned about the hand from how it lay, the grip in the fingers all the way.
+    if (glm::quat lay; model && !st.blend.on && st.gainedAt == vr_gametime && model != st.model &&
+                       vr_forcegrab_catch_blend.value > 0.f && flatfgrab::layTurn(hand, lay))
+    {
+        const DrawblendPose to   = poseOf(e);
+        const glm::quat     turn = lay * glm::inverse(to.rot);
+        start(st.blend, {s.pos[hand] + turn * (to.pos - s.pos[hand]), lay}, to, vr_forcegrab_catch_blend.value);
+        blends().catches[hand].on = false;
     }
     st.model = model;
 

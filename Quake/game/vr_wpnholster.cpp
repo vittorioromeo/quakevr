@@ -4017,7 +4017,7 @@ void W_Frame ()
 	qc::VR_FlatGrenade_Frame ();
 	// VR_FlatThrow_Frame(); // flat-screen play's throw/drop key: B's tap-drop and wind-up throw (vr_flatgrenade.qc)
 	qc::VR_FlatThrow_Frame ();
-	// VR_FlatGrab_Frame();  // flat-screen play's Grab / Pull key: H's carried/ragdoll hold sync (vr_flatgrab.qc)
+	// VR_FlatGrab_Frame();  // flat-screen play's Grab key: H's carried/ragdoll hold sync (vr_flatgrab.qc)
 	qc::VR_FlatGrab_Frame ();
 	// UpdateHolsterHover(self);
 	qc::UpdateHolsterHover (G->self);

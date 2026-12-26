@@ -376,7 +376,7 @@
 [[nodiscard]] za::Vector<Item> pageTutorialKeysHands()
 {
     return {
-        tallRow(keyRow("Grab / Pull", vr_flat_key_pull).flatOnly()),
+        tallRow(keyRow("Grab", vr_flat_key_pull).flatOnly()),
         tallRow(keyRow("Force Grab", vr_flat_key_grab).flatOnly()),
         tallRow(keyRow("Throw / Drop", vr_flat_key_throw).flatOnly()),
         tallRow(keyRow("Grenade", vr_flat_key_grenade).flatOnly()),

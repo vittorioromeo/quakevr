@@ -3423,6 +3423,10 @@ struct qfields
 	float vr_ag_away_yaw; // 4460: ... its way along a wall or out of a corner
 	float vr_ag_away_till; // 4461: ... kept till then
 	float vr_ag_dry_at; // 4462: launchershove: a held gun: when it clicked, empty (VR_AG_DryFired)
+	game::Ent offhand_reach; // 4463: handgrab: flat play's H: what the left hand reaches for, to take it by hand (VR_FlatGrab_StartReach); world: nothing
+	game::Ent mainhand_reach; // 4464: ... the right hand
+	float offhand_reach_at; // 4465: ... when the left hand is there
+	float mainhand_reach_at; // 4466: ... the right hand
 };
 // (new fields go at the struct's end, after its last member: the progs' entityfields is sizeof (qfields); each has its line in
 // game_table.cpp's qcpp_fields.)

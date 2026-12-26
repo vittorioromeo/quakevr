@@ -76,7 +76,7 @@ The author (2026-12-03): "a knocked-down grunt could not get up. I could not see
 kept facing me and shooting at me ... and he never tried to get up".
 
 - **Cause found:** `HuntTarget` (Quake/game/ai.cpp; every `FoundTarget`) set `think = th_run` on a monster lying as a
-  ragdoll. `VR_AG_TugBegin` calls `FoundTarget` when you grab a downed one's weapon (Grab / Pull, or a VR hand) and it was
+  ragdoll. `VR_AG_TugBegin` calls `FoundTarget` when you grab a downed one's weapon (Grab, or a VR hand) and it was
   not already after you. The knockdown's think (`VR_Knockdown_Think`, the only thing that gets it up) was gone for good,
   while its weapon's own think (`VR_AG_PropThink`) kept calling `VR_AG_RagFire`: still lying, still aiming, still firing,
   its AI's run frames turning it to you. Now `HuntTarget` keeps a knocked-down one's think and nextthink
