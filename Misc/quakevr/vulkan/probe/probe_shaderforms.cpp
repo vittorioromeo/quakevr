@@ -159,7 +159,7 @@ public:
                                                                .colorAttachmentCount = 1,
                                                                .pColorAttachmentFormats = &targetFormat};
         const VkGraphicsPipelineCreateInfo           info{.sType               = VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO,
-                                                          .pNext               = &rendering,
+                                                          .pNext               = base.device11 ? nullptr : &rendering,
                                                           .flags               = flags,
                                                           .stageCount          = static_cast<uint32_t>(stages.size()),
                                                           .pStages             = stages.data(),
@@ -170,7 +170,9 @@ public:
                                                           .pMultisampleState   = &multisample,
                                                           .pColorBlendState    = &blending,
                                                           .pDynamicState       = &dynamic,
-                                                          .layout              = shader.layout};
+                                                          .layout              = shader.layout,
+                                                          .renderPass          = base.device11 ? base.renderPassFor({targetFormat}, {}, {})
+                                                                                               : VK_NULL_HANDLE};
         VkPipeline                                   pipeline = VK_NULL_HANDLE;
         const double                                 start    = now();
         PROBE_VK(vkCreateGraphicsPipelines(base.device, VK_NULL_HANDLE, 1, &info, nullptr, &pipeline));
@@ -559,7 +561,7 @@ struct Canvas
         base.barrier(cmd, image, in(use::colour, VK_IMAGE_LAYOUT_UNDEFINED), use::colour);
         base.beginRendering(cmd, {image.desc.width, image.desc.height}, {{.view = image.view, .load = VK_ATTACHMENT_LOAD_OP_DONT_CARE}});
         draws();
-        vkCmdEndRendering(cmd);
+        base.endRendering(cmd);
     }
 
     Base& base;

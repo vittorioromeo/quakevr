@@ -69,7 +69,7 @@ public:
         vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, pipeline);
         vkCmdPushConstants(cmd, layout, VK_SHADER_STAGE_ALL, 0, sizeof(Push), &draw.push);
         vkCmdDraw(cmd, 3, 1, 0, 0);
-        vkCmdEndRendering(cmd);
+        base.endRendering(cmd);
     }
 
     [[nodiscard]] Pixels draw(const Draw& draw) const
@@ -302,7 +302,7 @@ void testTargets(Base& base, const Triangle& triangle)
         vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, pipeline);
         vkCmdPushConstants(cmd, triangle.layout, VK_SHADER_STAGE_ALL, 0, sizeof(push), &push);
         vkCmdDraw(cmd, 3, 1, 0, 0);
-        vkCmdEndRendering(cmd);
+        base.endRendering(cmd);
     });
 
     // Along the long edge pixels are covered in part: their x is less than a covered pixel's, and not 0.
@@ -369,7 +369,7 @@ void testTargets(Base& base, const Triangle& triangle)
         vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, depthOnly);
         vkCmdPushConstants(cmd, triangle.layout, VK_SHADER_STAGE_ALL, 0, sizeof(push), &push);
         vkCmdDraw(cmd, 3, 1, 0, 0);
-        vkCmdEndRendering(cmd);
+        base.endRendering(cmd);
     });
 
     const Pixels   depths   = base.readImage(depth, use::depth);
@@ -446,7 +446,7 @@ void testTimes(Base& base)
             vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, heavy);
             vkCmdPushConstants(cmd, layout, VK_SHADER_STAGE_ALL, 0, sizeof(push), &push);
             vkCmdDraw(cmd, 3, layers, 0, 0);
-            vkCmdEndRendering(cmd);
+            base.endRendering(cmd);
         };
     };
 
@@ -512,7 +512,7 @@ void testTimestamps(Base& base)
         vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, heavy);
         vkCmdPushConstants(cmd, layout, VK_SHADER_STAGE_ALL, 0, sizeof(push), &push);
         vkCmdDraw(cmd, 3, 2 * times, 0, 0);
-        vkCmdEndRendering(cmd);
+        base.endRendering(cmd);
     };
 
     struct Way

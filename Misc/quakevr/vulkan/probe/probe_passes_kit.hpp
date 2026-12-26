@@ -9,6 +9,7 @@
 #include <cmath>
 #include <cstring>
 #include <iterator>
+#include <map>
 #include <memory>
 #include <optional>
 #include <string>
@@ -119,13 +120,13 @@ public:
 
     /// The next step. With several views everything bound before is undefined after it (the specification's words, and
     /// the validation layer reports what isn't bound again); the viewport is set here.
-    void next(VkCommandBuffer cmd) const
+    void next(VkCommandBuffer cmd, bool flipped = false) const
     {
         const VkSubpassBeginInfo contents{.sType    = VK_STRUCTURE_TYPE_SUBPASS_BEGIN_INFO,
                                           .contents = VK_SUBPASS_CONTENTS_INLINE};
         const VkSubpassEndInfo   end{.sType = VK_STRUCTURE_TYPE_SUBPASS_END_INFO};
         vkCmdNextSubpass2(cmd, &contents, &end);
-        Base::setViewport(cmd, desc.size, false);
+        Base::setViewport(cmd, desc.size, flipped);
     }
 
     /// `offsets`: how far the density map is moved, one for each view.
@@ -133,7 +134,7 @@ public:
     {
         if (desc.api == Api::dynamic)
         {
-            vkCmdEndRendering(cmd);
+            base.endRendering(cmd);
             return;
         }
 
@@ -616,6 +617,7 @@ struct Look
     std::vector<VkDynamicState>                        dynamic;
     VkPipelineCreateFlags                              flags = 0;
     const void*                                        next  = nullptr;
+    bool                                               firstAlone = false; // writes nothing but the first of the colours
 };
 
 /// 300 opaque patches in three layers (the farthest covers all, the next three quarters, the nearest half of the view:
@@ -670,12 +672,10 @@ public:
         pass.fill(desc, step);
         desc.blend.assign(desc.colours.size(), look.blend.value_or(opaque()));
 
-        if (look.frag.empty()) // (depth alone, in a pass with colour)
+        // (Depth alone may be in a pass with colour.)
+        for (size_t i = look.frag.empty() ? 0 : 1; i < desc.blend.size() && (look.frag.empty() || look.firstAlone); ++i)
         {
-            for (VkPipelineColorBlendAttachmentState& state : desc.blend)
-            {
-                state.colorWriteMask = 0;
-            }
+            desc.blend[i].colorWriteMask = 0;
         }
 
         return base.makeGraphics(desc);
@@ -1243,5 +1243,150 @@ private:
     VkQueryPool  pool = VK_NULL_HANDLE;
     mutable bool said = false;
 };
+
+
+////////////////////////////////////////////////////////////
+// Steps that read what was drawn, and how finely a density map let a picture be shaded.
+
+/// Set 1 of a step that reads what was drawn.
+struct Reader
+{
+    VkPipelineLayout layout = VK_NULL_HANDLE;
+    VkDescriptorSet  set    = VK_NULL_HANDLE;
+};
+
+struct Read
+{
+    VkImageView   view   = VK_NULL_HANDLE;
+    VkImageLayout layout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
+};
+
+/// `sampler`: none: as input attachments, in the tile. `fixed`: the sampler is part of the layout, as a subsampled one has to be.
+[[nodiscard]] inline Reader makeReader(Base& base, const Scene& scene, const std::vector<Read>& reads, VkSampler sampler, bool fixed = false)
+{
+    const VkDescriptorType type = sampler == VK_NULL_HANDLE ? VK_DESCRIPTOR_TYPE_INPUT_ATTACHMENT
+                                                            : VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
+    std::vector<Binding>   bindings;
+
+    for (uint32_t i = 0; i < reads.size(); ++i)
+    {
+        bindings.push_back(
+            {.binding = i, .type = type, .stages = VK_SHADER_STAGE_FRAGMENT_BIT, .samplers = fixed ? &sampler : nullptr});
+    }
+
+    const VkDescriptorSetLayout setLayout = base.makeSetLayout(bindings);
+    const Reader reader{base.makePipelineLayout({scene.viewLayout, setLayout}, pushBytes), base.makeSet(setLayout)};
+
+    for (uint32_t i = 0; i < reads.size(); ++i)
+    {
+        base.bind(reader.set, i, type, reads[i].view, reads[i].layout, sampler);
+    }
+
+    return reader;
+}
+
+/// A pipeline that fills the target of a step.
+[[nodiscard]] inline VkPipeline makeFull(Base&         base,
+                                  const Pass&   pass,
+                                  uint32_t      step,
+                                  const Reader& reader,
+                                  const char*   frag,
+                                  const void*   next = nullptr)
+{
+    GraphicsDesc desc{.layout = reader.layout, .vert = "probe_passes_full.vert", .frag = frag};
+    pass.fill(desc, step);
+    desc.next = next;
+    return base.makeGraphics(desc);
+}
+
+inline void drawFull(VkCommandBuffer cmd, const Scene& scene, const Reader& reader, VkPipeline pipeline, uint32_t layer = 0)
+{
+    const std::array<VkDescriptorSet, 2> sets{scene.viewSet, reader.set};
+    const Push                           push{.view = layer};
+    vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, pipeline);
+    vkCmdBindDescriptorSets(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, reader.layout, 0, 2, sets.data(), 0, nullptr);
+    vkCmdPushConstants(cmd, reader.layout, VK_SHADER_STAGE_ALL, 0, sizeof(push), &push);
+    vkCmdDraw(cmd, 3, 1, 0, 0);
+}
+
+[[nodiscard]] inline VkImageView depthOf(Base& base, const Image& image)
+{
+    return base.makeView(image, {.aspect = VK_IMAGE_ASPECT_DEPTH_BIT});
+}
+
+/// How much of a picture was shaded finely, and where. The picture holds 1 / the fragment's width in red, or that after
+/// a finish's tone curve.
+struct Fovea
+{
+    double fine         = 0.0; // the share of the pixels with the finest fragments
+    double coarse       = 0.0; // of those with fragments of 3 pixels and more in width
+    double centreX      = 0.0; // the middle of the fine part, in pixels
+    double centreY      = 0.0;
+    bool   cornerCoarse = false;
+};
+
+[[nodiscard]] inline Fovea foveaOf(const Pixels& pixels, bool toned)
+{
+    const int fine   = toned ? 190 : 242;
+    const int coarse = toned ? 120 : 100;
+    Fovea     found;
+    double    count = 0.0;
+
+    for (uint32_t y = 0; y < pixels.height; ++y)
+    {
+        for (uint32_t x = 0; x < pixels.width; ++x)
+        {
+            const int red = pixels.raw(x, y)[0];
+
+            if (red >= fine)
+            {
+                found.centreX += x;
+                found.centreY += y;
+                count += 1.0;
+            }
+
+            found.coarse += red < coarse ? 1.0 : 0.0;
+        }
+    }
+
+    const double all = static_cast<double>(pixels.width) * pixels.height;
+    found.fine       = count / all;
+    found.coarse /= all;
+    found.centreX /= std::max(count, 1.0);
+    found.centreY /= std::max(count, 1.0);
+    found.cornerCoarse = pixels.raw(20, 20)[0] < fine && pixels.raw(pixels.width - 20, pixels.height - 20)[0] < fine;
+    return found;
+}
+
+/// Which sizes of fragments a picture of the shader variants "size" and "rate" was drawn with, and their shares.
+[[nodiscard]] inline std::string fragmentSizes(const Pixels& pixels)
+{
+    std::map<std::pair<int, int>, uint32_t> counts;
+
+    for (uint32_t y = 0; y < pixels.height; ++y)
+    {
+        for (uint32_t x = 0; x < pixels.width; ++x)
+        {
+            const uint8_t* const texel = pixels.raw(x, y);
+            const auto           edge  = [](uint8_t value)
+            { return static_cast<int>(std::lround(255.0 / std::max<int>(value, 1))); };
+            ++counts[{edge(texel[0]), edge(texel[1])}];
+        }
+    }
+
+    std::string list;
+
+    for (const auto& [size, count] : counts)
+    {
+        const double share = static_cast<double>(count) / pixels.width / pixels.height;
+
+        if (share >= 0.005)
+        {
+            list += textOf("%s%dx%d %.0f%%", list.empty() ? "" : ", ", size.first, size.second, share * 100.0);
+        }
+    }
+
+    return list;
+}
 
 } // namespace passes

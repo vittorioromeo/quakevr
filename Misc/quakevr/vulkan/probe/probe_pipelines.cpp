@@ -152,7 +152,8 @@ class Pack
 public:
     Pack(Base& theBase, const std::string& set, uint32_t first, uint32_t count, uint32_t salt) :
         base{theBase},
-        desktop{set.starts_with("pc")}
+        desktop{set.starts_with("pc")},
+        feedbackThere{!base.device11 || base.has("VK_EXT_pipeline_creation_feedback")}
     {
         const std::string folder = base.textOption("shaders", "");
         readList(folder + "/" + set + ".txt", first, count);
@@ -176,7 +177,9 @@ public:
                                                       .flags = options.flags};
         // (The wide flags only where they are needed: they want maintenance5.)
         const bool  wide = options.flags >= 0x80000000ull;
-        const void* next = wide ? static_cast<const void*>(&flags2) : &feedbackInfo;
+        const void* next = wide       ? static_cast<const void*>(&flags2)
+                           : feedbackThere ? static_cast<const void*>(&feedbackInfo)
+                                           : options.next;
 
         std::vector<VkPipelineShaderStageCreateInfo> stageInfos;
 
@@ -549,8 +552,14 @@ private:
                                                       .pColorAttachmentFormats = targets.colours.data(),
                                                       .depthAttachmentFormat   = targets.depth,
                                                       .stencilAttachmentFormat = hasStencil ? targets.depth : VK_FORMAT_UNDEFINED};
+        const VkRenderPass                  pass = base.device11 ? base.renderPassFor(targets.colours,
+                                                                                     targets.depth,
+                                                                                     rendering.stencilAttachmentFormat,
+                                                                                     targets.samples,
+                                                                                     rendering.viewMask)
+                                                                 : VK_NULL_HANDLE;
         const VkGraphicsPipelineCreateInfo  info{.sType               = VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO,
-                                                 .pNext               = &rendering,
+                                                 .pNext               = base.device11 ? next : &rendering,
                                                  .flags               = flags,
                                                  .stageCount          = static_cast<uint32_t>(stages.size()),
                                                  .pStages             = stages.data(),
@@ -562,7 +571,8 @@ private:
                                                  .pDepthStencilState  = &depth,
                                                  .pColorBlendState    = &blending,
                                                  .pDynamicState       = &dynamic,
-                                                 .layout              = program.layout};
+                                                 .layout              = program.layout,
+                                                 .renderPass          = pass};
         VkPipeline                          pipeline = VK_NULL_HANDLE;
         const double                        start    = now();
         const VkResult result = vkCreateGraphicsPipelines(base.device, options.cache, 1, &info, nullptr, &pipeline);
@@ -571,6 +581,7 @@ private:
 
     Base&                                        base;
     bool                                         desktop;
+    bool                                         feedbackThere;
     std::vector<char>                            blob;
     std::map<std::string, VkDescriptorSetLayout> setLayouts;
 };

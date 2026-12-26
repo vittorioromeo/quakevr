@@ -5,13 +5,14 @@
 
 A probe `hello` is probe_hello.cpp, probe_base.cpp and the shaders whose names begin with probe_hello (or base_) in
 shaders/. The stage is the file's ending: .vert, .frag, .comp, .geom, .tesc, .tese, .rgen, ... Each shader becomes
-<name>.<stage>.spv, for Vulkan 1.3 (SPIR-V 1.6), checked by spirv-val. A line in the shader
+<name>.<stage>.spv, for Vulkan 1.1 (SPIR-V 1.3: what an Adreno 650 takes, and every other device too), checked by
+spirv-val. A line in the shader
 
   // VARIANT half: -DHALF=1 -DTAPS=4
 
 makes <name>.<stage>.half.spv beside it, with those definitions. Shaders may #include files of shaders/ (*.glsl).
 
-Output: scratch/probe/build/<platform>/<probe>/ (the program, shaders/, and gen/probe_functions.inc: all functions of the
+Output: scratch/probe/ (elsewhere: QVR_PROBE_OUT) build/<platform>/<probe>/ (the program, shaders/, and gen/probe_functions.inc: all functions of the
 SDK's vulkan_core.h). Each probe has a folder of its own, so several can be built at once. What is newer than its sources
 isn't built again (--force: it is).
 
@@ -31,13 +32,14 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 TREE = HERE.parents[3]
-OUT = TREE / "scratch" / "probe"
+OUT = Path(os.environ.get("QVR_PROBE_OUT", TREE / "scratch" / "probe"))
 SDK = Path(os.environ.get("QVR_VULKAN_SDK", "F:/QVR-Work/gpulight/VulkanSDK"))
 NDK = Path(os.environ.get("QVR_NDK", "F:/QuakeVRDev/android-sdk/ndk/27.2.12479018"))
 WSL = os.environ.get("QVR_WSL", "archlinux")
 PLATFORMS = ("windows", "quest", "linux")
 STAGES = ("vert", "frag", "comp", "geom", "tesc", "tese", "rgen", "rmiss", "rchit", "rahit", "mesh", "task")
 THREADS = 8  # (others use this PC too)
+SPIRV_FOR = "vulkan1.1"
 
 sys.path.insert(0, str(TREE / "Misc" / "quakevr"))
 import qvr_paths  # noqa: E402
@@ -79,7 +81,8 @@ def is_new(target, sources, force):
 
 def write_functions(path):
     """All functions of vulkan_core.h, by who hands out their pointers: PROBE_GLOBAL, PROBE_INSTANCE, PROBE_DEVICE; and,
-    in probe_extensions.inc beside it, the names of all its extensions."""
+    in probe_extensions.inc beside it, the names of all its extensions, in probe_later.inc those of the functions that
+    are newer than Vulkan 1.1 (a 1.1 device has them only under an extension's name)."""
     header = SDK / "Include" / "vulkan" / "vulkan_core.h"
     found = re.findall(r"^VKAPI_ATTR \w+[\w\s\*]* VKAPI_CALL (vk\w+)\(\s*(?:const )?(\w+)", header.read_text(encoding="utf-8"), re.M)
     owners = {"VkInstance": "INSTANCE", "VkPhysicalDevice": "INSTANCE", "VkDevice": "DEVICE", "VkQueue": "DEVICE",
@@ -91,10 +94,16 @@ def write_functions(path):
     if len(found) < 500:
         raise BuildError(f"only {len(found)} functions found in {header}: has its layout changed?")
     extensions = re.findall(r'^#define \w+_EXTENSION_NAME\s+("VK_\w+")', header.read_text(encoding="utf-8"), re.M)
+    core = header.read_text(encoding="utf-8")
+    core = core[core.index("#define VK_VERSION_1_2 1"):core.index("#define VK_KHR_surface 1")]
+    later = [f'"{name}"' for name, _ in found if re.search(rf" VKAPI_CALL {name}\(", core)]
+    if not 60 < len(later) < 200:
+        raise BuildError(f"{len(later)} functions found that are newer than Vulkan 1.1 in {header}: has its layout changed?")
     if len(extensions) < 200:
         raise BuildError(f"only {len(extensions)} extensions found in {header}: has its layout changed?")
     path.parent.mkdir(parents=True, exist_ok=True)
-    for file, text in ((path, "\n".join(lines) + "\n"), (path.with_name("probe_extensions.inc"), ",\n".join(extensions) + "\n")):
+    for file, text in ((path, "\n".join(lines) + "\n"), (path.with_name("probe_extensions.inc"), ",\n".join(extensions) + "\n"),
+                       (path.with_name("probe_later.inc"), ",\n".join(later) + "\n")):
         if not file.is_file() or file.read_text(encoding="utf-8") != text:
             file.write_text(text, encoding="utf-8", newline="\n")
 
@@ -117,11 +126,11 @@ def build_shader(job, force):
     if is_new(output, [source, *includes, Path(__file__)], force):
         return
     output.parent.mkdir(parents=True, exist_ok=True)
-    text = run([SDK / "Bin" / "glslang.exe", "--target-env", "vulkan1.3", "--quiet", "-g0", f"-I{HERE / 'shaders'}", *definitions,
+    text = run([SDK / "Bin" / "glslang.exe", "--target-env", SPIRV_FOR, "--quiet", "-g0", f"-I{HERE / 'shaders'}", *definitions,
                 "-o", output, source], f"{source.name} {' '.join(definitions)}")
     if text:
         print(text)
-    run([SDK / "Bin" / "spirv-val.exe", "--target-env", "vulkan1.3", "--scalar-block-layout", output], f"spirv-val {output.name}")
+    run([SDK / "Bin" / "spirv-val.exe", "--target-env", SPIRV_FOR, "--scalar-block-layout", output], f"spirv-val {output.name}")
 
 
 def compile_command(platform, sources, gen, program):
