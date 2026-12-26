@@ -81,6 +81,8 @@ typedef struct {
     float       sample_shading;                                // vid_fsaamode: 0 one shading a pixel, else the least share of the samples (0.25, 0.5, 1)
 } qvk_pass;
 qvk_cmd *qvk_pass_begin (qvk_stream s, const qvk_pass *chain, int count); // count > 1: one render pass whose steps are joined in the tile
+                                                                         // NULL: refused, and said. Sections 6 to 8 do nothing with a NULL (but qvk_dispatch, which has
+                                                                         // no business in a pass): what is drawn into it goes nowhere
 void     qvk_pass_next (qvk_cmd *c);
 void     qvk_pass_end (qvk_cmd *c);
 void     qvk_passes_abort (void);                                        // an error jumped out of them (R_AbortPasses): every open pass ended at whatever step it stands, with the queries and labels left open. No error
@@ -146,6 +148,7 @@ typedef struct {
     const qvk_bind *storage; uint32_t numstorage; const qvk_bind_image *images; uint32_t numimages; // read or written: from the shader's readonly, writeonly
                                                                // (every storage buffer is named here too)
     uint32_t x, y, z; qvk_range indirect; bool apart;          // apart: touches nothing that the dispatch before wrote (no barrier between them)
+                                                               // x, y, z: groups; a 0 among them: nothing happens, as in GL
 } qvk_dispatch_desc;
 void qvk_dispatch (qvk_cmd *c, const qvk_dispatch_desc *d);    // outside passes
 // ---- 9 copies, outside passes
