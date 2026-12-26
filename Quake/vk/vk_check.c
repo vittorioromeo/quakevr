@@ -235,11 +235,13 @@ static void WroteBuffer (const qvk_cmd *c, qvk_range r, what_t what)
 static void ReadsBuffer (const qvk_cmd *c, qvk_range r)
 {
 	buffernote_t *n;
-	read_t		 *p;
+	int			  k;
 	if (!r.size || !vk_buffer_alive (r.buf) || vk_buffer_mapped (r.buf)) // (a stale one: the core says it. The frame's CPU memory: nobody writes it by a call)
 		return;
 	n = BufferNote (r.buf);
-	for (p = n->reads + n->count - 1; p >= n->reads && p >= n->reads + n->count - 8; p--)
+	for (k = n->count - 1; k >= 0 && k >= n->count - 8; k--)
+	{
+		read_t *p = &n->reads[k];
 		if (r.ofs <= p->end && p->ofs <= r.ofs + r.size && p->readers == 1 << c->stream)
 		{ // (the same range again, or its neighbour)
 			p->ofs = q_min (p->ofs, r.ofs);
@@ -248,6 +250,7 @@ static void ReadsBuffer (const qvk_cmd *c, qvk_range r)
 			p->program = lastprogram;
 			return;
 		}
+	}
 	if (n->count == n->most)
 	{
 		n->most = q_max (n->most * 2, 16);

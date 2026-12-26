@@ -6,7 +6,8 @@ Runs a recorded frame over and over without the game (replay.c, built with Quake
 
   --times N        so many runs (default 100). Prints each pass's mean and least GPU time
   --check          is it the same picture? Every image that the frame left is compared with the file; to the bit on the device that
-                   recorded it, elsewhere with --tolerance (0.02: of 1, or of the number itself where it is larger)
+                   recorded it, elsewhere with --tolerance (0.02: of 1, or of the number itself where it is larger) and
+                   --share P: so many percent of an image's numbers may be over it (another device's edges and filters)
   --pictures DIR   writes those images as DIR/<number>_<name>_<level>_<layer>.ppm (not from the headset)
 
 What a pass is made of can be changed, with the same calls:
@@ -19,7 +20,8 @@ What a pass is made of can be changed, with the same calls:
 What changes the calls themselves (vr_stereo_single 0 or 1) is recorded once for each.
 
   --selftest       records a frame (`selftest.py record`) in each place and replays it there with --check; and the PC's file in every
-                   other place of the list, with a tolerance
+                   other place of the list, with a tolerance and a share; then --eyes apart and --stores, which must give the same
+                   picture too, and --steps 1 and --foveation 2, which must only run
 
 Under the validation layer only with --validation (the self-test: unless --no-validation): times are worthless with it.
 quest: by adb's shell in /data/local/tmp/qvrselftest, under the headset's lock, as selftest.py; no package is installed.
@@ -53,20 +55,20 @@ def there(place, path):
     return path.name
 
 
-def replay(place, path, words, a, more=()):
+def replay(place, path, words, a, name=""):
     program = program_for(place)
     if a.pictures and place != "quest":
         folder = Path(a.pictures).resolve()
         folder.mkdir(parents=True, exist_ok=True)
         words = [*words, "-pictures", there(place, folder)]
     pack = ["-vkpack", there(place, Path(a.pack).resolve())] if a.pack else []
-    words = ["-replay", there(place, path), *words, *more, *pack, *([] if a.no_validation else ["-vkdebug"]), *(["-vkmobile"] if place == "mobile" else [])]
+    words = ["-replay", there(place, path), *words, *pack, *([] if a.no_validation else ["-vkdebug"]), *(["-vkmobile"] if place == "mobile" else [])]
     start = time.time()
     code, text = selftest.run(place, program, words, a)
-    log = OUT / f"replay_{path.stem}_{place}.log"
+    log = OUT / f"replay_{path.stem}_{place}{name}.log"
     log.write_text(f"{' '.join(words)}\n{text}\n", encoding="utf-8")
     good = code == 0 and "REPLAY: PASS" in text and (a.no_validation or "vk validation: 0 errors" in text)
-    print(f"== {place}: {'PASS' if good else 'FAIL'} (exit {code}, {time.time() - start:.0f} s, {log})")
+    print(f"== {place}: {path.name}{' ' + ' '.join(words[4:]) if name else ''}: {'PASS' if good else 'FAIL'} (exit {code}, {time.time() - start:.0f} s, {log})")
     said = [line[:400] for line in text.splitlines() if line.startswith(("replay:", "REPLAY", "vk validation", "qvk:", "ERROR"))]
     print("\n".join(said[-a.lines:] if said else text.splitlines()[-a.lines:]))
     return good
@@ -78,7 +80,7 @@ def record(place, a):
     code, text = selftest.run(place, program, ["-vkselftest", "record", *([] if a.no_validation else ["-vkdebug"]), *(["-vkmobile"] if place == "mobile" else [])], a)
     (OUT / f"record_{place}.log").write_text(text + "\n", encoding="utf-8")
     good = code == 0 and "VKSELFTEST record: PASS" in text
-    print(f"== {place}: recorded: {'PASS' if good else 'FAIL'} ({OUT / f'record_{place}.log'})")
+    print(f"== {place}: recorded: {'PASS' if good else 'FAIL'} (exit {code}, {OUT / f'record_{place}.log'})")
     print("\n".join(line[:400] for line in text.splitlines() if line.startswith(("VKSELFTEST", "record:", "vk validation", "vr_record_frame", "qvk:", "ERROR"))))
     return good, OUT / f"recorded_{place}.vkr"
 
@@ -89,8 +91,10 @@ def self_test(place, a, times):
         return False
     good = replay(place, path, ["-times", times, "-check"], a)
     first = OUT / "recorded_windows.vkr"
-    if good and place != "windows" and first.is_file():
-        good = replay(place, first, ["-times", times, "-check", "-tolerance", str(a.tolerance or 0.02)], a)
+    if place != "windows" and first.is_file():
+        good &= replay(place, first, ["-times", times, "-check", "-tolerance", str(a.tolerance or 0.02), "-share", str(a.share or 2)], a)
+    for words in (["-eyes", "apart", "-check"], ["-stores", "-check"], ["-steps", "1"], ["-foveation", "2"]):
+        good &= replay(place, path, ["-times", times, *words], a, name="_" + words[0][1:])
     return good
 
 
@@ -102,6 +106,7 @@ def main():
     p.add_argument("--times", type=int)
     p.add_argument("--check", action="store_true")
     p.add_argument("--tolerance", type=float)
+    p.add_argument("--share", type=float)
     p.add_argument("--pictures")
     p.add_argument("--eyes", choices=["apart"])
     p.add_argument("--foveation", type=int, choices=range(4))
@@ -115,7 +120,7 @@ def main():
     p.add_argument("--holder", default="vkreplay")
     p.add_argument("--serial")
     p.add_argument("--lines", type=int, default=40)
-    p.set_defaults(own_textures=False)  # (selftest.run asks; here a pack comes by --pack)
+    p.set_defaults(own_textures=False)  # (selftest.run's; here --pack)
     a = p.parse_args()
     if a.selftest == bool(a.file):
         p.error("a file, or --selftest")
@@ -129,7 +134,7 @@ def main():
         print("quest: no pictures from there")
     OUT.mkdir(parents=True, exist_ok=True)
     words = ["-times", str(a.times or 100), *(["-check"] if a.check else []), *(["-stores"] if a.stores else [])]
-    for name in ("tolerance", "eyes", "foveation", "steps"):
+    for name in ("tolerance", "share", "eyes", "foveation", "steps"):
         if getattr(a, name) is not None:
             words += [f"-{name}", str(getattr(a, name))]
     bad = 0
