@@ -856,6 +856,8 @@ extern "C"
     // GLMesh_LoadVertexBuffer: a Quake model's per-pose, per-vertex visibility (0 fully occluded .. 255 open), numposes
     // x numverts in the model's own vertex order; NULL when there is none (not a single-surface .mdl). Cached by model.
     const unsigned char* VR_AliasVertexAO(struct qmodel_s* model, const void* aliashdr);
+    // A mesh's triangles put in an order that transforms fewer vertices (vr_meshorder.cpp); the same triangles.
+    void VR_MeshOrder(unsigned short* indices, int count, int vertices);
 
     // R_DrawAliasModel_Real: the instance's occlusion settings: [0] its own occluder group (0 none), [1] how much of
     // its baked per-vertex occlusion applies (vr_ao_models), [2] [3] unused.

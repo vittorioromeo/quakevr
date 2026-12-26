@@ -134,6 +134,7 @@ void GLMesh_LoadVertexBuffer (qmodel_t *m, aliashdr_t *mainhdr)
 		srcidx = (const unsigned short *) ((byte *) hdr + hdr->indexes);
 		for (f = 0; f < hdr->numindexes; f++)
 			dstidx[f] = srcidx[f] + numverts;
+		VR_MeshOrder (dstidx, hdr->numindexes, (int) numverts + hdr->numverts_vbo); // QVR: fewer vertices transformed (vr/vr_meshorder.cpp)
 		numindexes += hdr->numindexes;
 		numverts += hdr->numverts;
 	}
