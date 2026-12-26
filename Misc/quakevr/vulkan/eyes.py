@@ -116,7 +116,8 @@ def script(forms, before):
 
 def play(device, kind, forms, validate, results):
     tiler = device == "mobile"
-    before = ["vr_mock_eye_layers 1"] if kind == "passes" else ["vr_mock_hidden_area 1"]
+    # (the marks are plain colours: without the glow over them, whose passes are then the stand-ins', and the dither)
+    before = ["vr_mock_eye_layers 1", "vr_bloom 0", "vr_dither 0"] if kind == "passes" else ["vr_mock_hidden_area 1"]
     extra = "-vkdebug -vkgoon" + (" -vkallpasses" if kind == "passes" else "") + (" -vkmobile" if tiler else "")
     env = allpasses.environment(validate)
     lane = {"plain": 0, "mobile": 2}[device] + (kind == "play")
