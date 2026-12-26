@@ -19,7 +19,7 @@
 
 [1. Hub, tutorial and teleporters]
 
-VR: Step into the hub's VR Start portal with your head turned a little aside: the violet rim opens round you, the place behind it keeps its depth and stays before your eyes until the map is there, with no jump, zoom or black flash. {tags:vr,graphics} {test:hub_arch}
+VR: Step into the hub's VR Start portal with your head turned aside: its glowing violet edge opens round you as one rim, the place behind keeps its depth and stays before your eyes until the map is there, with no jump or black flash. {tags:vr,graphics} {test:hub_arch}
 VR: In the tutorial's lesson 7, read the GET PHYSICAL and PARRY boards beside the exit door, then press ANOTHER ENEMY on the far wall and try them: the boards are easy to read, and no green help panel comes up. {tags:vr,menus,enemies} {test:tutorial_limbs}
 VR: In the tutorial's lesson 8, read the HOLSTERS board over the bench and chain the shotgun to its holster as it says: let go of it anywhere and it flies back, and no green help panel comes up. {tags:vr,menus,body} {test:tutorial_holsters}
 VR: Aim the teleport into the teleporter with the blasted frame, near and far: the line and the ghost go on in the room beyond, and letting go puts you where the ghost stands. {tags:vr,physics} {test:telecarve_arc}

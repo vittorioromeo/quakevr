@@ -13,6 +13,8 @@
 // - Made in advance too (vr_prepare_pictures.hpp: by Setup, or by vr_gate_pictures), all settings at their defaults.
 //   One taken on a visit shows the player's own settings: the preparation takes it again, a visit keeps either.
 // - Not under OpenGL ES (the Quest): the shimmer stays.
+// - Round either, the edge of the arch glows inwards in the portal's violet (GateGlow, vr_glsl_surface.h), everywhere:
+//   part of the teleport faces' own draw. It goes as the rim opens on the step through (gatetransition::archGlow).
 #pragma once
 
 typedef struct clientseat_s clientseat_t; // client_seat.h
@@ -23,6 +25,10 @@ typedef struct clientseat_s clientseat_t; // client_seat.h
 namespace qvr::gatepicture
 {
 
+// The hub portal's violet: the arch's glowing edge, the rim of the step through it and, darkened, its cover
+// (vr_gatetransition.cpp). The lights before the arch are the map's: vrstart_gen.py VIOLET.
+inline constexpr glm::vec3 portalViolet{0.55f, 0.2f, 0.95f};
+
 void init();               // vr_gate_picture
 void precompilePrograms(); // gfx::precompilePrograms, at start-up: no compile in the frame that takes a picture
 
@@ -32,8 +38,8 @@ void beforeViews(const clientseat_t& net);
 void afterViews(clientseat_t& net, refdef_t& view);
 
 // VR_WaterView: the gate in the frame data (GatePicture): the picture's eye in the hub (xyz) and how much of it shows
-// (w, 0 none); the gate's box.
-void frameData(float picture[3][4]);
+// (w, 0 none); the gate's box; its edge's glow (rgb) and how strong it is (w).
+void frameData(float picture[4][4]);
 
 // The picture of the map in play, for the run that enters the campaigns' first maps in turn.
 enum class Looked

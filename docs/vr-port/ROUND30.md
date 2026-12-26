@@ -140,3 +140,16 @@ No change in play is expected. From `bf6715c4`, with `zancle_vendor.py --update`
 - `WindowsHeader.hpp`: changed for MinGW only, nothing for clang-cl.
 - Built: Release and Debug, no warning, with the source checks. No test was run (the author's word): `vr_jobs_test` is the one for
   `ParallelFor`. Not built: ThinLTO, the Quest, Linux.
+
+## hallportal: the test hall without buttons, the hub's arch with a glowing edge (agent/hallportal, 2026-12-26)
+
+- **`vrtesthall` has no buttons** (the author: "they mostly get in the way nowadays"): settings, calibration, New Game and VR Hub gone with
+  their panels, the stand and the boards that spoke of them; the rest of the hall is as it was, lit again (`make_vrtesthall_map.py`). What they ran:
+  `vr_setup_option <key>`, `vr_setup here`, or the menus. `vr_systems_test 17` now runs on `vrstart` (its campaign stones), `flatvronly_test.sh`
+  types the command, `mp_maplabels` brings its own setting labels. Scene `flat_vronly_buttons` is gone. A map may still have such buttons.
+- **The hub's arch glows** along the edge of its opening, right round the picture: 7 units wide, brightest at the stone, a slow pulse, in the
+  grain of the teleporter's texture. Part of the teleport faces' own draw (`GateGlow`, `vr_glsl_surface.h`): no pass or texture of its own, and
+  so in every view, the headset's eyes and splitscreen too. With no picture (the Quest, a campaign not entered yet) it lies on the shimmer.
+- One colour, `gatepicture::portalViolet`: the edge, the rim of the step and its cover. The lights are the map's (`vrstart_gen.py` VIOLET).
+- On the step through, the edge goes in the first quarter of the opening while the rim takes over (`gatetransition::archGlow`): one line.
+- `GatePicture` in the frame data has a fourth vector (`glquake.h`, `vr_glsl.h`): the Vulkan port needs it, and `GateGlow`.
