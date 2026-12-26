@@ -36,10 +36,10 @@ w 7 forearm_l 0.744 hand_l 0.256
 w 8 forearm_l 0.65 upperarm_l 0.253 clavicle_l 0.051 hand_l 0.046
 w 9 forearm_l 0.876 hand_l 0.124
 w 10 forearm_l 0.654 upperarm_l 0.25 clavicle_l 0.056 hand_l 0.04
-w 11 head 0.535 chest 0.302 neck 0.109 clavicle_l 0.054
-w 12 chest 0.412 head 0.309 neck 0.145 clavicle_l 0.134
-w 13 head 0.452 chest 0.375 neck 0.106 clavicle_r 0.067
-w 14 chest 0.453 head 0.277 clavicle_r 0.154 neck 0.116
+w 11 head 1
+w 12 head 0.75 chest 0.189 clavicle_l 0.061
+w 13 head 1
+w 14 head 0.625 chest 0.28 clavicle_r 0.095
 w 15 upperarm_l 0.522 clavicle_l 0.264 chest 0.132 spine 0.082
 w 16 upperarm_l 0.533 clavicle_l 0.261 chest 0.11 forearm_l 0.096
 w 17 upperarm_l 0.423 clavicle_l 0.289 chest 0.196 spine 0.092
@@ -59,16 +59,16 @@ w 30 shin_l 0.509 thigh_l 0.491
 w 31 shin_l 0.969 thigh_l 0.031
 w 32 shin_l 0.969 thigh_l 0.031
 w 33 thigh_l 1
-w 34 chest 0.483 head 0.185 neck 0.174 clavicle_l 0.158
-w 35 chest 0.462 neck 0.193 head 0.19 clavicle_l 0.155
-w 36 chest 0.569 head 0.261 neck 0.099 clavicle_l 0.071
-w 37 chest 0.485 head 0.304 neck 0.146 clavicle_l 0.065
+w 34 head 0.625 chest 0.283 clavicle_l 0.092
+w 35 head 0.625 chest 0.281 clavicle_l 0.094
+w 36 head 1
+w 37 head 1
 w 38 head 1
 w 39 head 1
 w 40 head 1
-w 41 chest 0.739 head 0.261
-w 42 chest 0.775 head 0.191 neck 0.034
-w 43 chest 0.524 head 0.416 neck 0.06
+w 41 head 1
+w 42 head 1
+w 43 head 1
 w 44 head 1
 w 45 head 1
 w 46 head 1
@@ -76,10 +76,10 @@ w 47 forearm_l 0.784 hand_l 0.216
 w 48 forearm_l 0.799 hand_l 0.201
 w 49 hand_l 1
 w 50 hand_l 1
-w 51 chest 0.482 neck 0.217 clavicle_r 0.162 clavicle_l 0.139
+w 51 neck 0.411 chest 0.338 head 0.137 clavicle_r 0.114
 w 52 chest 0.476 spine 0.213 upperarm_l 0.171 upperarm_r 0.14
-w 53 chest 0.468 neck 0.216 clavicle_l 0.196 clavicle_r 0.12
-w 54 chest 0.495 head 0.408 neck 0.097
+w 53 chest 0.413 neck 0.276 clavicle_l 0.173 head 0.138
+w 54 head 1
 w 55 forearm_l 0.702 hand_l 0.298
 w 56 upperarm_l 0.585 clavicle_l 0.177 forearm_l 0.167 chest 0.071
 w 57 upperarm_l 0.494 clavicle_l 0.206 forearm_l 0.164 chest 0.136
@@ -89,7 +89,7 @@ w 60 forearm_l 0.752 upperarm_l 0.205 hand_l 0.043
 w 61 forearm_l 0.833 hand_l 0.167
 w 62 head 1
 w 63 head 1
-w 64 head 0.957 chest 0.043
+w 64 head 1
 w 65 foot_l 0.962 shin_l 0.038
 w 66 foot_l 0.902 shin_l 0.098
 w 67 shin_l 0.952 foot_l 0.048
@@ -106,8 +106,8 @@ w 77 shin_l 0.738 foot_l 0.205 thigh_l 0.057
 w 78 shin_l 0.967 thigh_l 0.033
 w 79 thigh_l 0.572 shin_l 0.428
 w 80 shin_l 0.967 thigh_l 0.033
-w 81 chest 0.516 head 0.184 neck 0.161 clavicle_r 0.139
-w 82 chest 0.597 head 0.292 neck 0.065 clavicle_l 0.046
+w 81 head 0.625 chest 0.295 clavicle_r 0.08
+w 82 head 1
 w 83 foot_l 1
 w 84 foot_l 0.964 shin_l 0.036
 w 85 foot_l 1
@@ -115,9 +115,9 @@ w 86 shin_l 0.962 foot_l 0.038
 w 87 foot_l 1
 w 88 forearm_l 0.492 upperarm_l 0.445 clavicle_l 0.063
 w 89 forearm_l 0.621 upperarm_l 0.276 clavicle_l 0.069 hand_l 0.034
-w 90 chest 0.539 head 0.197 neck 0.196 clavicle_l 0.068
-w 91 chest 0.428 neck 0.271 head 0.26 clavicle_l 0.041
-w 92 chest 0.352 neck 0.227 upperarm_l 0.212 clavicle_l 0.209
+w 90 head 0.76 neck 0.127 chest 0.113
+w 91 head 1
+w 92 chest 0.341 head 0.25 upperarm_l 0.206 clavicle_l 0.203
 w 93 shin_l 1
 w 94 shin_l 0.962 foot_l 0.038
 w 95 shin_l 0.969 thigh_l 0.031
@@ -127,27 +127,27 @@ w 98 upperarm_l 0.394 clavicle_l 0.328 chest 0.183 forearm_l 0.095
 w 99 upperarm_l 0.509 clavicle_l 0.239 forearm_l 0.157 chest 0.095
 w 100 upperarm_l 0.478 clavicle_l 0.257 forearm_l 0.161 chest 0.104
 w 101 forearm_l 0.619 upperarm_l 0.281 clavicle_l 0.063 hand_l 0.037
-w 102 chest 0.452 neck 0.192 clavicle_l 0.18 head 0.176
-w 103 chest 0.522 clavicle_r 0.182 head 0.17 upperarm_r 0.126
-w 104 head 0.546 chest 0.383 neck 0.071
-w 105 head 0.73 chest 0.228 neck 0.042
-w 106 head 0.872 chest 0.128
-w 107 chest 0.445 head 0.325 neck 0.189 clavicle_l 0.041
-w 108 chest 0.539 head 0.197 neck 0.196 clavicle_l 0.068
-w 109 chest 0.428 neck 0.271 head 0.26 clavicle_l 0.041
-w 110 chest 0.539 head 0.197 neck 0.196 clavicle_l 0.068
-w 111 chest 0.539 head 0.197 neck 0.196 clavicle_l 0.068
-w 112 head 0.504 chest 0.409 neck 0.087
-w 113 chest 0.495 head 0.408 neck 0.097
+w 102 head 0.5 chest 0.358 clavicle_l 0.142
+w 103 chest 0.435 head 0.276 clavicle_r 0.151 neck 0.138
+w 104 head 1
+w 105 head 1
+w 106 head 1
+w 107 head 1
+w 108 head 0.76 neck 0.127 chest 0.113
+w 109 head 1
+w 110 head 0.76 neck 0.127 chest 0.113
+w 111 head 0.76 neck 0.127 chest 0.113
+w 112 head 1
+w 113 head 1
 w 114 head 1
-w 115 chest 0.495 head 0.408 neck 0.097
+w 115 head 1
 w 116 head 1
-w 117 chest 0.495 head 0.408 neck 0.097
-w 118 chest 0.428 neck 0.271 head 0.26 clavicle_l 0.041
-w 119 chest 0.495 head 0.408 neck 0.097
-w 120 chest 0.455 neck 0.207 upperarm_l 0.175 clavicle_l 0.163
+w 117 head 1
+w 118 head 1
+w 119 head 1
+w 120 chest 0.492 upperarm_l 0.189 clavicle_l 0.176 neck 0.143
 w 121 upperarm_l 0.419 clavicle_l 0.338 chest 0.151 forearm_l 0.092
-w 122 chest 0.455 neck 0.207 upperarm_l 0.175 clavicle_l 0.163
+w 122 chest 0.492 upperarm_l 0.189 clavicle_l 0.176 neck 0.143
 w 123 chest 0.411 upperarm_l 0.228 neck 0.182 clavicle_l 0.179
 w 124 chest 0.597 upperarm_l 0.142 upperarm_r 0.135 spine 0.126
 w 125 chest 0.403 upperarm_l 0.313 clavicle_l 0.177 neck 0.107
@@ -170,16 +170,16 @@ w 141 spine 0.842 upperarm_l 0.096 chest 0.062
 w 142 upperarm_l 0.538 spine 0.271 chest 0.12 clavicle_l 0.071
 w 143 spine 0.842 upperarm_l 0.096 chest 0.062
 w 144 spine 0.842 upperarm_l 0.096 chest 0.062
-w 145 chest 0.428 neck 0.274 clavicle_l 0.161 head 0.137
-w 146 chest 0.407 neck 0.364 head 0.119 clavicle_l 0.11
-w 147 chest 0.539 head 0.197 neck 0.196 clavicle_l 0.068
-w 148 chest 0.407 neck 0.364 head 0.119 clavicle_l 0.11
-w 149 chest 0.469 neck 0.215 clavicle_l 0.179 head 0.137
-w 150 chest 0.5 head 0.175 neck 0.168 clavicle_r 0.157
-w 151 chest 0.481 neck 0.219 clavicle_r 0.173 head 0.127
-w 152 chest 0.407 neck 0.364 head 0.119 clavicle_l 0.11
-w 153 chest 0.455 neck 0.207 upperarm_l 0.175 clavicle_l 0.163
-w 154 chest 0.407 neck 0.364 head 0.119 clavicle_l 0.11
+w 145 chest 0.363 neck 0.25 head 0.25 clavicle_l 0.137
+w 146 neck 0.375 chest 0.295 head 0.25 clavicle_l 0.08
+w 147 head 0.76 neck 0.127 chest 0.113
+w 148 neck 0.375 chest 0.295 head 0.25 clavicle_l 0.08
+w 149 chest 0.362 neck 0.25 head 0.25 clavicle_l 0.138
+w 150 head 0.5 chest 0.285 neck 0.125 clavicle_r 0.09
+w 151 neck 0.375 chest 0.368 clavicle_r 0.132 head 0.125
+w 152 neck 0.375 chest 0.295 head 0.25 clavicle_l 0.08
+w 153 chest 0.492 upperarm_l 0.189 clavicle_l 0.176 neck 0.143
+w 154 neck 0.375 chest 0.295 head 0.25 clavicle_l 0.08
 w 155 shin_l 0.952 foot_l 0.048
 w 156 shin_l 0.952 foot_l 0.048
 w 157 shin_l 0.967 thigh_l 0.033
@@ -220,19 +220,19 @@ w 191 thigh_r 0.535 shin_r 0.465
 w 192 shin_r 0.966 thigh_r 0.034
 w 193 shin_r 0.966 thigh_r 0.034
 w 194 thigh_r 1
-w 195 chest 0.593 head 0.255 neck 0.083 clavicle_r 0.069
-w 196 chest 0.541 head 0.177 clavicle_r 0.154 neck 0.128
-w 197 chest 0.543 head 0.286 neck 0.105 clavicle_r 0.066
-w 198 head 0.962 chest 0.038
-w 199 head 0.784 chest 0.185 neck 0.031
-w 200 chest 0.545 head 0.405 neck 0.05
+w 195 head 1
+w 196 head 0.625 chest 0.292 clavicle_r 0.083
+w 197 head 1
+w 198 head 1
+w 199 head 1
+w 200 head 1
 w 201 head 1
-w 202 head 0.968 chest 0.032
+w 202 head 1
 w 203 upperarm_r 0.687 clavicle_r 0.126 forearm_r 0.101 chest 0.086
 w 204 upperarm_r 0.533 clavicle_r 0.199 forearm_r 0.155 chest 0.113
 w 205 upperarm_r 0.507 forearm_r 0.447 clavicle_r 0.046
 w 206 forearm_r 0.611 upperarm_r 0.285 clavicle_r 0.056 hand_r 0.048
-w 207 chest 0.57 head 0.34 neck 0.09
+w 207 head 1
 w 208 spine 1
 w 209 spine 0.812 upperarm_r 0.102 chest 0.086
 w 210 spine 0.949 pelvis 0.051
@@ -241,9 +241,9 @@ w 212 upperarm_r 0.517 forearm_r 0.178 clavicle_r 0.165 chest 0.14
 w 213 upperarm_r 0.575 clavicle_r 0.17 forearm_r 0.158 chest 0.097
 w 214 upperarm_r 0.445 clavicle_r 0.232 chest 0.21 forearm_r 0.113
 w 215 upperarm_r 0.423 clavicle_r 0.31 chest 0.184 forearm_r 0.083
-w 216 head 0.767 chest 0.202 neck 0.031
+w 216 head 1
 w 217 head 1
-w 218 head 0.784 chest 0.185 neck 0.031
+w 218 head 1
 w 219 foot_r 0.946 shin_r 0.054
 w 220 foot_r 1
 w 221 foot_r 0.923 shin_r 0.077
@@ -272,10 +272,10 @@ w 243 shin_r 0.962 foot_r 0.038
 w 244 foot_r 1
 w 245 forearm_r 0.773 upperarm_r 0.227
 w 246 forearm_r 0.65 upperarm_r 0.248 hand_r 0.06 clavicle_r 0.042
-w 247 chest 0.634 head 0.178 neck 0.119 clavicle_r 0.069
-w 248 chest 0.497 neck 0.233 head 0.227 clavicle_r 0.043
+w 247 head 0.769 chest 0.231
+w 248 head 1
 w 249 upperarm_r 0.331 clavicle_r 0.277 chest 0.275 spine 0.117
-w 250 chest 0.417 clavicle_r 0.197 upperarm_r 0.195 neck 0.191
+w 250 chest 0.441 clavicle_r 0.209 upperarm_r 0.207 neck 0.143
 w 251 shin_r 0.948 foot_r 0.052
 w 252 shin_r 0.962 foot_r 0.038
 w 253 shin_r 0.966 thigh_r 0.034
@@ -287,25 +287,25 @@ w 258 upperarm_r 0.483 clavicle_r 0.235 forearm_r 0.15 chest 0.132
 w 259 forearm_r 0.631 upperarm_r 0.269 hand_r 0.051 clavicle_r 0.049
 w 260 spine 0.661 pelvis 0.183 thigh_r 0.123 thigh_l 0.033
 w 261 forearm_r 0.661 upperarm_r 0.237 hand_r 0.063 clavicle_r 0.039
-w 262 head 0.685 chest 0.275 neck 0.04
-w 263 head 0.523 chest 0.418 neck 0.059
-w 264 chest 0.509 head 0.293 neck 0.156 clavicle_r 0.042
-w 265 chest 0.634 head 0.178 neck 0.119 clavicle_r 0.069
-w 266 chest 0.497 neck 0.233 head 0.227 clavicle_r 0.043
-w 267 chest 0.634 head 0.178 neck 0.119 clavicle_r 0.069
-w 268 chest 0.634 head 0.178 neck 0.119 clavicle_r 0.069
-w 269 chest 0.481 head 0.44 neck 0.079
-w 270 chest 0.57 head 0.34 neck 0.09
-w 271 head 0.784 chest 0.185 neck 0.031
-w 272 chest 0.57 head 0.34 neck 0.09
+w 262 head 1
+w 263 head 1
+w 264 head 1
+w 265 head 0.769 chest 0.231
+w 266 head 1
+w 267 head 0.769 chest 0.231
+w 268 head 0.769 chest 0.231
+w 269 head 1
+w 270 head 1
+w 271 head 1
+w 272 head 1
 w 273 head 1
-w 274 chest 0.57 head 0.34 neck 0.09
-w 275 chest 0.497 neck 0.233 head 0.227 clavicle_r 0.043
-w 276 chest 0.57 head 0.34 neck 0.09
-w 277 chest 0.581 upperarm_r 0.184 clavicle_r 0.155 neck 0.08
+w 274 head 1
+w 275 head 1
+w 276 head 1
+w 277 chest 0.542 upperarm_r 0.171 clavicle_r 0.144 neck 0.143
 w 278 upperarm_r 0.423 clavicle_r 0.31 chest 0.184 forearm_r 0.083
-w 279 chest 0.581 upperarm_r 0.184 clavicle_r 0.155 neck 0.08
-w 280 chest 0.51 upperarm_r 0.25 clavicle_r 0.165 head 0.075
+w 279 chest 0.542 upperarm_r 0.171 clavicle_r 0.144 neck 0.143
+w 280 chest 0.472 upperarm_r 0.232 clavicle_r 0.153 neck 0.143
 w 281 chest 0.389 upperarm_r 0.382 clavicle_r 0.146 spine 0.083
 w 282 upperarm_r 0.34 chest 0.265 clavicle_r 0.208 spine 0.187
 w 283 upperarm_r 0.42 chest 0.269 spine 0.228 clavicle_r 0.083
@@ -318,13 +318,13 @@ w 289 upperarm_r 0.465 spine 0.343 chest 0.135 clavicle_r 0.057
 w 290 upperarm_r 0.465 spine 0.343 chest 0.135 clavicle_r 0.057
 w 291 spine 0.812 upperarm_r 0.102 chest 0.086
 w 292 spine 0.812 upperarm_r 0.102 chest 0.086
-w 293 chest 0.512 neck 0.202 clavicle_r 0.158 head 0.128
-w 294 chest 0.683 head 0.112 clavicle_r 0.108 upperarm_r 0.097
-w 295 chest 0.634 head 0.178 neck 0.119 clavicle_r 0.069
-w 296 chest 0.683 head 0.112 clavicle_r 0.108 upperarm_r 0.097
-w 297 chest 0.683 head 0.112 clavicle_r 0.108 upperarm_r 0.097
-w 298 chest 0.581 upperarm_r 0.184 clavicle_r 0.155 neck 0.08
-w 299 chest 0.683 head 0.112 clavicle_r 0.108 upperarm_r 0.097
+w 293 chest 0.382 neck 0.25 head 0.25 clavicle_r 0.118
+w 294 chest 0.408 neck 0.264 head 0.264 clavicle_r 0.064
+w 295 head 0.769 chest 0.231
+w 296 chest 0.408 neck 0.264 head 0.264 clavicle_r 0.064
+w 297 chest 0.408 neck 0.264 head 0.264 clavicle_r 0.064
+w 298 chest 0.542 upperarm_r 0.171 clavicle_r 0.144 neck 0.143
+w 299 chest 0.408 neck 0.264 head 0.264 clavicle_r 0.064
 w 300 spine 0.961 pelvis 0.039
 w 301 foot_r 0.923 shin_r 0.077
 w 302 foot_r 0.923 shin_r 0.077
