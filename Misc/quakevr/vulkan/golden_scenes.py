@@ -121,7 +121,9 @@ add("panels3d", "the calibration room: 3D text and pictures", "vr_scenario vrcal
 add("flat_e1m1", "the flat view: hands, visor HUD, corner HUD, classic bar, gamma and contrast", E1M1 + ";wait100;@shot visor;vr_flat_visor 0;wait20;@shot hud;hudstyle 0;viewsize 100;wait3;@shot classic;gamma 0.7;contrast 1.4;wait3;@shot gamma", mode="flat")
 add("flat_boot", "the visor's boot sweep and glitch", E1M1 + ";wait3;@shot fading;wait26;@shot sweeping", mode="flat")
 add("flat_menus", "2D menus: main, options, keys, settings", E1M1 + ";wait30;menu_main;wait5;@shot main;menu_options;wait5;@shot options;menu_keys;wait5;@shot keys;menu_vr;wait10;@shot settings", mode="flat")
-add("flat_console", "the console over the game", E1M1 + ";wait60;toggleconsole;wait30;@shot console;toggleconsole", mode="flat", unstable="the console prints start-up times")
+add("flat_menuclip", "the 2D batch ungrouped: small pictures new to the scrap; 2D's clip rectangle (Search's cards sliding, cut at the list's ends); the multiplied background",
+    "vr_draw_merge 0;hudstyle 0;vr_flat_visor 0;" + E1M1 + ";wait60;@shot bar;gl_texture_anisotropy 1;scr_menubgstyle 3;vr_menu_smooth_scroll_speed 1;menu_vr title Search;wait20;vr_mock_key text water;wait20;vr_mock_key mwheeldown;wait40;@shot search", mode="flat")
+add("flat_console", "the console over the game", E1M1 + ";wait60;toggleconsole;wait30;clear;cvarlist con_;cvarlist scr_con;wait30;@shot text;toggleconsole", mode="flat")
 add("flat_water", "under water: r_waterwarp 1 and 2, the colour shift", RANGE + ";setpos 600 450 -150 0 0 0;wait100;@shot under;r_waterwarp 2;wait5;@shot warp2", mode="flat")
 add("flat_beam", "the thunderbolt's beam; an enforcer's laser", RANGE + ";vr_test_give_wid 11;impulse 149;wait10;give c 50;impulse 55;wait60;+attack;wait12;@shot bolt;-attack;wait30;vr_physics_fire 4 0 -556 40;wait4;@shot laser", mode="flat")
 add("flat_aa", "flat TAA; render scale 0.6; MSAA 4x", HALL + ";vr_flat_taa 1;wait80;@shot taa;vr_flat_taa 0;vr_flat_render_scale 0.6;wait10;@shot scaled;vr_flat_render_scale 1;vid_fsaa 4;wait10;@shot msaa", mode="flat")

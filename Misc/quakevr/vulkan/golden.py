@@ -128,7 +128,8 @@ class Scene:
 
     def commands(self, pre, look=True, single=False, masked=False):
         """look: vr_flatlook.cpp may draw; single: both eyes in one pass; masked: the mask's counts at the end."""
-        first = ["sv_random_seed 1", "vr_particle_seed 1", "vr_dither 0", "vr_dynres 0", "con_notifytime 0", "vr_tips 0"]
+        first = ["sv_random_seed 1", "vr_particle_seed 1", "vr_dither 0", "vr_dynres 0", "con_notifytime 0", "vr_tips 0",
+                 "r_clearcolor 0"]  # (where no view covers the window: behind the reference's mask nobody asks OpenGL for the colour)
         if self.mode == "vr" or self.as_flat:
             first += ["vr_gate_picture off"]  # (the hub gate's still: from the disk, if an earlier run made it)
         if self.mode == "vr":

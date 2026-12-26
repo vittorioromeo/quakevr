@@ -40,7 +40,8 @@ extern "C" {
 void SCR_Init (void);
 void SCR_LoadPics (void);
 
-void SCR_UpdateScreen (void);
+void SCR_UpdateScreen (void); // QVR: nothing while a frame is being drawn
+void SCR_AbortUpdate (void); // QVR: an error left the frame
 
 void SCR_UpdateZoom (void);
 void SCR_CenterPrint (const char *str);

@@ -244,7 +244,11 @@ static void Host_UnwindGame (void)
 	PR_SwitchQCVM (NULL);
 #ifndef QVR_DEDICATED
 	if (!isDedicated)
+	{
 		R_AbortPasses (); // (before anything prints: a print may draw the screen)
+		Draw_Abort ();
+		SCR_AbortUpdate ();
+	}
 #endif
 	VR_OnHostError ();
 }

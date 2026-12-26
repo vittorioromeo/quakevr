@@ -64,3 +64,26 @@ vr/iw/r_world_litgrid.c
 vr/iw/r_world_marksplit.c
 vr/iw/r_world_solidsplit.c
 vr/vr_worldarrays.cpp
+
+# C5: 2D: pictures, text, canvases, menus, console
+console.c
+gl_draw.c
+menu.c
+sbar.c
+vr/iw/console_shapes.c
+vr/iw/gl_draw_canvaspixels.c
+vr/iw/gl_draw_fillquad.c
+vr/iw/gl_draw_group.c
+vr/iw/gl_draw_menurecolor.c
+vr/iw/gl_draw_runtimepics.c
+vr/iw/gl_draw_texrect.c
+vr/iw/menu_confirm.c
+vr/iw/menu_main.c
+vr/vr_bindsetup.cpp
+vr/vr_menu.cpp
+vr/vr_menu_icons.inc
+vr/vr_menu_search.inc
+vr/vr_menubrand.cpp
+vr/vr_menupaint.hpp
+vr/vr_menuui.cpp
+vr/vr_updatepanel.cpp
