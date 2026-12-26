@@ -506,9 +506,10 @@ static bool SameView (const qvk_view_of *a, const qvk_view_of *b)
 	return a->level == b->level && a->levels == b->levels && a->layer == b->layer && a->layers == b->layers && a->as == b->as && a->aspect == b->aspect;
 }
 
+static const VkImageViewType viewtypes[] = {VK_IMAGE_VIEW_TYPE_2D, VK_IMAGE_VIEW_TYPE_2D_ARRAY, VK_IMAGE_VIEW_TYPE_CUBE, VK_IMAGE_VIEW_TYPE_3D};
+
 static part_t *Part (image_t *img, const qvk_view_of *of, bool attachment)
 {
-	static const VkImageViewType types[] = {VK_IMAGE_VIEW_TYPE_2D, VK_IMAGE_VIEW_TYPE_2D_ARRAY, VK_IMAGE_VIEW_TYPE_CUBE, VK_IMAGE_VIEW_TYPE_3D};
 	const qvk_image_desc		*d = &img->s.desc;
 	const format_t				*f = &formats[d->format];
 	const bool					 slices = d->kind == QVK_3D && attachment;
@@ -558,7 +559,7 @@ static part_t *Part (image_t *img, const qvk_view_of *of, bool attachment)
 	else if (attachment || (d->kind == QVK_CUBE && info.subresourceRange.layerCount != 6))
 		info.viewType = VK_IMAGE_VIEW_TYPE_2D_ARRAY;
 	else
-		info.viewType = types[d->kind];
+		info.viewType = viewtypes[d->kind];
 	if (info.format != img->s.format && img->s.ours)
 	{ // (sRGB can't be stored to, so the plain view of such an image isn't either)
 		usage.usage = VK_IMAGE_USAGE_SAMPLED_BIT | (d->use & QVK_DRAWN ? VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT : 0);
@@ -803,9 +804,10 @@ static void Refuse (const image_t *img, const char *why)
 			   d->depth, d->layers, d->levels, d->samples, d->use, why);
 }
 
+static const float loud[4] = {1.f, 0.f, 1.f, 1.f}; // what a new image holds in a developer build
+
 qvk_image qvk_image_create (const qvk_image_desc *want)
 {
-	static const float	loud[4] = {1.f, 0.f, 1.f, 1.f};
 	qvk_image			out;
 	image_t			   *img = (image_t *) vk_slot_new (&images, &out.id);
 	qvk_image_desc	   *d = &img->s.desc;
@@ -963,11 +965,12 @@ qvk_image qvk_image_wrap (VkImage image, const qvk_image_desc *d, VkFormat creat
 	return out;
 }
 
+static const qvk_image_desc nodesc = {.name = "none", .format = QVK_RGBA8, .width = 1, .height = 1, .depth = 1, .layers = 1, .levels = 1, .samples = 1};
+
 const qvk_image_desc *qvk_image_info (qvk_image i)
 {
-	static const qvk_image_desc none = {.name = "none", .format = QVK_RGBA8, .width = 1, .height = 1, .depth = 1, .layers = 1, .levels = 1, .samples = 1};
 	const image_t			   *img = i.id ? Slot (i, "qvk_image_info") : NULL;
-	return img ? &img->s.desc : &none;
+	return img ? &img->s.desc : &nodesc;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -1055,9 +1058,10 @@ static void MakeTable (void)
 	vk_name (VK_OBJECT_TYPE_DESCRIPTOR_SET, (uint64_t) vk_table, "the texture table");
 }
 
+static const qvk_format dummyformats[3] = {QVK_RGBA8, QVK_RGBA16I, QVK_RGBA32UI}; // by VK_NUMBER_*
+
 void vk_images_open (void)
 {
-	static const qvk_format	 numbers[3] = {QVK_RGBA8, QVK_RGBA16I, QVK_RGBA32UI};
 	const VkImageUsageFlags	 use = VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT | VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT;
 	const VkSampleCountFlags whole = vk_limits.sampledImageIntegerSampleCounts;
 	int						 k, n;
@@ -1068,10 +1072,10 @@ void vk_images_open (void)
 	SamplerPlace (QVK_NEAREST); // place 0, as image place 0 is the 2D dummy: a zeroed field samples black
 	for (n = 0; n < 3; n++)
 		for (k = 0; k < 4; k++)
-			dummies[k][n] = Dummy ("empty", numbers[n], (qvk_kind) k, 1, 1.f, &dummytex[k][n], QVK_NEAREST);
+			dummies[k][n] = Dummy ("empty", dummyformats[n], (qvk_kind) k, 1, 1.f, &dummytex[k][n], QVK_NEAREST);
 	for (n = 0; n < 3; n++) // (integers of several samples: not everywhere)
-		if (!n || (whole & 4 && vk_format_fits (vk_format (numbers[n]), VK_IMAGE_TYPE_2D, VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT, 0, 4)))
-			msdummies[n] = Dummy ("empty, 4 samples", numbers[n], QVK_2D, 4, 1.f, &msdummytex[n], QVK_NEAREST);
+		if (!n || (whole & 4 && vk_format_fits (vk_format (dummyformats[n]), VK_IMAGE_TYPE_2D, VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT, 0, 4)))
+			msdummies[n] = Dummy ("empty, 4 samples", dummyformats[n], QVK_2D, 4, 1.f, &msdummytex[n], QVK_NEAREST);
 	for (k = 0; k < 3; k++) // compares GREATER_OR_EQUAL with 0: lit
 		shadowdummies[k] = Dummy ("empty shadow map", QVK_D16, (qvk_kind) k, 1, 1.f, &shadowdummytex[k], QVK_SHADOW);
 }

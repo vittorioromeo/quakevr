@@ -62,7 +62,8 @@ int VK_SelfTest (void)
 	vk_check (!d.validate || validated, "-vkdebug, and the validation layer isn't there");
 	vk_check (!errors, "%u validation errors", errors);
 	vk_check (!vk_errors, "%u errors of the core, the last: %s", vk_errors, vk_errortext);
-	qvk_shutdown (); // (prints `vk validation: N errors`, with those of the closing)
+	qvk_shutdown (); // (prints `vk validation: N errors`, with those of the closing: what was never destroyed)
+	vk_check (vk_validation_errors () == errors, "%u validation errors while closing", vk_validation_errors () - errors);
 	Con_SafePrintf ("VKSELFTEST %s: %s (%d checks, %d failed; %s; %u messages apart; %.1f s)\n", name, failures ? "FAIL" : "PASS", checks, failures,
 					validated ? "under validation" : "without validation", apart, Sys_DoubleTime () - start);
 	return failures ? 1 : 0;

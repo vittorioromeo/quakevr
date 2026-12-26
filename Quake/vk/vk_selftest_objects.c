@@ -201,13 +201,14 @@ static void ClearImage (testimage_t *t)
 	written++;
 }
 
+static const qvk_format imageformats[] = {QVK_RGBA8, QVK_RGBA8_SRGB, QVK_BGRA8, QVK_RGB10A2, QVK_RGBA16F, QVK_RGBA32F, QVK_RG11B10F, QVK_R8,
+QVK_RG8, QVK_R8UI, QVK_R32UI, QVK_R16F, QVK_R32F, QVK_RG16F, QVK_RG32UI, QVK_RGBA16I, QVK_RGBA32UI};
+
 static void MakeImage (testimage_t *t)
 {
-	static const qvk_format formats[] = {QVK_RGBA8, QVK_RGBA8_SRGB, QVK_BGRA8, QVK_RGB10A2, QVK_RGBA16F, QVK_RGBA32F, QVK_RG11B10F, QVK_R8,
-										 QVK_RG8,	QVK_R8UI,		QVK_R32UI, QVK_R16F,	QVK_R32F,	 QVK_RG16F,	  QVK_RG32UI,	QVK_RGBA16I, QVK_RGBA32UI};
 	const uint32_t			kind = Below (1000);
 	const int				most = kind < 2 ? 2100 : kind < 20 ? 512 : 64;
-	qvk_image_desc			d = {.name = "test image", .format = kind < 2 ? QVK_RGBA8 : formats[Below (countof (formats))], .kind = kind < 2 ? QVK_2D : (qvk_kind) Below (4)};
+	qvk_image_desc			d = {.name = "test image", .format = kind < 2 ? QVK_RGBA8 : imageformats[Below (countof (imageformats))], .kind = kind < 2 ? QVK_2D : (qvk_kind) Below (4)};
 	d.width = kind < 2 ? most : 1 + (int) Below ((uint32_t) most);
 	d.height = kind < 2 ? most : d.kind == QVK_CUBE ? d.width : 1 + (int) Below ((uint32_t) most);
 	d.depth = d.kind == QVK_3D ? 1 + (int) Below (12) : 0;
@@ -485,6 +486,9 @@ static void Churn (void)
 
 static uint32_t RuntimePixel (int x, int fromtop, int layer) { return (uint32_t) (x | fromtop << 8 | layer << 16 | 0xFF000000u); }
 
+static uint32_t runtimerows[2][RUNTIME_H][RUNTIME_W], runtimegot[RUNTIME_H * RUNTIME_W];
+static float	runtimefloats[RUNTIME_H * RUNTIME_W][4];
+
 static void Runtime (void)
 {
 	const VkImageCreateInfo info = {
@@ -510,8 +514,6 @@ static void Runtime (void)
 	VkBufferImageCopy2			   part = {
 				   .sType = VK_STRUCTURE_TYPE_BUFFER_IMAGE_COPY_2, .imageSubresource = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 2}, .imageExtent = {RUNTIME_W, RUNTIME_H, 1}};
 	VkCopyBufferToImageInfo2 copy = {.sType = VK_STRUCTURE_TYPE_COPY_BUFFER_TO_IMAGE_INFO_2, .regionCount = 1, .pRegions = &part};
-	static uint32_t			 rows[2][RUNTIME_H][RUNTIME_W], got[RUNTIME_H * RUNTIME_W];
-	static float			 floats[RUNTIME_H * RUNTIME_W][4];
 	const qvk_rect			 all = {0, 0, RUNTIME_W, RUNTIME_H}, some = {5, 7, 20, 11};
 	const float				 black[4] = {0};
 	vk_memory				 mem;
@@ -532,10 +534,10 @@ static void Runtime (void)
 	for (layer = 0; layer < 2; layer++)
 		for (y = 0; y < RUNTIME_H; y++)
 			for (x = 0; x < RUNTIME_W; x++)
-				rows[layer][y][x] = RuntimePixel (x, y, layer);
+				runtimerows[layer][y][x] = RuntimePixel (x, y, layer);
 
 	wrapped = qvk_image_wrap (image, &d, VK_FORMAT_R8G8B8A8_SRGB, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL);
-	r = qvk_upload (rows, sizeof (rows));
+	r = qvk_upload (runtimerows, sizeof (runtimerows));
 	c = qvk_stream_cmd (QVK_EYES);
 	b.srcStageMask = VK_PIPELINE_STAGE_2_NONE;
 	b.dstStageMask = VK_PIPELINE_STAGE_2_COPY_BIT;
@@ -555,26 +557,26 @@ static void Runtime (void)
 	for (layer = 0; layer < 2; layer++)
 	{
 		int wrong = 0;
-		vk_check (qvk_read (wrapped, 0, layer, all, QVK_FMT_NONE, got), "a wrapped image read");
+		vk_check (qvk_read (wrapped, 0, layer, all, QVK_FMT_NONE, runtimegot), "a wrapped image read");
 		for (y = 0; y < RUNTIME_H; y++)
 			for (x = 0; x < RUNTIME_W; x++)
-				wrong += got[y * RUNTIME_W + x] != RuntimePixel (x, RUNTIME_H - 1 - y, layer);
-		vk_check (!wrong, "a wrapped image: %d pixels aren't in GL's rows (layer %d)", wrong, layer);
+				wrong += runtimegot[y * RUNTIME_W + x] != RuntimePixel (x, RUNTIME_H - 1 - y, layer);
+		vk_check (!wrong, "a wrapped image: %d pixels aren't in GL's runtimerows (layer %d)", wrong, layer);
 		wrong = 0;
-		vk_check (qvk_read (wrapped, 0, layer, some, QVK_RGBA32F, floats), "a part of a wrapped image read");
+		vk_check (qvk_read (wrapped, 0, layer, some, QVK_RGBA32F, runtimefloats), "a part of a wrapped image read");
 		for (y = 0; y < some.h; y++)
 			for (x = 0; x < some.w; x++)
 			{
-				const float *f = floats[y * some.w + x];
+				const float *f = runtimefloats[y * some.w + x];
 				wrong += f[0] != (float) (some.x + x) / 255.f || f[1] != (float) (RUNTIME_H - 1 - some.y - y) / 255.f || f[2] != (float) layer / 255.f || f[3] != 1.f;
 			}
-		vk_check (!wrong, "a part of a wrapped image as floats: %d pixels (layer %d)", wrong, layer);
+		vk_check (!wrong, "a part of a wrapped image as runtimefloats: %d pixels (layer %d)", wrong, layer);
 	}
 	vk_check (vk_image_view (wrapped, NULL, true) != VK_NULL_HANDLE, "a wrapped image's plain view");
 
 	errors = vk_errors;
 	vk_errors_expected = true;
-	qvk_image_write (wrapped, 0, 0, all, rows, 0);
+	qvk_image_write (wrapped, 0, 0, all, runtimerows, 0);
 	qvk_image_clear (wrapped, black);
 	vk_errors_expected = false;
 	vk_check (vk_errors == errors + 2, "a write and a clear into a runtime's image: %u refused", vk_errors - errors);
@@ -589,42 +591,44 @@ static void Runtime (void)
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // A load between two frames: 320 MB of textures and buffers with no frame ending, each written as it is made.
 
+#define LOAD_COUNT 80
+#define LOAD_SIDE  1024
+static qvk_image	loadtextures[LOAD_COUNT];
+static qvk_buffer	loadmeshes[LOAD_COUNT];
+
 static void Load (void)
 {
-	enum { COUNT = 80, SIDE = 1024 };
-	static qvk_image	 textures[COUNT];
-	static qvk_buffer	 meshes[COUNT];
-	const qvk_image_desc d = {.name = "a load's texture", .format = QVK_RGBA8, .width = SIDE, .height = SIDE, .levels = 2};
-	const qvk_rect		 all = {0, 0, SIDE, SIDE}, half = {0, 0, SIDE / 2, SIDE / 2}, one = {SIDE - 1, SIDE - 1, 1, 1};
-	uint32_t			*rows = (uint32_t *) Need (SIDE * SIDE * 4), word;
+	const qvk_image_desc d = {.name = "a load's texture", .format = QVK_RGBA8, .width = LOAD_SIDE, .height = LOAD_SIDE, .levels = 2};
+	const qvk_rect		 all = {0, 0, LOAD_SIDE, LOAD_SIDE}, half = {0, 0, LOAD_SIDE / 2, LOAD_SIDE / 2}, one = {LOAD_SIDE - 1, LOAD_SIDE - 1, 1, 1};
+	uint32_t			*rows = (uint32_t *) Need (LOAD_SIDE * LOAD_SIDE * 4), word;
 	const uint64_t		 before = vk_submitted (), frame = qvk_frame_number ();
 	int					 k, y;
-	for (k = 0; k < COUNT; k++)
+	for (k = 0; k < LOAD_COUNT; k++)
 	{
-		for (y = 0; y < SIDE * SIDE; y++)
+		for (y = 0; y < LOAD_SIDE * LOAD_SIDE; y++)
 			rows[y] = (uint32_t) (y * 2654435761u) + (uint32_t) k;
-		textures[k] = qvk_image_create (&d);
-		qvk_image_write (textures[k], 0, 0, all, rows, 0);
-		qvk_image_write (textures[k], 1, 0, half, rows, 0);
-		meshes[k] = qvk_buffer_create ("a load's mesh", 100000, rows);
+		loadtextures[k] = qvk_image_create (&d);
+		qvk_image_write (loadtextures[k], 0, 0, all, rows, 0);
+		qvk_image_write (loadtextures[k], 1, 0, half, rows, 0);
+		loadmeshes[k] = qvk_buffer_create ("a load's mesh", 100000, rows);
 	}
-	vk_check (vk_submitted () > before + 3, "a load of %d MB was submitted %d times", COUNT * 5, (int) (vk_submitted () - before));
+	vk_check (vk_submitted () > before + 3, "a load of %d MB was submitted %d times", LOAD_COUNT * 5, (int) (vk_submitted () - before));
 	vk_check (qvk_frame_number () == frame, "a load ended a frame");
-	for (k = 0; k < COUNT; k++)
+	for (k = 0; k < LOAD_COUNT; k++)
 	{
-		vk_check (qvk_read (textures[k], 0, 0, one, QVK_FMT_NONE, &word) && word == (uint32_t) ((SIDE * SIDE - 1) * 2654435761u) + (uint32_t) k, "a load's texture %d: %08x", k,
+		vk_check (qvk_read (loadtextures[k], 0, 0, one, QVK_FMT_NONE, &word) && word == (uint32_t) ((LOAD_SIDE * LOAD_SIDE - 1) * 2654435761u) + (uint32_t) k, "a load's texture %d: %08x", k,
 				  word);
-		vk_check (qvk_read_buffer ((qvk_range) {meshes[k], 99996, 4}, &word) && word == 24999u * 2654435761u + (uint32_t) k, "a load's mesh %d: %08x", k, word);
+		vk_check (qvk_read_buffer ((qvk_range) {loadmeshes[k], 99996, 4}, &word) && word == 24999u * 2654435761u + (uint32_t) k, "a load's mesh %d: %08x", k, word);
 	}
 	qvk_frame_end ();
 	// Between two frames, and one that is made and gone at once.
 	rows[0] = 0x12345678;
-	qvk_buffer_write (meshes[0], 8, rows, 4);
-	vk_check (qvk_read_buffer ((qvk_range) {meshes[0], 8, 4}, &word) && word == 0x12345678, "a write right after a frame's end: %08x", word);
-	for (k = 0; k < COUNT; k++)
+	qvk_buffer_write (loadmeshes[0], 8, rows, 4);
+	vk_check (qvk_read_buffer ((qvk_range) {loadmeshes[0], 8, 4}, &word) && word == 0x12345678, "a write right after a frame's end: %08x", word);
+	for (k = 0; k < LOAD_COUNT; k++)
 	{
-		qvk_image_destroy (&textures[k]);
-		qvk_buffer_destroy (&meshes[k]);
+		qvk_image_destroy (&loadtextures[k]);
+		qvk_buffer_destroy (&loadmeshes[k]);
 	}
 	free (rows);
 	Settle ();

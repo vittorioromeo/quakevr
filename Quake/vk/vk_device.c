@@ -600,8 +600,10 @@ static void AddHooked (const char **names, uint32_t *count, uint32_t max, bool d
 			}
 }
 
+static const char layername[] = "VK_LAYER_KHRONOS_validation";
+
 #ifndef __ANDROID__ // (there: LayerByHand)
-static const char *const layers[1] = {"VK_LAYER_KHRONOS_validation"};
+static const char *const layers[1] = {layername};
 
 static bool HasLayer (const char *name)
 {
@@ -618,16 +620,16 @@ static bool HasLayer (const char *name)
 }
 #endif
 
-static const char layername[] = "VK_LAYER_KHRONOS_validation";
+// (static: the layer reads its settings after vkCreateInstance too)
+static const VkBool32		   on = VK_TRUE;
+static const VkLayerSettingEXT layersettings[] = {
+	{layername, "validate_sync", VK_LAYER_SETTING_TYPE_BOOL32_EXT, 1, &on},
+	{layername, "syncval_shader_accesses_heuristic", VK_LAYER_SETTING_TYPE_BOOL32_EXT, 1, &on}, // or no race between two shaders is ever seen
+};
+static const VkLayerSettingsCreateInfoEXT layersettingsinfo = {VK_STRUCTURE_TYPE_LAYER_SETTINGS_CREATE_INFO_EXT, NULL, countof (layersettings), layersettings};
 
 static const char *MakeInstance (const qvk_init_desc *d)
 {
-	static const VkBool32 on = VK_TRUE; // (the layer reads the settings after vkCreateInstance too)
-	static const VkLayerSettingEXT settings[] = {
-		{layername, "validate_sync", VK_LAYER_SETTING_TYPE_BOOL32_EXT, 1, &on},
-		{layername, "syncval_shader_accesses_heuristic", VK_LAYER_SETTING_TYPE_BOOL32_EXT, 1, &on}, // or no race between two shaders is ever seen
-	};
-	static const VkLayerSettingsCreateInfoEXT settingsinfo = {VK_STRUCTURE_TYPE_LAYER_SETTINGS_CREATE_INFO_EXT, NULL, countof (settings), settings};
 	const VkDebugUtilsMessengerCreateInfoEXT  minfo = {
 		 .sType = VK_STRUCTURE_TYPE_DEBUG_UTILS_MESSENGER_CREATE_INFO_EXT,
 		 .messageSeverity = VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT | VK_DEBUG_UTILS_MESSAGE_SEVERITY_WARNING_BIT_EXT,
@@ -685,7 +687,7 @@ static const char *MakeInstance (const qvk_init_desc *d)
 	ci.enabledExtensionCount = count;
 	ci.ppEnabledExtensionNames = names;
 	if (layer)
-		ci.pNext = &settingsinfo;
+		ci.pNext = &layersettingsinfo;
 #ifdef __ANDROID__
 	if (layer)
 	{
@@ -1078,7 +1080,6 @@ static void Close (void)
 		free (messages[i].text);
 	memset (messages, 0, sizeof (messages));
 	nummessages = numaparts = 0;
-	errors_ = apart = 0;
 	vk_validating = vk_named = false;
 	SDL_DestroyMutex (queuelock);
 	SDL_DestroyMutex (messagelock);
@@ -1098,6 +1099,7 @@ bool qvk_init (const qvk_init_desc *d)
 #endif
 	api = vk_on11 ? VK_API_VERSION_1_1 : VK_API_VERSION_1_3;
 	vk_lost = false;
+	errors_ = apart = 0; // (kept after a close: a self-test's verdict counts what came then)
 	queuelock = SDL_CreateMutex ();
 	messagelock = SDL_CreateMutex ();
 	if (!OpenLoader ((SDL_Window *) d->window))
