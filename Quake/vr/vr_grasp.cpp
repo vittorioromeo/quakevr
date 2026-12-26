@@ -1315,10 +1315,21 @@ mem::Cache<GripCache> gripCache{"grasp meshes and solutions", mem::Never};
 bool buildShape(const qmodel_t* model, int frame, Shape& out)
 {
     out.tris.clear();
-    out.space = za::makeUnique<Shape::Space>();
+    out.space                   = za::makeUnique<Shape::Space>();
+    constexpr za::SizeT maxTris = 65535;
     if (model->type == mod_brush)
     {
+        za::SizeT count = 0;
         for (int i = 0; i < model->nummodelsurfaces; i++)
+        {
+            const int edges = model->surfaces[model->firstmodelsurface + i].numedges;
+            if (edges > 2)
+            {
+                count += static_cast<za::SizeT>(edges - 2);
+            }
+        }
+        out.tris.reserve(za::min(count, maxTris));
+        for (int i = 0; i < model->nummodelsurfaces && out.tris.size() < maxTris; i++)
         {
             const msurface_t& surf   = model->surfaces[model->firstmodelsurface + i];
             const auto        vertex = [&](int k)
@@ -1327,7 +1338,7 @@ bool buildShape(const qmodel_t* model, int frame, Shape& out)
                 const mvertex_t& v  = model->vertexes[ed >= 0 ? model->edges[ed].v[0] : model->edges[-ed].v[1]];
                 return vec(v.position);
             };
-            for (int k = 2; k < surf.numedges; k++)
+            for (int k = 2; k < surf.numedges && out.tris.size() < maxTris; k++)
             {
                 out.tris.pushBack({{vertex(0), vertex(k - 1), vertex(k)}});
             }
@@ -1346,7 +1357,9 @@ bool buildShape(const qmodel_t* model, int frame, Shape& out)
         const auto* mesh    = reinterpret_cast<const aliasmesh_t*>(base + hdr->meshdesc);
         const auto* indexes = reinterpret_cast<const unsigned short*>(base + hdr->indexes);
         mdldequant::prepare(model); // the vertices as drawn (dequantised), not the stored bytes
-        for (int i = 0; i + 2 < hdr->numindexes; i += 3)
+        const int count = za::min(hdr->numindexes / 3, static_cast<int>(maxTris));
+        out.tris.reserve(static_cast<za::SizeT>(count));
+        for (int i = 0; i < count * 3; i += 3)
         {
             Triangle t{};
             for (int k = 0; k < 3; k++)
@@ -1363,10 +1376,7 @@ bool buildShape(const qmodel_t* model, int frame, Shape& out)
             m[3][k] = hdr->scale_origin[k];
         }
     }
-    if (out.tris.size() >= 65535)
-    {
-        out.tris.resize(65535);
-    }
+    out.space->tris.reserve(out.tris.size());
     for (const Triangle& t : out.tris)
     {
         Shape::Space::Tri r{};

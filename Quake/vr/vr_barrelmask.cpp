@@ -155,6 +155,9 @@ constexpr char sextets[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz
     g.hdr             = hdr;
     const auto* base  = reinterpret_cast<const byte*>(hdr);
     const auto* poses = reinterpret_cast<const trivertx_t*>(base + hdr->vertexes);
+    g.rest.reserve(static_cast<za::SizeT>(hdr->numverts));
+    g.tris.reserve(static_cast<za::SizeT>(hdr->numindexes / 3));
+    g.centre.reserve(static_cast<za::SizeT>(hdr->numindexes / 3));
     for (int v = 0; v < hdr->numverts; v++)
     {
         g.rest.pushBack(glm::vec3{poses[v].v[0] * hdr->scale[0] + hdr->scale_origin[0],
