@@ -335,9 +335,11 @@ static void Scene (walk_t *w, const char *name)
 		return;
 	last = w->passes == w->total;
 	{
+		const float	   black[4] = {0.f, 0.f, 0.f, 0.f}; // (through a gate: what lies open at its sill, less than a pixel, is dark)
+		const float   *clear = v->kind == R_VIEW_PORTAL ? black : r_clearvalue;
 		const qvk_load load = first ? QVK_CLEAR : QVK_LOAD;
 		qvk_pass	   p = {.name = name,
-							.color = {{.image = v->scene, .load = load, .clear = {r_clearvalue[0], r_clearvalue[1], r_clearvalue[2], r_clearvalue[3]}}},
+							.color = {{.image = v->scene, .load = load, .clear = {clear[0], clear[1], clear[2], clear[3]}}},
 							.depth = {.image = v->zbuffer, .load = load}, // reversed: 0 is far
 							.depth_readonly = w->depthread,
 							.views = (uint8_t) v->eyes, .area = v->area, .rate = v->rate, .sample_shading = SampleShading (v)};

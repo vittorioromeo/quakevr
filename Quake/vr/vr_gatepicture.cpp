@@ -64,6 +64,8 @@
 #include "Zancle/String/String.hpp"
 #include "Zancle/Vocabulary/UniquePtr.hpp"
 
+extern "C" bool vk_pipelines_patient(bool on); // vk/vk_core.h, which needs Vulkan's headers
+
 namespace qvr::gatepicture
 {
 namespace
@@ -469,8 +471,9 @@ void forEachMapEntity(const qmodel_t* world, F&& f)
     return true;
 }
 
-// The five views (ahead, left, right, up, down) brought into `target`, each before the next is drawn over it.
-void drawPicture(qvk_image target, refdef_t& view, const glm::vec3& eye, float yaw)
+// The five views (ahead, left, right, up, down) brought into `target`, each before the next is drawn over it. False:
+// one wasn't drawn.
+[[nodiscard]] bool drawPicture(qvk_image target, refdef_t& view, const glm::vec3& eye, float yaw)
 {
     constexpr float turns[5][2] = {{0.f, 0.f}, {0.f, 90.f}, {0.f, -90.f}, {-90.f, 0.f}, {90.f, 0.f}}; // pitch, yaw
     vec3_t          front[3], ahead{0.f, yaw, 0.f};
@@ -480,7 +483,11 @@ void drawPicture(qvk_image target, refdef_t& view, const glm::vec3& eye, float y
     {
         const glm::vec3         angles{turn[0], yaw + turn[1], 0.f};
         const stereo::StillView still = stereo::renderStill(view, eye, angles);
-        vec3_t                  a{angles.x, angles.y, angles.z}, axis[3];
+        if (!still.colour || !still.depth)
+        {
+            return false;
+        }
+        vec3_t a{angles.x, angles.y, angles.z}, axis[3];
         AngleVectors(a, axis[0], axis[1], axis[2]);
         const float            w[3] = {static_cast<float>(pictureSize), still.nearPlane, still.farPlane};
         qvk_block_gate_picture b{};
@@ -506,6 +513,7 @@ void drawPicture(qvk_image target, refdef_t& view, const glm::vec3& eye, float y
         }
         first = false;
     }
+    return true;
 }
 
 void takePicture(clientseat_t& net, refdef_t& view)
@@ -546,9 +554,12 @@ void takePicture(clientseat_t& net, refdef_t& view)
         }
     }
 
+    // (kept for good: nothing may be left out of it because its pipeline isn't made yet)
+    const bool patient = vk_pipelines_patient(true);
     stereo::beginStills(view, faceSize);
-    drawPicture(target, view, eye, st.takeSpot.yaw);
+    const bool whole = drawPicture(target, view, eye, st.takeSpot.yaw);
     stereo::endStills(view);
+    vk_pipelines_patient(patient);
     for (int i = 0; i < MAX_DLIGHTS; i++)
     {
         net.dlights[i].radius = radii[i];
@@ -557,7 +568,8 @@ void takePicture(clientseat_t& net, refdef_t& view)
     ZA_MEMCPY(net.visedicts, drawn.data(), drawn.size() * sizeof(entity_t*));
     net.numvisedicts = static_cast<int>(drawn.size());
 
-    st.packTicket = qvk_read_later(qvk_stream_cmd(QVK_VIEWS), target, 0, 0, {0, 0, pictureSize, pictureSize}, QVK_RGBA16F);
+    st.packTicket = whole ? qvk_read_later(qvk_stream_cmd(QVK_VIEWS), target, 0, 0, {0, 0, pictureSize, pictureSize}, QVK_RGBA16F)
+                          : 0;
     qvk_image_destroy(&target); // (freed once the GPU is done with it)
     if (!st.packTicket)
     {

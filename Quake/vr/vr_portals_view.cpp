@@ -51,6 +51,7 @@
 #include "vr_protocol.hpp"
 #include "vr_stereo.hpp"
 #include "vr_testkit.hpp"
+#include "vr_tonemap.hpp"
 #include "vr_view.hpp"
 #include "vr_geom.hpp"
 #include "vr_portals_scene.hpp"
@@ -96,9 +97,10 @@ namespace detail
 struct Camera
 {
     glm::vec3  origin{0.f}, forward{1.f, 0.f, 0.f};
-    glm::mat4  clip{1.f};  // world to clip space, whose -1..1 is `area`
-    glm::ivec4 area{0};    // x, y, width, height
-    float      margin = 0; // pixels round a gate's box (its faces' waver, the filter)
+    glm::mat4  clip{1.f};               // world to clip space, whose -1..1 is `area`
+    glm::ivec4 area{0};                 // x, y, width, height
+    float      margin = 0;              // pixels round a gate's box (its faces' waver, the filter)
+    glm::vec4  cut{1.f, 1.f, 0.f, 0.f}; // `area` in the image of the root's view (cutOfEye)
 };
 
 // A gate that a camera shows, or both eyes' cameras: its box in each one's image (x, y, its far corner).
@@ -139,6 +141,7 @@ struct Record
     bool       window = false;     // (not the eyes')
     glm::vec3  origin{0.f}, angles{0.f};
     glm::ivec4 area{0};
+    glm::vec4  cut{1.f, 1.f, 0.f, 0.f};
     int        side = -1, parent = -1, root = -1, layer = 0; // through which gate, for which view, its layer there
     int        scale = 1;                                    // its pixels are this many of the root's a side
     int        shown = 0;                                    // the gates it shows, in their layers' order
@@ -361,30 +364,49 @@ void marksRound(const r_view_t* of);
 namespace
 {
 
-// A gate's box in a camera's image, with its margin (its corners; all of the image if one is behind the camera or near
-// it). False: it isn't in it.
+// A gate's box in a camera's image, with its margin (its corners before the camera, and where its edges pass from there
+// to behind it). False: it isn't in it.
 [[nodiscard]] bool boxInImage(const Camera& cam, const Side& sd, glm::vec4& box)
 {
-    const glm::vec4 all{cam.area.x, cam.area.y, cam.area.x + cam.area.z, cam.area.y + cam.area.w};
-    glm::vec2       lo{1e9f}, hi{-1e9f};
+    constexpr float         front = 0.05f; // (nearer than the near plane)
+    const glm::vec4         all{cam.area.x, cam.area.y, cam.area.x + cam.area.z, cam.area.y + cam.area.w};
+    glm::vec2               lo{1e9f}, hi{-1e9f};
+    za::Array<glm::vec4, 8> at{};
+    const auto              add = [&](const glm::vec4& p)
+    {
+        lo = glm::min(lo, glm::vec2{p} / p.w);
+        hi = glm::max(hi, glm::vec2{p} / p.w);
+    };
     for (int c = 0; c < 8; c++)
     {
         const glm::vec3 corner{(c & 1) ? sd.maxs.x : sd.mins.x,
                                (c & 2) ? sd.maxs.y : sd.mins.y,
                                (c & 4) ? sd.maxs.z : sd.mins.z};
-        const glm::vec4 p = cam.clip * glm::vec4{corner, 1.f};
-        if (p.w < 2.f)
+        at[c] = cam.clip * glm::vec4{corner, 1.f};
+        if (at[c].w >= front)
         {
-            box = all;
-            return true;
+            add(at[c]);
         }
-        lo = glm::min(lo, glm::vec2{p} / p.w);
-        hi = glm::max(hi, glm::vec2{p} / p.w);
+    }
+    for (int c = 0; c < 8; c++)
+    {
+        for (const int axis : {1, 2, 4})
+        {
+            const glm::vec4 &p = at[c], &q = at[c | axis];
+            if (!(c & axis) && (p.w >= front) != (q.w >= front))
+            {
+                glm::vec4 cut = glm::mix(p, q, (front - p.w) / (q.w - p.w));
+                cut.w         = front;
+                add(cut);
+            }
+        }
     }
     if (hi.x < -1.f || hi.y < -1.f || lo.x > 1.f || lo.y > 1.f)
     {
-        return false;
+        return false; // (all of it behind the camera too: hi stays under lo)
     }
+    lo = glm::max(lo, glm::vec2{-1.f});
+    hi = glm::min(hi, glm::vec2{1.f});
     const glm::vec2 corner{cam.area.x, cam.area.y},
         half{0.5f * static_cast<float>(cam.area.z), 0.5f * static_cast<float>(cam.area.w)};
     lo  = corner + (lo + 1.f) * half - cam.margin;
@@ -493,6 +515,7 @@ int rank(const Camera* cams, int eyes, int through, int depth, za::Array<ViewCan
     const glm::vec2 size{out.area.z, out.area.w}, whole{cam.area.z, cam.area.w};
     const glm::vec2 k = whole * cut / size;
     const glm::vec2 b = (2.f * glm::vec2{cam.area.x, cam.area.y} + whole) * cut / size - 2.f * glm::vec2{x0, y0} / size - 1.f;
+    out.cut = glm::vec4{k * glm::vec2{cam.cut}, k * glm::vec2{cam.cut.z, cam.cut.w} + b};
     for (int c = 0; c < 4; c++)
     {
         const float w = out.clip[c].w;
@@ -560,7 +583,8 @@ struct Making
     qvk_format                    format = QVK_RGBA16F;
     r_view_t*                     out    = nullptr;
     int                           count = 0, max = 0;
-    int                           root = 0, nested = 0;
+    int                           root = 0;
+    za::Array<int, 2>             nested{}; // views within views, of each eye (vr_portals_recursion_max is an eye's)
     za::Array<int, kMaxDepth + 1> layers{};
 };
 
@@ -588,11 +612,12 @@ void addViews(Making& m, const Camera* cams, int eyes, int by)
     }
     const int nestedMost = za::clamp(static_cast<int>(vr_portals_recursion_max.value), 0, 64);
     const int total = scaleAt(depth + 1, m.of.height), step = total / scale;
+    int&      nested = m.nested[round.records[by].eye & 1]; // (a view within a view has one eye)
     for (int i = 0; i < count; i++)
     {
         const ViewCandidate& c     = seen[i];
         const int            views = (c.seen[0] ? 1 : 0) + (c.seen[1] ? 1 : 0);
-        if ((depth > 0 && m.nested >= nestedMost) || m.count + views > m.max || round.count + views > mostRecords)
+        if ((depth > 0 && nested >= nestedMost) || m.count + views > m.max || round.count + views > mostRecords)
         {
             break;
         }
@@ -615,7 +640,7 @@ void addViews(Making& m, const Camera* cams, int eyes, int by)
                                        (m.image + total - 1) / total);
             r_view_t     v{};
             v.kind    = R_VIEW_PORTAL;
-            v.eye     = eyes == 2 ? e : m.of.eye;
+            v.eye     = eyes == 2 ? e : round.records[by].eye;
             v.seat    = m.of.seat;
             v.depth   = depth + 1;
             v.eyes    = 1;
@@ -643,6 +668,7 @@ void addViews(Making& m, const Camera* cams, int eyes, int by)
             r.origin     = cam.origin;
             r.angles     = anglesOf(v);
             r.area       = cam.area;
+            r.cut        = cam.cut;
             r.side       = c.side;
             r.parent     = by;
             r.root       = m.root;
@@ -652,7 +678,7 @@ void addViews(Making& m, const Camera* cams, int eyes, int by)
             m.out[m.count++] = v;
         }
         m.max += views;
-        m.nested += depth > 0 ? 1 : 0;
+        nested += depth > 0 ? 1 : 0;
     }
 }
 
@@ -672,16 +698,15 @@ void addViews(Making& m, const Camera* cams, int eyes, int by)
 // the first's, and a pass of both adds half of the layers for the second).
 [[nodiscard]] qvk_tex picturesFor(const Record& r, const r_view_t& v)
 {
-    const Pictures&   p      = picturesOf(r);
-    const qvk_image   image  = p.arrays[r.depth];
-    const qvk_sampler filter = r.step > 1 ? QVK_NEAREST : QVK_LINEAR;
+    const Pictures& p     = picturesOf(r);
+    const qvk_image image = p.arrays[r.depth];
     if (r.depth == 0 && !r.window && v.eyes == 1 && r.eye == 1)
     {
         qvk_view_of second{};
         second.layer = p.layers[0].size;
-        return qvk_sample_part(image, filter, &second); // (to its last layer: named one alone it would be no array)
+        return qvk_sample_part(image, QVK_LINEAR, &second); // (to its last layer: named one alone it would be no array)
     }
-    return qvk_sample(image, filter);
+    return qvk_sample(image, QVK_LINEAR);
 }
 
 void takeShot(const Record& r);
@@ -705,12 +730,6 @@ void copyPending()
 #ifndef QVR_RELEASE
     checkMarks(r);
 #endif
-}
-
-// Of a view that is drawn straight into a headset's image: the picture is light still, toned with the eye's own pixels.
-[[nodiscard]] qvk_format directFormat()
-{
-    return qvk_device()->tiler ? QVK_RG11B10F : QVK_RGBA16F;
 }
 
 void freePictures(Pictures& p)
@@ -771,6 +790,12 @@ bool viewing()
 int viewDepth()
 {
     return drawnDepth();
+}
+
+glm::vec4 cutOfEye()
+{
+    const Record* r = currentRecord();
+    return r ? r->cut : glm::vec4{1.f, 1.f, 0.f, 0.f};
 }
 
 glm::vec3 cameraOrigin()
@@ -1066,7 +1091,7 @@ extern "C" int VR_PortalViews(const r_view_t* of, r_view_t* out, int max)
     // As large as the image that shows them, so that their size stays while a part of it is drawn (dynamic resolution,
     // a seat's tile); a headset's image is larger than anything drawn into it.
     m.image  = of->direct ? glm::ivec2{of->width, of->height} : glm::ivec2{image.width, image.height};
-    m.format = of->direct ? directFormat() : image.format;
+    m.format = of->direct ? (qvk_device()->tiler ? QVK_RG11B10F : QVK_RGBA16F) : image.format;
     m.out    = out;
     m.max    = max;
     m.root   = root;
@@ -1339,9 +1364,10 @@ void checkMarks(const Record& r)
                          static_cast<float>(r.area.y) + 0.5f * static_cast<float>(height)};
     marks.tally.check(glm::distance(pixel, mine) < 0.1f,
                       marksName,
-                      va("%d deep through side %d: the first camera sees it at %.2f %.2f, drawn at %.2f %.2f",
+                      va("%d deep through side %d, eye %d: the first camera sees it at %.2f %.2f, drawn at %.2f %.2f",
                          r.depth,
                          r.side,
+                         r.eye,
                          pixel.x,
                          pixel.y,
                          mine.x,

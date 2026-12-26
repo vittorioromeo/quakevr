@@ -97,6 +97,8 @@ unsigned VR_DescribeCallers (char *out, int outSize, int skip, int depth)
 	return 0;
 }
 
+int VR_HeadsetUp (void) { return 0; } // (vr_main.cpp's)
+
 int Q_atoi (const char *str) { return atoi (str); }
 
 // No console: the self-tests call what the commands call.
@@ -127,6 +129,14 @@ void Con_SafePrintf (const char *fmt, ...)
 }
 
 void Con_Printf (const char *fmt, ...)
+{
+	va_list args;
+	va_start (args, fmt);
+	Print (fmt, args);
+	va_end (args);
+}
+
+void Con_DPrintf (const char *fmt, ...)
 {
 	va_list args;
 	va_start (args, fmt);
@@ -262,6 +272,23 @@ SDL_bool SDL_Vulkan_GetInstanceExtensions (SDL_Window *window, unsigned int *cou
 	return SDL_FALSE;
 }
 void		SDL_Vulkan_UnloadLibrary (void) {}
+SDL_bool	SDL_Vulkan_CreateSurface (SDL_Window *window, VkInstance instance, VkSurfaceKHR *surface)
+{
+	(void) window, (void) instance, (void) surface;
+	return SDL_FALSE;
+}
+void SDL_Vulkan_GetDrawableSize (SDL_Window *window, int *w, int *h) { (void) window, (void) w, (void) h; }
+int	 SDL_InitSubSystem (Uint32 flags) { return flags ? -1 : -1; }
+SDL_Window *SDL_CreateWindow (const char *title, int x, int y, int w, int h, Uint32 flags)
+{
+	(void) title, (void) x, (void) y, (void) w, (void) h, (void) flags;
+	return NULL;
+}
+void SDL_SetWindowSize (SDL_Window *window, int w, int h) { (void) window, (void) w, (void) h; }
+void SDL_PumpEvents (void) {}
+void SDL_MinimizeWindow (SDL_Window *window) { (void) window; }
+void SDL_RestoreWindow (SDL_Window *window) { (void) window; }
+Uint32 SDL_GetWindowFlags (SDL_Window *window) { return window ? 0 : 0; }
 const char *SDL_GetError (void) { return "no SDL here"; }
 
 #ifdef QVR_REPLAY

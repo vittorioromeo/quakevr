@@ -53,6 +53,7 @@
 #pragma once
 
 #include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
 #include <glm/mat3x3.hpp>
 #include "Zancle/Container/Vector.hpp"
 
@@ -133,6 +134,9 @@ int viewCount(int depth = 0);
 // (grass and moss streaming, shafts, webs, flies), which a gate's view, drawn before its camera's own, must not move to
 // the gate's destination (ROUND26 "seatviews").
 [[nodiscard]] glm::vec3 cameraOrigin();
+// The part of the eye's image that the view drawn is: a point of the eye's clip space times x, y plus z, w lies there
+// in the view's (the lenses' hidden area).
+[[nodiscard]] glm::vec4 cutOfEye();
 
 // The views' images: those that no view used for some seconds go (R_TrimTargets), and all of them (the headset is off).
 void trimTargets();

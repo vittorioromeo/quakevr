@@ -1420,7 +1420,7 @@ StillView renderStill(refdef_t& view, const glm::vec3& origin, const glm::vec3& 
     view.fov_x = view.fov_y = 90.f;
     view.scale              = 1;
     R_RenderView();
-    return {framebufs.composite.color_tex, framebufs.composite.depth_stencil_tex, stillNear, gl_farclip.value};
+    return {0, 0, stillNear, gl_farclip.value}; // (OpenGL's names were no pictures of qvk's: E2 gives them)
 }
 
 void endStills(refdef_t& view)
@@ -2266,7 +2266,7 @@ extern "C" int VR_RenderView()
             stereo::eyeshot(eye, stereo::targetFbo, framebufs.composite.fbo, shownWidth, shownHeight, eyeX, eyeY);
         }
         tonemap::glProbe(eye, 1, 0, framebufs.composite.fbo, stereo::targetFbo, drawnWidth, drawnHeight, shownWidth, shownHeight);
-        eyecheck::lookAt(eye, stereo::targetFbo, eyeX, eyeY, shownWidth, shownHeight); // (the Quest: is there a picture?)
+        eyecheck::lookAt(eye, qvk_image{} /* E2: the eye's image, its layer */, 0, eyeX, eyeY, shownWidth, shownHeight); // (the Quest: is there a picture?)
         VR_EyeCheckPass("the eye's UI");
 
         // The UI over the eye's final image, at its full size: after the post-processing, it is not warped or blurred

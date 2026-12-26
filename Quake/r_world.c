@@ -55,24 +55,7 @@ extern cvar_t gl_fullbrights, r_oldskyleaf, r_showtris; //johnfitz
 extern cvar_t gl_zfix; // QuakeSpasm z-fighting fix
 extern cvar_t r_oit;
 
-extern gltexture_t *lightmap_texture;
-extern gltexture_t *lux_texture; // QVR: r_brush.c
-
-extern GLuint gl_bmodel_vbo;
-extern size_t gl_bmodel_vbo_size;
-extern GLuint gl_bmodel_ibo;
-extern size_t gl_bmodel_ibo_size;
-extern GLuint gl_bmodel_indirect_buffer;
-extern size_t gl_bmodel_indirect_buffer_size;
-extern GLuint gl_bmodel_surf_buffer;
-extern GLuint gl_bmodel_marksurf_buffer;
-extern GLuint gl_bmodel_marksurf_buffer_size;
-// QVR BEGIN: the bound path's world textures in arrays (r_brush.c)
-extern GLuint gl_bmodel_vertcmd_buffer; // QVR: the bound path's world textures in arrays (r_brush.c)
-extern int *gl_bmodel_cmdcap, gl_bmodel_numcmds; // QVR
-extern bmodel_draw_indirect_t *gl_bmodel_cmds; // QVR: r_brush.c (qfov3)
-extern int gl_bmodel_cmds_count, gl_bmodel_buildserial;
-// QVR END
+// QVR: r_brush.c's globals are declared in vr/vr_brush_draw.h
 
 typedef struct gpumark_frame_s {
 	vec4_t		frustum[4];
@@ -210,7 +193,7 @@ static void R_DispatchMarkSurfaces (const byte* vis, const gpumark_frame_t *fram
 	if (GL_WorldUnlitForms ()) // QVR: the ES profile's clear (QVR_LITSPLIT; the PC's with vr_gl_pc_forms 4): the whole buffer bound, the world's lit commands cleared too (C4v)
 	{
 		int litcount = r_world_litsplit >= 0 || r_litreuse.marksplit ? gl_bmodel_litcmd_count : 0;
-		GL_BindBufferRange (GL_SHADER_STORAGE_BUFFER, 1, gl_bmodel_indirect_buffer, 0, gl_bmodel_indirect_buffer_size);
+		GL_BindBufferRange (GL_SHADER_STORAGE_BUFFER, 1, gl_bmodel_indirect_buffer.id, 0, gl_bmodel_indirect_buffer_size);
 		GL_Uniform1iFunc (0, R_CulledCommands ());
 		GL_Uniform1iFunc (1, q_max (gl_bmodel_litcmd_first, 0));
 		GL_Uniform1iFunc (2, litcount);
@@ -218,7 +201,7 @@ static void R_DispatchMarkSurfaces (const byte* vis, const gpumark_frame_t *fram
 	}
 	else
 	{
-		GL_BindBufferRange (GL_SHADER_STORAGE_BUFFER, 1, gl_bmodel_indirect_buffer, 0, cl.worldmodel->texofs[TEXTYPE_COUNT] * sizeof(bmodel_draw_indirect_t));
+		GL_BindBufferRange (GL_SHADER_STORAGE_BUFFER, 1, gl_bmodel_indirect_buffer.id, 0, cl.worldmodel->texofs[TEXTYPE_COUNT] * sizeof(bmodel_draw_indirect_t));
 		GL_DispatchComputeFunc ((cl.worldmodel->texofs[TEXTYPE_COUNT] + 63) / 64, 1, 1);
 	}
 	// QVR END
@@ -226,7 +209,7 @@ static void R_DispatchMarkSurfaces (const byte* vis, const gpumark_frame_t *fram
 	GL_EndGroup (); // QVR
 
 	GL_UseProgram (glprogs.cull_mark);
-	GL_BindBufferRange (GL_SHADER_STORAGE_BUFFER, 2, gl_bmodel_ibo, 0, gl_bmodel_ibo_size);
+	GL_BindBufferRange (GL_SHADER_STORAGE_BUFFER, 2, gl_bmodel_ibo.id, 0, gl_bmodel_ibo_size); // QVR: .id
 	GL_Upload (GL_SHADER_STORAGE_BUFFER, vis, vissize, &buf, &ofs);
 // QVR BEGIN: profile (the Tracy plot: the leaves this view's PVS holds)
 #ifdef QVR_TRACY
@@ -235,11 +218,12 @@ static void R_DispatchMarkSurfaces (const byte* vis, const gpumark_frame_t *fram
 #endif
 // QVR END
 	GL_BindBufferRange (GL_SHADER_STORAGE_BUFFER, 3, buf, (GLintptr)ofs, vissize);
-	GL_BindBufferRange (GL_SHADER_STORAGE_BUFFER, 4, gl_bmodel_marksurf_buffer, 0, gl_bmodel_marksurf_buffer_size);
-	GL_BindBufferRange (GL_SHADER_STORAGE_BUFFER, 5, gl_bmodel_surf_buffer, 0, cl.worldmodel->numsurfaces * sizeof(bmodel_gpu_surf_t));
-	// QVR: was &frame, sizeof(frame): a pointer here (R_DispatchMarkSurfaces)
+	// QVR BEGIN: .id; frame was &frame, sizeof(frame): a pointer here (R_DispatchMarkSurfaces)
+	GL_BindBufferRange (GL_SHADER_STORAGE_BUFFER, 4, gl_bmodel_marksurf_buffer.id, 0, gl_bmodel_marksurf_buffer_size);
+	GL_BindBufferRange (GL_SHADER_STORAGE_BUFFER, 5, gl_bmodel_surf_buffer.id, 0, cl.worldmodel->numsurfaces * sizeof(bmodel_gpu_surf_t));
 	GL_Upload (GL_UNIFORM_BUFFER, frame, sizeof(*frame), &buf, &ofs);
 	GL_BindBufferRange (GL_UNIFORM_BUFFER, 1, buf, (GLintptr)ofs, sizeof(*frame));
+	// QVR END
 
 	GL_BeginGroup ("cs: cull and mark world surfaces"); // QVR: (vr_gl_markers)
 	GL_DispatchComputeFunc ((nummark + 63) / 64, 1, 1);
@@ -247,10 +231,11 @@ static void R_DispatchMarkSurfaces (const byte* vis, const gpumark_frame_t *fram
 	// QVR BEGIN: vr_gl_probe (Debug > Profiling and Memory)
 	GL_EndGroup (); // QVR
 
-	VR_GLProbeBuffer ("world indirect commands", gl_bmodel_indirect_buffer, 0, // QVR: vr_gl_probe (Debug > Profiling and Memory)
+	VR_GLProbeBuffer ("world indirect commands", gl_bmodel_indirect_buffer.id, 0, // QVR: vr_gl_probe (Debug > Profiling and Memory)
 		q_min ((size_t)cl.worldmodel->texofs[TEXTYPE_COUNT], (size_t)64) * sizeof(bmodel_draw_indirect_t));
-	VR_GLProbeBuffer ("world indices", gl_bmodel_ibo, 0, q_min (gl_bmodel_ibo_size, (size_t)262144));
-	VR_GLProbeBuffer ("world vertices", gl_bmodel_vbo, 0, q_min (gl_bmodel_vbo_size, (size_t)4096));
+	// QVR BEGIN
+	VR_GLProbeBuffer ("world indices", gl_bmodel_ibo.id, 0, q_min (gl_bmodel_ibo_size, (size_t)262144));
+	VR_GLProbeBuffer ("world vertices", gl_bmodel_vbo.id, 0, q_min (gl_bmodel_vbo_size, (size_t)4096));
 	// QVR END
 
 	GL_EndGroup ();
@@ -624,7 +609,7 @@ static void R_FlushBModelCalls (void)
 	if (twin) // QVR: (its own bindings; the gather's are made after)
 		merging = R_MergeBModelCallsArrays (depthonly, true);
 	GL_UseProgram (glprogs.gather_indirect);
-	GL_BindBufferRange (GL_SHADER_STORAGE_BUFFER, 5, gl_bmodel_indirect_buffer, 0, gl_bmodel_indirect_buffer_size);
+	GL_BindBufferRange (GL_SHADER_STORAGE_BUFFER, 5, gl_bmodel_indirect_buffer.id, 0, gl_bmodel_indirect_buffer_size); // QVR: .id
 	GL_BindBufferRange (GL_SHADER_STORAGE_BUFFER, 6, cmdbuf, dstcmdofs, sizeof (bmodel_draw_indirect_t) * num_bmodel_calls);
 	GL_Upload (GL_SHADER_STORAGE_BUFFER, bmodel_call_remap, sizeof (bmodel_call_remap[0]) * num_bmodel_calls, &buf, &ofs);
 	GL_BindBufferRange  (GL_SHADER_STORAGE_BUFFER, 7, buf, (GLintptr)ofs, sizeof (bmodel_call_remap[0]) * num_bmodel_calls);
@@ -635,8 +620,8 @@ static void R_FlushBModelCalls (void)
 
 	GL_UseProgram (bmodel_batch_program);
 	VR_RetroBind (QVR_RETRO_LUT_UNIT_WORLD); // QVR: the palette's table for retro textures (vr/vr_retro.cpp)
-	GL_BindBuffer (GL_ELEMENT_ARRAY_BUFFER, gl_bmodel_ibo);
-	GL_BindBuffer (GL_ARRAY_BUFFER, gl_bmodel_vbo);
+	GL_BindBuffer (GL_ELEMENT_ARRAY_BUFFER, gl_bmodel_ibo.id); // QVR: .id
+	GL_BindBuffer (GL_ARRAY_BUFFER, gl_bmodel_vbo.id); // QVR: .id
 	GL_BindBuffer (GL_DRAW_INDIRECT_BUFFER, cmdbuf);
 	GL_VertexAttribPointerFunc (0, 3, GL_FLOAT, GL_FALSE, sizeof (glvert_t), (void *) offsetof (glvert_t, pos));
 	GL_VertexAttribPointerFunc (1, 4, GL_FLOAT, GL_FALSE, sizeof (glvert_t), (void *) offsetof (glvert_t, st));
