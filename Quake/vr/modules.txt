@@ -14,6 +14,7 @@ shared stateless vr/vr_moss_geometry
 shared stateless vr/vr_shootlights vr/vr_screenguess
 server authoritative vr/vr_shootlights_server
 client local vr/vr_shootlights_client
+client local vr/vr_openpass_test
 server interactive vr/vr_shootlights_test
 server authoritative vr/vr_web_contact vr/vr_moss_contact
 client local vr/vr_grassbend vr/vr_grassburn vr/vr_grasscut vr/vr_grassmarks vr/vr_handrig_view vr/vr_hitreact

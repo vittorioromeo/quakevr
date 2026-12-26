@@ -17,15 +17,15 @@ eye picture is then the window's, <scene>__<shot>_F.png; what only a headset has
 settings) is left out, a head's look put into the scene's setpos. The flat scenes are what they are without it.
 The flat look (vr/vr_flatlook.cpp: glow, tone, grade) is off in these scenes: with it the view goes into that file's own
 texture, and a renderer or a mask without the file never shows the scene, on either side. In the flat_ scenes it is off
-too as long as vr_flatlook.cpp may not draw: it isn't in the mask, or not in the tree's Quake/vk/ported.txt.
+too as long as vr_flatlook.cpp may not draw: it isn't in the mask, or not in the tree's Quake/ported.txt.
 
 --single (record): the headset's scenes with both eyes in one pass (vr_stereo_single 1): the pictures keep their names, so
 the set is compared with the same reference. A shot that was drawn an eye a pass all the same is said, with the reason.
 
 --files (record): the reference tree's file mask (agent/vkref, vr/vr_ref.cpp): only these source files may draw.
-A name (r_world.c, vr/vr_water.cpp), or a list of them in a .txt (Quake/vk/ported.txt). --without: every file but these.
+A name (r_world.c, vr/vr_water.cpp), or a list of them in a .txt (Quake/ported.txt). --without: every file but these.
 Names given themselves, not through a list, are the piece's own: when none of them draws in any scene, record fails.
-  python golden.py record --tree vkref --label ref_c2 --flat --files Quake/vk/ported.txt r_sprite.c --only particles
+  python golden.py record --tree vkref --label ref_c2 --flat --files Quake/ported.txt r_sprite.c --only particles
 
 A scene is one game: a mock headset (both eyes, 1024 square, vr_eyeshot) or the flat screen (960x540, screenshot), the
 clock fixed (vr_fixed_frames 1, run.ps1), the server's and the particles' random numbers seeded, the last dither off,
@@ -204,7 +204,7 @@ def may_draw(args, file):
     words = [w for w in mask_words(args).split(";") if w]
     if args.without:
         return not named([w[1:] for w in words])
-    ported = "%s/%s/Quake/vk/ported.txt" % (AGENTS, args.tree)
+    ported = "%s/%s/Quake/ported.txt" % (AGENTS, args.tree)
     if not words:
         return not os.path.isfile(ported) or named(listed(ported))
     return named([n for w in words for n in (listed(w[1:]) if w[0] == "@" else [w])])

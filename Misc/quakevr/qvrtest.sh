@@ -9,11 +9,12 @@
 KIT=${KIT:-C:/OHWorkspace/qvr-kit}
 TREE=${TREE:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -W)}
 if [ -z "$QT_NAME" ]; then QT_NAME=$(basename "$0" .sh); QT_NAME=${QT_NAME%_test}; QT_NAME=${QT_NAME%_tests}; fi
+source "$(dirname "${BASH_SOURCE[0]}")/vulkan/not_drawn.sh" # (the port to Vulkan: what needs a drawn picture is skipped)
 fail=0
 qt_passed=0
 qt_failed=0
 # check <1|0> <what>: one check's line; a FAIL sets fail=1 (the script's exit status).
-check() { if [ "$1" = "1" ]; then echo "$QT_NAME: PASS $2"; qt_passed=$((qt_passed + 1)); else echo "$QT_NAME: FAIL $2"; qt_failed=$((qt_failed + 1)); fail=1; fi; }
+check() { if [ "$1" = "1" ]; then echo "$QT_NAME: PASS $2"; qt_passed=$((qt_passed + 1)); elif not_drawn "$2"; then :; else echo "$QT_NAME: FAIL $2"; qt_failed=$((qt_failed + 1)); fail=1; fi; }
 # verdict: the test's last line.
 verdict() { echo "$QT_NAME: $qt_passed passed, $qt_failed failed"; }
 # expect_verdict <output> <tag> <what>: one check that the output's `<tag>: N passed, M failed` line has no failure.

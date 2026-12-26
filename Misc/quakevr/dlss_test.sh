@@ -10,6 +10,7 @@
 #  Sharpening (vr_flat_upscale_sharpness, dlsssharpen): RCAS on DLSS's output every frame above 0 (Quality, Ultra
 #  Performance at the default 0.5), never at 0 (DLAA).
 # Each run ends on "dlss_test: N passed, M failed".
+source "$(dirname "$0")/vulkan/not_drawn.sh"
 AGENT=${1:?agent}
 KIT=${KIT:-C:/OHWorkspace/qvr-kit}
 fails=0

@@ -5,6 +5,7 @@
 # vr_player_plates_model_check (the plates' model is "<body>#armor", an alias model) on each map, and the pixels
 # (plates_model_pixels.py: a camera in front of the player, the plates on against off, the same silhouette in r2m6 as
 # in e1m1). Needs rogue mounted. Ends `plates_model_test: N passed, M failed`.
+source "$(dirname "$0")/vulkan/not_drawn.sh"
 NAME=${1:?agent name}
 KIT=C:/OHWorkspace/qvr-kit
 HERE=$(dirname "$0")

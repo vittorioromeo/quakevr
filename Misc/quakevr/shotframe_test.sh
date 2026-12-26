@@ -3,6 +3,7 @@
 # (gl_vidsdl_loading.c VID_ReadLastFrame; vr_shotframe_test stamps each frame with a colour of its own and reads it back
 # as `screenshot` does): in the headset and on a flat screen. Prints each run's "shotframe_test: N passed, M failed", then
 # "shotframe_test.sh: N passed, M failed"; exits 1 on a failure.
+source "$(dirname "$0")/vulkan/not_drawn.sh"
 AGENT=${1:?agent}
 KIT=C:/OHWorkspace/qvr-kit
 S=C:/OHWorkspace/qvr-agents/$AGENT/scratch

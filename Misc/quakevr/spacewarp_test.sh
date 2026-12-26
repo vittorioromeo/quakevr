@@ -7,6 +7,7 @@
 # on the eyes: the main stick's smooth turn); the gun's ammo screen moved with the gun (the held models hidden: its own
 # motion, spacewarp3); a jump (setpos: the frame marked skipped). Ends on
 # `spacewarp: N passed, M failed`.
+source "$(dirname "$0")/vulkan/not_drawn.sh"
 AGENT=${1:?agent}
 KIT=${KIT:-C:/OHWorkspace/qvr-kit}
 F='spacewarp|SpaceWarp|ENGINE CRASH|Host_Error'

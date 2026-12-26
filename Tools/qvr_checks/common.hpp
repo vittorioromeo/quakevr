@@ -147,6 +147,7 @@ int checkCvarAreas(const Ctx& ctx, const Args& args, Out& out);
 int checkTunableAreas(const Ctx& ctx, const Args& args, Out& out);
 int checkTuneSet(const Ctx& ctx, const Args& args, Out& out);
 int checkGlApi(const Ctx& ctx, const Args& args, Out& out);
+int checkVkPorted(const Ctx& ctx, const Args& args, Out& out);
 int checkIwMarkers(const Ctx& ctx, const Args& args, Out& out);
 int checkFormat(const Ctx& ctx, const Args& args, Out& out);
 int checkTidy(const Ctx& ctx, const Args& args, Out& out);
