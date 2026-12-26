@@ -9,12 +9,10 @@
 # QVR_NOT_DRAWN=run <test>: the test as if it weren't listed.
 #
 # whole tests
-btmenu_test.sh E5
 burnmark_test.sh F3
 dlmapviews_test.sh D2
 dlss_test.sh G4
 dlssfg_test.sh G4
-flatbt_test.sh E5
 flatfov_test.sh D1
 flathdr_test.sh G3
 flatscale_test.sh E4
