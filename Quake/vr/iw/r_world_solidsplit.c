@@ -1,21 +1,8 @@
-// QVR: the opaque world's draws split (R_AddBModelPassCallsSplit, R_DrawSolidSplit).
-// Moved as it was out of r_world.c, which includes this file at the same place (one translation unit: the
-// same statics, no behaviour change). Not compiled on its own (Quake/vr/iw/README.md; IRONWAIL_DIFF.md).
+// QVR: the opaque world's draws split (R_PlanParts, R_PlanSolid).
+// Moved out of r_world.c, which includes this file at the same place (one translation unit: the
+// same statics). Not compiled on its own (Quake/vr/iw/README.md; IRONWAIL_DIFF.md).
 
-static void R_AddBModelPassCalls (entity_t **ents, int count, textype_t texbegin, textype_t texend, brushpass_t pass); // QVR
-
-/*
-=============
-R_AddBModelPassCallsSplit -- QVR
-
-C4v (QUEST_OPTIMISATIONS.md 6zb): the pass's calls, after R_ResetBModelCalls (program). Split by surface (r_world_litsplit,
-the ES profile's vr_gl_world_unlit 2) with `program` the world's plain one: the world's unlit surfaces (and the brush
-entities unless a light touches one) with its form without the lights' loop, the lit ones with `program`, in one
-flush. Else every call with `program` (the lit commands too: the cull filled them). Split by the marks (R_WorldMarkSplit)
-with `program` the unlit world's: likewise, the unmarked faces and brush entities with its form without the marks' code.
-=============
-*/
-static void R_AddBModelPassCallsSplit (entity_t **ents, int count, textype_t texbegin, textype_t texend, brushpass_t pass, GLuint program);
+static void R_AddBModelPassCalls (int from, int to, textype_t texbegin, textype_t texend, brushpass_t pass); // QVR
 
 /*
 =============
@@ -34,81 +21,150 @@ static qboolean R_BModelMarked (const qmodel_t *model, int baseinst, int numinst
 	return VR_WorldModelMarked (model) != 0;
 }
 
-static void R_AddBModelPassCallsSplit (entity_t **ents, int count, textype_t texbegin, textype_t texend, brushpass_t pass, GLuint program)
+/*
+=============
+R_PlanParts -- QVR
+
+C4v (QUEST_OPTIMISATIONS.md 6zb): the batches of an opaque pass (the solids or the fences) with `state`, `depth` their
+program in the depth pre-pass. Split by surface (r_world_litsplit, vr_gl_world_unlit 2) with its program the world's plain
+one: the world's unlit surfaces (and the brush entities unless a light touches one) with its form without the lights' loop,
+the lit ones with it. Split by the marks (R_WorldMarkSplit) with its program the unlit world's: likewise, the unmarked faces
+and brush entities with its form without the marks' code. Else every call in one batch (the lit commands too: the cull
+filled them).
+=============
+*/
+static void R_PlanParts (int from, int to, brushpass_t pass, qvk_state state, uint16_t depth)
 {
-	int dither, alphatest = pass == BP_ALPHATEST;
-	GLuint first = 0; // the program of the first part of a split (0: none), `program` the second's
-	if (r_world_litsplit >= 0 && (pass == BP_SOLID || pass == BP_ALPHATEST))
+	const textype_t	texbegin = pass == BP_ALPHATEST ? TEXTYPE_CUTOUT : (textype_t) 0;
+	const textype_t	texend = pass == BP_ALPHATEST ? (textype_t) (TEXTYPE_CUTOUT + 1) : TEXTYPE_CUTOUT;
+	const int		dither = R_WorldDither ();
+	const uint16_t	program = state.program;
+	uint16_t		first = 0; // the program of the first part of a split (0: none), `program` the second's
+	int				k;
+
+	if (r_world_litsplit >= 0)
 	{
-		GLuint plain, unlit;
-		dither = R_WorldDither ();
-		plain = glprogs.world[0][dither][alphatest];
-		unlit = glprogs.world_unlit[dither][alphatest];
-		if (alphatest && program == glprogs.world_boughs[0][dither][0]) // (a tree's bough touched: vr/vr_treeboughs.cpp)
-		{
-			plain = program;
-			unlit = unlit ? GL_WorldBoughsProgram (0, dither, 1) : 0;
-		}
-		if (program == plain)
-			first = unlit;
+		if (pass == BP_ALPHATEST && program == QVK_WORLD_BOUGHS_AT (0, dither, 0, 0)) // (a tree's bough touched: vr/vr_treeboughs.cpp)
+			first = QVK_WORLD_BOUGHS_AT (0, dither, 1, 0);
+		else if (program == QVK_WORLD_AT (0, dither, pass == BP_ALPHATEST, 0))
+			first = QVK_WORLD_UNLIT_AT (dither, pass == BP_ALPHATEST, 0);
 	}
-	else if (r_litreuse.marksplit && pass == BP_SOLID) // the marks' (R_WorldMarkSplit)
+	else if (r_litreuse.marksplit && pass == BP_SOLID && // the marks' (R_WorldMarkSplit)
+			 (program == QVK_WORLD_UNLIT_AT (dither, QVK_WORLD_UNLIT_MODE_SOLID, 0) || program == QVK_WORLD_UNLIT_DECAL_RETRO_AT (dither, 0)))
+		first = QVK_WORLD_UNLIT_NOMARKS_AT (dither, 0);
+
+	for (k = first ? 1 : 0; k <= (first ? 2 : 0); k++)
 	{
-		dither = R_WorldDither ();
-		if (program == glprogs.world_unlit[dither][0] || program == glprogs.world_unlit_decal_retro[dither])
-			first = GL_WorldUnlitNoMarksProgram (dither);
+		bmodel_batch_t *b;
+		state.program = k == 1 ? first : program;
+		b = R_BeginBatch (BL_OPAQUE, state);
+		b->depth = depth;
+		b->solid = pass == BP_SOLID;
+		bplan.part = k;
+		R_AddBModelPassCalls (from, to, texbegin, texend, pass);
+		bplan.part = 0;
+		R_EndBatch (b);
 	}
-	if (first && num_bmodel_calls == 0)
-	{
-		bmodel_batch_program = first;
-		bmodel_lit_mode = 1;
-		R_AddBModelPassCalls (ents, count, texbegin, texend, pass);
-		R_BModelCallsSegment (program);
-		bmodel_lit_mode = 2;
-		R_AddBModelPassCalls (ents, count, texbegin, texend, pass);
-		bmodel_lit_mode = 0;
-		return;
-	}
-	R_AddBModelPassCalls (ents, count, texbegin, texend, pass);
 }
 
 /*
 =============
-R_DrawSolidSplit
+R_PlanSolid
 
-QVR: the opaque world's draws with the parallax depth write (vr_parallax_depth_write) split three ways, `reliefprog`
-writing gl_FragDepth, `flatprog` not. This NVIDIA driver runs every fragment of a program that writes gl_FragDepth
-(no early depth test, whatever its layout), so the pre-pass's depth saved it nothing and the costly shading ran on
-every hidden pixel too (2.5-3.2x the pixels kept in ad_tfuma; archive/ROUND22.md, "Parallax depth write's cost"). Here only
-the textures with relief (extmat[3] > 0), nearer than Parallax3.y in view depth (GL_CLIP_DISTANCE2, the world vertex
-shader), go to `reliefprog`; the same textures further away, and the textures without relief, to `flatprog`, whose
-fragments the driver still rejects early. The picture is the same: further than the parallax's reach and without
-relief, `reliefprog` writes the surface's own depth too. Parallax3.y 0 (no split): all to `reliefprog`, as before.
+QVR: the opaque world and brush models, with their depth pre-pass: the same calls, depth only, so that their costly shading
+(parallax, bumps, the lights' shadows) runs once a pixel, for the nearest surface only, not for the ones drawn over later.
+The vertex shader's gl_Position is invariant: the same depths, which the shading pass then passes. Not on a tiler: there it
+costs more than it saves (0.15-0.74 ms of the GPU in the hub, ROUND28 "questprepass"), but for the parallax depth write,
+whose shading is bounded by its depths.
+
+With the parallax depth write (vr_parallax_depth_write) they are split three ways, one program writing gl_FragDepth, the
+other not. The NVIDIA driver runs every fragment of a program that writes gl_FragDepth (no early depth test, whatever its
+layout), so the pre-pass's depth saved it nothing and the costly shading ran on every hidden pixel too (2.5-3.2x the pixels
+kept in ad_tfuma; archive/ROUND22.md, "Parallax depth write's cost"). Here only the textures with relief (extmat[3] > 0),
+nearer than Parallax3.y in view depth (clip plane 2, the world's vertex shader), go to that program; the same textures
+further away, and the textures without relief, to the flat one, whose fragments are still rejected early. The picture is the
+same: further than the parallax's reach and without relief, the relief's program writes the surface's own depth too.
+Parallax3.y 0 (no split): all to the relief's program, as before.
 =============
 */
-static void R_DrawSolidSplit (entity_t **ents, int count, textype_t texbegin, textype_t texend, GLuint reliefprog, GLuint flatprog)
+static void R_PlanSolid (int count)
 {
-	if (r_framedata.parallax3[1] <= 0.f || reliefprog == flatprog)
+	const bool		pdo = r_framedata.parallax2[3] > 0.f;
+	const uint16_t	relief = R_ChooseBModelProgram (false, false, pdo);
+	const uint16_t	flat = r_framedata.parallax3[1] > 0.f ? R_ChooseBModelProgram (false, false, false) : relief;
+	// while the carved world has boxes (vr/vr_geomod_draw.cpp) the pre-pass discards the world's own fragments in them too, else
+	// their depth keeps the crater occluded; a world's first frame too (grassblast: the pipeline's first use behind the loading screen)
+	const int		holes = VR_GeomodBoxesCount () + VR_GeomodHolesWarm (cl.worldmodel, r_framecount);
+	const uint16_t	flatdepth = !bplan.prepass ? 0 : holes > 0 ? QVK_WORLD_DEPTH_HOLES_AT (0) : QVK_WORLD_DEPTH_AT (0);
+	const uint16_t	reliefdepth = bplan.prepass && pdo ? QVK_WORLD_DEPTH_PDO_AT (0) : flatdepth;
+	qvk_state		state = R_BModelState (relief, VR_PermDecalsOn () ? QVK_V_WORLD_DECALS : QVK_V_WORLD, false); // (the permanent decals' layer: vr/vr_permdecals.cpp)
+	bmodel_batch_t	*b;
+
+	r_world_solid_program = relief;
+	state.planes = 1 << 1; // a teleporter's half
+	if (relief == flat)
 	{
-		R_ResetBModelCalls (reliefprog);
-		R_AddBModelPassCallsSplit (ents, count, texbegin, texend, BP_SOLID, reliefprog); // QVR: (C4v)
-		R_FlushBModelCalls ();
+		R_PlanParts (0, count, BP_SOLID, state, reliefdepth);
 		return;
 	}
-	if (worldfragments.left > 0) // (vr_world_fragments)
-		worldfragments.splits++;
-	glEnable (GL_CLIP_DISTANCE2);
-	bmodel_relief_filter = 1;
-	R_ResetBModelCalls (reliefprog); // the relief, near
-	R_AddBModelPassCalls (ents, count, texbegin, texend, BP_SOLID);
-	R_FlushBModelCalls ();
-	R_ResetBModelCalls (flatprog); // the relief, far
-	R_AddBModelPassCalls (ents, count, texbegin, texend, BP_SOLID);
-	R_FlushBModelCalls ();
-	glDisable (GL_CLIP_DISTANCE2);
-	bmodel_relief_filter = 2;
-	R_ResetBModelCalls (flatprog); // no relief
-	R_AddBModelPassCalls (ents, count, texbegin, texend, BP_SOLID);
-	R_FlushBModelCalls ();
-	bmodel_relief_filter = 0;
+
+	bplan.split = true;
+	state.planes |= 1 << 2;
+	bplan.relief = 1;
+	b = R_BeginBatch (BL_OPAQUE, state); // the relief, near
+	b->depth = reliefdepth;
+	b->solid = true;
+	R_AddBModelPassCalls (0, count, (textype_t) 0, TEXTYPE_CUTOUT, BP_SOLID);
+	b = R_EndBatch (b);
+	if (b) // the relief, far: the same calls
+	{
+		const int first = b->first, calls = b->count;
+		state.program = flat;
+		b = R_BeginBatch (BL_OPAQUE, state);
+		b->depth = flatdepth;
+		b->solid = true;
+		b->first = first;
+		b->count = calls;
+	}
+	state.planes = 1 << 1;
+	state.program = flat;
+	bplan.relief = 2;
+	b = R_BeginBatch (BL_OPAQUE, state); // no relief
+	b->depth = flatdepth;
+	b->solid = true;
+	R_AddBModelPassCalls (0, count, (textype_t) 0, TEXTYPE_CUTOUT, BP_SOLID);
+	R_EndBatch (b);
+	bplan.relief = 0;
+}
+
+/*
+=============
+R_PlanFences -- QVR
+=============
+*/
+static void R_PlanFences (int count)
+{
+	qvk_state state = R_BModelState (R_ChooseBModelProgram (false, true, false), VR_TreeSwayOn () ? QVK_V_WORLD_WIND : QVK_V_WORLD, false); // (the boughs' roots: vr/vr_treesway.cpp)
+	state.planes = 1 << 1;
+	if (VR_AlphaToCoverage ()) // their edges by alpha to coverage (vr_alpha_coverage, MSAA)
+		state.flags |= QVK_COVERAGE;
+	R_PlanParts (0, count, BP_ALPHATEST, state, 0);
+}
+
+/*
+=============
+R_PlanTranslucentPass -- QVR
+
+The solid or fence textures of translucent entities; blended or into the OIT targets, as the view has it when they are drawn.
+=============
+*/
+static void R_PlanTranslucentPass (int from, int to, brushpass_t pass)
+{
+	const bool		fence = pass == BP_ALPHATEST;
+	const qvk_vertex vertex = fence ? VR_TreeSwayOn () ? QVK_V_WORLD_WIND : QVK_V_WORLD : VR_PermDecalsOn () ? QVK_V_WORLD_DECALS : QVK_V_WORLD;
+	bmodel_batch_t	*b = R_BeginBatch (BL_TRANSLUCENT, R_BModelState (R_ChooseBModelProgram (false, fence, false), vertex, true));
+	b->oit = R_ChooseBModelProgram (true, fence, false);
+	b->state.planes = 1 << 1;
+	R_AddBModelPassCalls (from, to, fence ? TEXTYPE_CUTOUT : (textype_t) 0, fence ? (textype_t) (TEXTYPE_CUTOUT + 1) : TEXTYPE_CUTOUT, pass);
+	R_EndBatch (b);
 }

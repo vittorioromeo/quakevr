@@ -779,9 +779,25 @@ The index buffer with a region for each of a frame's culled views behind its sta
 nothing: a buffer made again (more views, more brushes) loses it, so whoever counts the views does it before his first cull.
 ==================
 */
+// A region is bound to the cull alone, as storage: it begins on 256 bytes, the most a device asks for.
+static uint32_t R_RegionAligned (uint32_t indexes)
+{
+	return (indexes + 63u) & ~63u;
+}
+
 static uint32_t R_RegionIndexes (void)
 {
-	return bmodel_culledindexes + bmodel_litindexes;
+	return R_RegionAligned (bmodel_culledindexes + bmodel_litindexes);
+}
+
+static uint32_t R_RegionsStart (void)
+{
+	return R_RegionAligned ((uint32_t) (gl_bmodel_ibo_size / sizeof (uint32_t)));
+}
+
+static uint32_t R_RegionsBytes (int views) // the whole buffer's, with that many
+{
+	return (R_RegionsStart () + (uint32_t) views * R_RegionIndexes ()) * (uint32_t) sizeof (uint32_t);
 }
 
 void R_WorldIndexRegions (int views)
@@ -789,17 +805,17 @@ void R_WorldIndexRegions (int views)
 	if (views <= bmodel_regions || !gl_bmodel_ibo.id)
 		return;
 	bmodel_regions = views;
-	qvk_buffer_grow (&gl_bmodel_ibo, (uint32_t) gl_bmodel_ibo_size + (uint32_t) views * R_RegionIndexes () * (uint32_t) sizeof (uint32_t));
+	qvk_buffer_grow (&gl_bmodel_ibo, R_RegionsBytes (views));
 }
 
 qvr_index_region_t R_WorldIndexRegion (int view)
 {
-	const uint32_t	start = (uint32_t) (gl_bmodel_ibo_size / sizeof (uint32_t)) + (uint32_t) view * R_RegionIndexes ();
+	const uint32_t	start = R_RegionsStart () + (uint32_t) view * R_RegionIndexes ();
 	const uint32_t	litfirst = (uint32_t) (brush_reserve.firstindex + brush_reserve.slots * QVR_BRUSH_SLOT_INDEXES);
 
 	if (view < 0 || view >= bmodel_regions)
 		Sys_Error ("R_WorldIndexRegion: view %d of %d (R_WorldIndexRegions)", view, bmodel_regions);
-	return (qvr_index_region_t) {start, start + bmodel_culledindexes - litfirst};
+	return (qvr_index_region_t) {start, start + bmodel_culledindexes - litfirst, start, R_RegionIndexes ()};
 }
 // QVR END
 

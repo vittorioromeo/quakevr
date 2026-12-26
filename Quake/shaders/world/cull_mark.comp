@@ -76,10 +76,11 @@ QVR_VIEW_BLOCK(QVR_VB_CULL) FrameCullUBO
 	vec4	frustum[4];
 	vec3	vieworg;
 	uint	oldskyleaf;
-	uint	framecount;
+	uint	framecount; // a number no other view of these surfaces has
+	uint	indexbase; // where the bound part of the index buffer begins in it: the commands count from the buffer's start
 	vec3	vieworg2; // QVR: single-pass stereo: the other eye's (else vieworg)
 // QVR_LITSPLIT, the split by surface (r_world.c VR_WorldLitSpheres):
-	uvec4	litinfo; // x the spheres (0: no split), y the first lit command, z the textures split (solid and fences), w the marked faces' bits after vis (its word; 0: none)
+	uvec4	litinfo; // x the spheres (0: no split), y the first lit command (the view's: behind the others the cull fills), z the textures split (solid and fences), w the marked faces' bits after vis (its word; 0: none)
 	vec4	litspheres[QVR_WORLD_LIT_SPHERES]; // the lights reaching the world: centre, radius
 };
 
@@ -158,7 +159,7 @@ void main()
 #endif
 	// some bsps out there have faces with < 2 edges, which would cause underflow below
 	numedges = max(numedges, 2u);
-	uint ofs = CMD_FIRST_INDEX(cmdbase) + atomicAdd(CMD_COUNT(cmdbase), 3u * (numedges - 2u));
+	uint ofs = CMD_FIRST_INDEX(cmdbase) - indexbase + atomicAdd(CMD_COUNT(cmdbase), 3u * (numedges - 2u));
 	for (uint i = 2u; i < numedges; i++)
 	{
 		indices[ofs++] = firstvert;

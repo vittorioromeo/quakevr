@@ -63,3 +63,13 @@ vr/vr_stereo.cpp
 vr/vr_stereo.hpp
 vr/vr_stereo_single.cpp
 vr/vr_stereo_single.hpp
+r_world.c
+vr/iw/r_world_arrays.c
+vr/iw/r_world_bmodelwounds.c
+vr/iw/r_world_calltextures.c
+vr/iw/r_world_fragments.c
+vr/iw/r_world_liquidmesh.c
+vr/iw/r_world_litgrid.c
+vr/iw/r_world_marksplit.c
+vr/iw/r_world_solidsplit.c
+vr/vr_worldarrays.cpp
