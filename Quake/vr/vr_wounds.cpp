@@ -219,19 +219,46 @@ bool otherSeatNow = false; // seat-shared: painting for a seat 2-4's own player 
 // whole model into its mask's layers, so a burning player's three flames a step were three times each mask's draws
 // (astraquest: up to +11 ms of the Quest's GPU every half second). The same marks: the shader keeps the most of the
 // splats it is given, the blending the most of what is there.
-struct PendingPaint
+struct PaintTarget
 {
-    int               layer{-1};
-    entity_t*         e{nullptr};
-    bool              other{false}; // (into the blood that isn't its own)
-    SplatList splats;
+    entity_t* e;
+    int       layer;
+    bool      other;
+};
+
+// Search compact keys, touching splats only for a matching target. The key
+// count determines which batches are live. Spare overflow buffers survive
+// flushes and are released with WoundScratch at map change.
+struct PaintQueue
+{
+    za::Vector<PaintTarget> targets;
+    za::Vector<SplatList>   batches;
+
+    auto members() { return mem::list(targets, batches); }
+
+    SplatList& batch(entity_t* e, int layer, bool other)
+    {
+        for (za::SizeT i = 0; i < targets.size(); ++i)
+        {
+            const PaintTarget& t = targets[i];
+            if (t.e == e && t.layer == layer && t.other == other)
+                return batches[i];
+        }
+        const auto i = targets.size();
+        targets.pushBack({e, layer, other});
+        if (batches.size() == i)
+            batches.emplaceBack();
+        batches[i].clear();
+        return batches[i];
+    }
 };
 
 // A paint of burns alone on one layer of your own body or hand, drawn on one of the next frames (ownFrame): where its
 // thing was as it was struck, its splats moved on with it.
 struct LaterPaint
 {
-    PendingPaint paint;
+    PaintTarget paint;
+    SplatList   splats;
     int          in{-1}; // its layer, and the side it takes (layersOf)
     int          side{-1};
     glm::vec3    at{0.f};
@@ -241,8 +268,7 @@ struct WoundScratch
 {
     SplatList splats; // a wound's, a bloodied head's, a smear's, a splash's (each made and painted at once)
     SplatList blown;  // a blow's spatter put on the side of what struck (facingBlow)
-    za::Vector<PendingPaint> pending; // the frame's paints not drawn yet (flushPaints), and those being drawn
-    za::Vector<PendingPaint> drawing;
+    PaintQueue pending, drawing;
     za::Vector<LaterPaint>   later;
     int                      nextOwn{0};
     bool                     burnLast{false};
@@ -514,7 +540,7 @@ namespace
 // (GL_DeleteNativeTexture: out of the engine's bound-texture cache too, as the names come back at once in ensureTexture.)
 void releaseTexture()
 {
-    woundsScratch.pending.clear(); // (their layers gone)
+    woundsScratch.pending.targets.clear(); // (their layers gone)
     woundsScratch.later.clear();
     woundsScratch.nextOwn  = 0;
     woundsScratch.burnLast = false;
@@ -810,7 +836,7 @@ void targetAs(const Mask& m, const entity_t* e, const entity_t* as)
 }
 
 // One layer's draw of a mask's queued paints (`in`, `side`: layersOf's).
-void drawPaint(const PendingPaint& p, const int in, const int side)
+void drawPaint(const PaintTarget& p, const SplatList& splats, const int in, const int side)
 {
     const Mask& m = masks[static_cast<za::SizeT>(p.layer)];
     entity_t*   as[2];
@@ -823,11 +849,11 @@ void drawPaint(const PendingPaint& p, const int in, const int side)
     for (int d = 0; d < drawn; d++)
     {
         targetAs(m, p.e, as[d]);
-        for (za::SizeT i = 0; i < p.splats.size(); i += maxSplats)
+        for (za::SizeT i = 0; i < splats.size(); i += maxSplats)
         {
-            const int n = static_cast<int>(za::min<za::SizeT>(maxSplats, p.splats.size() - i));
+            const int n = static_cast<int>(za::min<za::SizeT>(maxSplats, splats.size() - i));
             GL_BlendEquationFunc(GL_MAX);
-            paintModel(as[d], n, &p.splats[i].v[0].x, side);
+            paintModel(as[d], n, &splats[i].v[0].x, side);
         }
     }
 }
@@ -840,13 +866,13 @@ void drawPaint(const PendingPaint& p, const int in, const int side)
 
 // Whether `p` may wait a few frames: burns alone, on your own body or hands. A draw into a mask loads and stores its
 // whole layer on the Quest, and a flame's burns took one of each of your body's two and your hands' in the same frame.
-[[nodiscard]] bool mayWait(const PendingPaint& p)
+[[nodiscard]] bool mayWait(const PaintTarget& p, const SplatList& splats)
 {
     if (allAtOnce() || p.other || !masks[static_cast<za::SizeT>(p.layer)].view)
     {
         return false;
     }
-    for (const Splat& s : p.splats)
+    for (const Splat& s : splats)
     {
         if (static_cast<int>(s.v[1].w + 0.5f) != 1)
         {
@@ -862,14 +888,14 @@ void drawLaterAt(const za::SizeT i)
     LaterPaint l = ZA_MOVE(woundsScratch.later[i]);
     woundsScratch.later.erase(woundsScratch.later.begin() + i); // (first: attach asks for its layer's)
     const glm::vec3 moved = geom::vec(l.paint.e->origin) - l.at;
-    for (Splat& s : l.paint.splats)
+    for (Splat& s : l.splats)
     {
         s.v[0] += glm::vec4{moved, 0.f};
         s.v[3] += glm::vec4{moved, 0.f}; // (its noise with it: PaintBurn)
     }
     const bool alone = !painting; // (a read back between two frames)
     begin();
-    drawPaint(l.paint, l.in, l.side);
+    drawPaint(l.paint, l.splats, l.in, l.side);
     GL_BlendEquationFunc(GL_FUNC_ADD);
     if (alone)
     {
@@ -897,22 +923,23 @@ void drawLater(const int in)
     }
 }
 
-// The frame's paints drawn (paint's PendingPaint): before anything else binds a mask (attach: a subtract, a wash, a
+// The frame's paints drawn (paint's queue): before anything else binds a mask (attach: a subtract, a wash, a
 // read back), a mask is freed or the frame's painting ends.
 void flushPaints()
 {
-    za::Vector<PendingPaint>& drawing = woundsScratch.drawing;
-    if (woundsScratch.pending.empty())
-    {
+    PaintQueue& drawing = woundsScratch.drawing;
+    PaintQueue& pending = woundsScratch.pending;
+    if (pending.targets.empty())
         return;
-    }
-    drawing.swap(woundsScratch.pending); // (attach, called here: nothing left to draw first)
-    woundsScratch.pending.clear();
-    for (PendingPaint& p : drawing)
+    drawing.targets.swap(pending.targets); // attach may ask to flush again
+    drawing.batches.swap(pending.batches);
+    for (za::SizeT i = 0; i < drawing.targets.size(); ++i)
     {
+        const PaintTarget& p = drawing.targets[i];
+        SplatList& splats = drawing.batches[i];
         int        in[2], side[2];
         const int  count = layersOf(p.layer, in, side);
-        const bool wait  = mayWait(p);
+        const bool wait  = mayWait(p, splats);
         for (int k = 0; k < count;
              k++) // (your body's: its left side and middle into its layer, its right side into the last)
         {
@@ -920,16 +947,16 @@ void flushPaints()
             {
                 const auto at = geom::vec(p.e->origin);
                 // Only a second layer needs a copy. Transfer the final owner's buffer.
-                woundsScratch.later.pushBack(LaterPaint{k + 1 == count ? ZA_MOVE(p) : p, in[k], side[k], at});
+                woundsScratch.later.pushBack(LaterPaint{p, k + 1 == count ? ZA_MOVE(splats) : splats, in[k], side[k], at});
             }
             else
             {
-                drawPaint(p, in[k], side[k]);
+                drawPaint(p, splats, in[k], side[k]);
             }
         }
     }
     GL_BlendEquationFunc(GL_FUNC_ADD);
-    drawing.clear();
+    drawing.targets.clear();
 }
 } // namespace detail
 namespace
@@ -945,37 +972,20 @@ void paint(int layer, entity_t* e, const SplatList& splats)
     }
     begin();
     const bool                other   = foreign && hasOther(layer);
-    za::Vector<PendingPaint>& pending = woundsScratch.pending;
-    PendingPaint*             to      = nullptr;
-    for (PendingPaint& p : pending)
-    {
-        if (p.layer == layer && p.e == e && p.other == other)
-        {
-            to = &p;
-            break;
-        }
-    }
-    if (!to)
-    {
-        pending.emplaceBack();
-        to        = &pending.back();
-        to->layer = layer;
-        to->e     = e;
-        to->other = other;
-        to->splats.clear();
-    }
+    SplatList& batch = woundsScratch.pending.batch(e, layer, other);
+    const bool deduplicate = !allAtOnce();
     for (const Splat& s : splats)
     {
         // (your body's and hands' wounds are each painted on all three, bridgeOwnWound: the same splat comes thrice)
         bool have = false;
-        for (za::SizeT i = 0; i < to->splats.size() && !have && !allAtOnce(); i++)
+        for (za::SizeT i = 0; deduplicate && i < batch.size() && !have; i++)
         {
-            const Splat& o = to->splats[i];
+            const Splat& o = batch[i];
             have = o.v[0] == s.v[0] && o.v[1] == s.v[1] && o.v[2] == s.v[2] && o.v[3] == s.v[3] && o.v[4] == s.v[4];
         }
         if (!have)
         {
-            to->splats.pushBack(s);
+            batch.pushBack(s);
         }
     }
     masks[static_cast<za::SizeT>(layer)].painted = vr_gametime;
