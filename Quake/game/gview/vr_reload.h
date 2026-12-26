@@ -64,10 +64,10 @@ struct qgv_vr_reload
 	int _1481[407];
 	game::PrefHandle cvarh_vr_ammo_pouch_mags_max; // 1888
 	int _1889[155];
-	float cvarh_vr_cellcord_hammer; // 2044
-	float cvarh_vr_cellcord_lance; // 2045
-	float cvarh_vr_cellcord_laser; // 2046
-	float cvarh_vr_cellcord_superaxe; // 2047
+	game::PrefHandle cvarh_vr_cellcord_hammer; // 2044
+	game::PrefHandle cvarh_vr_cellcord_lance; // 2045
+	game::PrefHandle cvarh_vr_cellcord_laser; // 2046
+	game::PrefHandle cvarh_vr_cellcord_superaxe; // 2047
 	int _2048[552];
 	float cvarh_vr_flat_ssg_eject_delay; // 2600
 	int _2601[436];

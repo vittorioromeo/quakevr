@@ -1583,10 +1583,10 @@ struct qglobals
 	float cvarh_vr_carry_throw_mult; // 2041
 	float cvarh_vr_carry_two_hands; // 2042
 	float cvarh_vr_carry_two_hands_solid; // 2043
-	float cvarh_vr_cellcord_hammer; // 2044
-	float cvarh_vr_cellcord_lance; // 2045
-	float cvarh_vr_cellcord_laser; // 2046
-	float cvarh_vr_cellcord_superaxe; // 2047
+	game::PrefHandle cvarh_vr_cellcord_hammer; // 2044
+	game::PrefHandle cvarh_vr_cellcord_lance; // 2045
+	game::PrefHandle cvarh_vr_cellcord_laser; // 2046
+	game::PrefHandle cvarh_vr_cellcord_superaxe; // 2047
 	float cvarh_vr_chainsaw_damage; // 2048
 	float cvarh_vr_chainsaw_drop_fuel_min; // 2049
 	float cvarh_vr_chainsaw_drop_run; // 2050
@@ -1679,7 +1679,7 @@ struct qglobals
 	float cvarh_vr_damage_to_player; // 2137
 	float cvarh_vr_deadanim_test; // 2138
 	float cvarh_vr_death_ragdoll_push; // 2139
-	float cvarh_vr_death_view; // 2140
+	game::PrefHandle cvarh_vr_death_view; // 2140
 	float cvarh_vr_debug_axestick; // 2141
 	float cvarh_vr_debug_box3d; // 2142
 	float cvarh_vr_debug_carry; // 2143
@@ -2127,7 +2127,7 @@ struct qglobals
 	float cvarh_vr_flat_revolver_open_delay; // 2585
 	float cvarh_vr_flat_route_seen; // 2586
 	game::PrefHandle cvarh_vr_flat_saw_autostart; // 2587
-	float cvarh_vr_flat_shove; // 2588
+	game::PrefHandle cvarh_vr_flat_shove; // 2588
 	float cvarh_vr_flat_shove_damage; // 2589
 	float cvarh_vr_flat_shove_push; // 2590
 	float cvarh_vr_flat_shove_reach; // 2591
