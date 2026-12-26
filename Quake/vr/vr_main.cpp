@@ -2526,7 +2526,6 @@ constexpr PrewarmStep prewarmSteps[] = {
     {"muzzle flash", weaponfx::prepare},
     {"wall torches", walltorch::prepare},
     {"rope shadows", ropeshadow::warm},         // (their depth program, when Rope Shadows is on)
-    {"cords", gfx::prepareTube},                // (the torch's cord's first draw: 25.6 ms mid-game, Tracy qvr_gpu1)
     {"smooth rigs", animsmooth::prepare},       // 6-27 ms a monster kind's first smooth draw
     {"rig2 models", rig2::prepare},             // prebuild #rig2 skinned models (avoids mid-combat relink hitch)
     {"armour shells", agarmor::prepare},        // prebuild #armor/#bridge shells (avoids mid-combat relink hitch)
@@ -3140,6 +3139,7 @@ extern "C" void VR_ClientInit()
     Cmd_AddCommand("vr_prepare_models", prepare::precacheModels_f); // (Setup's preparation run, vr_prepare.cpp)
     Cmd_AddCommand("vr_vram_report", vram::report_f);
     Cmd_AddCommand("vr_gfx_selftest", gfx::selftest::command_f); // (a page of all that gfx:: draws, vr_gfx_selftest.cpp)
+    Cmd_AddCommand("vr_gfx_eyes_test", gfx::selftest::eyesTest_f); // (both eyes in one pass = each in its own)
     Cmd_AddCommand("vr_foveated_gaze_test", foveated::gazeTest_f); // (vr_foveated.cpp: eye-tracked foveation)
     Cmd_AddCommand("vr_crash_test", VR_CrashTest_f);
     lighting::init();

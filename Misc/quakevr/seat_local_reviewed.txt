@@ -26,7 +26,6 @@ Quake/vr/vr_emissive.cpp|torches  the world's wall torches (shared world)
 Quake/vr/vr_findradius.cpp|moverSpeed  the server's
 Quake/vr/vr_fireparticles.cpp|pendingTorches  the world's fires (shared world)
 Quake/vr/vr_fireparticles.cpp|torchSources  the world's fires (shared world)
-Quake/vr/vr_gfx_gl.cpp|blendFuncSeparate  GL state
 Quake/vr/vr_hosterror.cpp|unwound  the engine's error recovery
 Quake/vr/vr_input.cpp|autorunBlend  the headset's stick (VR plays one seat)
 Quake/vr/vr_input.cpp|lastStickSpeed  the headset's stick (VR plays one seat)

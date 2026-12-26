@@ -595,7 +595,7 @@ void render()
     toolgun::icons::makePending(2);
     if (!cs.target.ensure(static_cast<int>(panelWidth) * texelsPerPixel,
                           static_cast<int>(panelHeight) * texelsPerPixel,
-                          gfx::RenderTargetFormat{.mipmaps = true, .fboName = "vr canvas"},
+                          gfx::RenderTargetFormat{.mipmaps = true},
                           "arena cards"))
     {
         Con_Warning("VR: the arena cards' framebuffer is incomplete\n");

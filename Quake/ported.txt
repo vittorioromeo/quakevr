@@ -19,3 +19,12 @@ vr/iw/gl_texmgr_reloadalpha.c
 vr/iw/gl_texmgr_mipjobs.c
 vr/iw/gl_texmgr_tweaks.c
 vr/iw/gl_texmgr_samplertest.c
+vr/vr_engine_render.hpp
+vr/vr_gfx.hpp
+vr/vr_gfx_eyes_test.cpp
+vr/vr_gfx_gl.cpp
+vr/vr_gfx_selftest.cpp
+vr/vr_gfx_selftest.hpp
+vr/vr_gfx_selftest_gl.cpp
+vr/vr_glutil.cpp
+vr/vr_glutil.hpp

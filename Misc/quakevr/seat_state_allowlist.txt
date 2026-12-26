@@ -707,6 +707,11 @@ Quake/vr/vr_limit_hits.cpp|totals Process Engine overflow counters and once-only
 Quake/vr/vr_limits.cpp|reportTime ClientMetrics Elapsed time between explicit local diagnostic commands across map changes.
 Quake/vr/vr_physsound_client.cpp|localSounds Device One mixer owns the impact sample handles for all views, refreshed when a map is prepared.
 Quake/vr/vr_rangerhead.cpp|ranger Process Session-latched head geometry and persistent skin pixels shared by all body builds, including server helmet fitting. Model slots are revalidated before reuse.
+Quake/vr/vr_gfx_gl.cpp|eyeToEye Device The second eye's transform from the first one's, by the two matrices it was made for: right for any view.
+Quake/vr/vr_gfx_gl.cpp|particle Device The particles' atlas numbers, their scene-sized targets and the last reverse-order draw, of the one device all views share.
+Quake/vr/vr_gfx_gl.cpp|canvases Device The passes of the canvas being drawn and of the panel's canvas, open within one call sequence.
+Quake/vr/vr_gfx_gl.cpp|ownTextures Device The images behind the textures that gfx:: made, until destroyTexture.
+Quake/vr/vr_gfx_eyes_test.cpp|scene Device The eyes' test's pictures, textures and vertex buffer.
 Quake/vr/vr_gfx_selftest.cpp|kept Device The self-test page's one vertex buffer.
 Quake/vr/vr_gfx_selftest_gl.cpp|page Device The self-test page's target and what it puts back.
 Quake/vr/vr_glsafe.cpp|vr_glget_sites CLinkage GL context diagnostic count.
@@ -843,7 +848,7 @@ Quake/vr/vr_permanent.cpp|subscribers PerMapConnection Per-connection map label 
 Quake/vr/vr_backend_mock.cpp|submits Device One mock headset's record of the frames it was given, a test aid.
 Quake/vr/vr_backend_mock.cpp|overrides Device A single mock headset supplies tracking and controller glides to its active view.
 Quake/vr/vr_glutil.cpp|r_perf_mask CLinkage Diagnostic mask for the local renderer, shared across its views and absent in distribution builds.
-Quake/vr/vr_glutil.cpp|reserves Device Texture and framebuffer names not used yet and the target formats found complete, of the one GL context all views share.
+Quake/vr/vr_glutil_gl.cpp|reserves Device Texture and framebuffer names not used yet and the target formats found complete, of the one GL context all views share.
 Quake/vr/vr_stumpjet.cpp|scene ClientScene The jets out of the map's stumps, one scene for all local views, gone with its map.
 Quake/vr/vr_gorestrands.cpp|scene ClientScene The strands off the map's gibs, one scene for all local views, gone with its map.
 Quake/vr/vr_surfheight.cpp|kept AssetCache The world's normal maps' heights in small, each made as its texture is uploaded.

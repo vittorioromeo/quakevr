@@ -1,1135 +1,709 @@
-// vr_gfx_gl.cpp -- vr_gfx.hpp on Ironwail's OpenGL renderer: one shader (a program per shade) for the
-// module's triangles, framebuffer-backed targets, and Ironwail's 2D functions (Draw_*, glcanvas) pointed
-// at a target. The only GL in the module besides the stereo view setup (vr_stereo.cpp), the
-// OpenXR graphics binding and the engine's own entity hooks.
+// vr_gfx_gl.cpp -- vr_gfx.hpp on the renderer's core (vk/qvk.h): what the module draws (triangles, particles, tubes,
+// bent meshes) into the pass that is open, the canvases that the engine's 2D functions (Draw_*, glcanvas) are pointed
+// at, and its textures. Every draw carries its whole state and its program's whole block; nothing is left set after it.
 
-#include <stddef.h>
 #include "vr_glutil.hpp"
 #include "vr_gfx.hpp"
-#include "vr_diskcache.hpp"
-#include "vr_flatfov_glsl.h"
-#include "vr_flatplay.hpp"
-#include <glm/vec2.hpp>
-#include <glm/vec3.hpp>
-#include <glm/vec4.hpp>
-#include <glm/mat4x4.hpp>
-#include "q_version.h"
-#include "sys.h"
-#include "q_gl.h"
+
 #include "console.h"
-#include "wad.h"
-#include "vid.h"
-#include "screen.h"
 #include "draw.h"
 #include "gl_texmgr.h"
 #include "glquake.h"
-#include "vr_engine_draw.hpp"
-#include "vr_engine_render.hpp"
-#include "vr_alloccount.h"
-#include "vr_profile.h"
+#include "q_version.h"
+#include "r_passes.h"
+#include "screen.h"
+#include "vid.h"
+#include "wad.h"
+
 #include "cvars/vr_cvars_debug.hpp"
 #include "cvars/vr_cvars_particle.hpp"
-#include "vr_retro.h"
-#include "vr_retro.hpp"
-#include "vr_foveated.hpp"
-#include "vr_gatepicture.hpp"
-#include "vr_gatetransition.hpp"
-#include "vr_stereo.hpp"
-#include "vr_temporal.hpp"
-#include "vr_flatlook.hpp"
-#include "vr_visor.hpp"
+#include "qvk_programs.h"
+#include "vr_alloccount.h"
+#include "vr_api_client.h"
+#include "vr_api_fs.h"
+#include "vr_api_render.h"
+#include "vr_device.hpp"
+#include "vr_diskcache.hpp"
+#include "vr_engine_draw.hpp"
+#include "vr_engine_render.hpp"
+#include "vr_flatplay.hpp"
+#include "vr_name_hash.hpp"
 #include "vr_particles.hpp"
+#include "vr_retro.hpp"
+
+#include <glm/mat4x4.hpp>
+#include <glm/matrix.hpp>
+#include <glm/vec2.hpp>
+#include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
 
 #include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Base/Memcmp.hpp"
 #include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/Memset.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strlen.hpp"
-#include "vr_name_hash.hpp"
-#include "Zancle/Container/Array.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Pow.hpp"
 #include "Zancle/String/String.hpp"
 #include "Zancle/String/StringView.hpp"
-#include "Zancle/String/ToString.hpp"
 #include "Zancle/Vocabulary/Span.hpp"
-#include "vr_api_fs.h"
-#include "vr_api_client.h"
-#include "q_gltypes.h"
-#include "vr_api_render.h"
-
-#include "SDL_video.h"
-
-
-#ifndef GL_TEXTURE_LOD_BIAS
-    #define GL_TEXTURE_LOD_BIAS 0x8501
-#endif
 
 namespace qvr::gfx
 {
 namespace
 {
 
-constexpr const char* vertexShader = ""; // Quake/shaders/gfx/triangles.vert
+// ----------------------------------------------------------------------------------------------------------------
+// The open pass, and the view it draws.
 
-// MODE: the Shade, one program each (compiled with "#define MODE n" and BLENDED, programFor): each gets only the
-// registers its own shade needs (the screen's glow needs many; a particle's texture read few), no branch on the
-// mode. BLENDED (every blend but Opaque): a fragment that adds nothing is discarded (all four zero: with every
-// blend it leaves the target as it was), so the blend unit skips its read and write (the transparent part of a
-// particle's or decal's quad), and a soft one reads the scene's distances only where it shows. Params: the shade's
-// settings (State::params).
-//
-// Mode 4, a screen (the wrist gadget's, the ammo screens'): the texture's brightness (between its
-// luminance and its brightest channel, so that the status bar's gold numbers and the face read as
-// bright as the text) in the phosphor's colour, and with CRT strength k: scanlines and a faint
-// aperture grille (one a pixel of its virtual screen, Size: fading out where they would be finer
-// than the eye's pixels), a darker rim, a slight flicker, a soft bar rolling down, faint static a
-// pixel at a time; while it glitches (g), bands torn sideways, the colours split and the static
-// thick. Seeded by time only: both eyes see the same. With glow s (Params.w, vr_screen_text_glow):
-// the lit strokes' cores whitish and a soft halo round them (glow(): from the texture's mipmaps),
-// under the scanlines and torn with the rest. With TrueColor 1 (the wrist gadget's: State::trueColor) the texture is
-// shown in its own colours (its near-white text, its red warnings, its tinted background), each channel torn apart as
-// the phosphor's were; only white strokes get the whitish cores, and the halo is in the strokes' own colours.
-constexpr const char* fragmentShader = ""; // Quake/shaders/gfx/shade.frag
-
-// One program per shade and whether it blends without writing depth (programFor): 0 not made yet.
-constexpr int shadeCount = static_cast<int>(Shade::Hologram) + 1;
-GLuint        programs[shadeCount][2][2]{}; // [shade][blended][retro: Shade::Texture's with retro textures]
-bool          programFailed[shadeCount][2][2]{};
-
-[[nodiscard]] GLuint compile(GLenum type, const char* source, const char* name)
+struct Open
 {
-    VR_GLStep("compile %s %s shader",
-              name,
-              type == GL_VERTEX_SHADER     ? "vertex"
-              : type == GL_FRAGMENT_SHADER ? "fragment"
-                                           : "compute");
-    const GLuint shader = GL_CreateShaderFunc(type);
-    VR_GLShaderSource(shader, 1, &source); // (-glescompat: as ES 3.2 GLSL)
-    GL_CompileShaderFunc(shader);
-    (void)gfx::compiled(shader, name); // (a failed one still given: its program's link fails)
-    return shader;
-}
-
-// The particles' quads (ParticleInstance, drawParticles): six vertices each, read from the frame's records (no vertex
-// attributes), the same arithmetic as the CPU's quads were made with (vr_particles.cpp, before round 21).
-constexpr const char* particleVertexShader = ""; // Quake/shaders/gfx/particles.vert
-
-glm::vec4 particleSupport[16]{};
-glm::vec2 particleAtlasSize{1.f};
-
-// [waste: vr_debug_particle_waste's counting variants][0 plain, 1 reference, 2 plain half, 3/4 general fast full/half,
-// 5/6 centre-near full/half, 7-10 trimmed]
-GLuint particleProgram[2][11]{};
-bool   particleProgramFailed[2][11]{};
-GLuint particleWasteBuffer  = 0; // vr_debug_particle_waste's counts (particleWasteSlots x 3), made on its first draw
-bool   particleWasteCounted = false; // drawn into since the last readParticleWaste
-
-// drawParticlesHalf's: its target (two, for the eyes' size and the spectator camera's), and the pass blending it into
-// the scene.
-using HalfTarget = gfx::RenderTarget;
-HalfTarget halfTargets[2];
-bool       halfTargetFailed          = false; // its framebuffer was incomplete: drawn full size from then on
-int        halfTargetNext            = 0;
-int        halfTargetsMadeCount      = 0; // (vr_frame_log: made again each frame, they would thrash)
-GLuint     halfCompositeProgram      = 0;
-bool       halfCompositeFailed       = false;
-GLuint     halfDepthCompositeProgram = 0; // the depth-aware blend's (halfDepthCompositeFs)
-bool       halfDepthCompositeFailed  = false;
-// Its framebuffer: the scene's colour alone (its depth is read), attached at each use (GL reuses a deleted texture's
-// name: the scene's targets made again at another size can come back under the same one).
-GLuint halfCompositeFbo = 0;
-// The colour textures last found complete with it (checked once a texture): two, as single-pass stereo gives each eye
-// its own.
-GLuint halfCompositeColor[2] = {};
-constexpr float halfDepthTolerance = 0.1f; // a texel is at a pixel's distance within this much of it (and 8 units) of the nearest
-
-// drawReverseOrder's (vr_particle_saturate): the particles composited in reverse order ("under": the last drawn,
-// on top, first) into a target of their own, the scene's depth and stencil attached, and blended over the scene once.
-// Between batches the pixels already opaque are marked in the stencil (bits no one else uses), and the later batches
-// (the particles under them) skip them: the same image (compositing is associative), less fill.
-// Its colour: one texture for each size (the eyes', the spectator camera's), cleared at each use.
-struct UnderColor
-{
-    GLuint texture = 0;
-    int    width = 0, height = 0;
+    qvk_cmd*        c{nullptr};
+    const r_view_t* view{nullptr}; // null: no view's (a canvas)
 };
-za::Array<UnderColor, 2> underColors;
-int                      underColorNext = 0;
-// Its framebuffers: one for each colour texture and scene depth texture (the eyes', each eye's own with single-pass
-// stereo, a teleporter view's, the spectator camera's), attached and checked once, kept while both are, so the views
-// taking turns don't attach and check again each time. The stencil's marks are the depth texture's.
-struct UnderTarget
+
+int drawsOutside = 0; // seat-shared: draws made with no pass open, so far
+
+// Where a draw goes. None: nothing is drawn; said the first time, then now and then, not each frame.
+[[nodiscard]] Open openPass(const char* what)
 {
-    GLuint texture    = 0; // the colour (an UnderColor's)
-    GLuint fbo        = 0; // the colour and the scene's depth/stencil
-    GLuint markFbo    = 0; // the scene's depth/stencil alone (the marking pass reads the colour)
-    GLuint depth      = 0; // the depth/stencil texture attached (0: a free slot)
-    int    generation = 0; // the stencil value (underStencilBits) of the last draw's marks
+    Open open;
+    open.c = R_OpenPass(&open.view);
+    if (!open.c && drawsOutside++ % 100000 == 0)
+    {
+        Con_Warning("gfx: %s drawn with no pass open: not drawn (%d such draws so far)\n", what, drawsOutside);
+    }
+    return open;
+}
+
+// The first eye's clip space to the second's, kept while the two eyes' matrices stay the same (every draw of a view).
+struct EyeToEye
+{
+    float      viewproj[2][16]{};
+    glm::dmat4 matrix{1.0};
 };
-za::Array<UnderTarget, 6> underTargets;
-int                       underTargetNext = 0;
-int underTargetsMadeCount                 = 0; // framebuffers attached and checked so far (vr_stereo_targets_test)
+mem::Device<EyeToEye> eyeToEye;
 
-void freeUnderTarget(UnderTarget& t)
+[[nodiscard]] glm::dmat4 toDouble(const float (&m)[16])
 {
-    if (t.fbo)
+    glm::dmat4 out;
+    for (int i = 0; i < 16; i++)
     {
-        GL_DeleteFramebuffersFunc(1, &t.fbo);
-        GL_DeleteFramebuffersFunc(1, &t.markFbo);
+        out[i / 4][i % 4] = static_cast<double>(m[i]);
     }
-    t = UnderTarget{};
-}
-GLuint           underMarkProgram      = 0;
-GLuint           underCompositeProgram = 0;
-bool             underFailed           = false; // its programs
-bool             underWarned           = false; // an incomplete framebuffer said once
-constexpr GLuint underStencilBits      = 0x7c;  // the marks' (sky 1, OIT 2: gl_sky.c, gl_rmain.c; 0x80 State::once's)
-constexpr int    underStencilShift     = 2;
-constexpr int    underGenerations      = 31; // the marks' values, 1..31 (0: cleared)
-constexpr GLenum underTextureUnit      = GL_TEXTURE7;
-
-// A full-screen triangle (halfCompositeVs). Marks (the stencil bit) the pixels as opaque as Opaque.
-constexpr const char* underMarkFs = ""; // Quake/shaders/gfx/under_mark.frag
-// The particles composited (premultiplied, with their coverage in alpha) over the scene.
-constexpr const char* underCompositeFs = ""; // Quake/shaders/gfx/under.frag
-
-constexpr const char* halfCompositeVs = ""; // Quake/shaders/gfx/composite.vert
-// Premultiplied: over the scene as the particles themselves would have been. Each texel is the scene's pixels 2x, 2y
-// .. 2x + 1, 2y + 1 (the scene's viewport halved).
-constexpr const char* halfCompositeFs = ""; // Quake/shaders/gfx/half.frag
-// The same, depth-aware (a bilateral blend): a half-size texel holds the particles in
-// front of the nearest of its four pixels (their distances, SceneDistances); a pixel blends the four texels round it
-// by their bilinear weights, each only if its distance is the pixel's own (the scene's full-size depth), within 10% and
-// 8 units of the nearest one's. On one surface: all four, as before. Where a crate's edge crosses a texel, the pixels
-// of the wall behind take the wall's texels beside them (not the crate's, whose particles stop at the crate), and the
-// crate's pixels the crate's (no smoke or fire in front of the wall bled onto the crate's edge: no halo). Drawn into
-// the scene's colour alone (halfCompositeFbo): its depth is read.
-constexpr const char* halfDepthCompositeFs = ""; // Quake/shaders/gfx/half_depth.frag
-
-// The fragment shader for a shade, blended or not, with retro textures or not (Shade::Texture).
-[[nodiscard]] za::String fragmentFor(int shade, bool blended, bool retro)
-{
-    za::String f = "#version 430\n#define MODE " + za::toString(shade) + "\n#define BLENDED " + (blended ? "1" : "0") +
-                   "\n#define RETRO " + (retro ? "1" : "0") + "\n";
-    if (retro)
-    {
-        f += QVR_RETRO_GLSL(QS_STRINGIFY(QVR_RETRO_LUT_UNIT_GFX));
-    }
-    return f + fragmentShader;
+    return out;
 }
 
-// The tube (TubeRing, drawTube): six vertices a quad, `Sides` quads round each pair of consecutive rings, read from the
-// frame's records (no vertex attributes), lit per vertex.
-constexpr const char* tubeVertexShader = ""; // Quake/shaders/gfx/tube.vert
-
-GLuint tubeProgram       = 0;
-bool   tubeProgramFailed = false;
-bool   tubeFirstDrawn    = false; // (prepareTube: drawn once in the load; developer 1 prints the first draw's time)
-bool   tubeWarming       = false;
-
-// The tube's program, compiled at its first use (prepareTube: in the map's load). False if it failed.
-bool ensureTubeProgram()
+// A draw's transform for each eye. `mvp` is the first one's; the second's is viewproj[1] * inverse(viewproj[0]) * mvp, in
+// doubles (in floats what lies on a wall would flicker against it), or viewproj[1] itself for what is in world space.
+void setMvps(float (&mvps)[2][16], const glm::mat4& mvp, bool clipSpace, const r_view_t* view)
 {
-    if (!tubeProgram && !tubeProgramFailed)
+    static_assert(sizeof(glm::mat4) == sizeof(mvps[0]));
+    ZA_MEMCPY(mvps[0], &mvp[0][0], sizeof(mvps[0]));
+    if (!view || view->eyes != 2 || clipSpace)
     {
-        const double     start    = Sys_DoubleTime();
-        const za::String fragment = "#version 430\n#define MODE " + za::toString(static_cast<int>(Shade::Color)) +
-                                    "\n#define BLENDED 0\n#define RETRO 0\n#define TUBE_PATTERN 1\n" + fragmentShader;
-        tubeProgram               = glProgram(tubeVertexShader, fragment.cStr(), "vr tube");
-        tubeProgramFailed         = !tubeProgram;
-        gfx::ownDeferred(tubeProgram, &tubeProgramFailed);
-        Con_DPrintf("VR: tube: program made in %.2f ms\n", (Sys_DoubleTime() - start) * 1000.0);
-    }
-    return tubeProgram != 0;
-}
-
-// The bent mesh (BentDraw, drawBent): gl_VertexID's copy and mesh vertex; the curve's sample at its arc length by a
-// binary search (the samples' pos.w), interpolated, extrapolated along the end segments past the ends.
-constexpr const char* bentVertexShader = ""; // Quake/shaders/gfx/bent.vert
-
-// As the alias models' (gl_shaders.h): an ALPHABRIGHT skin's lit texels (alpha 1) times the light, its fullbright ones
-// (alpha 0) as they are, a fullbright texture added; clamped to the scene's brightest (vr_tonemap), fogged.
-constexpr const char* bentFragmentShader = ""; // Quake/shaders/gfx/bent.frag
-
-GLuint bentProgram       = 0;
-bool   bentProgramFailed = false;
-
-// The program for a shade; blended: a blend other than Opaque, writing no depth (zero fragments discarded). 0 if it
-// does not build.
-GLuint programFor(Shade shade, bool blended, bool retro)
-{
-    const int s = static_cast<int>(shade);
-    retro       = retro && shade == Shade::Texture;
-    GLuint& p   = programs[s][blended][retro];
-    if (p || programFailed[s][blended][retro])
-    {
-        return p;
-    }
-    p = glProgram(vertexShader, fragmentFor(s, blended, retro).cStr(), retro ? "vr triangles (retro)" : "vr triangles");
-    programFailed[s][blended][retro] = !p;
-    gfx::ownDeferred(p, &programFailed[s][blended][retro]);
-    return p;
-}
-
-// State::prevFromNow's: the same triangles again into the eye's motion target alone (temporal::beginOwnMotion), their
-// texels as the scene's models write them (QVR_TEMPORAL_WRITE, vr_glsl.h; its block QVR_TEMPORAL_BLOCK's, binding 7).
-#define QVR_OWN_MOTION_BLOCK ""                 // in the files of the texts that name it
-constexpr const char* ownMotionVs      = "";    // Quake/shaders/gfx/motion.vert
-constexpr const char* ownMotionFs      = "";    // Quake/shaders/gfx/motion.frag
-GLuint                ownMotionProgram = 0;     // seat-shared: a GL program
-bool                  ownMotionFailed  = false; // seat-shared: a GL program's build result
-
-// (also at start-up, precompilePrograms: made at its first draw it was a link in play, ROUND26 "allyx")
-void ensureOwnMotionProgram()
-{
-    if (!ownMotionProgram && !ownMotionFailed)
-    {
-        ownMotionProgram = glProgram(ownMotionVs, ownMotionFs, "vr triangles' own motion");
-        ownMotionFailed  = !ownMotionProgram;
-        gfx::ownDeferred(ownMotionProgram, &ownMotionFailed);
-    }
-}
-
-// After a draw with State::prevFromNow: its vertices again, writing their own motion where they were drawn (the same
-// depth: the engine's test, pulled a little towards the eye so the second program's rounding never loses a pixel).
-void drawOwnMotion(za::SizeT count, const glm::mat4& mvp, const State& state)
-{
-    if (!state.prevFromNow || !ownMotionWritten(state) || !temporal::beginOwnMotion())
-    {
+        ZA_MEMCPY(mvps[1], &mvp[0][0], sizeof(mvps[1])); // (never read with one eye)
         return;
     }
-    GL_UseProgram(ownMotionProgram);
-    GL_SetState(GLS_CULL_NONE | GLS_ATTRIBS(1) | GLS_BLEND_OPAQUE | GLS_NO_ZWRITE);
-    GL_UniformMatrix4fvFunc(0, 1, GL_FALSE, &mvp[0][0]);
-    GL_UniformMatrix4fvFunc(1, 1, GL_FALSE, &(*state.prevFromNow)[0][0]);
-    const float toward = gl_clipcontrol_able ? 1.f : -1.f; // (reversed Z: nearer is larger)
-    glEnable(GL_POLYGON_OFFSET_FILL);
-    glPolygonOffset(toward, toward * 4.f);
-    glDrawArrays(GL_TRIANGLES, 0, static_cast<GLsizei>(count));
-    glPolygonOffset(0.f, 0.f);
-    glDisable(GL_POLYGON_OFFSET_FILL);
-    temporal::endOwnMotion();
+    if (ZA_MEMCMP(mvps[0], view->viewproj[0], sizeof(mvps[0])) == 0)
+    {
+        ZA_MEMCPY(mvps[1], view->viewproj[1], sizeof(mvps[1]));
+        return;
+    }
+    if (ZA_MEMCMP(eyeToEye.viewproj, view->viewproj, sizeof(eyeToEye.viewproj)) != 0)
+    {
+        ZA_MEMCPY(eyeToEye.viewproj, view->viewproj, sizeof(eyeToEye.viewproj));
+        eyeToEye.matrix = toDouble(view->viewproj[1]) * glm::inverse(toDouble(view->viewproj[0]));
+    }
+    const glm::mat4 second{eyeToEye.matrix * glm::dmat4{mvp}};
+    ZA_MEMCPY(mvps[1], &second[0][0], sizeof(mvps[1]));
 }
 
-// Retro textures' block and palette table for a draw with set `set` (0: none).
-void bindRetro(int set)
+void setEyes(float (&eyes)[2][4], const r_view_t* view)
 {
-    if (set > 0)
+    for (int e = 0; e < 2; e++)
     {
-        retro::bindForDraw(QVR_RETRO_LUT_UNIT_GFX);
-        GL_Uniform1iFunc(9, set);
+        const float* const from = view ? view->origin[view->eyes == 2 ? e : 0] : r_refdef.vieworg;
+        ZA_MEMCPY(eyes[e], from, sizeof(float) * 3);
     }
 }
 
-// begin2D() / end2D().
-struct Saved2D
+template <za::SizeT N>
+void store3(float (&out)[N], const glm::vec3& v)
 {
-    bool       active{false};
-    glcanvas_t canvas{};
-    GLuint     mipmapped{0}; // the target's texture, if its mipmaps are to be rebuilt
-};
-Saved2D saved2D;
-GLuint  canvasMipmapped = 0; // the panel canvas's texture between beginCanvas and endCanvas, when it has mipmaps
-
-// Where the engine draws its 2D pass: the post-processing composite, or the window. Set rather than
-// read back: glGet* makes the CPU wait for the driver (about half a millisecond a call with a
-// threaded driver).
-void bindWindow()
-{
-    GL_BindFramebufferFunc(GL_FRAMEBUFFER, GL_NeedsPostprocess() ? framebufs.composite.fbo : 0);
-    glViewport(glx, gly, glwidth, glheight);
+    out[0] = v.x;
+    out[1] = v.y;
+    out[2] = v.z;
 }
 
-// By name; looked up by a const char* without making a za::String of it (a transparent hash).
-ankerl::unordered_dense::map<za::String, qpic_t*, qza::NameHash, qza::NameEqual> pics;
-
-[[nodiscard]] qpic_t* picNamed(const char* name)
+void store4(float (&out)[4], const glm::vec4& v)
 {
-    const auto it = pics.find(za::StringView{name});
-    if (it != pics.end())
-    {
-        return it->second;
-    }
-    qpic_t* p = Draw_PicFromWad(name);
-    pics.emplace(name, p);
-    return p;
+    ZA_MEMCPY(out, &v[0], sizeof(out));
 }
 
-GLuint copyFbo = 0;
-
-// glBlendFuncSeparate (GL 1.4), which Ironwail does not load.
-using BlendFuncSeparateFn             = void(APIENTRY*)(GLenum, GLenum, GLenum, GLenum);
-BlendFuncSeparateFn blendFuncSeparate = nullptr;
-
-} // namespace
-
-void onGameDirChanged()
-{
-    pics.clear();
-}
-
-unsigned glProgram(const char* vertex, const char* fragment, const char* name)
-{
-    const GLuint vs = compile(GL_VERTEX_SHADER, vertex, name);
-    // (OpenGL ES links no graphics program without a fragment shader: an empty one there; gl_shaders.c the same)
-    const char* const fsSource = fragment                         ? fragment
-                                 : VR_GLESForm(VR_GLES_FORM_GLSL) ? "#version 430\nvoid main() {}\n"
-                                                                  : nullptr;
-    const GLuint      fs       = fsSource ? compile(GL_FRAGMENT_SHADER, fsSource, name) : 0;
-    return gfx::linkProgram(vs, fs, name);
-}
-
-namespace
-{
-
-// The program and state for `state`, its uniforms and textures set; false if there is no program.
-// The bound program's model FOV uniforms (QVR_FLATFOV_GFX_GLSL); outside flatscreen play they stay as linked, all zero.
-void flatFovUniforms(bool on)
+// Flatscreen play's model FOV (gfx/flatfov.glsl); outside it the block's zeros: off.
+template <typename Block>
+void setFlatFov(Block& b, bool on)
 {
     if (!flatplay::active())
     {
         return;
     }
     const flatplay::ModelFov f = flatplay::modelFov();
-    GL_Uniform3fFunc(94, f.eye.x, f.eye.y, f.eye.z);
-    GL_Uniform3fFunc(95, f.axis.x, f.axis.y, f.axis.z);
-    GL_Uniform3fFunc(96, on ? f.numbers.x : 0.f, f.numbers.y, f.numbers.z);
+    store3(b.FlatFovEye, f.eye);
+    store3(b.FlatFovAxis, f.axis);
+    store3(b.FlatFovNumbers, {on ? f.numbers.x : 0.f, f.numbers.y, f.numbers.z});
 }
 
-[[nodiscard]] bool beginDraw(const glm::mat4& mvp, const State& state, Texture texture)
+// The scene's distances that a draw names itself in place of the open view's, until the end of the scope.
+class OwnDistances
 {
-    const bool   retro   = state.retro > 0 && state.shade == Shade::Texture;
-    const GLuint program = programFor(state.shade, state.blend != Blend::Opaque && !state.depthWrite, retro);
-    if (!program)
+public:
+    OwnDistances(const Open& open, Texture distances)
     {
-        return false;
+        if (!distances || (open.view && open.view->set.image[QVK_VI_DISTANCES] == distances))
+        {
+            return;
+        }
+        m_open                      = open;
+        qvk_view own                = open.view ? open.view->set : qvk_view{};
+        own.image[QVK_VI_DISTANCES] = distances;
+        qvk_set_view(open.c, &own);
     }
+    ~OwnDistances()
+    {
+        if (m_open.c)
+        {
+            const qvk_view none{};
+            qvk_set_view(m_open.c, m_open.view ? &m_open.view->set : &none);
+        }
+    }
+    OwnDistances(const OwnDistances&)            = delete;
+    OwnDistances& operator=(const OwnDistances&) = delete;
 
-    unsigned flags = GLS_CULL_NONE | GLS_ATTRIBS(4);
-    flags |= state.blend == Blend::Opaque ? GLS_BLEND_OPAQUE : GLS_BLEND_ALPHA;
-    if (!state.depthTest)
-    {
-        flags |= GLS_NO_ZTEST;
-    }
-    if (!state.depthWrite)
-    {
-        flags |= GLS_NO_ZWRITE;
-    }
+private:
+    Open m_open;
+};
 
-    GL_UseProgram(program);
-    flatFovUniforms(state.flatModelFov);
-    GL_SetState(flags);
-    if (state.blend == Blend::Premultiplied)
+// Retro textures' palettes are in the view's own block: without it they are drawn as they are.
+[[nodiscard]] bool retroIn(const r_view_t* view, int set)
+{
+    return set > 0 && view && view->set.block[QVK_VB_RETRO].size > 0;
+}
+
+// ----------------------------------------------------------------------------------------------------------------
+// Triangles.
+
+static_assert(sizeof(Vertex) == 40); // (QVK_V_GFX)
+static_assert(static_cast<int>(Shade::Screen) == QVK_VR_TRIANGLES_MODE_SCREEN &&
+              static_cast<int>(Shade::Hologram) == QVK_VR_TRIANGLES_MODE_HOLOGRAM);
+
+[[nodiscard]] qvk_blend blendOf(Blend blend)
+{
+    switch (blend)
     {
-        glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
+        case Blend::Opaque:
+            return QVK_BLEND_NONE;
+        case Blend::Alpha:
+            return QVK_BLEND_ALPHA;
+        case Blend::Premultiplied:
+            return QVK_BLEND_PREMUL;
+        case Blend::Modulate:
+            return QVK_BLEND_MOD;
+        case Blend::Additive:
+            return QVK_BLEND_ALPHA_ADD;
     }
-    else if (state.blend == Blend::Modulate)
+    return QVK_BLEND_NONE;
+}
+
+[[nodiscard]] qvk_state stateOf(int program, qvk_vertex vertex, qvk_blend blend, qvk_cull cull, qvk_ztest z, int flags = 0)
+{
+    qvk_state s{};
+    s.program  = static_cast<uint16_t>(program);
+    s.vertex   = static_cast<uint8_t>(vertex);
+    s.blend    = static_cast<uint8_t>(blend);
+    s.cull     = static_cast<uint8_t>(cull);
+    s.z        = static_cast<uint8_t>(z);
+    s.topology = QVK_TRIANGLES;
+    s.flags    = static_cast<uint16_t>(flags);
+    return s;
+}
+
+template <typename Block>
+[[nodiscard]] qvk_draw_desc drawOf(const qvk_state& state, const Block& block, za::SizeT count)
+{
+    return {.state = &state, .block = &block, .blocksize = sizeof(Block), .count = static_cast<uint32_t>(count)};
+}
+
+// State::once: the bands of Shade::SoftEdge's falloff drawn one after another, the strongest first.
+constexpr int onceBands = 4;
+
+// Each pixel drawn by one of the vertices' fragments only (QVK_ST_ONCE: the first), then the marks cleared by the same
+// vertices again: the same fragments, the same depth test, nothing else drawn.
+void drawOnce(const Open& open, qvk_draw_desc d, qvk_state s, qvk_block_vr_triangles& b, bool softEdge)
+{
+    const int bands = softEdge ? onceBands : 1;
+    d.state         = &s;
+    d.block         = &b;
+    s.stencil       = QVK_ST_ONCE;
+    for (int i = 0; i < bands; i++)
     {
-        glBlendFunc(GL_DST_COLOR, GL_ONE_MINUS_SRC_ALPHA);
+        if (bands > 1)
+        {
+            b.Band[0] = i + 1 < bands ? 1.f - static_cast<float>(i + 1) / static_cast<float>(bands) : -1.f;
+            b.Band[1] = i == 0 ? 2.f : 1.f - static_cast<float>(i) / static_cast<float>(bands);
+        }
+        qvk_draw(open.c, &d);
     }
-    else if (state.blend == Blend::Additive)
+    b.Band[0] = -1.f;
+    b.Band[1] = 2.f;
+    s.stencil = QVK_ST_ONCE_CLEAR;
+    s.flags   = QVK_NO_COLOR;
+    qvk_draw(open.c, &d);
+    qvk_stencil_default(open.c, QVK_ST_OFF); // (the reactive mark ends at such a draw)
+}
+
+// After a draw with State::prevFromNow: its vertices again, writing their own motion where they were drawn (the same
+// depth, pulled a little towards the eye so the second program's rounding never loses a pixel).
+void drawOwnMotion(const Open& open, qvk_range vertices, za::SizeT count, const State& state, const qvk_block_vr_triangles& drawn)
+{
+    if (!state.prevFromNow || !ownMotionWritten(state))
     {
-        glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+        return;
     }
-    GL_UniformMatrix4fvFunc(0, 1, GL_FALSE, &mvp[0][0]);
+    qvk_block_vr_triangles_motion b;
+    ZA_MEMCPY(b.Mvps, drawn.Mvps, sizeof(b.Mvps));
+    ZA_MEMCPY(b.PrevFromNow, &(*state.prevFromNow)[0][0], sizeof(b.PrevFromNow));
+    // (QVK_MOTION alone: the shader writes no colour 0; with QVK_NO_COLOR nothing at all would be written)
+    const qvk_state s = stateOf(QVK_VR_TRIANGLES_MOTION, QVK_V_GFX, QVK_BLEND_NONE, QVK_CULL_NONE, QVK_Z_TEST, QVK_MOTION);
+    qvk_draw_desc d = drawOf(s, b, count);
+    d.vertices[0]   = vertices;
+    d.offset        = -4.f;
+    d.slope         = -1.f;
+    qvk_draw(open.c, &d);
+}
+
+void drawVertices(const Open& open, qvk_range vertices, za::SizeT count, const glm::mat4& mvp, const State& state, Texture texture)
+{
+    const bool blended = state.blend != Blend::Opaque && !state.depthWrite;
+    const bool retro   = state.shade == Shade::Texture && retroIn(open.view, state.retro);
+
+    qvk_block_vr_triangles b{};
+    setMvps(b.Mvps, mvp, state.clipSpace, open.view);
+    setEyes(b.Eyes, open.view);
+    setFlatFov(b, state.flatModelFov);
+    b.Band[0] = -1.f; // (every falloff: State::once's bands narrow it)
+    b.Band[1] = 2.f;
     if (state.shade == Shade::Screen || state.shade == Shade::Hologram)
     {
-        GL_Uniform4fFunc(2, state.params.x, state.params.y, state.params.z, state.params.w);
-        GL_Uniform3fFunc(3, state.screen.x, state.screen.y, state.screen.z);
-        GL_Uniform1fFunc(16, state.trueColor ? 1.f : 0.f);
+        store4(b.Params, state.params);
+        store3(b.Size, state.screen);
+        b.TrueColor = state.trueColor ? 1.f : 0.f;
     }
     if (state.shade == Shade::Screen)
     {
-        GL_Uniform4fFunc(18, state.frame.x, state.frame.y, state.frame.z, state.frame.w);
-        GL_Uniform4fFunc(19, state.glass.x, state.glass.y, state.glass.z, state.glass.w);
-        GL_Uniform1fFunc(20, state.taper);
-        GL_Uniform1fFunc(21, state.inkAlpha);
-        GL_Uniform1fFunc(22, state.lodBias);
+        store4(b.Frame, state.frame);
+        store4(b.Glass, state.glass);
+        b.Taper    = state.taper;
+        b.InkAlpha = state.inkAlpha;
+        b.LodBias  = state.lodBias;
     }
-    GL_Uniform1iFunc(4, state.sceneDistances ? 1 : 0);
-    if (state.shade == Shade::SoftEdge)
-    {
-        GL_Uniform2fFunc(17, -1.f, 2.f); // (every falloff: State::once's bands narrow it)
-    }
-    if (retro)
-    {
-        bindRetro(state.retro);
-    }
-    if (texture)
-    {
-        GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, texture);
-    }
-    if (state.sceneDistances)
-    {
-        GL_BindNative(GL_TEXTURE1, GL_TEXTURE_2D, state.sceneDistances);
-    }
-    return true;
-}
+    b.SoftOn   = state.sceneDistances ? 1 : 0;
+    b.RetroSet = retro ? state.retro : 0;
+    b.Tex_     = texture;
 
-// State::once's: the stencil bit marking the pixels drawn (no one else's: sky 1, OIT 2, the particles' reverse-order
-// marks 0x7c), and the bands of Shade::SoftEdge's falloff drawn one after another, the strongest first.
-constexpr GLuint onceStencilBit = 0x80;
-constexpr int    onceBands      = 4;
+    const qvk_ztest z = !state.depthTest ? QVK_Z_OFF : state.depthWrite ? QVK_Z_WRITE : QVK_Z_TEST;
+    const qvk_state s = stateOf(QVK_VR_TRIANGLES_AT(static_cast<int>(state.shade), blended ? 1 : 0, retro ? 1 : 0),
+                                QVK_V_GFX,
+                                blendOf(state.blend),
+                                QVK_CULL_NONE,
+                                z,
+                                state.mask);
+    qvk_draw_desc   d = drawOf(s, b, count);
+    d.vertices[0]     = vertices;
 
-// `count` vertices from `buffer` at `offset`, then the blend put back as GLS_BLEND_ALPHA expects it. State::once: each
-// pixel drawn by one of them only (in bands, strongest first), then the marks cleared by the same vertices again.
-void drawVertices(GLuint buffer, const GLbyte* offset, za::SizeT count, const State& state)
-{
-    GL_BindBuffer(GL_ARRAY_BUFFER, buffer);
-    GL_VertexAttribPointerFunc(0, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), offset + offsetof(Vertex, pos));
-    // NOLINTNEXTLINE(clang-analyzer-core.NullPointerArithm): a buffer offset (GL's pointer-typed offsets into the bound VBO)
-    GL_VertexAttribPointerFunc(1, 2, GL_FLOAT, GL_FALSE, sizeof(Vertex), offset + offsetof(Vertex, uv));
-    GL_VertexAttribPointerFunc(2, 4, GL_FLOAT, GL_FALSE, sizeof(Vertex), offset + offsetof(Vertex, color));
-    GL_VertexAttribPointerFunc(3, 1, GL_FLOAT, GL_FALSE, sizeof(Vertex), offset + offsetof(Vertex, soft));
+    const OwnDistances own{open, state.sceneDistances};
     if (state.once)
     {
-        glEnable(GL_STENCIL_TEST);
-        glStencilMask(onceStencilBit);
-        glStencilFunc(GL_NOTEQUAL, onceStencilBit, onceStencilBit);
-        glStencilOp(GL_KEEP, GL_KEEP, GL_REPLACE);
-        const int bands = state.shade == Shade::SoftEdge ? onceBands : 1;
-        for (int b = 0; b < bands; b++)
-        {
-            if (bands > 1)
-            {
-                const float hi = b == 0 ? 2.f : 1.f - static_cast<float>(b) / static_cast<float>(bands);
-                const float lo = b + 1 < bands ? 1.f - static_cast<float>(b + 1) / static_cast<float>(bands) : -1.f;
-                GL_Uniform2fFunc(17, lo, hi);
-            }
-            glDrawArrays(GL_TRIANGLES, 0, static_cast<GLsizei>(count));
-        }
-        // The marks cleared (the same fragments: the same depth test, nothing else drawn).
-        if (bands > 1)
-        {
-            GL_Uniform2fFunc(17, -1.f, 2.f);
-        }
-        glColorMask(GL_FALSE, GL_FALSE, GL_FALSE, GL_FALSE);
-        glStencilFunc(GL_ALWAYS, 0, onceStencilBit);
-        glStencilOp(GL_KEEP, GL_KEEP, GL_ZERO);
-        glDrawArrays(GL_TRIANGLES, 0, static_cast<GLsizei>(count));
-        glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
-        glStencilMask(~0u);
-        glStencilFunc(GL_ALWAYS, 0, ~0u);
-        glStencilOp(GL_KEEP, GL_KEEP, GL_KEEP);
-        glDisable(GL_STENCIL_TEST);
+        drawOnce(open, d, s, b, state.shade == Shade::SoftEdge);
     }
     else
     {
-        glDrawArrays(GL_TRIANGLES, 0, static_cast<GLsizei>(count));
+        qvk_draw(open.c, &d);
     }
-    GL_BindBuffer(GL_ARRAY_BUFFER, 0);
+    drawOwnMotion(open, vertices, count, state, b);
+}
 
-    if (state.blend == Blend::Premultiplied || state.blend == Blend::Modulate || state.blend == Blend::Additive)
+// ----------------------------------------------------------------------------------------------------------------
+// Uploads.
+
+// New contents for a buffer kept over frames. Written in place, before this frame's passes; into a new buffer when it
+// is too small, or when this frame has draws of the old contents (`usedIn`: they keep the old one).
+void put(const char* name, qvk_buffer& buffer, za::SizeT& capacity, za::U64 usedIn, const void* data, za::SizeT bytes)
+{
+    if (bytes > capacity || (buffer.id && usedIn == qvk_frame_number()))
     {
-        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA); // what GLS_BLEND_ALPHA expects
+        qvk_buffer_destroy(&buffer);
+        capacity = bytes > capacity ? bytes + bytes / 2 : capacity; // room to grow
+        buffer   = qvk_buffer_create(name, static_cast<uint32_t>(capacity), nullptr);
     }
+    qvk_buffer_write(buffer, 0, data, static_cast<uint32_t>(bytes));
+}
+
+[[nodiscard]] unsigned frameSerial()
+{
+    return static_cast<unsigned>(qvk_frame_number());
+}
+
+// A batch drawn from an upload of an earlier frame: the upload space is the frame's own (two frames later it holds
+// other data, drawn as garbage; a once-a-frame cache keyed by host_framecount, drawn again by a frame of
+// SCR_ModalMessage's, did). Not drawn, and said once a frame.
+unsigned staleUploadPrinted = 0;
+
+[[nodiscard]] bool staleUpload(const char* what, unsigned serial)
+{
+    const unsigned now = frameSerial();
+    if (serial == now)
+    {
+        return false;
+    }
+    if (staleUploadPrinted != now)
+    {
+        staleUploadPrinted = now;
+        Con_Printf("glstate: %s of an earlier frame's upload not drawn (frame %u, now %u)\n", what, serial, now);
+    }
+    return true;
 }
 
 } // namespace
 
 bool ownMotionWritten(const State& state)
 {
-    if (state.blend != Blend::Opaque || !state.depthWrite || flatplay::active())
-    {
-        return false;
-    }
-    ensureOwnMotionProgram();
-    return ownMotionProgram && temporal::ownMotionReady();
+    const r_view_t* view = nullptr;
+    return state.blend == Blend::Opaque && state.depthWrite && !flatplay::active() && R_OpenPass(&view) && view &&
+           view->motion.id && view->set.block[QVK_VB_TEMPORAL].size > 0;
 }
 
 void draw(za::Span<const Vertex> triangles, const glm::mat4& mvp, const State& state, Texture texture)
 {
-    if (triangles.empty() || !beginDraw(mvp, state, texture))
+    if (triangles.empty())
     {
         return;
     }
-    // Into the frame's upload buffer, like Ironwail's own dynamic geometry.
-    GLuint  buf = 0;
-    GLbyte* ofs = nullptr;
-    GL_Upload(GL_ARRAY_BUFFER, triangles.data(), triangles.sizeBytes(), &buf, &ofs);
-    drawVertices(buf, ofs, triangles.size(), state);
-    drawOwnMotion(triangles.size(), mvp, state); // (State::prevFromNow; the vertex pointers as drawVertices set them)
+    if (const Open open = openPass("triangles"); open.c)
+    {
+        const qvk_range vertices = qvk_upload(triangles.data(), static_cast<uint32_t>(triangles.sizeBytes()));
+        drawVertices(open, vertices, triangles.size(), mvp, state, texture);
+    }
 }
 
 void upload(StaticTriangles& t, za::Span<const Vertex> triangles)
 {
     t.count = triangles.size();
     t.uploads++;
-    if (triangles.empty())
+    if (!triangles.empty())
     {
-        return;
+        put("vr static triangles", t.buffer, t.capacity, t.drawnIn, triangles.data(), triangles.sizeBytes());
     }
-    if (!t.buffer || triangles.sizeBytes() > t.capacity)
-    {
-        if (t.buffer)
-        {
-            GL_DeleteBuffer(t.buffer);
-        }
-        t.capacity = triangles.sizeBytes() + triangles.sizeBytes() / 2; // room to grow
-        t.buffer   = GL_CreateBuffer(GL_ARRAY_BUFFER, GL_DYNAMIC_DRAW, "vr static triangles", t.capacity, nullptr);
-    }
-    else
-    {
-        // Orphaned: the frames still drawing from its old contents keep them, the driver gives it new storage.
-        GL_BindBuffer(GL_ARRAY_BUFFER, t.buffer);
-        GL_BufferDataFunc(GL_ARRAY_BUFFER, static_cast<GLsizeiptr>(t.capacity), nullptr, GL_DYNAMIC_DRAW);
-    }
-    GL_BindBuffer(GL_ARRAY_BUFFER, t.buffer);
-    GL_BufferSubDataFunc(GL_ARRAY_BUFFER, 0, static_cast<GLsizeiptr>(triangles.sizeBytes()), triangles.data());
-    GL_BindBuffer(GL_ARRAY_BUFFER, 0);
 }
 
 void draw(const StaticTriangles& t, const glm::mat4& mvp, const State& state, Texture texture)
 {
-    if (!t.buffer || t.count == 0 || !beginDraw(mvp, state, texture))
+    if (!t.buffer.id || t.count == 0)
     {
         return;
     }
-    drawVertices(t.buffer, nullptr, t.count, state);
+    if (const Open open = openPass("static triangles"); open.c)
+    {
+        t.drawnIn = qvk_frame_number();
+        drawVertices(open, {t.buffer, 0, static_cast<uint32_t>(t.count * sizeof(Vertex))}, t.count, mvp, state, texture);
+    }
 }
 
 void upload(StorageBuffer& b, const void* data, za::SizeT bytes)
 {
     b.size = bytes;
-    if (bytes == 0)
+    if (bytes > 0)
     {
-        return;
+        put("vr storage", b.buffer, b.capacity, b.readIn, data, bytes);
     }
-    if (!b.buffer || bytes > b.capacity)
-    {
-        if (b.buffer)
-        {
-            GL_DeleteBuffer(b.buffer);
-        }
-        b.capacity = bytes + bytes / 2; // room to grow
-        b.buffer   = GL_CreateBuffer(GL_SHADER_STORAGE_BUFFER, GL_DYNAMIC_DRAW, "vr storage", b.capacity, nullptr);
-    }
-    else
-    {
-        GL_BindBuffer(GL_SHADER_STORAGE_BUFFER, b.buffer);
-        GL_BufferDataFunc(GL_SHADER_STORAGE_BUFFER, static_cast<GLsizeiptr>(b.capacity), nullptr, GL_DYNAMIC_DRAW);
-    }
-    GL_BindBuffer(GL_SHADER_STORAGE_BUFFER, b.buffer);
-    GL_BufferSubDataFunc(GL_SHADER_STORAGE_BUFFER, 0, static_cast<GLsizeiptr>(bytes), data);
-    GL_BindBuffer(GL_SHADER_STORAGE_BUFFER, 0);
 }
 
 void update(StorageBuffer& b, const void* data, za::SizeT offset, za::SizeT bytes)
 {
-    if (!b.buffer || bytes == 0 || offset + bytes > b.size)
+    if (!b.buffer.id || bytes == 0 || offset + bytes > b.size)
     {
         return;
     }
-    GL_BindBuffer(GL_SHADER_STORAGE_BUFFER, b.buffer);
-    GL_BufferSubDataFunc(GL_SHADER_STORAGE_BUFFER, static_cast<GLintptr>(offset), static_cast<GLsizeiptr>(bytes), data);
-    GL_BindBuffer(GL_SHADER_STORAGE_BUFFER, 0);
-}
-
-void bindStorage(unsigned binding, const StorageBuffer& b)
-{
-    if (b.buffer && b.size > 0)
+    if (b.readIn == qvk_frame_number())
     {
-        GL_BindBufferRange(GL_SHADER_STORAGE_BUFFER, binding, b.buffer, 0, static_cast<GLsizeiptr>(b.size));
+        // Draws of this frame read the old contents: a new buffer with them (made by growing it a little), and that changed.
+        b.capacity += 256;
+        qvk_buffer_grow(&b.buffer, static_cast<uint32_t>(b.capacity));
+        b.readIn = 0;
     }
+    qvk_buffer_write(b.buffer, static_cast<uint32_t>(offset), data, static_cast<uint32_t>(bytes));
 }
 
-void bindTexture(unsigned unit, Texture texture)
+qvk_range range(const StorageBuffer& b)
 {
-    GL_BindNative(GL_TEXTURE0 + unit, GL_TEXTURE_2D, texture);
+    if (!b.buffer.id || b.size == 0)
+    {
+        return {};
+    }
+    b.readIn = qvk_frame_number();
+    return {b.buffer, 0, static_cast<uint32_t>(b.size)};
 }
 
-void particleSupportBounds(za::Span<const glm::vec4> bounds, int width, int height)
-{
-    particleAtlasSize = {static_cast<float>(width), static_cast<float>(height)};
-    for (za::SizeT i = 0; i < bounds.size() && i < 16; i++)
-        particleSupport[i] = bounds[i];
-}
+// ----------------------------------------------------------------------------------------------------------------
+// Particles.
 
 namespace
 {
-// vr_debug_glstate: a batch drawn from an upload of an earlier frame (GL_Upload's space is the frame's own: two frames
-// later its buffer holds other data, drawn as garbage; a once-a-frame cache keyed by host_framecount, drawn again by
-// a frame of SCR_ModalMessage's, did). Printed once a frame.
-unsigned staleUploadPrinted = 0;
 
-void checkUploadFrame(const char* what, unsigned serial)
+// The particles' targets of the view's own size, two of each: the eyes' size and the spectator camera's.
+struct ParticleTargets
 {
-    if (vr_debug_glstate.value != 0.f && serial != gl_frameres_serial && staleUploadPrinted != gl_frameres_serial)
+    qvk_image image[2]{};
+    int       next{0};
+    int       made{0}; // so far (made again each frame, they would thrash)
+};
+
+struct ParticleState
+{
+    glm::vec4       support[16]{};
+    glm::vec2       atlasSize{1.f};
+    qvk_buffer      waste{};             // vr_debug_particle_waste's counts, made on its first draw
+    bool            wasteCounted{false}; // drawn into since the last readParticleWaste
+    ParticleTargets half, under;
+    int generation{31}; // the stencil value of the last reverse-order draw's marks (31: cleared before the next)
+    // What prepareParticlesUnder drew last: for this view, in this frame.
+    const r_view_t* underView{nullptr};
+    za::U64         underFrame{0};
+    qvk_image       underImage{};
+};
+mem::Device<ParticleState> particle;
+
+constexpr float halfDepthTolerance = 0.1f; // a texel is at a pixel's distance within this much of it (and 8 units) of the nearest
+constexpr int generations     = 31; // the reverse-order marks' values, 1..31 (0: cleared)
+constexpr int generationShift = 2;  // in the stencil's bits 0x7c
+
+[[nodiscard]] qvk_image targetFor(ParticleTargets& t, const char* name, int width, int height, int layers)
+{
+    for (const qvk_image& i : t.image)
     {
-        staleUploadPrinted = gl_frameres_serial;
-        Con_Printf("glstate: %s drawn from an earlier frame's upload (frame %u, now %u)\n", what, serial, gl_frameres_serial);
+        const qvk_image_desc* const is = qvk_image_info(i);
+        if (i.id && is->width == width && is->height == height && is->layers == layers)
+        {
+            return i;
+        }
     }
+    qvk_image& i = t.image[t.next];
+    t.next ^= 1;
+    t.made++;
+    qvk_image_destroy(&i);
+    const qvk_image_desc desc{.name   = name,
+                              .format = QVK_RGBA16F,
+                              .kind   = QVK_2D_ARRAY,
+                              .width  = width,
+                              .height = height,
+                              .layers = layers,
+                              .use    = QVK_DRAWN | QVK_COPIED};
+    i = qvk_image_create(&desc);
+    return i;
+}
+
+struct ParticleDraw
+{
+    bool          pull, depthTest, soft, half;
+    int           retro;
+    Texture       texture;
+    ParticlePass  pass;
+    ParticleSplit split;
+};
+
+// With MSAA the particles are shaded once a pixel, not once a sample (vid_fsaamode 1): their textures are soft, and
+// their edges are their alpha. (Without it the flag would only make another pipeline of the same.)
+[[nodiscard]] int oncePerPixel(const r_view_t* view)
+{
+    return view && view->samples > 1 ? QVK_NOT_PER_SAMPLE : 0;
+}
+
+// A particle draw's program and block, for `view` (null: none), in a target whose drawn part is `width` x `height`.
+struct ParticleSetup
+{
+    qvk_block_vr_particles block;
+    qvk_state              state;
+    qvk_bind               storage[2];
+    uint32_t               storages;
+};
+
+[[nodiscard]] ParticleSetup setUpParticles(const r_view_t* view, const ParticleBatch& batch, const ParticleDraw& p, int width, int height)
+{
+    ParticleSetup out{};
+    // Retro textures: the centre's nearest texel, or the general fast form. Trimmed to what a sprite shows of its cell,
+    // which the general one can't be.
+    const bool retro   = retroIn(view, p.retro);
+    const int  form    = !retro                               ? QVK_VR_PARTICLES_PARTICLE_FORM_MODERN
+                         : retro::particleCentreNear(p.retro) ? QVK_VR_PARTICLES_PARTICLE_FORM_NEAR
+                                                              : QVK_VR_PARTICLES_PARTICLE_FORM_FAST;
+    const bool trimmed = vr_particle_trim.value != 0.f && batch.trim && form != QVK_VR_PARTICLES_PARTICLE_FORM_FAST;
+    const bool waste   = vr_debug_particle_waste.value != 0.f;
+
+    qvk_block_vr_particles& b = out.block;
+    setMvps(b.Mvps, sceneViewProjection(), false, view);
+    setEyes(b.Eyes, view);
+    setFlatFov(b, true); // (by distance: near the eye they are the guns')
+    glm::vec3 eye, right, up;
+    sceneCamera(eye, right, up);
+    store3(b.Right, right);
+    store3(b.Up, up);
+    b.SoftOn      = p.soft ? 1 : 0;
+    b.Pull        = p.pull ? 1 : 0;
+    b.Pass        = static_cast<int>(p.pass);
+    b.PixelScale  = p.split.pixelScale;
+    b.LargePixels = p.split.largePixels;
+    b.ViewSize[0] = p.split.viewWidth;
+    b.ViewSize[1] = p.split.viewHeight;
+    b.RetroSet    = retro ? p.retro : 0;
+    b.MinBlocks   = retro ? za::clamp(vr_particle_retro_min_blocks.value, 0.f, 64.f) : 0.f;
+    b.Tex_        = p.texture;
+
+    // Near the eye: faded from vr_particle_near_fade cm to vr_particle_near_cull, none nearer; vr_particle_max_screen.
+    const auto [cull, fade] = particles::nearLimits();
+    store3(b.NearFade, {fade, cull, za::clamp(vr_particle_max_screen.value, 0.f, 4.f)});
+    const particles::Flicker flicker = particles::flicker();
+    b.Flicker[0]                     = flicker.clock;
+    b.Flicker[1]                     = flicker.depth;
+
+    // The teleporters shown in this view: what is behind one, through its aperture, is hidden (the fragment shader).
+    VR_PortalFrameData(b.PortalPlanes, b.PortalLo, b.PortalHi);
+    while (b.PortalCount < 8 && b.PortalLo[b.PortalCount][3] > 0.f)
+    {
+        ++b.PortalCount;
+    }
+    if (trimmed)
+    {
+        store4(b.TrimView,
+               {static_cast<float>(width), static_cast<float>(height), particle.atlasSize.x, particle.atlasSize.y});
+        const float block = retro ? retro::particleTrimBlock(p.retro) : 0.f;
+        b.Trim[0]         = block >= 0.f ? 1.f : 0.f;
+        b.Trim[1]         = block;
+        static_assert(sizeof(particle.support) == sizeof(b.Support));
+        ZA_MEMCPY(b.Support, particle.support, sizeof(b.Support));
+    }
+    out.storage[0] = {0, batch.range};
+    out.storages   = 1;
+    if (waste)
+    {
+        if (!particle.waste.id)
+        {
+            constexpr za::U32 zero[particleWasteSlots * 3]{};
+            particle.waste = qvk_buffer_create("vr particle waste", sizeof(zero), zero);
+        }
+        b.WasteBig            = za::max(0.f, vr_debug_particle_waste_big.value);
+        b.WasteFaint          = za::max(0.f, vr_debug_particle_waste_alpha.value);
+        out.storage[1]        = {13, qvk_all(particle.waste)};
+        out.storages          = 2;
+        particle.wasteCounted = true;
+    }
+    out.state = stateOf(QVK_VR_PARTICLES_AT(form, p.half ? 1 : 0, trimmed ? 1 : 0, waste ? 1 : 0),
+                        QVK_V_NONE,
+                        QVK_BLEND_PREMUL,
+                        QVK_CULL_NONE,
+                        p.depthTest ? QVK_Z_TEST : QVK_Z_OFF,
+                        oncePerPixel(view));
+    return out;
+}
+
+[[nodiscard]] qvk_draw_desc drawOf(const ParticleSetup& p, za::SizeT particles, za::SizeT first = 0)
+{
+    qvk_draw_desc d = drawOf(p.state, p.block, particles * 6);
+    d.first         = static_cast<uint32_t>(first * 6);
+    d.storage       = p.storage;
+    d.numstorage    = p.storages;
+    return d;
+}
+
+[[nodiscard]] qvk_tex arrayOf(qvk_image image, qvk_sampler sampler, qvk_aspect aspect = QVK_ASPECT_ALL)
+{
+    const qvk_view_of all{.aspect = aspect};
+    return qvk_sample_part(image, sampler, &all);
+}
+
+// The reverse-order particles' colour and the view's depth, tested alone: the batches' pass. Without colour: the marks'.
+[[nodiscard]] Open beginUnder(const r_view_t& v, qvk_image colour, qvk_load load)
+{
+    qvk_pass pass{};
+    pass.name           = colour.id ? "particles (reverse order)" : "particles (reverse order, marks)";
+    pass.color[0].image = colour;
+    pass.color[0].load  = load;
+    pass.depth.image    = v.zbuffer;
+    pass.depth_readonly = true;
+    pass.views          = static_cast<uint8_t>(v.eyes);
+    pass.area           = v.area;
+    if (colour.id)
+    {
+        pass.rate = v.rate; // (its pixels are the scene's: shaded as the scene would shade them. The marks: a mark a pixel)
+    }
+    const Open open{R_BeginPass(v.stream, &pass, 1, &v), &v};
+    if (open.c)
+    {
+        qvk_set_view(open.c, &v.set);
+    }
+    return open;
+}
+
+// The pixels at least as opaque as `opaque` marked `generation` (0: every pixel's marks cleared).
+[[nodiscard]] bool markOpaque(const r_view_t& v, qvk_image colour, float opaque, int generation)
+{
+    const Open open = beginUnder(v, {}, QVK_LOAD);
+    if (!open.c)
+    {
+        return false;
+    }
+    const qvk_block_vr_particles_under_mark b{opaque, arrayOf(colour, QVK_NEAREST)};
+    qvk_state s = stateOf(QVK_VR_PARTICLES_UNDER_MARK, QVK_V_NONE, QVK_BLEND_NONE, QVK_CULL_NONE, QVK_Z_OFF, QVK_NO_COLOR);
+    s.stencil       = generation ? QVK_ST_UNDER_MARK : QVK_ST_UNDER_CLEAR;
+    qvk_draw_desc d = drawOf(s, b, 3);
+    d.stencilref    = static_cast<uint8_t>(generation << generationShift);
+    qvk_draw(open.c, &d);
+    R_EndPass(open.c);
+    return true;
 }
 
 } // namespace
 
+void particleSupportBounds(za::Span<const glm::vec4> bounds, int width, int height)
+{
+    particle.atlasSize = {static_cast<float>(width), static_cast<float>(height)};
+    for (za::SizeT i = 0; i < bounds.size() && i < 16; i++)
+        particle.support[i] = bounds[i];
+}
 ParticleBatch uploadParticles(za::Span<const ParticleInstance> particles, bool trim)
 {
     if (particles.empty())
     {
         return {};
     }
-    GLuint  buf = 0;
-    GLbyte* ofs = nullptr;
-    GL_Upload(GL_SHADER_STORAGE_BUFFER, particles.data(), particles.sizeBytes(), &buf, &ofs);
-    return {buf, reinterpret_cast<za::SizeT>(ofs), particles.size(), trim, gl_frameres_serial};
+    return {qvk_upload(particles.data(), static_cast<uint32_t>(particles.sizeBytes())), particles.size(), trim, frameSerial()};
 }
 
 bool readParticleWaste(za::Span<za::U32> counts)
 {
-    if (!particleWasteBuffer || !particleWasteCounted || counts.size() < static_cast<za::SizeT>(particleWasteSlots * 3))
+    constexpr za::U32 zero[particleWasteSlots * 3]{};
+    if (!particle.wasteCounted || counts.size() * sizeof(za::U32) < sizeof(zero) ||
+        !qvk_read_buffer(qvk_all(particle.waste), counts.data()))
     {
         return false;
     }
-    const auto bytes = static_cast<GLsizeiptr>(particleWasteSlots * 3 * sizeof(za::U32));
-    GL_MemoryBarrierFunc(GL_BUFFER_UPDATE_BARRIER_BIT);
-    GL_BindBuffer(GL_SHADER_STORAGE_BUFFER, particleWasteBuffer);
-    if (!gfx::readBuffer(GL_SHADER_STORAGE_BUFFER, 0, bytes, counts.data()))
-    {
-        GL_BindBuffer(GL_SHADER_STORAGE_BUFFER, 0);
-        return false;
-    }
-    const za::Vector<za::U32> zero(static_cast<za::SizeT>(particleWasteSlots * 3), 0u);
-    GL_BufferSubDataFunc(GL_SHADER_STORAGE_BUFFER, 0, bytes, zero.data());
-    particleWasteCounted = false;
+    qvk_buffer_write(particle.waste, 0, zero, sizeof(zero));
+    particle.wasteCounted = false;
     return true;
 }
-
-namespace
-{
-
-// Lazy, bounded variants: reference, general fast and centre-near fast retro, plus nonretro full/half.
-[[nodiscard]] GLuint particleProgramFor(int which)
-{
-    const int     variant  = which;
-    constexpr int base[11] = {0, 1, 2, 3, 4, 5, 6, 0, 2, 5, 6};
-    which                  = base[variant];
-    const int waste        = vr_debug_particle_waste.value != 0.f ? 1 : 0;
-    GLuint&   program      = particleProgram[waste][variant];
-    if (!program && !particleProgramFailed[waste][variant])
-    {
-        za::String fs = fragmentFor(static_cast<int>(Shade::Texture), true, which == 1 || which >= 3);
-        za::String vs = particleVertexShader;
-        if (variant >= 7)
-            vs.insert(vs.find('\n') + 1, "#define PARTICLE_TRIM 1\n");
-        if (waste)
-        {
-            fs.insert(fs.find('\n') + 1, "#define PARTICLE_WASTE 1\n");
-            vs.insert(vs.find('\n') + 1, "#define PARTICLE_WASTE 1\n");
-        }
-        if (which == 1 || which >= 3) // (retro: a particle may skip it, flags.w)
-        {
-            fs.insert(fs.find('\n') + 1, "#define PARTICLE_PLAIN 1\n");
-            vs.insert(vs.find('\n') + 1, "#define PARTICLE_PLAIN 1\n");
-        }
-        if (which >= 3)
-        {
-            fs.insert(fs.find('\n') + 1, "#define PARTICLE_RETRO_GRID 1\n");
-            vs.insert(vs.find('\n') + 1, "#define PARTICLE_RETRO_GRID 1\n");
-        }
-        if (which >= 5)
-        {
-            fs.insert(fs.find('\n') + 1, "#define PARTICLE_RETRO_CENTRE_NEAR 1\n");
-        }
-        if (which == 2 || which == 4 || which == 6)
-        {
-            fs.insert(fs.find('\n') + 1, "#define HALFRES 1\n");
-        }
-        program                               = glProgram(vs.cStr(),
-                                                          fs.cStr(),
-                                                          which == 0   ? "vr particles"
-                                                          : which == 1 ? "vr particles (retro reference)"
-                                                          : which == 2 ? "vr particles (half size)"
-                                                          : which == 3 ? "vr particles (retro fast)"
-                                                          : which == 4 ? "vr particles (retro fast half size)"
-                                                          : which == 5 ? "vr particles (retro centre near)"
-                                                                       : "vr particles (retro centre near half size)");
-        particleProgramFailed[waste][variant] = !program;
-        gfx::ownDeferred(program, &particleProgramFailed[waste][variant]);
-    }
-    return program;
-}
-
-// vr_particle_saturate: the batch drawn with `program` (set up, its state `stateMask`) in reverse order into an
-// UnderTarget and blended over the scene's target, which is what is bound (R_SetupGL's: VR_DrawSceneTranslucent, after
-// the translucent pass; one sample). False, with nothing drawn or changed, when it cannot be. No glGet (each waits for
-// the driver's thread): the stencil is left as the others expect it (they set what they use; R_Clear its mask).
-[[nodiscard]] bool drawReverseOrder(const ParticleBatch& batch, GLuint program, unsigned stateMask)
-{
-    qvk_tex color = 0, depth = 0;
-    int     samples = 0, viewport[4];
-    VR_SceneTarget(&color, &depth, &samples, viewport);
-    const GLuint sceneFbo = sceneFramebuffer();
-    const int    width = vid.width, height = vid.height; // the scene's targets' size (GL_CreateFBOAttachment)
-    if (sceneFbo == 0 || samples > 1 || depth == 0 || width <= 0 || height <= 0 || underFailed)
-    {
-        return false;
-    }
-    if (!underMarkProgram)
-    {
-        underMarkProgram = glProgram(halfCompositeVs, underMarkFs, "vr particles (reverse order, opaque marked)");
-        underCompositeProgram = glProgram(halfCompositeVs, underCompositeFs, "vr particles (reverse order, blended in)");
-        underFailed = !underMarkProgram || !underCompositeProgram;
-        if (underFailed)
-        {
-            return false;
-        }
-    }
-
-    // Its colour: the scene's size.
-    UnderColor* colour = nullptr;
-    for (UnderColor& c : underColors)
-    {
-        if (c.texture && c.width == width && c.height == height)
-        {
-            colour = &c;
-        }
-    }
-    if (!colour)
-    {
-        colour = &underColors[underColorNext];
-        underColorNext ^= 1;
-        if (colour->texture)
-        {
-            const GLuint old = colour->texture;
-            colour->texture  = 0;
-            GL_DeleteNativeTexture(old); // (its framebuffers with it: VR_NativeTextureDeleted)
-        }
-        glGenTextures(1, &colour->texture);
-        GL_BindNative(underTextureUnit, GL_TEXTURE_2D, colour->texture);
-        GL_TexStorage2DFunc(GL_TEXTURE_2D, 1, GL_RGBA16F, width, height);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, 0);
-        GL_ObjectLabelFunc(GL_TEXTURE, colour->texture, -1, "vr particles (reverse order)"); // (vr_vram_report)
-        colour->width  = width;
-        colour->height = height;
-    }
-
-    // Its framebuffer: that colour with the scene's depth/stencil (made and checked once for the pair).
-    UnderTarget* target = nullptr;
-    for (UnderTarget& t : underTargets)
-    {
-        if (t.depth == depth && t.texture == colour->texture)
-        {
-            target = &t;
-        }
-    }
-    if (!target)
-    {
-        target          = &underTargets[static_cast<za::SizeT>(underTargetNext)];
-        underTargetNext = (underTargetNext + 1) % static_cast<int>(underTargets.size());
-        freeUnderTarget(*target);
-        ++underTargetsMadeCount;
-        GL_GenFramebuffersFunc(1, &target->fbo);
-        GL_GenFramebuffersFunc(1, &target->markFbo);
-        GL_BindFramebufferFunc(GL_FRAMEBUFFER, target->fbo);
-        GL_FramebufferTexture2DFunc(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, colour->texture, 0);
-        GL_FramebufferTexture2DFunc(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_TEXTURE_2D, depth, 0);
-        const bool complete = GL_CheckFramebufferStatusFunc(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE;
-        GL_BindFramebufferFunc(GL_FRAMEBUFFER, target->markFbo);
-        GL_FramebufferTexture2DFunc(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_TEXTURE_2D, depth, 0);
-        gfx::drawNoColour();
-        glReadBuffer(GL_NONE);
-        target->texture    = colour->texture;
-        target->depth      = depth;
-        target->generation = underGenerations; // its marks unknown: cleared before the next use
-        if (!complete || GL_CheckFramebufferStatusFunc(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE)
-        {
-            // (Tried again with the next depth texture: another view's targets may suit it.)
-            if (!underWarned)
-            {
-                Con_Warning("VR: reverse-order particles: incomplete framebuffer, drawn as before\n");
-                underWarned = true;
-            }
-            freeUnderTarget(*target);
-            GL_BindFramebufferFunc(GL_FRAMEBUFFER, sceneFbo);
-            return false;
-        }
-    }
-
-    // Nothing over them yet. This draw's marks: a value of the stencil's upper bits the draws before did not leave
-    // (the bits cleared once all the values are used).
-    GL_BindFramebufferFunc(GL_FRAMEBUFFER, target->fbo);
-    foveated::shadeBoundAsScene(true); // its pixels are the scene's: shaded as the scene would shade them
-    const GLfloat clear[4] = {0.f, 0.f, 0.f, 0.f};
-    GL_ClearBufferfvFunc(GL_COLOR, 0, clear);
-    if (++target->generation > underGenerations)
-    {
-        target->generation = 1;
-        glStencilMask(underStencilBits);
-        glClearStencil(0);
-        glClear(GL_STENCIL_BUFFER_BIT);
-    }
-    const GLint mark = target->generation << underStencilShift;
-
-    // Batches in reverse order, each blended under what is over it, each skipping the pixels the ones before made
-    // opaque. The first batches are the ones drawn last (on top).
-    glEnable(GL_STENCIL_TEST);
-    glStencilMask(0);
-    glStencilOp(GL_KEEP, GL_KEEP, GL_KEEP);
-    glStencilFunc(GL_NOTEQUAL, mark, underStencilBits);
-    glBlendFunc(GL_ONE_MINUS_DST_ALPHA, GL_ONE); // under
-    const int count = static_cast<int>(batch.count);
-    GL_Uniform1iFunc(15, count);
-    const int   batches = za::clamp(static_cast<int>(vr_particle_saturate_batches.value), 1, 64);
-    const float opaque  = za::clamp(vr_particle_saturate_opacity.value, 0.5f, 1.f);
-    // Each batch `growth` times the one before (1: all the same size).
-    const float growth = za::clamp(vr_particle_saturate_growth.value, 1.f, 4.f);
-    int         left   = batches;
-    for (int first = 0, n = 0; first < count; first += n, --left)
-    {
-        const float share = left <= 1       ? 1.f
-                            : growth <= 1.f ? 1.f / static_cast<float>(left)
-                                            : (growth - 1.f) / (za::pow(growth, static_cast<float>(left)) - 1.f);
-        n = za::clamp(static_cast<int>(static_cast<float>(count - first) * share + 0.5f), 1, count - first);
-        glDrawArrays(GL_TRIANGLES, first * 6, n * 6);
-        if (first + n >= count || opaque >= 1.f)
-        {
-            continue;
-        }
-        // The pixels now opaque marked (at full rate: a mark a pixel), those already marked skipped.
-        GL_BindFramebufferFunc(GL_FRAMEBUFFER, target->markFbo);
-        GL_UseProgram(underMarkProgram);
-        GL_SetState(stateMask | GLS_NO_ZTEST);
-        GL_BindNative(underTextureUnit, GL_TEXTURE_2D, target->texture);
-        GL_Uniform1fFunc(0, opaque);
-        glStencilMask(underStencilBits);
-        glStencilOp(GL_KEEP, GL_KEEP, GL_REPLACE);
-        glDrawArrays(GL_TRIANGLES, 0, 3);
-        glStencilMask(0);
-        glStencilOp(GL_KEEP, GL_KEEP, GL_KEEP);
-        GL_SetState(stateMask);
-        GL_UseProgram(program);
-        GL_BindFramebufferFunc(GL_FRAMEBUFFER, target->fbo);
-        foveated::shadeBoundAsScene(true);
-    }
-
-    // The stencil as the others expect it, and the particles over the scene (at full rate: a copy of its pixels).
-    glStencilMask(~0u);
-    glStencilFunc(GL_ALWAYS, 0, ~0u);
-    glDisable(GL_STENCIL_TEST);
-    GL_BindFramebufferFunc(GL_FRAMEBUFFER, sceneFbo);
-    foveated::shadeBoundAsScene(false);
-    GL_UseProgram(underCompositeProgram);
-    GL_SetState(GLS_CULL_NONE | GLS_ATTRIBS(0) | GLS_BLEND_ALPHA | GLS_NO_ZTEST | GLS_NO_ZWRITE);
-    glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA); // premultiplied
-    GL_BindNative(underTextureUnit, GL_TEXTURE_2D, target->texture);
-    glDrawArrays(GL_TRIANGLES, 0, 3);
-    foveated::shadeBoundAsScene(true);
-    return true;
-}
-
-// Draws them with `program` into what is bound (blended over it, premultiplied). Not shaded per sample with MSAA
-// (vid_fsaamode 1): the textures are soft, and their edges are their alpha. In reverse order (drawReverseOrder) when
-// `reverse` and it can be.
-void drawParticlesWith(
-    GLuint               program,
-    const ParticleBatch& batch,
-    bool                 pull,
-    bool                 depthTest,
-    int                  retro,
-    Texture              texture,
-    ParticlePass         pass,
-    const ParticleSplit& split,
-    Texture              distances,
-    bool                 soft,
-    bool                 half    = false,
-    bool                 reverse = false)
-{
-    checkUploadFrame("particles", batch.serial);
-    GL_UseProgram(program);
-    flatFovUniforms(true); // (by distance: near the eye they are the guns')
-    const unsigned stateMask = GLS_CULL_NONE | GLS_ATTRIBS(0) | GLS_BLEND_ALPHA | (depthTest ? 0 : GLS_NO_ZTEST) |
-                               GLS_NO_ZWRITE;
-    GL_SetState(stateMask);
-    glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA); // premultiplied
-    GL_SampleShading(false);
-    const glm::mat4 mvp = sceneViewProjection();
-    glm::vec3       eye, right, up;
-    sceneCamera(eye, right, up);
-    GL_UniformMatrix4fvFunc(0, 1, GL_FALSE, &mvp[0][0]);
-    GL_Uniform1iFunc(4, soft ? 1 : 0);
-    GL_Uniform3fFunc(5, eye.x, eye.y, eye.z);
-    GL_Uniform3fFunc(6, right.x, right.y, right.z);
-    GL_Uniform3fFunc(7, up.x, up.y, up.z);
-    GL_Uniform1iFunc(8, pull ? 1 : 0);
-    GL_Uniform1iFunc(10, static_cast<int>(pass));
-    GL_Uniform1fFunc(11, split.pixelScale);
-    GL_Uniform1fFunc(12, split.largePixels);
-    GL_Uniform1iFunc(15, 0);
-    {
-        // Near the eye: faded from vr_particle_near_fade cm to vr_particle_near_cull, none nearer; vr_particle_max_screen.
-        const auto [cull, fade] = particles::nearLimits();
-        GL_Uniform3fFunc(90, fade, cull, za::clamp(vr_particle_max_screen.value, 0.f, 4.f));
-        GL_Uniform2fFunc(91, split.viewWidth, split.viewHeight);
-        const particles::Flicker fl = particles::flicker();
-        GL_Uniform2fFunc(99, fl.clock, fl.depth);
-    }
-    bool waste = false;
-    for (const GLuint p : particleProgram[1])
-        waste |= p != 0 && p == program;
-    if (waste)
-    {
-        if (!particleWasteBuffer)
-        {
-            const za::Vector<za::U32> zero(static_cast<za::SizeT>(particleWasteSlots * 3), 0u);
-            particleWasteBuffer = GL_CreateBuffer(GL_SHADER_STORAGE_BUFFER,
-                                                  GL_DYNAMIC_READ,
-                                                  "vr particle waste",
-                                                  zero.size() * sizeof(za::U32),
-                                                  zero.data());
-        }
-        GL_Uniform1fFunc(92, za::max(0.f, vr_debug_particle_waste_big.value));
-        GL_Uniform1fFunc(93, za::max(0.f, vr_debug_particle_waste_alpha.value));
-        GL_BindBufferRange(GL_SHADER_STORAGE_BUFFER,
-                           13,
-                           particleWasteBuffer,
-                           0,
-                           static_cast<GLsizeiptr>(particleWasteSlots * 3 * sizeof(za::U32)));
-        particleWasteCounted = true;
-    }
-    {
-        // The teleporters shown in this view: what is behind one, through its aperture, is hidden (the fragment shader).
-        float plane[8][4], lo[8][4], hi[8][4];
-        VR_PortalFrameData(plane, lo, hi);
-        int count = 0;
-        while (count < 8 && lo[count][3] > 0.f)
-        {
-            ++count;
-        }
-        GL_Uniform1iFunc(64, count);
-        GL_Uniform3fFunc(65, eye.x, eye.y, eye.z);
-        if (count > 0)
-        {
-            GL_Uniform4fvFunc(66, count, &plane[0][0]);
-            GL_Uniform4fvFunc(74, count, &lo[0][0]);
-            GL_Uniform4fvFunc(82, count, &hi[0][0]);
-        }
-    }
-    bool trimmed = false;
-    for (const auto& row : particleProgram)
-    {
-        trimmed |= program == row[7] || program == row[8] || program == row[9] || program == row[10];
-    }
-    if (trimmed)
-    {
-        qvk_tex trimColor = 0, trimDepth = 0;
-        int     trimSamples = 0, trimViewport[4];
-        VR_SceneTarget(&trimColor, &trimDepth, &trimSamples, trimViewport);
-        const int width  = half ? (trimViewport[0] + trimViewport[2] + 1) / 2 - trimViewport[0] / 2 : trimViewport[2];
-        const int height = half ? (trimViewport[1] + trimViewport[3] + 1) / 2 - trimViewport[1] / 2 : trimViewport[3];
-        GL_Uniform4fFunc(13,
-                         static_cast<float>(width),
-                         static_cast<float>(height),
-                         particleAtlasSize.x,
-                         particleAtlasSize.y);
-        const float block = retro > 0 ? retro::particleTrimBlock(retro) : 0.f;
-        GL_Uniform2fFunc(14, block >= 0.f ? 1.f : 0.f, block);
-        GL_Uniform4fvFunc(40, 16, &particleSupport[0][0]); // (Support)
-    }
-    bool retroVariant = false; // (particleProgramFor's retro variants: PARTICLE_PLAIN's MinBlocks)
-    for (const auto& row : particleProgram)
-    {
-        for (const int v : {1, 3, 4, 5, 6, 9, 10})
-        {
-            retroVariant |= row[v] != 0 && program == row[v];
-        }
-    }
-    if (retroVariant)
-    {
-        GL_Uniform1fFunc(97, za::clamp(vr_particle_retro_min_blocks.value, 0.f, 64.f));
-    }
-    bindRetro(retro);
-    if (texture)
-    {
-        GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, texture);
-    }
-    if (distances)
-    {
-        GL_BindNative(GL_TEXTURE1, GL_TEXTURE_2D, distances);
-    }
-    // Binding 0 borrowed (the scene's lights, R_UploadFrameData): put back for what the view draws after.
-    GLuint     savedBuffer = 0;
-    GLintptr   savedOffset = 0;
-    GLsizeiptr savedSize   = 0;
-    const bool saved       = GL_GetShaderStorageRange(0, &savedBuffer, &savedOffset, &savedSize);
-    GL_BindBufferRange(GL_SHADER_STORAGE_BUFFER,
-                       0,
-                       batch.buffer,
-                       static_cast<GLintptr>(batch.offset),
-                       static_cast<GLsizeiptr>(batch.count * sizeof(ParticleInstance)));
-    if (!reverse || !drawReverseOrder(batch, program, stateMask))
-    {
-        glDrawArrays(GL_TRIANGLES, 0, static_cast<GLsizei>(batch.count * 6));
-    }
-    if (saved && savedBuffer)
-    {
-        GL_BindBufferRange(GL_SHADER_STORAGE_BUFFER, 0, savedBuffer, savedOffset, savedSize);
-    }
-    GL_SampleShading(true);
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA); // what GLS_BLEND_ALPHA expects
-}
-
-// drawParticlesHalf's depth-aware blend (halfDepthCompositeFs) set up: its program in use, its depth on unit 2, the
-// scene's colour alone bound to draw into (`sceneFbo`: the framebuffer to bind again after). False, with nothing
-// changed, when the scene's depth cannot be read so (multisampled, or not a texture).
-[[nodiscard]] bool halfDepthComposite(GLuint& sceneFbo)
-{
-    qvk_tex color = 0, depth = 0;
-    int     samples = 0, viewport[4];
-    VR_SceneTarget(&color, &depth, &samples, viewport);
-    sceneFbo = sceneFramebuffer();
-    if (sceneFbo == 0 || samples > 1 || color == 0 || depth == 0 || halfDepthCompositeFailed)
-    {
-        return false;
-    }
-    if (!halfDepthCompositeProgram)
-    {
-        halfDepthCompositeProgram = glProgram(halfCompositeVs, halfDepthCompositeFs, "vr particles (half size, depth-aware)");
-        halfDepthCompositeFailed = !halfDepthCompositeProgram;
-        if (halfDepthCompositeFailed)
-        {
-            return false;
-        }
-    }
-    // Its framebuffer made on its own (the program is made at start-up too: precompilePrograms). It was made only with
-    // the program here, so with the program precompiled it stayed 0: the blend went into the window's default
-    // framebuffer, which the scene's copy then covered. Large particles at half size vanished wherever the scene's
-    // depth is single-sampled (flat-screen TAA, the eyes' TAA, no MSAA): a popped limb's fountain near the eye showed
-    // only once it spread out or the view turned away (under 1 view of cover: drawn full size). archive/ROUND24.md, "A
-    // limb's fountain hidden by the TAA".
-    if (!halfCompositeFbo)
-    {
-        GL_GenFramebuffersFunc(1, &halfCompositeFbo);
-        GL_LabelNewFramebuffer(halfCompositeFbo, "half composite");
-    }
-    GL_BindFramebufferFunc(GL_FRAMEBUFFER, halfCompositeFbo);
-    GL_FramebufferTexture2DFunc(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, color, 0);
-    if (color != halfCompositeColor[0] && color != halfCompositeColor[1])
-    {
-        // (A glCheckFramebufferStatus waits for the driver's thread: once a colour texture.)
-        if (GL_CheckFramebufferStatusFunc(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE)
-        {
-            Con_DPrintf("VR: half-size particles: the scene's colour alone is incomplete, blended as before\n");
-            GL_BindFramebufferFunc(GL_FRAMEBUFFER, sceneFbo);
-            return false;
-        }
-        halfCompositeColor[1] = halfCompositeColor[0];
-        halfCompositeColor[0] = color;
-    }
-    foveated::shadeBoundAsScene(true); // its pixels are the scene's: shaded at its rates (vr_foveated), as before
-    GL_UseProgram(halfDepthCompositeProgram);
-    GL_BindNative(GL_TEXTURE2, GL_TEXTURE_2D, depth);
-    GL_Uniform4fFunc(1, r_matproj[0 * 4 + 2], r_matproj[3 * 4 + 2], gl_clipcontrol_able ? 1.f : 0.f, halfDepthTolerance);
-    GL_Uniform1iFunc(2, vr_particle_halfres_upsample.value >= 2.f ? 1 : 0);
-    return true;
-}
-
-} // namespace
 
 void drawParticles(const ParticleBatch& batch,
                    bool                 pull,
@@ -1139,178 +713,226 @@ void drawParticles(const ParticleBatch& batch,
                    const ParticleSplit& split,
                    bool                 reverse)
 {
-    if (batch.count == 0 || !batch.buffer)
+    if (batch.count == 0 || staleUpload("particles", batch.serial))
     {
         return;
     }
-    const int r       = state.retro > 0 ? (retro::particleCentreNear(state.retro) ? 5 : 3) : 0;
-    const int trimmed = vr_particle_trim.value != 0.f && batch.trim ? (r == 0 ? 7 : r == 5 ? 9 : r) : r;
-    GLuint    program = particleProgramFor(trimmed);
-    if (!program && trimmed >= 7)
-        program = particleProgramFor(r);
-    if (!program && r >= 3)
-    {
-        program = particleProgramFor(1);
-    }
-    if (!program)
+    const Open open = openPass("particles");
+    if (!open.c)
     {
         return;
     }
-    drawParticlesWith(program,
-                      batch,
-                      pull,
-                      state.depthTest,
-                      state.retro,
-                      texture,
-                      pass,
-                      split,
-                      state.sceneDistances,
-                      state.sceneDistances != 0,
-                      false,
-                      reverse);
+    if (reverse && open.view && particle.underView == open.view && particle.underFrame == qvk_frame_number())
+    {
+        const qvk_block_vr_particles_under b{arrayOf(particle.underImage, QVK_NEAREST)};
+        fullscreen(open.c,
+                   stateOf(QVK_VR_PARTICLES_UNDER,
+                           QVK_V_NONE,
+                           QVK_BLEND_PREMUL,
+                           QVK_CULL_NONE,
+                           QVK_Z_OFF,
+                           QVK_FULL_RATE), // (a copy of its pixels)
+                   b);
+        qvk_stencil_default(open.c, QVK_ST_OFF); // (the reactive mark ends at such a draw)
+        particle.underView = nullptr;
+        return;
+    }
+    const ParticleDraw p{.pull      = pull,
+                         .depthTest = state.depthTest,
+                         .soft      = state.sceneDistances != 0,
+                         .half      = false,
+                         .retro     = state.retro,
+                         .texture   = texture,
+                         .pass      = pass,
+                         .split     = split};
+    const ParticleSetup
+        setup = setUpParticles(open.view, batch, p, open.view ? open.view->area.w : 0, open.view ? open.view->area.h : 0);
+    const OwnDistances  own{open, state.sceneDistances};
+    const qvk_draw_desc d = drawOf(setup, batch.count);
+    qvk_draw(open.c, &d);
+}
+
+bool prepareParticlesUnder(const r_view_t&      view,
+                           const ParticleBatch& batch,
+                           bool                 pull,
+                           const State&         state,
+                           Texture              texture,
+                           ParticlePass         pass,
+                           const ParticleSplit& split)
+{
+    particle.underView = nullptr;
+    if (batch.count == 0 || view.direct || view.samples > 1 || !view.zbuffer.id || staleUpload("particles", batch.serial))
+    {
+        return false;
+    }
+    const qvk_image_desc depth = *qvk_image_info(view.zbuffer);
+    const qvk_image colour = targetFor(particle.under, "vr particles (reverse order)", depth.width, depth.height, view.eyes);
+
+    // Nothing over them yet. This draw's marks: a value of the stencil's upper bits that the draws before did not leave
+    // (the bits cleared once all the values are used).
+    Open open = beginUnder(view, colour, QVK_CLEAR);
+    if (!open.c)
+    {
+        return false;
+    }
+    if (++particle.generation > generations)
+    {
+        particle.generation = 1;
+        R_EndPass(open.c);
+        if (!markOpaque(view, colour, 0.f, 0))
+        {
+            return false;
+        }
+        open = beginUnder(view, colour, QVK_LOAD);
+    }
+
+    // Batches in reverse order, each blended under what is over it, each skipping the pixels that the ones before made
+    // opaque. The first batches are the ones drawn last (on top).
+    const ParticleDraw p{.pull      = pull,
+                         .depthTest = state.depthTest,
+                         .soft      = state.sceneDistances != 0,
+                         .half      = false,
+                         .retro     = state.retro,
+                         .texture   = texture,
+                         .pass      = pass,
+                         .split     = split};
+    ParticleSetup      setup = setUpParticles(&view, batch, p, view.area.w, view.area.h);
+    const int          count = static_cast<int>(batch.count);
+    setup.state.blend        = QVK_BLEND_UNDER;
+    setup.state.stencil      = QVK_ST_UNDER_SKIP;
+    setup.block.Reverse      = count;
+    const float opaque       = za::clamp(vr_particle_saturate_opacity.value, 0.5f, 1.f);
+    // Each batch `growth` times the one before (1: all the same size).
+    const float growth = za::clamp(vr_particle_saturate_growth.value, 1.f, 4.f);
+    int         left   = za::clamp(static_cast<int>(vr_particle_saturate_batches.value), 1, 64);
+    for (int first = 0, n = 0; first < count && open.c; first += n, --left)
+    {
+        const float share = left <= 1       ? 1.f
+                            : growth <= 1.f ? 1.f / static_cast<float>(left)
+                                            : (growth - 1.f) / (za::pow(growth, static_cast<float>(left)) - 1.f);
+        n = za::clamp(static_cast<int>(static_cast<float>(count - first) * share + 0.5f), 1, count - first);
+        qvk_draw_desc d = drawOf(setup, static_cast<za::SizeT>(n), static_cast<za::SizeT>(first));
+        d.stencilref    = static_cast<uint8_t>(particle.generation << generationShift);
+        qvk_draw(open.c, &d);
+        if (first + n < count && opaque < 1.f)
+        {
+            R_EndPass(open.c);
+            open = markOpaque(view, colour, opaque, particle.generation) ? beginUnder(view, colour, QVK_LOAD) : Open{};
+        }
+    }
+    if (!open.c)
+    {
+        return false;
+    }
+    R_EndPass(open.c);
+    particle.underView  = &view;
+    particle.underFrame = qvk_frame_number();
+    particle.underImage = colour;
+    return true;
+}
+
+bool prepareParticlesHalf(r_view_t&            view,
+                          const ParticleBatch& batch,
+                          bool                 pull,
+                          Texture              texture,
+                          const ParticleSplit& split,
+                          bool                 soft,
+                          int                  retro)
+{
+    if (batch.count == 0 || view.direct || !view.distances.id || staleUpload("particles", batch.serial))
+    {
+        return false;
+    }
+    // Its target: the distances' size (a texel each).
+    const qvk_image_desc distances = *qvk_image_info(view.distances);
+    const qvk_image image = targetFor(particle.half, "vr particles (half size)", distances.width, distances.height, view.eyes);
+    const qvk_rect& a = view.area;
+    qvk_pass        pass{};
+    pass.name           = "particles (half size)";
+    pass.color[0].image = image;
+    pass.color[0].load  = QVK_CLEAR;
+    pass.views          = static_cast<uint8_t>(view.eyes);
+    pass.area           = {a.x / 2, a.y / 2, (a.x + a.w + 1) / 2 - a.x / 2, (a.y + a.h + 1) / 2 - a.y / 2};
+    const Open open{R_BeginPass(view.stream, &pass, 1, &view), &view};
+    if (!open.c)
+    {
+        return false;
+    }
+    qvk_set_view(open.c, &view.set);
+    const ParticleDraw  p{.pull      = pull,
+                          .depthTest = false, // (the shader's, against the distances)
+                          .soft      = soft,
+                          .half      = true,
+                          .retro     = retro,
+                          .texture   = texture,
+                          .pass      = ParticlePass::Large,
+                          .split     = split};
+    const ParticleSetup setup = setUpParticles(&view, batch, p, pass.area.w, pass.area.h);
+    const qvk_draw_desc d     = drawOf(setup, batch.count);
+    qvk_draw(open.c, &d);
+    R_EndPass(open.c);
+    view.halfparticles = image;
+    return true;
+}
+
+bool drawParticlesHalf(bool depthReadable)
+{
+    const r_view_t* view = nullptr;
+    qvk_cmd* const  c    = R_OpenPass(&view);
+    if (!c || !view || !view->halfparticles.id)
+    {
+        return false;
+    }
+    // The part drawn (its texels from the corner): the whole image but under dynamic resolution (made at its ceiling, a
+    // part of it drawn: stereo::ViewSize); its edge read as clamp-to-edge read the whole.
+    const qvk_image_desc* const is     = qvk_image_info(view->halfparticles);
+    const int                   drawnW = za::min(is->width, (view->area.x + view->area.w + 1) / 2);
+    const int                   drawnH = za::min(is->height, (view->area.y + view->area.h + 1) / 2);
+    const float                 w = static_cast<float>(is->width), h = static_cast<float>(is->height);
+    if (depthReadable && view->samples <= 1 && view->zbuffer.id && view->set.image[QVK_VI_DISTANCES])
+    {
+        const qvk_block_vr_particles_half_depth b{{r_matproj[0 * 4 + 2], r_matproj[3 * 4 + 2], 1.f, halfDepthTolerance},
+                                                  {static_cast<float>(drawnW - 1), static_cast<float>(drawnH - 1)},
+                                                  vr_particle_halfres_upsample.value >= 2.f ? 1 : 0,
+                                                  arrayOf(view->halfparticles, QVK_NEAREST),
+                                                  arrayOf(view->zbuffer, QVK_NEAREST, QVK_ASPECT_DEPTH)};
+        fullscreen(c,
+                   stateOf(QVK_VR_PARTICLES_HALF_DEPTH, QVK_V_NONE, QVK_BLEND_PREMUL, QVK_CULL_NONE, QVK_Z_OFF, oncePerPixel(view)),
+                   b);
+        return true;
+    }
+    const qvk_block_vr_particles_half
+        b{{0.5f / w, 0.5f / h, (static_cast<float>(drawnW) - 0.5f) / w, (static_cast<float>(drawnH) - 0.5f) / h},
+          {0.5f / w, 0.5f / h},
+          arrayOf(view->halfparticles, QVK_LINEAR)};
+    fullscreen(c,
+               stateOf(QVK_VR_PARTICLES_HALF, QVK_V_NONE, QVK_BLEND_PREMUL, QVK_CULL_NONE, QVK_Z_OFF, oncePerPixel(view)),
+               b);
+    return true;
 }
 
 int halfTargetsMade()
 {
-    return halfTargetsMadeCount;
+    return particle.half.made;
 }
 
 int underTargetsMade()
 {
-    return underTargetsMadeCount;
+    return particle.under.made;
 }
 
 void releaseSceneTargets()
 {
-    for (HalfTarget& t : halfTargets)
+    for (int i = 0; i < 2; i++)
     {
-        t.destroy();
+        qvk_image_destroy(&particle.half.image[i]);
+        qvk_image_destroy(&particle.under.image[i]);
     }
-    for (UnderColor& c : underColors)
-    {
-        if (c.texture)
-        {
-            const GLuint old = c.texture;
-            c.texture        = 0;
-            GL_DeleteNativeTexture(old); // (its framebuffers with it: VR_NativeTextureDeleted)
-        }
-        c = UnderColor{};
-    }
-    for (GLuint& color : halfCompositeColor)
-    {
-        color = 0; // (checked again: GL hands the names out again)
-    }
+    particle.underView = nullptr;
 }
 
-bool drawParticlesHalf(
-    const ParticleBatch& batch,
-    bool                 pull,
-    Texture              texture,
-    const ParticleSplit& split,
-    Texture              distances,
-    int                  width,
-    int                  height,
-    const int            viewport[4],
-    bool                 soft,
-    int                  retro,
-    void (*restore)())
-{
-    if (batch.count == 0 || !batch.buffer || !distances || width <= 0 || height <= 0)
-    {
-        return false;
-    }
-    const int original = retro > 0 ? (retro::particleCentreNear(retro) ? 6 : 4) : 2;
-    const int trimmed  = vr_particle_trim.value != 0.f && batch.trim
-                             ? (original == 2   ? 8
-                                : original == 6 ? 10
-                                                : original)
-                             : original;
-    GLuint    program  = particleProgramFor(trimmed);
-    if (!program && trimmed >= 7)
-        program = particleProgramFor(original);
-    if (!halfCompositeProgram && !halfCompositeFailed)
-    {
-        halfCompositeProgram = glProgram(halfCompositeVs, halfCompositeFs, "vr particles (half size, blended in)");
-        halfCompositeFailed  = !halfCompositeProgram;
-    }
-    if (!program || !halfCompositeProgram || halfTargetFailed)
-    {
-        return false;
-    }
-
-    // Its target: the distances' size (a texel each).
-    HalfTarget* target = nullptr;
-    for (HalfTarget& t : halfTargets)
-    {
-        if (t.tex && t.width == width && t.height == height)
-        {
-            target = &t;
-        }
-    }
-    if (!target)
-    {
-        target = &halfTargets[halfTargetNext];
-        halfTargetNext ^= 1;
-        ++halfTargetsMadeCount;
-        target->destroy(); // (another size: made again)
-        if (!target->ensure(width,
-                            height,
-                            gfx::RenderTargetFormat{.internalFormat = GL_RGBA16F, .maxLevel0 = true},
-                            "vr particles (half size)")) // (vr_vram_report)
-        {
-            Con_DPrintf("VR: half-size particles: the target's framebuffer is incomplete, drawn full size\n");
-            halfTargetFailed = true;
-            return false;
-        }
-    }
-
-    // The large ones into it, over nothing.
-    GL_BindFramebufferFunc(GL_FRAMEBUFFER, target->fbo);
-    glViewport(viewport[0] / 2,
-               viewport[1] / 2,
-               (viewport[0] + viewport[2] + 1) / 2 - viewport[0] / 2,
-               (viewport[1] + viewport[3] + 1) / 2 - viewport[1] / 2);
-    const GLfloat clear[4] = {0.f, 0.f, 0.f, 0.f};
-    GL_ClearBufferfvFunc(GL_COLOR, 0, clear);
-    drawParticlesWith(program, batch, pull, false, retro, texture, ParticlePass::Large, split, distances, soft, true);
-    restore();
-
-    // Blended into the scene: depth-aware into its colour alone, when its depth is a single-sampled texture; else
-    // filtered (bilinear) into its framebuffer as bound (an MSAA scene, or the depth-aware program failed).
-    GLuint     sceneFbo   = 0;
-    const bool depthAware = halfDepthComposite(sceneFbo);
-    if (!depthAware)
-    {
-        GL_UseProgram(halfCompositeProgram);
-    }
-    GL_SetState(GLS_CULL_NONE | GLS_ATTRIBS(0) | GLS_BLEND_ALPHA | GLS_NO_ZTEST | GLS_NO_ZWRITE);
-    glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
-    GL_SampleShading(false);
-    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, target->tex);
-    // The half of the scene's viewport drawn into it (its texels from the corner): the whole target but under dynamic
-    // resolution (made at its ceiling, a part of it drawn: stereo::ViewSize); its edge read as clamp-to-edge read the whole.
-    const int drawnW = za::min(width, (viewport[0] + viewport[2] + 1) / 2);
-    const int drawnH = za::min(height, (viewport[1] + viewport[3] + 1) / 2);
-    if (depthAware)
-    {
-        GL_BindNative(GL_TEXTURE1, GL_TEXTURE_2D, distances);
-        GL_Uniform2fFunc(3, static_cast<float>(drawnW - 1), static_cast<float>(drawnH - 1));
-    }
-    else
-    {
-        const float w = static_cast<float>(width), h = static_cast<float>(height);
-        GL_Uniform2fFunc(0, 0.5f / w, 0.5f / h);
-        GL_Uniform4fFunc(1, 0.5f / w, 0.5f / h, (static_cast<float>(drawnW) - 0.5f) / w, (static_cast<float>(drawnH) - 0.5f) / h);
-    }
-    glDrawArrays(GL_TRIANGLES, 0, 3);
-    GL_SampleShading(true);
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-    if (depthAware)
-    {
-        GL_BindFramebufferFunc(GL_FRAMEBUFFER, sceneFbo);
-    }
-    return true;
-}
+// ----------------------------------------------------------------------------------------------------------------
+// Tubes and bent meshes.
 
 TubeBatch uploadTube(za::Span<const TubeRing> rings)
 {
@@ -1318,10 +940,7 @@ TubeBatch uploadTube(za::Span<const TubeRing> rings)
     {
         return {};
     }
-    GLuint  buf = 0;
-    GLbyte* ofs = nullptr;
-    GL_Upload(GL_SHADER_STORAGE_BUFFER, rings.data(), rings.sizeBytes(), &buf, &ofs);
-    return {buf, reinterpret_cast<za::SizeT>(ofs), rings.size(), gl_frameres_serial};
+    return {qvk_upload(rings.data(), static_cast<uint32_t>(rings.sizeBytes())), rings.size(), frameSerial()};
 }
 
 void drawTube(const TubeBatch& batch,
@@ -1334,88 +953,47 @@ void drawTube(const TubeBatch& batch,
               int              pattern,
               const TubeBraid* braid)
 {
-    if (batch.count < 2 || !batch.buffer || sides < 3)
+    if (batch.count < 2 || sides < 3 || staleUpload("tube", batch.serial))
     {
         return;
     }
-    checkUploadFrame("tube", batch.serial);
-    if (!ensureTubeProgram())
+    const Open open = openPass("tube");
+    if (!open.c)
     {
         return;
     }
-    const double firstStart = tubeFirstDrawn ? 0.0 : Sys_DoubleTime(); // (developer 1: the first draw's CPU time)
-    GL_UseProgram(tubeProgram);
-    flatFovUniforms(true); // (the cords and hoses on him and his guns)
-    const bool blended = alpha < 1.f;
-    GL_SetState(GLS_CULL_NONE | GLS_ATTRIBS(0) | (blended ? GLS_BLEND_ALPHA | GLS_NO_ZWRITE : GLS_BLEND_OPAQUE));
-    GL_Uniform1fFunc(11, za::clamp(alpha, 0.f, 1.f));
-    const glm::mat4 mvp = sceneViewProjection();
-    glm::vec3       eye, right, up;
-    sceneCamera(eye, right, up);
-    GL_UniformMatrix4fvFunc(0, 1, GL_FALSE, &mvp[0][0]);
-    GL_Uniform1iFunc(4, 0);
-    GL_Uniform3fFunc(5, eye.x, eye.y, eye.z);
-    GL_Uniform3fFunc(6, albedo.x, albedo.y, albedo.z);
-    GL_Uniform3fFunc(7, key.x, key.y, key.z);
-    GL_Uniform1iFunc(8, sides);
-    GL_Uniform3fFunc(9, rust.x, rust.y, rust.z);
-    GL_Uniform1iFunc(10, flat ? 1 : 0);
-    if (pattern == 3 && !braid)
-    {
-        pattern = 0; // (a braid without its numbers: plain)
-    }
-    GL_Uniform1iFunc(12, pattern);
-    if (pattern == 3)
+    qvk_block_tube b{};
+    setMvps(b.Mvps, sceneViewProjection(), false, open.view);
+    setEyes(b.Eyes, open.view);
+    setFlatFov(b, true); // (the cords and hoses on him and his guns)
+    store3(b.Albedo, albedo);
+    store3(b.Rust, rust);
+    store3(b.Key, key);
+    b.Flat    = flat ? 1 : 0;
+    b.Pattern = pattern == 3 && !braid ? 0 : pattern; // (a braid without its numbers: plain)
+    b.Sides   = sides;
+    b.Alpha   = za::clamp(alpha, 0.f, 1.f);
+    if (b.Pattern == 3)
     {
         // (ropetex) the braid's numbers (the fragment's braidShade).
         const float lay = za::max(braid->lay, 0.25f);
-        GL_Uniform4fFunc(98,
-                         static_cast<float>(za::clamp(braid->strands, 2, 8)),
-                         braid->parallax ? lay : -lay,
-                         za::clamp(braid->relief, 0.f, 1.5f),
-                         za::clamp(braid->colour, 0.f, 2.f));
+        store4(b.Braid,
+               {static_cast<float>(za::clamp(braid->strands, 2, 8)),
+                braid->parallax ? lay : -lay,
+                za::clamp(braid->relief, 0.f, 1.5f),
+                za::clamp(braid->colour, 0.f, 2.f)});
     }
-    // Binding 0 borrowed (the scene's lights, R_UploadFrameData): put back for what the view draws after.
-    GLuint     savedBuffer = 0;
-    GLintptr   savedOffset = 0;
-    GLsizeiptr savedSize   = 0;
-    const bool saved       = GL_GetShaderStorageRange(0, &savedBuffer, &savedOffset, &savedSize);
-    GL_BindBufferRange(GL_SHADER_STORAGE_BUFFER,
-                       0,
-                       batch.buffer,
-                       static_cast<GLintptr>(batch.offset),
-                       static_cast<GLsizeiptr>(batch.count * sizeof(TubeRing)));
-    glDrawArrays(GL_TRIANGLES, 0, static_cast<GLsizei>((batch.count - 1) * sides * 6));
-    if (saved && savedBuffer)
-    {
-        GL_BindBufferRange(GL_SHADER_STORAGE_BUFFER, 0, savedBuffer, savedOffset, savedSize);
-    }
-    if (!tubeFirstDrawn)
-    {
-        tubeFirstDrawn = true;
-        Con_DPrintf("VR: tube: first draw %.2f ms (%s)\n",
-                    (Sys_DoubleTime() - firstStart) * 1000.0,
-                    tubeWarming ? "the load's warm-up" : "in play");
-    }
-}
-
-void prepareTube()
-{
-    // The cords' program (the torch's, the chainsaw's, the cells', the holsters' chains) made and drawn once in the
-    // load: its first use in play cost a 25.6 ms frame (Tracy qvr_gpu1: "flashlight cord draw", the compile and the
-    // driver's first draw). The draw is two rings of radius 0: no pixel.
-    if (!ensureTubeProgram() || tubeFirstDrawn)
-    {
-        return;
-    }
-    TubeRing rings[2]{};
-    rings[0].along = rings[1].along = glm::vec4{0.f, 0.f, 1.f, 0.f};
-    rings[0].across = rings[1].across = glm::vec4{1.f, 0.f, 0.f, 0.f};
-    rings[1].mid                      = glm::vec4{0.f, 0.f, 1.f, 0.f};
-    const TubeBatch batch             = uploadTube(rings);
-    tubeWarming                       = true;
-    drawTube(batch, 3, glm::vec3{0.f}, glm::vec3{0.f, 0.f, 1.f});
-    tubeWarming = false;
+    const bool      blended = alpha < 1.f;
+    const qvk_state s       = stateOf(QVK_TUBE,
+                                      QVK_V_NONE,
+                                      blended ? QVK_BLEND_ALPHA : QVK_BLEND_NONE,
+                                      QVK_CULL_NONE,
+                                      blended ? QVK_Z_TEST : QVK_Z_WRITE);
+    const qvk_bind  rings{0, batch.range};
+    qvk_draw_desc   d = drawOf(s, b, (batch.count - 1) * static_cast<za::SizeT>(sides) * 6);
+    d.storage         = &rings;
+    d.numstorage      = 1;
+    qvk_draw(open.c, &d);
 }
 
 BentBatch uploadBent(za::Span<const glm::vec4> data)
@@ -1424,86 +1002,79 @@ BentBatch uploadBent(za::Span<const glm::vec4> data)
     {
         return {};
     }
-    GLuint  buf = 0;
-    GLbyte* ofs = nullptr;
-    GL_Upload(GL_SHADER_STORAGE_BUFFER, data.data(), data.sizeBytes(), &buf, &ofs);
-    return {buf, reinterpret_cast<za::SizeT>(ofs), data.size(), gl_frameres_serial};
+    return {qvk_upload(data.data(), static_cast<uint32_t>(data.sizeBytes())), data.size(), frameSerial()};
 }
 
-void drawBent(const BentBatch& batch, const BentDraw& d)
+void drawBent(const BentBatch& batch, const BentDraw& bent)
 {
-    if (!batch.buffer || d.samples < 2 || d.meshVertices < 3 || d.copies < 1 || !d.skin)
+    if (batch.count == 0 || bent.samples < 2 || bent.meshVertices < 3 || bent.copies < 1 || !bent.skin ||
+        staleUpload("bent mesh", batch.serial))
     {
         return;
     }
-    checkUploadFrame("bent mesh", batch.serial);
-    if (!bentProgram && !bentProgramFailed)
-    {
-        bentProgram       = glProgram(bentVertexShader, bentFragmentShader, "vr bent mesh");
-        bentProgramFailed = !bentProgram;
-    }
-    if (!bentProgram)
+    const Open open = openPass("bent mesh");
+    if (!open.c)
     {
         return;
     }
-    GL_UseProgram(bentProgram);
-    GL_SetState(GLS_CULL_BACK | GLS_ATTRIBS(0) | GLS_BLEND_OPAQUE);
-    const glm::mat4 mvp = sceneViewProjection();
-    glm::vec3       eye, right, up;
-    sceneCamera(eye, right, up);
-    GL_UniformMatrix4fvFunc(0, 1, GL_FALSE, &mvp[0][0]);
-    GL_Uniform3fFunc(1, eye.x, eye.y, eye.z);
-    GL_Uniform4fFunc(2,
-                     static_cast<float>(d.meshFirst),
-                     static_cast<float>(d.meshVertices),
-                     static_cast<float>(d.curveFirst),
-                     static_cast<float>(d.samples));
-    GL_Uniform2fFunc(3, d.period, d.scale);
-    GL_Uniform3fFunc(4, d.light.x, d.light.y, d.light.z);
-    GL_Uniform4fvFunc(5, 1, r_framedata.fogdata);
-    GL_Uniform1fFunc(6, r_framedata.scenetone[0] > 0.f ? r_framedata.scenetone[0] : 1.f);
-    GL_Uniform1iFunc(7, d.fullbright ? 1 : 0);
-    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, d.skin);
-    if (d.fullbright)
-    {
-        GL_BindNative(GL_TEXTURE1, GL_TEXTURE_2D, d.fullbright);
-    }
-    // Binding 0 borrowed (the scene's lights, R_UploadFrameData): put back for what the view draws after.
-    GLuint     savedBuffer = 0;
-    GLintptr   savedOffset = 0;
-    GLsizeiptr savedSize   = 0;
-    const bool saved       = GL_GetShaderStorageRange(0, &savedBuffer, &savedOffset, &savedSize);
-    GL_BindBufferRange(GL_SHADER_STORAGE_BUFFER,
-                       0,
-                       batch.buffer,
-                       static_cast<GLintptr>(batch.offset),
-                       static_cast<GLsizeiptr>(batch.count * sizeof(glm::vec4)));
-    glDrawArrays(GL_TRIANGLES, 0, static_cast<GLsizei>(d.copies * d.meshVertices));
-    if (saved && savedBuffer)
-    {
-        GL_BindBufferRange(GL_SHADER_STORAGE_BUFFER, 0, savedBuffer, savedOffset, savedSize);
-    }
+    qvk_block_bent b{};
+    setMvps(b.Mvps, sceneViewProjection(), false, open.view);
+    setEyes(b.Eyes, open.view);
+    ZA_MEMCPY(b.Fog, r_framedata.fogdata, sizeof(b.Fog));
+    store4(b.Counts,
+           {static_cast<float>(bent.meshFirst),
+            static_cast<float>(bent.meshVertices),
+            static_cast<float>(bent.curveFirst),
+            static_cast<float>(bent.samples)});
+    store3(b.Light, bent.light);
+    b.Along[0]      = bent.period;
+    b.Along[1]      = bent.scale;
+    b.Tone          = r_framedata.scenetone[0] > 0.f ? r_framedata.scenetone[0] : 1.f;
+    b.HasFullbright = bent.fullbright ? 1 : 0;
+    b.Skin_         = bent.skin;
+    b.Fullbright_   = bent.fullbright;
+
+    const qvk_state s = stateOf(QVK_BENT, QVK_V_NONE, QVK_BLEND_NONE, QVK_CULL_BACK, QVK_Z_WRITE);
+    const qvk_bind  data{0, batch.range};
+    qvk_draw_desc   d = drawOf(s, b, static_cast<za::SizeT>(bent.copies) * static_cast<za::SizeT>(bent.meshVertices));
+    d.storage         = &data;
+    d.numstorage      = 1;
+    qvk_draw(open.c, &d);
 }
 
+// (With no pass open, or in one that is no view's: the engine's own of the view being set up, for what is gathered.)
 glm::mat4 sceneViewProjection()
 {
+    const r_view_t* view = nullptr;
+    R_OpenPass(&view);
     glm::mat4 viewProj;
-    ZA_MEMCPY(&viewProj[0][0], r_matviewproj, sizeof(r_matviewproj));
+    ZA_MEMCPY(&viewProj[0][0], view ? view->viewproj[0] : r_matviewproj, sizeof(viewProj));
     return viewProj;
 }
 
 void sceneCamera(glm::vec3& origin, glm::vec3& right, glm::vec3& up)
 {
-    origin = {r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
-    right  = {vright[0], vright[1], vright[2]};
-    up     = {vup[0], vup[1], vup[2]};
+    const r_view_t* view = nullptr;
+    R_OpenPass(&view);
+    const float* const o = view ? view->middle : r_refdef.vieworg;
+    const float* const r = view ? view->axes[1] : vright;
+    const float* const u = view ? view->axes[2] : vup;
+    origin               = {o[0], o[1], o[2]};
+    right                = {r[0], r[1], r[2]};
+    up                   = {u[0], u[1], u[2]};
 }
+
+// ----------------------------------------------------------------------------------------------------------------
+// The 2D functions, and the canvases they draw into.
+
+// Until piece C3 is in, an engine texture's texnum is a name of the null OpenGL's, not something a shader reads.
+constexpr bool texturesAreImages = false;
 
 Texture picTexture(const void* pic, glm::vec4& uv)
 {
     float         st[4] = {0.f, 0.f, 1.f, 1.f};
-    const Texture t     = pic ? Draw_PicTexnum(static_cast<qpic_t*>(const_cast<void*>(pic)), st) : 0;
-    uv                  = {st[0], st[1], st[2], st[3]};
+    const Texture t = pic && texturesAreImages ? Draw_PicTexnum(static_cast<qpic_t*>(const_cast<void*>(pic)), st) : 0;
+    uv              = {st[0], st[1], st[2], st[3]};
     return t;
 }
 
@@ -1511,7 +1082,7 @@ Texture fontTexture()
 {
     gltexture_t* const styled = VR_FontStyle_Chars(char_texture); // (Menu > Fonts: vr_fontstyle.cpp)
     gltexture_t* const font   = styled ? styled : char_texture;
-    return font ? font->texnum : 0;
+    return font && texturesAreImages ? font->texnum : 0;
 }
 
 // Ironwail's console font atlas: 16 x 16 cells of 10 x 10 texels, each an 8 x 8 glyph with a
@@ -1537,17 +1108,80 @@ glm::vec4 fontGlyph(unsigned char c, float* grow)
     const float     v0    = ((c >> 4) * 10 + 1) / atlas;
     return {u0, v0, u0 + 8.f / atlas, v0 + 8.f / atlas};
 }
+namespace
+{
 
-void begin2D(const RenderTarget& target, int virtualWidth, int virtualHeight)
+// A canvas's pass, from its beginning to its end.
+struct CanvasPass
+{
+    bool       active{false};
+    qvk_cmd*   c{nullptr};
+    qvk_stream stream{QVK_WINDOW};
+    qvk_image  mipmapped{}; // its image, if its mipmaps are to be made again
+};
+
+struct Canvases
+{
+    CanvasPass drawn2D; // begin2D() to end2D()
+    glcanvas_t before{};
+    CanvasPass panel; // beginCanvas() to endCanvas()
+};
+mem::Device<Canvases> canvases;
+
+void beginPass(CanvasPass& p, const RenderTarget& target, qvk_stream stream, const char* name, qvk_load load)
+{
+    p.active    = true;
+    p.stream    = stream;
+    p.mipmapped = target.levels > 1 ? target.image : qvk_image{};
+    qvk_pass pass{};
+    pass.name           = name;
+    pass.color[0].image = target.image;
+    pass.color[0].load  = load; // (cleared: to transparent black)
+    p.c                 = R_BeginPass(stream, &pass, 1, nullptr);
+    if (p.c)
+    {
+        const qvk_view none{};
+        qvk_set_view(p.c, &none);
+    }
+}
+
+void endPass(CanvasPass& p)
+{
+    R_EndPass(p.c);
+    if (p.c && p.mipmapped.id)
+    {
+        qvk_mips(qvk_stream_cmd(p.stream), p.mipmapped, -1);
+    }
+    p = {};
+}
+
+// By name; looked up by a const char* without making a za::String of it (a transparent hash).
+ankerl::unordered_dense::map<za::String, qpic_t*, qza::NameHash, qza::NameEqual> pics;
+
+[[nodiscard]] qpic_t* picNamed(const char* name)
+{
+    const auto it = pics.find(za::StringView{name});
+    if (it != pics.end())
+    {
+        return it->second;
+    }
+    qpic_t* p = Draw_PicFromWad(name);
+    pics.emplace(name, p);
+    return p;
+}
+} // namespace
+
+void onGameDirChanged()
+{
+    pics.clear();
+}
+
+void begin2D(const RenderTarget& target, int virtualWidth, int virtualHeight, qvk_stream stream)
 {
     Draw_Flush();
-
-    saved2D.active    = true;
-    saved2D.canvas    = glcanvas;
-    saved2D.mipmapped = target.levels > 1 ? target.tex : 0;
-
-    GL_BindFramebufferFunc(GL_FRAMEBUFFER, target.fbo);
-    glViewport(0, 0, target.width, target.height);
+    // (One stream has one pass open: from inside another pass it goes before all of them.)
+    beginPass(canvases.drawn2D, target, R_OpenPass(nullptr) ? QVK_BEFORE : stream, "vr canvas", QVK_LOAD);
+    canvases.before = glcanvas;
 
     // A canvas of its own: the virtual screen over the whole target, y down.
     glcanvas.type                = CANVAS_INVALID;
@@ -1556,29 +1190,19 @@ void begin2D(const RenderTarget& target, int virtualWidth, int virtualHeight)
     glcanvas.transform.offset[0] = -1.f;
     glcanvas.transform.offset[1] = 1.f;
     Draw_GetTransformBounds(&glcanvas.transform, &glcanvas.left, &glcanvas.top, &glcanvas.right, &glcanvas.bottom);
-    glcanvas.blendmode = GLS_BLEND_ALPHA;
+    canvasBlendAlpha();
     GL_SetCanvasColor(1.f, 1.f, 1.f, 1.f);
 }
 
 void end2D()
 {
-    if (!saved2D.active)
+    if (!canvases.drawn2D.active)
     {
         return;
     }
     Draw_Flush();
-    saved2D.active = false;
-
-    glcanvas = saved2D.canvas;
-    bindWindow();
-
-    // Its mipmaps, for Shade::Screen's glow (a few small textures: next to nothing).
-    if (saved2D.mipmapped)
-    {
-        GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, saved2D.mipmapped);
-        GL_GenerateMipmapFunc(GL_TEXTURE_2D);
-        saved2D.mipmapped = 0;
-    }
+    glcanvas = canvases.before;
+    endPass(canvases.drawn2D);
 }
 
 namespace draw2D
@@ -1681,77 +1305,55 @@ void picture(const Picture& p, float x, float y, float w, float h)
 
 void beginCanvas(RenderTarget& canvas, int width, int height, bool mipmaps, float lodBias)
 {
-    if (!canvas.ensure(width, height, RenderTargetFormat{.mipmaps = mipmaps, .fboName = "vr canvas"}, "panel canvas"))
+    if (!canvas.ensure(width, height, RenderTargetFormat{.mipmaps = mipmaps}, "panel canvas"))
     {
-        Con_Warning("VR: a panel canvas's framebuffer is incomplete (%d x %d)\n", width, height);
+        Con_Warning("VR: a panel canvas can't be made (%d x %d)\n", width, height);
     }
-    canvasMipmapped = canvas.levels > 1 ? canvas.tex : 0;
-    if (canvasMipmapped)
+    if (canvas.levels > 1)
     {
         // Seen smaller than its pixels in the headset (vr_menu_resolution): trilinear, anisotropic where the panel is
         // seen at an angle, sharpened by a negative bias (vr_menu_sharpen).
-        GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, canvas.tex);
-        if (!VR_GLESCompat()) // (ES has no LOD bias parameter: the panel unsharpened there)
-        {
-            glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_LOD_BIAS, lodBias);
-        }
-        if (gl_max_anisotropy > 1.f) // else not supported
-        {
-            glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAX_ANISOTROPY_EXT, za::min(8.f, gl_max_anisotropy));
-        }
+        canvas.tex = qvk_sample(canvas.image,
+                                static_cast<qvk_sampler>(
+                                    QVK_LINEAR | QVK_MIP_LINEAR | QVK_ANISO8 | (lodBias != 0.f ? QVK_CANVAS_BIAS : 0)));
     }
-    GL_ResetState(); // re-applies the blend, now with applyCanvasBlend() (VR_CanvasBlend)
-    GL_BindFramebufferFunc(GL_FRAMEBUFFER, canvas.fbo);
-    glViewport(0, 0, width, height);
-    // A clip rectangle left on (Draw_SetClipRect) is in the window's pixels: on a canvas of its own size
-    // (vr_menu_resolution) it would cut the clear and the 2D pass to the window's corner.
-    glDisable(GL_SCISSOR_TEST);
-    glClearColor(0.f, 0.f, 0.f, 0.f);
-    glClear(GL_COLOR_BUFFER_BIT);
+    beginPass(canvases.panel, canvas, QVK_WINDOW, "vr panel canvas", QVK_CLEAR);
 }
 
 void endCanvas()
 {
-    GL_ResetState(); // back to Ironwail's usual blend
-    bindWindow();
-    if (canvasMipmapped)
+    if (canvases.panel.active)
     {
-        GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, canvasMipmapped);
-        GL_GenerateMipmapFunc(GL_TEXTURE_2D);
-        canvasMipmapped = 0;
+        endPass(canvases.panel);
     }
 }
 
-bool applyCanvasBlend()
+void copy(const RenderTarget& target, qvk_image image)
 {
-    if (!blendFuncSeparate)
+    qvk_pass pass{};
+    pass.name           = "vr copy to the runtime";
+    pass.color[0].image = image;
+    pass.color[0].load  = QVK_DISCARD;
+    pass.flipped        = true; // (a runtime's image: its first row is the top)
+    qvk_cmd* const c    = R_BeginPass(QVK_EYES, &pass, 1, nullptr);
+    if (!c)
     {
-        blendFuncSeparate = reinterpret_cast<BlendFuncSeparateFn>(SDL_GL_GetProcAddress("glBlendFuncSeparate"));
-        if (!blendFuncSeparate)
-        {
-            return false;
-        }
+        return;
     }
-    blendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
-    return true;
+    const qvk_view none{};
+    qvk_set_view(c, &none);
+    const Vertex corners[3]{{.pos = {-1.f, -1.f, 0.f}, .uv = {0.f, 0.f}},
+                            {.pos = {3.f, -1.f, 0.f}, .uv = {2.f, 0.f}},
+                            {.pos = {-1.f, 3.f, 0.f}, .uv = {0.f, 2.f}}};
+    draw(corners,
+         glm::mat4{1.f},
+         State{.shade = Shade::Texture, .blend = Blend::Opaque, .depthTest = false, .clipSpace = true},
+         qvk_sample(target.image, QVK_NEAREST));
+    R_EndPass(c);
 }
 
-void copy(const RenderTarget& target, Texture image)
-{
-    if (!copyFbo)
-    {
-        GL_GenFramebuffersFunc(1, &copyFbo);
-        GL_LabelNewFramebuffer(copyFbo, "vr copy");
-    }
-
-    GL_BindFramebufferFunc(GL_DRAW_FRAMEBUFFER, copyFbo);
-    GL_FramebufferTexture2DFunc(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, image, 0);
-    GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, target.fbo);
-    GL_BlitFramebufferFunc(0, 0, target.width, target.height, 0, 0, target.width, target.height, GL_COLOR_BUFFER_BIT, GL_NEAREST);
-    GL_FramebufferTexture2DFunc(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, 0, 0);
-
-    bindWindow(); // it is called with the window's 2D pass bound
-}
+// ----------------------------------------------------------------------------------------------------------------
+// Pictures and textures.
 
 void ensurePicture(Picture& p, int width, int height, const char* name)
 {
@@ -1781,10 +1383,31 @@ void updatePicture(Picture& p, const void* rgba)
         return;
     }
     ZA_MEMCPY(p.pixels, rgba, static_cast<za::SizeT>(p.width) * p.height * 4);
-    glBindTexture(GL_TEXTURE_2D, static_cast<gltexture_t*>(p.texture)->texnum);
-    glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, p.width, p.height, GL_RGBA, GL_UNSIGNED_BYTE, p.pixels);
-    glBindTexture(GL_TEXTURE_2D, 0);
-    GL_ClearBindings();
+    TexMgr_ReloadImage(static_cast<gltexture_t*>(p.texture), -1, -1); // (from p.pixels, its source)
+}
+
+namespace
+{
+
+// The images behind the textures made here (a texture says how it is read, not whose it is).
+struct OwnTexture
+{
+    Texture   texture;
+    qvk_image image;
+};
+struct OwnTextures
+{
+    za::Vector<OwnTexture> all;
+};
+mem::Device<OwnTextures> ownTextures;
+
+} // namespace
+
+Texture adoptImage(qvk_image image, qvk_sampler sampler)
+{
+    const Texture texture = qvk_sample(image, sampler);
+    ownTextures.all.pushBack({texture, image});
+    return texture;
 }
 
 Texture createTexture(int width, int height, const void* rgba, bool mipmaps, const char* label)
@@ -1795,253 +1418,41 @@ Texture createTexture(int width, int height, const void* rgba, bool mipmaps, con
     {
         levels++;
     }
-
-    GLuint tex = 0;
-    glGenTextures(1, &tex);
-    glBindTexture(GL_TEXTURE_2D, tex);
-    GL_TexStorage2DFunc(GL_TEXTURE_2D, levels, GL_RGBA8, width, height);
-    if (label)
-    {
-        GL_ObjectLabelFunc(GL_TEXTURE, tex, -1, label); // (vr_vram_report)
-    }
+    const qvk_image_desc desc{.name   = label ? label : "vr texture",
+                              .format = QVK_RGBA8,
+                              .width  = width,
+                              .height = height,
+                              .levels = levels,
+                              .use    = static_cast<uint32_t>(rgba ? QVK_COPIED : QVK_DRAWN | QVK_COPIED)};
+    const qvk_image      image = qvk_image_create(&desc);
     if (rgba)
     {
-        glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, width, height, GL_RGBA, GL_UNSIGNED_BYTE, rgba);
-        if (mipmaps)
-        {
-            GL_GenerateMipmapFunc(GL_TEXTURE_2D);
-            if (gl_max_anisotropy > 1.f) // else not supported
-            {
-                glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAX_ANISOTROPY_EXT, za::min(16.f, gl_max_anisotropy));
-            }
-        }
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, mipmaps ? GL_LINEAR_MIPMAP_LINEAR : GL_LINEAR);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+        qvk_image_write(image, 0, 0, {0, 0, width, height}, rgba, width * 4);
     }
-    glBindTexture(GL_TEXTURE_2D, 0);
-    GL_ClearBindings();
-    return tex;
+    if (levels > 1)
+    {
+        qvk_mips(qvk_stream_cmd(QVK_BEFORE), image, -1);
+    }
+    return adoptImage(image, static_cast<qvk_sampler>(levels > 1 ? QVK_LINEAR | QVK_MIP_LINEAR | QVK_ANISO16 : QVK_LINEAR));
 }
 
 void destroyTexture(Texture texture)
 {
-    GLuint tex = texture;
-    GL_DeleteNativeTexture(tex);
-    GL_ClearBindings();
-}
-
-static void submitPrograms() // (precompilePrograms; VR_PrecompileProgramsBegin)
-{
-    for (int s = 0; s < shadeCount; s++)
+    for (za::SizeT i = 0; i < ownTextures.all.size(); i++)
     {
-        (void)programFor(static_cast<Shade>(s), false, false);
-        (void)programFor(static_cast<Shade>(s), true, false);
+        if (ownTextures.all[i].texture == texture)
+        {
+            qvk_image_destroy(&ownTextures.all[i].image); // (freed once the frames that use it are done)
+            ownTextures.all[i] = ownTextures.all.back();
+            ownTextures.all.popBack();
+            return;
+        }
     }
-    (void)programFor(Shade::Texture, false, true);
-    (void)programFor(Shade::Texture, true, true);
-    for (int variant = 0; variant < 11; variant++)
-    {
-        (void)particleProgramFor(variant); // (vr_debug_particle_waste's twins: when that debug view is first drawn)
-    }
-    (void)ensureTubeProgram();
-    ensureOwnMotionProgram();
-    flatlook::precompilePrograms();
-    visor::precompilePrograms();
-    if (!underMarkProgram && !underFailed)
-    {
-        underMarkProgram = glProgram(halfCompositeVs, underMarkFs, "vr particles (reverse order, opaque marked)");
-        underCompositeProgram = glProgram(halfCompositeVs, underCompositeFs, "vr particles (reverse order, blended in)");
-        underFailed = !underMarkProgram || !underCompositeProgram;
-        gfx::ownDeferred(underMarkProgram, &underFailed);
-        gfx::ownDeferred(underCompositeProgram, &underFailed);
-    }
-    if (!halfDepthCompositeProgram && !halfDepthCompositeFailed)
-    {
-        halfDepthCompositeProgram = glProgram(halfCompositeVs, halfDepthCompositeFs, "vr particles (half size, depth-aware)");
-        halfDepthCompositeFailed = !halfDepthCompositeProgram;
-        gfx::ownDeferred(halfDepthCompositeProgram, &halfDepthCompositeFailed);
-    }
-    if (!halfCompositeProgram && !halfCompositeFailed)
-    {
-        halfCompositeProgram = glProgram(halfCompositeVs, halfCompositeFs, "vr particles (half size, blended in)");
-        halfCompositeFailed  = !halfCompositeProgram;
-        gfx::ownDeferred(halfCompositeProgram, &halfCompositeFailed);
-    }
-    if (!bentProgram && !bentProgramFailed)
-    {
-        bentProgram       = glProgram(bentVertexShader, bentFragmentShader, "vr bent mesh");
-        bentProgramFailed = !bentProgram;
-        gfx::ownDeferred(bentProgram, &bentProgramFailed);
-    }
-    bloom::precompilePrograms();
-    bttrails::precompilePrograms();
-    dynres::precompilePrograms();
-    foveated::precompilePrograms();
-    gatepicture::precompilePrograms();
-    gatetransition::precompilePrograms();
-    haze::precompilePrograms();
-    lighting::precompilePrograms();
-    stereo::precompilePrograms();
-    temporal::precompilePrograms();
-    upscale::precompilePrograms();
-    water::precompilePrograms();
-}
-
-void precompilePrograms()
-{
-    // (made at their first draw, the first muzzle wisp's was a 16.7 ms hitch in a fight: TRACY session 2026-11-07)
-    gfx::beginDeferredChecks(); // (the driver's threads compile them all: statuses read at the end)
-    submitPrograms();
-    gfx::endDeferredChecks();
 }
 
 } // namespace qvr::gfx
 
-extern "C" void VR_PrecompilePrograms(void)
-{
-    qvr::gfx::precompilePrograms();
-}
-
-// The queued start-up (gl_shaders.c GL_CreateShadersAsync, QUEST_OPTIMISATIONS.md 6zi): submitted, not waited for;
-// polled each frame of the loading panel (GL_COMPLETION_STATUS_KHR), their statuses read once all are done. Without the
-// driver's parallel compile they are made here, one at a time (as VR_PrecompilePrograms).
-extern "C" int VR_PrecompileProgramsBegin(void)
-{
-    qvr::gfx::beginDeferredChecks();
-    qvr::gfx::submitPrograms();
-    if (qvr::gfx::deferredComplete())
-    {
-        qvr::gfx::endDeferredChecks();
-        return 0;
-    }
-    return 1;
-}
-
-extern "C" int VR_PrecompileProgramsPoll(void)
-{
-    if (!qvr::gfx::deferredComplete())
-    {
-        return 1;
-    }
-    qvr::gfx::endDeferredChecks();
-    return 0;
-}
-
-namespace
-{
-
-// VR_BindOpaqueScene's resolve: the r_framecount it is of (once a view).
-struct OpaqueSceneResolve
-{
-    int frame = -1;
-};
-OpaqueSceneResolve opaqueSceneResolve;
-
-} // namespace
-
-// The opaque scene's colours, which translucent liquids read to bend what is behind them (vr_water.cpp): only while
-// they draw into the OIT buffers (the scene's colours are not a target then). With multisampling, the resolved scene's
-// texture: VR_BindOpaqueScene resolves the scene into it before they read it.
 extern "C" int VR_DebugGLState(void)
 {
     return static_cast<int>(qvr::vr_debug_glstate.value);
-}
-
-extern "C" qvk_tex VR_OpaqueSceneTexture(void)
-{
-    if (R_GetEffectiveAlphaMode() != ALPHAMODE_OIT)
-    {
-        return 0;
-    }
-    if (framebufs.scene.samples > 1)
-    {
-        return framebufs.resolved_scene.color_tex;
-    }
-    if (GL_NeedsSceneEffects())
-    {
-        return framebufs.scene.color_tex;
-    }
-    return GL_NeedsPostprocess() ? framebufs.composite.color_tex : 0;
-}
-
-// VR_OpaqueSceneTexture on unit 6, for the translucent liquids' refraction (r_world.c), readable: with multisampling
-// and the refraction on (vr_water_refraction: r_framedata.water[2]) the scene is resolved into it first, once a view
-// (the translucent pass draws into the OIT buffers, so it stays the opaque scene; R_WarpScaleView's resolve of the
-// whole scene may reuse the texture after the pass), and the translucent pass's target bound again.
-extern "C" void VR_BindOpaqueScene(void)
-{
-    const GLuint tex = VR_OpaqueSceneTexture();
-    if (tex && framebufs.scene.samples > 1 && r_framedata.water[2] > 0.f && opaqueSceneResolve.frame != r_framecount)
-    {
-        qvk_tex color, depth;
-        int     samples, viewport[4];
-        VR_SceneTarget(&color, &depth, &samples, viewport);
-        VR_ProfileBeginGPU("refraction resolve");
-        GL_BeginGroup("MSAA resolve (refraction)");
-        GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, qvr::gfx::sceneFramebuffer());
-        GL_BindFramebufferFunc(GL_DRAW_FRAMEBUFFER, framebufs.resolved_scene.fbo);
-        GL_BlitFramebufferFunc(0, 0, viewport[2], viewport[3], 0, 0, viewport[2], viewport[3], GL_COLOR_BUFFER_BIT, GL_NEAREST);
-        R_RestoreTranslucentTarget();
-        GL_EndGroup();
-        VR_ProfileEnd();
-        opaqueSceneResolve.frame = r_framecount;
-    }
-    GL_BindNative(GL_TEXTURE6, GL_TEXTURE_2D, tex);
-}
-
-GLuint qvr::gfx::sceneFramebuffer()
-{
-    return GL_NeedsSceneEffects() ? framebufs.scene.fbo : GL_NeedsPostprocess() ? framebufs.composite.fbo : 0u;
-}
-
-// What the scene is drawn into (R_SetupGL's): its colour and depth/stencil textures (multisampled with samples > 1) and
-// its viewport: vr_water.cpp's scene distances (the shoreline foam: any alpha mode, with multisampling too) and
-// vr_haze.cpp's copy of the scene. No textures: the window's own.
-extern "C" void VR_SceneTarget(qvk_tex* color, qvk_tex* depth, int* samples, int viewport[4])
-{
-    if (GL_NeedsSceneEffects())
-    {
-        *color      = framebufs.scene.color_tex;
-        *depth      = framebufs.scene.depth_stencil_tex;
-        *samples    = framebufs.scene.samples;
-        viewport[0] = viewport[1] = 0;
-        R_SceneDrawnSize(&viewport[2], &viewport[3]);
-        return;
-    }
-    *samples    = 1;
-    viewport[0] = glx + r_refdef.vrect.x;
-    viewport[1] = gly + glheight - r_refdef.vrect.y - r_refdef.vrect.height;
-    viewport[2] = r_refdef.vrect.width;
-    viewport[3] = r_refdef.vrect.height;
-    if (!GL_NeedsPostprocess())
-    {
-        *color = *depth = 0;
-        return;
-    }
-    // An eye drawn straight into its swapchain image (stereo::directEye): no colour texture of ours to read (the image
-    // is the framebuffer's), and with a depth renderbuffer of its own (2) no depth texture either.
-    const int direct = qvr::stereo::directEye();
-    *color           = direct ? 0u : framebufs.composite.color_tex;
-    *depth           = direct >= 2 ? 0u : framebufs.composite.depth_stencil_tex;
-}
-
-// A texture deleted (GL_DeleteNativeTexture): the reverse-order particles' framebuffers with it attached go too. GL
-// hands its name out again, and a framebuffer still holding the deleted texture would be taken for one holding the new
-// (and would keep the old one's memory).
-extern "C" void VR_NativeTextureDeleted(qvk_tex texnum)
-{
-    qvr::gfx::forgetLabel(GL_TEXTURE, texnum);
-    if (texnum == 0)
-    {
-        return;
-    }
-    for (qvr::gfx::UnderTarget& t : qvr::gfx::underTargets)
-    {
-        if (t.fbo && (t.depth == texnum || t.texture == texnum))
-        {
-            qvr::gfx::freeUnderTarget(t);
-        }
-    }
 }

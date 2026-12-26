@@ -110,7 +110,7 @@ void destroy(Target& t)
 
 [[nodiscard]] bool ensure(Target& t, int width, int height, const char* name)
 {
-    if (!t.ensure(width, height, gfx::RenderTargetFormat{.internalFormat = GL_R11F_G11F_B10F}, name))
+    if (!t.ensure(width, height, gfx::RenderTargetFormat{.format = QVK_RG11B10F}, name))
     {
         Con_Warning("VR bloom: framebuffer incomplete\n");
         failed = true;

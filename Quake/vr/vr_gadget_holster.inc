@@ -351,7 +351,7 @@ VisorImage holsterMenuRender(const HolsterMenuView& v)
     gfx::RenderTarget& t = holsterMenu.target;
     if (!t.ensure(w * visorTexels,
                   h * visorTexels,
-                  gfx::RenderTargetFormat{.mipmaps = true, .fboName = "vr canvas"},
+                  gfx::RenderTargetFormat{.mipmaps = true},
                   "holster menu")) // mipmaps: for its text's glow
     {
         Con_Warning("VR: the holster menu's framebuffer is incomplete\n");
@@ -669,7 +669,7 @@ VisorImage bindPanelRender(const BindPanelView& v)
     }
     const Palette      pal = palette();
     gfx::RenderTarget& t   = bindPanel.target;
-    if (!t.ensure(w * visorTexels, h * visorTexels, gfx::RenderTargetFormat{.mipmaps = true, .fboName = "vr canvas"}, "bindings panel"))
+    if (!t.ensure(w * visorTexels, h * visorTexels, gfx::RenderTargetFormat{.mipmaps = true}, "bindings panel"))
     {
         return out;
     }
@@ -779,7 +779,7 @@ VisorImage levelBarRender(const LevelBarView& v)
     }
     const Palette      pal = palette();
     gfx::RenderTarget& t   = levelBar.target;
-    if (!t.ensure(w * visorTexels, h * visorTexels, gfx::RenderTargetFormat{.mipmaps = true, .fboName = "vr canvas"}, "level bar"))
+    if (!t.ensure(w * visorTexels, h * visorTexels, gfx::RenderTargetFormat{.mipmaps = true}, "level bar"))
     {
         return out;
     }

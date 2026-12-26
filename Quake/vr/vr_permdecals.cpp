@@ -1885,7 +1885,7 @@ void verifyTable()
     const bool                ring  = tableRing.drawn == 1;
     const gfx::StorageBuffer& b     = ring ? tableRing.buffers[tableRing.current] : tableBuffer;
     const za::SizeT           count = map.table.size();
-    if (tableRing.drawn < 0 || !b.buffer || count == 0 || !pending.table.empty() || pending.tableAll)
+    if (tableRing.drawn < 0 || !b.buffer.id || count == 0 || !pending.table.empty() || pending.tableAll)
     {
         Con_Printf("permdecals: table buffer not checked (none uploaded, or changes waiting for the next flush)\n");
         return;
@@ -1899,10 +1899,7 @@ void verifyTable()
         return;
     }
     za::Vector<za::U32> back(count, 0u);
-    GL_BindBuffer(GL_SHADER_STORAGE_BUFFER, b.buffer);
-    const bool read = gfx::readBuffer(GL_SHADER_STORAGE_BUFFER, 0, static_cast<GLsizeiptr>(b.size), back.data());
-    GL_BindBuffer(GL_SHADER_STORAGE_BUFFER, 0);
-    if (!read)
+    if (!qvk_read_buffer(gfx::range(b), back.data()))
     {
         Con_Printf("permdecals: table buffer not checked (no read-back here)\n");
         return;
