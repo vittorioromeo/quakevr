@@ -104,10 +104,24 @@ void keepLost(Pose& pose, Pose& last)
     }
 }
 
+constexpr bool validStereo(za::U32 count, XrViewStateFlags flags)
+{
+    constexpr auto needed = XR_VIEW_STATE_ORIENTATION_VALID_BIT | XR_VIEW_STATE_POSITION_VALID_BIT;
+    return count == 2 && (flags & needed) == needed;
+}
+
+static_assert(!validStereo(2, XR_VIEW_STATE_ORIENTATION_VALID_BIT));
+static_assert(!validStereo(2, XR_VIEW_STATE_POSITION_VALID_BIT));
+static_assert(!validStereo(1, XR_VIEW_STATE_ORIENTATION_VALID_BIT | XR_VIEW_STATE_POSITION_VALID_BIT));
+static_assert(validStereo(2, XR_VIEW_STATE_ORIENTATION_VALID_BIT | XR_VIEW_STATE_POSITION_VALID_BIT));
+
 } // namespace
 
 bool OpenXrBackend::beginFrame(TrackingState& tracking, FrameState& frame)
 {
+    // Every early return, including throttled loads, publishes neutral input.
+    // Only a successful sync with the headset worn may replace it.
+    tracking.input     = {};
     frame.shouldRender = false;
     frame.hold         = false;
 
@@ -139,8 +153,6 @@ bool OpenXrBackend::beginFrame(TrackingState& tracking, FrameState& frame)
     }
     if (!sessionRunning)
     {
-        // No actions are read until it runs again: a button held as it stopped is let go, as with the headset off (below).
-        tracking.input = InputState{};
         paceUnwaited();
         return true;
     }
@@ -206,7 +218,6 @@ bool OpenXrBackend::beginFrame(TrackingState& tracking, FrameState& frame)
     profile::end();
     if (!checkFrameCall(waited, "xrWaitFrame"))
     {
-        tracking.input = {};
         if (lostBy(waited, "xrWaitFrame"))
         {
             return false;
@@ -226,7 +237,6 @@ bool OpenXrBackend::beginFrame(TrackingState& tracking, FrameState& frame)
     profile::end();
     if (!check(begun, "xrBeginFrame"))
     {
-        tracking.input = {};
         return !lostBy(begun, "xrBeginFrame");
     }
     frameBegun = true;
@@ -259,9 +269,7 @@ bool OpenXrBackend::beginFrame(TrackingState& tracking, FrameState& frame)
     }
     XrResult located = XR_SUCCESS;
     QVR_TRACY_CALL("xrLocateViews", located = xrLocateViews(session, &locateInfo, &viewState, 2, &viewCount, views));
-    constexpr XrViewStateFlags needed = XR_VIEW_STATE_ORIENTATION_VALID_BIT | XR_VIEW_STATE_POSITION_VALID_BIT;
-    const bool viewsOk = check(located, "xrLocateViews") && viewCount == 2 &&
-                         (viewState.viewStateFlags & needed) == needed;
+    const bool viewsOk = check(located, "xrLocateViews") && validStereo(viewCount, viewState.viewStateFlags);
 
     // The runtime's fields of view, once a session (questvis: what the eyes are drawn at, beside the images' size)
     if (viewsOk && !fovLogged)
@@ -301,11 +309,6 @@ bool OpenXrBackend::beginFrame(TrackingState& tracking, FrameState& frame)
 
     if (synced == XR_SUCCESS && userPresent())
         readInput(tracking.input);
-    else
-    {
-        // The headset off (vr_xr_user_presence): the controllers left lying about press nothing (from PR #75).
-        tracking.input = InputState{};
-    }
     frame.gaze = gazeSpace != XR_NULL_HANDLE ? locateGaze(time) : Pose{}; // (vr_foveated_gaze)
 
     tracking.head = locate(viewSpace, time);
