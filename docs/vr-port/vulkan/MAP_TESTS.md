@@ -110,6 +110,9 @@ already runs on lavapipe there, so **XR_KHR_vulkan_enable2 can be tested without
 ```
 golden.py record --label vk --extra-args "-vulkan" --expect "VK_DEVICE:"    # --expect: a line the log must have, or the scene is a problem
 golden.py compare gl vk                    # exit 1 on a difference; <root>/diff_gl_vk/<picture>.png = gl | vk | difference x8; report.txt
+golden.py record --label vk --single                                        # both eyes in one pass, held against the same reference
+golden.py record --tree vkref --label ref_d4 --flat --files Quake/vk/ported.txt r_part.c   # the reference with only these files drawing
+golden.py sources ref_a [--flat]           # which files draw in each scene
 golden.py record --label vk_low --pre "vr_standalone_preset 0" ...           # any set under a preset, against gl_low made the same way
 ```
 
