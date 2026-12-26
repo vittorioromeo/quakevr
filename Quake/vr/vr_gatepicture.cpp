@@ -11,12 +11,9 @@
 #include "vr_device.hpp"
 #include "vr_diskcache.hpp"
 #include "vr_geom.hpp"
-#include "vr_gfx.hpp" // (gfx::glProgram)
-#include "vr_glutil.hpp"
 #include "vr_jobs.hpp"
 #include "vr_lighting.hpp"
 #include "vr_main.hpp"
-#include "vr_profile.hpp"
 #include "vr_stereo.hpp"
 #include "vr_svstatus.hpp"
 #include "vr_trace_client.hpp"
@@ -32,6 +29,8 @@
 #include "gl_model.h"
 #include "gl_texmgr.h"
 #include "glquake.h"
+#include "r_passes.h"
+#include "qvk_programs.h"
 #include "host.h"
 #include "image.h"
 #include "miniz.h"
@@ -40,8 +39,11 @@
 
 #include <glm/common.hpp>
 #include <glm/geometric.hpp>
-#include <glm/gtc/packing.hpp>
+#include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
+// (after the vectors, which it uses and doesn't include)
+#include <glm/gtc/packing.hpp>
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -79,13 +81,11 @@ constexpr char     pictureMagic[5] = "QGPC";
 constexpr unsigned preparedBit     = 1u << 31; // a file's second number: its size, and this: the preparation's
 constexpr const char* pictureExt   = "gpc";
 
-constexpr za::SizeT texels   = static_cast<za::SizeT>(pictureSize) * pictureSize;
-constexpr za::SizeT rawBytes = texels * 4 * sizeof(za::U16); // (RGBA16F)
-constexpr za::SizeT fileRaw  = texels * 5;                   // (planes: r, g, b, the distance's high and low bytes)
+constexpr za::SizeT texels  = static_cast<za::SizeT>(pictureSize) * pictureSize;
+constexpr za::SizeT fileRaw = texels * 5; // (planes: r, g, b, the distance's high and low bytes)
 
-// One view into the picture: the texels whose direction lies in it. Its axes in the picture's space (x ahead, y right,
-// z up); the distance is along the texel's ray, from the view's depth (reversed Z).
-constexpr const char* gatherFs = ""; // Quake/shaders/post/gatepicture.frag
+// One view into the picture (Quake/shaders/post/gatepicture.frag): the texels whose direction lies in it.
+constexpr qvk_state gather{.program = QVK_GATE_PICTURE, .vertex = QVK_V_NONE, .cull = QVK_CULL_NONE};
 
 // Where a picture is kept: the campaign, its map, the kind of relighting (lookKind).
 struct Place
@@ -130,16 +130,13 @@ struct State
     Place                 takePlace;
     unsigned              takeLook = 0;
     Spot                  takeSpot;
-    za::Vector<entity_t*> entities; // the frame's, before the hands and the body
-    GLuint                program    = 0;
-    bool                  failed     = false;
-    GLuint                packBuffer = 0; // the picture read back, the GPU then the pool at it
-    GLsync                packFence  = nullptr;
-    Place                 packPlace;
-    unsigned              packLook = 0;
-    jobs::Future<int>     packing; // its file's bytes
-    double                takenAt = 0.0;
-    float                 takeMs  = 0.f;
+    za::Vector<entity_t*> entities;   // the frame's, before the hands and the body
+    uint32_t          packTicket = 0; // the picture read back (qvk_read_later): the GPU's, then the pool's (0: none)
+    Place             packPlace;
+    unsigned          packLook = 0;
+    jobs::Future<int> packing; // its file's bytes
+    double            takenAt = 0.0;
+    float             takeMs  = 0.f;
 
     // Showing
     int                 hubGeneration = -1;
@@ -148,7 +145,7 @@ struct State
     Place               wanted;
     Shown               shown    = Shown::None;
     double              nextLook = 0.0;
-    GLuint              texture  = 0; // (kept from choice to choice in the hub: none made in play)
+    qvk_image           texture;      // (kept from choice to choice in the hub: none made in play)
     za::Vector<za::U16> pixels;       // the file's picture on its way to the texture: the pool's while `loading`
     int                 rowsSent = 0; // ... its rows in the texture already
     Place               loadingPlace;
@@ -452,7 +449,7 @@ void forEachMapEntity(const qmodel_t* world, F&& f)
 [[nodiscard]] bool wantTake(const clientseat_t& net)
 {
     if (st.taking == Taking::Held || VR_IsVrMap(net.cstate.mapname) || !svstatus::local().singlePlayer() ||
-        net.cstatic.demoplayback || net.cstate.time > 4.0 || st.packing.valid() || st.packBuffer)
+        net.cstatic.demoplayback || net.cstate.time > 4.0 || st.packTicket)
     {
         return false;
     }
@@ -472,64 +469,65 @@ void forEachMapEntity(const qmodel_t* world, F&& f)
     return true;
 }
 
-// The five views (ahead, left, right, up, down) brought into `target`, its framebuffer bound.
-void drawPicture(const gfx::RenderTarget& target, refdef_t& view, const glm::vec3& eye, float yaw)
+// The five views (ahead, left, right, up, down) brought into `target`, each before the next is drawn over it.
+void drawPicture(qvk_image target, refdef_t& view, const glm::vec3& eye, float yaw)
 {
     constexpr float turns[5][2] = {{0.f, 0.f}, {0.f, 90.f}, {0.f, -90.f}, {-90.f, 0.f}, {90.f, 0.f}}; // pitch, yaw
     vec3_t          front[3], ahead{0.f, yaw, 0.f};
     AngleVectors(ahead, front[0], front[1], front[2]);
+    bool first = true;
     for (const auto& turn : turns)
     {
         const glm::vec3         angles{turn[0], yaw + turn[1], 0.f};
         const stereo::StillView still = stereo::renderStill(view, eye, angles);
         vec3_t                  a{angles.x, angles.y, angles.z}, axis[3];
         AngleVectors(a, axis[0], axis[1], axis[2]);
-        GL_BindFramebufferFunc(GL_FRAMEBUFFER, target.fbo);
-        glViewport(0, 0, pictureSize, pictureSize);
-        GL_UseProgram(st.program);
-        GL_SetState(GLS_BLEND_OPAQUE | GLS_NO_ZTEST | GLS_NO_ZWRITE | GLS_CULL_NONE | GLS_ATTRIBS(0));
-        GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, still.colour);
-        GL_BindNative(GL_TEXTURE1, GL_TEXTURE_2D, still.depth);
-        const float w[3] = {static_cast<float>(pictureSize), still.nearPlane, still.farPlane};
+        const float            w[3] = {static_cast<float>(pictureSize), still.nearPlane, still.farPlane};
+        qvk_block_gate_picture b{};
+        float* const           rows[3] = {b.Ahead, b.Right, b.Up};
         for (int i = 0; i < 3; i++)
         {
-            GL_Uniform4fFunc(i,
-                             DotProduct(axis[i], front[0]),
-                             DotProduct(axis[i], front[1]),
-                             DotProduct(axis[i], front[2]),
-                             w[i]);
+            for (int k = 0; k < 3; k++)
+            {
+                rows[i][k] = DotProduct(axis[i], front[k]);
+            }
+            rows[i][3] = w[i];
         }
-        glDrawArrays(GL_TRIANGLES, 0, 3);
+        b.Colour_ = still.colour;
+        b.Depth_  = still.depth;
+        const qvk_pass pass{.name = "gate picture", .color = {{.image = target, .load = first ? QVK_CLEAR : QVK_LOAD}}};
+        if (qvk_cmd* const c = R_BeginPass(QVK_VIEWS, &pass, 1, nullptr))
+        {
+            const qvk_view none{};
+            qvk_set_view(c, &none);
+            const qvk_draw_desc d{.state = &gather, .block = &b, .blocksize = sizeof(b), .count = 3};
+            qvk_draw(c, &d);
+            R_EndPass(c);
+        }
+        first = false;
     }
 }
 
 void takePicture(clientseat_t& net, refdef_t& view)
 {
-    QVR_GPU_PROFILE("gate picture");
-    const double start = Sys_DoubleTime();
-    precompilePrograms(); // (made at start-up already)
-    if (st.failed)        // (looked(): not possible)
-    {
-        return;
-    }
+    const double    start = Sys_DoubleTime();
     const glm::vec3 spot  = st.takeSpot.origin;
     const glm::vec3 below = spot - glm::vec3{0.f, 0.f, 128.f};
     const float     fall  = worldtrace::line(spot, below);
     const float     floor = fall < 1.f ? spot.z - 128.f * fall : spot.z - 24.f;
     const glm::vec3 eye{spot.x, spot.y, floor + standingEye};
-    const GLuint    bound = GL_BoundDrawFramebuffer();
-
-    gfx::RenderTarget       target;
-    gfx::RenderTargetFormat format;
-    format.format = QVK_RGBA16F;
-    if (worldtrace::clientSolid(eye) || !target.ensure(pictureSize, pictureSize, format, "gate picture"))
+    if (worldtrace::clientSolid(eye))
     {
-        target.destroy();
-        GL_BindFramebufferFunc(GL_FRAMEBUFFER, bound);
         Con_DPrintf("gate picture: %s not taken\n", st.takePlace.name);
         st.looked = Looked::None;
         return;
     }
+    const qvk_image_desc desc{.name   = "gate picture taken",
+                              .format = QVK_RGBA16F,
+                              .width  = pictureSize,
+                              .height = pictureSize,
+                              .use    = QVK_DRAWN | QVK_COPIED};
+    qvk_image            target = qvk_image_create(&desc);
     // The frame's entities as they were before the hands and the body.
     za::Vector<entity_t*> drawn;
     drawn.resize(net.numvisedicts);
@@ -559,14 +557,12 @@ void takePicture(clientseat_t& net, refdef_t& view)
     ZA_MEMCPY(net.visedicts, drawn.data(), drawn.size() * sizeof(entity_t*));
     net.numvisedicts = static_cast<int>(drawn.size());
 
-    st.packBuffer = GL_CreateBuffer(GL_PIXEL_PACK_BUFFER, GL_STREAM_READ, "gate picture read", rawBytes, nullptr);
-    GL_BindFramebufferFunc(GL_FRAMEBUFFER, target.fbo);
-    glPixelStorei(GL_PACK_ALIGNMENT, 1);
-    glReadPixels(0, 0, pictureSize, pictureSize, GL_RGBA, GL_HALF_FLOAT, nullptr);
-    GL_BindBuffer(GL_PIXEL_PACK_BUFFER, 0);
-    st.packFence = GL_FenceSyncFunc(GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
-    GL_BindFramebufferFunc(GL_FRAMEBUFFER, bound);
-    target.destroy(); // (freed once the GPU is done with it)
+    st.packTicket = qvk_read_later(qvk_stream_cmd(QVK_VIEWS), target, 0, 0, {0, 0, pictureSize, pictureSize}, QVK_RGBA16F);
+    qvk_image_destroy(&target); // (freed once the GPU is done with it)
+    if (!st.packTicket)
+    {
+        st.looked = Looked::None;
+    }
     st.packPlace = st.takePlace;
     st.packLook  = st.takeLook;
     st.takenAt   = Sys_DoubleTime();
@@ -584,61 +580,46 @@ void takePicture(clientseat_t& net, refdef_t& view)
 // The picture read back: once the GPU is done, packed and written on the pool.
 void pollPacking()
 {
-    if (st.packFence)
+    if (!st.packing.valid())
     {
-        const GLenum done = GL_ClientWaitSyncFunc(st.packFence, 0, 0);
-        if (done == GL_TIMEOUT_EXPIRED)
+        const auto* half = static_cast<const za::U16*>(qvk_read_map(st.packTicket));
+        if (!half)
         {
             return;
         }
-        GL_DeleteSyncFunc(st.packFence);
-        st.packFence = nullptr;
-        GL_BindBuffer(GL_PIXEL_PACK_BUFFER, st.packBuffer);
-        const auto* half = static_cast<const za::U16*>(
-            GL_MapBufferRangeFunc(GL_PIXEL_PACK_BUFFER, 0, static_cast<GLsizeiptr>(rawBytes), GL_MAP_READ_BIT));
-        GL_BindBuffer(GL_PIXEL_PACK_BUFFER, 0);
-        if (half)
+        st.packing = jobs::async(
+            [half, key = st.packPlace.key, look = st.packLook, build = buildName(), prepared = preparing()]
         {
-            st.packing = jobs::async(
-                [half, key = st.packPlace.key, look = st.packLook, build = buildName(), prepared = preparing()]
+            const za::Vector<char> file = packPicture(half);
+            if (!file.empty())
             {
-                const za::Vector<char> file = packPicture(half);
-                if (!file.empty())
-                {
-                    // (the one before gone first: looked() waits for this one)
-                    diskcache::forget(diskcache::Product::GatePictures, build.cStr(), key, pictureExt);
-                    diskcache::write(diskcache::Product::GatePictures,
-                                     build.cStr(),
-                                     key,
-                                     pictureExt,
-                                     pictureMagic,
-                                     look,
-                                     static_cast<unsigned>(pictureSize) | (prepared ? preparedBit : 0u),
-                                     file.data(),
-                                     file.size());
-                }
-                return static_cast<int>(file.size());
-            });
-            return;
-        }
+                // (the one before gone first: looked() waits for this one)
+                diskcache::forget(diskcache::Product::GatePictures, build.cStr(), key, pictureExt);
+                diskcache::write(diskcache::Product::GatePictures,
+                                 build.cStr(),
+                                 key,
+                                 pictureExt,
+                                 pictureMagic,
+                                 look,
+                                 static_cast<unsigned>(pictureSize) | (prepared ? preparedBit : 0u),
+                                 file.data(),
+                                 file.size());
+            }
+            return static_cast<int>(file.size());
+        });
+        return;
     }
-    else if (!st.packing.valid() || !st.packing.ready())
+    if (!st.packing.ready())
     {
         return;
     }
-    const int bytes = st.packing.valid() ? st.packing.get() : 0;
+    const int bytes = st.packing.get();
     if (bytes <= 0)
     {
         st.looked = Looked::None;
     }
-    GL_BindBuffer(GL_PIXEL_PACK_BUFFER, st.packBuffer);
-    if (bytes > 0)
-    {
-        GL_UnmapBufferFunc(GL_PIXEL_PACK_BUFFER);
-    }
-    GL_BindBuffer(GL_PIXEL_PACK_BUFFER, 0);
-    GL_DeleteBuffer(st.packBuffer);
-    st.packBuffer = 0;
+    qvk_read_free(st.packTicket);
+    st.packTicket = 0;
     Con_DPrintf("gate picture: %s packed, %.1f MB, %.0f ms after it was taken\n",
                 st.packPlace.name,
                 bytes / 1048576.0,
@@ -712,33 +693,14 @@ void pollPacking()
 
 void dropTexture()
 {
-    if (st.texture)
+    if (st.texture.id)
     {
-        GL_DeleteNativeTexture(st.texture);
-        st.texture = 0;
+        qvk_image_destroy(&st.texture);
     }
     st.shown = Shown::None;
 }
 
-void makeTexture()
-{
-    int levels = 1;
-    while (pictureSize >> levels)
-    {
-        levels++;
-    }
-    st.texture = gfx::textureName();
-    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, st.texture);
-    gfx::labelLater(GL_TEXTURE, st.texture, "gate picture");
-    GL_TexStorage2DFunc(GL_TEXTURE_2D, levels, GL_RGBA16F, pictureSize, pictureSize);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-}
-
-// The file of st.wanted read and unpacked on the pool into st.pixels. (Into memory of our own, not a mapped buffer of
-// the GL's: making and mapping one waits for all the driver has queued, 9-10 ms in the hub.)
+// The file of st.wanted read and unpacked on the pool into st.pixels.
 void startLoading()
 {
     st.loadingPlace = st.wanted;
@@ -760,7 +722,7 @@ void startLoading()
     });
 }
 
-// The picture read: its rows sent to the texture a few a frame through the frame's own buffer, then its mipmaps.
+// The picture read: its rows sent to the texture a few a frame, then its mipmaps.
 void pollLoading()
 {
     if (st.loading.valid())
@@ -789,27 +751,25 @@ void pollLoading()
         st.shown  = Shown::None; // (another is wanted now: looked for)
         return;
     }
-    if (!st.texture)
-    {
-        makeTexture();
-    }
-    GLuint          buffer  = 0;
-    GLbyte*         offset  = nullptr;
+    const qvk_image_desc desc{.name   = "gate picture",
+                              .format = QVK_RGBA16F,
+                              .width  = pictureSize,
+                              .height = pictureSize,
+                              .levels = -1,
+                              .use    = QVK_DRAWN | QVK_COPIED}; // (its levels are drawn from the first)
+    (void)qvk_image_ensure(&st.texture, &desc);
     const int       rows    = za::min(rowsAFrame, pictureSize - st.rowsSent);
     const za::SizeT rowSize = static_cast<za::SizeT>(pictureSize) * 4;
-    GL_Upload(GL_PIXEL_UNPACK_BUFFER,
-              st.pixels.data() + static_cast<za::SizeT>(st.rowsSent) * rowSize,
-              static_cast<za::SizeT>(rows) * rowSize * sizeof(za::U16),
-              &buffer,
-              &offset);
-    GL_BindBuffer(GL_PIXEL_UNPACK_BUFFER, buffer);
-    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, st.texture);
-    glTexSubImage2D(GL_TEXTURE_2D, 0, 0, st.rowsSent, pictureSize, rows, GL_RGBA, GL_HALF_FLOAT, offset);
-    GL_BindBuffer(GL_PIXEL_UNPACK_BUFFER, 0);
+    qvk_image_write(st.texture,
+                    0,
+                    0,
+                    {0, st.rowsSent, pictureSize, rows},
+                    st.pixels.data() + static_cast<za::SizeT>(st.rowsSent) * rowSize,
+                    static_cast<int>(rowSize * sizeof(za::U16)));
     st.rowsSent += rows;
     if (st.rowsSent == pictureSize)
     {
-        GL_GenerateMipmapFunc(GL_TEXTURE_2D);
+        qvk_mips(qvk_stream_cmd(QVK_BEFORE), st.texture, -1);
         st.pixels  = {};
         st.shown   = Shown::Ready;
         st.readyAt = realtime;
@@ -885,7 +845,7 @@ void command_f()
         Con_Printf("gate picture: last taken %s, %.1f ms of the frame%s\n",
                    st.packPlace.name,
                    st.takeMs,
-                   st.packBuffer ? ", being packed" : "");
+                   st.packTicket ? ", being packed" : "");
     }
 }
 
@@ -898,7 +858,7 @@ void init()
 
 bool possible()
 {
-    return !VR_GLESCompat() && !VR_Android() && gl_clipcontrol_able && !st.failed;
+    return !qvk_device()->tiler; // (its shader leaves the picture out: LiquidGatePicture)
 }
 
 void setTaking(Taking taking)
@@ -972,15 +932,21 @@ bool gatePlace(glm::vec3& eye, glm::vec3& ahead)
     return st.gate.found && st.hubGeneration == worldGeneration();
 }
 
-unsigned carry()
+qvk_image carry()
 {
-    const GLuint texture = st.shown == Shown::Ready && !st.hidden ? st.texture : 0;
-    if (texture)
+    if (st.shown != Shown::Ready || st.hidden)
     {
-        st.texture = 0;
-        st.shown   = Shown::None;
+        return {};
     }
+    const qvk_image texture = st.texture;
+    st.texture              = {};
+    st.shown                = Shown::None;
     return texture;
+}
+
+qvk_tex sampled(qvk_image picture)
+{
+    return qvk_sample(picture, QVK_LINEAR | QVK_MIP_LINEAR);
 }
 
 bool arrivalYaw(const clientseat_t& net, float& yaw)
@@ -1005,21 +971,11 @@ Looked looked()
         return Looked::Pending;
     }
     // (packed: then the disk cache's own job writes it)
-    if (st.looked == Looked::Pending && !st.take && !st.packBuffer && isKept(st.packPlace, st.packLook))
+    if (st.looked == Looked::Pending && !st.take && !st.packTicket && isKept(st.packPlace, st.packLook))
     {
         st.looked = Looked::Made;
     }
     return st.looked;
-}
-
-void precompilePrograms()
-{
-    if (!st.program && possible())
-    {
-        st.program = gfx::glProgram(gfx::fullscreenTriangleVs, gatherFs, "vr gate picture");
-        st.failed  = !st.program;
-        gfx::ownDeferred(st.program, &st.failed);
-    }
 }
 
 void beforeViews(const clientseat_t& net)
@@ -1030,7 +986,7 @@ void beforeViews(const clientseat_t& net)
     {
         return;
     }
-    const bool forced = st.forceTake && !st.packBuffer && arrivalSpot(net, st.takeSpot);
+    const bool forced = st.forceTake && !st.packTicket && arrivalSpot(net, st.takeSpot);
     if (forced)
     {
         st.takePlace = placeOf(choiceHere(net.cstate.mapname));
@@ -1064,7 +1020,7 @@ void afterViews(clientseat_t& net, refdef_t& view)
         takePicture(net, view);
         st.entities = {};
     }
-    if (st.packBuffer)
+    if (st.packTicket)
     {
         pollPacking();
     }
@@ -1086,11 +1042,11 @@ void frameData(float picture[3][4])
 
 } // namespace qvr::gatepicture
 
-// R_DrawBrushModels_Water: the hub gate's picture for its teleport faces (unit 18, GatePictureTex; 0: none).
+// VR_Portals_Gather: the hub gate's picture for its teleport faces (QVK_VI_GATE_PICTURE; 0: none).
 extern "C" qvk_tex VR_GatePictureTexture(void)
 {
     return qvr::gatepicture::st.shown == qvr::gatepicture::Shown::Ready && !qvr::gatepicture::st.hidden
-               ? qvr::gatepicture::st.texture
+               ? qvr::gatepicture::sampled(qvr::gatepicture::st.texture)
                : 0u;
 }
 

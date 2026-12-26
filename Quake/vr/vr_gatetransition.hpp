@@ -33,8 +33,7 @@ class Backend;
 namespace qvr::gatetransition
 {
 
-void registerCommands();   // vr_gate_step, vr_gate_wait, vr_gate_done
-void precompilePrograms(); // gfx::precompilePrograms, at start-up: no compile in the step
+void registerCommands(); // vr_gate_step, vr_gate_wait, vr_gate_done
 
 // changelevel, map, load, vr_campaign_select and the like, about to run (Cmd_Argv: the command): true, put off until
 // the view is covered (it runs again then).

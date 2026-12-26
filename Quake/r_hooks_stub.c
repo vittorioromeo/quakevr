@@ -57,7 +57,6 @@ void VR_WaterOpaqueCopy_Between (r_view_t *v) { (void) v; }
 // ---- E9
 bool VR_Weather_Gather (r_view_t *v) { (void) v; return false; }
 // ---- E10
-bool VR_Wash_Gather (r_view_t *v) { (void) v; return false; }
 // ---- F1
 bool VR_Grass_Gather (r_view_t *v) { (void) v; return false; }
 // ---- F2

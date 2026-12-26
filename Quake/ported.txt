@@ -28,3 +28,10 @@ vr/vr_gfx_selftest.hpp
 vr/vr_gfx_selftest_gl.cpp
 vr/vr_glutil.cpp
 vr/vr_glutil.hpp
+vr/vr_fallencam.cpp
+vr/vr_gatepicture.cpp
+vr/vr_gatepicture.hpp
+vr/vr_gatetransition.cpp
+vr/vr_gatetransition.hpp
+vr/vr_portals.hpp
+vr/vr_portals_view.cpp

@@ -8,14 +8,10 @@
 #include "vr_device.hpp"
 #include "vr_gatepicture.hpp"
 #include "vr_geom.hpp"
-#include "vr_gfx.hpp" // (gfx::glProgram)
-#include "vr_glsl_gatepicture.h"
-#include "vr_glutil.hpp"
 #include "vr_hand_angles.hpp" // (hands::rotateYaw)
 #include "vr_hands.hpp"
 #include "vr_main.hpp"
 #include "vr_mem.hpp"
-#include "vr_profile.hpp"
 #include "vr_stereo.hpp"
 #include "vr_svstatus.hpp"
 #include "cvars/vr_cvars_misc_a.hpp"
@@ -26,13 +22,13 @@
 #include "common.h"
 #include "client.h"
 #include "console.h"
-#include "gl_texmgr.h"
 #include "glquake.h"
 #include "host.h"
 #include "q_sound.h"
 #include "r_passes.h"
 #include "render.h"
 #include "screen.h"
+#include "qvk_programs.h"
 
 #include <glm/common.hpp>
 #include <glm/geometric.hpp>
@@ -93,15 +89,15 @@ struct State
     double    asked      = -1e9;  // realtime a hub's button was pressed (VR_GateButton)
     bool      spaceKnown = false; // the headset: the picture's way in the room (spaceYaw), to arrive facing it
     float     spaceYaw   = 0.f;
-    glm::vec3 arrivalEye{0.f};    // the picture's eye on the new map
-    bool      forced     = false; // (vr_gate_step go: from anywhere in the hub)
-    bool      returned   = false; // the command has run (vr_gate_done)
-    GLuint    texture    = 0;     // the picture, carried over the load
-    int       generation = -1;    // the hub's (worldGeneration)
-    float     clock      = 0.f;   // the phase's, 0 to 1
-    double    last       = 0.0;   // realtime of the last frame
-    double    stepped    = 0.0;   // realtime: the step
-    double    began      = 0.0;   // Sys_DoubleTime: the step, the load's start
+    glm::vec3 arrivalEye{0.f};  // the picture's eye on the new map
+    bool      forced   = false; // (vr_gate_step go: from anywhere in the hub)
+    bool      returned = false; // the command has run (vr_gate_done)
+    qvk_image texture;          // the picture, carried over the load
+    int       generation = -1;  // the hub's (worldGeneration)
+    float     clock      = 0.f; // the phase's, 0 to 1
+    double    last       = 0.0; // realtime of the last frame
+    double    stepped    = 0.0; // realtime: the step
+    double    began      = 0.0; // Sys_DoubleTime: the step, the load's start
     double    loadBegan  = 0.0;
     float     held       = 0.f;     // s of frames without the map
     int       whole      = 0;       // frames drawn wholly covered
@@ -110,17 +106,11 @@ struct State
     glm::vec3 gate{0.f};            // its eye
     float     arrivalYaw = 0.f;
     int       done = 0, failed = 0; // since the start (the test's)
-
-    GLuint program       = 0;
-    bool   programFailed = false;
 };
 mem::Device<State> st;
 
-// The picture over the view: each pixel's ray turned into the picture's space (x ahead, y right, z up), the texel that
-// way (equal areas: vr_gatepicture.cpp; in a headset followed to its distance, so each eye sees it in depth). Stepping:
-// inside a growing circle round the gate, its rim glowing. Melting: dissolving in soft patches. An exit's black: the
-// same circle, with sparks off its rim, over a fade. Premultiplied.
-constexpr const char* coverFs = ""; // Quake/shaders/post/gatetransition.frag
+// The picture or the black over the view (Quake/shaders/post/gatetransition.frag): one draw, of both eyes if the pass is.
+constexpr qvk_state coverState{.program = QVK_GATE_TRANSITION, .vertex = QVK_V_NONE, .blend = QVK_BLEND_PREMUL, .cull = QVK_CULL_NONE};
 
 // The one player's client (no transition with splitscreen).
 [[nodiscard]] clientseat_t& net()
@@ -148,10 +138,9 @@ constexpr const char* coverFs = ""; // Quake/shaders/post/gatetransition.frag
 void finish(const char* how)
 {
     Con_DPrintf("gate transition: %s, %.2f s after the step\n", how, Sys_DoubleTime() - st.began);
-    if (st.texture)
+    if (st.texture.id)
     {
-        GL_DeleteNativeTexture(st.texture);
-        st.texture = 0;
+        qvk_image_destroy(&st.texture);
     }
     st.phase   = Phase::Idle;
     st.command = za::String{};
@@ -274,8 +263,8 @@ void wait_f()
     if (st.cover == Cover::Picture)
     {
         st.texture = gatepicture::carry(); // (the hub's goes with it)
-        st.cover   = st.texture ? Cover::Picture : Cover::Violet;
-        if (st.eyes && st.texture)
+        st.cover   = st.texture.id ? Cover::Picture : Cover::Violet;
+        if (st.eyes && st.texture.id)
         {
             // (the headset keeps the last frame where it was in the room: one arrives facing the picture's way there,
             // so neither the head's turn on the way in nor during the load makes a jump)
@@ -323,19 +312,13 @@ void command_f()
     {
         Backend* const be     = backend();
         const bool     filled = be && stereo::fillEyes(*be, violetColour);
-        GLubyte        px[4]{};
-        if (filled && be->eyeImageLayers() != 2)
+        byte           px[4]{};
+        if (filled)
         {
-            const GLuint bound = GL_BoundDrawFramebuffer();
-            GLuint       fbo   = 0;
-            GL_GenFramebuffersFunc(1, &fbo);
-            GL_BindFramebufferFunc(GL_FRAMEBUFFER, fbo);
-            (void)be->acquireEyeImage(1); // (no name of OpenGL's: 0)
-            GL_FramebufferTexture2DFunc(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, 0, 0);
-            glReadPixels(8, 8, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, px);
+            const bool      layered = be->eyeImageLayers() == 2;
+            const qvk_image image   = be->acquireEyeImage(1);
+            (void)qvk_read(image, 0, layered ? 1 : 0, {8, 8, 1, 1}, QVK_RGBA8, px);
             be->releaseEyeImage(1);
-            GL_BindFramebufferFunc(GL_FRAMEBUFFER, bound);
-            GL_DeleteFramebuffersFunc(1, &fbo);
         }
         Con_Printf("gate transition: eyes filled %d, %d %d %d\n", filled ? 1 : 0, px[0], px[1], px[2]);
         return;
@@ -456,21 +439,22 @@ void command_f()
     return st.phase == Phase::Stepping ? eased(st.clock) : st.phase == Phase::Holding ? 1.f : 1.f - eased(st.clock);
 }
 
-// Drawn as the view's own blend: the violet, and black where the shader can't be made.
+// Drawn as the view's own blend: the violet.
 [[nodiscard]] bool blended()
 {
-    return st.phase != Phase::Idle && (st.cover == Cover::Violet || (st.cover == Cover::Black && st.programFailed));
+    return st.phase != Phase::Idle && st.cover == Cover::Violet;
 }
 
-[[nodiscard]] bool ensureProgram()
+// The picture that covers the view: the hub's own, then the one carried (0: none).
+[[nodiscard]] qvk_tex coverPicture()
 {
-    if (!st.program && !st.programFailed)
-    {
-        st.program       = gfx::glProgram(gfx::fullscreenTriangleVs, coverFs, "vr gate transition");
-        st.programFailed = !st.program;
-        gfx::ownDeferred(st.program, &st.programFailed);
-    }
-    return !st.programFailed;
+    return st.cover != Cover::Picture ? 0 : st.texture.id ? gatepicture::sampled(st.texture) : VR_GatePictureTexture();
+}
+
+// Whether a cover is drawn over a view now.
+[[nodiscard]] bool drawn()
+{
+    return st.phase != Phase::Idle && (st.cover == Cover::Black || (st.cover == Cover::Picture && coverPicture()));
 }
 
 [[nodiscard]] glm::vec3 pictureAxis(const vec3_t v)
@@ -478,28 +462,20 @@ void command_f()
     return {v[0], -v[1], v[2]}; // (Quake's y is to the left)
 }
 
-// A view the cover is drawn over: its part of the target, its eye and angles, and its edges' tangents.
+// An eye the cover is drawn before: where it is, its angles, and its view's edges' tangents.
 struct View
 {
-    GLuint    fbo;
-    int       x, y, width, height;
     glm::vec3 eye;
     vec3_t    angles;
     float     left, right, up, down;
 };
 
-// The cover over a view, before its glow and grade (as the arch's picture is).
-void draw(View view)
+// The cover's block for one eye (`e`: its place in it).
+void fill(qvk_block_gate_transition& block, int e, View view)
 {
-    const bool   stepping = st.phase == Phase::Stepping, leaving = st.phase == Phase::Leaving;
-    const bool   picture = st.cover == Cover::Picture;
-    const GLuint texture = !picture ? 0 : st.texture ? st.texture : VR_GatePictureTexture();
-    if ((picture && !texture) || !ensureProgram())
-    {
-        return;
-    }
-    QVR_GPU_PROFILE("gate transition");
-    const float s = stepping ? eased(st.clock) : 1.f;
+    const bool  stepping = st.phase == Phase::Stepping, leaving = st.phase == Phase::Leaving;
+    const bool  picture = st.cover == Cover::Picture;
+    const float s       = stepping ? eased(st.clock) : 1.f;
     vec3_t      axis[3];
     AngleVectors(view.angles, axis[0], axis[1], axis[2]);
     const glm::vec3 right = geom::vec(axis[1]), up = geom::vec(axis[2]), front = geom::vec(axis[0]);
@@ -542,37 +518,37 @@ void draw(View view)
         const float last = acosf(za::clamp(gate.z, -1.f, 1.f)) + atanf(sqrtf(across * across + high * high)) + 0.2f;
         circle           = first + (last - first) * s;
     }
-    GL_BindFramebufferFunc(GL_FRAMEBUFFER, view.fbo);
-    glViewport(view.x, view.y, view.width, view.height);
-    GL_UseProgram(st.program);
-    GL_SetState(GLS_BLEND_ALPHA | GLS_NO_ZTEST | GLS_NO_ZWRITE | GLS_CULL_NONE | GLS_ATTRIBS(0));
-    glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
-    if (texture)
-    {
-        GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, texture);
-    }
     const glm::vec3 a = pictureAxis(f), b = pictureAxis(r), c = pictureAxis(u);
     const float     glow = stepping ? 0.9f * (1.f - s * s) : 0.f;
     // (an exit's fade comes in behind the rim: the rim opens over the level, not over the dark)
     const float fade = picture ? 0.f : stepping ? eased((st.clock - 0.2f) / 0.8f) : coverShare();
-    GL_Uniform4fFunc(0, a.x, a.y, a.z, picture ? 1.f : 0.f);
-    GL_Uniform4fFunc(1, b.x, b.y, b.z, picture || !stepping ? 0.f : 1.f - s * s);
-    GL_Uniform4fFunc(2, c.x, c.y, c.z, stepping ? 0.f : za::clamp(st.clock, 0.f, 1.f));
-    GL_Uniform4fFunc(3, gate.x, gate.y, gate.z, circle);
-    GL_Uniform4fFunc(4,
-                     static_cast<float>(view.x),
-                     static_cast<float>(view.y),
-                     1.f / static_cast<float>(view.width),
-                     1.f / static_cast<float>(view.height));
-    GL_Uniform4fFunc(5, 0.55f * glow, 0.2f * glow, 0.95f * glow, st.clock);
-    GL_Uniform4fFunc(6,
-                     (view.right - view.left) * 0.5f,
-                     (view.up - view.down) * 0.5f,
-                     (view.right + view.left) * 0.5f,
-                     (view.up + view.down) * 0.5f);
-    GL_Uniform4fFunc(7, head.x, head.y, head.z, fade);
-    glDrawArrays(GL_TRIANGLES, 0, 3);
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA); // what GLS_BLEND_ALPHA expects
+    const auto  put  = [](float (&to)[4], const glm::vec3& v, float w)
+    {
+        to[0] = v.x;
+        to[1] = v.y;
+        to[2] = v.z;
+        to[3] = w;
+    };
+    put(block.Ahead[e], a, picture ? 1.f : 0.f);
+    put(block.Right[e], b, picture || !stepping ? 0.f : 1.f - s * s);
+    put(block.Up[e], c, stepping ? 0.f : za::clamp(st.clock, 0.f, 1.f));
+    put(block.Gate[e], gate, circle);
+    put(block.Glow, glm::vec3{0.55f, 0.2f, 0.95f} * glow, st.clock);
+    put(block.Lens[e],
+        {(view.right - view.left) * 0.5f, (view.up - view.down) * 0.5f, (view.right + view.left) * 0.5f},
+        (view.up + view.down) * 0.5f);
+    put(block.Head[e], head, fade);
+}
+
+// Over `area` of the pass that is open, whose view's images hold the picture.
+void draw(qvk_cmd* c, qvk_block_gate_transition& block, const qvk_rect& area)
+{
+    block.Rect[0] = static_cast<float>(area.x);
+    block.Rect[1] = static_cast<float>(area.y);
+    block.Rect[2] = 1.f / static_cast<float>(area.w);
+    block.Rect[3] = 1.f / static_cast<float>(area.h);
+    const qvk_draw_desc d{.state = &coverState, .block = &block, .blocksize = sizeof(block), .count = 3};
+    qvk_draw(c, &d);
 }
 
 } // namespace
@@ -582,11 +558,6 @@ void registerCommands()
     Cmd_AddCommand("vr_gate_step", command_f);
     Cmd_AddCommand("vr_gate_wait", wait_f);
     Cmd_AddCommand("vr_gate_done", done_f);
-}
-
-void precompilePrograms()
-{
-    (void)ensureProgram();
 }
 
 bool defer()
@@ -621,14 +592,10 @@ bool defer()
     {
         // (as the hub's own checks: the arch seen from either side)
         const bool behind = glm::dot(geom::vec(vpn), ahead) < 0.f;
-        begin(VR_GatePictureTexture() && ensureProgram() ? Cover::Picture : Cover::Violet,
-              gate,
-              behind ? -ahead : ahead,
-              ZA_MOVE(line));
+        begin(VR_GatePictureTexture() ? Cover::Picture : Cover::Violet, gate, behind ? -ahead : ahead, ZA_MOVE(line));
     }
     else
     {
-        (void)ensureProgram();
         aheadOfEyes(gate, ahead);
         begin(Cover::Black, gate, ahead, ZA_MOVE(line));
     }
@@ -727,39 +694,45 @@ extern "C" void VR_GateTransitionBlend(float* blend)
 // window's target, where the picture is drawn over it before the look).
 extern "C" int VR_GateTransitionDraws(void)
 {
-    return gatetransition::st.phase != gatetransition::Phase::Idle &&
-                   gatetransition::st.cover != gatetransition::Cover::Violet && !stereo::isRenderingEye() &&
-                   !stereo::isStill() && !VR_PortalDrawing()
-               ? 1
-               : 0;
+    return gatetransition::drawn() && !stereo::isRenderingEye() && !stereo::isStill() && !VR_PortalDrawing() ? 1 : 0;
 }
 
-// The cover over an eye's scene (V_RenderView's; r_passes.h), before its glow and post-process.
-extern "C" void VR_Wash_Draw(qvk_cmd* /* c */, const r_view_t* v)
+// The cover over the eyes' scene, before their glow and post-process (r_passes.c: a pass of its own, or the last draw
+// of the scene's where an eye is drawn straight into its image). The picture carried over a load takes the gate's place
+// among the view's images: no gate shows one then.
+extern "C" bool VR_Wash_Gather(r_view_t* v)
+{
+    using namespace gatetransition;
+    if (v->kind != R_VIEW_EYE || !drawn() || !hands::current().valid)
+    {
+        return false;
+    }
+    if (st.cover == Cover::Picture)
+    {
+        v->set.image[QVK_VI_GATE_PICTURE] = coverPicture();
+    }
+    return true;
+}
+
+extern "C" void VR_Wash_Draw(qvk_cmd* c, const r_view_t* v)
 {
     using namespace gatetransition;
     const hands::State& s = hands::current();
-    if (v->kind != R_VIEW_EYE || st.phase == Phase::Idle || st.cover == Cover::Violet || !s.valid)
-    {
-        return;
-    }
     if (st.phase == Phase::Melting && st.whole <= coveredFrames) // (the player put in his place in the first frames)
     {
         st.arrivalEye = s.playerOrigin + glm::vec3{0.f, 0.f, viewHeight};
     }
-    const Fov&       fov = frameState().eyes[v->eye].fov;
-    const glm::vec3& a   = s.eyeAngles[v->eye];
-    draw(View{framebufs.composite.fbo,
-              v->area.x,
-              v->area.y,
-              v->area.w,
-              v->area.h,
-              s.eyeOrigin[v->eye],
-              {a.x, a.y, a.z},
-              tanf(fov.left),
-              tanf(fov.right),
-              tanf(fov.up),
-              tanf(fov.down)});
+    qvk_block_gate_transition block{};
+    for (int e = 0; e < v->eyes; e++)
+    {
+        const int        eye = v->eyes == 2 ? e : v->eye;
+        const Fov&       fov = frameState().eyes[eye].fov;
+        const glm::vec3& a   = s.eyeAngles[eye];
+        fill(block,
+             e,
+             View{s.eyeOrigin[eye], {a.x, a.y, a.z}, tanf(fov.left), tanf(fov.right), tanf(fov.up), tanf(fov.down)});
+    }
+    draw(c, block, v->area);
 }
 
 extern "C" void VR_GateTransitionDraw(void)
@@ -769,20 +742,23 @@ extern "C" void VR_GateTransitionDraw(void)
     {
         return;
     }
-    const refdef_t& view = windowView();
-    const float     tanX = tanf(glm::radians(za::clamp(view.fov_x, 1.f, 170.f)) * 0.5f);
-    const float     tanY = tanf(glm::radians(za::clamp(view.fov_y, 1.f, 170.f)) * 0.5f);
-    draw(View{GL_NeedsPostprocess() ? framebufs.composite.fbo : 0u,
-              glx + view.vrect.x,
-              gly + glheight - view.vrect.y - view.vrect.height,
-              view.vrect.width,
-              view.vrect.height,
-              geom::vec(view.vieworg),
-              {view.viewangles[0], view.viewangles[1], view.viewangles[2]},
-              -tanX,
-              tanX,
-              tanY,
-              -tanY});
+    const refdef_t&           view = windowView();
+    const float               tanX = tanf(glm::radians(za::clamp(view.fov_x, 1.f, 170.f)) * 0.5f);
+    const float               tanY = tanf(glm::radians(za::clamp(view.fov_y, 1.f, 170.f)) * 0.5f);
+    qvk_block_gate_transition block{};
+    fill(block,
+         0,
+         View{geom::vec(view.vieworg), {view.viewangles[0], view.viewangles[1], view.viewangles[2]}, -tanX, tanX, tanY, -tanY});
+    const qvk_rect area = R_WindowRect();
+    const qvk_pass pass{.name = "gate transition", .color = {{.image = R_WindowTarget(), .load = QVK_LOAD}}, .area = area};
+    if (qvk_cmd* const c = R_BeginPass(QVK_VIEWS, &pass, 1, nullptr))
+    {
+        qvk_view set{};
+        set.image[QVK_VI_GATE_PICTURE] = coverPicture();
+        qvk_set_view(c, &set);
+        draw(c, block, area);
+        R_EndPass(c);
+    }
 }
 
 // The end of level's stats and the episode's end text go with the view under them.
@@ -804,7 +780,6 @@ extern "C" float VR_GateLeave(void)
         finish("cut short");
     }
     glm::vec3 gate{0.f}, ahead{0.f};
-    (void)ensureProgram();
     aheadOfEyes(gate, ahead);
     begin(Cover::Black, gate, ahead, za::String{});
     return vr_gate_transition_in.value;

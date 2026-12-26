@@ -8,23 +8,23 @@
 //   relit/, relit_custom/), with a hash of what it shows (the lightmaps, the entities, the textures): taken again when
 //   that changes. Never shipped: it shows the game's own art.
 // - Shown (frameData, texture) on the hub gate's teleport faces while the campaign chosen on the lecterns has one:
-//   LiquidGatePicture (vr_glsl_surface.h) follows each eye's ray into the picture's distances, so it shifts as the head
+//   LiquidGatePicture (Quake/shaders/world/liquid.glsl) follows each eye's ray into the picture's distances, so it shifts as the head
 //   moves and is right in each eye. None: the teleporter's own shimmer.
 // - Made in advance too (vr_prepare_pictures.hpp: by Setup, or by vr_gate_pictures), all settings at their defaults.
 //   One taken on a visit shows the player's own settings: the preparation takes it again, a visit keeps either.
-// - Not under OpenGL ES (the Quest): the shimmer stays.
+// - Not on the Quest: the shimmer stays.
 #pragma once
 
 typedef struct clientseat_s clientseat_t; // client_seat.h
 #include "refdef.h"
+#include "vk/qvk.h"
 
 #include <glm/vec3.hpp>
 
 namespace qvr::gatepicture
 {
 
-void init();               // vr_gate_picture
-void precompilePrograms(); // gfx::precompilePrograms, at start-up: no compile in the frame that takes a picture
+void init(); // vr_gate_picture
 
 // SCR_UpdateScreen, round the frame's views: the world's entities before the hands and the body are added to them; then
 // the picture taken (the map's first frame), and the hub's gate looked after.
@@ -44,7 +44,7 @@ enum class Looked
     None,    // not taken: not a campaign's first map, or the player not at its start point
 };
 [[nodiscard]] Looked looked();
-[[nodiscard]] bool   possible(); // pictures can be taken here (not under OpenGL ES)
+[[nodiscard]] bool   possible(); // pictures can be taken here (not on the Quest)
 enum class Taking
 {
     Visit,   // play: a first map's when none is kept of what it shows
@@ -65,11 +65,12 @@ void setTaking(Taking taking);
 [[nodiscard]] const char* firstMap(int choice);
 
 // For the step through the gate (vr_gatetransition.cpp): the gate's eye and the way through it (one of its two; false:
-// no gate on this map); the picture it shows, the caller's from then on (0: none; a texture as the gate's); which way
-// one faces who arrives on the map in play (false: not at its start point).
-[[nodiscard]] bool     gatePlace(glm::vec3& eye, glm::vec3& ahead);
-[[nodiscard]] unsigned carry();
-[[nodiscard]] bool     arrivalYaw(const clientseat_t& net, float& yaw);
+// no gate on this map); the picture it shows, the caller's from then on (its id 0: none), and how a shader reads one;
+// which way one faces who arrives on the map in play (false: not at its start point).
+[[nodiscard]] bool      gatePlace(glm::vec3& eye, glm::vec3& ahead);
+[[nodiscard]] qvk_image carry();
+[[nodiscard]] qvk_tex   sampled(qvk_image picture);
+[[nodiscard]] bool      arrivalYaw(const clientseat_t& net, float& yaw);
 
 // `choice`'s picture was made anew (by another copy of the game): the hub's gate reads it again if it shows it.
 void refresh(int choice);

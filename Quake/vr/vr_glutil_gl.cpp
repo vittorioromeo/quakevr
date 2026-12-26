@@ -927,8 +927,6 @@ static void submitPrograms() // (the unported modules' own: VR_PrecompileProgram
     bttrails::precompilePrograms();
     dynres::precompilePrograms();
     foveated::precompilePrograms();
-    gatepicture::precompilePrograms();
-    gatetransition::precompilePrograms();
     haze::precompilePrograms();
     lighting::precompilePrograms();
     stereo::precompilePrograms();
