@@ -583,6 +583,33 @@ struct ScopedRoom
     int  ends[maxMsgs]; // each message's end in roomBuf (the first begins at 0)
     int kinds[maxMsgs]; // ScopedKind: an avatar goes in a snapshot client's snapshot (B7b), an unchanged one to no other
     int numMsgs;
+    // One forward chain per posed edict, in emission order. Only touched
+    // tails are reset, so grouping costs one pass over messages, once per tick.
+    int firstPose[maxMsgs], nextPose[maxMsgs];
+    int poseCount{}, grouped{-1};
+    za::Vector<int> tail;
+    void groupPoses()
+    {
+        if (grouped == numMsgs)
+            return;
+        grouped = numMsgs;
+        poseCount = 0;
+        for (int i = 0; i < numMsgs; ++i)
+        {
+            const int e = ents[i];
+            if (kinds[i] != qvr::server::scopedOther || e < 0 || e >= static_cast<int>(tail.size()))
+                continue;
+            int& last = tail[static_cast<za::SizeT>(e)];
+            if (last < 0)
+                firstPose[poseCount++] = i;
+            else
+                nextPose[last] = i;
+            nextPose[i] = -1;
+            last = i;
+        }
+        for (int k = 0; k < poseCount; ++k)
+            tail[static_cast<za::SizeT>(ents[firstPose[k]])] = -1;
+    }
     int openEnt; // the message being written: its entity (-1: none)
 
     // the entities the client being sent to has in sight: seen[e] == stamp (one stamp a client's datagram)
@@ -1188,6 +1215,7 @@ extern "C" void VR_BroadcastClear()
     r.room.allowoverflow = true; // (never: each message has its room before it begins)
     SZ_Clear(&r.room);
     r.numMsgs = 0;
+    r.grouped = -1;
     r.openEnt = -1;
     r.dropped = 0;
 
@@ -1345,48 +1373,29 @@ extern "C" void VR_SnapEnd(sizebuf_t* msg)
     if (cull && qvr::vr_net_snapposes.value != 0.f)
     {
         ScopedRoom& w = datagrams.get().scopedRoom;
-        from          = 0;
-        for (int i = 0; i < r.numMsgs; i++)
+        if (w.tail.size() < w.seen.size())
+            w.tail.resize(w.seen.size(), -1);
+        w.groupPoses();
+        for (int k = 0; k < r.poseCount; ++k)
         {
-            const int at = from;
-            from         = r.ends[i];
-            const int e  = r.ents[i];
-            if (r.kinds[i] != qvr::server::scopedOther || !scopedInSight(r, e))
+            const int first = r.firstPose[k], e = r.ents[first];
+            if (!scopedInSight(r, e))
+                continue;
+            const int at = first ? r.ends[first - 1] : 0;
+            if (r.nextPose[first] < 0)
             {
+                qvr::netsnap::serverRecord(qvr::netsnap::poseKey + e, r.roomBuf + at, r.ends[first] - at);
                 continue;
             }
-            bool earlier = false; // (merged into the record of its entity's first already)
-            for (int j = 0; j < i && !earlier; j++)
+            int len = 0;
+            for (int j = first; j >= 0; j = r.nextPose[j])
             {
-                earlier = r.kinds[j] == qvr::server::scopedOther && r.ents[j] == e;
-            }
-            if (earlier)
-            {
-                continue;
-            }
-            int  len  = r.ends[i] - at;
-            bool more = false;
-            for (int j = i + 1; j < r.numMsgs && !more; j++)
-            {
-                more = r.kinds[j] == qvr::server::scopedOther && r.ents[j] == e;
-            }
-            if (!more)
-            {
-                qvr::netsnap::serverRecord(qvr::netsnap::poseKey + e, r.roomBuf + at, len);
-                continue;
-            }
-            len       = 0;
-            int jfrom = 0;
-            for (int j = 0; j < r.numMsgs; j++)
-            {
-                const int jat  = jfrom;
-                jfrom          = r.ends[j];
-                const int jlen = r.ends[j] - jat;
-                if (j >= i && r.kinds[j] == qvr::server::scopedOther && r.ents[j] == e &&
-                    len + jlen <= static_cast<int>(sizeof(w.poseJoin)))
+                const int start = j ? r.ends[j - 1] : 0;
+                const int bytes = r.ends[j] - start;
+                if (len + bytes <= static_cast<int>(sizeof(w.poseJoin)))
                 {
-                    ZA_MEMCPY(w.poseJoin + len, r.roomBuf + jat, static_cast<za::SizeT>(jlen));
-                    len += jlen;
+                    ZA_MEMCPY(w.poseJoin + len, r.roomBuf + start, static_cast<za::SizeT>(bytes));
+                    len += bytes;
                 }
             }
             qvr::netsnap::serverRecord(qvr::netsnap::poseKey + e, w.poseJoin, len);
