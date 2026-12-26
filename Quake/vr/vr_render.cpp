@@ -866,6 +866,10 @@ namespace
 extern "C" void* VR_AliasSurfaceFirst(const entity_t* e, void* mainhdr)
 {
     auto* hdr = static_cast<aliashdr_t*>(mainhdr);
+    if (!hdr->nextsurface) // Most models have just one mesh, so there is no glove shell to look up.
+    {
+        return hdr;
+    }
     for (int i = gloveShells(e) ? gloveShellWorn(e) : 0; i > 0; i--)
     {
         hdr = Mod_NextSurface(hdr);
@@ -875,7 +879,11 @@ extern "C" void* VR_AliasSurfaceFirst(const entity_t* e, void* mainhdr)
 
 extern "C" void* VR_AliasSurfaceNext(const entity_t* e, void* mainhdr, void* hdr)
 {
-    auto*     main   = static_cast<aliashdr_t*>(mainhdr);
+    auto* main = static_cast<aliashdr_t*>(mainhdr);
+    if (!main->nextsurface)
+    {
+        return nullptr;
+    }
     const int shells = gloveShells(e);
     if (!shells)
     {

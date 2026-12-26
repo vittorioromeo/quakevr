@@ -74,7 +74,7 @@ static qboolean R_AliasTextures (const aliashdr_t *mainhdr, const aliashdr_t *hd
 		const qboolean player = hdr == mainhdr && e->colormap != vid.colormap && !gl_nocolors.value && CL_IsPlayerEnt (e);
 		if (!last || last->skinnum != e->skinnum || player) // (the same model with the same skin: what the instance before it has)
 		{
-			gltexture_t *skin, *fullbright, *skinmask, *glovepaint[3];
+			gltexture_t *skin, *fullbright, *skinmask = blacktexture, *glovepaint[3] = {greytexture, greytexture, blacktexture};
 			skinnum = e->skinnum;
 			if ((skinnum >= hdr->numskins) || (skinnum < 0)) skinnum = 0;
 			skin = hdr->gltextures[skinnum][anim];
@@ -86,8 +86,12 @@ static qboolean R_AliasTextures (const aliashdr_t *mainhdr, const aliashdr_t *hd
 			if (r_lightmap_cheatsafe) { skin = greytexture; fullbright = blacktexture; }
 			if (showtris) { skin = blacktexture; fullbright = whitetexture; }
 			if (aliasxray) { skin = blacktexture; fullbright = blacktexture; } // QVR: its glow only (the rest black: adds nothing)
-			skinmask = bare ? blacktexture : VR_AliasSkinMask (e); // QVR
-			VR_AliasGlovePaint (e, glovepaint); // QVR: a glove's painted leather and its relief, the painted nails' mask
+			if (aliasneeds & 1) // VR_AliasPlainNeeds: only the skin branch in alias/light.glsl reads these four
+			{
+				if (!bare)
+					skinmask = VR_AliasSkinMask (e);
+				VR_AliasGlovePaint (e, glovepaint);
+			}
 			if (vr_sightprobe && !i) // QVR (sightmixed): the test's probe of the sights' images each view binds
 				VR_SightProbeBound (skin, fullbright);
 			textures[0] = TexMgr_Use (skin);
@@ -122,7 +126,9 @@ static int R_AliasDrawSurfs (aliasdraw_t *a, aliashdr_t *mainhdr, int which, qbo
 		const gltexture_t *skin = R_AliasSkinTexture (ibuf.ent, hdr, anim);
 		if (!skin || !(which & (skin->flags & TEXPREF_ALPHAPIXELS ? ALIASSKINS_BLENDED : ALIASSKINS_SOLID)))
 			continue;
-		if ((textured && R_AliasTextures (mainhdr, hdr, anim, showtris)) || !a->binds[ALIASBIND_INSTANCES].r.size)
+		// A single surface's depth prepass already filled the textures for the shaded draw.
+		if ((textured && (mainhdr->nextsurface || !a->binds[ALIASBIND_INSTANCES].r.size) && R_AliasTextures (mainhdr, hdr, anim, showtris))
+			|| !a->binds[ALIASBIND_INSTANCES].r.size)
 			a->binds[ALIASBIND_INSTANCES].r = qvk_upload (&ibuf.global, (uint32_t) (sizeof (ibuf.global) + sizeof (ibuf.inst[0]) * ibuf.count));
 		R_AliasDrawSurf (a, hdr);
 		drawn++;

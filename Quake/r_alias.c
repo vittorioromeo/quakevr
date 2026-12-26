@@ -715,7 +715,7 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 		// the 1x1 black texture: -1.05 ms of the Quest 3's posed head, C5h), no lights' loop when they are all added flat
 		int variant = dlightsflat ? ALIASVAR_FLAT : 0;
 		qboolean fb = false;
-		if (gl_fullbrights.value && !r_lightmap_cheatsafe)
+		if ((aliaslite & VR_GL_LITE_NOFB_BIT) && gl_fullbrights.value && !r_lightmap_cheatsafe)
 			for (i = 0; i < ibuf.count && !fb; i++)
 				if (!i || aliasinstents[i]->skinnum != aliasinstents[i - 1]->skinnum)
 					for (hdr = VR_AliasSurfaceFirst (ibuf.ent, mainhdr); hdr && !fb; hdr = VR_AliasSurfaceNext (ibuf.ent, mainhdr, hdr))
