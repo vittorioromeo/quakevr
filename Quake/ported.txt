@@ -205,3 +205,13 @@ vr/vr_lighting.cpp
 vr/vr_shadows.cpp
 vr/vr_ropeshadow.cpp
 vr/vr_geomod_draw.cpp
+
+# F1: procedural grass, bending, burning and touched boughs
+vr/vr_grass.cpp
+vr/vr_grass.hpp
+vr/vr_grassbend.cpp
+vr/vr_grassbend.hpp
+vr/vr_grassburn.cpp
+vr/vr_grassburn.hpp
+vr/vr_treeboughs.cpp
+vr/vr_treeboughs.hpp

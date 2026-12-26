@@ -92,7 +92,7 @@ bool cut(const glm::vec2& xy, float height);
 // The stub's height in the cell under `p` (its own, not filtered); -1: not cut.
 [[nodiscard]] float cutAt(const glm::vec3& p);
 void                clearCuts(); // every cut gone (the burns kept)
-// The texture's tiles of the stored chunks in the window against the CPU's store (desktop GL: read back): the tiles
+// The texture's tiles of the stored chunks in the window against the CPU's store: the tiles
 // that differ (-1: no texture), `compared` the stored chunks compared.
 [[nodiscard]] int textureDiffers(int& compared);
 [[nodiscard]] int textureDiffers(int& compared, const SeatCtx& ctx);

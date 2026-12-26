@@ -100,12 +100,11 @@ struct HotCell
     double  at{0.0};
 };
 
-// Shared world data, independent toroidal GPU windows. Shadow passes read
-// the previous frame's window and uniform block for the same seat.
+// Shared world data, independent toroidal GPU windows. A seat's shadow and eye passes read the same window.
 struct BurnWindow
 {
     static constexpr int seatInlineBytes = 16500; // fixed per-view array, no allocation during updates
-    GLuint               tex{0};
+    qvk_image            tex{};
     za::Array<Slot, static_cast<za::SizeT>(SLOTS* SLOTS)> slots{};
     glm::ivec2                                            windowMin{0};
     bool                                                  centred{false};
@@ -232,21 +231,18 @@ void dropChunk(const za::U32 i)
 
 void ensureTexture(BurnWindow& window)
 {
-    if (window.tex != 0)
+    if (window.tex.id != 0)
     {
         return;
     }
-    za::Vector<za::U8> zeros;
-    zeros.resize(static_cast<za::SizeT>(TEX) * TEX * 4, za::U8{0});
-    glGenTextures(1, &window.tex);
-    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, 0); // (as sendTile: unit 0 selected)
-    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, window.tex);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, TEX, TEX, 0, GL_RGBA, GL_UNSIGNED_BYTE, zeros.data());
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
-    GL_ObjectLabelFunc(GL_TEXTURE, window.tex, -1, "grass burn map"); // (vr_vram_report)
+    const qvk_image_desc desc{.name   = "grass burn map",
+                              .format = QVK_RGBA8,
+                              .width  = TEX,
+                              .height = TEX,
+                              .use    = QVK_IN_VERTEX | QVK_COPIED};
+    window.tex = qvk_image_create(&desc);
+    const float clear[4]{};
+    qvk_image_clear(window.tex, clear);
     for (Slot& s : window.slots)
     {
         s = Slot{};
@@ -264,11 +260,7 @@ void sendTile(const BurnWindow& window, const int sx, const int sy, const BurnCh
         burns.upload[i * 4 + 2] = c ? c->heat[i] : za::U8{0};
         burns.upload[i * 4 + 3] = c && c->heat[i] ? za::U8{255} : za::U8{0}; // (alight: the fire's weight)
     }
-    // (GL_BindNative skips a texture already bound there, unit and all: the null texture first selects unit 0, so the
-    // upload never lands on another unit's texture: vr_grassbend.cpp's uploadRect)
-    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, 0);
-    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, window.tex);
-    glTexSubImage2D(GL_TEXTURE_2D, 0, sx * CELLS, sy * CELLS, CELLS, CELLS, GL_RGBA, GL_UNSIGNED_BYTE, burns.upload.data());
+    qvk_image_write(window.tex, 0, 0, {sx * CELLS, sy * CELLS, CELLS, CELLS}, burns.upload.data(), 0);
     ++burns.stats.uploads;
     ++burns.stats.uploadsTotal;
 }
@@ -657,10 +649,9 @@ bool flame(const glm::vec3& bottom, const float radius)
 
 static void releaseWindow(BurnWindow& window)
 {
-    if (window.tex != 0)
+    if (window.tex.id != 0)
     {
-        GL_DeleteNativeTexture(window.tex);
-        window.tex     = 0;
+        qvk_image_destroy(&window.tex);
         window.centred = false;
     }
 }
@@ -670,7 +661,7 @@ void frame(const SeatCtx& ctx, const glm::vec3& view, const double now)
     burns.stats.uploads = 0;
     burns.windows.forEachStored([](int i, BurnWindow& other)
     {
-        if (i && other.tex && !seat::plays(i))
+        if (i && other.tex.id && !seat::plays(i))
         {
             releaseWindow(other);
         }
@@ -778,7 +769,7 @@ void uploadWindow(const SeatCtx& ctx, const glm::vec3& view)
         burns.dirty.clear();
     }
     BurnWindow& window = burns.windows.get(ctx);
-    if (burns.chunks.empty() && window.tex == 0)
+    if (burns.chunks.empty() && window.tex.id == 0)
     {
         return; // (nothing burnt yet: no texture)
     }
@@ -832,13 +823,14 @@ void release()
 
 qvk_tex texture(const SeatCtx& ctx)
 {
-    return burns.windows.get(ctx).tex;
+    const qvk_image image = burns.windows.get(ctx).tex;
+    return image.id ? qvk_sample(image, QVK_LINEAR | QVK_REPEAT) : 0;
 }
 
 glm::vec4 uniform0(const SeatCtx& ctx)
 {
     const BurnWindow& window = burns.windows.get(ctx);
-    const bool        live   = window.tex != 0 && !burns.chunks.empty();
+    const bool        live   = window.tex.id != 0 && !burns.chunks.empty();
     return glm::vec4{CELL * static_cast<float>(TEX),
                      live ? (vr_grass_burn_show.value != 0.f ? 2.f : 1.f) : 0.f,
                      static_cast<float>(window.windowMin.x),
@@ -866,7 +858,7 @@ za::U32 bytes()
     za::U32 gpu = 0;
     burns.windows.forEachStored([&](int, const BurnWindow& w)
     {
-        if (w.tex)
+        if (w.tex.id)
             gpu += static_cast<za::U32>(TEX * TEX * 4);
     });
     return cpu + gpu;
@@ -1290,25 +1282,21 @@ void finish()
     burnTest.step = TestStep::Off;
 }
 
-// The texture's tiles of the stored chunks in the window against the CPU's (desktop GL: read back).
+// The texture's tiles of the stored chunks in the window against the CPU's.
 [[nodiscard]] int tilesDiffering(int& compared, const SeatCtx& ctx)
 {
-    compared = 0;
-#ifdef __ANDROID__
-    return 0;
-#else
+    compared                 = 0;
     const BurnWindow& window = burns.windows.get(ctx);
-    if (window.tex == 0)
+    if (window.tex.id == 0)
     {
         return -1;
     }
     za::Vector<za::U8> gpu;
     gpu.resize(static_cast<za::SizeT>(TEX) * TEX * 4, za::U8{0});
-    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, 0);
-    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, window.tex);
-    glPixelStorei(GL_PACK_ALIGNMENT, 1);
-    glGetTexImage(GL_TEXTURE_2D, 0, GL_RGBA, GL_UNSIGNED_BYTE, gpu.data());
-    glPixelStorei(GL_PACK_ALIGNMENT, 4);
+    if (!qvk_read(window.tex, 0, 0, {0, 0, TEX, TEX}, QVK_RGBA8, gpu.data()))
+    {
+        return -1;
+    }
     int differing = 0;
     for (int sy = 0; sy < SLOTS; ++sy)
     {
@@ -1334,7 +1322,6 @@ void finish()
         }
     }
     return differing;
-#endif
 }
 
 void testPlaced()
@@ -1466,7 +1453,7 @@ void testBurnt()
           va("the window away and back: the tiles sent again (%u) and the same (%d differ)",
              burns.stats.uploadsTotal - sent,
              after));
-    // GL_RGBA8 takes four bytes per texel (burn, cut, heat and weight).
+    // QVK_RGBA8 takes four bytes per texel (burn, cut, heat and weight).
     // Keep the 2 MiB CPU allowance and require just one window in solo play.
     constexpr za::U32 gpu   = TEX * TEX * 4u;
     const za::U32     total = bytes();

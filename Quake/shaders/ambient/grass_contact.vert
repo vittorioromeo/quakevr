@@ -1,6 +1,6 @@
 // grassshade: contact shading (vr_grass_contact, a cheap fake beside the flashlight's grass shadows): a soft dark disc
 // on the floor round each land blade's root, multiplied over the floor; the discs overlap, so dense grass darkens the
-// floor more. vr_grass.cpp drawContact (GLS_BLEND_MULTIPLY, no depth write), the blades' own instanced attributes.
+// floor more. vr_grass.cpp drawContact (multiply, no depth write), the blades' own instanced attributes.
 #include "common/framedata.glsl"
 
 #include "ambient/grass.glsl"

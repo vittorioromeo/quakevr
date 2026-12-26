@@ -59,6 +59,8 @@
 #include "gl_model.h"
 #include "gl_texmgr.h"
 #include "glquake.h"
+#include "qvk_programs.h"
+#include "r_passes.h"
 #include "host.h"
 #include "render.h"
 #include "sys.h"
@@ -148,16 +150,7 @@ constexpr float PLAYER_FOOTPRINT = 16.f;
     return za::clamp(vr_grass_distance.value, 250.f, 3600.f);
 }
 
-// vr_grass_probe's GPU counters: vertex shader runs, triangles, fragment shader runs (GL 4.6 /
-// ARB_pipeline_statistics_query), samples kept. OpenGL ES has none of the first three and only "any samples
-// passed" (0 or 1).
-#ifdef __ANDROID__
-constexpr GLenum PROBE_TARGETS[4] = {0, 0, 0, GL_ANY_SAMPLES_PASSED};
-#else
-constexpr GLenum PROBE_TARGETS[4] = {0x82F0, 0x82F6, 0x82F4, GL_SAMPLES_PASSED};
-#endif
-
-// A blade: 72 bytes, grass_vertex_shader's 5 instanced attributes (in_posHeight, in_normYaw, in_lightWidth,
+// A blade: 72 bytes, shaders/ambient/grass.vert's 5 instanced attributes (in_posHeight, in_normYaw, in_lightWidth,
 // in_floorSeed, in_lightStyles).
 struct GrassInstance
 {
@@ -224,7 +217,7 @@ constexpr float   PACK       = 1024.f; // (the shader's fract(seed * 1024))
     return za::pow(start() / za::max(dist, 1.f), power());
 }
 
-// A blade's size `dist` from the eye (0: not there, 1 whole): the shaders' GrassSize (GRASS_THIN_GLSL, gl_shaders.h).
+// A blade's size `dist` from the eye (0: not there, 1 whole): the shaders' GrassSize (shaders/ambient/grass_thin.glsl).
 [[nodiscard]] float size(const GrassInstance& b, const float dist)
 {
     const auto  smooth = [](const float x) { return x * x * (3.f - 2.f * x); };
@@ -246,13 +239,13 @@ constexpr float   PACK       = 1024.f; // (the shader's fract(seed * 1024))
 
 struct GrassChunk
 {
-    glm::vec3 mins{0.f};
-    glm::vec3 maxs{0.f};
-    za::U32   count{0};
-    GLuint    vbo{0};                        // (none: no blades grew on it)
-    za::U32   ranked[thinning::STEPS + 1]{}; // its first blades with a rank under i / STEPS (grassfar)
-    za::I32   cx{0};                         // its key
-    za::I32   cy{0};
+    glm::vec3  mins{0.f};
+    glm::vec3  maxs{0.f};
+    za::U32    count{0};
+    qvk_buffer vbo{};                         // (none: no blades grew on it)
+    za::U32    ranked[thinning::STEPS + 1]{}; // its first blades with a rank under i / STEPS (grassfar)
+    za::I32    cx{0};                         // its key
+    za::I32    cy{0};
 };
 
 // The streaming's numbers (vr_grass_info, vr_grass_stream_test).
@@ -270,7 +263,7 @@ struct StreamStats
     int     mostChunks{0}; // the most chunks kept at once
 };
 
-// Mirrors GrassUBO (std140, binding=2) in Quake/gl_shaders.h.
+// Mirrors GrassUBO in shaders/ambient/grass.glsl.
 struct alignas(16) GrassUbo
 {
     glm::vec4 params0{0.f}; // x: time, y: windStrength, z: maxDist, w: heightScale
@@ -303,12 +296,13 @@ struct ShadowPass
     int      tiles{0};  // tiles drawn (a spot light's one, a point light's cube faces)
     unsigned passes{0}; // since the start
     // (the grass's uniform block, uploaded once a frame for every tile)
-    int     uboFrame{-1};
-    int     uboSeat{-1};
-    GLuint  uboBuf{0};
-    GLbyte* uboOfs{nullptr};
+    uint64_t  uboFrame{0};
+    int       uboSeat{-1};
+    qvk_range ubo{};
+    qvk_range wind{};
+    glm::vec3 eye{};
 };
-ShadowPass shadowPass; // seat-shared: the one shadow atlas of the one GL context
+ShadowPass shadowPass; // seat-shared: the one shadow atlas of the device
 
 // vr_grass_shadow_bench [frames] [mode] (grassshade): the frame's wall time with vr_grass_shadows off, then on (the
 // setting's mode, or `mode`: 1 Flashlight, 2 All lights), and the passes' GPU time a frame (ShadowTimer: each tile's
@@ -326,15 +320,18 @@ struct ShadowBench
     double gpuMs{0.0};
     int    gpuSamples{0}; // frames timed
     bool   measuring{false};
-    GLuint queries[SHADOW_QUERIES]{};
-    int    used{0}; // queries begun in usedFrame
-    int    usedFrame{-1};
+    struct Timers
+    {
+        qvk_query queries[SHADOW_QUERIES]{};
+        int       count{};
+        int       frame{-1};
+    } pending[4];       // the measurements can take three frames
     double blades{0.0}; // sent, summed over the measured frames
     double lights{0.0};
     double tiles{0.0};
     int    force{-1}; // Grass Shadows forced off (0) or to a mode (1, 2) while it runs; -1 the setting
 };
-ShadowBench shadowBench; // seat-shared: one bench of the one GL context
+ShadowBench shadowBench; // seat-shared: one bench of the device
 
 struct Impulse
 {
@@ -383,9 +380,17 @@ struct GrassView
     int      shadowPass{-1};
 };
 
+struct GrassProbe
+{
+    qvk_query stats{}, samples{};
+    glm::vec3 eye{};
+    int       eyes{}, chunks{}, farChunks{}, outChunks{};
+    za::U32   blades{};
+};
+
 struct GrassState
 {
-    int                        liveBuffers{0}; // GL buffers made minus deleted (vr_grass_test: the kept chunks')
+    int                        liveBuffers{0}; // buffers made minus retired (vr_grass_test: the kept chunks')
     za::Vector<GrassChunk>     chunks;         // the chunks kept (grown near the view: grassstream)
     za::U32                    liveBlades{0};  // their blades
     StreamStats                stream;
@@ -448,15 +453,20 @@ struct GrassState
     za::U32                lastDrawnInstances{0};
     za::Vector<DrawnChunk> drawnChunkList; // (scratch: this view's chunks drawn: drawContact's)
     double                 lastDrawMs{0.0};
+    double                 updateMs{};
+    qvk_range              block{};
+    qvk_block_grass        params{};
     bool                   commandsRegistered{false};
 
     // vr_grass_probe / vr_grass_test: the next draws counted on the GPU (vertex shader runs, triangles, fragments,
     // samples kept): proof the blades reach the eye image, not only that a draw was issued.
-    GLuint  probeQueries[4]{};
-    int     probeFrames{0};
-    bool    probePrint{false};
-    za::U64 probeSamples{0}; // samples kept, summed over the probed draws
-    int     probeDraws{0};   // probed draws done
+    GrassProbe probes[16]{};
+    int        pendingProbes{};
+    int        visibleDraws{};
+    int        probeFrames{0};
+    bool       probePrint{false};
+    za::U64    probeSamples{0}; // samples kept, summed over the probed draws
+    int        probeDraws{0};   // probed draws done
 };
 
 // seat-shared: world grass geometry, GPU VBO, bend trail and combat impulses are shared across splitscreen seats.
@@ -736,7 +746,7 @@ constexpr float GROUT_LEVELS[4] = {0.f, 0.5f, 1.f, 1.75f};
 }
 
 // Samples the surface's underlying 8-bit BSP miptex texel RGB (in 0..1) directly from (texture_t + 1) via d_8to24table.
-// 100% CPU, zero I/O, GLES3 safe. Returns false if texel memory is unavailable.
+// 100% CPU, zero I/O, Returns false if texel memory is unavailable.
 [[nodiscard]] bool sampleSurfaceTexel(const qmodel_t* model, const msurface_t* surf, const glm::vec3& pos, glm::vec3& outRgb)
 {
     const texture_t* tx = surf::texture(model, surf);
@@ -1045,12 +1055,6 @@ struct CarveScratch
 };
 CarveScratch carveScratch; // seat-shared: scratch
 
-// grassblast: the chunks' buffers' names, made ahead: glGenBuffers returns a value, so the main thread waits there
-// for the driver's thread to finish what the frame queued before it (the first crater's frame: 12 ms of the world's
-// draw, counted as the grass's). A chunk streamed in takes a name made earlier.
-constexpr int      SPARE_BUFFERS = 64;
-za::Vector<GLuint> spareBuffers; // seat-shared: the one GL context's
-
 // grassblast: what carveRefresh's last calls did and cost (vr_grass_info's "carve refresh" lines, oldest first).
 struct CarveStat
 {
@@ -1073,16 +1077,11 @@ int           carveStatShown = 0;      // seat-shared: of them printed (vr_grass
 void releaseGpuBuffers()
 {
     chunkBlades.clear();
-    for (const GLuint b : spareBuffers)
-    {
-        GL_DeleteBuffer(b);
-    }
-    spareBuffers.clear();
     for (GrassChunk& c : state.chunks)
     {
-        if (c.vbo)
+        if (c.vbo.id)
         {
-            GL_DeleteBuffer(c.vbo); // (the engine's: its cached bindings cleared too)
+            qvk_buffer_destroy(&c.vbo);
             --state.liveBuffers;
         }
     }
@@ -1228,7 +1227,7 @@ za::Atomic<za::U32> coveredBlades{0};
     return !hit;
 }
 
-// A blade's splay direction on a floor of normal `n` at `yaw` (grass_vertex_shader's bladeFwd: cross(normal, right)).
+// A blade's splay direction on a floor of normal `n` at `yaw` (shaders/ambient/grass.vert's bladeFwd: cross(normal, right)).
 [[nodiscard]] glm::vec3 bladeForward(const glm::vec3& n, const float yaw)
 {
     const glm::vec3 rawRight{za::cos(yaw), za::sin(yaw), 0.f};
@@ -2127,26 +2126,30 @@ void countRanks(GrassChunk& c, const za::Vector<T>& shown)
 }
 
 // A buffer's name for a chunk (made ahead, SPARE_BUFFERS at a time: spareBuffers).
-[[nodiscard]] GLuint takeBuffer()
+// A carved floor may replace the chunk after the shadow atlas has used its old blades.
+void uploadBlades(GrassChunk& chunk, const za::Vector<GrassInstance>& shown)
 {
-    if (spareBuffers.empty())
+    if (chunk.vbo.id)
     {
-        spareBuffers.resize(SPARE_BUFFERS, 0);
-        GL_GenBuffersFunc(SPARE_BUFFERS, spareBuffers.data());
+        qvk_buffer_destroy(&chunk.vbo);
+        --state.liveBuffers;
     }
-    const GLuint b = spareBuffers.back();
-    spareBuffers.popBack();
-    ++state.liveBuffers;
-    return b;
+    if (!shown.empty())
+    {
+        chunk.vbo = qvk_buffer_create("vr_grass chunk",
+                                      static_cast<uint32_t>(shown.size() * sizeof(GrassInstance)),
+                                      shown.data());
+        ++state.liveBuffers;
+    }
 }
 
 // A kept chunk freed (its buffer deleted; the last one takes its place).
 void freeChunk(const za::SizeT i)
 {
     GrassChunk& c = state.chunks[i];
-    if (c.vbo)
+    if (c.vbo.id)
     {
-        GL_DeleteBuffer(c.vbo); // (the engine's: its cached bindings cleared too)
+        qvk_buffer_destroy(&c.vbo);
         --state.liveBuffers;
     }
     state.liveBlades -= c.count;
@@ -2214,13 +2217,7 @@ void keepChunk(const ChunkKey& key, const za::Vector<BuiltBlade>& blades, const 
     }
     if (c.count > 0)
     {
-        c.vbo = takeBuffer();
-        GL_BindBuffer(GL_ARRAY_BUFFER, c.vbo);
-        GL_BufferDataFunc(GL_ARRAY_BUFFER,
-                          static_cast<GLsizeiptr>(shown->size() * sizeof(GrassInstance)),
-                          shown->data(),
-                          GL_STATIC_DRAW);
-        GL_ObjectLabelFunc(GL_BUFFER, c.vbo, -1, "vr_grass chunk");
+        uploadBlades(c, *shown);
     }
     grassIndex.live[key] = static_cast<za::U32>(state.chunks.size());
     state.chunks.pushBack(c);
@@ -2415,7 +2412,7 @@ void makeChunk(const qmodel_t* model, const ChunkKey& key)
 }
 
 // jobpool: the chunks a frame grows at once (streamChunks' first `count` wanted: the one under the view, or all of
-// them) grown on the job pool (in pieces: jobpool2), then kept in order on this thread (the buffers: GL). The same
+// them) grown on the job pool (in pieces: jobpool2), then kept in order on this thread (the buffers: Vulkan). The same
 // blades, chunks and order as one at a time; the lists freed after (a teleport's or a build's: not every frame).
 void makeChunksAtOnce(const qmodel_t* model, const za::SizeT count)
 {
@@ -2437,8 +2434,7 @@ void makeChunksAtOnce(const qmodel_t* model, const za::SizeT count)
 // geomodphys: the boxes or the brushes changed (carvedecor::changed): each kept chunk they reach has its blades'
 // floors checked again and, if a blade's went (or came back: a box removed), its buffer written again.
 // worldcells: only the chunks the changed cells reach (vr_worldcells.hpp; was every chunk under any box).
-// grassblast: from the blades every chunk keeps (no chunk grown again, no buffer made: none of the frame's GL calls
-// here returns a value), and only the blades in the changed cells and in a box (was every blade of the chunk).
+// grassblast: use the blades every chunk keeps. Check only blades in the changed cells and in a box.
 void carveRefresh()
 {
     if (!cells::take(carveCells, carveTaken))
@@ -2483,27 +2479,7 @@ void carveRefresh()
         state.liveBlades -= c.count;
         c.count = static_cast<za::U32>(shown.size());
         countRanks(c, shown);
-        if (shown.empty())
-        {
-            if (c.vbo)
-            {
-                GL_DeleteBuffer(c.vbo);
-                c.vbo = 0;
-                --state.liveBuffers;
-            }
-        }
-        else
-        {
-            if (!c.vbo)
-            {
-                c.vbo = takeBuffer(); // (every blade was left out, some are back)
-            }
-            GL_BindBuffer(GL_ARRAY_BUFFER, c.vbo);
-            GL_BufferDataFunc(GL_ARRAY_BUFFER,
-                              static_cast<GLsizeiptr>(shown.size() * sizeof(GrassInstance)),
-                              shown.data(),
-                              GL_STATIC_DRAW);
-        }
+        uploadBlades(c, shown);
         st.uploadMs += (Sys_DoubleTime() - tUpload) * 1000.0;
     }
     st.totalMs = (Sys_DoubleTime() - tStart) * 1000.0;
@@ -3302,7 +3278,6 @@ void updateFrameUbo(const SeatCtx& ctx, const bool first)
     ubo.burn0 = burnmap::uniform0(ctx);
     ubo.burn1 = burnmap::uniform1();
 
-    fillDlights(ubo);
     fillLightStyles(ubo);
 }
 
@@ -3630,7 +3605,7 @@ void info_f()
     }
 }
 
-// The shader's interactive bend (grass_vertex_shader's bend map read) on the CPU, from this frame's bend map and
+// The shader's interactive bend (shaders/ambient/grass.vert's bend map read) on the CPU, from this frame's bend map and
 // uniform block: vr_grass_test checks the blades by the player bend and the far ones do not.
 
 // A blade's interactive bend: the push (radians, a direction on the floor) and the crush on it (0..1, and its spring
@@ -3644,7 +3619,7 @@ struct BladeBend
 
 [[nodiscard]] BladeBend interactiveBendAt(const glm::vec3& root, const float height)
 {
-    // (grass_vertex_shader's bend map read, the same steps)
+    // (shaders/ambient/grass.vert's bend map read, the same steps)
     const GrassUbo& u = currentUbo();
     BladeBend       out;
     if (u.params2.y < 0.5f)
@@ -3684,7 +3659,7 @@ struct BladeBend
 // The most a spine's segment turns from upright (radians): 88 degrees, lying on the floor, never into it.
 constexpr float SEGMENT_MOST = 1.536f;
 
-// The shape of the spine (grass_vertex_shader's).
+// The shape of the spine (shaders/ambient/grass.vert's).
 struct SpineShape
 {
     float rootShare{0.45f}; // the push's share at the root (the rest grows up the blade)
@@ -3692,10 +3667,10 @@ struct SpineShape
     float crushAngle{0.f};  // radians: a crushed blade's line from upright (0: no crush)
 };
 
-// A blade's spine (grass_vertex_shader's, on the CPU, without its own lean; the push and the crush the same way):
-// `segments` equal segments, the one at s (its middle: 0 root .. 1 tip) turned by push * (rootShare + (1 - rootShare) *
-// s): leaning over from the root and curving on up, its length kept; crushed (crushOn), toward a line crushAngle off
-// upright. Rows 0..segments into `rows` (x along the bend, y up the floor's normal).
+// A blade's spine (shaders/ambient/grass.vert's, on the CPU, without its own lean; the push and the crush the same
+// way): `segments` equal segments, the one at s (its middle: 0 root .. 1 tip) turned by push * (rootShare + (1 -
+// rootShare) * s): leaning over from the root and curving on up, its length kept; crushed (crushOn), toward a line
+// crushAngle off upright. Rows 0..segments into `rows` (x along the bend, y up the floor's normal).
 void bladeSpine(const float       height,
                 const float       push,
                 const float       crushOn,
@@ -5048,7 +5023,7 @@ void testMapReady()
         int withBlades = 0;
         for (const GrassChunk& c : state.chunks)
         {
-            withBlades += c.vbo ? 1 : 0;
+            withBlades += c.vbo.id ? 1 : 0;
         }
         testCheck(state.liveBuffers == withBlades,
                   va("%s: a grass buffer for each kept chunk with blades, no more (%d buffers, %d chunks)",
@@ -5174,7 +5149,8 @@ void testPlaced()
               va("%s: the player stands in the grass (%.0f %.0f %.0f)", map, feet.x, feet.y, feet.z));
     testCheck(state.lastDrawnInstances > 0,
               va("%s: grass drawn around the player (%d chunks, %u blades)", map, state.lastDrawnChunks, state.lastDrawnInstances));
-    // Pixels, not draw calls: the blades keep samples in the eye image (GL_SAMPLES_PASSED; thousands a view).
+    // The program must run and keep samples in the eye image.
+    testCheck(state.visibleDraws > 0, "the grass program drew visible blades");
     testCheck(state.probeDraws >= TEST_PROBE_DRAWS && state.probeSamples > 1000u,
               va("%s: the blades reach the eye image (%llu samples in %d draws)",
                  map,
@@ -5483,7 +5459,6 @@ void test_f()
         grassTest.expectGrass.pushBack(1);
 
         // The texture rules on their own.
-        testCheck(glprogs.grass != 0, "the grass program built");
         testCheck(classifyTextureName("grass1") == SurfaceKind::LandGrass, "grass1: grass");
         testCheck(classifyTextureName("moss_floor01") == SurfaceKind::LandGrass, "moss_floor01: grass");
         testCheck(classifyTextureName("wgrnd1_6") == SurfaceKind::LandGrass, "wgrnd1_6 (e1m4's mossy ground): grass");
@@ -5838,7 +5813,7 @@ void marksTest_f()
 
 // ---- grassshade: the grass follows the light styles, as the floor's lightmap -----------------------------------------
 
-// A blade's light now, as grass_vertex_shader's GrassStyledLight: its base light scaled by its styles' levels.
+// A blade's light now, as shaders/ambient/grass.vert's GrassStyledLight: its base light scaled by its styles' levels.
 [[nodiscard]] glm::vec3 styledLight(const GrassInstance& inst)
 {
     const glm::vec3 base{inst.lightWidth};
@@ -6124,27 +6099,53 @@ void shadowBenchFrame()
     {
         return;
     }
+    bool pending = false;
+    for (auto& timers : b.pending)
+    {
+        if (!timers.count)
+        {
+            continue;
+        }
+        uint64_t out[4]{};
+        if (!qvk_query_done(timers.queries[timers.count - 1], out))
+        {
+            pending = true;
+            continue;
+        }
+        for (int i = 0; i < timers.count; ++i)
+        {
+            if (qvk_query_done(timers.queries[i], out))
+            {
+                b.gpuMs += static_cast<double>(out[0]) * 1e-6;
+            }
+        }
+        ++b.gpuSamples;
+        timers.count = 0;
+    }
     const double now = Sys_DoubleTime();
     const double ms  = (now - b.last) * 1000.0;
     b.last           = now;
-    ++b.frames;
-    if (b.step == 2 || b.step == 4)
+    if (b.step < 5)
     {
-        (b.step == 2 ? b.offMs : b.onMs) += ms;
+        ++b.frames;
+        if (b.step == 2 || b.step == 4)
+        {
+            (b.step == 2 ? b.offMs : b.onMs) += ms;
+        }
+        const int length = (b.step == 1 || b.step == 3) ? SHADOW_BENCH_WARM : b.want;
+        if (b.frames < length)
+        {
+            return;
+        }
+        b.frames = 0;
+        ++b.step;
+        if (b.step == 3)
+        {
+            b.force = b.mode;
+        }
+        b.measuring = b.step == 4;
     }
-    const int length = (b.step == 1 || b.step == 3) ? SHADOW_BENCH_WARM : b.want;
-    if (b.frames < length)
-    {
-        return;
-    }
-    b.frames = 0;
-    ++b.step;
-    if (b.step == 3)
-    {
-        b.force = b.mode;
-    }
-    b.measuring = b.step == 4;
-    if (b.step == 5)
+    if (b.step == 5 && !pending)
     {
         const double off = b.offMs / b.want, on = b.onMs / b.want;
         const double gpu = b.gpuSamples > 0 ? b.gpuMs / b.gpuSamples : -1.0;
@@ -6177,10 +6178,7 @@ void shadowBench_f()
         Con_Printf("vr_grass_shadow_bench: already running\n");
         return;
     }
-    GLuint queries[SHADOW_QUERIES];
-    ZA_MEMCPY(queries, b.queries, sizeof(queries));
-    b = ShadowBench{};
-    ZA_MEMCPY(b.queries, queries, sizeof(queries));
+    b      = ShadowBench{};
     b.want = Cmd_Argc() > 1 ? za::clamp(Q_atoi(Cmd_Argv(1)), 30, 20000) : 600;
     b.mode = Cmd_Argc() > 2 ? za::clamp(Q_atoi(Cmd_Argv(2)), 1, 2)
                             : za::clamp(static_cast<int>(vr_grass_shadows.value), 1, 2);
@@ -6524,7 +6522,7 @@ void streamTestFrame()
                                                    : (it != grassIndex.wholeHash.end() && kept != chunkBlades.end() &&
                                                       it->second == bladesHash(kept->second.all));
                 (ok ? same : differ)++;
-                buffers += c.vbo ? 1 : 0;
+                buffers += c.vbo.id ? 1 : 0;
             }
             streamCheck(differ == 0 && same > 0,
                         va("each kept chunk grown alone is the whole map's (%d the same, %d differ)", same, differ));
@@ -6673,8 +6671,47 @@ void streamTest_f()
 
 } // namespace
 
+// Read complete draws only. The queries remain in flight over several frames and never stall the eye.
+static void finishProbes()
+{
+    int pending = 0;
+    for (int i = 0; i < state.pendingProbes; ++i)
+    {
+        const GrassProbe& p = state.probes[i];
+        uint64_t          stats[4]{}, samples[4]{};
+        if (!qvk_query_done(p.samples, samples) || !qvk_query_done(p.stats, stats))
+        {
+            state.probes[pending++] = p;
+            continue;
+        }
+        state.probeSamples += samples[0];
+        ++state.probeDraws;
+        state.visibleDraws += samples[0] != 0 ? 1 : 0;
+        if (state.probePrint)
+        {
+            Con_Printf(
+                "vr_grass_probe: %d eyes at (%.0f %.0f %.0f): %d chunks (%d far, %d out of view), %u blades: "
+                "%llu vertex runs, %llu triangles, %llu fragments, %llu samples\n",
+                p.eyes,
+                p.eye.x,
+                p.eye.y,
+                p.eye.z,
+                p.chunks,
+                p.farChunks,
+                p.outChunks,
+                p.blades,
+                static_cast<unsigned long long>(stats[0]),
+                static_cast<unsigned long long>(stats[1]),
+                static_cast<unsigned long long>(stats[2]),
+                static_cast<unsigned long long>(samples[0]));
+        }
+    }
+    state.pendingProbes = pending;
+}
+
 void testFrame()
 {
+    finishProbes();
     marksTestFrame();
     streamTestFrame();
     styleTestFrame();
@@ -6721,12 +6758,9 @@ void testFrame()
             if (grassTest.settled == TEST_SETTLE_FRAMES)
             {
                 // There: the next draws counted on the GPU (the blades' samples kept in the eye image).
-                state.probeFrames  = TEST_PROBE_DRAWS;
-                state.probePrint   = false;
-                state.probeSamples = 0;
-                state.probeDraws   = 0;
+                probeStart(TEST_PROBE_DRAWS);
             }
-            if (grassTest.settled > TEST_SETTLE_FRAMES && state.probeFrames == 0)
+            if (grassTest.settled > TEST_SETTLE_FRAMES && state.probeFrames == 0 && !state.pendingProbes)
             {
                 testPlaced();
             }
@@ -6853,10 +6887,8 @@ namespace
 // fragment shader runs, samples kept): blades that reach the image keep samples.
 void probe_f()
 {
-    state.probeFrames  = Cmd_Argc() > 1 ? za::max(1, Q_atoi(Cmd_Argv(1))) : 4;
-    state.probePrint   = true;
-    state.probeSamples = 0;
-    state.probeDraws   = 0;
+    probeStart(Cmd_Argc() > 1 ? Q_atoi(Cmd_Argv(1)) : 4);
+    state.probePrint = true;
 }
 
 // vr_grass_blast_ring [radius]: a rocket's blast ring (vr_grass_interact) on the floor 96 ahead of you, to see it
@@ -7071,18 +7103,9 @@ void shutdown()
 {
     releaseGpuBuffers();
     releaseWorldIndex();
-    if (state.probeQueries[0])
-    {
-        GL_DeleteQueriesFunc(4, state.probeQueries);
-        state.probeQueries[0] = 0;
-    }
-    if (shadowBench.queries[0])
-    {
-        // (gemrev medium 1: the bench's timer queries are the old GL context's; made again at its next measure)
-        GL_DeleteQueriesFunc(SHADOW_QUERIES, shadowBench.queries);
-        ZA_MEMSET(shadowBench.queries, 0, sizeof(shadowBench.queries));
-        shadowBench.used = 0;
-    }
+    state.pendingProbes = 0;
+    shadowBench         = ShadowBench{};
+    shadowPass          = ShadowPass{};
     state.probeFrames   = 0;
     state.builtModel    = nullptr;
     state.builtWorldGen = -1;
@@ -7556,114 +7579,96 @@ void addImpulse(const glm::vec3& pos, float radius, float strength)
 namespace
 {
 
-// The blades as instanced vertex attributes: the vec4s, then the light styles (4 unsigned shorts).
-constexpr GLuint VEC4_ATTRIBS  = 4;
-constexpr GLuint BLADE_ATTRIBS = VEC4_ATTRIBS + 1;
-static_assert(offsetof(GrassInstance, lightStyles) == VEC4_ATTRIBS * sizeof(glm::vec4), "GrassInstance's layout");
-
-
-// A chunk's blades bound from its first (at `ofs` in the buffer), every `step`th (grassshade's shadow pass: a share of
-// them).
-void bindBlades(const GLuint vbo, const int step, const GLintptr ofs = 0)
-{
-    const GLsizei stride = static_cast<GLsizei>(sizeof(GrassInstance)) * step;
-    GL_BindBuffer(GL_ARRAY_BUFFER, vbo);
-    for (GLuint a = 0; a < VEC4_ATTRIBS; ++a)
-    {
-        GL_VertexAttribPointerFunc(a, 4, GL_FLOAT, GL_FALSE, stride, reinterpret_cast<const void*>(ofs + a * sizeof(glm::vec4)));
-    }
-    GL_VertexAttribPointerFunc(VEC4_ATTRIBS,
-                               4,
-                               GL_UNSIGNED_SHORT,
-                               GL_FALSE,
-                               stride,
-                               reinterpret_cast<const void*>(ofs + offsetof(GrassInstance, lightStyles)));
-}
-
-// grassshade: vr_grass_shadow_bench's GPU time of the flashlight's grass pass (a GL_TIME_ELAPSED query; desktop GL
-// only), read a pass later (no stall); the whole pass's: state, binds and draws.
-#ifdef __ANDROID__
-constexpr GLenum SHADOW_TIMER_TARGET = 0;
-#else
-constexpr GLenum SHADOW_TIMER_TARGET = GL_TIME_ELAPSED;
-#endif
+static_assert(sizeof(GrassInstance) == 72 && offsetof(GrassInstance, lightStyles) == 64); // QVK_V_BLADES
 
 struct ShadowTimer
 {
-    ShadowTimer()
+    explicit ShadowTimer(qvk_cmd* cmd) : command{cmd}
     {
-        ShadowBench& b = shadowBench;
-        if (!SHADOW_TIMER_TARGET || !b.measuring)
+        if (!shadowBench.measuring)
         {
             return;
         }
-        if (!b.queries[0])
-        {
-            GL_GenQueriesFunc(SHADOW_QUERIES, b.queries);
-        }
-        if (b.usedFrame != host_framecount)
-        {
-            // (the last frame's tiles: done on the GPU by now, or nearly)
-            if (b.used > 0)
-            {
-                double ms = 0.0;
-                for (int q = 0; q < b.used; ++q)
-                {
-                    GLuint ns = 0;
-                    GL_GetQueryObjectuivFunc(b.queries[q], GL_QUERY_RESULT, &ns);
-                    ms += static_cast<double>(ns) * 1e-6;
-                }
-                b.gpuMs += ms;
-                ++b.gpuSamples;
-            }
-            b.used      = 0;
-            b.usedFrame = host_framecount;
-        }
-        if (b.used >= SHADOW_QUERIES)
+        auto& timers = shadowBench.pending[host_framecount & 3];
+        if ((timers.count && timers.frame != host_framecount) || timers.count >= SHADOW_QUERIES)
         {
             return;
         }
-        GL_BeginQueryFunc(SHADOW_TIMER_TARGET, b.queries[b.used++]);
-        started = true;
+        timers.frame                   = host_framecount;
+        query                          = qvk_query_begin(cmd, QVK_Q_TIME, "grass shadow");
+        timers.queries[timers.count++] = query;
     }
     ~ShadowTimer()
     {
-        if (started)
+        if (query.id)
         {
-            GL_EndQueryFunc(SHADOW_TIMER_TARGET);
+            qvk_query_end(command, query);
         }
     }
     ShadowTimer(const ShadowTimer&)            = delete;
     ShadowTimer& operator=(const ShadowTimer&) = delete;
-    bool         started{false};
+    qvk_cmd*     command;
+    qvk_query    query{};
 };
 
 // grassshade: contact shading (vr_grass_contact, off at 0): a soft dark disc under each land blade's root multiplied
 // over the floor (the discs overlapping: dense grass darker), the chunks the blades were drawn in (grass_contact_*):
 // draw's own list of them (gemrev perf 2: not culled again).
-void drawContact()
+void drawContact(qvk_cmd* cmd)
 {
-    if (vr_grass_contact.value <= 0.f || !glprogs.grass_contact || state.drawnChunkList.empty())
+    if (vr_grass_contact.value <= 0.f || state.drawnChunkList.empty())
     {
         return;
     }
     QVR_GPU_PROFILE("vr grass contact");
-    GL_UseProgram(glprogs.grass_contact);
-    GL_SetState(GLS_BLEND_MULTIPLY | GLS_NO_ZWRITE | GLS_CULL_NONE | GLS_ATTRIBS(BLADE_ATTRIBS) |
-                GLS_INSTANCED_ATTRIBS(BLADE_ATTRIBS));
+    static constexpr qvk_state contact{.program  = QVK_GRASS_CONTACT,
+                                       .vertex   = QVK_V_BLADES,
+                                       .blend    = QVK_BLEND_MUL,
+                                       .cull     = QVK_CULL_NONE,
+                                       .z        = QVK_Z_TEST,
+                                       .topology = QVK_TRIANGLE_STRIP};
+    qvk_draw_desc              draw{.state = &contact, .count = 4};
     for (const DrawnChunk& ci : state.drawnChunkList)
     {
         const GrassChunk& chunk = state.chunks[ci.chunk];
-        bindBlades(chunk.vbo, 1);
-        GL_DrawArraysInstancedFunc(GL_TRIANGLE_STRIP, 0, 4, static_cast<GLsizei>(ci.blades));
+        draw.vertices[1]        = qvk_all(chunk.vbo);
+        draw.instances          = ci.blades;
+        qvk_draw(cmd, &draw);
     }
 }
 
 } // namespace
 
-void draw()
+// All image writes run before any passes in the frame. Update the moving texture windows once per
+// seat, before the first reader (a shadow tile or the eye). Light slots are filled after the atlas.
+static void updateBlades(const SeatCtx& ctx)
 {
-    if (vr_grass.value == 0.f || !cl.worldmodel || !glprogs.grass)
+    GrassView& seatView = state.views.get(ctx);
+    const bool first    = state.uboFrame != host_framecount;
+    if (seatView.uboFrame != host_framecount)
+    {
+        QVR_PROFILE("grass frame");
+        seatView.uboFrame   = host_framecount;
+        seatView.shadowPass = -1;
+        state.uboFrame      = host_framecount;
+        const double before = state.lastUpdateTime;
+        updateFrameUbo(ctx, first);
+        if (first)
+        {
+            traceStep(static_cast<float>(state.lastUpdateTime - before));
+            liftStep(static_cast<float>(state.lastUpdateTime - before));
+            walkawayStep(static_cast<float>(state.lastUpdateTime - before));
+            bendWatchStep();
+            pileStep();
+        }
+    }
+}
+
+extern "C" bool VR_Grass_Gather(r_view_t* view)
+{
+    const bool boughs = treeboughs::gather(*view);
+    state.block       = {};
+    if (vr_grass.value == 0.f || !cl.worldmodel)
     {
         if (!state.chunks.empty() || state.builtModel)
         {
@@ -7678,15 +7683,8 @@ void draw()
             bendmap::release();
         }
         burnmap::release(); // (its burns kept)
-        return;
+        return boughs;
     }
-    // Single-pass stereo: the multiview pass draws only the ported passes (STEREO.md); the grass is drawn in each
-    // eye's own view after it (phase 2), as every scene effect not ported.
-    if (VR_StereoSinglePhase() == 1)
-    {
-        return;
-    }
-
     const float wantedDensity = za::clamp(vr_grass_density.value, 0.2f, 2.5f);
     if (state.builtModel != cl.worldmodel || state.builtWorldGen != worldGeneration() ||
         za::fabs(state.builtDensity - wantedDensity) > 0.01f || !sameShape(state.builtShape, buildShape()))
@@ -7719,28 +7717,15 @@ void draw()
     {
         state.lastDrawnChunks    = 0;
         state.lastDrawnInstances = 0;
-        return;
+        return boughs;
     }
 
-    QVR_GPU_PROFILE("vr grass");
     const double t0 = Sys_DoubleTime();
 
-    const bool first = state.uboFrame != host_framecount;
-    if (seatView.uboFrame != host_framecount)
+    updateBlades(ctx);
+    if (seatView.shadowPass < 0)
     {
-        QVR_PROFILE("grass frame");
-        seatView.uboFrame   = host_framecount;
-        state.uboFrame      = host_framecount;
-        const double before = state.lastUpdateTime;
-        updateFrameUbo(ctx, first);
-        if (first)
-        {
-            traceStep(static_cast<float>(state.lastUpdateTime - before));
-            liftStep(static_cast<float>(state.lastUpdateTime - before));
-            walkawayStep(static_cast<float>(state.lastUpdateTime - before));
-            bendWatchStep();
-            pileStep();
-        }
+        fillDlights(currentUbo());
     }
     else if (seatView.shadowPass != lighting::shadowPasses())
     {
@@ -7752,31 +7737,39 @@ void draw()
     }
 
     seatView.shadowPass = lighting::shadowPasses();
-    GLuint  uboBuf      = 0;
-    GLbyte* uboOfs      = nullptr;
-    GL_Upload(GL_UNIFORM_BUFFER, &currentUbo(), sizeof(currentUbo()), &uboBuf, &uboOfs);
-    GL_BindBufferRange(GL_UNIFORM_BUFFER, 2, uboBuf, reinterpret_cast<GLintptr>(uboOfs), sizeof(currentUbo()));
+    state.block         = qvk_upload(&seatView.ubo, sizeof(seatView.ubo));
+    state.params        = {.GrassBendMap_ = bendmap::texture(), .GrassBurnMap_ = burnmap::texture(ctx)};
+    state.updateMs      = (Sys_DoubleTime() - t0) * 1000.0;
+    return true;
+}
 
-    GL_UseProgram(glprogs.grass);
-    if (bendmap::texture() != 0)
+void draw()
+{
+    if (!state.block.size)
     {
-        GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, bendmap::texture()); // (GrassBendMap)
+        return;
     }
-    if (burnmap::texture(ctx) != 0)
-    {
-        GL_BindNative(GL_TEXTURE1, GL_TEXTURE_2D, burnmap::texture(ctx)); // (GrassBurnMap)
-    }
-    if (lighting::shadowAtlasTexture() != 0)
-    {
-        GL_BindNative(GL_TEXTURE4, GL_TEXTURE_2D, lighting::shadowAtlasTexture()); // (ShadowAtlas: the lights' shadows)
-    }
-    // The blades as 4 instanced vertex attributes (GLES 3.0 / Quest safe: no storage buffer in a vertex shader); the
-    // blade's shape from gl_VertexID. Each chunk's attributes point at its first blade.
-    GL_SetState(GLS_BLEND_OPAQUE | GLS_CULL_NONE | GLS_ATTRIBS(BLADE_ATTRIBS) | GLS_INSTANCED_ATTRIBS(BLADE_ATTRIBS));
+    QVR_GPU_PROFILE("vr grass");
+    const double    t0 = Sys_DoubleTime();
+    const r_view_t* view;
+    qvk_cmd* const  cmd   = R_OpenPass(&view);
+    qvk_view        own   = view->set;
+    own.block[QVK_VB_OWN] = state.block;
+    qvk_set_view(cmd, &own);
+    const auto&                block = state.params;
+    static constexpr qvk_state bladesState{.program  = QVK_GRASS,
+                                           .vertex   = QVK_V_BLADES,
+                                           .cull     = QVK_CULL_NONE,
+                                           .z        = QVK_Z_WRITE,
+                                           .topology = QVK_TRIANGLE_STRIP};
 
     const int       quality       = za::clamp(static_cast<int>(vr_grass_quality.value), 0, 2);
     const int       vertsPerBlade = (quality + MIN_SEGMENTS) * 2 + 1; // 5 (Low), 7 (Medium), 9 (High)
-    const glm::vec3 camPos{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
+    const glm::vec3 camPos{view->middle[0], view->middle[1], view->middle[2]};
+    qvk_draw_desc   draw{.state     = &bladesState,
+                         .block     = &block,
+                         .blocksize = sizeof(block),
+                         .count     = static_cast<uint32_t>(vertsPerBlade)};
     const float     maxDist  = drawDistance();
     const float     maxDist2 = maxDist * maxDist;
 
@@ -7785,20 +7778,13 @@ void draw()
     int     farChunks      = 0; // (vr_grass_probe: chunks past vr_grass_distance, chunks out of the view)
     int     outChunks      = 0;
 
-    const bool probe = state.probeFrames > 0;
-    if (probe)
+    GrassProbe* probe = nullptr;
+    if (state.probeFrames > 0 && state.pendingProbes < 16)
     {
-        if (!state.probeQueries[0])
-        {
-            GL_GenQueriesFunc(4, state.probeQueries);
-        }
-        for (int i = 0; i < 4; ++i)
-        {
-            if (PROBE_TARGETS[i])
-            {
-                GL_BeginQueryFunc(PROBE_TARGETS[i], state.probeQueries[i]);
-            }
-        }
+        probe = &state.probes[state.pendingProbes++];
+        --state.probeFrames;
+        probe->stats   = qvk_query_begin(cmd, QVK_Q_STATS, "grass statistics");
+        probe->samples = qvk_query_begin(cmd, QVK_Q_SAMPLES, "grass samples");
     }
 
     state.drawnChunkList.clear();
@@ -7831,8 +7817,9 @@ void draw()
         {
             continue;
         }
-        bindBlades(chunk.vbo, 1);
-        GL_DrawArraysInstancedFunc(GL_TRIANGLE_STRIP, 0, vertsPerBlade, static_cast<GLsizei>(blades));
+        draw.vertices[1] = qvk_all(chunk.vbo);
+        draw.instances   = blades;
+        qvk_draw(cmd, &draw);
         state.drawnChunkList.pushBack(DrawnChunk{static_cast<za::U32>(ci), blades});
         ++drawnChunks;
         drawnInstances += blades;
@@ -7840,63 +7827,32 @@ void draw()
 
     if (probe)
     {
-        GLuint64 v[4]{};
-        for (int i = 0; i < 4; ++i)
-        {
-            if (PROBE_TARGETS[i])
-            {
-                GL_EndQueryFunc(PROBE_TARGETS[i]);
-            }
-        }
-        for (int i = 0; i < 4; ++i)
-        {
-            GLuint r = 0;
-            if (PROBE_TARGETS[i])
-            {
-                GL_GetQueryObjectuivFunc(state.probeQueries[i], GL_QUERY_RESULT, &r);
-            }
-            v[i] = r;
-        }
-        state.probeSamples += v[3];
-        ++state.probeDraws;
-        --state.probeFrames;
-        if (state.probePrint)
-        {
-            Con_Printf(
-                "vr_grass_probe: phase %d fbo %u eye (%.0f %.0f %.0f): %d chunks (%d far, %d out of view), %u blades: "
-                "%llu vertex runs, %llu triangles, %llu fragments, %llu samples\n",
-                VR_StereoSinglePhase(),
-                GL_BoundDrawFramebuffer(),
-                camPos.x,
-                camPos.y,
-                camPos.z,
-                drawnChunks,
-                farChunks,
-                outChunks,
-                drawnInstances,
-                static_cast<unsigned long long>(v[0]),
-                static_cast<unsigned long long>(v[1]),
-                static_cast<unsigned long long>(v[2]),
-                static_cast<unsigned long long>(v[3]));
-        }
+        qvk_query_end(cmd, probe->samples);
+        qvk_query_end(cmd, probe->stats);
+        probe->eye       = camPos;
+        probe->eyes      = view->eyes;
+        probe->chunks    = drawnChunks;
+        probe->farChunks = farChunks;
+        probe->outChunks = outChunks;
+        probe->blades    = drawnInstances;
     }
 
     // grasscut: the clippings falling or lying (vr_grasscut.cpp), drawn as blades (their seed marks them)
     int clipCount = 0;
     if (const cut::Blade* clips = cut::clippings(clipCount); clips && clipCount > 0)
     {
-        GLuint  buf = 0;
-        GLbyte* ofs = nullptr;
-        GL_Upload(GL_ARRAY_BUFFER, clips, sizeof(cut::Blade) * static_cast<za::SizeT>(clipCount), &buf, &ofs);
-        bindBlades(buf, 1, reinterpret_cast<GLintptr>(ofs));
-        GL_DrawArraysInstancedFunc(GL_TRIANGLE_STRIP, 0, vertsPerBlade, static_cast<GLsizei>(clipCount));
+        static_assert(sizeof(cut::Blade) == sizeof(GrassInstance));
+        draw.instances   = static_cast<uint32_t>(clipCount);
+        draw.vertices[1] = qvk_upload(clips, static_cast<uint32_t>(sizeof(cut::Blade) * draw.instances));
+        qvk_draw(cmd, &draw);
     }
 
-    drawContact();
+    drawContact(cmd);
+    qvk_set_view(cmd, &view->set);
 
     state.lastDrawnChunks    = drawnChunks;
     state.lastDrawnInstances = drawnInstances;
-    state.lastDrawMs         = (Sys_DoubleTime() - t0) * 1000.0;
+    state.lastDrawMs         = state.updateMs + (Sys_DoubleTime() - t0) * 1000.0;
 }
 
 const char* statusLine(const char* texture, const int line)
@@ -7986,23 +7942,24 @@ bool landSample(glm::vec3& out)
 
 void probeStart(const int draws)
 {
-    state.probeFrames  = za::max(1, draws);
-    state.probePrint   = false;
-    state.probeSamples = 0;
-    state.probeDraws   = 0;
+    state.pendingProbes = 0;
+    state.visibleDraws  = 0;
+    state.probeFrames   = za::max(1, draws);
+    state.probePrint    = false;
+    state.probeSamples  = 0;
+    state.probeDraws    = 0;
 }
 
 bool probeResult(unsigned long long& samples)
 {
     samples = state.probeSamples;
-    return state.probeFrames == 0 && state.probeDraws > 0;
+    return state.probeFrames == 0 && !state.pendingProbes && state.probeDraws > 0;
 }
 
 int shadowMode()
 {
     const int mode = shadowBench.force >= 0 ? shadowBench.force : za::clamp(static_cast<int>(vr_grass_shadows.value), 0, 2);
-    const bool ready = vr_grass.value != 0.f && glprogs.grass_shadow != 0 && state.liveBlades > 0 &&
-                       state.builtModel == cl.worldmodel && cl.worldmodel;
+    const bool ready = vr_grass.value != 0.f && state.liveBlades > 0 && state.builtModel == cl.worldmodel && cl.worldmodel;
     return ready ? mode : 0;
 }
 
@@ -8016,8 +7973,9 @@ int shadowLightCap()
     return za::clamp(static_cast<int>(vr_grass_shadow_lights.value), 0, 32);
 }
 
-void shadowLightBegin()
+void shadowLightBegin(const glm::vec3& eye)
 {
+    shadowPass.eye = eye;
     if (shadowPass.frame != host_framecount)
     {
         shadowPass.frame  = host_framecount;
@@ -8063,42 +8021,46 @@ unsigned drawShadow(const float* viewProj, const glm::vec3& reach, const glm::ve
         return 0;
     }
     QVR_GPU_PROFILE("vr grass shadow");
-    ShadowTimer timer;
-    glm::mat4   vp;
+    const r_view_t* view;
+    qvk_cmd* const  cmd = R_OpenPass(&view);
+    ShadowTimer     timer(cmd);
+    glm::mat4       vp;
     ZA_MEMCPY(&vp[0][0], viewProj, sizeof(vp));
     const float reachR = za::clamp(vr_grass_shadow_radius.value, 0.f, 2048.f);
     const int   step   = static_cast<int>(1.f / za::clamp(vr_grass_shadow_fraction.value, 0.05f, 1.f) + 0.5f);
 
-    // The pass's GL state, set at its first chunk drawn (gemrev perf 3: a tile with no chunk in view sets nothing).
-    const auto setUp = [&]()
+    // This pass has no eye frame block. The caster shader only needs its wind.
+    static constexpr qvk_state shadow{.program  = QVK_GRASS_SHADOW,
+                                      .cull     = QVK_CULL_NONE,
+                                      .z        = QVK_Z_WRITE,
+                                      .topology = QVK_TRIANGLE_STRIP,
+                                      .flags    = QVK_NO_COLOR};
+    qvk_block_grass_shadow     block{};
+    const auto                 setUp = [&]()
     {
-        // (the grass's uniform block as the last frame's draw left it: the shadow maps are drawn before this frame's
-        // grass; uploaded once for the frame's tiles)
-        const auto ctx       = seat::currentCtx();
-        const int  seatIndex = ctx.index();
-        if (shadowPass.uboFrame != host_framecount || shadowPass.uboSeat != seatIndex || !shadowPass.uboBuf)
+        const auto ctx = seat::currentCtx(shadowPass.eye);
+        if (shadowPass.uboFrame != qvk_frame_number() || shadowPass.uboSeat != ctx.index() || !shadowPass.ubo.buf.id)
         {
-            GL_Upload(GL_UNIFORM_BUFFER, &state.views.get(ctx).ubo, sizeof(GrassUbo), &shadowPass.uboBuf, &shadowPass.uboOfs);
-            shadowPass.uboFrame = host_framecount;
-            shadowPass.uboSeat  = seatIndex;
+            updateBlades(ctx);
+            shadowPass.wind = qvk_upload(nullptr, sizeof(qvk_data_FrameDataUBO));
+            auto* frame     = static_cast<qvk_data_FrameDataUBO*>(qvk_ptr(shadowPass.wind));
+            VR_WindFrame(frame->Wind);
+            shadowPass.ubo      = qvk_upload(&state.views.get(ctx).ubo, sizeof(GrassUbo));
+            shadowPass.uboFrame = qvk_frame_number();
+            shadowPass.uboSeat  = ctx.index();
         }
-        GL_BindBufferRange(GL_UNIFORM_BUFFER,
-                           2,
-                           shadowPass.uboBuf,
-                           reinterpret_cast<GLintptr>(shadowPass.uboOfs),
-                           sizeof(currentUbo()));
-        GL_UseProgram(glprogs.grass_shadow);
-        GL_UniformMatrix4fvFunc(0, 1, GL_FALSE, viewProj);
-        GL_Uniform4fFunc(4, reach.x, reach.y, reach.z, reachR);
-        if (bendmap::texture() != 0)
-        {
-            GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, bendmap::texture()); // (GrassBendMap)
-        }
-        if (burnmap::texture(ctx) != 0)
-        {
-            GL_BindNative(GL_TEXTURE1, GL_TEXTURE_2D, burnmap::texture(ctx)); // (GrassBurnMap)
-        }
-        GL_SetState(GLS_BLEND_OPAQUE | GLS_CULL_NONE | GLS_ATTRIBS(BLADE_ATTRIBS) | GLS_INSTANCED_ATTRIBS(BLADE_ATTRIBS));
+        qvk_view own            = view->set;
+        own.block[QVK_VB_FRAME] = shadowPass.wind;
+        own.block[QVK_VB_OWN]   = shadowPass.ubo;
+        qvk_set_view(cmd, &own);
+        ZA_MEMCPY(block.GrassShadowViewProj, viewProj, sizeof(vp));
+        block.GrassShadowReach[0] = reach.x;
+        block.GrassShadowReach[1] = reach.y;
+        block.GrassShadowReach[2] = reach.z;
+        block.GrassShadowReach[3] = reachR;
+        block.GrassBendMap_       = bendmap::texture();
+        block.GrassBurnMap_       = burnmap::texture(ctx);
+        block.GrassStride         = step;
     };
 
     const int quality       = za::clamp(static_cast<int>(vr_grass_quality.value), 0, 2);
@@ -8133,10 +8095,21 @@ unsigned drawShadow(const float* viewProj, const glm::vec3& reach, const glm::ve
         {
             setUp();
         }
-        bindBlades(chunk.vbo, step);
-        GL_DrawArraysInstancedFunc(GL_TRIANGLE_STRIP, 0, vertsPerBlade, static_cast<GLsizei>(count));
+        const qvk_bind      bladesBuffer{0, qvk_all(chunk.vbo)};
+        const qvk_draw_desc draw{.state      = &shadow,
+                                 .block      = &block,
+                                 .blocksize  = sizeof(block),
+                                 .storage    = &bladesBuffer,
+                                 .numstorage = 1,
+                                 .count      = static_cast<uint32_t>(vertsPerBlade),
+                                 .instances  = count};
+        qvk_draw(cmd, &draw);
         blades += count;
         ++chunks;
+    }
+    if (chunks)
+    {
+        qvk_set_view(cmd, &view->set);
     }
     if (shadowPass.frame != host_framecount) // (a caller without shadowLightBegin)
     {

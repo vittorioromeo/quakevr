@@ -19,7 +19,7 @@
 //   Client side, nothing sent.
 // - How: each bough's picture is a tile of SIDE x SIDE cells (burnt, cut, how far its fire is), made the first time
 //   something touches the bough; its push is a vector. Both are read by a world program of their own
-//   (GL_WorldBoughsProgram), drawn with only while any bough is pushed, cut or burnt: untouched trees cost no GPU time.
+//   (world_boughs), drawn with only while any bough is pushed, cut or burnt: untouched trees cost no GPU time.
 // - Only what is drawn moves, as with the wind: the baked and dynamic shadows and the rain's shelter stay as at rest.
 #pragma once
 
@@ -33,6 +33,7 @@
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 
+struct r_view_s;
 namespace qvr
 {
 class SeatCtx;
@@ -54,8 +55,9 @@ inline constexpr int MOST_ALIGHT = 6000; // cells burning at once, all the trees
 // Whether this map's trees have boughs to touch (false with vr_tree_touch 0).
 [[nodiscard]] bool any();
 
-void prepare(); // at a map's load: the boughs, their trees, a saved game's marks, the program
+void prepare(); // at a map's load: the boughs, their trees, a saved game's marks, the burn tiles
 void shutdown();
+bool gather(r_view_s& view);                           // the fenced world's map and uniforms for touched boughs
 void frame(const WorldStep& step, const SeatCtx& ctx); // the hands posed and the blades swept
 
 // A blade from `a0`..`b0` to `a1`..`b1` moving at `vel`; a shot's line, nicking `share` of the cells it passes; the

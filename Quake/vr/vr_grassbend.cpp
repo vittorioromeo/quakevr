@@ -73,8 +73,8 @@ struct Shape
     bool       twin{false}; // the same as an earlier shape this frame: never splatted
 };
 
-// A texel as stored (GL_RGBA32UI): x the push (snorm16 x2), y the crush and the bottom's height (snorm16 x2), z when it
-// was written (float bits; 0 nothing), w its spring-back time and its push's vertical reach (half x2).
+// A texel as stored (QVK_RGBA32UI): x the push (snorm16 x2), y the crush and the bottom's height (snorm16 x2), z when
+// it was written (float bits; 0 nothing), w its spring-back time and its push's vertical reach (half x2).
 struct Packed
 {
     za::U32 push{0};
@@ -134,9 +134,9 @@ struct Band
 struct MapState
 {
     za::Vector<Packed> texels; // SIZE * SIZE, row-major (y rows), allocated on first use
-    za::Vector<Packed> upload; // an upload's rectangle packed tight (uploadRect; kept: no allocation a frame)
+
     za::Array<za::U8, TILES * TILES> dirty{};
-    GLuint                           tex{0};
+    qvk_image                        tex{};
     glm::ivec2                       centre{0};
     bool                             centred{false};
     bool                             frozen{false};
@@ -235,48 +235,25 @@ void ensureTexture()
     {
         map.texels.resize(static_cast<za::SizeT>(SIZE) * SIZE, Packed{});
     }
-    if (map.tex != 0)
+    if (map.tex.id != 0)
     {
         return;
     }
-    glGenTextures(1, &map.tex);
-    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, 0); // (as uploadRect: unit 0 selected)
-    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, map.tex);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA32UI, SIZE, SIZE, 0, GL_RGBA_INTEGER, GL_UNSIGNED_INT, map.texels.data());
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
-    GL_ObjectLabelFunc(GL_TEXTURE, map.tex, -1, "grass bend map"); // (vr_vram_report)
+    const qvk_image_desc desc{.name = "grass bend map", .format = QVK_RGBA32UI, .width = SIZE, .height = SIZE, .use = QVK_IN_VERTEX};
+    map.tex = qvk_image_create(&desc);
+    qvk_image_write(map.tex, 0, 0, {0, 0, SIZE, SIZE}, map.texels.data(), 0);
 }
 
 // Texels x0..x0+w-1, y0..y0+h-1 (in the texture, no wrap) sent to the GPU from the CPU copy.
 void uploadRect(const int x0, const int y0, const int w, const int h)
 {
     MapState& map = window();
-    if (map.tex == 0 || w <= 0 || h <= 0)
+    if (map.tex.id == 0 || w <= 0 || h <= 0)
     {
         return;
     }
-    // (GL_BindNative skips a texture already bound there, unit and all: the null texture first makes it select unit 0,
-    // so the upload never lands on another unit's texture, e.g. the shadow atlas the grass binds on unit 4)
-    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, 0);
-    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, map.tex);
-    // The rectangle packed tight first (flatprof 2026-12-05): sent straight from the map's rows with
-    // GL_UNPACK_ROW_LENGTH, the driver took 0.2-0.3 ms a call (NVIDIA, this integer format; two calls a frame with
-    // your hands in e1m3's grass: 0.2-0.6 ms of CPU a frame); packed, 0.004 ms.
-    const za::SizeT rowLen = static_cast<za::SizeT>(w);
-    map.upload.resize(rowLen * static_cast<za::SizeT>(h));
-    for (int y = 0; y < h; ++y)
-    {
-        const Packed* from = &map.texels[static_cast<za::SizeT>(y0 + y) * SIZE + static_cast<za::SizeT>(x0)];
-        Packed*       to   = &map.upload[static_cast<za::SizeT>(y) * rowLen];
-        for (za::SizeT x = 0; x < rowLen; ++x)
-        {
-            to[x] = from[x];
-        }
-    }
-    glTexSubImage2D(GL_TEXTURE_2D, 0, x0, y0, w, h, GL_RGBA_INTEGER, GL_UNSIGNED_INT, map.upload.data());
+    const Packed* from = &map.texels[static_cast<za::SizeT>(y0) * SIZE + static_cast<za::SizeT>(x0)];
+    qvk_image_write(map.tex, 0, 0, {x0, y0, w, h}, from, SIZE * sizeof(Packed));
     ++map.stats.uploadCalls;
     map.stats.uploadBytes += static_cast<za::U32>(w * h) * static_cast<za::U32>(sizeof(Packed));
 }
@@ -1108,13 +1085,12 @@ void verify(const int frames)
 
 static void releaseWindow(MapState& map)
 {
-    if (map.tex != 0)
+    if (map.tex.id != 0)
     {
-        GL_DeleteNativeTexture(map.tex);
-        map.tex = 0;
+        qvk_image_destroy(&map.tex);
     }
-    map.texels          = za::Vector<Packed>{};
-    map.upload          = za::Vector<Packed>{};
+    map.texels = za::Vector<Packed>{};
+
     map.shapes          = za::Vector<Shape>{};
     map.lastShapes      = za::Vector<Shape>{};
     map.inFrame         = false;
@@ -1150,7 +1126,7 @@ void release()
 qvk_tex texture()
 {
     MapState& map = window();
-    return map.tex;
+    return map.tex.id ? qvk_sample(map.tex, QVK_NEAREST | QVK_REPEAT) : 0;
 }
 
 glm::vec4 uniform0()
@@ -1189,7 +1165,7 @@ za::U32 bytes()
 {
     MapState&     map = window();
     const za::U32 one = static_cast<za::U32>(SIZE * SIZE * sizeof(Packed));
-    return (map.texels.empty() ? 0u : one) + (map.tex != 0 ? one : 0u);
+    return (map.texels.empty() ? 0u : one) + (map.tex.id != 0 ? one : 0u);
 }
 
 void printShapesOver(const char* who, const glm::vec3& p)

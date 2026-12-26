@@ -380,7 +380,7 @@ static GLuint GL_CreateProgramFromSources (int count, const GLchar **sources, co
 			// their depth pre-pass (mvalias: without it the pass shaded each covered pixel of a model about twice)
 			src->ported = !strncmp (name, "world|", 6) || !strncmp (name, "world pdo|", 10) || !strncmp (name, "world depth", 11) ||
 				!strncmp (name, "alias depth|", 12) ||
-				!strncmp (name, "world boughs|", 13) || !strncmp (name, "world decal retro|", 18) || !strncmp (name, "world pdo decal retro|", 22) || !strncmp (name, "alias|", 6) ||
+				!strncmp (name, "world decal retro|", 18) || !strncmp (name, "world pdo decal retro|", 22) || !strncmp (name, "alias|", 6) ||
 				!strncmp (name, "alias opaque|", 13) || !strncmp (name, "alias plain|", 12) || !strncmp (name, "alias gore|", 11) ||
 				!strncmp (name, "alias skin|", 11) || !strncmp (name, "alias lean|", 11);
 			gl_multiview_unprepared = gl_multiview_unprepared || src->ported;
@@ -594,10 +594,7 @@ static void GL_CreateShadersAll (void)
 				// QVR END
 
 	glprogs.debug3d = GL_CreateProgram (debug3d_vertex_shader, debug3d_fragment_shader, "debug3d");
-	// QVR BEGIN: the ambient effects grown on the world (vr/vr_grass.cpp, vr/vr_amb_moss.cpp)
-	glprogs.grass = GL_CreateProgram (grass_vertex_shader, grass_fragment_shader, "grass"); // vr/vr_grass.cpp
-	glprogs.grass_shadow = GL_CreateProgram (grass_vertex_shader, NULL, "grass shadow|GRASS_SHADOW 1"); // QVR: vr/vr_grass.cpp (grassshade)
-	glprogs.grass_contact = GL_CreateProgram (grass_contact_vertex_shader, grass_contact_fragment_shader, "grass contact"); // QVR: vr/vr_grass.cpp (grassshade)
+	// QVR BEGIN: rain and carved text
 	glprogs.rain = GL_CreateProgram (rain_vertex_shader, rain_fragment_shader, "rain"); // QVR: vr/vr_rain.cpp
 	glprogs.carvedtext = GL_CreateProgram (carvedtext_vertex_shader, carvedtext_fragment_shader, "carved text"); // vr/vr_carvedtext.cpp (hubtext)
 	// QVR END

@@ -3,8 +3,8 @@
 // Automatically detects grassy/mossy/earthy floor brushes at map load (VR_NewMap / prepare), rejects vertical walls
 // and steep slopes (normal.z < 0.70), samples underlying floor texels and baked lightmaps (including .lit RGB),
 // classifies submerged blades via Mod_PointInLeaf (skipping lava/slime/solid, marking CONTENTS_WATER as undulating
-// aquatic kelp), and packs compact per-instance attributes into spatially chunked 256x256 world buckets in one GPU
-// VBO rendered via glDrawArraysInstanced with glprogs.grass (multiview-ready).
+// aquatic kelp), and packs compact per-instance attributes into 256x256 world buckets.
+// Each has a buffer of blades shared by the multiview and shadow draws.
 //
 // Interactive bending reacts in real time to wind / underwater currents, players, enemies, projectiles, Box3D physics
 // props and ragdoll limbs, a decaying elastic wake trail, and radial combat shockwaves (explosions / gunfire).
@@ -108,7 +108,7 @@ void               probeStart(int draws);
 [[nodiscard]] bool probeResult(unsigned long long& samples);
 
 // grassshade (vr_grass_shadows, a trial): the blades within vr_grass_shadow_radius of `reach` (you) drawn depth only
-// with `viewProj` (a light's shadow tile's: its framebuffer and viewport bound, vr_lighting.cpp) round the sphere
+// with `viewProj` (a light's shadow tile's: its pass open, its viewport set, vr_lighting.cpp) round the sphere
 // `center`, `radius` (the light's reach). Returns the blades drawn (0: off, no grass there).
 unsigned drawShadow(const float* viewProj, const glm::vec3& reach, const glm::vec3& center, float radius);
 // Whether drawShadow would draw now (the trial on, grass built).
@@ -118,7 +118,7 @@ unsigned drawShadow(const float* viewProj, const glm::vec3& reach, const glm::ve
 [[nodiscard]] int shadowMode();
 // All lights: the most lights besides the flashlight a frame (vr_grass_shadow_lights), the nearest you.
 [[nodiscard]] int shadowLightCap();
-// A light's grass tiles begin (vr_grass_info's and the bench's lights a frame).
-void shadowLightBegin();
+// A light's grass tiles begin. The first tile drawn updates the seat's windows at this eye.
+void shadowLightBegin(const glm::vec3& eye);
 
 } // namespace qvr::grass

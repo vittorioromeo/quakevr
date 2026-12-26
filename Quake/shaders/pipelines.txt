@@ -139,7 +139,6 @@ play   grass_contact                                                            
 play   grass_contact                                                               -           -    MUL|RGBA|-|BLADES|TRIANGLES                scene:R11G11B10F/D32FS8/x4/v1          # vr_grass.cpp:7658; 29 scenes
 play   grass_contact                                                               -           -    MUL|RGBA|-|BLADES|TRIANGLES                scene:RGB10_A2/D32FS8/x4/v1            # vr_grass.cpp:7658; post_tone
 play   grass_contact                                                               -           -    MUL|RGBA|-|BLADES|TRIANGLES                scene:RGBA16F/D32FS8/x4/v1             # vr_grass.cpp:7658; 35 scenes
-play   grass_shadow                                                                -           -    NONE|NO_COLOR|-|BLADES|TRIANGLES           shadow:-/D32F/x1/v1                    # vr_grass.cpp:8137; 20 scenes
 play   gui                                                                         -           -    ALPHA|RGBA|-|GUI|TRIANGLES                 canvas:RGBA8/-/x1/v1                   # gl_draw_group.c:131; 64 scenes
 play   gui                                                                         -           -    CANVAS|RGBA|-|GUI|TRIANGLES                post:RGBA16F/D32FS8/x1/v1              # gl_draw_group.c:131; flat_water, water_under
 play   gather_indirect                                                             -           -    -                                          dispatch                               # r_world.c:631; 64 scenes
@@ -701,7 +700,6 @@ quest  grass                                                                    
 quest  grass                                                                       -           -    NONE|RGBA|-|BLADES|TRIANGLES               scene:R11G11B10F/D32FS8/x4/v1          # vr_grass.cpp:7835; msaa
 quest  grass_contact                                                               -           -    MUL|RGBA|-|BLADES|TRIANGLES                scene:R11G11B10F/D24S8/x1/v1           # vr_grass.cpp:7658; grass
 quest  grass_contact                                                               -           -    MUL|RGBA|-|BLADES|TRIANGLES                scene:R11G11B10F/D32FS8/x4/v1          # vr_grass.cpp:7658; msaa
-quest  grass_shadow                                                                -           -    NONE|NO_COLOR|-|BLADES|TRIANGLES           shadow:-/D32F/x1/v1                    # vr_grass.cpp:8137; msaa
 quest  gui                                                                         -           -    ALPHA|RGBA|-|GUI|TRIANGLES                 canvas:RGBA8/-/x1/v1                   # gl_draw_group.c:131; 64 scenes
 quest  gui                                                                         -           -    ALPHA|RGBA|-|GUI|TRIANGLES                 post:RGBA16F/D24S8/x1/v1               # gl_draw_group.c:131; 11 scenes
 quest  gui                                                                         -           -    CANVAS|RGBA|-|GUI|TRIANGLES                post:RGBA16F/D24S8/x1/v1               # gl_draw_group.c:131; flat_water
@@ -1590,3 +1588,34 @@ quest  vr_triangles[MODE=4,BLENDED=0,RETRO=0]                   -           -   
 quest  world[OIT=0,DITHER=0,MODE=0,WORLD_ARRAYS=0]              -           1    NONE|RGBA|-|WORLD|TRIANGLES                scene:RGBA16F/D24S8/x4/v1
 quest  world[OIT=0,DITHER=0,MODE=0,WORLD_ARRAYS=1]              -           1    NONE|RGBA|-|WORLD|TRIANGLES                scene:RGBA16F/D24S8/x4/v1
 quest  world_unlit_nomarks[DITHER=0,WORLD_ARRAYS=1]             -           1    NONE|RGBA|-|WORLD|TRIANGLES                scene:RGBA16F/D24S8/x4/v1
+
+# F1: grass and boughs recorded on PC, mobile and the direct path
+play   grass                     -   -   NONE|RGBA|-|BLADES|TRIANGLES          scene:R11G11B10F/D32FS8/x1/v1/rate
+play   grass                     -   -   NONE|RGBA|-|BLADES|TRIANGLES          scene:R11G11B10F/D32FS8/x1/v2/rate
+play   grass                     -   -   NONE|RGBA|-|BLADES|TRIANGLES          scene:R11G11B10F/D32FS8/x4/v1/rate
+play   grass                     -   -   NONE|RGBA|-|BLADES|TRIANGLES          scene:R11G11B10F/D32FS8/x4/v2
+play   grass_contact             -   -   MUL|RGBA|-|BLADES|TRIANGLES           scene:R11G11B10F/D32FS8/x1/v1/rate
+play   grass_contact             -   -   MUL|RGBA|-|BLADES|TRIANGLES           scene:R11G11B10F/D32FS8/x1/v2/rate
+play   grass_contact             -   -   MUL|RGBA|-|BLADES|TRIANGLES           scene:R11G11B10F/D32FS8/x4/v1/rate
+play   grass_contact             -   -   MUL|RGBA|-|BLADES|TRIANGLES           scene:R11G11B10F/D32FS8/x4/v2
+play   grass_shadow              -   -   NONE|NO_COLOR|-|NONE|TRIANGLES        shadow:-/D32F/x1/v1
+play   world_boughs[OIT=0,DITHER=0,UNLIT=0,WORLD_ARRAYS=0]  -   1   NONE|RGBA|COVERAGE|WORLD_WIND|TRIANGLES  scene:R11G11B10F/D32FS8/x4/v1/rate
+play   world_boughs[OIT=0,DITHER=0,UNLIT=0,WORLD_ARRAYS=0]  -   1   NONE|RGBA|COVERAGE|WORLD_WIND|TRIANGLES  scene:R11G11B10F/D32FS8/x4/v2/rate
+quest  grass                     -   -   NONE|RGBA|-|BLADES|TRIANGLES          scene:R11G11B10F/D24S8/x4/v1
+quest  grass                     -   -   NONE|RGBA|-|BLADES|TRIANGLES          scene:R11G11B10F/D24S8/x4/v2
+quest  grass                     -   -   NONE|RGBA|-|BLADES|TRIANGLES          scene:RGBA8/D24S8/x1>RGBA8/D24S8/x1/r80/v2
+quest  grass                     -   -   NONE|RGBA|-|BLADES|TRIANGLES          scene:RGBA8/D24S8/x4/v2
+quest  grass_contact             -   -   MUL|RGBA|-|BLADES|TRIANGLES           scene:R11G11B10F/D24S8/x4/v1
+quest  grass_contact             -   -   MUL|RGBA|-|BLADES|TRIANGLES           scene:R11G11B10F/D24S8/x4/v2
+quest  grass_contact             -   -   MUL|RGBA|-|BLADES|TRIANGLES           scene:RGBA8/D24S8/x1>RGBA8/D24S8/x1/r80/v2
+quest  grass_contact             -   -   MUL|RGBA|-|BLADES|TRIANGLES           scene:RGBA8/D24S8/x4/v2
+quest  grass_shadow              -   -   NONE|NO_COLOR|-|NONE|TRIANGLES        shadow:-/D32F/x1/v1
+quest  world_boughs[OIT=0,DITHER=0,UNLIT=0,WORLD_ARRAYS=1]  -   1   NONE|RGBA|COVERAGE|WORLD_WIND|TRIANGLES  scene:R11G11B10F/D24S8/x4/v1
+quest  world_boughs[OIT=0,DITHER=0,UNLIT=1,WORLD_ARRAYS=1]  -   1   NONE|RGBA|-|WORLD_WIND|TRIANGLES      scene:RGBA8/D24S8/x1>RGBA8/D24S8/x1/r80/v2/flipped
+quest  world_boughs[OIT=0,DITHER=0,UNLIT=1,WORLD_ARRAYS=1]  -   1   NONE|RGBA|COVERAGE|WORLD_WIND|TRIANGLES  scene:R11G11B10F/D24S8/x4/v1
+quest  world_boughs[OIT=0,DITHER=0,UNLIT=1,WORLD_ARRAYS=1]  -   1   NONE|RGBA|COVERAGE|WORLD_WIND|TRIANGLES  scene:RGBA8/D24S8/x4/v2/flipped
+play   world_boughs[OIT=0,DITHER=0,UNLIT=0,WORLD_ARRAYS=0]  -   1   NONE|RGBA|-|WORLD_WIND|TRIANGLES      scene:R11G11B10F/D32FS8/x1/v2/rate
+quest  world_boughs[OIT=0,DITHER=0,UNLIT=1,WORLD_ARRAYS=1]  -   1   NONE|RGBA|-|WORLD_WIND|TRIANGLES      scene:R11G11B10F/D24S8/x1/v2
+quest  world_boughs[OIT=0,DITHER=0,UNLIT=1,WORLD_ARRAYS=1]  -   1   NONE|RGBA|-|WORLD_WIND|TRIANGLES      scene:RGBA8/D24S8/x1>RGBA8/D24S8/x1/r80/v1/flipped
+quest  world_boughs[OIT=0,DITHER=0,UNLIT=1,WORLD_ARRAYS=1]  -   1   NONE|RGBA|COVERAGE|WORLD_WIND|TRIANGLES  scene:R11G11B10F/D24S8/x4/v2
+quest  world_boughs[OIT=0,DITHER=0,UNLIT=1,WORLD_ARRAYS=1]  -   1   NONE|RGBA|COVERAGE|WORLD_WIND|TRIANGLES  scene:RGBA8/D24S8/x4/v1/flipped
