@@ -1257,15 +1257,16 @@ extern "C" void VR_PortalPVSOrigin(float origin[3])
 }
 
 #ifndef QVR_RELEASE
+extern "C" bool vk_pipelines_patient(bool on); // vk/vk_core.h, which needs Vulkan's headers
+
 namespace qvr::portals
 {
 namespace
 {
-// vr_portals_marks: three squares in each view through a gate of the next rounds (their pipeline may have to be made
-// first; the last round is judged), along the ray through the view's
-// middle: a red one before the gate's plane, which must not be seen, a green one beyond it, and a blue one twice as
-// wide further off, seen round the green one. Then its picture and its depth are read back: whether they are where the
-// camera that looks through the gate would see them in the other room, as large and as deep.
+// vr_portals_marks: three squares in each view through a gate of the next rounds (the last is judged), along the ray
+// through the view's middle: a red one before the gate's plane, which must not be seen, a green one beyond it, and a
+// blue one twice as wide further off, seen round the green one. Then its picture and its depth are read back: whether
+// they are where the camera that looks through the gate would see them in the other room, as large and as deep.
 struct Marks
 {
     int            wanted = 0;                 // rounds still to come
@@ -1402,10 +1403,12 @@ void drawTestMarks(qvk_cmd* c, const r_view_t* v)
         }
     }
     gfx::State state;
-    state.shade      = gfx::Shade::Color;
-    state.blend      = gfx::Blend::Opaque;
-    state.depthWrite = true;
+    state.shade        = gfx::Shade::Color;
+    state.blend        = gfx::Blend::Opaque;
+    state.depthWrite   = true;
+    const bool patient = vk_pipelines_patient(true); // (a mark left out would be no fault of the view's)
     gfx::draw({tris.data(), tris.size()}, r->clip, state);
+    vk_pipelines_patient(patient);
 }
 
 // A round begins: the marks asked for are drawn in it; those of the last one were.
