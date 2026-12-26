@@ -87,19 +87,19 @@ const glm::vec3 lancePoleDir{0.3419f, 0.f, 0.9397f};
     }
     if (modelmeta::is(model, modelmeta::Id::VLaserg))
     {
-        return vr_cellcord_laser.value != 0.f ? Weapon::LaserCannon : Weapon::None;
+        return vr_cellcord_laser.ofThisSeat() != 0.f ? Weapon::LaserCannon : Weapon::None;
     }
     if (modelmeta::is(model, modelmeta::Id::VHammer))
     {
-        return vr_cellcord_hammer.value != 0.f ? Weapon::Hammer : Weapon::None;
+        return vr_cellcord_hammer.ofThisSeat() != 0.f ? Weapon::Hammer : Weapon::None;
     }
     if (modelmeta::is(model, modelmeta::Id::Mg3SuperAxe) || modelmeta::is(model, modelmeta::Id::Mg3SuperAxeGlow))
     {
-        return vr_cellcord_superaxe.value != 0.f ? Weapon::SuperAxe : Weapon::None;
+        return vr_cellcord_superaxe.ofThisSeat() != 0.f ? Weapon::SuperAxe : Weapon::None;
     }
     if (ZA_STRSTR(model->name, "dw_lance.mdl"))
     {
-        return vr_cellcord_lance.value != 0.f ? Weapon::Lance : Weapon::None;
+        return vr_cellcord_lance.ofThisSeat() != 0.f ? Weapon::Lance : Weapon::None;
     }
     return Weapon::None;
 }
@@ -262,10 +262,10 @@ void hide(HandCord& c)
 void info(const SeatCtx& ctx)
 {
     Con_Printf("cell cords: laser %g hammer %g superaxe %g lance %g, the pouch shows %d cells\n",
-               vr_cellcord_laser.value,
-               vr_cellcord_hammer.value,
-               vr_cellcord_superaxe.value,
-               vr_cellcord_lance.value,
+               vr_cellcord_laser.ofThisSeat(),
+               vr_cellcord_hammer.ofThisSeat(),
+               vr_cellcord_superaxe.ofThisSeat(),
+               vr_cellcord_lance.ofThisSeat(),
                view::ammoPouchCells());
     for (const Hand h : bothHands)
     {

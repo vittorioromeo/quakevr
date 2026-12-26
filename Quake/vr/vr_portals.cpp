@@ -3,6 +3,7 @@
 #include "vr_trace_hosted.hpp"
 #include "vr_seat_observations.hpp"
 #include "vr_portals.hpp"
+#include "vr_edictindex.hpp"
 #include <stdio.h>
 #include "q_types.h"
 #include "cvars/vr_cvars_misc_c.hpp"
@@ -247,23 +248,69 @@ void pairExits()
     }
 }
 
+namespace
+{
+struct Destination
+{
+    int    num{};
+    int    target{};
+    int    count{};
+    double missedAt{-1.0};
+};
+struct Destinations
+{
+    za::Vector<Destination> byTrigger;
+    auto                    members()
+    {
+        return mem::list(byTrigger);
+    }
+};
+mem::Cache<Destinations> exits{"teleport destinations", mem::MapChange}; // seat-shared: server VM
+} // namespace
+
 // The map's gates: each trigger_teleport's teleport faces, by plane, and its destination (the server's entities).
 // Where a trigger_teleport leads: its info_teleport_destination, the way it faces an arrival. Null: no target, or none there.
-[[nodiscard]] const edict_t* destinationOf(const edict_t* trigger, float& yaw)
+[[nodiscard]] const edict_t* destinationOf(int triggerNum, float& yaw)
 {
-    const char* const target = PR_GetString(trigger->v.target);
-    for (int j = 1; target[0] && j < qcvm->num_edicts; j++)
+    const edict_t* trigger = EDICT_NUM(triggerNum);
+    // A hit caches only the edict number. Moving exits need their current transform,
+    // and a freed or retargeted destination must be looked up again.
+    const char* target = PR_GetString(trigger->v.target);
+    if (!target[0])
+        return nullptr;
+    const auto index = static_cast<za::SizeT>(triggerNum);
+    if (index >= exits.byTrigger.size())
+        exits.byTrigger.resize(index + 1);
+    Destination& entry = exits.byTrigger[index];
+    int&         num   = entry.num;
+    // Multiple aim samples can share a miss. Retry next tick, and immediately
+    // when the trigger changes target or the VM grows its edict range.
+    const auto& vm    = *qcvm;
+    const int   count = vm.num_edicts;
+    if (!num && entry.missedAt == vm.time && entry.target == trigger->v.target && entry.count == count)
+        return nullptr;
+
+    const auto matches = [target](int i)
     {
-        edict_t* const t = EDICT_NUM(j);
-        if (!t->free && !ZA_STRCMP(PR_GetString(t->v.targetname), target))
+        const edict_t* t = EDICT_NUM(i);
+        return !t->free && !ZA_STRCMP(PR_GetString(t->v.targetname), target);
+    };
+    if (!num || num >= count || !matches(num))
+    {
+        num = 1;
+        while (num < count && !matches(num))
+            ++num;
+        if (num == count)
         {
-            const int           field  = ED_FindFieldOffset("mangle");
-            const eval_t* const mangle = field >= 0 ? GetEdictFieldValue(t, field) : nullptr;
-            yaw                        = mangle ? mangle->vector[1] : t->v.angles[1];
-            return t;
+            entry = {0, trigger->v.target, count, vm.time};
+            return nullptr;
         }
     }
-    return nullptr;
+    edict_t*      t      = EDICT_NUM(num);
+    const int     field  = ED_FindFieldOffset("mangle");
+    const eval_t* mangle = field >= 0 ? GetEdictFieldValue(t, field) : nullptr;
+    yaw                  = mangle ? mangle->vector[1] : t->v.angles[1];
+    return t;
 }
 
 void build()
@@ -280,15 +327,11 @@ void build()
         return;
     }
     progs::ServerVm serverVm;
-    for (int i = 1; i < qcvm->num_edicts; i++)
+    for (int i = 0; (i = edictindex::nextClassname(i, "trigger_teleport")) != 0;)
     {
-        edict_t* e = EDICT_NUM(i);
-        if (e->free || ZA_STRCMP(PR_GetString(e->v.classname), "trigger_teleport") != 0)
-        {
-            continue;
-        }
+        edict_t*             e       = EDICT_NUM(i);
         float                destYaw = 0.f;
-        const edict_t* const d       = destinationOf(e, destYaw);
+        const edict_t* const d       = destinationOf(i, destYaw);
         // A destination that moves (end's misc_teleporttrain, the spiked ball one rides into Shub-Niggurath to telefrag
         // her) is no gate: its point is the train's at build time (the map's load, or a save's), so the walk carried
         // the player there and the view showed it, and a ball inside Shub left no room to walk out. Quake's teleport
@@ -425,20 +468,26 @@ void plainTeleporters(za::Vector<teleport::PlainTeleporter>& out)
     {
         build();
     }
-    progs::forEachEdict(1,
-                        [&](edict_t* e)
+    // build() appends each trigger's sides together in edict order. Walk both
+    // lists once, even on maps with several faces per gate.
+    const auto& sides = gateWorld.sides;
+    za::SizeT   side  = 0;
+    for (int i = 0; (i = edictindex::nextClassname(i, "trigger_teleport")) != 0;)
     {
-        if (ZA_STRCMP(PR_GetString(e->v.classname), "trigger_teleport") != 0 || !triggerActive(e) ||
-            (walks && engineCarries(NUM_FOR_EDICT(e))))
+        if (walks)
         {
-            return;
+            while (side < sides.size() && sides[side].trigger < i)
+                ++side;
+            if (side < sides.size() && sides[side].trigger == i)
+                continue;
         }
+        const edict_t* e = EDICT_NUM(i);
+        if (!triggerActive(e))
+            continue;
         float yaw = 0.f;
-        if (const edict_t* const d = destinationOf(e, yaw))
-        {
+        if (const edict_t* d = destinationOf(i, yaw))
             out.pushBack({vec(e->v.absmin), vec(e->v.absmax), vec(d->v.origin), yaw});
-        }
-    });
+    }
 }
 // One VM scope per root view, independent of model count and recursive draws.
 void refreshModelGates()

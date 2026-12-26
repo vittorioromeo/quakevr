@@ -888,29 +888,62 @@ void grab(edict_t* player, const glm::vec3& at, edict_t* holdEnt)
 
 namespace
 {
+// What the face at `at` (world units, facing `normal`) of brush entity `wallEnt` (nullptr: the world) sounds of; its texture.
+GrabKind faceKind(const glm::vec3& at, const glm::vec3& normal, edict_t* wallEnt, const char*& texture)
+{
+    // The texture there: into the wall's face from just off it (grab's walk, along the facing).
+    const int         index = wallEnt ? static_cast<int>(wallEnt->v.modelindex) : 1;
+    const qmodel_t*   m     = index > 0 && index < MAX_MODELS ? sv.models[index] : nullptr;
+    const glm::vec3   local = wallEnt ? at - geom::vec(wallEnt->v.origin) : at;
+    const msurface_t* s     = surfaceOnSegment(m, local + normal * 4.f, local - normal * 12.f);
+    texture                 = s && s->texinfo && s->texinfo->texnum >= 0 && s->texinfo->texnum < m->numtextures &&
+                                      m->textures[s->texinfo->texnum]
+                                  ? m->textures[s->texinfo->texnum]->name
+                                  : "";
+    // (kicksound: its destruction mark first, materialOfTexture: a wooden door's picture is named as a metal one's.)
+    const Material madeOf = materialOfTexture(texture);
+    return madeOf == Material::Wood ? GrabKind::Wood : madeOf == Material::Metal ? GrabKind::Metal : GrabKind::Stone;
+}
+
+[[nodiscard]] const char* grabKindName(GrabKind kind)
+{
+    return kind == GrabKind::Wood ? "wood" : kind == GrabKind::Metal ? "metal" : "stone";
+}
+
+// Whether a blow `volume` loud is heard at all: vr_physsound times it.
+[[nodiscard]] bool blowHeard(float& volume)
+{
+    volume *= master();
+    return volume > 0.f && sv.active;
+}
+
+// (vr_debug_physsound) The blow `how` (what was done to what) made `played` sounds.
+void sayBlow(edict_t* player, const char* how, const char* texture, edict_t* wallEnt, const char* name, float volume, int played)
+{
+    if (debug())
+    {
+        Con_Printf("physsound: %.2f %d %s %s (%s): %s, volume %.2f, %d sounds\n",
+                   qcvm->time,
+                   player ? NUM_FOR_EDICT(player) : 0,
+                   how,
+                   texture[0] ? texture : "?",
+                   wallEnt ? PR_GetString(wallEnt->v.classname) : "the world",
+                   name,
+                   volume,
+                   played);
+    }
+}
+
 // A foot meeting the world or a brush entity at `at`: a wall jump's or a kick's (`wall`: wallKick) or a stomp's on the floor.
 const char* footKnock(edict_t* player, const glm::vec3& at, const glm::vec3& normal, edict_t* wallEnt, float volume, int& played, bool wall)
 {
     played = 0;
-    volume *= master();
-    if (volume <= 0.f || !sv.active)
+    if (!blowHeard(volume))
     {
         return "";
     }
-    // The texture under the foot: into the wall's face from just off it (grab's walk, along the facing).
-    const int         index   = wallEnt ? static_cast<int>(wallEnt->v.modelindex) : 1;
-    const qmodel_t*   m       = index > 0 && index < MAX_MODELS ? sv.models[index] : nullptr;
-    const glm::vec3   local   = wallEnt ? at - geom::vec(wallEnt->v.origin) : at;
-    const msurface_t* s       = surfaceOnSegment(m, local + normal * 4.f, local - normal * 12.f);
-    const char*       texture = s && s->texinfo && s->texinfo->texnum >= 0 && s->texinfo->texnum < m->numtextures &&
-                                        m->textures[s->texinfo->texnum]
-                                    ? m->textures[s->texinfo->texnum]->name
-                                    : "";
-    // (kicksound: its destruction mark first, materialOfTexture: a wooden door's picture is named as a metal one's.)
-    const Material madeOf = materialOfTexture(texture);
-    const GrabKind kind   = madeOf == Material::Wood    ? GrabKind::Wood
-                            : madeOf == Material::Metal ? GrabKind::Metal
-                                                        : GrabKind::Stone;
+    const char*    texture = "";
+    const GrabKind kind    = faceKind(at, normal, wallEnt, texture);
     if (wall)
     {
         // (impacts) A wall jump's or a kick's: the sole's short dull impact on a hard wall; on wood or metal its knock,
@@ -941,19 +974,8 @@ const char* footKnock(edict_t* player, const glm::vec3& at, const glm::vec3& nor
                           : 0;
         }
     }
-    const char* name = kind == GrabKind::Wood ? "wood" : kind == GrabKind::Metal ? "metal" : "stone";
-    if (debug())
-    {
-        Con_Printf("physsound: %.2f %d %s %s (%s): %s, volume %.2f, %d sounds\n",
-                   qcvm->time,
-                   player ? NUM_FOR_EDICT(player) : 0,
-                   wall ? "kicks a wall of" : "stomps on a floor of",
-                   texture[0] ? texture : "?",
-                   wallEnt ? PR_GetString(wallEnt->v.classname) : "the world",
-                   name,
-                   volume,
-                   played);
-    }
+    const char* name = grabKindName(kind);
+    sayBlow(player, wall ? "kicks a wall of" : "stomps on a floor of", texture, wallEnt, name, volume, played);
     return name;
 }
 } // namespace
@@ -961,6 +983,31 @@ const char* footKnock(edict_t* player, const glm::vec3& at, const glm::vec3& nor
 const char* wallKick(edict_t* player, const glm::vec3& at, const glm::vec3& normal, edict_t* wallEnt, float volume, int& played)
 {
     return footKnock(player, at, normal, wallEnt, volume, played, true);
+}
+
+const char* wallBlow(edict_t* player, const glm::vec3& at, const glm::vec3& normal, edict_t* wallEnt, bool gun, float volume, int& played)
+{
+    played = 0;
+    if (!blowHeard(volume))
+    {
+        return "";
+    }
+    const char*    texture = "";
+    const GrabKind kind    = faceKind(at, normal, wallEnt, texture);
+    // The impact lighter and higher than a sole's; the knock (light, or a gun's medium) of what is struck. A gun on
+    // stone: its own metal's light one.
+    constexpr float impactPitch = 1.12f;
+    const int       material    = static_cast<int>(kind == GrabKind::Wood ? Material::Wood : Material::Metal);
+    const int       weight      = gun && kind != GrabKind::Stone ? 1 : 0;
+    played += emit(0, 0, pick(wallKickSet, state.wallKicks), volume, 1.f, at, jitterPitch() * impactPitch) ? 1 : 0;
+    if (gun || kind != GrabKind::Stone)
+    {
+        const int knock = pick(impactSets[material][weight], state.impacts[material][weight]);
+        played += emit(0, 0, knock, volume * 0.6f, 1.f, at, jitterPitch()) ? 1 : 0;
+    }
+    const char* name = grabKindName(kind);
+    sayBlow(player, gun ? "bashes a wall of" : "punches a wall of", texture, wallEnt, name, volume, played);
+    return name;
 }
 
 const char* wallKickOff(edict_t* player, const glm::vec3& at, edict_t* target, float volume, int& played)

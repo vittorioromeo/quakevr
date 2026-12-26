@@ -2353,11 +2353,12 @@ void serverFrame()
                 }
                 t.prevOrigin = t.prevOrigin + (t.origin - t.prevOrigin) * mb;
                 t.prevAngles = t.prevAngles + da * mb;
-                t.origin     = origin;
-                t.angles     = angles;
-                t.moveStart  = now;
-                t.moveDur    = VR_StepMovesEveryFrame(ent) ? za::clamp(static_cast<float>(host_frametime), 0.001f, 0.1f)
-                                                           : lerpTime;
+                t.prevAngles -= 360.f * glm::floor((t.prevAngles + 180.f) / 360.f); // (no winding up: R_MoveLerpStart)
+                t.origin    = origin;
+                t.angles    = angles;
+                t.moveStart = now;
+                t.moveDur   = VR_StepMovesEveryFrame(ent) ? za::clamp(static_cast<float>(host_frametime), 0.001f, 0.1f)
+                                                          : lerpTime;
             }
         }
         t.step = static_cast<int>(ent->v.movetype) == MOVETYPE_STEP;

@@ -510,10 +510,9 @@ void VR_PP_Precache ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PP_Precache);
-	bool t0;
-	// if(cvar_hget(cvarh_vr_player_plates))
-	t0 = bi::hostpref (G->cvarh_vr_player_plates) != 0.0f;
-	if (t0)
+	// Any joining player may opt into plates, even when the host does not.
+	// Only non-deathmatch games shed debris.
+	if (!G->deathmatch || bi::hostpref (G->cvarh_vr_player_plates))
 	{
 		// VR_AgArmor_PrecacheOf("progs/vrbody.mdl");
 		qc::VR_AgArmor_PrecacheOf (qstr::progs_vrbody_mdl);

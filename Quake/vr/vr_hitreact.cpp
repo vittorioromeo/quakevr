@@ -542,7 +542,7 @@ void resolveTilt(Kick& k, const entity_t* e)
 namespace hitreact_detail
 {
 
-// a ∘ b: b first
+// a âˆ˜ b: b first
 rigpose::Rigid composeRigid(const rigpose::Rigid& a, const rigpose::Rigid& b)
 {
     rigpose::Rigid r;
@@ -1788,6 +1788,7 @@ void seatTest_f()
     Con_Printf("agarms_seat_test: waiting for seat 2 and %d armed humanoids drawn in both seats\n", seatTestMinArmed);
 }
 
+#ifndef QVR_NO_TESTS
 // vr_agarms_pool_check [frames]: for so many frames each armed humanoid's bones as the pool laid them made again here,
 // alone, from the same state in the same instant, and compared byte for byte (its feet's record too).
 struct PoolCheck
@@ -1844,6 +1845,8 @@ void poolCheckAfter()
     }
 }
 
+#endif
+
 // The queued arms' solves on the pool, each humanoid's bones laid on its authored rig right after its own.
 void solveAndPose()
 {
@@ -1867,10 +1870,12 @@ void solveAndPose()
             byTicket[w.ticket] = i;
         }
     }
+#ifndef QVR_NO_TESTS
     if (poolCheck.frames > 0)
     {
         poolCheckBefore();
     }
+#endif
     agarms::batchRun(otherN,
                      [&](int ticket, const agarms::Placed* solved)
     {
@@ -1881,10 +1886,12 @@ void solveAndPose()
             rig2::armedPose(w.drawn, *w.rig, w.posed, w.kicked ? w.kick : nullptr, solved ? *solved : w.placed);
         }
     });
+#ifndef QVR_NO_TESTS
     if (poolCheck.frames > 0)
     {
         poolCheckAfter();
     }
+#endif
 }
 
 void relinkArms()
@@ -3232,7 +3239,9 @@ void registerCommands()
     Cmd_AddCommand("vr_agholds_pose", holdPose_f);
     Cmd_AddCommand("vr_adgrip_test", adGripTest_f);
     Cmd_AddCommand("vr_agarms_seat_test", seatTest_f);
+#ifndef QVR_NO_TESTS
     Cmd_AddCommand("vr_agarms_pool_check", poolCheck_f);
+#endif
     aggrip::registerCommands();
     agoffgrip::registerCommands();
     agarms::registerCommands();

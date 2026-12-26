@@ -44,6 +44,7 @@ enum Flag : unsigned char
 {
     kFlagNone    = 0,
     kFlagMonster = 1u << 0, // classname starts with "monster_"
+    kFlagOgre    = 1u << 1, // ... with "monster_ogre" or "monster_hogre" (AD's)
 };
 
 inline void refresh(const edict_t* e)
@@ -74,6 +75,8 @@ inline void refresh(const edict_t* e)
             if (!ZA_STRNCMP(s, "monster_", 8))
             {
                 flags |= kFlagMonster;
+                if (!ZA_STRNCMP(s + 8, "ogre", 4) || !ZA_STRNCMP(s + 8, "hogre", 5))
+                    flags |= kFlagOgre;
                 if (!ZA_STRCMP(s + 8, "army"))
                     k = Kind::MonsterArmy;
                 else if (!ZA_STRCMP(s + 8, "zombie"))
@@ -157,6 +160,16 @@ inline void refresh(const edict_t* e)
     }
     refresh(e);
     return (e->vr_cls_flags & kFlagMonster) != 0;
+}
+
+[[nodiscard]] inline bool isOgre(const edict_t* e)
+{
+    if (!e)
+    {
+        return false;
+    }
+    refresh(e);
+    return (e->vr_cls_flags & kFlagOgre) != 0;
 }
 
 } // namespace qvr::entclass

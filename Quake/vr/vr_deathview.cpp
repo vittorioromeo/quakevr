@@ -119,7 +119,7 @@ void withMine(Fn&& fn)
 
 [[nodiscard]] int mode()
 {
-    return static_cast<int>(vr_death_view.value);
+    return static_cast<int>(vr_death_view.ofThisSeat());
 }
 
 // Vomit Mode: on, and a body to be in (vr_death_view 0 leaves none). Playing on the desktop screen with the view in the

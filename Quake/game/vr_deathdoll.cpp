@@ -213,7 +213,7 @@ float VR_DeathDoll_Make (Ent p)
 	int b;
 	glm::vec3 v0, v1;
 	// if(cvar_hget(cvarh_vr_death_view) < 1 || p.health < -40)
-	if (qbi::cvar_hget (G->cvarh_vr_death_view) < 1.0f || E (p)->health < -40.0f)
+	if (bi::clientpref (p, G->cvarh_vr_death_view) < 1.0f || E (p)->health < -40.0f)
 	{
 		// return FALSE;
 		return 0.0f;

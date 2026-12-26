@@ -1,3 +1,4 @@
+#include "vr_game_values.hpp"
 #include "vr_pose_hosts.hpp"
 // vr_flatkick.cpp -- flatscreen play's front kick (vr_flatkick.hpp; flatkick, his words 2026-12-01; FLATPLAY.md, "The
 // front kick"). The drawn kick (the leg, the hands, the trunk, the view) on the kick's own clock, the game told as the
@@ -632,12 +633,13 @@ namespace
 // The game told of the kick (its VR_FlatKick, a stomp's VR_FlatStomp: weapons.cpp's impulses), `t` into it.
 void sendBlow(Kick& k, float t)
 {
-    k.sent           = true;
-    k.foot.sentFrame = host_framecount; // (stomp2: the contact's frame, stompFoot())
-    Cbuf_InsertText(k.stomp ? "impulse 114\n" : "impulse 19\n");
+    k.sent            = true;
+    k.foot.sentFrame  = host_framecount; // (stomp2: the contact's frame, stompFoot())
+    const int impulse = static_cast<int>(k.stomp ? qvr::StrikeImpulse::stomp : qvr::StrikeImpulse::kick);
+    Cbuf_InsertText(va("impulse %d\n", impulse));
     if (vr_flatplay_debug.value)
     {
-        Con_Printf("flatkick: the game told (impulse %d) at %.3f s\n", k.stomp ? 114 : 19, t);
+        Con_Printf("flatkick: the game told (impulse %d) at %.3f s\n", impulse, t);
     }
 }
 
@@ -764,7 +766,7 @@ void press(const char* from)
 {
     Kick& k = st();
     const bool vr = vrActive(); // (vrkick: the headset's kick, vr_kick or vr_stick_up: the same kick, its body and blow)
-    if (vr_flat_kick.value == 0.f || !(flatplay::active() || vr))
+    if (vr_flat_kick.ofThisSeat() == 0.f || !(flatplay::active() || vr))
     {
         return;
     }
@@ -881,7 +883,8 @@ void frame(bool on)
         if (hit)
         {
             // CL_SendMove takes the pending impulse and its pose together.
-            const float cooldown = hit == 113 ? vr_flat_legsweep_cooldown.value : vr_flat_kick_cooldown.value;
+            const float cooldown = hit == static_cast<int>(qvr::StrikeImpulse::sweep) ? vr_flat_legsweep_cooldown.value
+                                                                                      : vr_flat_kick_cooldown.value;
             k.ready              = vr_gametime + za::clamp(cooldown, 0.35f, 5.f);
         }
     }

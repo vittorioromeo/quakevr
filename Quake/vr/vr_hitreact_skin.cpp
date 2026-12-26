@@ -1016,7 +1016,7 @@ bool relinkSkinnedDrawBegin(SkinWork& w)
         return false;
     }
     const ArmedRig* row    = armedRigOf(w.rig->model);
-    const float     stands = row && viewDistance(w.e) < vr_agrunt_feet_far.value
+    const float     stands = row && seat::nearView(drawnOrigin(w.e, nullptr), vr_agrunt_feet_far.value)
                                  ? agfeet::standing(static_cast<int>(row - armedRigs), w.pose1, w.pose2, w.blend)
                                  : 0.f;
     return rig2::armedBegin(w.drawn, w.e, *w.rig, w.layerArms, stands);

@@ -3173,6 +3173,10 @@ void driveActive(Slot& s, float dt)
     {
         c.secondGrip = ragdollSecondGrip(r, c.gunPart, c.secondGripAt);
     }
+    if (r.active.on && r.active.aim.on)
+    {
+        c.gunHand = ragdollGunBox(r, c.gunMid, c.gunHalf, c.gunTurn);
+    }
     if (const ragtest::Force* f = ragtest::forced(r.num); f && f->grab)
     {
         c.grabSure = true; // (a test's: its chance made sure)

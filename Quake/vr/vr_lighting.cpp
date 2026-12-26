@@ -3090,7 +3090,7 @@ extern "C" void VR_AliasShadowClip(void)
     const GLuint    program = GL_CurrentProgram();
     ShadowClipSent& sent    = shadowClipSent[program % countof(shadowClipSent)];
     if (program && sent.program == program && sent.serial == gl_frameres_serial + 1u && sent.plane == aliasShadowClip &&
-        !(static_cast<int>(r_perf_off.value) & 32))
+        !(r_perf_mask & 32))
     {
         return;
     }
