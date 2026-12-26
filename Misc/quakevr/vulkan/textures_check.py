@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""textures_check.py <tree> [maps|dumps|settings|palette|memory ...] [--ref vkref] [--args "-vkmobile"] [--maps e1m1,e1m3,start]: piece C3's check.
+"""textures_check.py <tree> [maps|dumps|settings|grow|samplers|palette|inplace|seats|memory|load ...] [--ref vkref] [--args=-vkmobile] [--maps e1m1,e1m3,start]
+
+Piece C3's check.
 
 The textures of the Vulkan port against the reference tree's (OpenGL), as bytes; none of it needs a picture:
   maps      each map by itself in a game of its own: `imagehash` line by line; then all of them in one game: every level of every 2D
@@ -7,17 +9,23 @@ The textures of the Vulkan port against the reference tree's (OpenGL), as bytes;
   dumps     vr_dump of over twenty textures of every kind, each level, and two sky cubes (their levels are made on the GPU)
   settings  the same after settings that load textures again, in play (gl_fullbrights, vr_alpha_coverage, the sights' and the player's colour) and
             before the map (gl_picmip, gl_max_size)
+  grow      the lightmaps made taller twice (vr_brush_grow): the reference's; until D2 has landed without the slots' boxes that it writes
+  samplers  vr_tex_sampler_test; gl_texturemode's six, anisotropy, LOD bias and r_softemu's override arrive in the core (vr_vk_samplers); ours alone
   palette   r_softemu's tables: the nearest colour of 128 x 128 x 128 with each metric, the palette under gamma and contrast
-  memory    rounds over five maps: the same memory at the same map (vr_vk_memory); ours alone
+  inplace   two map textures' looks baked into the images they have (vr_textweak) = the same looks in a fresh load; ours alone
+  seats     two seats' sighted skins: uploaded once a colour, then swapped (vr_seat_opts_test's lines about them); ours alone
+  memory    rounds over five maps: no more memory at the same map each time (vr_vk_memory); ours alone
+  load      only when it is named, and for a quiet PC: the times of e1m1's textures, six pairs in turns
 What other pieces write into textures of the manager's (OTHERS) is named, and doesn't count until they have landed (--strict: it does).
-The games run in lanes 11 to 13, at most two at once; logs and dumps in <tree>/scratch/textures. Never vr_textweak here: it writes into the
-tree's own quakevr/data, the reference's too.
+The games run in lanes 11 to 13, at most two at once; logs and dumps in <tree>/scratch/textures. vr_textweak writes into the tree's own
+quakevr/data: here into the test file that git ignores, and never in the reference's tree.
 """
 import argparse
 import collections
 import math
 import os
 import re
+import statistics
 import struct
 import subprocess
 import sys
@@ -27,7 +35,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 import qvrtest  # noqa: E402
 
-OTHERS = {"menu emblem": "C4: gfx::updatePicture", "lightmap": "D2: r_brush_runtime.c's writes", "luxmap": "D2: r_brush_runtime.c's writes"}
+# (name: who writes it; the maps where that shows, None: all)
+OTHERS = {"menu emblem": ("C4: gfx::updatePicture", None), "lightmap": ("D2: r_brush_runtime.c's writes", ("e1m1", "start")),
+          "luxmap": ("D2: r_brush_runtime.c's writes", ("e1m1", "start"))}
 DUMPS = ["vr_bigfont", "vr_fontstyle_gadget", "progs/dog.mdl#limb8:frame0", "progs/hand.mdl:frame0", "progs/v_rock2.mdl:frame0",
          "progs/vrhknight.mdl:frame0_vrnorm", "progs/vr_crate2.mdl_0", "progs/vr_mag_nail.mdl_0_norm_vrnorm", "maps/e1m1.bsp:+2slip",
          "maps/e1m1.bsp:crate0_side_vrnorm", "maps/e1m1.bsp:tech04_2", "vrext/comp1_4_spec", "maps/e1m1.bsp:*water0",
@@ -49,14 +59,18 @@ class Games:
         for tree in (a.tree, a.ref):
             subprocess.run([sys.executable, HERE + "/lane_links.py", tree, "11-13"], check=False, capture_output=True)
 
-    def one(self, tree, lane, lines, got):
+    def one(self, tree, lane, lines, got, args="", until=""):
         game = "%s/bases/%s/qbase.lane%d" % (qvrtest.KIT, tree, lane)
         os.makedirs(game + "/quakevr", exist_ok=True)
         with open(game + "/quakevr/textures_check.cfg", "w", encoding="utf-8") as f:
             f.write(waits("\n".join(x.replace("%TREE%", tree) for x in lines)) + "\necho ==END\n")
         cmd = [qvrtest.find_bash(), qvrtest.KIT + "/run.sh", tree, "-Draw", "-Script", "exec textures_check.cfg;wait5;toggleconsole;quit", "-Timeout", "400"]
-        if self.a.args and tree == self.a.tree:
-            cmd += ["-ExtraArgs", self.a.args]
+        args = (args + " " + self.a.args if tree == self.a.tree else args).strip()
+        if args:
+            cmd += ["-ExtraArgs", args]
+        if until: # (a test that ends by its own line: the game stays until then)
+            cmd[cmd.index("-Script") + 1] = "exec textures_check.cfg"
+            cmd += ["-QuitOn", until]
         subprocess.run(cmd, env=dict(os.environ, SLOTS="6", QVR_LANE=str(lane)), capture_output=True, check=False)
         with open(game + "/qconsole.log", encoding="utf-8", errors="replace") as f:
             got[tree] = f.read()
@@ -72,14 +86,21 @@ class Games:
             x.join()
         ok = all("==END" in x for x in got.values()) and len(got) == 2
         t.check(ok, "both games ran to their end")
+        t.check("TexMgr_ReadLevel: FAIL" not in got[self.a.tree], "every texture was read back")
         return got[self.a.tree], got[self.a.ref]
 
+    def alone(self, lines, args=""):
+        got = {}
+        self.one(self.a.tree, 13, lines, got, args)
+        t.check("==END" in got[self.a.tree], "the game ran to its end")
+        return got[self.a.tree]
+
     def differ(self, names, what):
-        """The names that differ, without those of other pieces that haven't landed."""
-        others = sorted({n for n in names if n in OTHERS})
-        mine = sorted({n for n in names if n not in OTHERS or self.a.strict})
+        """The names that differ on map `what`, without those of other pieces that haven't landed."""
+        others = sorted({n for n in names if n in OTHERS and (not OTHERS[n][1] or what in OTHERS[n][1])})
+        mine = sorted({n for n in names if n not in others or self.a.strict})
         if others:
-            print("  %s: written by other pieces, not counted%s: %s" % (what, " (--strict: counted)" if self.a.strict else "", ", ".join("%s (%s)" % (n, OTHERS[n]) for n in others)))
+            print("  %s: written by other pieces, not counted%s: %s" % (what, " (--strict: counted)" if self.a.strict else "", ", ".join("%s (%s)" % (n, OTHERS[n][0]) for n in others)))
         return mine
 
 
@@ -132,6 +153,81 @@ def settings_part(g):
     compare_levels(g, *g.both(11, ["map e1m1", "wait90", after, "echo ==MAP e1m1", "vr_tex_upload_check list",
                                    "gl_fullbrights 1;vr_sight_saturation 0.65;vr_alpha_coverage 1;wait5"]), "loaded again in play")
     compare_levels(g, *g.both(11, ["gl_picmip 1;gl_max_size 256", "map e1m1", "wait90", "echo ==MAP e1m1", "vr_tex_upload_check list"]), "gl_picmip 1, gl_max_size 256")
+
+
+def samplers_part(g):
+    # (each with another anisotropy and bias; the mode is the place in gl_texmgr.c's glmodes)
+    modes = ["GL_NEAREST", "GL_NEAREST_MIPMAP_NEAREST", "GL_NEAREST_MIPMAP_LINEAR", "GL_LINEAR", "GL_LINEAR_MIPMAP_NEAREST", "GL_LINEAR_MIPMAP_LINEAR"]
+    tiler = "-vkmobile" in g.a.args # (no bias there: OpenGL ES had none)
+    steps = [("gl_texturemode %s;gl_texture_anisotropy %d;gl_lodbias %g" % (m, 2 ** (k % 5), -0.25 * k), (k, 2 ** (k % 5), -0.25 * k)) for k, m in enumerate(modes)]
+    steps += [("r_softemu 2;gl_texture_anisotropy 4", (2, 8, -1.25)), ("r_softemu 0;gl_texture_anisotropy 16;gl_lodbias 0.5", (5, 16, 0.5))]
+    text = g.alone(["map e1m1", "wait30", "vr_tex_sampler_test", "vr_vk_samplers"] + [x for s, _ in steps for x in (s, "wait4", "vr_vk_samplers")] +
+                   ["gl_texturemode GL_NEAREST_MIPMAP_LINEAR;gl_texture_anisotropy 16;gl_lodbias auto;wait4", "vr_vk_samplers"])
+    m = re.search(r"vr_tex_sampler_test: (\d+) passed, (\d+) failed", text)
+    t.check(m is not None and int(m.group(1)) > 800 and m.group(2) == "0", m.group(0) if m else "vr_tex_sampler_test: no verdict")
+    got = [(int(a), float(b), float(c)) for a, b, c in re.findall(r"vr_vk_samplers: filter mode (\d), anisotropy (\S+), LOD bias (\S+),", text)]
+    want = [(a, float(b), 0.0 if tiler else c) for _, (a, b, c) in steps]
+    t.check(got[1:-1] == want, "the settings in the core, %d of them%s" % (len(want), "" if got[1:-1] == want else ": %s, not %s" % (got[1:-1], want)))
+    t.check(len(got) == len(want) + 2 and got[0] == got[-1], "and back again: filter mode, anisotropy, bias %s" % (got[-1:] or "missing"))
+
+
+def grow_part(g):
+    names = {"lightmap": 0xff808080, "luxmap": 0xffff8080} # (what the game puts into a slot's box first)
+    lines = ["map e1m1", "wait90"] + [dump(g, "image", n, n) for n in names]
+    lines += ["vr_brush_grow", "wait10", "vr_brush_grow", "wait10"] + [dump(g, "image", n, n + "_grown") for n in names]
+    g.both(11, lines)
+    for n in names:
+        was, a, b = read(g, g.a.tree, n), read(g, g.a.tree, n + "_grown"), read(g, g.a.ref, n + "_grown")
+        # Until D2: the old rows as they were, and of the new ones only the boxes of slots taken after their row was made are missing.
+        kept = len(a) == len(b) > len(was) > 0 and a.startswith(was)
+        new = [(x, y) for x, y in zip(memoryview(a[len(was):]).cast("I"), memoryview(b[len(was):]).cast("I")) if x != y] if kept else []
+        kept = kept and all(x == 0 and y == names[n] for x, y in new)
+        t.check(a == b != b"" or (kept and not g.a.strict), "%s grown twice from %d to %d bytes: %s" % (n, len(was), len(a), "the reference's" if a == b else
+                "its old rows kept, its new ones the reference's but for %d texels of slots (D2)" % len(new) if kept else "neither the reference's nor its old rows and the uploaded ones"))
+
+
+def inplace_part(g):
+    looks = [("crate0_side", "brightness 0.5 relief 2"), ("tech04_2", "contrast 0.5 saturation 0.2")]
+    lists = ["wait60", "echo ==MAP %s", "vr_tex_upload_check list"]
+    text = g.alone(["vr_textweaks_file data/texture_tweaks_test.txt"] + ["vr_textweak %s reset" % n for n, _ in looks] +
+                   ["map e1m1", "wait90", "echo ==MAP asmade", "vr_tex_upload_check list"] + ["vr_textweak %s %s" % x for x in looks] + [x.replace("%s", "baked") for x in lists] +
+                   ["map start", "wait30", "map e1m1", "wait30"] + [x.replace("%s", "loaded") for x in lists] + ["vr_textweak %s reset" % n for n, _ in looks] + ["wait10", "vr_textweaks_file data/texture_tweaks.txt"])
+    maps = levels_of(text)
+    a, b, c = (maps.get(x, {}) for x in ("asmade", "baked", "loaded"))
+    changed = sorted(n for n in a if sorted(a[n]) != sorted(b.get(n, [])))
+    t.check(any("crate0_side" in n for n in changed) and any("tech04_2" in n for n in changed) and len(changed) < 20, "the looks changed their textures alone: %s" % changed[:12])
+    made = [int(x) for x in re.findall(r"(\d+) written again in place", text)]
+    t.check(len(made) > 1 and made[1] - made[0] >= 3, "written into the images they have: %s, then %s" % tuple((made + [None, None])[:2]))
+    bad = [n for n in changed if sorted(b[n]) != sorted(c.get(n, []))]
+    t.check(bool(changed) and not bad, "baked in place = loaded with the look%s" % ("; differ: %s" % bad[:12] if bad else ""))
+
+
+def seats_part(g):
+    got = {}
+    g.one(g.a.tree, 13, ["deathmatch 0; coop 1; maxplayers 4; vr_seat_opts_test 2", "map e1m1"], got, "-flatscreenmode -noudp", "seat_opts_test: [0-9]+ passed")
+    found = re.findall(r"seat_opts_test: (PASS|FAIL) (splitprof: .*)", got[g.a.tree])
+    t.check(len(found) == 2, "vr_seat_opts_test came to the sighted skins")
+    for verdict, what in found:
+        t.check(verdict == "PASS", what)
+
+
+def load_part(g):
+    rows = {"textures": r"^\s+textures processed and uploaded \(all\)\s+([\d.]+) ms", "their uploads": r"^\s+textures' uploads \(the .*calls\)\s+([\d.]+) ms",
+            "the whole load": r"^vr_startup_times: load 1: ([\d.]+) ms"}
+    got = {(tree, r): [] for tree in (g.a.tree, g.a.ref) for r in rows}
+    for n in range(7):
+        for tree in (g.a.tree, g.a.ref):
+            cmd = [qvrtest.find_bash(), qvrtest.KIT + "/run.sh", tree, "-Draw", "-Affinity", "65535", "-Timeout", "100", "-Script", "map e1m1;wait60;vr_startup_times;toggleconsole;quit"]
+            cmd += ["-ExtraArgs", g.a.args] if g.a.args and tree == g.a.tree else []
+            subprocess.run(cmd, env=dict(os.environ, SLOTS="6", QVR_LANE="11"), capture_output=True, check=False)
+            with open("%s/bases/%s/qbase.lane11/qconsole.log" % (qvrtest.KIT, tree), encoding="utf-8", errors="replace") as f:
+                text = f.read()
+            for r, x in rows.items():
+                if n: # (the first of each fills the disk's cache)
+                    got[tree, r].append(float((re.findall(x, text, re.M) or ["nan"])[-1]))
+    for r in rows:
+        a, b = (statistics.median(got[tree, r]) for tree in (g.a.tree, g.a.ref))
+        t.check(a <= b, "%s: %.0f ms, OpenGL %.0f (medians of six pairs)" % (r, a, b))
 
 
 def read(g, tree, k, level=0):
@@ -215,18 +311,27 @@ def palette_part(g):
 
 
 def memory_part(g):
-    maps, rounds = ["e1m1", "e1m2", "e1m3", "e1m4", "start"], 3
-    got = {}
-    g.one(g.a.tree, 13, [x for r in range(rounds) for m in maps for x in ("map " + m, "wait30", "echo ==MAP %s.%d" % (m, r), "vr_vk_memory")], got)
-    found = dict(re.findall(r"==MAP (\S+) *\n(?:.*\n)*?vr_vk_memory: (\d+ pieces, \d+ bytes in use)", got[g.a.tree]))
-    for m in maps: # (the first round fills the cache of models, which the game keeps)
-        a, b = found.get(m + ".1"), found.get(m + ".2")
-        t.check(a is not None and a == b, "memory at %s, five map changes later: %s, then %s" % (m, a, b))
+    maps, rounds = ["e1m1", "e1m2", "e1m3", "e1m4", "start"], 4
+    text = g.alone([x for r in range(rounds) for m in maps for x in ("map " + m, "wait30", "echo ==MAP %s.%d" % (m, r), "vr_vk_memory list")])
+    at = {}
+    for part in re.split(r"^==MAP ", text, flags=re.M)[1:]:
+        m = re.search(r"^vr_vk_memory: (\d+) pieces, (\d+) bytes in use", part, re.M)
+        if m:
+            at[part.split()[0]] = (int(m.group(1)), int(m.group(2)), collections.Counter(re.findall(r"^  (.*: \d+ bytes)", part, re.M)))
+    for m in maps:
+        # The first round fills the cache of models, which the game keeps. A thing that comes and goes (one that the game makes at its first use) is no leak: what grows every time is.
+        r = [at.get("%s.%d" % (m, k)) for k in range(1, rounds)]
+        whole = all(r)
+        leak = not whole or any(r[0][k] < r[1][k] < r[2][k] for k in (0, 1)) or max(x[0] for x in r) - min(x[0] for x in r) > 2
+        more = (r[2][2] - r[0][2]) + (r[0][2] - r[2][2]) if whole else {}
+        t.check(not leak, "memory at %s, each five map changes later: %s%s" % (
+            m, "; ".join("%d pieces, %d bytes" % x[:2] for x in r if x), "; came or went: %s" % dict(more.most_common(6)) if more else ""))
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parts = {"maps": maps_part, "dumps": dumps_part, "settings": settings_part, "palette": palette_part, "memory": memory_part}
+    parts = {"maps": maps_part, "dumps": dumps_part, "settings": settings_part, "grow": grow_part, "samplers": samplers_part, "palette": palette_part,
+             "inplace": inplace_part, "seats": seats_part, "memory": memory_part, "load": load_part}
     p.add_argument("tree")
     p.add_argument("parts", nargs="*", default=[])
     p.add_argument("--ref", default="vkref")
@@ -238,7 +343,7 @@ def main():
     if unknown:
         p.error("no such part: %s" % ", ".join(unknown))
     g = Games(a)
-    for x in a.parts or parts:
+    for x in a.parts or [x for x in parts if x != "load"]:
         parts[x](g)
     return t.verdict()
 

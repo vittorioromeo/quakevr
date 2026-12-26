@@ -4,7 +4,8 @@
 //   vr_dump buffer <name> 0 <file>         the whole buffer
 //   vr_dump list <file>                    all of them with their sizes and hashes
 //   vr_dump_test [<folder>]                planted ones, dumped and compared
-//   vr_vk_memory                           the memory in use after vk_trim: the same at the same map, or something leaks
+//   vr_vk_memory [list]                    the memory in use after vk_trim: the same at the same map, or something leaks; each image and buffer
+//   vr_vk_samplers                         what the settings' samplers mean now: qvk_sampler_settings as applied
 // A '_' in a name stands for a blank too; "<name>:stencil"; "<name>#<n>" where several have the name.
 #include "../q_stdinc.h"
 #include "../sys.h"
@@ -409,6 +410,13 @@ static void DumpTest_f (void)
 		Con_Printf ("vr_dump_test: FAIL no device\n");
 }
 
+static void MemoryLine (void *ctx, const char *name, uint64_t bytes, uint32_t frame)
+{
+	(void) ctx;
+	(void) frame;
+	Con_Printf ("  %s: %llu bytes\n", name, (unsigned long long) bytes);
+}
+
 static void Memory_f (void)
 {
 	vk_memory_numbers n;
@@ -419,8 +427,18 @@ static void Memory_f (void)
 	}
 	vk_trim ();
 	n = vk_memory_count ();
+	if (Cmd_Argc () > 1 && !strcmp (Cmd_Argv (1), "list"))
+		qvk_memory_report (MemoryLine, NULL);
 	Con_Printf ("vr_vk_memory: %u pieces, %llu bytes in use, %u blocks of %llu bytes\n", n.pieces, (unsigned long long) n.usedbytes, n.blocks,
 				(unsigned long long) n.blockbytes);
+}
+
+static void Samplers_f (void)
+{
+	int	  mode;
+	float anisotropy, world, canvas;
+	vk_sampler_settings_now (&mode, &anisotropy, &world, &canvas);
+	Con_Printf ("vr_vk_samplers: filter mode %d, anisotropy %g, LOD bias %g, canvases' %g; %d samplers\n", mode, anisotropy, world, canvas, vk_samplers ());
 }
 
 void vk_dump_commands (void)
@@ -431,6 +449,7 @@ void vk_dump_commands (void)
 	Cmd_AddCommand ("vr_dump", Dump_f);
 	Cmd_AddCommand ("vr_dump_test", DumpTest_f);
 	Cmd_AddCommand ("vr_vk_memory", Memory_f);
+	Cmd_AddCommand ("vr_vk_samplers", Samplers_f);
 }
 
 #if VK_DEVELOPER

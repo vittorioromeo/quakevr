@@ -11,7 +11,7 @@ void TexMgr_ReloadAlphaTested (void)
 {
 	gltexture_t *glt;
 
-	in_reload_images = true; // no texture freed under the walk (see TexMgr_ReloadImages)
+	in_reload_images = true; // no texture freed under the walk
 	for (glt = active_gltextures; glt; glt = glt->next)
 		if (TexMgr_AlphaTested (glt))
 			TexMgr_ReloadImage (glt, -1, -1);
@@ -40,12 +40,14 @@ int TexMgr_FileTextureHashes (void (*fn) (void *ctx, const char *name, unsigned 
 		size = glt->width * glt->height * 4;
 		mark = Hunk_LowMark ();
 		texels = (byte *) Hunk_Alloc (size);
-		TexMgr_ReadLevel (glt, 0, 0, texels);
-		for (i = 0; i < size; i++)
-			hash = (hash ^ texels[i]) * 16777619u;
+		if (TexMgr_ReadLevel (glt, 0, 0, texels))
+		{
+			for (i = 0; i < size; i++)
+				hash = (hash ^ texels[i]) * 16777619u;
+			fn (ctx, glt->name, hash);
+			n++;
+		}
 		Hunk_FreeToLowMark (mark);
-		fn (ctx, glt->name, hash);
-		n++;
 	}
 	return n;
 }
