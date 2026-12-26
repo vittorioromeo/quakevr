@@ -2,6 +2,7 @@
 // The command, the names and the bytes are the reference tree's (docs/vr-port/vulkan/DUMP_NAMES.md): the files compare byte for byte.
 //   vr_dump image <name> <level> <file>    a level: GL's rows, no gaps, its layers, slices or faces one after the other
 //   vr_dump buffer <name> 0 <file>         the whole buffer
+//   vr_dump memory                         what they all take on the GPU, idle
 //   vr_dump list <file>                    all of them with their sizes and hashes
 //   vr_dump_test [<folder>]                planted ones, dumped and compared
 //   vr_vk_memory [list]                    the memory in use after vk_trim: the same at the same map, or something leaks; each image and buffer
@@ -251,8 +252,15 @@ static void Dump_f (void)
 		Con_Printf ("vr_dump: FAIL no device\n");
 	else if (Cmd_Argc () == 3 && !strcmp (what, "list"))
 		WriteList (Cmd_Argv (2));
+	else if (Cmd_Argc () == 2 && !strcmp (what, "memory"))
+	{
+		vk_memory_numbers n;
+		vk_trim ();
+		n = vk_memory_count ();
+		Con_Printf ("vr_dump: memory: %u pieces, %u KB\n", n.pieces, (unsigned) (n.usedbytes >> 10));
+	}
 	else if (Cmd_Argc () != 5 || (!image && strcmp (what, "buffer")))
-		Con_Printf ("vr_dump image|buffer <name> <level> <file> | vr_dump list <file>\n");
+		Con_Printf ("vr_dump image|buffer <name> <level> <file> | vr_dump list <file> | vr_dump memory\n");
 	else
 		Dump (image, Cmd_Argv (2), Q_atoi (Cmd_Argv (3)), Cmd_Argv (4));
 }

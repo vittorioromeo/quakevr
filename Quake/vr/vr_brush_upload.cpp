@@ -478,8 +478,14 @@ void writeSlots(bool all, bool settle)
         e.dirty = false;
         upload(e.slot, &e);
     };
+    R_LightPagesHold();
     forEachLive([&](Entry& e) { pass(true, e); });
     forEachLive([&](Entry& e) { pass(false, e); });
+    {
+        QVR_CARVE_PERF(Upload);
+        QVR_CARVE_PERF(Lightmap);
+        R_LightPagesRelease();
+    }
     uploadGroups(); // (geomodcap2: the groups whose members' slots were written: their commands, this frame)
 }
 
@@ -519,6 +525,7 @@ void writeNow(const za::Vector<Entry*>& list)
             }
         }
     }
+    R_LightPagesHold();
     for (Entry* e : list)
     {
         if (!e->dirty ||
@@ -528,6 +535,11 @@ void writeNow(const za::Vector<Entry*>& list)
         }
         e->dirty = false;
         upload(e->slot, e);
+    }
+    {
+        QVR_CARVE_PERF(Upload);
+        QVR_CARVE_PERF(Lightmap);
+        R_LightPagesRelease();
     }
     uploadGroups();
 }
@@ -1009,6 +1021,7 @@ void bakeFades()
     int          cap   = za::max(static_cast<int>(vr_brush_bake_world_uploads.value), 1);
     const double until = Sys_DoubleTime() + za::max(static_cast<double>(vr_brush_upload_ms.value), 0.0) * 0.001;
     za::SizeT    keep  = 0;
+    R_LightPagesHold();
     for (za::SizeT i = 0; i < lighting.fading.size(); i++)
     {
         const int id = lighting.fading[i];
@@ -1071,6 +1084,7 @@ void bakeFades()
         }
     }
     lighting.fading.resize(keep);
+    R_LightPagesRelease();
 }
 
 } // namespace

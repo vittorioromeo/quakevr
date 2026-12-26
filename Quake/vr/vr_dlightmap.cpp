@@ -59,9 +59,6 @@
 
 extern "C"
 {
-    extern unsigned* lightmap_data;   // r_brush.c: the map's lightmap texels (what lightmap_texture was made from)
-    extern int       lightmap_width;  // r_brush.c
-    extern int       lightmap_height; // r_brush.c
 }
 
 namespace qvr::dlightmap

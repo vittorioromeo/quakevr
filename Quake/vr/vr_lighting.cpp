@@ -941,7 +941,7 @@ void drawLayered(const glm::vec3&  light,
                                static_cast<GLsizeiptr>(drawBytes));
             GL_BindBuffer(GL_ARRAY_BUFFER, entryBuf);
             GL_VertexAttribIPointerFunc(0, 1, GL_UNSIGNED_INT, 0, entryOfs);
-            GL_BindBuffer(GL_ARRAY_BUFFER, gl_bmodel_vbo);
+            GL_BindBuffer(GL_ARRAY_BUFFER, gl_bmodel_vbo.id);
             GL_VertexAttribPointerFunc(1, 3, GL_FLOAT, GL_FALSE, sizeof(glvert_t), nullptr);
             GL_BindBuffer(GL_ELEMENT_ARRAY_BUFFER, ibuf);
             GL_BindBuffer(GL_DRAW_INDIRECT_BUFFER, commandBuf);
@@ -1150,7 +1150,7 @@ void renderLight(DepthTarget&      target,
         {
             GL_UseProgram(depthProgram);
             GL_SetState(GLS_BLEND_OPAQUE | GLS_CULL_NONE | GLS_ATTRIBS(1));
-            GL_BindBuffer(GL_ARRAY_BUFFER, gl_bmodel_vbo);
+            GL_BindBuffer(GL_ARRAY_BUFFER, gl_bmodel_vbo.id);
             GL_VertexAttribPointerFunc(0, 3, GL_FLOAT, GL_FALSE, sizeof(glvert_t), nullptr);
             GL_BindBuffer(GL_ELEMENT_ARRAY_BUFFER, ibuf);
             const za::SizeT base = reinterpret_cast<za::UIntPtrT>(iofs) / sizeof(za::U32);

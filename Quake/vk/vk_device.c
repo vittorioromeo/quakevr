@@ -1144,6 +1144,7 @@ bool qvk_init (const qvk_init_desc *d)
 	vk_passes_open ();
 	vk_sets_open ();
 	vk_pipelines_open ();
+	vk_window_open (d, bysdl);
 	return true;
 }
 
@@ -1152,6 +1153,7 @@ void qvk_shutdown (void)
 	if (!vk.device)
 		return;
 	qvk_wait_idle ();
+	vk_window_close ();
 	vk_copies_close ();
 	vk_query_close ();
 	vk_check_close ();
