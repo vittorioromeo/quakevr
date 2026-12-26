@@ -2122,7 +2122,9 @@ void Base::describe()
 
 #if defined(__ANDROID__)
     canAsk    = canAsk || headsetLayer.ask != nullptr; // (the layer answers for itself)
-    validated = headsetLayer.ask != nullptr;
+    // (A layer in the package was named at the instance's creation, which fails without it. An Adreno 650 has no
+    // VK_EXT_tooling_info to ask, and gave "isn't there" for a layer that was.)
+    validated = headsetLayer.ask != nullptr || std::getenv("QVR_PROBE_LAYER_IN_PACKAGE") != nullptr;
 #endif
 
     if (canAsk && vkGetPhysicalDeviceToolProperties != nullptr)
