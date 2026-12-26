@@ -2094,6 +2094,12 @@ namespace
     const EyeSizes sizes = be.eyeSizes();
     f.drawnWidth         = scaledEyeSize(f.imageWidth, sizes.maxWidth);
     f.drawnHeight        = scaledEyeSize(f.imageHeight, sizes.maxHeight);
+    // The Quest 3's driver draws nothing in the last row of tiles (320 pixels high there) of a pass with a density map when
+    // the picture reaches 16 rows or less into it: at 968 rows, an older frame showed below row 960. In steps of 32 it never does.
+    if (qvk_device()->tiler && f.drawnHeight < f.imageHeight && f.drawnHeight > 32)
+    {
+        f.drawnHeight -= f.drawnHeight % 32;
+    }
     f.allocatedWidth = za::max(f.drawnWidth, dynres::eyeSize(f.imageWidth, sizes.maxWidth, dynres::allocationScale()));
     f.allocatedHeight = za::max(f.drawnHeight, dynres::eyeSize(f.imageHeight, sizes.maxHeight, dynres::allocationScale()));
     f.shownWidth  = f.imageWidth;
