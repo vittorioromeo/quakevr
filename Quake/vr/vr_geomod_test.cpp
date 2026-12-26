@@ -486,6 +486,38 @@ bool blocked(const glm::dvec3& offset, edict_t* player)
     return held;
 }
 
+// A two-unit probe can reach open space through a thin piece. For a convex brush, testing all
+// corners against every plane proves the entire polygon is covered. Require coverage out to the
+// bake sample (one unit) too. The first plane crossed on the way out faces the probe.
+[[nodiscard]] int coveringFace(const brushes::Brush& cover, const glm::dvec3& c, const glm::dvec3& n, const glm::dvec3* pts, int count)
+{
+    constexpr double epsilon = 0.001;
+    double           nearest = 2.0 + epsilon;
+    int              face    = -1;
+    for (za::SizeT k = 0; k < cover.faces.size(); ++k)
+    {
+        const brushes::Face& f     = cover.faces[k];
+        const double         along = glm::dot(n, f.normal);
+        for (int i = 0; i < count; ++i)
+        {
+            if (glm::dot(pts[i], f.normal) + za::max(along, 0.0) > f.dist + epsilon)
+            {
+                return -1;
+            }
+        }
+        if (along > 0.0)
+        {
+            const double distance = (f.dist - glm::dot(c, f.normal)) / along;
+            if (distance < nearest)
+            {
+                nearest = distance;
+                face    = static_cast<int>(k);
+            }
+        }
+    }
+    return face;
+}
+
 void printWall()
 {
     Con_Printf("geomod: wall at (%.0f %.0f %.0f) dir (%.2f %.2f) thick %.1f floor %.1f\n",
@@ -1717,43 +1749,46 @@ QVR_DEBUG_CMD void test_f()
         // compiled one the crater is inside of).
         const double nearDist = glm::dot(wall.face, -wall.dir), farDist = glm::dot(wall.face, wall.dir) + wall.thick;
         double       sum[3]{}, lo[3]{1e9, 1e9, 1e9};
-        int          n[3]{}, unbaked = 0;
+        int          n[3]{}, unbaked = 0, covered = 0;
+        double       rock  = 0.0;
+        int          rocks = 0;
+        const auto   light = [&](int id, int face)
+        {
+            double mean  = 0.0;
+            bool   baked = false;
+            if (!carveobs::view().faceLight(id, face, mean, baked) || !baked)
+            {
+                ++unbaked;
+                Con_Printf("geomod: missing bake on brush %d face %d\n", id, face);
+            }
+            return mean;
+        };
         brushes::forEach([&](const brushes::Brush& b)
         {
-            if (b.group != worldGroup)
+            if (b.group != worldGroup && b.group != bedrockGroup)
             {
                 return;
             }
-            // (the faces that show: open space 2 off the middle of their polygon -- not a face between two pieces, nor
-            // one against the hidden world past the box)
-            za::Vector<int> shows;
             brushes::forEachPolygon(b,
                                     [&](int face, const glm::dvec3* pts, int count)
             {
-                glm::dvec3 c{0.0};
+                const brushes::Face& f = b.faces[static_cast<za::SizeT>(face)];
+                glm::dvec3           c{0.0};
                 for (int i = 0; i < count; ++i)
                 {
                     c += pts[i] / static_cast<double>(count);
                 }
-                const glm::dvec3 o = c + b.faces[static_cast<za::SizeT>(face)].normal * 2.0;
-                if (contentsAt(o) == CONTENTS_EMPTY)
+                if (contentsAt(c + f.normal * 2.0) != CONTENTS_EMPTY)
                 {
-                    shows.pushBack(face);
+                    return;
                 }
-            });
-            for (za::SizeT k = 0; k < b.faces.size(); ++k)
-            {
-                bool seen = false;
-                for (const int s : shows)
+                if (b.group == bedrockGroup)
                 {
-                    seen = seen || s == static_cast<int>(k);
+                    rock += light(b.id, face);
+                    ++rocks;
+                    return;
                 }
-                if (!seen)
-                {
-                    continue;
-                }
-                const brushes::Face& f    = b.faces[k];
-                int                  kind = -1; // 0 the near face, 1 the far face, 2 the crater's
+                int kind = -1; // 0 the near face, 1 the far face, 2 the crater's
                 if (glm::dot(f.normal, -wall.dir) > 0.99 && za::abs(f.dist - nearDist) < 0.5)
                 {
                     kind = 0;
@@ -1766,17 +1801,33 @@ QVR_DEBUG_CMD void test_f()
                 {
                     kind = 2; // (a side of the 12-gon: across the wall's way, not the floor or top)
                 }
-                double mean  = 0.0;
-                bool   baked = false;
-                if (kind < 0 || !carveobs::view().faceLight(b.id, static_cast<int>(k), mean, baked))
+                if (kind < 0)
                 {
-                    continue;
+                    return;
                 }
-                unbaked += baked ? 0 : 1;
+                // Require the original bake even under a neighbour. For a fully buried face, measure
+                // the surface seen from this same probe instead. Partial coverage keeps the original.
+                double          mean = light(b.id, face);
+                const glm::vec3 q{c + f.normal};
+                if (brushes::blocks(q, q, b.id))
+                {
+                    brushes::forEach([&](const brushes::Brush& other)
+                    {
+                        if (other.group != worldGroup || other.id == b.id || !holds(other, c + f.normal))
+                        {
+                            return;
+                        }
+                        if (const int front = coveringFace(other, c, f.normal, pts, count); front >= 0)
+                        {
+                            mean = light(other.id, front);
+                            ++covered;
+                        }
+                    });
+                }
                 sum[kind] += mean;
                 lo[kind] = za::min(lo[kind], mean);
                 ++n[kind];
-            }
+            });
         });
         const char* names[3] = {"near face", "far face", "crater sides"};
         for (int k = 0; k < 3; ++k)
@@ -1787,37 +1838,25 @@ QVR_DEBUG_CMD void test_f()
                        n[k] ? sum[k] / n[k] : 0.0,
                        n[k] ? lo[k] : 0.0);
         }
-        // The bedrock's faces the outside phase's crater shows: lit by the same bake, darker (vr_brush_bedrock_shade).
-        double rock  = 0.0;
-        int    rocks = 0;
-        brushes::forEach([&](const brushes::Brush& b)
-        {
-            if (b.group != bedrockGroup)
-            {
-                return;
-            }
-            brushes::forEachPolygon(b,
-                                    [&](int face, const glm::dvec3* pts, int count)
-            {
-                glm::dvec3 c{0.0};
-                for (int i = 0; i < count; ++i)
-                {
-                    c += pts[i] / static_cast<double>(count);
-                }
-                double mean  = 0.0;
-                bool   baked = false;
-                if (contentsAt(c + b.faces[static_cast<za::SizeT>(face)].normal * 2.0) == CONTENTS_EMPTY &&
-                    carveobs::view().faceLight(b.id, face, mean, baked) && baked)
-                {
-                    rock += mean;
-                    ++rocks;
-                }
-            });
-        });
+        Con_Printf("geomod: light probes through fully covered faces: %d\n", covered);
         Con_Printf("geomod: light bedrock: %d faces, mean %.1f\n", rocks, rocks ? rock / rocks : 0.0);
         t.check(rocks > 0 && rock / rocks > 1.0, name, "the bedrock the outer wall's crater shows is lit");
         t.check(rocks > 0 && n[2] > 0 && rock / rocks < sum[2] / n[2], name, "... and darker than the crater's sides");
         t.check(unbaked == 0, name, "every piece baked");
+
+        // A two-unit skin over a square, then the same skin over only its middle and right side.
+        const glm::dvec3 square[] = {{-1, -1, 0}, {-1, 1, 0}, {1, 1, 0}, {1, -1, 0}};
+        const glm::dvec3 up{0, 0, 1};
+        const auto       skin    = brushes::box({-1, -1, 0}, {1, 1, 2}, "base");
+        const auto       partial = brushes::box({-0.5, -1, 0}, {1, 1, 2}, "base");
+        const int        front   = coveringFace(skin, glm::dvec3{0}, up, square, 4);
+        t.check(front >= 0 && skin.faces[static_cast<za::SizeT>(front)].normal == up,
+                name,
+                "a fully covered face probes the exposed side of the covering piece");
+        t.check(coveringFace(partial, glm::dvec3{0}, up, square, 4) < 0,
+                name,
+                "a partially covered face still checks its own light");
+
         t.check(n[0] > 0 && sum[0] / za::max(1, n[0]) >= 16.0, name, "the wall's near face lit");
         t.check(n[1] > 0 && sum[1] / za::max(1, n[1]) >= 16.0, name, "the wall's far face lit");
         t.check(n[2] > 0 && sum[2] / za::max(1, n[2]) >= 8.0 && lo[2] >= 2.0, name, "the crater's sides lit, none black");
