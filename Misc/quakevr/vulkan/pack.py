@@ -338,9 +338,12 @@ def own_textures(text, fields):
             return m[0]
         seen.setdefault(field, form)
         return f"QvrS_{field}"
+
+    def index(m):  # (2D_MIXED: it differs inside one draw)
+        return f"[nonuniformEXT({m[3][1:-1]})]" if m[3] and m[1] == "2D_MIXED" else m[3]
     out = []
     for line in text.split("\n"):  # (`#define Scene QVR_2D(Scene_)` is a line too)
-        out.append(re.sub(r"\bQVR_(2D_SHADOW|2D_MIXED|MS_ARRAY|2D|ARRAY|CUBE|3D|MS|U2D|I2D|U3D)\s*\(\s*(\w+)\s*(?=[)\[])((?:\[[^\]]*\])?)\s*\)", lambda m: one(m) + (m[3] if m[2] in seen else ""), line))
+        out.append(re.sub(r"\bQVR_(2D_SHADOW|2D_MIXED|MS_ARRAY|2D|ARRAY|CUBE|3D|MS|U2D|I2D|U3D)\s*\(\s*(\w+)\s*(?=[)\[])((?:\[[^\]]*\])?)\s*\)", lambda m: one(m) + (index(m) if m[2] in seen else ""), line))
     head = "".join(f"layout(set = {TEXTURE_SET}, binding = {order.index(f)}) uniform {TABLE_FORMS[form][0]} QvrS_{f}{fields[f]};\n" for f, form in seen.items())
     return head + "\n".join(out)
 
@@ -1088,7 +1091,8 @@ def main(argv=None):
                 inputs[v["location"] + k] = attribute(t)
         local = next((i["localsize"] for i in infos.values() if i["localsize"]), None) or [0, 0, 0]
         flags = (1 if any(i["flipped"] for i in infos.values()) else 0) | (2 if any(b["what"] == "tile" for b in live) else 0) | \
-                (4 if any(i["loose"] for i in infos.values()) else 0) | (8 if block and pack_spirv.size_of(block["type"]) > PUSH_LIMIT else 0)
+                (4 if any(i["loose"] for i in infos.values()) else 0) | (8 if block and pack_spirv.size_of(block["type"]) > PUSH_LIMIT else 0) | \
+                (16 if any(VIEWPORT_INDEX & {*i["capabilities"]} for i in infos.values()) else 0)
         records[number] = dict(
             name=who, code=(first, module(of.get("fs"))), stages=sum(1 << STAGES.index(s) for s in of), blocksize=pack_spirv.size_of(block["type"]) if block else 0,
             storage=pick["storage"], written=pick["written"], images=pick["images"], fields=fields, readimages=pick["readimages"],
