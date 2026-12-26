@@ -28,6 +28,7 @@
 #            (vr_flat_xhair_reload_alpha)
 # Prints PASS/FAIL lines and "flatxhair_test: N passed, M failed"; exits 1 on a failure. Screenshots (scratch/flatxhair_strip.png):
 # open, wall, dual, then the eight styles and none, then flush.
+source "$(dirname "$0")/vulkan/not_drawn.sh"
 AGENT=${1:?agent}
 KIT=C:/OHWorkspace/qvr-kit
 WT=C:/OHWorkspace/qvr-agents/$AGENT

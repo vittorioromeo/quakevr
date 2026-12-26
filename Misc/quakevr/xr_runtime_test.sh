@@ -358,8 +358,7 @@ check $L "every swapchain crashing: that runtime given up, the next one started"
     "Virtual Desktop \(VDXR\) failed to start" "VR: FakeXR fakexr_vd [0-9.]+ crashed \(xrEnumerateSwapchainImages: an access violation" \
     "the game caught it and tries the next runtime" \
     "trying SteamVR" "OpenXR runtime: FakeXR fakexr_steam"
-check $L "the crash report's VR line" "ENGINE CRASH" "VR: OpenXR FakeXR fakexr_steam [0-9.]+ \(SteamVR\); API layers: [0-9]+ on" "overlays/hooks: " \
-    "headset \"FakeXR headset\""
+check $L "the crash report's VR line" "ENGINE CRASH" "VR: OpenXR FakeXR fakexr_steam [0-9.]+ \(SteamVR\); API layers: [0-9]+ on; overlays/hooks: .*headset \"FakeXR headset\""
 check "$LOG" "VDXR's fake destroyed after its crashes, SteamVR's made" "fakexr_vd xrEnumerateSwapchainImages: crashing" \
     "fakexr_vd xrEnumerateSwapchainImages: crashing" "fakexr_vd xrDestroySession" "fakexr_vd xrDestroyInstance" "fakexr_steam xrCreateInstance"
 # c: the GL context not current when the swapchain is asked for (vr_xr_test_drop_context): made current again, logged;

@@ -4,6 +4,7 @@
 # on vrtesthall's south wall: a picture of the wall before, one after the bolts have gone and their light with them, and
 # one after a save and a load. PASS: at least MIN_DARK pixels went darker, and after the load too (burnmark_diff.py).
 # Ends `burnmark: <n> passed, <m> failed`.
+source "$(dirname "$0")/vulkan/not_drawn.sh"
 AGENT=${1:?agent}
 OUT=${2:-C:/OHWorkspace/qvr-kit/scratch/burnmarks}
 MODES=${BM_MODES:-flat mock}
