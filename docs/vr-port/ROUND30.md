@@ -259,3 +259,15 @@ floor, then stands up.
   both feet off for 0.11 s (0.10). Armed ogres end every rise 1.5 to 4 units high, rolled or not: another cause, left. Mean time 2.9 s as before; one that lay on its side and now rolls takes up to 0.8 s longer.
 - **Test**: `Misc/quakevr/ragdoll/rise_test.sh` (`ALL=1`: the others' numbers too). Scene `ogre_getup`.
 - **Left**: the hell knight's get-up is a jump of its own: its death played backwards, its pelvis at 95 to 103 units/s, no roll in it.
+
+## ogreup2: an ogre propped up on its knees or an arm rolls over cleanly too (agent/ogreup2, 2026-12-26)
+
+Now and then an ogre with the saw and the launcher still went over its head as it got up: 2 bad rises in 64 (saw or drill, 8 seeds).
+- **Cause**: it lay propped up, its chest well over its hips, and was rolled about its spine made level: its chest swung round under it,
+  its hips and legs went up over its head. In ogreup's own runs too, by luck not there; groundshots' values change nothing here (old
+  and new give the same rise: these ogres don't aim).
+- **Mend** (`rollOverAxis`, `vr_ragactive.cpp`): the ogres roll about their trunk's line as it lies, followed each frame; the get-up is
+  fitted about it too. The same fall now settles on its side, rolls and stands up. Knight and enforcer: as before (`RollOver::Trunk`).
+- **Measured**: `rise_test` 18 of 18; with seeds 4 to 8 of saw and drill 111 of 112 rises, one with both feet off 0.11 s (0.10).
+- **The test's flip limit** was too loose: this one (0.76 upside down) didn't count, the limit was 0.91. Now 0.35.
+  `PRE="tune ..."` runs console commands before each case.
