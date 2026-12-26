@@ -5,6 +5,7 @@
 #include "mathlib.h"
 #include "world.h"
 #include "vr_brush_query_internal.hpp"
+#include "Zancle/Vocabulary/Span.hpp"
 #include "vr_brush_materials.hpp"
 #include "Zancle/Base/Memset.hpp"
 #include "Zancle/Base/Strlen.hpp"
@@ -120,12 +121,12 @@ void clearTrace(const glm::vec3& end, trace_t& trace)
 // and the planes are left once the move is known to miss (outside at its start, and in past a plane only after it is
 // out past another: nothing a later plane says changes that). A line near a crater met a dozen of its parts' boxes
 // and read every plane of each, 250 a line, to find it met one or none.
-bool clipConvex(const za::Vector<glm::vec4>& planes,
-                const glm::vec3&             start,
-                const glm::vec3&             mins,
-                const glm::vec3&             maxs,
-                const glm::vec3&             end,
-                trace_t&                     trace)
+bool clipConvex(za::Span<const glm::vec4> planes,
+                const glm::vec3&          start,
+                const glm::vec3&          mins,
+                const glm::vec3&          maxs,
+                const glm::vec3&          end,
+                trace_t&                  trace)
 {
     clearTrace(end, trace);
     float      enter = -1.f, leave = 1.f;

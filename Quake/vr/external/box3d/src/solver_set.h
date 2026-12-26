@@ -54,6 +54,7 @@ typedef struct b3SolverSet
 	int setIndex;
 } b3SolverSet;
 
+void b3ReleaseSolverStorage( b3SolverSet* set );
 void b3DestroySolverSet( b3World* world, int setIndex );
 
 void b3WakeSolverSet( b3World* world, int setIndex );

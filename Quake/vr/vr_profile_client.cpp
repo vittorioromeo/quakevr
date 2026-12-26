@@ -442,10 +442,7 @@ void initView()
              perfrec::scopeEnd,
              [] { return perfrec::recording(); },
              []
-    {
-        return perfrec::recording() || vr_perf_record.value != 0.f || bench::recording ||
-               (static_cast<int>(r_perf_off.value) & 268435456);
-    },
+    { return perfrec::recording() || vr_perf_record.value != 0.f || bench::recording || (r_perf_mask & 268435456); },
              cpuFrame,
              gpuFrame};
     attachView(view);

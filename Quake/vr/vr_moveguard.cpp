@@ -298,8 +298,28 @@ void selftest_f()
               queue.delivered.pose.foot == strike.foot,
           "merged sole move preserves queued sweep and facing");
     check(!queue.take() && !queue.delivered.pose.tracked(), "strike released when consumed");
-    h.kick = strike;
-    for (int j = 0; j < QVR_IMPULSES_MAX; ++j)
+    h.kick               = strike;
+    const int backlogs[] = {16, 17, netmove::pressesMost};
+    for (const int pending : backlogs)
+    {
+        for (int j = 0; j < netmove::pressesMost; ++j)
+            queue.add(7);
+        check(queue.canAcknowledge(0) && !queue.canAcknowledge(1), "buffered press reserves gameplay capacity");
+        for (int j = 0; j < pending; ++j)
+        {
+            queue.add(j == 0 ? 113 : j);
+            queue.attach(h);
+        }
+        check(!queue.canAcknowledge(0), "backlog closes the press window");
+        for (int j = 0; j < netmove::pressesMost; ++j)
+            check(queue.take() == 7, "recovery keeps prior backlog");
+        check(queue.take() == 113 && queue.delivered.pose.tracked() && queue.delivered.yaw == 72.f,
+              "first recovered strike keeps its pose");
+        for (int j = 1; j < pending; ++j)
+            check(queue.take() == j, "recovery preserves impulse order");
+        check(!queue.take() && queue.canAcknowledge(0), "draining reopens the press window");
+    }
+    for (int j = 0; j < MoveImpulses::capacity; ++j)
         queue.add(1);
     queue.add(19);
     queue.attach(h);

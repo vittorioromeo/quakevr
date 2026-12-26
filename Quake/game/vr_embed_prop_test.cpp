@@ -594,7 +594,7 @@ void VR_EQ_Gib ()
 			bi::makevectors (
 			    (E (p)->handrot * float (h != G->cVR_OffHand)) + (E (p)->offhandrot * float (h == G->cVR_OffHand)));
 			// float again = vlen(carryfit(g, hold, v_right));
-			again = qbi::vlen (bi::carryfit (Ent (g_), hold, G->v_right));
+			again = qbi::vlen (bi::carryfit (Ent (g_), hold, G->v_right, G->v_forward, G->v_up));
 			// VR_Test_Print(strcat(sprintf("%s: the other hand took hold of the gib %.1f units off the blade's line, %.1f units from its middle (its box's width %.1f), try %g
 			bi::sprintf (qstr::s_the_other_hand_took_hold, G->vr_test_tag, G->vr_eq_off, from, r, G->vr_eq_tries);
 			// sprintf("its hold %.2f units from the hand, %.2f from the gib's middle (the ball's %.1f)\n", vlen(hold - hp), vlen(g.vr_skewer_gripd), r + VR_SKEWER_PALM)));
@@ -774,7 +774,7 @@ void VR_EQ_Gib ()
 		{
 			ternary = G->v_right;
 		}
-		gap = qbi::vlen (bi::carryfit (Ent (g_), v40, ternary));
+		gap = qbi::vlen (bi::carryfit (Ent (g_), v40, ternary, G->v_forward, G->v_up));
 		// float off = vlen(now - vr_eq_hold) * (100 / VRMetersToUnits());
 		t13 = qbi::vlen (now - G->vr_eq_hold);
 		t14 = 100.0f / qc::VRMetersToUnits ();

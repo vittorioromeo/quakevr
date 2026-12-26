@@ -252,13 +252,8 @@ struct ForearmFrame
 // back over vr_embed_arm_stretch_ease); how far (cm) the drawn wrist is past that, as last solved (0: within it, or no
 // blade). QC lets go past vr_embed_arm_letgo (.vr_embed_armgap).
 [[nodiscard]] float embedArmGapCm(int hand);
-// The same signed (embedhold2): cm the drawn wrist is past the most its arm reaches now (the stretch it may take, the shoulder's
-// reach), negative while within it (the reach it has left). QC flat play's VR_Embed_FlatGap (.vr_embed_armpast).
-[[nodiscard]] float embedArmPastCm(int hand);
-// What embedArmPastCm was measured against: the blade `hand` was on as that frame drew it, and the eye (world).
-void embedArmPastFrom(int hand, glm::vec3& seen, glm::vec3& eye);
-// sysseat (part B Embed 4): the three above for seat `seatIndex`'s own body (its arms as its last frame solved them),
-// whichever seat is current: the server's let-go for each local seat's player (vr_axestick.cpp calcStats).
+// Read the named seat's last solved arm even while another seat poses.
+// Past is the signed excess over reach. From returns the blade point and eye used.
 [[nodiscard]] float embedArmGapCmOf(int seatIndex, int hand);
 [[nodiscard]] float embedArmPastCmOf(int seatIndex, int hand);
 void                embedArmPastFromOf(int seatIndex, int hand, glm::vec3& seen, glm::vec3& eye);

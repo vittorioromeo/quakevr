@@ -34,7 +34,7 @@ static void R_WorldMarkSplit (const qmodel_t *m)
 	GLuint			*bits;
 	int				w, i, k;
 
-	if (r_world_litsplit >= 0 || solid > gl_bmodel_litcmd_count || !r_world_littex || !r_litsurftex || ((int) r_perf_off.value & 536870912) ||
+	if (r_world_litsplit >= 0 || solid > gl_bmodel_litcmd_count || !r_world_littex || !r_litsurftex || (r_perf_mask & 536870912) ||
 		!VR_WorldUnlit () || !GL_WorldUnlitNoMarksProgram (R_WorldDither ()))
 		return;
 	bits = (GLuint *)(r_lightsvis + at);

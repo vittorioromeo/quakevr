@@ -64,10 +64,10 @@ struct qgv_vr_reload
 	int _1481[407];
 	game::PrefHandle cvarh_vr_ammo_pouch_mags_max; // 1888
 	int _1889[155];
-	float cvarh_vr_cellcord_hammer; // 2044
-	float cvarh_vr_cellcord_lance; // 2045
-	float cvarh_vr_cellcord_laser; // 2046
-	float cvarh_vr_cellcord_superaxe; // 2047
+	game::PrefHandle cvarh_vr_cellcord_hammer; // 2044
+	game::PrefHandle cvarh_vr_cellcord_lance; // 2045
+	game::PrefHandle cvarh_vr_cellcord_laser; // 2046
+	game::PrefHandle cvarh_vr_cellcord_superaxe; // 2047
 	int _2048[552];
 	float cvarh_vr_flat_ssg_eject_delay; // 2600
 	int _2601[436];
@@ -147,11 +147,11 @@ struct qgv_vr_reload
 	float cvarh_vr_reload_shell_pairs; // 3318
 	int _3319[1];
 	game::PrefHandle cvarh_vr_reload_ssg_break; // 3320
-	float cvarh_vr_reload_ssg_close_auto; // 3321
-	float cvarh_vr_reload_ssg_close_button; // 3322
-	float cvarh_vr_reload_ssg_close_flick; // 3323
-	float cvarh_vr_reload_ssg_close_hit; // 3324
-	float cvarh_vr_reload_ssg_close_pry; // 3325
+	game::PrefHandle cvarh_vr_reload_ssg_close_auto; // 3321
+	game::PrefHandle cvarh_vr_reload_ssg_close_button; // 3322
+	game::PrefHandle cvarh_vr_reload_ssg_close_flick; // 3323
+	game::PrefHandle cvarh_vr_reload_ssg_close_hit; // 3324
+	game::PrefHandle cvarh_vr_reload_ssg_close_pry; // 3325
 	float cvarh_vr_reload_ssg_hit_after_load; // 3326
 	float cvarh_vr_reload_ssg_hit_close_angle; // 3327
 	float cvarh_vr_reload_ssg_hit_close_speed; // 3328
@@ -159,10 +159,10 @@ struct qgv_vr_reload
 	float cvarh_vr_reload_ssg_hit_open_speed; // 3330
 	float cvarh_vr_reload_ssg_hit_reach; // 3331
 	float cvarh_vr_reload_ssg_open_angle; // 3332
-	float cvarh_vr_reload_ssg_open_button; // 3333
-	float cvarh_vr_reload_ssg_open_flick; // 3334
-	float cvarh_vr_reload_ssg_open_hit; // 3335
-	float cvarh_vr_reload_ssg_pry; // 3336
+	game::PrefHandle cvarh_vr_reload_ssg_open_button; // 3333
+	game::PrefHandle cvarh_vr_reload_ssg_open_flick; // 3334
+	game::PrefHandle cvarh_vr_reload_ssg_open_hit; // 3335
+	game::PrefHandle cvarh_vr_reload_ssg_pry; // 3336
 	int _3337[1];
 	float cvarh_vr_reload_volume; // 3338
 	int _3339[37];

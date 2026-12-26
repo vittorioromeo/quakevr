@@ -31,7 +31,7 @@ static intptr_t R_AliasMeshBase (const qmodel_t *model, const aliashdr_t *mainhd
 	const qboolean iqm = poseverttype == PV_IQM;
 	const intptr_t first = iqm ? mainhdr->vbovertofs : mainhdr->vbostofs;
 	const intptr_t stride = iqm ? (intptr_t) sizeof (iqmvert_t) : (intptr_t) sizeof (meshst_t);
-	const intptr_t base = model->meshpool && GL_DrawElementsInstancedBaseVertexFunc && !((int) r_perf_off.value & 1048576) &&
+	const intptr_t base = model->meshpool && GL_DrawElementsInstancedBaseVertexFunc && !(r_perf_mask & 1048576) &&
 		first % stride == 0 ? first : 0;
 
 	aliasbasevertex = (GLint) (base / stride);

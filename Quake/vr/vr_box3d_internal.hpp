@@ -690,6 +690,29 @@ enum class LimbDamp : za::U8 // how its parts are damped (dampLimb)
     Hanging
 };
 
+// Even a stiff piece with no bodies to wake must publish both interpolation
+// samples after a local edit. Grip queries need the new serial immediately.
+struct LimbUpdates
+{
+    za::U32 serial{0};
+    int     still{0};
+
+    constexpr void edited()
+    {
+        ++serial;
+        still = 0;
+    }
+
+    constexpr bool publish(bool awake)
+    {
+        if (!awake && still >= 2)
+            return false;
+        still = awake ? 0 : still + 1;
+        ++serial;
+        return true;
+    }
+};
+
 struct Limb
 {
     int                                num{0}; // its entity
@@ -697,12 +720,11 @@ struct Limb
     int                                root{0}; // the part that is the entity (its .frame)
     float                              scale{1.f};
     float                              born{0.f};
-    za::U64                            order{0};  // (the oldest go stiff first: vr_limbs_jointed_max)
-    za::U32                            serial{0}; // its pose's: another whenever it was written
+    za::U64                            order{0}; // (the oldest go stiff first: vr_limbs_jointed_max)
+    LimbUpdates                        updates;
     bool                               made{false}, loose{false}, asleep{false};
     LimbDamp                           damp{LimbDamp::Unset};
     bool                               stiff{false}; // over the cap: one body with every part's hull, bent as it was
-    int                                still{0};
     float                              gravity{-1.f};
     za::Array<LimbPose, maxLimbParts>  local{}; // each part in the root's space
     za::Array<float, maxLimbParts>     share{}; // ... its share of the piece's mass (its hull's of their volume)
@@ -1434,7 +1456,6 @@ void                    makeLevelShapes();
 // A convex region as the intersection of half-spaces dot(n, p) <= d: its corners (triples of planes meeting inside
 // all of them).
 using hullleaves::HalfSpace;
-[[nodiscard]] za::Vector<b3Vec3>             corners(const za::Vector<HalfSpace>& planes, float m2u);
 [[nodiscard]] const za::Vector<b3HullData*>& moverHulls(qmodel_t* model);
 // craterfloor (vr_box3d_carve.cpp): what a brush model's body is made of changes with this: a runtime brush's revision
 // (brushes::revision), or how many carved boxes meet a static brush model (0: as compiled). Main thread. carvedMover:
@@ -1789,6 +1810,8 @@ void updateRagdollBlades(RagdollBodies& r, edict_t* ent);
 // The part a stuck blade's capsule is on whose way in is nearest `wound` (units) within `within` units; -1 if none
 // (a hand taking a blade holds the part it is in, as it meets the level).
 [[nodiscard]] int bladePartAt(const RagdollBodies& r, const glm::vec3& wound, float within);
+// gunclear: whether ragdoll `r` aims its gun as it falls or lies (nobody holding it): the gun then always meets its body.
+[[nodiscard]] bool gunClears(const RagdollBodies& r);
 // Whether ragdoll `r`'s gun shape (catGun) on its part `gunPart` meets its own part `part` (selfMeets): its torso,
 // head, legs and upper arms, never a hand or a forearm (the hands on it), nor the upper arm of the arm that holds it
 // while that wrist is welded, with vr_knockdown_gun_collide on.
@@ -1807,6 +1830,8 @@ void describeGuns(const RagdollBodies& r);
 // Grip hotspot or a front handle), where its second grip is by that shape now (world, metres): the stagger's off hand
 // letting go and regripping (ragactive Context::secondGrip). False: none.
 [[nodiscard]] bool ragdollSecondGrip(const RagdollBodies& r, int& part, glm::vec3& at);
+// The box of the weapon it aims where it is now (world, metres; `half` its half sizes) and its hand's part (-1 none).
+[[nodiscard]] int ragdollGunBox(const RagdollBodies& r, glm::vec3& mid, glm::vec3& half, glm::quat& turn);
 // Part `part`'s box (metres) without its gun shape: the entity's box round its parts (writeRagdoll).
 [[nodiscard]] b3AABB partBox(const RagdollBodies& r, int part);
 [[nodiscard]] int    nearestPart(const RagdollBodies& r, const glm::vec3& at, float& distance, bool limbOnly = false);
