@@ -756,7 +756,15 @@ void Cmd_Unaliasall_f (void)
 #define	MAX_ARGS		1024 // QVR: was 80 (more were dropped silently; now also a warning, Cmd_AddArg)
 
 static	int			cmd_argc;
-static	char		*cmd_argv[MAX_ARGS];
+// Keep token addresses stable until the next command. Common input commands
+// and player preference updates fit inline. Long scripts retain the old limit.
+static struct
+{
+	char *args[MAX_ARGS];
+	char text[2048];
+	size_t used;
+	int stored; // contiguous prefix in text, the rest owned by the zone
+} cmd_argv;
 static	char		cmd_null_string[] = "";
 static	const char	*cmd_args = NULL;
 
@@ -944,7 +952,7 @@ const char	*Cmd_Argv (int arg)
 {
 	if (arg < 0 || arg >= cmd_argc)
 		return cmd_null_string;
-	return cmd_argv[arg];
+	return cmd_argv.args[arg];
 }
 
 /*
@@ -968,7 +976,16 @@ void Cmd_AddArg (const char *arg)
 {
 	if (cmd_argc < MAX_ARGS)
 	{
-		cmd_argv[cmd_argc] = Z_Strdup (arg);
+		size_t bytes = strlen (arg) + 1;
+		if (cmd_argc == cmd_argv.stored && bytes <= sizeof(cmd_argv.text) - cmd_argv.used)
+		{
+			cmd_argv.args[cmd_argc] = cmd_argv.text + cmd_argv.used;
+			memcpy (cmd_argv.args[cmd_argc], arg, bytes);
+			cmd_argv.used += bytes;
+			cmd_argv.stored++;
+		}
+		else
+			cmd_argv.args[cmd_argc] = Z_Strdup (arg);
 		cmd_argc++;
 		// QVR BEGIN: loud (the extra arguments were dropped silently)
 		if (cmd_argc > cmd_limits.max_argc)
@@ -976,7 +993,7 @@ void Cmd_AddArg (const char *arg)
 	}
 	else if (!cmd_args_warned) // QVR: loud (the extra arguments were dropped silently)
 	{
-		Con_Printf ("\x02" "%s: more than %d arguments; the rest are ignored\n", cmd_argv[0], MAX_ARGS);
+		Con_Printf ("\x02" "%s: more than %d arguments; the rest are ignored\n", cmd_argv.args[0], MAX_ARGS);
 		cmd_args_warned = true; // once per command (Cmd_TokenizeString)
 		// QVR END
 	}
@@ -995,8 +1012,10 @@ void Cmd_TokenizeString (const char *text)
 	const char	*token; // QVR: VR_ParseToken's
 
 // clear the args from the last string
-	for (i=0 ; i<cmd_argc ; i++)
-		Z_Free (cmd_argv[i]);
+	for (i=cmd_argv.stored ; i<cmd_argc ; i++)
+		Z_Free (cmd_argv.args[i]);
+	cmd_argv.used = 0;
+	cmd_argv.stored = 0;
 
 	cmd_argc = 0;
 	cmd_args_warned = false; // QVR
@@ -1164,12 +1183,12 @@ static qboolean Cmd_Dispatch (const char *text, cmd_source_t src, const char **r
 	if (!Cmd_Argc())
 		return true;		// no tokens
 	VR_TRACY_SCOPE ("console command"); // QVR: profiling builds: each command (map, exec, a cvar...) a zone, named in its text
-	VR_TracyText (cmd_argv[0]);
+	VR_TracyText (cmd_argv.args[0]);
 
 // check functions
 	for (cmd=cmd_functions ; cmd ; cmd=cmd->next)
 	{
-		if (!q_strcasecmp (cmd_argv[0],cmd->name))
+		if (!q_strcasecmp (cmd_argv.args[0],cmd->name))
 		{
 			if (src == src_client && cmd->srctype != src_client)
 			{
@@ -1206,7 +1225,7 @@ static qboolean Cmd_Dispatch (const char *text, cmd_source_t src, const char **r
 // check alias
 	for (a=cmd_alias ; a ; a=a->next)
 	{
-		if (!q_strcasecmp (cmd_argv[0], a->name))
+		if (!q_strcasecmp (cmd_argv.args[0], a->name))
 		{
 			Cbuf_InsertText (a->value);
 			return true;
