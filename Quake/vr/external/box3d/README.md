@@ -42,6 +42,8 @@ CMake files are left out. The changes:
   motion lock joints in #236), `src/replay.c`): a
   spherical joint's cone half angle toward frame A's y axis, `coneAngle` then toward x (the authored rig's balls,
   `vr_rig2.cpp`).
+- Hull builder workspace (src/hull.c) scales with the smaller of the vertex budget and input count. Ordinary
+  hulls use up to 16 KiB of stack scratch. Larger inputs and custom allocators keep the allocator path.
 - b3CreateHullWith (`src/hull.c`, `include/box3d/collision.h`): b3CreateHull with its working memory and result from
   the caller's allocator (b3CreateHull calls the same code with b3Alloc / b3Free), so that the disarm hulls made each
   frame use a scratch arena (`vr_disarmhull.cpp`).

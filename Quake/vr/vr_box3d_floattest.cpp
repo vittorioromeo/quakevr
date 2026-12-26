@@ -170,6 +170,23 @@ void unsupported_f()
     return ok;
 }
 
+// Eight corners fit in the local workspace. Repeating them forces the allocator path
+// without changing the order of the distinct vertices or the hull that must result.
+[[nodiscard]] bool hullWorkspace()
+{
+    b3Vec3 points[64];
+    for (int i = 0; i < 64; ++i)
+        points[i] = {i & 1 ? 1.f : -1.f, i & 2 ? 1.f : -1.f, i & 4 ? 1.f : -1.f};
+    b3HullData* box      = b3CreateHull(points, 8, 64);
+    b3HullData* repeated = b3CreateHull(points, 64, 64);
+    b3HullData* flat     = b3CreateHull(points, 4, 64);
+    const bool ok = box && repeated && !flat && box->vertexCount == 8 && box->faceCount == 6 && box->hash == repeated->hash;
+    for (auto* hull : {box, repeated, flat})
+        if (hull)
+            b3DestroyHull(hull);
+    return ok;
+}
+
 void floatTest_f()
 {
     if (!world)
@@ -180,6 +197,7 @@ void floatTest_f()
     }
     const progs::ServerVm vm;
     floatTestNow() = FloatTest{};
+    floatCheck(hullWorkspace(), "small and large hull workspaces agree and reject flat inputs");
     floatCheck(sleepSetReuse(), "sleeping sets can be reused by existing and new bodies");
     FloatTest& t   = floatTestNow();
     if (ZA_STRCMP(mapName(), "vrteleporters") != 0)
