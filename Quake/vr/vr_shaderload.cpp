@@ -187,10 +187,10 @@ void toHeadset()
     {
         return;
     }
-    const unsigned image = qvr::frameState().shouldRender ? be->acquirePanelImage(imageWidth, imageHeight) : 0;
-    if (image)
+    const qvk_image image = qvr::frameState().shouldRender ? be->acquirePanelImage(imageWidth, imageHeight) : qvk_image{};
+    if (image.id)
     {
-        upload(image);
+        upload(0); // (the image has no name of OpenGL's)
         be->releasePanelImage();
         load.panelFrames++;
     }

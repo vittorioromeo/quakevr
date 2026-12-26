@@ -398,16 +398,16 @@ bool OpenXrBackend::arrayEyesWanted()
     return VR_Android() && vr_stereo_single.value != 0.f;
 }
 
-unsigned OpenXrBackend::acquireEyeImage(int eye)
+qvk_image OpenXrBackend::acquireEyeImage(int eye)
 {
     if (arrayEyes) // (one image for both eyes: acquired by the first ask of the frame)
     {
         if (!arrayHeld)
         {
             arrayImage = acquireImage(swapchains[0]);
-            arrayHeld  = arrayImage != 0;
+            arrayHeld  = arrayImage.id != 0;
         }
-        return arrayHeld ? arrayImage : 0;
+        return arrayHeld ? arrayImage : qvk_image{};
     }
     return acquireImage(swapchains[eye]);
 }
@@ -634,7 +634,13 @@ void OpenXrBackend::retireSwapchain(Swapchain& sc)
     }
     slot->handle = sc.handle;
     slot->frames = 0;
-    sc           = Swapchain{};
+    forget(sc);
+}
+
+void OpenXrBackend::forget(Swapchain& sc)
+{
+    qvk_image_destroy(&sc.image);
+    sc = Swapchain{};
 }
 
 void OpenXrBackend::destroyRetired(bool all)
@@ -940,7 +946,7 @@ bool OpenXrBackend::createSwapchain(
     {
         const XrSwapchain made = sc.handle;
         guarded("xrDestroySwapchain", [made] { return xrDestroySwapchain(made); });
-        sc = Swapchain{};
+        forget(sc);
         return false;
     };
 
@@ -984,6 +990,19 @@ bool OpenXrBackend::createSwapchain(
         GL_ObjectLabelFunc(GL_TEXTURE, image.image, -1, va("xr swapchain %s", what));
     }
     drainGlErrors();
+    // (SpaceWarp's motion and depth beside the eyes' and the panel's colour: ensureSpaceWarpSwapchains)
+    const qvk_format     like = fmt == 0x881A                    ? QVK_RGBA16F
+                                : fmt == 0x88F0 || fmt == 0x81A6 ? QVK_D24_S8
+                                : fmt == 0x8CAC                  ? QVK_D32F
+                                                                 : QVK_RGBA8;
+    const qvk_image_desc desc{.name   = what,
+                              .format = like,
+                              .kind   = arraySize > 1 ? QVK_2D_ARRAY : QVK_2D,
+                              .width  = width,
+                              .height = height,
+                              .layers = static_cast<int>(arraySize),
+                              .use    = QVK_DRAWN | QVK_COPIED};
+    qvk_image_ensure(&sc.image, &desc);
     xrruntime::logLine(
         va("%s OpenXR: %s: %dx%d %s, %u images, %u sample, usage 0x%llx\n",
            wallClock(),
@@ -1044,7 +1063,7 @@ bool OpenXrBackend::ensureSpaceWarpSwapchains()
                 const XrSwapchain handle = sc->handle;
                 guarded("xrDestroySwapchain", [handle] { return xrDestroySwapchain(handle); });
             }
-            *sc = Swapchain{};
+            forget(*sc);
         }
         Con_Warning("VR: SpaceWarp's motion and depth images could not be made (depth format %s): the game keeps the full rate\n",
                     depthFormat ? glFormatName(depthFormat) : "none offered");
@@ -1062,12 +1081,12 @@ Backend::SpaceWarpImages OpenXrBackend::acquireSpaceWarpImages(int eye)
         return out;
     }
     out.motion = acquireImage(spaceWarpMotion[eye]);
-    if (!out.motion)
+    if (!out.motion.id)
     {
         return SpaceWarpImages{};
     }
     out.depth = acquireImage(spaceWarpDepth[eye]);
-    if (!out.depth)
+    if (!out.depth.id)
     {
         releaseImage(spaceWarpMotion[eye]);
         return SpaceWarpImages{};
@@ -1125,7 +1144,7 @@ const char* OpenXrBackend::glFormatName(za::I64 format)
     }
 }
 
-unsigned OpenXrBackend::acquireImage(const Swapchain& sc)
+qvk_image OpenXrBackend::acquireImage(const Swapchain& sc)
 {
     XrSwapchainImageAcquireInfo acquireInfo{XR_TYPE_SWAPCHAIN_IMAGE_ACQUIRE_INFO};
     za::U32                     index = 0;
@@ -1139,7 +1158,7 @@ unsigned OpenXrBackend::acquireImage(const Swapchain& sc)
     timeCall(CallAcquire, t0);
     if (!check(acquired, "xrAcquireSwapchainImage"))
     {
-        return 0;
+        return {};
     }
 
     XrSwapchainImageWaitInfo waitInfo{XR_TYPE_SWAPCHAIN_IMAGE_WAIT_INFO};
@@ -1152,9 +1171,9 @@ unsigned OpenXrBackend::acquireImage(const Swapchain& sc)
     {
         XrSwapchainImageReleaseInfo releaseInfo{XR_TYPE_SWAPCHAIN_IMAGE_RELEASE_INFO};
         xrReleaseSwapchainImage(sc.handle, &releaseInfo);
-        return 0;
+        return {};
     }
-    return sc.images[index].image;
+    return sc.image;
 }
 
 bool OpenXrBackend::releaseImage(const Swapchain& sc)

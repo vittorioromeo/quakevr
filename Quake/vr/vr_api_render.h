@@ -34,6 +34,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "gl_texmgr.h"
 #include "bspfile.h"
 #include "modelgen.h"
+#include "vk/qvk.h" // qvk_tex, qvk_image
 
 #include "vr_retro.h"    // QVR_RETRO_LUT_UNIT_* (VR_RetroBind)
 #include "vr_gllimits.h" // VR_GLLimitsDecide, VR_GLLimitDefines, VR_GLFeatureOn (ssbo16)
@@ -68,13 +69,13 @@ extern "C"
     int  VR_RenderingEye(void); // forces the post-process path while rendering an eye
     int  VR_DebugGLState(
         void); // GL_BindNative, SCR_UpdateScreen: nonzero to check the bind cache and clip rectangle against GL (vr_debug_glstate)
-    unsigned VR_PostProcessTarget(void);              // GL_PostProcess output framebuffer (0 = window)
-    void     VR_OverrideProjection(float matrix[16]); // R_SetFrustum: the eye's asymmetric projection
-    void     VR_GLProbeUpload(const char* what,
-                              unsigned    buffer,
-                              size_t      offset,
-                              const void* data,
-                              size_t      size); // vr_gl_probe: the upload read back, compared
+    qvk_image VR_PostProcessTarget(void); // GL_PostProcess: the image it writes (0: the window's, or the eyes' resample target)
+    void VR_OverrideProjection(float matrix[16]); // R_SetFrustum: the eye's asymmetric projection
+    void VR_GLProbeUpload(const char* what,
+                          unsigned    buffer,
+                          size_t      offset,
+                          const void* data,
+                          size_t      size); // vr_gl_probe: the upload read back, compared
     void VR_GLProbeBuffer(const char* what, unsigned buffer, size_t offset, size_t size); // vr_gl_probe: a GPU-written buffer read back
     void VR_GLProbeState(const char* where); // vr_gl_probe: the GL state at a draw, its program validated
     void VR_GLProbeSceneEnd(
@@ -101,11 +102,11 @@ extern "C"
     void VR_StereoSingleFrustum(struct mplane_s* frustum); // R_SetFrustum, the multiview pass: frustum[4] made to hold both eyes'
     void VR_StereoSingleEyeOrigin(int eye, float out[3]);                     // the multiview pass: an eye's position
     void VR_StereoSingleEyeMatrices(int eye, float proj[16], float view[16]); // ... an eye's projection and view matrices
-    unsigned VR_StereoSingleClusterTexture(void); // R_PushDlights, the multiview pass: the right eye's light clusters (image unit 1)
-    unsigned VR_StereoSingleEyeClusters(
-        unsigned usual); // ... an eye's own view after it: its clusters made there (the right's own image, else `usual`)
-    unsigned VR_StereoSingleBeginScene(void); // R_RenderStereoSingle: the arrays cleared, the hidden areas, the views'
-                                              // block; the multiview framebuffer (bound)
+    qvk_tex VR_StereoSingleClusterTexture(void); // R_PushDlights, the multiview pass: the right eye's light clusters (image unit 1)
+    qvk_tex VR_StereoSingleEyeClusters(
+        qvk_tex usual); // ... an eye's own view after it: its clusters made there (the right's own image, else `usual`)
+    void VR_StereoSingleBeginScene(void); // R_RenderStereoSingle: the arrays cleared, the hidden areas, the views'
+                                          // block; the multiview targets left bound
     void VR_StereoSingleEndScene(void);
     void VR_StereoSingleEyeTargets(
         void); // R_SetupGL, an eye's own view after the pass: framebufs with its layer's views as its scene target
@@ -220,7 +221,7 @@ extern "C"
     int VR_WaterPostProcess(void); // GL_NeedsPostprocess: a flat screen's view under water needs the post-process (its wobble)
     int VR_MapLiquidAlpha(
         void); // R_UpdateLiquidAlpha: nonzero if a map's own liquid alphas (worldspawn) win over the settings (vr_map_liquid_alpha)
-    unsigned VR_WaterSceneDepth(
+    qvk_tex VR_WaterSceneDepth(
         int translucent); // liquids drawn: how far the opaque scene is, to refract by and for the foam (0: none)
     void VR_WaterMarkVis(
         const unsigned char* vis); // R_MarkSurfaces: the geometric waves' mesh faces seen this view (vis: the PVS, null all)
@@ -307,7 +308,7 @@ extern "C"
     void VR_TemporalBrushPrev(const struct entity_s* e, const float world[12], float prev[12]); // its previous matrix
     void VR_TemporalMotionWrites(int on); // the following draws write the motion target (the eye's scene bound)
     void VR_TemporalReactive(int on);     // the following draws mark their pixels reactive (stencil bit 4)
-    void VR_TemporalResolve(unsigned fbo, unsigned color, unsigned depth); // R_RenderView: after the scene
+    void VR_TemporalResolve(qvk_tex color, qvk_tex depth); // R_RenderView: after the scene
     // SCR_UpdateScreen: seat `seat`'s V_RenderView in the window, with flat-screen play's TAA (vr_flat_taa) around it
     // and its reflections' cubes brought up to date first (drawn in this frame if it is its `turn`: one tile's a frame)
     void VR_FlatRenderView(int seat, int turn);
@@ -470,18 +471,18 @@ extern "C"
     void VR_AliasLightOrigin(const struct entity_s* e, float origin[3]); // R_SetupAliasLighting: where the light is sampled
     int VR_ModelLightGrid(const struct entity_s* e,
                           float lightcolor[3]); // R_SetupAliasLighting: the light from the map's probes; 0: from the floor
-    void     VR_AliasLightDir(const struct entity_s* e,
-                              float dir[4]); // instance: the direction the model is shaded from (w 0: the fixed one)
-    void     VR_AliasAmbient(const struct entity_s* e,
-                             const float            matrix[16],
-                             const void*            aliashdr,
-                             int                    enabled,
-                             float                  cube[24]); // instance: the light around it, 6 faces (vr_ambient.cpp)
-    void     VR_AliasSurface(const struct entity_s* e,
-                             float out[4]); // instance: rim light, reflections' strength and blur (vr_envmap.cpp)
-    unsigned VR_EnvCubeTexture(void);       // the reflections' cube map (0: none yet; vr_envmap.cpp)
-    unsigned VR_WaterCubeTexture(void);     // the water's reflections' cube map (0: none this frame; vr_envmap.cpp)
-    void     VR_PortalView(void);
+    void    VR_AliasLightDir(const struct entity_s* e,
+                             float dir[4]); // instance: the direction the model is shaded from (w 0: the fixed one)
+    void    VR_AliasAmbient(const struct entity_s* e,
+                            const float            matrix[16],
+                            const void*            aliashdr,
+                            int                    enabled,
+                            float                  cube[24]); // instance: the light around it, 6 faces (vr_ambient.cpp)
+    void    VR_AliasSurface(const struct entity_s* e,
+                            float out[4]); // instance: rim light, reflections' strength and blur (vr_envmap.cpp)
+    qvk_tex VR_EnvCubeTexture(void);       // the reflections' cube map (0: none yet; vr_envmap.cpp)
+    qvk_tex VR_WaterCubeTexture(void);     // the water's reflections' cube map (0: none this frame; vr_envmap.cpp)
+    void    VR_PortalView(void);
     struct mleaf_s* VR_PortalViewLeaf(
         struct mleaf_s* leaf); // ... the leaf it is seen from: the destination's (R_SetupView)
                                // // teleporters (vr_portals.cpp): the view through the gate moved there (R_RenderView)
@@ -489,11 +490,11 @@ extern "C"
     void VR_PortalClip(float proj[16], const float view[16]); // ... its oblique near plane (R_SetFrustum)
     void VR_DrawPortalMask(void); // ... its depth outside the gate on screen (R_RenderScene)
     void VR_PortalFrameData(float plane[8][4], float mins[8][4], float maxs[8][4]); // ... the side shown in this view (VR_WaterView)
-    float    VR_TeleportOpacity(void);    // starry surface opacity in the current view
-    unsigned VR_PortalTexture(void);      // ... the view through it for this eye's teleport faces (0: none)
-    unsigned VR_GatePictureTexture(void); // the hub gate's picture of where it leads (0: none; vr_gatepicture.cpp)
-    void     VR_GatePictureBefore(void);  // SCR_UpdateScreen: before the frame's views (the entities without the hands)
-    void     VR_GatePictureAfter(void);   // ... and after them: the picture taken, read, shown
+    float   VR_TeleportOpacity(void);    // starry surface opacity in the current view
+    qvk_tex VR_PortalTexture(void);      // ... the view through it for this eye's teleport faces (0: none)
+    qvk_tex VR_GatePictureTexture(void); // the hub gate's picture of where it leads (0: none; vr_gatepicture.cpp)
+    void    VR_GatePictureBefore(void);  // SCR_UpdateScreen: before the frame's views (the entities without the hands)
+    void    VR_GatePictureAfter(void);   // ... and after them: the picture taken, read, shown
     // Stepping into the hub's portal (vr_gatetransition.cpp).
     int VR_GateTransitionFrame(void); // SCR_UpdateScreen: nonzero: the frame is not drawn (the load runs under the cover)
     int  VR_GateTransitionBlending(void);      // V_UpdateBlend: the blend changes each frame
@@ -578,10 +579,10 @@ extern "C"
                        float                  wound[4],
                        float box[4]); // R_InitBModelInstance: a held prop's blood (vr_wounds.cpp): its box mask's layer
                                       // + 1 (0 none), size in texels, opacity; its box's centre, 1 / its largest side
-    unsigned VR_WoundTexture(void);   // the wound masks' texture array (0: none; vr_wounds.cpp)
-    unsigned VR_WoundFineTexture(void);    // your own body's and hands' finer masks (vr_wounds_own_res; 0: none)
-    unsigned VR_WoundBloodTexture(void);   // ... the blood on them that isn't yours (one channel; 0: none)
-    unsigned VR_DlightmapTexture(void);    // vr_gl_world_dlmap: the frame's dynamic lights in a texture laid out as the
+    qvk_tex VR_WoundTexture(void);    // the wound masks' texture array (0: none; vr_wounds.cpp)
+    qvk_tex VR_WoundFineTexture(void);     // your own body's and hands' finer masks (vr_wounds_own_res; 0: none)
+    qvk_tex VR_WoundBloodTexture(void);    // ... the blood on them that isn't yours (one channel; 0: none)
+    qvk_tex VR_DlightmapTexture(void);     // vr_gl_world_dlmap: the frame's dynamic lights in a texture laid out as the
                                            // lightmap (DlightTex, unit 15; 0: not this frame)
     void  VR_WoundFrameData(float out[2]); // the fine masks' relief: burns', blood's (Water3.zw in the frame data)
     void  VR_RetroLightFrameData(float out[24]); // retro lighting (vr_retrolight.cpp): the frame data's RetroLight[6]
@@ -806,15 +807,15 @@ extern "C"
                             struct gltexture_s**    fullbright,
                             float extmat[4]); // R_AddBModelCall: the maps drawn; CF_SPECMAP if a specular map
 
-    // The scene's framebuffers, for the module's passes over it (vr_gfx_gl.cpp; Ironwail's framebufs).
-    unsigned VR_OpaqueSceneTexture(void); // the opaque scene's colours translucent liquids can read (0: none)
-    void     VR_BindOpaqueScene(void);    // R_DrawBrushModels_Water: ... on unit 6, resolved first with MSAA
-    unsigned VR_SceneTarget(unsigned* color,
-                            unsigned* depth,
-                            int*      samples,
-                            int       viewport[4]); // the scene's framebuffer, textures (0: the window's), viewport
-    void VR_NativeTextureDeleted(unsigned texnum); // GL_DeleteNativeTexture: framebuffers kept with it attached deleted
-                                                   // (a name GL hands out again is another texture)
+    // The scene's targets, for the module's passes over it (vr_gfx_gl.cpp; Ironwail's framebufs).
+    qvk_tex VR_OpaqueSceneTexture(void); // the opaque scene's colours translucent liquids can read (0: none)
+    void    VR_BindOpaqueScene(void);    // R_DrawBrushModels_Water: ... on unit 6, resolved first with MSAA
+    void    VR_SceneTarget(qvk_tex* color,
+                           qvk_tex* depth,
+                           int*     samples,
+                           int      viewport[4]); // the scene's textures (0: the window's), samples and viewport
+    void VR_NativeTextureDeleted(qvk_tex texnum); // GL_DeleteNativeTexture: framebuffers kept with it attached deleted
+                                                  // (a name GL hands out again is another texture)
 
     // Model loading (vr_modelload.cpp; gl_model.c). `mod` is the model loading, `hdr` its aliashdr_t.
     void VR_FillSurfaceLux(struct msurface_s* surf,
@@ -945,49 +946,48 @@ extern "C"
     void VR_FrameGenView(void);    // R_RenderView, after the flat look, before the visor HUD and crosshair: frame
                                    // generation's HUD-less copy (vr_dlssfg.cpp)
     int VR_DlssDrawn(void); // R_SceneDrawnSize: 1 when flat DLSS wrote this frame's view back at its full size (vr_dlss.cpp)
-    // R_WarpScaleView: flat DLSS's result where DLSS wrote it, and its framebuffer (0: the scene's colour holds it);
-    // ... copied into the scene's colour (vr_dlss.cpp)
-    unsigned VR_DlssOutput(unsigned* fbo);
-    void     VR_DlssSettle(void);
+    // R_WarpScaleView: flat DLSS's result where DLSS wrote it (0: the scene's colour holds it); ... copied into the
+    // scene's colour (vr_dlss.cpp)
+    qvk_tex VR_DlssOutput(void);
+    void    VR_DlssSettle(void);
     int VR_FlatUpscaling(int srcw,
                          int srch,
                          int w,
                          int h); // R_WarpScaleView: 1 when the window's view is resampled by vr_flat_upscale (Bilinear, FSR, NIS)
-    unsigned VR_FlatUpscaleSource(int allocw, int alloch); // ... the framebuffer the warp draws it into at its own size
-    void     VR_FlatUpscaleResolve(
-        unsigned srctex,
-        unsigned srcfbo,
-        int      srcw,
-        int      srch,
-        int      allocw,
-        int      alloch,
-        unsigned target,
-        int      x,
-        int      y,
-        int      w,
-        int      h); // ... resampled into (x, y, w, h) of target from srctex (of srcfbo; 0: the warp's)
+    qvk_image VR_FlatUpscaleSource(int allocw, int alloch); // ... the image the warp draws it into at its own size
+    void      VR_FlatUpscaleResolve(
+        qvk_tex   srctex,
+        int       srcw,
+        int       srch,
+        int       allocw,
+        int       alloch,
+        qvk_image target,
+        int       x,
+        int       y,
+        int       w,
+        int       h); // ... resampled into (x, y, w, h) of target (0: the window's) from srctex (0: the warp's image)
     int VR_FlatBulletTimeLook(
         void); // flatscreen play, bullet time's look on the window: the post-process pass is needed (vr_tonemap.cpp)
     int VR_FlatLook(void); // flatscreen play's look (glow, grade, vignette) on: the post-process's target is needed (vr_flatlook.cpp)
     void VR_FlatHdrFrame(void); // GL_BeginRendering: flat-screen HDR output's choice for the frame, its float target (vr_flathdr.cpp)
     void VR_FlatHdrResolve(void); // GL_EndRendering, after the tools' windows: the float target's SDR picture into the back buffer
-    // R_WarpScaleView: the framebuffer to draw the window's view into for the look to read, and its texture (0: the
-    // window's target as ever)
-    unsigned VR_FlatLookSource(unsigned* texture);
-    void     VR_FlatLookApply(unsigned texture); // R_RenderView, after R_WarpScaleView: flatscreen play's look over the
+    // R_WarpScaleView: the image to draw the window's view into for the look to read, and its texture (0: the window's
+    // target as ever)
+    qvk_image VR_FlatLookSource(qvk_tex* texture);
+    void      VR_FlatLookApply(qvk_tex texture); // R_RenderView, after R_WarpScaleView: flatscreen play's look over the
                                                  // window's view, before the HUD (vr_flatlook.cpp)
     void VR_VisorSeatPanels(
         void); // splitscreen, seats in tiles: the current seat's visor panels' images, in its pass before its view (vr_visor.cpp)
-    void VR_DrawVisor(unsigned framebuffer,
-                      int      x,
-                      int      y,
-                      int      w,
+    void VR_DrawVisor(qvk_image target,
+                      int       x,
+                      int       y,
+                      int       w,
                       int h); // R_RenderView, after VR_FlatLookApply: flatscreen play's visor HUD over the window's
-                              // view, into `framebuffer` at the view's rectangle (vr_visor.cpp)
-    void VR_DrawFlatCrosshair(unsigned framebuffer,
-                              int      x,
-                              int      y,
-                              int      w,
+                              // view, into `target` (0: the window's) at the view's rectangle (vr_visor.cpp)
+    void VR_DrawFlatCrosshair(qvk_image target,
+                              int       x,
+                              int       y,
+                              int       w,
                               int h); // R_RenderView, after VR_DrawVisor: flatscreen play's visor crosshair (vr_flat_xhair)
                                       // over the window's view, outside the visor's lens (vr_flatxhair.cpp)
     float VR_FlatNearPlane(

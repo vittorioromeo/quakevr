@@ -30,6 +30,7 @@
 #include "glquake.h"
 #include "host.h"
 #include "q_sound.h"
+#include "r_passes.h"
 #include "render.h"
 #include "screen.h"
 
@@ -329,7 +330,8 @@ void command_f()
             GLuint       fbo   = 0;
             GL_GenFramebuffersFunc(1, &fbo);
             GL_BindFramebufferFunc(GL_FRAMEBUFFER, fbo);
-            GL_FramebufferTexture2DFunc(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, be->acquireEyeImage(1), 0);
+            (void)be->acquireEyeImage(1); // (no name of OpenGL's: 0)
+            GL_FramebufferTexture2DFunc(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, 0, 0);
             glReadPixels(8, 8, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, px);
             be->releaseEyeImage(1);
             GL_BindFramebufferFunc(GL_FRAMEBUFFER, bound);
@@ -645,22 +647,6 @@ bool arrivalSpace(float yaw, float& spaceYaw)
     return true;
 }
 
-void drawEye(int eye, unsigned fbo, int x, int y, int width, int height)
-{
-    const hands::State& s = hands::current();
-    if (st.phase == Phase::Idle || st.cover == Cover::Violet || !s.valid)
-    {
-        return;
-    }
-    if (st.phase == Phase::Melting && st.whole <= coveredFrames) // (the player put in his place in the first frames)
-    {
-        st.arrivalEye = s.playerOrigin + glm::vec3{0.f, 0.f, viewHeight};
-    }
-    const Fov&       fov = frameState().eyes[eye].fov;
-    const glm::vec3& a   = s.eyeAngles[eye];
-    draw(View{fbo, x, y, width, height, s.eyeOrigin[eye], {a.x, a.y, a.z}, tanf(fov.left), tanf(fov.right), tanf(fov.up), tanf(fov.down)});
-}
-
 bool covers()
 {
     return st.phase == Phase::Holding;
@@ -746,6 +732,34 @@ extern "C" int VR_GateTransitionDraws(void)
                    !stereo::isStill() && !VR_PortalDrawing()
                ? 1
                : 0;
+}
+
+// The cover over an eye's scene (V_RenderView's; r_passes.h), before its glow and post-process.
+extern "C" void VR_Wash_Draw(qvk_cmd* /* c */, const r_view_t* v)
+{
+    using namespace gatetransition;
+    const hands::State& s = hands::current();
+    if (v->kind != R_VIEW_EYE || st.phase == Phase::Idle || st.cover == Cover::Violet || !s.valid)
+    {
+        return;
+    }
+    if (st.phase == Phase::Melting && st.whole <= coveredFrames) // (the player put in his place in the first frames)
+    {
+        st.arrivalEye = s.playerOrigin + glm::vec3{0.f, 0.f, viewHeight};
+    }
+    const Fov&       fov = frameState().eyes[v->eye].fov;
+    const glm::vec3& a   = s.eyeAngles[v->eye];
+    draw(View{framebufs.composite.fbo,
+              v->area.x,
+              v->area.y,
+              v->area.w,
+              v->area.h,
+              s.eyeOrigin[v->eye],
+              {a.x, a.y, a.z},
+              tanf(fov.left),
+              tanf(fov.right),
+              tanf(fov.up),
+              tanf(fov.down)});
 }
 
 extern "C" void VR_GateTransitionDraw(void)

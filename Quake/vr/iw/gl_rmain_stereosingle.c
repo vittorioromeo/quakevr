@@ -25,7 +25,8 @@ void R_RenderStereoSingle (void)
 							  // right eye's cull the frame before, and the left eye lost what only it sees
 	{
 		framesetup_t saved = framesetup;
-		framesetup.scene_fbo = VR_StereoSingleBeginScene (); // (a pass that binds the scene again binds the arrays)
+		VR_StereoSingleBeginScene ();
+		framesetup.scene_fbo = GL_BoundDrawFramebuffer (); // (a pass that binds the scene again binds the arrays)
 		Fog_EnableGFog ();
 		R_DrawEntitiesOnList (false);
 		VR_StereoSingleEndScene ();

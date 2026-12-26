@@ -49,7 +49,6 @@ void               holdFrame(); // Holding: a headset's frame begun and not draw
 // VR_OnSetAngle, the server's `yaw` for the player: true, the play space's turn to arrive with (else the head faces `yaw`).
 [[nodiscard]] bool arrivalSpace(float yaw, float& spaceYaw);
 
-// An eye's scene drawn into `fbo` (VR_RenderView, before its glow and post-process): the cover over it.
-void drawEye(int eye, unsigned fbo, int x, int y, int width, int height);
+// (An eye's cover, over its scene and before its glow and post-process: VR_Wash_Draw, r_passes.h.)
 
 } // namespace qvr::gatetransition
