@@ -951,43 +951,9 @@ void encode(const Stamp& s, za::U8* p)
 
 // The flushes' program: a slot's quad, the mark's texel read as the live marks read it, its factor halved (the blend
 // doubles it: GL_DST_COLOR, GL_SRC_COLOR multiplies the slot by it, in 0..2).
-constexpr const char* bakeVertexSource = R"(#version 430
-layout(location=0) in vec4 in_posst;
-layout(location=1) in vec4 in_cell;
-layout(location=0) out vec2 out_st;
-layout(location=1) flat out vec2 out_cell;
-void main()
-{
-	gl_Position = vec4(in_posst.xy, 0.0, 1.0);
-	out_st = in_posst.zw;
-	out_cell = in_cell.xy;
-}
-)";
+constexpr const char* bakeVertexSource = ""; // Quake/shaders/decals/permdecals_bake.vert
 
-constexpr const char* bakeFragmentSource = R"(#version 430
-layout(binding=0) uniform sampler2D DecalAtlas;
-layout(location=0) in vec2 in_st;
-layout(location=1) flat in vec2 in_cell;
-layout(location=0) out vec4 out_color;
-void main()
-{
-	if (in_cell.x < -0.5) // (a slot emptied: drawn without blending)
-	{
-		out_color = vec4(vec3(512.0 / 1023.0), 1.0);
-		return;
-	}
-	if (any(lessThan(in_st, vec2(0.0))) || any(greaterThan(in_st, vec2(1.0))))
-		discard;
-	const vec2 inset = vec2(0.5 / 2048.0, 0.5 / 1280.0);
-	const vec2 cellsize = vec2(1.0 / 8.0, 1.0 / 5.0);
-	int cell = int(in_cell.x + 0.5);
-	vec2 at = vec2(float(cell % 8), float(cell / 8)) * cellsize + inset + in_st * (cellsize - 2.0 * inset);
-	vec4 t = texture(DecalAtlas, at);
-	if (t.a < 1.0 / 255.0)
-		discard; // (nothing of the mark's here: the blood's min would take a scuff's lighter dust under it to no change)
-	out_color = vec4((t.rgb * in_cell.y + (1.0 - t.a)) * 0.5, 0.5);
-}
-)";
+constexpr const char* bakeFragmentSource = ""; // Quake/shaders/decals/permdecals_bake.frag
 
 } // namespace
 

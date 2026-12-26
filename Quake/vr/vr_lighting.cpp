@@ -155,29 +155,9 @@ bool ensureProgram()
         return true;
     }
     // (QVR_HOLES: the world's position on to holesFs, the carved world's discard)
-    static constexpr const char* vsBody = R"(
-layout(location = 0) uniform mat4 MVP;
-layout(location = 4) uniform vec4 ClipPlane;
-layout(location = 0) in vec3 Pos;
-#ifdef QVR_HOLES
-out vec3 in_pos;
-#endif
-void main()
-{
-    gl_Position = MVP * vec4(Pos, 1.0);
-    gl_ClipDistance[0] = dot(ClipPlane, vec4(Pos, 1.0));
-#ifdef QVR_HOLES
-    in_pos = Pos;
-#endif
-}
-)";
+    static constexpr const char* vsBody = ""; // Quake/shaders/lighting/shadow.vert
     // (the world's casters only: their positions are the world's; QVR_CF_WORLD_STATIC always theirs)
-    static constexpr const char* holesFs = "#version 430\n" QVR_WORLD_HOLES_BUFFER
-                                           "const uint QVR_CF_WORLD_STATIC = 0x40000000u;\n"
-                                           "const uint in_flags = QVR_CF_WORLD_STATIC;\n"
-                                           "in vec3 in_pos;\n"
-                                           "void main()\n"
-                                           "{\n" QVR_WORLD_HOLES_DISCARD "}\n";
+    static constexpr const char* holesFs = ""; // Quake/shaders/lighting/shadow_holes.frag
     char                         vs[1024];
     q_snprintf(vs, sizeof(vs), "#version 430\n%s", vsBody);
     depthProgram = gfx::glProgram(vs, nullptr, "vr shadow depth");
@@ -194,33 +174,7 @@ void main()
         // & 7) and its viewport, each draw's instances its faces; the same arithmetic as the one above.
         static constexpr const char* extensions[4] =
             {"", "GL_ARB_shader_viewport_layer_array", "GL_AMD_vertex_shader_viewport_index", "GL_NV_viewport_array2"};
-        static constexpr const char* layeredBody = R"(
-struct Draw
-{
-    mat4 MVP[6];
-    vec4 ClipPlane;
-};
-layout(std430, binding = 7) restrict readonly buffer DrawBuffer
-{
-    Draw draws[];
-};
-layout(location = 0) in uint Entry;
-layout(location = 1) in vec3 Pos;
-#ifdef QVR_HOLES
-out vec3 in_pos;
-#endif
-void main()
-{
-    uint face = Entry & 7u;
-    uint draw = Entry >> 3;
-    gl_Position = draws[draw].MVP[face] * vec4(Pos, 1.0);
-    gl_ClipDistance[0] = dot(draws[draw].ClipPlane, vec4(Pos, 1.0));
-    gl_ViewportIndex = int(face);
-#ifdef QVR_HOLES
-    in_pos = Pos;
-#endif
-}
-)";
+        static constexpr const char* layeredBody = ""; // Quake/shaders/lighting/shadow_layered.vert
         char                         source[1536];
         q_snprintf(source,
                    sizeof(source),

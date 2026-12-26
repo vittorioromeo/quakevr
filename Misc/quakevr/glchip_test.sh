@@ -9,23 +9,25 @@
 AGENT=${1:?worktree name}
 QT_NAME=glchip
 source "$(dirname "$0")/qvrtest.sh"
-F="vr_gl_limits_audit: |vr_eyecheck_test: |vr_gltexels_test: |vr_gles_report: |samplers in a stage|OVER|STALE"
+F="vr_gl_limits_audit: |limits_audit: heaviest|vr_eyecheck_test: |vr_gltexels_test: |vr_gles_report: |samplers in a stage|OVER|STALE"
 game() { bash "$KIT/run.sh" "$AGENT" -Draw -Timeout 400 -Filter "$F" -QuitOn "^vr_gl_limits_audit: [0-9]" "$@" 2>&1; }
 es() { QVR_GLES_COMPAT=1 QVR_GLES_CLIP_CONTROL=1 game -ExtraArgs "-gllimits 24 4 4 24" "$@"; }
 has() { grep -qaE "$2" <<<"$1" && echo 1 || echo 0; }
+compiled() { has "$1" "limits_audit: heaviest vertex stage [1-9]"; } # (a program with no storage block at all: no text was compiled)
 fits() { # fits <output> <what>: the audit's verdict (its line can be wrapped after "blocks")
-    check "$(has "$1" "^vr_gl_limits_audit: [1-9][0-9]* programs, 0 over")" "$2: every program within the limits"
+    check "$(($(compiled "$1") & $(has "$1" "^vr_gl_limits_audit: [1-9][0-9]* programs, 0 over")))" "$2: every program within the limits"
 }
+no_errors() { check "$(($(compiled "$1") & $(has "$1" "vr_gles_report: .*, 0 shader errors")))" "$2: no shader error"; }
 
 out=$(es -Script "vr_standalone_preset 2; map vrstart; wait150; vr_gltexels_test; vr_eyecheck_test live 2; wait2500; vr_gles_report; vr_gl_limits_audit; quit")
 check "$(has "$out" "storage are on in this run")" "4 blocks a shader: the arrays are read as buffer textures"
 expect_verdict "$out" "vr_eyecheck_test" "black eyes: the third way gives a picture, and is remembered"
-check "$(has "$out" "vr_gles_report: .*, 0 shader errors")" "the Quest 2 level: no shader error"
+no_errors "$out" "the Quest 2 level"
 fits "$out" "the Quest 2 level"
 
 out=$(es -Script "vr_standalone_preset 2; map vrstart; wait150; vr_gl_world_dlmap 0; vr_gl_world_lite 0; wait400; vr_eyecheck_test live 3; wait3000; vr_gles_report; vr_gl_limits_audit; quit")
 expect_verdict "$out" "vr_eyecheck_test" "black every way: the usual one again, and remembered"
-check "$(has "$out" "vr_gles_report: .*, 0 shader errors")" "the whole shaders: no shader error"
+no_errors "$out" "the whole shaders"
 fits "$out" "the whole shaders"
 
 out=$(es -Script "vr_standalone_preset 0; map e1m1; wait150; vr_gl_limits_audit; quit")

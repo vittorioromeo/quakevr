@@ -330,6 +330,7 @@ upscale/dlss_depth.comp Quake/vr/vr_dlss.cpp depthCopyCs
 
 ! Quake/vr/vr_glutil.cpp nothingVs in place of a program that GL can't make
 ! Quake/vr/vr_glutil.cpp nothingFs the same
+! Quake/vr/vr_glutil.cpp nothingCs the same
 ! Quake/vr/vr_gltexels.cpp cases the test of a rewriting that OpenGL ES alone needs
 ! Quake/thirdparty/imgui/imgui_impl_opengl3.cpp vertex_shader_glsl_120 for GLSL versions we don't ask ImGui for
 ! Quake/thirdparty/imgui/imgui_impl_opengl3.cpp vertex_shader_glsl_300_es the same

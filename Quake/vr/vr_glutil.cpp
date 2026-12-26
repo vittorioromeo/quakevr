@@ -331,22 +331,9 @@ namespace
 #endif
 
 // readTexImage's ES form's depth copy: a triangle over the target, each texel's depth bits as an unsigned integer.
-constexpr const char* depthBitsVs =
-    "#version 430\n"
-    "void main()\n"
-    "{\n"
-    "    gl_Position = vec4(float((gl_VertexID & 1) * 4 - 1), float((gl_VertexID & 2) * 2 - 1), 0.0, 1.0);\n"
-    "}\n";
-constexpr const char* depthBitsFs =
-    "#version 430\n"
-    "layout(location = 0) uniform int Level;\n"
-    "layout(binding = 0) uniform sampler2D Depth;\n"
-    "layout(location = 0) out uvec4 Bits;\n"
-    "void main()\n"
-    "{\n"
-    "    Bits = uvec4(floatBitsToUint(texelFetch(Depth, ivec2(gl_FragCoord.xy), Level).r), 0u, 0u, 0u);\n"
-    "}\n";
-constexpr int depthStripRows = 256; // rows read back at a time (RGBA_INTEGER: 16 bytes a texel)
+constexpr const char* depthBitsVs    = "";  // Quake/shaders/common/depth_bits.vert
+constexpr const char* depthBitsFs    = "";  // Quake/shaders/common/depth_bits.frag
+constexpr int         depthStripRows = 256; // rows read back at a time (RGBA_INTEGER: 16 bytes a texel)
 
 struct EsReadback // (made on first use; the context's for the session)
 {
