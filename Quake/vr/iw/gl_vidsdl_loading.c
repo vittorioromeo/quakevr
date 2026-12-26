@@ -34,18 +34,12 @@ void VID_LoadingSwap (void)
 =================
 VID_LoadingLastFrame -- QVR
 
-The loading panel's backdrop (flatloadbar2): the number of the last frame GL_EndRendering drew (0: none yet) and the
-window's buffer that holds it: the front once presented, else the back (left unpresented: nothing drew there since, as
-a load draws nothing). ES can't read its front buffer (and its back is undefined after a present): none.
+The loading panel's backdrop (flatloadbar2): the number of the last frame GL_EndRendering drew (0: none yet), which the
+window's image holds till the panel draws into it.
 =================
 */
-unsigned VID_LoadingLastFrame (int *buffer)
+unsigned VID_LoadingLastFrame (void)
 {
-	*buffer = vid_lastpresented ? GL_FRONT : GL_BACK;
-#ifdef __ANDROID__
-	if (vid_lastpresented)
-		return 0;
-#endif
 	return vid_framesdrawn;
 }
 

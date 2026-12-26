@@ -271,12 +271,20 @@ typedef struct {
 void			  vk_window_open (const qvk_init_desc *d, bool bysdl);
 void			  vk_window_close (void);
 vk_window_numbers vk_window_count (void);
-void			  vk_window_lose (void); // tests: as if the system had taken the surface back
+// Tests:
+#define VK_CORNERS_WIDTH  80
+#define VK_CORNERS_HEIGHT 60
+extern bool		  vk_window_small;		 // as if it were minimised
+extern bool		  vk_window_watch;		 // what is shown is read back:
+extern uint32_t	  vk_window_ticket;		 // qvk_read_later's, of the last frame shown
+void			  vk_window_lose (void); // as if the system had taken the surface back
+void			  vk_window_corners (byte *rows); // vk_selftest_window.c: a picture with a number in each corner, RGBA
 
 // ---- vk_selftest.c
 typedef struct {
 	const char *name;
 	void (*run) (void);
+	void *(*window) (void); // makes a hidden SDL_Window for it, or NULL
 } vk_selftest;
 void vk_selftest_objects (void); // vk_selftest_objects.c
 void vk_selftest_draws (void);
@@ -285,4 +293,6 @@ void vk_selftest_queries (void); // vk_selftest_queries.c
 void vk_selftest_checker (void); // vk_selftest_checker.c
 void vk_selftest_dump (void);	 // vk_dump.c
 void vk_selftest_record (void);	 // vk_selftest_record.c
+void vk_selftest_window (void);	 // vk_selftest_window.c
+void *vk_selftest_window_make (void);
 void vk_check (bool good, const char *fmt, ...) FUNC_PRINTF (2, 3); // one check of the running self-test

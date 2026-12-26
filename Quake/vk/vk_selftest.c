@@ -16,6 +16,7 @@ static const vk_selftest tests[] = {
 	{"checker", vk_selftest_checker},
 	{"dump", vk_selftest_dump},
 	{"record", vk_selftest_record},
+	{"window", vk_selftest_window, vk_selftest_window_make},
 };
 
 static int checks, failures;
@@ -42,7 +43,7 @@ int VK_SelfTest (void)
 {
 	const int			p = COM_CheckParm ("-vkselftest");
 	const char		   *name = p && p + 1 < com_argc ? com_argv[p + 1] : "";
-	const qvk_init_desc d = {.validate = COM_CheckParm ("-vkdebug") != 0, .mobile = COM_CheckParm ("-vkmobile") != 0};
+	qvk_init_desc		d = {.validate = COM_CheckParm ("-vkdebug") != 0, .mobile = COM_CheckParm ("-vkmobile") != 0};
 	const vk_selftest  *t = NULL;
 	uint32_t			errors, apart;
 	bool				validated;
@@ -51,6 +52,8 @@ int VK_SelfTest (void)
 	for (i = 0; i < countof (tests); i++)
 		if (!strcmp (tests[i].name, name))
 			t = &tests[i];
+	if (t && t->window)
+		d.window = t->window ();
 	if (!t || !qvk_init (&d))
 	{
 		Con_SafePrintf ("VKSELFTEST %s: FAIL (%s)\n", name, t ? "no device" : "no such test");

@@ -1,3 +1,18 @@
 # The files that the Vulkan port is done with (docs/vr-port/vulkan/DESIGN.md, 11): paths below Quake/, one a line. A name of
 # OpenGL's in one of them fails the build's checks (qvr_checks vk_ported); golden.py has the reference draw these files alone.
 # What is left: python Misc/quakevr/vulkan/ledger.py
+
+# C2: window, present, loading panel, screen updates
+gl_screen.c
+gl_vidsdl.c
+vk/vk_window.c
+vr/iw/gl_screen_drawsbar.c
+vr/iw/gl_screen_nethud.c
+vr/iw/gl_screen_relight.c
+vr/iw/gl_screen_seattiles.c
+vr/iw/gl_vidsdl_fbshadow.c
+vr/iw/gl_vidsdl_loading.c
+vr/vr_eyecheck.cpp
+vr/vr_eyecheck.h
+vr/vr_eyecheck.hpp
+vr/vr_shaderload.cpp
