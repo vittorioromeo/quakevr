@@ -2696,7 +2696,7 @@ void refreshPits()
     if (pitEnd && pitEnd <= worldDecals.size())
     {
         gfx::update(worldDecalBuffer,
-                    &worldDecals[pitFirst],
+                    worldDecals.data(),
                     pitFirst * sizeof(WorldDecal),
                     (pitEnd - pitFirst) * sizeof(WorldDecal));
     }

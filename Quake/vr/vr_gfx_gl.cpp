@@ -65,11 +65,34 @@ struct Open
     const r_view_t* view{nullptr}; // null: no view's (a canvas)
 };
 
+// A canvas's pass, from its beginning to its end.
+struct CanvasPass
+{
+    bool       active{false};
+    qvk_cmd*   c{nullptr};
+    qvk_stream stream{QVK_WINDOW};
+    qvk_image  mipmapped{};  // its image, if its mipmaps are to be made again
+    za::U64    refusedIn{0}; // the frame in which its pass couldn't begin
+};
+
+struct Canvases
+{
+    CanvasPass drawn2D; // begin2D() to end2D()
+    glcanvas_t before{};
+    CanvasPass panel; // beginCanvas() to endCanvas()
+};
+mem::Device<Canvases> canvases;
+
 int drawsOutside = 0; // seat-shared: draws made with no pass open, so far
 
 // Where a draw goes. None: nothing is drawn; said the first time, then now and then, not each frame.
 [[nodiscard]] Open openPass(const char* what)
 {
+    const auto refused = [](const CanvasPass& p) { return p.refusedIn && p.refusedIn == qvk_frame_number(); };
+    if (refused(canvases.drawn2D) || refused(canvases.panel))
+    {
+        return {}; // (a canvas whose pass couldn't begin, said then: not into the pass around it)
+    }
     Open open;
     open.c = R_OpenPass(&open.view);
     if (!open.c && drawsOutside++ % 100000 == 0)
@@ -342,13 +365,14 @@ void drawVertices(const Open& open, qvk_range vertices, za::SizeT count, const g
 
 // New contents for a buffer kept over frames. Written in place, before this frame's passes; into a new buffer when it
 // is too small, or when this frame has draws of the old contents (`usedIn`: they keep the old one).
-void put(const char* name, qvk_buffer& buffer, za::SizeT& capacity, za::U64 usedIn, const void* data, za::SizeT bytes)
+void put(const char* name, qvk_buffer& buffer, za::SizeT& capacity, za::U64& usedIn, const void* data, za::SizeT bytes)
 {
     if (bytes > capacity || (buffer.id && usedIn == qvk_frame_number()))
     {
         qvk_buffer_destroy(&buffer);
         capacity = bytes > capacity ? bytes + bytes / 2 : capacity; // room to grow
         buffer   = qvk_buffer_create(name, static_cast<uint32_t>(capacity), nullptr);
+        usedIn   = 0;
     }
     qvk_buffer_write(buffer, 0, data, static_cast<uint32_t>(bytes));
 }
@@ -432,7 +456,7 @@ void upload(StorageBuffer& b, const void* data, za::SizeT bytes)
     }
 }
 
-void update(StorageBuffer& b, const void* data, za::SizeT offset, za::SizeT bytes)
+void update(StorageBuffer& b, const void* contents, za::SizeT offset, za::SizeT bytes)
 {
     if (!b.buffer.id || bytes == 0 || offset + bytes > b.size)
     {
@@ -440,12 +464,13 @@ void update(StorageBuffer& b, const void* data, za::SizeT offset, za::SizeT byte
     }
     if (b.readIn == qvk_frame_number())
     {
-        // Draws of this frame read the old contents: a new buffer with them (made by growing it a little), and that changed.
-        b.capacity += 256;
-        qvk_buffer_grow(&b.buffer, static_cast<uint32_t>(b.capacity));
-        b.readIn = 0;
+        put("vr storage", b.buffer, b.capacity, b.readIn, contents, b.size); // (draws of this frame read the old contents)
+        return;
     }
-    qvk_buffer_write(b.buffer, static_cast<uint32_t>(offset), data, static_cast<uint32_t>(bytes));
+    qvk_buffer_write(b.buffer,
+                     static_cast<uint32_t>(offset),
+                     static_cast<const unsigned char*>(contents) + offset,
+                     static_cast<uint32_t>(bytes));
 }
 
 qvk_range range(const StorageBuffer& b)
@@ -1111,25 +1136,12 @@ glm::vec4 fontGlyph(unsigned char c, float* grow)
 namespace
 {
 
-// A canvas's pass, from its beginning to its end.
-struct CanvasPass
-{
-    bool       active{false};
-    qvk_cmd*   c{nullptr};
-    qvk_stream stream{QVK_WINDOW};
-    qvk_image  mipmapped{}; // its image, if its mipmaps are to be made again
-};
-
-struct Canvases
-{
-    CanvasPass drawn2D; // begin2D() to end2D()
-    glcanvas_t before{};
-    CanvasPass panel; // beginCanvas() to endCanvas()
-};
-mem::Device<Canvases> canvases;
-
 void beginPass(CanvasPass& p, const RenderTarget& target, qvk_stream stream, const char* name, qvk_load load)
 {
+    if (R_OpenPass(nullptr))
+    {
+        stream = QVK_BEFORE; // (one stream has one pass open: from inside another pass it goes before all of them)
+    }
     p.active    = true;
     p.stream    = stream;
     p.mipmapped = target.levels > 1 ? target.image : qvk_image{};
@@ -1138,6 +1150,7 @@ void beginPass(CanvasPass& p, const RenderTarget& target, qvk_stream stream, con
     pass.color[0].image = target.image;
     pass.color[0].load  = load; // (cleared: to transparent black)
     p.c                 = R_BeginPass(stream, &pass, 1, nullptr);
+    p.refusedIn         = p.c ? 0 : qvk_frame_number();
     if (p.c)
     {
         const qvk_view none{};
@@ -1179,8 +1192,7 @@ void onGameDirChanged()
 void begin2D(const RenderTarget& target, int virtualWidth, int virtualHeight, qvk_stream stream)
 {
     Draw_Flush();
-    // (One stream has one pass open: from inside another pass it goes before all of them.)
-    beginPass(canvases.drawn2D, target, R_OpenPass(nullptr) ? QVK_BEFORE : stream, "vr canvas", QVK_LOAD);
+    beginPass(canvases.drawn2D, target, stream, "vr canvas", QVK_LOAD);
     canvases.before = glcanvas;
 
     // A canvas of its own: the virtual screen over the whole target, y down.
@@ -1303,7 +1315,7 @@ void picture(const Picture& p, float x, float y, float w, float h)
 
 } // namespace draw2D
 
-void beginCanvas(RenderTarget& canvas, int width, int height, bool mipmaps, float lodBias)
+void beginCanvas(RenderTarget& canvas, int width, int height, bool mipmaps, float lodBias, qvk_stream stream)
 {
     if (!canvas.ensure(width, height, RenderTargetFormat{.mipmaps = mipmaps}, "panel canvas"))
     {
@@ -1317,7 +1329,7 @@ void beginCanvas(RenderTarget& canvas, int width, int height, bool mipmaps, floa
                                 static_cast<qvk_sampler>(
                                     QVK_LINEAR | QVK_MIP_LINEAR | QVK_ANISO8 | (lodBias != 0.f ? QVK_CANVAS_BIAS : 0)));
     }
-    beginPass(canvases.panel, canvas, QVK_WINDOW, "vr panel canvas", QVK_CLEAR);
+    beginPass(canvases.panel, canvas, stream, "vr panel canvas", QVK_CLEAR);
 }
 
 void endCanvas()

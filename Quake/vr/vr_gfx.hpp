@@ -145,8 +145,9 @@ struct StorageBuffer
     mutable za::U64 readIn{0};   // the frame it was last given out in (range)
 };
 void upload(StorageBuffer& buffer, const void* data, za::SizeT bytes);
-// `bytes` of it from `offset` changed, the rest kept; within what was uploaded, else nothing.
-void update(StorageBuffer& buffer, const void* data, za::SizeT offset, za::SizeT bytes);
+// `bytes` of it from `offset` changed, the rest kept; within what was uploaded, else nothing. `contents`: all of it, as
+// it is now (from its start, not from `offset`): sent whole where this frame's draws still read the old contents.
+void update(StorageBuffer& buffer, const void* contents, za::SizeT offset, za::SizeT bytes);
 // What was uploaded, for a view's storage (qvk_view::storage) or a draw's own (qvk_bind). Asked for again in each frame
 // that reads it: a later upload of the same frame then knows that the old contents are still to be read. Empty if empty.
 [[nodiscard]] qvk_range range(const StorageBuffer& buffer);
@@ -412,10 +413,12 @@ void                             sign(const void* bytes, za::SizeT size);
 // The engine's 2D pass (menus, console, HUD) redirected into `canvas` (made for the size), cleared to transparent
 // black, until endCanvas(). With `mipmaps` the canvas has a mipmap chain, rebuilt by endCanvas(), sampled trilinearly
 // with anisotropy and, unless `lodBias` is 0, the canvases' own bias (qvk_sampler_settings: vr_menu_sharpen).
-void beginCanvas(RenderTarget& canvas, int width, int height, bool mipmaps = false, float lodBias = 0.f);
+// `stream`: as begin2D's. QVK_BEFORE where this frame's eyes or the runtime's panel (copy) are to show it.
+void beginCanvas(RenderTarget& canvas, int width, int height, bool mipmaps = false, float lodBias = 0.f, qvk_stream stream = QVK_WINDOW);
 void endCanvas();
 
-// Draws all of `target` into `image`, an image of the same size of the headset's runtime.
+// Draws all of `target` into `image`, an image of the same size of the headset's runtime, in QVK_EYES: `target` as it
+// is then, so what is to be seen was drawn in QVK_BEFORE or QVK_VIEWS, not in QVK_WINDOW, which the GPU runs later.
 void copy(const RenderTarget& target, qvk_image image);
 
 // RGBA8 colour textures: the mock backend's eye images (no data), or images such as the particle
