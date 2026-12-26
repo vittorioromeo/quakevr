@@ -37,7 +37,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "vk/qvk.h" // qvk_tex, qvk_image
 struct r_view_s;    // (r_passes.h)
 
-#include "vr_retro.h" // QVR_RETRO_LUT_UNIT_* (VR_RetroBind)
+#include "vr_retro.h"
 
 // The storage buffer bindings of the models' optional masks: the hot barrels' triangles (vr_barrelmask.cpp), the armed
 // humanoids' recolours (vr_humlook.cpp).
@@ -139,8 +139,7 @@ extern "C"
                              float level); // R_AnimateLight: a style's level ('a' 0 .. 'z' 25) this frame, softened in
                                            // VR (vr_lightstyle.cpp, vr_lightstyle_comfort)
     void VR_LightstyleFrame(void);         // R_AnimateLight, after every style: vr_lightstyle_rate's probe
-    void VR_RetroUpload(void); // R_UploadFrameData: retro textures' settings (vr_retro.cpp), uniform block 3
-    void VR_RetroBind(int unit); // a world or model draw, program in use: the palette's table on that unit (vr_retro.h's QVR_RETRO_LUT_UNIT_*)
+    void VR_RetroUpload(struct r_view_s* v); // R_ViewUploads: the view's retro settings and palette
     void VR_RetroCall(struct entity_s*        e,
                       const struct texture_s* t,
                       float out[4]); // R_AddBModelCall: a texture's Quake size and the set for it on entity e (0: the instance's)

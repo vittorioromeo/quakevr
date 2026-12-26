@@ -112,14 +112,12 @@ void                      allCheckCategories(bool on);
 [[nodiscard]] bool supports(Category c, Param p);
 
 // ---- Things drawn outside the world and model shaders (decals and Quake VR's particles through vr_gfx; sprites and
-// Quake's particles: VR_RetroSprite, VR_RetroParticles): the set for category c (0: none, off), and the shaders' block
-// and the palette's table bound for a draw (the table on unit lutUnit).
+// Quake's particles: VR_RetroSprite, VR_RetroParticles): the set for category c (0: none, off).
 [[nodiscard]] int categorySet(Category c);
 // Whether the effective GPU set permits the bounded centre/near/full-palette particle variant.
 [[nodiscard]] bool particleCentreNear(int set);
 // Positive world block size only when trimming can bound all reads at level zero.
 [[nodiscard]] float particleTrimBlock(int set);
-void                bindForDraw(int lutUnit);
 
 // The game quits: edits made in the last second written.
 void shutdown();

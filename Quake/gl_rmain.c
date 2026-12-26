@@ -1061,7 +1061,8 @@ void R_ViewUploads (r_view_t *v, bool gathered)
 	R_FrameBlock ((byte *) qvk_ptr (v->set.block[QVK_VB_FRAME]));
 	memcpy (qvk_ptr (v->set.storage[QVK_VS_LIGHTS]), &r_lightbuffer, sizeof (r_lightbuffer.lightstyles) + sizeof (r_lightbuffer.lights[0]) * q_max (r_framedata.numlights, 1));
 
-	VR_RetroUpload (); // QVR: retro textures' settings (vr/vr_retro.cpp), uniform block 3
+	v->set.image[QVK_VI_ENV_CUBE] = VR_EnvCubeTexture ();
+	VR_RetroUpload (v); // QVR: retro textures' settings and palette (vr/vr_retro.cpp)
 }
 
 /*

@@ -200,3 +200,9 @@ vr/vr_geomod_draw.cpp
 # E8: liquid surfaces, caustics and the underwater view
 vr/vr_water.cpp
 vr/vr_water.hpp
+# E7: reflections and retro textures
+vr/vr_envmap.cpp
+vr/vr_envmap.hpp
+vr/vr_retro.cpp
+vr/vr_retro.hpp
+vr/vr_retro.h
