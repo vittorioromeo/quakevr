@@ -9,7 +9,7 @@
 // mark included; the server's metal flag wins), crossfaded as it changes; the load (how far the tip is pushed past the
 // wall's face) bogs the motor down and drives the grind harder. The game (Quake/game/vr_chainsaw.cpp) plays the
 // one-shots (the start, the bind, the stop) and the loop of the bit in a body. Tunables: Debug > Tunables > Weapons >
-// Drill Sound (vr_drillsnd_*); vr_drill_sound_old 1: none of it (the old synthesised loops, the game's).
+// Drill Sound (vr_drillsnd_*).
 
 namespace qvr
 {

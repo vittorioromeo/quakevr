@@ -7986,7 +7986,6 @@ vr_obsrec_as_if|2|Debug - Reports|Clean Recording: Act As If OBS Records|Advance
 |2|Debug - Reports|Main Menu Lettering|Advanced Settings > Debug > Reports > Main Menu Lettering
 |2|Debug - Reports|Reset This Page|Advanced Settings > Debug > Reports > Reset This Page
 @page|2|Debug - Tools||Advanced Settings > Debug > Tools
-vr_drill_sound_old|2|Debug - Tools|Drill Sounds|Advanced Settings > Debug > Tools > Drill Sounds
 |2|Debug - Tools|Rig Studio: Dazzle Shield (Flat Screen)|Advanced Settings > Debug > Tools > Rig Studio: Dazzle Shield (Flat Screen)
 |2|Debug - Tools|Make the Nearest Monster Elite|Advanced Settings > Debug > Tools > Make the Nearest Monster Elite
 |2|Debug - Tools|Make the Nearest Monster Ordinary|Advanced Settings > Debug > Tools > Make the Nearest Monster Ordinary

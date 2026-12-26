@@ -252,7 +252,7 @@ resampled to 22050 Hz 16-bit, faded; the loops crossfaded into themselves (0.12 
 
 Recordings from [Freesound](https://freesound.org), each page checked (2026-12-11) to say
 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) (public domain: no attribution needed, credited here
-anyway). They replace the drill's synthesised sounds (ROUND28 "drillsound"; the old set stays, `vr_drill_sound_old 1`).
+anyway). They replace the drill's synthesised sounds (ROUND28 "drillsound"; the original samples remain for demo playback).
 `Misc/quakevr/make_drill_recorded.py` cuts, layers and loops them from Freesound's high-quality OGG previews (no login
 needed; downloaded 2026-12-11, not in the repository; the script checks each download's SHA-256 below): mixed to mono,
 resampled to 22050 Hz 16-bit, shaped (high-passed; the motor slowed to 0.85 and given weight under 150 Hz), the loops
