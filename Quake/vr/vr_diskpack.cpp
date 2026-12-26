@@ -673,6 +673,17 @@ void addItem(Store& st, za::U64 key, const char (&magic)[5], unsigned a, unsigne
     }
 }
 
+// End of loading, on the main thread. The AO worker may hold this lock across a disk
+// read. A busy store keeps its records until the next flush, size threshold or shutdown.
+bool flushIfIdle(Store& st)
+{
+    if (!st.lock.tryLock())
+        return false;
+    flushLocked(st);
+    st.lock.unlock();
+    return true;
+}
+
 void finishStore(Store& st)
 {
     flushLocked(st);
@@ -762,14 +773,14 @@ void flushPacks(bool wait)
 {
     for (Store& st : packs.products)
     {
-        za::LockGuard guard(st.lock);
         if (wait)
         {
+            za::LockGuard guard(st.lock);
             finishStore(st);
         }
         else
         {
-            flushLocked(st);
+            flushIfIdle(st);
         }
     }
 }
@@ -863,6 +874,11 @@ extern "C" void VR_DiskPackTest_f(void)
     const za::String top = root() + "/packtest";
     qvr::files::removeAll(top.cStr());
     Store st;
+    {
+        za::LockGuard busy(st.lock);
+        check(!flushIfIdle(st), "the end of loading skips a busy pack");
+    }
+    check(flushIfIdle(st), "an idle pack can be flushed on the next attempt");
     st.counted   = false;
     auto dirOf   = [&](const char* build) { return top + "/" + build; };
     auto bytesOf = [](int k, za::SizeT n)

@@ -69,12 +69,13 @@ written once and never changed
 opens them at its first read and keeps them open; a read is a seek and a hash check. A damaged segment (its index's
 hash, cut short, another layout version) is removed and its records made again; a damaged record is a miss, made again
 and written to a newer segment (read first). New records wait in memory and go into one new segment on the pool when a
-map's load ends, past 32 MB, and at shutdown; past 8 segments at a first read they are merged into one (the product's
+map's load ends, past 32 MB, and at shutdown. A store busy reading at the end of loading keeps its records
+until the next flush so that the first frame can proceed. Past 8 segments at a first read they are merged into one (the product's
 budget kept). Loose .dqt and .ao files move into a segment after a successful read.
 The AO index uses the first 64 bits of the digest. The reader also checks the full 256-bit key, both dimensions
 and the exact payload length before using a record. The original loose file survives until the segment is published.
  `vr_model_cache_clear`
-(Debug > Profiling and Memory) removes dequantised poses and skin edges; `vr_disk_pack_test` checks the layer (25 checks); `vr_cache_info` prints
+(Debug > Profiling and Memory) removes dequantised poses and skin edges; `vr_disk_pack_test` checks the layer; `vr_cache_info` prints
 each open product's segments and records.
 
 ## The shipped cache
