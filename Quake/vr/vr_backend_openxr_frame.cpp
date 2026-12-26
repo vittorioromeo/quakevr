@@ -206,6 +206,7 @@ bool OpenXrBackend::beginFrame(TrackingState& tracking, FrameState& frame)
     profile::end();
     if (!checkFrameCall(waited, "xrWaitFrame"))
     {
+        tracking.input = {};
         if (lostBy(waited, "xrWaitFrame"))
         {
             return false;
@@ -225,6 +226,7 @@ bool OpenXrBackend::beginFrame(TrackingState& tracking, FrameState& frame)
     profile::end();
     if (!check(begun, "xrBeginFrame"))
     {
+        tracking.input = {};
         return !lostBy(begun, "xrBeginFrame");
     }
     frameBegun = true;
@@ -236,7 +238,8 @@ bool OpenXrBackend::beginFrame(TrackingState& tracking, FrameState& frame)
     syncInfo.countActiveActionSets = 1;
     syncInfo.activeActionSets      = &active;
     traceFrame("xrSyncActions, xrLocateViews, the controllers");
-    QVR_TRACY_CALL("xrSyncActions", xrSyncActions(session, &syncInfo));
+    XrResult synced = XR_SUCCESS;
+    QVR_TRACY_CALL("xrSyncActions", synced = xrSyncActions(session, &syncInfo));
     timeCall(CallSync, t0);
 
     const XrTime time    = frameState.predictedDisplayTime;
@@ -296,8 +299,9 @@ bool OpenXrBackend::beginFrame(TrackingState& tracking, FrameState& frame)
         lastEyes[eye] = frame.eyes[eye];
     }
 
-    readInput(tracking.input);
-    if (!userPresent())
+    if (synced == XR_SUCCESS && userPresent())
+        readInput(tracking.input);
+    else
     {
         // The headset off (vr_xr_user_presence): the controllers left lying about press nothing (from PR #75).
         tracking.input = InputState{};
