@@ -659,7 +659,8 @@ struct Fall
 struct Rise
 {
     bool  on{false};
-    float prep{0.4f}; // s: pulled into the first frame
+    bool  trunkRoll{false}; // (RiseInfo's)
+    float prep{0.4f};       // s: pulled into the first frame
     // Lying the other way up from its first frame (on its back, the frame on its front): it rolls over first, until
     // then, about a level axis (its spine's), that way; its front as the frame has it.
     double    rollUntil{0.0};
@@ -675,6 +676,14 @@ struct Rise
     // pelvis to its last's, level). World metres.
     glm::vec3 lay{0.f}, last{0.f};
     float     path[3]{}, most{0.f}, clipOwn{0.f}; // (most: its farthest from where it lay)
+    // How cleanly it rises (the debug's "risecheck" line, rise_test.sh), world metres and seconds: its pelvis's most
+    // over its standing height (and when), its middle's and pelvis's most upward speed, the longest spells with nothing
+    // of it on the floor and with both feet off it while its pelvis is up, and its pelvis's own up at its lowest
+    // meanwhile (a flip: under 0).
+    float over{-1e30f}, overAt{0.f}, upMost{0.f}, upPelvis{0.f};
+    float air{0.f}, airMost{0.f}, feet{0.f}, feetMost{0.f}, upright{1.f};
+    float clipUpright{1.f}, clipOver{0.f}; // (the clip's own)
+    float layFront{0.f}, layFlat{0.f};     // its front's up and its side's as it lay (which way up)
 };
 
 // A living one guarding its head from a blow (vr_ragdoll_active_guard; guard()): its arms up before its face, the
@@ -1175,6 +1184,7 @@ void launchFall(State& s, float strength);
 // (rad); its pelvis pinned to the clip's (vr_ragdoll_active_getup_pin body weights), its muscles holding its weight.
 struct RiseInfo
 {
+    bool      trunkRoll{false}; // it rolls over about its trunk, from its side on (rollOverAngle)
     int       first{-1}, last{-1};
     float     fps{10.f};
     float     prep{0.4f};
@@ -1182,6 +1192,9 @@ struct RiseInfo
     float     yaw{0.f};
 };
 void beginRise(State& s, const Parts& p, const RiseInfo& info, double now);
+// How far it rolls over about its spine before its get-up (rad about level `spine`; 0: not): its chest's front points
+// `front`, its get-up's first frame's `wantedUp` up (-1..1). `trunkRoll`: RiseInfo's.
+[[nodiscard]] float rollOverAngle(const glm::vec3& front, const glm::vec3& spine, float wantedUp, bool trunkRoll);
 
 // The clip's frame now (its position: a frame and a share of the next; -1 none).
 [[nodiscard]] float clipFrame(const State& s, double now);
