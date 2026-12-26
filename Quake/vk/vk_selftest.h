@@ -6,6 +6,7 @@
 extern "C" {
 #endif
 bool VK_SelfTestAsked (void);
+bool vk_pipelines_reload (const char *path); // vk_core.h's: for vk_shaders (gl_vidsdl.c)
 int	 VK_SelfTest (void); // makes the device, runs it, closes the device; prints VKSELFTEST <name>: PASS or FAIL. 0: passed
 #ifdef __cplusplus
 }

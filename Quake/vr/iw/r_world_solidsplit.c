@@ -10,14 +10,18 @@ R_BModelMarked -- QVR
 
 Whether a mark can show on a batch of brush entities (instances filled from `baseinst` on): those that take the live ones
 (the boxes made in the game, the map's own entities carved as the world: retro[3]), or a baked page on one of its faces.
+A held prop's blood and the grab's glow count too: the program without the marks' code draws neither.
 =============
 */
 static qboolean R_BModelMarked (const qmodel_t *model, int baseinst, int numinst)
 {
 	int i;
 	for (i = 0; i < numinst; i++)
-		if (bmodel_instances[baseinst + i].retro[3] > 0.f)
+	{
+		const bmodel_gpu_instance_t *inst = &bmodel_instances[baseinst + i];
+		if (inst->retro[3] > 0.f || inst->wound[0] > 0.f || inst->glow > 0.f)
 			return true;
+	}
 	return VR_WorldModelMarked (model) != 0;
 }
 

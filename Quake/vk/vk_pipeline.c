@@ -1173,6 +1173,18 @@ void qvk_pipelines_warm (const char *list, const char *group, int samples)
 				asked++;
 				Queue (e, false);
 			}
+			// A world program's twin for a map with a hole in it: else a blast's first crater would wait for it.
+			if (vk_more (program)->settings & ~k.settings & QVK_SET_WORLD_CARVED)
+			{
+				before = numentries;
+				k.settings |= QVK_SET_WORLD_CARVED;
+				e = Enter (&k);
+				if (numentries != before)
+				{
+					asked++;
+					Queue (e, false);
+				}
+			}
 		}
 	}
 	Con_SafePrintf ("vk: %d pipelines are being made (%s; %d are there already, %d lines name no program of this pack, %d a state or pass that this device hasn't), %.1f ms\n", asked,

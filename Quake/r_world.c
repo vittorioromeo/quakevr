@@ -1203,7 +1203,9 @@ static bool R_PlanWorld (r_view_t *v)
 	bplan.inarrays = VR_WorldArraysBegin () != 0;
 	// QVR: same bits as the models for the shared lights. Each program masks
 	// the word down to what its SPIR-V actually uses.
-	bplan.settings = (uint32_t) VR_GLESWorldLite ();
+	bplan.settings = (uint32_t) VR_GLESWorldLite () & ~QVK_SET_WORLD_CARVED;
+	if (VR_GeomodBoxesCount () + VR_GeomodHolesWarm (cl.worldmodel, r_framecount) > 0) // (a map's first frame too: its pipelines before the first crater)
+		bplan.settings |= QVK_SET_WORLD_CARVED;
 	if (!v->motion.id && qvk_device ()->tiler)
 		bplan.settings |= QVK_SET_NO_MOTION;
 	++bmodel_callcache_gen;

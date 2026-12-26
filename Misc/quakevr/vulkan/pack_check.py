@@ -222,8 +222,8 @@ FAULTS = [
     ("a matrix of one eye in a view's block", "forms/view.glsl", "mat4 FormsMatrix;", "mat4 ViewProj;", "ViewProj: each eye has its own", "    mat4 ViewProj;", ("FormsMatrix", "ViewProj")),
     ("an eye's place in a pass's own block", "forms/surface.frag", "    vec4 Offset;\n", "    vec4 EyePos;\n", "EyePos: each eye has its own", "    vec4 EyePos;", ("Offset", "EyePos")),
     ("an eye's place in a buffer's struct", "forms/tile.frag", "layout(location = 0) in vec2 in_uv;", "struct Mine { vec4 FrameEyePos; };\nQVR_BUFFER(6) readonly buffer Mines { Mine Of[]; };\nlayout(location = 0) in vec2 in_uv;", "FrameEyePos: each eye has its own", "struct Mine", ("+ vec4(in_uv, 0.0, 0.0)", "+ vec4(in_uv, 0.0, 0.0) + Of[0].FrameEyePos")),
-    ("a bit of the settings word that nobody has", "forms/surface.frag", "(QVR_SETTINGS & QVR_MODEL_NO_GLOW)", "(QVR_SETTINGS & 0x40000000u)", "QVR_SETTINGS: bit 30"),
-    ("more bits of the settings word than a setting has", "forms/surface.frag", "(QVR_SHADOW_FILTER > 1u)", "((QVR_SETTINGS >> 22) > 1u)", "QVR_SETTINGS: bit 30"),
+    ("a bit of the settings word that nobody has", "forms/surface.frag", "(QVR_SETTINGS & QVR_MODEL_NO_GLOW)", "(QVR_SETTINGS & 0x100u)", "QVR_SETTINGS: bit 8"),
+    ("more bits of the settings word than a setting has", "forms/surface.frag", "(QVR_SHADOW_FILTER > 1u)", "((QVR_SETTINGS >> 7) > 1u)", "QVR_SETTINGS: bit 8"),
     ("a wrong binding under a name like the prelude's", "forms/store.comp", "QVR_BUFFER(6) writeonly buffer FormsOut", "QVR_BUFFER(22) writeonly buffer QvrOut", "QVR_BUFFER(22)"),
 ]
 

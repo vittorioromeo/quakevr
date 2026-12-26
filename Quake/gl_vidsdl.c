@@ -816,6 +816,19 @@ void VID_Lock (void)
 // QVR BEGIN: the device's name and what it has; what was GL_Init
 /*
 ===============
+VID_Shaders_f -- QVR
+
+vk_shaders <file> (started with -vkpack): another shader pack, taken while the game runs (pack.py's; the same programs and settings).
+===============
+*/
+static void VID_Shaders_f (void)
+{
+	if (Cmd_Argc () != 2 || !vk_pipelines_reload (Cmd_Argv (1)))
+		Con_Printf ("vk_shaders <file>: not taken\n");
+}
+
+/*
+===============
 VID_Info_f -- QVR
 ===============
 */
@@ -1360,8 +1373,12 @@ void	VID_Init (void)
 	PL_SetWindowIcon(draw_context); // QVR: pass the window directly
 
 	VID_StartRenderer (); // QVR
-	Cmd_AddCommand ("vk_info", VID_Info_f); // QVR: was gl_info
-	Cmd_AddCommand ("vr_load_panel_wrapped", VR_LoadPanelWrapped_f); // QVR: a test
+	// QVR BEGIN
+	Cmd_AddCommand ("vk_info", VID_Info_f); // was gl_info
+	if (COM_CheckParm ("-vkpack"))
+		Cmd_AddCommand ("vk_shaders", VID_Shaders_f); // shader trials
+	Cmd_AddCommand ("vr_load_panel_wrapped", VR_LoadPanelWrapped_f); // a test
+	// QVR END
 
 	//johnfitz -- removed code creating "glquake" subdirectory
 

@@ -6,7 +6,8 @@
 
 # The settings word (qvk_constants, specialisation constant 1): what a player's settings leave out of the shaders. The bits are the
 # OpenGL game's (VR_GLESWorldLite) but for 6 (medium precision: the Quest's pack is built with it), 8 (the models' programs take
-# their bits or not: whoever draws them gives them another word) and 30 (a batch without lights: that is MODEL_NO_DLIGHTS).
+# their bits or not: whoever draws them gives them another word) and 30 (a batch without lights: that is MODEL_NO_DLIGHTS;
+# here WORLD_CARVED, which r_world.c sets).
 # Today's texts ask with #ifdef QVR_LITE_NOPARALLAX, the new ones with (QVR_SETTINGS & QVR_NO_PARALLAX): another name on purpose, for
 # an #ifdef of a name that is always there would be true without a word.
 setting NO_PARALLAX 0
@@ -36,6 +37,7 @@ setting PLAIN_LIGHTS 26
 setting RIG_NOT_ON_WORLD 27
 setting MODEL_VERTEX_LIGHT 28
 setting MODEL_NO_FULLBRIGHT 29
+setting WORLD_CARVED 30                 # the world has carved boxes: its solid programs discard in them (else no discard, which would end early depth rejection)
 setting NO_MOTION 31                    # no motion vectors (temporal/): what the eyes' pass of both views always says
 
 # The words that `pack.py --settings baked` makes copies of the code for: whole presets, if probe Q2 says that a constant isn't enough

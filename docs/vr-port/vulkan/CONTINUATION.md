@@ -220,3 +220,53 @@ larger render area (the driver goes by what is drawn). The height is now a multi
 `quest_rows.py` draws each height over two different older pictures and looks for rows that differ between the two: 130 pairs over 28
 heights, none; the same check finds every bad height of the builds before. GPU times unchanged (11.7, 11.1, 12.1 ms).
 Not covered: a full-size image of a height just past a multiple of 320 (`vr_xr_eye_scale`, other headsets; the Quest 3's 1760 is fine).
+
+## Speed (H2, 2026-12-26)
+
+**PC against OpenGL**, the core set, one repeat, the quiet RTX 4090 PC, `pc_ab.py`, before the recording thread. OpenGL to Vulkan, ms:
+
+| Scene | CPU p50 | GPU p50 | frame p99 |
+| --- | --- | --- | --- |
+| idle_e1m1 | 1.02 to 1.30 | 1.26 to 0.91 | 3.02 to 2.96 |
+| idle_range | 1.41 to 1.84 | 1.73 to 1.48 | 5.53 to 2.98 |
+| teleporter_start | 1.78 to 2.34 | 1.99 to 1.49 | 5.62 to 3.71 |
+| teleporter_loop_r2 | 2.41 to 2.69 | 3.77 to 2.15 | 5.80 to 3.75 |
+| combat_48 | 5.21 to 4.67 | 3.24 to 3.12 | 6.61 to 7.37 |
+| props_500 | 4.72 to 4.57 | 2.40 to 2.17 | 6.77 to 7.64 |
+| ragdolls_32 | 5.19 to 4.79 | 2.91 to 2.66 | 8.32 to 8.94 |
+| particles_dense (quiet repeat) | 3.01 to 3.55 | 3.40 to 2.76 | not taken |
+| decals_1024 | 1.51 to 2.07 | 1.86 to 1.60 | 5.63 to 3.58 |
+| gore_slash_32 | 5.14 to 5.49 | 2.87 to 2.46 | 7.49 to 8.86 |
+| lights_32 | 1.93 to 2.74 | 2.42 to 1.96 | 5.76 to 4.52 |
+| load_e1m1 | 2.52 to 1.38 | 1.26 to 0.91 | 80.8 to 32.4 (CPU p99) |
+| combined | 9.90 to 9.10 | 5.36 to 4.57 | 11.50 to 11.64 |
+
+The GPU is faster everywhere. The CPU was slower in the light scenes (recording) and the frame's p99 in four busy ones: open, and to
+be measured again with the thread and more repeats. One repeat only: differences under about 5 % say nothing.
+
+**The recording thread** (`vk_thread.c`; CPU p50, off to on): idle_e1m1 1.46 to 1.23, lights_32 2.31 to 2.01, particles_dense
+3.55 to 3.49, combat_48 4.53 to 3.85 (p99 7.19 to 6.12, its GPU 3.15 to 3.35: repeat). 90 golden pictures equal with and without it but
+for the wrist gadget in the left eye of `water`: it has two states from run to run, in OpenGL's recordings too (`e8aref`).
+
+**The world's cull on the Quest** (0.55 ms of the hub): a leaf's visible set holds 98 % of vrstart's 97,343 marks. Leaving out
+groups of 64 on the CPU would keep 65 to 84 % there: about 0.1 ms, not done.
+
+### The world's `discard` (Quest)
+
+On Adreno a draw whose program has a `discard` anywhere, taken or not, doesn't fill the low-resolution depth (LRZ), so nothing behind it is
+rejected early. Every solid world program had one: the carved world's (`holes_discard.glsl`). It is now compiled in only while
+the map has a hole (`WORLD_CARVED`, bit 30 of the settings; `r_world.c` R_PlanWorld sets it; also on a map's first frame, and the warm
+step makes each world pipeline's carved twin, so the first crater doesn't wait for its pipelines). With it went from the
+program without marks (`QVR_NOMARKS`) the held props' blood and glow: `R_BModelMarked` sends those to the full program.
+
+Don't put a `discard`, or a write of `gl_FragDepth`, into a program that draws opaque things on the Quest: give it a setting.
+
+### Measuring on the Quest
+
+- `VrApi`'s MHz in the log is not the clock a trace ran at. `/sys/class/kgsl/kgsl-3d0/gpuclk` is. The headset moves it between 285
+  and 690 MHz, so two launches' milliseconds can't be compared unless it is pinned: `setprop debug.oculus.gpuLevel 3` (492 MHz)
+  before, an empty value after. An earlier note here gave gains over OpenGL in cycles from `VrApi`'s clock: they were wrong and are gone.
+- At a pinned clock the render stage repeats within 0.03 ms, the binning stage within 0.25.
+- `r_perf_off` and the tunables are compiled out of a release build: a variant that sets one there compares a build with itself.
+  Look for "Unknown command" in `app.log`.
+- On the Quest preset the moving lights are in the lightmap (`vr_gl_world_dlmap 1`): the world is drawn unlit in a fight too.

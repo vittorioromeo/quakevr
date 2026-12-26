@@ -372,7 +372,12 @@ void main()
 // the carved world's boxes (vr/vr_geomod_draw.cpp): the world's own solid fragment inside one is discarded.
 // After the derivatives above (their convention), before any texture read below
 #if MODE == WORLDSHADER_SOLID
+	// Only while something is carved (r_world.c): a program with a discard, taken or not, rejects nothing behind it early
+	// on a tiler (PROBES.md 4.4: x1.72 when all of a scene does).
+	if ((QVR_SETTINGS & QVR_WORLD_CARVED) != 0u)
+	{
 #include "world/holes_discard.glsl"
+	}
 #endif
 	// QVR: parallax occlusion mapping (vr_parallax) moves where the textures are read; their mip level is still
 	// the surface's (the moved coordinates jump where the height field hides itself)
@@ -503,7 +508,7 @@ void main()
 #endif // detail textures close by; a liquid's unlit texture
 // a held prop's blood (BoxWounds) on its texture, before its light: char, blood (as much as vr_wounds_blood_alpha
 // leaves of the texture), wet darker; its fullbrights covered
-#if MODE == WORLDSHADER_SOLID
+#if MODE == WORLDSHADER_SOLID && !QVR_NOMARKS // (R_BModelMarked: none in the plain program)
 	if (in_wound.x > 0.5)
 	{
 		vec4 bw = BoxWounds(in_boxpos, in_wound);
@@ -773,9 +778,7 @@ void main()
 	QVR_MP vec3 dynamic_light = vec3(0.); // out here, for retro lighting's levels after the lights
 	vec3 rl_pos = RetroLightAt(in_pos, RetroLight[1].w); // QVR: retro lighting: where the dynamic lights are found (their blocks)
 	vec3 rl_spos = RetroShadowAt(in_pos, rl_pos), rl_mpos = RetroShadowAt(in_pos, in_pos); // ... their shadows; the map lights'
-#if QVR_NOLIGHTS // glprogs.world_unlit (C4t): the cluster's inputs still read, under a branch never taken (Adreno's
-	if (NumLights > 0x7fffffffu) // compiler: its picture broke with them unread, QUEST_OPTIMISATIONS.md 6z)
-		result.rgb += vec3(in_coord, in_depth);
+#if QVR_NOLIGHTS
 	dynamic_light = textureLod(DlightTex, lmuv, 0.).rgb * 4.0; // C5g, vr_gl_world_dlmap's lights (vr_dlightmap.cpp: lightScale; black when off), as the loop's
 #endif
 #if QVR_NOLIGHTS // vr_gles_define's probe (C4l): the lights' loop compiled out, the rest of the shader kept; glprogs.world_unlit (C4t)
@@ -996,12 +999,14 @@ void main()
 #endif // wet/glossy blood sheen (vr/vr_glsl_world.h)
 	result.rgb += fullbright;
 // force grab's glow; the liquid's look
+#if !QVR_NOMARKS // (as the blood)
 	if (in_glow > 0. && in_glow < 3.5) // QVR: force grab's glow (vr/vr_fgfx.cpp); 2..3 the toolgun remover's red (vr/vr_toolgun.cpp); (4 and over, an incandescent blade's: models only)
 	{
 		float rim = 1.0 - abs(dot(facing, normalize(EyePos - in_pos)));
 		vec3 glowColor = in_glow > 1.5 ? vec3(1.0, 0.12, 0.06) : SceneTone.yzw; // QVR: the player's hue
 		result.rgb += glowColor * (in_glow > 1.5 ? in_glow - 2.0 : in_glow) * (rim * rim * 1.1 + 0.12);
 	}
+#endif
 #if MODE == WORLDSHADER_WATER
 	float liquid_alpha = in_alpha; // QVR: the liquid's look (vr_water_*)
 	result.rgb = LiquidShade(liquid_tex, result.rgb, total_light, in_pos, bumped, facing, waves.z, liquid, liquid_alpha);
