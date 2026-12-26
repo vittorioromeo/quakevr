@@ -115,6 +115,7 @@ extern	cvar_t	r_dynamic;
 #define r_perf_mask 0
 #else
 extern int r_perf_mask;
+void R_PerfMaskChanged (cvar_t *var);
 #endif
 extern	cvar_t	r_perf_off; // QVR (questopt5-7: the renderer's speed-ups off by bit, for A/B; gl_rmain.c)
 void R_AliasPosedBoxInfo_f (void); // QVR (questopt5-10: r_alias_posed_box_info; r_alias.c)

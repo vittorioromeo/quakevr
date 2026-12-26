@@ -1,5 +1,4 @@
 # path|name storage-type rationale. Review again when the storage type changes.
-Quake/gl_rmisc.c|r_perf_mask LocalSink Diagnostic mask for the local renderer, shared across its views and absent in distribution builds.
 Quake/vr/vr_box3d_bladebody.cpp|bladeWindows SharedWorld Server edict windows belong to the shared physics world.
 Quake/vr/vr_builtins_agpose.inc|agLooks SharedWorld The server's armed humanoids' looks, one world's.
 Quake/vr/vr_adtank_server.cpp|wornRests SharedWorld The server's worn tanks' places on their wearers, one world's.
@@ -841,6 +840,7 @@ Quake/vr/vr_setup_server.cpp|optionScreens SharedWorld Button placements belong 
 Quake/vr/vr_permanent.cpp|subscribers PerMapConnection Per-connection map label opt-in and reliable paging cursor expire at map change or disconnect.
 Quake/vr/vr_backend_mock.cpp|submits Device One mock headset's record of the frames it was given, a test aid.
 Quake/vr/vr_backend_mock.cpp|overrides Device A single mock headset supplies tracking and controller glides to its active view.
+Quake/vr/vr_glutil.cpp|r_perf_mask CLinkage Diagnostic mask for the local renderer, shared across its views and absent in distribution builds.
 Quake/vr/vr_glutil.cpp|reserves Device Texture and framebuffer names not used yet and the target formats found complete, of the one GL context all views share.
 Quake/vr/vr_stumpjet.cpp|scene ClientScene The jets out of the map's stumps, one scene for all local views, gone with its map.
 Quake/vr/vr_gorestrands.cpp|scene ClientScene The strands off the map's gibs, one scene for all local views, gone with its map.

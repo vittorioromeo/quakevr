@@ -241,27 +241,6 @@ static void R_SIMD_f (cvar_t *var)
 R_SetWateralpha_f -- ericw
 ====================
 */
-#ifndef QVR_RELEASE
-int r_perf_mask;
-
-// Cvar floats lose low bits above 2^24. Parse the decimal mask before
-// any rounding, and disable all experiments on malformed input.
-static void R_PerfMaskChanged (cvar_t *var)
-{
-	const char *p = var->string;
-	unsigned mask = 0;
-	r_perf_mask = 0;
-	while (*p >= '0' && *p <= '9')
-	{
-		mask = mask * 10u + (unsigned)(*p++ - '0');
-		if (mask > 0x3FFFFFFFu)
-			return;
-	}
-	if (!*p)
-		r_perf_mask = (int)mask;
-}
-#endif
-
 static void R_SetWateralpha_f (cvar_t *var)
 {
 	if (cls.signon == SIGNONS && cl.worldmodel && !(cl.worldmodel->contentstransparent&SURF_DRAWWATER) && var->value < 1)
