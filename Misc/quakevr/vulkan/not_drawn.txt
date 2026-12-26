@@ -18,7 +18,6 @@ plates_model_test.sh D3
 taaparticles_test.sh E4
 shotframe_test.sh C2
 stereo_single_es_test.sh E2
-taaparticles_test.sh E1
 vrarms_test.sh D3
 #
 # only these checks
