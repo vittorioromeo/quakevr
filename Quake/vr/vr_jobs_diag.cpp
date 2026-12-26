@@ -6,6 +6,7 @@
 #include "cmd.h"
 #include "console.h"
 #include "cvar.h"
+#include "sys.h"
 #include "Zancle/Trait/Decay.hpp"
 #include "vr_filestamp.hpp"
 #include "vr_jobs.hpp"
@@ -328,6 +329,24 @@ void sites_f()
 
 void test_f()
 {
+    // fitCpus replaces the game pool. In particular a map's background AO reads can still be running.
+    // Retry between frames so sign-on and rendering can continue, even during a slow disk read.
+    if (jobs::pool() && jobs::askedWorkerCount() == 0 && !jobs::idleNow())
+    {
+        const int now      = static_cast<int>(Sys_DoubleTime());
+        const int deadline = Cmd_Argc() == 2 ? Q_atoi(Cmd_Argv(1)) : now + 120;
+        if (now < deadline && deadline <= now + 120)
+        {
+            Cbuf_InsertText(va("wait\nvr_jobs_test %d\n", deadline));
+        }
+        else
+        {
+            char state[1024];
+            Con_Printf("vr_jobs_test: FAIL game pool did not become idle (%s)\n", jobs::describeNow(state, sizeof(state)));
+            testkit::verdict("vr_jobs_test", 0, 1);
+        }
+        return;
+    }
     int        passed = 0, failed = 0;
     const auto check = [&](bool ok, const za::String& what)
     {
