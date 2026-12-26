@@ -2099,6 +2099,10 @@ public:
             gfx::destroyTexture(tex);
             tex = 0;
         }
+        for (qvk_image& image : images)
+        {
+            qvk_image_destroy(&image);
+        }
         width_ = height_ = 0;
     }
 
