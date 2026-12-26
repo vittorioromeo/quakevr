@@ -73,6 +73,7 @@ program test_many vs=selftest/rect.vert fs=selftest/rect.frag
     define MANY
 program test_count vs=selftest/rect.vert fs=selftest/count.frag
 program test_coords vs=selftest/rect.vert fs=selftest/coords.frag
+program test_settings vs=selftest/rect.vert fs=selftest/settings.frag
 program test_tile vs=selftest/rect.vert fs=selftest/tile.frag
     axis READS 0 1 2
     define QVR_TILE_READS

@@ -14,6 +14,8 @@
 #endif
 
 #define MOST_THREADS 16
+#define SAVE_COUNT	 32	 // made since the file was written: again, or after
+#define SAVE_SECONDS 2.0 // whichever comes first
 #define COMPUTE		 UINT32_MAX // a key's signature
 #define KEYED_FLAGS	 (QVK_WIRE | QVK_DEPTH_CLAMP | QVK_COVERAGE)
 
@@ -72,9 +74,11 @@ static entry_t	  *first, *last;
 
 static VkPipelineCache cache;
 static char			   cachepath[MAX_OSPATH];
-static bool			   cachewrites, cachetaken;
-static int			   unsaved; // pipelines since the last write
-static SDL_mutex	  *saving;
+static bool			   cachewrites, cachetaken, saving; // saving: a thread is at it
+static int			   unsaved;							// pipelines since the last write
+static size_t		   savedsize;						// of the driver's data in the file
+static double		   savedat, savetime;				// when; seconds that writing took in all
+static uint32_t		   saves, savefailures;
 static FILE			  *record;
 
 static vertex_t vertices[QVK_V_COUNT];
@@ -485,7 +489,12 @@ static void OpenCache (void)
 	byte					 *data = NULL;
 	FILE					 *f;
 	cachepath[0] = 0;
-	cachetaken = false;
+	cachetaken = saving = false;
+	unsaved = 0;
+	savedsize = 0;
+	saves = savefailures = 0;
+	savetime = 0;
+	savedat = Sys_DoubleTime ();
 	if (p && p + 1 < com_argc)
 		q_strlcpy (cachepath, com_argv[p + 1], sizeof (cachepath));
 	else if (com_numbasedirs && !COM_CheckParm ("-vkselftest"))
@@ -510,6 +519,7 @@ static void OpenCache (void)
 				info.initialDataSize = h.size;
 				info.pInitialData = data;
 				cachetaken = true;
+				savedsize = h.size;
 			}
 		}
 		fclose (f);
@@ -519,36 +529,64 @@ static void OpenCache (void)
 	free (data);
 }
 
-// Under another name first, so that nobody ever finds half a file.
-static void SaveCache (void)
+// Under another name first, so that nobody ever finds half a file. By one thread at a time; the others make pipelines meanwhile.
+static bool SaveCache (void)
 {
-	size_t size = 0;
-	byte  *data;
-	FILE  *f;
-	if (!cachewrites || !__atomic_load_n (&unsaved, __ATOMIC_RELAXED))
-		return;
-	SDL_LockMutex (saving);
-	if (__atomic_exchange_n (&unsaved, 0, __ATOMIC_RELAXED) && vkGetPipelineCacheData (vk.device, cache, &size, NULL) >= 0 && size && (data = (byte *) malloc (size)) != NULL)
+	const int	 count = __atomic_exchange_n (&unsaved, 0, __ATOMIC_RELAXED);
+	const double start = Sys_DoubleTime ();
+	size_t		 size = 0, room;
+	byte		*data = NULL;
+	VkResult	 r = VK_INCOMPLETE;
+	int			 tries;
+	bool		 good = false;
+	if (!count || !cachewrites || vkGetPipelineCacheData (vk.device, cache, &size, NULL) < 0 || size == savedsize) // (the same size: all of them came out of the file)
+		return true;
+	for (tries = 0; tries < 4 && r == VK_INCOMPLETE; tries++) // (it grows while we look)
 	{
-		if (vkGetPipelineCacheData (vk.device, cache, &size, data) == VK_SUCCESS)
-		{
-			char			  temp[MAX_OSPATH + 8];
-			const cachehead_t h = CacheHead (data, (uint32_t) size);
-			bool			  good;
-			q_snprintf (temp, sizeof (temp), "%s.new", cachepath);
-			f = Sys_fopen (temp, "wb");
-			good = f && fwrite (&h, sizeof (h), 1, f) == 1 && fwrite (data, 1, size, f) == size;
-			good = f && !fclose (f) && good;
-			if (!good || Sys_rename (temp, cachepath))
-				cachewrites = false; // (another start may; this one doesn't try again and again)
-		}
 		free (data);
+		room = size + size / 4 + (1u << 20);
+		data = (byte *) malloc (room);
+		if (!data)
+			return false;
+		size = room;
+		r = vkGetPipelineCacheData (vk.device, cache, &size, data);
 	}
-	SDL_UnlockMutex (saving);
+	if (r == VK_SUCCESS)
+	{
+		char			  temp[MAX_OSPATH + 8];
+		const cachehead_t h = CacheHead (data, (uint32_t) size);
+		FILE			 *f;
+		q_snprintf (temp, sizeof (temp), "%s.new", cachepath);
+		f = Sys_fopen (temp, "wb");
+		good = f && fwrite (&h, sizeof (h), 1, f) == 1 && fwrite (data, 1, size, f) == size;
+		good = f && !fclose (f) && good;
+		good = good && !Sys_ReplaceFile (temp, cachepath);
+	}
+	if (good)
+	{
+		savedsize = size;
+		saves++;
+	}
+	else
+	{ // somebody else may have it open for a moment: with the next one; a full disk stays full
+		__atomic_add_fetch (&unsaved, count, __ATOMIC_RELAXED);
+		if (++savefailures == 3)
+			cachewrites = false;
+	}
+	free (data);
+	savedat = Sys_DoubleTime ();
+	savetime += savedat - start;
+	return good;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // The threads. Not the game's jobs: a compile takes up to a second, and those are made and remade as the game runs.
+
+static bool NeedsSaving (void)
+{
+	const int n = __atomic_load_n (&unsaved, __ATOMIC_RELAXED);
+	return n && (!waiting || n >= SAVE_COUNT || Sys_DoubleTime () >= savedat + SAVE_SECONDS);
+}
 
 static int SDLCALL Work (void *ctx)
 {
@@ -573,11 +611,18 @@ static int SDLCALL Work (void *ctx)
 		SDL_LockMutex (lock);
 		waiting--;
 		SDL_CondBroadcast (done);
-		if (!first && !waiting)
+		// The file is written as they get done: a headset's first start makes them for a minute, and may be ended before that.
+		while (!saving && !quitting && NeedsSaving ())
 		{
+			bool good;
+			saving = true;
 			SDL_UnlockMutex (lock);
-			SaveCache ();
+			good = SaveCache ();
 			SDL_LockMutex (lock);
+			saving = false;
+			SDL_CondBroadcast (done);
+			if (!good)
+				break;
 		}
 	}
 	SDL_UnlockMutex (lock);
@@ -612,6 +657,24 @@ static void Queue (entry_t *e, bool urgent)
 	SDL_UnlockMutex (lock);
 }
 
+// Somebody wants it now: to the queue's head, if no thread has it yet.
+static void Forward (entry_t *e)
+{
+	entry_t *before = NULL, *at;
+	SDL_LockMutex (lock);
+	for (at = first; at && at != e; at = at->next)
+		before = at;
+	if (at && before)
+	{
+		before->next = e->next;
+		if (last == e)
+			last = before;
+		e->next = first;
+		first = e;
+	}
+	SDL_UnlockMutex (lock);
+}
+
 int qvk_pipelines_left (void)
 {
 	int n;
@@ -626,9 +689,16 @@ int qvk_pipelines_left (void)
 static void Drain (void)
 {
 	SDL_LockMutex (lock);
-	while (waiting)
+	while (waiting || saving)
 		SDL_CondWait (done, lock);
 	SDL_UnlockMutex (lock);
+}
+
+uint32_t vk_pipelines_saves (double *seconds)
+{
+	Drain ();
+	*seconds = savetime;
+	return saves;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -681,6 +751,8 @@ static const char *Unfit (const vk_program *p, const qvk_state *s)
 		return "its state has a number that there isn't";
 	if (!(p->stages & VK_STAGE_VS))
 		return "it is a compute program";
+	if (m->uses & VK_USES_VIEWPORTS && !vk_caps.viewport_index)
+		return "it writes gl_ViewportIndex, and this device can't (qvk_caps.viewport_index)";
 	for (i = 0; i < 16; i++)
 		if (m->attributes[i])
 		{
@@ -753,13 +825,15 @@ static VkPipeline Use (entry_t *e, const qvk_state *s, bool fresh, bool wait)
 	}
 	if (__atomic_load_n (&e->made, __ATOMIC_ACQUIRE) == WAITING)
 	{
+		if (!fresh && !e->told) // (of the warm list, and not there yet)
+			Forward (e);
 		if (!wait)
 		{
 			if (!e->told && !fresh)
-			{ // (of the warm list, and not there yet)
+			{
 				char text[600];
 				Line (e, s, true, text, sizeof (text));
-				Con_SafePrintf ("PIPELINE MISSED %s (it is being made)\n", text);
+				Con_SafePrintf ("PIPELINE MISSED %s (the warm list has it: it is made next)\n", text);
 				missed++;
 			}
 			e->told = true;
@@ -937,7 +1011,7 @@ static bool ReadPass (const char *p, vk_shape *shape, int *step, float *shading,
 		else if (!strncmp (p, "map", n))
 			shape->map = 1;
 		else if (!strncmp (p, "rate", n))
-			shape->rate = 1;
+			shape->rate = VK_RATE_ANY;
 		else if (*p == 'r')
 			shape->step[s].reads = (uint8_t) strtoul (p + 1, NULL, 16);
 		else if (*p == 'e')
@@ -1142,7 +1216,6 @@ void vk_pipelines_open (void)
 	const int p = COM_CheckParm ("-vkrecordpipelines");
 	ReadLayouts ();
 	lock = SDL_CreateMutex ();
-	saving = SDL_CreateMutex ();
 	more = SDL_CreateCond ();
 	done = SDL_CreateCond ();
 	quitting = false;
@@ -1177,10 +1250,9 @@ void vk_pipelines_close (void) // the device is idle
 	vkDestroyPipelineCache (vk.device, cache, NULL);
 	cache = VK_NULL_HANDLE;
 	SDL_DestroyMutex (lock);
-	SDL_DestroyMutex (saving);
 	SDL_DestroyCond (more);
 	SDL_DestroyCond (done);
-	lock = saving = NULL;
+	lock = NULL;
 	more = done = NULL;
 	if (record)
 		fclose (record);
