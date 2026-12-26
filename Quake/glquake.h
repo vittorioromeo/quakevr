@@ -510,7 +510,7 @@ typedef struct gpuframedata_s {
 	float	sceneviewport[4];	// QVR: the scene's viewport in its targets' pixels (R_SceneViewport; vr/vr_water.cpp VR_WaterView): the refraction's and the scene distances' reads kept in it
 	float	lightmapscale[4];	// QVR (brushgrow): the world vertices' lightmap coordinates' scale to the texture now (R_LightmapVScale: y, after a growth in place), unused zw
 	float	carvelook[8][4];	// QVR: carvetex (8: QVR_GEOMOD_LOOKS, asserted in R_SetupView), the carved insides' tuned looks (vr/vr_geomod_rock.cpp VR_GeomodLooksFrame): saturation, colour scale, colour offset, uv scale; a call's QVR_CF_LOOK names its row
-	float	gatepicture[3][4];	// QVR: the hub gate's picture (vr/vr_gatepicture.cpp): its eye (xyz), how much of it shows (w, 0 none); the gate's box
+	float	gatepicture[4][4];	// QVR: the hub gate's picture (vr/vr_gatepicture.cpp): its eye (xyz), how much of it shows (w, 0 none); the gate's box; its edge's glow (rgb, how strong)
 	float	wind[6][4];	// QVR: the map's gusts of wind (vr/vr_wind.cpp VR_WindFrame), the grass's, the moss's, the boughs', the dust's
 	float	flash[3][4];	// QVR: lightning (vr/vr_lightning.cpp VR_LightningFrame; all 0: none alight)
 	float	bolt[31][4];	// QVR: ... its bolt's pieces (QVR_BOLT_SEGMENTS, asserted in R_UploadFrameData)

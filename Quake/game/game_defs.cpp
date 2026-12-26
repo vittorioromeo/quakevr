@@ -81666,7 +81666,7 @@ static const QCppInitS initstrings[] = {
 	{58600, "no touch button resting in this map"},
 	{58601, "off: %s, on: %s"},
 	{58602, "not pressed"},
-	{58603, "no command button resting in this map (vrtesthall has them)"},
+	{58603, "no command button resting in this map (vrstart has them)"},
 	{58604, "echo systems_test: the command button ran\n"},
 	{58605, "a monster on it: %s; a weapon flung by none: %s; thrown by the player: %s"},
 	{58606, "PRESSED"},

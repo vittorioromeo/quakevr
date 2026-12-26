@@ -60,7 +60,7 @@ browser with help, key types, choices and a model preview.
 | `quakevr/wads/quakevr_dev.wad` | Quake VR's own textures for mapping |
 | `Misc/trenchbroom/make_id_wad.py` | makes `quakevr/wads/id_textures.wad` (git-ignored) from your own `id1` paks: every texture of id's maps |
 | `quakevr/maps/vrcalibration.map` (`.bsp`, `.lit`, `.lux`) | the VR Calibration room (`Misc/quakevr/make_vrcalibration_map.py`; id's textures) |
-| `quakevr/maps/vrtesthall.map` (`.bsp`, `.lit`, `.lux`) | the test hall: the old calibration room's setting buttons, pool and climbing (`Misc/quakevr/make_vrtesthall_map.py`) |
+| `quakevr/maps/vrtesthall.map` (`.bsp`, `.lit`, `.lux`) | the test hall: the old calibration room's open floor, pool and climbing (`Misc/quakevr/make_vrtesthall_map.py`) |
 | `quakevr/maps/vrexample.map` (`.bsp`, `.lit`, `.lux`) | the example map and its compiled files |
 | `quakevr/maps/vrclimb.map` (`.bsp`, `.lit`, `.lux`) | the climbing test map (`Misc/quakevr/climb/make_vrclimb_map.py`) |
 | `quakevr/maps/vrteleporters.map` (`.bsp`, `.lit`, `.lux`) | the teleporter test map, id's textures (`Misc/quakevr/teleporters/make_vrteleporters_map.py`; archive/ROUND21.md, "Teleporter test map") |

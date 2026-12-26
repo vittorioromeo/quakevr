@@ -2212,13 +2212,13 @@ Open (B12b):
 
 **The stall was no network fault.** In the stalled run (`mp_armed_20261115_201930`) A and B both logged `mp_event: left`
 at the same millisecond, 2 s into the combat window; the server then printed "Run setup: a new game", removed both
-clients and loaded `start`. vrtesthall's NEW GAME wall button runs `campaign 1; map start` (a command button,
+clients and loaded `start`. vrtesthall's NEW GAME wall button (gone since 2026-12-26) ran `campaign 1; map start` (a command button,
 `buttonEffect 3`), and `button_touch_any` let anything thrown at a button press it (`vr_button_throw`): a grunt's weapon
 or limb flung by a grenade's blast hit it hard enough. Host_ShutdownServer's `svc_disconnect` reached both clients
 (Host_EndGame prints only with `developer`), so the clients sent nothing more and the proxy went idle. Fixed in single
 player too (its own commit): a command button runs its command only when a player pressed it (his hand, his step,
 what he threw, his shot), never for a monster (`vr_monsters_press_buttons`) nor for a thing no player threw.
-`vr_systems_test 17` (vrtesthall): failed first (a monster and a flung weapon both pressed NEW GAME), now 1/0. The
+`vr_systems_test 17` (now on vrstart, its campaign stones): failed first (a monster and a flung weapon both pressed NEW GAME), now 1/0. The
 harness says why a link stopped (`B left the game`, the server's map loads) instead of only "fewer packets".
 
 **The gib storms.** Measured first (`vr_net_classes`, new: the server's snapshot entity entries by classname): in a storm

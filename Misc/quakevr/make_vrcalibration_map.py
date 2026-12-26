@@ -10,7 +10,7 @@
 # to start again; west, on his left: the calibration's settings), and a doorway (south,
 # behind the player) whose teleporter glow takes him to the vrstart hub, or the tutorial at a first start
 # (trigger_changelevel; QC changelevel_touch). No buttons, items or
-# props: the old room's setting buttons, pool, climbing and pickups are the test hall's (make_vrtesthall_map.py).
+# props: the old room's pool, climbing and pickups are the test hall's (make_vrtesthall_map.py).
 #
 # Looks: id's base textures (the author's decision: the committed .bsp embeds them; the WAD is made from the player's
 # own paks by make_id_wad.py and never committed), and quakevr_dev.wad's qvrc_pad for the spot. Eight wall panels, one
