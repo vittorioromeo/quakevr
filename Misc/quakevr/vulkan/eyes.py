@@ -1,0 +1,243 @@
+"""eyes.py -- the headset's eyes, held against docs/vr-port/vulkan/MAP_FRAME.md and DESIGN.md, section 3.
+
+  python Misc/quakevr/vulkan/eyes.py [--on plain,mobile] [--no-validation] [--keep]
+
+Starts this tree's game with the mock headset under the validation layer, as the PC and as the weakest Quest (-vkmobile), twice each:
+  - with -vkallpasses: the frame's list of passes (r_passlist) in every form that the eyes have: an eye a pass or both in one pass, into two
+    images or into the two layers of one, with four samples and with one, a gate in each eye (vr_allpasses gates), the spectator camera
+    beside them, the direct path. Each list is what this file says it is: the gates' views, the left eye, the right, then the post passes left
+    and right, then the window. The test triangles in the eyes' images: the same in every form, the right eye's moved by half a cell where one
+    pass draws both.
+  - as it is: the menu and its keyboard (gfx:: draws in the world) and the lenses' hidden area in both eyes, by one pass and by two, the same
+    to the pixel, and not the same in the left eye as in the right.
+  - the layer was on and said nothing.
+Last line: "eyes: OK" (exit 0) or "eyes: FAILED" (exit 1). About a minute. Pictures: scratch/eyes/.
+"""
+import argparse
+import pathlib
+import re
+import shutil
+import subprocess
+import sys
+import threading
+
+from PIL import Image, ImageChops
+
+HERE = pathlib.Path(__file__).resolve().parent
+sys.path[:0] = [str(HERE), str(HERE.parent), str(HERE / "probe")]
+import allpasses  # noqa: E402
+import golden  # noqa: E402
+from allpasses import TREE, chain, direct, fault, line  # noqa: E402
+from qvrtest import KIT  # noqa: E402
+
+OUT = TREE / "scratch" / "eyes"
+EVERY = {"foam", "late", "oit", "wash", "distances", "opaque", "halfsun", "halfparticles", "haze", "trails", "under", "temporal", "bloom"}
+IMAGE = "xr swapchain image (mock)"
+SPOT = "setpos 480 -352 88 0 90 0"
+
+# name: the commands that make it, and what it is. layered: one image of two layers; not said: as the device has it
+FORMS = [
+    ("two", "", dict(layered=False)),
+    ("two_layers", "vr_mock_eye_layers 2", dict(layered=True)),
+    ("one", "vr_mock_eye_layers 0;vr_stereo_single 1", dict(single=True, layered=True)),
+    ("one_images", "vr_mock_eye_layers 1", dict(single=True, layered=False)),
+    ("one_images_1x", "vid_fsaa 0", dict(single=True, layered=False, samples=1)),
+    ("one_1x", "vr_mock_eye_layers 0", dict(single=True, layered=True, samples=1)),
+    ("two_1x", "vr_mock_eye_layers 1;vr_stereo_single 0", dict(layered=False, samples=1)),
+    ("gates", "vid_fsaa 4;vr_allpasses gates;vr_window_view 2;vr_spectator_rate 1", dict(layered=False, gates=True, spectator=True)),
+    ("gates_one", "vr_mock_eye_layers 0;vr_stereo_single 1", dict(gates=True, spectator=True, single=True, layered=True)),
+    ("scaled", "vr_allpasses gates;vr_window_view 1;vr_render_scale 0.75", dict(layered=True, scaled=True, single=True)),
+    ("scaled_fsr", "vr_upscale 1", dict(layered=True, scaled=True)),
+    ("scaled_two", "vr_upscale 0;vr_stereo_single 0", dict(scaled=True)),
+]
+DIRECT = "vr_render_scale 1;vr_exposure 1;vr_gamma 1;vr_contrast 1;vr_grade 0;vr_dither 0;vr_bloom 0;r_oit 0"
+DIRECT_FORMS = [
+    ("direct", DIRECT, dict(direct=True, layered=True)),
+    ("direct_one", "vr_stereo_single 1", dict(direct=True, layered=True, single=True)),
+    ("direct_1x", "vid_fsaa 0", dict(direct=True, layered=True, single=True, samples=1)),
+]
+PLAY = [
+    ("play_two", "menu_vr", {}),
+    ("play_one", "vr_stereo_single 1", {}),
+    ("play_one_images", "vr_mock_eye_layers 1", {}),
+    ("play_bare", "vr_mock_eye_layers 0;vr_visibility_mask 0;menu_vr", {}),
+]
+
+
+def drawn(want, eyes, samples, tiler):
+    return [l for l in chain(want, eyes, samples, False, tiler) if not l.startswith("DRAWS")]  # (what is drawn is in the made-up views' lists)
+
+
+def frame(form, tiler):
+    """The frame's passes that this form has: DESIGN.md, 3, "The order of a frame"."""
+    samples, single = form.get("samples", 4), form.get("single")
+    views = [2] if single else [1, 1]
+    wanted = []
+    if form.get("direct"):
+        for e, eyes in enumerate(views):
+            wanted += [s.replace("test output", IMAGE) for s in direct(set(), eyes, samples) if not s.startswith("DRAWS")]
+            if e == 0:  # (direct() has the second eye's layer in a view of one)
+                wanted = [s.replace(" layer 1", "") for s in wanted]
+        return wanted + [line("window", "window mirror", 1, 1, ["composite colors discard/store"])]
+    if form.get("gates"):
+        for _ in range(2):
+            wanted += drawn(EVERY, 1, samples, tiler)
+    for eyes in views:
+        wanted += drawn(EVERY, eyes, samples, tiler)
+    composite = "resolved scene colors" if samples > 1 else "scene colors"
+    through = form.get("scaled") or single and not form.get("layered")
+    post = "post and UI"
+    if through:
+        post = "resample and UI"
+        for e, eyes in enumerate(views):
+            wanted.append(line("views", "window post", eyes, 1, ["stereo resample target discard/store" + (" layer 1" if e else "")]))
+    if single and not through:
+        wanted.append(line("eyes", post, 2, 1, [IMAGE + " discard/store"], flipped=True))
+    else:
+        wanted += [line("eyes", post, 1, 1, [IMAGE + " discard/store" + (" layer 1" if e and form.get("layered", tiler) else "")], flipped=True) for e in range(2)]
+    if form.get("spectator"):
+        wanted += drawn(EVERY, 1, samples, tiler)
+        wanted.append(line("views", "spectator UI", 1, 1, [composite + " load/store"]))
+    else:
+        wanted.append(line("views", "mirror UI", 1, 1, [composite + " load/store"]))
+    return wanted + [line("window", "window mirror", 1, 1, ["composite colors discard/store"])]
+
+
+def script(forms, before):
+    out = ["vr_dynres 0", "vr_foveated 0", "vr_eye_subimage 0", "vid_fsaa 4", *before, "map e1m1", "wait60", "god 1", "notarget", SPOT, "wait30", "pause", "wait10"]
+    for name, commands, _ in forms:
+        out += [c for c in commands.split(";") if c] + ["wait10", "echo EYES " + name, "r_passlist 1", "wait1", "r_passlist 0", "echo EYES_END", "vr_eyeshot 3", "wait3"]
+    return ";".join(out + ["vr_stereo_single_info", "echo EYES_DONE", "toggleconsole", "quit"])
+
+
+def play(device, kind, forms, validate, results):
+    tiler = device == "mobile"
+    before = ["vr_mock_eye_layers 1"] if kind == "passes" else ["vr_mock_hidden_area 1"]
+    extra = "-vkdebug -vkgoon" + (" -vkallpasses" if kind == "passes" else "") + (" -vkmobile" if tiler else "")
+    env = allpasses.environment(validate)
+    lane = {"plain": 0, "mobile": 2}[device] + (kind == "play")
+    if lane:
+        env["QVR_LANE"] = str(lane)
+    folder = pathlib.Path(KIT, "bases", TREE.name, "qbase" + (".lane%d" % lane if lane else ""))
+    if lane:
+        golden.prepare_lane(TREE.name, "qbase", lane)
+    p = subprocess.run([golden.BASH, KIT + "/run.sh", TREE.name, "-Script", script(forms, before), "-ExtraArgs", extra, "-Timeout", "200", "-Filter", "exit"],
+                       env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    lines = (folder / "qconsole.log").read_text(encoding="utf-8", errors="replace").splitlines()
+    (OUT / ("%s_%s.log" % (device, kind))).write_text("\n".join(lines), encoding="utf-8")
+    if "exit=0" not in p.stdout + p.stderr or "EYES_DONE" not in "\n".join(lines):
+        fault("%s, %s: the game didn't end well: %s" % (device, kind, (p.stdout + p.stderr)[-300:]))
+    results[device, kind] = (lines, folder)
+
+
+CELLS = (0, 1, 2, 3, 4, 5, 8, 9, 10)  # the scene's passes, oit, wash, post (r_passes_test.c)
+DIRECT_CELLS = (0,)
+
+
+def mark(im, cell, shift):
+    """The colour inside of a cell's triangle, None if it isn't one colour. The picture's first row is its top."""
+    seen = set()
+    for a, b in ((0.1, 0.1), (0.3, 0.3), (0.6, 0.2), (0.2, 0.6)):
+        x, y = -1 + 0.5 * (cell & 3) + 0.025 + 0.2 * a + shift, -1 + 0.5 * (cell >> 2) + 0.05 + 0.35 * b
+        seen.add(im.getpixel((int((x + 1) / 2 * im.width), int((1 - y) / 2 * im.height))))
+    return seen.pop() if len(seen) == 1 else None
+
+
+def picture(path):
+    return Image.open(path).convert("RGB")
+
+
+def differing(a, b):
+    if a.size != b.size:
+        return -1
+    return sum(ImageChops.difference(a, b).convert("L").point(lambda v: 255 if v else 0).histogram()[1:])
+
+
+def check(device, kind, forms, lines, folder, validate):
+    tiler = device == "mobile"
+    text = "\n".join(lines)
+    if validate and not re.search(r"^VK_DEVICE.*validation on", text, re.M):
+        fault("%s, %s: the validation layer was off" % (device, kind))
+    said = re.findall(r"^(?:vk error.*|vk validation: \d+ errors|ALLPASSES (?:FAILED|WRONG).*|.*PIPELINE MISSED.*|vk_check.*)", text, re.M)
+    print("%s, %s: %s" % (device, kind, "; ".join(s[:160] for s in said[:6])))
+    if said != ["vk validation: 0 errors"]:
+        fault("%s, %s: %d lines beside the layer's count" % (device, kind, len(said) - 1))
+    shots, lists, current = {}, {}, None
+    for l in lines:
+        if m := re.match(r"EYES (\w+)", l):
+            current = m[1]
+            lists[current] = []
+            listing = True
+        elif l.startswith("EYES_END"):
+            listing = False
+        elif current and re.match(r"PASS|HOOK", l) and listing:
+            lists[current].append(l)
+        elif current and (m := re.match(r"Wrote (eyeshots/\S+_([LR])\.png)", l)):
+            to = OUT / ("%s_%s_%s.png" % (device, current, m[2]))
+            shutil.copyfile(folder / "quakevr" / m[1], to)
+            shots[current, m[2]] = picture(to)
+    for name, _, form in forms:
+        if kind == "passes":
+            got = [l for l in lists.get(name, []) if not re.match(r'PASS window \S+ "(?!window mirror)', l)]
+            if allpasses.compare("%s, %s" % (device, name), got, frame(form, tiler)):
+                print("%s, %-14s %2d passes as the table" % (device, name + ":", len(got)))
+        if (name, "L") not in shots or (name, "R") not in shots:
+            fault("%s, %s: no pictures of the eyes" % (device, name))
+    if any((n, e) not in shots for n, _, _ in forms for e in "LR"):
+        return
+    if kind == "play":
+        for e in "LR":
+            for name in ("play_one", "play_one_images"):
+                n = differing(shots["play_two", e], shots[name, e])
+                print("%s, %s, eye %s: %d pixels differ from an eye a pass" % (device, name, e, n))
+                if n:
+                    fault("%s, %s, eye %s: %d pixels" % (device, name, e, n))
+            n = differing(shots["play_two", e], shots["play_bare", e])
+            print("%s, eye %s: %d pixels are the hidden area and the menu" % (device, e, n))
+            if n < 100000:
+                fault("%s: eye %s: neither hidden area nor menu" % (device, e))
+        n = differing(shots["play_two", "L"], shots["play_two", "R"])
+        print("%s: the eyes differ by %d pixels" % (device, n))
+        if n < 50:
+            fault("%s: both eyes show the same" % device)
+        return
+    first = {}  # (of the chain, of the direct path): the marks of the left eye in its first form
+    for name, _, form in forms:
+        left, right = shots[name, "L"], shots[name, "R"]
+        cells = DIRECT_CELLS if form.get("direct") else CELLS
+        colours = [mark(left, cell, 0) for cell in cells]
+        want = first.setdefault(bool(form.get("direct")), colours)
+        shift = 0.25 if form.get("single") else 0
+        wrong = [c for c, got in zip(cells, colours) if got is None]
+        wrong += [c for c, got, w in zip(cells, colours, want) if got and w and max(abs(a - b) for a, b in zip(got, w)) > 1]
+        wrong += [c for c, got in zip(cells, colours) if got != mark(right, c, shift)]
+        print("%s, %-14s %d marks in each eye, the right one's %s: %d wrong" % (device, name + ":", len(cells), "half a cell on" if shift else "in the same place", len(wrong)))
+        if wrong:
+            fault("%s, %s: the marks of cells %s" % (device, name, sorted(set(wrong))))
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--on", default="plain,mobile", help="plain, mobile (-vkmobile) or both")
+    p.add_argument("--no-validation", action="store_true")
+    a = p.parse_args()
+    OUT.mkdir(parents=True, exist_ok=True)
+    results = {}
+    for device in a.on.split(","):  # (two games at once)
+        runs = [("passes", FORMS + (DIRECT_FORMS if device == "mobile" else [])), ("play", PLAY)]
+        threads = [threading.Thread(target=play, args=(device, kind, forms, not a.no_validation, results)) for kind, forms in runs]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+        for kind, forms in runs:
+            if (device, kind) in results:
+                check(device, kind, forms, *results[device, kind], not a.no_validation)
+            else:
+                fault("%s, %s: the game didn't run" % (device, kind))
+    print("eyes: %s" % ("FAILED, %d faults" % len(allpasses.faults) if allpasses.faults else "OK"))
+    return 1 if allpasses.faults else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

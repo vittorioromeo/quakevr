@@ -42,8 +42,8 @@ bool VR_Weather_Gather (r_view_t *v) { (void) v; return false; }
 bool VR_Portals_Gather (r_view_t *v) { (void) v; return false; }
 bool VR_Wash_Gather (r_view_t *v) { (void) v; return false; }
 void VR_PortalMask_Draw (qvk_cmd *c, const r_view_t *v) { (void) c, (void) v; }
-
-int VR_PortalViews (const r_view_t *of, r_view_t *out, int max) { (void) of, (void) out, (void) max; return 0; }
+int R_PassesTestGates (const r_view_t *of, r_view_t *out, int max); // r_passes_test.c
+int VR_PortalViews (const r_view_t *of, r_view_t *out, int max) { return R_PassesTestGates (of, out, max); }
 // ---- F1
 bool VR_Grass_Gather (r_view_t *v) { (void) v; return false; }
 // ---- F2
