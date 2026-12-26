@@ -2,7 +2,7 @@
 # (docs/vr-port/LINUX.md, "Flatpak"; the manifest: Misc/linux/flatpak/io.github.vittorioromeo.QuakeVR.yml). No release
 # is published. Install the downloaded bundle with: flatpak install --user QuakeVR-<branch>-<hash>.flatpak
 # The same build also makes the plain tarball QuakeVR-linux-x86_64.tar.gz (artifact QuakeVR-<branch>-<hash>-linux-x86_64;
-# LINUX.md, "Linux tarball").
+# LINUX.md, "Linux tarball"). Last, the Vulkan core's self-tests run on lavapipe, in the SDK that built it.
 name: Flatpak
 
 on:
@@ -83,3 +83,12 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 30
+
+      # The shader pack once more and Quake/vk without the game, on Mesa's Vulkan for the processor: in the sandbox, with
+      # the SDK's compilers and its lavapipe, nothing fetched. Behind the uploads: a failure here keeps the bundle.
+      - name: Vulkan self-tests on lavapipe
+        shell: bash
+        run: |
+          mkdir -p selftest
+          flatpak run --devel --command=bash --unshare=network --filesystem="$PWD" org.freedesktop.Sdk//25.08 \
+              "$PWD/Misc/linux/vk_selftest.sh" "$PWD/selftest"

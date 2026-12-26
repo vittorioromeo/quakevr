@@ -15,7 +15,8 @@
 #
 # <runtime lib dir>: the freedesktop runtime's lib/x86_64-linux-gnu (default: found with flatpak info, the manifest's
 # runtime-version). Fails when the bundle would need a glibc newer than QVR_GLIBC_MAX (default 2.38: Ubuntu 24.04,
-# Debian 13, Fedora 39) or links a library that is neither bundled nor on the system list below.
+# Debian 13, Fedora 39), links a library that is neither bundled nor on the system list below, or holds or links a Vulkan
+# loader: libvulkan.so.1 is the system's, beside its drivers, and the game loads it when it starts.
 # The staged QuakeVR/ folder is left in <out dir> beside the tarball (nothing is deleted: an existing one stops it).
 set -euo pipefail
 prefix="${1:?usage: make_tarball.sh <prefix: files/ in the Flatpak build directory> [out dir] [runtime lib dir]}"
@@ -27,9 +28,8 @@ stage="$out/QuakeVR"
 glibc_max="${QVR_GLIBC_MAX:-2.38}"
 # Bundled from the runtime: the engine's codec libraries and theirs.
 bundled="libmpg123.so.0 libopusfile.so.0 libopus.so.0 libFLAC.so.14 libvorbisfile.so.3 libvorbis.so.0 libogg.so.0"
-# The system's (never bundled: the driver stack, SDL for the desktop's video and audio, glibc, the C++ runtime, curl).
-system_libs="libc.so.6 libm.so.6 libmvec.so.1 libstdc++.so.6 libgcc_s.so.1 libX11.so.6 libGLX.so.0 libOpenGL.so.0"
-system_libs="$system_libs libGL.so.1 libEGL.so.1 libSDL2-2.0.so.0 libcurl.so.4 ld-linux-x86-64.so.2"
+# The system's (never bundled: X11, SDL for the desktop's video and audio, glibc, the C++ runtime, curl).
+system_libs="libc.so.6 libm.so.6 libmvec.so.1 libstdc++.so.6 libgcc_s.so.1 libX11.so.6 libSDL2-2.0.so.0 libcurl.so.4 ld-linux-x86-64.so.2"
 
 if [ -z "$rtlib" ]; then
     rv=$(sed -n "s/^runtime-version: *'\{0,1\}\([0-9.]*\)'\{0,1\}.*/\1/p" "$here/../flatpak/io.github.vittorioromeo.QuakeVR.yml")
@@ -69,6 +69,8 @@ if command -v readelf > /dev/null; then
 else
     echo "make_tarball: no readelf here: the linked libraries are not checked"
 fi
+loaders=$(find "$stage" -iname '*libvulkan*')
+[ -z "$loaders" ] || { echo "make_tarball: a Vulkan loader is in the bundle (it is always the system's): $loaders" >&2; exit 1; }
 
 # The newest glibc and libstdc++ symbol versions the bundled binaries ask for (their .dynstr names them): the oldest
 # system that runs the bundle.

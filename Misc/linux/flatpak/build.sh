@@ -1,7 +1,7 @@
 #!/bin/bash
 # build.sh -- the quakevr module of io.github.vittorioromeo.QuakeVR.yml, run by flatpak-builder in the sandbox from its
 # copy of the checkout (no .git: the manifest's dir source skips it). Builds the engine (Release, clang) with its game
-# code (Quake/game, the release flavour: QVR_NO_TESTS) with CMake and installs into /app:
+# code (Quake/game, the release flavour: QVR_NO_TESTS) and its shaders (pack.py, by the SDK's glslc) with CMake and installs into /app:
 #   /app/lib/quakevr/ironwail, ironwail.pak    the engine and its pak (found beside the executable)
 #   /app/share/quakevr/quakevr/                the game folder: what git tracks under quakevr/ (less the development
 #                                              files, as Windows/package-quakevr.ps1). Never id's data.
