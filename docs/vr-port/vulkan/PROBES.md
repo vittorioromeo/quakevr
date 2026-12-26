@@ -89,6 +89,7 @@ Every kind of check was shown a deliberate fault and noticed it: 11 in passes, 5
     python Misc/quakevr/vulkan/probe/run_probe.py passes --on quest --repeat 3 -- --repeats=20 --only=<section>
 
 `--grid=N` sets the triangles (600 N² an eye; 8 is usual), `--work=N` the arithmetic a fragment (24), `--on windows --no-validation` runs it on the PC, `--validate-all` puts the layer on the Quest (no times then).
+On lavapipe: `--on linux --validate-all -- --repeats=1 --width=378 --height=396` (30 s, clean on both kinds of device). At full size it takes longer than the limit, and two of `table`'s pictures (the loop over the subgroup) differ in 1 texel by 2/255.
 
 ### 4.1 One pass of both eyes, or an eye a pass (`chain`, `views`) [1]
 
@@ -330,7 +331,7 @@ UNORM swapchains. An eye a pass against one pass of the same level; twins x0.995
 - Quest 3, 1.1 against 1.3: hello 44 of 44 checks and faults, mixed 86 of 86, rules 255 of 257 (these three under the layer), passes 159 of 170. What is missing needs dynamic rendering, the viewport's index from the vertex shader, or the extension that hides samples. `passes`' GPU times agree within 0.5 %.
   Pipelines: 326 of 326 made, 25.9 s cold, 0.08 s from our file. Under the layer: no errors but the known one of 5.4. PC and lavapipe the same.
 - The Quest 3 updated its system during the work; its Vulkan driver stayed the same (810c66ce, 1.3.295).
-- From a Quest Pro first: `adb -s <...> shell cmd gpu vkjson`, and in it `maxFragmentInputComponents`; then section 7's runs, since its runtime may offer other extensions.
+- The Quest Pro's `maxFragmentInputComponents` is 112 as well (read from its driver, note 4 in mail/B5.md). What to run there first: section 7, since its runtime may offer other extensions, then the lines above.
 
 ## 9. Unknown
 
