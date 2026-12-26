@@ -1090,19 +1090,6 @@ struct Dig
 };
 Dig dig; // seat-shared: the self-test's
 
-[[nodiscard]] bool insideMap(const glm::dvec3& p)
-{
-    const dmodel_t& w = sv.worldmodel->submodels[0];
-    for (int i = 0; i < 3; ++i)
-    {
-        if (p[i] < static_cast<double>(w.mins[i]) || p[i] > static_cast<double>(w.maxs[i]))
-        {
-            return false;
-        }
-    }
-    return true;
-}
-
 // The dig's start: a wall (floor, ceiling) facing against `d` with room before it, nearest the map's bounds that way.
 bool digStart(edict_t* player, const glm::dvec3& d, glm::dvec3& from)
 {
@@ -2930,6 +2917,19 @@ void dump_f()
 }
 
 } // namespace
+
+[[nodiscard]] bool insideMap(const glm::dvec3& p)
+{
+    const dmodel_t& w = sv.worldmodel->submodels[0];
+    for (int i = 0; i < 3; ++i)
+    {
+        if (p[i] < static_cast<double>(w.mins[i]) || p[i] > static_cast<double>(w.maxs[i]))
+        {
+            return false;
+        }
+    }
+    return true;
+}
 
 void registerCommands()
 {

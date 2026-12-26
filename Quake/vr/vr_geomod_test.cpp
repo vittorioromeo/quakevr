@@ -467,18 +467,22 @@ bool blocked(const glm::dvec3& offset, edict_t* player)
            1.f;
 }
 
+[[nodiscard]] bool holds(const brushes::Brush& b, const glm::dvec3& p)
+{
+    for (const brushes::Face& f : b.faces)
+    {
+        if (glm::dot(p, f.normal) - f.dist >= -0.01)
+        {
+            return false;
+        }
+    }
+    return true;
+}
+
 [[nodiscard]] bool anyPieceHolds(const glm::dvec3& p)
 {
     bool held = false;
-    brushes::forEach([&](const brushes::Brush& b)
-    {
-        bool in = true;
-        for (const brushes::Face& f : b.faces)
-        {
-            in = in && glm::dot(p, f.normal) - f.dist < -0.01;
-        }
-        held = held || in;
-    });
+    brushes::forEach([&](const brushes::Brush& b) { held = held || holds(b, p); });
     return held;
 }
 
@@ -1599,11 +1603,14 @@ QVR_DEBUG_CMD void test_f()
                 }
                 for (double d = 2.0; d <= 96.0; d += 2.0)
                 {
-                    if (contentsAt(m - n * d) != CONTENTS_SOLID)
+                    const glm::dvec3 p = m - n * d;
+                    if (contentsAt(p) != CONTENTS_SOLID)
                     {
                         return; // (open space behind it first: a wall between rooms)
                     }
-                    if (kindAt(m - n * d) == 1)
+                    // Promotion clips the recovered hull to the map and adds bedrock slabs beyond it.
+                    // e1m1 has no bedrock leaves, so only those slabs can stop the cut.
+                    if (!geomodx::insideMap(p) || kindAt(p) == 1)
                     {
                         best   = dist;
                         hit    = m;
@@ -1651,13 +1658,15 @@ QVR_DEBUG_CMD void test_f()
             t.check(k.rays > 0 && k.gaps == 0, name, "no ray from the crater reaches the void or the far rooms");
             // The bedrock's look (geomodC): every face of every bedrock piece the rock, aligned to the world (a texel a
             // unit), its texture made and uploaded.
-            int rockFaces = 0, otherFaces = 0;
+            bool hitRock   = false;
+            int  rockFaces = 0, otherFaces = 0;
             brushes::forEach([&](const brushes::Brush& b)
             {
                 if (b.group != bedrockGroup)
                 {
                     return;
                 }
+                hitRock = hitRock || holds(b, hit + inward * (at + 0.25));
                 for (const brushes::Face& f : b.faces)
                 {
                     const bool aligned = f.scaleU == 1.0 && f.scaleV == 1.0 && za::abs(glm::dot(f.uAxis, f.vAxis)) < 1e-9;
@@ -1670,6 +1679,7 @@ QVR_DEBUG_CMD void test_f()
                        bedrockTexture(),
                        otherFaces,
                        rt && rt->gltexture ? "uploaded" : "MISSING");
+            t.check(hitRock, name, "the piece stopping the shot is bedrock");
             t.check(rockFaces > 0 && otherFaces == 0, name, "every bedrock face is the bedrock texture, world-aligned");
             t.check(rt && rt->gltexture && rt->width == 128, name, "the built-in rock texture is made and uploaded");
         }
