@@ -842,6 +842,7 @@ Quake/vr/iw/r_world_arrays.c|bmodel_premerge_count 1
 Quake/vr/iw/r_world_arrays.c|bmodel_premerge_flush 1
 Quake/vr/iw/r_world_arrays.c|bmodel_premerge_frame 1
 Quake/vr/iw/r_world_arrays.c|bmodel_premerge_scene 1
+Quake/vr/iw/r_world_fragments.c|worldculled 1
 Quake/vr/iw/r_world_fragments.c|worldfragments 1
 Quake/vr/iw/r_world_liquidmesh.c|@cl 1
 Quake/vr/iw/r_world_liquidmesh.c|@cl_entities 1

@@ -1124,6 +1124,7 @@ static void R_DispatchPlan (r_view_t *v)
 	}
 	R_DispatchMerges (c);
 	qvk_label_end (c);
+	R_WorldCulledView (); // QVR: (vr_world_culled)
 }
 
 /*
@@ -1223,6 +1224,10 @@ static void R_DrawBModelList (qvk_cmd *c, const r_view_t *v, bmodel_list_t list,
 		qvk_state state = b->state;
 		if (b->list != list || b->solid != solid || b->noshade)
 			continue;
+		// The pre-pass has its depth: a program that can discard and writes depth is tested late, and shades hidden pixels again
+		// (up to a quarter more in Arcane Dimensions). Not so for the parallax's own depths, which are deeper than the pre-pass's.
+		if (b->depth && b->depth != QVK_WORLD_DEPTH_PDO_AT (0))
+			state.z = QVK_Z_TEST;
 		if (list == BL_TRANSLUCENT && v->accum.id) // (the OIT targets are there: their pass is open)
 		{
 			state.program = b->oit;
