@@ -669,6 +669,26 @@ void canvases(testkit::Tally& t)
     t.check(is(canvas.image, 0, 60, 5, 0, 0) && is(canvas.image, 0, 5, 5, 255, 0) && is(inner.image, 0, 8, 8, 255, 0),
             testName,
             "a refused canvas is drawn elsewhere");
+
+    // A wide panel can have an odd number of columns. Its even height must still halve with no shift
+    // between rows. These two-row stripes should be one row each at level 1, with no grey between them.
+    beginCanvas(panel, 63, 32, true);
+    for (int row = 0; row < 16; ++row)
+    {
+        paint(0.f, static_cast<float>(row) / 16.f, 1.f, static_cast<float>(row + 1) / 16.f, glm::vec3{(row & 1) ? 1.f : 0.f});
+    }
+    endCanvas();
+    za::U8 stripes[16][31][4]{};
+    bool   centred = qvk_read(panel.image, 1, 0, {0, 0, 31, 16}, QVK_RGBA8, stripes);
+    for (int row = 0; row < 16; ++row)
+    {
+        const int expected = (row & 1) ? 255 : 0;
+        for (const auto& pixel : stripes[row])
+        {
+            centred = centred && pixel[0] == expected && pixel[1] == expected && pixel[2] == expected && pixel[3] == 255;
+        }
+    }
+    t.check(centred, testName, "an odd-width panel keeps its mip rows centred");
     canvas.destroy();
     panel.destroy();
     inner.destroy();

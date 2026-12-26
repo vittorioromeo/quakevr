@@ -25,7 +25,6 @@
 #include "mathlib.h"
 #include "cvar.h"
 #include "cmd.h"
-#include "q_gl.h"
 #include "console.h"
 #include "vid.h"
 #include "screen.h"
@@ -33,6 +32,8 @@
 #include "client.h"
 #include "gl_texmgr.h"
 #include "glquake.h"
+#include "qvk_programs.h"
+#include "r_passes.h"
 #include "host.h"
 #include "Zancle/Base/SizeT.hpp"
 #include "vr_seat.hpp"
@@ -68,7 +69,6 @@
 #include "vr_zancle.hpp"
 #include "vr_api_proto.h"
 #include "vr_api_client.h"
-#include "q_gltypes.h"
 #include "vr_api_render.h"
 
 
@@ -534,6 +534,16 @@ void visorUpdate()
     traceBoot(s);
 }
 
+// The seat's view is in VIEWS. The visor follows it in WINDOW, after this seat's gadget images and before its HUD.
+[[nodiscard]] qvk_cmd* beginOverlay(const char* name, qvk_image target, qvk_rect area, qvk_load load = QVK_LOAD)
+{
+    const qvk_pass pass{.name = name, .color = {{.image = target, .load = load}}, .area = area};
+    qvk_cmd* const c = R_BeginPass(QVK_WINDOW, &pass, 1, nullptr);
+    const qvk_view none{};
+    qvk_set_view(c, &none);
+    return c;
+}
+
 // The glass's rim and fog triangles as last built (drawGlass).
 struct GlassGrid
 {
@@ -542,11 +552,11 @@ struct GlassGrid
     za::Array<za::Array<gfx::Vertex, gridX * gridY * 6>, 2> tris{};
     za::Array<int, 2>                                       count{};
 };
-// seat-shared: GL resources (the glass's grid and passes; phase 7's per-view caches)
+// seat-shared: the glass triangles
 GlassGrid glassGrid;
 
 // The glass: a faint dark rim at the edges and the fog towards them (no glare). In clip space (x, y -1..1).
-void drawGlass()
+void drawGlass(qvk_image framebuffer, qvk_rect view)
 {
     const float rim = za::clamp(vr_flat_visor_frame.value, 0.f, 3.f);
     const float fog = state().fog * za::clamp(vr_flat_visor_fog.value, 0.f, 2.f);
@@ -554,7 +564,8 @@ void drawGlass()
     {
         return;
     }
-    const glm::vec3 tint = glm::vec3{gadget::visorPhosphor()} * 0.04f;
+    const glm::vec3 tint  = glm::vec3{gadget::visorPhosphor()} * 0.04f;
+    qvk_cmd* const  glass = beginOverlay("visor glass", framebuffer, view);
     // (its triangles kept while the rim, the fog and the tint stay: built again only while the fog comes and goes)
     GlassGrid& grid  = glassGrid;
     const bool fresh = rim == grid.rim && fog == grid.fog && tint == grid.tint;
@@ -571,7 +582,11 @@ void drawGlass()
         {
             gfx::draw({tris.data(), static_cast<za::SizeT>(grid.count[pass])},
                       glm::mat4{1.f},
-                      {.shade = gfx::Shade::Color, .blend = gfx::Blend::Alpha, .depthTest = false, .depthWrite = false});
+                      {.shade      = gfx::Shade::Color,
+                       .blend      = gfx::Blend::Alpha,
+                       .depthTest  = false,
+                       .depthWrite = false,
+                       .clipSpace  = true});
             continue;
         }
         const auto at = [&](int i, int j)
@@ -610,8 +625,13 @@ void drawGlass()
         grid.count[pass] = n;
         gfx::draw({tris.data(), static_cast<za::SizeT>(n)},
                   glm::mat4{1.f},
-                  {.shade = gfx::Shade::Color, .blend = gfx::Blend::Alpha, .depthTest = false, .depthWrite = false});
+                  {.shade      = gfx::Shade::Color,
+                   .blend      = gfx::Blend::Alpha,
+                   .depthTest  = false,
+                   .depthWrite = false,
+                   .clipSpace  = true});
     }
+    R_EndPass(glass);
 }
 
 #include "vr_visor_mounts.inc" // the mounts on the edges, the lens, the glass and metal look
@@ -621,17 +641,8 @@ void drawGlass()
 // composite applies the lens, the zoom and the sway (each depth its own share of it) and the fades, with the moving
 // scanlines over the panels alone (vr_flat_visor_scanlines, _scanline_speed, _scanline_width) and the frosted glass
 // behind the mounts (vr_flat_visor_glass_*).
-constexpr const char* layerVs = gfx::fullscreenTriangleVs;
-// One panel's pixels (scissored to where it can be). Each view pixel's layer point (layerOf: the lens and the zoom
-// undone; ceil(ss / 2)^2 of them, each a bilinear tap: at ss 2 the mean of the 2 x 2 texels it covers), each depth's
-// slot read there less its sway, composited back to front (premultiplied) and faded. Over what the panels cover, dark
-// lines every Scan.y pixels drifting by Scan.z, and a faint bright band rolling down at Scan.w. Under it, where the
-// mounts are (the shapes' slot), the view behind blurred (Glass), bent by a ripple through the glass and towards the
-// mounts' edges like a lens rim, drained of colour and tinted. Where the shapes' b is 0 (nothing of the panel can be
-// there: most of its box), nothing. SlotC.w 1: the panels' alpha alone (bullet time's mask: no glass).
-constexpr const char* layerFs = ""; // Quake/shaders/post/visor.frag
-// The glass's blur: one Kawase pass, four bilinear taps P.z texels out diagonally (a texel: P.xy).
-constexpr const char* blurFs = ""; // Quake/shaders/post/visor_blur.frag
+constexpr qvk_state layerState{.program = QVK_VISOR_LAYER, .vertex = QVK_V_NONE, .blend = QVK_BLEND_PREMUL, .cull = QVK_CULL_NONE};
+constexpr qvk_state blurState{.program = QVK_VISOR_BLUR, .vertex = QVK_V_NONE, .cull = QVK_CULL_NONE};
 
 // Each panel's depths, composited back to front: the atlas's slots, each the panel's box. The back plate (its share of
 // the sway: vr_flat_visor_depth_lag), the face, the contents (vr_flat_visor_depth_content_lag), what lies over them
@@ -667,8 +678,6 @@ struct PanelLayer
 
 struct LayerPass
 {
-    GLuint            program{0};
-    bool              failed{false};
     gfx::RenderTarget atlas;
     gfx::RenderTarget tint; // bullet time's mask (tintMask): the panels' alpha over the view, while it is wanted
     // Each panel's triangles while the atlas is drawn (kept: nothing allocated once grown).
@@ -693,8 +702,8 @@ struct LayerPass
     bool      checkAsked{false}; // vr_flat_visor_fx atlas: the atlas checked against a fresh build at the next draw
 };
 // One a seat (splitprof: splitscreen's seats each draw their visor in their tile; one cached atlas made every seat's
-// pass draw its panels again, ~1 ms CPU each), indexed by the current seat; the program is seat 1's (layerPasses[0]).
-LayerPass layerPasses[seat::maxSeats]; // seat-shared: GL resources, one a seat (indexed by seat::current())
+// pass draw its panels again, ~1 ms CPU each), indexed by the current seat.
+LayerPass layerPasses[seat::maxSeats]; // seat-shared: render targets, one a seat (indexed by seat::current())
 
 [[nodiscard]] LayerPass& layerPass()
 {
@@ -704,12 +713,10 @@ LayerPass layerPasses[seat::maxSeats]; // seat-shared: GL resources, one a seat 
 // The frosted glass (vr_flat_visor_glass_*): the view at half its size, blurred back and forth between two targets.
 struct GlassPass
 {
-    GLuint            blur{0};
-    bool              failed{false};
     gfx::RenderTarget sceneA, sceneB;
     bool              on{false}; // this frame
 };
-// seat-shared: GL resources (the glass's grid and passes; phase 7's per-view caches)
+// seat-shared: the glass's render targets
 GlassPass glassPass;
 
 [[nodiscard]] glm::vec4 premul(const glm::vec3& rgb, float a)
@@ -718,21 +725,29 @@ GlassPass glassPass;
 }
 
 // The triangles into the slot being drawn (lp.mvp), then emptied.
-void drawList(const LayerPass& lp, za::Vector<gfx::Vertex>& v, gfx::Blend blend, gfx::Shade shade = gfx::Shade::Color)
+void drawList(const LayerPass& lp, za::Vector<gfx::Vertex>& v, za::U16 mask = 0)
 {
     if (!v.empty())
     {
-        gfx::draw({v.data(), v.size()}, lp.mvp, {.shade = shade, .blend = blend, .depthTest = false, .depthWrite = false});
+        gfx::draw({v.data(), v.size()},
+                  lp.mvp,
+                  {.shade      = gfx::Shade::Color,
+                   .blend      = gfx::Blend::Premultiplied,
+                   .depthTest  = false,
+                   .depthWrite = false,
+                   .clipSpace  = true,
+                   .mask       = mask});
     }
     v.clear();
 }
 
 // Panel `pl`'s slot `s` drawn into next: the viewport its box in the atlas, the whole layer's clip space (the
 // vertices') mapped onto it (the clip volume: nothing drawn past the box).
-void useSlot(LayerPass& lp, const PanelLayer& pl, int s)
+void useSlot(qvk_cmd* c, LayerPass& lp, const PanelLayer& pl, int s)
 {
-    const int k = slotScale(s, lp.ss);
-    glViewport(pl.slot[s].x, pl.slot[s].y, static_cast<int>(pl.box.z) * k, static_cast<int>(pl.box.w) * k);
+    const int      k = slotScale(s, lp.ss);
+    const qvk_rect slot{pl.slot[s].x, pl.slot[s].y, static_cast<int>(pl.box.z) * k, static_cast<int>(pl.box.w) * k};
+    qvk_viewports(c, &slot, 1);
     glm::mat4 m{1.f};
     m[0][0] = lp.L.w / pl.box.z;
     m[3][0] = (lp.L.w - 2.f * pl.box.x) / pl.box.z - 1.f;
@@ -882,7 +897,7 @@ struct PanelSignature
 
 // Panel p into its slots in the atlas (bound), each cleared first: all of them (`all`), or its contents alone (its
 // image drawn again, nothing else changed).
-void drawPanel(LayerPass& lp, int p, bool all)
+void drawPanel(qvk_cmd* c, LayerPass& lp, int p, bool all, bool fresh)
 {
     PanelLayer& pl = lp.panels[p];
     Panel       unseen; // (the headset's pass: no flat panel's rectangle)
@@ -911,18 +926,23 @@ void drawPanel(LayerPass& lp, int p, bool all)
     const float plateBevelWidth = za::clamp(vr_flat_visor_depth_bevel_width.value, 0.5f, 12.f) * L.px1080;
     glm::vec3   plateOwn{0.f};
     const bool  plateOwnColour = plateColour(plateOwn);
-    glEnable(GL_SCISSOR_TEST);
-    for (int s = all ? 0 : SlotContents; s < (all ? SlotCount : SlotContents + 1); s++)
+    // A rebuild cleared the whole atlas. When updating a single panel preserve the rest, including neighbouring slots.
+    if (!fresh)
     {
-        const int k = slotScale(s, lp.ss);
-        glScissor(pl.slot[s].x, pl.slot[s].y, static_cast<int>(pl.box.z) * k, static_cast<int>(pl.box.w) * k);
-        glClear(GL_COLOR_BUFFER_BIT);
+        constexpr float clear[4]{};
+        for (int s = all ? 0 : SlotContents; s < (all ? SlotCount : SlotContents + 1); s++)
+        {
+            const int k = slotScale(s, lp.ss);
+            qvk_clear_rect(c,
+                           0,
+                           {pl.slot[s].x, pl.slot[s].y, static_cast<int>(pl.box.z) * k, static_cast<int>(pl.box.w) * k},
+                           clear);
+        }
     }
-    glDisable(GL_SCISSOR_TEST);
     // The contents, a little behind the glass (their own share of the sway: the composite's). (Each slot its own: in
     // any order.)
     const gadget::VisorImage img = gadget::visorImage(p);
-    useSlot(lp, pl, SlotContents);
+    useSlot(c, lp, pl, SlotContents);
     drawContents(L,
                  p,
                  pl.mount,
@@ -956,7 +976,7 @@ void drawPanel(LayerPass& lp, int p, bool all)
         const glm::vec3 plateRgb = plateOwnColour
                                        ? glm::mix(plateOwn, alarmFace * 0.55f, za::clamp(alarm, 0.f, 1.f) * 0.85f)
                                        : faceRgb * 0.55f;
-        useSlot(lp, pl, SlotPlate);
+        useSlot(c, lp, pl, SlotPlate);
         face(L, ring, premul(plateRgb, plateAlpha), lp.tris);
         line(L, ring, 0.f, za::max(1.f, edge * 0.75f), premul(lineRgb * 0.35f, 0.8f), 0.f, lp.tris);
         if (plateBevel > 0.f)
@@ -967,41 +987,36 @@ void drawPanel(LayerPass& lp, int p, bool all)
             band(L, ring, in0, in1, premul(lit, 0.3f * plateBevel), glm::vec4{0.f}, 1.f, lp.tris, true);
             band(L, ring, in0, in1, premul(glm::vec3{0.f}, 0.35f * plateBevel), glm::vec4{0.f}, -1.f, lp.tris, true);
         }
-        drawList(lp, lp.tris, gfx::Blend::Premultiplied);
-        useSlot(lp, pl, SlotShapes);
-        glColorMask(GL_TRUE, GL_FALSE, GL_FALSE, GL_FALSE);
+        drawList(lp, lp.tris);
+        useSlot(c, lp, pl, SlotShapes);
         face(L, ring, premul(glm::vec3{1.f}, 1.f), lp.tris);
-        drawList(lp, lp.tris, gfx::Blend::Premultiplied);
-        glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+        drawList(lp, lp.tris, QVK_ONLY_R);
     }
 
     // The face (flat: no sheen or glint, 2026-12-06).
     const Ring& ring = pl.face;
-    useSlot(lp, pl, SlotFace);
+    useSlot(c, lp, pl, SlotFace);
     face(L, ring, premul(faceRgb, opacity), lp.tris);
-    drawList(lp, lp.tris, gfx::Blend::Premultiplied);
-    useSlot(lp, pl, SlotShapes);
-    glColorMask(GL_FALSE, GL_TRUE, GL_FALSE, GL_FALSE);
+    drawList(lp, lp.tris);
+    useSlot(c, lp, pl, SlotShapes);
     face(L, ring, premul(glm::vec3{1.f}, 1.f), lp.tris);
-    drawList(lp, lp.tris, gfx::Blend::Premultiplied);
+    drawList(lp, lp.tris, QVK_ONLY_G);
     // (b: where anything of it can be -- the face and the plate and a band round each as far as the lines and glows
     // reach and the plate and the contents move from the face with the sway: the composite skips the rest of its box)
     {
         const float lag = 0.8f * mountInset * L.unit * za::max(za::abs(1.f - lp.plateParallax), 1.f - lp.contentParallax);
         const float reach = 2.f * (edge + glowWidth) + 6.f + lag; // (generous: a tap past it reads nothing)
-        glColorMask(GL_FALSE, GL_FALSE, GL_TRUE, GL_FALSE);
         for (int r = 0; r < (pl.hasPlate ? 2 : 1); r++)
         {
             const Ring& outline = r == 0 ? pl.face : pl.plate;
             face(L, outline, premul(glm::vec3{1.f}, 1.f), lp.tris);
             band(L, outline, -2.f, reach, premul(glm::vec3{1.f}, 1.f), premul(glm::vec3{1.f}, 1.f), 0.f, lp.tris);
         }
-        drawList(lp, lp.tris, gfx::Blend::Premultiplied);
+        drawList(lp, lp.tris, QVK_ONLY_B);
     }
-    glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
 
     // Over them: the glows (added: premultiplied with no alpha), the frame lit from above and its inner highlight.
-    useSlot(lp, pl, SlotOver);
+    useSlot(c, lp, pl, SlotOver);
     const float half = edge * 0.5f;
     if (glowIn > 0.f)
     {
@@ -1025,7 +1040,7 @@ void drawPanel(LayerPass& lp, int p, bool all)
              0.f,
              lp.glows);
     }
-    drawList(lp, lp.glows, gfx::Blend::Premultiplied);
+    drawList(lp, lp.glows);
     if (edge > 0.f)
     {
         line(L, ring, 0.f, edge, premul(lineRgb, 0.9f), 0.45f * bevel, lp.tris);
@@ -1034,7 +1049,7 @@ void drawPanel(LayerPass& lp, int p, bool all)
             const glm::vec3 lit = glm::mix(lineRgb, glm::vec3{1.f}, 0.6f);
             line(L, ring, -(half + 0.9f * L.px1080), za::max(0.8f, edge * 0.5f), premul(lit, 0.3f * bevel), 0.8f * bevel, lp.tris);
         }
-        drawList(lp, lp.tris, gfx::Blend::Premultiplied);
+        drawList(lp, lp.tris);
     }
 }
 
@@ -1152,15 +1167,12 @@ void drawPanel(LayerPass& lp, int p, bool all)
     {
         return false;
     }
-    GL_BindFramebufferFunc(GL_FRAMEBUFFER, lp.atlas.fbo);
-    glViewport(0, 0, lp.atlas.width, lp.atlas.height);
-    glClearColor(0.f, 0.f, 0.f, 0.f);
-    glClear(GL_COLOR_BUFFER_BIT);
-
+    qvk_cmd* const c = beginOverlay("visor atlas", lp.atlas.image, {}, QVK_CLEAR);
     for (int p = 0; p < VisorPanelCount; p++)
     {
-        drawPanel(lp, p, true);
+        drawPanel(c, lp, p, true, true);
     }
+    R_EndPass(c);
     return true;
 }
 
@@ -1235,19 +1247,7 @@ void eachBox(int x, int y, int w, int h, float scale, float pad, F&& draw)
     }
 }
 
-[[nodiscard]] bool ensureLayerProgram()
-{
-    LayerPass& shared = layerPasses[0]; // (one program for every seat's layer)
-    if (shared.program || shared.failed)
-    {
-        return !shared.failed;
-    }
-    shared.program = gfx::glProgram(layerVs, layerFs, "vr visor layer");
-    shared.failed  = !shared.program;
-    return !shared.failed;
-}
-
-// The glass's settings now: on (some blur or bend), and its program and targets ready for a w x h view.
+// The glass's two half-size targets for a w x h view (the glass's, and the holster menu's blur).
 [[nodiscard]] bool glassTargets(int w, int h);
 
 [[nodiscard]] bool glassReady(int w, int h)
@@ -1259,30 +1259,17 @@ void eachBox(int x, int y, int w, int h, float scale, float pad, F&& draw)
     return glassTargets(w, h);
 }
 
-// The glass's blur program and its two half-size targets for a w x h view (the glass's, and the holster menu's blur).
-void ensureGlassProgram()
-{
-    GlassPass& gp = glassPass;
-    if (!gp.blur && !gp.failed)
-    {
-        gp.blur   = gfx::glProgram(layerVs, blurFs, "vr visor glass blur");
-        gp.failed = !gp.blur;
-    }
-}
-
 [[nodiscard]] bool glassTargets(int w, int h)
 {
-    GlassPass& gp = glassPass;
-    ensureGlassProgram();
+    GlassPass&                    gp = glassPass;
     const int                     hw = za::max(1, w / 2), hh = za::max(1, h / 2);
     const gfx::RenderTargetFormat color{.format = QVK_RGB10A2};
-    return !gp.failed && gp.sceneA.ensure(hw, hh, color, "vr visor glass a") &&
-           gp.sceneB.ensure(hw, hh, color, "vr visor glass b");
+    return gp.sceneA.ensure(hw, hh, color, "vr visor glass a") && gp.sceneB.ensure(hw, hh, color, "vr visor glass b");
 }
 
 // The view behind the visor (`framebuffer` at x, y, w x h) at half its size, blurred by vr_flat_visor_glass_blur (pixels
 // at 1080p): Kawase passes at growing distances, as many as its square root wants (at most 6). The blurred copy's texture.
-[[nodiscard]] GLuint glassBlur(unsigned framebuffer, int x, int y, int w, int h, float blurPx, bool whole)
+[[nodiscard]] const gfx::RenderTarget& glassBlur(qvk_image framebuffer, int x, int y, int w, int h, float blurPx, bool whole)
 {
     GlassPass& gp = glassPass;
     const int  hw = gp.sceneA.width, hh = gp.sceneA.height;
@@ -1308,9 +1295,8 @@ void ensureGlassProgram()
     {
         reach += ((static_cast<float>(i) + 0.5f) * step + 1.f) * 1.5f;
     }
-    const float half = static_cast<float>(hw) / static_cast<float>(w);
-    GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, framebuffer);
-    GL_BindFramebufferFunc(GL_DRAW_FRAMEBUFFER, gp.sceneA.fbo);
+    const float    half = static_cast<float>(hw) / static_cast<float>(w);
+    qvk_cmd* const copy = qvk_stream_cmd(QVK_WINDOW);
     boxes(0,
           0,
           hw,
@@ -1319,64 +1305,59 @@ void ensureGlassProgram()
           reach,
           [&](int bx, int by, int bw, int bh)
     {
-        const float up = static_cast<float>(w) / static_cast<float>(hw);
-        GL_BlitFramebufferFunc(x + static_cast<int>(static_cast<float>(bx) * up),
-                               y + static_cast<int>(static_cast<float>(by) * up),
-                               x + static_cast<int>(static_cast<float>(bx + bw) * up),
-                               y + static_cast<int>(static_cast<float>(by + bh) * up),
-                               bx,
-                               by,
-                               bx + bw,
-                               by + bh,
-                               GL_COLOR_BUFFER_BIT,
-                               GL_LINEAR);
+        // Round both edges independently. An odd-sized tile must never read a pixel from its neighbour.
+        const auto sx = [=](int n) { return x + n * w / hw; };
+        const auto sy = [=](int n) { return y + n * h / hh; };
+        qvk_scale(copy,
+                  gp.sceneA.image,
+                  0,
+                  0,
+                  {bx, by, bw, bh},
+                  framebuffer,
+                  0,
+                  0,
+                  {sx(bx), sy(by), sx(bx + bw) - sx(bx), sy(by + bh) - sy(by)},
+                  true);
     });
-    if (passes == 0)
-    {
-        return gp.sceneA.tex;
-    }
-    GL_UseProgram(gp.blur);
-    GL_SetState(GLS_BLEND_OPAQUE | GLS_NO_ZTEST | GLS_NO_ZWRITE | GLS_CULL_NONE | GLS_ATTRIBS(0));
-    glViewport(0, 0, hw, hh);
-    glEnable(GL_SCISSOR_TEST);
     gfx::RenderTarget* from = &gp.sceneA;
     gfx::RenderTarget* to   = &gp.sceneB;
     for (int i = 0; i < passes; i++)
     {
-        GL_BindFramebufferFunc(GL_FRAMEBUFFER, to->fbo);
-        GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, from->tex);
-        GL_Uniform4fFunc(0, 1.f / static_cast<float>(hw), 1.f / static_cast<float>(hh), (static_cast<float>(i) + 0.5f) * step, 0.f);
-        boxes(0,
-              0,
-              hw,
-              hh,
-              half,
-              reach,
-              [](int bx, int by, int bw, int bh)
-        {
-            glScissor(bx, by, bw, bh);
-            glDrawArrays(GL_TRIANGLES, 0, 3);
+        qvk_cmd* const             c = beginOverlay("visor blur", to->image, {}, QVK_DISCARD);
+        const qvk_block_visor_blur block{.P    = {1.f / static_cast<float>(hw),
+                                                  1.f / static_cast<float>(hh),
+                                                  (static_cast<float>(i) + 0.5f) * step,
+                                                  0.f},
+                                         .Src_ = from->tex};
+        boxes(0, 0, hw, hh, half, reach, [&](int bx, int by, int bw, int bh) {
+            gfx::fullscreen(c, blurState, block, {bx, by, bw, bh});
         });
+        R_EndPass(c);
         gfx::RenderTarget* const was = from;
         from                         = to;
         to                           = was;
     }
-    glDisable(GL_SCISSOR_TEST);
-    return from->tex;
+    return *from;
 }
 
-// Each panel shown (Panel::drawn) onto the target (the program and its shared uniforms set): its slots, its sway, its
-// fades (`fades`: panelFade's), scissored to where it can be. `alphaOnly`: bullet time's mask.
+void set4(float (&v)[4], float x, float y, float z, float w)
+{
+    v[0] = x;
+    v[1] = y;
+    v[2] = z;
+    v[3] = w;
+}
+
 // The scanlines' uniforms (the layer program's, in use) for a view `viewH` pixels tall.
-void scanUniforms(float viewH)
+void scanUniforms(qvk_block_visor_layer& block, float viewH)
 {
     const float px    = viewH / 1080.f;
     const float scan  = za::clamp(vr_flat_visor_scanlines.value, 0.f, 1.f);
     const float drift = static_cast<float>(
         za::fmod(realtime * static_cast<double>(vr_flat_visor_scanline_speed.value) * px, 100000.0));
     const float bandY = viewH * (1.f - static_cast<float>(za::fmod(realtime * 0.12, 1.0))); // (rolling down)
-    GL_Uniform4fFunc(1, scan, za::max(2.f, za::clamp(vr_flat_visor_scanline_width.value, 1.5f, 16.f) * px), drift, bandY);
-    GL_Uniform1fFunc(11, za::clamp(vr_flat_visor_ink_crt.value, 0.f, 1.f));
+    set4(block.Scan, scan, za::max(2.f, za::clamp(vr_flat_visor_scanline_width.value, 1.5f, 16.f) * px), drift, bandY);
+    block.InkScan = za::clamp(vr_flat_visor_ink_crt.value, 0.f, 1.f);
 }
 
 // The boot's glitch's uniforms (the layer program's, in use; `px` view pixels a 1080p pixel): on about half its frames
@@ -1384,67 +1365,73 @@ void scanUniforms(float viewH)
 constexpr float bootTearRows   = 16.f;
 constexpr float bootTearFringe = 2.5f;
 constexpr float bootTearMost = 0.19f * 5.2f * bootTearRows + bootTearFringe; // (the shader's (h - 0.81) * 5.2 at its widest)
-void bootTear(float px)
+void bootTear(qvk_block_visor_layer& block, float px)
 {
     const float    g     = state().bootGlitch;
     const unsigned frame = static_cast<unsigned>(host_framecount);
     const bool     torn  = g > 0.f && hash(frame * 2246822519u + 7u) < 0.55f;
-    GL_Uniform4fFunc(13,
-                     torn ? bootTearRows * g * px : 0.f,
-                     hash(frame * 3266489917u) * 97.f,
-                     g > 0.f ? bootTearFringe * g * px : 0.f,
-                     za::max(2.f, 7.f * px));
+    set4(block.Tear,
+         torn ? bootTearRows * g * px : 0.f,
+         hash(frame * 3266489917u) * 97.f,
+         g > 0.f ? bootTearFringe * g * px : 0.f,
+         za::max(2.f, 7.f * px));
 }
 
 // Panel p's own uniforms (the layer program's, in use): its box and slots in lp's atlas, its sway (`shift`, layer
 // pixels: each depth its share), its fades (panelFade's), the centre print's pop in.
-void panelUniforms(const LayerPass& lp, int p, const glm::vec2& shift, const glm::vec2& fade, bool alphaOnly)
+void panelUniforms(qvk_block_visor_layer& block, const LayerPass& lp, int p, const glm::vec2& shift, const glm::vec2& fade, bool alphaOnly)
 {
     const PanelLayer& pl    = lp.panels[p];
     const glm::vec2   plate = shift * lp.plateParallax, contents = shift * lp.contentParallax;
     const auto        corner = [&](int s) { return glm::vec2{pl.slot[s]}; };
-    GL_Uniform4fFunc(5, pl.box.x, pl.box.y, pl.box.z, pl.box.w);
-    GL_Uniform4fFunc(6, corner(SlotPlate).x, corner(SlotPlate).y, corner(SlotFace).x, corner(SlotFace).y);
-    GL_Uniform4fFunc(7, corner(SlotContents).x, corner(SlotContents).y, corner(SlotOver).x, corner(SlotOver).y);
-    GL_Uniform4fFunc(8, corner(SlotShapes).x, corner(SlotShapes).y, static_cast<float>(lp.ss), alphaOnly ? 1.f : 0.f);
-    GL_Uniform4fFunc(9, plate.x, plate.y, contents.x, contents.y);
-    GL_Uniform4fFunc(10, shift.x, shift.y, fade.y, fade.x);
+    set4(block.Box, pl.box.x, pl.box.y, pl.box.z, pl.box.w);
+    set4(block.SlotA, corner(SlotPlate).x, corner(SlotPlate).y, corner(SlotFace).x, corner(SlotFace).y);
+    set4(block.SlotB, corner(SlotContents).x, corner(SlotContents).y, corner(SlotOver).x, corner(SlotOver).y);
+    set4(block.SlotC, corner(SlotShapes).x, corner(SlotShapes).y, static_cast<float>(lp.ss), alphaOnly ? 1.f : 0.f);
+    set4(block.ShiftA, plate.x, plate.y, contents.x, contents.y);
+    set4(block.ShiftB, shift.x, shift.y, fade.y, fade.x);
     // The centre print's pop in: from 85% of its size (eased out) about its middle, swayed with its face.
     const float     grow   = p == gadget::VisorCenter ? 1.f - 0.15f * (1.f - smoothstep(0.f, 1.f, centerPop())) : 1.f;
     const glm::vec2 middle = (localToPx(lp.L, p, pl.mount.lo) + localToPx(lp.L, p, pl.mount.hi)) * 0.5f + shift;
-    GL_Uniform4fFunc(12, middle.x, middle.y, 1.f / grow, 0.f);
+    set4(block.Pop, middle.x, middle.y, 1.f / grow, 0.f);
 }
 
-void composite(int x, int y, int w, int h, const za::Array<glm::vec2, VisorPanelCount>& fades, bool alphaOnly)
+void composite(qvk_cmd*                                     c,
+               qvk_block_visor_layer&                       block,
+               int                                          x,
+               int                                          y,
+               int                                          w,
+               int                                          h,
+               const za::Array<glm::vec2, VisorPanelCount>& fades,
+               bool                                         alphaOnly)
 {
     const LayerPass& lp    = layerPass();
     const glm::vec2  shift = swayShift(lp.L, state().sway, lp.tx);
-    glEnable(GL_SCISSOR_TEST);
     for (int p = 0; p < VisorPanelCount; p++)
     {
         if (!state().panels[p].drawn)
         {
             continue;
         }
-        panelUniforms(lp, p, shift, fades[p], alphaOnly);
-        if (vr_flat_visor_cache.value == 0.f) // (debug: the whole view)
-        {
-            glScissor(x, y, w, h);
-        }
-        else
+        panelUniforms(block, lp, p, shift, fades[p], alphaOnly);
+        qvk_rect rect{x, y, w, h};
+        if (vr_flat_visor_cache.value != 0.f)
         {
             const glm::ivec4 b = boxOf(p, w, h, 1.f, 0.f);
-            glScissor(x + b.x, y + (h - b.w), za::max(0, b.z - b.x), za::max(0, b.w - b.y)); // (y up)
+            if (b.z <= b.x || b.w <= b.y)
+            {
+                continue;
+            }
+            rect = {x + b.x, y + (h - b.w), b.z - b.x, b.w - b.y}; // y up
         }
-        glDrawArrays(GL_TRIANGLES, 0, 3);
+        gfx::fullscreen(c, layerState, block, rect);
     }
-    glDisable(GL_SCISSOR_TEST);
 }
 
 // Flatscreen play's holster menu and weapon wheel (vr_flatholster.cpp / vr_weaponwheel.cpp blurRadius; the two never
 // show together): the whole view blurred as the glass blurs what is behind the mounts (glassBlur's passes, at their
 // radius), put back over it.
-void menuBlur(unsigned framebuffer, int x, int y, int w, int h)
+void menuBlur(qvk_image framebuffer, int x, int y, int w, int h)
 {
     const float radius = za::max(flatholster::blurRadius(), weaponwheel::blurRadius());
     if (radius <= 0.f || w < 16 || h < 16)
@@ -1458,21 +1445,14 @@ void menuBlur(unsigned framebuffer, int x, int y, int w, int h)
     GlassPass& gp = glassPass;
     const int  hw = gp.sceneA.width, hh = gp.sceneA.height;
     QVR_GPU_PROFILE("holster menu blur");
-    const GLuint             tex = glassBlur(framebuffer, x, y, w, h, radius, true);
-    const gfx::RenderTarget& out = tex == gp.sceneA.tex ? gp.sceneA : gp.sceneB;
-    GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, out.fbo);
-    GL_BindFramebufferFunc(GL_DRAW_FRAMEBUFFER, framebuffer);
-    GL_BlitFramebufferFunc(0, 0, hw, hh, x, y, x + w, y + h, GL_COLOR_BUFFER_BIT, GL_LINEAR);
-    GL_BindFramebufferFunc(GL_FRAMEBUFFER, framebuffer);
-    glViewport(x, y, w, h);
+    const gfx::RenderTarget& out = glassBlur(framebuffer, x, y, w, h, radius, true);
+    qvk_scale(qvk_stream_cmd(QVK_WINDOW), framebuffer, 0, 0, {x, y, w, h}, out.image, 0, 0, {0, 0, hw, hh}, true);
 }
 
 // The atlas's slots as they are, read back (each built panel's, every slot: one frame, so the same clock and readings).
 void readSlots(const LayerPass& lp, za::Vector<unsigned char>& out)
 {
     out.clear();
-    GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, lp.atlas.fbo);
-    glPixelStorei(GL_PACK_ALIGNMENT, 1);
     for (const PanelLayer& pl : lp.panels)
     {
         for (int s = 0; pl.built && s < SlotCount; s++)
@@ -1481,7 +1461,11 @@ void readSlots(const LayerPass& lp, za::Vector<unsigned char>& out)
             const int       sw = static_cast<int>(pl.box.z) * k, sh = static_cast<int>(pl.box.w) * k;
             const za::SizeT at = out.size();
             out.resize(at + static_cast<za::SizeT>(sw) * static_cast<za::SizeT>(sh) * 4u);
-            glReadPixels(pl.slot[s].x, pl.slot[s].y, sw, sh, GL_RGBA, GL_UNSIGNED_BYTE, out.data() + at);
+            if (!qvk_read(lp.atlas.image, 0, 0, {pl.slot[s].x, pl.slot[s].y, sw, sh}, QVK_RGBA8, out.data() + at))
+            {
+                out.clear();
+                return;
+            }
         }
     }
 }
@@ -1500,7 +1484,7 @@ void checkAtlas(LayerPass& lp, const Layer& layer, int ss)
         lp.signature = 0u;
     }
     readSlots(lp, fresh);
-    const bool same = built && kept.size() == fresh.size();
+    const bool same = built && !kept.empty() && kept.size() == fresh.size();
     // Texels differing: in all but the contents, by slot (readSlots' order), and which panels (a bit each).
     int                       panels = 0, differing = 0, panelMask = 0;
     za::Array<int, SlotCount> bySlot{};
@@ -1540,7 +1524,7 @@ void checkAtlas(LayerPass& lp, const Layer& layer, int ss)
         panelMask);
 }
 
-void draw(unsigned framebuffer, int x, int y, int w, int h)
+void draw(qvk_image framebuffer, int x, int y, int w, int h)
 {
     if (w < 16 || h < 16)
     {
@@ -1548,12 +1532,9 @@ void draw(unsigned framebuffer, int x, int y, int w, int h)
     }
     visorUpdate();
     QVR_GPU_PROFILE("visor");
-    GL_BeginGroup("VR visor");
-    GL_BindFramebufferFunc(GL_FRAMEBUFFER, framebuffer);
-    glViewport(x, y, w, h);
     const float ty     = glm::tan(glm::radians(za::clamp(r_refdef.fov_y, 10.f, 170.f)) * 0.5f);
     const float aspect = static_cast<float>(w) / static_cast<float>(h);
-    drawGlass();
+    drawGlass(framebuffer, {x, y, w, h});
 
     LayerPass& lp = layerPass();
     GlassPass& gp = glassPass;
@@ -1562,11 +1543,6 @@ void draw(unsigned framebuffer, int x, int y, int w, int h)
     const int                ss        = za::clamp(static_cast<int>(vr_flat_visor_ss.value), 1, 4);
     const unsigned long long signature = layerSignature(w, h, ss);
     lp.tx = ty * aspect; // (the sway's scale: not in the signature, the speed FOV changes it running)
-    if (!ensureLayerProgram())
-    {
-        GL_EndGroup();
-        return;
-    }
     if (signature == lp.signature && za::exchange(lp.checkAsked, false))
     {
         checkAtlas(lp, layerFor(w, h), ss);
@@ -1580,7 +1556,7 @@ void draw(unsigned framebuffer, int x, int y, int w, int h)
     {
         // Only what a panel shows changed (a reading, the low-health pulse): that panel's slots drawn again (a picture
         // alone: its contents' slot).
-        bool bound = false;
+        qvk_cmd* update = nullptr;
         for (int p = 0; p < VisorPanelCount; p++)
         {
             const PanelSignature now   = panelSignature(p);
@@ -1588,22 +1564,20 @@ void draw(unsigned framebuffer, int x, int y, int w, int h)
             if (lp.panels[p].built && (mount || now.picture != lp.pictureSigs[p]))
             {
                 QVR_PROFILE("visor panel");
-                if (!za::exchange(bound, true))
+                if (!update)
                 {
-                    GL_BindFramebufferFunc(GL_FRAMEBUFFER, lp.atlas.fbo);
+                    update = beginOverlay("visor update", lp.atlas.image, {});
                 }
-                drawPanel(lp, p, mount);
+                drawPanel(update, lp, p, mount, false);
             }
         }
+        if (update)
+        {
+            R_EndPass(update);
+        }
     }
-    // Back on the view before any way out: the atlas's FBO and a slot's viewport left bound took what the frame drew
-    // next, the 2D pass's console and menus, into the atlas, kept there till it was built again (the panels all faded:
-    // dead, a boot's dark start; visorghost 2026-12-17).
-    GL_BindFramebufferFunc(GL_FRAMEBUFFER, framebuffer);
-    glViewport(x, y, w, h);
     if (!lp.signature)
     {
-        GL_EndGroup();
         return;
     }
     za::Array<glm::vec2, VisorPanelCount> fades{};
@@ -1618,7 +1592,6 @@ void draw(unsigned framebuffer, int x, int y, int w, int h)
     if (!anyDrawn)
     {
         lp.tintDrawn = false;
-        GL_EndGroup();
         return;
     }
     // Bullet time's mask wanted (its look leaves the panels alone: tintMask), its target ready.
@@ -1634,52 +1607,37 @@ void draw(unsigned framebuffer, int x, int y, int w, int h)
         lp.swayPad += state().bootGlitch > 0.f ? bootTearMost * state().bootGlitch * static_cast<float>(h) / 1080.f + 1.f
                                                : 0.f;
     }
-    const GLuint behind = gp.on ? glassBlur(framebuffer, x, y, w, h, vr_flat_visor_glass_blur.value, false) : 0u;
-
-    GL_BindFramebufferFunc(GL_FRAMEBUFFER, framebuffer);
-    glViewport(x, y, w, h);
-    GL_UseProgram(layerPasses[0].program); // (every seat's: seat 1's slot holds it)
-    GL_SetState(GLS_BLEND_ALPHA | GLS_NO_ZTEST | GLS_NO_ZWRITE | GLS_CULL_NONE | GLS_ATTRIBS(0));
-    glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA); // (premultiplied)
-    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, lp.atlas.tex);
-    const float px = static_cast<float>(h) / 1080.f;
-    GL_Uniform4fFunc(0, static_cast<float>(x), static_cast<float>(y), static_cast<float>(w), static_cast<float>(h));
-    scanUniforms(static_cast<float>(h));
-    bootTear(px);
+    qvk_block_visor_layer block{.Atlas_ = lp.atlas.tex};
+    const float           px = static_cast<float>(h) / 1080.f;
+    set4(block.Rect, static_cast<float>(x), static_cast<float>(y), static_cast<float>(w), static_cast<float>(h));
+    scanUniforms(block, static_cast<float>(h));
+    bootTear(block, px);
     if (gp.on)
     {
-        GL_BindNative(GL_TEXTURE1, GL_TEXTURE_2D, behind);
+        block.Glass_ = glassBlur(framebuffer, x, y, w, h, vr_flat_visor_glass_blur.value, false).tex;
         // The tint: the screens' colour at its brightest component's 1 (the view's brightness kept).
         const glm::vec3 tint{gadget::visorPhosphor()};
         const glm::vec3 tintRgb = tint / za::max(1e-3f, za::max(tint.x, za::max(tint.y, tint.z)));
-        GL_Uniform4fFunc(2,
-                         1.f,
-                         za::clamp(vr_flat_visor_glass_distort.value, 0.f, 3.f) * px,
-                         za::clamp(vr_flat_visor_glass_tint.value, 0.f, 1.f),
-                         za::clamp(vr_flat_visor_glass_desat.value, 0.f, 1.f));
-        GL_Uniform4fFunc(3, tintRgb.x, tintRgb.y, tintRgb.z, 8.f * px);
+        set4(block.GlassP,
+             1.f,
+             za::clamp(vr_flat_visor_glass_distort.value, 0.f, 3.f) * px,
+             za::clamp(vr_flat_visor_glass_tint.value, 0.f, 1.f),
+             za::clamp(vr_flat_visor_glass_desat.value, 0.f, 1.f));
+        set4(block.GlassC, tintRgb.x, tintRgb.y, tintRgb.z, 8.f * px);
     }
-    else
-    {
-        GL_Uniform4fFunc(2, 0.f, 0.f, 0.f, 0.f);
-    }
-    GL_Uniform4fFunc(4, lp.L.w, lp.L.h, lp.L.k, lp.L.zoom);
-    composite(x, y, w, h, fades, false);
+    set4(block.Lens, lp.L.w, lp.L.h, lp.L.k, lp.L.zoom);
+    qvk_cmd* const c = beginOverlay("visor", framebuffer, {x, y, w, h});
+    composite(c, block, x, y, w, h, fades, false);
+    R_EndPass(c);
     if (lp.tintDrawn)
     {
-        GL_BindFramebufferFunc(GL_FRAMEBUFFER, lp.tint.fbo);
-        glViewport(0, 0, w, h);
-        glClearColor(0.f, 0.f, 0.f, 0.f);
-        glClear(GL_COLOR_BUFFER_BIT);
-        GL_Uniform4fFunc(0, 0.f, 0.f, static_cast<float>(w), static_cast<float>(h));
-        composite(0, 0, w, h, fades, true);
-        GL_BindFramebufferFunc(GL_FRAMEBUFFER, framebuffer);
-        glViewport(x, y, w, h);
+        qvk_cmd* const tint = beginOverlay("visor tint", lp.tint.image, {}, QVK_CLEAR);
+        set4(block.Rect, 0.f, 0.f, static_cast<float>(w), static_cast<float>(h));
+        composite(tint, block, 0, 0, w, h, fades, true);
+        R_EndPass(tint);
     }
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA); // (what GLS_BLEND_ALPHA expects)
     lp.drawnFrame = host_framecount;
     lp.drawnRect  = {static_cast<float>(x), static_cast<float>(y), static_cast<float>(w), static_cast<float>(h)};
-    GL_EndGroup();
 }
 
 // The headset's centre panel (vr_center_panel, vr_panel.cpp): the flat popup itself, its mount (back plate, glass face,
@@ -1691,7 +1649,7 @@ void draw(unsigned framebuffer, int x, int y, int w, int h)
 constexpr float headsetTexels = 4.f;
 struct HeadsetPass
 {
-    LayerPass          layer;        // (its atlas; the program is layerPass()'s)
+    LayerPass          layer;        // its atlas
     unsigned long long signature{0}; // what its atlas was drawn from (headsetSignature; 0 never)
     gfx::RenderTarget  out;
     HeadsetCenter      look;
@@ -1734,7 +1692,7 @@ void renderHeadset()
     visorUpdate(); // (the visor's clock and effects, the popup's fade and pop in: as the flat one's)
     const State::CenterPrint& c    = state().center;
     const glm::vec2           fade = panelFade(gadget::VisorCenter);
-    if (c.fade <= 0.f || fade.x <= 0.f || !ensureLayerProgram())
+    if (c.fade <= 0.f || fade.x <= 0.f)
     {
         return;
     }
@@ -1744,12 +1702,6 @@ void renderHeadset()
     {
         return;
     }
-    const GLuint wasFramebuffer = GL_BoundDrawFramebuffer();
-    const auto   restore        = [&]
-    {
-        GL_BindFramebufferFunc(GL_FRAMEBUFFER, wasFramebuffer);
-        glViewport(glx, gly, glwidth, glheight);
-    };
     QVR_GPU_PROFILE("headset centre popup");
     LayerPass&    lp = hp.layer;
     constexpr int p  = gadget::VisorCenter;
@@ -1763,28 +1715,20 @@ void renderHeadset()
     if (!hp.signature || !pl.built || w <= 0 || h <= 0 ||
         !hp.out.ensure(w, h, gfx::RenderTargetFormat{}, "vr headset centre popup"))
     {
-        restore();
         return;
     }
-    GL_BindFramebufferFunc(GL_FRAMEBUFFER, hp.out.fbo);
-    glViewport(0, 0, w, h);
-    glClearColor(0.f, 0.f, 0.f, 0.f);
-    glClear(GL_COLOR_BUFFER_BIT);
-    GL_UseProgram(layerPasses[0].program);
-    GL_SetState(GLS_BLEND_ALPHA | GLS_NO_ZTEST | GLS_NO_ZWRITE | GLS_CULL_NONE | GLS_ATTRIBS(0));
-    glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA); // (premultiplied)
-    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, lp.atlas.tex);
-    const Layer& L = lp.L;
+    qvk_cmd* const        target = beginOverlay("headset centre popup", hp.out.image, {}, QVK_CLEAR);
+    qvk_block_visor_layer block{.Atlas_ = lp.atlas.tex};
+    const Layer&          L = lp.L;
     // The view's pixel (y down) a texel shows: the box's (the target's bottom row its bottom).
-    GL_Uniform4fFunc(0, -pl.box.x, pl.box.y + pl.box.w - L.h, L.w, L.h);
-    scanUniforms(L.h);
-    GL_Uniform4fFunc(13, 0.f, 0.f, 0.f, 1.f); // (no boot glitch)
-    GL_Uniform4fFunc(2, 0.f, 0.f, 0.f, 0.f);
-    GL_Uniform4fFunc(4, L.w, L.h, L.k, L.zoom);
-    panelUniforms(lp, p, glm::vec2{0.f}, fade, false);
-    glDrawArrays(GL_TRIANGLES, 0, 3);
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA); // (what GLS_BLEND_ALPHA expects)
-    restore();
+    set4(block.Rect, -pl.box.x, pl.box.y + pl.box.w - L.h, L.w, L.h);
+    scanUniforms(block, L.h);
+    set4(block.Tear, 0.f, 0.f, 0.f, 1.f); // (no boot glitch)
+    set4(block.GlassP, 0.f, 0.f, 0.f, 0.f);
+    set4(block.Lens, L.w, L.h, L.k, L.zoom);
+    panelUniforms(block, lp, p, glm::vec2{0.f}, fade, false);
+    gfx::fullscreen(target, layerState, block);
+    R_EndPass(target);
     const glm::vec2 lo = localToPx(L, p, pl.mount.lo), hi = localToPx(L, p, pl.mount.hi);
     hp.look = {.texture      = hp.out.tex,
                .size         = glm::vec2{pl.box.z, pl.box.w} / L.unit,
@@ -1929,13 +1873,6 @@ void fx_f()
 }
 
 } // namespace
-
-void precompilePrograms()
-{
-    // (made at the first flat frame: in play on the 890M's driver; ROUND26 "allyx")
-    (void)ensureLayerProgram();
-    ensureGlassProgram();
-}
 
 void onDamage(int armor, int blood)
 {
@@ -2089,16 +2026,20 @@ namespace
 // The tips' screens (vr_tips.cpp) over flat-screen play's view, under the visor and with it off (an eye's: drawUi,
 // vr_stereo.cpp). Only they: the other overlay texts are a headset's (its prompts, the editors' hints). Until tuttips
 // (2026-12-20) no flat player ever saw a tip: picked, timed and counted as seen, never drawn.
-void drawTips(unsigned framebuffer, int x, int y, int w, int h)
+void drawTips(qvk_image framebuffer, int x, int y, int w, int h)
 {
     if (!flatplay::active() || stereo::isRenderingEye() || VR_PortalDrawing() || VR_GateTransitionOverlay() < 0.5f ||
         w < 16 || h < 16)
     {
         return;
     }
+    if (!text3d::hasTipScreens())
+    {
+        tips::placedAt(glm::vec4{0.f});
+        return;
+    }
     QVR_GPU_PROFILE("flat tips");
-    GL_BindFramebufferFunc(GL_FRAMEBUFFER, framebuffer);
-    glViewport(x, y, w, h);
+    qvk_cmd* const c = visor::beginOverlay("flat tips", framebuffer, {x, y, w, h});
     // Where the centre print's popup comes (a tip waits while one is up), under the corners' mounts (85 virtual pixels:
     // layerFor), which a narrow seat's tip reaches; above the crosshair, the guns and their screens. Its letters as
     // tall in a splitscreen tile as in the whole window.
@@ -2109,12 +2050,12 @@ void drawTips(unsigned framebuffer, int x, int y, int w, int h)
                                  .widest = vr_tips_flat_width.value,
                                  .size   = za::clamp(vr_tips_flat_size.value, 0.25f, 4.f) * za::max(tiles, 1.f)};
     tips::placedAt(text3d::drawTipScreens(&place));
+    R_EndPass(c);
 }
 } // namespace
 
-extern "C" void VR_DrawVisor(qvk_image /* target */, int x, int y, int w, int h)
+extern "C" void VR_DrawVisor(qvk_image framebuffer, int x, int y, int w, int h)
 {
-    const GLuint framebuffer = GL_NeedsPostprocess() ? framebufs.composite.fbo : 0u; // (the window's)
     drawTips(framebuffer, x, y, w, h);
     if (stereo::isRenderingEye() || VR_PortalDrawing())
     {

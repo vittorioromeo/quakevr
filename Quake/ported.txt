@@ -207,3 +207,17 @@ vr/vr_weather.hpp
 vr/vr_weatherstudio.cpp
 vr/vr_detail.cpp
 vr/vr_detail.hpp
+
+# F5: visor, crosshairs, panels and seat HUDs
+vr/vr_visor.cpp
+vr/vr_visor.hpp
+vr/vr_panel.cpp
+vr/vr_panel.hpp
+vr/vr_flatxhair.cpp
+vr/vr_flatxhair.hpp
+vr/vr_flatholster.cpp
+vr/vr_seatmenu.cpp
+vr/vr_flathit.cpp
+vr/vr_flathit.hpp
+vr/vr_coopmarkers.cpp
+vr/vr_coopmarkers.hpp

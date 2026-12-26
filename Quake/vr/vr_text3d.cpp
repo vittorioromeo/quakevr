@@ -1948,10 +1948,15 @@ namespace
 }
 } // namespace
 
+bool hasTipScreens()
+{
+    return builtFrame == host_framecount && tipScreenCount != 0;
+}
+
 glm::vec4 drawTipScreens(const TipPlace* place)
 {
     glm::vec4 at{0.f};
-    if (builtFrame != host_framecount || tipScreenCount == 0)
+    if (!hasTipScreens())
     {
         return at;
     }
