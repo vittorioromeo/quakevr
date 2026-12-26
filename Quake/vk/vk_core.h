@@ -173,9 +173,10 @@ typedef struct {
 } vk_stepshape;
 typedef struct { // what a pipeline must know of a pass: any render pass object of the same shape will do
 	vk_stepshape step[4];
-	uint8_t		 steps, views, map, rate;
+	uint8_t		 steps, views, map, rate; // rate: 0 or vk_pass.c's word for the texel size of the shading rate image, which such passes must share
 	VkRenderPass renderpass; // one of them; 0: none was made yet
 } vk_shape;
+#define VK_RATE_ANY 1 // a vk_shape_find's rate: the size that most cards have alone
 const vk_shape *vk_shape_of (uint32_t signature); // qvk_cmd.signature is the shape's number << 2 | the step
 uint32_t		vk_shape_find (const vk_shape *want); // the signature of its step 0; makes a render pass of it if there is none
 void			vk_passes_open (void);
@@ -229,6 +230,9 @@ typedef struct { // beside qvk_cmd, which is contract: a stream's pass, view and
 } vk_stream_state;
 extern vk_stream_state vk_states[QVK_STREAMS];
 
+// ---- vk_draw.c
+VkPipelineStageFlags2 vk_dispatch_waits (const qvk_cmd *c, const qvk_dispatch_desc *d); // whose reading a dispatch waits for, for the self-test
+
 // ---- vk_descriptor.c
 void vk_sets_open (void);
 void vk_sets_close (void);
@@ -251,6 +255,8 @@ uint32_t		vk_settings_word (void);		// qvk_constants', for the recorder
 bool			vk_pipelines_reload (const char *path); // vk_pack_load, and the pipelines of vk_pack_changed's programs are dropped
 uint32_t		vk_pipelines_missed (void);		// so far
 bool			vk_pipelines_cached (void);		// this start took the file
+uint32_t		vk_pipelines_saves (double *seconds); // how often the file was written since the start, and how long that took in all
+uint32_t		vk_settings_word (void);		// qvk_constants', for the recorder
 VkPipeline		vk_pipeline_of (const qvk_cmd *c, const qvk_state *s, bool wait);
 uint32_t		vk_vertex_buffers (uint8_t vertex, uint16_t program); // that its attributes come from: bits 0 and 1 the draw's, 2 vk_one_vertex
 uint32_t		vk_masks (const qvk_state *s, int colors);			  // what it writes, four bits a target

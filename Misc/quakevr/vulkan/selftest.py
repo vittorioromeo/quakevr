@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""selftest.py <test> [--on windows,mobile,linux,quest] [--serial S] [--no-validation] [--own-textures] [--seed N] [--timeout S] [--build-only]
+"""selftest.py <test> [--on windows,mobile,linux,quest] [--serial S] [--no-validation] [--own-textures] [--warm] [--seed N] [--timeout S] [--build-only]
 
 Builds Quake/vk's files with selftest_main.c as a program of its own, without the game, and runs one of the core's self-tests
 (`-vkselftest <test>`, Quake/vk/vk_selftest.c): "objects" (memory, images, buffers, the frame), later pieces add theirs.
@@ -11,6 +11,7 @@ Builds Quake/vk's files with selftest_main.c as a program of its own, without th
            back the headset's lock; ends with 1 when somebody else has it (--wait M: tries for M minutes). Which headset: --serial
 
 --own-textures: with a pack whose textures are samplers of their own (pack.py --textures own), given by -vkpack: four descriptor sets.
+--warm: `draws` also makes the pipelines of Quake/shaders/pipelines.txt, the game's own programs (a minute when nothing is cached).
 Under the validation layer with synchronisation checks, unless --no-validation. Each run's whole output: scratch/selftest/<test>_<on>.log
 of this tree. Prints its last lines; ends with 0 when every run said PASS and `vk validation: 0 errors`.
 Nothing is downloaded. Other places: the environment variables of build_probe.py and run_probe.py (this tool uses theirs)."""
@@ -34,6 +35,7 @@ QUEST_LAYER = Path(run_probe.QUEST_LAYER)
 PACK = "shaders.qvkpack"  # what pack.py calls it
 PLACES = ("windows", "mobile", "linux", "quest")
 QUAKE = TREE / "Quake"
+WARM = QUAKE / "shaders" / "pipelines.txt"
 SDL = Path(os.environ.get("QVR_SDL2_DIR", "F:/QuakeVRDev/SDL2-2.30.9"))
 
 
@@ -96,6 +98,8 @@ def run(place, program, words, a):
     own = make_pack(place, True) / PACK if a.own_textures else None
     if own:
         words = [*words, "-vkpack", f"{QUEST_FOLDER}/{PACK}" if place == "quest" else wsl_path(own) if place == "linux" else str(own)]
+    if a.warm:
+        words = [*words, "-vkwarmlist", f"{QUEST_FOLDER}/{WARM.name}" if place == "quest" else wsl_path(WARM) if place == "linux" else str(WARM)]
     if place in ("windows", "mobile"):
         clean = {k: v for k, v in os.environ.items() if not k.startswith("VK_")}
         clean["VK_LOADER_LAYERS_DISABLE"] = "~implicit~"
@@ -109,6 +113,8 @@ def run(place, program, words, a):
     steps = [("shell", f"mkdir -p {QUEST_FOLDER}"), ("push", "--sync", str(program), there), ("shell", f"chmod 755 {there}")]
     if own:
         steps.append(("push", "--sync", str(own), f"{QUEST_FOLDER}/{PACK}"))
+    if a.warm:
+        steps.append(("push", "--sync", str(WARM), f"{QUEST_FOLDER}/{WARM.name}"))
     if layer:
         steps.append(("push", "--sync", str(QUEST_LAYER), f"{QUEST_FOLDER}/"))
     for step in steps:
@@ -126,6 +132,7 @@ def main():
     p.add_argument("--on", default="windows")
     p.add_argument("--no-validation", action="store_true")
     p.add_argument("--own-textures", action="store_true")
+    p.add_argument("--warm", action="store_true")
     p.add_argument("--build-only", action="store_true")
     p.add_argument("--seed", type=int)
     p.add_argument("--timeout", type=int, default=300)

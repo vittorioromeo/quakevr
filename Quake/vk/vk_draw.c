@@ -316,14 +316,18 @@ static void BindVertices (qvk_cmd *c, vk_bound *b, const qvk_draw_desc *d)
 
 void qvk_draw (qvk_cmd *c, const qvk_draw_desc *d)
 {
-	vk_stream_state		  *st = &vk_states[c->stream];
+	vk_stream_state		  *st;
 	const vk_program	  *p;
 	const vk_program_more *m;
-	const char			  *wrong = !c->open ? "no pass is open" : !c->view ? "qvk_set_view must come first, in every step" : !d->state ? "it has no state" : NULL;
+	const char			  *wrong;
 	VkPipeline			   pipeline;
 	vk_bound			  *b;
 	int					   k;
 
+	if (!c) // (a pass that was refused)
+		return;
+	st = &vk_states[c->stream];
+	wrong = !c->open ? "no pass is open" : !c->view ? "qvk_set_view must come first, in every step" : !d->state ? "it has no state" : NULL;
 	if (wrong)
 	{
 		vk_error ("qvk_draw%s%s%s: %s", c->open ? " in pass \"" : "", c->open ? c->chain[c->step].name : "", c->open ? "\"" : "", wrong);
@@ -395,29 +399,58 @@ void qvk_draw (qvk_cmd *c, const qvk_draw_desc *d)
 
 // The images that it writes wait for whoever may still read them. Buffers don't, but for the vertices' work since the last
 // dispatch: a pass's pixels that still read one would hold a tiler up, so who writes such a buffer each frame has three.
-static void WaitForReaders (qvk_cmd *c, const vk_program *p, const qvk_dispatch_desc *d)
+VkPipelineStageFlags2 vk_dispatch_waits (const qvk_cmd *c, const qvk_dispatch_desc *d)
 {
-	vk_stream_state		 *st = &vk_states[c->stream];
+	const vk_program	 *p = &vk_programs (NULL)[d->program];
 	VkPipelineStageFlags2 stages = 0;
 	uint32_t			  k;
-	if (!st->dispatched && (p->written || p->images >> 8))
+	if (!vk_states[c->stream].dispatched && (p->written || p->images >> 8))
 		stages = VK_PIPELINE_STAGE_2_DRAW_INDIRECT_BIT | VK_PIPELINE_STAGE_2_VERTEX_INPUT_BIT | VK_PIPELINE_STAGE_2_VERTEX_SHADER_BIT;
 	for (k = 0; k < d->numimages; k++)
 		if (p->images >> (8 + d->images[k].slot) & 1)
-		{
-			vk_image_slot *slot = vk_image (d->images[k].image);
-			if (slot && slot->usedframe + VK_FRAMES > qvk_frame_number ())
-				stages |= slot->readers;
+		{ // (all that may read it: nobody notes who samples through an index that was kept)
+			const vk_image_slot *slot = vk_image (d->images[k].image);
+			stages |= slot ? slot->readers : 0;
 		}
-	if (d->apart)
-		stages &= ~VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT;
+	return d->apart ? stages & ~VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT : stages;
+}
+
+static void WaitForReaders (qvk_cmd *c, const vk_program *p, const qvk_dispatch_desc *d)
+{
+	const VkPipelineStageFlags2 stages = vk_dispatch_waits (c, d);
 	if (stages)
 	{
 		const VkMemoryBarrier2 b = {.sType = VK_STRUCTURE_TYPE_MEMORY_BARRIER_2, .srcStageMask = stages, .dstStageMask = VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT};
 		const VkDependencyInfo info = {.sType = VK_STRUCTURE_TYPE_DEPENDENCY_INFO, .memoryBarrierCount = 1, .pMemoryBarriers = &b};
 		vkCmdPipelineBarrier2 (c->cb, &info);
 	}
-	st->dispatched = true;
+	if (p->written || p->images >> 8)
+		vk_states[c->stream].dispatched = true;
+}
+
+// Its storage images' views, by slot; false: one is missing or can't be stored to (said).
+static bool StorageViews (const vk_program *p, const qvk_dispatch_desc *d, VkImageView views[8])
+{
+	uint32_t left = (p->images | p->images >> 8) & 0xFF, k;
+	for (k = 0; k < d->numimages; k++)
+	{
+		const qvk_bind_image *i = &d->images[k];
+		const qvk_view_of	  of = {.level = i->level, .levels = 1};
+		const vk_image_slot	 *slot = vk_image (i->image);
+		if (!slot || !(left >> i->slot & 1))
+			continue;
+		if (!(slot->desc.use & QVK_STORED))
+		{
+			vk_error ("the dispatch of \"%s\": \"%s\" wasn't made with QVK_STORED", p->name, slot->name);
+			return false;
+		}
+		views[i->slot] = vk_image_view (i->image, &of, false);
+		if (views[i->slot])
+			left &= ~(1u << i->slot);
+	}
+	if (left)
+		vk_error ("the dispatch of \"%s\": a storage image that it uses is missing (slots %x)", p->name, left);
+	return !left;
 }
 
 void qvk_dispatch (qvk_cmd *c, const qvk_dispatch_desc *d)
@@ -425,8 +458,9 @@ void qvk_dispatch (qvk_cmd *c, const qvk_dispatch_desc *d)
 	const vk_program	  *p;
 	const vk_program_more *m;
 	VkPipeline			   pipeline;
+	VkImageView			   views[8] = {VK_NULL_HANDLE};
 	vk_bound			  *b;
-	uint32_t			   k, left;
+	uint32_t			   k;
 	if (c->open)
 	{
 		vk_error ("qvk_dispatch in pass \"%s\"", c->chain[c->step].name);
@@ -446,6 +480,8 @@ void qvk_dispatch (qvk_cmd *c, const qvk_dispatch_desc *d)
 		vk_error ("the dispatch of \"%s\" reads the view: qvk_set_view on its stream first", p->name);
 		return;
 	}
+	if (!StorageViews (p, d, views) || (!d->indirect.size && (!d->x || !d->y || !d->z)))
+		return;
 	if (!d->apart)
 		vk_settle (c);
 	WaitForReaders (c, p, d);
@@ -464,31 +500,16 @@ void qvk_dispatch (qvk_cmd *c, const qvk_dispatch_desc *d)
 	GiveBlock (c, b, p, m, d->program, d->block, VK_PIPELINE_BIND_POINT_COMPUTE);
 	if (p->storage)
 		GiveStorage (c, p, d->storage, d->numstorage);
-	left = (p->images | p->images >> 8) & 0xFF;
 	for (k = 0; k < d->numimages; k++)
 	{
-		const qvk_bind_image *i = &d->images[k];
-		const qvk_view_of	  of = {.level = i->level, .levels = 1};
-		vk_image_slot		 *slot = vk_image (i->image);
-		VkImageView			  view;
-		if (!slot || !(left >> i->slot & 1))
+		const uint32_t slot = d->images[k].slot;
+		vk_image_slot *image = slot < 8 && views[slot] ? vk_image (d->images[k].image) : NULL;
+		if (!image)
 			continue;
-		if (!(slot->desc.use & QVK_STORED))
-		{
-			vk_error ("the dispatch of \"%s\": \"%s\" wasn't made with QVK_STORED", p->name, slot->name);
-			return;
-		}
-		view = vk_image_view (i->image, &of, false);
-		left &= ~(1u << i->slot);
-		slot->usedframe = qvk_frame_number ();
-		if (p->images >> (8 + i->slot) & 1)
-			slot->lost = false;
-		vk_give_image (c, 16u + i->slot, view, VK_IMAGE_LAYOUT_GENERAL);
-	}
-	if (left)
-	{
-		vk_error ("the dispatch of \"%s\": a storage image that it uses is missing (slots %x)", p->name, left);
-		return;
+		image->usedframe = qvk_frame_number ();
+		if (p->images >> (8 + slot) & 1)
+			image->lost = false;
+		vk_give_image (c, 16u + slot, views[slot], VK_IMAGE_LAYOUT_GENERAL);
 	}
 	vk_bind_given (c, VK_PIPELINE_BIND_POINT_COMPUTE);
 	if (d->indirect.size)
@@ -498,7 +519,7 @@ void qvk_dispatch (qvk_cmd *c, const qvk_dispatch_desc *d)
 		vkCmdDispatchIndirect (c->cb, buffer, ofs);
 	}
 	else
-		vkCmdDispatch (c->cb, q_max (d->x, 1u), q_max (d->y, 1u), q_max (d->z, 1u));
+		vkCmdDispatch (c->cb, d->x, d->y, d->z);
 	if (p->written || p->images >> 8)
 	{
 		c->wrotestages |= VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT;
