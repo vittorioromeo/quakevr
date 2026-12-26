@@ -113,7 +113,7 @@ def picture(a, name):
 
 def game(a, form):
     steps = ["vk_window_corners", "vid_unlock", "map e1m1", "wait30", "screenshot", "wait2",
-             "vid_width 800", "vid_height 600", "vid_restart", "wait10", "screenshot", "wait2",
+             "vid_width 800", "vid_height 600", "vid_restart", "screenshot", "wait10", "screenshot", "wait2",
              "vid_vsync 1", "wait10", "vk_window_count", "vid_vsync -1", "wait10", "vk_window_count", "vid_vsync 0", "wait10", "vk_window_count",
              "vr_debug_window minimize", "wait10", "vk_window_count", "wait30", "vk_window_count", "vr_debug_window show", "wait20", "vk_window_count", "screenshot", "wait2",
              "vk_window_lose", "wait10", "vk_window_count", "screenshot", "wait2",
@@ -122,11 +122,14 @@ def game(a, form):
     log = play(a, form, ";".join(steps), True, "-flatscreenmode -noudp")
     validated(log, "game " + form)
     shots = re.findall(r"^Wrote screenshots/(\S+)", log, re.M)
-    sizes = [(960, 540), (800, 600), (800, 600), (800, 600), (1024, 512)]
+    sizes = [(960, 540), (960, 540), (800, 600), (800, 600), (800, 600), (1024, 512)]
     check(len(shots) == len(sizes), "%d screenshots of %d" % (len(shots), len(sizes)))
     for name, size in zip(shots, sizes):
         got = picture(a, name)
         if not check(got.shape[1::-1] == size, "%s is %dx%d" % (name, got.shape[1], got.shape[0])):
+            continue
+        if name == shots[1]:  # taken right behind the mode's change: no frame has the new size yet
+            check(not got.any(), "%s: no frame of the new mode yet: black" % name)
             continue
         want, either = wanted(*size)
         wrong = (np.abs(got - want).max(axis=2) > 1) & ~either
@@ -155,15 +158,18 @@ def game(a, form):
 
 
 def loads(a, form):
-    maps = ["e1m1", "e1m2", "e1m3", "e1m4", "start"] * 4
-    log = play(a, form, ";".join("map %s;wait20" % m for m in maps) + ";vk_window_count;echo LOADS_DONE;toggleconsole;quit", False, timeout=580)
+    maps = "map e1m1;wait20;map e1m2;wait20;map e1m3;wait20;map e1m4;wait20;map start;wait20;vk_window_count;vr_vk_memory;"
+    log = play(a, form, maps * 4 + "echo LOADS_DONE;toggleconsole;quit", False, timeout=580)
     validated(log, "20 loads " + form)
     check("LOADS_DONE" in log, "all 20 maps came up")
     begun = len(re.findall(r"^VK_DEVICE:", log, re.M))
     check(begun == 1, "one device for all of them (%d)" % begun)
     check(not re.search(r"^(?:vk: .*(?:memory|lost)|.*Couldn't load).*$", log, re.M | re.I), "nothing lost, no memory short")
-    for line in re.findall(r"^vk_window_test.*$", log, re.M):
-        print("    " + line)
+    shown = [int(n) for n in re.findall(r"^vk_window_test: .*; (\d+) frames shown", log, re.M)]
+    check(len(shown) == 4 and all(b > a for a, b in zip(shown, shown[1:])), "frames are shown in every round of the five maps: %s" % shown)
+    used = [(int(n), int(b)) for n, b in re.findall(r"^vr_vk_memory: (\d+) pieces, (\d+) bytes in use", log, re.M)]
+    check(len(used) == 4 and used[3][1] <= used[1][1] * 1.01 and used[3][0] <= used[1][0] * 1.01,
+          "the core's memory doesn't grow from the second round to the fourth: %s" % ", ".join("%d pieces, %.1f MB" % (n, b / 1048576) for n, b in used))
 
 
 def main():

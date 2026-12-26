@@ -83,6 +83,7 @@ vmode_t	modelist[MAX_MODE_LIST];
 int		nummodes;
 
 static qboolean	vid_initialized = false;
+static uint64_t	vid_framebegun; // QVR: seat-shared: the window's; the core's frame that GL_BeginRendering began in (VID_FrameBegun)
 static unsigned	vid_framesdrawn; // QVR: seat-shared: the window's; QVR: frames GL_EndRendering drew (VID_LoadingLastFrame: the loading panel's backdrop)
 static qboolean	vid_lastpresented; // QVR: seat-shared: the window's; QVR: the last of them presented (else left out: VR_SkipSwap)
 
@@ -881,6 +882,7 @@ GL_BeginRendering -- sets values of glx, gly, glwidth, glheight
 void GL_BeginRendering (int *x, int *y, int *width, int *height)
 {
 	VID_TellCore (); // QVR: (VR may have started or stopped: VR_NoWindow)
+	vid_framebegun = qvk_frame_number (); // QVR
 	if (vid.resized)
 	{
 		vid.resized = false;

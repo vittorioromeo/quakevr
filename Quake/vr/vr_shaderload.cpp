@@ -26,6 +26,7 @@
 #include "image.h"
 #include "glquake.h"
 #include "host.h"
+#include "r_passes.h"
 #include "vr_main.hpp"
 #include "vr_mem.hpp"
 #include "vr_startlog.hpp"
@@ -181,6 +182,13 @@ void drawImage(int done, int total, const char* last, double seconds)
                                : va("%.0f s", seconds));
 }
 
+// A frame is being drawn (a load's first one still counts its stages), or a pass is open: the panel would end the
+// core's frame under those who draw. That frame shows a picture itself.
+[[nodiscard]] bool othersDraw()
+{
+    return VID_FrameBegun() || R_OpenPass(nullptr);
+}
+
 // The pixels into the panel's picture, in a frame of the core's own.
 void upload()
 {
@@ -219,7 +227,7 @@ void drawPicture(qvk_cmd* c, qvk_image picture, qvk_sampler filter, const qvk_re
     qvk_pass pass{.name = name, .flipped = flipped};
     pass.color[0]          = {.image = to, .load = QVK_CLEAR};
     pass.color[0].clear[3] = 1.f;
-    qvk_cmd* const c       = qvk_pass_begin(stream, &pass, 1);
+    qvk_cmd* const c       = R_BeginPass(stream, &pass, 1, nullptr);
     const qvk_view view{};
     qvk_set_view(c, &view);
     return c;
@@ -231,7 +239,7 @@ void drawInRuntimesImage(qvk_image image)
     const qvk_image_desc size = *qvk_image_info(image);
     qvk_cmd* const       c    = beginPanelPass(QVK_EYES, "loading panel (headset)", image, true);
     drawPicture(c, load.panel, QVK_LINEAR, qvk_rect{0, 0, size.width, size.height}, size, 1.f);
-    qvk_pass_end(c);
+    R_EndPass(c);
 }
 
 // The headset: the image into the runtime's panel (its quad layer) and the frame ended with no eyes.
@@ -342,7 +350,7 @@ void toWindow()
             drawPicture(c, load.backdrop, same ? QVK_NEAREST : QVK_LINEAR, qvk_rect{0, 0, w, h}, size, load.backdropLight);
         }
         drawPicture(c, load.panel, low ? QVK_LINEAR : QVK_NEAREST, qvk_rect{(w - dw) / 2, dy, dw, dh}, size, 1.f);
-        qvk_pass_end(c);
+        R_EndPass(c);
         if (load.windowShot[0]) // (a test aid: what the window shows, before it is shown)
         {
             char path[MAX_OSPATH];
@@ -553,7 +561,7 @@ int mapLoadingWantedImpl()
 
 int mapLoadingFrameImpl(const char* heading, const char* detail, double done, double seconds)
 {
-    if (!VR_MapLoadingWanted())
+    if (!VR_MapLoadingWanted() || othersDraw())
     {
         return 0;
     }
@@ -709,7 +717,7 @@ void pump()
 {
     // (Not inside its own frame: the first frame's early VR start opens "VR backend start", whose pump came here before
     // lastDraw was set and measured a gap from 0, "the longest gap 77235.97 s"; the start's time is the next gap.)
-    if (!bar.active || bar.drawing || !host_initialized || !VR_OnMainThread())
+    if (!bar.active || bar.drawing || !host_initialized || !VR_OnMainThread() || othersDraw())
     {
         return;
     }
