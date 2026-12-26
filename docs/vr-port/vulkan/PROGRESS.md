@@ -22,3 +22,4 @@ One line a landed piece, newest last, written by `Misc/quakevr/vulkan/vk_land.sh
 | 12-26 09:10 | C3 | 63801d9a67 | The engine's textures are Vulkan images, equal to OpenGL's in every level and loaded no slower; the software look's palette too |
 | 12-26 10:23 | C2 | 11461edb05 | The window shows our image through a swapchain; screenshots, loading panel, resize, minimise, vsync and a lost surface work without a validation error on the PC |
 | 12-26 10:43 | C5 | f256bf5ab6 | The 2D draws on Vulkan: console, menus, text, canvases, status bar, equal to OpenGL's within the limits; canvas_check.py and flat_menuclip catch planted faults |
+| 12-26 10:58 | D0 | 563927f729 | The world's buffers and lightmap pages are Vulkan's, byte for byte the reference's; brushes grow in place; the CPU cost of small writes is still B6's |
