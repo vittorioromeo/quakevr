@@ -5,6 +5,10 @@
 // digits (two, three for a fuel gauge or a count of 100 and more) and the tick columns either side; the bezel round it
 // is a chamfered frame (an inner lip, a flat front, a chamfered outer edge, its sides sunk 6 pixels behind the glass,
 // into the gun) with a rivet in each corner.
+//
+// All of it is made of hard-edged blocks a font pixel big, as the texels of the guns' skins are: the segments, the
+// ticks and the X, the glass's grime, and the bezel's paint (muted browns of Quake's palette: dirt in its corners and
+// its inner lip, bare metal at its worn edges, scratches). Each block has one flat colour; the bezel is matt.
 
 #include "vr_oneusescreen.hpp"
 #include "q_types.h"
@@ -25,10 +29,12 @@
 #include "vr_text3d.hpp"
 #include "vr_view_internal.hpp"
 #include "vr_weapons.hpp"
+#include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Container/Array.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Cos.hpp"
+#include "Zancle/Math/Floor.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/Math/Clamp.hpp"
@@ -68,19 +74,17 @@ mem::Scratch<OneUseScratch> scratch{"oneusescreen"};
 // The hands' screens as last queued (vr_oneuse_screen_test reads the main hand's after a frame).
 mem::ClientScene<za::Array<Shown, 2>> shownBy{"oneusescreen shown"};
 
-constexpr int   tickBars     = 5;     // tick bars each side
-constexpr float digitW       = 5.f;   // a digit's width and height (font pixels)
-constexpr float digitH       = 9.f;   //
-constexpr float segT         = 1.25f; // a segment's thickness
-constexpr float segGap       = 0.22f; // the gap at its ends
-constexpr float digitPitch   = 6.6f;  // a digit's step
-constexpr float slant        = 0.1f;  // the digits' lean (x per y)
-constexpr float tickW        = 2.6f;  // a tick bar's length, thickness and step
-constexpr float tickT        = 0.8f;
-constexpr float tickStep     = 1.9f;
-constexpr float tickGap      = 1.8f; // between the digits and a column of ticks
-constexpr float glassMargin  = 1.6f; // beyond the ticks to the glass's edge
-constexpr float glassMarginY = 2.2f;
+constexpr int   tickBars     = 5;   // tick bars each side
+constexpr float cell         = 1.f; // a block (font pixels)
+constexpr float digitW       = 5.f; // a digit's width and height, a segment a block thick
+constexpr float digitH       = 9.f;
+constexpr float digitPitch   = 7.f; // a digit's step
+constexpr int   tickCells    = 2;   // a tick bar's length (blocks; one thick)
+constexpr float tickW        = static_cast<float>(tickCells) * cell;
+constexpr float tickStep     = 2.f;
+constexpr float tickGap      = 2.f;  // between the digits and a column of ticks
+constexpr float glassMargin  = 1.5f; // beyond the ticks to the glass's edge
+constexpr float glassMarginY = 2.f;
 constexpr float inkLift      = 0.15f; // the digits and ticks over the glass (no fighting for depth)
 constexpr float xLift        = 0.25f; // the X over them
 
@@ -93,9 +97,16 @@ constexpr glm::vec3 redInk{1.f, 0.13f, 0.08f};
 constexpr glm::vec3 redGhost{0.12f, 0.018f, 0.014f};
 constexpr glm::vec3 redGlassTop{0.16f, 0.02f, 0.016f};
 constexpr glm::vec3 redGlassBottom{0.06f, 0.008f, 0.006f};
-// The bezel's metal (lit by the world's light as the gun is) and its rivets.
-constexpr glm::vec3 metal{0.43f, 0.39f, 0.34f};
-constexpr glm::vec3 rivetMetal{0.62f, 0.55f, 0.45f};
+// The bezel's paint, dirtiest to most worn (Quake's browns and greys; lit by the world's light as the gun is), its rust
+// and its bare metal.
+constexpr za::Array<glm::vec3, 6> paint{glm::vec3{0.075f, 0.062f, 0.048f},
+                                        glm::vec3{0.120f, 0.100f, 0.076f},
+                                        glm::vec3{0.170f, 0.142f, 0.110f},
+                                        glm::vec3{0.215f, 0.184f, 0.143f},
+                                        glm::vec3{0.262f, 0.228f, 0.180f},
+                                        glm::vec3{0.310f, 0.273f, 0.220f}};
+constexpr glm::vec3               rust{0.225f, 0.122f, 0.060f};
+constexpr glm::vec3               bareMetal{0.400f, 0.365f, 0.310f};
 constexpr glm::vec3 keyLight{0.2873f, 0.1916f, 0.9385f}; // (normalised 0.3 0.2 1: the cords' key, vr_chainsaw.cpp)
 
 // Seven segments, a..g (bit 0..6), per digit; '-' the middle one.
@@ -191,53 +202,83 @@ void emissiveQuad(const Place&     at,
     emissiveTri(at, a, c, d, colour);
 }
 
-void litTri(const Place&     at,
-            const glm::vec3& a,
-            const glm::vec3& b,
-            const glm::vec3& c,
-            const glm::vec3& hint,
-            const glm::vec3& albedo,
-            const glm::vec3& light)
+// A block's own random number (0..1), the same every frame.
+[[nodiscard]] float blockNoise(int x, int y, int salt)
 {
-    glm::vec3 n = glm::cross(b - a, c - a);
-    if (glm::dot(n, hint) < 0.f)
-    {
-        n = -n;
-    }
-    const glm::vec3 w     = glm::normalize(at.axes * n);
-    const float     shade = 0.5f + 0.5f * za::max(0.f, glm::dot(w, keyLight)) + 0.12f * za::max(0.f, w.z);
-    const glm::vec3 col   = glm::min(albedo * light * shade, glm::vec3{1.f});
-    emissiveTri(at, a, b, c, col);
+    za::U32 h = static_cast<za::U32>(x) * 374761393u + static_cast<za::U32>(y) * 668265263u +
+                static_cast<za::U32>(salt) * 2246822519u;
+    h         = (h ^ (h >> 13u)) * 1274126177u;
+    h ^= h >> 16u;
+    return static_cast<float>(h & 0xFFFFu) / 65535.f;
 }
 
-// A lit face of the bezel: its colour from its normal (world), turned to face `hint` (local: which way it should face).
+// The light on a face of the bezel with the local normal `n` (matt: little between a face to the light and one away).
+[[nodiscard]] glm::vec3 lightOn(const Place& at, const glm::vec3& n, const glm::vec3& light)
+{
+    const glm::vec3 w = glm::normalize(at.axes * n);
+    return light * (0.74f + 0.22f * za::max(0.f, glm::dot(w, keyLight)) + 0.08f * za::max(0.f, w.z));
+}
+
 void litQuad(const Place&     at,
              const glm::vec3& a,
              const glm::vec3& b,
              const glm::vec3& c,
              const glm::vec3& d,
-             const glm::vec3& hint,
              const glm::vec3& albedo,
              const glm::vec3& light)
 {
-    glm::vec3 n = glm::cross(b - a, d - a);
-    if (glm::dot(n, n) < 1e-12f)
-    {
-        n = glm::cross(c - b, d - b);
-    }
-    if (glm::dot(n, hint) < 0.f)
-    {
-        n = -n;
-    }
-    const glm::vec3 w     = glm::normalize(at.axes * n);
-    const float     shade = 0.5f + 0.5f * za::max(0.f, glm::dot(w, keyLight)) + 0.12f * za::max(0.f, w.z);
-    const glm::vec3 col   = glm::min(albedo * light * shade, glm::vec3{1.f});
-    emissiveQuad(at, a, b, c, d, col);
+    emissiveQuad(at, a, b, c, d, glm::min(albedo * light, glm::vec3{1.f}));
 }
 
-// The band between two loops (`outward`: the band faces away from the middle, else towards it; `out` its share facing
-// out of the glass).
-void band(const Place& at, const Loop& p, const Loop& q, float outward, float out, const glm::vec3& light)
+// The bezel's parts, by how they wear.
+enum class Part
+{
+    Lip,     // round the glass: dirt gathers in it
+    Front,   // painted: scratched, dirtier towards the corners
+    Chamfer, // its edge: worn to the metal here and there
+    Side     // into the gun: grimy
+};
+
+// The colour of the bezel's block at `c` (font pixels), `corner` 0..1 how near a corner it is.
+[[nodiscard]] glm::vec3 blockColour(Part part, const glm::vec3& c, float corner)
+{
+    const int   x = static_cast<int>(za::floor(c.x)), y = static_cast<int>(za::floor(c.y));
+    const int   salt = static_cast<int>(part) * 31 + static_cast<int>(za::floor(c.z * 0.8f)) * 7;
+    const float fine = blockNoise(x, y, salt), patch = blockNoise(x >> 2, y >> 2, 5); // (patches of four blocks)
+    float       level = 2.1f + patch * 1.6f + fine * 1.3f - corner * 1.7f;
+    switch (part)
+    {
+        case Part::Lip:
+            level -= 1.8f;
+            break;
+        case Part::Front:
+            // (scratches: slanted lines a block wide, broken; and chips)
+            if ((blockNoise(x * 2 + y * 3, 0, 11) > 0.90f && fine > 0.35f) || fine > 0.965f)
+            {
+                return bareMetal * (0.8f + 0.2f * patch);
+            }
+            break;
+        case Part::Chamfer:
+            if (fine > 0.66f)
+            {
+                return bareMetal * (0.72f + 0.28f * patch);
+            }
+            level += 0.5f;
+            break;
+        case Part::Side:
+            level -= 1.f;
+            break;
+    }
+    if (blockNoise(x, y, salt + 77) > 0.93f)
+    {
+        return rust;
+    }
+    return paint[static_cast<za::SizeT>(za::clamp(static_cast<int>(level), 0, static_cast<int>(paint.size()) - 1))];
+}
+
+// The band between two loops, `rows` blocks across (`outward`: the band faces away from the middle, else towards it;
+// `out` its share facing out of the glass).
+void band(const Place& at, const Loop& p, const Loop& q, float outward, float out, int rows, Part part, const glm::vec3& light)
 {
     for (za::SizeT i = 0; i < p.size(); i++)
     {
@@ -246,25 +287,52 @@ void band(const Place& at, const Loop& p, const Loop& q, float outward, float ou
         const glm::vec3 side = glm::dot(glm::vec2{mid}, glm::vec2{mid}) > 0.f
                                    ? glm::vec3{glm::normalize(glm::vec2{mid}), 0.f}
                                    : glm::vec3{0.f};
-        litQuad(at, p[i], p[j], q[j], q[i], side * outward + glm::vec3{0.f, 0.f, out}, metal, light);
+        glm::vec3       n    = glm::cross(p[j] - p[i], q[i] - p[i]);
+        if (glm::dot(n, side * outward + glm::vec3{0.f, 0.f, out}) < 0.f)
+        {
+            n = -n;
+        }
+        const glm::vec3 lit   = lightOn(at, n, light);
+        const float     len   = glm::length(q[j] - q[i]);
+        const int       cols  = za::max(1, static_cast<int>(len / cell + 0.5f));
+        const glm::vec3 along = glm::normalize(q[j] - q[i]);
+        const float     inner = glm::dot(p[j] - p[i], along);
+        const auto point = [&](int col, int row) // (square to the edge: the blocks stand straight, cut at the corners)
+        {
+            const float     u    = static_cast<float>(col) / static_cast<float>(cols),
+                            v    = static_cast<float>(row) / static_cast<float>(rows);
+            const glm::vec3 far  = glm::mix(q[i], q[j], u);
+            const float     at0  = za::clamp(glm::dot(far - p[i], along), 0.f, za::max(inner, 0.f));
+            const glm::vec3 near = glm::mix(p[i], p[j], inner > 0.f ? at0 / inner : 0.f);
+            return glm::mix(near, far, v);
+        };
+        for (int col = 0; col < cols; col++)
+        {
+            const float fromEnd = za::min(static_cast<float>(col) + 0.5f, static_cast<float>(cols - col) - 0.5f) * cell;
+            const float corner  = za::clamp(1.f - fromEnd / 4.f, 0.f, 1.f);
+            for (int row = 0; row < rows; row++)
+            {
+                const glm::vec3 a = point(col, row), b = point(col + 1, row), c = point(col + 1, row + 1),
+                                d = point(col, row + 1);
+                litQuad(at, a, b, c, d, blockColour(part, (a + b + c + d) * 0.25f, corner), lit);
+            }
+        }
     }
 }
 
-// A rivet's dome: a low octagonal stud at `c` on the bezel's front (depth `z`).
-void rivet(const Place& at, const glm::vec2& c, float z, float r, const glm::vec3& light)
+// A rivet: a dull square stud at `c` on the bezel's front (depth `z`), `h` its half size.
+void rivet(const Place& at, const glm::vec2& c, float z, float h, const glm::vec3& light)
 {
-    constexpr int sides = 8;
-    for (int i = 0; i < sides; i++)
+    const glm::vec2 corner[4]{{-h, -h}, {h, -h}, {h, h}, {-h, h}};
+    const float     top = z + h * 0.7f;
+    for (int i = 0; i < 4; i++)
     {
-        const float     a0 = static_cast<float>(i) * (6.2831853f / sides);
-        const float     a1 = static_cast<float>(i + 1) * (6.2831853f / sides);
-        const glm::vec2 d0{za::cos(a0), za::sin(a0)}, d1{za::cos(a1), za::sin(a1)};
-        const glm::vec3 b0{c + d0 * r, z}, b1{c + d1 * r, z};
-        const glm::vec3 t0{c + d0 * (r * 0.55f), z + r * 0.75f}, t1{c + d1 * (r * 0.55f), z + r * 0.75f};
-        const glm::vec3 top{c, z + r * 0.85f};
-        litQuad(at, b0, b1, t1, t0, glm::vec3{(d0 + d1) * 0.5f, 0.6f}, rivetMetal, light);
-        litTri(at, t0, t1, top, glm::vec3{0.f, 0.f, 1.f}, rivetMetal, light);
+        const glm::vec2 a = c + corner[i], b = c + corner[(i + 1) % 4];
+        const glm::vec3 n{(corner[i] + corner[(i + 1) % 4]) * 0.5f, 0.f};
+        litQuad(at, {a, z}, {b, z}, {b, top}, {a, top}, paint[0], lightOn(at, n, light));
     }
+    const glm::vec3 lit = lightOn(at, {0.f, 0.f, 1.f}, light);
+    litQuad(at, {c + corner[0], top}, {c + corner[1], top}, {c + corner[2], top}, {c + corner[3], top}, paint[4], lit);
 }
 
 void bezel(const Place& at, const glm::vec2& g, const glm::vec3& light)
@@ -275,72 +343,110 @@ void bezel(const Place& at, const glm::vec2& g, const glm::vec3& light)
     const Loop      front  = loop(g + glm::vec2{2.9f}, c + 0.6f, 1.3f);
     const Loop      edge   = loop(g + glm::vec2{3.6f}, c + 0.9f, 0.6f);
     const Loop back = loop(g + glm::vec2{3.6f}, c + 0.9f, -6.f); // (deep: a glass tilted on a flat top stays boxed in down to it)
-    band(at, lipIn, lipOut, -1.f, 0.6f, light);                  // the inner lip, facing in and out
-    band(at, lipOut, front, 0.f, 1.f, light);                    // the front
-    band(at, front, edge, 1.f, 1.f, light);                      // the chamfer
-    band(at, edge, back, 1.f, 0.f, light);                       // the sides (into the gun)
+    band(at, lipIn, lipOut, -1.f, 0.6f, 1, Part::Lip, light); // the inner lip, facing in and out
+    band(at, lipOut, front, 0.f, 1.f, 2, Part::Front, light); // the front
+    band(at, front, edge, 1.f, 1.f, 1, Part::Chamfer, light); // the chamfer
+    band(at, edge, back, 1.f, 0.f, 4, Part::Side, light);     // the sides (into the gun)
+    const glm::vec3 behind = paint[1] * lightOn(at, {0.f, 0.f, -1.f}, light);
     for (za::SizeT i = 1; i + 1 < back.size(); i++)
     {
-        litTri(at, back[0], back[i], back[i + 1], glm::vec3{0.f, 0.f, -1.f}, metal, light);
+        emissiveTri(at, back[0], back[i], back[i + 1], behind);
     }
     const glm::vec2 r = g + glm::vec2{1.8f};
     for (const glm::vec2 s : {glm::vec2{1.f, 1.f}, glm::vec2{-1.f, 1.f}, glm::vec2{-1.f, -1.f}, glm::vec2{1.f, -1.f}})
     {
-        rivet(at, r * s, 1.3f, 0.62f, light);
+        rivet(at, r * s, 1.3f, 0.6f, light);
     }
 }
 
-// The glass: a dark face, lighter at its top (a faint sheen), its corners cut as the bezel's opening.
+// The glass: a dark face in blocks, a little lighter at its top, dirty towards its edges, with smears of dust. Blocks
+// of one colour in a row are one quad.
 void glass(const Place& at, const glm::vec2& g, const glm::vec3& top, const glm::vec3& bottom)
 {
-    const Loop      l = loop(g, 0.8f, 0.f);
-    const glm::vec3 mid{0.f};
-    const glm::vec3 midCol = (top + bottom) * 0.5f;
-    for (za::SizeT i = 0; i < l.size(); i++)
+    constexpr glm::vec3 dust{0.060f, 0.050f, 0.036f};
+    const int  cols = static_cast<int>(2.f * g.x / cell + 0.5f), rows = static_cast<int>(2.f * g.y / cell + 0.5f);
+    const auto kind = [&](int x, int y) // 0 clean, 1 dusty, 2 grime
     {
-        const za::SizeT j    = (i + 1) % l.size();
-        const auto      at01 = [&](const glm::vec3& p)
-        { return glm::mix(bottom, top, CLAMP(0.f, p.y / (2.f * g.y) + 0.5f, 1.f)); };
-        const glm::vec4 cm{midCol, 1.f}, ci{at01(l[i]), 1.f}, cj{at01(l[j]), 1.f};
-        scratch.batch.pushBack({at(mid), {0.f, 0.f}, cm});
-        scratch.batch.pushBack({at(l[i]), {0.f, 0.f}, ci});
-        scratch.batch.pushBack({at(l[j]), {0.f, 0.f}, cj});
+        const int   edge  = za::min(za::min(x, cols - 1 - x), za::min(y, rows - 1 - y));
+        const int   ends  = za::min(x, cols - 1 - x) + za::min(y, rows - 1 - y); // (0 in a corner)
+        const float noise = blockNoise(x, y, 3);
+        if (ends <= 1 || (ends <= 3 && noise > 0.45f) || (edge == 0 && noise > 0.7f))
+        {
+            return 2;
+        }
+        return blockNoise(x - y, 0, 9) > 0.86f && noise > 0.3f ? 1 : 0;
+    };
+    const auto x0 = [&](int x) { return -g.x + 2.f * g.x * static_cast<float>(x) / static_cast<float>(cols); };
+    for (int y = 0; y < rows; y++)
+    {
+        const float v = static_cast<float>(y) / static_cast<float>(rows - 1);
+        const glm::vec3 clean = glm::mix(bottom, top, static_cast<float>(static_cast<int>(v * 3.99f)) / 3.f); // (four steps)
+        const float y0 = -g.y + 2.f * g.y * static_cast<float>(y) / static_cast<float>(rows),
+                    y1 = y0 + 2.f * g.y / static_cast<float>(rows);
+        for (int x = 0; x < cols;)
+        {
+            const int k   = kind(x, y);
+            int       end = x + 1;
+            while (end < cols && kind(end, y) == k)
+            {
+                end++;
+            }
+            const glm::vec3 colour = k == 0 ? clean : k == 1 ? clean + dust * 0.55f : clean * 0.4f + dust * 0.45f;
+            emissiveQuad(at, {x0(x), y0, 0.f}, {x0(end), y0, 0.f}, {x0(end), y1, 0.f}, {x0(x), y1, 0.f}, colour);
+            x = end;
+        }
     }
 }
 
-// A segment from `a` to `b` (a digit's local points): a long hexagon, pointed at its ends.
-void segment(const Place& at, glm::vec2 a, glm::vec2 b, const glm::vec2& digit, const glm::vec3& colour)
+// A block of ink, its middle at `c`; lit ones burn a little unevenly.
+void inkBlock(const Place& at, const glm::vec2& c, float z, const glm::vec3& colour)
 {
-    const glm::vec2 d = glm::normalize(b - a), n{-d.y, d.x};
-    a += d * segGap;
-    b -= d * segGap;
-    const float     h = segT * 0.5f;
-    const glm::vec2 p[6]{a, a + d * h + n * h, b - d * h + n * h, b, b - d * h - n * h, a + d * h - n * h};
-    glm::vec3       w[6];
-    for (int i = 0; i < 6; i++)
-    {
-        const glm::vec2 q = p[i] + digit;
-        w[i]              = glm::vec3{q.x + slant * p[i].y, q.y, inkLift};
-    }
-    for (int i = 1; i < 5; i++)
-    {
-        emissiveTri(at, w[0], w[i], w[i + 1], colour);
-    }
+    constexpr float h = cell * 0.5f;
+    const float uneven = 0.84f +
+                         0.16f *
+                             blockNoise(static_cast<int>(za::floor(c.x * 2.f)), static_cast<int>(za::floor(c.y * 2.f)), 1);
+    emissiveQuad(at, {c.x - h, c.y - h, z}, {c.x + h, c.y - h, z}, {c.x + h, c.y + h, z}, {c.x - h, c.y + h, z}, colour * uneven);
 }
 
+// A digit: each segment three blocks, and a block in each joint whose segments (all but one of them) are lit.
 void digit(const Place& at, const glm::vec2& centre, unsigned bits, const glm::vec3& ink, const glm::vec3& ghost)
 {
-    const float     x = digitW * 0.5f, y = digitH * 0.5f;
-    const glm::vec2 ends[7][2] = {{{-x, y}, {x, y}},
-                                  {{x, y}, {x, 0.f}},
-                                  {{x, 0.f}, {x, -y}},
-                                  {{-x, -y}, {x, -y}},
-                                  {{-x, 0.f}, {-x, -y}},
-                                  {{-x, y}, {-x, 0.f}},
-                                  {{-x, 0.f}, {x, 0.f}}};
+    // a..g: the middle block, and whether it stands
+    constexpr struct
+    {
+        float x, y;
+        bool  upright;
+    } segments[7]{{0.f, 4.f, false},
+                  {2.f, 2.f, true},
+                  {2.f, -2.f, true},
+                  {0.f, -4.f, false},
+                  {-2.f, -2.f, true},
+                  {-2.f, 2.f, true},
+                  {0.f, 0.f, false}};
+    const auto block = [&](float x, float y, bool lit)
+    { inkBlock(at, centre + glm::vec2{x, y} * cell, inkLift, lit ? ink : ghost); };
     for (int s = 0; s < 7; s++)
     {
-        segment(at, ends[s][0], ends[s][1], centre, (bits >> s) & 1u ? ink : ghost);
+        const auto& seg = segments[s];
+        for (int k = -1; k <= 1; k++)
+        {
+            const float step = static_cast<float>(k);
+            block(seg.x + (seg.upright ? 0.f : step), seg.y + (seg.upright ? step : 0.f), ((bits >> s) & 1u) != 0u);
+        }
+    }
+    // (the joints lit: dark ones are the display's gaps)
+    constexpr struct
+    {
+        float    x, y;
+        unsigned of;
+    } joints[6]{{-2.f, 4.f, 0x21}, {2.f, 4.f, 0x03}, {-2.f, 0.f, 0x70}, {2.f, 0.f, 0x46}, {-2.f, -4.f, 0x18}, {2.f, -4.f, 0x0C}};
+    for (const auto& j : joints)
+    {
+        const unsigned on = bits & j.of, off = j.of & ~bits;
+        if (on != 0u && (on & (on - 1u)) != 0u && (off & (off - 1u)) == 0u)
+        {
+            block(j.x, j.y, true);
+        }
     }
 }
 
@@ -379,28 +485,31 @@ void face(const Place& at, const Face& f, const glm::vec2& g)
     const float digitsHalf = (static_cast<float>(f.places) * digitPitch - (digitPitch - digitW)) * 0.5f;
     for (const float side : {-1.f, 1.f})
     {
-        const float x0 = side * (digitsHalf + tickGap), x1 = side * (digitsHalf + tickGap + tickW);
         for (int i = 0; i < tickBars; i++)
         {
             const float y = (static_cast<float>(i) - (tickBars - 1) * 0.5f) * tickStep;
-            emissiveQuad(at,
-                         {x0, y - tickT * 0.5f, inkLift},
-                         {x1, y - tickT * 0.5f, inkLift},
-                         {x1, y + tickT * 0.5f, inkLift},
-                         {x0, y + tickT * 0.5f, inkLift},
-                         i < f.ticks ? ink : ghost);
+            for (int k = 0; k < tickCells; k++)
+            {
+                const float x = side * (digitsHalf + tickGap + (static_cast<float>(k) + 0.5f) * cell);
+                inkBlock(at, {x, y}, inkLift, i < f.ticks ? ink * 0.72f : ghost); // (dimmer: the number reads first)
+            }
         }
     }
 
-    // Spent: the big X, corner to corner.
+    // Spent: the big X, corner to corner, in steps of a block, two high.
     if (f.spent)
     {
-        const glm::vec2 h = g - glm::vec2{1.4f};
-        for (const float s : {-1.f, 1.f})
+        const glm::vec2 h{g.x - 1.5f, g.y - 2.f};
+        const int       steps = static_cast<int>(2.f * h.x / cell + 0.5f);
+        for (int i = 0; i <= steps; i++)
         {
-            const glm::vec2 a{-h.x, -h.y * s}, b{h.x, h.y * s};
-            const glm::vec2 d = glm::normalize(b - a), n = glm::vec2{-d.y, d.x} * 0.85f;
-            emissiveQuad(at, {a - n, xLift}, {b - n, xLift + 0.01f * s}, {b + n, xLift + 0.01f * s}, {a + n, xLift}, redInk);
+            const float x    = -h.x + static_cast<float>(i) * cell;
+            const float rise = za::floor(x / h.x * h.y / cell + 0.5f) * cell;
+            for (const float y : {rise, -rise})
+            {
+                inkBlock(at, {x, y - 0.5f * cell}, xLift, redInk);
+                inkBlock(at, {x, y + 0.5f * cell}, xLift, redInk);
+            }
         }
     }
 }
