@@ -766,6 +766,7 @@ extern "C" int VR_FindRadius_MoverNear(const float* org, float rad)
     {
         return 1;
     }
+    const int count = sv.qcvm.num_edicts;
     const float    r2              = rad * rad;
     const MoverBox sphere          = sphereBox(org, ZA_MATH_FABSF(rad));
     const MayMove& listed          = mayMove;
@@ -782,7 +783,7 @@ extern "C" int VR_FindRadius_MoverNear(const float* org, float rad)
             {
                 continue; // (MayMove: its middle is not near, its edict not read)
             }
-            if (e < sv.qcvm.num_edicts && wanted(findradiusEdictAt(e), org, r2))
+            if (e < count && wanted(findradiusEdictAt(e), org, r2))
             {
                 near = true;
                 break;
@@ -796,7 +797,7 @@ extern "C" int VR_FindRadius_MoverNear(const float* org, float rad)
     if (moverCheck)
     {
         bool reference = false;
-        for (int i = 1; i < sv.qcvm.num_edicts && !reference; ++i)
+        for (int i = 1; i < count && !reference; ++i)
             reference = wanted(findradiusEdictAt(i), org, r2);
         if (reference != near && ++moverDiffs <= 8)
             Con_Printf("findradius movers: near %d, the walk %d\n", near, reference);
