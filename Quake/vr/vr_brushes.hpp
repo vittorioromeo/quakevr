@@ -35,6 +35,7 @@
 #include "Zancle/String/String.hpp"
 #include "Zancle/String/StringView.hpp"
 #include "Zancle/Vocabulary/FunctionRef.hpp"
+#include "Zancle/Vocabulary/Span.hpp"
 
 namespace qvr::brushes
 {
@@ -390,7 +391,7 @@ bool bakeShape(const Brush& b, BakeShape& out);
 // geomodcap2: a group's model (`*qvrgroup/<n>`: the world pieces of a cell of the world as one model and one entity):
 // each shown piece's hull 0 planes (outward, world space: the model's), a convex part each (Box3D's mover pieces).
 // False: not a group's model.
-bool forEachPart(const qmodel_t* model, za::FunctionRef<void(const za::Vector<glm::dvec4>& planes)> f);
+bool forEachPart(const qmodel_t* model, za::FunctionRef<void(za::Span<const glm::dvec4> planes)> f);
 // ... the groups' models with something to draw (a remote client's replica draws them: vr_geomod_net.cpp), and
 // whether a brush is drawn through one (not by its own model).
 void forEachGroupModel(za::FunctionRef<void(qmodel_t* model)> f);

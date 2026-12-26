@@ -344,7 +344,8 @@ struct qgv_vr_armedgrunt
 	game::Fn vr_ag_taunt_wait; // 36928
 	game::Fn VR_AG_SeqEvent; // 36929
 	game::Fn vr_ag_hunt; // 36930
-	int _36931[7];
+	game::Fn VR_AG_AfterAttack; // 36931
+	int _36932[6];
 	game::Fn vr_ag_atk2; // 36938
 	game::Fn vr_ag_atk3; // 36939
 	game::Fn vr_ag_atk4; // 36940

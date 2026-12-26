@@ -140,3 +140,83 @@ No change in play is expected. From `bf6715c4`, with `zancle_vendor.py --update`
 - `WindowsHeader.hpp`: changed for MinGW only, nothing for clang-cl.
 - Built: Release and Debug, no warning, with the source checks. No test was run (the author's word): `vr_jobs_test` is the one for
   `ParallelFor`. Not built: ThinLTO, the Quest, Linux.
+
+## launchershove: a gun's holder shoves at once, then gets away and fires; an empty gun clicks (agent/launchershove, 2026-12-26)
+
+- **The shove starts as soon as you are in reach** (0.02 to 0.08 s on average, was 0.5 to 0.6): an armed humanoid no longer
+  waits `vr_enemy_shove_delay` (0.5 s; id's own grunts, enforcers and vores do, as before: `vr_agrunt_test 311`), and in reach it turns to
+  you twice as fast. By you with no step to take it stands (`VR_AG_Run`).
+- **The blow with nothing drawn**: a launcher's holder within 60 units called its melee, whose frames moved its body only, its arms and gun
+  still on their aim, and it hurt you. Every kind with a launcher did. A gun's blow is now its shove, drawn (`VR_EnemyShove_Blow`).
+- **After a shove that landed** it makes for its gun's distance (`VR_AG_ShoveLanded`, `VR_AG_GetAway`): at 2.2 times its run, turned round if
+  far short of it, along the wall out of a corner, backing off as it aims, its gun half raised already. Only you in its reach bring another
+  shove; its patience brings the charge if it gets no further for 2.5 s. Tunables `vr_agrunt_away_*`.
+- **Followed at a walk for 60 s** (`vr_agrunt_test 309`, launchers, seven kinds), before -> after: shots 0 -> 12 to 19, shoves 25 -> 14 to
+  21, charging 36 to 46 s -> 0 to 2.8 s, running on the spot 11 to 14 s -> 0.6 s at most, undrawn blows 39 -> 0.
+- **An empty gun clicks** (the player's `gunclick.wav`, from the gun) 0.3 s before it is thrown away: `VR_AG_DryFired`; also one taken empty
+  and the gun of a gun and an axe. `vr_agrunt_test 310`.
+- `vr_agrunt_test 299` counts a distance its shoves kept you off as kept (it was put down to the room). Files: `vr_armedgrunt.cpp`,
+  `vr_enemyshove.cpp`, `vr_armedrepl.cpp`, `vr_launchershove_test.cpp`.
+## ammosmear: the chainsaw idles, small smears, a grimy ammo screen (agent/ammosmear, 2026-12-26)
+
+- **An armed ogre's chainsaw idles whenever you are near it.** It was silent after a load, on a map's own ogres you met on your way,
+  once you had walked off and come back, and it stayed behind when the ogre came from out of sight. Causes: a loop started out of
+  hearing was dropped for good; a silent loop was the first channel any new sound took (`snd_dma.c`); a loop stopped following its
+  entity once it was out of sight (`vr_audio.cpp`); a load and a new map never started it again (`VR_Saw_SoundsLive`). All entities'
+  loops gain by the first three. Test: `sndloops_test.sh ogre` (new); `vr_snd_loops placecheck` counts loops at their entity.
+- **Small pieces leave small smears.** A gib, brain chunk or scrap under 12 units long smears as wide as it is drawn across its way (a brain
+  chunk was 5 times too wide); its drops, and the splash where it lands, shrink too. Big gibs, limbs and bodies are as before
+  (`vr_bloodflow.cpp` `pieceSmearWidth`, `vr_decals.cpp`). Scene `smear_widths` (`vr_smallgibs_test 30`).
+- **The one-use guns' ammo screen is made of blocks**, a font pixel each: the digits with hard edges, the frame matt, in muted browns with
+  dirt, rust, scratches and worn edges, the glass a little dusty (`vr_oneusescreen.cpp`). Vertex colours only: no new GL code.
+## hallportal: the test hall without buttons, the hub's arch with a glowing edge (agent/hallportal, 2026-12-26)
+
+- **`vrtesthall` has no buttons** (the author: "they mostly get in the way nowadays"): settings, calibration, New Game and VR Hub gone with
+  their panels, the stand and the boards that spoke of them; the rest of the hall is as it was, lit again (`make_vrtesthall_map.py`). What they ran:
+  `vr_setup_option <key>`, `vr_setup here`, or the menus. `vr_systems_test 17` now runs on `vrstart` (its campaign stones), `flatvronly_test.sh`
+  types the command, `mp_maplabels` brings its own setting labels. Scene `flat_vronly_buttons` is gone. A map may still have such buttons.
+- **The hub's arch glows** along the edge of its opening, right round the picture: 7 units wide, brightest at the stone, a slow pulse, in the
+  grain of the teleporter's texture. Part of the teleport faces' own draw (`GateGlow`, `vr_glsl_surface.h`): no pass or texture of its own, and
+  so in every view, the headset's eyes and splitscreen too. With no picture (the Quest, a campaign not entered yet) it lies on the shimmer.
+- One colour, `gatepicture::portalViolet`: the edge, the rim of the step and its cover. The lights are the map's (`vrstart_gen.py` VIOLET).
+- On the step through, the edge goes in the first quarter of the opening while the rim takes over (`gatetransition::archGlow`): one line.
+- `GatePicture` in the frame data has a fourth vector (`glquake.h`, `vr_glsl.h`): the Vulkan port needs it, and `GateGlow`.
+## ogrehead: the ogre's whole head looks at you; add-on scenes start again (agent/ogrehead, 2026-12-26)
+
+- **The look**: as the ogre turns its face to you, its jaw, mouth and tusks turn too; before, only the skull's upper half did, for the rest
+  followed the chest. Arcane Dimensions' death guard and crossbow knight had the same fault (half the jaw, the helmet's sides): mended.
+  Grunt, enforcer, knight and hell knight, drawn at 45 degrees left, right, up and down: whole before, unchanged.
+- **How**: the rigs' weights, not the look. The face is the head's whole; the seam round it is fitted (`rig2_necks.py`, `paint` in
+  `make_rig2.py`, `ogre_stand.py`). `vr_rig2_check`: ogre 4 passed (was 3), death guard 18 (18), crossbow knight 12 (13: its neck at the limits).
+  `vrogre.mdl` is made again with `make_vrgrunt.build`: its stand frames are carried by those weights.
+- The hell knight's shoulder, which showed through its plate at 45 degrees: "hknightshoulder" below.
+- **The Test button**: `ogre_special` and `ogre_rest` were refused when a game in Arcane Dimensions was already running: the monster was looked up
+  as `monster_hogre`, but its function is `ad_monster_hogre`. Any campaign's name counts now (`rules::spawnedByAny`, `vr_scenario.cpp`).
+- A test that needs an add-on you don't have says so in plain words. `vr_scenario validate`, with a game running, checks every
+  scene's names there too (`SCNLIVE`, in `scenario_check.sh`).
+
+## hknightshoulder: the hell knight's shoulder stays under its plate (agent/hknightshoulder, 2026-12-26)
+
+- **The look**: as a hell knight turned his face to you, the dark shoulder under his armour swung out through the plate; in a strike and a fall too.
+  Those vertices followed the head for 15 to 29%. 20 of them give all or most of that share to the chest now; nothing else on him changed.
+- **The check that failed with the first try** (that share spread over all their other bones): `vr_rig2_check`'s "joint clavicle_r". With the right
+  collarbone raised, forward and twisted to its limits, one edge by the neck (vertices 497, 411) shrank to under 0.30 of its length, the limit.
+  With the chest taking the share it is 0.32: passes, no limit changed. 34 passed and 1 failed, as before; the 1 is the random poses
+  (37 triangles turned over, now 30).
+- **His own poses**, 271 recorded in one run (running, striking, knocked down six times), both rigs on the same ones: fighting, 148 triangles
+  turned over, now 120, folds 56, now 29; lying, 75, now 73, folds 21, now 14.
+- Files: `rigs/vrhknight.rig2.txt` (by hand: a rebuild would lose its other hand-set values), the same in `rig2_necks.py` and `make_rig2.py`.
+- To compare two rigs on the same poses: `vr_rig2_reload` reads a rig from where it was first found, whatever `vr_rigdata_dir` says since;
+  a copy of the model under another path takes the other folder's rig.
+
+## handgrab: flat screen's H takes things by hand, and living enemies (agent/handgrab, 2026-12-26)
+
+- **By hand** (the author: never "a force-grab"): the hand reaches out, closes on the thing where it lies and brings it to the same hold as before;
+  a gun turns in the fingers. No beam, glow, force sound, flight or buzz. The arm leans up to 0.6 m past its length (`vr_flat_grab_reach_lean`).
+  The faint green light as a gun is taken is its ammo screen's own (`vr_weapon_screen_light`), not the force grab's.
+- **Sides**: the hand on the thing's side takes it; of a body's or a crate's two holds the left hand has the left one. 26 grabs of a rock, a crate
+  and a corpse: wrists crossed on the way 27% before, 8% now; as held 12%, now 8%. Two two-handed holds still cross, why is not known.
+- **Living enemies**: the spot under the crosshair, up to 1.3 m off. A flat hand's grip is always closed, so H is its press and its release
+  (`foegrab::flatReach`, `flatGrip`, `flatLetGo`) and VR's limb grab does the rest. Held, the hand stays where in the view it took hold.
+- **Not done**: a weapon under the crosshair (the hand stops on it and takes nothing). Not tried: a worn backpack, a guest, split-screen.
+- "Grab / Pull" is "Grab" everywhere. Test: `handgrab_test.py` (hand, cross, live); scenes `flat_grab_hand`, `flat_grab_live`.

@@ -22,8 +22,8 @@
 // it. From the first frame its stickman (Body Calibration's ghost) shows, standing, it stays to the summary.
 
 //
-// A map's func_button with buttonEffect 3 and targetname "vr_setup_option <key>\n" (the test hall's wall buttons:
-// maps/vrtesthall.bsp) steps one of the main settings through its presets (the table in vr_setup.cpp: turning,
+// A map's func_button with buttonEffect 3 and targetname "vr_setup_option <key>\n" (none of this game's own maps has
+// one since 2026-12-26) steps one of the main settings through its presets (the table in vr_setup.cpp: turning,
 // locomotion, the sticks, the gadget's arm, the torch's hip, world scale, the body, the HUD...), prints the new value
 // and saves the config; each such button's value is drawn on a small screen above it. The room's board says where each
 // calibration is in the menus: its text names the pages ({menu:<page title>}, menu::expandPaths), so the paths follow

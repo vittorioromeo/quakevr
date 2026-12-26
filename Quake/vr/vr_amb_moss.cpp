@@ -237,6 +237,7 @@ struct State
     za::Vector<int>          growFace; // (the test: each strand's face)
     // the chunks grown at once on the job pool (stream's growAtOnce): each one's strands
     za::Vector<za::Vector<MossInstance>> ahead;
+    za::Vector<MossInstance>             spare; // last nonempty chunk streamed out
 };
 
 // seat-shared: the moss is the world's (one per client, as the grass).
@@ -312,6 +313,7 @@ void releaseAll()
         releaseChunk(c);
     }
     state.chunks.clear();
+    state.spare = {};
     state.live.clear();
     state.liveStrands = 0;
     for (Burn& b : state.tried)
@@ -692,11 +694,11 @@ void carveRefresh()
 }
 
 // A chunk grown (`strands`) kept: its cuts put back, its bounds, its buffer.
-void keepChunk(const ChunkKey& key, const za::Vector<MossInstance>& strands)
+void keepChunk(const ChunkKey& key, za::Vector<MossInstance>&& strands)
 {
     Chunk c;
     c.key     = key;
-    c.strands = strands; // (a copy: sized to fit)
+    c.strands = ZA_MOVE(strands);
     c.hash    = hashStrands(c.strands);
     if (const auto kept = state.cutsKept.find(key); kept != state.cutsKept.end() && kept->second.hash == c.hash)
     {
@@ -729,6 +731,11 @@ void freeChunk(const za::SizeT i)
     releaseChunk(c);
     state.liveStrands -= static_cast<za::U32>(c.strands.size());
     state.live.erase(c.key);
+    if (!c.strands.empty())
+    {
+        state.spare = ZA_MOVE(c.strands);
+        state.spare.clear();
+    }
     if (i + 1 != state.chunks.size())
     {
         state.chunks[i]                 = static_cast<Chunk&&>(state.chunks.back());
@@ -842,21 +849,32 @@ void growInParts(const ChunkKey* keys, const za::SizeT count, za::Vector<za::Vec
         }
     },
                       parts.size() > 1 && steps >= SPLIT_STEPS);
-    for (za::SizeT p = 0; p < parts.size(); ++p)
-    {
-        za::Vector<MossInstance>& list = lists[parts[p].chunk];
-        for (const MossInstance& s : made[p])
-        {
-            if (list.size() >= room)
-            {
-                break;
-            }
-            list.pushBack(s);
-        }
-    }
+    // Parts are in chunk order. Size each destination once, then hand that buffer to the live chunk.
+    za::SizeT p = 0;
     for (za::SizeT c = 0; c < count; ++c)
     {
-        burnGrown(lists[c]);
+        const za::SizeT first = p;
+        za::SizeT       n     = 0;
+        while (p < parts.size() && parts[p].chunk == c)
+        {
+            n += made[p++].size();
+        }
+        n = za::min<za::SizeT>(n, room);
+        if (!n)
+        {
+            continue;
+        }
+        auto& list = lists[c];
+        if (list.capacity() < n && state.spare.capacity() >= n)
+        {
+            list = ZA_MOVE(state.spare);
+        }
+        list.reserve(n);
+        for (za::SizeT i = first; i < p && list.size() < n; ++i)
+        {
+            list.emplaceBackRange(made[i].data(), za::min(made[i].size(), n - list.size()));
+        }
+        burnGrown(list);
     }
 }
 
@@ -871,7 +889,7 @@ void makeChunk(const ChunkKey& key)
 {
     za::Vector<za::Vector<MossInstance>>& lists = state.ahead;
     growInParts(&key, 1, lists);
-    keepChunk(key, lists[0]);
+    keepChunk(key, ZA_MOVE(lists[0]));
 }
 
 void growAtOnce(const za::SizeT count)
@@ -886,7 +904,7 @@ void growAtOnce(const za::SizeT count)
     growInParts(keys.data(), count, lists);
     for (za::SizeT i = 0; i < count; ++i)
     {
-        keepChunk(keys[i], lists[i]);
+        keepChunk(keys[i], ZA_MOVE(lists[i]));
     }
     atOnceGrown += static_cast<za::U32>(count);
     lists.clear();
@@ -2330,12 +2348,14 @@ void testPlaced()
         check(near > 0 && far == 0 && gusts.made == made0 + static_cast<za::U32>(near),
               va("a shot's line through the moss flicks it (%d pushers along it), one far off nothing (%d)", near, far));
     }
-    s                  = liveStrandNear(test.strand, &chunk);
-    const ChunkKey key = chunk->key;
+    s                      = liveStrandNear(test.strand, &chunk);
+    const ChunkKey key     = chunk->key;
+    const auto*    storage = chunk->strands.data();
     freeChunk(static_cast<za::SizeT>(chunk - state.chunks.data()));
     makeChunk(key);
     s = liveStrandNear(test.strand, &chunk);
     check(s && s->state.y > 0.9f, "its chunk grown again, the burn stays");
+    check(s && chunk->key == key && chunk->strands.data() == storage, "regrowing the same chunk reuses its strand storage");
     test.phase  = Phase::Falling;
     test.frames = 0;
 }

@@ -565,7 +565,9 @@ void VR_AGPress_Frame ()
 	if (!gone && G->time < pr.t0 + lasts)
 		return;
 	const bool slow = pr.speed < kPressSpeed; // (than it: you cannot keep it)
-	const bool kept = pr.stand || slow || qbi::fabs (pr.dist / qbi::max_ (1.0f, pr.n) - d) <= 60.0f;
+	const float mean = pr.dist / qbi::max_ (1.0f, pr.n);
+	const bool shoved = pr.strokes > 0 && mean > d; // (launchershove: not the room: it shoves you off and makes for its distance)
+	const bool kept = pr.stand || slow || shoved || qbi::fabs (mean - d) <= 60.0f;
 	if (!gone && !kept && pr.again < 2)
 	{
 		// (walls kept you from it: once more)

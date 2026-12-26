@@ -10,6 +10,7 @@
 #include "decls/vr_stealth.h"
 #include "gview/vr_enemyshove.h"
 #include "game_fields.h"
+#include "game_consts.h"
 #include "game_ent.h"
 
 namespace
@@ -324,7 +325,8 @@ float VR_EnemyShove_Check ()
 	}
 	// if(time - self.vr_eshove_near < cvar_hget(cvarh_vr_enemy_shove_delay) || time < self.vr_eshove_next)
 	t0 = G->time - E (G->self)->vr_eshove_near;
-	t0 = t0 < qbi::cvar_hget (G->cvarh_vr_enemy_shove_delay);
+	// (an armed humanoid at once: launchershove)
+	t0 = E (G->self)->vr_ag == 0.0f && t0 < qbi::cvar_hget (G->cvarh_vr_enemy_shove_delay);
 	if (!QI (t0))
 	{
 		t1 = G->time < E (G->self)->vr_eshove_next;
@@ -453,6 +455,19 @@ float VR_EnemyShove_Check ()
 	qc::VR_EnemyShove_Play ();
 	// return TRUE;
 	return G->TRUE_;
+}
+
+// An armed humanoid's blow with the gun it holds in both hands (VR_AGP_Attack): its shove, at whomever it fights
+// (launchershove: before, its body's frames alone, its arms and gun still on their aim: it hurt you and nothing was drawn).
+void VR_EnemyShove_Blow ()
+{
+	QCPP_VM ();
+	const Ent self = game::self ();
+	self.set (&qfields::vr_eshove_next, G->time + qbi::cvar_hget (G->cvarh_vr_enemy_shove_cooldown));
+	self.set (&qfields::vr_eshove_near, 0.0f);
+	self.set (&qfields::vr_eshove_target, self->enemy);
+	self.set (&qfields::vr_ag_strikes, self->vr_ag_strikes + 1.0f);
+	qc::VR_EnemyShove_Play ();
 }
 
 // vr_enemyshove.qc:192
@@ -644,6 +659,11 @@ void VR_EnemyShove_Hit ()
 		ternary_77513 = ternary_77514;
 	}
 	dmg = t1 * ternary_77513;
+	const bool client = ((int)E (p)->flags & (int)qk::FL_CLIENT) != 0;
+	if (!client)
+	{
+		dmg = qbi::cvar_hget (G->cvarh_vr_dmg_gun_bash); // (another monster: a gun's bash, no slide)
+	}
 	// float healthBefore = p.health;
 	healthBefore = E (p)->health;
 	// vr_parried = 0;
@@ -684,6 +704,10 @@ void VR_EnemyShove_Hit ()
 		ternary_77518 = ternary_77519;
 	}
 	dist = t1 * ternary_77518;
+	if (!client || qbi::cvar_hget (G->cvarh_vr_enemy_shove) == 0.0f)
+	{
+		dist = 0.0f; // (Enemy Shoves off: the blow alone)
+	}
 	// if(parried)
 	if (parried != 0.0f)
 	{
@@ -742,8 +766,12 @@ void VR_EnemyShove_Hit ()
 		bi::sprintf (qstr::s_s_shove, E (G->self)->classname.bits ());
 		qc::VR_Climb_KnockOff (Ent (p), game::Str (QI (F (OFS_RETURN))));
 	}
+	if (client)
+	{
+		qc::VR_AG_ShoveLanded (game::self ());
+	}
 	// if(!parried)
-	if (!QI (parried))
+	if (client && !QI (parried))
 	{
 		// entity oldSelf = self;
 		// self = p;

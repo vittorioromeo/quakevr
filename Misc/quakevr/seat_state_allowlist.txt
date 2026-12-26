@@ -95,6 +95,8 @@ Quake/vr/vr_ledges.cpp|linesSite jobs::Site Process-wide worker statistics for l
 Quake/vr/vr_mdldequant.cpp|computeSite jobs::Site Process-wide worker statistics for mdl dequant.
 Quake/vr/vr_nav.cpp|brushSite jobs::Site Process-wide worker statistics for nav brushes.
 Quake/vr/vr_nav.cpp|tileSite jobs::Site Process-wide worker statistics for nav tiles.
+Quake/vr/vr_nav.cpp|tileTris thread_local Each worker clears its triangle indices before building a tile.
+Quake/vr/vr_nav.cpp|tileAreas thread_local Each worker reuses its area bytes for erosion and clears them before the next tile.
 Quake/vr/vr_particles.cpp|simSite jobs::Site Process-wide worker statistics for particle sim.
 Quake/vr/vr_particles.cpp|instanceSite jobs::Site Process-wide worker statistics for particle verts.
 Quake/vr/vr_particles.cpp|lightSite jobs::Site Process-wide worker statistics for particle light.
@@ -395,6 +397,10 @@ Quake/game/vr_ogrepress_test.cpp|words TestFixture Only the server ogrepress tes
 Quake/game/vr_agbrain_test.cpp|words TestFixture Only the server agbrain test.cpp|words test owns this fixture during its run.
 Quake/game/vr_agbrain_test.cpp|gu TestFixture Only the server agbrain test.cpp|gu test owns this fixture during its run.
 Quake/game/vr_agbrain_test.cpp|sm TestFixture Only the server agbrain test.cpp|sm test owns this fixture during its run.
+Quake/game/vr_launchershove_test.cpp|words TestFixture Only the server launchershove test owns this fixture during its run.
+Quake/game/vr_launchershove_test.cpp|fo TestFixture Only the server launchershove test owns this fixture during its run.
+Quake/game/vr_launchershove_test.cpp|dr TestFixture Only the server launchershove test owns this fixture during its run.
+Quake/game/vr_launchershove_test.cpp|ps TestFixture Only the server launchershove test owns this fixture during its run.
 Quake/game/vr_ogretough_test.cpp|ot TestFixture Only the server ogretough test.cpp|ot test owns this fixture during its run.
 Quake/game/vr_aihear_test.cpp|sv_ TestFixture Only the server aihear test.cpp|sv  test owns this fixture during its run.
 Quake/game/vr_aihear_test.cpp|fi_ TestFixture Only the server aihear test.cpp|fi  test owns this fixture during its run.
@@ -499,6 +505,7 @@ Quake/vr/vr_animsmooth.cpp|batches Scratch Reusable anim smooth buffers, release
 Quake/vr/vr_animsmooth.cpp|memos Cache Each animating entity has its own memo.
 Quake/vr/vr_anim_geometry.cpp|serverRows Cache Server mesh rows are keyed by model, interpolation, pose and settings.
 Quake/vr/vr_ao.cpp|aoScratch Scratch Reusable ao buffers, released at map change.
+Quake/vr/vr_render.cpp|aliasUpload Scratch Alias meshes upload serially on the render thread. Staging is released on map change.
 Quake/vr/vr_audio_io.cpp|bandLimitTables Cache Filter coefficients are shared by all sources in the mixer.
 Quake/vr/vr_avatar.cpp|posedMeshScratch Scratch Reusable avatar posed mesh buffers, released at map change.
 Quake/vr/vr_axestick.cpp|cache Cache Model shape data is independent of the held instance.

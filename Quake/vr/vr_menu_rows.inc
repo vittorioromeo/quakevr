@@ -1144,7 +1144,7 @@ QVR_SLIDER(vr_enemy_shove_delay,
            0.1f,
            "%.1f s",
            ext(0.f, 10.f),
-           "How long you must stay that close before they shove (the shove's wind-up then takes 0.3 s).")
+           "How long you must stay that close before they shove (the shove's wind-up then takes 0.3 s). Armed enemies shove at once.")
 QVR_SLIDER(vr_enemy_shove_cooldown, "Cooldown", 0.f, 10.f, 0.5f, "%.1f s", ext(0.f, 30.f), "From one shove to the same enemy's next, parried or not.")
 QVR_SLIDER(vr_enemy_shove_damage,
            "Damage",

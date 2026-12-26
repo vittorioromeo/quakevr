@@ -3417,10 +3417,16 @@ struct qfields
 	glm::vec3 vr_limb_bend3; // 4452: limbsys: ... its third's
 	float vr_ag_rush_from; // 4455: agbrain: the nearest its enemy has been in its charge out of patience (VR_AG_GiveUpFrom)
 	float vr_ag_rush_quit; // 4456: ... when it gave that charge up, its enemy far enough again; 0 once it has fired
-	game::Ent offhand_reach; // 4457: handgrab: flat play's H: what the left hand reaches for, to take it by hand (VR_FlatGrab_StartReach); world: nothing
-	game::Ent mainhand_reach; // 4458: ... the right hand
-	float offhand_reach_at; // 4459: ... when the left hand is there
-	float mainhand_reach_at; // 4460: ... the right hand
+	float vr_ag_away; // 4457: launchershove: when its shove last landed on you, till it has fired: it makes for its gun's distance (VR_AG_ShoveLanded)
+	float vr_ag_away_far; // 4458: ... the furthest from you it has got since
+	float vr_ag_away_grew; // 4459: ... and when
+	float vr_ag_away_yaw; // 4460: ... its way along a wall or out of a corner
+	float vr_ag_away_till; // 4461: ... kept till then
+	float vr_ag_dry_at; // 4462: launchershove: a held gun: when it clicked, empty (VR_AG_DryFired)
+	game::Ent offhand_reach; // 4463: handgrab: flat play's H: what the left hand reaches for, to take it by hand (VR_FlatGrab_StartReach); world: nothing
+	game::Ent mainhand_reach; // 4464: ... the right hand
+	float offhand_reach_at; // 4465: ... when the left hand is there
+	float mainhand_reach_at; // 4466: ... the right hand
 };
 // (new fields go at the struct's end, after its last member: the progs' entityfields is sizeof (qfields); each has its line in
 // game_table.cpp's qcpp_fields.)

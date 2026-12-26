@@ -43,8 +43,9 @@ void precompilePrograms(); // gfx::precompilePrograms, at start-up: no compile i
 [[nodiscard]] bool covers();    // the load runs under the cover: no "Loading..." notice, a small panel
 void               holdFrame(); // Holding: a headset's frame begun and not drawn ends with the eyes' last images
 [[nodiscard]] bool holdOrFill(Backend& be); // those images for this frame, or the cover's colour where they can't be held
-[[nodiscard]] float     hudShare();         // how much of the flat visor shows: it fades out while the view is covered
-[[nodiscard]] glm::vec3 colour(); // the cover's where the headset's last frame can't be held: the violet, or black
+[[nodiscard]] float     archGlow(); // how strong the arch's edge glows: gone as the rim opens (one line, never two)
+[[nodiscard]] float     hudShare(); // how much of the flat visor shows: it fades out while the view is covered
+[[nodiscard]] glm::vec3 colour();   // the cover's where the headset's last frame can't be held: the violet, or black
 
 // VR_OnSetAngle, the server's `yaw` for the player: true, the play space's turn to arrive with (else the head faces `yaw`).
 [[nodiscard]] bool arrivalSpace(float yaw, float& spaceYaw);

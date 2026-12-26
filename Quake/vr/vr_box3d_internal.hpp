@@ -55,6 +55,7 @@
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Vocabulary/Pair.hpp"
+#include "Zancle/Vocabulary/Span.hpp"
 #include "Zancle/Vocabulary/UniquePtr.hpp"
 
 #include <box3d/box3d.h>
@@ -1468,9 +1469,9 @@ using hullleaves::HalfSpace;
 // ... a group model's pieces one by one in that order, each with its key and its planes; false: not a group (f never
 // called). partHull: the hull of the piece of that key and those planes -- the world's kept copy (partHulls: read
 // only; a shape made from it copies it), made if it has none; null: the piece makes no hull (under four corners).
-[[nodiscard]] bool forEachMoverPart(const qmodel_t*                                                          model,
-                                    za::FunctionRef<void(za::U64 key, const za::Vector<glm::dvec4>& planes)> f);
-[[nodiscard]] const b3HullData* partHull(za::U64 key, const za::Vector<glm::dvec4>& planes);
+[[nodiscard]] bool forEachMoverPart(const qmodel_t*                                                       model,
+                                    za::FunctionRef<void(za::U64 key, za::Span<const glm::dvec4> planes)> f);
+[[nodiscard]] const b3HullData* partHull(za::U64 key, za::Span<const glm::dvec4> planes);
 // The models' pieces not made yet, made on the pool at once (the map's first sync: AD's ~100 ms of them one by one).
 void                      prebuildMoverHulls(const za::Vector<qmodel_t*>& models);
 [[nodiscard]] b3HullData* fittedHull(const za::Vector<b3Vec3>& points, int budget, float m2u);
