@@ -5735,8 +5735,7 @@ def prefs(s):
 
     # (sysaudit2) The grapple rope's haptics (vr_grapple_haptics, QC VR_Grapple_Haptic's cvar_hget with self the player):
     # each player's own strength, B 0.25, A the default 1 -- it was the server's own for everyone (never sent).
-    # (gripgrab) The force grab's button, the list's later part (vr_prefs_wire.hpp prefCountFirst): B the grip, A the
-    # trigger; B's second, whole list taken after the first, A's first alone with the default for it.
+    # Exercise a late field in the same complete preference snapshot.
     b.cmd("vr_forcegrab_button 1")
     got = {}
     for _ in range(20):
@@ -5752,7 +5751,7 @@ def prefs(s):
         got = prefs_report(s, srv)
         if "vr_forcegrab_button" not in got.get(eb, {"vr_forcegrab_button": 1}):
             break
-    s.check("B's back to the trigger: his first list alone puts it back",
+    s.check("B's back to the trigger after replacing the complete snapshot",
             "vr_forcegrab_button" not in got.get(eb, {"vr_forcegrab_button": 1}), "server: %s" % got)
     b.cmd("vr_grapple_haptics 0.25")
     got = {}
@@ -5773,7 +5772,13 @@ def prefs(s):
     defaults = {"vr_flat_mantle": 1.0, "vr_flat_rope": 1.0, "vr_flat_mantle_reach": 20.0, "vr_reload_ssg_break": 1.0,
                 "vr_flat_1h_dagger": 1.0, "vr_ammo_pouch_mags_max": 6.0,
                 "vr_forcegrab_eligible_haptics": 1.0}
-    b.cmd("; ".join("%s %g" % kv for kv in own.items()))
+    # Both endpoints have different values. Check the game accessor, including
+    # a rate that would be formatted as 1e+06 by the old %g encoder.
+    own.update(vr_reload_ssg_open_flick=1, vr_reload_ssg_pry=0, vr_flat_shove=0,
+               vr_flat_kick=0, vr_cellcord_laser=0, vr_death_view=0)
+    defaults.update(vr_reload_ssg_open_flick=0, vr_reload_ssg_pry=1, vr_flat_shove=1,
+                    vr_flat_kick=1, vr_cellcord_laser=1, vr_death_view=2)
+    b.cmd("; ".join("%s %g" % kv for kv in own.items()) + "; vr_net_rate 1000000")
     got = {}
     for _ in range(20):  # (a definite end: at most 20 reports)
         got = prefs_report(s, srv)
@@ -5783,10 +5788,13 @@ def prefs(s):
     vother = {k: prefs_of(srv, ea, k) for k in own}
     s.check("the flat locomotion and reload hand choices are each player's own (the server's read: B his, A the defaults)",
             vb == own and vother == defaults, "B %s, A %s; the server's B: %s" % (vb, vother, got.get(eb)))
-    since = srv.mark()
-    srv.cmd("vr_mp_prefs_of %d vr_reload_mode" % eb)
-    _, l = srv.wait(r"vr_reload_mode is no per-player preference", 10, since, "vr_reload_mode a rule")
-    s.check("vr_reload_mode is the host's rule (no per-player preference)", bool(l), l)
+    rate = prefs_of(srv, eb, "vr_net_rate")
+    s.check("high network rates survive preference serialization", rate == 1000000, str(rate))
+    for rule in ("vr_reload_mode", "vr_reload_pull_reach", "vr_reload_ssg_open_angle"):
+        since = srv.mark()
+        srv.cmd("vr_mp_prefs_of %d %s" % (eb, rule))
+        _, l = srv.wait(rule + " is no per-player preference", 10, since, rule + " a rule")
+        s.check(rule + " is the host's rule", bool(l), l)
 
     # (sysprefs, part A Damage 10) Damage by the world (vr_hurt, the world the attacker) on B, a client of the dedicated
     # server: QVR_SVC_DAMAGEFROM tells him its blood has no direction (svc_damage's point, the world's bounds' middle,
@@ -6136,6 +6144,8 @@ def teleport_through(s):
     put_at(srv, a, ea, (500, 400, 24), 90)
     for name, at in (("near", (-256, 500, 28)), ("far", (-256, 400, 28))):
         put_at(srv, b, eb, at, 90)
+        if name == "far":
+            b.cmd("vr_portals 0")  # Drawing is optional, traversing a server gate still works.
         b.cmd("+teleport")
         report, last = "", None
         for _ in range(30):
