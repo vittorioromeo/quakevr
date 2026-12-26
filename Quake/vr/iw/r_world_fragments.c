@@ -115,6 +115,8 @@ void R_WorldCulled_f (void)
 	FILE *f;
 	if (Cmd_Argc () < 2)
 	{
+		Con_Printf ("vr_world_culled: the opaque world drew last with \"%s\"; %d calls, pre-pass %d\n",
+			R_WorldSolidProgramName (), bplan.numcalls, (int) bplan.prepass);
 		Con_Printf ("vr_world_culled <file> [frames]\n");
 		return;
 	}
