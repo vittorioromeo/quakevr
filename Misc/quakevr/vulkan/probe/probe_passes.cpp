@@ -107,10 +107,11 @@ struct Rig
         return image(options, depthFormat, depthTarget);
     }
 
-    /// Both cleared; the colour stored, the depth not.
+    /// Both cleared; the colour stored, the depth not. (A pass by dynamic rendering, where there is none: an object that
+    /// nothing uses, see withoutDynamic.)
     [[nodiscard]] PassDesc usual(const Image& colour, const Image& depth, Api api = Api::object) const
     {
-        return {.api         = api,
+        return {.api         = base.has("dynamicRendering") ? api : Api::object,
                 .size        = eye,
                 .viewMask    = bothEyes,
                 .attachments = {{.image = &colour}, {.image = &depth, .store = VK_ATTACHMENT_STORE_OP_DONT_CARE}},
@@ -133,6 +134,19 @@ struct Rig
 private:
     std::map<uint32_t, std::unique_ptr<Scene>> scenes;
 };
+
+/// The variants or kinds without those by dynamic rendering, on a device that has none (a Vulkan 1.1 device).
+template <typename Named>
+[[nodiscard]] std::vector<Named> withoutDynamic(const Base& base, std::vector<Named> list)
+{
+    if (!base.has("dynamicRendering"))
+    {
+        std::erase_if(list, [](const Named& one)
+        { return std::string_view{one.name}.find("dynamic rendering") != std::string_view::npos; });
+    }
+
+    return list;
+}
 
 /// The opaque scene as the whole of a pass.
 void drawPass(VkCommandBuffer cmd,
@@ -326,11 +340,12 @@ void testViews(Rig& rig)
             base.measure(textOf("views, %u triangles an eye, %s fragments",
                                 Scene::opaqueDraws * 2 * squares * squares,
                                 work == 0 ? "cheap" : "dear"),
-                         {{"one pass of two views", together},
-                          {"the same again", together},
-                          {"two passes", apart},
-                          {"one pass of two views, dynamic rendering", togetherDynamic},
-                          {"two passes, dynamic rendering", apartDynamic}});
+                         withoutDynamic<Variant>(base,
+                                                 {{"one pass of two views", together},
+                                                  {"the same again", together},
+                                                  {"two passes", apart},
+                                                  {"one pass of two views, dynamic rendering", togetherDynamic},
+                                                  {"two passes, dynamic rendering", apartDynamic}}));
 
             if (squares == 4 && work != 0)
             {
@@ -342,10 +357,14 @@ void testViews(Rig& rig)
 
                 base.run(apart);
                 checkSame("views: two passes give the same picture", wanted, picturesOf(base, colour));
-                base.run(togetherDynamic);
-                checkSame("views: dynamic rendering gives the same picture", wanted, picturesOf(base, colour));
-                base.run(apartDynamic);
-                checkSame("views: two dynamic passes give the same picture", wanted, picturesOf(base, colour));
+
+                if (base.has("dynamicRendering"))
+                {
+                    base.run(togetherDynamic);
+                    checkSame("views: dynamic rendering gives the same picture", wanted, picturesOf(base, colour));
+                    base.run(apartDynamic);
+                    checkSame("views: two dynamic passes give the same picture", wanted, picturesOf(base, colour));
+                }
 
                 // The eyes the wrong way round; a draw left out.
                 base.run([&](VkCommandBuffer cmd)
@@ -657,7 +676,9 @@ void testBreaks(Rig& rig)
         };
     };
 
-    const std::vector<Variant> variants{{"one pass", unbroken},
+    const std::vector<Variant> variants = withoutDynamic<Variant>(
+        base,
+        {{"one pass", unbroken},
                                         {"the same again", unbroken},
                                         {"two subpasses", inSteps(twoSteps, stepped)},
                                         {"two subpasses, dependency not by region", inSteps(twoCareless, careful)},
@@ -666,7 +687,7 @@ void testBreaks(Rig& rig)
                                         {"broken once, a dispatch between", dispatch},
                                         {"broken once, the depth copied", copyDepth},
                                         {"broken once, the colour copied", copyColour},
-                                        {"broken three times", brokenThrice}};
+                                        {"broken three times", brokenThrice}});
     base.measure("breaks", variants);
 
     base.run(unbroken);
@@ -1469,6 +1490,8 @@ void testDensity(Rig& rig)
         kinds.push_back({"tight circles, plain images", &tight});
         kinds.push_back({"tight circles, plain images, two passes", &tight, false, Api::object, true});
     }
+
+    kinds = withoutDynamic(base, std::move(kinds));
 
     const Image colour    = rig.colour({.name = "density, colour"});
     const Image depth     = rig.depth({.transient = true, .name = "density, depth"});
@@ -2325,7 +2348,8 @@ void testRate(Rig& rig)
         bool        apart = false;
     };
 
-    const std::array<Kind, 8> kinds{
+    const std::vector<Kind> kinds = withoutDynamic<Kind>(
+        base,
         {{"no rates"},
          {"the same again"},
          {"no rates, two passes", -1, false, Api::object, true},
@@ -2333,7 +2357,7 @@ void testRate(Rig& rig)
          {"rate 2x2 of the pipeline", 1},
          {"circles", 2, true},
          {"circles, dynamic rendering", 2, true, Api::dynamic},
-         {"circles, two passes", 2, true, Api::object, true}}};
+         {"circles, two passes", 2, true, Api::object, true}});
 
     struct Made
     {
@@ -2782,7 +2806,13 @@ void testMsaa(Rig& rig)
     plainPass.describe("msaa, 1 sample");
     add("2 samples, resolved in the tile", 2, Way::tile);
     add("4 samples, resolved in the tile", 4, Way::tile);
-    add("4 samples, in the tile, dynamic rendering", 4, Way::tile, Api::dynamic);
+
+    if (base.has("dynamicRendering"))
+    {
+        add("4 samples, in the tile, dynamic rendering", 4, Way::tile, Api::dynamic);
+    }
+
+    const size_t depthToo = made.size();
     add("4 samples, in the tile, the depth resolved too", 4, Way::tileDepth);
     add("wrong: 2 samples through memory", 2, Way::memory);
     add("wrong: 4 samples through memory", 4, Way::memory);
@@ -2865,7 +2895,12 @@ void testMsaa(Rig& rig)
           differenceOf(two, four).count > 1000,
           "%u texels",
           differenceOf(two, four).count);
-    checkSame("msaa: dynamic rendering, the same picture", four, picture("4 samples, in the tile, dynamic rendering"));
+
+    if (base.has("dynamicRendering"))
+    {
+        checkSame("msaa: dynamic rendering, the same picture", four, picture("4 samples, in the tile, dynamic rendering"));
+    }
+
     checkSame("msaa: with the depth resolved, the same picture",
               four,
               picture("4 samples, in the tile, the depth resolved too"));
@@ -2883,7 +2918,7 @@ void testMsaa(Rig& rig)
     checkInTile(base, "msaa, colour of 2 samples", made[0]->many);
     checkInTile(base, "msaa, colour of 4 samples", made[1]->many);
     checkInTile(base, "msaa, depth of 4 samples", made[1]->depth);
-    checkInTile(base, "msaa, depth of 4 samples, resolved", made[3]->depth);
+    checkInTile(base, "msaa, depth of 4 samples, resolved", made[depthToo]->depth);
 }
 
 
@@ -3162,6 +3197,8 @@ void testRecord(Rig& rig)
         dynamicPass.begin(into);
         dynamicPass.end(into);
     }}};
+
+    kinds = withoutDynamic(base, std::move(kinds));
 
     if (withPushed != VK_NULL_HANDLE)
     {

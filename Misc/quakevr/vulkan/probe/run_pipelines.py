@@ -5,6 +5,7 @@
   python run_pipelines.py --on quest --set quest3 --cache cold,warm           into a cache file, then again from that file
   python run_pipelines.py --on windows --set pc --threads 1,4,8 --validation  other thread counts; under the layer (no times)
   python run_pipelines.py --on windows --set pc --salt 7,7                    twice the same bytes: the driver's own cache
+  python run_pipelines.py --on quest --serial 2G0Y... --set quest3 --device11 which headset; as a Vulkan 1.1 device
 
 A run that doesn't come to the set's end is followed by another from the program where it stopped; after a crash or a
 hang from the program behind the one that was being made, which is listed as crashed. Several threads: whichever of
@@ -39,8 +40,8 @@ class Quest(run_probe.Quest):
 
 def run_once(platform, program, arguments, extra):
     """One run of the program: its lines, its exit code."""
-    folder = OUT / "results" / "pipelines" / f"{platform.name}_{datetime.datetime.now():%Y%m%d_%H%M%S}_{arguments.serial}"
-    arguments.serial += 1
+    folder = OUT / "results" / "pipelines" / f"{platform.name}_{datetime.datetime.now():%Y%m%d_%H%M%S}_{arguments.counter}"
+    arguments.counter += 1
     folder.mkdir(parents=True)
     before = run_probe.host_line("before", platform.state())
     code = platform.run(program, folder, extra)
@@ -63,7 +64,7 @@ def whole_set(platform, program, arguments, which, threads, cache, salt):
     """All programs of a set, in as many runs as it takes."""
     made, crashed, said = {}, [], []
     todo, total, wall, modules, start = [(0, 0)], None, 0.0, 0.0, time.time()
-    caches = f"cache_{which}_{arguments.stamp}_{arguments.serial}"
+    caches = f"cache_{which}_{arguments.stamp}_{arguments.counter}"
     writes = 0
     if cache == "warm":  # (the bytes that the cache was made from: a cache knows a module by its bytes)
         file, salt = arguments.cache_file[platform.name, which]
@@ -158,12 +159,15 @@ def main():
     parser.add_argument("--cache", default="none", help="none, cold (writes a cache file), warm (reads what cold wrote): comma separated, in this order")
     parser.add_argument("--salt", default="", help="comma separated: a pass each (default: one, with bytes that no driver has seen)")
     parser.add_argument("--validation", action="store_true", help="Windows under the layer")
+    parser.add_argument("--validate-all", action="store_true", help="the layer on the headset and on Linux too")
+    parser.add_argument("--device11", action="store_true", help="instance and device asked for as Vulkan 1.1")
+    parser.add_argument("--serial", help="which headset (adb devices); default: ANDROID_SERIAL, else the only one connected")
     parser.add_argument("--wait", type=int, default=20)
     parser.add_argument("extra", nargs="*", help="after --: the probe's own")
     arguments = parser.parse_args()
     arguments.timeout, arguments.gpu_assisted, arguments.no_shader_accesses, arguments.holder = 110, False, False, "vkprobe-pipelines"
-    arguments.validate_all = False
-    arguments.serial, arguments.cache_file, arguments.stamp = 0, {}, datetime.datetime.now().strftime("%H%M%S")
+    arguments.extra += ["--device11"] if arguments.device11 else []
+    arguments.counter, arguments.cache_file, arguments.stamp = 0, {}, datetime.datetime.now().strftime("%H%M%S")
     (OUT / "results" / "pipelines_sets").mkdir(parents=True, exist_ok=True)
     kinds = {kind.name: kind for kind in (run_probe.Windows, Quest, run_probe.Linux)}
     good = True

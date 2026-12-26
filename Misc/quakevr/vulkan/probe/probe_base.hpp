@@ -25,7 +25,7 @@
 //                 base.beginRendering(cmd, {64, 64}, {{.view = image.view}});
 //                 vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, shade);
 //                 vkCmdDraw(cmd, 3, 1, 0, 0);
-//                 vkCmdEndRendering(cmd);
+//                 base.endRendering(cmd);
 //             });
 //
 //             const Pixels pixels = base.readImage(image, use::colour);
@@ -56,7 +56,9 @@
 //     --device=1 / =4090     by index or by a part of its name (default: the first discrete one, else the first)
 //     --without=a,b          leaves features or extensions out, by Vulkan's own name (multiDrawIndirect,
 //                            VK_EXT_fragment_density_map); --without=all: Vulkan 1.3's mandatory ones alone
+//     --lacking=a,b          takes the device for one that doesn't offer these extensions: does a probe skip as it should?
 //     --with=a,b             switches on what is off by default (robustBufferAccess, nullDescriptor, ...) or was left out
+//     --device11             instance and device asked for as Vulkan 1.1, as a Quest Pro has it (below)
 //     --only=a,b             only these sections
 //     --repeats=40           measured rounds of measure()
 //     --alone --in-flight=2  measure(): each variant in a submission of its own; how many submissions are queued at once
@@ -64,6 +66,15 @@
 //     --shaders=DIR --out=DIR --json=FILE    where the .spv files are, where pictures go, a copy of the result lines
 //     --verbose              the validation layer's informative messages too
 // A probe's own: base.option("size", 1024), base.textOption("mode", "a"), base.flag("slow"). An unknown one fails the run.
+//
+// A VULKAN 1.1 DEVICE (DESIGN.md section 8; base.device11). The Adreno 650 of the Quest Pro and the Quest 2 has no more:
+// there the base chooses it by itself, elsewhere --device11 does, so that the same path runs on a device that is at hand.
+// What Vulkan 1.2 and 1.3 have made core then comes from 13 extensions by name (required) and some more (used when there),
+// each feature from its extension's own structure; a function newer than 1.1 is looked up as its name + KHR, + EXT, and
+// only then as it is ("plain_functions" of the device line names those). Whatever the Adreno 650 lacks counts as lacking on
+// every device ("hidden"): no dynamic rendering, so beginRendering opens a render pass object of the same meaning, and
+// makeGraphics makes its pipelines for one. A probe that makes pipelines itself takes renderPassFor(). has() answers under
+// the same names as ever.
 //
 // THE RESULTS are JSON, one object a line, on standard output (text for people goes to standard error). Every line has
 // "kind" and "probe":
@@ -771,11 +782,22 @@ public:
     [[nodiscard]] VkPipeline makeGraphics(const GraphicsDesc& desc);
     [[nodiscard]] VkPipeline makeCompute(const ComputeDesc& desc);
 
-    /// vkCmdBeginRendering over all of `size`, with viewport and scissor. End it with vkCmdEndRendering.
+    /// What a pipeline's create info needs in place of VkPipelineRenderingCreateInfo on a 1.1 device: a render pass that
+    /// beginRendering's with such targets is compatible with. `rate`: with a shading rate image, of the largest texel.
+    [[nodiscard]] VkRenderPass renderPassFor(const std::vector<VkFormat>& colours,
+                                             VkFormat                     depth,
+                                             VkFormat                     stencil,
+                                             uint32_t                     samples  = 1,
+                                             uint32_t                     viewMask = 0,
+                                             bool                         rate     = false) const;
+
+    /// vkCmdBeginRendering over all of `size`, with viewport and scissor (a 1.1 device: a render pass object of the same
+    /// meaning, for views that the base made). End it with endRendering.
     void beginRendering(VkCommandBuffer            cmd,
                         VkExtent2D                 size,
                         const std::vector<Target>& colours,
                         const RenderingDesc&       more = {}) const;
+    void endRendering(VkCommandBuffer cmd) const;
     /// `flipped`: a negative height, y up.
     static void setViewport(VkCommandBuffer cmd, VkExtent2D size, bool flipped = false);
 
@@ -816,6 +838,7 @@ public:
     Features              supported;  // offered
     std::set<std::string> extensions; // the device's switched-on ones
 
+    bool device11      = false; // asked for as Vulkan 1.1: --device11, or the device has no more
     bool validated     = false; // the validation layer is in the call chain
     bool debugMessages = false; // VK_EXT_debug_utils is there
 
@@ -826,6 +849,7 @@ private:
     struct Block;
     struct Commands;
     struct Canary;
+    struct PassKey;
 
     void parse(int argc, char** argv);
     void makeInstance();
@@ -835,6 +859,14 @@ private:
     void describe();
     void destroyAll();
     void sayDeviceLost();
+    template <typename Function>
+    [[nodiscard]] Function load(const char* name, bool ofDevice);
+
+    [[nodiscard]] VkRenderPass renderPass(const PassKey& key) const;
+    void                       beginPass(VkCommandBuffer            cmd,
+                                         VkExtent2D                 size,
+                                         const std::vector<Target>& colours,
+                                         const RenderingDesc&       more) const;
 
     [[nodiscard]] uint32_t memoryType(uint32_t allowed, VkMemoryPropertyFlags must, VkMemoryPropertyFlags wish) const;
     Memory allocateFrom(const VkMemoryRequirements& needs, uint32_t type, bool linear, bool alone, VkImage dedicated);
@@ -848,6 +880,9 @@ private:
     std::set<std::string>              enabled;  // features and extensions
     std::vector<std::string>           lacking;
     std::vector<std::string>           leftOut;
+    std::vector<std::string>           hidden; // offered, and not looked at because a 1.1 device hasn't got it
+    std::vector<std::string>           plain;  // functions newer than 1.1 that a 1.1 device has only without a suffix
+    bool                               toolQuery = false;
 
     VkDebugUtilsMessengerEXT messenger = VK_NULL_HANDLE;
 
@@ -862,6 +897,22 @@ private:
         std::vector<VkImageView> views;
     };
     std::map<VkImage, ImageRecord>                        images;
+    /// What a render pass needs to know of a view.
+    struct ViewRecord
+    {
+        VkImage  image   = VK_NULL_HANDLE;
+        VkFormat format  = VK_FORMAT_UNDEFINED;
+        uint32_t samples = 1;
+    };
+    std::map<VkImageView, ViewRecord>                     views;
+    struct FramebufferRecord
+    {
+        VkFramebuffer            framebuffer = VK_NULL_HANDLE;
+        std::vector<VkImageView> views;
+    };
+    // Of a 1.1 device's beginRendering, made when they are first needed.
+    mutable std::map<std::vector<uint32_t>, VkRenderPass>      passes;
+    mutable std::map<std::vector<uint64_t>, FramebufferRecord> framebuffers;
     std::map<VkBuffer, Memory>                            buffers;
     std::map<std::string, VkShaderModule>                 shaders;
     std::map<VkDescriptorSetLayout, std::vector<Binding>> setLayouts;

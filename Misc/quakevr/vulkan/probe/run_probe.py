@@ -7,17 +7,21 @@
   python run_probe.py hello --on quest,linux --validate-all   the layer there too: for right or wrong, not for times
   python run_probe.py hello --gpu-assisted                the layer's GPU-assisted checks too (slow; bindless indices)
   python run_probe.py hello --repeat 3                    three runs of the program, to see the spread between runs
+  python run_probe.py hello --device11                    instance and device asked for as Vulkan 1.1 (probe_base.hpp)
+  python run_probe.py hello --on quest --serial 2G0Y...   which headset, by adb's serial number
   python run_probe.py hello -- --only=times --repeats=200 what follows -- goes to the probe
 
 Prints the checks that failed, the values, the times and the layer's messages (--json: every result line as it came).
-Everything of a run is in scratch/probe/results/<probe>/<platform>_<date>_<time>/: results.jsonl (the probe's lines,
+Everything of a run is in scratch/probe/results/<probe>/<platform>_<date>_<time>/ (with --device11 <platform>11_...;
+compare_runs.py compares two of them): results.jsonl (the probe's lines,
 between two lines of kind "host" with the machine's state before and after), notes.txt (standard error), pictures.
 Exit code: 0 when every run ended with "ok": true or was skipped because the device lacks a feature; 1 otherwise. A run
 without an "end" line broke off: that is a failure whatever else it printed.
 
   windows  the layer comes from the SDK's folder by environment variables of the run alone; layers of other programs
            (overlays, recorders) are switched off, with or without validation
-  quest    takes the headset's lock (qvr-kit/scratch/quest_lock.sh; --wait: how long to wait while another worker has it),
+  quest    the headset that --serial names, else the environment's ANDROID_SERIAL, else the only one that is connected: of two
+           none is ever taken by chance. Takes the headset's lock (qvr-kit/scratch/quest_lock.sh; --wait: how long to wait while another worker has it),
            pushes the program to /data/local/tmp/qvrprobe/<probe>, runs it there with adb shell, pulls the results, gives
            the lock back. No app is installed, started or stopped, no setting changed. The GPU's clock moves by itself and
            depends on whether the headset is awake: both are in the "host" lines, the clock during a measurement in "clock".
@@ -41,7 +45,6 @@ import build_probe
 from build_probe import OUT, SDK, WSL, wsl_path
 
 ADB = os.environ.get("QVR_ADB", "F:/QuakeVRDev/android-sdk/platform-tools/adb.exe")
-QUEST = os.environ.get("QVR_QUEST_SERIAL", "2G0YC1ZF7L01NQ")
 QUEST_LOCK = os.environ.get("QVR_QUEST_LOCK", "C:/OHWorkspace/qvr-kit/scratch/quest_lock.sh")
 QUEST_FOLDER = "/data/local/tmp/qvrprobe"
 QUEST_LAYER = Path(os.environ.get("QVR_ANDROID_LAYER", "F:/QuakeVRDev/vulkan-validation-android/1.4.370.0/"
@@ -59,8 +62,29 @@ def call(command, timeout=60, **more):
     return done.returncode, (done.stdout + done.stderr).strip()
 
 
+class Headset:
+    """The one that this run is for, by its serial number; none until choose()."""
+    serial = None
+
+    @classmethod
+    def choose(cls, named=None):
+        code, text = call([ADB, "devices"])
+        there = re.findall(r"^(\S+)\t(\S+)$", text, re.M)
+        wanted = named or os.environ.get("ANDROID_SERIAL")
+        if not wanted and len(there) == 1:
+            wanted = there[0][0]
+        if not wanted:
+            raise RuntimeError(f"{len(there)} devices on adb ({', '.join(serial for serial, _ in there) or 'none'}): name one with --serial")
+        if (wanted, "device") not in there:
+            raise RuntimeError(f"{wanted} isn't on adb: {', '.join(f'{serial} is {state}' for serial, state in there) or 'nothing is'}")
+        cls.serial = wanted
+        return wanted
+
+
 def adb(*arguments, timeout=60):
-    return call([ADB, "-s", QUEST, *arguments], timeout)
+    if Headset.serial is None:
+        raise RuntimeError("no headset chosen: Headset.choose() comes first")
+    return call([ADB, "-s", Headset.serial, *arguments], timeout)
 
 
 def host_line(when, facts):
@@ -137,9 +161,11 @@ class Quest(Windows):
     name = "quest"
 
     def lock(self, *words):
-        return call(["C:/Program Files/Git/bin/bash.exe", QUEST_LOCK, *words], 90)
+        # (the script's adb takes the headset from the environment)
+        return call(["C:/Program Files/Git/bin/bash.exe", QUEST_LOCK, *words], 90, env={**os.environ, "ANDROID_SERIAL": Headset.serial})
 
     def __enter__(self):
+        Headset.choose(self.arguments.serial)
         until = time.time() + self.arguments.wait * 60
         while True:
             code, text = self.lock("acquire", self.arguments.holder, "10")
@@ -164,7 +190,7 @@ class Quest(Windows):
         if code != 0 or len(lines) < 6:
             return {"state": text}
         front = re.search(r"u\d+ ([^/ ]+)/", lines[-1])
-        return {"power": lines[0].split("=")[-1], "gpu_mhz": lines[1], "gpu_busy": lines[2], "gpu_temp": lines[3],
+        return {"serial": Headset.serial, "power": lines[0].split("=")[-1], "gpu_mhz": lines[1], "gpu_busy": lines[2], "gpu_temp": lines[3],
                 "battery": lines[4], "thermal": lines[5], "front": front.group(1) if front else lines[-1]}
 
     def run(self, program, folder, extra):
@@ -219,7 +245,9 @@ def show(lines):
         kind = line["kind"]
         if kind == "device" and "driver" in line:
             driver = " ".join(line["driver"].split())[:70]  # (Adreno's is a paragraph)
-            print(f"  {line['device']}, Vulkan {line['api']}, {driver}, validation {'on' if line['validated'] else 'off'}")
+            print(f"  {line['device']}, Vulkan {line['api']}{', asked for as 1.1' if line.get('device11') else ''}, {driver}, validation {'on' if line['validated'] else 'off'}")
+            if line.get("plain_functions"):
+                print(f"  newer functions that are there only without a suffix: {', '.join(line['plain_functions'])}")
         elif kind == "check":
             checks += 1
             if not line["ok"]:
@@ -252,7 +280,8 @@ def show(lines):
 
 
 def one_run(platform, program, arguments):
-    folder = OUT / "results" / arguments.probe / f"{platform.name}_{datetime.datetime.now():%Y%m%d_%H%M%S}"
+    kind = platform.name + ("11" if "--device11" in arguments.extra else "")
+    folder = OUT / "results" / arguments.probe / f"{kind}_{datetime.datetime.now():%Y%m%d_%H%M%S}"
     number_ = 1
     while folder.exists():
         number_ += 1
@@ -293,6 +322,8 @@ def main():
     parser.add_argument("--gpu-assisted", action="store_true", help="the layer's GPU-assisted checks too")
     parser.add_argument("--no-shader-accesses", action="store_true",
                         help="synchronisation validation as the layer has it by default, blind to what shaders read and write")
+    parser.add_argument("--device11", action="store_true", help="instance and device asked for as Vulkan 1.1: the Quest Pro's path")
+    parser.add_argument("--serial", help="which headset (adb devices); default: ANDROID_SERIAL, else the only one connected")
     parser.add_argument("--repeat", type=int, default=1, help="runs of the program on each platform")
     parser.add_argument("--timeout", type=int, default=120, help="seconds a run may take (default: 120)")
     parser.add_argument("--wait", type=int, default=20, help="minutes to wait for the headset (default: 20)")
@@ -302,6 +333,7 @@ def main():
     parser.add_argument("extra", nargs="*", help="after --: the probe's own arguments")
     arguments = parser.parse_args()
     arguments.holder = arguments.holder or f"vkprobe-{arguments.probe}"
+    arguments.extra += ["--device11"] if arguments.device11 and "--device11" not in arguments.extra else []
     kinds = {kind.name: kind for kind in (Windows, Quest, Linux)}
     good = True
 

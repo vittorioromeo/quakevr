@@ -133,7 +133,7 @@ public:
     {
         if (desc.api == Api::dynamic)
         {
-            vkCmdEndRendering(cmd);
+            base.endRendering(cmd);
             return;
         }
 
