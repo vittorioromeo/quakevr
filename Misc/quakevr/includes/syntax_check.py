@@ -145,7 +145,8 @@ def main():
     def compile_alone(item):
         f, e = item
         argv = [x for x in e["arguments"] if x != "/c"]
-        argv[-1:-1] = ["/Zs"] + ["/D" + d for d in a.define]
+        # (qvk_programs.h is generated: the compdb preset is only configured, the release build has made it)
+        argv[-1:-1] = ["/Zs", "/I" + os.path.join(TREE, "build", "win-release", "qvr_shaders")] + ["/D" + d for d in a.define]
         r = subprocess.run(argv, cwd=e["directory"], capture_output=True, text=True, errors="replace", check=False)
         return f, r.returncode, r.stdout + r.stderr
 
