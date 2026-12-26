@@ -3,6 +3,7 @@
 // eye's transform is gfx::'s own work. vr_gfx_eyes_test time: what 1000 small draws cost the CPU.
 // The pictures stay for vr_dump: "vr_gfx_eyes_test both" (two layers), "... left", "... right".
 
+#include "vr_platform.h"
 #include "vr_gfx_selftest.hpp"
 
 #include "cmd.h"
@@ -729,11 +730,12 @@ void changedWhileRead(testkit::Tally& t)
     qvk_buffer_destroy(&b.buffer);
 }
 
-// 1000 draws of a small quad each, three states in turn: the CPU's time to record them, the middle one of 15 rounds.
+// 1000 draws of a small quad each, three states in turn: the CPU's time to record them, the middle one of 1500 rounds,
+// and what a round takes of all the process's threads, the driver's too, the pass and the frame's end with it.
 void timeDraws()
 {
     makeScene();
-    constexpr int      draws = 1000, rounds = 15;
+    constexpr int      draws = 1000, rounds = 1500;
     za::Vector<double> took;
     za::Vector<Vertex> one;
     quad(one, {0.f, -5.f, -5.f}, {0.f, 10.f, 0.f}, {0.f, 0.f, 10.f}, {0.9f, 0.65f, 0.3f, 0.7f});
@@ -741,6 +743,7 @@ void timeDraws()
     {
         r_view_t v = viewOf(eyes == 2 ? 0 : 1, 0, eyes);
         took.clear();
+        const double cpu = plat::processCpuSeconds();
         for (int k = 0; k < rounds; k++)
         {
             qvk_pass pass{};
@@ -770,14 +773,17 @@ void timeDraws()
             R_EndPass(c);
             static_cast<void>(qvk_frame_end()); // (each round a frame of its own: the upload space is one frame's)
         }
+        qvk_wait_idle();
+        const double all = (plat::processCpuSeconds() - cpu) * 1000.0 / rounds;
         za::quickSort(took.begin(), took.end());
-        Con_Printf("%s time: %d small draws, %d eye%s: %.3f ms (the quickest round %.3f)\n",
+        Con_Printf("%s time: %d small draws, %d eye%s: %.3f ms (the quickest round %.3f); all threads, with the frame's end: %.3f ms\n",
                    testName,
                    draws,
                    eyes,
                    eyes > 1 ? "s in one pass" : "",
                    took[rounds / 2],
-                   took[0]);
+                   took[0],
+                   all);
     }
 }
 

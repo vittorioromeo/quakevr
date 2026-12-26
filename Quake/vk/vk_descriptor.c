@@ -290,24 +290,27 @@ void vk_bind_view (qvk_cmd *c, VkPipelineBindPoint point)
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // Set 2.
 
-static void Give (vk_bound *b, uint32_t binding, vk_given g)
+static void Give (vk_bound *b, uint32_t binding, uint64_t object, uint32_t ofs, uint32_t size)
 {
 	const uint32_t bit = 1u << binding;
+	vk_given	  *g = &b->give[binding];
 	b->given |= bit;
-	if (b->has & bit && b->give[binding].object == g.object && b->give[binding].ofs == g.ofs && b->give[binding].size == g.size)
+	if (b->has & bit && g->object == object && g->ofs == ofs && g->size == size)
 		return;
-	b->give[binding] = g;
+	g->object = object;
+	g->ofs = ofs;
+	g->size = size;
 	b->fresh |= bit;
 }
 
 void vk_give_buffer (qvk_cmd *c, uint32_t binding, qvk_range r)
 {
-	Give (&vk_states[c->stream].b, binding, r.size ? (vk_given) {r.buf.id, r.ofs, r.size} : (vk_given) {0, 0, 0});
+	Give (&vk_states[c->stream].b, binding, r.size ? r.buf.id : 0, r.size ? r.ofs : 0, r.size);
 }
 
 void vk_give_image (qvk_cmd *c, uint32_t binding, VkImageView view, VkImageLayout layout)
 {
-	Give (&vk_states[c->stream].b, binding, (vk_given) {(uint64_t) view, (uint32_t) layout, 0});
+	Give (&vk_states[c->stream].b, binding, (uint64_t) view, (uint32_t) layout, 0);
 }
 
 void vk_bind_given (qvk_cmd *c, VkPipelineBindPoint point)
@@ -316,7 +319,7 @@ void vk_bind_given (qvk_cmd *c, VkPipelineBindPoint point)
 	VkWriteDescriptorSet   w[27];
 	VkDescriptorBufferInfo buffers[17];
 	VkDescriptorImageInfo  images[10];
-	uint32_t			   key[1 + 27 * 4], words = 1, n = 0, nb = 0, ni = 0, left, k;
+	uint32_t			   key[1 + 27 * 4], words = 1, n = 0, nb = 0, ni = 0, left;
 	VkDescriptorSet		   set = VK_NULL_HANDLE;
 	bool				   fresh = true;
 	const uint32_t		   given = b->given;
@@ -329,33 +332,31 @@ void vk_bind_given (qvk_cmd *c, VkPipelineBindPoint point)
 	if (vk_on11)
 	{ // the whole of what the program has
 		key[0] = given;
-		for (left = given, k = 0; left; k++, left >>= 1)
-			if (left & 1)
-			{
-				memcpy (&key[words], &b->give[k], 16);
-				words += 4;
-			}
+		for (left = given; left; left &= left - 1)
+		{
+			memcpy (&key[words], &b->give[__builtin_ctz (left)], 16);
+			words += 4;
+		}
 		set = Find (DRAW, key, words, &fresh);
 	}
 	if (fresh)
 	{
-		for (left = vk_on11 ? given : b->fresh, k = 0; left; k++, left >>= 1)
+		for (left = vk_on11 ? given : b->fresh; left; left &= left - 1)
 		{
-			const vk_given g = b->give[k];
-			if (!(left & 1))
-				continue;
+			const uint32_t k = (uint32_t) __builtin_ctz (left);
+			const vk_given *g = &b->give[k];
 			w[n] = (VkWriteDescriptorSet) {.sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET, .dstSet = set, .dstBinding = k, .descriptorCount = 1};
 			if (k < 16 || k == 31)
 			{
 				VkDescriptorBufferInfo *info = &buffers[nb++];
-				info->buffer = vk_buffer ((qvk_range) {{(uint32_t) g.object}, g.ofs, g.size}, &info->offset);
-				info->range = g.size ? g.size : VK_WHOLE_SIZE; // (the empty buffer's)
+				info->buffer = vk_buffer ((qvk_range) {{(uint32_t) g->object}, g->ofs, g->size}, &info->offset);
+				info->range = g->size ? g->size : VK_WHOLE_SIZE; // (the empty buffer's)
 				w[n].descriptorType = k < 16 ? VK_DESCRIPTOR_TYPE_STORAGE_BUFFER : VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER;
 				w[n].pBufferInfo = info;
 			}
 			else
 			{
-				images[ni] = (VkDescriptorImageInfo) {VK_NULL_HANDLE, (VkImageView) g.object, (VkImageLayout) g.ofs};
+				images[ni] = (VkDescriptorImageInfo) {VK_NULL_HANDLE, (VkImageView) g->object, (VkImageLayout) g->ofs};
 				w[n].descriptorType = k < 24 ? VK_DESCRIPTOR_TYPE_STORAGE_IMAGE : VK_DESCRIPTOR_TYPE_INPUT_ATTACHMENT;
 				w[n].pImageInfo = &images[ni++];
 			}

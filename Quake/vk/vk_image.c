@@ -68,9 +68,8 @@ typedef struct {
 	bool				  fresh;	// UNDEFINED: nothing was ever in it
 	bool				  writing;	// in TRANSFER_DST in this round's uploads
 	int					  touched;	// 1 + its place in the list that goes home at the round's end
-	uint64_t			  epoch;	// of `wrote`
-	int					  numwrote;
-	region_t			  wrote[8];
+	uint64_t			  epoch;	// of the next two: what was written in it, in `wrote`
+	int					  numwrote, lastwrote;
 	part_t				 *parts; // [0] the whole image, when it may be sampled
 	int					  numparts;
 } image_t;
@@ -79,6 +78,12 @@ typedef struct {
 	int	  filtermode;
 	float anisotropy, worldbias, canvasbias;
 } settings_t;
+
+typedef struct {
+	region_t where;
+	int		 before; // of the same image
+} wrote_t;
+#define MOST_WROTE 32 // of an image before a barrier: each is held against all of them
 
 VkDescriptorSetLayout vk_table_layout;
 VkDescriptorSet		  vk_table;
@@ -94,6 +99,9 @@ static struct {
 static uint32_t maxplaceof;
 static uint32_t		   *touched;
 static int				numtouched, maxtouched;
+static wrote_t			wrote[1024]; // this epoch's, all images'
+static int				numwrote;
+static uint64_t			wroteepoch;
 static VkFormat			d24s8; // or what stands for it
 
 static qvk_sampler samplerkeys[SAMPLERS];
@@ -723,9 +731,10 @@ static VkImageMemoryBarrier2 GoHome (image_t *img)
 	return Move (img, from, VK_PIPELINE_STAGE_2_ALL_TRANSFER_BIT, from ? VK_ACCESS_2_TRANSFER_WRITE_BIT : 0, img->s.home, img->s.readers, HomeAccess (img));
 }
 
-void vk_images_settle (void)
+void vk_images_settle (VkCommandBuffer cb, const VkMemoryBarrier2 *others)
 {
 	VkImageMemoryBarrier2 list[64];
+	VkDependencyInfo	  d = {.sType = VK_STRUCTURE_TYPE_DEPENDENCY_INFO, .memoryBarrierCount = 1, .pMemoryBarriers = others, .pImageMemoryBarriers = list};
 	uint32_t			  count = 0;
 	int					  i;
 	for (i = 0; i < numtouched; i++)
@@ -733,11 +742,12 @@ void vk_images_settle (void)
 		list[count++] = GoHome ((image_t *) vk_slot_of (&images, touched[i]));
 		if (count == countof (list))
 		{
-			Barriers (vk_uploads (), list, count);
+			Barriers (cb, list, count);
 			count = 0;
 		}
 	}
-	Barriers (vk_uploads (), list, count);
+	d.imageMemoryBarrierCount = count;
+	vkCmdPipelineBarrier2 (cb, &d);
 	numtouched = 0;
 }
 
@@ -748,16 +758,15 @@ static bool Apart (const region_t *a, const region_t *b)
 }
 
 // Before a copy or a clear goes there: in TRANSFER_DST, after its readers of earlier frames and after what this round wrote to the same texels.
-static VkCommandBuffer BeforeWrite (image_t *img, uint32_t id, region_t where)
+static void BeforeWrite (image_t *img, uint32_t id, region_t where)
 {
-	const VkCommandBuffer cb = vk_uploads ();
-	int					  i;
+	int i;
 	if (!img->writing)
 	{
 		const VkImageMemoryBarrier2 b =
 			Move (img, img->fresh ? VK_IMAGE_LAYOUT_UNDEFINED : img->s.home, img->fresh ? VK_PIPELINE_STAGE_2_NONE : img->s.readers, 0,
 				  VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, VK_PIPELINE_STAGE_2_ALL_TRANSFER_BIT, VK_ACCESS_2_TRANSFER_WRITE_BIT);
-		Barriers (cb, &b, 1);
+		vk_uploads_move (&b);
 		Touch (img, id);
 		img->writing = true;
 		img->fresh = false;
@@ -765,17 +774,19 @@ static VkCommandBuffer BeforeWrite (image_t *img, uint32_t id, region_t where)
 	}
 	if (img->epoch != vk_uploads_epoch ())
 		img->numwrote = 0;
-	for (i = 0; i < img->numwrote && Apart (&img->wrote[i], &where); i++)
+	if (wroteepoch != vk_uploads_epoch ())
+		numwrote = 0;
+	for (i = img->numwrote ? img->lastwrote : -1; i >= 0 && Apart (&wrote[i].where, &where); i = wrote[i].before)
 		;
-	if (i < img->numwrote || img->numwrote == (int) countof (img->wrote))
+	if (i >= 0 || img->numwrote == MOST_WROTE || numwrote == (int) countof (wrote))
 	{
 		vk_uploads_again ();
-		img->numwrote = 0;
+		img->numwrote = numwrote = 0;
 	}
-	img->epoch = vk_uploads_epoch ();
-	img->wrote[img->numwrote++] = where;
+	img->epoch = wroteepoch = vk_uploads_epoch ();
+	wrote[numwrote] = (wrote_t) {where, img->numwrote++ ? img->lastwrote : -1};
+	img->lastwrote = numwrote++;
 	img->s.lost = false;
-	return cb;
 }
 
 static bool Writable (const image_t *img, const char *what)
@@ -818,33 +829,32 @@ void qvk_image_write (qvk_image i, int level, int layer, qvk_rect r, const void 
 		byte					*to = (byte *) qvk_ptr (from);
 		const region_t			 where = {level, layer, {r.x, r.y + y, r.w, n}};
 		VkBufferImageCopy2		 part = {.sType = VK_STRUCTURE_TYPE_BUFFER_IMAGE_COPY_2};
-		VkCopyBufferToImageInfo2 info = {.sType = VK_STRUCTURE_TYPE_COPY_BUFFER_TO_IMAGE_INFO_2};
+		VkBuffer				 source;
 		int						 k;
 		if (rowbytes == (int) tight)
 			memcpy (to, (const byte *) rows + (size_t) y * tight, (size_t) n * tight);
 		else
 			for (k = 0; k < n; k++)
 				memcpy (to + (size_t) k * tight, (const byte *) rows + (ptrdiff_t) (y + k) * rowbytes, tight);
-		info.srcBuffer = vk_buffer (from, &part.bufferOffset);
-		info.dstImage = img->s.image;
-		info.dstImageLayout = VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL;
-		info.regionCount = 1;
-		info.pRegions = &part;
+		source = vk_buffer (from, &part.bufferOffset);
 		part.imageSubresource = (VkImageSubresourceLayers) {VK_IMAGE_ASPECT_COLOR_BIT, (uint32_t) level, d->kind == QVK_3D ? 0 : (uint32_t) layer, 1};
 		part.imageOffset = (VkOffset3D) {r.x, r.y + y, d->kind == QVK_3D ? layer : 0};
 		part.imageExtent = (VkExtent3D) {(uint32_t) r.w, (uint32_t) n, 1};
-		vkCmdCopyBufferToImage2 (BeforeWrite (img, i.id, where), &info);
+		BeforeWrite (img, i.id, where);
+		vk_uploads_to_image (img->s.image, source, &part);
 	}
 }
 
 static void Clear (image_t *img, uint32_t id, const float rgba[4], uint32_t stencil)
 {
 	const region_t				  all = {-1, -1, {0, 0, INT_MAX, INT_MAX}};
-	const VkCommandBuffer		  cb = BeforeWrite (img, id, all);
+	VkCommandBuffer				  cb;
 	const VkImageSubresourceRange range = {Aspects (img), 0, VK_REMAINING_MIP_LEVELS, 0, VK_REMAINING_ARRAY_LAYERS};
 	const format_t				 *f = &formats[img->s.desc.format];
 	VkClearColorValue			  c;
 	int							  k;
+	BeforeWrite (img, id, all);
+	cb = vk_uploads ();
 	if (f->depth)
 	{
 		const VkClearDepthStencilValue v = {rgba[0], stencil};
@@ -954,7 +964,7 @@ qvk_image qvk_image_create (const qvk_image_desc *want)
 		return out;
 	img->fresh = true;
 	Touch (img, out.id);
-	vk_uploads (); // (the round isn't empty: it takes the image home)
+	vk_uploads_epoch (); // (the round isn't empty: it takes the image home)
 	img->s.whole = PartPlace (img, Part (img, NULL, false), out);
 	if (VK_DEVELOPER)
 		Clear (img, out.id, loud, 0xCD);

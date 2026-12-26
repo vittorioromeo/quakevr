@@ -77,7 +77,7 @@ void  vk_slots_close (vk_slots *s);
 // ---- vk_image.c
 void	 vk_images_open (void); // table, samplers, dummies
 void	 vk_images_close (void);
-void	 vk_images_settle (void); // all that was written or made this round goes home: the uploads' last commands
+void	 vk_images_settle (VkCommandBuffer cb, const VkMemoryBarrier2 *others); // all that was written or made this round goes home: the uploads' last command, with this one in it
 void	 vk_images_frame (void);  // a frame opens: the settings' samplers
 uint32_t vk_images_live (void);
 qvk_tex	 vk_dummy (qvk_kind kind, int number /* VK_NUMBER_* */, bool ms, bool shadow); // what a block's empty field reads: (0,0,0,1), a shadow map's is all lit
@@ -119,7 +119,12 @@ uint64_t vk_submitted (void); // the last value that a submit signals
 void	 vk_wait_for (uint64_t value);
 void	 vk_stream_begin (qvk_cmd *c); // its command buffer, if it has none. First in whatever records into a qvk_cmd: a qvk_read or qvk_submit since the caller got it has taken c->cb
 void	 vk_trim (void);			  // tests, a map's end (outside passes): waits, frees all that was destroyed, and gives back every chunk and block that nobody uses
-uint64_t vk_uploads_epoch (void);	  // copies of one epoch have no barrier between them
+uint64_t vk_uploads_epoch (void);	  // copies of one epoch have no barrier between them, and no order: begins the round, if none is open
+// Copies are gathered: one command for all that go from one staging buffer into one image or buffer, one barrier for all that they
+// wait for. vk_uploads () records what was gathered, so whoever records there himself comes after it.
+void	 vk_uploads_move (const VkImageMemoryBarrier2 *b); // before this epoch's copies
+void	 vk_uploads_to_image (VkImage to, VkBuffer from, const VkBufferImageCopy2 *part);
+void	 vk_uploads_to_buffer (VkBuffer to, VkBuffer from, const VkBufferCopy2 *part);
 void	 vk_uploads_again (void);	  // a barrier between the copies before and those after: a new epoch
 void	 vk_run_now (void (*record) (VkCommandBuffer cb, void *ctx), void *ctx); // the recorder: a command buffer of its own, before what the streams have recorded; waits for it
 void	 vk_uploads_older (void);	  // once a round: what is written next may still be read by frames that run

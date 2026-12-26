@@ -1,7 +1,7 @@
 // Quake/vk/vk_selftest_speed.c -- `-vkselftest speed`: what each kind of the core's small calls costs the CPU, alone. For each kind two
 // figures: the calls themselves on the calling thread, and all of it, the frame's end and the driver's own threads with it.
 // Beside them a yardstick, a loop of plain work: the same call costs the same share of it whatever the PC does meanwhile.
-// Misc/quakevr/vulkan/core_speed.py runs this and compares with what is kept. `-speedonly <kind>`: that one, 2000 rounds, for a profiler.
+// Misc/quakevr/vulkan/core_speed.py runs this and compares with what is kept. `-speedonly <kind>`: that one for 5 s first, for a profiler.
 #if defined(_WIN32)
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
@@ -246,13 +246,16 @@ void vk_selftest_speed (void)
 		buffers[k] = qvk_buffer_create ("speed buffer", WRITES / BUFFERS * BYTES * 2, NULL);
 	big = qvk_buffer_create ("speed big buffer", 4 << 20, NULL);
 
-	if (p && p + 1 < com_argc)
-		for (k = 0; k < (int) countof (kinds); k++)
-			for (round = 0; round < 2000 && !strcmp (kinds[k].name, com_argv[p + 1]); round++)
+	for (k = 0; p && p + 1 < com_argc && k < (int) countof (kinds); k++)
+		if (!strcmp (kinds[k].name, com_argv[p + 1]))
+		{
+			const double end = Sys_DoubleTime () + 5;
+			for (round = 0; Sys_DoubleTime () < end; round++)
 			{
 				kinds[k].run (k, round % 40);
 				qvk_frame_end ();
 			}
+		}
 
 	for (round = -4; round < ROUNDS; round++) // (the first ones make the pipelines, the staging memory, the ring's chunks)
 	{

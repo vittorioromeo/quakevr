@@ -40,7 +40,25 @@ static qvk_cmd	   streams[QVK_STREAMS];
 
 static VkCommandBuffer uploads;
 static uint64_t		   epoch = 1;
-static bool			   olderwaited;
+static bool			   roundopen, olderwaited, olderasked; // roundopen: something is in it or gathered for it
+
+typedef struct {
+	VkImage			   to;
+	VkBuffer		   from;
+	uint32_t		   count;
+	VkBufferImageCopy2 parts[32];
+} toimage_t;
+
+typedef struct {
+	VkBuffer	  to, from;
+	uint32_t	  count;
+	VkBufferCopy2 parts[64];
+} tobuffer_t;
+
+static toimage_t			 toimages[16];
+static tobuffer_t			 tobuffers[8];
+static VkImageMemoryBarrier2 moves[64];
+static uint32_t				 numtoimages, numtobuffers, nummoves;
 
 static staging_t *staging;
 static int		  numstaging, stagingnow = -1;
@@ -150,18 +168,113 @@ void vk_defer (void (*fn) (uint64_t a, uint64_t b), uint64_t a, uint64_t b)
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // The uploads stream.
 
+// What was gathered: what it waits for, then the copies. They touch each other nowhere, so their order is nobody's matter.
+static void Gathered (void)
+{
+	const VkMemoryBarrier2 older = {.sType = VK_STRUCTURE_TYPE_MEMORY_BARRIER_2,
+									.srcStageMask = VK_PIPELINE_STAGE_2_ALL_GRAPHICS_BIT | VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT | VK_PIPELINE_STAGE_2_ALL_TRANSFER_BIT,
+									.dstStageMask = VK_PIPELINE_STAGE_2_ALL_TRANSFER_BIT};
+	const VkDependencyInfo d = {.sType = VK_STRUCTURE_TYPE_DEPENDENCY_INFO,
+								.memoryBarrierCount = olderasked,
+								.pMemoryBarriers = &older,
+								.imageMemoryBarrierCount = nummoves,
+								.pImageMemoryBarriers = moves};
+	uint32_t			   k;
+	if (olderasked || nummoves)
+		vkCmdPipelineBarrier2 (uploads, &d);
+	for (k = 0; k < numtoimages; k++)
+	{
+		const VkCopyBufferToImageInfo2 info = {.sType = VK_STRUCTURE_TYPE_COPY_BUFFER_TO_IMAGE_INFO_2,
+											   .srcBuffer = toimages[k].from,
+											   .dstImage = toimages[k].to,
+											   .dstImageLayout = VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
+											   .regionCount = toimages[k].count,
+											   .pRegions = toimages[k].parts};
+		vkCmdCopyBufferToImage2 (uploads, &info);
+	}
+	for (k = 0; k < numtobuffers; k++)
+	{
+		const VkCopyBufferInfo2 info = {.sType = VK_STRUCTURE_TYPE_COPY_BUFFER_INFO_2,
+										.srcBuffer = tobuffers[k].from,
+										.dstBuffer = tobuffers[k].to,
+										.regionCount = tobuffers[k].count,
+										.pRegions = tobuffers[k].parts};
+		vkCmdCopyBuffer2 (uploads, &info);
+	}
+	numtoimages = numtobuffers = nummoves = 0;
+	olderasked = false;
+}
+
+uint64_t vk_uploads_epoch (void)
+{
+	if (!roundopen)
+	{
+		roundopen = true;
+		olderwaited = false;
+		epoch++;
+	}
+	return epoch;
+}
+
 VkCommandBuffer vk_uploads (void)
 {
+	vk_uploads_epoch ();
 	if (!uploads)
-	{
 		uploads = BeginCommands ("uploads");
-		epoch++;
-		olderwaited = false;
-	}
+	Gathered ();
 	return uploads;
 }
 
-uint64_t vk_uploads_epoch (void) { return epoch; }
+void vk_uploads_move (const VkImageMemoryBarrier2 *b)
+{
+	if (nummoves == countof (moves))
+		vk_uploads ();
+	moves[nummoves++] = *b;
+}
+
+void vk_uploads_to_image (VkImage to, VkBuffer from, const VkBufferImageCopy2 *part)
+{
+	uint32_t   k = numtoimages;
+	toimage_t *t;
+	while (k && (toimages[k - 1].to != to || toimages[k - 1].from != from))
+		k--;
+	if (k ? toimages[k - 1].count == countof (toimages[0].parts) : numtoimages == countof (toimages))
+	{
+		vk_uploads ();
+		k = 0;
+	}
+	if (!k)
+	{
+		k = ++numtoimages;
+		toimages[k - 1].to = to;
+		toimages[k - 1].from = from;
+		toimages[k - 1].count = 0;
+	}
+	t = &toimages[k - 1];
+	t->parts[t->count++] = *part;
+}
+
+void vk_uploads_to_buffer (VkBuffer to, VkBuffer from, const VkBufferCopy2 *part)
+{
+	uint32_t	k = numtobuffers;
+	tobuffer_t *t;
+	while (k && (tobuffers[k - 1].to != to || tobuffers[k - 1].from != from))
+		k--;
+	if (k ? tobuffers[k - 1].count == countof (tobuffers[0].parts) : numtobuffers == countof (tobuffers))
+	{
+		vk_uploads ();
+		k = 0;
+	}
+	if (!k)
+	{
+		k = ++numtobuffers;
+		tobuffers[k - 1].to = to;
+		tobuffers[k - 1].from = from;
+		tobuffers[k - 1].count = 0;
+	}
+	t = &tobuffers[k - 1];
+	t->parts[t->count++] = *part;
+}
 
 void vk_uploads_again (void)
 {
@@ -172,23 +285,26 @@ void vk_uploads_again (void)
 
 void vk_uploads_older (void)
 {
-	const VkCommandBuffer cb = vk_uploads ();
-	if (olderwaited)
-		return;
+	vk_uploads_epoch ();
+	olderasked |= !olderwaited; // (with what is gathered next)
 	olderwaited = true;
-	Barrier (cb, VK_PIPELINE_STAGE_2_ALL_GRAPHICS_BIT | VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT | VK_PIPELINE_STAGE_2_ALL_TRANSFER_BIT, 0, VK_PIPELINE_STAGE_2_ALL_TRANSFER_BIT, 0);
 }
 
 static VkCommandBuffer EndUploads (void)
 {
-	const VkCommandBuffer cb = uploads;
-	if (!cb)
+	const VkMemoryBarrier2 after = {.sType = VK_STRUCTURE_TYPE_MEMORY_BARRIER_2,
+									.srcStageMask = VK_PIPELINE_STAGE_2_ALL_TRANSFER_BIT,
+									.srcAccessMask = VK_ACCESS_2_TRANSFER_WRITE_BIT,
+									.dstStageMask = VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT,
+									.dstAccessMask = VK_ACCESS_2_MEMORY_READ_BIT | VK_ACCESS_2_MEMORY_WRITE_BIT};
+	VkCommandBuffer		   cb;
+	if (!roundopen)
 		return VK_NULL_HANDLE;
-	vk_images_settle ();
-	Barrier (cb, VK_PIPELINE_STAGE_2_ALL_TRANSFER_BIT, VK_ACCESS_2_TRANSFER_WRITE_BIT, VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT,
-			 VK_ACCESS_2_MEMORY_READ_BIT | VK_ACCESS_2_MEMORY_WRITE_BIT);
+	cb = vk_uploads ();
+	vk_images_settle (cb, &after);
 	vk_must (vkEndCommandBuffer (cb), "vkEndCommandBuffer");
 	uploads = VK_NULL_HANDLE;
+	roundopen = false;
 	return cb;
 }
 
@@ -695,6 +811,8 @@ void vk_frame_close (void) // the device is idle, images and buffers are gone
 	stagingnow = -1;
 	staged = 0;
 	uploads = VK_NULL_HANDLE;
+	roundopen = olderasked = false;
+	numtoimages = numtobuffers = nummoves = 0;
 	memset (frames, 0, sizeof (frames));
 	memset (streams, 0, sizeof (streams));
 	memset (&native, 0, sizeof (native));
