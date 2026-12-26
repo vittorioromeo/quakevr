@@ -95,7 +95,6 @@ Quake/cvar.c|cvar_count 1
 Quake/cvar.c|cvar_hash_capacity 1
 Quake/cvar.c|cvar_null_string 1
 Quake/cvar.c|cvar_sorted 1
-Quake/gl_draw.c|batchindices 1
 Quake/gl_draw.c|batchverts 1
 Quake/gl_draw.c|char_texture 1
 Quake/gl_draw.c|char_texture_data 1
@@ -4526,7 +4525,6 @@ reviewed:Quake/vr/iw/console_mod_state.c|con_uipress 1
 reviewed:Quake/vr/iw/console_mod_state.c|con_used 1
 reviewed:Quake/vr/iw/console_mod_state.c|con_wrapkind 1
 reviewed:Quake/vr/iw/console_mod_state.c|con_wrapped 1
-reviewed:Quake/vr/iw/gl_draw_group.c|draw_groupindices 1
 reviewed:Quake/vr/iw/gl_draw_group.c|draw_numsegments 1
 reviewed:Quake/vr/iw/gl_draw_group.c|draw_segments 1
 reviewed:Quake/vr/iw/gl_draw_group.c|draw_segmentstart 1
@@ -5713,3 +5711,5 @@ reviewed:Quake/gl_texmgr.c|canvasbias 1
 reviewed:Quake/gl_texmgr.c|canvasbias_set 1
 reviewed:Quake/gl_texmgr.c|palette_lut 1
 reviewed:Quake/gl_texmgr.c|palette_buffer 1
+reviewed:Quake/gl_draw.c|drawpass 1
+reviewed:Quake/gl_screen.c|scr_updating 1

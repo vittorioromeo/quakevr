@@ -26,7 +26,6 @@ typedef struct
 static drawsegment_t	draw_segments[DRAW_MAX_SEGMENTS]; // seat-shared: the 2D batch's (one at a time, as batchverts)
 static int				draw_numsegments; // seat-shared
 static int				draw_segmentstart; // seat-shared: the open segment's first quad (its texture: glcanvas.texture)
-static GLushort			draw_groupindices[6 * MAX_BATCH_QUADS]; // seat-shared: Draw_FlushGrouped's scratch
 
 // The quads since draw_segmentstart closed as a segment of glcanvas.texture; false: no room (flush first)
 static qboolean Draw_GroupSegment (void)
@@ -68,10 +67,11 @@ static qboolean Draw_GroupTexture (gltexture_t *tex)
 static void Draw_FlushGrouped (void)
 {
 	gltexture_t	*grouptex[DRAW_MAX_SEGMENTS];
-	int			groupquads[DRAW_MAX_SEGMENTS], groupfirst[DRAW_MAX_SEGMENTS];
+	int			groupquads[DRAW_MAX_SEGMENTS];
 	int			numgroups = 0, i, j, g, n;
-	GLuint		buf;
-	GLbyte		*ofs;
+	qvk_cmd		*c;
+	qvk_range	vertices;
+	guivertex_t	*out;
 	qboolean	scrap = false;
 
 	if (!Draw_GroupSegment ()) // (room kept: Draw_SetTexture flushes before the last one)
@@ -98,37 +98,24 @@ static void Draw_FlushGrouped (void)
 		groupquads[g] += s->count;
 		scrap |= s->tex == scrap_texture;
 	}
-	// the indices draw by draw, each draw's segments in order
-	for (g = 0, n = 0; g < numgroups; g++)
-	{
-		groupfirst[g] = n;
-		for (i = 0; i < draw_numsegments; i++)
-			if (draw_segments[i].group == g)
-			{
-				memcpy (draw_groupindices + 6 * n, batchindices + 6 * draw_segments[i].first,
-					sizeof (batchindices[0]) * 6 * draw_segments[i].count);
-				n += draw_segments[i].count;
-			}
-	}
-
 	if (scrap_dirty && scrap)
 		Scrap_Upload ();
-	GL_UseProgram (glprogs.gui);
-	GL_Uniform4fvFunc (0, 1, draw_menurecolor);
-	GL_SetState (glcanvas.blendmode | GLS_NO_ZTEST | GLS_NO_ZWRITE | GLS_CULL_NONE | GLS_ATTRIBS(3));
-
-	GL_Upload (GL_ARRAY_BUFFER, batchverts, sizeof(batchverts[0]) * 4 * numbatchquads, &buf, &ofs);
-	GL_BindBuffer (GL_ARRAY_BUFFER, buf);
-	GL_VertexAttribPointerFunc (0, 2, GL_FLOAT, GL_FALSE, sizeof(batchverts[0]), ofs + offsetof(guivertex_t, pos));
-	GL_VertexAttribPointerFunc (1, 2, GL_FLOAT, GL_FALSE, sizeof(batchverts[0]), ofs + offsetof(guivertex_t, uv));
-	GL_VertexAttribPointerFunc (2, 4, GL_UNSIGNED_BYTE, GL_TRUE, sizeof(batchverts[0]), ofs + offsetof(guivertex_t, color));
-
-	GL_Upload (GL_ELEMENT_ARRAY_BUFFER, draw_groupindices, sizeof(draw_groupindices[0]) * 6 * n, &buf, &ofs);
-	GL_BindBuffer (GL_ELEMENT_ARRAY_BUFFER, buf);
-	for (g = 0; g < numgroups; g++)
+	c = Draw_BatchPass ();
+	if (c)
 	{
-		GL_Bind (GL_TEXTURE0, grouptex[g]);
-		glDrawElements (GL_TRIANGLES, groupquads[g] * 6, GL_UNSIGNED_SHORT, ofs + sizeof(draw_groupindices[0]) * 6 * groupfirst[g]);
+		// the quads draw by draw, each draw's segments in order: straight into the frame's memory
+		vertices = qvk_upload (NULL, sizeof (batchverts[0]) * 4 * numbatchquads);
+		out = (guivertex_t *) qvk_ptr (vertices);
+		for (g = 0, n = 0; g < numgroups; g++)
+		{
+			for (i = 0; i < draw_numsegments; i++)
+				if (draw_segments[i].group == g)
+				{
+					memcpy (out + 4 * n, batchverts + 4 * draw_segments[i].first, sizeof (batchverts[0]) * 4 * draw_segments[i].count);
+					n += draw_segments[i].count;
+				}
+			Draw_Quads (c, grouptex[g], vertices, n - groupquads[g], groupquads[g]);
+		}
 	}
 
 	numbatchquads = 0;
