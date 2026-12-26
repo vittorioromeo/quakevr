@@ -1282,12 +1282,11 @@ extern "C" void VR_NoteEntitiesBegin()
     ScopedRoom& r = datagrams.get().scopedRoom;
     r.stamp++;
     r.visible.clear();
-    if (r.collectVisible && r.visible.capacity() < static_cast<za::SizeT>(qcvm->max_edicts))
-        r.visible.reserve(static_cast<za::SizeT>(qcvm->max_edicts));
-    if (static_cast<int>(r.seen.size()) < qcvm->max_edicts)
-    {
-        r.seen.resize(static_cast<za::SizeT>(qcvm->max_edicts), 0);
-    }
+    const auto capacity = static_cast<za::SizeT>(qcvm->max_edicts);
+    if (r.collectVisible && r.visible.capacity() < capacity)
+        r.visible.reserve(capacity);
+    if (r.seen.size() < capacity)
+        r.seen.resize(capacity, 0);
     noteBroadcastEntitiesWalked();
 }
 
