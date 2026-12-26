@@ -102,6 +102,13 @@ uint64_t vk_uploads_epoch (void);	  // copies of one epoch have no barrier betwe
 void	 vk_uploads_again (void);	  // a barrier between the copies before and those after: a new epoch
 void	 vk_uploads_older (void);	  // once a round: what is written next may still be read by frames that run
 
+// ---- vk_copy.c
+extern double vk_ticketpatience; // seconds after which a ticket that nobody freed is an error (a self-test's: none)
+bool		  vk_can_scale (qvk_format to, qvk_format from, bool linear); // qvk_scale and (to itself, linear) qvk_mips: lavapipe can't R11G11B10F
+void		  vk_copies_frame (void); // a frame opens
+void		  vk_copies_trim (void);
+void		  vk_copies_close (void);
+
 // ---- the passes' side of a read in the middle of one (piece B2: vk_pass.c; till then the stub, whose passes record nothing)
 void vk_passes_break (void);  // ends what is open, its targets stored and home
 void vk_passes_resume (void); // opens it again, loaded: in a new command buffer (qvk_stream_cmd)
@@ -112,4 +119,5 @@ typedef struct {
 	void (*run) (void);
 } vk_selftest;
 void vk_selftest_objects (void); // vk_selftest_objects.c
+void vk_selftest_copies (void);	 // vk_selftest_copies.c
 void vk_check (bool good, const char *fmt, ...) FUNC_PRINTF (2, 3); // one check of the running self-test

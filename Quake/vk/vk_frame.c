@@ -385,6 +385,7 @@ static void OpenFrame (void)
 	DropStaging (240);
 	vk_images_frame ();
 	vk_query_reset (current);
+	vk_copies_frame ();
 }
 
 bool qvk_frame_end (void)
@@ -415,6 +416,7 @@ void vk_trim (void)
 	SubmitAll ("trim");
 	qvk_wait_idle ();
 	vk_ring_trim ();
+	vk_copies_trim ();
 	DropStaging (0);
 	SubmitAll ("trim"); // (their buffers are deferred like any)
 	RunDeferred ();

@@ -149,6 +149,33 @@ int SDL_UnlockMutex (SDL_mutex *m)
 	return 0;
 }
 void SDL_DestroyMutex (SDL_mutex *m) { free (m); }
+
+typedef struct {
+	SDL_ThreadFunction fn;
+	void			  *data;
+	HANDLE			   handle;
+} thread_t;
+
+static DWORD WINAPI RunThread (void *t) { return (DWORD) ((thread_t *) t)->fn (((thread_t *) t)->data); }
+
+#undef SDL_CreateThread
+SDL_Thread *SDL_CreateThread (SDL_ThreadFunction fn, const char *name, void *data, pfnSDL_CurrentBeginThread begin, pfnSDL_CurrentEndThread end)
+{
+	thread_t *t = (thread_t *) calloc (1, sizeof (*t));
+	(void) name, (void) begin, (void) end;
+	t->fn = fn;
+	t->data = data;
+	t->handle = CreateThread (NULL, 0, RunThread, t, 0, NULL);
+	return (SDL_Thread *) t;
+}
+void SDL_WaitThread (SDL_Thread *thread, int *status)
+{
+	thread_t *t = (thread_t *) thread;
+	(void) status;
+	WaitForSingleObject (t->handle, INFINITE);
+	CloseHandle (t->handle);
+	free (t);
+}
 #else
 double Sys_DoubleTime (void)
 {
@@ -170,7 +197,34 @@ SDL_mutex *SDL_CreateMutex (void)
 int	 SDL_LockMutex (SDL_mutex *m) { return pthread_mutex_lock ((pthread_mutex_t *) m); }
 int	 SDL_UnlockMutex (SDL_mutex *m) { return pthread_mutex_unlock ((pthread_mutex_t *) m); }
 void SDL_DestroyMutex (SDL_mutex *m) { free (m); }
+
+typedef struct {
+	SDL_ThreadFunction fn;
+	void			  *data;
+	pthread_t		   handle;
+} thread_t;
+
+static void *RunThread (void *t) { return (void *) (intptr_t) ((thread_t *) t)->fn (((thread_t *) t)->data); }
+
+SDL_Thread *SDL_CreateThread (SDL_ThreadFunction fn, const char *name, void *data)
+{
+	thread_t *t = (thread_t *) calloc (1, sizeof (*t));
+	(void) name;
+	t->fn = fn;
+	t->data = data;
+	pthread_create (&t->handle, NULL, RunThread, t);
+	return (SDL_Thread *) t;
+}
+void SDL_WaitThread (SDL_Thread *thread, int *status)
+{
+	thread_t *t = (thread_t *) thread;
+	(void) status;
+	pthread_join (t->handle, NULL);
+	free (t);
+}
 #endif
+int SDL_AtomicSet (SDL_atomic_t *a, int v) { return __atomic_exchange_n (&a->value, v, __ATOMIC_SEQ_CST); }
+int SDL_AtomicGet (SDL_atomic_t *a) { return __atomic_load_n (&a->value, __ATOMIC_SEQ_CST); }
 
 // There is no window here.
 int		 SDL_Vulkan_LoadLibrary (const char *path) { return path ? -1 : -1; }

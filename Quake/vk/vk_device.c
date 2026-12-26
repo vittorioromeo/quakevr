@@ -1144,6 +1144,7 @@ void qvk_shutdown (void)
 	if (!vk.device)
 		return;
 	qvk_wait_idle ();
+	vk_copies_close ();
 	vk_images_close ();
 	vk_buffers_close ();
 	vk_frame_close ();
