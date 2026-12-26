@@ -3,7 +3,6 @@
     #ifndef NOMINMAX
         #define NOMINMAX
     #endif
-    #include "vr_game_values.hpp"
     #include <winsock2.h>
 #endif
 #include "vr_slimelegs.hpp"
@@ -12,6 +11,7 @@
 #include "vr_move.hpp"
 #include "vr_units.hpp"
 #include "vr_geom.hpp"
+#include "vr_game_values.hpp" // (every platform: StrikeImpulse)
 #include "cvars/vr_cvars_bodytrack.hpp"
 #include "cmd.h"
 #include "console.h"
