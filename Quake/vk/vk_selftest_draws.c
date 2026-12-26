@@ -1444,6 +1444,19 @@ static void Views (void)
 			if (round < 2 || (round > 2 && (k + round) & 1))
 				v.image[k] = qvk_sample (images[k], kinds[k].flags & VK_FIELD_SHADOW ? QVK_SHADOW : QVK_NEAREST);
 		c = Floats (&i, 40, 1, "test: the view", false);
+		if (!round)
+		{
+			// One buffer and offset, two sizes. OWN must not expose the rest of the buffer (a later
+			// allocation can be writable storage, as with moss and the models' motion slots).
+			qvk_view other = v;
+			VkDescriptorSet full;
+			other.block[QVK_VB_OWN] = qvk_upload (data[2], sizeof (data[2]));
+			qvk_set_view (c, &other);
+			full = vk_states[c->stream].viewset;
+			other.block[QVK_VB_OWN].size = v.block[QVK_VB_OWN].size;
+			qvk_set_view (c, &other);
+			vk_check (full != vk_states[c->stream].viewset, "view block ignores the range of its upload");
+		}
 		if (round & 1) // another view before it, so that this one is changed within a pass
 		{
 			qvk_view other = v;
