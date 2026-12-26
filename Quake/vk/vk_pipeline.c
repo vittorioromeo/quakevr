@@ -839,7 +839,12 @@ void qvk_constants (uint32_t settings)
 }
 
 uint32_t vk_settings_word (void) { return word; }
-void	 vk_pipelines_patient (bool on) { patient = on; }
+bool	 vk_pipelines_patient (bool on)
+{
+	const bool was = patient;
+	patient = on;
+	return was;
+}
 uint32_t vk_pipelines_missed (void) { return missed; }
 bool	 vk_pipelines_cached (void) { return cachetaken; }
 

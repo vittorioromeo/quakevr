@@ -335,6 +335,7 @@ program depth_bits vs=common/depth_bits.vert fs=common/depth_bits.frag   # readb
 
 # ---- the whole picture
 
+program picture vs=post/picture.vert fs=post/picture.frag   # the window's picture to the screen, the loading panel
 program viewblend vs=post/viewblend.vert fs=post/viewblend.frag   # viewblend
 program warpscale vs=post/warpscale.vert fs=post/warpscale.frag   # view warp/scale
     axis WARP 0 1
