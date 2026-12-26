@@ -201,7 +201,8 @@ class App(run_probe.Quest):
                 break
         (folder / "clocks.txt").write_text("the GPU's clock in MHz, every 2 s: " + " ".join(clocks) + "\n", encoding="utf-8")
         for name in ("results.jsonl", "notes.txt", "runtime.txt"):
-            (folder / name).write_bytes(files_of(name).stdout)
+            if (file := files_of(name)).returncode == 0:  # (runtime.txt is its section's)
+                (folder / name).write_bytes(file.stdout)
         with open(folder / "results.jsonl", "a", encoding="utf-8") as file:
             file.writelines(json.dumps(line) + "\n" for line in seen)
         for line in run_probe.read_lines(folder / "results.jsonl"):
