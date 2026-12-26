@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""quest_ab.py -- two APKs in turns on the Quest (3; a Quest Pro with --model), at a fixed render scale (DESIGN.md section 10, "How it is measured").
+"""quest_ab.py -- two APKs in turns on a Quest (the 3; any other with --serial and --model), at a fixed render scale (DESIGN.md section 10, "How it is measured").
 
   python quest_ab.py run --label L --apk gl=<a.apk> --apk vk=<b.apk> [--launches 3] [--scenes hub,fight,magna] [--holder NAME]
   python quest_ab.py run --label L_noise --apk gl=<a.apk> --apk twin=<a.apk>      the noise: one APK against itself
@@ -10,10 +10,11 @@ vr_test_monsters and no vr_limb_test, and its fights stay empty.
 
 A launch plays each scene, freezes it (`pause`) and measures 3 blocks of 360 frames: hub (vrstart, scale 0.80), fight (e1m1,
 one of six grunts coming apart close up, stopped 40 frames after the blow, 0.55), magna (Arcane Dimensions' ad_magna, every monster woken, 0.55); the graphics are the Quest
-preset's (Misc/quakevr/bench/quest_preset_quest3_72.cfg, --preset) with the scale held. The numbers are the game's perf
+preset's (--scenes tears: ad_tears, for its memory) (Misc/quakevr/bench/quest_preset_quest3_72.cfg, --preset) with the scale held. The numbers are the game's perf
 recorder's (a CSV of every frame: GPU from the first to the last timestamp, CPU busy, draws) and the runtime's own GPU time
 (VrApi's App=, a line a second). The headset lowers the GPU's clock when a scene has room: two GPU times compare only at the
-same "GPU MHz" (640 is the top one; the fight's went between 456 and 640). A picture of each scene is kept: look at it before believing a number.
+same "GPU MHz" (640 is the Quest 3's top one; the fight's went between 456 and 640). A picture of each scene is kept: look at it before believing a number.
+It is the headset's own screencap, taken after the blocks: the timed runs never need -eyeshots. The process's memory (dumpsys meminfo) is read then too.
 
 The headset is shared: the lock (qvr-kit/scratch/quest_lock.sh) is taken for a visit of at most --minutes 10 and given back
 between visits; a visit puts back the APK that it found (kept in the label's folder; one that can't be kept is not replaced).
@@ -60,7 +61,9 @@ SCENES = {  # name: (scale, before the map, map, after it)
     "hub": (0.80, "", "vrstart", "wait30"),
     "fight": (0.55, "", "e1m1", FIGHT),
     "magna": (0.55, "vr_campaign_native ad;skill 2;wait200;", "ad_magna", "vr_test_monsters 4;wait30;vr_test_monsters 2;wait200"),
+    "tears": (0.55, "vr_campaign_native ad;skill 2;wait200;", "ad_tears", "wait200"),
 }
+DEFAULT_SCENES = "hub,fight,magna"
 
 
 def script(scenes, preset):
@@ -174,6 +177,8 @@ def play(out, scenes, preset, limit=LAUNCH_LIMIT):
             png = subprocess.run([q.ADB, "-s", q.SERIAL, "exec-out", "screencap", "-p"], capture_output=True, env=q.ENV, timeout=60, stdin=subprocess.DEVNULL).stdout
             with open(f"{out}/{m[1]}.png", "wb") as f:
                 f.write(png)
+            with open(f"{out}/{m[1]}.meminfo.txt", "w", encoding="utf-8") as f:
+                f.write(q.sh("dumpsys meminfo " + q.P))
         if re.search(r"\): QAB END", l):
             result = "OK"
             break
@@ -259,6 +264,10 @@ def measure(out, scenes):
             res[s]["runtime GPU"] = round(statistics.median(runtime[s]), 3)
         if mhz.get(s):
             res[s]["GPU MHz"] = round(statistics.median(mhz[s]))
+        if os.path.exists(f"{out}/{s}.meminfo.txt"):  # (all of the process's, the GPU's part of it too)
+            total = re.search(r"TOTAL PSS:\s+(\d+)", open(f"{out}/{s}.meminfo.txt", encoding="utf-8").read())
+            if total:
+                res[s]["memory MB"] = round(int(total[1]) / 1024)
         res[s]["note"] = f"GPU level and clock {' / '.join(sorted(clocks.get(s, [])))}, {max(temps.get(s, [0])):.0f} C"
     with open(out + "/numbers.json", "w") as f:
         json.dump(res, f, indent=1)
@@ -411,7 +420,7 @@ def load(label):
             for s in about["_scenes"]:
                 v = got.get(s, {})
                 notes += [f"{k}_{n} {s}: {v['note']}"] if "note" in v else []
-                for m in JUDGED + ("runtime GPU", "GPU MHz", "draws"):
+                for m in JUDGED + ("runtime GPU", "GPU MHz", "draws", "memory MB"):
                     numbers.setdefault(s, {}).setdefault(m, {}).setdefault(n, []).append(v.get(m))
             notes.append(f"{k}_{n}: " + open(f"{root}/{k}_{n}/state.txt").read().strip())
     return about, names, numbers, notes, runs, strange
@@ -425,7 +434,7 @@ def report(a):
         noise = ab_numbers.noise_of(twins, tn[0], tn[1])
     lines, over = ab_numbers.table(numbers, names, noise)
     print("\n".join(lines))
-    print(f"\n{runs} launches of each; ms, but for draws. " + "; ".join(f"{n}: md5 {about[n]['md5']}" for n in names))
+    print(f"\n{runs} launches of each; ms, but for draws, clock and memory. " + "; ".join(f"{n}: md5 {about[n]['md5']}" for n in names))
     if a.notes:
         print("\n".join("- " + n for n in notes))
     if len(names) > 1:
@@ -443,9 +452,10 @@ def main():
     r.add_argument("--label", required=True)
     r.add_argument("--apk", action="append", required=True, help="name=path; one or two")
     r.add_argument("--launches", type=int, default=3)
-    r.add_argument("--scenes", default=",".join(SCENES))
+    r.add_argument("--scenes", default=DEFAULT_SCENES, help="of " + ", ".join(SCENES))
     r.add_argument("--preset", default=BENCH + "/quest_preset_quest3_72.cfg")
-    r.add_argument("--model", default="Quest 3", help="what the headset must be (ro.product.model): Quest 3, Quest Pro")
+    r.add_argument("--serial", default=q.SERIAL, help="the headset (adb devices); the Quest 3 of this PC, or $ANDROID_SERIAL, if not given")
+    r.add_argument("--model", default="Quest 3", help="what that headset must be (ro.product.model): Quest 3, Quest 3S, Quest Pro, Quest 2")
     r.add_argument("--holder", default="quest_ab")
     r.add_argument("--minutes", type=int, default=10, help="the longest the lock is held at a time")
     r.add_argument("--wait", type=int, default=60, help="minutes to wait for the headset before giving up")
@@ -456,6 +466,8 @@ def main():
     t.add_argument("--notes", action="store_true", help="each launch's clocks, temperature, battery and charger")
     t.set_defaults(f=report)
     a = p.parse_args()
+    if a.cmd == "run":  # (quest_smoke's adb names the device by it, the lock's script by the variable)
+        q.SERIAL = q.ENV["ANDROID_SERIAL"] = os.environ["ANDROID_SERIAL"] = a.serial
     return a.f(a)
 
 

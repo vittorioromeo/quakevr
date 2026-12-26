@@ -41,14 +41,17 @@ Headset at 35-36 C, battery 97-100%, on the charger.
 - **Take GL again beside Vulkan** (`--apk gl=... --apk vk=...`), in the same visit: the same APK gave the hub 13.8 and 12.8 ms in two
   visits a day later, its twin beside it 0.1 off. The head is held, but the hands and the body stand a little otherwise from visit to visit.
 - A launch in which the headset's own menu had the focus draws nothing (0.6 ms): quest_ab.py makes it again.
+- ad_tears' memory (quest_ab.py --scenes tears, one launch, 2026-12-26): 3198 MB of the process, 1121 MB of it GL's. In vka2_fin_tears.
 - Raw data: `qvr-kit/benchresults/vk_quest_ref`, `vk_quest_ref_fight` (a CSV of every frame, the logs, a picture of each scene).
   `vk_quest_gl`, `vk_quest_gl2` and the fight inside `vk_quest_ref` are worthless: the grunts stood behind the view.
 
 ## The author's Quest Pro
 
-Not taken: it wasn't on the cable. With it (its serial from `adb devices`), before GL goes:
+Not taken: it wasn't on the cable. With it (its serial from `adb devices`) and the author's yes, before GL goes; the first line is ad_tears' memory:
 
-    ANDROID_SERIAL=<serial> python Misc/quakevr/vulkan/quest_ab.py run --label vk_questpro_gl --model "Quest Pro" --apk gl=<A> --apk twin=<A> \
+    python Misc/quakevr/vulkan/quest_ab.py run --label vk_questpro_tears --serial <serial> --model "Quest Pro" --scenes tears --launches 1 --apk gl=<A> \
+        --preset Misc/quakevr/bench/quest_preset_quest2_72.cfg
+    python Misc/quakevr/vulkan/quest_ab.py run --label vk_questpro_gl --serial <serial> --model "Quest Pro" --apk gl=<A> --apk twin=<A> \
         --preset Misc/quakevr/bench/quest_preset_quest2_72.cfg
 
 ## PC
