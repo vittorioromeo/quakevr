@@ -14,7 +14,9 @@ byte for byte (vr_dump on both sides). The first three without a name. Prints PA
            another load, the view on, for the styles' levels (vr_lightstyle_rate: they weigh the pages in the shader, no texel changes)
   changes  (the port alone) five map changes and back: every object there again, and the memory
   cpu      (only by name; no validation) four pairs of runs of 12 craters and their fading light, one side after the other: the main
-           thread's ms in the steps that write buffers and pages (vr_geomod_perf). Rough on a busy PC: numbers, no verdict
+           thread's ms in the steps that write buffers and pages, and in three that call no graphics at all (vr_geomod_perf): those say
+           whether both sides had the same CPU. With the mock headset: Windows puts a hidden flat window on the slow cores
+           (fullSpeedInBackground). Rough on a busy PC: numbers, no verdict
 
 forms: pc: the port against the reference as they start; quest: -vkmobile against -glescompat (the split world, the still brush
 models, the vertex commands). The port runs under the validation layer; 0 errors only counts where it was on.
@@ -228,10 +230,10 @@ def cpu(args, form, lane):
     got = {}
     for turn in range(4):
         for i in ((0, 1) if turn % 2 == 0 else (1, 0)):
-            console = sides[i].run("cpu%d" % turn, script, extra="-flatscreenmode", layer=False)
-            for step, total, worst in re.findall(r" (upload|lightmap|relight) ([\d.]+)/([\d.]+)", "".join(re.findall(r"^carveperf_steps d0.*$", console, re.M))):
+            console = sides[i].run("cpu%d" % turn, script, layer=False)
+            for step, total, worst in re.findall(r" (upload|lightmap|relight|merge|cut|create) ([\d.]+)/([\d.]+)", "".join(re.findall(r"^carveperf_steps d0.*$", console, re.M))):
                 got.setdefault(step, ([], []))[i].append((float(total), float(worst)))
-    check(len(got) == 3 and all(len(s) == 4 for pair in got.values() for s in pair), "%s: the three steps timed in every run" % form)
+    check(len(got) == 6 and all(len(s) == 4 for pair in got.values() for s in pair), "%s: the six steps timed in every run" % form)
     for step, pair in got.items():
         print("%s %s, ms a run (worst frame): the port %s; the reference %s" % ((form, step) + tuple(", ".join("%.2f (%.2f)" % n for n in s) for s in pair)))
 
