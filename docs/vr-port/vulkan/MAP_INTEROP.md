@@ -188,7 +188,7 @@ ask `vkGetPhysicalDeviceFragmentShadingRatesKHR`. Pattern hints, gaze centre (99
 | changing the level on images in use crashed in `xrEndFrame` (new swapchains made instead: `vr_backend_openxr_frame.cpp:163-167`) | the map's contents are the runtime's; whether a level change is safe: test again |
 
 The 4090 has no density map and the Quest has both: PC and Quest need **two** foveation paths, or the Quest also uses the shading-rate
-attachment (quality and tiler gain unknown).
+attachment (x0.59 where the map gives x0.80: PROBES.md, 4.3; its look isn't judged, and one device can't have both on).
 
 ### 6.4 Space warp (`vr_spacewarp.cpp` 659)
 A fragment pass writes motion (RGBA16F: NDC now minus then, z the GL NDC depth) and depth (`gl_FragDepth = 1 - near/z`) into the runtime's

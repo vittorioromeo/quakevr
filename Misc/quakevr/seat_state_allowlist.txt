@@ -702,6 +702,8 @@ Quake/vr/vr_limit_hits.cpp|totals Process Engine overflow counters and once-only
 Quake/vr/vr_limits.cpp|reportTime ClientMetrics Elapsed time between explicit local diagnostic commands across map changes.
 Quake/vr/vr_physsound_client.cpp|localSounds Device One mixer owns the impact sample handles for all views, refreshed when a map is prepared.
 Quake/vr/vr_rangerhead.cpp|ranger Process Session-latched head geometry and persistent skin pixels shared by all body builds, including server helmet fitting. Model slots are revalidated before reuse.
+Quake/vr/vr_gfx_selftest.cpp|kept Device The self-test page's one vertex buffer.
+Quake/vr/vr_gfx_selftest_gl.cpp|page Device The self-test page's target and what it puts back.
 Quake/vr/vr_glsafe.cpp|vr_glget_sites CLinkage GL context diagnostic count.
 Quake/vr/vr_profile_client.cpp|vr_glpass_trace CLinkage Renderer profiling switch.
 Quake/vr/vr_seat.cpp|cl_seat CLinkage Native client dispatch pointer changed by makeCurrent.

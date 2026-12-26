@@ -1,6 +1,7 @@
 // Quake/shaders/prelude.glsl: the pack tool (Misc/quakevr/vulkan/pack.py) puts it before every text, after #version and these:
 //   QVR_VS, QVR_FS or QVR_CS          the stage
 //   QVR_MP                            mediump in the Quest's pack, nothing in the PC's: for colours and light terms, never for positions or texture coordinates
+//   QVR_QUEST                         defined in the Quest's pack alone: what C leaves out by __ANDROID__. Never round a block: both packs have one header
 //   QVR_BIG_BLOCK                     the program's block is over 128 bytes (the tool finds out by itself)
 //   QVR_NO_PARALLAX, ...              the bits of the settings word, by programs.txt's `setting` lines
 //   QVR_VB_*, QVR_VS_*, QVR_VI_*      the view's numbers, as QVK_VB_*, QVK_VS_*, QVK_VI_* in qvk.h

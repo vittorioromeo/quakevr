@@ -886,7 +886,7 @@ def main(argv=None):
         body = own_textures(t.text, t.textures) if args.textures == "own" else t.text
         head = ["#version 460", "#extension GL_GOOGLE_cpp_style_line_directive : require", f"#define QVR_{stage.upper()} 1", "#define QVR_MP" + (" mediump" if platform == "quest" else "")]
         if platform == "quest":
-            head += ["precision highp float;", "precision highp int;"]  # what they are anyway: glslang wants it said where mediump is
+            head += ["#define QVR_QUEST 1", "precision highp float;", "precision highp int;"]  # what they are anyway: glslang wants it said where mediump is
         if bake is not None:
             head.append(f"#define QVR_BAKED_SETTINGS {bake}u")
         head += [f"#define {d}" for d in mine] + [f"#define {d}" for w, d in fixed if w in words]
