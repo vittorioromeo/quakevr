@@ -55,13 +55,14 @@ SEED = "sv_random_seed 7;vr_particle_seed 7;vr_map_seed 7;vr_bench_seed 7"
 # Every frame the same game time, or a fight ends differently in every launch (as qvrbench.py on the PC); no tint and no kick
 # of the view from a wound: what is measured is the same picture.
 STILL = "vr_fixed_frames 1;vr_fixed_frames_rate 72;gl_polyblend 0;v_kicktime 0;con_notifytime 0;developer 1;sv_autosave 0;vr_tips 0"
-# Distances below 0: `ahead` is the player's body, which a headset lying there has the other way round than the posed head
-# (vr_debug_head_pose). With the plain ones the six stood behind the view, and an empty hall was measured.
+# Fix the placement yaw independently of the player's body, which can turn between
+# launches even with the headset on the desk. In e1m1 the posed view faces -Y.
+# Both benchmark builds need the yaw argument and vr_debug_head_pose 2.
 GRUNTS = ((56, -30), (56, 30), (64, 0), (80, -55), (80, 55), (90, 0))
-FIGHT = ("setpos 1312 1150 -240 0 270 0;wait60;" + ";".join(f"vr_physics_spawn monster_army {-ahead} {-left}" for ahead, left in GRUNTS)
+FIGHT = ("setpos 1312 1150 -240 0 270 0;wait60;" + ";".join(f"vr_physics_spawn monster_army {ahead} {left} 0 270" for ahead, left in GRUNTS)
          + ";wait30;vr_limb_test 10;wait40")
 SCENES = {  # name: (scale, before the map, map, after it)
-    "hub": (0.80, "", "vrstart", "wait30"),
+    "hub": (0.80, "", "vrstart", "setpos -1200 -1310 48 0 90 0;wait30"),
     "fight": (0.55, "", "e1m1", FIGHT),
     "magna": (0.55, "vr_campaign_native ad;skill 2;wait200;", "ad_magna", "vr_test_monsters 4;wait30;vr_test_monsters 2;wait200"),
     "tears": (0.55, "vr_campaign_native ad;skill 2;wait200;", "ad_tears", "wait200"),
@@ -70,15 +71,17 @@ DEFAULT_SCENES = "hub,fight,magna"
 
 
 def script(scenes, preset):
-    s = ["vr_debug_head_pose 1;vr_debug_hands_front 1;" + STILL]
+    s = ["vr_debug_head_pose 2;vr_debug_hands_front 1;" + STILL]
     s += [l.split("//")[0].strip() for l in open(preset, encoding="utf-8") if l.split("//")[0].strip()]
-    s.append("wait30;vr_dynres 0;vr_perf_record 1;wait10")
+    # Live controller positions are posed by debugPose. The runtime's body
+    # joints can still move the avatar's arms independently, even on a desk.
+    s.append("wait30;vr_dynres 0;vr_bodytrack 0;vr_perf_record 1;wait10")
     for name in scenes:
         scale, before, level, after = SCENES[name]
         s.append(f"{SEED};vr_render_scale {scale};{before}map {level};wait240;god 1;notarget 1;vr_ao_finish;{after};vr_ao_finish;pause;wait180")
         for k in range(BLOCKS):
             s.append(f"echo QAB PART {name};vr_perf_mark {name}_{k};wait{FRAMES};vr_perf_mark x;echo QAB REST;wait20")
-        s.append(f"echo QAB SHOT {name};wait150")
+        s.append(f"vr_bench_statehash;echo QAB SHOT {name};wait150")
     s.append("vr_perf_record 0;wait10;vr_android_export perf;vr_android_share export;wait10;echo QAB END")
     out = []
     for c in ";".join(s).split(";"):
