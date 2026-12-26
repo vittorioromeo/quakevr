@@ -28,6 +28,7 @@
 #include "vr_api_render.h"
 #include "vr_brush_materials.hpp"
 #include "vr_lightfixtures.hpp"
+#include "Zancle/Container/SmallVector.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
@@ -91,48 +92,51 @@ void clipWinding(Winding& w, const glm::dvec3& n, double d)
     return za::fabs(g - v) < weldEpsilon ? g : v;
 }
 
-// Each face's polygon (world space; empty: the face has no area). True if it is a solid that can be made.
+// Single-face callers can consume a winding immediately, without materialising all the other faces.
+Winding faceWinding(const Brush& b, za::SizeT i)
+{
+    const Face& f = b.faces[i];
+    Winding     w = baseWinding(f.normal, f.dist);
+    for (za::SizeT j = 0; j < b.faces.size() && w.size() >= 3; j++)
+    {
+        if (j != i)
+        {
+            clipWinding(w, b.faces[j].normal, b.faces[j].dist);
+        }
+    }
+    for (glm::dvec3& p : w)
+    {
+        p = glm::dvec3{weld(p.x), weld(p.y), weld(p.z)};
+    }
+    // (corners welded onto one another: dropped)
+    Winding u;
+    for (const glm::dvec3& p : w)
+    {
+        if (u.empty() || glm::length(p - u.back()) > weldEpsilon)
+        {
+            u.pushBack(p);
+        }
+    }
+    while (u.size() > 1 && glm::length(u.front() - u.back()) <= weldEpsilon)
+    {
+        u.popBack();
+    }
+    if (u.size() < 3)
+    {
+        u.clear();
+    }
+    return u;
+}
+
 bool polygons(const Brush& b, za::Vector<Winding>& out)
 {
     out.clear();
+    out.reserve(b.faces.size());
     int withArea = 0;
-    for (za::SizeT i = 0; i < b.faces.size(); i++)
+    for (za::SizeT i = 0; i < b.faces.size(); ++i)
     {
-        const Face& f = b.faces[i];
-        Winding     w = baseWinding(f.normal, f.dist);
-        for (za::SizeT j = 0; j < b.faces.size() && w.size() >= 3; j++)
-        {
-            if (j != i)
-            {
-                clipWinding(w, b.faces[j].normal, b.faces[j].dist);
-            }
-        }
-        for (glm::dvec3& p : w)
-        {
-            p = glm::dvec3{weld(p.x), weld(p.y), weld(p.z)};
-        }
-        // (corners welded onto one another: dropped)
-        Winding u;
-        for (const glm::dvec3& p : w)
-        {
-            if (u.empty() || glm::length(p - u.back()) > weldEpsilon)
-            {
-                u.pushBack(p);
-            }
-        }
-        while (u.size() > 1 && glm::length(u.front() - u.back()) <= weldEpsilon)
-        {
-            u.popBack();
-        }
-        if (u.size() < 3)
-        {
-            u.clear();
-        }
-        else
-        {
-            withArea++;
-        }
-        out.pushBack(ZA_MOVE(u));
+        out.pushBack(faceWinding(b, i));
+        withArea += !out.back().empty();
     }
     return withArea >= 4;
 }
@@ -184,6 +188,7 @@ bool polygons(const Brush& b, za::Vector<Winding>& out)
 void chain(const za::Vector<glm::dvec4>& faces, za::Vector<mplane_t>& planes, za::Vector<mclipnode_t>& out)
 {
     out.clear();
+    out.reserve(faces.size());
     const int count = static_cast<int>(faces.size());
     for (int k = 0; k < count; k++)
     {
@@ -330,9 +335,8 @@ struct BrushBuild
     za::Vector<Winding>    polys;
     glm::dvec3             lo{1e30}, hi{-1e30};
     glm::dvec3             origin{0.0};
-    za::Vector<glm::dvec4> faces;  // the faces with area, model space: hull 0's planes
-    za::Vector<int>        faceOf; // and each one's face of the brush
-    za::Vector<FaceDraw>   draws;
+    za::SmallVector<int, 16>      faceOf; // hull 0 plane to brush face
+    za::SmallVector<FaceDraw, 16> draws;
     const TextureTable*    table{nullptr}; // carvefast2: off the main thread: the textures from it only
 };
 
@@ -344,8 +348,9 @@ void buildHulls(BrushBuild& bb, Built& out)
     const Brush*               b     = bb.b;
     const za::Vector<Winding>& polys = bb.polys;
     const glm::dvec3 &         lo = bb.lo, &hi = bb.hi, &origin = bb.origin;
-    za::Vector<glm::dvec4>&    faces  = bb.faces;
-    za::Vector<int>&           faceOf = bb.faceOf;
+    auto&                      faces = out.hullPlanes[0];
+    faces.reserve(polys.size());
+    auto& faceOf = bb.faceOf;
     for (za::SizeT i = 0; i < b->faces.size(); i++)
     {
         if (polys[i].empty())
@@ -358,12 +363,13 @@ void buildHulls(BrushBuild& bb, Built& out)
     }
     za::Vector<glm::dvec4> grown = faces;
     bevels(polys, origin, lo, hi, grown);
+    out.clipPlanes.reserve(grown.size());
+    out.planes.reserve(faces.size() + 2 * grown.size());
     for (const glm::dvec4& p : grown)
     {
         out.clipPlanes.pushBack(glm::vec4{p});
     }
-    za::Vector<glm::dvec4> pushed[3];
-    pushed[0]             = faces;
+    auto&           pushed = out.hullPlanes;
     const qmodel_t* world = mapresources::brushWorld();
     for (int h = 1; h <= 2; h++)
     {
@@ -374,6 +380,7 @@ void buildHulls(BrushBuild& bb, Built& out)
             cmins = glm::dvec3{world->hulls[h].clip_mins[0], world->hulls[h].clip_mins[1], world->hulls[h].clip_mins[2]};
             cmaxs = glm::dvec3{world->hulls[h].clip_maxs[0], world->hulls[h].clip_maxs[1], world->hulls[h].clip_maxs[2]};
         }
+        pushed[h].reserve(grown.size());
         for (const glm::dvec4& f : grown)
         {
             double reach = 0.0;
@@ -387,7 +394,6 @@ void buildHulls(BrushBuild& bb, Built& out)
     for (int h = 0; h < 3; h++)
     {
         chain(pushed[h], out.planes, out.clipnodes[h]);
-        out.hullPlanes[h] = pushed[h];
     }
 }
 
@@ -396,9 +402,18 @@ void buildEdges(BrushBuild& bb, Built& out)
 {
     const za::Vector<Winding>& polys    = bb.polys;
     const glm::dvec3&          origin   = bb.origin;
-    const za::Vector<int>&     faceOf   = bb.faceOf;
-    za::Vector<FaceDraw>&      draws    = bb.draws;
-    const int                  numFaces = static_cast<int>(bb.faces.size());
+    const auto&                faceOf   = bb.faceOf;
+    auto&                      draws    = bb.draws;
+    const int                  numFaces = static_cast<int>(faceOf.size());
+    // A closed convex brush shares each edge twice. Reserve from the finished windings, with normal
+    // growth still available for degenerate or non-welded corners.
+    za::SizeT corners = 0;
+    for (const auto& poly : polys)
+        corners += poly.size();
+    out.surfedges.reserve(corners);
+    out.edges.reserve(1 + corners / 2);
+    if (corners / 2 + 2 > faceOf.size())
+        out.vertexes.reserve(corners / 2 + 2 - faceOf.size());
     out.edges.pushBack(medge_t{{0u, 0u}}); // (edge 0 unused: a surfedge's sign is its way)
     const auto vertexOf = [&](const glm::dvec3& p)
     {
@@ -452,8 +467,8 @@ bool buildTextures(const BrushBuild& bb, Built& out)
     const auto*            dark     = bb.table ? &bb.table->dark : view ? &view->dark() : nullptr;
     const Brush*           b        = bb.b;
     const glm::dvec3&      origin   = bb.origin;
-    const za::Vector<int>& faceOf   = bb.faceOf;
-    const int              numFaces = static_cast<int>(bb.faces.size());
+    const auto&            faceOf   = bb.faceOf;
+    const int              numFaces = static_cast<int>(faceOf.size());
     for (int k = 0; k < numFaces; k++)
     {
         const Face& f = b->faces[static_cast<za::SizeT>(faceOf[k])];
@@ -569,9 +584,9 @@ bool buildTextures(const BrushBuild& bb, Built& out)
 // The surfaces (their plane hull 0's: the first numFaces planes) and hull 0's nodes over them.
 void buildSurfaces(const BrushBuild& bb, Built& out)
 {
-    const za::Vector<int>&      faceOf   = bb.faceOf;
-    const za::Vector<FaceDraw>& draws    = bb.draws;
-    const int                   numFaces = static_cast<int>(bb.faces.size());
+    const auto& faceOf   = bb.faceOf;
+    const auto& draws    = bb.draws;
+    const int   numFaces = static_cast<int>(faceOf.size());
     out.surfaces.resize(static_cast<za::SizeT>(numFaces));
     out.surfaceFace.resize(static_cast<za::SizeT>(numFaces));
     out.nodes.resize(static_cast<za::SizeT>(numFaces));

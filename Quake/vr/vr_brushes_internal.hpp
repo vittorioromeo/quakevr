@@ -30,6 +30,7 @@ inline constexpr float  distEpsilon = 0.03125f; // Quake's back-off from a plane
 // vr_brushes_model.cpp.
 [[nodiscard]] Winding baseWinding(const glm::dvec3& n, double d);
 void                  clipWinding(Winding& w, const glm::dvec3& n, double d); // the part behind (dot(p, n) <= d) kept
+[[nodiscard]] Winding faceWinding(const Brush& b, za::SizeT i);
 bool                  polygons(const Brush& b, za::Vector<Winding>& out);
 void                  bevels(const za::Vector<Winding>& polys,
                              const glm::dvec3&          origin,

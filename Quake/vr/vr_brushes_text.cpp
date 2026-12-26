@@ -538,14 +538,11 @@ void scaleTo(Brush& b, const glm::dvec3& lo, const glm::dvec3& hi, const glm::dv
 
 void forEachPolygon(const Brush& b, za::FunctionRef<void(int face, const glm::dvec3* points, int count)> f)
 {
-    za::Vector<Winding> polys;
-    (void)polygons(b, polys);
-    for (za::SizeT i = 0; i < polys.size(); i++)
+    for (za::SizeT i = 0; i < b.faces.size(); ++i)
     {
-        if (polys[i].size() >= 3)
-        {
-            f(static_cast<int>(i), polys[i].data(), static_cast<int>(polys[i].size()));
-        }
+        const Winding w = faceWinding(b, i);
+        if (!w.empty())
+            f(static_cast<int>(i), w.data(), static_cast<int>(w.size()));
     }
 }
 
