@@ -916,7 +916,7 @@ void bindTexture(unsigned unit, qvk_tex texture)
 
 void canvasBlendAlpha()
 {
-    glcanvas.blendmode = GLS_BLEND_ALPHA;
+    glcanvas.blendmode = QVK_BLEND_ALPHA;
 }
 
 static void submitPrograms() // (the unported modules' own: VR_PrecompileProgramsBegin)

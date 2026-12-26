@@ -29,6 +29,7 @@
 #include "client_seat.h"
 #include "host.h"
 #include "glquake.h"
+#include "r_passes.h"
 #include "render.h"
 #include "strl_fn.h"
 #include "vr_api_fs.h"
@@ -53,6 +54,8 @@
 
 extern "C" char com_gamedir[];
 extern "C" void VR_GLStep(const char* fmt, ...);
+
+extern "C" void vk_window_runtimes(void (*draw)(qvk_image to), const byte* rows, int w, int h, int wrong[3]); // vk/vk_selftest_window.c
 
 namespace qvr::eyecheck
 {
@@ -237,14 +240,15 @@ void keepWay()
     return static_cast<float>(lit) / static_cast<float>(rows * width);
 }
 
+// (flipped, as all that draws into an eye's image: its first row is the top)
 void paintBlack(qvk_image image, int layer, int x, int y, int width, int height)
 {
-    qvk_pass pass{.name = "eyes check: black", .flipped = true}; // (a headset's image)
+    qvk_pass pass{.name = "eyes check: black", .flipped = true};
     pass.color[0]            = {.image = image, .layer = layer, .load = QVK_LOAD};
-    qvk_cmd* const  c        = qvk_pass_begin(QVK_EYES, &pass, 1);
+    qvk_cmd* const  c        = R_BeginPass(QVK_EYES, &pass, 1, nullptr);
     constexpr float black[4] = {0.f, 0.f, 0.f, 1.f};
     qvk_clear_rect(c, 0, qvk_rect{x, y, width, height}, black);
-    qvk_pass_end(c);
+    R_EndPass(c);
 }
 
 void finishTest(Answer answer)
@@ -408,6 +412,22 @@ void ladderTest(testkit::Tally& t)
         t.check(sharePicture(image, 0, 0, 0, 64, 48) == 0.5f, name, "painted black on its left half: half of one");
         t.check(sharePicture(image, 0, 0, 0, 32, 48) == 0.f, name, "... and that half alone is black");
         qvk_image_destroy(&image);
+    }
+    {
+        constexpr int w = 64, h = 48;
+        int           wrong[3]{};
+        za::Vector<byte> rows(static_cast<za::SizeT>(w * h * 4)); // vk_window_runtimes' grey, its lower left quarter black
+        for (int i = 0; i < w * h; i++)
+        {
+            const bool  black = i % w < w / 2 && i / w < h / 2;
+            byte* const p     = &rows[static_cast<za::SizeT>(i * 4)];
+            p[0] = p[1] = p[2] = black ? 0 : 51;
+            p[3]               = 255;
+        }
+        vk_window_runtimes([](qvk_image image) { paintBlack(image, 0, 0, 0, w / 2, h / 2); }, rows.data(), w, h, wrong);
+        t.check(!wrong[2] || (!wrong[0] && !wrong[1]), // (without the core's tests there is nothing to compare)
+                name,
+                va("a runtime's image painted black at its lower left: %d and %d pixels wrong", wrong[0], wrong[1]));
     }
 }
 

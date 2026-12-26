@@ -66,6 +66,11 @@ qpic_t *Draw_PicFromWad (const char *name);
 qpic_t *Draw_CachePic (const char *path);
 qpic_t *Draw_TryCachePic (const char *path, unsigned int texflags);
 void Draw_Flush (void);
+// QVR BEGIN: Vulkan: the window's pass for all that is drawn over it. GL_Set2D opens it, unless a canvas is drawn into
+void Draw_BeginWindow (void); // opened again as it was, without GL_Set2D's fresh start
+void Draw_EndWindow (void); // before a pass of another's in the window's stream, before a seat's view, at the frame's end
+void Draw_Abort (void); // after R_AbortPasses
+// QVR END
 void Draw_NewGame (void);
 float Draw_MenuStretch (void); // QVR: the menu canvas's y scale over its x scale (VR_MenuCanvas's row spacing; 1: none)
 qboolean Draw_SetMenuRecolor (qboolean on); // QVR: the menus' browns turned red while on; returns whether it was

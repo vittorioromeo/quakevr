@@ -6,13 +6,15 @@
   @expect <label>  a window picture that the game's own test takes at this point (no command)
 `until`: the scene is a test of the game's: it ends on this line of the log (the script's own end is left out).
 `unstable`: why a scene's pictures differ from run to run with ONE renderer (golden.py stability measures how much).
-`flat`: a headset scene's script for the flat screen (golden.py --flat), where the one made from `script` won't do."""
+`flat`: a headset scene's script for the flat screen (golden.py --flat), where the one made from `script` won't do.
+`games`: the game folders beside quakevr (run.sh -Games): Arcane Dimensions' maps.
+`cfg`: commands that the script runs with `exec golden.cfg` (a script itself has room for 8000 letters)."""
 
 SCENES = []
 
 
-def add(name, features, script, mode="vr", base="qbase", timeout=100, unstable="", until="", flat=""):
-    SCENES.append(dict(name=name, features=features, script=script, mode=mode, base=base, timeout=timeout, unstable=unstable, until=until, flat=flat))
+def add(name, features, script, mode="vr", base="qbase", timeout=100, unstable="", until="", flat="", games="", cfg=""):
+    SCENES.append(dict(name=name, features=features, script=script, mode=mode, base=base, timeout=timeout, unstable=unstable, until=until, flat=flat, games=games, cfg=cfg))
 
 
 def spawn(*rows):
@@ -37,6 +39,15 @@ add("world_qrp", "a high-resolution pack: normal maps, parallax, retro textures,
 add("world_depthwrite", "parallax writing depth (gl_FragDepth)", ROOM + ";vr_parallax_depth_write 1;vr_mock_look 40 0;wait100;@shot pdo", base="qrp")
 add("world_debug", "r_lightmap, r_fullbright, r_showtris (lines), r_showbboxes", E1M1 + ";wait60;r_lightmap 1;wait3;@shot lightmap;r_lightmap 0;r_fullbright 1;wait3;@shot fullbright;r_fullbright 0;r_showtris 1;wait3;@shot tris;r_showtris 0;r_showbboxes 1;wait3;@shot boxes")
 add("world_e1m2", "torches, sky opening with shafts, rain, brush models", "map e1m2;" + CALM + ";wait100;@shot start")
+add("world_ad", "an Arcane Dimensions map: 139 textures in sight, fences, fog, hundreds of brush entities; r_showtris over it", "vr_campaign_native ad;wait30;map ad_tfuma;" + CALM + ";wait100;@shot start;setpos -1200 0 300 10 0 0;wait30;@shot over", timeout=200, games="-game ad -game quakevr")
+add("world_hipnotic", "a Scourge of Armagon map", "map hip1m1;" + CALM + ";wait100;@shot start", timeout=150)
+add("world_rogue", "a Dissolution of Eternity map", "map r2m6;" + CALM + ";wait100;@shot start", timeout=150)
+# (two things NVIDIA's OpenGL does its own way show at each edge of 4500 faces: its anisotropic filter, and the place in the
+# pixel that is shaded with sample shading on at a share of 0. Both are left out, so what remains is ours.)
+add("world_many", "over 4096 draws of brush models: 750 boxes, each its own model with a texture a face (the hall has 12 brushes of its own)", HALL + ";gl_texture_anisotropy 1;vr_gl_sample_shading 0;exec golden.cfg;wait400;@shot many", timeout=200, cfg="\n".join(
+    ["vr_brush_box -118 -170 4 -112 -164 10 qvr_wall"] +
+    ["vr_brush_texture 13 %s %d" % t for t in (("qvr_ceiling", 0), ("qvr_floor", 1), ("qvr_light", 2), ("qvr_trim", 3), ("qvr_panel", 4), ("qvr_button", 5))] +
+    ["vr_brush_duplicate 13 %d %d %d" % (i % 25 * 9, i // 250 * 24, i // 25 % 10 * 9) for i in range(1, 750)]))
 # ---- sky, weather, fog
 add("sky_scroll", "the two-layer scrolling sky, rain", "map e1m5;" + CALM + ";vr_mock_look -30 0;wait100;@shot up",
     flat="map e1m5;" + CALM + ";setpos -576 192 171 -30 90 0;wait100;@shot up")
@@ -110,7 +121,9 @@ add("panels3d", "the calibration room: 3D text and pictures", "vr_scenario vrcal
 add("flat_e1m1", "the flat view: hands, visor HUD, corner HUD, classic bar, gamma and contrast", E1M1 + ";wait100;@shot visor;vr_flat_visor 0;wait20;@shot hud;hudstyle 0;viewsize 100;wait3;@shot classic;gamma 0.7;contrast 1.4;wait3;@shot gamma", mode="flat")
 add("flat_boot", "the visor's boot sweep and glitch", E1M1 + ";wait3;@shot fading;wait26;@shot sweeping", mode="flat")
 add("flat_menus", "2D menus: main, options, keys, settings", E1M1 + ";wait30;menu_main;wait5;@shot main;menu_options;wait5;@shot options;menu_keys;wait5;@shot keys;menu_vr;wait10;@shot settings", mode="flat")
-add("flat_console", "the console over the game", E1M1 + ";wait60;toggleconsole;wait30;@shot console;toggleconsole", mode="flat", unstable="the console prints start-up times")
+add("flat_menuclip", "the 2D batch ungrouped: small pictures new to the scrap; 2D's clip rectangle (Search's cards sliding, cut at the list's ends); the multiplied background",
+    "vr_draw_merge 0;hudstyle 0;vr_flat_visor 0;" + E1M1 + ";wait60;@shot bar;gl_texture_anisotropy 1;scr_menubgstyle 3;vr_menu_smooth_scroll_speed 1;menu_vr title Search;wait20;vr_mock_key text water;wait20;vr_mock_key mwheeldown;wait40;@shot search", mode="flat")
+add("flat_console", "the console over the game", E1M1 + ";wait60;toggleconsole;wait30;clear;cvarlist con_;cvarlist scr_con;wait30;@shot text;toggleconsole", mode="flat")
 add("flat_water", "under water: r_waterwarp 1 and 2, the colour shift", RANGE + ";setpos 600 450 -150 0 0 0;wait100;@shot under;r_waterwarp 2;wait5;@shot warp2", mode="flat")
 add("flat_beam", "the thunderbolt's beam; an enforcer's laser", RANGE + ";vr_test_give_wid 11;impulse 149;wait10;give c 50;impulse 55;wait60;+attack;wait12;@shot bolt;-attack;wait30;vr_physics_fire 4 0 -556 40;wait4;@shot laser", mode="flat")
 add("flat_aa", "flat TAA; render scale 0.6; MSAA 4x", HALL + ";vr_flat_taa 1;wait80;@shot taa;vr_flat_taa 0;vr_flat_render_scale 0.6;wait10;@shot scaled;vr_flat_render_scale 1;vid_fsaa 4;wait10;@shot msaa", mode="flat")
@@ -118,7 +131,7 @@ add("flat_hdr", "HDR output forced on: the 8-bit view of it", HALL + ";vr_flat_h
 add("flat_imgui", "ImGui windows over the game", E1M1 + ";wait30;vr_weatherstudio;wait20;@shot weather;vr_weatherstudio;vr_loadoutstudio;wait20;@shot loadout", mode="flat")
 add("flat_split", "split screen, four seats: each its own view, HUD, visor, screen flashes", "deathmatch 0;coop 1;maxplayers 4;vr_seat_render_test 4;map e1m1;@expect tiles;@expect flashes", mode="flat", timeout=150, until="seat_render_test: [0-9]+ passed")
 add("mixed_seats", "a headset's player and one at the desk: both eyes, the window with the second one's view and HUD, nobody's again when they leave", "deathmatch 0;coop 1;maxplayers 2;map e1m1;" + CALM + ";wait30;vr_coop_flatseat 1;wait80;@win desk;@ui eyes;vr_coop_flatseat 0;wait40;@win left")
-add("flat_loading", "the loading panel, over the console's frame dimmed: as drawn, and the window under it", E1M1 + ";wait30;vr_load_panel_shot 0.5;map e1m2;wait30;vr_load_panel_shot 0;" + ";".join(
+add("flat_loading", "the loading panel over the last frame dimmed: the window, and the panel's own picture", "map e1m2;wait30;" + E1M1 + ";wait30;vr_load_panel_shot 0.5;map e1m2;wait30;vr_load_panel_shot 0;" + ";".join(
     "@expect %s_window;@expect %s" % (p, p) for p in ("entities", "models", "sounds")), mode="flat", unstable="the seconds under the bar")
 add("flat_maps", "maps one after another: the new map's picture, nothing left of the old", E1M1 + ";wait30;map e1m2;wait60;@shot e1m2;map e1m1;" + CALM + ";wait100;@shot back", mode="flat")
 add("flat_resize", "the window smaller, larger and as it was: its render targets made anew", HALL + ";wait60;vid_unlock;vid_width 800;vid_height 600;vid_restart;wait30;@shot small;vid_width 1280;vid_height 720;vid_restart;wait30;@shot large;vid_width 960;vid_height 540;vid_restart;wait30;@shot back", mode="flat")
