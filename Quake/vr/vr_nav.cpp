@@ -232,8 +232,7 @@ struct Obstacle
 struct ObstacleTile
 {
     int                  x = 0, y = 0;
-    za::Vector<Obstacle> obstacles;
-    za::Vector<Link>     links;
+    za::SmallVector<za::SizeT, 4> obstacles; // indices into the batch snapshot
     Tile                 out{0, 0, nullptr, 0};
     double               ms     = 0.0;
     bool                 carved = false,
@@ -292,6 +291,26 @@ struct CarveSrc
     za::U32                   gen = 0; // NavState::carveGen it was taken at (0: none)
     za::Vector<unsigned char> removed;
     BrushSet                  set;
+};
+
+// Separate writes while brush chunks are triangulated in parallel. Merge in input order.
+struct TriChunk
+{
+    za::Vector<float>         verts;
+    za::Vector<int>           tris;
+    za::Vector<unsigned char> walkable;
+    za::Vector<int>           triBrush;
+    za::Vector<glm::vec4>     boxes;
+    za::Vector<za::SizeT>     cut; // (the brushes cut to the world's box)
+};
+
+// Only accessed by the class's single in-flight obstacle job. Carve bins are indexed by batch slot,
+// so carving a few tiles does not allocate two more grids of vectors on a large map.
+struct CarveScratch
+{
+    Geometry                    geo;
+    za::Vector<TriChunk>        chunks;
+    za::Vector<za::Vector<int>> bins, brushBins;
 };
 
 // One size class: its monsters' radius (half width) and height, its navmesh and query.
@@ -355,6 +374,9 @@ struct NavClass
     jobs::Future<void>                    obsJob;
     bool                                  obsPending = false;
     za::Vector<ObstacleTile>              obsTiles;
+    za::Vector<Obstacle>                  obsMarks; // each overlapping footprint copied once per batch
+    CarveScratch                          carveScratch;
+    za::Vector<int>                       obsIndex; // grid tile -> batch slot, -1 if absent
     double                                obsAt = 0.0, obsJobMs = 0.0;
     za::U64                               obsDue = 0; // the server frame the batch goes in on (jobClock; 0: when done)
     int obsBatches                               = 0; // batches started (its first lands on vr_nav_job_frames_first)
@@ -741,7 +763,7 @@ constexpr float worldBoxMargin = 128.f;
 // that reaches beyond the world's box (one vr_hull recovered from an open leaf outside the map: old vrstart had faces
 // 30,000 units out, which stretched the mesh's bounds past Recast's 16,382 units of height and lost the whole island)
 // is cut to that box: its planes get the box's six, in the set too (fillSolids reads them), their faces never walkable.
-void triangulate(BrushSet& set, Geometry& g, float slope)
+void triangulate(BrushSet& set, Geometry& g, float slope, za::Vector<TriChunk>& outs)
 {
     const float walkZ = za::cos(glm::radians(slope));
     glm::vec3   boxLo{-1e30f}, boxHi{1e30f};
@@ -756,18 +778,8 @@ void triangulate(BrushSet& set, Geometry& g, float slope)
                                     {0.f, -1.f, 0.f, -boxLo.y},
                                     {0.f, 0.f, 1.f, boxHi.z},
                                     {0.f, 0.f, -1.f, -boxLo.z}};
-    struct Out
-    {
-        za::Vector<float>         verts;
-        za::Vector<int>           tris;
-        za::Vector<unsigned char> walkable;
-        za::Vector<int>           triBrush;
-        za::Vector<glm::vec4>     boxes;
-        za::Vector<za::SizeT>     cut; // (the brushes cut to the world's box)
-    };
     constexpr za::SizeT chunk = 256;
     const za::SizeT     n     = set.brushes.size();
-    za::Vector<Out>     outs;
     outs.resize((n + chunk - 1) / chunk);
     jobs::parallelFor(brushSite,
                       outs.size(),
@@ -777,7 +789,13 @@ void triangulate(BrushSet& set, Geometry& g, float slope)
         brushes::Brush br;
         for (za::SizeT c = begin; c < end; ++c)
         {
-            Out& o = outs[c];
+            TriChunk& o = outs[c];
+            o.verts.clear();
+            o.tris.clear();
+            o.walkable.clear();
+            o.triBrush.clear();
+            o.boxes.clear();
+            o.cut.clear();
             for (za::SizeT i = c * chunk; i < za::min(n, (c + 1) * chunk); ++i)
             {
                 const hull::NavBrush& b      = set.brushes[i];
@@ -844,7 +862,9 @@ void triangulate(BrushSet& set, Geometry& g, float slope)
     g.tris.clear();
     g.walkable.clear();
     g.triBrush.clear();
-    for (const Out& o : outs)
+    g.boxes.clear();
+    g.cutBrushes = 0;
+    for (const TriChunk& o : outs)
     {
         const int base = static_cast<int>(g.verts.size() / 3);
         g.verts.emplaceBackRange(o.verts.data(), o.verts.size());
@@ -1071,12 +1091,19 @@ bool erodeWithBand(rcContext& ctx, int radius, int narrowRadius, rcCompactHeight
 // The props' obstacles cut out of the tile's floor before its erosion (so the clearance keeps the box off them as off a
 // wall): the spans under each outline whose floor is under the prop's bottom by less than the class's height (its head
 // would meet it) and under its top by more than a step (it can't step over it).
-void markObstacles(rcContext& ctx, const za::Vector<Obstacle>& obstacles, const rcConfig& cfg, rcCompactHeightfield& chf)
+struct TileMarks
+{
+    const ObstacleTile&         tile;
+    const za::Vector<Obstacle>& marks;
+};
+
+void markObstacles(rcContext& ctx, const TileMarks& obstacles, const rcConfig& cfg, rcCompactHeightfield& chf)
 {
     const float height = static_cast<float>(cfg.walkableHeight) * cfg.ch,
                 climb  = static_cast<float>(cfg.walkableClimb) * cfg.ch;
-    for (const Obstacle& o : obstacles)
+    for (const auto index : obstacles.tile.obstacles)
     {
+        const Obstacle& o = obstacles.marks[index];
         float verts[maxObstacleVerts * 3];
         for (int k = 0; k < o.count; ++k)
         {
@@ -1103,16 +1130,16 @@ struct CarveTile
     const za::Vector<unsigned char>* removed  = nullptr;
 };
 
-bool buildTile(const Geometry&             g,
-               const za::Vector<int>&      bin,
-               const za::Vector<int>&      brushBin,
-               const rcConfig&             base,
-               int                         narrowRadius,
-               int                         tx,
-               int                         ty,
-               TileSrc&                    out,
-               const za::Vector<Obstacle>* obstacles = nullptr,
-               const CarveTile*            carve     = nullptr)
+bool buildTile(const Geometry&        g,
+               const za::Vector<int>& bin,
+               const za::Vector<int>& brushBin,
+               const rcConfig&        base,
+               int                    narrowRadius,
+               int                    tx,
+               int                    ty,
+               TileSrc&               out,
+               const TileMarks*       obstacles = nullptr,
+               const CarveTile*       carve     = nullptr)
 {
     rcConfig    cfg = base;
     const float tw  = static_cast<float>(cfg.tileSize) * cfg.cs;
@@ -1832,21 +1859,19 @@ rcConfig classConfig(const Settings& s, const NavClass& c, const Grid& grid, int
     return cfg;
 }
 
-// Each triangle and brush into the tiles its bounds (with the border) reach; `want` (per tile; null: all) the tiles
-// binned (a props' batch: the few it rebuilds).
-void binTiles(const Geometry&                  g,
-              const Grid&                      grid,
-              const rcConfig&                  cfg,
-              const za::Vector<unsigned char>* want,
-              za::Vector<za::Vector<int>>&     bins,
-              za::Vector<za::Vector<int>>&     brushBins)
+// Assign geometry to tiles including the border. A batch supplies a grid-to-bin index, -1 to skip.
+// The full mesh uses the grid index directly. Only selected bins are appended to.
+void binTiles(const Geometry&              g,
+              const Grid&                  grid,
+              const rcConfig&              cfg,
+              const za::Vector<int>*       slots,
+              za::Vector<za::Vector<int>>& bins,
+              za::Vector<za::Vector<int>>& brushBins)
 {
     const int   tilesX = grid.tilesX, tilesY = grid.tilesY;
     const float tw     = static_cast<float>(cfg.tileSize) * cfg.cs;
     const float border = static_cast<float>(cfg.borderSize) * cfg.cs;
-    bins.resize(static_cast<za::SizeT>(tilesX * tilesY));
-    brushBins.resize(bins.size());
-    const auto wanted   = [want](za::SizeT i) { return !want || (*want)[i] != 0; };
+    const auto  slotOf   = [slots](int i) { return slots ? (*slots)[static_cast<za::SizeT>(i)] : i; };
     const int  triCount = static_cast<int>(g.walkable.size());
     for (int t = 0; t < triCount; ++t)
     {
@@ -1867,10 +1892,10 @@ void binTiles(const Geometry&                  g,
         {
             for (int x = x0; x <= x1; ++x)
             {
-                const auto i = static_cast<za::SizeT>(y * tilesX + x);
-                if (wanted(i))
+                const int slot = slotOf(y * tilesX + x);
+                if (slot >= 0)
                 {
-                    bins[i].pushBack(t);
+                    bins[static_cast<za::SizeT>(slot)].pushBack(t);
                 }
             }
         }
@@ -1890,10 +1915,10 @@ void binTiles(const Geometry&                  g,
         {
             for (int x = x0; x <= x1; ++x)
             {
-                const auto i = static_cast<za::SizeT>(y * tilesX + x);
-                if (wanted(i))
+                const int slot = slotOf(y * tilesX + x);
+                if (slot >= 0)
                 {
-                    brushBins[i].pushBack(static_cast<int>(b));
+                    brushBins[static_cast<za::SizeT>(slot)].pushBack(static_cast<int>(b));
                 }
             }
         }
@@ -1931,6 +1956,8 @@ void buildClass(const Geometry& g, const Settings& s, NavClass& c, float share)
     const int                   tilesX = grid.tilesX, tilesY = grid.tilesY;
     const float                 tw = static_cast<float>(cfg.tileSize) * s.cs;
     za::Vector<za::Vector<int>> bins, brushBins;
+    bins.resize(static_cast<za::SizeT>(tilesX * tilesY));
+    brushBins.resize(bins.size());
     binTiles(g, grid, cfg, nullptr, bins, brushBins);
     za::Vector<TileSrc>       srcs;
     za::Vector<unsigned char> has;
@@ -3353,53 +3380,53 @@ void runObstacleBatch(NavClass& c)
     const Grid                grid         = gridFor(g, s);
     int                       narrowRadius = 0;
     const rcConfig            cfg          = classConfig(s, c, grid, narrowRadius);
-    za::Vector<unsigned char> want;
-    want.resize(c.binned.size(), 0);
+    // obsIndex is empty (-1) after scatter. Write directly into the permanent bins of newly touched tiles.
+    auto& slots = c.obsIndex;
     bool need = false;
     for (const ObstacleTile& t : c.obsTiles)
     {
         const auto ti = static_cast<za::SizeT>(t.y * c.tilesX + t.x);
         if (!c.binned[ti])
         {
-            want[ti] = 1;
-            need     = true;
+            slots[ti]    = static_cast<int>(ti);
+            c.binned[ti] = 1;
+            need         = true;
         }
     }
     if (need)
     {
-        za::Vector<za::Vector<int>> bins, brushBins;
-        binTiles(g, grid, cfg, &want, bins, brushBins);
-        for (za::SizeT ti = 0; ti < want.size(); ++ti)
-        {
-            if (want[ti])
-            {
-                c.obsBins[ti]      = ZA_MOVE(bins[ti]);
-                c.obsBrushBins[ti] = ZA_MOVE(brushBins[ti]);
-                c.binned[ti]       = 1;
-            }
-        }
+        binTiles(g, grid, cfg, &slots, c.obsBins, c.obsBrushBins);
     }
     // The carve's geometry (geomodnav): filter the snapshot to brushes that can overlap the dirty tiles' XY box
     // (half-space separating-plane test) so each crater only triangulates local brushes instead of every carved brush
     // in the map.
-    za::Vector<unsigned char>   carveWant;
-    za::Vector<za::Vector<int>> carveBins, carveBrushBins;
-    int                         carveMinX = c.tilesX, carveMaxX = -1, carveMinY = c.tilesY, carveMaxY = -1;
-    for (const ObstacleTile& t : c.obsTiles)
+    CarveScratch& scratch       = c.carveScratch;
+    Geometry&     localCarveGeo = scratch.geo;
+    int           carveMinX = c.tilesX, carveMaxX = -1, carveMinY = c.tilesY, carveMaxY = -1;
+    for (za::SizeT i = 0; i < c.obsTiles.size(); ++i)
     {
+        const ObstacleTile& t                               = c.obsTiles[i];
+        slots[static_cast<za::SizeT>(t.y * c.tilesX + t.x)] = t.carved ? static_cast<int>(i) : -1;
         if (t.carved)
         {
-            carveWant.resize(c.binned.size(), 0);
-            carveWant[static_cast<za::SizeT>(t.y * c.tilesX + t.x)] = 1;
-            carveMinX                                               = za::min(carveMinX, t.x);
-            carveMaxX                                               = za::max(carveMaxX, t.x);
-            carveMinY                                               = za::min(carveMinY, t.y);
-            carveMaxY                                               = za::max(carveMaxY, t.y);
+            carveMinX = za::min(carveMinX, t.x);
+            carveMaxX = za::max(carveMaxX, t.x);
+            carveMinY = za::min(carveMinY, t.y);
+            carveMaxY = za::max(carveMaxY, t.y);
         }
     }
-    Geometry localCarveGeo;
-    if (!carveWant.empty())
+    if (carveMaxX >= 0)
     {
+        if (scratch.bins.size() < c.obsTiles.size())
+        {
+            scratch.bins.resize(c.obsTiles.size());
+            scratch.brushBins.resize(c.obsTiles.size());
+        }
+        for (za::SizeT i = 0; i < c.obsTiles.size(); ++i)
+        {
+            scratch.bins[i].clear();
+            scratch.brushBins[i].clear();
+        }
         const float tw     = static_cast<float>(cfg.tileSize) * cfg.cs;
         const float border = static_cast<float>(cfg.borderSize) * cfg.cs;
         const float qMinX  = g.bmin.x + static_cast<float>(carveMinX) * tw - border - 2.f;
@@ -3409,8 +3436,10 @@ void runObstacleBatch(NavClass& c)
         const float qMinZ  = g.world ? g.world->mins[2] - worldBoxMargin : -1e30f;
         const float qMaxZ  = g.world ? g.world->maxs[2] + worldBoxMargin : 1e30f;
         BrushSet    filtered;
-        filtered.brushes.reserve(c.carveSrc.set.brushes.size());
-        filtered.planes.reserve(c.carveSrc.set.planes.size());
+        filtered.brushes.swap(localCarveGeo.solids);
+        filtered.planes.swap(localCarveGeo.planes);
+        filtered.brushes.clear();
+        filtered.planes.clear();
         for (const hull::NavBrush& b : c.carveSrc.set.brushes)
         {
             bool outside = false;
@@ -3438,12 +3467,14 @@ void runObstacleBatch(NavClass& c)
             filtered.brushes.pushBack(nb);
         }
         localCarveGeo.world = g.world;
-        triangulate(filtered, localCarveGeo, s.slope);
+        triangulate(filtered, localCarveGeo, s.slope, scratch.chunks);
         localCarveGeo.planes = ZA_MOVE(filtered.planes);
         localCarveGeo.solids = ZA_MOVE(filtered.brushes);
         localCarveGeo.bmin   = g.bmin; // (binned and built on the map's grid)
         localCarveGeo.bmax   = g.bmax;
-        binTiles(localCarveGeo, grid, cfg, &carveWant, carveBins, carveBrushBins);
+        binTiles(localCarveGeo, grid, cfg, &slots, scratch.bins, scratch.brushBins);
+        for (const ObstacleTile& t : c.obsTiles)
+            slots[static_cast<za::SizeT>(t.y * c.tilesX + t.x)] = -1;
     }
     jobs::parallelFor(tileSite,
                       c.obsTiles.size(),
@@ -3459,13 +3490,14 @@ void runObstacleBatch(NavClass& c)
             CarveTile     carve;
             if (t.carved)
             {
-                carve = CarveTile{&localCarveGeo, &carveBins[ti], &carveBrushBins[ti], &c.carveSrc.removed};
+                carve = CarveTile{&localCarveGeo, &scratch.bins[i], &scratch.brushBins[i], &c.carveSrc.removed};
             }
-            const bool any = !c.obsBins[ti].empty() || (t.carved && !carveBins[ti].empty());
+            const TileMarks marks{t, c.obsMarks};
+            const bool      any = !c.obsBins[ti].empty() || (t.carved && !scratch.bins[i].empty());
             if (any &&
-                buildTile(g, c.obsBins[ti], c.obsBrushBins[ti], cfg, narrowRadius, t.x, t.y, src, &t.obstacles, t.carved ? &carve : nullptr))
+                buildTile(g, c.obsBins[ti], c.obsBrushBins[ti], cfg, narrowRadius, t.x, t.y, src, &marks, t.carved ? &carve : nullptr))
             {
-                (void)tileData(src, c, s, t.links, t.out);
+                (void)tileData(src, c, s, c.originalLinks[ti], t.out);
                 rcFreePolyMesh(src.pmesh);
                 rcFreePolyMeshDetail(src.dmesh);
             }
@@ -3552,49 +3584,54 @@ void startObstacleBatch(NavClass& c, int ci, double now)
     {
         return;
     }
-    c.anyDirty    = false;
-    bool restored = false;
+    c.anyDirty = false;
+    c.obsMarks.clear();
     for (za::SizeT ti = 0; ti < c.dirty.size(); ++ti)
     {
-        if (!c.dirty[ti])
+        if (c.dirty[ti])
         {
-            continue;
+            c.dirty[ti]      = 0;
+            c.obsIndex[ti]   = static_cast<int>(c.obsTiles.size());
+            ObstacleTile& t  = c.obsTiles.emplaceBack();
+            t.x              = static_cast<int>(ti) % c.tilesX;
+            t.y              = static_cast<int>(ti) / c.tilesX;
+            t.carved         = c.carved[ti] != 0;
+            t.carveFlagged   = c.carveDirty[ti] != 0;
+            c.carveDirty[ti] = 0;
         }
-        c.dirty[ti]    = 0;
-        const int    x = static_cast<int>(ti) % c.tilesX, y = static_cast<int>(ti) / c.tilesX;
-        ObstacleTile t;
-        t.x              = x;
-        t.y              = y;
-        t.carved         = c.carved[ti] != 0;
-        t.carveFlagged   = c.carveDirty[ti] != 0;
-        c.carveDirty[ti] = 0;
-        for (const PropTrack& p : navState.props)
+    }
+
+    // Visit each footprint once, in the same prop then brush order within each tile. Only copy marks
+    // reaching this batch. The live props can move while the worker is reading the snapshot.
+    const auto scatter = [&](const Obstacle& mark)
+    {
+        const auto index = c.obsMarks.size();
+        obstacleTiles(c,
+                      mark,
+                      [&](int k)
         {
-            if (p.marked)
+            const int slot = c.obsIndex[static_cast<za::SizeT>(k)];
+            if (slot >= 0)
             {
-                obstacleTiles(c,
-                              p.mark,
-                              [&](int k)
-                {
-                    if (static_cast<za::SizeT>(k) == ti)
-                    {
-                        t.obstacles.pushBack(p.mark);
-                    }
-                });
+                if (index == c.obsMarks.size())
+                    c.obsMarks.pushBack(mark);
+                c.obsTiles[static_cast<za::SizeT>(slot)].obstacles.pushBack(index);
             }
-        }
-        for (const BrushObstacle& bo : navState.brushObs)
-        {
-            obstacleTiles(c,
-                          bo.mark,
-                          [&](int k)
-            {
-                if (static_cast<za::SizeT>(k) == ti)
-                {
-                    t.obstacles.pushBack(bo.mark);
-                }
-            });
-        }
+        });
+    };
+    for (const PropTrack& p : navState.props)
+        if (p.marked)
+            scatter(p.mark);
+    for (const BrushObstacle& bo : navState.brushObs)
+        scatter(bo.mark);
+
+    bool      restored = false;
+    za::SizeT kept     = 0;
+    for (ObstacleTile& t : c.obsTiles)
+    {
+        const int  x = t.x, y = t.y;
+        const auto ti  = static_cast<za::SizeT>(y * c.tilesX + x);
+        c.obsIndex[ti] = -1;
         if (t.obstacles.empty() && !t.carved) // (a carved tile is never given its first data back: built again)
         {
             if (!c.original[ti].empty())
@@ -3623,10 +3660,13 @@ void startObstacleBatch(NavClass& c, int ci, double now)
                 c.originalLinks[ti].clear(); // (a carve may open one there)
             }
         }
-        t.links.emplaceBackRange(c.originalLinks[ti].data(), c.originalLinks[ti].size());
+        // originalLinks belongs to this class and is unchanged until the job joins.
         c.obsCarveTiles += t.carveFlagged ? 1 : 0;
-        c.obsTiles.pushBack(ZA_MOVE(t));
+        if (&c.obsTiles[kept] != &t)
+            c.obsTiles[kept] = ZA_MOVE(t);
+        ++kept;
     }
+    c.obsTiles.resize(kept);
     if (restored)
     {
         afterTilesChanged(c, ci);
@@ -3679,6 +3719,7 @@ void pollObstacles(double now)
             c.obsBins.resize(tiles);
             c.obsBrushBins.resize(tiles);
             c.binned.resize(tiles, 0);
+            c.obsIndex.resize(tiles, -1);
             c.carved.resize(tiles, 0);
             c.carveDirty.resize(tiles, 0);
             c.obsInit                           = true;
@@ -4685,7 +4726,10 @@ void afterLoad()
     gatherGates(g);
     g.shafts      = navshaft::shafts();
     g.shaftMargin = settingsNow().shaftMargin;
-    triangulate(set, g, vr_nav_slope.value);
+    {
+        za::Vector<TriChunk> chunks;
+        triangulate(set, g, vr_nav_slope.value, chunks);
+    }
     hashLiquids(g);
     const float spanReach = static_cast<float>(RC_SPAN_MAX_HEIGHT) * settingsNow().ch;
     if (g.bmax.y - g.bmin.y > spanReach) // (Recast's spans hold 13 bits: anything higher is cut off the mesh)
