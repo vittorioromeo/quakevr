@@ -6,9 +6,10 @@ writes, small and large, a texture with its levels, draws with the same state, a
 of each, in ns a call: `calls`, the calls themselves on the calling thread; `all`, with the frame's end and every thread of the
 process, the driver's too.
 
-Fails (1) when one has grown by a fifth (on a headset by a third) against core_speed.txt beside this file, which --keep writes anew. A figure is compared as
+Fails (1) when a kind's `calls` have grown by a fifth, or its `all` by a half, against core_speed.txt beside this file, which --keep
+writes anew. A figure is compared as
 its share of the yardstick, plain work timed in the same run; the quickest of --runs runs counts; one that is above is measured
-again, twice as often, before it is called grown.
+again, up to four times twice as often, before it is called grown: a busy PC slows a run, what the core does more it does in each.
 
   --form  developer: as the game is built here, with the checker; nocheck: the same with -vknocheck; release: built with QVR_RELEASE
   --runs  runs of each (5; a run is under a second on the PC, some seconds on a headset)
@@ -28,9 +29,10 @@ import selftest  # noqa: E402
 
 KEPT = HERE / "core_speed.txt"
 FORMS = {"developer": ("vkselftest", (), ()), "nocheck": ("vkselftest", (), ("-vknocheck",)), "release": ("vkspeed", ("-DQVR_RELEASE", "-DQVK_SPEED"), ())}
-GROWN = {"quest": 1.35}  # else a fifth; a headset's clocks follow the load, and two runs of the same differ by up to a fifth
-FIFTH = 1.2
+GROWN = {"calls": 1.2, "all": 1.5}  # (the frame's end in `all` is the system's work: 20 us on a quiet PC, 29 on a busy one)
 SLACK = {"calls": 12, "all": 25}  # ns: less than that is the clock's own
+ALONE = ("empty_frame", "image_write_one_a_frame")  # one call a frame, into cold caches: a busy PC moves it further
+ALONE_SLACK = {"calls": 250, "all": 5000}
 
 
 def once(place, program, words, a):
@@ -86,7 +88,9 @@ def grown(best, kept, place, form):
     for name, two in best.items():
         was = kept.get((place, form, name))
         for what, (share, ns) in two.items():
-            if was and share > was[what] * GROWN.get(place, FIFTH) and ns * (1 - was[what] / share) > SLACK[what]:
+            if place == "linux" and what == "all":
+                continue  # (lavapipe draws on the CPU: its threads' time is the pictures', not the calls')
+            if was and share > was[what] * GROWN[what] and ns * (1 - was[what] / share) > (ALONE_SLACK if name in ALONE else SLACK)[what]:
                 out.append((name, what, share, was[what]))
     return out
 
@@ -120,7 +124,9 @@ def main():
             def work():
                 best = measure(place, program, words, a, a.runs)
                 worse = [] if a.keep or a.show else grown(best, kept, place, form)
-                if worse:  # (a busy PC does that too)
+                for _ in range(4):  # (a busy PC does that too)
+                    if not worse:
+                        break
                     again = measure(place, program, words, a, a.runs * 2)
                     for kind, two in again.items():
                         for what, now in two.items():

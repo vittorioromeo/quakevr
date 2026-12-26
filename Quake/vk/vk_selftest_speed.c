@@ -331,14 +331,14 @@ void vk_selftest_speed (void)
 			calls[k][round] *= quickest / yards[k][round];
 			all[k][round] *= quickest / yards[k][round];
 		}
-	Con_SafePrintf ("speed: yardstick %.0f us; ns a call: the calls alone, best and middle of %d rounds; with the frame's end, all threads%s\n", quickest * unit * 1e6, ROUNDS,
+	Con_SafePrintf ("speed: yardstick %.0f us; ns a call: the calls alone, the lower quarter and middle of %d rounds; with the frame's end, all threads%s\n", quickest * unit * 1e6, ROUNDS,
 					vk_validating ? "; under validation: no figures of the core's" : vk_checking ? "; with the checker" : "");
 	for (k = 0; k < (int) countof (kinds); k++)
 	{
 		const double n = 1e9 / kinds[k].calls;
 		qsort (calls[k], ROUNDS, sizeof (calls[k][0]), Up);
 		qsort (all[k], ROUNDS, sizeof (all[k][0]), Up);
-		Con_SafePrintf ("SPEED %-28s %9.0f %9.0f   %9.0f %9.0f\n", kinds[k].name, calls[k][0] * n, calls[k][ROUNDS / 2] * n, all[k][0] * n, all[k][ROUNDS / 2] * n);
+		Con_SafePrintf ("SPEED %-28s %9.0f %9.0f   %9.0f %9.0f\n", kinds[k].name, calls[k][ROUNDS / 4] * n, calls[k][ROUNDS / 2] * n, all[k][ROUNDS / 4] * n, all[k][ROUNDS / 2] * n);
 		vk_check (calls[k][0] >= 0 && all[k][0] > 0, "no time was measured for %s", kinds[k].name);
 	}
 	Con_SafePrintf ("speed: (%x)\n", sum);
