@@ -1147,7 +1147,7 @@ void release()
     });
 }
 
-unsigned texture()
+qvk_tex texture()
 {
     MapState& map = window();
     return map.tex;

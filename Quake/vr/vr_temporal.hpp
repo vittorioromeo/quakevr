@@ -42,10 +42,10 @@ struct FlatViewStats
 // The flat window's TAA resolves so far (vr_dlss_test: none while DLSS resolves in its place).
 [[nodiscard]] unsigned flatTaaResolves();
 
-// VR_RenderView: once a frame before anything is drawn (the frame's slots for the models' positions), with the eye
-// targets' framebuffers (the motion target is attached to them while the eyes collect) and `size` (their allocated
+// VR_RenderView: once a frame before anything is drawn (the frame's slots for the models' positions), the eyes' targets
+// the engine's (framebufs: the motion target is attached to them while the eyes collect), with `size` (their allocated
 // size, at which the textures are made, and the part drawn this frame: another drawn size starts the history anew).
-void beginFrame(unsigned sceneFbo, unsigned compositeFbo, const stereo::ViewSize& size, int samples);
+void beginFrame(const stereo::ViewSize& size, int samples);
 
 // Around each eye's V_RenderView.
 void beginEye(int eye);

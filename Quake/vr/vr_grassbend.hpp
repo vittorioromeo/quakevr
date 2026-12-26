@@ -17,6 +17,8 @@
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
 
+#include "vk/qvk.h"
+
 namespace qvr
 {
 class SeatCtx;
@@ -82,7 +84,7 @@ void release();                 // the texture and the CPU copy freed (grass off
 // the bands' map compared with it, texel by texel; "vr_grass_bend_verify: ... PASS|FAIL" after the last.
 void verify(int frames);
 
-[[nodiscard]] unsigned texture(); // GLuint, 0 if none
+[[nodiscard]] qvk_tex texture(); // 0: none
 // The shader's uniforms: x: texel size, y: size, zw: the window's centre cell.
 [[nodiscard]] glm::vec4 uniform0();
 // The radius (from the view) its bends fade out over: x start, y end (inside the window).

@@ -1088,7 +1088,7 @@ void frameData(float picture[3][4])
 } // namespace qvr::gatepicture
 
 // R_DrawBrushModels_Water: the hub gate's picture for its teleport faces (unit 18, GatePictureTex; 0: none).
-extern "C" unsigned VR_GatePictureTexture(void)
+extern "C" qvk_tex VR_GatePictureTexture(void)
 {
     return qvr::gatepicture::st.shown == qvr::gatepicture::Shown::Ready && !qvr::gatepicture::st.hidden
                ? qvr::gatepicture::st.texture

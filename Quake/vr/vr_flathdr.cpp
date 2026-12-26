@@ -815,19 +815,15 @@ bool on()
     return st.frameOn;
 }
 
-unsigned windowTarget()
+qvk_image windowTarget()
 {
-    return st.frameOn ? st.target.fbo : 0u;
+    return {}; // (st.target: OpenGL's still)
 }
 
-unsigned postTarget()
+qvk_image postTarget()
 {
-    if (!st.frameOn)
-    {
-        return 0u;
-    }
-    st.written = true;
-    return st.target.fbo;
+    st.written = st.written || st.frameOn;
+    return windowTarget();
 }
 
 bool wantsBridge()
@@ -863,11 +859,9 @@ void scRgb(const float in[3], float out[3])
     mapPixel(in, out, mapping());
 }
 
-unsigned sourceFbo(int& w, int& h)
+qvk_image source()
 {
-    w = st.target.width;
-    h = st.target.height;
-    return st.target.fbo;
+    return {}; // (st.target: OpenGL's still)
 }
 
 const char* unavailableReason()
@@ -891,13 +885,13 @@ const char* unavailableReason()
 #endif
 }
 
-void drawTarget(unsigned fbo, int w, int h, bool flip, float gain)
+void drawTarget(qvk_cmd* /* c */, int w, int h, float gain)
 {
     if (!ensurePrograms() || !st.target.fbo)
     {
         return;
     }
-    drawPresentPass(st.target.tex, fbo, w, h, flip, gain);
+    drawPresentPass(st.target.tex, GL_BoundDrawFramebuffer(), w, h, false, gain);
     st.presentDraws++;
 }
 
@@ -907,13 +901,13 @@ float brightest()
     return za::pow(mp.top, mp.g) * mp.m;
 }
 
-void drawSdr(unsigned fbo)
+void drawSdr(qvk_cmd* /* c */)
 {
     if (!ensurePrograms() || !st.target.fbo)
     {
         return;
     }
-    GL_BindFramebufferFunc(GL_FRAMEBUFFER, fbo);
+    GL_BindFramebufferFunc(GL_FRAMEBUFFER, GL_BoundDrawFramebuffer());
     glViewport(0, 0, st.target.width, st.target.height);
     GL_UseProgram(st.sdrProgram);
     GL_SetState(GLS_BLEND_OPAQUE | GLS_NO_ZTEST | GLS_NO_ZWRITE | GLS_CULL_NONE | GLS_ATTRIBS(0));
@@ -922,8 +916,9 @@ void drawSdr(unsigned fbo)
     glDrawArrays(GL_TRIANGLES, 0, 3);
 }
 
-void drawForPresent(unsigned fbo, int w, int h)
+void drawForPresent(qvk_cmd* /* c */, int w, int h)
 {
+    const GLuint fbo = GL_BoundDrawFramebuffer();
     if (!ensurePrograms())
     {
         return;
@@ -992,7 +987,8 @@ extern "C" void VR_FlatHdrResolve(void)
         return;
     }
     st.resolveTime.begin();
-    flathdr::drawSdr(0);
+    GL_BindFramebufferFunc(GL_FRAMEBUFFER, 0);
+    flathdr::drawSdr(nullptr);
     st.resolveTime.end();
     st.fresh = true;
     st.resolves++;

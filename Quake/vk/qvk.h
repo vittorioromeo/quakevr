@@ -105,9 +105,12 @@ typedef enum { QVK_ST_OFF, QVK_ST_MARK_SKY /* bit 1 */, QVK_ST_ON_SKY, QVK_ST_MA
     QVK_ST_ONCE_CLEAR, QVK_ST_UNDER_SKIP /* 0x7c: not where it equals stencilref */, QVK_ST_UNDER_MARK, QVK_ST_UNDER_CLEAR, QVK_ST_WASH /* equal 0, increment */ } qvk_stencil;
 typedef enum { QVK_TRIANGLES, QVK_TRIANGLE_STRIP, QVK_LINES } qvk_topology;
 typedef enum {
+#pragma push_macro("V") // (game_rt.h's)
+#undef V
 #define V(name, stride0, stride1, attributes) QVK_V_##name,
 #include "qvk_vertex.inc"
 #undef V
+#pragma pop_macro("V")
     QVK_V_COUNT } qvk_vertex;
 enum { QVK_WIRE = 1, QVK_DEPTH_CLAMP = 2, QVK_COVERAGE = 4 /* alpha to coverage, alpha to one */, QVK_NOT_PER_SAMPLE = 8 /* a shading a pixel whatever the pass says: particles */,
     QVK_MOTION = 16 /* writes the motion target too */, QVK_NO_COLOR = 32, QVK_ONLY_R = 64, QVK_ONLY_G = 128, QVK_ONLY_B = 256, QVK_ONLY_A = 512, QVK_ONLY_RGB = 64 | 128 | 256,
