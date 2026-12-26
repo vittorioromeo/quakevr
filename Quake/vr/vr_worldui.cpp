@@ -1211,7 +1211,7 @@ void drawFace(Panel& p, int i)
                             za::clamp(static_cast<int>(za::fabs(vTop - vBottom) * canvasHeight + 0.5f), 8, canvasHeight)};
     const bool resized = !p.face.tex || p.face.width != pixels.x || p.face.height != pixels.y;
     faceOfSize(p, pixels);
-    if (!p.face.ensure(pixels.x, pixels.y, gfx::RenderTargetFormat{.mipmaps = true, .fboName = "vr canvas"}, "world menu panel"))
+    if (!p.face.ensure(pixels.x, pixels.y, gfx::RenderTargetFormat{.mipmaps = true}, "world menu panel"))
     {
         return false;
     }

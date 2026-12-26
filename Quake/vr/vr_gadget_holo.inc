@@ -601,7 +601,7 @@ void renderHologram()
         QVR_TRACY_SCOPE(tracyTarget, "gadget hologram: target");
         made = holoTarget.ensure(holoWidth * holoTexels,
                                  holoHeight * holoTexels,
-                                 gfx::RenderTargetFormat{.mipmaps = true, .fboName = "vr canvas"},
+                                 gfx::RenderTargetFormat{.mipmaps = true},
                                  "gadget hologram");
     }
     if (!made)

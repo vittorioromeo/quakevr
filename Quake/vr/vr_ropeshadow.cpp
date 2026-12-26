@@ -28,6 +28,7 @@
 #include "vr_climbrope.hpp"
 #include "vr_engine_render.hpp"
 #include "vr_gfx.hpp"
+#include "vr_glutil_gl.hpp"
 #include "vr_profile.hpp"
 #include "vr_testkit.hpp"
 
