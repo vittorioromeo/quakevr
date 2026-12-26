@@ -66,30 +66,7 @@ constexpr const char* kStarting = "NVIDIA DLSS is starting (a few seconds after 
 // DLSS's inputs into its shared textures: the depth (the depth/stencil texture's) into the R32F one, the scene's colour
 // and the motion with every texel that is not a number made 0. One such texel stays in DLSS's own history and spreads
 // over the view, black until its feature is made again (vid_restart); the TAA's resolve drops them the same way.
-constexpr const char* depthCopyCs = R"(#version 430
-layout(local_size_x = 16, local_size_y = 16) in;
-layout(binding = 0) uniform sampler2D Depth;
-layout(binding = 1) uniform sampler2D Color;
-layout(binding = 2) uniform sampler2D Motion;
-layout(binding = 0, r32f) uniform writeonly image2D DepthOut;
-layout(binding = 1, rgba16f) uniform writeonly image2D ColorOut;
-layout(binding = 2, rg16f) uniform writeonly image2D MotionOut;
-void main()
-{
-    ivec2 p = ivec2(gl_GlobalInvocationID.xy);
-    if (any(greaterThanEqual(p, imageSize(DepthOut))))
-        return;
-    imageStore(DepthOut, p, vec4(texelFetch(Depth, p, 0).r));
-    vec4 c = texelFetch(Color, p, 0);
-    if (any(isnan(c)) || any(isinf(c)))
-        c = vec4(0.0, 0.0, 0.0, 1.0);
-    imageStore(ColorOut, p, clamp(c, vec4(-65504.0), vec4(65504.0)));
-    vec2 m = texelFetch(Motion, p, 0).rg;
-    if (any(isnan(m)) || any(isinf(m)))
-        m = vec2(0.0);
-    imageStore(MotionOut, p, vec4(m, 0.0, 0.0));
-}
-)";
+constexpr const char* depthCopyCs = ""; // Quake/shaders/upscale/dlss_depth.comp
 
 struct DlssTest
 {

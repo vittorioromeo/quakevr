@@ -305,6 +305,10 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--build", action="store_true")
     args = ap.parse_args()
+    import shader_move
+    with open(f"{TREE}/{shader_move.TABLE}", encoding="utf-8") as f:
+        if shader_move.is_emptied(shader_move.Mover(shader_move.Sources(TREE), shader_move.read_table(f.read()))):
+            raise SystemExit("shader_dump.py: this tree's strings are empty (shader_move.py --empty): run it in a tree of a commit that has them")
     build(args.out)
     if not args.build:
         with concurrent.futures.ThreadPoolExecutor(2) as pool:

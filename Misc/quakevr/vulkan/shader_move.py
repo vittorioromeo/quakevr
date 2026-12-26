@@ -7,7 +7,8 @@ through read_table(). `next` still has the strings when this tree has empty ones
   shader_move.py                              write the files (after --empty: the numbers alone)
   shader_move.py --check                      do the files still say what the strings say, and is there a text in C that no line of moved.txt names?
                                               (after --empty: are the strings empty, the numbers the same)
-  shader_move.py --empty                      if the files say what the strings say: leave an empty string under each old name
+  shader_move.py --empty                      if the files say what the strings say: leave an empty string under each old name, its file named beside it
+                                              (again, after a merge: those that came back and are what their file says; the others are named)
   shader_move.py --ref next --out <folder>    the files as a commit's strings give them, into another folder
   shader_move.py --prove <dumps> --out <folder> [--sdk <Vulkan SDK>]
         the proof: every word of each text, in every #if; then every stage that shader_dump.py's runs gave the driver, and those no run
@@ -76,6 +77,9 @@ KINDS = r"(?:[iub]?vec[234]|mat[234](?:x[234])?|[iu]?(?:sampler|image)(?:1D|2D|3
 SHADER = re.compile(rf"\bvoid\s+main\s*\(\s*(?:void)?\s*\)(?!\s*\{{\s*\}})|^[ \t]*(?:layout\s*\([^)]*\)\s*)?(?:\w+[ \t]+){{0,4}}{KINDS}[ \t]+\w+\s*[(;=\[]"
                     rf"|\b(?:buffer|uniform)\s+\w+\s*\{{", re.M)
 MAYBE = r"main *\(|vec[234][^_A-Za-z0-9]|mat[234][^_A-Za-z0-9]|mat[234]x[234]|(sampler|image)(1D|2D|3D|Cube|Buffer)|(buffer|uniform) +[A-Za-z_0-9]+ *($|\{|\\n)"  # (of a line: git grep's)
+# A line of code: enough in the files that the table names, where a piece may be statements alone.
+STATEMENT = re.compile(r"[;{}][ \t]*(?://[^\n]*)?\n")
+EMPTY_MAIN = re.compile(r"\bvoid\s+main\s*\(\s*(?:void)?\s*\)\s*\{\s*\}")
 CODE = (".c", ".cc", ".cpp", ".cxx", ".h", ".hpp", ".inc", ".inl")
 
 
@@ -156,15 +160,13 @@ class Sources:
         params = [p.strip() for p in m["params"].split(",")] if kind == "nl" and m["params"] is not None else None
         return Def(source, name, params, tokens, said_above(text, text.rfind("\n", 0, m.start() + 1) + 1), (m.end(), end))
 
-    def with_texts(self):
-        """The C files that may have a shader's text in them."""
-        where = [self.ref, "--"] if self.ref else ["--"]
-        r = subprocess.run(["git", "-C", self.tree, "grep", "-lIE", *([] if self.ref else ["--no-index", "--exclude-standard"]), "-e", MAYBE, *where, "Quake"], capture_output=True, text=True)
+    def with_line(self, what, where):
+        """The C files that have such a line."""
+        r = subprocess.run(["git", "-C", self.tree, "grep", "-lIE", *([] if self.ref else ["--no-index", "--exclude-standard"]), "-e", what, *([self.ref] if self.ref else []), "--", where],
+                           capture_output=True, text=True)
         if r.returncode > 1:
             raise Bad(f"git grep: {r.stderr.strip()}")
-        paths = sorted(p for x in r.stdout.splitlines() if (p := x[len(self.ref) + 1:] if self.ref else x).endswith(CODE))
-        self.fetch(paths)
-        return paths
+        return {p for x in r.stdout.splitlines() if (p := x[len(self.ref) + 1:] if self.ref else x).endswith(CODE)}
 
     def fetch(self, paths):
         """A commit's files with one call of git (a hundred calls take minutes on a busy PC)."""
@@ -547,9 +549,15 @@ def is_empty(d):
     return all(t.kind == "comment" or t.kind == "str" and t.text == '""' or t.kind == "p" and t.text in "{}" for t in d.tokens)
 
 
+def text_macros(text):
+    """Where the macros stand that are strings and nothing else."""
+    spans = [m.span(1) for m in re.finditer(r"^[ \t]*#[ \t]*define[ \t]+\w+(?:\([^)]*\))?((?:\\\n|[^\n])*)", text, re.M)]
+    return [(a, b) for a, b in spans if not re.search(r"[;=]", LITERAL.sub("", text[a:b]))]
+
+
 def strays(mover):
     """The shaders' texts in C that no line of the table names: a merge of `next` brought them, and --empty would leave them there."""
-    known, out = collections.defaultdict(list), []
+    known, out, closely = collections.defaultdict(list), [], mover.src.with_line('"', "Quake/*glsl*.h")
     for source, name in mover.home:
         try:
             d = mover.src.find(source, name)
@@ -557,12 +565,16 @@ def strays(mover):
             d = None
         if d:
             known[source].append(d.span)
-    for path in mover.src.with_texts():
+            closely.add(source)
+    paths = sorted(closely | mover.src.with_line(MAYBE, "Quake"))
+    mover.src.fetch(paths)
+    for path in paths:
         text = mover.src.read(path)
-        found = []
+        found, macros = [], text_macros(text) if path in closely else []
         for m in LITERAL.finditer(text):
             said = m["raw"] if m["raw"] is not None else re.sub(r"\\[nt]", "\n", m["str"] or "")
-            if SHADER.search(said) and not any(a <= m.start() < b for a, b in known[path]):
+            is_text = SHADER.search(said) or path in closely and STATEMENT.search(EMPTY_MAIN.sub("", said)) or said and any(a <= m.start() < b for a, b in macros)
+            if is_text and not any(a <= m.start() < b for a, b in known[path]):
                 found.append(m.start())
         code, last = LITERAL.sub(lambda m: re.sub(r"[^\n]", " ", m[0]), text) if found else "", None
         for at in found:
@@ -581,6 +593,24 @@ def is_emptied(mover):
     return any(os.path.exists(f"{mover.src.tree}/{key[0]}") and (d := mover.src.find(*key)) and is_empty(d) for key in mover.home)
 
 
+def on_disk(folder, f):
+    try:
+        with open(f"{folder}/{f}", encoding="utf-8", newline="") as h:
+            return h.read().replace("\r\n", "\n")
+    except OSError:
+        return None
+
+
+def came_back(mover, folder):
+    """In an emptied tree: the names that a merge gave their text again, and whose file is that text but for comments."""
+    def same(home):
+        try:
+            return home != "-" and without_comments(mover.file(home)).strip() == without_comments(on_disk(folder, home) or "").strip()
+        except Bad:
+            return False
+    return {key for key, home in mover.home.items() if os.path.exists(f"{mover.src.tree}/{key[0]}") and (d := mover.src.find(*key)) and not is_empty(d) and same(home)}
+
+
 def check(mover, folder):
     bad, empty, full = strays(mover), [], []
     for source, name in mover.home:
@@ -595,12 +625,7 @@ def check(mover, folder):
         bad += [f"{x} has a text, and other names of {TABLE} are empty: the text belongs into its file" for x in full]
     files = [NUMBERS] if emptied else list(mover.files)
     for f in files:
-        want = mover.file(f)
-        try:
-            with open(f"{folder}/{f}", encoding="utf-8", newline="") as h:
-                have = h.read().replace("\r\n", "\n")
-        except OSError:
-            have = None
+        want, have = mover.file(f), on_disk(folder, f)
         if have != want:
             n = 0 if have is None else next((i for i, (a, b) in enumerate(zip(have.split("\n"), want.split("\n")), 1) if a != b), 0)
             bad.append(f"{folder}/{f}: " + ("isn't there" if have is None else f"line {n} isn't what its string says"))
@@ -608,17 +633,24 @@ def check(mover, folder):
     return 1 if bad else 0
 
 
-def empty(mover):
+EMPTIED = "// QVR BEGIN: the texts are in Quake/shaders, by its moved.txt"
+
+
+def empty(mover, only=None):
     cuts = collections.defaultdict(list)
     for (source, name), home in mover.home.items():
+        if only is not None and (source, name) not in only:
+            continue
         d = mover.src.find(source, name)
         if is_empty(d):
             continue
         a, b = d.span
         new, text = ' {""}' if d.tokens[0].text == "{" else ' ""', mover.src.read(source)
+        said = " // in the files of the texts that name it" if home == "-" else f" // Quake/shaders/{home}"
         if text[b:b + 1] == ";":
             b += re.match(r";[ \t]*(?://[^\n]*)?", text[b:]).end()
             new += ";"
+        new += said
         if text[:b].rstrip(" \t").endswith("\\\n"):
             new += "\n"  # (the empty line that ends a macro)
         cuts[source].append(((a, b), new))
@@ -628,10 +660,10 @@ def empty(mover):
         text = mover.src.read(source)
         for (a, b), new in sorted(list_, reverse=True):
             text = text[:a] + new + text[b:]
-        if not source.startswith(("Quake/vr/", "Quake/thirdparty/")):  # Ironwail's: iw_diff.py wants a change marked, and marks don't nest
+        if not source.startswith(("Quake/vr/", "Quake/thirdparty/")) and EMPTIED not in text:  # Ironwail's: iw_diff.py wants a change marked, and marks don't nest
             top = text.rfind("\n", 0, min(a for (a, _), _ in list_)) + 1
             rest = re.sub(r"^// QVR END\n", "", text[top:], flags=re.M).replace("QVR BEGIN:", "QVR:")
-            text = f"{text[:top]}// QVR BEGIN: the texts are in Quake/shaders, by its moved.txt\n{rest}// QVR END\n"
+            text = f"{text[:top]}{EMPTIED}\n{rest}// QVR END\n"
         with open(f"{mover.src.tree}/{source}", "w", encoding="utf-8", newline="\r\n" if crlf else "\n") as f:
             f.write(text)
         print(f"{source}: {len(list_)} texts out")
@@ -983,14 +1015,21 @@ def main():
     folder = f"{args.tree}/Quake/shaders"
     try:
         with open(f"{args.tree}/{TABLE}", encoding="utf-8") as f:
-            mover = Mover(Sources(args.tree, args.ref), read_table(f.read()))
+            rows = read_table(f.read())
+        mover = Mover(Sources(args.tree, args.ref), rows)
         if args.check:
             return check(mover, folder)
+        if args.empty and is_emptied(mover):
+            back = came_back(mover, folder)
+            failed = empty(mover, back) if back else 0
+            return check(Mover(Sources(args.tree), rows), folder) or failed
         if args.empty:
             if check(mover, folder):
                 raise Bad("the files don't say what the strings say: nothing is taken out")
             return empty(mover)
         if args.prove or args.faults:
+            if not args.ref and is_emptied(mover):
+                raise Bad("this tree's strings are empty: there is nothing to compare. --ref <commit> takes them from one that has them")
             if not args.out:
                 raise Bad("--prove and --faults need --out, a folder for some 2 GB")
             if args.prove:

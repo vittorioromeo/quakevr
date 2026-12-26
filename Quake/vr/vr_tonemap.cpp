@@ -346,58 +346,12 @@ GetProgramInterfaceFn    probeInterface    = nullptr;
 GetProgramResourceFn     probeResource     = nullptr;
 GetProgramResourceNameFn probeResourceName = nullptr;
 
-constexpr const char* probeDrawVs = R"(#version 430
-void main()
-{
-    ivec2 v = ivec2(gl_VertexID & 1, gl_VertexID >> 1);
-    gl_Position = vec4(vec2(v) * 4.0 - 1.0, 0.0, 1.0);
-}
-)";
-constexpr const char* probeDrawFs = R"(#version 430
-layout(location = 0) uniform vec4 Colour;
-layout(location = 1) uniform float Depth;
-layout(location = 0) out vec4 Out;
-void main()
-{
-    Out = Colour;
-    gl_FragDepth = Depth;
-}
-)";
+constexpr const char* probeDrawVs = ""; // Quake/shaders/post/probe_draw.vert
+constexpr const char* probeDrawFs = ""; // Quake/shaders/post/probe_draw.frag
 // vr_gl_probe 4 and 5: the world's vertices through the frame's ViewProj (4), or the first world instance's matrix
 // too (5), in one colour: the world's vertex path cut down to its data.
-constexpr const char* probeWorldVs      = R"(#version 430
-layout(std140, binding = 0) uniform FrameDataUBO { mat4 ViewProj; };
-struct Instance { vec4 mat[3]; };
-layout(std430, binding = 2) restrict readonly buffer InstanceBuffer { vec4 instance_words[]; };
-layout(location = 0) uniform int Mode;
-layout(location = 0) in vec3 in_pos;
-void main()
-{
-    vec3 p = in_pos;
-    if(Mode == 5)
-    {
-        mat4x3 world = transpose(mat3x4(instance_words[0], instance_words[1], instance_words[2]));
-        p = mat3(world[0], world[1], world[2]) * p + world[3];
-    }
-    gl_Position = ViewProj * vec4(p, 1.0);
-    if(Mode >= 6) // the world's clip distances: 1 and 2 written (0 too in mode 7), plane 1 on (off in mode 8)
-    {
-        gl_ClipDistance[1] = 0.0;
-        gl_ClipDistance[2] = 1.0;
-        if(Mode == 7)
-        {
-            gl_ClipDistance[0] = 1.0;
-        }
-    }
-}
-)";
-constexpr const char* probeWorldFs      = R"(#version 430
-layout(location = 0) out vec4 Out;
-void main()
-{
-    Out = vec4(0.25, 1.0, 0.25, 1.0);
-}
-)";
+constexpr const char* probeWorldVs      = ""; // Quake/shaders/post/probe_world.vert
+constexpr const char* probeWorldFs      = ""; // Quake/shaders/post/probe_world.frag
 GLuint                probeWorldProgram = 0;
 } // namespace
 

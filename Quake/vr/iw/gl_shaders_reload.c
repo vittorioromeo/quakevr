@@ -58,17 +58,5 @@ own uniforms and snippets (vr/vr_glsl.h), so both look the same.
 */
 const char *VR_InTileFragmentGLSL (void)
 {
-	return
-		"#version 430\n"
-		"#extension GL_EXT_shader_framebuffer_fetch : require\n"
-		NOISE_FUNCTIONS
-		QVR_POSTPROCESS_UNIFORMS
-		"layout(location=0) inout vec4 out_fragcolor; // (the pixel as the scene left it)\n"
-		"\n"
-		"void main()\n"
-		"{\n"
-		"	vec2 pp_size = PostView.xy;\n"
-		QVR_POSTPROCESS_GRADE_DITHER
-		"	out_fragcolor.a = 1.0;\n"
-		"}\n";
+	return ""; // Quake/shaders/post/tile_grade.frag
 }
