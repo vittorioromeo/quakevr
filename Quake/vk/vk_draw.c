@@ -103,9 +103,11 @@ static void GiveStorage (qvk_cmd *c, const vk_program *p, const qvk_bind *binds,
 			left &= ~(1u << binds[k].slot);
 			vk_give_buffer (c, binds[k].slot, WrittenRange (p, binds[k].slot, binds[k].r));
 		}
-	for (k = 0; left; k++, left >>= 1) // nobody named these: the empty buffer
-		if (left & 1)
-			vk_give_buffer (c, k, WrittenRange (p, k, (qvk_range) {{0}, 0, 0}));
+	for (; left; left &= left - 1) // nobody named these: the empty buffer
+	{
+		k = (uint32_t) __builtin_ctz (left);
+		vk_give_buffer (c, k, WrittenRange (p, k, (qvk_range) {{0}, 0, 0}));
+	}
 }
 
 static void GiveBlock (qvk_cmd *c, vk_bound *b, const vk_program *p, const vk_program_more *m, uint16_t program, const void *block, VkPipelineBindPoint point)
@@ -140,6 +142,48 @@ static bool NeedsView (const vk_program *p, const vk_program_more *m)
 {
 	(void) p;
 	return m->viewblocks || m->viewstorages || m->viewimages;
+}
+
+// The last pipelines by all that one is chosen by: two states in turn, which a list of draws often has, look nothing up.
+typedef struct {
+	qvk_state  state;
+	uint32_t   signature, epoch;
+	float	   shading;
+	uint8_t	   many, flipped;
+	VkPipeline pipeline; // 0: none is kept here
+} lastpipeline_t;
+static lastpipeline_t last[64];
+
+static VkPipeline Pipeline (const qvk_cmd *c, vk_stream_state *st, const qvk_state *s)
+{
+	const float	  shading = c->chain[c->step].sample_shading;
+	const uint8_t many = st->numviewports > 1, flipped = st->flipped;
+	uint64_t	  words[2];
+	uint32_t	  k;
+	_Static_assert (sizeof (*s) <= sizeof (words), "a state is two words");
+	if (st->pipeline && st->signature == c->signature && st->epoch == vk_pipelines_epoch && st->many == many && !memcmp (&st->state, s, sizeof (*s)))
+		return st->pipeline;
+	memset (words, 0, sizeof (words));
+	memcpy (words, s, sizeof (*s));
+	k = (uint32_t) (((words[0] ^ words[1] * 0x9E3779B97F4A7C15ull ^ c->signature) * 0x9E3779B97F4A7C15ull) >> 58);
+	if (last[k].pipeline && last[k].epoch == vk_pipelines_epoch && last[k].signature == c->signature && last[k].shading == shading && last[k].many == many &&
+		last[k].flipped == flipped && !memcmp (&last[k].state, s, sizeof (*s)))
+	{
+		st->pipeline = last[k].pipeline;
+		st->signature = c->signature;
+		st->epoch = vk_pipelines_epoch;
+		st->many = many;
+		st->state = *s;
+		return st->pipeline;
+	}
+	last[k].pipeline = vk_pipeline (c, s);
+	last[k].state = *s;
+	last[k].signature = c->signature;
+	last[k].epoch = vk_pipelines_epoch;
+	last[k].shading = shading;
+	last[k].many = many;
+	last[k].flipped = flipped;
+	return last[k].pipeline;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -342,7 +386,7 @@ void qvk_draw (qvk_cmd *c, const qvk_draw_desc *d)
 		return;
 	}
 	vk_check_draw (c, d);
-	pipeline = vk_pipeline (c, d->state);
+	pipeline = Pipeline (c, st, d->state);
 	if (!pipeline)
 		return;
 	p = &vk_programs (NULL)[d->state->program];

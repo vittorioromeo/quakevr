@@ -16,6 +16,7 @@ typedef struct {
 	vk_memkind	   kind;
 	uint64_t	   epoch; // of `wrote`: older ones are already waited for
 	int			   numwrote;
+	uint32_t	   from, to; // all of `wrote` lies in there
 	struct {
 		uint32_t ofs, size;
 	} wrote[8];
@@ -100,19 +101,33 @@ static buffer_t *NewBuffer (const char *name, uint32_t size, vk_memkind kind, qv
 // Before a copy or a fill writes there: waits for frames that still read it, and for this round's own writes to the same bytes.
 static void BeforeWrite (buffer_t *b, uint32_t ofs, uint32_t size)
 {
-	int i;
+	const uint64_t epoch = vk_uploads_epoch ();
+	int			   i;
 	if (b->s.usedframe && b->s.usedframe + VK_FRAMES > qvk_frame_number ())
 		vk_uploads_older ();
-	if (b->epoch != vk_uploads_epoch ())
-		b->numwrote = 0;
-	for (i = 0; i < b->numwrote; i++)
-		if (ofs < b->wrote[i].ofs + b->wrote[i].size && b->wrote[i].ofs < ofs + size)
-			break;
-	if (i < b->numwrote || b->numwrote == (int) countof (b->wrote))
+	if (b->epoch != epoch || !b->numwrote)
 	{
-		vk_uploads_again ();
 		b->numwrote = 0;
+		b->from = ofs;
+		b->to = ofs + size;
 	}
+	else if (ofs < b->to && b->from < ofs + size)
+		for (i = 0; i < b->numwrote; i++)
+			if (ofs < b->wrote[i].ofs + b->wrote[i].size && b->wrote[i].ofs < ofs + size)
+			{
+				vk_uploads_again ();
+				b->numwrote = 0;
+				b->from = ofs;
+				b->to = ofs + size;
+			}
+	if (b->numwrote == (int) countof (b->wrote))
+	{ // (as one from now on, with the gaps: who writes into one waits for nothing, once)
+		b->wrote[0].ofs = b->from;
+		b->wrote[0].size = b->to - b->from;
+		b->numwrote = 1;
+	}
+	b->from = q_min (b->from, ofs);
+	b->to = q_max (b->to, ofs + size);
 	b->epoch = vk_uploads_epoch ();
 	b->wrote[b->numwrote].ofs = ofs;
 	b->wrote[b->numwrote].size = size;
@@ -121,9 +136,8 @@ static void BeforeWrite (buffer_t *b, uint32_t ofs, uint32_t size)
 
 static void Copy (VkBuffer from, VkDeviceSize fromofs, VkBuffer to, VkDeviceSize toofs, VkDeviceSize size)
 {
-	const VkBufferCopy2		part = {.sType = VK_STRUCTURE_TYPE_BUFFER_COPY_2, .srcOffset = fromofs, .dstOffset = toofs, .size = size};
-	const VkCopyBufferInfo2 info = {.sType = VK_STRUCTURE_TYPE_COPY_BUFFER_INFO_2, .srcBuffer = from, .dstBuffer = to, .regionCount = 1, .pRegions = &part};
-	vkCmdCopyBuffer2 (vk_uploads (), &info);
+	const VkBufferCopy2 part = {.sType = VK_STRUCTURE_TYPE_BUFFER_COPY_2, .srcOffset = fromofs, .dstOffset = toofs, .size = size};
+	vk_uploads_to_buffer (to, from, &part);
 }
 
 static void Loud (buffer_t *b, uint32_t from) // what nobody wrote yet
@@ -132,7 +146,6 @@ static void Loud (buffer_t *b, uint32_t from) // what nobody wrote yet
 	from = (from + 3) & ~3u;
 	if (!VK_DEVELOPER || from >= to)
 		return;
-	vk_uploads (); // (the round has begun before its writes are noted)
 	BeforeWrite (b, from, to - from);
 	vkCmdFillBuffer (vk_uploads (), b->s.buffer, from, to - from, 0xCDCDCDCD);
 }
@@ -146,7 +159,6 @@ static void Write (buffer_t *b, uint32_t ofs, const void *data, uint32_t size)
 		VkDeviceSize	fromofs;
 		const VkBuffer	source = vk_buffer (from, &fromofs);
 		memcpy (qvk_ptr (from), data, n);
-		vk_uploads ();
 		BeforeWrite (b, ofs, n);
 		Copy (source, fromofs, b->s.buffer, ofs, n);
 		data = (const byte *) data + n;
@@ -191,7 +203,6 @@ void qvk_buffer_grow (qvk_buffer *b, uint32_t size)
 	larger = NewBuffer (old ? old->s.name : "?", size, VKM_GPU, &out);
 	if (old && old->s.size)
 	{
-		vk_uploads ();
 		if (old->epoch == vk_uploads_epoch () && old->numwrote)
 			vk_uploads_again (); // what this round wrote into the old one comes first
 		BeforeWrite (larger, 0, old->s.size);
