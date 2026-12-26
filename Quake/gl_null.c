@@ -1908,9 +1908,6 @@ typedef struct
 static byte					   contextmark; // its address is the one context's handle
 static _Thread_local current_t current;
 
-#ifndef __ANDROID__ // (there ImGui calls OpenGL ES' functions by their names: those above)
-int imgl3wInit2 (nullproc_t (*proc) (const char *name)); // thirdparty/imgui/imgui_impl_opengl3_loader.h
-#endif
 void VR_OpenPassTestCommand (void); // vr/vr_openpass_test.cpp
 
 SDL_GLContext SDLCALL SDL_GL_CreateContext (SDL_Window *window)
@@ -1918,9 +1915,6 @@ SDL_GLContext SDLCALL SDL_GL_CreateContext (SDL_Window *window)
 	if (!state.started)
 	{
 		state.started = true;
-#ifndef __ANDROID__
-		imgl3wInit2 (NullProc); // (before ImGui's backend starts, whose own loader would open opengl32.dll or libGL)
-#endif
 		VR_OpenPassTestCommand ();
 	}
 	SDL_GL_MakeCurrent (window, &contextmark);

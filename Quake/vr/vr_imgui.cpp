@@ -2,6 +2,7 @@
 
 #include "vr_imgui.hpp"
 #include "vr_flathdr.hpp"
+#include "vr_imgui_qvk.hpp"
 #include "keys_seat.h"
 #include "cvars/vr_cvars_misc_i.hpp"
 #include "q_defs.h"
@@ -10,16 +11,13 @@
 #include "console.h"
 #include "vid.h"
 #include "keys.h"
-#include "glquake.h"
 
 #include "thirdparty/imgui/imgui.h"
 #include "thirdparty/imgui/imgui_internal.h"
-#include "thirdparty/imgui/imgui_impl_opengl3.h"
 #include "thirdparty/imgui/imgui_impl_sdl2.h"
 #include "vr_api_host.h"
 #include "vr_api_fs.h"
 #include "vr_api_client.h"
-#include "q_gltypes.h"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strlen.hpp"
 #include "Zancle/Base/Strncmp.hpp"
@@ -42,7 +40,7 @@ struct ImState
 {
     bool      want{false};      // a tool is open (this frame)
     bool      tried{false};     // ensure() ran (once: a failure is not retried every frame)
-    bool      ready{false};     // the context and both backends are made
+    bool      ready{false};     // the context, SDL's backend and the renderer are made
     bool      frameOpen{false}; // NewFrame called, Render not yet
     int       theme{-1};
     char      iniPath[MAX_OSPATH]{};
@@ -165,9 +163,8 @@ bool ensure()
     {
         return false; // (a headset session: the desktop window is its mirror; the other tools are flat-screen only)
     }
-    SDL_Window*   window  = static_cast<SDL_Window*>(VID_GetWindow());
-    SDL_GLContext context = SDL_GL_GetCurrentContext();
-    if (!window || !context)
+    SDL_Window* const window = static_cast<SDL_Window*>(VID_GetWindow());
+    if (!window)
     {
         return false;
     }
@@ -179,19 +176,13 @@ bool ensure()
     q_snprintf(im.iniPath, sizeof(im.iniPath), "%s/imgui.ini", com_gamedir);
     io.IniFilename = im.iniPath;
     io.LogFilename = nullptr;
-    if (!ImGui_ImplSDL2_InitForOpenGL(window, context))
+    if (!ImGui_ImplSDL2_InitForVulkan(window))
     {
         Con_Printf("imgui: the SDL2 backend could not start\n");
         ImGui::DestroyContext();
         return false;
     }
-    if (!ImGui_ImplOpenGL3_Init(VR_GLESCompat() ? "#version 300 es" : "#version 330")) // (-glescompat: its ES shaders)
-    {
-        Con_Printf("imgui: the OpenGL3 backend could not start\n");
-        ImGui_ImplSDL2_Shutdown();
-        ImGui::DestroyContext();
-        return false;
-    }
+    renderer::start();
     setTheme(im.theme < 0 ? 0 : im.theme);
     im.ready = true;
     Con_Printf("imgui: Dear ImGui %s ready (%s)\n", IMGUI_VERSION, im.iniPath);
@@ -250,7 +241,6 @@ bool beginFrame()
     {
         return false;
     }
-    ImGui_ImplOpenGL3_NewFrame();
     ImGui_ImplSDL2_NewFrame();
     ImGuiIO& io = ImGui::GetIO();
     if (im.panelW > 0)
@@ -285,7 +275,7 @@ void shutdown()
     {
         return;
     }
-    ImGui_ImplOpenGL3_Shutdown();
+    renderer::stop();
     ImGui_ImplSDL2_Shutdown();
     ImGui::DestroyContext();
     im.ready = false;
@@ -299,10 +289,10 @@ void windowReplaced()
     }
     endOpenFrame();
     ImGui_ImplSDL2_Shutdown();
-    if (!ImGui_ImplSDL2_InitForOpenGL(static_cast<SDL_Window*>(VID_GetWindow()), SDL_GL_GetCurrentContext()))
+    if (!ImGui_ImplSDL2_InitForVulkan(static_cast<SDL_Window*>(VID_GetWindow())))
     {
         Con_Printf("imgui: the SDL2 backend could not follow the new window\n");
-        ImGui_ImplOpenGL3_Shutdown();
+        renderer::stop();
         ImGui::DestroyContext();
         im.ready = false;
     }
@@ -399,8 +389,8 @@ extern "C" int VR_ImGuiTextMode(void)
     return ImGui::GetIO().WantTextInput ? TEXTMODE_ON : TEXTMODE_NOPOPUP;
 }
 
-// GL_EndRendering, after the post-process and before the swap (and vr_screenshot_frames' shot): the frame's windows
-// drawn into the window's framebuffer, the GL state the engine keeps (or caches) put back as it was.
+// GL_EndRendering, after the post-process and before the present (and vr_screenshot_frames' shot): the frame's windows
+// drawn over the window's picture, or into a panel's own.
 extern "C" void VR_ImGuiRender(void)
 {
     if (!im.frameOpen)
@@ -410,63 +400,20 @@ extern "C" void VR_ImGuiRender(void)
     im.frameOpen = false;
     checkFrame(); // (every window of the frame submitted)
     ImGui::Render();
-    ImDrawData* data = ImGui::GetDrawData();
+    const ImDrawData* const data = ImGui::GetDrawData();
     if (!data || data->CmdListsCount == 0)
     {
         return;
     }
-    const GLuint drawFb      = GL_BoundDrawFramebuffer();
-    const GLuint readFb      = GL_BoundReadFramebuffer();
-    GLint        unpackAlign = 4, unpackRow = 0, unpackSkipRows = 0, unpackSkipPixels = 0;
-    GLboolean    depthMask = GL_TRUE, colorMask[4] = {GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE};
-    glGetIntegerv(GL_UNPACK_ALIGNMENT, &unpackAlign);
-    glGetIntegerv(GL_UNPACK_ROW_LENGTH, &unpackRow);
-    glGetIntegerv(GL_UNPACK_SKIP_ROWS, &unpackSkipRows);
-    glGetIntegerv(GL_UNPACK_SKIP_PIXELS, &unpackSkipPixels);
-    glGetBooleanv(GL_DEPTH_WRITEMASK, &depthMask);
-    glGetBooleanv(GL_COLOR_WRITEMASK, colorMask);
-    // (ES: no GL_FRAMEBUFFER_SRGB switch without EXT_sRGB_write_control; nothing turns it on there.)
-    const GLboolean srgb = VR_GLESCompat() ? GL_FALSE : glIsEnabled(GL_FRAMEBUFFER_SRGB);
-    // (in the window: its float target while HDR output is on, drawn at paper white; flathdr)
-    // (im.panel, flathdr::windowTarget(): no names of OpenGL's)
-    GL_BindFramebufferFunc(GL_FRAMEBUFFER, 0);
-    if (srgb)
-    {
-        glDisable(GL_FRAMEBUFFER_SRGB);
-    }
-    glDepthMask(GL_TRUE);
-    glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
-    glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
-    glPixelStorei(GL_UNPACK_SKIP_ROWS, 0);
-    glPixelStorei(GL_UNPACK_SKIP_PIXELS, 0);
     if (im.panelW > 0)
     {
-        // (a target of its own: nothing of the last frame under the windows)
-        GLfloat clear[4] = {0.f, 0.f, 0.f, 0.f};
-        glGetFloatv(GL_COLOR_CLEAR_VALUE, clear);
-        const GLboolean scissor = glIsEnabled(GL_SCISSOR_TEST);
-        glDisable(GL_SCISSOR_TEST);
-        glClearColor(0.06f, 0.06f, 0.07f, 1.f);
-        glClear(GL_COLOR_BUFFER_BIT);
-        glClearColor(clear[0], clear[1], clear[2], clear[3]);
-        if (scissor)
-        {
-            glEnable(GL_SCISSOR_TEST);
-        }
+        constexpr float under[4]{0.06f, 0.06f, 0.07f, 1.f}; // (nothing of the last frame under the windows)
+        imgui::renderer::draw(*data, im.panel, under);
+        return;
     }
-    ImGui_ImplOpenGL3_RenderDrawData(data); // (its own state saved and put back: programs, buffers, textures, blend, ...)
-    glPixelStorei(GL_UNPACK_ALIGNMENT, unpackAlign);
-    glPixelStorei(GL_UNPACK_ROW_LENGTH, unpackRow);
-    glPixelStorei(GL_UNPACK_SKIP_ROWS, unpackSkipRows);
-    glPixelStorei(GL_UNPACK_SKIP_PIXELS, unpackSkipPixels);
-    glDepthMask(depthMask);
-    glColorMask(colorMask[0], colorMask[1], colorMask[2], colorMask[3]);
-    if (srgb)
-    {
-        glEnable(GL_FRAMEBUFFER_SRGB);
-    }
-    GL_BindFramebufferFunc(GL_DRAW_FRAMEBUFFER, drawFb);
-    GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, readFb);
+    // (the window's float target while HDR output is on, drawn at paper white; flathdr)
+    const qvk_image hdr = flathdr::windowTarget();
+    imgui::renderer::draw(*data, hdr.id ? hdr : qvk_window_image(), nullptr);
 }
 
 // ImGui's item hooks (IMGUI_ENABLE_TEST_ENGINE, imconfig.h): only the ID check's. Called only while it runs.

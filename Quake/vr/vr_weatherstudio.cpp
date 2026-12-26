@@ -40,6 +40,7 @@
 #include "vr_deathstudio.hpp"
 #include "vr_geom.hpp"
 #include "vr_imgui.hpp"
+#include "vr_imgui_qvk.hpp"
 #include "vr_lightning.hpp"
 #include "vr_rain.hpp"
 #include "vr_rainmap.hpp"
@@ -150,7 +151,7 @@ struct Window
     Weather             before; // as it was when the slider held was taken
     char                said[160]{};
     // the picture from above
-    GLuint              tex{0};
+    qvk_image           tex{};
     za::Vector<za::U32> texels;
     double              drawnAt{-1.0};
     int                 sheltered{0}, rained{0};
@@ -307,23 +308,13 @@ void drawMap()
                 win.texels[static_cast<za::SizeT>(y * MAP_SIDE + x)] = c;
             }
         }
-        const bool first = !win.tex;
-        if (first)
-        {
-            glGenTextures(1, &win.tex);
-        }
-        GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, win.tex);
-        glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
-        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, MAP_SIDE, MAP_SIDE, 0, GL_RGBA, GL_UNSIGNED_BYTE, win.texels.data());
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-        GL_ClearBindings();
+        const qvk_image_desc desc{.name = "weather studio map", .format = QVK_RGBA8, .width = MAP_SIDE, .height = MAP_SIDE};
+        qvk_image_ensure(&win.tex, &desc);
+        qvk_image_write(win.tex, 0, 0, {0, 0, MAP_SIDE, MAP_SIDE}, win.texels.data(), 0);
     }
     constexpr float side = 320.f;
     const ImVec2    a    = ImGui::GetCursorScreenPos();
-    ImGui::Image(static_cast<ImTextureID>(win.tex), ImVec2{side, side});
+    ImGui::Image(imgui::texture(win.tex), ImVec2{side, side});
     noteSpot("map");
     tip("The map from above, you in the middle. Orange: under a roof, dry where you stand. Grey and blue: rained on, "
         "ground and water. Dark: no sky over it.");
@@ -656,6 +647,12 @@ void weatherstudio_f()
     else
     {
         openWindow();
+        if (win.open && strcmp(sub, "open") != 0 &&
+            strcmp(sub, "toggle") != 0) // (a row's name, "map": scrolled to, for pictures)
+        {
+            q_strlcpy(win.clickName, sub, sizeof(win.clickName));
+            win.clickPhase = 1;
+        }
     }
 }
 
@@ -706,11 +703,7 @@ void frame()
 void shutdown()
 {
     closeWindow();
-    if (win.tex)
-    {
-        glDeleteTextures(1, &win.tex);
-        win.tex = 0;
-    }
+    qvk_image_destroy(&win.tex);
 }
 
 bool open()

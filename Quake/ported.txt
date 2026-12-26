@@ -72,3 +72,11 @@ vr/vr_menubrand.cpp
 vr/vr_menupaint.hpp
 vr/vr_menuui.cpp
 vr/vr_updatepanel.cpp
+
+# F7: ImGui and the studios
+vr/vr_imgui.cpp
+vr/vr_imgui.hpp
+vr/vr_imgui_qvk.cpp
+vr/vr_imgui_qvk.hpp
+vr/vr_imgui_test.cpp
+vr/vr_texstudio_window.cpp

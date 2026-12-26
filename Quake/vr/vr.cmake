@@ -416,12 +416,12 @@ endif()
 
 if (NOT QVR_DEDICATED)
 	# Dear ImGui v1.92.8 (Quake/thirdparty/imgui, MIT: its LICENSE.txt): the flat-screen tools' UI (vr_imgui.cpp, the Rig
-	# Studio), the core and the SDL2 and OpenGL3 backends, a static library of its own (its own warnings, no precompiled
-	# header). The VR files include it as "thirdparty/imgui/imgui.h" (the Quake folder is on their path).
+	# Studio), the core and the SDL2 backend (its renderer: vr_imgui_qvk.cpp), a static library of its own (its own
+	# warnings, no precompiled header). The VR files include it as "thirdparty/imgui/imgui.h" (the Quake folder is on their path).
 	file(GLOB QVR_IMGUI_SRC CONFIGURE_DEPENDS "${CMAKE_CURRENT_LIST_DIR}/../thirdparty/imgui/*.cpp")
 	add_library(qvr_imgui STATIC ${QVR_IMGUI_SRC})
 	target_include_directories(qvr_imgui PUBLIC "${CMAKE_CURRENT_LIST_DIR}/../thirdparty/imgui")
-	target_link_libraries(qvr_imgui PRIVATE SDL2::SDL2 ${CMAKE_DL_LIBS})
+	target_link_libraries(qvr_imgui PRIVATE SDL2::SDL2)
 	set_target_properties(qvr_imgui PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED ON)
 	if(QVR_WINCLANG) # (warnings off, /clang:-O1 /Ob1 outside Debug)
 		target_compile_options(qvr_imgui PRIVATE /w "$<$<NOT:$<CONFIG:Debug>>:/clang:-O1;/Ob1>")

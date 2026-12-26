@@ -296,6 +296,7 @@
 #include "vr_jobs.hpp"
 #include "vr_gfx.hpp"
 #include "vr_gfx_selftest.hpp"
+#include "vr_imgui_qvk.hpp"
 #include "vr_glutil.hpp"
 #include "vr_monsterdata.hpp"
 #include "vr_props.hpp"
@@ -3140,6 +3141,7 @@ extern "C" void VR_ClientInit()
     Cmd_AddCommand("vr_vram_report", vram::report_f);
     Cmd_AddCommand("vr_gfx_selftest", gfx::selftest::command_f); // (a page of all that gfx:: draws, vr_gfx_selftest.cpp)
     Cmd_AddCommand("vr_gfx_eyes_test", gfx::selftest::eyesTest_f); // (both eyes in one pass = each in its own)
+    Cmd_AddCommand("vr_imgui_draw_test", imgui::drawTest_f);       // (ImGui's lists, read back; vr_imgui_test.cpp)
     Cmd_AddCommand("vr_foveated_gaze_test", foveated::gazeTest_f); // (vr_foveated.cpp: eye-tracked foveation)
     Cmd_AddCommand("vr_crash_test", VR_CrashTest_f);
     lighting::init();

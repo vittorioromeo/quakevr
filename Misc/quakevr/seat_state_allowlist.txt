@@ -715,6 +715,7 @@ Quake/vr/vr_gfx_eyes_test.cpp|scene Device The eyes' test's pictures, textures a
 Quake/vr/vr_gfx_selftest.cpp|kept Device The self-test page's one vertex buffer.
 Quake/vr/vr_gfx_selftest_gl.cpp|page Device The self-test page's target and what it puts back.
 Quake/vr/vr_glsafe.cpp|vr_glget_sites CLinkage GL context diagnostic count.
+Quake/vr/vr_imgui_qvk.cpp|drawing Device What the callbacks of the tools' one window change while its lists are drawn.
 Quake/vr/vr_profile_client.cpp|vr_glpass_trace CLinkage Renderer profiling switch.
 Quake/vr/vr_seat.cpp|cl_seat CLinkage Native client dispatch pointer changed by makeCurrent.
 Quake/vr/vr_tracy.cpp|vr_tracy_physics_zones CLinkage Frame-latched Tracy profiling flag shared with C.
