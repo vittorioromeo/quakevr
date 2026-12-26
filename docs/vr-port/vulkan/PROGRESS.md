@@ -26,3 +26,21 @@ One line a landed piece, newest last, written by `Misc/quakevr/vulkan/vk_land.sh
 
 **Joined, not landed (2026-12-26 13:03, 9a096ba9ec):** D1, D2, D3, E1, E2, E4, E5, E10, B6, C6, F7 and G5 were stopped in the middle of their work and merged as they were. None has been reviewed to its end and mended; they get their line above when
 `vk_land.sh` lands them. What each still needs: [HANDOFF.md](HANDOFF.md).
+
+## Continuation from c74ecbc0c0
+
+This table tracks local commits and the verification still open for each. See [the continuation notes](CONTINUATION.md) for test coverage.
+
+| Area | Commit | Result |
+|---|---|---|
+| E4 | b5d264382c | Restored model history and the eye resampling path. Retest the full effects stack when present. |
+| D3 | 9ab92098c1, c70524559c | Fixed flood synchronisation and writes to mesh pools already submitted for drawing. |
+| B2, E2 | 965b0a57c4 | Prioritise a pending first-use pipeline without dropping geometry. Check masked and unmasked eyes. |
+| D4 | ad846b7e50 | Sky, particles, hard and soft sprites. Rerun effects-dependent scenes after water, decals and ambience. |
+| G0 | 589ed5bf98 | Android builds with SDL Vulkan, checks required Vulkan version and optional validation library. |
+| G1 | f5e1aca128 | Vulkan OpenXR binding and new FakeXR images, Windows diagnostics layer rebuilt. Test physical runtimes separately. |
+| B3 | 15605af38c | Keep specialisation constants per recorded call. Replay also reads version 2 recordings. |
+| E3 | 56aafc3543 | Per-eye shading rates and gaze, runtime density maps and dynamic resolution load. Extra no-MSAA comparison remains. |
+| G0, B3 | d093d3dee3, 70021f2e23 | Local signed APK checks, replay resource ordering and Quest image capture. |
+| G2 | 1d2d803655 | Standalone shader specialisation, direct grading and multiview migration. PC tile test and Quest 3 app checked. |
+| G3 | 7ec0db37d5 | Native HDR, Reflex and Boost. The scRGB tests pass. Exercise HDR10 on a compatible display. |

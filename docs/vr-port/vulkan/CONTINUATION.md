@@ -1,0 +1,64 @@
+# Vulkan verification after the handoff
+
+The development branch is `agent/vulkan`. The reference for the comparisons below is
+`agent/vkref` with its file mask selected from `Quake/ported.txt`. A controlled comparison
+excludes named effects that are still missing. A pass there covers the tested subset only.
+Keep the original [handoff](HANDOFF.md) for outstanding work and the reference baseline.
+
+## 2026-12-26
+
+- The initial temporal run showed motion across stationary models. Restoring the per-instance
+  previous positions fixed those vectors. The resampling path now executes its upscale shader.
+  The controlled temporal run passed. A complete run still depends on the missing effects.
+- On the PC, `eyes.py` now tests Quest 3 visibility masks in both stereo modes on both
+  device profiles. Matched stereo views agreed exactly and enabling the mask changed over
+  15,000 pixels. The two profiles passed `selftest.py draws --warm` under validation.
+  A first-use draw promotes a pending pipeline and waits for it. A missed warm entry still
+  needs adding to the list to avoid that stall in a later run.
+- Three consecutive controlled sky and classic particle comparisons passed all 18 pictures
+  each. The broader comparison still shows differences in the water and ambient effects.
+  A write to an already bound mesh pool previously caused an intermittent checker failure.
+- The Quest 3's Adreno 740 passed the Vulkan core tests for objects, draws, copies, queries,
+  the checker and recording with validation. The updated recorder and replay self-test also
+  passed there, including a run with foveation. A stored replay matched all 26 images and
+  the shader-written buffer bit for bit. These tests run from the Android shell.
+- Android arm64 linked the engine and SDL with OpenGL and OpenGL ES disabled. Both the
+  standard and validation development packages passed 27 checks. This covers the manifest,
+  native imports and layer packaging. It does not cover an installed application's surface
+  loss, tracking, loading panel, compositor delivery or sustained frame time.
+- FakeXR uses real Vulkan images. On Windows the full `xr_runtime_test.sh` suite passed
+  140 checks. Manual validation covered creation via enable2, late startup, ten restarts,
+  switching between separate and array swapchains, BGRA fallback and the mobile profile.
+  The previous Khronos diagnostics layer lacked Vulkan types. The replacement uses the
+  source archive and checksum in `quakevr/xr_layers/NOTICE.txt`, with Vulkan enabled.
+- The standard foveation, upscale and stereo comparison passed 16 images under validation.
+  Extra multiview comparisons passed all four at 2x and 4x MSAA. At one sample the normal
+  pair exceeded tolerance (0.215% and 0.212% with slack), and the debug pair passed. The
+  gaze check passed 10 tests. The debug overlay shows the requested rates. The device clamps
+  the final rate according to the [Vulkan rasterization rules](https://docs.vulkan.org/spec/latest/chapters/primsrast.html#primsrast-fragment-shading-rate).
+
+No whole-game performance gain follows from these checks. Use matched scenes and presets
+in `pc_ab.py` and `quest_ab.py`, check the output pictures, and compare the same headset GPU clocks.
+
+### Standalone application and desktop presentation
+
+- The Quest 3 accepted the locally signed Vulkan application as an in-place update after a
+  backup of the existing OpenGL package. Both local APKs passed 37 package checks each.
+  The validation build rendered 2,493 frames in multiview across the hub, a scripted fight
+  and ad_magna. The runtime created two-layer eye images with foveation and input attachment
+  usage. The validation layer reported zero errors and warned about unused shader interfaces.
+  The test also captured both eyes and the compositor. Repeating the tile test with and without
+  foveation covered separate views, multiview and three grading paths. It also switched
+  to MSAA and back. The headset's tracked pose drifts slightly between captures.
+- A preliminary timing run reached 72 Hz in the three sections. The earlier OpenGL run
+  averaged about 57, 72 and 50 Hz respectively. The GPU clocks and rendered effects differ.
+  These numbers must not be used for a release comparison. In a separate shell test, replay
+  on the same Adreno went from 14.53 / 9.64 / 13.57 ms per frame to 6.91 / 3.99 / 6.82 ms
+  over 96 repeats without foveation when the mobile shader forms and no-motion specialization
+  took effect. Those captures use a 1024-square mock target, not the physical eye resolution.
+- G3 uses Vulkan swapchains for scRGB and HDR10. The SDR image remains available for capture.
+  The desktop passed all five HDR runs including a pixel comparison of the scRGB surface and
+  the switch back to SDR, and the controlled flat_hdr golden. The machine supports scRGB,
+  so HDR10 requires separate display coverage. The RTX 4090 returned 64 timing reports in
+  each enabled Reflex test. Normal mode, boost and the forced unsupported cases passed.
+  The old D3D12 component awaits removal with the frame generation port.

@@ -1,5 +1,8 @@
 # Vulkan port: handoff to the next agent
 
+This is the original handoff at `c74ecbc0c0`. For changes and retests since the handoff see
+[continuation notes](CONTINUATION.md) and [progress](PROGRESS.md). The shipping branch stays separate.
+
 You take over this port. You need nothing from the session before you: what counts is in this folder and in the kit (`C:/OHWorkspace/qvr-kit`). Written on 2026-12-26, when the author
 stopped the work to save usage and asked for everything so far to be joined, written down and pushed.
 
