@@ -46,3 +46,13 @@ vr/vr_eyecheck.cpp
 vr/vr_eyecheck.h
 vr/vr_eyecheck.hpp
 vr/vr_shaderload.cpp
+
+# E2: the eyes, the mirror, the spectator camera, flat seats
+vr/vr_backend.hpp
+vr/vr_backend_mock.cpp
+vr/vr_flatplay.cpp
+vr/vr_seatview.cpp
+vr/vr_stereo.cpp
+vr/vr_stereo.hpp
+vr/vr_stereo_single.cpp
+vr/vr_stereo_single.hpp
