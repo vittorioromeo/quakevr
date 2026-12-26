@@ -31,20 +31,19 @@ from window_check import check, layer, validated  # noqa: E402
 
 LIMIT = 0.002  # as golden.py's: the share of pixels off by more than 8 of 255
 FLAT = "-flatscreenmode -noudp"
+PATIENT = " -vkrecordpipelines %s"  # (waits for each pipeline: right after a build a driver takes seconds over them, and their draws are left out)
 START = ("sv_random_seed 1;vr_particle_seed 1;vr_dither 0;vr_dynres 0;con_notifytime 0;vr_tips 0;r_clearcolor 0;" + golden.LOOK_OFF +
          ";" + golden_scenes.E1M1 + ";wait60")
 TALL = "vid_unlock;vid_width 1280;vid_height 1360;vid_restart;wait10;"  # (the windows larger, and the mouse, in the middle of the game's, over none of them that has tips)
-SHOTS = (("list", "vr_texstudio open;wait30"),
+SHOTS = (("weather", "vr_weatherstudio;wait30"),
+         ("loadout", "vr_weatherstudio;wait2;vr_loadoutstudio;wait30"),
+         ("list", "vr_loadoutstudio;wait2;vr_texstudio open;wait30"),
          ("texture", "vr_texstudio tech04_3;wait30"),
-         ("paint", "vr_texstudio paint slipside;wait30"),
-         ("texels", "vr_texstudio over 20 20 14;wait30"),  # (sharp: its texels far larger than the screen's)
          ("screens", "vr_texstudio screens slipbotsd;wait30"),
-         ("weather", "vr_texstudio close;wait2;vr_weatherstudio;wait30"),
-         ("loadout", "vr_weatherstudio;wait2;vr_loadoutstudio;wait30"))
-
-
+         ("paint", "vr_texstudio paint slipside;wait30"),
+         ("texels", "vr_texstudio over 20 20 14;wait30"))  # (sharp: its texels far larger than the screen's. It leaves ImGui's mouse there: last, or tips come up)
 # The weather's map lies below its window's lower edge; the reference's has no command that scrolls there: its colours alone are checked.
-MAP = "vr_loadoutstudio;setpos 0 900 100 0 90 0;wait2;vr_weatherstudio map;wait30;screenshot;wait2"
+MAP = "vr_texstudio close;setpos 0 900 100 0 90 0;wait2;vr_weatherstudio map;wait30;screenshot;wait2"
 
 
 def play(tree, lane, script, words, env, seen=False, timeout=200):
@@ -90,7 +89,7 @@ def pictures(a, form):
     os.makedirs(out, exist_ok=True)
     refs = ["%s/ref_%s.png" % (a.out, name) for name, _ in SHOTS]
     with ThreadPoolExecutor(2) as pool:
-        mine = pool.submit(shoot, a.tree, a.lane, words + " " + FLAT, env)
+        mine = pool.submit(shoot, a.tree, a.lane, words + " " + FLAT + PATIENT % (a.out + "/pipelines.txt"), env)
         ref = None
         if not (a.keep_ref or form != a.forms.split(",")[0]) or not all(map(os.path.isfile, refs)):
             mask = "@%s/%s/Quake/ported.txt" % (golden.AGENTS, a.tree)
@@ -127,7 +126,7 @@ def resize(a, form):
     small = "vid_unlock;" + ";".join("vid_width %d;vid_height %d;vid_restart;screenshot;wait%d;screenshot;wait2" % (w, h, n) for w, h, n in ((800, 600, 5), (1280, 720, 5), (640, 400, 5), (960, 540, 5)))
     script = ";".join([START, "vr_weatherstudio;wait30", "screenshot;wait2", small, "vr_debug_window minimize;wait20", "vr_debug_window show;wait20;screenshot;wait2",
                        "vk_window_lose;wait10;screenshot;wait2", "vr_weatherstudio;wait5;vr_texstudio;wait20;screenshot;wait2", "toggleconsole", "quit"])
-    log, ended = play(a.tree, a.lane, script, words + " " + FLAT, env, seen=True, timeout=300)
+    log, ended = play(a.tree, a.lane, script, words + " " + FLAT + PATIENT % (a.out + "/pipelines.txt"), env, seen=True, timeout=300)
     check(ended, "the game ended by itself")
     check("not visible 1" in log or ", minimized" in log, "the window was really minimised")
     shots = [picture(a.tree, a.lane, n) for n in re.findall(r"^Wrote screenshots/(\S+)", log, re.M)]

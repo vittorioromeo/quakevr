@@ -428,7 +428,7 @@ if (NOT QVR_DEDICATED)
 	elseif(NOT MSVC) # (tools-only UI: -O1 outside Debug halves its compile time, as clang-cl's /clang:-O1 /Ob1)
 		target_compile_options(qvr_imgui PRIVATE $<$<NOT:$<CONFIG:Debug>>:-O1>)
 	endif()
-	target_link_libraries(ironwail PRIVATE qvr_imgui)
+	target_link_libraries(ironwail PRIVATE qvr_imgui ${CMAKE_DL_LIBS}) # (dl: the engine's own dlopen, on Linux)
 endif()
 
 # Box3D (external/box3d/README.md): the rigid-body physics library (vr_box3d.cpp), C17, run on the engine's job pool.

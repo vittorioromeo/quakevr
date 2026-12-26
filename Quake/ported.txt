@@ -6,6 +6,7 @@
 # C3: textures
 # C4: gfx::
 # C5: 2D: pictures, text, canvases, menus, console
+# F7: ImGui and the studios
 console.c
 gl_draw.c
 gl_model_view.c
@@ -61,6 +62,11 @@ vr/vr_gfx_selftest.hpp
 vr/vr_gfx_selftest_gl.cpp
 vr/vr_glutil.cpp
 vr/vr_glutil.hpp
+vr/vr_imgui.cpp
+vr/vr_imgui.hpp
+vr/vr_imgui_qvk.cpp
+vr/vr_imgui_qvk.hpp
+vr/vr_imgui_test.cpp
 vr/vr_menu.cpp
 vr/vr_menu_icons.inc
 vr/vr_menu_search.inc
@@ -69,12 +75,5 @@ vr/vr_menupaint.hpp
 vr/vr_menuui.cpp
 vr/vr_pbr.cpp
 vr/vr_shaderload.cpp
-vr/vr_updatepanel.cpp
-
-# F7: ImGui and the studios
-vr/vr_imgui.cpp
-vr/vr_imgui.hpp
-vr/vr_imgui_qvk.cpp
-vr/vr_imgui_qvk.hpp
-vr/vr_imgui_test.cpp
 vr/vr_texstudio_window.cpp
+vr/vr_updatepanel.cpp
