@@ -25,15 +25,12 @@ marksplit_test.sh D1
 permdecal_test.sh F3
 plates_model_test.sh D3
 propshadow_test.sh E6
-sa_shockarcs_test.sh E1
-seat_mixed_test.sh D3
-seat_render_test.sh F6
-shotframe_test.sh C2
+seat_mixed_test.sh E2
+seat_render_test.sh E2
 spacewarp_test.sh E4
 taaparticles_test.sh E4
 vrarms_test.sh D3
 vrmessages_test.sh F6
-waterzap_test.sh E1
 #
 # only these checks
 brushgrow_test.sh D1 is drawn \(not black\)$
@@ -50,3 +47,4 @@ reload/reload_test.sh D3 sights keep their colour|blood stays on it
 taa_attach_test.sh E3 dynamic resolution stepped
 teleporters/teleportrender_test.sh D3 the weapons drawn
 tutorial_steps_test.sh F6 screen drawn in the view
+waterzap_test.sh E2 _mock_

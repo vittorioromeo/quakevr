@@ -7,7 +7,7 @@
 // their lights), the tarbaby's explosion, lava splashes and teleports. The textures are
 // quakevr/textures/particle_*.tga (and a generated disc and glow), premultiplied and mipmapped;
 // glows are added to the scene, the rest alpha blended, in one draw through vr_gfx in the scene's
-// translucent pass (VR_DrawSceneTranslucent). With vr_soft_particles they fade out close in front of the opaque scene
+// translucent pass (VR_SceneTranslucent_Draw). With vr_soft_particles they fade out close in front of the opaque scene
 // (its distances: vr_water.hpp), as do the sprites (explosions, bubbles), left to that pass by r_sprite.c.
 //
 // vr_particles 0 falls back to Quake's own particle effects.

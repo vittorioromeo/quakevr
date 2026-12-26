@@ -80,8 +80,12 @@ vr/vr_menu_search.inc
 vr/vr_menubrand.cpp
 vr/vr_menupaint.hpp
 vr/vr_menuui.cpp
+vr/vr_particles.cpp
 vr/vr_pbr.cpp
 vr/vr_shaderload.cpp
+vr/vr_shotframe_test.cpp
+vr/vr_text3d.cpp
+vr/vr_textweaks_test.cpp
 vr/vr_updatepanel.cpp
 
 # E2: the eyes, the mirror, the spectator camera, flat seats
@@ -120,8 +124,4 @@ vr/vr_ragdoll.cpp
 vr/vr_rig2.cpp
 vr/vr_seatplay.cpp
 vr/vr_shoulderjoin.cpp
-vr/vr_particles.cpp
-vr/vr_text3d.cpp
-vr/vr_shotframe_test.cpp
-vr/vr_textweaks_test.cpp
 

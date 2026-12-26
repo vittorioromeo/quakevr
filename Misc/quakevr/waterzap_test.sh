@@ -57,6 +57,8 @@ for map in $MAPS; do
             if [ "${blue:-0}" -ge "$MIN_BLUE" ]; then
                 verdict=PASS
                 pass=$((pass + 1))
+            elif not_drawn "$tag"; then
+                continue
             else
                 verdict=FAIL
                 fail=$((fail + 1))
