@@ -133,7 +133,7 @@ golden.py record --label vk_low --pre "vr_standalone_preset 0" ...           # a
 | Portals | portal (4), portal_loop (4), hub_gate (2) | views to texture, recursion, shimmer, five views read back |
 | Post | post_tone (10, 4 with float scenes), post_dither (2), taa (4), upscale (8), msaa (8), bullettime (4), softemu (6), foveated (4), hidden_area (2), stereo_single (4) | R11G11B10F, RGBA16F, RGB10A2 scenes, bloom, grade, FSR 1, NIS, resolve, sample shading, alpha to coverage, palette look, shading rate, multiview |
 | VR windows | mirror (2), menu_vr (6), console_vr (2), panels3d (2) | mirror, spectator camera, 3D panels, keyboard |
-| Flat | flat_e1m1 (4), flat_boot (2), flat_menus (4), flat_console (1), flat_water (2), flat_beam (2), flat_aa (3), flat_hdr (1), flat_imgui (2), flat_split (2), flat_retro (2) | visor, HUDs, gamma, 2D menus, console, r_waterwarp 1 and 2, laser, flat TAA, scaling, forced HDR, ImGui, four seats, r_scale |
+| Flat | flat_e1m1 (4), flat_boot (2), flat_menus (4), flat_menuclip (2), flat_console (1), flat_water (2), flat_beam (2), flat_aa (3), flat_hdr (1), flat_imgui (2), flat_split (2), flat_retro (2) | visor, HUDs, gamma, 2D menus, console, r_waterwarp 1 and 2, laser, flat TAA, scaling, forced HDR, ImGui, four seats, r_scale |
 
 **Not covered** (needs its own check): DLSS and frame generation, spacewarp (needs an XR runtime), real HDR output, video capture, loading screens,
 map changes in mid-air, window resize, seats in VR + flat together (`vr_seatmixed_test`), the AD, Hipnotic and Rogue maps.
@@ -149,7 +149,7 @@ map changes in mid-air, window resize, seats in VR + flat together (`vr_seatmixe
 | wounds, burning | 0.2%, 0.9% (0.2, 0.7), 44, 34 | falling blood drops |
 | beam bolt | 0.4% (0.25), 45 | the light round a shocked body flickers |
 | hub_gate | 0.3% (0.3), 45 | the still is read back, packed and loaded on jobs: how far it has faded in depends on the clock |
-| flat_console (console_vr: some runs), flat_boot fading | 6.0%, 0.07% (3.2, 0.04), 24, 47 | start-up times printed in the console |
+| console_vr (some runs), flat_boot fading | 6.0%, 0.07% (3.2, 0.04), 24, 47 | start-up times printed in the console (flat_console clears it and lists some cvars) |
 
 Everything else repeats: TAA, water, rain, grass, trees, torches, FSR, NIS, MSAA, portals, single-pass stereo, split screen, menus.
 **A trap found:** the hub's gate shows a still from the disk cache (vr_gatepicture.cpp:880) if any earlier run in that folder made it: 0.6% of a picture. It is off in
