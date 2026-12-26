@@ -15,3 +15,4 @@ One line a landed piece, newest last, written by `Misc/quakevr/vulkan/vk_land.sh
 | 12-26 06:00 | A5 | cb5ac58fac | Shared headers name qvk images, textures and views instead of OpenGL's numbers; eyeshot lives in vr_stereo.cpp; ledger.py --headers guards it |
 | 12-26 06:52 | B5 | 99b97717f0 | All 196 shader texts use the prelude's forms, proven equal to GL's for both eyes; both packs make every pipeline without a validation error |
 | 12-26 07:22 | B2 | 2b01b6d7f7 | The core draws: passes and their steps, descriptors, pipelines with their warm list and file, draws and dispatches, compared with the CPU's pictures on four devices |
+| 12-26 07:54 | M1 | 9f10eb242e | merge_next.py merges next daily, sorts, builds and names what is left; next 7de6d55636 is in, the reference stands there |
