@@ -385,12 +385,10 @@ static void Between (walk_t *w, r_between_t what)
 	if (w->counting)
 		return;
 	if (!(w->real >> what & 1))
-	{
 		r_passtest->between (v, what);
-		return;
-	}
-	switch (what)
-	{
+	else
+		switch (what)
+		{
 	case R_IN_DISTANCES: VR_WaterDistances_Between (v); break;
 	case R_IN_OPAQUE: VR_WaterOpaqueCopy_Between (v); break;
 	case R_IN_HALFSUN: VR_SunVolume_Between (v); break;
@@ -399,7 +397,12 @@ static void Between (walk_t *w, r_between_t what)
 	case R_IN_TRAILS: VR_BulletTrails_Between (v); break;
 	case R_IN_UNDER: VR_ParticlesUnder_Between (v); break;
 	default: break;
-	}
+		}
+	// (The view names them once they are written: the passes before it bind every image of the view too.)
+	if (what == R_IN_DISTANCES)
+		v->set.image[QVK_VI_DISTANCES] = qvk_sample (v->distances, QVK_NEAREST);
+	else if (what == R_IN_OPAQUE)
+		v->set.image[QVK_VI_OPAQUE_SCENE] = qvk_sample (v->opaque, QVK_LINEAR);
 }
 
 static void Distances (walk_t *w) // V2, beside the one that wants_distances is for
@@ -689,15 +692,9 @@ void R_DrawView (r_view_t *v)
 		v->reveal = Side (s, SIDE_REVEAL, "oit revealage", QVK_R8, 1, v->samples, 0);
 	}
 	if (w.foam || w.late || w.want >> R_IN_DISTANCES & 1)
-	{
 		v->distances = Side (s, SIDE_DISTANCES, "vr scene distances", QVK_R32F, 2, 1, 0);
-		v->set.image[QVK_VI_DISTANCES] = qvk_sample (v->distances, QVK_NEAREST);
-	}
 	if (w.want >> R_IN_OPAQUE & 1)
-	{
 		v->opaque = Side (s, SIDE_OPAQUE, "vr opaque scene", qvk_image_info (v->scene)->format, 1, 1, QVK_COPIED);
-		v->set.image[QVK_VI_OPAQUE_SCENE] = qvk_sample (v->opaque, QVK_LINEAR);
-	}
 	if (w.want >> R_IN_HALFSUN & 1)
 		v->halfsun = Side (s, SIDE_HALFSUN, "vr sun volume half", QVK_RGBA16F, 2, 1, 0);
 	if ((w.want & ~w.real) >> R_IN_HALFPARTICLES & 1) // (the test's: gfx::prepareParticlesHalf makes its own)
