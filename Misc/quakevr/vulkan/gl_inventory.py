@@ -225,10 +225,10 @@ def engine_wrappers(files):
 
 
 def helper_names(files):
-    """The module's GL helpers: what vr_glutil.hpp and the VR_GL*/vr_gltexels headers declare."""
+    """The module's GL helpers: what vr_glutil_gl.hpp and the VR_GL*/vr_gltexels headers declare."""
     names = {}
     for f in files:
-        if f.rel == "vr/vr_glutil.hpp":
+        if f.rel == "vr/vr_glutil_gl.hpp":
             for m in re.finditer(r"^(?:\[\[nodiscard\]\]\s*)?[\w:]+\s+(\w+)\s*\([^;{]*\);", f.code, re.M):
                 names[m.group(1)] = f"{f.rel}:{f.line(m.start(1))}"
         elif f.rel.endswith((".h", ".hpp")):

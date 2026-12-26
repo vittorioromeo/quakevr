@@ -18,7 +18,7 @@
 # pass      kind:colour formats/depth format/x samples/v views (GL's: a layered draw of both eyes counts its layers). The
 #           kind says which pass it is, for people; "dispatch": a compute program. What GL doesn't know, as the port writes it:
 #           a chain's steps with ">" between them, each with its formats, its depth and its samples, then /rHH what it reads in
-#           the tile (qvk_pass.tile_reads, hexadecimal) and /eHH what it resolves (bit 7: the depth); behind the last one the
+#           the tile (qvk_pass.tile_reads, hexadecimal; +10: a colour that it draws into, too) and /eHH what it resolves (bit 7: the depth); behind the last one the
 #           views and any of /stepN (which step draws, from 0), /shadingNN (the least share of the samples shaded, in %), /map
 #           (a density map), /rate (a shading rate image), /flipped (qvk_pass.flipped), /viewports (16 of them).
 #           Without /flipped it is made not flipped: a line for each, where both are drawn
@@ -250,7 +250,7 @@ play   vr_triangles[BLENDED=1,RETRO=0]                                          
 play   vr_triangles[BLENDED=1,RETRO=0]                                             -           -    PREMUL|RGBA|-|GFX|TRIANGLES                scene:RGBA16F/D32FS8/x1/v1             # vr_gfx_gl.cpp:1908; 64 scenes
 play   vr_triangles[BLENDED=1,RETRO=0]                                             -           -    PREMUL|RGBA|-|GFX|TRIANGLES                scene:RGBA16F/D32FS8/x4/v1             # vr_gfx_gl.cpp:1908; 4 scenes
 play   vr_triangles[BLENDED=1,RETRO=0]                                             -           -    PREMUL|R|-|GFX|TRIANGLES                   canvas:RGBA8/-/x1/v1                   # vr_gfx_gl.cpp:1908; 64 scenes
-play   vr_triangles_motion                                                         -           -    NONE|RGBA|-|GFX|TRIANGLES                  scene:R11G11B10F+RGBA32F/D32FS8/x1/v1  # vr_gfx_gl.cpp:1698; taa
+play   vr_triangles_motion                                                         -           -    NONE|RGBA|MOTION|GFX|TRIANGLES             scene:R11G11B10F+RGBA32F/D32FS8/x1/v1  # vr_gfx_gl.cpp:1698; taa
 play   vr_triangles[MODE=2,BLENDED=1,RETRO=1]                                      -           -    PREMUL|RGBA|-|GFX|TRIANGLES                scene:R11G11B10F/D32FS8/x1/v1          # vr_gfx_gl.cpp:1908; hub_gate
 play   vr_triangles[MODE=2,BLENDED=1,RETRO=1]                                      -           -    PREMUL|RGBA|-|GFX|TRIANGLES                scene:R11G11B10F/D32FS8/x4/v1          # vr_gfx_gl.cpp:1908; hub_gate, water_splash
 play   vr_triangles[MODE=2,BLENDED=1,RETRO=1]                                      -           -    PREMUL|RGBA|-|GFX|TRIANGLES                scene:RGBA16F/D32FS8/x4/v1             # vr_gfx_gl.cpp:1908; hub_gate, water_splash
@@ -560,7 +560,7 @@ quest  vr_triangles[BLENDED=1,RETRO=0]                                          
 quest  vr_triangles[BLENDED=1,RETRO=0]                                             -           -    PREMUL|RGBA|-|GFX|TRIANGLES                scene:R11G11B10F/D24S8/x1/v1           # vr_gfx_gl.cpp:1908; 11 scenes
 quest  vr_triangles[BLENDED=1,RETRO=0]                                             -           -    PREMUL|RGBA|-|GFX|TRIANGLES                scene:RGBA16F/D24S8/x1/v1              # vr_gfx_gl.cpp:1908; 11 scenes
 quest  vr_triangles[BLENDED=1,RETRO=0]                                             -           -    PREMUL|R|-|GFX|TRIANGLES                   canvas:RGBA8/-/x1/v1                   # vr_gfx_gl.cpp:1908; 11 scenes
-quest  vr_triangles_motion                                                         -           -    NONE|RGBA|-|GFX|TRIANGLES                  scene:R11G11B10F+RGBA32F/D24S8/x1/v1   # vr_gfx_gl.cpp:1698; taa
+quest  vr_triangles_motion                                                         -           -    NONE|RGBA|MOTION|GFX|TRIANGLES             scene:R11G11B10F+RGBA32F/D24S8/x1/v1   # vr_gfx_gl.cpp:1698; taa
 quest  tube                                                                        -           -    NONE|RGBA|-|NONE|TRIANGLES                 scene:R11G11B10F+RGBA32F/D24S8/x1/v1   # vr_gfx_gl.cpp:2773; taa
 quest  tube                                                                        -           -    NONE|RGBA|-|NONE|TRIANGLES                 scene:R11G11B10F/D24S8/x1/v1           # vr_gfx_gl.cpp:2773; 40 scenes
 quest  tube                                                                        -           -    NONE|RGBA|-|NONE|TRIANGLES                 scene:R11G11B10F/D24S8/x4/v1           # vr_gfx_gl.cpp:2773; msaa

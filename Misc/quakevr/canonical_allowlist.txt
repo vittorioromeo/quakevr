@@ -117,10 +117,8 @@ sh-test-copy Misc/quakevr/xr_runtime_test.sh 1  # not migrated yet (design revie
 # --- gl-program-no-twin: a GL program outside gl_shaders.c's GL_CreateProgram has no multiview twin (STEREO.md,
 # "Multiview-ready: the check"; CODE_STYLE.md, "Rendering stays multiview-ready"). Today's, each with why; a new one
 # goes to gl_shaders.c, or gets a line here saying why it needs no twin (compute, not an eye's view, per eye for good).
-gl-program-no-twin Quake/vr/vr_glutil.hpp 1  # gfx::linkProgram's declaration
-gl-program-no-twin Quake/vr/vr_glutil.cpp 2  # gfx::linkProgram: the one link of Quake VR's own programs; the ES readback's depth copy (offscreen, no eyes)
-gl-program-no-twin Quake/vr/vr_gfx.hpp 1  # gfx::glProgram's declaration
-gl-program-no-twin Quake/vr/vr_gfx_gl.cpp 16  # glProgram's definition and its link; VR particles (7 variants, 4 composites), triangles, tube, bent mesh: scene effects not ported yet (STEREO.md stage 4); precompilePrograms makes it at start-up too; the triangles' own motion (State::prevFromNow: motion vectors are two-pass only)
+gl-program-no-twin Quake/vr/vr_glutil_gl.hpp 2  # gfx::linkProgram's and gfx::glProgram's declarations
+gl-program-no-twin Quake/vr/vr_glutil_gl.cpp 4  # gfx::linkProgram: the one link of Quake VR's own programs; glProgram; the ES readback's depth copy (offscreen, no eyes)
 gl-program-no-twin Quake/vr/vr_bttrails.cpp 2  # bullet time's distortion trails: a screen-space pass over each eye's image (stage 5); precompilePrograms makes it at start-up too
 gl-program-no-twin Quake/vr/vr_gatepicture.cpp 1  # the hub gate's picture gathered from its five views once, offscreen: never an eye (no multiview twin needed)
 gl-program-no-twin Quake/vr/vr_gatetransition.cpp 1  # a level change's cover (the hub portal's picture, an exit's rim and black): over each eye's own image after the scene (VR_RenderView), never in the single pass
@@ -490,7 +488,7 @@ seat-index Quake/client.h 1  # 1 engine code of the current client
 seat-index Quake/console.c 2  # 2 engine code of the current client
 seat-index Quake/gl_model_view.c 1  # 1 engine code of the current client
 seat-index Quake/vr/vr_teleport.cpp 1  # a server command (vr_aimthrough), run for the client whose message is being read
-seat-index Quake/gl_rmain.c 1  # 1 engine code of the current client
+seat-index Quake/gl_rmain.c 2  # 2 engine code of the current client; whose view it is (r_view_t.seat)
 seat-index Quake/gl_rmisc.c 1  # 1 engine code of the current client
 seat-index Quake/gl_screen.c 4  # 4 engine code of the current client; the one view's picture (VR_FlatRenderView)
 seat-index Quake/in_sdl.c 11  # 11 engine code of the current client

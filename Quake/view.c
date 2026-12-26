@@ -45,7 +45,8 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "gl_texmgr.h"
 #include "glquake.h"
 #include "host.h"
-#include "q_gl.h"
+#include "r_passes.h"
+#include "qvk_programs.h"
 #include "vr/vr_tracy.h" // QVR: profiling scopes (compiled out of normal builds)
 #include "vr/vr_api_runtime.h"
 #include "vr/vr_api_phys.h"
@@ -565,6 +566,9 @@ void V_UpdateBlend (void)
 		V_CalcBlend ();
 }
 
+// QVR: the draw's state
+static const qvk_state viewblend = {.program = QVK_VIEWBLEND, .vertex = QVK_V_NONE, .blend = QVK_BLEND_ALPHA, .cull = QVK_CULL_NONE};
+
 /*
 ============
 V_PolyBlend -- johnfitz -- moved here from gl_rmain.c
@@ -591,19 +595,29 @@ static void V_PolyBlend (seatview_t *sv) // QVR: splitscreen: the seat's blend
 	}
 	else
 	{
-		// If we're already rendering to an intermediate FBO (for warp/scale/MSAA)
+		// If we're already rendering to an intermediate image (for warp/scale/MSAA) // QVR: was FBO
 		// then we can apply the color blending when blitting the intermediate texture
 		// (to save the memory bandwidth an extra full-screen alpha blend would consume)
 		if (GL_NeedsSceneEffects ())
 			return;
 	}
 
-	GL_UseProgram (glprogs.viewblend);
-	GL_SetState (GLS_BLEND_ALPHA | GLS_NO_ZTEST | GLS_NO_ZWRITE | GLS_CULL_NONE | GLS_ATTRIBS(0));
-	GL_Uniform4fvFunc (0, 1, sv->blend);
-	VR_BloodBind (); // QVR: zero when no peripheral effect is active
-
-	glDrawArrays (GL_TRIANGLES, 0, 3);
+	// QVR BEGIN: a pass of its own over the finished view
+	{
+		const qvk_view none = {0};
+		const qvk_pass p = {.name = "view blend", .color = {{.image = R_WindowTarget (), .load = QVK_LOAD}}, .area = R_WindowRect ()};
+		qvk_block_viewblend b = {0};
+		qvk_cmd *c = R_BeginPass (QVK_VIEWS, &p, 1, NULL);
+		if (c)
+		{
+			memcpy (b.Color, sv->blend, sizeof (b.Color));
+			VR_BloodBlock (b.Blood, b.BloodViewport, b.BloodSize); // QVR: zero when no peripheral effect is active
+			qvk_set_view (c, &none);
+			qvk_draw (c, &(qvk_draw_desc) {.state = &viewblend, .block = &b, .blocksize = sizeof (b), .count = 3});
+			R_EndPass (c);
+		}
+	}
+	// QVR END
 
 	sv->blend[3] = 0.f; // make sure this doesn't get applied again later in the pipeline // QVR: splitscreen: the seat's
 }

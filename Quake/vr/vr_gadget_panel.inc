@@ -166,7 +166,7 @@ void drawPanelBoard(const char* text)
     const fontstyle::Use font{fontstyle::Surface::Gadget};
     if (!panelBoard.target.ensure(worldtext::panelWidth * panelTexels,
                                   worldtext::panelHeight * panelTexels,
-                                  gfx::RenderTargetFormat{.mipmaps = true, .fboName = "vr canvas"},
+                                  gfx::RenderTargetFormat{.mipmaps = true},
                                   "panel board"))
     {
         Con_Warning("VR: the panel board's framebuffer is incomplete\n");

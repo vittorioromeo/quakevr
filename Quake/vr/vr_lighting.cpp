@@ -209,9 +209,7 @@ bool ensure(DepthTarget& t, int width, int height, const char* name)
     // (lit where the receiver is as near or nearer: GEQUAL)
     const bool complete = t.ensure(width,
                                    height,
-                                   gfx::RenderTargetFormat{.internalFormat = GL_DEPTH_COMPONENT32F,
-                                                           .depth          = true,
-                                                           .shadowCompare  = true},
+                                   gfx::RenderTargetFormat{.format = QVK_D32F, .sampler = QVK_LINEAR | QVK_SHADOW},
                                    name);
     GL_BindFramebufferFunc(GL_FRAMEBUFFER, 0);
     if (!complete)

@@ -94,7 +94,6 @@ extern "C"
                                 const float* splats); // r_world.c: a held brush model's box into its box mask (vr_wounds.cpp)
     void     R_BModelCentre(entity_t* e, float out[3]); // r_world.c: where the middle of a brush model's box is drawn
     qboolean R_SoftSpritesPending(void); // r_sprite.c: sprites left for R_DrawSpriteModelsSoft (VR_SoftSprites)
-    void R_DrawSpriteModelsSoft(GLuint distances); // r_sprite.c: them, soft, after the translucent pass (vr_particles.cpp)
-    qboolean GL_GetShaderStorageRange(GLuint index, GLuint* buffer, GLintptr* offset, GLsizeiptr* size); // gl_rmisc.c
-    void     V_SetupView(void); // view.c: V_RenderView without the drawing
+    void R_DrawSpriteModelsSoft(unsigned distances); // r_sprite.c: them, soft, after the translucent pass (vr_particles.cpp)
+    void V_SetupView(void);                          // view.c: V_RenderView without the drawing
 }

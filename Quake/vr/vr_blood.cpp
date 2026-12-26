@@ -368,17 +368,15 @@ bool hitShown()
             return true;
     return false;
 }
-void bind()
+void block(glm::vec4& blood, glm::vec4& viewport, glm::vec4& size)
 {
     advance();
-    const glm::vec4 p = projection(r_refdef.viewangles);
-    GL_Uniform4fFunc(2, p.x, p.y, p.z, p.w);
-    GL_Uniform4fFunc(4, setting(vr_blood_hit_size, 0.f, 1.f), healthSize(), 0.f, 0.f);
-    GL_Uniform4fFunc(3,
-                     static_cast<float>(glx + r_refdef.vrect.x),
-                     static_cast<float>(gly + glheight - r_refdef.vrect.y - r_refdef.vrect.height),
-                     1.f / za::max(r_refdef.vrect.width, 1),
-                     1.f / za::max(r_refdef.vrect.height, 1));
+    blood    = projection(r_refdef.viewangles);
+    size     = {setting(vr_blood_hit_size, 0.f, 1.f), healthSize(), 0.f, 0.f};
+    viewport = {static_cast<float>(glx + r_refdef.vrect.x),
+                static_cast<float>(gly + glheight - r_refdef.vrect.y - r_refdef.vrect.height),
+                1.f / za::max(r_refdef.vrect.width, 1),
+                1.f / za::max(r_refdef.vrect.height, 1)};
 }
 void registerCommands()
 {
@@ -390,7 +388,14 @@ extern "C" int VR_BloodActive(void)
 {
     return qvr::blood::active();
 }
-extern "C" void VR_BloodBind(void)
+extern "C" void VR_BloodBlock(float blood[4], float viewport[4], float size[4])
 {
-    qvr::blood::bind();
+    glm::vec4 b, v, s;
+    qvr::blood::block(b, v, s);
+    for (int i = 0; i < 4; i++)
+    {
+        blood[i]    = b[i];
+        viewport[i] = v[i];
+        size[i]     = s[i];
+    }
 }
