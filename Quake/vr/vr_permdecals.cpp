@@ -35,6 +35,7 @@
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strstr.hpp"
 #include "Zancle/Chrono/Clock.hpp"
+#include "Zancle/Container/SmallVector.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Ceil.hpp"
 #include "Zancle/Math/Clamp.hpp"
@@ -83,7 +84,7 @@ struct Layout
 struct PieceFace
 {
     int                   slot = -1, k = 0; // the GPU slot that holds it (vr_brush_upload.cpp), which of its faces
-    za::Vector<glm::vec3> poly;
+    za::SmallVector<glm::vec3, 4> poly;
     glm::vec3             normal{0.f}, middle{0.f}, lo{0.f}, hi{0.f};
     Layout                l;
 };
@@ -200,7 +201,7 @@ struct MapLayout
     za::Vector<const qmodel_t*> submodels; // by number (*n)
     za::Vector<PieceFace>       pieces;    // (slot -1: free, in piecesFree)
     za::Vector<za::U32>         piecesFree;
-    za::Vector<za::Vector<int>> bySlot;    // a GPU slot's pieces, by its faces (-1: none)
+    za::Vector<za::SmallVector<int, 8>> bySlot;    // a GPU slot's pieces, by its faces (-1: none)
     BoxGrid                     pieceGrid; // the pieces in use
     BoxGrid                     stampGrid; // the kept marks (stamps) on the world, by their boxes
     za::Vector<PageRange>       pieceFree; // of the pieces' pages, in order, never two that touch
@@ -683,7 +684,8 @@ bool bakePiece(const PieceFace& p, const Stamp& s, const Frame& f)
     {
         return false;
     }
-    permdecalsScratch.poly = p.poly;
+    permdecalsScratch.poly.clear();
+    permdecalsScratch.poly.emplaceBackRange(p.poly.data(), p.poly.size());
     return bakePolygon(p.l, s, f, false);
 }
 
@@ -1766,7 +1768,7 @@ int pieceFace(int slot, int k, const za::Vector<glm::vec3>& poly, const glm::vec
     {
         map.bySlot.resize(static_cast<za::SizeT>(slot) + 1);
     }
-    za::Vector<int>& faces = map.bySlot[static_cast<za::SizeT>(slot)];
+    auto& faces = map.bySlot[static_cast<za::SizeT>(slot)];
     if (faces.size() <= static_cast<za::SizeT>(k))
     {
         faces.resize(static_cast<za::SizeT>(k) + 1, -1);
@@ -1793,7 +1795,9 @@ int pieceFace(int slot, int k, const za::Vector<glm::vec3>& poly, const glm::vec
     PieceFace p;
     p.slot   = slot;
     p.k      = k;
-    p.poly   = poly;
+    p.poly.reserve(poly.size());
+    for (const auto& v : poly)
+        p.poly.pushBack(v);
     p.normal = normal;
     p.middle = middleOf(poly);
     p.lo = p.hi = poly[0];
@@ -1865,7 +1869,7 @@ void releasePiece(int slot, int first)
     {
         return;
     }
-    const za::Vector<int>& faces = map.bySlot[static_cast<za::SizeT>(slot)];
+    const auto& faces = map.bySlot[static_cast<za::SizeT>(slot)];
     for (za::SizeT k = static_cast<za::SizeT>(first); k < faces.size(); k++)
     {
         if (faces[k] >= 0)

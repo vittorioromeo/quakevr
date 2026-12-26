@@ -35,6 +35,7 @@
 
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Container/SmallVector.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Vocabulary/FunctionRef.hpp"
 #include "vr_api_render.h"
@@ -55,7 +56,7 @@ struct Face
 {
     glm::dvec3             normal{0.0, 0.0, 1.0};
     double                 dist{0.0};
-    za::Vector<glm::dvec3> poly;
+    za::SmallVector<glm::dvec3, 4> poly; // most faces copied to bake jobs are quads
     glm::dvec4             s{1.0, 0.0, 0.0, 0.0}, t{0.0, -1.0, 0.0, 0.0};
 };
 
