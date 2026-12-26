@@ -79,6 +79,12 @@ void debugPose(TrackingState& tracking, FrameState& frame)
     {
         return;
     }
+    if (fixed && vr_fixed_frames.value != 0.f)
+    {
+        // Only the synthetic hands in a fixed-frame benchmark follow game
+        // time. Keep displayTime and all OpenXR operations on the XR clock.
+        tracking.time = realtime;
+    }
     for (int h = 0; h < HAND_COUNT; h++)
     {
         const float side       = h == HAND_MAIN ? 1.f : -1.f;
