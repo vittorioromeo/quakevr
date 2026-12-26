@@ -47,7 +47,7 @@ extern "C"
     // The map's textures may be drawn from arrays, many calls a draw (the Quest, -vkmobile): the vertex commands are made.
     bool R_WorldInArrays(void);
     // The cull sends the faces a light touches to commands of their own, and the still brush models through it too (the
-    // Quest, -vkmobile; the PC with vr_gl_pc_forms 4).
+    // Quest, -vkmobile; the PC with vr_gl_pc_forms 4). What the map's buffers were made for: the setting counts from the next load.
     bool R_WorldSplitForms(void);
 
     // ---- The views' index regions. A region holds every index the cull can write: the world's, the still brush
@@ -62,6 +62,7 @@ extern "C"
         uint32_t first, size; // its place in the buffer, in indexes: from a multiple of 64 (256 bytes: a storage binding's)
     } qvr_index_region_t;
     qvr_index_region_t R_WorldIndexRegion(int view);
+    void               R_WorldIndexRegions_f(void); // vr_brush_regions [views], for tests
 
     // ---- The lightmap pages: all of a map's lightmaps in one image each. QVK_RGBA8, one level, linear, clamped; Ironwail's packed
     // styles side by side (r_lightbuffer.lightstyles weighs them in the shader: a flickering light writes no texel).

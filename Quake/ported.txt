@@ -1,46 +1,58 @@
 # The files that the Vulkan port is done with (docs/vr-port/vulkan/DESIGN.md, 11): paths below Quake/, one a line. A name of
 # OpenGL's in one of them fails the build's checks (qvr_checks vk_ported); golden.py has the reference draw these files alone.
 # What is left: python Misc/quakevr/vulkan/ledger.py
-
 # C2: window, present, loading panel, screen updates
+# C1: the passes
+# C3: textures
+# C4: gfx::
+# C5: 2D: pictures, text, canvases, menus, console
+console.c
+gl_draw.c
+gl_model_view.c
+gl_rmain.c
+gl_rmisc.c
 gl_screen.c
+gl_texmgr.c
 gl_vidsdl.c
+host.c
+menu.c
+r_brush.c
+r_passes.c
+r_passes_test.c
+sbar.c
+view.c
 vk/vk_window.c
+vr/iw/console_shapes.c
+vr/iw/gl_draw_canvaspixels.c
+vr/iw/gl_draw_fillquad.c
+vr/iw/gl_draw_group.c
+vr/iw/gl_draw_menurecolor.c
+vr/iw/gl_draw_runtimepics.c
+vr/iw/gl_draw_texrect.c
+vr/iw/gl_rmain_sceneviewport.c
 vr/iw/gl_screen_drawsbar.c
 vr/iw/gl_screen_nethud.c
 vr/iw/gl_screen_relight.c
 vr/iw/gl_screen_seattiles.c
+vr/iw/gl_texmgr_imagehash.c
+vr/iw/gl_texmgr_mipjobs.c
+vr/iw/gl_texmgr_normalmaps.c
+vr/iw/gl_texmgr_reloadalpha.c
+vr/iw/gl_texmgr_samplertest.c
+vr/iw/gl_texmgr_tweaks.c
+vr/iw/gl_texmgr_upload.c
+vr/iw/gl_texmgr_variants.c
 vr/iw/gl_vidsdl_fbshadow.c
 vr/iw/gl_vidsdl_loading.c
+vr/iw/menu_confirm.c
+vr/iw/menu_main.c
+vr/iw/r_brush_runtime.c
+vr/vr_bindsetup.cpp
+vr/vr_brush_draw.h
+vr/vr_engine_render.hpp
 vr/vr_eyecheck.cpp
 vr/vr_eyecheck.h
 vr/vr_eyecheck.hpp
-vr/vr_shaderload.cpp
-
-# C1: the passes
-gl_rmain.c
-gl_rmisc.c
-host.c
-r_passes.c
-r_passes_test.c
-view.c
-vr/iw/gl_rmain_sceneviewport.c
-
-# C3: textures
-gl_texmgr.c
-gl_model_view.c
-vr/vr_pbr.cpp
-vr/iw/gl_texmgr_upload.c
-vr/iw/gl_texmgr_normalmaps.c
-vr/iw/gl_texmgr_variants.c
-vr/iw/gl_texmgr_imagehash.c
-vr/iw/gl_texmgr_reloadalpha.c
-vr/iw/gl_texmgr_mipjobs.c
-vr/iw/gl_texmgr_tweaks.c
-vr/iw/gl_texmgr_samplertest.c
-
-# C4: gfx::
-vr/vr_engine_render.hpp
 vr/vr_gfx.hpp
 vr/vr_gfx_eyes_test.cpp
 vr/vr_gfx_gl.cpp
@@ -49,9 +61,6 @@ vr/vr_gfx_selftest.hpp
 vr/vr_gfx_selftest_gl.cpp
 vr/vr_glutil.cpp
 vr/vr_glutil.hpp
-r_brush.c
-vr/iw/r_brush_runtime.c
-vr/vr_brush_draw.h
 
 # D1: the world and the brush models
 r_world.c
@@ -65,25 +74,12 @@ vr/iw/r_world_marksplit.c
 vr/iw/r_world_solidsplit.c
 vr/vr_worldarrays.cpp
 
-# C5: 2D: pictures, text, canvases, menus, console
-console.c
-gl_draw.c
-menu.c
-sbar.c
-vr/iw/console_shapes.c
-vr/iw/gl_draw_canvaspixels.c
-vr/iw/gl_draw_fillquad.c
-vr/iw/gl_draw_group.c
-vr/iw/gl_draw_menurecolor.c
-vr/iw/gl_draw_runtimepics.c
-vr/iw/gl_draw_texrect.c
-vr/iw/menu_confirm.c
-vr/iw/menu_main.c
-vr/vr_bindsetup.cpp
 vr/vr_menu.cpp
 vr/vr_menu_icons.inc
 vr/vr_menu_search.inc
 vr/vr_menubrand.cpp
 vr/vr_menupaint.hpp
 vr/vr_menuui.cpp
+vr/vr_pbr.cpp
+vr/vr_shaderload.cpp
 vr/vr_updatepanel.cpp

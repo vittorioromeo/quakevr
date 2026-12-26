@@ -30,6 +30,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "q_limits.h"
 #include "sys.h"
 #include "common.h"
+#include "cmd.h"
 #include "bspfile.h"
 #include "mathlib.h"
 #include "console.h"
@@ -73,6 +74,15 @@ int				lightmap_height;
 gltexture_t		*lux_texture;	// QVR: the light's directions (deluxemaps), laid out as lightmap_texture; NULL without
 static unsigned	*lux_data;		// QVR
 static uint64_t	lightmap_grownframe = ~0ull; // seat-shared: QVR (brushgrow): the frame that made the one map's pages taller (R_LightPageWrite)
+#define LIGHTPART_WASTE 2048 // QVR: texels written once more that one write less is worth (R_LightPart)
+static struct {
+	struct {
+		qvk_rect	r[64];
+		int			count;
+	} page[2];		// the lightmap's and the lux's to write
+	int	held;		// R_LightPagesHold
+	int	grown;		// written in frames of a growth, for vr_lightmap_check
+} lightparts; // seat-shared: QVR: the one map's
 static qvr_brush_reserve_t	brush_reserve;	// QVR: the runtime brushes' slots (vr/vr_brushes.cpp), made at each map's load
 static short	*brush_reserve_lmblock;	// QVR: ... each slot's lightmap rectangle: its block, x and y in it (3 a slot)
 static int		*brush_reserve_lmxy;	// QVR: ... and its texel in lightmap_texture (2 a slot: brush_reserve.lmxy)
@@ -760,6 +770,7 @@ int gl_bmodel_litcmd_count = 0;
 static int		bmodel_regions;			// seat-shared: the one map's buffer, every seat's views counted
 static uint32_t	bmodel_culledindexes;	// seat-shared: the map's
 static uint32_t	bmodel_litindexes;		// seat-shared: the map's
+static bool		bmodel_splitforms;		// seat-shared: what the map's buffers were made for (R_WorldSplitForms)
 
 bool R_WorldInArrays (void)
 {
@@ -768,7 +779,7 @@ bool R_WorldInArrays (void)
 
 bool R_WorldSplitForms (void)
 {
-	return qvk_device ()->tiler || VR_GLLiteForms (VR_GL_PCFORM_UNLIT);
+	return bmodel_splitforms;
 }
 
 /*
@@ -1116,6 +1127,7 @@ void GL_BuildBModelMarkBuffers (void)
 
 	if (!world)
 		return;
+	bmodel_splitforms = qvk_device ()->tiler || VR_GLLiteForms (VR_GL_PCFORM_UNLIT);
 
 	// the commands the cull fills come first: the world's, then the still brush models'
 	still = (byte *) VR_HeapCalloc (q_max (world->numsubmodels, 1), 1);
