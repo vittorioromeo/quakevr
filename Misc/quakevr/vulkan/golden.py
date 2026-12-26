@@ -74,7 +74,7 @@ LOOK = "vr/vr_flatlook.cpp"
 LOOK_OFF = "vr_flat_grade 0;vr_flat_vignette 0;vr_flat_bloom 0;vr_flat_tonemap 0"
 VR_ONLY = re.compile(r"vr_mock_|vr_waituntil |vr_stereo_single|vr_window_view |\+grabright|-grabright")  # commands --flat leaves out
 LOG_FILTER = r"^Wrote (eyeshots|screenshots)/|ENGINE|exit=|TIMEOUT|Unknown command|couldn't|can't find|rror|not found"
-BAD_LINES = re.compile(r"^(?:ENGINE.*|TIMEOUT.*|Unknown command.*|.*VUID-.*|.*SYNC-HAZARD.*)$", re.M)
+BAD_LINES = re.compile(r"^(?:ENGINE.*|TIMEOUT.*|Unknown command.*|.*VUID-.*|.*SYNC-HAZARD.*|Shader pack .*)$", re.M)  # (the last: -vkpack's was refused, the game went on with its own)
 
 
 def flatten(script):
