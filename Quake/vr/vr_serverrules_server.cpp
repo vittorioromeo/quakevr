@@ -5,7 +5,10 @@
 #include "cmd.h"
 #include "console.h"
 #include "cvar.h"
-#include "host.h"
+extern "C"
+{
+#include "host_local.h"
+}
 #include "server.h"
 #include "vr_shared_world.hpp"
 #include "vr_protocol.hpp"
@@ -17,7 +20,7 @@ namespace
 // Even a single slot can be a remote player on a dedicated server.
 bool localSolo()
 {
-    return Host_HasClient() && svs.maxclients <= 1;
+    return svs.maxclients <= 1 && Host_LocalClient() != nullptr;
 }
 
 struct Broadcast
