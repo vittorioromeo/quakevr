@@ -186,3 +186,37 @@ failed here and not there:
   any runtime. The test compares with the state before the runtime now.
 - oneusecues ran out of time on the busy PC; alone it passes 27/0. agrunt_284 (10/0) and agrunt_285 (18/0, 320 s: slow on a busy PC, it timed out in earlier runs of OpenGL too) pass alone.
 - agrunt_248 varies between 20 and 26 of 26 in OpenGL's runs too.
+
+## Without OpenGL (H3, 651b2d56bc, 2026-12-26)
+
+- **Suite:** 355 cases. Five failed for their lane's setup (missing links, another test's pictures) and pass repeated.
+- **Pictures** before and after the removal, 301 on each profile: equal but for the menu's search page (OpenGL's settings
+  are gone from it), flat_boot's fade (differs between two runs of one build) and the hub gate. The gate's still
+  depends on the game folder's cache: in fresh folders both builds agree within 2 of 255.
+- **Linux** (WSL, lavapipe): builds without a GL library, eight flat scenes agree with the RTX 4090's pictures within
+  `lavapipe.py against`'s limits, the graphics page to the bit. One pipeline missed there: vr_triangles[MODE=0] on
+  RGBA8/D24S8 without samples. The window check wasn't repeated.
+- **A trap:** the kit's `relit` store was found empty at 19:50 (every tree links to it); e1m1 is then lit by its original
+  light and pictures differ by 8 to 29 %. It was filled again from the author's checkout. `git worktree remove` on a tree whose
+  `quakevr/relit` junction is still there may do that: use the kit's `remove_agent.ps1`.
+
+**Quest 3 against OpenGL** (d4e2d78ce3; three launches each, `quest_ab.py`, label h3, medians, ms):
+
+| Scene | GPU p50 | GPU p99 | CPU p50 | frame p50 | GPU clock | memory |
+| --- | --- | --- | --- | --- | --- | --- |
+| hub, 0.80 | 12.68 to 11.67 | 13.03 to 12.07 | 7.06 to 5.25 | 13.83, 13.88 | 640 to 545 MHz | +427 MB |
+| e1m1 fight, 0.55 | 11.80 to 10.97 | 12.10 to 11.26 | 7.29 to 5.47 | 13.82, 13.87 | 640 to 545 MHz | +505 MB |
+| ad_magna, 0.55 | 23.68 to 11.72 | 24.71 to 11.95 | 16.55 to 11.74 | 24.60 to 13.80 | 640 MHz | +305 MB |
+
+Memory is the open point: 12 to 28 % more than OpenGL.
+
+### An older frame's rows along the lens's lower edge (fixed, f35ab0d872)
+
+The pictures of that run showed a thin orange line in Vulkan's fight and ad_magna: the hub's boards. An eye drawn into a part of
+its image (`vr_eye_subimage`) with a density map loses its last rows when its height is 1 to 16 rows past a multiple of 320, the
+tiles' height there: 961 to 975, 1288 and 1612 did, 979 and all others tried didn't, nor 968 without foveation. Nothing is
+drawn or cleared in them. What didn't help: a shorter part for the compositor (the rows are the image's, not its sampling), a
+larger render area (the driver goes by what is drawn). The height is now a multiple of 32 on a tiler, 0 to 31 rows less.
+`quest_rows.py` draws each height over two different older pictures and looks for rows that differ between the two: 130 pairs over 28
+heights, none; the same check finds every bad height of the builds before. GPU times unchanged (11.7, 11.1, 12.1 ms).
+Not covered: a full-size image of a height just past a multiple of 320 (`vr_xr_eye_scale`, other headsets; the Quest 3's 1760 is fine).

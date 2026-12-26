@@ -70,3 +70,5 @@ This table tracks local commits and the verification still open for each. See [t
 | D2 | 75b0733091 | Exercise real stereo light grids and reject stale profiler output. Fresh quiet timing is pending. |
 | G6 | 511f7981c0 | Preset, installer and recovery checks for Quest variants. Pro and 2 have only simulated coverage here. |
 | E10 | 0f920511f1 | Fix nested portal samples and gate picture sun volumes. Remove final drawing exclusions. Full offline generation still pending. |
+| H3 | 651b2d56bc, 5ef5117797 | OpenGL left the game: loader, null table, stub, program cache, ES forms and their settings. Pictures before and after equal; full suite, Linux scenes and the Quest 3 comparison in CONTINUATION.md, "Without OpenGL". |
+| G2 | f35ab0d872 | Quest: an eye's height in steps of 32; at 961 to 976 rows the driver left an older frame's rows along the lens's lower edge. |

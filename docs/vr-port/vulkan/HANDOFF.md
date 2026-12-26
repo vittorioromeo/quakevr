@@ -16,6 +16,10 @@ Replace the entire OpenGL renderer with Vulkan. Preserve visible features and VR
 
 Read [DESIGN sections 5, 8, 10 and 11](DESIGN.md) for the contract and the 50-piece acceptance matrix. [DECISIONS](DECISIONS.md) records accepted scope. [PROGRESS](PROGRESS.md) maps commits to pieces. [CONTINUATION](CONTINUATION.md) records integrated runs and caveats in order. The [piece reports](mail/) contain commands, measurements, gotchas and some historical open issues. This document supersedes older status and next-step lists. Use `git log --first-parent --oneline c74ecbc0c0..HEAD` for this session.
 
+**Newer than this document** (2026-12-26, evening): the memory experiment, H1's full suite, H3 and the Quest 3 comparison are done; see
+[CONTINUATION](CONTINUATION.md) from "Quest 3: pipelines by sample count" on. Open: the rest of H1 (temporal, eyes, portals, HDR, validation), H2 on
+the PC, the Quest's memory, the merge of `next`.
+
 ## Start here when authorized to resume
 
 1. Check the branch, available disk, the kit's author activity guard and any new user instructions. Never reset other trees. Start from the local branch, since the remote can be far behind. Keep `next` and the GL reference independent until parity and sign-off.
