@@ -215,8 +215,10 @@ No change in play is expected. From `bf6715c4`, with `zancle_vendor.py --update`
   a gun turns in the fingers. No beam, glow, force sound, flight or buzz. The arm leans up to 0.6 m past its length (`vr_flat_grab_reach_lean`).
   The faint green light as a gun is taken is its ammo screen's own (`vr_weapon_screen_light`), not the force grab's.
 - **Sides**: the hand on the thing's side takes it; of a body's or a crate's two holds the left hand has the left one. 26 grabs of a rock, a crate
-  and a corpse: wrists crossed on the way 27% before, 8% now; as held 12%, now 8%. Two two-handed holds still cross, why is not known.
+  and a corpse: wrists crossed on the way 27% before, 12% as held; now none. The last ones: a held hand looking for a better place on the
+  thing slid past the other one (`vr_view_hands.cpp` reposeOnSurface, headsets untouched).
 - **Living enemies**: the spot under the crosshair, up to 1.3 m off. A flat hand's grip is always closed, so H is its press and its release
   (`foegrab::flatReach`, `flatGrip`, `flatLetGo`) and VR's limb grab does the rest. Held, the hand stays where in the view it took hold.
-- **Not done**: a weapon under the crosshair (the hand stops on it and takes nothing). Not tried: a worn backpack, a guest, split-screen.
-- "Grab / Pull" is "Grab" everywhere. Test: `handgrab_test.py` (hand, cross, live); scenes `flat_grab_hand`, `flat_grab_live`.
+- **His gun**: H aimed at the weapon in his hands takes hold of it (`flatReach`: its drawn hull), VR's tug: step back to tear it loose. Aimed
+  just past it, the hand takes the body behind. Tried too: head, neck, leg, backpack, a knight, an ogre, a dog. Not tried: a guest, split-screen.
+- "Grab / Pull" is "Grab" everywhere. Test: `handgrab_test.py` (hand, cross, live, still, gun); scenes `flat_grab_hand`, `flat_grab_live`.

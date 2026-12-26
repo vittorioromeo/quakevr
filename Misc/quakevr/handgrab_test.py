@@ -1,12 +1,13 @@
 """handgrab_test.py -- H (flat screen's Grab) takes things by hand (ROUND "handgrab").
 
-    python handgrab_test.py <agent> [hand|cross|live|gun ...] [--logs folder]
+    python handgrab_test.py <agent> [hand|cross|live|still|gun ...] [--logs folder]
 
 hand   a rock, a brick, a gib, a limb and a torch at the feet: the hand reaches out and takes each; nothing of the force
        grab in the log (its launch, catch, buzz); a rock too far for an arm stays where it lies.
 cross  a grid of things (a rock, a crate, a dead grunt), places and view angles: how often the left hand is drawn right of
        the right one, in the hold and on the way to it. Prints the shares; fails above CROSS_MOST.
 live   H on a grunt standing there, an arm and its body aimed at: held by VR's own limb grab, and let go of with H.
+still  a grunt held by the chest, the view still: nothing counts as a pull, and it breaks free when it does of a VR hand (4 s).
 gun    H on the gun in its hands: VR's tug; let go of with H, or torn loose by stepping back; aimed just past the gun: the body.
 Verdict: `handgrab: N passed, M failed`.
 """
@@ -19,10 +20,10 @@ from pathlib import Path
 
 from qvrtest import Tally, lane_env, run_sh
 
-# Of the grabs, with the wrists crossed as held or on the way: a guard against getting worse, not the aim (0). Measured
-# 2026-12-26, 26 grabs: 12% held, 27% on the way before each hand took its own side; 8% and 8% after (one crate, one
-# corpse, both in two hands: why is not known).
-CROSS_MOST = 0.10
+# Of the grabs, with the wrists crossed as held or on the way. Measured 2026-12-26: 12% held, 27% on the way before each hand
+# took its own side; none of 25 since a held hand looks for a better place on its own side only. One of 25 is let pass.
+CROSS_MOST = 0.05
+STILL_TIME = 4.0   # s a grunt is held by a still VR hand before he shoves it off (raggrab_test.py shove, seeds 7 8 9)
 CROSS_UNITS = 1.0  # a left hand this far right of the right one: crossed (4 cm)
 THINGS = {
     "rock": "debris:progs/vr_rock2.mdl",
@@ -32,7 +33,7 @@ THINGS = {
     "torch": "light_torch_small_walltorch",
     "crate": "vr_crate",
 }
-FILTER = "|".join((r"^HANDGRAB", r"^flat grab:", r"^force grab", r"^hold place", r"across the view", r"foegrab:", r"tug", r"its weapon", r"yanked", r"limb grab", r"Unknown command",
+FILTER = "|".join((r"^HANDGRAB", r"^flat grab:", r"^force grab", r"^hold place", r"across the view", r"foegrab:", r"tug", r"its weapon", r"yanked", r"winds up", r"limb grab", r"Unknown command",
                    r"gripscan: ", r"ERROR", r"exit="))
 START = ["god", "notarget", "impulse 150", "impulse 170", "noclip 0"]
 PRESS = ["vr_mock_key h down", "wait4", "vr_mock_key h up"]
@@ -84,6 +85,19 @@ def live(agent, tally, logs):
         tally.check(t and "force grab" not in t, "%s: nothing of the force grab" % name)
         t = got.get(name + " let go", "")
         tally.check(re.search(r"lets go of|released ragdoll", t), "%s: H again lets go" % name)
+
+
+def still(agent, tally, logs):
+    """A grunt held with the view still: the hand's own way there (its reach, the lean) is no pull, which would begin his time anew."""
+    s = ["map vrtesthall", "wait30", *START, "vr_foegrab_debug 1", AT, "wait20", "tune vr_agrunt_ragfire_held 0", "vr_test_spawn 0",
+         "vr_test_spawn_dist 34", "impulse 241", "wait30", "setpos -280 -200 25 16 90 0", "noclip 0", "sv_random_seed 7", "wait10",
+         "echo HANDGRAB CASE still", *PRESS, "wait400"]
+    log = play(agent, 1, s)
+    logs["still"] = log
+    t = cases(log).get("still", "")
+    wind = re.search(r"winds up after ([\d.]+) s", t)
+    tally.check("limb grab: monster_army" in t and "yanked (" not in t, "a still view: held, and nothing of it counts as a pull")
+    tally.check(wind and abs(float(wind[1]) - STILL_TIME) < 0.3, "a still view: he winds up after %s s (a VR hand: %.1f)" % (wind[1] if wind else "-", STILL_TIME))
 
 
 def gun(agent, tally, logs):
@@ -152,8 +166,8 @@ def main():
     ap.add_argument("--logs")
     a = ap.parse_args()
     tally, logs = Tally("handgrab"), {}
-    for what in a.what or ("hand", "cross", "live", "gun"):
-        {"hand": hand, "cross": cross, "live": live, "gun": gun}[what](a.agent, tally, logs)
+    for what in a.what or ("hand", "cross", "live", "still", "gun"):
+        {"hand": hand, "cross": cross, "live": live, "still": still, "gun": gun}[what](a.agent, tally, logs)
     if a.logs:
         Path(a.logs).mkdir(parents=True, exist_ok=True)
         for k, v in logs.items():
