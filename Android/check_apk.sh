@@ -46,7 +46,9 @@ if [ -n "${QVR_ANDROID_VK_VALIDATION:-}" ]; then
 else
 	! grep -q 'libVkLayer_' <<< "$listing"; check "no validation layer in a standard package" $?
 fi
-if [ "$build" != dev ]; then
+if [ "$build" != dev ] && [ -n "${QVR_ANDROID_VK_VALIDATION:-}" ] && [ "${QVR_ANDROID_TESTS:-0}" = 1 ]; then
+	[[ "$apk" = */apk-validation/QuakeVR.apk ]]; check "separate test output folder for validation" $?
+elif [ "$build" != dev ]; then
 	! grep -q "libVkLayer_khronos_validation.so" <<< "$listing"; check "no debug validation layer in a release" $?
 fi
 grep -q "launchable-activity: name='com.vittorioromeo.quakevr.QuakeVRActivity'" <<< "$badging"; check "the launchable activity" $?
@@ -101,6 +103,7 @@ if [ "$build" = "release" ] || [ "$build" = "release-testkey" ]; then
 	! grep -a -q -e "tune_reset: no tuning constant" "$packed"; check "a release engine (no live tuning: QVR_RELEASE)" $?
 	# (build_native.sh's release: -DQVR_NO_TESTS=ON)
 	if [ "${QVR_ANDROID_TESTS:-0}" = "1" ]; then # (build_native.sh's measurement APK: never published)
+		grep -a -q 'qvr-qc-flavour:tests' "$packed"; check "the APK contains a measurement engine with tests" $?
 		echo "check_apk: note: QVR_ANDROID_TESTS=1: the game code's tests built in (a headset measurement APK, never published)"
 	else
 		grep -a -q "qvr-qc-flavour:release" "$packed"; check "the release game code built in (no tests: QVR_NO_TESTS)" $?

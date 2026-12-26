@@ -99,10 +99,15 @@ mkdir -p "$out"
 native="$(cd "$native" && pwd)"
 out="$(cd "$out" && pwd)" # absolute: the jar step below runs in the stage folder
 stage="$out/stage"
-# A development APK can carry Khronos' validation layer for -vkdebug. Keep its
-# staging area separate so an ordinary or release APK never inherits the layer.
+# Local tests can carry Khronos' validation layer for -vkdebug. A measurement build
+# can update an installed build on the headset without removing its game data.
+# Keep the layer out of both the normal staging area and the release output.
 if [ -n "${QVR_ANDROID_VK_VALIDATION:-}" ]; then
-	[ "$release" != 1 ] || { echo "validation is for development APKs only" >&2; exit 1; }
+	if [ "$release" = 1 ]; then
+		[ "${QVR_ANDROID_TESTS:-0}" = 1 ] && [ "${out##*/}" = apk-validation ] &&
+			grep -q '^QVR_NO_TESTS:BOOL=OFF' "$native/CMakeCache.txt" ||
+			{ echo "validation requires a local test build and an apk-validation output folder" >&2; exit 1; }
+	fi
 	stage="$out/stage-validation"
 fi
 classes="$out/classes"
