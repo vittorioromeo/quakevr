@@ -153,7 +153,8 @@ struct TipPlace
 // The current seat's tips' screens alone (part of drawOverlay), into the bound target. With `place` (flat-screen play:
 // VR_DrawVisor) still in the view there, laid out for the scene's camera as it is drawn; else where they were queued.
 // Returns the part of the view a placed one takes: x0, y0, x1, y1, its shares (none: 0).
-glm::vec4 drawTipScreens(const TipPlace* place = nullptr);
+[[nodiscard]] bool hasTipScreens();
+glm::vec4          drawTipScreens(const TipPlace* place = nullptr);
 
 // Texts queued this frame and map text boards held (vr_memstats).
 void counts(int& queuedTexts, int& boardCount);
