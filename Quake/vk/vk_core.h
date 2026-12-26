@@ -124,8 +124,8 @@ uint64_t vk_uploads_epoch (void);	  // copies of one epoch have no barrier betwe
 void	 vk_uploads_again (void);	  // a barrier between the copies before and those after: a new epoch
 void	 vk_run_now (void (*record) (VkCommandBuffer cb, void *ctx), void *ctx); // the recorder: a command buffer of its own, before what the streams have recorded; waits for it
 void	 vk_uploads_older (void);	  // once a round: what is written next may still be read by frames that run
-
 qvk_cmd *vk_stream (qvk_stream s);	  // as it is, with or without a command buffer, a pass open or not
+
 // ---- vk_copy.c
 extern double vk_ticketpatience; // seconds after which a ticket that nobody freed is an error (a self-test's: none)
 bool		  vk_can_scale (qvk_format to, qvk_format from, bool linear); // qvk_scale and (to itself, linear) qvk_mips: lavapipe can't R11G11B10F
@@ -297,7 +297,6 @@ typedef struct {
 	void *(*window) (void); // makes a hidden SDL_Window for it, or NULL
 } vk_selftest;
 void vk_selftest_objects (void); // vk_selftest_objects.c
-void vk_selftest_draws (void);
 void vk_selftest_copies (void);	 // vk_selftest_copies.c
 void vk_selftest_queries (void); // vk_selftest_queries.c
 void vk_selftest_checker (void); // vk_selftest_checker.c
@@ -305,4 +304,6 @@ void vk_selftest_dump (void);	 // vk_dump.c
 void vk_selftest_record (void);	 // vk_selftest_record.c
 void vk_selftest_window (void);	 // vk_selftest_window.c
 void *vk_selftest_window_make (void);
+
+void vk_selftest_draws (void);
 void vk_check (bool good, const char *fmt, ...) FUNC_PRINTF (2, 3); // one check of the running self-test

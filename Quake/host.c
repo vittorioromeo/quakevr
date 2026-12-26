@@ -1361,6 +1361,7 @@ void _Host_Frame (double time)
 		VR_ReflexMark (1); // QVR: Reflex: the simulation's end
 		VR_ReflexMark (2); // QVR: ... the render submission's start (its end and the present's: VR_ReflexPresent)
 		// QVR END
+		R_TrimTargets (); // QVR
 		coreframe = qvk_frame_number ();
 		SCR_UpdateScreen ();
 		if (qvk_frame_number () == coreframe)

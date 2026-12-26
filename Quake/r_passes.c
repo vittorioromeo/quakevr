@@ -131,7 +131,7 @@ bool R_ViewFrustum (r_view_t *v)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // The targets. A camera's own ones live as long as it does (r_targets_t). The side targets are nobody's: views of one shape
-// that are drawn one after the other share them, and those that no view used for some seconds go.
+// that are drawn one after the other share them, and what no view used for some seconds goes (R_TrimTargets).
 
 qvk_format R_DepthFormat (void) { return qvk_device ()->tiler ? QVK_D24_S8 : QVK_D32F_S8; }
 
@@ -212,12 +212,11 @@ void R_EyesBlock (r_view_t *v, qvk_image target)
 }
 
 enum { SIDE_ACCUM, SIDE_REVEAL, SIDE_OPAQUE, SIDE_DISTANCES, SIDE_HALFSUN, SIDE_HALFPARTICLES, SIDE_MOTION /* of several samples */, SIDE_COUNT };
-#define SIDE_FRAMES 300
 
 typedef struct
 {
 	int		  width, height, layers, samples;
-	uint64_t  used;
+	uint64_t  used, imageused[SIDE_COUNT];
 	qvk_image image[SIDE_COUNT];
 } sides_t;
 static sides_t sides[8]; // the window's, the eyes', the gates' and cameras' shapes
@@ -237,6 +236,21 @@ void R_FreeSideTargets (void)
 		FreeSides (&sides[i]);
 }
 
+// Each image by itself: an effect goes off while views of its shape are still drawn.
+void R_TrimSideTargets (void)
+{
+	const uint64_t now = qvk_frame_number ();
+	int			   i, k;
+	for (i = 0; i < (int) countof (sides); i++)
+	{
+		if (sides[i].width && sides[i].used + R_IDLE_FRAMES < now)
+			FreeSides (&sides[i]);
+		for (k = 0; k < SIDE_COUNT; k++)
+			if (sides[i].imageused[k] + R_IDLE_FRAMES < now)
+				Without (&sides[i].image[k]);
+	}
+}
+
 static sides_t *SidesOf (const r_view_t *v)
 {
 	const qvk_image_desc *d = qvk_image_info (v->scene);
@@ -248,8 +262,6 @@ static sides_t *SidesOf (const r_view_t *v)
 		sides_t *s = &sides[i];
 		if (s->width == d->width && s->height == d->height && s->layers == v->eyes && s->samples == v->samples)
 			found = s;
-		else if (s->width && s->used + SIDE_FRAMES < now)
-			FreeSides (s);
 		if (s->used < oldest->used)
 			oldest = s;
 	}
@@ -268,6 +280,7 @@ static sides_t *SidesOf (const r_view_t *v)
 
 static qvk_image Side (sides_t *s, int which, const char *name, qvk_format format, int divisor, int samples, uint32_t use)
 {
+	s->imageused[which] = s->used;
 	Ensure (&s->image[which], name, format, (s->width + divisor - 1) / divisor, (s->height + divisor - 1) / divisor, s->layers, samples, use);
 	return s->image[which];
 }
@@ -294,7 +307,7 @@ typedef struct
 	bool	  foam, late, oit, wash, motion1x;
 	qvk_image motionms;
 	// the walk's own
-	bool	 counting, open;
+	bool	 counting, open, depthread; // depthread: the scene's next pass reads its depth and doesn't write it
 	int		 passes, total;
 	bool	 reactive;
 	qvk_cmd *c;
@@ -326,6 +339,7 @@ static void Scene (walk_t *w, const char *name)
 		qvk_pass	   p = {.name = name,
 							.color = {{.image = v->scene, .load = load, .clear = {r_clearvalue[0], r_clearvalue[1], r_clearvalue[2], r_clearvalue[3]}}},
 							.depth = {.image = v->zbuffer, .load = load}, // reversed: 0 is far
+							.depth_readonly = w->depthread,
 							.views = (uint8_t) v->eyes, .area = v->area, .rate = v->rate, .sample_shading = SampleShading (v)};
 		if (v->motion.id)
 			p.color[1] = (qvk_target) {.image = w->motionms.id ? w->motionms : v->motion, .load = load};
@@ -413,9 +427,22 @@ static void Reactive (walk_t *w, bool on)
 		qvk_stencil_default (w->c, (uint8_t) (on ? QVK_ST_MARK_REACTIVE : QVK_ST_OFF));
 }
 
-#define DRAW(name)                          \
-	if (w->c && w->has[HAS_##name])         \
+// (Of a made-up view the test only hears whose turn it is.)
+#define DRAW_IF(name, wanted)       \
+	if (w->c && NOT_IN_PLAY)        \
+		r_passtest->turn (#name);   \
+	else if (w->c && (wanted))      \
 		name##_Draw (w->c, w->v);
+#define DRAW(name) DRAW_IF (name, w->has[HAS_##name])
+
+// The half-size particles find their edges by the depth, which can't be read where it is written (of several samples not at all).
+static void DepthRead (walk_t *w, bool on)
+{
+	if (w->depthread == on || (on && (!(w->want >> R_IN_HALFPARTICLES & 1) || w->v->samples > 1)))
+		return;
+	Break (w);
+	w->depthread = on;
+}
 
 // What an effect asks for before it draws.
 static void BeforeEffect (walk_t *w, int effect)
@@ -435,6 +462,10 @@ static void BeforeEffect (walk_t *w, int effect)
 			Distances (w);
 			OfDistances (w);
 		}
+		DepthRead (w, true);
+		break;
+	case HAS_VR_ArenaXray:
+		DepthRead (w, false);
 		break;
 	case HAS_R_ViewModel:
 		Reactive (w, false);
@@ -442,7 +473,7 @@ static void BeforeEffect (walk_t *w, int effect)
 	default:
 		break;
 	}
-	Scene (w, "effects");
+	Scene (w, w->depthread ? "effects (depth read)" : "effects");
 }
 
 static const qvk_state resolvestates[2] = {
@@ -472,7 +503,7 @@ static void Translucent (walk_t *w)
 		const qvk_pass p = {.name = "oit",
 							.color = {{.image = v->accum, .load = QVK_CLEAR}, {.image = v->reveal, .load = QVK_CLEAR, .clear = {1, 1, 1, 1}}},
 							.depth = {.image = v->zbuffer, .load = QVK_LOAD},
-							.depth_readonly = true, .views = (uint8_t) v->eyes, .area = v->area, .rate = v->rate, .sample_shading = SampleShading (v)};
+							.depth_readonly = !v->wants_solid_ghost, .views = (uint8_t) v->eyes, .area = v->area, .rate = v->rate, .sample_shading = SampleShading (v)};
 		w->c = R_BeginPass (v->stream, &p, 1, v);
 	}
 	if (!w->c)
@@ -487,7 +518,7 @@ static void Translucent (walk_t *w)
 static void Walk (walk_t *w, bool counting)
 {
 	w->counting = counting;
-	w->open = w->reactive = false;
+	w->open = w->reactive = w->depthread = false;
 	w->passes = 0;
 	w->c = NULL;
 
@@ -568,8 +599,7 @@ static void Direct (walk_t *w)
 		w->passes++;
 		qvk_pass_next (w->c);
 		qvk_set_view (w->c, &v->set);
-		if (!NOT_IN_PLAY)
-			VR_SunVolume_Draw (w->c, v);
+		DRAW (VR_SunVolume)
 	}
 	DRAW (VR_SceneTranslucent)
 	DRAW (VR_ArenaXray)
@@ -581,11 +611,12 @@ static void Direct (walk_t *w)
 		w->passes++;
 		qvk_pass_next (w->c);
 		qvk_set_view (w->c, &v->set);
-		if (!NOT_IN_PLAY)
-			VR_Finish_Draw (w->c, v);
+		DRAW_IF (VR_Finish, true)
 	}
 	R_HOOKS_FINISH (DRAW)
-	if (!NOT_IN_PLAY)
+	if (NOT_IN_PLAY)
+		r_passtest->turn ("VR_Ui");
+	else
 		VR_UiDraw (w->c, v);
 	Mark (w->c, v, w->passes, chain[w->passes].tile_reads);
 	R_EndPass (w->c);
@@ -627,7 +658,7 @@ void R_DrawView (r_view_t *v)
 	{
 		if (r_passtest && r_passtest->bare)
 			w.has[HAS_VR_SunVolume] = r_passtest->want >> R_IN_HALFSUN & 1;
-		v->oit = v->wants_distances = v->wants_opaque = v->wants_late_distances = v->wants_foam = v->wants_halfparticles = v->wants_under = false;
+		v->oit = v->wants_distances = v->wants_opaque = v->wants_late_distances = v->wants_foam = v->wants_halfparticles = v->wants_under = v->wants_solid_ghost = false;
 		Direct (&w);
 		return;
 	}
@@ -669,7 +700,7 @@ void R_DrawView (r_view_t *v)
 	}
 	if (w.want >> R_IN_HALFSUN & 1)
 		v->halfsun = Side (s, SIDE_HALFSUN, "vr sun volume half", QVK_RGBA16F, 2, 1, 0);
-	if (w.want >> R_IN_HALFPARTICLES & 1)
+	if ((w.want & ~w.real) >> R_IN_HALFPARTICLES & 1) // (the test's: gfx::prepareParticlesHalf makes its own)
 		v->halfparticles = Side (s, SIDE_HALFPARTICLES, "vr particles (half size)", QVK_RGBA16F, 2, 1, 0);
 	if (v->motion.id && v->samples > 1)
 		w.motionms = Side (s, SIDE_MOTION, "taa motion (samples)", QVK_RGBA32F, 1, v->samples, 0);
@@ -711,6 +742,12 @@ void R_DrawPost (r_view_t *v, qvk_stream s, const qvk_rect *area)
 		if (eyes)
 			VR_UiDraw (c, v);
 	}
+	else
+	{
+		r_passtest->turn ("VR_Post");
+		if (eyes)
+			r_passtest->turn ("VR_Ui");
+	}
 	Mark (c, v, R_MARK_POST, 0);
 	R_EndPass (c);
 }
@@ -719,11 +756,11 @@ void R_DrawPost (r_view_t *v, qvk_stream s, const qvk_rect *area)
 // A round: every view set up before a hook of the frame sees them, then drawn, those through a gate before who looks through it.
 
 #define MOST_VIEWS 64
-static r_view_t round_views[MOST_VIEWS]; // big, and gone after the round
 
 void R_DrawRound (r_view_t *views, int count)
 {
-	int i, n = 0;
+	r_view_t round_views[MOST_VIEWS]; // (not static: a hook may draw a round of its own, a cube's faces)
+	int		 i, n = 0;
 	for (i = 0; i < count; i++)
 		n += VR_PortalViews (&views[i], round_views + n, MOST_VIEWS - count - n);
 	memcpy (round_views + n, views, (size_t) count * sizeof (*views));
@@ -776,7 +813,8 @@ void R_PassSeen (qvk_stream s, const qvk_pass *chain, int count)
 			TargetText (text, sizeof (text), &p->color[t], false, p->tile_reads >> t & 1 ? " tile" : "");
 		}
 		TargetText (text, sizeof (text), &p->depth, p->depth_readonly, p->tile_reads & 0x80 ? " tile" : "");
-		Con_SafePrintf ("PASS %s %d/%d \"%s\" views %d samples %d%s%s\n", streamnames[s], i + 1, count, p->name, q_max (p->views, 1), samples, p->flipped ? " flipped" : "", text);
+		Con_SafePrintf ("PASS %s %d/%d \"%s\" views %d samples %d%s%s%s%s\n", streamnames[s], i + 1, count, p->name, q_max (p->views, 1), samples, p->sample_shading > 0.f ? va (" shading %g", p->sample_shading) : "",
+						p->rate.id ? " rate" : "", p->flipped ? " flipped" : "", text);
 	}
 }
 

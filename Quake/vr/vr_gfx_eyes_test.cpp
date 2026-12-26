@@ -18,6 +18,7 @@
 
 #include "Zancle/Algorithm/Sort.hpp"
 #include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Base/Memcmp.hpp"
 #include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Container/Vector.hpp"
@@ -386,8 +387,11 @@ bool waitForPipelines()
     return any;
 }
 
+void onceAfterOnce(testkit::Tally& t);
 void ownMotion(testkit::Tally& t);
 void canvases(testkit::Tally& t);
+void panelInTime(testkit::Tally& t);
+void changedWhileRead(testkit::Tally& t);
 
 void compareEyes()
 {
@@ -431,7 +435,7 @@ void compareEyes()
     say("(the left and the right eye)", apart);
     // (The second eye's transform is worked out, not given: an edge may fall on the other side of a pixel's middle.)
     t.check(l.above == 0, testName, "the left eye differs");
-    t.check(r.above <= side * side / 2000, testName, "the right eye differs");
+    t.check(r.above <= 8, testName, "the right eye differs");
     t.check(apart.above > side * side / 20, testName, "the two eyes' pictures are the same: nothing was compared");
     int flatOff = 0, green = 0;
     for (int y = 0; y < corner; y++)
@@ -455,9 +459,49 @@ void compareEyes()
                flatOff,
                green);
     t.check(flatOff <= 1, testName, "a clip-space draw isn't the same in both eyes");
+    onceAfterOnce(t);
     ownMotion(t);
     canvases(t);
+    panelInTime(t);
+    changedWhileRead(t);
     t.verdict(testName);
+}
+
+// State::once: a draw's own overlap is blended once, and its marks are gone after it: the next such draw covers it.
+void onceAfterOnce(testkit::Tally& t)
+{
+    r_view_t v = viewOf(1, 0, 1);
+    for (int again = 0; again < 2; again++) // (the second time its pipelines are made)
+    {
+        qvk_pass pass{};
+        pass.name           = testName;
+        pass.color[0].image = v.scene;
+        pass.color[0].load  = QVK_CLEAR;
+        pass.depth.image    = v.zbuffer;
+        pass.depth.load     = QVK_CLEAR;
+        qvk_cmd* const c    = R_BeginPass(v.stream, &pass, 1, &v);
+        if (!c)
+        {
+            break;
+        }
+        qvk_set_view(c, &v.set);
+        za::Vector<Vertex> one;
+        for (int i = 0; i < 2; i++)
+        {
+            quad(one, {-1.f, -1.f, 0.5f}, {1.5f, 0.f, 0.f}, {0.f, 2.f, 0.f}, {1.f, 0.f, 0.f, 0.5f});
+        }
+        draw(one, glm::mat4{1.f}, {.once = true, .clipSpace = true});
+        one.clear();
+        quad(one, {-0.5f, -1.f, 0.5f}, {1.5f, 0.f, 0.f}, {0.f, 2.f, 0.f}, {0.f, 1.f, 0.f, 1.f});
+        draw(one, glm::mat4{1.f}, {.once = true, .clipSpace = true});
+        R_EndPass(c);
+        waitForPipelines();
+    }
+    za::U8     first[4]{}, both[4]{};
+    const bool read = qvk_read(v.scene, 0, 0, {side / 8, side / 2, 1, 1}, QVK_RGBA8, first) &&
+                      qvk_read(v.scene, 0, 0, {side / 2, side / 2, 1, 1}, QVK_RGBA8, both);
+    t.check(read && first[0] >= 127 && first[0] <= 128 && first[1] == 0, testName, "a draw with `once` over itself");
+    t.check(read && both[0] == 0 && both[1] == 255, testName, "a draw with `once` over another one");
 }
 
 // State::prevFromNow: a square that stood an eighth of the picture further right writes that into the view's motion target.
@@ -593,11 +637,96 @@ void canvases(testkit::Tally& t)
     qvk_set_view(c, &v.set);
     R_EndPass(c);
     t.check(is(inner.image, 0, 8, 8, 153, 153), testName, "a canvas drawn inside a pass");
+
+    // Two in one another inside a pass of the views, the second showing the first (the maps' menu panels).
+    pass.name = "vr_gfx_eyes_test around";
+    za::Vector<Vertex> whole;
+    quad(whole, {-1.f, -1.f, 0.5f}, {2.f, 0.f, 0.f}, {0.f, 2.f, 0.f}, glm::vec4{1.f});
+    for (int again = 0; again < 2; again++) // (the second time the pipelines are made)
+    {
+        qvk_cmd* const d = R_BeginPass(v.stream, &pass, 1, &v);
+        beginCanvas(panel, 32, 32, true, -0.5f);
+        paint(0.f, 0.f, 1.f, 1.f, red);
+        endCanvas();
+        begin2D(inner, 16, 16);
+        draw(whole, glm::mat4{1.f}, {.shade = Shade::Texture, .blend = Blend::Opaque, .depthTest = false}, panel.tex);
+        end2D();
+        qvk_set_view(d, &v.set);
+        R_EndPass(d);
+        waitForPipelines();
+    }
+    t.check(is(inner.image, 0, 8, 8, 255, 0), testName, "a canvas shown by another one inside a pass");
+
+    // One whose pass can't begin (its stream is taken): what is drawn for it isn't drawn into the pass that is open.
+    const float    black[4]{0.f, 0.f, 0.f, 1.f};
+    qvk_cmd* const e = beginTarget(canvas, QVK_BEFORE, testName, black);
+    begin2D(inner, 16, 16);
+    paint(0.f, 0.f, 1.f, 1.f, light);
+    end2D();
+    paint(0.f, 0.f, 0.5f, 1.f, red);
+    R_EndPass(e);
+    t.check(is(canvas.image, 0, 60, 5, 0, 0) && is(canvas.image, 0, 5, 5, 255, 0) && is(inner.image, 0, 8, 8, 255, 0),
+            testName,
+            "a refused canvas is drawn elsewhere");
     canvas.destroy();
     panel.destroy();
     inner.destroy();
     qvk_image gone = runtime;
     qvk_image_destroy(&gone);
+}
+
+// As VR_Begin2D and VR_End2D without eyes: the runtime's image shows this frame's canvas, not the last one's. Nothing
+// is read before the frame's end: that would submit the canvas first, whatever stream it is in.
+void panelInTime(testkit::Tally& t)
+{
+    RenderTarget    panel;
+    qvk_image       runtime = makeImage("vr_gfx_eyes_test runtime's panel", QVK_RGBA8, 32, 1);
+    const glm::vec3 colours[3]{{1.f, 0.f, 0.f}, {0.f, 1.f, 0.f}, {0.f, 0.f, 1.f}};
+    waitForPipelines();
+    for (int frame = 0; frame < 3; frame++)
+    {
+        beginCanvas(panel, 32, 32, false, 0.f, QVK_BEFORE);
+        paint(0.f, 0.f, 1.f, 1.f, colours[frame]);
+        endCanvas();
+        copy(panel, runtime);
+        static_cast<void>(qvk_frame_end());
+        za::U8     v[4]{};
+        const bool read = qvk_read(runtime, 0, 0, {16, 16, 1, 1}, QVK_RGBA8, v);
+        Con_Printf("%s: the runtime's panel, frame %d: %d %d %d\n", testName, frame, v[0], v[1], v[2]);
+        t.check(read && v[0] == static_cast<int>(colours[frame].x) * 255 &&
+                    v[1] == static_cast<int>(colours[frame].y) * 255 && v[2] == static_cast<int>(colours[frame].z) * 255,
+                testName,
+                "the runtime's panel shows another frame's canvas");
+    }
+    panel.destroy();
+    qvk_image_destroy(&runtime);
+}
+
+// A storage buffer changed in part after it was given out in the same frame, over and over: right, and no larger.
+void changedWhileRead(testkit::Tally& t)
+{
+    StorageBuffer b;
+    za::U32       words[64]{};
+    words[63] = 7;
+    upload(b, words, sizeof(words));
+    const za::SizeT first = b.capacity;
+    bool            apart = true;
+    for (za::U32 i = 1; i <= 100; i++)
+    {
+        const qvk_range was = range(b);
+        words[5]            = i;
+        update(b, words, 5 * sizeof(za::U32), sizeof(za::U32));
+        apart    = apart && range(b).buf.id != was.buf.id;
+        words[9] = i * 2;
+        update(b, words, 9 * sizeof(za::U32), sizeof(za::U32));
+        static_cast<void>(qvk_frame_end());
+    }
+    za::U32    back[64]{};
+    const bool read = qvk_read_buffer(range(b), back);
+    t.check(read && ZA_MEMCMP(back, words, sizeof(words)) == 0, testName, "a buffer changed in part");
+    t.check(apart, testName, "a buffer that is read is written");
+    t.check(b.capacity == first, testName, "a buffer changed while it is read grows");
+    qvk_buffer_destroy(&b.buffer);
 }
 
 // 1000 draws of a small quad each, three states in turn: the CPU's time to record them, the middle one of 15 rounds.

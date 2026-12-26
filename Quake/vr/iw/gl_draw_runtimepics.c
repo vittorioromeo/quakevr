@@ -66,7 +66,7 @@ void Draw_ReplacePicRGBA (qpic_t *pic, const char *name, int width, int height, 
 ================
 Draw_LoadImagePic -- QVR: a pic (Draw_PicBytes () bytes the caller keeps) from a 32-bit image file (`path`
 without its extension: png, tga or jpg, Image_LoadImage), kept across maps and games, mipmapped and drawn smooth
-(an image file's filter, TexMgr_FilterMode), made again from the file on a video restart. Its width and height
+(an image file's filter, TexMgr_SamplerOf), made again from the file on a video restart. Its width and height
 are the image's; its texture coordinates span the whole image. `bounds` (if not NULL): the rectangle of its texels
 that are not fully transparent (left, top, right, bottom; right and bottom past the last). False if there is no
 such image.

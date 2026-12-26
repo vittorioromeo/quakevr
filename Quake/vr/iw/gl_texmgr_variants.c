@@ -7,7 +7,7 @@
 // textures each (their palette, edge fill, normal maps read from the disk cache, mips): ~13 ms a frame (360 fps in single
 // player down to 56). TexMgr_SwapImagesNamed keeps each texture's image for the colour it leaves (its key) and takes
 // back the one for the colour it goes to: an upload only the first time a colour is seen. Any other reload of the texture,
-// its filtering changed, its freeing or the images' deletion (vid_restart) drop what it kept aside.
+// its filtering changed or its freeing drop what it kept aside.
 
 #define TEXVARIANTS 256 // images kept aside in all (2-4 seats: 1-3 other colours of each sighted skin)
 #define TEXVARIANTS_EACH 3 // at most this many of one texture: one for each other seat's colour (MAX_SPLITSEATS - 1)
@@ -55,16 +55,6 @@ static void TexMgr_VariantsDrop (gltexture_t *glt)
 	for (i = 0; i < TEXVARIANTS && texmgr_variantcount > 0; i++)
 		if (texmgr_variants[i].glt == glt)
 			TexMgr_VariantDelete (&texmgr_variants[i]);
-}
-
-// All of them dropped, no image's key known (the images deleted: vid_restart).
-static void TexMgr_VariantsDropAll (void)
-{
-	int i;
-	for (i = 0; i < TEXVARIANTS && texmgr_variantcount > 0; i++)
-		if (texmgr_variants[i].glt)
-			TexMgr_VariantDelete (&texmgr_variants[i]);
-	memset (texmgr_variantkey, 0, sizeof (texmgr_variantkey));
 }
 
 // glt's image kept aside under its key (deleted when its key is unknown), glt left without one.

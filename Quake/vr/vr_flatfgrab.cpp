@@ -474,9 +474,9 @@ void carryPose(hands::State& s, int h, const glm::vec3& aim)
     {
         return false;
     }
-    flatbulk::Fit&        fit = gs().fit[h];
-    const int             ent = held::placeInHand(h, origin, axes, both, other);
-    const hands::State&   s   = hands::current();
+    flatbulk::Fit&      fit = gs().fit[h];
+    const int           ent = held::placeInHand(h, origin, axes, both, other);
+    const hands::State& s   = hands::current();
     if (ent == 0 || both || !s.valid)
     {
         return ent == 0 && fit.on && fit.ent == held::heldEntity(h);
@@ -484,9 +484,9 @@ void carryPose(hands::State& s, int h, const glm::vec3& aim)
     const glm::vec2 lens = flatbulk::viewLens();
     if (lens.x <= 0.f || lens.y <= 0.f)
         return false;
-    const bool      still = glm::distance(gs().fitWas[h], origin) < 0.02f;
-    gs().fitStill[h]      = still ? gs().fitStill[h] + dt : 0.f;
-    gs().fitWas[h]        = origin;
+    const bool still = glm::distance(gs().fitWas[h], origin) < 0.02f;
+    gs().fitStill[h] = still ? gs().fitStill[h] + dt : 0.f;
+    gs().fitWas[h]   = origin;
     held::DrawnAs shape;
     if (gs().fitStill[h] < 0.05f || !held::drawnAs(ent, shape))
         return fit.on && fit.ent == ent;
@@ -506,7 +506,7 @@ void carryPose(hands::State& s, int h, const glm::vec3& aim)
     fit.options  = options;
     fit.shoulder = shoulder;
     fit.ent      = ent;
-    fit.origin = origin;
+    fit.origin   = origin;
     fit.turn     = axes;
     fit.lens     = lens;
     flatbulk::solve(fit, outer, inHand, h == HAND_OFF ? -1.f : 1.f);

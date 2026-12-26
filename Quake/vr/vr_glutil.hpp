@@ -31,7 +31,7 @@ struct RenderTarget
     int       levels{1}; // its mipmap levels (RenderTargetFormat::mipmaps: more than 1)
     unsigned  fbo{0};    // (always 0: what the files not yet ported bind)
 
-    // Made for width x height (kept when it already is, with as many levels and in the format), black and transparent at
+    // Made for width x height (kept when it already is as `format` says, its sampler aside), black and transparent at
     // first, `name` (a literal) the image's label and what it counts as (targetsMadeByName). False, and left as it was,
     // when the device has no images of that size (the caller warns). In any other case it can be drawn into and read.
     [[nodiscard]] bool ensure(int w, int h, const RenderTargetFormat& format, const char* name);

@@ -827,6 +827,7 @@ typedef struct glframebufs_s {
 
 	// QVR (flatscale): the scene, OIT and resolved targets' size (the composite's is vid's) and the factor over vid's
 	// they were made at: the window's are larger with vr_flat_render_scale above 1 (VR_SceneTargetFactor)
+	int				width, height; // the composite's: vid's as they were made, not the tile's of a seat that draws
 	int				scene_width, scene_height;
 	float			scene_factor;
 	qboolean		token; // the window's, a token's size as nothing shows it (VR_WindowTargetsToken)

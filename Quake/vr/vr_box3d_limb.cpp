@@ -798,7 +798,7 @@ void syncLimbs(float dt, double now)
             {
                 if (b != l.root)
                 {
-                    const LimbPose at = inPose(root, l.local[static_cast<za::SizeT>(b)]);
+                    const LimbPose at   = inPose(root, l.local[static_cast<za::SizeT>(b)]);
                     const b3BodyId body = partBody(l, b);
                     b3Body_SetTransform(body, world->toM(at.pos), toB3(at.rot));
                     b3Body_SetLinearVelocity(body, b3Body_GetLinearVelocity(base));

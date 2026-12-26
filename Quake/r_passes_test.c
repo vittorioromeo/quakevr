@@ -1,6 +1,7 @@
 // Quake/r_passes_test.c -- the passes of r_passes.c proven while hardly anybody draws into them (developer builds).
 //   vr_allpasses    made-up views: one, two and four samples, one eye and two, the chain and the direct path, with and without what
-//                   an effect may ask for. A triangle in every pass, each at a place of its own, read back; the frustum's arithmetic
+//                   an effect may ask for. A triangle in every pass, each at a place of its own, read back; which hooks would draw, in
+//                   order; the frustum's arithmetic. `vr_allpasses off`, `on`: -vkallpasses' stand-ins alone
 //   -vkallpasses    that at the first view, and from then on every pass exists in every view of the game too: what nobody wants yet, a
 //                   stand-in makes, and each pass draws its triangle. r_passlist 1 prints them, vr_dump has the images
 // Misc/quakevr/vulkan/allpasses.py runs both under the validation layer and compares the list with DESIGN.md, 3.
@@ -11,6 +12,7 @@
 #include "strl_fn.h"
 #include "common.h"
 #include "mathlib.h"
+#include "cvar.h"
 #include "cmd.h"
 #include "console.h"
 #include "qvk_programs.h"
@@ -18,6 +20,7 @@
 
 #ifndef QVR_RELEASE
 
+extern cvar_t vid_fsaamode;
 void vk_pipelines_patient (bool on); // vk/vk_core.h, which needs Vulkan's headers: a pipeline that is missing is waited for
 
 // A mark: a triangle in the lower left of its cell, one of four by four over the pass's area. The scene's passes have the cells 0
@@ -32,6 +35,8 @@ static const qvk_state marktest = {.program = QVK_TEST_RECT_AT (0), .vertex = QV
 static const qvk_state markflat = {.program = QVK_TEST_RECT_AT (0), .vertex = QVK_V_NONE, .cull = QVK_CULL_NONE, .z = QVK_Z_OFF};
 static const qvk_state markoit = {
 	.program = QVK_TEST_RECT_AT (1), .vertex = QVK_V_NONE, .blend = QVK_BLEND_OIT, .cull = QVK_CULL_NONE, .z = QVK_Z_TEST, .stencil = QVK_ST_MARK_OIT};
+static const qvk_state markghost = {
+	.program = QVK_TEST_RECT_AT (1), .vertex = QVK_V_NONE, .blend = QVK_BLEND_OIT, .cull = QVK_CULL_NONE, .z = QVK_Z_WRITE, .stencil = QVK_ST_MARK_OIT};
 static const qvk_state markunder = {.program = QVK_TEST_RECT_AT (0), .vertex = QVK_V_NONE, .cull = QVK_CULL_NONE, .z = QVK_Z_TEST, .stencil = QVK_ST_UNDER_MARK};
 static const qvk_state clearunder = {
 	.program = QVK_TEST_RECT_AT (0), .vertex = QVK_V_NONE, .cull = QVK_CULL_NONE, .z = QVK_Z_OFF, .stencil = QVK_ST_UNDER_CLEAR, .flags = QVK_NO_COLOR};
@@ -56,6 +61,8 @@ static struct
 	int			 views, points, wrong;
 	float		*pixels;
 	int			 width, height, channels;
+	char		 turns[512]; // the hooks whose turn it was in this pass
+	qvk_image	 rate;		 // 2x2 everywhere; 0 where the device hasn't one. A density map is read before the GPU could write it: left to the headset's own tests
 } test;
 
 static void ColorOf (int cell, float out[4])
@@ -96,16 +103,24 @@ static void Mark (qvk_cmd *c, const qvk_state *s, int cell)
 	drawn.marks |= 1u << cell;
 }
 
+static void Turn (const char *hook)
+{
+	q_strlcat (test.turns, " ", sizeof (test.turns));
+	q_strlcat (test.turns, hook, sizeof (test.turns));
+}
+
 // The first pass's mark writes depth. Every later pass that has the depth draws a white one behind it: seen, when the depth is lost.
 static void PassMark (qvk_cmd *c, const r_view_t *v, int number, int tile_reads)
 {
 	const float		   half[4] = {0.5f, 0.5f, 0.5f, 1.f}, green[4] = {0.f, 0.4f, 0.f, 0.f};
-	(void) v;
+	if (test.turns[0] && r_passlisting)
+		Con_SafePrintf ("DRAWS%s\n", test.turns);
+	test.turns[0] = 0;
 	switch (number)
 	{
 	case R_MARK_OIT:
 		Triangle (c, &markoit, 0, 0.25f, white);
-		Mark (c, &markoit, CELL_OIT);
+		Mark (c, v->wants_solid_ghost ? &markghost : &markoit, CELL_OIT);
 		return;
 	case R_MARK_WASH:
 		Mark (c, &markflat, CELL_WASH);
@@ -309,13 +324,59 @@ static void ExpectOne (const char *what, qvk_image i, int layer, const qvk_rect 
 	Expect (va ("%s, beside", what), part ? part : &whole, false, layer, cell, 0.75f, out);
 }
 
+// The reactive mark (stencil bit 4) of the scene's passes: in the marks of the cells `reactive`, and nowhere else.
+static void ExpectReactive (const r_view_t *v, int e, uint32_t reactive)
+{
+	const qvk_image_desc *d = qvk_image_info (v->depth1x);
+	byte				 *bytes = (byte *) malloc ((size_t) d->width * (size_t) d->height);
+	int					  cell, i, k;
+	if (!bytes)
+		Sys_Error ("vr_allpasses: out of memory");
+	if (!qvk_read (v->depth1x, 0, e, (qvk_rect) {0, 0, d->width, d->height}, QVK_R8UI, bytes))
+	{
+		test.wrong++;
+		free (bytes);
+		return;
+	}
+	test.width = d->width;
+	test.height = d->height;
+	test.channels = 1;
+	test.pixels = (float *) realloc (test.pixels, (size_t) d->width * (size_t) d->height * sizeof (float));
+	if (!test.pixels)
+		Sys_Error ("vr_allpasses: out of memory");
+	for (i = 0; i < d->width * d->height; i++)
+		test.pixels[i] = bytes[i] & 4 ? 1.f : 0.f;
+	free (bytes);
+	for (cell = 0; cell < R_MARK_OIT; cell++)
+	{
+		float in[3], out[3] = {0.f, 0.f, 0.f};
+		for (k = 0; k < 3; k++)
+			in[k] = reactive >> cell & 1 ? 1.f : 0.f;
+		Expect ("the reactive mark", &v->area, false, e, cell, 0.25f, in);
+		Expect ("the reactive mark, beside", &v->area, false, e, cell, 0.75f, out);
+	}
+}
+
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // The made-up views.
 
 #define W 256
 #define H 192
 
-static void Begin (r_view_t *v, r_passtest_t *t, int samples, int eyes, bool direct, const char *name)
+// What a view asks for beside r_passtest_t's.
+typedef struct
+{
+	uint32_t want;
+	bool	 foam, late, oit, wash, motion;
+	bool	 shade, rate; // half of the samples shaded; 2x2 pixels at once
+	bool	 ghost;		  // a hand that writes depth in V4
+	uint32_t reactive;	  // with motion: whose marks have the reactive one. Those of the passes that end between the haze's draws and the view model's
+	uint32_t reactive1;	  // with one sample: a pass more (depth read); and V5u clears the bits that it shares, after the haze when that is late
+} ask_t;
+
+static const char *Asked (const ask_t *a) { return va ("%s%s%s%s", a->motion ? " motion" : "", a->shade ? " shade" : "", a->rate && test.rate.id ? " rate" : "", a->ghost ? " ghost" : ""); }
+
+static void Begin (r_view_t *v, r_passtest_t *t, int samples, int eyes, bool direct, const ask_t *a, const char *name)
 {
 	int e, k;
 	*v = (r_view_t) {.kind = R_VIEW_STILL, .eyes = eyes, .samples = samples, .direct = direct, .stream = direct ? QVK_EYES : QVK_VIEWS, .width = 192, .height = 160, .area = {32, 16, 192, 160}};
@@ -325,6 +386,12 @@ static void Begin (r_view_t *v, r_passtest_t *t, int samples, int eyes, bool dir
 	t->bare = true;
 	t->between = StandIn;
 	t->mark = PassMark;
+	t->turn = Turn;
+	if (a->rate)
+		v->rate = test.rate;
+	v->wants_solid_ghost = a->ghost;
+	vid_fsaamode.value = a->shade ? 0.5f : 0.f;
+	test.turns[0] = 0;
 	memset (&drawn.marks, 0, sizeof (drawn) - offsetof (__typeof__ (drawn), marks));
 	test.name = name;
 	test.views++;
@@ -333,26 +400,30 @@ static void Begin (r_view_t *v, r_passtest_t *t, int samples, int eyes, bool dir
 
 static void Case (int samples, int eyes, const char *kind, const r_passtest_t *t, const char *more)
 {
-	char names[256] = "";
+	char names[256] = "", asked[64];
 	int	 i;
+	q_strlcpy (asked, more, sizeof (asked)); // (va's own memory comes round again below)
+	more = asked;
 	for (i = 0; i < R_IN_COUNT; i++)
 		if (t->want >> i & 1)
 			q_strlcat (names, va (" %s", betweennames[i]), sizeof (names));
 	Con_SafePrintf ("ALLPASSES case %s samples %d eyes %d%s%s%s%s%s%s\n", kind, samples, eyes, more, t->foam ? " foam" : "", t->late ? " late" : "", t->oit ? " oit" : "", t->wash ? " wash" : "", names);
 }
 
-static void TryChain (int samples, int eyes, uint32_t want, bool foam, bool late, bool oit, bool wash, bool motion)
+static void TryChain (int samples, int eyes, const ask_t *a)
 {
-	r_passtest_t t = {.want = want, .foam = foam, .late = late, .oit = oit, .wash = wash};
+	const uint32_t want = a->want, reactive = samples == 1 ? a->reactive1 : a->reactive;
+	const bool	   foam = a->foam, late = a->late, oit = a->oit, wash = a->wash, motion = a->motion;
+	r_passtest_t   t = {.want = want, .foam = foam, .late = late, .oit = oit, .wash = wash};
 	r_targets_t	 targets = {0};
 	r_view_t	 v;
 	qvk_image	 eyesout = {0}, window = {0};
 	char		 name[128];
 	int			 e;
 
-	q_snprintf (name, sizeof (name), "chain, samples %d, eyes %d, want %x%s%s%s%s%s", samples, eyes, want, foam ? " foam" : "", late ? " late" : "", oit ? " oit" : "", wash ? " wash" : "", motion ? " motion" : "");
-	Begin (&v, &t, samples, eyes, false, name);
-	Case (samples, eyes, "chain", &t, motion ? " motion" : "");
+	q_snprintf (name, sizeof (name), "chain, samples %d, eyes %d, want %x%s%s%s%s%s", samples, eyes, want, foam ? " foam" : "", late ? " late" : "", oit ? " oit" : "", wash ? " wash" : "", Asked (a));
+	Begin (&v, &t, samples, eyes, false, a, name);
+	Case (samples, eyes, "chain", &t, Asked (a));
 	Own (&eyesout, "test eyes", QVK_RGBA8, 200, 150, 2);
 	R_ViewTargets (&v, &targets, W, H, QVK_RGBA8, motion ? R_TARGET_MOTION : 0);
 	R_PassListPrint (true);
@@ -399,7 +470,12 @@ static void TryChain (int samples, int eyes, uint32_t want, bool foam, bool late
 		if (samples > 1 && motion)
 			ExpectOne ("the resolved depth", v.depth1x, e, &v.area, 0, 0.5f, 0.f, true);
 		if (motion)
+		{
 			ExpectOne ("the motion, cleared", v.motion, e, &v.area, 0, 0.f, 0.f, false);
+			ExpectReactive (&v, e, reactive);
+			if (oit)
+				ExpectOne ("the depth that V4 writes", v.depth1x, e, &v.area, CELL_OIT, a->ghost ? 0.5f : 0.f, 0.f, true);
+		}
 		if (oit && samples == 1)
 		{
 			ExpectOne ("the OIT's reveal, kept behind", v.reveal, e, &v.area, 0, 1.f, 1.f, true);
@@ -416,7 +492,7 @@ static void TryChain (int samples, int eyes, uint32_t want, bool foam, bool late
 }
 
 // Everything is asked for each time: a direct view is one pass whatever is wanted.
-static void TryDirect (int samples, int eyes, bool volume, bool finish, bool tile)
+static void TryDirect (int samples, int eyes, bool volume, bool finish, bool tile, const ask_t *a)
 {
 	r_passtest_t t = {.want = ALL_BETWEEN & ~(volume ? 0u : 1u << R_IN_HALFSUN), .foam = true, .late = true, .oit = true, .wash = true};
 	r_targets_t	 targets = {0};
@@ -425,9 +501,9 @@ static void TryDirect (int samples, int eyes, bool volume, bool finish, bool til
 	char		 name[128];
 	int			 e;
 
-	q_snprintf (name, sizeof (name), "direct, samples %d, eyes %d%s%s%s", samples, eyes, volume ? " volume" : "", finish ? " finish" : "", tile ? " tile" : "");
-	Begin (&v, &t, samples, eyes, true, name);
-	Case (samples, eyes, "direct", &t, tile ? " finish tile" : finish ? " finish" : "");
+	q_snprintf (name, sizeof (name), "direct, samples %d, eyes %d%s%s%s%s", samples, eyes, volume ? " volume" : "", finish ? " finish" : "", tile ? " tile" : "", Asked (a));
+	Begin (&v, &t, samples, eyes, true, a, name);
+	Case (samples, eyes, "direct", &t, va ("%s%s%s", finish ? " finish" : "", tile ? " tile" : "", Asked (a)));
 	{
 		const qvk_image_desc d = {.name = "test output", .format = QVK_RGBA8, .kind = QVK_2D_ARRAY, .width = W, .height = H, .layers = 2, .use = QVK_DRAWN | QVK_COPIED | QVK_TILE_READ};
 		qvk_image_ensure (&out, &d);
@@ -601,11 +677,29 @@ static void TryFrustum (int *points, int *wrong)
 static void Run (void)
 {
 	const qvk_caps *caps = qvk_device ();
-	const uint32_t	nobloom = ALL_BETWEEN & ~(1u << R_IN_BLOOM);
+	// (Of the marks between: 1 is the effects' up to the haze or the liquids', then one a split.)
+	const ask_t asks[8] = {
+		{.shade = true},
+		{.oit = true, .rate = true},
+		{.foam = true},
+		{.want = 1u << R_IN_DISTANCES | 1u << R_IN_HALFSUN, .foam = true, .shade = true},
+		{.want = 1u << R_IN_HAZE, .oit = true, .motion = true, .ghost = true},
+		{.want = ALL_BETWEEN & ~(1u << R_IN_BLOOM), .oit = true, .wash = true, .motion = true, .shade = true, .reactive = 1u << 2, .reactive1 = 1u << 2 | 1u << 3 | 1u << 4},
+		{.want = ALL_BETWEEN, .foam = true, .late = true, .oit = true, .wash = true, .rate = true},
+		{.want = ALL_BETWEEN, .foam = true, .late = true, .oit = true, .wash = true, .motion = true, .reactive = 1u << 3 | 1u << 4, .reactive1 = 1u << 5}};
+	const float		mode = vid_fsaamode.value;
 	int				samples, eyes, k, frustumpoints = 0, frustumwrong = 0;
 	const r_passtest_t *was = r_passtest;
 
 	test.views = test.points = test.wrong = 0;
+	if (caps->foveation && !caps->tiler)
+	{
+		const qvk_image_desc d = {.name = "test rate", .format = QVK_R8UI, .width = 16, .height = 16, .use = QVK_DRAWN | QVK_RATE};
+		byte				 texels[16 * 16];
+		memset (texels, 5, sizeof (texels)); // 2x2
+		test.rate = qvk_image_create (&d);
+		qvk_image_write (test.rate, 0, 0, (qvk_rect) {0, 0, 16, 16}, texels, 16);
+	}
 	vk_pipelines_patient (true);
 	for (samples = 1; samples <= 4; samples *= 2)
 	{
@@ -621,20 +715,17 @@ static void Run (void)
 				Con_SafePrintf ("ALLPASSES eyes 2: this device can't\n");
 				continue;
 			}
-			TryChain (samples, eyes, 0, false, false, false, false, false);
-			TryChain (samples, eyes, 0, false, false, true, false, false);
-			TryChain (samples, eyes, 0, true, false, false, false, false);
-			TryChain (samples, eyes, 1u << R_IN_DISTANCES | 1u << R_IN_HALFSUN, true, false, false, false, false);
-			TryChain (samples, eyes, 1u << R_IN_HAZE, false, false, true, false, true);
-			TryChain (samples, eyes, nobloom, false, false, true, true, true);
-			TryChain (samples, eyes, ALL_BETWEEN, true, true, true, true, false);
-			TryChain (samples, eyes, ALL_BETWEEN, true, true, true, true, true);
+			for (k = 0; k < (int) countof (asks); k++)
+				TryChain (samples, eyes, &asks[k]);
 			for (k = 0; k < 6; k++) // (the tile form is there for the finish alone)
-				TryDirect (samples, eyes, k & 1, k >= 2, k >= 4);
+				TryDirect (samples, eyes, k & 1, k >= 2, k >= 4, &(ask_t) {.shade = k == 0 || k == 3, .rate = k == 1 || k == 2 || k == 5});
 		}
 	}
 	vk_pipelines_patient (test.play.mark != NULL);
 	R_FreeSideTargets ();
+	if (test.rate.id)
+		qvk_image_destroy (&test.rate);
+	vid_fsaamode.value = mode;
 	r_passtest = was;
 	TryFrustum (&frustumpoints, &frustumwrong);
 	Con_SafePrintf ("ALLPASSES %s: %d views, %d points, %d wrong; frustum: %d points, %d wrong\n", test.wrong || frustumwrong ? "FAILED" : "OK", test.views, test.points, test.wrong, frustumpoints, frustumwrong);
@@ -648,7 +739,15 @@ void R_PassesTestFrame (void)
 	Run ();
 }
 
-static void AllPasses_f (void) { test.pending = true; }
+static void AllPasses_f (void)
+{
+	if (Cmd_Argc () > 1 && !strcmp (Cmd_Argv (1), "off"))
+		r_passtest = NULL;
+	else if (Cmd_Argc () > 1)
+		r_passtest = test.play.mark ? &test.play : NULL;
+	else
+		test.pending = true;
+}
 
 void R_PassesTestInit (void)
 {

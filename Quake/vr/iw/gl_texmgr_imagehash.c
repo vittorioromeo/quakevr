@@ -35,19 +35,22 @@ static void TexMgr_Imagehash_f (void)
 		const char *c;
 		size_t i;
 		int l;
+		qboolean read = true;
 
 		if (!glt->image.id || (filter && !q_strcasestr (glt->name, filter)))
 			continue;
 		buffer = (byte *) VR_HeapMalloc (layerbytes);
 		if (!buffer)
 			Sys_Error ("TexMgr_Imagehash_f: out of memory (%dx%dx%d)", glt->width, glt->height, glt->depth);
-		for (l = 0; l < layers; l++)
+		for (l = 0; l < layers && read; l++)
 		{
-			TexMgr_ReadLevel (glt, 0, l, buffer);
-			for (i = 0; i < layerbytes; i++)
+			read = TexMgr_ReadLevel (glt, 0, l, buffer);
+			for (i = 0; i < layerbytes && read; i++)
 				h = (h ^ buffer[i]) * 1099511628211ULL;
 		}
 		VR_HeapFree (buffer);
+		if (!read) // (said; no line: a file that lacks it isn't the other run's)
+			continue;
 		fprintf (out, "%016llx %d %d %d %s\n", h, glt->width, glt->height, glt->depth, glt->name);
 		for (c = glt->name; *c; c++)
 			h = (h ^ (byte) *c) * 1099511628211ULL;
