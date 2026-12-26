@@ -1900,11 +1900,11 @@ struct qgv_vr_cvars_gen
 	float cvarh_vr_reload_shell_pairs; // 3318
 	float cvarh_vr_reload_speed; // 3319
 	game::PrefHandle cvarh_vr_reload_ssg_break; // 3320
-	float cvarh_vr_reload_ssg_close_auto; // 3321
-	float cvarh_vr_reload_ssg_close_button; // 3322
-	float cvarh_vr_reload_ssg_close_flick; // 3323
-	float cvarh_vr_reload_ssg_close_hit; // 3324
-	float cvarh_vr_reload_ssg_close_pry; // 3325
+	game::PrefHandle cvarh_vr_reload_ssg_close_auto; // 3321
+	game::PrefHandle cvarh_vr_reload_ssg_close_button; // 3322
+	game::PrefHandle cvarh_vr_reload_ssg_close_flick; // 3323
+	game::PrefHandle cvarh_vr_reload_ssg_close_hit; // 3324
+	game::PrefHandle cvarh_vr_reload_ssg_close_pry; // 3325
 	float cvarh_vr_reload_ssg_hit_after_load; // 3326
 	float cvarh_vr_reload_ssg_hit_close_angle; // 3327
 	float cvarh_vr_reload_ssg_hit_close_speed; // 3328
@@ -1912,10 +1912,10 @@ struct qgv_vr_cvars_gen
 	float cvarh_vr_reload_ssg_hit_open_speed; // 3330
 	float cvarh_vr_reload_ssg_hit_reach; // 3331
 	float cvarh_vr_reload_ssg_open_angle; // 3332
-	float cvarh_vr_reload_ssg_open_button; // 3333
-	float cvarh_vr_reload_ssg_open_flick; // 3334
-	float cvarh_vr_reload_ssg_open_hit; // 3335
-	float cvarh_vr_reload_ssg_pry; // 3336
+	game::PrefHandle cvarh_vr_reload_ssg_open_button; // 3333
+	game::PrefHandle cvarh_vr_reload_ssg_open_flick; // 3334
+	game::PrefHandle cvarh_vr_reload_ssg_open_hit; // 3335
+	game::PrefHandle cvarh_vr_reload_ssg_pry; // 3336
 	float cvarh_vr_reload_test; // 3337
 	float cvarh_vr_reload_volume; // 3338
 	float cvarh_vr_revgrip_blocked_pulse; // 3339
