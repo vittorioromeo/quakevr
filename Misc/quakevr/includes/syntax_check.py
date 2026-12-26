@@ -32,14 +32,14 @@ import clang_checks  # noqa: E402
 import compile_db  # noqa: E402
 
 TREE = clang_checks.REPO
-OURS = re.compile(r"Quake/([^/]+\.(c|cpp)|game/.*|vr/(?!external/).*)\Z")
+OURS = re.compile(r"Quake/([^/]+\.(c|cpp)|game/.*|vk/.*|vr/(?!external/).*)\Z")
 SOURCE = (".c", ".cpp")
 CODE = SOURCE + (".h", ".hpp", ".inc", ".inl")
 INCLUDE = re.compile(r'^[ \t]*#[ \t]*include[ \t]*[<"]([^>"\n]+)[>"]', re.M)
 
 
 def rel(path):
-    # (both resolved: a worktree that is a link to another drive has its database's paths by the link's name)
+    # (real paths: a tree on another drive, behind a junction, has both names in one run)
     return os.path.relpath(os.path.realpath(path), os.path.realpath(TREE)).replace("\\", "/")
 
 
@@ -145,7 +145,8 @@ def main():
     def compile_alone(item):
         f, e = item
         argv = [x for x in e["arguments"] if x != "/c"]
-        argv[-1:-1] = ["/Zs"] + ["/D" + d for d in a.define]
+        # (qvk_programs.h is generated: the compdb preset is only configured, the release build has made it)
+        argv[-1:-1] = ["/Zs", "/I" + os.path.join(TREE, "build", "win-release", "qvr_shaders")] + ["/D" + d for d in a.define]
         r = subprocess.run(argv, cwd=e["directory"], capture_output=True, text=True, errors="replace", check=False)
         return f, r.returncode, r.stdout + r.stderr
 

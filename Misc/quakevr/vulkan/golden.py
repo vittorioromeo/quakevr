@@ -31,7 +31,9 @@ A scene is one game: a mock headset (both eyes, 1024 square, vr_eyeshot) or the 
 clock fixed (vr_fixed_frames 1, run.ps1), the server's and the particles' random numbers seeded, the last dither off,
 dynamic resolution and foveation off unless the scene is about them. At most 4 games at once, each in a lane (a game
 folder) of its own. --pre: commands before each scene's (a preset: "vr_standalone_preset 2"). --expect: a line the log
-must have, so that a set asked of one renderer isn't drawn by another unnoticed.
+must have, so that a set asked of one renderer isn't drawn by another unnoticed. --to-end: the game quits by itself and
+must do so with exit code 0; without it the game is stopped at the last picture, before the lines of its shutdown (the
+validation layer's count).
 
 Compared per picture: the largest difference of a channel, the share of pixels that differ by more than --threshold of
 255, the same with a tolerance of one pixel in place (an edge rasterised one pixel off isn't counted), the mean
@@ -140,6 +142,11 @@ class Scene:
         last = ["vr_ref_files"] if masked else []
         return ";".join(first + ([pre] if pre else []) + [script] + ([] if self.until else last + ["echo GOLDEN_DONE", "toggleconsole", "quit"]))
 
+    def ending(self, script, last):
+        """A script of commands() of a scene with `until`, which the test's line ends: the game goes on to `last` by itself then. (No plain waits:
+        they would hold the test's own commands too.)"""
+        return "vr_test_quiton %s;%s;vr_waitquiton 6000;wait30;%s" % (self.until, script, last)
+
     def files(self):
         """[(file name, kind)]"""
         out = []
@@ -245,8 +252,13 @@ def record_one(scene, args, lane, out):
     prepare_lane(args.tree, scene.base, lane)
     mask, look = mask_words(args) or ("-nothing" if args.count else ""), may_draw(args, LOOK)
     extra = " ".join(x for x in (args.extra_args, "-flatscreenmode -noudp" if scene.mode == "flat" else "") if x)
-    cmd = [BASH, KIT + "/run.sh", args.tree, "-Draw", "-Base", scene.base, "-Script", scene.commands(args.pre, look, args.single, bool(mask)), "-Timeout",
-           str(scene.timeout), "-QuitOn", scene.until or "GOLDEN_DONE", "-Filter", LOG_FILTER] + (["-ExtraArgs", extra] if extra else [])
+    script, stop = scene.commands(args.pre, look, args.single, bool(mask)), ["-QuitOn", scene.until or "GOLDEN_DONE"]
+    if args.to_end:
+        stop = []
+        if scene.until:
+            script = scene.ending(script, "echo GOLDEN_DONE;toggleconsole;quit")
+    cmd = [BASH, KIT + "/run.sh", args.tree, "-Draw", "-Base", scene.base, "-Script", script, "-Timeout",
+           str(scene.timeout + 60 * args.to_end), *stop, "-Filter", LOG_FILTER] + (["-ExtraArgs", extra] if extra else [])
     env = dict({"SLOTS": "6"}, **os.environ)  # (slots.sh: six games at once on this PC, the other sessions' counted)
     env.update({"QVR_LANE": str(lane)}, **dict(e.split("=", 1) for e in args.env))
     if mask:
@@ -285,6 +297,11 @@ def record_one(scene, args, lane, out):
     if args.single and scene.mode == "vr":
         wrong, notes = single_problems(console, sum(kind != "win" for _, kind in scene.shots))
         problems += wrong
+    ended = re.findall(r"^(?:exit=\S*|TIMEOUT.*)", text, re.M)
+    if args.to_end and ended != ["exit=0"]:
+        problems.append("it didn't end by itself with exit=0: %s" % (", ".join(ended) or "no game ran"))
+    if args.to_end and scene.until and not re.search(scene.until, console):
+        problems.append("no line like %r" % scene.until)
     if args.expect and not re.search(args.expect, console):
         problems.append("the log has no line like %r: drawn by another renderer?" % args.expect)
     renderer = re.search(r"^(?:GL_RENDERER|VK_DEVICE):.*", console, re.M)
@@ -626,6 +643,7 @@ def main():
     p.add_argument("--env", nargs="*", default=[])
     p.add_argument("--pre", default="", help="game commands before each scene's")
     p.add_argument("--expect", default="", help="a regular expression that the game's log must match (the renderer's line)")
+    p.add_argument("--to-end", action="store_true", help="the game quits by itself, with exit code 0 (for --expect of a line of its shutdown)")
     p.add_argument("--files", nargs="*", default=[], help="the reference tree: only these source files draw (names, or lists in .txt files)")
     p.add_argument("--without", nargs="*", default=[], help="the reference tree: every source file but these draws")
     p.add_argument("--single", action="store_true", help="both eyes in one pass (vr_stereo_single 1)")
