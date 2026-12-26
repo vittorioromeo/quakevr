@@ -344,6 +344,7 @@ Slots registerSlots()
     using namespace brushes;
     Cmd_AddCommand("vr_brush_grow", grow_f);
     Cmd_AddCommand("vr_lightmap_check", R_LightmapCheck_f);
+    Cmd_AddCommand("vr_brush_regions", R_WorldIndexRegions_f);
     return {maxSlots, available, grow, stats, bindGroupDraw, freeRun};
 }
 } // namespace qvr::brushview

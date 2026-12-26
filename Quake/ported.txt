@@ -10,6 +10,7 @@
 # E2: the eyes, the mirror, the spectator camera, flat seats
 # E10: the views through teleporters, a gate's picture, the cover over a passage
 # C5: 2D: pictures, text, canvases, menus, console
+# E10: gates, their views, pictures and passages; the camera of the fallen
 console.c
 gl_draw.c
 gl_model_view.c
