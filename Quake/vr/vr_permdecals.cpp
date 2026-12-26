@@ -24,7 +24,8 @@
 #include "gl_texmgr.h"
 #include "glquake.h"
 #include "vr_gfx.hpp"
-#include "vr_glutil.hpp"
+#include "r_passes.h"
+#include "qvk_programs.h"
 #include "vr_mem.hpp"
 #include "vr_profile.hpp"
 #include "vr_entlists.hpp"
@@ -220,12 +221,10 @@ struct Slot
 
 // The atlas (the main thread's): a 2D array texture of `size` square layers, `perRow` slots a row; slot n is in layer
 // n / perLayer. Its slots (on the CPU) grow a few layers at a time when full, up to vr_permdecal_atlas_max MB; the
-// texture is made (and made larger, the layers baked so far copied over) by the next flush. GL objects made at the
-// first flush with pages (the bake program at the map's load).
+// texture is made (and made larger, the layers baked so far copied over) by the next flush.
 struct Atlas
 {
-    GLuint              texture = 0, fbo = 0, readFbo = 0, program = 0;
-    bool                programFailed = false;
+    qvk_image           texture{};
     int                 size = 0, perRow = 0, layers = 0;   // the slots' (the CPU's)
     int                 textureSize = 0, textureLayers = 0; // the texture's
     za::SizeT           perLayer = 0;
@@ -242,7 +241,7 @@ gfx::StorageBuffer tableBuffer; // the page table, vr_permdecal_table_ring 0: ch
 // writes the next one, which the GPU finished reading frames ago (glBufferSubData into the buffer the frames in flight
 // still read made the Quest's driver wait or copy: 3.6 ms a frame, 19 ms spikes, in fight48): each buffer keeps the
 // entries changed since it was last written ([lo, hi), or `all`), sent as one range when its turn comes (all of it,
-// orphaned, when that range is large). `drawn`: the mode the last upload was in, the buffers bind() binds.
+// orphaned, when that range is large). `drawn`: the mode the last upload was in, the buffers gather() supplies.
 constexpr int tableRingSize = 3;
 struct TableRing
 {
@@ -252,7 +251,7 @@ struct TableRing
     int                current            = 0;
     int                drawn              = -1; // 0 tableBuffer, 1 the ring, -1 none yet
 };
-TableRing tableRing; // seat-shared: the world's baked layer's GL buffers (every view's), as tableBuffer
+TableRing tableRing; // seat-shared: the world's baked layer's buffers (every view's), as tableBuffer
 
 // What the next flush draws (the main thread's): by layer, the bakes' quads (6 vertices each, in every level), the
 // slots emptied first (drawn as quads too, without blending: one draw a layer and level); the page table's entries
@@ -949,12 +948,6 @@ void encode(const Stamp& s, za::U8* p)
     return s;
 }
 
-// The flushes' program: a slot's quad, the mark's texel read as the live marks read it, its factor halved (the blend
-// doubles it: GL_DST_COLOR, GL_SRC_COLOR multiplies the slot by it, in 0..2).
-constexpr const char* bakeVertexSource = ""; // Quake/shaders/decals/permdecals_bake.vert
-
-constexpr const char* bakeFragmentSource = ""; // Quake/shaders/decals/permdecals_bake.frag
-
 } // namespace
 
 bool on()
@@ -1089,55 +1082,42 @@ namespace
 
 // The texture made for the atlas's slots (made larger: the layers baked so far copied over; made at another size:
 // empty, every slot in use emptied by this flush since they were all taken again).
-void syncTexture()
+void syncTexture(bool newMap = false)
 {
-    if (atlas.texture && atlas.textureSize == atlas.size && atlas.textureLayers == atlas.layers)
+    const bool same = atlas.texture.id && atlas.textureSize == atlas.size;
+    if (same && atlas.textureLayers == atlas.layers && !newMap)
     {
         return;
     }
     QVR_GPU_PROFILE("permdecal atlas grown");
-    GLuint texture = 0;
-    glGenTextures(1, &texture);
-    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D_ARRAY, texture);
-    GL_TexStorage3DFunc(GL_TEXTURE_2D_ARRAY, levels, GL_RGB10_A2, atlas.size, atlas.size, atlas.layers);
-    glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
-    glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-    glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-    glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-    glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MAX_LEVEL, levels - 1);
-    GL_ObjectLabelFunc(GL_TEXTURE, texture, -1, "vr permanent decals");
-    if (!atlas.fbo)
+    const qvk_image_desc desc{.name   = "vr permanent decals",
+                              .format = QVK_RGB10A2,
+                              .kind   = QVK_2D_ARRAY,
+                              .width  = atlas.size,
+                              .height = atlas.size,
+                              .layers = atlas.layers,
+                              .levels = levels,
+                              .use    = QVK_DRAWN | QVK_COPIED};
+    // Keep an old view's array alive if the map changes mid-frame. The first layer
+    // starts at the neutral factor. Added layers start empty and each assigned page
+    // gets its own neutral quad before it receives any marks.
+    const qvk_image texture  = qvk_image_create(&desc);
+    const float     empty[4] = {512.f / 1023.f, 512.f / 1023.f, 512.f / 1023.f, 1.f};
+    const float     unassigned[4]{};
+    qvk_image_clear(texture, same && !newMap ? unassigned : empty);
+    if (same && !newMap)
     {
-        GL_GenFramebuffersFunc(1, &atlas.fbo);
-        GL_GenFramebuffersFunc(1, &atlas.readFbo);
-        GL_LabelNewFramebuffer(atlas.readFbo, "vr permanent decals read");
-    }
-    if (atlas.texture && atlas.textureSize == atlas.size)
-    {
-        // (No glGet to restore what was bound, and 0 bound after: flush's.)
-        glDisable(GL_SCISSOR_TEST);
-        GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, atlas.readFbo);
-        GL_BindFramebufferFunc(GL_DRAW_FRAMEBUFFER, atlas.fbo);
-        const int copy = za::min(atlas.textureLayers, atlas.layers);
-        for (int level = 0; level < levels; level++)
+        qvk_cmd* const c = qvk_stream_cmd(QVK_BEFORE);
+        for (int layer = 0; layer < za::min(atlas.textureLayers, atlas.layers); ++layer)
         {
-            const int side = atlas.size >> level;
-            for (int layer = 0; layer < copy; layer++)
+            for (int level = 0; level < levels; ++level)
             {
-                GL_FramebufferTextureLayerFunc(GL_READ_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, atlas.texture, level, layer);
-                GL_FramebufferTextureLayerFunc(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, texture, level, layer);
-                GL_BlitFramebufferFunc(0, 0, side, side, 0, 0, side, side, GL_COLOR_BUFFER_BIT, GL_NEAREST);
+                const int side = atlas.size >> level;
+                qvk_copy(c, texture, level, layer, 0, 0, atlas.texture, level, layer, {0, 0, side, side});
             }
         }
-        GL_FramebufferTextureLayerFunc(GL_READ_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, 0, 0, 0);
-        GL_FramebufferTextureLayerFunc(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, 0, 0, 0);
-        GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, 0);
-        GL_BindFramebufferFunc(GL_DRAW_FRAMEBUFFER, 0);
     }
-    if (atlas.texture)
-    {
-        GL_DeleteNativeTexture(atlas.texture);
-    }
+    qvk_image_destroy(&atlas.texture);
     atlas.texture       = texture;
     atlas.textureSize   = atlas.size;
     atlas.textureLayers = atlas.layers;
@@ -1254,24 +1234,38 @@ void uploadTable()
     pending.tableAll = false;
 }
 
-void drawList(const za::Vector<BakeVertex>& v)
+// The same clip-space quads in all levels. Upload each layer once.
+qvk_range uploadList(const za::Vector<za::Vector<BakeVertex>>& lists, za::SizeT k)
 {
-    constexpr za::SizeT chunk = 6 * 8192; // vertices an upload
-    for (za::SizeT first = 0; first < v.size(); first += chunk)
+    if (k >= lists.size() || lists[k].empty())
     {
-        const za::SizeT n = za::min(chunk, v.size() - first);
-        GLuint          buf;
-        GLbyte*         ofs;
-        GL_Upload(GL_ARRAY_BUFFER, v.data() + first, n * sizeof(BakeVertex), &buf, &ofs);
-        GL_BindBuffer(GL_ARRAY_BUFFER, buf);
-        GL_VertexAttribPointerFunc(0, 4, GL_FLOAT, GL_FALSE, sizeof(BakeVertex), ofs);
-        GL_VertexAttribPointerFunc(1, 4, GL_FLOAT, GL_FALSE, sizeof(BakeVertex), ofs + sizeof(glm::vec4));
-        glDrawArrays(GL_TRIANGLES, 0, static_cast<GLsizei>(n));
+        return {};
     }
+    return qvk_upload(lists[k].data(), static_cast<uint32_t>(lists[k].size() * sizeof(BakeVertex)));
+}
+
+void drawList(qvk_cmd* c, qvk_range vertices, qvk_tex decalAtlas, qvk_blend blend)
+{
+    if (!vertices.size)
+    {
+        return;
+    }
+    static_assert(sizeof(BakeVertex) == 32);
+    const qvk_state                 state{.program = QVK_PERMDECALS_BAKE,
+                                          .vertex  = QVK_V_VEC4_2,
+                                          .blend   = static_cast<uint8_t>(blend),
+                                          .cull    = QVK_CULL_NONE};
+    const qvk_block_permdecals_bake block{.DecalAtlas_ = decalAtlas};
+    const qvk_draw_desc             draw{.state     = &state,
+                                         .block     = &block,
+                                         .blocksize = sizeof(block),
+                                         .vertices  = {vertices},
+                                         .count     = static_cast<uint32_t>(vertices.size / sizeof(BakeVertex))};
+    qvk_draw(c, &draw);
 }
 
 // The pixels of a level `side` texels square that layer k's pending clears and quads cover (their clip-space corners'
-// rectangle, a pixel more round it), as glScissor takes them: x, y, width, height.
+// rectangle, a pixel more round it), as a render area: x, y, width, height.
 glm::ivec4 scissorOf(za::SizeT k, int side)
 {
     glm::vec2  lo{1.f}, hi{-1.f};
@@ -1302,50 +1296,35 @@ glm::ivec4 scissorOf(za::SizeT k, int side)
     return {x0, y0, za::max(0, x1 - x0), za::max(0, y1 - y0)};
 }
 
-// The texture made now, its first layer emptied and the bake program drawn with once (the memory taken and the program
-// readied by the driver now: the map's load, not the first mark's frame).
-void prepareTexture()
+void bakeLayer(int layer, qvk_tex decalAtlas)
 {
-    syncTexture();
-    if (!atlas.texture)
+    const auto      k      = static_cast<za::SizeT>(layer);
+    const qvk_range clears = uploadList(pending.clears, k);
+    const qvk_range quads  = uploadList(pending.quads, k);
+    const qvk_range blood  = uploadList(pending.bloodQuads, k);
+    if (!clears.size && !quads.size && !blood.size)
     {
         return;
     }
-    GLint framebuffer = 0, viewport[4];
-    glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &framebuffer);
-    glGetIntegerv(GL_VIEWPORT, viewport);
-    const GLboolean scissorOn = glIsEnabled(GL_SCISSOR_TEST);
-    glDisable(GL_SCISSOR_TEST);
-    GL_BindFramebufferFunc(GL_DRAW_FRAMEBUFFER, atlas.fbo);
-    const GLfloat empty[4] = {512.f / 1023.f, 512.f / 1023.f, 512.f / 1023.f, 1.f};
-    for (int level = 0; level < levels; level++)
+    for (int level = 0; level < levels; ++level)
     {
-        GL_FramebufferTextureLayerFunc(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, atlas.texture, level, 0);
-        GL_ClearBufferfvFunc(GL_COLOR, 0, empty);
-    }
-    if (atlas.program)
-    {
-        float x0, x1, y0, y1;
-        (void)corners(0, x0, x1, y0, y1);
-        const glm::vec4              cell{-1.f, 0.f, 0.f, 0.f};
-        const za::Vector<BakeVertex> quad{{{x0, y0, 0.5f, 0.5f}, cell},
-                                          {{x1, y0, 0.5f, 0.5f}, cell},
-                                          {{x1, y1, 0.5f, 0.5f}, cell},
-                                          {{x0, y0, 0.5f, 0.5f}, cell},
-                                          {{x1, y1, 0.5f, 0.5f}, cell},
-                                          {{x0, y1, 0.5f, 0.5f}, cell}};
-        glViewport(0, 0, atlas.size, atlas.size);
-        GL_UseProgram(atlas.program);
-        GL_SetState(GLS_BLEND_OPAQUE | GLS_NO_ZTEST | GLS_NO_ZWRITE | GLS_CULL_NONE | GLS_ATTRIBS(2));
-        GL_FramebufferTextureLayerFunc(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, atlas.texture, 0, 0);
-        drawList(quad);
-    }
-    GL_FramebufferTextureLayerFunc(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, 0, 0, 0);
-    GL_BindFramebufferFunc(GL_DRAW_FRAMEBUFFER, static_cast<GLuint>(framebuffer));
-    glViewport(viewport[0], viewport[1], viewport[2], viewport[3]);
-    if (scissorOn)
-    {
-        glEnable(GL_SCISSOR_TEST);
+        // Only load and store the tiles touched by the stamps. Their clip coordinates
+        // still address the whole level, so restore the full viewport inside this area.
+        const int        side = atlas.size >> level;
+        const glm::ivec4 box  = scissorOf(k, side);
+        const qvk_pass   pass{.name  = "vr permanent decals bake",
+                              .color = {{.image = atlas.texture, .level = level, .layer = layer, .load = QVK_LOAD}},
+                              .area  = {box.x, box.y, box.z, box.w}};
+        const qvk_view   none{};
+        const qvk_rect   viewport{0, 0, side, side};
+        qvk_cmd* const   c = R_BeginPass(QVK_BEFORE, &pass, 1, nullptr);
+        qvk_set_view(c, &none);
+        qvk_viewports(c, &viewport, 1);
+        drawList(c, clears, decalAtlas, QVK_BLEND_NONE);
+        // The shader halves a mark's 0..2 factor. Overlapping liquid marks merge by minimum.
+        drawList(c, quads, decalAtlas, QVK_BLEND_MOD2X);
+        drawList(c, blood, decalAtlas, QVK_BLEND_MIN);
+        R_EndPass(c);
     }
 }
 
@@ -1396,74 +1375,14 @@ void flush(qvk_tex decalAtlas)
     counts.quads += static_cast<long long>(pending.quadCount);
     counts.worstQuads  = za::max(counts.worstQuads, static_cast<long long>(pending.quadCount));
     counts.worstClears = za::max(counts.worstClears, static_cast<long long>(clears));
-    if (!atlas.program && !atlas.programFailed)
-    {
-        atlas.program       = gfx::glProgram(bakeVertexSource, bakeFragmentSource, "vr permanent decals bake");
-        atlas.programFailed = !atlas.program;
-    }
     syncTexture();
     uploadTable();
-    if (atlas.program && draws)
+    if (draws)
     {
-        // (Nothing asked of GL to restore after: a glGet waits for the driver and the GPU, 54 ms measured with the GPU
-        // busy. R_SetupView calls this before R_SetupGL binds the scene's framebuffer and viewport, as
-        // VR_RenderShadowMaps after it leaves framebuffer 0 bound; no scissor is on in the 3D view.)
-        glDisable(GL_SCISSOR_TEST);
-
-        GL_BindFramebufferFunc(GL_DRAW_FRAMEBUFFER, atlas.fbo);
-        GL_UseProgram(atlas.program);
-        GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, decalAtlas);
-        constexpr unsigned state = GLS_NO_ZTEST | GLS_NO_ZWRITE | GLS_CULL_NONE | GLS_ATTRIBS(2);
-        for (int level = 0; level < levels; level++)
+        for (int layer = 0; layer < atlas.layers; ++layer)
         {
-            const int side = atlas.size >> level;
-            glViewport(0, 0, side, side);
-            for (int layer = 0; layer < atlas.layers; layer++)
-            {
-                const za::SizeT k          = static_cast<za::SizeT>(layer);
-                const bool      clearsHere = k < pending.clears.size() && !pending.clears[k].empty();
-                const bool      quadsHere  = k < pending.quads.size() && !pending.quads[k].empty();
-                const bool      bloodHere  = k < pending.bloodQuads.size() && !pending.bloodQuads[k].empty();
-                if (!clearsHere && !quadsHere && !bloodHere)
-                {
-                    continue;
-                }
-                GL_FramebufferTextureLayerFunc(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, atlas.texture, level, layer);
-                // A tiler (the Quest) loads and stores every bin of the layer's level for a few small quads unless the
-                // scissor bounds them: their slots' rectangle, a pixel round it (the same picture: nothing is drawn
-                // outside it). C4i, QUEST_OPTIMISATIONS.md 6p: the fight's bakes.
-                const glm::ivec4 box = scissorOf(k, side);
-                glEnable(GL_SCISSOR_TEST);
-                glScissor(box.x, box.y, box.z, box.w);
-                if (clearsHere)
-                {
-                    QVR_GPU_PROFILE("permdecal clears");
-                    GL_SetState(GLS_BLEND_OPAQUE | state);
-                    drawList(pending.clears[k]);
-                }
-                if (quadsHere)
-                {
-                    QVR_GPU_PROFILE("permdecal quads");
-                    GL_SetState(GLS_BLEND_MULTIPLY | state);
-                    glBlendFunc(GL_DST_COLOR, GL_SRC_COLOR);
-                    drawList(pending.quads[k]);
-                    glBlendFunc(GL_ZERO, GL_SRC_COLOR); // (what GLS_BLEND_MULTIPLY set: the state cache's)
-                }
-                if (bloodHere)
-                {
-                    // Liquid union blending (GL_MIN): overlapping blood pools/flows/smears merge seamlessly
-                    // into one cohesive liquid mass instead of double-darkening at overlap seams.
-                    QVR_GPU_PROFILE("permdecal blood");
-                    GL_SetState(GLS_BLEND_MULTIPLY | state);
-                    GL_BlendEquationFunc(GL_MIN);
-                    drawList(pending.bloodQuads[k]);
-                    GL_BlendEquationFunc(GL_FUNC_ADD);
-                }
-            }
+            bakeLayer(layer, decalAtlas);
         }
-        glDisable(GL_SCISSOR_TEST); // (none in the 3D view)
-        GL_FramebufferTextureLayerFunc(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, 0, 0, 0);
-        GL_BindFramebufferFunc(GL_DRAW_FRAMEBUFFER, 0);
     }
     for (za::Vector<BakeVertex>& v : pending.quads)
     {
@@ -1484,14 +1403,14 @@ void flush(qvk_tex decalAtlas)
     counts.slowFlushes += ms > 0.5;
 }
 
-void bind()
+void gather(qvk_view& set)
 {
-    if (!on() || !atlas.texture || atlas.free.size() == atlas.slots.size())
+    if (!VR_PermDecalsOn())
     {
         return;
     }
-    GL_BindNative(GL_TEXTURE0 + 18, GL_TEXTURE_2D_ARRAY, atlas.texture);
-    gfx::bindStorage(10, tableRing.drawn == 1 ? tableRing.buffers[tableRing.current] : tableBuffer);
+    set.image[QVK_VI_PERMDECAL_ATLAS] = qvk_sample(atlas.texture, QVK_LINEAR | QVK_MIP_LINEAR);
+    set.storage[QVK_VS_PERMDECALS] = gfx::range(tableRing.drawn == 1 ? tableRing.buffers[tableRing.current] : tableBuffer);
 }
 
 void clear()
@@ -2205,16 +2124,10 @@ extern "C" void VR_PermDecalsLayout(void)
     counts     = Counts{};
     bloodBaked = false;
     freeAllSlots(atlas.layers > 0 ? 1 : 0);
-    // The bake program and the atlas's first layer made now, in the load (with the layer on): not at the first mark (a
-    // hitch of 5 ms there: the texture's memory taken at its first draw).
-    if (!atlas.program && !atlas.programFailed)
-    {
-        atlas.program       = gfx::glProgram(bakeVertexSource, bakeFragmentSource, "vr permanent decals bake");
-        atlas.programFailed = !atlas.program;
-    }
+    // Allocate the first layer during loading, before the first mark.
     if (ensureAtlas())
     {
-        prepareTexture();
+        syncTexture(true);
     }
 }
 
@@ -2279,7 +2192,7 @@ extern "C" int VR_WorldModelMarked(const qmodel_t* m)
 extern "C" int VR_PermDecalsOn(void)
 {
     using namespace qvr::permdecals;
-    return on() && atlas.texture && atlas.free.size() != atlas.slots.size();
+    return on() && atlas.texture.id && atlas.free.size() != atlas.slots.size();
 }
 
 // R_SetupView: the shader's settings (PermDecals: x 1 on, y slots a row, z one over the atlas's side, w 1: the pages

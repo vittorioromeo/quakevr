@@ -66,12 +66,12 @@ int bakeDue();
 // The brush models' marks not shown yet appended to `out` (the saves: baked at once after the load).
 void waitingStamps(za::Vector<Stamp>& out);
 
-// Once a frame, before the world draws (R_SetupView's first view): what was baked drawn into the atlas; `decalAtlas`
+// Once a frame, before the world draws (VR_DecalBakes_Frame): what was baked drawn into the atlas; `decalAtlas`
 // the marks' (vr_decals.cpp).
 void flush(qvk_tex decalAtlas);
 
-// R_DrawBrushModels_Real: the atlas (unit 18) and the page table (buffer 10) for the world's shader.
-void bind();
+// The permanent layer's atlas and page table for the world's shader.
+void gather(qvk_view& set);
 
 // All gone (a new map, vr_cheats' clean up).
 void clear();

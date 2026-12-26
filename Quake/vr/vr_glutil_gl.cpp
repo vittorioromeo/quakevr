@@ -905,15 +905,6 @@ unsigned glProgram(const char* vertex, const char* fragment, const char* name)
     return gfx::linkProgram(vs, fs, name);
 }
 
-void bindStorage(unsigned, const StorageBuffer&)
-{
-}
-
-void bindTexture(unsigned unit, qvk_tex texture)
-{
-    GL_BindNative(GL_TEXTURE0 + unit, GL_TEXTURE_2D, texture);
-}
-
 void canvasBlendAlpha()
 {
     glcanvas.blendmode = QVK_BLEND_ALPHA;

@@ -15,6 +15,7 @@
 #include "client.h"
 #include "gl_model.h"
 #include "glquake.h"
+#include "r_passes.h"
 #include "Zancle/Base/SizeT.hpp"
 #include "vr_protocol.hpp"
 
@@ -38,7 +39,7 @@ constexpr int   maxShown   = 64; // the foes outlined in one view at most (a wav
 
 za::Vector<unsigned char> marked; // the client's: per entity, marked by the server
 int                       numMarked = 0;
-entity_t*                 shown[maxShown];           // this view's outlined foes (VR_DrawArenaXray)
+entity_t*                 shown[maxShown];           // this view's outlined foes (VR_ArenaXray_Draw)
 int                       lastLog[3] = {-1, -1, -1}; // the developer line's last numbers: marked, in the view, outlined
 
 [[nodiscard]] bool markedOn(int num)
@@ -85,7 +86,7 @@ extern "C" float VR_ArenaXrayGlow(const entity_t* e)
 
 // R_RenderScene, after the scene's translucent draws: each marked foe this view has, farther from its eyes than the
 // distance, drawn again as its outline through whatever stands in front of it.
-extern "C" void VR_DrawArenaXray(void)
+extern "C" void VR_ArenaXray_Draw(qvk_cmd* c, const r_view_t*)
 {
     using namespace qvr;
     using namespace qvr::arenaxray;
@@ -112,9 +113,9 @@ extern "C" void VR_DrawArenaXray(void)
         }
         if (n > 0)
         {
-            GL_BeginGroup("arena xray");
+            qvk_label_begin(c, "arena xray");
             R_DrawAliasModels_Xray(shown, n);
-            GL_EndGroup();
+            qvk_label_end(c);
         }
     }
     if (vr_arena_xray_shown.value != static_cast<float>(n))

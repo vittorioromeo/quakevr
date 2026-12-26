@@ -20,9 +20,6 @@ bool VR_SunVolume_Gather (r_view_t *v) { (void) v; return false; }
 void VR_SunVolume_Draw (qvk_cmd *c, const r_view_t *v) { (void) c, (void) v; }
 void VR_SunVolume_Between (r_view_t *v) { (void) v; }
 // ---- F3
-void VR_DecalBakes_Frame (const r_view_t *views, int count) { (void) views, (void) count; }
-bool VR_Decals_Gather (r_view_t *v) { (void) v; return false; }
-void VR_ArenaXray_Draw (qvk_cmd *c, const r_view_t *v) { (void) c, (void) v; }
 // ---- F4
 void VR_WoundBakes_Frame (const r_view_t *views, int count) { (void) views, (void) count; }
 // ---- G4

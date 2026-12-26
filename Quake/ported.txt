@@ -193,3 +193,14 @@ vr/vr_lighting.cpp
 vr/vr_shadows.cpp
 vr/vr_ropeshadow.cpp
 vr/vr_geomod_draw.cpp
+
+# F3: live and permanent decals, dents, looks, masks and outlines
+vr/vr_permdecals.cpp
+vr/vr_permanent_client.cpp
+vr/vr_decals.cpp
+vr/vr_dents.cpp
+vr/vr_humlook.cpp
+vr/vr_humstudio.cpp
+vr/vr_barrelmask.cpp
+vr/vr_highlights.cpp
+vr/vr_arenaxray.cpp
