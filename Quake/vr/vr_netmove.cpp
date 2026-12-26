@@ -109,6 +109,13 @@ constexpr bool mayStoreMove(za::U32 seq, za::U32 resident, za::U32 last)
     return seq >= resident && (seq > last || last - seq < ring);
 }
 
+constexpr za::U32 firstBuffered(za::U32 low, za::U32 seq)
+{
+    return !low || seq < low ? seq : low;
+}
+
+static_assert(firstBuffered(firstBuffered(0, 5), 1) == 1);
+static_assert(firstBuffered(firstBuffered(0, 1), 5) == 1);
 static_assert(!mayStoreMove(1, ring + 1, ring));
 static_assert(mayStoreMove(ring + 1, 1, ring));
 static_assert(mayStoreMove(3, 0, 4));
@@ -368,9 +375,9 @@ bool serverRead(client_t* client, const ApplyFn& apply, bool stale)
         slot->seqs[s % ring]  = s;
         slot->moves[s % ring] = cur;
         // Before the first tick the oldest accepted move can arrive after the newest.
-        if ((buffered || lockstep) && slot->last == 0 && (slot->low == 0 || s < slot->low))
+        if ((buffered || lockstep) && slot->last == 0)
         {
-            slot->low = s;
+            slot->low = firstBuffered(slot->low, s);
         }
         if (lockstep)
         {
