@@ -50,6 +50,7 @@ void       qvk_buffer_write (qvk_buffer b, uint32_t ofs, const void *data, uint3
 void       qvk_buffer_grow (qvk_buffer *b, uint32_t size);                                 // a new one with the old content; the old one freed later
 void       qvk_buffer_destroy (qvk_buffer *b);
 qvk_range  qvk_all (qvk_buffer b);
+bool       qvk_buffer_used_this_frame (qvk_buffer b);                                      // a pool already bound by a draw or dispatch must not be rewritten
 qvk_range  qvk_upload (const void *data, uint32_t size);                                   // this frame's memory, gone at the next qvk_frame_end. data NULL: fill it by qvk_ptr
 void      *qvk_ptr (qvk_range r);                                                          // write only, till the frame's submit
 qvk_range  qvk_gpu_space (uint32_t size);                                                  // this frame's memory that a dispatch fills

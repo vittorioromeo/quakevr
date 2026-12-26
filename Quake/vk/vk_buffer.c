@@ -178,6 +178,12 @@ qvk_buffer qvk_buffer_create (const char *name, uint32_t size, const void *data)
 	return out;
 }
 
+bool qvk_buffer_used_this_frame (qvk_buffer b)
+{
+	const buffer_t *slot = Slot (b, "qvk_buffer_used_this_frame");
+	return slot && slot->s.usedframe == qvk_frame_number ();
+}
+
 void qvk_buffer_write (qvk_buffer b, uint32_t ofs, const void *data, uint32_t size)
 {
 	buffer_t *slot = Slot (b, "qvk_buffer_write");

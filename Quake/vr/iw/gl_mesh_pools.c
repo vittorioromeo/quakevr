@@ -142,6 +142,7 @@ static qboolean GLMesh_PoolAlloc (int size, int *pool, int *ofs)
 {
 	int i, j;
 	const int align = GLMesh_PoolAlign ();
+	qboolean bound = false;
 
 	size = (size + align - 1) / align * align;
 	GLMesh_PoolSettle (false); // QVR (geomodquest2)
@@ -150,7 +151,7 @@ static qboolean GLMesh_PoolAlloc (int size, int *pool, int *ofs)
 		meshpool_t *p;
 		if (i == nummeshpools)
 		{
-			if (nummeshpools == MESHPOOL_MAX || size > MESHPOOL_SIZE)
+			if (bound || nummeshpools == MESHPOOL_MAX || size > MESHPOOL_SIZE)
 				return false;
 			p = &meshpools[nummeshpools++];
 			memset (p, 0, sizeof (*p));
@@ -161,6 +162,14 @@ static qboolean GLMesh_PoolAlloc (int size, int *pool, int *ofs)
 			p->free[0].size = p->size;
 		}
 		p = &meshpools[i];
+		// Alias draws bind the whole pool for poses and vertices. A model loaded lazily between
+		// views gets its own buffers if every pool with room has been bound. Do not grow the
+		// pool by another 64 MB for a transient conflict.
+		if (qvk_buffer_used_this_frame (p->buffer))
+		{
+			bound = true;
+			continue;
+		}
 		for (j = 0; j < p->numfree; j++)
 		{
 			if (p->free[j].size < size)

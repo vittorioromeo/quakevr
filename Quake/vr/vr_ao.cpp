@@ -2417,7 +2417,6 @@ void ao::upload()
     if (built != host_framecount && (still || !portals::viewing()))
     {
         built = host_framecount;
-        integrateBakes();
         QVR_PROFILE("ao occluders");
         build(as);
     }

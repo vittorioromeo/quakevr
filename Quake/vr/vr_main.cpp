@@ -3071,6 +3071,9 @@ extern "C" void VR_BeginFrame()
         return;
     }
 
+    // Take completed bakes once, before any seat or still view records draws from the shared model buffers.
+    ao::integrateFinished();
+
     // The loading panel's early start settled once the configs ran (the frame after the set's): kept (no restart) when
     // they enable VR with the backend it started (or tried: a failed start not tried twice); else the usual restart.
     // Until then a restart asked for (VR_ClientInit's own, with vr_enabled still 0: it would stop it) waits.

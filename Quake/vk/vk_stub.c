@@ -359,6 +359,12 @@ qvk_buffer qvk_buffer_create (const char *name, uint32_t size, const void *data)
 	return b;
 }
 
+bool qvk_buffer_used_this_frame (qvk_buffer b)
+{
+	(void) b;
+	return false;
+}
+
 void qvk_buffer_write (qvk_buffer b, uint32_t ofs, const void *data, uint32_t size)
 {
 	stubbuffer_t *slot = BufferSlot (b, "qvk_buffer_write");
