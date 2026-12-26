@@ -35,6 +35,8 @@
 #include "console.h"
 #include "gl_model.h"
 #include "glquake.h"
+#include "qvk_programs.h"
+#include "r_passes.h"
 #include "host.h"
 #include "keys.h"
 #include "zone.h"
@@ -81,8 +83,8 @@ namespace
 
 constexpr float STREAM_MARGIN = 128.f; // chunks grown this far past the draw distance (freed a chunk farther)
 constexpr float STREAM_NOW    = 384.f; // chunks this near the view grown at once, whatever the budget (a teleport)
-constexpr int   MOSS_PUSHERS  = 24;    // gl_shaders.h MOSS_MAX_PUSHERS
-constexpr int   MOSS_DLIGHTS  = 8;     // gl_shaders.h MOSS_MAX_DLIGHTS
+constexpr int   MOSS_PUSHERS  = 24;    // shaders/common/constants.glsl MOSS_MAX_PUSHERS
+constexpr int   MOSS_DLIGHTS  = 8;     // shaders/common/constants.glsl MOSS_MAX_DLIGHTS
 constexpr int   MAX_TRIED     = 64;    // burns remembered that reached no strand (a brazier with no moss near)
 constexpr int   MAX_BURNS     = 512;   // burns kept for the map (the oldest dropped)
 constexpr int   MAX_PIECES    = 48;    // cut pieces falling at once
@@ -111,7 +113,7 @@ struct MossInstance
     glm::vec4 state{1.f, 0.f, 0.f, 0.f}; // x share left (cut), y burn, z when it catches, w where / tilt
     za::U16   styles[4]{};
 };
-constexpr GLuint ATTRIBS = 5;
+static_assert(sizeof(MossInstance) == 72 && offsetof(MossInstance, styles) == 64); // QVK_V_BLADES
 
 struct ChunkKeyHash
 {
@@ -126,7 +128,7 @@ struct ChunkKeyHash
 struct Chunk
 {
     ChunkKey                 key;
-    GLuint                   vbo{0};
+    qvk_buffer               vbo{};
     glm::vec3                mins{1e9f}, maxs{-1e9f};
     za::Vector<MossInstance> strands; // (the CPU copy: cuts and burns change it)
     za::U64                  hash{0};
@@ -223,15 +225,13 @@ struct State
     Stats                                                                      stats;
     Aim                                                                        aim;
     bool                                                                       streamAll{false};
-    // vr_moss_bench and the test's draw probe
-    GLuint gpuQuery{0};
-    bool   gpuPending{false};
-    double gpuMs{0.0};
-    double stallMs{0.0}; // (the bench's wait for the last timer query: left out of its CPU time)
-    int    gpuSamples{0};
-    GLuint anyQuery{0};
-    int    probeFrames{0};
-    bool   probeSeen{false};
+    // The block and work of this view, from gather to the opaque pass.
+    qvk_range         block{};
+    burnfx::SeatDraw* seatDraw{};
+    double            gatherMs{0.0};
+    // vr_moss_test's four draws, read back a few frames later.
+    qvk_query probes[4]{};
+    int       probeFrames{0};
     // grow scratch
     za::Vector<MossInstance> grow;
     za::Vector<int>          growFace; // (the test: each strand's face)
@@ -298,11 +298,7 @@ State state;
 
 void releaseChunk(Chunk& c)
 {
-    if (c.vbo)
-    {
-        GL_DeleteBuffer(c.vbo);
-        c.vbo = 0;
-    }
+    qvk_buffer_destroy(&c.vbo);
 }
 
 void releaseAll()
@@ -606,19 +602,22 @@ void uploadChunk(Chunk& c)
     {
         return;
     }
-    if (!c.vbo)
+    const auto size = static_cast<uint32_t>(c.strands.size() * sizeof(MossInstance));
+    if (!c.vbo.id)
     {
-        GL_GenBuffersFunc(1, &c.vbo);
-        GL_BindBuffer(GL_ARRAY_BUFFER, c.vbo);
-        GL_BufferDataFunc(GL_ARRAY_BUFFER,
-                          static_cast<GLsizeiptr>(c.strands.size() * sizeof(MossInstance)),
-                          c.strands.data(),
-                          GL_DYNAMIC_DRAW);
-        GL_ObjectLabelFunc(GL_BUFFER, c.vbo, -1, "vr_moss chunk");
+        c.vbo = qvk_buffer_create("vr_moss chunk", size, c.strands.data());
         return;
     }
-    GL_BindBuffer(GL_ARRAY_BUFFER, c.vbo);
-    GL_BufferSubDataFunc(GL_ARRAY_BUFFER, 0, static_cast<GLsizeiptr>(c.strands.size() * sizeof(MossInstance)), c.strands.data());
+    // A seat or gate that drew earlier this frame must still see the strands as they were.
+    if (qvk_buffer_used_this_frame(c.vbo) || size > qvk_all(c.vbo).size)
+    {
+        releaseChunk(c);
+        c.vbo = qvk_buffer_create("vr_moss chunk", size, c.strands.data());
+    }
+    else
+    {
+        qvk_buffer_write(c.vbo, 0, c.strands.data(), size);
+    }
     ++state.stats.uploads;
 }
 
@@ -861,7 +860,7 @@ void growInParts(const ChunkKey* keys, const za::SizeT count, za::Vector<za::Vec
 }
 
 // jobpool: the chunks a frame grows at once (stream's first `count` wanted: those within STREAM_NOW at a teleport, or
-// all of them) grown on the job pool (in parts: jobpool2), then kept in order on this thread (the buffers: GL). The
+// all of them) grown on the job pool (in parts: jobpool2), then kept in order on this thread (the buffers). The
 // same strands, chunks and order as one at a time (perf2 item 4: 7.7-8.2 ms at fight_ad_tears' jumps on one thread);
 // the lists freed after (a teleport's: not every frame).
 za::U32 atOnceGrown = 0; // seat-shared: chunks grown so since start-up (vr_moss_test)
@@ -1431,28 +1430,6 @@ void update(const SeatCtx& ctx, const bool first)
     state.stats.updateMs = (Sys_DoubleTime() - t0) * 1000.0;
 }
 
-void bindStrands(const GLuint vbo, const GLintptr base)
-{
-    const GLsizei stride = static_cast<GLsizei>(sizeof(MossInstance));
-    GL_BindBuffer(GL_ARRAY_BUFFER, vbo);
-    for (GLuint a = 0; a < 4; ++a)
-    {
-        GL_VertexAttribPointerFunc(a, 4, GL_FLOAT, GL_FALSE, stride, reinterpret_cast<const void*>(base + a * sizeof(glm::vec4)));
-    }
-    GL_VertexAttribPointerFunc(4,
-                               4,
-                               GL_UNSIGNED_SHORT,
-                               GL_FALSE,
-                               stride,
-                               reinterpret_cast<const void*>(base + offsetof(MossInstance, styles)));
-}
-
-#ifdef __ANDROID__
-constexpr GLenum TIMER_TARGET = 0;
-#else
-constexpr GLenum TIMER_TARGET = GL_TIME_ELAPSED;
-#endif
-
 // ---- the aim (Debug > Ambient > Moss: the texture aimed at) -----------------------------------------------------
 
 void aimFrame()
@@ -1889,47 +1866,69 @@ void near_f()
 
 struct Bench
 {
-    int    left{0};
-    int    frames{0};
-    int    lastFrame{-1};
-    double cpuMs{0.0};
+    int       left{0};
+    int       frames{0};
+    bool      sawView{false};
+    double    cpuMs{0.0};
+    double    gpuMs{0.0};
+    int       gpuSamples{0};
+    qvk_query pending[64]{}; // several views and three frames in flight
+    int       count{0};
 };
 // seat-shared: one bench a client
 Bench bench;
 
 void bench_f()
 {
-    bench            = Bench{};
-    bench.left       = Cmd_Argc() > 1 ? za::clamp(Q_atoi(Cmd_Argv(1)), 10, 100000) : 600;
-    state.gpuMs      = 0.0;
-    state.gpuSamples = 0;
+    bench      = Bench{};
+    bench.left = Cmd_Argc() > 1 ? za::clamp(Q_atoi(Cmd_Argv(1)), 10, 100000) : 600;
     Con_Printf("vr_moss_bench: %d frames at level %s\n", bench.left, vr_moss.string);
 }
 
-void benchFrame(const double cpuMs)
+// A frame's last eye counts too. Drain all of its timestamps before reporting the average.
+void benchPoll()
 {
-    if (bench.left <= 0)
+    for (int i = 0; i < bench.count;)
     {
-        return;
+        uint64_t out[4];
+        if (qvk_query_done(bench.pending[i], out))
+        {
+            bench.gpuMs += static_cast<double>(out[0]) * 1e-6;
+            ++bench.gpuSamples;
+            bench.pending[i] = bench.pending[--bench.count];
+        }
+        else
+        {
+            ++i;
+        }
     }
-    bench.cpuMs += cpuMs;
-    if (bench.lastFrame == host_framecount)
+    if (bench.sawView)
     {
-        return; // (the second eye's draw: the same frame)
+        bench.sawView = false;
+        ++bench.frames;
+        --bench.left;
     }
-    bench.lastFrame = host_framecount;
-    ++bench.frames;
-    if (--bench.left == 0)
+    if (bench.frames > 0 && !bench.left && !bench.count)
     {
         Con_Printf(
             "vr_moss_bench: %d frames: CPU %.3f ms a frame, GPU %.3f ms a frame (%d timed), %u strands round you, "
             "%u drawn\n",
             bench.frames,
             bench.cpuMs / za::max(bench.frames, 1),
-            state.gpuSamples > 0 ? state.gpuMs / za::max(bench.frames, 1) : 0.0,
-            state.gpuSamples,
+            bench.gpuMs / za::max(bench.frames, 1),
+            bench.gpuSamples,
             state.liveStrands,
             state.stats.drawnStrands);
+        bench = Bench{};
+    }
+}
+
+void benchFrame(double cpuMs)
+{
+    if (bench.left > 0)
+    {
+        bench.sawView = true;
+        bench.cpuMs += cpuMs;
     }
 }
 
@@ -2144,10 +2143,6 @@ void testPlaced()
              diff));
     check(state.stats.drawnStrands > 0,
           va("%s: strands drawn by the moss (%u in %u chunks)", map, state.stats.drawnStrands, state.stats.drawnChunks));
-    if (state.anyQuery)
-    {
-        check(state.probeSeen, va("%s: the moss reached the eye image (samples passed)", map));
-    }
     // Pushed: a body by a strand moves it (the shader's push, on the CPU)
     Chunk*        chunk = nullptr;
     MossInstance* s     = liveStrandNear(test.strand, &chunk);
@@ -2374,10 +2369,20 @@ void testFrame_()
             if (test.settled == TEST_SETTLE)
             {
                 state.probeFrames = 4;
-                state.probeSeen   = false;
             }
             if (test.settled > TEST_SETTLE && state.probeFrames == 0)
             {
+                bool seen = false;
+                for (qvk_query query : state.probes)
+                {
+                    uint64_t out[4];
+                    if (!qvk_query_done(query, out))
+                    {
+                        return;
+                    }
+                    seen |= out[0] != 0;
+                }
+                check(seen, va("%s: the moss reached the eye image (samples passed)", test.maps[test.mapIdx].cStr()));
                 testPlaced();
             }
             break;
@@ -2447,20 +2452,12 @@ void shutdown()
 {
     releaseAll();
     state.model = nullptr;
-    if (state.gpuQuery)
-    {
-        GL_DeleteQueriesFunc(1, &state.gpuQuery);
-        state.gpuQuery = 0;
-    }
-    if (state.anyQuery)
-    {
-        GL_DeleteQueriesFunc(1, &state.anyQuery);
-        state.anyQuery = 0;
-    }
+    bench       = Bench{};
 }
 
 void testFrame()
 {
+    benchPoll();
     testFrame_();
 }
 
@@ -2714,7 +2711,7 @@ int testDamage(const int burns, const int cuts)
 
 void prepare()
 {
-    if (!vr_moss.value || !glprogs.moss)
+    if (!vr_moss.value)
     {
         return;
     }
@@ -2741,10 +2738,12 @@ void prepare()
     }
 }
 
-void draw()
+extern "C" bool VR_Moss_Gather(r_view_t*)
 {
+    QVR_PROFILE("moss frame");
+    state.block = {};
     grass::grasshands::alsoWanted(vr_moss.value != 0.f);
-    if (vr_moss.value == 0.f || !cl.worldmodel || !glprogs.moss)
+    if (vr_moss.value == 0.f || !cl.worldmodel)
     {
         if (state.model)
         {
@@ -2754,11 +2753,7 @@ void draw()
             state.cutsKept.clear();
             gusts = Gusts{};
         }
-        return;
-    }
-    if (VR_StereoSinglePhase() == 1)
-    {
-        return; // (drawn in each eye's own view after the multiview pass, as the grass)
+        return false;
     }
     const double t0 = Sys_DoubleTime();
     if (state.model != cl.worldmodel || state.worldGen != worldGeneration() || q_strcasecmp(state.mapName, cl.mapname) != 0)
@@ -2780,9 +2775,8 @@ void draw()
     {
         indexWorld(cl.worldmodel); // (a setting changed: grown again, the burns kept)
     }
-    const glm::vec3 camPos{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
-    const SeatCtx   ctx   = seat::currentCtx(portals::cameraOrigin());
-    const bool      first = state.streamFrame != host_framecount;
+    const SeatCtx ctx   = seat::currentCtx(portals::cameraOrigin());
+    const bool    first = state.streamFrame != host_framecount;
     if (state.views.get(ctx).streamFrame != host_framecount)
     {
         state.streamFrame                = host_framecount;
@@ -2809,54 +2803,54 @@ void draw()
     {
         state.stats.drawnChunks = state.stats.drawnStrands = 0;
         benchFrame((Sys_DoubleTime() - t0) * 1000.0);
+        return false;
+    }
+    state.seatDraw  = &seatDraws.get(ctx);
+    *state.seatDraw = burnfx::SeatDraw{host_framecount, static_cast<float>(ctx.client().time), 0, 0};
+    const Ubo& ubo  = state.views.get(ctx).ubo;
+    state.block     = qvk_upload(&ubo, sizeof(ubo));
+    state.gatherMs  = (Sys_DoubleTime() - t0) * 1000.0;
+    return true;
+}
+
+void draw()
+{
+    if (!state.block.size)
+    {
         return;
     }
     QVR_GPU_PROFILE("vr moss");
-    const double t1    = Sys_DoubleTime();
-    bool         timed = false;
-    if (TIMER_TARGET && bench.left > 0)
+    const double    t1 = Sys_DoubleTime();
+    const r_view_t* view;
+    qvk_cmd* const  cmd = R_OpenPass(&view);
+    const glm::vec3 camPos{view->middle[0], view->middle[1], view->middle[2]};
+    const bool      timed = bench.left > 0 && bench.count < 64;
+    const bool      probe = state.probeFrames > 0;
+    if (timed)
     {
-        if (!state.gpuQuery)
-        {
-            GL_GenQueriesFunc(1, &state.gpuQuery);
-        }
-        else if (state.gpuPending)
-        {
-            GLuint       ns = 0;
-            const double w0 = Sys_DoubleTime();
-            GL_GetQueryObjectuivFunc(state.gpuQuery, GL_QUERY_RESULT, &ns);
-            state.stallMs = (Sys_DoubleTime() - w0) * 1000.0;
-            state.gpuMs += static_cast<double>(ns) * 1e-6;
-            ++state.gpuSamples;
-            state.gpuPending = false;
-        }
-        GL_BeginQueryFunc(TIMER_TARGET, state.gpuQuery);
-        timed = true;
+        bench.pending[bench.count++] = qvk_query_begin(cmd, QVK_Q_TIME, "moss bench");
     }
-    const bool probe = state.probeFrames > 0;
     if (probe)
     {
-        if (!state.anyQuery)
-        {
-            GL_GenQueriesFunc(1, &state.anyQuery);
-        }
-        GL_BeginQueryFunc(GL_ANY_SAMPLES_PASSED, state.anyQuery);
+        state.probes[--state.probeFrames] = qvk_query_begin(cmd, QVK_Q_ANY, "moss test");
     }
 
-    GLuint     uboBuf  = 0;
-    GLbyte*    uboOfs  = nullptr;
-    const Ubo& viewUbo = state.views.get(ctx).ubo;
-    GL_Upload(GL_UNIFORM_BUFFER, &viewUbo, sizeof(viewUbo), &uboBuf, &uboOfs);
-    GL_BindBufferRange(GL_UNIFORM_BUFFER, 2, uboBuf, reinterpret_cast<GLintptr>(uboOfs), sizeof(viewUbo));
-    GL_UseProgram(glprogs.moss);
-    GL_SetState(GLS_BLEND_OPAQUE | GLS_CULL_NONE | GLS_ATTRIBS(ATTRIBS) | GLS_INSTANCED_ATTRIBS(ATTRIBS));
-    const GLsizei verts    = static_cast<GLsizei>((LEVEL_SEGMENTS[levelIndex()] + 1) * 2);
+    // The aliases' AO and other vegetation use the same binding. Restore it after the last ribbon.
+    qvk_view own          = view->set;
+    own.block[QVK_VB_OWN] = state.block;
+    qvk_set_view(cmd, &own);
+    static constexpr qvk_state moss{.program  = QVK_MOSS,
+                                    .vertex   = QVK_V_BLADES,
+                                    .cull     = QVK_CULL_NONE,
+                                    .z        = QVK_Z_WRITE,
+                                    .topology = QVK_TRIANGLE_STRIP};
+    qvk_draw_desc draw{.state = &moss, .count = static_cast<uint32_t>((LEVEL_SEGMENTS[levelIndex()] + 1) * 2)};
     const float   maxDist  = drawDistance();
     const float   maxDist2 = maxDist * maxDist;
     za::U32       chunks = 0, strands = 0;
     for (const Chunk& c : state.chunks)
     {
-        if (c.strands.empty() || !c.vbo)
+        if (c.strands.empty() || !c.vbo.id)
         {
             continue;
         }
@@ -2867,8 +2861,9 @@ void draw()
         {
             continue;
         }
-        bindStrands(c.vbo, 0);
-        GL_DrawArraysInstancedFunc(GL_TRIANGLE_STRIP, 0, verts, static_cast<GLsizei>(c.strands.size()));
+        draw.vertices[1] = qvk_all(c.vbo);
+        draw.instances   = static_cast<uint32_t>(c.strands.size());
+        qvk_draw(cmd, &draw);
         ++chunks;
         strands += static_cast<za::U32>(c.strands.size());
         ++state.stats.draws;
@@ -2880,34 +2875,26 @@ void draw()
         {
             packed[i] = state.pieces[i].inst;
         }
-        GLuint  buf = 0;
-        GLbyte* ofs = nullptr;
-        GL_Upload(GL_ARRAY_BUFFER, packed, sizeof(MossInstance) * static_cast<za::SizeT>(state.pieceCount), &buf, &ofs);
-        bindStrands(buf, reinterpret_cast<GLintptr>(ofs));
-        GL_DrawArraysInstancedFunc(GL_TRIANGLE_STRIP, 0, verts, static_cast<GLsizei>(state.pieceCount));
+        draw.instances   = static_cast<uint32_t>(state.pieceCount);
+        draw.vertices[1] = qvk_upload(packed, sizeof(MossInstance) * draw.instances);
+        qvk_draw(cmd, &draw);
         ++state.stats.draws;
     }
+    qvk_set_view(cmd, &view->set);
     if (probe)
     {
-        GL_EndQueryFunc(GL_ANY_SAMPLES_PASSED);
-        GLuint any = 0;
-        GL_GetQueryObjectuivFunc(state.anyQuery, GL_QUERY_RESULT, &any);
-        state.probeSeen = state.probeSeen || any != 0;
-        --state.probeFrames;
+        qvk_query_end(cmd, state.probes[state.probeFrames]);
     }
     if (timed)
     {
-        GL_EndQueryFunc(TIMER_TARGET);
-        state.gpuPending = true;
+        qvk_query_end(cmd, bench.pending[bench.count - 1]);
     }
     state.stats.drawnChunks  = chunks;
     state.stats.drawnStrands = strands;
     // (burncost: this seat's view's draw, for vr_burnfx_seats_test)
-    seatDraws.get(
-        ctx) = burnfx::SeatDraw{host_framecount, static_cast<float>(ctx.client().time), static_cast<int>(strands), 0};
-    state.stats.drawMs = (Sys_DoubleTime() - t1) * 1000.0;
-    benchFrame((Sys_DoubleTime() - t0) * 1000.0 - state.stallMs);
-    state.stallMs = 0.0;
+    state.seatDraw->drawn = static_cast<int>(strands);
+    state.stats.drawMs    = (Sys_DoubleTime() - t1) * 1000.0;
+    benchFrame(state.gatherMs + state.stats.drawMs);
 }
 
 const char* pageLine(const int line)

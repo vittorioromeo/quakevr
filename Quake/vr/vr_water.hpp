@@ -35,8 +35,6 @@
 namespace qvr::water
 {
 
-// The distances of the view being drawn, if requested by a gather.
-[[nodiscard]] qvk_tex opaqueSceneDistances();
 // Free the caustics' volume on shutdown.
 void releaseTargets();
 

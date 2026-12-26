@@ -39,7 +39,7 @@ class SeatCtx;
 
 namespace qvr::ambwebs
 {
-// A vertex of the ambient effects' one program (glprogs.ambwebs): world position, atlas uv, colour (rgb lit, a alpha).
+// A vertex of the ambient effects' one program (QVK_AMBWEBS): world position, atlas uv, colour (rgb lit, a alpha).
 // burnall: and a burning web's fire there: the seconds since the fire's front passed it (under 0: still to come; -1000:
 // nothing burns: a whole web, a cut piece, a fly).
 struct Vertex
@@ -52,7 +52,7 @@ struct Vertex
 
 void init();     // commands (once at client init)
 void prepare();  // the map's webs placed now (VR_NewMap prewarm)
-void shutdown(); // the GL objects freed (video shutdown)
+void shutdown(); // the atlas freed (video shutdown)
 // The translucent pass (VR_DrawSceneTranslucent): the webs, then the flies (vr_amb_flies.cpp, through drawVertices).
 void drawTranslucent();
 // An explosion (burn) or a shot's impact at `pos` (cl_tent.c): the webs within `radius` burnt, or torn where it hit.

@@ -444,7 +444,7 @@ static VkSampler MakeSampler (qvk_sampler s)
 														: VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE;
 	VkSamplerCreateInfo info = {
 		.sType = VK_STRUCTURE_TYPE_SAMPLER_CREATE_INFO,
-		.magFilter = linear ? VK_FILTER_LINEAR : VK_FILTER_NEAREST,
+		.magFilter = linear && !(s & QVK_MAG_NEAREST) ? VK_FILTER_LINEAR : VK_FILTER_NEAREST,
 		.minFilter = linear ? VK_FILTER_LINEAR : VK_FILTER_NEAREST,
 		.mipmapMode = miplinear && mipped ? VK_SAMPLER_MIPMAP_MODE_LINEAR : VK_SAMPLER_MIPMAP_MODE_NEAREST,
 		.addressModeU = edge,

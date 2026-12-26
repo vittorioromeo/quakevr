@@ -6,7 +6,7 @@
 // where the sky is wide open (a courtyard), kept in a small R8 3D texture; each eye draws one full-screen ray march of
 // it, clipped to the opaque scene's distances: the same lit air from every direction and in both eyes. Drawn by
 // vr_amb_shafts.cpp (its translucent pass); the only sky shafts since shaftsold (the old prisms removed). The dust
-// motes sit in its lit air (moteBricks, bindTexture: vr_amb_motes.cpp). docs/vr-port/archive/ROUND26.md "shafts3", "shaftsold".
+// motes sit in its lit air (moteBricks, textureRows: vr_amb_motes.cpp). docs/vr-port/archive/ROUND26.md "shafts3", "shaftsold".
 
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Vocabulary/Span.hpp"
@@ -17,6 +17,7 @@
 #include "vk/qvk.h"
 
 struct qmodel_s;
+struct r_view_s;
 
 namespace qvr::ambshafts::sunvol
 {
@@ -47,9 +48,9 @@ inline constexpr float                   MOTE_BRICK     = 128.f;
 inline constexpr float                   MOTE_LIGHT_MIN = 0.1f;
 [[nodiscard]] za::Span<const glm::ivec3> moteBricks();
 
-// Binds the volume's texture to unit 9 (uploaded first if need be) and gives the world-to-texture rows (u, v, w: xyz
-// the row, w the offset; 0..1 inside). False: no volume.
-bool bindTexture(glm::vec4 rows[3]);
+// The motes sample the light in the vertex shader, even with shafts turned off.
+void                           prepareTexture(r_view_s& view);
+[[nodiscard]] const glm::vec4* textureRows();
 
 // Bake the volume for this map and sun way (unit, the way the light travels: down). nullptr frees it.
 void                       bake(const qmodel_s* m, const glm::vec3& sun);
@@ -61,9 +62,11 @@ void                       release(); // the CPU and GPU copies
 // The baked light at a world point (0..1; 0 outside the grid): tests, the goto.
 [[nodiscard]] float sample(const glm::vec3& p);
 
-// One eye's draw (the translucent pass): returns whether it drew. `color` the light's (brightness folded in),
-// `far` units: no light past it, `distances` the opaque scene's (water::opaqueSceneDistances); `noise` 0..1 the
-// drifting dust in the light (Dust Noise), `drift` its speed (u/s, Dust Drift Speed), `clock` seconds.
-bool draw(const glm::vec3& color, float far, qvk_tex distances, float noise, float drift, float clock);
+// vr_amb_shafts_test: does this brick contain the centre of a cell lit enough for a mote?
+[[nodiscard]] bool hasLitCell(const glm::ivec3& brick);
+
+// The march's light includes its strength. Gather supplies both eyes with the same volume and noise clock.
+bool gather(r_view_s& view, const glm::vec3& color, float far, float noise, float drift, float clock);
+void draw(qvk_cmd* cmd, const r_view_s& view);
 
 } // namespace qvr::ambshafts::sunvol

@@ -88,7 +88,7 @@ struct State
     float inkAlpha{0.f};
     float lodBias{
         0.f}; // Shade::Screen: texture levels sharper than it would read (the world menu panels' text: vr_flat_wuitext_sharp)
-    // Soft (premultiplied blends): the opaque scene's distances along the view (vr_water.hpp's opaqueSceneDistances,
+    // Soft (premultiplied blends): the opaque scene's distances along the view (the view's QVK_VI_DISTANCES,
     // half the target's size); each vertex's colour times how far in front of the scene it is over its Vertex::soft
     // (0 to 1, smoothly). 0: not soft.
     Texture sceneDistances{0};

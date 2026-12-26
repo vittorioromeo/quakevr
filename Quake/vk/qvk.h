@@ -26,7 +26,7 @@ enum { QVK_DRAWN = 1, QVK_STORED = 2 /* imageStore */, QVK_TILE = 4 /* lives in 
 typedef uint16_t qvk_sampler;                                  // a sum of these; clamped to the edge without REPEAT or BORDER0. One sampler of each sum in use (64 places)
 enum { QVK_NEAREST = 0, QVK_LINEAR = 1, QVK_MIP_NEAREST = 2, QVK_MIP_LINEAR = 4 /* neither: level 0 alone */, QVK_REPEAT = 8, QVK_BORDER0 = 16, QVK_SHADOW = 32 /* compares, GREATER_OR_EQUAL */,
     QVK_ANISO8 = 64, QVK_ANISO16 = 128, QVK_BY_MODE = 256 /* gl_texturemode's filters; without QVK_MIP_*: its magnification alone */, QVK_TUNED = 512 /* the settings' anisotropy, LOD bias */,
-    QVK_CANVAS_BIAS = 1024 };
+    QVK_CANVAS_BIAS = 1024, QVK_MAG_NEAREST = 2048 /* pixel art with filtered mipmaps when seen from afar */ };
 typedef struct {
     const char *name;                                          // the label, in memory reports and errors
     qvk_format format; qvk_kind kind; int width, height, depth, layers, levels, samples; uint32_t use; // 0 in a count: 1; levels -1: all of them

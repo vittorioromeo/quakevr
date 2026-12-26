@@ -17,9 +17,10 @@
 #include <glm/vector_relational.hpp>
 
 #include "glquake.h"
+#include "qvk_programs.h"
+#include "r_passes.h"
 #include "gl_model.h"
 #include "sys.h"
-#include "SDL_video.h"
 
 #include "tunables/vr_tunables_amb.hpp"
 #include "vr_api_render.h"
@@ -65,10 +66,10 @@ struct Baked
     za::Vector<glm::ivec3> bricks;      // the motes' (moteBricks)
     // questdefaults (the march clipped, vr_amb_shafts_clip): the box in the texture's 0..1 where a filtered sample can
     // be above 0 (the lit cells' box and the half cell round it the filter reaches; lo > hi: no light anywhere).
-    glm::vec3         litLo{0.f}, litHi{1.f};
-    GLuint            tex{0}, dust{0};
-    gfx::RenderTarget halfTarget;
-    bool              uploaded{false};
+    glm::vec3            litLo{0.f}, litHi{1.f};
+    qvk_image            tex{}, dust{};
+    glm::vec4            rows[3]{}; // world to the texture's 0..1
+    qvk_block_sun_volume march{};
 };
 Baked baked; // seat-shared: the map's sun volume
 
@@ -236,18 +237,8 @@ bool ready()
 
 void release()
 {
-    if (baked.tex)
-    {
-        GL_DeleteNativeTexture(baked.tex);
-        baked.tex = 0;
-    }
-    if (baked.dust)
-    {
-        GL_DeleteNativeTexture(baked.dust);
-        baked.dust = 0;
-    }
-    baked.halfTarget.destroy();
-    baked.uploaded = false;
+    qvk_image_destroy(&baked.tex);
+    qvk_image_destroy(&baked.dust);
     baked.texels.clear();
     baked.bricks.clear();
     baked.stats = Stats{};
@@ -258,11 +249,22 @@ za::Span<const glm::ivec3> moteBricks()
     return {baked.bricks.data(), baked.bricks.size()};
 }
 
+static qvk_image volume(const char* name, int w, int h, int d, const za::U8* cells, uint32_t use)
+{
+    const qvk_image_desc desc{.name = name, .format = QVK_R8, .kind = QVK_3D, .width = w, .height = h, .depth = d, .use = use};
+    const qvk_image image = qvk_image_create(&desc);
+    for (int z = 0; z < d; ++z)
+    {
+        qvk_image_write(image, 0, z, {0, 0, w, h}, cells + z * w * h, w);
+    }
+    return image;
+}
+
 // The dust's cached noise is faster on the GPU than the shader's own, with Reflex too (perf1220: 0.16 ms a frame in
 // the hub at 3440x1441, with frame generation and without). The depth-fetch path has no cached form.
 
 // Evaluate AmbHash at integer lattice points once. Wrap signed cells around zero so the region
-// [-64, 63] on each axis uses the original hash. GL_REPEAT interpolates across the tile edges.
+// [-64, 63] on each axis uses the original hash. Repeat sampling interpolates across the tile edges.
 // Reuse the column scratch bytes after the bake. The two eyes share the texture.
 static void bakeDust(za::Vector<za::U8>& bytes)
 {
@@ -286,15 +288,7 @@ static void bakeDust(za::Vector<za::U8>& bytes)
             }
         }
     }
-    glGenTextures(1, &baked.dust);
-    GL_BindNative(GL_TEXTURE6, GL_TEXTURE_3D, baked.dust);
-    GL_TexImage3DFunc(GL_TEXTURE_3D, 0, GL_R8, side, side, side, 0, GL_RED, GL_UNSIGNED_BYTE, bytes.data());
-    GL_ObjectLabelFunc(GL_TEXTURE, baked.dust, -1, "vr sun dust");
-    glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-    glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-    glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_WRAP_S, GL_REPEAT);
-    glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_WRAP_T, GL_REPEAT);
-    glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_WRAP_R, GL_REPEAT);
+    baked.dust = volume("vr sun dust", side, side, side, bytes.data(), 0);
 }
 
 void bake(const qmodel_s* m, const glm::vec3& sun)
@@ -675,153 +669,144 @@ float sample(const glm::vec3& p)
     return static_cast<float>(baked.texels[c]) / 255.f;
 }
 
-bool bindTexture(glm::vec4 rows[3])
+bool hasLitCell(const glm::ivec3& brick)
 {
-    if (baked.texels.empty())
+    // Project the whole brick onto the three grid axes. Only these cells can have their centres in the
+    // brick, even when it contains just a sliver of light between the test's ordinary sample points.
+    const Stats&     st     = baked.stats;
+    const glm::vec3  centre = (glm::vec3{brick} + 0.5f) * MOTE_BRICK;
+    const glm::vec3  axes[] = {baked.u, baked.v, baked.w};
+    const glm::vec3  cell{st.cellU, st.cellU, st.cellW};
+    const glm::ivec3 dims{st.nu, st.nv, st.nw};
+    glm::ivec3       lo, hi;
+    for (int i = 0; i < 3; ++i)
     {
-        return false;
+        const float mid    = glm::dot(centre, axes[i]) - baked.origin[i];
+        const float radius = glm::dot(glm::abs(axes[i]), glm::vec3{MOTE_BRICK * 0.5f});
+        lo[i]              = za::max(0, static_cast<int>(za::floor((mid - radius) / cell[i])));
+        hi[i]              = za::min(dims[i], static_cast<int>(za::ceil((mid + radius) / cell[i])));
+    }
+    for (int z = lo.z; z < hi.z; ++z)
+    {
+        for (int y = lo.y; y < hi.y; ++y)
+        {
+            for (int x = lo.x; x < hi.x; ++x)
+            {
+                const auto p     = baked.origin + (glm::vec3{x, y, z} + 0.5f) * cell;
+                const auto world = p.x * baked.u + p.y * baked.v + p.z * baked.w;
+                if (glm::ivec3{glm::floor(world / MOTE_BRICK)} == brick && sample(world) >= MOTE_LIGHT_MIN)
+                {
+                    return true;
+                }
+            }
+        }
+    }
+    return false;
+}
+
+void prepareTexture(r_view_t& view)
+{
+    if (!ready())
+    {
+        return;
     }
     const Stats& st = baked.stats;
-    if (!baked.uploaded)
+    if (!baked.tex.id)
     {
-        if (!baked.tex)
-        {
-            glGenTextures(1, &baked.tex);
-        }
-        GL_BindNative(GL_TEXTURE9, GL_TEXTURE_3D, baked.tex);
-        glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
-        GL_TexImage3DFunc(GL_TEXTURE_3D, 0, GL_R8, st.nu, st.nv, st.nw, 0, GL_RED, GL_UNSIGNED_BYTE, baked.texels.data());
-        glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
-        GL_ObjectLabelFunc(GL_TEXTURE, baked.tex, -1, "vr sun volume (light shafts)"); // (vr_vram_report)
-        glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-        glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-        glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-        glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-        glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_EDGE);
-        baked.uploaded = true;
+        baked.tex = volume("vr sun volume (light shafts)", st.nu, st.nv, st.nw, baked.texels.data(), QVK_IN_VERTEX);
     }
-    GL_BindNative(GL_TEXTURE9, GL_TEXTURE_3D, baked.tex);
+    view.set.image[QVK_VI_SUN_VOLUME] = qvk_sample(baked.tex, QVK_LINEAR);
+    auto& rows                        = baked.rows;
     // World to the texture's 0..1: a row each (u, v, w over the grid's size).
     const float su = 1.f / (static_cast<float>(st.nu) * st.cellU), sv = 1.f / (static_cast<float>(st.nv) * st.cellU),
                 sw = 1.f / (static_cast<float>(st.nw) * st.cellW);
     rows[0]        = glm::vec4{baked.u * su, -baked.origin.x * su};
     rows[1]        = glm::vec4{baked.v * sv, -baked.origin.y * sv};
     rows[2]        = glm::vec4{baked.w * sw, -baked.origin.z * sw};
-    return true;
 }
 
-bool draw(const glm::vec3& color, const float far, const qvk_tex distances, const float noise, const float drift, const float clock)
+const glm::vec4* textureRows()
 {
-    // No distances (the Quest's eyes, drawn straight into their swapchain with a depth renderbuffer): the variant that
-    // reads the scene's depth where the pixel is, in the tile (questcrash), if the driver has it.
-    const bool   cached  = distances && glprogs.amb_sunvol_cached;
-    const GLuint program = !distances ? glprogs.amb_sunvol_fetch
-                           : cached   ? glprogs.amb_sunvol_cached
-                                      : glprogs.amb_sunvol;
-    // The march's box in the texture's 0..1 (questdefaults, his call 2026-12-07): the lit cells' (vr_amb_shafts_clip
-    // 1), or the whole volume's (0, as before); no light anywhere in it: nothing bound or drawn (gemrev4 4.3).
+    return baked.tex.id ? baked.rows : nullptr;
+}
+
+bool gather(r_view_t& view, const glm::vec3& color, float far, float noise, float drift, float clock)
+{
+    // A multisample depth attachment cannot be read in the tile. The offscreen path reads the distances instead.
     const bool clip = vr_amb_shafts_clip.value != 0.f;
-    if (baked.texels.empty() || !program || (clip && baked.litLo.x > baked.litHi.x))
+    if (!ready() || (view.direct && view.samples > 1) || (clip && baked.litLo.x > baked.litHi.x))
     {
         return false;
     }
-    QVR_GPU_PROFILE("amb sun volume");
-    glm::vec4 rows[3];
-    bindTexture(rows);
-    if (cached)
+    prepareTexture(view);
+    if (!view.direct)
     {
-        if (!baked.dust) // switched modes after map load
+        view.wants_distances = true;
+        view.wants_late_distances |= R_SoftSpritesPending() != 0;
+        if (!baked.dust.id) // an entirely dark box, clipping off
         {
             za::Vector<za::U8> bytes;
             bakeDust(bytes);
         }
-        GL_BindNative(GL_TEXTURE6, GL_TEXTURE_3D, baked.dust);
+        view.set.image[QVK_VI_SUN_DUST] = qvk_sample(baked.dust, QVK_LINEAR | QVK_REPEAT);
     }
-
-    // Desktop/PCVR (where Distances is already half-res): raymarch at half resolution into a half-res RGBA16F FBO
-    // (1/4 the pixels!) and composite onto the scene FBO with bilinear filtering.
-    // Query scene FBO and viewport from engine state (zero glGetIntegerv driver syncs).
-    bool   useHalf   = false;
-    GLuint prevFbo   = 0;
-    int    prevVp[4] = {0, 0, 0, 0};
-    if (distances && glprogs.amb_sunvol_composite)
-    {
-        prevFbo = gfx::sceneFramebuffer();
-        R_SceneViewport(prevVp);
-        const int               hw = za::max(1, (prevVp[2] + 1) / 2);
-        const int               hh = za::max(1, (prevVp[3] + 1) / 2);
-        gfx::RenderTargetFormat fmt{};
-        fmt.format = QVK_RGBA16F;
-        if (prevFbo != 0 && prevVp[2] >= 4 && prevVp[3] >= 4 && baked.halfTarget.ensure(hw, hh, fmt, "vr sun volume half"))
-        {
-            GL_BindFramebufferFunc(GL_FRAMEBUFFER, baked.halfTarget.fbo);
-            glViewport(0, 0, hw, hh);
-            glClearColor(0.f, 0.f, 0.f, 0.f);
-            glClear(GL_COLOR_BUFFER_BIT);
-            useHalf = true;
-        }
-        else if (prevFbo != 0)
-        {
-            GL_BindFramebufferFunc(GL_FRAMEBUFFER, prevFbo);
-        }
-    }
-
-    GL_UseProgram(program);
-    if (distances)
-    {
-        GL_BindNative(GL_TEXTURE8, GL_TEXTURE_2D, distances);
-    }
-    GL_Uniform4fFunc(1, color.x, color.y, color.z, far);
-    GL_Uniform4fFunc(2,
-                     static_cast<float>(za::clamp(static_cast<int>(vr_amb_shafts_steps.value), 4, 64)),
-                     za::clamp(vr_amb_shafts_dither.value, 0.f, 2.f),
-                     useHalf ? 1.f : 0.f,
-                     0.f);
-    for (int i = 0; i < 3; ++i)
-    {
-        GL_Uniform4fFunc(3 + i, rows[i].x, rows[i].y, rows[i].z, rows[i].w);
-    }
-    // Dust drifting through the light (Dust Noise, shaftsold): the shafts' 3D value noise, on the volume's samples.
-    GL_Uniform4fFunc(6, za::clamp(noise, 0.f, 1.f), za::max(0.f, drift), clock, 0.f);
-    const glm::vec3 lo = clip ? baked.litLo : glm::vec3{0.f};
-    const glm::vec3 hi = clip ? baked.litHi : glm::vec3{1.f};
-    GL_Uniform4fFunc(7, lo.x, lo.y, lo.z, 0.f);
-    GL_Uniform4fFunc(8, hi.x, hi.y, hi.z, 0.f);
-
-    if (useHalf)
-    {
-        GL_SetState(GLS_NO_ZTEST | GLS_NO_ZWRITE | GLS_CULL_NONE | GLS_ATTRIBS(0));
-        glDrawArrays(GL_TRIANGLES, 0, 3);
-
-        GL_BindFramebufferFunc(GL_FRAMEBUFFER, prevFbo);
-        glViewport(prevVp[0], prevVp[1], prevVp[2], prevVp[3]);
-        GL_UseProgram(glprogs.amb_sunvol_composite);
-        GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, baked.halfTarget.tex);
-        GL_Uniform4fFunc(0,
-                         static_cast<float>(prevVp[0]),
-                         static_cast<float>(prevVp[1]),
-                         1.f / static_cast<float>(prevVp[2]),
-                         1.f / static_cast<float>(prevVp[3]));
-        GL_SetState(GLS_BLEND_ALPHA | GLS_NO_ZTEST | GLS_NO_ZWRITE | GLS_CULL_NONE | GLS_ATTRIBS(0));
-        glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
-        glDrawArrays(GL_TRIANGLES, 0, 3);
-        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA); // (what GLS_BLEND_ALPHA expects)
-    }
-    else
-    {
-        GL_SetState(GLS_BLEND_ALPHA | GLS_NO_ZTEST | GLS_NO_ZWRITE | GLS_CULL_NONE | GLS_ATTRIBS(0));
-        glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
-        glDrawArrays(GL_TRIANGLES, 0, 3);
-        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA); // (what GLS_BLEND_ALPHA expects)
-    }
+    const auto& r  = baked.rows;
+    const auto  lo = clip ? baked.litLo : glm::vec3{0.f};
+    const auto  hi = clip ? baked.litHi : glm::vec3{1.f};
+    baked.march    = {.Color = {color.x, color.y, color.z, far},
+                      .March = {static_cast<float>(za::clamp(static_cast<int>(vr_amb_shafts_steps.value), 4, 64)),
+                                za::clamp(vr_amb_shafts_dither.value, 0.f, 2.f),
+                                view.direct ? 0.f : 1.f,
+                                0.f},
+                      .TexU  = {r[0].x, r[0].y, r[0].z, r[0].w},
+                      .TexV  = {r[1].x, r[1].y, r[1].z, r[1].w},
+                      .TexW  = {r[2].x, r[2].y, r[2].z, r[2].w},
+                      .Noise = {za::clamp(noise, 0.f, 1.f), za::max(0.f, drift), clock, 0.f},
+                      .LitLo = {lo.x, lo.y, lo.z, 0.f},
+                      .LitHi = {hi.x, hi.y, hi.z, 0.f}};
     return true;
 }
 
-} // namespace qvr::ambshafts::sunvol
-
-// gl_shaders.c: whether the sun volume's depth-fetch variant (SUNVOL_FETCH) can be made: an ES driver that reads the
-// depth in the tile (the Quest's Adreno). The desktop's eyes have the scene's distances.
-extern "C" int VR_SunVolumeFetchAble(void)
+extern "C" void VR_SunVolume_Between(r_view_t* v)
 {
-    return SDL_GL_ExtensionSupported("GL_ARM_shader_framebuffer_fetch_depth_stencil") ? 1 : 0;
+    // The side target belongs to the whole scene. Only march over this view's active pixels, starting at (0,0).
+    QVR_GPU_PROFILE("amb sun volume");
+    qvk_pass pass{};
+    pass.name           = "sun volume half";
+    pass.color[0].image = v->halfsun;
+    pass.color[0].load  = QVK_CLEAR; // empty rays discard
+    pass.views          = static_cast<uint8_t>(v->eyes);
+    pass.area           = {0, 0, (v->area.w + 1) / 2, (v->area.h + 1) / 2};
+    qvk_cmd* const cmd  = R_BeginPass(v->stream, &pass, 1, v);
+    if (!cmd)
+    {
+        return;
+    }
+    qvk_set_view(cmd, &v->set);
+    static constexpr qvk_state march{.program = QVK_SUN_VOLUME_CACHED, .cull = QVK_CULL_NONE};
+    gfx::fullscreen(cmd, march, baked.march);
+    R_EndPass(cmd);
 }
+
+void draw(qvk_cmd* cmd, const r_view_t& v)
+{
+    if (v.direct)
+    {
+        QVR_GPU_PROFILE("amb sun volume");
+        static constexpr qvk_state fetch{.program = QVK_SUN_VOLUME_FETCH, .blend = QVK_BLEND_PREMUL, .cull = QVK_CULL_NONE};
+        gfx::fullscreen(cmd, fetch, baked.march);
+        return;
+    }
+    // With dynamic resolution or a seat tile, filtering must stop at the last pixel we wrote.
+    const auto& a      = v.area;
+    const auto& target = *qvk_image_info(v.halfsun);
+    const float w = static_cast<float>((a.w + 1) / 2), h = static_cast<float>((a.h + 1) / 2);
+    const qvk_block_sun_volume_composite
+        block{.InvViewport = {static_cast<float>(a.x), static_cast<float>(a.y), w / a.w / target.width, h / a.h / target.height},
+              .Last     = {(w - 0.5f) / target.width, (h - 0.5f) / target.height},
+              .HalfSun_ = qvk_sample(v.halfsun, QVK_LINEAR)};
+    static constexpr qvk_state composite{.program = QVK_SUN_VOLUME_COMPOSITE, .blend = QVK_BLEND_PREMUL, .cull = QVK_CULL_NONE};
+    gfx::fullscreen(cmd, composite, block);
+}
+
+} // namespace qvr::ambshafts::sunvol

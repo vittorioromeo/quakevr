@@ -12,7 +12,7 @@ layout(location=2) in vec4 in_colorSeed;  // rgb: its colour, a: its kind (0 mos
 // (in_state. z: when the fire's front reaches it, cl.time: later than now while it waits for it. w: a hanging strand's:
 // where the flame touched it, 0 its root..1 its tip; a falling piece's: its tilt)
 layout(location=3) in vec4 in_state;      // x: the share of its length left (cut), y: burnt 0..1, z: when it catches, w: where / tilt
-layout(location=4) in vec4 in_styles;     // up to 4 light styles, each style * 256 + its share (0-255), as the grass's
+layout(location=4) in uvec4 in_styles;     // up to 4 light styles, each style * 256 + its share (0-255), as the grass's
 
 layout(location=0) out vec3 out_color;
 layout(location=1) out vec3 out_viewVec;
@@ -21,7 +21,7 @@ layout(location=3) out vec4 out_fire;   // burnall, as the grass's: x: its burn 
 layout(location=4) out vec3 out_front;  // the fire's two lines along it (0 root..1 tip): x the one going up, y the one going down; z: the far look's share (0 near)
 
 #define QVR_STYLED_LIGHT_NAME MossStyledLight
-#define QVR_STYLED_LIGHT_STYLES in_styles
+#define QVR_STYLED_LIGHT_STYLES vec4(in_styles)
 #define QVR_STYLED_LIGHT_TABLE MossLightStyles
 #define QVR_STYLED_LIGHT_LO 0.04
 #include "ambient/styled_light.glsl"

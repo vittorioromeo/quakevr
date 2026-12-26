@@ -37,6 +37,8 @@
 #include "gl_model.h"
 #include "gl_texmgr.h"
 #include "glquake.h"
+#include "qvk_programs.h"
+#include "r_passes.h"
 #include "host.h"
 #include "image.h"
 #include "render.h"
@@ -180,7 +182,7 @@ struct AtlasLayout
         x     = x + c.w + CELL_GAP;
         shelf = shelf > c.h ? shelf : c.h;
     }
-    l.height = (y + shelf + 15) / 16 * 16; // (not a power of two: GL 3 and GLES 3 mipmap any size)
+    l.height = (y + shelf + 15) / 16 * 16; // (non-power-of-two mipmaps)
     return l;
 }
 
@@ -321,7 +323,8 @@ struct State
     za::Vector<glm::vec4> bounds; // immutable centres and radii, streaming through just 16 bytes per web
     za::U64               hash{0};
     Stats                 stats;
-    GLuint                atlas{0};
+    qvk_image             atlas{};
+    bool                  active{false};
     float                 atlasTexels{0.f}; // vr_amb_webs_texels it was drawn at (another: drawn again)
     int                   frame{-1};
     za::Vector<Vertex>    verts;               // this view's
@@ -1097,29 +1100,23 @@ void atlasDump_f()
 void ensureAtlas()
 {
     const float t = texels();
-    if (st.atlas != 0 && st.atlasTexels == t)
+    if (st.atlas.id != 0 && st.atlasTexels == t)
     {
         return;
     }
-    if (st.atlas != 0)
-    {
-        GL_DeleteNativeTexture(st.atlas);
-        st.atlas = 0;
-    }
+    qvk_image_destroy(&st.atlas);
     Painter pt;
     paintAtlas(pt, t);
     st.atlasTexels = t;
-    glGenTextures(1, &st.atlas);
-    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, st.atlas);
-    glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, ATLAS_W, ATLAS_H, 0, GL_RGBA, GL_UNSIGNED_BYTE, pt.px.data());
-    glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
-    GL_GenerateMipmapFunc(GL_TEXTURE_2D);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST); // (pixel threads, Quake's look)
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-    GL_ObjectLabelFunc(GL_TEXTURE, st.atlas, -1, "ambient webs atlas"); // (vr_vram_report)
+    const qvk_image_desc desc{.name   = "ambient webs atlas",
+                              .format = QVK_RGBA8,
+                              .kind   = QVK_2D,
+                              .width  = ATLAS_W,
+                              .height = ATLAS_H,
+                              .levels = -1};
+    st.atlas = qvk_image_create(&desc);
+    qvk_image_write(st.atlas, 0, 0, {0, 0, ATLAS_W, ATLAS_H}, pt.px.data(), 0);
+    qvk_mips(qvk_stream_cmd(QVK_BEFORE), st.atlas, -1);
 }
 
 // ---- tearing and burning ------------------------------------------------------------------------------------------
@@ -1289,7 +1286,7 @@ void burn(Web& w, const glm::vec3& from)
     ++st.stats.burnt;
 }
 
-// burnall: a web burns as the grass does (vr_burnfx.hpp: one fire's speed and time; gl_shaders.h ambwebs: its look).
+// burnall: a web burns as the grass does (vr_burnfx.hpp: one fire's speed and time; shaders/ambient/webs.frag: its look).
 // The seconds the fire's front takes along the web to a point `d` units from where the flame touched it, and the
 // seconds a thread is alight once the front is there (thin and dry: WEB_TIME of a blade's, its front at WEB_SPEED of the grass's).
 [[nodiscard]] float webFrontTime(const float d)
@@ -2240,7 +2237,7 @@ void release()
     return static_cast<za::U32>(
                (st.webs.capacity() + st.kept.capacity()) * sizeof(Web) + st.verts.capacity() * sizeof(Vertex) +
                st.bounds.capacity() * sizeof(glm::vec4) + sizeof(st.pieces)) +
-           (st.atlas != 0 ? static_cast<za::U32>(ATLAS_W * ATLAS_H * 4 * 4 / 3) : 0u);
+           (st.atlas.id != 0 ? static_cast<za::U32>(ATLAS_W * ATLAS_H * 4 * 4 / 3) : 0u);
 }
 
 // ---- commands -----------------------------------------------------------------------------------------------------
@@ -3152,7 +3149,7 @@ void testFrame()
             {
                 return;
             }
-            check(st.webs.empty() && st.verts.empty() && st.atlas == 0, "Cobwebs Off: nothing kept, nothing drawn");
+            check(st.webs.empty() && st.verts.empty() && !st.atlas.id, "Cobwebs Off: nothing kept, nothing drawn");
             testFinish();
             return;
         default:
@@ -3186,11 +3183,7 @@ void prepare()
 void shutdown()
 {
     release();
-    if (st.atlas != 0)
-    {
-        GL_DeleteNativeTexture(st.atlas);
-        st.atlas = 0;
-    }
+    qvk_image_destroy(&st.atlas);
 }
 
 int shotLine(const glm::vec3& from, const glm::vec3& to)
@@ -3324,34 +3317,32 @@ bool handPositions(glm::vec3 out[2])
 
 void drawVertices(const Vertex* v, const int count)
 {
-    if (count <= 0 || !glprogs.ambwebs)
+    if (count <= 0)
     {
         return;
     }
-    ensureAtlas();
-    GLuint  buf = 0;
-    GLbyte* ofs = nullptr;
-    GL_Upload(GL_ARRAY_BUFFER, v, static_cast<size_t>(count) * sizeof(Vertex), &buf, &ofs);
-    GL_UseProgram(glprogs.ambwebs);
-    GL_SetState(GLS_BLEND_ALPHA | GLS_NO_ZWRITE | GLS_CULL_NONE | GLS_ATTRIBS(4));
-    // (burnall: a burning web's fire: its glow, a thread's time alight, the flicker's clock)
-    GL_Uniform4fFunc(0, burnfx::fireGlow(), webFireTime(), static_cast<float>(cl.time), 0.f);
-    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, st.atlas);
-    GL_BindBuffer(GL_ARRAY_BUFFER, buf);
-    GL_VertexAttribPointerFunc(0, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), ofs + offsetof(Vertex, pos));
-    GL_VertexAttribPointerFunc(1, 2, GL_FLOAT, GL_FALSE, sizeof(Vertex), ofs + offsetof(Vertex, uv));
-    GL_VertexAttribPointerFunc(2, 4, GL_UNSIGNED_BYTE, GL_TRUE, sizeof(Vertex), ofs + offsetof(Vertex, rgba));
-    GL_VertexAttribPointerFunc(3, 1, GL_FLOAT, GL_FALSE, sizeof(Vertex), ofs + offsetof(Vertex, fire));
-    glDrawArrays(GL_TRIANGLES, 0, count);
+    ensureAtlas(); // a swarm can be the first to need the atlas, even with webs off
+    static_assert(sizeof(Vertex) == 28 && offsetof(Vertex, fire) == 24);
+    static constexpr qvk_state
+        web{.program = QVK_AMBWEBS, .vertex = QVK_V_WEB, .blend = QVK_BLEND_ALPHA, .cull = QVK_CULL_NONE, .z = QVK_Z_TEST};
+    const qvk_block_ambwebs block{.WebFire = {burnfx::fireGlow(), webFireTime(), static_cast<float>(cl.time), 0.f},
+                                  .Tex_    = qvk_sample(st.atlas, QVK_LINEAR | QVK_MIP_LINEAR | QVK_MAG_NEAREST)};
+    const qvk_draw_desc     draw{.state     = &web,
+                                 .block     = &block,
+                                 .blocksize = sizeof(block),
+                                 .vertices  = {qvk_upload(v, static_cast<uint32_t>(count * sizeof(Vertex)))},
+                                 .count     = static_cast<uint32_t>(count)};
+    qvk_draw(R_OpenPass(nullptr), &draw);
 }
 
-void drawTranslucent()
+extern "C" bool VR_Webs_Gather(r_view_t*)
 {
-    // Single-pass stereo: drawn in each eye's own view after the multiview pass (as the grass)
-    if (!cl.worldmodel || VR_StereoSinglePhase() == 1)
+    st.active = cl.worldmodel != nullptr;
+    if (!st.active)
     {
-        return;
+        return false;
     }
+    QVR_PROFILE("cobwebs frame");
     if (level() == 0)
     {
         if (st.builtModel || !st.webs.empty())
@@ -3370,15 +3361,27 @@ void drawTranslucent()
                                                              st.alightVerts};
         if (!st.verts.empty())
         {
-            QVR_GPU_PROFILE("vr cobwebs");
-            drawVertices(st.verts.data(), static_cast<int>(st.verts.size()));
+            ensureAtlas();
         }
     }
-    ambflies::draw(); // (the flies: the same program and atlas)
-    if (level() == 0 && ambflies::idle() && st.atlas != 0)
+    return !st.verts.empty() || !ambflies::idle();
+}
+
+void drawTranslucent()
+{
+    if (!st.active)
     {
-        GL_DeleteNativeTexture(st.atlas);
-        st.atlas = 0;
+        return;
+    }
+    if (level() != 0 && !st.verts.empty())
+    {
+        QVR_GPU_PROFILE("vr cobwebs");
+        drawVertices(st.verts.data(), static_cast<int>(st.verts.size()));
+    }
+    ambflies::draw(); // (the flies: the same program and atlas)
+    if (level() == 0 && ambflies::idle() && st.atlas.id != 0)
+    {
+        qvk_image_destroy(&st.atlas);
     }
 }
 

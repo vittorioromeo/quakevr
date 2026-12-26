@@ -9,7 +9,7 @@
 //   first, a per-frame ms budget) and freed past it: clumps along each lip (vr_moss_spacing, kept by chance), most near
 //   it (vr_moss_edge), a few across the face (vr_moss_inner); each strand's length checked against what is under it.
 //   Deterministic: seeded by the map's name, the face's plane and texture, the chunk; the same on every client.
-// - Drawn: one instanced draw a chunk (glprogs.moss), a ribbon a strand facing the eye, lit by the face's baked light
+// - Drawn: one instanced draw a chunk (QVK_MOSS), a ribbon a strand facing the eye, lit by the face's baked light
 //   and its light styles and by the dynamic lights (a spot's cone); distance and frustum culled; Quake's chunky texels.
 // - Alive: swaying with the grass's wind; pushed aside by you, monsters, props, ragdoll limbs, your hands and what they
 //   hold (upright capsules in the uniform block, the nearest MOSS_MAX_PUSHERS round the moss in reach); cut by a blade

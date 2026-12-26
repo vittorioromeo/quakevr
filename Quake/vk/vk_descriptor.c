@@ -206,8 +206,9 @@ void qvk_set_view (qvk_cmd *c, const qvk_view *v)
 		VkDeviceSize		  ofs;
 		blocks[i] = vk_buffer (r, &ofs);
 		c->viewsets[i] = (uint32_t) ofs;
-		// What the shaders see begins at the offset: as much as the longest program's block, inside the buffer.
-		ranges[i] = slot && slot->size > ofs ? q_min (most, slot->size - (uint32_t) ofs) : 16;
+		// The range begins at the dynamic offset. In particular OWN is shared by AO and smaller blocks
+		// (e.g. moss): advertising the largest would overlap later uploads, including writable storage.
+		ranges[i] = slot && slot->size > ofs ? q_min (q_min (most, r.size), slot->size - (uint32_t) ofs) : 16;
 		key[n++] = r.buf.id;
 		key[n++] = ranges[i];
 	}

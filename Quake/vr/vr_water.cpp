@@ -3988,12 +3988,6 @@ void prepare()
     VR_TimeAdd("liquids: the wave mesh", Sys_DoubleTime() - t1);
 }
 
-qvk_tex opaqueSceneDistances()
-{
-    const r_view_t* v = nullptr;
-    return R_OpenPass(&v) && v ? v->set.image[QVK_VI_DISTANCES] : 0;
-}
-
 } // namespace qvr::water
 
 using namespace qvr;

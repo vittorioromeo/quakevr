@@ -988,7 +988,6 @@ extern "C"
     void VR_PostTone(void*                  block,
                      const struct r_view_s* v); // VR_PostDraw: its block's (qvk_block_postprocess) tone curve, grade,
                                                 // dither, bullet time's look and glow (vr_tonemap.cpp)
-    int VR_SunVolumeFetchAble(void); // gl_shaders.c: the sun volume's depth-fetch variant can be made (vr_amb_sunvol.cpp)
     int VR_EntityModelStale(const struct entity_s* e); // R_SortEntities: nonzero: its model slot empty, not drawn (questcrash)
 
     // Split alias models at an active teleporter, using the same animation pose in both rooms.

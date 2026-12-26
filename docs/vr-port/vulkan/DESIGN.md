@@ -68,7 +68,7 @@ enum { QVK_DRAWN = 1, QVK_STORED = 2 /* imageStore */, QVK_TILE = 4 /* lives in 
 typedef uint16_t qvk_sampler;                                  // a sum of these; clamped to the edge without REPEAT or BORDER0. One sampler of each sum in use (64 places)
 enum { QVK_NEAREST = 0, QVK_LINEAR = 1, QVK_MIP_NEAREST = 2, QVK_MIP_LINEAR = 4 /* neither: level 0 alone */, QVK_REPEAT = 8, QVK_BORDER0 = 16, QVK_SHADOW = 32 /* compares, GREATER_OR_EQUAL */,
     QVK_ANISO8 = 64, QVK_ANISO16 = 128, QVK_BY_MODE = 256 /* gl_texturemode's filters; without QVK_MIP_*: its magnification alone */, QVK_TUNED = 512 /* the settings' anisotropy, LOD bias */,
-    QVK_CANVAS_BIAS = 1024 };
+    QVK_CANVAS_BIAS = 1024, QVK_MAG_NEAREST = 2048 /* pixel art with filtered mipmaps when seen from afar */ };
 typedef struct {
     const char *name;                                          // the label, in memory reports and errors
     qvk_format format; qvk_kind kind; int width, height, depth, layers, levels, samples; uint32_t use; // 0 in a count: 1; levels -1: all of them
@@ -661,7 +661,7 @@ Without eyes (menus before a map, console, loading) the canvas goes to the runti
 - **One pipeline layout** for all programs: binding set 0 and 1 once a pass step is enough.
 - A block is std430 without 16-bit types; `pack.py` writes its C twin (`qvk_block_<program>`) with offsets asserted. Arrays of over 128 bytes (wound splats, particles 944, env map 1120 bytes) go through the ring by the same call.
 - **Storage numbers 0-15 stay as today's**, but lights, shadow faces, decals and their grids, permanent decals, holes and reach are the view's (`QVR_VIEW_BUFFER`): nobody borrows slot 0 and puts it back.
-- Block 2 (AO, grass, moss, carved text) is `QVK_VB_OWN`: each of the four calls `qvk_set_view` with a copy of the view whose block 2 is its own, then again with the view's.
+- Block 2 (AO, grass, moss, carved text) is `QVK_VB_OWN`: each of the four calls `qvk_set_view` with a copy of the view whose block 2 is its own, then again with the view's. The descriptor range must fit the upload at its dynamic offset. Padding a small block to the size of AO can overlap writable storage later in the same frame buffer.
 - **A draw or dispatch names every storage buffer of its program**, an empty one as `{slot, {0}}`: one that is missing is an error of the checker (developer builds), since a forgotten buffer is the port's likeliest mistake; the core gives it zeros all the same.
 - Empty storage is a real 256-byte buffer of zeros, empty images are real 1x1 images of each kind and number type (float, int, uint: a float view read as `utexture2D` is undefined); `pack.py` lists each field's. No null descriptors: they read 0 in alpha too, where GL's empty unit gives 1 [m].
 - The alias shader takes texture indices from the instance and surface records, not from the block. So models of one mesh and different skins **can** become one draw (a batch cost ~13 us of CPU on the Quest [m]); today a shaded batch ends where the skin changes (r_alias.c:1196). D3 does it once its pictures match, and measures it alone; on the Quest an index out of a record cost x1.02 to x1.91 in the probe, so there G0's frames decide. Indices that differ
