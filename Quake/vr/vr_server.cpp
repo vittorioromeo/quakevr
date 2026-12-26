@@ -614,6 +614,8 @@ struct ScopedRoom
 
     // the entities the client being sent to has in sight: seen[e] == stamp (one stamp a client's datagram)
     za::Vector<int> seen;
+    za::Vector<int> visible; // ascending PVS walk, only for ragdoll snapshots
+    bool collectVisible{};
     int             stamp;
     int             dropped; // messages with no room this frame (vr_debug_net)
 };
@@ -1279,6 +1281,9 @@ extern "C" void VR_NoteEntitiesBegin()
 {
     ScopedRoom& r = datagrams.get().scopedRoom;
     r.stamp++;
+    r.visible.clear();
+    if (r.collectVisible && r.visible.capacity() < static_cast<za::SizeT>(qcvm->max_edicts))
+        r.visible.reserve(static_cast<za::SizeT>(qcvm->max_edicts));
     if (static_cast<int>(r.seen.size()) < qcvm->max_edicts)
     {
         r.seen.resize(static_cast<za::SizeT>(qcvm->max_edicts), 0);
@@ -1291,6 +1296,8 @@ extern "C" void VR_NoteEntityInSight(int ent)
     ScopedRoom& r = datagrams.get().scopedRoom;
     if (ent >= 0 && ent < static_cast<int>(r.seen.size()))
     {
+        if (r.collectVisible && ent > 0 && r.seen[static_cast<za::SizeT>(ent)] != r.stamp)
+            r.visible.pushBack(ent);
         r.seen[static_cast<za::SizeT>(ent)] = r.stamp;
     }
 }
@@ -1344,7 +1351,9 @@ extern "C" void VR_WriteScoped(sizebuf_t* msg, int local, int snap)
 // A remote client's snapshot (vr_netsnap.cpp; MP_PLAN.md, B7b).
 extern "C" int VR_SnapBegin(client_t* client)
 {
-    return qvr::netsnap::serverBegin(client) ? 1 : 0;
+    const bool snap = qvr::netsnap::serverBegin(client);
+    datagrams.get().scopedRoom.collectVisible = snap && qvr::vr_net_ragdolls.value != 0.f;
+    return snap ? 1 : 0;
 }
 
 extern "C" void VR_SnapTake(sizebuf_t* msg, int at, int key)
@@ -1402,16 +1411,8 @@ extern "C" void VR_SnapEnd(sizebuf_t* msg)
         }
     }
     // (ragsync) The ragdolls in its sight: a record each, their parts as the server last stepped them (vr_netragdoll.cpp).
-    if (qvr::vr_net_ragdolls.value != 0.f)
-    {
-        for (int e = 1; e < qcvm->num_edicts; e++)
-        {
-            if (scopedInSight(r, e))
-            {
-                qvr::netrag::serverRecord(e);
-            }
-        }
-    }
+    for (int e : r.visible)
+        qvr::netrag::serverRecord(e);
     qvr::netsnap::serverEnd(msg);
 }
 
