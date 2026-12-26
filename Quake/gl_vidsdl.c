@@ -454,7 +454,8 @@ static void VID_StartCore (void)
 
 static void VID_TellCore (void) // the window's size or vsync changed
 {
-	const qvk_window_mode mode = {.width = vid.width, .height = vid.height, .vsync = VID_PresentInterval ()};
+	const qboolean none = VR_NoWindow (); // (nobody sees its image, and all of it would be backed: a token of one, as GL_CreateFrameBuffers')
+	const qvk_window_mode mode = {.width = none ? 16 : vid.width, .height = none ? 16 : vid.height, .vsync = VID_PresentInterval ()};
 	if (vid_corestarted)
 		qvk_window_set (&mode);
 }
@@ -881,6 +882,7 @@ GL_BeginRendering -- sets values of glx, gly, glwidth, glheight
 */
 void GL_BeginRendering (int *x, int *y, int *width, int *height)
 {
+	VID_TellCore (); // QVR: (VR may have started or stopped: VR_NoWindow)
 	if (vid.resized)
 	{
 		vid.resized = false;

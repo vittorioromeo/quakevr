@@ -17,6 +17,15 @@ vr/vr_eyecheck.h
 vr/vr_eyecheck.hpp
 vr/vr_shaderload.cpp
 
+# C1: the passes
+gl_rmain.c
+gl_rmisc.c
+host.c
+r_passes.c
+r_passes_test.c
+view.c
+vr/iw/gl_rmain_sceneviewport.c
+
 # C4: gfx::
 vr/vr_engine_render.hpp
 vr/vr_gfx.hpp

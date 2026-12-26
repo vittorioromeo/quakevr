@@ -59,7 +59,7 @@ void VID_ReadLastFrame (int x, int y, int w, int h, void *rgb)
 
 	if (!rgba)
 		Sys_Error ("VID_ReadLastFrame: out of memory");
-	if (!qvk_read (qvk_window_image (), 0, 0, (qvk_rect) {x, y, w, h}, QVK_RGBA8, rgba))
+	if (VR_NoWindow () || !qvk_read (qvk_window_image (), 0, 0, (qvk_rect) {x, y, w, h}, QVK_RGBA8, rgba))
 		memset (rgba, 0, (size_t) count * 4);
 	for (i = 0; i < count; i++)
 	{

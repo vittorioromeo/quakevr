@@ -365,7 +365,9 @@ typedef struct r_view_s {
     qvk_image    output; bool direct;                          // direct: the scene goes straight to the output: `scene` is its own image, or a tile image of ours with the same layers that the finish reads in a later step (QVK_TILE | QVK_TILE_READ). Tone curve and dither in the scene's shaders in the first form, in the finish in the second
     qvk_image    rate, clusters;                               // clusters: this view's own light grid (3D RG32UI, 64 deep for two eyes: z + QVR_VIEW * LIGHT_TILES_Z)
     qvk_view     set;                                          // descriptor set 0, filled by the gathers, final when the first pass opens
-    bool         oit, wants_distances, wants_opaque, wants_late_distances /* soft sprites wrote depth */; // filled by the gathers: which of the optional passes exist. A direct view's wants_* stay false
+    bool         oit /* V4: something translucent is in sight and R_GetEffectiveAlphaMode says OIT; else R_HOOKS_OIT draws blended, in V5 */, wants_distances, wants_opaque, wants_late_distances /* soft sprites wrote depth */; // filled by the gathers: which of the optional passes exist. A direct view's stay false
+    bool         wants_foam /* opaque liquids read the distances: V1a. wants_distances is for whoever reads them later */, wants_halfparticles /* V3's second pass; then the sun volume and VR_SceneTranslucent draw in a pass of V5's that reads its depth */, wants_under /* V5u */, wants_solid_ghost /* R_AliasTranslucent draws depth: V4's is writable */;
+    bool         finish;                                       // direct alone, by whoever sets the view up: the chain ends in step 3 (VR_Finish_Draw)
     float        viewproj[2][16], origin[2][3];                // one or two eyes, as QVK_VB_EYES has them
     float        frustum[4][4];                                // normal (inwards), distance: all culling, CPU and GPU; it holds both eyes. The PVS is both eyes', a back-face test asks both origins
     float        middle[3], axes[3][3];                        // the point between the eyes (of one: its origin); forward, right, up of the first eye. For sorting and for what is built to face the viewer
@@ -399,17 +401,35 @@ R_HOOKS_GATHER (H)
 R_HOOKS_OPAQUE (H) R_HOOKS_SKY (H) R_HOOKS_LIQUID (H) R_HOOKS_OIT (H) R_HOOKS_EFFECTS (H) R_HOOKS_FINISH (H)
 #undef H
 #define H(name) void name##_Between (r_view_t *v);
-R_HOOKS_POST (H) H (VR_WaterDistances) H (VR_WaterOpaqueCopy) H (VR_SunVolume) H (VR_ParticlesHalf) H (VR_Haze) H (VR_BulletTrails)
+R_HOOKS_POST (H) H (VR_WaterDistances) H (VR_WaterOpaqueCopy) H (VR_SunVolume) H (VR_ParticlesHalf) H (VR_ParticlesUnder) H (VR_Haze) H (VR_BulletTrails)
 #undef H
 int  VR_PortalViews (const r_view_t *of, r_view_t *out, int max); // the views through the gates that `of` sees (of two eyes: for each eye one, of eyes 1): r_passes.c sets up a round's views, deepest first, before any hook
 bool R_ViewFrustum (r_view_t *v);                              // fills frustum, middle, axes from its eyes. false: no frustum holds both, draw an eye a pass
 void R_DrawView (r_view_t *v);                                 // the whole chain of one view, targets chosen; its output is v->composite, or v->output if direct
+void VR_Finish_Draw (qvk_cmd *c, const r_view_t *v);           // the direct path's step 3: grade, bullet time's look and vignette in one draw that reads the pixel's colour in the tile, the first of its step
 void VR_PostDraw (qvk_cmd *c, const r_view_t *v);              // V8: tone curve, grade, bloom, palette, dither, gamma in one draw
 void VR_UiDraw (qvk_cmd *c, const r_view_t *v);                // over it: HUD, menus, text canvases
+// What draws views (the window, the eyes, gates, cameras) owns their targets and gives them to r_passes.c; all side targets are r_passes.c's own.
+typedef struct { qvk_image scene, zbuffer, resolved, depth1x, motion; } r_targets_t;     // zeroed: none yet
+enum { R_TARGET_MOTION = 1 /* TAA, DLSS */, R_TARGET_TILE = 2 /* direct, with v->finish: the scene is a tile image of ours, step 3 alone writes the output */ };
+void R_ViewTargets (r_view_t *v, r_targets_t *t, int width, int height, qvk_format color, uint32_t flags); // fills scene to motion, by eyes, samples, direct and output, which are set. width, height: the images' size, of which v->area is drawn
+void R_FreeTargets (r_targets_t *t);                            // by their owner when the view goes, and when its feature does: Vulkan backs all of it
+void R_TrimTargets (void);                                     // host.c, once a frame: frees the side targets, the window's and the cameras' of gl_rmain.c that no view used for 300 frames
+void R_DrawRound (r_view_t *views, int count);                 // one round's views and those through their gates: R_HOOKS_FRAME, then R_SetupView and R_DrawView for each
+void R_SetupView (r_view_t *v);                                // gl_rmain.c: what is still kept in globals of the view that is drawn next (r_origin, r_viewleaf, r_framedata ...)
+void R_ViewUploads (r_view_t *v, bool gathered);               // gl_rmain.c: its blocks and lights into v->set: the ranges before the gathers, the contents after them
+void R_DrawPost (r_view_t *v, qvk_stream s, const qvk_rect *area /* of the output; NULL: all */); // V8: v->composite into v->output, layers from v->layer on. In QVK_EYES flipped, with the UI
+void R_EyesBlock (r_view_t *v, qvk_image target);              // QVK_VB_EYES of v->set, for passes into an image of that size
+qvk_image R_WindowTarget (void);                               // gl_rmain.c: where the window's 3D view ends and all 2D goes: "composite colors" when GL_PostProcess is still to come, else the window's image. One layer
+qvk_rect R_WindowRect (void);                                  // the view of r_refdef in it (a seat's tile)
+void R_PassesInit (void);                                      // r_passlist, -vkallpasses
+qvk_format R_DepthFormat (void);                               // D32F_S8, on a tiler D24_S8
+extern float r_clearvalue[4];                                  // the scene's clear colour (r_clearcolor)
 // r_openpass.c. Who opens a pass opens it here: gfx::, the 2D batch and other helpers draw into the pass begun last. They nest when their streams differ.
 qvk_cmd *R_BeginPass (qvk_stream s, const qvk_pass *chain, int count, const r_view_t *v);
 void     R_EndPass (qvk_cmd *c);
 qvk_cmd *R_OpenPass (const r_view_t **v);                      // NULL: none is open
+void     R_PassSeen (qvk_stream s, const qvk_pass *chain, int count); // r_passes.c: R_BeginPass tells it every pass, for r_passlist
 void     R_AbortPasses (void);                                 // Host_Error and Host_EndGame, which jump over the R_EndPass: all that are open end
 #ifdef __cplusplus
 }
@@ -583,7 +603,7 @@ BEFORE, VIEWS: spectator camera when due; WINDOW: mirror, next frame's 2D canvas
 | V7 bloom | 6 passes, R11F | composite | 1 each | `vr_bloom` |
 | V8 post and UI | output, all written: flipped into a runtime's image, unflipped into our window image | composite, bloom, grade, palette, canvases | tone curve and grade 1, UI 1-2 | not on the direct path |
 
-Notes on the table. The solid ghost hand (`vr_ghost_hands`, off by default) writes depth among the translucent draws: with it V4's depth is writable and its readers take a copy.
+Notes on the table. The solid ghost hand (`vr_ghost_hands`, off by default) writes depth among the translucent draws: with it (`wants_solid_ghost`, by `R_Alias_Gather`) V4's depth is writable. No copy is needed: what V4 draws reads V2's distances and the opaque copy, never the depth itself.
 `sample_shading` is set in V1, V4 and V5 of a multisampled view (`vid_fsaamode`, 0 by default), `rate` in the same three; the half-size particles' blending in keeps the rate, the reverse-order ones' and their marks have `QVK_FULL_RATE`, as today [r].
 More than 4096 draws or 1024 instances of brush models make further dispatches in BEFORE, planned from the gathered list, never in the pass. `r_showtris` and its kin are drawn at V5's end.
 Split screen: each seat is one round (its shadow atlas, cubes, views, post) into its tile, then `qvk_submit(QVK_WINDOW)`: nothing of a seat may stay behind in a later stream; the shared targets are reused by the next seat.
@@ -718,7 +738,7 @@ One viewport; 16 only in programs that write `gl_ViewportIndex`. Dynamic: cull, 
 | Subject | Rule |
 |---|---|
 | Blocks | 64 MB, best fit; images and buffers in separate blocks; over 16 MB an allocation of its own; none over 1 GB. Kinds: GPU, upload (device local where there is such memory), readback (cached), tile (lazily allocated) |
-| Targets | made at first use, freed when their feature goes off, sized to dynamic resolution's ceiling. **GL backed little of what was never drawn; Vulkan commits it all**, and ad_tears stands at 3.6-3.7 GB on the Quest where Android has closed the game at 3.85-3.99 [m]. Depth, multisampled colour and OIT targets that never leave a pass are tile memory. `qvk_memory_report` names every image |
+| Targets | made at first use, freed when no view used them for 300 frames (`R_TrimTargets`; at once they would come and go with every flash of damage), sized to dynamic resolution's ceiling. **GL backed little of what was never drawn; Vulkan commits it all**, and ad_tears stands at 3.6-3.7 GB on the Quest where Android has closed the game at 3.85-3.99 [m]. Depth, multisampled colour and OIT targets that never leave a pass are tile memory. `qvk_memory_report` names every image |
 | First contents | undefined. Developer builds fill new images with a loud colour, buffers with 0xCD: what shows it is a bug of ours, GL gave zeros |
 | Upload ring | a chain of 8 MB chunks a frame, mapped. Full: another chunk; nothing already handed out moves. Alignment is 256 for all |
 | Image writes | staged in the ring, copied in the uploads stream; flushed by itself beyond 64 MB, so a map's load doesn't hold all textures twice. RGB8 is expanded, alpha 255 |
@@ -899,6 +919,7 @@ the Quest once D1, D3 and G0 are in; masked against the masked GL reference (sam
 | **B3** | Core: checker, copies, later reads, queries, labels, recorder | vk/{vk_check.c, vk_copy.c, vk_query.c, vk_record.c}, the command `vr_dump` for Vulkan, Misc/quakevr/vulkan/replay | A1 B1 | -vkselftest copies, every level and layer; a 33 MB read mapped, read by a job and freed; each of the checker's rules fires on its fault; `vr_dump` of a written image and buffer gives their bytes; a recorded frame replayed gives the same picture | 1500 |
 | **B4** | Shader texts into files | `gl_shaders.h`; `vr/vr_{glsl.h, glsl_alias.h, glsl_lighting.h, glsl_surface.h, glsl_wet.h, glsl_world.h}`; Quake/shaders/**, Misc/quakevr/vulkan/{shader_move.py, shader_dump.py}; the texts inside 35 other files, before their owners start (an empty string stays under the old name) | A4; A1 for the empty strings | SPIR-V of the string = SPIR-V of the file, both through glsl_to_vk.py, for all distinct stages, names stripped; three planted faults are found; with the strings empty the game runs on the null GL | 1300 |
 | **B5** | Shader texts into the prelude's forms | Quake/shaders/** once B4's strings are empty, till each owner starts; Misc/quakevr/vulkan/{shader_port.py, shader_same.py, shader_merge.py} | B4 | shader_same.py, section 5's three proofs, over all distinct stages: every interface name mapped once, bodies equal or listed, the listed ones run both ways on lavapipe with equal output; planted faults are found; spirv-val clean; shader_merge.py takes the last ten shader commits of `next` over; no block but the prelude's has a ViewProj or an EyePos any more (nor FrameViewProj, FrameEyePos), pack.py refuses it; no varying above location 26 in the Quest's pack, those above 14 listed; `run_pipelines.py --on quest --set quest_pack --validate-all`, after `pipelines_pack.py --packs quest=<out>,pc=<out>`, says 0 errors of the layer on the headset | 1300 |
+| **B6** | Core: the CPU cost of its small calls | Misc/quakevr/vulkan/core_speed.py and vk/vk_selftest_speed.c; changes in vk/{vk_image.c, vk_buffer.c, vk_frame.c, vk_memory.c, vk_draw.c, vk_descriptor.c, vk_pass.c} now that their owners are done | B1 B2 B3 C4 | In pairs with the reference in turns, on the fast cores, the CPU time of all the process's threads named beside the calling thread's: 1000 small `gfx::draw`, D0's lightmap and upload steps (`world_buffers.py cpu`), C3's texture part of e1m1's load: none above the reference's; `core_speed.py` times each kind of call alone (small and large image writes, buffer writes, draws with the same state, another program, a new block) and fails when one has grown by a fifth; every self-test still passes | 500 |
 | **M1** | Merging `next`; keeper of qvk.h | Misc/quakevr/vulkan/merge_next.py; decides on every change to qvk.h, vk_native.h, r_passes.h | A1 A2 B4 | After every merge: the tree builds, the golden groups of ported files are green, one of them with a PC pack of own textures under the layer, the reference stands at the merged commit | 300 |
 | **C1** | Skeleton: views (`R_ViewFrustum`: the arithmetic of vr_stereo_single.cpp's unionFrustum), passes, order, frame buffers | `gl_rmain.c, view.c, gl_rmisc.c, host.c`; `iw/gl_rmain_sceneviewport.c`; r_passes.c | A2 A5 B2 B3 B5 | The 11 flat scenes and `-vkallpasses` (developer builds: sets every `wants_*`, one, two and four samples, one and two eyes in one view): 0 validation errors, the printed pass list = the table of section 3, a direct view one pass whatever is wanted; the frustum of two eyes holds each eye's corners; a test triangle in every pass lands where it should, read by `vr_dump` | 1500 |
 | **C2** | Window, present, loading panel, screen updates | `gl_vidsdl.c, gl_screen.c`; `iw/gl_{vidsdl_fbshadow.c, vidsdl_loading.c, screen_drawsbar.c, screen_nethud.c, screen_relight.c, screen_seattiles.c}`; `vr/vr_{shaderload.cpp, eyecheck.cpp, eyecheck.hpp, eyecheck.h}`; vk/vk_window.c | A2 A5 B2 B3 B5 | A picture of numbered corners in the window image, presented and saved by `screenshot`, has GL's rows; the loading panel in it, and in a wrapped image with the runtime's rows; resize, minimise, mode and vsync changes without a validation error; 20 loads one after another; Android surface lost and back | 1700 |
@@ -943,7 +964,7 @@ Every file that names GL (201 of 4382 files; checked by script) has exactly one 
 of its `.cpp` (where that is nobody's: the row that names it). Before the owners start, A5 and B4 have been in their files. G2 takes over the Quest's rows of `vr_gfxpresets.cpp` and the direct path in `r_passes.c`. `CMakeLists.txt`, the presets and `vr.cmake` stay A1's, then M1's; G0 and G5 change their platform's files alone. G6 comes after G2 and takes over level 2's places in these files.
 The shared ones are `ported.txt`, `not_drawn.txt`, `r_hooks_stub.c`, `engine_modules.txt`, `modules.txt`, `vk_functions.inc`, `programs.txt`, `pipelines.txt`, `qvk_vertex.inc`: one line each, merged by hand.
 
-**Side by side.** Wave 1: A1 to A4, A5 when A1 is in. Wave 2: B1 and B4, then B2, B3 and B5 (C1 and C4 need B3's copies, not its recorder). Wave 3: C1, C2, C3, C4, which don't need each other: passes are opened through A1's `r_openpass.c`. Wave 4: D0 and E2 first, on which most others stand, and C5, C6. Wave 5, up to ten at once:
+**Side by side.** Wave 1: A1 to A4, A5 when A1 is in. Wave 2: B1 and B4, then B2, B3 and B5 (C1 and C4 need B3's copies, not its recorder). B6 beside wave 4: what it finds may add a call to qvk.h that the later pieces use. Wave 3: C1, C2, C3, C4, which don't need each other: passes are opened through A1's `r_openpass.c`. Wave 4: D0 and E2 first, on which most others stand, and C5, C6. Wave 5, up to ten at once:
 D3, D4, E1, E4, E5, E10, F7, G5 need only the skeleton; D1 and D2 follow D0; the rest follow D1, D3 or E2. Two chains are the longest, about equal in lines: A1, B1, B2, wave 3, then either E2, G1 or D0, D1 and one of E6, F2, then G2, H2, H3; beside them A4, B4, B5 lead to wave 3. B2, wave 3, D0 and E2 decide the date, so nothing
 else is asked of their agents.
 
