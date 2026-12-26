@@ -1112,11 +1112,6 @@ void waterFrameData(float out[4], float out2[4], bool eyeInLiquid)
     out2[3] = static_cast<float>(wet::levels - 1);
 }
 
-unsigned waterCubeTexture()
-{
-    const WaterCubes::Cube* f = waterCube();
-    return f ? f->tex : 0u;
-}
 
 } // namespace qvr::envmap
 
@@ -1248,8 +1243,8 @@ extern "C" qvk_tex VR_EnvCubeTexture(void)
     return qvr::envmap::ready() ? qvr::envmap::texture() : 0u;
 }
 
-// The water's cube map for the liquid shaders (unit 16, LiquidCube; 0: none this frame).
+// E7 must supply a sampled Vulkan cube here. A null-GL name can alias an unrelated qvk_tex.
 extern "C" qvk_tex VR_WaterCubeTexture(void)
 {
-    return qvr::envmap::waterCubeTexture();
+    return 0;
 }

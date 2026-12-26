@@ -17,8 +17,8 @@
 // post-processing a slow wobble and a little blur of the scene (r_waterwarp's screen warp is off then; the HUD, menus,
 // lasers and the wrist's log are drawn over the eye's image after it, unwobbled). Everything is in the world or per
 // view direction, the same in both eyes but for the view vector. vr_water_* (vr_cvars.inc); 0 is Quake's look. The C
-// hooks are VR_WaterView, VR_WaterFog, VR_WaterSceneDepth, VR_PostWater and the mesh's VR_WaterMarkVis,
-// VR_WaterMeshActive, VR_WaterMeshRanges and VR_WaterMeshBind (vr_api_render.h).
+// hooks are VR_WaterView, VR_WaterFog, VR_Water_Gather, VR_PostWater and the mesh's VR_WaterMarkVis,
+// VR_WaterMeshActive, VR_WaterMeshRanges and VR_WaterMeshBuffers (vr_api_render.h).
 
 #pragma once
 
@@ -35,18 +35,9 @@
 namespace qvr::water
 {
 
-// How far the opaque scene is from the eye in this view, along the view (an R32F texture of half the scene's size,
-// each texel the nearest of its four; 0: none, as without a depth texture to read): the liquids' refraction's, made
-// now if they did not make it this view. After the translucent pass only (the soft particles, vr_particles.cpp): it
-// binds the scene's framebuffer again when it makes it.
+// The distances of the view being drawn, if requested by a gather.
 [[nodiscard]] qvk_tex opaqueSceneDistances();
-// The size of the distances opaqueSceneDistances last returned (half the scene's target, rounded up).
-void opaqueSceneDistancesSize(int& width, int& height);
-
-// The scene's depth was drawn into after its distances were made this view (the soft sprites, vr_particles.cpp):
-// opaqueSceneDistances makes them again.
-void sceneDepthChanged();
-// VR stopped (stereo::releaseTargets): the scene distances' targets freed (made again at their next use).
+// Free the caustics' volume on shutdown.
 void releaseTargets();
 
 // The top of a level lava face of the world, for the heat haze over it (vr_haze.cpp): its polygon and the parts of its
@@ -233,6 +224,7 @@ struct RiseCache
 // The last view's underwater wobble and blur, as the eyes' post-processing does them (VR_PostWater), for the
 // desktop window's view of it (vr_stereo.cpp): the time, the wobble, the blur (both 0: not under water).
 [[nodiscard]] glm::vec3 viewWobble();
+[[nodiscard]] int       viewMedium(); // 0 in air, otherwise the liquid look needed by the eyes' shared frame block
 
 // A map's load (VR_NewMap, after its lightmaps and vertices): the liquids' volume (caustics, wetness) and wave mesh
 // built for it, 20-100 ms that the map's first frame took.

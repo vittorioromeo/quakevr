@@ -186,9 +186,10 @@ struct ViewState
     refdef_t  refdef{};
     float     proj[16]{}, view[16]{};
     glm::vec3 forward{0.f}, left{0.f}, up{0.f};
-    glm::vec4 blend{0.f};   // the screen's tint (V_CalcBlend)
-    glm::vec3 wobble{0.f};  // under water (water::viewWobble)
-    bool      warp = false; // r_waterwarp bends the finished scene
+    glm::vec4 blend{0.f};     // the screen's tint (V_CalcBlend)
+    glm::vec3 wobble{0.f};    // under water (water::viewWobble)
+    int       medium = 0;     // the liquid of this eye (0 in air)
+    bool      warp   = false; // r_waterwarp bends the finished scene
 };
 mem::Device<ViewState> viewStates[3]; // the eyes, then the spectator camera or a still
 
@@ -370,6 +371,7 @@ void setUpView(r_view_t& v, ViewState& s)
     const float* blend = V_SeatView()->blend;
     s.blend            = {blend[0], blend[1], blend[2], blend[3]};
     s.wobble           = water::viewWobble();
+    s.medium           = water::viewMedium();
     s.warp             = water_warp;
 }
 
@@ -1417,7 +1419,10 @@ void showRates(r_view_t v, const EyeFrame& f, qvk_stream stream, qvk_image image
         v.layer   = f.layer(eye);
     }
     int count = 2;
-    if (single)
+    // The fog and the liquid shader's inside/outside flag belong to the shared frame block.
+    // Split just the views where the eyes straddle a liquid's surface.
+    const bool sameMedium = viewStates[0].medium == viewStates[1].medium;
+    if (single && sameMedium)
     {
         r_view_t both = views[0];
         both.eyes     = 2;
@@ -1431,7 +1436,7 @@ void showRates(r_view_t v, const EyeFrame& f, qvk_stream stream, qvk_image image
     }
     if (single && count == 2)
     {
-        stereosingle::twoPass("the eyes' frusta");
+        stereosingle::twoPass(sameMedium ? "the eyes' frusta" : "eyes in different liquids");
     }
 
     const int targetWidth  = direct ? f.imageWidth : f.allocatedWidth; // (a pass's targets are of one size)
@@ -2006,6 +2011,22 @@ extern "C" void VR_ViewSetup(const r_view_t* v)
     temporal::beginEye(v->eye);
     // The models' set-up the same for both eyes: the first eye's kept for the second (vr_alias_eye_cache; r_alias.c)
     R_AliasEyeCacheBegin(vr_alias_eye_cache.value <= 0.f || v->eyes == 2 ? 0 : v->eye == 0 ? 1 : 2);
+}
+
+// The two projections need not be symmetric. Use the same saved eye axes and projection as the mirror.
+extern "C" void VR_EyePostWater(void* block, const r_view_t* v)
+{
+    using namespace stereo;
+    auto& b = *static_cast<qvk_block_postprocess*>(block);
+    for (int e = 0; e < v->eyes; ++e)
+    {
+        const ViewState& s = viewStates[v->eye + e];
+        put(b.WaterParams[e], glm::vec4{s.wobble, 0.f});
+        put(b.WaterProj[e], glm::vec4{s.proj[0], s.proj[4], s.proj[1], s.proj[9]});
+        put(b.WaterFwd[e].v, s.forward);
+        put(b.WaterLeft[e].v, s.left);
+        put(b.WaterUp[e].v, s.up);
+    }
 }
 
 // The last draws of a headset's eye (r_passes.c).

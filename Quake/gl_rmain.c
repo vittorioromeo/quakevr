@@ -329,18 +329,20 @@ void VR_PostDraw (qvk_cmd *c, const r_view_t *v)
 	b.WaterScene_ = qvk_sample (v->composite, QVK_LINEAR);
 	b.PaletteLUT_ = gl_palette_lut;
 	VR_PostTone (&b, v); // QVR: the tone curve, grade, dither, bullet time's look and glow
+	if (v->kind == R_VIEW_EYE)
+		VR_EyePostWater (&b, v);
 	for (i = 0; i < draws; i++)
 	{
 		qvk_rect scissor = {0};
 		if (v->kind == R_VIEW_FLAT)
 		{
 			const vr_postwater_t *d = &water[i];
-			memcpy (b.WaterParams, d->params, sizeof (b.WaterParams));
-			memcpy (b.WaterProj, d->proj, sizeof (b.WaterProj));
+			memcpy (b.WaterParams[0], d->params, sizeof (b.WaterParams[0]));
+			memcpy (b.WaterProj[0], d->proj, sizeof (b.WaterProj[0]));
 			memcpy (b.WaterTile, d->tile, sizeof (b.WaterTile));
-			VectorCopy (d->fwd, b.WaterFwd);
-			VectorCopy (d->left, b.WaterLeft);
-			VectorCopy (d->up, b.WaterUp);
+			VectorCopy (d->fwd, b.WaterFwd[0].v);
+			VectorCopy (d->left, b.WaterLeft[0].v);
+			VectorCopy (d->up, b.WaterUp[0].v);
 			scissor = (qvk_rect) {d->scissor[0], d->scissor[1], d->scissor[2], d->scissor[3]};
 		}
 		qvk_draw (c, &(qvk_draw_desc) {.state = &poststates[variant], .block = &b, .blocksize = sizeof (b), .storage = &palette, .numstorage = variant ? 1 : 0, .scissor = scissor, .count = 3});

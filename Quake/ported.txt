@@ -197,3 +197,6 @@ vr/vr_lighting.cpp
 vr/vr_shadows.cpp
 vr/vr_ropeshadow.cpp
 vr/vr_geomod_draw.cpp
+# E8: liquid surfaces, caustics and the underwater view
+vr/vr_water.cpp
+vr/vr_water.hpp
