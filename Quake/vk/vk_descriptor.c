@@ -88,6 +88,12 @@ static void Grow (cache_t *c, uint32_t words)
 		Sys_Error ("vk_descriptor: out of memory");
 }
 
+// Set 2 as a set of ours: the big block's offset is given when the set is bound, so draws that differ in their block alone share a
+// set. It is the ninth such buffer beside the view's eight, and eight is all that Vulkan promises.
+static bool blockmoves;
+
+static VkDescriptorType BlockType (void) { return blockmoves ? VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER_DYNAMIC : VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER; }
+
 static VkDescriptorPool NewPool (int kind)
 {
 	const VkDescriptorPoolSize		 sizes[KINDS][4] = {{{VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, POOL_SETS * QVK_VIEW_IMAGES},
@@ -97,7 +103,7 @@ static VkDescriptorPool NewPool (int kind)
 														{{VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, POOL_SETS * 16},
 														 {VK_DESCRIPTOR_TYPE_STORAGE_IMAGE, POOL_SETS * 8},
 														 {VK_DESCRIPTOR_TYPE_INPUT_ATTACHMENT, POOL_SETS * 2},
-														 {VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER, POOL_SETS}}};
+														 {BlockType (), POOL_SETS}}};
 	const uint32_t					 numsizes[KINDS] = {3, 1, 4};
 	const VkDescriptorPoolCreateInfo info = {
 		.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO, .maxSets = POOL_SETS, .poolSizeCount = numsizes[kind], .pPoolSizes = sizes[kind]};
@@ -323,6 +329,7 @@ void vk_bind_given (qvk_cmd *c, VkPipelineBindPoint point)
 	VkDescriptorSet		   set = VK_NULL_HANDLE;
 	bool				   fresh = true;
 	const uint32_t		   given = b->given;
+	uint32_t			   blockofs = 0;
 
 	if (!b->fresh)
 	{ // (a set may hold more than this program reads)
@@ -353,6 +360,11 @@ void vk_bind_given (qvk_cmd *c, VkPipelineBindPoint point)
 			memcpy (&key[words], &b->give[__builtin_ctz (left)], 16);
 			words += 4;
 		}
+		if (blockmoves && given >> 31)
+		{ // (the last one)
+			blockofs = b->give[31].ofs;
+			key[words - 2] = 0;
+		}
 		set = Find (DRAW, key, words, &fresh);
 	}
 	if (fresh)
@@ -367,7 +379,9 @@ void vk_bind_given (qvk_cmd *c, VkPipelineBindPoint point)
 				VkDescriptorBufferInfo *info = &buffers[nb++];
 				info->buffer = vk_buffer ((qvk_range) {{(uint32_t) g->object}, g->ofs, g->size}, &info->offset);
 				info->range = g->size ? g->size : VK_WHOLE_SIZE; // (the empty buffer's)
-				w[n].descriptorType = k < 16 ? VK_DESCRIPTOR_TYPE_STORAGE_BUFFER : VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER;
+				w[n].descriptorType = k < 16 ? VK_DESCRIPTOR_TYPE_STORAGE_BUFFER : BlockType ();
+				if (blockmoves && k == 31)
+					info->offset = 0;
 				w[n].pBufferInfo = info;
 			}
 			else
@@ -385,7 +399,7 @@ void vk_bind_given (qvk_cmd *c, VkPipelineBindPoint point)
 	}
 	if (vk_on11)
 	{
-		vkCmdBindDescriptorSets (c->cb, point, layout, 2, 1, &set, 0, NULL);
+		vkCmdBindDescriptorSets (c->cb, point, layout, 2, 1, &set, blockmoves, &blockofs);
 		b->drawset = set;
 		b->has = given; // nothing else is in it
 	}
@@ -476,7 +490,8 @@ void vk_sets_open (void)
 		b[n++] = (VkDescriptorSetLayoutBinding) {16 + i, VK_DESCRIPTOR_TYPE_STORAGE_IMAGE, 1, VK_SHADER_STAGE_COMPUTE_BIT, NULL};
 	for (i = 0; i < 2; i++)
 		b[n++] = (VkDescriptorSetLayoutBinding) {24 + i, VK_DESCRIPTOR_TYPE_INPUT_ATTACHMENT, 1, VK_SHADER_STAGE_FRAGMENT_BIT, NULL};
-	b[n++] = (VkDescriptorSetLayoutBinding) {31, VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER, 1, all, NULL};
+	blockmoves = vk_on11 && vk_limits.maxDescriptorSetUniformBuffersDynamic > QVK_VIEW_BLOCKS;
+	b[n++] = (VkDescriptorSetLayoutBinding) {31, BlockType (), 1, all, NULL};
 	sets[2] = drawlayout = MakeLayout (b, n, vk_on11 ? 0 : VK_DESCRIPTOR_SET_LAYOUT_CREATE_PUSH_DESCRIPTOR_BIT, "a draw's set");
 
 	numown = 0;
