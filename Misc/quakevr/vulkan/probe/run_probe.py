@@ -193,7 +193,15 @@ class Quest(Windows):
         return {"serial": Headset.serial, "power": lines[0].split("=")[-1], "gpu_mhz": lines[1], "gpu_busy": lines[2], "gpu_temp": lines[3],
                 "battery": lines[4], "thermal": lines[5], "front": front.group(1) if front else lines[-1]}
 
+    def well(self):
+        """RuntimeError: its system doesn't answer. A GPU that hangs leaves adb alive and dumpsys dumb, and a probe started then
+        can't even be killed (the Quest Pro, 2026-12-26: only a restart helps)."""
+        state = self.state()
+        if "power" not in state:
+            raise RuntimeError(f"the headset is on adb, but its system doesn't answer: not started ({state['state'][:200]!r})")
+
     def run(self, program, folder, extra):
+        self.well()
         there = f"{QUEST_FOLDER}/{program.name.removeprefix('probe_')}"
         for step in (("shell", f"mkdir -p {there}"), ("push", "--sync", str(program), f"{there}/{program.name}"),
                      ("push", "--sync", str(program.parent / "shaders"), there), ("shell", f"chmod 755 {there}/{program.name}")):
