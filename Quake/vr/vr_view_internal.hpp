@@ -909,7 +909,8 @@ struct LimbEase
     bool        layHas{false};
     glm::vec3   layDrawnLocal{0.f}; // the laid hand's place last frame (the thing's frame), while layDrawnHas
     bool        layDrawnHas{false};
-    bool clamped{false}; // (the probe) the hand held short of where it is laid this frame (at the hold's farthest)
+    glm::vec3 layWorld{0.f}; // where the hand is, laid on the thing, while layHas (the other hand's choice: not across it)
+    bool clamped{false};     // (the probe) the hand held short of where it is laid this frame (at the hold's farthest)
     bool layForce{false}; // (vr_flat_grab_repose_probe move) weighed next frame, the best other place taken whatever it saves
     // (vr_flat_grab_repose_probe, read and cleared by it) while laid and fully drawn on: frames, re-poses, the hand's
     // turn off its hold pose at most (degrees), its palm's facing away from the eyes at least and summed (dot), its
