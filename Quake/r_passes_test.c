@@ -427,7 +427,7 @@ static void TryDirect (int samples, int eyes, bool volume, bool finish, bool til
 
 	q_snprintf (name, sizeof (name), "direct, samples %d, eyes %d%s%s%s", samples, eyes, volume ? " volume" : "", finish ? " finish" : "", tile ? " tile" : "");
 	Begin (&v, &t, samples, eyes, true, name);
-	Case (samples, eyes, "direct", &t, va ("%s%s", finish ? " finish" : "", tile ? " tile" : ""));
+	Case (samples, eyes, "direct", &t, tile ? " finish tile" : finish ? " finish" : "");
 	{
 		const qvk_image_desc d = {.name = "test output", .format = QVK_RGBA8, .kind = QVK_2D_ARRAY, .width = W, .height = H, .layers = 2, .use = QVK_DRAWN | QVK_COPIED | QVK_TILE_READ};
 		qvk_image_ensure (&out, &d);
@@ -634,6 +634,7 @@ static void Run (void)
 		}
 	}
 	vk_pipelines_patient (test.play.mark != NULL);
+	R_FreeSideTargets ();
 	r_passtest = was;
 	TryFrustum (&frustumpoints, &frustumwrong);
 	Con_SafePrintf ("ALLPASSES %s: %d views, %d points, %d wrong; frustum: %d points, %d wrong\n", test.wrong || frustumwrong ? "FAILED" : "OK", test.views, test.points, test.wrong, frustumpoints, frustumwrong);
