@@ -29,6 +29,13 @@
 	#include "q_windows.h"
 #endif
 #include "SDL_syswm.h"
+#include "vk/qvk.h"
+#include "vr/vr_api_core.h"
+#include "vr/vr_api_fs.h"
+#include "vr/vr_api_render.h"
+#include "vr/vr_gltexels.h"
+#include "vr/vr_profile.h"
+#include "vr/vr_tracy.h"
 
 // (glquake.h's counting wrappers off: here are the functions themselves)
 #undef glDrawArrays
@@ -2012,3 +2019,850 @@ void		 *glXGetVisualFromFBConfig (void *display, void *config) { return UNUSED (
 int			  glXMakeCurrent (void *display, unsigned long drawable, void *context) { return UNUSED (display), UNUSED (drawable), UNUSED (context), 0; }
 nullproc_t	  glXGetProcAddressARB (const GLubyte *name) { return NullProc ((const char *) name); }
 #endif
+
+// ---- of the ported gl_rmain.c and gl_rmisc.c: what the files that aren't ported yet still call of them ----------------------------------
+
+extern cvar_t vid_fsaa;
+
+glframebufs_t framebufs;
+int gl_framebufs_serial; // QVR (flatscale); seat-shared: the GL framebuffers' making
+
+/*
+=============
+GL_CreateFBOAttachment
+=============
+*/
+// QVR: flatscale: width, height: the attachments sized (the scene's targets can be larger than the window); was vid's
+static GLuint GL_CreateFBOAttachment (GLenum format, int samples, GLenum filter, const char *name, int width, int height)
+{
+	GLenum target = samples > 1 ? GL_TEXTURE_2D_MULTISAMPLE : GL_TEXTURE_2D;
+	GLuint texnum;
+
+	glGenTextures (1, &texnum);
+	GL_BindNative (GL_TEXTURE0, target, texnum);
+	GL_ObjectLabelFunc (GL_TEXTURE, texnum, -1, name);
+	if (samples > 1)
+	{
+		GL_TexStorage2DMultisampleFunc (target, samples, format, width, height, GL_FALSE); // QVR: flatscale: its own size (was vid.width, vid.height)
+	}
+	else
+	{
+		// QVR BEGIN: the eyes' scene foveated (vr_gl_foveation), before its storage
+		int foveation = VR_SceneAttachmentFoveation (name); // QVR: the eyes' scene foveated (vr_gl_foveation), before its storage
+		if (foveation)
+			glTexParameteri (target, 0x8BFB, foveation); // GL_TEXTURE_FOVEATED_FEATURE_BITS_QCOM
+		GL_TexStorage2DFunc (target, 1, format, width, height);
+		// QVR END
+		glTexParameteri (target, GL_TEXTURE_MAG_FILTER, filter);
+		glTexParameteri (target, GL_TEXTURE_MIN_FILTER, filter);
+	}
+	glTexParameteri (target, GL_TEXTURE_MAX_LEVEL, 0);
+
+	return texnum;
+}
+
+/*
+=============
+GL_CreateFBO
+=============
+*/
+static GLuint GL_CreateFBO (GLenum target, const GLuint *colors, int numcolors, GLuint depth, GLuint stencil, const char *name)
+{
+	GLenum status;
+	GLuint fbo;
+	GLenum buffers[8];
+	int i;
+
+	if (numcolors > (int)countof (buffers))
+		Sys_Error ("GL_CreateFBO: too many color buffers (%d)", numcolors);
+
+	GL_GenFramebuffersFunc (1, &fbo);
+	GL_BindFramebufferFunc (GL_FRAMEBUFFER, fbo);
+	GL_ObjectLabelFunc (GL_FRAMEBUFFER, fbo, -1, name);
+
+	for (i = 0; i < numcolors; i++)
+	{
+		GL_FramebufferTexture2DFunc (GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0 + i, target, colors[i], 0);
+		buffers[i] = GL_COLOR_ATTACHMENT0 + i;
+	}
+	GL_DrawBuffersFunc (numcolors, buffers);
+
+	if (depth)
+		GL_FramebufferTexture2DFunc (GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, target, depth, 0);
+	if (stencil)
+		GL_FramebufferTexture2DFunc (GL_FRAMEBUFFER, GL_STENCIL_ATTACHMENT, target, stencil, 0);
+
+	status = GL_CheckFramebufferStatusFunc (GL_FRAMEBUFFER);
+	if (status != GL_FRAMEBUFFER_COMPLETE && !VR_SceneFoveationIncomplete (status, name)) // QVR: foveated eye targets made again without it
+		Sys_Error ("Failed to create %s (status code 0x%X)", name, status);
+
+	return fbo;
+}
+
+/*
+=============
+GL_CreateSimpleFBO
+=============
+*/
+static GLuint GL_CreateSimpleFBO (GLenum target, GLuint colors, GLuint depth, GLuint stencil, const char *name)
+{
+	return GL_CreateFBO (target, colors ? &colors : NULL, colors ? 1 : 0, depth, stencil, name);
+}
+
+/*
+=============
+GL_CreateFrameBuffers
+=============
+*/
+void GL_CreateFrameBuffers (void)
+{
+	// QVR BEGIN: the eyes' scene is float with vr_tonemap
+	GLenum color_format = VR_SceneColorFormat (GL_RGB10_A2); // QVR: the eyes' is float with vr_tonemap
+	GLenum depth_format = VR_SceneDepthFormat (GL_DEPTH24_STENCIL8); // QVR: the eyes' is float (vr_depth_float)
+	// QVR (flatscale): the scene's targets larger than the window's for vr_flat_render_scale above 1 (1 for the eyes')
+	float factor = VR_SceneTargetFactor ();
+	// The window's own with no window shown (the Quest's app in VR): a token's size, 139 MB fewer at 4128 x 2208 (217 with r_oit).
+	// Complete framebuffers as before, what is still drawn there clipped to them; GL_EndRendering reads nothing back.
+	// vid.width and vid.height stay the window's: the interface is laid out by them.
+	qboolean token = VR_WindowTargetsToken ();
+	int width = token ? 16 : vid.width;
+	int height = token ? 16 : vid.height;
+	int scenew = q_max (1, (int) ceilf (width * factor));
+	int sceneh = q_max (1, (int) ceilf (height * factor));
+	framebufs.token = token;
+	framebufs.scene_width = scenew;
+	framebufs.scene_height = sceneh;
+	framebufs.scene_factor = factor;
+	framebufs.format = color_format == GL_RGBA16F ? QVK_RGBA16F : color_format == GL_R11F_G11F_B10F ? QVK_RG11B10F : color_format == GL_RGBA8 ? QVK_RGBA8 : QVK_RGB10A2;
+	gl_framebufs_serial++;
+	// QVR END
+
+	/* query MSAA limits */
+	glGetIntegerv (GL_MAX_COLOR_TEXTURE_SAMPLES, &framebufs.max_color_tex_samples);
+	glGetIntegerv (GL_MAX_DEPTH_TEXTURE_SAMPLES, &framebufs.max_depth_tex_samples);
+	framebufs.max_samples = q_min (framebufs.max_color_tex_samples, framebufs.max_depth_tex_samples);
+
+	/* main framebuffer (color + depth + stencil) */
+	framebufs.composite.color_tex = GL_CreateFBOAttachment (color_format, 1, GL_NEAREST, "composite colors", width, height); // QVR: width, height
+	framebufs.composite.depth_stencil_tex = GL_CreateFBOAttachment (depth_format, 1, GL_NEAREST, "composite depth/stencil", width, height); // QVR
+	framebufs.composite.fbo = GL_CreateSimpleFBO (GL_TEXTURE_2D,
+		framebufs.composite.color_tex,
+		framebufs.composite.depth_stencil_tex,
+		framebufs.composite.depth_stencil_tex,
+		"composite fbo"
+	);
+
+	/* scene framebuffer (color + depth + stencil, potentially multisampled) */
+	framebufs.scene.samples = VR_SceneSamples (Q_nextPow2 ((int) q_max (1.f, vid_fsaa.value))); // QVR
+	framebufs.scene.samples = CLAMP (1, framebufs.scene.samples, framebufs.max_samples);
+	if (framebufs.scene.samples > 1 && VR_GLSafeOff (VR_GLSAFE_MSAA)) // QVR: safe mode (vr/vr_glsafe.cpp)
+		framebufs.scene.samples = 1;
+
+	framebufs.scene.color_tex = GL_CreateFBOAttachment (color_format, framebufs.scene.samples, GL_NEAREST, "scene colors", scenew, sceneh); // QVR: flatscale: the scene's targets' size (VR_SceneTargetFactor)
+	framebufs.scene.depth_stencil_tex = GL_CreateFBOAttachment (depth_format, framebufs.scene.samples, GL_NEAREST, "scene depth/stencil", scenew, sceneh);
+	framebufs.scene.fbo = GL_CreateSimpleFBO (framebufs.scene.samples > 1 ? GL_TEXTURE_2D_MULTISAMPLE : GL_TEXTURE_2D,
+		framebufs.scene.color_tex,
+		framebufs.scene.depth_stencil_tex,
+		framebufs.scene.depth_stencil_tex,
+		"scene fbo"
+	);
+
+	/* weighted blended order-independent transparency (accum + revealage, potentially multisampled */
+	// QVR BEGIN: only while the translucent pass draws into them (9 bytes a pixel: GL_OitTargetsFit)
+	if (R_GetEffectiveAlphaMode () == ALPHAMODE_OIT)
+	{
+	// QVR END
+	framebufs.oit.accum_tex = GL_CreateFBOAttachment (GL_RGBA16F, framebufs.scene.samples, GL_NEAREST, "oit accum", scenew, sceneh); // QVR: flatscale: the scene's targets' size (VR_SceneTargetFactor)
+	framebufs.oit.revealage_tex = GL_CreateFBOAttachment (GL_R8, framebufs.scene.samples, GL_NEAREST, "oit revealage", scenew, sceneh);
+	framebufs.oit.fbo_scene = GL_CreateFBO (framebufs.scene.samples > 1 ? GL_TEXTURE_2D_MULTISAMPLE : GL_TEXTURE_2D,
+		framebufs.oit.mrt, 2,
+		framebufs.scene.depth_stencil_tex,
+		framebufs.scene.depth_stencil_tex,
+		"oit scene fbo"
+	);
+	} // QVR
+
+	/* resolved scene framebuffer (color only) */
+	if (framebufs.scene.samples > 1)
+	{
+		framebufs.resolved_scene.color_tex = GL_CreateFBOAttachment (color_format, 1, GL_NEAREST, "resolved scene colors", scenew, sceneh); // QVR: flatscale: the scene's targets' size (VR_SceneTargetFactor)
+		framebufs.resolved_scene.fbo = GL_CreateSimpleFBO (GL_TEXTURE_2D, framebufs.resolved_scene.color_tex, 0, 0, "resolved scene fbo");
+	}
+	else
+	{
+		framebufs.resolved_scene.color_tex = 0;
+		framebufs.resolved_scene.fbo = 0;
+
+		if (framebufs.oit.accum_tex) // QVR
+		framebufs.oit.fbo_composite = GL_CreateFBO (GL_TEXTURE_2D,
+			framebufs.oit.mrt, 2,
+			framebufs.composite.depth_stencil_tex,
+			framebufs.composite.depth_stencil_tex,
+			"oit composite fbo"
+		);
+	}
+
+	GL_BindFramebufferFunc (GL_FRAMEBUFFER, 0);
+	GL_BindNative (GL_TEXTURE0, GL_TEXTURE_2D, 0);
+}
+
+// QVR BEGIN: GL_OitTargetsFit
+/*
+=============
+GL_OitTargetsFit -- QVR
+
+Whether `fb` has the OIT pair as the alpha mode now wants it: with r_oit, and only then. Who draws into a set asks before
+a frame, and makes it again if not (the window's: GL_BeginRendering; the eyes' and the like: vr_stereo.cpp).
+=============
+*/
+qboolean GL_OitTargetsFit (const glframebufs_t *fb)
+{
+	return (fb->oit.accum_tex != 0) == (R_GetEffectiveAlphaMode () == ALPHAMODE_OIT);
+}
+// QVR END
+
+// QVR BEGIN: GL_RefreshFrameBuffers
+/*
+=============
+GL_RefreshFrameBuffers -- QVR
+
+The window's targets made again if they no longer fit: r_oit switched, the window no longer shown (the headset on, in the
+Quest's app) or shown again. At a frame's start, nothing drawn into them yet.
+=============
+*/
+void GL_RefreshFrameBuffers (void)
+{
+	if (GL_OitTargetsFit (&framebufs) && framebufs.token == VR_WindowTargetsToken ())
+		return;
+	GL_DeleteFrameBuffers ();
+	GL_CreateFrameBuffers ();
+}
+// QVR END
+
+/*
+=============
+GL_DeleteFrameBuffers
+=============
+*/
+void GL_DeleteFrameBuffers (void)
+{
+	GL_DeleteFramebuffersFunc (1, &framebufs.resolved_scene.fbo);
+	GL_DeleteFramebuffersFunc (1, &framebufs.oit.fbo_composite);
+	GL_DeleteFramebuffersFunc (1, &framebufs.oit.fbo_scene);
+	GL_DeleteFramebuffersFunc (1, &framebufs.scene.fbo);
+	GL_DeleteFramebuffersFunc (1, &framebufs.composite.fbo);
+	GL_BindFramebufferFunc (GL_FRAMEBUFFER, 0);
+
+	GL_DeleteNativeTexture (framebufs.resolved_scene.color_tex);
+	GL_DeleteNativeTexture (framebufs.oit.revealage_tex);
+	GL_DeleteNativeTexture (framebufs.oit.accum_tex);
+	GL_DeleteNativeTexture (framebufs.scene.depth_stencil_tex);
+	GL_DeleteNativeTexture (framebufs.scene.color_tex);
+	GL_DeleteNativeTexture (framebufs.composite.depth_stencil_tex);
+	GL_DeleteNativeTexture (framebufs.composite.color_tex);
+
+	memset (&framebufs, 0, sizeof (framebufs));
+}
+
+/*
+=============
+GL_PolygonOffset -- johnfitz
+
+negative offset moves polygon closer to camera
+=============
+*/
+void GL_PolygonOffset (int offset)
+{
+	if (gl_clipcontrol_able)
+		offset = -offset;
+
+	if (offset > 0)
+	{
+		glEnable (GL_POLYGON_OFFSET_FILL);
+		glEnable (GL_POLYGON_OFFSET_LINE);
+		glPolygonOffset(1, offset);
+	}
+	else if (offset < 0)
+	{
+		glEnable (GL_POLYGON_OFFSET_FILL);
+		glEnable (GL_POLYGON_OFFSET_LINE);
+		glPolygonOffset(-1, offset);
+	}
+	else
+	{
+		glDisable (GL_POLYGON_OFFSET_FILL);
+		glDisable (GL_POLYGON_OFFSET_LINE);
+	}
+}
+
+/*
+=============
+GL_DepthRange
+
+Wrapper around glDepthRange that handles clip control/reversed Z differences
+=============
+*/
+void GL_DepthRange (zrange_t range)
+{
+	switch (range)
+	{
+	default:
+	case ZRANGE_FULL:
+		GL_DepthRangefFunc (0.f, 1.f); // QVR: OpenGL ES has only glDepthRangef (was glDepthRange)
+		break;
+
+	case ZRANGE_VIEWMODEL:
+		if (gl_clipcontrol_able)
+			GL_DepthRangefFunc (0.7f, 1.f); // QVR: OpenGL ES has only glDepthRangef (was glDepthRange)
+		else
+			GL_DepthRangefFunc (0.f, 0.3f); // QVR: OpenGL ES has only glDepthRangef (was glDepthRange)
+		break;
+
+	case ZRANGE_NEAR:
+		if (gl_clipcontrol_able)
+			GL_DepthRangefFunc (1.f, 1.f); // QVR: OpenGL ES has only glDepthRangef (was glDepthRange)
+		else
+			GL_DepthRangefFunc (0.f, 0.f); // QVR: OpenGL ES has only glDepthRangef (was glDepthRange)
+		break;
+	}
+}
+
+// The scene's targets, its state and its translucent pass are r_passes.c's: nothing is left to put back or to clear.
+void R_SetupGL (void) {}
+void R_RestoreTranslucentTarget (void) {}
+void R_Clear (void) {}
+void R_UploadFrameData (void) {}
+void R_PrepareOITDraw (int site) { UNUSED (site); }
+void R_RenderStereoSingle (void) {} // (both eyes in one view: r_view_t.eyes)
+
+static GLuint current_array_buffer;
+static GLuint current_element_array_buffer;
+static GLuint current_shader_storage_buffer;
+static GLuint current_draw_indirect_buffer;
+
+/*
+====================
+GL_CreateBuffer
+====================
+*/
+GLuint GL_CreateBuffer (GLenum target, GLenum usage, const char *name, size_t size, const void *data)
+{
+	GLuint buffer;
+	GL_GenBuffersFunc (1, &buffer);
+	GL_BindBuffer (target, buffer);
+	if (name)
+		GL_ObjectLabelFunc (GL_BUFFER, buffer, -1, name);
+	GL_BufferDataFunc (target, size, data, usage);
+	return buffer;
+}
+
+// QVR BEGIN (geomodquest2, geomodquest3): the range write, shared by the runtime brushes and the alias mesh pools
+/*
+====================
+GL_WriteBufferRange -- QVR (geomodquest, geomodquest2, geomodquest3)
+
+A range of the buffer bound to target written, one no draw in flight reads (the caller's promise: a runtime brush's
+free slot, an alias mesh pool's rested block). A glBufferSubData into a buffer the frames in flight draw from is a
+copy of the whole buffer on the Quest's Adreno (the world's vertices: 15-25 ms a brush; QUEST_OPTIMISATIONS.md, "the
+frame buffers' uploads"). Mapped unsynchronized it is not, but the Quest's GPU then stalled: after a carve's writes
+the frames' fences went unsignalled for 100-350 ms (the compositor's "FenceChecker: wait timed out", ROUND28
+geomodquest3). So on Android the range goes into a staging buffer (orphaned each time, glBufferData: fresh storage,
+no wait) and a GPU-side glCopyBufferSubData puts it in place, in the command stream's order. The PC's drivers take the
+glBufferSubData without a copy: unchanged there.
+====================
+*/
+#ifdef __ANDROID__
+static GLuint write_staging; // seat-shared: the one GL context's staging buffer (made on the first write)
+#endif
+
+void GL_WriteBufferRange (GLenum target, GLintptr offset, GLsizeiptr size, const void *data)
+{
+#ifdef __ANDROID__
+	if (!write_staging)
+		GL_GenBuffersFunc (1, &write_staging);
+	GL_BindBufferFunc (GL_COPY_READ_BUFFER, write_staging);
+	GL_BufferDataFunc (GL_COPY_READ_BUFFER, size, data, GL_STREAM_DRAW);
+	GL_CopyBufferSubDataFunc (GL_COPY_READ_BUFFER, target, 0, offset, size);
+#else
+	GL_BufferSubDataFunc (target, offset, size, data);
+#endif
+}
+// QVR END
+
+/*
+====================
+GL_BindBuffer
+
+glBindBuffer wrapper
+====================
+*/
+void GL_BindBuffer (GLenum target, GLuint buffer)
+{
+	GLuint *cache;
+
+	switch (target)
+	{
+		case GL_ARRAY_BUFFER:
+			cache = &current_array_buffer;
+			break;
+		case GL_ELEMENT_ARRAY_BUFFER:
+			cache = &current_element_array_buffer;
+			break;
+		case GL_SHADER_STORAGE_BUFFER:
+			cache = &current_shader_storage_buffer;
+			break;
+		case GL_DRAW_INDIRECT_BUFFER:
+			cache = &current_draw_indirect_buffer;
+			break;
+		default:
+			goto apply;
+	}
+
+	if (*cache != buffer)
+	{
+		*cache = buffer;
+	apply:
+		GL_BindBufferFunc (target, buffer);
+	}
+}
+
+typedef struct {
+	GLuint		buffer;
+	GLintptr	offset;
+	GLsizeiptr	size;
+} bufferrange_t;
+
+// QVR BEGIN: questopt5-8: every binding we use (up to 17: the alias batches' 8, 9, 11, 12, 16, 17 were bound again for each
+// batch, each a descriptor change the Quest's driver validates at the next draw). r_perf_off 16: those above 7 sent always.
+#define CACHED_BUFFER_RANGES 32
+#define CACHED_BUFFER_RANGES_OLD 8
+// QVR END
+
+static bufferrange_t ssbo_ranges[CACHED_BUFFER_RANGES];
+
+/*
+====================
+GL_BindBufferRange
+
+glBindBufferRange wrapper
+====================
+*/
+void GL_BindBufferRange (GLenum target, GLuint index, GLuint buffer, GLintptr offset, GLsizeiptr size)
+{
+	if (target == GL_SHADER_STORAGE_BUFFER)
+	{
+		if (index < CACHED_BUFFER_RANGES)
+		{
+			bufferrange_t *range = &ssbo_ranges[index];
+			if (range->buffer == buffer && range->offset == offset && range->size == size &&
+				(index < CACHED_BUFFER_RANGES_OLD || !(r_perf_mask & 16))) // QVR (questopt5-8: A/B)
+				return;
+			range->buffer = buffer;
+			range->offset = offset;
+			range->size   = size;
+		}
+		current_shader_storage_buffer = buffer;
+		VR_GLTexelsBind (index, buffer, offset, size); // QVR: (vr/vr_gltexels.cpp: few storage blocks, the Quest 2's)
+	}
+
+	GL_BindBufferRangeFunc (target, index, buffer, offset, size);
+}
+
+// QVR BEGIN: the range bound to a cached SSBO binding, to put it back after
+/*
+====================
+GL_GetShaderStorageRange
+
+QVR: the range bound (through GL_BindBufferRange) to a cached SSBO binding, to put it back after
+borrowing the binding (vr_gfx_gl.cpp's particles)
+====================
+*/
+qboolean GL_GetShaderStorageRange (GLuint index, GLuint *buffer, GLintptr *offset, GLsizeiptr *size)
+{
+	if (index >= CACHED_BUFFER_RANGES)
+		return false;
+	*buffer = ssbo_ranges[index].buffer;
+	*offset = ssbo_ranges[index].offset;
+	*size = ssbo_ranges[index].size;
+	return true;
+}
+
+// QVR END
+/*
+====================
+GL_BindBuffersRange
+
+glBindBuffersRange wrapper with fallback
+if ARB_multi_bind is not present
+====================
+*/
+void GL_BindBuffersRange (GLenum target, GLuint first, GLsizei count, const GLuint *buffers, const GLintptr *offsets, const GLsizeiptr *sizes)
+{
+	GLsizei i;
+	if (gl_multi_bind_able)
+	{
+		if (target == GL_SHADER_STORAGE_BUFFER)
+		{
+			for (i = 0; i < count && first + i < countof (ssbo_ranges); i++)
+			{
+				bufferrange_t *range = &ssbo_ranges[first + i];
+				range->buffer = buffers[i];
+				range->offset = offsets[i];
+				range->size   = sizes[i];
+			}
+		}
+		GL_BindBuffersRangeFunc (target, first, count, buffers, offsets, sizes);
+	}
+	else
+	{
+		for (i = 0; i < count; i++)
+			GL_BindBufferRange (target, first + i, buffers[i], offsets[i], sizes[i]);
+	}
+}
+
+/*
+====================
+GL_DeleteBuffer
+====================
+*/
+void GL_DeleteBuffer (GLuint buffer)
+{
+	int i;
+
+	if (buffer == current_array_buffer)
+		current_array_buffer = 0;
+	if (buffer == current_element_array_buffer)
+		current_element_array_buffer = 0;
+	if (buffer == current_draw_indirect_buffer)
+		current_draw_indirect_buffer = 0;
+	if (buffer == current_shader_storage_buffer)
+		current_shader_storage_buffer = 0;
+
+	for (i = 0; i < countof(ssbo_ranges); i++)
+		if (ssbo_ranges[i].buffer == buffer)
+			ssbo_ranges[i].buffer = 0;
+
+	GL_DeleteBuffersFunc (1, &buffer);
+}
+
+/*
+====================
+GL_ClearBufferBindings
+
+This must be called if you do anything that could make the cached bindings
+invalid (e.g. manually binding, destroying the context).
+====================
+*/
+void GL_ClearBufferBindings (void)
+{
+	int i;
+
+	current_array_buffer = 0;
+	current_element_array_buffer = 0;
+	current_draw_indirect_buffer = 0;
+	current_shader_storage_buffer = 0;
+
+	for (i = 0; i < countof(ssbo_ranges); i++)
+		ssbo_ranges[i].buffer = 0;
+
+	GL_BindBufferFunc (GL_ARRAY_BUFFER, 0);
+	GL_BindBufferFunc (GL_ELEMENT_ARRAY_BUFFER, 0);
+	GL_BindBufferFunc (GL_DRAW_INDIRECT_BUFFER, 0);
+	GL_BindBufferFunc (GL_SHADER_STORAGE_BUFFER, 0);
+}
+
+/*
+============================================================================
+								FRAME RESOURCES
+============================================================================
+*/
+
+#define FRAMES_IN_FLIGHT 3
+
+typedef enum
+{
+	FRAMERES_HOST_BUFFER_BIT	= 1 << 0,
+	FRAMERES_DEVICE_BUFFER_BIT	= 1 << 1,
+
+	FRAMERES_ALL_BITS			= FRAMERES_HOST_BUFFER_BIT | FRAMERES_DEVICE_BUFFER_BIT
+} frameres_bits_t;
+
+typedef struct frameres_t
+{
+	GLsync			fence;
+	GLuint			device_buffer;
+	GLuint			host_buffer;
+	GLubyte			*host_ptr;
+	GLuint			*garbage;
+} frameres_t;
+
+static frameres_t	frameres[FRAMES_IN_FLIGHT];
+static int			frameres_idx = 0;
+static size_t		frameres_host_offset = 0;
+static size_t		frameres_device_offset = 0;
+static size_t		frameres_host_buffer_size = 8 * 1024 * 1024; // QVR: was 1 MB; a big explosion's frame grew it to 5 MB (a one-off 16 ms frame; PERF_DECISIONS.md 14)
+static size_t		frameres_device_buffer_size = 1 * 1024 * 1024;
+unsigned int		gl_frameres_serial = 0; // QVR: the frames drawn (GL_ReleaseFrameResources): what GL_Upload gave is valid in its own only
+
+/*
+====================
+GL_AddGarbageBuffer
+====================
+*/
+void GL_AddGarbageBuffer (GLuint handle)
+{
+	VEC_PUSH (frameres[frameres_idx].garbage, handle);
+}
+
+/*
+====================
+GL_AllocFrameResources
+====================
+*/
+static void GL_AllocFrameResources (frameres_bits_t bits)
+{
+	int i;
+	for (i = 0; i < countof (frameres); i++)
+	{
+		char name[64];
+		frameres_t *frame = &frameres[i];
+
+		if (bits & FRAMERES_HOST_BUFFER_BIT)
+		{
+			GLbitfield flags = GL_MAP_WRITE_BIT | GL_MAP_PERSISTENT_BIT | GL_MAP_COHERENT_BIT;
+
+			if (frame->host_buffer)
+			{
+				if (frame->host_ptr)
+				{
+					GL_BindBuffer (GL_ARRAY_BUFFER, frame->host_buffer);
+					GL_UnmapBufferFunc (GL_ARRAY_BUFFER);
+				}
+				GL_AddGarbageBuffer (frame->host_buffer);
+			}
+
+			GL_GenBuffersFunc (1, &frame->host_buffer);
+			GL_BindBuffer (GL_ARRAY_BUFFER, frame->host_buffer);
+			q_snprintf (name, sizeof (name), "dynamic host buffer %d", i);
+			GL_ObjectLabelFunc (GL_BUFFER, frame->host_buffer, -1, name);
+			if (gl_buffer_storage_able)
+			{
+				GL_BufferStorageFunc (GL_ARRAY_BUFFER, frameres_host_buffer_size, NULL, flags);
+				frame->host_ptr = GL_MapBufferRangeFunc (GL_ARRAY_BUFFER, 0, frameres_host_buffer_size, flags);
+				if (!frame->host_ptr)
+					Sys_Error ("GL_AllocFrameResources: MapBufferRange failed on %" SDL_PRIu64 " bytes", (uint64_t)frameres_host_buffer_size);
+			}
+			else
+			{
+				GL_BufferDataFunc (GL_ARRAY_BUFFER, frameres_host_buffer_size, NULL, GL_STREAM_DRAW);
+			}
+		}
+
+		if (bits & FRAMERES_DEVICE_BUFFER_BIT)
+		{
+			if (frame->device_buffer)
+				GL_AddGarbageBuffer (frame->device_buffer);
+
+			GL_GenBuffersFunc (1, &frame->device_buffer);
+			GL_BindBuffer (GL_SHADER_STORAGE_BUFFER, frame->device_buffer);
+			q_snprintf (name, sizeof (name), "dynamic device buffer %d", i);
+			GL_ObjectLabelFunc (GL_BUFFER, frame->device_buffer, -1, name);
+			GL_BufferDataFunc (GL_SHADER_STORAGE_BUFFER, frameres_device_buffer_size, NULL, GL_STREAM_DRAW);
+		}
+	}
+
+	if (bits & FRAMERES_HOST_BUFFER_BIT)
+		frameres_host_offset = 0;
+	if (bits & FRAMERES_DEVICE_BUFFER_BIT)
+		frameres_device_offset = 0;
+}
+
+/*
+====================
+GL_CreateFrameResources
+====================
+*/
+void GL_CreateFrameResources (void)
+{
+	GL_AllocFrameResources (FRAMERES_ALL_BITS);
+}
+
+/*
+====================
+GL_DeleteFrameResources
+====================
+*/
+void GL_DeleteFrameResources (void)
+{
+	size_t i, j, num_garbage_bufs;
+
+	glFinish ();
+
+	for (i = 0; i < countof (frameres); i++)
+	{
+		frameres_t *frame = &frameres[i];
+
+		if (frame->fence)
+		{
+			GL_DeleteSyncFunc (frame->fence);
+			frame->fence = NULL;
+		}
+
+		for (j = 0, num_garbage_bufs = VEC_SIZE (frame->garbage); j < num_garbage_bufs; j++)
+			GL_DeleteBuffer (frame->garbage[j]);
+		VEC_CLEAR (frame->garbage);
+
+		if (frame->host_ptr)
+		{
+			GL_BindBuffer (GL_ARRAY_BUFFER, frame->host_buffer);
+			GL_UnmapBufferFunc (GL_ARRAY_BUFFER);
+			frame->host_ptr = NULL;
+		}
+
+		if (frame->host_buffer)
+		{
+			GL_DeleteBuffer (frame->host_buffer);
+			frame->host_buffer = 0;
+		}
+
+		if (frame->device_buffer)
+		{
+			GL_DeleteBuffer (frame->device_buffer);
+			frame->device_buffer = 0;
+		}
+	}
+}
+
+/*
+====================
+GL_AcquireFrameResources
+====================
+*/
+void GL_AcquireFrameResources (void)
+{
+	frameres_t *prev_frame = &frameres[(frameres_idx + FRAMES_IN_FLIGHT - 1) % FRAMES_IN_FLIGHT];
+	frameres_t *frame = &frameres[frameres_idx];
+	size_t i, num_garbage_bufs;
+
+	VR_TracyBegin ("frame resources: glWaitSync", 0); // QVR: (profiling builds)
+	if (prev_frame->fence)
+		GL_WaitSyncFunc (prev_frame->fence, 0, GL_TIMEOUT_IGNORED);
+	VR_TracyEnd (); // QVR
+
+	if (frame->fence)
+	{
+		GLuint64 timeout = 1ull * 1000 * 1000 * 1000; // 1 second
+		// QVR BEGIN (geomodquest2): the CPU waiting for the GPU's frame before last, in a profile scope (the hitch log names it)
+		GLenum result;
+		VR_ProfileBegin ("frame fence wait");
+		result = GL_ClientWaitSyncFunc (frame->fence, GL_SYNC_FLUSH_COMMANDS_BIT, timeout);
+		VR_ProfileEnd ();
+		// QVR END
+		if (result == GL_TIMEOUT_EXPIRED)
+			glFinish ();
+		else if (result == GL_WAIT_FAILED)
+			Sys_Error ("GL_AcquireFrameResources: wait failed (0x%04X)", glGetError ());
+		else if (result != GL_CONDITION_SATISFIED && result != GL_ALREADY_SIGNALED)
+			Sys_Error ("GL_AcquireFrameResources: sync failed (0x%04X)", result);
+		VR_TracyBegin ("frame resources: fence deleted", 0); // QVR: (profiling builds)
+		GL_DeleteSyncFunc (frame->fence);
+		VR_TracyEnd (); // QVR
+		frame->fence = NULL;
+	}
+
+	VR_TracyBegin ("frame resources: old buffers deleted", 0); // QVR: (profiling builds)
+	num_garbage_bufs = VEC_SIZE (frame->garbage);
+	for (i = 0; i < num_garbage_bufs; i++)
+		GL_DeleteBuffer (frame->garbage[i]);
+	VEC_CLEAR (frame->garbage);
+	VR_TracyEnd (); // QVR
+}
+
+/*
+====================
+GL_ReleaseFrameResources
+====================
+*/
+void GL_ReleaseFrameResources (void)
+{
+	frameres_t *frame = &frameres[frameres_idx];
+
+	SDL_assert (!frame->fence);
+	frame->fence = GL_FenceSyncFunc (GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
+
+	if (!frame->fence)
+		Sys_Error ("glFenceSync failed (error code 0x%04X)", glGetError ());
+
+	dev_stats.gpu_upload = frameres_host_offset;
+	dev_peakstats.gpu_upload = q_max (dev_peakstats.gpu_upload, dev_stats.gpu_upload);
+
+	gl_frameres_serial++; // QVR
+	if (++frameres_idx == countof (frameres))
+		frameres_idx = 0;
+
+	frameres_host_offset = 0;
+	frameres_device_offset = 0;
+}
+
+/*
+====================
+GL_Upload
+====================
+*/
+void GL_Upload (GLenum target, const void *data, size_t numbytes, GLuint *outbuf, GLbyte **outofs)
+{
+	size_t align;
+	frameres_t *frame;
+
+	align = (target == GL_UNIFORM_BUFFER) ? ubo_align : ssbo_align;
+	frameres_host_offset = (frameres_host_offset + align) & ~align;
+
+	if (frameres_host_offset + numbytes > frameres_host_buffer_size)
+	{
+		frameres_host_buffer_size = frameres_host_offset + ((numbytes + align) & ~align);
+		frameres_host_buffer_size += frameres_host_buffer_size >> 1;
+		GL_AllocFrameResources (FRAMERES_HOST_BUFFER_BIT);
+	}
+
+	frame = &frameres[frameres_idx];
+	if (frame->host_ptr)
+		memcpy (frame->host_ptr + frameres_host_offset, data, numbytes);
+	else
+	{
+		GL_BindBuffer (target, frame->host_buffer);
+		GL_BufferSubDataFunc (target, frameres_host_offset, numbytes, data);
+	}
+
+	*outbuf = frame->host_buffer;
+	*outofs = (GLbyte*) frameres_host_offset;
+
+	frameres_host_offset += numbytes;
+}
+
+/*
+====================
+GL_ReserveDeviceMemory
+====================
+*/
+void GL_ReserveDeviceMemory (GLenum target, size_t numbytes, GLuint *outbuf, size_t *outofs)
+{
+	size_t align;
+	frameres_t *frame;
+
+	align = (target == GL_UNIFORM_BUFFER) ? ubo_align : ssbo_align;
+	frameres_device_offset = (frameres_device_offset + align) & ~align;
+
+	if (frameres_device_offset + numbytes > frameres_device_buffer_size)
+	{
+		frameres_device_buffer_size = frameres_device_offset + ((numbytes + align) & ~align);
+		frameres_device_buffer_size += frameres_device_buffer_size >> 1;
+		GL_AllocFrameResources (FRAMERES_DEVICE_BUFFER_BIT);
+	}
+
+	frame = &frameres[frameres_idx];
+
+	*outbuf = frame->device_buffer;
+	*outofs = frameres_device_offset;
+
+	frameres_device_offset += numbytes;
+}
