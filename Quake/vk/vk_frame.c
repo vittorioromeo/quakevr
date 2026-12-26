@@ -223,7 +223,10 @@ VkCommandBuffer vk_uploads (void)
 {
 	vk_uploads_epoch ();
 	if (!uploads)
+	{
 		uploads = BeginCommands ("uploads");
+		vk_query_batch_start (uploads, 0);
+	}
 	Gathered ();
 	return uploads;
 }
@@ -320,7 +323,7 @@ static void Submit (const VkCommandBuffer *cbs, int count, const char *what)
 		{.sType = VK_STRUCTURE_TYPE_SEMAPHORE_SUBMIT_INFO, .semaphore = timeline, .value = submitted + 1, .stageMask = VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT},
 		{.sType = VK_STRUCTURE_TYPE_SEMAPHORE_SUBMIT_INFO, .semaphore = shownsignal, .stageMask = VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT}};
 	const VkSubmitInfo2 info = {.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO_2,
- .pNext=vk_reflex_submission (),
+								.pNext = vk_reflex_submission (),
 								.waitSemaphoreInfoCount = shownwait ? 1 : 0,
 								.pWaitSemaphoreInfos = &wait,
 								.commandBufferInfoCount = (uint32_t) count,
@@ -434,6 +437,7 @@ void vk_stream_begin (qvk_cmd *c)
 	if (c->cb)
 		return;
 	c->cb = BeginCommands (streamnames[c->stream]);
+	vk_query_batch_start (c->cb, c->stream + 1);
 	c->wrotestages = 0;
 	c->wrote = 0;
 	memset (&c->sent, 0, sizeof (c->sent));
@@ -489,6 +493,9 @@ static void SubmitAll (const char *what)
 	int				count = 0, s;
 	if (vk_recording)
 		RecordRound ();
+	int last = QVK_STREAMS - 1;
+	while (last >= 0 && !streams[last].cb)
+		--last;
 	if ((cbs[count] = EndUploads ()) != VK_NULL_HANDLE)
 		count++;
 	for (s = 0; s < QVK_STREAMS; s++)
@@ -497,7 +504,9 @@ static void SubmitAll (const char *what)
 		if (!c->cb)
 			continue;
 		vk_query_break (c, false);
-		vk_settle (c);
+		vk_query_stream_end (c);
+		if (s == last)
+			vk_query_batch_end (c, shownwait != VK_NULL_HANDLE);
 		vk_must (vkEndCommandBuffer (c->cb), "vkEndCommandBuffer");
 		cbs[count++] = c->cb;
 		c->cb = VK_NULL_HANDLE;

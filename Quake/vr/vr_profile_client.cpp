@@ -401,6 +401,11 @@ qvk_query timeBegin(qvk_cmd* c, const char* name)
 {
     return qvk_query_begin(c, QVK_Q_TIME, name);
 }
+za::U64 submissionIdle()
+{
+    return qvk_submission_idle();
+}
+
 za::U64 frameNumber()
 {
     return qvk_frame_number();
@@ -477,24 +482,25 @@ void initView()
     Cmd_AddCommand("vr_dlights_list", [] { seat::withLocalSeat(Cmd_LocalSeat(), dlightsList); });
     Cmd_AddCommand("vr_profile_cost", cost_f);
     static constexpr View view{
-        .beginFrame    = beginFrame,
-        .inVR          = inVR,
-        .appendContext = appendContext,
-        .labelBegin    = qvk_label_begin,
-        .labelEnd      = qvk_label_end,
-        .scopeTimers   = scopeTimers,
-        .timeBegin     = timeBegin,
-        .timeEnd       = qvk_query_end,
-        .timeDone      = timeDone,
-        .frameNumber   = frameNumber,
-        .passTimes     = passTimes,
-        .tagOf         = perfrec::tagOf,
-        .scopeBegin    = perfrec::scopeBegin,
-        .scopeEnd      = perfrec::scopeEnd,
-        .recording     = recordingFrames,
-        .sampleAll     = sampleAll,
-        .cpuFrame      = cpuFrame,
-        .gpuFrame      = gpuFrame,
+        .beginFrame     = beginFrame,
+        .inVR           = inVR,
+        .appendContext  = appendContext,
+        .labelBegin     = qvk_label_begin,
+        .labelEnd       = qvk_label_end,
+        .scopeTimers    = scopeTimers,
+        .timeBegin      = timeBegin,
+        .timeEnd        = qvk_query_end,
+        .timeDone       = timeDone,
+        .frameNumber    = frameNumber,
+        .submissionIdle = submissionIdle,
+        .passTimes      = passTimes,
+        .tagOf          = perfrec::tagOf,
+        .scopeBegin     = perfrec::scopeBegin,
+        .scopeEnd       = perfrec::scopeEnd,
+        .recording      = recordingFrames,
+        .sampleAll      = sampleAll,
+        .cpuFrame       = cpuFrame,
+        .gpuFrame       = gpuFrame,
     };
     attachView(view);
 }

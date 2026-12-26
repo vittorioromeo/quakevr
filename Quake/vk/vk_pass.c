@@ -992,8 +992,8 @@ qvk_cmd *qvk_pass_begin (qvk_stream s, const qvk_pass *chain, int count)
 	c->open = true;
 	vk_crumb (chain[0].name);
 	vk_check_pass (c, true);
-	vk_settle (c);
 	vk_pass_time (c, true);
+	vk_settle (c); // include the wait for any preceding compute writes in the consumer pass
 	qvk_label_begin (c, chain[0].name);
 	Begin (o, &shape, false);
 	EnterStep (o);

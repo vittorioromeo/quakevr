@@ -236,6 +236,7 @@ struct Capture
     double                      gpuPhaseSum[PhaseCount]{};
     double                      gpuSpanSum{0.0}; // the frames' first pass to the last one's end, and the passes in it
     double                      gpuPassesSum{0.0};
+    double                      gpuIdleSum{0.0}; // between submissions, excluding the display
     double                      gpuWaitSum{0.0}; // the GPU idle for the display, not in the span
     za::Vector<profile::PassMs> gpuPasses;       // each pass by its name, summed
     int                         gpuFrames{0};
@@ -605,7 +606,11 @@ void finish()
         fprintf(f, "%s\"%s\": %.4f", first ? "" : ", ", jsonEscaped(p.name).cStr(), p.ms / gpuFrames);
         first = false;
     }
-    fprintf(f, "},\n  \"gpu_span_ms\": %.4f,\n  \"gpu_wait_ms\": %.4f,\n", c.gpuSpanSum / gpuFrames, c.gpuWaitSum / gpuFrames);
+    fprintf(f,
+            "},\n  \"gpu_span_ms\": %.4f,\n  \"gpu_wait_ms\": %.4f,\n  \"gpu_idle_ms\": %.4f,\n",
+            c.gpuSpanSum / gpuFrames,
+            c.gpuWaitSum / gpuFrames,
+            c.gpuIdleSum / gpuFrames);
     fprintf(f, "  \"heap_requested_kib\": %.1f,\n", static_cast<double>(c.heapRequestedBefore - c.heapRequestedStart) / 1024.0);
     fprintf(f, "  \"counts\": {");
     for (int k = 0; k < CountCount; k++)
@@ -727,7 +732,7 @@ void begin_f()
     c.countSamples = 0;
     c.markCount    = 0;
     c.loads.clear();
-    c.gpuSpanSum = c.gpuPassesSum = c.gpuWaitSum = 0.0;
+    c.gpuSpanSum = c.gpuPassesSum = c.gpuWaitSum = c.gpuIdleSum = 0.0;
     c.gpuPasses.clear();
     c.gpuPasses.reserve(64);
     c.gpuFrames   = 0;
@@ -902,6 +907,7 @@ void gpuFrame(const profile::GpuTimes& times)
     c.gpuSpanSum += times.spanMs;
     c.gpuPassesSum += times.passesMs;
     c.gpuWaitSum += times.waitMs;
+    c.gpuIdleSum += times.idleMs;
     c.gpuEyes.pushBack(static_cast<float>(times.eyesMs));
     c.gpu3d.pushBack(static_cast<float>(times.phases[profile::View3D]));
     c.renderScale.pushBack(dynres::scale());

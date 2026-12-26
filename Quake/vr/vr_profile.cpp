@@ -476,7 +476,9 @@ void readPass(void* ctx, const char* name, qvk_stream stream, uint64_t from, uin
             return;
         }
     }
-    r.add(passName(name), ms, from, to, true); // (the core's own: the window's present)
+    // A core-owned storage barrier can precede VIEWS. Only a presentation
+    // pass can spend the preceding interval waiting for a display image.
+    r.add(passName(name), ms, from, to, stream == QVK_WINDOW && ZA_STRNCMP(name, "stream storage barrier", 47) != 0);
 }
 
 // The frame from its first piece's begin to its last one's end, and the wait for the display in it.
@@ -563,7 +565,8 @@ void resolveGpu()
     const double eyes = eyesGpuMs(ms);
     double       span = 0.0, wait = 0.0;
     frameSpan(span, wait);
-    const GpuTimes times{ms, span, wait, r.sum, eyes, capture.passMs, f.kept};
+    const double   idle = static_cast<double>(profiler.graphics->submissionIdle()) / 1e6;
+    const GpuTimes times{ms, za::max(0.0, span - idle), wait, idle, r.sum, eyes, capture.passMs, f.kept};
     profiler.graphics->gpuFrame(f.serial, &times);
     if (!f.kept)
     {

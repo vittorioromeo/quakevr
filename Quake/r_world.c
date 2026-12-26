@@ -1167,6 +1167,7 @@ static void R_DispatchPlan (r_view_t *v)
 	bplan.cmdbuf = qvk_gpu_space ((uint32_t) (bplan.numcalls * sizeof (bmodel_draw_indirect_t)));
 	bplan.viewcmds = qvk_gpu_space ((uint32_t) (q_max (R_CulledCommands () + gl_bmodel_litcmd_count, 1) * sizeof (bmodel_draw_indirect_t)));
 
+	VR_ProfileWorkBegin (c, "world culling");
 	qvk_label_begin (c, "world cull");
 	R_CullWorld (v, c, bplan.viewcmds, &region);
 	{
@@ -1180,6 +1181,7 @@ static void R_DispatchPlan (r_view_t *v)
 	}
 	R_DispatchMerges (c);
 	qvk_label_end (c);
+	VR_ProfileWorkEnd (c);
 	R_WorldCulledView (); // QVR: (vr_world_culled)
 }
 

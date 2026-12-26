@@ -6,7 +6,7 @@ all but cost.
   passes  a benchmark window (vr_bench) flat and with the mock headset: every pass that r_passlist names is in gpu_phase_ms and in
           gpu_pass_ms. gpu_pass_ms (the passes, and the GPU work outside passes that has a name: mips, copies) and "between passes"
           (what has none, and the gaps) add up to gpu_span_ms: the frame from its first pass's begin to its last one's end without
-          gpu_wait_ms, the present's wait for the window's next image. They are at least 97% of it (on a tiler, where no time can be
+          gpu_wait_ms (presentation) and gpu_idle_ms (measured queue gaps). They are at least 97% of it (on a tiler, where no time can be
           taken outside passes, that is printed, not judged). No phase is over the passes' sum
   keys    the same files have every key that the scripts read and the OpenGL reference's files had (KEYS, GPU_PHASES); needs passes
   vram    vr_vram_report's CSV has every image and buffer that the core has (vr_vk_memory list), by name, with the same bytes (a window's
@@ -85,6 +85,8 @@ def passes(a, form):
         for where, there in (("gpu_phase_ms", phases), ("gpu_pass_ms", each)):
             missing = [p for p in listed if p not in there]
             check(not missing, "%s: every one is in %s%s" % (file, where, ": not " + ", ".join(missing) if missing else ""))
+        check("gpu_idle_ms" in j and j["gpu_idle_ms"] >= 0 and j["gpu_wait_ms"] >= 0,
+              "%s: display wait %.4f ms, inter-submit idle %.4f ms" % (file, j["gpu_wait_ms"], j.get("gpu_idle_ms", -1)))
         total = sum(each.values())
         print("    " + ", ".join("%s %.4f" % p for p in each.items()))
         check(j["gpu_frames"] >= 100, "%s: %d frames' times came back" % (file, j["gpu_frames"]))

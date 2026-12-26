@@ -247,6 +247,7 @@ static void R_LightGridFill (const r_view_t *v, qvk_image image)
 	qvk_cmd *c = qvk_stream_cmd (QVK_BEFORE);
 	int e, i;
 
+	VR_ProfileWorkBegin (c, "light clustering");
 	qvk_label_begin (c, "Light clustering");
 	qvk_set_view (c, &v->set);
 	for (e = 0; e < v->eyes; e++)
@@ -263,6 +264,7 @@ static void R_LightGridFill (const r_view_t *v, qvk_image image)
 		qvk_dispatch (c, &d);
 	}
 	qvk_label_end (c);
+	VR_ProfileWorkEnd (c);
 }
 
 #ifndef QVR_RELEASE

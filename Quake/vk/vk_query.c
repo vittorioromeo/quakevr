@@ -9,6 +9,7 @@
 #define ENTRIES		 8192 // queries remembered: some eighty frames of them
 #define POOL_QUERIES 1024
 #define PLACES		 2 // of every query: a pass of two views takes two (of a timestamp the first counts), and lavapipe two behind such a pass as well
+#define MOST_BATCHES 32
 #define MOST_PASSES	 256
 #define MOST_OPEN	 16
 
@@ -42,6 +43,12 @@ typedef struct {
 	pools_t	   kinds[P_KINDS];
 	part_t	  *parts[P_KINDS];
 	int		   numparts[P_KINDS], maxparts[P_KINDS];
+	struct {
+		int finish, start; // end of a render batch and start of the next one
+		int first;        // rank of the first command buffer on the queue
+		int passes;       // pass count at the boundary
+	} gaps[MOST_BATCHES];
+	int numgaps, viewsStart;
 	passtime_t passes[MOST_PASSES];
 	int		   numpasses;
 	uint64_t   number; // the frame's
@@ -78,6 +85,7 @@ static stream_t	  streams[QVK_STREAMS] = {{.pass = -1}, {.pass = -1}, {.pass = -
 static passtime_t donepasses[MOST_PASSES]; // of the newest frame that is done
 static uint64_t	  donetimes[MOST_PASSES][2], doneframe;
 static int		  numdone;
+static uint64_t idleNs;
 static double	  tick; // ns
 static uint64_t	  tickmask;
 static bool		  asked, precise, statistics;
@@ -230,6 +238,21 @@ static void TakeFrame (frame_t *f)
 	{
 		numdone = 0;
 		doneframe = f->number;
+		idleNs = 0;
+		for (k = 0; k < f->numgaps; k++)
+		{
+			uint64_t finish[3], start[3];
+			if (f->gaps[k].start < 0 || f->gaps[k].passes >= f->numpasses)
+				continue;
+			if (Take (f, P_TIME, &f->parts[P_TIME][f->gaps[k].finish], finish) &&
+				Take (f, P_TIME, &f->parts[P_TIME][f->gaps[k].start], start))
+			{
+				// A later batch can start while the earlier batch is still in flight.
+				const uint64_t delta = (start[0] - finish[0]) & tickmask;
+				if (delta <= tickmask / 2)
+					idleNs += Nanoseconds (delta);
+			}
+		}
 		for (k = 0; k < f->numpasses; k++)
 		{
 			uint64_t from[3], to[3];
@@ -273,6 +296,7 @@ void vk_query_reset (int frame)
 			}
 		f->numparts[kind] = 0;
 	}
+	f->numgaps = 0;
 	f->numpasses = 0;
 	f->number = qvk_frame_number ();
 }
@@ -293,6 +317,7 @@ void vk_query_close (void)
 	for (k = 0; k < QVK_STREAMS; k++)
 		streams[k] = (stream_t) {.pass = -1};
 	current = numdone = 0;
+	idleNs = 0;
 	nextentry = 0;
 	asked = false;
 }
@@ -465,7 +490,7 @@ void vk_query_abort (qvk_cmd *c)
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // A pass's two timestamps: before its render pass begins and after it has ended.
 
-void vk_pass_time (qvk_cmd *c, bool begin)
+static void Time (qvk_cmd *c, bool begin, const char *name)
 {
 	stream_t   *st = &streams[c->stream];
 	frame_t	   *f = &frames[current];
@@ -477,7 +502,7 @@ void vk_pass_time (qvk_cmd *c, bool begin)
 			return;
 		vk_stream_begin (c);
 		p = &f->passes[f->numpasses];
-		q_strlcpy (p->name, c->chain[0].name ? c->chain[0].name : "?", sizeof (p->name));
+		q_strlcpy (p->name, name ? name : "?", sizeof (p->name));
 		p->stream = c->stream;
 		p->ended = false;
 		p->from = (uint32_t) Stamp (c, 0, false);
@@ -491,6 +516,81 @@ void vk_pass_time (qvk_cmd *c, bool begin)
 		st->pass = -1;
 	}
 }
+
+void vk_pass_time (qvk_cmd *c, bool begin)
+{
+	Time (c, begin, begin ? c->chain[0].name : NULL);
+}
+
+// Compute writes at the end of BEFORE become visible here to the indirect
+// draws in VIEWS. Time that existing barrier separately from both consumers
+// and queue idle. This operation is outside render passes on desktop only.
+void vk_query_stream_end (qvk_cmd *c)
+{
+	if (!c->wrotestages)
+		return;
+	if (qvk_device ()->tiler || !tickmask)
+	{
+		vk_settle (c);
+		return;
+	}
+	Time (c, true, "stream storage barrier");
+	vk_settle (c);
+	// A bottom-of-pipe stamp in BEFORE can retire before its writes have
+	// become visible to VIEWS. Time through the start of the consuming
+	// command buffer in this same submission, before any of its work.
+	const int pass = streams[c->stream].pass;
+	if (pass >= 0 && c->stream == QVK_BEFORE && vk_stream (QVK_VIEWS)->cb)
+	{
+		frame_t *f = &frames[current];
+		f->passes[pass].to = (uint32_t) f->viewsStart;
+		f->passes[pass].ended = true;
+		streams[c->stream].pass = -1;
+	}
+	else
+		Time (c, false, NULL);
+}
+
+// Only count the empty interval between the last stage of one submission
+// and the first stage of the next. The host can record the streams out of
+// order. The first buffer on the queue (uploads first) supplies the start.
+void vk_query_batch_start (VkCommandBuffer cb, int rank)
+{
+	frame_t *f = &frames[current];
+	if (rank == QVK_VIEWS + 1 && tickmask && !qvk_device ()->tiler)
+		f->viewsStart = Stamp (vk_stream (QVK_VIEWS), 0, true);
+	const int k = f->numgaps - 1;
+	if (k < 0 || rank >= f->gaps[k].first)
+		return;
+	f->gaps[k].first = rank;
+	const int place = NewPart (P_TIME, 0, false);
+	const part_t *p = &f->parts[P_TIME][place];
+	f->gaps[k].start = place;
+	vkCmdWriteTimestamp2 (cb, VK_PIPELINE_STAGE_2_TOP_OF_PIPE_BIT, f->kinds[P_TIME].pools[p->pool].pool, (uint32_t) p->place);
+}
+
+void vk_query_batch_end (qvk_cmd *last, bool present)
+{
+	frame_t *f = &frames[current];
+	if (!tickmask || !f->numpasses || qvk_device ()->tiler)
+		return;
+	// The profiler accounts for the acquire before a present separately.
+	if (f->numgaps)
+	{
+		f->gaps[f->numgaps-1].first = -1;
+		if (present)
+			f->gaps[f->numgaps-1].start = -1;
+	}
+	if (present || f->numgaps == MOST_BATCHES)
+		return;
+	const int k = f->numgaps++;
+	f->gaps[k].finish = Stamp (last, 0, true);
+	f->gaps[k].start = -1;
+	f->gaps[k].first = QVK_STREAMS + 1;
+	f->gaps[k].passes = f->numpasses;
+}
+
+uint64_t qvk_submission_idle (void) { return idleNs; }
 
 uint64_t qvk_pass_times (void (*line) (void *ctx, const char *name, qvk_stream s, uint64_t from, uint64_t to), void *ctx)
 {

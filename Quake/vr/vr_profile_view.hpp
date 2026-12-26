@@ -21,12 +21,13 @@ struct GpuPiece
     bool        present; // the core's own last pass, which waits for the display to give an image back
 };
 // A frame's GPU times. Neither passes nor work overlap: spanMs - passesMs is what the GPU did that nobody named
-// (barriers; on a tiler all work outside passes), and its idling between two submits.
+// (barriers and, on a tiler, work outside passes). Idle intervals are reported separately.
 struct GpuTimes
 {
     const double (&phases)[PhaseCount];
-    double                    spanMs;   // from the first one's begin to the last one's end, without waitMs
+    double                    spanMs;   // from the first one's begin to the last one's end, without waitMs or idleMs
     double                    waitMs;   // the GPU idle for an image of the window's swapchain, before the last pass
+    double                    idleMs;   // measured queue gaps between render submissions
     double                    passesMs; // their sum
     double                    eyesMs;
     const za::Vector<PassMs>& passes;
@@ -48,6 +49,7 @@ struct View
     void (*timeEnd)(qvk_cmd*, qvk_query);
     bool (*timeDone)(qvk_query, double& ms, za::U64& from); // `from`: on the passes' clock
     za::U64 (*frameNumber)();
+    za::U64 (*submissionIdle)();
     za::U64 (*passTimes)(PassTimeLine line, void* ctx);
     int (*tagOf)(const char*);
     bool (*scopeBegin)(int);

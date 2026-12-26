@@ -5,8 +5,8 @@
 // phase's CPU time (vr_profile.hpp's Phase), each GPU phase's time as it is read back (the eyes, the shadow maps, the
 // world, the models, the particles, the decals...) and each pass's by its name ("gpu_phase_ms" has both; "gpu_pass_ms"
 // the passes and the named work outside them alone, which don't overlap: their sum and "between passes" are the
-// frame's, "gpu_span_ms", in which the GPU's wait for the display, "gpu_wait_ms", is not), the frame's traces, draw
-// calls and alias models, and the main thread's heap events; and every 16th frame what there is (edicts, monsters
+// frame's, "gpu_span_ms", in which the wait for the display and measured queue gaps are excluded), the frame's traces,
+// draw calls and alias models, and the main thread's heap events; and every 16th frame what there is (edicts, monsters
 // alive, Box3D bodies awake, particles, decals, lights). vr_bench_end (or the frame count, or the seconds, reached)
 // writes it all to <gamedir>/profile/bench/<name>.json: means, medians, 95th and 99th percentiles, worst frames, hitch
 // counts, the graphics settings and the counts at the start and end (scripts check the set-up was the same from run to

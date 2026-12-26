@@ -3,6 +3,7 @@
 #include "vr_studio_world.hpp"
 #include "vr_api_core.h"
 #include "vr_visor.hpp"
+#include "vr_profile.h"
 #include "vr_bullettime.hpp"
 #include "vr_hash.hpp"
 #include "cvars/vr_cvars_flat.hpp"
@@ -1297,6 +1298,7 @@ void eachBox(int x, int y, int w, int h, float scale, float pad, F&& draw)
     }
     const float    half = static_cast<float>(hw) / static_cast<float>(w);
     qvk_cmd* const copy = qvk_stream_cmd(QVK_WINDOW);
+    VR_ProfileWorkBegin(copy, "visor downsample");
     boxes(0,
           0,
           hw,
@@ -1319,6 +1321,7 @@ void eachBox(int x, int y, int w, int h, float scale, float pad, F&& draw)
                   {sx(bx), sy(by), sx(bx + bw) - sx(bx), sy(by + bh) - sy(by)},
                   true);
     });
+    VR_ProfileWorkEnd(copy);
     gfx::RenderTarget* from = &gp.sceneA;
     gfx::RenderTarget* to   = &gp.sceneB;
     for (int i = 0; i < passes; i++)

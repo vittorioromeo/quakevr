@@ -174,7 +174,10 @@ void		vk_query_leave (qvk_cmd *c, bool jumped);	 // before every step's end, the
 void		vk_query_abort (qvk_cmd *c);				 // qvk_passes_abort, for every stream, once its pass has ended
 void		vk_query_break (qvk_cmd *c, bool inpass);  // vk_passes_break (c, true), before it ends the render pass
 void		vk_query_resume (qvk_cmd *c, bool inpass); // vk_passes_resume (c, true), once the render pass is open again
-void		vk_query_close (void);
+void        vk_query_stream_end (qvk_cmd *c);
+void        vk_query_batch_start (VkCommandBuffer cb, int rank);
+void        vk_query_batch_end (qvk_cmd *last, bool present);
+void        vk_query_close (void);
 const char *vk_label (const qvk_cmd *c); // the innermost open one, or NULL
 
 // ---- the passes' side of a read in the middle of one (piece B2: vk_pass.c; till then the stub, whose passes record nothing)
