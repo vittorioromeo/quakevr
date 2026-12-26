@@ -9,8 +9,6 @@ foreach(qvr_policy CMP0091 CMP0141)
 endforeach()
 project(ironwail VERSION ${IRONWAIL_VERSION})
 
-cmake_policy(SET CMP0072 NEW)   #OpenGL_GL_PREFERENCE to GLVND
-
 # QVR: the Windows build (CMake + Ninja + clang-cl, Windows/cmake/clangcl-toolchain.cmake; docs/vr-port/BUILD_SPEED.md,
 # "Building with CMake on Windows"; the presets in CMakePresets.json, their folders in Misc/quakevr/qvr_paths.py): Release
 # optimised for speed (/O2 /Ob3 /Gw, string pooling, no security checks; no ThinLTO, QVR_LTO=ON for it), the static
@@ -78,9 +76,6 @@ if (ANDROID) # QVR: the Quest's build (Android/android.cmake: SDL2 from source, 
 	include(${CMAKE_CURRENT_SOURCE_DIR}/Android/android.cmake)
 else()
 find_package(SDL2 REQUIRED)
-if (NOT QVR_DEDICATED)
-	find_package(OpenGL REQUIRED)
-endif()
 if (NOT QVR_WINCLANG) # QVR: the Windows build compiles its own (Quake/vr/vr.cmake, qvr_curl)
 	find_package(CURL)
 endif()
@@ -113,7 +108,7 @@ if (WIN32 AND NOT QVR_DEDICATED)
 	endif()
 endif()
 
-file(GLOB IWAIL_SRC CONFIGURE_DEPENDS "Quake/*.c" "Quake/*.h")
+file(GLOB IWAIL_SRC CONFIGURE_DEPENDS "Quake/*.c" "Quake/*.h" "Quake/vk/*.c" "Quake/vk/*.h") # QVR: vk/: the Vulkan core
 
 list(REMOVE_ITEM IWAIL_SRC ${CMAKE_CURRENT_SOURCE_DIR}/Quake/lodepng.h)
 list(REMOVE_ITEM IWAIL_SRC ${CMAKE_CURRENT_SOURCE_DIR}/Quake/lodepng.c)
@@ -183,13 +178,8 @@ else()
 	target_compile_definitions(ironwail PRIVATE WITHOUT_CURL)
 endif()
 
-if (ANDROID OR QVR_DEDICATED)
-	# (GLES and EGL: Android/android.cmake; dedicated links no renderer or OpenGL)
-elseif (OpenGL::OpenGL)
-	target_link_libraries(ironwail PRIVATE OpenGL::OpenGL)
-else()
-	target_link_libraries(ironwail PRIVATE OpenGL::GL)
-endif()
+# QVR: no GL library on any platform (the Vulkan port): the unported files' GL calls end in Quake/gl_null.c, and SDL loads the
+# Vulkan loader by itself.
 
 target_compile_definitions(ironwail PRIVATE $<$<CONFIG:Debug>:DEBUG=1> $<$<NOT:$<CONFIG:Debug>>:NDEBUG=1> USE_SDL2 USE_CODEC_WAVE)
 if (MSVC)

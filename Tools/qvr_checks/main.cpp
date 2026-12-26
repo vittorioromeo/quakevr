@@ -66,6 +66,7 @@ constexpr Check checks[] = {
     {"tune_set", checkTuneSet, "no cvar_set of a tuning constant (it never applies: bi::tune_set / tunableSet; Misc/quakevr/tune_set_check.py; Python)"},
     {"tunable_areas", checkTunableAreas, "Quake/vr/tunables/ matches vr_tunables.inc (Misc/quakevr/includes/gen_tunable_areas.py --check; Python)"},
     {"gl_api", checkGlApi, "Quake/q_glapi.h declares the GL names the engine uses (Misc/quakevr/includes/gen_q_glapi.py --check; Python)"},
+    {"vk_ported", checkVkPorted, "the files of Quake/ported.txt, which the Vulkan port is done with, name nothing of GL's (Misc/quakevr/vulkan/ledger.py --check; Python)"},
     {"iw_markers", checkIwMarkers, "every change to an original Ironwail file carries a QVR marker (Misc/quakevr/iw_diff.py --check --strict; Python; docs/vr-port/IRONWAIL_ISOLATION.md)"},
     {"format", checkFormat, "the first-party files in scope are clang-formatted [--all | --fix | --base REF | files...] (Misc/quakevr/clang_checks.py; Python)"},
     {"tidy", checkTidy, "clang-tidy over the first-party files in scope, no finding past the baseline [--all | --fix | files...] (Misc/quakevr/clang_checks.py; Python; not in all)"},
@@ -111,6 +112,7 @@ constexpr AllEntry allEntries[] = {
     {"tune_set", 12, "TUNE SET CHECK FAILED (a tuning constant is no cvar: use bi::tune_set, not cvar_set)", true},
     {"tunable_areas", 12, "TUNABLE AREAS CHECK FAILED (run python Misc/quakevr/includes/gen_tunable_areas.py: Quake/vr/vr_tunables.hpp)", true},
     {"gl_api", 12, "GL API CHECK FAILED (run python Misc/quakevr/includes/gen_q_glapi.py: Quake/q_gl.h)", true},
+    {"vk_ported", 12, "VK PORTED CHECK FAILED (a name of OpenGL's in a file that the Vulkan port is done with: docs/vr-port/vulkan/DESIGN.md, 9 and 11; Quake/ported.txt)", true},
     {"iw_markers", 12, "IW MARKERS CHECK FAILED (mark the change `// QVR: why`: docs/vr-port/IRONWAIL_ISOLATION.md; Misc/quakevr/iw_diff.py --check --strict lists them)", true},
     // The changed files only (since the merge base with origin/next). tidy is not here (minutes): qvr tidy, qvr_checks tidy.
     {"format", 12, "FORMAT CHECK FAILED (python Misc/quakevr/clang_checks.py format --fix, or qvr format -Fix: docs/vr-port/CODE_STYLE.md, 'Formatting and clang-tidy')", true},

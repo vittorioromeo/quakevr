@@ -7,6 +7,7 @@
 # stays in the headset; seat 1 fires and is hurt; the two listeners' sound, shared and on his own output, each output
 # measured (phase 4: sound on, SDL's dummy driver, the volume at 0.5); its menu's Quit and vr_coop_flatseat 0 take it out.
 # Prints the PASS/FAIL lines and "seat_mixed_test: N passed, M failed"; exits 1 on a failure.
+source "$(dirname "$0")/vulkan/not_drawn.sh"
 AGENT=${1:?agent}
 KIT=C:/OHWorkspace/qvr-kit
 S=C:/OHWorkspace/qvr-agents/$AGENT/scratch

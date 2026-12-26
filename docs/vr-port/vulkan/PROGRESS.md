@@ -8,3 +8,5 @@ One line a landed piece, newest last, written by `Misc/quakevr/vulkan/vk_land.sh
 | 12-26 00:57 | B4 | 7507a664b7 | Step 1: all 118 shader texts are files, proven equal to the strings; emptying the strings (step 2) waits for A1 |
 | 12-26 01:28 | A2 | 1ae868c945 | Reference tree with file mask and dumps, gfx self-test page, golden.py --flat/--single/--count, quest_ab.py and pc_ab.py, 625 pipelines, Quest 3's GL numbers |
 | 12-26 03:08 | A3 | 69a578a402 | Probes run on a 1.1 device and in the Quest 3's own OpenXR images; both forms of the finish timed at every foveation level |
+| 12-26 03:56 | A1 | 72b47df2dd | The contract's headers, stub core, null GL and ledger are in; the game builds and runs on three platforms without OpenGL and draws nothing yet |
+| 12-26 04:18 | B1 | 59b63275da | The real Vulkan device, memory, images, buffers, uploads, reads, streams and frame are in; -vkselftest objects passes on Windows, -vkmobile, lavapipe and Quest 3 |

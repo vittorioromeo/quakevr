@@ -1,0 +1,53 @@
+# not_drawn.txt -- the tests that need a drawn picture, while the port to Vulkan is under way: until a part of the renderer
+# is ported it draws nothing (Quake/gl_null.c), so they can't pass. They say "skipped: not drawn until the port".
+#
+# <test, below Misc/quakevr> <piece of DESIGN.md, section 11, that brings its picture back> [<regex>]
+#
+# Without a regex the whole test is skipped. With one, the test runs and only its FAILED checks whose text the regex finds
+# are skipped; the others count as ever (qvrtest.sh's check, qvrtest.py's Tally.check).
+# The piece that is named takes the line out when its picture is there; H1 wants the file empty.
+# QVR_NOT_DRAWN=run <test>: the test as if it weren't listed.
+#
+# whole tests
+btmenu_test.sh E5
+burnmark_test.sh F3
+dlmapviews_test.sh D2
+dlss_test.sh G4
+dlssfg_test.sh G4
+flatbt_test.sh E5
+flatfov_test.sh D1
+flathdr_test.sh G3
+flatscale_test.sh E4
+flatvisuals_test.sh D1
+flatxhair_test.sh F5
+gles_render_test.sh H1
+marksplit_test.sh D1
+permdecal_test.sh F3
+plates_model_test.sh D3
+propshadow_test.sh E6
+sa_shockarcs_test.sh E1
+seat_mixed_test.sh E2
+seat_render_test.sh E2
+shotframe_test.sh C2
+spacewarp_test.sh E4
+stereo_single_es_test.sh E2
+taaparticles_test.sh E4
+vrarms_test.sh D3
+vrmessages_test.sh F6
+waterzap_test.sh E1
+#
+# only these checks
+brushgrow_test.sh D1 is drawn \(not black\)$
+flatads_test.sh F5 ^crosshair: drawn hipfire
+flathit_test.sh F5 ^(punch|marks|vignette):
+flathud_test.sh C5 ^pixels:
+flatpose_test.sh D3 ^near: the gun at the camera
+geomodrender_test.sh D1 crater's faces drawn|crater changed the frame|crater shows texture|r_lightmap 1:
+geomodsmall_test.sh D1 the hole itself seen
+glchip_test.sh H1 the third way gives a picture|ladder of ways
+hub_picture_test.py E10 picture|the gate draws it
+hub_transition_test.py E10 its picture taken
+reload/reload_test.sh D3 sights keep their colour|blood stays on it
+taa_attach_test.sh E3 dynamic resolution stepped
+teleporters/teleportrender_test.sh D3 the weapons drawn
+tutorial_steps_test.sh F6 screen drawn in the view

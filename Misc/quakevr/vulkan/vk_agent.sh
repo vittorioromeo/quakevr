@@ -18,4 +18,5 @@ if [ ! -e "$LINK/.git" ]; then
     else git -C "$REPO" worktree add -q -b "agent/$NAME" "$LINK" "$REF" || exit 1; fi
 fi
 bash C:/OHWorkspace/qvr-kit/new_agent.sh "$NAME" "$REF" || exit 1
+python "$LINK/Misc/quakevr/vulkan/lane_links.py" "$NAME" 1-24 # (the data of its lanes: run.ps1 can't link it for a tree on F:)
 git -C "$LINK" log -1 --format="$NAME: branch agent/$NAME at %h %s"
