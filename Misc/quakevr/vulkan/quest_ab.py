@@ -239,18 +239,20 @@ def measure(out, scenes):
     """numbers.json of a launch: per scene the figures of its blocks (each figure the median of the blocks'). A figure that a
     fifth of a block's frames didn't give (a renderer without a GPU timer) is left out: never a zero. RuntimeError: a block has
     too few frames, the headset's own menu had the focus in it (the game then shows its last frame again and draws nothing), or the
-    game's own check of the eyes found them black last (a lost GPU context: 72 pictures a second of nothing)."""
+    GPU's timer stopped before its end (a lost GPU context: 72 pictures a second of nothing). The game's own check of the eyes
+    decides only where there was no timer at all: it calls an eye with under 2 % of lit pixels BLACK, an empty view too, and
+    looks no more once it has its answer for a map."""
     with open(out + "/qab.log", encoding="utf-8", errors="replace") as f:
         looks = [l for l in f if "VR: eyes check: the finished images" in l or "VR: eyes check: a picture" in l]
-    if looks and "BLACK" in looks[-1]:
-        raise RuntimeError(f"{out}: the eyes are black: {looks[-1].strip()[-200:]}")
-    blocks, name = {}, None
+    black = looks[-1].strip()[-200:] if looks and "BLACK" in looks[-1] else ""
+    blocks, name, timed = {}, None, 0
     with open(out + "/perf.csv", encoding="utf-8", errors="replace") as f:
         rows = csv.reader(l for l in f if not l.startswith("#"))
         cols = {c: i for i, c in enumerate(next(rows))}
         for r in rows:
             if len(r) < len(cols) - 1:
                 continue
+            timed += "gpu_span" in cols and r[cols["gpu_span"]] not in ("", "0")
             event = ",".join(r[cols["events"]:]) if r[cols["ev_mark_n"]] else ""
             m = re.search(r"\b((?:%s)_\d|x)\b" % "|".join(scenes), event)
             if m:
@@ -258,6 +260,8 @@ def measure(out, scenes):
                 continue  # (the mark's own frame belongs to neither side)
             if name:
                 blocks.setdefault(name, []).append(r)
+    if black and not timed:
+        raise RuntimeError(f"{out}: the eyes are black, and no GPU time says otherwise: {black}")
     runtime, clocks, mhz, temps, pid, scene, session = {}, {}, {}, {}, None, None, "unknown"
     for l in open(out + "/qab.log", encoding="utf-8", errors="replace"):
         m = re.search(r"I/QuakeVR\s*\(\s*(\d+)\)", l)
@@ -289,6 +293,8 @@ def measure(out, scenes):
                                    ("frame p50", "period", 0.5), ("draws", "draws", 0.5)):
                 values = of(col) if col in cols else []
                 given = len(values) >= 0.8 * len(rows) and (metric != "GPU p50" and metric != "GPU p99" or max(values) > 0)
+                if metric == "GPU p50" and timed and not given:
+                    raise RuntimeError(f"{out}: {s} block {k}: the GPU's timer stopped ({len(values)} of {len(rows)} frames): the GPU context is lost")
                 per.setdefault(metric, []).append(quantile(values, p) if given else None)
         res[s] = {m: round(statistics.median(v), 3) for m, v in per.items() if None not in v}
         if runtime.get(s):
@@ -299,7 +305,7 @@ def measure(out, scenes):
             total = re.search(r"TOTAL PSS:\s+(\d+)", open(f"{out}/{s}.meminfo.txt", encoding="utf-8").read())
             if total:
                 res[s]["memory MB"] = round(int(total[1]) / 1024)
-        res[s]["note"] = f"GPU level and clock {' / '.join(sorted(clocks.get(s, [])))}, {max(temps.get(s, [0])):.0f} C"
+        res[s]["note"] = f"GPU level and clock {' / '.join(sorted(clocks.get(s, [])))}, {max(temps.get(s, [0])):.0f} C" + ("; the game's check called the eyes BLACK: look at the picture" if black else "")
     with open(out + "/numbers.json", "w") as f:
         json.dump(res, f, indent=1)
     return res
