@@ -89,6 +89,7 @@ vr/vr_stereo.cpp
 vr/vr_stereo.hpp
 vr/vr_stereo_single.cpp
 vr/vr_stereo_single.hpp
+# D1: the world and the brush models
 r_world.c
 vr/iw/r_world_arrays.c
 vr/iw/r_world_bmodelwounds.c
@@ -122,3 +123,4 @@ vr/vr_particles.cpp
 vr/vr_text3d.cpp
 vr/vr_shotframe_test.cpp
 vr/vr_textweaks_test.cpp
+

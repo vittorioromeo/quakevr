@@ -57,7 +57,9 @@ layout(location = 1) in vec4 in_1;
 layout(location = 2) in float in_2;
 layout(location = 3) in uvec4 in_3;
 layout(location = 4) in float in_4;
-#define CASES case 0u: v = Value(in_0); break; case 1u: v = Value(in_1); break; case 2u: v = Value(in_2); break; case 3u: v = Value(in_3); break; case 4u: v = Value(in_4); break;
+layout(location = 5) in vec4 in_5;
+layout(location = 6) in vec4 in_6;
+#define CASES case 0u: v = Value(in_0); break; case 1u: v = Value(in_1); break; case 2u: v = Value(in_2); break; case 3u: v = Value(in_3); break; case 4u: v = Value(in_4); break; case 5u: v = Value(in_5); break; case 6u: v = Value(in_6); break;
 #elif LAYOUT == 6 // SHADOW
 layout(location = 0) in vec3 in_0;
 #define CASES case 0u: v = Value(in_0); break;

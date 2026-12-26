@@ -218,6 +218,8 @@ play   mirror                                                                   
 play   mirror                                                                      -           -    NONE|RGBA|-|NONE|TRIANGLES                 window:RGB10_A2/-/x1/v1                # vr_stereo.cpp
 play   mirror                                                                      -           -    NONE|RGBA|-|NONE|TRIANGLES                 scene:RGBA8/-/x1/v1                    # vr_stereo.cpp
 play   nis[NIS_WINDOW=0]                                                           -           -    -                                          dispatch                               # vr_upscale.cpp:703; upscale
+play   oit_resolve[MSAA=0]                                                         -           -    ALPHA|RGBA|-|NONE|TRIANGLES                scene:RGB10_A2/D32FS8/x1/v1            # the port
+play   oit_resolve[MSAA=0]                                                         -           -    ALPHA|RGBA|-|NONE|TRIANGLES                scene:RGBA16F/D32FS8/x1/v1             # the port
 play   vr_particles[PARTICLE_FORM=0,PARTICLE_HALF=0,PARTICLE_TRIMMED=0,PARTICLE_WASTED=0] -           -    PREMUL|RGBA|NOT_PER_SAMPLE|NONE|TRIANGLES  scene:R11G11B10F/D32FS8/x4/v1          # vr_gfx_gl.cpp:2453; world_qrp
 play   vr_particles[PARTICLE_FORM=0,PARTICLE_HALF=0,PARTICLE_TRIMMED=0,PARTICLE_WASTED=0] -           -    PREMUL|RGBA|NOT_PER_SAMPLE|NONE|TRIANGLES  scene:RGBA16F/D32FS8/x4/v1             # vr_gfx_gl.cpp:2453; world_qrp
 play   vr_particles_half                                                           -           -    PREMUL|RGBA|NOT_PER_SAMPLE|NONE|TRIANGLES  scene:R11G11B10F/D32FS8/x4/v1          # vr_gfx_gl.cpp:2690; 6 scenes
@@ -296,6 +298,7 @@ play   viewblend                                                                
 play   visor_blur                                                                  -           -    NONE|RGBA|-|NONE|TRIANGLES                 canvas:RGB10_A2/-/x1/v1                # vr_visor.cpp:1493; 64 scenes
 play   visor_layer                                                                 -           -    PREMUL|RGBA|-|NONE|TRIANGLES               canvas:RGBA8/-/x1/v1                   # vr_visor.cpp:1574; bullettime
 play   visor_layer                                                                 -           -    PREMUL|RGBA|-|NONE|TRIANGLES               post:RGBA16F/D32FS8/x1/v1              # vr_visor.cpp:1574; 64 scenes
+play   vr_triangles[MODE=2,BLENDED=0,RETRO=0]                                      -           -    NONE|RGBA|-|GFX|TRIANGLES                  scene:RGBA8/-/x1/v1                    # the port
 play   warpscale[WARP=0]                                                           -           -    NONE|RGBA|-|NONE|TRIANGLES                 scene:RGB10_A2/-/x1/v1                 # the port
 play   vr_triangles[MODE=0,BLENDED=1,RETRO=0]                                      -           -    ALPHA|RGBA|-|GFX|TRIANGLES                 eye:RGBA8/-/x1/v1/flipped              # vr_gfx_gl.cpp
 play   vr_triangles[MODE=0,BLENDED=1,RETRO=0]                                      -           -    ALPHA|RGBA|-|GFX|TRIANGLES                 scene:R11G11B10F/-/x1/v1               # vr_gfx_gl.cpp
@@ -322,6 +325,8 @@ play   warpscale[WARP=1]                                                        
 play   warpscale[WARP=1]                                                           -           -    NONE|RGBA|-|NONE|TRIANGLES                 window:RGB10_A2/-/x1/v1                # vr_stereo.cpp
 play   warpscale[WARP=1]                                                           -           -    NONE|RGBA|-|NONE|TRIANGLES                 scene:RGBA16F/-/x1/v1                  # vr_stereo.cpp
 play   warpscale[WARP=1]                                                           -           -    NONE|RGBA|-|NONE|TRIANGLES                 scene:RGBA16F/-/x1/v2                  # vr_stereo.cpp
+play   warpscale[WARP=0]                                                           -           -    NONE|RGBA|-|NONE|TRIANGLES                 scene:R11G11B10F/-/x1/v1               # the port
+play   water[OIT=0,DITHER=0]                                                       -           -    ALPHA|RGBA|-|WORLD_WIND|TRIANGLES          scene:RGB10_A2/D32FS8/x4/v1            # the port
 play   water[OIT=1,DITHER=0]                                                       -           -    OIT|RGBA|-|LIQUID|TRIANGLES                oit:RGBA16F+R8/D32FS8/x1/v1            # r_world_liquidmesh.c:34; 4 scenes
 play   water[OIT=1,DITHER=0]                                                       -           -    OIT|RGBA|-|LIQUID|TRIANGLES                oit:RGBA16F+R8/D32FS8/x4/v1            # r_world_liquidmesh.c:34; 27 scenes
 play   water[OIT=1,DITHER=0]                                                       -           -    OIT|RGBA|-|WORLD_WIND|TRIANGLES            oit:RGBA16F+R8/D24S8/x4/v1             # r_world.c:655; grass
@@ -344,8 +349,15 @@ play   world[OIT=0,DITHER=0,MODE=0,WORLD_ARRAYS=0]                              
 play   world[OIT=0,DITHER=0,MODE=0,WORLD_ARRAYS=0]                                 -           1    NONE|RGBA|WIRE|WORLD|TRIANGLES             scene:RGB10_A2/D32FS8/x4/v1            # the port
 play   world[OIT=0,DITHER=0,MODE=0,WORLD_ARRAYS=0]                                 -           1+2  NONE|RGBA|-|WORLD|TRIANGLES                scene:RGB10_A2/D32FS8/x4/v1            # the port
 play   world[OIT=0,DITHER=0,MODE=0,WORLD_ARRAYS=0]                                 -           1+2  NONE|RGBA|-|WORLD|TRIANGLES                scene:R11G11B10F/D32FS8/x1/v1          # the port
+play   world[OIT=0,DITHER=0,MODE=0,WORLD_ARRAYS=0]                                 -           1    NONE|RGBA|-|WORLD|TRIANGLES                scene:RGB10_A2/D32FS8/x1/v1            # the port
+play   world[OIT=0,DITHER=0,MODE=0,WORLD_ARRAYS=0]                                 -           1    NONE|RGBA|-|WORLD|TRIANGLES                scene:RGBA16F/D32FS8/x1/v1             # the port
 play   world[OIT=0,DITHER=0,MODE=1,WORLD_ARRAYS=0]                                 -           1    NONE|RGBA|COVERAGE|WORLD_WIND|TRIANGLES    scene:R11G11B10F/D32FS8/x4/v1          # r_world.c:655; 5 scenes
 play   world[OIT=0,DITHER=0,MODE=1,WORLD_ARRAYS=0]                                 -           1    NONE|RGBA|COVERAGE|WORLD_WIND|TRIANGLES    scene:RGBA16F/D32FS8/x4/v1             # r_world.c:655; 5 scenes
+play   world[OIT=0,DITHER=0,MODE=1,WORLD_ARRAYS=0]                                 -           1    NONE|RGBA|-|WORLD|TRIANGLES                scene:R11G11B10F/D32FS8/x1/v1          # the port
+play   world[OIT=0,DITHER=0,MODE=1,WORLD_ARRAYS=0]                                 -           1    NONE|RGBA|-|WORLD|TRIANGLES                scene:RGBA16F/D32FS8/x1/v1             # the port
+play   world[OIT=0,DITHER=0,MODE=1,WORLD_ARRAYS=0]                                 -           1    NONE|RGBA|COVERAGE|WORLD|TRIANGLES         scene:R11G11B10F/D32FS8/x4/v1          # the port
+play   world[OIT=0,DITHER=0,MODE=1,WORLD_ARRAYS=0]                                 -           1    NONE|RGBA|COVERAGE|WORLD|TRIANGLES         scene:RGB10_A2/D32FS8/x4/v1            # the port
+play   world[OIT=0,DITHER=0,MODE=1,WORLD_ARRAYS=0]                                 -           1    NONE|RGBA|COVERAGE|WORLD|TRIANGLES         scene:RGBA16F/D32FS8/x4/v1             # the port
 play   world[OIT=0,DITHER=0,MODE=2,WORLD_ARRAYS=0]                                 -           -    ALPHA|RGBA|-|LIQUID|TRIANGLES              scene:R11G11B10F/D32FS8/x4/v1          # r_world_liquidmesh.c:34; water
 play   world[OIT=0,DITHER=0,MODE=2,WORLD_ARRAYS=0]                                 -           -    ALPHA|RGBA|-|LIQUID|TRIANGLES              scene:RGBA16F/D32FS8/x4/v1             # r_world_liquidmesh.c:34; water
 play   world[OIT=0,DITHER=0,MODE=2,WORLD_ARRAYS=0]                                 -           -    ALPHA|RGBA|-|LIQUID|TRIANGLES              scene:RGB10_A2/D32FS8/x4/v1            # the port
@@ -354,6 +366,9 @@ play   world[OIT=0,DITHER=1,MODE=0,WORLD_ARRAYS=0]                              
 play   world[OIT=0,DITHER=2,MODE=0,WORLD_ARRAYS=0]                                 -           1    NONE|RGBA|-|WORLD|TRIANGLES                scene:R11G11B10F/D32FS8/x4/v1          # r_world.c:655; softemu
 play   world[OIT=0,DITHER=2,MODE=0,WORLD_ARRAYS=0]                                 -           1    NONE|RGBA|-|WORLD|TRIANGLES                scene:RGBA16F/D32FS8/x4/v1             # r_world.c:655; flat_retro, softemu
 play   world[OIT=1,DITHER=0,MODE=0,WORLD_ARRAYS=0]                                 -           1    OIT|RGBA|-|WORLD|TRIANGLES                 oit:RGBA16F+R8/D32FS8/x4/v1            # r_world.c:655; 4 scenes
+play   world[OIT=1,DITHER=0,MODE=0,WORLD_ARRAYS=0]                                 -           1    OIT|RGBA|-|WORLD|TRIANGLES                 scene:RGBA16F+R8/D32FS8/x1/v1          # the port
+play   world[OIT=1,DITHER=0,MODE=1,WORLD_ARRAYS=0]                                 -           1    OIT|RGBA|-|WORLD|TRIANGLES                 scene:RGBA16F+R8/D32FS8/x1/v1          # the port
+play   world[OIT=1,DITHER=0,MODE=1,WORLD_ARRAYS=0]                                 -           1    OIT|RGBA|-|WORLD|TRIANGLES                 scene:RGBA16F+R8/D32FS8/x4/v1          # the port
 play   world[OIT=1,DITHER=0,MODE=2,WORLD_ARRAYS=0]                                 -           -    OIT|RGBA|-|LIQUID|TRIANGLES                oit:RGBA16F+R8/D32FS8/x1/v1            # r_world_liquidmesh.c:34; flat_aa, taa
 play   world[OIT=1,DITHER=0,MODE=2,WORLD_ARRAYS=0]                                 -           -    OIT|RGBA|-|LIQUID|TRIANGLES                oit:RGBA16F+R8/D32FS8/x4/v1            # r_world_liquidmesh.c:34; 29 scenes
 play   world[OIT=1,DITHER=0,MODE=2,WORLD_ARRAYS=0]                                 -           -    OIT|RGBA|-|WORLD_WIND|TRIANGLES            oit:RGBA16F+R8/D32FS8/x1/v1            # r_world.c:655; portal_loop
@@ -369,6 +384,9 @@ play   world_decal_retro[OIT=0,DITHER=0,WORLD_ARRAYS=0]                         
 play   world_decal_retro[OIT=0,DITHER=0,WORLD_ARRAYS=0]                            -           1+2  NONE|RGBA|-|WORLD|TRIANGLES                scene:R11G11B10F/D32FS8/x4/v1          # r_world.c:655; world_depthwrite
 play   world_decal_retro[OIT=0,DITHER=0,WORLD_ARRAYS=0]                            -           1+2  NONE|RGBA|-|WORLD|TRIANGLES                scene:RGBA16F/D32FS8/x4/v1             # r_world.c:655; world_depthwrite
 play   world_decal_retro[OIT=0,DITHER=0,WORLD_ARRAYS=0]                            -           1+2  NONE|RGBA|-|WORLD|TRIANGLES                scene:RGB10_A2/D32FS8/x4/v1            # the port
+play   world_decal_retro[OIT=0,DITHER=0,WORLD_ARRAYS=0]                            -           1    NONE|RGBA|-|WORLD|TRIANGLES                scene:RGBA16F/D32FS8/x1/v1             # the port
+play   world_decal_retro[OIT=1,DITHER=0,WORLD_ARRAYS=0]                            -           1    OIT|RGBA|-|WORLD|TRIANGLES                 scene:RGBA16F+R8/D32FS8/x1/v1          # the port
+play   world_decal_retro[OIT=1,DITHER=0,WORLD_ARRAYS=0]                            -           1    OIT|RGBA|-|WORLD|TRIANGLES                 scene:RGBA16F+R8/D32FS8/x4/v1          # the port
 play   world_depth[WORLD_ARRAYS=0]                                                 -           1    NONE|NO_COLOR|-|WORLD_DECALS|TRIANGLES     scene:R11G11B10F/D32FS8/x4/v1          # r_world.c:655; 4 scenes
 play   world_depth[WORLD_ARRAYS=0]                                                 -           1    NONE|NO_COLOR|-|WORLD_DECALS|TRIANGLES     scene:RGBA16F/D32FS8/x4/v1             # r_world.c:655; decals, gore, wounds
 play   world_depth[WORLD_ARRAYS=0]                                                 -           1    NONE|NO_COLOR|-|WORLD|TRIANGLES            scene:R11G11B10F+RGBA32F/D32FS8/x1/v1  # r_world.c:655; taa
@@ -382,6 +400,8 @@ play   world_depth[WORLD_ARRAYS=0]                                              
 play   world_depth[WORLD_ARRAYS=0]                                                 -           1+2  NONE|NO_COLOR|-|WORLD|TRIANGLES            scene:RGBA16F/D32FS8/x4/v1             # r_world.c:655; world_depthwrite
 play   world_depth[WORLD_ARRAYS=0]                                                 -           1+2  NONE|NO_COLOR|-|WORLD|TRIANGLES            scene:RGB10_A2/D32FS8/x4/v1            # the port
 play   world_depth[WORLD_ARRAYS=0]                                                 -           1+2  NONE|NO_COLOR|-|WORLD|TRIANGLES            scene:R11G11B10F/D32FS8/x1/v1          # the port
+play   world_depth[WORLD_ARRAYS=0]                                                 -           1    NONE|NO_COLOR|-|WORLD|TRIANGLES            scene:RGB10_A2/D32FS8/x1/v1            # the port
+play   world_depth[WORLD_ARRAYS=0]                                                 -           1    NONE|NO_COLOR|-|WORLD|TRIANGLES            scene:RGBA16F/D32FS8/x1/v1             # the port
 play   world_depth_holes[WORLD_ARRAYS=0]                                           -           1    NONE|NO_COLOR|-|WORLD_DECALS|TRIANGLES     scene:R11G11B10F/D32FS8/x4/v1          # r_world.c:655; firefields
 play   world_depth_holes[WORLD_ARRAYS=0]                                           -           1    NONE|NO_COLOR|-|WORLD_DECALS|TRIANGLES     scene:RGBA16F/D32FS8/x4/v1             # r_world.c:655; firefields
 play   world_depth_holes[WORLD_ARRAYS=0]                                           -           1    NONE|NO_COLOR|-|WORLD|TRIANGLES            scene:R11G11B10F/D32FS8/x1/v1          # r_world.c:655; 5 scenes
@@ -391,6 +411,9 @@ play   world_depth_holes[WORLD_ARRAYS=0]                                        
 play   world_depth_holes[WORLD_ARRAYS=0]                                           -           1    NONE|NO_COLOR|-|WORLD|TRIANGLES            scene:RGB10_A2/D32FS8/x4/v1            # the port
 play   world_depth_holes[WORLD_ARRAYS=0]                                           -           1+2  NONE|NO_COLOR|-|WORLD|TRIANGLES            scene:R11G11B10F/D32FS8/x1/v1          # the port
 play   world_depth_holes[WORLD_ARRAYS=0]                                           -           1+2  NONE|NO_COLOR|-|WORLD|TRIANGLES            scene:RGB10_A2/D32FS8/x4/v1            # the port
+play   world_depth_holes[WORLD_ARRAYS=0]                                           -           1    NONE|NO_COLOR|-|WORLD|TRIANGLES            scene:RGB10_A2/D32FS8/x1/v1            # the port
+play   world_depth_holes[WORLD_ARRAYS=0]                                           -           1    NONE|NO_COLOR|-|WORLD|TRIANGLES            scene:RGBA16F/D32FS8/x1/v1             # the port
+play   world_depth_holes[WORLD_ARRAYS=0]                                           -           1+2  NONE|NO_COLOR|-|WORLD|TRIANGLES            scene:RGBA16F/D32FS8/x4/v1             # the port
 play   world_depth_pdo[WORLD_ARRAYS=0]                                             -           1+2  NONE|NO_COLOR|-|WORLD|TRIANGLES            scene:R11G11B10F/D32FS8/x4/v1          # r_world.c:655; world_depthwrite
 play   world_depth_pdo[WORLD_ARRAYS=0]                                             -           1+2  NONE|NO_COLOR|-|WORLD|TRIANGLES            scene:RGBA16F/D32FS8/x4/v1             # r_world.c:655; world_depthwrite
 play   world_depth_pdo[WORLD_ARRAYS=0]                                             -           1+2  NONE|NO_COLOR|-|WORLD|TRIANGLES            scene:RGB10_A2/D32FS8/x4/v1            # the port
@@ -723,6 +746,7 @@ quest  hidden_area                                                              
 quest  hidden_area                                                                 -           -    NONE|RGBA|-|VEC4|TRIANGLES                 scene:RGBA8/D24S8/x1/v1                # vr_stereo.cpp
 quest  mirror                                                                      -           -    NONE|RGBA|-|NONE|TRIANGLES                 window:RGB10_A2/-/x1/v1                # vr_stereo.cpp
 quest  mirror                                                                      -           -    NONE|RGBA|-|NONE|TRIANGLES                 scene:RGBA8/-/x1/v1                    # vr_stereo.cpp
+quest  oit_resolve[MSAA=1]                                                         -           -    ALPHA|RGBA|-|NONE|TRIANGLES                scene:R11G11B10F/D24S8/x4/v1           # the port
 quest  vr_particles[PARTICLE_FORM=0,PARTICLE_HALF=0,PARTICLE_TRIMMED=0,PARTICLE_WASTED=0] -           -    PREMUL|RGBA|-|NONE|TRIANGLES               scene:R11G11B10F+RGBA32F/D24S8/x1/v1   # vr_gfx_gl.cpp:2453; taa
 quest  vr_particles[PARTICLE_FORM=0,PARTICLE_HALF=0,PARTICLE_TRIMMED=0,PARTICLE_WASTED=0] -           -    PREMUL|RGBA|-|NONE|TRIANGLES               scene:R11G11B10F/D24S8/x1/v1           # vr_gfx_gl.cpp:2453; 51 scenes
 quest  vr_particles[PARTICLE_FORM=0,PARTICLE_HALF=0,PARTICLE_TRIMMED=0,PARTICLE_WASTED=0] -           -    PREMUL|RGBA|-|NONE|TRIANGLES               scene:RGB10_A2/D24S8/x1/v1             # vr_gfx_gl.cpp:2453; post_tone
@@ -833,10 +857,12 @@ quest  warpscale[WARP=1]                                                        
 quest  warpscale[WARP=1]                                                           -           -    NONE|RGBA|-|NONE|TRIANGLES                 window:RGB10_A2/-/x1/v1                # vr_stereo.cpp
 quest  warpscale[WARP=1]                                                           -           -    NONE|RGBA|-|NONE|TRIANGLES                 scene:RGBA16F/-/x1/v1                  # vr_stereo.cpp
 quest  warpscale[WARP=1]                                                           -           -    NONE|RGBA|-|NONE|TRIANGLES                 scene:RGBA16F/-/x1/v2                  # vr_stereo.cpp
+quest  warpscale[WARP=0]                                                           -           -    NONE|RGBA|-|NONE|TRIANGLES                 scene:R11G11B10F/-/x1/v1               # the port
 quest  water[OIT=0,DITHER=0]                                                       -           -    ALPHA|RGBA|-|WORLD_WIND|TRIANGLES          scene:R11G11B10F/D24S8/x1/v1           # r_world.c:697; 26 scenes
 quest  water[OIT=0,DITHER=0]                                                       -           -    ALPHA|RGBA|-|WORLD_WIND|TRIANGLES          scene:R11G11B10F/D24S8/x4/v1           # r_world.c:697; msaa
 quest  water[OIT=0,DITHER=0]                                                       -           -    ALPHA|RGBA|-|WORLD_WIND|TRIANGLES          scene:RGB10_A2/D24S8/x1/v1             # r_world.c:697; post_tone, world_depthwrite
 quest  water[OIT=0,DITHER=0]                                                       -           -    ALPHA|RGBA|-|WORLD_WIND|TRIANGLES          scene:RGBA16F/D24S8/x1/v1              # r_world.c:697; 9 scenes
+quest  water[OIT=0,DITHER=0]                                                       -           -    ALPHA|RGBA|-|WORLD_WIND|TRIANGLES          scene:RGB10_A2/D24S8/x4/v1             # the port
 quest  water[OIT=1,DITHER=0]                                                       -           -    OIT|RGBA|-|LIQUID|TRIANGLES                oit:RGBA16F+R8/D32FS8/x4/v1            # r_world_liquidmesh.c:49; msaa
 quest  water[OIT=1,DITHER=0]                                                       -           -    OIT|RGBA|-|WORLD_WIND|TRIANGLES            oit:RGBA16F+R8/D32FS8/x4/v1            # r_world.c:697; msaa
 quest  water[OIT=1,DITHER=0]                                                       -           -    OIT|RGBA|-|LIQUID|TRIANGLES                scene:RGBA16F+R8/D24S8/x1/v1           # the port
@@ -852,8 +878,12 @@ quest  world[OIT=0,DITHER=0,MODE=0,WORLD_ARRAYS=0]                              
 quest  world[OIT=0,DITHER=0,MODE=0,WORLD_ARRAYS=0]                                 -           1    NONE|RGBA|WIRE|WORLD|TRIANGLES             scene:RGB10_A2/D24S8/x4/v1             # the port
 quest  world[OIT=0,DITHER=0,MODE=0,WORLD_ARRAYS=0]                                 -           1+2  NONE|RGBA|-|WORLD|TRIANGLES                scene:R11G11B10F/D24S8/x1/v1           # the port
 quest  world[OIT=0,DITHER=0,MODE=0,WORLD_ARRAYS=0]                                 -           1+2  NONE|RGBA|-|WORLD|TRIANGLES                scene:RGB10_A2/D24S8/x4/v1             # the port
+quest  world[OIT=0,DITHER=0,MODE=0,WORLD_ARRAYS=0]                                 -           1    NONE|RGBA|-|WORLD|TRIANGLES                scene:R11G11B10F/D24S8/x4/v1           # the port
 quest  world[OIT=0,DITHER=0,MODE=0,WORLD_ARRAYS=1]                                 -           1    NONE|RGBA|-|WORLD|TRIANGLES                scene:RGB10_A2/D24S8/x4/v1             # the port
 quest  world[OIT=0,DITHER=0,MODE=0,WORLD_ARRAYS=1]                                 -           1+2  NONE|RGBA|-|WORLD|TRIANGLES                scene:RGB10_A2/D24S8/x4/v1             # the port
+quest  world[OIT=0,DITHER=0,MODE=0,WORLD_ARRAYS=1]                                 -           1    NONE|RGBA|-|WORLD|TRIANGLES                scene:R11G11B10F/D24S8/x4/v1           # the port
+quest  world[OIT=0,DITHER=0,MODE=1,WORLD_ARRAYS=1]                                 -           1    NONE|RGBA|COVERAGE|WORLD|TRIANGLES         scene:R11G11B10F/D24S8/x4/v1           # the port
+quest  world[OIT=0,DITHER=0,MODE=1,WORLD_ARRAYS=1]                                 -           1    NONE|RGBA|COVERAGE|WORLD|TRIANGLES         scene:RGB10_A2/D24S8/x4/v1             # the port
 quest  world_unlit[DITHER=0,MODE=0,WORLD_ARRAYS=0]                                 0x40000bf   1    ALPHA|RGBA|-|WORLD|TRIANGLES               scene:R11G11B10F/D24S8/x1/v1           # r_world_arrays.c:337; water, water_plain, water_splash
 quest  world_unlit[DITHER=0,MODE=0,WORLD_ARRAYS=0]                                 0x40000bf   1    NONE|RGBA|-|WORLD_DECALS|TRIANGLES         scene:R11G11B10F/D24S8/x1/v1           # r_world.c:697, r_world_arrays.c:324, r_world_arrays.c:337; 16 scenes
 quest  world_unlit[DITHER=0,MODE=0,WORLD_ARRAYS=0]                                 0x40000bf   1    NONE|RGBA|-|WORLD_DECALS|TRIANGLES         scene:RGBA16F/D24S8/x1/v1              # r_world.c:697; 4 scenes
@@ -887,6 +917,7 @@ quest  world[OIT=0,DITHER=2,MODE=2,WORLD_ARRAYS=0]                              
 quest  world[OIT=0,DITHER=2,MODE=2,WORLD_ARRAYS=0]                                 0x40000bf   -    ALPHA|RGBA|-|WORLD_WIND|TRIANGLES          scene:RGBA16F/D24S8/x1/v1              # r_world.c:697; flat_retro
 quest  world[OIT=1,DITHER=0,MODE=0,WORLD_ARRAYS=0]                                 0x40000bf   1    OIT|RGBA|-|WORLD|TRIANGLES                 oit:RGBA16F+R8/D24S8/x1/v1             # r_world_arrays.c:324; water
 quest  world[OIT=1,DITHER=0,MODE=0,WORLD_ARRAYS=0]                                 0x80        1    OIT|RGBA|-|WORLD|TRIANGLES                 oit:RGBA16F+R8/D32FS8/x4/v1            # r_world_arrays.c:324; msaa
+quest  world[OIT=1,DITHER=0,MODE=0,WORLD_ARRAYS=0]                                 -           1    OIT|RGBA|-|WORLD|TRIANGLES                 scene:RGBA16F+R8/D24S8/x4/v1           # the port
 quest  world[OIT=1,DITHER=0,MODE=2,WORLD_ARRAYS=0]                                 0x40000bf   -    OIT|RGBA|-|LIQUID|TRIANGLES                oit:RGBA16F+R8/D32FS8/x4/v1            # r_world_liquidmesh.c:49; msaa
 quest  world[OIT=1,DITHER=0,MODE=2,WORLD_ARRAYS=0]                                 0x40000bf   -    OIT|RGBA|-|WORLD_WIND|TRIANGLES            oit:RGBA16F+R8/D24S8/x1/v1             # r_world.c:697; water
 quest  world[OIT=1,DITHER=0,MODE=2,WORLD_ARRAYS=0]                                 0x80        -    OIT|RGBA|-|LIQUID|TRIANGLES                oit:RGBA16F+R8/D32FS8/x4/v1            # r_world_liquidmesh.c:49; msaa
@@ -895,8 +926,11 @@ quest  world_arrays_merge                                                       
 quest  world_decal_retro[OIT=0,DITHER=0,WORLD_ARRAYS=0]                            0x80        1    NONE|RGBA|-|WORLD|TRIANGLES                scene:R11G11B10F/D32FS8/x4/v1          # r_world.c:697; msaa
 quest  world_decal_retro[OIT=0,DITHER=0,WORLD_ARRAYS=0]                            -           1    NONE|RGBA|-|WORLD|TRIANGLES                scene:RGB10_A2/D24S8/x4/v1             # the port
 quest  world_decal_retro[OIT=0,DITHER=0,WORLD_ARRAYS=0]                            -           1+2  NONE|RGBA|-|WORLD|TRIANGLES                scene:RGB10_A2/D24S8/x4/v1             # the port
+quest  world_decal_retro[OIT=0,DITHER=0,WORLD_ARRAYS=0]                            -           1    NONE|RGBA|-|WORLD|TRIANGLES                scene:R11G11B10F/D24S8/x4/v1           # the port
 quest  world_decal_retro[OIT=0,DITHER=0,WORLD_ARRAYS=1]                            -           1    NONE|RGBA|-|WORLD|TRIANGLES                scene:RGB10_A2/D24S8/x4/v1             # the port
 quest  world_decal_retro[OIT=0,DITHER=0,WORLD_ARRAYS=1]                            -           1+2  NONE|RGBA|-|WORLD|TRIANGLES                scene:RGB10_A2/D24S8/x4/v1             # the port
+quest  world_decal_retro[OIT=0,DITHER=0,WORLD_ARRAYS=1]                            -           1    NONE|RGBA|-|WORLD|TRIANGLES                scene:R11G11B10F/D24S8/x4/v1           # the port
+quest  world_decal_retro[OIT=1,DITHER=0,WORLD_ARRAYS=0]                            -           1    OIT|RGBA|-|WORLD|TRIANGLES                 scene:RGBA16F+R8/D24S8/x4/v1           # the port
 quest  world_depth[WORLD_ARRAYS=0]                                                 -           1    NONE|NO_COLOR|-|WORLD_DECALS|TRIANGLES     scene:R11G11B10F/D24S8/x1/v1           # r_world_arrays.c:324, r_world_arrays.c:337; 27 scenes
 quest  world_depth[WORLD_ARRAYS=0]                                                 -           1    NONE|NO_COLOR|-|WORLD_DECALS|TRIANGLES     scene:R11G11B10F/D24S8/x4/v1           # r_world_arrays.c:324; msaa
 quest  world_depth[WORLD_ARRAYS=0]                                                 -           1    NONE|NO_COLOR|-|WORLD_DECALS|TRIANGLES     scene:RGB10_A2/D24S8/x1/v1             # r_world_arrays.c:324; post_tone
@@ -935,10 +969,18 @@ quest  world_pdo_decal_retro[DITHER=0,WORLD_ARRAYS=0]                           
 quest  world_pdo_decal_retro[DITHER=0,WORLD_ARRAYS=1]                              -           1+2  NONE|RGBA|-|WORLD|TRIANGLES                scene:RGB10_A2/D24S8/x4/v1             # the port
 quest  world_unlit[DITHER=0,MODE=0,WORLD_ARRAYS=0]                                 -           1    NONE|RGBA|-|WORLD|TRIANGLES                scene:RGB10_A2/D24S8/x4/v1             # the port
 quest  world_unlit[DITHER=0,MODE=0,WORLD_ARRAYS=0]                                 -           1+2  NONE|RGBA|-|WORLD|TRIANGLES                scene:RGB10_A2/D24S8/x4/v1             # the port
+quest  world_unlit[DITHER=0,MODE=0,WORLD_ARRAYS=0]                                 -           1    NONE|RGBA|-|WORLD|TRIANGLES                scene:R11G11B10F/D24S8/x4/v1           # the port
 quest  world_unlit[DITHER=0,MODE=0,WORLD_ARRAYS=1]                                 -           1    NONE|RGBA|-|WORLD|TRIANGLES                scene:RGB10_A2/D24S8/x4/v1             # the port
 quest  world_unlit[DITHER=0,MODE=0,WORLD_ARRAYS=1]                                 -           1+2  NONE|RGBA|-|WORLD|TRIANGLES                scene:RGB10_A2/D24S8/x4/v1             # the port
+quest  world_unlit[DITHER=0,MODE=0,WORLD_ARRAYS=1]                                 -           1    NONE|RGBA|-|WORLD|TRIANGLES                scene:R11G11B10F/D24S8/x4/v1           # the port
+quest  world_unlit[DITHER=0,MODE=1,WORLD_ARRAYS=1]                                 -           1    NONE|RGBA|COVERAGE|WORLD|TRIANGLES         scene:R11G11B10F/D24S8/x4/v1           # the port
+quest  world_unlit[DITHER=0,MODE=1,WORLD_ARRAYS=1]                                 -           1    NONE|RGBA|COVERAGE|WORLD|TRIANGLES         scene:RGB10_A2/D24S8/x4/v1             # the port
+quest  world_unlit_decal_retro[DITHER=0,WORLD_ARRAYS=1]                            -           1    NONE|RGBA|-|WORLD|TRIANGLES                scene:R11G11B10F/D24S8/x4/v1           # the port
+quest  world_unlit_decal_retro[DITHER=0,WORLD_ARRAYS=1]                            -           1    NONE|RGBA|-|WORLD|TRIANGLES                scene:RGB10_A2/D24S8/x4/v1             # the port
 quest  world_unlit_nomarks[DITHER=0,WORLD_ARRAYS=0]                                -           1    NONE|RGBA|-|WORLD|TRIANGLES                scene:RGB10_A2/D24S8/x4/v1             # the port
+quest  world_unlit_nomarks[DITHER=0,WORLD_ARRAYS=0]                                -           1    NONE|RGBA|-|WORLD|TRIANGLES                scene:R11G11B10F/D24S8/x4/v1           # the port
 quest  world_unlit_nomarks[DITHER=0,WORLD_ARRAYS=1]                                -           1    NONE|RGBA|-|WORLD|TRIANGLES                scene:RGB10_A2/D24S8/x4/v1             # the port
+quest  world_unlit_nomarks[DITHER=0,WORLD_ARRAYS=1]                                -           1    NONE|RGBA|-|WORLD|TRIANGLES                scene:R11G11B10F/D24S8/x4/v1           # the port
 quest  wound_paint[POSEVERTTYPE=0]                                                 -           -    MAX|RGBA|-|MDL|TRIANGLES                   wounds:RGBA8/-/x1/v1                   # r_alias_wounds.c:142; firefields, gore
 quest  wound_paint[POSEVERTTYPE=1]                                                 -           -    MAX|RGBA|-|IQM|TRIANGLES                   wounds:RGBA8/-/x1/v1                   # r_alias_wounds.c:142; beam, firefields
 quest  bloom_bright                                                                -           -    NONE|RGBA|-|NONE|TRIANGLES                 scene:R11G11B10F/-/x1/v2               # the port: E5's passes
