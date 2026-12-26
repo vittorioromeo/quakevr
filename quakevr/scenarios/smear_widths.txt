@@ -1,0 +1,9 @@
+# smear_widths: small pieces' blood smears as wide as they are (ammosmear, ROUND30; vr_smallgibs_test 30)
+title A tooth, a brain chunk, a small gib and a big gib slid along the floor
+map vrtesthall
+start 0 -288 25 90
+god
+notarget
+cmd wait 20
+cmd vr_smallgibs_test 30
+hint Four pieces slide away from you side by side: a tooth, a brain chunk, a small gib and a big gib. Each leaves a smear about as wide as itself; the tooth leaves none. Type vr_smallgibs_test 30 in the console to slide them again.

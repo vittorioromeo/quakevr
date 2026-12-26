@@ -684,7 +684,7 @@ using HullCorners = za::SmallVector<b3Vec3, 16>;
     return out;
 }
 
-[[nodiscard]] HullCorners partCorners(const za::Vector<glm::dvec4>& planes)
+[[nodiscard]] HullCorners partCorners(za::Span<const glm::dvec4> planes)
 {
     za::SmallVector<HalfSpace, 12> path;
     path.reserve(planes.size());
@@ -695,7 +695,7 @@ using HullCorners = za::SmallVector<b3Vec3, 16>;
 
 // A group's pieces (vr_brushes.cpp), or a carved static brush model's (its brushes less the boxes), one by one; false:
 // neither (as compiled).
-[[nodiscard]] bool eachPart(const qmodel_t* model, za::FunctionRef<void(const za::Vector<glm::dvec4>& planes)> f)
+[[nodiscard]] bool eachPart(const qmodel_t* model, za::FunctionRef<void(za::Span<const glm::dvec4> planes)> f)
 {
     return brushes::forEachPart(model, f) || (carvedMover(model) && qvr::hull::carvedSubParts(model->brush_id, f));
 }
@@ -709,7 +709,7 @@ struct PartHull
 };
 
 // A group piece's planes as partHulls' key.
-[[nodiscard]] za::U64 planesKey(const za::Vector<glm::dvec4>& planes)
+[[nodiscard]] za::U64 planesKey(za::Span<const glm::dvec4> planes)
 {
     za::U64 h = 1469598103934665603ull;
     for (const glm::dvec4& p : planes)
@@ -735,7 +735,7 @@ struct PartHull
     // geomodcap2: a group of world pieces (vr_brushes.cpp): each piece a convex part (its hull is their union, a leaf's
     // pieces chained: its solid leaves would be many more)
     const bool                        group = eachPart(model,
-                                                       [&](const za::Vector<glm::dvec4>& planes)
+                                                       [&](za::Span<const glm::dvec4> planes)
     {
         const za::U64 key = planesKey(planes);
         if (const auto it = world->partHulls.find(key); it != world->partHulls.end())
@@ -887,13 +887,13 @@ jobs::Site moverHullSite{"box3d mover hulls"}; // seat-shared: the call site's c
     return !keys.empty() && keys.size() == hulls;
 }
 
-[[nodiscard]] bool forEachMoverPart(const qmodel_t*                                                          model,
-                                    za::FunctionRef<void(za::U64 key, const za::Vector<glm::dvec4>& planes)> f)
+[[nodiscard]] bool forEachMoverPart(const qmodel_t*                                                       model,
+                                    za::FunctionRef<void(za::U64 key, za::Span<const glm::dvec4> planes)> f)
 {
-    return eachPart(model, [&](const za::Vector<glm::dvec4>& planes) { f(planesKey(planes), planes); });
+    return eachPart(model, [&](za::Span<const glm::dvec4> planes) { f(planesKey(planes), planes); });
 }
 
-[[nodiscard]] const b3HullData* partHull(za::U64 key, const za::Vector<glm::dvec4>& planes)
+[[nodiscard]] const b3HullData* partHull(za::U64 key, za::Span<const glm::dvec4> planes)
 {
     if (const auto it = world->partHulls.find(key); it != world->partHulls.end())
     {

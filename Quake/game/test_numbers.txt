@@ -858,6 +858,7 @@ vr_smallgibs_test 26       vr_smallgibs_test.cpp             (cos)
 vr_smallgibs_test 27       vr_smallgibs_test.cpp             (VR_SmallGib_TestMults: monsters.txt's multipliers)
 vr_smallgibs_test 28       vr_smallgibs_test.cpp             (VR_SmallGib_TestStrstrofs: the strstrofs builtin)
 vr_smallgibs_test 29       vr_smallgibs_test.cpp             (AD_BuiltinsTest: the other builtins AD imports by name, vr_ad_test.cpp)
+vr_smallgibs_test 30       vr_smallgibs_test.cpp             (a tooth, a brain chunk, a small gib, a gib slid along the floor: their smears' widths)
 
 vr_stealth_test  1+       vr_stealth_test.cpp               (findflags)
 

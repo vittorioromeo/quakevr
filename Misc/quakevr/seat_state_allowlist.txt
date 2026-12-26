@@ -95,6 +95,8 @@ Quake/vr/vr_ledges.cpp|linesSite jobs::Site Process-wide worker statistics for l
 Quake/vr/vr_mdldequant.cpp|computeSite jobs::Site Process-wide worker statistics for mdl dequant.
 Quake/vr/vr_nav.cpp|brushSite jobs::Site Process-wide worker statistics for nav brushes.
 Quake/vr/vr_nav.cpp|tileSite jobs::Site Process-wide worker statistics for nav tiles.
+Quake/vr/vr_nav.cpp|tileTris thread_local Each worker clears its triangle indices before building a tile.
+Quake/vr/vr_nav.cpp|tileAreas thread_local Each worker reuses its area bytes for erosion and clears them before the next tile.
 Quake/vr/vr_particles.cpp|simSite jobs::Site Process-wide worker statistics for particle sim.
 Quake/vr/vr_particles.cpp|instanceSite jobs::Site Process-wide worker statistics for particle verts.
 Quake/vr/vr_particles.cpp|lightSite jobs::Site Process-wide worker statistics for particle light.

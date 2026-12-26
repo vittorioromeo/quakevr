@@ -631,7 +631,9 @@ const za::Vector<glm::vec3>* samplesOf(const qmodel_t* model, int frame)
             next     = i;
         }
     }
-    for (int k = 0; k < sampleCount && k < hdr->numverts; k++)
+    const int count = za::min(sampleCount, hdr->numverts);
+    s.raw.reserve(static_cast<za::SizeT>(count));
+    for (int k = 0; k < count; k++)
     {
         s.raw.pushBack(glm::vec3{verts[next].v[0], verts[next].v[1], verts[next].v[2]});
         const glm::vec3 taken = real[next];

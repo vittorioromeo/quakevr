@@ -19,7 +19,7 @@
 
 [1. Hub, tutorial and teleporters]
 
-VR: Step into the hub's VR Start portal with your head turned a little aside: the violet rim opens round you, the place behind it keeps its depth and stays before your eyes until the map is there, with no jump, zoom or black flash. {tags:vr,graphics} {test:hub_arch}
+VR: Step into the hub's VR Start portal with your head turned aside: its glowing violet edge opens round you as one rim, the place behind keeps its depth and stays before your eyes until the map is there, with no jump or black flash. {tags:vr,graphics} {test:hub_arch}
 VR: In the tutorial's lesson 7, read the GET PHYSICAL and PARRY boards beside the exit door, then press ANOTHER ENEMY on the far wall and try them: the boards are easy to read, and no green help panel comes up. {tags:vr,menus,enemies} {test:tutorial_limbs}
 VR: In the tutorial's lesson 8, read the HOLSTERS board over the bench and chain the shotgun to its holster as it says: let go of it anywhere and it flies back, and no green help panel comes up. {tags:vr,menus,body} {test:tutorial_holsters}
 VR: Aim the teleport into the teleporter with the blasted frame, near and far: the line and the ghost go on in the room beyond, and letting go puts you where the ghost stands. {tags:vr,physics} {test:telecarve_arc}
@@ -162,14 +162,18 @@ Flat-screen or VR: In the Survival Arena the ogres hold a chainsaw or a drill an
 Flat-screen or VR: Strafe round the ogre while it shoots at you: its whole head turns to you, jaw, mouth and neck too, with no part left behind. {tags:flatscreen,vr,enemies} {test:armed_fire}
 Flat-screen or VR: Shoot the hammer and the mace in the ogres' hands with the shotgun you start with: the weapon sparks and rings, and after a few shots it flies out of the ogre's hands. {tags:flatscreen,vr,enemies,weapons,mods} {test:ogre_special}
 Flat-screen or VR: Let the hell knight come at you and step round him as he strikes: his dark shoulder stays under its armour plate as he turns his face to you. {tags:flatscreen,vr,enemies} {test:meleeaudit_hknight}
+Flat-screen or VR: Walk up to the armed ogre, walk far off, and come back: its chainsaw idles each time you are near, louder the closer you get. {tags:vr,flatscreen,enemies,audio} {test:ogre_saw_idle}
 
 [10. Things in your hand, sounds and liquids]
+Flat-screen or VR: Look at the blood trails behind the brain chunk, the small gib and the big gib that slide away from you: each trail is about as wide as its piece. {tags:vr,flatscreen,graphics} {test:smear_widths}
+Flat-screen or VR: Look at the ammo screens on the burst rifle and the flare gun: blocky digits that read easily, in a dull, dirty, scratched frame. {tags:vr,flatscreen,weapons,graphics} {test:oneuse_screens}
 
 [11. Hub, menus, arena and recording]
 
 Flat-screen or VR: In the hub, look along the ten campaign stones before the portal: one you don't have has a worn, faint name and a black button; the others are easy to read. {tags:flatscreen,vr,graphics,mods} {test:hub_campaigns}
 Flat-screen or VR: Play three or four Survival Arena waves: the pacing feels right, no hitch as a wave starts, and no grunt stands frozen. {tags:flatscreen,vr,arena,enemies} {test:arena_run}
 Flat-screen: Turn on Advanced Settings > Body and Display > Recording (Window View) > Log Highlights: the window flashes white once with a beep. Kill the grunt and press Y (Mark This Moment): nothing shows on the picture. {tags:flatscreen,recording,menus} {test:flat_trailer_tools}
+Flat-screen: Look at the hub's arch from near, far and aside: a soft violet glow follows the edge of its opening right round the picture, pulses slowly, and leaves the picture easy to see. {tags:flatscreen,graphics} {test:hub_arch}
 
 [12. Splitscreen and bots]
 

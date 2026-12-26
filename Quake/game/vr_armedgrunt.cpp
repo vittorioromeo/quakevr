@@ -3440,6 +3440,10 @@ Ent VR_AG_MakeProp (Ent g_, float wid, float flags, Ent inst)
 	Ent (p).set (&qfields::weaponinst, Ent (ternary));
 	// p.netname = VR_AG_NameOf(wid, flags, p.weaponinst);
 	Ent (p).set (&qfields::netname, qc::VR_AG_NameOf (wid, flags, E (p)->weaponinst));
+	if (wid == 14.0f)
+	{
+		g_.set (&qfields::vr_ag_saw_snd, 0.0f); // (a chainsaw's or a drill's own idle: none plays on a new prop yet)
+	}
 	// if(wid == WID_FLAREGUN)
 	if (wid == 30.0f)
 	{
