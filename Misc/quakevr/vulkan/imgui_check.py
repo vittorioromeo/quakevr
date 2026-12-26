@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""imgui_check.py <tree> [draw] [pictures] [resize] [--ref vkref] [--forms plain,mobile] [--out folder] [--keep-ref]: Dear ImGui's
+"""imgui_check.py <tree> [draw] [pictures] [resize] [edit] [hdr] [--hdr-screen] [--ref vkref] [--forms plain,mobile] [--out folder] [--keep-ref]: Dear ImGui's
 windows, drawn over qvk (piece F7's check), under the validation layer.
 
   draw      the game's own `vr_imgui_draw_test`: lists drawn into pictures of its own and read back
@@ -7,6 +7,9 @@ windows, drawn over qvk (piece F7's check), under the validation layer.
             view and screens, the Weather Studio's map, the Loadout Studio
   resize    a window open while the game's window changes its size, is minimised and brought back, on a desktop of its own
             (own_desktop.py): never on the author's
+  edit      PC: Texture Studio's window by mock mouse and keys, including painting and screen masks
+  hdr       PC: the Texture Studio in the real RGBA16F window target, resolved to SDR even without an HDR screen
+            (--hdr-screen: also require an HDR swapchain and a switch back to SDR)
 
 Only the windows' own files draw in the reference beside those of the tree's Quake/ported.txt. Every part also fails if a pipeline of ImGui's
 isn't in pipelines.txt. Ends with "imgui_check: PASS" or what failed."""
@@ -32,7 +35,9 @@ from window_check import check, layer, validated  # noqa: E402
 LIMIT = 0.002  # as golden.py's: the share of pixels off by more than 8 of 255
 FLAT = "-flatscreenmode -noudp"
 PATIENT = " -vkrecordpipelines %s"  # (waits for each pipeline: right after a build a driver takes seconds over them, and their draws are left out. Writes those that pipelines.txt lacks)
-START = ("sv_random_seed 1;vr_particle_seed 1;vr_dither 0;vr_dynres 0;con_notifytime 0;vr_tips 0;r_clearcolor 0;" + golden.LOOK_OFF +
+# Use identical texture filtering and sample shading behind the studios. Keep comparing
+# every pixel: the tall e1m1 view fills the space below the tools with the player's weapon.
+START = ("gl_texture_anisotropy 1;vr_gl_sample_shading 0;sv_random_seed 1;vr_particle_seed 1;vr_dither 0;vr_dynres 0;con_notifytime 0;vr_tips 0;r_clearcolor 0;" + golden.LOOK_OFF +
          ";" + golden_scenes.E1M1 + ";wait60")
 TALL = "vid_unlock;vid_width 1280;vid_height 1360;vid_restart;wait10;"  # (the windows larger, and the mouse, in the middle of the game's, over none of them that has tips)
 SHOTS = (("weather", "vr_weatherstudio;wait30"),
@@ -46,7 +51,7 @@ SHOTS = (("weather", "vr_weatherstudio;wait30"),
 MAP = "vr_texstudio close;setpos 0 900 100 0 90 0;wait2;vr_weatherstudio map;wait30;screenshot;wait2"
 
 
-def play(tree, lane, script, words, env, seen=False, timeout=200):
+def play(tree, lane, script, words, env, seen=False, timeout=300):
     """(the console's log, whether it ended by itself)"""
     golden.prepare_lane(tree, "qbase", lane)
     cmd = [golden.BASH, golden.KIT + "/run.sh", tree, "-Draw", "-Clean", "-Script", script, "-ExtraArgs", words, "-Timeout", str(timeout - 40),
@@ -112,7 +117,7 @@ def pictures(a, form):
     os.makedirs(out, exist_ok=True)
     refs = ["%s/ref_%s.png" % (a.out, name) for name, _ in SHOTS]
     waits, lacking = patient(a, "pictures", form)
-    with ThreadPoolExecutor(2) as pool:
+    with ThreadPoolExecutor(a.jobs) as pool:
         mine = pool.submit(shoot, a.tree, a.lane, words + " " + FLAT + waits, env)
         ref = None
         if not (a.keep_ref or form != a.forms.split(",")[0]) or not all(map(os.path.isfile, refs)):
@@ -175,20 +180,70 @@ def resize(a, form):
     validated(log, "resize " + form)
 
 
+def edit(a, form):
+    env, words = layer(form, a.lane)
+    waits, lacking = patient(a, "edit", form)
+    # The window queues movement commands. A plain wait would stop those too.
+    # The screens check finishes in the window. Leave its separate shooting and
+    # save/load test (queued behind the script) to the gameplay tests.
+    script = (START + ";vr_flat_visor 0;vr_rain 0;vr_test_quiton texstudio: [0-9]+ passed;vr_texstudio test;"
+              "vr_waitquiton 3600;wait30;vr_texstudio test screens;wait360;vr_texstudio test done;wait10;toggleconsole;quit")
+    log, ended = play(a.tree, a.lane, script, words + " " + FLAT + waits, env, timeout=760)
+    check(ended, "the game ended by itself")
+    for test, minimum in (("texstudio", 257), ("texstudio_screens", 92)):
+        said = re.findall(r"^%s: (\d+) passed, (\d+) failed" % test, log, re.M)
+        check(len(said) == 1 and int(said[0][0]) >= minimum and said[0][1] == "0", "%s: %s" % (test, said))
+    listed(text_of(lacking), "edit", form)
+    validated(log, "edit " + form)
+
+
+def hdr(a, form):
+    env, words = layer(form, a.lane)
+    waits, lacking = patient(a, "hdr", form)
+    path = (Path(a.out).resolve() / "hdr.bin").as_posix()
+    # match compares a still view in SDR and in the float target, including the tool.
+    # Inspect the latter too: a window absent from both could otherwise pass.
+    switch = "vr_flat_hdr_force 1;wait6;vr_flathdr_info;vr_flathdr_test switch;wait110;vr_flat_hdr_force 2;wait12;" if a.hdr_screen else ""
+    script = (START + ";vr_flat_tonemap 1;vr_flat_hdr 1;vr_flat_visor 0;vr_rain 0;pause;" + TALL +
+              "vr_texstudio tech04_3;wait30;" + switch +
+              'vr_flathdr_test match;wait60;vr_flathdr_info;vr_dump image vr_flat_hdr_target 0 "' + path +
+              '";vr_flat_hdr_force 0;vr_flat_hdr 0;wait5;vr_flathdr_info;toggleconsole;quit')
+    log, ended = play(a.tree, a.lane, script, words + " " + FLAT + waits, env)
+    check(ended, "the game ended by itself")
+    said = re.findall(r"^vr_flathdr_test: (\d+) passed, (\d+) failed", log, re.M)
+    check(len(said) == 1 + a.hdr_screen and all(int(p) > 0 and f == "0" for p, f in said) and
+          "flathdr_test: match - 1280x1360" in log, "vr_flathdr_test: %s" % said)
+    if a.hdr_screen:
+        check(re.search(r"^vr_flathdr_info: .*presenting (scRGB|HDR10)", log, re.M), "an HDR swapchain")
+    check(re.search(r"^vr_flathdr_info: .*HDR output off .*presenting SDR", log, re.M), "back to SDR")
+    dumped = re.search(r'^vr_dump: "vr_flat_hdr_target" level 0: 2D 1280x1360x1, 1 level, RGBA16F: .*written to ', log, re.M)
+    if check(dumped and os.path.isfile(path) and os.path.getsize(path) == 1280 * 1360 * 8, "read the float window target"):
+        pixels = np.fromfile(path, dtype="<f2").reshape(1360, 1280, 4)[::-1]  # bottom up
+        bar = pixels[15:40, 620:1265, :3].astype(np.float32) * 255
+        n = int((np.abs(bar - [41, 74, 122]).max(axis=2) <= 2).sum())
+        check(n > 500, "Texture Studio in the float target: %d pixels of its title bar" % n)
+    listed(text_of(lacking), "hdr", form)
+    validated(log, "hdr " + form)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("tree")
     p.add_argument("parts", nargs="*", default=[])
     p.add_argument("--ref", default="vkref")
     p.add_argument("--lane", type=int, default=63)
+    p.add_argument("--jobs", type=int, choices=(1, 2), default=2, help="run the port and reference sequentially with 1")
+    p.add_argument("--hdr-screen", action="store_true", help="also test switching the hidden window to HDR on capable displays")
     p.add_argument("--forms", default="plain,mobile")
     p.add_argument("--out", default="F:/QVR-Work/vktrees/imgui_check")
     p.add_argument("--keep-ref", action="store_true")
     a = p.parse_args()
-    for part in a.parts or ["draw", "pictures", "resize"]:
+    for part in a.parts or ["draw", "pictures", "resize", "edit", "hdr"]:
         for form in a.forms.split(","):
+            if part in ("edit", "hdr") and form == "mobile":  # no Texture Studio or HDR window on Quest
+                continue
             print("== %s, %s" % (part, form), flush=True)
-            {"draw": draw, "pictures": pictures, "resize": resize}[part](a, form)
+            {"draw": draw, "pictures": pictures, "resize": resize, "edit": edit, "hdr": hdr}[part](a, form)
     bad = window_check.bad
     print("imgui_check: " + ("PASS" if not bad else "FAIL: " + "; ".join(bad)))
     return 1 if bad else 0
