@@ -505,6 +505,7 @@ Quake/vr/vr_animsmooth.cpp|batches Scratch Reusable anim smooth buffers, release
 Quake/vr/vr_animsmooth.cpp|memos Cache Each animating entity has its own memo.
 Quake/vr/vr_anim_geometry.cpp|serverRows Cache Server mesh rows are keyed by model, interpolation, pose and settings.
 Quake/vr/vr_ao.cpp|aoScratch Scratch Reusable ao buffers, released at map change.
+Quake/vr/vr_render.cpp|aliasUpload Scratch Alias meshes upload serially on the render thread. Staging is released on map change.
 Quake/vr/vr_audio_io.cpp|bandLimitTables Cache Filter coefficients are shared by all sources in the mixer.
 Quake/vr/vr_avatar.cpp|posedMeshScratch Scratch Reusable avatar posed mesh buffers, released at map change.
 Quake/vr/vr_axestick.cpp|cache Cache Model shape data is independent of the held instance.
