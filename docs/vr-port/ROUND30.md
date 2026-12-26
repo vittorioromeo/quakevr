@@ -140,3 +140,14 @@ No change in play is expected. From `bf6715c4`, with `zancle_vendor.py --update`
 - `WindowsHeader.hpp`: changed for MinGW only, nothing for clang-cl.
 - Built: Release and Debug, no warning, with the source checks. No test was run (the author's word): `vr_jobs_test` is the one for
   `ParallelFor`. Not built: ThinLTO, the Quest, Linux.
+## qpronext: a suspect for the Adreno 650's black picture taken out (agent/qpronext, 2026-12-26)
+
+Not proven on the headset yet: don't land before it is. No change in play elsewhere.
+- On OpenGL ES the shading programs of the world, liquids and models wrote the motion vectors (`out_motion`, location 1) with no
+  draw buffer behind them. While no setting collects them (temporal AA, its debug view, flat TAA, DLSS, SpaceWarp) they are now
+  compiled out: `VR_GL_LITE_NOMOTION_BIT`, one more bit of the lite form, so turning such a setting on makes the programs again.
+- `vr_gles_define QVR_PROBE_KEEPMOTION` brings the output back, to compare.
+- What the headset showed: the hang is in the world's draws. In the one try whose kernel log was read (the smallest shaders) the GPU
+  never ended: it read on through 32 GiB of addresses, round and round, far from any memory. The models' programs write the
+  same output unharmed, which speaks against this suspect.
+- Files: `vr_glsl.h`, `gl_shaders.h`, `iw/gl_shaders_strings.c`, `vr_glsafe.cpp`, `vr_temporal.cpp`, `vr_spacewarp.cpp`.
