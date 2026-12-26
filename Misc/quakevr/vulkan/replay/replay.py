@@ -80,7 +80,7 @@ def record(place, a):
     code, text = selftest.run(place, program, ["-vkselftest", "record", *([] if a.no_validation else ["-vkdebug"]), *(["-vkmobile"] if place == "mobile" else [])], a)
     (OUT / f"record_{place}.log").write_text(text + "\n", encoding="utf-8")
     good = code == 0 and "VKSELFTEST record: PASS" in text
-    print(f"== {place}: recorded: {'PASS' if good else 'FAIL'} ({OUT / f'record_{place}.log'})")
+    print(f"== {place}: recorded: {'PASS' if good else 'FAIL'} (exit {code}, {OUT / f'record_{place}.log'})")
     print("\n".join(line[:400] for line in text.splitlines() if line.startswith(("VKSELFTEST", "record:", "vk validation", "vr_record_frame", "qvk:", "ERROR"))))
     return good, OUT / f"recorded_{place}.vkr"
 

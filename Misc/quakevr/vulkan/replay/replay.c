@@ -784,8 +784,8 @@ static bool Compare (void)
 		free (a);
 		free (b);
 	}
-	Con_SafePrintf ("REPLAY check: %s (%u pictures that the frame left, %u the same to the bit, %u within %g, %u not; most %g)\n", bad || !parts ? "FAIL" : "PASS", parts, exact,
-					parts - exact - bad, opt.tolerance, bad, most);
+	Con_SafePrintf ("REPLAY check: %s (%u pictures that the frame left, %u the same to the bit, %u within %g but for at most %g %% of their numbers, %u not; the farthest number %g)\n", bad || !parts ? "FAIL" : "PASS", parts, exact,
+					parts - exact - bad, opt.tolerance, opt.share, bad, most);
 	return !bad && parts;
 }
 

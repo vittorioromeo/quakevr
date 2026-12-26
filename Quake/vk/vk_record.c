@@ -860,6 +860,11 @@ static void Finish (void)
 {
 	const uint64_t before = filebytes;
 	int			   k;
+	if (!head.rounds)
+	{
+		Fail ("the frame called nothing of the core");
+		return;
+	}
 	SaveResults ();
 	SaveNames ();
 	if (!vk_recording)
