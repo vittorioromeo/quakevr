@@ -43,7 +43,7 @@ static uint32_t R_AliasSettings (void) // every alias program's
 	const uint32_t lights = QVK_SET_NO_DLIGHT_FALLOFF | QVK_SET_SHADOW_FILTER_FIXED | QVK_SET_SHADOW_FILTER (3) | QVK_SET_ONE_FILTER | QVK_SET_PLAIN_LIGHTS;
 	if (!(aliaslite & 256)) // (vr_gl_alias_lite 0)
 		return 0;
-	return ((uint32_t) aliaslite & (lights | QVK_SET_NO_PARALLAX | QVK_SET_NO_RETROLIGHT)) | (aliaslite & 8 ? QVK_SET_MODEL_NO_AO : 0);
+	return ((uint32_t) aliaslite & (lights | QVK_SET_NO_PARALLAX | QVK_SET_NO_RETROLIGHT | QVK_SET_NO_RETRO)) | (aliaslite & 8 ? QVK_SET_MODEL_NO_AO : 0);
 }
 
 static uint16_t R_AliasForm (const entity_t *e, int mode, int poseverttype, int variant, uint32_t *settings, int *formid)

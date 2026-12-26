@@ -29,6 +29,8 @@ float RetroBayer4(vec2 a) { return RetroBayer2(0.5 * a) * 0.25 + RetroBayer2(a);
 // set: the set's number; lq: the texture's own size in Quake texels; n: the surface's unit normal (world units only)
 void RetroBegin(float set, vec2 lq, vec2 duvdx, vec2 duvdy, vec3 dpdx, vec3 dpdy, vec3 n)
 {
+	if ((QVR_SETTINGS & QVR_NO_RETRO) != 0u) // (the code's mere presence was a fifth of the Quest's eye pass)
+		return;
 	int s = int(set + 0.5);
 	if (s <= 0 || s >= 64 || RetroInfo.x <= 0.0 || lq.x <= 0.0 || lq.y <= 0.0)
 		return;

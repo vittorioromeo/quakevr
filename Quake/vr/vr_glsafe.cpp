@@ -466,17 +466,15 @@ extern "C" void VR_GLStartupBegin(void)
 
 // The lite word: what the settings leave unused, compiled out of the shaders by specialisation constants
 // (VR_GLESWorldLite: all of it on tilers; the PC's share, vr_gl_pc_forms).
-// Every bit but the sign's is taken, each by one setting (medium precision once shared vr_gl_alias_nofb's, so
-// vr_gl_mediump did nothing). A new one goes into this check too.
-constexpr long long liteWorldBits  = 0xbf;      // the world's features (gl_shaders.c gl_world_lite_names)
+// Every bit but the sign's is taken, each by one setting. A new one goes into this check too.
+constexpr long long liteWorldBits  = 0xff;      // the world's features (programs.txt's NO_*)
 constexpr long long liteAliasBits  = 1 << 8;    // vr_gl_alias_lite
 constexpr long long litePlainBits  = 1023 << 9; // vr_gl_alias_plain_mask
 constexpr long long liteLightsBits = 511 << 19; // the lights' loops (gl_shaders.c GL_LightsLiteDefines)
 constexpr long long liteVlightBit  = 1 << 28;   // vr_gl_alias_vlight
-static_assert((liteWorldBits | VR_GL_LITE_MEDIUMP_BIT | liteAliasBits | litePlainBits | liteLightsBits | liteVlightBit |
-               VR_GL_LITE_NOFB_BIT | VR_GL_LITE_FLAT_BIT) ==
-                  liteWorldBits + VR_GL_LITE_MEDIUMP_BIT + liteAliasBits + litePlainBits + liteLightsBits +
-                      liteVlightBit + VR_GL_LITE_NOFB_BIT + VR_GL_LITE_FLAT_BIT,
+static_assert((liteWorldBits | liteAliasBits | litePlainBits | liteLightsBits | liteVlightBit | VR_GL_LITE_NOFB_BIT |
+               VR_GL_LITE_FLAT_BIT) == liteWorldBits + liteAliasBits + litePlainBits + liteLightsBits + liteVlightBit +
+                                           VR_GL_LITE_NOFB_BIT + VR_GL_LITE_FLAT_BIT,
               "two of the lite form's settings share a bit");
 static int worldLiteBits(void)
 {
@@ -492,10 +490,6 @@ static int worldLiteBits(void)
     if (vr_decal_carve.value == 0.f)
     {
         lite |= 2;
-    }
-    if (vr_gl_mediump.value != 0.f)
-    {
-        lite |= VR_GL_LITE_MEDIUMP_BIT; // qworld: colours and light terms at medium precision (gl_shaders.c QVR_MP; the PC's mask never keeps it)
     }
     if (vr_gl_alias_lite.value != 0.f)
     {
@@ -535,11 +529,10 @@ static int worldLiteBits(void)
         {vr_ao_dynamic.value <= 0.f && vr_ao_brush.value <= 0.f, 8},
         {vr_water_caustics.value == 0.f, 16},
         {vr_retrolight.value == 0.f, 32},
-        // (Retro textures, never: with RetroBegin compiled out Adreno's compiler (Quest 3, driver 0837) can read
-        // every world texture at its smallest mip level, the walls flat in their average colours (C4j,
-        // QUEST_OPTIMISATIONS.md 6q). It depends on the rest of the shader: C4m's eyeshots had them textured with the
-        // lights' lite form on, flat with it off (6t), so it is no safe cut (-0.8 ms in a fight, -0.4 at the start).
-        // vr_gles_define QVR_LITE_NORETRO, QVR_ALITE_NORETRO (the models') still try it.)
+        // Retro textures. Under OpenGL ES Adreno's compiler then read every world texture at its smallest mip level,
+        // the walls flat, depending on the rest of the shader (QUEST_OPTIMISATIONS.md 6q, 6t); not seen under Vulkan,
+        // and looked for on the headset: Misc/quakevr/vulkan/quest_walls.py.
+        {vr_retro.value == 0.f, 64},
         {vr_detail.value == 0.f, 128},
     };
     for (const auto& m : more)
@@ -627,7 +620,7 @@ extern "C" int VR_GLESWorldLite(void)
     }
     if (VR_GLLiteForms(VR_GL_PCFORM_LITEWORLD))
     {
-        keep |= 1 | 2 | 4 | 8 | 16 | 32 | 128;
+        keep |= 1 | 2 | 4 | 8 | 16 | 32 | 64 | 128;
     }
     const int unlit = VR_GLLiteForms(VR_GL_PCFORM_UNLIT) ? VR_GL_PCFORM_UNLIT_BIT : 0; // (the programs made: gl_shaders.c)
     return keep || unlit ? (worldLiteBits() & keep) | unlit : 0;

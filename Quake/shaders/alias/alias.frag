@@ -146,7 +146,7 @@ void main()
 			uv = ParallaxUV(NormalTex_, uv, duvdx, duvdy, dpdx, dpdy, n, in_pos, pdepth, in_pdepth < 0. ? max(Parallax.z, 8.0) : max(Parallax.z * 0.5, 4.0), vec4(0.));
 	}
 #endif // parallax occlusion mapping on the skin's heights
-	if (RetroInfo.x > 0.0 && in_retroset >= 0.5) // QVR: retro textures (vr_retro.h)
+	if ((QVR_SETTINGS & QVR_NO_RETRO) == 0u && RetroInfo.x > 0.0 && in_retroset >= 0.5) // QVR: retro textures (vr_retro.h)
 	{
 		vec4 retro = instances[in_instance].Retro;
 		RetroBegin(in_retroset, retro.y > 0.0 ? retro.yz : vec2(textureSize(Tex, 0)), duvdx, duvdy, dpdx, dpdy, normalize(cross(dpdx, dpdy)));

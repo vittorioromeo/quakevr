@@ -16,6 +16,7 @@ setting NO_NORMALMAPS 2
 setting NO_AO 3
 setting NO_CAUSTICS 4
 setting NO_RETROLIGHT 5
+setting NO_RETRO 6                      # vr_retro 0: no retro textures
 setting NO_DETAIL 7
 setting MODEL_NO_SKIN 9
 setting MODEL_NO_GLOW 10
