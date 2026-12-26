@@ -89,7 +89,7 @@ struct TestFixture
 	float idle; // s you were within 64 of it with nothing keeping it from its shove (not staggered)
 	char say[160];
 } rangeRun;
-// ... and at most this long: its shove takes you standing by it vr_enemy_shove_delay (0.5 s), then a step's frames
+// ... and at most this long: its shove takes you standing by it its wind-up, then a step's frames
 constexpr float kIdleMost = 1.0f;
 } // namespace
 

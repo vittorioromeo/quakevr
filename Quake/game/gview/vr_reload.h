@@ -26,7 +26,7 @@ struct qgv_vr_reload
 	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
 	float FL_CLIENT_; // 620
 	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	float FL_MONSTER_; // 622
+	int _622[1];
 	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
 	int _624[2];
 	float FL_ONGROUND_; // 626

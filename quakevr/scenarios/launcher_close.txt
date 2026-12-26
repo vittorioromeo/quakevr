@@ -4,4 +4,4 @@ map vrtesthall
 start 0 -288 25 90
 god
 spawnarmed monster_vr_grunt 10 0 110 0
-hint It cannot fire a rocket so close without hurting itself. Keep about this distance: within a few seconds it loses its patience, runs at you and shoves you or strikes you with the gun. Step well back and it shoots again.
+hint It cannot fire a rocket so close without hurting itself. Walk right up to it: it shoves you off at once, then runs for its distance and fires, however you follow it. Stay about three metres off and it loses its patience and comes at you.

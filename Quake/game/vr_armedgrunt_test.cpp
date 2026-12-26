@@ -5390,6 +5390,18 @@ void VR_AGTest_Frame ()
 		qc::VR_AGBP_Frame (t);
 		return;
 	}
+	// else if(t == 309) { VR_AGFollow_Frame(); } // (followed: you walk after each kind with a launcher: vr_launchershove_test.cpp)
+	if (t == 309.0f)
+	{
+		qc::VR_AGFollow_Frame ();
+		return;
+	}
+	// else if(t == 310) { VR_AGDry_Frame(); } // (dryfire: the click before an empty gun is thrown away: vr_launchershove_test.cpp)
+	if (t == 310.0f)
+	{
+		qc::VR_AGDry_Frame ();
+		return;
+	}
 	// else if(t == 271) { VR_AGDG_Frame(); } // (deathgun: a dying grunt holds its gun through an ordinary death, last shots, then lets go; sudden deaths drop it at once: vr_armedgrunt_deathgun_test.cpp)
 	if (t == 271.0f)
 	{

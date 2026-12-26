@@ -3417,6 +3417,12 @@ struct qfields
 	glm::vec3 vr_limb_bend3; // 4452: limbsys: ... its third's
 	float vr_ag_rush_from; // 4455: agbrain: the nearest its enemy has been in its charge out of patience (VR_AG_GiveUpFrom)
 	float vr_ag_rush_quit; // 4456: ... when it gave that charge up, its enemy far enough again; 0 once it has fired
+	float vr_ag_away; // 4457: launchershove: when its shove last landed on you, till it has fired: it makes for its gun's distance (VR_AG_ShoveLanded)
+	float vr_ag_away_far; // 4458: ... the furthest from you it has got since
+	float vr_ag_away_grew; // 4459: ... and when
+	float vr_ag_away_yaw; // 4460: ... its way along a wall or out of a corner
+	float vr_ag_away_till; // 4461: ... kept till then
+	float vr_ag_dry_at; // 4462: launchershove: a held gun: when it clicked, empty (VR_AG_DryFired)
 };
 // (new fields go at the struct's end, after its last member: the progs' entityfields is sizeof (qfields); each has its line in
 // game_table.cpp's qcpp_fields.)

@@ -362,6 +362,8 @@ AgAmmoSyncStats& agAmmoSyncStats ();
 void VR_AG_TakeDone (game::Ent g); // (a take's last frame: reload first, throw away, or on)
 float VR_AG_Spurned (game::Ent g, game::Ent w); // (w: a weapon lying whose record g knows empty: not taken while so)
 void VR_AG_SpurnNote (game::Ent g, game::Ent inst); // (agdrop: g knows the gun of record inst empty)
+void VR_AG_ShoveLanded (game::Ent g); // (launchershove: its shove has pushed you off: to its gun's distance now)
+bool VR_AG_DryFired (game::Ent p); // (launchershove: held gun p, empty, has clicked a moment ago; else it clicks now)
 void VR_AG_SpurnDrop (game::Ent g, game::Ent p); // (agdrop: g drops its held p empty: it and monsters in sight know)
 void VR_AGAS_Frame (); // (vr_ammosync_test.cpp: hand-written, vr_agrunt_test 278)
 void VR_AGDrop_Frame (); // (vr_agdrop_test.cpp: hand-written, vr_agrunt_test 279)
@@ -405,6 +407,8 @@ void VR_AGPress_Frame ();
 void VR_AGGive_Frame ();
 void VR_AGShots_Frame ();
 void VR_AGPG_Frame ();
+void VR_AGFollow_Frame (); // (vr_launchershove_test.cpp: hand-written)
+void VR_AGDry_Frame ();
 void VR_AGBP_Frame (float); // (vr_agbodypose_test.cpp: hand-written)
 void VR_BulletOrigin_Frame (); // (vr_bulletorigin_test.cpp: hand-written)
 void VR_AG_RagFire (game::Ent, game::Ent);

@@ -7364,8 +7364,7 @@ void VR_AGP_Attack ()
 		// };
 		return;
 	}
-	// vr_ag_swing1(); // (a gun's butt: the shove's frames, W_GunMelee)
-	qc::vr_ag_swing1 (game::self ());
+	qc::VR_EnemyShove_Blow (); // (a gun: its shove, drawn; vr_ag_swing1's frames moved its body only: launchershove)
 	// };
 }
 
