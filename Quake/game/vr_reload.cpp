@@ -4972,10 +4972,10 @@ void mpwpnSsgFrame (float xHand)
 	const PlayerGunOnHand on (p, gunHand, g.q, g.hand);
 	if (qc::VR_Reload_SsgIsOpen (p, gunHand) != 0.0f)
 	{
-		if (qbi::cvar_hget (G->cvarh_vr_reload_ssg_close_hit) && qc::VR_Reload_SsgHit (p, gunHand, 1.0f) != 0.0f)
+		if (bi::clientpref (p, G->cvarh_vr_reload_ssg_close_hit) && qc::VR_Reload_SsgHit (p, gunHand, 1.0f) != 0.0f)
 			qc::VR_Reload_SsgClose (p, gunHand, Str (G->vr_ssg_hitdesc));
 	}
-	else if (qbi::cvar_hget (G->cvarh_vr_reload_ssg_open_hit) && qc::VR_Reload_SsgHit (p, gunHand, -1.0f) != 0.0f)
+	else if (bi::clientpref (p, G->cvarh_vr_reload_ssg_open_hit) && qc::VR_Reload_SsgHit (p, gunHand, -1.0f) != 0.0f)
 		qc::VR_Reload_SsgBreak (p, gunHand, Str (G->vr_ssg_hitdesc));
 }
 
@@ -5095,10 +5095,10 @@ void reloadFreeSsgFrame (float xHand)
 			return; // (his reloading doesn't break it: Off)
 		if (qc::VR_Reload_SsgIsOpen (p, gunHand) != 0.0f)
 		{
-			if (qbi::cvar_hget (G->cvarh_vr_reload_ssg_close_hit) && qc::VR_Reload_SsgHit (p, gunHand, 1.0f) != 0.0f)
+			if (bi::clientpref (p, G->cvarh_vr_reload_ssg_close_hit) && qc::VR_Reload_SsgHit (p, gunHand, 1.0f) != 0.0f)
 				qc::VR_Reload_SsgClose (p, gunHand, Str (G->vr_ssg_hitdesc));
 		}
-		else if (qbi::cvar_hget (G->cvarh_vr_reload_ssg_open_hit) && qc::VR_Reload_SsgHit (p, gunHand, -1.0f) != 0.0f)
+		else if (bi::clientpref (p, G->cvarh_vr_reload_ssg_open_hit) && qc::VR_Reload_SsgHit (p, gunHand, -1.0f) != 0.0f)
 			qc::VR_Reload_SsgBreak (p, gunHand, Str (G->vr_ssg_hitdesc));
 		return;
 	}
@@ -6326,7 +6326,7 @@ void VR_Reload_SsgFrame (float xHand)
 			return;
 		}
 		// if(flickEdge && flicks && cvar_hget(cvarh_vr_reload_ssg_open_flick))
-		if ((flickEdge && flicks) && qbi::cvar_hget (G->cvarh_vr_reload_ssg_open_flick))
+		if ((flickEdge && flicks) && bi::clientpref (self, G->cvarh_vr_reload_ssg_open_flick))
 		{
 			// VR_Reload_SsgBreak(self, xHand, "a flick");
 			qc::VR_Reload_SsgBreak (G->self, xHand, qstr::a_flick);
@@ -6336,7 +6336,7 @@ void VR_Reload_SsgFrame (float xHand)
 		// else if(pryEdge && cvar_hget(cvarh_vr_reload_ssg_pry))
 		if (pryEdge != 0.0f)
 		{
-			F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_reload_ssg_pry);
+			F (OFS_RETURN) = bi::clientpref (self, G->cvarh_vr_reload_ssg_pry);
 		}
 		if (pryEdge && F (OFS_RETURN))
 		{
@@ -6348,7 +6348,7 @@ void VR_Reload_SsgFrame (float xHand)
 		// else if(secEdge && cvar_hget(cvarh_vr_reload_ssg_open_button))
 		if (secEdge != 0.0f)
 		{
-			F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_reload_ssg_open_button);
+			F (OFS_RETURN) = bi::clientpref (self, G->cvarh_vr_reload_ssg_open_button);
 		}
 		if (secEdge && F (OFS_RETURN))
 		{
@@ -6358,7 +6358,7 @@ void VR_Reload_SsgFrame (float xHand)
 			return;
 		}
 		// else if(cvar_hget(cvarh_vr_reload_ssg_open_hit) && VR_Reload_SsgHit(xHand, -1))
-		t19 = qbi::cvar_hget (G->cvarh_vr_reload_ssg_open_hit);
+		t19 = bi::clientpref (self, G->cvarh_vr_reload_ssg_open_hit);
 		if (t19 != 0.0f)
 		{
 			F (OFS_RETURN) = qc::VR_Reload_SsgHit (self, xHand, -1.0f);
@@ -6372,7 +6372,7 @@ void VR_Reload_SsgFrame (float xHand)
 		return;
 	}
 	// if(flickEdge && flicks && cvar_hget(cvarh_vr_reload_ssg_close_flick))
-	if ((flickEdge && flicks) && qbi::cvar_hget (G->cvarh_vr_reload_ssg_close_flick))
+	if ((flickEdge && flicks) && bi::clientpref (self, G->cvarh_vr_reload_ssg_close_flick))
 	{
 		// VR_Reload_SsgClose(self, xHand, "a flick");
 		qc::VR_Reload_SsgClose (G->self, xHand, qstr::a_flick);
@@ -6382,7 +6382,7 @@ void VR_Reload_SsgFrame (float xHand)
 	// else if(pryEdge && cvar_hget(cvarh_vr_reload_ssg_close_pry))
 	if (pryEdge != 0.0f)
 	{
-		F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_reload_ssg_close_pry);
+		F (OFS_RETURN) = bi::clientpref (self, G->cvarh_vr_reload_ssg_close_pry);
 	}
 	if (pryEdge && F (OFS_RETURN))
 	{
@@ -6394,7 +6394,7 @@ void VR_Reload_SsgFrame (float xHand)
 	// else if(secEdge && cvar_hget(cvarh_vr_reload_ssg_close_button))
 	if (secEdge != 0.0f)
 	{
-		F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_reload_ssg_close_button);
+		F (OFS_RETURN) = bi::clientpref (self, G->cvarh_vr_reload_ssg_close_button);
 	}
 	if (secEdge && F (OFS_RETURN))
 	{
@@ -6404,7 +6404,7 @@ void VR_Reload_SsgFrame (float xHand)
 		return;
 	}
 	// else if(cvar_hget(cvarh_vr_reload_ssg_close_hit) && VR_Reload_SsgHit(xHand, 1))
-	t19 = qbi::cvar_hget (G->cvarh_vr_reload_ssg_close_hit);
+	t19 = bi::clientpref (self, G->cvarh_vr_reload_ssg_close_hit);
 	if (t19 != 0.0f)
 	{
 		F (OFS_RETURN) = qc::VR_Reload_SsgHit (self, xHand, 1.0f);
@@ -6417,7 +6417,7 @@ void VR_Reload_SsgFrame (float xHand)
 		return;
 	}
 	// else if(cvar_hget(cvarh_vr_reload_ssg_close_auto) && VRGetEntWeaponClip(self, xHand) >= 2 &&
-	t19 = qbi::cvar_hget (G->cvarh_vr_reload_ssg_close_auto);
+	t19 = bi::clientpref (self, G->cvarh_vr_reload_ssg_close_auto);
 	t20 = t19 != 0.0f;
 	if (QI (t20))
 	{

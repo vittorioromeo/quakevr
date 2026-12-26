@@ -5004,15 +5004,15 @@ QVR_CVAR(vr_reload_ssg_break, "1", CVAR_ARCHIVE | QVR_PREF)       // with Immers
 QVR_CVAR(vr_reload_ssg_open_angle, "45", CVAR_ARCHIVE) // degrees its barrels drop about the hinge, open (looks only; the load point goes with them)
 QVR_CVAR(vr_ssg_fire_anim_speed, "1.75", CVAR_ARCHIVE) // the super shotgun's firing animation speed (1: id's 0.6 s; 1.75: 0.34 s): it breaks open only once it is over (QC player.qc player_shot_pace)
 // How it opens (each its own switch; opening throws every shell out, spent and live) and closes.
-QVR_CVAR(vr_reload_ssg_open_flick, "0", CVAR_ARCHIVE)  // open by the flick (the old flick reload's gesture)
-QVR_CVAR(vr_reload_ssg_pry, "1", CVAR_ARCHIVE)         // open by the pry: both hands on it (the two-handed hold), the front one pushing the barrels down against the back one
-QVR_CVAR(vr_reload_ssg_open_hit, "1", CVAR_ARCHIVE)    // open by a hit from above on the front of its barrels (a fist, a held prop, the other gun)
-QVR_CVAR(vr_reload_ssg_open_button, "1", CVAR_ARCHIVE) // open by its controller's B/Y
-QVR_CVAR(vr_reload_ssg_close_flick, "1", CVAR_ARCHIVE) // close by the flick
-QVR_CVAR(vr_reload_ssg_close_pry, "1", CVAR_ARCHIVE)   // close by lifting the barrels back with both hands on it (the reverse pry)
-QVR_CVAR(vr_reload_ssg_close_hit, "1", CVAR_ARCHIVE)   // close by a hit from below on the front of its open barrels
-QVR_CVAR(vr_reload_ssg_close_auto, "0", CVAR_ARCHIVE)  // close by itself once both chambers are loaded
-QVR_CVAR(vr_reload_ssg_close_button, "0", CVAR_ARCHIVE) // close by its controller's B/Y too (accessibility: opened and closed with a button, no gesture; a press within 0.35 s of the last toggle does nothing)
+QVR_CVAR(vr_reload_ssg_open_flick, "0", CVAR_ARCHIVE | QVR_PREF)  // open by the flick (the old flick reload's gesture)
+QVR_CVAR(vr_reload_ssg_pry, "1", CVAR_ARCHIVE | QVR_PREF)         // open by the pry: both hands on it (the two-handed hold), the front one pushing the barrels down against the back one
+QVR_CVAR(vr_reload_ssg_open_hit, "1", CVAR_ARCHIVE | QVR_PREF)    // open by a hit from above on the front of its barrels (a fist, a held prop, the other gun)
+QVR_CVAR(vr_reload_ssg_open_button, "1", CVAR_ARCHIVE | QVR_PREF) // open by its controller's B/Y
+QVR_CVAR(vr_reload_ssg_close_flick, "1", CVAR_ARCHIVE | QVR_PREF) // close by the flick
+QVR_CVAR(vr_reload_ssg_close_pry, "1", CVAR_ARCHIVE | QVR_PREF)   // close by lifting the barrels back with both hands on it (the reverse pry)
+QVR_CVAR(vr_reload_ssg_close_hit, "1", CVAR_ARCHIVE | QVR_PREF)   // close by a hit from below on the front of its open barrels
+QVR_CVAR(vr_reload_ssg_close_auto, "0", CVAR_ARCHIVE | QVR_PREF)  // close by itself once both chambers are loaded
+QVR_CVAR(vr_reload_ssg_close_button, "0", CVAR_ARCHIVE | QVR_PREF) // close by its controller's B/Y too (accessibility: opened and closed with a button, no gesture; a press within 0.35 s of the last toggle does nothing)
 // Their thresholds.
 QVR_CVAR(vr_reload_ssg_flick_open_speed, "650", CVAR_ARCHIVE)  // degrees a second the wrist must turn to flick it open (the classic flick reload: vr_spinreload_x_angular_threshold)
 QVR_CVAR(vr_reload_ssg_flick_close_speed, "400", CVAR_ARCHIVE) // and to flick it shut

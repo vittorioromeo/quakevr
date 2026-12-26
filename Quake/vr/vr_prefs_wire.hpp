@@ -77,7 +77,16 @@ inline constexpr const char* prefNames[] = {
     "vr_forcegrab_aim",
     "vr_forcegrab_leniency",
     // ... its tick as the hand points at something it can pull (guards2: went by the host's for everyone)
-    "vr_forcegrab_eligible_haptics"};
+    "vr_forcegrab_eligible_haptics",
+    "vr_reload_ssg_open_flick",
+    "vr_reload_ssg_pry",
+    "vr_reload_ssg_open_hit",
+    "vr_reload_ssg_open_button",
+    "vr_reload_ssg_close_flick",
+    "vr_reload_ssg_close_pry",
+    "vr_reload_ssg_close_hit",
+    "vr_reload_ssg_close_auto",
+    "vr_reload_ssg_close_button"};
 constexpr int prefCount = static_cast<int>(sizeof(prefNames) / sizeof(prefNames[0]));
 // A preference's place in prefNames by name, at compile time (-1: none).
 [[nodiscard]] constexpr int prefIndex(const char* name)

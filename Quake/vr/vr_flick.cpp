@@ -71,7 +71,7 @@ constexpr int weaponFlagSsgOpen = 32; // QC's QVR_WPNFLAG_SSG_OPEN
     {
         // (Open by Flick, Close by Flick: each its own switch. Any shells in it are thrown out as it opens.)
         const bool open = cl.stats[main ? STAT_QVR_WEAPONFLAGS : STAT_QVR_WEAPONFLAGS2] & weaponFlagSsgOpen;
-        return (open ? vr_reload_ssg_close_flick.value : vr_reload_ssg_open_flick.value) != 0.f;
+        return (open ? vr_reload_ssg_close_flick.ofThisSeat() : vr_reload_ssg_open_flick.ofThisSeat()) != 0.f;
     }
     return clip != clipSize;
 }
@@ -179,7 +179,7 @@ void updatePry(Pry& p, const hands::State& s, const Hand hand, float dt)
     const bool main  = hand == HAND_MAIN;
     const Hand other = otherHand(hand);
     const bool ssg   = cl.stats[main ? STAT_QVR_WEAPON : STAT_QVR_WEAPON2] == widSuperShotgun && breaksOpen() &&
-                       (vr_reload_ssg_pry.value != 0.f || vr_reload_ssg_close_pry.value != 0.f);
+                       (vr_reload_ssg_pry.ofThisSeat() != 0.f || vr_reload_ssg_close_pry.ofThisSeat() != 0.f);
     // A cup hold never pries (GitHub #87, "teacup"; ssgcup_test.sh): the other hand cupping the pistol grip (the
     // super shotgun's cup hotspot) sits by the holding hand, so any move of it swings the angle between the hands
     // past the pry threshold, and the gun broke open as though the foregrip had been pushed down. The pry wants the
@@ -247,10 +247,10 @@ void updatePry(Pry& p, const hands::State& s, const Hand hand, float dt)
         return;
     }
     const bool open = cl.stats[main ? STAT_QVR_WEAPONFLAGS : STAT_QVR_WEAPONFLAGS2] & weaponFlagSsgOpen;
-    const bool pry  = !open && vr_reload_ssg_pry.value != 0.f && dev - p.lo >= need && p.downAt.within(0.25);
+    const bool pry  = !open && vr_reload_ssg_pry.ofThisSeat() != 0.f && dev - p.lo >= need && p.downAt.within(0.25);
     // The lift (the author: it shut by accident): its own angle and speed, and held that far for vr_reload_ssg_lift_hold.
     const float liftNeed = vr_reload_ssg_lift_angle.value;
-    if (!open || vr_reload_ssg_close_pry.value == 0.f || p.hi - dev < liftNeed)
+    if (!open || vr_reload_ssg_close_pry.ofThisSeat() == 0.f || p.hi - dev < liftNeed)
     {
         p.liftSince.forget();
     }
