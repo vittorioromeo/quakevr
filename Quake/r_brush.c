@@ -39,6 +39,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "gl_texmgr.h"
 #include "vr/vr_profile.h"
 #include "glquake.h"
+#include "r_passes.h"
 #include "host.h"
 #include "vr/vr_alloccount.h"
 #include "SDL_assert.h"

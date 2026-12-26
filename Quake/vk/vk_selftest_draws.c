@@ -2051,6 +2051,9 @@ static void Buffers (void)
 					qvk_frame_end ();
 			v.block[QVK_VB_EYES] = qvk_upload (eyes, sizeof (eyes));
 			vk_check (vk_dispatch_waits (c, &d) & VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT, "a dispatch that writes an image doesn't wait for its readers, round %d", round);
+			vk_image (to)->desc.use |= QVK_IN_TURNS;
+			vk_check (!(vk_dispatch_waits (c, &d) & VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT), "a dispatch waits for the readers of an image that takes turns, round %d", round);
+			vk_image (to)->desc.use &= ~(uint32_t) QVK_IN_TURNS;
 			qvk_set_view (c, &v);
 			qvk_dispatch (c, &d);
 			DrawSample (&q, "test: a stored image");

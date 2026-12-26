@@ -123,6 +123,8 @@ typedef struct {
 	uint32_t	 levels; // written since it was made
 	uint32_t	 round;	 // that the reads are of
 	uint32_t	 wrote;	 // the last round that wrote it
+	uint32_t	 readround; // ... and that read it; 0: none yet
+	uint64_t	 readframe;
 	imageread_t *reads;
 	int			 count, most;
 	uint32_t	 full;	 // levels that hold something in every layer: a clear is nothing
@@ -203,7 +205,7 @@ static imagenote_t *ImageNote (qvk_image i)
 		n->id = i.id;
 		n->levels = 0;
 		n->nostencil = false;
-		n->round = n->wrote = 0;
+		n->round = n->wrote = n->readround = 0;
 	}
 	if (n->round != roundnumber)
 		n->count = 0;
@@ -439,6 +441,8 @@ static void ReadsImage (const qvk_cmd *c, qvk_image i, part_t part, uint32_t nee
 	if (!slot)
 		return;
 	n = ImageNote (i);
+	n->readround = roundnumber;
+	n->readframe = qvk_frame_number ();
 	for (k = n->count - 1; k >= 0 && (n->reads[k].readers != reader || memcmp (&n->reads[k].part, &part, sizeof (part))); k--)
 		;
 	if (k < 0)
@@ -978,6 +982,10 @@ void vk_check_dispatch (qvk_cmd *c, const qvk_dispatch_desc *d)
 			ReadsImage (c, b->image, Part (&slot->desc, b->level, -1, NULL), 1u << b->level, false, what);
 		if (p->images >> (8 + b->slot) & 1)
 		{
+			const imagenote_t *n = ImageNote (b->image);
+			if (slot->desc.use & QVK_IN_TURNS && n->readround && n->readround != roundnumber && qvk_frame_number () - n->readframe < VK_FRAMES)
+				vk_error ("%s writes the image \"%s\", which a draw %d frames ago read: that may still run, and with QVK_IN_TURNS nothing waits for it. One for each of %d frames", Say (what),
+						  slot->name, (int) (qvk_frame_number () - n->readframe), VK_FRAMES);
 			WroteImage (c, b->image, Part (&slot->desc, b->level, -1, NULL), false, what);
 			vk_image (b->image)->lost = false;
 		}

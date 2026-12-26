@@ -28,9 +28,9 @@
 #include "vr_jobs.hpp"
 #include "vr_profile.h"
 #include "vr_mem.hpp"
+#include "vr_brush_draw.h"
 #include "vr_seat.hpp"
 #include "vr_testkit.hpp"
-#include "q_gltypes.h"
 #include "vr_api_render.h"
 #include "vr_api_fs.h"
 
@@ -135,12 +135,11 @@ struct FrameScratch
     za::Vector<unsigned>   texels; // a block to upload
     za::Vector<glm::ivec2> reach;  // a surface's pairs whose light reaches its texels' box (vr_gl_world_dlmap_reach)
     za::Vector<Block>      dirty;  // the blocks written into the atlas this frame (uploadMerged; surf unused)
-    za::Vector<unsigned>   packed; // a rectangle of the atlas packed tight for its upload (sendAtlasRect)
     za::Vector<float>      inputs; // the frame's other inputs (questdefaults: Written::builtInputs to compare with)
     za::Vector<Block>      rects;  // uploadMerged's rectangles, joined further (dlcoalesce; surf unused)
     auto                   members()
     {
-        return mem::list(works, lights, local, pairs, keep, sums, texels, reach, dirty, packed, inputs, rects);
+        return mem::list(works, lights, local, pairs, keep, sums, texels, reach, dirty, inputs, rects);
     }
 };
 mem::Scratch<FrameScratch> dlightmapScratch{"dlightmap"};
@@ -180,7 +179,7 @@ ReachStats reachStats; // seat-shared: the renderer's lit-world cache's stats
 // Not in splitscreen: each seat has its own lights (cl_dlights), and one texture holds one seat's; the lights' loop then.
 [[nodiscard]] bool wanted()
 {
-    return seat::inPlay() <= 1 && worldWanted() && glprogs.world_unlit[0][0] && cl.worldmodel && cl.worldmodel->nodes &&
+    return seat::inPlay() <= 1 && worldWanted() && R_WorldSplitForms() && cl.worldmodel && cl.worldmodel->nodes &&
            lightmap_texture && lightmap_data && !r_fullbright_cheatsafe;
 }
 
@@ -195,15 +194,15 @@ Band bands[maxBands];
 bool batching = false; // a build's uploads gathered into Written::atlas (from beginUploads until they are sent: endUploads)
 bool atlasValid  = false; // Written::atlas mirrors the texture (false after an unbatched frame or a new map)
 bool merging     = false; // seat-shared: this frame's batched uploads sent as merged blocks (uploadMerged), not bands
-int  uploadsLast = 0;     // the last frame's glTexSubImage2D calls (vr_gl_world_dlmap_info)
+int  uploadsLast = 0;     // the last frame's qvk_image_write calls (vr_gl_world_dlmap_info)
 int  uploadedTexels = 0;  // ... and their texels
 int  writtenTexels  = 0;  // seat-shared: the renderer's stats; ... of which written this frame (the blocks lit and put
                           // back; the rest the bands' rectangles round them)
 int unchangedTexels = 0;  // seat-shared: the renderer's stats; ... of which the texture held already (not sent)
 bool atlasFresh = false; // seat-shared: the atlas made anew this frame (beginUploads): its blocks sent whatever they hold
 
-// dlightprof: the uploads' CPU time (the driver's, inside glTexSubImage2D), the last frame's and over the frames since
-// vr_gl_world_dlmap_info last printed them (a window: run it once to start one, again to read it).
+// dlightprof: the uploads' CPU time (the copies into the frame's staging memory), the last frame's and over the frames
+// since vr_gl_world_dlmap_info last printed them (a window: run it once to start one, again to read it).
 struct UploadTimes
 {
     double    lastMs = 0.0; // the last frame's
@@ -216,7 +215,7 @@ UploadTimes uploadTimes; // seat-shared: the renderer's stats
 // C5g: the light texture (dlTexture, as big as the lightmap, laid out as it): RGB10_A2, the light over lightScale in
 // each 10-bit channel (a step of 1/256 of Quake's full light: finer than the lightmap's own; up to twice its brightest).
 constexpr float lightScale = 4.f;
-GLuint          dlTexture  = 0;
+qvk_image       dlImage{}; // seat-shared: one image for every view, as the lightmap it lies on
 int             dlWidth = 0, dlHeight = 0;
 
 [[nodiscard]] unsigned packLight(const glm::vec3& v)
@@ -226,68 +225,32 @@ int             dlWidth = 0, dlHeight = 0;
     return ch(v.r) | (ch(v.g) << 10) | (ch(v.b) << 20) | (3u << 30);
 }
 
-void bindLightmap()
-{
-    // (GL_BindNative skips a texture already bound there, unit and all: the null texture first makes it select unit 0)
-    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, 0);
-    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, dlTexture);
-}
-
 // The light texture for this lightmap: made dark (a new map's, or a new size).
 void makeTexture()
 {
-    if (dlTexture)
-    {
-        GL_DeleteNativeTexture(dlTexture);
-        dlTexture = 0;
-    }
     dlWidth  = lightmap_width;
     dlHeight = lightmap_height;
-    // (its own, freed after the upload: as big as the lightmap, 45 MB in ad_tears, for this one call a map)
-    za::Vector<unsigned> dark;
-    dark.assign(static_cast<za::SizeT>(dlWidth) * static_cast<za::SizeT>(dlHeight), 0u);
-    glGenTextures(1, &dlTexture);
-    bindLightmap();
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB10_A2, dlWidth, dlHeight, 0, GL_RGBA, GL_UNSIGNED_INT_2_10_10_10_REV, dark.data());
-    GL_ObjectLabelFunc(GL_TEXTURE, dlTexture, -1, "dynamic lightmap"); // (vr_vram_report)
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    const qvk_image_desc
+        desc{.name = "dynamic lightmap", .format = QVK_RGB10A2, .kind = QVK_2D, .width = dlWidth, .height = dlHeight};
+    qvk_image_ensure(&dlImage, &desc);
+    constexpr float dark[4]{};
+    qvk_image_clear(dlImage, dark);
 }
 
-// One glTexSubImage2D of w x h texels, the light texture bound; timed (vr_gl_world_dlmap_info).
-void sendRect(int x, int y, int w, int h, const unsigned* texels)
+// w x h texels into the light texture, their rows `rowTexels` apart; timed (vr_gl_world_dlmap_info).
+void sendRect(int x, int y, int w, int h, const unsigned* texels, int rowTexels)
 {
     const double t0 = Sys_DoubleTime();
-    glTexSubImage2D(GL_TEXTURE_2D, 0, x, y, w, h, GL_RGBA, GL_UNSIGNED_INT_2_10_10_10_REV, texels);
+    qvk_image_write(dlImage, 0, 0, {x, y, w, h}, texels, rowTexels * static_cast<int>(sizeof(unsigned)));
     uploadTimes.lastMs += (Sys_DoubleTime() - t0) * 1000.0;
     uploadsLast++;
     uploadedTexels += w * h;
 }
 
-// A rectangle of the atlas sent, packed tight first (dlightprof 2026-12-05; as the grass bend map's, flatprof): sent
-// straight from the atlas's rows with GL_UNPACK_ROW_LENGTH the NVIDIA driver took far longer a call for this packed
-// format (ROUND26 "dlightprof" has the numbers). A rectangle as wide as the atlas is tight already. No ROW_LENGTH also
-// keeps it to what GLES 2 has.
+// A rectangle of the atlas sent.
 void sendAtlasRect(int x, int y, int w, int h)
 {
-    const unsigned* from = written.atlas.data() + static_cast<za::SizeT>(y) * lightmap_width + x;
-    if (w == lightmap_width)
-    {
-        sendRect(x, y, w, h, from);
-        return;
-    }
-    za::Vector<unsigned>& packed = dlightmapScratch.packed;
-    const za::SizeT       rowLen = static_cast<za::SizeT>(w);
-    packed.resize(rowLen * static_cast<za::SizeT>(h));
-    for (int r = 0; r < h; r++)
-    {
-        ZA_MEMCPY(packed.data() + static_cast<za::SizeT>(r) * rowLen,
-                  from + static_cast<za::SizeT>(r) * lightmap_width,
-                  rowLen * sizeof(unsigned));
-    }
-    sendRect(x, y, w, h, packed.data());
+    sendRect(x, y, w, h, written.atlas.data() + static_cast<za::SizeT>(y) * lightmap_width + x, lightmap_width);
 }
 
 void upload(int x, int y, int w, int h, const unsigned* texels)
@@ -336,8 +299,7 @@ void upload(int x, int y, int w, int h, const unsigned* texels)
         }
         return;
     }
-    bindLightmap();
-    sendRect(x, y, w, h, texels);
+    sendRect(x, y, w, h, texels, w);
 }
 
 // A frame's uploads begin: batched (the atlas fits the bands) into the atlas, its copy of the
@@ -430,7 +392,6 @@ void uploadMerged()
         const int ba = a.y / bandRows, bb = b.y / bandRows;
         return ba != bb ? ba < bb : a.x != b.x ? a.x < b.x : a.y < b.y;
     });
-    bindLightmap();
     // dlcoalesce (vr_gl_world_dlmap_coalesce > 0): the rectangles gathered and joined further (coalesce) before sending
     const int          coalesceTexels = za::max(0, static_cast<int>(vr_gl_world_dlmap_coalesce.value));
     za::Vector<Block>& rects          = dlightmapScratch.rects;
@@ -484,17 +445,11 @@ void endUploads()
         uploadMerged();
         return;
     }
-    bool bound = false;
     for (const Band& b : bands)
     {
         if (b.x1 <= b.x0)
         {
             continue;
-        }
-        if (!bound)
-        {
-            bindLightmap();
-            bound = true;
         }
         sendAtlasRect(b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0);
     }
@@ -519,7 +474,7 @@ void sendPending()
     {
         return;
     }
-    if (madeFor != lightmap_texture || !dlTexture || dlWidth != lightmap_width || dlHeight != lightmap_height ||
+    if (madeFor != lightmap_texture || !dlImage.id || dlWidth != lightmap_width || dlHeight != lightmap_height ||
         written.atlas.size() != static_cast<za::SizeT>(lightmap_width) * static_cast<za::SizeT>(lightmap_height))
     {
         batching   = false;
@@ -994,7 +949,7 @@ constexpr float replacedMove = 64.f; // units: further in one step of vr_gl_worl
 void build(bool late)
 {
     frameStamp++;
-    if (madeFor != lightmap_texture || dlWidth != lightmap_width || dlHeight != lightmap_height || !dlTexture)
+    if (madeFor != lightmap_texture || dlWidth != lightmap_width || dlHeight != lightmap_height || !dlImage.id)
     {
         written.blocks.clear(); // a new map's lightmap: a new light texture, dark
         atlasValid = false;
@@ -1195,7 +1150,7 @@ bool frame()
     // (builtInputs is never empty after a build; the map change's cache clear empties it.)
     const za::Vector<Light>& lights = dlightmapScratch.lights;
     const za::Vector<float>& inputs = dlightmapScratch.inputs;
-    const bool valid        = builtValid && !written.builtInputs.empty() && madeFor == lightmap_texture && dlTexture &&
+    const bool valid        = builtValid && !written.builtInputs.empty() && madeFor == lightmap_texture && dlImage.id &&
                               dlWidth == lightmap_width && dlHeight == lightmap_height;
     int        changedLight = -1; // (the first light not as built: vr_gl_world_dlmap_info)
     if (valid && lights.size() == written.builtLights.size())
@@ -1268,7 +1223,7 @@ void info_f()
                static_cast<int>(dlightmapScratch.lights.size()),
                static_cast<int>(written.blocks.size()),
                lastMs,
-               glprogs.world_unlit[0][0] ? "" : " (no unlit world form: the ES profile only)");
+               R_WorldSplitForms() ? "" : " (no unlit world form: the Quest's only)");
     Con_Printf("vr_gl_world_dlmap: %d uploads, %d texels, %d of them written (coalesce %g)\n",
                uploadsLast,
                uploadedTexels,
@@ -1453,13 +1408,11 @@ void probe_f()
     const glm::vec3 light = unpackLight(v);
     // what the texture itself holds: behind the copy while an upload waits (flickerOnly)
     glm::vec3 drawn{0.f};
-    if (copy && dlTexture && dlWidth == lightmap_width && dlHeight == lightmap_height)
+    if (copy && dlImage.id && dlWidth == lightmap_width && dlHeight == lightmap_height)
     {
-        za::Vector<unsigned>& read = dlightmapScratch.texels;
-        read.assign(written.atlas.size(), 0u);
-        bindLightmap();
-        VR_GLGetTexImage(GL_TEXTURE_2D, 0, GL_RGBA, GL_UNSIGNED_INT_2_10_10_10_REV, read.data());
-        drawn = unpackLight(read[at]);
+        unsigned read = 0;
+        qvk_read(dlImage, 0, 0, {x, y, 1, 1}, QVK_RGB10A2, &read);
+        drawn = unpackLight(read);
     }
     Con_Printf("%s: %.0f %.0f %.0f: face %d (baked light %s, texel %d %d), added light %.3f %.3f %.3f, the texture's %.3f %.3f %.3f%s\n",
                name,
@@ -1491,7 +1444,7 @@ void probe_f()
 void verify_f()
 {
     sendPending(); // (the copy is ahead of the texture until then)
-    if (!dlTexture || !atlasValid || dlWidth != lightmap_width || dlHeight != lightmap_height ||
+    if (!dlImage.id || !atlasValid || dlWidth != lightmap_width || dlHeight != lightmap_height ||
         written.atlas.size() != static_cast<za::SizeT>(dlWidth) * static_cast<za::SizeT>(dlHeight))
     {
         Con_Printf(
@@ -1501,8 +1454,7 @@ void verify_f()
     }
     za::Vector<unsigned>& read = dlightmapScratch.texels;
     read.assign(written.atlas.size(), 0u);
-    bindLightmap();
-    VR_GLGetTexImage(GL_TEXTURE_2D, 0, GL_RGBA, GL_UNSIGNED_INT_2_10_10_10_REV, read.data());
+    qvk_read(dlImage, 0, 0, {0, 0, dlWidth, dlHeight}, QVK_RGB10A2, read.data());
     long long differ = 0;
     za::SizeT first  = 0;
     for (za::SizeT i = 0; i < read.size(); i++)
@@ -1538,11 +1490,12 @@ void registerCommands()
     Cmd_AddCommand("vr_gl_world_dlmap_verify", verify_f);
     Cmd_AddCommand("vr_gl_world_dlmap_views", views_f);
     Cmd_AddCommand("vr_gl_world_dlmap_testlight", testLight_f);
+    Cmd_AddCommand("vr_clusters_both", R_ClustersBoth_f);
 }
 
 } // namespace qvr::dlightmap
 
 extern "C" qvk_tex VR_DlightmapTexture(void)
 {
-    return qvr::dlightmap::frameActive ? qvr::dlightmap::dlTexture : 0u;
+    return qvr::dlightmap::frameActive ? qvk_sample(qvr::dlightmap::dlImage, QVK_LINEAR) : 0u;
 }

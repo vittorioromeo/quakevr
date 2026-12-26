@@ -849,8 +849,9 @@ void GL_RefreshFrameBuffers (void); // QVR: the window's made again if they no l
 qboolean GL_OitTargetsFit (const glframebufs_t *fb); // QVR: the OIT pair is there with r_oit, and only then
 void R_SceneDrawnSize (int *w, int *h); // QVR (flatscale): the part of the scene targets the view is drawn in (r_refdef.vrect / r_refdef.scale)
 
-void GLLight_CreateResources (void);
-void GLLight_DeleteResources (void);
+struct r_view_s;
+void R_EyeMatrices (const struct r_view_s *v, int eye, float proj[16], float view[16]); // QVR: gl_rmain.c: an eye's own out of a view (r_passes.h)
+void R_ClustersBoth_f (void); // QVR: gl_rlight.c: vr_clusters_both (developer builds)
 
 void GLPalette_CreateResources (void);
 void GLPalette_DeleteResources (void);

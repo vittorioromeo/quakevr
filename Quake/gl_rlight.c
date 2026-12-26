@@ -27,7 +27,9 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include <string.h>
 #include <math.h>
 #include "q_limits.h"
+#include "sys.h"
 #include "common.h"
+#include "cmd.h"
 #include "bspfile.h"
 #include "mathlib.h"
 #include "render.h"
@@ -35,7 +37,8 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "gl_model.h"
 #include "gl_texmgr.h"
 #include "glquake.h"
-#include "q_gl.h"
+#include "r_passes.h"
+#include "qvk_programs.h"
 #include "vr/vr_api_render.h"
 #include "vr/vr_api_fs.h"
 #include "cvar_type.h"
@@ -118,74 +121,65 @@ DYNAMIC LIGHTS
 =============================================================================
 */
 
-static GLuint gl_lightclustertexture;
-
-typedef struct gpu_cluster_inputs_s {
-	float		transposed_proj[16];
-	float		view_matrix[16];
-} gpu_cluster_inputs_t;
-
-/*
-=============
-GLLight_CreateResources
-=============
-*/
-void GLLight_CreateResources (void)
-{
-	glGenTextures (1, &gl_lightclustertexture);
-	GL_BindNative (GL_TEXTURE0, GL_TEXTURE_3D, gl_lightclustertexture);
-	GL_ObjectLabelFunc (GL_TEXTURE, gl_lightclustertexture, -1, "light clusters");
-	// QVR BEGIN: -glescompat: rgba32ui, immutable (OpenGL ES binds only those as images)
-	if (VR_GLESForm (VR_GLES_FORM_GLSL)) // QVR: -glescompat: rgba32ui, immutable (OpenGL ES binds only those as images)
-		GL_TexStorage3DFunc (GL_TEXTURE_3D, 1, VR_GLESImageFormat (GL_RG32UI), LIGHT_TILES_X, LIGHT_TILES_Y, LIGHT_TILES_Z);
-	else
-		GL_TexImage3DFunc (GL_TEXTURE_3D, 0, GL_RG32UI, LIGHT_TILES_X, LIGHT_TILES_Y, LIGHT_TILES_Z, 0, GL_RG_INTEGER, GL_UNSIGNED_INT, NULL);
-	// QVR END
-	glTexParameteri (GL_TEXTURE_3D, GL_TEXTURE_BASE_LEVEL, 0);
-	glTexParameteri (GL_TEXTURE_3D, GL_TEXTURE_MAX_LEVEL, 0);
-	glTexParameteri (GL_TEXTURE_3D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-	glTexParameteri (GL_TEXTURE_3D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-}
+// QVR BEGIN: Vulkan: a light grid for each view. All of a round's dispatches run before its first pass, so what two views
+// shared would show both of them the last one's lights. Three sets, a frame each in turns: the GPU may still draw with the
+// last frames' (QVK_IN_TURNS), and waiting for its pixels would hold a tiler up. Made when a view needs one, freed when none
+// did for some seconds.
+#define GRID_FRAMES			3
+#define GRID_VIEWS			256 // (four full rounds of r_passes.c, more than a frame of four seats has)
+#define GRID_IDLE_FRAMES	300
+static struct {
+	qvk_image	image;
+	uint64_t	used;
+} light_grids[GRID_FRAMES][GRID_VIEWS]; // seat-shared: a view's own each, whoever's view it is
+static struct {
+	uint64_t	number;
+	int			views;
+} light_grid_frame; // seat-shared: ... how many this frame has given out
 
 /*
 =============
-GLLight_DeleteResources
+LightGrid
+
+The next one of this frame, for so many eyes: the second eye's slices lie behind the first's. By its name a dump finds it.
 =============
 */
-void GLLight_DeleteResources (void)
+static qvk_image LightGrid (int eyes)
 {
-	GL_DeleteNativeTexture (gl_lightclustertexture); // QVR: out of the bound-texture cache too (its name comes back)
-	gl_lightclustertexture = 0;
+	qvk_image_desc desc = {.format = QVK_RG32UI, .kind = QVK_3D, .width = LIGHT_TILES_X, .height = LIGHT_TILES_Y,
+		.depth = LIGHT_TILES_Z * eyes, .use = QVK_STORED | QVK_IN_TURNS};
+	const uint64_t frame = qvk_frame_number ();
+	int set = (int) (frame % GRID_FRAMES), i;
+
+	if (light_grid_frame.number != frame)
+	{
+		light_grid_frame.number = frame;
+		light_grid_frame.views = 0;
+		for (i = 0; i < GRID_VIEWS; i++)
+			if (light_grids[set][i].image.id && frame - light_grids[set][i].used > GRID_IDLE_FRAMES)
+				qvk_image_destroy (&light_grids[set][i].image);
+	}
+	i = light_grid_frame.views++;
+	if (i >= GRID_VIEWS)
+		Sys_Error ("LightGrid: more than %d views in a frame", GRID_VIEWS);
+	desc.name = i ? va ("light clusters, view %d", i + 1) : "light clusters";
+	light_grids[set][i].used = frame;
+	qvk_image_ensure (&light_grids[set][i].image, &desc);
+	return light_grids[set][i].image;
 }
 
-// QVR BEGIN: single-pass stereo: each clustering's serial, the multiview pass's and its light count (R_PushDlights)
-static unsigned clusters_serial, stereo_clusters_serial;
-static int stereo_numlights;
 // QVR END
 
 /*
 =============
 R_PushDlights
+
+QVR: the lights that this view sees, into r_lightbuffer; which of them reach what of it: R_Clusters_Gather
 =============
 */
 void R_PushDlights (void)
 {
-	int				i, j;
-	GLuint			buf;
-	GLbyte			*ofs;
-	gpu_cluster_inputs_t cluster_inputs;
-
-	// QVR BEGIN: single-pass stereo: an eye's own view after the multiview pass keeps the pass's lights (culled by the frustum
-	// holding both eyes') and its clusters (both eyes' made there: the left's in the usual image, the right's in its own),
-	// unless something clustered since (vr/vr_stereo_single.cpp)
-	if (VR_StereoSinglePhase () == 2 && stereo_clusters_serial == clusters_serial && clusters_serial)
-	{
-		r_framedata.numlights = stereo_numlights;
-		R_UploadFrameData ();
-		GL_BindImageTextureFunc (0, VR_StereoSingleEyeClusters (gl_lightclustertexture), 0, GL_TRUE, 0, GL_READ_ONLY, VR_GLESImageFormat (GL_RG32UI));
-		return;
-	}
-	// QVR END
+	int				i, j; // QVR: (the grid's buffers are R_LightGridFill's)
 
 	r_framedata.numlights = 0;
 
@@ -236,49 +230,98 @@ void R_PushDlights (void)
 	VR_PushMapLights (); // QVR
 	VR_WorldLightsCheck (); // QVR: none reaching the world's surfaces: its program without the lights' loop (C4t)
 	// QVR END
-
-	GL_BeginGroup ("Light clustering");
-
-	R_UploadFrameData ();
-
-	for (i = 0; i < 16; i++)
-		cluster_inputs.transposed_proj[i] = r_matproj[((i & 3) << 2) | (i >> 2)];
-	memcpy (cluster_inputs.view_matrix, r_matview, 16 * sizeof (float));
-
-	GL_UseProgram (glprogs.cluster_lights);
-	GL_Upload (GL_UNIFORM_BUFFER, &cluster_inputs, sizeof (cluster_inputs), &buf, &ofs);
-	GL_BindBufferRange (GL_UNIFORM_BUFFER, 1, buf, (GLintptr) ofs, sizeof (cluster_inputs));
-	GL_BindImageTextureFunc (0, gl_lightclustertexture, 0, GL_TRUE, 0, GL_WRITE_ONLY, VR_GLESImageFormat (GL_RG32UI)); // QVR: -glescompat: the image's format
-	GL_DispatchComputeFunc ((LIGHT_TILES_X+7)/8, (LIGHT_TILES_Y+7)/8, LIGHT_TILES_Z);
-	// QVR BEGIN: single-pass stereo's pass: the right eye's clusters too, in its own image
-	if (VR_StereoSinglePhase () == 1) // QVR: single-pass stereo's pass: the right eye's clusters too, its own image (unit 1)
-	{
-		float proj[16];
-		GLuint right = VR_StereoSingleClusterTexture ();
-		VR_StereoSingleEyeMatrices (1, proj, cluster_inputs.view_matrix);
-		for (i = 0; i < 16; i++)
-			cluster_inputs.transposed_proj[i] = proj[((i & 3) << 2) | (i >> 2)];
-		GL_Upload (GL_UNIFORM_BUFFER, &cluster_inputs, sizeof (cluster_inputs), &buf, &ofs);
-		GL_BindBufferRange (GL_UNIFORM_BUFFER, 1, buf, (GLintptr) ofs, sizeof (cluster_inputs));
-		GL_BindImageTextureFunc (0, right, 0, GL_TRUE, 0, GL_WRITE_ONLY, VR_GLESImageFormat (GL_RG32UI));
-		GL_DispatchComputeFunc ((LIGHT_TILES_X+7)/8, (LIGHT_TILES_Y+7)/8, LIGHT_TILES_Z);
-		GL_BindImageTextureFunc (1, right, 0, GL_TRUE, 0, GL_READ_ONLY, VR_GLESImageFormat (GL_RG32UI));
-	}
-	if (++clusters_serial == 0) // QVR: (the eyes' views after the pass reuse these)
-		clusters_serial = 1;
-	if (VR_StereoSinglePhase () == 1)
-	{
-		stereo_clusters_serial = clusters_serial;
-		stereo_numlights = r_framedata.numlights;
-	}
-	// QVR END
-	GL_MemoryBarrierFunc (GL_SHADER_IMAGE_ACCESS_BARRIER_BIT);
-
-	GL_BindImageTextureFunc (0, gl_lightclustertexture, 0, GL_TRUE, 0, GL_READ_ONLY, VR_GLESImageFormat (GL_RG32UI)); // QVR: -glescompat: the image's format
-
-	GL_EndGroup ();
 }
 
+// QVR BEGIN: Vulkan: the light grid is made by a gather of the view's, the last one, so that no other adds a light behind it
+/*
+=============
+R_LightGridFill
+
+A dispatch an eye. The lights and the frame block that the shader reads are written after the gathers (R_ViewUploads);
+their places are known by now.
+=============
+*/
+static void R_LightGridFill (const r_view_t *v, qvk_image image)
+{
+	qvk_cmd *c = qvk_stream_cmd (QVK_BEFORE);
+	int e, i;
+
+	qvk_label_begin (c, "Light clustering");
+	qvk_set_view (c, &v->set);
+	for (e = 0; e < v->eyes; e++)
+	{
+		const qvk_bind_image grid = {0, image, 0};
+		qvk_block_cluster_lights block = {.FirstSlice = e * LIGHT_TILES_Z};
+		const qvk_dispatch_desc d = {.program = QVK_CLUSTER_LIGHTS, .block = &block, .blocksize = sizeof (block), .images = &grid, .numimages = 1,
+			.x = (LIGHT_TILES_X+7)/8, .y = (LIGHT_TILES_Y+7)/8, .z = LIGHT_TILES_Z}; // (not `apart`, though each has slices of its own: the validation layer knows an image's level as one thing)
+		float proj[16], view[16];
+		R_EyeMatrices (v, e, proj, view);
+		for (i = 0; i < 16; i++)
+			((float *) block.TransposedProj)[i] = proj[((i & 3) << 2) | (i >> 2)];
+		memcpy (block.View, view, sizeof (view));
+		qvk_dispatch (c, &d);
+	}
+	qvk_label_end (c);
+}
+
+#ifndef QVR_RELEASE
+// vr_clusters_both 1 (clusters_check.py): each frame the eyes that are drawn a view each, once more as one view of both, into an
+// image of its own ("light clusters, both eyes") that nobody reads: what a view of two eyes gets, before the game has any.
+static struct {
+	bool		on;
+	uint64_t	frame; // of the first eye's view
+	r_view_t	both;
+	qvk_image	image;
+} light_grid_test; // seat-shared: a developer's
+
+void R_ClustersBoth_f (void)
+{
+	light_grid_test.on = Cmd_Argc () > 1 && atoi (Cmd_Argv (1));
+}
+
+static void R_LightGridTest (const r_view_t *v)
+{
+	const qvk_image_desc desc = {.name = "light clusters, both eyes", .format = QVK_RG32UI, .kind = QVK_3D, .width = LIGHT_TILES_X, .height = LIGHT_TILES_Y,
+		.depth = LIGHT_TILES_Z * 2, .use = QVK_STORED};
+	r_view_t *both = &light_grid_test.both;
+
+	if (!light_grid_test.on || v->kind != R_VIEW_EYE || v->eyes != 1)
+		return;
+	if (light_grid_test.frame != qvk_frame_number ())
+	{
+		light_grid_test.frame = qvk_frame_number ();
+		*both = *v;
+		both->eyes = 2;
+		return;
+	}
+	memcpy (both->viewproj[1], v->viewproj[0], sizeof (both->viewproj[1]));
+	VectorCopy (v->origin[0], both->origin[1]);
+	both->set = v->set; // (the lights that the second eye sees; the first one's axes and matrices are not the globals' now)
+	qvk_image_ensure (&light_grid_test.image, &desc);
+	R_LightGridFill (both, light_grid_test.image);
+}
+#else
+void R_ClustersBoth_f (void) {}
+static void R_LightGridTest (const r_view_t *v) { (void) v; }
+#endif
+
+/*
+=============
+R_Clusters_Gather
+
+The view's lights into its own grid
+=============
+*/
+bool R_Clusters_Gather (r_view_t *v)
+{
+	v->clusters = LightGrid (v->eyes);
+	v->set.image[QVK_VI_CLUSTERS] = qvk_sample (v->clusters, QVK_NEAREST);
+	v->set.image[QVK_VI_DLIGHTMAP] = VR_DlightmapTexture (); // (vr_gl_world_dlmap: the lights in a texture laid out as the lightmap)
+	R_LightGridFill (v, v->clusters);
+	R_LightGridTest (v);
+	return true;
+}
+// QVR END
 
 /*
 =============================================================================

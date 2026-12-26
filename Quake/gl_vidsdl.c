@@ -863,8 +863,6 @@ static void VID_StartRenderer (void)
 	}
 	VR_GLStep ("render targets (GL_CreateFrameBuffers)"); // breadcrumbs (vr/vr_glsafe.cpp)
 	GL_CreateFrameBuffers ();
-	VR_GLStep ("light tiles (GLLight_CreateResources)");
-	GLLight_CreateResources ();
 	VR_GLStep ("palette (GLPalette_CreateResources)");
 	GLPalette_CreateResources ();
 	VR_GLStep ("frame resources (GL_CreateFrameResources)");

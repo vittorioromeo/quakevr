@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""world_buffers.py [maps] [grow] [late] [regions] [changes] [cpu] [--tree vkd0] [--ref vkref] [--forms pc,quest] [--no-validation] [--jobs 2]
+"""world_buffers.py [maps] [grow] [late] [regions] [changes] [clusters] [dlightmap] [cpu] [--tree vkd0] [--ref vkref] [--forms pc,quest] [--no-validation] [--jobs 2]
 
-The brush models' buffers and the lightmap pages (r_brush.c, vr/iw/r_brush_runtime.c) as the reference tree makes them on OpenGL,
-byte for byte (vr_dump on both sides). All but cpu without a name. Prints PASS and FAIL lines, the last one the numbers of both.
+The brush models' buffers and the lightmap pages (r_brush.c, vr/iw/r_brush_runtime.c), the views' light grids (gl_rlight.c) and the
+dynamic lightmap (vr/vr_dlightmap.cpp) as the reference tree makes them on OpenGL, byte for byte (vr_dump on both sides). All but cpu without a name. Prints PASS and FAIL lines, the last one the numbers of both.
 
   maps     five maps at their load: e1m1, e4m7 (id's biggest), vrstart (BSP2), ad_sepulcher (the most commands of any map
            installed) and qvr_many, made here from vrtesthall: its world's faces as brush models over and over, more than 4096
@@ -15,6 +15,11 @@ byte for byte (vr_dump on both sides). All but cpu without a name. Prints PASS a
   regions  (the port alone) the index regions of 1, 2 and 5 views, after a growth and after a map change: no two commands of any two
            views share an index, none lies in the static ones or past the buffer's end
   changes  (the port alone) twice round five maps: after the second round every object of the first is there again, and the memory
+  clusters each view's own light grid, nine lights and the map's: two seats' views in one frame against the reference's last one, which is
+           all that its one texture keeps (so it runs twice, the seats changing places); and the headset's two eyes, as a view each
+           and as one view of both (vr_clusters_both), against the reference's single pass, the one that keeps both
+  dlightmap the dynamic lights' texture while lights come, move, flicker, go and the map changes, its uploads merged and not, and what
+           the GPU has against the CPU's copy (vr_gl_world_dlmap_verify)
   cpu      (only by name; no validation, no checker: a player's build has neither) four pairs of runs of 12 craters and their fading
            light, one side after the other: the main thread's ms in the steps that write buffers and pages, and in three that call no
            graphics at all (vr_geomod_perf): those say whether both sides had the same CPU. Fails when the port takes over OPENING more a
@@ -41,12 +46,14 @@ from build_probe import SDK  # noqa: E402
 
 BUFFERS = ("brushverts", "bmodel_indices", "bmodel_indirect_cmds", "bmodel_surfs", "bmodel_marksurfs")
 PAGES = ("lightmap", "luxmap")
+IMAGES = PAGES + ("dynamic_lightmap",)
 UNWRITTEN = b"\xcd\xcd\xcd\xcd"  # (qvk_buffer_grow, a developer build)
 FORMS = {"pc": ("", {}, ""), "quest": ("-vkmobile", {"QVR_GLES_COMPAT": "1", "QVR_GLES_CLIP_CONTROL": "1"}, "-vkmobile")}
 REST = "vr_brush_rebake check;wait5;"  # (`vr_geomodx_test settle` waits for the carving alone)
 OPENING = 0.012  # ms: the frame's first upload opens a command buffer, whoever makes it (GL's driver does that on a thread of its own)
 SLOT_CMDS, SLOT_VERTS, SLOT_LMW, SLOT_LMH, VERTEX_WORDS, VERTEX_LIGHT = 8, 96, 64, 32, 17, 5  # (vr_api_render.h, glvert_t: its words, st[2]'s)
 START = "sv_random_seed 1;vr_particle_seed 1;r_norefresh 1;"  # (no view drawn: the reference's cull writes into these buffers)
+DRAWN = "sv_random_seed 1;vr_particle_seed 1;"
 MANY = "qvr_many"
 passed = failed = 0
 
@@ -87,10 +94,10 @@ class Side:
         self.base = "%s/bases/%s/qbase.lane%d" % (golden.KIT, self.tree, lane)
 
     def dump(self, tag, names):
-        kinds = [("buffer" if n not in PAGES else "image", n) for n in names]
+        kinds = [("buffer" if n not in IMAGES else "image", n) for n in names]
         return ";".join("vr_dump %s %s 0 %s/%s_%s.bin" % (k, n, self.out, tag, n) for k, n in kinds)
 
-    def run(self, name, script, games="-game hipnotic -game rogue -game quakevr", extra="", timeout=300, layer=True):
+    def run(self, name, script, games="-game hipnotic -game rogue -game quakevr", extra="", timeout=300, layer=True, draw=False):
         """The console's text."""
         os.makedirs(self.out, exist_ok=True)
         golden.prepare_lane(self.tree, "qbase", self.lane)
@@ -107,7 +114,7 @@ class Side:
                 env.update(VK_LOADER_LAYERS_DISABLE="~implicit~", VK_INSTANCE_LAYERS="VK_LAYER_KHRONOS_validation", VK_LAYER_VALIDATE_SYNC="1",
                            VK_LAYER_SYNCVAL_SHADER_ACCESSES_HEURISTIC="1", VK_ADD_LAYER_PATH=str((SDK / "Bin").resolve()))
                 extra += " -vkdebug"
-        cmd = [golden.BASH, golden.KIT + "/run.sh", self.tree, "-NoDraw", "-Games", games, "-Script", START + script + ";echo WORLD_BUFFERS_DONE;toggleconsole;quit",
+        cmd = [golden.BASH, golden.KIT + "/run.sh", self.tree, "-Draw" if draw else "-NoDraw", "-Games", games, "-Script", (DRAWN if draw else START) + script + ";echo WORLD_BUFFERS_DONE;toggleconsole;quit",
                "-Timeout", str(timeout), "-Filter", "WORLD_BUFFERS|ENGINE"] + (["-ExtraArgs", extra.strip()] if extra.strip() else [])
         p = subprocess.run(cmd, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
         with open(self.base + "/qconsole.log", encoding="utf-8", errors="replace") as f:
@@ -346,6 +353,102 @@ def changes(args, form, lane):
         form, sum(lists[1].values()), "" if lists[0] == lists[1] else ": " + "; ".join(sorted(((lists[1] - lists[0]) + (lists[0] - lists[1])).keys())[:6]).replace("\t", " ")))
 
 
+def grid_of(side, tag, eye=0):
+    """The lights' masks of an eye's 32 x 16 x 32 cells."""
+    words = words_of(side, "grid", tag)
+    each = 4 if side.ref and side.form == "quest" else 2  # (OpenGL ES has no RG32UI images)
+    return words.reshape(-1, 16 * 32 * 32, each)[eye, :, :2]
+
+
+def same_grid(form, what, got, want, order=False):
+    """order: the reference had the map's lights in another order (they come as each seat first sees them): light by light, then."""
+    import numpy
+    moved = 0
+    if order:
+        cells = [[numpy.packbits((g[:, k // 32] >> (k % 32) & 1).astype(bool)).tobytes() for k in range(64)] for g in (got, want)]
+        moved = sum(a != b for a, b in zip(*cells))
+        if sorted(cells[0]) == sorted(cells[1]):  # (the same lights with the same cells, each of them once)
+            want = got
+    lit, other = int(want.any(axis=1).sum()), int((got != want).any(axis=1).sum())
+    names = sum(bool((want[:, k // 32] >> (k % 32) & 1).any()) for k in range(64))
+    check(not other and lit and names > 1, "%s: %s: the reference's grid: %d cells of %d with a light, %d lights%s%s" % (
+        form, what, lit, len(want), names, ", %d of them in another place of the list" % moved if moved else "", ", %d CELLS OTHER" % other if other else ""))
+
+
+def clusters(args, form, lane):
+    def dump(side, tag, image):
+        return 'vr_dump image "%s%s" 0 %s/grid_%s.bin' % (image, "" if side.ref or "both" in image else "#new", side.out, tag)
+
+    # Two seats of a split screen: a view each. Nobody's lights reach the other's room.
+    seats = ("setpos 330 575 30 0 180 0", "setpos -272 2928 -40 0 0 0")
+    lights = ("vr_gl_world_dlmap_testlight 230 575 60 300 2 1 0.5", "vr_gl_world_dlmap_testlight -172 2928 0 180 2 1 0.5")
+    many = ("vr_test_dlights 8 150 160", "vr_test_dlights 5 90 120")
+
+    def split(places):
+        out = "deathmatch 0;coop 1;maxplayers 2;map e1m1;wait120;seat_fill 2;wait400;"
+        for i, k in enumerate(places):
+            out += "seat %d god;seat %d notarget;seat %d %s;" % (i + 1, i + 1, i + 1, seats[k])
+        out += "wait200;"
+        for i, k in enumerate(places):
+            out += "seat %d %s;seat %d %s;" % (i + 1, lights[k], i + 1, many[k])
+        return out + "wait30;"
+    more = dict(extra="-flatscreenmode -noudp", draw=True)
+    port, ref = Side(args, form, False, lane), Side(args, form, True, lane)
+    port.console = port.run("clusters_seats", split((0, 1)) + dump(port, "seat0", "light clusters") + ";" + dump(port, "seat1", "light clusters, view 2"), **more)
+    ref.run("clusters_seats1", split((0, 1)) + dump(ref, "seat1", "light clusters"), **more)
+    ref.run("clusters_seats0", split((1, 0)) + dump(ref, "seat0", "light clusters"), **more)
+    for k in (0, 1):
+        same_grid(form, "seat %d of two in a frame" % (k + 1), grid_of(port, "seat%d" % k), grid_of(ref, "seat%d" % k), order=k == 0)
+    check((grid_of(port, "seat0") != grid_of(port, "seat1")).any(), "%s: the seats' grids aren't each other's" % form)
+
+    # The headset's eyes.
+    scene = ("map e1m1;wait15;god 1;notarget 1;setpos 1312 1150 -240 0 270 0;wait100;%svr_gl_world_dlmap_testlight 1312 1000 -200 220 2 1 0.5;vr_test_dlights 8 150 160;wait30;")
+    port.run("clusters_eyes", scene % "vr_clusters_both 1;" + ";".join(dump(port, *d) for d in (
+        ("left", "light clusters"), ("right", "light clusters, view 2"), ("both", "light clusters, both eyes"))), draw=True)
+    # (without glTextureView, as under -glescompat, the reference has no single pass: its own form shows the eye that is drawn last)
+    single = Side(args, "pc", True, lane)
+    single.run("clusters_eyes_" + form, scene % "vr_stereo_single 1;vr_waituntil vr_stereo_single_ran == 1 20000;" + ";".join(dump(single, *d) for d in (
+        ("left_" + form, "light clusters"), ("right_" + form, "light clusters (right eye)"))), draw=True)
+    if form == "quest":
+        ref.run("clusters_eyes", scene % "" + dump(ref, "last", "light clusters"), draw=True)
+        same_grid(form, "the right eye, a view of its own, beside this form's", grid_of(port, "right"), grid_of(ref, "last"))
+    for e, eye in enumerate(("left", "right")):
+        same_grid(form, "the %s eye, a view of its own" % eye, grid_of(port, eye), grid_of(single, eye + "_" + form))
+        same_grid(form, "the %s eye, of a view of both" % eye, grid_of(port, "both", e), grid_of(single, eye + "_" + form))
+    check((grid_of(port, "left") != grid_of(port, "right")).any(), "%s: the eyes' grids aren't each other's" % form)
+
+
+def dlightmap(args, form, lane):
+    tags = []
+    light = "vr_gl_world_dlmap_testlight %d %d %d %d %g %g %g;"
+
+    def script(s):
+        tags.clear()
+
+        def look(tag):
+            tags.append(tag)
+            return s.dump(tag, ("dynamic_lightmap",)) + ";echo LOOK_%s;vr_gl_world_dlmap_info;" % tag + ("" if s.ref else "vr_gl_world_dlmap_verify;")
+        out = "vr_gl_pc_forms 4;vr_gl_world_dlmap 1;map e1m1;wait60;god 1;notarget 1;setpos 1312 1150 -240 0 270 0;wait60;" + look("dark")
+        out += light % (1312, 1000, -200, 250, 1, 0.5, 0.2) + "wait10;" + look("one") + "vr_test_dlights 8 200 160;wait10;" + look("nine")
+        for merged in (0, 256):
+            out += "vr_gl_world_dlmap_coalesce %d;" % merged
+            for k in range(6):  # (each frame another place, brightness and size; looked at in the third and the last)
+                out += light % (1312 + 40 * k, 1000 - 25 * k, -200, 180 + 20 * k, 1 - 0.1 * k, 0.5, 0.1 * k) + "wait1;" + (look("moved%d_%d" % (merged, k)) if k in (2, 5) else "")
+        out += "vr_gl_world_dlmap_rate 36;" + "".join(light % (1400, 900, -200, 250, 1 - 0.03 * k, 0.5, 0.2) + "wait1;" for k in range(5)) + look("flicker") + "vr_gl_world_dlmap_rate 0;"
+        out += light % (0, 0, 0, 0, 0, 0, 0) + "vr_test_dlights 0;wait10;" + look("gone")
+        return out + "map e1m2;wait60;" + look("map") + "vr_test_dlights 4 300 100;wait10;" + look("maplit")
+    sides, consoles = both(args, form, lane, "dlightmap", script, draw=True)
+    sums = {}
+    for tag in tags:
+        compare(sides, tag, ("dynamic_lightmap",))
+        sums[tag] = int((words_of(sides[1], tag, "dynamic_lightmap") & 0x3fffffff).astype(bool).sum())
+    lit = [n for t, n in sums.items() if t not in ("dark", "gone", "map", "maplit")]
+    check(sums["dark"] == sums["gone"] and min(lit) > sums["dark"] + 1000 and sums["maplit"] > sums["map"] + 1000, "%s: texels with light: %d of the map's own, %s with ours, %d without; the next map %d and %d" % (
+        form, sums["dark"], lit, sums["gone"], sums["map"], sums["maplit"]))
+    said = re.findall(r"^vr_gl_world_dlmap_verify: (.*)$", consoles[0], re.M)
+    check(len(said) == len(tags) and all(s.startswith("same") for s in said), "%s: the texture is the CPU's copy in %d of %d looks" % (form, sum(s.startswith("same") for s in said), len(tags)))
+
+
 def cpu(args, form, lane):
     sides = [Side(args, form, False, lane), Side(args, form, True, lane)]
     script = ("vr_geomod 1;vr_geomod_protect 0;map e1m1;wait60;god;notarget;impulse 9;" + TEST + "find;vr_geomod_perf reset;" +
@@ -370,7 +473,7 @@ def cpu(args, form, lane):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("what", nargs="*", metavar="maps|grow|late|regions|changes|cpu")
+    p.add_argument("what", nargs="*", metavar="maps|grow|late|regions|changes|clusters|dlightmap|cpu")
     p.add_argument("--tree", default=os.path.basename(os.path.dirname(os.path.dirname(os.path.dirname(HERE)))))
     p.add_argument("--ref", default="vkref")
     p.add_argument("--forms", default="pc,quest")
@@ -380,11 +483,11 @@ def main():
     p.add_argument("--out", default="")
     args = p.parse_args()
     args.out = (args.out or "F:/QVR-Work/vktrees/%s_out/world_buffers" % args.tree).replace("\\", "/")
-    tasks = [(f, form) for f in (maps, grow, late, regions, changes) if not args.what or f.__name__ in args.what for form in args.forms.split(",")]
+    tasks = [(f, form) for f in (maps, grow, late, regions, changes, clusters, dlightmap) if not args.what or f.__name__ in args.what for form in args.forms.split(",")]
     if "cpu" in args.what:  # (alone: nothing of ours beside what is timed)
         tasks, args.jobs = tasks + [(cpu, form) for form in args.forms.split(",")], 1
     if not tasks:
-        p.error("nothing named: maps, grow, late, regions, changes, cpu")
+        p.error("nothing named: maps, grow, late, regions, changes, clusters, dlightmap, cpu")
     with concurrent.futures.ThreadPoolExecutor(max(1, min(args.jobs, 2))) as pool:
         for r in [pool.submit(f, args, form, args.first_lane + i) for i, (f, form) in enumerate(tasks)]:
             r.result()
