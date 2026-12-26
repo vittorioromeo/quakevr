@@ -270,14 +270,8 @@ bool Simulation::create(int rate, int frameSize, IPLReflectionEffectType reflect
 
 void Simulation::finishTasks()
 {
-    if (directTask.valid())
-    {
-        directTask.get();
-    }
-    if (reflectionsTask.valid())
-    {
-        reflectionsTask.get();
-    }
+    directTask.wait();
+    reflectionsTask.wait();
 }
 
 void Simulation::releaseBuilt(Built& b)
@@ -927,16 +921,8 @@ void Simulation::update(const IPLCoordinateSpace3& listener, const Source* src, 
     {
         return;
     }
-    const bool directIdle      = !directTask.valid() || directTask.ready();
-    const bool reflectionsIdle = !reflectionsTask.valid() || reflectionsTask.ready();
-    if (directIdle && directTask.valid())
-    {
-        directTask.get();
-    }
-    if (reflectionsIdle && reflectionsTask.valid())
-    {
-        reflectionsTask.get();
-    }
+    const bool directIdle      = directTask.ready();
+    const bool reflectionsIdle = reflectionsTask.ready();
     if (directIdle && reflectionsIdle)
     {
         if (building.valid() && building.ready())
@@ -962,8 +948,19 @@ void Simulation::update(const IPLCoordinateSpace3& listener, const Source* src, 
         directJob.count    = za::min(count, maxSources);
         za::copy(src, src + directJob.count, directJob.sources.begin());
         directJob.settings = s;
-        directTask         = jobs::async([this] { runDirect(directJob); });
+        if (auto* pool = jobs::pool())
+            directTask.post(*pool, [](void* ctx)
+            {
+                auto& sim = *static_cast<Simulation*>(ctx);
+                sim.runDirect(sim.directJob);
+            }, this);
+        else
+            runDirect(directJob);
     }
+    // Only read the last worker's timing and run count after acquiring completion.
+    if (!reflectionsIdle || !s.reverb)
+        return;
+
     // The room's response: every reverbInterval, but no more than reverbDuty of a worker (the last run's time over it)
     // and, while the listener stays within reverbStill of the last run's place, every reverbStillTime (its response is
     // in the world's frame: turning the head needs no new one, the decode turns it).
@@ -984,13 +981,20 @@ void Simulation::update(const IPLCoordinateSpace3& listener, const Source* src, 
     {
         wait = za::max(wait, s.reverbStillTime);
     }
-    if (reflectionsIdle && s.reverb && now - lastReflections >= wait)
+    if (now - lastReflections >= wait)
     {
         lastReflections         = now;
         lastReflectionsAt       = listener.origin;
         reflectionsJob.listener = listener;
         reflectionsJob.settings = s;
-        reflectionsTask         = jobs::async([this] { runReflections(reflectionsJob); });
+        if (auto* pool = jobs::pool())
+            reflectionsTask.post(*pool, [](void* ctx)
+            {
+                auto& sim = *static_cast<Simulation*>(ctx);
+                sim.runReflections(sim.reflectionsJob);
+            }, this);
+        else
+            runReflections(reflectionsJob);
     }
 }
 

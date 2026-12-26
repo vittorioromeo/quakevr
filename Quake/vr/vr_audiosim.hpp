@@ -317,8 +317,8 @@ private:
     void                     releaseBuilt(Built& b);
     void                     releaseParts();
 
-    jobs::Future<void> directTask;
-    jobs::Future<void> reflectionsTask;
+    jobs::Task         directTask;
+    jobs::Task         reflectionsTask;
     DirectJob          directJob;      // the running direct task's (the main thread's between tasks)
     ReflectionsJob     reflectionsJob; // the same for reflections
     double             lastDirect{-1e9};
