@@ -84,7 +84,7 @@ set(QVR_OPENXR_INCLUDE "${CMAKE_CURRENT_LIST_DIR}/../Windows/OpenXR/include") # 
 # ironwail's target is a shared library here (the top-level CMakeLists.txt); these are its Android settings.
 macro(qvr_android_target)
 	set_target_properties(ironwail PROPERTIES OUTPUT_NAME quakevr)
-	target_link_libraries(ironwail PRIVATE GLESv3 EGL android log)
+	target_link_libraries(ironwail PRIVATE android log)
 	# A missing symbol fails the link, not the app's start (dlopen).
 	target_link_options(ironwail PRIVATE "-Wl,--no-undefined")
 	# (Not here: -Wl,-Bsymbolic with -fno-semantic-interposition -fno-plt, which bind the library's own calls and

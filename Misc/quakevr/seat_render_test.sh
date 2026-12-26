@@ -7,6 +7,7 @@
 # Sound on at volume 0 (the per-seat listeners checked: no sound out).
 # Prints "seat_render_test: N passed, M failed" per run, then "seat_render_test.sh: N passed, M failed"; exits 1 on a
 # failure.
+source "$(dirname "$0")/vulkan/not_drawn.sh"
 AGENT=${1:?agent}
 KIT=C:/OHWorkspace/qvr-kit
 WT=C:/OHWorkspace/qvr-agents/$AGENT

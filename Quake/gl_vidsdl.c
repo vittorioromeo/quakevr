@@ -438,7 +438,7 @@ qboolean VID_ReplaceWindow (void)
 	havemode = SDL_GetWindowDisplayMode (old, &mode) == 0;
 	relative = SDL_GetRelativeMouseMode () ? true : false;
 
-	flags = SDL_WINDOW_OPENGL | SDL_WINDOW_HIDDEN | SDL_WINDOW_RESIZABLE | (oldflags & SDL_WINDOW_BORDERLESS);
+	flags = SDL_WINDOW_HIDDEN | SDL_WINDOW_RESIZABLE | (oldflags & SDL_WINDOW_BORDERLESS); // QVR: no SDL_WINDOW_OPENGL (gl_null.c)
 	win = SDL_CreateWindow (title, x, y, w, h, flags);
 	if (!win)
 	{
@@ -612,7 +612,7 @@ static qboolean VID_SetMode (int width, int height, int refreshrate, qboolean fu
 	/* Create the window if needed, hidden */
 	if (!draw_context)
 	{
-		flags = SDL_WINDOW_OPENGL | SDL_WINDOW_HIDDEN | SDL_WINDOW_RESIZABLE;
+		flags = SDL_WINDOW_HIDDEN | SDL_WINDOW_RESIZABLE; // QVR: no SDL_WINDOW_OPENGL (gl_null.c)
 
 		if (VID_Borderless ()) // QVR: was vid_borderless.value (-window wins: VID_Borderless)
 			flags |= SDL_WINDOW_BORDERLESS;

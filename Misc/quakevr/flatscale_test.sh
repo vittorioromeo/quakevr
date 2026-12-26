@@ -8,6 +8,7 @@
 # sharper than Bilinear at 0.5. The shots' middles side by side: scratch/flatscale_<label>_crops.png.
 # Then the migration to configVersion 227 (a config's r_scale 2: render scale 0.5, Nearest), a second short run.
 # Each run ends on its own line (-QuitOn); the last line is `flatscale: N passed, M failed`.
+source "$(dirname "$0")/vulkan/not_drawn.sh"
 AGENT=${1:-dagger}; LABEL=${2:-now}
 KIT=${KIT:-C:/OHWorkspace/qvr-kit}
 HERE=$(dirname "$0"); mkdir -p "$HERE/../../scratch"

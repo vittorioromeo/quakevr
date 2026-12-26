@@ -11,6 +11,7 @@
 #              turn (vr_flat_death_vomit_look 0). Then vr_death_view 1 (Third Person: Quake's view on the floor again; not forced
 #              into Vomit Mode): the frames differ.
 # Ends on its own line (-QuitOn "flatvisuals: shots done"); flatvisuals_check.py prints `flatvisuals: N passed, M failed`.
+source "$(dirname "$0")/vulkan/not_drawn.sh"
 AGENT=${1:-embed5}; LABEL=${2:-now}
 KIT=${KIT:-C:/OHWorkspace/qvr-kit}
 HERE=$(dirname "$0"); mkdir -p "$HERE/../../scratch"

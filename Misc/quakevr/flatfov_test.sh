@@ -9,6 +9,7 @@
 #   light: the flashlight's share (lit / unlit) on the parts whose true place is off the screen against those just inside
 #          it; it was none there (a dark band below a line).
 # Ends on its own line (-QuitOn "flatfov: shots done"); prints `flatfov: N passed, M failed`.
+source "$(dirname "$0")/vulkan/not_drawn.sh"
 AGENT=${1:-notesb}; LABEL=${2:-now}; WIDS=${3:-"1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 29 30 31"}
 KIT=${KIT:-C:/OHWorkspace/qvr-kit}
 HERE=$(dirname "$0"); mkdir -p "$HERE/../../scratch"

@@ -1,6 +1,7 @@
 #!/bin/bash
 # btmenu_test.sh <agent> -- flat bullet time's look stays off the menu: screenshots of the menu (bullet time off),
 # the world (on), the menu (on); compared by btmenu_test.py. Prints "btmenu_test: N passed, M failed".
+source "$(dirname "$0")/vulkan/not_drawn.sh"
 AGENT=${1:?agent}
 KIT=C:/OHWorkspace/qvr-kit
 bash $KIT/run.sh $AGENT -Clean -ExtraArgs "-flatscreenmode -noudp" -Timeout 200 -Filter "ENGINE CRASH" \
