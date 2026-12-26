@@ -149,8 +149,22 @@ No change in play is expected. From `bf6715c4`, with `zancle_vendor.py --update`
 - **How**: the rigs' weights, not the look. The face is the head's whole; the seam round it is fitted (`rig2_necks.py`, `paint` in
   `make_rig2.py`, `ogre_stand.py`). `vr_rig2_check`: ogre 4 passed (was 3), death guard 18 (18), crossbow knight 12 (13: its neck at the limits).
   `vrogre.mdl` is made again with `make_vrgrunt.build`: its stand frames are carried by those weights.
-- **Not changed**: at 45 degrees the hell knight's shoulder shows through its plate; mending it folds the shoulder in other poses.
+- The hell knight's shoulder, which showed through its plate at 45 degrees: "hknightshoulder" below.
 - **The Test button**: `ogre_special` and `ogre_rest` were refused when a game in Arcane Dimensions was already running: the monster was looked up
   as `monster_hogre`, but its function is `ad_monster_hogre`. Any campaign's name counts now (`rules::spawnedByAny`, `vr_scenario.cpp`).
 - A test that needs an add-on you don't have says so in plain words. `vr_scenario validate`, with a game running, checks every
   scene's names there too (`SCNLIVE`, in `scenario_check.sh`).
+
+## hknightshoulder: the hell knight's shoulder stays under its plate (agent/hknightshoulder, 2026-12-26)
+
+- **The look**: as a hell knight turned his face to you, the dark shoulder under his armour swung out through the plate; in a strike and a fall too.
+  Those vertices followed the head for 15 to 29%. 20 of them give all or most of that share to the chest now; nothing else on him changed.
+- **The check that failed with the first try** (that share spread over all their other bones): `vr_rig2_check`'s "joint clavicle_r". With the right
+  collarbone raised, forward and twisted to its limits, one edge by the neck (vertices 497, 411) shrank to under 0.30 of its length, the limit.
+  With the chest taking the share it is 0.32: passes, no limit changed. 34 passed and 1 failed, as before; the 1 is the random poses
+  (37 triangles turned over, now 30).
+- **His own poses**, 271 recorded in one run (running, striking, knocked down six times), both rigs on the same ones: fighting, 148 triangles
+  turned over, now 120, folds 56, now 29; lying, 75, now 73, folds 21, now 14.
+- Files: `rigs/vrhknight.rig2.txt` (by hand: a rebuild would lose its other hand-set values), the same in `rig2_necks.py` and `make_rig2.py`.
+- To compare two rigs on the same poses: `vr_rig2_reload` reads a rig from where it was first found, whatever `vr_rigdata_dir` says since;
+  a copy of the model under another path takes the other folder's rig.

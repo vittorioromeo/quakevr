@@ -1,10 +1,11 @@
-# rig2_necks.py -- the seam between the head and the body of three armed humanoids (make_rig2.py `paint`, ogre_stand.py).
+# rig2_necks.py -- the seam between the head and the body of four armed humanoids (make_rig2.py `paint`, ogre_stand.py).
 #
 # The face, the jaw and the helmet turn whole with the head; these vertices round them carry the turn into the neck, the
 # chest and the shoulders. Fitted, not drawn: each one's head, neck and other weights moved until fewest triangles turned
 # over and edges stretched least with the neck, head, chest, clavicles and upper arms at their limits, 40 random poses and
-# a look of 45 degrees (vr_rig2_check's own measures; ogrehead, 2026-12-26). dguard and dcrossbow: the rig
-# files' lines the same by hand (they hold other hand-set values). vertex -> {bone: weight}; welded copies follow.
+# a look of 45 degrees (vr_rig2_check's own measures; ogrehead, 2026-12-26). dguard, dcrossbow and
+# hknight: the rig files' lines the same by hand (they hold other hand-set values). hknight: the shoulders under the
+# pauldrons, most or all of the head's share the chest's. vertex -> {bone: weight}; welded copies follow.
 
 NECKS = {
     'ogre': {
@@ -31,6 +32,28 @@ NECKS = {
         348: {'head': 0.401, 'neck': 0.267, 'chest': 0.197, 'upperarm_r': 0.135},
         355: {'head': 0.625, 'chest': 0.265, 'upperarm_r': 0.073, 'clavicle_r': 0.037},
         365: {'head': 0.403, 'chest': 0.316, 'upperarm_r': 0.147, 'neck': 0.134},
+    },
+    'hknight': {
+        62: {'upperarm_l': 0.444, 'clavicle_l': 0.34, 'chest': 0.152, 'forearm_l': 0.064},
+        81: {'upperarm_r': 0.588, 'clavicle_r': 0.208, 'chest': 0.204},
+        85: {'upperarm_l': 0.451, 'clavicle_l': 0.396, 'chest': 0.153},
+        297: {'upperarm_r': 0.542, 'clavicle_r': 0.26, 'chest': 0.198},
+        306: {'upperarm_l': 0.384, 'clavicle_l': 0.347, 'chest': 0.269},
+        316: {'upperarm_l': 0.441, 'clavicle_l': 0.334, 'chest': 0.225},
+        317: {'clavicle_l': 0.417, 'upperarm_l': 0.389, 'chest': 0.194},
+        407: {'chest': 0.47, 'upperarm_r': 0.28, 'spine': 0.145, 'head': 0.105},
+        411: {'head': 0.445, 'chest': 0.308, 'clavicle_r': 0.18, 'spine': 0.067},
+        418: {'upperarm_r': 0.475, 'chest': 0.285, 'clavicle_r': 0.24},
+        419: {'upperarm_r': 0.4, 'chest': 0.275, 'clavicle_r': 0.25, 'head': 0.075},
+        420: {'upperarm_r': 0.503, 'clavicle_r': 0.272, 'chest': 0.225},
+        421: {'upperarm_r': 0.45, 'clavicle_r': 0.25, 'chest': 0.225, 'head': 0.075},
+        434: {'chest': 0.456, 'clavicle_l': 0.217, 'upperarm_l': 0.201, 'head': 0.126},
+        439: {'clavicle_l': 0.379, 'upperarm_l': 0.325, 'chest': 0.296},
+        440: {'clavicle_l': 0.386, 'upperarm_l': 0.293, 'chest': 0.282, 'head': 0.039},
+        441: {'clavicle_l': 0.435, 'upperarm_l': 0.364, 'chest': 0.201},
+        442: {'chest': 0.367, 'clavicle_l': 0.345, 'upperarm_l': 0.288},
+        443: {'clavicle_l': 0.332, 'chest': 0.324, 'upperarm_l': 0.308, 'head': 0.036},
+        448: {'upperarm_r': 0.434, 'chest': 0.315, 'clavicle_r': 0.251},
     },
     'dguard': {
         12: {'head': 0.75, 'chest': 0.189, 'clavicle_l': 0.061},

@@ -426,6 +426,8 @@ RIGS = {
                                  # 0.27 and 0.35 it turned over as the head and the arm moved together)
                                  421: {'upperarm_r': 0.45, 'clavicle_r': 0.25, 'chest': 0.15, 'head': 0.15},
                                  419: {'head': 0.25, 'upperarm_r': 0.4, 'clavicle_r': 0.25, 'chest': 0.1}},
+                    # (the shoulders under the pauldrons, the head's share the chest's: they swung out as he looked aside)
+                    paint=NECKS['hknight'],
                     # each hip's hem ring (the skirt's bottom, the thigh's top) turns as one: its triangles turned over as
                     # the leg rose; the backs of the knees and the left cuff's top (folded at the knees' and elbow's most)
                     ties=[[117, 135, 136, 138, 139, 173, 174, 175, 176], [123, 133, 134, 137, 140, 153, 154, 155, 158],
