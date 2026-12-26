@@ -314,6 +314,7 @@ play   vr_triangles[MODE=2,BLENDED=0,RETRO=0]                                   
 play   vr_triangles[MODE=2,BLENDED=0,RETRO=0]                                      -           -    NONE|RGBA|-|GFX|TRIANGLES                  eye:RGBA8/-/x1/v2/flipped              # vr_gfx_gl.cpp
 play   vr_triangles[MODE=2,BLENDED=0,RETRO=0]                                      -           -    NONE|RGBA|-|GFX|TRIANGLES                  window:RGB10_A2/-/x1/v1                # vr_gfx_gl.cpp
 play   vr_triangles[MODE=2,BLENDED=0,RETRO=0]                                      -           -    NONE|RGBA|-|GFX|TRIANGLES                  scene:RGBA16F/-/x1/v1                  # vr_gfx_gl.cpp
+play   vr_triangles[MODE=2,BLENDED=0,RETRO=0]                                      -           -    NONE|RGBA|-|GFX|TRIANGLES                  scene:RGBA8/-/x1/v1                    # vr_gfx_gl.cpp
 play   vr_triangles[MODE=2,BLENDED=1,RETRO=0]                                      -           -    PREMUL|RGBA|-|GFX|TRIANGLES                eye:RGBA8/-/x1/v1/flipped              # vr_gfx_gl.cpp
 play   vr_triangles[MODE=2,BLENDED=1,RETRO=0]                                      -           -    PREMUL|RGBA|-|GFX|TRIANGLES                scene:R11G11B10F/-/x1/v1               # vr_gfx_gl.cpp
 play   vr_triangles[MODE=2,BLENDED=1,RETRO=0]                                      -           -    PREMUL|RGBA|-|GFX|TRIANGLES                eye:RGBA8/-/x1/v2/flipped              # vr_gfx_gl.cpp
@@ -842,6 +843,7 @@ quest  vr_triangles[MODE=2,BLENDED=0,RETRO=0]                                   
 quest  vr_triangles[MODE=2,BLENDED=0,RETRO=0]                                      -           -    NONE|RGBA|-|GFX|TRIANGLES                  eye:RGBA8/D24S8/x4/v2/flipped          # vr_gfx_gl.cpp
 quest  vr_triangles[MODE=2,BLENDED=0,RETRO=0]                                      -           -    NONE|RGBA|-|GFX|TRIANGLES                  eye:RGBA8/D24S8/x1/v2/flipped          # vr_gfx_gl.cpp
 quest  vr_triangles[MODE=2,BLENDED=0,RETRO=0]                                      -           -    NONE|RGBA|-|GFX|TRIANGLES                  eye:RGBA8/D24S8/x1/v1/flipped          # vr_gfx_gl.cpp
+quest  vr_triangles[MODE=2,BLENDED=0,RETRO=0]                                      -           -    NONE|RGBA|-|GFX|TRIANGLES                  scene:RGBA8/-/x1/v1                    # vr_gfx_gl.cpp
 quest  vr_triangles[MODE=2,BLENDED=1,RETRO=0]                                      -           -    PREMUL|RGBA|-|GFX|TRIANGLES                eye:RGBA8/-/x1/v1/flipped              # vr_gfx_gl.cpp
 quest  vr_triangles[MODE=2,BLENDED=1,RETRO=0]                                      -           -    PREMUL|RGBA|-|GFX|TRIANGLES                scene:R11G11B10F/-/x1/v1               # vr_gfx_gl.cpp
 quest  vr_triangles[MODE=2,BLENDED=1,RETRO=0]                                      -           -    PREMUL|RGBA|-|GFX|TRIANGLES                eye:RGBA8/-/x1/v2/flipped              # vr_gfx_gl.cpp

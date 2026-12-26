@@ -60,7 +60,9 @@ PLAY = [
     ("play_two", "menu_vr", {}),
     ("play_one", "vr_stereo_single 1", {}),
     ("play_one_images", "vr_mock_eye_layers 1", {}),
-    ("play_bare", "vr_mock_eye_layers 0;vr_visibility_mask 0;menu_vr", {}),
+    ("play_part", "vr_mock_eye_layers 0;vr_stereo_single 0;vr_upscale 0;vr_render_scale 0.8;vr_menu_native 0;vr_eye_subimage 2", {}),
+    ("play_part_one", "vr_stereo_single 1", {}),
+    ("play_bare", "vr_render_scale 1;vr_eye_subimage 0;vr_visibility_mask 0;togglemenu;wait5;togglemenu", {}),
 ]
 
 LIVE = [(805, 245, 995, 350), (795, 730, 1005, 765), (490, 280, 560, 320)]  # the menu's frame rate and times, its pulsing link, its blinking cursor: they change by themselves
@@ -154,9 +156,17 @@ def differing(a, b, live=()):
         return -1
     a, b = a.copy(), b.copy()
     for box in live:
+        box = tuple(round(v * a.width / 1024) for v in box)
         a.paste(0, box)
         b.paste(0, box)
     return sum(ImageChops.difference(a, b).convert("L").point(lambda v: 255 if v else 0).histogram()[1:])
+
+
+def menu(p):
+    """How much of the menu's dark red panels and of its red lines is in a picture."""
+    r, g, b = p.convert("RGB").split()
+    red = ImageChops.subtract(r, ImageChops.lighter(g, b))
+    return sum(red.histogram()[25:])
 
 
 def check(device, kind, forms, lines, folder, validate):
@@ -198,10 +208,16 @@ def check(device, kind, forms, lines, folder, validate):
                 print("%s, %s, eye %s: %d pixels differ from an eye a pass" % (device, name, e, n))
                 if n:
                     fault("%s, %s, eye %s: %d pixels" % (device, name, e, n))
+            part, one = shots["play_part", e], shots["play_part_one", e]
+            n = differing(part, one, LIVE)
+            print("%s, a part of the image, eye %s: %dx%d, %d pixels differ from an eye a pass" % (device, e, *part.size, n))
+            if n or part.width >= shots["play_two", e].width:
+                fault("%s, a part of the image, eye %s: %s, %d pixels" % (device, e, part.size, n))
             n = differing(shots["play_two", e], shots["play_bare", e])
-            print("%s, eye %s: %d pixels are the hidden area and the menu" % (device, e, n))
-            if n < 100000:
-                fault("%s: eye %s: neither hidden area nor menu" % (device, e))
+            red = {name: menu(shots[name, e]) for name, _, _ in forms}
+            print("%s, eye %s: %d pixels are the hidden area and the menu; the menu's red: %s" % (device, e, n, red))
+            if n < 100000 or min(red[name] for name in red if name != "play_bare") < 20000 or red["play_bare"] > 2000:  # (the word "Paused" stays)
+                fault("%s: eye %s: no hidden area, or the menu isn't where it should be" % (device, e))
         n = differing(shots["play_two", "L"], shots["play_two", "R"])
         print("%s: the eyes differ by %d pixels" % (device, n))
         if n < 50:
