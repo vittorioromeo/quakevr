@@ -118,6 +118,8 @@ typedef struct {
     bool        flipped;                                       // drawn into an image whose first row is the top: a runtime's or the window's
     qvk_rect    area;                                          // all 0: the whole target. The first viewport and scissor
     qvk_image   rate;                                          // foveation: density map on the Quest, shading rate on the PC
+                                                               // (made with QVK_RATE). The CPU reads a density map as the pass begins: what was written to it must
+                                                               // have been done by the GPU then, so it is filled some frames before
     float       sample_shading;                                // vid_fsaamode: 0 one shading a pixel, else the least share of the samples (0.25, 0.5, 1)
 } qvk_pass;
 qvk_cmd *qvk_pass_begin (qvk_stream s, const qvk_pass *chain, int count); // count > 1: one render pass whose steps are joined in the tile

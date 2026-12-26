@@ -1553,6 +1553,7 @@ static void Shadings (void)
 		byte				 bytes[32 * 32 * 2];
 		memset (bytes, map ? 64 : 5 /* 2x2 */, sizeof (bytes)); // a quarter of the density each way
 		qvk_image_write (rate, 0, 0, (qvk_rect) {0, 0, 32, 32}, bytes, map ? 64 : 32);
+		CountShadings (1, 0, 0, none, 64, false); // the frame that fills it: a density map is read when a pass begins to be recorded
 		n = CountShadings (1, 0, 0, rate, 512, false);
 		vk_check (n > 1000 && n <= 512 * 512 / 4 + 4096, "512x512 at %s: %u shadings", map ? "a quarter of the density" : "the rate 2x2", n);
 		Con_SafePrintf ("draws: foveation by a %s: %u shadings for 262144 pixels", map ? "density map" : "shading rate image", n);
