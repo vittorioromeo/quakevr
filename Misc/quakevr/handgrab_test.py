@@ -1,12 +1,13 @@
 """handgrab_test.py -- H (flat screen's Grab) takes things by hand (ROUND "handgrab").
 
-    python handgrab_test.py <agent> [hand|cross|live ...] [--logs folder]
+    python handgrab_test.py <agent> [hand|cross|live|gun ...] [--logs folder]
 
 hand   a rock, a brick, a gib, a limb and a torch at the feet: the hand reaches out and takes each; nothing of the force
        grab in the log (its launch, catch, buzz); a rock too far for an arm stays where it lies.
 cross  a grid of things (a rock, a crate, a dead grunt), places and view angles: how often the left hand is drawn right of
        the right one, in the hold and on the way to it. Prints the shares; fails above CROSS_MOST.
 live   H on a grunt standing there, an arm and its body aimed at: held by VR's own limb grab, and let go of with H.
+gun    H on the gun in its hands: VR's tug; let go of with H, or torn loose by stepping back; aimed just past the gun: the body.
 Verdict: `handgrab: N passed, M failed`.
 """
 import argparse
@@ -31,7 +32,7 @@ THINGS = {
     "torch": "light_torch_small_walltorch",
     "crate": "vr_crate",
 }
-FILTER = "|".join((r"^HANDGRAB", r"^flat grab:", r"^force grab", r"^hold place", r"across the view", r"foegrab:", r"tug", r"its weapon", r"Unknown command",
+FILTER = "|".join((r"^HANDGRAB", r"^flat grab:", r"^force grab", r"^hold place", r"across the view", r"foegrab:", r"tug", r"its weapon", r"yanked", r"limb grab", r"Unknown command",
                    r"gripscan: ", r"ERROR", r"exit="))
 START = ["god", "notarget", "impulse 150", "impulse 170", "noclip 0"]
 PRESS = ["vr_mock_key h down", "wait4", "vr_mock_key h up"]
@@ -67,8 +68,7 @@ def hand(agent, tally, logs):
 
 
 def live(agent, tally, logs):
-    """A grunt standing there: H at four places on it: held by VR's own limb grab, let go of with H. (Its weapon's tug, its
-    backpack and its head are not tried here.)"""
+    """A grunt standing there: H at four places on it: held by VR's own limb grab, let go of with H. (Its weapon: gun.)"""
     spots = {"arm": (30, 90), "chest": (16, 90), "upper chest": (5, 90), "gun arm": (32, 78)}  # the view's pitch and yaw
     s = []
     for name, (pitch, yaw) in spots.items():
@@ -84,6 +84,24 @@ def live(agent, tally, logs):
         tally.check(t and "force grab" not in t, "%s: nothing of the force grab" % name)
         t = got.get(name + " let go", "")
         tally.check(re.search(r"lets go of|released ragdoll", t), "%s: H again lets go" % name)
+
+
+def gun(agent, tally, logs):
+    """The armed grunt of the scene flat_grab_live: H on its launcher, and on the leg behind it, which the launcher keeps the hand off."""
+    pull = ["cl_backspeed 200", "+back", "wait100", "-back", "wait10"]
+    s = []
+    for name, pitch, yaw, then in (("gun", 34, 86, PRESS), ("gun pulled", 34, 86, pull), ("beside the gun", 30, 88, PRESS)):
+        s += ["map vrtesthall", "wait30", "vr_agrunt_debug 1", "vr_foegrab_debug 1", "vr_knockdown_debug 1", "vr_scenario flat_grab_live", "wait60",
+              "setpos 0 -288 25 %d %d 0" % (pitch, yaw), "noclip 0", "wait20", "echo HANDGRAB CASE %s" % name, *PRESS, "wait30",
+              "echo HANDGRAB CASE %s then" % name, *then, "wait30"]
+    log = play(agent, 1, s)
+    logs["gun"] = log
+    got = cases(log)
+    held = "holds on to the enemy's weapon"
+    tally.check(held in got.get("gun", "") and "tug won" not in got["gun"], "the gun: held, still in its hands with the hand still")
+    tally.check("(let go;" in got.get("gun then", ""), "the gun: H again lets go")
+    tally.check(held in got.get("gun pulled", "") and "yanked out of its hand by player" in got.get("gun pulled then", ""), "the gun: torn loose by stepping back")
+    tally.check("limb grab: monster_army" in got.get("beside the gun", ""), "beside the gun: the body, though the gun is in the way")
 
 
 def grid(name):
@@ -134,8 +152,8 @@ def main():
     ap.add_argument("--logs")
     a = ap.parse_args()
     tally, logs = Tally("handgrab"), {}
-    for what in a.what or ("hand", "cross", "live"):
-        {"hand": hand, "cross": cross, "live": live}[what](a.agent, tally, logs)
+    for what in a.what or ("hand", "cross", "live", "gun"):
+        {"hand": hand, "cross": cross, "live": live, "gun": gun}[what](a.agent, tally, logs)
     if a.logs:
         Path(a.logs).mkdir(parents=True, exist_ok=True)
         for k, v in logs.items():

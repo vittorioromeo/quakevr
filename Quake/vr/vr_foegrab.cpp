@@ -33,7 +33,9 @@
 #include "vr_agpose.hpp"
 #include "vr_box3d.hpp"
 #include "vr_climb.hpp"
+#include "vr_disarmhull.hpp"
 #include "vr_edictindex.hpp"
+#include "vr_entclass.hpp"
 #include "vr_entref.hpp"
 #include "vr_grunts.hpp"
 #include "vr_grip.hpp"
@@ -599,7 +601,8 @@ bool takePack(edict_t* player, Holder& hd, int h, edict_t* m, const glm::vec3& p
 // The hand `h` grips: the living monster its fist touches (the least gap), its spot and hold taken. False: none.
 bool tryTake(edict_t* player, Holder& hd, int h, const VrMove& move)
 {
-    if (physics::fistOnArmedWeapon(player, h))
+    // (Not a flat hand's: H aimed at the body beside the weapon; aimed at the weapon, QC VR_FlatGrab_ReachFrame takes it.)
+    if (!(move.vrBits0 & protocol::moveFlatplayBit) && physics::fistOnArmedWeapon(player, h))
     {
         // (The fist on an armed monster's weapon: the weapon's grab, its tug-of-war, not its body: QC
         // vr_armedgrunt.qc VR_AG_PropHandTouch.)
@@ -625,9 +628,19 @@ bool tryTake(edict_t* player, Holder& hd, int h, const VrMove& move)
     // (A hand gone into a live monster's body, drawn held out of it by the face it went in by: it takes hold where it
     // is drawn, not through the body (his note 2026-11-01 18:55: the backpack taken through a grunt facing him).)
     glm::vec3  through{0.f}; // (the tracked palm is here from where the hold is taken: a hold's slack, Hold::slack)
-    const auto contact  = modelcollide::contactFor(player, h);
-    const int  intoBody = contact.entity;
-    if (const int in = intoBody; in > 0)
+    const auto contact      = modelcollide::contactFor(player, h);
+    const int  intoBody     = contact.entity;
+    constexpr float heldOff = 16.f; // units: a flat hand no further than this off the spot it closed on takes it there
+    if ((move.vrBits0 & protocol::moveFlatplayBit) && hd.gripKnown[h] && glm::distance(hd.gripSpot[h], palm) < heldOff)
+    {
+        through = hd.gripSpot[h] - palm;
+        palm    = hd.gripSpot[h];
+        for (glm::vec4& s : fist)
+        {
+            s += glm::vec4{through, 0.f};
+        }
+    }
+    else if (const int in = intoBody; in > 0)
     {
         const glm::vec3 out = contact.offset;
         through             = out;
@@ -3653,9 +3666,15 @@ namespace
 {
 // Forgotten with the server's world (vr_mem.hpp's resets): the holders (a saved game's held monsters let go).
 qvr::mem::Reset serverWorldReset{"foegrab", qvr::mem::ResetEvent::ServerWorld, qvr::mem::ResetPhase::State, &qvr::foegrab::reset};
+// The weapon `e` in a living enemy's hands as drawn now (its hull, `out`). False: `e` is none.
+[[nodiscard]] bool weaponInHands(edict_t* e, disarmhull::Placed& out)
+{
+    return !e->free && entclass::is(e, entclass::Kind::AgWeapon) && e->v.owner &&
+           PROG_TO_EDICT(e->v.owner)->v.health > 0.f && disarmhull::weapon(e, out) && out.hull;
+}
 } // namespace
 
-float qvr::foegrab::flatReach(edict_t* player, int hand, const glm::vec3& from, const glm::vec3& to, float most, edict_t*& foe)
+float qvr::foegrab::flatReach(edict_t* player, int hand, const glm::vec3& from, const glm::vec3& to, float most, edict_t*& foe, bool weapons)
 {
     Holder*         hd    = holderOf(player);
     constexpr float thick = 1.f; // units round the line
@@ -3679,8 +3698,27 @@ float qvr::foegrab::flatReach(edict_t* player, int hand, const glm::vec3& from, 
             foe  = m;
         }
     }
+    glm::vec3 onWeapon{0.f};
+    if (weapons)
+    {
+        progs::forEachEdict(svs.maxclients + 1,
+                            [&](edict_t* e)
+        {
+            disarmhull::Placed w;
+            float              along = 0.f;
+            if (weaponInHands(e, w) && disarmhull::gap(w, from, to, 0.f, &along) <= 0.f &&
+                along <= (best < 0.f ? most : best))
+            {
+                best     = along;
+                foe      = e;
+                at.tri   = -1;
+                onWeapon = glm::transpose(w.axes) * (from + (to - from) * along - w.origin);
+            }
+        });
+    }
     if (foe && hand >= 0 && hand < 2)
     {
+        hd->reachOn[hand]  = onWeapon;
         hd->reachEnt[hand] = NUM_FOR_EDICT(foe);
         hd->reachTri[hand] = at.tri;
         hd->reachU[hand]   = at.u;
@@ -3698,6 +3736,13 @@ bool qvr::foegrab::flatSpot(edict_t* player, int hand, glm::vec3& at)
         return false;
     }
     edict_t* m = EDICT_NUM(hd->reachEnt[hand]);
+    if (hd->reachTri[hand] < 0)
+    {
+        disarmhull::Placed w;
+        const bool         there = weaponInHands(m, w);
+        at                       = there ? w.origin + w.axes * hd->reachOn[hand] : at;
+        return there;
+    }
     return canHold(m) && hitmodel::anchorFrame(m, hd->reachTri[hand], hd->reachU[hand], hd->reachV[hand], at, axes);
 }
 
@@ -3705,6 +3750,7 @@ void qvr::foegrab::flatGrip(edict_t* player, int hand)
 {
     if (Holder* hd = holderOf(player))
     {
+        hd->gripKnown[hand] = flatSpot(player, hand, hd->gripSpot[hand]);
         hd->reachEnt[hand]  = 0;
         hd->owned[hand]     = false;
         hd->openUntil[hand] = -1.0;
@@ -3814,10 +3860,6 @@ void qvr::foegrab::preThink(edict_t* ent)
             time - hd.pressedAt[h] > lateGrab || !climb::handFree(ent, h) || holdsStuckBlade(ent, h))
         {
             continue;
-        }
-        if (flat && physics::fistOnArmedWeapon(ent, h))
-        {
-            bits &= ~prevGrabBit[h]; // (H's press, for the weapon's tug: QC VR_AG_GripNow)
         }
         if (tryTake(ent, hd, h, *move))
         {

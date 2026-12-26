@@ -76,15 +76,21 @@ bool shoveTopple(edict_t* m, const glm::vec3& dir, float strength, bool ledge = 
 float sweepDown(edict_t* player, edict_t* m, const glm::vec3& sweep, float topple, float feet, float damage);
 
 // Server, flat screen's H (QC vr_flatgrab: handgrab): a flat hand's grip is always closed, so H is its press and its
-// release, and the hold itself is VR's own. flatReach: the living enemy the line from..to meets, no further than `most`
-// along it (0..1), its spot noted for `hand` (-1: only looked for): how far along it, -1 none. flatSpot: where that
-// spot is now (false: gone, dead, down). flatGrip: the hand is there and closes. flatHolds: it holds a standing enemy,
-// or is about to. flatLetGo: the hand opens (true: it held one).
-[[nodiscard]] float flatReach(edict_t* player, int hand, const glm::vec3& from, const glm::vec3& to, float most, edict_t*& foe);
-[[nodiscard]] bool flatSpot(edict_t* player, int hand, glm::vec3& at);
-void               flatGrip(edict_t* player, int hand);
-[[nodiscard]] bool flatHolds(edict_t* player, int hand);
-bool               flatLetGo(edict_t* player, int hand);
+// release, and the hold itself is VR's own. flatReach: the living enemy, or (`weapons`) the weapon in one's hands, the
+// line from..to meets, no further than `most` along it (0..1), its spot noted for `hand` (-1: only looked for): how far
+// along it, -1 none. flatSpot: where that spot is now (false: gone, dead, down). flatGrip: the hand is there and
+// closes. flatHolds: it holds a standing enemy, or is about to. flatLetGo: the hand opens (true: it held one).
+[[nodiscard]] float flatReach(edict_t*         player,
+                              int              hand,
+                              const glm::vec3& from,
+                              const glm::vec3& to,
+                              float            most,
+                              edict_t*&        foe,
+                              bool             weapons = true);
+[[nodiscard]] bool  flatSpot(edict_t* player, int hand, glm::vec3& at);
+void                flatGrip(edict_t* player, int hand);
+[[nodiscard]] bool  flatHolds(edict_t* player, int hand);
+bool                flatLetGo(edict_t* player, int hand);
 
 void preThink(edict_t* ent);
 void serverFrame(); // VR_ServerFrameEnd, before hitmodel::serverFrame

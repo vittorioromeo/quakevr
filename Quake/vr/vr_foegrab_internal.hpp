@@ -139,10 +139,13 @@ struct Holder
     bool   ownedLast[2]{false, false};
     // Flat screen's H (flatReach): the spot each hand reaches for (reachEnt 0: none), and till when it is let go of
     // (flatLetGo: a flat hand's grip is never open otherwise).
-    int    reachEnt[2]{0, 0};
-    int    reachTri[2]{0, 0};
-    float  reachU[2]{0.f, 0.f}, reachV[2]{0.f, 0.f};
-    double openUntil[2]{-1.0, -1.0};
+    int       reachEnt[2]{0, 0};
+    int       reachTri[2]{0, 0};
+    float     reachU[2]{0.f, 0.f}, reachV[2]{0.f, 0.f};
+    glm::vec3 reachOn[2]{}; // ... on an armed enemy's weapon (reachTri -1): in its drawn hull's frame
+    double    openUntil[2]{-1.0, -1.0};
+    glm::vec3 gripSpot[2]{}; // ... and the spot H's hand closed on (flatGrip), taken there though a gun or an arm held it off
+    bool   gripKnown[2]{false, false};
     double lastTime{-1.0};
     glm::vec3 lastOrigin{0.f}; // the player's at the end of the last frame (serverFrame: a shove's slide carries the held)
     bool originKnown{false};
