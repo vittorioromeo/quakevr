@@ -1298,7 +1298,8 @@ void shootEyes(const r_view_t* views, int count, const EyeFrame& f, const qvk_im
 // What the direct path can't do this frame (null: nothing). The tiler's: the eye's scene drawn straight into the
 // headset's image, no post-process, its depth in the tile alone, so that the runtime's foveation reaches the scene. The
 // scene's shaders roll their colours off themselves (VR_SceneTone): only while that and the finish in the tile are all
-// the post-process would do (tonemap::postInScene).
+// the post-process would do (tonemap::postInScene). The software look maps every colour through the palette
+// in the post-process. The in-tile finish has no palette lookup.
 [[nodiscard]] const char* notDirect(const EyeFrame& f, bool single, int samples)
 {
     // (the last frame's liquid: the eye's own is known in its view)
@@ -1313,6 +1314,7 @@ void shootEyes(const r_view_t* views, int count, const EyeFrame& f, const qvk_im
            : resampling                                           ? "resampled into the image"
            : f.drawnWidth > f.imageWidth || f.drawnHeight > f.imageHeight ? "larger than the image"
            : !tonemap::postInScene()                              ? "an exposure, the headset gamma or contrast, or no in-tile grade"
+           : softemu != SOFTEMU_OFF                               ? "software palette"
            : vr_bloom.value != 0.f                                ? "bloom"
            : R_GetEffectiveAlphaMode() == ALPHAMODE_OIT           ? "OIT"
            : wobble.y + wobble.z > 0.f || water_warp              ? "under water"
