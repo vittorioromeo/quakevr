@@ -123,6 +123,11 @@ With Active Deaths (`vr_ragdoll_active`) and its classes (grunt, enforcer, knigh
   the other way up it rolls over first, then it is pulled into the get-up's first frame where it will stand, then risen
   through the get-up (its own frames up to the first standing one, or the death backwards) and handed back standing (3
   or 4: `VR_Knockdown_Afoot`, `th_run`). Not in a liquid, nor `anywhere`: those get up as before.
+- **A clean rise** (ogreup): the ogres, the knight and the enforcer (`ActiveClass::trunkRoll`) roll over about the edge of
+  their trunk, from 80 degrees round from their get-up's first frame on (`ragactive::rollOverAngle`), and that frame is
+  fitted to how they will lie after the roll (`rolledOver` in `fitFrame`). The others roll as before: over the farthest
+  part, an outflung arm too, and only from 20 degrees past their side. `vr_knockdown_debug 1` prints a "risecheck" line
+  for each rise; `Misc/quakevr/ragdoll/rise_test.sh` holds the ogres to limits.
 
 - **In a liquid** (`vr_ragdoll_active_liquids`): a living knockdown lying in water deep enough paddles at full
   strength, its head held up, pushed by its strokes towards where it can stand (`standSpot`'s liquid search, looked for

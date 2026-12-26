@@ -166,6 +166,7 @@ Flat-screen or VR: Walk up to the armed ogre, walk far off, and come back: its c
 Flat-screen or VR: Walk right up to the grunt with the rocket launcher and keep following it: it shoves you off at once, runs for its distance and fires, and shoves again only when you reach it. {tags:flatscreen,vr,enemies,weapons} {test:launcher_close}
 Flat-screen or VR: Let the armed grunt shoot until its gun is empty: the gun clicks just before it throws it away. {tags:flatscreen,vr,enemies,weapons,audio} {test:grunt_dryfire}
 Flat-screen or VR: Shove the pistol grunts over and stand still: each mostly fires twice before it gets up, its gun at most a little into its leg (Advanced Settings > Debug > Tunables > Ragfire: Own Body Overlap). {tags:flatscreen,vr,enemies,weapons} {test:agrunt_ragfire}
+Flat-screen or VR: Shove the ogres over, from the front and from behind, and wait: each rolls over on the floor and stands up. None is thrown up in the air or goes over its own head. {tags:flatscreen,vr,enemies,physics} {test:ogre_getup}
 
 [10. Things in your hand, sounds and liquids]
 Flat-screen or VR: Look at the blood trails behind the brain chunk, the small gib and the big gib that slide away from you: each trail is about as wide as its piece. {tags:vr,flatscreen,graphics} {test:smear_widths}
