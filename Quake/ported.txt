@@ -275,3 +275,8 @@ vr/vr_flathit.cpp
 vr/vr_flathit.hpp
 vr/vr_coopmarkers.cpp
 vr/vr_coopmarkers.hpp
+# F4: wounds and blood
+vr/vr_wounds.cpp
+vr/vr_wounds_diag.cpp
+vr/vr_blood.cpp
+vr/iw/r_alias_wounds.c

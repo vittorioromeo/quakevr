@@ -108,23 +108,25 @@ typedef struct aliasinstance_s {
 _Static_assert (sizeof (aliasinstance_t) == sizeof (qvk_data_alias_InstanceBuffer) && offsetof (aliasinstance_t, vr) == offsetof (qvk_data_alias_InstanceBuffer, LightDir)
 	&& offsetof (aliasinstance_t, textures) == offsetof (qvk_data_alias_InstanceBuffer, Textures), "alias/instances.glsl");
 
+typedef struct { // the head of the shader's InstanceBuffer (alias/instances.glsl)
+	float	dlightsflat; // QVR (C5h): the shader's BatchDlightsFlat: 1 the batch's dynamic lights added flat on the CPU (your body, vr_gl_alias_body 2)
+	float	_flatpad[3];
+	vec4_t	fog;
+	float	dither;
+	// QVR BEGIN: the shader's flat FOV numbers; the mesh pools' base vertex and bases (questopt5-12)
+	float	flatfov[3]; // QVR: the shader's FlatFovScale, FlatFovNear, FlatFovFar (VR_FlatModelFovNumbers)
+	int		basevertex; // QVR (questopt5-12): the shader's BatchBaseVertex (the draws' base vertex: gl_mesh.c's pools)
+	unsigned	posebase, fracbase; // QVR (questopt5-12): BatchPoseBase, BatchFracBase (the whole pool bound)
+	int		_basepad;
+	// QVR END
+} aliasglobal_t;
+
 struct ibuf_s {
 	qboolean	posed; // QVR: first model's pose classification for batch joins
 	int			count;
 	entity_t	*ent;
 
-	struct { // the head of the shader's InstanceBuffer (alias/instances.glsl)
-		float	dlightsflat; // QVR (C5h): the shader's BatchDlightsFlat: 1 the batch's dynamic lights added flat on the CPU (your body, vr_gl_alias_body 2)
-		float	_flatpad[3];
-		vec4_t	fog;
-		float	dither;
-		// QVR BEGIN: the shader's flat FOV numbers; the mesh pools' base vertex and bases (questopt5-12)
-		float	flatfov[3]; // QVR: the shader's FlatFovScale, FlatFovNear, FlatFovFar (VR_FlatModelFovNumbers)
-		int		basevertex; // QVR (questopt5-12): the shader's BatchBaseVertex (the draws' base vertex: gl_mesh.c's pools)
-		unsigned	posebase, fracbase; // QVR (questopt5-12): BatchPoseBase, BatchFracBase (the whole pool bound)
-		int		_basepad;
-		// QVR END
-	} global;
+	aliasglobal_t global; // QVR: shared with wound painting (vr/iw/r_alias_wounds.c)
 	aliasinstance_t inst[MAX_ALIAS_INSTANCES];
 } ibuf;
 
