@@ -14096,10 +14096,6 @@ QVR_TOGGLE(vr_walltorch_debug,
            "vr_walltorch_debug: each lit torch you hold or that lies about, twice a second (wtflame: how far upside "
            "down, its flame's foot, its speed and flattening, what of you its flame touches), and the torches' smoke "
            "(wtsmoke). 2: every frame.")
-QVR_TOGGLE(vr_xr_test_drop_context,
-           "Test: No GL Context at the Next VR Start",
-           "vr_xr_test_drop_context 1: the next eye swapchain is requested with no GL context current (once): the "
-           "game makes its context current again first and logs it in qvr_openxr.txt. Then vr_restart.")
 
 // vr_menu_cheats.inc: pageDebugCheats
 QVR_TOGGLE(vr_cheat_ammo,
@@ -15337,8 +15333,8 @@ QVR_TOGGLE(vr_gl_workarounds,
            "in AMD's driver at start-up with them). Off: every feature the driver offers.")
 QVR_TOGGLE(vr_diagnostics,
            "Diagnostics Mode",
-           "vr_diagnostics, from the next start (as -diagnostics or the Diagnostics shortcut): a debug GL context and "
-           "its messages, the OpenXR debug messenger, what is said to a debugger, the console, the crash report and "
+           "vr_diagnostics, from the next start (as -diagnostics or the Diagnostics shortcut): Vulkan validation "
+           "messages, the OpenXR debug messenger, what is said to a debugger, the console, the crash report and "
            "the runtimes' logs, all in quakevr/diagnostics/<date>_<time>. Slower: for a bug report only.")
 QVR_TOGGLE(vr_diagnostics_xr_validation,
            "OpenXR Validation Layer",

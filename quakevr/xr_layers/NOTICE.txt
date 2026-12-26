@@ -5,9 +5,10 @@ OpenXR SDK source, release 1.1.63 (the version of the OpenXR loader Quake VR shi
   https://github.com/KhronosGroup/OpenXR-SDK-Source/releases/tag/release-1.1.63
   (source archive release-1.1.63.tar.gz, SHA-256
    a3b97a36f11abe256a7ea1668a0a468aac9b738e94bea6b468f0ae31ad537a46)
-Built with Visual Studio 2022 (MSVC 14.44), x64 Release, static C runtime, optimised for size:
-  cmake -G "Visual Studio 17 2022" -A x64 -DBUILD_LOADER=OFF -DBUILD_API_LAYERS=ON -DBUILD_TESTS=OFF
-        -DBUILD_CONFORMANCE_TESTS=OFF -DBUILD_SDK_TESTS=OFF -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded
+Built with Visual Studio 2026 (MSVC 14.52), Vulkan SDK 1.4.370, x64 Release, static C runtime, optimised for size:
+  Set VULKAN_SDK to the SDK root. Check for "Enabling Vulkan support" during configure.
+  cmake -G "Visual Studio 18 2026" -A x64 -DBUILD_LOADER=OFF -DBUILD_API_LAYERS=ON -DBUILD_TESTS=OFF
+        -DBUILD_CONFORMANCE_TESTS=OFF -DBUILD_SDK_TESTS=OFF -DCMAKE_DISABLE_FIND_PACKAGE_OpenGL=TRUE -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded
         "-DCMAKE_CXX_FLAGS_RELEASE=-O1 -Gy -DNDEBUG" "-DCMAKE_C_FLAGS_RELEASE=-O1 -Gy -DNDEBUG"
         "-DCMAKE_SHARED_LINKER_FLAGS_RELEASE=-OPT:REF -OPT:ICF"
   cmake --build . --config Release --target XrApiLayer_core_validation

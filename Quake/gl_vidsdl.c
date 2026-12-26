@@ -443,7 +443,8 @@ static void VID_StartCore (void)
 	const qvk_init_desc desc = {
 		.window = SDL_GetWindowFlags (draw_context) & SDL_WINDOW_VULKAN ? draw_context : NULL,
 		.vr = !COM_CheckParm ("-flatscreenmode"),
-		.validate = COM_CheckParm ("-vkdebug") != 0,
+		.validate = COM_CheckParm ("-vkdebug") != 0 || VR_DiagnosticsOn (),
+		.diagnostic = VR_DiagnosticsOn () ? VR_DiagnosticsVulkan : NULL,
 		.mobile = COM_CheckParm ("-vkmobile") != 0,
 	};
 	if (!qvk_init (&desc))
@@ -1240,13 +1241,11 @@ void	VID_Init (void)
 
 	putenv (vid_center);	/* SDL_putenv is problematic in versions <= 1.2.9 */
 
-// QVR BEGIN: the OpenXR runtime may need SDL on X11 with GLX (SteamVR: vr/vr_xr_runtime.hpp)
-#ifndef _WIN32
-	// QVR: the OpenXR runtime may need SDL on X11 with GLX (SteamVR: vr/vr_xr_runtime.hpp, beforeVideoInit): the
-	// config's runtime settings first (and the runtime test environment's, from the command line: TESTING.md).
+// QVR BEGIN: the OpenXR runtime can choose the Vulkan instance, GPU and device.
 	{
-		const char *vr_vars[] = {"vr_xr_runtime", "vr_xr_runtime_json", "vr_xr_runtime_fallback", "vr_xr_test",
-			"vr_xr_test_runtimes", "vr_xr_test_active", "vr_xr_test_processes", "vr_xr_debug"};
+		const char *vr_vars[] = {"vr_enabled", "vr_xr_runtime", "vr_xr_runtime_json", "vr_xr_runtime_fallback",
+			"vr_xr_test", "vr_xr_test_runtimes", "vr_xr_test_active", "vr_xr_test_processes", "vr_xr_debug",
+			"vr_xr_vendor_profiles", "vr_foveated_gaze", "vr_xr_api_layers"};
 		if (CFG_OpenConfig(CONFIG_NAME) == 0 || CFG_OpenConfig("config.cfg") == 0)
 		{
 			CFG_ReadCvars(vr_vars, Q_COUNTOF(vr_vars));
@@ -1255,8 +1254,6 @@ void	VID_Init (void)
 		CFG_ReadCvarOverrides(vr_vars, Q_COUNTOF(vr_vars));
 		VR_BeforeVideoInit ();
 	}
-#endif
-
 // QVR END
 	if (SDL_InitSubSystem(SDL_INIT_VIDEO) < 0)
 		Sys_Error("Couldn't init SDL video: %s", SDL_GetError());

@@ -2,22 +2,17 @@
 
 How to build, run and package Quake VR on Linux, and what is known about its VR runtimes: a current guide.
 
-Status (archive/ROUND22.md, "Native Linux build"): the engine builds natively on x86-64 Linux with clang, runs
-flatscreen and on the mock headset, and runs VR through OpenXR with the GLX (Xlib) or the EGL (`XR_MNDX_egl_enable`)
-graphics binding (2026-10-19: EGL added for a player on WiVRn whose SDL made an EGL context). We test it in WSL2 Arch
-Linux only, on software rendering (llvmpipe) and Monado's simulated headset with the null compositor: GLX on X11, EGL on
-X11 (`SDL_VIDEO_X11_FORCE_EGL=1`) and EGL on Wayland (WSLg). Real headsets are known from players' reports only: the
-Flatpak works with SteamVR for one of them, and fails for others ("SteamVR" below).
-
-Why native: under Proton the game binds OpenXR with `XR_TYPE_GRAPHICS_BINDING_OPENGL_WIN32_KHR`, which wineopenxr
-rejects ("Unhandled graphics binding type 1000023000"). VR on Linux needs the native build.
+The native build targets x86-64 Linux, Vulkan 1.3 and OpenXR. The same renderer serves flat play, the mock
+headset and real runtimes. The software test setup in WSL2 Arch Linux uses lavapipe. The player reports below
+predate the Vulkan port. SteamVR, WiVRn, Monado and Proton each need a fresh headset test.
 
 ## Build
 
-Packages (Arch): `clang lld cmake ninja python sdl2 shaderc spirv-tools libx11 libglvnd openxr patch make` (`openxr`: the loader and
-headers, found with pkg-config; `sdl2-compat` serves for `sdl2`). Debian/Ubuntu: `clang cmake ninja-build python3 libsdl2-dev
-glslc spirv-tools libgl-dev libx11-dev libopenxr-dev libopenxr-loader1 zlib1g-dev patch make`. (libglvnd and libgl-dev: the headers of the GLX
-binding, as long as OpenXR's session is OpenGL's.) Vulkan's headers are in the repository, its loader is looked for when the game starts: nothing links it.
+On Arch install `clang lld cmake ninja python sdl2 shaderc spirv-tools libx11 openxr patch make`.
+The loader and headers come from `openxr` through pkg-config, and `sdl2-compat` works in place of `sdl2`.
+On Debian or Ubuntu use `clang cmake ninja-build python3 libsdl2-dev glslc spirv-tools libx11-dev
+libopenxr-dev libopenxr-loader1 zlib1g-dev patch make`. The repository supplies Vulkan headers.
+The game looks up the Vulkan loader at startup. Install the loader and a Vulkan 1.3 driver for your GPU.
 
 **The shaders** are compiled with the game, in the first build within a minute: `Misc/quakevr/vulkan/pack.py` makes them into one pack that is embedded in the
 program. It takes `glslc` (Arch: shaderc; Debian, Ubuntu, Fedora: glslc) or, where there is none, `glslangValidator` (glslang; Debian: glslang-tools), and
@@ -32,9 +27,8 @@ That builds everything: the engine with the game code in it (`build/ironwail`). 
 in `build-debug/`, unoptimised with the asserts on. Without the presets (CMake before 3.21):
 `cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++`.
 
-- Configure prints `Quake VR: OpenXR backend on (loader ..., GLX binding)` (the EGL binding needs no package);
-  without pkg-config `openxr` (or with
-  `-DQVR_OPENXR=OFF`) the build has the mock backend alone.
+- Look for `Quake VR: OpenXR backend on (loader ..., Vulkan binding)` in the configure log.
+  Without pkg-config `openxr`, or with `-DQVR_OPENXR=OFF`, the build has only the mock backend.
 - **clang**, not gcc: gcc 15/16 rejects Zancle's `__decay` builtin in function signatures (`vr_jobs.hpp`, "use of
   built-in trait ... in function signature") and instantiates a defaulted `za::Pair::operator==` eagerly
   (`vr_motion.cpp`). Both are in vendored Zancle (no local changes), so gcc stays unsupported: configure stops with a
@@ -66,20 +60,11 @@ From the repository, with your Quake folder first and the repository (its `quake
   `active_runtime.x86_64.json` wins over `active_runtime.json` in each folder (the loader's order), and manifests for
   another architecture (`openxr_wivrn.i686.json`, or a 32-bit library) are left out ("for i686 ...: left out" in
   `vr_xr_runtime_explain` and the start's log).
-- **The session binds SDL's context, whichever it is** (`vr_xr_linuxgl.cpp`; the log's `xrCreateSession (OpenGL, ...
-  binding ...: SDL video driver ...)` line names it):
-  - GLX (SDL's X11 driver, also under XWayland): `XrGraphicsBindingOpenGLXlibKHR` (`XR_KHR_opengl_enable`). Every
-    runtime has it.
-  - EGL (SDL's Wayland driver; X11 with `SDL_VIDEO_X11_FORCE_EGL=1`; SDL3/sdl2-compat on Wayland desktops):
-    `XrGraphicsBindingEGLMNDX` (`XR_MNDX_egl_enable`): Monado and WiVRn have it. libEGL is looked up in the process
-    (SDL loaded it), not linked.
-  - SteamVR has no EGL binding. When the start may try SteamVR (the plan has it), an X server is there (`DISPLAY`) and
-    no SDL video variable is set, the game asks SDL for X11 with GLX before video init (`SDL_VIDEODRIVER=x11`,
-    `SDL_VIDEO_X11_FORCE_EGL=0`, and SDL3's `SDL_VIDEO_DRIVER`, `SDL_VIDEO_FORCE_EGL`); the console and the log say
-    "OpenXR: before video init: ...". An EGL context with a runtime lacking `XR_MNDX_egl_enable` fails the start with
-    a warning naming those variables.
-- The runtime needs GL to import its images: Monado's GL client uses `GL_EXT_memory_object_fd` (the log's "GL interop"
-  line). Mesa and NVIDIA have it.
+- **OpenXR uses the Vulkan device and graphics queue.** At startup the game can use
+  `XR_KHR_vulkan_enable2` to let the runtime create the Vulkan instance and device. An older runtime can list its
+  required extensions and select the physical device with `XR_KHR_vulkan_enable`. When starting VR from a running
+  window, the engine checks the runtime's GPU against the active device. Restart with the headset on if they differ.
+  SDL can use Wayland or X11 for the window independently of the headset.
 
 ## Flatpak
 
@@ -141,9 +126,8 @@ Arcane Dimensions' or the expansions' is in it: it reads the player's own Quake 
   - **A runtime built on the host** (Envision's Monado, one built by hand under home): visible through `home:ro`, but it
     fails to load once the host's glibc is newer than the Flatpak runtime's ("The Flatpak and glibc" below). Use the
     tarball.
-  - **SteamVR**: its manifest and `vrclient` are in the Steam folder (shared read-only), the game asks SDL for
-    X11/GLX, and the host's `/dev/shm` is shared (`--device=shm`, since 2026-11-17). It works for one player (CachyOS)
-    and failed for two others (GitHub #82): see "SteamVR" below.
+- **SteamVR** needs its manifest and `vrclient` in the Steam folder (shared read-only) and access to
+the host's `/dev/shm` (`--device=shm`). The earlier compatibility reports appear under “SteamVR” below.
   - Any manifest by hand: `flatpak run --env=XR_RUNTIME_JSON=/path/to/manifest.json io.github.vittorioromeo.QuakeVR`
     (the manifest and its library readable in the sandbox).
 - **Vulkan's loader and drivers** are the freedesktop runtime's and its GL extension's (Mesa; NVIDIA's from Flathub, as for any Flatpak): none is in the bundle.
@@ -154,7 +138,7 @@ Arcane Dimensions' or the expansions' is in it: it reads the player's own Quake 
 
 | Permission | Why |
 |---|---|
-| `--socket=wayland`, `--socket=x11`, `--share=ipc` | the window; X11 always (not `fallback-x11`): SteamVR has only the GLX binding, so with it the game asks SDL for X11 (XWayland); ipc: X11 shared memory |
+| `--socket=wayland`, `--socket=fallback-x11`, `--share=ipc` | the window on Wayland or X11 and X11 shared memory |
 | `--device=all` | the GPU (dri) and the headset's and controllers' USB/HID devices |
 | `--device=shm` | the host's `/dev/shm` (`--device=all` alone mounts the sandbox's own there): SteamVR's client looks there for its server |
 | `--socket=pulseaudio` | sound (PipeWire's Pulse server too) |
@@ -315,7 +299,7 @@ Asked for in #82. Feasible; not built here because it needs a tool CI doesn't fe
 - **Compatibility**: build on the oldest glibc to support (Ubuntu 22.04's 2.35, or the Steam Runtime 3 "sniper"
   container's 2.31), clang from apt.llvm.org there (gcc can't build vendored Zancle).
 - **CI**: a second job in `flatpak.yml` (or `appimage.yml`), `ubuntu-22.04`: apt (`clang`, `cmake`, `ninja-build`,
-  `libsdl2-dev`, `libx11-dev`, `libgl-dev`), the OpenXR loader from the same pinned source as the Flatpak
+  `libsdl2-dev`, `libx11-dev`), the OpenXR loader from the same pinned source as the Flatpak
   manifest, `Misc/linux/flatpak/build.sh`'s steps with `/app` as an AppDir prefix, then `appimagetool` (pinned) into
   `QuakeVR-<branch>-<hash>-x86_64.AppImage`, uploaded as the run's artifact like the Flatpak. About a day's work with
   one CI iteration loop; no signing, no update information (zsync) at first.

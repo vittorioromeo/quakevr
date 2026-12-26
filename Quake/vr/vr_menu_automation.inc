@@ -1207,7 +1207,6 @@ za::Vector<Item> pageDebugAutomation()
         command("Heap Self-Test", "vr_heap test")
             .help("vr_heap test: every way the code allocates (malloc, calloc, realloc, strdup, new, aligned new, "
                   "_aligned_malloc) gives mimalloc's blocks, and the C runtime's own blocks go back to it; PASS or FAIL."),
-        row(opt::vr_xr_test_drop_context),
         header("Crashes"),
         command("Crash: Access Violation", "vr_crash_test av")
             .help("vr_crash_test av: crashes the game now, on purpose, to test the crash report: quakevr/crash/<date>_<time>.txt "

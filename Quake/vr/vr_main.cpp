@@ -2966,7 +2966,13 @@ extern "C" void VR_BeforeVideoInit()
     const char* named = commandLineBackend();
     if (!flatplay::flagGiven() && !q_strcasecmp(named ? named : vr_backend.string, "openxr"))
     {
-        xrruntime::beforeVideoInit();
+        // Tests set their backend from a script after video init. Only an explicit command-line
+        // request may start a real runtime in an unattended or isolated test run.
+        const bool interactive = !VR_Unattended() && !COM_CheckParm("-foreignconfigs") && !COM_CheckParm("-novkwindow");
+        if (earlyBackend() || (interactive && vr_enabled.value != 0.f))
+        {
+            qvr::prepareOpenXr();
+        }
     }
 }
 
@@ -2984,6 +2990,7 @@ extern "C" void VR_ClientStopDownloads()
 
 extern "C" void VR_ClientShutdown()
 {
+    qvr::discardPreparedOpenXr();
     retro::shutdown(); // (an override edited just now written)
     waveeditor::shutdown();
     texstudio::shutdown(); // (the Texture Tweaks window: likewise)

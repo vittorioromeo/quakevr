@@ -9332,7 +9332,6 @@ vr_walltorch_debug|2|Debug - Automation & Self-Tests|Torch Flames to Console|Adv
 |2|Debug - Automation & Self-Tests|SHA-256 Self-Test|Advanced Settings > Debug > Automation & Self-Tests > SHA-256 Self-Test
 |2|Debug - Automation & Self-Tests|Grasp Bench|Advanced Settings > Debug > Automation & Self-Tests > Grasp Bench
 |2|Debug - Automation & Self-Tests|Heap Self-Test|Advanced Settings > Debug > Automation & Self-Tests > Heap Self-Test
-vr_xr_test_drop_context|2|Debug - Automation & Self-Tests|Test: No GL Context at the Next VR Start|Advanced Settings > Debug > Automation & Self-Tests > Test: No GL Context at the Next VR Start
 |2|Debug - Automation & Self-Tests|Crash: Access Violation|Advanced Settings > Debug > Automation & Self-Tests > Crash: Access Violation
 |2|Debug - Automation & Self-Tests|Crash: On a Worker Thread|Advanced Settings > Debug > Automation & Self-Tests > Crash: On a Worker Thread
 |2|Debug - Automation & Self-Tests|Crash: Stack Overflow|Advanced Settings > Debug > Automation & Self-Tests > Crash: Stack Overflow

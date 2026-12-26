@@ -174,3 +174,11 @@ gl_sky.c
 r_part.c
 r_sprite.c
 vr/iw/r_sprite_soft.c
+# G1
+vr/vr_backend_openxr.cpp
+vr/vr_backend_openxr_frame.cpp
+vr/vr_backend_openxr_internal.hpp
+vr/vr_backend_openxr_panel.cpp
+vr/vr_backend_openxr_quest.cpp
+vr/vr_xr_runtime.cpp
+vr/vr_xr_runtime.hpp

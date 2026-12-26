@@ -22,7 +22,7 @@
     #include "q_stdinc.h"
     #include "strl_fn.h"
     #include "common.h"
-    #include "q_gl.h"
+    #include "vk/vk_native.h"
     #include "vr_input.hpp"
     #include "vr_main.hpp"
     #include "vr_profile.hpp"
@@ -46,58 +46,29 @@
 
     #include "vr_platform.h"
 
-    #ifdef _WIN32
-    // (includes10) No <windows.h> here: the Win32 binding (XrGraphicsBindingOpenGLWin32KHR, XR_USE_PLATFORM_WIN32) is
-    // vr_backend_openxr.cpp's alone, which includes <windows.h> and defines it before this header; the GL context's
-    // handles are void* here (vr_platform.h's glCurrentContext...). The GL structs without a platform
-    // (XrSwapchainImageOpenGLKHR) need none.
-    #elif defined(__ANDROID__)
-        // Android (the Quest): the loader's Android init and instance (XR_KHR_loader_init_android,
-        // XR_KHR_android_create_instance: the JavaVM and the activity) and the ES binding (XrGraphicsBindingOpenGLESAndroidKHR,
-        // XR_KHR_opengl_es_enable: SDL's EGL display, config and context, found as on Linux: vr_xr_linuxgl.hpp).
-        #include "vr_xr_linuxgl.hpp"
-        #include <EGL/egl.h>
+    #ifdef __ANDROID__
         #include <pthread.h>
         #include <unistd.h>
         #define XR_USE_PLATFORM_ANDROID
-        #define XR_USE_GRAPHICS_API_OPENGL_ES
-    #else
-        // Linux: the GLX binding (XrGraphicsBindingOpenGLXlibKHR) or the EGL one (XrGraphicsBindingEGLMNDX). Their X11, GLX
-        // and EGL types declared as Xlib.h, glx.h and egl.h have them (without those headers' macros here:
-        // vr_xr_linuxgl.cpp has them).
-        #include "vr_xr_linuxgl.hpp"
-typedef unsigned long            XID;
-typedef struct _XDisplay         Display;
-typedef XID                      GLXDrawable;
-typedef struct __GLXcontextRec*  GLXContext;
-typedef struct __GLXFBConfigRec* GLXFBConfig;
-typedef void*                    EGLDisplay;
-typedef void*                    EGLConfig;
-typedef void*                    EGLContext;
-        #define XR_USE_PLATFORM_XLIB
-        #define XR_USE_PLATFORM_EGL
     #endif
-    #define XR_USE_GRAPHICS_API_OPENGL
+    #define XR_USE_GRAPHICS_API_VULKAN
     #include <openxr/openxr.h>
     #include <openxr/openxr_platform.h>
-
-    #ifndef GL_SRGB8_ALPHA8
-        #define GL_SRGB8_ALPHA8 0x8C43
-    #endif
 
     #include <stdarg.h>
 
 namespace qvr::oxr
 {
 
-    // A swapchain's GL image: XR_KHR_opengl_enable's, or XR_KHR_opengl_es_enable's on Android (the same fields).
-    #ifdef __ANDROID__
-using SwapchainImageGl                                = XrSwapchainImageOpenGLESKHR;
-inline constexpr XrStructureType swapchainImageGlType = XR_TYPE_SWAPCHAIN_IMAGE_OPENGL_ES_KHR;
-    #else
-using SwapchainImageGl                                = XrSwapchainImageOpenGLKHR;
-inline constexpr XrStructureType swapchainImageGlType = XR_TYPE_SWAPCHAIN_IMAGE_OPENGL_KHR;
-    #endif
+// Only calls that can touch the graphics queue use this lock. The loader and tracking stay independent.
+template <typename Call>
+XrResult onGraphicsQueue(Call call)
+{
+    qvk_queue_lock();
+    const XrResult result = call();
+    qvk_queue_unlock();
+    return result;
+}
 
 // The Quest's runtime extensions (vr_backend_openxr_quest.cpp), each enabled when offered, on Android alone (the PC's
 // runtimes never get them: its behaviour unchanged): XR_FB_display_refresh_rate (vr_xr_refresh_rate),
@@ -171,19 +142,7 @@ struct QuestExtensions
 // extension's code), else "".
 void resultText(XrInstance instance, XrResult result, char (&text)[XR_MAX_RESULT_STRING_SIZE]);
 
-// Reads away the GL errors left pending (at most 16): the runtime's own GL calls check glGetError.
-inline void drainGlErrors()
-{
-    for (int i = 0; i < 16 && glGetError() != GL_NO_ERROR; i++)
-    {
-    }
-}
-
-// A crash inside the runtime, caught where the game calls it (vr_xr_guard 1): 1.0.0 died in VDXR 1.1.0's
-// xrEnumerateSwapchainImages, a null read (virtualdesktop-openxr.dll+0x9a668): its OpenGL path takes the swapchain's
-// GL images as made once its D3D11 images are, and reads the first of none. The D3D11 images are fetched before the
-// image structs' type is checked, so an earlier call that failed that check (an API layer's, enumerating the game's
-// swapchain as D3D11 or Vulkan ones) leaves the swapchain in that state (archive/ROUND22.md, "VDXR swapchain crash").
+// A crash inside a runtime during startup should be reported as a failed VR start.
 // (includes10) The structured exception handler is vr_platform_win.cpp's (plat::guardedRun); elsewhere call() is
 // just called (a crash inside the runtime is the crash handler's, vr_crash.cpp).
 using Fault = plat::Fault;
@@ -219,6 +178,8 @@ public:
     // The runtime vr_xr_runtime chooses (vr_xr_runtime.hpp); with Auto, while one fails (no headset, not running), the
     // next: the loader unloads a runtime with its last instance and reads XR_RUNTIME_JSON again at the next.
     [[nodiscard]] bool start() override;
+    [[nodiscard]] bool prepare(); // create the instance and select the headset before the Vulkan device
+    void               installHooks();
 
     [[nodiscard]] bool startRuntime();
 
@@ -261,6 +222,7 @@ public:
     }
 
     [[nodiscard]] qvk_image acquireEyeImage(int eye) override;
+    [[nodiscard]] qvk_image eyeDensity(int eye) const override;
     [[nodiscard]] unsigned  eyeImagesSerial() const override
     {
         return eyeSwapchainsMade;
@@ -309,11 +271,12 @@ private:
 
     struct Swapchain
     {
-        XrSwapchain                  handle{XR_NULL_HANDLE};
-        za::I32                      width{0};
-        za::I32                      height{0};
-        za::Vector<SwapchainImageGl> images;
-        qvk_image image{}; // stands for the one acquired, whichever it is (OpenGL's have no qvk_image)
+        XrSwapchain           handle{XR_NULL_HANDLE};
+        za::I32               width{0};
+        za::I32               height{0};
+        za::Vector<qvk_image> images;
+        za::Vector<qvk_image> density;
+        za::U32               acquired{};
     };
     static void forget(Swapchain& sc); // its record emptied (the swapchain destroyed, or kept by retireSwapchain)
 
@@ -341,7 +304,7 @@ private:
     XrSpace     handSpaces[2]{XR_NULL_HANDLE, XR_NULL_HANDLE};
     Swapchain   swapchains[2];
     XrExtent2Di eyeRects[2]{}; // setEyeImageRect: the part of each eye's image shown this frame (0 x 0: all of it)
-    XrOffset2Di eyeRectOrigins[2]{}; // ... and its lower left corner (GL's origin, as the OpenGL (ES) bindings take it)
+    XrOffset2Di eyeRectOrigins[2]{}; // upper left in the runtime image
     Swapchain   panel;
     // SpaceWarp's (XR_FB_space_warp): each eye's motion vectors (RGBA16F) and depth, at the runtime's recommended size;
     // made at their first use, gone with the session. Failed: never again this session (the eyes keep their full rate).
@@ -355,21 +318,18 @@ private:
     za::I32            panelFailedWidth{
         0}; // the size its swapchain failed at in this session, or is being made at (ensurePanelSwapchain)
     za::I32 panelFailedHeight{0};
-    // Swapchains replaced mid-session (the panel at a new size, the eyes' new images) are destroyed only after
-    // retireFrames more frames ended without them (retireSwapchain, destroyRetired): the Quest's runtime, worn, still
-    // composites the last frames that showed them, and destroying the loading panel's swapchain at once as the hub's
-    // first frames came crashed it in xrEndFrame (SIGSEGV 0x30 in libGLESv2_adreno: hubcrash2).
+    // Keep retired chains through the last GPU use of their views and the compositor's grace period.
     struct Retired
     {
         XrSwapchain handle{XR_NULL_HANDLE};
-        int         frames{0}; // frames ended since it was retired
+        za::U64     frame{};
+        int         frames{};
     };
-    static constexpr int retiredMax   = 8;
     static constexpr int retireFrames = 4;
-    Retired              retired[retiredMax];
+    za::Vector<Retired>  retired;
     void                 retireSwapchain(Swapchain& sc);
     void destroyRetired(bool all); // after each frame (those retired long enough), or all of them (the session's end)
-    za::I64 colorFormat{GL_RGBA8};
+    za::I64 colorFormat{VK_FORMAT_R8G8B8A8_UNORM};
     bool    panelPending{false}; // an image was released for the frame being finished
     bool    panelShown{false};   // the panel was in the last submitted frame (keeps its place)
     double  panelLastShown{-10.0};
@@ -393,7 +353,6 @@ private:
     char                 stateTrailText[stateTrailMax * 24]{};
     SessionEnd           endReason{SessionEnd::Lost};
     bool                 sessionRunning{false};
-    bool                 swapIntervalChanged{false};
     bool                 frameBegun{false};
     // The session's first frames traced (traceFrame): frames left, and the one now (1 = the first).
     static constexpr int    tracedFrames = 10;
@@ -459,13 +418,18 @@ private:
     za::Vector<za::I64>      offeredFormats;    // xrEnumerateSwapchainFormats' (createSwapchain checks against it)
     za::U32                  maxImageWidth{0};  // the system's largest swapchain image (0: not known)
     za::U32                  maxImageHeight{0};
-    #ifdef _WIN32
-    void* glDC{nullptr}; // the game's GL context, as bound to the session (HDC, HGLRC)
-    void* glRC{nullptr};
-    #else
-    xrgl::Binding glctx;               // the game's GLX or EGL context, as bound to the session
-    bool          eglExtension{false}; // XR_MNDX_egl_enable enabled (the EGL binding possible)
-    #endif
+    struct Graphics
+    {
+        bool                              enable2{}, input{}, meta{}, lists{}, prepared{}, restart{};
+        PFN_xrCreateVulkanInstanceKHR     makeInstance{};
+        PFN_xrCreateVulkanDeviceKHR       makeDevice{};
+        PFN_xrGetVulkanGraphicsDevice2KHR pick2{};
+        PFN_xrGetVulkanGraphicsDeviceKHR  pick{};
+        za::Vector<char>                  required[2];
+    } graphics;
+    [[nodiscard]] bool               graphicsRequirements();
+    [[nodiscard]] VkPhysicalDevice   graphicsDevice(VkInstance vkInstance);
+    [[nodiscard]] bool               checkDevice();
     QuestExtensions                  quest;                // the Quest's runtime extensions (Android)
     xrruntime::Attempt               currentAttempt;       // the runtime being started (start())
     float                            debugButtonsWas{0.f}; // vr_debug_buttons last frame
@@ -597,15 +561,6 @@ private:
                         what,
                         text);
         VR_GLStep("OpenXR: %s crashed: %s (caught)", what, text);
-        // The runtime may have left its own GL context current (VDXR switches to the game's around its GL calls).
-    #ifdef _WIN32
-        if (glRC && plat::glCurrentContext() != glRC)
-        {
-            const bool made = plat::glMakeCurrent(glDC, glRC);
-            xrruntime::warn("OpenXR: the game's GL context made current again after the crash: %s\n",
-                            made ? "done" : "FAILED");
-        }
-    #endif
         return XR_ERROR_RUNTIME_FAILURE;
     }
 
@@ -620,10 +575,9 @@ private:
                          za::I64               format    = 0,
                          za::U32               arraySize = 1);
 
-    [[nodiscard]] static const char* glFormatName(za::I64 format);
+    [[nodiscard]] static const char* formatName(za::I64 format);
 
-    // The swapchain's next image, acquired and waited for; 0 on failure.
-    [[nodiscard]] qvk_image acquireImage(const Swapchain& sc);
+    [[nodiscard]] qvk_image acquireImage(Swapchain& sc);
 
     bool releaseImage(const Swapchain& sc);
 
@@ -690,27 +644,6 @@ private:
 
     bool createSystem();
 
-    // Before a call in which the runtime makes GL calls of its own (xrCreateSwapchain, xrEnumerateSwapchainImages; the
-    // session's binding, createSession): the game's context current on this thread, the very one bound to the session,
-    // its DC still its window's. Logged with both handles; made current again when it isn't; false (the call not made,
-    // the start fails) when that fails or the window is gone. (1.0.1: two runtimes, VDXR and SteamVR, died in the first
-    // swapchain on one player's PC: a runtime's GL calls without the game's context read null function pointers.)
-    #ifndef _WIN32
-    // Linux: the same with GLX (the context and its drawable, the window's) or EGL (the context and its surfaces).
-    bool contextReady(const char* what);
-
-    // What the GL driver offers a runtime that shares its Vulkan images with the game (Monado's GL client:
-    // GL_EXT_memory_object_fd and GL_EXT_semaphore_fd), logged before the session.
-    void logGlInterop();
-    #else
-    bool contextReady(const char* what);
-
-    // What the GL driver offers a runtime that shares its D3D11 images with the game, logged before the session: VDXR
-    // imports them with GL_EXT_memory_object_win32 (glCreateMemoryObjectsEXT, glImportMemoryWin32HandleEXT,
-    // glTextureStorageMem2DEXT: seen in its 1.1.0 code), others with WGL_NV_DX_interop2.
-    void logGlInterop();
-    #endif
-
     bool createSession();
 
     bool createSpaces();
@@ -755,12 +688,7 @@ public:
 private:
     bool createSwapchains();
 
-    // The eyes' swapchains, at the recommended size for the whole session: vr_render_scale changes
-    // the size the eyes are rendered at, resampled into these (vr_stereo.cpp). Not recreated at
-    // another size: SteamVR's OpenGL path keeps copying into textures of the first eye images'
-    // size, so larger new images were shown cropped (a corner, magnified: a stretched, wrong
-    // projection) and smaller ones not at all (a GL_INVALID_VALUE copy).
-    // vr_xr_eye_scale: smaller than recommended (each side; within 64 and the largest), at the start only.
+    // Resolution changes affect the render targets. Changing layer mode needs new swapchains.
     bool     createEyeSwapchains();
     unsigned eyeSwapchainsMade{0}; // eyeImagesSerial: counts createEyeSwapchains' calls
     // questopt6e: both eyes in swapchains[0], two-layer images (swapchains[1] none); the image

@@ -9,7 +9,7 @@
 #      a display period with host_maxfps 1000; the menus' panel frames finished at their copy, not by the next frame.
 #   3. the panel's swapchain failing its images (FAKEXR_FAIL_PANEL_IMAGES): destroyed at once, never acquired, tried
 #      once a session (a restart tries again); the eyes unaffected.
-# Linux only (the game run directly, as LINUX.md's; SDL on X11 with GLX: fakexr offers XR_KHR_opengl_enable alone).
+# Linux only (the game run directly, as LINUX.md's; Vulkan swapchains on the game's own device).
 # QVR_ENGINE: the game (default build/ironwail); QUAKE_DIR: Quake's data (default Steam's).
 SECTIONS="${1:-all}"
 want() {
@@ -49,7 +49,7 @@ game() {
         fi
     done
     : > "$OUT/${tag}_fake.log"
-    (cd "$TREE" && env SDL_VIDEODRIVER=x11 SDL_VIDEO_X11_FORCE_EGL=0 QVR_TEST_HIDDEN=1 QVR_TEST_BACKGROUND=1 QVR_NO_ERROR_DIALOG=1 \
+    (cd "$TREE" && env QVR_TEST_HIDDEN=1 QVR_TEST_BACKGROUND=1 QVR_NO_ERROR_DIALOG=1 \
         XR_RUNTIME_JSON="$F/steam/steamxr_win64.json" FAKEXR_HEADSET=fakexr_steam FAKEXR_LOG="$OUT/${tag}_fake.log" "$@" \
         timeout 240 "$ENGINE" -nosound -noconfigwrite -window -width 640 -height 400 -basedir "$QUAKE_DIR" -basedir . -game quakevr \
         +"${expanded%;}" > "$OUT/$tag.log" 2>&1

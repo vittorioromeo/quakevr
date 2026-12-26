@@ -22,7 +22,7 @@ if [ ! -f "$bld/build.ninja" ]; then
     fi
 fi
 grep -q "OpenXR backend on" "$bld/CMakeCache.txt" "$bld/configure.log" 2>/dev/null \
-    || echo "linuxcheck: note: the OpenXR backend is off here (no pkg-config openxr or X11), unlike the Flatpak"
+    || echo "linuxcheck: note: the OpenXR backend is off here (no pkg-config openxr), unlike the Flatpak"
 ninja -C "$bld" -k 0 -j "$(nproc)" > "$log" 2>&1
 rc=$?
 errors=$(grep -c ' error: ' "$log")

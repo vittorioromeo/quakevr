@@ -252,6 +252,12 @@ public:
     {
         return 0;
     }
+    // Density map paired with the currently held eye image (both layers for array swapchains).
+    [[nodiscard]] virtual qvk_image eyeDensity(int /*eye*/) const
+    {
+        return {};
+    }
+
     // True while this frame's eye images carry the runtime's fixed foveation (the Quest's vr_xr_foveation, a level over
     // 0). Settled when the frame begins: a level changed later in the frame (the menu, the console) reaches the images
     // only with the next frame's new swapchains, so the eyes' path follows this, not the cvar (qfovcrash).
@@ -373,6 +379,8 @@ public:
 };
 
 [[nodiscard]] za::UniquePtr<Backend> makeMockBackend();
+void                                 prepareOpenXr();
+void                                 discardPreparedOpenXr();
 [[nodiscard]] za::UniquePtr<Backend> makeOpenXrBackend(); // null if not built in
 
 // A standing player holding both hands in front of the chest (what the mock backend reports).

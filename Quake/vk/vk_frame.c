@@ -569,6 +569,10 @@ bool qvk_frame_end (void)
 
 uint64_t qvk_frame_number (void) { return framenumber; }
 
+// OpenFrame waits for this slot's last use and runs its deferred deletions. A runtime may
+// destroy a swapchain once the image views from its last frame have been released.
+uint64_t qvk_native_completed_frame (void) { return framenumber > VK_FRAMES ? framenumber - VK_FRAMES : 0; }
+
 void qvk_wait_idle (void)
 {
 	vk_wait_for (submitted);

@@ -9,8 +9,8 @@
 //   FAKEXR_LAYER_SWITCH   an environment variable's name: once that one is set, FAKEXR_FAIL_INSTANCE, FAKEXR_FAIL_SESSION
 //                         and FAKEXR_FAULT_* do nothing (as if an API layer did them, turned off by its disable_environment variable)
 //   FAKEXR_FAIL_GRAPHICS copies rejecting the graphics device at xrCreateSession
-//   FAKEXR_HEADSET        copies with a headset: a session, OpenGL swapchains (3 images each, made in the game's
-//                         context), frames (90 Hz times, not paced unless FAKEXR_PERIOD_MS), no input; at
+//   FAKEXR_HEADSET        copies with a headset: a session, Vulkan swapchains (three images on the game's device),
+//                         frames (90 Hz times, not paced unless FAKEXR_PERIOD_MS), no input; at
 //                         xrDestroySession the log gets the frames' layers (projection ones without an image released
 //                         since the last frame: a frame shown again)
 //   FAKEXR_HEADSET_AFTER  n: the fake headset is found only after n xrGetSystem calls (SteamVR still starting)
@@ -67,9 +67,9 @@
 #include <unistd.h>
 #endif
 
-#include <GL/gl.h>
-
-#define XR_USE_GRAPHICS_API_OPENGL
+#define VK_NO_PROTOTYPES
+#include <vulkan/vulkan_core.h>
+#define XR_USE_GRAPHICS_API_VULKAN
 #include <openxr/openxr.h>
 #include <openxr/openxr_loader_negotiation.h>
 #include <openxr/openxr_platform.h>
@@ -199,7 +199,11 @@ XRAPI_ATTR XrResult XRAPI_CALL enumerateInstanceExtensionProperties(
     envText("FAKEXR_EXTENSIONS", extra, sizeof(extra));
     const char* names[16];
     uint32_t n = 0;
-    names[n++] = "XR_KHR_opengl_enable"; // (the game's graphics binding)
+    if(!listed("FAKEXR_ONLY_VK2"))
+        names[n++] = XR_KHR_VULKAN_ENABLE_EXTENSION_NAME;
+    names[n++] = XR_KHR_VULKAN_ENABLE2_EXTENSION_NAME;
+    names[n++] = XR_KHR_SWAPCHAIN_USAGE_INPUT_ATTACHMENT_BIT_EXTENSION_NAME;
+    names[n++] = XR_KHR_VULKAN_SWAPCHAIN_FORMAT_LIST_EXTENSION_NAME;
     if(debugUtils)
     {
         names[n++] = "XR_EXT_debug_utils";
@@ -301,17 +305,20 @@ XRAPI_ATTR XrResult XRAPI_CALL getSystem(XrInstance /* instance */, const XrSyst
     return XR_ERROR_FORM_FACTOR_UNAVAILABLE;
 }
 
-// ---- The fake headset (FAKEXR_HEADSET): a session, OpenGL swapchains, frames ----
-
-constexpr GLenum glSrgb8Alpha8 = 0x8C43;
-constexpr GLenum glRgba16f = 0x881A;
+// A real swapchain image per index. Simulated tracking and timing.
+VkInstance vkInstance{};
 constexpr XrDuration displayPeriod = 11111111; // 90 Hz
 constexpr int imageCount = 3;
 
 struct FakeSwapchain
 {
     uint64_t handle{0};
-    GLuint textures[imageCount]{};
+    VkImage images[imageCount]{};
+    VkDeviceMemory memory[imageCount]{};
+    VkFence fences[imageCount]{};
+    bool pending[imageCount]{};
+    bool acquired{}, waited{};
+    uint32_t layers{}, index{};
     uint32_t next{0};
     bool everReleased{false};
     bool releasedSinceEnd{false};
@@ -324,7 +331,6 @@ struct FakeSwapchain
 struct Headset
 {
     uint64_t nextHandle{0x1000};
-    GLuint nextTexture = 1000001;
     uint64_t viewSpace{0};
     FakeSwapchain swapchains[16];
     XrSessionState queue[32]{};
@@ -428,14 +434,186 @@ XRAPI_ATTR XrResult XRAPI_CALL getSystemProperties(XrInstance, XrSystemId, XrSys
     return XR_SUCCESS;
 }
 
-XRAPI_ATTR XrResult XRAPI_CALL getOpenGLGraphicsRequirements(XrInstance, XrSystemId, XrGraphicsRequirementsOpenGLKHR* r)
+// Runtime-side Vulkan, using the game's instance and device. Load through the same
+// loader so the validation layer sees the runtime's allocations and queue calls.
+PFN_vkGetInstanceProcAddr loader()
 {
-    r->minApiVersionSupported = XR_MAKE_VERSION(3, 3, 0);
-    r->maxApiVersionSupported = XR_MAKE_VERSION(4, 6, 0);
+#ifdef _WIN32
+    return reinterpret_cast<PFN_vkGetInstanceProcAddr>(GetProcAddress(GetModuleHandleA("vulkan-1.dll"), "vkGetInstanceProcAddr"));
+#else
+    static void* library = dlopen("libvulkan.so.1", RTLD_LOCAL | RTLD_NOW);
+    return library ? reinterpret_cast<PFN_vkGetInstanceProcAddr>(dlsym(library, "vkGetInstanceProcAddr")) : nullptr;
+#endif
+}
+
+XRAPI_ATTR XrResult XRAPI_CALL getVulkanGraphicsRequirements(XrInstance, XrSystemId, XrGraphicsRequirementsVulkanKHR* r)
+{
+    r->minApiVersionSupported = XR_MAKE_VERSION(1, 1, 0);
+    r->maxApiVersionSupported = XR_MAKE_VERSION(1, 3, 0);
     return XR_SUCCESS;
 }
 
-XRAPI_ATTR XrResult XRAPI_CALL createSession(XrInstance, const XrSessionCreateInfo*, XrSession* session)
+XRAPI_ATTR XrResult XRAPI_CALL getVulkanExtensions(XrInstance, XrSystemId, uint32_t capacity, uint32_t* length, char* names)
+{
+    const char* text = listed("FAKEXR_MISSING_EXTENSION") ? "VK_FAKE_unavailable" : "";
+    *length = static_cast<uint32_t>(strlen(text)) + 1;
+    if(capacity == 0)
+        return XR_SUCCESS;
+    if(capacity < *length)
+        return XR_ERROR_SIZE_INSUFFICIENT;
+    memcpy(names, text, *length);
+    return XR_SUCCESS;
+}
+
+XRAPI_ATTR XrResult XRAPI_CALL getVulkanGraphicsDevice(XrInstance, XrSystemId, VkInstance instance, VkPhysicalDevice* out)
+{
+    const auto get = loader();
+    if(!get)
+        return XR_ERROR_INITIALIZATION_FAILED;
+    const auto enumerate = reinterpret_cast<PFN_vkEnumeratePhysicalDevices>(get(instance, "vkEnumeratePhysicalDevices"));
+    const auto properties = reinterpret_cast<PFN_vkGetPhysicalDeviceProperties>(get(instance, "vkGetPhysicalDeviceProperties"));
+    VkPhysicalDevice devices[16];
+    uint32_t count = 16;
+    if(!enumerate || !properties || enumerate(instance, &count, devices) < 0 || !count)
+        return XR_ERROR_GRAPHICS_DEVICE_INVALID;
+    *out = devices[0];
+    for(uint32_t i = 0; i < count; ++i)
+    {
+        VkPhysicalDeviceProperties props{};
+        properties(devices[i], &props);
+        if(props.deviceType == VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU)
+        {
+            *out = devices[i];
+            break;
+        }
+    }
+    return XR_SUCCESS;
+}
+
+XRAPI_ATTR XrResult XRAPI_CALL getVulkanGraphicsDevice2(XrInstance instance, const XrVulkanGraphicsDeviceGetInfoKHR* info, VkPhysicalDevice* out)
+{
+    return getVulkanGraphicsDevice(instance, info->systemId, info->vulkanInstance, out);
+}
+
+XRAPI_ATTR XrResult XRAPI_CALL createVulkanInstance(XrInstance, const XrVulkanInstanceCreateInfoKHR* info, VkInstance* out, VkResult* result)
+{
+    const auto make = reinterpret_cast<PFN_vkCreateInstance>(info->pfnGetInstanceProcAddr(nullptr, "vkCreateInstance"));
+    if(!make)
+        return XR_ERROR_INITIALIZATION_FAILED;
+    log("xrCreateVulkanInstanceKHR");
+    *result = make(info->vulkanCreateInfo, info->vulkanAllocator, out);
+    vkInstance = *result == VK_SUCCESS ? *out : VkInstance{};
+    return XR_SUCCESS;
+}
+
+XRAPI_ATTR XrResult XRAPI_CALL createVulkanDevice(XrInstance, const XrVulkanDeviceCreateInfoKHR* info, VkDevice* out, VkResult* result)
+{
+    const auto make = reinterpret_cast<PFN_vkCreateDevice>(info->pfnGetInstanceProcAddr(vkInstance, "vkCreateDevice"));
+    if(!make)
+        return XR_ERROR_INITIALIZATION_FAILED;
+    log("xrCreateVulkanDeviceKHR");
+    *result = make(info->vulkanPhysicalDevice, info->vulkanCreateInfo, info->vulkanAllocator, out);
+    return XR_SUCCESS;
+}
+
+#define DEVICE_FUNCTIONS(X) \
+    X(vkCreateImage) X(vkDestroyImage) X(vkGetImageMemoryRequirements) X(vkAllocateMemory) X(vkFreeMemory) \
+    X(vkBindImageMemory) X(vkGetDeviceQueue) X(vkQueueSubmit) X(vkWaitForFences) X(vkResetFences) X(vkCreateFence) X(vkDestroyFence)
+
+struct Graphics
+{
+    VkDevice device{};
+    VkQueue queue{};
+    VkPhysicalDeviceMemoryProperties memory{};
+#define FIELD(f) PFN_##f f{};
+    DEVICE_FUNCTIONS(FIELD)
+#undef FIELD
+
+    bool bind(const XrSessionCreateInfo* info)
+    {
+        const auto* binding = static_cast<const XrGraphicsBindingVulkanKHR*>(info->next);
+        if(!binding || binding->type != XR_TYPE_GRAPHICS_BINDING_VULKAN_KHR || !binding->device || !binding->physicalDevice)
+            return false;
+        const auto get = loader();
+        if(!get)
+            return false;
+        const auto mem = reinterpret_cast<PFN_vkGetPhysicalDeviceMemoryProperties>(get(binding->instance, "vkGetPhysicalDeviceMemoryProperties"));
+        const auto ask = reinterpret_cast<PFN_vkGetDeviceProcAddr>(get(binding->instance, "vkGetDeviceProcAddr"));
+        if(!ask || !mem)
+            return false;
+        mem(binding->physicalDevice, &memory);
+        device = binding->device;
+#define LOAD(f) f = reinterpret_cast<PFN_##f>(ask(device, #f)); if(!f) return false;
+        DEVICE_FUNCTIONS(LOAD)
+#undef LOAD
+        vkGetDeviceQueue(device, binding->queueFamilyIndex, binding->queueIndex, &queue);
+        return queue != VK_NULL_HANDLE;
+    }
+
+    void freeImages(FakeSwapchain& sc)
+    {
+        for(int i = 0; i < imageCount; ++i)
+        {
+            if(sc.pending[i])
+                vkWaitForFences(device, 1, &sc.fences[i], VK_TRUE, UINT64_MAX);
+            vkDestroyFence(device, sc.fences[i], nullptr);
+            vkDestroyImage(device, sc.images[i], nullptr);
+            vkFreeMemory(device, sc.memory[i], nullptr);
+        }
+        sc = FakeSwapchain{};
+    }
+
+    bool allocate(FakeSwapchain& sc, const XrSwapchainCreateInfo* info)
+    {
+        VkImageCreateInfo ci{};
+        ci.sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO;
+        ci.imageType = VK_IMAGE_TYPE_2D;
+        ci.format = static_cast<VkFormat>(info->format);
+        ci.extent = {info->width, info->height, 1};
+        ci.mipLevels = info->mipCount;
+        ci.arrayLayers = sc.layers = info->arraySize;
+        ci.samples = VK_SAMPLE_COUNT_1_BIT;
+        if(info->usageFlags & XR_SWAPCHAIN_USAGE_MUTABLE_FORMAT_BIT)
+            ci.flags |= VK_IMAGE_CREATE_MUTABLE_FORMAT_BIT;
+        if(info->usageFlags & XR_SWAPCHAIN_USAGE_TRANSFER_SRC_BIT)
+            ci.usage |= VK_IMAGE_USAGE_TRANSFER_SRC_BIT;
+        if(info->usageFlags & XR_SWAPCHAIN_USAGE_TRANSFER_DST_BIT)
+            ci.usage |= VK_IMAGE_USAGE_TRANSFER_DST_BIT;
+        if(info->usageFlags & XR_SWAPCHAIN_USAGE_INPUT_ATTACHMENT_BIT_KHR)
+            ci.usage |= VK_IMAGE_USAGE_INPUT_ATTACHMENT_BIT;
+        if(info->usageFlags & XR_SWAPCHAIN_USAGE_COLOR_ATTACHMENT_BIT)
+            ci.usage |= VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT;
+        if(info->usageFlags & XR_SWAPCHAIN_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT)
+            ci.usage |= VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT;
+        if(info->usageFlags & XR_SWAPCHAIN_USAGE_SAMPLED_BIT)
+            ci.usage |= VK_IMAGE_USAGE_SAMPLED_BIT;
+        for(int i = 0; i < imageCount; ++i)
+        {
+            if(vkCreateImage(device, &ci, nullptr, &sc.images[i]) != VK_SUCCESS)
+                return false;
+            VkMemoryRequirements needs{};
+            vkGetImageMemoryRequirements(device, sc.images[i], &needs);
+            VkMemoryAllocateInfo alloc{};
+            alloc.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO;
+            alloc.allocationSize = needs.size;
+            for(; alloc.memoryTypeIndex < memory.memoryTypeCount; ++alloc.memoryTypeIndex)
+                if((needs.memoryTypeBits & (1u << alloc.memoryTypeIndex)) &&
+                   (memory.memoryTypes[alloc.memoryTypeIndex].propertyFlags & VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT))
+                    break;
+            VkFenceCreateInfo fence{};
+            fence.sType = VK_STRUCTURE_TYPE_FENCE_CREATE_INFO;
+            if(alloc.memoryTypeIndex == memory.memoryTypeCount ||
+               vkAllocateMemory(device, &alloc, nullptr, &sc.memory[i]) != VK_SUCCESS ||
+               vkBindImageMemory(device, sc.images[i], sc.memory[i], 0) != VK_SUCCESS ||
+               vkCreateFence(device, &fence, nullptr, &sc.fences[i]) != VK_SUCCESS)
+                return false;
+        }
+        return true;
+    }
+} graphics;
+#undef DEVICE_FUNCTIONS
+
+XRAPI_ATTR XrResult XRAPI_CALL createSession(XrInstance, const XrSessionCreateInfo* info, XrSession* session)
 {
     char text[64];
     if(listed("FAKEXR_FAIL_GRAPHICS"))
@@ -448,6 +626,8 @@ XRAPI_ATTR XrResult XRAPI_CALL createSession(XrInstance, const XrSessionCreateIn
         log("xrCreateSession failed (FAKEXR_FAIL_SESSION)");
         return XR_ERROR_INITIALIZATION_FAILED;
     }
+    if(!graphics.bind(info))
+        return XR_ERROR_GRAPHICS_DEVICE_INVALID;
     hs = Headset{};
     if(envText("FAKEXR_EYE", text, sizeof(text)))
     {
@@ -649,7 +829,7 @@ XRAPI_ATTR XrResult XRAPI_CALL enumerateViewConfigurationViews(
 
 XRAPI_ATTR XrResult XRAPI_CALL enumerateSwapchainFormats(XrSession, uint32_t capacity, uint32_t* count, int64_t* formats)
 {
-    const int64_t offered[] = {GL_RGBA8, glSrgb8Alpha8, glRgba16f}; // (SteamVR's first is not sRGB either)
+    const int64_t offered[] = {VK_FORMAT_R8G8B8A8_UNORM, listed("FAKEXR_BGRA") ? VK_FORMAT_B8G8R8A8_SRGB : VK_FORMAT_R8G8B8A8_SRGB, VK_FORMAT_R16G16B16A16_SFLOAT};
     *count = 3;
     for(uint32_t i = 0; i < capacity && i < 3; i++)
     {
@@ -672,16 +852,15 @@ XRAPI_ATTR XrResult XRAPI_CALL createSwapchain(XrSession, const XrSwapchainCreat
         sc.usage = info->usageFlags;
         sc.width = info->width;
         sc.height = info->height;
-        // Names alone, far above the game's own: nothing is drawn into them (the game's GL is Quake/gl_null.c, which has no
-        // context to share with a library).
-        for(GLuint& t : sc.textures)
+        if(!graphics.allocate(sc, info))
         {
-            t = hs.nextTexture++;
+            graphics.freeImages(sc);
+            return XR_ERROR_RUNTIME_FAILURE;
         }
         *swapchain = reinterpret_cast<XrSwapchain>(static_cast<uintptr_t>(sc.handle));
         char text[128];
-        snprintf(text, sizeof(text), "xrCreateSwapchain %ux%u format 0x%llx", info->width, info->height,
-            static_cast<unsigned long long>(info->format));
+        snprintf(text, sizeof(text), "xrCreateSwapchain %ux%u format 0x%llx layers %u", info->width, info->height,
+            static_cast<unsigned long long>(info->format), info->arraySize);
         log(text);
         return XR_SUCCESS;
     }
@@ -701,7 +880,7 @@ XRAPI_ATTR XrResult XRAPI_CALL destroySwapchain(XrSwapchain swapchain)
         snprintf(text, sizeof(text), "xrDestroySwapchain %ux%u: the one whose images failed", sc->width, sc->height);
         log(text);
     }
-    *sc = FakeSwapchain{};
+    graphics.freeImages(*sc);
     return XR_SUCCESS;
 }
 
@@ -715,7 +894,7 @@ XRAPI_ATTR XrResult XRAPI_CALL enumerateSwapchainImages(
     }
     *count = imageCount;
     // VDXR 1.1.0's crash (1.0.1): a null read filling the images, in the runtime.
-    if(capacity > 0 && !layerOff() && (listed("FAKEXR_FAULT_IMAGES") || (sc->format == glSrgb8Alpha8 && listed("FAKEXR_FAULT_SRGB"))))
+    if(capacity > 0 && !layerOff() && (listed("FAKEXR_FAULT_IMAGES") || (sc->format == VK_FORMAT_R8G8B8A8_SRGB && listed("FAKEXR_FAULT_SRGB"))))
     {
         log("xrEnumerateSwapchainImages: crashing (FAKEXR_FAULT_*)");
         volatile const unsigned* nowhere = nullptr;
@@ -730,10 +909,12 @@ XRAPI_ATTR XrResult XRAPI_CALL enumerateSwapchainImages(
         log(text);
         return XR_ERROR_RUNTIME_FAILURE;
     }
-    auto* gl = reinterpret_cast<XrSwapchainImageOpenGLKHR*>(images);
+    auto* out = reinterpret_cast<XrSwapchainImageVulkanKHR*>(images);
     for(uint32_t i = 0; i < capacity && i < imageCount; i++)
     {
-        gl[i].image = sc->textures[i];
+        if(out[i].type != XR_TYPE_SWAPCHAIN_IMAGE_VULKAN_KHR)
+            return XR_ERROR_VALIDATION_FAILURE;
+        out[i].image = sc->images[i];
     }
     return XR_SUCCESS;
 }
@@ -749,13 +930,28 @@ XRAPI_ATTR XrResult XRAPI_CALL acquireSwapchainImage(XrSwapchain swapchain, cons
     {
         log("xrAcquireSwapchainImage: a swapchain whose images failed");
     }
-    *index = sc->next;
+    if(sc->acquired)
+        return XR_ERROR_CALL_ORDER_INVALID;
+    sc->acquired = true;
+    *index = sc->index = sc->next;
     sc->next = (sc->next + 1) % imageCount;
     return XR_SUCCESS;
 }
 
-XRAPI_ATTR XrResult XRAPI_CALL waitSwapchainImage(XrSwapchain, const XrSwapchainImageWaitInfo*)
+XRAPI_ATTR XrResult XRAPI_CALL waitSwapchainImage(XrSwapchain handle, const XrSwapchainImageWaitInfo*)
 {
+    FakeSwapchain* sc = findSwapchain(handle);
+    if(!sc || !sc->acquired || sc->waited)
+        return XR_ERROR_CALL_ORDER_INVALID;
+    const auto i = sc->index;
+    if(sc->pending[i])
+    {
+        if(graphics.vkWaitForFences(graphics.device, 1, &sc->fences[i], VK_TRUE, UINT64_MAX) != VK_SUCCESS ||
+           graphics.vkResetFences(graphics.device, 1, &sc->fences[i]) != VK_SUCCESS)
+            return XR_ERROR_RUNTIME_FAILURE;
+        sc->pending[i] = false;
+    }
+    sc->waited = true;
     return XR_SUCCESS;
 }
 
@@ -766,6 +962,12 @@ XRAPI_ATTR XrResult XRAPI_CALL releaseSwapchainImage(XrSwapchain swapchain, cons
     {
         return XR_ERROR_HANDLE_INVALID;
     }
+    if(!sc->acquired || !sc->waited)
+        return XR_ERROR_CALL_ORDER_INVALID;
+    sc->acquired = sc->waited = false;
+    if(graphics.vkQueueSubmit(graphics.queue, 0, nullptr, sc->fences[sc->index]) != VK_SUCCESS)
+        return XR_ERROR_RUNTIME_FAILURE;
+    sc->pending[sc->index] = true;
     sc->everReleased = sc->releasedSinceEnd = true;
     return XR_SUCCESS;
 }
@@ -871,7 +1073,12 @@ XRAPI_ATTR XrResult XRAPI_CALL endFrame(XrSession, const XrFrameEndInfo* info)
         for(uint32_t v = 0; v < projection->viewCount; v++)
         {
             const FakeSwapchain* sc = findSwapchain(projection->views[v].subImage.swapchain);
-            if(!sc || !sc->everReleased)
+            const auto& sub = projection->views[v].subImage;
+            if(!sc || !sc->everReleased || sc->acquired || sub.imageArrayIndex != (sc->layers == 2 ? v : 0u) ||
+               sub.imageRect.offset.x < 0 || sub.imageRect.offset.y < 0 ||
+               sub.imageRect.extent.width <= 0 || sub.imageRect.extent.height <= 0 ||
+               static_cast<uint32_t>(sub.imageRect.offset.x + sub.imageRect.extent.width) > sc->width ||
+               static_cast<uint32_t>(sub.imageRect.offset.y + sub.imageRect.extent.height) > sc->height)
             {
                 log("xrEndFrame: a projection view without a released image: XR_ERROR_LAYER_INVALID");
                 return XR_ERROR_LAYER_INVALID;
@@ -1185,7 +1392,14 @@ const Entry entries[] = {
 // The fake headset's (FAKEXR_HEADSET).
 const Entry headsetEntries[] = {
     {"xrGetSystemProperties", reinterpret_cast<PFN_xrVoidFunction>(getSystemProperties)},
-    {"xrGetOpenGLGraphicsRequirementsKHR", reinterpret_cast<PFN_xrVoidFunction>(getOpenGLGraphicsRequirements)},
+    {"xrGetVulkanGraphicsRequirementsKHR", reinterpret_cast<PFN_xrVoidFunction>(getVulkanGraphicsRequirements)},
+    {"xrGetVulkanGraphicsRequirements2KHR", reinterpret_cast<PFN_xrVoidFunction>(getVulkanGraphicsRequirements)},
+    {"xrGetVulkanInstanceExtensionsKHR", reinterpret_cast<PFN_xrVoidFunction>(getVulkanExtensions)},
+    {"xrGetVulkanDeviceExtensionsKHR", reinterpret_cast<PFN_xrVoidFunction>(getVulkanExtensions)},
+    {"xrGetVulkanGraphicsDeviceKHR", reinterpret_cast<PFN_xrVoidFunction>(getVulkanGraphicsDevice)},
+    {"xrGetVulkanGraphicsDevice2KHR", reinterpret_cast<PFN_xrVoidFunction>(getVulkanGraphicsDevice2)},
+    {"xrCreateVulkanInstanceKHR", reinterpret_cast<PFN_xrVoidFunction>(createVulkanInstance)},
+    {"xrCreateVulkanDeviceKHR", reinterpret_cast<PFN_xrVoidFunction>(createVulkanDevice)},
     {"xrCreateSession", reinterpret_cast<PFN_xrVoidFunction>(createSession)},
     {"xrDestroySession", reinterpret_cast<PFN_xrVoidFunction>(destroySession)},
     {"xrBeginSession", reinterpret_cast<PFN_xrVoidFunction>(beginSession)},

@@ -34,7 +34,8 @@ constexpr bool questRuntime = false;
 constexpr za::U8 foveationBit              = 1;
 constexpr za::U8 foveationConfigurationBit = 2;
 constexpr za::U8 swapchainUpdateStateBit   = 4;
-constexpr za::U8 foveationAll              = foveationBit | foveationConfigurationBit | swapchainUpdateStateBit;
+constexpr za::U8 foveationVulkanBit        = 8;
+constexpr za::U8 foveationAll = foveationBit | foveationConfigurationBit | swapchainUpdateStateBit | foveationVulkanBit;
 
 // vr_xr_foveation 4, High (Top): Meta's level past XR_FOVEATION_LEVEL_HIGH_FB (questfovmusic); where the runtime
 // refuses it, High with the pattern this many degrees lower (verticalOffset: positive up), the top reduced more.
@@ -73,6 +74,11 @@ void QuestExtensions::want(const char* offered, za::Vector<const char*>& enabled
     {
         enabled.pushBack(XR_EXT_PERFORMANCE_SETTINGS_EXTENSION_NAME);
         perfSettings = true;
+    }
+    else if (!ZA_STRCMP(offered, XR_FB_FOVEATION_VULKAN_EXTENSION_NAME))
+    {
+        enabled.pushBack(XR_FB_FOVEATION_VULKAN_EXTENSION_NAME);
+        foveationParts |= foveationVulkanBit;
     }
     else if (!ZA_STRCMP(offered, XR_FB_FOVEATION_EXTENSION_NAME))
     {
@@ -137,9 +143,9 @@ void QuestExtensions::bind(XrInstance instance)
     threadSettings = threadSettings && lookUp(instance, "xrSetAndroidApplicationThreadKHR", setThread);
 }
 
-// vr_xr_thread_hints: 1 the main thread (the game and its GL) as the renderer's main thread and every pool worker as an
-// application worker; 2 the main thread as the application's main thread instead; 3 the main thread alone (renderer).
-// 0: none given (a role given before stays until the game restarts).
+// vr_xr_thread_hints: 1 the main thread (the game and its renderer) as the renderer's main thread and every pool worker
+// as an application worker; 2 the main thread as the application's main thread instead; 3 the main thread alone
+// (renderer). 0: none given (a role given before stays until the game restarts).
 void QuestExtensions::applyThreadHints(XrSession session)
 {
     const float   want = vr_xr_thread_hints.value;
@@ -192,14 +198,17 @@ const void* QuestExtensions::swapchainNext(XrSwapchainCreateInfoFoveationFB& sto
 {
     // questcrash: capable only with a level to apply (Off: plain images, as before qfov3; apply makes new swapchains
     // when the level crosses 0)
-    eyesCapable = foveation && eyecheck::foveation() > 0.f;
+    // bind() may have run before the physical device was chosen. Only request maps
+    // when the device can use one with normal OpenXR swapchain images.
+    const auto& caps = *qvk_device();
+    foveation        = foveation && caps.tiler && caps.foveation && !caps.subsampled;
+    eyesCapable      = foveation && eyecheck::foveation() > 0.f;
     if (!eyesCapable)
     {
         return nullptr;
     }
-    storage = XrSwapchainCreateInfoFoveationFB{XR_TYPE_SWAPCHAIN_CREATE_INFO_FOVEATION_FB};
-    // (OpenGL ES: the driver's scaled bins; 0, vr_xr_foveation_flags 0: Meta's GLES sample's, C4q)
-    storage.flags = vr_xr_foveation_flags.value != 0.f ? XR_SWAPCHAIN_CREATE_FOVEATION_SCALED_BIN_BIT_FB : 0;
+    storage       = XrSwapchainCreateInfoFoveationFB{XR_TYPE_SWAPCHAIN_CREATE_INFO_FOVEATION_FB};
+    storage.flags = XR_SWAPCHAIN_CREATE_FOVEATION_FRAGMENT_DENSITY_MAP_BIT_FB;
     return &storage;
 }
 

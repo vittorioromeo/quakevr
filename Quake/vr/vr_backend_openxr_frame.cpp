@@ -167,8 +167,7 @@ bool OpenXrBackend::beginFrame(TrackingState& tracking, FrameState& frame)
     // (both eyes are swapchains[0]'s layers; its foveation set once, as both "eyes")
     const XrSwapchain eyeHandles[2] = {swapchains[0].handle, arrayEyes ? swapchains[0].handle : swapchains[1].handle};
     quest.apply(session, eyeHandles); // (Android: the refresh rate, CPU/GPU levels, foveation when changed)
-    if (VR_Android() &&
-        (vr_xr_eye_scale.value != eyeScaleMade || arrayEyesWanted() != arrayEyes)) // qfov3: resized mid-game (A/Bs)
+    if (vr_xr_eye_scale.value != eyeScaleMade || arrayEyesWanted() != arrayEyes)
     {
         quest.wantNewEyes = true;
     }
@@ -211,7 +210,7 @@ bool OpenXrBackend::beginFrame(TrackingState& tracking, FrameState& frame)
     traceFrame("xrWaitFrame");
     profile::begin("xrWaitFrame", false); // the runtime's pacing alone (vr_memstats_log)
     t0                    = Sys_DoubleTime();
-    const XrResult waited = xrWaitFrame(session, &waitInfo, &frameState);
+    const XrResult waited = onGraphicsQueue([&] { return xrWaitFrame(session, &waitInfo, &frameState); });
     frameWaitMs           = timeCall(CallWait, t0);
     lastWaitMs            = frameWaitMs;
     lastWaitEnd           = Sys_DoubleTime();
@@ -232,7 +231,7 @@ bool OpenXrBackend::beginFrame(TrackingState& tracking, FrameState& frame)
     traceFrame("xrBeginFrame", frameState.shouldRender ? "" : " (shouldRender false)");
     profile::begin("xrBeginFrame", false);
     t0                   = Sys_DoubleTime();
-    const XrResult begun = xrBeginFrame(session, &beginInfo);
+    const XrResult begun = onGraphicsQueue([&] { return xrBeginFrame(session, &beginInfo); });
     timeCall(CallBegin, t0);
     profile::end();
     if (!check(begun, "xrBeginFrame"))
@@ -404,9 +403,7 @@ const char* OpenXrBackend::systemName() const
 
 bool OpenXrBackend::arrayEyesWanted()
 {
-    // (the Quest's eyes as one swapchain of two-layer images while single-pass stereo is on, so its
-    // multiview pass draws straight into them, foveated; questopt6e)
-    return VR_Android() && vr_stereo_single.value != 0.f;
+    return qvk_device()->tiler || vr_stereo_single.value != 0.f;
 }
 
 qvk_image OpenXrBackend::acquireEyeImage(int eye)
@@ -423,6 +420,11 @@ qvk_image OpenXrBackend::acquireEyeImage(int eye)
     return acquireImage(swapchains[eye]);
 }
 
+qvk_image OpenXrBackend::eyeDensity(int eye) const
+{
+    const Swapchain& sc = swapchains[arrayEyes ? 0 : eye];
+    return sc.acquired < sc.density.size() && eyeImagesFoveated() ? sc.density[sc.acquired] : qvk_image{};
+}
 void OpenXrBackend::releaseEyeImage(int eye)
 {
     if (arrayEyes && (eye == 0 || !arrayHeld)) // (released with the right eye's: both layers drawn)
@@ -492,8 +494,7 @@ void OpenXrBackend::endFrame(bool rendered)
             projViews[eye].subImage.swapchain       = swapchains[arrayEyes ? 0 : eye].handle;
             projViews[eye].subImage.imageArrayIndex = arrayEyes ? static_cast<za::U32>(eye)
                                                                 : 0u; // (the eyes' layers of one image)
-            // (vr_eye_subimage: the eye drawn into the image's lower left part, the compositor scales it; the [?] of
-            // GL's origin for imageRect on the Quest's runtime: C4 checks it)
+            // The flipped Vulkan pass draws subimages from the top left, as OpenXR expects.
             const XrExtent2Di rect = eyeRects[eye];
             projViews[eye].subImage.imageRect.extent = rect.width > 0 && rect.height > 0
                                                            ? rect
@@ -579,7 +580,7 @@ void OpenXrBackend::endFrame(bool rendered)
     xrstall::debugStall(); // (vr_debug_frame_stall_ms: as if the runtime held the frame)
     mirrorcap::debugEndWait();
     XrResult ended = XR_SUCCESS;
-    QVR_TRACY_CALL("xrEndFrame", ended = xrEndFrame(session, &endInfo));
+    QVR_TRACY_CALL("xrEndFrame", ended = onGraphicsQueue([&] { return xrEndFrame(session, &endInfo); }));
     if (!checkFrameCall(ended, "xrEndFrame"))
     {
         lostBy(ended, "xrEndFrame");
@@ -624,47 +625,40 @@ void OpenXrBackend::retireSwapchain(Swapchain& sc)
     {
         return;
     }
-    Retired* slot = nullptr;
-    for (Retired& r : retired)
-    {
-        if (r.handle == XR_NULL_HANDLE)
-        {
-            slot = &r;
-            break;
-        }
-    }
-    if (!slot) // (all taken: the longest retired goes now)
-    {
-        slot = &retired[0];
-        for (Retired& r : retired)
-        {
-            slot = r.frames > slot->frames ? &r : slot;
-        }
-        const XrSwapchain old = slot->handle;
-        guarded("xrDestroySwapchain", [old] { return xrDestroySwapchain(old); });
-    }
-    slot->handle = sc.handle;
-    slot->frames = 0;
+    retired.pushBack(Retired{sc.handle, qvk_frame_number(), 0});
     forget(sc);
 }
 
 void OpenXrBackend::forget(Swapchain& sc)
 {
-    qvk_image_destroy(&sc.image);
+    for (auto& image : sc.images)
+    {
+        qvk_image_unwrap(&image);
+    }
+    for (auto& map : sc.density)
+    {
+        qvk_image_unwrap(&map);
+    }
     sc = Swapchain{};
 }
 
 void OpenXrBackend::destroyRetired(bool all)
 {
+    za::SizeT kept = 0;
     for (Retired& r : retired)
     {
-        if (r.handle != XR_NULL_HANDLE && (all || ++r.frames > retireFrames))
+        if (all || (++r.frames > retireFrames && r.frame <= qvk_native_completed_frame()))
         {
             const XrSwapchain handle = r.handle;
-            guarded("xrDestroySwapchain", [handle] { return xrDestroySwapchain(handle); });
-            r = Retired{};
+            onGraphicsQueue([&]
+            { return guarded("xrDestroySwapchain", [handle] { return xrDestroySwapchain(handle); }); });
+        }
+        else
+        {
+            retired[kept++] = r;
         }
     }
+    retired.resize(kept);
 }
 
 double OpenXrBackend::timeCall(Call call, double since)
@@ -796,13 +790,11 @@ void OpenXrBackend::noteWaited()
         line += va("; %s", stateName(sessionState));
         // The mirror's presents (GitHub issue #79: a present the display paced held the headset's frames).
         const MirrorPresents m = takeMirrorPresents();
-        // (The swap interval as the driver reports it: 1 though the game set 0, the driver forces vsync.)
-        line += va("; window %s, %d presents (swap %.2f/%.2f ms, interval %d), %d skipped",
+        line += va("; window %s, %d presents (swap %.2f/%.2f ms), %d skipped",
                    windowUnfocused() ? "unfocused" : "focused",
                    m.presented,
                    m.presented ? m.swapMsSum / m.presented : 0.0,
                    m.swapMsMax,
-                   SDL_GL_GetSwapInterval(),
                    m.skipped);
         if (m.capHz > 0.0)
         {
@@ -880,12 +872,54 @@ bool OpenXrBackend::createSwapchain(
     za::I64               format,
     za::U32               arraySize)
 {
-    const za::I64                    fmt = format ? format : colorFormat;
-    XrSwapchainCreateInfo            info{XR_TYPE_SWAPCHAIN_CREATE_INFO};
+    const auto            fmt        = static_cast<VkFormat>(format ? format : colorFormat);
+    const bool            eye        = &sc == &swapchains[0] || &sc == &swapchains[1];
+    const bool            depth      = (usage & XR_SWAPCHAIN_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT) != 0;
+    const bool            srgb       = fmt == VK_FORMAT_R8G8B8A8_SRGB || fmt == VK_FORMAT_B8G8R8A8_SRGB;
+    const bool            input      = eye && (graphics.input || graphics.meta);
+    const VkFormat        viewFormat = fmt == VK_FORMAT_R8G8B8A8_SRGB   ? VK_FORMAT_R8G8B8A8_UNORM
+                                       : fmt == VK_FORMAT_B8G8R8A8_SRGB ? VK_FORMAT_B8G8R8A8_UNORM
+                                                                        : fmt;
+    XrSwapchainCreateInfo info{XR_TYPE_SWAPCHAIN_CREATE_INFO};
+    const auto            chain = [&](auto& entry)
+    {
+        entry.next = const_cast<void*>(info.next);
+        info.next  = &entry;
+    };
     XrSwapchainCreateInfoFoveationFB foveationInfo{XR_TYPE_SWAPCHAIN_CREATE_INFO_FOVEATION_FB};
-    info.next        = &sc == &swapchains[0] || &sc == &swapchains[1]
-                           ? quest.swapchainNext(foveationInfo)
-                           : nullptr; // (the eyes: foveation-capable, Quest)
+    const bool                       density = eye && quest.swapchainNext(foveationInfo);
+    if (density)
+    {
+        chain(foveationInfo);
+    }
+    if (eye)
+    {
+        usage |= XR_SWAPCHAIN_USAGE_TRANSFER_SRC_BIT | XR_SWAPCHAIN_USAGE_SAMPLED_BIT;
+        if (graphics.input)
+        {
+            usage |= XR_SWAPCHAIN_USAGE_INPUT_ATTACHMENT_BIT_KHR;
+        }
+    }
+    #ifdef XR_META_vulkan_swapchain_create_info
+    XrVulkanSwapchainCreateInfoMETA more{XR_TYPE_VULKAN_SWAPCHAIN_CREATE_INFO_META};
+    if (input && !graphics.input)
+    {
+        more.additionalUsageFlags = VK_IMAGE_USAGE_INPUT_ATTACHMENT_BIT;
+        chain(more);
+    }
+    #endif
+    const VkFormat                           views[] = {fmt, viewFormat};
+    XrVulkanSwapchainFormatListCreateInfoKHR list{XR_TYPE_VULKAN_SWAPCHAIN_FORMAT_LIST_CREATE_INFO_KHR};
+    if (srgb)
+    {
+        usage |= XR_SWAPCHAIN_USAGE_MUTABLE_FORMAT_BIT;
+        if (graphics.lists)
+        {
+            list.viewFormatCount = 2;
+            list.viewFormats     = views;
+            chain(list);
+        }
+    }
     info.usageFlags  = usage;
     info.format      = fmt;
     info.sampleCount = 1;
@@ -907,7 +941,7 @@ bool OpenXrBackend::createSwapchain(
                         what,
                         width,
                         height,
-                        glFormatName(fmt),
+                        formatName(fmt),
                         runtimeFaulted ? "the runtime crashed before"
                         : !offered     ? "a format the runtime doesn't offer"
                                        : va("a size outside 1..%ux%u", maxW, maxH));
@@ -917,35 +951,38 @@ bool OpenXrBackend::createSwapchain(
          what,
          width,
          height,
-         glFormatName(fmt),
+         formatName(fmt),
          static_cast<unsigned long long>(fmt),
          static_cast<unsigned long long>(usage),
          info.sampleCount,
          info.faceCount,
          info.arraySize,
          info.mipCount);
-    if (vr_xr_test_drop_context.value != 0.f) // (the test of contextReady: no context current, once)
-    {
-        Cvar_SetValueQuick(&vr_xr_test_drop_context, 0.f);
-    #ifdef _WIN32
-        (void)qvr::plat::glMakeCurrent(nullptr, nullptr);
-    #else
-        xrgl::release();
-    #endif
-    }
-    if (!contextReady(what))
-    {
-        return false;
-    }
-    // SteamVR checks glGetError after its own GL calls in here: an error the engine left
-    // pending fails the swapchain ("SXR_GL_CHECK ... glGenTextures", GL_INVALID_VALUE).
-    drainGlErrors();
     const XrSession s       = session;
     XrSwapchain     handle  = XR_NULL_HANDLE;
-    const XrResult  created = guarded(what, [s, &info, &handle] { return xrCreateSwapchain(s, &info, &handle); });
+    const XrResult  created = onGraphicsQueue([&]
+    { return guarded(what, [s, &info, &handle] { return xrCreateSwapchain(s, &info, &handle); }); });
     if (runtimeFaulted || !check(created, what) || handle == XR_NULL_HANDLE)
     {
-        sc.handle = handle;
+        if (handle != XR_NULL_HANDLE)
+        {
+            onGraphicsQueue([&]
+            { return guarded("xrDestroySwapchain", [handle] { return xrDestroySwapchain(handle); }); });
+        }
+        if (eye && !runtimeFaulted && (density || input))
+        {
+            if (density)
+            {
+                quest.foveation = false;
+                xrruntime::warn("OpenXR: runtime refused a density map. Retrying without foveation.\n");
+            }
+            else
+            {
+                graphics.input = graphics.meta = false;
+                xrruntime::warn("OpenXR: runtime refused input attachments. Retrying without tile reads.\n");
+            }
+            return createSwapchain(sc, width, height, usage & ~XR_SWAPCHAIN_USAGE_INPUT_ATTACHMENT_BIT_KHR, what, format, arraySize);
+        }
         return false;
     }
     sc.handle = handle;
@@ -956,7 +993,7 @@ bool OpenXrBackend::createSwapchain(
     const auto failed = [this, &sc]
     {
         const XrSwapchain made = sc.handle;
-        guarded("xrDestroySwapchain", [made] { return xrDestroySwapchain(made); });
+        onGraphicsQueue([&] { return guarded("xrDestroySwapchain", [made] { return xrDestroySwapchain(made); }); });
         forget(sc);
         return false;
     };
@@ -971,56 +1008,85 @@ bool OpenXrBackend::createSwapchain(
         xrruntime::warn("OpenXR: %s: %u images\n", what, imageCount);
         return failed();
     }
-    sc.images.clear();
-    sc.images.resize(imageCount, SwapchainImageGl{swapchainImageGlType});
-    step("%s: xrEnumerateSwapchainImages (%u OpenGL images)", what, imageCount);
-    if (!contextReady(what))
+    za::Vector<XrSwapchainImageVulkanKHR> supplied(imageCount, XrSwapchainImageVulkanKHR{XR_TYPE_SWAPCHAIN_IMAGE_VULKAN_KHR});
+    za::Vector<XrSwapchainImageFoveationVulkanFB> maps;
+    if (density)
     {
-        return failed();
+        maps.resize(imageCount, XrSwapchainImageFoveationVulkanFB{XR_TYPE_SWAPCHAIN_IMAGE_FOVEATION_VULKAN_FB});
+        for (za::U32 i = 0; i < imageCount; ++i)
+        {
+            supplied[i].next = &maps[i];
+        }
     }
-    XrSwapchainImageBaseHeader* images = reinterpret_cast<XrSwapchainImageBaseHeader*>(sc.images.data());
-    za::U32                     filled = 0;
-    const XrResult enumerated          = guarded("xrEnumerateSwapchainImages", [handle, imageCount, &filled, images] {
+    step("%s: xrEnumerateSwapchainImages (%u Vulkan images)", what, imageCount);
+    auto*          images     = reinterpret_cast<XrSwapchainImageBaseHeader*>(supplied.data());
+    za::U32        filled     = 0;
+    const XrResult enumerated = guarded("xrEnumerateSwapchainImages", [handle, imageCount, &filled, images] {
         return xrEnumerateSwapchainImages(handle, imageCount, &filled, images);
     });
-    if (runtimeFaulted || !check(enumerated, "xrEnumerateSwapchainImages (the images)"))
+    if (runtimeFaulted || !check(enumerated, "xrEnumerateSwapchainImages (the images)") || filled != imageCount)
     {
         return failed();
     }
-    for (const SwapchainImageGl& image : sc.images)
+    for (const auto& image : supplied)
     {
-        if (image.image == 0)
+        if (!image.image)
         {
-            xrruntime::warn("OpenXR: %s: the runtime gave %u images, one of them texture 0\n", what, filled);
+            xrruntime::warn("OpenXR: %s: the runtime returned a null image\n", what);
             return failed();
         }
     }
-    // Named for vr_vram_report (the runtime's textures, in our context; a name that is not ours: a GL error, cleared).
-    for (const SwapchainImageGl& image : sc.images)
+    for (const auto& map : maps)
     {
-        GL_ObjectLabelFunc(GL_TEXTURE, image.image, -1, va("xr swapchain %s", what));
+        if (!map.image || !map.width || !map.height)
+        {
+            xrruntime::warn("OpenXR: %s: missing density map. Retrying without foveation.\n", what);
+            failed();
+            quest.foveation = false;
+            return createSwapchain(sc, width, height, usage, what, format, arraySize);
+        }
     }
-    drainGlErrors();
-    // (SpaceWarp's motion and depth beside the eyes' and the panel's colour: ensureSpaceWarpSwapchains)
-    const qvk_format     like = fmt == 0x881A                    ? QVK_RGBA16F
-                                : fmt == 0x88F0 || fmt == 0x81A6 ? QVK_D24_S8
-                                : fmt == 0x8CAC                  ? QVK_D32F
-                                                                 : QVK_RGBA8;
-    const qvk_image_desc desc{.name   = what,
-                              .format = like,
-                              .kind   = arraySize > 1 ? QVK_2D_ARRAY : QVK_2D,
-                              .width  = width,
-                              .height = height,
-                              .layers = static_cast<int>(arraySize),
-                              .use    = QVK_DRAWN | QVK_COPIED};
-    qvk_image_ensure(&sc.image, &desc);
+    const qvk_format like = viewFormat == VK_FORMAT_R16G16B16A16_SFLOAT  ? QVK_RGBA16F
+                            : viewFormat == VK_FORMAT_D24_UNORM_S8_UINT  ? QVK_D24_S8
+                            : viewFormat == VK_FORMAT_D32_SFLOAT_S8_UINT ? QVK_D32F_S8
+                            : viewFormat == VK_FORMAT_D32_SFLOAT         ? QVK_D32F
+                            : viewFormat == VK_FORMAT_D16_UNORM          ? QVK_D16
+                            : viewFormat == VK_FORMAT_B8G8R8A8_UNORM     ? QVK_BGRA8
+                                                                         : QVK_RGBA8;
+    const qvk_image_desc
+        desc{.name   = what,
+             .format = like,
+             .kind   = arraySize > 1 ? QVK_2D_ARRAY : QVK_2D,
+             .width  = width,
+             .height = height,
+             .layers = static_cast<int>(arraySize),
+             .use = QVK_DRAWN | (input ? QVK_TILE_READ : 0u) |
+                    ((usage & (XR_SWAPCHAIN_USAGE_TRANSFER_SRC_BIT | XR_SWAPCHAIN_USAGE_TRANSFER_DST_BIT)) ? QVK_COPIED : 0u)};
+    const VkImageLayout layout = depth ? VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL
+                                       : VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
+    for (const auto& image : supplied)
+    {
+        sc.images.pushBack(qvk_image_wrap(image.image, &desc, fmt, layout));
+    }
+    for (const auto& map : maps)
+    {
+        const qvk_image_desc rate{.name   = "OpenXR density",
+                                  .format = QVK_RG8,
+                                  .kind   = desc.kind,
+                                  .width  = static_cast<int>(map.width),
+                                  .height = static_cast<int>(map.height),
+                                  .layers = desc.layers,
+                                  .use    = QVK_RATE};
+        sc.density.pushBack(
+            qvk_image_wrap(map.image, &rate, VK_FORMAT_R8G8_UNORM, VK_IMAGE_LAYOUT_FRAGMENT_DENSITY_MAP_OPTIMAL_EXT));
+    }
     xrruntime::logLine(
         va("%s OpenXR: %s: %dx%d %s, %u images, %u sample, usage 0x%llx\n",
            wallClock(),
            what,
            width,
            height,
-           glFormatName(fmt),
+           formatName(fmt),
            imageCount,
            info.sampleCount,
            static_cast<unsigned long long>(usage)));
@@ -1037,10 +1103,10 @@ bool OpenXrBackend::ensureSpaceWarpSwapchains()
     {
         return true;
     }
-    // Meta's GLES sample's formats: RGBA16F motion, 24-bit depth (with stencil where offered: the Meta guide's)
-    constexpr za::I64 motionFormat = 0x881A; // GL_RGBA16F
+    constexpr za::I64 motionFormat = VK_FORMAT_R16G16B16A16_SFLOAT;
     za::I64           depthFormat  = 0;
-    for (const za::I64 want : {static_cast<za::I64>(0x88F0), static_cast<za::I64>(0x81A6), static_cast<za::I64>(0x8CAC)})
+    for (const VkFormat want :
+         {VK_FORMAT_D24_UNORM_S8_UINT, VK_FORMAT_D32_SFLOAT, VK_FORMAT_D32_SFLOAT_S8_UINT, VK_FORMAT_D16_UNORM})
     {
         for (za::I64 f : offeredFormats)
         {
@@ -1069,18 +1135,13 @@ bool OpenXrBackend::ensureSpaceWarpSwapchains()
         spaceWarpFailed = true;
         for (Swapchain* sc : {&spaceWarpMotion[0], &spaceWarpMotion[1], &spaceWarpDepth[0], &spaceWarpDepth[1]})
         {
-            if (sc->handle != XR_NULL_HANDLE)
-            {
-                const XrSwapchain handle = sc->handle;
-                guarded("xrDestroySwapchain", [handle] { return xrDestroySwapchain(handle); });
-            }
-            forget(*sc);
+            retireSwapchain(*sc);
         }
         Con_Warning("VR: SpaceWarp's motion and depth images could not be made (depth format %s): the game keeps the full rate\n",
-                    depthFormat ? glFormatName(depthFormat) : "none offered");
+                    depthFormat ? formatName(depthFormat) : "none offered");
         return false;
     }
-    Con_Printf("VR: SpaceWarp on: motion vectors and depth %dx%d an eye (depth %s)\n", w, h, glFormatName(depthFormat));
+    Con_Printf("VR: SpaceWarp on: motion vectors and depth %dx%d an eye (depth %s)\n", w, h, formatName(depthFormat));
     return true;
 }
 
@@ -1120,42 +1181,34 @@ void OpenXrBackend::releaseSpaceWarpImages(int eye)
     spaceWarpReleased[eye] = motion && depth;
 }
 
-const char* OpenXrBackend::glFormatName(za::I64 format)
+const char* OpenXrBackend::formatName(za::I64 format)
 {
     switch (format)
     {
-        case GL_SRGB8_ALPHA8:
-            return "GL_SRGB8_ALPHA8";
-        case GL_RGBA8:
-            return "GL_RGBA8";
-        case 0x8C41:
-            return "GL_SRGB8";
-        case 0x8051:
-            return "GL_RGB8";
-        case 0x881A:
-            return "GL_RGBA16F";
-        case 0x881B:
-            return "GL_RGB16F";
-        case 0x8059:
-            return "GL_RGB10_A2";
-        case 0x8C3A:
-            return "GL_R11F_G11F_B10F";
-        case 0x81A5:
-            return "GL_DEPTH_COMPONENT16";
-        case 0x81A6:
-            return "GL_DEPTH_COMPONENT24";
-        case 0x8CAC:
-            return "GL_DEPTH_COMPONENT32F";
-        case 0x88F0:
-            return "GL_DEPTH24_STENCIL8";
-        case 0x8CAD:
-            return "GL_DEPTH32F_STENCIL8";
+        case VK_FORMAT_R8G8B8A8_UNORM:
+            return "VK_FORMAT_R8G8B8A8_UNORM";
+        case VK_FORMAT_R8G8B8A8_SRGB:
+            return "VK_FORMAT_R8G8B8A8_SRGB";
+        case VK_FORMAT_B8G8R8A8_UNORM:
+            return "VK_FORMAT_B8G8R8A8_UNORM";
+        case VK_FORMAT_B8G8R8A8_SRGB:
+            return "VK_FORMAT_B8G8R8A8_SRGB";
+        case VK_FORMAT_R16G16B16A16_SFLOAT:
+            return "VK_FORMAT_R16G16B16A16_SFLOAT";
+        case VK_FORMAT_D16_UNORM:
+            return "VK_FORMAT_D16_UNORM";
+        case VK_FORMAT_D24_UNORM_S8_UINT:
+            return "VK_FORMAT_D24_UNORM_S8_UINT";
+        case VK_FORMAT_D32_SFLOAT:
+            return "VK_FORMAT_D32_SFLOAT";
+        case VK_FORMAT_D32_SFLOAT_S8_UINT:
+            return "VK_FORMAT_D32_SFLOAT_S8_UINT";
         default:
-            return va("0x%llx", static_cast<unsigned long long>(format));
+            return va("format %lld", static_cast<long long>(format));
     }
 }
 
-qvk_image OpenXrBackend::acquireImage(const Swapchain& sc)
+qvk_image OpenXrBackend::acquireImage(Swapchain& sc)
 {
     XrSwapchainImageAcquireInfo acquireInfo{XR_TYPE_SWAPCHAIN_IMAGE_ACQUIRE_INFO};
     za::U32                     index = 0;
@@ -1165,7 +1218,8 @@ qvk_image OpenXrBackend::acquireImage(const Swapchain& sc)
                                        : " (the right eye)");
     double   t0       = Sys_DoubleTime();
     XrResult acquired = XR_SUCCESS;
-    QVR_TRACY_CALL("xrAcquireSwapchainImage", acquired = xrAcquireSwapchainImage(sc.handle, &acquireInfo, &index));
+    QVR_TRACY_CALL("xrAcquireSwapchainImage",
+                   acquired = onGraphicsQueue([&] { return xrAcquireSwapchainImage(sc.handle, &acquireInfo, &index); }));
     timeCall(CallAcquire, t0);
     if (!check(acquired, "xrAcquireSwapchainImage"))
     {
@@ -1176,15 +1230,21 @@ qvk_image OpenXrBackend::acquireImage(const Swapchain& sc)
     waitInfo.timeout = XR_INFINITE_DURATION;
     t0               = Sys_DoubleTime();
     XrResult waited  = XR_SUCCESS;
-    QVR_TRACY_CALL("xrWaitSwapchainImage", waited = xrWaitSwapchainImage(sc.handle, &waitInfo));
+    QVR_TRACY_CALL("xrWaitSwapchainImage",
+                   waited = onGraphicsQueue([&] { return xrWaitSwapchainImage(sc.handle, &waitInfo); }));
     timeCall(CallWaitImage, t0);
     if (!check(waited, "xrWaitSwapchainImage"))
     {
-        XrSwapchainImageReleaseInfo releaseInfo{XR_TYPE_SWAPCHAIN_IMAGE_RELEASE_INFO};
-        xrReleaseSwapchainImage(sc.handle, &releaseInfo);
         return {};
     }
-    return sc.image;
+    if (index >= sc.images.size())
+    {
+        xrruntime::warn("OpenXR: acquired image %u outside the swapchain\n", index);
+        releaseImage(sc);
+        return {};
+    }
+    sc.acquired = index;
+    return sc.images[index];
 }
 
 bool OpenXrBackend::releaseImage(const Swapchain& sc)
@@ -1195,7 +1255,8 @@ bool OpenXrBackend::releaseImage(const Swapchain& sc)
                                        : " (the right eye)");
     XrSwapchainImageReleaseInfo releaseInfo{XR_TYPE_SWAPCHAIN_IMAGE_RELEASE_INFO};
     XrResult                    released = XR_SUCCESS;
-    QVR_TRACY_CALL("xrReleaseSwapchainImage", released = xrReleaseSwapchainImage(sc.handle, &releaseInfo));
+    QVR_TRACY_CALL("xrReleaseSwapchainImage",
+                   released = onGraphicsQueue([&] { return xrReleaseSwapchainImage(sc.handle, &releaseInfo); }));
     return check(released, "xrReleaseSwapchainImage");
 }
 
@@ -1296,43 +1357,45 @@ bool OpenXrBackend::createSwapchains()
     formats.resize(formatCount);
     offeredFormats = formats;
 
-    za::I64    format = formats.empty() ? GL_RGBA8 : formats[0];
     za::String offered;
     for (za::I64 f : formats)
     {
-        offered += va("%s%s", offered.empty() ? "" : " ", glFormatName(f));
+        offered += va("%s%s", offered.empty() ? "" : " ", formatName(f));
     }
     xrruntime::logLine(va("OpenXR: swapchain formats offered (the runtime's order of preference): %s\n", offered.cStr()));
-    for (za::I64 f : formats)
+    // Horizon interprets UNORM as sRGB and keeps compression. Elsewhere render
+    // gamma-encoded values to the UNORM view of a mutable sRGB swapchain.
+    const auto has = [&](VkFormat wanted)
     {
-        if (f == GL_SRGB8_ALPHA8)
+        for (const auto offeredFormat : formats)
         {
-            format = f;
-            break;
+            if (offeredFormat == wanted)
+            {
+                return true;
+            }
         }
-        if (f == GL_RGBA8)
-        {
-            format = f;
-        }
-    }
-
-    colorFormat = format;
-    // Once: what the eyes are written into. Anything but sRGB makes the compositor take the colours for
-    // linear ones, and the image looks brighter and washed out.
-    const char* formatName = glFormatName(format);
-    xrruntime::logLine(
-        va("OpenXR: swapchain format chosen: %s (the game's colours are gamma-encoded: sRGB, which the "
-           "compositor reads without a conversion of the game's own)\n",
-           formatName));
-    if (!formatLogged)
+        return false;
+    };
+    if (VR_Android() && has(VK_FORMAT_R8G8B8A8_UNORM))
+        colorFormat = VK_FORMAT_R8G8B8A8_UNORM;
+    else if (has(VK_FORMAT_R8G8B8A8_SRGB))
+        colorFormat = VK_FORMAT_R8G8B8A8_SRGB;
+    else if (has(VK_FORMAT_B8G8R8A8_SRGB))
+        colorFormat = VK_FORMAT_B8G8R8A8_SRGB;
+    else if (has(VK_FORMAT_R8G8B8A8_UNORM))
+        colorFormat = VK_FORMAT_R8G8B8A8_UNORM;
+    else if (has(VK_FORMAT_B8G8R8A8_UNORM))
+        colorFormat = VK_FORMAT_B8G8R8A8_UNORM;
+    else
     {
-        formatLogged = true;
-        Con_Printf("OpenXR: swapchain format %s (0x%llx)\n", formatName, static_cast<unsigned long long>(format));
-        if (format != GL_SRGB8_ALPHA8 && format != 0x8C41)
-        {
-            Con_Warning("OpenXR: the swapchain is not sRGB: the headset will show the game brighter and paler than it is\n");
-        }
+        xrruntime::warn("OpenXR: no supported colour format in %s\n", offered.cStr());
+        lastCheck = XR_ERROR_SWAPCHAIN_FORMAT_UNSUPPORTED;
+        return false;
     }
+    xrruntime::logLine(va("OpenXR: swapchain format chosen: %s\n", formatName(colorFormat)));
+    Con_Printf("OpenXR: swapchain format %s (0x%llx)\n",
+               formatName(colorFormat),
+               static_cast<unsigned long long>(colorFormat));
     return createEyeSwapchains();
 }
 
@@ -1386,33 +1449,28 @@ bool OpenXrBackend::createEyeSwapchains()
     };
     if (!createBoth())
     {
-        // Once more in plain GL_RGBA8 (the colours paler: not sRGB) when the runtime offers it, after a failure or a
-        // caught crash: the fresh swapchains are new objects in the runtime.
+        // Once more in plain VK_FORMAT_R8G8B8A8_UNORM (the colours paler: not sRGB) when the runtime offers it, after a
+        // failure or a caught crash: the fresh swapchains are new objects in the runtime.
         bool rgba8 = false;
         for (za::I64 f : offeredFormats)
         {
-            rgba8 = rgba8 || f == GL_RGBA8;
+            rgba8 = rgba8 || f == VK_FORMAT_R8G8B8A8_UNORM;
         }
-        if (colorFormat == GL_RGBA8 || !rgba8)
+        if (colorFormat == VK_FORMAT_R8G8B8A8_UNORM || !rgba8)
         {
             return false;
         }
-        xrruntime::warn("OpenXR: the eye swapchains failed in %s%s: once more in GL_RGBA8 (the headset's colours paler)\n",
-                        glFormatName(colorFormat),
-                        runtimeFaulted ? " (the runtime crashed, caught)" : "");
-        const bool    faulted     = runtimeFaulted;
-        const za::I64 firstFormat = colorFormat;
-        runtimeFaulted            = false;
-        colorFormat               = GL_RGBA8;
-        lastCheck                 = XR_SUCCESS;
+        xrruntime::warn("OpenXR: %s failed. Retrying VK_FORMAT_R8G8B8A8_UNORM.\n", formatName(colorFormat));
+        const bool faulted = runtimeFaulted;
+        runtimeFaulted     = false;
+        colorFormat        = VK_FORMAT_R8G8B8A8_UNORM;
+        lastCheck          = XR_SUCCESS;
         if (!createBoth())
         {
             runtimeFaulted = runtimeFaulted || faulted;
             return false;
         }
-        Con_Warning("OpenXR: the eye swapchains are GL_RGBA8 (%s failed%s): the headset shows the game paler than it is\n",
-                    glFormatName(firstFormat),
-                    faulted ? ": the runtime crashed in it, caught" : "");
+        Con_Warning("OpenXR: using VK_FORMAT_R8G8B8A8_UNORM. Headset colours may be paler.\n");
     }
     Con_Printf("OpenXR: %dx%d per eye\n", w, h);
     xrruntime::logLine(

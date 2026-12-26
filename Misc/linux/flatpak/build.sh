@@ -18,7 +18,7 @@ echo "== Engine (CMake, Release, ${CC:-cc})"
 # The game code's release flavour (QVR_NO_TESTS: the tests not built in, as every package ships it).
 cmake -S . -B build-flatpak -G Ninja -DCMAKE_BUILD_TYPE=Release -DENABLE_USERDIRS=OFF -DQVR_OPENXR=ON -DQVR_NO_TESTS=ON \
     | tee cmake-configure.log | grep -E "Quake VR|OpenXR" || true
-grep -q "OpenXR backend on" cmake-configure.log || { echo "the OpenXR backend is off (no pkg-config openxr or X11)"; exit 1; }
+grep -q "OpenXR backend on" cmake-configure.log || { echo "the OpenXR backend is off (no pkg-config openxr)"; exit 1; }
 grep -q "game code's release flavour" cmake-configure.log || { echo "the game code is not the release flavour"; exit 1; }
 cmake --build build-flatpak --parallel "$jobs"
 

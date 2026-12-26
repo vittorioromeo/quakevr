@@ -10,6 +10,8 @@ extern "C" {
 #endif
 typedef struct { VkInstance instance; VkPhysicalDevice gpu; VkDevice device; VkQueue queue, queue2; uint32_t family; PFN_vkGetInstanceProcAddr getproc; } qvk_native;
 const qvk_native *qvk_native_device (void);
+bool qvk_native_extension (bool device, const char *name); // for runtimes started after video init
+uint64_t qvk_native_completed_frame (void);                // all commands and deferred destructions through this frame are finished
 typedef struct {                                               // set before qvk_init by whoever must have a say in the device (OpenXR, NGX, Reflex): several, all heard
     VkResult (*make_instance) (void *ctx, const VkInstanceCreateInfo *ci, VkInstance *out);          // NULL: ours
     VkPhysicalDevice (*pick) (void *ctx, VkInstance instance);                                       // NULL: discrete first

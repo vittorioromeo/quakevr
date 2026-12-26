@@ -711,9 +711,6 @@ QVR_CVAR(vr_xr_debug, "0", CVAR_ARCHIVE)
 // against the specification, the findings in openxr_validation.log; 0 not loaded (from the next VR start). Never loaded
 // outside diagnostics mode.
 QVR_CVAR(vr_diagnostics_xr_validation, "1", CVAR_NONE)
-// 1: the next eye swapchain is requested with no GL context current (once; the game makes it current again first,
-// logged: the test of that check, Misc/quakevr/xr_runtime_test.sh part 7).
-QVR_CVAR(vr_xr_test_drop_context, "0", CVAR_NONE)
 // The implicit OpenXR API layers installed (overlays, toolkits, capture tools: between the game and the runtime, listed in
 // qvr_openxr.txt): 1 the loader loads them as usual; 0 each one is turned off by its manifest's disable_environment
 // variable, from the next VR start (a workaround when one breaks the runtime: VDXR crashed in 1.0.0).
@@ -837,9 +834,6 @@ QVR_CVAR(vr_xr_foveation_dynamic, "0", CVAR_ARCHIVE)
 // -30..30; the runtime's sign convention is unspecified: Quest 3 at 0.9, -15 was 3.5 ms slower on the hub, +30 1.5 ms
 // faster in the gib fight), with any level over 0; a change takes new swapchains.
 QVR_CVAR(vr_xr_foveation_offset, "0", CVAR_ARCHIVE)
-// C4q (QUEST_OPTIMISATIONS.md 6x; a probe): the eye swapchains' foveation create flags, read when they are made: 1 scaled bins
-// (XR_SWAPCHAIN_CREATE_FOVEATION_SCALED_BIN_BIT_FB), 0 none (Meta's GLES sample's: the runtime's choice).
-QVR_CVAR(vr_xr_foveation_flags, "1", CVAR_NONE)
 // C4q (6x; a probe): bits narrowing the foveated images' crash in xrEndFrame: 1 late acquire and the image's invalidate
 // allowed with them (off with vr_xr_foveation since C4p; on the Quest with plain images too since questcrash2), 2 the eye
 // image released before it is detached

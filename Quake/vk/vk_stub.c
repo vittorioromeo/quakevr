@@ -73,6 +73,8 @@ bool qvk_init (const qvk_init_desc *d)
 void qvk_shutdown (void) {}
 const qvk_caps *qvk_device (void) { return &stubcaps; }
 const qvk_native *qvk_native_device (void) { return &stubnative; }
+bool qvk_native_extension (bool device, const char *name) { (void) device; (void) name; return false; }
+uint64_t qvk_native_completed_frame (void) { return qvk_frame_number (); }
 void qvk_device_hooks_add (const qvk_device_hooks *h) { (void) h; }
 void qvk_queue_lock (void) {}
 void qvk_queue_unlock (void) {}

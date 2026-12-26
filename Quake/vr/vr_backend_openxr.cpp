@@ -1,12 +1,5 @@
-// vr_backend_openxr.cpp -- OpenXR runtime backend (OpenGL, Windows).
-//
-// Session lifecycle, stage reference space, the controllers' actions (poses, buttons, sticks,
-// haptics), one swapchain per eye and one for the 2D panel, and the wait/begin/locate/end frame
-// loop. Linux binds GLX or EGL; Android (the Quest) OpenGL ES (XR_KHR_opengl_es_enable, the loader's Android init;
-// its runtime's extensions: vr_backend_openxr_quest.cpp). The graphics binding (XR_KHR_opengl_enable, WGL, GL
-// swapchain formats and images) is
-// the renderer-bound part: a Vulkan engine binds with XR_KHR_vulkan_enable2 instead
-// (docs/vr-port/PORTING.md).
+// vr_backend_openxr.cpp -- OpenXR instance, Vulkan device selection and session lifecycle.
+// Tracking, input and composition use the same OpenXR backend on the PC and Quest.
 
 #include <stdarg.h>
 #include <stdint.h>
@@ -18,8 +11,10 @@
 #include "console.h"
 #include "SDL_video.h"
 #include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Base/Macros.hpp"
 #include "Zancle/Vocabulary/UniquePtr.hpp"
 #include "vr_backend.hpp"
+#include "vr_device.hpp"
 #include "vr_input.hpp"
 #include "vr_profile.h"
 #include "vr_xr_runtime.hpp"
@@ -27,14 +22,9 @@
 #include "tunables/vr_tunables_misc_x.hpp"
 #include "vr_xr_stall.hpp"
 #ifdef _WIN32
-    // (includes10) The Win32 binding (XrGraphicsBindingOpenGLWin32KHR) is this TU's alone: <windows.h> and
-    // XR_USE_PLATFORM_WIN32 before the backend's header (which includes openxr_platform.h without them).
     #include "q_windows.h"
-    #include <unknwn.h> // IUnknown, which openxr_platform.h needs and lean Windows headers omit
-    #define XR_USE_PLATFORM_WIN32
 #else
-    #include <pthread.h> // pthread_self (the GL-context log line)
-    #include <time.h>    // clock_gettime, localtime_r, tm (wallClock)
+    #include <time.h> // clock_gettime, localtime_r, tm (wallClock)
 #endif
 #include "vr_backend_openxr_internal.hpp"
 #include "cvars/vr_cvars_debug.hpp"
@@ -195,6 +185,11 @@ bool OpenXrBackend::start()
         {
             break;
         }
+        if (graphics.prepared && (attempt.manifest != currentAttempt.manifest || attempt.label != currentAttempt.label))
+        {
+            stop();
+            resetRuntimeState();
+        }
         xrruntime::use(plan, attempt);
         if (xrruntime::simulatedFailure(attempt))
         {
@@ -312,8 +307,8 @@ bool OpenXrBackend::startRuntime()
         }
         else if (noContext)
         {
-            reason = "OpenGL context unavailable.";
-            advice = "Check GPU drivers and VR runtime.";
+            reason = graphics.restart ? "Headset needs another Vulkan device." : "Vulkan device unavailable.";
+            advice = graphics.restart ? "Restart with the headset on." : "Check GPU drivers and VR runtime.";
         }
         else
             switch (lastCheck)
@@ -372,18 +367,16 @@ bool OpenXrBackend::startRuntime()
         xrruntime::reportFailure(currentAttempt, what, reason, advice, static_cast<int>(lastCheck), startupFault);
         return false;
     };
-    if (!(traced("instance", &OpenXrBackend::createInstance, "OpenXR initialization failed.") &&
-          traced("system", &OpenXrBackend::createSystem, "VR system setup failed.") &&
+    const bool ready  = graphics.prepared;
+    graphics.prepared = false;
+    if (!((ready || (traced("instance", &OpenXrBackend::createInstance, "OpenXR initialization failed.") &&
+                     traced("system", &OpenXrBackend::createSystem, "VR system setup failed."))) &&
           traced("session", &OpenXrBackend::createSession, "VR session setup failed.") &&
           traced("spaces", &OpenXrBackend::createSpaces, "VR tracking space setup failed.") &&
           traced("actions", &OpenXrBackend::createActions, "VR controller setup failed.") &&
           traced("swapchains", &OpenXrBackend::createSwapchains, "VR eye image setup failed.")))
         return false;
     // (The body tracker: made once the session has the focus, bodytrack::xr::frame in the frame loop.)
-
-    // The runtime paces frames (xrWaitFrame): the desktop mirror must not wait for vsync.
-    SDL_GL_SetSwapInterval(0);
-    swapIntervalChanged = true;
     return true;
 }
 
@@ -399,17 +392,18 @@ void OpenXrBackend::stop()
         endFrame(false);
     }
 
-    for (Swapchain* sc :
-         {&swapchains[0], &swapchains[1], &panel, &spaceWarpMotion[0], &spaceWarpMotion[1], &spaceWarpDepth[0], &spaceWarpDepth[1]})
+    if (session != XR_NULL_HANDLE)
     {
-        if (sc->handle != XR_NULL_HANDLE)
+        for (Swapchain* sc :
+             {&swapchains[0], &swapchains[1], &panel, &spaceWarpMotion[0], &spaceWarpMotion[1], &spaceWarpDepth[0], &spaceWarpDepth[1]})
         {
-            const XrSwapchain handle = sc->handle;
-            guarded("xrDestroySwapchain", [handle] { return xrDestroySwapchain(handle); });
-            forget(*sc);
+            retireSwapchain(*sc);
         }
+        // Unwrap queues the destruction of the image views. Wait only when actually ending a session.
+        qvk_submit(QVK_WINDOW);
+        qvk_wait_idle();
+        destroyRetired(true);
     }
-    destroyRetired(true); // (before the session they belong to)
     panelPending = panelShown = false;
     clearTrackingHistory();
     spaceWarpFailed      = false;
@@ -452,7 +446,7 @@ void OpenXrBackend::stop()
     if (session != XR_NULL_HANDLE)
     {
         const XrSession handle = session;
-        guarded("xrDestroySession", [handle] { return xrDestroySession(handle); });
+        onGraphicsQueue([&] { return guarded("xrDestroySession", [handle] { return xrDestroySession(handle); }); });
         session = XR_NULL_HANDLE;
     }
 
@@ -465,10 +459,6 @@ void OpenXrBackend::stop()
         VR_SetCrashVr(crashBase);
     }
 
-    if (sessionRunning || swapIntervalChanged)
-    {
-        SDL_GL_SetSwapInterval(Cvar_VariableValue("vid_vsync") != 0.f ? 1 : 0);
-    }
     sessionRunning = false;
 }
 
@@ -614,10 +604,8 @@ void OpenXrBackend::resetRuntimeState()
     eyeGazeOffered                                          = false;
     eyeGazeAsked                                            = false;
     eyeGazeExtension                                        = false;
-    #ifndef _WIN32
-    eglExtension = false;
-    #endif
-    quest = QuestExtensions{};
+    graphics                                                = Graphics{};
+    quest                                                   = QuestExtensions{};
     for (bool& v : vendorProfile)
     {
         v = false;
@@ -634,18 +622,18 @@ void OpenXrBackend::resetRuntimeState()
 bool OpenXrBackend::createInstance()
 {
     #ifdef __ANDROID__
-    // Android: the loader initialised first; OpenGL ES and the instance's Android info (the activity).
+    // The Android loader must be initialised before asking which graphics bindings are offered.
     if (!initAndroidLoader())
     {
         return false;
     }
-    za::Vector<const char*> extensions{XR_KHR_OPENGL_ES_ENABLE_EXTENSION_NAME, XR_KHR_ANDROID_CREATE_INSTANCE_EXTENSION_NAME};
+    za::Vector<const char*>        extensions{XR_KHR_ANDROID_CREATE_INSTANCE_EXTENSION_NAME};
     XrInstanceCreateInfoAndroidKHR androidInfo{XR_TYPE_INSTANCE_CREATE_INFO_ANDROID_KHR};
     androidInfo.applicationVM       = androidLoader.vm;
     androidInfo.applicationActivity = androidLoader.activity;
     const void* const platformNext  = &androidInfo;
     #else
-    za::Vector<const char*> extensions{XR_KHR_OPENGL_ENABLE_EXTENSION_NAME};
+    za::Vector<const char*> extensions;
     const void* const       platformNext = nullptr;
     #endif
     bodytrack::xr::reset();
@@ -680,6 +668,8 @@ bool OpenXrBackend::createInstance()
     xrruntime::logLine(va("OpenXR: %u extensions offered: ", available));
     xrruntime::logLine(offered.cStr()); // (longer than va's buffer)
     xrruntime::logLine("\n");
+    bool enable1 = false;
+    bool enable2 = false;
     for (const XrExtensionProperties& p : extensionList)
     {
         quest.want(p.extensionName, extensions); // (Android: refresh rate, performance levels, foveation)
@@ -698,13 +688,29 @@ bool OpenXrBackend::createInstance()
                     va("OpenXR: the %s controller profile enabled (vr_xr_vendor_profiles)\n", vendorExtensions[v]));
             }
         }
-    #if !defined(_WIN32) && !defined(__ANDROID__)
-        // Linux: the EGL binding, for an EGL context (SDL's Wayland driver, or X11 on EGL): Monado and WiVRn
-        // have it, SteamVR doesn't (createSession).
-        if (!ZA_STRCMP(p.extensionName, XR_MNDX_EGL_ENABLE_EXTENSION_NAME))
+        if (!ZA_STRCMP(p.extensionName, XR_KHR_VULKAN_ENABLE2_EXTENSION_NAME))
         {
-            extensions.pushBack(XR_MNDX_EGL_ENABLE_EXTENSION_NAME);
-            eglExtension = true;
+            enable2 = true;
+        }
+        if (!ZA_STRCMP(p.extensionName, XR_KHR_VULKAN_ENABLE_EXTENSION_NAME))
+        {
+            enable1 = true;
+        }
+        if (!ZA_STRCMP(p.extensionName, XR_KHR_VULKAN_SWAPCHAIN_FORMAT_LIST_EXTENSION_NAME))
+        {
+            extensions.pushBack(XR_KHR_VULKAN_SWAPCHAIN_FORMAT_LIST_EXTENSION_NAME);
+            graphics.lists = true;
+        }
+        if (!ZA_STRCMP(p.extensionName, XR_KHR_SWAPCHAIN_USAGE_INPUT_ATTACHMENT_BIT_EXTENSION_NAME))
+        {
+            extensions.pushBack(XR_KHR_SWAPCHAIN_USAGE_INPUT_ATTACHMENT_BIT_EXTENSION_NAME);
+            graphics.input = true;
+        }
+    #ifdef XR_META_vulkan_swapchain_create_info
+        if (!ZA_STRCMP(p.extensionName, XR_META_VULKAN_SWAPCHAIN_CREATE_INFO_EXTENSION_NAME))
+        {
+            extensions.pushBack(XR_META_VULKAN_SWAPCHAIN_CREATE_INFO_EXTENSION_NAME);
+            graphics.meta = true;
         }
     #endif
         // The lenses' hidden area (vr_visibility_mask).
@@ -774,6 +780,15 @@ bool OpenXrBackend::createInstance()
                               debugUtils ? "on (XR_EXT_debug_utils)" : "not offered"));
     }
 
+    // A runtime started after the device should report its required extension list.
+    graphics.enable2 = enable2 && (!qvk_native_device()->device || !enable1);
+    if (!enable1 && !enable2 && runtimeAnswered)
+    {
+        xrruntime::warn("OpenXR: this runtime offers no Vulkan graphics binding.\n");
+        lastCheck = XR_ERROR_EXTENSION_NOT_PRESENT;
+        return false;
+    }
+    extensions.pushBack(graphics.enable2 ? XR_KHR_VULKAN_ENABLE2_EXTENSION_NAME : XR_KHR_VULKAN_ENABLE_EXTENSION_NAME);
     XrInstanceCreateInfo info{XR_TYPE_INSTANCE_CREATE_INFO};
     q_strlcpy(info.applicationInfo.applicationName, "Quake VR", XR_MAX_APPLICATION_NAME_SIZE);
     info.applicationInfo.applicationVersion = 1;
@@ -913,7 +928,7 @@ bool OpenXrBackend::createSystem()
     // A SteamVR the game started itself is given longer (vr_xr_steamvr_cold; longer still once its compositor runs,
     // which it starts for a headset it found), with a panel that says so and Escape to stop.
     const float patience = steamVrStarts ? vr_xr_steamvr_cold.value : vr_xr_steamvr_wait.value;
-    if (result == XR_ERROR_FORM_FACTOR_UNAVAILABLE && steamVR && patience > 0.f)
+    if (result == XR_ERROR_FORM_FACTOR_UNAVAILABLE && steamVR && patience > 0.f && qvk_native_device()->device)
     {
         xrruntime::note("OpenXR: SteamVR has no headset yet: asking again for up to %g s (%s)\n",
                         patience,
@@ -1016,343 +1031,196 @@ bool OpenXrBackend::createSystem()
                         // clang-format on
                         : "offered, not used (vr_foveated_gaze 0)"));
 
-    // Required before creating an OpenGL (ES) session.
-    #ifdef __ANDROID__
-    PFN_xrGetOpenGLESGraphicsRequirementsKHR getRequirements = nullptr;
-    if (!check(xrGetInstanceProcAddr(instance,
-                                     "xrGetOpenGLESGraphicsRequirementsKHR",
-                                     reinterpret_cast<PFN_xrVoidFunction*>(&getRequirements)),
-               "xrGetInstanceProcAddr (graphics requirements)"))
-        return false;
-    XrGraphicsRequirementsOpenGLESKHR requirements{XR_TYPE_GRAPHICS_REQUIREMENTS_OPENGL_ES_KHR};
-    if (!getRequirements ||
-        !check(getRequirements(instance, systemId, &requirements), "xrGetOpenGLESGraphicsRequirementsKHR"))
+    return graphicsRequirements();
+}
+
+bool OpenXrBackend::graphicsRequirements()
+{
+    const auto load = [this](const char* name, auto& function)
+    {
+        return check(xrGetInstanceProcAddr(instance, name, reinterpret_cast<PFN_xrVoidFunction*>(&function)), name) &&
+               function != nullptr;
+    };
+    PFN_xrGetVulkanGraphicsRequirementsKHR requirements{};
+    XrGraphicsRequirementsVulkanKHR        versions{XR_TYPE_GRAPHICS_REQUIREMENTS_VULKAN_KHR};
+    const char* name = graphics.enable2 ? "xrGetVulkanGraphicsRequirements2KHR" : "xrGetVulkanGraphicsRequirementsKHR";
+    if (!load(name, requirements) || !check(requirements(instance, systemId, &versions), name))
     {
         return false;
     }
-    xrruntime::logLine(va("OpenXR: OpenGL ES %u.%u to %u.%u wanted (the context: %s)\n",
-                          XR_VERSION_MAJOR(requirements.minApiVersionSupported),
-                          XR_VERSION_MINOR(requirements.minApiVersionSupported),
-                          XR_VERSION_MAJOR(requirements.maxApiVersionSupported),
-                          XR_VERSION_MINOR(requirements.maxApiVersionSupported),
-                          reinterpret_cast<const char*>(glGetString(GL_VERSION))));
+    const auto low  = versions.minApiVersionSupported;
+    const auto high = versions.maxApiVersionSupported;
+    xrruntime::note("OpenXR: Vulkan %u.%u to %u.%u, XR_KHR_vulkan_enable%s\n",
+                    XR_VERSION_MAJOR(low),
+                    XR_VERSION_MINOR(low),
+                    XR_VERSION_MAJOR(high),
+                    XR_VERSION_MINOR(high),
+                    graphics.enable2 ? "2" : "");
+    if (graphics.enable2)
+    {
+        return load("xrGetVulkanGraphicsDevice2KHR", graphics.pick2) &&
+               load("xrCreateVulkanInstanceKHR", graphics.makeInstance) &&
+               load("xrCreateVulkanDeviceKHR", graphics.makeDevice);
+    }
+
+    if (!load("xrGetVulkanGraphicsDeviceKHR", graphics.pick))
+    {
+        return false;
+    }
+    for (int d = 0; d < 2; ++d)
+    {
+        const char* request = d ? "xrGetVulkanDeviceExtensionsKHR" : "xrGetVulkanInstanceExtensionsKHR";
+        PFN_xrGetVulkanInstanceExtensionsKHR query{};
+        za::U32                              size{};
+        if (!load(request, query) || !check(query(instance, systemId, 0, &size, nullptr), request) || size > 65536)
+        {
+            return false;
+        }
+        auto& names = graphics.required[d];
+        names.resize(size + 1, '\0');
+        if (size && !check(query(instance, systemId, size, &size, names.data()), request))
+        {
+            return false;
+        }
+        for (char& ch : names)
+        {
+            if (ch == ' ')
+            {
+                ch = '\0';
+            }
+        }
+    }
     return true;
-    #else
-    // Required before creating an OpenGL session.
-    PFN_xrGetOpenGLGraphicsRequirementsKHR getRequirements = nullptr;
-    if (!check(xrGetInstanceProcAddr(instance,
-                                     "xrGetOpenGLGraphicsRequirementsKHR",
-                                     reinterpret_cast<PFN_xrVoidFunction*>(&getRequirements)),
-               "xrGetInstanceProcAddr (graphics requirements)"))
-        return false;
-    XrGraphicsRequirementsOpenGLKHR requirements{XR_TYPE_GRAPHICS_REQUIREMENTS_OPENGL_KHR};
-    return getRequirements &&
-           check(getRequirements(instance, systemId, &requirements), "xrGetOpenGLGraphicsRequirementsKHR");
-    #endif
-}
-    #ifndef _WIN32
-
-bool OpenXrBackend::contextReady(const char* what)
-{
-    const char*         why = "";
-    const xrgl::Binding now = xrgl::current(&why);
-    const void* nowSurface  = now.api == xrgl::Api::Egl ? now.eglDraw : reinterpret_cast<const void*>(now.drawable);
-    const void* boundSurface = glctx.api == xrgl::Api::Egl ? glctx.eglDraw : reinterpret_cast<const void*>(glctx.drawable);
-    xrruntime::logLine(
-        va("%s OpenXR: %s: %s context %p, surface %p current on thread %lu (the session's: %s %p, %p)\n",
-           wallClock(),
-           what,
-           xrgl::apiName(now.api),
-           now.context,
-           nowSurface,
-           static_cast<unsigned long>(pthread_self()),
-           xrgl::apiName(glctx.api),
-           glctx.context,
-           boundSurface));
-    if (!glctx.context || (glctx.api == xrgl::Api::Glx && !glctx.drawable))
-    {
-        xrruntime::warn("OpenXR: %s not called: no GL context bound to the session (%s)\n",
-                        what,
-                        now.api != xrgl::Api::None ? "" : why);
-        return false;
-    }
-    if (xrgl::same(now, glctx))
-    {
-        return true;
-    }
-    if (now.api == xrgl::Api::Egl && glctx.api == xrgl::Api::Egl && now.context == glctx.context)
-    {
-        // The session's EGL context, current with another surface (mid-game: the window's, where the session was made
-        // with its own): the runtime's GL calls need the context alone. Making the session's surface current again
-        // failed on the Quest (C4p: the eye swapchains made anew for vr_xr_foveation).
-        return true;
-    }
-    const bool made = xrgl::makeCurrent(glctx);
-    xrruntime::warn(
-        "OpenXR: %s: the game's %s context wasn't current on this thread (%s %p instead of %p): made "
-        "current again: %s\n",
-        what,
-        xrgl::apiName(glctx.api),
-        xrgl::apiName(now.api),
-        now.context,
-        glctx.context,
-        made ? "done" : "FAILED: the call not made");
-    return made;
 }
 
-        #ifdef __ANDROID__
-// Android: the ES driver's extensions that matter to the eyes' images (the renderer draws each eye on its own and
-// copies it into its swapchain: multiview, one pass into a two-layer swapchain, is C5's; the QCOM foveation is what
-// XR_FB_foveation drives), for the log.
-void OpenXrBackend::logGlInterop()
+VkPhysicalDevice OpenXrBackend::graphicsDevice(VkInstance vkInstance)
 {
-    constexpr const char* names[]    = {"GL_OVR_multiview2",
-                                        "GL_OVR_multiview_multisampled_render_to_texture",
-                                        "GL_EXT_multisampled_render_to_texture",
-                                        "GL_QCOM_texture_foveated",
-                                        "GL_EXT_sRGB_write_control"};
-    const char*           extensions = reinterpret_cast<const char*>(glGetString(GL_EXTENSIONS));
-    za::String            text;
-    for (const char* name : names)
-    {
-        text += va("%s%s %s", text.empty() ? "" : ", ", name, extensions && ZA_STRSTR(extensions, name) ? "yes" : "NO");
-    }
-    GLint images[2] = {}; // (5b's open item: the world and model fragment shaders' image units)
-    glGetIntegerv(GL_MAX_FRAGMENT_IMAGE_UNIFORMS, &images[0]);
-    glGetIntegerv(GL_MAX_COMBINED_IMAGE_UNIFORMS, &images[1]);
-    xrruntime::logLine(va("OpenXR: GL ES: %s; %s; fragment/combined image uniforms %d/%d\n",
-                          reinterpret_cast<const char*>(glGetString(GL_RENDERER)),
-                          text.cStr(),
-                          images[0],
-                          images[1]));
-    // The eyes' sRGB swapchain (GL_SRGB8_ALPHA8) takes the game's colours as they are, gamma-encoded already, as the PC's
-    // OpenGL does with GL_FRAMEBUFFER_SRGB off. OpenGL ES encodes every write to an sRGB image unless
-    // EXT_sRGB_write_control turns that off: encoded twice, the headset showed the game pale and bright (C4f).
-    // -glesdebug srgbencode keeps the driver's encoding (the check).
-    if (extensions && ZA_STRSTR(extensions, "GL_EXT_sRGB_write_control") && !VR_GLESDebug(VR_GLES_DEBUG_SRGBENCODE))
-    {
-        constexpr GLenum framebufferSrgb = 0x8DB9; // GL_FRAMEBUFFER_SRGB_EXT
-        glDisable(framebufferSrgb);
-        xrruntime::logLine(
-            "OpenXR: GL ES: sRGB writes as they are (EXT_sRGB_write_control; -glesdebug srgbencode: encoded)\n");
-    }
-}
-        #else
-void OpenXrBackend::logGlInterop()
-{
-    constexpr const char* names[] =
-        {"glCreateMemoryObjectsEXT", "glImportMemoryFdEXT", "glTextureStorageMem2DEXT", "glImportSemaphoreFdEXT"};
-    za::String text;
-    for (const char* name : names)
-    {
-        text += va("%s%s %s", text.empty() ? "" : ", ", name, xrgl::proc(glctx.api, name) ? "yes" : "NO");
-    }
-    const char* extensions = reinterpret_cast<const char*>(glGetString(GL_EXTENSIONS));
-    const bool fd = extensions ? ZA_STRSTR(extensions, "GL_EXT_memory_object_fd") != nullptr : true; // (core: not listed)
-    xrruntime::logLine(va("OpenXR: GL interop: %s%s\n", text.cStr(), fd ? "" : " (GL_EXT_memory_object_fd not listed)"));
-}
-        #endif
-    #else
-
-bool OpenXrBackend::contextReady(const char* what)
-{
-    const HGLRC rc       = wglGetCurrentContext();
-    const HDC   dc       = wglGetCurrentDC();
-    const HWND  window   = glDC ? WindowFromDC(static_cast<HDC>(glDC)) : nullptr;
-    const bool  windowOk = window && IsWindow(window);
-    xrruntime::logLine(
-        va("%s OpenXR: %s: GL context %p, DC %p current on thread %lu (the session's: %p, %p; its window %p%s)\n",
-           wallClock(),
-           what,
-           static_cast<void*>(rc),
-           static_cast<void*>(dc),
-           GetCurrentThreadId(),
-           static_cast<void*>(glRC),
-           static_cast<void*>(glDC),
-           static_cast<void*>(window),
-           windowOk ? "" : ", GONE"));
-    if (!glRC || !glDC || !windowOk)
-    {
-        xrruntime::warn("OpenXR: %s not called: the GL context bound to the session (%p, DC %p) has no window any more\n",
-                        what,
-                        static_cast<void*>(glRC),
-                        static_cast<void*>(glDC));
-        return false;
-    }
-    if (rc == glRC && dc == glDC)
-    {
-        return true;
-    }
-    const BOOL made = wglMakeCurrent(static_cast<HDC>(glDC), static_cast<HGLRC>(glRC));
-    xrruntime::warn(
-        "OpenXR: %s: the game's GL context wasn't current on this thread (%p, DC %p instead of %p, %p): "
-        "made current again: %s\n",
-        what,
-        static_cast<void*>(rc),
-        static_cast<void*>(dc),
-        static_cast<void*>(glRC),
-        static_cast<void*>(glDC),
-        made ? "done" : va("FAILED (error %lu): the call not made", GetLastError()));
-    return made != FALSE;
+    VkPhysicalDevice gpu{};
+    const XrVulkanGraphicsDeviceGetInfoKHR info{XR_TYPE_VULKAN_GRAPHICS_DEVICE_GET_INFO_KHR, nullptr, systemId, vkInstance};
+    const XrResult result = graphics.enable2 ? graphics.pick2(instance, &info, &gpu)
+                                             : graphics.pick(instance, systemId, vkInstance, &gpu);
+    return check(result, "OpenXR graphics device") ? gpu : VK_NULL_HANDLE;
 }
 
-void OpenXrBackend::logGlInterop()
+bool OpenXrBackend::checkDevice()
 {
-    constexpr const char* names[] = {"glCreateMemoryObjectsEXT",
-                                     "glImportMemoryWin32HandleEXT",
-                                     "glTextureStorageMem2DEXT",
-                                     "glImportSemaphoreWin32HandleEXT",
-                                     "wglDXOpenDeviceNV",
-                                     "wglDXRegisterObjectNV"};
-    za::String            text;
-    bool                  memoryObjects = true;
-    for (za::SizeT i = 0; i < sizeof(names) / sizeof(names[0]); i++)
+    const qvk_native& vk = *qvk_native_device();
+    if (graphicsDevice(vk.instance) != vk.gpu)
     {
-        const intptr_t p   = reinterpret_cast<intptr_t>(wglGetProcAddress(names[i]));
-        const bool     has = p != 0 && p != 1 && p != 2 && p != 3 && p != -1; // (some drivers' failure values)
-        memoryObjects      = memoryObjects && (i >= 3 || has);
-        text += va("%s%s %s", text.empty() ? "" : ", ", names[i], has ? "yes" : "NO");
+        xrruntime::warn("OpenXR: the headset needs a different GPU. Restart the game with the headset on.\n");
+        graphics.restart = true;
+        return false;
     }
-    xrruntime::logLine(va("OpenXR: GL interop: %s\n", text.cStr()));
-    if (vdxr && !memoryObjects)
+    for (int d = 0; d < 2; ++d)
     {
-        xrruntime::warn("OpenXR: the GL driver lacks GL_EXT_memory_object_win32, which VDXR's OpenGL path needs\n");
+        const auto& names = graphics.required[d];
+        for (za::SizeT pos = 0; pos < names.size();)
+        {
+            const char* name = names.data() + pos;
+            if (*name && !qvk_native_extension(d != 0, name))
+            {
+                xrruntime::warn("OpenXR: Vulkan %s lacks %s. Restart the game with the headset on.\n",
+                                d ? "device" : "instance",
+                                name);
+                graphics.restart = true;
+                return false;
+            }
+            pos += ZA_STRLEN(name) + 1;
+        }
     }
+    return true;
 }
-    #endif
 
-bool OpenXrBackend::createSession()
+void OpenXrBackend::installHooks()
 {
-    #ifdef _WIN32
-    XrGraphicsBindingOpenGLWin32KHR binding{XR_TYPE_GRAPHICS_BINDING_OPENGL_WIN32_KHR};
-    binding.hDC              = wglGetCurrentDC();
-    binding.hGLRC            = wglGetCurrentContext();
-    glDC                     = binding.hDC;
-    glRC                     = binding.hGLRC;
-    void* const boundContext = static_cast<void*>(glRC);
-    logGlInterop();
-    step("xrCreateSession (OpenGL: hDC %p, hGLRC %p)", static_cast<void*>(glDC), static_cast<void*>(glRC));
-    #else
-    // Linux: SDL's context, GLX (XR_KHR_opengl_enable's Xlib binding: the context and its window's drawable) or
-    // EGL (XR_MNDX_egl_enable: the display, config and context; SDL's Wayland driver, or X11 on EGL).
-    const char* driver = SDL_GetCurrentVideoDriver();
-    driver             = driver ? driver : "none";
-    const char* why    = "";
-    glctx              = xrgl::current(&why);
-    if (glctx.api == xrgl::Api::None)
+    qvk_device_hooks hooks{};
+    hooks.ctx  = this;
+    hooks.pick = [](void* ctx, VkInstance vkInstance)
+    { return static_cast<OpenXrBackend*>(ctx)->graphicsDevice(vkInstance); };
+    if (graphics.enable2)
     {
-        xrruntime::warn("OpenXR: xrCreateSession not called: %s (SDL video driver %s)\n", why, driver);
-        return false;
-    }
-        #ifdef __ANDROID__
-    // Android: XR_KHR_opengl_es_enable's binding, SDL's EGL display, config and context (its ES 3.2 context).
-    if (why[0])
-    {
-        xrruntime::warn("OpenXR: %s\n", why);
-    }
-    XrGraphicsBindingOpenGLESAndroidKHR esBinding{XR_TYPE_GRAPHICS_BINDING_OPENGL_ES_ANDROID_KHR};
-    esBinding.display       = static_cast<EGLDisplay>(glctx.eglDisplay);
-    esBinding.config        = static_cast<EGLConfig>(glctx.eglConfig);
-    esBinding.context       = static_cast<EGLContext>(glctx.context);
-    const void* binding     = &esBinding;
-    const char* bindingName = "xrCreateSession (OpenGL ES binding, XR_KHR_opengl_es_enable)";
-    logGlInterop();
-    step(
-        "xrCreateSession (OpenGL ES, binding XrGraphicsBindingOpenGLESAndroidKHR: %s; display %p, config %p, context %p, "
-        "surface %p)",
-        xrgl::eglDescription(glctx),
-        glctx.eglDisplay,
-        glctx.eglConfig,
-        glctx.context,
-        glctx.eglDraw);
-        #else
-    if (glctx.api == xrgl::Api::Egl && !eglExtension)
-    {
-        xrruntime::warn(
-            "OpenXR: xrCreateSession not called: SDL's GL context is EGL (SDL video driver %s) and %s "
-            "doesn't offer XR_MNDX_egl_enable (the EGL binding; it has the GLX one only): run with "
-            "SDL_VIDEODRIVER=x11 SDL_VIDEO_X11_FORCE_EGL=0 (X11 or XWayland: GLX), or with a runtime that "
-            "has it (Monado, WiVRn)\n",
-            driver,
-            runtime[0] ? runtime : "the runtime");
-        glctx = xrgl::Binding{};
-        return false;
-    }
-    if (why[0])
-    {
-        xrruntime::warn("OpenXR: %s\n", why);
-    }
-    XrGraphicsBindingOpenGLXlibKHR glxBinding{XR_TYPE_GRAPHICS_BINDING_OPENGL_XLIB_KHR};
-    XrGraphicsBindingEGLMNDX       eglBinding{XR_TYPE_GRAPHICS_BINDING_EGL_MNDX};
-    const void*                    binding     = nullptr;
-    const char*                    bindingName = "";
-    if (glctx.api == xrgl::Api::Glx)
-    {
-        glxBinding.xDisplay    = static_cast<Display*>(glctx.display);
-        glxBinding.visualid    = glctx.visualId;
-        glxBinding.glxFBConfig = static_cast<GLXFBConfig>(glctx.fbConfig);
-        glxBinding.glxDrawable = glctx.drawable;
-        glxBinding.glxContext  = static_cast<GLXContext>(glctx.context);
-        binding                = &glxBinding;
-        bindingName            = "xrCreateSession (GLX binding, XR_KHR_opengl_enable)";
-        logGlInterop();
-        step(
-            "xrCreateSession (OpenGL, GLX binding XrGraphicsBindingOpenGLXlibKHR: SDL video driver %s; display %p, "
-            "drawable 0x%lx, GLX context %p, FBConfig %p, visual 0x%x)",
-            driver,
-            glctx.display,
-            glctx.drawable,
-            glctx.context,
-            glctx.fbConfig,
-            glctx.visualId);
+        hooks.make_instance = [](void* ctx, const VkInstanceCreateInfo* info, VkInstance* out)
+        {
+            auto& xr = *static_cast<OpenXrBackend*>(ctx);
+            const XrVulkanInstanceCreateInfoKHR
+                ci{XR_TYPE_VULKAN_INSTANCE_CREATE_INFO_KHR, nullptr, xr.systemId, 0, qvk_native_device()->getproc, info, nullptr};
+            VkResult result = VK_ERROR_INITIALIZATION_FAILED;
+            return xr.check(xr.graphics.makeInstance(xr.instance, &ci, out, &result), "xrCreateVulkanInstanceKHR")
+                       ? result
+                       : VK_ERROR_INITIALIZATION_FAILED;
+        };
+        hooks.make_device = [](void* ctx, VkPhysicalDevice gpu, const VkDeviceCreateInfo* info, VkDevice* out)
+        {
+            auto& xr = *static_cast<OpenXrBackend*>(ctx);
+            const XrVulkanDeviceCreateInfoKHR
+                ci{XR_TYPE_VULKAN_DEVICE_CREATE_INFO_KHR, nullptr, xr.systemId, 0, qvk_native_device()->getproc, gpu, info, nullptr};
+            VkResult result = VK_ERROR_INITIALIZATION_FAILED;
+            return xr.check(xr.graphics.makeDevice(xr.instance, &ci, out, &result), "xrCreateVulkanDeviceKHR")
+                       ? result
+                       : VK_ERROR_INITIALIZATION_FAILED;
+        };
     }
     else
     {
-        eglBinding.getProcAddress = reinterpret_cast<PFN_xrEglGetProcAddressMNDX>(xrgl::eglGetProcAddressFn());
-        eglBinding.display        = glctx.eglDisplay;
-        eglBinding.config         = glctx.eglConfig;
-        eglBinding.context        = glctx.context;
-        binding                   = &eglBinding;
-        bindingName               = "xrCreateSession (EGL binding, XR_MNDX_egl_enable)";
-        logGlInterop();
-        step(
-            "xrCreateSession (OpenGL, EGL binding XrGraphicsBindingEGLMNDX: SDL video driver %s, %s; display %p, "
-            "config %p, context %p, surface %p)",
-            driver,
-            xrgl::eglDescription(glctx),
-            glctx.eglDisplay,
-            glctx.eglConfig,
-            glctx.context,
-            glctx.eglDraw);
+        hooks.extensions = [](void* ctx, bool device, const char** out, int max)
+        {
+            const auto& names = static_cast<OpenXrBackend*>(ctx)->graphics.required[device];
+            int         count{};
+            for (za::SizeT pos = 0; pos < names.size() && count < max;)
+            {
+                const char* name = names.data() + pos;
+                if (*name)
+                {
+                    out[count++] = name;
+                }
+                pos += ZA_STRLEN(name) + 1;
+            }
+            return count;
+        };
     }
-        #endif
-    void* const boundContext = glctx.context;
-    #endif
-    // (SDL's idea of the current context: the same one, or the engine's context is not what is current here.)
-    if (static_cast<void*>(SDL_GL_GetCurrentContext()) != boundContext)
-    {
-        xrruntime::warn("OpenXR: the current GL context %p is not SDL's (%p)\n",
-                        boundContext,
-                        static_cast<void*>(SDL_GL_GetCurrentContext()));
-    }
-    if (!contextReady("xrCreateSession"))
+    qvk_device_hooks_add(&hooks);
+}
+
+// No window yet. Leave a cold SteamVR's waiting panel and the normal runtime/layer
+// fallback to start(), which can also bring up a headset connected later.
+bool OpenXrBackend::prepare()
+{
+    xrruntime::beginLog();
+    xrruntime::loaderDebug();
+    const auto plan = xrruntime::plan();
+    if (plan.attempts.empty())
     {
         return false;
     }
+    currentAttempt = plan.attempts[0];
+    if (xrruntime::simulatedFailure(currentAttempt) ||
+        (xrruntime::isSteamVR(currentAttempt) && !xrruntime::steamVrProcesses().server))
+    {
+        return false;
+    }
+    xrruntime::use(plan, currentAttempt);
+    graphics.prepared = createInstance() && createSystem();
+    return graphics.prepared;
+}
 
+bool OpenXrBackend::createSession()
+{
+    if (!checkDevice())
+    {
+        return false;
+    }
+    const auto& vk = *qvk_native_device();
+    const XrGraphicsBindingVulkanKHR
+        binding{XR_TYPE_GRAPHICS_BINDING_VULKAN_KHR, nullptr, vk.instance, vk.gpu, vk.device, vk.family, 0};
+    step("xrCreateSession (Vulkan queue family %u, queue 0)", vk.family);
+    const char* const   bindingName = "xrCreateSession";
     XrSessionCreateInfo info{XR_TYPE_SESSION_CREATE_INFO};
-    #ifdef _WIN32
-    info.next                     = &binding;
-    const char* const bindingName = "xrCreateSession";
-    #else
-    info.next = binding;
-    #endif
+    info.next                = &binding;
     info.systemId            = systemId;
     const XrInstance inst    = instance;
     XrSession        made    = XR_NULL_HANDLE;
-    const XrResult   created = guarded("xrCreateSession", [inst, &info, &made] {
-        return xrCreateSession(inst, &info, &made);
-    });
+    const XrResult   created = onGraphicsQueue([&]
+    { return guarded("xrCreateSession", [inst, &info, &made] { return xrCreateSession(inst, &info, &made); }); });
     session                  = made;
     if (runtimeFaulted || !check(created, bindingName))
     {
@@ -1414,7 +1282,7 @@ void OpenXrBackend::beginSession()
 {
     XrSessionBeginInfo beginInfo{XR_TYPE_SESSION_BEGIN_INFO};
     beginInfo.primaryViewConfigurationType = XR_VIEW_CONFIGURATION_TYPE_PRIMARY_STEREO;
-    sessionRunning                         = check(xrBeginSession(session, &beginInfo), "xrBeginSession");
+    sessionRunning = check(onGraphicsQueue([&] { return xrBeginSession(session, &beginInfo); }), "xrBeginSession");
     if (sessionRunning)
     {
         panelFailedWidth = panelFailedHeight = 0; // (a panel swapchain that failed: tried again, the runtime may be back)
@@ -1542,7 +1410,7 @@ bool OpenXrBackend::pollEvents()
                     // LOSS_PENDING (the headset or runtime gone).
                     if (sessionRunning)
                     {
-                        check(xrEndSession(session), "xrEndSession");
+                        check(onGraphicsQueue([&] { return xrEndSession(session); }), "xrEndSession");
                     }
                     sessionRunning = false;
                     xrruntime::logLine(
@@ -1583,8 +1451,36 @@ bool OpenXrBackend::pollEvents()
 namespace qvr
 {
 
+namespace
+{
+struct Prepared
+{
+    za::UniquePtr<oxr::OpenXrBackend> backend;
+};
+mem::Device<Prepared> prepared;
+} // namespace
+
+void prepareOpenXr()
+{
+    auto backend = za::makeUnique<oxr::OpenXrBackend>();
+    if (backend->prepare())
+    {
+        backend->installHooks();
+        prepared.backend = ZA_MOVE(backend);
+    }
+}
+
+void discardPreparedOpenXr()
+{
+    prepared.backend.reset();
+}
+
 za::UniquePtr<Backend> makeOpenXrBackend()
 {
+    if (prepared.backend)
+    {
+        return ZA_MOVE(prepared.backend);
+    }
     return za::makeUnique<oxr::OpenXrBackend>();
 }
 
@@ -1595,6 +1491,12 @@ za::UniquePtr<Backend> makeOpenXrBackend()
 namespace qvr
 {
 
+void prepareOpenXr()
+{
+}
+void discardPreparedOpenXr()
+{
+}
 za::UniquePtr<Backend> makeOpenXrBackend()
 {
     return nullptr;

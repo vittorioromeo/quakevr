@@ -18,10 +18,9 @@ sdk-extensions:
 command: quakevr
 
 finish-args:
-  # Display: Wayland and X11 both. X11 always (not fallback-x11): SteamVR has only the GLX binding, so with SteamVR the
-  # game asks SDL for X11 (XWayland on a Wayland desktop; LINUX.md, "Run"). ipc: X11 shared memory.
+  # The OpenXR Vulkan binding is independent of the window system.
   - --socket=wayland
-  - --socket=x11
+  - --socket=fallback-x11
   - --share=ipc
   # GPU (dri) and the headset's USB/HID devices (and controllers): --device=all includes dri.
   - --device=all

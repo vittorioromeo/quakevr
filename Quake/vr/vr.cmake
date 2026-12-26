@@ -73,24 +73,19 @@ add_custom_target(qvr_buildinfo ALL
 	VERBATIM)
 add_dependencies(ironwail qvr_buildinfo)
 target_include_directories(ironwail PRIVATE "${QVR_GEN_DIR}")
-# OpenXR: the vendored Windows loader; on Linux the system's loader and headers (pkg-config openxr: Arch's openxr,
-# Debian's libopenxr-dev and libopenxr-loader1) and Xlib and the GL headers, which the GLX binding's file names
-# (docs/vr-port/LINUX.md; no GL library: Quake/gl_null.c).
-# Without them (or QVR_OPENXR OFF) the Linux build has the mock backend alone.
-option(QVR_OPENXR "Linux: the OpenXR backend (needs the OpenXR loader, pkg-config openxr, and X11/GLX)" ON)
+# The Vulkan binding has no native window dependency.
+option(QVR_OPENXR "Linux: the OpenXR backend (needs pkg-config openxr)" ON)
 if (UNIX AND NOT APPLE AND QVR_OPENXR AND NOT QVR_DEDICATED)
 	find_package(PkgConfig)
 	if (PKG_CONFIG_FOUND)
 		pkg_check_modules(QVR_OPENXR_PC IMPORTED_TARGET openxr)
 	endif()
-	find_package(X11)
-	if (QVR_OPENXR_PC_FOUND AND X11_FOUND)
-		target_link_libraries(ironwail PRIVATE PkgConfig::QVR_OPENXR_PC ${X11_LIBRARIES})
-		target_include_directories(ironwail PRIVATE ${X11_INCLUDE_DIR})
+	if (QVR_OPENXR_PC_FOUND)
+		target_link_libraries(ironwail PRIVATE PkgConfig::QVR_OPENXR_PC)
 		target_compile_definitions(ironwail PRIVATE QVR_HAVE_OPENXR)
-		message(STATUS "Quake VR: OpenXR backend on (loader ${QVR_OPENXR_PC_VERSION}, GLX binding)")
+		message(STATUS "Quake VR: OpenXR backend on (loader ${QVR_OPENXR_PC_VERSION}, Vulkan binding)")
 	else()
-		message(STATUS "Quake VR: OpenXR backend off (no pkg-config openxr or X11): the mock backend alone")
+		message(STATUS "Quake VR: OpenXR backend off (no pkg-config openxr): the mock backend alone")
 	endif()
 elseif (WIN32 AND CMAKE_SIZEOF_VOID_P EQUAL 8 AND NOT QVR_DEDICATED)
 	set(QVR_OPENXR_DIR "${CMAKE_CURRENT_LIST_DIR}/../../Windows/OpenXR")

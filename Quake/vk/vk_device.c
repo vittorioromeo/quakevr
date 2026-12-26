@@ -74,6 +74,20 @@ static const extension_t extensions[] = {
 	{VK_KHR_FRAGMENT_SHADING_RATE_EXTENSION_NAME, 0, MAY, ON_PC},
 	{VK_EXT_CALIBRATED_TIMESTAMPS_EXTENSION_NAME, 0, MAY, ON_PC},
 	{VK_KHR_SWAPCHAIN_EXTENSION_NAME, 0, NEED, ON_ALL, true},
+	{VK_KHR_EXTERNAL_MEMORY_EXTENSION_NAME, 0, MAY, ON_PC},
+	{VK_KHR_EXTERNAL_SEMAPHORE_EXTENSION_NAME, 0, MAY, ON_PC},
+	{VK_KHR_EXTERNAL_FENCE_EXTENSION_NAME, 0, MAY, ON_PC},
+	{VK_KHR_DEDICATED_ALLOCATION_EXTENSION_NAME, 0, MAY, ON_PC},
+	{VK_KHR_GET_MEMORY_REQUIREMENTS_2_EXTENSION_NAME, 0, MAY, ON_PC},
+#ifdef _WIN32
+	{"VK_KHR_external_memory_win32", 0, MAY, ON_PC},
+	{"VK_KHR_external_semaphore_win32", 0, MAY, ON_PC},
+	{"VK_KHR_external_fence_win32", 0, MAY, ON_PC},
+#else
+	{VK_KHR_EXTERNAL_MEMORY_FD_EXTENSION_NAME, 0, MAY, ON_PC},
+	{VK_KHR_EXTERNAL_SEMAPHORE_FD_EXTENSION_NAME, 0, MAY, ON_PC},
+	{VK_KHR_EXTERNAL_FENCE_FD_EXTENSION_NAME, 0, MAY, ON_PC},
+#endif
 	{VK_EXT_HDR_METADATA_EXTENSION_NAME, 0, MAY, ON_PC, true},
 };
 
@@ -221,6 +235,8 @@ static struct {
 } aparts[16];
 static int numaparts;
 
+static qvk_log_message diagnostic;
+
 static VkBool32 VKAPI_PTR OnMessage (VkDebugUtilsMessageSeverityFlagBitsEXT severity, VkDebugUtilsMessageTypeFlagsEXT types,
 									 const VkDebugUtilsMessengerCallbackDataEXT *data, void *user)
 {
@@ -231,6 +247,8 @@ static VkBool32 VKAPI_PTR OnMessage (VkDebugUtilsMessageSeverityFlagBitsEXT seve
 	if (!strcmp (id, "Loader Message")) // about other programs' layers
 		return VK_FALSE;
 	SDL_LockMutex (messagelock);
+	if (diagnostic)
+		diagnostic (types, (unsigned) data->messageIdNumber, severity, id, text);
 	if (expects && (strstr (id, expecting) || strstr (text, expecting)))
 	{
 		expected++;
@@ -617,7 +635,30 @@ static void AddHooked (const char **names, uint32_t *count, uint32_t max, bool d
 
 static const char layername[] = "VK_LAYER_KHRONOS_validation";
 
-#ifndef __ANDROID__ // (there: LayerByHand)
+// Hook-provided names can belong to a runtime that later shuts down. Keep our own copies.
+static char enablednames[2][64][VK_MAX_EXTENSION_NAME_SIZE];
+static uint32_t enabledcount[2];
+
+static void RememberExtensions (bool device, const char **names, uint32_t count)
+{
+	uint32_t i;
+	enabledcount[device] = count;
+	for (i = 0; i < count; ++i)
+	{
+		q_strlcpy (enablednames[device][i], names[i], VK_MAX_EXTENSION_NAME_SIZE);
+		names[i] = enablednames[device][i];
+	}
+}
+
+bool qvk_native_extension (bool device, const char *name)
+{
+	uint32_t i;
+	for (i = 0; i < enabledcount[device]; ++i)
+		if (!strcmp (name, enablednames[device][i]))
+			return true;
+	return device && vk_has (name);
+}
+
 static const char *const layers[1] = {layername};
 
 static bool HasLayer (const char *name)
@@ -633,7 +674,6 @@ static bool HasLayer (const char *name)
 	free (list);
 	return found;
 }
-#endif
 
 // (static: the layer reads its settings after vkCreateInstance too)
 static const VkBool32		   on = VK_TRUE, off = VK_FALSE;
@@ -683,11 +723,6 @@ static const char *MakeInstance (const qvk_init_desc *d)
 	vk_named = (d->validate || VK_DEVELOPER) && Offers (&offered, VK_EXT_DEBUG_UTILS_EXTENSION_NAME);
 	if (d->validate)
 	{
-#ifdef __ANDROID__
-		layer = LayerByHand ();
-		if (layer && !vk_named)
-			byhand.ownmessages = vk_named = true;
-#else
 		layer = HasLayer (layername);
 		if (layer)
 		{
@@ -695,21 +730,41 @@ static const char *MakeInstance (const qvk_init_desc *d)
 			ci.ppEnabledLayerNames = layers;
 			vk_named = true;
 		}
+#ifdef __ANDROID__
+		// adb shell tests have no APK. Never interpose the layer by hand on a runtime:
+		// it would not see OpenXR create the images the game draws into.
+		else if (!numhooks)
+		{
+			layer = LayerByHand ();
+			if (layer && !vk_named)
+				byhand.ownmessages = vk_named = true;
+		}
 #endif
 		if (!layer)
 			Con_SafePrintf ("vk: -vkdebug, but %s isn't there (VK_ADD_LAYER_PATH names its folder)\n", layername);
 	}
 	if (vk_named)
 		AddName (names, &count, countof (names), VK_EXT_DEBUG_UTILS_EXTENSION_NAME);
+	if (!vk_on11)
+	{
+		static const char *sharing[] = {VK_KHR_GET_PHYSICAL_DEVICE_PROPERTIES_2_EXTENSION_NAME, VK_KHR_EXTERNAL_MEMORY_CAPABILITIES_EXTENSION_NAME,
+			VK_KHR_EXTERNAL_SEMAPHORE_CAPABILITIES_EXTENSION_NAME, VK_KHR_EXTERNAL_FENCE_CAPABILITIES_EXTENSION_NAME};
+		for (unsigned i = 0; i < countof (sharing); ++i)
+			if (Offers (&offered, sharing[i]))
+				AddName (names, &count, countof (names), sharing[i]);
+	}
 	AddHooked (names, &count, countof (names), false, &offered);
 	free (offered.list);
 	vk_validating = layer;
+	diagnostic = d->diagnostic;
+	if (diagnostic)
+		diagnostic (0, 0, 0, "Vulkan", layer ? "Validation enabled" : "Validation layer unavailable");
 	ci.enabledExtensionCount = count;
 	ci.ppEnabledExtensionNames = names;
 	if (layer)
 		ci.pNext = &layersettingsinfo;
 #ifdef __ANDROID__
-	if (layer)
+	if (layer && !ci.enabledLayerCount)
 	{
 		byhand.link.instance = AskBelow;
 		byhand.instance.sType = VK_STRUCTURE_TYPE_LOADER_INSTANCE_CREATE_INFO;
@@ -720,6 +775,8 @@ static const char *MakeInstance (const qvk_init_desc *d)
 		vkCreateInstance = (PFN_vkCreateInstance) byhand.ask (NULL, "vkCreateInstance");
 	}
 #endif
+	vk.getproc = vkGetInstanceProcAddr;
+	RememberExtensions (false, names, count);
 	for (h = 0; h < numhooks && !made; h++)
 		if (hooks[h].make_instance)
 		{
@@ -731,7 +788,7 @@ static const char *MakeInstance (const qvk_init_desc *d)
 	if (r < 0)
 		return FailText ("No Vulkan instance", r);
 #ifdef __ANDROID__
-	if (layer)
+	if (layer && !ci.enabledLayerCount)
 		byhand.device = (PFN_vkGetDeviceProcAddr) byhand.loader (vk.instance, "vkGetDeviceProcAddr");
 #endif
 	LoadFunctions (false);
@@ -992,10 +1049,11 @@ static const char *MakeDevice (void)
 
 	Chain (&want);
 	ci.pNext = &want.core;
+	RememberExtensions (true, ask, numask);
 	ci.enabledExtensionCount = numask;
 	ci.ppEnabledExtensionNames = ask;
 #ifdef __ANDROID__
-	if (vk_validating)
+	if (vk_validating && byhand.device)
 	{
 		byhand.dlink.instance = byhand.loader;
 		byhand.dlink.device = byhand.device;
@@ -1102,6 +1160,7 @@ static void Close (void)
 		free (messages[i].text);
 	memset (messages, 0, sizeof (messages));
 	nummessages = numaparts = 0;
+	diagnostic = NULL;
 	vk_validating = vk_named = false;
 	SDL_DestroyMutex (queuelock);
 	SDL_DestroyMutex (messagelock);
@@ -1137,6 +1196,7 @@ bool qvk_init (const qvk_init_desc *d)
 		why = PickDevice (bysdl);
 	if (!why)
 		why = MakeDevice ();
+	numhooks = 0; // the device owns no reference to the runtime or vendor that helped create it
 	if (why)
 	{
 		char text[1400];

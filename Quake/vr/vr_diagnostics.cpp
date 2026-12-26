@@ -5,7 +5,7 @@
 //   - <game folder>/diagnostics/<date>_<time>/, printed at the start and at the end (opened in Explorer at a quit);
 //   - console.log, openxr_debug.log, system.txt: copies of the run's own (every run keeps them: vr_runlogs.cpp, in
 //     <game folder>/logs/<date>_<time>; in diagnostics mode the messenger's verbose messages too);
-//   - gl_debug.log: a debug GL context (SDL_GL_CONTEXT_DEBUG_FLAG) and synchronous GL debug output, every message with
+//   - vulkan_debug.log: Vulkan validation output, every message with
 //     its source, type, id and severity; each id's first 10, then every 100th, with counts (a summary at the end);
 //   - openxr_validation.log: Khronos' core validation layer (shipped in quakevr/xr_layers/, enabled only here: every
 //     OpenXR call the game makes checked against the specification; useValidationLayer, vr_backend_openxr.cpp);
@@ -17,7 +17,7 @@
 //     logs written during the run (SteamVR: <Steam>/logs/vrserver.txt, vrcompositor.txt, vrmonitor.txt,
 //     vrclient_ironwail.txt; Virtual Desktop: %ProgramData%/Virtual Desktop/OpenXR.log (VDXR's) and StreamerLog.txt).
 //     Meta's are not looked for.
-// Off (the default), none of it runs: one branch in the GL debug callback, which is only installed with -gldebug.
+// Off (the default), none of it runs: one branch in the Vulkan validation callback when -vkdebug is set.
 
 #include "vr_process.hpp"
 #include "vr_platform.h"
@@ -57,7 +57,7 @@ constexpr unsigned firstShown = 10; // each id's first messages logged, then eve
 
 struct IdCount
 {
-    unsigned key   = 0; // the GL id (0: free)
+    unsigned key   = 0; // the Vulkan id (0: free)
     unsigned count = 0;
     char     what[96]{}; // for the summary
 };
@@ -68,10 +68,10 @@ struct DiagnosticsState
     bool     ended = false;
     char     why[64]{};
     char     dir[1024]{};
-    FILE*    gl       = nullptr;
+    FILE*    vk       = nullptr;
     FILE*    debugOut = nullptr; // debug_output.log
-    unsigned glTotal  = 0;
-    IdCount  glIds[idSlots]{};
+    unsigned vkTotal  = 0;
+    IdCount  vkIds[idSlots]{};
     time_t   began = 0;
 #ifdef _WIN32
     SRWLOCK lock = SRWLOCK_INIT; // debug_output.log is written from any thread
@@ -120,7 +120,7 @@ void writeSummaryLine(const char* text)
     }
 }
 
-// The slot of a key (GL id), and whether this occurrence is logged.
+// The slot of a key (Vulkan id), and whether this occurrence is logged.
 bool countId(IdCount* ids, unsigned key, const char* what, unsigned& count)
 {
     key = key ? key : 1u;
@@ -281,7 +281,7 @@ void diagnosticsStatus_f()
         return;
     }
     Con_Printf("Diagnostics mode on (%s): %s\n", diag.why, diag.dir);
-    Con_Printf("  GL debug messages: %u; OpenXR debug messages: %u\n", diag.glTotal, runlogs::xrMessages());
+    Con_Printf("  Vulkan validation messages: %u; OpenXR debug messages: %u\n", diag.vkTotal, runlogs::xrMessages());
 }
 
 } // namespace
@@ -324,17 +324,17 @@ extern "C" void VR_DiagnosticsBegin(void)
         fprintf(f, "Command line: %s\n", GetCommandLineA());
 #endif
         fprintf(f,
-                "Files: gl_debug.log, openxr_validation.log (once VR starts), debug_output.log, crash/ (if it "
+                "Files: vulkan_debug.log, openxr_validation.log (once VR starts), debug_output.log, crash/ (if it "
                 "crashed), and the logs copied at the end (listed below: the run's console.log, openxr_debug.log and "
                 "system.txt, from %s)\n",
                 runlogs::dir());
         fclose(f);
     }
-    diag.gl = openLog("gl_debug.log");
-    if (diag.gl)
+    diag.vk = openLog("vulkan_debug.log");
+    if (diag.vk)
     {
-        fprintf(diag.gl,
-                "# GL debug output (a debug context, synchronous): time, source, type, id, severity, message; "
+        fprintf(diag.vk,
+                "# Vulkan validation: time, type, id, severity, message; "
                 "each id's first %u, then every 100th\n",
                 firstShown);
     }
@@ -362,22 +362,27 @@ extern "C" int VR_DiagnosticsOn(void)
     return diag.on ? 1 : 0;
 }
 
-extern "C" void VR_DiagnosticsGL(unsigned source, unsigned type, unsigned id, unsigned severity, const char* message)
+extern "C" void VR_DiagnosticsVulkan(unsigned type, unsigned id, unsigned severity, const char* name, const char* message)
 {
-    if (!diag.gl)
+    if (!diag.vk)
     {
         return;
     }
-    diag.glTotal++;
-    char what[96];
-    q_snprintf(what, sizeof(what), "GL id %u (source 0x%x, type 0x%x, severity 0x%x)", id, source, type, severity);
-    unsigned count = 0;
-    if (countId(diag.glIds, id ^ (type << 20), what, count))
+    if (!type)
     {
-        fprintf(diag.gl,
-                "%9.3f source 0x%x type 0x%x id %u severity 0x%x (%u so far): %s\n",
+        fprintf(diag.vk, "%s: %s\n", name, message);
+        return;
+    }
+    diag.vkTotal++;
+    char what[96];
+    q_snprintf(what, sizeof(what), "%s (type 0x%x, severity 0x%x)", name, type, severity);
+    unsigned count = 0;
+    if (countId(diag.vkIds, id ^ (type << 20), what, count))
+    {
+        fprintf(diag.vk,
+                "%9.3f %s type 0x%x id %u severity 0x%x (%u so far): %s\n",
                 Sys_DoubleTime(),
-                source,
+                name,
                 type,
                 id,
                 severity,
@@ -396,7 +401,7 @@ extern "C" void VR_DiagnosticsEnd(int crashed)
         return;
     }
     diag.ended = true;
-    writeIdSummary(diag.gl, diag.glIds, diag.glTotal, "GL debug");
+    writeIdSummary(diag.vk, diag.vkIds, diag.vkTotal, "Vulkan validation");
     writeSummaryLine(va("Ended: %s, %.0f s after the start\n",
                         crashed ? "a crash (crash/ has the report)" : "a quit or an error",
                         difftime(time(nullptr), diag.began)));

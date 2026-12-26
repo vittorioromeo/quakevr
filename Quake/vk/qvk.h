@@ -172,7 +172,12 @@ uint64_t  qvk_pass_times (void (*line) (void *ctx, const char *name, qvk_stream 
 void      qvk_label_begin (qvk_cmd *c, const char *name);
 void      qvk_label_end (qvk_cmd *c);
 // ---- 11 device, window, settings
-typedef struct { void *window /* SDL_Window *, NULL: tests */; bool vr, validate, mobile /* -vkmobile: this PC as the weakest Quest: a Vulkan 1.1 device, its limits, its path */; } qvk_init_desc;
+typedef void (*qvk_log_message) (unsigned type, unsigned id, unsigned severity, const char *name, const char *text);
+typedef struct {
+    void *window;                                              // SDL_Window *, NULL for tests
+    bool vr, validate, mobile;                                 // -vkmobile: this PC as a Vulkan 1.1 device with Quest limits
+    qvk_log_message diagnostic;                                // optional diagnostic log, validation callbacks are serialised
+} qvk_init_desc;
 bool qvk_init (const qvk_init_desc *d);                                                      // false: said why, in a message box
 void qvk_shutdown (void);
 typedef struct { bool tiler /* -vkmobile too */, subsampled, dynamic_blend, viewport_index /* no Quest, nor -vkmobile */, foveation, multiview, hdr, second_queue; int max_samples, max_image; uint64_t memory; char name[64], driver[64]; } qvk_caps;

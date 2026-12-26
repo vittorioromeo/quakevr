@@ -26,7 +26,7 @@ case "$(uname -s)" in
     *)
         WOUT="$OUT"
         # shellcheck disable=SC2046
-        "${CXX:-c++}" -std=c++17 -O2 -Wall -shared -fPIC -fvisibility=hidden $(pkg-config --cflags openxr 2>/dev/null) \
+        "${CXX:-c++}" -std=c++17 -O2 -Wall -shared -fPIC -fvisibility=hidden -I"$TREE/Quake/vr/external" $(pkg-config --cflags openxr 2>/dev/null) \
             -o "$OUT/fakexr.so" "$TREE/Misc/quakevr/fakexr/fakexr.cpp" -ldl > "$OUT/build.log" 2>&1 || { tail -20 "$OUT/build.log"; echo "FAKEXR BUILD FAILED"; exit 1; }
         grep -E "warning|error" "$OUT/build.log" | head -10
         ext=so

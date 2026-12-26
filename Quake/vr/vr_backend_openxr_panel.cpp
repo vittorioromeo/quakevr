@@ -24,6 +24,7 @@ qvk_image OpenXrBackend::acquirePanelImage(int width, int height)
 
 void OpenXrBackend::releasePanelImage()
 {
+    qvk_submit(QVK_EYES);
     panelPending = releaseImage(panel);
 }
 

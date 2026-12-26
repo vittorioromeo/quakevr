@@ -891,8 +891,7 @@ struct XrRuntimeState
     za::String status;             // statusLine()
     bool       logging    = false; // since the backend's first start: lines go to the log too
     bool       logStarted = false;
-    za::String videoNote;         // what beforeVideoInit did (Linux), in each start's log
-    bool       layersOff = false; // use's: the API layers off for one start, which failed with them on
+    bool       layersOff  = false; // use's: the API layers off for one start, which failed with them on
     // The last start that failed, for the player (failureLine)
     za::String failure[3];
 };
@@ -1906,10 +1905,6 @@ void beginLog()
         args += com_argv[i];
     }
     logText(va("command line: %s\n", args.cStr()));
-    if (!xrRuntimeState.videoNote.empty())
-    {
-        logText(xrRuntimeState.videoNote.cStr());
-    }
     const char* env = getenv("XR_RUNTIME_JSON");
     logText(va("XR_RUNTIME_JSON now (the game's last attempt's, or the starting one): %s\n",
                env && env[0] ? env : "not set"));
@@ -2007,55 +2002,6 @@ SteamVrProcesses steamVrProcesses()
 bool isSteamVR(const Attempt& attempt)
 {
     return !attempt.manifest.empty() && kindOf(attempt.manifest.cStr()) == XrRuntimeKind::SteamVR;
-}
-
-void beforeVideoInit()
-{
-#ifndef _WIN32
-    loaderDebug();
-    auto set = [](const char* name)
-    {
-        const char* v = getenv(name);
-        return v && v[0];
-    };
-    const char* why = nullptr;
-    if (set("SDL_VIDEODRIVER") || set("SDL_VIDEO_DRIVER") || set("SDL_VIDEO_X11_FORCE_EGL") || set("SDL_VIDEO_FORCE_EGL"))
-    {
-        why = "the player's SDL variables kept";
-    }
-    else if (!set("DISPLAY"))
-    {
-        why = "no X server (DISPLAY not set): SDL's choice kept";
-    }
-    if (!why)
-    {
-        const Environment env   = environment();
-        const Plan        p     = makePlan(env, installedRuntimes(env));
-        bool              steam = false;
-        for (const Attempt& a : p.attempts)
-        {
-            const bool loaderSteam = a.manifest.empty() && !env.active.empty() &&
-                                     kindOf(env.active.cStr()) == XrRuntimeKind::SteamVR;
-            steam                  = steam || isSteamVR(a) || loaderSteam;
-        }
-        if (steam)
-        {
-            setenv("SDL_VIDEODRIVER", "x11", 1);
-            setenv("SDL_VIDEO_DRIVER", "x11", 1);
-            setenv("SDL_VIDEO_X11_FORCE_EGL", "0", 1);
-            setenv("SDL_VIDEO_FORCE_EGL", "0", 1);
-            why =
-                "SDL asked for X11 with GLX (SDL_VIDEODRIVER=x11, SDL_VIDEO_X11_FORCE_EGL=0): the start may try SteamVR, "
-                "whose OpenXR binds GLX contexts only";
-        }
-        else
-        {
-            why = "SDL's choice kept (no SteamVR in the plan: an EGL context binds with XR_MNDX_egl_enable)";
-        }
-    }
-    xrRuntimeState.videoNote = va("OpenXR: before video init: %s\n", why);
-    Con_Printf("%s", xrRuntimeState.videoNote.cStr());
-#endif
 }
 
 void registerCommands()

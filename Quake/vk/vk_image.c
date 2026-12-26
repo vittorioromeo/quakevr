@@ -1060,7 +1060,9 @@ qvk_image qvk_image_wrap (VkImage image, const qvk_image_desc *d, VkFormat creat
 	img->s.format = create;
 	img->viewformat = vk_format (d->format);
 	img->s.home = img->now = outside;
-	img->s.readers = VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT;
+	img->s.readers = outside == VK_IMAGE_LAYOUT_FRAGMENT_DENSITY_MAP_OPTIMAL_EXT ? VK_PIPELINE_STAGE_2_FRAGMENT_DENSITY_PROCESS_BIT_EXT :
+                      outside == VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL ? VK_PIPELINE_STAGE_2_EARLY_FRAGMENT_TESTS_BIT | VK_PIPELINE_STAGE_2_LATE_FRAGMENT_TESTS_BIT :
+                      VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT;
 	vk_name (VK_OBJECT_TYPE_IMAGE, (uint64_t) image, img->s.name);
 	return out;
 }
