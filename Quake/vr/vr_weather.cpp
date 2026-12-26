@@ -753,11 +753,11 @@ void soundFrame()
 
 float wetGate()
 {
-#ifdef __ANDROID__
-    return 0.f; // (the Quest world shader has no wet look)
-#else
+    // The Quest shader excludes the wet-ground reflection loop. Match it
+    // when recording mobile frames on the PC for replay on the headset.
+    if (qvk_device()->tiler)
+        return 0.f;
     return mapWanted() && (state.now.wet > 0.f || state.now.puddles > 0.f) && rainmap::ready() ? 1.f : 0.f;
-#endif
 }
 
 extern "C" bool VR_Weather_Gather(r_view_t* v)
