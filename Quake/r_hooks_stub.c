@@ -35,7 +35,6 @@ void VR_ShadowMaps_Frame (const r_view_t *views, int count) { (void) views, (voi
 void VR_EnvCubes_Frame (const r_view_t *views, int count) { (void) views, (void) count; }
 // ---- E8
 bool VR_Water_Gather (r_view_t *v) { (void) v; return false; }
-void VR_WaterDistances_Between (r_view_t *v) { (void) v; }
 void VR_WaterOpaqueCopy_Between (r_view_t *v) { (void) v; }
 // ---- E9
 bool VR_Weather_Gather (r_view_t *v) { (void) v; return false; }

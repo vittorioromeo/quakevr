@@ -46,9 +46,9 @@ namespace
 // scan line sweeping down and a shimmer of lines.
 constexpr qvk_state lookState{.program = QVK_FLAT_LOOK, .vertex = QVK_V_NONE, .cull = QVK_CULL_NONE};
 
-gfx::RenderTarget copy;                // seat-shared: the view, copied: what the pass reads
-long long         passCount   = 0;     // seat-shared: the look pass's counter
-bool              windowFloat = false; // seat-shared: the window's targets were last made float (windowSceneFormat)
+qvk_image copy{};              // seat-shared: the view, copied: what the pass reads
+long long passCount   = 0;     // seat-shared: the look pass's counter
+bool      windowFloat = false; // seat-shared: the window's targets were last made float (windowSceneFormat)
 
 // vr_flat_tonemap changed: the window's targets made again in the format it asks for (as vid_fsaa's change does).
 void onToneChanged(cvar_t* /*var*/)
@@ -80,17 +80,19 @@ void info_f()
                floatScene() ? 1 : 0);
 }
 
-// The view's copy at its size, in the window's scene's own format.
-[[nodiscard]] bool ensureCopy(int w, int h)
+// The view's copy at its size, in the window's scene's own format, and an array of one layer as a view's own images are
+// (the look and the glow read either).
+void ensureCopy(int w, int h)
 {
-    const qvk_format format = floatScene() ? QVK_RGBA16F
-                                           : QVK_RGB10A2; // (the float scene's top kept for the curve and the glow)
-    if (!copy.ensure(w, h, gfx::RenderTargetFormat{.format = format}, "vr flat look copy"))
-    {
-        Con_Warning("VR flat look: no image of %dx%d\n", w, h);
-        return false;
-    }
-    return true;
+    const qvk_image_desc d{.name = "vr flat look copy",
+                           .format = floatScene() ? QVK_RGBA16F // (the float scene's top kept for the curve and the glow)
+                                                  : QVK_RGB10A2,
+                           .kind   = QVK_2D_ARRAY,
+                           .width  = w,
+                           .height = h,
+                           .layers = 1,
+                           .use    = QVK_DRAWN | QVK_COPIED};
+    qvk_image_ensure(&copy, &d);
 }
 
 // Whether this view gets the pass: the window's, never an eye's or a teleporter's offscreen camera.
@@ -119,12 +121,9 @@ void apply(qvk_tex view, int x, int y, int w, int h)
     const qvk_image target = R_WindowTarget();
     if (!view)
     {
-        if (!ensureCopy(w, h))
-        {
-            return;
-        }
-        qvk_copy(qvk_stream_cmd(QVK_VIEWS), copy.image, 0, 0, 0, 0, target, 0, 0, qvk_rect{x, y, w, h});
-        view = copy.tex;
+        ensureCopy(w, h);
+        qvk_copy(qvk_stream_cmd(QVK_VIEWS), copy, 0, 0, 0, 0, target, 0, 0, qvk_rect{x, y, w, h});
+        view = qvk_sample(copy, QVK_LINEAR);
     }
     const qvk_image glow = bloom::makeFlat(view, w, h, za::clamp(vr_flat_bloom.value, 0.f, 2.f));
 
@@ -219,10 +218,11 @@ extern "C" qvk_image VR_FlatLookSource(qvk_tex* texture)
 {
     *texture            = 0;
     const vrect_t& view = r_refdef.vrect;
-    if (!flatlook::drawn() || VR_GateTransitionDraws() || !flatlook::ensureCopy(view.width, view.height))
+    if (!flatlook::drawn() || VR_GateTransitionDraws())
     {
         return {};
     }
-    *texture = flatlook::copy.tex;
-    return flatlook::copy.image;
+    flatlook::ensureCopy(view.width, view.height);
+    *texture = qvk_sample(flatlook::copy, QVK_LINEAR);
+    return flatlook::copy;
 }

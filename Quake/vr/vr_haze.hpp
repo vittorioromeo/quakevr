@@ -18,9 +18,12 @@
 namespace qvr::haze
 {
 
-// Whether a view's distances are made (r_view_t::distances: vr_water.cpp's VR_WaterDistances_Between draws them). Not
-// yet: until then the hot air and the trails take the scene for endlessly far, as they do with no distances.
-inline constexpr bool sceneDistancesMade = false;
+// Whether a pass that bends what is behind it has the scene's distances to stop at (r_view_t::wants_distances): not
+// through a teleporter, whose depth is oblique. Without them the scene is taken for endlessly far.
+[[nodiscard]] inline bool hasDistances(const r_view_t& v)
+{
+    return v.kind != R_VIEW_PORTAL;
+}
 
 // VR stopped (stereo::releaseTargets): the copies of the scene freed (made again at their next use).
 void releaseTargets();

@@ -542,7 +542,7 @@ void draw(qvk_cmd* c, const r_view_t& view)
     QVR_GPU_PROFILE("bt trails");
     const qvk_block_bullet_trails
         b{.Eye      = {view.origin[0][0], view.origin[0][1], view.origin[0][2], static_cast<float>(clockNow)},
-          .Params   = {t.strength, haze::sceneDistancesMade && view.distances.id ? 1.f : 0.f, 0.f, 0.f},
+          .Params   = {t.strength, haze::hasDistances(view) && view.distances.id ? 1.f : 0.f, 0.f, 0.f},
           .Viewport = {static_cast<float>(view.area.x),
                        static_cast<float>(view.area.y),
                        static_cast<float>(view.area.w),
@@ -818,7 +818,7 @@ extern "C" bool VR_BulletTrails_Gather(r_view_t* v)
     {
         return false;
     }
-    v->wants_distances |= haze::sceneDistancesMade; // (what is in front of a trail isn't bent into it)
+    v->wants_distances |= haze::hasDistances(*v); // (what is in front of a trail isn't bent into it)
     return true;
 }
 
