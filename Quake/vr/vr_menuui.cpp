@@ -2382,9 +2382,9 @@ mem::Scratch<MenuUiScratch> scratch{"menu laser"};
 // view; nothing until vr_stereo.cpp has made it from an image).
 void drawPreview(const hands::State& s)
 {
-    float          aspect  = 0.f;
-    const unsigned texture = previewPlaced() && !stereo::isSpectator() ? stereo::spectatorPreview(aspect) : 0;
-    glm::vec3      corner, xAxis, yAxis;
+    float         aspect  = 0.f;
+    const qvk_tex texture = previewPlaced() && !stereo::isSpectator() ? stereo::spectatorPreview(aspect) : 0;
+    glm::vec3     corner, xAxis, yAxis;
     if (!texture || !panel::menuQuad(s, 0, corner, xAxis, yAxis))
     {
         return;

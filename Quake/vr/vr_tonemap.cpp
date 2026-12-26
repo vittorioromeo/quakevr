@@ -1,4 +1,4 @@
-// vr_tonemap.cpp -- the eyes' tone curve, colour grade and last dither (see vr_tonemap.h), and vr_eyeshot.
+// vr_tonemap.cpp -- the eyes' tone curve, colour grade and last dither (see vr_tonemap.h).
 
 #include "vr_tonemap.hpp"
 #include "q_types.h"
@@ -24,7 +24,7 @@
 #include "vr_engine_render.hpp"
 #include "vr_flatlook.hpp"
 #include "vr_flatplay.hpp"
-#include "vr_files.hpp"
+
 #include "vr_gfx.hpp"
 #include "vr_glutil.hpp"
 #include "vr_input.hpp"
@@ -36,11 +36,10 @@
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Clamp.hpp"
-#include "Zancle/String/String.hpp"
+
 #include "Zancle/Math/MinMax.hpp"
 #include "vr_api_render.h"
 
-#include <stdio.h>
 
 #include "SDL_video.h"
 
@@ -126,21 +125,6 @@ enum GradeIndex
     glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
     glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_EDGE);
     return g.tex;
-}
-
-// vr_eyeshot: a number for this session's shots.
-int eyeshotCount = 0;
-
-void writePfm(const za::String& path, const za::Vector<float>& rgb, int width, int height)
-{
-    FILE* f = fopen(path.cStr(), "wb");
-    if (!f)
-    {
-        return;
-    }
-    fprintf(f, "PF\n%d %d\n-1.0\n", width, height); // bottom row first, as GL reads
-    fwrite(rgb.data(), sizeof(float), rgb.size(), f);
-    fclose(f);
 }
 
 } // namespace
@@ -261,68 +245,6 @@ void drawInTile(unsigned fbo, int x, int y, int width, int height)
         GL_Uniform4fFunc(8, 0.f, 0.f, 0.f, 0.f); // (the scene's shaders dithered: VR_SceneDither)
     }
     glDrawArrays(GL_TRIANGLES, 0, 3);
-}
-
-void eyeshot(int eye, unsigned imageFbo, unsigned sceneFbo, int width, int height, int x, int y)
-{
-    if (vr_eyeshot.value <= 0.f)
-    {
-        return;
-    }
-    const za::String dir = za::String{com_gamedir} + "/eyeshots";
-    files::createDirectories(dir.cStr());
-    const char*      side = eye == 0 ? "L" : "R";
-    const za::String base = va("eyeshots/%s_%03d_%s", cl.mapname[0] ? cl.mapname : "none", eyeshotCount, side);
-
-    // (read as RGBA, the alpha dropped: OpenGL ES reads no GL_RGB, which left the Quest's eye images black)
-    const za::SizeT  texels = static_cast<za::SizeT>(width) * height;
-    za::Vector<byte> rgba(texels * 4);
-    za::Vector<byte> pixels(texels * 3);
-    GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, imageFbo);
-    glPixelStorei(GL_PACK_ALIGNMENT, 1);
-    while (glGetError() != GL_NO_ERROR)
-    {
-    }
-    glReadPixels(x, y, width, height, GL_RGBA, GL_UNSIGNED_BYTE, rgba.data());
-    if (const GLenum err = glGetError(); err != GL_NO_ERROR) // (the image unread: say why, not a black file alone)
-    {
-        Con_Printf("eyeshot: the image's read failed (OpenGL error 0x%X, framebuffer %u status 0x%X)\n",
-                   err,
-                   imageFbo,
-                   GL_CheckFramebufferStatusFunc(GL_READ_FRAMEBUFFER));
-    }
-    for (za::SizeT i = 0; i < texels * 3; i++)
-    {
-        pixels[i] = rgba[i / 3 * 4 + i % 3];
-    }
-    Image_WritePNG((base + ".png").cStr(), pixels.data(), width, height, 24, false);
-
-    if (vr_eyeshot.value >= 2.f && vr_eyeshot.value < 3.f)
-    {
-        za::Vector<float> scene4(texels * 4);
-        za::Vector<float> scene(texels * 3);
-        GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, sceneFbo);
-        glReadPixels(0, 0, width, height, GL_RGBA, GL_FLOAT, scene4.data());
-        for (za::SizeT i = 0; i < texels * 3; i++)
-        {
-            scene[i] = scene4[i / 3 * 4 + i % 3];
-        }
-        writePfm(za::String{com_gamedir} + "/" + base + ".pfm", scene, width, height);
-    }
-    GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, 0);
-    Con_Printf("Wrote %s.png (the eye at %.2f %.2f %.2f, angles %.2f %.2f %.2f)\n",
-               base.cStr(),
-               r_refdef.vieworg[0],
-               r_refdef.vieworg[1],
-               r_refdef.vieworg[2],
-               r_refdef.viewangles[0],
-               r_refdef.viewangles[1],
-               r_refdef.viewangles[2]);
-    if (eye == 1)
-    {
-        ++eyeshotCount;
-        Cvar_SetQuick(&vr_eyeshot, "0");
-    }
 }
 
 namespace
@@ -887,11 +809,6 @@ void probeBuffer(const char* what, unsigned buffer, za::SizeT offset, za::SizeT 
                first[7]);
 }
 
-int nextEyeshot()
-{
-    return eyeshotCount;
-}
-
 } // namespace qvr::tonemap
 
 using namespace qvr;
@@ -980,8 +897,8 @@ extern "C" void VR_PostProcessTone(void)
             GL_Uniform4fFunc(9, slow.strength, slow.desaturate, slow.vignette, 0.f);
             GL_Uniform3fFunc(10, slow.tint.x, slow.tint.y, slow.tint.z);
             // The visor's panels keep their colours (vr_flat_visor_no_bt_tint): its layer's alpha leaves them alone.
-            glm::vec4      rect{0.f};
-            const unsigned mask = slow.strength > 0.f ? visor::tintMask(rect) : 0u;
+            glm::vec4     rect{0.f};
+            const qvk_tex mask = slow.strength > 0.f ? visor::tintMask(rect) : 0u;
             if (mask)
             {
                 GL_BindNative(GL_TEXTURE7, GL_TEXTURE_2D, mask);

@@ -14,33 +14,36 @@
 // highlights up to the screen's peak (vr_flat_hdr_peak, else Windows'). Off (or Windows HDR off, another card, the VR
 // headset): nothing of this runs and the present is today's.
 
+#include "vk/qvk.h"
+
 namespace qvr::flathdr
 {
 
 // This frame's choice (made at GL_BeginRendering: VR_FlatHdrFrame): HDR output on.
 [[nodiscard]] bool on();
-// The window's float target's framebuffer while on (GL_PostProcess's output and the tools' windows'), else 0. The
-// post-process's call marks the frame as written there (postTarget).
-[[nodiscard]] unsigned windowTarget();
-[[nodiscard]] unsigned postTarget();
+// The window's float target while on (GL_PostProcess's output and the tools' windows'), else 0. The post-process's call
+// marks the frame as written there (postTarget).
+[[nodiscard]] qvk_image windowTarget();
+[[nodiscard]] qvk_image postTarget();
 // The present goes through the D3D12 bridge for HDR (on, and not vr_flat_hdr_force 2's GL-only chain).
 [[nodiscard]] bool wantsBridge();
-// The bridge's present (its image's framebuffer `fbo`, w x h, rows top-down): the frame's float target mapped to scRGB;
-// a frame drawn elsewhere (the loading panel's: GL's back buffer) taken from the back buffer first.
-void drawForPresent(unsigned fbo, int w, int h);
-// The frame's float target as it is now mapped to scRGB into `fbo` (w x h; `flip`: rows top-down): DLSS frame
-// generation's images (vr_dlssfg.cpp: the HUD-less copy, the finished frame) while HDR output is on; `gain` scales the
-// scRGB values (frame generation's inputs: down to brightest() at 1).
-void drawTarget(unsigned fbo, int w, int h, bool flip, float gain = 1.f);
+// The three below draw into the pass `c` (OpenGL: null, into the framebuffer bound for drawing).
+// The bridge's present (its image, w x h, rows top-down): the frame's float target mapped to scRGB; a frame drawn
+// elsewhere (the loading panel's: GL's back buffer) taken from the back buffer first.
+void drawForPresent(qvk_cmd* c, int w, int h);
+// The frame's float target as it is now mapped to scRGB (w x h, its own rows): DLSS frame generation's images
+// (vr_dlssfg.cpp: the HUD-less copy, the finished frame) while HDR output is on; `gain` scales the scRGB values (frame
+// generation's inputs: down to brightest() at 1).
+void drawTarget(qvk_cmd* c, int w, int h, float gain = 1.f);
 // The present's brightest scRGB value (the peak over 80 nits; paper white's when the peak is under it).
 [[nodiscard]] float brightest();
-// The float target's SDR picture (resolve()'s: GL's rows) into `fbo`: GL's back buffer at the frame's end; frame
-// generation's HUD-less copy under vr_flat_hdr_force 2 (HDR output on, the present SDR).
-void drawSdr(unsigned fbo);
+// The float target's SDR picture (resolve()'s: GL's rows): GL's back buffer at the frame's end; frame generation's
+// HUD-less copy under vr_flat_hdr_force 2 (HDR output on, the present SDR).
+void drawSdr(qvk_cmd* c);
 // The mapping (the present's shader's, on the CPU): one pixel of the float target (Quake's gamma-encoded colour) to scRGB.
 void scRgb(const float in[3], float out[3]);
-// The float target's framebuffer and size, for the bridge's check (vr_d3dbridge_check): 0 when there is none.
-[[nodiscard]] unsigned sourceFbo(int& w, int& h);
+// The float target (its size: qvk_image_info), for the bridge's check (vr_d3dbridge_check): 0 when there is none.
+[[nodiscard]] qvk_image source();
 // Paper white and the shoulder's peak in use (nits).
 [[nodiscard]] float paperWhite();
 [[nodiscard]] float peak();

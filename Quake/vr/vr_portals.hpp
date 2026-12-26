@@ -55,6 +55,7 @@
 #include <glm/vec3.hpp>
 #include <glm/mat3x3.hpp>
 #include "Zancle/Container/Vector.hpp"
+#include "r_passes.h"
 
 struct edict_s;
 
@@ -141,7 +142,7 @@ void carryCamera(int depth);
 // Brackets the drawing of the view of `depth` (1..) through the gate selected for it; `texture` is the array its
 // scene's colour (composite) went to, read by the teleport faces of the camera seeing it.
 void beginView(int depth);
-void endView(unsigned texture, int depth);
+void endView(qvk_tex texture, int depth);
 // Whether another view may be drawn for a camera of `depth`: views within views, at most vr_portals_recursion_max for
 // an eye's camera, drawn depth first (the gate it looks at most first: its views within views before the next gate's);
 // the eye's own views always.
@@ -161,7 +162,7 @@ void endView(unsigned texture, int depth);
 // something was drawn there). For measuring the view itself rather than which gate is looked through.
 void               requestShot();
 [[nodiscard]] bool shotWanted();
-void               takeShot(unsigned sceneFbo, int width, int height);
+void               takeShot(const r_view_t& v);
 
 // vr_portals_info: the gates built for this map and where the local player's body is against them (Debug > Teleporters).
 void registerCommands();

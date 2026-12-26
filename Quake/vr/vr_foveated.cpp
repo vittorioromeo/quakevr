@@ -417,11 +417,7 @@ void beginScene(int eye, int width, int height)
     active = true;
     // What is bound: R_SetupGL's target, as R_RenderScene has just bound it (VR_DrawHiddenArea, after R_Clear). Not
     // read back: a glGet waits for the driver's thread, 0.2-0.4 ms of the CPU an eye (the profiler's "foveation").
-    GLuint       color = 0, depth = 0;
-    int          samples = 1;
-    int          viewport[4]{};
-    const GLuint bound = VR_SceneTarget(&color, &depth, &samples, viewport);
-    setEnabled(bound != 0 && (bound == sceneFbos[0] || bound == sceneFbos[1]));
+    setEnabled(gfx::sceneFramebuffer() != 0); // (sceneFbos' first)
 }
 
 void beginSceneLayered(unsigned fbo, int width, int height)

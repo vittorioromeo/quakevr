@@ -2146,9 +2146,10 @@ namespace
 // the driver's thread): the stencil is left as the others expect it (they set what they use; R_Clear its mask).
 [[nodiscard]] bool drawReverseOrder(const ParticleBatch& batch, GLuint program, unsigned stateMask)
 {
-    unsigned     color = 0, depth = 0;
-    int          samples  = 0, viewport[4];
-    const GLuint sceneFbo = VR_SceneTarget(&color, &depth, &samples, viewport);
+    qvk_tex color = 0, depth = 0;
+    int     samples = 0, viewport[4];
+    VR_SceneTarget(&color, &depth, &samples, viewport);
+    const GLuint sceneFbo = sceneFramebuffer();
     const int    width = vid.width, height = vid.height; // the scene's targets' size (GL_CreateFBOAttachment)
     if (sceneFbo == 0 || samples > 1 || depth == 0 || width <= 0 || height <= 0 || underFailed)
     {
@@ -2403,8 +2404,8 @@ void drawParticlesWith(
     }
     if (trimmed)
     {
-        unsigned trimColor = 0, trimDepth = 0;
-        int      trimSamples = 0, trimViewport[4];
+        qvk_tex trimColor = 0, trimDepth = 0;
+        int     trimSamples = 0, trimViewport[4];
         VR_SceneTarget(&trimColor, &trimDepth, &trimSamples, trimViewport);
         const int width  = half ? (trimViewport[0] + trimViewport[2] + 1) / 2 - trimViewport[0] / 2 : trimViewport[2];
         const int height = half ? (trimViewport[1] + trimViewport[3] + 1) / 2 - trimViewport[1] / 2 : trimViewport[3];
@@ -2465,9 +2466,10 @@ void drawParticlesWith(
 // changed, when the scene's depth cannot be read so (multisampled, or not a texture).
 [[nodiscard]] bool halfDepthComposite(GLuint& sceneFbo)
 {
-    unsigned color = 0, depth = 0;
-    int      samples = 0, viewport[4];
-    sceneFbo         = VR_SceneTarget(&color, &depth, &samples, viewport);
+    qvk_tex color = 0, depth = 0;
+    int     samples = 0, viewport[4];
+    VR_SceneTarget(&color, &depth, &samples, viewport);
+    sceneFbo = sceneFramebuffer();
     if (sceneFbo == 0 || samples > 1 || color == 0 || depth == 0 || halfDepthCompositeFailed)
     {
         return false;
@@ -3334,7 +3336,7 @@ extern "C" int VR_DebugGLState(void)
     return static_cast<int>(qvr::vr_debug_glstate.value);
 }
 
-extern "C" unsigned VR_OpaqueSceneTexture(void)
+extern "C" qvk_tex VR_OpaqueSceneTexture(void)
 {
     if (R_GetEffectiveAlphaMode() != ALPHAMODE_OIT)
     {
@@ -3360,11 +3362,12 @@ extern "C" void VR_BindOpaqueScene(void)
     const GLuint tex = VR_OpaqueSceneTexture();
     if (tex && framebufs.scene.samples > 1 && r_framedata.water[2] > 0.f && opaqueSceneResolve.frame != r_framecount)
     {
-        GLuint color, depth;
-        int    samples, viewport[4];
+        qvk_tex color, depth;
+        int     samples, viewport[4];
+        VR_SceneTarget(&color, &depth, &samples, viewport);
         VR_ProfileBeginGPU("refraction resolve");
         GL_BeginGroup("MSAA resolve (refraction)");
-        GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, VR_SceneTarget(&color, &depth, &samples, viewport));
+        GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, qvr::gfx::sceneFramebuffer());
         GL_BindFramebufferFunc(GL_DRAW_FRAMEBUFFER, framebufs.resolved_scene.fbo);
         GL_BlitFramebufferFunc(0, 0, viewport[2], viewport[3], 0, 0, viewport[2], viewport[3], GL_COLOR_BUFFER_BIT, GL_NEAREST);
         R_RestoreTranslucentTarget();
@@ -3375,10 +3378,15 @@ extern "C" void VR_BindOpaqueScene(void)
     GL_BindNative(GL_TEXTURE6, GL_TEXTURE_2D, tex);
 }
 
-// The framebuffer the scene is drawn into (R_SetupGL's), its colour and depth/stencil textures (multisampled with
-// samples > 1) and its viewport: vr_water.cpp's scene distances (the shoreline foam: any alpha mode, with
-// multisampling too), vr_haze.cpp's copy of the scene and vr_foveated.cpp. 0 and no textures: the window's own.
-extern "C" unsigned VR_SceneTarget(unsigned* color, unsigned* depth, int* samples, int viewport[4])
+GLuint qvr::gfx::sceneFramebuffer()
+{
+    return GL_NeedsSceneEffects() ? framebufs.scene.fbo : GL_NeedsPostprocess() ? framebufs.composite.fbo : 0u;
+}
+
+// What the scene is drawn into (R_SetupGL's): its colour and depth/stencil textures (multisampled with samples > 1) and
+// its viewport: vr_water.cpp's scene distances (the shoreline foam: any alpha mode, with multisampling too) and
+// vr_haze.cpp's copy of the scene. No textures: the window's own.
+extern "C" void VR_SceneTarget(qvk_tex* color, qvk_tex* depth, int* samples, int viewport[4])
 {
     if (GL_NeedsSceneEffects())
     {
@@ -3387,7 +3395,7 @@ extern "C" unsigned VR_SceneTarget(unsigned* color, unsigned* depth, int* sample
         *samples    = framebufs.scene.samples;
         viewport[0] = viewport[1] = 0;
         R_SceneDrawnSize(&viewport[2], &viewport[3]);
-        return framebufs.scene.fbo;
+        return;
     }
     *samples    = 1;
     viewport[0] = glx + r_refdef.vrect.x;
@@ -3397,20 +3405,19 @@ extern "C" unsigned VR_SceneTarget(unsigned* color, unsigned* depth, int* sample
     if (!GL_NeedsPostprocess())
     {
         *color = *depth = 0;
-        return 0;
+        return;
     }
     // An eye drawn straight into its swapchain image (stereo::directEye): no colour texture of ours to read (the image
     // is the framebuffer's), and with a depth renderbuffer of its own (2) no depth texture either.
     const int direct = qvr::stereo::directEye();
     *color           = direct ? 0u : framebufs.composite.color_tex;
     *depth           = direct >= 2 ? 0u : framebufs.composite.depth_stencil_tex;
-    return framebufs.composite.fbo;
 }
 
 // A texture deleted (GL_DeleteNativeTexture): the reverse-order particles' framebuffers with it attached go too. GL
 // hands its name out again, and a framebuffer still holding the deleted texture would be taken for one holding the new
 // (and would keep the old one's memory).
-extern "C" void VR_NativeTextureDeleted(unsigned texnum)
+extern "C" void VR_NativeTextureDeleted(qvk_tex texnum)
 {
     qvr::gfx::forgetLabel(GL_TEXTURE, texnum);
     if (texnum == 0)

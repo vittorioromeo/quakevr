@@ -108,9 +108,9 @@ constexpr float maxMotionNdc = 0.6f;
 // A runtime image pair's framebuffer (Meta's samples: one per swapchain image, made once, kept attached).
 struct Fbo
 {
-    GLuint motion{0};
-    GLuint depth{0};
-    GLuint fbo{0};
+    qvk_image motion{};
+    qvk_image depth{};
+    GLuint    fbo{0};
 };
 constexpr int fboSlots = 12;
 
@@ -147,9 +147,8 @@ struct SpacewarpState
     GLuint                   program{0};
     za::Array<Fbo, fboSlots> fbos{};
     // vr_spacewarp_test's own images (the eye's size over 4)
-    GLuint testMotion[2]{0, 0};
-    GLuint testDepth[2]{0, 0};
-    int    testWidth{0}, testHeight{0};
+    qvk_image testMotion[2]{}, testDepth[2]{};
+    int       testWidth{0}, testHeight{0};
     // The frame's information: the play space in the world (eye 0's pass), the last frame's, the planes, a jump
     Rigid             worldFromApp;
     Rigid             prevWorldFromApp;
@@ -217,11 +216,11 @@ void deleteFbos()
 }
 
 // The framebuffer of a motion and depth image pair (made the first time; all made again when the slots run out).
-[[nodiscard]] GLuint fboFor(GLuint motion, GLuint depth)
+[[nodiscard]] GLuint fboFor(qvk_image motion, qvk_image depth)
 {
     for (const Fbo& f : spacewarpState.fbos)
     {
-        if (f.fbo && f.motion == motion && f.depth == depth)
+        if (f.fbo && f.motion.id == motion.id && f.depth.id == depth.id)
         {
             return f.fbo;
         }
@@ -240,12 +239,13 @@ void deleteFbos()
     free->depth  = depth;
     GL_GenFramebuffersFunc(1, &free->fbo);
     GL_BindFramebufferFunc(GL_FRAMEBUFFER, free->fbo);
-    GL_FramebufferTexture2DFunc(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, motion, 0);
-    GL_FramebufferTexture2DFunc(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, depth, 0);
+    // (the images have no names of OpenGL's: 0)
+    GL_FramebufferTexture2DFunc(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, 0, 0);
+    GL_FramebufferTexture2DFunc(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, 0, 0);
     const GLenum status = GL_CheckFramebufferStatusFunc(GL_FRAMEBUFFER);
     if (status != GL_FRAMEBUFFER_COMPLETE)
     {
-        Con_Warning("VR: SpaceWarp's framebuffer (motion %u, depth %u) incomplete: 0x%x\n", motion, depth, status);
+        Con_Warning("VR: SpaceWarp's framebuffer (motion %u, depth %u) incomplete: 0x%x\n", motion.id, depth.id, status);
     }
     return free->fbo;
 }
@@ -254,27 +254,16 @@ void deleteTestImages()
 {
     for (int eye = 0; eye < 2; eye++)
     {
-        if (spacewarpState.testMotion[eye])
-        {
-            GL_DeleteNativeTexture(spacewarpState.testMotion[eye]);
-            GL_DeleteNativeTexture(spacewarpState.testDepth[eye]);
-        }
-        spacewarpState.testMotion[eye] = spacewarpState.testDepth[eye] = 0;
+        qvk_image_destroy(&spacewarpState.testMotion[eye]);
+        qvk_image_destroy(&spacewarpState.testDepth[eye]);
     }
     spacewarpState.testWidth = spacewarpState.testHeight = 0;
 }
 
-[[nodiscard]] GLuint makeTestTexture(GLenum format, int width, int height, const char* label)
+[[nodiscard]] qvk_image makeTestImage(qvk_format format, int width, int height, const char* name)
 {
-    GLuint tex = 0;
-    glGenTextures(1, &tex);
-    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, tex);
-    GL_TexStorage2DFunc(GL_TEXTURE_2D, 1, format, width, height);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, 0);
-    GL_ObjectLabelFunc(GL_TEXTURE, tex, -1, label);
-    return tex;
+    const qvk_image_desc desc{.name = name, .format = format, .width = width, .height = height, .use = QVK_DRAWN | QVK_COPIED};
+    return qvk_image_create(&desc);
 }
 
 // vr_spacewarp_test: the eye's own images, a quarter of the eye's size each way.
@@ -287,8 +276,8 @@ void deleteTestImages()
         deleteTestImages();
         for (int e = 0; e < 2; e++)
         {
-            spacewarpState.testMotion[e] = makeTestTexture(GL_RGBA16F, w, h, "vr spacewarp test motion");
-            spacewarpState.testDepth[e]  = makeTestTexture(GL_DEPTH24_STENCIL8, w, h, "vr spacewarp test depth");
+            spacewarpState.testMotion[e] = makeTestImage(QVK_RGBA16F, w, h, "vr spacewarp test motion");
+            spacewarpState.testDepth[e]  = makeTestImage(QVK_D24_S8, w, h, "vr spacewarp test depth");
         }
         spacewarpState.testWidth  = w;
         spacewarpState.testHeight = h;
@@ -436,7 +425,7 @@ void eyePass(const EyeInputs& in)
     const Backend::SpaceWarpImages images = test ? testImages(in.eye, in.drawnWidth, in.drawnHeight)
                                             : be ? be->acquireSpaceWarpImages(in.eye)
                                                  : Backend::SpaceWarpImages{};
-    if (!images.motion || !images.depth || images.width <= 0 || images.height <= 0)
+    if (!images.motion.id || !images.depth.id || images.width <= 0 || images.height <= 0)
     {
         return;
     }

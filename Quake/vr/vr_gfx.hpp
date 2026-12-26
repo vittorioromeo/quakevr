@@ -20,12 +20,14 @@
 #include <glm/vec4.hpp>
 #include <glm/mat4x4.hpp>
 
+#include "vk/qvk.h"
+
 
 namespace qvr::gfx
 {
 
-// A texture of the engine's renderer (for OpenGL, a texture name). 0 is none.
-using Texture = unsigned;
+// A texture of the engine's renderer (for OpenGL, its name). 0 is none.
+using Texture = qvk_tex;
 
 struct Vertex
 {

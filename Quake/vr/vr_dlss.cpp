@@ -479,16 +479,20 @@ bool evaluate(const Inputs& in)
     {
         return false;
     }
-    Dlss::View& v           = d.views[in.view];
-    GLint       colorFormat = v.colorFormat;
+    // (in.target's, by OpenGL's names while the scene has them; the motion vectors and the reactive marks have none)
+    const GLuint sceneFbo = framebufs.scene.fbo, colorTex = framebufs.scene.color_tex,
+                 depthTex  = framebufs.scene.depth_stencil_tex;
+    const GLuint motionTex = 0, maskTex = 0, maskProgram = 0;
+    Dlss::View&  v           = d.views[in.view];
+    GLint        colorFormat = v.colorFormat;
     // Query internal format only when the scene colour texture handle or dimensions change (avoids a synchronous GL
     // query stalling the driver thread every frame).
-    if (in.colorTex != v.lastColorTex || colorFormat == 0 || v.color.w != rw || v.color.h != rh || v.out.w != ow ||
+    if (colorTex != v.lastColorTex || colorFormat == 0 || v.color.w != rw || v.color.h != rh || v.out.w != ow ||
         v.out.h != oh)
     {
-        GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, in.colorTex);
+        GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, colorTex);
         glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_INTERNAL_FORMAT, &colorFormat);
-        v.lastColorTex = in.colorTex;
+        v.lastColorTex = colorTex;
     }
     if (!ensureTargets(v, rw, rh, ow, oh, colorFormat))
     {
@@ -520,30 +524,30 @@ bool evaluate(const Inputs& in)
             return false;
         }
         const GLuint groupsX = static_cast<GLuint>((rw + 15) / 16), groupsY = static_cast<GLuint>((rh + 15) / 16);
-        GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, in.depthTex);
-        if (in.maskProgram)
+        GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, depthTex);
+        if (maskProgram)
         {
             // Write the reactive mask directly into DLSS's shared R8 texture (skips intermediate maskTex + blit).
-            GL_UseProgram(in.maskProgram);
+            GL_UseProgram(maskProgram);
             glTexParameteri(GL_TEXTURE_2D, GL_DEPTH_STENCIL_TEXTURE_MODE, GL_STENCIL_INDEX);
             GL_BindImageTextureFunc(3, v.mask.gl, 0, GL_FALSE, 0, GL_WRITE_ONLY, GL_R8);
             GL_DispatchComputeFunc(groupsX, groupsY, 1);
             glTexParameteri(GL_TEXTURE_2D, GL_DEPTH_STENCIL_TEXTURE_MODE, GL_DEPTH_COMPONENT);
         }
-        else if (in.maskTex)
+        else if (maskTex)
         {
             if (d.copyImage)
             {
-                d.copyImage(in.maskTex, GL_TEXTURE_2D, 0, 0, 0, 0, v.mask.gl, GL_TEXTURE_2D, 0, 0, 0, 0, rw, rh, 1);
+                d.copyImage(maskTex, GL_TEXTURE_2D, 0, 0, 0, 0, v.mask.gl, GL_TEXTURE_2D, 0, 0, 0, 0, rw, rh, 1);
             }
             else
             {
-                blitInto(in.maskTex, 0, v.mask.gl, rw, rh);
+                blitInto(maskTex, 0, v.mask.gl, rw, rh);
             }
         }
         GL_UseProgram(d.depthProgram);
-        GL_BindNative(GL_TEXTURE1, GL_TEXTURE_2D, in.colorTex);
-        GL_BindNative(GL_TEXTURE2, GL_TEXTURE_2D, in.motionTex);
+        GL_BindNative(GL_TEXTURE1, GL_TEXTURE_2D, colorTex);
+        GL_BindNative(GL_TEXTURE2, GL_TEXTURE_2D, motionTex);
         GL_BindImageTextureFunc(0, v.depth.gl, 0, GL_FALSE, 0, GL_WRITE_ONLY, GL_R32F);
         GL_BindImageTextureFunc(1, v.color.gl, 0, GL_FALSE, 0, GL_WRITE_ONLY, GL_RGBA16F);
         GL_BindImageTextureFunc(2, v.motion.gl, 0, GL_FALSE, 0, GL_WRITE_ONLY, GL_RG16F);
@@ -552,11 +556,11 @@ bool evaluate(const Inputs& in)
         GL_BindImageTextureFunc(0, 0, 0, GL_FALSE, 0, GL_WRITE_ONLY, GL_R32F);
         GL_BindImageTextureFunc(1, 0, 0, GL_FALSE, 0, GL_WRITE_ONLY, GL_RGBA16F);
         GL_BindImageTextureFunc(2, 0, 0, GL_FALSE, 0, GL_WRITE_ONLY, GL_RG16F);
-        if (in.maskProgram)
+        if (maskProgram)
         {
             GL_BindImageTextureFunc(3, 0, 0, GL_FALSE, 0, GL_WRITE_ONLY, GL_R8);
         }
-        GL_BindFramebufferFunc(GL_FRAMEBUFFER, in.sceneFbo);
+        GL_BindFramebufferFunc(GL_FRAMEBUFFER, sceneFbo);
         QVR_PROFILE("dlss unlock");
         d3dbridge::unlockForD3D();
     }
@@ -575,7 +579,7 @@ bool evaluate(const Inputs& in)
         e.color              = v.color.d3d;
         e.depth              = v.depth.d3d;
         e.motion             = v.motion.d3d;
-        e.mask               = (in.maskProgram || in.maskTex) ? v.mask.d3d : nullptr;
+        e.mask               = (maskProgram != 0 || maskTex != 0) ? v.mask.d3d : nullptr;
         e.output             = v.out.d3d;
         e.renderWidth        = rw;
         e.renderHeight       = rh;
@@ -618,12 +622,12 @@ bool evaluate(const Inputs& in)
     if (canCopyColor && !checkBlit && !d.probe)
     {
         d.pending     = &v;
-        d.pendingInto = in.colorTex;
+        d.pendingInto = colorTex;
     }
     else if (canCopyColor)
     {
         // Direct GPU-to-GPU copy: avoids FBO binds, attachment swaps, and the scissor-state glIsEnabled sync.
-        d.copyImage(v.out.gl, GL_TEXTURE_2D, 0, 0, 0, 0, in.colorTex, GL_TEXTURE_2D, 0, 0, 0, 0, ow, oh, 1);
+        d.copyImage(v.out.gl, GL_TEXTURE_2D, 0, 0, 0, 0, colorTex, GL_TEXTURE_2D, 0, 0, 0, 0, ow, oh, 1);
     }
     else
     {
@@ -633,7 +637,7 @@ bool evaluate(const Inputs& in)
         // (into the scene's colour alone: the scene framebuffer also holds the motion target, made at the render size,
         // which limits a draw into it to that size)
         GL_BindFramebufferFunc(GL_DRAW_FRAMEBUFFER, d.drawFbo);
-        GL_FramebufferTexture2DFunc(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, in.colorTex, 0);
+        GL_FramebufferTexture2DFunc(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, colorTex, 0);
         const GLboolean scissor = glIsEnabled(GL_SCISSOR_TEST); // (a blit is scissored: the view's render-size scissor)
         glDisable(GL_SCISSOR_TEST);
         GL_BlitFramebufferFunc(0, 0, ow, oh, 0, 0, ow, oh, GL_COLOR_BUFFER_BIT, GL_NEAREST);
@@ -641,7 +645,7 @@ bool evaluate(const Inputs& in)
         {
             glEnable(GL_SCISSOR_TEST);
         }
-        GL_BindFramebufferFunc(GL_FRAMEBUFFER, in.sceneFbo);
+        GL_BindFramebufferFunc(GL_FRAMEBUFFER, sceneFbo);
     }
     const GLenum err = checkBlit ? glGetError() : GL_NO_ERROR;
     if (checkBlit && err == GL_NO_ERROR)
@@ -662,11 +666,11 @@ bool evaluate(const Inputs& in)
         {
             GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, d.readFbo);
             glReadPixels(xs[i], ys[i], 1, 1, GL_RGBA, GL_FLOAT, px[i]);
-            GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, in.sceneFbo);
+            GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, sceneFbo);
             glReadBuffer(GL_COLOR_ATTACHMENT0);
             glReadPixels(xs[i], ys[i], 1, 1, GL_RGBA, GL_FLOAT, px[i + 2]);
         }
-        GL_BindFramebufferFunc(GL_FRAMEBUFFER, in.sceneFbo);
+        GL_BindFramebufferFunc(GL_FRAMEBUFFER, sceneFbo);
         Con_Printf(
             "dlss_probe: out top-right %.3f %.3f %.3f, middle %.3f %.3f %.3f; scene top-right %.3f %.3f %.3f, "
             "middle %.3f %.3f %.3f\n",
@@ -870,11 +874,11 @@ extern "C" int VR_DlssDrawn(void)
 }
 
 // R_WarpScaleView: this view's DLSS result where DLSS wrote it, a texture of the view's size (GL's until the next
-// view's inputs are handed over), and a framebuffer on it. 0: the scene's colour holds the view.
-extern "C" unsigned VR_DlssOutput(unsigned* fbo)
+// view's inputs are handed over). 0: the scene's colour holds the view.
+extern "C" qvk_tex VR_DlssOutput(void)
 {
     const qvr::dlss::Dlss::View* v = qvr::dlss::d.pending;
-    *fbo                           = v ? v->outFbo : 0u;
+
     return v ? v->out.gl : 0u;
 }
 

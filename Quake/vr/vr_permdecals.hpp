@@ -22,6 +22,8 @@
 
 #include <glm/vec3.hpp>
 
+#include "vk/qvk.h"
+
 namespace qvr::permdecals
 {
 
@@ -65,7 +67,7 @@ void waitingStamps(za::Vector<Stamp>& out);
 
 // Once a frame, before the world draws (R_SetupView's first view): what was baked drawn into the atlas; `decalAtlas`
 // the marks' (vr_decals.cpp).
-void flush(unsigned decalAtlas);
+void flush(qvk_tex decalAtlas);
 
 // R_DrawBrushModels_Real: the atlas (unit 18) and the page table (buffer 10) for the world's shader.
 void bind();

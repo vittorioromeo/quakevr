@@ -5,8 +5,7 @@
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
 #include "refdef.h"
-
-struct glframebufs_s; // (the engine's: glquake.h; at global scope, also where this header is included before it)
+#include "vk/qvk.h"
 
 namespace qvr
 {
@@ -65,8 +64,8 @@ struct ViewSize
 // view through a teleporter. Each one's textures last until the next.
 struct StillView
 {
-    unsigned colour = 0, depth = 0; // (reversed Z)
-    float    nearPlane = 0.f, farPlane = 0.f;
+    qvk_tex colour = 0, depth = 0; // (reversed Z)
+    float   nearPlane = 0.f, farPlane = 0.f;
 };
 void                    beginStills(refdef_t& view, int size);
 [[nodiscard]] StillView renderStill(refdef_t& view, const glm::vec3& origin, const glm::vec3& angles);
@@ -78,14 +77,15 @@ void                    endStills(refdef_t& view);
 bool fillEyes(Backend& be, const glm::vec3& colour);
 // The menus' small copy of the spectator camera's image as the window shows it (vr_spectator_preview: made while
 // menuui::spectatorPreviewWanted), 0 when there is none current; `aspect` its height over its width.
-[[nodiscard]] unsigned spectatorPreview(float& aspect);
+[[nodiscard]] qvk_tex spectatorPreview(float& aspect);
 
 // Single-pass stereo (vr_stereo_single.cpp): the eye whose projection and hidden area apply now; the eyes' scene
-// colour and depth/stencil formats; the eyes' targets (their OIT textures, attached with each eye's layer) and a count
-// bumped each time they are made again.
-void                                 setCurrentEye(int eye);
-void                                 eyeSceneFormats(unsigned& color, unsigned& depth);
-[[nodiscard]] const ::glframebufs_s& eyeFramebufs();
-[[nodiscard]] unsigned               eyeTargetsGeneration();
+// colour and depth/stencil formats; a count bumped each time the eyes' targets are made again.
+void                   setCurrentEye(int eye);
+void                   eyeSceneFormats(qvk_format& color, qvk_format& depth);
+[[nodiscard]] unsigned eyeTargetsGeneration();
+
+// The number the next vr_eyeshot's files take (eyeshots/<map>_<number>_L.png).
+[[nodiscard]] int nextEyeshot();
 
 } // namespace qvr::stereo

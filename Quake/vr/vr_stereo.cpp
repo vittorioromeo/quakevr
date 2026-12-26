@@ -18,6 +18,7 @@
 #include "vr_flathdr.hpp"
 #include "vr_gfx.hpp"
 #include "vr_eyecheck.hpp"
+#include "vr_files.hpp"
 #include "vr_glutil.hpp"
 #include "vr_bloom.hpp"
 #include "vr_bullettime.hpp"
@@ -40,6 +41,7 @@
 #include "render.h"
 #include "client.h"
 #include "gl_texmgr.h"
+#include "image.h"
 #include "keys.h"
 #include "glquake.h"
 #include "host.h"
@@ -95,10 +97,13 @@
 #include "Zancle/Math/Lround.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Tan.hpp"
+#include "Zancle/String/String.hpp"
 #include "vr_api_host.h"
 #include "vr_api_fs.h"
 #include "q_gltypes.h"
 #include "vr_api_render.h"
+
+#include <stdio.h>
 
 
 namespace qvr::stereo
@@ -158,6 +163,7 @@ bool   creatingFoveated      = false; // VR_SceneAttachmentFoveation: the eyes' 
 int    creatingFoveatedParts = 0;     // and which attachments (vr_gl_foveation_parts)
 GLenum foveationIncomplete = 0; // VR_SceneFoveationIncomplete: a foveated eye framebuffer's status while they are made
 GLuint targetFbo           = 0;
+qvk_image targetImage{}; // the eye's image from the runtime, between its acquire and release (VR_PostProcessTarget)
 // Form 2 (C5, QUEST_OPTIMISATIONS.md 6w; qfov2): the eye image with a depth/stencil renderbuffer of its own (no
 // texture: a foveated colour beside an unfoveated depth texture keeps the driver from foveating), as Meta's GLES samples
 // make it: a framebuffer per swapchain image, made once with the image attached for good (never attached and detached
@@ -166,10 +172,10 @@ GLuint targetFbo           = 0;
 // first xrEndFrame (SIGSEGV 0x30). Each image also has a colour-only framebuffer, the UI's (as the shared one's).
 struct DirectImage
 {
-    GLuint image{0}; // the swapchain's GL texture (0: the slot is free)
-    int    eye{0};
-    GLuint fbo{0};   // the image and its eye's depth: the scene's
-    GLuint uiFbo{0}; // the image alone: the UI's, the eyeshots'
+    qvk_image image{}; // the swapchain's (0: the slot is free)
+    int       eye{0};
+    GLuint    fbo{0};   // the image and its eye's depth: the scene's
+    GLuint    uiFbo{0}; // the image alone: the UI's, the eyeshots'
     // questopt6e: the image is both eyes' layers (GL_TEXTURE_2D_ARRAY); fbo and uiFbo are the eye's
     // layer, and multiFbo both layers with the depth array's (multiview: single-pass stereo's pass drawn there)
     GLuint multiFbo{0};
@@ -236,16 +242,17 @@ int                qcomFoveated = -1; // seat-shared: the GL context's (-1 not l
     }
     return qcomFoveated == 1;
 }
-// The eye's image (layered: its layer of the two-layer image) on the bound framebuffer's colour attachment.
-void attachEyeImage(GLuint image, int eye, bool layered)
+// The eye's image (layered: its layer of the two-layer image) on the bound framebuffer's colour attachment. OpenGL has
+// no name for a qvk_image: 0 (this goes with the framebuffers).
+void attachEyeImage(int eye, bool layered)
 {
     if (layered)
     {
-        GL_FramebufferTextureLayerFunc(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, image, 0, eye);
+        GL_FramebufferTextureLayerFunc(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, 0, 0, eye);
     }
     else
     {
-        GL_FramebufferTexture2DFunc(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, image, 0);
+        GL_FramebufferTexture2DFunc(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, 0, 0);
     }
 }
 
@@ -263,7 +270,7 @@ void probeFoveation(DirectImage& d, bool layered)
     }
     const GLenum target = layered ? GL_TEXTURE_2D_ARRAY : GL_TEXTURE_2D;
     GLint        bits   = -1;
-    GL_BindNative(GL_TEXTURE0, target, d.image);
+    GL_BindNative(GL_TEXTURE0, target, 0);      // (d.image: no name of OpenGL's)
     glGetTexParameteriv(target, 0x8BFB, &bits); // GL_TEXTURE_FOVEATED_FEATURE_BITS_QCOM
     GL_BindNative(GL_TEXTURE0, target, 0);
     d.probeUses++;
@@ -272,7 +279,7 @@ void probeFoveation(DirectImage& d, bool layered)
     {
         Con_Printf("VR: foveation bits: eye %d image %u: bits %d -> %d at its use %d (frame %d)\n",
                    d.eye,
-                   d.image,
+                   d.image.id,
                    d.probeBits,
                    bits,
                    d.probeUses,
@@ -288,13 +295,13 @@ void probeFoveation(DirectImage& d, bool layered)
     int  len = q_snprintf(line, sizeof(line), "VR: foveation bits (frame %d):", host_framecount);
     for (const DirectImage& i : directTargets.images)
     {
-        if (i.image && len < static_cast<int>(sizeof(line)) - 1)
+        if (i.image.id && len < static_cast<int>(sizeof(line)) - 1)
         {
             len += q_snprintf(line + len,
                               sizeof(line) - len,
                               " [eye %d image %u bits %d drawn %d unfoveated %d]",
                               i.eye,
-                              i.image,
+                              i.image.id,
                               i.probeBits,
                               i.probeUses,
                               i.probeUnfoveated);
@@ -306,7 +313,7 @@ void probeFoveation(DirectImage& d, bool layered)
 // The eye image's own framebuffers (made the first time the image is acquired), or null when there is no free slot.
 // layered: the image is both eyes' two-layer one; the depth then a two-layer texture (multiview takes
 // no renderbuffer), the eye's layers attached, and the multiview framebuffer of both (none without the multiview extension).
-const DirectImage* directImage(int eye, GLuint image, int width, int height, unsigned serial, bool layered = false)
+const DirectImage* directImage(int eye, qvk_image image, int width, int height, unsigned serial, bool layered = false)
 {
     using GenFn        = void(APIENTRY*)(GLsizei, GLuint*);
     using BindFn       = void(APIENTRY*)(GLenum, GLuint);
@@ -325,12 +332,12 @@ const DirectImage* directImage(int eye, GLuint image, int width, int height, uns
     DirectImage* free    = nullptr;
     for (DirectImage& d : directTargets.images)
     {
-        if (d.image == image && d.eye == eye)
+        if (d.image.id == image.id && d.eye == eye)
         {
             probeFoveation(d, layered);
             return &d;
         }
-        free = !free && !d.image ? &d : free;
+        free = !free && !d.image.id ? &d : free;
     }
     if (!free)
     {
@@ -370,9 +377,9 @@ const DirectImage* directImage(int eye, GLuint image, int width, int height, uns
     GL_GenFramebuffersFunc(1, &d.fbo);
     GL_GenFramebuffersFunc(1, &d.uiFbo);
     GL_BindFramebufferFunc(GL_FRAMEBUFFER, d.uiFbo);
-    attachEyeImage(image, eye, layered);
+    attachEyeImage(eye, layered);
     GL_BindFramebufferFunc(GL_FRAMEBUFFER, d.fbo);
-    attachEyeImage(image, eye, layered);
+    attachEyeImage(eye, layered);
     if (layered)
     {
         GL_FramebufferTextureLayerFunc(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, depth.depth, 0, eye);
@@ -392,7 +399,7 @@ const DirectImage* directImage(int eye, GLuint image, int width, int height, uns
         GL_GenFramebuffersFunc(1, &d.multiFbo);
         GL_BindFramebufferFunc(GL_FRAMEBUFFER, d.multiFbo);
         GL_ObjectLabelFunc(GL_FRAMEBUFFER, d.multiFbo, -1, "eyes' image, multiview");
-        multiview(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, image, 0, 0, 2);
+        multiview(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, 0, 0, 0, 2);
         multiview(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, depth.depth, 0, 0, 2);
         multiStatus = GL_CheckFramebufferStatusFunc(GL_FRAMEBUFFER);
         if (multiStatus != GL_FRAMEBUFFER_COMPLETE)
@@ -408,7 +415,7 @@ const DirectImage* directImage(int eye, GLuint image, int width, int height, uns
     if (hasQcomFoveated())
     {
         const GLenum target = layered ? GL_TEXTURE_2D_ARRAY : GL_TEXTURE_2D;
-        GL_BindNative(GL_TEXTURE0, target, image);
+        GL_BindNative(GL_TEXTURE0, target, 0);
         glGetTexParameteriv(target, 0x8BFB, &bits);       // GL_TEXTURE_FOVEATED_FEATURE_BITS_QCOM
         glGetTexParameterfv(target, 0x8BFC, &minDensity); // GL_TEXTURE_FOVEATED_MIN_PIXEL_DENSITY_QCOM
         glGetTexParameteriv(target, 0x8BFE, &points);     // GL_TEXTURE_FOVEATED_NUM_FOCAL_POINTS_QUERY_QCOM
@@ -419,7 +426,7 @@ const DirectImage* directImage(int eye, GLuint image, int width, int height, uns
         "VR: eye %d image %u%s: its own framebuffer %u (%d x %d, depth %s %u): status 0x%x%s, foveation bits %d, "
         "min density %g, focal points %d, GL error 0x%x (pending before 0x%x)\n",
         eye,
-        image,
+        image.id,
         layered ? va(" (layer %d)", eye) : "",
         d.fbo,
         width,
@@ -450,6 +457,87 @@ int  partNoted     = -1; // the part's place the console last said (vr_eye_rect_
 bool spectatorView = false; // rendering the window's spectator camera (as an eye)
 int  currentEye    = 0;
 bool firstEye      = false; // no other eye rendered before it this frame
+
+// vr_eyeshot: a number for this session's shots.
+int eyeshotCount = 0;
+
+void writePfm(const za::String& path, const za::Vector<float>& rgb, int width, int height)
+{
+    FILE* f = fopen(path.cStr(), "wb");
+    if (!f)
+    {
+        return;
+    }
+    fprintf(f, "PF\n%d %d\n-1.0\n", width, height); // bottom row first, as GL reads
+    fwrite(rgb.data(), sizeof(float), rgb.size(), f);
+    fclose(f);
+}
+
+
+// After an eye's post-process: saves its image (`imageFbo`, width x height from x, y: the eye's part) and with vr_eyeshot
+// 2 its float scene (`sceneFbo`, from its corner) to <gamedir>/eyeshots; clears vr_eyeshot after the right eye.
+void eyeshot(int eye, unsigned imageFbo, unsigned sceneFbo, int width, int height, int x, int y)
+{
+    if (vr_eyeshot.value <= 0.f)
+    {
+        return;
+    }
+    const za::String dir = za::String{com_gamedir} + "/eyeshots";
+    files::createDirectories(dir.cStr());
+    const char*      side = eye == 0 ? "L" : "R";
+    const za::String base = va("eyeshots/%s_%03d_%s", cl.mapname[0] ? cl.mapname : "none", eyeshotCount, side);
+
+    // (read as RGBA, the alpha dropped: OpenGL ES reads no GL_RGB, which left the Quest's eye images black)
+    const za::SizeT  texels = static_cast<za::SizeT>(width) * height;
+    za::Vector<byte> rgba(texels * 4);
+    za::Vector<byte> pixels(texels * 3);
+    GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, imageFbo);
+    glPixelStorei(GL_PACK_ALIGNMENT, 1);
+    while (glGetError() != GL_NO_ERROR)
+    {
+    }
+    glReadPixels(x, y, width, height, GL_RGBA, GL_UNSIGNED_BYTE, rgba.data());
+    if (const GLenum err = glGetError(); err != GL_NO_ERROR) // (the image unread: say why, not a black file alone)
+    {
+        Con_Printf("eyeshot: the image's read failed (OpenGL error 0x%X, framebuffer %u status 0x%X)\n",
+                   err,
+                   imageFbo,
+                   GL_CheckFramebufferStatusFunc(GL_READ_FRAMEBUFFER));
+    }
+    for (za::SizeT i = 0; i < texels * 3; i++)
+    {
+        pixels[i] = rgba[i / 3 * 4 + i % 3];
+    }
+    Image_WritePNG((base + ".png").cStr(), pixels.data(), width, height, 24, false);
+
+    if (vr_eyeshot.value >= 2.f && vr_eyeshot.value < 3.f)
+    {
+        za::Vector<float> scene4(texels * 4);
+        za::Vector<float> scene(texels * 3);
+        GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, sceneFbo);
+        glReadPixels(0, 0, width, height, GL_RGBA, GL_FLOAT, scene4.data());
+        for (za::SizeT i = 0; i < texels * 3; i++)
+        {
+            scene[i] = scene4[i / 3 * 4 + i % 3];
+        }
+        writePfm(za::String{com_gamedir} + "/" + base + ".pfm", scene, width, height);
+    }
+    GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, 0);
+    Con_Printf("Wrote %s.png (the eye at %.2f %.2f %.2f, angles %.2f %.2f %.2f)\n",
+               base.cStr(),
+               r_refdef.vieworg[0],
+               r_refdef.vieworg[1],
+               r_refdef.vieworg[2],
+               r_refdef.viewangles[0],
+               r_refdef.viewangles[1],
+               r_refdef.viewangles[2]);
+    if (eye == 1)
+    {
+        ++eyeshotCount;
+        Cvar_SetQuick(&vr_eyeshot, "0");
+    }
+}
+
 
 void ensureResampleTarget(int width, int height)
 {
@@ -1401,7 +1489,14 @@ void renderPortal(const ViewSize& size, int depth)
     portals::endView(array, depth);
     if (portals::shotWanted())
     {
-        portals::takeShot(target.scene.fb.composite.fbo, size.drawnWidth, size.drawnHeight);
+        r_view_t view{};
+        view.kind   = R_VIEW_PORTAL;
+        view.eye    = currentEye;
+        view.depth  = depth;
+        view.eyes   = 1;
+        view.width  = size.drawnWidth;
+        view.height = size.drawnHeight;
+        portals::takeShot(view); // (framebufs: still its targets)
     }
     framebufs = savedTargets;
     r_refdef  = savedView;
@@ -1697,9 +1792,9 @@ bool fillEyes(Backend& be, const glm::vec3& colour)
     for (int eye = 0; eye < 2; eye++)
     {
         be.setEyeImageRect(eye, 0, 0);
-        if (const unsigned image = be.acquireEyeImage(eye))
+        if (be.acquireEyeImage(eye).id)
         {
-            attachEyeImage(image, eye, layered);
+            attachEyeImage(eye, layered);
             glClear(GL_COLOR_BUFFER_BIT);
             be.releaseEyeImage(eye);
             filled++;
@@ -1744,7 +1839,7 @@ glm::vec4 viewUvMap(int drawnWidth, int drawnHeight, int allocatedWidth, int all
             static_cast<float>(0.5 / h)};
 }
 
-unsigned spectatorPreview(float& aspect)
+qvk_tex spectatorPreview(float& aspect)
 {
     const SpectatorPreview& p = previewState;
     if (!p.target.tex || p.made < 0 || p.madeAt < 0.0 || realtime - p.madeAt > 0.25)
@@ -1830,15 +1925,18 @@ void drawLrzProbe(int point)
     }
 }
 
-void eyeSceneFormats(unsigned& color, unsigned& depth)
+void eyeSceneFormats(qvk_format& color, qvk_format& depth)
 {
-    color = eyeTargets.format;
-    depth = eyeTargets.depth;
+    color = eyeTargets.format == GL_RGBA16F ? QVK_RGBA16F
+            : eyeTargets.format == GL_R11F_G11F_B10F
+                ? QVK_RG11B10F
+                : QVK_RGB10A2;
+    depth = eyeTargets.depth == GL_DEPTH32F_STENCIL8 ? QVK_D32F_S8 : QVK_D24_S8;
 }
 
-const glframebufs_t& eyeFramebufs()
+int nextEyeshot()
 {
-    return eyeTargets.fb;
+    return eyeshotCount;
 }
 
 unsigned eyeTargetsGeneration()
@@ -2173,17 +2271,16 @@ extern "C" int VR_RenderView()
     // SpaceWarp (vr_spacewarp.cpp): its motion vectors are temporal AA's, so it decides before temporal::beginFrame
     spacewarp::beginFrame();
     // Temporal AA (vr_temporal.cpp): this frame's slots for the models' positions, the motion target on the eye targets
-    temporal::beginFrame(stereo::eyeTargets.fb.scene.fbo,
-                         stereo::eyeTargets.fb.composite.fbo,
-                         stereo::ViewSize{allocatedWidth, allocatedHeight, drawnWidth, drawnHeight},
-                         stereo::eyeTargets.fb.scene.samples);
-
     const glframebufs_t windowFramebufs = framebufs;
-    const int           windowWidth = vid.width, windowHeight = vid.height;
-    const GLuint        windowTarget = GL_NeedsPostprocess() ? framebufs.composite.fbo : 0;
-    const int           savedGlx = glx, savedGly = gly, savedGlwidth = glwidth, savedGlheight = glheight;
-    const vrect_t       savedVrect = r_refdef.vrect;
-    const float         savedFovX = r_refdef.fov_x, savedFovY = r_refdef.fov_y;
+    framebufs                           = stereo::eyeTargets.fb;
+    temporal::beginFrame(stereo::ViewSize{allocatedWidth, allocatedHeight, drawnWidth, drawnHeight},
+                         stereo::eyeTargets.fb.scene.samples);
+    framebufs                 = windowFramebufs;
+    const int     windowWidth = vid.width, windowHeight = vid.height;
+    const GLuint  windowTarget = GL_NeedsPostprocess() ? framebufs.composite.fbo : 0;
+    const int     savedGlx = glx, savedGly = gly, savedGlwidth = glwidth, savedGlheight = glheight;
+    const vrect_t savedVrect = r_refdef.vrect;
+    const float   savedFovX = r_refdef.fov_x, savedFovY = r_refdef.fov_y;
 
     window::update(frame, hands::current()); // what the window shows, the steadied head
     crosshair::queue(hands::current());
@@ -2205,9 +2302,10 @@ extern "C" int VR_RenderView()
     const auto acquire = [be, layered](int eye, bool keepBinding, bool attach = true)
     {
         profile::begin("xr acquire", true); // xrWaitSwapchainImage (layered: the first eye's; the second's has it)
-        const unsigned image = be->acquireEyeImage(eye);
+        const qvk_image image = be->acquireEyeImage(eye);
         profile::end();
-        if (image && attach) // (not for an image with framebuffers of its own: form 2)
+        stereo::targetImage = image;
+        if (image.id && attach) // (not for an image with framebuffers of its own: form 2)
         {
             // The engine's own record of the binding, not glGetIntegerv: a glGet waits for NVIDIA's threaded driver to
             // run all queued so far, 0.2-0.3 ms of the CPU an eye (VRTRACE 2026-10-16, B7).
@@ -2217,7 +2315,7 @@ extern "C" int VR_RenderView()
             }
             const GLuint bound = keepBinding ? GL_BoundDrawFramebuffer() : 0;
             GL_BindFramebufferFunc(GL_FRAMEBUFFER, stereo::targetFbo);
-            stereo::attachEyeImage(image, eye, layered);
+            stereo::attachEyeImage(eye, layered);
             if (keepBinding)
             {
                 GL_BindFramebufferFunc(GL_FRAMEBUFFER, bound);
@@ -2321,10 +2419,10 @@ extern "C" int VR_RenderView()
     bool singleRun = singlePass;
     if (singlePass && direct && directWanted >= 2)
     {
-        const unsigned image  = acquire(0, false, false);
-        const unsigned serial = be->eyeImagesSerial();
-        const stereo::DirectImage* const left = image ? stereo::directImage(0, image, imageWidth, imageHeight, serial, true)
-                                                      : nullptr;
+        const qvk_image image  = acquire(0, false, false);
+        const unsigned  serial = be->eyeImagesSerial();
+        const stereo::DirectImage* const left = image.id ? stereo::directImage(0, image, imageWidth, imageHeight, serial, true)
+                                                         : nullptr;
         const stereo::DirectImage* const right = left ? stereo::directImage(1, image, imageWidth, imageHeight, serial, true)
                                                       : nullptr;
         singleRun = right && left->multiFbo && left->eye == 0; // (eye 0's still: right's call made nothing again)
@@ -2355,9 +2453,9 @@ extern "C" int VR_RenderView()
             za::genericSwap(stereo::eyeTargets, stereo::rightEyeTargets);
             rightTargetsIn = true;
         }
-        unsigned   eyeImage  = 0;
+        qvk_image  eyeImage{};
         const bool ownWanted = direct && directWanted >= 2; // (direct: never a late acquire)
-        if (!late && !(eyeImage = acquire(eye, false, !ownWanted)))
+        if (!late && !(eyeImage = acquire(eye, false, !ownWanted)).id)
         {
             continue;
         }
@@ -2368,13 +2466,13 @@ extern "C" int VR_RenderView()
         if (ownWanted && !own) // (no free slot: the shared framebuffers, form 1)
         {
             GL_BindFramebufferFunc(GL_FRAMEBUFFER, stereo::targetFbo);
-            stereo::attachEyeImage(eyeImage, eye, layered);
+            stereo::attachEyeImage(eye, layered);
         }
         const GLuint sharedTargetFbo = stereo::targetFbo;
 
         stereo::useView(stereo::eyeTargets, drawnWidth, drawnHeight);
         const bool directOwn = own != nullptr;
-        stereo::directForm   = direct && eyeImage ? (directOwn ? 2 : 1) : 0;
+        stereo::directForm   = direct && eyeImage.id ? (directOwn ? 2 : 1) : 0;
         // The eye's part in its image (vr_eye_rect_place: form 2 alone; the corner else, as useView left it)
         const int eyeX = directOwn ? partX : 0, eyeY = directOwn ? partY : 0;
         if (subImage)
@@ -2388,11 +2486,23 @@ extern "C" int VR_RenderView()
             framebufs.composite.fbo = own->fbo;
             stereo::targetFbo       = own->uiFbo; // (until the image's release)
         }
-        else if (direct && eyeImage)
+        else if (direct && eyeImage.id)
         {
             GL_BindFramebufferFunc(GL_FRAMEBUFFER, framebufs.composite.fbo);
-            stereo::attachEyeImage(eyeImage, eye, layered);
+            stereo::attachEyeImage(eye, layered);
         }
+        // The eye as a view (r_passes.h), for the parts that take one
+        r_view_t eyeView{};
+        eyeView.kind    = R_VIEW_EYE;
+        eyeView.eye     = eye;
+        eyeView.eyes    = 1;
+        eyeView.layer   = layered ? eye : 0;
+        eyeView.width   = drawnWidth;
+        eyeView.height  = drawnHeight;
+        eyeView.samples = framebufs.scene.samples;
+        eyeView.area    = {eyeX, eyeY, drawnWidth, drawnHeight};
+        eyeView.output  = eyeImage;
+        eyeView.direct  = stereo::directForm != 0;
 
         stereo::renderingEye = true;
         stereo::currentEye   = eye;
@@ -2413,8 +2523,8 @@ extern "C" int VR_RenderView()
         {
             tonemap::drawInTile(framebufs.composite.fbo, eyeX, eyeY, drawnWidth, drawnHeight); // (the image's framebuffer, as drawn)
         }
-        gatetransition::drawEye(eye, framebufs.composite.fbo, eyeX, eyeY, drawnWidth, drawnHeight); // (a level's change)
-        glx = gly = 0; // (the eye's part: the passes after the scene are given it)
+        VR_Wash_Draw(nullptr, &eyeView); // (a level's change: vr_gatetransition.cpp)
+        glx = gly = 0;                   // (the eye's part: the passes after the scene are given it)
         tonemap::glProbeScene(false);
         stereo::invalidateSceneDepth(); // (vr_gl_invalidate)
         temporal::endEye();
@@ -2425,13 +2535,13 @@ extern "C" int VR_RenderView()
         // always post-processes, GL_NeedsPostprocess). Neither is post-processed (direct's design); the composite's
         // own colour wasn't drawn this frame, so the post-process reading it would put an old picture over the image.
         // The composite target gets its own colour back.
-        const bool drawnDirect = direct && eyeImage;
+        const bool drawnDirect = direct && eyeImage.id;
         stereo::directForm     = 0; // (the scene's: not the UI's, nor the spectator camera's after the eyes)
         if (directOwn)
         {
             framebufs.composite.fbo = stereo::eyeTargets.fb.composite.fbo; // (the image stays in its own framebuffers)
         }
-        else if (direct && eyeImage)
+        else if (direct && eyeImage.id)
         {
             GL_BindFramebufferFunc(GL_FRAMEBUFFER, framebufs.composite.fbo);
             GL_FramebufferTexture2DFunc(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, framebufs.composite.color_tex, 0);
@@ -2444,8 +2554,8 @@ extern "C" int VR_RenderView()
                          drawnWidth,
                          drawnHeight,
                          shownWidth,
-                         shownHeight); // (vr_gl_probe: Debug > Profiling and Memory)
-        dynres::testLoad(eye, framebufs.composite.fbo, drawnWidth, drawnHeight); // (vr_dynres_test_load: Debug > Profiling)
+                         shownHeight);      // (vr_gl_probe: Debug > Profiling and Memory)
+        dynres::testLoad(nullptr, eyeView); // (vr_dynres_test_load: Debug > Profiling)
         {
             QVR_TRACY_SCOPE(zoneFoveated, "eye: foveated end"); // (profiling builds only: the eye's own steps)
             foveated::endScene();                               // begun after the scene's clear (VR_DrawHiddenArea)
@@ -2454,7 +2564,7 @@ extern "C" int VR_RenderView()
         {
             bloom::apply(framebufs.composite.color_tex, stereo::viewSize()); // added by GL_PostProcess
         }
-        if (late && !acquire(eye, true))
+        if (late && !(eyeView.output = acquire(eye, true)).id)
         {
             stereo::renderingEye = false;
             continue;
@@ -2480,23 +2590,20 @@ extern "C" int VR_RenderView()
         }
         if (!shotFinal && !shotUi)
         {
-            tonemap::eyeshot(eye, VR_PostProcessTarget(), framebufs.composite.fbo, drawnWidth, drawnHeight, eyeX, eyeY);
+            stereo::eyeshot(eye,
+                            stereo::resampling ? stereo::resample.fbo : stereo::targetFbo,
+                            framebufs.composite.fbo,
+                            drawnWidth,
+                            drawnHeight,
+                            eyeX,
+                            eyeY);
         }
         profile::end();
         if (stereo::resampling)
         {
             // After the tone curve, grade, gamma and dither (FSR and NIS want the display's colours), before the UI.
             QVR_GPU_PROFILE("upscale");
-            upscale::resample(eye,
-                              stereo::resample.tex,
-                              stereo::resample.fbo,
-                              drawnWidth,
-                              drawnHeight,
-                              stereo::resample.width,
-                              stereo::resample.height,
-                              stereo::targetFbo,
-                              imageWidth,
-                              imageHeight);
+            upscale::resample(eyeView);
         }
         {
             QVR_TRACY_SCOPE(zoneFoveatedDebug, "eye: foveated debug");
@@ -2520,7 +2627,7 @@ extern "C" int VR_RenderView()
         }
         if (shotFinal)
         {
-            tonemap::eyeshot(eye, stereo::targetFbo, framebufs.composite.fbo, shownWidth, shownHeight, eyeX, eyeY);
+            stereo::eyeshot(eye, stereo::targetFbo, framebufs.composite.fbo, shownWidth, shownHeight, eyeX, eyeY);
         }
         tonemap::glProbe(eye, 1, 0, framebufs.composite.fbo, stereo::targetFbo, drawnWidth, drawnHeight, shownWidth, shownHeight);
         eyecheck::lookAt(eye, stereo::targetFbo, eyeX, eyeY, shownWidth, shownHeight); // (the Quest: is there a picture?)
@@ -2544,7 +2651,7 @@ extern "C" int VR_RenderView()
         }
         if (shotUi)
         {
-            tonemap::eyeshot(eye, stereo::targetFbo, framebufs.composite.fbo, shownWidth, shownHeight, eyeX, eyeY);
+            stereo::eyeshot(eye, stereo::targetFbo, framebufs.composite.fbo, shownWidth, shownHeight, eyeX, eyeY);
         }
         VR_EyeCheckPass(nullptr);
         tonemap::glProbe(eye, 2, 0, framebufs.composite.fbo, stereo::targetFbo, drawnWidth, drawnHeight, shownWidth, shownHeight);
@@ -2574,7 +2681,8 @@ extern "C" int VR_RenderView()
             GL_BindFramebufferFunc(GL_FRAMEBUFFER, stereo::targetFbo);
             GL_FramebufferTexture2DFunc(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, 0, 0);
         }
-        stereo::targetFbo = sharedTargetFbo;
+        stereo::targetFbo   = sharedTargetFbo;
+        stereo::targetImage = {};
         if (!detachAfter)
         {
             GL_BindFramebufferFunc(GL_FRAMEBUFFER, 0);
@@ -2802,13 +2910,13 @@ extern "C" void VR_PostProcessView()
     GL_Uniform4fFunc(13, 1.f, 1.f, 0.f, 0.f);         // (BloomMap: VR_PostProcessBloom's when an eye's glow is added)
 }
 
-extern "C" unsigned VR_PostProcessTarget()
+extern "C" qvk_image VR_PostProcessTarget()
 {
     if (!stereo::renderingEye)
     {
-        return flathdr::postTarget(); // (flathdr: the window's float target while HDR output is on, else GL's back buffer)
+        return flathdr::postTarget(); // (flathdr: the window's float target while HDR output is on, else 0)
     }
-    return stereo::resampling ? stereo::resample.fbo : stereo::targetFbo;
+    return stereo::resampling ? qvk_image{} : stereo::targetImage; // (the resample target: OpenGL's still, so 0)
 }
 
 // The projection's depth terms for near plane n.

@@ -885,8 +885,8 @@ GLuint sceneDistances(bool translucent)
     {
         return 0;
     }
-    GLuint color = 0, depth = 0;
-    int    samples = 1, viewport[4];
+    qvk_tex color = 0, depth = 0;
+    int     samples = 1, viewport[4];
     VR_SceneTarget(&color, &depth, &samples, viewport);
     const GLuint made = makeDistances(depth, samples > 1, translucent ? R_RestoreTranslucentTarget : R_SetupGL);
     if (!translucent)
@@ -4271,7 +4271,7 @@ void opaqueSceneDistancesSize(int& width, int& height)
     height = distances[distancesIndex].height;
 }
 
-unsigned opaqueSceneDistances()
+qvk_tex opaqueSceneDistances()
 {
     // The depth the scene is drawn with (none: the window's own, not a texture): the liquids' when they made it.
     GLuint source       = 0;
@@ -4403,8 +4403,8 @@ extern "C" void VR_WaterView(int contents, int* waterwarp)
         r_framedata.water3[0]        = 0.f;
         r_framedata.causticsscale[3] = 0.f;
     }
-    GLuint sceneColor = 0, sceneDepth = 0;
-    int    sceneSamples = 1, sceneViewport[4];
+    qvk_tex sceneColor = 0, sceneDepth = 0;
+    int     sceneSamples = 1, sceneViewport[4];
     VR_SceneTarget(&sceneColor, &sceneDepth, &sceneSamples, sceneViewport);
     const bool distancesOk = sceneDepth && !(sceneSamples > 1 ? water::distanceFailedMs : water::distanceFailed);
     r_framedata.causticsscale[3] = (r_framedata.water[2] > 0.f || r_framedata.water3[0] > 0.f) && distancesOk ? 1.f : 0.f;
@@ -4437,7 +4437,7 @@ extern "C" int VR_MapLiquidAlpha(void)
 }
 
 // R_DrawBrushModels_Water: how far the opaque scene is, to refract by and for the foam, on unit 8 (0: none).
-extern "C" unsigned VR_WaterSceneDepth(int translucent)
+extern "C" qvk_tex VR_WaterSceneDepth(int translucent)
 {
     return water::sceneDistances(translucent != 0);
 }

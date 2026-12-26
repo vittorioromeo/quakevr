@@ -13,11 +13,11 @@
 namespace qvr::oxr
 {
 
-unsigned OpenXrBackend::acquirePanelImage(int width, int height)
+qvk_image OpenXrBackend::acquirePanelImage(int width, int height)
 {
     if (!frameBegun || panelPending || width <= 0 || height <= 0 || !ensurePanelSwapchain(width, height))
     {
-        return 0;
+        return {};
     }
     return acquireImage(panel);
 }

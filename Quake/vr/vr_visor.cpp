@@ -2106,7 +2106,7 @@ bool logShown()
     return active() && vr_flat_visor_log.value != 0.f;
 }
 
-unsigned tintMask(glm::vec4& rect)
+qvk_tex tintMask(glm::vec4& rect)
 {
     const LayerPass& lp = layerPass();
     if (vr_flat_visor_no_bt_tint.value == 0.f || lp.drawnFrame != host_framecount || !lp.tintDrawn || !active())
@@ -2247,8 +2247,9 @@ void drawTips(unsigned framebuffer, int x, int y, int w, int h)
 }
 } // namespace
 
-extern "C" void VR_DrawVisor(unsigned framebuffer, int x, int y, int w, int h)
+extern "C" void VR_DrawVisor(qvk_image /* target */, int x, int y, int w, int h)
 {
+    const GLuint framebuffer = GL_NeedsPostprocess() ? framebufs.composite.fbo : 0u; // (the window's)
     drawTips(framebuffer, x, y, w, h);
     if (stereo::isRenderingEye() || VR_PortalDrawing())
     {

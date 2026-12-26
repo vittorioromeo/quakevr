@@ -7,7 +7,8 @@ Usage (from anywhere; standard library only, about ten seconds):
   python Misc/quakevr/vulkan/ledger.py --piece D1,D3    these pieces alone, with all the files they own
   python Misc/quakevr/vulkan/ledger.py --owner FILE     whose a file is (a path below Quake/, or a part of one)
   python Misc/quakevr/vulkan/ledger.py --headers        shared headers that carry a texture's or a framebuffer's name as a
-                                                        plain `unsigned` or GLuint (piece A5's list); exit 1 if any
+                                                        plain `unsigned` or GLuint, also under another name (typedef,
+                                                        using) or in a container (piece A5's list); exit 1 if any
   python Misc/quakevr/vulkan/ledger.py --check          the files of Quake/ported.txt name nothing of GL's (qvr_checks
                                                         vk_ported runs it at every build); exit 1 and the lines if they do
 
@@ -215,29 +216,52 @@ def check():
 
 # ---- shared headers
 
-PLAIN = re.compile(r"\b(const\s+)?(unsigned(?:\s+int)?|GLuint)\b(?!\s+(?:char|short|long|int)\b)")
-DECLARED = re.compile(r"\s*([*&\s]*)(\w+)\s*(?:\[[^\]]*\]\s*)?(?:\{[^{}]*\}|=[^,;)]*)?\s*([,;:()]|$)")
+NUMBERS = ["unsigned int", "unsigned", "GLuint", "GLint", "uint32_t", "za::U32"]
+ALIAS = re.compile(r"\btypedef\s+(?:const\s+)?([\w:]+(?:\s+int)?)\s+(\w+)\s*;|\busing\s+(\w+)\s*=\s*([\w:]+(?:\s+int)?)\s*;")
+NOT_PLAIN = {"qvk_tex"}  # (a uint32_t in C, and what a texture shall be)
+DECLARED = re.compile(r"\s*([*&\s]*)((?:\w+::)*\w+)\s*(?:\[[^\]]*\]\s*)*(?:\{[^{}]*\}|=[^,;)]*)?\s*([,;:()]|$)")
 IMAGES = set(
-    "tex texs texture textures texnum texid fbo fb framebuffer framebuffers framebuf framebufs image images target color"
-    " colour depth motion scene atlas cube panel view preview output source distances".split()
+    "tex texs texture textures texnum texid fbo fbos fb framebuffer framebuffers framebuf framebufs image images target targets"
+    " color colour depth motion scene atlas cube panel view preview output source distances clusters renderbuffer rbo".split()
 )
+SUFFIXES = {"id", "ids", "name", "names", "handle", "handles", "object", "gl"}
 
 
 def last_word(name):
-    return re.findall(r"[A-Z]?[a-z]+|[A-Z]+(?![a-z])|\d+", name)[-1:]
+    """The word that says what a name is: sceneFbo2, scene_fbo and sceneFboName are all an fbo."""
+    words = [w.lower() for w in re.findall(r"[A-Z]?[a-z]+|[A-Z]+(?![a-z])", name)]
+    while len(words) > 1 and words[-1] in SUFFIXES:
+        words.pop()
+    return words[-1] if words else ""
 
 
-def plain_names(code):
+def aliases(codes):
+    """The names that the headers give to a plain number, and to those names in turn."""
+    pairs = [(m.group(2) or m.group(3), m.group(1) or m.group(4)) for code in codes for m in ALIAS.finditer(code)]
+    known = {re.sub(r"\s+", " ", n) for n in NUMBERS}
+    while True:
+        more = {new for new, old in pairs if re.sub(r"\s+", " ", old) in known} - known - NOT_PLAIN
+        if not more:
+            return sorted(known, key=lambda n: (-len(n), n))
+        known |= more
+
+
+def plain_type(numbers):
+    """Matches a plain number's type where a declaration may follow; in a container too (za::Vector<GLuint> textures)."""
+    names = "|".join(re.escape(n).replace("\\ ", r"\s+") for n in numbers)
+    return re.compile(rf"(?<![\w:])(const\s+)?({names})\b(?!\s+(?:char|short|long|int)\b)(?:\s+const\b)?(?:\s*(?:,[^<>;(){{}}]*)?>+)?")
+
+
+def plain_names(code, plain, numbers):
     """(position, name) of each declaration that gives a texture or a framebuffer the type of a number."""
-    for m in PLAIN.finditer(code):
+    for m in plain.finditer(code):
         at = m.end()
         while True:
             d = DECLARED.match(code, at)
-            if not d or d.group(2) in ("unsigned", "const", "GLuint"):
+            if not d or d.group(2) in numbers or d.group(2) in ("unsigned", "const"):
                 break
-            word = last_word(d.group(2))
             texels = m.group(1) and "*" in d.group(1)  # (const unsigned* image: its pixels)
-            if word and word[0].lower() in IMAGES and not texels:
+            if last_word(d.group(2)) in IMAGES and not texels:
                 yield d.start(2), d.group(2)
             if d.group(3) != ",":
                 break
@@ -246,24 +270,27 @@ def plain_names(code):
 
 def headers():
     owners = Owners()
-    shared, own = [], []
+    shared, own, files = [], [], []
     for d, dirs, names in os.walk(QUAKE):
         dirs[:] = sorted(x for x in dirs if x not in inv.SKIP_DIRS and x not in ("vk", "tunables", "cvars", "game"))
         for n in sorted(names):
             rel = os.path.relpath(os.path.join(d, n), QUAKE).replace("\\", "/")
             if not n.endswith((".h", ".hpp")) or rel in NOT_COUNTED or rel in NO_TEXTURES:
                 continue
-            f = inv.File(read(os.path.join(d, n)), rel)
-            named = [i for i in owners.files.get(rel, []) if i != "A5"]
-            if "_internal." in rel:  # (between the files of one owner)
-                named = [owners.of(rel.replace("_internal", ""))]
-            a5 = "A5" in owners.files.get(rel, []) or rel == "vr/vr_api_render.h"
-            for at, name in plain_names(f.code):
-                line = f"Quake/{rel}:{f.line(at)}: {name}"
-                if named and not a5:
-                    own.append(f"{line}   ({named[0]}'s)")
-                else:
-                    shared.append(line)
+            files.append(inv.File(read(os.path.join(d, n)), rel))
+    numbers = aliases(f.code for f in files)
+    plain = plain_type(numbers)
+    for f in files:
+        named = [i for i in owners.files.get(f.rel, []) if i != "A5"]
+        if "_internal." in f.rel:  # (between the files of one owner)
+            named = [owners.of(f.rel.replace("_internal", ""))]
+        a5 = "A5" in owners.files.get(f.rel, []) or f.rel == "vr/vr_api_render.h"
+        for at, name in plain_names(f.code, plain, numbers):
+            line = f"Quake/{f.rel}:{f.line(at)}: {name}"
+            if named and not a5:
+                own.append(f"{line}   ({named[0]}'s)")
+            else:
+                shared.append(line)
     print("\n".join(shared))
     if own:
         print("\nNot counted: in the headers that a row other than A5's owns, which change with their .cpp:")

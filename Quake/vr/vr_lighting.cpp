@@ -3281,7 +3281,7 @@ bool lighting::isRig(const dlight_t* dl)
     return index >= 0 && index < MAX_DLIGHTS && rigLights[index].key == dl->key && rigLights[index].die == dl->die;
 }
 
-unsigned int lighting::shadowAtlasTexture()
+qvk_tex lighting::shadowAtlasTexture()
 {
     return atlas.tex ? atlas.tex : noAtlas.tex;
 }

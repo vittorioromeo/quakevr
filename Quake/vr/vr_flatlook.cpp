@@ -316,7 +316,7 @@ extern "C" int VR_FlatLook(void)
 
 // R_RenderView, after R_WarpScaleView: the window's view (never an eye's or a teleporter's offscreen camera) graded.
 // `texture`: R_WarpScaleView's, the view already where the look reads it (0: it is in the window's target).
-extern "C" void VR_FlatLookApply(unsigned texture)
+extern "C" void VR_FlatLookApply(qvk_tex texture)
 {
     if (!flatlook::drawn())
     {
@@ -328,17 +328,17 @@ extern "C" void VR_FlatLookApply(unsigned texture)
     flatlook::apply(texture, x, y, view.width, view.height);
 }
 
-// R_WarpScaleView: the framebuffer (its corner the view's, the view's size) to draw the window's view into instead of
-// the window's target when the look is the next to touch it: the look reads it there (`texture`), with no copy of its
-// own. 0: the window's target, as without the look (no look, or the gate's picture is drawn over the view first).
-extern "C" unsigned VR_FlatLookSource(unsigned* texture)
+// R_WarpScaleView: the image (its corner the view's, the view's size) to draw the window's view into instead of the
+// window's target when the look is the next to touch it: the look reads it there (`texture`), with no copy of its own.
+// `texture` 0: the window's target, as without the look (no look, or the gate's picture is drawn over the view first).
+extern "C" qvk_image VR_FlatLookSource(qvk_tex* texture)
 {
     *texture            = 0;
     const vrect_t& view = r_refdef.vrect;
     if (!flatlook::drawn() || VR_GateTransitionDraws() || !flatlook::ensureCopy(view.width, view.height))
     {
-        return 0;
+        return {};
     }
     *texture = flatlook::copy.tex;
-    return flatlook::copy.fbo;
+    return {}; // (OpenGL's still)
 }
