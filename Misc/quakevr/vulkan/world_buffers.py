@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""world_buffers.py [maps] [grow] [late] [regions] [changes] [clusters] [dlightmap] [cpu] [lightcost] [--tree vkd0] [--ref vkref] [--forms pc,quest] [--no-validation] [--jobs 2]
+"""world_buffers.py [maps] [grow] [late] [regions] [changes] [views] [clusters] [dlightmap] [cpu] [lightcost] [--tree vkd0] [--ref vkref] [--forms pc,quest] [--no-validation] [--jobs 2]
 
 The brush models' buffers and the lightmap pages (r_brush.c, vr/iw/r_brush_runtime.c), the views' light grids (gl_rlight.c) and the
 dynamic lightmap (vr/vr_dlightmap.cpp) as the reference tree makes them on OpenGL, byte for byte (vr_dump on both sides). All but cpu and lightcost without a name. Prints PASS and FAIL lines, the last one the numbers of both.
@@ -15,6 +15,7 @@ dynamic lightmap (vr/vr_dlightmap.cpp) as the reference tree makes them on OpenG
   regions  (the port alone) the index regions of 1, 2 and 5 views, after a growth and after a map change: no two commands of any two
            views share an index, none lies in the static ones or past the buffer's end
   changes  (the port alone) twice round five maps: after the second round every object of the first is there again, and the memory
+  views    both eyes' culled world commands, including the split's lit commands, against the reference
   clusters each view's own light grid, nine lights and the map's: two seats' views in one frame against the reference's last one, which is
            all that its one texture keeps (so it runs twice, the seats changing places); and the headset's two eyes, as a view each
            and as one view of both (vr_clusters_both), against the reference's single pass, the one that keeps both
@@ -414,6 +415,57 @@ def same_grid(form, what, got, want, order=False):
         form, what, lit, len(want), names, ", %d of them in another place of the list" % moved if moved else "", ", %d CELLS OTHER" % other if other else ""))
 
 
+def cull_views(sides, name):
+    """Compare every culled command, including the split's noncontiguous tail. No image tolerance."""
+    port, ref = sides
+    path = "%s/%s.txt" % (port.out, name)
+    if not os.path.isfile(path) or os.path.getmtime(path) < port.started:
+        check(False, "%s %s: cull written" % (port.form, name))
+        return
+    with open(path, encoding="utf-8") as f:
+        views = f.read().split("view frame ")[1:]
+    check(len(views) == 2, "%s %s: two eyes (%d)" % (port.form, name, len(views)))
+    eyes = []
+    for eye, view in zip("LR", views):
+        where = "%s %s %s" % (port.form, name, eye)
+        head, *lines = view.splitlines()
+        count, lit = map(int, re.search(r"commands (\d+) lit (\d+)", head).groups())
+        pairs = [tuple(map(int, line.split())) for line in lines]
+        eyes.append(pairs)
+        want = words_of(ref, name + eye, "bmodel_indirect_cmds").reshape(-1, 5)[:, 0]
+        ids = list(range(count)) + list(range(len(want) - lit, len(want)))
+        check(count > 0 and [i for i, _ in pairs] == ids, where + ": every command, in order")
+        bad = [(i, n, int(want[i]) if i < len(want) else None) for i, n in pairs if i >= len(want) or n != want[i]]
+        check(not bad and any(n for _, n in pairs), "%s: %d counts, %d differ %s" % (where, len(pairs), len(bad), bad[:3]))
+        if port.form == "quest" and name == "lamps":
+            filled = sum(n > 0 for _, n in pairs[count:])
+            check(filled > 0, "%s: lit commands in use (%d of %d)" % (where, filled, lit))
+    if name == "fences":
+        check(len(eyes) == 2 and eyes[0] != eyes[1], port.form + ": different commands in the two eyes")
+
+
+def views(args, form, lane):
+    def script(side):
+        def look(name, eye, offset):
+            # GL's last eye at the mock left eye: move back by the IPD, with the same symmetric projection.
+            grab = side.dump(name + eye, ("bmodel_indirect_cmds",)) if side.ref else "vr_world_culled %s/%s.txt" % (side.out, name)
+            return "vr_mock_camera %s 1.65 0 0 0;wait5;%s;wait5;" % (offset, grab)
+
+        def shot(name):
+            return (look(name, "L", "-0.064") if side.ref else "") + look(name, "R", "0") + "vr_mock_camera;"
+
+        return ('vr_dynres 0;vr_stereo_single 0;vr_mock_fov "45 45 45 45";vr_foveated 0;vid_fsaa 0;'
+                "vr_shadow_maplights 0;vr_shadow_dlights 0;vr_gl_world_dlmap 0;vr_gl_world_unlit 2;vr_rig_lights_world 0;"
+                "map e1m2;wait15;god 1;notarget 1;wait60;" + shot("fences") +
+                "map e1m1;wait15;god 1;notarget 1;wait60;setpos 1312 1150 -240 0 270 0;wait100;" + shot("room") +
+                "vr_gl_world_dlmap_testlight 1312 1000 -200 220 2 1 0.5;wait50;" + shot("lamps"))
+
+    sides, _ = both(args, form, lane, "views", script, extra="+vr_mock_eye_size 768", draw=True)
+    check(not re.search(r"^PIPELINE MISSED \w+ +(?:cull_|world)", sides[0].console, re.M), form + ": every world pipeline ready")
+    for name in ("fences", "room", "lamps"):
+        cull_views(sides, name)
+
+
 def clusters(args, form, lane):
     def dump(side, tag, image):
         return 'vr_dump image "%s%s" 0 %s/grid_%s.bin' % (image, "" if side.ref or "both" in image else "#new", side.out, tag)
@@ -529,7 +581,7 @@ def lightcost(args, form, lane):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("what", nargs="*", metavar="maps|grow|late|regions|changes|clusters|dlightmap|cpu|lightcost")
+    p.add_argument("what", nargs="*", metavar="maps|grow|late|regions|changes|views|clusters|dlightmap|cpu|lightcost")
     p.add_argument("--tree", default=os.path.basename(os.path.dirname(os.path.dirname(os.path.dirname(HERE)))))
     p.add_argument("--ref", default="vkref")
     p.add_argument("--forms", default="pc,quest")
@@ -539,12 +591,12 @@ def main():
     p.add_argument("--out", default="")
     args = p.parse_args()
     args.out = (args.out or "F:/QVR-Work/vktrees/%s_out/world_buffers" % args.tree).replace("\\", "/")
-    tasks = [(f, form) for f in (maps, grow, late, regions, changes, clusters, dlightmap) if not args.what or f.__name__ in args.what for form in args.forms.split(",")]
+    tasks = [(f, form) for f in (maps, grow, late, regions, changes, views, clusters, dlightmap) if not args.what or f.__name__ in args.what for form in args.forms.split(",")]
     timed = [(f, form) for f in (cpu, lightcost) if f.__name__ in args.what for form in args.forms.split(",")]
     if timed:  # (alone: nothing of ours beside what is timed)
         tasks, args.jobs = tasks + timed, 1
     if not tasks:
-        p.error("nothing named: maps, grow, late, regions, changes, clusters, dlightmap, cpu, lightcost")
+        p.error("nothing named: maps, grow, late, regions, changes, views, clusters, dlightmap, cpu, lightcost")
     with concurrent.futures.ThreadPoolExecutor(max(1, min(args.jobs, 2))) as pool:
         for r in [pool.submit(f, args, form, args.first_lane + i) for i, (f, form) in enumerate(tasks)]:
             r.result()

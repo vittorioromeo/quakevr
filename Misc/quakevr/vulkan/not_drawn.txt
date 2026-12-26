@@ -9,11 +9,8 @@
 # QVR_NOT_DRAWN=run <test>: the test as if it weren't listed.
 #
 # whole tests
-flatfov_test.sh D1
 flatscale_test.sh E4
-flatvisuals_test.sh D1
 gles_render_test.sh H1
-marksplit_test.sh D1
 plates_model_test.sh D3
 taaparticles_test.sh E4
 shotframe_test.sh C2
@@ -21,11 +18,7 @@ stereo_single_es_test.sh E2
 vrarms_test.sh D3
 #
 # only these checks
-brushgrow_test.sh D1 is drawn \(not black\)$
-dlmapviews_test.sh D1 seat [12]'s light on its walls
 flatpose_test.sh D3 ^near: the gun at the camera
-geomodrender_test.sh D1 crater's faces drawn|crater changed the frame|crater shows texture|r_lightmap 1:
-geomodsmall_test.sh D1 the hole itself seen
 glchip_test.sh H1 the third way gives a picture|ladder of ways|every program within the limits|no shader error
 hub_picture_test.py E10 picture|the gate draws it
 hub_transition_test.py E10 its picture taken
