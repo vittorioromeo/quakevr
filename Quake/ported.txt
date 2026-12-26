@@ -31,3 +31,18 @@ vr/vr_glutil.hpp
 r_brush.c
 vr/iw/r_brush_runtime.c
 vr/vr_brush_draw.h
+
+# C2: window, present, loading panel, screen updates
+gl_screen.c
+gl_vidsdl.c
+vk/vk_window.c
+vr/iw/gl_screen_drawsbar.c
+vr/iw/gl_screen_nethud.c
+vr/iw/gl_screen_relight.c
+vr/iw/gl_screen_seattiles.c
+vr/iw/gl_vidsdl_fbshadow.c
+vr/iw/gl_vidsdl_loading.c
+vr/vr_eyecheck.cpp
+vr/vr_eyecheck.h
+vr/vr_eyecheck.hpp
+vr/vr_shaderload.cpp

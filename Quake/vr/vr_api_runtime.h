@@ -283,8 +283,10 @@ extern "C"
     void VR_LoadPump(void); // a long loop's point: the panel drawn if it is due (main thread; cheap when not)
     int  VR_LoadPanelOwnsWindow(void); // Con_Printf, SCR_UpdateScreen: flat-screen with the map load's panel up: no
                                        // console frame drawn between its frames (flatloadbar2)
-    int VR_ShadersLoadingFrame(void);  // host.c, SCR_UpdateScreen: while the shaders are queued, the set pumped and
-                                       // (still pending: nonzero) the loading panel's frame (vr_shaderload.cpp)
+    void VR_PipelinesStart(void); // VID_Init: the start's pipelines asked for (shaders/pipelines.txt; vr_shaderload.cpp)
+    int VR_PipelinesPending(void); // GL_ShadersPending: nonzero until they are there; then those of the play are asked for
+    int VR_ShadersLoadingFrame(void); // host.c, SCR_UpdateScreen: while the shaders are queued, the set pumped and
+                                      // (still pending: nonzero) the loading panel's frame (vr_shaderload.cpp)
     void VR_ProgCacheCounts(int* hits, int* misses); // the last batch's programs given back / compiled
     unsigned long long VR_GLShaderHash(unsigned long long h,
                                        int                count,

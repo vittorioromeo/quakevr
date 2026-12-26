@@ -4,6 +4,7 @@
 #include "../q_stdinc.h"
 #include "../sys.h"
 #include "../common.h"
+#include "../cmd.h"
 #include "../console.h"
 #include "vk_core.h"
 #include "qvk_programs.h"
@@ -31,7 +32,7 @@ typedef struct {
 	VkExtent2D		 size;
 	VkPresentModeKHR how;
 	int				 vsync; // the mode that it was made for
-	bool			 hdr;
+	bool			 hdr, watched;
 	int				 width, height;
 } chain_t;
 
@@ -52,6 +53,10 @@ static struct {
 static int nextwait;
 
 static vk_window_numbers numbers;
+static const qvk_state	 wholepicture = {.program = QVK_PICTURE, .vertex = QVK_V_NONE, .cull = QVK_CULL_NONE};
+bool					 vk_window_small, vk_window_watch;
+uint32_t				 vk_window_ticket;
+static qvk_image		 corners; // vk_window_corners: over the picture that is shown
 
 static const char *HowName (VkPresentModeKHR how)
 {
@@ -199,7 +204,7 @@ static bool MakeChain (void)
 	if (made.size.width == UINT32_MAX) // (Wayland: the window is as large as what is shown in it)
 		made.size = (VkExtent2D) {CLAMP (caps.minImageExtent.width, (uint32_t) mode.width, caps.maxImageExtent.width),
 								  CLAMP (caps.minImageExtent.height, (uint32_t) mode.height, caps.maxImageExtent.height)};
-	if (!made.size.width || !made.size.height) // minimised
+	if (!made.size.width || !made.size.height || vk_window_small) // minimised
 		return false;
 	if (!ChooseFormat (&format, &d.format))
 	{
@@ -214,6 +219,12 @@ static bool MakeChain (void)
 	info.imageColorSpace = format.colorSpace;
 	info.imageExtent = made.size;
 	info.imageUsage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT;
+	made.watched = vk_window_watch && caps.supportedUsageFlags & VK_IMAGE_USAGE_TRANSFER_SRC_BIT;
+	if (made.watched)
+	{
+		info.imageUsage |= VK_IMAGE_USAGE_TRANSFER_SRC_BIT;
+		d.use |= QVK_COPIED;
+	}
 	info.preTransform = caps.supportedTransforms & VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR ? VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR : caps.currentTransform;
 	info.compositeAlpha = caps.supportedCompositeAlpha & VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR
 							  ? VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR
@@ -263,7 +274,7 @@ static bool MakeChain (void)
 
 static bool Ready (void)
 {
-	if (now.chain && !stale && now.vsync == mode.vsync && now.hdr == mode.hdr && now.width == mode.width && now.height == mode.height)
+	if (now.chain && !stale && !vk_window_small && now.watched >= vk_window_watch && now.vsync == mode.vsync && now.hdr == mode.hdr && now.width == mode.width && now.height == mode.height)
 		return true;
 	if (Sys_DoubleTime () < tryagain)
 		return false;
@@ -281,13 +292,12 @@ static bool Fits (void)
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // The present.
 
-static void DrawInto (qvk_image to)
+static void DrawInto (qvk_image to, qvk_image picture, bool flipped)
 {
-	static const qvk_state state = {.program = QVK_PICTURE, .vertex = QVK_V_NONE, .cull = QVK_CULL_NONE};
 	const qvk_image_desc  *from = qvk_image_info (picture), *d = qvk_image_info (to);
-	const qvk_pass		   p = {.name = "the window's picture to the screen", .color = {{.image = to, .load = QVK_DISCARD}}, .flipped = true};
+	const qvk_pass		   p = {.name = "the window's picture to the screen", .color = {{.image = to, .load = QVK_DISCARD}}, .flipped = flipped};
 	const qvk_view		   view = {0};
-	const bool			   same = from->width == d->width && from->height == d->height;
+	const bool			   same = (from->width == d->width && from->height == d->height) || picture.id == corners.id;
 	qvk_block_picture	   block = {.Place = {0.f, 0.f, 1.f, 1.f}, .Part = {0.f, 0.f, 1.f, 1.f}, .Tint = {1.f, 1.f, 1.f, 1.f}};
 	const bool			   was = vk_pipelines_patient (true);
 	qvk_cmd				  *c = qvk_pass_begin (QVK_WINDOW, &p, 1);
@@ -295,7 +305,7 @@ static void DrawInto (qvk_image to)
 	if (c)
 	{
 		qvk_set_view (c, &view);
-		qvk_draw (c, &(qvk_draw_desc) {.state = &state, .block = &block, .blocksize = sizeof (block), .count = 6});
+		qvk_draw (c, &(qvk_draw_desc) {.state = &wholepicture, .block = &block, .blocksize = sizeof (block), .count = 6});
 		qvk_pass_end (c);
 	}
 	vk_pipelines_patient (was);
@@ -315,7 +325,9 @@ static VkResult Show (void)
 		return r;
 	nextwait = (nextwait + 1) % (int) countof (waits);
 	vk_recording = false; // (nobody can open a file whose last pass draws into this window)
-	DrawInto (now.shown[i].image);
+	DrawInto (now.shown[i].image, picture, true);
+	if (now.watched && !vk_window_ticket)
+		vk_window_ticket = qvk_read_later (qvk_stream_cmd (QVK_WINDOW), now.shown[i].image, 0, 0, (qvk_rect) {0, 0, (int) now.size.width, (int) now.size.height}, QVK_RGBA8);
 	vk_submit_shown (waits[w].got, now.shown[i].drawn);
 	vk_recording = recording;
 	waits[w].value = vk_submitted ();
@@ -342,6 +354,8 @@ void qvk_present (void)
 	if (!window || vk_lost)
 		return;
 	qvk_window_image ();
+	if (corners.id)
+		DrawInto (picture, corners, false);
 	// All else first: the screen's image holds back nothing but the draw into it.
 	qvk_submit (QVK_WINDOW);
 	for (tries = 0; tries < 2; tries++)
@@ -375,10 +389,11 @@ void qvk_present (void)
 
 void qvk_window_set (const qvk_window_mode *m)
 {
+	if (m->width != mode.width || m->height != mode.height || m->vsync != mode.vsync || m->hdr != mode.hdr)
+		tryagain = 0.0; // (told each frame, mostly the same)
 	mode = *m;
 	mode.width = q_max (mode.width, 1);
 	mode.height = q_max (mode.height, 1);
-	tryagain = 0.0;
 }
 
 qvk_image qvk_window_image (void)
@@ -393,6 +408,34 @@ qvk_image qvk_window_image (void)
 
 vk_window_numbers vk_window_count (void) { return numbers; }
 
+#if VK_DEVELOPER
+static void Corners_f (void) // vk_window_corners: which way up is the picture that is shown? And a screenshot's?
+{
+	const qvk_image_desc d = {.name = "corners", .format = QVK_RGBA8, .width = VK_CORNERS_WIDTH, .height = VK_CORNERS_HEIGHT};
+	byte				 rows[VK_CORNERS_WIDTH * VK_CORNERS_HEIGHT * 4];
+	if (corners.id)
+	{
+		qvk_image_destroy (&corners);
+		return;
+	}
+	vk_window_corners (rows);
+	corners = qvk_image_create (&d);
+	qvk_image_write (corners, 0, 0, (qvk_rect) {0, 0, d.width, d.height}, rows, 0);
+}
+
+static void Lose_f (void) // vk_window_lose: as if the system had taken the window's surface back
+{
+	vk_window_lose ();
+	Con_Printf ("vk_window_test: the surface is lost\n");
+}
+
+static void Count_f (void)
+{
+	Con_Printf ("vk_window_test: %u swapchains, the last %dx%d %s; %u frames shown, %u left out, %u surfaces lost\n", numbers.chains, numbers.width, numbers.height,
+				numbers.how ? numbers.how : "none", numbers.shown, numbers.skipped, numbers.lost);
+}
+#endif
+
 void vk_window_lose (void)
 {
 	if (surface)
@@ -406,6 +449,11 @@ void vk_window_open (const qvk_init_desc *d, bool bysdl)
 	int							i;
 	memset (&numbers, 0, sizeof (numbers));
 	invr = d->vr;
+#if VK_DEVELOPER
+	Cmd_AddCommand ("vk_window_corners", Corners_f);
+	Cmd_AddCommand ("vk_window_lose", Lose_f);
+	Cmd_AddCommand ("vk_window_count", Count_f);
+#endif
 	if (!d->window || !bysdl || !vk_has (VK_KHR_SWAPCHAIN_EXTENSION_NAME))
 		return;
 	window = (SDL_Window *) d->window;
@@ -434,4 +482,6 @@ void vk_window_close (void) // before the images: the device is idle
 	tryagain = 0.0;
 	if (picture.id)
 		qvk_image_destroy (&picture);
+	if (corners.id)
+		qvk_image_destroy (&corners);
 }

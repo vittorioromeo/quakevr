@@ -740,8 +740,8 @@ int GL_ShadersCompiling (void); // QVR: the pending set's programs so far compil
 void VID_LoadingSize (int *w, int *h); // QVR: the loading panel's frames in the window (gl_vidsdl.c)
 void VID_LoadingSwap (void); // QVR
 void VID_ReadLastFrame (int x, int y, int w, int h, void *rgb); // QVR: pixels of the last frame drawn, presented or not (screenshot)
-int VID_LastFrameInFront (void); // QVR: that frame was presented: in the front buffer
-unsigned VID_LoadingLastFrame (int *buffer); // QVR: the last frame drawn (0: none yet) and the buffer that holds it (the panel's backdrop)
+int VID_LastFrameInFront (void); // QVR: that frame was presented
+unsigned VID_LoadingLastFrame (void); // QVR: the last frame drawn (0: none yet), in the window's image (the panel's backdrop)
 void GL_WorldLiteCheck (void); // QVR: the shaders made again when the ES lite world no longer fits the settings
 // QVR END
 void GL_DeleteShaders (void);

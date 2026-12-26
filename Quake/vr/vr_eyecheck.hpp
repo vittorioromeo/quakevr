@@ -3,7 +3,7 @@
 #pragma once
 
 #include "vr_eyecheck.h"
-#include "q_gl.h"
+#include "vk/qvk.h"
 
 struct qmodel_s;
 
@@ -27,30 +27,17 @@ struct Ladder
     bool known    = false; // this map's answer is known
 };
 
-struct SaidError
-{
-    char   where[96];
-    GLenum error;
-};
-
 struct State
 {
     Ladder          ladder;
-    char            chip[256]{}; // GL_RENDERER | GL_VERSION
+    char            chip[256]{}; // the device | its driver
     const qmodel_s* world    = nullptr;
     double          nextLook = 0.0;
-    double          nextAsk  = 0.0;   // whether OpenGL still answers
-    int             silent   = 0;     // times in a row it did not
-    float           eyes[2]{};        // this look's shares
-    float           expected   = 0.f; // ... and what they should be at least
-    bool            looking    = false;
-    bool            usable     = false;
-    bool            read       = false; // this map's first look is done
-    bool            watching   = false; // GL errors by pass, a map's first seconds
-    double          watchUntil = 0.0;
-    char            pass[96]   = "the frame's start";
-    SaidError       said[16]{};
-    int             saidCount = 0;
+    float           eyes[2]{};       // this look's shares
+    float           expected  = 0.f; // ... and what they should be at least
+    bool            looking   = false;
+    bool            usable    = false;
+    bool            read      = false; // this map's first look is done
     bool            test      = false; // vr_eyecheck_test live
     Way             testUntil = Way::Usual;
 };
@@ -63,8 +50,8 @@ struct State
 // vr_xr_foveation as this run takes it (0 from Way::PlainImages on).
 [[nodiscard]] float foveation();
 
-// An eye's finished image in `fbo` (VR_RenderView: before the UI, at x, y, width x height). On the Quest, a few looks
-// after each map is up, then nothing until the next one.
-void lookAt(int eye, unsigned fbo, int x, int y, int width, int height);
+// An eye's finished image (VR_RenderView: before the UI, at x, y, width x height of its layer; no pass of the eyes'
+// stream is open). On the Quest, a few looks after each map is up, then nothing until the next one.
+void lookAt(int eye, qvk_image image, int layer, int x, int y, int width, int height);
 
 } // namespace qvr::eyecheck

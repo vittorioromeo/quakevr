@@ -275,6 +275,18 @@ SDL_bool	SDL_Vulkan_CreateSurface (SDL_Window *window, VkInstance instance, VkSu
 	(void) window, (void) instance, (void) surface;
 	return SDL_FALSE;
 }
+void SDL_Vulkan_GetDrawableSize (SDL_Window *window, int *w, int *h) { (void) window, (void) w, (void) h; }
+int	 SDL_InitSubSystem (Uint32 flags) { return flags ? -1 : -1; }
+SDL_Window *SDL_CreateWindow (const char *title, int x, int y, int w, int h, Uint32 flags)
+{
+	(void) title, (void) x, (void) y, (void) w, (void) h, (void) flags;
+	return NULL;
+}
+void SDL_SetWindowSize (SDL_Window *window, int w, int h) { (void) window, (void) w, (void) h; }
+void SDL_PumpEvents (void) {}
+void SDL_MinimizeWindow (SDL_Window *window) { (void) window; }
+void SDL_RestoreWindow (SDL_Window *window) { (void) window; }
+Uint32 SDL_GetWindowFlags (SDL_Window *window) { return window ? 0 : 0; }
 const char *SDL_GetError (void) { return "no SDL here"; }
 
 // What the pipelines' threads and their file need beside (vk_pipeline.c).

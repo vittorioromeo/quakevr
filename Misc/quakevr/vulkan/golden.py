@@ -73,7 +73,7 @@ BLACK = 0.3      # the mean brightness under which a picture counts as black
 LOOK = "vr/vr_flatlook.cpp"
 LOOK_OFF = "vr_flat_grade 0;vr_flat_vignette 0;vr_flat_bloom 0;vr_flat_tonemap 0"
 VR_ONLY = re.compile(r"vr_mock_|vr_waituntil |vr_stereo_single|vr_window_view |\+grabright|-grabright")  # commands --flat leaves out
-LOG_FILTER = r"^Wrote (eyeshots|screenshots)/|ENGINE|exit=|TIMEOUT|Unknown command|couldn't|can't find|rror|not found"
+LOG_FILTER = r"^Wrote (eyeshots|screenshots)/|^loading panel: saved |ENGINE|exit=|TIMEOUT|Unknown command|couldn't|can't find|rror|not found"
 BAD_LINES = re.compile(r"^(?:ENGINE.*|TIMEOUT.*|Unknown command.*|.*VUID-.*|.*SYNC-HAZARD.*)$", re.M)
 
 
@@ -276,7 +276,7 @@ def record_one(scene, args, lane, out):
     game = base + "/quakevr/"
     with open(base + "/qconsole.log", encoding="utf-8", errors="replace") as f:  # (the whole log: run.ps1 leaves out what is before autoexec.cfg)
         console = f.read()
-    wrote = re.findall(r"^Wrote ((?:eyeshots|screenshots)/\S+\.png)", text, re.M)
+    wrote = re.findall(r"^(?:Wrote|loading panel: saved) ((?:eyeshots|screenshots)/\S+\.png)", text, re.M)
     want = scene.files()
     problems = [] if len(wrote) == len(want) else ["%d pictures of %d" % (len(wrote), len(want))]
     for src, (name, kind) in zip(wrote, want):
