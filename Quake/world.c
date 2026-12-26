@@ -250,7 +250,7 @@ void SV_ClearWorld (void)
 	memset (sv_areanodes, 0, sizeof(sv_areanodes));
 	sv_numareanodes = 0;
 	for (int i = 0; i < AREA_NODES; i++) // QVR BEGIN: (their memory kept)
-		sv_areaarrays[i].count = 0;
+		sv_areaarrays.nodes[i].count = 0;
 	VR_FindRadius_Reset (); // QVR: nothing linked: findradius tests every edict until it is linked again
 	qmodel_t *world = sv.worldmodel; // QVR: bounds of this map
 	SV_CreateAreaNode (0, world->mins, world->maxs);
