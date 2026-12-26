@@ -162,8 +162,11 @@ Flat-screen or VR: In the Survival Arena the ogres hold a chainsaw or a drill an
 Flat-screen or VR: Strafe round the ogre while it shoots at you: its whole head turns to you, jaw, mouth and neck too, with no part left behind. {tags:flatscreen,vr,enemies} {test:armed_fire}
 Flat-screen or VR: Shoot the hammer and the mace in the ogres' hands with the shotgun you start with: the weapon sparks and rings, and after a few shots it flies out of the ogre's hands. {tags:flatscreen,vr,enemies,weapons,mods} {test:ogre_special}
 Flat-screen or VR: Let the hell knight come at you and step round him as he strikes: his dark shoulder stays under its armour plate as he turns his face to you. {tags:flatscreen,vr,enemies} {test:meleeaudit_hknight}
+Flat-screen or VR: Walk up to the armed ogre, walk far off, and come back: its chainsaw idles each time you are near, louder the closer you get. {tags:vr,flatscreen,enemies,audio} {test:ogre_saw_idle}
 
 [10. Things in your hand, sounds and liquids]
+Flat-screen or VR: Look at the blood trails behind the brain chunk, the small gib and the big gib that slide away from you: each trail is about as wide as its piece. {tags:vr,flatscreen,graphics} {test:smear_widths}
+Flat-screen or VR: Look at the ammo screens on the burst rifle and the flare gun: blocky digits that read easily, in a dull, dirty, scratched frame. {tags:vr,flatscreen,weapons,graphics} {test:oneuse_screens}
 
 [11. Hub, menus, arena and recording]
 
