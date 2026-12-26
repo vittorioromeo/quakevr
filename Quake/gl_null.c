@@ -28,7 +28,6 @@
 #include "q_sdl.h"
 #include "vid.h"
 #include "vr/vr_api_fs.h"
-#include "vr/vr_api_render.h"
 #include "vr/vr_eyecheck.h"
 #include "vr/vr_gltexels.h"
 #include "vr/vr_profile.h"
@@ -38,10 +37,6 @@
 #include "SDL_syswm.h"
 #include "vk/qvk.h"
 #include "vr/vr_api_core.h"
-#include "vr/vr_api_fs.h"
-#include "vr/vr_api_render.h"
-#include "vr/vr_gltexels.h"
-#include "vr/vr_profile.h"
 #include "vr/vr_tracy.h"
 
 // (glquake.h's counting wrappers off: here are the functions themselves)
@@ -2027,7 +2022,6 @@ int			  glXMakeCurrent (void *display, unsigned long drawable, void *context) { 
 nullproc_t	  glXGetProcAddressARB (const GLubyte *name) { return NullProc ((const char *) name); }
 #endif
 
-<<<<<<< HEAD
 // ---- what gl_vidsdl.c was to them ------------------------------------------------------------------------------------------------------
 // The engine's table of GL functions, its state and its wrappers, for the files that still call them. (vr/iw/gl_vidsdl_fbshadow.c too.)
 
@@ -2108,7 +2102,6 @@ void VID_NullGLFrame (void) // GL_BeginRendering's
 	glBindFramebuffer (GL_FRAMEBUFFER, GL_NeedsPostprocess () ? framebufs.composite.fbo : 0);
 }
 
-=======
 // ---- the texture manager's binding (gl_texmgr.h), for the files that still bind: gl_texmgr.c hands out qvk_tex, which are no names here --
 
 qboolean GL_BindNative (GLenum texunit, GLenum type, GLuint handle)
@@ -2140,7 +2133,6 @@ void GL_DeleteNativeTexture (GLuint texnum)
 void GL_ClearBindings (void) {}
 void GL_CheckBindCache (void) {}
 
->>>>>>> agent/vulkan
 // ---- of the ported gl_rmain.c and gl_rmisc.c: what the files that aren't ported yet still call of them ----------------------------------
 
 extern cvar_t vid_fsaa;
