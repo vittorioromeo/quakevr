@@ -10256,8 +10256,14 @@ def ragbody(s, lag=50.0, b_set="", rounds=3, both=False):
     grunt, ogre, knight and zombie, each shoved as he runs into them and on (his forward held here). He never goes through
     one, and his prediction meets their bodies (vr_netragdoll's bodyMetFlag): how far it had him from where the server did (4
     units in the middle, 10 at the 90th of 100; without it 16 and 21). `both`: A walks into the same one from its other
-    side."""
-    srv, a, b, ea, eb = join(s, flat="AB", level="vrtesthall", lag=lag, a_second=True)
+    side. QVR_RAGBODY_WIDTHS=16,32 sets the server's world and entity widths independently. Try 32,16 and 16,0 too."""
+    world, entities = map(int, os.environ.get("QVR_RAGBODY_WIDTHS", "16,-1").split(","))
+    widths = {"vr_hull_width": world, "vr_hull_ent_width": entities}
+    srv, a, b, ea, eb = join(s, flat="AB", level="vrtesthall", lag=lag, a_second=True,
+                             srv_first="; ".join("%s %d" % kv for kv in widths.items()))
+    rules, _ = rules_report(b, widths)
+    s.check("B predicts with the server's world and entity widths",
+            all(k in rules and same(rules[k]["value"], v) for k, v in widths.items()), str(rules))
     srv.cmd("notarget 1; god 1")
     put_at(srv, a, ea, (-420.0, -420.0, 25.0), 90)
     put_at(srv, b, eb, (0.0, -300.0, 25.0), 90)
