@@ -143,15 +143,15 @@ No change in play is expected. From `bf6715c4`, with `zancle_vendor.py --update`
 
 ## launchershove: a gun's holder shoves at once, then gets away and fires; an empty gun clicks (agent/launchershove, 2026-12-26)
 
-- **The shove starts as soon as you are in reach** (0.05 s on average, was 0.5 to 0.6): `vr_enemy_shove_delay` is 0 (was 0.5 s; id's own
+- **The shove starts as soon as you are in reach** (0.04 to 0.08 s on average, was 0.5 to 0.6): `vr_enemy_shove_delay` is 0 (was 0.5 s; id's own
   grunts, enforcers and vores too), and in reach it turns to you twice as fast. By you with no step to take it stands (`VR_AG_Run`).
 - **The blow with nothing drawn**: a launcher's holder within 60 units called its melee, whose frames moved its body only, its arms and gun
   still on their aim, and it hurt you. Every kind with a launcher did. A gun's blow is now its shove, drawn (`VR_EnemyShove_Blow`).
 - **After a shove that landed** it makes for its gun's distance (`VR_AG_ShoveLanded`, `VR_AG_GetAway`): at 2.2 times its run, turned round if
   far short of it, along the wall out of a corner, backing off as it aims, its gun half raised already. Only you in its reach bring another
   shove; its patience brings the charge if it gets no further for 2.5 s. Tunables `vr_agrunt_away_*`.
-- **Followed at a walk for 60 s** (`vr_agrunt_test 309`, launchers, seven kinds), before -> after: rockets 0 -> 11 to 20, shoves 25 -> 14 to
-  23, charging 36 to 46 s -> 0 to 4.5 s, running on the spot 11 to 14 s -> 0.4 s at most, undrawn blows 39 -> 0.
+- **Followed at a walk for 60 s** (`vr_agrunt_test 309`, launchers, seven kinds), before -> after: shots 0 -> 12 to 20, shoves 25 -> 14 to
+  21, charging 36 to 46 s -> 0 to 3.2 s, running on the spot 11 to 14 s -> 0.6 s at most, undrawn blows 39 -> 0.
 - **An empty gun clicks** (the player's `gunclick.wav`, from the gun) 0.3 s before it is thrown away: `VR_AG_DryFired`; also one taken empty
   and the gun of a gun and an axe. `vr_agrunt_test 310`.
 - `vr_agrunt_test 299` counts a distance its shoves kept you off as kept (it was put down to the room). Files: `vr_armedgrunt.cpp`,
