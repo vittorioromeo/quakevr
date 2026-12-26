@@ -659,7 +659,7 @@ struct DrawnGrip
 [[nodiscard]] bool drawnHandPose(int hand, glm::vec3& pos, glm::vec3& rot);
 
 // A hand going onto a blade stuck in a body (embedDrawnHand, easing in): how far it has still to go to be on it, as last drawn
-// (world units; 0 on it or off it). The avatar's embedArmPastCm measures the arm from where it will be (embedhold2).
+// (world units; 0 on it or off it). The avatar's embedArmPastCmOf measures the arm from where it will be (embedhold2).
 [[nodiscard]] glm::vec3 embedPinLead(int hand);
 
 // (ropefix4) Flat play: how far (units) `hand`, drawn on a hold (a rope, a pole, a ledge), was past its arm's reach as last

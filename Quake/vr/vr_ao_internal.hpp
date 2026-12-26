@@ -50,7 +50,7 @@ struct BakeJob
     int  cacheMode{0};
     bool fromDisk{false}; // read, not baked
     bool rejected{false}; // a file was there, but not a whole one of this model's (baked again, and written over)
-    bool written{false};
+    bool writeQueued{false};
     int  checked{0};     // vr_ao_cache 2: baked anyway and compared with the file: 1 the same, -1 different
     bool aborted{false}; // the game stopped part way
 };
@@ -74,12 +74,7 @@ enum class FileRead
 // vr_ao_cache.cpp
 [[nodiscard]] sha256::Digest bakeKey(const BakeJob& job);
 [[nodiscard]] za::String     versionDir();
-[[nodiscard]] za::String     fileFor(const sha256::Digest& key);
-[[nodiscard]] FileRead       readBake(const za::String&          path,
-                                      const BakeJob&             job,
-                                      const sha256::Digest&      key,
-                                      za::Vector<unsigned char>& vis);
-[[nodiscard]] bool           writeBake(const za::String& path, const BakeJob& job, const sha256::Digest& key);
-void                         pruneOnce();
+[[nodiscard]] FileRead       readBake(const BakeJob& job, const sha256::Digest& key, za::Vector<unsigned char>& vis);
+void                         queueBakeWrite(const BakeJob& job, const sha256::Digest& key);
 
 } // namespace qvr::ao::detail

@@ -83,6 +83,7 @@
 #include "vr_physsound.hpp"
 #include "vr_platform.h"
 #include "vr_profile.hpp"
+#include "vr_trace_client.hpp"
 #include "vr_units.hpp"
 
 #include "Zancle/Algorithm/Copy.hpp"
@@ -1684,28 +1685,157 @@ float flatHandsLevel()
     return za::pow(10.f, za::clamp(vr_snd_flat_hands_level.value, -24.f, 12.f) / 20.f);
 }
 
+// ---- A sound's place by a surface (outOfSolid)
+
+constexpr float faceGap      = 4.f; // units a sound's place is kept off a solid face
+constexpr float contactDepth = 3.f; // units: one this little into a solid belongs to the face it is nearest to
+
+// The map's tree or a brush entity's (a door's, a lift's; not rotated, as worldtrace::world's).
+struct SolidTree
+{
+    const mnode_t* root{nullptr};
+    hull_t*        hull{nullptr};
+    glm::vec3      org{0.f};
+};
+
+// How near to a place the nearest leaf wanted is (0: the place is in one), and the way from it to the place.
+struct NearLeaf
+{
+    float     dist{0.f}; // (before the search: how far to look)
+    glm::vec3 way{0.f};
+};
+
+// The nearest leaf under `node` to `p` that is solid, or (`solid` false) that isn't: by the farthest of the planes
+// between, `crossed` so far, its side of `p` `way` (a flat face: exact; past an edge a little too near).
+void nearestLeaf(const mnode_t* node, const glm::vec3& p, bool solid, float crossed, const glm::vec3& way, NearLeaf& best)
+{
+    while (node->contents >= 0)
+    {
+        const glm::vec3 n    = geom::vec(node->plane->normal);
+        const float     d    = glm::dot(p, n) - node->plane->dist;
+        const int       side = d > 0.f ? 0 : 1;
+        const float     off  = za::abs(d);
+        if (za::max(crossed, off) < best.dist)
+        {
+            const bool deeper = off >= crossed;
+            nearestLeaf(node->children[side ^ 1], p, solid, deeper ? off : crossed, deeper ? (side ? -n : n) : way, best);
+        }
+        node = node->children[side];
+    }
+    if ((node->contents == CONTENTS_SOLID) == solid && crossed < best.dist)
+    {
+        best = NearLeaf{crossed, way};
+    }
+}
+
 } // namespace
 
-// A sound's place a little into a wall or the floor (a prop knocking: its contact; a hold the hand takes; a shot's
-// impact) taken out of it, towards the head: Steam Audio's occlusion (and the world's line of sight standing in for it)
-// found such a place behind the surface and hid it, 21 dB quieter than Quake in sight of the head (vr_snd_test
-// distance). Up to 32 units (a metre) along the line to the head, in 2-unit steps; one deeper in stays where it is.
+// A sound's place on a surface or a little into it (a kick's or a blow's contact, which the network rounds onto the
+// face; a prop knocking; a hold the hand takes; a shot's impact) taken faceGap off it, on its own side: Steam Audio's
+// occlusion (and the world's line of sight standing in for it) found such a place behind the surface and hid it, 10 to
+// 21 dB quieter than Quake in sight of the head (vr_snd_test distance, walls). Doors and lifts too, but for the mix's
+// stand-in (the main thread's entities). A place deeper than contactDepth in goes towards the head, up to 32 units (a
+// metre) along the line to it, in 2-unit steps; one deeper still stays where it is.
 glm::vec3 outOfSolid(const glm::vec3& at, const glm::vec3& head)
 {
     qmodel_t* const world = playerWorld();
-    if (!world)
+    if (!world || !world->nodes)
     {
         return at;
     }
-    const auto solid = [world](const glm::vec3& p)
+    za::Array<SolidTree, 6> trees{};
+    int                     count = 1;
+    trees[0]                      = SolidTree{world->nodes, &world->hulls[0], glm::vec3{0.f}};
+    if (!onMixCopy())
     {
-        vec3_t         q{p.x, p.y, p.z};
-        const mleaf_t* leaf = Mod_PointInLeaf(q, world);
-        return leaf && leaf->contents == CONTENTS_SOLID;
+        constexpr float reach = 2.f * faceGap + contactDepth;
+        for (const int i : worldtrace::brushModelEntities())
+        {
+            const entity_t& e  = cl_entities[i];
+            const glm::vec3 p  = at - geom::vec(e.origin);
+            const float*    lo = e.model->mins;
+            const float*    hi = e.model->maxs;
+            if (p.x < lo[0] - reach || p.x > hi[0] + reach || p.y < lo[1] - reach || p.y > hi[1] + reach ||
+                p.z < lo[2] - reach || p.z > hi[2] + reach || !Mod_IsBspSubmodel(e.model) ||
+                e.model->hulls[0].firstclipnode < 0)
+            {
+                continue;
+            }
+            trees[count++] = SolidTree{e.model->nodes + e.model->hulls[0].firstclipnode,
+                                       &e.model->hulls[0],
+                                       geom::vec(e.origin)};
+            if (count == static_cast<int>(trees.size()))
+            {
+                break;
+            }
+        }
+    }
+    // The nearest solid leaf within `reach` of `p`, and the tree it is of.
+    const auto nearestSolid = [&](const glm::vec3& p, float reach, int& tree)
+    {
+        NearLeaf best{reach};
+        for (int i = 0; i < count; i++)
+        {
+            const float was = best.dist;
+            nearestLeaf(trees[i].root, p - trees[i].org, true, 0.f, glm::vec3{0.f}, best);
+            tree = best.dist < was ? i : tree;
+        }
+        return best;
     };
-    if (!solid(at))
+    // How far from `p` to `end` it is open.
+    const auto open = [&](const glm::vec3& p, const glm::vec3& end)
     {
-        return at;
+        float fraction = 1.f;
+        for (int i = 0; i < count; i++)
+        {
+            trace_t trace;
+            ZA_MEMSET(&trace, 0, sizeof trace);
+            trace.fraction    = 1.f;
+            const glm::vec3 a = p - trees[i].org, b = end - trees[i].org;
+            vec3_t          from{a.x, a.y, a.z}, to{b.x, b.y, b.z};
+            SV_RecursiveHullCheck(trees[i].hull, trees[i].hull->firstclipnode, 0.f, 1.f, from, to, &trace);
+            fraction = za::min(fraction, trace.fraction);
+        }
+        return fraction;
+    };
+    glm::vec3     p        = at;
+    bool          within   = false; // (p maybe in a solid)
+    constexpr int maxFaces = 4;     // (out of one, then off it and a corner's other two)
+    for (int k = 0; k < maxFaces; k++)
+    {
+        int            tree = 0;
+        const NearLeaf face = nearestSolid(p, faceGap, tree);
+        within              = face.dist <= 0.f;
+        if (face.dist > faceGap - 0.1f)
+        {
+            return p;
+        }
+        if (!within)
+        {
+            // Off the face: as far as there is room, half way between two.
+            const float look = 2.f * faceGap - face.dist;
+            const float room = face.dist + look * open(p, p + face.way * look);
+            const float want = za::min(faceGap, room * 0.5f);
+            if (want <= face.dist + 0.1f)
+            {
+                return p;
+            }
+            p += face.way * (want - face.dist);
+            continue;
+        }
+        NearLeaf out{contactDepth};
+        nearestLeaf(trees[tree].root, p - trees[tree].org, false, 0.f, glm::vec3{0.f}, out);
+        if (out.dist >= contactDepth)
+        {
+            break;
+        }
+        p -= out.way * (out.dist + 0.1f);
+    }
+    int  tree   = 0;
+    auto inside = [&](const glm::vec3& q) { return nearestSolid(q, 0.01f, tree).dist <= 0.f; };
+    if (!within || !inside(p))
+    {
+        return p;
     }
     const glm::vec3 d   = head - at;
     const float     len = glm::length(d);
@@ -1717,10 +1847,10 @@ glm::vec3 outOfSolid(const glm::vec3& at, const glm::vec3& head)
     // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): exact: k/16 start and step, no drift
     for (float step = 2.f; step <= za::min(32.f, len); step += 2.f)
     {
-        const glm::vec3 p = at + dir * step;
-        if (!solid(p))
+        const glm::vec3 q = at + dir * step;
+        if (!inside(q))
         {
-            return p + dir * 1.f; // (and a unit clear of the surface)
+            return q + dir * 1.f; // (and a unit clear of the surface)
         }
     }
     return at;
@@ -2317,11 +2447,11 @@ extern "C" void VR_SndListener(float* origin, float* forward, float* right, floa
             {
                 // A sound from inside a brush model (a door's: its box's middle) is taken out of it, towards the
                 // listener, or its own faces would hide it.
-                glm::vec3 at{snd_channels[c].origin[0], snd_channels[c].origin[1], snd_channels[c].origin[2]};
-                const int e = snd_channels[c].entnum;
-                if (e > 0 && e < cl.num_entities && cl_entities[e].model && cl_entities[e].model->type == mod_brush)
+                glm::vec3       at{snd_channels[c].origin[0], snd_channels[c].origin[1], snd_channels[c].origin[2]};
+                const int       e   = snd_channels[c].entnum;
+                const entity_t* ent = e > 0 && e < cl.num_entities ? &cl_entities[e] : nullptr;
+                if (ent && ent->model && ent->model->type == mod_brush)
                 {
-                    const entity_t* ent    = &cl_entities[e];
                     const glm::vec3 mins   = geom::vec(ent->origin) + geom::vec(ent->model->mins);
                     const glm::vec3 maxs   = geom::vec(ent->origin) + geom::vec(ent->model->maxs);
                     const glm::vec3 d      = L.listener.pos - at;
@@ -2354,7 +2484,13 @@ extern "C" void VR_SndListener(float* origin, float* forward, float* right, floa
                         }
                     }
                 }
-                s.pos = toSteam(outOfSolid(at, L.listener.pos), f.unitsPerMetre);
+                // (Found again when it moves, and ten times a second: a door may have.)
+                SoundPlace& place = L.places[v];
+                if (place.serial != s.serial || place.at != at || realtime - place.time > 0.1 || realtime < place.time)
+                {
+                    place = SoundPlace{s.serial, realtime, at, outOfSolid(at, L.listener.pos)};
+                }
+                s.pos = toSteam(place.out, f.unitsPerMetre);
                 n     = v + 1;
             }
         }

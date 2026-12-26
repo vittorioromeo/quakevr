@@ -3,6 +3,7 @@
     #ifndef NOMINMAX
         #define NOMINMAX
     #endif
+    #include "vr_game_values.hpp"
     #include <winsock2.h>
 #endif
 #include "vr_slimelegs.hpp"
@@ -427,15 +428,15 @@ int gesture(Session& s, Leg& l, V foot, float dt, double now, bool allowed, floa
     }
     if (!l.armed)
         return 0;
-    const float knee    = (l.rawThigh.z + 1.f) * 0.43f;
-    l.kneePeak          = za::max(l.kneePeak, knee);
-    l.peak              = za::max(l.peak, foot.z);
-    const V     pos     = rotate(foot, yaw - head);
-    V           v       = rotate(l.velocity, yaw - head) / clock;
-    const float height  = za::max(0.f, foot.z - s.drop);
-    const float out     = (pos.x * v.x + pos.y * v.y) / za::max(r, 0.01f);
-    const float lateral = (pos.x * v.y - pos.y * v.x) / za::max(r, 0.01f);
-    int         impulse = 0;
+    const float knee           = (l.rawThigh.z + 1.f) * 0.43f;
+    l.kneePeak                 = za::max(l.kneePeak, knee);
+    l.peak                     = za::max(l.peak, foot.z);
+    const V            pos     = rotate(foot, yaw - head);
+    V                  v       = rotate(l.velocity, yaw - head) / clock;
+    const float        height  = za::max(0.f, foot.z - s.drop);
+    const float        out     = (pos.x * v.x + pos.y * v.y) / za::max(r, 0.01f);
+    const float        lateral = (pos.x * v.y - pos.y * v.x) / za::max(r, 0.01f);
+    qvr::StrikeImpulse strike;
     // Wait briefly for extension. A straight side kick rises, a shin
     // sweep stays low, and the fastest part often precedes contact.
     // Raising a knee with a hanging shin is a chamber, not a kick.
@@ -489,7 +490,7 @@ int gesture(Session& s, Leg& l, V foot, float dt, double now, bool allowed, floa
     if (l.downSpeed >= speed && (l.peak >= reach * 0.5f || l.kneePeak >= 0.18f) && height < 0.14f &&
         l.peak - foot.z > 0.09f && r < 0.60f)
     {
-        impulse  = 114;
+        strike   = qvr::StrikeImpulse::stomp;
         measured = l.downSpeed;
         v        = l.fall;
     }
@@ -498,13 +499,14 @@ int gesture(Session& s, Leg& l, V foot, float dt, double now, bool allowed, floa
         v        = l.windup;
         measured = l.highSpeed;
         // A low diagonal cut across the target is a sweep too.
-        impulse = height < za::clamp(vr_bodytrack_slime_sweep.value, 0.05f, 0.40f) &&
-                          (l.arc || za::abs(v.y) > 0.65f * za::abs(v.x))
-                      ? 113
-                      : 19;
+        strike = height < za::clamp(vr_bodytrack_slime_sweep.value, 0.05f, 0.40f) &&
+                         (l.arc || za::abs(v.y) > 0.65f * za::abs(v.x))
+                     ? qvr::StrikeImpulse::sweep
+                     : qvr::StrikeImpulse::kick;
     }
-    if (!impulse)
+    else
         return 0;
+    const int impulse = static_cast<int>(strike);
     // The high nibble carries the kick heading relative to the head, in 15
     // degree steps. The sweep's low bit 3 selects the direction of its arc.
     // A vertical stomp has no reliable azimuth. Default to the space
@@ -514,10 +516,11 @@ int gesture(Session& s, Leg& l, V foot, float dt, double now, bool allowed, floa
     const float top     = za::clamp(vr_bodytrack_slime_maxspeed.value, speed + 0.1f, 8.f);
     const float power   = 0.55f + za::clamp((measured - speed) / (top - speed), 0.f, 1.f);
     s.tag               = ((sector + 8) << 4) | VrKick::active | VrKick::posed |
-                          ((impulse == 113 && l.windupLateral > 0.f) ? VrKick::sweepLeft : 0);
+                          ((strike == qvr::StrikeImpulse::sweep && l.windupLateral > 0.f) ? VrKick::sweepLeft : 0);
     s.push              = rotate(glm::normalize(v), head) * (power * 8.f);
     s.target            = rotate(ankleUnits(l), yaw);
-    s.target.z          = impulse == 114 ? 2.f : 3.f + za::max(0.f, s.target.z - s.drop * units::metresToUnits());
+    s.target.z = strike == qvr::StrikeImpulse::stomp ? 2.f
+                                                     : 3.f + za::max(0.f, s.target.z - s.drop * units::metresToUnits());
     // Offset from hip centre to ankle and toe.
     s.target += rotate(V{0.f, &l == s.legs ? 4.f : -4.f, 0.f}, head);
     if (r > 0.08f)

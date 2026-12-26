@@ -227,7 +227,10 @@ b3BodyId b3CreateBody( b3WorldId worldId, const b3BodyDef* def )
 			B3_ASSERT( b3GetSolverSet( world, setId )->setIndex == B3_NULL_INDEX );
 		}
 
-		b3GetSolverSet( world, setId )->setIndex = setId;
+		b3SolverSet* sleeping = b3GetSolverSet( world, setId );
+		sleeping->setIndex = setId;
+		b3Array_Reserve( sleeping->bodySims, 1 );
+		b3Array_Reserve( sleeping->islandSims, 1 );
 	}
 
 	B3_ASSERT( 0 <= setId && setId < b3GetSolverSetCount( world ) );

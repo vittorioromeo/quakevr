@@ -1,10 +1,15 @@
 // vr_flatbulk.cpp -- see vr_flatbulk.hpp.
 
 #include "vr_flatbulk.hpp"
+#include "vr_seat.hpp"
+#include "Zancle/Container/InPlaceVector.hpp"
+#include "Zancle/Math/Tan.hpp"
+#include <glm/trigonometric.hpp>
 
 #include "vr_flatplay.hpp"
 #include "vr_hands.hpp"
 #include "vr_jobs.hpp"
+#include "vr_mem.hpp"
 #include "vr_tracy.h"
 #include "tunables/vr_tunables_flat.hpp"
 
@@ -92,13 +97,34 @@ struct Shape // a convex one on the screen (-1..1 both ways)
 jobs::Site boundsSite{"flat: a big held thing's places"}; // seat-shared: a parallelFor site's counters (vr_jobs_sites)
 
 // A thing's outermost points in the hand's own axes.
+struct Try
+{
+    float     off; // how far from the wanted one
+    glm::vec3 share;
+    int       turn;       // of `turns`
+    float     dear{0.f};  // what its corners alone cost for what they cover
+    float     least{0.f}; // and all of it at the least
+};
+struct Candidates
+{
+    glm::vec3                              wanted{};
+    za::InPlaceVector<Try, 6 * 5 * 4 * 16> tries;
+    auto                                   members()
+    {
+        return mem::list(wanted, tries);
+    }
+};
+// The ordering is independent of geometry, hand, view and reach. Each solve
+// overwrites the scores it uses and joins its workers before the next seat.
+mem::Cache<Candidates> grabCandidates{"flat grab candidates", mem::MapChange}; // seat-shared
+
 struct Points
 {
-    za::Array<glm::vec3, 32> p{};
-    int                      n{0};
+    za::Array<glm::vec3, held::outlineCapacity> p{};
+    int                                         n{0};
 };
 
-[[nodiscard]] Points inHand(const Fit& fit, const za::Vector<glm::vec3>& outer)
+[[nodiscard]] Points inHand(const Fit& fit, const held::Outline& outer)
 {
     Points out;
     out.n = static_cast<int>(za::min(outer.size(), out.p.size()));
@@ -138,11 +164,14 @@ struct Points
 // Their outline on the screen (they turned as the hand is) with the hand at `at`.
 [[nodiscard]] Shape outlineOf(const Points& points, const glm::vec2& lens, const glm::vec3& at)
 {
-    za::Array<glm::vec3, 32>     eye;
-    za::Array<glm::vec2, 32 * 5> seen;
-    const int                    count = points.n;
-    int                          n     = 0;
-    const auto                   put   = [&](const glm::vec3& p)
+    za::Array<glm::vec3, held::outlineCapacity> eye;
+    // With f points in front we emit f + f*(N-f) candidates, at most
+    // floor((N+1)^2/4). Dropping a late intersection changes the silhouette.
+    constexpr int                         side = held::outlineCapacity + 1;
+    za::Array<glm::vec2, side * side / 4> seen;
+    const int                             count = points.n;
+    int                                   n     = 0;
+    const auto                            put   = [&](const glm::vec3& p)
     {
         if (n < static_cast<int>(seen.size()))
         {
@@ -271,23 +300,48 @@ struct Points
 
 } // namespace
 
-bool fits(const Fit& fit, int ent, const glm::vec3& origin, const glm::mat3& turn, const glm::vec2& lens)
+// The current seat's last rendered projection includes its tile, zoom and status bar.
+glm::vec2 viewLens()
 {
-    return fit.ent == ent && glm::distance(fit.origin, origin) < 0.25f && glm::dot(fit.turn[0], turn[0]) > 0.9995f &&
-           glm::dot(fit.turn[2], turn[2]) > 0.9995f && glm::distance(fit.lens, lens) < 0.01f;
+    const auto& view = seat::projection();
+    return {za::tan(glm::radians(view.fov_x) * 0.5f), za::tan(glm::radians(view.fov_y) * 0.5f)};
 }
 
-void solve(Fit&                         fit,
-           const za::Vector<glm::vec3>& outer,
-           const za::Vector<glm::vec3>& held,
-           const glm::vec3&             shoulder,
-           float                        span,
-           float                        side)
+Settings settings()
+{
+    using flatplay::poseNum;
+    return {{poseNum(vr_flat_guard_fwd), poseNum(vr_flat_guard_out), poseNum(vr_flat_guard_down)},
+            {vr_flat_bulk_fwd.value, vr_flat_bulk_out.value, vr_flat_bulk_down.value},
+            poseNum(vr_flat_guard_pitch),
+            vr_flat_bulk_pitch.value,
+            vr_flat_bulk_yaw.value,
+            vr_flat_bulk_share.value,
+            flatplay::armReach()};
+}
+
+bool fits(const Fit&           fit,
+          int                  ent,
+          const glm::vec3&     origin,
+          const glm::mat3&     turn,
+          const glm::vec2&     lens,
+          const held::DrawnAs& shape,
+          const Settings&      options,
+          const glm::vec3&     shoulder)
+{
+    return fit.ent == ent && fit.shape == shape && fit.options == options &&
+           glm::distance(fit.shoulder, shoulder) < 0.25f && glm::distance(fit.origin, origin) < 0.25f &&
+           glm::dot(fit.turn[0], turn[0]) > 0.9995f && glm::dot(fit.turn[2], turn[2]) > 0.9995f &&
+           glm::distance(fit.lens, lens) < 0.01f;
+}
+
+void solve(Fit& fit, const held::Outline& outer, const held::Outline& held, float side)
 {
     QVR_TRACY_SCOPE(tracyScope, "flat: a big held thing's place");
-    using flatplay::poseNum;
-    const float most  = za::clamp(vr_flat_bulk_share.value, 5.f, 100.f) * 0.01f;
-    const auto  place = [&](float fwd, float out, float down) { return glm::vec3{fwd, -side * out, -down} * span; };
+    const Settings& opt      = fit.options;
+    const glm::vec3 shoulder = fit.shoulder;
+    const float     span     = opt.reach;
+    const float     most     = za::clamp(opt.share, 5.f, 100.f) * 0.01f;
+    const auto      place = [&](float fwd, float out, float down) { return glm::vec3{fwd, -side * out, -down} * span; };
 
     bool loose = outer.size() != held.size();
     for (za::SizeT i = 0; !loose && i < outer.size(); i++)
@@ -297,11 +351,9 @@ void solve(Fit&                         fit,
 
     // In the fist's guard, as any prop: small enough, it stays there.
     const Points whole = inHand(fit, outer);
-    const Shape  guard = outlineOf(turnedBy(turned(poseNum(vr_flat_guard_pitch), 0.f), whole),
+    const Shape  guard = outlineOf(turnedBy(turned(opt.guardPitch, 0.f), whole),
                                    fit.lens,
-                                   shoulder + place(poseNum(vr_flat_guard_fwd),
-                                                    poseNum(vr_flat_guard_out),
-                                                    poseNum(vr_flat_guard_down)));
+                                   shoulder + place(opt.guard.x, opt.guard.y, opt.guard.z));
     fit.on             = shareOf(guard, middleOf) > 0.002f || shareOf(guard) > most * 0.4f;
     if (!fit.on)
     {
@@ -310,16 +362,8 @@ void solve(Fit&                         fit,
 
     // Else the place and turn nearest the wanted one that leave the middle free and cover little: the nearer first, so
     // the far ones are never measured.
-    const glm::vec3 wanted{vr_flat_bulk_fwd.value, vr_flat_bulk_out.value, vr_flat_bulk_down.value};
-    const float     pitch0 = vr_flat_bulk_pitch.value, yaw0 = vr_flat_bulk_yaw.value;
-    struct Try
-    {
-        float     off; // how far from the wanted one
-        glm::vec3 share;
-        int       turn;       // of `turns`
-        float     dear{0.f};  // what its corners alone cost for what they cover
-        float     least{0.f}; // and all of it at the least
-    };
+    const glm::vec3 wanted = opt.wanted;
+    const float     pitch0 = opt.pitch, yaw0 = opt.yaw;
     constexpr float leans[] = {0.f, 20.f, -20.f, 40.f};
     struct Turn
     {
@@ -336,26 +380,30 @@ void solve(Fit&                         fit,
         t.held  = turnedBy(t.axes, part);
         t.few   = corners(t.whole);
     }
-    za::Vector<Try> tries;
-    tries.reserve(6 * 5 * 4 * 16);
-    for (const float down : {0.f, 0.15f, 0.3f, 0.45f, 0.6f, 0.75f})
+    auto& tries = grabCandidates.tries;
+    if (tries.empty() || grabCandidates.wanted != wanted)
     {
-        for (const float out : {0.f, 0.15f, 0.3f, 0.45f, 0.6f})
+        grabCandidates.wanted = wanted;
+        tries.clear();
+        for (const float down : {0.f, 0.15f, 0.3f, 0.45f, 0.6f, 0.75f})
         {
-            for (const float fwd : {0.7f, 0.55f, 0.4f, 0.25f})
+            for (const float out : {0.f, 0.15f, 0.3f, 0.45f, 0.6f})
             {
-                const glm::vec3 share{fwd, out, down};
-                for (int i = 0; i < 16 && glm::length(share) <= 0.95f; i++) // (within the arm)
+                for (const float fwd : {0.7f, 0.55f, 0.4f, 0.25f})
                 {
-                    tries.pushBack(
-                        {glm::distance(share, wanted) + za::fabs(leans[i / 4]) / 90.f + za::fabs(leans[i % 4]) / 120.f,
-                         share,
-                         i});
+                    const glm::vec3 share{fwd, out, down};
+                    for (int i = 0; i < 16 && glm::length(share) <= 0.95f; i++) // (within the arm)
+                    {
+                        tries.pushBack(
+                            {glm::distance(share, wanted) + za::fabs(leans[i / 4]) / 90.f + za::fabs(leans[i % 4]) / 120.f,
+                             share,
+                             i});
+                    }
                 }
             }
         }
+        za::quickSort(tries.begin(), tries.end(), [](const Try& a, const Try& b) { return a.off < b.off; });
     }
-    za::quickSort(tries.begin(), tries.end(), [](const Try& a, const Try& b) { return a.off < b.off; });
     const float mid  = loose ? middleLoose : middleOf;
     const auto  at   = [&](const Try& t) { return shoulder + place(t.share.x, t.share.y, t.share.z); };
     const auto  dear = [&](const Shape& o) { return 8.f * shareOf(o, mid) + 10.f * za::max(0.f, shareOf(o) - most); };
@@ -433,4 +481,27 @@ void solve(Fit&                         fit,
     fit.axes = turns[static_cast<za::SizeT>(tryOf(won).turn)].axes;
 }
 
+#ifndef QVR_NO_TESTS
+bool projectionOrderTest()
+{
+    // This 26-point sphere straddles the near plane. The old 160-candidate
+    // limit discarded an extreme edge in just one of these two orders.
+    const glm::vec3 x = glm::normalize(glm::vec3{1.f, -3.f, 2.f});
+    const glm::vec3 y = glm::normalize(glm::cross(glm::vec3{0.f, 0.f, 1.f}, x));
+    const glm::vec3 z = glm::cross(x, y);
+    Points          forward, reverse;
+    for (int i = 0; i < 27; ++i)
+    {
+        if (i == 13)
+            continue;
+        const glm::vec3 v = glm::normalize(glm::vec3(i % 3 - 1, i / 3 % 3 - 1, i / 9 - 1)) * 3.f;
+        const glm::vec3 point{glm::dot(v, x), glm::dot(v, y), glm::dot(v, z)};
+        forward.p[static_cast<za::SizeT>(forward.n++)]      = point;
+        reverse.p[static_cast<za::SizeT>(25 - reverse.n++)] = point;
+    }
+    const auto  share = [](const Points& p) { return shareOf(outlineOf(p, glm::vec2{1.f}, {1.f, -1.f, -2.f})); };
+    const float area  = share(forward);
+    return za::fabs(area - 0.763872f) < 0.0001f && za::fabs(area - share(reverse)) < 0.0001f;
+}
+#endif
 } // namespace qvr::flatbulk

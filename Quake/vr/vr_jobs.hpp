@@ -343,7 +343,7 @@ private:
 
 // A task made once and posted again and again without an allocation (Box3D's step tasks: vr_box3d.cpp, "Box3D on the
 // pool"): post(pool, fn, context) queues fn(context); wait() returns once it ran, running it on the waiting thread if
-// no worker has started it yet (as Future::get). Posted again only after wait(); destroyed, it waits.
+// no worker has started it yet (as Future::get). Posted again only after ready() or wait(). Destruction waits.
 class Task
 {
 public:
@@ -352,8 +352,9 @@ public:
     Task(const Task&)            = delete;
     Task& operator=(const Task&) = delete;
 
-    void post(Pool& pool, void (*fn)(void*), void* context QVR_JOBS_WHERE);
-    void wait() noexcept;
+    void               post(Pool& pool, void (*fn)(void*), void* context QVR_JOBS_WHERE);
+    [[nodiscard]] bool ready() const noexcept;
+    void               wait() noexcept;
 
     struct Job;
 

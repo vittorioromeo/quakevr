@@ -116,6 +116,7 @@ void              testReverbHalf(Result& res);
 void              testDoppler(Result& res);
 void              testNearField(Result& res);
 void              testDistance(Result& res);
+void              testWalls(Result& res);
 void              testHands(Result& res);
 void              bench(Result& res);
 void              testFullBand(Result& res);

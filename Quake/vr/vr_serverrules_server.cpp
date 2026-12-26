@@ -6,6 +6,10 @@
 #include "console.h"
 #include "cvar.h"
 #include "host.h"
+extern "C"
+{
+#include "host_local.h"
+}
 #include "server.h"
 #include "vr_shared_world.hpp"
 #include "vr_protocol.hpp"
@@ -14,6 +18,12 @@ namespace qvr::serverrules
 {
 namespace
 {
+// Even a single slot can be a remote player on a dedicated server.
+bool localSolo()
+{
+    return svs.maxclients <= 1 && Host_LocalClient() != nullptr;
+}
+
 struct Broadcast
 {
     bool                built{};
@@ -74,7 +84,7 @@ void writeRules(const Broadcast& state, sizebuf_t* msg, const int* which, int co
 void serverWriteAll(sizebuf_t* msg)
 {
     auto& state = broadcast.get();
-    if (svs.maxclients <= 1)
+    if (localSolo())
     {
         return; // (single player: its own rules)
     }
@@ -93,7 +103,7 @@ void serverWriteAll(sizebuf_t* msg)
 void serverFrame()
 {
     auto& state = broadcast.get();
-    if (!state.built || svs.maxclients <= 1)
+    if (!state.built || localSolo())
     {
         return; // (serverReset builds them with the map)
     }
@@ -116,7 +126,7 @@ void serverFrame()
 void serverReset()
 {
     auto& state = broadcast.get();
-    if (svs.maxclients <= 1)
+    if (localSolo())
     {
         return; // (single player: nothing to send, nothing gathered)
     }

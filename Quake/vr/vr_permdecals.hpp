@@ -19,6 +19,7 @@
 #pragma once
 
 #include "Zancle/Container/Vector.hpp"
+#include "Zancle/Vocabulary/Span.hpp"
 
 #include <glm/vec3.hpp>
 
@@ -82,11 +83,11 @@ void              vertexForWorldSurface(int worldSurf, const glm::vec3& worldPos
 // their own while GPU slot `slot` holds them. pieceFace: face `k` of the slot's brush (`poly` in world space, `normal`
 // out of it) as it is uploaded: its place for vertexForPieceFace until the next call, the marks kept in its plane baked
 // on it; -1: none (`worldSurf` holds all of it, or no pages left). releasePiece: the slot's faces from `first` on gone.
-[[nodiscard]] int pieceFace(int slot, int k, const za::Vector<glm::vec3>& poly, const glm::vec3& normal, int worldSurf);
+[[nodiscard]] int pieceFace(int slot, int k, za::Span<const glm::vec3> poly, const glm::vec3& normal, int worldSurf);
 void              vertexForPieceFace(int face, const glm::vec3& worldPos, float out[4]);
 void              releasePiece(int slot, int first = 0);
 // Whether a mark baked on piece face `poly` shows there: it has pages of its own, or one world surface's hold it all.
-[[nodiscard]] bool pieceFaceShows(const za::Vector<glm::vec3>& poly, const glm::vec3& normal);
+[[nodiscard]] bool pieceFaceShows(za::Span<const glm::vec3> poly, const glm::vec3& normal);
 
 // vr_permdecal_info: the layer's pages, atlas and stamps.
 void info_f();
