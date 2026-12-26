@@ -3,10 +3,11 @@
 quit, with whatever renders in the tree now. No picture is judged (what isn't ported yet is black): only that the game gets
 through the scene and out again, says nothing it shouldn't, and that every picture asked for was written.
 
-  python Misc/quakevr/vulkan/null_scenes.py <tree> [--only RE] [--jobs 2] [--frames 200] [--undrawn] [--pre "cmd;cmd"]
+  python Misc/quakevr/vulkan/null_scenes.py <tree> [--only RE] [--jobs 2] [--frames 200] [--undrawn] [--flat] [--pre "cmd;cmd"]
                                             [--extra-args "-vkallpasses"]
 The window is hidden, but the renderer runs as in play: every pass is gathered and drawn into nothing. --undrawn: as the
-undrawn tests run (run.sh -NoDraw), the screen never updated. --part 1/3: every third scene, for runs side by side.
+undrawn tests run (run.sh -NoDraw), the screen never updated. --flat: the headset's scenes on the
+flat screen, as golden.py --flat. --part 1/3: every third scene, for runs side by side.
 A line a scene; ends on "null_scenes: N passed, M failed". All 64 take about ten minutes with two games at once.
 """
 import argparse
@@ -71,6 +72,7 @@ def main():
     ap.add_argument("--first-lane", type=int, default=51)
     ap.add_argument("--frames", type=int, default=200)
     ap.add_argument("--part", default="1/1")
+    ap.add_argument("--flat", action="store_true")
     ap.add_argument("--undrawn", action="store_true")
     ap.add_argument("--pre", default="")
     ap.add_argument("--extra-args", default="")
@@ -78,10 +80,10 @@ def main():
     args.logs = "%s/%s/scratch/null_scenes" % (golden.AGENTS, args.tree)
     part, parts = (int(x) for x in args.part.split("/"))
     for lane in range(args.first_lane, args.first_lane + args.jobs):
-        for base in {s.base for s in golden.scenes(args.only)}:
+        for base in {s.base for s in golden.scenes(args)}:
             lane_links.link(args.tree, base, lane)
     todo = queue.Queue()
-    for s in golden.scenes(args.only)[part - 1 :: parts]:
+    for s in golden.scenes(args)[part - 1 :: parts]:
         todo.put(s)
     results, lock = [], threading.Lock()
 

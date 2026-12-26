@@ -1,6 +1,7 @@
 // Quake/r_hooks_stub.c -- an empty function for every hook of r_passes.h, for as long as the Vulkan port runs. Whoever writes the
 // real one deletes its line here (one line a function, by the piece that owns it: DESIGN.md, 2 and 11). At the end the file goes.
 #include <stdbool.h>
+#include <string.h>
 #include "r_passes.h"
 // ---- C1
 void R_Uploads_Frame (const r_view_t *views, int count) { (void) views, (void) count; }
@@ -66,6 +67,19 @@ bool VR_Wash_Gather (r_view_t *v) { (void) v; return false; }
 void VR_PortalMask_Draw (qvk_cmd *c, const r_view_t *v) { (void) c, (void) v; }
 void VR_Wash_Draw (qvk_cmd *c, const r_view_t *v) { (void) c, (void) v; }
 int VR_PortalViews (const r_view_t *of, r_view_t *out, int max) { (void) of, (void) out, (void) max; return 0; }
+bool R_ViewFrustum (r_view_t *v) // r_passes.c's. Planes of zeros hold everything: nothing is culled; the axes are the world's
+{
+	int e, i;
+	memset (v->frustum, 0, sizeof (v->frustum));
+	memset (v->axes, 0, sizeof (v->axes));
+	for (i = 0; i < 3; i++)
+	{
+		for (e = 0, v->middle[i] = 0.f; e < v->eyes; e++)
+			v->middle[i] += v->origin[e][i] / (float) v->eyes;
+		v->axes[i][i] = 1.f;
+	}
+	return true;
+}
 // ---- F1
 bool VR_Grass_Gather (r_view_t *v) { (void) v; return false; }
 // ---- F2

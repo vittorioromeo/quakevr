@@ -2,7 +2,7 @@
 #pragma once
 #include "vk_native.h"
 #define VK_FRAMES 3
-#define VK_FN(name) extern PFN_##name name;                    // vk_functions.inc: the ~140 functions that we use, loaded for the device
+#define VK_FN(name) extern PFN_##name name;                    // vk_functions.inc: the ~160 functions that we use, loaded for the device (1.1: section 8)
 #include "vk_functions.inc"
 #undef VK_FN
 typedef enum { VKM_GPU, VKM_UPLOAD /* mapped, device local where there is such */, VKM_READBACK /* cached */, VKM_TILE /* lazily allocated */ } vk_memkind;
