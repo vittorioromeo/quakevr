@@ -8,6 +8,17 @@ r_passes.c
 r_passes_test.c
 view.c
 vr/iw/gl_rmain_sceneviewport.c
+gl_texmgr.c
+gl_model_view.c
+vr/vr_pbr.cpp
+vr/iw/gl_texmgr_upload.c
+vr/iw/gl_texmgr_normalmaps.c
+vr/iw/gl_texmgr_variants.c
+vr/iw/gl_texmgr_imagehash.c
+vr/iw/gl_texmgr_reloadalpha.c
+vr/iw/gl_texmgr_mipjobs.c
+vr/iw/gl_texmgr_tweaks.c
+vr/iw/gl_texmgr_samplertest.c
 vr/vr_engine_render.hpp
 vr/vr_gfx.hpp
 vr/vr_gfx_eyes_test.cpp

@@ -23,6 +23,7 @@
 #include "gl_model.h"
 #include "gl_texmgr.h"
 #include "glquake.h"
+#include "vr/vr_api_render.h"
 #include "q_gl.h"
 #include "q_sdl.h"
 #ifdef _WIN32
@@ -2019,6 +2020,37 @@ void		 *glXGetVisualFromFBConfig (void *display, void *config) { return UNUSED (
 int			  glXMakeCurrent (void *display, unsigned long drawable, void *context) { return UNUSED (display), UNUSED (drawable), UNUSED (context), 0; }
 nullproc_t	  glXGetProcAddressARB (const GLubyte *name) { return NullProc ((const char *) name); }
 #endif
+
+// ---- the texture manager's binding (gl_texmgr.h), for the files that still bind: gl_texmgr.c hands out qvk_tex, which are no names here --
+
+qboolean GL_BindNative (GLenum texunit, GLenum type, GLuint handle)
+{
+	GL_ActiveTextureFunc (texunit);
+	glBindTexture (type, handle);
+	return true;
+}
+
+qboolean GL_Bind (GLenum texunit, gltexture_t *texture)
+{
+	const GLenum type = texture && texture->flags & TEXPREF_CUBEMAP ? GL_TEXTURE_CUBE_MAP : texture && texture->flags & TEXPREF_ARRAY ? GL_TEXTURE_2D_ARRAY : GL_TEXTURE_2D;
+	return GL_BindNative (texunit, type, TexMgr_Use (texture));
+}
+
+void GL_BindTextures (GLuint first, GLsizei count, gltexture_t **textures)
+{
+	GLsizei i;
+	for (i = 0; i < count; i++)
+		GL_Bind (GL_TEXTURE0 + first + i, textures[i]);
+}
+
+void GL_DeleteNativeTexture (GLuint texnum)
+{
+	VR_NativeTextureDeleted (texnum);
+	glDeleteTextures (1, &texnum);
+}
+
+void GL_ClearBindings (void) {}
+void GL_CheckBindCache (void) {}
 
 // ---- of the ported gl_rmain.c and gl_rmisc.c: what the files that aren't ported yet still call of them ----------------------------------
 

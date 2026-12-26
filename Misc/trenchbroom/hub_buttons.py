@@ -6,7 +6,7 @@ that stone's. States: idle (+0<name>: red embers), pressed (+a<name>: yellow one
 (<name>off: a button that can't be used, the embers out; no animation's frame, so it never shows by itself). Made from it:
 - quakevr_dev.wad's textures, in Quake's palette, the embers in its fullbright colours (a map embeds these);
 - quakevr/textures/<texture>.png and <texture>_glow.png (none for off): the same texels in their true colours, each WHOLE
-  x WHOLE pixels: the game draws a picture from a file smooth (TexMgr_FilterMode), so at a pixel a texel they blurred into
+  x WHOLE pixels: the game draws a picture from a file smooth (TexMgr_SamplerOf), so at a pixel a texel they blurred into
   one another beside the pillar's sharp ones;
 - quakevr/textures/<texture>_norm.png: the normals, as fine as the pillar's (its map has 8 a unit, these 7), the height
   in alpha (255 the surface, 0 RELIEF units under it). The pressed frame has its own copy: the two pictures are too unlike

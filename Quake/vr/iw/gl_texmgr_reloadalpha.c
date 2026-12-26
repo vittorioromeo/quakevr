@@ -11,7 +11,7 @@ void TexMgr_ReloadAlphaTested (void)
 {
 	gltexture_t *glt;
 
-	in_reload_images = true; // no texture freed under the walk (see TexMgr_ReloadImages)
+	in_reload_images = true; // no texture freed under the walk
 	for (glt = active_gltextures; glt; glt = glt->next)
 		if (TexMgr_AlphaTested (glt))
 			TexMgr_ReloadImage (glt, -1, -1);
@@ -32,26 +32,22 @@ int TexMgr_FileTextureHashes (void (*fn) (void *ctx, const char *name, unsigned 
 
 	for (glt = active_gltextures; glt; glt = glt->next)
 	{
-		GLint w = 0, h = 0;
 		int mark, i, size;
 		unsigned hash = 2166136261u;
 		byte *texels;
-		if (!glt->texnum || !glt->source_file[0] || glt->source_format == SRC_LIGHTMAP || glt->target != GL_TEXTURE_2D)
+		if (!glt->texnum || !glt->source_file[0] || glt->source_format == SRC_LIGHTMAP || (glt->flags & (TEXPREF_CUBEMAP | TEXPREF_ARRAY)))
 			continue;
-		GL_Bind (GL_TEXTURE0, glt);
-		glGetTexLevelParameteriv (GL_TEXTURE_2D, 0, GL_TEXTURE_WIDTH, &w);
-		glGetTexLevelParameteriv (GL_TEXTURE_2D, 0, GL_TEXTURE_HEIGHT, &h);
-		if (w <= 0 || h <= 0)
-			continue;
-		size = w * h * 4;
+		size = glt->width * glt->height * 4;
 		mark = Hunk_LowMark ();
 		texels = (byte *) Hunk_Alloc (size);
-		VR_GLGetTexImage (GL_TEXTURE_2D, 0, GL_RGBA, GL_UNSIGNED_BYTE, texels); // QVR: its ES form under -glescompat (Android: no glGetTexImage)
-		for (i = 0; i < size; i++)
-			hash = (hash ^ texels[i]) * 16777619u;
+		if (TexMgr_ReadLevel (glt, 0, 0, texels))
+		{
+			for (i = 0; i < size; i++)
+				hash = (hash ^ texels[i]) * 16777619u;
+			fn (ctx, glt->name, hash);
+			n++;
+		}
 		Hunk_FreeToLowMark (mark);
-		fn (ctx, glt->name, hash);
-		n++;
 	}
 	return n;
 }

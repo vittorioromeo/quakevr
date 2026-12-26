@@ -301,7 +301,8 @@ void VR_PostDraw (qvk_cmd *c, const r_view_t *v)
 {
 	const qvk_image_desc *from = qvk_image_info (v->composite);
 	const float w = (float) q_max (from->width, 1), h = (float) q_max (from->height, 1);
-	const int variant = 0; // softemu's palette (q_min ((int) softemu, 2)) once gl_texmgr.c has it on this side: PaletteLUT_, PaletteBuffer
+	const int variant = q_min ((int) softemu, 2);
+	const qvk_bind palette = {0, GLPalette_Range (GLPalette_Postprocess ())}; // (its dispatch goes into BEFORE, not into this pass)
 	qvk_block_postprocess b = {0};
 	vr_postwater_t water[MAX_SPLITSEATS + 1];
 	const int draws = v->kind == R_VIEW_FLAT ? VR_PostWater (water) : 1;
@@ -323,6 +324,7 @@ void VR_PostDraw (qvk_cmd *c, const r_view_t *v)
 	b.BloomMap[0] = b.BloomMap[1] = 1.f;
 	b.GammaTexture_ = qvk_sample (v->composite, QVK_NEAREST);
 	b.WaterScene_ = qvk_sample (v->composite, QVK_LINEAR);
+	b.PaletteLUT_ = gl_palette_lut;
 	for (i = 0; i < draws; i++)
 	{
 		qvk_rect scissor = {0};
@@ -337,7 +339,7 @@ void VR_PostDraw (qvk_cmd *c, const r_view_t *v)
 			VectorCopy (d->up, b.WaterUp);
 			scissor = (qvk_rect) {d->scissor[0], d->scissor[1], d->scissor[2], d->scissor[3]};
 		}
-		qvk_draw (c, &(qvk_draw_desc) {.state = &poststates[variant], .block = &b, .blocksize = sizeof (b), .scissor = scissor, .count = 3});
+		qvk_draw (c, &(qvk_draw_desc) {.state = &poststates[variant], .block = &b, .blocksize = sizeof (b), .storage = &palette, .numstorage = variant ? 1 : 0, .scissor = scissor, .count = 3});
 	}
 }
 // QVR END
