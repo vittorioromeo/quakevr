@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""gate_pictures_test.py <agent>: the hub gate's pictures made in advance (setuppics, ROUND28): Setup's run and the
+"""gate_pictures_test.py <agent> [--mobile]: the hub gate's pictures made in advance (setuppics, ROUND28): Setup's run and the
 console command vr_gate_pictures give the same files, byte for byte, whatever the player's settings.
 
   1. Setup's way (-prepare <file> -preparepictures only,all), at the default settings, into a cache of its own;
@@ -8,7 +8,7 @@ console command vr_gate_pictures give the same files, byte for byte, whatever th
      campaign and every file of the game folder as they were;
      (Arena Mode's, the hub's choice that is no campaign, is one of them: the last);
   3. missing (nothing to make), cancel, one campaign, a name that isn't one, and in the hub the gate shows it anew;
-  4. refused in multiplayer, and under OpenGL ES (the shimmer);
+  4. refused in multiplayer and on Vulkan's mobile profile (--mobile runs just the mobile check);
   5. a campaign whose first map doesn't load: passed over, the others made.
 The caches: <tree>/scratch/gate_pictures_setup, _command. Ends "gate_pictures_test: N passed, M failed".
 """
@@ -62,7 +62,7 @@ class Game:
         open(self.inbox, "w").close()
         self.log_path = qvrtest.game_dir(agent) + "/qconsole.log"
         self.started, self.at, self.n = time.time(), 0, 0
-        self.run = subprocess.Popen([qvrtest.BASH, qvrtest.KIT + "/run.sh", agent, "-Script",
+        self.run = subprocess.Popen([qvrtest.BASH, qvrtest.KIT + "/run.sh", agent, "-Draw", "-Script",
                                      "vr_log_flush_frames 1;developer 1;host_maxfps 72;" + script, "-ExtraArgs",
                                      ("-cmdinbox %s %s" % (self.inbox, extra)).strip(), "-RealTime", "-Timeout", "1500", "-Filter", "."],
                                     stdout=open("%s/scratch/gate_pictures_%s.txt" % (tree, name), "w"), stderr=subprocess.STDOUT)
@@ -103,7 +103,7 @@ class Game:
         return self.between if self.wait_for("GP_B%d" % self.n) else ""
 
     def quit(self):
-        self.send("disconnect;quit")
+        self.send("disconnect;toggleconsole;quit")
         try:
             self.run.wait(timeout=60)
             return True
@@ -120,14 +120,28 @@ def prepare(agent, cache, mode):
     return progress.read_text(encoding="latin1") if progress.exists() else ""
 
 
+def mobile(agent, check):
+    g = Game(agent, "mobile", "map vrstart;wait10;echo GP_READY", "-vkmobile")
+    try:
+        if check(g.wait_for("GP_READY") is not None, "mobile hub ready"):
+            check(re.search(r"^VK_DEVICE: .*\(-vkmobile\)", g.log(), re.M) is not None, "mobile Vulkan profile active")
+            check("the arch keeps its shimmer" in g.said("vr_gate_pictures"), "mobile profile keeps the shimmer")
+            check("shown none" in g.said("vr_gate_picture"), "no stored picture on the mobile gate")
+    finally:
+        check(g.quit(), "the mobile game quit")
+
+
 def main():
     agent = sys.argv[1] if len(sys.argv) > 1 else "round28"
+    tally = qvrtest.Tally("gate_pictures_test")
+    check = tally.check
+    if "--mobile" in sys.argv[2:]:
+        mobile(agent, check)
+        return tally.verdict()
     tree = qvrtest.tree(agent)
     setup, command = Path(tree) / "scratch/gate_pictures_setup", Path(tree) / "scratch/gate_pictures_command"
     setup.mkdir(parents=True, exist_ok=True)
     command.mkdir(parents=True, exist_ok=True)
-    tally = qvrtest.Tally("gate_pictures_test")
-    check = tally.check
 
     lines = prepare(agent, setup, "only,all")
     n = len(re.findall(r"^picture \S+ made", lines, re.M))
@@ -200,12 +214,7 @@ def main():
     finally:
         check(g.quit(), "the game quit")
 
-    g = Game(agent, "gles", "map vrstart;wait10;echo GP_READY", "-glescompat")
-    try:
-        g.wait_for("GP_READY")
-        check("the arch keeps its shimmer" in g.said("vr_gate_pictures"), "OpenGL ES: says that the arch keeps its shimmer")
-    finally:
-        g.quit()
+    mobile(agent, check)
 
     # Dimension of the Past's first map (the one with a name of its own) hidden by a file that isn't a map, moved out
     # again at the end. (A damaged relit map would not do: the game sets it aside and plays the map as it came.)

@@ -1204,7 +1204,8 @@ extern "C" bool VR_Portals_Gather(r_view_t* v)
         v->set.image[QVK_VI_PORTALS] = picturesFor(*r, *v);
         r_framedata.portaluv[0]      = r->depth > 0 || v->direct ? 0.f : -static_cast<float>(v->area.x) * scale;
         r_framedata.portaluv[1]      = r->depth > 0 || v->direct ? 0.f : -static_cast<float>(v->area.y) * scale;
-        r_framedata.portaluv[2] = r_framedata.portaluv[3] = scale;
+        r_framedata.portaluv[2]      = scale;
+        r_framedata.portaluv[3]      = static_cast<float>(r->scale * r->step); // the layer's pixels to the root view's
     }
     if (r->depth > 0)
     {

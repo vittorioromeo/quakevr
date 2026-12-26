@@ -11,5 +11,3 @@
 # whole tests
 #
 # only these checks
-hub_picture_test.py E10 picture|the gate draws it
-hub_transition_test.py E10 its picture taken

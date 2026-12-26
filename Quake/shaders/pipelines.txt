@@ -2997,3 +2997,9 @@ quest  world_unlit_nomarks[DITHER=0,WORLD_ARRAYS=1]  0x80000000  1  NONE|RGBA|-|
 quest  world_unlit[DITHER=0,MODE=0,WORLD_ARRAYS=0]  0x80000000  1  NONE|RGBA|-|WORLD|TRIANGLES  scene:R11G11B10F/D24S8/x1/v2  # G6: vrstart, eye recovery
 quest  world_unlit[DITHER=0,MODE=1,WORLD_ARRAYS=1]  0x80000000  1  NONE|RGBA|-|WORLD_WIND|TRIANGLES  scene:R11G11B10F/D24S8/x1/v2  # G6: vrstart, eye recovery
 quest  world[OIT=0,DITHER=0,MODE=2,WORLD_ARRAYS=0]  0x80000000  -  ALPHA|RGBA|-|WORLD_WIND|TRIANGLES  scene:R11G11B10F/D24S8/x1/v2  # G6: vrstart, eye recovery
+play   grass                                                                        -          -    NONE|RGBA|-|BLADES|TRIANGLES               scene:R11G11B10F/D32FS8/x1/v2          # E10, portal and portal_loop
+play   grass_contact                                                                -          -    MUL|RGBA|-|BLADES|TRIANGLES                scene:R11G11B10F/D32FS8/x1/v2          # E10, portal and portal_loop
+play   vr_particles[PARTICLE_FORM=3,PARTICLE_HALF=0,PARTICLE_TRIMMED=0,PARTICLE_WASTED=0] -          -    PREMUL|RGBA|-|NONE|TRIANGLES               scene:R11G11B10F/D32FS8/x1/v2          # E10, portal and portal_loop
+play   world[OIT=1,DITHER=0,MODE=2,WORLD_ARRAYS=0]                                  -          -    OIT|RGBA|-|WORLD_WIND|TRIANGLES            scene:RGBA16F+R8/D32FS8/x1/v2          # E10, portal and portal_loop
+quest  world[OIT=1,DITHER=0,MODE=2,WORLD_ARRAYS=0]                                  0x80000000 -    OIT|RGBA|-|WORLD_WIND|TRIANGLES            scene:RGBA16F+R8/D24S8/x1/v1           # E10, portal and portal_loop
+quest  world_unlit[DITHER=0,MODE=1,WORLD_ARRAYS=1]                                  0x80000080 1    NONE|RGBA|COVERAGE|WORLD_WIND|TRIANGLES    scene:R11G11B10F/D24S8/x4/v2           # E10, portal and portal_loop

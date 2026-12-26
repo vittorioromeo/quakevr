@@ -102,7 +102,16 @@ vec4 LiquidPortal(vec3 pos, vec3 facing, out float eye)
             any(lessThan(pos, PortalMin[i].xyz - 2.0)) || any(greaterThan(pos, PortalMax[i].xyz + 2.0))) continue;
         vec2 size = vec2(textureSize(PortalScene, 0).xy);
         vec2 waver = vec2(sin(Time * 1.9 + dot(pos, vec3(0.071, 0.053, 0.089))), cos(Time * 1.6 + dot(pos, vec3(0.047, 0.083, 0.061))));
-        vec2 uv = (QVR_FRAGCOORD.xy * PortalUV.zw + PortalUV.xy) / size + waver * 0.0012;
+        vec2 uv = (QVR_FRAGCOORD.xy * PortalUV.z + PortalUV.xy) / size + waver * 0.0012;
+        if (PortalUV.w > 1.0)
+        {
+            // A nested gate used to be enlarged with nearest filtering to the root view's size
+            // before this linear tap. Keep that one-pixel blend at each texel boundary without
+            // storing the enlarged picture. Elsewhere read the centre of the coarse texel.
+            vec2 p = uv * size;
+            vec2 edge = floor(p + 0.5);
+            uv = (edge + clamp((p - edge) * PortalUV.w, -0.5, 0.5)) / size;
+        }
         eye = dot(EyePos, PortalPlane[i].xyz) - PortalPlane[i].w;
         return vec4(textureLod(PortalScene, vec3(uv, float(i + QVR_VIEW * (textureSize(PortalScene, 0).z / 2))), 0.0).rgb, PortalMin[i].w); // (one level: textureLod, no derivatives in this loop)
     }
