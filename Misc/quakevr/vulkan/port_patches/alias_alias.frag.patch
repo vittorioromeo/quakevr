@@ -108,16 +108,25 @@
 -	if (in_pdepth != 0.) // < 0: an authored map's heights (real steep relief: all the world's steps)
 +	if ((QVR_SETTINGS & QVR_NO_PARALLAX) == 0u && in_pdepth != 0.) // < 0: an authored map's heights (real steep relief: all the world's steps)
  	{
-@@ -195,3 +164,3 @@
+@@ -184,3 +153,7 @@
+ 	}
+-	QVR_MP vec4 result = Retro > 0 ? RetroSample(Tex_, uv, duvdx, duvdy, true) : textureGrad(Tex, uv, duvdx, duvdy);
++	QVR_MP vec4 result; // (no ?: with RetroSample, which is of full precision: the other read would be too)
++	if (Retro > 0)
++		result = RetroSample(Tex_, uv, duvdx, duvdy, true);
++	else
++		result = textureGrad(Tex, uv, duvdx, duvdy);
+ #endif
+@@ -195,3 +168,3 @@
  	float seamFlat = 0.0;
 -#ifndef QVR_APLAIN_NOSKIN
 +	if ((QVR_SETTINGS & QVR_MODEL_NO_SKIN) == 0u)
  	{
-@@ -204,3 +173,2 @@
+@@ -204,3 +177,2 @@
  	}
 -#endif // bare forearms' ends tinted to the hand's skin
  // the skin's masked texels dyed (Recolor: vr/vr_humlook.cpp instanceRows; [3].x 0: none); [3].w the mask shown (the
-@@ -247,6 +215,17 @@
+@@ -247,6 +219,17 @@
  	result.rgb += spec; // QVR
 -	result.rgb += WoundSheen(wounds, bumped); // QVR: wet blood and water shine
 -	result.rgb += GloveSheen(bumped, leatherGloss * leatherCover); // QVR: a glove's leather's soft sheen
@@ -139,7 +148,7 @@
 +		result.rgb += ModelRimReflect(n, bumped, skin, result.a); // QVR: rim light and reflections (vr/vr_envmap.cpp)
 +#endif
  #if POSEVERTTYPE == 2
-@@ -262,6 +241,6 @@
+@@ -262,6 +245,11 @@
  	QVR_MP vec3 fullbright = textureLod(FullbrightTex, uv, 0.).rgb; // fullbright: dimmed or boosted (QVR_ALIAS_FS_GLOW)
 -#elif defined(QVR_APLAIN_NOFB) // vr_gles_define's probe (C5f); qtune: a batch whose skins have no fullbrights (gl_shaders.c ALIASVAR_NOFB): no fullbright fetch
 +#else
@@ -147,9 +156,14 @@
 -#else
 -	QVR_MP vec3 fullbright = Retro > 0 ? RetroSample(FullbrightTex_, uv, duvdx, duvdy, false).rgb : textureGrad(FullbrightTex, uv, duvdx, duvdy).rgb; // QVR: uv moved by parallax mapping; retro textures
 +	if ((QVR_SETTINGS & QVR_MODEL_NO_FULLBRIGHT) == 0u) // (a batch whose skins have none: no fetch)
-+		fullbright = Retro > 0 ? RetroSample(FullbrightTex_, uv, duvdx, duvdy, false).rgb : textureGrad(FullbrightTex, uv, duvdx, duvdy).rgb; // QVR: uv moved by parallax mapping; retro textures
++	{
++		if (Retro > 0) // retro textures
++			fullbright = RetroSample(FullbrightTex_, uv, duvdx, duvdy, false).rgb;
++		else
++			fullbright = textureGrad(FullbrightTex, uv, duvdx, duvdy).rgb; // QVR: uv moved by parallax mapping
++	}
  #endif
-@@ -273,4 +252,6 @@
+@@ -273,4 +261,6 @@
  	result.rgb += wounds.glow; // QVR: a fresh burn's embers
 -#ifndef QVR_APLAIN_NOGLOW
 -	if (in_glow > 3.5) // QVR: an incandescent blade (vr/vr_meleehud.cpp hotGlow): 4 + 2 x its colour (16 levels a channel: r + 16g + 256b) + its strength (0..2); the metal glows from within, its bright parts most and yellower
@@ -158,11 +172,11 @@
 +	}
 +	else if (in_glow > 3.5) // QVR: an incandescent blade (vr/vr_meleehud.cpp hotGlow): 4 + 2 x its colour (16 levels a channel: r + 16g + 256b) + its strength (0..2); the metal glows from within, its bright parts most and yellower
  	{
-@@ -312,3 +293,2 @@
+@@ -312,3 +302,2 @@
  	}
 -#endif
  	result.rgb += morphSeam; // QVR: a morph's glowing seam
-@@ -323,5 +303,5 @@
+@@ -323,5 +312,5 @@
  	result.rgb = QvrSceneTone(result.rgb); // QVR: above 1 in the eyes' float scene (vr_tonemap); rolled off straight into an eye's image
 -	float fog = exp2(abs(Fog.w) * -dot(in_pos, in_pos));
 +	float fog = exp2(abs(BatchFog.w) * -dot(in_pos, in_pos));
@@ -170,7 +184,7 @@
 -	result.rgb = mix(Fog.rgb, result.rgb, fog);
 +	result.rgb = mix(BatchFog.rgb, result.rgb, fog);
  	out_fragcolor = result;
-@@ -329,6 +309,6 @@
+@@ -329,6 +318,6 @@
  	// Note: sign bit is used as overbright flag
 -	if (abs(Fog.w) > 0.)
 +	if (abs(BatchFog.w) > 0.)
@@ -179,7 +193,7 @@
 -		if (ScreenDither != 0.) out_fragcolor.rgb += SCREEN_SPACE_NOISE() * ScreenDither; // QVR: 0 in the eyes (vr_dither: VR_SceneDither): no noise made to be multiplied by 0
 +		if (BatchScreenDither != 0.) out_fragcolor.rgb += SCREEN_SPACE_NOISE() * BatchScreenDither; // QVR: 0 in the eyes (vr_dither: VR_SceneDither): no noise made to be multiplied by 0
  		out_fragcolor.rgb *= out_fragcolor.rgb;
-@@ -336,3 +316,3 @@
+@@ -336,3 +325,3 @@
  #else
 -	if (ScreenDither != 0.) out_fragcolor.rgb += QvrScreenDither(out_fragcolor.rgb, ScreenDither); // QVR: 0 in the eyes (vr_dither: VR_SceneDither), but drawn straight into an image (negative: the eyes' own dither); no noise made to be multiplied by 0
 +	if (BatchScreenDither != 0.) out_fragcolor.rgb += QvrScreenDither(out_fragcolor.rgb, BatchScreenDither); // QVR: 0 in the eyes (vr_dither: VR_SceneDither), but drawn straight into an image (negative: the eyes' own dither); no noise made to be multiplied by 0
