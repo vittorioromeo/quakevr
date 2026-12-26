@@ -21,6 +21,7 @@
 
 #include "Zancle/Algorithm/Sort.hpp"
 #include "Zancle/Base/Macros.hpp"
+#include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Cos.hpp"
@@ -40,7 +41,9 @@
 #include "vr_files.hpp"
 #include "vr_decals.hpp"
 #include "vr_geom.hpp"
-#include "vr_glsl_wet.h"
+#include "vr_detail.hpp"
+#include "qvk_programs.h"
+#include "r_passes.h"
 #include "vr_lightning.hpp"
 #include "vr_lightning_test.hpp"
 #include "vr_profile.hpp"
@@ -751,62 +754,62 @@ void soundFrame()
 float wetGate()
 {
 #ifdef __ANDROID__
-    return 0.f; // (the ES shaders have no wet look: vr_glsl_wet.h)
+    return 0.f; // (the Quest world shader has no wet look)
 #else
     return mapWanted() && (state.now.wet > 0.f || state.now.puddles > 0.f) && rainmap::ready() ? 1.f : 0.f;
 #endif
 }
 
-void bindWet()
+extern "C" bool VR_Weather_Gather(r_view_t* v)
 {
-    rainmap::Binding map{};
-    const bool       wet        = wetGate() != 0.f;
-    const bool       bloodSheen = decals::sheenShown(); // (none laid yet: nothing to light)
-    const bool       hasMap     = (wet || (lightning::lit() && lightning::wantsMap())) && rainmap::bind(map);
+    v->set.image[QVK_VI_DETAIL] = detail::texture();
+    const bool rain             = raining() && rainmap::ready();
+    const bool wet              = wetGate() != 0.f;
+    const bool bloodSheen       = decals::sheenShown();
+    const bool hasMap           = (wet || (lightning::lit() && lightning::wantsMap())) && rainmap::ready();
+    if (hasMap || rain)
+    {
+        rainmap::upload();
+        v->set.image[QVK_VI_RAIN_MAP] = rainmap::textures().cells;
+    }
     if (!hasMap && !bloodSheen)
     {
         if (vr_gore_sheen.value > 0.f)
         {
             wetlights::prepare(); // (the map's lights read as it starts, not at the first drop of blood)
         }
-        return;
+        return rain;
     }
     QVR_PROFILE("wet ground");
-    const float way = state.now.windDir * 0.0174532925f;
-    struct Block
-    {
-        glm::vec4 map, dims, fall, sky, look, streak;
-        glm::vec4 lights[QVR_WET_LIGHTS * 2];
-    };
+    const rainmap::Binding map = hasMap ? rainmap::textures() : rainmap::Binding{};
+    const float            way = state.now.windDir * 0.0174532925f;
+    const auto             set = [](float (&dst)[4], const glm::vec4& value) { ZA_MEMCPY(dst, &value.x, sizeof(dst)); };
+    qvk_data_WetBlock      b{};
     const wetlights::Lights mirrored = (wet || bloodSheen) ? wetlights::frame() : wetlights::Lights{};
     const float             strength = wet ? wetLights() : (bloodSheen ? 1.f : 0.f);
-    Block b{map.map,
-            glm::vec4{map.dims.x, map.dims.y, state.now.wet, state.now.puddles},
-            glm::vec4{hasMap ? rainmap::slope() : glm::vec2{0.f}, za::cos(way), za::sin(way)},
-            glm::vec4{(hasMap ? rainmap::skyLight() : glm::vec3{0.22f, 0.25f, 0.30f}) * glm::vec3{0.85f, 0.95f, 1.1f} +
-                          lightning::light() * 1.6f,
-                      0.f},
-            glm::vec4{za::clamp(vr_rain_wet_sheen.value, 0.f, 100.f),
-                      za::clamp(vr_rain_wet_lobe.value, 0.05f, 8.f),
-                      strength > 0.f ? static_cast<float>(mirrored.count) : 0.f,
-                      wetDark()},
-            glm::vec4{za::clamp(vr_rain_wet_streak.value, 0.02f, 2.f),
-                      za::clamp(vr_rain_wet_breadth.value, 0.01f, 1.f),
-                      strength,
-                      wetlights::reach},
-            {}};
+    set(b.WetMap, map.map);
+    set(b.WetDims, {map.dims.x, map.dims.y, state.now.wet, state.now.puddles});
+    set(b.WetFall, {hasMap ? rainmap::slope() : glm::vec2{0.f}, za::cos(way), za::sin(way)});
+    set(b.WetSky,
+        {(hasMap ? rainmap::skyLight() : glm::vec3{0.22f, 0.25f, 0.30f}) * glm::vec3{0.85f, 0.95f, 1.1f} +
+             lightning::light() * 1.6f,
+         0.f});
+    set(b.WetLook,
+        {za::clamp(vr_rain_wet_sheen.value, 0.f, 100.f),
+         za::clamp(vr_rain_wet_lobe.value, 0.05f, 8.f),
+         strength > 0.f ? static_cast<float>(mirrored.count) : 0.f,
+         wetDark()});
+    set(b.WetStreak,
+        {za::clamp(vr_rain_wet_streak.value, 0.02f, 2.f),
+         za::clamp(vr_rain_wet_breadth.value, 0.01f, 1.f),
+         strength,
+         wetlights::reach});
     for (int i = 0; i < mirrored.count * 2; ++i)
     {
-        b.lights[i] = mirrored.at[i];
+        set(b.WetLights[i], mirrored.at[i]);
     }
-    GLuint  buf;
-    GLbyte* ofs;
-    GL_Upload(GL_UNIFORM_BUFFER, &b, sizeof(b), &buf, &ofs);
-    GL_BindBufferRange(GL_UNIFORM_BUFFER,
-                       QVR_WET_BLOCK,
-                       buf,
-                       reinterpret_cast<GLintptr>(ofs),
-                       static_cast<GLsizeiptr>(sizeof(b)));
+    v->set.block[QVK_VB_WET] = qvk_upload(&b, sizeof(b));
+    return rain;
 }
 
 void frame(const SeatStep& own)
@@ -817,11 +820,11 @@ void frame(const SeatStep& own)
     }
 }
 
-void drawTranslucent()
+void drawTranslucent(qvk_cmd* cmd)
 {
     if (raining() && rainmap::ready())
     {
-        rain::draw(state.now);
+        rain::draw(cmd, state.now);
     }
     else
     {

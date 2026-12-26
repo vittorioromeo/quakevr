@@ -29,7 +29,6 @@
 #include "vr_ambient.hpp"
 #include "vr_engine_render.hpp"
 #include "vr_geom.hpp"
-#include "vr_glsl_wet.h"
 #include "vr_jobs.hpp"
 #include "vr_mem.hpp"
 #include "vr_profile.hpp"
@@ -64,7 +63,7 @@ constexpr float  FLOOR_READS = 31.4f; // units from a place to the cells WetReac
 constexpr float  WALL_READS  = 33.2f; // 17.5 each way, turned along the face) and 12 beside; a floor's normal z > 0.7
 constexpr float  WET_BESIDE  = 12.f;
 #ifdef __ANDROID__
-constexpr bool WET_LOOK = false; // (the ES shaders have none: vr_glsl_wet.h)
+constexpr bool WET_LOOK = false; // (the Quest world shader has no wet look)
 #else
 constexpr bool WET_LOOK = true;
 #endif
@@ -118,14 +117,13 @@ struct State
     za::Vector<za::U8> light; // rgba
     glm::vec3          skyLight{0.f};
     int                lightAt{0};
-    GLuint             tex{0}, lightTex{0};
-    bool               uploaded{false}, lightUploaded{false};
+    qvk_image          tex{}, lightTex{};
+    Binding            binding{};
+    bool               lightUploaded{false};
     int                lit{0};      // the light's points read so far
     bool               made{false}; // the cells and their light are there
     jobs::Future<void> job;         // making the cells: until it is taken in, all of the above is the job's
     int                dirtyX0{0}, dirtyY0{0}, dirtyX1{-1}, dirtyY1{-1}; // cells to send to the GPU
-    za::Vector<Cell>   rows;                                             // (the sent box's)
-    za::Vector<Reach>  reachRows;                                        // (... and its reach)
     za::Vector<Leaf>   leaves;                                           // (one column's, on the main thread)
 };
 State state; // seat-shared: the map's rain map
@@ -1120,34 +1118,18 @@ mem::Reset worldReset{"rain map", mem::ResetEvent::ClientWorld, mem::ResetPhase:
     return &state.cells[static_cast<za::SizeT>(y) * static_cast<za::SizeT>(state.stats.nx) + static_cast<za::SizeT>(x)];
 }
 
-// The box x0..x1, y0..y1 of the cells, or of their reach, to the texture bound: the reach lies in the rows past the cells'.
+// A dirty rectangle, with its source stride. Reach lies in the rows past the cells.
 template <typename T>
-void sendBox(const za::Vector<T>& from, za::Vector<T>& rows, int x0, int y0, int x1, int y1, const int rowsDown)
+void sendBox(const za::Vector<T>& from, int x0, int y0, int x1, int y1, const int rowsDown)
 {
-    const int nx = state.stats.nx;
-    x0           = za::max(x0, 0);
-    y0           = za::max(y0, 0);
-    x1           = za::min(x1, nx - 1);
-    y1           = za::min(y1, state.stats.ny - 1);
-    const int w = x1 - x0 + 1, h = y1 - y0 + 1;
-    rows.resize(static_cast<za::SizeT>(w) * static_cast<za::SizeT>(h));
-    for (int y = 0; y < h; ++y)
-    {
-        for (int x = 0; x < w; ++x)
-        {
-            rows[static_cast<za::SizeT>(y * w + x)] = from[static_cast<za::SizeT>((y0 + y) * nx + x0 + x)];
-        }
-    }
-    static_assert(sizeof(T) == sizeof(Cell)); // (4 shorts)
-    glTexSubImage2D(GL_TEXTURE_2D, 0, x0, y0 + rowsDown, w, h, GL_RGBA_INTEGER, GL_SHORT, rows.data());
-}
-
-void nearestTexels(const GLenum target)
-{
-    glTexParameteri(target, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-    glTexParameteri(target, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-    glTexParameteri(target, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-    glTexParameteri(target, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    static_assert(sizeof(T) == 8); // RGBA16I
+    const int nx      = state.stats.nx;
+    x0                = za::max(x0, 0);
+    y0                = za::max(y0, 0);
+    x1                = za::min(x1, nx - 1);
+    y1                = za::min(y1, state.stats.ny - 1);
+    const auto* start = from.data() + static_cast<za::SizeT>(y0 * nx + x0);
+    qvk_image_write(state.tex, 0, 0, {x0, y0 + rowsDown, x1 - x0 + 1, y1 - y0 + 1}, start, nx * static_cast<int>(sizeof(T)));
 }
 
 } // namespace
@@ -1170,14 +1152,8 @@ glm::vec2 slope()
 void release()
 {
     state.job.wait();
-    if (state.tex)
-    {
-        GL_DeleteNativeTexture(state.tex);
-    }
-    if (state.lightTex)
-    {
-        GL_DeleteNativeTexture(state.lightTex);
-    }
+    qvk_image_destroy(&state.tex);
+    qvk_image_destroy(&state.lightTex);
     state = State{};
 }
 
@@ -1462,74 +1438,63 @@ glm::vec3 cellMiddle(const glm::vec3& p)
     return glm::vec3{m, p.z};
 }
 
-bool bind(Binding& out)
+void upload()
 {
     if (!ready())
     {
-        return false;
+        return;
     }
     const int nx = state.stats.nx, ny = state.stats.ny;
-    if (!state.tex)
+    if (!state.tex.id)
     {
-        glGenTextures(1, &state.tex);
-    }
-    GL_BindNative(GL_TEXTURE0 + QVR_WET_UNIT, GL_TEXTURE_2D, state.tex);
-    glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
-    if (!state.uploaded)
-    {
-        const bool wet = !state.reach.empty();
-        glTexImage2D(GL_TEXTURE_2D,
-                     0,
-                     GL_RGBA16I,
-                     nx,
-                     wet ? ny * 2 : ny,
-                     0,
-                     GL_RGBA_INTEGER,
-                     GL_SHORT,
-                     wet ? nullptr : state.cells.data());
+        const bool           wet = !state.reach.empty();
+        const qvk_image_desc desc{.name   = "vr rain map",
+                                  .format = QVK_RGBA16I,
+                                  .width  = nx,
+                                  .height = wet ? ny * 2 : ny,
+                                  .use    = QVK_IN_VERTEX};
+        state.tex = qvk_image_create(&desc);
+        qvk_image_write(state.tex, 0, 0, {0, 0, nx, ny}, state.cells.data(), 0);
         if (wet)
         {
-            glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, nx, ny, GL_RGBA_INTEGER, GL_SHORT, state.cells.data());
-            glTexSubImage2D(GL_TEXTURE_2D, 0, 0, ny, nx, ny, GL_RGBA_INTEGER, GL_SHORT, state.reach.data());
+            qvk_image_write(state.tex, 0, 0, {0, ny, nx, ny}, state.reach.data(), 0);
         }
-        nearestTexels(GL_TEXTURE_2D);
-        GL_ObjectLabelFunc(GL_TEXTURE, state.tex, -1, "vr rain map");
-        state.uploaded = true;
-        state.dirtyX1  = state.dirtyX0 - 1;
+        state.dirtyX1 = state.dirtyX0 - 1;
+        const qvk_image_desc light{.name   = "vr rain light",
+                                   .format = QVK_RGBA8,
+                                   .width  = state.lx,
+                                   .height = state.ly * 2,
+                                   .use    = QVK_IN_VERTEX};
+        state.lightTex      = qvk_image_create(&light);
+        state.binding.cells = qvk_sample(state.tex, QVK_NEAREST);
+        state.binding.light = qvk_sample(state.lightTex, QVK_NEAREST);
+        state.binding.map   = glm::vec4{state.origin, 1.f / state.stats.cell, state.step};
+        state.binding.dims  = glm::vec4{static_cast<float>(nx),
+                                        static_cast<float>(ny),
+                                        static_cast<float>(state.lx),
+                                        static_cast<float>(state.ly)};
+        state.lightUploaded = false;
     }
     else if (state.dirtyX1 >= state.dirtyX0)
     {
-        sendBox(state.cells, state.rows, state.dirtyX0, state.dirtyY0, state.dirtyX1, state.dirtyY1, 0);
+        sendBox(state.cells, state.dirtyX0, state.dirtyY0, state.dirtyX1, state.dirtyY1, 0);
         if (!state.reach.empty())
         {
             const int n = state.wallCells;
-            sendBox(state.reach, state.reachRows, state.dirtyX0 - n, state.dirtyY0 - n, state.dirtyX1 + n, state.dirtyY1 + n, ny);
+            sendBox(state.reach, state.dirtyX0 - n, state.dirtyY0 - n, state.dirtyX1 + n, state.dirtyY1 + n, ny);
         }
         state.dirtyX1 = state.dirtyX0 - 1;
     }
-    const bool first = !state.lightTex;
-    if (first)
+    if (!state.lightUploaded)
     {
-        glGenTextures(1, &state.lightTex);
+        qvk_image_write(state.lightTex, 0, 0, {0, 0, state.lx, state.ly * 2}, state.light.data(), 0);
+        state.lightUploaded = true;
     }
-    GL_BindNative(GL_TEXTURE6, GL_TEXTURE_2D, state.lightTex);
-    if (first)
-    {
-        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, state.lx, state.ly * 2, 0, GL_RGBA, GL_UNSIGNED_BYTE, state.light.data());
-        nearestTexels(GL_TEXTURE_2D);
-        GL_ObjectLabelFunc(GL_TEXTURE, state.lightTex, -1, "vr rain light");
-    }
-    else if (!state.lightUploaded)
-    {
-        glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, state.lx, state.ly * 2, GL_RGBA, GL_UNSIGNED_BYTE, state.light.data());
-    }
-    state.lightUploaded = true;
-    out.map             = glm::vec4{state.origin, 1.f / state.stats.cell, state.step};
-    out.dims            = glm::vec4{static_cast<float>(nx),
-                                    static_cast<float>(ny),
-                                    static_cast<float>(state.lx),
-                                    static_cast<float>(state.ly)};
-    return true;
+}
+
+const Binding& textures()
+{
+    return state.binding;
 }
 
 } // namespace qvr::rainmap

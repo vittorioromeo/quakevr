@@ -315,6 +315,8 @@ program sun_volume_fetch vs=ambient/sunvol.vert fs=ambient/sunvol.frag   # ambie
 program sun_volume_composite vs=ambient/sunvol_composite.vert fs=ambient/sunvol_composite.frag   # ambient sun volume composite
 program dust_motes vs=ambient/motes.vert fs=ambient/motes.frag   # ambient dust motes
 program rain vs=ambient/rain.vert fs=ambient/rain.frag   # rain
+program rain_splash vs=ambient/rain.vert fs=ambient/rain.frag
+    define RAIN_SPLASH 1
 program carved_text vs=ambient/carvedtext.vert fs=ambient/carvedtext.frag   # carved text
 
 # ---- shadows, decals, what is read back

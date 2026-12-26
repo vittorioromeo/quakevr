@@ -1,4 +1,4 @@
-// vr_rain.cpp -- the rain's drops and splashes (vr_rain.hpp); rain_vertex_shader in gl_shaders.h.
+// vr_rain.cpp -- the rain's drops and splashes (vr_rain.hpp); shaders/ambient/rain.vert.
 
 #include "vr_framestep.hpp"
 #include "vr_rain.hpp"
@@ -26,7 +26,7 @@
 #include "tunables/vr_tunables_misc_w.hpp"
 #include "vr_api_render.h"
 #include "vr_geom.hpp"
-#include "vr_glutil.hpp"
+#include "qvk_programs.h"
 #include "vr_profile.hpp"
 #include "vr_rainmap.hpp"
 #include "vr_rainsound.hpp"
@@ -66,15 +66,13 @@ constexpr float PLATFORM_SHARE = 1.f;
 
 struct RainState
 {
-    int drops{0}, splashes{0};
-    // the GPU timed: two marks round a view's rain
-    GLuint  marks[2]{};
-    bool    marked{false};
-    double  askedAt{-10.0};
-    float   inside[MAX_SPLITSEATS]{}; // each seat's eye: 0 in the open .. 1 under a roof (softly)
-    double  gpuMs{0.0};
-    float   ripplesOwed{0.f};
-    za::U32 rippleSeed{1u};
+    int       drops{0}, splashes{0};
+    qvk_query timer{};
+    double    askedAt{-10.0};
+    float     inside[MAX_SPLITSEATS]{}; // each seat's eye: 0 in the open .. 1 under a roof (softly)
+    double    gpuMs{0.0};
+    float     ripplesOwed{0.f};
+    za::U32   rippleSeed{1u};
 };
 RainState rainState; // seat-shared: the last view's counts
 
@@ -166,10 +164,18 @@ struct Blown
     return x - y * za::floor(x / y);
 }
 
-int setLights(const glm::vec3& eye)
+void store(float (&dst)[4], const glm::vec4& src)
 {
-    glm::vec4 v[LIGHTS * 3];
-    int       n = 0;
+    dst[0] = src.x;
+    dst[1] = src.y;
+    dst[2] = src.z;
+    dst[3] = src.w;
+}
+
+int setLights(qvk_block_rain& block, const glm::vec3& eye)
+{
+    static_assert(sizeof(block.Dl) == LIGHTS * 3 * sizeof(glm::vec4));
+    int n = 0;
     for (int i = 0; i < MAX_DLIGHTS && n < LIGHTS; ++i)
     {
         const dlight_t& dl = cl_dlights[i];
@@ -184,14 +190,10 @@ int setLights(const glm::vec3& eye)
         }
         gpulight_t gpu{};
         VR_DlightShadow(i, &gpu);
-        v[n * 3]     = glm::vec4{p, dl.radius};
-        v[n * 3 + 1] = glm::vec4{geom::vec(dl.color), 0.f};
-        v[n * 3 + 2] = glm::vec4{gpu.spot[0], gpu.spot[1], gpu.spot[2], gpu.spot[3]};
+        store(block.Dl[n * 3], {p, dl.radius});
+        store(block.Dl[n * 3 + 1], {geom::vec(dl.color), 0.f});
+        store(block.Dl[n * 3 + 2], {gpu.spot[0], gpu.spot[1], gpu.spot[2], gpu.spot[3]});
         ++n;
-    }
-    if (n > 0)
-    {
-        GL_Uniform4fvFunc(16, n * 3, &v[0].x);
     }
     return n;
 }
@@ -246,47 +248,29 @@ void idle()
     rainState.drops = rainState.splashes = 0;
 }
 
-// The marks' answer taken when it is there, and the next pair begun: true when this view is timed.
-[[nodiscard]] bool markBegin()
+// Only while the Weather Studio asks. Leave a pending query alone until its frame is done.
+[[nodiscard]] bool markBegin(qvk_cmd* cmd)
 {
-#ifdef __ANDROID__
-    return false;
-#else
     if (realtime < rainState.askedAt || realtime - rainState.askedAt > 1.0)
     {
         return false;
     }
-    if (!rainState.marks[0])
+    if (rainState.timer.id)
     {
-        GL_GenQueriesFunc(2, rainState.marks);
-    }
-    if (rainState.marked)
-    {
-        GLuint done = 0;
-        GL_GetQueryObjectuivFunc(rainState.marks[1], GL_QUERY_RESULT_AVAILABLE, &done);
-        if (!done)
+        uint64_t result[4]{};
+        if (!qvk_query_done(rainState.timer, result))
         {
             return false;
         }
-        GLuint64 t[2]{};
-        GL_GetQueryObjectui64vFunc(rainState.marks[0], GL_QUERY_RESULT, &t[0]);
-        GL_GetQueryObjectui64vFunc(rainState.marks[1], GL_QUERY_RESULT, &t[1]);
-        const double ms  = static_cast<double>(t[1] - t[0]) * 1e-6;
-        rainState.gpuMs  = rainState.gpuMs == 0.0 ? ms : rainState.gpuMs + (ms - rainState.gpuMs) * 0.1;
-        rainState.marked = false;
+        const double ms = static_cast<double>(result[0]) * 1e-6;
+        rainState.gpuMs = rainState.gpuMs == 0.0 ? ms : rainState.gpuMs + (ms - rainState.gpuMs) * 0.1;
     }
-    GL_QueryCounterFunc(rainState.marks[0], GL_TIMESTAMP);
-    return true;
-#endif
+    rainState.timer = qvk_query_begin(cmd, QVK_Q_TIME, "rain");
+    return rainState.timer.id != 0;
 }
 
 void release()
 {
-    idle();
-    if (rainState.marks[0])
-    {
-        GL_DeleteQueriesFunc(2, rainState.marks);
-    }
     rainState = RainState{};
 }
 
@@ -323,42 +307,38 @@ void roof(const SeatStep& own)
     inside = za::clamp(inside + (rainmap::rainsAt(eye) || rainmap::underBoughs(eye) ? -step : step), 0.f, 1.f);
 }
 
-void draw(const weather::Weather& w)
+void draw(qvk_cmd* cmd, const weather::Weather& w)
 {
     idle();
-    const glm::vec3 eye = geom::vec(r_framedata.eyepos);
-    if (!glprogs.rain || worldtrace::isLiquid(worldtrace::clientLiquidContents(eye)))
-    {
-        return;
-    }
-    rainmap::Binding map;
-    if (!rainmap::bind(map))
+    const glm::vec3         eye = geom::vec(r_framedata.eyepos);
+    const rainmap::Binding& map = rainmap::textures();
+    if (!map.cells || worldtrace::isLiquid(worldtrace::clientLiquidContents(eye)))
     {
         return;
     }
     QVR_GPU_PROFILE("rain");
-    [[maybe_unused]] const bool timed = markBegin();
-    GL_UseProgram(glprogs.rain);
+    const bool timed = markBegin(cmd);
+    static constexpr qvk_state
+        state{.program = QVK_RAIN, .vertex = QVK_V_NONE, .blend = QVK_BLEND_PREMUL, .cull = QVK_CULL_NONE, .z = QVK_Z_TEST};
+    static_assert(sizeof(qvk_block_rain) == sizeof(qvk_block_rain_splash));
+    qvk_block_rain block{};
+    qvk_draw_desc  d{.state = &state, .block = &block, .blocksize = sizeof(block), .count = 6};
+    block.RainLight_      = map.light;
     const glm::vec2 slope = rainmap::slope();
     const glm::vec2 sway  = swayOf(w);
     const float     most  = za::clamp(za::floor(vr_rain_pixels.value * za::max(1.f, w.size) + 0.5f), 1.f, 16.f);
-    GL_Uniform4fFunc(4,
-                     slope.x,
-                     slope.y,
-                     za::clamp(vr_rain_length.value * w.length, 0.5f, 200.f),
-                     za::clamp(vr_rain_size.value * w.size, 0.005f, 4.f));
-    GL_Uniform4fFunc(5, map.map.x, map.map.y, map.map.z, map.map.w);
-    GL_Uniform4fFunc(6, map.dims.x, map.dims.y, map.dims.z, map.dims.w);
-    GL_Uniform4fFunc(7,
-                     za::max(0.f, vr_rain_bright.value),
-                     za::max(0.f, vr_rain_dark.value),
-                     za::clamp(vr_rain_alpha.value, 0.f, 1.f),
-                     most);
-    GL_Uniform4fFunc(9, 0.78f, 0.88f, 1.f, static_cast<float>(setLights(eye)));
+    store(block.Fall,
+          {slope.x,
+           slope.y,
+           za::clamp(vr_rain_length.value * w.length, 0.5f, 200.f),
+           za::clamp(vr_rain_size.value * w.size, 0.005f, 4.f)});
+    store(block.Map, map.map);
+    store(block.MapDim, map.dims);
+    store(block.Look,
+          {za::max(0.f, vr_rain_bright.value), za::max(0.f, vr_rain_dark.value), za::clamp(vr_rain_alpha.value, 0.f, 1.f), most});
+    store(block.Tint, {0.78f, 0.88f, 1.f, static_cast<float>(setLights(block, eye))});
     const float plainer = 1.f + rainState.inside[CL_SeatIndex()] * (za::clamp(vr_rain_inside.value, 1.f, 16.f) - 1.f);
-    GL_SetState(GLS_BLEND_ALPHA | GLS_NO_ZWRITE | GLS_CULL_NONE | GLS_ATTRIBS(0));
-    glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
-    const float nearAt = za::clamp(vr_rain_near.value, 4.f, 256.f);
+    const float nearAt  = za::clamp(vr_rain_near.value, 4.f, 256.f);
     for (const Layer& l : LAYERS)
     {
         const int n = dropsOf(l, w);
@@ -367,13 +347,14 @@ void draw(const weather::Weather& w)
             continue;
         }
         const Phase p = phaseOf(l, w.speed);
-        GL_Uniform4fFunc(1, l.radius, l.height, nearAt, static_cast<float>(l.seed));
-        GL_Uniform4fvFunc(2, 1, &p.part.x);
-        GL_Uniform4fvFunc(3, 1, &p.whole.x);
+        store(block.Box, {l.radius, l.height, nearAt, static_cast<float>(l.seed)});
+        store(block.Part, p.part);
+        store(block.Whole, p.whole);
         const Blown blown = blownNow(w, 2.f * l.radius);
-        GL_Uniform4fFunc(8, sway.x + blown.carried.x, sway.y + blown.carried.y, 0.f, plainer);
-        GL_Uniform4fFunc(10, blown.slant.x, blown.slant.y, 0.f, 0.f);
-        GL_DrawArraysInstancedFunc(GL_TRIANGLES, 0, 6, n);
+        store(block.Mode, {sway.x + blown.carried.x, sway.y + blown.carried.y, 0.f, plainer});
+        store(block.Gust, {blown.slant.x, blown.slant.y, 0.f, 0.f});
+        d.instances = static_cast<za::U32>(n);
+        qvk_draw(cmd, &d);
         rainState.drops += n;
     }
     const int splashes = za::clamp(static_cast<int>(static_cast<float>(SPLASHES) * w.rain * w.splash * PLATFORM_SHARE *
@@ -384,21 +365,25 @@ void draw(const weather::Weather& w)
     {
         const double turns = cl.time / static_cast<double>(SPLASH_TIME);
         const double whole = za::floor(turns);
-        GL_Uniform4fFunc(1, SPLASH_RADIUS, LAYERS[0].height, nearAt, 4242.f);
-        GL_Uniform4fFunc(2, static_cast<float>(turns - whole), 0.f, 0.f, 0.f);
-        GL_Uniform4fFunc(3, static_cast<float>(static_cast<za::I64>(whole) & 0xffff), 0.f, 0.f, 0.f);
-        GL_Uniform4fFunc(8, 0.f, 0.f, 1.f, plainer);
-        GL_DrawArraysInstancedFunc(GL_TRIANGLES, 0, 6 * SPECKS, splashes);
+        store(block.Box, {SPLASH_RADIUS, LAYERS[0].height, nearAt, 4242.f});
+        store(block.Part, {static_cast<float>(turns - whole), 0.f, 0.f, 0.f});
+        store(block.Whole, {static_cast<float>(static_cast<za::I64>(whole) & 0xffff), 0.f, 0.f, 0.f});
+        store(block.Mode, {0.f, 0.f, 0.f, plainer});
+        static constexpr qvk_state splash{.program = QVK_RAIN_SPLASH,
+                                          .vertex  = QVK_V_NONE,
+                                          .blend   = QVK_BLEND_PREMUL,
+                                          .cull    = QVK_CULL_NONE,
+                                          .z       = QVK_Z_TEST};
+        d.state     = &splash;
+        d.count     = 6 * SPECKS;
+        d.instances = static_cast<za::U32>(splashes);
+        qvk_draw(cmd, &d);
         rainState.splashes = splashes;
     }
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA); // (what GLS_BLEND_ALPHA expects)
-#ifndef __ANDROID__
     if (timed)
     {
-        GL_QueryCounterFunc(rainState.marks[1], GL_TIMESTAMP);
-        rainState.marked = true;
+        qvk_query_end(cmd, rainState.timer);
     }
-#endif
 }
 
 double gpuMs()

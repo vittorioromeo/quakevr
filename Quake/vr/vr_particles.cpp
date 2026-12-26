@@ -2988,7 +2988,7 @@ extern "C" void VR_ParticlesUnder_Between(r_view_t* v)
 
 // The effects over the translucent liquids and models, those that the sun's light is laid over: the webs, the sprites
 // that the opaque pass left (soft), the texts, the flashlight's beam, the rain.
-extern "C" void VR_SceneEffects_Draw(qvk_cmd* /*c*/, const r_view_t* v)
+extern "C" void VR_SceneEffects_Draw(qvk_cmd* c, const r_view_t* v)
 {
     using namespace qvr;
     QVR_GPU_PROFILE("vr scene effects");
@@ -3006,7 +3006,7 @@ extern "C" void VR_SceneEffects_Draw(qvk_cmd* /*c*/, const r_view_t* v)
     {
         flashlight::drawTranslucent(); // the flashlight's visible beam (vr_flashlight.cpp)
     }
-    weather::drawTranslucent(); // the rain's drops and splashes (vr_rain.cpp)
+    weather::drawTranslucent(c); // the rain's drops and splashes (vr_rain.cpp)
 }
 
 // Then, over the sun's light: the rest of the translucent effects, the particles last, depth-tested against the scene.

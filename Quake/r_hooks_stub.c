@@ -4,8 +4,6 @@
 #include "r_passes.h"
 // ---- E6
 void VR_ShadowMaps_Frame (const r_view_t *views, int count) { (void) views, (void) count; }
-// ---- E9
-bool VR_Weather_Gather (r_view_t *v) { (void) v; return false; }
 // ---- F1
 bool VR_Grass_Gather (r_view_t *v) { (void) v; return false; }
 // ---- F2

@@ -3434,8 +3434,7 @@ extern "C" void VR_PushMapLights(void)
     }
     GL_BindNative(GL_TEXTURE4, GL_TEXTURE_2D, atlas.tex ? atlas.tex : noAtlas.tex);
     GL_BindNative(GL_TEXTURE5, GL_TEXTURE_2D, staticAtlas.tex ? staticAtlas.tex : noAtlas.tex);
-    ao::upload();       // dynamic ambient occlusion's occluders for this eye (vr_ao.cpp; uniform block 2)
-    weather::bindWet(); // ... and the wet look's (uniform block 6)
+    ao::upload(); // dynamic ambient occlusion's occluders for this eye (vr_ao.cpp; uniform block 2)
 
     if (!frameEnabled)
     {
