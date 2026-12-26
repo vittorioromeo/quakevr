@@ -286,6 +286,7 @@ extern bool		  vk_window_small;		 // as if it were minimised
 extern bool		  vk_window_watch;		 // what is shown is read back:
 extern uint32_t	  vk_window_ticket;		 // qvk_read_later's, of the last frame shown
 void			  vk_window_lose (void); // as if the system had taken the surface back
+void			  vk_window_runtimes (void (*draw) (qvk_image to), const byte *rows, int w, int h, int wrong[3]); // vk_selftest_window.c, for vr_load_panel_wrapped
 void			  vk_window_corners (byte *rows); // vk_selftest_window.c: a picture with a number in each corner, RGBA
 
 // ---- vk_selftest.c

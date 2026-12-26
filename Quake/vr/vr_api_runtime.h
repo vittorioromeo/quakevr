@@ -284,6 +284,7 @@ extern "C"
     int  VR_LoadPanelOwnsWindow(void); // Con_Printf, SCR_UpdateScreen: flat-screen with the map load's panel up: no
                                        // console frame drawn between its frames (flatloadbar2)
     void VR_PipelinesStart(void); // VID_Init: the start's pipelines asked for (shaders/pipelines.txt; vr_shaderload.cpp)
+    void VR_LoadPanelWrapped_f(void); // vr_load_panel_wrapped, a test (vr_shaderload.cpp)
     int VR_PipelinesPending(void); // GL_ShadersPending: nonzero until they are there; then those of the play are asked for
     int VR_ShadersLoadingFrame(void); // host.c, SCR_UpdateScreen: while the shaders are queued, the set pumped and
                                       // (still pending: nonzero) the loading panel's frame (vr_shaderload.cpp)

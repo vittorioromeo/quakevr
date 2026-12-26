@@ -42,6 +42,9 @@
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/MinMax.hpp"
 
+// vk/vk_selftest_window.c, for vr_load_panel_wrapped: how a picture lies in a runtime's image.
+extern "C" void vk_window_runtimes(void (*draw)(qvk_image to), const byte* rows, int w, int h, int wrong[3]);
+
 namespace
 {
 
@@ -222,6 +225,15 @@ void drawPicture(qvk_cmd* c, qvk_image picture, qvk_sampler filter, const qvk_re
     return c;
 }
 
+// The panel over the whole of a runtime's image.
+void drawInRuntimesImage(qvk_image image)
+{
+    const qvk_image_desc size = *qvk_image_info(image);
+    qvk_cmd* const       c    = beginPanelPass(QVK_EYES, "loading panel (headset)", image, true);
+    drawPicture(c, load.panel, QVK_LINEAR, qvk_rect{0, 0, size.width, size.height}, size, 1.f);
+    qvk_pass_end(c);
+}
+
 // The headset: the image into the runtime's panel (its quad layer) and the frame ended with no eyes.
 void toHeadset()
 {
@@ -233,10 +245,7 @@ void toHeadset()
     const qvk_image image = qvr::frameState().shouldRender ? be->acquirePanelImage(imageWidth, imageHeight) : qvk_image{};
     if (image.id)
     {
-        const qvk_image_desc size = *qvk_image_info(image);
-        qvk_cmd* const       c    = beginPanelPass(QVK_EYES, "loading panel (headset)", image, true);
-        drawPicture(c, load.panel, QVK_LINEAR, qvk_rect{0, 0, size.width, size.height}, size, 1.f);
-        qvk_pass_end(c);
+        drawInRuntimesImage(image);
         be->releasePanelImage();
         load.panelFrames++;
     }
@@ -402,6 +411,19 @@ void savePanel(const char* file, double share, const char* heading)
 }
 
 } // namespace
+
+// vr_load_panel_wrapped, a test after a load: the last panel as the headset gets it, in an image that stands for the runtime's.
+extern "C" void VR_LoadPanelWrapped_f(void)
+{
+    int wrong[3]{};
+    upload();
+    vk_window_runtimes(drawInRuntimesImage, load.pixels, imageWidth, imageHeight, wrong);
+    Con_SafePrintf("vr_load_panel_wrapped: %s: %d pixels wrong read as GL's rows, %d from the image's top (upside down: %d)\n",
+                   !wrong[0] && !wrong[1] && wrong[2] > 1000 ? "PASS" : "FAIL",
+                   wrong[0],
+                   wrong[1],
+                   wrong[2]);
+}
 
 // The start's pipelines asked for, those of the play once they are done (it goes on with these being made).
 // -vkwarm <group>: another group waited for (play: a first start on a slow headset, for this panel's tests).

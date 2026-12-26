@@ -118,7 +118,7 @@ def game(a, form):
              "vr_debug_window minimize", "wait10", "vk_window_count", "wait30", "vk_window_count", "vr_debug_window show", "wait20", "vk_window_count", "screenshot", "wait2",
              "vk_window_lose", "wait10", "vk_window_count", "screenshot", "wait2",
              "vid_width 1024", "vid_height 512", "vid_restart", "wait10", "vr_load_panel_shot 0.5", "map e1m2", "wait30", "vr_load_panel_shot 0", "screenshot", "wait2",
-             "vk_window_corners", "wait10", "vk_window_count", "toggleconsole", "quit"]
+             "vr_load_panel_wrapped", "wait2", "vk_window_corners", "wait10", "vk_window_count", "toggleconsole", "quit"]
     log = play(a, form, ";".join(steps), True, "-flatscreenmode -noudp")
     validated(log, "game " + form)
     shots = re.findall(r"^Wrote screenshots/(\S+)", log, re.M)
@@ -139,6 +139,8 @@ def game(a, form):
         check(counts[5][2] > counts[4][2] + 5, "back again, %d are" % (counts[5][2] - counts[4][2]))
         check(counts[6][2] > counts[5][2], "after the surface was lost, %d are" % (counts[6][2] - counts[5][2]))
     check("not visible 1" in log and ", minimized" in log, "the window was really minimised")
+    wrapped = re.findall(r"^vr_load_panel_wrapped: .*$", log, re.M)
+    check(len(wrapped) == 1 and ": PASS:" in wrapped[0], "the loading panel in a runtime's image: " + (wrapped[0] if wrapped else "no word"))
     panels = sorted(set(re.findall(r"saved screenshots/(\S+_window\.png)", log)))
     check(len(panels) > 0, "the loading panel's frames saved: %s" % ", ".join(panels))
     for name in panels[:3]:

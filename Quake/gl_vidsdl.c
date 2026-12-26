@@ -1382,6 +1382,7 @@ void	VID_Init (void)
 
 	VID_StartRenderer (); // QVR
 	Cmd_AddCommand ("vk_info", VID_Info_f); // QVR: was gl_info
+	Cmd_AddCommand ("vr_load_panel_wrapped", VR_LoadPanelWrapped_f); // QVR: a test
 
 	//johnfitz -- removed code creating "glquake" subdirectory
 
