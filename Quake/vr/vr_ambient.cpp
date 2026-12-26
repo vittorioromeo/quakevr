@@ -51,6 +51,7 @@
 #include "Zancle/Chrono/Time.hpp"
 #include "Zancle/Container/AnkerlUnorderedDense.hpp"
 #include "Zancle/Container/Array.hpp"
+#include "Zancle/Container/SmallVector.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Exp.hpp"
@@ -983,7 +984,7 @@ void gridGlow(const glm::vec3& p, int x, int y, int z, za::Vector<GridEntry>& ou
 // hit nothing or lava (whose light is its own entry).
 // A probe's light styles' entries (its first ones; the lit liquids' follow: gridGlow), appended to `out`: their count.
 // Reads the world's samples (any thread: modellight's gathering again, gridRelight, runs on the pool).
-int gridProbeStyles(const qmodel_t* world, const glm::vec3& p, za::Vector<GridEntry>& out)
+int gridProbeStyles(const qmodel_t* world, const glm::vec3& p, auto& out)
 {
     const Rays&   r = rays();
     Hit           hits[NUM_RAYS];
@@ -1510,9 +1511,13 @@ void gridBuild()
 // running (the samples stay as they are); a surface changed during a round sends the round's probes round again, so
 // every probe ends gathered from the last samples, whatever the timing (every side the same light). Nothing runs when
 // nothing was relit.
+// Most probes see one light style. Keep that entry with the probe and spill for mixed styles.
+// Reserving MAX_PROBE_STYLES in every result would multiply the memory used by a large round.
+using ProbeStyles = za::SmallVector<GridEntry, 1>;
+
 struct GridFade
 {
-    za::Vector<GridEntry> from,
+    ProbeStyles from,
         to; // its styles' entries (grid.entries from the cell's first): what it read, what it reads at the end
     double start{0.0}; // realtime
 };
@@ -1525,7 +1530,7 @@ struct GridRelight
     za::Vector<za::U32>               carry;           // probe cells of an interrupted round, in the next one
     za::Vector<za::U8>                marked;  // per cell stored (GridCells::slot): in `work` (the round being made)
     za::Vector<za::U32>               work;    // the round's probe cells
-    za::Vector<za::Vector<GridEntry>> results; // ... each one's styles' entries (the pool's)
+    za::Vector<ProbeStyles>           results; // ... each one's styles' entries (the pool's)
     bool                              ready{false}; // the round made: its probes gathered
     double                            roundAt{0.0}; // ... its surfaces' latest change
     za::SizeT                         handed{0};    // ... those handed over
@@ -1667,7 +1672,7 @@ bool gridRelightExpand(double until)
 }
 
 // Probe `cell` gathered again (`styles`: its styles' entries): faded to them from what it reads now.
-void gridRelightHandOver(za::U32 cell, const za::Vector<GridEntry>& styles)
+void gridRelightHandOver(za::U32 cell, const ProbeStyles& styles)
 {
     GridRelight&     g     = relight;
     const unsigned   value = grid.cellAt(cell);
