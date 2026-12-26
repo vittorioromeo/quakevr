@@ -98,6 +98,7 @@ struct Decoded
 // A texel this frame's shapes touched: its value before the frame (its decay so far), the shapes' sum.
 struct FrameTexel
 {
+    za::U32 index;
     Decoded old;
     Decoded sum;
     bool    hadOld{false};
@@ -127,8 +128,7 @@ struct Band
     int                    rowHi{0};
     za::U32                dirtyTiles{0}; // the tiles of its tile row it wrote, a bit each (a band: set after the join)
     za::Vector<FrameTexel> frame;         // the texels its rows' shapes touched, in the order first touched
-    za::Vector<za::U32>    frameIdx;
-    za::U32                written{0}; // texels written (the frame's stats: summed after)
+    za::U32                written{0};    // texels written (the frame's stats: summed after)
 };
 
 struct MapState
@@ -150,7 +150,7 @@ struct MapState
     za::Array<za::U64, RECENT> recentKey{};
     za::Array<float, RECENT>   recentTime{};
     // the texels this frame's shapes touched: what each held before the frame, and the frame's shapes' sum (combine),
-    // in each band's list in the order first touched; frameIdx each one's texel, frameSlot each texel's place in its
+    // in each band's list in the order first touched; frameSlot holds each texel's place in its
     // band's list plus 1 (0: not touched this frame; SIZE * SIZE, allocated on first use). (pcprof: a lookup by index,
     // not a hash: the frame's end in a fight of 48 monsters went from 1.27 to 1.10 ms)
     za::Array<Band, BANDS> bands;
@@ -408,6 +408,7 @@ void combine(MapState&       map,
     {
         const Decoded cur = decode(map, map.texels[idx]);
         FrameTexel    ft;
+        ft.index  = idx;
         ft.hadOld = cur.age >= 0.f;
         if (ft.hadOld)
         {
@@ -423,7 +424,6 @@ void combine(MapState&       map,
         ft.sum.reach     = reach;
         ft.sum.dur       = dur;
         band.frame.pushBack(ft);
-        band.frameIdx.pushBack(idx);
         map.frameSlot[idx] = static_cast<za::U32>(band.frame.size());
         return;
     }
@@ -444,12 +444,11 @@ void combine(MapState&       map,
 // it is (nothing to send: a still pile splatted again with a neighbour each frame, grassjit).
 void finalize(MapState& map, Band& band)
 {
-    for (za::SizeT i = 0; i < band.frame.size(); ++i)
+    for (const FrameTexel& ft : band.frame)
     {
-        const FrameTexel& ft  = band.frame[i];
-        const za::U32     idx = band.frameIdx[i];
-        const Decoded&    sum = ft.sum;
-        Decoded           out = sum;
+        const za::U32  idx = ft.index;
+        const Decoded& sum = ft.sum;
+        Decoded        out = sum;
         if (ft.hadOld)
         {
             const Decoded& old = ft.old;
@@ -507,15 +506,14 @@ void finalize(MapState& map, Band& band)
     }
 }
 
-// A band's touched texels forgotten (frameSlot back to 0, its lists emptied).
+// A band's touched texels forgotten (frameSlot back to 0, its list emptied).
 void forget(MapState& map, Band& band)
 {
-    for (const za::U32 idx : band.frameIdx)
+    for (const FrameTexel& ft : band.frame)
     {
-        map.frameSlot[idx] = 0u;
+        map.frameSlot[ft.index] = 0u;
     }
     band.frame.clear();
-    band.frameIdx.clear();
 }
 
 } // namespace
@@ -775,6 +773,7 @@ jobs::Site bandsSite{"grass bend map bands"}; // seat-shared: the call site's co
 // The frame's live shapes over the band's rows, in order, then its texels written.
 void splatBand(MapState& map, Band& band)
 {
+    band.frame.reserve(32); // A small first contact. Untouched bands stay empty.
     for (const Shape& s : map.shapes)
     {
         if (!s.live || !covers(s, band))
@@ -1122,16 +1121,14 @@ static void releaseWindow(MapState& map)
     map.contactResponse = 0.f;
     for (Band& band : map.bands)
     {
-        band.frame    = {};
-        band.frameIdx = {};
+        band.frame = {};
     }
-    map.verifyBefore   = {};
-    map.verifyRef      = {};
-    map.verifyLeft     = 0;
-    map.whole.frame    = {};
-    map.whole.frameIdx = {};
-    map.frameSlot      = {};
-    map.centred        = false;
+    map.verifyBefore = {};
+    map.verifyRef    = {};
+    map.verifyLeft   = 0;
+    map.whole.frame  = {};
+    map.frameSlot    = {};
+    map.centred      = false;
     for (za::U8& d : map.dirty)
     {
         d = 0;
