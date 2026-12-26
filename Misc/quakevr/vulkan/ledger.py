@@ -208,7 +208,7 @@ def check():
         for rx in (inv.FUNC, inv.GLSBIT, PLATFORM, TYPE):
             found += [(f.line(m.start()), m.group(0)) for m in rx.finditer(f.code)]
         found += [(f.line(m.start()), m.group(1)) for m in WRAPPER.finditer(f.code)]
-        found += [(line, f'"{s}"') for line, s in f.strings if inv.FETCHED.match(s)]
+        found += [(line, f'"{s}"') for line, s in f.strings if inv.FETCHED.match(s) and s != "glQuake"]  # (menu.c: a look's name)
         for line, name in sorted(set(found)):
             fail(f"Quake/{rel}:{line}: {name}: GL's, in a ported file")
     print(f"vk_ported: {len(seen)} ported files, {bad} names of GL's or wrong lines")
