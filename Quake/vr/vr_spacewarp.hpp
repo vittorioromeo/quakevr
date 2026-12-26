@@ -11,6 +11,8 @@
 // it. The play space's own motion in the world (locomotion, turning) goes with the frame (appSpaceDelta), and a jump
 // (teleport, snap turn, a new map) marks it skipped.
 
+#include "vk/qvk.h"
+
 namespace qvr::spacewarp
 {
 
@@ -27,8 +29,8 @@ void               beginFrame();
 struct EyeInputs
 {
     int          eye{0};
-    unsigned     depthTex{0};
-    unsigned     motionTex{0};
+    qvk_tex      depthTex{0};
+    qvk_tex      motionTex{0};
     const float* invViewProj{nullptr};
     const float* prevViewProj{nullptr};
     float        stamp{0.f};

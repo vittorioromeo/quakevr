@@ -677,7 +677,7 @@ void frame()
         closeWindow(); // (a headset session started, another tool opened, or the map went)
         return;
     }
-    imgui::setPanel(0, 0, 0, 1.f); // (the screen only: no headset panel)
+    imgui::setPanel({}, 0, 0, 1.f); // (the screen only: no headset panel)
     imgui::want(true);
     if (win.clickPhase > 0)
     {

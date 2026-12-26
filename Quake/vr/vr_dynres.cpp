@@ -499,14 +499,14 @@ bool statusLine(char* out, int size)
     return true;
 }
 
-void testLoad(int eye, unsigned fbo, int width, int height)
+void testLoad(qvk_cmd* /* c */, const r_view_t& v)
 {
     const float load = za::min(za::abs(vr_dynres_test_load.value), 1000.f);
-    if (load <= 0.f || width <= 0 || height <= 0)
+    if (load <= 0.f || v.width <= 0 || v.height <= 0)
     {
         return;
     }
-    if (vr_dynres_test_load.value < 0.f && eye == 1)
+    if (vr_dynres_test_load.value < 0.f && v.eye == 1)
     {
         Cvar_SetValueQuick(&vr_dynres_test_load, 0.f); // a one-frame pulse: this frame's eyes, then none
     }
@@ -521,8 +521,8 @@ void testLoad(int eye, unsigned fbo, int width, int height)
         return;
     }
     const GLuint bound = GL_BoundDrawFramebuffer();
-    GL_BindFramebufferFunc(GL_FRAMEBUFFER, fbo);
-    glViewport(0, 0, width, height);
+    GL_BindFramebufferFunc(GL_FRAMEBUFFER, framebufs.composite.fbo);
+    glViewport(0, 0, v.width, v.height);
     GL_SetState(GLS_BLEND_ALPHA | GLS_NO_ZTEST | GLS_NO_ZWRITE | GLS_CULL_NONE | GLS_ATTRIBS(0));
     GL_UseProgram(loadProgram);
     GL_Uniform1fFunc(0, load * 64.f);

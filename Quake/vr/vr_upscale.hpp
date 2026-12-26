@@ -12,6 +12,7 @@
 
 #include "q_defs.h"
 #include "q_gl.h"
+#include "r_passes.h"
 
 #include <glm/vec2.hpp>
 
@@ -62,18 +63,9 @@ struct FlatResolveStats
 };
 [[nodiscard]] FlatResolveStats flatResolveStats(int seat);
 
-// The eye's post-processed colours, `source` (width x height, its framebuffer `sourceFbo`: the bottom left of a texture
-// allocatedWidth x allocatedHeight, larger under dynamic resolution, whose texels past the part it edges with the
-// part's last ones), into the framebuffer `target` (imageWidth x imageHeight). Leaves `target` bound.
-void resample(int    eye,
-              GLuint source,
-              GLuint sourceFbo,
-              int    width,
-              int    height,
-              int    allocatedWidth,
-              int    allocatedHeight,
-              GLuint target,
-              int    imageWidth,
-              int    imageHeight);
+// The eye's post-processed colours (v.width x v.height: the bottom left of the resample target, larger under dynamic
+// resolution, whose texels past the part it edges with the part's last ones) into v.output, at its size. Leaves the
+// target drawn into bound.
+void resample(r_view_t& v);
 
 } // namespace qvr::upscale

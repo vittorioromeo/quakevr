@@ -15,6 +15,7 @@
 #pragma once
 
 #include "Zancle/Base/IntTypes.hpp"
+#include "vk/qvk.h"
 
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
@@ -72,7 +73,7 @@ void uploadWindow(const SeatCtx& ctx, const glm::vec3& view);
 void clear();   // every burn gone (a new map)
 void release(); // all seat textures freed (grass off, video shutdown); the burns kept
 
-[[nodiscard]] unsigned  texture(const SeatCtx& ctx); // GLuint, 0 if none
+[[nodiscard]] qvk_tex   texture(const SeatCtx& ctx); // 0: none
 [[nodiscard]] glm::vec4 uniform0(
     const SeatCtx& ctx); // x: units the texture spans, y: 1 live (2: shown, Debug), zw: the window's first chunk
 [[nodiscard]] glm::vec4    uniform1(); // x: a burnt blade's height share, y: darkness, z: lean (radians), w: stillness

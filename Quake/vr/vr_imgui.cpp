@@ -40,22 +40,22 @@ namespace
 // ImGui's state here (the main thread's: the input loop, the host frame, the swap).
 struct ImState
 {
-    bool     want{false};      // a tool is open (this frame)
-    bool     tried{false};     // ensure() ran (once: a failure is not retried every frame)
-    bool     ready{false};     // the context and both backends are made
-    bool     frameOpen{false}; // NewFrame called, Render not yet
-    int      theme{-1};
-    char     iniPath[MAX_OSPATH]{};
-    unsigned panelFb{0}; // setPanel's (0: the desktop window)
-    int      panelW{0};
-    int      panelH{0};
-    float    panelTexels{1.f};
-    bool     fed{false}; // feedMouse's, for the next frame
-    float    fedX{0.f};
-    float    fedY{0.f};
-    bool     fedDown{false};
-    bool     fedRight{false}, fedMiddle{false};
-    float    fedWheel{0.f};
+    bool      want{false};      // a tool is open (this frame)
+    bool      tried{false};     // ensure() ran (once: a failure is not retried every frame)
+    bool      ready{false};     // the context and both backends are made
+    bool      frameOpen{false}; // NewFrame called, Render not yet
+    int       theme{-1};
+    char      iniPath[MAX_OSPATH]{};
+    qvk_image panel{};   // setPanel's
+    int       panelW{0}; // (0: the desktop window)
+    int       panelH{0};
+    float     panelTexels{1.f};
+    bool      fed{false}; // feedMouse's, for the next frame
+    float     fedX{0.f};
+    float     fedY{0.f};
+    bool      fedDown{false};
+    bool      fedRight{false}, fedMiddle{false};
+    float     fedWheel{0.f};
 };
 ImState im;
 
@@ -161,7 +161,7 @@ bool ensure()
     {
         return im.ready;
     }
-    if (VR_IsActive() && !im.panelFb)
+    if (VR_IsActive() && im.panelW <= 0)
     {
         return false; // (a headset session: the desktop window is its mirror; the other tools are flat-screen only)
     }
@@ -198,9 +198,9 @@ bool ensure()
     return true;
 }
 
-void setPanel(unsigned framebuffer, int width, int height, float texels)
+void setPanel(qvk_image target, int width, int height, float texels)
 {
-    im.panelFb     = framebuffer;
+    im.panel       = target;
     im.panelW      = width;
     im.panelH      = height;
     im.panelTexels = texels;
@@ -253,7 +253,7 @@ bool beginFrame()
     ImGui_ImplOpenGL3_NewFrame();
     ImGui_ImplSDL2_NewFrame();
     ImGuiIO& io = ImGui::GetIO();
-    if (im.panelFb)
+    if (im.panelW > 0)
     {
         io.DisplaySize             = ImVec2{static_cast<float>(im.panelW), static_cast<float>(im.panelH)};
         io.DisplayFramebufferScale = ImVec2{im.panelTexels, im.panelTexels};
@@ -361,7 +361,7 @@ extern "C" int VR_ImGuiEvent(const void* event, const int quakeKey)
     }
     const bool mouse = ev->type == SDL_MOUSEMOTION || ev->type == SDL_MOUSEBUTTONDOWN ||
                        ev->type == SDL_MOUSEBUTTONUP || ev->type == SDL_MOUSEWHEEL;
-    if (im.panelFb && mouse)
+    if (im.panelW > 0 && mouse)
     {
         return 1; // (on a panel the laser is its mouse: feedMouse)
     }
@@ -428,7 +428,8 @@ extern "C" void VR_ImGuiRender(void)
     // (ES: no GL_FRAMEBUFFER_SRGB switch without EXT_sRGB_write_control; nothing turns it on there.)
     const GLboolean srgb = VR_GLESCompat() ? GL_FALSE : glIsEnabled(GL_FRAMEBUFFER_SRGB);
     // (in the window: its float target while HDR output is on, drawn at paper white; flathdr)
-    GL_BindFramebufferFunc(GL_FRAMEBUFFER, im.panelFb ? im.panelFb : flathdr::windowTarget());
+    // (im.panel, flathdr::windowTarget(): no names of OpenGL's)
+    GL_BindFramebufferFunc(GL_FRAMEBUFFER, 0);
     if (srgb)
     {
         glDisable(GL_FRAMEBUFFER_SRGB);
@@ -438,7 +439,7 @@ extern "C" void VR_ImGuiRender(void)
     glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
     glPixelStorei(GL_UNPACK_SKIP_ROWS, 0);
     glPixelStorei(GL_UNPACK_SKIP_PIXELS, 0);
-    if (im.panelFb)
+    if (im.panelW > 0)
     {
         // (a target of its own: nothing of the last frame under the windows)
         GLfloat clear[4] = {0.f, 0.f, 0.f, 0.f};

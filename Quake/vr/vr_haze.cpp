@@ -187,7 +187,7 @@ const Copy* ensureCopy(int width, int height, GLint format, bool half)
 // The part (x0, y0) .. (x1, y1) of the viewport copied to the same place of this view's copy. Half: to a half-size
 // copy, the part widened to even pixels (x0, y0 down, x1, y1 up), each texel the mean of the four under it (a linear
 // blit at exactly half); a single-sampled scene only (a multisampled one's resolve cannot scale).
-const Copy* copyPart(GLuint sceneFbo, GLuint color, int samples, const int viewport[4], int x0, int y0, int x1, int y1, bool half)
+const Copy* copyPart(GLuint color, int samples, const int viewport[4], int x0, int y0, int x1, int y1, bool half)
 {
     const GLint format = sceneFormat(color, samples);
     // The scene targets' allocated size (stereo::ViewSize): under dynamic resolution the viewport is a part of them
@@ -201,7 +201,7 @@ const Copy* copyPart(GLuint sceneFbo, GLuint color, int samples, const int viewp
     }
     const Copy& copy = *made;
     QVR_GPU_PROFILE("copy");
-    GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, sceneFbo);
+    GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, gfx::sceneFramebuffer());
     GL_BindFramebufferFunc(GL_DRAW_FRAMEBUFFER, copy.fbo);
     if (half)
     {
@@ -461,7 +461,7 @@ bool culled(glm::vec3 mins, glm::vec3 maxs)
 // A view's haze (draw, a phase a function): the scene's target, the eye, and the part of the viewport the volumes cover.
 struct HazeView
 {
-    GLuint    sceneFbo{0}, color{0}, depth{0};
+    qvk_tex   color{0}, depth{0};
     int       samples{1}, viewport[4]{};
     glm::vec3 eye{0.f};
     glm::mat4 viewProj{1.f};
@@ -596,7 +596,7 @@ GLuint copyCovered(const HazeView& v, float copyRect[4], float copySize[2])
 {
     const int   x0 = v.x0, y0 = v.y0, x1 = v.x1, y1 = v.y1;
     const bool  half = vr_heat_haze_half.value != 0.f && v.samples <= 1;
-    const Copy* made = copyPart(v.sceneFbo, v.color, v.samples, v.viewport, x0, y0, x1, y1, half);
+    const Copy* made = copyPart(v.color, v.samples, v.viewport, x0, y0, x1, y1, half);
     if (!made)
     {
         return 0;
@@ -694,7 +694,7 @@ void draw()
         return;
     }
     HazeView v;
-    v.sceneFbo = VR_SceneTarget(&v.color, &v.depth, &v.samples, v.viewport);
+    VR_SceneTarget(&v.color, &v.depth, &v.samples, v.viewport);
     if (!v.color || v.viewport[2] <= 0 || v.viewport[3] <= 0)
     {
         return;
@@ -769,9 +769,13 @@ void draw()
 
 } // namespace
 
-unsigned copyScene(unsigned sceneFbo, unsigned color, int samples, const int viewport[4], int x0, int y0, int x1, int y1, float copySize[2])
+qvk_tex copyScene(r_view_t& v, qvk_rect box, float copySize[2])
 {
-    const Copy* made = copyPart(sceneFbo, color, samples, viewport, x0, y0, x1, y1, false);
+    qvk_tex color = 0, depth = 0;
+    int     samples = 1, viewport[4];
+    VR_SceneTarget(&color, &depth, &samples, viewport);
+    const int   area[4] = {v.area.x, v.area.y, v.area.w, v.area.h};
+    const Copy* made    = copyPart(color, v.samples, area, box.x, box.y, box.x + box.w, box.y + box.h, false);
     if (!made)
     {
         return 0;

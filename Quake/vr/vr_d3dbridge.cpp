@@ -1157,18 +1157,17 @@ void teardown()
 // mapped on the CPU (flathdr::scRgb), within the half floats' and the GPU's precision. -1: no target of the image's size.
 [[nodiscard]] int compareHdr(const unsigned char* rows, UINT pitch)
 {
-    const int    w  = bridge.w;
-    const int    h  = bridge.h;
-    int          gw = 0;
-    int          gh = 0;
-    const GLuint fb = flathdr::sourceFbo(gw, gh);
-    if (!fb || gw != w || gh != h)
+    const int             w      = bridge.w;
+    const int             h      = bridge.h;
+    const qvk_image       source = flathdr::source();
+    const qvk_image_desc* made   = qvk_image_info(source);
+    if (!source.id || made->width != w || made->height != h)
     {
         return -1;
     }
     za::Vector<float> gl;
     gl.resize(static_cast<size_t>(w) * static_cast<size_t>(h) * 4);
-    GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, fb);
+    GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, 0); // (the source: no name of OpenGL's)
     glPixelStorei(GL_PACK_ALIGNMENT, 1);
     glReadPixels(0, 0, w, h, GL_RGBA, GL_FLOAT, gl.data());
     GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, 0);
@@ -1780,7 +1779,8 @@ bool present(int interval)
     }
     if (bridge.hdr) // (flathdr: the frame's float target mapped to scRGB, the right way up)
     {
-        flathdr::drawForPresent(bridge.fbo, w, h);
+        GL_BindFramebufferFunc(GL_DRAW_FRAMEBUFFER, bridge.fbo);
+        flathdr::drawForPresent(nullptr, w, h);
     }
     else
     {

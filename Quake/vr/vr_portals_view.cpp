@@ -521,7 +521,7 @@ bool moreViews(int depth)
     return depth < 1 || nestedViews < za::clamp(static_cast<int>(vr_portals_recursion_max.value), 0, 64);
 }
 
-void endView(unsigned tex, int depth)
+void endView(qvk_tex tex, int depth)
 {
     depth = za::clamp(depth, 1, kMaxDepth);
     nestedViews += depth > 1 ? 1 : 0;
@@ -744,8 +744,10 @@ bool shotWanted()
     return shotPending;
 }
 
-void takeShot(unsigned sceneFbo, int width, int height)
+void takeShot(const r_view_t& v)
 {
+    const GLuint sceneFbo = framebufs.composite.fbo; // (its targets: vr_stereo.cpp renderPortal)
+    const int    width = v.width, height = v.height;
     shotPending = false;
     if (!sceneFbo || width <= 0 || height <= 0)
     {
@@ -972,7 +974,7 @@ extern "C" void VR_PortalFrameData(float plane[8][4], float mins[8][4], float ma
 }
 
 // R_DrawBrushModels_Water: the views through the gates for this view's teleport faces (unit 17, PortalScene; 0: none).
-extern "C" unsigned VR_PortalTexture(void)
+extern "C" qvk_tex VR_PortalTexture(void)
 {
     const portals::Level& level = portals::levels[portals::drawDepth];
     return portals::enabled() && level.renderedViews > 0 && !stereo::isStill() ? level.texture : 0u;
