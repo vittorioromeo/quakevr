@@ -285,8 +285,9 @@ mem::Cache<Destinations> exits{"teleport destinations", mem::MapChange}; // seat
     int&         num   = entry.num;
     // Multiple aim samples can share a miss. Retry next tick, and immediately
     // when the trigger changes target or the VM grows its edict range.
-    const int count = qcvm->num_edicts;
-    if (!num && entry.missedAt == qcvm->time && entry.target == trigger->v.target && entry.count == count)
+    const auto& vm = *qcvm;
+    const int count = vm.num_edicts;
+    if (!num && entry.missedAt == vm.time && entry.target == trigger->v.target && entry.count == count)
         return nullptr;
 
     const auto matches = [target](int i)
@@ -301,7 +302,7 @@ mem::Cache<Destinations> exits{"teleport destinations", mem::MapChange}; // seat
             ++num;
         if (num == count)
         {
-            entry = {0, trigger->v.target, count, qcvm->time};
+            entry = {0, trigger->v.target, count, vm.time};
             return nullptr;
         }
     }

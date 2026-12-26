@@ -1,4 +1,5 @@
 # path|name storage-type rationale. Review again when the storage type changes.
+Quake/gl_rmisc.c|r_perf_mask LocalSink Diagnostic mask for the local renderer, shared across its views and absent in distribution builds.
 Quake/vr/vr_box3d_bladebody.cpp|bladeWindows SharedWorld Server edict windows belong to the shared physics world.
 Quake/vr/vr_builtins_agpose.inc|agLooks SharedWorld The server's armed humanoids' looks, one world's.
 Quake/vr/vr_adtank_server.cpp|wornRests SharedWorld The server's worn tanks' places on their wearers, one world's.
