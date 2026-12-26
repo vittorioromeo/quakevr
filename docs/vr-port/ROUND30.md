@@ -141,6 +141,17 @@ No change in play is expected. From `bf6715c4`, with `zancle_vendor.py --update`
 - Built: Release and Debug, no warning, with the source checks. No test was run (the author's word): `vr_jobs_test` is the one for
   `ParallelFor`. Not built: ThinLTO, the Quest, Linux.
 
+## groundshots: downed gunners aim sooner, pistols fire twice (agent/groundshots, 2026-12-26)
+- **Why**: kept wholly out of its own body (gunclear), a downed gunner's gun came round to you later, and its shots went wide. A pistol mostly
+  fired once before its owner got up.
+- **Overlap allowed**: `vr_agrunt_ragfire_overlap` (1 unit; Debug > Tunables "Ragfire: Own Body Overlap"; 0 as before): its gun may sink that far
+  into its own body, never through it (`gunSolid`, vr_box3d_gunbody.cpp; the planner, vr_ragclear.cpp); its shot grazes 3 times as deep.
+- **Two pistol shots** in 83% of a revolver grunt's falls (56% before), 88% with a nail pistol: turning 14% faster, pistols firing 15% faster
+  while down, their owners down 12% longer (`vr_agrunt_ragfire_pistol`, `_time`). RAGFIRE.md 4j has each one's share.
+- **Measured**: `vr_agrunt_test 312`: shots, hits, seconds down and overlap for five guns from 16 places. Hits a fall, before and now: revolver 0.69
+  and 1.04, nail pistol 0.95 and 1.39, shotgun 0.69 and 0.67, nailgun 4.12 and 4.39, super shotgun 0.70 and 0.82.
+- **Tried**: overlap 1.5 and 2: twice the overlap, no more hits. 3 brings the shotguns' hits back too, but the super shotgun is then in its
+  owner's side two thirds of the time.
 ## launchershove: a gun's holder shoves at once, then gets away and fires; an empty gun clicks (agent/launchershove, 2026-12-26)
 
 - **The shove starts as soon as you are in reach** (0.02 to 0.08 s on average, was 0.5 to 0.6): an armed humanoid no longer
@@ -222,3 +233,19 @@ No change in play is expected. From `bf6715c4`, with `zancle_vendor.py --update`
 - **His gun**: H aimed at the weapon in his hands takes hold of it (`flatReach`: its drawn hull), VR's tug: step back to tear it loose. Aimed
   just past it, the hand takes the body behind. Tried too: head, neck, leg, backpack, a knight, an ogre, a dog. Not tried: a guest, split-screen.
 - "Grab / Pull" is "Grab" everywhere. Test: `handgrab_test.py` (hand, cross, live, still, gun); scenes `flat_grab_hand`, `flat_grab_live`.
+## ogreup: a knocked-down ogre gets up without jumping or flipping (agent/ogreup, 2026-12-26)
+
+An ogre that fell on its front or side was thrown up in the air, or went over its own head, as it got up. Now it rolls over on the
+floor, then stands up.
+- **Cause**, two faults in the roll that comes before the get-up. It turned about the farthest part of the body on that side: for an
+  ogre an arm flung out with its weapon, 30 units off, so the turn lifted the whole body. And the get-up's first frame was fitted to
+  the body as it lay, before the roll, left and right swapped: up to 90 degrees off, and the body was spun round to reach it.
+- **Mend** (`vr_ragactive.cpp` `rollOver`, `rollOverAngle`; `vr_box3d_knockdown.cpp` `rolledOver`): the roll is about the trunk's edge, the
+  frame is fitted to where the roll will leave the body, and lying on its side it rolls too. Each fault alone brought bad rises back.
+- **Who**: the ogres, the knight and the enforcer (a few of theirs broke the same limits). The grunts' were clean: not changed.
+- **Measured**: 36 rises of armed ogres before and after: 6 flips, now none; both feet off the floor up to 1.35 s, 6.3 units over its
+  standing height, 57 units/s up; now 0.39 s, 3.8, 41. The 0.39 s is hips lying high, so the test counts from 3/4 of the standing
+  height, not 0.6. In it 71 of 72 ogre rises pass, twice, a different one a hair over each time: 4.1 units high (limit 4.0), then
+  both feet off for 0.11 s (0.10). Armed ogres end every rise 1.5 to 4 units high, rolled or not: another cause, left. Mean time 2.9 s as before; one that lay on its side and now rolls takes up to 0.8 s longer.
+- **Test**: `Misc/quakevr/ragdoll/rise_test.sh` (`ALL=1`: the others' numbers too). Scene `ogre_getup`.
+- **Left**: the hell knight's get-up is a jump of its own: its death played backwards, its pelvis at 95 to 103 units/s, no roll in it.

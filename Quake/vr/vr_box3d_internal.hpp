@@ -388,6 +388,7 @@ struct RagdollBodies
     za::Array<b3Transform, 2> gunLocal{};
     za::Array<glm::vec3, 2>   gunHalf{glm::vec3{0.f}, glm::vec3{0.f}};
     za::Array<float, 2>       gunDensity{0.f, 0.f};
+    za::Array<float, 2>       gunGiven{0.f, 0.f};     // (metres its shape is made smaller each way: gunGive)
     za::Array<float, 2>       gunShare{0.f, 0.f};     // (the share of that density it has now: gunbody easeGunMass)
     za::Array<float, 2>       gunUntouched{0.f, 0.f}; // (s since its shape last touched the level)
     // (corpsegun6: whether it meets the level (gunLevelMask) with its mass, wrist weld and the hand's safety factor:
@@ -1669,6 +1670,9 @@ struct ActiveClass
     // Held by a limb, its shove-off is a thrash (vr_foegrab.cpp shoveOffPose: a beast's, no shove keys: its body
     // shaken from side to side through the wind-up, then both claws thrown at its holder).
     bool thrashes{false};
+    // Getting up it rolls over about its trunk (ragactive RiseInfo::trunkRoll; ogreup): not about an arm or a weapon
+    // flung out, which threw it up in the air.
+    bool trunkRoll{false};
 };
 [[nodiscard]] const ActiveClass* activeClassOf(const edict_t* ent);
 [[nodiscard]] const ActiveClass* limbClassOf(const edict_t* ent); // ... the grab-only ones too
@@ -1813,6 +1817,10 @@ void updateRagdollBlades(RagdollBodies& r, edict_t* ent);
 [[nodiscard]] int bladePartAt(const RagdollBodies& r, const glm::vec3& wound, float within);
 // gunclear: whether ragdoll `r` aims its gun as it falls or lies (nobody holding it): the gun then always meets its body.
 [[nodiscard]] bool gunClears(const RagdollBodies& r);
+// How deep (metres) ragdoll `r`'s gun may go into its own body as it lies and aims (vr_agrunt_ragfire_overlap); else 0.
+[[nodiscard]] float gunGive(const RagdollBodies& r);
+// ... and its shot graze it (vr_agrunt_ragfire_graze times that: a leg's shape is thicker than the leg, a line isn't seen).
+[[nodiscard]] float gunGraze(const RagdollBodies& r);
 // Whether ragdoll `r`'s gun shape (catGun) on its part `gunPart` meets its own part `part` (selfMeets): its torso,
 // head, legs and upper arms, never a hand or a forearm (the hands on it), nor the upper arm of the arm that holds it
 // while that wrist is welded, with vr_knockdown_gun_collide on.

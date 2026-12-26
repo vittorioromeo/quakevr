@@ -24,7 +24,8 @@ struct qgv_vr_armedgrunt_ragfire
 	float TRUE_; // 617
 	int _618[980];
 	float cvarh_vr_agrunt_debug; // 1598
-	int _1599[91];
+	int _1599[90];
+	float cvarh_vr_agrunt_ragfire; // 1689
 	float cvarh_vr_agrunt_ragfire_aim; // 1690
 	float cvarh_vr_agrunt_ragfire_cone; // 1691
 	float cvarh_vr_agrunt_ragfire_error; // 1692
