@@ -140,3 +140,16 @@ No change in play is expected. From `bf6715c4`, with `zancle_vendor.py --update`
 - `WindowsHeader.hpp`: changed for MinGW only, nothing for clang-cl.
 - Built: Release and Debug, no warning, with the source checks. No test was run (the author's word): `vr_jobs_test` is the one for
   `ParallelFor`. Not built: ThinLTO, the Quest, Linux.
+
+## ammosmear: the chainsaw idles, small smears, a grimy ammo screen (agent/ammosmear, 2026-12-26)
+
+- **An armed ogre's chainsaw idles whenever you are near it.** It was silent after a load, on a map's own ogres you met on your way,
+  once you had walked off and come back, and it stayed behind when the ogre came from out of sight. Causes: a loop started out of
+  hearing was dropped for good; a silent loop was the first channel any new sound took (`snd_dma.c`); a loop stopped following its
+  entity once it was out of sight (`vr_audio.cpp`); a load and a new map never started it again (`VR_Saw_SoundsLive`). All entities'
+  loops gain by the first three. Test: `sndloops_test.sh ogre` (new); `vr_snd_loops placecheck` counts loops at their entity.
+- **Small pieces leave small smears.** A gib, brain chunk or scrap under 12 units long smears as wide as it is drawn across its way (a brain
+  chunk was 5 times too wide); its drops, and the splash where it lands, shrink too. Big gibs, limbs and bodies are as before
+  (`vr_bloodflow.cpp` `pieceSmearWidth`, `vr_decals.cpp`). Scene `smear_widths` (`vr_smallgibs_test 30`).
+- **The one-use guns' ammo screen is made of blocks**, a font pixel each: the digits with hard edges, the frame matt, in muted browns with
+  dirt, rust, scratches and worn edges, the glass a little dusty (`vr_oneusescreen.cpp`). Vertex colours only: no new GL code.
