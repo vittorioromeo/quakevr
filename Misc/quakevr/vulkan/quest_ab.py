@@ -17,7 +17,10 @@ same "GPU MHz" (640 is the Quest 3's top one; the fight's went between 456 and 6
 It is the headset's own screencap, taken after the blocks: the timed runs never need -eyeshots. The process's memory (dumpsys meminfo) is read then too.
 
 The headset is shared: the lock (qvr-kit/scratch/quest_lock.sh) is taken for a visit of at most --minutes 10 and given back
-between visits; a visit puts back the APK that it found (kept in the label's folder; one that can't be kept is not replaced).
+between visits; a visit puts back the APK that it found (kept in the label's folder; one that can't be kept is not replaced);
+where there was none, ours stays. At a visit's end: Home in front, asleep. Below 30 % or above 42 C nothing is started. The log
+is read for our app's own user id only, never cleared; a picture is taken only while our app is in front. Another headset than
+the usual one wants a lock of its own: QUEST_LOCK_FILE in the environment.
 A run that stopped goes on where it was: the launches already there are not made again. Each launch keeps the md5 of its APK,
 its scenes and its preset (build.json): a label whose launches had others is refused, another build wants a label of its own. Nothing is saved in the player's config (-noconfigwrite)."""
 import argparse
@@ -83,27 +86,45 @@ def script(scenes, preset):
     return "\n".join(out) + "\n"
 
 
+def front():
+    """The line of the activity in front (that one alone leaves the headset)."""
+    return q.sh("dumpsys activity activities | grep -m1 ResumedActivity")
+
+
 def usable(model):
     """Why the headset can't be measured now; "": it can."""
     said = q.sh("getprop ro.product.model")
     if said != model:
         return f"the headset says {said!r}, not {model!r} (--model)"
-    top = re.search(r"ResumedActivity:.*", q.sh("dumpsys activity activities"))
-    if top and not any(o in top[0] for o in q.OURS):
-        return "another app is in front: " + top[0]
-    level = int((re.search(r"level: (\d+)", q.sh("dumpsys battery")) or [0, "0"])[1])
-    return "" if level >= 25 else f"the battery is at {level} %"
+    top = front()
+    if top and not any(o in top for o in q.OURS):
+        return "another app is in front: " + top
+    return spent()
+
+
+def spent():
+    """Why the battery forbids a launch; "": it doesn't."""
+    said = q.sh("dumpsys battery")
+    level, tenths = (int((re.search(k + r": (\d+)", said) or [0, "0"])[1]) for k in ("level", "temperature"))
+    return f"the battery is at {level} %" if level < 30 else f"the battery is at {tenths / 10} C" if tenths > 420 else ""
 
 
 def lock(what, holder, minutes=""):
     r = subprocess.run([BASH, KIT + "/scratch/quest_lock.sh", what, holder, *([str(minutes)] if minutes else [])],
                        capture_output=True, text=True, errors="replace", stdin=subprocess.DEVNULL)
+    if what == "acquire" and not r.returncode:  # (two that ask in the same second can both be told yes: the last one's name stands)
+        time.sleep(4)
+        now = subprocess.run([BASH, KIT + "/scratch/quest_lock.sh", "status"], capture_output=True, text=True, errors="replace", stdin=subprocess.DEVNULL)
+        if f"HELD by {holder} " not in now.stdout:
+            return 1, "lost to another in the same moment: " + now.stdout.strip()[:120]
     return r.returncode, r.stdout.strip()
 
 
 def installed():
-    """The installed APK's path on the headset and its md5."""
+    """The installed APK's path on the headset and its md5; (None, None): the game isn't on it."""
     said = q.sh("pm path " + q.P)
+    if not said and q.sh("echo here") == "here":  # (an adb that fails says so)
+        return None, None
     path = re.search(r"package:(\S+)", said)
     total = re.search(r"\b[0-9a-f]{32}\b", q.sh("md5sum " + path[1])) if path else None
     if not total:
@@ -147,9 +168,12 @@ def play(out, scenes, preset, limit=LAUNCH_LIMIT):
     q.sh("input keyevent KEYCODE_WAKEUP")
     q.sh("am broadcast -a com.oculus.vrpowermanager.prox_close")  # (an unworn headset sleeps otherwise)
     q.sh("am force-stop " + q.P)
-    q.adb("logcat", "-c")
+    uid = re.search(r"package:%s uid:(\d+)" % re.escape(q.P), q.sh("pm list packages -U " + q.P))
+    now = q.sh("date '+%m-%d %H:%M:%S.000'")
+    if not uid or not re.fullmatch(r"[\d: .-]+", now):
+        raise RuntimeError(f"no user id of the app ({uid}), or no time ({now!r})")
     q.sh(f"am start -n {q.P}/.QuakeVRActivity --es args '-noconfigwrite -unattended +exec qab.cfg'")
-    p = subprocess.Popen([q.ADB, "-s", q.SERIAL, "logcat", "-v", "time", "-s", "QuakeVR:*", "DEBUG:*", "libc:*", "VrApi:I"],
+    p = subprocess.Popen([q.ADB, "-s", q.SERIAL, "logcat", "-v", "time", "--uid=" + uid[1], "-T", now, "-s", "QuakeVR:*", "DEBUG:*", "libc:*", "VrApi:I"],
                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, env=q.ENV, text=True, errors="replace")
     lines = queue.Queue()
 
@@ -173,7 +197,9 @@ def play(out, scenes, preset, limit=LAUNCH_LIMIT):
             result = "LOG ENDED"
             break
         m = re.search(r"\): QAB SHOT (\S+)", l)
-        if m:
+        if m and q.P not in front():
+            print(f"  {m[1]}: no picture, our app isn't in front", flush=True)
+        elif m:
             png = subprocess.run([q.ADB, "-s", q.SERIAL, "exec-out", "screencap", "-p"], capture_output=True, env=q.ENV, timeout=60, stdin=subprocess.DEVNULL).stdout
             with open(f"{out}/{m[1]}.png", "wb") as f:
                 f.write(png)
@@ -212,14 +238,21 @@ def quantile(v, p):
 def measure(out, scenes):
     """numbers.json of a launch: per scene the figures of its blocks (each figure the median of the blocks'). A figure that a
     fifth of a block's frames didn't give (a renderer without a GPU timer) is left out: never a zero. RuntimeError: a block has
-    too few frames, or the headset's own menu had the focus in it (the game then shows its last frame again and draws nothing)."""
-    blocks, name = {}, None
+    too few frames, the headset's own menu had the focus in it (the game then shows its last frame again and draws nothing), or the
+    GPU's timer stopped before its end (a lost GPU context: 72 pictures a second of nothing). The game's own check of the eyes
+    decides only where there was no timer at all: it calls an eye with under 2 % of lit pixels BLACK, an empty view too, and
+    looks no more once it has its answer for a map."""
+    with open(out + "/qab.log", encoding="utf-8", errors="replace") as f:
+        looks = [l for l in f if "VR: eyes check: the finished images" in l or "VR: eyes check: a picture" in l]
+    black = looks[-1].strip()[-200:] if looks and "BLACK" in looks[-1] else ""
+    blocks, name, timed = {}, None, 0
     with open(out + "/perf.csv", encoding="utf-8", errors="replace") as f:
         rows = csv.reader(l for l in f if not l.startswith("#"))
         cols = {c: i for i, c in enumerate(next(rows))}
         for r in rows:
             if len(r) < len(cols) - 1:
                 continue
+            timed += "gpu_span" in cols and r[cols["gpu_span"]] not in ("", "0")
             event = ",".join(r[cols["events"]:]) if r[cols["ev_mark_n"]] else ""
             m = re.search(r"\b((?:%s)_\d|x)\b" % "|".join(scenes), event)
             if m:
@@ -227,6 +260,8 @@ def measure(out, scenes):
                 continue  # (the mark's own frame belongs to neither side)
             if name:
                 blocks.setdefault(name, []).append(r)
+    if black and not timed:
+        raise RuntimeError(f"{out}: the eyes are black, and no GPU time says otherwise: {black}")
     runtime, clocks, mhz, temps, pid, scene, session = {}, {}, {}, {}, None, None, "unknown"
     for l in open(out + "/qab.log", encoding="utf-8", errors="replace"):
         m = re.search(r"I/QuakeVR\s*\(\s*(\d+)\)", l)
@@ -258,6 +293,8 @@ def measure(out, scenes):
                                    ("frame p50", "period", 0.5), ("draws", "draws", 0.5)):
                 values = of(col) if col in cols else []
                 given = len(values) >= 0.8 * len(rows) and (metric != "GPU p50" and metric != "GPU p99" or max(values) > 0)
+                if metric == "GPU p50" and timed and not given:
+                    raise RuntimeError(f"{out}: {s} block {k}: the GPU's timer stopped ({len(values)} of {len(rows)} frames): the GPU context is lost")
                 per.setdefault(metric, []).append(quantile(values, p) if given else None)
         res[s] = {m: round(statistics.median(v), 3) for m, v in per.items() if None not in v}
         if runtime.get(s):
@@ -268,7 +305,7 @@ def measure(out, scenes):
             total = re.search(r"TOTAL PSS:\s+(\d+)", open(f"{out}/{s}.meminfo.txt", encoding="utf-8").read())
             if total:
                 res[s]["memory MB"] = round(int(total[1]) / 1024)
-        res[s]["note"] = f"GPU level and clock {' / '.join(sorted(clocks.get(s, [])))}, {max(temps.get(s, [0])):.0f} C"
+        res[s]["note"] = f"GPU level and clock {' / '.join(sorted(clocks.get(s, [])))}, {max(temps.get(s, [0])):.0f} C" + ("; the game's check called the eyes BLACK: look at the picture" if black else "")
     with open(out + "/numbers.json", "w") as f:
         json.dump(res, f, indent=1)
     return res
@@ -305,8 +342,11 @@ def tidy(root, apks, was, holder, visit):
             if was and installed()[1] != was:
                 keep = f"{root}/found_{was}.apk"
                 install(keep if os.path.exists(keep) else next(p for p in apks.values() if md5(p) == was))
-            print(f"visit over after {time.time() - visit:.0f} s; on the headset: {installed()[1]}", flush=True)
             q.sh("am broadcast -a com.oculus.vrpowermanager.automation_disable")
+            if "com.oculus.vrshell" not in front():
+                q.sh("input keyevent KEYCODE_HOME")
+            q.sh("input keyevent KEYCODE_SLEEP")
+            print(f"visit over after {time.time() - visit:.0f} s; on the headset: {installed()[1]}{'' if was else ' (nothing was before)'}", flush=True)
             back = True
         except Exception as e:  # (the cable: nothing more can be done there)
             print(f"THE HEADSET DOESN'T ANSWER: {type(e).__name__}: {e}" + (
@@ -317,8 +357,8 @@ def tidy(root, apks, was, holder, visit):
 
 
 def keep_found(root, apks, path, was):
-    """The APK on the headset kept, so that it can be put back. False: it can't be, nothing may be installed."""
-    if was in {md5(p) for p in apks.values()}:
+    """The APK on the headset kept, so that it can be put back. False: it can't be, nothing may be installed. None was there: ours stays."""
+    if was is None or was in {md5(p) for p in apks.values()}:
         return True
     keep = f"{root}/found_{was}.apk"
     if not os.path.exists(keep) or md5(keep) != was:
@@ -352,7 +392,7 @@ def run(a):
                 print(f"NOT RUN: the headset was not free for {a.wait} minutes ({said})")
                 return 4
             print(f"waiting for the headset: {said}", flush=True)
-            time.sleep(30)
+            time.sleep(5)
             continue
         visit, was, back = time.time(), None, True
         try:
@@ -365,8 +405,9 @@ def run(a):
                 print(f"NOT RUN: the APK on the headset ({was}) could not be copied, so it could not be put back")
                 was = None  # (nothing was installed)
                 return 4
-            print(f"visit: {battery()}; found on it: {was}{'' if os.path.exists(f'{root}/found_{was}.apk') else ' (one of ours)'}", flush=True)
-            while todo and time.time() - visit + longest + 40 < a.minutes * 60:
+            found = "no Quake VR" if was is None else was + ("" if os.path.exists(f"{root}/found_{was}.apk") else " (one of ours)")
+            print(f"visit: {battery()}; found on it: {found}", flush=True)
+            while todo and not spent() and time.time() - visit + longest + 40 < a.minutes * 60:
                 k, n = todo[0]
                 t0, out = time.time(), f"{root}/{k}_{n}"
                 os.makedirs(out, exist_ok=True)

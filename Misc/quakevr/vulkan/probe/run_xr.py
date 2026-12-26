@@ -140,7 +140,9 @@ def shown_grey():
     picture = Image.open(io.BytesIO(done.stdout)).convert("L")
     x, y = picture.width // 4, picture.height // 2
     patch = picture.crop((x - 20, y - 20, x + 20, y + 20))
-    return sum(patch.tobytes()) / 1600
+    whole = picture.resize((64, 64)).tobytes()
+    # (0 in the middle and 0 everywhere is a black picture, not a dark eye: seen on the Quest Pro)
+    return sum(patch.tobytes()) / 1600, f"{picture.width}x{picture.height}, mean {sum(whole) / len(whole):.1f}, brightest {max(whole)}"
 
 
 class App(run_probe.Quest):
@@ -150,6 +152,7 @@ class App(run_probe.Quest):
         super().__init__(arguments)
         self.package = package
         self.touched = False  # it was woken, the app may be there
+        self.asleep = False   # it was asleep before that
 
     def __exit__(self, *_):
         try:
@@ -157,13 +160,17 @@ class App(run_probe.Quest):
                 adb("shell", "am", "force-stop", PACKAGE)
                 adb("uninstall", PACKAGE)
                 adb("shell", "am", "broadcast", "-a", "com.oculus.vrpowermanager.automation_disable")
+                if self.asleep:  # (as it was found: the sensor alone leaves it awake until its own time is up)
+                    adb("shell", "input keyevent KEYCODE_SLEEP")
                 left = adb("shell", "pm", "list", "packages", PACKAGE)[1]
                 print("the app is uninstalled, the sensor given back" if PACKAGE not in left else f"!! {left} is still installed")
         finally:
             super().__exit__()
 
     def run(self, _, folder, extra):
-        front = self.state().get("front", "")
+        before = self.state()
+        front = before.get("front", "")
+        self.asleep = before.get("power") == "Asleep"
         if front not in ("com.oculus.vrshell", "com.oculus.shellenv", "com.oculus.systemux", "com.oculus.os.clearactivity"):
             raise RuntimeError(f"{front} is in front: not started")
         self.touched = True
@@ -177,15 +184,17 @@ class App(run_probe.Quest):
         code, text = adb("shell", f"am start -n {PACKAGE}/android.app.NativeActivity --es args {words}")
         if code != 0 or "Error" in text:
             raise RuntimeError(f"am start: {text}")
-        start, clocks, result, gone = time.time(), [], 124, 0
+        start, clocks, result, gone, pid = time.time(), [], 124, 0, None
         showing, seen = None, []  # the line that says what is shown; lines of our own
         while time.time() - start < self.arguments.timeout:
             time.sleep(2)
             _, text = adb("shell", f"input keyevent KEYCODE_WAKEUP; cat /sys/class/kgsl/kgsl-3d0/clock_mhz; pidof {PACKAGE}; echo .; "
                                    f"run-as {PACKAGE} tail -n 1 files/results.jsonl")
             state, _, last = text.partition("\n.\n")
-            clocks += re.findall(r"^\d+$", state, re.M)[:1]
-            alive = len(state.split()) > 1
+            numbers = re.findall(r"^\d+$", state, re.M)  # the clock, then the process if there is one
+            clocks += numbers[:1]
+            alive = len(numbers) > 1
+            pid = numbers[1] if alive else pid
             if '"kind":"end"' in last.replace(" ", ""):
                 result = 0 if '"ok":true' in last.replace(" ", "") else 1
                 break
@@ -194,7 +203,11 @@ class App(run_probe.Quest):
                 if showing != last:
                     showing = last
                     time.sleep(4)  # (the screen's picture comes seconds late)
-                    seen.append({"kind": "value", "name": f"xr, on the screen: {now}", "value": round(shown_grey(), 1)})
+                    if self.state().get("front") != PACKAGE:  # (nobody else's window is ever looked at)
+                        seen.append({"kind": "value", "name": f"xr, on the screen: {now}", "value": "not ours in front: no picture taken"})
+                        continue
+                    grey, whole = shown_grey()
+                    seen.append({"kind": "value", "name": f"xr, on the screen: {now}", "value": round(grey, 1), "picture": whole})
             gone += not alive
             if gone > 2:  # (it takes a moment to start)
                 result = 1
@@ -208,8 +221,8 @@ class App(run_probe.Quest):
         for line in run_probe.read_lines(folder / "results.jsonl"):
             if line["kind"] == "picture":
                 (folder / line["file"]).write_bytes(files_of(line["file"]).stdout)
-        if result != 0:
-            (folder / "logcat.txt").write_text(adb("logcat", "-d", "-t", "3000")[1], encoding="utf-8")
+        if result != 0 and pid is not None:  # (our own process's lines alone: other apps' are nobody's business)
+            (folder / "logcat.txt").write_text(adb("logcat", "-d", f"--pid={pid}")[1], encoding="utf-8")
         return result
 
 
