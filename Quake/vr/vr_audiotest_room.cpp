@@ -1,9 +1,10 @@
-// vr_audiotest_room.cpp -- vr_snd_test's occlusion, reverb, doppler, nearfield, distance and hands (see vr_audiotest.cpp).
+// vr_audiotest_room.cpp -- vr_snd_test's occlusion, reverb, doppler, nearfield, distance, walls and hands (see vr_audiotest.cpp).
 
 #include "q_types.h"
 #include "vr_hand.hpp"
 #include <glm/vec3.hpp>
 #include <glm/geometric.hpp>
+#include <glm/common.hpp>
 #include "q_defs.h"
 #include "common.h"
 #include "mathlib.h"
@@ -24,9 +25,12 @@
 #include "vr_backend.hpp"
 #include "vr_geom.hpp"
 #include "vr_hands.hpp"
+#include "vr_trace_client.hpp"
 #include "vr_units.hpp"
 #include "vr_audiotest_internal.hpp"
 #include "cvars/vr_cvars_snd.hpp"
+#include "Zancle/Container/Array.hpp"
+#include "Zancle/Container/Vector.hpp"
 #include "Zancle/String/String.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
@@ -533,6 +537,12 @@ void testNearField(Result& res)
     res.check("nearfield: off, the same ILD near and far (within 1.5 dB)", za::abs(nearOff - farOn) < 1.5f);
 }
 
+// The map the tests in one use (nullptr: no map, or no sound).
+static qmodel_t* soundingWorld()
+{
+    return cls.state == ca_connected && shm ? cl.worldmodel : nullptr;
+}
+
 // In a map: how loud a sound is by its distance from the head, Quake's panning (as vr_snd_spatial 0 mixes it) against
 // the spatial mix (the settings' HRTF, occlusion from this map's own scene, the air, the near field; no reverb), each
 // in dB against the sound itself. The sounds in sight of the head (the world's line of sight), round it, at three
@@ -541,7 +551,8 @@ void testNearField(Result& res)
 // found sounds 5-10 m away too quiet (NOTES.md vrfiringrange_2026-10-01_00-29-12).
 void testDistance(Result& res)
 {
-    if (!cl.worldmodel || cls.state != ca_connected || !shm)
+    qmodel_t* const world = soundingWorld();
+    if (!world)
     {
         Con_Printf("snd_test distance: skipped (needs a map and sound)\n");
         return;
@@ -559,7 +570,7 @@ void testDistance(Result& res)
     f.doppler       = 0.f;
     const float upm = f.unitsPerMetre;
     Mesh        mesh;
-    appendBrushModel(cl.worldmodel, mesh, upm);
+    appendBrushModel(world, mesh, upm);
     sim.buildSceneNow(ZA_MOVE(mesh));
     Listener lis;
     lis.pos                      = geom::vec(listener_origin);
@@ -591,7 +602,7 @@ void testDistance(Result& res)
         trace.fraction = 1.f;
         vec3_t from{a.x, a.y, a.z};
         vec3_t to{b.x, b.y, b.z};
-        SV_RecursiveHullCheck(cl.worldmodel->hulls, 0, 0.f, 1.f, from, to, &trace);
+        SV_RecursiveHullCheck(world->hulls, 0, 0.f, 1.f, from, to, &trace);
         return trace.fraction >= 1.f && !trace.allsolid && !trace.startsolid;
     };
     const float distances[] = {1.f, 2.f, 3.f, 5.f, 7.f, 10.f, 15.f, 20.f};
@@ -631,7 +642,7 @@ void testDistance(Result& res)
                     trace.fraction = 1.f;
                     vec3_t from{p.x, p.y, p.z};
                     vec3_t to{p.x, p.y, p.z - 512.f};
-                    SV_RecursiveHullCheck(cl.worldmodel->hulls, 0, 0.f, 1.f, from, to, &trace);
+                    SV_RecursiveHullCheck(world->hulls, 0, 0.f, 1.f, from, to, &trace);
                     if (trace.fraction >= 1.f || trace.startsolid)
                     {
                         continue;
@@ -715,6 +726,237 @@ void testDistance(Result& res)
     }
     res.check("distance: in sight, as loud as Quake's mix (within 3 dB, less vr_snd_hrtf_gain's boost; a contact too)",
               worst < 3.f);
+}
+
+// In a map: a sound sent from right on a wall, the floor or a door (or a little into it) against the same sound 8 units
+// off the face, in sight of the head: as loud (a kick's from its contact was 10 dB down). Then a sound on the far side
+// of a thin wall: still there, not brought through to the head's side. And what outOfSolid costs a sound.
+void testWalls(Result& res)
+{
+    qmodel_t* const world = soundingWorld();
+    if (!world)
+    {
+        Con_Printf("snd_test walls: skipped (needs a map and sound)\n");
+        return;
+    }
+    Mixer      m;
+    Simulation sim;
+    const int  frame = testFrame();
+    if (!m.create(testRate, frame, "") || !sim.create(testRate, frame, IPL_REFLECTIONEFFECTTYPE_PARAMETRIC, 1, 1.f, 1024))
+    {
+        res.check("walls (no Steam Audio)", false);
+        return;
+    }
+    Features f      = featuresFromCvars();
+    f.reverb        = 0.f;
+    f.doppler       = 0.f;
+    const float upm = f.unitsPerMetre;
+    Listener    lis;
+    lis.pos                      = geom::vec(listener_origin);
+    lis.fwd                      = geom::vec(listener_forward);
+    lis.right                    = geom::vec(listener_right);
+    lis.up                       = geom::vec(listener_up);
+    const IPLCoordinateSpace3 lc = coordinates(lis.pos, lis.fwd, lis.right, lis.up, upm);
+    SimSettings               ss;
+    ss.occlusion        = f.occlusion > 0.f;
+    ss.occlusionSamples = static_cast<int>(vr_snd_occlusion_samples.value);
+    ss.occlusionRadius  = za::clamp(vr_snd_occlusion_radius.value, 0.05f, 4.f);
+    ss.air              = f.air;
+    Mesh mesh;
+    appendBrushModel(world, mesh, upm);
+    sim.buildSceneNow(ZA_MOVE(mesh));
+    trackBrushEntities(sim, upm);
+    const Simulation::Source none;
+    sim.update(lc, &none, 0, SimSettings{}, 0.0); // (the doors placed: nothing runs)
+
+    constexpr float off = 8.f; // units off the face: the sound each is measured against
+    enum Sender
+    {
+        Blow,
+        Puff,
+        Knock,
+        Hold,
+        Item,
+        Door,
+        Senders
+    };
+    constexpr const char* names[Senders] = {
+        "a blow, on the wall",
+        "a shot's puff, 4 back off the wall",
+        "a prop's knock, 0.5 into the wall",
+        "a hand's hold, 2 into the wall",
+        "an item, 1 over the floor",
+        "a blow on a door or a lift",
+    };
+    struct Place
+    {
+        glm::vec3 at, ref;
+    };
+    za::Vector<Place> places[Senders];
+    int               thin = 0, leaks = 0;
+    const auto        clear = [](const glm::vec3& a, const glm::vec3& b)
+    {
+        const trace_t tr = worldtrace::world(a, b);
+        return tr.fraction >= 1.f && !tr.startsolid && !tr.allsolid;
+    };
+    const auto solid = [world](const glm::vec3& p)
+    {
+        vec3_t v{p.x, p.y, p.z};
+        return Mod_PointInLeaf(v, world)->contents == CONTENTS_SOLID;
+    };
+    const auto add = [&](Sender s, const glm::vec3& at, const glm::vec3& ref)
+    {
+        if (places[s].size() < Simulation::maxSources / 2 && clear(lis.pos, ref))
+        {
+            places[s].pushBack(Place{at, ref});
+        }
+    };
+    // (As the server sends it, in eighths of a unit: a trace's end, 1/32 off the face, lands right on it.)
+    const auto      sent      = [](const glm::vec3& p) { return glm::round(p * 8.f) / 8.f; };
+    constexpr int   around    = 72;
+    constexpr float pitches[] = {0.f, -0.3f, 0.25f};
+    for (int k = 0; k < around * 3; k++)
+    {
+        const float a = static_cast<float>(k % around) * 2.f * 3.14159265f / around;
+        const glm::vec3 dir = glm::normalize(za::cos(a) * lis.fwd + za::sin(a) * lis.right + pitches[k / around] * lis.up);
+        int           ent = 0;
+        const trace_t tr  = worldtrace::world(lis.pos, lis.pos + dir * 800.f, true, false, 0, 0, &ent);
+        if (tr.fraction >= 1.f || tr.startsolid || tr.fraction * 800.f < 40.f)
+        {
+            continue;
+        }
+        const glm::vec3 at  = worldtrace::endPos(tr);
+        const glm::vec3 n   = worldtrace::normal(tr);
+        const glm::vec3 ref = at + n * off;
+        if (ent > 0)
+        {
+            add(Door, sent(at), ref);
+            continue;
+        }
+        if (n.z > 0.7f)
+        {
+            add(Item, at + n, ref);
+            continue;
+        }
+        add(Blow, sent(at), ref);
+        add(Puff, at - dir * 4.f, ref);
+        add(Knock, at - n * 0.5f, ref);
+        add(Hold, at - n * 2.f, ref);
+        // The wall's far face, when it is thin: a sound a little into it and a little out of it.
+        float through = 1.f;
+        while (through < 24.f && solid(at - n * through))
+        {
+            through += 0.25f;
+        }
+        const glm::vec3 beyond = at - n * (through + off + 4.f);
+        if (through < 3.f || through >= 24.f || !clear(at - n * (through + 0.5f), beyond) || clear(lis.pos, beyond))
+        {
+            continue;
+        }
+        constexpr float outs[] = {-0.75f, 0.5f};
+        for (const float out : outs)
+        {
+            const glm::vec3 to = outOfSolid(at - n * (through + out), lis.pos);
+            thin++;
+            if (!clear(to, beyond))
+            {
+                leaks++;
+                if (leaks <= 4)
+                {
+                    Con_Printf("snd_test walls: a wall %.1f thick: a sound %.2f past its far face is moved %.1f units\n",
+                               through,
+                               out,
+                               glm::length(to - (at - n * (through + out))));
+                }
+            }
+        }
+    }
+
+    const Sound snd     = makeSound(testRate, true, noise);
+    int         kinds   = 0;
+    bool        allGood = true;
+    for (int s = 0; s < Senders; s++)
+    {
+        const int n = static_cast<int>(places[s].size());
+        if (n == 0)
+        {
+            Con_Printf("snd_test walls: %s: no place in sight\n", names[s]);
+            continue;
+        }
+        kinds++;
+        za::Array<Simulation::Source, Simulation::maxSources> src{};
+        for (int k = 0; k < n * 2; k++)
+        {
+            const Place& p = places[s][k / 2];
+            src[k].active  = true;
+            src[k].serial  = 1;
+            src[k].pos     = toSteam(k % 2 == 0 ? outOfSolid(p.at, lis.pos) : p.ref, upm);
+        }
+        sim.runDirectNow(lc, src.data(), n * 2, ss);
+        double sum   = 0;
+        float  worst = 0.f;
+        float  occ[2]{};
+        for (int k = 0; k < n; k++)
+        {
+            float level[2]{};
+            for (int side = 0; side < 2; side++)
+            {
+                DirectResult dr;
+                const bool   have = sim.direct(k * 2 + side, 1, dr);
+                occ[side] += have ? dr.occlusion : 1.f;
+                const Render out  = renderVoice(m,
+                                                snd.cache(),
+                                                lis,
+                                                f,
+                                                nullptr,
+                                                0.25f,
+                                                [&](double, VoiceInput& in)
+                {
+                    in.pos       = places[s][k].at;
+                    in.gain      = 1.f;
+                    in.hasDirect = have;
+                    in.direct    = dr;
+                });
+                const int    from = testRate / 20;
+                const Levels lv = measure(out.l.data() + from, out.r.data() + from, static_cast<int>(out.l.size()) - from, testRate);
+                level[side] = lv.rms;
+            }
+            const float d = level[0] - level[1];
+            sum += d;
+            worst = za::abs(d) > za::abs(worst) ? d : worst;
+        }
+        const double mean = sum / n;
+        Con_Printf("snd_test walls: %s (%d places): %+.1f dB, the farthest off %+.1f; open %.2f, %.2f 8 off\n",
+                   names[s],
+                   n,
+                   mean,
+                   worst,
+                   occ[0] / static_cast<float>(n),
+                   occ[1] / static_cast<float>(n));
+        allGood = allGood && za::abs(mean) < 1.0;
+    }
+    res.check(va("walls: %d kinds of senders on a surface as loud as 8 units off it (within 1 dB)", kinds),
+              kinds > 0 && allGood);
+    Con_Printf("snd_test walls: %d sounds on a thin wall's far face, %d brought through it\n", thin, leaks);
+    res.check("walls: none brought through a thin wall", leaks == 0);
+
+    // The cost a sound: in the open (the head's own place), on a wall and in one.
+    const auto cost = [&](const glm::vec3& at)
+    {
+        constexpr int runs  = 20000;
+        const double  start = Sys_DoubleTime();
+        float         sink  = 0.f;
+        for (int k = 0; k < runs; k++)
+        {
+            sink += outOfSolid(at, lis.pos).x;
+        }
+        const double each = (Sys_DoubleTime() - start) * 1e9 / runs;
+        return sink == 12345.f ? 0.0 : each; // (sink: kept, so that the calls are)
+    };
+    Con_Printf("snd_test walls: outOfSolid takes %.0f ns in the open, %.0f on a wall, %.0f in one\n",
+               cost(lis.pos),
+               places[Blow].empty() ? 0.0 : cost(places[Blow][0].at),
+               places[Knock].empty() ? 0.0 : cost(places[Knock][0].at));
 }
 
 void testHands(Result& res)

@@ -29,7 +29,7 @@ PACKED = ["dequant", "skinedges"]
 def start(agent, tag):
     # (vr_cache_dir by the script: a command line's + isn't run before it; the program pack, read in VID_Init, stays in
     # the game folder's cache: the set-aside acts there)
-    script = ("vr_cache_dir %s;volume 0;bgmvolume 0;map e1m1;wait15;god;wait90;vr_glsafe_status;vr_cache_info;"
+    script = ("vr_cache_dir %s;volume 0;bgmvolume 0;map e1m1;wait15;god;wait90;vr_ao_finish;vr_glsafe_status;vr_cache_info;"
               "echo RECOVER_%s;quit" % (CACHE.as_posix(), tag))
     return qvrtest.run_sh(agent, ["-ExtraArgs", "-noudp",
                                   "-Script", script, "-Timeout", "300", "-QuitOn", "RECOVER_%s" % tag,
@@ -90,6 +90,7 @@ def main(agent):
     check("RECOVER_1" in first and "Host_Error" not in first, "the first start reaches the map")
     files = cache_files()
     check(len(files) >= 5, "the cache filled (%d files)" % len(files))
+    check(any((CACHE / "ao").glob("*/seg-*.qpk")), "model occlusion bakes persisted as a pack")
     log = re.search(r"Start-up log: (.+)", first)
     check(log is not None, "the start-up log's path said")
 
@@ -123,6 +124,7 @@ def main(agent):
     c3 = counts(third)
     check("RECOVER_3" in third and "Host_Error" not in third, "the next start reaches the map")
     check(sum(r for r, _ in c3.values()) > 0, "the next start reads the cache (%d hits)" % sum(r for r, _ in c3.values()))
+    check(c3.get("ao", (0, 0))[0] > 0, "model occlusion records read after recovery")
     log3 = Path(log.group(1).strip()).read_text(errors="replace") if log else ""
     check("set aside" not in log3, "no pack set aside on the next start")
     # A damaged file is refused, then made again: the next start refuses none of what every load of the map reads

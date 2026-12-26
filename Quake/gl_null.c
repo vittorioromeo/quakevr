@@ -2023,7 +2023,6 @@ nullproc_t	  glXGetProcAddressARB (const GLubyte *name) { return NullProc ((cons
 // ---- of the ported gl_rmain.c and gl_rmisc.c: what the files that aren't ported yet still call of them ----------------------------------
 
 extern cvar_t vid_fsaa;
-extern cvar_t r_perf_off;
 
 glframebufs_t framebufs;
 int gl_framebufs_serial; // QVR (flatscale); seat-shared: the GL framebuffers' making
@@ -2456,7 +2455,7 @@ void GL_BindBufferRange (GLenum target, GLuint index, GLuint buffer, GLintptr of
 		{
 			bufferrange_t *range = &ssbo_ranges[index];
 			if (range->buffer == buffer && range->offset == offset && range->size == size &&
-				(index < CACHED_BUFFER_RANGES_OLD || !((int) r_perf_off.value & 16))) // QVR (questopt5-8: A/B)
+				(index < CACHED_BUFFER_RANGES_OLD || !(r_perf_mask & 16))) // QVR (questopt5-8: A/B)
 				return;
 			range->buffer = buffer;
 			range->offset = offset;

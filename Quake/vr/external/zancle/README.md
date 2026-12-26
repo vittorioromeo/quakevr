@@ -6,10 +6,10 @@ and the author's own (`license.md`); moodycamel's queue is under the simplified 
 
 - Upstream: https://github.com/vittorioromeo/zancle, branch `master` (the one to use: his word,
   2026-12-01).
-- Commit: `bf6715c400b9463e6c67e072858236b6229a85b5` (2026-12-24, `master`: the merge of vittorioromeo/zancle#64, the
-  full review of the library; from `b794edb2` (2026-12-05) by zancleup2: the risk review in `docs/vr-port/archive/ROUND29.md`,
-  "zancleup2"; the one before in `docs/vr-port/archive/ROUND26.md`, "zancleup"). The vendored files are upstream's,
-  unchanged: no local changes.
+- Commit: `e5abd2cc740827160ff669b319d06f2d65923659` (2026-12-25, `master`; from `bf6715c4` (2026-12-24) by zancleup3:
+  `docs/vr-port/ROUND30.md`, "zancleup3"; the ones before in `docs/vr-port/archive/ROUND29.md`, "zancleup2", the full review
+  of the library, and `docs/vr-port/archive/ROUND26.md`, "zancleup"). The vendored files are upstream's, unchanged: no local
+  changes.
 
 The Quake VR code is written on Zancle instead of the C++ standard library (`docs/vr-port/archive/ROUND21.md`, "Zancle
 migration"; `docs/vr-port/CODE_STYLE.md`, "Zancle, not the standard library"). Vendored: the headers the VR code

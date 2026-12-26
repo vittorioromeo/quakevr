@@ -39,7 +39,9 @@ extern bool		vk_checking;		// developer builds without -vknocheck
 void vk_check_open (void);
 void vk_check_close (void);
 void vk_check_stencil (qvk_cmd *c, uint8_t stencil);														// qvk_stencil_default (vk_pass.c)
-void vk_check_image (const qvk_cmd *c /* NULL: the uploads */, qvk_image i, int level /* -1: all */, bool write, const char *what); // a copy, an upload, a vendor's
+typedef enum { VK_READS, VK_WRITES, VK_CLEARS } vk_touch;
+void vk_check_image (const qvk_cmd *c /* NULL: the uploads */, qvk_image i, int level /* -1: all */, int layer /* -1: all */, const qvk_rect *r /* NULL: all of it */, vk_touch how,
+					 const char *what); // a copy, an upload, a vendor's
 void vk_check_buffer_write (qvk_range r, const char *what);													// the uploads
 void vk_check_round (void);																					// what was recorded is submitted
 
@@ -121,8 +123,8 @@ uint64_t vk_uploads_epoch (void);	  // copies of one epoch have no barrier betwe
 void	 vk_uploads_again (void);	  // a barrier between the copies before and those after: a new epoch
 void	 vk_run_now (void (*record) (VkCommandBuffer cb, void *ctx), void *ctx); // the recorder: a command buffer of its own, before what the streams have recorded; waits for it
 void	 vk_uploads_older (void);	  // once a round: what is written next may still be read by frames that run
-
 qvk_cmd *vk_stream (qvk_stream s);	  // as it is, with or without a command buffer, a pass open or not
+
 // ---- vk_copy.c
 extern double vk_ticketpatience; // seconds after which a ticket that nobody freed is an error (a self-test's: none)
 bool		  vk_can_scale (qvk_format to, qvk_format from, bool linear); // qvk_scale and (to itself, linear) qvk_mips: lavapipe can't R11G11B10F
@@ -144,6 +146,7 @@ bool		vk_record_good (void);				 // the last one was written, whole
 void		vk_record_frame (bool opens);		 // a frame has opened; it was submitted, and all it used is still there
 void		vk_record_round (const char *inpass); // what is recorded will be submitted next; inpass: the open pass that this interrupts, or NULL
 void		vk_record_left_out (const char *what); // a call that the file can't hold
+void		vk_record_gone (qvk_image i); // it is being destroyed: what this frame drew may still name its places
 void		vk_record_viewports (qvk_cmd *c, const qvk_rect *r, int count);
 void		vk_record_clear (qvk_cmd *c, int target, qvk_rect r, const float value[4]);
 void		vk_record_copy (qvk_cmd *c, qvk_image to, int tolevel, int tolayer, qvk_rect tr, qvk_image from, int fromlevel, int fromlayer, qvk_rect fr, int how); // VKR_*
@@ -157,7 +160,7 @@ void		vk_record_dispatch (qvk_cmd *c, const qvk_dispatch_desc *d);
 // ---- vk_query.c. Where a pass begins and ends (vk_pass.c): vk_pass_time (c, true) before its render pass, vk_pass_time (c, false) behind it
 void		vk_query_leave (qvk_cmd *c, bool jumped);	 // before every step's end, the last one's too; jumped: qvk_passes_abort
 void		vk_query_abort (qvk_cmd *c);				 // qvk_passes_abort, for every stream, once its pass has ended
-void		vk_query_break (qvk_cmd *c);				 // vk_passes_break, before it ends the render pass
+void		vk_query_break (qvk_cmd *c, bool inpass);  // vk_passes_break (c, true), before it ends the render pass
 void		vk_query_resume (qvk_cmd *c, bool inpass); // vk_passes_resume (c, true), once the render pass is open again
 void		vk_query_close (void);
 const char *vk_label (const qvk_cmd *c); // the innermost open one, or NULL
@@ -252,7 +255,6 @@ extern uint32_t vk_pipelines_epoch; // counts up when pipelines are dropped or t
 void			vk_pipelines_open (void);
 void			vk_pipelines_close (void);
 void			vk_pipelines_patient (bool on); // a missing one is made at once and waited for: tests, -vkrecordpipelines
-uint32_t		vk_settings_word (void);		// qvk_constants', for the recorder
 bool			vk_pipelines_reload (const char *path); // vk_pack_load, and the pipelines of vk_pack_changed's programs are dropped
 uint32_t		vk_pipelines_missed (void);		// so far
 bool			vk_pipelines_cached (void);		// this start took the file
@@ -274,10 +276,11 @@ typedef struct {
 	void (*run) (void);
 } vk_selftest;
 void vk_selftest_objects (void); // vk_selftest_objects.c
-void vk_selftest_draws (void);
 void vk_selftest_copies (void);	 // vk_selftest_copies.c
 void vk_selftest_queries (void); // vk_selftest_queries.c
 void vk_selftest_checker (void); // vk_selftest_checker.c
 void vk_selftest_dump (void);	 // vk_dump.c
 void vk_selftest_record (void);	 // vk_selftest_record.c
+
+void vk_selftest_draws (void);
 void vk_check (bool good, const char *fmt, ...) FUNC_PRINTF (2, 3); // one check of the running self-test

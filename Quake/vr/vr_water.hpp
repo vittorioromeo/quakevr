@@ -17,7 +17,7 @@
 // post-processing a slow wobble and a little blur of the scene (r_waterwarp's screen warp is off then; the HUD, menus,
 // lasers and the wrist's log are drawn over the eye's image after it, unwobbled). Everything is in the world or per
 // view direction, the same in both eyes but for the view vector. vr_water_* (vr_cvars.inc); 0 is Quake's look. The C
-// hooks are VR_WaterView, VR_WaterFog, VR_WaterSceneDepth, VR_PostProcessWater and the mesh's VR_WaterMarkVis,
+// hooks are VR_WaterView, VR_WaterFog, VR_WaterSceneDepth, VR_PostWater and the mesh's VR_WaterMarkVis,
 // VR_WaterMeshActive, VR_WaterMeshRanges and VR_WaterMeshBind (vr_api_render.h).
 
 #pragma once
@@ -230,7 +230,7 @@ struct RiseCache
 [[nodiscard]] bool  surfaceFlat();
 [[nodiscard]] float surfaceCell();
 
-// The last view's underwater wobble and blur, as the eyes' post-processing does them (VR_PostProcessWater), for the
+// The last view's underwater wobble and blur, as the eyes' post-processing does them (VR_PostWater), for the
 // desktop window's view of it (vr_stereo.cpp): the time, the wobble, the blur (both 0: not under water).
 [[nodiscard]] glm::vec3 viewWobble();
 

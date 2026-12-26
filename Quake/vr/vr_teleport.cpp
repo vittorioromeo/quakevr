@@ -725,15 +725,16 @@ Aim resolve(int seat, const glm::vec3& start, const glm::vec3& end)
     playerBox(seat, lo, hi);
     PlainScratch& plain = plainScratch;
     plain.list.clear();
-    if (const Source* const local = localSource())
+    const Source* local = localSource();
+    if (local)
     {
-        local->plain(plain.list); // (a remote client isn't told of them: it aims past them, and lands in one as before)
+        local->plain(plain.list);
     }
     const auto move = [](const glm::vec3& from, const glm::vec3& mins, const glm::vec3& maxs, const glm::vec3& to, int type)
     { return worldtrace::move(from, mins, maxs, to, type); };
     const auto open    = [](const Side& side) { return viewOpen(side, false); };
-    const bool through = viewWalk() && (localSource() || serverFollows(seat));
-    return resolveIn({move, through ? &viewGates() : nullptr, open, plain.list}, lo, hi, start, end);
+    const bool through = local ? viewWalk() : remoteWalk() && serverFollows(seat);
+    return resolveIn({move, through ? &viewGates() : nullptr, open, local ? plain.list : remotePlain()}, lo, hi, start, end);
 }
 
 bool stickMode()

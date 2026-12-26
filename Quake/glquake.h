@@ -111,6 +111,14 @@ extern	cvar_t	r_telealpha;
 extern	cvar_t	r_slimealpha;
 extern	cvar_t	r_litwater;
 extern	cvar_t	r_dynamic;
+// QVR BEGIN: r_perf_off has 30 bits, more than its float value holds exactly; release builds compile the A/B switches out
+#ifdef QVR_RELEASE
+#define r_perf_mask 0
+#else
+extern int r_perf_mask;
+void R_PerfMaskChanged (cvar_t *var);
+#endif
+// QVR END
 extern	cvar_t	r_perf_off; // QVR (questopt5-7: the renderer's speed-ups off by bit, for A/B; gl_rmain.c)
 void R_AliasPosedBoxInfo_f (void); // QVR (questopt5-10: r_alias_posed_box_info; r_alias.c)
 extern	cvar_t	r_novis;
@@ -543,7 +551,7 @@ qboolean R_CullModelForEntity (entity_t *e);
 // QVR BEGIN: drawn-move debugging and continuous move lerps (vr_stealth.cpp)
 int VR_DebugDrawnOn (void); // QVR: vr_debug_drawn_moves set: some models' drawn moves are logged (vr_stealth.cpp)
 void VR_DebugDrawnRestart (const entity_t *e, int moved); // QVR: a new move lerp starts (moved: its origin changed, not only its angles)
-void VR_DebugDrawnMove (const entity_t *e, const float *drawn); // QVR: where it is drawn this frame
+void VR_DebugDrawnMove (const entity_t *e, const float *drawn, float yaw); // QVR: where it is drawn this frame, its way
 int VR_DebugLiftOn (void); // QVR: vr_debug_lift: riders sinking into a moving lift measured (vr_stealth.cpp)
 void VR_DebugLiftDrawn (const entity_t *e, const float *drawn); // QVR: a model drawn this frame, where (a monster on a lift)
 float VR_ViewLiftRise (float rise, float frametime); // QVR: V_CalcRefdef: the part of this frame's rise a lift carried (followed at once, not smoothed as a step; vr_view_lift_follow)

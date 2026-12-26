@@ -1,5 +1,6 @@
 // Server receive, reorder and apply. Each connected client owns its own history.
 #include "vr_netmove_server.hpp"
+#include "vr_move_impulses.hpp"
 #include "q_types.h"
 #include "vr_netsnap_server.hpp"
 #include <glm/vec2.hpp>
@@ -101,6 +102,24 @@ Came applying; // (mpflakes) the move being run's (serverCame)
 
 namespace
 {
+// Only fill gaps within the retained history. A delayed packet can be a whole
+// ring behind a pending move and still be close to the last executed move.
+constexpr bool mayStoreMove(za::U32 seq, za::U32 resident, za::U32 last)
+{
+    return seq >= resident && (seq > last || last - seq < ring);
+}
+
+constexpr za::U32 firstBuffered(za::U32 low, za::U32 seq)
+{
+    return !low || seq < low ? seq : low;
+}
+
+static_assert(firstBuffered(firstBuffered(0, 5), 1) == 1);
+static_assert(firstBuffered(firstBuffered(0, 1), 5) == 1);
+static_assert(!mayStoreMove(1, ring + 1, ring));
+static_assert(mayStoreMove(ring + 1, 1, ring));
+static_assert(mayStoreMove(3, 0, 4));
+
 // (B19) The move buffer: on unless the harness's lockstep runs the moves by number.
 [[nodiscard]] bool buffering()
 {
@@ -337,6 +356,10 @@ bool serverRead(client_t* client, const ApplyFn& apply, bool stale)
         {
             continue; // (read past: the message stays in step)
         }
+        if (!mayStoreMove(s, slot->seqs[s % ring], slot->last))
+        {
+            continue; // delta consumed above, even when the resident is newer
+        }
         if (buffered && s > slot->last && slot->seqs[s % ring] != s)
         {
             // (B20) its lateness, first come: the buffer's ticks less its number (a steady link: the same each move)
@@ -345,32 +368,25 @@ bool serverRead(client_t* client, const ApplyFn& apply, bool stale)
             slot->curHi    = slot->curAny ? za::max(slot->curHi, late) : late;
             slot->curAny   = true;
         }
-        if (s + static_cast<za::U32>(ring) > slot->last)
+        if (slot->seqs[s % ring] != s)
         {
-            if (slot->seqs[s % ring] != s)
-            {
-                slot->came[s % ring] = came; // (first read: a repeat keeps its first arrival)
-            }
-            slot->seqs[s % ring]  = s;
-            slot->moves[s % ring] = cur;
+            slot->came[s % ring] = came;
+        }
+        slot->seqs[s % ring]  = s;
+        slot->moves[s % ring] = cur;
+        // Before the first tick the oldest accepted move can arrive after the newest.
+        if ((buffered || lockstep) && slot->last == 0)
+        {
+            slot->low = firstBuffered(slot->low, s);
         }
         if (lockstep)
         {
-            if (slot->last == 0 && (slot->low == 0 || s < slot->low))
-            {
-                slot->low = s;
-            }
-            continue; // (kept: the world's step runs it, serverRunNext)
+            continue;
         }
         if (buffered)
         {
-            // (B19: kept for the ticks to run, serverRunBuffered; read = the newest, acknowledged)
             if (s > slot->last && s > slot->read)
             {
-                if (slot->last == 0 && (slot->low == 0 || s < slot->low))
-                {
-                    slot->low = s;
-                }
                 slot->counts.recovered += i == count - 1 ? 0 : 1;
                 slot->read = s;
             }
@@ -398,16 +414,18 @@ bool serverRead(client_t* client, const ApplyFn& apply, bool stale)
     return true;
 }
 
-void serverWriteAck(sizebuf_t* msg, int slotNum)
+void serverWriteAck(sizebuf_t* msg, int slotNum, const MoveImpulses& impulses)
 {
     const ServerSlot* slot = netmoveSlotOf(slotNum, false);
-    if (!slot || !slot->sends || slot->last == 0 || msg->cursize + 6 > msg->maxsize)
+    if (!slot || !slot->sends || slot->last == 0 || msg->cursize + 10 > msg->maxsize ||
+        !impulses.canAcknowledge(slot->pressCount))
     {
         return;
     }
     MSG_WriteByte(msg, protocol::svc_quakevr);
     MSG_WriteByte(msg, protocol::QVR_SVC_MOVEACK);
     MSG_WriteLong(msg, static_cast<int>(slot->read > slot->last ? slot->read : slot->last)); // (kept: read, B19)
+    MSG_WriteLong(msg, static_cast<int>(slot->pressRead));
 }
 
 bool serverSends(int slotNum)

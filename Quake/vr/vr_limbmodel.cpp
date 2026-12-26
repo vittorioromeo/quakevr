@@ -44,6 +44,7 @@
 #include "Zancle/Base/Strncmp.hpp"
 #include "Zancle/Base/Strstr.hpp"
 #include "Zancle/Container/Vector.hpp"
+#include "Zancle/Container/AnkerlUnorderedDense.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Lround.hpp"
 #include "Zancle/Math/MinMax.hpp"
@@ -681,11 +682,11 @@ struct Built
 // A kind of monster first seen after the map's load (spawnFrame): its limbs being built on the pool.
 struct LateKind
 {
-    za::Vector<const char*>         names;     // its limbs' models not precached yet (keptName's)
-    unsigned int                    pathId{0}; // its .mdl's
-    jobs::Future<za::Vector<Built>> built;     // in names' order (an empty file: it couldn't be)
-    za::Vector<Built>               done;      // (a cut body's, late.parts: taken from `built` at the first one's cut)
-    double                          due{0.0};  // the server time its limbs land at (landDelay after it was posted)
+    za::Vector<const char*>         names;       // its limbs' models not precached yet (keptName's)
+    unsigned int                    pathId{0};   // its .mdl's
+    jobs::Future<za::Vector<Built>> built;       // in names' order (an empty file: it couldn't be)
+    za::Vector<jobs::Future<Built>> pieces;      // cut variants: only wait for the requested piece
+    double                          due{0.0};    // the server time its limbs land at (landDelay after it was posted)
     int                             readyAt{-1}; // frames after posting its job was first seen done (said at landing)
     int                             frames{0};   // frames since posting
 };
@@ -705,21 +706,36 @@ struct LateLimb
     za::Vector<int>  source; // (Built's)
 };
 
-// A kind of monster with these bones cut off, seen on this map (cutFrame).
-struct CutKind
+// One immutable snapshot per model. The futures below join before the map's
+// sources are released, including on shutdown. Moving a map entry never moves the source.
+struct LimbSource
 {
-    int     index{0};
-    za::U32 cut{0};
+    ragdoll::Rig rig;
+    byte*        bytes{};
+    za::SizeT    size{};
+    unsigned int pathId{};
+    bool         zombie{};
+
+    explicit LimbSource(const ragdoll::Rig& r) : rig(r), zombie(modelmeta::is(r.model, modelmeta::Id::Zombie))
+    {
+    }
+    ~LimbSource()
+    {
+        if (bytes)
+            VR_HeapFree(bytes);
+    }
 };
+
 constexpr za::SizeT maxPartKinds = 48; // cut bodies' limb files kept (~0.5-2 MB each at most): the oldest go first
 
 struct Late
 {
+    ankerl::unordered_dense::map<int, za::UniquePtr<LimbSource>> sources;
     za::Vector<unsigned char> seen; // by model index: a kind looked at on this map (its limbs precached or under way)
     za::Vector<LateKind>      kinds;
     za::Vector<LateLimb>      ready;
-    za::Vector<CutKind>       cuts;
-    za::Vector<LateKind>      parts; // what is left of cut bodies' limbs: files only, never precached before their cut
+    ankerl::unordered_dense::set<za::U64> cuts;
+    za::Vector<LateKind> parts; // what is left of cut bodies' limbs: files only, never precached before their cut
 };
 Late late;
 
@@ -731,6 +747,7 @@ void newMap()
     late.ready.clear();
     late.cuts.clear();
     late.parts.clear();
+    late.sources.clear();
     late.seen.clear();
     late.seen.resize(MAX_MODELS, 0);
 }
@@ -826,16 +843,12 @@ namespace
             {
                 continue;
             }
-            if (kind.built.valid())
-            {
-                kind.done = kind.built.get();
-            }
-            if (i >= kind.done.size() || kind.done[i].file.empty())
-            {
+            if (!kind.pieces[i].valid())
                 return false;
-            }
-            out = ZA_MOVE(kind.done[i]);
-            kind.done[i].file.clear();
+            QVR_TRACY_SCOPE(tracyPart, "limb: requested piece");
+            out = kind.pieces[i].get();
+            if (out.file.empty())
+                return false;
             if (path_id)
             {
                 *path_id = kind.pathId;
@@ -1147,25 +1160,26 @@ namespace
 }
 
 // `kind`'s limbs (names) of the monster model `index` built on the pool: its rig and .mdl read here, the building there.
-[[nodiscard]] bool postBuild(LateKind& kind, int index)
+[[nodiscard]] bool postBuild(LateKind& kind, int index, bool independent)
 {
-    const char*         base = sv.model_precache[index];
-    const ragdoll::Rig* rig  = rigOf(base); // (warm: the map's start warms every precached model's rig)
-    if (!rig)
+    auto& owner = late.sources[index];
+    if (!owner)
     {
-        return false;
+        const char*         base = sv.model_precache[index];
+        const ragdoll::Rig* rig  = rigOf(base);
+        if (!rig)
+            return false;
+        auto src = za::makeUnique<LimbSource>(*rig);
+        VR_FileCacheDerived(1);
+        src->bytes = VR_LoadModelFile(base, &src->pathId);
+        VR_FileCacheDerived(0);
+        if (!src->bytes)
+            return false;
+        src->size = static_cast<za::SizeT>(com_filesize);
+        owner     = ZA_MOVE(src);
     }
-    VR_FileCacheDerived(1);                           // (in play: found from the map load's listings, no folder asked)
-    byte* src = VR_LoadModelFile(base, &kind.pathId); // (a made model's too: the armed death guard's)
-    VR_FileCacheDerived(0);
-    if (!src)
-    {
-        return false;
-    }
-    za::Vector<byte> bytes;
-    bytes.resize(static_cast<za::SizeT>(com_filesize));
-    ZA_MEMCPY(bytes.data(), src, bytes.size());
-    VR_HeapFree(src);
+    const LimbSource* src = owner.get();
+    kind.pathId           = src->pathId;
     struct Part
     {
         int     bone{-1};
@@ -1182,24 +1196,33 @@ namespace
         }
         parts.pushBack(p);
     }
-    const bool zombie = modelmeta::is(rig->model, modelmeta::Id::Zombie);
-    // (the job owns copies of what it reads: a map or game change while it runs frees nothing it uses)
-    kind.built = jobs::async([rig = *rig, bytes = ZA_MOVE(bytes), parts = ZA_MOVE(parts), zombie]
+    const auto make = [src](const Part& p)
     {
-        QVR_TRACY_SCOPE(tracyScope, "limb models built ahead");
-        za::Vector<Built> out;
+        Built       b;
+        const char* why = "";
+        if (p.bone < 0 || !build(src->rig, p.bone, p.only, src->bytes, src->size, src->zombie, b, why))
+            b.file.clear();
+        return b;
+    };
+    if (independent)
+    {
+        kind.pieces.reserve(parts.size());
         for (const Part& p : parts)
+            kind.pieces.pushBack(jobs::async([make, p] { return make(p); }));
+    }
+    else
+    {
+        // Map and spawn precaches still land in deterministic model order.
+        kind.built = jobs::async([make, parts = ZA_MOVE(parts)]
         {
-            Built       b;
-            const char* why = "";
-            if (p.bone < 0 || !build(rig, p.bone, p.only, bytes.data(), bytes.size(), zombie, b, why))
-            {
-                b.file.clear();
-            }
-            out.pushBack(ZA_MOVE(b));
-        }
-        return out;
-    });
+            QVR_TRACY_SCOPE(tracyScope, "limb models built ahead");
+            za::Vector<Built> out;
+            out.reserve(parts.size());
+            for (const Part& p : parts)
+                out.pushBack(make(p));
+            return out;
+        });
+    }
     return true;
 }
 
@@ -1216,7 +1239,7 @@ void startKind(edict_t* ent, int index)
             kind.names.pushBack(name);
         }
     }
-    if (kind.names.empty() || !postBuild(kind, index))
+    if (kind.names.empty() || !postBuild(kind, index, false))
     {
         return;
     }
@@ -1238,14 +1261,18 @@ void cutFrame(edict_t* ent, int index)
     {
         return;
     }
-    for (const CutKind& c : late.cuts)
+    const za::U64 key = (static_cast<za::U64>(index) << 32) | cut;
+    if (late.cuts.contains(key))
+        return;
+    if (late.parts.size() >= maxPartKinds)
     {
-        if (c.index == index && c.cut == cut)
-        {
-            return;
-        }
+        // A Future joins on destruction. Defer speculative work instead of
+        // evicting an unfinished batch on the simulation thread.
+        for (const auto& job : late.parts.front().pieces)
+            if (job.valid() && !job.ready())
+                return;
     }
-    late.cuts.pushBack(CutKind{index, cut});
+    late.cuts.insert(key);
     LateKind      kind;
     const za::U32 joints = cutJoints(ent);
     for (int bone = 0; bone < 32; bone++)
@@ -1269,7 +1296,7 @@ void cutFrame(edict_t* ent, int index)
             kind.names.pushBack(name);
         }
     }
-    if (kind.names.empty() || !postBuild(kind, index))
+    if (kind.names.empty() || !postBuild(kind, index, true))
     {
         return;
     }

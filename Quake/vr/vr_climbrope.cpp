@@ -340,14 +340,22 @@ struct Pusher
     int       hand{0};
 };
 
+// One compact broad-phase read per candidate. Full edicts are touched
+// again only for overlapping bodies, in their original deterministic order.
+struct RopeBody
+{
+    glm::vec3 lo, hi;
+    int       num;
+};
 struct RopeScratch
 {
-    za::Vector<Pusher> hands;
-    za::Vector<int>    bodies; // the edicts whose box can push a rope, in number order (gatherBodies)
+    za::Vector<Pusher>   hands;
+    bool                 gathered{};
+    za::Vector<RopeBody> bodies; // the edicts whose box can push a rope, in number order (gatherBodies)
 
     auto members()
     {
-        return mem::list(hands, bodies);
+        return mem::list(hands, gathered, bodies);
     }
 };
 // seat-shared: scratch
@@ -408,7 +416,7 @@ void placeSolids(Rope& r, int pole)
     }
     if (!whole)
     {
-        scratch.bodies.clear(); // (new edicts: gathered again for the ropes after it in the frame)
+        scratch.gathered = false; // (new edicts: gathered again for the ropes after it in the frame)
         freeSolids(r, pole);
         for (int k = 0; k < n; k++)
         {
@@ -917,20 +925,24 @@ void bodyTouch(Rope& r, const edict_t* e, float h, float dt)
 // The edicts whose box can push a rope, into scratch.bodies: one walk of the edicts for all the frame's moving ropes
 // (each walked them all). Only placeSolids changes which they are while the ropes step; disturb reads the rest (freed,
 // their boxes) as it is when it meets them.
-void gatherBodies()
+void gatherBodies(bool shapes)
 {
-    if (!scratch.bodies.empty())
+    if (scratch.gathered)
+        return;
+    scratch.gathered = true;
+    scratch.bodies.clear();
+    for (int num = 1; num < sv.qcvm.num_edicts; ++num)
     {
-        return; // (this frame's: serverFrame empties it, and placeSolids where it makes boxes)
-    }
-    for (int num = 1; num < sv.qcvm.num_edicts; num++)
-    {
-        const edict_t* e     = EDICT_NUM(num);
-        const int      solid = static_cast<int>(e->v.solid);
-        if (!e->free && (solid == SOLID_BBOX || solid == SOLID_SLIDEBOX || box3d::isBox3DProp(num)))
-        {
-            scratch.bodies.pushBack(num);
-        }
+        const edict_t* e = EDICT_NUM(num);
+        if (e->free)
+            continue;
+        const int solid = static_cast<int>(e->v.solid);
+        if (shapes && solid != SOLID_BBOX && solid != SOLID_SLIDEBOX)
+            continue;
+        const bool prop = box3d::isBox3DProp(num);
+        if (prop ? shapes : (solid != SOLID_BBOX && solid != SOLID_SLIDEBOX))
+            continue;
+        scratch.bodies.pushBack({vecOf(e->v.absmin), vecOf(e->v.absmax), num});
     }
 }
 
@@ -951,10 +963,14 @@ void disturb(Rope& r, float h, float dt)
     const float pad = r.params.thickness * 0.5f + 1.f;
     lo -= glm::vec3{pad};
     hi += glm::vec3{pad};
-    gatherBodies();
-    for (const int num : scratch.bodies)
+    gatherBodies(shapes);
+    for (const RopeBody& body : scratch.bodies)
     {
-        edict_t* e = EDICT_NUM(num);
+        if (body.hi.x < lo.x || body.lo.x > hi.x || body.hi.y < lo.y || body.lo.y > hi.y || body.hi.z < lo.z ||
+            body.lo.z > hi.z)
+            continue;
+        const int num = body.num;
+        edict_t*  e   = EDICT_NUM(num);
         if (e->free || e->v.absmax[0] < lo.x || e->v.absmin[0] > hi.x || e->v.absmax[1] < lo.y ||
             e->v.absmin[1] > hi.y || e->v.absmax[2] < lo.z || e->v.absmin[2] > hi.z)
         {
@@ -9306,7 +9322,7 @@ void serverFrame(bool worldRan)
     gatherHands(dt);
     takeLoose();
     touchScratch.cuts.clear();
-    scratch.bodies.clear();
+    scratch.gathered  = false;
     const bool sleeps = vr_rope_sleep.value != 0.f;
     for (auto& kv : ropes)
     {

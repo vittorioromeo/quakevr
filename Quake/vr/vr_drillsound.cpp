@@ -336,8 +336,7 @@ void step(const WorldStep&)
 
 void frame(const SeatStep&)
 {
-    const bool on = vr_drill_sound_old.value == 0.f && cls.signon == SIGNONS &&
-                    cl.viewentity > 0; // (paused: held, VR_SndHold)
+    const bool on = cls.signon == SIGNONS && cl.viewentity > 0; // (paused: held, VR_SndHold)
     if (cl.viewentity <= 0 || cl.viewentity > MAX_SCOREBOARD)
     {
         return;

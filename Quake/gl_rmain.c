@@ -183,18 +183,45 @@ typedef struct
 	r_targets_t targets;   // of a scene that is warped, scaled or resolved on its way to `composite`
 	qvk_image	composite; // the size of vid: the view, what is drawn over it, then the post-process's source
 	qvk_image	zbuffer;   // of a scene that is drawn into `composite` itself
+	uint64_t	targetsused, compositeused, zbufferused; // frames
 } camera_t;
 
 static camera_t cameras[R_VIEW_STILL + 1];
 
 static r_viewkind_t R_CameraKind (void) { return VR_PortalDrawing () ? R_VIEW_PORTAL : VR_RenderingEye () ? R_VIEW_EYE : R_VIEW_FLAT; }
 
-static void R_CameraImage (qvk_image *image, const char *name, qvk_format format, uint32_t use)
+static void R_CameraImage (qvk_image *image, uint64_t *used, const char *name, qvk_format format, uint32_t use)
 {
 	const float black[4] = {0.f, 0.f, 0.f, 0.f};
-	const qvk_image_desc d = {.name = name, .format = format, .kind = QVK_2D_ARRAY, .width = vid.width, .height = vid.height, .use = QVK_DRAWN | use};
+	const qvk_image_desc d = {.name = name, .format = format, .kind = QVK_2D_ARRAY, .use = QVK_DRAWN | use,
+							  .width = framebufs.token ? 16 : vid.width, .height = framebufs.token ? 16 : vid.height}; // (token: no window is shown)
+	*used = qvk_frame_number ();
 	if (qvk_image_ensure (image, &d))
 		qvk_image_clear (*image, black); // (a frame without a view, a view that leaves a border: nothing is read that was never written)
+}
+
+/*
+=============
+R_TrimTargets -- QVR
+
+What no view used for some seconds goes: MSAA or the warp switched off, the headset put down.
+=============
+*/
+void R_TrimTargets (void)
+{
+	const uint64_t now = qvk_frame_number ();
+	int i;
+	for (i = 0; i < (int) countof (cameras); i++)
+	{
+		camera_t *cam = &cameras[i];
+		if (cam->targetsused + R_IDLE_FRAMES < now)
+			R_FreeTargets (&cam->targets);
+		if (cam->composite.id && cam->compositeused + R_IDLE_FRAMES < now)
+			qvk_image_destroy (&cam->composite);
+		if (cam->zbuffer.id && cam->zbufferused + R_IDLE_FRAMES < now)
+			qvk_image_destroy (&cam->zbuffer);
+	}
+	R_TrimSideTargets ();
 }
 
 /*
@@ -210,7 +237,7 @@ qvk_image R_WindowTarget (void)
 	camera_t *cam = &cameras[R_CameraKind ()];
 	if (!GL_NeedsPostprocess ())
 		return qvk_window_image ();
-	R_CameraImage (&cam->composite, "composite colors", (qvk_format) framebufs.format, QVK_COPIED);
+	R_CameraImage (&cam->composite, &cam->compositeused, "composite colors", (qvk_format) framebufs.format, QVK_COPIED);
 	return cam->composite;
 }
 
@@ -266,7 +293,8 @@ static const qvk_state poststates[3] = {
 =============
 VR_PostDraw -- QVR
 
-One draw over the whole of its area. E5 fills Tone, Dither, SlowLook, VisorMask, Bloom and the grade; E8 the under-water view.
+One draw over the whole of its area; of the window in splitscreen, a seat's view under water, one a tile. E5 fills Tone, Dither,
+SlowLook, VisorMask, Bloom and the grade; E8 the under-water view of the eyes (the window's is here).
 =============
 */
 void VR_PostDraw (qvk_cmd *c, const r_view_t *v)
@@ -275,6 +303,9 @@ void VR_PostDraw (qvk_cmd *c, const r_view_t *v)
 	const float w = (float) q_max (from->width, 1), h = (float) q_max (from->height, 1);
 	const int variant = 0; // softemu's palette (q_min ((int) softemu, 2)) once gl_texmgr.c has it on this side: PaletteLUT_, PaletteBuffer
 	qvk_block_postprocess b = {0};
+	vr_postwater_t water[MAX_SPLITSEATS + 1];
+	const int draws = v->kind == R_VIEW_FLAT ? VR_PostWater (water) : 1;
+	int i;
 	float gamma = vid_gamma.value;
 	float contrast = q_min (2.0f, q_max (1.0f, vid_contrast.value));
 
@@ -291,7 +322,23 @@ void VR_PostDraw (qvk_cmd *c, const r_view_t *v)
 	b.SceneMap[3] = 0.5f / h;
 	b.BloomMap[0] = b.BloomMap[1] = 1.f;
 	b.GammaTexture_ = qvk_sample (v->composite, QVK_NEAREST);
-	qvk_draw (c, &(qvk_draw_desc) {.state = &poststates[variant], .block = &b, .blocksize = sizeof (b), .count = 3});
+	b.WaterScene_ = qvk_sample (v->composite, QVK_LINEAR);
+	for (i = 0; i < draws; i++)
+	{
+		qvk_rect scissor = {0};
+		if (v->kind == R_VIEW_FLAT)
+		{
+			const vr_postwater_t *w = &water[i];
+			memcpy (b.WaterParams, w->params, sizeof (b.WaterParams));
+			memcpy (b.WaterProj, w->proj, sizeof (b.WaterProj));
+			memcpy (b.WaterTile, w->tile, sizeof (b.WaterTile));
+			VectorCopy (w->fwd, b.WaterFwd);
+			VectorCopy (w->left, b.WaterLeft);
+			VectorCopy (w->up, b.WaterUp);
+			scissor = (qvk_rect) {w->scissor[0], w->scissor[1], w->scissor[2], w->scissor[3]};
+		}
+		qvk_draw (c, &(qvk_draw_desc) {.state = &poststates[variant], .block = &b, .blocksize = sizeof (b), .scissor = scissor, .count = 3});
+	}
 }
 // QVR END
 
@@ -1649,11 +1696,12 @@ static bool R_ChooseTargets (r_view_t *v)
 	if (GL_NeedsSceneEffects ())
 	{
 		v->samples = CLAMP (1, framebufs.scene.samples, qvk_device ()->max_samples);
+		cam->targetsused = qvk_frame_number ();
 		R_ViewTargets (v, &cam->targets, framebufs.scene_width, framebufs.scene_height, (qvk_format) framebufs.format, VR_FlatTaaActive () ? R_TARGET_MOTION : 0);
 		return true;
 	}
 	v->scene = v->composite = R_WindowTarget ();
-	R_CameraImage (&cam->zbuffer, "composite depth/stencil", R_DepthFormat (), 0);
+	R_CameraImage (&cam->zbuffer, &cam->zbufferused, "composite depth/stencil", R_DepthFormat (), 0);
 	v->zbuffer = v->depth1x = cam->zbuffer;
 	return false;
 }

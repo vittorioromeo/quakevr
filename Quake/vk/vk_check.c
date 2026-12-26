@@ -19,6 +19,7 @@ bool	 vk_errors_expected;
 bool	 vk_checking;
 
 static const qvk_cmd   *speaker; // the stream that was last heard of
+static int				beginning = -1; // its pass's step that is looked at while the pass begins
 static uint16_t			lastprogram;
 static const char *const streamnames[QVK_STREAMS] = {"BEFORE", "VIEWS", "EYES", "WINDOW"};
 
@@ -65,9 +66,11 @@ void vk_error (const char *fmt, ...)
 	va_start (args, fmt);
 	q_vsnprintf (vk_errortext, sizeof (vk_errortext), fmt, args);
 	va_end (args);
-	if (speaker && speaker->open)
-		q_strlcat (vk_errortext, va ("; in the pass \"%s\" (%s, step %d of %d)", speaker->chain[speaker->step].name, streamnames[speaker->stream], speaker->step + 1, speaker->steps),
-				   sizeof (vk_errortext));
+	if (speaker && (speaker->open || beginning >= 0))
+	{
+		const int step = beginning >= 0 ? beginning : speaker->step;
+		q_strlcat (vk_errortext, va ("; in the pass \"%s\" (%s, step %d of %d)", speaker->chain[step].name, streamnames[speaker->stream], step + 1, speaker->steps), sizeof (vk_errortext));
+	}
 	if (lastprogram)
 		q_strlcat (vk_errortext, va ("; last program %s", ProgramName (lastprogram)), sizeof (vk_errortext));
 	vk_errors++;
@@ -92,7 +95,7 @@ void vk_error (const char *fmt, ...)
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-// What is known of an image and a buffer beside the core's own: which levels were ever written, who reads it in this round.
+// What is known of an image and a buffer beside the core's own: what of it was ever written, who reads which part in this round.
 
 #if VK_DEVELOPER
 typedef struct { // who does it, put into words when there is an error
@@ -103,13 +106,30 @@ typedef struct { // who does it, put into words when there is an error
 static what_t	   What (const char *fmt, const char *name, uint32_t number) { return (what_t) {fmt, name, number}; }
 static const char *Say (what_t w) { return va (w.fmt, w.name, w.number); }
 
+typedef struct { // of an image
+	uint32_t levels; // a bit each
+	int		 layer, end; // of a 3D image: slices
+	qvk_rect r; // w 0: all texels
+} part_t;
+
 typedef struct {
-	uint32_t id;
-	uint32_t levels; // written since it was made
-	uint32_t round;	 // that the readers are of
-	uint8_t	 readers; // bits: streams
+	part_t	 part;
+	uint8_t	 readers;		// bits: streams
 	uint16_t pass, program; // the last one that read it
-	bool	 nostencil; // dropped alone
+} imageread_t;
+
+typedef struct {
+	uint32_t	 id;
+	uint32_t	 levels; // written since it was made
+	uint32_t	 round;	 // that the reads are of
+	uint32_t	 wrote;	 // the last round that wrote it
+	imageread_t *reads;
+	int			 count, most;
+	uint32_t	 full;	 // levels that hold something in every layer: a clear is nothing
+	uint32_t	*layers; // of each layer the levels that hold something everywhere
+	byte		*texels; // of the others, once a part of a layer was written: a bit each, all levels and layers
+	part_t		 last[2]; // the last such parts
+	bool		 nostencil; // dropped alone
 } imagenote_t;
 
 typedef struct {
@@ -130,7 +150,6 @@ typedef struct {
 	uint16_t stencilbits;	  // that a draw of this pass wrote
 	uint16_t ender;			  // the program that ended LRZ, and why
 	const char *why;
-	int		 discarding;
 } passnote_t;
 
 static imagenote_t	*imagenotes;
@@ -162,6 +181,16 @@ static void *Grown (void *list, uint32_t *count, uint32_t index, size_t bytes)
 	return list;
 }
 
+static void Forget (imagenote_t *n) // what it holds
+{
+	free (n->layers);
+	free (n->texels);
+	n->layers = NULL;
+	n->texels = NULL;
+	n->full = 0;
+	memset (n->last, 0, sizeof (n->last));
+}
+
 static imagenote_t *ImageNote (qvk_image i)
 {
 	const uint32_t index = i.id & PLACE_MASK;
@@ -169,7 +198,16 @@ static imagenote_t *ImageNote (qvk_image i)
 	imagenotes = (imagenote_t *) Grown (imagenotes, &numimagenotes, index, sizeof (*imagenotes));
 	n = &imagenotes[index];
 	if (n->id != i.id)
-		*n = (imagenote_t) {.id = i.id};
+	{
+		Forget (n);
+		n->id = i.id;
+		n->levels = 0;
+		n->nostencil = false;
+		n->round = n->wrote = 0;
+	}
+	if (n->round != roundnumber)
+		n->count = 0;
+	n->round = roundnumber;
 	return n;
 }
 
@@ -200,19 +238,149 @@ static const char *Reader (uint16_t pass, uint16_t program)
 // (a dispatch for a view while the scene's pass is open), so only those can be wrong. An upload comes before everything.
 static uint8_t TooLate (const qvk_cmd *c) { return !c ? 0xFF : c->stream == QVK_BEFORE ? 0xFF & ~(1 << QVK_BEFORE) : 0; }
 
-static void WroteImage (const qvk_cmd *c, qvk_image i, uint32_t levels, what_t what)
+static int LayersOf (const qvk_image_desc *d) { return d->kind == QVK_3D ? d->depth : vk_image_layers (d); }
+
+static part_t Part (const qvk_image_desc *d, int level /* -1: all */, int layer /* -1: all */, const qvk_rect *r /* NULL or empty: all of it */)
 {
-	imagenote_t		*n = ImageNote (i);
-	const uint8_t	 readers = n->round == roundnumber ? n->readers & TooLate (c) : 0;
-	n->levels |= levels;
-	n->nostencil = false;
-	if (readers)
+	part_t p = {level < 0 ? LevelMask (0, d->levels) : 1u << level, q_max (layer, 0), layer < 0 ? LayersOf (d) : layer + 1, {0}};
+	int	   w, h, depth;
+	if (r && r->w && level >= 0)
 	{
-		n->readers = 0; // (said once)
-		vk_error ("%s writes the image \"%s\", which %s reads: it was recorded before and runs after, and would see the new content. Data that differs between two draws of a frame needs "
-				  "an image or a layer of its own",
-				  Say (what), vk_image (i)->name, Reader (n->pass, n->program));
+		vk_image_level_size (d, level, &w, &h, &depth);
+		if (r->x > 0 || r->y > 0 || r->x + r->w < w || r->y + r->h < h)
+			p.r = *r;
 	}
+	return p;
+}
+
+static bool Whole (const qvk_image_desc *d, const part_t *p) { return !p->r.w && p->layer <= 0 && p->end >= LayersOf (d); }
+
+static bool Meet (const part_t *a, const part_t *b)
+{
+	return a->levels & b->levels && a->layer < b->end && b->layer < a->end &&
+		   (!a->r.w || !b->r.w || (a->r.x < b->r.x + b->r.w && b->r.x < a->r.x + a->r.w && a->r.y < b->r.y + b->r.h && b->r.y < a->r.y + a->r.h));
+}
+
+// Bits of the texels of one layer of one level, and how many lie before them.
+static size_t TexelsBefore (const qvk_image_desc *d, int level, int layer, int *w, int *h)
+{
+	size_t before = 0;
+	int	   k, depth;
+	for (k = 0;; k++)
+	{
+		vk_image_level_size (d, k, w, h, &depth);
+		if (k == level)
+			return before + (size_t) *w * *h * layer;
+		before += (size_t) *w * *h * (d->kind == QVK_3D ? depth : LayersOf (d));
+	}
+}
+
+// Every row of a part in the bitmap: marks it, or asks whether anything is marked there.
+static bool Texels (imagenote_t *n, const qvk_image_desc *d, const part_t *p, int level, int layer, bool mark)
+{
+	int			 w, h, y;
+	const size_t before = TexelsBefore (d, level, layer, &w, &h);
+	const int	 x0 = p->r.w ? q_max (p->r.x, 0) : 0, x1 = p->r.w ? q_min (p->r.x + p->r.w, w) : w;
+	const int	 y0 = p->r.w ? q_max (p->r.y, 0) : 0, y1 = p->r.w ? q_min (p->r.y + p->r.h, h) : h;
+	for (y = y0; y < y1; y++)
+	{
+		size_t		 at = before + (size_t) y * w + x0;
+		const size_t end = before + (size_t) y * w + x1;
+		while (at < end)
+		{
+			const int  bit = (int) (at & 7), bits = (int) q_min ((size_t) (8 - bit), end - at);
+			const byte those = (byte) (((1 << bits) - 1) << bit);
+			if (mark)
+				n->texels[at >> 3] |= those;
+			else if (n->texels[at >> 3] & those)
+				return true;
+			at += bits;
+		}
+	}
+	return false;
+}
+
+static void Fill (imagenote_t *n, const qvk_image_desc *d, const part_t *p)
+{
+	const int layers = LayersOf (d);
+	int		  level, layer, w, h;
+	if (Whole (d, p))
+		n->full |= p->levels;
+	if (!(p->levels & ~n->full))
+		return;
+	if (!n->layers && !(n->layers = (uint32_t *) calloc (layers, sizeof (*n->layers))))
+		Sys_Error ("vk_check: out of memory");
+	if (!p->r.w)
+	{
+		for (layer = p->layer; layer < p->end && layer < layers; layer++)
+			n->layers[layer] |= p->levels;
+		return;
+	}
+	if (!memcmp (&n->last[p->layer & 1], p, sizeof (*p))) // (the same part of a target, frame after frame)
+		return;
+	n->last[p->layer & 1] = *p;
+	if (!n->texels)
+	{
+		const size_t before = TexelsBefore (d, d->levels - 1, 0, &w, &h);
+		n->texels = (byte *) calloc ((before + (size_t) w * h * layers) / 8 + 1, 1);
+		if (!n->texels)
+			Sys_Error ("vk_check: out of memory");
+	}
+	for (level = 0; level < d->levels; level++)
+		for (layer = p->layer; layer < p->end && layer < layers && p->levels >> level & 1; layer++)
+			if (!(n->layers[layer] >> level & 1))
+				Texels (n, d, p, level, layer, true);
+}
+
+static bool Holds (imagenote_t *n, const qvk_image_desc *d, const part_t *p) // anything there
+{
+	const int layers = LayersOf (d);
+	int		  level, layer;
+	if (p->levels & n->full)
+		return true;
+	for (level = 0; level < d->levels && n->layers; level++)
+		for (layer = p->layer; layer < p->end && layer < layers && p->levels >> level & 1; layer++)
+			if (n->layers[layer] >> level & 1 || (n->texels && Texels (n, d, p, level, layer, false)))
+				return true;
+	return false;
+}
+
+static const char *PartName (const qvk_image_desc *d, const part_t *p)
+{
+	int level = 0;
+	if (Whole (d, p) && (d->levels == 1 || p->levels == LevelMask (0, d->levels)))
+		return "";
+	while (level < 31 && !(p->levels >> level & 1))
+		level++;
+	return va (" (level %d, %s%s)", level, p->end - p->layer == 1 ? va ("layer %d", p->layer) : va ("layers %d to %d", p->layer, p->end - 1),
+			   p->r.w ? va (", %dx%d at %d %d", p->r.w, p->r.h, p->r.x, p->r.y) : "");
+}
+
+// A draw names an image, not the texels it wants. So a layer or a rectangle that held nothing yet is a new place in an atlas, which no
+// recorded draw can mean; a whole level, or a place that held something, is what they read.
+static void WroteImage (const qvk_cmd *c, qvk_image i, part_t part, bool clears, what_t what)
+{
+	imagenote_t			 *n = ImageNote (i);
+	const qvk_image_desc *d = &vk_image (i)->desc;
+	const uint8_t		  late = TooLate (c);
+	int					  k;
+	n->levels |= part.levels;
+	n->nostencil = false;
+	n->wrote = roundnumber;
+	for (k = 0; k < n->count; k++)
+		if (n->reads[k].readers & late && Meet (&n->reads[k].part, &part) && (Whole (d, &part) || Holds (n, d, &part)))
+		{
+			const imageread_t was = n->reads[k];
+			n->count = 0; // (said once)
+			vk_error ("%s writes the image \"%s\"%s, which %s reads: it was recorded before and runs after, and would see the new content. Data that differs between two draws of a frame needs "
+					  "an image or a layer of its own",
+					  Say (what), vk_image (i)->name, PartName (d, &part), Reader (was.pass, was.program));
+			break;
+		}
+	if (clears)
+		Forget (n);
+	else
+		Fill (n, d, &part);
 }
 
 static void WroteBuffer (const qvk_cmd *c, qvk_range r, what_t what)
@@ -235,11 +403,13 @@ static void WroteBuffer (const qvk_cmd *c, qvk_range r, what_t what)
 static void ReadsBuffer (const qvk_cmd *c, qvk_range r)
 {
 	buffernote_t *n;
-	read_t		 *p;
+	int			  k;
 	if (!r.size || !vk_buffer_alive (r.buf) || vk_buffer_mapped (r.buf)) // (a stale one: the core says it. The frame's CPU memory: nobody writes it by a call)
 		return;
 	n = BufferNote (r.buf);
-	for (p = n->reads + n->count - 1; p >= n->reads && p >= n->reads + n->count - 8; p--)
+	for (k = n->count - 1; k >= 0 && k >= n->count - 8; k--)
+	{
+		read_t *p = &n->reads[k];
 		if (r.ofs <= p->end && p->ofs <= r.ofs + r.size && p->readers == 1 << c->stream)
 		{ // (the same range again, or its neighbour)
 			p->ofs = q_min (p->ofs, r.ofs);
@@ -248,6 +418,7 @@ static void ReadsBuffer (const qvk_cmd *c, qvk_range r)
 			p->program = lastprogram;
 			return;
 		}
+	}
 	if (n->count == n->most)
 	{
 		n->most = q_max (n->most * 2, 16);
@@ -258,33 +429,45 @@ static void ReadsBuffer (const qvk_cmd *c, qvk_range r)
 	n->reads[n->count++] = (read_t) {r.ofs, r.ofs + r.size, (uint8_t) (1 << c->stream), c->open ? passname[c->stream] : 0, lastprogram};
 }
 
-static void ReadsImage (const qvk_cmd *c, qvk_image i, uint32_t levels, bool stencil, what_t what)
+static void ReadsImage (const qvk_cmd *c, qvk_image i, part_t part, uint32_t needed /* levels: a vendor may want no more than the first */, bool stencil, what_t what)
 {
 	const vk_image_slot *slot = vk_image (i);
+	const uint8_t		 reader = (uint8_t) (1 << c->stream);
 	imagenote_t			*n;
+	imageread_t			*r;
+	int					 k;
 	if (!slot)
 		return;
 	n = ImageNote (i);
-	if (n->round != roundnumber)
-		n->readers = 0;
-	n->round = roundnumber;
-	if (c->stream != QVK_BEFORE || !n->readers) // (the one that a later write would be too late for)
+	for (k = n->count - 1; k >= 0 && (n->reads[k].readers != reader || memcmp (&n->reads[k].part, &part, sizeof (part))); k--)
+		;
+	if (k < 0)
 	{
-		n->pass = c->open ? passname[c->stream] : 0;
-		n->program = lastprogram;
+		if (n->count == n->most)
+		{
+			n->most = q_max (n->most * 2, 4);
+			n->reads = (imageread_t *) realloc (n->reads, n->most * sizeof (*n->reads));
+			if (!n->reads)
+				Sys_Error ("vk_check: out of memory");
+		}
+		k = n->count++;
 	}
-	n->readers |= (uint8_t) (1 << c->stream);
+	r = &n->reads[k];
+	r->part = part;
+	r->readers = reader;
+	r->pass = c->open || beginning >= 0 ? passname[c->stream] : 0;
+	r->program = lastprogram;
 	if (slot->lost || (stencil && n->nostencil))
 	{
 		vk_error ("%s reads the image \"%s\", whose %s was dropped (QVK_DROP%s) at its last pass's end: it is filled with pink", Say (what), slot->name, slot->lost ? "content" : "stencil",
 				  slot->lost ? "" : " or stencil_drop");
 		return;
 	}
-	levels &= LevelMask (0, slot->desc.levels);
-	if (slot->ours && (levels & n->levels) != levels)
+	needed &= LevelMask (0, slot->desc.levels);
+	if (slot->ours && (needed & n->levels) != needed)
 	{
 		int first = 0;
-		while (!((levels & ~n->levels) >> first & 1))
+		while (!((needed & ~n->levels) >> first & 1))
 			first++;
 		vk_error ("%s reads the image \"%s\", %s", Say (what), slot->name,
 				  n->levels ? va ("whose level %d nobody ever wrote: a sampler with mips needs all %d (qvk_mips)", first, slot->desc.levels) : "which nobody ever wrote");
@@ -360,7 +543,17 @@ static void CheckTexture (const qvk_cmd *c, qvk_tex tex, int kind, int number, u
 		return;
 	}
 	if (!c->open || !OwnTarget (c, i, &v, what))
-		ReadsImage (c, i, LevelMask (v.level, s & (QVK_MIP_NEAREST | QVK_MIP_LINEAR) ? v.levels : 1), stencil, what);
+	{
+		part_t part = Part (&slot->desc, v.level, -1, NULL);
+		if (s & (QVK_MIP_NEAREST | QVK_MIP_LINEAR))
+			part.levels = LevelMask (v.level, v.levels) & LevelMask (0, slot->desc.levels);
+		if (slot->desc.kind != QVK_3D)
+		{
+			part.layer = v.layer;
+			part.end = v.layers ? v.layer + v.layers : part.end;
+		}
+		ReadsImage (c, i, part, part.levels, stencil, what);
+	}
 }
 
 // The program's block, its own buffers, and what it reads of the view.
@@ -486,16 +679,25 @@ static void CheckEarlyDepth (const qvk_cmd *c, const qvk_state *s, passnote_t *n
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // Passes.
 
-static void CheckTarget (const qvk_cmd *c, const qvk_target *t, bool flipped, what_t what)
+static part_t TargetPart (const vk_image_slot *slot, const qvk_target *t, const qvk_pass *p)
+{
+	part_t part = Part (&slot->desc, t->level, p->views == 2 ? 0 : t->layer, &p->area);
+	if (p->views == 2)
+		part.end = 2;
+	return part;
+}
+
+static bool SameTarget (const qvk_target *a, const qvk_target *b) { return a->image.id == b->image.id && a->level == b->level && a->layer == b->layer; }
+
+static void CheckTarget (const qvk_cmd *c, const qvk_target *t, const qvk_pass *p, what_t what)
 {
 	const vk_image_slot *slot = vk_image (t->image);
 	if (!slot)
 		return;
-	if (!slot->ours && !flipped)
+	if (!slot->ours && !p->flipped)
 		vk_error ("the pass draws into \"%s\", a runtime's image, whose first row is the top: that needs `flipped`", slot->name);
 	if (t->load == QVK_LOAD && !(slot->desc.use & QVK_TILE) && slot->ours)
-		ReadsImage (c, t->image, 1u << t->level, false, what);
-	ImageNote (t->image)->readers = 0; // (what this pass itself read of it is no reader)
+		ReadsImage (c, t->image, TargetPart (slot, t, p), 1u << t->level, false, what);
 }
 
 static void Pink (qvk_cmd *c, const qvk_target *t, int views, const vk_image_slot *slot)
@@ -514,7 +716,7 @@ static void Pink (qvk_cmd *c, const qvk_target *t, int views, const vk_image_slo
 	vk_image_home (c, t->image, VK_PIPELINE_STAGE_2_CLEAR_BIT, VK_ACCESS_2_TRANSFER_WRITE_BIT);
 }
 
-static void TargetDone (qvk_cmd *c, const qvk_target *t, int views, bool drop, bool stencildrop)
+static void TargetDone (qvk_cmd *c, const qvk_target *t, const qvk_pass *p, bool drop, bool stencildrop)
 {
 	vk_image_slot *slot;
 	bool		   whole;
@@ -523,14 +725,25 @@ static void TargetDone (qvk_cmd *c, const qvk_target *t, int views, bool drop, b
 	slot = vk_image (t->image);
 	if (slot->desc.use & QVK_TILE) // (every pass begins with it undefined)
 		return;
-	WroteImage (c, t->image, 1u << t->level, What ("the pass \"%s\"", c->chain[c->step].name, 0));
+	WroteImage (c, t->image, TargetPart (slot, t, p), false, What ("the pass \"%s\"", p->name ? p->name : "?", 0));
 	slot->lost = false;
 	ImageNote (t->image)->nostencil = !drop && stencildrop;
 	if (!drop || !slot->ours)
 		return;
-	Pink (c, t, views, slot);
-	whole = slot->desc.levels == 1 && slot->desc.kind != QVK_3D && vk_image_layers (&slot->desc) <= (views == 2 ? 2 : 1);
+	Pink (c, t, p->views, slot);
+	whole = slot->desc.levels == 1 && slot->desc.kind != QVK_3D && vk_image_layers (&slot->desc) <= (p->views == 2 ? 2 : 1);
 	slot->lost = whole; // (of a part the pink must do)
+}
+
+static void CheckRate (const qvk_cmd *c)
+{
+	const qvk_image		 i = c->chain[0].rate;
+	const vk_image_slot *slot = i.id ? vk_image (i) : NULL;
+	if (!slot || !slot->ours)
+		return;
+	ReadsImage (c, i, Part (&slot->desc, 0, -1, NULL), 1, false, What ("the pass's rate%s", "", 0));
+	if (vk_caps.tiler && ImageNote (i)->wrote == roundnumber) // (a density map; elsewhere the GPU reads it)
+		vk_error ("the density map \"%s\" was written just now, and the CPU reads it as the pass begins: it still has its old content. Fill it some frames before", slot->name);
 }
 
 static void SceneAgain (const qvk_cmd *c)
@@ -569,6 +782,7 @@ static void PassBegins (qvk_cmd *c)
 		const qvk_pass *p = &c->chain[s];
 		bool			known;
 		int				k, was;
+		beginning = s;
 		for (t = 0; t <= (int) countof (p->color); t++)
 		{
 			const qvk_target *is = t < (int) countof (p->color) ? &p->color[t] : &p->depth;
@@ -576,24 +790,28 @@ static void PassBegins (qvk_cmd *c)
 				continue;
 			for (k = 0, known = false; k < s && !known; k++) // (a later step goes on with what the one before left)
 				for (was = 0; was <= (int) countof (p->color) && !known; was++)
-					known = (was < (int) countof (p->color) ? c->chain[k].color[was].image.id : c->chain[k].depth.image.id) == is->image.id;
+					known = SameTarget (was < (int) countof (p->color) ? &c->chain[k].color[was] : &c->chain[k].depth, is);
 			if (!known)
-				CheckTarget (c, is, p->flipped, t < (int) countof (p->color) ? What ("the pass loads its colour target%s %u and", "", (uint32_t) t) : What ("the pass loads its depth and%s", "", 0));
+				CheckTarget (c, is, p, t < (int) countof (p->color) ? What ("the pass loads its colour target%s %u and", "", (uint32_t) t) : What ("the pass loads its depth and%s", "", 0));
 			if (is->resolve.id)
 			{
 				const qvk_target into = {.image = is->resolve, .layer = is->resolvelayer, .load = QVK_DISCARD};
-				CheckTarget (c, &into, p->flipped, What ("a resolve%s", "", 0));
+				CheckTarget (c, &into, p, What ("a resolve%s", "", 0));
 			}
 		}
 	}
+	beginning = 0;
+	CheckRate (c);
+	beginning = c->steps - 1;
 	SceneAgain (c);
+	beginning = -1;
 }
 
 // The last step that names an image says whether it is kept.
 static void PassEnded (qvk_cmd *c)
 {
-	uint32_t done[4 * 5 * 2];
-	int		 numdone = 0, s, t, k;
+	qvk_target done[4 * 5 * 2];
+	int		   numdone = 0, s, t, k;
 	for (s = c->steps - 1; s >= 0; s--)
 	{
 		const qvk_pass *p = &c->chain[s];
@@ -603,12 +821,12 @@ static void PassEnded (qvk_cmd *c)
 			qvk_target		  what = *is;
 			if (t >= 5) // the resolves: always kept
 				what = (qvk_target) {.image = is->resolve, .layer = is->resolvelayer};
-			for (k = 0; k < numdone && done[k] != what.image.id; k++)
+			for (k = 0; k < numdone && !SameTarget (&done[k], &what); k++)
 				;
 			if (!what.image.id || k < numdone)
 				continue;
-			done[numdone++] = what.image.id;
-			TargetDone (c, &what, p->views, t < 5 && what.store == QVK_DROP, t == 4 && p->stencil_drop);
+			done[numdone++] = what;
+			TargetDone (c, &what, p, t < 5 && what.store == QVK_DROP, t == 4 && p->stencil_drop);
 		}
 	}
 	lastprogram = 0;
@@ -631,6 +849,11 @@ void vk_check_close (void)
 	uint32_t k;
 	for (k = 0; k < numbuffernotes; k++)
 		free (buffernotes[k].reads);
+	for (k = 0; k < numimagenotes; k++)
+	{
+		Forget (&imagenotes[k]);
+		free (imagenotes[k].reads);
+	}
 	free (buffernotes);
 	free (imagenotes);
 	buffernotes = NULL;
@@ -731,6 +954,8 @@ void vk_check_dispatch (qvk_cmd *c, const qvk_dispatch_desc *d)
 	lastprogram = d->program;
 	if (vk_recording)
 		vk_record_dispatch (c, d);
+	if (!d->indirect.size && (!d->x || !d->y || !d->z)) // (nothing runs)
+		return;
 	if (!vk_checking || !CheckProgram (c, d->program, d->block, d->blocksize, d->storage, d->numstorage, "the dispatch"))
 		return;
 	p = vk_programs (&count) + d->program;
@@ -750,10 +975,10 @@ void vk_check_dispatch (qvk_cmd *c, const qvk_dispatch_desc *d)
 			continue;
 		}
 		if (vk_more (d->program)->imagesread >> b->slot & 1)
-			ReadsImage (c, b->image, 1u << b->level, false, what);
+			ReadsImage (c, b->image, Part (&slot->desc, b->level, -1, NULL), 1u << b->level, false, what);
 		if (p->images >> (8 + b->slot) & 1)
 		{
-			WroteImage (c, b->image, 1u << b->level, what);
+			WroteImage (c, b->image, Part (&slot->desc, b->level, -1, NULL), false, what);
 			vk_image (b->image)->lost = false;
 		}
 	}
@@ -779,10 +1004,11 @@ void vk_check_stencil (qvk_cmd *c, uint8_t stencil)
 #endif
 }
 
-void vk_check_image (const qvk_cmd *c, qvk_image i, int level, bool write, const char *what)
+void vk_check_image (const qvk_cmd *c, qvk_image i, int level, int layer, const qvk_rect *r, vk_touch how, const char *what)
 {
 #if VK_DEVELOPER
-	if (vk_recording && !c && write)
+	part_t part;
+	if (vk_recording && !c && how != VK_READS)
 		vk_record_upload (i, (qvk_buffer) {0});
 	if (!vk_checking || !vk_image_alive (i))
 		return;
@@ -792,12 +1018,13 @@ void vk_check_image (const qvk_cmd *c, qvk_image i, int level, bool write, const
 		if (!c->open)
 			lastprogram = 0;
 	}
-	if (write)
-		WroteImage (c, i, level < 0 ? ALL_LEVELS : 1u << level, What ("%s", what, 0));
+	part = Part (&vk_image (i)->desc, level, layer, r);
+	if (how == VK_READS)
+		ReadsImage (c, i, part, level < 0 ? 1u : part.levels, false, What ("%s", what, 0));
 	else
-		ReadsImage (c, i, level < 0 ? 1u : 1u << level, false, What ("%s", what, 0));
+		WroteImage (c, i, part, how == VK_CLEARS, What ("%s", what, 0));
 #else
-	(void) c, (void) i, (void) level, (void) write, (void) what;
+	(void) c, (void) i, (void) level, (void) layer, (void) r, (void) how, (void) what;
 #endif
 }
 

@@ -2,6 +2,7 @@
 // weapon's text, hotspot frames, the drawn weapon's record, animation motion.
 // Split from vr_view.cpp (a pure move); what they share is in vr_view_internal.hpp.
 
+#include "vr/vr_reload_geometry.hpp"
 #include "vr_revspin.hpp"
 #include <stdio.h>
 #include "q_types.h"
@@ -1043,7 +1044,7 @@ void magazineHand(hands::State& s, int hand, bool carried, bool stuck = false)
         {
             on = true; // (held two-handed by it)
         }
-        else if (d <= za::max(vr_reload_pull_reach.value, 0.f))
+        else if (d <= qvr::reloadgeometry::pullReach(vr_reload_pull_reach.value))
         {
             on = true;
             if (!stuck && s.grip2HValid[hand] && chosenGrip()[hand] >= 0 && !chosenMag)
@@ -1468,7 +1469,7 @@ void chooseGrip(const WeaponFrame& wf)
             // The magazine is taken within Pull Reach of its box (vr_twohand.cpp takes a grip within gripTakeUnits of its
             // point, less its bias: the bias makes that the box's).
             // (As tracked: the drawn hand and gun are held out of each other, vr_body_collide.)
-            const float     reach = za::max(vr_reload_pull_reach.value, 0.f);
+            const float     reach = qvr::reloadgeometry::pullReach(vr_reload_pull_reach.value);
             const glm::vec3 at = s.pos[1 - hand] - selfcollide::drawnOffset(1 - hand) + selfcollide::drawnOffset(hand);
             const float     atBox = boxDistance(s.magBox[hand], at);
             s.grip2HBias[hand]    = glm::distance(at, s.grip2H[hand]) - (atBox - reach + twohand::gripTakeUnits);

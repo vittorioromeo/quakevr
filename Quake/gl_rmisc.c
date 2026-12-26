@@ -389,7 +389,11 @@ void R_Init (void)
 	Cvar_RegisterVariable (&r_litwater);
 	Cvar_RegisterVariable (&r_dynamic);
 	// QVR BEGIN: questopt5: the perf switches, the alias mesh pools and their info commands
-	Cvar_RegisterVariable (&r_perf_off); // QVR (questopt5-7)
+#ifndef QVR_RELEASE
+	Cvar_RegisterVariable (&r_perf_off);
+	Cvar_SetCallback (&r_perf_off, R_PerfMaskChanged);
+	R_PerfMaskChanged (&r_perf_off);
+#endif
 	GLMesh_PoolInit (); // QVR (questopt5-12)
 	Cmd_AddCommand ("r_alias_posed_box_info", R_AliasPosedBoxInfo_f); // QVR (questopt5-10)
 	Cmd_AddCommand ("vr_model_light_dir_info", VR_ModelLightDirInfo_f); // QVR (questopt5-10: vr/vr_modellight.cpp)

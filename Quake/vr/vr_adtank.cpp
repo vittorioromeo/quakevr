@@ -191,20 +191,26 @@ struct ArmMetric
 };
 
 // Simulation history and render batches must survive a different seat being drawn.
+struct ReplicaLink : Link
+{
+    int            chest{-1};
+    rigpose::Rigid rest;
+};
+
 struct TankState
 {
-    za::Vector<Link>      links;
-    za::Vector<WornThing> placed; // (a remote server's: the worn tanks' and packs' places on their wearers' backs)
-    Worn                  worn[wornMax];
-    int                   wornCount = 0;
-    ArmCapsule            armCaps[armCapsuleCount];
-    int                   armCapCount = 0;
-    ArmMetric             armMetrics[2];
-    Hose                  carried[carriedCount];
-    Hose                  worldHoses[worldHoseMax];
-    Hose                  stubs[stubMax];
-    int                   stubsDrawn = 0; // (vr_adgun_hose_info)
-    BackTank              back;
+    za::Vector<ReplicaLink> links;
+    za::Vector<WornThing>   placed; // remote packs only
+    Worn                    worn[wornMax];
+    int                     wornCount = 0;
+    ArmCapsule              armCaps[armCapsuleCount];
+    int                     armCapCount = 0;
+    ArmMetric               armMetrics[2];
+    Hose                    carried[carriedCount];
+    Hose                    worldHoses[worldHoseMax];
+    Hose                    stubs[stubMax];
+    int                     stubsDrawn = 0; // (vr_adgun_hose_info)
+    BackTank                back;
     int lastHeld[2]{-1, -1}; // each hand's fuelled gun last frame (-1: none): a gun newly in a hand gives the tank its colour
     int lastWant[carriedCount]{}; // every carried slot's fuelled gun last frame, its variant + 1 (0 none): a draw from a holster
     SeenTank  seenTanks[seenMax];
@@ -1584,8 +1590,19 @@ void clearLinks(const SeatCtx& ctx)
     for (auto& h : state.stubs)
         h.live = false;
 }
-void receiveLink(const Link& link, bool present)
+static void receivePack(int num, const WornThing* place);
+
+void receiveLink(const Link& update, bool present, const WornThing* place)
 {
+    const bool pack = present && update.gun < 0;
+    receivePack(update.tank, pack ? place : nullptr);
+    present = present && !pack;
+    ReplicaLink link{update};
+    if (place && present)
+    {
+        link.chest = place->chest;
+        link.rest  = place->rest;
+    }
     auto& links = tankState().links;
     for (auto it = links.begin(); it != links.end(); ++it)
         if (it->tank == link.tank)
@@ -1599,7 +1616,7 @@ void receiveLink(const Link& link, bool present)
     if (present)
         links.pushBack(link);
 }
-void receiveWorn(int num, const WornThing* place)
+static void receivePack(int num, const WornThing* place)
 {
     auto& placed = tankState().placed;
     for (auto it = placed.begin(); it != placed.end(); ++it)
@@ -1619,7 +1636,7 @@ void receiveWorn(int num, const WornThing* place)
 int replicaAttachments(Attachment (&out)[wornMax])
 {
     int n = 0;
-    for (const Link& link : tankState().links)
+    for (const ReplicaLink& link : tankState().links)
     {
         if (!visiblePart(link.wearer) || !visiblePart(link.tank))
             continue;
@@ -1628,15 +1645,9 @@ int replicaAttachments(Attachment (&out)[wornMax])
         out[n++]      = {{link.tank, visiblePart(link.gun) ? link.gun : 0, link.wearer},
                          geom::vec(t.msg_origins[0]) - geom::vec(m.msg_origins[0]),
                          geom::vec(t.msg_angles[0]),
-                         m.msg_angles[0][1]};
-        for (const WornThing& w : tankState().placed)
-        {
-            if (w.num == link.tank && w.wearer == link.wearer)
-            {
-                out[n - 1].chest = w.chest;
-                out[n - 1].rest  = w.rest;
-            }
-        }
+                         m.msg_angles[0][1],
+                         link.chest,
+                         link.rest};
         if (n == wornMax)
             break;
     }

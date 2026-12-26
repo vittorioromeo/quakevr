@@ -29,6 +29,7 @@
     #error "Local seat storage is client-only"
 #endif
 #pragma once
+#include <glm/vec3.hpp>
 #include "vr_replication.hpp"
 
 // includes-5: only the seat's own types (the structs Seat embeds), not client.h / keys.h / render.h and their headers.
@@ -324,7 +325,8 @@ template <typename T>
     return static_cast<PartOf<T>&>(*slot).value;
 }
 
-Seat& current(); // the seat the running code is for (seat 0 outside a seat loop)
+[[nodiscard]] const refdef_t& projection();
+Seat&                         current(); // the seat the running code is for (seat 0 outside a seat loop)
 // ClientState is one seat's (the reset is handed it). Other seats may
 // still be playing. Composition also handles arrays of small values.
 template <class T, Replication policy>
@@ -356,6 +358,7 @@ clientseat_t& netOf(Seat& s); // the seat's client (cls, cl, the entity tables):
                               // ready on first use (client.h; phase 5)
 int  inPlay();                // seats in play (seat 0 always; the others join and leave: vr_seatplay.cpp)
 void setInPlay(int n); // the first n seats in play, seat i driven by pad i-1 (vr_seat_test's, which sets it back)
+[[nodiscard]] bool nearView(const glm::vec3& point, float range);
 [[nodiscard]] bool plays(int i); // seat i in play
 [[nodiscard]] int  padOf(int i); // the pad that joined seat i (1-3; -1: none). Seat 0: the keyboard and mouse, and the
                                  // first pad no seat has (in_sdl.c's IN_PadSeat)

@@ -12,9 +12,11 @@
 #include "server.h"
 #include "console.h"
 #include "vr_edictindex.hpp"
+#include "vr_entclass.hpp"
 #include "cvars/vr_cvars_misc_m.hpp"
 #include "vr_progs.hpp"
 #include "vr_api_progs.h"
+#include "vr_api_phys.h"
 #include "../game/vr_armedkinds.h"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Round.hpp"
@@ -156,4 +158,10 @@ extern "C" void VR_MonsterHealth_Frame(void)
     {
         visit(EDICT_NUM(n));
     }
+}
+
+// ChangeYaw turns these once a think, however often one asks (PF_TurnFrom in pr_cmds.c); every other monster as Quake does.
+extern "C" int VR_TurnsOnce(edict_t* ent)
+{
+    return qvr::entclass::isOgre(ent) || qvr::progs::fieldFloatOr(ent, qvr::progs::fields().vr_ag, 0.f) != 0.f ? 1 : 0;
 }

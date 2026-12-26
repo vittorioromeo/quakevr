@@ -7,6 +7,7 @@
 #include "edict.h"
 #include "server.h"
 #include "vr_portals_internal.hpp"
+#include "vr_teleport_aim.hpp"
 #include "vr_map_resources.hpp"
 #include "vr_connection.hpp"
 #include "vr_progs.hpp"
@@ -22,11 +23,14 @@ namespace
 {
 struct Subscription
 {
-    bool     requested = false;
-    unsigned builds    = 0;
-    unsigned state     = 0;
-    int      next      = 0;
-    bool     walking   = false;
+    bool                                  requested  = false;
+    unsigned                              builds     = 0;
+    unsigned                              state      = 0;
+    int                                   next       = 0;
+    bool                                  walking    = false;
+    bool                                  wantsPlain = false;
+    int                                   cursor     = 0;
+    za::Vector<teleport::PlainTeleporter> sent;
 };
 seat::PerMapConnection<Subscription, seat::Replication::Replicated> subscriptions{"portal subscribers"};
 
@@ -36,7 +40,12 @@ void subscribe()
         return;
     const int slot = static_cast<int>(host_client - svs.clients);
     if (slot >= 0 && slot < svs.maxclients)
-        subscriptions.get(slot).requested = true;
+    {
+        auto& sub     = subscriptions.get(slot);
+        sub.requested = true;
+        if (!q_strcasecmp(Cmd_Argv(0), "vr_aim_replica"))
+            sub.wantsPlain = true;
+    }
 }
 
 // The authoritative VM may retarget a destination or open a trigger for
@@ -67,6 +76,59 @@ int sampleGates()
     }
     gates.state += changed;
     return count;
+}
+
+struct PlainSample
+{
+    za::Vector<teleport::PlainTeleporter> list;
+    auto                                  members()
+    {
+        return mem::list(list);
+    }
+};
+mem::Scratch<PlainSample> sampled{"portal trigger sample"}; // seat-shared: one server sample per tick
+
+// Send changed runs only. Advance after a page even when an early exit moves
+// every tick, so it cannot starve the rest of the map.
+void sendPlain(Subscription& sub, sizebuf_t& msg)
+{
+    const auto& now     = sampled.list;
+    const int   count   = za::min(static_cast<int>(now.size()), maxSides);
+    const int   sent    = static_cast<int>(sub.sent.size());
+    const auto  changed = [&](int i) { return i >= sent || sub.sent[i] != now[i]; };
+    int         first   = count;
+    for (int k = 0; k < count; ++k)
+    {
+        const int i = (sub.cursor + k) % count;
+        if (changed(i))
+        {
+            first = i;
+            break;
+        }
+    }
+    if (first == count && sent == count)
+        return;
+    int end = first;
+    while (end < count && end - first < pageSize && changed(end))
+        ++end;
+    if (msg.cursize + 7 + (end - first) * plainBytes > za::min(16000, msg.maxsize))
+        return;
+    MSG_WriteByte(&msg, protocol::svc_quakevr);
+    MSG_WriteByte(&msg, protocol::QVR_SVC_PORTALS);
+    MSG_WriteShort(&msg, -1 - count);
+    MSG_WriteShort(&msg, first);
+    MSG_WriteByte(&msg, end - first);
+    sub.sent.resize(za::min(count, za::max(sent, end)));
+    for (int i = first; i < end; ++i)
+    {
+        const auto& t = now[i];
+        for (const auto& v : {t.mins, t.maxs, t.dest})
+            for (int j = 0; j < 3; ++j)
+                MSG_WriteFloat(&msg, v[j]);
+        MSG_WriteFloat(&msg, t.yaw);
+        sub.sent[i] = t;
+    }
+    sub.cursor = end < count ? end : 0;
 }
 
 void writeSide(sizebuf_t& msg, const Side& side)
@@ -126,13 +188,15 @@ void send(Subscription& sub, sizebuf_t& msg, int count)
 void detail::registerSubscriber()
 {
     Cmd_AddCommand_ClientCommand("vr_portal_replica", subscribe);
+    Cmd_AddCommand_ClientCommand("vr_aim_replica", subscribe);
 }
 
 void sendScenes()
 {
     if (!hostedMap(mapresources::world()))
         return;
-    int count = -1;
+    int  count     = -1;
+    bool havePlain = false;
     for (int i = 0; i < svs.maxclients; ++i)
     {
         auto& sub = subscriptions.get(i);
@@ -144,6 +208,16 @@ void sendScenes()
         if (count < 0)
             count = sampleGates();
         send(sub, c.message, count);
+        if (sub.wantsPlain)
+        {
+            if (!havePlain)
+            {
+                sampled.list.clear();
+                plainTeleporters(sampled.list);
+                havePlain = true;
+            }
+            sendPlain(sub, c.message);
+        }
     }
 }
 } // namespace qvr::portals

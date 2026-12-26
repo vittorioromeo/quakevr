@@ -31,6 +31,36 @@
 #endif
 
 
+#ifndef QVR_RELEASE
+namespace
+{
+// A float cvar cannot hold all thirty flags. Parse the original decimal
+// value once per change and disable experiments on malformed input.
+constexpr int parseRendererMask(const char* p)
+{
+    unsigned mask = 0;
+    for (; *p; ++p)
+    {
+        if (*p < '0' || *p > '9')
+            return 0;
+        mask = mask * 10u + static_cast<unsigned>(*p - '0');
+        if (mask > 0x3FFFFFFFu)
+            return 0;
+    }
+    return static_cast<int>(mask);
+}
+
+static_assert(parseRendererMask("536870913") == ((1 << 29) | 1));
+static_assert(parseRendererMask("1073741824") == 0 && parseRendererMask("1.5") == 0);
+} // namespace
+
+extern "C" int  r_perf_mask = 0;
+extern "C" void R_PerfMaskChanged(cvar_t* var)
+{
+    r_perf_mask = parseRendererMask(var->string);
+}
+#endif
+
 namespace qvr::gfx
 {
 

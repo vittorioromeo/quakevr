@@ -81,7 +81,7 @@ struct qgv_vr_melee_bash
 	int _2214[39];
 	float cvarh_vr_dmg_fist; // 2253
 	int _2254[334];
-	float cvarh_vr_flat_shove; // 2588
+	game::PrefHandle cvarh_vr_flat_shove; // 2588
 	float cvarh_vr_flat_shove_damage; // 2589
 	float cvarh_vr_flat_shove_push; // 2590
 	float cvarh_vr_flat_shove_reach; // 2591
