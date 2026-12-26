@@ -44,7 +44,7 @@ flathud_test.sh C5 ^pixels:
 flatpose_test.sh D3 ^near: the gun at the camera
 geomodrender_test.sh D1 crater's faces drawn|crater changed the frame|crater shows texture|r_lightmap 1:
 geomodsmall_test.sh D1 the hole itself seen
-glchip_test.sh H1 the third way gives a picture|ladder of ways
+glchip_test.sh H1 the third way gives a picture|ladder of ways|every program within the limits|no shader error
 hub_picture_test.py E10 picture|the gate draws it
 hub_transition_test.py E10 its picture taken
 reload/reload_test.sh D3 sights keep their colour|blood stays on it
