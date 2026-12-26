@@ -283,4 +283,5 @@ void vk_selftest_dump (void);	 // vk_dump.c
 void vk_selftest_record (void);	 // vk_selftest_record.c
 
 void vk_selftest_draws (void);
+void vk_selftest_speed (void);	 // vk_selftest_speed.c
 void vk_check (bool good, const char *fmt, ...) FUNC_PRINTF (2, 3); // one check of the running self-test

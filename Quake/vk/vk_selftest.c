@@ -7,8 +7,9 @@
 #include "vk_core.h"
 #include "vk_selftest.h"
 
-#if VK_DEVELOPER
+#if VK_DEVELOPER || defined(QVK_SPEED) // (QVK_SPEED: core_speed.py's build in the release form, with that test alone)
 static const vk_selftest tests[] = {
+#if VK_DEVELOPER
 	{"objects", vk_selftest_objects},
 	{"copies", vk_selftest_copies},
 	{"queries", vk_selftest_queries},
@@ -17,6 +18,8 @@ static const vk_selftest tests[] = {
 	{"record", vk_selftest_record},
 
 	{"draws", vk_selftest_draws},
+#endif
+	{"speed", vk_selftest_speed},
 };
 
 static int checks, failures;
