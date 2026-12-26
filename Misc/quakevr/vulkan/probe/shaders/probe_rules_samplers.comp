@@ -1,0 +1,17 @@
+#version 460
+// Depth comparison and a border, as the game's shadow atlases and its water volume use them.
+layout(local_size_x = 1) in;
+
+layout(set = 0, binding = 0) uniform sampler2DShadow shadow; // left column 0.25, right column 0.75
+layout(set = 0, binding = 1) uniform sampler3D volume;
+layout(set = 0, binding = 2, std430) writeonly buffer Out { vec4 result[]; };
+
+void main()
+{
+    // Left, right, between them; then the reference on the texel's own depth.
+    result[0] = vec4(textureLod(shadow, vec3(0.25, 0.5, 0.5), 0.0), textureLod(shadow, vec3(0.75, 0.5, 0.5), 0.0),
+                     textureLod(shadow, vec3(0.5, 0.5, 0.5), 0.0), textureLod(shadow, vec3(0.25, 0.5, 0.25), 0.0));
+    result[1] = textureLod(volume, vec3(0.5), 0.0);
+    result[2] = textureLod(volume, vec3(-0.5, 0.5, 0.5), 0.0);
+    result[3] = textureLod(volume, vec3(0.0, 0.5, 0.5), 0.0); // half a texel in the border
+}

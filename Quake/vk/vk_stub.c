@@ -29,8 +29,9 @@ void vk_error (const char *fmt, ...) // a developer build's core stops here; the
 #endif
 
 #ifndef QVK_HAVE_VK_DEVICE
-static const qvk_caps stubcaps = {
+static qvk_caps stubcaps = {
 	.dynamic_blend = true,
+	.viewport_index = true,
 	.multiview = true,
 	.max_samples = 8,
 	.max_image = 16384,
@@ -40,7 +41,12 @@ static const qvk_caps stubcaps = {
 };
 static qvk_native stubnative;
 
-bool qvk_init (const qvk_init_desc *d) { return d != NULL; }
+bool qvk_init (const qvk_init_desc *d)
+{
+	stubcaps.tiler = d->mobile;
+	stubcaps.viewport_index = stubcaps.dynamic_blend = !d->mobile;
+	return true;
+}
 void qvk_shutdown (void) {}
 const qvk_caps *qvk_device (void) { return &stubcaps; }
 const qvk_native *qvk_native_device (void) { return &stubnative; }

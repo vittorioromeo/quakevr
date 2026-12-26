@@ -1,0 +1,29 @@
+// A dispatch: buffers and images, read and written.
+layout(local_size_x = 8, local_size_y = 8) in;
+
+QVR_BLOCK
+{
+    uvec2 Size;
+    QVR_TEX Source_;
+    float Blend;
+};
+
+QVR_STORE(0, rgba16f) writeonly image2D Display;
+QVR_STORE(1, r32f) image2D History;
+QVR_STORE(2, r32ui) uimage3D Grid;
+QVR_BUFFER(0) readonly buffer FormsIn { vec4 Values[]; };
+QVR_BUFFER(6) writeonly buffer FormsOut { uint Count; uint Results[]; };
+
+void main()
+{
+    ivec2 at = ivec2(gl_GlobalInvocationID.xy);
+    if (any(greaterThanEqual(uvec2(at), Size)))
+        return;
+    float old = imageLoad(History, at).r;
+    vec4 now = texelFetch(QVR_2D(Source_), at, 0) + Values[at.x];
+    imageStore(History, at, vec4(mix(now.r, old, Blend)));
+    imageStore(Display, at, now);
+    imageAtomicAdd(Grid, ivec3(at, 0), 1u);
+    Results[at.x] = uint(now.r);
+    Count = 1u;
+}

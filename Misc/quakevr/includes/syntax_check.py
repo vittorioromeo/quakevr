@@ -39,7 +39,7 @@ INCLUDE = re.compile(r'^[ \t]*#[ \t]*include[ \t]*[<"]([^>"\n]+)[>"]', re.M)
 
 
 def rel(path):
-    # (a tree that is a junction to another drive: the compile lines name the one, git the other)
+    # (real paths: a tree on another drive, behind a junction, has both names in one run)
     return os.path.relpath(os.path.realpath(path), os.path.realpath(TREE)).replace("\\", "/")
 
 

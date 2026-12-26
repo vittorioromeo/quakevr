@@ -1,0 +1,74 @@
+layout(binding=0) uniform sampler2D GammaTexture;
+layout(binding=1) uniform usampler3D PaletteLUT;
+
+#include "common/palette.glsl"
+#include "common/noise.glsl"
+
+layout(location=0) uniform vec4 Params;
+#include "post/postprocess.glsl" // the eyes' bloom (vr_bloom.cpp), under-water view (vr/vr_water.cpp), tone curve, grade and dither (vr/vr_tonemap.cpp)
+
+layout(location=0) out vec4 out_fragcolor;
+
+void main()
+{
+	float gamma = Params.x;
+	float contrast = Params.y;
+	float scale = Params.z;
+	float dither = Params.w;
+#if PALETTIZE // the Quake VR underwater taps below only without PALETTIZE
+	out_fragcolor = texelFetch(GammaTexture, ivec2(gl_FragCoord), 0);
+#else
+	if (!(WaterParams.y + WaterParams.z > 0.0)) // QVR: under water the four taps below are the colour (alpha: 1 below)
+		out_fragcolor = texelFetch(GammaTexture, ivec2(gl_FragCoord), 0);
+#endif
+// under water, the view wobbled and blurred; the bloom added
+	vec2 pp_size = PostView.xy; // QVR: the view's size, its drawn part (QVR_POSTPROCESS_GRADE_DITHER's too: its targets may be larger)
+	vec2 buv = gl_FragCoord.xy / pp_size;
+	if (WaterParams.y + WaterParams.z > 0.0) // QVR: under water: a slow wobble of the direction looked in, in the world
+	{ // (the same in both eyes, fixed to the world as the head turns), and a little blur
+		vec2 buv0 = buv; // (the UI mask is read here: unwarped)
+		vec4 tile = WaterTile.z > 0.0 ? WaterTile / pp_size.xyxy : vec4(0.0, 0.0, 1.0, 1.0); // QVR: the view's part warped (uv)
+		vec2 lo = WaterTile.z > 0.0 ? vec2(0.0) : vec2(-1.0); // QVR: a tile's taps kept in it (the whole view's: as they were)
+		vec2 tuv = (buv - tile.xy) / tile.zw;
+		vec2 size = pp_size * tile.zw;
+		vec2 ndc = tuv * 2.0 - 1.0;
+		vec3 dir = normalize(WaterFwd + WaterLeft * ((ndc.x - WaterProj.x) / WaterProj.y) + WaterUp * ((ndc.y - WaterProj.z) / WaterProj.w));
+		float t = WaterParams.x;
+		vec2 w = vec2(sin(dot(dir, vec3(6.1, 2.3, 4.7)) + t * 1.1) + 0.5 * sin(dot(dir, vec3(-3.7, 8.3, 2.9)) - t * 1.6),
+			sin(dot(dir, vec3(2.9, -5.9, 6.3)) + t * 0.9) + 0.5 * sin(dot(dir, vec3(7.7, 1.9, -4.9)) + t * 1.4));
+		vec2 aspect = vec2(size.y / size.x, 1.0);
+		tuv = clamp(tuv + w * (WaterParams.y * aspect), vec2(0.0), vec2(1.0));
+		buv = tile.xy + tuv * tile.zw;
+		vec2 b = max(WaterParams.z, 0.5 / size.y) * aspect;
+		out_fragcolor.rgb = (texture(WaterScene, QvrViewUV(tile.xy + clamp(tuv + b, lo, 1.0 - lo) * tile.zw, SceneMap)).rgb +
+			texture(WaterScene, QvrViewUV(tile.xy + clamp(tuv - b, lo, 1.0 - lo) * tile.zw, SceneMap)).rgb +
+			texture(WaterScene, QvrViewUV(tile.xy + clamp(tuv + vec2(b.x, -b.y), lo, 1.0 - lo) * tile.zw, SceneMap)).rgb +
+			texture(WaterScene, QvrViewUV(tile.xy + clamp(tuv + vec2(-b.x, b.y), lo, 1.0 - lo) * tile.zw, SceneMap)).rgb) * 0.25;
+		if (WaterParams.w > 0.0) // QVR: flat: the 2D layer (menu, console, HUD) over the scene: any pixel it covers (alpha, 2 bits: a fade too) stays unwarped
+		{
+			vec4 ui = texture(WaterScene, QvrViewUV(buv0, SceneMap));
+			out_fragcolor.rgb = mix(out_fragcolor.rgb, ui.rgb, smoothstep(0.0, 0.34, ui.a));
+		}
+	}
+	if (BloomStrength > 0.0) // QVR: by one bilinear tap, the smoothing done at the quarter (vr_bloom.cpp)
+		out_fragcolor.rgb += texture(BloomTexture, QvrViewUV(buv, BloomMap)).rgb * BloomStrength; // under water, the view wobbled and blurred; the bloom added
+#if PALETTIZE == 1
+	vec2 noiseuv = floor(gl_FragCoord.xy * scale) + 0.5;
+	out_fragcolor.rgb = sqrt(out_fragcolor.rgb);
+	out_fragcolor.rgb += DITHER_NOISE(noiseuv) * dither;
+	out_fragcolor.rgb *= out_fragcolor.rgb;
+#endif // PALETTIZE == 1
+#if PALETTIZE
+	ivec3 clr = ivec3(clamp(out_fragcolor.rgb, 0., 1.) * 127. + 0.5);
+	uint remap = Palette[texelFetch(PaletteLUT, clr, 0).x];
+	out_fragcolor.rgb = vec3(UnpackRGB8(remap)) * (1./255.);
+#else
+	out_fragcolor.rgb *= contrast;
+	if (Tone.x > 0.0) // QVR: the eye's float scene rolled off instead of clipped (vr_tonemap)
+		out_fragcolor.rgb = QvrTonemap(out_fragcolor.rgb * Tone.x, Tone.yz);
+	if (gamma != 1.0) // QVR: the eyes' (vr_gamma) is 1: no pow for every pixel
+		out_fragcolor.rgb = pow(out_fragcolor.rgb, vec3(gamma));
+	out_fragcolor.a = 1.0;
+#include "post/grade_dither.glsl" // graded (vr_grade) and dithered into the 8-bit image
+#endif // PALETTIZE
+}

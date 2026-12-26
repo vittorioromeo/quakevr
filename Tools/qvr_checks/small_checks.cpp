@@ -771,7 +771,8 @@ int checkGlslMain(const Ctx& ctx, const Args&, Out& out)
          listFiles(ctx.tree / "Quake", {".c", ".cpp", ".h", ".hpp", ".inc", ".glsl", ".vert", ".frag", ".comp"}, true))
     {
         const za::String rel = relPosix(p, ctx.tree);
-        if (rel.find("/external/") != npos)
+        if (rel.find("/external/") != npos ||
+            rel.find("Quake/shaders/") != npos) // (Vulkan's own texts: vulkan/pack.py's checks)
         {
             continue;
         }
@@ -950,7 +951,7 @@ int checkGlslBindings(const Ctx& ctx, const Args& args, Out& out)
     for (const fs::path& p : all)
     {
         const za::String rel = relPosix(p, ctx.tree);
-        if (rel.find("/external/") != npos || rel.find("/thirdparty/") != npos)
+        if (rel.find("/external/") != npos || rel.find("/thirdparty/") != npos || rel.find("Quake/shaders/") != npos) // (as above)
         {
             continue;
         }

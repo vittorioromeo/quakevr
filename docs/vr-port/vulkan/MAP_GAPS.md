@@ -16,7 +16,7 @@ Ranked by when it bites. 1.x: before the first shader or pass is ported. 2.x: be
 |---|---|
 | Where | texture 0 bound on purpose, or by getters that return 0: r_world.c:1223, 1438 (unit 6), 1439-1441; r_alias.c:934-937; `VR_EnvCubeTexture` vr_envmap.cpp:1340-1343, `VR_WaterCubeTexture` 1346; `VR_PortalTexture` vr_portals_view.cpp:975-979; wounds vr_wounds.cpp:5245-5258; `VR_WaterSceneDepth` vr_water.cpp:4440. Unit 18 in liquids is bound only when a gate picture exists (r_world.c:1442) |
 | Today | GL samples an unbound unit as (0,0,0,1) and the shaders rely on it or guard it by a uniform: not told apart here |
-| Vulkan | a descriptor that a shader uses statically must be valid and of the shader's view type, whatever the uniform says. `nullDescriptor` (robustness2, listed on the Quest 3) reads 0 in all channels, not alpha 1; its feature bit is in neither dump |
+| Vulkan | a descriptor that a shader uses statically must be valid and of the shader's view type, whatever the uniform says. `nullDescriptor` (robustness2, listed on the Quest 3) reads 0 in all channels, not alpha 1 (measured on all three drivers: PROBES.md, 6) |
 | Proposal | a small set of real 1x1 images made at start, (0,0,0,1), one a view type: 2D, 2D array, cube, 3D, unsigned integer 2D, depth-compare 2D. The getters return the dummy, never 0 |
 | Closes it | validation layer on the golden scenes; it reports each one |
 
@@ -51,7 +51,7 @@ an input attachment (MAP_FRAME.md 13.4, Q2) keeps the pixel's position, so it ca
 | `XR_FB_composition_layer_image_layout`, vertical flip bit (`Windows/OpenXR/include/openxr/openxr.h:2801-2808`) | none in shaders | does the Quest's runtime offer it, and is its foveation centre then mirrored? (With an asymmetric field of view it is not the image's middle) |
 | `XrFovf` with up and down swapped | none in shaders | whether each runtime takes it [S]; the same foveation question |
 
-Winding, from both specifications' area formulas, not run: GL's `CW` (gl_vidsdl.c:1551) is `COUNTER_CLOCKWISE` with a positive viewport, `CLOCKWISE` with a negative one. First triangle on screen settles it.
+Winding, from both specifications' area formulas, not run: GL's `CW` (gl_vidsdl.c:1551) is `COUNTER_CLOCKWISE` with a positive viewport, `CLOCKWISE` with a negative one. **Settled by drawing it on three drivers: so it is** ([PROBES.md](PROBES.md), 6).
 
 ### 1.4 "Multiview by default" has no form for half of the scene
 
@@ -65,18 +65,18 @@ Winding, from both specifications' area formulas, not run: GL's `CW` (gl_vidsdl.
 
 Vulkan: `viewMask` is fixed for a pass and in each pipeline; a pass of both eyes needs **all** its pipelines in that form. Proposal: every scene shader takes its matrices as `View[ViewIndex]` from the first port on, the one-view pass uses `viewMask` 0b1,
 so there is one shader form; light clusters, motion and distances become 2-layer. Measured under GL it lost GPU time: 0.1-0.3 ms on the PC, 0.2-2.0 ms on the Quest without foveation, for 1.0-1.3 ms of CPU won there (MAP_FRAME.md sections 4, 12.4). It must
-be measured again with the density map before anything is built on it.
+be measured again with the density map before anything is built on it. **Measured in a synthetic scene: on the Quest one pass wins, x1.21 to x1.32 with the map, up to ~170,000 triangles an eye** (PROBES.md, 4.1); the hub is still to be measured.
 
 ### 1.5 Quest 2 against the 1.3 minimum
 
-**Settled by the author on 2026-12-25: the standalone Quest 2 is dropped with the Vulkan version** (DECISIONS.md, 4; DESIGN.md, piece G6). As it was found:
+**Settled on 2026-12-25: its driver has Vulkan 1.1 with the extensions we need; the Quest 2 and the Quest Pro are supported** (DECISIONS.md, 4; CAPS.md, "Adreno 650"). As it was found:
 
 The game ships a Quest 2 preset and picks it by Adreno 650 at the first start (vr_gfxpresets.cpp:62, 166, 856-857). DECISIONS.md 3 makes 1.3 the minimum and drops what has no 1.3; whether the Quest 2's driver has it is **unknown**. If not, the port drops a
 device that works today. Closes it: `adb shell cmd gpu vkjson` on a Quest 2 before the design relies on either answer. The author's decision if the answer is no.
 
 ### 1.6 Limits taken from two devices
 
-7 descriptor sets and 256-byte push constants hold on the Quest 3 and the RTX 4090. Vulkan 1.3 itself promises 4 sets and 128 bytes [S]. AMD, Intel, Mesa's drivers and lavapipe are unmeasured (CAPS.md:3-4). Proposal: at most 4 sets and 128 bytes in the design, or a start-up check with a
+7 descriptor sets and 256-byte push constants hold on the Quest 3 and the RTX 4090. Vulkan 1.3 itself promises 4 sets and 128 bytes [S]. AMD, Intel and Mesa's drivers on real hardware are unmeasured (CAPS.md:3-4), lavapipe runs the probes (PROBES.md). Proposal: at most 4 sets and 128 bytes in the design, or a start-up check with a
 clear message; one list of required features and limits, printed when a device is refused. Lavapipe in WSL can be asked now by a small own probe; AMD and Intel need a player's `vulkaninfo`.
 
 ### 2.1 The Quest's memory: nobody adds it up
@@ -105,7 +105,7 @@ goes off; depth, MSAA and OIT transient and lazily allocated; `dumpsys meminfo` 
 
 So: the layout is depth read only with a stencil attachment. The ghost's depth can't simply move before the translucent draws: water behind the hand, seen through it today, would be cut out. Proposal: with ghost hands on, the pass keeps its depth writable and
 its depth readers take a copy or a second pass; off, as by default, nothing is paid.
-Not checked: whether a density map may be combined with input attachments and subpasses on this driver, and `fragmentDensityMapNonSubsampledImages` (not in the dump). Both decide MAP_FRAME.md 13.4: the first device test of the port.
+The density map works with steps, input attachments and plain images on the Quest 3 (PROBES.md, 4.3), so MAP_FRAME.md 13.4 stands.
 
 ### 2.4 Custom maps
 
@@ -237,5 +237,5 @@ Named by the maps already, so no gap: device loss, pipeline cache shared with ch
 - The bodies of about 60 `jobs::async` tasks: that they do CPU work only is the maps' word (MAP_FRAME.md section 11, MAP_VR_PASSES.md section 7).
 - `scratch/design/*.md`; vr_glsl*.h beyond layout and quoted lines; ROUND files beyond the lines cited.
 - Which unbound units a shader really samples (1.1), and which images are read before written (3.2).
-- The Quest runtime's OpenXR extension list; `nullDescriptor`; non-subsampled density maps; density map with input attachments.
-- Quest 2, Quest 3S, Steam Frame, AMD, Intel, Mesa on real hardware, lavapipe's features.
+- The Quest runtime's OpenXR extension list. (`nullDescriptor`, density maps on plain images and with input attachments: all work, PROBES.md, 4.3 and 6.)
+- Quest 2, Quest 3S, Steam Frame, AMD, Intel, Mesa on real hardware.

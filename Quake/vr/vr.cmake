@@ -336,35 +336,53 @@ if (NOT QVR_DEDICATED)
 			set_property(SOURCE "${QVR_VK_STUB}" APPEND PROPERTY COMPILE_DEFINITIONS "QVK_HAVE_${name}")
 		endforeach()
 	endif()
-	# The shader pack, when its tool is there (piece A4). The command line agreed on:
-	#   python Misc/quakevr/vulkan/pack.py --platform pc|quest --out <folder> --stamp <file>
-	# It writes into <folder> the pack that the game loads and qvk_programs.h (on the include path), each only when its content
-	# changes, and touches <file> last. It exits with 1 and says why when a program is refused. It runs before anything that
-	# may include qvk_programs.h compiles, whenever a file of Quake/shaders, a vk/ header or a tool of its own has changed.
+	# The shader pack (Misc/quakevr/vulkan/pack.py: its head): shaders.qvkpack, qvk_programs.h and qvk_pack_data.h in the
+	# build's qvr_shaders, on the include path; a file whose content stays isn't written. It is made before anything that may
+	# include them compiles, whenever a file of Quake/shaders, a vk/ header or the tool has changed. It needs glslc.
 	set(QVR_VK_PACK "${CMAKE_CURRENT_LIST_DIR}/../../Misc/quakevr/vulkan/pack.py")
-	if (EXISTS "${QVR_VK_PACK}")
+	set(QVR_VK_SHADERS "${CMAKE_BINARY_DIR}/qvr_shaders")
+	file(MAKE_DIRECTORY "${QVR_VK_SHADERS}")
+	# A machine without a shader compiler takes a finished pack of the same platform: by itself the one that this tree's Windows
+	# build has made (WSL: build that first).
+	set(QVR_VK_PACK_FROM "" CACHE PATH "Quake VR: a folder with a finished shader pack (pack.py's --out), for a machine without glslc")
+	set(from "${QVR_VK_PACK_FROM}")
+	if (NOT from AND NOT WIN32 AND NOT ANDROID AND "$ENV{VULKAN_SDK}" STREQUAL "")
+		find_program(QVR_GLSLC glslc)
+		if (NOT QVR_GLSLC AND EXISTS "${CMAKE_CURRENT_LIST_DIR}/../../build/win-release/qvr_shaders/pack.stamp")
+			set(from "${CMAKE_CURRENT_LIST_DIR}/../../build/win-release/qvr_shaders")
+		endif()
+	endif()
+	if (from)
+		message(STATUS "Quake VR: the shader pack is a finished one, from ${from}")
+		foreach(f qvk_programs.h shaders.qvkpack)
+			configure_file("${from}/${f}" "${QVR_VK_SHADERS}/${f}" COPYONLY) # (configures again when it changes)
+		endforeach()
+		# (qvk_pack_data.h names the pack where it was made)
+		set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${from}/qvk_pack_data.h")
+		file(READ "${from}/qvk_pack_data.h" text)
+		string(REGEX REPLACE "QVK_PACK_FILE \"[^\"]*\"" "QVK_PACK_FILE \"${QVR_VK_SHADERS}/shaders.qvkpack\"" text "${text}")
+		file(CONFIGURE OUTPUT "${QVR_VK_SHADERS}/qvk_pack_data.h" CONTENT "${text}" @ONLY)
+	else()
 		find_package(Python3 REQUIRED COMPONENTS Interpreter)
-		set(QVR_VK_SHADERS "${CMAKE_BINARY_DIR}/qvr_shaders")
 		set(QVR_VK_PLATFORM pc)
 		if (ANDROID)
 			set(QVR_VK_PLATFORM quest)
 		endif()
 		file(GLOB_RECURSE QVR_VK_PACK_IN CONFIGURE_DEPENDS "${CMAKE_CURRENT_LIST_DIR}/../shaders/*"
-			"${CMAKE_CURRENT_LIST_DIR}/../../Misc/quakevr/vulkan/*.py")
-		file(MAKE_DIRECTORY "${QVR_VK_SHADERS}")
+			"${CMAKE_CURRENT_LIST_DIR}/../../Misc/quakevr/vulkan/pack*.py")
 		add_custom_command(OUTPUT "${QVR_VK_SHADERS}/pack.stamp"
 			COMMAND "${Python3_EXECUTABLE}" "${QVR_VK_PACK}" --platform ${QVR_VK_PLATFORM} --out "${QVR_VK_SHADERS}"
 				--stamp "${QVR_VK_SHADERS}/pack.stamp"
 			DEPENDS ${QVR_VK_PACK_IN} "${CMAKE_CURRENT_LIST_DIR}/../vk/qvk.h" "${CMAKE_CURRENT_LIST_DIR}/../vk/qvk_vertex.inc"
-			BYPRODUCTS "${QVR_VK_SHADERS}/qvk_programs.h"
+			BYPRODUCTS "${QVR_VK_SHADERS}/qvk_programs.h" "${QVR_VK_SHADERS}/qvk_pack_data.h" "${QVR_VK_SHADERS}/shaders.qvkpack"
 			COMMENT "Quake VR shader pack (${QVR_VK_PLATFORM})"
 			VERBATIM)
 		add_custom_target(qvr_shaderpack DEPENDS "${QVR_VK_SHADERS}/pack.stamp")
 		foreach(t ironwail qvr_client qvr_engine_client)
 			add_dependencies(${t} qvr_shaderpack)
 		endforeach()
-		target_include_directories(ironwail PRIVATE "${QVR_VK_SHADERS}")
 	endif()
+	target_include_directories(ironwail PRIVATE "${QVR_VK_SHADERS}")
 endif()
 
 # The game code reads and writes the VM's memory as both floats and ints (a field stored as bits, then compared as a

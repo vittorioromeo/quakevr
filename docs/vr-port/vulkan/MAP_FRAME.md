@@ -434,7 +434,7 @@ at a fixed scale. `xr submit` 0.47-0.52 ms of CPU a frame.
 | World geometry (vertices walked per bin and per eye): ad_magna's world 11.4 of 19.2 ms, a constant fragment shader saves 0.2 | | 3231-3248 |
 | Single-pass into the 2-layer image, unfoveated, leftovers per layer: hub +2.0, ad_magna +0.3, ad_tears +0.2 GPU; CPU -1.0 to -1.3 | | 3400-3418 |
 | A bin costs ~0.25-0.3 ms however few its fragments | | ROUND25.md:11539 |
-| LRZ kills nothing: `GL_BLEND` is always enabled, a depth write with blending on ends LRZ for the pass; the opaque pass's models end it again | not measured as a gain | ROUND25.md:11616-11658 |
+| LRZ kills nothing: `GL_BLEND` is always enabled, a depth write with blending on ends LRZ for the pass; the opaque pass's models end it again | measured under Vulkan: a pass without it x1.72; `blendEnable` with ONE and ZERO keeps it, a stencil write that later draws don't repeat ends it ([PROBES.md](PROBES.md), 4.4) | ROUND25.md:11616-11658 |
 
 ## 13. Proposal: the Vulkan scopes **[P]**
 
@@ -557,9 +557,7 @@ Submission: 13.1 + the pass in one submit after `xrWaitSwapchainImage`; the next
 - The Quest's direct path was read, not run here (it needs `VR_Android()`); its render pass count is the docs' headset trace.
 - Read in part only: vr/vr_visor.cpp, vr/vr_gatepicture.cpp, vr/vr_gatetransition.cpp, vr/vr_dlss*.cpp, vr/vr_d3dbridge.cpp, vr/vr_wounds.cpp,
   vr/vr_bttrails.cpp, vr/vr_imgui.cpp (the lines cited and their surroundings).
-- `fragmentDensityMapNonSubsampledImages` and the density map's texel size on the Quest 3: `scratch/caps/quest3_vkjson.json` does not
-  hold them. If the feature is absent, every attachment of the pass must be created subsampled, and a stored one can only be
-  sampled through a subsampled sampler **[V]**: this decides how the fallback path (13.4) reads a stored T0.
+- The density map's texel size on the Quest 3. (Plain images work with the map, measured: nothing has to be subsampled. PROBES.md, 4.3.)
 - Whether the runtime offers `XR_FB_foveation_vulkan` and a 2-layer density map: not queried.
 - `layeredShadingRateAttachments` on the PC (a rate image per eye under multiview): corrected by the critic, settled: **yes** on the RTX 4090, texel size 16x16 (min and max), the same as today's NV image.
 - No timing was taken for this map. All milliseconds are the docs', of the dates given.

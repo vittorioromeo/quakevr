@@ -1,0 +1,25 @@
+#version 460
+#extension GL_GOOGLE_include_directive : require
+#include "probe_rules_table.glsl"
+layout(local_size_x = 1) in;
+
+layout(set = 2, binding = 0, std430) writeonly buffer Out { vec4 result[]; };
+
+layout(push_constant) uniform Push
+{
+    uint at[10];
+};
+
+void main()
+{
+    result[0] = textureLod(QVR_2D(at[0]), vec2(0.5), 0.0);
+    result[1] = textureLod(QVR_ARRAY(at[1]), vec3(0.5, 0.5, 2.0), 0.0);
+    result[2] = textureLod(QVR_CUBE(at[2]), vec3(0.1, 0.1, 1.0), 0.0); // the +z face, layer 4
+    result[3] = textureLod(QVR_3D(at[3]), vec3(0.5, 0.5, 0.875), 0.0); // the last of 4 slices
+    result[4] = texelFetch(QVR_MS(at[4]), ivec2(0), 1);
+    result[5] = texelFetch(QVR_MS_ARRAY(at[5]), ivec3(0, 0, 1), 2);
+    result[6] = vec4(texelFetch(QvrTU2D[at[6]], ivec2(0), 0));
+    result[7] = vec4(texelFetch(QvrTI2D[at[7]], ivec2(0), 0));
+    result[8] = textureLod(QVR_2D(at[8]), vec2(0.5), 0.0);             // a depth aspect
+    result[9] = vec4(texelFetch(QvrTU2D[at[9]], ivec2(0), 0));         // a stencil aspect
+}

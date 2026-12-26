@@ -1,0 +1,13 @@
+#version 460
+// Next to no work: what counts is that it stands between two halves of a pass.
+layout(local_size_x = 64) in;
+
+layout(set = 0, binding = 0, std430) buffer Numbers
+{
+    uint numbers[];
+};
+
+void main()
+{
+    numbers[gl_GlobalInvocationID.x] += 1;
+}

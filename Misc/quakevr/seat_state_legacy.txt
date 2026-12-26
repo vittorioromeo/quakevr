@@ -2314,6 +2314,7 @@ Quake/vr/vr_gfx_gl.cpp|underWarned 1
 Quake/vr/vr_gfxpresets.cpp|menuStateText 1
 Quake/vr/vr_gfxpresets.cpp|standaloneKind 1
 Quake/vr/vr_gfxpresets.cpp|standaloneStateText 1
+Quake/vr/vr_gfx_selftest_gl.cpp|@r_refdef 1
 Quake/vr/vr_gizmo.cpp|@r_refdef 6
 Quake/vr/vr_glsafe.cpp|@cls 2
 Quake/vr/vr_glsafe.cpp|esDebug 1

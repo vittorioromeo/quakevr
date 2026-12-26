@@ -110,6 +110,9 @@ already runs on lavapipe there, so **XR_KHR_vulkan_enable2 can be tested without
 ```
 golden.py record --label vk --extra-args "-vulkan" --expect "VK_DEVICE:"    # --expect: a line the log must have, or the scene is a problem
 golden.py compare gl vk                    # exit 1 on a difference; <root>/diff_gl_vk/<picture>.png = gl | vk | difference x8; report.txt
+golden.py record --label vk --single                                        # both eyes in one pass, held against the same reference
+golden.py record --tree vkref --label ref_d4 --flat --files Quake/vk/ported.txt r_part.c   # the reference with only these files drawing
+golden.py sources ref_a [--flat]           # which files draw in each scene
 golden.py record --label vk_low --pre "vr_standalone_preset 0" ...           # any set under a preset, against gl_low made the same way
 ```
 
@@ -211,7 +214,7 @@ A Vulkan renderer with the same shaders and the same formats should do as well o
 | GL baseline | `KIT/build.sh vulkan --lto` once; `ab_trees.py --label vk_base --scenarios core --variants gl` ×3, then group `gpu` | **at night, alone** (exclusive claim); core ×3 about 20 min, all ×3 about 1.5 h. Not taken now: other work on the PC would spoil it |
 | A/B | `ab_trees.py --label vk_N --scenarios core,gpu --variants gl,vk --reps 3`: GL, VK, GL, VK per scenario in one tree and one exe | each milestone, at night |
 | Flat | flat groups with `-flatscreenmode`; compare `cpu_busy_ms` and `gpu_3d_ms`, not `frame_ms` | same |
-| Quest | `quest_preset_quest3_72.cfg`, `quest3_90` (M/bench), on the headset by quest_visit; VrApi's App and GPU ms | first Vulkan APK |
+| Quest | `quest_preset_quest2_72.cfg`, `quest3_72`, `quest3_90` (M/bench), on the headset by quest_visit; VrApi's App and GPU ms | first Vulkan APK |
 
 **`ab_trees.py` needs `--variants name=args`** (for example `gl=,vk=-vulkan`) and `bench.sh` a passed-on `-ExtraArgs`: about 20 lines. The JSON's `api` field must match the variant, or the run is void.
 
@@ -227,13 +230,14 @@ VK_ADD_LAYER_PATH=F:\QVR-Work\gpulight\VulkanSDK\Bin
 VK_INSTANCE_LAYERS=VK_LAYER_KHRONOS_validation
 VK_LOADER_LAYERS_DISABLE=~implicit~          # this PC has OBS, Steam, EOS, Nsight, Overwolf and RTSS layers: they change what is tested
 VK_LAYER_VALIDATE_SYNC=1                     # synchronization validation
+VK_LAYER_SYNCVAL_SHADER_ACCESSES_HEURISTIC=1 # races between shaders: without it they go unreported
 VK_LAYER_GPUAV_ENABLE=1                      # GPU-assisted: descriptor indexing, bindless bounds (slow: nightly)
 VK_LAYER_VALIDATE_BEST_PRACTICES=1           # weekly, read by eye
 VK_LAYER_REPORT_FLAGS=error,warn
 ```
 
 Pass them to a golden run: `--env VK_ADD_LAYER_PATH=... VK_INSTANCE_LAYERS=...` (run.ps1 hands the environment on). Layer 1.4.370, driver 621.47 (Vulkan 1.4.357), RTX 4090.
-GPU-AV and the warnings visibly took effect; that sync validation reports is not proven: it needs a test that omits a barrier on purpose.
+All of it was shown deliberate faults and reported them, left out barriers too; but nothing that a shader reaches through the table or by address is followed (PROBES.md, 2).
 Also there: `spirv-val`, `spirv-opt`, `glslangValidator`, `dxc`, `VkLayer_gfxreconstruct`, `_crash_diagnostic`, `_api_dump`. RenderDoc captures only, no replay (blue screens).
 
 ### 6.2 Plumbing the verdict
@@ -271,7 +275,7 @@ lavapipe is a second conformant implementation: it catches what NVIDIA forgives 
 2. `vr_eyeshot` and `screenshot` from Vulkan images, mock eyes as `VkImage`: golden.py runs.
 3. Scenes group by group (section 3 table) in the order the passes are ported.
 4. Variants in `ab_trees.py`, first A/B at night.
-5. Quest: the same set on the PC under `vr_standalone_preset 0` (level 2, the Quest 2's, goes), then the headset.
+5. Quest: the same set on the PC under `vr_standalone_preset 0` and `2` (the Quest 2's and Quest Pro's level), then the headset.
 
 ## 8. Hard problems
 
@@ -292,5 +296,5 @@ lavapipe is a second conformant implementation: it catches what NVIDIA forgives 
 
 * Not read: `vr_wounds_diag.cpp`, `vr_flathdr.cpp`, `vr_worldui.cpp`'s tests beyond their registration; `vr_eyecheck.cpp` after l.110; most of the 100 judging scripts (sorted by pattern only); `obs_test.py`, `mp/`.
 * Not run: anything on the Quest, on lavapipe or with the game on Vulkan (there is none yet); any timing.
-* Not proven: that `VK_LAYER_VALIDATE_SYNC` reports in this layer build; why ragdolls differ between runs; the ES profile's menu blur (6.6%): cause not traced.
+* Not proven: why ragdolls differ between runs; the ES profile's menu blur (6.6%): cause not traced.
 * `r_fastsky` is registered (gl_sky.c:61, 677) and never read: nothing to port.

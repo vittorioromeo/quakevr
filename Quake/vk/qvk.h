@@ -81,7 +81,7 @@ typedef struct {
 qvk_cmd *qvk_pass_begin (qvk_stream s, const qvk_pass *chain, int count); // count > 1: one render pass whose steps are joined in the tile
 void     qvk_pass_next (qvk_cmd *c);
 void     qvk_pass_end (qvk_cmd *c);
-void     qvk_viewports (qvk_cmd *c, const qvk_rect *r, int count);        // up to 16 (gl_ViewportIndex); till the pass ends or the next call
+void     qvk_viewports (qvk_cmd *c, const qvk_rect *r, int count);        // one; up to 16 (gl_ViewportIndex) where qvk_caps.viewport_index; till the pass ends or the next call
 void     qvk_clear_rect (qvk_cmd *c, int target /* 0-3, 4: depth and stencil */, qvk_rect r, const float value[4]); // whole channels, whole bits
 void     qvk_stencil_default (qvk_cmd *c, uint8_t stencil);               // what QVK_ST_OFF means for the draws that follow (r_passes.c: QVK_ST_MARK_REACTIVE); till the pass ends or the next call
 // ---- 6 the view: what every draw of a view may read (descriptor set 0). Call again when a block changes: only offsets are bound then
@@ -147,7 +147,7 @@ void qvk_scale (qvk_cmd *c, qvk_image to, int tolevel, int tolayer, qvk_rect tr,
                                                                                                                    // reads up to a texel past fr. No copy, scale or mips on a runtime's image
 void qvk_mips (qvk_cmd *c, qvk_image i, int layer /* -1: all */);
 // ---- 10 reading back, queries
-bool     qvk_read (qvk_image i, int level, int layer, qvk_rect r, qvk_format as, void *out); // submits, waits, may interrupt an open pass. GL's rows. Tests and tools
+bool     qvk_read (qvk_image i, int level, int layer, qvk_rect r, qvk_format as, void *out); // submits, waits, may interrupt an open pass. GL's rows, of a runtime's image too (made QVK_COPIED). Tests and tools
 bool     qvk_read_buffer (qvk_range r, void *out);                                           // the same
 uint32_t qvk_read_later (qvk_cmd *c, qvk_image i, int level, int layer, qvk_rect r, qvk_format as); // a ticket, for play
 const void *qvk_read_map (uint32_t ticket);                                                  // NULL: not yet. The rows themselves, not a copy; a job may read them until
@@ -159,10 +159,10 @@ bool      qvk_query_done (qvk_query q, uint64_t out[4]);                        
 void      qvk_label_begin (qvk_cmd *c, const char *name);
 void      qvk_label_end (qvk_cmd *c);
 // ---- 11 device, window, settings
-typedef struct { void *window /* SDL_Window *, NULL: tests */; bool vr, validate, mobile /* -vkmobile: the Quest's limits and path on a PC */; } qvk_init_desc;
+typedef struct { void *window /* SDL_Window *, NULL: tests */; bool vr, validate, mobile /* -vkmobile: this PC as the weakest Quest: a Vulkan 1.1 device, its limits, its path */; } qvk_init_desc;
 bool qvk_init (const qvk_init_desc *d);                                                      // false: said why, in a message box
 void qvk_shutdown (void);
-typedef struct { bool tiler, subsampled, dynamic_blend, foveation, multiview, hdr, second_queue; int max_samples, max_image; uint64_t memory; char name[64], driver[64]; } qvk_caps;
+typedef struct { bool tiler /* -vkmobile too */, subsampled, dynamic_blend, viewport_index /* no Quest, nor -vkmobile */, foveation, multiview, hdr, second_queue; int max_samples, max_image; uint64_t memory; char name[64], driver[64]; } qvk_caps;
 const qvk_caps *qvk_device (void);
 typedef struct { int width, height, vsync; bool hdr; } qvk_window_mode;
 void      qvk_window_set (const qvk_window_mode *m);

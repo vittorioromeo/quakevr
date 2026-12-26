@@ -2,6 +2,9 @@
 // loads them (vkGetInstanceProcAddr comes from the loader, by SDL or the OpenXR runtime). No prototype of vulkan_core.h exists
 // (VK_NO_PROTOTYPES), so a name that is missing here doesn't compile: add its line. Those of an extension that wasn't asked for
 // stay NULL.
+// The names are those of 1.3's core. The loader's rule: on a 1.1 device (every Quest) a function that is newer than 1.1 is asked
+// for by its name + KHR, else + EXT, else the plain name; on 1.3 by the plain name. -vkmobile makes a PC the 1.1 device, as the
+// weakest Quest has it, so that this path runs here too (DESIGN.md, 8, "A 1.1 device").
 // ---- before an instance
 VK_FN (vkGetInstanceProcAddr)
 VK_FN (vkEnumerateInstanceVersion)
@@ -62,7 +65,6 @@ VK_FN (vkGetImageMemoryRequirements2)
 VK_FN (vkGetDeviceMemoryCommitment)
 VK_FN (vkCreateBuffer)
 VK_FN (vkDestroyBuffer)
-VK_FN (vkGetBufferDeviceAddress)
 VK_FN (vkCreateImage)
 VK_FN (vkDestroyImage)
 VK_FN (vkGetImageSubresourceLayout)
