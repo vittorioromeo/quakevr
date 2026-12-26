@@ -39,7 +39,8 @@ INCLUDE = re.compile(r'^[ \t]*#[ \t]*include[ \t]*[<"]([^>"\n]+)[>"]', re.M)
 
 
 def rel(path):
-    return os.path.relpath(path, TREE).replace("\\", "/")
+    # (both resolved: a worktree that is a link to another drive has its database's paths by the link's name)
+    return os.path.relpath(os.path.realpath(path), os.path.realpath(TREE)).replace("\\", "/")
 
 
 def read(path):
