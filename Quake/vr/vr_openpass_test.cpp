@@ -1,10 +1,13 @@
 // vr_openpass_test.cpp -- the command vr_openpass_test: R_BeginPass, R_EndPass and R_OpenPass (r_openpass.c) as r_passes.h says
 // it: helpers draw into the pass begun last, passes nest when their streams differ, a stream has one open pass at most.
+// vr_openpass_test error: a Host_Error inside two open passes; vr_openpass_test after it passes only if both are gone.
 // It needs a core that answers qvk_image_create and qvk_pass_begin: the stub (vk_stub.c), or a device once there is one.
 
 #include "r_passes.h"
 #include "vr_testkit.hpp"
 #include "cmd.h"
+#include "common.h"
+#include "host.h"
 
 namespace qvr::openpass
 {
@@ -15,6 +18,7 @@ constexpr const char* testName = "vr_openpass_test";
 
 void test()
 {
+    const bool     raises = Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "error");
     testkit::Tally t;
     const auto     check = [&t](bool ok, const char* what) { t.check(ok, testName, what); };
 
@@ -40,6 +44,13 @@ void test()
                    window   = pass("test window");
     const qvk_pass chain[2] = {pass("test step 1"), pass("test step 2")};
     r_view_t       left{}, right{};
+
+    if (raises)
+    {
+        R_BeginPass(QVK_VIEWS, chain, 2, &left);
+        R_BeginPass(QVK_BEFORE, &shadows, 1, nullptr);
+        Host_Error("%s: raised inside two open passes", testName);
+    }
 
     // one pass, and what the helpers ask for
     qvk_cmd* const a = R_BeginPass(QVK_VIEWS, &scene, 1, &left);
@@ -80,6 +91,19 @@ void test()
     check(R_OpenPass(nullptr) == e, "the outer one ended first: the inner one is still open");
     R_EndPass(e);
     check(R_OpenPass(&view) == nullptr && view == nullptr, "none is open at the end");
+
+    // what a Host_Error leaves behind it: passes open at any step, nobody to end them
+    R_BeginPass(QVK_VIEWS, chain, 2, &left);
+    R_BeginPass(QVK_BEFORE, &shadows, 1, nullptr);
+    R_AbortPasses();
+    check(R_OpenPass(&view) == nullptr && view == nullptr, "R_AbortPasses leaves none open");
+    qvk_cmd* const f = R_BeginPass(QVK_VIEWS, &scene, 1, &left);
+    qvk_cmd* const g = R_BeginPass(QVK_BEFORE, &shadows, 1, nullptr);
+    check(f && g && R_OpenPass(nullptr) == g, "after it the same streams take passes again");
+    R_EndPass(g);
+    R_EndPass(f);
+    R_AbortPasses();
+    check(R_OpenPass(nullptr) == nullptr, "R_AbortPasses with none open does nothing");
 
     qvk_image_destroy(&image);
     t.verdict(testName);
