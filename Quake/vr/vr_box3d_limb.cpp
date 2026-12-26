@@ -788,14 +788,21 @@ void syncLimbs(float dt, double now)
         carryParts(l, ent, base, loose);
         if (widestGap(l) > jointGapMost * za::max(l.scale, 1.f))
         {
+            // writeLimbs sampled the displaced bodies too. Keep their turns,
+            // reconstruct the pivots and discard the separating velocity.
+            settleOnJoints(l);
+            l.updates.edited();
             const LimbPose root = bodyPose(base);
             for (int b = 0; b < l.rig->numBones; b++)
             {
                 if (b != l.root)
                 {
                     const LimbPose at = inPose(root, l.local[static_cast<za::SizeT>(b)]);
-                    b3Body_SetTransform(l.body[static_cast<za::SizeT>(b)], world->toM(at.pos), toB3(at.rot));
-                    b3Body_SetAwake(l.body[static_cast<za::SizeT>(b)], true);
+                    const b3BodyId body = partBody(l, b);
+                    b3Body_SetTransform(body, world->toM(at.pos), toB3(at.rot));
+                    b3Body_SetLinearVelocity(body, b3Body_GetLinearVelocity(base));
+                    b3Body_SetAngularVelocity(body, b3Body_GetAngularVelocity(base));
+                    b3Body_SetAwake(body, true);
                 }
             }
         }
