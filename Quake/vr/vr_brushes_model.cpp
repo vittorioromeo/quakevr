@@ -128,7 +128,10 @@ Winding faceWinding(const Brush& b, za::SizeT i)
     return u;
 }
 
-bool polygons(const Brush& b, za::Vector<Winding>& out)
+using BrushPolygons = za::SmallVector<Winding, 8>;
+using BevelPlanes   = za::SmallVector<glm::dvec4, 16>;
+
+static bool polygons(const Brush& b, BrushPolygons& out)
 {
     out.clear();
     out.reserve(b.faces.size());
@@ -185,7 +188,7 @@ bool polygons(const Brush& b, za::Vector<Winding>& out)
 
 // A chain of clipnodes, one a plane (outward normal, distance, model space): in front of any, empty; behind them all,
 // solid. Its planes appended to `planes`.
-void chain(const za::Vector<glm::dvec4>& faces, za::Vector<mplane_t>& planes, za::Vector<mclipnode_t>& out)
+void chain(const za::Vector<glm::dvec4>& faces, za::Vector<mplane_t>& planes, ClipNodes& out)
 {
     out.clear();
     out.reserve(faces.size());
@@ -228,11 +231,7 @@ void chain(const za::Vector<glm::dvec4>& faces, za::Vector<mplane_t>& planes, za
 // one, then at each edge that isn't along an axis the planes through it along each axis that have the whole brush
 // behind them. Pushed out by a box's support (hulls 1 and 2), the set is the brush grown by the box: without them a
 // sloped or turned face's pushed plane would reach past its corners (the player stopped in the air off a wedge's edge).
-void bevels(const za::Vector<Winding>& polys,
-            const glm::dvec3&          origin,
-            const glm::dvec3&          lo,
-            const glm::dvec3&          hi,
-            za::Vector<glm::dvec4>&    planes)
+static void bevels(const BrushPolygons& polys, const glm::dvec3& origin, const glm::dvec3& lo, const glm::dvec3& hi, BevelPlanes& planes)
 {
     const auto have = [&](const glm::dvec3& n)
     {
@@ -331,13 +330,13 @@ struct FaceDraw
 // build's state from phase to phase (each phase a function below, in the order build calls them).
 struct BrushBuild
 {
-    const Brush*           b{nullptr};
-    za::Vector<Winding>    polys;
-    glm::dvec3             lo{1e30}, hi{-1e30};
-    glm::dvec3             origin{0.0};
+    const Brush*                  b{nullptr};
+    BrushPolygons                 polys;
+    glm::dvec3                    lo{1e30}, hi{-1e30};
+    glm::dvec3                    origin{0.0};
     za::SmallVector<int, 16>      faceOf; // hull 0 plane to brush face
     za::SmallVector<FaceDraw, 16> draws;
-    const TextureTable*    table{nullptr}; // carvefast2: off the main thread: the textures from it only
+    const TextureTable*           table{nullptr}; // carvefast2: off the main thread: the textures from it only
 };
 
 // The faces with area, model space: hull 0's planes. Hulls 1 and 2: the planes pushed out by the box (its support
@@ -345,10 +344,10 @@ struct BrushBuild
 // (clipBox).
 void buildHulls(BrushBuild& bb, Built& out)
 {
-    const Brush*               b     = bb.b;
-    const za::Vector<Winding>& polys = bb.polys;
-    const glm::dvec3 &         lo = bb.lo, &hi = bb.hi, &origin = bb.origin;
-    auto&                      faces = out.hullPlanes[0];
+    const Brush*         b     = bb.b;
+    const BrushPolygons& polys = bb.polys;
+    const glm::dvec3 &   lo = bb.lo, &hi = bb.hi, &origin = bb.origin;
+    auto&                faces = out.hullPlanes[0];
     faces.reserve(polys.size());
     auto& faceOf = bb.faceOf;
     for (za::SizeT i = 0; i < b->faces.size(); i++)
@@ -361,7 +360,8 @@ void buildHulls(BrushBuild& bb, Built& out)
         faces.pushBack(glm::dvec4{f.normal, f.dist - glm::dot(f.normal, origin)});
         faceOf.pushBack(static_cast<int>(i));
     }
-    za::Vector<glm::dvec4> grown = faces;
+    BevelPlanes grown;
+    grown.assignRange(faces.begin(), faces.end());
     bevels(polys, origin, lo, hi, grown);
     out.clipPlanes.reserve(grown.size());
     out.planes.reserve(faces.size() + 2 * grown.size());
@@ -370,7 +370,7 @@ void buildHulls(BrushBuild& bb, Built& out)
         out.clipPlanes.pushBack(glm::vec4{p});
     }
     auto&           pushed = out.hullPlanes;
-    const qmodel_t* world = mapresources::brushWorld();
+    const qmodel_t* world  = mapresources::brushWorld();
     for (int h = 1; h <= 2; h++)
     {
         glm::dvec3 cmins{h == 1 ? -16.0 : -32.0, h == 1 ? -16.0 : -32.0, -24.0};
@@ -400,11 +400,11 @@ void buildHulls(BrushBuild& bb, Built& out)
 // Vertices (shared), edges (shared, Quake's signed surfedges), one texinfo and surface a face.
 void buildEdges(BrushBuild& bb, Built& out)
 {
-    const za::Vector<Winding>& polys    = bb.polys;
-    const glm::dvec3&          origin   = bb.origin;
-    const auto&                faceOf   = bb.faceOf;
-    auto&                      draws    = bb.draws;
-    const int                  numFaces = static_cast<int>(faceOf.size());
+    const BrushPolygons& polys    = bb.polys;
+    const glm::dvec3&    origin   = bb.origin;
+    const auto&          faceOf   = bb.faceOf;
+    auto&                draws    = bb.draws;
+    const int            numFaces = static_cast<int>(faceOf.size());
     // A closed convex brush shares each edge twice. Reserve from the finished windings, with normal
     // growth still available for degenerate or non-welded corners.
     za::SizeT corners = 0;
@@ -469,6 +469,7 @@ bool buildTextures(const BrushBuild& bb, Built& out)
     const glm::dvec3&      origin   = bb.origin;
     const auto&            faceOf   = bb.faceOf;
     const int              numFaces = static_cast<int>(faceOf.size());
+    out.texinfo.reserve(faceOf.size());
     for (int k = 0; k < numFaces; k++)
     {
         const Face& f = b->faces[static_cast<za::SizeT>(faceOf[k])];
@@ -714,9 +715,9 @@ bool buildWith(const Brush* b, Built& out, bool worldSpace, const TextureTable* 
         l.nummarksurfaces  = 0;
     }
     BrushBuild bb;
-    bb.b                       = b;
-    bb.table                   = table;
-    za::Vector<Winding>& polys = bb.polys;
+    bb.b                 = b;
+    bb.table             = table;
+    BrushPolygons& polys = bb.polys;
     if (!b || !polygons(*b, polys))
     {
         return !table; // (the pool's: an empty model is the main thread's to make)
@@ -753,19 +754,16 @@ namespace
 // Most partitions are small. Larger groups spill without a limit on the number of pieces.
 using SplitItems = za::SmallVector<int, 32>;
 
-// merge's: the parts' chains of the point hull in turn (a part's outside leads into the next part's chain, the last's out),
-// their planes renumbered by `planeBase`; the first node (CONTENTS_EMPTY: none).
-int chains(const za::Vector<const Built*>& parts,
-           const za::Vector<int>&          planeBase,
-           const SplitItems& items,
-           za::Vector<mclipnode_t>&        out)
+// merge's: the parts' chains of the point hull in turn (a part's outside leads into the next part's chain, the last's
+// out), their planes renumbered by `planeBase`; the first node (CONTENTS_EMPTY: none).
+int chains(const za::Vector<const Built*>& parts, const za::Vector<int>& planeBase, const SplitItems& items, ClipNodes& out)
 {
     const int first = static_cast<int>(out.size());
     for (za::SizeT i = 0; i < items.size(); i++)
     {
         const auto& nodes = parts[static_cast<za::SizeT>(items[i])]->clipnodes[0];
-        const int base = static_cast<int>(out.size());
-        const int next = i + 1 < items.size() ? base + static_cast<int>(nodes.size()) : CONTENTS_EMPTY;
+        const int   base  = static_cast<int>(out.size());
+        const int   next  = i + 1 < items.size() ? base + static_cast<int>(nodes.size()) : CONTENTS_EMPTY;
         for (const mclipnode_t& c : nodes)
         {
             mclipnode_t n = c;
@@ -781,11 +779,11 @@ int chains(const za::Vector<const Built*>& parts,
     return items.empty() ? CONTENTS_EMPTY : first;
 }
 
-// merge's tree of the point hull: an axial plane at the median of the items' centres along their widest spread, the items
-// meeting each side (bounds lo..hi, grown by the hull's box) below it, down to a few a leaf (their chains).
+// merge's tree of the point hull: an axial plane at the median of the items' centres along their widest spread, the
+// items meeting each side (bounds lo..hi, grown by the hull's box) below it, down to a few a leaf (their chains).
 int splits(const za::Vector<const Built*>& parts,
            const za::Vector<int>&          planeBase,
-           const SplitItems& items,
+           const SplitItems&               items,
            const za::Vector<glm::vec3>&    lo,
            const za::Vector<glm::vec3>&    hi,
            Built&                          out,
@@ -816,8 +814,8 @@ int splits(const za::Vector<const Built*>& parts,
         centres.pushBack((lo[static_cast<za::SizeT>(i)][axis] + hi[static_cast<za::SizeT>(i)][axis]) * 0.5f);
     }
     za::quickSort(centres.begin(), centres.end());
-    const float     split = za::floor(centres[centres.size() / 2]);
-    SplitItems front, back;
+    const float split = za::floor(centres[centres.size() / 2]);
+    SplitItems  front, back;
     for (const int i : items)
     {
         if (hi[static_cast<za::SizeT>(i)][axis] >= split)
@@ -888,7 +886,7 @@ void mergeBody(const za::Vector<const Built*>& parts, Built& out, MergeLinks& li
     out.planes.reserve(planes + parts.size());
     out.clipnodes[0].reserve(nodes + parts.size());
 
-    za::SizeT        surfaces = 0;
+    za::SizeT surfaces = 0;
     for (const Built* p : parts)
     {
         const int pb = static_cast<int>(out.planes.size()), vb = static_cast<int>(out.vertexes.size()),
@@ -947,7 +945,7 @@ void mergeBody(const za::Vector<const Built*>& parts, Built& out, MergeLinks& li
     // Hull 0 only. A group's larger hulls use the pieces' planes directly. Merging their
     // overlapping expanded boxes would replicate hundreds of thousands of clipnodes.
     za::Vector<glm::vec3> lo, hi;
-    SplitItems solid;
+    SplitItems            solid;
     lo.reserve(parts.size());
     hi.reserve(parts.size());
     solid.reserve(parts.size());
@@ -1072,13 +1070,13 @@ void apply(qmodel_t* mod, Built* b, int sortId, brush_kind_t kind, int brushId)
     mod->marksurfaces      = nullptr;
     for (int h = 0; h < MAX_MAP_HULLS; h++)
     {
-        hull_t&                        hull  = mod->hulls[h];
-        const int                      src   = h < 3 ? h : 0;
-        const za::Vector<mclipnode_t>& nodes = d.clipnodes[src];
-        hull.clipnodes     = nodes.empty() ? &fallback.emptyClipnode : const_cast<mclipnode_t*>(nodes.data());
-        hull.planes        = mod->planes;
-        hull.firstclipnode = nodes.empty() ? CONTENTS_EMPTY : 0;
-        hull.lastclipnode  = nodes.empty() ? 0 : static_cast<int>(nodes.size()) - 1;
+        hull_t&          hull  = mod->hulls[h];
+        const int        src   = h < 3 ? h : 0;
+        const ClipNodes& nodes = d.clipnodes[src];
+        hull.clipnodes         = nodes.empty() ? &fallback.emptyClipnode : const_cast<mclipnode_t*>(nodes.data());
+        hull.planes            = mod->planes;
+        hull.firstclipnode     = nodes.empty() ? CONTENTS_EMPTY : 0;
+        hull.lastclipnode      = nodes.empty() ? 0 : static_cast<int>(nodes.size()) - 1;
         for (int i = 0; i < 3; i++)
         {
             hull.clip_mins[i] = world && h > 0 && h < 3 ? world->hulls[h].clip_mins[i] : 0.f;
