@@ -189,18 +189,22 @@ void upload()
 
 constexpr qvk_state pictureState{.program = QVK_PICTURE, .vertex = QVK_V_NONE, .cull = QVK_CULL_NONE};
 
-// A whole picture at x, y, w x h of a target of `size`, its brightness scaled.
-void drawPicture(qvk_cmd* c, qvk_tex picture, const qvk_rect& at, const qvk_image_desc& size, float light)
+// A whole picture at x, y, w x h of a target of `size`, its brightness scaled. Drawn sharp at half its size, a pixel's middle lies
+// just between two texels: moved a sixteenth of one, so that it is always the upper right one, as OpenGL's blit took it.
+void drawPicture(qvk_cmd* c, qvk_image picture, qvk_sampler filter, const qvk_rect& at, const qvk_image_desc& size, float light)
 {
     const float             w = static_cast<float>(size.width), h = static_cast<float>(size.height);
+    const qvk_image_desc*   from = qvk_image_info(picture);
+    const float             u    = filter == QVK_NEAREST ? 0.0625f / static_cast<float>(from->width) : 0.f;
+    const float             v    = filter == QVK_NEAREST ? 0.0625f / static_cast<float>(from->height) : 0.f;
     const qvk_block_picture block{
         .Place    = {static_cast<float>(at.x) / w,
                      static_cast<float>(at.y) / h,
                      static_cast<float>(at.x + at.w) / w,
                      static_cast<float>(at.y + at.h) / h},
-        .Part     = {0.f, 0.f, 1.f, 1.f},
+        .Part     = {u, v, 1.f + u, 1.f + v},
         .Tint     = {light, light, light, 1.f},
-        .Picture_ = picture,
+        .Picture_ = qvk_sample(picture, filter),
     };
     const qvk_draw_desc draw{.state = &pictureState, .block = &block, .blocksize = sizeof(block), .count = 6};
     qvk_draw(c, &draw);
@@ -231,7 +235,7 @@ void toHeadset()
     {
         const qvk_image_desc size = *qvk_image_info(image);
         qvk_cmd* const       c    = beginPanelPass(QVK_EYES, "loading panel (headset)", image, true);
-        drawPicture(c, qvk_sample(load.panel, QVK_LINEAR), qvk_rect{0, 0, size.width, size.height}, size, 1.f);
+        drawPicture(c, load.panel, QVK_LINEAR, qvk_rect{0, 0, size.width, size.height}, size, 1.f);
         qvk_pass_end(c);
         be->releasePanelImage();
         load.panelFrames++;
@@ -326,9 +330,9 @@ void toWindow()
         {
             const qvk_image_desc* from = qvk_image_info(load.backdrop);
             const bool            same = from->width == w && from->height == h;
-            drawPicture(c, qvk_sample(load.backdrop, same ? QVK_NEAREST : QVK_LINEAR), qvk_rect{0, 0, w, h}, size, load.backdropLight);
+            drawPicture(c, load.backdrop, same ? QVK_NEAREST : QVK_LINEAR, qvk_rect{0, 0, w, h}, size, load.backdropLight);
         }
-        drawPicture(c, qvk_sample(load.panel, low ? QVK_LINEAR : QVK_NEAREST), qvk_rect{(w - dw) / 2, dy, dw, dh}, size, 1.f);
+        drawPicture(c, load.panel, low ? QVK_LINEAR : QVK_NEAREST, qvk_rect{(w - dw) / 2, dy, dw, dh}, size, 1.f);
         qvk_pass_end(c);
         if (load.windowShot[0]) // (a test aid: what the window shows, before it is shown)
         {
@@ -400,9 +404,11 @@ void savePanel(const char* file, double share, const char* heading)
 } // namespace
 
 // The start's pipelines asked for, those of the play once they are done (it goes on with these being made).
+// -vkwarm <group>: another group waited for (play: a first start on a slow headset, for this panel's tests).
 extern "C" void VR_PipelinesStart(void)
 {
-    qvk_pipelines_warm(qvk_pipelines_txt, "start");
+    const int warm = COM_CheckParm("-vkwarm");
+    qvk_pipelines_warm(qvk_pipelines_txt, warm && warm + 1 < com_argc ? com_argv[warm + 1] : "start");
     load.pipelines = qvk_pipelines_left();
     load.starting  = true;
 }

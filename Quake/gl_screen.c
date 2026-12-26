@@ -66,6 +66,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "vr/vr_api_runtime.h"
 #include "vr/vr_api_proto.h"
 #include "vr/vr_api_client.h"
+#include "r_passes.h"
 #include "vid_rect.h"
 #include "cvar_type.h"
 #include "vr/vr_api_render.h"
@@ -2334,6 +2335,10 @@ void SCR_UpdateScreen (void)
 
 	if (!scr_initialized || !con_initialized)
 		return;				// not initialized yet
+	// QVR BEGIN: a print's redraw (Con_PresentLine) out of a frame that is being drawn: no frame ends inside a pass
+	if (R_OpenPass (NULL))
+		return;
+	// QVR END
 	if (VR_GateTransitionFrame ()) // QVR: the load behind the hub's portal: the window and the headset keep what covers it (vr/vr_gatetransition.cpp)
 		return;
 

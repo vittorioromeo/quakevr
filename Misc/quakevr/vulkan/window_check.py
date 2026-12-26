@@ -81,7 +81,7 @@ def selftest(a, form):
         for seed in a.seeds.split(","):
             what = "selftest %s%s seed %s" % (form, seen, seed)
             t0 = time.time()
-            code, text = own_desktop.run([exe, "-basedir", base, "-nosound", "-vkselftest", "window", "-vkseed", seed, *words.split(), *seen.split()], env, 120, base)
+            code, text = own_desktop.run([exe, "-basedir", base, "-nosound", "-vkselftest", "window", "-vkseed", seed, *words.split(), *seen.split()], env, 400, base)  # (115 swapchains; the driver takes up to half a second for one on a busy PC)
             for line in re.findall(r"^(?:window: .*|VKSELFTEST.*|.*FAIL.*|.*VUID.*)$", text, re.M)[:12]:
                 print("    " + line)
             print("    %.1f s, its last line: %s" % (time.time() - t0, text.strip().split("\n")[-1][:160]))
