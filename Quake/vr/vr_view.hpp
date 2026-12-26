@@ -50,6 +50,9 @@ void parseHandImpact();
 // seatlocal: the current seat's hand `hand` is wobbling from a knock now (vr_seat_local_test).
 [[nodiscard]] bool handKnocked(int hand);
 
+// r_refdef's place, angles and field of view made the current eye's (as V_SetupView leaves them); false: no tracked state.
+[[nodiscard]] bool eyeRefdef();
+
 struct ViewEntity
 {
     entity_t ent{};

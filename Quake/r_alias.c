@@ -1345,12 +1345,13 @@ cull:
 	if (mode == ALIAS_STANDARD || mode == ALIAS_DEPTH) // QVR: the posed by their bones' box (R_AliasPosedBox)
 	{
 		int culled = 0; // QVR: only an empty face mask rejects the whole caster
+		const qboolean looked = mode == ALIAS_STANDARD && VR_AliasLooked (); // QVR: (those that aren't posed are in sight: R_AliasPassedOver)
 		qboolean boxed = false; // (pmins, pmaxs hold it)
 		vec3_t pmins, pmaxs;
 		if (portal_split)
 			;
 		else if (!posed)
-			R_ALIAS_SUB ("cull test", culled = !aliasfaces && !VR_FlatModelFovUncull (e) && R_CullModelForEntity (e)); // (layered: the caller culled it by face)
+			R_ALIAS_SUB ("cull test", culled = !aliasfaces && !looked && !VR_FlatModelFovUncull (e) && R_CullModelForEntity (e)); // (layered: the caller culled it by face)
 		else if (VR_AliasCullPosedOn (e, mode == ALIAS_DEPTH) && R_AliasPosedBoxTimed (e, paliashdr, cached && cachehit ? cached->model_matrix : model_matrix, pmins, pmaxs, cached, cachehit, eye, eyekeep ? 1 : eyeuse ? 2 : 0))
 		{
 			if (aliasfaces)
@@ -1361,7 +1362,7 @@ cull:
 				culled = !VR_FlatModelFovUncull (e) && R_CullBox (pmins, pmaxs);
 			boxed = true;
 		}
-		if (!culled && mode == ALIAS_STANDARD && !portal_split && !VR_IsViewEntity (e) && !VR_FlatModelFovUncull (e))
+		if (!culled && mode == ALIAS_STANDARD && !portal_split && !(looked && !posed) && !VR_IsViewEntity (e) && !VR_FlatModelFovUncull (e))
 		{
 			if (!boxed && !posed)
 				R_GetEntityBounds (e, pmins, pmaxs);

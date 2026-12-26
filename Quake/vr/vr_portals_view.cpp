@@ -1785,6 +1785,11 @@ constexpr float kOwnRootSlack = 8.f;
 } // namespace
 } // namespace qvr::portals
 
+extern "C" int VR_PortalAliasMay(void)
+{
+    return qvr::portals::viewWalk() && !qvr::portals::viewGates().sides.empty();
+}
+
 extern "C" int VR_PortalAlias(const entity_t* e,
                               const float     boundsMatrix[16],
                               const float     matrix[16],

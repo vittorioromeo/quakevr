@@ -24,6 +24,31 @@ bool R_Alias_Gather (r_view_t *v)
 
 /*
 =================
+R_AliasPassedOver -- QVR
+
+Whether e isn't in sight, tested before anything is worked out for it (VR_AliasShown). Its animation only goes on then, as
+R_AliasTransform would have it: one that stood still meanwhile would blend from an old pose as it comes into sight. The
+posed ones' boxes come with their bones: they are tested where they are drawn.
+=================
+*/
+qboolean R_AliasPassedOver (const r_view_t *v, entity_t *e)
+{
+	aliashdr_t	*hdr = (aliashdr_t *) Mod_Extradata (e->model);
+	lerpdata_t	lerpdata;
+	vec3_t		mins, maxs;
+
+	if (hdr->poseverttype == PV_IQM || VR_IsViewEntity (e) || VR_FlatModelFovEntity (e))
+		return false;
+	R_GetEntityBounds (e, mins, maxs);
+	if (!R_CullBox (mins, maxs) && !VR_Occluded (v, e, mins, maxs, hdr->numtris))
+		return false;
+	R_SetupAliasFrameCore (e, hdr, &lerpdata);
+	R_SetupEntityTransform (e, &lerpdata);
+	return true;
+}
+
+/*
+=================
 R_Alias_Draw -- QVR
 
 The pass walker times all three draw hooks (r_passes.c, hookscopes). A second scope here charges their CPU time twice.
@@ -37,7 +62,7 @@ void R_Alias_Draw (qvk_cmd *c, const r_view_t *v)
 	int i, count, numfirst = 0, numrest = 0, covers = 0;
 	entity_t **ents = R_GetVisEntities (mod_alias, false, &count);
 
-	(void) v;
+	ents = VR_AliasShown (ents, &count, v);
 	r_alias_opaque_pass = true; // (the batches numbered: vr_debug_alias_first; questperf2)
 	VR_DebugAliasBatchesBegin ();
 	for (i = 0; i < count; i++)
@@ -68,6 +93,7 @@ void R_Alias_Draw (qvk_cmd *c, const r_view_t *v)
 	R_AliasSortDone (ents);
 	qvk_label_end (c);
 	r_alias_opaque_pass = false;
+	VR_AliasShownEnd ();
 }
 
 void R_AliasTranslucent_Draw (qvk_cmd *c, const r_view_t *v)
@@ -77,10 +103,12 @@ void R_AliasTranslucent_Draw (qvk_cmd *c, const r_view_t *v)
 
 	if (!count)
 		return;
+	ents = VR_AliasShown (ents, &count, v);
 	qvk_label_begin (c, "translucent models");
 	aliasoitpass = v->oit;
 	R_DrawAliasModels (ents, count);
 	aliasoitpass = false;
+	VR_AliasShownEnd ();
 	qvk_label_end (c);
 }
 

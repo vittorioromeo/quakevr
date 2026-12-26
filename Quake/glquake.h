@@ -442,6 +442,7 @@ void R_WorldFragments_f (void); // QVR: vr_world_fragments (r_world.c)
 void R_WorldCulled_f (void); // QVR: vr_world_culled (r_world.c)
 struct r_view_s;
 void R_ViewFromRefdef (struct r_view_s *v); // QVR: gl_rmain.c: the view of r_refdef, without its targets (vr/vr_stereo.cpp's)
+qboolean R_HideBegin (const struct r_view_s *views, int count, qboolean early); // QVR: gl_rmain.c: what the world hides from a round's views; early: from the next round's
 void R_RenderRound (struct r_view_s *views, int count); // QVR: gl_rmain.c: views drawn as one round (R_DrawRound and what is round it)
 void R_StereoViewMatrices (float proj[16], float view[16], float viewproj[16]); // QVR: the current eye's, from r_refdef
 // QVR END

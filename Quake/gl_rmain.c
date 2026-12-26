@@ -1790,6 +1790,11 @@ What is round a round of views (r_passes.c): the views of one camera, or of both
 (R_ViewFromRefdef) and given their targets. Split out of R_RenderView, whose view is the round's only one.
 ================
 */
+qboolean R_HideBegin (const r_view_t *views, int count, qboolean early) // QVR: what the world hides from a round's views (vr/vr_occlusion.cpp)
+{
+	return VR_OcclusionBegin (cl.worldmodel, views, count, early);
+}
+
 void R_RenderRound (r_view_t *views, int count)
 {
 	double	time1, time2;
@@ -1813,7 +1818,7 @@ void R_RenderRound (r_view_t *views, int count)
 	r_view_visedicts.count = cl_numvisedicts;
 	memcpy (r_view_visedicts.list, cl_visedicts, r_view_visedicts.count * sizeof(r_view_visedicts.list[0]));
 	r_view_visedicts.kept = true;
-	hides = VR_OcclusionBegin (cl.worldmodel, views, count); // QVR: what the world hides, worked out beside the round (vr/vr_occlusion.cpp)
+	hides = R_HideBegin (views, count, false); // QVR: worked out beside the round
 
 	VR_ProfileBegin ("sound mix"); // QVR: profile
 	S_MixKick (true); // don't let sound get messed up if going slow -- QVR: on the thread pool, joined by S_Update (snd_mixasync)

@@ -81,6 +81,7 @@
 #include "tunables/vr_tunables_misc_g.hpp"
 #include "tunables/vr_tunables_misc_m.hpp"
 #include "vr_upscale.hpp"
+#include "vr_view.hpp"
 #include "vr_water.hpp"
 #include "vr_window.hpp"
 
@@ -1344,6 +1345,42 @@ void showRates(r_view_t v, const EyeFrame& f, qvk_stream stream, qvk_image image
     R_EndPass(c);
 }
 
+// What the world hides from the eyes (vr_occlusion.cpp) takes a job each about a millisecond on a headset: begun here,
+// it is done when the first model is asked about. The hands and the body are posed meanwhile (V_SetupView).
+void hideEarly(const EyeFrame& f)
+{
+    if (temporal::wanted()) // (each frame's matrices are jittered: they wouldn't be the round's)
+    {
+        return;
+    }
+    const refdef_t was = r_refdef;
+    r_view_t       views[2]{};
+    bool           valid = true;
+    for (int eye = 0; eye < 2 && valid; eye++)
+    {
+        r_view_t& v = views[eye];
+        currentEye  = eye;
+        firstEye    = false;
+        valid       = view::eyeRefdef();
+        float proj[16], look[16];
+        R_StereoViewMatrices(proj, look, v.viewproj[0]);
+        for (int i = 0; i < 3; i++)
+        {
+            v.origin[0][i] = r_refdef.vieworg[i];
+        }
+        v.kind   = R_VIEW_EYE;
+        v.eye    = eye;
+        v.eyes   = 1;
+        v.width  = f.drawnWidth;
+        v.height = f.drawnHeight;
+    }
+    r_refdef = was;
+    if (valid)
+    {
+        R_HideBegin(views, 2, true);
+    }
+}
+
 // Both eyes, drawn and given to the runtime. The mirror keeps only images that we own.
 [[nodiscard]] bool renderEyes(Backend& be, const EyeFrame& f, Shown shown[2])
 {
@@ -1400,6 +1437,7 @@ void showRates(r_view_t v, const EyeFrame& f, qvk_stream stream, qvk_image image
     directForm             = form;
     tonemap::curveInFinish = own;
     renderingEye           = true;
+    hideEarly(f);
 
     r_view_t views[2]{};
     for (int eye = 0; eye < 2; eye++)

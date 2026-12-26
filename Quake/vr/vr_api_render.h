@@ -399,6 +399,12 @@ extern "C"
     void VR_AliasPrepBegin(entity_t** ents, int count);
     void VR_AliasPrepSelect(int index);
     void VR_AliasPrepEnd(void);
+    // A list's models that are in sight, before anything is worked out for them (r_alias.c R_AliasPassedOver tests
+    // each); whether the list being drawn is such a one, till its end
+    entity_t** VR_AliasShown(entity_t** ents, int* count, const struct r_view_s* view);
+    int        VR_AliasLooked(void);
+    void       VR_AliasShownEnd(void);
+    qboolean   R_AliasPassedOver(const struct r_view_s* view, entity_t* e);
     // aliaspool2: the model being set up now's transform run ahead (r_alias.c R_AliasTransform): 0 none, 1 taken (its
     // state after, its lerp before the pose hooks, its matrix), 2 the same but to compare (vr_alias_jobs 2:
     // VR_AliasTransformChecked) with the one worked out on the main thread
@@ -859,8 +865,10 @@ extern "C"
     // A mesh's triangles put in an order that transforms fewer vertices (vr_meshorder.cpp); the same triangles.
     void VR_MeshOrder(unsigned short* indices, int count, int vertices);
     // What the world hides from a round's views (vr_occlusion.cpp): begun with their matrices (true: ended after them),
-    // and whether a model's box is hidden from all of a view's eyes (`key`: the model's own address, `triangles` its cost).
-    qboolean VR_OcclusionBegin(const struct qmodel_s* world, const struct r_view_s* views, int count);
+    // and whether a model's box is hidden from all of a view's eyes (`key`: the model's own address, `triangles` its
+    // cost). `early`: begun when the eyes are known, before the hands and the body are posed; the round takes what was
+    // begun if its views are the same.
+    qboolean VR_OcclusionBegin(const struct qmodel_s* world, const struct r_view_s* views, int count, qboolean early);
     void     VR_OcclusionEnd(void);
     qboolean VR_Occluded(const struct r_view_s* view, const void* key, const float* mins, const float* maxs, int triangles);
 
@@ -968,6 +976,7 @@ extern "C"
     int VR_EntityModelStale(const struct entity_s* e); // R_SortEntities: nonzero: its model slot empty, not drawn (questcrash)
 
     // Split alias models at an active teleporter, using the same animation pose in both rooms.
+    int VR_PortalAliasMay(void); // whether it may split any (a gate is there)
     int VR_PortalAlias(const struct entity_s* e,
                        const float            boundsMatrix[16],
                        const float            matrix[16],

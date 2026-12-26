@@ -7859,6 +7859,17 @@ void setupOwnView(seat::FramePass& pass, const SeatCtx& ctx, hands::State& s)
 }
 } // namespace
 
+bool qvr::view::eyeRefdef()
+{
+    const hands::State& s = hands::current();
+    if (!s.valid)
+    {
+        return false;
+    }
+    applyEyeView(s);
+    return true;
+}
+
 // Each drawn seat's view, on a flat screen, in splitscreen's tiles and in a headset (V_SetupView).
 extern "C" void VR_SetupViewEntities()
 {

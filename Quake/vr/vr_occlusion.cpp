@@ -114,6 +114,7 @@ struct Round
     int         models{0}, triangles{0}; // asked about since the last round began
     int         hiddenModels{0}, hiddenTriangles{0};
     bool        tried{false};   // it had buffers
+    bool        early{false};   // decided already, for the round to come
     int         rest{0};        // rounds without, still
     const void* faces{nullptr}; // the world's surfaces that State::faces are of
     int         version{0};     // counts the changes of State::faces
@@ -786,7 +787,51 @@ void raster(int index) // (a job)
 } // namespace
 } // namespace qvr::occlusion
 
-extern "C" qboolean VR_OcclusionBegin(const qmodel_t* world, const r_view_t* views, int count)
+namespace qvr::occlusion
+{
+namespace
+{
+// Whether the buffers begun are these views' eyes: they are theirs then.
+[[nodiscard]] bool taken(const r_view_t* views, int count)
+{
+    int at = 0;
+    for (int pass = 0; pass < 2; pass++)
+    {
+        at = 0;
+        for (int i = 0; i < count; i++)
+        {
+            for (int e = 0; e < views[i].eyes; e++, at++)
+            {
+                Buffer& b = state.buffers[static_cast<za::SizeT>(za::min(at, mostBuffers - 1))];
+                if (pass)
+                {
+                    b.kind = views[i].kind;
+                    b.eye0 = views[i].eye;
+                    b.seat = views[i].seat;
+                    continue;
+                }
+                bool same = at < state.round[0].used;
+                for (int k = 0; same && k < 16; k++)
+                {
+                    same = k % 4 == 2 || b.m[k] == views[i].viewproj[e][k]; // (not the depth's row: nothing reads it)
+                }
+                if (!same)
+                {
+                    return false;
+                }
+            }
+        }
+        if (at != state.round[0].used)
+        {
+            return false;
+        }
+    }
+    return true;
+}
+} // namespace
+} // namespace qvr::occlusion
+
+extern "C" qboolean VR_OcclusionBegin(const qmodel_t* world, const r_view_t* views, int count, qboolean early)
 {
     using namespace qvr::occlusion;
     bool eyes = false;
@@ -804,11 +849,17 @@ extern "C" qboolean VR_OcclusionBegin(const qmodel_t* world, const r_view_t* vie
     {
         return false; // (a cube's faces, a gate's picture: a round of their own, maybe within another)
     }
+    const bool decided = round.early && !early;
+    round.early        = early;
+    if (decided && (!round.used || taken(views, count)))
+    {
+        return round.used > 0;
+    }
     if (round.used)
     {
-        VR_OcclusionEnd(); // (an error left the last one)
+        VR_OcclusionEnd(); // (an error left the last one, or the eyes begun with aren't the round's)
     }
-    const bool worth = round.models >= worthModels || round.triangles >= worthTriangles;
+    const bool worth = decided || round.models >= worthModels || round.triangles >= worthTriangles;
     const bool saved = round.hiddenModels >= savedModels || round.hiddenTriangles >= savedTriangles;
     round.models = round.triangles = round.hiddenModels = round.hiddenTriangles = 0;
     if (!world || !r_drawworld.value || r_showtris.value || r_perf_mask & 4194304) // (the bit: occlusion_check.py)
@@ -816,7 +867,7 @@ extern "C" qboolean VR_OcclusionBegin(const qmodel_t* world, const r_view_t* vie
         return false;
     }
     prepare(world); // (worth it or not: a map's first frame has time for it)
-    if (round.tried && !saved)
+    if (round.tried && !saved && !decided)
     {
         round.rest = restRounds;
     }
