@@ -307,7 +307,7 @@ void build()
     progs::ServerVm serverVm;
     for (int i = 0; (i = edictindex::nextClassname(i, "trigger_teleport")) != 0;)
     {
-        edict_t* e = EDICT_NUM(i);
+        edict_t*             e       = EDICT_NUM(i);
         float                destYaw = 0.f;
         const edict_t* const d       = destinationOf(i, destYaw);
         // A destination that moves (end's misc_teleporttrain, the spiked ball one rides into Shub-Niggurath to telefrag
@@ -446,10 +446,21 @@ void plainTeleporters(za::Vector<teleport::PlainTeleporter>& out)
     {
         build();
     }
+    // build() appends each trigger's sides together in edict order. Walk both
+    // lists once, even on maps with several faces per gate.
+    const auto& sides = gateWorld.sides;
+    za::SizeT   side  = 0;
     for (int i = 0; (i = edictindex::nextClassname(i, "trigger_teleport")) != 0;)
     {
+        if (walks)
+        {
+            while (side < sides.size() && sides[side].trigger < i)
+                ++side;
+            if (side < sides.size() && sides[side].trigger == i)
+                continue;
+        }
         const edict_t* e = EDICT_NUM(i);
-        if (!triggerActive(e) || (walks && engineCarries(i)))
+        if (!triggerActive(e))
             continue;
         float yaw = 0.f;
         if (const edict_t* d = destinationOf(i, yaw))
