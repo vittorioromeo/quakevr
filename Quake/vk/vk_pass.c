@@ -1082,6 +1082,8 @@ void qvk_viewports (qvk_cmd *c, const qvk_rect *r, int count)
 	memcpy (st->viewports, r, count * sizeof (*r));
 	st->numviewports = count;
 	st->serial++;
+	if (vk_recording)
+		vk_record_viewports (c, r, count);
 }
 
 void qvk_clear_rect (qvk_cmd *c, int target, qvk_rect r, const float value[4])
@@ -1098,6 +1100,8 @@ void qvk_clear_rect (qvk_cmd *c, int target, qvk_rect r, const float value[4])
 		vk_error ("qvk_clear_rect: target %d, pass %s", target, c->open ? "open" : "not open");
 		return;
 	}
+	if (vk_recording)
+		vk_record_clear (c, target, r, value);
 	format = qvk_image_info (t->image)->format;
 	what.clearValue = ClearValue (format, value);
 	what.aspectMask = target < 4 ? VK_IMAGE_ASPECT_COLOR_BIT : (p->depth_readonly ? 0 : VK_IMAGE_ASPECT_DEPTH_BIT) | (vk_has_stencil (format) ? VK_IMAGE_ASPECT_STENCIL_BIT : 0);
@@ -1115,7 +1119,10 @@ void qvk_stencil_default (qvk_cmd *c, uint8_t stencil)
 	if (!c->open)
 		vk_error ("qvk_stencil_default: no pass open");
 	else
+	{
 		vk_states[c->stream].stencil = stencil;
+		vk_check_stencil (c, stencil);
+	}
 }
 
 // How many hardware passes the Quest's driver makes of the open pass; -1: it doesn't say.

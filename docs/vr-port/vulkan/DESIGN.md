@@ -208,6 +208,7 @@ typedef enum { QVK_Q_TIME /* ns */, QVK_Q_ANY, QVK_Q_SAMPLES, QVK_Q_STATS /* ver
 qvk_query qvk_query_begin (qvk_cmd *c, qvk_query_kind k, const char *name);                  // begun and ended in one pass, or both outside
 void      qvk_query_end (qvk_cmd *c, qvk_query q);
 bool      qvk_query_done (qvk_query q, uint64_t out[4]);                                     // never waits
+uint64_t  qvk_pass_times (void (*line) (void *ctx, const char *name, qvk_stream s, uint64_t from, uint64_t to), void *ctx); // every pass's two timestamps, in ns, of the newest frame that is done; its number
 void      qvk_label_begin (qvk_cmd *c, const char *name);
 void      qvk_label_end (qvk_cmd *c);
 // ---- 11 device, window, settings
