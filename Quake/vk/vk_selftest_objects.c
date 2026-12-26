@@ -251,28 +251,28 @@ static void WriteImage (testimage_t *t)
 		ClearImage (t);
 }
 
-static uint32_t halves[4]; // differing halves of the 16F formats, by what was written: a number, a denormal, an infinity, a NaN
-static uint32_t nannotnan; // of the NaNs those that came back as something else
+static uint32_t othernans;
 
-static void Differences (const testimage_t *t, const byte *got, const byte *want, size_t size)
+// The same bytes; of a half float that is no number (NaN) only that it still is none: the Quest's copies make each of them 7e00. Counted.
+static bool SameTexels (qvk_format format, const byte *got, const byte *want, size_t size)
 {
 	size_t k;
-	if (t->d.format != QVK_RGBA16F && t->d.format != QVK_R16F && t->d.format != QVK_RG16F)
-		return;
+	if (!memcmp (got, want, size))
+		return true;
+	if (format != QVK_RGBA16F && format != QVK_R16F && format != QVK_RG16F)
+		return false;
 	for (k = 0; k < size; k += 2)
 	{
 		uint16_t g, w;
-		int		 kind;
 		memcpy (&g, got + k, 2);
 		memcpy (&w, want + k, 2);
 		if (g == w)
 			continue;
-		kind = (w & 0x7C00) == 0x7C00 ? (w & 0x3FF ? 3 : 2) : (w & 0x7C00) ? 0 : 1;
-		if (kind == 3 && !((g & 0x7C00) == 0x7C00 && (g & 0x3FF)))
-			nannotnan++;
-		if (halves[kind]++ < 6)
-			Con_SafePrintf ("  half %04x came back as %04x\n", w, g);
+		if ((g & 0x7FFF) <= 0x7C00 || (w & 0x7FFF) <= 0x7C00)
+			return false;
+		othernans++;
 	}
+	return true;
 }
 
 static void CompareImage (testimage_t *t, bool all)
@@ -299,10 +299,8 @@ static void CompareImage (testimage_t *t, bool all)
 			got = (byte *) Need (bytes);
 			if (!qvk_read (t->i, level, layer, r, QVK_FMT_NONE, got))
 				vk_check (false, "qvk_read refused");
-			for (y = 0; y < r.h && !memcmp (got + (size_t) y * r.w * texel, data + ((size_t) (r.y + y) * w + r.x) * texel, (size_t) r.w * texel); y++)
+			for (y = 0; y < r.h && SameTexels (t->d.format, got + (size_t) y * r.w * texel, data + ((size_t) (r.y + y) * w + r.x) * texel, (size_t) r.w * texel); y++)
 				;
-			for (int row = 0; row < r.h; row++)
-				Differences (t, got + (size_t) row * r.w * texel, data + ((size_t) (r.y + row) * w + r.x) * texel, (size_t) r.w * texel);
 			vk_check (y == r.h, "qvk_read: row %d of level %d, layer %d of an image of format %d, kind %d, %dx%d", r.y + y, level, layer, t->d.format, t->d.kind, w, h);
 			free (got);
 			compared++;
@@ -470,7 +468,7 @@ static void Churn (void)
 		}
 	Settle ();
 	end = vk_memory_count ();
-	Con_SafePrintf ("objects: differing halves: %u numbers, %u denormals, %u infinities, %u NaNs (%u not a NaN any more)\n", halves[0], halves[1], halves[2], halves[3], nannotnan);
+	Con_SafePrintf ("objects: %u half floats that are no number came back as another such\n", othernans);
 	Con_SafePrintf ("objects: %u contents compared; memory %u KB in %u pieces before, %u KB in %u after, %u vkAllocateMemory\n", compared, (unsigned) (start.usedbytes >> 10),
 					start.pieces, (unsigned) (end.usedbytes >> 10), end.pieces, end.allocations);
 	vk_check (end.blockbytes == start.blockbytes && end.usedbytes == start.usedbytes && end.pieces == start.pieces && end.blocks == start.blocks,

@@ -115,8 +115,13 @@ static void RunDeferred (void)
 void vk_wait_for (uint64_t value)
 {
 	const VkSemaphoreWaitInfo info = {.sType = VK_STRUCTURE_TYPE_SEMAPHORE_WAIT_INFO, .semaphoreCount = 1, .pSemaphores = &timeline, .pValues = &value};
-	if (value <= reached || vk_lost)
+	if (value <= reached)
 		return;
+	if (vk_lost) // (its work counts as done: nobody waits for ever)
+	{
+		reached = value;
+		return;
+	}
 	vk_must (vkWaitSemaphores (vk.device, &info, UINT64_MAX), "vkWaitSemaphores");
 	reached = value;
 }
