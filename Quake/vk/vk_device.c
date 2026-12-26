@@ -65,6 +65,7 @@ static const extension_t extensions[] = {
 	{VK_EXT_LOAD_STORE_OP_NONE_EXTENSION_NAME, VK_API_VERSION_1_3, STORE_NONE, ON_ALL},
 	{VK_KHR_LOAD_STORE_OP_NONE_EXTENSION_NAME, VK_API_VERSION_1_3, STORE_NONE, ON_ALL},
 	{VK_EXT_DEVICE_FAULT_EXTENSION_NAME, 0, MAY, ON_ALL},
+	{VK_EXT_LINE_RASTERIZATION_EXTENSION_NAME, 0, MAY, ON_ALL},
 	{VK_EXT_FRAGMENT_DENSITY_MAP_EXTENSION_NAME, 0, MAY, ON_11},
 	{VK_EXT_FRAGMENT_DENSITY_MAP_2_EXTENSION_NAME, 0, MAY, ON_11},
 	{VK_QCOM_FRAGMENT_DENSITY_MAP_OFFSET_EXTENSION_NAME, 0, MAY, ON_11},
@@ -104,6 +105,7 @@ typedef struct {
 	VkPhysicalDeviceHostQueryResetFeatures				queryreset;
 	VkPhysicalDeviceExtendedDynamicStateFeaturesEXT		dynamic1;
 	VkPhysicalDeviceExtendedDynamicState2FeaturesEXT	dynamic2;
+	VkPhysicalDeviceLineRasterizationFeaturesEXT		lines;
 	VkPhysicalDeviceProvokingVertexFeaturesEXT			provoking;
 	VkPhysicalDeviceFaultFeaturesEXT					fault;
 	VkPhysicalDeviceFragmentDensityMapFeaturesEXT		density;
@@ -133,6 +135,7 @@ static const struct_t structs[] = {
 	ROW (VK_EXT_HOST_QUERY_RESET_EXTENSION_NAME, false, HOST_QUERY_RESET_FEATURES, queryreset),
 	ROW (VK_EXT_EXTENDED_DYNAMIC_STATE_EXTENSION_NAME, true, EXTENDED_DYNAMIC_STATE_FEATURES_EXT, dynamic1),
 	ROW (VK_EXT_EXTENDED_DYNAMIC_STATE_2_EXTENSION_NAME, true, EXTENDED_DYNAMIC_STATE_2_FEATURES_EXT, dynamic2),
+	ROW (VK_EXT_LINE_RASTERIZATION_EXTENSION_NAME, false, LINE_RASTERIZATION_FEATURES_EXT, lines),
 	ROW (VK_EXT_PROVOKING_VERTEX_EXTENSION_NAME, false, PROVOKING_VERTEX_FEATURES_EXT, provoking),
 	ROW (VK_EXT_DEVICE_FAULT_EXTENSION_NAME, false, FAULT_FEATURES_EXT, fault),
 	ROW (VK_EXT_FRAGMENT_DENSITY_MAP_EXTENSION_NAME, false, FRAGMENT_DENSITY_MAP_FEATURES_EXT, density),
@@ -185,6 +188,7 @@ static const feature_t features[] = {
 	OWN (VK_EXT_HOST_QUERY_RESET_EXTENSION_NAME, queryreset, hostQueryReset, NEED),
 	OWN (VK_EXT_EXTENDED_DYNAMIC_STATE_EXTENSION_NAME, dynamic1, extendedDynamicState, NEED),
 	OWN (VK_EXT_EXTENDED_DYNAMIC_STATE_2_EXTENSION_NAME, dynamic2, extendedDynamicState2, NEED),
+	OWN (VK_EXT_LINE_RASTERIZATION_EXTENSION_NAME, lines, bresenhamLines, MAY),
 	OWN (VK_EXT_PROVOKING_VERTEX_EXTENSION_NAME, provoking, provokingVertexLast, NEED),
 	OWN (VK_EXT_DEVICE_FAULT_EXTENSION_NAME, fault, deviceFault, MAY),
 	OWN (VK_EXT_FRAGMENT_DENSITY_MAP_EXTENSION_NAME, density, fragmentDensityMap, MAY),
@@ -1128,6 +1132,8 @@ static void FillCaps (bool mobile)
 					vk_caps.dynamic_blend ? " dynamic blend," : "", vk_caps.viewport_index ? " viewport index," : "", vk_caps.foveation ? " foveation," : "",
 					vk_caps.subsampled ? " subsampled," : "", vk_has (VK_EXT_DEVICE_FAULT_EXTENSION_NAME) ? " device fault," : "", (int) numask,
 					vk_validating ? ", validation on" : "");
+	if (want.lines.bresenhamLines)
+		Con_SafePrintf ("vk: Bresenham wound edges\n");
 }
 
 static void ForgetFunctions (void)
