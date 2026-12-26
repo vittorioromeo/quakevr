@@ -568,7 +568,8 @@ struct Making
     qvk_format                    format = QVK_RGBA16F;
     r_view_t*                     out    = nullptr;
     int                           count = 0, max = 0;
-    int                           root = 0, nested = 0;
+    int                           root = 0;
+    za::Array<int, 2>             nested{}; // views within views, of each eye (vr_portals_recursion_max is an eye's)
     za::Array<int, kMaxDepth + 1> layers{};
 };
 
@@ -596,11 +597,12 @@ void addViews(Making& m, const Camera* cams, int eyes, int by)
     }
     const int nestedMost = za::clamp(static_cast<int>(vr_portals_recursion_max.value), 0, 64);
     const int total = scaleAt(depth + 1, m.of.height), step = total / scale;
+    int&      nested = m.nested[round.records[by].eye & 1]; // (a view within a view has one eye)
     for (int i = 0; i < count; i++)
     {
         const ViewCandidate& c     = seen[i];
         const int            views = (c.seen[0] ? 1 : 0) + (c.seen[1] ? 1 : 0);
-        if ((depth > 0 && m.nested >= nestedMost) || m.count + views > m.max || round.count + views > mostRecords)
+        if ((depth > 0 && nested >= nestedMost) || m.count + views > m.max || round.count + views > mostRecords)
         {
             break;
         }
@@ -623,7 +625,7 @@ void addViews(Making& m, const Camera* cams, int eyes, int by)
                                        (m.image + total - 1) / total);
             r_view_t     v{};
             v.kind    = R_VIEW_PORTAL;
-            v.eye     = eyes == 2 ? e : m.of.eye;
+            v.eye     = eyes == 2 ? e : round.records[by].eye;
             v.seat    = m.of.seat;
             v.depth   = depth + 1;
             v.eyes    = 1;
@@ -661,7 +663,7 @@ void addViews(Making& m, const Camera* cams, int eyes, int by)
             m.out[m.count++] = v;
         }
         m.max += views;
-        m.nested += depth > 0 ? 1 : 0;
+        nested += depth > 0 ? 1 : 0;
     }
 }
 
@@ -1352,9 +1354,10 @@ void checkMarks(const Record& r)
                          static_cast<float>(r.area.y) + 0.5f * static_cast<float>(height)};
     marks.tally.check(glm::distance(pixel, mine) < 0.1f,
                       marksName,
-                      va("%d deep through side %d: the first camera sees it at %.2f %.2f, drawn at %.2f %.2f",
+                      va("%d deep through side %d, eye %d: the first camera sees it at %.2f %.2f, drawn at %.2f %.2f",
                          r.depth,
                          r.side,
+                         r.eye,
                          pixel.x,
                          pixel.y,
                          mine.x,

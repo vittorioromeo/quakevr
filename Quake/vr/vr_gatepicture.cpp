@@ -64,6 +64,8 @@
 #include "Zancle/String/String.hpp"
 #include "Zancle/Vocabulary/UniquePtr.hpp"
 
+extern "C" bool vk_pipelines_patient(bool on); // vk/vk_core.h, which needs Vulkan's headers
+
 namespace qvr::gatepicture
 {
 namespace
@@ -546,9 +548,12 @@ void takePicture(clientseat_t& net, refdef_t& view)
         }
     }
 
+    // (kept for good: nothing may be left out of it because its pipeline isn't made yet)
+    const bool patient = vk_pipelines_patient(true);
     stereo::beginStills(view, faceSize);
     drawPicture(target, view, eye, st.takeSpot.yaw);
     stereo::endStills(view);
+    vk_pipelines_patient(patient);
     for (int i = 0; i < MAX_DLIGHTS; i++)
     {
         net.dlights[i].radius = radii[i];
