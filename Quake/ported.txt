@@ -2,12 +2,17 @@
 # OpenGL's in one of them fails the build's checks (qvr_checks vk_ported); golden.py has the reference draw these files alone.
 # What is left: python Misc/quakevr/vulkan/ledger.py
 # C2: window, present, loading panel, screen updates
+# D1: the world
 # C1: the passes
 # C3: textures
 # C4: gfx::
+# D1: the world and the brush models
+# E2: the eyes, the mirror, the spectator camera, flat seats
+# E10: the views through teleporters, a gate's picture, the cover over a passage
 # C5: 2D: pictures, text, canvases, menus, console
 # D3: models, their buffers, the moving occluders
 # F7: ImGui and the studios
+# E10: gates, their views, pictures and passages; the camera of the fallen
 console.c
 gl_draw.c
 gl_mesh.c
@@ -24,6 +29,7 @@ r_alias.c
 r_brush.c
 r_passes.c
 r_passes_test.c
+r_world.c
 sbar.c
 view.c
 vk/vk_window.c
@@ -136,3 +142,41 @@ vr/vr_rig2.cpp
 vr/vr_seatplay.cpp
 vr/vr_shoulderjoin.cpp
 
+vr/vr_backend.hpp
+vr/vr_backend_mock.cpp
+vr/vr_bindsetup.cpp
+vr/vr_brush_draw.h
+vr/vr_engine_render.hpp
+vr/vr_eyecheck.cpp
+vr/vr_eyecheck.h
+vr/vr_eyecheck.hpp
+vr/vr_fallencam.cpp
+vr/vr_flatplay.cpp
+vr/vr_gatepicture.cpp
+vr/vr_gatepicture.hpp
+vr/vr_gatetransition.cpp
+vr/vr_gatetransition.hpp
+vr/vr_gfx.hpp
+vr/vr_gfx_eyes_test.cpp
+vr/vr_gfx_gl.cpp
+vr/vr_gfx_selftest.cpp
+vr/vr_gfx_selftest.hpp
+vr/vr_gfx_selftest_gl.cpp
+vr/vr_glutil.cpp
+vr/vr_glutil.hpp
+vr/vr_menu.cpp
+vr/vr_menu_icons.inc
+vr/vr_menu_search.inc
+vr/vr_menubrand.cpp
+vr/vr_menupaint.hpp
+vr/vr_menuui.cpp
+vr/vr_pbr.cpp
+vr/vr_portals.hpp
+vr/vr_portals_view.cpp
+vr/vr_seatview.cpp
+vr/vr_shaderload.cpp
+vr/vr_stereo.cpp
+vr/vr_stereo.hpp
+vr/vr_stereo_single.cpp
+vr/vr_stereo_single.hpp
+vr/vr_updatepanel.cpp

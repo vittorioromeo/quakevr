@@ -223,6 +223,7 @@ void R_TrimTargets (void)
 	}
 	R_TrimSideTargets ();
 	VR_TrimParticleTargets (R_IDLE_FRAMES);
+	VR_PortalTrimTargets (); // QVR: the views through teleporters' (vr/vr_portals_view.cpp)
 }
 
 /*
@@ -843,7 +844,6 @@ void R_ViewFromRefdef (r_view_t *v)
 	R_SetupEye ();
 
 	R_ViewMatrices (r_fovx, r_fovy, r_matproj, r_matview, &znear); // QVR: (shared with R_StereoViewMatrices)
-	VR_PortalClip (r_matproj, r_matview); // QVR: through a teleporter, the near plane its plane (vr/vr_portals.cpp)
 	VR_TemporalProjection (r_matproj, r_matview); // QVR: the eye's sub-pixel jitter (vr_taa), its motion vectors' block
 	memcpy (r_matviewproj, r_matproj, sizeof (r_matviewproj));
 	MatrixMultiply (r_matviewproj, r_matview, use_simd); // QVR: renderer preference
@@ -942,6 +942,7 @@ void R_SetupView (r_view_t *v)
 {
 	int i;
 
+	VR_PortalSetup (v); // QVR: through a teleporter: r_refdef there (vr/vr_portals_view.cpp)
 	if (r_view_visedicts.kept)
 		R_VisedictsBack ();
 	VR_ViewSetup (v); // QVR: an eye's own r_refdef again (vr/vr_stereo.cpp)
@@ -1851,9 +1852,6 @@ void R_RenderView (void)
 		Sys_Error ("R_RenderView: NULL worldmodel");
 
 	VR_ProfileBeginGPU ("setup view"); // QVR: profile
-	VR_ProfileBegin ("portal view"); // QVR: profile
-	VR_PortalView (); // QVR: the view through a teleporter moved there (vr/vr_portals.cpp)
-	VR_ProfileEnd (); // QVR
 	R_ViewFromRefdef (&v);
 	effects = R_ChooseTargets (&v);
 	VR_ProfileEnd (); // QVR

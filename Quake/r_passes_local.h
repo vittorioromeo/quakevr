@@ -23,7 +23,7 @@ extern const r_passtest_t *r_passtest; // NULL: play
 
 void R_PassesTestInit (void);  // the command and the switch
 void R_PassesTestFrame (void); // once, before the first view is drawn
-int R_PassesTestGates (const r_view_t *of, r_view_t *out, int max); // `vr_allpasses gates`: VR_PortalViews' till E10 writes it, then this goes
+int R_PassesTestGates (const r_view_t *of, r_view_t *out, int max); // `vr_allpasses gates`: a gate for each eye that is none of the map's (VR_PortalViews asks)
 void R_FreeSideTargets (void); // all of r_passes.c's own; the next view makes what it needs
 #define R_IDLE_FRAMES 300	   // a target that no view used for so long goes. Not at once: a flash of damage, a seat under water come and go
 void R_TrimSideTargets (void); // R_TrimTargets' part of r_passes.c

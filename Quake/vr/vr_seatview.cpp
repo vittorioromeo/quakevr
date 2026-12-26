@@ -471,14 +471,14 @@ void testFrame()
                 {
                     // (a gate in this seat's view there: the views through gates its camera would draw)
                     const Scope in(at(a ? 0 : 1));
-                    portals::update(r_refdef.vieworg, r_refdef.viewangles, 0);
+                    portals::update(r_refdef.vieworg, r_refdef.viewangles);
                     check(portals::viewCount(0) > 0,
                           va("seat %d before the gate sees it (%d views through gates)", a ? 1 : 2, portals::viewCount(0)));
                 }
                 if (!a)
                 {
                     const Scope in(at(0));
-                    portals::update(r_refdef.vieworg, r_refdef.viewangles, 0);
+                    portals::update(r_refdef.vieworg, r_refdef.viewangles);
                     check(portals::viewCount(0) > 0,
                           va("seat 1 meanwhile before another gate (%d views through gates)", portals::viewCount(0)));
                 }

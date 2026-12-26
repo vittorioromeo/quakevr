@@ -2,7 +2,7 @@
 //   vr_allpasses    made-up views: one, two and four samples, one eye and two, the chain and the direct path, with and without what
 //                   an effect may ask for. A triangle in every pass, each at a place of its own, read back; which hooks would draw, in
 //                   order; the frustum's arithmetic. `vr_allpasses off`, `on`: -vkallpasses' stand-ins alone. `vr_allpasses gates`:
-//                   from now on each eye sees a gate, whose view is its own at half the size (until VR_PortalViews is written)
+//                   from now on each eye sees a gate, whose view is its own at half the size
 //   -vkallpasses    that at the first view, and from then on every pass exists in every view of the game too: what nobody wants yet, a
 //                   stand-in makes, and each pass draws its triangle. r_passlist 1 prints them, vr_dump has the images
 // Misc/quakevr/vulkan/allpasses.py runs both under the validation layer and compares the list with DESIGN.md, 3.
@@ -741,7 +741,7 @@ void R_PassesTestFrame (void)
 	Run ();
 }
 
-// VR_PortalViews' while nobody has written it (r_hooks_stub.c).
+// VR_PortalViews asks first (vr/vr_portals_view.cpp).
 int R_PassesTestGates (const r_view_t *of, r_view_t *out, int max)
 {
 	int				   i;

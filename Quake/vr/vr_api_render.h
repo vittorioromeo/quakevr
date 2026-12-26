@@ -58,7 +58,7 @@ extern "C"
 
     struct entity_s;
     struct qmodel_s;
-    struct r_view_s;
+    struct r_view_s; // r_passes.h
 
     // Stereo rendering (gl_screen.c, gl_rmain.c).
     int VR_PortalDrawing(void);      // the offscreen pass requires a composite target in every camera mode
@@ -479,16 +479,15 @@ extern "C"
                             float out[4]); // instance: rim light, reflections' strength and blur (vr_envmap.cpp)
     qvk_tex VR_EnvCubeTexture(void);       // the reflections' cube map (0: none yet; vr_envmap.cpp)
     qvk_tex VR_WaterCubeTexture(void);     // the water's reflections' cube map (0: none this frame; vr_envmap.cpp)
-    void    VR_PortalView(void);
+    void    VR_PortalSetup(
+        const struct r_view_s* v); // R_SetupView: this view is next: through a teleporter, r_refdef there (vr_portals_view.cpp)
+    void VR_PortalTrimTargets(void); // R_TrimTargets: the views through teleporters' images, unused for some seconds
     struct mleaf_s* VR_PortalViewLeaf(
         struct mleaf_s* leaf); // ... the leaf it is seen from: the destination's (R_SetupView)
                                // // teleporters (vr_portals.cpp): the view through the gate moved there (R_RenderView)
     void VR_PortalPVSOrigin(float origin[3]); // ... where its PVS is taken round, near a liquid's or a gate's face (R_MarkSurfaces)
-    void VR_PortalClip(float proj[16], const float view[16]); // ... its oblique near plane (R_SetFrustum)
-    void VR_DrawPortalMask(void); // ... its depth outside the gate on screen (R_RenderScene)
     void VR_PortalFrameData(float plane[8][4], float mins[8][4], float maxs[8][4]); // ... the side shown in this view (VR_WaterView)
     float   VR_TeleportOpacity(void);    // starry surface opacity in the current view
-    qvk_tex VR_PortalTexture(void);      // ... the view through it for this eye's teleport faces (0: none)
     qvk_tex VR_GatePictureTexture(void); // the hub gate's picture of where it leads (0: none; vr_gatepicture.cpp)
     void    VR_GatePictureBefore(void);  // SCR_UpdateScreen: before the frame's views (the entities without the hands)
     void    VR_GatePictureAfter(void);   // ... and after them: the picture taken, read, shown

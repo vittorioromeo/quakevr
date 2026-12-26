@@ -932,8 +932,10 @@ void drawHiddenArea(qvk_cmd* c, const r_view_t& v)
         return;
     }
     static constexpr qvk_state state{.program = QVK_HIDDEN_AREA, .vertex = QVK_V_VEC4, .cull = QVK_CULL_NONE, .z = QVK_Z_WRITE};
-    const HiddenEye&            e = hiddenMeshes.eyes[v.eye & 1];
-    const qvk_block_hidden_area block{.Eye = v.eyes == 2 ? -1 : v.eye & 1};
+    const HiddenEye& e = hiddenMeshes.eyes[v.eye & 1];
+    // (a view through a gate is a part of the eye's image)
+    const glm::vec4             cut = v.kind == R_VIEW_PORTAL ? portals::cutOfEye() : glm::vec4{1.f, 1.f, 0.f, 0.f};
+    const qvk_block_hidden_area block{.Cut = {cut.x, cut.y, cut.z, cut.w}, .Eye = v.eyes == 2 ? -1 : v.eye & 1};
     const qvk_draw_desc draw{.state     = &state,
                              .block     = &block,
                              .blocksize = sizeof(block),
@@ -1182,13 +1184,6 @@ struct EyeFrame
     return true;
 }
 
-// Whether a teleporter's view is in sight of an eye just set up. (Until those are drawn with both eyes in one view.)
-[[nodiscard]] bool seesGate()
-{
-    portals::update(r_refdef.vieworg, r_refdef.viewangles, 0);
-    return portals::viewCount(0) > 0;
-}
-
 // The UI over a headset's eye in play: in the pass that finishes it.
 [[nodiscard]] Ui headsetUi()
 {
@@ -1350,7 +1345,6 @@ void shootEyes(const r_view_t* views, int count, const EyeFrame& f, const qvk_im
     renderingEye = true;
 
     r_view_t views[2]{};
-    bool     gate = false;
     for (int eye = 0; eye < 2; eye++)
     {
         r_view_t& v = views[eye];
@@ -1359,7 +1353,6 @@ void shootEyes(const r_view_t* views, int count, const EyeFrame& f, const qvk_im
         temporal::beginEye(eye);
         V_SetupView();
         setUpView(v, viewStates[eye]);
-        gate      = gate || (single && seesGate());
         v.eye     = eye;
         v.samples = samples;
         v.width   = f.drawnWidth;
@@ -1371,7 +1364,7 @@ void shootEyes(const r_view_t* views, int count, const EyeFrame& f, const qvk_im
         v.layer   = f.layer(eye);
     }
     int count = 2;
-    if (single && !gate)
+    if (single)
     {
         r_view_t both = views[0];
         both.eyes     = 2;
@@ -1385,7 +1378,7 @@ void shootEyes(const r_view_t* views, int count, const EyeFrame& f, const qvk_im
     }
     if (single && count == 2)
     {
-        stereosingle::twoPass(gate ? "a teleporter's view" : "the eyes' frusta");
+        stereosingle::twoPass("the eyes' frusta");
     }
 
     const int targetWidth  = direct ? f.imageWidth : f.allocatedWidth; // (a pass's targets are of one size)
@@ -1647,7 +1640,7 @@ bool isRenderingEye()
 
 int directEye()
 {
-    return renderingEye ? directForm : 0;
+    return renderingEye && !VR_PortalDrawing() ? directForm : 0; // (through a gate: a picture, toned with the eye's own pixels)
 }
 
 int eye()
@@ -1757,6 +1750,7 @@ void releaseTargets()
     haze::releaseTargets();
     water::releaseTargets();
     upscale::releaseTargets();
+    portals::releaseTargets();
     if (held)
     {
         Con_DPrintf("VR: the eyes' targets released\n");
