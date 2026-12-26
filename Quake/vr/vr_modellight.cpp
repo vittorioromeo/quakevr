@@ -103,6 +103,7 @@ void loadLights()
         return;
     }
 
+    cache.reserve(128); // Room for the first visible entities as the player moves through the map.
     const char* data = cl.worldmodel->entities;
     while ((data = COM_Parse(data)) && com_token[0] == '{')
     {
