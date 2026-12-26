@@ -1456,7 +1456,6 @@ void                    makeLevelShapes();
 // A convex region as the intersection of half-spaces dot(n, p) <= d: its corners (triples of planes meeting inside
 // all of them).
 using hullleaves::HalfSpace;
-[[nodiscard]] za::Vector<b3Vec3>             corners(const za::Vector<HalfSpace>& planes, float m2u);
 [[nodiscard]] const za::Vector<b3HullData*>& moverHulls(qmodel_t* model);
 // craterfloor (vr_box3d_carve.cpp): what a brush model's body is made of changes with this: a runtime brush's revision
 // (brushes::revision), or how many carved boxes meet a static brush model (0: as compiled). Main thread. carvedMover:

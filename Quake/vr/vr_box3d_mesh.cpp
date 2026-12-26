@@ -47,7 +47,9 @@
 #include "Zancle/Base/Strncmp.hpp"
 #include "Zancle/Container/AnkerlUnorderedDense.hpp"
 #include "Zancle/Container/Array.hpp"
+#include "Zancle/Container/SmallVector.hpp"
 #include "Zancle/Container/Vector.hpp"
+#include "Zancle/Vocabulary/Span.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "vr_api_runtime.h"
@@ -588,7 +590,7 @@ struct LineSpan
 constexpr double cornerSlack = 0.01 + 0.05;
 
 // The line planes `i` and `j` meet in; `dir`: their normals' cross product.
-[[nodiscard]] LineSpan clippedLine(const za::Vector<HalfSpace>& planes, za::SizeT i, za::SizeT j, const glm::dvec3& dir)
+[[nodiscard]] LineSpan clippedLine(za::Span<const HalfSpace> planes, za::SizeT i, za::SizeT j, const glm::dvec3& dir)
 {
     LineSpan s;
     s.base = (glm::cross(planes[j].n, dir) * planes[i].d + glm::cross(dir, planes[i].n) * planes[j].d) / glm::dot(dir, dir);
@@ -616,15 +618,15 @@ constexpr double cornerSlack = 0.01 + 0.05;
     }
     return s;
 }
-} // namespace
+using HullCorners = za::SmallVector<b3Vec3, 16>;
 
 // The convex piece's corners: where three planes meet inside all the others. Each two planes' line is clipped by all of
 // them first (fightsync, 2026-12-23): most miss the piece, and the rest meet it in two points, so few third planes are
 // left to try. Every third plane was tried for every two: a brush entity of many planes switched on in ad_tears' fight
 // stood the Quest still for 0.49 s. The points and their order are the same.
-[[nodiscard]] za::Vector<b3Vec3> corners(const za::Vector<HalfSpace>& planes, float m2u)
+[[nodiscard]] HullCorners corners(za::Span<const HalfSpace> planes, float m2u)
 {
-    za::Vector<glm::dvec3> points;
+    za::SmallVector<glm::dvec3, 16> points;
     const za::SizeT        count = planes.size();
     for (za::SizeT i = 0; i < count; i++)
     {
@@ -673,7 +675,7 @@ constexpr double cornerSlack = 0.01 + 0.05;
             }
         }
     }
-    za::Vector<b3Vec3> out;
+    HullCorners out;
     out.reserve(points.size());
     for (const glm::dvec3& p : points)
     {
@@ -682,8 +684,15 @@ constexpr double cornerSlack = 0.01 + 0.05;
     return out;
 }
 
-namespace
+[[nodiscard]] HullCorners partCorners(const za::Vector<glm::dvec4>& planes)
 {
+    za::SmallVector<HalfSpace, 12> path;
+    path.reserve(planes.size());
+    for (const glm::dvec4& p : planes)
+        path.pushBack({glm::dvec3{p}, p.w});
+    return corners(path, world->m2u);
+}
+
 // A group's pieces (vr_brushes.cpp), or a carved static brush model's (its brushes less the boxes), one by one; false:
 // neither (as compiled).
 [[nodiscard]] bool eachPart(const qmodel_t* model, za::FunctionRef<void(const za::Vector<glm::dvec4>& planes)> f)
@@ -735,12 +744,7 @@ struct PartHull
             keys.pushBack(key);
             return;
         }
-        za::Vector<HalfSpace> path;
-        for (const glm::dvec4& p : planes)
-        {
-            path.pushBack({glm::dvec3{p}, p.w});
-        }
-        const za::Vector<b3Vec3> points = corners(path, world->m2u);
+        const auto points = partCorners(planes);
         if (points.size() >= 4)
         {
             if (b3HullData* h = b3CreateHull(points.data(), static_cast<int>(points.size()), 64))
@@ -758,7 +762,7 @@ struct PartHull
     }
     for (const za::Vector<HalfSpace>& leaf : leaves)
     {
-        const za::Vector<b3Vec3> points = corners(leaf, world->m2u);
+        const auto points = corners(leaf, world->m2u);
         if (points.size() >= 4)
         {
             if (b3HullData* h = b3CreateHull(points.data(), static_cast<int>(points.size()), 64))
@@ -896,12 +900,7 @@ jobs::Site moverHullSite{"box3d mover hulls"}; // seat-shared: the call site's c
         return it->second;
     }
     // (as buildMoverHulls makes a piece the world has no copy of: the same corners, the same hull)
-    za::Vector<HalfSpace> path;
-    for (const glm::dvec4& p : planes)
-    {
-        path.pushBack({glm::dvec3{p}, p.w});
-    }
-    const za::Vector<b3Vec3> points = corners(path, world->m2u);
+    const auto  points = partCorners(planes);
     b3HullData* h = points.size() >= 4 ? b3CreateHull(points.data(), static_cast<int>(points.size()), 64) : nullptr;
     if (!h)
     {
