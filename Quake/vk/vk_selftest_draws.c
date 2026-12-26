@@ -15,7 +15,6 @@
 #define TARGETS	 3
 #define PASSES	 500
 #define DRAWS	 14
-#define UNIT	 1e-6 // what a step of the polygon offset counts here: only its order matters
 #define SPEEDS	 10000
 #define PIXELS	 (W * H)
 
@@ -34,6 +33,7 @@ typedef struct { // a pass on the CPU
 	qvk_format format;
 	qvk_rect   area, viewport;
 	int		   stencildefault;
+	double	   unit; // a step of the polygon offset: of 16 bits it shows, of the others only the order matters
 } model_t;
 
 typedef struct { // a draw as both of them get it
@@ -51,8 +51,9 @@ typedef struct { // a draw as both of them get it
 } test_t;
 
 static uint64_t	  seed;
+static bool		  quiet, maps; // a replay: the comparisons say nothing; they draw the pixels that differ
 static model_t	  model, before;
-static uint32_t	  pictures, drawn;
+static uint32_t	  pictures, drawn, middles; // middles: reads in the middle of a pass
 static uint32_t	  effect[8][32]; // pixels that a draw with this value of a state changed
 static qvk_view	  noview;
 static qvk_format depthformats[] = {QVK_FMT_NONE, QVK_D32F_S8, QVK_D24_S8, QVK_D16, QVK_D32F};
@@ -79,9 +80,8 @@ static qvk_image Target (const char *name, qvk_format f, int w, int h, int layer
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // The CPU's side: what GL and qvk.h say that a state does, written without a look at the core's tables.
 
-static bool DepthPasses (int z, double mine, double there)
+static bool DepthPasses (int z, double mine, double there, double e)
 {
-	const double e = UNIT / 4;
 	switch (z)
 	{
 	case QVK_Z_TEST:
@@ -144,7 +144,7 @@ static int StencilAfter (int st, int there, int reference)
 }
 
 // One target's blending; e: how far the value there may be off, and then the result.
-static void Blend (int blend, int target, const double s[4], double d[4], double e[4])
+static void Blend (int blend, int target, bool half, const double s[4], double d[4], double e[4])
 {
 	double out[4], off[4];
 	int	   k;
@@ -201,6 +201,8 @@ static void Blend (int blend, int target, const double s[4], double d[4], double
 			}
 		out[k] = v;
 		off[k] = fabs (dD) * e[k] + fabs (dA) * e[3];
+		if (half) // (the source is rounded to the target's 16 bits before 1 - it is taken)
+			off[k] += (fabs (D) * q_max (fabs (S), fabs (sa)) + fabs (S * sa)) / 1000;
 	}
 	memcpy (d, out, sizeof (out));
 	memcpy (e, off, sizeof (off));
@@ -237,7 +239,7 @@ static void DrawModel (model_t *m, const test_t *t)
 		return;
 	if (!(s->flags & QVK_DEPTH_CLAMP) && (z < 0 || z > 1))
 		return;
-	z = nearest + CLAMP (0.0, z, 1.0) * (1 - nearest) - lift * UNIT;
+	z = nearest + CLAMP (0.0, z, 1.0) * (1 - nearest) - lift * m->unit;
 	if (m->samples > 1 && s->flags & QVK_COVERAGE && t->b.Color[3] < 0.5f) // no sample at all
 		return;
 	for (v = 0; v < m->views; v++)
@@ -249,10 +251,10 @@ static void DrawModel (model_t *m, const test_t *t)
 				bool	 any = false;
 				if (!Inside (m->area, x, y) || !Inside (m->viewport, x, y) || (t->scissor.w && !Inside (t->scissor, x, y)))
 					continue;
-				if ((s->planes & 1 && x < t->cut[0]) || (s->planes & 2 && y < t->cut[1]) || (s->planes & 4 && x >= t->cut[2]))
+				if ((s->planes & 1 && x - v * t->shift < t->cut[0]) || (s->planes & 2 && y < t->cut[1]) || (s->planes & 4 && x - v * t->shift >= t->cut[2]))
 					continue;
 				p = &m->p[v][y * W + x];
-				if (!StencilPasses (st, p->stencil, t->stencilref) || (m->depth && !DepthPasses (s->z, z, p->z)))
+				if (!StencilPasses (st, p->stencil, t->stencilref) || (m->depth && !DepthPasses (s->z, z, p->z, m->unit / 4)))
 					continue;
 				for (k = 0; k < 4; k++)
 				{
@@ -279,7 +281,7 @@ static void DrawModel (model_t *m, const test_t *t)
 				}
 				for (i = 0; i < m->targets; i++)
 				{
-					double d[4], e[4], unused[4] = {0};
+					double d[4], e[4];
 					if (i && !(s->flags & QVK_MOTION) && !(i == 1 && s->blend == QVK_BLEND_OIT))
 						continue;
 					if (FormatOf (m, i) == QVK_RGBA8)
@@ -287,12 +289,11 @@ static void DrawModel (model_t *m, const test_t *t)
 							out[i][k] = CLAMP (0.0, out[i][k], 1.0);
 					memcpy (d, p->c[i], sizeof (d));
 					memcpy (e, p->e[i], sizeof (e));
-					Blend (s->blend, i, out[i], d, e);
+					Blend (s->blend, i, FormatOf (m, i) == QVK_RGBA16F, out[i], d, e);
 					if (t->reads >= 0)
 						for (k = 0; k < 4; k++)
 							e[k] += 2 * (before.p[v][y * W + x].e[0][k] + 1e-5); // (its source isn't exact either; no blend takes it more than twice)
 					Stored (FormatOf (m, i), d, e);
-					(void) unused;
 					for (k = 0; k < 4; k++)
 						if (i || !(s->flags & (QVK_ONLY_RGB | QVK_ONLY_A)) || s->flags & QVK_ONLY_R << k)
 						{
@@ -366,8 +367,8 @@ static void DrawIt (qvk_cmd *c, const model_t *m, test_t *t)
 		d.count = 4;
 	}
 	else if (t->s.topology == QVK_LINES)
-	{ // a row of pixels, from one's middle to that of the one behind the last, which it doesn't draw
-		const float x = 1.f / v->w, y = 1.f / v->h;
+	{ // a row of pixels, from one's middle to that of the one behind the last, which it doesn't draw. With several samples it is a rectangle
+		const float x = m->samples > 1 ? 0.f : 1.f / v->w, y = 1.f / v->h;
 		t->b.Which |= 2;
 		t->b.Rect[0] = x0 + x;
 		t->b.Rect[2] = x1 + x;
@@ -427,7 +428,10 @@ static test_t SomeDraw (const model_t *m, uint32_t n)
 		t.y1 = H - Between (0, 3);
 	}
 	if (t.s.topology == QVK_LINES)
+	{
 		t.y1 = t.y0 + 1;
+		t.s.planes = 0; // (whether the pixel that a plane cuts a line in counts is the driver's)
+	}
 	t.shift = m->views > 1 ? Between (-2, 2) : 0;
 	for (k = 0; k < 3; k++)
 		t.cut[k] = Between (2, k == 1 ? H - 2 : W - 2);
@@ -442,7 +446,9 @@ static test_t SomeDraw (const model_t *m, uint32_t n)
 	t.zrange = Below (3) ? QVK_RANGE_FULL : (qvk_zrange) Below (3);
 	t.offset = Below (4) ? 0 : Between (-4, 4);
 	t.z = Below (12) ? Between (0, 7) / 8.0 + 0.0625 : Below (2) ? 1.25 : -0.25;
-	if (t.z < 0 || t.z > 1 || t.zrange == QVK_RANGE_NEAR) // at the range's end an offset is cut off or not, as the driver likes
+	if (t.s.planes) // (a cut triangle's depth isn't to the last bit another one's)
+		t.z += (1 + Below (60)) / 1024.0;
+	if (t.z < 0 || t.z > 1 || t.zrange == QVK_RANGE_NEAR || t.s.topology == QVK_LINES) // at the range's end an offset is cut off or not, as the driver likes; lines have none
 		t.s.offset = 0, t.offset = 0;
 	SomeColor (t.b.Color);
 	SomeColor (t.b.Color1);
@@ -457,15 +463,30 @@ static test_t SomeDraw (const model_t *m, uint32_t n)
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // Comparing.
 
-static void CompareColor (qvk_image i, int target, const model_t *m, int layer, bool flipped, const char *what)
+// A picture's rows in letters: which pixels differ.
+static void Map (const bool *bad)
+{
+	int x, y;
+	for (y = 0; maps && y < H; y++)
+	{
+		char row[W + 1];
+		for (x = 0; x < W; x++)
+			row[x] = bad[y * W + x] ? 'X' : '.';
+		row[W] = 0;
+		Con_SafePrintf ("    %s\n", row);
+	}
+}
+
+static bool CompareColor (qvk_image i, int target, const model_t *m, int layer, bool flipped, const char *what)
 {
 	static float got[PIXELS * 4];
 	int			 x, y, k;
 	const int	 v = layer;
+	bool		 bad[PIXELS] = {false}, any = false;
 	if (!qvk_read (i, 0, layer, (qvk_rect) {0, 0, W, H}, QVK_RGBA32F, got))
 	{
 		vk_check (false, "%s: can't be read", what);
-		return;
+		return false;
 	}
 	for (y = 0; y < H; y++)
 		for (x = 0; x < W; x++)
@@ -474,57 +495,68 @@ static void CompareColor (qvk_image i, int target, const model_t *m, int layer, 
 			for (k = 0; k < 4; k++)
 				if (!(fabs (got[(y * W + x) * 4 + k] - p->c[target][k]) <= p->e[target][k] + 1e-4))
 				{
-					vk_check (false, "%s: target %d, view %d, pixel %d %d, channel %d is %f, not %f (+- %f)", what, target, v, x, y, k, got[(y * W + x) * 4 + k], p->c[target][k], p->e[target][k]);
-					return;
+					bad[y * W + x] = true;
+					if (!quiet && !any)
+						vk_check (false, "%s: target %d, view %d, pixel %d %d, channel %d is %f, not %f (+- %f)", what, target, v, x, y, k, got[(y * W + x) * 4 + k], p->c[target][k], p->e[target][k]);
+					any = true;
 				}
 		}
-	vk_check (true, "%s", what);
+	if (any)
+	{
+		Map (bad);
+		return false;
+	}
+	if (!quiet)
+		vk_check (true, "%s", what);
 	pictures++;
+	return true;
 }
 
-static void CompareDepth (qvk_image i, const model_t *m, int layer, bool flipped, const char *what)
+static bool CompareDepth (qvk_image i, const model_t *m, int layer, bool flipped, const char *what)
 {
 	static float   got[PIXELS];
 	static uint8_t bits[PIXELS];
-	const double   e = qvk_image_info (i)->format == QVK_D16 ? 4e-5 : 3e-5;
+	const double   e = qvk_image_info (i)->format == QVK_D16 ? 1.6e-4 /* (a unit is up to two steps of its 16 bits) */ : 3e-5;
 	int			   k;
 	if (!qvk_read (i, 0, layer, (qvk_rect) {0, 0, W, H}, QVK_R32F, got) || (m->stencil && !qvk_read (i, 0, layer, (qvk_rect) {0, 0, W, H}, QVK_R8UI, bits)))
 	{
 		vk_check (false, "%s: its depth can't be read", what);
-		return;
+		return false;
 	}
 	for (k = 0; k < PIXELS; k++)
 	{
 		const pixel_t *p = &m->p[layer][(flipped ? H - 1 - k / W : k / W) * W + k % W];
 		if (fabs (got[k] - p->z) > e)
 		{
-			vk_check (false, "%s: view %d, pixel %d %d has the depth %f, not %f", what, layer, k % W, k / W, got[k], p->z);
-			return;
+			if (!quiet)
+				vk_check (false, "%s: view %d, pixel %d %d has the depth %f, not %f", what, layer, k % W, k / W, got[k], p->z);
+			return false;
 		}
 		if (m->stencil && bits[k] != p->stencil)
 		{
-			vk_check (false, "%s: view %d, pixel %d %d has the stencil %02x, not %02x", what, layer, k % W, k / W, bits[k], p->stencil);
-			return;
+			if (!quiet)
+				vk_check (false, "%s: view %d, pixel %d %d has the stencil %02x, not %02x", what, layer, k % W, k / W, bits[k], p->stencil);
+			return false;
 		}
 	}
-	vk_check (true, "%s", what);
+	if (!quiet)
+		vk_check (true, "%s", what);
 	pictures++;
+	return true;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // Random passes.
 
-static void States (void)
+static bool RandomPass (int n, int draws, test_t *last) // false: a picture differs; last: its last draw
 {
-	int		 n, k, v, i;
-	uint32_t count = 0, broken = 0;
-	for (n = 0; n < PASSES; n++)
+	int	 k, v;
+	bool good = true;
 	{
 		model_t		   *m = &model;
 		qvk_pass		p = {0};
 		qvk_image		color[TARGETS] = {{0}}, resolved[TARGETS] = {{0}}, depth = {0}, depthresolved = {0};
 		const qvk_format z = depthformats[n % countof (depthformats)];
-		const float		white[4] = {1, 1, 1, 1};
 		char			name[80];
 		qvk_cmd		   *c;
 		memset (m, 0, sizeof (*m));
@@ -534,6 +566,7 @@ static void States (void)
 		m->format = Below (2) ? QVK_RGBA8 : QVK_RGBA16F;
 		m->depth = z != QVK_FMT_NONE;
 		m->stencil = z == QVK_D32F_S8 || z == QVK_D24_S8;
+		m->unit = z == QVK_D16 ? 1 / 65536.0 : 1e-6;
 		p.flipped = Below (2);
 		p.views = (uint8_t) m->views;
 		p.sample_shading = m->samples > 1 && Below (2) ? 0.25f * (1 << Below (3)) : 0;
@@ -583,13 +616,13 @@ static void States (void)
 		if (!c)
 		{
 			vk_check (false, "%s doesn't begin", name);
-			break;
+			return true;
 		}
 		qvk_set_view (c, &noview);
-		for (k = 0; k < DRAWS; k++)
+		for (k = 0; k < draws; k++)
 		{
 			const uint32_t what = Below (40);
-			test_t		   t = SomeDraw (m, count++);
+			test_t		   t = SomeDraw (m, (uint32_t) (n * DRAWS + k));
 			if (what == 0)
 			{
 				const int	   target = Below (2) && z ? 4 : (int) Below ((uint32_t) m->targets);
@@ -616,19 +649,20 @@ static void States (void)
 			}
 			else if (what == 3 && m->samples == 1)
 			{ // a read in the middle; the pass goes on behind it
-				CompareColor (color[0], 0, m, m->views - 1, p.flipped, va ("%s, a read in the middle", name));
-				broken++;
+				good &= CompareColor (color[0], 0, m, m->views - 1, p.flipped, va ("%s, a read in the middle", name));
+				middles++;
 			}
 			DrawModel (m, &t);
 			DrawIt (c, m, &t);
+			*last = t;
 		}
 		qvk_pass_end (c);
 		for (v = 0; v < m->views; v++)
 		{
 			for (k = 0; k < m->targets; k++)
-				CompareColor (m->samples > 1 ? resolved[k] : color[k], k, m, v, p.flipped, name);
+				good &= CompareColor (m->samples > 1 ? resolved[k] : color[k], k, m, v, p.flipped, name);
 			if (z)
-				CompareDepth (m->samples > 1 ? depthresolved : depth, m, v, p.flipped, name);
+				good &= CompareDepth (m->samples > 1 ? depthresolved : depth, m, v, p.flipped, name);
 		}
 		for (k = 0; k < TARGETS; k++)
 		{
@@ -637,9 +671,48 @@ static void States (void)
 		}
 		qvk_image_destroy (&depth);
 		qvk_image_destroy (&depthresolved);
-		(void) white;
 		if (n % 4 == 3)
 			qvk_frame_end ();
+	}
+	return good;
+}
+
+static void Tell (const char *what, int k, const test_t *t)
+{
+	const qvk_state *s = &t->s;
+	Con_SafePrintf ("  %s draw %d: blend %d, cull %d, z %d, stencil %d, topology %d, flags %03x, planes %d, offset %d; at %d %d to %d %d, view + %d, z %g + %d in range %d, scissor %d %d %d %d, reference %02x, %s, cut %d %d %d, colour %g %g %g %g\n",
+					what, k, s->blend, s->cull, s->z, s->stencil, s->topology, s->flags, s->planes, s->offset, t->x0, t->y0, t->x1, t->y1, t->shift, t->z, t->offset, t->zrange, t->scissor.x, t->scissor.y, t->scissor.w,
+					t->scissor.h, t->stencilref, t->turned ? "turned" : "not turned", t->cut[0], t->cut[1], t->cut[2], t->b.Color[0], t->b.Color[1], t->b.Color[2], t->b.Color[3]);
+}
+
+static void States (void)
+{
+	int			   n, k, i, told = 0;
+	const uint32_t drew = drawn;
+	for (n = 0; n < PASSES; n++)
+	{
+		const uint64_t start = seed;
+		uint64_t	   behind;
+		test_t		   last;
+		if (RandomPass (n, DRAWS, &last) || told++ >= 6)
+			continue;
+		// The same again with fewer draws, until it is right: that names the first one that isn't.
+		behind = seed;
+		quiet = true;
+		for (k = 1; k <= DRAWS; k++)
+		{
+			seed = start;
+			if (RandomPass (n, k, &last))
+				continue;
+			quiet = false; // (once more, with its words)
+			maps = true;
+			seed = start;
+			RandomPass (n, k, &last);
+			break;
+		}
+		quiet = maps = false;
+		Tell ("the first that differs:", k, &last);
+		seed = behind;
 	}
 	{ // every value must have shown
 		static const int counts[8] = {QVK_BLEND_OIT + 1, QVK_Z_EQUAL + 1, QVK_ST_WASH + 1, 3, 3, 11, 3, 3};
@@ -647,7 +720,7 @@ static void States (void)
 			for (i = 0; i < counts[k]; i++)
 				vk_check (effect[k][i] > 100 || (k == E_FLAG && !i /* QVK_WIRE has its own part */), "state %d, value %d changed only %u pixels: the test is too weak", k, i, effect[k][i]);
 	}
-	Con_SafePrintf ("draws: %d random passes, %u draws, %u pictures alike, %u reads in the middle of a pass\n", n, drawn, pictures, broken);
+	Con_SafePrintf ("draws: %d random passes, %u draws, %u pictures alike, %u reads in the middle of a pass\n", n, drawn - drew, pictures, middles);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -688,6 +761,7 @@ static void Chains (void)
 			m.format = QVK_RGBA16F;
 			m.depth = true;
 			m.stencil = z != QVK_D16;
+			m.unit = z == QVK_D16 ? 1 / 65536.0 : 1e-6;
 			m.area = m.viewport = (qvk_rect) {0, 0, W, H};
 			ClearModel (&m, 0, m.area, colour.clear);
 			ClearModel (&m, 4, m.area, deep.clear);
@@ -1022,6 +1096,7 @@ static qvk_image MakeSource (source_t *t, qvk_kind kind, int w, int h, int d, in
 {
 	const qvk_image_desc desc = {.name = "test texture", .format = f, .kind = kind, .width = w, .height = h, .depth = kind == QVK_3D ? d : 1, .layers = kind == QVK_2D_ARRAY ? d : 1, .levels = levels, .use = QVK_DRAWN};
 	const qvk_image		 image = qvk_image_create (&desc);
+	const bool			 bytes_ = f != QVK_RGBA16F && f != QVK_RGBA32F;
 	int					 l, k, i;
 	t->w = w;
 	t->h = h;
@@ -1032,15 +1107,15 @@ static qvk_image MakeSource (source_t *t, qvk_kind kind, int w, int h, int d, in
 		const int lw = q_max (w >> l, 1), lh = q_max (h >> l, 1), ld = kind == QVK_3D ? q_max (d >> l, 1) : d;
 		for (i = 0; i < lw * lh * ld; i++)
 			for (k = 0; k < 4; k++)
-				t->texel[l][i][k] = (float) Below (256) / (f == QVK_RGBA8 ? 255.f : 64.f);
+				t->texel[l][i][k] = (float) Below (256) / (bytes_ ? 255.f : 64.f);
 		for (i = 0; i < ld; i++)
 		{
 			byte  bytes[8 * 8 * 4];
 			const float *from = t->texel[l][i * lw * lh];
-			if (f == QVK_RGBA8)
+			if (bytes_)
 				for (k = 0; k < lw * lh * 4; k++)
 					bytes[k] = (byte) (from[k] * 255.f + 0.5f);
-			qvk_image_write (image, l, i, (qvk_rect) {0, 0, lw, lh}, f == QVK_RGBA8 ? (const void *) bytes : from, lw * (f == QVK_RGBA8 ? 4 : 16));
+			qvk_image_write (image, l, i, (qvk_rect) {0, 0, lw, lh}, bytes_ ? (const void *) bytes : from, lw * (bytes_ ? 4 : 16));
 		}
 	}
 	return image;
@@ -1201,7 +1276,7 @@ static void Textures (void)
 						const int	 at = y * 16 + x;
 						if (f && kind == 9)
 							want[0] = want[1] = want[2] = 1;
-						else if (f && (kind == 4 || kind == 5 || kind == 6 || kind == 7 || kind == 8) && (x || y))
+						else if (f && kind >= 4 && kind <= 8 && (x || y || (int) q.At[2] || (int) q.At[3]))
 							continue; // (texelFetch outside of the dummy: anything)
 						else if (!f)
 							switch (q.Which)
@@ -1246,7 +1321,9 @@ static void Textures (void)
 	}
 
 	{ // what BY_MODE means changes between frames that draw with it, a level alone, another reading of the format
-		const qvk_view_of level = {.level = 1, .levels = 1}, srgb = {.as = QVK_RGBA8_SRGB};
+		const qvk_view_of level = {.level = 1, .levels = 1}, plain = {.as = QVK_RGBA8};
+		static source_t	  coded;
+		const qvk_image	  srgb = MakeSource (&coded, QVK_2D, 8, 4, 1, 1, QVK_RGBA8_SRGB);
 		double			  want[4];
 		bool			  good = true;
 		for (k = 0; k < 12; k++)
@@ -1255,15 +1332,15 @@ static void Textures (void)
 			const int			  linear = k & 1;
 			qvk_sampler_settings (linear ? 5 : 0, k % 3 ? 8.f : 1.f, 0, 0);
 			qvk_frame_end ();
-			q.Flat_ = k < 8 ? qvk_sample (a, QVK_REPEAT | QVK_BY_MODE | QVK_MIP_LINEAR) : qvk_sample_part (a, QVK_REPEAT, k < 10 ? &level : &srgb);
+			q.Flat_ = k < 8 ? qvk_sample (a, QVK_REPEAT | QVK_BY_MODE | QVK_MIP_LINEAR) : k < 10 ? qvk_sample_part (a, QVK_REPEAT, &level) : k == 10 ? qvk_sample (srgb, QVK_REPEAT) : qvk_sample_part (srgb, QVK_REPEAT, &plain);
 			DrawSample (&q, "test: samplers that change");
 			for (y = 0; y < 16 && good; y++)
 				for (x = 0; x < 16 && good; x++)
 				{
 					const double pu = q.At[0] + (x + 0.5) * q.Step[0], pv = q.At[1] + (y + 0.5) * q.Step[1];
-					if (!SampleLevel (&flat, k >= 8 && k < 10, pu, pv, 0, QVK_REPEAT | (k < 8 && linear ? QVK_LINEAR : 0), want))
+					if (!SampleLevel (k < 10 ? &flat : &coded, k >= 8 && k < 10, pu, pv, 0, QVK_REPEAT | (k < 8 && linear ? QVK_LINEAR : 0), want))
 						continue;
-					for (l = 0; l < 3 && k >= 10; l++)
+					for (l = 0; l < 3 && k == 10; l++)
 						want[l] = want[l] <= 0.04045 ? want[l] / 12.92 : pow ((want[l] + 0.055) / 1.055, 2.4);
 					good = Near4 (&got32[(y * 16 + x) * 4], want, 0.02);
 				}
@@ -1271,6 +1348,10 @@ static void Textures (void)
 			checked++;
 		}
 		qvk_sampler_settings (5, 1.f, 0, 0);
+		{
+			qvk_image i = srgb;
+			qvk_image_destroy (&i);
+		}
 	}
 	{
 		qvk_image i[3] = {a, b, v};
@@ -1768,19 +1849,20 @@ static void Buffers (void)
 	{ // images as storage: one read, a level of another written, which a pass then samples
 		const qvk_image_desc fromdesc = {.name = "test from", .format = QVK_RGBA16F, .width = 16, .height = 16, .use = QVK_STORED};
 		const qvk_image_desc todesc = {.name = "test to", .format = QVK_RGBA16F, .width = 32, .height = 32, .levels = 2, .use = QVK_STORED | QVK_DRAWN};
-		qvk_image			 from = qvk_image_create (&fromdesc), to = qvk_image_create (&todesc);
-		const float			 start[4] = {1, 2, 3, 4}, black[4] = {0};
+		qvk_image			 from = qvk_image_create (&fromdesc), to = qvk_image_create (&todesc), more = qvk_image_create (&fromdesc);
+		const float			 start[4] = {1, 2, 3, 4}, black[4] = {0}, added[4] = {50, 60, 70, 80};
 		int					 round;
 		qvk_image_clear (from, start);
 		qvk_image_clear (to, black);
+		qvk_image_clear (more, added);
 		for (round = 0; round < 5; round++)
 		{
 			const qvk_view_of			  level = {.level = 1, .levels = 1};
-			const qvk_block_test_image	  b = {{2, 3, 4, (float) round}, 0};
+			const qvk_block_test_image	  b = {{2, 3, 4, (float) round}, qvk_sample (more, QVK_NEAREST)};
 			const qvk_bind_image		  images[2] = {{0, from, 0}, {1, to, 1}};
 			const qvk_dispatch_desc		  d = {.program = QVK_TEST_IMAGE, .block = &b, .blocksize = sizeof (b), .images = images, .numimages = 2, .x = 2, .y = 2, .z = 1};
 			const qvk_block_test_sample	  q = {.At = {0, 0, 0, 0}, .Step = {1 / 16.f, 1 / 16.f}, .Flat_ = qvk_sample_part (to, QVK_NEAREST, &level)};
-			const double				  want[4] = {2 + 10, 6 + 10, 12 + 10, 4 * round + 1 + 10};
+			const double				  want[4] = {2 + 10 + 50, 6 + 10 + 60, 12 + 10 + 70, 4 * round + 10 + 80};
 			float						  eyes[44] = {0};
 			qvk_view					  v = {0};
 			qvk_cmd						 *c = qvk_stream_cmd (QVK_VIEWS);
@@ -1793,6 +1875,7 @@ static void Buffers (void)
 					  want[1], want[2], want[3]);
 		}
 		qvk_image_destroy (&from);
+		qvk_image_destroy (&more);
 		qvk_image_destroy (&to);
 	}
 	qvk_frame_end ();
@@ -1809,6 +1892,8 @@ static bool Red (const qvk_state *s) // draws with it into a small picture; true
 	test_t	  t = Whole (s->program, 4, 4);
 	t.s = *s;
 	t.b.Color[0] = t.b.Color[3] = 1;
+	t.b.Cut[0] = t.b.Cut[1] = -2;
+	t.b.Cut[2] = 2;
 	qvk_set_view (c, &noview);
 	DrawWhole (c, &t, NULL, 0);
 	TakeFloats (c, &i, 4, 4);
@@ -1834,7 +1919,7 @@ static void Pipelines (void)
 							   "test   no_such_program  -  -  NONE|RGBA|-|NONE|TRIANGLES  window\n"
 							   "test   test_rect[TARGETS=0]  -  -  NONE|RGBA|-|NONE|POINTS  scene:RGBA8/-/x1/v1\n";
 	const qvk_state warm = {.program = QVK_TEST_RECT, .blend = QVK_BLEND_ALPHA, .cull = QVK_CULL_NONE, .flags = QVK_DEPTH_CLAMP | QVK_ONLY_RGB, .planes = 0};
-	qvk_state		cold = {.program = QVK_TEST_RECT, .cull = QVK_CULL_NONE, .flags = QVK_WIRE | QVK_DEPTH_CLAMP};
+	qvk_state		cold = {.program = QVK_TEST_RECT, .cull = QVK_CULL_NONE, .flags = QVK_DEPTH_CLAMP, .planes = 6};
 	uint32_t		missed;
 	int				k;
 	const char	  **argv = (const char **) com_argv, *mine[4] = {"test", "-vkselftest", "-vkcache", "vkselftest_pipelines.bin"};
@@ -1888,6 +1973,8 @@ static void Pipelines (void)
 		long  size;
 		qvk_wait_idle ();
 		vk_pipelines_close ();
+		if (!k) // (what an earlier run left)
+			fclose (Sys_fopen (mine[3], "wb"));
 		if (k == 2 || k == 3)
 		{
 			f = Sys_fopen (mine[3], k == 2 ? "r+b" : "rb");

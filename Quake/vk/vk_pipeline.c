@@ -784,6 +784,8 @@ VkPipeline vk_pipeline_of (const qvk_cmd *c, const qvk_state *s, bool wait)
 	if (!HasCode (s->program, "a draw"))
 		return VK_NULL_HANDLE;
 	why = Unfit (&vk_programs (NULL)[s->program], s);
+	if (!why && vk_more (s->program)->uses & VK_USES_TILE && !shape->step[c->signature & 3].reads)
+		why = "it reads the tile, and this step has no tile_reads";
 	if (why)
 	{
 		vk_error ("pass \"%s\": a draw with \"%s\": %s", c->chain[c->step].name, vk_programs (NULL)[s->program].name, why);
@@ -1058,7 +1060,7 @@ void qvk_pipelines_warm (const char *list, const char *group)
 				continue;
 			}
 			s.program = program;
-			if (Unfit (&vk_programs (NULL)[program], &s) || (many && !vk_caps.viewport_index) || (shape.map && !(vk_on11 && vk_caps.foveation)) || (shape.rate && (vk_on11 || !vk_caps.foveation)))
+			if (Unfit (&vk_programs (NULL)[program], &s) || (vk_more (program)->uses & VK_USES_TILE && !shape.step[step].reads) || (many && !vk_caps.viewport_index) || (shape.map && !(vk_on11 && vk_caps.foveation)) || (shape.rate && (vk_on11 || !vk_caps.foveation)))
 			{
 				odd++;
 				continue;

@@ -337,11 +337,6 @@ void qvk_draw (qvk_cmd *c, const qvk_draw_desc *d)
 	m = vk_more (d->state->program);
 	if (!GoodBlock (c, p, d->block, d->blocksize))
 		return;
-	if (m->uses & VK_USES_TILE && !st->inputs[0] && !st->inputs[1])
-	{
-		vk_error ("pass \"%s\": \"%s\" reads the tile, and this step has no tile_reads", c->chain[c->step].name, p->name);
-		return;
-	}
 
 	b = Bound (c);
 	if (c->sent.pipeline != pipeline)

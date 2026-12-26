@@ -167,7 +167,8 @@ static VkRenderPass MakeObject (const recipe_t *r)
 				colors = k + 1;
 			resolves |= f->resolve[k] != NONE;
 		}
-		p->depth = Reference (f->depth, f->depthlayout, VK_IMAGE_ASPECT_DEPTH_BIT);
+		// (Both: the specification has the aspects read of input attachments alone, and NVIDIA's driver leaves the stencil out of a step that names the depth.)
+		p->depth = Reference (f->depth, f->depthlayout, VK_IMAGE_ASPECT_DEPTH_BIT | VK_IMAGE_ASPECT_STENCIL_BIT);
 		p->input[0] = Reference (f->input[0], f->inputlayout[0], VK_IMAGE_ASPECT_COLOR_BIT);
 		p->input[1] = Reference (f->input[1], f->inputlayout[1], VK_IMAGE_ASPECT_DEPTH_BIT);
 		for (i = 0; i < r->count; i++)
@@ -177,7 +178,7 @@ static VkRenderPass MakeObject (const recipe_t *r)
 		{
 			const VkFormat format = (VkFormat) r->att[f->depthresolve].format;
 			const bool	   stencil = format != VK_FORMAT_D16_UNORM && format != VK_FORMAT_D32_SFLOAT;
-			p->depthresolve = Reference (f->depthresolve, VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL, VK_IMAGE_ASPECT_DEPTH_BIT);
+			p->depthresolve = Reference (f->depthresolve, VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL, VK_IMAGE_ASPECT_DEPTH_BIT | VK_IMAGE_ASPECT_STENCIL_BIT);
 			p->depthmode = (VkSubpassDescriptionDepthStencilResolve) {.sType = VK_STRUCTURE_TYPE_SUBPASS_DESCRIPTION_DEPTH_STENCIL_RESOLVE,
 																	  .pNext = next,
 																	  .depthResolveMode = VK_RESOLVE_MODE_SAMPLE_ZERO_BIT,
@@ -814,6 +815,7 @@ static void EnterStep (open_t *o)
 	c->view = NULL;
 	c->signature = o->object->shape << 2 | (uint32_t) c->step;
 	st->viewset = VK_NULL_HANDLE;
+	st->pipeline = VK_NULL_HANDLE; // (the share of the samples and the turn count too)
 	st->hasdepth = f->depth != NONE;
 	st->hasstencil = st->hasdepth && vk_has_stencil (qvk_image_info (p->depth.image)->format);
 	st->readonly = p->depth_readonly;
