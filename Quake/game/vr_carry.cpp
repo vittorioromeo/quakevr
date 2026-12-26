@@ -2245,7 +2245,7 @@ void VR_Carry_FitToHand (Ent xPlayer, float xHand, Ent xBox)
 	}
 	else
 	{
-		ternary_77518 = bi::carryfit (xBox, handPos, palm);
+		ternary_77518 = bi::carryfit (xBox, handPos, palm, G->v_forward, G->v_up);
 	}
 	d = (v6 + ternary_77518) - handPos;
 	// xBox.carry_offset_x = d * v_forward;

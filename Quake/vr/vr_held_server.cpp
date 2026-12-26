@@ -101,28 +101,57 @@ namespace
 
 using Triangle = handfit::Triangle;
 
-// Closes the open rims of the triangles `out` (`corners`: each one's three corners' places, numbered): every rim a fan
-// to its middle. A limb is open where it was torn off: the grip's seat, which looks for the sides facing the hand, took
-// that opening for air and put the hand into it.
-void closeRims(const za::Vector<int>& corners, za::Vector<Triangle>& out)
+// Only the bent positions change between catches. Retain the triangle order
+// (gripped part first), welded seam representatives and cap connectivity.
+struct GripTopology
+{
+    struct Member
+    {
+        int corner, group;
+    };
+    struct Edge
+    {
+        int a, b, group;
+    };
+    za::Vector<int>       triangles;
+    za::Vector<Member>    members;
+    za::Vector<Edge>      edges;
+    za::Vector<glm::vec4> sums;
+    int                   own{0};
+};
+
+struct GripTopologies
+{
+    ankerl::unordered_dense::map<const qmodel_t*, za::Vector<GripTopology>> models;
+    auto                                                                    members()
+    {
+        return mem::list(models);
+    }
+};
+mem::Cache<GripTopologies> gripTopologies{"limb grip rims",
+                                          mem::MapChange | mem::GameDirChange | mem::ModelReload |
+                                              mem::ModelSlots}; // seat-shared: server models
+
+void buildRims(GripTopology& topology, const za::Vector<int>& corners, int n)
 {
     const auto key = [](int a, int b) { return (static_cast<za::U64>(a) << 32) | static_cast<za::U64>(b); };
-    ankerl::unordered_dense::map<za::U64, int>   edges;   // from a to b: how often more than from b to a
-    ankerl::unordered_dense::map<int, int>       rim;     // a rim's vertex: another of the same rim (itself: its first)
-    ankerl::unordered_dense::map<int, glm::vec4> middles; // by a rim's first: its vertices' sum, and how many
-    ankerl::unordered_dense::map<int, glm::vec3> at;
+    ankerl::unordered_dense::map<za::U64, int> edges;
+    za::Vector<int>                            last(n), parent(n, -1), group(n, -1);
     for (za::SizeT i = 0; i < corners.size(); i++)
     {
         const int a = corners[i], b = corners[i % 3 == 2 ? i - 2 : i + 1];
         edges[key(a, b)]++;
         edges[key(b, a)]--;
-        at[a] = out[i / 3].p[i % 3];
+        last[a] = static_cast<int>(i);
     }
     const auto firstOf = [&](int v)
     {
-        while (rim.try_emplace(v, v).first->second != v)
+        if (parent[v] < 0)
+            parent[v] = v;
+        while (parent[v] != v)
         {
-            v = rim[v];
+            parent[v] = parent[parent[v]];
+            v         = parent[v];
         }
         return v;
     };
@@ -131,21 +160,40 @@ void closeRims(const za::Vector<int>& corners, za::Vector<Triangle>& out)
         if (count > 0)
         {
             const int a = firstOf(static_cast<int>(edge >> 32)), b = firstOf(static_cast<int>(edge & 0xffffffffu));
-            rim[a] = b;
+            parent[a] = b;
         }
     }
-    for (const auto& [v, next] : rim)
+    for (int v = 0; v < n; ++v)
     {
-        middles[firstOf(v)] += glm::vec4{at[v], 1.f};
+        if (parent[v] < 0)
+            continue;
+        int& g = group[firstOf(v)];
+        if (g < 0)
+        {
+            g = static_cast<int>(topology.sums.size());
+            topology.sums.pushBack(glm::vec4{0.f});
+        }
+        topology.members.pushBack({last[v], g});
     }
     for (const auto& [edge, count] : edges)
     {
-        const int       a = static_cast<int>(edge >> 32), b = static_cast<int>(edge & 0xffffffffu);
-        const glm::vec4 middle = count > 0 ? middles[firstOf(a)] : glm::vec4{0.f};
-        for (int i = 0; i < count; i++)
-        {
-            out.pushBack({{at[b], at[a], glm::vec3{middle} / middle.w}});
-        }
+        const int a = static_cast<int>(edge >> 32), b = static_cast<int>(edge & 0xffffffffu);
+        for (int i = 0; i < count; ++i)
+            topology.edges.pushBack({last[b], last[a], group[firstOf(a)]});
+    }
+}
+
+void closeRims(GripTopology& t, za::Vector<Triangle>& out)
+{
+    const auto at = [&](int i) { return out[i / 3].p[i % 3]; };
+    for (auto& sum : t.sums)
+        sum = glm::vec4{0.f};
+    for (const auto& v : t.members)
+        t.sums[v.group] += glm::vec4{at(v.corner), 1.f};
+    for (const auto& edge : t.edges)
+    {
+        const auto& middle = t.sums[edge.group];
+        out.pushBack({{at(edge.a), at(edge.b), glm::vec3{middle} / middle.w}});
     }
 }
 
@@ -183,45 +231,61 @@ int limbTriangles(edict_t* ent, const qmodel_t* model, const DrawnTransform& xf,
         }
         return xf.modelPoint(at);
     };
-    const auto share = [&](int i)
+    if (only < 0)
     {
-        const ragdoll::VertWeights& w  = rig->weights[static_cast<za::SizeT>(mesh[indexes[i]].vertindex)];
-        float                       of = 0.f;
-        for (int k = 0; k < w.n; k++)
-        {
-            of += w.bone[k] == only ? w.w[k] : 0.f;
-        }
-        return of;
-    };
-    za::Vector<int>                            corners;
-    ankerl::unordered_dense::map<za::U64, int> places;
-    int                                        own = 0;
-    for (const bool mine : {true, false})
-    {
+        out.reserve(hdr->numindexes / 3);
         for (int i = 0; i + 2 < hdr->numindexes; i += 3)
-        {
-            if ((only < 0 || share(i) + share(i + 1) + share(i + 2) > 1.5f) != mine)
-            {
-                continue;
-            }
             out.pushBack({{vertex(i), vertex(i + 1), vertex(i + 2)}});
-            own += mine ? 1 : 0;
-            for (int j = 0; only >= 0 && j < 3; j++)
+        return static_cast<int>(out.size());
+    }
+    auto&     variants = gripTopologies.models[model];
+    const int part     = za::min(only, parts);
+    if (static_cast<int>(variants.size()) <= part)
+        variants.resize(part + 1);
+    GripTopology& t = variants[part];
+    if (t.triangles.empty())
+    {
+        const auto share = [&](int i)
+        {
+            const ragdoll::VertWeights& w  = rig->weights[static_cast<za::SizeT>(mesh[indexes[i]].vertindex)];
+            float                       of = 0.f;
+            for (int k = 0; k < w.n; k++)
             {
-                // (by its place, 0.01 units: a seam of its skin has two vertices in one)
-                const glm::vec3 v  = mdldequant::poseVertex(hdr, 0, mesh[indexes[i + j]].vertindex) * 100.f;
-                const za::U64   at = (static_cast<za::U64>(za::lround(v.x) & 0x1fffff) << 42) |
-                                     (static_cast<za::U64>(za::lround(v.y) & 0x1fffff) << 21) |
-                                     static_cast<za::U64>(za::lround(v.z) & 0x1fffff);
-                corners.pushBack(places.try_emplace(at, static_cast<int>(places.size())).first->second);
+                of += w.bone[k] == only ? w.w[k] : 0.f;
+            }
+            return of;
+        };
+        za::Vector<int>                            corners;
+        ankerl::unordered_dense::map<za::U64, int> places;
+        corners.reserve(hdr->numindexes);
+        for (const bool mine : {true, false})
+        {
+            for (int i = 0; i + 2 < hdr->numindexes; i += 3)
+            {
+                if ((share(i) + share(i + 1) + share(i + 2) > 1.5f) != mine)
+                {
+                    continue;
+                }
+                t.triangles.pushBack(i);
+                t.own += mine ? 1 : 0;
+                for (int j = 0; j < 3; j++)
+                {
+                    // (by its place, 0.01 units: a seam of its skin has two vertices in one)
+                    const glm::vec3 v  = mdldequant::poseVertex(hdr, 0, mesh[indexes[i + j]].vertindex) * 100.f;
+                    const za::U64   at = (static_cast<za::U64>(za::lround(v.x) & 0x1fffff) << 42) |
+                                         (static_cast<za::U64>(za::lround(v.y) & 0x1fffff) << 21) |
+                                         static_cast<za::U64>(za::lround(v.z) & 0x1fffff);
+                    corners.pushBack(places.try_emplace(at, static_cast<int>(places.size())).first->second);
+                }
             }
         }
+        buildRims(t, corners, static_cast<int>(places.size()));
     }
-    if (only >= 0)
-    {
-        closeRims(corners, out);
-    }
-    return own;
+    out.reserve(t.triangles.size() + t.edges.size());
+    for (int i : t.triangles)
+        out.pushBack({{vertex(i), vertex(i + 1), vertex(i + 2)}});
+    closeRims(t, out);
+    return t.own;
 }
 
 bool drawnTriangles(edict_t* ent, const qmodel_t* model, za::Vector<Triangle>& out)
@@ -1691,7 +1755,7 @@ const CarryProbe& carryProbe(int h)
 {
     return carryProbes[h];
 }
-glm::vec3 surfaceFit(edict_t* ent, const glm::vec3& hand, const glm::vec3& palm)
+glm::vec3 surfaceFit(edict_t* ent, const glm::vec3& hand, const glm::vec3& palm, glm::vec3 forward, glm::vec3 up)
 {
     // Never pushed further out than this (round 21, second pass: was half a metre; a thing is taken only where
     // the fist touches it now, so a big thing gripped deep inside its box no longer floats away), nor drawn
@@ -1706,31 +1770,7 @@ glm::vec3 surfaceFit(edict_t* ent, const glm::vec3& hand, const glm::vec3& palm)
         return glm::vec3{0.f};
     }
 
-    // The hand's axes: the player's whose hand grips (its forward and up; the palm faces its side). The nearest hand,
-    // the hold asked for being up to a fit's length off the one that grips.
     const glm::vec3 p = glm::normalize(palm);
-    glm::vec3       forward{0.f}, up{0.f};
-    {
-        using namespace progs;
-        const FieldOffsets& f       = fields();
-        float               nearest = (mostPush + mostPull) * units::metresToUnits();
-        for (int i = 1; i <= svs.maxclients; i++)
-        {
-            edict_t* player = EDICT_NUM(i);
-            for (const auto& [pos, rot] : {za::Pair{f.handpos, f.handrot}, za::Pair{f.offhandpos, f.offhandrot}})
-            {
-                const float off = pos >= 0 && rot >= 0 ? glm::distance(fieldVec(player, pos), hand) : nearest;
-                if (off < nearest)
-                {
-                    const glm::vec3 angles = fieldVec(player, rot);
-                    const glm::mat3 axes   = axesFromAngles(&angles[0], true);
-                    nearest                = off;
-                    forward                = axes[0];
-                    up                     = axes[2];
-                }
-            }
-        }
-    }
     if (glm::length(forward) == 0.f || za::fabs(glm::dot(forward, p)) > 0.1f) // not found: any upright pair across the palm
     {
         up      = za::fabs(p.z) < 0.9f ? glm::vec3{0.f, 0.f, 1.f} : glm::vec3{1.f, 0.f, 0.f};

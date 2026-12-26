@@ -449,7 +449,7 @@ bool viewTest(testkit::Tally& t, const char* name, const char* phase, int& fxCar
     {
         // drillsound: the main hand's drill's layers (vr_drillsound.cpp). `sound spin`: running, the trigger held: the
         // motor up, flat out over its idle (then the peaks reset); `sound bore`: since then the bit ground a wall
-        // (a material's layer up) and was pushed into it (a load); `sound old`: vr_drill_sound_old 1: none of it.
+        // (a material's layer up) and was pushed into it (a load).
         const char*             what       = Cmd_Argc() > 2 ? Cmd_Argv(2) : "";
         const drillsound::Probe ds         = drillsound::probe(HAND_MAIN);
         constexpr const char*   surfaces[] = {"idle", "run", "stone", "metal", "wood"};
@@ -488,13 +488,9 @@ bool viewTest(testkit::Tally& t, const char* name, const char* phase, int& fxCar
             t.check(grind > 0.1f, name, "a wall's grind layer up");
             t.check(ds.peakLoad > 0.05f, name, "the bit pushed into the wall (a load)");
         }
-        else if (!strcmp(what, "old"))
-        {
-            t.check(ds.playing == 0 && ds.motor <= 0.f, name, "vr_drill_sound_old 1: no layer of the client's");
-        }
         else
         {
-            t.check(false, name, "sound spin, bore or old");
+            t.check(false, name, "sound spin or bore");
         }
         t.verdict(name);
         return true;

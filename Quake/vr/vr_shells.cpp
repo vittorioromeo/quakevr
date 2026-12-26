@@ -10,6 +10,7 @@
 // there (a lift gone down). Going into water, slime or lava it makes a tiny splash, a ripple and a quiet plip
 // (enterLiquid), and the liquid takes most of its speed: it then sinks slowly.
 
+#include "vr/vr_reload_geometry.hpp"
 #include "q_types.h"
 #include "vr_clientstamp.hpp"
 #include "vr_hand.hpp"
@@ -1144,7 +1145,7 @@ void step(const SeatStep& own, const view::ViewEntity (&weapons)[2])
         {
             const view::ViewEntity& ve      = weapons[pe.hand];
             const Weapon*           w       = ve.visible ? weaponFor(ve.ent.model) : nullptr;
-            const float             target  = za::clamp(vr_reload_ssg_open_angle.value, 0.f, 80.f);
+            const float             target  = qvr::reloadgeometry::openAngle(vr_reload_ssg_open_angle.value);
             const bool              barrels = view::ssgOpenAngle(pe.hand) >= target - 0.01f;
             const bool              posed   = !flatplay::active() || flatreload::openShare(pe.hand) >= 0.999f;
             if (!w || w->model != modelmeta::Id::VShot2 || (barrels && posed) || cl.time >= pe.created + afterOpenWait)

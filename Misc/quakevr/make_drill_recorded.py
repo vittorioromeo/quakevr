@@ -2,7 +2,6 @@
 # make_drill_recorded.py -- the drill's recorded sounds (drillsound, ROUND28 "drillsound"): cut, layered and looped from
 # recordings released under CC0 (public domain; credited in docs/vr-port/CREDITS.md, "Drill sounds"), into
 # quakevr/sound/vr/drill/ (22050 Hz, mono, 16-bit PCM; the loops with a cue point Quake loops from).
-# They replace make_drill_sounds.py's synthesised set (still made and kept: vr_drill_sound_old 1 plays it, an A/B).
 #
 # The sources are Freesound's high-quality OGG previews (the sound's page links them; no login needed), downloaded on
 # 2026-12-11. Put them into one folder, named fs_<id>.ogg, and run

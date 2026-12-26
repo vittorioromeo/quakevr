@@ -12,6 +12,7 @@ parse in ~435 files) and an edit of the list recompiles only the users of the ar
 import os
 import re
 import sys
+from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TREE = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
@@ -75,6 +76,53 @@ def text_of(header, names, prefs):
     return "\n".join(lines)
 
 
+def check_ownership(prefs):
+    """Check the wire, the VM slot types, and archived game/engine reads together."""
+    vr = Path(VR)
+    game = vr.parent / "game"
+    wire = (vr / "vr_prefs_wire.hpp").read_text(encoding="utf-8")
+    fields = re.findall(r'"(\w+)"', wire.split("prefNames[] = {", 1)[1].split("}", 1)[0])
+    sent = set(fields)
+    issues = []
+    if len(sent) != len(fields):
+        issues.append("duplicate preference in the wire order")
+    tunables = set(re.findall(r"^QVR_TUNABLE\((\w+),", (vr / "vr_tunables.inc").read_text(encoding="utf-8"), re.M))
+    for name in sorted((sent ^ prefs) - tunables):
+        issues.append(f"{name}: wire table and QVR_PREF disagree")
+    for path in [game / "game_globals.h", *sorted((game / "gview").glob("*.h"))]:
+        for kind, name in re.findall(r"\b(float|game::PrefHandle)\s+cvarh_(\w+);", path.read_text(encoding="utf-8")):
+            if (kind == "game::PrefHandle") != (name in sent):
+                issues.append(f"{path.name}: cvarh_{name} needs the VM type matching its preference status")
+
+    def reads(paths, expr):
+        names = set()
+        for path in paths:
+            if "test" in path.stem:
+                continue
+            code = re.sub(r"//[^\n]*|/\*.*?\*/", "", path.read_text(encoding="utf-8", errors="replace"), flags=re.S)
+            names.update(re.findall(expr, code))
+        return names
+
+    # Existing unclassified archived pairs. Do not silently grow the set as
+    # more player controls start influencing the VM. Debug/UI-only code is exempt.
+    legacy = set("""
+        vr_box3d_hand_push vr_decap vr_dummy_dents vr_dummy_gib vr_dummy_streams
+        vr_gib_blood vr_limbs vr_limbs_mass_scale vr_magholster_flight_time vr_magholster_land_time
+        vr_magholster_return_distance vr_magholster_return_time vr_magholster_zip_volume
+        vr_melee_fist_mirror vr_melee_fist_width vr_revolver_eject_impulse vr_runsetup_ask
+        vr_smallgibs vr_smallgibs_brains vr_snd_pitch_jitter vr_tutorial_started vr_world_scale vr_wounds_wet_time
+    """.split())
+    rows = (vr / "vr_cvars.inc").read_text(encoding="utf-8")
+    archived = set(re.findall(r"^QVR_CVAR\((\w+),[^)\n]*CVAR_ARCHIVE", rows, re.M))
+    tagged = set(re.findall(r"^QVR_CVAR\((\w+),[^)\n]*QVR_(?:PREF|RULE|OWN)\b", rows, re.M))
+    host = reads(game.glob("*.cpp"), r"\bcvar_hget\s*\(\s*G->cvarh_(vr_\w+)")
+    skip = ("_server", "_menu", "_ad_", "_scenario", "_bench", "_diag")
+    engine = reads((p for p in vr.glob("vr_*.cpp") if not any(t in p.stem for t in skip)), r"\b(vr_\w+)\.value")
+    for name in sorted((archived & host & engine) - tagged - legacy):
+        issues.append(f"{name}: classify shared game/engine reads with QVR_RULE, QVR_PREF or QVR_OWN")
+    return issues
+
+
 def main():
     check = "--check" in sys.argv
     table = areas()
@@ -85,6 +133,12 @@ def main():
         return 0
     bad = []
     prefs = pref_names()
+    if check:
+        issues = check_ownership(prefs)
+        if issues:
+            for issue in issues:
+                print("cvar_ownership: " + issue)
+            return 1
     os.makedirs(OUT, exist_ok=True)
     for h, ns in sorted(table.items()):
         p = os.path.join(OUT, h)

@@ -19,25 +19,47 @@ public:
     // Asks for the file's date; nothing while the last question is on its way.
     void ask(const char* path)
     {
-        if (!answer_.valid())
+        if (pending_)
         {
-            answer_ = jobs::async([p = za::String{path}] { return lastWriteTime(p.cStr()); });
+            return;
+        }
+        // The worker needs its own snapshot even if the caller changes game or reuses its buffer.
+        path_.clear();
+        path_ += path;
+        pending_ = true;
+        if (jobs::Pool* pool = jobs::pool())
+        {
+            task_.post(*pool, query, this);
+        }
+        else
+        {
+            query(this);
         }
     }
 
     // True once for each answer: the date (0: no such file) in `stamp`. The file may have changed since.
     [[nodiscard]] bool take(za::I64& stamp)
     {
-        if (!answer_.ready())
+        if (!pending_ || !task_.ready())
         {
             return false;
         }
-        stamp = answer_.get();
+        stamp    = stamp_;
+        pending_ = false;
         return true;
     }
 
 private:
-    jobs::Future<za::I64> answer_;
+    static void query(void* context)
+    {
+        auto& self  = *static_cast<StampAsk*>(context);
+        self.stamp_ = lastWriteTime(self.path_.cStr());
+    }
+
+    za::String path_;
+    za::I64    stamp_{0};
+    bool       pending_{false};
+    jobs::Task task_; // destroyed first, joins before the snapshot goes away
 };
 
 } // namespace qvr::files

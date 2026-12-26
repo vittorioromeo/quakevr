@@ -19,7 +19,7 @@ static qboolean	aliassortbusy; // seat-shared
 entity_t **R_AliasSortByProgram (entity_t **ents, int count)
 {
 	int i, sum;
-	if (count < 3 || count > MAX_VISEDICTS || aliassortbusy || ((int) r_perf_off.value & 256))
+	if (count < 3 || count > MAX_VISEDICTS || aliassortbusy || (r_perf_mask & 256))
 		return ents;
 	memset (aliassortbins, 0, sizeof (aliassortbins));
 	for (i = 0; i < count; i++)

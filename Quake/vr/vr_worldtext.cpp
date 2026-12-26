@@ -61,6 +61,7 @@ unsigned clientTokenSignature{0}; // msgtokens::signature() the boards' tokens w
 struct ViewMessage
 {
     za::String text;
+    za::String panelText;
     double     start{0.0};
     double     end{0.0};
     bool       arena{false}; // the Survival Arena's (QVR_SVC_ARENAMESSAGE)
@@ -181,9 +182,11 @@ void clientParseViewMessage(bool arena)
     }
     mine.arena = arena;
     mine.text.clear();
+    mine.panelText.clear();
     const char* blank = ZA_STRSTR(text, "\n\n");
     for (const char* c = text; *c; c++)
     {
+        mine.panelText += static_cast<char>(*c & 0x7f);
         mine.text += static_cast<char>(blank && c < blank ? (*c | 0x80) : *c);
     }
     mine.start = cl.time;
@@ -214,14 +217,9 @@ void viewMessageFrame()
     {
         // The flat screen's centre print style (vr_center_panel): the same panel as the game's centre prints, Quake's fade at
         // the end of its time (con_notifyfade). (The blank-line marking's high bits off: that coloured the first paragraph.)
-        za::String plain;
-        for (const char c : mine.text)
-        {
-            plain += static_cast<char>(c & 0x7f);
-        }
         const float fade = za::max(con_notifyfade.value * con_notifyfadetime.value, 0.f);
         const float left = static_cast<float>(mine.end - cl.time);
-        panel::centerShow(plain.cStr(), fade > 0.f ? za::min(left / fade, 1.f) : 1.f);
+        panel::centerShow(mine.panelText.cStr(), fade > 0.f ? za::min(left / fade, 1.f) : 1.f);
         return;
     }
     setup::drawViewText(mine.text, 0.f); // as the calibration's welcome

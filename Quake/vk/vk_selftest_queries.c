@@ -1,10 +1,13 @@
-// Quake/vk/vk_selftest_queries.c -- `-vkselftest queries`: times that grow with the work, how late they come, counts over an interrupted
-// pass, a pass's timestamps, labels, what an error leaves open, faults on purpose.
+// Quake/vk/vk_selftest_queries.c -- `-vkselftest queries`: times that grow with the work, how late they come, counts of real draws,
+// over an interrupted pass too, a pass's timestamps, labels, what an error leaves open, faults on purpose.
 #include "../q_stdinc.h"
 #include "../sys.h"
 #include "../common.h"
 #include "../console.h"
 #include "vk_core.h"
+#ifdef QVK_HAVE_VK_DRAW
+#include "qvk_programs.h"
+#endif
 
 #if VK_DEVELOPER
 #define WORK_BYTES (32u << 20)
@@ -135,6 +138,100 @@ static void Many (void)
 	vk_check (qvk_query_done ((qvk_query) {0}, out) && !out[0], "no query has no end");
 }
 
+#ifdef QVK_HAVE_VK_DRAW
+static void Triangle (qvk_cmd *c, qvk_rect r) // over the whole picture, cut to r
+{
+	const qvk_state			  s = {.program = QVK_FORMS_BIG, .cull = QVK_CULL_NONE};
+	const qvk_block_forms_big b = {.Source_ = qvk_black (QVK_2D)};
+	const qvk_draw_desc		  d = {.state = &s, .block = &b, .blocksize = sizeof (b), .count = 3, .scissor = r};
+	qvk_draw (c, &d);
+}
+
+// Triangles whose pixels are known, some reads between them that interrupt their pass. around: the query runs around the pass.
+static void Count (qvk_query_kind kind, int views, int reads, bool around)
+{
+	enum { W = 24, H = 16 };
+	static const qvk_view view;
+	const qvk_image_desc  d = {.name = "counted", .format = QVK_RGBA8, .kind = views > 1 ? QVK_2D_ARRAY : QVK_2D, .width = W, .height = H, .layers = views, .use = QVK_DRAWN};
+	const qvk_rect		  all = {0, 0, W, H}, some = {2, 4, 6, 8}, beyond = {W + 4, 0, 4, 4};
+	const int			  draws = 1 + q_max (reads, 1);
+	const uint64_t		  pixels = (uint64_t) views * (W * H + (draws - 1) * 6 * 8);
+	qvk_image			  i = qvk_image_create (&d);
+	const qvk_pass		  p = {.name = "counted", .color = {{.image = i, .load = QVK_CLEAR}}, .views = (uint8_t) views};
+	qvk_cmd				 *c = qvk_stream_cmd (QVK_EYES);
+	qvk_query			  q = {0}, none = {0};
+	uint64_t			  out[4], nothing[4] = {0};
+	uint32_t			  word;
+	int					  k;
+	char				  text[64];
+	q_snprintf (text, sizeof (text), "kind %d, %d views, %d reads%s", kind, views, reads, around ? ", around the pass" : "");
+	if (around)
+		q = qvk_query_begin (c, kind, "around a pass");
+	c = qvk_pass_begin (QVK_EYES, &p, 1);
+	qvk_set_view (c, &view);
+	if (!around)
+	{
+		Triangle (c, all); // (before it and after it: not counted)
+		q = qvk_query_begin (c, kind, "in a pass");
+	}
+	Triangle (c, all);
+	for (k = 1; k < draws; k++)
+	{
+		if (reads)
+			vk_check (qvk_read_buffer ((qvk_range) {work, 0, 4}, &word), "a read in the middle of a pass");
+		Triangle (c, some);
+	}
+	if (!around)
+	{
+		qvk_query_end (c, q);
+		Triangle (c, all);
+		none = qvk_query_begin (c, kind, "nothing to see");
+		Triangle (c, beyond);
+		qvk_query_end (c, none);
+	}
+	qvk_pass_end (c);
+	if (around)
+		qvk_query_end (c, q);
+	Wait (q, out);
+	vk_check (qvk_query_done (none, nothing), "the second count of a frame didn't come with the first");
+	if (kind == QVK_Q_ANY)
+		vk_check (out[0] == 1 && !nothing[0], "%s: %u, and %u where nothing is", text, (unsigned) out[0], (unsigned) nothing[0]);
+	else if (kind == QVK_Q_SAMPLES)
+		vk_check (out[0] == pixels && !nothing[0], "%s: %u samples, not %u; %u where nothing is", text, (unsigned) out[0], (unsigned) pixels, (unsigned) nothing[0]);
+	else
+	{
+		// A device may shade a view's vertices for both at once, and may count what helps at a triangle's edge.
+		vk_check (out[0] >= (uint64_t) draws * 3 && out[0] <= (uint64_t) (draws * 3 * views), "%s: %u vertices of %d triangles", text, (unsigned) out[0], draws);
+		vk_check (out[1] >= (uint64_t) draws && out[1] <= (uint64_t) (draws * views), "%s: %u primitives of %d", text, (unsigned) out[1], draws);
+		vk_check (out[2] >= pixels && out[2] <= pixels + pixels / 8, "%s: %u fragments of %u pixels", text, (unsigned) out[2], (unsigned) pixels);
+		vk_check (!nothing[2], "%s: %u fragments where nothing is", text, (unsigned) nothing[2]);
+	}
+	qvk_image_destroy (&i);
+}
+
+static void Counts (void)
+{
+	VkPhysicalDeviceFeatures2 f = {.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2};
+	const uint32_t			  errors = vk_errors;
+	int						  kind, views, reads, cases = 0;
+	vkGetPhysicalDeviceFeatures2 (vk.gpu, &f);
+	vk_pipelines_patient (true);
+	for (kind = QVK_Q_ANY; kind <= QVK_Q_STATS; kind++)
+	{
+		if ((kind == QVK_Q_STATS && !f.features.pipelineStatisticsQuery) || (kind == QVK_Q_SAMPLES && !f.features.occlusionQueryPrecise))
+			continue;
+		for (reads = 0; reads < 3; reads++, cases++)
+		{
+			for (views = 1; views <= 2; views++)
+				Count ((qvk_query_kind) kind, views, reads, false);
+			Count ((qvk_query_kind) kind, 1, reads, true);
+		}
+	}
+	vk_check (vk_errors == errors, "an error while counting: %s", vk_errortext);
+	Con_SafePrintf ("queries: pixels, vertices and fragments of real draws counted, %d cases, each in one view, in two and around its pass\n", cases);
+}
+#endif
+
 static void Abort (void)
 {
 	qvk_cmd		  *c = qvk_stream_cmd (QVK_VIEWS);
@@ -182,6 +279,13 @@ static void Faults (void)
 	c = qvk_stream_cmd (QVK_VIEWS);
 	qvk_label_begin (c, "a group");
 	FAULT (qvk_frame_end (), "a group", "qvk_label_end is missing");
+	// A pass that was refused: what is asked of it does nothing.
+	before = vk_errors;
+	qvk_label_begin (NULL, "nowhere");
+	b = qvk_query_begin (NULL, QVK_Q_SAMPLES, "nowhere");
+	qvk_query_end (NULL, b);
+	qvk_label_end (NULL);
+	vk_check (!b.id && vk_errors == before, "queries and labels of no pass: %s", vk_errortext);
 	Con_SafePrintf ("queries: %u faults on purpose, each said in words\n", faults);
 }
 
@@ -192,6 +296,9 @@ void vk_selftest_queries (void)
 	qvk_frame_end ();
 	Times ();
 	Many ();
+#ifdef QVK_HAVE_VK_DRAW
+	Counts ();
+#endif
 	Abort ();
 	Faults ();
 	qvk_buffer_destroy (&work);

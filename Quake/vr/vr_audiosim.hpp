@@ -317,13 +317,13 @@ private:
     void                     releaseBuilt(Built& b);
     void                     releaseParts();
 
-    jobs::Future<void> directTask;
-    jobs::Future<void> reflectionsTask;
-    DirectJob          directJob;      // the running direct task's (the main thread's between tasks)
-    ReflectionsJob     reflectionsJob; // the same for reflections
-    double             lastDirect{-1e9};
-    double             lastReflections{-1e9};
-    IPLVector3         lastReflectionsAt{0.f, 0.f, 0.f}; // the listener's place at the last run (Steam Audio's metres)
+    jobs::Task     directTask;
+    jobs::Task     reflectionsTask;
+    DirectJob      directJob;      // the running direct task's (the main thread's between tasks)
+    ReflectionsJob reflectionsJob; // the same for reflections
+    double         lastDirect{-1e9};
+    double         lastReflections{-1e9};
+    IPLVector3     lastReflectionsAt{0.f, 0.f, 0.f}; // the listener's place at the last run (Steam Audio's metres)
 
     mutable za::AtomicMutex             mutex; // guards what follows
     za::Array<DirectResult, maxSources> directOut{};

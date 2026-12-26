@@ -311,7 +311,7 @@ void upload(int x, int y, int w, int h, const unsigned* texels)
         if (merging)
         {
             // (a block the texture holds as it is already, a surface lit the same as last frame: not sent again)
-            if (changed || (static_cast<int>(r_perf_off.value) & 8))
+            if (changed || (r_perf_mask & 8))
             {
                 dlightmapScratch.dirty.pushBack({0, x, y, w, h});
             }
@@ -362,7 +362,7 @@ void beginUploads()
         atlasFresh = true; // (its zeros not the texture's: every block this frame sent)
         atlasValid = true;
     }
-    merging = !(static_cast<int>(r_perf_off.value) & 2);
+    merging = !(r_perf_mask & 2);
     dlightmapScratch.dirty.clear();
     for (Band& b : bands)
     {
@@ -450,8 +450,7 @@ void uploadMerged()
         const Block& b  = dirty[i];
         const int    x0 = za::min(cur.x, b.x), y0 = za::min(cur.y, b.y);
         const int    x1 = za::max(cur.x + cur.w, b.x + b.w), y1 = za::max(cur.y + cur.h, b.y + b.h);
-        if ((x1 - x0) * (y1 - y0) - cur.w * cur.h - b.w * b.h <=
-            ((static_cast<int>(r_perf_off.value) & 2048) ? mergeTexelsWide : mergeTexels))
+        if ((x1 - x0) * (y1 - y0) - cur.w * cur.h - b.w * b.h <= ((r_perf_mask & 2048) ? mergeTexelsWide : mergeTexels))
         {
             cur = {0, x0, y0, x1 - x0, y1 - y0};
             continue;
