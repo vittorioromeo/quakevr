@@ -668,7 +668,7 @@ struct Kind
     bool         apart      = false; // an eye a pass
     bool         flipped    = true;  // a negative viewport height, as the runtime's images want it
     bool         sizes      = false; // the sizes of the fragments in place of the scene
-    bool         smallTiles = false; // four large colours more, that nothing writes: the tiles become small
+    uint32_t     ballast    = 0;     // so many large colours more (4 at most), that nothing writes: the tiles get smaller
     const Image* target     = nullptr; // an image of the probe's own in the runtime's place, which then gets nothing
 };
 
@@ -737,7 +737,7 @@ struct Rig
         return found;
     }
 
-    /// The large colours of the kinds with smallTiles.
+    /// The large colours of the kinds with ballast.
     [[nodiscard]] const std::array<Image, 4>& ballast(bool subsampled)
     {
         std::array<Image, 4>& found = ballasts[subsampled ? 1 : 0];
@@ -865,13 +865,10 @@ private:
 
         desc.steps.push_back({.colours = {scene}, .depth = 1});
 
-        if (kind.smallTiles)
+        for (uint32_t i = 0; i < kind.ballast; ++i)
         {
-            for (const Image& one : rig.ballast(chain.desc.subsampled))
-            {
-                desc.steps[0].colours.push_back(static_cast<uint32_t>(desc.attachments.size()));
-                desc.attachments.push_back({.image = &one, .store = VK_ATTACHMENT_STORE_OP_DONT_CARE});
-            }
+            desc.steps[0].colours.push_back(static_cast<uint32_t>(desc.attachments.size()));
+            desc.attachments.push_back({.image = &rig.ballast(chain.desc.subsampled)[i], .store = VK_ATTACHMENT_STORE_OP_DONT_CARE});
         }
 
         if (kind.smokeStep)
@@ -1376,8 +1373,8 @@ void testMap(Rig& rig)
         // With tiles as they come, and with small ones, which show the map better: a tile has one density.
         for (const Kind& kind : {Kind{.name = "one pass"},
                                  Kind{.name = "an eye a pass", .apart = true},
-                                 Kind{.name = "one pass, small tiles", .smallTiles = true},
-                                 Kind{.name = "an eye a pass, small tiles", .apart = true, .smallTiles = true}})
+                                 Kind{.name = "one pass, small tiles", .ballast = 4},
+                                 Kind{.name = "an eye a pass, small tiles", .apart = true, .ballast = 4}})
         {
             Kind mine  = kind;
             mine.chain = chain.get();
@@ -1399,7 +1396,7 @@ void testMap(Rig& rig)
                   "%s",
                   wordsOf(fine).c_str());
 
-            if (kind.smallTiles && !kind.apart)
+            if (kind.ballast != 0 && !kind.apart)
             {
                 const double apart = fine[0].x - fine[1].x;
                 value("xr, " + images + ", each eye has a centre of its own",
@@ -1433,9 +1430,12 @@ void testMap(Rig& rig)
                                  Kind{.name = "the same again", .chain = plain.get()},
                                  Kind{.name = "subsampled images", .chain = subsampled.get()},
                                  Kind{.name = "plain images, an eye a pass", .chain = plain.get(), .apart = true},
-                                 Kind{.name = "subsampled images, an eye a pass", .chain = subsampled.get(), .apart = true}})
+                                 Kind{.name = "subsampled images, an eye a pass", .chain = subsampled.get(), .apart = true},
+                                 Kind{.name = "plain images, smaller tiles", .chain = plain.get(), .ballast = 1},
+                                 Kind{.name = "plain images, still smaller tiles", .chain = plain.get(), .ballast = 2}})
         {
             drawn.push_back(std::make_unique<Drawn>(rig, kind));
+            drawn.back()->pass().describe("xr, foveation high, " + kind.name);
         }
 
         measureFrames(rig, "foveation high, kinds of images", drawn);
@@ -1455,8 +1455,8 @@ void testCentre(Rig& rig)
     const auto  chain = runtime.makeChain({.name = "centre", .foveated = true, .subsampled = !plain, .readable = true},
                                          XR_FOVEATION_LEVEL_HIGH_FB);
     Unpacker    unpacker{rig};
-    const Drawn down{rig, {.name = "upside down", .chain = chain.get(), .sizes = true, .smallTiles = true}};
-    const Drawn up{rig, {.name = "upright", .chain = chain.get(), .flipped = false, .sizes = true, .smallTiles = true}};
+    const Drawn down{rig, {.name = "upside down", .chain = chain.get(), .sizes = true, .ballast = 4}};
+    const Drawn up{rig, {.name = "upright", .chain = chain.get(), .flipped = false, .sizes = true, .ballast = 4}};
     const auto  see = [&](const Drawn& drawn) { return finesOf(picturesOf(rig, drawn, &unpacker)); };
 
     // Rows of the image: 0 is the first in memory, which the compositor shows at the top.
@@ -1686,6 +1686,7 @@ void testSrgb(Rig& rig)
         const auto encodedChain = with(encoded);
         const auto bothChain    = with(both);
         const auto unormChain   = with(unorm);
+        const auto copiedChain  = with({.name = "UNORM, asked for copying from", .format = VK_FORMAT_R8G8B8A8_UNORM, .isMutable = false, .readable = true});
         DrawnList  drawn;
         const auto add = [&](Kind kind)
         {
@@ -1694,6 +1695,7 @@ void testSrgb(Rig& rig)
         };
         add({.name = "UNORM", .chain = unormChain.get()});
         add({.name = "the same again", .chain = unormChain.get()});
+        add({.name = "UNORM, asked for copying from", .chain = copiedChain.get()});
         add({.name = "sRGB, sRGB view", .chain = encodedChain.get()});
         add({.name = "sRGB, mutable, sRGB view", .chain = bothChain.get()});
         add({.name = "sRGB, mutable, UNORM view", .chain = viewedChain.get()});
