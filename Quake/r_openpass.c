@@ -39,6 +39,7 @@ qvk_cmd *R_BeginPass (qvk_stream s, const qvk_pass *chain, int count, const r_vi
 	open->name = chain[0].name;
 	open->stream = s;
 	numopenpasses++;
+	R_PassSeen (s, chain, count);
 	return open->cmd;
 }
 

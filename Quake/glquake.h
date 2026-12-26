@@ -825,6 +825,7 @@ typedef struct glframebufs_s {
 	int				scene_width, scene_height;
 	float			scene_factor;
 	qboolean		token; // the window's, a token's size as nothing shows it (VR_WindowTargetsToken)
+	int				format; // qvk_format: the scene's and the composite's colours (gl_rmain.c)
 // QVR END
 } glframebufs_t;
 
