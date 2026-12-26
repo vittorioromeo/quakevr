@@ -25,8 +25,10 @@
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/String/String.hpp"
+#include "Zancle/String/ToString.hpp"
 #include "vr_api_runtime.h"
 
+#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <sys/stat.h>
@@ -202,6 +204,42 @@ bool createDirectories(const char* path)
         }
     }
     return isDirectory(path);
+}
+
+za::String createUniqueDirectory(const za::String& parent, const char* prefix)
+{
+    if (!createDirectories(parent.cStr()))
+    {
+        return {};
+    }
+    const za::String base = parent + "/" + prefix + "-";
+    for (unsigned i = 1; i != 0; ++i)
+    {
+        za::String path = base + za::toString(i);
+#ifdef _WIN32
+        wchar_t w[MAX_PATH];
+        if (!wide(path.cStr(), w))
+        {
+            return {};
+        }
+        if (!CreateDirectoryW(w, nullptr))
+        {
+            if (GetLastError() == ERROR_ALREADY_EXISTS)
+                continue;
+            return {};
+        }
+#else
+        if (mkdir(path.cStr(), 0700) != 0)
+        {
+            if (errno == EEXIST)
+                continue;
+            return {};
+        }
+#endif
+        VR_FileCacheForget();
+        return path;
+    }
+    return {};
 }
 
 bool exists(const char* path)

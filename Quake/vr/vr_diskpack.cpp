@@ -852,8 +852,8 @@ namespace qvr::diskcache
 bool testWriteQueue();
 }
 
-// vr_disk_pack_test (ROUND26 "diskcache"): the packs' layer on a test folder (`<cache root>/packtest`, removed at its
-// start and end): records written and read back the same (in the session, from the next session's segment), a
+// vr_disk_pack_test (ROUND26 "diskcache"): the packs' layer in a private test folder, removed at the end:
+// records written and read back the same (in the session, from the next session's segment), a
 // damaged record, index, short and other-version segment each read as missing and made again, a stale build's folder
 // not read, many segments merged into one; newest first (gemrev4: a key written twice in the new records, the batches
 // being written and one segment; an older build's uptime names across a boot (write times); ours after them, and
@@ -871,8 +871,13 @@ extern "C" void VR_DiskPackTest_f(void)
         tally.check(ok);
     };
     check(testWriteQueue(), "parallel producers, every queued write completes once across ring wraparounds");
-    const za::String top = root() + "/packtest";
-    qvr::files::removeAll(top.cStr());
+    const za::String top = qvr::files::createUniqueDirectory(root(), "packtest");
+    if (top.empty())
+    {
+        check(false, "create a private pack test directory");
+        tally.verdict(testName);
+        return;
+    }
     Store st;
     {
         za::LockGuard busy(st.lock);
