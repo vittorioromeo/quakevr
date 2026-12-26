@@ -35,6 +35,7 @@ Quake/gl_fog.c|@localStatic 1
 Quake/gl_mesh.c|@cl 2
 Quake/gl_model.c|@localStatic 2
 Quake/gl_model_view.c|@loop:for(inti=0;i<seat->cstate.maxclients;i++) 1
+Quake/gl_null.c|@localStatic 1
 Quake/gl_refrag.c|@cl 8
 Quake/gl_refrag.c|@cl_numvisedicts 4
 Quake/gl_refrag.c|@cl_visedicts 5

@@ -86,6 +86,7 @@ extern	int		nummodes;
 
 void	VID_Init (void); //johnfitz -- removed palette from argument list
 void	VID_Shutdown (void); // Called at shutdown
+void	VID_EndCoreFrame (void); // QVR: the Vulkan core's frame submitted, the next one open (vk/qvk.h: qvk_frame_end)
 
 void	VID_SyncCvars (void);
 void	VID_Toggle (void);

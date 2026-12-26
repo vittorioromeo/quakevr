@@ -8,6 +8,7 @@
 #  3. vr_flat_hdr_force 1 (NVIDIA: the D3D12 bridge): 2, then the scRGB swapchain's presented image against GL's target
 #     mapped on the CPU, pixel for pixel; then HDR turned off: the swapchain back to SDR, GL's image presented.
 # Each run ends on "flathdr_test: N passed, M failed".
+source "$(dirname "$0")/vulkan/not_drawn.sh"
 AGENT=${1:?agent}
 KIT=${KIT:-C:/OHWorkspace/qvr-kit}
 fails=0
