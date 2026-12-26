@@ -12,7 +12,7 @@ namespace qvr::clientprefs::wire
 // The per-player preferences: settings of how a player's own hands and controls work that the server's code reads (each
 // by the player's name: bi::clientpref, clientprefs::of; vr_prefcvar.hpp). Balance stays the server's (server rules:
 // vr_serverrules.cpp, B6); what only his own client reads needs no sending. The list's order is the "vr_prefs"
-// command's: QVR_NET_VERSION changes with it, except for one added at its end (prefCountFirst, below).
+// command's: QVR_NET_VERSION changes with it, including additions to the tail.
 inline constexpr const char* prefNames[] = {
     // how he holds the guns (each hand's aim)
     "vr_gunangle",
@@ -102,12 +102,11 @@ constexpr int prefCount = static_cast<int>(sizeof(prefNames) / sizeof(prefNames[
 // it without the search.
 constexpr int netRatePref = prefIndex("vr_net_rate");
 static_assert(netRatePref >= 0, "vr_net_rate is a per-player preference");
-constexpr int prefsCommandVersion = 1; // "vr_prefs <version> <count> <values>": another version's is ignored
-// The list's length as QVR_NET_VERSION 76 first had it. A server of that version ignores a list of any other length, so
-// a client sends this much always, then the whole list too while a later preference is not at its default; a server
-// takes any length from this on, the rest at their defaults. (Raising QVR_NET_VERSION: this back to prefCount.)
-constexpr int prefCountFirst = prefIndex("vr_player_plates") + 1;
-static_assert(prefCountFirst > 0 && prefCountFirst <= prefCount, "the first list is the list's beginning");
+// One fixed-size token of float bits, high nibble first. Exact even for very
+// large or very small preferences, independent of the console's number grammar.
+constexpr int prefsCommandVersion = 2;
+constexpr int prefsDigits = 8 * prefCount;
+static_assert(prefsDigits + 32 < 1024);
 
 // The rig (B3): each hand's fist as this client poses it (held::fist: spheres in the hand's frame, world units), in
 // 64ths of a unit, up as "vr_rig <version> <hand> <total> <first> <hex>" (4 shorts a sphere, at most rigChunk spheres

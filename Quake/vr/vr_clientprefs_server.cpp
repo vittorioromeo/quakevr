@@ -1,3 +1,4 @@
+#include "Zancle/Base/IntTypes.hpp"
 #include "vr_clientprefs.hpp"
 #include "q_types.h"
 #include <glm/vec3.hpp>
@@ -58,43 +59,42 @@ seat::PerConnection<Received, seat::Replication::Authoritative> received{"client
 
 constexpr float prefMost = 1e9f; // a preference's magnitude at most (none is near it)
 
-// Preference `i`'s default (an older client sends none for one added since).
-[[nodiscard]] float defaultOf(int i)
-{
-    const cvar_t* var = catalogue().vars[i];
-    return var && var->default_string ? Q_atof(var->default_string) : 0.f;
-}
-
-// "vr_prefs <version> <count> <value>...": a client's preferences (send), kept for his slot.
-void prefs_f()
-{
-    if (cmd_source != src_client || !sv.active || !host_client)
-    {
-        return;
-    }
-    const int slot  = static_cast<int>(host_client - svs.clients);
-    const int count = Q_atoi(Cmd_Argv(2));
-    if (slot < 0 || slot >= MAX_SCOREBOARD || Q_atoi(Cmd_Argv(1)) != prefsCommandVersion || count < prefCountFirst ||
-        count > prefCount || Cmd_Argc() != 3 + count)
-    {
-        return;
-    }
-    for (int i = 0; i < prefCount; i++)
-    {
-        const float v = i < count ? Q_atof(Cmd_Argv(3 + i)) : defaultOf(i);
-        // (not finite: 0 -- Q_atof gives infinity for a number of 40 digits; and within what an int holds: the rates
-        // are cast to one, vr_netsnap.cpp, vr_voicerelay.cpp)
-        received.get(slot).values[i] = ZA_ISFINITE(v) ? za::clamp(v, -prefMost, prefMost) : 0.f;
-    }
-    received.get(slot).has = true;
-}
-
 [[nodiscard]] int hexDigit(char c)
 {
     return c >= '0' && c <= '9'   ? c - '0'
            : c >= 'a' && c <= 'f' ? c - 'a' + 10
            : c >= 'A' && c <= 'F' ? c - 'A' + 10
                                   : -1;
+}
+
+// Decode into scratch so an incomplete command cannot change half a player's settings.
+void prefs_f()
+{
+    if (cmd_source != src_client || !sv.active || !host_client || Cmd_Argc() != 3 ||
+        Q_atoi(Cmd_Argv(1)) != prefsCommandVersion)
+        return;
+    const int slot = static_cast<int>(host_client - svs.clients);
+    const char* hex = Cmd_Argv(2);
+    if (slot < 0 || slot >= MAX_SCOREBOARD || ZA_STRLEN(hex) != prefsDigits)
+        return;
+    float values[prefCount];
+    for (float& value : values)
+    {
+        za::U32 bits = 0;
+        for (int digit = 0; digit < 8; ++digit)
+        {
+            const int nibble = hexDigit(*hex++);
+            if (nibble < 0)
+                return;
+            bits = (bits << 4) | static_cast<za::U32>(nibble);
+        }
+        ZA_MEMCPY(&value, &bits, sizeof(value));
+        if (!ZA_ISFINITE(value) || value < -prefMost || value > prefMost)
+            return;
+    }
+    auto& prefs = received.get(slot);
+    ZA_MEMCPY(prefs.values, values, sizeof(values));
+    prefs.has = true;
 }
 
 // "vr_rig <version> <hand> <total> <first> <hex>|-": spheres `first`... of a client's fist of that hand (sendRig); with

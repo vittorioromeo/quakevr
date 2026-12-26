@@ -1,3 +1,4 @@
+#include "Zancle/Base/IntTypes.hpp"
 #include "vr_local_pose.hpp"
 #include "vr_local_motion.hpp"
 #include "vr_clientprefs.hpp"
@@ -263,35 +264,21 @@ void send(const SeatCtx& ctx)
     {
         return;
     }
-    // The first list, then the whole one if a later preference is not at its default (prefCountFirst).
-    bool later = false;
-    for (int i = prefCountFirst; i < prefCount; i++)
+    char text[prefsDigits + 32];
+    int n = q_snprintf(text, sizeof(text), "vr_prefs %d ", prefsCommandVersion);
+    for (float value : now)
     {
-        const cvar_t* var = prefs.vars[i];
-        later             = later || now[i] != (var && var->default_string ? Q_atof(var->default_string) : 0.f);
+        za::U32 bits;
+        static_assert(sizeof(bits) == sizeof(value));
+        ZA_MEMCPY(&bits, &value, sizeof(bits));
+        for (int shift = 28; shift >= 0; shift -= 4)
+            text[n++] = "0123456789abcdef"[(bits >> shift) & 15u];
     }
-    char      text[2][1024];
-    const int lists = later ? 2 : 1;
-    int       room  = 0;
-    for (int k = 0; k < lists; k++)
-    {
-        const int count = k == 0 ? prefCountFirst : prefCount;
-        int       n     = q_snprintf(text[k], sizeof(text[k]), "vr_prefs %d %d", prefsCommandVersion, count);
-        for (int i = 0; i < count && n > 0 && n < static_cast<int>(sizeof(text[k])); i++)
-        {
-            n += q_snprintf(text[k] + n, sizeof(text[k]) - static_cast<za::SizeT>(n), " %g", now[i]);
-        }
-        room += n + 2; // (its byte and its end)
-    }
-    if (!qvr::client::roomForCommand(room))
-    {
-        return; // (no room: the next frame)
-    }
-    for (int k = 0; k < lists; k++)
-    {
-        MSG_WriteByte(&cls.message, clc_stringcmd);
-        MSG_WriteString(&cls.message, text[k]);
-    }
+    text[n] = 0;
+    if (!client::roomForCommand(n + 2))
+        return;
+    MSG_WriteByte(&cls.message, clc_stringcmd);
+    MSG_WriteString(&cls.message, text);
     // A previous server simply ignores the request. Never send new service bytes
     // to clients that do not opt in, even on a mixed-version server.
     if (!state.sent && ownSlot() < 0)
