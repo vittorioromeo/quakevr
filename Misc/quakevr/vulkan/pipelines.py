@@ -174,8 +174,12 @@ HEAD = """\
 # state     blend|colours written|flags|vertex layout|topology's class (qvk.h's names, without QVK_). Cull, front face, depth
 #           test, stencil and offset are dynamic and not here
 # pass      kind:colour formats/depth format/x samples/v views (GL's: a layered draw of both eyes counts its layers). The
-#           kind says which pass it is, for people; "dispatch": a compute program. What GL doesn't know (a pass's step, the
-#           density map, flipped) is the port's to add.
+#           kind says which pass it is, for people; "dispatch": a compute program. What GL doesn't know, as the port writes it:
+#           a chain's steps with ">" between them, each with its formats, its depth and its samples, then /rHH what it reads in
+#           the tile (qvk_pass.tile_reads, hexadecimal) and /eHH what it resolves (bit 7: the depth); behind the last one the
+#           views and any of /stepN (which step draws, from 0), /shadingNN (the least share of the samples shaded, in %), /map
+#           (a density map), /rate (a shading rate image), /flipped (qvk_pass.flipped), /viewports (16 of them).
+#           Without /flipped it is made not flipped: a line for each, where both are drawn
 """
 
 
@@ -263,14 +267,25 @@ def faults(words, vertices):
         if word not in known:
             out.append(f"no {what} {word}")
     out += [f"no flag {f}" for f in flags.split("+") if flags != "-" and f not in FLAG_NAMES]
-    m = re.fullmatch(r"(\w+):(window|([\w+-]+)/([\w-]+))/x(\d+)/v(\d+)", target)
+    m = re.fullmatch(r"(\w+):(.+)/v(\d+)((?:/(?:step[0-3]|shading\d+|map|rate|flipped|viewports))*)", target)
     if not m:
         return out + [f"pass {target}"]
     if m[1] not in PASS_KINDS:
         out.append(f"no kind of pass {m[1]}")
-    if m[3]:
-        out += [f"no format {f}" for f in m[3].split("+") if m[3] != "-" and f not in FORMATS] + ([] if m[4] in DEPTHS else [f"no depth format {m[4]}"])
-    return out + ([] if int(m[5]) in (1, 2, 4, 8) and int(m[6]) in (1, 2, 4) else ["samples or views"])
+    steps = m[2].split(">")
+    for step in steps:
+        s = re.fullmatch(r"(window|([\w+-]+)/([\w-]+))/x(\d+)(/r[0-9a-f]+)?(/e[0-9a-f]+)?", step)
+        if not s:
+            out.append(f"step {step}")
+            continue
+        if s[2]:
+            out += [f"no format {f}" for f in s[2].split("+") if f != "-" and f not in FORMATS] + ([] if s[3] in DEPTHS else [f"no depth format {s[3]}"])
+        if int(s[4]) not in (1, 2, 4, 8):
+            out.append("samples")
+    at = re.search(r"/step(\d)", m[4])
+    if len(steps) > 4 or (at and int(at[1]) >= len(steps)):
+        out.append("a step that there isn't")
+    return out + ([] if int(m[3]) in (1, 2, 4) else ["views"])
 
 
 def check(a):
