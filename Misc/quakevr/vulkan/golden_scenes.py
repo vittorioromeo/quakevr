@@ -5,13 +5,14 @@
   @win <label>     the window in a VR run (the mirror, the spectator camera)
   @expect <label>  a window picture that the game's own test takes at this point (no command)
 `until`: the scene is a test of the game's: it ends on this line of the log (the script's own end is left out).
-`unstable`: why a scene's pictures differ from run to run with ONE renderer (golden.py stability measures how much)."""
+`unstable`: why a scene's pictures differ from run to run with ONE renderer (golden.py stability measures how much).
+`flat`: a headset scene's script for the flat screen (golden.py --flat), where the one made from `script` won't do."""
 
 SCENES = []
 
 
-def add(name, features, script, mode="vr", base="qbase", timeout=100, unstable="", until=""):
-    SCENES.append(dict(name=name, features=features, script=script, mode=mode, base=base, timeout=timeout, unstable=unstable, until=until))
+def add(name, features, script, mode="vr", base="qbase", timeout=100, unstable="", until="", flat=""):
+    SCENES.append(dict(name=name, features=features, script=script, mode=mode, base=base, timeout=timeout, unstable=unstable, until=until, flat=flat))
 
 
 def spawn(*rows):
@@ -37,7 +38,8 @@ add("world_depthwrite", "parallax writing depth (gl_FragDepth)", ROOM + ";vr_par
 add("world_debug", "r_lightmap, r_fullbright, r_showtris (lines), r_showbboxes", E1M1 + ";wait60;r_lightmap 1;wait3;@shot lightmap;r_lightmap 0;r_fullbright 1;wait3;@shot fullbright;r_fullbright 0;r_showtris 1;wait3;@shot tris;r_showtris 0;r_showbboxes 1;wait3;@shot boxes")
 add("world_e1m2", "torches, sky opening with shafts, rain, brush models", "map e1m2;" + CALM + ";wait100;@shot start")
 # ---- sky, weather, fog
-add("sky_scroll", "the two-layer scrolling sky, rain", "map e1m5;" + CALM + ";vr_mock_look -30 0;wait100;@shot up")
+add("sky_scroll", "the two-layer scrolling sky, rain", "map e1m5;" + CALM + ";vr_mock_look -30 0;wait100;@shot up",
+    flat="map e1m5;" + CALM + ";setpos -576 192 171 -30 90 0;wait100;@shot up")
 add("sky_hub", "the hub: skybox, vista, grass, trees, lake, braziers, rain, 3D boards", "map vrstart;" + CALM + ";wait150;@shot start;setpos -1360 -330 136 0 78 0;wait60;@shot terrace", timeout=150)
 add("lightning", "a lightning strike held: the bolt, the lit sky and world", "map vrstart;" + CALM + ";wait100;vr_lightning_strike 1 90 7;vr_lightning_hold 0.1;wait3;@shot strike", timeout=150)
 add("fog", "global fog, fog on the sky", ROOM + ";fog 0.3 0.35 0.3 0.25;wait60;@shot room;map e1m5;" + CALM + ";fog 0.15 0.4 0.3 0.4;wait60;@shot sky")
@@ -101,7 +103,8 @@ add("stereo_single", "single-pass stereo (multiview) after two passes", LINE + "
 # ---- windows and panels in VR
 add("mirror", "the window's mirror of an eye; the spectator camera", LINE + ";@win mirror;vr_window_view 2;wait20;@win spectator")
 add("menu_vr", "the VR menu: 3D panel, text, keyboard; a settings page", RANGE + ";wait60;@ui boards;menu_vr;wait20;@ui menu;menu_vr title Graphics;wait20;@ui graphics")
-add("console_vr", "the console in the headset", HALL + ";wait30;toggleconsole;wait60;@ui console;toggleconsole;wait20", unstable="the console prints start-up times")
+add("console_vr", "the console in the headset", HALL + ";wait30;toggleconsole;wait60;@ui console;toggleconsole;wait20", unstable="the console prints start-up times",
+    flat=HALL + ";wait30;toggleconsole;wait60;clear;wait1;@shot console;toggleconsole;wait20")
 add("panels3d", "the calibration room: 3D text and pictures", "vr_scenario vrcalibration_panels;wait150;@ui panels")
 # ---- the flat screen
 add("flat_e1m1", "the flat view: hands, visor HUD, corner HUD, classic bar, gamma and contrast", E1M1 + ";wait100;@shot visor;vr_flat_visor 0;wait20;@shot hud;hudstyle 0;viewsize 100;wait3;@shot classic;gamma 0.7;contrast 1.4;wait3;@shot gamma", mode="flat")
