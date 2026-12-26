@@ -30,6 +30,7 @@
 #include "vr_lightfixtures.hpp"
 #include "Zancle/Container/SmallVector.hpp"
 #include "Zancle/Container/Vector.hpp"
+#include "Zancle/Vocabulary/Span.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
 
@@ -188,7 +189,7 @@ static bool polygons(const Brush& b, BrushPolygons& out)
 
 // A chain of clipnodes, one a plane (outward normal, distance, model space): in front of any, empty; behind them all,
 // solid. Its planes appended to `planes`.
-void chain(const za::Vector<glm::dvec4>& faces, za::Vector<mplane_t>& planes, ClipNodes& out)
+void chain(za::Span<const glm::dvec4> faces, za::Vector<mplane_t>& planes, ClipNodes& out)
 {
     out.clear();
     out.reserve(faces.size());
@@ -342,12 +343,12 @@ struct BrushBuild
 // The faces with area, model space: hull 0's planes. Hulls 1 and 2: the planes pushed out by the box (its support
 // along each normal), with the bevels a brush that is not a box needs (bevels()); the same set is the narrow box's
 // (clipBox).
-void buildHulls(BrushBuild& bb, Built& out)
+void buildHulls(BrushBuild& bb, Built& out, BakeShape* bake)
 {
     const Brush*         b     = bb.b;
     const BrushPolygons& polys = bb.polys;
     const glm::dvec3 &   lo = bb.lo, &hi = bb.hi, &origin = bb.origin;
-    auto&                faces = out.hullPlanes[0];
+    auto&                faces = out.partPlanes;
     faces.reserve(polys.size());
     auto& faceOf = bb.faceOf;
     for (za::SizeT i = 0; i < b->faces.size(); i++)
@@ -369,7 +370,11 @@ void buildHulls(BrushBuild& bb, Built& out)
     {
         out.clipPlanes.pushBack(glm::vec4{p});
     }
-    auto&           pushed = out.hullPlanes;
+    chain(faces, out.planes, out.clipnodes[0]);
+    // The expanded double-precision planes are needed only to make the chains and export
+    // submodels. Never keep two redundant copies on every live crater piece.
+    BevelPlanes pushed;
+    pushed.reserve(grown.size());
     const qmodel_t* world  = mapresources::brushWorld();
     for (int h = 1; h <= 2; h++)
     {
@@ -380,7 +385,7 @@ void buildHulls(BrushBuild& bb, Built& out)
             cmins = glm::dvec3{world->hulls[h].clip_mins[0], world->hulls[h].clip_mins[1], world->hulls[h].clip_mins[2]};
             cmaxs = glm::dvec3{world->hulls[h].clip_maxs[0], world->hulls[h].clip_maxs[1], world->hulls[h].clip_maxs[2]};
         }
-        pushed[h].reserve(grown.size());
+        pushed.clear();
         for (const glm::dvec4& f : grown)
         {
             double reach = 0.0;
@@ -388,12 +393,16 @@ void buildHulls(BrushBuild& bb, Built& out)
             {
                 reach -= f[i] * (f[i] > 0.0 ? cmins[i] : cmaxs[i]);
             }
-            pushed[h].pushBack(glm::dvec4{glm::dvec3{f}, f.w + reach});
+            pushed.pushBack(glm::dvec4{glm::dvec3{f}, f.w + reach});
         }
-    }
-    for (int h = 0; h < 3; h++)
-    {
-        chain(pushed[h], out.planes, out.clipnodes[h]);
+        chain(pushed, out.planes, out.clipnodes[h]);
+        if (bake)
+        {
+            auto& hull = bake->hulls[h - 1];
+            hull.reserve(pushed.size());
+            for (const glm::dvec4& p : pushed)
+                hull.pushBack(glm::dvec4{glm::dvec3{p}, p.w + glm::dot(glm::dvec3{p}, origin)});
+        }
     }
 }
 
@@ -682,17 +691,17 @@ void buildSurfaces(const BrushBuild& bb, Built& out)
 // boxes.
 namespace
 {
-bool buildWith(const Brush* b, Built& out, bool worldSpace, const TextureTable* table);
+bool buildWith(const Brush* b, Built& out, bool worldSpace, const TextureTable* table, BakeShape* bake);
 }
 
-void build(const Brush* b, Built& out, bool worldSpace)
+void build(const Brush* b, Built& out, bool worldSpace, BakeShape* bake)
 {
-    (void)buildWith(b, out, worldSpace, nullptr);
+    (void)buildWith(b, out, worldSpace, nullptr, bake);
 }
 
 bool buildPooled(const Brush& b, Built& out, bool worldSpace, const TextureTable& table)
 {
-    if (buildWith(&b, out, worldSpace, &table))
+    if (buildWith(&b, out, worldSpace, &table, nullptr))
     {
         return true;
     }
@@ -702,7 +711,7 @@ bool buildPooled(const Brush& b, Built& out, bool worldSpace, const TextureTable
 
 namespace
 {
-bool buildWith(const Brush* b, Built& out, bool worldSpace, const TextureTable* table)
+bool buildWith(const Brush* b, Built& out, bool worldSpace, const TextureTable* table, BakeShape* bake)
 {
     out                   = Built{};
     out.leafs[0].contents = CONTENTS_SOLID;
@@ -738,7 +747,7 @@ bool buildWith(const Brush* b, Built& out, bool worldSpace, const TextureTable* 
     out.mins                 = glm::vec3{lo - origin};
     out.maxs                 = glm::vec3{hi - origin};
 
-    buildHulls(bb, out);
+    buildHulls(bb, out, bake);
     buildEdges(bb, out);
     if (!buildTextures(bb, out))
     {

@@ -49,7 +49,7 @@ struct Built
     za::SmallVector<texture_t*, 2> textures;
     za::SmallVector<int, 2>        used;
     za::SmallVector<glm::vec4, 8> clipPlanes; // the faces (hull 0's planes, outward) and the bevels a box swept at it needs
-    za::Vector<glm::dvec4> hullPlanes[3]; // each hull's planes (outward, model space: its chain's; the bake's submodels)
+    za::Vector<glm::dvec4> partPlanes;        // Point hull, outward in model space (Box3D group parts).
     glm::vec3       origin{0.f};          // the entity's (model space = world - origin)
     glm::vec3       mins{0.f}, maxs{0.f};
     int             texofs[TEXTYPE_COUNT + 1]{};
@@ -58,7 +58,7 @@ struct Built
 };
 
 // Made from the brush (null: an empty model). `worldSpace`: its model space the world's (origin 0: a group's member).
-void build(const Brush* b, Built& out, bool worldSpace = false);
+void build(const Brush* b, Built& out, bool worldSpace = false, BakeShape* bake = nullptr);
 // carvefast2: the same off the main thread: its textures from `table` only (brushes::noteTextures); false, `out`
 // empty: a face's texture is not in it (built on the main thread then).
 [[nodiscard]] bool buildPooled(const Brush& b, Built& out, bool worldSpace, const TextureTable& table);

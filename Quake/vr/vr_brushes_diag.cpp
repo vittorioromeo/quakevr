@@ -230,6 +230,23 @@ void selftest_f()
         build(&b, built);
         qmodel_t m{};
         apply(&m, &built, 0, MOD_BRUSH_RUNTIME, 0);
+        BakeShape shape;
+        bool      exported = bakeShape(b, shape);
+        for (int h = 1; exported && h <= 2; ++h)
+        {
+            const auto& hull = shape.hulls[h - 1];
+            exported         = hull.size() == built.clipnodes[h].size();
+            for (za::SizeT j = 0; exported && j < hull.size(); ++j)
+            {
+                const auto&      node  = built.clipnodes[h][j];
+                const auto&      plane = built.planes[node.planenum];
+                const glm::dvec3 normal{geom::vec(plane.normal)};
+                const double     sign = node.children[0] == CONTENTS_EMPTY ? 1.0 : -1.0;
+                exported = glm::length(glm::dvec3{hull[j]} - sign * normal) < 1e-5 &&
+                           glm::abs(hull[j].w - sign * (plane.dist + glm::dot(normal, glm::dvec3{built.origin}))) < 0.01;
+            }
+        }
+        check(exported, "exported box hulls match the runtime clip planes in world coordinates");
         // (its corners' average: inside a convex brush; the box tests on the flat-topped ones, where a level top is)
         glm::vec3 mid{0.f};
         for (const mvertex_t& v : built.vertexes)
