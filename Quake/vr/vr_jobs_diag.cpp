@@ -7,6 +7,7 @@
 #include "console.h"
 #include "cvar.h"
 #include "Zancle/Trait/Decay.hpp"
+#include "vr_filestamp.hpp"
 #include "vr_jobs.hpp"
 #include "vr_process.hpp"
 #include "vr_testkit.hpp"
@@ -349,6 +350,31 @@ void test_f()
             ok = ok && task.ready() && runs == i;
         }
         check(ok, "a completed reusable task publishes its result before the next post");
+    }
+
+    {
+        files::StampAsk ask;
+        za::I64         stamp = -1;
+        const auto      receive = [&]
+        {
+            const za::Clock timer;
+            while (!ask.take(stamp))
+            {
+                if (timer.getElapsedTime().asMicroseconds() > 5000000)
+                    return false;
+                za::ThisThread::yield();
+            }
+            return !ask.take(stamp);
+        };
+        bool ok = !ask.take(stamp);
+        const za::I64 expected = files::lastWriteTime(".");
+        char path[] = ".";
+        ask.ask(path);
+        path[0] = 0;
+        ask.ask(path); // ignore until the first result is consumed
+        ok = ok && receive() && stamp == expected && expected != 0;
+        ask.ask(path);
+        check(ok && receive() && stamp == 0, "a reused timestamp query owns its path and publishes each answer once");
     }
 
     // Start and shutdown: every posted task run before the destructor returns, by more than one worker.

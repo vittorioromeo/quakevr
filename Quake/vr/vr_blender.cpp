@@ -78,6 +78,7 @@ struct Link
     bool            started{false};
     double          nextPoll{0.0};
     za::I64         seen{0}; // the request file's time last run (or found at the start)
+    za::String      requestDir, requestFile;
     files::StampAsk ask;     // its time now, on its way
 };
 
@@ -590,9 +591,14 @@ bool runRequest(za::StringView line)
     return false;
 }
 
-[[nodiscard]] za::String requestPath()
+[[nodiscard]] const za::String& requestPath()
 {
-    return files::join(com_gamedir, requestName);
+    if (link.requestFile.empty() || link.requestDir != com_gamedir)
+    {
+        link.requestDir  = com_gamedir;
+        link.requestFile = files::join(com_gamedir, requestName);
+    }
+    return link.requestFile;
 }
 
 // Runs the request file if it is new: the lines run.
