@@ -40,6 +40,7 @@
 #include "vr_deathstudio.hpp"
 #include "vr_geom.hpp"
 #include "vr_imgui.hpp"
+#include "vr_imgui_qvk.hpp"
 #include "vr_lightning.hpp"
 #include "vr_rain.hpp"
 #include "vr_rainmap.hpp"
@@ -150,13 +151,14 @@ struct Window
     Weather             before; // as it was when the slider held was taken
     char                said[160]{};
     // the picture from above
-    GLuint              tex{0};
+    qvk_image           tex{};
     za::Vector<za::U32> texels;
     double              drawnAt{-1.0};
     int                 sheltered{0}, rained{0};
     // the GPU's time of the rain: two marks round it a view, read when they are ready
     int   spotCount{0};
     Spot  spots[MOST_SPOTS];
+    char  scrollTo[32]{}; // the row to bring into view once (vr_weatherstudio <row>)
     char  clickName[32]{};
     int   clickPhase{0};
     float clickX{0.f}, clickY{0.f};
@@ -209,9 +211,17 @@ void step(za::Vector<Weather>& from, za::Vector<Weather>& into)
 
 void noteSpot(const char* name)
 {
-    if (win.clickPhase == 1 && !ImGui::IsItemVisible() && !strcmp(name, win.clickName))
+    const bool asked = !strcmp(name, win.scrollTo);
+    if (asked || (win.clickPhase == 1 && !strcmp(name, win.clickName))) // (the test's: scrolled to, as he would)
     {
-        ImGui::SetScrollHereY(); // (the test's: scrolled to, as he would)
+        if (!ImGui::IsItemVisible())
+        {
+            ImGui::SetScrollHereY();
+        }
+        else if (asked)
+        {
+            win.scrollTo[0] = '\0'; // (there: from now on the scrolling is yours)
+        }
     }
     if (win.spotCount < MOST_SPOTS)
     {
@@ -307,23 +317,13 @@ void drawMap()
                 win.texels[static_cast<za::SizeT>(y * MAP_SIDE + x)] = c;
             }
         }
-        const bool first = !win.tex;
-        if (first)
-        {
-            glGenTextures(1, &win.tex);
-        }
-        GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, win.tex);
-        glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
-        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, MAP_SIDE, MAP_SIDE, 0, GL_RGBA, GL_UNSIGNED_BYTE, win.texels.data());
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-        GL_ClearBindings();
+        const qvk_image_desc desc{.name = "weather studio map", .format = QVK_RGBA8, .width = MAP_SIDE, .height = MAP_SIDE};
+        qvk_image_ensure(&win.tex, &desc);
+        qvk_image_write(win.tex, 0, 0, {0, 0, MAP_SIDE, MAP_SIDE}, win.texels.data(), 0);
     }
     constexpr float side = 320.f;
     const ImVec2    a    = ImGui::GetCursorScreenPos();
-    ImGui::Image(static_cast<ImTextureID>(win.tex), ImVec2{side, side});
+    ImGui::Image(imgui::texture(win.tex), ImVec2{side, side});
     noteSpot("map");
     tip("The map from above, you in the middle. Orange: under a roof, dry where you stand. Grey and blue: rained on, "
         "ground and water. Dark: no sky over it.");
@@ -639,6 +639,7 @@ void closeWindow()
     studiowalk::stop(win.walk);
     win.open = win.askClose = false;
     win.clickPhase          = 0;
+    win.scrollTo[0]         = '\0';
     win.undo.clear();
     win.redo.clear();
     imgui::want(false);
@@ -656,6 +657,11 @@ void weatherstudio_f()
     else
     {
         openWindow();
+        if (win.open && strcmp(sub, "open") != 0 &&
+            strcmp(sub, "toggle") != 0) // (a row's name, "map": scrolled to, for pictures)
+        {
+            q_strlcpy(win.scrollTo, sub, sizeof(win.scrollTo));
+        }
     }
 }
 
@@ -706,11 +712,7 @@ void frame()
 void shutdown()
 {
     closeWindow();
-    if (win.tex)
-    {
-        glDeleteTextures(1, &win.tex);
-        win.tex = 0;
-    }
+    qvk_image_destroy(&win.tex);
 }
 
 bool open()

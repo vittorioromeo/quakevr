@@ -41,6 +41,7 @@
 #include "vr_grass.hpp"
 #include "vr_grassmarks.hpp"
 #include "vr_imgui.hpp"
+#include "vr_imgui_qvk.hpp"
 #include "vr_physsound.hpp"
 #include "vr_reloadstudio.hpp"
 #include "vr_rigstudio.hpp"
@@ -848,20 +849,20 @@ void drawImage(ImDrawList* list, const gltexture_t* glt, const ImVec2 a, const I
 {
     if (!cutout)
     {
-        list->AddCallback([](const ImDrawList*, const ImDrawCmd*) { glDisable(GL_BLEND); }, nullptr);
+        imgui::blending(list, false);
     }
     if (sharp)
     {
         list->AddCallback(ImGui::GetPlatformIO().DrawCallback_SetSamplerNearest, nullptr);
     }
-    list->AddImage(static_cast<ImTextureID>(glt->texnum), a, b);
+    list->AddImage(imgui::texture(glt->image), a, b);
     if (sharp)
     {
         list->AddCallback(ImGui::GetPlatformIO().DrawCallback_SetSamplerLinear, nullptr);
     }
     if (!cutout)
     {
-        list->AddCallback([](const ImDrawList*, const ImDrawCmd*) { glEnable(GL_BLEND); }, nullptr);
+        imgui::blending(list, true);
     }
 }
 

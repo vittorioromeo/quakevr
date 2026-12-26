@@ -251,7 +251,7 @@ client local vr/vr_program_cache
 client local vr/vr_gfx_gl vr/vr_gfxpresets vr/vr_gizmo vr/vr_gllimits vr/vr_glsafe vr/vr_gltexels vr/vr_glutil vr/vr_glutil_gl
 client local vr/vr_eyecheck
 client local vr/vr_gorepresets vr/vr_gpustats vr/vr_grasp_view vr/vr_handsource vr/vr_headaim vr/vr_hitreact_arms
-client local vr/vr_hotsources vr/vr_imgcache vr/vr_imgprefetch vr/vr_imgui vr/vr_kickcancel
+client local vr/vr_hotsources vr/vr_imgcache vr/vr_imgprefetch vr/vr_imgui vr/vr_imgui_qvk vr/vr_imgui_test vr/vr_kickcancel
 client local vr/vr_lightfixtures vr/vr_lightstyle vr/vr_lines vr/vr_loading vr/vr_mapindex vr/vr_mapinstall
 client local vr/vr_maptex vr/vr_menu_pages_body vr/vr_menu_pages_debug vr/vr_menu_pages_gameplay
 client local vr/vr_menu_pages_physics vr/vr_menu_pages_props vr/vr_menu_pages_settings

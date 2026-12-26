@@ -7,6 +7,7 @@
 # C4: gfx::
 # C5: 2D: pictures, text, canvases, menus, console
 # D3: models, their buffers, the moving occluders
+# F7: ImGui and the studios
 console.c
 gl_draw.c
 gl_mesh.c
@@ -74,6 +75,11 @@ vr/vr_haze.cpp
 vr/vr_bttrails.cpp
 
 # C2: window, present, loading panel, screen updates
+vr/vr_imgui.cpp
+vr/vr_imgui.hpp
+vr/vr_imgui_qvk.cpp
+vr/vr_imgui_qvk.hpp
+vr/vr_imgui_test.cpp
 vr/vr_menu.cpp
 vr/vr_menu_icons.inc
 vr/vr_menu_search.inc
@@ -86,6 +92,7 @@ vr/vr_shaderload.cpp
 vr/vr_shotframe_test.cpp
 vr/vr_text3d.cpp
 vr/vr_textweaks_test.cpp
+vr/vr_texstudio_window.cpp
 vr/vr_updatepanel.cpp
 
 # E2: the eyes, the mirror, the spectator camera, flat seats
