@@ -1152,8 +1152,10 @@ void catchCrashes()
     return textOf("%u.%u.%u", VK_API_VERSION_MAJOR(version), VK_API_VERSION_MINOR(version), VK_API_VERSION_PATCH(version));
 }
 
-/// The GPU's clock in MHz now, 0 where it can't be read. (The Adreno driver's file, open to everybody on the Quest.)
-[[nodiscard]] double gpuMegahertz()
+} // namespace
+
+/// (The Adreno driver's file, open to everybody on the Quest.)
+double gpuMegahertz()
 {
 #if defined(__ANDROID__)
     double     megahertz = 0.0;
@@ -1174,7 +1176,23 @@ void catchCrashes()
     return 0.0;
 #endif
 }
-} // namespace
+
+
+Shuffle::Shuffle(size_t count) : order(count)
+{
+    std::iota(order.begin(), order.end(), size_t{0});
+}
+
+const std::vector<size_t>& Shuffle::next()
+{
+    for (size_t i = order.size(); i > 1; --i)
+    {
+        state = state * 6364136223846793005u + 1442695040888963407u; // (Knuth's generator)
+        std::swap(order[i - 1], order[(state >> 33) % i]);
+    }
+
+    return order;
+}
 
 
 ////////////////////////////////////////////////////////////
@@ -1388,16 +1406,20 @@ void Base::makeInstance()
 
 #if defined(__ANDROID__)
     // The layer reads its settings from the environment everywhere but on Android.
-    constexpr const char*               layerName = "VK_LAYER_KHRONOS_validation";
+    const char* const                   layerName = "VK_LAYER_KHRONOS_validation";
     const VkBool32                      on        = VK_TRUE;
+    const VkBool32 off = VK_FALSE;
     std::vector<VkLayerSettingEXT>      settings;
     VkLayerSettingsCreateInfoEXT        settingsInfo{.sType = VK_STRUCTURE_TYPE_LAYER_SETTINGS_CREATE_INFO_EXT};
     VkLayerInstanceLink                 link{.pfnNextGetInstanceProcAddr = &askBelowLayer};
     VkLayerInstanceCreateInfo           linkInfo{.sType = VK_STRUCTURE_TYPE_LOADER_INSTANCE_CREATE_INFO, .function = VK_LAYER_LINK_INFO};
 
+    // An app names the layer in its package (probe_xr): the loader then puts it below everybody's calls, the OpenXR
+    // runtime's own too, which never hears of a layer that the probe opens.
+    const bool packaged = std::getenv("QVR_PROBE_LAYER_IN_PACKAGE") != nullptr;
     openHeadsetLayer(ask);
 
-    if (headsetLayer.ask != nullptr)
+    if (headsetLayer.ask != nullptr || packaged)
     {
         for (const auto& [variable, setting] : {std::pair{"VK_LAYER_VALIDATE_SYNC", "validate_sync"},
                                                 std::pair{"VK_LAYER_SYNCVAL_SHADER_ACCESSES_HEURISTIC",
@@ -1409,15 +1431,26 @@ void Base::makeInstance()
             }
         }
 
+        if (packaged) // (who asks the layer on purpose, as probe_xr does, asks more than ten times)
+        {
+            settings.push_back({layerName, "enable_message_limit", VK_LAYER_SETTING_TYPE_BOOL32_EXT, 1, &off});
+        }
+
         if (!debugMessages)
         {
-            headsetLayer.ownMessages = debugMessages = true;
+            headsetLayer.ownMessages = !packaged;
+            debugMessages            = true;
             wanted.push_back(VK_EXT_DEBUG_UTILS_EXTENSION_NAME);
         }
 
         settingsInfo.pNext        = next;
         settingsInfo.settingCount = static_cast<uint32_t>(settings.size());
         settingsInfo.pSettings    = settings.data();
+        next                      = &settingsInfo;
+    }
+
+    if (headsetLayer.ask != nullptr)
+    {
         linkInfo.pNext            = &settingsInfo;
         linkInfo.u.pLayerInfo     = &link;
         next                      = &linkInfo;
@@ -1426,13 +1459,19 @@ void Base::makeInstance()
     }
 #endif
 
-    const VkInstanceCreateInfo info{.sType                   = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO,
-                                    .pNext                   = debugMessages ? next : nullptr,
-                                    .pApplicationInfo        = &application,
-                                    .enabledExtensionCount   = static_cast<uint32_t>(wanted.size()),
-                                    .ppEnabledExtensionNames = wanted.data()};
+    VkInstanceCreateInfo info{.sType                   = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO,
+                              .pNext                   = debugMessages ? next : nullptr,
+                              .pApplicationInfo        = &application,
+                              .enabledExtensionCount   = static_cast<uint32_t>(wanted.size()),
+                              .ppEnabledExtensionNames = wanted.data()};
 
-    PROBE_VK(vkCreateInstance(&info, nullptr, &instance));
+#if defined(__ANDROID__)
+    info.enabledLayerCount   = packaged ? 1 : 0;
+    info.ppEnabledLayerNames = &layerName;
+#endif
+
+    PROBE_VK(config.maker.instance ? config.maker.instance(vkGetInstanceProcAddr, info, &instance)
+                                   : vkCreateInstance(&info, nullptr, &instance));
 
 #if defined(__ANDROID__)
     if (headsetLayer.ask != nullptr)
@@ -1515,6 +1554,13 @@ void Base::pickDevice()
         }
 
         chosen = chosen < 0 && count > 0 ? 0 : chosen;
+    }
+
+    if (config.maker.gpu)
+    {
+        const VkPhysicalDevice theirs = config.maker.gpu(instance);
+        const auto             found  = std::ranges::find(all, theirs);
+        chosen                        = found == all.end() ? -1 : static_cast<int>(found - all.begin());
     }
 
     if (chosen < 0)
@@ -1962,7 +2008,8 @@ void Base::makeDevice()
                                   .enabledExtensionCount   = static_cast<uint32_t>(names.size()),
                                   .ppEnabledExtensionNames = names.data()};
 
-    PROBE_VK(vkCreateDevice(gpu, &info, nullptr, &device));
+    PROBE_VK(config.maker.device ? config.maker.device(vkGetInstanceProcAddr, gpu, info, &device)
+                                 : vkCreateDevice(gpu, &info, nullptr, &device));
     features.core.pNext = nullptr; // (what is chained there doesn't outlive this)
 
 #define PROBE_GLOBAL(name)
@@ -2327,7 +2374,10 @@ void Base::destroyAll()
             vkDestroyImageView(device, view, nullptr);
         }
 
-        vkDestroyImage(device, image, nullptr);
+        if (!record.adopted)
+        {
+            vkDestroyImage(device, image, nullptr);
+        }
     }
 
     for (const auto& [buffer, memory] : buffers)
@@ -2571,6 +2621,21 @@ void fillImageInfo(ImageInfo& out, const ImageDesc& desc)
                 .tiling      = desc.tiling,
                 .usage = desc.usage | (desc.transient ? VkFlags{VK_IMAGE_USAGE_TRANSIENT_ATTACHMENT_BIT} : VkFlags{0})};
 }
+
+[[nodiscard]] VkImageViewType viewTypeOf(const ImageDesc& desc)
+{
+    if (desc.depth > 1)
+    {
+        return VK_IMAGE_VIEW_TYPE_3D;
+    }
+
+    if (desc.cube)
+    {
+        return desc.layers > 6 ? VK_IMAGE_VIEW_TYPE_CUBE_ARRAY : VK_IMAGE_VIEW_TYPE_CUBE;
+    }
+
+    return desc.layers > 1 || desc.array ? VK_IMAGE_VIEW_TYPE_2D_ARRAY : VK_IMAGE_VIEW_TYPE_2D;
+}
 } // namespace
 
 bool Base::canMake(const ImageDesc& desc) const
@@ -2631,18 +2696,7 @@ Image Base::makeImage(const ImageDesc& desc)
     image.memory = allocateFrom(needs.memoryRequirements, type, linear, wantsOwn || image.lazy, wantsOwn ? image.image : VK_NULL_HANDLE);
     PROBE_VK(vkBindImageMemory(device, image.image, image.memory.memory, image.memory.offset));
 
-    if (desc.depth > 1)
-    {
-        image.viewType = VK_IMAGE_VIEW_TYPE_3D;
-    }
-    else if (desc.cube)
-    {
-        image.viewType = desc.layers > 6 ? VK_IMAGE_VIEW_TYPE_CUBE_ARRAY : VK_IMAGE_VIEW_TYPE_CUBE;
-    }
-    else
-    {
-        image.viewType = desc.layers > 1 || desc.array ? VK_IMAGE_VIEW_TYPE_2D_ARRAY : VK_IMAGE_VIEW_TYPE_2D;
-    }
+    image.viewType = viewTypeOf(desc);
 
     {
         const std::lock_guard lock{mutex};
@@ -2655,6 +2709,22 @@ Image Base::makeImage(const ImageDesc& desc)
         image.view = makeView(image, {});
     }
 
+    return image;
+}
+
+Image Base::adopt(VkImage theirs, const ImageDesc& desc)
+{
+    Image image;
+    image.image    = theirs;
+    image.desc     = desc;
+    image.viewType = viewTypeOf(desc);
+
+    {
+        const std::lock_guard lock{mutex};
+        images[theirs].adopted = true;
+    }
+
+    image.view = makeView(image, {});
     return image;
 }
 
@@ -2774,8 +2844,12 @@ void Base::destroy(Image& image)
         vkDestroyImageView(device, view, nullptr);
     }
 
-    vkDestroyImage(device, image.image, nullptr);
-    free(found->second.memory);
+    if (!found->second.adopted)
+    {
+        vkDestroyImage(device, image.image, nullptr);
+        free(found->second.memory);
+    }
+
     images.erase(found);
     image = {};
 }
@@ -4397,31 +4471,6 @@ void Base::recordCanary(VkCommandBuffer cmd) const
 
 namespace
 {
-/// The order in which a round runs its variants: a new one each round, the same in every run.
-class Shuffle
-{
-public:
-    explicit Shuffle(size_t count) : order(count)
-    {
-        std::iota(order.begin(), order.end(), size_t{0});
-    }
-
-    const std::vector<size_t>& next()
-    {
-        for (size_t i = order.size(); i > 1; --i)
-        {
-            state = state * 6364136223846793005u + 1442695040888963407u; // (Knuth's generator)
-            std::swap(order[i - 1], order[(state >> 33) % i]);
-        }
-
-        return order;
-    }
-
-private:
-    std::vector<size_t> order;
-    uint64_t            state = 12345;
-};
-
 /// Fills the ratios to the first variant and prints the "time" lines.
 void printTimings(std::string_view what, std::vector<Timing>& timings, bool gpu, bool validated, bool raw)
 {
@@ -4605,6 +4654,11 @@ std::vector<Timing> Base::measure(std::string_view what, const std::vector<Varia
     return timings;
 }
 
+void Base::printTimes(std::string_view what, std::vector<Timing>& timings)
+{
+    printTimings(what, timings, true, validated, flag("raw"));
+}
+
 std::vector<Timing> Base::measureCpu(std::string_view what, const std::vector<CpuVariant>& variants, const MeasureOptions& options)
 {
     const size_t rounds = static_cast<size_t>(
@@ -4643,7 +4697,11 @@ std::vector<Timing> Base::measureCpu(std::string_view what, const std::vector<Cp
 ////////////////////////////////////////////////////////////
 // Expected messages.
 
-ExpectMessages::ExpectMessages(Base&, std::string part)
+ExpectMessages::ExpectMessages(Base&, std::string part) : ExpectMessages{std::move(part)}
+{
+}
+
+ExpectMessages::ExpectMessages(std::string part)
 {
     const std::lock_guard lock{report.messageMutex};
     slot = report.expectations.size();

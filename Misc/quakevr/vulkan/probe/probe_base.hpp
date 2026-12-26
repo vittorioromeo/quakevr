@@ -617,6 +617,9 @@ struct Spread
 
 [[nodiscard]] Spread spreadOf(std::vector<double> values);
 
+/// The GPU's clock in MHz now, 0 where it can't be read.
+[[nodiscard]] double gpuMegahertz();
+
 /// Something to be timed: `record` writes its commands (GPU), `run` does it on the CPU (measureCpu).
 struct Variant
 {
@@ -628,6 +631,19 @@ struct CpuVariant
 {
     std::string           name;
     std::function<void()> run;
+};
+
+/// The order in which a round runs its variants: a new one each round, the same in every run.
+class Shuffle
+{
+public:
+    explicit Shuffle(size_t count);
+
+    const std::vector<size_t>& next();
+
+private:
+    std::vector<size_t> order;
+    uint64_t            state = 12345;
 };
 
 struct MeasureOptions
@@ -689,6 +705,16 @@ struct Config
     std::vector<const char*> extraExtensions; // device extensions the base's table lacks, switched on when present
     void*                    extraFeatures  = nullptr; // chained into VkDeviceCreateInfo, as it is
     uint32_t                 graphicsQueues = 1;       // how many of the graphics family (fewer when it has fewer)
+
+    /// Instance and device made by somebody else, from what the base has filled in: an OpenXR runtime's
+    /// XR_KHR_vulkan_enable2. `ask` hands out Vulkan's functions, the validation layer's when it is on.
+    struct Maker
+    {
+        std::function<VkResult(PFN_vkGetInstanceProcAddr ask, const VkInstanceCreateInfo& info, VkInstance* made)> instance;
+        std::function<VkPhysicalDevice(VkInstance)>                                                                gpu;
+        std::function<VkResult(PFN_vkGetInstanceProcAddr ask, VkPhysicalDevice, const VkDeviceCreateInfo& info, VkDevice* made)> device;
+    };
+    Maker maker = {};
 };
 
 class Base
@@ -725,7 +751,9 @@ public:
     [[nodiscard]] VkImageView makeView(const Image& image, const ViewDesc& desc); // lives as long as the image
     /// With bufferDeviceAddress on, every buffer has an address.
     [[nodiscard]] Buffer makeBuffer(VkDeviceSize size, VkBufferUsageFlags usage, Mem where = Mem::gpu, const char* name = nullptr);
-    void destroy(Image& image); // early; the GPU must be done with it
+    /// An image that somebody else made and will destroy, as `desc` says it is; its views are the base's, made as desc.format.
+    [[nodiscard]] Image adopt(VkImage image, const ImageDesc& desc);
+    void destroy(Image& image); // early; the GPU must be done with it (an adopted one: its views alone)
     void destroy(Buffer& buffer);
     /// Memory for something the probe made itself (not freed before finish()).
     [[nodiscard]] Memory allocate(const VkMemoryRequirements& needs,
@@ -812,6 +840,8 @@ public:
     std::vector<Timing> measure(std::string_view            what,
                                 const std::vector<Variant>& variants,
                                 const MeasureOptions&       options = {});
+    /// The "time" lines alone, for a probe that has measured gpuUs, cpuUs and allUs its own way; fills the ratios.
+    void printTimes(std::string_view what, std::vector<Timing>& timings);
     /// The same for work on the CPU: "time" lines with cpu_us.
     std::vector<Timing> measureCpu(std::string_view               what,
                                    const std::vector<CpuVariant>& variants,
@@ -895,6 +925,7 @@ private:
     {
         Memory                   memory;
         std::vector<VkImageView> views;
+        bool                     adopted = false;
     };
     std::map<VkImage, ImageRecord>                        images;
     /// What a render pass needs to know of a view.
@@ -927,6 +958,7 @@ class ExpectMessages
 {
 public:
     ExpectMessages(Base& base, std::string part);
+    explicit ExpectMessages(std::string part); // while the base is still being made
     ~ExpectMessages();
 
     ExpectMessages(const ExpectMessages&)            = delete;
