@@ -4481,7 +4481,7 @@ const char* const flatKeyLabels[] =
      "Front kick",
      "Reload",
      "Next ammo type",
-     "Grab / pull",
+     "Grab",
      "Cycle left hand",
      "Cycle right hand",
      "Holster left hand",

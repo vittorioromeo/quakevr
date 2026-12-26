@@ -470,7 +470,7 @@ namespace
 // thing and its kind, VR_HOLD_RAGDOLL) still held it until the next W_Frame's VR_Ragdoll_HandFrame let go; the
 // PlayerPreThink before it checked the slot (VR_Hand_Check) and found the monster no ragdoll (VR_HOLD_PROP): the mismatch
 // line, every time, both hands, in VR as in flat play. Now the slot lets go with the grab, as VR_Hand_Release writes it (the
-// thing world, its kind VR_HOLD_NONE); the hold's other state (flat Grab / Pull's hand bits) follows the empty slot.
+// thing world, its kind VR_HOLD_NONE); the hold's other state (flat Grab's hand bits) follows the empty slot.
 void releaseHandSlots(edict_t* ent)
 {
     const FieldOffsets& f    = fields();

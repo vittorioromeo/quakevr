@@ -3634,7 +3634,7 @@ void guestGrip(int hand, const glm::vec3& pos, const glm::quat& controller, Limb
 } // namespace
 
 // The limb the local player's `hand` holds (a listen server's ragdoll: box3d::ragdollHold; a guest's: guestGrip), as
-// drawn now; or the big prop it drags by its surface (flat-screen Grab / Pull: box3d::propDragHold), drawn on it as on
+// drawn now; or the big prop it drags by its surface (flat-screen Grab: box3d::propDragHold), drawn on it as on
 // a limb. False: none.
 [[nodiscard]] bool limbHold(int hand, LimbHold& out)
 {
@@ -5488,10 +5488,10 @@ void limbDrawnHand(int hand, glm::vec3& pos, glm::vec3& angles)
         h.toWorld                 = grasp::shapeToWorld(weaponEnt, false);
         stick                     = tugDrawnMost * units::metresToUnits();
     }
-    // A big prop dragged (flat-screen Grab / Pull): the hand goes to it wherever it is, down to the floor (it lies too
+    // A big prop dragged (flat-screen Grab): the hand goes to it wherever it is, down to the floor (it lies too
     // heavy to hoist to where the hold pose has the hand), as far as the hold keeps it (vr_flat_grab_drag_letgo;
     // pushed, kept as far ahead as it was taken, up to the reach further: vr_flat_grab_push). A ragdoll's limb held by
-    // Grab / Pull and kept so too: as far. (keepOnArm keeps the hand on the wrist either way: flathold3.)
+    // Grab and kept so too: as far. (keepOnArm keeps the hand on the wrist either way: flathold3.)
     if (on && (h.drag || h.kept))
     {
         const float kept = vr_flat_grab_push.value != 0.f ? za::fmax(vr_flat_grab_reach.value, 0.f) : 0.f;

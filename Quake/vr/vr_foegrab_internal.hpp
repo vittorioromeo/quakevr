@@ -137,6 +137,12 @@ struct Holder
     double pressedAt[2]{-1.0, -1.0}; // the grip's press (-1: not pressed)
     bool   owned[2]{false, false};   // the grip is the hold's (hidden from the QC) until it is released
     bool   ownedLast[2]{false, false};
+    // Flat screen's H (flatReach): the spot each hand reaches for (reachEnt 0: none), and till when it is let go of
+    // (flatLetGo: a flat hand's grip is never open otherwise).
+    int    reachEnt[2]{0, 0};
+    int    reachTri[2]{0, 0};
+    float  reachU[2]{0.f, 0.f}, reachV[2]{0.f, 0.f};
+    double openUntil[2]{-1.0, -1.0};
     double lastTime{-1.0};
     glm::vec3 lastOrigin{0.f}; // the player's at the end of the last frame (serverFrame: a shove's slide carries the held)
     bool originKnown{false};

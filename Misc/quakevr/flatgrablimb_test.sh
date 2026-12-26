@@ -1,5 +1,5 @@
 #!/bin/bash
-# flatgrablimb_test.sh <agent> [extra console commands] -- flat play's Grab / Pull (H) takes a dead grunt's ragdoll by the
+# flatgrablimb_test.sh <agent> [extra console commands] -- flat play's Grab (H) takes a dead grunt's ragdoll by the
 # limb the crosshair is on: an arm, a leg, the head and the chest, standing and crouched, standing just past his body box
 # from it (vr_ragdoll_aim <part> <units> turns the view at the part's middle; the shipped defaults, his reach 0.65 m).
 # grabfix (his words 2026-11-29: "I am having trouble grabbing enemy ragdolls from their limbs, even if I crouch near them").

@@ -1196,7 +1196,7 @@ cause of most: client state that must be each seat's was shared, so each seat's 
    - **Melee in seat 1 while seat 2 fights**: V with an empty hand (the overhand blow), V with a sword or dagger (the
      blade thrust), and the spear or Crystal Lance (the other hand closed round the shaft, the right button parries).
      The other tile's hands must not move.
-   - **Grab / Pull on H, Drop / Throw on B** (seat 1, the new flat keys; crouch is C or Left Ctrl, ammo N): grab a prop or
+   - **Grab on H, Drop / Throw on B** (seat 1, the new flat keys; crouch is C or Left Ctrl, ammo N): grab a prop or
      a corpse and throw it at seat 2's player. Switch ammo with N on a magazine gun: the old magazine drops before the flip.
    - **Swim together**: both seats underwater. Crouch only swims down (no lying down underwater), there are no footstep
      sounds underwater, and climbing out reaches the elbows outward. Each seat gets its own strokes.

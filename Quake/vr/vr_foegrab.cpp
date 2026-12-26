@@ -3655,6 +3655,83 @@ namespace
 qvr::mem::Reset serverWorldReset{"foegrab", qvr::mem::ResetEvent::ServerWorld, qvr::mem::ResetPhase::State, &qvr::foegrab::reset};
 } // namespace
 
+float qvr::foegrab::flatReach(edict_t* player, int hand, const glm::vec3& from, const glm::vec3& to, float most, edict_t*& foe)
+{
+    Holder*         hd    = holderOf(player);
+    constexpr float thick = 1.f; // units round the line
+    float           best  = -1.f;
+    hitmodel::Hit   at;
+    foe = nullptr;
+    if (!hd || vr_foegrab.value == 0.f)
+    {
+        return best;
+    }
+    for (int num = edictindex::nextFlagged(svs.maxclients, FL_MONSTER); num > 0;
+         num     = edictindex::nextFlagged(num, FL_MONSTER))
+    {
+        edict_t*      m = EDICT_NUM(num);
+        hitmodel::Hit hit;
+        if (canHold(m) && glm::distance(vec(m->v.origin), from) < searchReach * 2.f &&
+            hitmodel::segment(m, from, to, thick, best < 0.f ? most : best, hitmodel::Class::Melee, hit) && hit.tri >= 0)
+        {
+            best = hit.t;
+            at   = hit;
+            foe  = m;
+        }
+    }
+    if (foe && hand >= 0 && hand < 2)
+    {
+        hd->reachEnt[hand] = NUM_FOR_EDICT(foe);
+        hd->reachTri[hand] = at.tri;
+        hd->reachU[hand]   = at.u;
+        hd->reachV[hand]   = at.v;
+    }
+    return best;
+}
+
+bool qvr::foegrab::flatSpot(edict_t* player, int hand, glm::vec3& at)
+{
+    const Holder* hd = holderOf(player);
+    glm::mat3     axes{1.f};
+    if (!hd || hd->reachEnt[hand] <= 0)
+    {
+        return false;
+    }
+    edict_t* m = EDICT_NUM(hd->reachEnt[hand]);
+    return canHold(m) && hitmodel::anchorFrame(m, hd->reachTri[hand], hd->reachU[hand], hd->reachV[hand], at, axes);
+}
+
+void qvr::foegrab::flatGrip(edict_t* player, int hand)
+{
+    if (Holder* hd = holderOf(player))
+    {
+        hd->reachEnt[hand]  = 0;
+        hd->owned[hand]     = false;
+        hd->openUntil[hand] = -1.0;
+        hd->pressedAt[hand] = qcvm->time;
+    }
+}
+
+bool qvr::foegrab::flatHolds(edict_t* player, int hand)
+{
+    const Holder* hd = holderOf(player);
+    return hd && (hd->holds[hand].active || (hd->pressedAt[hand] >= 0.0 && qcvm->time - hd->pressedAt[hand] <= lateGrab));
+}
+
+bool qvr::foegrab::flatLetGo(edict_t* player, int hand)
+{
+    constexpr double open = 0.1; // s
+    Holder*          hd   = holderOf(player);
+    if (!hd)
+    {
+        return false;
+    }
+    hd->reachEnt[hand]  = 0;
+    hd->pressedAt[hand] = -1.0;
+    hd->openUntil[hand] = qcvm->time + open;
+    return hd->holds[hand].active;
+}
+
 void qvr::foegrab::preThink(edict_t* ent)
 {
     Holder* hp = holderOf(ent);
@@ -3676,8 +3753,15 @@ void qvr::foegrab::preThink(edict_t* ent)
     int           bits = vrbits >= 0 ? static_cast<int>(fieldFloat(ent, vrbits)) : 0; // (the climb's holds already in)
     for (int h = 0; h < 2; h++)
     {
-        const bool pressed = move && (move->vrBits0 & grabBit[h]);
-        if (pressed && !hd.pressedLast[h])
+        // (A flat hand's grip is always closed: H presses it, flatGrip, and opens it, flatLetGo.)
+        const bool flat    = move && (move->vrBits0 & protocol::moveFlatplayBit);
+        const bool opened  = flat && time < hd.openUntil[h];
+        const bool pressed = move && (move->vrBits0 & grabBit[h]) && !opened;
+        if (opened)
+        {
+            bits &= ~grabBit[h];
+        }
+        if (pressed && !hd.pressedLast[h] && !flat)
         {
             hd.pressedAt[h] = time;
             if (debug() && (!enabled || !climb::handFree(ent, h)))
@@ -3730,6 +3814,10 @@ void qvr::foegrab::preThink(edict_t* ent)
             time - hd.pressedAt[h] > lateGrab || !climb::handFree(ent, h) || holdsStuckBlade(ent, h))
         {
             continue;
+        }
+        if (flat && physics::fistOnArmedWeapon(ent, h))
+        {
+            bits &= ~prevGrabBit[h]; // (H's press, for the weapon's tug: QC VR_AG_GripNow)
         }
         if (tryTake(ent, hd, h, *move))
         {
@@ -4239,6 +4327,10 @@ void qvr::foegrab::calcStats(edict_t* ent, int* statsi)
         {
             bits |= 1 << h;
             at = hd->holds[h].palmAt;
+        }
+        else if (hd && !flatSpot(ent, h, at))
+        {
+            at = glm::vec3{0.f};
         }
         for (int i = 0; i < 3; i++)
         {

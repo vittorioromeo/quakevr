@@ -31,6 +31,10 @@ void press();
 // hand, vr_held.cpp); false: not what it took.
 [[nodiscard]] bool lay(int h, int ent, glm::vec3& pos, glm::quat& rot);
 
+// Whether H's hand `h` has hold of the living enemy it reached for: it stays where in the view it took hold, no other
+// pose's (a held ragdoll's would drag him to the floor).
+[[nodiscard]] bool holdsFoe(int h);
+
 // The turn of what H's hand `h` reached for just now, as it lay (a weapon, drawn as the hand's gun once taken:
 // vr_drawblend.cpp); false: none.
 [[nodiscard]] bool layTurn(int h, glm::quat& rot);

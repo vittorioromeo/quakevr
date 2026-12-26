@@ -6,7 +6,7 @@ hand   a rock, a brick, a gib, a limb and a torch at the feet: the hand reaches 
        grab in the log (its launch, catch, buzz); a rock too far for an arm stays where it lies.
 cross  a grid of things (a rock, a crate, a dead grunt), places and view angles: how often the left hand is drawn right of
        the right one, in the hold and on the way to it. Prints the shares; fails above CROSS_MOST.
-live   H on a grunt standing there, its arm, head and body aimed at: held by VR's own limb grab, pulled, and let go of.
+live   H on a grunt standing there, an arm and its body aimed at: held by VR's own limb grab, and let go of with H.
 Verdict: `handgrab: N passed, M failed`.
 """
 import argparse
@@ -31,7 +31,7 @@ THINGS = {
     "torch": "light_torch_small_walltorch",
     "crate": "vr_crate",
 }
-FILTER = "|".join((r"^HANDGRAB", r"^flat grab:", r"^force grab", r"^hold place", r"across the view", r"foegrab:", r"Unknown command",
+FILTER = "|".join((r"^HANDGRAB", r"^flat grab:", r"^force grab", r"^hold place", r"across the view", r"foegrab:", r"tug", r"its weapon", r"Unknown command",
                    r"gripscan: ", r"ERROR", r"exit="))
 START = ["god", "notarget", "impulse 150", "impulse 170", "noclip 0"]
 PRESS = ["vr_mock_key h down", "wait4", "vr_mock_key h up"]
@@ -64,6 +64,26 @@ def hand(agent, tally, logs):
         tally.check(t and "force grab" not in t, "%s: nothing of the force grab" % name)
     t = got.get("rock 44", "")
     tally.check(t and "nothing grabbable" in t and not re.search(r"hold place: \w+ \d", t), "a rock past the arm's reach stays there")
+
+
+def live(agent, tally, logs):
+    """A grunt standing there: H at four places on it: held by VR's own limb grab, let go of with H. (Its weapon's tug, its
+    backpack and its head are not tried here.)"""
+    spots = {"arm": (30, 90), "chest": (16, 90), "upper chest": (5, 90), "gun arm": (32, 78)}  # the view's pitch and yaw
+    s = []
+    for name, (pitch, yaw) in spots.items():
+        s += ["map vrtesthall", "wait30", *START, "vr_foegrab_debug 1", "vr_agrunt_debug 2", AT, "wait20", "sv_random_seed 7", "vr_test_spawn 0", "vr_test_spawn_dist 34",
+              "impulse 241", "wait30", "setpos -280 -200 25 %.1f %.1f 0" % (pitch, yaw), "noclip 0", "wait10", "echo HANDGRAB CASE %s" % name,
+              *PRESS, "wait30", "vr_flat_fg_report", "echo HANDGRAB CASE %s let go" % name, *PRESS, "wait30"]
+    log = play(agent, 1, s)
+    logs["live"] = log
+    got = cases(log)
+    for name in spots:
+        t = got.get(name, "")
+        tally.check("closes on monster_" in t and re.search(r"foegrab: .*(takes hold|taken by|holds)|its weapon|tug", t), "%s: held" % name)
+        tally.check(t and "force grab" not in t, "%s: nothing of the force grab" % name)
+        t = got.get(name + " let go", "")
+        tally.check(re.search(r"lets go of|released ragdoll", t), "%s: H again lets go" % name)
 
 
 def grid(name):
@@ -114,8 +134,8 @@ def main():
     ap.add_argument("--logs")
     a = ap.parse_args()
     tally, logs = Tally("handgrab"), {}
-    for what in a.what or ("hand", "cross"):
-        {"hand": hand, "cross": cross}[what](a.agent, tally, logs)
+    for what in a.what or ("hand", "cross", "live"):
+        {"hand": hand, "cross": cross, "live": live}[what](a.agent, tally, logs)
     if a.logs:
         Path(a.logs).mkdir(parents=True, exist_ok=True)
         for k, v in logs.items():

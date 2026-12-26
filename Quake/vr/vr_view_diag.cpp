@@ -562,7 +562,7 @@ za::Vector<HandPart>  sinkParts; // seat-shared: likewise
     return worst;
 }
 
-// grabrepose: vr_flat_grab_repose_probe: each hand laid on what it holds with Grab / Pull, since this last ran (then
+// grabrepose: vr_flat_grab_repose_probe: each hand laid on what it holds with Grab, since this last ran (then
 // cleared): the frames and re-poses (vr_flat_grab_repose), its turn off the hold pose at most, its palm's facing away
 // from the eyes (1 away, -1 towards) at least and on average, its palm off the surface at most, and a frame's move and
 // turn on the thing at most (grabrepose_test.sh).
@@ -668,7 +668,7 @@ void ragdollHandProbe_f()
         LimbHold limb;
         if (!limbHold(hand, limb))
         {
-            // flatgrabhands: a prop carried (in both hands: flat Grab / Pull's crate or barrel lifted): the hand's mesh in it.
+            // flatgrabhands: a prop carried (in both hands: flat Grab's crate or barrel lifted): the hand's mesh in it.
             const int       ent = held::heldEntity(hand);
             const entity_t* pe  = ent > 0 && ent < cl.num_entities ? &cl_entities[ent] : nullptr;
             if (const grasp::Shape* shape = !quiet && pe && pe->model ? grasp::shapeOf(*pe, pe->frame) : nullptr)

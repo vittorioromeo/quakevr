@@ -1,0 +1,8 @@
+# flat_grab_live: H on a living enemy (handgrab; docs/vr-port/ROUND30.md)
+title Flat-screen: a grunt on his feet, an arm's length from you, to grab with H
+map vrtesthall
+start 0 -288 25 90
+god
+notarget
+spawnarmed monster_vr_grunt 10 0 38 0
+hint Play with -flatscreenmode, both hands empty. Look at an arm or the chest and press H: the hand takes hold there. Turn the view or walk to pull and push him; H again lets go. He breaks free after a few seconds.

@@ -1610,7 +1610,7 @@ wheels or perform other common actions. Come up with a decent default binding se
 | RT | fire (main hand; clicks in the holster menu) | |
 | LT | off hand: fire, ironsight, parry guard, the fists' guard | |
 | A | jump | lie down (`vr_flat_key_prone`) |
-| B | crouch / slide, held | grab / pull ("use": `vr_flat_key_pull`) |
+| B | crouch / slide, held | grab ("use": `vr_flat_key_pull`) |
 | X | reload | next ammo type |
 | Y | shove | swap hands |
 | LB / RB | that hand: a tap cycles its weapon, held its weapon wheel (the right stick points at a slot, let go takes it) | attach / detach (LB), bullet time (RB) |

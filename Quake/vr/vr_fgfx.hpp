@@ -33,6 +33,7 @@ void queue(const hands::State& s, bool flat = false);
 // The thing hand `hand` reaches for by H, to take it by hand (QC VR_FlatGrab_StartReach: the same stat, state 0: no
 // force grab, so none of its look), and the point it is taken by. False: none.
 [[nodiscard]] bool placeOf(int ent, glm::vec3& pos, glm::quat& rot); // where an entity is drawn, its origin and turn
+[[nodiscard]] bool reachSpot(int hand, glm::vec3& at); // the spot on a living enemy H's hand reaches for (false: none)
 [[nodiscard]] bool reachTarget(int hand, int& ent, glm::vec3& at);
 
 // Where a thing just sent flying lay (its middle, by the server's update before this one): read as handTarget first says 3.

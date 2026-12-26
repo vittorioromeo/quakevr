@@ -1,6 +1,7 @@
 // vr_fgfx.cpp -- see vr_fgfx.hpp.
 
 #include "vr_fgfx.hpp"
+#include "vr_foegrab.hpp"
 #include "vr_geom.hpp"
 #include "cvar_type.h"
 #include <glm/vec3.hpp>
@@ -90,9 +91,14 @@ void beamPoint(const glm::vec3& p, float size, const glm::vec4& c)
     lines::glowPoint(p, size, c);
 }
 
+[[nodiscard]] int statOf(int stat)
+{
+    return cl.stats[stat];
+}
+
 [[nodiscard]] Target target(int stat)
 {
-    const int v = cl.stats[stat];
+    const int v = statOf(stat);
     return {v >> 2, v & 3};
 }
 
@@ -412,10 +418,33 @@ bool handTarget(int hand, int& ent, int& state, glm::vec3& at)
     return sentTarget(hand, ent, state, at) && state != None;
 }
 
+bool reachSpot(int hand, glm::vec3& at)
+{
+    if (hand < 0 || hand > 1 || foegrab::holding(hand))
+    {
+        return false;
+    }
+    const int       first = hand == 1 ? protocol::STAT_QVR_FOEGRABMAINX : protocol::STAT_QVR_FOEGRABOFFX;
+    const glm::vec3 spot{static_cast<float>(statOf(first)),
+                         static_cast<float>(statOf(first + 1)),
+                         static_cast<float>(statOf(first + 2))};
+    if (spot == glm::vec3{0.f})
+    {
+        return false;
+    }
+    at = spot / foegrab::statScale;
+    return true;
+}
+
 bool reachTarget(int hand, int& ent, glm::vec3& at)
 {
     int state = None;
-    return sentTarget(hand, ent, state, at) && state == None;
+    if (!sentTarget(hand, ent, state, at) || state != None)
+    {
+        return false;
+    }
+    (void)reachSpot(hand, at); // (a living enemy: the spot on it, not its middle)
+    return true;
 }
 
 bool placeOf(int ent, glm::vec3& pos, glm::quat& rot)

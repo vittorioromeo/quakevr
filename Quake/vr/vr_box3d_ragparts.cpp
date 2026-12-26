@@ -689,7 +689,7 @@ void beginGrab(World::RagdollGrab& g, const GrabStart& gs, edict_t* player, int 
     world->ragdollGrabs.pushBack(g);
 }
 
-// Shared between VR hand touch (grabRagdoll) and flatscreen Grab / Pull (grabRagdollReach): a living staggering
+// Shared between VR hand touch (grabRagdoll) and flatscreen Grab (grabRagdollReach): a living staggering
 // ragdoll taken by a hand loses its footing and goes down.
 void manhandleStagger(edict_t* corpse, RagdollBodies& r, int num, int hand)
 {
@@ -768,7 +768,7 @@ qvr::box3d::RagdollGrabResult grabRagdoll(edict_t* corpse, edict_t* player, int 
     return Result::Limb;
 }
 
-// Flatscreen Grab / Pull: hand `hand` of `player` takes the non-cut limb of `corpse`'s ragdoll nearest `target`
+// Flatscreen Grab: hand `hand` of `player` takes the non-cut limb of `corpse`'s ragdoll nearest `target`
 // within `reach` units (preferring a distinct part from `avoidPart` when >= 0 so both hands grab separate limbs/parts).
 // Anchors on the actual closest surface point on that bone so the Box3D motor joint pulls it smoothly to the hand.
 // `aim` (unit; zero: none) is the crosshair's direction through `target` (where it enters the ragdoll's box): the limb
@@ -1708,7 +1708,7 @@ void endPropBlade(int index)
            b3Body_IsValid(h.anchor) && B3_ID_EQUALS(b3Joint_GetBodyB(h.joint), world->slots[h.num].body);
 }
 
-// ---- Pushed as well as dragged (vr_flat_grab_push; World::PushKeep): flat-screen Grab / Pull's holds, a big prop's drag
+// ---- Pushed as well as dragged (vr_flat_grab_push; World::PushKeep): flat-screen Grab's holds, a big prop's drag
 // (holdPropDrag, syncPropBlades) and a ragdoll's limb (grabRagdollReachImpl, syncRagdollGrabs), the same rules for both.
 
 // The level forward and left of `player`'s yaw (a pushed hold's arm, PushKeep::arm).
@@ -2042,7 +2042,7 @@ float holdPropBlade(int              num,
     return glm::length(glmv(b3Joint_GetConstraintForce(h.joint)));
 }
 
-// ---- A big prop dragged by its surface (flat-screen Grab / Pull, his note 2026-11-26: "for larger props (crates/barrels,
+// ---- A big prop dragged by its surface (flat-screen Grab, his note 2026-11-26: "for larger props (crates/barrels,
 // explosive boxes), the hands should connect to their visible model and drag them similarly to ragdolls"; QC vr_flatgrab.qc
 // propdrag). The blade hold's kinematic body at the hand and motor joint, at the point of the prop's shape nearest `target`,
 // but its spring linear only: the prop hangs from the hand by that point (two hands: from the line between them), swings and
@@ -2376,7 +2376,7 @@ void syncRagdollGrabs(float dt)
         glm::quat turn;
         handPose(player, g.hand, at, turn);
         at += g.bladeShift + bladeReachNow(g, turn) + bladeGapNow(g);
-        keepTarget(g.push, player, at); // (flat-screen Grab / Pull: kept at the grab's arm length, pushed and dragged)
+        keepTarget(g.push, player, at); // (flat-screen Grab: kept at the grab's arm length, pushed and dragged)
         const b3BodyId part = r->body[static_cast<za::SizeT>(g.part)];
         if (B3_IS_NULL(g.anchor) || !b3Body_IsValid(g.anchor) || B3_IS_NULL(g.joint) || !b3Joint_IsValid(g.joint))
         {
