@@ -150,4 +150,7 @@ Not proven on the headset yet: don't land before it is. No change in play elsewh
 - What the headset showed: the hang is in the world's draws. In the one try whose kernel log was read (the smallest shaders) the GPU
   never ended: it read on through 32 GiB of addresses, round and round, far from any memory. The models' programs write the
   same output unharmed, which speaks against this suspect.
+- For scripts that drive a headset: a stuck GPU writes three `FenceChecker` lines within 0.2 s and then none, or none at all while the game
+  waits in `glFinish`. Never stop the app then: wait for frames that go on (a console `echo` every few), a resting GPU or the driver's reset.
+  The driver's `reset_count` also rises without a hang.
 - Files: `vr_glsl.h`, `gl_shaders.h`, `iw/gl_shaders_strings.c`, `vr_glsafe.cpp`, `vr_temporal.cpp`, `vr_spacewarp.cpp`.
