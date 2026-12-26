@@ -139,7 +139,7 @@ void makeCurrent(Seat& s)
         selfcollide::seatSwitched(*seats.cur, s); // (splitfix3: the hands' pushes off the seat's own body)
         // split12: r_refdef is the current seat's (Seat::refdef): the one leaving keeps its own, the one coming in has
         // its own back (a seat never drawn yet takes the one there is)
-        auto& view = r_refdef;
+        auto& view           = r_refdef;
         seats.cur->refdef    = view;
         seats.cur->refdefSet = true;
         if (s.refdefSet)

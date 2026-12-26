@@ -585,14 +585,14 @@ struct ScopedRoom
     int numMsgs;
     // One forward chain per posed edict, in emission order. Only touched
     // tails are reset, so grouping costs one pass over messages, once per tick.
-    int firstPose[maxMsgs], nextPose[maxMsgs];
-    int poseCount{}, grouped{-1};
+    int             firstPose[maxMsgs], nextPose[maxMsgs];
+    int             poseCount{}, grouped{-1};
     za::Vector<int> tail;
-    void groupPoses()
+    void            groupPoses()
     {
         if (grouped == numMsgs)
             return;
-        grouped = numMsgs;
+        grouped   = numMsgs;
         poseCount = 0;
         for (int i = 0; i < numMsgs; ++i)
         {
@@ -605,7 +605,7 @@ struct ScopedRoom
             else
                 nextPose[last] = i;
             nextPose[i] = -1;
-            last = i;
+            last        = i;
         }
         for (int k = 0; k < poseCount; ++k)
             tail[static_cast<za::SizeT>(ents[firstPose[k]])] = -1;
@@ -615,7 +615,7 @@ struct ScopedRoom
     // the entities the client being sent to has in sight: seen[e] == stamp (one stamp a client's datagram)
     za::Vector<int> seen;
     za::Vector<int> visible; // ascending PVS walk, only for ragdoll snapshots
-    bool collectVisible{};
+    bool            collectVisible{};
     int             stamp;
     int             dropped; // messages with no room this frame (vr_debug_net)
 };
@@ -1350,7 +1350,7 @@ extern "C" void VR_WriteScoped(sizebuf_t* msg, int local, int snap)
 // A remote client's snapshot (vr_netsnap.cpp; MP_PLAN.md, B7b).
 extern "C" int VR_SnapBegin(client_t* client)
 {
-    const bool snap = qvr::netsnap::serverBegin(client);
+    const bool snap                           = qvr::netsnap::serverBegin(client);
     datagrams.get().scopedRoom.collectVisible = snap && qvr::vr_net_ragdolls.value != 0.f;
     return snap ? 1 : 0;
 }

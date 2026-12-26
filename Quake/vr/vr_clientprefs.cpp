@@ -265,7 +265,7 @@ void send(const SeatCtx& ctx)
         return;
     }
     char text[prefsDigits + 32];
-    int n = q_snprintf(text, sizeof(text), "vr_prefs %d ", prefsCommandVersion);
+    int  n = q_snprintf(text, sizeof(text), "vr_prefs %d ", prefsCommandVersion);
     for (float value : now)
     {
         za::U32 bits;

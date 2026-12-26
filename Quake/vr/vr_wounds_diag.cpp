@@ -220,7 +220,7 @@ void wristTest_f()
         return;
     }
     const glm::vec3   axis = glm::normalize(sk.wrist[hand] - sk.elbow[hand]);
-    SplatList splats;
+    SplatList         splats;
     splats.pushBack(
         woundSplat(sk.wrist[hand], 0.12f * sk.m2w, glm::vec3{0.f, 0.f, 1.f}, axis, 1.f, 0.12f * sk.m2w, -1.f, 0.f, paintBlood));
     int before[2]{};
@@ -438,7 +438,7 @@ void spatterTest_f()
             return;
         }
         const glm::vec3   at = originOf(*inHolster[stat]) + glm::normalize(glm::vec3{ahead.x, ahead.y, 0.f}) * 8.f;
-        SplatList splats;
+        SplatList         splats;
         splats.pushBack(spatterSplat(at, 26.f, 1.5f, 8.f, 0.3f, 1.f));
         paintOnYou(splats, at, 26.f, true);
         end();
@@ -792,8 +792,8 @@ void headWoundTest_f()
     const glm::vec3              left{-za::sin(yaw), za::cos(yaw), 0.f};
     const glm::vec3              ways[5]  = {fwd, left, -left, -fwd, glm::vec3{0.f, 0.f, 1.f}};
     static constexpr const char* names[5] = {"front", "left", "right", "back", "crown"};
-    SplatList            splats;
-    SplatList            kept; // (the five, for "keep")
+    SplatList                    splats;
+    SplatList                    kept; // (the five, for "keep")
     char                         what[160];
     for (int w = 0; w < 5; w++)
     {

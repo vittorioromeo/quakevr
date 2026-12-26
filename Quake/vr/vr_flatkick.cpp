@@ -883,7 +883,8 @@ void frame(bool on)
         if (hit)
         {
             // CL_SendMove takes the pending impulse and its pose together.
-            const float cooldown = hit == static_cast<int>(qvr::StrikeImpulse::sweep) ? vr_flat_legsweep_cooldown.value : vr_flat_kick_cooldown.value;
+            const float cooldown = hit == static_cast<int>(qvr::StrikeImpulse::sweep) ? vr_flat_legsweep_cooldown.value
+                                                                                      : vr_flat_kick_cooldown.value;
             k.ready              = vr_gametime + za::clamp(cooldown, 0.35f, 5.f);
         }
     }

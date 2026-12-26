@@ -107,9 +107,9 @@ struct Try
 };
 struct Candidates
 {
-    glm::vec3       wanted{};
+    glm::vec3                              wanted{};
     za::InPlaceVector<Try, 6 * 5 * 4 * 16> tries;
-    auto            members()
+    auto                                   members()
     {
         return mem::list(wanted, tries);
     }
@@ -164,10 +164,10 @@ struct Points
 // Their outline on the screen (they turned as the hand is) with the hand at `at`.
 [[nodiscard]] Shape outlineOf(const Points& points, const glm::vec2& lens, const glm::vec3& at)
 {
-    za::Array<glm::vec3, held::outlineCapacity>     eye;
+    za::Array<glm::vec3, held::outlineCapacity> eye;
     // With f points in front we emit f + f*(N-f) candidates, at most
     // floor((N+1)^2/4). Dropping a late intersection changes the silhouette.
-    constexpr int side = held::outlineCapacity + 1;
+    constexpr int                         side = held::outlineCapacity + 1;
     za::Array<glm::vec2, side * side / 4> seen;
     const int                    count = points.n;
     int                          n     = 0;
@@ -380,7 +380,7 @@ void solve(Fit& fit, const held::Outline& outer, const held::Outline& held, floa
         t.held  = turnedBy(t.axes, part);
         t.few   = corners(t.whole);
     }
-    auto&                         tries = grabCandidates.tries;
+    auto& tries = grabCandidates.tries;
     if (tries.empty() || grabCandidates.wanted != wanted)
     {
         grabCandidates.wanted = wanted;
@@ -489,18 +489,18 @@ bool projectionOrderTest()
     const glm::vec3 x = glm::normalize(glm::vec3{1.f, -3.f, 2.f});
     const glm::vec3 y = glm::normalize(glm::cross(glm::vec3{0.f, 0.f, 1.f}, x));
     const glm::vec3 z = glm::cross(x, y);
-    Points forward, reverse;
+    Points          forward, reverse;
     for (int i = 0; i < 27; ++i)
     {
         if (i == 13)
             continue;
         const glm::vec3 v = glm::normalize(glm::vec3(i % 3 - 1, i / 3 % 3 - 1, i / 9 - 1)) * 3.f;
         const glm::vec3 point{glm::dot(v, x), glm::dot(v, y), glm::dot(v, z)};
-        forward.p[static_cast<za::SizeT>(forward.n++)] = point;
+        forward.p[static_cast<za::SizeT>(forward.n++)]      = point;
         reverse.p[static_cast<za::SizeT>(25 - reverse.n++)] = point;
     }
-    const auto share = [](const Points& p) { return shareOf(outlineOf(p, glm::vec2{1.f}, {1.f, -1.f, -2.f})); };
-    const float area = share(forward);
+    const auto  share = [](const Points& p) { return shareOf(outlineOf(p, glm::vec2{1.f}, {1.f, -1.f, -2.f})); };
+    const float area  = share(forward);
     return za::abs(area - 0.763872f) < 0.0001f && za::abs(area - share(reverse)) < 0.0001f;
 }
 #endif

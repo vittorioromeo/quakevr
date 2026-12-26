@@ -144,7 +144,7 @@ template <typename F>
 void forPropHulls(b3BodyId id, F&& visit)
 {
     za::Array<b3ShapeId, 16> shapes{};
-    const int count = b3Body_GetShapes(id, shapes.data(), static_cast<int>(shapes.size()));
+    const int                count = b3Body_GetShapes(id, shapes.data(), static_cast<int>(shapes.size()));
     for (int i = 0; i < count; ++i)
     {
         const auto shape = shapes[static_cast<za::SizeT>(i)];
@@ -160,7 +160,8 @@ void propPoints(int num, PropPoints& points)
     points.clear();
     if (!world || !solidProp(num))
         return;
-    forPropHulls(world->slots[num].body, [&](const b3HullData* hull)
+    forPropHulls(world->slots[num].body,
+                 [&](const b3HullData* hull)
     {
         if (const b3Vec3* p = b3GetHullPoints(hull))
             for (int i = 0; i < hull->vertexCount; ++i)

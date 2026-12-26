@@ -6,7 +6,7 @@ namespace qvr
 {
 enum class AmmoId : int
 {
-    cells = 4,
+    cells        = 4,
     multiRockets = 6
 };
 
@@ -22,7 +22,7 @@ inline constexpr int ssgOpen = 1 << 5;
 
 enum class StrikeImpulse : int
 {
-    kick = 19,
+    kick  = 19,
     sweep = 113,
     stomp = 114
 };
@@ -33,8 +33,10 @@ constexpr bool isStrikeImpulse(int impulse)
     {
         case StrikeImpulse::kick:
         case StrikeImpulse::sweep:
-        case StrikeImpulse::stomp: return true;
-        default: return false;
+        case StrikeImpulse::stomp:
+            return true;
+        default:
+            return false;
     }
 }
 } // namespace qvr

@@ -54,7 +54,7 @@ static_assert(parseRendererMask("536870913") == ((1 << 29) | 1));
 static_assert(parseRendererMask("1073741824") == 0 && parseRendererMask("1.5") == 0);
 } // namespace
 
-extern "C" int r_perf_mask = 0;
+extern "C" int  r_perf_mask = 0;
 extern "C" void R_PerfMaskChanged(cvar_t* var)
 {
     r_perf_mask = parseRendererMask(var->string);

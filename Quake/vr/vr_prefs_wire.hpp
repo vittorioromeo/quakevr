@@ -121,7 +121,7 @@ static_assert(netRatePref >= 0, "vr_net_rate is a per-player preference");
 // One fixed-size token of float bits, high nibble first. Exact even for very
 // large or very small preferences, independent of the console's number grammar.
 constexpr int prefsCommandVersion = 2;
-constexpr int prefsDigits = 8 * prefCount;
+constexpr int prefsDigits         = 8 * prefCount;
 static_assert(prefsDigits + 32 < 1024);
 
 // The rig (B3): each hand's fist as this client poses it (held::fist: spheres in the hand's frame, world units), in

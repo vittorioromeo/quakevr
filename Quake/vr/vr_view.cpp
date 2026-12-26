@@ -822,7 +822,9 @@ float ssgHandStep(SsgDrawn& st, const qmodel_t* gun, int hand)
 float ssgStep(SsgDrawn& st, const qmodel_t* gun, int flags, bool breaks)
 {
     const bool ssg = gun && modelmeta::is(gun, modelmeta::Id::VShot2);
-    const float target = ssg && breaks && (flags & qvr::weaponflags::ssgOpen) ? qvr::reloadgeometry::openAngle(vr_reload_ssg_open_angle.value) : 0.f;
+    const float target = ssg && breaks && (flags & qvr::weaponflags::ssgOpen)
+                             ? qvr::reloadgeometry::openAngle(vr_reload_ssg_open_angle.value)
+                             : 0.f;
     const float dt = st.time >= 0.0 ? static_cast<float>(CLAMP(0.0, vr_gametime - st.time, 0.1)) : 0.f;
     st.time        = vr_gametime;
     if (gun != st.gun)

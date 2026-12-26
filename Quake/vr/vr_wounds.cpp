@@ -166,8 +166,8 @@ constexpr float  owedStep   = 2.5f;
 constexpr float  owedRadius = 3.5f;
 struct SeatBlood
 {
-    OwedBlood owedBlood[maxOwed]{};
-    int lastHandWeapon[2]{};
+    OwedBlood   owedBlood[maxOwed]{};
+    int         lastHandWeapon[2]{};
     ClientStamp lastHandSeen[2];
 
     za::Vector<glm::vec3>                      spattered;
@@ -234,7 +234,10 @@ struct PaintQueue
     za::Vector<PaintTarget> targets;
     za::Vector<SplatList>   batches;
 
-    auto members() { return mem::list(targets, batches); }
+    auto members()
+    {
+        return mem::list(targets, batches);
+    }
 
     SplatList& batch(entity_t* e, int layer, bool other)
     {
@@ -257,8 +260,8 @@ struct PaintQueue
 // thing was as it was struck, its splats moved on with it.
 struct LaterPaint
 {
-    PaintTarget paint;
-    SplatList   splats;
+    PaintTarget  paint;
+    SplatList    splats;
     int          in{-1}; // its layer, and the side it takes (layersOf)
     int          side{-1};
     glm::vec3    at{0.f};
@@ -266,8 +269,8 @@ struct LaterPaint
 
 struct WoundScratch
 {
-    SplatList splats; // a wound's, a bloodied head's, a smear's, a splash's (each made and painted at once)
-    SplatList blown;  // a blow's spatter put on the side of what struck (facingBlow)
+    SplatList  splats; // a wound's, a bloodied head's, a smear's, a splash's (each made and painted at once)
+    SplatList  blown;  // a blow's spatter put on the side of what struck (facingBlow)
     PaintQueue pending, drawing;
     za::Vector<LaterPaint>   later;
     int                      nextOwn{0};
@@ -935,11 +938,11 @@ void flushPaints()
     drawing.batches.swap(pending.batches);
     for (za::SizeT i = 0; i < drawing.targets.size(); ++i)
     {
-        const PaintTarget& p = drawing.targets[i];
-        SplatList& splats = drawing.batches[i];
+        const PaintTarget& p      = drawing.targets[i];
+        SplatList&         splats = drawing.batches[i];
         int        in[2], side[2];
         const int  count = layersOf(p.layer, in, side);
-        const bool wait  = mayWait(p, splats);
+        const bool         wait  = mayWait(p, splats);
         for (int k = 0; k < count;
              k++) // (your body's: its left side and middle into its layer, its right side into the last)
         {
@@ -972,8 +975,8 @@ void paint(int layer, entity_t* e, const SplatList& splats)
     }
     begin();
     const bool                other   = foreign && hasOther(layer);
-    SplatList& batch = woundsScratch.pending.batch(e, layer, other);
-    const bool deduplicate = !allAtOnce();
+    SplatList&                batch       = woundsScratch.pending.batch(e, layer, other);
+    const bool                deduplicate = !allAtOnce();
     for (const Splat& s : splats)
     {
         // (your body's and hands' wounds are each painted on all three, bridgeOwnWound: the same splat comes thrice)
@@ -1507,7 +1510,7 @@ int seatHealth[MAX_SPLITSEATS]{}; // seat-shared: by seat, seats 2-4's player's 
 
 // These passes access the current view entities and stats. Switch the full
 // render scope, and always restore the calling seat before returning.
-template<class Fn>
+template <class Fn>
 void withDrawnSeats(int first, Fn fn)
 {
     for (int s = first; s < MAX_SPLITSEATS; ++s)
@@ -1772,7 +1775,7 @@ void wound(const Target& t, const Event& ev)
     }
     Mask&              m         = masks[static_cast<za::SizeT>(layer)];
     const float        hotBefore = m.hotLeft;
-    SplatList& splats    = woundsScratch.splats;
+    SplatList&         splats    = woundsScratch.splats;
     splats.clear();
     const glm::vec3 dir = glm::length(ev.dir) > 0.1f ? glm::normalize(ev.dir) : glm::vec3{0.f, 0.f, -1.f};
 
@@ -3183,7 +3186,7 @@ void wearWeaponMask(entity_t* e, int weapon)
 // The weapon id of what `hand` holds as drawn: its stat's, else (a weapon just taken, its stat not in yet) its last.
 [[nodiscard]] int heldWeaponId(int hand)
 {
-    const int uid = handWeapon(hand);
+    const int   uid   = handWeapon(hand);
     const auto& blood = seatBlood();
     return uid || !blood.lastHandSeen[hand].within(handWeaponKept) ? uid : blood.lastHandWeapon[hand];
 }
@@ -3216,14 +3219,15 @@ void gearFrame()
     struct Binding
     {
         entity_t* ent;
-        int uid;
+        int       uid;
     };
     constexpr int maxAttached = 2 + protocol::numHolsters + 32;
     za::InPlaceVector<Binding, MAX_SPLITSEATS * (2 + protocol::numHolsters + maxAttached)> bindings;
 #ifndef QVR_NO_TESTS
     int mainShown = -1, attachShown = 0;
 #endif
-    withDrawnSeats(0, [&](int s)
+    withDrawnSeats(0,
+                   [&](int s)
     {
         (void)s;
         auto& blood = seatBlood();
@@ -3247,13 +3251,13 @@ void gearFrame()
         if (maskOfWeapon.empty())
             return;
         entity_t* slots[protocol::numHolsters];
-        int ids[protocol::numHolsters];
+        int       ids[protocol::numHolsters];
         holstered(slots, ids);
         for (int i = 0; i < protocol::numHolsters; ++i)
             if (slots[i])
                 bindings.pushBack({slots[i], ids[i]});
         entity_t* attached[maxAttached];
-        int parents[maxAttached];
+        int       parents[maxAttached];
         const int count = view::attachmentsDrawn(attached, parents, maxAttached);
         for (int i = 0; i < count; ++i)
         {
@@ -3759,7 +3763,7 @@ void spatterFrom(const Event& ev, int saw)
     const glm::vec3   eye{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
     const float       dEye = glm::distance(eye, at);
     const float       hit  = za::clamp(static_cast<float>(ev.amount) / 20.f, 0.5f, 2.f);
-    SplatList splats;
+    SplatList         splats;
     float             reach;
     if (ev.kind == KindMelee && hand >= 0 && dHand < 40.f)
     {
@@ -3799,12 +3803,12 @@ void spatterFrom(const Event& ev, int saw)
             }
         }
         // A blade that may have stayed in: its blood owed to it (payOwedBlood).
-        auto& blood = seatBlood();
-        auto& lastHandWeapon = blood.lastHandWeapon;
-        auto& lastHandSeen = blood.lastHandSeen;
-        auto& owedBlood = blood.owedBlood;
-        const bool owes = !cut && vr_gore_gear.value && lastHandWeapon[hand] &&
-                          lastHandSeen[hand].within(handWeaponKept) && glm::length(ev.dir) > 0.5f;
+        auto&      blood          = seatBlood();
+        auto&      lastHandWeapon = blood.lastHandWeapon;
+        auto&      lastHandSeen   = blood.lastHandSeen;
+        auto&      owedBlood      = blood.owedBlood;
+        const bool owes           = !cut && vr_gore_gear.value && lastHandWeapon[hand] &&
+                                    lastHandSeen[hand].within(handWeaponKept) && glm::length(ev.dir) > 0.5f;
         if (vr_wounds_debug.value)
         {
             Con_Printf("wounds: blow by hand %d (weapon #%d, now #%d): blood owed %s\n",
@@ -3966,7 +3970,7 @@ void armMarks(int hand, int count, float size, float legs, bool lower)
         return;
     }
     const glm::vec3   up{0.f, 0.f, 1.f};
-    SplatList splats;
+    SplatList         splats;
     glm::vec3         mid{0.f};
     for (int i = 0; i < count; i++)
     {
@@ -4522,7 +4526,8 @@ void frame(const WorldStep&)
         splashFrame();
         gibHands(now);
         gibContacts(now);
-        withDrawnSeats(1, [](int)
+        withDrawnSeats(1,
+                       [](int)
         {
             otherSeatNow = true;
             gibContacts(cl.time);
@@ -4714,7 +4719,7 @@ bool paintPalm(entity_t* e, int weapon, const glm::vec3& at, float radius, float
         bindWeapon(layer, weapon);
     }
     const float       s = za::clamp(strength, 0.f, 1.f);
-    SplatList splats;
+    SplatList         splats;
     splats.pushBack(spatterSplat(at, radius * 1.4f, radius * (0.35f + 0.4f * s), radius, 0.35f + 0.5f * s, 0.8f));
     paint(layer, e, splats);
     return true;

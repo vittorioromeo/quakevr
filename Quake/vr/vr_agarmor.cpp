@@ -510,7 +510,7 @@ void bridgeBenchBody(const Shell& s, int pieces, const float* src, int have)
         return;
     }
     b.frame         = host_framecount;
-    const int was = r_perf_mask;
+    const int   was = r_perf_mask;
     float       made[2][bridgeMostVerts * 12]{};
     for (int way = 0; way < 2; way++)
     {
@@ -533,9 +533,15 @@ void bridgeBench_f()
     bridgeBench.n = za::clamp(Cmd_Argc() > 1 ? Q_atoi(Cmd_Argv(1)) : 200, 1, 100000);
 }
 
-bool benchmarkingBridges() { return bridgeBench.n > 0; }
+bool benchmarkingBridges()
+{
+    return bridgeBench.n > 0;
+}
 #else
-constexpr bool benchmarkingBridges() { return false; }
+constexpr bool benchmarkingBridges()
+{
+    return false;
+}
 #endif
 
 jobs::Site bridgeAheadSite{"armour leather ahead"}; // seat-shared: a parallelFor site's counters (vr_jobs_sites)

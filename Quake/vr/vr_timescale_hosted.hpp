@@ -11,7 +11,7 @@ void setStudioPause(float scale);
 void                 advancePlayer(double world);
 #endif
 #ifdef QVR_SERVER_TU
-void noteSpawn(const edict_s* ent);
+void                 noteSpawn(const edict_s* ent);
 void                 probeServer(int seat, double clientTime);
 void                 probeEntity();
 [[nodiscard]] double studioMoveSpeedup();

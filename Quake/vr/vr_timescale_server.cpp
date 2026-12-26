@@ -251,8 +251,8 @@ extern "C" void VR_PhysicsEntityEnd(edict_t* ent, int num, double world)
     host_frametime              = world;
     pr_global_struct->frametime = static_cast<float>(world);
     playerTime.worldFrame       = 0.0;
-    const bool captured = playerTime.spawns;
-    playerTime.spawns = false;
+    const bool captured         = playerTime.spawns;
+    playerTime.spawns           = false;
     if (ent->free)
     {
         return;

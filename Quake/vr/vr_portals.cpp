@@ -260,7 +260,7 @@ struct Destination
 struct Destinations
 {
     za::Vector<Destination> byTrigger;
-    auto            members()
+    auto                    members()
     {
         return mem::list(byTrigger);
     }
@@ -285,8 +285,8 @@ mem::Cache<Destinations> exits{"teleport destinations", mem::MapChange}; // seat
     int&         num   = entry.num;
     // Multiple aim samples can share a miss. Retry next tick, and immediately
     // when the trigger changes target or the VM grows its edict range.
-    const auto& vm = *qcvm;
-    const int count = vm.num_edicts;
+    const auto& vm    = *qcvm;
+    const int   count = vm.num_edicts;
     if (!num && entry.missedAt == vm.time && entry.target == trigger->v.target && entry.count == count)
         return nullptr;
 

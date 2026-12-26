@@ -375,7 +375,7 @@ private:
     Pose    panelPlaced;  // the same
     // Published together. A partial locate never replaces either eye.
     EyeView lastEyes[2]{};
-    void clearTrackingHistory()
+    void    clearTrackingHistory()
     {
         lastEyes[0] = lastEyes[1] = {};
         lastHead = lastHands[0] = lastHands[1] = {};

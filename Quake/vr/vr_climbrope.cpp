@@ -345,12 +345,12 @@ struct Pusher
 struct RopeBody
 {
     glm::vec3 lo, hi;
-    int num;
+    int       num;
 };
 struct RopeScratch
 {
     za::Vector<Pusher> hands;
-    bool gathered{};
+    bool                 gathered{};
     za::Vector<RopeBody> bodies; // the edicts whose box can push a rope, in number order (gatherBodies)
 
     auto members()
@@ -966,8 +966,8 @@ void disturb(Rope& r, float h, float dt)
     gatherBodies(shapes);
     for (const RopeBody& body : scratch.bodies)
     {
-        if (body.hi.x < lo.x || body.lo.x > hi.x || body.hi.y < lo.y || body.lo.y > hi.y ||
-            body.hi.z < lo.z || body.lo.z > hi.z)
+        if (body.hi.x < lo.x || body.lo.x > hi.x || body.hi.y < lo.y || body.lo.y > hi.y || body.hi.z < lo.z ||
+            body.lo.z > hi.z)
             continue;
         const int num = body.num;
         edict_t* e = EDICT_NUM(num);
@@ -9322,7 +9322,7 @@ void serverFrame(bool worldRan)
     gatherHands(dt);
     takeLoose();
     touchScratch.cuts.clear();
-    scratch.gathered = false;
+    scratch.gathered  = false;
     const bool sleeps = vr_rope_sleep.value != 0.f;
     for (auto& kv : ropes)
     {

@@ -73,8 +73,8 @@ void prefs_f()
     if (cmd_source != src_client || !sv.active || !host_client || Cmd_Argc() != 3 ||
         Q_atoi(Cmd_Argv(1)) != prefsCommandVersion)
         return;
-    const int slot = static_cast<int>(host_client - svs.clients);
-    const char* hex = Cmd_Argv(2);
+    const int   slot = static_cast<int>(host_client - svs.clients);
+    const char* hex  = Cmd_Argv(2);
     if (slot < 0 || slot >= MAX_SCOREBOARD || ZA_STRLEN(hex) != prefsDigits)
         return;
     float values[prefCount];

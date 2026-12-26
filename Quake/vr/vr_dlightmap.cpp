@@ -453,8 +453,7 @@ void uploadMerged()
         const Block& b  = dirty[i];
         const int    x0 = za::min(cur.x, b.x), y0 = za::min(cur.y, b.y);
         const int    x1 = za::max(cur.x + cur.w, b.x + b.w), y1 = za::max(cur.y + cur.h, b.y + b.h);
-        if ((x1 - x0) * (y1 - y0) - cur.w * cur.h - b.w * b.h <=
-            ((r_perf_mask & 2048) ? mergeTexelsWide : mergeTexels))
+        if ((x1 - x0) * (y1 - y0) - cur.w * cur.h - b.w * b.h <= ((r_perf_mask & 2048) ? mergeTexelsWide : mergeTexels))
         {
             cur = {0, x0, y0, x1 - x0, y1 - y0};
             continue;

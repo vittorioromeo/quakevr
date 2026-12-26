@@ -2145,8 +2145,7 @@ void gridAdvance(const entity_t* e, GridCached& c, bool mayCheck)
                            c.settings == lighting::ambientFloor() * 4096.f + vr_model_ambient_contrast.value * 16.f +
                                              lighting::lightContrast() + lighting::capKey() * 65536.f;
         c.frame          = host_framecount;
-        const bool       check  = mayCheck && again &&
-                                  (r_perf_mask & 4096); // (r_perf_off 4096: read anew, compared)
+        const bool       check  = mayCheck && again && (r_perf_mask & 4096); // (r_perf_off 4096: read anew, compared)
         const GridCached before = check ? c : GridCached{};
         if (again && !check)
         {

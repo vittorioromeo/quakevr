@@ -505,7 +505,8 @@ constexpr float gripTime         = 0.08f; // (s: the free hand's fingers onto th
 [[nodiscard]] bool gunOpen(int g)
 {
     // (A magazine gun with no magazine in, too: reloadmags.)
-    return weaponOf(g) == WID_REVOLVER ? (revolverBits(g) & rvOpenBit) != 0 : (flagsOf(g) & (qvr::weaponflags::ssgOpen | noMagFlag)) != 0;
+    return weaponOf(g) == WID_REVOLVER ? (revolverBits(g) & rvOpenBit) != 0
+                                       : (flagsOf(g) & (qvr::weaponflags::ssgOpen | noMagFlag)) != 0;
 }
 
 // A key's condition on the gun in hand `g` now.

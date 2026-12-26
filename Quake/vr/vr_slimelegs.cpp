@@ -4,7 +4,7 @@
         #define NOMINMAX
     #endif
     #include "vr_game_values.hpp"
-#include <winsock2.h>
+    #include <winsock2.h>
 #endif
 #include "vr_slimelegs.hpp"
 #include "vr_bodytrack.hpp"
@@ -500,9 +500,9 @@ int gesture(Session& s, Leg& l, V foot, float dt, double now, bool allowed, floa
         measured = l.highSpeed;
         // A low diagonal cut across the target is a sweep too.
         strike = height < za::clamp(vr_bodytrack_slime_sweep.value, 0.05f, 0.40f) &&
-                          (l.arc || za::abs(v.y) > 0.65f * za::abs(v.x))
-                      ? qvr::StrikeImpulse::sweep
-                      : qvr::StrikeImpulse::kick;
+                         (l.arc || za::abs(v.y) > 0.65f * za::abs(v.x))
+                     ? qvr::StrikeImpulse::sweep
+                     : qvr::StrikeImpulse::kick;
     }
     else
         return 0;
@@ -519,7 +519,8 @@ int gesture(Session& s, Leg& l, V foot, float dt, double now, bool allowed, floa
                           ((strike == qvr::StrikeImpulse::sweep && l.windupLateral > 0.f) ? VrKick::sweepLeft : 0);
     s.push              = rotate(glm::normalize(v), head) * (power * 8.f);
     s.target            = rotate(ankleUnits(l), yaw);
-    s.target.z          = strike == qvr::StrikeImpulse::stomp ? 2.f : 3.f + za::max(0.f, s.target.z - s.drop * units::metresToUnits());
+    s.target.z = strike == qvr::StrikeImpulse::stomp ? 2.f
+                                                     : 3.f + za::max(0.f, s.target.z - s.drop * units::metresToUnits());
     // Offset from hip centre to ankle and toe.
     s.target += rotate(V{0.f, &l == s.legs ? 4.f : -4.f, 0.f}, head);
     if (r > 0.08f)

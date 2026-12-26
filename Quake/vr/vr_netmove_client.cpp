@@ -394,7 +394,7 @@ void selftest_f()
     // ACK a delayed, budget-limited prefix after more moves than the delta history holds.
     {
         ClientState& state = t.savedClient;
-        WireMove tap{};
+        WireMove     tap{};
         tap.impulse = 19;
         for (int i = 0; i < pressesMost; ++i)
             notePresses(state, tap, ++state.nextSeq);

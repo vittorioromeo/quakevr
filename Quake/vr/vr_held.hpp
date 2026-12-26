@@ -118,7 +118,7 @@ struct DrawnAs
 // to its origin; an alias model's in its first pose (a jointed limb's straight).
 // `held`: those of the part of a jointed limb that is the entity, in the hand; else the same.
 inline constexpr int outlineCapacity = 26;
-using Outline = za::InPlaceVector<glm::vec3, outlineCapacity>;
+using Outline                        = za::InPlaceVector<glm::vec3, outlineCapacity>;
 void outerPoints(const DrawnAs& d, Outline& out, Outline& held);
 bool outerPoints(const qmodel_t* model, const glm::vec3& scale, const glm::vec3& scaleOrigin, const glm::vec3& offset, Outline& out);
 

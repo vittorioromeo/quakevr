@@ -211,7 +211,7 @@ mem::Scratch<Vertices> outlineVertices{"held outline"}; // seat-shared: filled a
 bool outerPoints(const qmodel_t* model, const glm::vec3& scale, const glm::vec3& scaleOrigin, const glm::vec3& offset, Outline& out)
 {
     out.clear();
-    auto&                         all = outlineVertices.all;
+    auto& all = outlineVertices.all;
     if (!model || model->type != mod_alias ||
         !posedTriangles(model, DrawnTransform{model, scale, scaleOrigin, offset}, false, all))
     {

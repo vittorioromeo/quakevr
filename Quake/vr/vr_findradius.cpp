@@ -766,7 +766,7 @@ extern "C" int VR_FindRadius_MoverNear(const float* org, float rad)
     {
         return 1;
     }
-    const int count = sv.qcvm.num_edicts;
+    const int      count           = sv.qcvm.num_edicts;
     const float    r2              = rad * rad;
     const MoverBox sphere          = sphereBox(org, ZA_MATH_FABSF(rad));
     const MayMove& listed          = mayMove;
