@@ -102,7 +102,7 @@ void draw(Base& base, VkCommandBuffer cmd, const Things& things, Step step)
         vkCmdDraw(cmd, 3, 1, 0, 0);
     }
 
-    vkCmdEndRendering(cmd);
+    base.endRendering(cmd);
 }
 
 void dispatch(VkCommandBuffer cmd, const Things& things)

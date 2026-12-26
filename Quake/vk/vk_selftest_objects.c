@@ -637,6 +637,32 @@ static void Load (void)
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // Depth, conversions, the small promises.
 
+// An image made by the description of one just destroyed: with no other slot free it gets the very slot that the pointer leads into.
+static void Again (void)
+{
+	const qvk_image_desc d = {.name = "by its own description", .format = QVK_R8, .width = 3, .height = 2};
+	qvk_image			 all[2048];
+	int					 count = 0, wrong = 0;
+	bool				 same = false;
+
+	while (count < (int) countof (all) && !same)
+	{
+		const qvk_image_desc *is;
+		qvk_image			  was, *i = &all[count++];
+		*i = was = qvk_image_create (&d);
+		is = qvk_image_info (was);
+		qvk_image_destroy (i);
+		*i = qvk_image_create (is);
+		is = qvk_image_info (*i);
+		wrong += is->width != 3 || is->height != 2 || strcmp (is->name, d.name);
+		same = !((i->id ^ was.id) & 0xfffff); // (a handle's lower 20 bits are its slot)
+	}
+	vk_check (same, "no slot was given out again at once in %d images", count);
+	vk_check (!wrong, "%d of %d images made by a destroyed one's description differ from it", wrong, count);
+	while (count)
+		qvk_image_destroy (&all[--count]);
+}
+
 static void Small (void)
 {
 	const qvk_format	 depths[] = {QVK_D16, QVK_D32F, QVK_D32F_S8, QVK_D24_S8};
@@ -684,6 +710,7 @@ static void Small (void)
 		qvk_image_destroy (&i);
 	}
 
+	Again ();
 	i = qvk_image_create (&several);
 	errors = vk_errors;
 	vk_errors_expected = true;

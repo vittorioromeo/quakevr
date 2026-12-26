@@ -444,12 +444,15 @@ static void LoadFunctions (bool device)
 	vkGetInstanceProcAddr = ask0;
 }
 
-static bool OpenLoader (SDL_Window *window)
+static bool bysdl; // SDL opened the loader: it knows what a window's surface needs
+
+static bool OpenLoader (bool window)
 {
-	if (window && !SDL_Vulkan_LoadLibrary (NULL))
+	bysdl = window && !SDL_Vulkan_LoadLibrary (NULL);
+	if (bysdl)
 		vkGetInstanceProcAddr = (PFN_vkGetInstanceProcAddr) SDL_Vulkan_GetVkGetInstanceProcAddr ();
 	else
-	{ // without SDL's video: tests
+	{ // without a window, or with one of a video driver that has no Vulkan: tests
 #if defined(_WIN32)
 		void *lib = Sys_LoadLibrary ("vulkan-1.dll");
 #elif defined(__ANDROID__)
@@ -652,12 +655,16 @@ static const char *MakeInstance (const qvk_init_desc *d)
 	if (version < VK_API_VERSION_1_1)
 		return "The Vulkan loader of this system is only version 1.0. A newer graphics driver brings one.";
 	offered = InstanceOffers ();
-	if (d->window)
-	{
+	if (bysdl)
+	{ // (not by the window: SDL refuses one that was made without its Vulkan flag)
 		unsigned int n = 0;
-		if (SDL_Vulkan_GetInstanceExtensions ((SDL_Window *) d->window, &n, NULL) && n < countof (names) &&
-			SDL_Vulkan_GetInstanceExtensions ((SDL_Window *) d->window, &n, names))
+		if (SDL_Vulkan_GetInstanceExtensions (NULL, &n, NULL) && n < countof (names) && SDL_Vulkan_GetInstanceExtensions (NULL, &n, names))
 			count = n;
+		else
+		{
+			free (offered.list);
+			return va ("SDL names no Vulkan extensions for a window: %s", SDL_GetError ());
+		}
 		if (Offers (&offered, VK_EXT_SWAPCHAIN_COLOR_SPACE_EXTENSION_NAME))
 			AddName (names, &count, countof (names), VK_EXT_SWAPCHAIN_COLOR_SPACE_EXTENSION_NAME);
 	}
@@ -1086,6 +1093,9 @@ static void Close (void)
 	SDL_DestroyMutex (messagelock);
 	queuelock = messagelock = NULL;
 	ForgetFunctions ();
+	if (bysdl)
+		SDL_Vulkan_UnloadLibrary ();
+	bysdl = false;
 }
 
 bool qvk_init (const qvk_init_desc *d)
@@ -1103,12 +1113,12 @@ bool qvk_init (const qvk_init_desc *d)
 	errors_ = apart = 0; // (kept after a close: a self-test's verdict counts what came then)
 	queuelock = SDL_CreateMutex ();
 	messagelock = SDL_CreateMutex ();
-	if (!OpenLoader ((SDL_Window *) d->window))
+	if (!OpenLoader (d->window != NULL))
 		why = "This system has no Vulkan: the graphics driver brings it.";
 	if (!why)
 		why = MakeInstance (d);
 	if (!why)
-		why = PickDevice (d->window != NULL);
+		why = PickDevice (bysdl);
 	if (!why)
 		why = MakeDevice ();
 	if (why)
@@ -1120,6 +1130,8 @@ bool qvk_init (const qvk_init_desc *d)
 		PL_ErrorDialog (text);
 		return false;
 	}
+	if (d->window && !bysdl)
+		Con_SafePrintf ("vk: this video driver has no Vulkan: no swapchain\n");
 	FillCaps (d->mobile);
 	vk_buffers_open ();
 	vk_frame_open ();

@@ -205,7 +205,7 @@ struct Kit
             base.barrier(cmd, image, use::nothing, use::colour);
             base.beginRendering(cmd, {image.desc.width, image.desc.height}, {{.view = image.view, .clear = clear}});
             record(cmd);
-            vkCmdEndRendering(cmd);
+            base.endRendering(cmd);
         });
 
         return base.readImage(image, use::colour);
@@ -317,7 +317,7 @@ struct RowsPicture
         vkCmdSetViewport(cmd, 0, 1, &viewport);
         vkCmdSetScissor(cmd, 0, 1, &scissor);
         kit.draw(cmd, pipeline, push);
-        vkCmdEndRendering(cmd);
+        base.endRendering(cmd);
     });
 
     return {base.readImage(prelude, use::colour), base.readImage(builtIn, use::colour)};
@@ -545,7 +545,7 @@ void testDepth(const Kit& kit)
                 kit.draw(cmd, plain, quad(-0.5f, -1.f, 0.5f, 1.f, 0.75f, red));
                 kit.draw(cmd, plain, quad(-1.f, -1.f, 0.5f, 1.f, 0.25f, blue)); // equal to green's, behind red's
                 kit.draw(cmd, plain, quad(0.5f, -1.f, 1.f, 1.f, 0.f, white));
-                vkCmdEndRendering(cmd);
+                base.endRendering(cmd);
             });
 
             return base.readImage(colour, use::colour);
@@ -577,7 +577,7 @@ void testDepth(const Kit& kit)
                 vkCmdSetViewport(cmd, 0, 1, &viewport);
                 vkCmdSetDepthCompareOp(cmd, VK_COMPARE_OP_GREATER_OR_EQUAL);
                 kit.draw(cmd, pipeline, quad(-1.f, -1.f, 1.f, 1.f, z));
-                vkCmdEndRendering(cmd);
+                base.endRendering(cmd);
             });
 
             return base.readImage(depth, use::depth).at(width / 2, height / 2)[0];
@@ -688,7 +688,7 @@ using BiasBits = std::array<std::array<std::array<uint32_t, biasPixels.size()>, 
                 vkCmdSetDepthBiasEnable(cmd, o > 0 ? VK_TRUE : VK_FALSE);
                 vkCmdSetDepthBias(cmd, offsets[o].units, 0.f, offsets[o].factor);
                 kit.draw(cmd, pipeline, sloped(slopes[s]));
-                vkCmdEndRendering(cmd);
+                base.endRendering(cmd);
             });
 
             const Pixels pixels = base.readImage(depth, use::depth);
@@ -834,7 +834,7 @@ void judgeBias(const char* who, const std::string& name, const BiasBits& bits, b
 
             vkCmdSetDepthBiasEnable(cmd, VK_TRUE);
             kit.draw(cmd, pipeline, decal);
-            vkCmdEndRendering(cmd);
+            base.endRendering(cmd);
         });
 
         return base.readImage(colour, use::colour).count({0.f, 1.f, 0.f, 1.f});
@@ -1118,7 +1118,7 @@ void testBuiltins(const Kit& kit)
             vkCmdBindVertexBuffers(cmd, 0, 2, vertexBuffers, from);
             vkCmdBindIndexBuffer(cmd, indexBuffer.buffer, 0, VK_INDEX_TYPE_UINT32);
             draw(cmd);
-            vkCmdEndRendering(cmd);
+            base.endRendering(cmd);
         });
 
         return std::pair{base.readImage(first, use::colour), base.readImage(second, use::colour)};
@@ -1325,7 +1325,7 @@ void testAttributes(const Kit& kit)
 
             vkCmdBindVertexBuffers(cmd, 0, 2, buffers, from);
             vkCmdDraw(cmd, 6, 1, 0, 0);
-            vkCmdEndRendering(cmd);
+            base.endRendering(cmd);
         });
 
         return base.readImage(targets[0], use::colour);
@@ -2093,7 +2093,7 @@ void testMasks(const Kit& kit)
             vkCmdClearAttachments(cmd, 1, &stencil, 1, &rect);
             vkCmdClearAttachments(cmd, 1, &paint, 1, &rect);
             vkCmdClearAttachments(cmd, 1, &far, 1, &other);
-            vkCmdEndRendering(cmd);
+            base.endRendering(cmd);
         });
 
         const Pixels stencils = base.readImage(depth, use::depth, {.aspect = VK_IMAGE_ASPECT_STENCIL_BIT});
@@ -2131,7 +2131,7 @@ void testMasks(const Kit& kit)
         base.barrier(cmd, both, use::nothing, use::colour);
         base.beginRendering(cmd, area, {{.view = both.view}}, {.viewMask = 3});
         vkCmdClearAttachments(cmd, 1, &paint, 1, &rect);
-        vkCmdEndRendering(cmd);
+        base.endRendering(cmd);
     });
     const uint32_t left  = base.readImage(both, use::colour, {.layer = 0}).count({1.f, 1.f, 0.f, 0.f});
     const uint32_t right = base.readImage(both, use::colour, {.layer = 1}).count({1.f, 1.f, 0.f, 0.f});
@@ -2189,7 +2189,7 @@ void testViewports(const Kit& kit)
             vkCmdSetViewport(cmd, 0, faces, views.data());
             vkCmdSetScissor(cmd, 0, faces, scissors.data());
             vkCmdDraw(cmd, 6, faces, 0, 0);
-            vkCmdEndRendering(cmd);
+            base.endRendering(cmd);
         });
 
         return base.readImage(atlas, use::depth);
@@ -2294,7 +2294,7 @@ void testTimestamps(const Kit& kit)
                 vkCmdWriteTimestamp2(cmd, VK_PIPELINE_STAGE_2_BOTTOM_OF_PIPE_BIT, pool, 4);
             }
 
-            vkCmdEndRendering(cmd);
+            base.endRendering(cmd);
 
             if (!insideOfPass)
             {
@@ -2428,7 +2428,7 @@ void testRates(const Kit& kit)
             vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, pipeline);
             setRate(cmd, &one, ops);
             kit.draw(cmd, pipeline, quad(-1.f, -1.f, 1.f, 1.f));
-            vkCmdEndRendering(cmd);
+            base.endRendering(cmd);
         });
 
         return base.readImage(second, use::colour);
@@ -2532,7 +2532,7 @@ void testSrgb(const Kit& kit)
                 base.barrier(cmd, image, use::nothing, use::colour);
                 base.beginRendering(cmd, area, {{.view = view, .clear = {{{under[0], under[1], under[2], under[3]}}}}});
                 kit.draw(cmd, pipeline, quad(0.f, -1.f, 1.f, 1.f, 0.5f, over));
-                vkCmdEndRendering(cmd);
+                base.endRendering(cmd);
             });
 
             return base.readImage(image, use::colour); // (Pixels: as stored, not decoded)
@@ -2633,7 +2633,7 @@ void paint(const Kit& kit, const Image& image, bool columns)
             fill({{0, static_cast<int32_t>(half)}, {image.desc.width, half}}, upperHalf);
         }
 
-        vkCmdEndRendering(cmd);
+        kit.base.endRendering(cmd);
     });
 }
 
@@ -2842,7 +2842,7 @@ void testBlits(const Kit& kit)
             base.barrier(cmd, from, use::nothing, use::depth);
             base.beginRendering(cmd, {size, size}, {}, {.depth = &target, .stencil = &target});
             vkCmdClearAttachments(cmd, 1, &lower, 1, &rows);
-            vkCmdEndRendering(cmd);
+            base.endRendering(cmd);
             base.barrier(cmd, from, use::depth, use::copyFrom);
             base.barrier(cmd, to, use::nothing, use::copyTo);
             vkCmdCopyImage(cmd, from.image, use::copyFrom.layout, to.image, use::copyTo.layout, 1, &all);
@@ -2935,7 +2935,7 @@ void testColourResolves(const Kit& kit, uint32_t samples)
                                 {size, size},
                                 {{.view = many.view, .clear = {{{0.f, 0.f, 0.f, 1.f}}}, .resolve = one.view}});
             kit.draw(cmd, pipeline, push);
-            vkCmdEndRendering(cmd);
+            base.endRendering(cmd);
 
             // And by a command, to another place (gl_rmain.c:2241: a tile of the window).
             constexpr VkImageSubresourceLayers layer{VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 1};
@@ -3074,7 +3074,7 @@ void testDepthResolves(const Kit& kit, uint32_t samples)
                     kit.draw(cmd, pipeline, push);
                 }
 
-                vkCmdEndRendering(cmd);
+                base.endRendering(cmd);
             });
 
             return std::pair{base.readImage(one, use::depth),
@@ -3182,7 +3182,7 @@ void testDepthRead(const Kit& kit)
                 base.beginRendering(cmd, area, {}, {.depth = &first, .stencil = &first});
                 kit.draw(cmd, solid, quad(-1.f, -1.f, 0.f, 1.f, 0.75f));
                 kit.draw(cmd, solid, quad(0.f, -1.f, 1.f, 1.f, 0.125f));
-                vkCmdEndRendering(cmd);
+                base.endRendering(cmd);
 
                 const Target depthPart{.view   = depth.view,
                                        .load   = VK_ATTACHMENT_LOAD_OP_LOAD,
@@ -3206,7 +3206,7 @@ void testDepthRead(const Kit& kit)
                     vkCmdDraw(cmd, 6, 1, 0, 0);
                 }
 
-                vkCmdEndRendering(cmd);
+                base.endRendering(cmd);
             });
         };
         const auto passed = [](uint32_t x) { return x >= 40 && x < 56; }; // (the left quad lies behind)
@@ -3320,7 +3320,7 @@ void testPrepass(const Kit& kit)
                 }
             }
 
-            vkCmdEndRendering(cmd);
+            base.endRendering(cmd);
         });
 
         return base.readImage(colour, use::colour);
@@ -3513,7 +3513,7 @@ void testSamplers(const Kit& kit)
             base.barrier(cmd, depth, use::nothing, use::depth);
             base.beginRendering(cmd, {2, 1}, {}, {.depth = &target, .stencil = stencil ? &target : nullptr});
             vkCmdClearAttachments(cmd, 1, &near_, 1, &right);
-            vkCmdEndRendering(cmd);
+            base.endRendering(cmd);
             base.barrier(cmd, depth, use::depth, use::sampled);
         });
         constexpr VkImageLayout reading = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
@@ -4031,6 +4031,11 @@ void testDevice(const Kit& kit)
     // DESIGN.md section 8, "Device".
     std::string missing;
 
+    if (base.device11) // (the design does without it there)
+    {
+        value("device: gl_ViewportIndex from a vertex shader", base.has("shaderOutputViewportIndex") ? "yes" : "no");
+    }
+
     for (const char* const name :
          {"synchronization2",
           "timelineSemaphore",
@@ -4061,7 +4066,8 @@ void testDevice(const Kit& kit)
           "VK_KHR_push_descriptor",
           "provokingVertexLast"})
     {
-        missing += base.has(name) ? "" : std::string{name} + " ";
+        const bool spared = base.device11 && std::string_view{name} == "shaderOutputViewportIndex";
+        missing += spared || base.has(name) ? "" : std::string{name} + " ";
     }
 
     check("device: every feature that DESIGN.md requires",

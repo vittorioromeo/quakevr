@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""selftest.py <test> [--on windows,mobile,linux,quest] [--no-validation] [--seed N] [--timeout S] [--build-only]
+"""selftest.py <test> [--on windows,mobile,linux,quest] [--serial S] [--no-validation] [--seed N] [--timeout S] [--build-only]
 
 Builds Quake/vk's files with selftest_main.c as a program of its own, without the game, and runs one of the core's self-tests
 (`-vkselftest <test>`, Quake/vk/vk_selftest.c): "objects" (memory, images, buffers, the frame), later pieces add theirs.
@@ -8,7 +8,7 @@ Builds Quake/vk's files with selftest_main.c as a program of its own, without th
   mobile   the same with -vkmobile: the 1.1 device that a Quest is asked for
   linux    lavapipe in the WSL distribution archlinux
   quest    the Quest 3, by adb's shell in /data/local/tmp/qvrselftest: no package is installed, nobody's game touched. Takes and gives
-           back the headset's lock; ends with 1 when somebody else has it (--wait M: tries for M minutes)
+           back the headset's lock; ends with 1 when somebody else has it (--wait M: tries for M minutes). Which headset: --serial
 
 Under the validation layer with synchronisation checks, unless --no-validation. Each run's whole output: scratch/selftest/<test>_<on>.log
 of this tree. Prints its last lines; ends with 0 when every run said PASS and `vk validation: 0 errors`.
@@ -122,6 +122,7 @@ def main():
     p.add_argument("--timeout", type=int, default=300)
     p.add_argument("--wait", type=float, default=0)
     p.add_argument("--holder", default="vkselftest")
+    p.add_argument("--serial", help="which headset (adb devices); default: ANDROID_SERIAL, else the only one connected")
     p.add_argument("--lines", type=int, default=12)
     a = p.parse_args()
     places = a.on.split(",")
@@ -144,9 +145,8 @@ def main():
                  *(["-vkseed", str(a.seed)] if a.seed is not None else [])]
         start = time.time()
         if place == "quest":
-            os.environ["ANDROID_SERIAL"] = run_probe.QUEST  # the lock's script asks adb without a name: another headset may be there too
             try:
-                with run_probe.Quest(argparse.Namespace(holder=a.holder, wait=a.wait)):
+                with run_probe.Quest(argparse.Namespace(holder=a.holder, wait=a.wait, serial=a.serial)):
                     code, text = run(place, program, words, a)
             except RuntimeError as e:
                 code, text = 1, str(e)

@@ -107,10 +107,11 @@ struct Rig
         return image(options, depthFormat, depthTarget);
     }
 
-    /// Both cleared; the colour stored, the depth not.
+    /// Both cleared; the colour stored, the depth not. (A pass by dynamic rendering, where there is none: an object that
+    /// nothing uses, see withoutDynamic.)
     [[nodiscard]] PassDesc usual(const Image& colour, const Image& depth, Api api = Api::object) const
     {
-        return {.api         = api,
+        return {.api         = base.has("dynamicRendering") ? api : Api::object,
                 .size        = eye,
                 .viewMask    = bothEyes,
                 .attachments = {{.image = &colour}, {.image = &depth, .store = VK_ATTACHMENT_STORE_OP_DONT_CARE}},
@@ -133,6 +134,19 @@ struct Rig
 private:
     std::map<uint32_t, std::unique_ptr<Scene>> scenes;
 };
+
+/// The variants or kinds without those by dynamic rendering, on a device that has none (a Vulkan 1.1 device).
+template <typename Named>
+[[nodiscard]] std::vector<Named> withoutDynamic(const Base& base, std::vector<Named> list)
+{
+    if (!base.has("dynamicRendering"))
+    {
+        std::erase_if(list, [](const Named& one)
+        { return std::string_view{one.name}.find("dynamic rendering") != std::string_view::npos; });
+    }
+
+    return list;
+}
 
 /// The opaque scene as the whole of a pass.
 void drawPass(VkCommandBuffer cmd,
@@ -194,72 +208,6 @@ void checkInTile(const Base& base, const std::string& name, const Image& image)
     {
         value("no lazily allocated memory: " + name, static_cast<double>(bytes) / 1048576.0, "MB");
     }
-}
-
-/// Set 1 of a step that reads what was drawn.
-struct Reader
-{
-    VkPipelineLayout layout = VK_NULL_HANDLE;
-    VkDescriptorSet  set    = VK_NULL_HANDLE;
-};
-
-struct Read
-{
-    VkImageView   view   = VK_NULL_HANDLE;
-    VkImageLayout layout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
-};
-
-/// `sampler`: none: as input attachments, in the tile. `fixed`: the sampler is part of the layout, as a subsampled one has to be.
-[[nodiscard]] Reader makeReader(Base& base, const Scene& scene, const std::vector<Read>& reads, VkSampler sampler, bool fixed = false)
-{
-    const VkDescriptorType type = sampler == VK_NULL_HANDLE ? VK_DESCRIPTOR_TYPE_INPUT_ATTACHMENT
-                                                            : VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
-    std::vector<Binding>   bindings;
-
-    for (uint32_t i = 0; i < reads.size(); ++i)
-    {
-        bindings.push_back(
-            {.binding = i, .type = type, .stages = VK_SHADER_STAGE_FRAGMENT_BIT, .samplers = fixed ? &sampler : nullptr});
-    }
-
-    const VkDescriptorSetLayout setLayout = base.makeSetLayout(bindings);
-    const Reader reader{base.makePipelineLayout({scene.viewLayout, setLayout}, pushBytes), base.makeSet(setLayout)};
-
-    for (uint32_t i = 0; i < reads.size(); ++i)
-    {
-        base.bind(reader.set, i, type, reads[i].view, reads[i].layout, sampler);
-    }
-
-    return reader;
-}
-
-/// A pipeline that fills the target of a step.
-[[nodiscard]] VkPipeline makeFull(Base&         base,
-                                  const Pass&   pass,
-                                  uint32_t      step,
-                                  const Reader& reader,
-                                  const char*   frag,
-                                  const void*   next = nullptr)
-{
-    GraphicsDesc desc{.layout = reader.layout, .vert = "probe_passes_full.vert", .frag = frag};
-    pass.fill(desc, step);
-    desc.next = next;
-    return base.makeGraphics(desc);
-}
-
-void drawFull(VkCommandBuffer cmd, const Scene& scene, const Reader& reader, VkPipeline pipeline, uint32_t layer = 0)
-{
-    const std::array<VkDescriptorSet, 2> sets{scene.viewSet, reader.set};
-    const Push                           push{.view = layer};
-    vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, pipeline);
-    vkCmdBindDescriptorSets(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, reader.layout, 0, 2, sets.data(), 0, nullptr);
-    vkCmdPushConstants(cmd, reader.layout, VK_SHADER_STAGE_ALL, 0, sizeof(push), &push);
-    vkCmdDraw(cmd, 3, 1, 0, 0);
-}
-
-[[nodiscard]] VkImageView depthOf(Base& base, const Image& image)
-{
-    return base.makeView(image, {.aspect = VK_IMAGE_ASPECT_DEPTH_BIT});
 }
 
 
@@ -326,11 +274,12 @@ void testViews(Rig& rig)
             base.measure(textOf("views, %u triangles an eye, %s fragments",
                                 Scene::opaqueDraws * 2 * squares * squares,
                                 work == 0 ? "cheap" : "dear"),
-                         {{"one pass of two views", together},
-                          {"the same again", together},
-                          {"two passes", apart},
-                          {"one pass of two views, dynamic rendering", togetherDynamic},
-                          {"two passes, dynamic rendering", apartDynamic}});
+                         withoutDynamic<Variant>(base,
+                                                 {{"one pass of two views", together},
+                                                  {"the same again", together},
+                                                  {"two passes", apart},
+                                                  {"one pass of two views, dynamic rendering", togetherDynamic},
+                                                  {"two passes, dynamic rendering", apartDynamic}}));
 
             if (squares == 4 && work != 0)
             {
@@ -342,10 +291,14 @@ void testViews(Rig& rig)
 
                 base.run(apart);
                 checkSame("views: two passes give the same picture", wanted, picturesOf(base, colour));
-                base.run(togetherDynamic);
-                checkSame("views: dynamic rendering gives the same picture", wanted, picturesOf(base, colour));
-                base.run(apartDynamic);
-                checkSame("views: two dynamic passes give the same picture", wanted, picturesOf(base, colour));
+
+                if (base.has("dynamicRendering"))
+                {
+                    base.run(togetherDynamic);
+                    checkSame("views: dynamic rendering gives the same picture", wanted, picturesOf(base, colour));
+                    base.run(apartDynamic);
+                    checkSame("views: two dynamic passes give the same picture", wanted, picturesOf(base, colour));
+                }
 
                 // The eyes the wrong way round; a draw left out.
                 base.run([&](VkCommandBuffer cmd)
@@ -657,7 +610,9 @@ void testBreaks(Rig& rig)
         };
     };
 
-    const std::vector<Variant> variants{{"one pass", unbroken},
+    const std::vector<Variant> variants = withoutDynamic<Variant>(
+        base,
+        {{"one pass", unbroken},
                                         {"the same again", unbroken},
                                         {"two subpasses", inSteps(twoSteps, stepped)},
                                         {"two subpasses, dependency not by region", inSteps(twoCareless, careful)},
@@ -666,7 +621,7 @@ void testBreaks(Rig& rig)
                                         {"broken once, a dispatch between", dispatch},
                                         {"broken once, the depth copied", copyDepth},
                                         {"broken once, the colour copied", copyColour},
-                                        {"broken three times", brokenThrice}};
+                                        {"broken three times", brokenThrice}});
     base.measure("breaks", variants);
 
     base.run(unbroken);
@@ -1241,81 +1196,6 @@ void testSoft(Rig& rig)
 ////////////////////////////////////////////////////////////
 // Foveation: density and rate
 
-/// How much of a picture was shaded finely, and where. The picture holds 1 / the fragment's width in red, or that after
-/// a finish's tone curve.
-struct Fovea
-{
-    double fine         = 0.0; // the share of the pixels with the finest fragments
-    double coarse       = 0.0; // of those with fragments of 3 pixels and more in width
-    double centreX      = 0.0; // the middle of the fine part, in pixels
-    double centreY      = 0.0;
-    bool   cornerCoarse = false;
-};
-
-[[nodiscard]] Fovea foveaOf(const Pixels& pixels, bool toned)
-{
-    const int fine   = toned ? 190 : 242;
-    const int coarse = toned ? 120 : 100;
-    Fovea     found;
-    double    count = 0.0;
-
-    for (uint32_t y = 0; y < pixels.height; ++y)
-    {
-        for (uint32_t x = 0; x < pixels.width; ++x)
-        {
-            const int red = pixels.raw(x, y)[0];
-
-            if (red >= fine)
-            {
-                found.centreX += x;
-                found.centreY += y;
-                count += 1.0;
-            }
-
-            found.coarse += red < coarse ? 1.0 : 0.0;
-        }
-    }
-
-    const double all = static_cast<double>(pixels.width) * pixels.height;
-    found.fine       = count / all;
-    found.coarse /= all;
-    found.centreX /= std::max(count, 1.0);
-    found.centreY /= std::max(count, 1.0);
-    found.cornerCoarse = pixels.raw(20, 20)[0] < fine && pixels.raw(pixels.width - 20, pixels.height - 20)[0] < fine;
-    return found;
-}
-
-/// Which sizes of fragments a picture of the shader variants "size" and "rate" was drawn with, and their shares.
-[[nodiscard]] std::string fragmentSizes(const Pixels& pixels)
-{
-    std::map<std::pair<int, int>, uint32_t> counts;
-
-    for (uint32_t y = 0; y < pixels.height; ++y)
-    {
-        for (uint32_t x = 0; x < pixels.width; ++x)
-        {
-            const uint8_t* const texel = pixels.raw(x, y);
-            const auto           edge  = [](uint8_t value)
-            { return static_cast<int>(std::lround(255.0 / std::max<int>(value, 1))); };
-            ++counts[{edge(texel[0]), edge(texel[1])}];
-        }
-    }
-
-    std::string list;
-
-    for (const auto& [size, count] : counts)
-    {
-        const double share = static_cast<double>(count) / pixels.width / pixels.height;
-
-        if (share >= 0.005)
-        {
-            list += textOf("%s%dx%d %.0f%%", list.empty() ? "" : ", ", size.first, size.second, share * 100.0);
-        }
-    }
-
-    return list;
-}
-
 /// A map's circles: full in the middle, half out to `halfTo`, less beyond (1 is the distance from the middle of the
 /// picture to an edge). The middles of the two eyes' circles are 15% of the width apart, and lie a little below the
 /// picture's, so that a map used upside down shows.
@@ -1469,6 +1349,8 @@ void testDensity(Rig& rig)
         kinds.push_back({"tight circles, plain images", &tight});
         kinds.push_back({"tight circles, plain images, two passes", &tight, false, Api::object, true});
     }
+
+    kinds = withoutDynamic(base, std::move(kinds));
 
     const Image colour    = rig.colour({.name = "density, colour"});
     const Image depth     = rig.depth({.transient = true, .name = "density, depth"});
@@ -2325,7 +2207,8 @@ void testRate(Rig& rig)
         bool        apart = false;
     };
 
-    const std::array<Kind, 8> kinds{
+    const std::vector<Kind> kinds = withoutDynamic<Kind>(
+        base,
         {{"no rates"},
          {"the same again"},
          {"no rates, two passes", -1, false, Api::object, true},
@@ -2333,7 +2216,7 @@ void testRate(Rig& rig)
          {"rate 2x2 of the pipeline", 1},
          {"circles", 2, true},
          {"circles, dynamic rendering", 2, true, Api::dynamic},
-         {"circles, two passes", 2, true, Api::object, true}}};
+         {"circles, two passes", 2, true, Api::object, true}});
 
     struct Made
     {
@@ -2782,7 +2665,13 @@ void testMsaa(Rig& rig)
     plainPass.describe("msaa, 1 sample");
     add("2 samples, resolved in the tile", 2, Way::tile);
     add("4 samples, resolved in the tile", 4, Way::tile);
-    add("4 samples, in the tile, dynamic rendering", 4, Way::tile, Api::dynamic);
+
+    if (base.has("dynamicRendering"))
+    {
+        add("4 samples, in the tile, dynamic rendering", 4, Way::tile, Api::dynamic);
+    }
+
+    const size_t depthToo = made.size();
     add("4 samples, in the tile, the depth resolved too", 4, Way::tileDepth);
     add("wrong: 2 samples through memory", 2, Way::memory);
     add("wrong: 4 samples through memory", 4, Way::memory);
@@ -2865,7 +2754,12 @@ void testMsaa(Rig& rig)
           differenceOf(two, four).count > 1000,
           "%u texels",
           differenceOf(two, four).count);
-    checkSame("msaa: dynamic rendering, the same picture", four, picture("4 samples, in the tile, dynamic rendering"));
+
+    if (base.has("dynamicRendering"))
+    {
+        checkSame("msaa: dynamic rendering, the same picture", four, picture("4 samples, in the tile, dynamic rendering"));
+    }
+
     checkSame("msaa: with the depth resolved, the same picture",
               four,
               picture("4 samples, in the tile, the depth resolved too"));
@@ -2883,7 +2777,7 @@ void testMsaa(Rig& rig)
     checkInTile(base, "msaa, colour of 2 samples", made[0]->many);
     checkInTile(base, "msaa, colour of 4 samples", made[1]->many);
     checkInTile(base, "msaa, depth of 4 samples", made[1]->depth);
-    checkInTile(base, "msaa, depth of 4 samples, resolved", made[3]->depth);
+    checkInTile(base, "msaa, depth of 4 samples, resolved", made[depthToo]->depth);
 }
 
 
@@ -3162,6 +3056,8 @@ void testRecord(Rig& rig)
         dynamicPass.begin(into);
         dynamicPass.end(into);
     }}};
+
+    kinds = withoutDynamic(base, std::move(kinds));
 
     if (withPushed != VK_NULL_HANDLE)
     {

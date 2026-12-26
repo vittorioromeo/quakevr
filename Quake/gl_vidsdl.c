@@ -61,8 +61,8 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "vr/vr_api_render.h"
 #include "vr/vr_gltexels.h"
 #include "vr/vr_eyecheck.h"
-#include "vk/qvk.h" // QVR
-#include "vk/vk_selftest.h" // QVR
+#include "vk/qvk.h"
+#include "vk/vk_selftest.h"
 // QVR END
 #if defined(SDL_FRAMEWORK) || defined(NO_SDL_CONFIG)
 #include <SDL2/SDL.h>
@@ -105,6 +105,7 @@ static qboolean	vid_lastpresented; // QVR: seat-shared: the window's; QVR: the l
 
 static SDL_Window	*draw_context;
 static SDL_GLContext	gl_context;
+static qboolean		vid_corestarted; // QVR: qvk_init has run
 static SDL_Cursor		*cursor_arrow;
 static SDL_Cursor		*cursor_hand;
 static SDL_Cursor		*cursor_ibeam;
@@ -583,6 +584,36 @@ static qboolean VID_ValidMode (int width, int height, int refreshrate, qboolean 
 	return true;
 }
 
+// QVR BEGIN: the Vulkan core (vk/qvk.h)
+static int VID_PresentInterval (void);
+
+static void VID_StartCore (void)
+{
+	const qvk_init_desc desc = {
+		.window = COM_CheckParm ("-novkwindow") ? NULL : draw_context,
+		.vr = !COM_CheckParm ("-flatscreenmode"),
+		.validate = COM_CheckParm ("-vkdebug") != 0,
+		.mobile = COM_CheckParm ("-vkmobile") != 0,
+	};
+	if (!qvk_init (&desc))
+		Sys_Error ("Vulkan could not be started");
+	vid_corestarted = true;
+}
+
+static void VID_TellCore (void) // the window's size or vsync changed
+{
+	const qvk_window_mode mode = {.width = vid.width, .height = vid.height, .vsync = VID_PresentInterval ()};
+	if (vid_corestarted)
+		qvk_window_set (&mode);
+}
+
+void VID_EndCoreFrame (void)
+{
+	if (!qvk_frame_end ())
+		Sys_Error ("The graphics device was lost");
+}
+// QVR END
+
 /*
 ================
 VID_SetMode
@@ -736,8 +767,12 @@ static qboolean VID_SetMode (int width, int height, int refreshrate, qboolean fu
 		}
 	}
 
+	if (!vid_corestarted) // QVR
+		VID_StartCore ();
+
 	vid.width = VID_GetCurrentWidth();
 	vid.height = VID_GetCurrentHeight();
+	VID_TellCore (); // QVR
 	// QVR: was vid.maxscale = q_max (4, vid.height / 240); (flatscale: vr_flat_render_scale replaced r_scale)
 	vid.refreshrate = VID_GetCurrentRefreshRate();
 	vid.conwidth = vid.width & 0xFFFFFFF8;
@@ -788,6 +823,7 @@ static void VID_ApplyVSync (void)
 {
 	const int MAX_INTERVAL = 4;
 	int interval = (int) vid_vsync.value;
+	VID_TellCore (); // QVR
 	if (abs(interval) > MAX_INTERVAL)
 	{
 		Con_SafePrintf ("VSync interval %d too high, clamping to %d\n", abs(interval), MAX_INTERVAL);
@@ -1709,6 +1745,7 @@ void GL_BeginRendering (int *x, int *y, int *width, int *height)
 	{
 		vid.resized = false;
 		vid.recalc_refdef = true;
+		VID_TellCore (); // QVR
 		if (vid_saveresize.value)
 		{
 			qboolean was_locked = vid_locked;
@@ -1783,7 +1820,6 @@ void GL_EndRendering (void)
 	if (!scr_skipupdate)
 		VR_FrameDrawn (); // QVR: vr_screenshot_frames
 
-	qvk_frame_end (); // QVR: the Vulkan core's frame (piece B1; C2 gives it its place)
 	VR_GLFrame (); // QVR: the start-up's breadcrumbs (vr/vr_glsafe.cpp)
 	if (!scr_skipupdate) // QVR
 		// QVR END
@@ -1803,17 +1839,22 @@ void GL_EndRendering (void)
 		VR_RenderDocPresented (); // QVR: the frame boundary RenderDoc sees
 		// QVR END
 	}
+	VID_EndCoreFrame (); // QVR
 }
 
 
 #include "vr/iw/gl_vidsdl_loading.c" // QVR: the loading panel's frames in the window (vr/vr_shaderload.cpp) (moved out as it was)
 void	VID_Shutdown (void)
 {
-	qvk_shutdown (); // QVR
 	if (vid_initialized)
 	{
 		VID_FreeMouseCursors();
 		VR_TracyGLShutdown(); // QVR: Tracy's GPU zones shut down
+		// QVR BEGIN: the core before its window
+		if (vid_corestarted)
+			qvk_shutdown ();
+		vid_corestarted = false;
+		// QVR END
 		SDL_GL_DeleteContext(gl_context);
 		gl_context = NULL;
 		SDL_DestroyWindow(draw_context);
@@ -2018,17 +2059,12 @@ void	VID_Init (void)
 #define num_readvars	Q_COUNTOF(read_vars)
 
 	Con_SafePrintf ("\nVideo initialization\n");
-	// QVR BEGIN: the Vulkan core (piece B1), beside the null GL until C2 makes the window and the renderer's start its own
-	if (VK_SelfTestAsked ()) // -vkselftest <name>: no window, no game
+	// QVR BEGIN: -vkselftest <name>: the Vulkan core's own tests, no window, no game
+	if (VK_SelfTestAsked ())
 	{
 		const int failed = VK_SelfTest ();
 		fflush (NULL);
 		exit (failed);
-	}
-	{
-		const qvk_init_desc d = {.vr = !COM_CheckParm ("-novr"), .validate = COM_CheckParm ("-vkdebug") != 0, .mobile = COM_CheckParm ("-vkmobile") != 0};
-		if (!qvk_init (&d))
-			Sys_Error ("No Vulkan device");
 	}
 	// QVR END
 

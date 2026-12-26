@@ -180,6 +180,8 @@ SDL_bool SDL_Vulkan_GetInstanceExtensions (SDL_Window *window, unsigned int *cou
 	(void) window, (void) count, (void) names;
 	return SDL_FALSE;
 }
+void		SDL_Vulkan_UnloadLibrary (void) {}
+const char *SDL_GetError (void) { return "no SDL here"; }
 
 #undef main
 int main (int argc, char **argv)

@@ -805,13 +805,26 @@ static void Refuse (const image_t *img, const char *why)
 			   d->depth, d->layers, d->levels, d->samples, d->use, why);
 }
 
+static image_t *NewSlot (const qvk_image_desc *want, qvk_image *out)
+{
+	qvk_image_desc d = WholeDesc (want); // copied first, and its name: they may be a destroyed image's, whose slot this one gets
+	char		   name[sizeof (((image_t *) 0)->s.name)];
+	image_t		  *img;
+	q_strlcpy (name, want->name ? want->name : "?", sizeof (name));
+	img = (image_t *) vk_slot_new (&images, &out->id);
+	memcpy (img->s.name, name, sizeof (name));
+	d.name = img->s.name;
+	img->s.desc = d;
+	return img;
+}
+
 static const float loud[4] = {1.f, 0.f, 1.f, 1.f}; // what a new image holds in a developer build
 
 qvk_image qvk_image_create (const qvk_image_desc *want)
 {
 	qvk_image			out;
-	image_t			   *img = (image_t *) vk_slot_new (&images, &out.id);
-	qvk_image_desc	   *d = &img->s.desc;
+	image_t			   *img;
+	qvk_image_desc	   *d;
 	const format_t	   *f;
 	const bool			tile = want->use & QVK_TILE;
 	VkImageCreateInfo	info = {.sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO, .tiling = VK_IMAGE_TILING_OPTIMAL};
@@ -819,9 +832,8 @@ qvk_image qvk_image_create (const qvk_image_desc *want)
 	VkMemoryRequirements2		   need = {.sType = VK_STRUCTURE_TYPE_MEMORY_REQUIREMENTS_2};
 	VkBindImageMemoryInfo		   bind = {.sType = VK_STRUCTURE_TYPE_BIND_IMAGE_MEMORY_INFO};
 
-	*d = WholeDesc (want);
-	q_strlcpy (img->s.name, want->name ? want->name : "?", sizeof (img->s.name));
-	d->name = img->s.name;
+	img = NewSlot (want, &out);
+	d = &img->s.desc;
 	f = &formats[d->format];
 	img->s.generation = out.id >> PLACE_BITS;
 	img->s.ours = true;
@@ -951,10 +963,7 @@ void qvk_image_unwrap (qvk_image *i) { Destroy (i, false, "qvk_image_unwrap"); }
 qvk_image qvk_image_wrap (VkImage image, const qvk_image_desc *d, VkFormat create, VkImageLayout outside)
 {
 	qvk_image out;
-	image_t	 *img = (image_t *) vk_slot_new (&images, &out.id);
-	img->s.desc = WholeDesc (d);
-	q_strlcpy (img->s.name, d->name ? d->name : "?", sizeof (img->s.name));
-	img->s.desc.name = img->s.name;
+	image_t	 *img = NewSlot (d, &out);
 	img->s.generation = out.id >> PLACE_BITS;
 	img->s.madeframe = qvk_frame_number ();
 	img->s.image = image;
