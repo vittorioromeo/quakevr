@@ -138,6 +138,36 @@ bool climbBody(int num, ClimbBody& body)
     return true;
 }
 
+namespace
+{
+template <typename F>
+void forPropHulls(b3BodyId id, F&& visit)
+{
+    za::Array<b3ShapeId, 16> shapes{};
+    const int count = b3Body_GetShapes(id, shapes.data(), static_cast<int>(shapes.size()));
+    for (int i = 0; i < count; ++i)
+    {
+        const auto shape = shapes[static_cast<za::SizeT>(i)];
+        if (b3Shape_GetType(shape) == b3_hullShape)
+            if (const b3HullData* hull = b3Shape_GetHull(shape))
+                visit(hull);
+    }
+}
+} // namespace
+
+void propPoints(int num, PropPoints& points)
+{
+    points.clear();
+    if (!world || !solidProp(num))
+        return;
+    forPropHulls(world->slots[num].body, [&](const b3HullData* hull)
+    {
+        if (const b3Vec3* p = b3GetHullPoints(hull))
+            for (int i = 0; i < hull->vertexCount; ++i)
+                points.pushBack(world->toU(p[i]));
+    });
+}
+
 const ClimbShape* climbShape(int num, ClimbBody& body)
 {
     if (!climbBody(num, body))
@@ -158,18 +188,7 @@ const ClimbShape* climbShape(int num, ClimbBody& body)
         e.shape.corner.clear();
         e.shape.across.clear();
         e.shape.faces.clear();
-        za::Array<b3ShapeId, 16> shapes{};
-        const int                count = b3Body_GetShapes(id, shapes.data(), static_cast<int>(shapes.size()));
-        for (int i = 0; i < count; i++)
-        {
-            if (b3Shape_GetType(shapes[static_cast<za::SizeT>(i)]) == b3_hullShape)
-            {
-                if (const b3HullData* hull = b3Shape_GetHull(shapes[static_cast<za::SizeT>(i)]))
-                {
-                    addClimbHull(hull, e.shape);
-                }
-            }
-        }
+        forPropHulls(id, [&](const b3HullData* hull) { addClimbHull(hull, e.shape); });
     }
     return e.shape.faces.empty() ? nullptr : &e.shape;
 }

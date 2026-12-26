@@ -2804,7 +2804,8 @@ void refreshMovers()
 
 // The convex outline of `pts` (Quake's x, y; sorted here) counter-clockwise (Andrew's monotone chain), at most
 // maxObstacleVerts corners (a rounder one thinned: a little inside its outline).
-int outlineOf(za::Vector<glm::vec2>& pts, float* out)
+using OutlinePoints = za::SmallVector<glm::vec2, 64>;
+int outlineOf(OutlinePoints& pts, float* out)
 {
     const za::SizeT n = pts.size();
     if (n < 3)
@@ -2821,7 +2822,7 @@ int outlineOf(za::Vector<glm::vec2>& pts, float* out)
         }
         pts[j] = p;
     }
-    za::Vector<glm::vec2> h;
+    za::SmallVector<glm::vec2, 129> h;
     h.resize(n * 2 + 1);
     const auto cross = [](const glm::vec2& o, const glm::vec2& a, const glm::vec2& b)
     { return (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x); };
@@ -2851,19 +2852,23 @@ int outlineOf(za::Vector<glm::vec2>& pts, float* out)
     return keep;
 }
 
-// A prop's obstacle from its shape where it lies (its pieces' points: box3d::ClimbShape); false if it should not block:
+// A prop's obstacle from its shape where it lies (its pieces' points: box3d::propPoints); false if it should not block:
 // no higher than a step (stepped over), narrower than vr_nav_prop_size across, lighter than vr_nav_prop_mass.
-bool obstacleOf(const box3d::ClimbShape& shape, const box3d::ClimbBody& body, Obstacle& o)
+bool obstacleOf(int num, const box3d::ClimbBody& body, Obstacle& o)
 {
-    if (shape.points.size() < 3 || body.mass < vr_nav_prop_mass.value)
-    {
+    if (body.mass < vr_nav_prop_mass.value)
         return false;
-    }
-    za::Vector<glm::vec2> pts;
-    pts.reserve(shape.points.size());
+    // Settling a room of props must not build the climbing hands' edge,
+    // face and neighbour tables. Only the transformed vertices are needed.
+    box3d::PropPoints points;
+    box3d::propPoints(num, points);
+    if (points.size() < 3)
+        return false;
+    OutlinePoints pts;
+    pts.reserve(points.size());
     o.zlo = 1e30f;
     o.zhi = -1e30f;
-    for (const glm::vec3& p : shape.points)
+    for (const glm::vec3& p : points)
     {
         const glm::vec3 w = body.turn * p + body.origin;
         pts.pushBack({w.x, w.y});
@@ -2907,7 +2912,7 @@ bool obstacleOf(const box3d::ClimbShape& shape, const box3d::ClimbBody& body, Ob
 // leaves one too low to block unmarked, as a step is stepped over).
 bool obstacleOfBrush(const brushes::Brush& b, Obstacle& o)
 {
-    za::Vector<glm::vec2> pts;
+    OutlinePoints pts;
     o.zlo = 1e30f;
     o.zhi = -1e30f;
     brushes::forEachPolygon(b,
@@ -3244,10 +3249,8 @@ void refreshProps(double now)
         {
             continue;
         }
-        box3d::ClimbBody         at;
-        const box3d::ClimbShape* shape = box3d::climbShape(num, at);
-        Obstacle                 o;
-        if (!shape || !obstacleOf(*shape, at, o))
+        Obstacle o;
+        if (!obstacleOf(num, body, o))
         {
             t.small = true;
             continue;
