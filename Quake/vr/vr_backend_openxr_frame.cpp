@@ -35,12 +35,10 @@
 #include "cvars/vr_cvars_xr.hpp"
 #include "vr_perfrec.hpp"
 #include "Zancle/Container/Vector.hpp"
-#include "Zancle/Math/Atan.hpp"
 #include "Zancle/Math/Atan2.hpp"
 #include "Zancle/String/String.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
-#include "Zancle/Math/Tan.hpp"
 
 #ifdef QVR_HAVE_OPENXR
 
@@ -125,31 +123,6 @@ static_assert(!validStereo(2, XR_VIEW_STATE_ORIENTATION_VALID_BIT));
 static_assert(!validStereo(2, XR_VIEW_STATE_POSITION_VALID_BIT));
 static_assert(!validStereo(1, XR_VIEW_STATE_ORIENTATION_VALID_BIT | XR_VIEW_STATE_POSITION_VALID_BIT));
 static_assert(validStereo(2, XR_VIEW_STATE_ORIENTATION_VALID_BIT | XR_VIEW_STATE_POSITION_VALID_BIT));
-
-// An eye drawn into a part of its image (setEyeImageRect): past the part's right and lower edges lie an older frame's
-// pixels, and the Quest's compositor shows about three rows of them (at scale 0.55, an orange line along the lens's lower
-// edge). The part given to it ends a little earlier there, and the view's angles with it: nothing moves in the picture.
-void keepOffTheRim(XrCompositionLayerProjectionView& view, int imageWidth, int imageHeight)
-{
-    constexpr int rim    = 4;
-    XrRect2Di&    rect   = view.subImage.imageRect;
-    const int     width  = rect.extent.width;
-    const int     height = rect.extent.height;
-    if (rect.offset.x + width < imageWidth && width > 2 * rim)
-    {
-        const float l       = za::tan(view.fov.angleLeft);
-        const float r       = za::tan(view.fov.angleRight);
-        view.fov.angleRight = za::atan(r - (r - l) * rim / static_cast<float>(width));
-        rect.extent.width   = width - rim;
-    }
-    if (rect.offset.y + height < imageHeight && height > 2 * rim)
-    {
-        const float u      = za::tan(view.fov.angleUp);
-        const float d      = za::tan(view.fov.angleDown);
-        view.fov.angleDown = za::atan(d + (u - d) * rim / static_cast<float>(height));
-        rect.extent.height = height - rim;
-    }
-}
 
 } // namespace
 
@@ -537,7 +510,6 @@ void OpenXrBackend::endFrame(bool rendered)
                                                            : XrExtent2Di{swapchains[0].width, swapchains[0].height}; // (both eyes' size)
             projViews[eye].subImage.imageRect.offset = rect.width > 0 && rect.height > 0 ? eyeRectOrigins[eye]
                                                                                          : XrOffset2Di{0, 0};
-            keepOffTheRim(projViews[eye], swapchains[0].width, swapchains[0].height);
             lastViews[eye] = projViews[eye]; // (no SpaceWarp chained: a held frame shows the colours alone)
         }
         haveLastViews = true;
@@ -548,23 +520,14 @@ void OpenXrBackend::endFrame(bool rendered)
             for (int eye = 0; eye < 2; eye++)
             {
                 XrCompositionLayerSpaceWarpInfoFB& info = spaceWarpInfo[eye];
-                // (the motion and the depth cover the eye's whole view: the share of them that keepOffTheRim left)
-                const XrExtent2Di& shown = projViews[eye].subImage.imageRect.extent;
-                const XrExtent2Di& drawn = eyeRects[eye];
-                const bool         part  = drawn.width > 0 && drawn.height > 0;
-                const auto         share = [part, &shown, &drawn](const Swapchain& sc) {
-                    return part ? XrExtent2Di{(sc.width * shown.width + drawn.width / 2) / drawn.width,
-                                              (sc.height * shown.height + drawn.height / 2) / drawn.height}
-                                : XrExtent2Di{sc.width, sc.height};
-                };
                 info            = XrCompositionLayerSpaceWarpInfoFB{XR_TYPE_COMPOSITION_LAYER_SPACE_WARP_INFO_FB};
                 info.layerFlags = spaceWarpFrame.skip ? XR_COMPOSITION_LAYER_SPACE_WARP_INFO_FRAME_SKIP_BIT_FB : 0;
                 info.motionVectorSubImage.swapchain = spaceWarpMotion[eye].handle;
-                info.motionVectorSubImage.imageRect = {{0, 0}, share(spaceWarpMotion[eye])};
+                info.motionVectorSubImage.imageRect = {{0, 0}, {spaceWarpMotion[eye].width, spaceWarpMotion[eye].height}};
                 info.appSpaceDeltaPose.orientation = {d.orientation.x, d.orientation.y, d.orientation.z, d.orientation.w};
                 info.appSpaceDeltaPose.position = {d.position.x, d.position.y, d.position.z};
                 info.depthSubImage.swapchain    = spaceWarpDepth[eye].handle;
-                info.depthSubImage.imageRect    = {{0, 0}, share(spaceWarpDepth[eye])};
+                info.depthSubImage.imageRect    = {{0, 0}, {spaceWarpDepth[eye].width, spaceWarpDepth[eye].height}};
                 info.minDepth                   = 0.f;
                 info.maxDepth                   = 1.f;
                 info.nearZ                      = spaceWarpFrame.nearZ;
