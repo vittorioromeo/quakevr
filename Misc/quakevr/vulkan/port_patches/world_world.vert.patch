@@ -43,14 +43,17 @@
 -	else if (in_styles.z == 255)
 +	else if (in_styles.z == 255u)
  		out_styles.yzw = vec3(GetLightStyle(in_styles.y), -1., -1.);
-@@ -246,9 +245,3 @@
+@@ -246,9 +245,8 @@
  #endif
 -	out_samplers.xy = call.txhandle;
--	if ((call.flags & CF_USE_FULLBRIGHT) != 0u)
++	out_textures.x = call.tex;
+ 	if ((call.flags & CF_USE_FULLBRIGHT) != 0u)
 -		out_samplers.zw = call.fbhandle;
--	else
++		out_textures.y = call.fullbright;
+ 	else
 -		out_samplers.zw = out_samplers.xy;
 -// normal maps and the specular map
 -	out_nmsampler = uvec4(call.nmhandle, call.sphandle); // QVR: and the specular map
-+	out_textures = uvec4(call.tex, (call.flags & CF_USE_FULLBRIGHT) != 0u ? call.fullbright : call.tex, call.normalmap, call.specularmap);
++		out_textures.y = call.tex;
++	out_textures.zw = uvec2(call.normalmap, call.specularmap);
  }

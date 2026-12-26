@@ -283,7 +283,7 @@ void main()
 #endif
 	out_prevclip = vec4(0.0); // QVR: temporal AA (vr/vr_temporal.cpp): where this vertex was drawn a frame ago
 #if !LAYERED && !WOUNDPAINT
-	if (inst.Motion.x >= 0)
+	if ((QVR_SETTINGS & QVR_NO_MOTION) == 0u && inst.Motion.x >= 0)
 		MotionCur[inst.Motion.x + ALIAS_VERTEX_ID] = vec4(lerpedVert, 1.0);
 	if (QVR_MOTION)
 		out_prevclip = PrevViewProj * vec4(inst.Motion.y >= 0 ? MotionPrev[inst.Motion.y + ALIAS_VERTEX_ID].xyz : lerpedVert, 1.0);
@@ -341,7 +341,6 @@ void main()
 // the models' light worked out at the vertices (C4y)
 // ... and the light (in main, once out_color and out_vao are set): ModelAmbient's cube (no bumps in these forms), the
 // occlusion, the dynamic lights (QVR_ALIAS_FS_LIGHT reads it as the whole light)
-	out_vlight = out_vdyn = vec3(0.0);
 	if ((QVR_SETTINGS & QVR_MODEL_VERTEX_LIGHT) != 0u)
 	{
 		vec3 vn = normalize(out_nor);
@@ -354,9 +353,10 @@ void main()
 		}
 		float vvao = clamp(out_vao, 0.0, 1.0);
 		out_vlight = out_color.rgb * vamb * vvao;
-		if ((QVR_SETTINGS & QVR_MODEL_NO_DLIGHTS) == 0u && BatchDlightsFlat <= 0.5) // (else they are all in out_color, added on the CPU)
-			out_vdyn = VertexLights(lerpedVert, vn) * sqrt(vvao);
+		out_vdyn = (QVR_SETTINGS & QVR_MODEL_NO_DLIGHTS) != 0u || BatchDlightsFlat > 0.5 ? vec3(0.0) : VertexLights(lerpedVert, vn) * sqrt(vvao); // (0: they are all in out_color, added on the CPU)
 	}
+	else
+		out_vlight = out_vdyn = vec3(0.0);
 // which side's wound mask a vertex reads (vr/vr_wounds.cpp): your body's arms and legs share their skin's texels,
 // mirrored, so its mask is two layers, the left side's (with the middle's) and the right side's; a vertex's side is its
 // heaviest bone's (InstanceData's WoundSide.xy: the right side's bones). A triangle's corners are all on one side.

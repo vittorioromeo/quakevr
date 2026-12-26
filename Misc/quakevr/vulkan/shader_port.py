@@ -26,7 +26,7 @@ sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__))
 TREE = os.path.normpath(os.path.join(HERE, "..", "..", "..")).replace("\\", "/")
 PATCHES = os.path.join(HERE, "port_patches")
-OURS = ("prelude.glsl", "programs.txt", "moved.txt")  # the port's own
+OURS = ("prelude.glsl", "programs.txt", "moved.txt", "pipelines.txt")  # the port's own
 AS_IT_IS = ("common/constants.glsl",)                  # C's numbers
 
 

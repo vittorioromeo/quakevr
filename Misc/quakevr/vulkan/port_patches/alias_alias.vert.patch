@@ -47,7 +47,10 @@
  };
 +#endif
  void main()
-@@ -293,3 +287,3 @@
+@@ -291,5 +285,5 @@
+ #if !LAYERED && !WOUNDPAINT
+-	if (inst.Motion.x >= 0)
++	if ((QVR_SETTINGS & QVR_NO_MOTION) == 0u && inst.Motion.x >= 0)
  		MotionCur[inst.Motion.x + ALIAS_VERTEX_ID] = vec4(lerpedVert, 1.0);
 -	if (TemporalJitter.w > 0.0)
 +	if (QVR_MOTION)
@@ -57,13 +60,12 @@
 -	uint overbright = floatBitsToUint(Fog.w) >> 31;
 +	uint overbright = floatBitsToUint(BatchFog.w) >> 31;
  	out_color.rgb = ldexp(out_color.rgb, ivec3(overbright));
-@@ -349,3 +343,4 @@
+@@ -349,3 +343,3 @@
  // occlusion, the dynamic lights (QVR_ALIAS_FS_LIGHT reads it as the whole light)
 -#ifdef QVR_APLAIN_VLIGHT
-+	out_vlight = out_vdyn = vec3(0.0);
 +	if ((QVR_SETTINGS & QVR_MODEL_VERTEX_LIGHT) != 0u)
  	{
-@@ -361,9 +356,5 @@
+@@ -361,9 +355,6 @@
  		out_vlight = out_color.rgb * vamb * vvao;
 -#ifdef QVR_APLAIN_NODLIGHTS // questspikes3: the flat variant's lights are all in out_color (added on the CPU)
 -		out_vdyn = vec3(0.0);
@@ -72,7 +74,8 @@
 -#endif
 -	}
 -#endif // ... worked out (C4y)
-+		if ((QVR_SETTINGS & QVR_MODEL_NO_DLIGHTS) == 0u && BatchDlightsFlat <= 0.5) // (else they are all in out_color, added on the CPU)
-+			out_vdyn = VertexLights(lerpedVert, vn) * sqrt(vvao);
++		out_vdyn = (QVR_SETTINGS & QVR_MODEL_NO_DLIGHTS) != 0u || BatchDlightsFlat > 0.5 ? vec3(0.0) : VertexLights(lerpedVert, vn) * sqrt(vvao); // (0: they are all in out_color, added on the CPU)
 +	}
++	else
++		out_vlight = out_vdyn = vec3(0.0);
  // which side's wound mask a vertex reads (vr/vr_wounds.cpp): your body's arms and legs share their skin's texels,

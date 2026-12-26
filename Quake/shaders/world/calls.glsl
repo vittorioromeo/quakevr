@@ -30,7 +30,7 @@ QVR_BUFFER(1) readonly buffer CallBuffer
 };
 
 #if WORLD_ARRAYS
-#define GET_INSTANCE_ID(call) int((call).baseinstance)
+#define GET_INSTANCE_ID(call) (int((call).baseinstance) + QVR_INSTANCE)
 #else
 #define GET_INSTANCE_ID(call) gl_InstanceIndex
 #endif

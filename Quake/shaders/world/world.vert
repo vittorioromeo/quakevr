@@ -243,5 +243,10 @@ void main()
 #if WORLD_ARRAYS
 	out_layer = float(call.layer);
 #endif
-	out_textures = uvec4(call.tex, (call.flags & CF_USE_FULLBRIGHT) != 0u ? call.fullbright : call.tex, call.normalmap, call.specularmap);
+	out_textures.x = call.tex;
+	if ((call.flags & CF_USE_FULLBRIGHT) != 0u)
+		out_textures.y = call.fullbright;
+	else
+		out_textures.y = call.tex;
+	out_textures.zw = uvec2(call.normalmap, call.specularmap);
 }

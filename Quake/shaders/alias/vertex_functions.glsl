@@ -26,12 +26,12 @@ vec3 ZeroBlend(vec3 pos, InstanceData inst)
 #if POSEVERTTYPE == 1 // PV_IQM
 int HeaviestBone() // QVR: the vertex's bone of the most weight (its side's, vr/vr_wounds.cpp; its part's, vr/vr_retro.cpp)
 {
-	int bone = int(in_indices.x);
+	uint bone = in_indices.x;
 	float most = in_weights.x;
-	if (in_weights.y > most) { bone = int(in_indices.y); most = in_weights.y; }
-	if (in_weights.z > most) { bone = int(in_indices.z); most = in_weights.z; }
-	if (in_weights.w > most) { bone = int(in_indices.w); }
-	return bone;
+	if (in_weights.y > most) { bone = in_indices.y; most = in_weights.y; }
+	if (in_weights.z > most) { bone = in_indices.z; most = in_weights.z; }
+	if (in_weights.w > most) { bone = in_indices.w; }
+	return int(bone);
 }
 #endif
 
