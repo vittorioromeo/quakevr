@@ -1529,7 +1529,9 @@ void windowQuad(float qx, float qy, float qw, float qh, const glm::vec4& col, gf
                               {windowNdc(qx, qy + qh), {0.f, 0.f}, col},
                               {windowNdc(qx + qw, qy), {1.f, 1.f}, col},
                               {windowNdc(qx, qy), {0.f, 1.f}, col}};
-    gfx::draw(q, glm::mat4{1.f}, {.shade = gfx::Shade::Color, .blend = blend, .depthTest = false, .depthWrite = false});
+    gfx::draw(q,
+              glm::mat4{1.f},
+              {.shade = gfx::Shade::Color, .blend = blend, .depthTest = false, .depthWrite = false, .clipSpace = true});
 }
 } // namespace
 
@@ -1571,7 +1573,11 @@ void drawCursorArrow(const glm::vec2& at, float size, za::FunctionRef<glm::vec3(
                                     {ndc(cx + s * 0.7f + grow, cy + s * 0.68f + grow * 0.5f), {0.f, 0.f}, col}};
         gfx::draw(tri,
                   glm::mat4{1.f},
-                  {.shade = gfx::Shade::Color, .blend = gfx::Blend::Alpha, .depthTest = false, .depthWrite = false});
+                  {.shade      = gfx::Shade::Color,
+                   .blend      = gfx::Blend::Alpha,
+                   .depthTest  = false,
+                   .depthWrite = false,
+                   .clipSpace  = true});
     };
     arrow(2.5f * px, {0.f, 0.f, 0.f, 0.85f * alpha});
     arrow(0.f, {glm::min(colors.value * 1.4f, glm::vec3{1.f}), alpha});

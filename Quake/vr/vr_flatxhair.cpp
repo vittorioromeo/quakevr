@@ -27,6 +27,7 @@
 #include "keys.h"
 #include "input.h"
 #include "glquake.h"
+#include "r_passes.h"
 #include "host.h"
 #include "vr_seat.hpp"
 #include "vr_flatplay.hpp"
@@ -690,7 +691,11 @@ void drawLists()
         {
             gfx::draw({v.data(), v.size()},
                       glm::mat4{1.f},
-                      {.shade = gfx::Shade::Color, .blend = gfx::Blend::Premultiplied, .depthTest = false, .depthWrite = false});
+                      {.shade      = gfx::Shade::Color,
+                       .blend      = gfx::Blend::Premultiplied,
+                       .depthTest  = false,
+                       .depthWrite = false,
+                       .clipSpace  = true});
         }
         v.clear();
     };
@@ -729,15 +734,16 @@ void one(const glm::vec2& c, int side, float dim, float spread)
     drawLists();
 }
 
-void draw(unsigned framebuffer, int x, int y, int w, int h)
+void draw(qvk_image target, int x, int y, int w, int h)
 {
     flatxhairUpdate(w, h);
-    st().drawnAny = false;
-    const Aim& l  = st().aim[HAND_OFF];
-    const Aim& r  = st().aim[HAND_MAIN];
-    GL_BeginGroup("VR flat crosshair");
-    GL_BindFramebufferFunc(GL_FRAMEBUFFER, framebuffer);
-    glViewport(x, y, w, h);
+    st().drawnAny    = false;
+    const Aim&     l = st().aim[HAND_OFF];
+    const Aim&     r = st().aim[HAND_MAIN];
+    const qvk_pass pass{.name = "flat crosshair", .color = {{.image = target, .load = QVK_LOAD}}, .area = {x, y, w, h}};
+    qvk_cmd* const c = R_BeginPass(QVK_WINDOW, &pass, 1, nullptr);
+    const qvk_view none{};
+    qvk_set_view(c, &none);
     if (l.shown && r.shown && !st().merged)
     {
         one(l.drawn, -1, l.dim, l.spread);
@@ -760,7 +766,7 @@ void draw(unsigned framebuffer, int x, int y, int w, int h)
         one(st().centre, 0, 1.f, za::max(l.spread, r.spread));
     }
     st().drawnAny = true;
-    GL_EndGroup();
+    R_EndPass(c);
 }
 
 void probe_f()
@@ -1075,7 +1081,7 @@ extern "C" int VR_FlatXhairOn(void)
 }
 
 // R_RenderView, after the visor: the crosshair over the window's view (never an eye's, nor a teleporter's camera).
-extern "C" void VR_DrawFlatCrosshair(qvk_image /* target */, int x, int y, int w, int h)
+extern "C" void VR_DrawFlatCrosshair(qvk_image target, int x, int y, int w, int h)
 {
     if (stereo::isRenderingEye() || VR_PortalDrawing() || w < 16 || h < 16)
     {
@@ -1087,5 +1093,5 @@ extern "C" void VR_DrawFlatCrosshair(qvk_image /* target */, int x, int y, int w
         return;
     }
     QVR_GPU_PROFILE("flat crosshair");
-    flatxhair::draw(GL_NeedsPostprocess() ? framebufs.composite.fbo : 0u, x, y, w, h); // (the window's)
+    flatxhair::draw(target, x, y, w, h); // (the window's)
 }

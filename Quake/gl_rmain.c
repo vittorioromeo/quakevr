@@ -981,6 +981,9 @@ void R_SetupView (r_view_t *v)
 	R_SortEntities ();
 	VR_ProfileEnd (); // QVR
 
+	v->set.image[QVK_VI_WOUNDS] = VR_WoundTexture (); // QVR: vr/vr_wounds.cpp
+	v->set.image[QVK_VI_WOUNDS_FINE] = VR_WoundFineTexture ();
+	v->set.image[QVK_VI_WOUNDS_BLOOD] = VR_WoundBloodTexture ();
 	VR_ShadowView (v); // QVR: vr/vr_lighting.cpp
 
 	VR_ProfileBegin ("lights"); // QVR: profile

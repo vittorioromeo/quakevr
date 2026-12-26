@@ -32,7 +32,6 @@
 #include "vr_gfx.hpp"
 #include "vr_profile.h"
 #include "vr_stereo.hpp"
-#include "vr_visor.hpp"
 
 #if defined(SDL_FRAMEWORK) || defined(NO_SDL_CONFIG)
     #include <SDL2/SDL.h>
@@ -912,7 +911,6 @@ void canvasBlendAlpha()
 
 static void submitPrograms() // (the unported modules' own: VR_PrecompileProgramsBegin)
 {
-    visor::precompilePrograms();
     stereo::precompilePrograms();
 }
 

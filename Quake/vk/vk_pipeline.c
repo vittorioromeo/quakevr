@@ -7,6 +7,7 @@
 #include "../console.h"
 #include "vk_core.h"
 #include "vk_pack.h"
+#include "qvk_programs.h"
 #if defined(SDL_FRAMEWORK) || defined(NO_SDL_CONFIG)
 #include <SDL2/SDL.h>
 #else
@@ -358,8 +359,15 @@ static VkResult MakeGraphics (entry_t *e, const VkSpecializationInfo *constants)
 											VK_DYNAMIC_STATE_STENCIL_COMPARE_MASK, VK_DYNAMIC_STATE_STENCIL_WRITE_MASK, VK_DYNAMIC_STATE_STENCIL_REFERENCE, VK_DYNAMIC_STATE_STENCIL_OP,
 											VK_DYNAMIC_STATE_STENCIL_TEST_ENABLE, VK_DYNAMIC_STATE_CULL_MODE, VK_DYNAMIC_STATE_FRONT_FACE, VK_DYNAMIC_STATE_PRIMITIVE_TOPOLOGY,
 											VK_DYNAMIC_STATE_DEPTH_TEST_ENABLE, VK_DYNAMIC_STATE_DEPTH_WRITE_ENABLE, VK_DYNAMIC_STATE_DEPTH_COMPARE_OP};
+	// The single-sample wound masks use the line diamond test to extend a skin island to its edge texels.
+	// Keep the default lines on devices without bresenhamLines and for every other program.
+	const VkPipelineRasterizationLineStateCreateInfoEXT lines = {
+		.sType = VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_LINE_STATE_CREATE_INFO_EXT, .lineRasterizationMode = VK_LINE_RASTERIZATION_MODE_BRESENHAM_EXT};
+	const bool woundlines = (k->flags & QVK_WIRE) && k->program >= QVK_WOUND_PAINT && k->program <= QVK_WOUND_PAINT_AT (2) &&
+							vk_has (VK_EXT_LINE_RASTERIZATION_EXTENSION_NAME);
 	const VkPipelineRasterizationProvokingVertexStateCreateInfoEXT provoking = {
-		.sType = VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_PROVOKING_VERTEX_STATE_CREATE_INFO_EXT, .provokingVertexMode = VK_PROVOKING_VERTEX_MODE_LAST_VERTEX_EXT};
+		.sType = VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_PROVOKING_VERTEX_STATE_CREATE_INFO_EXT, .pNext = woundlines ? &lines : NULL,
+		.provokingVertexMode = VK_PROVOKING_VERTEX_MODE_LAST_VERTEX_EXT};
 	VkPipelineVertexInputStateCreateInfo   input = {.sType = VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO, .pVertexBindingDescriptions = bindings, .pVertexAttributeDescriptions = attributes};
 	VkPipelineInputAssemblyStateCreateInfo assembly = {.sType = VK_STRUCTURE_TYPE_PIPELINE_INPUT_ASSEMBLY_STATE_CREATE_INFO,
 													   .topology = k->lines ? VK_PRIMITIVE_TOPOLOGY_LINE_LIST : VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST};

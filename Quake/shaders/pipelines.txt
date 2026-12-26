@@ -2585,3 +2585,72 @@ quest  world[OIT=0,DITHER=0,MODE=2,WORLD_ARRAYS=0]                              
 quest  world_unlit[DITHER=0,MODE=0,WORLD_ARRAYS=0]                                 0x840000bf  1    NONE|RGBA|-|WORLD_DECALS|TRIANGLES         scene:RGBA8/D24S8/x1>RGBA8/D24S8/x1/r80>RGBA8/-/x1/r11/v2/flipped # F6 direct multiview with rain and signs
 quest  world_unlit[DITHER=0,MODE=0,WORLD_ARRAYS=0]                                 0x840000bf  1    NONE|RGBA|-|WORLD|TRIANGLES                scene:RGBA8/D24S8/x1>RGBA8/D24S8/x1/r80>RGBA8/-/x1/r11/v2/flipped # F6 direct multiview with rain and signs
 quest  world_unlit[DITHER=0,MODE=1,WORLD_ARRAYS=1]                                 0x840000bc  1    NONE|RGBA|-|WORLD_WIND|TRIANGLES           scene:RGBA8/D24S8/x1>RGBA8/D24S8/x1/r80>RGBA8/-/x1/r11/v2/flipped # F6 direct multiview with rain and signs
+play   visor_layer                                                                  -          -    PREMUL|RGBA|-|NONE|TRIANGLES               scene:RGBA16F/-/x1/v1                  # F5: visor and panels
+play   vr_triangles[MODE=0,BLENDED=1,RETRO=0]                                       -          -    PREMUL|RGBA|-|GFX|TRIANGLES                scene:RGBA8/-/x1/v1                    # F5: visor and panels
+play   vr_triangles[MODE=4,BLENDED=1,RETRO=0]                                       -          -    PREMUL|RGBA|-|GFX|TRIANGLES                scene:RGBA16F/-/x1/v1                  # F5: visor and panels
+play   vr_triangles[MODE=4,BLENDED=1,RETRO=0]                                       -          -    PREMUL|RGBA|-|GFX|TRIANGLES                scene:RGBA8/-/x1/v1                    # F5: visor and panels
+quest  visor_layer                                                                  -          -    PREMUL|RGBA|-|NONE|TRIANGLES               scene:RGBA16F/-/x1/v1                  # F5: visor and panels
+quest  visor_layer                                                                  -          -    PREMUL|RGBA|-|NONE|TRIANGLES               scene:RGBA8/-/x1/v1                    # F5: visor and panels
+quest  vr_triangles[MODE=0,BLENDED=1,RETRO=0]                                       -          -    PREMUL|B|-|GFX|TRIANGLES                   scene:RGBA8/-/x1/v1                    # F5: visor and panels
+quest  vr_triangles[MODE=0,BLENDED=1,RETRO=0]                                       -          -    PREMUL|G|-|GFX|TRIANGLES                   scene:RGBA8/-/x1/v1                    # F5: visor and panels
+quest  vr_triangles[MODE=0,BLENDED=1,RETRO=0]                                       -          -    PREMUL|RGBA|-|GFX|TRIANGLES                scene:RGBA16F/-/x1/v1                  # F5: visor and panels
+quest  vr_triangles[MODE=0,BLENDED=1,RETRO=0]                                       -          -    PREMUL|RGBA|-|GFX|TRIANGLES                scene:RGBA8/-/x1/v1                    # F5: visor and panels
+quest  vr_triangles[MODE=0,BLENDED=1,RETRO=0]                                       -          -    PREMUL|R|-|GFX|TRIANGLES                   scene:RGBA8/-/x1/v1                    # F5: visor and panels
+quest  vr_triangles[MODE=4,BLENDED=1,RETRO=0]                                       -          -    PREMUL|RGBA|-|GFX|TRIANGLES                scene:RGBA16F/-/x1/v1                  # F5: visor and panels
+quest  vr_triangles[MODE=4,BLENDED=1,RETRO=0]                                       -          -    PREMUL|RGBA|-|GFX|TRIANGLES                scene:RGBA8/-/x1/v1                    # F5: visor and panels
+play   grass                                                                       -           -    NONE|RGBA|-|BLADES|TRIANGLES               scene:R11G11B10F/D32FS8/x4/v2/rate     # F5 panels and effects on the multiview MSAA scene
+play   grass_contact                                                               -           -    MUL|RGBA|-|BLADES|TRIANGLES                scene:R11G11B10F/D32FS8/x4/v2/rate     # F5 panels and effects on the multiview MSAA scene
+play   heat_haze                                                                   -           -    NONE|RGBA|-|VEC4|TRIANGLES                 scene:R11G11B10F/D32FS8/x4/v2/rate     # F5 panels and effects on the multiview MSAA scene
+play   vr_particles[PARTICLE_FORM=3,PARTICLE_HALF=0,PARTICLE_TRIMMED=0,PARTICLE_WASTED=0] -           -    PREMUL|RGBA|NOT_PER_SAMPLE|NONE|TRIANGLES  scene:R11G11B10F/D32FS8/x4/v2/rate     # F5 panels and effects on the multiview MSAA scene
+play   vr_particles_half                                                           -           -    PREMUL|RGBA|NOT_PER_SAMPLE|NONE|TRIANGLES  scene:R11G11B10F/D32FS8/x4/v2/rate     # F5 panels and effects on the multiview MSAA scene
+play   water[OIT=1,DITHER=0]                                                       -           -    OIT|RGBA|-|LIQUID|TRIANGLES                scene:RGBA16F+R8/D32FS8/x4/v2/rate     # F5 panels and effects on the multiview MSAA scene
+play   water[OIT=1,DITHER=0]                                                       -           -    OIT|RGBA|-|WORLD_WIND|TRIANGLES            scene:RGBA16F+R8/D32FS8/x4/v2/rate     # F5 panels and effects on the multiview MSAA scene
+quest  vr_triangles[MODE=2,BLENDED=1,RETRO=0]                                      -           -    MOD|RGBA|-|GFX|TRIANGLES                   scene:R11G11B10F/D24S8/x4/v2           # F5 panels and effects on the multiview MSAA scene
+play   viewblend                                                                   -           -    REVSUB|RGBA|-|NONE|TRIANGLES               wounds:R8/-/x1/v1
+play   wound_paint[POSEVERTTYPE=0]                                                 -           -    MAX|RGBA|-|MDL|TRIANGLES                   wounds:R8/-/x1/v1
+play   wound_paint[POSEVERTTYPE=0]                                                 -           -    MAX|RGBA|WIRE|MDL|TRIANGLES                wounds:R8/-/x1/v1
+play   wound_paint[POSEVERTTYPE=0]                                                 -           -    REVSUB|RGBA|-|MDL|TRIANGLES                wounds:R8/D32FS8/x1/v1
+play   wound_paint[POSEVERTTYPE=0]                                                 -           -    REVSUB|RGBA|-|MDL|TRIANGLES                wounds:RGBA8/D32FS8/x1/v1
+play   wound_paint[POSEVERTTYPE=0]                                                 -           -    REVSUB|RGBA|WIRE|MDL|TRIANGLES             wounds:R8/D32FS8/x1/v1
+play   wound_paint[POSEVERTTYPE=0]                                                 -           -    REVSUB|RGBA|WIRE|MDL|TRIANGLES             wounds:RGBA8/D32FS8/x1/v1
+play   wound_paint[POSEVERTTYPE=1]                                                 -           -    MAX|RGBA|-|IQM|TRIANGLES                   wounds:R8/-/x1/v1
+play   wound_paint[POSEVERTTYPE=1]                                                 -           -    MAX|RGBA|WIRE|IQM|TRIANGLES                wounds:R8/-/x1/v1
+play   wound_paint[POSEVERTTYPE=1]                                                 -           -    REVSUB|RGBA|-|IQM|TRIANGLES                wounds:R8/D32FS8/x1/v1
+play   wound_paint[POSEVERTTYPE=1]                                                 -           -    REVSUB|RGBA|-|IQM|TRIANGLES                wounds:RGBA8/D32FS8/x1/v1
+play   wound_paint[POSEVERTTYPE=1]                                                 -           -    REVSUB|RGBA|WIRE|IQM|TRIANGLES             wounds:R8/D32FS8/x1/v1
+play   wound_paint[POSEVERTTYPE=1]                                                 -           -    REVSUB|RGBA|WIRE|IQM|TRIANGLES             wounds:RGBA8/D32FS8/x1/v1
+play   wound_paint[POSEVERTTYPE=2]                                                 -           -    MAX|RGBA|-|MDL|TRIANGLES                   wounds:R8/-/x1/v1
+play   wound_paint[POSEVERTTYPE=2]                                                 -           -    MAX|RGBA|-|MDL|TRIANGLES                   wounds:RGBA8/-/x1/v1
+play   wound_paint[POSEVERTTYPE=2]                                                 -           -    MAX|RGBA|WIRE|MDL|TRIANGLES                wounds:R8/-/x1/v1
+play   wound_paint[POSEVERTTYPE=2]                                                 -           -    MAX|RGBA|WIRE|MDL|TRIANGLES                wounds:RGBA8/-/x1/v1
+play   wound_paint[POSEVERTTYPE=2]                                                 -           -    REVSUB|RGBA|-|MDL|TRIANGLES                wounds:R8/D32FS8/x1/v1
+play   wound_paint[POSEVERTTYPE=2]                                                 -           -    REVSUB|RGBA|-|MDL|TRIANGLES                wounds:RGBA8/D32FS8/x1/v1
+play   wound_paint[POSEVERTTYPE=2]                                                 -           -    REVSUB|RGBA|WIRE|MDL|TRIANGLES             wounds:R8/D32FS8/x1/v1
+play   wound_paint[POSEVERTTYPE=2]                                                 -           -    REVSUB|RGBA|WIRE|MDL|TRIANGLES             wounds:RGBA8/D32FS8/x1/v1
+play   wound_paint_box                                                             -           -    MAX|RGBA|-|NONE|TRIANGLES                  wounds:RGBA8/-/x1/v1
+play   wound_paint_box                                                             -           -    REVSUB|RGBA|-|NONE|TRIANGLES               wounds:RGBA8/D32FS8/x1/v1
+quest  viewblend                                                                   -           -    REVSUB|RGBA|-|NONE|TRIANGLES               wounds:R8/-/x1/v1
+quest  wound_paint[POSEVERTTYPE=0]                                                 -           -    MAX|RGBA|-|MDL|TRIANGLES                   wounds:R8/-/x1/v1
+quest  wound_paint[POSEVERTTYPE=0]                                                 -           -    MAX|RGBA|WIRE|MDL|TRIANGLES                wounds:R8/-/x1/v1
+quest  wound_paint[POSEVERTTYPE=0]                                                 -           -    MAX|RGBA|WIRE|MDL|TRIANGLES                wounds:RGBA8/-/x1/v1
+quest  wound_paint[POSEVERTTYPE=0]                                                 -           -    REVSUB|RGBA|-|MDL|TRIANGLES                wounds:R8/D24S8/x1/v1
+quest  wound_paint[POSEVERTTYPE=0]                                                 -           -    REVSUB|RGBA|-|MDL|TRIANGLES                wounds:RGBA8/D24S8/x1/v1
+quest  wound_paint[POSEVERTTYPE=0]                                                 -           -    REVSUB|RGBA|WIRE|MDL|TRIANGLES             wounds:R8/D24S8/x1/v1
+quest  wound_paint[POSEVERTTYPE=0]                                                 -           -    REVSUB|RGBA|WIRE|MDL|TRIANGLES             wounds:RGBA8/D24S8/x1/v1
+quest  wound_paint[POSEVERTTYPE=1]                                                 -           -    MAX|RGBA|-|IQM|TRIANGLES                   wounds:R8/-/x1/v1
+quest  wound_paint[POSEVERTTYPE=1]                                                 -           -    MAX|RGBA|WIRE|IQM|TRIANGLES                wounds:R8/-/x1/v1
+quest  wound_paint[POSEVERTTYPE=1]                                                 -           -    MAX|RGBA|WIRE|IQM|TRIANGLES                wounds:RGBA8/-/x1/v1
+quest  wound_paint[POSEVERTTYPE=1]                                                 -           -    REVSUB|RGBA|-|IQM|TRIANGLES                wounds:R8/D24S8/x1/v1
+quest  wound_paint[POSEVERTTYPE=1]                                                 -           -    REVSUB|RGBA|-|IQM|TRIANGLES                wounds:RGBA8/D24S8/x1/v1
+quest  wound_paint[POSEVERTTYPE=1]                                                 -           -    REVSUB|RGBA|WIRE|IQM|TRIANGLES             wounds:R8/D24S8/x1/v1
+quest  wound_paint[POSEVERTTYPE=1]                                                 -           -    REVSUB|RGBA|WIRE|IQM|TRIANGLES             wounds:RGBA8/D24S8/x1/v1
+quest  wound_paint[POSEVERTTYPE=2]                                                 -           -    MAX|RGBA|-|MDL|TRIANGLES                   wounds:R8/-/x1/v1
+quest  wound_paint[POSEVERTTYPE=2]                                                 -           -    MAX|RGBA|-|MDL|TRIANGLES                   wounds:RGBA8/-/x1/v1
+quest  wound_paint[POSEVERTTYPE=2]                                                 -           -    MAX|RGBA|WIRE|MDL|TRIANGLES                wounds:R8/-/x1/v1
+quest  wound_paint[POSEVERTTYPE=2]                                                 -           -    MAX|RGBA|WIRE|MDL|TRIANGLES                wounds:RGBA8/-/x1/v1
+quest  wound_paint[POSEVERTTYPE=2]                                                 -           -    REVSUB|RGBA|-|MDL|TRIANGLES                wounds:R8/D24S8/x1/v1
+quest  wound_paint[POSEVERTTYPE=2]                                                 -           -    REVSUB|RGBA|-|MDL|TRIANGLES                wounds:RGBA8/D24S8/x1/v1
+quest  wound_paint[POSEVERTTYPE=2]                                                 -           -    REVSUB|RGBA|WIRE|MDL|TRIANGLES             wounds:R8/D24S8/x1/v1
+quest  wound_paint[POSEVERTTYPE=2]                                                 -           -    REVSUB|RGBA|WIRE|MDL|TRIANGLES             wounds:RGBA8/D24S8/x1/v1
+quest  wound_paint_box                                                             -           -    MAX|RGBA|-|NONE|TRIANGLES                  wounds:RGBA8/-/x1/v1
+quest  wound_paint_box                                                             -           -    REVSUB|RGBA|-|NONE|TRIANGLES               wounds:RGBA8/D24S8/x1/v1

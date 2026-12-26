@@ -46,7 +46,6 @@
 #include "vr_backend.hpp"
 #include "vr_api_host.h"
 #include "vr_api_client.h"
-#include "q_gltypes.h"
 #include "vr_gadget.hpp"
 #include "vr_flatholster.hpp"
 #include "vr_gfx.hpp"
@@ -871,12 +870,10 @@ void openMenuPanel(int instance)
     // Its own canvas, the first's size, before the first draw (its quad's shape).
     if (canvas.tex)
     {
-        const GLuint bound = GL_BoundDrawFramebuffer();
         if (!p.own.ensure(canvas.width, canvas.height, gfx::RenderTargetFormat{.mipmaps = canvas.levels > 1}, "panel canvas"))
         {
-            Con_Warning("VR: a menu panel's canvas framebuffer is incomplete\n");
+            Con_Warning("VR: could not allocate a menu panel's canvas\n");
         }
-        GL_BindFramebufferFunc(GL_FRAMEBUFFER, bound);
     }
 
     // The first panel kept where it is now (else it follows the head about, and they would not stay side by side).
