@@ -785,7 +785,6 @@ void R_PrewarmDecalPrograms (qboolean pdo); // QVR: those made in the map's load
 void R_PrewarmTranslucentDecalPrograms (void); // QVR: the translucent brush models' (vr/vr_decals.cpp prepareTranslucent)
 void R_WorldFragments_f (void); // QVR: vr_world_fragments (r_world.c)
 void R_WorldCulled_f (void); // QVR: vr_world_culled (r_world.c)
-void R_ModelFragments_f (void); // QVR: vr_model_fragments (gl_rmain.c)
 extern qboolean gl_multiview_draw; // QVR: the multiview pass draws: GL_UseProgram takes the twins (single-pass stereo)
 struct r_view_s;
 void R_ViewFromRefdef (struct r_view_s *v); // QVR: gl_rmain.c: the view of r_refdef, without its targets (vr/vr_stereo.cpp's)
