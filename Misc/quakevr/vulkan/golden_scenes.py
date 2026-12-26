@@ -57,6 +57,7 @@ add("alias_items", "items: guns, armour, keys, power-ups, ammo and health boxes 
     ("item_shells", 140, 40), ("item_rockets", 140, -40)) + ";vr_ao_finish;wait60;@shot items")
 add("hands_body", "hands, the body, holsters, the wrist gadget; the body from outside", HALL + ";vr_mock_hand main 0.15 1.35 -0.45 0 0 0;vr_mock_hand off -0.2 1.35 -0.4 -40 40 60;wait60;@ui hands;vr_mock_look 60 0;wait20;@ui down;vr_mock_camera 0.8 1.4 -1.2 5 140;wait10;@shot outside")
 add("armed", "armed humanoids: skinning, attachments, clothes; the pose studio's panel", "vr_scenario pose_lineup;wait60;god 1;notarget 1;wait60;@shot lineup")
+add("alias_ring", "translucent models: the ring of shadows on your hands and body, with OIT, sorted and unsorted, without MSAA", HALL + ";vr_mock_look 40 0;" + spawn(("item_artifact_invisibility", 0, 0), ("weapon_rocketlauncher", 60, -15), ("item_armor1", 60, 20)) + ";gl_polyblend 0;wait90;@shot oit;r_oit 0;wait5;@shot sorted;r_alphasort 0;wait5;@shot unsorted;vid_fsaa 0;wait10;@shot single;r_oit 1;wait5;@shot singleoit;r_alphasort 1;gl_polyblend 1;vid_fsaa 4")
 # ---- sprites, beams, particles, fire
 add("particles", "textured particles: smoke, blood, big smoke", RANGE + ";wait60;vr_particle_test 4 80;wait8;@shot smoke;vr_particle_test 1 80;wait8;@shot blood;vr_particle_test 11 80;wait8;@shot bigsmoke")
 add("particles_classic", "Quake's own particles, round and square, and its explosion sprite", RANGE + ";wait60;vr_particles 0;r_particles 1;vr_physics_blast 200 -556 40 1;wait6;@shot round;r_particles 2;wait3;@shot square")

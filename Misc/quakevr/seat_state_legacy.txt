@@ -4602,6 +4602,7 @@ reviewed:Quake/vr/iw/r_alias_posedbox.c|aliasboneboxgen 1
 reviewed:Quake/vr/iw/r_alias_posedbox.c|aliasposedkept 1
 reviewed:Quake/vr/iw/r_alias_posedbox.c|aliasposedstats 1
 reviewed:Quake/vr/iw/r_alias_sortdepth.c|aliassortbins 1
+reviewed:Quake/vr/iw/r_alias_eyestest.c|aliaseyestest 1
 reviewed:Quake/vr/iw/r_alias_forms.c|aliaslite 1
 reviewed:Quake/vr/iw/r_alias_forms.c|aliasoitpass 1
 reviewed:Quake/vr/iw/r_alias_forms.c|aliasshadowclip 1

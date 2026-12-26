@@ -201,11 +201,41 @@ static void GLMesh_ReleaseBuffers (qmodel_t *m)
 	m->meshindexesvbo.id = 0;
 }
 
+// a pooled model's parts, where they are and how long: what vr_dump's bytes of the pool are, to compare with OpenGL's
+static void GLMesh_PoolParts (qmodel_t *m)
+{
+	const aliashdr_t *main = (const aliashdr_t *) Mod_Extradata (m);
+	aliashdr_t *hdr;
+
+#define PART(what, ofs, count, type) Con_SafePrintf ("alias mesh part %d %d %d %s %s\n", m->meshpool - 1, (int) (ofs), (int) ((count) * (int) sizeof (type)), what, m->name)
+	for (hdr = (aliashdr_t *) Mod_Extradata (m); hdr; hdr = Mod_NextSurface (hdr))
+	{
+		const int posed = hdr->numposes * hdr->numverts_vbo;
+		if (main->poseverttype == PV_IQM)
+			PART ("vertices", hdr->vbovertofs, hdr->numverts_vbo, iqmvert_t);
+		else
+		{
+			if (main->poseverttype == PV_QUAKE1)
+			{
+				PART ("vertices", hdr->vbovertofs, posed, meshxyz_t);
+				PART ("offsets", hdr->vbofracofs, posed, unsigned);
+			}
+			else
+				PART ("vertices", hdr->vbovertofs, posed, md3pose_t);
+			PART ("coordinates", hdr->vbostofs, hdr->numverts_vbo, meshst_t);
+		}
+		PART ("indices", hdr->eboofs, hdr->numindexes, unsigned short);
+	}
+	if (main->poseverttype == PV_IQM)
+		PART ("bones", main->vboposeofs, main->numposes * main->numbones, bonepose_t);
+#undef PART
+}
+
 /*
 ================
 GLMesh_PoolInfo_f
 
-r_alias_pool_info: the pools' use
+r_alias_pool_info [parts]: the pools' use; with an argument each model's parts in them too
 ================
 */
 void GLMesh_PoolInfo_f (void)
@@ -233,6 +263,8 @@ void GLMesh_PoolInfo_f (void)
 		{
 			pooled++;
 			bytes += m->meshpoolsize;
+			if (Cmd_Argc () > 1)
+				GLMesh_PoolParts (m);
 		}
 	}
 	Con_Printf ("alias mesh pools: r_alias_pool %g, %d pools, this map's %d models, %d pooled (%.2f MB); %d uploads to own buffers, %d bytes lost, %d blocks resting\n",
@@ -261,4 +293,5 @@ void GLMesh_PoolInit (void)
 	Cvar_RegisterVariable (&r_alias_pool);
 	Cvar_SetCallback (&r_alias_pool, GLMesh_PoolMode_f);
 	Cmd_AddCommand ("r_alias_pool_info", GLMesh_PoolInfo_f);
+	R_AliasEyesTestInit ();
 }

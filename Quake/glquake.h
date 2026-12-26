@@ -580,6 +580,9 @@ void R_DrawBrushModels_SkyLayers (entity_t **ents, int count);
 void R_DrawBrushModels_SkyCubemap (entity_t **ents, int count);
 void R_DrawBrushModels_SkyStencil (entity_t **ents, int count);
 void R_DrawAliasModels (entity_t **ents, int count);
+struct r_view_s;
+void R_AliasEyesTestInit (void); // QVR: vr_alias_eyes (vr/iw/r_alias_eyestest.c)
+void R_AliasEyesTestFrame (const struct r_view_s *of); // QVR: ... after a view was drawn
 // QVR BEGIN
 void R_AliasShadowClip (const float plane[4]); // QVR: the shadow maps' casters cut by a light's exit plane from now on (NULL: none)
 qboolean R_IsViewModelVisible (void);

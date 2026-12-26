@@ -34,6 +34,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "mathlib.h"
 #include "protocol.h"
 #include "console.h"
+#include "cmd.h"
 #include "vid.h"
 #include "render.h"
 #include "client.h"
@@ -571,6 +572,7 @@ int R_AliasShaderMode (void)
 R_FlushAliasInstances
 =================
 */
+static int R_AliasSkinAnim (void) { return (int)(cl.time * 10) & 3; } // QVR: an animated skin's picture now
 #include "vr/iw/r_alias_meshpool.c" // QVR: questopt5-12: the alias mesh pools' draws (R_AliasMesh, R_AliasPoses, R_AliasDrawSurf)
 
 static void R_FlushAliasInstancesNow (qboolean showtris);
@@ -651,7 +653,7 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 		}
 	}
 	// QVR END
-	anim = (int)(cl.time * 10) & 3;
+	anim = R_AliasSkinAnim ();
 
 	// QVR BEGIN: questperf2's bisect of the opaque pass's batches (vr_debug_alias_first/_count/_probe_at, vr_debug_alias_lrz)
 	dbglrz = 0;
@@ -757,6 +759,7 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 	{
 		shaded.blend = oit ? QVK_BLEND_OIT : QVK_BLEND_ALPHA;
 		shaded.z = QVK_Z_TEST;
+		shaded.stencil = oit ? QVK_ST_MARK_OIT : QVK_ST_OFF; // QVR: where the resolve draws
 	}
 	if (aliasxray) // QVR: an outline through walls (R_DrawAliasModels_Xray): added onto the scene's colour (not its alpha),
 	{			   // only where something stands in front of it, writing no depth
@@ -952,6 +955,31 @@ static qboolean R_AliasPosedJoin (const entity_t *e)
 }
 // QVR END
 
+/*
+=================
+R_AliasSkinsJoin -- QVR
+
+Whether e, of the batch's model with another skin, can be drawn with it: each instance names its own textures, so only what a
+surface's skin decides for the whole draw must be the same: whether it is drawn, and whether blended (R_AliasDrawSurfs).
+r_perf_off 1048576: a batch a skin
+=================
+*/
+static qboolean R_AliasSkinsJoin (const entity_t *e)
+{
+	aliashdr_t *mainhdr = (aliashdr_t *) Mod_Extradata (e->model), *hdr;
+	const int anim = R_AliasSkinAnim ();
+
+	if (r_perf_mask & 1048576)
+		return false;
+	for (hdr = mainhdr; hdr; hdr = Mod_NextSurface (hdr))
+	{
+		const gltexture_t *a = R_AliasSkinTexture (ibuf.ent, hdr, anim), *b = R_AliasSkinTexture (e, hdr, anim);
+		if (!a != !b || (a && (a->flags ^ b->flags) & TEXPREF_ALPHAPIXELS))
+			return false;
+	}
+	return true;
+}
+
 static int R_Alias_CanAddToBatch (const entity_t *e, qboolean posed) // QVR: 0 it can, else why not (ALIASBREAK_*; was a qboolean)
 {
 	// empty batch
@@ -966,12 +994,12 @@ static int R_Alias_CanAddToBatch (const entity_t *e, qboolean posed) // QVR: 0 i
 	// QVR BEGIN (drawcalls: model and skin apart; depth-only opaque casters bind no skin textures or player colors)
 	if (ibuf.ent->model != e->model)
 		return ALIASBREAK_MODEL;
-	if (!(aliasdepth && !(e->model->flags & MF_HOLEY)) && ibuf.ent->skinnum != e->skinnum)
+	if (!(aliasdepth && !(e->model->flags & MF_HOLEY)) && ibuf.ent->skinnum != e->skinnum && !R_AliasSkinsJoin (e))
 		return ALIASBREAK_SKIN;
 	// QVR END
 
 	// players have custom colors
-	if (!aliasdepth && !gl_nocolors.value && CL_IsPlayerEnt (ibuf.ent)) // QVR: depth-only casters ignore player colors
+	if (!aliasdepth && !gl_nocolors.value && CL_IsPlayerEnt (ibuf.ent) && (r_perf_mask & 1048576)) // QVR: depth-only casters ignore player colors; an instance names its own textures
 		return ALIASBREAK_COLORS; // QVR (drawcalls)
 
 	// QVR BEGIN: bone matrices are per entity (a posed batch: R_AliasPosedJoin)
@@ -1648,3 +1676,4 @@ void R_DrawAliasModels_ShowSkel (entity_t **ents, int count)
 }
 
 #include "vr/iw/r_alias_hooks.c" // QVR: what r_passes.c calls (R_Alias_Gather, R_Alias_Draw, R_AliasTranslucent_Draw, R_ViewModel_Draw)
+#include "vr/iw/r_alias_eyestest.c" // QVR: vr_alias_eyes: the models of two eyes in one pass against each eye alone
