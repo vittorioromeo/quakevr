@@ -11,6 +11,7 @@
 static const vk_selftest tests[] = {
 	{"objects", vk_selftest_objects},
 	{"copies", vk_selftest_copies},
+	{"queries", vk_selftest_queries},
 };
 
 static int checks, failures;

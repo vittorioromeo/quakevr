@@ -310,6 +310,7 @@ void vk_stream_begin (qvk_cmd *c)
 	c->wrotestages = 0;
 	c->wrote = 0;
 	memset (&c->sent, 0, sizeof (c->sent));
+	vk_query_resume (c, false);
 }
 
 qvk_cmd *qvk_stream_cmd (qvk_stream s)
@@ -342,6 +343,7 @@ static void SubmitAll (const char *what)
 		qvk_cmd *c = &streams[s];
 		if (!c->cb)
 			continue;
+		vk_query_break (c);
 		vk_settle (c);
 		vk_must (vkEndCommandBuffer (c->cb), "vkEndCommandBuffer");
 		cbs[count++] = c->cb;

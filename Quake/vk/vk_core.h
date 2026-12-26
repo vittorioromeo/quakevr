@@ -109,6 +109,14 @@ void		  vk_copies_frame (void); // a frame opens
 void		  vk_copies_trim (void);
 void		  vk_copies_close (void);
 
+// ---- vk_query.c. Where a pass begins and ends (vk_pass.c): vk_pass_time (c, true) before its render pass, vk_pass_time (c, false) behind it
+void		vk_query_leave (qvk_cmd *c, bool jumped);	 // before every step's end, the last one's too; jumped: qvk_passes_abort
+void		vk_query_abort (qvk_cmd *c);				 // qvk_passes_abort, for every stream, once its pass has ended
+void		vk_query_break (qvk_cmd *c);				 // vk_passes_break, before it ends the render pass
+void		vk_query_resume (qvk_cmd *c, bool inpass); // vk_passes_resume (c, true), once the render pass is open again
+void		vk_query_close (void);
+const char *vk_label (const qvk_cmd *c); // the innermost open one, or NULL
+
 // ---- the passes' side of a read in the middle of one (piece B2: vk_pass.c; till then the stub, whose passes record nothing)
 void vk_passes_break (void);  // ends what is open, its targets stored and home
 void vk_passes_resume (void); // opens it again, loaded: in a new command buffer (qvk_stream_cmd)
@@ -120,4 +128,5 @@ typedef struct {
 } vk_selftest;
 void vk_selftest_objects (void); // vk_selftest_objects.c
 void vk_selftest_copies (void);	 // vk_selftest_copies.c
+void vk_selftest_queries (void); // vk_selftest_queries.c
 void vk_check (bool good, const char *fmt, ...) FUNC_PRINTF (2, 3); // one check of the running self-test
