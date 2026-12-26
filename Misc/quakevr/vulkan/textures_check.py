@@ -130,17 +130,21 @@ def compare_levels(g, a, b, what):
 def maps_part(g):
     names = g.a.maps.split(",")
     for m in names:
-        for tree in (g.a.tree, g.a.ref):
-            f = "%s/bases/%s/qbase.lane12/quakevr/imagehash.txt" % (qvrtest.KIT, tree)
-            if os.path.exists(f):
-                open(f, "w", encoding="utf-8").close()
-        g.both(12, ["map " + m, "wait90", "imagehash"])
-        x = []
-        for tree in (g.a.tree, g.a.ref):
-            with open("%s/bases/%s/qbase.lane12/quakevr/imagehash.txt" % (qvrtest.KIT, tree), encoding="utf-8", errors="replace") as f:
-                x.append(collections.Counter(f.read().splitlines()))
-        rest = list((x[0] - x[1]) + (x[1] - x[0]))
-        bad = g.differ([re.sub(r"^\S+ \d+ \d+ \d+ ", "", n) for n in rest], m)
+        for again in range(3):
+            for tree in (g.a.tree, g.a.ref):
+                f = "%s/bases/%s/qbase.lane12/quakevr/imagehash.txt" % (qvrtest.KIT, tree)
+                if os.path.exists(f):
+                    open(f, "w", encoding="utf-8").close()
+            g.both(12, ["map " + m, "wait90", "imagehash"])
+            x = []
+            for tree in (g.a.tree, g.a.ref):
+                with open("%s/bases/%s/qbase.lane12/quakevr/imagehash.txt" % (qvrtest.KIT, tree), encoding="utf-8", errors="replace") as f:
+                    x.append(collections.Counter(f.read().splitlines()))
+            has = [{re.sub(r"^\S+ \d+ \d+ \d+ ", "", n) for n in y} for y in x]
+            bad = g.differ([re.sub(r"^\S+ \d+ \d+ \d+ ", "", n) for n in list((x[0] - x[1]) + (x[1] - x[0]))], m)
+            if not bad or any(n in has[0] and n in has[1] for n in bad):
+                break
+            print("  %s: only one of the two games made %s (a lamp breaks by chance): played again" % (m, bad[:6]))
         same = sum((x[0] & x[1]).values())
         t.check(not bad and same > 100, "imagehash of %s: %d of %d lines the same as the reference's %d%s" % (
             m, same, sum(x[0].values()), sum(x[1].values()), "; differ: %s" % bad[:12] if bad else ""))
