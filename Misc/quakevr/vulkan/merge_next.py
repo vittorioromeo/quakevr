@@ -10,8 +10,8 @@
                                  reference masked to these files against this tree, and once more with a pack of own textures under the layer
                                  (--dry: only says which; --own <files>: files a piece is about to port, beside Quake/ported.txt)
   merge_next.py --selftest       the last commits of `next` that changed shaders, merged again into the port's form of what was before them; and made-up
-                                 ones (a new text, a ported file, a new file ...), each must be sorted as it should. Nothing of the tree is
-                                 touched; one to two minutes
+                                 ones (a new text, a ported file, a new file ...), each must be sorted as it should; then whole merges with
+                                 conflicts, an aborted one too, in a small repository of its own. Nothing of the tree is touched; one to two minutes
 
 What comes in goes one of these ways:
   unported files              merged; what they newly ask of GL is counted, and must be known to the null GL (Quake/gl_null.c)
@@ -20,12 +20,15 @@ What comes in goes one of these ways:
                               laid over ours by shader_merge.py (B5's) once that is there, line by line until then. In C the empty strings stay
   a new shader's text         needs its line in moved.txt first: nothing is merged before
   a new file that names GL    needs a row of section 11
-A merge that a person has to mend stays open (git's own state): mend the marked places, then --continue.
+A merge that a person has to mend stays open (git's own state): mend the marked places, and git add or git rm a file that has a conflict but can't
+have marks (one side deleted it); then --continue. After git merge --abort it can begin again.
 """
 import argparse
 import collections
+import contextlib
 import difflib
 import functools
+import io
 import json
 import os
 import re
@@ -50,7 +53,7 @@ OUT = TREE + "/scratch/merge_next"
 STATE = OUT + "/state.json"
 SHADERS = "Quake/shaders/"
 CO = "Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
-MARK = re.compile(r"^<{7} ", re.M)
+MARK = re.compile(r"^(?:<{7}|\|{7}|>{7}) ", re.M)
 TO_WINDOW = {"gl_rmain.c", "gl_texmgr.c"}  # GL_PostProcess, and the palette's table that it reads: without both a masked scene never shows
 GENERATED = [("Quake/vr/tunables/", "Misc/quakevr/includes/gen_tunable_areas.py")]  # a conflict there: next's side, then the generator
 
@@ -172,7 +175,28 @@ def shader_files(commit):
 # ---- what comes
 
 
-Todo = collections.namedtuple("Todo", "owner where what hard")  # hard: the merge can't be committed (or not begun) before
+# hard: the merge can't be committed (or not begun) before that; the word says how still_open() sees that it's done
+Todo = collections.namedtuple("Todo", "owner where what hard")
+
+
+def conflicts_of(ours, new):
+    """{path: "" when it gets marks, else why it can't have any}: all that git's own merge leaves to a person."""
+    tree, *lines = git("merge-tree", "--write-tree", "--no-messages", "-z", ours, new, ok=(0, 1)).split("\0")
+    stages, out = collections.defaultdict(set), {}
+    for line in lines:
+        if "\t" in line:
+            what, path = line.split("\t", 1)
+            stages[path].add(what[-1])  # 1: before, 2: ours, 3: next's
+    for path, there in stages.items():
+        if there == {"1", "2"}:
+            out[path] = "deleted by next, changed here"
+        elif there == {"1", "3"}:
+            out[path] = "deleted here, changed by next"
+        elif there >= {"2", "3"}:
+            out[path] = "" if MARK.search(git("show", f"{tree}:{path}")) else "changed on both sides, and not a text that git can mark"
+        else:
+            out[path] = "moved or deleted on both sides"
+    return out
 
 
 class Plan:
@@ -192,14 +216,15 @@ class Plan:
         self.owners = ledger.Owners()
         self.ported = set(ledger.ported() if ported is None else ported)
         self.first, self.todo, self.notes = [], [], []  # first: before anything is merged
-        self.put, self.conflicts, self.generate = {}, [], []  # path -> the text that the merge gets; paths left with marks
+        self.put, self.conflicts, self.generate = {}, [], []  # path -> the text that the merge gets; paths left to a person
+        self.unmarked = {}  # those of them that have no marks -> why
         self.counts = collections.Counter()
 
     def owner(self, path):
         rel = path[len("Quake/") :] if path.startswith("Quake/") else path
         return self.owners.of(rel) or "M1"
 
-    def need(self, owner, where, what, hard=False):
+    def need(self, owner, where, what, hard=""):
         self.todo.append(Todo(owner, where, what, hard))
 
     # -- shaders
@@ -213,11 +238,11 @@ class Plan:
         known = {bare(x) for x in self.a.strays(self.status)}
         for x in self.b.strays(self.status):
             if bare(x) not in known:
-                self.first.append(Todo("M1", x.split(" ")[0].rstrip(":"), x.split(": ", 1)[1] + ": give it one", True))
+                self.first.append(Todo("M1", x.split(" ")[0].rstrip(":"), x.split(": ", 1)[1] + ": give it one", "first"))
         (old, _), (new, bad) = self.a.files, self.b.files
         for f, why in bad.items():
             if f in old:
-                self.first.append(Todo("M1", SHADERS + f, f"its line in moved.txt no longer fits next: {why}", True))
+                self.first.append(Todo("M1", SHADERS + f, f"its line in moved.txt no longer fits next: {why}", "first"))
         changed = sorted(f for f in {*old, *new} if old.get(f) != new.get(f) and f != shader_move.NUMBERS and f not in bad)
         self.counts["texts"] = len(changed)
         self.counts["shaderlines"] = sum(
@@ -238,7 +263,7 @@ class Plan:
             try:
                 sides = [{f: t for f, t in shader_port.ported(s, bare=True)[0].items() if f not in shader_port.OURS} for s in (old, new)]
             except shader_port.Bad as e:
-                self.first.append(Todo("M1", SHADERS, f"shader_port.py's rules don't take next's text: {e}", True))
+                self.first.append(Todo("M1", SHADERS, f"shader_port.py's rules don't take next's text: {e}", "first"))
                 return
             out, wrong, _ = shader_merge.merge(mine, *sides)
             hand = [(f, n, x) for f in out for n, x in shader_merge.by_hand(out[f]) if x not in mine.get(f, "")]
@@ -253,7 +278,7 @@ class Plan:
                 self.put[SHADERS + f] = out.get(f, "")
         for f, n in wrong.items():
             self.conflicts.append(SHADERS + f)
-            self.need(self.owner(SHADERS + f), SHADERS + f, f"{n} places of next's change don't fit ours: marked in the file", True)
+            self.need(self.owner(SHADERS + f), SHADERS + f, f"{n} places of next's change don't fit ours: marked in the file", "marks")
         for f, n, x in hand:
             self.need(self.owner(SHADERS + f), f"{SHADERS}{f}:{n}", f"asks in OpenGL's way, to be ported by hand: {x}")
         if os.path.isfile(f"{HERE}/shader_same.py"):
@@ -272,6 +297,7 @@ class Plan:
                 continue
             text, n = three_way(ours, self.a.without_strings(path), self.b.without_strings(path))
             self.put[path] = text
+            self.unmarked.pop(path, None)
             if path in self.conflicts:
                 self.conflicts.remove(path)
             if n:
@@ -309,7 +335,7 @@ class Plan:
             self.notes.append(f"new uses of GL, nothing to do: {path} ({self.owner(path)}'s): {said}")
         if null:
             for name in sorted(n for n in fresh if not re.search(rf"\b{n}\b", null)):
-                self.need("M1", "Quake/gl_null.c", f"the null GL has no {name}, which came with next: give it an empty body", True)
+                self.need("M1", "Quake/gl_null.c", f"the null GL has no {name}, which came with next: give it an empty body", f"null {name}")
         for path in paths:
             if path.endswith((".h", ".hpp")) and status[path] != "D" and path[6:] not in ledger.NOT_COUNTED | ledger.NO_TEXTURES:
                 old, new = ({n for _, n in ledger.plain_names(inv.File(s.read(path) or "", path[6:]).code)} for s in (self.a, self.b))
@@ -332,11 +358,11 @@ class Plan:
         self.put[where] = diff
         said = f"ported, next changed {hunks} places ({lines} lines): {where}: "
         if status == "D":
-            self.need(owner, path, said + "deleted there: out of ported.txt, and what replaces it?", True)
+            self.need(owner, path, said + "deleted there: out of ported.txt, and what replaces it?", "ported")
         elif path in self.conflicts:
-            self.need(owner, path, said + "they don't fit ours", True)
+            self.need(owner, path, said + "they don't fit ours", "staged" if path in self.unmarked else "marks")
         elif more:
-            self.need(owner, path, said + f"they call GL ({', '.join(sorted(more))}): to be ported", True)
+            self.need(owner, path, said + f"they call GL ({', '.join(sorted(more))}): to be ported", "gl " + " ".join(sorted(more)))
         else:
             self.need(owner, path, said + "merged by themselves, no GL in them: read them once")
 
@@ -349,19 +375,22 @@ class Plan:
         self.texts()
         if self.first:
             return self
-        out = git("merge-tree", "--write-tree", "--name-only", "--no-messages", self.ours, self.new, ok=(0, 1)).split("\n")
-        self.conflicts += [p for p in out[1:] if p]
+        found = conflicts_of(self.ours, self.new)
+        self.conflicts += found
+        self.unmarked = {p: why for p, why in found.items() if why}
         self.strings(status)
         for folder, script in GENERATED:
-            mine = [p for p in self.conflicts if p.startswith(folder)]
+            mine = [p for p in self.conflicts if p.startswith(folder) and p not in self.unmarked]
             if mine:
                 self.generate.append((script, mine))
                 self.conflicts = [p for p in self.conflicts if p not in mine]
                 self.notes.append(f"{len(mine)} generated files of {folder} disagree: next's side, then {os.path.basename(script)}")
         self.code(status)
         for p in self.conflicts:
-            if not p.startswith(SHADERS) and p[len("Quake/") :] not in self.ported:
-                self.need(self.owner(p), p, "conflict: marked in the file", True)
+            if p in self.unmarked:
+                self.need(self.owner(p), p, f"conflict without marks: {self.unmarked[p]}: put it right, then git add it (or git rm)", "staged")
+            elif not p.startswith(SHADERS) and p[len("Quake/") :] not in self.ported:
+                self.need(self.owner(p), p, "conflict: marked in the file", "marks")
         self.quiet = len(status) - len({t.where.split(":")[0] for t in self.todo} & set(status))
         return self
 
@@ -418,28 +447,96 @@ def run(name, cmd, log):
     return r.returncode == 0
 
 
+def on_disk(path):
+    """A file of the tree, or None."""
+    if not os.path.isfile(f"{TREE}/{path}"):
+        return None
+    with open(f"{TREE}/{path}", encoding="utf-8", errors="replace") as f:
+        return f.read()
+
+
 def merging():
-    return os.path.isfile(git("rev-parse", "--path-format=absolute", "--git-path", "MERGE_HEAD").strip())
+    """The commit that an open merge brings, or ""."""
+    return git("rev-parse", "-q", "--verify", "MERGE_HEAD", ok=(0, 1)).strip()
 
 
-def save(plan):
+def unmerged():
+    """The files that git waits for a person's git add or git rm of."""
+    return {x.split("\t", 1)[1] for x in git("ls-files", "-u", "-z").split("\0") if x}
+
+
+def is_in(commit):
+    return git("merge-base", commit, "HEAD").strip() == commit
+
+
+def dirty():
+    return [x[3:] for x in git("status", "--porcelain", "--untracked-files=no").splitlines()]
+
+
+def save(state):
     os.makedirs(OUT, exist_ok=True)
     with open(STATE, "w", encoding="utf-8") as f:
-        json.dump(dict(old=plan.old, new=plan.new, conflicts=plan.conflicts, todo=plan.todo, commits=plan.commits, counts=plan.counts, texts=plan.changed_texts), f, indent=1)
+        json.dump(state, f, indent=1)
+
+
+def saved():
+    """What the last start() left for go_on(), or None."""
+    if not os.path.isfile(STATE):
+        return None
+    with open(STATE, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def put_aside(state):
+    os.replace(STATE, f"{OUT}/aborted.json")
+    return f"the merge of next {short(state['new'])} was aborted: nothing of it is in this branch"
+
+
+def still_open(t):
+    """Is what a FIRST item asks for still to do? (A good build doesn't tell: a ported file that next deleted builds as well.)"""
+    kind, _, names = t.hard.partition(" ")
+    text, rel = on_disk(t.where), t.where[len("Quake/") :]
+    if kind == "marks":
+        return bool(MARK.search(text or ""))
+    if kind == "staged":
+        return t.where in unmerged()
+    if kind == "null":
+        return not re.search(rf"\b{names}\b", text or "")
+    if kind == "ported":
+        return rel in ledger.ported()
+    if kind == "gl":
+        return rel in ledger.ported() and bool({*names.split()} & {*gl_uses(text, rel, gl_header())})
+    return True
+
+
+def lost_beside(marked, now):
+    """The lines that stood outside the marks and aren't in the mended file: gone when one side's file is taken whole."""
+    beside, inside = collections.Counter(), False
+    for line in marked.split("\n"):
+        if line.startswith("<<<<<<< "):
+            inside = True
+        elif line.startswith(">>>>>>> "):
+            inside = False
+        elif not inside and line.strip():
+            beside[line.strip()] += 1
+    return list((beside - collections.Counter(x.strip() for x in now.split("\n"))).elements())
 
 
 def start(args):
     branch = git("rev-parse", "--abbrev-ref", "HEAD").strip()
-    dirty = [x[3:] for x in git("status", "--porcelain", "--untracked-files=no").splitlines() if x[3:] != shader_move.TABLE]
     if not args.dry:
+        state = saved()
         if merging():
             raise Stop("a merge is open here: --continue (or git merge --abort)")
-        if os.path.isfile(STATE):
+        if state and is_in(state["new"]):
             raise Stop("the last merge hasn't passed its build yet: --continue")
+        if state:
+            print(put_aside(state))
         if branch in ("next", "master", "agent/vulkan", "HEAD"):
             raise Stop(f"this tree is on {branch}: merge on a piece's branch, vk_land.sh lands it")
-        if dirty:
-            raise Stop(f"uncommitted changes: {', '.join(dirty[:5])}")
+        changed = [p for p in dirty() if p != shader_move.TABLE]
+        if changed:
+            raise Stop(f"uncommitted changes: {', '.join(changed[:5])}")
     ours, new = commit_of("HEAD"), commit_of(args.ref)
     if git("merge-base", ours, new).strip() == new:
         print(f"{args.ref} {short(new)} is in already: nothing to merge")
@@ -456,82 +553,106 @@ def start(args):
     subprocess.run(["git", "-C", TREE, "merge", "--no-ff", "--no-commit", new], capture_output=True, check=False)
     if not merging():
         raise Stop(f"git merge {short(new)} didn't begin: run it by hand to see why")
-    for script, paths in plan.generate:
-        git("checkout", "--theirs", "--", *paths)
-        if not run(os.path.basename(script), [sys.executable, "-B", f"{TREE}/{script}"], "generate.log"):
-            raise Stop("the generator failed; the merge is open")
-        git("add", "--", *paths)
+    save(dict(old=plan.old, new=plan.new, conflicts=plan.conflicts, unmarked=plan.unmarked, generate=plan.generate, todo=plan.todo, commits=plan.commits,
+              counts=plan.counts, texts=plan.changed_texts, committed=False))
     for path, text in plan.put.items():
         if not path.startswith(OUT):
             write(path, text)
             if path not in plan.conflicts:
                 git("add", "--", path)
-    save(plan)
+    for path in plan.conflicts:
+        if path not in plan.unmarked:
+            write(marked_copy(new, path), on_disk(path) or "")
     if plan.conflicts:
         say_todo(plan.todo)
-        print("the merge is open: mend the marked places, then merge_next.py --continue")
+        print("the merge is open: do what is FIRST, then merge_next.py --continue")
         return 1
-    return finish()
+    return finish(saved())
 
 
-def finish():
-    """The merge lies in the tree, open, maybe with marks that a person has mended by now: what is made from it, the commit."""
-    with open(STATE, encoding="utf-8") as f:
-        state = json.load(f)
-    left = []
-    for p in state["conflicts"]:
-        if os.path.isfile(f"{TREE}/{p}"):
-            with open(f"{TREE}/{p}", encoding="utf-8", errors="replace") as f:
-                if MARK.search(f.read()):
-                    left.append(p)
-    if left:
-        say_todo([t for t in (Todo(*t) for t in state["todo"]) if t.where in left])
-        raise Stop("marks are left in " + ", ".join(left))
-    if state["conflicts"]:
-        git("add", "-A", "--", *state["conflicts"])
+def marked_copy(new, path):
+    return f"{OUT}/marked_{short(new)}/{path}"
+
+
+def finish(state):
+    """The merge lies in the tree, open, maybe with conflicts that a person has mended by now: what is made from it, the commit."""
+    marked = [p for p in state["conflicts"] if p not in state["unmarked"]]
+    waiting = unmerged() - {p for _, paths in state["generate"] for p in paths}
+    left = sorted(p for p in {*marked, *waiting} if MARK.search(on_disk(p) or ""))
+    undecided = sorted(waiting - {*marked, *left})
+    if left or undecided:
+        say_todo([t for t in (Todo(*t) for t in state["todo"]) if t.where in left + undecided])
+        raise Stop("; ".join(([f"marks are left in {', '.join(left)}"] if left else []) + ([f"neither git add nor git rm yet: {', '.join(undecided)}"] if undecided else [])))
+    if marked:
+        git("add", "-A", "--", *(p for p in marked if p in waiting or on_disk(p) is not None))
     tool = [sys.executable, "-B"]
-    good = run("the shaders' files and numbers", [*tool, f"{HERE}/shader_move.py"], "shaders.log")
+    good = True
+    for script, paths in state["generate"]:
+        ours = sorted(unmerged() & set(paths))
+        if ours:
+            git("checkout", "--theirs", "--", *ours)
+        good = good and run(os.path.basename(script), [*tool, f"{TREE}/{script}"], "generate.log")
+        if good:
+            git("add", "--", *paths)
+    good = good and run("the shaders' files and numbers", [*tool, f"{HERE}/shader_move.py"], "shaders.log")
     if good and state["texts"] and os.path.isfile(f"{HERE}/shader_port.py"):  # (B5's patches are the differences from the rules' texts)
         good = (run("next's texts as files", [*tool, f"{HERE}/shader_move.py", "--ref", state["new"], "--out", f"{OUT}/texts"], "texts.log")
                 and run("the port's own changes of them", [*tool, f"{HERE}/shader_port.py", "--old", f"{OUT}/texts", "--record"], "record.log"))
     if not good or not run("shader_move.py --check", [*tool, f"{HERE}/shader_move.py", "--check"], "check.log"):
-        print("the merge is open: mend that, then merge_next.py --continue")
+        print("the merge isn't done: mend that, then merge_next.py --continue")
         return 1
     git("add", "-u")
     git("add", "-A", "--", SHADERS, "Misc/quakevr/vulkan")
+    owner = {t[1]: t[0] for t in state["todo"]}
+    for p in marked:
+        copy = marked_copy(state["new"], p)
+        if os.path.isfile(copy):
+            with open(copy, encoding="utf-8") as f:
+                gone = lost_beside(f.read(), on_disk(p) or "")
+            if gone:
+                state["todo"].append(Todo(owner.get(p, "M1"), p, f"{len(gone)} lines that stood outside the marks are gone (one side's file taken whole?), "
+                                          f"see git show --remerge-diff: {' / '.join(x[:90] for x in gone[:3])}", ""))
     c = state["counts"]
     text = (f"Merge next {short(state['new'])}: {state['commits']} commits, {c['files']} files\n\n{c.get('texts', 0)} shader texts, {c.get('portedhunks', 0)} places "
             f"in ported files, {c.get('uses', 0)} new uses of GL in unported ones (merge_next.py)\n\n{CO}\n")
-    git("commit", "-q", "-F", "-", stdin=text.encode())
-    state["built"] = False
-    with open(STATE, "w", encoding="utf-8") as f:
-        json.dump(state, f, indent=1)
+    if merging():
+        git("commit", "-q", "-F", "-", stdin=text.encode())
+    else:  # (a person has committed the merge)
+        mended(state)
+    state["committed"] = True
+    save(state)
     return prove(state)
+
+
+def mended(state):
+    if dirty():
+        git("commit", "-q", "-a", "-F", "-", stdin=f"Mended after merging next {short(state['new'])}\n\n{CO}\n".encode())
 
 
 def prove(state):
     """The build and a short game, of the committed merge: the checks look at what differs from `next`, and must not count what came from there."""
     good = run("build", [BASH, f"{KIT}/build.sh", os.path.basename(TREE)], "build.log")
     good = good and run("a short game", [sys.executable, f"{KIT}/check.py", os.path.basename(TREE), "--no-build", "--only", "^$"], "play.log")
-    todo = [Todo(*t) for t in state["todo"]]
-    if good:  # (then what had to be done first is done: a ported file with GL in it fails the build, so does a name that the null GL lacks)
-        todo = [t for t in todo if not t.hard]
+    todo = [t for t in (Todo(*t) for t in state["todo"]) if not t.hard or still_open(t)]
+    if good:
         os.replace(STATE, f"{OUT}/last.json")
     say_todo(todo)
-    print(f"merged and committed: {git('log', '-1', '--format=%h %s').strip()}")
+    print(f"next {short(state['new'])} is merged and committed; the last commit: {git('log', '-1', '--format=%h %s').strip()}")
     print("now: merge_next.py --reference" if good else "it doesn't pass yet: mend it, then merge_next.py --continue (commits the mends, builds again)")
     return 1 if todo or not good else 0
 
 
 def go_on():
-    if merging():
-        return finish()
-    if not os.path.isfile(STATE):
-        raise Stop("no merge is open here")
-    with open(STATE, encoding="utf-8") as f:
-        state = json.load(f)
-    if git("status", "--porcelain", "--untracked-files=no"):
-        git("commit", "-q", "-a", "-F", "-", stdin=f"Mended after merging next {short(state['new'])}\n\n{CO}\n".encode())
+    state, coming = saved(), merging()
+    if not state:
+        raise Stop(f"the open merge of {short(coming)} isn't merge_next.py's: finish or abort it by hand" if coming else "no merge is open here")
+    if coming and coming != state["new"]:
+        raise Stop(f"the open merge is of {short(coming)}, merge_next.py's was of next {short(state['new'])}: finish or abort it by hand first")
+    if not coming and not is_in(state["new"]):
+        raise Stop(put_aside(state) + ". Begin it again: merge_next.py")
+    if not state["committed"]:
+        return finish(state)
+    mended(state)
     return prove(state)
 
 
@@ -614,7 +735,7 @@ def reference(args):
         layer = ["VK_ADD_LAYER_PATH=" + SDK + "/Bin", "VK_INSTANCE_LAYERS=VK_LAYER_KHRONOS_validation", "VK_LOADER_LAYERS_DISABLE=~implicit~", "VK_LAYER_VALIDATE_SYNC=1",
                  "VK_LAYER_SYNCVAL_SHADER_ACCESSES_HEURISTIC=1"]
         steps += [("a pack of own textures", [sys.executable, f"{HERE}/pack.py", "--platform", "pc", "--textures", "own", "--out", pack, "--stamp", f"{pack}.stamp"], "pack_own.log"),
-                  ("this tree with it, under the layer", [*record, *tree, "--label", f"m_{name}_own", f"--extra-args=-vkdebug -vkpack {pack}/shaders.qvkpack",
+                  ("this tree with it, under the layer", [*record, *tree, "--label", f"m_{name}_own", f"--extra-args=-vkdebug -vkpack {pack}/shaders.qvkpack", "--to-end",
                                                           "--expect", r"vk validation: 0 errors", "--env", *layer], "golden_own.log"),
                   ("compared, own textures", [x or f"m_{name}_own" for x in judge], "compare_own.log")]
     else:
@@ -661,6 +782,95 @@ def made_up(parent, changes, parents=()):
             g("update-index", "--add", "--cacheinfo", f"100644,{blob},{path}")
     who = [x for p in (parent, *parents) for x in ("-p", p)]
     return g("commit-tree", g("write-tree"), *who, "-m", "made up for merge_next.py --selftest")
+
+
+def merges():
+    """[(name, what is wrong or "")]: start and go_on themselves, in a small repository of their own; the scripts and the build are left out."""
+    gl_header()  # (of the real tree)
+    keep = {n: globals()[n] for n in ("TREE", "OUT", "STATE", "run")}
+    keep_ported, out = ledger.PORTED, []
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
+        tree = folder.replace("\\", "/")
+        globals().update(TREE=tree, OUT=f"{tree}/scratch/merge_next", STATE=f"{tree}/scratch/merge_next/state.json", run=lambda name, cmd, log: True)
+        ledger.PORTED = f"{tree}/Quake/ported.txt"
+        lines = [f"int line{i};" for i in range(30)]
+        base = {"Quake/a.c": "\n".join(lines) + "\n", "Quake/b.c": "int b;\n", "Quake/r_sprite.c": "int sprite;\n", "Quake/ported.txt": "r_sprite.c\n", shader_move.TABLE: "",
+                "Misc/quakevr/vulkan/tool.txt": "a tool\n", ".gitignore": "scratch/\n"}
+
+        def commit(files):
+            for path, text in files.items():
+                git("rm", "-q", "--", path) if text is None else write(path, text)
+            git("add", "-A")
+            git("commit", "-q", "-m", "made up")
+            return commit_of("HEAD")
+
+        def call(fn, *args):
+            """(exit code or None when it stopped, what it said)"""
+            said = io.StringIO()
+            with contextlib.redirect_stdout(said):
+                try:
+                    code = fn(*args)
+                except Stop as e:
+                    code = None
+                    print(e)
+            return code, said.getvalue()
+
+        def begin(theirs, ours):
+            git("checkout", "-q", "-f", "-B", "theirs", first)
+            new = commit(theirs)
+            git("checkout", "-q", "-B", "trial", first)
+            commit(ours)
+            return new, call(start, argparse.Namespace(ref=new, dry=False))
+
+        def judge(name, *steps):
+            """steps: (what came back, the code wanted, a part of what it says; !part: not that)"""
+            bad = [f"exit {got[0]} and {got[1].strip()[-300:]!r}, not {code} with {part!r}" for got, code, part in steps
+                   if got[0] != code or (part[1:] in got[1] if part[:1] == "!" else part not in got[1])]
+            out.append((name, bad[0] if bad else ""))
+
+        def edited(**at):
+            return "\n".join(at.get(f"line{i}", x) for i, x in enumerate(lines)) + "\n"
+
+        try:
+            git("init", "-q", "-b", "trial")
+            for key, value in (("user.name", "selftest"), ("user.email", "selftest@localhost"), ("core.autocrlf", "false"), ("commit.gpgsign", "false"), ("rerere.enabled", "false")):
+                git("config", key, value)
+            first = commit(base)
+            theirs, ours = edited(line5="next5"), edited(line5="ours5", line25="ours25")
+
+            new, begun = begin({"Quake/a.c": theirs}, {"Quake/a.c": ours})
+            early = call(go_on)
+            write("Quake/a.c", edited(line5="both5", line25="ours25"))
+            judge("a conflict: open while marks are left, then committed", (begun, 1, "conflict: marked in the file"), (early, None, "marks are left in Quake/a.c"),
+                  (call(go_on), 0, "TO DO by a person: nothing"), ((is_in(new), ""), True, ""))
+            begun = begin({"Quake/a.c": theirs}, {"Quake/a.c": ours})[1]
+            write("Quake/a.c", theirs)
+            judge("... mended with next's whole file: our line elsewhere is missed", (begun, 1, "FIRST"), (call(go_on), 1, "1 lines that stood outside the marks are gone"))
+
+            new, begun = begin({"Quake/b.c": None}, {"Quake/b.c": "int b, ours;\n"})
+            early = call(go_on)
+            git("rm", "-q", "--", "Quake/b.c")
+            judge("a file that next deleted and ours changed: open until it is staged", (begun, 1, "deleted by next, changed here"), (early, None, "neither git add nor git rm yet: Quake/b.c"),
+                  (call(go_on), 0, "TO DO by a person: nothing"), ((is_in(new), ""), True, ""))
+            begun = begin({"Quake/r_sprite.c": None}, {"Quake/r_sprite.c": "int ported;\n"})[1]
+            git("add", "--", "Quake/r_sprite.c")
+            judge("... a ported one, kept: still in the list after the build", (begun, 1, "deleted there"), (call(go_on), 1, "deleted there: out of ported.txt"))
+
+            new, begun = begin({"Quake/a.c": theirs}, {"Quake/a.c": ours})
+            git("merge", "--abort")
+            after = call(go_on)
+            judge("a merge that was aborted isn't called merged, and can begin again", (begun, 1, "FIRST"), (after, None, "was aborted"), ((is_in(new), ""), False, ""),
+                  (call(go_on), None, "no merge is open"), (call(start, argparse.Namespace(ref=new, dry=False)), 1, "conflict: marked in the file"))
+            git("merge", "--abort")
+            judge("... begun again without --continue", (call(start, argparse.Namespace(ref=new, dry=False)), 1, "was aborted"))
+            git("merge", "--abort")
+            other = made_up(first, {"Quake/a.c": edited(line5="other5")})
+            git("merge", "--no-commit", "--no-ff", other, ok=(0, 1))
+            judge("... and another merge begun by hand isn't taken for it", (call(go_on), None, "finish or abort it by hand"))
+        finally:
+            globals().update(keep)
+            ledger.PORTED = keep_ported
+    return out
 
 
 def selftest(args):
@@ -744,6 +954,10 @@ def selftest(args):
     print(f"{'PASS' if fine else 'FAIL'} next since {short(before)} replayed ({plan.commits} commits): {texts} texts and {len(plan.put) - texts} C files taken over, "
           f"{len(off)} not as next has them{': ' + ', '.join(off[:6]) if off else ''}", flush=True)
 
+    for name, why in merges():
+        wrong += bool(why)
+        print(f"{'FAIL' if why else 'PASS'} {name}{': ' + why if why else ''}", flush=True)
+
     def comment(path, old):
         return change(path, old, "// a comment of the self-test\n" + old)
 
@@ -755,7 +969,7 @@ def selftest(args):
          expect(*([("M1", "shader_same.py")] if os.path.isfile(f"{HERE}/shader_same.py") else []), put=[(same, "0.25 * (hi - kw.x)"), (tone, "!0.25 * (hi")]))
     theirs = made_up(strings_out, {same: out[same].replace("kw.x + (hi - kw.x)", "kw.x + 0.5 * (hi - kw.x)")})
     case("... which ours has changed at the same place: marked", change(tone, "kw.x + (hi - kw.x)", "kw.x + 0.25 * (hi - kw.x)"),
-         lambda p: "" if same in p.conflicts and MARK.search(p.put[same]) and any(t.hard and same in t.where for t in p.todo) else "no conflict said", ours=theirs)
+         lambda p: "" if same in p.conflicts and MARK.search(p.put[same]) and any(t.hard == "marks" and same in t.where for t in p.todo) else "no conflict said", ours=theirs)
     case("a new text without a line in moved.txt: first that", {bloom: text(bloom) + '\nstatic const char* const NEW_FS = R"(uniform sampler2D Tex;\nvoid main() { gl_FragColor = vec4(1.0); }\n)";\n'},
          expect(("M1", "NEW_FS"), hard=True))
     case("a comment in a ported file: read it", comment(sprite, "#include"), expect(("D4", "no GL in them")), ported=["r_sprite.c"])
@@ -763,6 +977,9 @@ def selftest(args):
     case("a GL call in an unported file: counted", {sprite: text(sprite) + "\nvoid R_Try (void) { glFlush (); }\n"}, lambda p: "" if p.counts["uses"] == 1 and not p.todo else "not counted")
     case("a GL call that the null GL doesn't know", {sprite: text(sprite) + "\nvoid R_Try (void) { glRasterPos2i (0, 0); }\n"},
          expect(("M1", "glRasterPos2i"), hard=True), ours=made_up(strings_out, {"Quake/gl_null.c": "void glFlush (void) {}\n"}))
+    move = "Quake/sv_move.c"
+    case("a conflict in an unported file", comment(move, "/*\n"), expect(("M1", "conflict: marked"), hard=True), ours=made_up(strings_out, {move: "// ours\n" + text(move)}))
+    case("... which next has deleted", {move: None}, expect(("M1", "deleted by next, changed here"), hard=True), ours=made_up(strings_out, {move: "// ours\n" + text(move)}))
     case("a new file that names GL: a row for it", {"Quake/vr/vr_madeup.cpp": "void madeUp() { glFlush(); }\n"}, expect(("M1", "no row of section 11")))
     case("a new file without GL: nothing to do", {"Quake/vr/vr_madeup.cpp": "void madeUp() {}\n"}, expect())
     case("a ported file is gone", {sprite: None}, expect(("D4", "deleted there"), hard=True), ported=["r_sprite.c"])
