@@ -448,6 +448,17 @@ def differs(a, b):
     return None
 
 
+# What each eye has its own of. A copy in another block would be one eye's: both would be drawn with it.
+EACH_EYES = ("ViewProj", "EyePos", "FrameViewProj", "FrameEyePos")
+
+
+def members_of(t):
+    """The names of a type's members, and of theirs."""
+    while t[0] == "a":
+        t = t[3]
+    return [n for m in t[2] for n in (m[0], *members_of(m[2]))] if t[0] == "s" else []
+
+
 def check_stage(s, bad, settings):
     """The bindings against the prelude's, the textures against their fields. Errors go to bad(place, what). settings: programs.txt's."""
     info, place = s.info, s.text.place
@@ -486,6 +497,9 @@ def check_stage(s, bad, settings):
         other = slots.setdefault((where, n), name)
         if other != name:
             bad(place(name), f"{shown}: {other} has that one")
+    for t in [b["type"] for b in info["bindings"] if b["what"] in ("uniform", "buffer") and not is_prelude(b["name"], b["set"], b["binding"])] + ([info["block"]["type"]] if info["block"] else []):
+        for name in sorted({*members_of(t)} & {*EACH_EYES}):
+            bad(place(name), f"{name}: each eye has its own, in the prelude's QvrEyes: use common/stereo_views.glsl's {name.removeprefix('Frame')}, or name another view's otherwise")
     fields = {f[0]: f for f in info["block"]["type"][2]} if info["block"] else {}
     for name, kinds in info["textures"]:
         if name not in s.text.textures:

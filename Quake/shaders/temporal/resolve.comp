@@ -7,7 +7,7 @@ QVR_BLOCK
 	vec4 Params; // x the current frame's weight, y the clip's gamma, z the reactive pixels' weight, w 1: no history
 	vec2 ViewSize; // the view's drawn size: the textures' bottom left part (all of them but under
 	int Mode; // 0 TAA, 1 vectors, 2 mask, 3 reprojection test
-	int Eye;
+	int Eye; // its place in Stats: a view with a history holds one eye, its images one layer
 	QVR_TEX SceneColor_;
 	QVR_TEX SceneDepth_;
 	QVR_TEX Motion_;    // xy the motion, z the depth it was written at, w the stamp (+ 0.5: a liquid)

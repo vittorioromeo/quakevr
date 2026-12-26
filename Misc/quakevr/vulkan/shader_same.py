@@ -28,12 +28,12 @@ B4 = "bf773e224b"  # the last commit whose Quake/shaders are OpenGL's
 KEEP = "F:/QVR-Work/vktrees/vkb5_out/same"
 
 # ---- what has another name now: a pattern of the new side -> the old side's name. The first that fits.
-# (the files, the side: o old, n new, b both; the place's name; what both are called then)
+# (the files, the side: o old, n new, b both; the place's name, V the eye that is looked at; what both are called then). The other eye's keeps its name, so it differs.
 RENAMED = [
     ("", "n", r"(\w+)_", r"\1"),
-    ("", "b", r"QvrViewProj\[\d\]|FrameViewProj\[\d\]|FrameViewProj", "ViewProj"), ("", "b", r"QvrEyePos\[\d\]|FrameEyePos\[\d\]|FrameEyePos", "EyePos"),
+    ("", "b", r"QvrViewProj\[V\]|FrameViewProj\[V\]|FrameViewProj", "ViewProj"), ("", "b", r"QvrEyePos\[V\]|FrameEyePos\[V\]|FrameEyePos", "EyePos"),
     ("", "n", r"QvrTarget", "Target"),
-    ("gfx/", "n", r"Mvps\[\d\]", "MVP"), ("gfx/", "n", r"Eyes\[\d\]", "Eye"), ("gfx/", "n", r"Mvps", "MVP"), ("gfx/", "n", r"Eyes", "Eye"), ("gfx/", "o", r"PortalEye", "Eye"),
+    ("gfx/", "n", r"Mvps\[V\]", "MVP"), ("gfx/", "n", r"Eyes\[V\]", "Eye"), ("gfx/", "n", r"Mvps", "MVP"), ("gfx/", "n", r"Eyes", "Eye"), ("gfx/", "o", r"PortalEye", "Eye"),
     ("post/haze", "o", r"Eye\.3", "Time"), ("post/haze", "o", r"Eye", "EyePos"),
     ("sky/boxside", "o", r"MVP", "ViewProj"), ("sky/boxside", "o", r"BoxEye", "EyePos"), ("post/oit_resolve", "n", r"(\w+)Samples", r"\1"),
     ("lighting/envmap", "n", r"FaceViewProj", "ViewProj"),
@@ -211,11 +211,12 @@ def s(text):
 
 class Canon:
     """What a module's one function does, without names of its own."""
-    def __init__(self, module, rename, explain=False, view=0, without=(), right=True):
+    def __init__(self, module, rename, explain=False, view=0, without=(), right=True, halves=False):
+        self.halves = halves and view == 1  # the second eye's portals and clusters lie behind the first's here
         self.right = right  # the other side has the second eye's clusters as an image of their own
-        self.without = without  # outputs that the other side does not have
+        self.without = without  # outputs that the other side does not have, by their names on both sides
         self.m, self.rename, self.explain, self.said, self.view = module, rename, explain, {}, view
-        self.known, self.index_of, self.sums = {}, {}, {}
+        self.known, self.index_of, self.sums, self.behind, self.ways = {}, {}, {}, {}, {}
         self.small = set()
         self.mask, self.twenty = self.constant("whole", 0xFFFFF), self.constant("whole", 20)
         self.events = self.work()
@@ -259,17 +260,14 @@ class Canon:
         # the order in which main reaches them
         order, seen, post = [], set(), []
 
-        def after(b):
-            op, a = blocks[b][-1]
-            return [a[0]] if op == 249 else [a[1], a[2]] if op == 250 else [a[1], *a[3::2]] if op == 251 else []
-        todo = [(first, iter(after(first)))]
+        todo = [(first, iter(after(blocks[first][-1])))]
         seen.add(first)
         while todo:
             b, it = todo[-1]
             for x in it:
                 if x not in seen:
                     seen.add(x)
-                    todo.append((x, iter(after(x))))
+                    todo.append((x, iter(after(blocks[x][-1]))))
                     break
             else:
                 post.append(b)
@@ -277,7 +275,7 @@ class Canon:
         order = post[::-1]
         number = {b: i for i, b in enumerate(order)}
         if self.without:
-            order = self.stripped(blocks, order, after)
+            order = self.stripped(blocks, order)
             number = {b: i for i, b in enumerate(order)}
         types = {}
         for b in order:
@@ -305,18 +303,23 @@ class Canon:
             if new == hashes:
                 break
             hashes = new
-        self.rounds = r + 1
+        self.soft = collections.Counter()  # a texel's number -> how often it is read in medium precision
+        for b in order:
+            for op, a in blocks[b]:
+                if op in SAMPLES and 0 in m.decor.get(a[1], ()):
+                    self.soft.update(self.got[a[1]])
         return events
 
-    def stripped(self, blocks, order, after):
+    def stripped(self, blocks, order):
         """Without the branches in which nothing but outputs that the other side lacks was written."""
         m, pointers = self.m, {}
         for b in order:
             for op, a in blocks[b]:
                 if op in (65, 66):
                     pointers[a[1]] = pointers.get(a[2], a[2])
+        gone = {v for v in m.globals if (names := outputs(m, self.rename, v)) and names <= self.without}
         for b in order:
-            blocks[b] = [(op, a) for op, a in blocks[b] if op != 62 or m.names.get(pointers.get(a[0], a[0])) not in self.without]
+            blocks[b] = [(op, a) for op, a in blocks[b] if op != 62 or pointers.get(a[0], a[0]) not in gone]
         effects = {59, 62, 63, 99, 224, 225, *range(227, 243), 245}
         for b in reversed(order):
             op, a = blocks[b][-1]
@@ -331,16 +334,16 @@ class Canon:
                 b = todo.pop()
                 if b not in seen:
                     seen.add(b)
-                    todo += after(b)
+                    todo += after(blocks[b][-1])
             return [b for b in order if b in seen]
         left = reached()
         for b in left:
             while b and blocks[b][-1][0] == 249:  # the only way into the next: one block
                 x = blocks[b][-1][1][0]
-                if x == b or sum(x in after(y) for y in left if y != x) > 1 or any(o == 245 for o, _ in blocks[x]):
+                if x == b or sum(x in after(blocks[y][-1]) for y in left if y != x) > 1 or any(o == 245 for o, _ in blocks[x]):
                     break
                 blocks[b][-1:], blocks[x] = blocks[x], [(253, ())]
-                for y in after(b):  # (its followers' phis come from here now)
+                for y in after(blocks[b][-1]):  # (its followers' phis come from here now)
                     blocks[y] = [(o, tuple(b if i > 2 and i % 2 and v == x else v for i, v in enumerate(q)) if o == 245 else q) for o, q in blocks[y]]
         return reached()
 
@@ -417,7 +420,7 @@ class Canon:
     def round(self, blocks, order, number, phis, written, types):
         m = self.m
         self.got, self.places = dict(phis), {}
-        locals_, events, epoch, sampled = {}, [], collections.Counter(), {}
+        locals_, events, epoch, sampled, stored = {}, [], collections.Counter(), {}, {}
 
         def image(k):
             """The name of the texture behind an image or a sampled image."""
@@ -466,6 +469,9 @@ class Canon:
                         name = f"local{locals_[var]}{name}"
                     if var in locals_ or var in written or m.globals[var][1] in (3, 6, 4):
                         ks = tuple(self.note(h(self.leaf(name + x), epoch[var] + epoch[0]), "now", self.leaf(name + x)) for x in m.leaves(t))
+                        if var in m.globals and m.globals[var][1] == 3:  # an output read back is what was stored in it
+                            last = [stored.get(name + x) for x in m.leaves(t)]
+                            ks = tuple(l[1] if l and self.surely(l[0], b, blocks, order) else k for l, k in zip(last, ks))
                     else:
                         ks = tuple(self.leaf(name + x) for x in m.leaves(t))
                     self.got[a[1]] = ks
@@ -485,7 +491,8 @@ class Canon:
                     v = self.value(a[1])
                     epoch[var] += 1
                     for x, k in zip(m.leaves(t), v):
-                        if self.leaf(name + x) == SECOND_WORD or name.split(".")[0].split("[")[0] in self.without:
+                        stored[name + x] = b, k
+                        if self.rename(name + x) in ("SECOND WORD", *self.without):
                             continue
                         events.append((n, s("store"), self.leaf(name + x), k))
                     continue
@@ -509,8 +516,8 @@ class Canon:
                     name = self.layer((), name, t)[1]
                     more = tuple(x for i in a[3:] for x in self.value(i))
                     self.got[a[1]] = tuple(self.note(h(s("query"), op, name, i, *more), f"query{op}.{i}", name, *more) for i in range(len(m.leaves(a[0]))))
-                    if self.view and op == 103 and name == HALVES:  # the second eye's pictures lie behind the first's: the place in its own half
-                        self.got[a[1]] = self.got[a[1]][:2] + (self.constant("whole", 0),)
+                    if self.halves and op == 103 and name == HALVES:
+                        self.got[a[1]] = self.got[a[1]][:2] + (LAYERS,)
                     continue
                 if op == IMAGE_WRITE:
                     name, t = sampled[a[0]]
@@ -541,6 +548,20 @@ class Canon:
         self.sampled = sampled
         return events
 
+    def surely(self, a, b, blocks, order):
+        """Whether block a, the last one before b that stored something, is on every way to b and in no loop (what stood before it doesn't come again)."""
+        def reached(todo, without):
+            seen = set()
+            while todo:
+                x = todo.pop()
+                if x not in seen and x != without:
+                    seen.add(x)
+                    todo += after(blocks[x][-1])
+            return seen
+        if (a, b) not in self.ways:
+            self.ways[a, b] = b not in reached([order[0]], a) and a not in reached(after(blocks[a][-1]), None)
+        return self.ways[a, b]
+
     def layer(self, coords, name, t):
         """A place in an image of the eyes: without the layer when that is the view's."""
         here = {self.constant("whole", self.view), self.constant("float", 0x3F800000 if self.view else 0), s("leaf THE LAYER")}
@@ -549,9 +570,11 @@ class Canon:
         arrayed = self.m.types[t][1][3]
         if arrayed and coords and coords[-1] in here:
             coords = coords[:-1]
-        slices = self.sums.get(coords[-1], ()) if self.view and name == CLUSTERS and coords else ()
-        if self.constant("whole", 32) in slices:  # the second eye's clusters lie behind the first's (LIGHT_TILES_Z), and were an image of their own
-            coords, name = (*coords[:-1], next(x for x in slices if x != self.constant("whole", 32))), RIGHT if self.right else CLUSTERS
+        if self.halves and coords and name == HALVES:
+            coords, name = ((*coords[:-1], self.behind[coords[-1]]), name) if coords[-1] in self.behind else (coords, s("the first eye's portals"))
+        if self.halves and coords and name == CLUSTERS:  # (LIGHT_TILES_Z slices further; they were an image of their own)
+            slices, deep = self.sums.get(coords[-1], ()), self.constant("whole", 32)
+            coords, name = ((*coords[:-1], next(x for x in slices if x != deep)), RIGHT if self.right else CLUSTERS) if deep in slices else (coords, s("the first eye's clusters"))
         return coords, name
 
     def texture(self, p, name, blocks):
@@ -644,11 +667,12 @@ class Canon:
                 if op in COMMUTATIVE:
                     parts.sort()
                 nothing = self.constant("whole" if op in (128, 135) else "float", 0)
-                if op == 135 and nothing == parts[0]:
-                    out.append(nothing)
-                    continue
                 if op == 128:
                     self.sums[h(op, *parts)] = parts
+                    if (half := h(135, LAYERS, self.constant("whole", 2))) in parts:
+                        self.behind[h(op, *parts)] = next((x for x in parts if x != half), half)
+                if op in (111, 112) and parts[0] in self.behind:
+                    self.behind[h(op, *parts)] = h(op, self.behind[parts[0]])
                 if op in (128, 129) and nothing in parts:
                     out.append(next((x for x in parts if x != nothing), nothing))
                     continue
@@ -696,19 +720,32 @@ class Canon:
 
 SMALL = r"in_(?:styles|indices)\.\d|call_data\[#-?\d+\]\.layer"  # these were signed, and are never below 0
 HALVES, CLUSTERS, RIGHT = s("leaf PortalScene"), s("leaf LightClusters"), s("leaf LightClustersRight")
-SECOND_WORD = s("leaf SECOND WORD")
+LAYERS = s("how many layers the portals of both eyes have")
 CONSTANTS = {"NOTHING": lambda c: c.constant("whole", 0), "ZERO": lambda c: c.constant("float", 0), "ONE": lambda c: c.constant("float", 0x3F800000)}
 
 
-def undone(side, f, *tags):
-    """What a place of this side and file is called on both."""
-    rules = [(re.compile(rf"(?<!\w)(?:{a})(?!\w)"), b) for files, which, a, b in RENAMED if (f.startswith(files) or files in tags) and which in (side, "b")]
+def undone(side, f, *tags, view=None):
+    """What a place of this side and file is called on both. view: the eye that is looked at (None: either)."""
+    eye = r"\d" if view is None else str(view)
+    rules = [(re.compile(rf"(?<!\w)(?:{a})(?!\w)".replace("[V\\]", f"[{eye}\\]")), b) for files, which, a, b in RENAMED if (f.startswith(files) or files in tags) and which in (side, "b")]
 
     def go(name):
         for a, b in rules:
             name = a.sub(b, name)
         return b if (b := next((x for x in ("SECOND WORD", "THE LAYER", *CONSTANTS) if x in name), "")) else name
     return go
+
+
+def after(end):
+    """The blocks that a block's last instruction goes to."""
+    op, a = end
+    return [a[0]] if op == 249 else [a[1], a[2]] if op == 250 else [a[1], *a[3::2]] if op == 251 else []
+
+
+def outputs(m, rename, v):
+    """A stage output's numbers, by their names on both sides."""
+    t, storage = m.globals[v]
+    return {rename(m.names.get(v, "") + x) for x in m.leaves(m.types[t][1][1])} - {"SECOND WORD"} if storage == 3 and m.types[m.types[t][1][1]][0] != 30 and 11 not in m.decor[v] else set()
 
 
 class Old:
@@ -755,9 +792,14 @@ class Old:
 def cached(out, key, make):
     """A file's bytes by what it is made from."""
     path = f"{out}/cache/{hashlib.sha1(key.encode()).hexdigest()[:20]}"
-    if os.path.isfile(path):
-        with open(path, "rb") as f:
-            return f.read()
+    for _ in range(20):
+        try:
+            with open(path, "rb") as f:
+                return f.read()
+        except FileNotFoundError:
+            break
+        except PermissionError:  # another process puts it there at this moment (Windows)
+            time.sleep(0.05)
     data = make()
     os.makedirs(f"{out}/cache", exist_ok=True)
     temp = f"{path}.{os.getpid()}.{hash(key) & 0xFFFF}"
@@ -1002,14 +1044,16 @@ def compare(pair, explain=False):
         if fixed[0] and not fixed[1]:
             said[e] = f"{f}: gl_Position is no more invariant"
             continue
-        names = [undone(side, f, pair.program, *(["WORLD_ARRAYS"] if pair.defines.get("WORLD_ARRAYS", "0") != "0" else [])) for side in "on"]
+        tags = [pair.program, *(["WORLD_ARRAYS"] if pair.defines.get("WORLD_ARRAYS", "0") != "0" else [])]
+        names = [undone(side, f, *tags) for side in "on"]
         faces[e] = [interface(m, n) for m, n in zip(modules, names)]
-        outs = [{m.names.get(v) for v, (_, storage) in m.globals.items() if storage == 3} if e == "vert" else set() for m in modules]
+        outs = [set().union(*(outputs(m, n, v) for v in m.globals)) if e == "vert" else set() for m, n in zip(modules, names)]
+        without = [(outs[i] - outs[1 - i]) for i in (0, 1)]
 
         def go():
             for view in (0, 1) if e != "comp" else (0,):
-                sides = [Canon(Module(optimised(out, sdk, with_view(x, view))), names[i], explain, view, outs[i] - outs[1 - i], "QVR_MULTIVIEW" in dict(d)) for i, x in enumerate((olds[e], code))]
-                x = difference(*sides, explain)
+                sides = [Canon(Module(optimised(out, sdk, with_view(x, view))), undone("on"[i], f, *tags, view=view), explain, view, without[i], "QVR_MULTIVIEW" in dict(d), i == 1) for i, x in enumerate((olds[e], code))]
+                x = difference(*sides, explain) or (hardened(*sides) if pair.quest else None)
                 if x:
                     return (f"view {view}: " if view else "") + x
             return ""
@@ -1124,6 +1168,12 @@ def difference(a, b, explain):
     return text
 
 
+def hardened(a, b):
+    """The Quest's: what the old text read from a texture in medium precision more often than the new one."""
+    lost = [k for k, n in a.soft.items() if n > b.soft[k]]
+    return f"{len(lost)} of {len(a.soft)} numbers from textures have lost their medium precision" + "".join(f"\n    {a.show(k, 3)[:300]}" for k in lost[:12] if a.explain) if lost else None
+
+
 def apart(a, b, x, y):
     """The smallest parts of two expressions that differ."""
     while True:
@@ -1216,7 +1266,7 @@ def made_pairs(old, new, there):
                                 d[k] = v
                         d.update({k: "1" for k in SETTINGS.get(bit, ()) if k in old.words(f)})
                         if quest:
-                            d.update(QVR_QUEST="1", QVR_ES_CHOICE="1")
+                            d.update(QVR_QUEST="1", QVR_ES_CHOICE="1", QVR_MP="mediump")
                         files[{"vs": "vert", "fs": "frag", "cs": "comp"}[stage]] = (f, tuple(sorted(d.items())))
                     out.append(Pair(files, quest, p.name, chosen, defines, [bit] if bit else [], "made"))
     return out
@@ -1228,7 +1278,7 @@ def all_pairs(dumps, out, old, new):
     return pairs + made_pairs(old, new, there), lost
 
 
-# ---- planted faults: (what, the file, its text, what stands there then)
+# ---- planted faults: (what, the file, its text, what stands there then[, a pattern of the programs that it shows in])
 FAULTS = [
     ("two fields of a block swapped", "common/framedata.glsl", ("Water;", "Water2;"), ("Water2;", "Water;")),
     ("a buffer at another's number", "alias/alias.vert", ("QVR_BUFFER(2) readonly buffer PoseBuffer",), ("QVR_BUFFER(3) readonly buffer PoseBuffer",)),
@@ -1238,12 +1288,19 @@ FAULTS = [
     ("a sign", "post/haze.frag", ("(z0 - eye.z) / dir.z",), ("(z0 + eye.z) / dir.z",)),
     ("the first eye's distances for both", "post/haze.frag", ("ivec2(0), last), QVR_VIEW), 0)",), ("ivec2(0), last), 0), 0)",)),
     ("a setting the wrong way round", "world/world.frag", ("(QVR_SETTINGS & QVR_NO_PARALLAX) == 0u && in_pdepth",), ("(QVR_SETTINGS & QVR_NO_PARALLAX) != 0u && in_pdepth",)),
+    ("the first eye's matrix for both, on the swells", "world/world.vert", ("gl_Position = ViewProj * vec4(LiquidDisplace(",), ("gl_Position = QvrViewProj[0] * vec4(LiquidDisplace(",), r"^world .*MODE=2"),
+    ("the first eye's matrix for both, in a pass's own block", "gfx/shade_block.glsl", ("#define MVP Mvps[QVR_VIEW]",), ("#define MVP Mvps[0]",)),
+    ("the first eye's place for both", "common/stereo_views.glsl", ("#define EyePos QvrEyePos[QVR_VIEW].xyz",), ("#define EyePos QvrEyePos[0].xyz",), r"^world .*MODE=2"),
+    ("the first eye's portals for both", "world/liquid.glsl", ("float(i + QVR_VIEW * (textureSize(PortalScene, 0).z / 2))",), ("float(i)",), r"^world .*MODE=2"),
+    ("the first eye's clusters for both", "lighting/cluster_image.glsl", ("ivec3(0, 0, QVR_VIEW * LIGHT_TILES_Z)",), ("ivec3(0)",)),
+    ("two textures swapped on their way to the fragments", "world/world.vert", ("out_textures.zw = uvec2(call.normalmap, call.specularmap);",), ("out_textures.zw = uvec2(call.specularmap, call.normalmap);",)),
+    ("a texture read back in full precision on the Quest", "alias/alias.frag", ("QVR_MP vec4 result; //",), ("vec4 result; //",), r"MODE=0 .*Quest"),
 ]
 
 
 def planted(folder, new_folder, number):
     """A copy of the new texts with this fault."""
-    _, file, before, after = FAULTS[number]
+    _, file, before, after = FAULTS[number][:4]
     texts = shader_port.read_folder(folder)
     lines = texts[file].split("\n")
     for a, b in zip(before, after):
@@ -1255,9 +1312,9 @@ def planted(folder, new_folder, number):
     shader_port.put_folder(new_folder, texts)
 
 
-def users(pairs, new, file, count):
+def users(pairs, new, file, count, fits):
     """Some programs, far apart in the list, one of whose texts is or includes this file."""
-    have = [p for p in pairs if any(f == file or file in new.text(new.list_file(p.program, e)).files for e, (f, _) in p.files.items())]
+    have = [p for p in pairs if re.search(fits, p.name()) and any(f == file or file in new.text(new.list_file(p.program, e)).files for e, (f, _) in p.files.items())]
     return have[::max(1, len(have) // count)][:count + 1]
 
 
@@ -1283,10 +1340,10 @@ def prove(pairs, out, folder, jobs, whole=False, show=False):
 def try_faults(pairs, a, new):
     import shader_run
     missed = 0
-    for i, (what, file, *_) in enumerate(FAULTS):
+    for i, (what, file, _, _, *fits) in enumerate(FAULTS):
         folder = f"{a.out}/fault{i}"
         planted(a.shaders, folder, i)
-        some = users(pairs, new, file, 6)
+        some = users(pairs, new, file, 6, *(fits or [""]))
         if "SUN_DUST" in FAULTS[i][2][0]:
             some = [p for p in pairs if p.defines.get("SUN_DUST_CACHE", "0") == "1"] + [p for p in pairs if file in str(p.files)][:1]
         good = prove(some, a.out, a.shaders, 4)[1]
@@ -1345,6 +1402,9 @@ def main():
     if a.faults:
         return try_faults(pairs, a, new)
     pairs = [p for p in pairs if re.search(a.only, p.name() + " " + " ".join(f for f, _ in p.files.values()))]
+    if not pairs:
+        print(f"shader_same: no program's name or files fit --only {a.only}: nothing was compared")
+        return 2
     print(f"shader_same: {len(pairs)} programs of both sides, {sum(p.where != 'made' for p in pairs)} of them from the game's runs" + ("" if a.dumps else " (no dumps)"), flush=True)
     said, wrong, faces, good, bad = prove(pairs, a.out, a.shaders, a.jobs, not a.only and bool(a.dumps), a.show)
     print("\n".join(said + lost + [f"(a) {faces.count} names of the old side in {sum(good.values()) + sum(bad.values())} stages: {len(faces.wrong)} wrong",
