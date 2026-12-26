@@ -5,11 +5,12 @@
 // The names: `r_world.c`, `vr/vr_water.cpp` or `Quake/vr/iw/r_world_arrays.c`, matched from the end of the file's path
 // at a '/', whatever the case. An included .c is a file of its own. The file asked is the one the call stands in: what
 // a caller draws through gfx:: is vr_gfx_gl.cpp's.
-//   vr_ref_files                  says what is set
+//   vr_ref_files                  says what is set; for each name how many draws its files asked for since then (0: none,
+//                                 or no file has the name); and which files drew, all of them
 //   vr_ref_files all              no mask: every file draws
 //   vr_ref_files none             no file draws
 //   vr_ref_files <name> ...       these alone draw
-//   vr_ref_files -<name> ...      all but these draw
+//   vr_ref_files -<name> ...      all but these draw (-nothing: every file, and counted)
 //   vr_ref_files @<list>          the names from a file: words, '#' to the line's end is a comment (ported.txt)
 // QVR_REF_FILES in the environment holds the same words (separated by spaces or ';').
 
@@ -35,14 +36,23 @@ namespace qvr::ref
 namespace
 {
 
+struct File
+{
+    za::String path;
+    int        name{-1}; // its place in Mask::names, -1: none of them
+    bool       may{true};
+    int        asked{0}; // draws and dispatches since the mask was set
+};
+
 struct Mask
 {
     bool                                           started{false};
     bool                                           set{false};
     bool                                           except{false}; // the names are the files that may not draw
     za::Vector<za::String>                         names;         // lower case, '/' between the parts
-    ankerl::unordered_dense::map<const void*, int> known;         // a macro's __FILE__ -> may draw
-    int                                            skipped{0};    // draws not made since the last report
+    za::Vector<File>                               files;         // that asked to draw
+    ankerl::unordered_dense::map<const void*, int> known;         // a macro's __FILE__ -> its place in files
+    int                                            skipped{0};    // draws not made since the mask was set
 };
 mem::Device<Mask> mask;
 
@@ -133,6 +143,7 @@ void setMask(za::StringView words)
     mask.set    = false;
     mask.except = false;
     mask.names.clear();
+    mask.files.clear();
     mask.known.clear();
     mask.skipped = 0;
     forWords(words,
@@ -170,11 +181,22 @@ void say()
                mask.names.size() == 1 ? "" : "s",
                mask.names.size() == 1 && !mask.except ? "s" : "",
                mask.skipped);
-    for (const za::String& name : mask.names)
+    for (za::SizeT i = 0; i < mask.names.size(); i++)
     {
-        Con_Printf("  %s\n", name.cStr());
+        int asked = 0;
+        for (const File& f : mask.files)
+        {
+            asked += f.name == static_cast<int>(i) ? f.asked : 0;
+        }
+        Con_Printf("  %s: %d draws\n", mask.names[i].cStr(), asked); // (golden.py reads these)
     }
-    mask.skipped = 0;
+    for (const File& f : mask.files)
+    {
+        if (f.may)
+        {
+            Con_Printf("  drew %d %s\n", f.asked, f.path.cStr());
+        }
+    }
 }
 
 void start()
@@ -234,21 +256,21 @@ extern "C" int VR_RefMayDraw(const char* file, int line, unsigned mode)
     if (mask.set)
     {
         const auto found = mask.known.find(file);
-        if (found != mask.known.end())
+        const int  at    = found != mask.known.end() ? found->second : static_cast<int>(mask.files.size());
+        if (found == mask.known.end())
         {
-            may = found->second;
-        }
-        else
-        {
-            const za::String path = normal(file);
-            bool             hit  = false;
-            for (const za::String& name : mask.names)
+            File f{.path = normal(file)};
+            for (za::SizeT i = 0; i < mask.names.size() && f.name < 0; i++)
             {
-                hit = hit || named(path, name);
+                f.name = named(f.path, mask.names[i]) ? static_cast<int>(i) : -1;
             }
-            may              = hit != mask.except ? 1 : 0;
-            mask.known[file] = may;
+            f.may = (f.name >= 0) != mask.except;
+            mask.files.pushBack(ZA_MOVE(f));
+            mask.known[file] = at;
         }
+        File& asking = mask.files[static_cast<za::SizeT>(at)];
+        asking.asked++;
+        may = asking.may ? 1 : 0;
         mask.skipped += 1 - may;
     }
     if (may && recordingPipelines())

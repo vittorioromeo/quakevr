@@ -526,7 +526,8 @@ void writeList(const char* path)
             if (kind == Kind::Buffer)
             {
                 fprintf(f, "buffer\t%s\t\t%lld\t1\t1\t\t", label, static_cast<long long>(o.bytes));
-                fprintf(f, readBuffer(o, bytes) ? "%016llx\n" : "-\n", static_cast<unsigned long long>(hashOf(bytes)));
+                const bool ok = readBuffer(o, bytes); // (before its hash: a call's arguments have no order)
+                fprintf(f, ok ? "%016llx\n" : "-\n", static_cast<unsigned long long>(ok ? hashOf(bytes) : 0));
                 return;
             }
             fprintf(f,
@@ -619,7 +620,8 @@ void dump_f()
 }
 
 // vr_dump_test [<folder>]: textures and a buffer planted with known bytes, dumped by the command into files (the folder
-// must be there), and the files' bytes compared with what was planted. The planted ones stay, for the port's own check.
+// must be there), and the files' bytes and the list's hashes compared with what was planted. The planted ones stay, for
+// the port's own check.
 void dumpTest_f()
 {
     static constexpr const char* testName = "vr_dump_test";
@@ -764,6 +766,28 @@ void dumpTest_f()
     check("image", "vr_dump_planted_depth", 0, depths);
     check("image", "vr_dump_planted_depth:stencil", 0, stencils);
     check("buffer", "vr_dump_planted_buffer", 0, stored);
+
+    // The list's hashes: those of the planted bytes (a level's after a comma).
+    const za::String listPath = files::join(dir, "vr_dump_list.txt");
+    Cmd_ExecuteString(va("vr_dump list \"%s\"", listPath.cStr()), src_command);
+    za::String list;
+    const bool listed = files::readText(listPath.cStr(), list);
+    const auto hashed = [&](const char* label, const za::Vector<unsigned char>& a, const za::Vector<unsigned char>* b)
+    {
+        za::String want{va("%016llx", static_cast<unsigned long long>(hashOf(a)))};
+        if (b)
+        {
+            want += va(",%016llx", static_cast<unsigned long long>(hashOf(*b)));
+        }
+        const char* const line = listed ? strstr(list.cStr(), va("\t%s\t", label)) : nullptr;
+        const char* const end  = line ? strchr(line, '\n') : nullptr;
+        const char* const at   = line ? strstr(line, va("\t%s", want.cStr())) : nullptr;
+        tally.check(at && end && at < end, testName, va("the list's hash of \"%s\" is not %s", label, want.cStr()));
+    };
+    hashed("vr_dump planted array", level0, &level1);
+    hashed("vr_dump planted R8", bytes8, nullptr);
+    hashed("vr_dump planted depth", depths, nullptr);
+    hashed("vr_dump planted buffer", stored, nullptr);
     tally.verdict(testName);
 }
 

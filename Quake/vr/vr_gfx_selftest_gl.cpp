@@ -47,6 +47,13 @@ void whenDrawing(void (*draw)())
     draw();
 }
 
+Texture distancesTexture(int width, int height, const float* red, const char* label)
+{
+    const GLuint tex = makeTexture(GL_R32F, width, height, label);
+    glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, width, height, GL_RED, GL_FLOAT, red);
+    return tex;
+}
+
 bool beginPage(int width, int height, const glm::vec4& clear)
 {
     if (!gl_clipcontrol_able)
