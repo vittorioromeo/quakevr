@@ -145,9 +145,10 @@ void compareWorld(const Face& f, const Map& map, const unsigned* light, const un
 [[nodiscard]] unsigned drawnStyle(const Map& m, const unsigned* drawn, int i, int k, int st);
 
 // The bakes (the main thread; the listen server's world and the client's light).
-// Brush `id` baked (again): its faces and maps as they are now, `serial` handed back with the result (a stale one is
+// The bake takes ownership of the layout's faces. The brush still needs the maps for rendering.
+// Brush `id` baked (again): `serial` handed back with the result (a stale one is
 // the caller's to drop). Queued after the others (one already queued for it: replaced).
-void queue(int id, za::U32 serial, const za::Vector<Face>& faces, const za::Vector<Map>& maps);
+void queue(int id, za::U32 serial, za::Vector<Face>&& faces, const za::Vector<Map>& maps);
 
 // The world surface `surf` (an msurface_t of `world`, a qmodel_t) holds p: within its polygon by `tol` units, p on its
 // plane. (A carved world's piece takes the compiled lightmap where its face lies on one: vr_geomod.cpp.)
@@ -204,7 +205,7 @@ void cancel(int id);
 void clear(); // (a new world)
 // The bakes done since the last call handed to `done` (in the queue's order), then the queued work started on the job
 // pool for up to `ms` milliseconds (each of up to vr_brush_bake_workers brushes; without a pool: here, as before).
-void run(double ms, za::FunctionRef<void(int id, za::U32 serial, const Texels& texels)> done);
+void run(double ms, za::FunctionRef<void(int id, za::U32 serial, Texels&& texels)> done);
 // The pool's bake stopped and waited for (at once: it stops within a few luxels); its work kept for the next run().
 // Called before anything the bake reads changes (main thread).
 void              sync();
