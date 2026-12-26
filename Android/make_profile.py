@@ -17,6 +17,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import uuid
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = HERE + "/quakevr.profdata"
@@ -57,8 +58,11 @@ def script(name, before, level, play):
     return "\n".join(lines) + "\n"
 
 
-def run(name, text, keep):
+def run(name, before, level, play, keep):
     """The scene in its own launch; its two files of counts, or None."""
+    # Both the device and --keep can contain files left by interrupted runs.
+    generation = name + "_" + uuid.uuid4().hex
+    text = script(generation, before, level, play)
     local = os.path.join(keep, "profile.cfg")
     with open(local, "w", newline="\n") as f:
         f.write(text)
@@ -69,24 +73,35 @@ def run(name, text, keep):
     adb("shell", "input keyevent KEYCODE_WAKEUP", required=False)
     adb("shell", "am start -n %s/.QuakeVRActivity --es args '-noconfigwrite -unattended +exec qvr_profile.cfg'" % APP)
     end = time.time() + MINUTES * 60
-    while "PROFILE DONE" not in adb("logcat", "-d", "-s", "QuakeVR:*"):
+    while "PROFILE DONE" not in (log := adb("logcat", "-d", "-s", "QuakeVR:*")):
         if time.time() > end:
             print("%s: not done in %d minutes" % (name, MINUTES))
             return None
         time.sleep(5)
     adb("shell", "am force-stop " + APP)
-    # Failed pulls must never turn last run's --keep files into this run's counts.
-    names = [f"{name}_{part}.profraw" for part in ("load", "play")]
-    files = [os.path.join(keep, f) for f in names]
+    parts = ("load", "play")
+    names = [f"{generation}_{part}.profraw" for part in parts]
+    for f in names:
+        if not any("vr_android_profile: " in line and line.rstrip().endswith(f"/export/{f} written")
+                   for line in log.splitlines()):
+            print(f"{name}: no successful profile write for {f}")
+            return None
+
+    # Publish both counts in one rename on the same filesystem.
+    dest = os.path.join(keep, generation)
+    files = []
     with tempfile.TemporaryDirectory(dir=keep) as staging:
-        for f in names:
-            staged = os.path.join(staging, f)
+        pair = os.path.join(staging, "pair")
+        os.mkdir(pair)
+        for part, f in zip(parts, names):
+            leaf = f"{name}_{part}.profraw"
+            staged = os.path.join(pair, leaf)
             adb("pull", f"{FILES}/export/{f}", staged)
             if not os.path.isfile(staged) or not os.path.getsize(staged):
                 print("%s: no counts (is it the counting APK?)" % name)
                 return None
-        for f, dest in zip(names, files):
-            os.replace(os.path.join(staging, f), dest)
+            files.append(os.path.join(dest, leaf))
+        os.replace(pair, dest)
     for f in names:
         adb("shell", f"rm -f {FILES}/export/{f}", required=False)
     print("%s: counted" % name, flush=True)
@@ -96,7 +111,7 @@ def run(name, text, keep):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("apk")
-    ap.add_argument("--keep", help="the folder for the raw counts (default: a temporary one)")
+    ap.add_argument("--keep", help="raw counts, one subdirectory per successful scene run (default: temporary)")
     a = ap.parse_args()
     ndk = os.environ.get("ANDROID_NDK_HOME") or max(glob.glob(os.environ.get("QVR_ANDROID_DEV_DIR", "F:/QuakeVRDev") + "/android-sdk/ndk/*"), default="")
     tool = glob.glob(ndk + "/toolchains/llvm/prebuilt/*/bin/llvm-profdata*")
@@ -111,7 +126,7 @@ def main():
     adb("shell", "am broadcast -a com.oculus.vrpowermanager.prox_close")
     try:
         for name, before, level, play in SCENES:
-            files = run(name, script(name, before, level, play), keep)
+            files = run(name, before, level, play, keep)
             if not files:
                 sys.exit("make_profile: %s failed: the profile is as it was" % name)
             counts += ["-weighted-input=1," + files[0], "-weighted-input=10," + files[1]]
