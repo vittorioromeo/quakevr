@@ -2148,7 +2148,7 @@ static char *RoundTrip (void) // the list; free it
 	fclose (f);
 	vk_pipelines_patient (false);
 	missed = vk_pipelines_missed ();
-	qvk_pipelines_warm (text, NULL);
+	qvk_pipelines_warm (text, NULL, 0);
 	vk_check (WaitForThem (), "the recorded pipelines aren't done after a minute");
 	Same ();
 	vk_check (size > 0 && vk_pipelines_missed () == missed, "%u pipelines missed that an earlier run had recorded (%ld bytes)", vk_pipelines_missed () - missed, size);
@@ -2171,7 +2171,7 @@ static void GameList (const char *path)
 	text = (char *) calloc (1, 1 << 20);
 	vk_check (fread (text, 1, (1 << 20) - 1, f) > 0, "%s is empty", path);
 	fclose (f);
-	qvk_pipelines_warm (text, NULL);
+	qvk_pipelines_warm (text, NULL, 0);
 	all = qvk_pipelines_left ();
 	for (end = start + 240; qvk_pipelines_left () && Sys_DoubleTime () < end;)
 		;
@@ -2214,7 +2214,7 @@ static void LongList (const char *recorded)
 		if (round)
 			q_strlcat (text, end, room);
 		start = Sys_DoubleTime ();
-		qvk_pipelines_warm (text, NULL);
+		qvk_pipelines_warm (text, NULL, 0);
 		all = qvk_pipelines_left ();
 		vk_check (Red (&asked), "the first draw of a %s pipeline was dropped", round ? "queued" : "missing");
 		left = qvk_pipelines_left ();
@@ -2251,7 +2251,7 @@ static void Pipelines (void)
 		vk_check (vk_pipelines_reload (com_argv[COM_CheckParm ("-vkpack") + 1]) && Red (&warm), "the shader pack can't be taken anew");
 	vk_pipelines_patient (false);
 	missed = vk_pipelines_missed ();
-	qvk_pipelines_warm (list, "test");
+	qvk_pipelines_warm (list, "test", 0);
 	vk_check (WaitForThem (), "the warm list's pipelines aren't done after a minute");
 	{ // what the list made is there at once
 		qvk_image  i;

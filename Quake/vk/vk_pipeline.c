@@ -1069,7 +1069,7 @@ static bool ReadState (const char *p, const char *planes, qvk_state *s)
 	return true;
 }
 
-void qvk_pipelines_warm (const char *list, const char *group)
+void qvk_pipelines_warm (const char *list, const char *group, int samples)
 {
 	int	   asked = 0, unknown = 0, odd = 0, had = 0;
 	double start = Sys_DoubleTime ();
@@ -1097,6 +1097,15 @@ void qvk_pipelines_warm (const char *list, const char *group)
 		}
 		if (count < 6 || (group && strcmp (words[0], group)))
 			continue;
+		// The first step determines the scene sample count, even when a
+		// later step resolves into a single-sampled output. Filter before
+		// doing any program lookups or creating compatible render passes.
+		if (samples)
+		{
+			const char *x = strstr (words[5], "/x");
+			if (samples != (x ? atoi (x + 2) : 1))
+				continue;
+		}
 		for (p = words[1]; *p; p++) // world[MODE=1,MARKS=0] is "world MODE=1 MARKS=0"
 			if (*p == '[' || *p == ',')
 				*p = ' ';

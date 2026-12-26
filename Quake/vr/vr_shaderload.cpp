@@ -67,9 +67,10 @@ struct LoadState
                   windowFrames = 0;         // this set's loading frames; those shown in the headset, in the window
     double        swapped      = 0.0;       // s in the window's presents (since the map load's start: its end line)
     int           lastDone = -1, steps = 0; // the progress seen: how many times it moved
-    bool          earlyStarted = false;     // the VR session started for it (qvr::startForLoading)
-    bool          starting     = false;     // the start's pipelines are being made
-    int           pipelines    = 0;         // ... how many they are
+    bool          earlyStarted  = false;    // the VR session started for it (qvr::startForLoading)
+    bool          starting      = false;    // the start's pipelines are being made
+    int           pipelines     = 0;
+    unsigned      warmedSamples = 0; // bit mask of queued sample counts
 };
 LoadState load;
 
@@ -437,10 +438,25 @@ extern "C" void VR_LoadPanelWrapped_f(void)
 // -vkwarm <group>: another group waited for (play: a first start on a slow headset, for this panel's tests).
 extern "C" void VR_PipelinesStart(void)
 {
-    const int warm = COM_CheckParm("-vkwarm");
-    qvk_pipelines_warm(qvk_pipelines_txt, warm && warm + 1 < com_argc ? com_argv[warm + 1] : "start");
+    const int warm     = COM_CheckParm("-vkwarm");
+    load.warmedSamples = COM_CheckParm("-vkfullwarm") ? ~0u : 0u;
+    qvk_pipelines_warm(qvk_pipelines_txt, warm && warm + 1 < com_argc ? com_argv[warm + 1] : "start", 0);
     load.pipelines = qvk_pipelines_left();
     load.starting  = true;
+}
+
+// On a tiler each VkPipeline keeps driver storage until the device is
+// closed. The standalone presets use one sample. Queue whole additional
+// sample counts only when the player selects them, including both eye
+// layouts, post-processing and the direct paths. Sample counts are powers
+// of two, so each occupies one bit and reselecting it is free.
+extern "C" void VR_WarmSamples(int samples)
+{
+    if (samples > 0 && !(load.warmedSamples & static_cast<unsigned>(samples)))
+    {
+        load.warmedSamples |= static_cast<unsigned>(samples);
+        qvk_pipelines_warm(qvk_pipelines_txt, "quest", samples);
+    }
 }
 
 extern "C" int VR_PipelinesPending(void)
@@ -448,7 +464,14 @@ extern "C" int VR_PipelinesPending(void)
     if (load.starting && !qvk_pipelines_left())
     {
         load.starting = false;
-        qvk_pipelines_warm(qvk_pipelines_txt, qvk_device()->tiler ? "quest" : "play");
+        if (qvk_device()->tiler && load.warmedSamples != ~0u)
+        {
+            VR_WarmSamples(1);
+        }
+        else
+        {
+            qvk_pipelines_warm(qvk_pipelines_txt, qvk_device()->tiler ? "quest" : "play", 0);
+        }
         if (!GL_ShadersCompiling() && load.firstShown)
         {
             VR_ShadersLoaded(load.pipelines, load.frames, (Sys_DoubleTime() - load.started) * 1000.0, 0.0, 0.0);

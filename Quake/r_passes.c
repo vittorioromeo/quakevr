@@ -161,6 +161,9 @@ void R_ViewTargets (r_view_t *v, r_targets_t *t, int width, int height, qvk_form
 {
 	const bool motion = (flags & R_TARGET_MOTION) != 0 && !v->direct;
 
+	if (v->samples > 1 && qvk_device ()->tiler)
+		VR_WarmSamples (v->samples);
+
 	if (v->direct)
 	{
 		const qvk_image_desc *out = qvk_image_info (v->output);
