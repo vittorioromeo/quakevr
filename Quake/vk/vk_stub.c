@@ -558,16 +558,18 @@ void qvk_passes_abort (void)
 
 void qvk_viewports (qvk_cmd *c, const qvk_rect *r, int count)
 {
-	(void) r;
 	if (!c->open || count < 1 || count > 16)
 		vk_error ("qvk_viewports: %d of them, pass %s", count, c->open ? "open" : "not open");
+	else if (vk_recording)
+		vk_record_viewports (c, r, count);
 }
 
 void qvk_clear_rect (qvk_cmd *c, int target, qvk_rect r, const float value[4])
 {
-	(void) r, (void) value;
 	if (!c->open || target < 0 || target > 4)
 		vk_error ("qvk_clear_rect: target %d, pass %s", target, c->open ? "open" : "not open");
+	else if (vk_recording)
+		vk_record_clear (c, target, r, value);
 }
 
 void qvk_stencil_default (qvk_cmd *c, uint8_t stencil)
@@ -603,7 +605,11 @@ void qvk_dispatch (qvk_cmd *c, const qvk_dispatch_desc *d)
 #endif
 
 #ifndef QVK_HAVE_VK_PIPELINE
-void qvk_constants (uint32_t settings) { (void) settings; }
+static uint32_t settingsword;
+
+void qvk_constants (uint32_t settings) { settingsword = settings; }
+uint32_t vk_settings_word (void) { return settingsword; }
+void vk_pipelines_patient (bool on) { (void) on; }
 void qvk_pipelines_warm (const char *list, const char *group) { (void) list, (void) group; }
 int	 qvk_pipelines_left (void) { return 0; }
 #endif

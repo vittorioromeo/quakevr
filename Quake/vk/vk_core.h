@@ -84,6 +84,10 @@ int		 vk_samplers (void);
 qvk_sampler	   vk_sampler_at (uint32_t place); // a qvk_tex's high 12 bits
 bool		   vk_image_alive (qvk_image i);   // a stale handle is no error here
 vk_image_slot *vk_image_each (uint32_t *at, qvk_image *i); // from *at = 0 on, till NULL
+#define VK_FIRST_PLACE 32 // of the images that aren't the dummies: a recorded frame's places mean the same on every device
+void	 vk_sampler_settings_now (int *filtermode, float *anisotropy, float *worldbias, float *canvasbias);
+void	 vk_places_from (uint32_t first);													// the replayer: new images have no place below this one,
+void	 vk_place_show (uint32_t place, qvk_image i, const qvk_view_of *v);					// where it puts what the recorded frame had there
 VkFormat vk_format (qvk_format f);														// the device's: D24_S8 is D32F_S8 where there is none
 bool	 vk_has_stencil (qvk_format f);
 uint32_t vk_texel_bytes (qvk_format f); // in a buffer; of a depth format: of its depth
@@ -116,6 +120,7 @@ qvk_cmd *vk_stream (int s);				  // as it is, its pass open or not
 void	 vk_trim (void);			  // tests, a map's end (outside passes): waits, frees all that was destroyed, and gives back every chunk and block that nobody uses
 uint64_t vk_uploads_epoch (void);	  // copies of one epoch have no barrier between them
 void	 vk_uploads_again (void);	  // a barrier between the copies before and those after: a new epoch
+void	 vk_run_now (void (*record) (VkCommandBuffer cb, void *ctx), void *ctx); // the recorder: a command buffer of its own, before what the streams have recorded; waits for it
 void	 vk_uploads_older (void);	  // once a round: what is written next may still be read by frames that run
 
 // ---- vk_copy.c
@@ -129,10 +134,21 @@ void		  vk_copies_close (void);
 // ---- vk_dump.c
 void	 vk_dump_commands (void);			  // vr_dump, vr_dump_test
 int		 vk_dump_test (const char *folder);	  // how many checks failed
-uint64_t vk_hash (const void *data, size_t size); // FNV-1a
+uint64_t vk_fnv (const void *data, size_t size); // FNV-1a
 
-// ---- vk_record.c
+// ---- vk_record.c. vk_record.h: the file
 extern bool vk_recording; // this frame's calls go into a file
+void		vk_record_commands (void);			 // vr_record_frame
+bool		vk_record_ask (const char *path);	 // the next frame, from this one's end on
+bool		vk_record_good (void);				 // the last one was written, whole
+void		vk_record_frame (bool opens);		 // a frame has opened; it was submitted, and all it used is still there
+void		vk_record_round (const char *inpass); // what is recorded will be submitted next; inpass: the open pass that this interrupts, or NULL
+void		vk_record_left_out (const char *what); // a call that the file can't hold
+void		vk_record_viewports (qvk_cmd *c, const qvk_rect *r, int count);
+void		vk_record_clear (qvk_cmd *c, int target, qvk_rect r, const float value[4]);
+void		vk_record_copy (qvk_cmd *c, qvk_image to, int tolevel, int tolayer, qvk_rect tr, qvk_image from, int fromlevel, int fromlayer, qvk_rect fr, int how); // VKR_*
+void		vk_record_mips (qvk_cmd *c, qvk_image i, int layer);
+void		vk_record_upload (qvk_image i, qvk_buffer b); // one of them is written before this round's passes
 void		vk_record_pass (qvk_cmd *c, bool begin);
 void		vk_record_stencil (qvk_cmd *c, uint8_t stencil);
 void		vk_record_draw (qvk_cmd *c, const qvk_draw_desc *d);
@@ -145,6 +161,10 @@ void		vk_query_break (qvk_cmd *c);				 // vk_passes_break, before it ends the re
 void		vk_query_resume (qvk_cmd *c, bool inpass); // vk_passes_resume (c, true), once the render pass is open again
 void		vk_query_close (void);
 const char *vk_label (const qvk_cmd *c); // the innermost open one, or NULL
+
+// ---- vk_pipeline.c's for the recorder
+void	 vk_pipelines_patient (bool on); // a missing pipeline is made at once and waited for
+uint32_t vk_settings_word (void);		  // qvk_constants'
 
 // ---- the passes' side of a read in the middle of one (piece B2: vk_pass.c; till then the stub, whose passes record nothing)
 void vk_passes_break (void);  // ends what is open, its targets stored and home
@@ -160,4 +180,5 @@ void vk_selftest_copies (void);	 // vk_selftest_copies.c
 void vk_selftest_queries (void); // vk_selftest_queries.c
 void vk_selftest_checker (void); // vk_selftest_checker.c
 void vk_selftest_dump (void);	 // vk_dump.c
+void vk_selftest_record (void);	 // vk_selftest_record.c
 void vk_check (bool good, const char *fmt, ...) FUNC_PRINTF (2, 3); // one check of the running self-test

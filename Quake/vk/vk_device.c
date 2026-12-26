@@ -1138,6 +1138,7 @@ bool qvk_init (const qvk_init_desc *d)
 	vk_frame_open ();
 	vk_images_open ();
 	vk_dump_commands ();
+	vk_record_commands ();
 	return true;
 }
 

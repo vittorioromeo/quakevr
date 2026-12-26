@@ -782,6 +782,8 @@ void vk_check_stencil (qvk_cmd *c, uint8_t stencil)
 void vk_check_image (const qvk_cmd *c, qvk_image i, int level, bool write, const char *what)
 {
 #if VK_DEVELOPER
+	if (vk_recording && !c && write)
+		vk_record_upload (i, (qvk_buffer) {0});
 	if (!vk_checking || !vk_image_alive (i))
 		return;
 	if (c)
@@ -802,6 +804,8 @@ void vk_check_image (const qvk_cmd *c, qvk_image i, int level, bool write, const
 void vk_check_buffer_write (qvk_range r, const char *what)
 {
 #if VK_DEVELOPER
+	if (vk_recording)
+		vk_record_upload ((qvk_image) {0}, r.buf);
 	if (vk_checking && r.size)
 		WroteBuffer (NULL, r, What ("%s", what, 0));
 #else

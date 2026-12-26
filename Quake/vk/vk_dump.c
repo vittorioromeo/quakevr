@@ -115,7 +115,7 @@ static byte *Bytes (const object_t *o, int level, bool stencil, size_t *size)
 	return out;
 }
 
-uint64_t vk_hash (const void *data, size_t size) // FNV-1a
+uint64_t vk_fnv (const void *data, size_t size) // FNV-1a
 {
 	const byte *p = (const byte *) data;
 	uint64_t	h = 0xcbf29ce484222325ull;
@@ -189,7 +189,7 @@ static bool Dump (bool image, const char *wanted, int level, const char *path)
 	if (!f || fclose (f) || written != size)
 		Con_Printf ("vr_dump: FAIL cannot write %s\n", path);
 	else
-		Con_Printf ("vr_dump: \"%s\" level %d: %s: %d bytes, hash %016llx, written to %s\n", wanted, level, TextOf (&first), (int) size, (unsigned long long) vk_hash (bytes, size), path);
+		Con_Printf ("vr_dump: \"%s\" level %d: %s: %d bytes, hash %016llx, written to %s\n", wanted, level, TextOf (&first), (int) size, (unsigned long long) vk_fnv (bytes, size), path);
 	free (bytes);
 	return f && written == size;
 }
@@ -217,7 +217,7 @@ static void WriteList (const char *path)
 			if (kind)
 			{
 				bytes = Bytes (&o, 0, false, &size);
-				fprintf (f, "buffer\t%s\t\t%u\t1\t1\t\t%016llx\n", label, o.bytes, (unsigned long long) vk_hash (bytes, size));
+				fprintf (f, "buffer\t%s\t\t%u\t1\t1\t\t%016llx\n", label, o.bytes, (unsigned long long) vk_fnv (bytes, size));
 				free (bytes);
 				continue;
 			}
@@ -231,7 +231,7 @@ static void WriteList (const char *path)
 					continue;
 				}
 				bytes = Bytes (&o, level, false, &size);
-				fprintf (f, "%016llx", (unsigned long long) vk_hash (bytes, size));
+				fprintf (f, "%016llx", (unsigned long long) vk_fnv (bytes, size));
 				free (bytes);
 			}
 			fprintf (f, "\n");
@@ -388,10 +388,10 @@ int vk_dump_test (const char *folder) // how many failed. The planted ones go ag
 	q_snprintf (path, sizeof (path), "%s/vr_dump_list.txt", folder);
 	WriteList (path);
 	list = ReadFile (path, &size);
-	CheckHash ((const char *) list, "vr_dump planted array", vk_hash (level0, sizeof (level0)), vk_hash (level1, sizeof (level1)));
-	CheckHash ((const char *) list, "vr_dump planted R8", vk_hash (r8, sizeof (r8)), 0);
-	CheckHash ((const char *) list, "vr_dump planted depth", vk_hash (depths, sizeof (depths)), 0);
-	CheckHash ((const char *) list, "vr_dump planted buffer", vk_hash (stored, sizeof (stored)), 0);
+	CheckHash ((const char *) list, "vr_dump planted array", vk_fnv (level0, sizeof (level0)), vk_fnv (level1, sizeof (level1)));
+	CheckHash ((const char *) list, "vr_dump planted R8", vk_fnv (r8, sizeof (r8)), 0);
+	CheckHash ((const char *) list, "vr_dump planted depth", vk_fnv (depths, sizeof (depths)), 0);
+	CheckHash ((const char *) list, "vr_dump planted buffer", vk_fnv (stored, sizeof (stored)), 0);
 	free (list);
 	for (k = 0; k < 6; k++)
 		qvk_image_destroy (&i[k]);

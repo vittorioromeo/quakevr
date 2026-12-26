@@ -262,10 +262,18 @@ SDL_bool SDL_Vulkan_GetInstanceExtensions (SDL_Window *window, unsigned int *cou
 void		SDL_Vulkan_UnloadLibrary (void) {}
 const char *SDL_GetError (void) { return "no SDL here"; }
 
+#ifdef QVR_REPLAY
+int VK_Replay (void); // replay/replay.c
+#endif
+
 #undef main
 int main (int argc, char **argv)
 {
 	com_argc = argc;
 	com_argv = (const char **) argv;
+#ifdef QVR_REPLAY
+	return VK_Replay ();
+#else
 	return VK_SelfTest ();
+#endif
 }

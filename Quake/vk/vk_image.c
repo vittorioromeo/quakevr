@@ -487,6 +487,14 @@ void qvk_sampler_settings (int filtermode, float anisotropy, float worldbias, fl
 	wanted = (settings_t) {filtermode, anisotropy, worldbias, canvasbias};
 }
 
+void vk_sampler_settings_now (int *filtermode, float *anisotropy, float *worldbias, float *canvasbias)
+{
+	*filtermode = settings.filtermode;
+	*anisotropy = settings.anisotropy;
+	*worldbias = settings.worldbias;
+	*canvasbias = settings.canvasbias;
+}
+
 void vk_images_frame (void)
 {
 	int i;
@@ -593,21 +601,26 @@ VkImageView vk_image_view (qvk_image i, const qvk_view_of *v, bool attachment)
 
 VkImageView qvk_native_view (qvk_image i, const qvk_view_of *v) { return vk_image_view (i, v, false); }
 
+static void PlaceShows (uint32_t place, qvk_image i, const qvk_view_of *of)
+{
+	if (place >= maxplaceof)
+	{
+		maxplaceof = q_max (maxplaceof * 2, q_max (place + 1, 1024u));
+		placeof = realloc (placeof, maxplaceof * sizeof (*placeof));
+		if (!placeof)
+			Sys_Error ("vk: out of memory");
+	}
+	placeof[place].image = i;
+	placeof[place].of = *of;
+}
+
 static uint32_t PartPlace (image_t *img, part_t *p, qvk_image i)
 {
 	if (p->place == NO_PLACE)
 	{
 		p->place = NewPlace ();
 		SetPlace (p->place, p->view, img->s.home);
-		if (p->place >= maxplaceof)
-		{
-			maxplaceof = q_max (maxplaceof * 2, q_max (p->place + 1, 1024u));
-			placeof = realloc (placeof, maxplaceof * sizeof (*placeof));
-			if (!placeof)
-				Sys_Error ("vk: out of memory");
-		}
-		placeof[p->place].image = i;
-		placeof[p->place].of = p->of;
+		PlaceShows (p->place, i, &p->of);
 	}
 	return p->place;
 }
@@ -619,6 +632,19 @@ bool vk_place_at (uint32_t place, qvk_image *i, qvk_view_of *v)
 	*i = placeof[place].image;
 	*v = placeof[place].of;
 	return true;
+}
+
+void vk_places_from (uint32_t first) { nextplace = q_max (nextplace, first); }
+
+void vk_place_show (uint32_t place, qvk_image i, const qvk_view_of *v)
+{
+	image_t *img = Slot (i, "vk_place_show");
+	part_t	*p = img ? Part (img, v, false) : NULL;
+	if (!p || place >= vk_tablemax)
+		return;
+	vk_places_from (place + 1);
+	PlaceShows (place, i, &p->of);
+	SetPlace (place, p->view, img->s.home);
 }
 
 int			vk_samplers (void) { return numsamplers; }
@@ -1125,6 +1151,7 @@ void vk_images_open (void)
 			msdummies[n] = Dummy ("empty, 4 samples", dummyformats[n], QVK_2D, 4, 1.f, &msdummytex[n], QVK_NEAREST);
 	for (k = 0; k < 3; k++) // compares GREATER_OR_EQUAL with 0: lit
 		shadowdummies[k] = Dummy ("empty shadow map", QVK_D16, (qvk_kind) k, 1, 1.f, &shadowdummytex[k], QVK_SHADOW);
+	vk_places_from (VK_FIRST_PLACE);
 }
 
 void vk_images_close (void)

@@ -5,6 +5,7 @@
 #include "../common.h"
 #include "../console.h"
 #include "vk_core.h"
+#include "vk_record.h"
 
 #define TICKETS		64
 #define TICKET_BITS 8	// of a ticket: its place + 1; above them the place's count of tickets
@@ -138,6 +139,8 @@ void qvk_copy (qvk_cmd *c, qvk_image toimage, int tolevel, int tolayer, int x, i
 	}
 	vk_check_image (c, fromimage, fromlevel, false, what);
 	vk_check_image (c, toimage, tolevel, true, what);
+	if (vk_recording)
+		vk_record_copy (c, toimage, tolevel, tolayer, there, fromimage, fromlevel, fromlayer, part, VKR_COPY);
 	extent = (VkExtent3D) {(uint32_t) part.w, (uint32_t) part.h, 1};
 	if (tosamples == fromsamples)
 	{
@@ -195,6 +198,8 @@ void vk_image_plant (qvk_cmd *c, qvk_image i, int level, int layer, qvk_format a
 	r = qvk_upload (NULL, vk_texel_bytes (raw) * (uint32_t) s.w * (uint32_t) s.h);
 	vk_convert (as ? as : s.slot->desc.format, rows, raw, qvk_ptr (r), (uint32_t) s.w * (uint32_t) s.h);
 	vk_check_image (c, i, level, true, what);
+	if (vk_recording)
+		vk_record_left_out ("vk_image_plant");
 	part.imageSubresource = Layers (&s);
 	if (raw != s.slot->desc.format || raw >= QVK_D16)
 		part.imageSubresource.aspectMask = stencil ? VK_IMAGE_ASPECT_STENCIL_BIT : VK_IMAGE_ASPECT_DEPTH_BIT;
@@ -290,6 +295,8 @@ void qvk_scale (qvk_cmd *c, qvk_image toimage, int tolevel, int tolayer, qvk_rec
 	}
 	vk_check_image (c, fromimage, fromlevel, false, what);
 	vk_check_image (c, toimage, tolevel, true, what);
+	if (vk_recording)
+		vk_record_copy (c, toimage, tolevel, tolayer, tr, fromimage, fromlevel, fromlayer, fr, linear ? VKR_SCALE_LINEAR : VKR_SCALE);
 	region.srcSubresource = Layers (&from);
 	region.dstSubresource = Layers (&to);
 	Corners (region.srcOffsets, &from, fr);
@@ -340,6 +347,8 @@ void qvk_mips (qvk_cmd *c, qvk_image i, int layer)
 		return;
 	vk_check_image (c, i, 0, false, what);
 	vk_check_image (c, i, -1, true, what);
+	if (vk_recording)
+		vk_record_mips (c, i, layer);
 	range = (VkImageSubresourceRange) {VK_IMAGE_ASPECT_COLOR_BIT, 0, 1, (uint32_t) one, layer < 0 ? (uint32_t) vk_image_layers (d) : 1};
 	vk_image_to (c, i, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, VK_PIPELINE_STAGE_2_BLIT_BIT, VK_ACCESS_2_TRANSFER_READ_BIT);
 	for (level = 1; level <= d->levels; level++)

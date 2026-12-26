@@ -333,11 +333,34 @@ void vk_settle (qvk_cmd *c)
 	c->wrote = 0;
 }
 
+// What the streams have recorded stays as it is, and so does what was destroyed since: they still use it.
+void vk_run_now (void (*record) (VkCommandBuffer cb, void *ctx), void *ctx)
+{
+	const VkCommandBuffer cb = BeginCommands ("the recorder");
+	record (cb, ctx);
+	vk_must (vkEndCommandBuffer (cb), "vkEndCommandBuffer");
+	Submit (&cb, 1, "the recorder");
+	vk_wait_for (submitted);
+}
+
+static void RecordRound (void)
+{
+	const char *inpass = NULL;
+	int			s;
+	for (s = 0; s < QVK_STREAMS; s++)
+		if (streams[s].open)
+			inpass = streams[s].chain[streams[s].step].name;
+	FlushUploads (); // (they come before everything: the file's images and buffers are as they left them)
+	vk_record_round (inpass);
+}
+
 // Everything that is recorded, in the streams' order; what was destroyed so far goes when it is done.
 static void SubmitAll (const char *what)
 {
 	VkCommandBuffer cbs[QVK_STREAMS + 1];
 	int				count = 0, s;
+	if (vk_recording)
+		RecordRound ();
 	if ((cbs[count] = EndUploads ()) != VK_NULL_HANDLE)
 		count++;
 	for (s = 0; s < QVK_STREAMS; s++)
@@ -399,10 +422,12 @@ bool qvk_frame_end (void)
 		return false;
 	ExpectClosed ("qvk_frame_end");
 	SubmitAll (va ("end of frame %u", (unsigned) framenumber));
+	vk_record_frame (false);
 	vk_ring_end ();
 	framenumber++;
 	current = (current + 1) % VK_FRAMES;
 	OpenFrame ();
+	vk_record_frame (true);
 	vk_validation_print ();
 	return !vk_lost;
 }
@@ -591,6 +616,8 @@ VkCommandBuffer qvk_native_begin (qvk_cmd *c, const qvk_image *reads, int numrea
 	}
 	vk_stream_begin (c);
 	vk_settle (c);
+	if (vk_recording)
+		vk_record_left_out ("a vendor's commands (qvk_native_begin)");
 	native.open = true;
 	native.count = 0;
 	for (i = 0; i < numreads + numwrites; i++)
