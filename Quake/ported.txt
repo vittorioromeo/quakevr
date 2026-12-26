@@ -28,3 +28,6 @@ vr/vr_gfx_selftest.hpp
 vr/vr_gfx_selftest_gl.cpp
 vr/vr_glutil.cpp
 vr/vr_glutil.hpp
+r_brush.c
+vr/iw/r_brush_runtime.c
+vr/vr_brush_draw.h

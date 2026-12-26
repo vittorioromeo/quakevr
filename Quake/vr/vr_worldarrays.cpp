@@ -41,9 +41,8 @@
 
 #include "SDL_video.h"
 
-extern "C" int    texmgr_filter_serial;     // gl_texmgr.c: TexMgr_SetFilterModes' calls
-extern "C" GLuint gl_bmodel_vertcmd_buffer; // r_brush.c: each vertex's command (0: not made, bindless)
-extern "C" void   R_BModelCallTextures(texture_t* t, gltexture_t* out[4]); // r_world.c: a call's four maps
+extern "C" int  texmgr_filter_serial;                                    // gl_texmgr.c: TexMgr_SetFilterModes' calls
+extern "C" void R_BModelCallTextures(texture_t* t, gltexture_t* out[4]); // r_world.c: a call's four maps
 
 namespace qvr::worldarrays
 {
@@ -123,7 +122,7 @@ constexpr int    kMaxRebuilds = 16;
 
 bool wantedHere()
 {
-    if (gl_bindless_able || !gl_bmodel_vertcmd_buffer)
+    if (gl_bindless_able || !gl_bmodel_vertcmd_buffer.id)
     {
         return false;
     }

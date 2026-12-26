@@ -87,7 +87,6 @@
 #include "vr_api_proto.h"
 #include "vr_api_render.h"
 
-extern "C" za::SizeT gl_bmodel_vbo_size; // r_brush.c (the world's decal reach: its vertices)
 
 namespace qvr::decals
 {

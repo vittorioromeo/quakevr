@@ -109,8 +109,8 @@ za::Vector<LevelLiquid> levelLiquids;
 // What the buffers were made for.
 const qmodel_t* builtWorld      = nullptr;
 int             builtGeneration = -1;
-GLuint          builtVbo        = 0;
-za::SizeT       builtVboSize    = 0;
+qvk_buffer      builtVbo{};
+za::SizeT       builtVboSize = 0;
 
 // The weapons' cube of one seat.
 struct WeaponCube
@@ -335,7 +335,7 @@ void destroyWorld()
     texRanges.clear();
     levelLiquids.clear();
     builtWorld   = nullptr;
-    builtVbo     = 0;
+    builtVbo     = {};
     builtVboSize = 0;
     for (SeatCubes& c : cubes)
     {
@@ -358,7 +358,7 @@ void buildWorld()
     const double    start    = Sys_DoubleTime();
     qmodel_t*       m        = cl.worldmodel;
     const za::SizeT numVerts = gl_bmodel_vbo_size / sizeof(glvert_t);
-    if (!m || !gl_bmodel_vbo || !numVerts)
+    if (!m || !gl_bmodel_vbo.id || !numVerts)
     {
         return;
     }
@@ -668,7 +668,7 @@ void bindWorld()
     GL_Bind(GL_TEXTURE0, lightmap_texture);
 
     GL_BindBuffer(GL_ELEMENT_ARRAY_BUFFER, indexBuffer);
-    GL_BindBuffer(GL_ARRAY_BUFFER, gl_bmodel_vbo);
+    GL_BindBuffer(GL_ARRAY_BUFFER, gl_bmodel_vbo.id);
     GL_VertexAttribPointerFunc(0, 3, GL_FLOAT, GL_FALSE, sizeof(glvert_t), (void*)offsetof(glvert_t, pos));
     GL_VertexAttribPointerFunc(1, 4, GL_FLOAT, GL_FALSE, sizeof(glvert_t), (void*)offsetof(glvert_t, st));
     GL_VertexAttribPointerFunc(2, 1, GL_FLOAT, GL_FALSE, sizeof(glvert_t), (void*)offsetof(glvert_t, lmofs));
@@ -681,7 +681,7 @@ void bindWorld()
 // The world's buffers for this map (made again for a new one, or the brush models' vertices made again).
 [[nodiscard]] bool ensureWorld()
 {
-    if (builtWorld != cl.worldmodel || builtGeneration != worldGeneration() || builtVbo != gl_bmodel_vbo ||
+    if (builtWorld != cl.worldmodel || builtGeneration != worldGeneration() || builtVbo.id != gl_bmodel_vbo.id ||
         builtVboSize != gl_bmodel_vbo_size)
     {
         QVR_PROFILE("env cube build");
