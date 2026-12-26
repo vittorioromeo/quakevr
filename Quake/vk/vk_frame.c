@@ -310,7 +310,10 @@ void vk_stream_begin (qvk_cmd *c)
 	c->wrotestages = 0;
 	c->wrote = 0;
 	memset (&c->sent, 0, sizeof (c->sent));
+	vk_states[c->stream].dispatched = false;
 }
+
+qvk_cmd *vk_stream (qvk_stream s) { return &streams[s]; }
 
 qvk_cmd *qvk_stream_cmd (qvk_stream s)
 {
@@ -384,6 +387,7 @@ static void OpenFrame (void)
 	vk_ring_open (current);
 	DropStaging (240);
 	vk_images_frame ();
+	vk_sets_frame (current);
 	vk_query_reset (current);
 }
 

@@ -63,6 +63,29 @@ program forms_tile vs=forms/fullscreen.vert fs=forms/tile.frag
     define QVR_TILE_READS
 program forms_store cs=forms/store.comp
 
+# ---- `-vkselftest draws` (vk/vk_selftest_draws.c) draws with these, and nothing else does.
+
+program test_rect vs=selftest/rect.vert fs=selftest/rect.frag
+    axis TARGETS 0 1                    # one target, or three
+program test_depth vs=selftest/rect.vert
+program test_many vs=selftest/rect.vert fs=selftest/rect.frag
+    only pc                             # (gl_ViewportIndex)
+    define MANY
+program test_count vs=selftest/rect.vert fs=selftest/count.frag
+program test_coords vs=selftest/rect.vert fs=selftest/coords.frag
+program test_tile vs=selftest/rect.vert fs=selftest/tile.frag
+    axis READS 0 1 2
+    define QVR_TILE_READS
+program test_storage vs=selftest/rect.vert fs=selftest/storage.frag
+program test_write vs=selftest/write.vert fs=selftest/rect.frag
+program test_words cs=selftest/words.comp
+program test_image cs=selftest/image.comp
+program test_big vs=forms/fullscreen.vert fs=selftest/big.frag
+program test_view vs=forms/fullscreen.vert fs=selftest/view.frag
+program test_sample vs=forms/fullscreen.vert fs=selftest/sample.frag
+program test_layout vs=selftest/layout.vert fs=selftest/layout.frag
+    axis LAYOUT 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21    # QVK_V_*
+
 # ---- the world
 
 # program world vs=world/world.vert fs=world/world.frag   # world
