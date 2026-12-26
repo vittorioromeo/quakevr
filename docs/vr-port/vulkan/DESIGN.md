@@ -356,7 +356,7 @@ typedef struct r_view_s {
     qvk_image    scene, zbuffer;                               // what is drawn into: maybe multisampled, maybe tile only
     qvk_image    composite, depth1x, motion;                   // one sample: scene and zbuffer themselves without MSAA
     qvk_image    accum, reveal, opaque, distances, halfsun, halfparticles, bloom; // side targets; 0 when this view doesn't make them
-    qvk_image    output; bool direct;                          // direct: scene is the output's own image, tone curve and dither in the scene's shaders
+    qvk_image    output; bool direct;                          // direct: the scene goes straight to the output: `scene` is its own image, or a tile image of ours with the same layers that the finish reads in a later step (QVK_TILE | QVK_TILE_READ). Tone curve and dither in the scene's shaders in the first form, in the finish in the second
     qvk_image    rate, clusters;                               // clusters: this view's own light grid (3D RG32UI, 64 deep for two eyes: z + QVR_VIEW * LIGHT_TILES_Z)
     qvk_view     set;                                          // descriptor set 0, filled by the gathers, final when the first pass opens
     bool         oit, wants_distances, wants_opaque, wants_late_distances /* soft sprites wrote depth */; // filled by the gathers: which of the optional passes exist. A direct view's wants_* stay false
