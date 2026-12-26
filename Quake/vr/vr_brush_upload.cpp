@@ -18,6 +18,7 @@
 #include "console.h"
 #include "host.h"
 #include "Zancle/Base/Swap.hpp"
+#include "Zancle/Container/SmallVector.hpp"
 #include "Zancle/Base/Memcmp.hpp"
 #include "Zancle/Base/Memset.hpp"
 #include "Zancle/Math/Clamp.hpp"
@@ -598,7 +599,7 @@ void upload(int slot, Entry* e)
     {
         permdecals::releasePiece(slot);
     }
-    za::Vector<glm::vec3> facePoly;
+    za::SmallVector<glm::vec3, 8> facePoly;
     // The vertices a face at a time; the indices a texture at a time (its command's range).
     for (int k = 0; k < numSurfaces; k++)
     {

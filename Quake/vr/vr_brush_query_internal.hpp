@@ -4,6 +4,7 @@
 #include "vr_brushes_internal.hpp"
 #include "vr_brushlight.hpp"
 #include "vr_mem.hpp"
+#include "Zancle/Container/SmallVector.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Vocabulary/UniquePtr.hpp"
 
@@ -86,7 +87,7 @@ struct Entry
     // slot's draw commands as written (copied into its group's).
     za::UniquePtr<qmodel_t>            own;
     int                                group{-1};
-    za::Vector<bmodel_draw_indirect_t> cmds;
+    za::SmallVector<bmodel_draw_indirect_t, 4> cmds;
 };
 
 // geomodcap2: the world pieces of a cell of the world (groupCell units a side) as one model (`*qvrgroup/<n>`, n its
