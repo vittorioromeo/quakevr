@@ -50,6 +50,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "host.h"
 #include "vr/vr_alloccount.h"
 #include "vr/vr_api_progs.h"
+#include "vr/vr_api_phys.h" /* QVR: VR_TurnsOnce */
 #include "vr/vr_api_proto.h"
 #include "vr/vr_api_content.h" /* QVR: VR_GeomodFatPVS */
 #include "cvar_type.h"
@@ -1619,18 +1620,40 @@ void PF_changeyaw (void)
 {
 	PFC_changeyaw ();
 }
+/*
+QVR: the yaw this turn starts from. A think turns an armed humanoid or an ogre once (VR_TurnsOnce), by its yaw_speed, to the
+last way it is asked to: each turn starts where the think's first did. Others as ever. Quake turned it that far at every
+call, and a think has many: its chase turns it to each way it tries (SV_NewChaseDir), so one with others in its way spun 40
+to 160 degrees in a think, there and back.
+*/
+static float PF_TurnFrom (edict_t *ent, float current)
+{
+	if (!VR_TurnsOnce (ent))
+		return current;
+	if (ent->turntime != qcvm->time || ent->turnto != ent->v.angles[1])
+	{
+		ent->turntime = qcvm->time;
+		ent->turnfrom = current;
+		ent->turnto = ent->v.angles[1];
+	}
+	return ent->turnfrom;
+}
 void PFC_changeyaw (void) /* QVR (qcidiom9): the core (no parameters, no value: only the dispatch saved) */
 {
 	edict_t		*ent;
 	float		ideal, current, move, speed;
 
 	ent = PROG_TO_EDICT(pr_global_struct->self);
-	current = anglemod( ent->v.angles[1] );
+	current = PF_TurnFrom (ent, anglemod( ent->v.angles[1] )); // QVR: one turn a think
 	ideal = ent->v.ideal_yaw;
 	speed = ent->v.yaw_speed;
 
 	if (current == ideal)
+	{
+		if (anglemod( ent->v.angles[1] ) != current)
+			ent->v.angles[1] = ent->turnto = current;
 		return;
+	}
 	move = ideal - current;
 	if (ideal > current)
 	{
@@ -1653,7 +1676,7 @@ void PFC_changeyaw (void) /* QVR (qcidiom9): the core (no parameters, no value: 
 			move = -speed;
 	}
 
-	ent->v.angles[1] = anglemod (current + move);
+	ent->v.angles[1] = ent->turnto = anglemod (current + move);
 }
 // QVR END
 

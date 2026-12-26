@@ -265,7 +265,7 @@ bool modellight::prepBegin(za::SizeT count)
 {
     const float amount = CLAMP(0.f, vr_model_lighting.value, 1.f);
     lightDirScratch.ahead.clear();
-    if (amount <= 0.f || !cl.worldmodel || mapLights().empty() || (static_cast<int>(r_perf_off.value) & 131072))
+    if (amount <= 0.f || !cl.worldmodel || mapLights().empty() || (r_perf_mask & 131072))
     {
         return false; // (off; or r_perf_off 131072's check, which counts as it goes)
     }
@@ -348,7 +348,7 @@ glm::vec4 advance(const entity_t* e, Cached& c, float amount, DirStats& stats)
     const bool   fresh   = c.computedAt < 0.0;
     if (fresh || glm::distance(p, c.samplePos) > 12.f || realtime - c.computedAt > 0.3 + stagger)
     {
-        const int perf = static_cast<int>(r_perf_off.value);
+        const int perf = r_perf_mask;
         if (!fresh && p == c.samplePos && !(perf & 65536))
         {
             stats.kept++;

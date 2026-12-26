@@ -72,7 +72,7 @@ constexpr za::SizeT blobSlots = 1024;              // a power of two
 trace_t floorLine(const entity_t* key, const glm::vec3& from, float down)
 {
     const glm::vec3 to = from - glm::vec3{0.f, 0.f, down};
-    if (!key || (static_cast<int>(r_perf_off.value) & 1))
+    if (!key || (r_perf_mask & 1))
     {
         return worldtrace::world(from, to);
     }

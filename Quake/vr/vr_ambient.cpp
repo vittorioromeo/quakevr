@@ -51,6 +51,7 @@
 #include "Zancle/Chrono/Time.hpp"
 #include "Zancle/Container/AnkerlUnorderedDense.hpp"
 #include "Zancle/Container/Array.hpp"
+#include "Zancle/Container/SmallVector.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Exp.hpp"
@@ -983,7 +984,7 @@ void gridGlow(const glm::vec3& p, int x, int y, int z, za::Vector<GridEntry>& ou
 // hit nothing or lava (whose light is its own entry).
 // A probe's light styles' entries (its first ones; the lit liquids' follow: gridGlow), appended to `out`: their count.
 // Reads the world's samples (any thread: modellight's gathering again, gridRelight, runs on the pool).
-int gridProbeStyles(const qmodel_t* world, const glm::vec3& p, za::Vector<GridEntry>& out)
+int gridProbeStyles(const qmodel_t* world, const glm::vec3& p, auto& out)
 {
     const Rays&   r = rays();
     Hit           hits[NUM_RAYS];
@@ -1510,27 +1511,31 @@ void gridBuild()
 // running (the samples stay as they are); a surface changed during a round sends the round's probes round again, so
 // every probe ends gathered from the last samples, whatever the timing (every side the same light). Nothing runs when
 // nothing was relit.
+// Most probes see one light style. Keep that entry with the probe and spill for mixed styles.
+// Reserving MAX_PROBE_STYLES in every result would multiply the memory used by a large round.
+using ProbeStyles = za::SmallVector<GridEntry, 1>;
+
 struct GridFade
 {
-    za::Vector<GridEntry> from,
+    ProbeStyles from,
         to; // its styles' entries (grid.entries from the cell's first): what it read, what it reads at the end
     double start{0.0}; // realtime
 };
 
 struct GridRelight
 {
-    za::Vector<int>                   surfaces;        // relit world surfaces (worldmodel items) for the next round
-    za::SizeT                         expanded{0};     // ... those made into `work` so far
-    double                            surfacesAt{0.0}; // ... the latest one's change (realtime)
-    za::Vector<za::U32>               carry;           // probe cells of an interrupted round, in the next one
-    za::Vector<za::U8>                marked;  // per cell stored (GridCells::slot): in `work` (the round being made)
-    za::Vector<za::U32>               work;    // the round's probe cells
-    za::Vector<za::Vector<GridEntry>> results; // ... each one's styles' entries (the pool's)
-    bool                              ready{false}; // the round made: its probes gathered
-    double                            roundAt{0.0}; // ... its surfaces' latest change
-    za::SizeT                         handed{0};    // ... those handed over
-    za::Atomic<int>                   next{0}, stop{0};
-    za::Vector<jobs::Future<double>>  running;
+    za::Vector<int>                  surfaces;        // relit world surfaces (worldmodel items) for the next round
+    za::SizeT                        expanded{0};     // ... those made into `work` so far
+    double                           surfacesAt{0.0}; // ... the latest one's change (realtime)
+    za::Vector<za::U32>              carry;           // probe cells of an interrupted round, in the next one
+    za::Vector<za::U8>               marked;  // per cell stored (GridCells::slot): in `work` (the round being made)
+    za::Vector<za::U32>              work;    // the round's probe cells
+    za::Vector<ProbeStyles>          results; // ... each one's styles' entries (the pool's)
+    bool                             ready{false}; // the round made: its probes gathered
+    double                           roundAt{0.0}; // ... its surfaces' latest change
+    za::SizeT                        handed{0};    // ... those handed over
+    za::Atomic<int>                  next{0}, stop{0};
+    za::Vector<jobs::Future<double>> running;
     // The world the jobs on the pool read (modellight2): captured at their post, never cl.worldmodel (the pool's jobs
     // run across the main thread's frame, which makes other seats' clients current, and a load's frames clear it),
     // with its grid's generation. Bumped `generation` (gridRelightClear: any world change, the jobs waited for
@@ -1667,7 +1672,7 @@ bool gridRelightExpand(double until)
 }
 
 // Probe `cell` gathered again (`styles`: its styles' entries): faded to them from what it reads now.
-void gridRelightHandOver(za::U32 cell, const za::Vector<GridEntry>& styles)
+void gridRelightHandOver(za::U32 cell, const ProbeStyles& styles)
 {
     GridRelight&     g     = relight;
     const unsigned   value = grid.cellAt(cell);
@@ -2071,7 +2076,7 @@ float           gridCacheCell       = 0.f; // (another spacing: the entries' cel
     {
         return openPoint(at, anchor);
     }
-    if (!keep->openOk || at != keep->rawAt || anchor != keep->rawAnchor || (static_cast<int>(r_perf_off.value) & 1024))
+    if (!keep->openOk || at != keep->rawAt || anchor != keep->rawAnchor || (r_perf_mask & 1024))
     {
         keep->rawAt     = at;
         keep->rawAnchor = anchor;
@@ -2141,12 +2146,11 @@ void gridAdvance(const entity_t* e, GridCached& c, bool mayCheck)
         const int      lastFrame = c.frame;
         const unsigned readKey   = gridReadKey();
         const bool again = c.valid && c.readFrame == lastFrame && lastFrame == host_framecount - 1 && p == c.point &&
-                           readKey == c.readKey && !(static_cast<int>(r_perf_off.value) & 1024) &&
+                           readKey == c.readKey && !(r_perf_mask & 1024) &&
                            c.settings == lighting::ambientFloor() * 4096.f + vr_model_ambient_contrast.value * 16.f +
                                              lighting::lightContrast() + lighting::capKey() * 65536.f;
         c.frame          = host_framecount;
-        const bool       check  = mayCheck && again &&
-                                  (static_cast<int>(r_perf_off.value) & 4096); // (r_perf_off 4096: read anew, compared)
+        const bool       check  = mayCheck && again && (r_perf_mask & 4096); // (r_perf_off 4096: read anew, compared)
         const GridCached before = check ? c : GridCached{};
         if (again && !check)
         {
@@ -2754,7 +2758,7 @@ bool ambient::gridPrepBegin(za::SizeT count)
     za::Vector<GridAhead>& ahead = gridAheadScratch.ahead;
     ahead.clear();
     if (vr_model_light_grid.value == 0.f || !cl.worldmodel || !cl.worldmodel->lightdata || !gridReady() ||
-        (static_cast<int>(r_perf_off.value) & 4096))
+        (r_perf_mask & 4096))
     {
         return false; // (off; or r_perf_off 4096's check, which counts as it goes)
     }

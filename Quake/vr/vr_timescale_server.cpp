@@ -13,22 +13,21 @@
 #include "cvars/vr_cvars_misc_s.hpp"
 #include "cvars/vr_cvars_misc_t.hpp"
 #include "Zancle/Base/Strcmp.hpp"
-#include "Zancle/Container/Vector.hpp"
+#include "Zancle/Container/SmallVector.hpp"
+#include "vr_entref.hpp"
 namespace qvr::timescale
 {
 namespace
 {
 // The server's entities run in the player's own time (VR_PhysicsEntityBegin/End): the frame each was given, its
-// timers before it, and the edicts free before the player's frame (what it
-// spawned in it is the player's too).
+// timers before it, and entities spawned during this player's accelerated step.
 constexpr int timerCount = 5; // nextthink and the attack_finished fields (vr_fields.inc)
 struct PlayerTime
 {
-    double             worldFrame = 0.0; // the world's frame while an entity runs in the player's time (0: none)
-    float              before[timerCount]{};
-    za::Vector<za::U8> wasFree;
-    int                edicts = 0;
-    bool               spawns = false; // what the player's frame spawned is looked for (its missiles in its time)
+    double worldFrame = 0.0; // the world's frame while an entity runs in the player's time (0: none)
+    float  before[timerCount]{};
+    za::SmallVector<EntRef, 16> spawned;
+    bool spawns = false; // what the player's frame spawned is looked for (its missiles in its time)
 };
 PlayerTime playerTime;
 // How many times faster than the world the player's own movement runs (Sandevistan, vr_timescale_move_realtime).
@@ -80,6 +79,12 @@ void intoWorldTime(float& timer, float before, double time, float s)
 }
 
 } // namespace
+
+void noteSpawn(const edict_s* ent)
+{
+    if (playerTime.spawns)
+        playerTime.spawned.emplaceBack(ent);
+}
 
 double studioMoveSpeedup()
 {
@@ -235,15 +240,7 @@ extern "C" double VR_PhysicsEntityBegin(edict_t* ent, int num)
             playerTime.before[i] = timers[i] ? *timers[i] : 0.f;
         }
         playerTime.spawns = sandevistan() && qvr::vr_sandevistan_missiles.value != 0.f;
-        if (playerTime.spawns)
-        {
-            playerTime.edicts = qcvm->num_edicts;
-            playerTime.wasFree.resize(static_cast<za::SizeT>(qcvm->num_edicts));
-            for (int i = 0; i < qcvm->num_edicts; i++)
-            {
-                playerTime.wasFree[static_cast<za::SizeT>(i)] = EDICT_NUM(i)->free ? 1 : 0;
-            }
-        }
+        playerTime.spawned.clear();
     }
     return world;
 }
@@ -254,6 +251,8 @@ extern "C" void VR_PhysicsEntityEnd(edict_t* ent, int num, double world)
     host_frametime              = world;
     pr_global_struct->frametime = static_cast<float>(world);
     playerTime.worldFrame       = 0.0;
+    const bool captured         = playerTime.spawns;
+    playerTime.spawns           = false;
     if (ent->free)
     {
         return;
@@ -275,14 +274,13 @@ extern "C" void VR_PhysicsEntityEnd(edict_t* ent, int num, double world)
         }
     }
     // What the player spawned in its frame (a rocket, a grenade, a thrown weapon): its first think in the player's time.
-    if (playerTime.spawns)
+    if (captured)
     {
         const int owner = EDICT_TO_PROG(ent);
-        for (int i = svs.maxclients + 1; i < qcvm->num_edicts; i++)
+        for (const auto& ref : playerTime.spawned)
         {
-            edict_t* const e     = EDICT_NUM(i);
-            const bool     fresh = i >= playerTime.edicts || playerTime.wasFree[static_cast<za::SizeT>(i)] != 0;
-            if (fresh && !e->free && e->v.owner == owner && e->v.nextthink > static_cast<float>(time))
+            edict_t* const e = ref.get();
+            if (e && e->v.owner == owner && missileType(e) && e->v.nextthink > static_cast<float>(time))
             {
                 e->v.nextthink = static_cast<float>(time + (static_cast<double>(e->v.nextthink) - time) * s);
             }

@@ -692,10 +692,40 @@ struct Guard
 // Earlier contact can jam the rifle against the hip and prevent the arm from turning.
 inline constexpr float barrelStuckSeconds = 1.75f;
 
+// A downed gunner's arm planned round its own body (gunclear, vr_ragclear.cpp): the pose kept (its hand's way from its
+// shoulder, where its elbow points, how far out), the gun's angle off you and its gap to its body in it (m), and the
+// arm led there (`hand`, its way times its reach; `bow` its elbow's way).
+struct Clear
+{
+    bool      on{false};
+    glm::vec3 way{0.f}, pole{0.f};
+    int       reach{0};
+    float     off{0.f}, gap{0.f};
+    glm::vec3 hand{0.f}, handVel{0.f}, bow{0.f}, bowVel{0.f};
+    za::U32   turn{0u}, fine{0u}; // where its look round has got to
+    float     blocked{0.f};       // its arm held off the pose kept for a while (0..1): nearer poses preferred
+    float     stuck{0.f};         // no clear pose points at you, or its arm can't get there, for a while (0..1)
+    // Blocked, its gun caught on its own body: a pose it goes through first, round what is in the way.
+    bool      via{false};
+    glm::vec3 viaWay{0.f}, viaPole{0.f};
+    int       viaReach{0};
+    float     viaFor{0.f}; // s: on its way there
+    // Its whole body turned to where a clear pose is (aimRoll, aimPivot): kept while that is good.
+    bool      turning{false}, turned{false}; // a turn found; ... and gone to
+    glm::vec3 heading{0.f};                  // its spine's way then (world, level)
+    float     front{0.f};                    // its chest's front then, from up about its spine (rad)
+    glm::vec3 turnWay{0.f}, turnPole{0.f};   // the arm's pose then, its chest's axes
+    int       turnReach{0};
+    float     turnFor{0.f}; // s: turned, and still stuck
+    za::U32   turnLook{0u};
+};
+
 struct Aim
 {
     bool      on{false};
+    Clear     clear{};
     float     buried{0.f}; // seconds the barrel has stayed inside the lower body
+    float     lift{0.f};   // how far its hand is held up and out to take the barrel off it; past 1: still in it
     int       gunArm{-1};  // arm carrying the weapon shape, if known
     int       arm{-1};     // the arm it reached with last frame (-1 none yet)
     double    from{0.0}, until{0.0};
@@ -755,6 +785,7 @@ struct Goal
                           // forearm (its axes), the arm swivelled to turn it towards `look` from `pos` (zero: none)
     glm::vec3 point{0.f}; // Hand, onPoint: the point on the forearm (its axes, rest units) taken to `pos`, not the hand
     bool      onPoint{false};
+    glm::vec3 pole{0.f}; // Gun: the way its elbow points from its shoulder-to-hand line (world, unit; zero: as it does)
     float     angle{0.f};     // Torso: its most bend and twist (rad)
     float     duration{0.5f}; // s: the min-jerk path's time
     float     strength{0.5f}; // 0..1: its joints' strength (their springs and motor caps)
@@ -1024,6 +1055,10 @@ struct Context
     int       gunPart{-1};
     bool      secondGrip{false};
     glm::vec3 secondGripAt{0.f};
+    // Its aimed weapon's box where it is now (world, metres; half sizes, x along the barrel) and its hand's part (-1 none).
+    int       gunHand{-1};
+    glm::vec3 gunMid{0.f}, gunHalf{0.f};
+    glm::quat gunTurn{1.f, 0.f, 0.f, 0.f};
 };
 
 // The drive started on a ragdoll just made (vr_box3d.cpp createRagdoll, its joints made): `joints` each part's

@@ -8,6 +8,7 @@
 #include "vr_ao_internal.hpp"
 #include "vr_diskcache.hpp"
 #include "vr_sha256.hpp"
+#include "Zancle/Base/Macros.hpp"
 #include "Zancle/Base/Memcmp.hpp"
 #include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/SizeT.hpp"
@@ -20,14 +21,9 @@ using namespace qvr;
 using namespace qvr::ao::detail;
 
 // ----------------------------------------------------------------------------
-// The bakes kept on disk (vr_ao_cache): `<cache root>/ao/v<BAKE_VERSION>/<key>.ao` (vr_diskcache.hpp), beside the
-// normal maps' and the hulls' caches. <key> is the SHA-256 of everything a bake reads: its numbers (RAYS, the shares,
-// the rays' directions), Quake's vertex normals, and the model's poses (with their normal indices), triangles, scale
-// and origin; so a changed model, or changed numbers, never reads an old file. A file is read and checked (magic,
-// version, sizes, the whole key, its bytes' FNV-1a) on the bake task's thread, never the main thread; anything amiss
-// is baked again and written over. Written beside its place and renamed (another copy of the game never reads half a
-// file). The bake task's first write in each game directory removes the other versions' folders, and the oldest files
-// past CACHE_BUDGET.
+// Use the common disk packs. The index's 64-bit key only locates a candidate. The record carries the
+// complete SHA-256 digest of the model and bake parameters followed by the visibility bytes. The pack
+// checks the data hash. Loose v1 files retain their original header and checks until successfully migrated.
 
 namespace
 {
@@ -66,12 +62,11 @@ namespace qvr::ao::detail
 
 [[nodiscard]] sha256::Digest bakeKey(const BakeJob& job)
 {
-    za::Vector<unsigned char> bytes;
-    const auto                put = [&bytes](const void* data, za::SizeT n)
+    sha256::Hasher hasher;
+    const auto     put = [&hasher](const void* data, za::SizeT n)
     {
-        const za::SizeT at = bytes.size();
-        bytes.resize(at + n);
-        ZA_MEMCPY(bytes.data() + at, data, n);
+        if (n)
+            hasher.update(data, n);
     };
     const char tag[8] = {'q', 'v', 'r', 'a', 'o', 'k', 'e', 'y'};
     put(tag, sizeof(tag));
@@ -89,7 +84,7 @@ namespace qvr::ao::detail
     put(&job.origin, sizeof(job.origin));
     put(job.verts.data(), job.verts.size() * sizeof(trivertx_t));
     put(job.tris.data(), job.tris.size() * sizeof(Tri));
-    return sha256::of(bytes.data(), bytes.size());
+    return hasher.finish();
 }
 
 [[nodiscard]] za::String versionDir()
@@ -97,7 +92,7 @@ namespace qvr::ao::detail
     return diskcache::folderOf(diskcache::Product::AO, buildName().cStr());
 }
 
-[[nodiscard]] za::String fileFor(const sha256::Digest& key)
+[[nodiscard]] static za::String fileFor(const sha256::Digest& key)
 {
     char hex[65];
     sha256::toHex(key, hex);
@@ -106,10 +101,10 @@ namespace qvr::ao::detail
 }
 
 // The model's file, checked whole: its bytes into `vis` (numposes x numverts).
-[[nodiscard]] FileRead readBake(const za::String&          path,
-                                const BakeJob&             job,
-                                const sha256::Digest&      key,
-                                za::Vector<unsigned char>& vis)
+[[nodiscard]] static FileRead readLoose(const za::String&          path,
+                                        const BakeJob&             job,
+                                        const sha256::Digest&      key,
+                                        za::Vector<unsigned char>& vis)
 {
     FILE* in = Sys_fopen(path.cStr(), "rb");
     if (!in)
@@ -126,38 +121,71 @@ namespace qvr::ao::detail
     {
         vis.resize(count);
         char extra;
-        ok = fread(vis.data(), 1, count, in) == count && fread(&extra, 1, 1, in) == 0 &&
+        ok = fread(vis.data(), 1, count, in) == count && fread(&extra, 1, 1, in) == 0 && !ferror(in) &&
              fnv64(vis.data(), count) == h.payloadHash;
     }
     fclose(in);
     return ok ? FileRead::Read : FileRead::Rejected;
 }
 
-[[nodiscard]] bool writeBake(const za::String& path, const BakeJob& job, const sha256::Digest& key)
+namespace
 {
-    FileHeader h{};
-    ZA_MEMCPY(h.magic, FILE_MAGIC, 4);
-    h.version  = BAKE_VERSION;
-    h.numverts = static_cast<za::U32>(job.numverts);
-    h.numposes = static_cast<za::U32>(job.numposes);
-    ZA_MEMCPY(h.key, key.bytes, sizeof(h.key));
-    h.payloadBytes                = job.vis.size();
-    h.payloadHash                 = fnv64(job.vis.data(), job.vis.size());
-    const diskcache::Part parts[] = {{&h, sizeof(h)}, {job.vis.data(), job.vis.size()}};
-    if (!diskcache::writeAtomic(path, parts, 2))
-    {
-        return false;
-    }
-    diskcache::noteWrite(diskcache::Product::AO, sizeof(h) + job.vis.size());
-    return true;
+constexpr char recordMagic[] = "QVRA";
+
+za::U64 indexKey(const sha256::Digest& key)
+{
+    za::U64 prefix;
+    ZA_MEMCPY(&prefix, key.bytes, sizeof(prefix));
+    return prefix;
 }
 
-// The version's folder made ready (once a session: the other versions' folders removed, then the oldest files past
-// its budget, CACHE_BUDGET; vr_diskcache.cpp).
-void pruneOnce()
+void storeBake(const BakeJob& job, const sha256::Digest& key, const za::Vector<unsigned char>& vis, za::String loose)
 {
-    static_assert(CACHE_BUDGET == 64ull << 20, "vr_diskcache.cpp's products table keeps the AO's budget");
-    (void)diskcache::prepare(diskcache::Product::AO, buildName().cStr());
+    za::Vector<char> data;
+    data.resize(sizeof(key.bytes) + vis.size());
+    ZA_MEMCPY(data.data(), key.bytes, sizeof(key.bytes));
+    ZA_MEMCPY(data.data() + sizeof(key.bytes), vis.data(), vis.size());
+    diskcache::writePacked(diskcache::Product::AO,
+                           buildName().cStr(),
+                           indexKey(key),
+                           recordMagic,
+                           static_cast<unsigned>(job.numverts),
+                           static_cast<unsigned>(job.numposes),
+                           data.data(),
+                           data.size(),
+                           ZA_MOVE(loose));
+}
+} // namespace
+
+FileRead readBake(const BakeJob& job, const sha256::Digest& key, za::Vector<unsigned char>& vis)
+{
+    za::Vector<char> data;
+    unsigned         verts, poses;
+    if (diskcache::lookupPacked(diskcache::Product::AO, buildName().cStr(), indexKey(key), recordMagic, verts, poses, data))
+    {
+        const za::SizeT count = static_cast<za::SizeT>(job.numposes) * job.numverts;
+        if (verts != static_cast<unsigned>(job.numverts) || poses != static_cast<unsigned>(job.numposes) ||
+            data.size() != sizeof(key.bytes) + count || ZA_MEMCMP(data.data(), key.bytes, sizeof(key.bytes)) != 0)
+        {
+            return FileRead::Rejected;
+        }
+        vis.resize(count);
+        ZA_MEMCPY(vis.data(), data.data() + sizeof(key.bytes), count);
+        return FileRead::Read;
+    }
+
+    za::String     path   = fileFor(key);
+    const FileRead result = readLoose(path, job, key, vis);
+    if (result == FileRead::Read)
+    {
+        storeBake(job, key, vis, ZA_MOVE(path));
+    }
+    return result;
+}
+
+void queueBakeWrite(const BakeJob& job, const sha256::Digest& key)
+{
+    storeBake(job, key, job.vis, {});
 }
 
 } // namespace qvr::ao::detail

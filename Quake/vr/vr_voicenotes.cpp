@@ -908,8 +908,7 @@ void replayStats_f()
 
 constexpr const char* noteTestName   = "vr_note_test";
 constexpr int         noteTestKey    = 'm';
-constexpr int         noteTestHold   = 90;  // frames held: 1.25 s of the tone at 72 a second (over minSeconds)
-constexpr int         noteTestGiveUp = 900; // frames waiting for the files (safety net)
+constexpr int         noteTestGiveUp = 900; // per phase, if the recording or its writer stalls
 
 struct NoteTest
 {
@@ -990,7 +989,10 @@ void noteTestFrame()
             t.shownRec = true;
         }
         t.warned = t.warned || silentWarn;
-        if (t.frames >= (t.silent ? noteTestHold * 2 : noteTestHold))
+        // The tone advances by host_frametime. A fixed frame count can be shorter than a valid
+        // note on a fast headset or an uncapped flat client.
+        const double required = t.silent ? silentWarnSeconds : minSeconds;
+        if (noteRecordedSeconds() > required || t.frames >= noteTestGiveUp)
         {
             Key_Event(noteTestKey, false);
             t.step   = 2;

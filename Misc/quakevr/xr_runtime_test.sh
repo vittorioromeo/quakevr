@@ -606,6 +606,12 @@ layered one "$W/bad.json" "" "" $BAD $OFF &
 layered fails "$W/bad.json" "" "" $BAD &
 layered crash "$W/bad.json" "" "" FAKEXR_HEADSET=fakexr_vd FAKEXR_FAULT_IMAGES=fakexr_vd $OFF &
 wait
+# The instance itself: a layer stops it (the runtime is there, it lists its extensions); then no runtime there at all (its
+# manifest names a library that doesn't exist): the same -51, one try.
+mkdir -p "$W/gone"
+printf '{\n  "file_format_version": "1.0.0",\n  "runtime": {\n    "library_path": "./no_such_runtime.dll"\n  }\n}\n' > "$W/gone/virtualdesktop-openxr.json"
+layered instance "$W/bad.json" "" "" FAKEXR_HEADSET=fakexr_vd FAKEXR_FAIL_INSTANCE=fakexr_vd $OFF &
+layered gone "$W/bad.json" "vr_xr_test_runtimes \"$W/gone/virtualdesktop-openxr.json\";vr_xr_test_active \"\";" "" $OFF &
 layered none "" "" "" $BAD &
 layered switched "$W/bad.json" "vr_xr_api_layers 0;" "vr_xr_api_layers 1;" $BAD &
 layered fixed "$W/fixed.json" "" "" $BAD &
@@ -623,6 +629,12 @@ check "$W/fails.log" "it fails both ways: the flat screen, the first try's reaso
     "failed to start openxr" "^startmode: reason: VR session setup failed.*VDXR / session / XR -6"
 made fails 2 "... two tries, no more"
 check "$W/crash.log" "a crash in the swapchains: the same" "crashed inside xrEnumerateSwapchainImages" "tries it again without the API" "VR started without the add-on layer"
+check "$W/instance.log" "a layer stops the instance: the same" "xrCreateInstance failed: XR_ERROR_RUNTIME_UNAVAILABLE" "once more without the API layers" \
+    "VR started without the add-on layer XR_APILAYER_TEST_bad" "VR: started openxr"
+# (The first start calls xrCreateInstance twice: its own retry without the debug messenger; the second start once.)
+made instance 3 "... two calls in the first start, one in the second"
+check "$W/gone.log" "no runtime there: the flat screen" "xrCreateInstance failed: XR_ERROR_RUNTIME_UNAVAILABLE" "failed to start openxr"
+if grep -q "once more without" "$W/gone.log"; then echo "FAIL: no runtime there: tried again"; fails=$((fails + 1)); else echo "PASS: ... one try"; fi
 for t in none:"no layers" switched:"the layers off already (vr_xr_api_layers 0)" fixed:"a layer without a switch" nohmd:"no headset"; do
     made "${t%%:*}" 1 "${t#*:}: one try"
 done

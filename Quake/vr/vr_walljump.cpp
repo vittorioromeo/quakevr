@@ -1234,8 +1234,8 @@ float serverKicked(edict_t* ent, const Kick& k)
     const float     volume  = za::clamp(vr_walljump_volume.value, 0.f, 1.f);
     report.knocks           = 0;
     report.offEntity        = offEnt ? NUM_FOR_EDICT(kicked) : 0;
-    report.material = offEnt ? physsound::wallKickOff(ent, at, kicked, volume, report.knocks)
-                             : physsound::wallKick(ent, at + k.normal * 8.f, k.normal, wallEnt, volume, report.knocks);
+    report.material         = offEnt ? physsound::wallKickOff(ent, at, kicked, volume, report.knocks)
+                                     : physsound::wallKick(ent, at, k.normal, wallEnt, volume, report.knocks);
     // (impacts) Off a live monster: a one-handed shove on it (the game's, VR_Bash_Hit: a stagger, rarely a fall).
     // (wallreact) Always a reaction with vr_walljump_enemy_react: gameShove's fallbacks.
     report.shoved          = 0;

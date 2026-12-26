@@ -1,6 +1,7 @@
 // Local views read synchronous server geometry. A remote connection
 // receives bounded, reliable pages followed by trigger changes only.
 #include "vr_portals_scene.hpp"
+#include "vr_teleport_aim.hpp"
 #include "vr_protocol.hpp"
 #include "vr_mem.hpp"
 #include "vr_map_resources.hpp"
@@ -24,8 +25,9 @@ namespace
 {
 struct Replica : GateSet
 {
-    int  expected = 0;
-    bool walking  = false;
+    za::Vector<teleport::PlainTeleporter> plain;
+    int                                   expected = 0;
+    bool                                  walking  = false;
 
     bool ready() const
     {
@@ -33,7 +35,7 @@ struct Replica : GateSet
     }
     auto members()
     {
-        return mem::list(sides, exits, expected, walking);
+        return mem::list(sides, exits, plain, expected, walking);
     }
 };
 mem::Cache<Replica> remote{"portal replica", mem::MapChange};
@@ -79,8 +81,26 @@ void parseScene()
     if (msg_badread || net_message.cursize - msg_readcount < 5)
         Host_Error("Truncated portal header");
     const int count = MSG_ReadShort(), first = MSG_ReadShort(), walk = MSG_ReadByte();
-    if (!mapresources::isReplica(map) || count < 0 || count > maxSides || first < 0 || first > count || walk < 0 ||
-        walk > 1 || (first && (remote.expected != count || first != static_cast<int>(remote.sides.size()))))
+    if (count < 0)
+    {
+        const int total = -1 - count, n = walk;
+        if (!mapresources::isReplica(map) || total > maxSides || n < 0 || n > pageSize || first < 0 ||
+            first > static_cast<int>(remote.plain.size()) || first + n > total ||
+            net_message.cursize - msg_readcount < n * plainBytes)
+            Host_Error("Invalid plain teleporter page");
+        remote.plain.resize(za::min(total, za::max(static_cast<int>(remote.plain.size()), first + n)));
+        for (int i = first; i < first + n; ++i)
+        {
+            auto& t = remote.plain[i];
+            t       = {readPoint(), readPoint(), readPoint(), component()};
+            if (glm::any(glm::greaterThan(t.mins, t.maxs)))
+                Host_Error("Invalid plain teleporter bounds");
+        }
+        Con_DPrintf("VR portal: plain triggers %d of %d\n", static_cast<int>(remote.plain.size()), total);
+        return;
+    }
+    if (!mapresources::isReplica(map) || count > maxSides || first < 0 || first > count || walk < 0 || walk > 1 ||
+        (first && (remote.expected != count || first != static_cast<int>(remote.sides.size()))))
         Host_Error("Invalid portal scene page");
     if (!first)
     {
@@ -115,6 +135,10 @@ void parseScene()
 
 namespace detail
 {
+const za::Vector<teleport::PlainTeleporter>& remotePlain()
+{
+    return remote.plain;
+}
 const GateSet& viewGates()
 {
     if (const auto* local = localSource())
@@ -127,11 +151,17 @@ bool viewReady(const qmodel_t* world, bool refresh)
         return local->prepare(world, refresh);
     return remote.ready() && mapresources::isReplica(world);
 }
+// The server decides which triggers are carried by gates. A low-cost
+// renderer can still aim through those gates using the replicated geometry.
+bool remoteWalk()
+{
+    return remote.ready() && remote.walking;
+}
 bool viewWalk(bool ensure)
 {
     if (const auto* local = localSource())
         return local->walk(ensure);
-    return remote.ready() && remote.walking && enabled() && vr_portals.value > 0.f && vr_portals_walk.value > 0.f;
+    return remoteWalk() && enabled() && vr_portals.value > 0.f && vr_portals_walk.value > 0.f;
 }
 bool viewOpen(const Side& side, bool playerOnly)
 {

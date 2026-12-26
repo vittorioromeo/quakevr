@@ -28,8 +28,8 @@ BAD = re.compile(golden.BAD_LINES.pattern + r"|^(?:Host_Error.*|qvk: .*|.*GL err
 
 def commands(scene, args):
     text = scene.commands(args.pre)
-    if scene.until:  # (a test of the game's, which goes on by itself for as long as it needs: under 3000 frames)
-        return text + ";wait%d;echo NULL_DONE;echo GOLDEN_DONE;toggleconsole;quit" % max(3000, args.frames)
+    if scene.until:
+        return scene.ending(text, "wait%d;echo NULL_DONE;echo GOLDEN_DONE;toggleconsole;quit" % args.frames)
     done = "echo GOLDEN_DONE"
     assert text.count(done) == 1
     return text.replace(done, "wait%d;echo NULL_DONE;%s" % (args.frames, done))
@@ -60,7 +60,7 @@ def run(scene, args, lane):
     if scene.until and not re.search(scene.until, console):
         problems.append("no line like %r" % scene.until)
     wrote = len(re.findall(r"^Wrote (?:eyeshots|screenshots)/\S+\.png", console, re.M))
-    if not args.undrawn and not scene.until and wrote != len(scene.files()):
+    if not args.undrawn and wrote != len(scene.files()):
         problems.append("%d pictures of %d" % (wrote, len(scene.files())))
     problems += sorted(set(BAD.findall(text + "\n" + console)))[:4]
     return problems, time.time() - t0

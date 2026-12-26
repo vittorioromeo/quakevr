@@ -2435,7 +2435,7 @@ void worldBuckets(const WorldDecal& d, za::U32 mask, za::Vector<za::U32>& out)
 [[nodiscard]] bool worldReachStale()
 {
     return worldReachModel != cl.worldmodel || worldReachVerts != worldReachVertexCount() ||
-           worldReachPerf != (static_cast<int>(r_perf_off.value) & (worldReachPerfOff | worldReachPerfNone));
+           worldReachPerf != (r_perf_mask & (worldReachPerfOff | worldReachPerfNone));
 }
 
 // The base: every vertex walks but the world model's own faces' (the brush entities' are not walked anyway, retro.w 0;
@@ -2570,7 +2570,7 @@ void worldReachMark(const WorldDecal& w, za::Vector<za::U32>& out)
 void worldReachBuild()
 {
     QVR_PROFILE("decal reach");
-    worldReachPerf = static_cast<int>(r_perf_off.value) & (worldReachPerfOff | worldReachPerfNone);
+    worldReachPerf = r_perf_mask & (worldReachPerfOff | worldReachPerfNone);
     worldReachOn   = !(worldReachPerf & worldReachPerfOff);
     if (worldReachModel != cl.worldmodel || worldReachVerts != worldReachVertexCount())
     {
@@ -4028,7 +4028,7 @@ extern "C" void VR_DecalsFrame(float clock[4])
     clock[1] = static_cast<float>(life);
     // questopt5-14 (r_perf_off 16777216, a measure: the live marks not drawn): the world shader's walk skipped.
     // 2: with no permanent layer to bake them the marks stay live, and darken and dry in their own time (DecalsAt).
-    clock[2] = (static_cast<int>(r_perf_off.value) & 16777216) ? 0.f : (permdecals::on() ? 1.f : 2.f);
+    clock[2] = (r_perf_mask & 16777216) ? 0.f : (permdecals::on() ? 1.f : 2.f);
     clock[3] = static_cast<float>(retro::categorySet(retro::Category::Decals)); // their retro set (0 none)
 }
 

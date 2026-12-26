@@ -55,8 +55,6 @@ struct BatchResult
 
 // Whether a light.exe is found (toolLine's look, at most every 2 s; at once after a download finished).
 [[nodiscard]] bool toolFound();
-// Whether VisPatch's data files are found (See-Through Liquids can patch id's maps; looked for with the tool).
-[[nodiscard]] bool seeThroughAvailable();
 // What the page shows of the tool (found, a download running, its result) and of VisPatch's data (found), as a number:
 // a change rebuilds the page.
 [[nodiscard]] int toolPageState(bool asLastFound = false); // (true: the files not looked for again)

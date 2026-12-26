@@ -12,8 +12,6 @@ Tests that fail on next: the kit's `NEXT_FAILS.md`. Flaky tests the runners know
 change a test's limits before the cause is known.
 
 ### In the game
-- **An armed body's yaw** sometimes spins tens of degrees a frame. Cause unknown (seen 12-25).
-- **A grunt with a revolver lying on its back** never fires it (`vr_agrunt_test` 237).
 - **The off hand on a large crate, its wrist twisted over 40 degrees**: fingers 3 to 7 cm off it, in both hands and after the
   main one lets go (`carry2h::drawnTurn`'s limit). `carry/grip_reach_test.py` with x -0.08: 2.2 cm. The rest: ROUND30 "handhold".
 - **Quest 2: black screen with sound** (beta 14, a player's logs: no shader link error, 12 storage blocks a stage). Next: a
@@ -28,9 +26,9 @@ change a test's limits before the cause is known.
   left the hand after a shaft hit (1 run of 10).
 - **Leaning**: Copper, Rogue's eel and lavaman, and AD's own checkattack don't aim at a leaning player. Start:
   `VR_Lean_Clear` as fight.cpp calls it (ROUND26 "leanaim").
-- **Fists and gun bashes on a wall** still have the slap and the ricochet a kick had (ROUND29 "kicksound").
-- **Sounds sent from right on a wall's face** lose 10 dB: `outOfSolid` (vr_audio.cpp) moves only those inside it. Kicks and
-  wall jumps are mended; others not checked.
+- **Long guns lying down**: the grunt's rifle, launchers, AD's plasma gun and defender, Quoth's defender aim from 3 or 4 of 5 places (were 5,
+  through their own bodies): `vr_agrunt_test` 248, 264, 284. Next: hold them by both hands, or the stock over the shoulder
+  (GUN_CLEARANCE.md). Medium.
 - **A staggering grunt's off hand** ends over 6 units from its gun's grip in 2 of 12 (ROUND28 "gunfriction").
 - **Ragdoll climb** at seed 8: the pull works 4 times of 6 (archive/ROUND25.md "Ragdoll climb leftovers").
 - **Finite water**: a spill under a lip is unproven (`lipcheck` needs a breach whose tunnel dips). Online, a Toolgun brush
@@ -60,7 +58,9 @@ change a test's limits before the cause is known.
 - **Thunder**: the ground and the walls flash too (archive/ROUND28.md "thunder").
 - **A burning player** costs up to 7 ms every half second.
 - **Big fights**, every monster awake (Quest 3, 12-25, main thread a frame): ad_magna 15.8 ms, ad_sepulcher 15.3, ad_tears
-  56.7 (before "reachyou" in ROUND30, which cut its path searches: to be measured again on the Quest).
+  56.7. The next evening's build (with "reachyou" of ROUND30, which cut its path searches), over the first 20 s after waking them, builds in turn,
+  2 launches each: ad_tears 74.9 and 73.3 -> 64.1 and 61.2 (13.3 -> 15.7 frames a second); calm, no difference. Not to be compared with the 56.7:
+  another stretch of the fight. The ticks still hold it.
 - **Memory in ad_tears**, what is left to take (ROUND29 "memory"):
   - Hulls kept of the map just left, 187 MB: `vr_hull_keep 0` frees them; going back costs 1 s on the PC (Quest: not timed).
   - World textures held twice, 91 MB: each a view of its array's layer (`glTextureView`, unproven there). Medium.
@@ -79,6 +79,10 @@ change a test's limits before the cause is known.
   `world_switch_test.sh`; a steep or drop spawn map; a drill bit hidden and shown again.
 - **`vr_hull_preloadtest`**: 36, 56, 24 and 18 hulls missing on e1m1, e2m1, vrstart and ad_tears, on every build tried.
 - **`vr_wornpack_test` 21**: the death knight's pack box, and a shot through it. 33 once gave no verdict in 420 s.
+- **`vr_wornpack_test` 3, 13, 33, "thrown"** (vrtesthall, 3 of 9 runs; none of 15 on e1m1): the body flies -15 to 4 units, 8.7 asked. Carried, it
+  trails the hand by 13 to 33 units either way and the hold is at its cap (1.2 times its weight) before the swing, so 17.5 units of
+  swing add nothing. Bringing the hand over the pack first helped the hall (8 of 9) but not e1m1 (8 of 9): not kept. Next: film
+  seed 1 of 13 and 2 of 3 from the side (`vr_mock_camera 2.2 1.3 -0.9 0 90`), and see what holds the body as it is pulled.
 - **`flatwall` "tilted"**: a shotgun at a wall peaks 0.1125 degrees off (0.1 allowed). Run it again: ff4c1ce694 changed the
   wall search. From run to run: `flateject` `ssg` and `vr`, `flatmelee_test.sh`'s last check.
 - **Kicks** (vrtesthall): `flat_kick_tilt_test` seldom gets its downed grunt; `flat_kick_jump_test` lands at 5.05 units (4

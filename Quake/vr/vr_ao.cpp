@@ -1067,8 +1067,8 @@ int    diskHits      = 0;   // read from their files
 double diskSeconds   = 0.0; // those reads (the bake task's thread: hashing, reading, checking)
 int    diskMisses    = 0;   // baked: no file (or one not whole, not this model's)
 int    diskRejected  = 0;   // of those, a file was there
-int    diskWritten   = 0;
-int    checkSame     = 0; // vr_ao_cache 2: baked anyway, the same as the file
+int    diskQueued    = 0;   // seat-shared: writes queued by the one model bake worker, counted at integration
+int    checkSame     = 0;   // vr_ao_cache 2: baked anyway, the same as the file
 int    checkDiffered = 0;
 
 za::Array<glm::vec3, RAYS> rayDirections()
@@ -1714,15 +1714,13 @@ void runBake(BakeJob& job)
     const auto t0 = za::Clock::nowNanoseconds();
     // The disk cache first: a file of this very bake is all it takes.
     sha256::Digest            key{};
-    za::String                path;
     za::Vector<unsigned char> fromFile;
     FileRead                  read = FileRead::Missing;
     if (job.cacheMode > 0)
     {
         key             = bakeKey(job);
-        path            = fileFor(key);
         const double r0 = Sys_DoubleTime();
-        read            = readBake(path, job, key, fromFile);
+        read            = readBake(job, key, fromFile);
         job.rejected    = read == FileRead::Rejected;
         if (read == FileRead::Read)
         {
@@ -1762,8 +1760,8 @@ void runBake(BakeJob& job)
             return;
         }
     }
-    pruneOnce();
-    job.written = writeBake(path, job, key);
+    queueBakeWrite(job, key);
+    job.writeQueued = true;
 }
 
 // The bake itself, into job.vis: its poses shared out among up to `maxThreads` of the pool's threads (1: all on this
@@ -1911,7 +1909,7 @@ void integrateBakes()
             }
             diskMisses += job->cacheMode > 0 && job->checked == 0;
             diskRejected += job->rejected;
-            diskWritten += job->written;
+            diskQueued += job->writeQueued;
             checkSame += job->checked > 0;
             if (job->checked < 0)
             {
@@ -2227,14 +2225,14 @@ void cacheInfo_f()
 {
     Con_Printf(
         "vr_ao_cache %d: %d read from disk (%.1f ms on the bake task, %.2f ms each), %d baked for want of a file (%d "
-        "of them rejected: not whole, or not this model's), %d written\n",
+        "of them rejected: not whole, or not this model's), %d queued for writing\n",
         static_cast<int>(vr_ao_cache.value),
         diskHits,
         diskSeconds * 1000.0,
         diskHits ? diskSeconds * 1000.0 / diskHits : 0.0,
         diskMisses,
         diskRejected,
-        diskWritten);
+        diskQueued);
     if (checkSame + checkDiffered > 0)
     {
         Con_Printf("vr_ao_cache 2: %d bakes compared with their files, %d differed\n",
@@ -2481,11 +2479,10 @@ int ao::warmBake(const char*          name,
             job.tris.pushBack(t);
         }
     }
-    job.scale                 = {scale[0], scale[1], scale[2]};
-    job.origin                = {origin[0], origin[1], origin[2]};
-    const sha256::Digest key  = bakeKey(job);
-    const za::String     path = fileFor(key);
-    if (files::isFile(path.cStr()))
+    job.scale                = {scale[0], scale[1], scale[2]};
+    job.origin               = {origin[0], origin[1], origin[2]};
+    const sha256::Digest key = bakeKey(job);
+    if (readBake(job, key, job.vis) == FileRead::Read)
     {
         return 0;
     }
@@ -2494,6 +2491,6 @@ int ao::warmBake(const char*          name,
     {
         return -1;
     }
-    pruneOnce();
-    return writeBake(path, job, key) ? 1 : -1;
+    queueBakeWrite(job, key);
+    return 1;
 }

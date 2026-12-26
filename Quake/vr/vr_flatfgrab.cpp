@@ -61,9 +61,6 @@
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sin.hpp"
-#include "Zancle/Math/Tan.hpp"
-
-extern "C" cvar_t scr_fov, scr_fov_adapt; // gl_screen.c
 
 namespace qvr::flatfgrab
 {
@@ -480,41 +477,39 @@ void carryPose(hands::State& s, int h, const glm::vec3& aim)
     flatbulk::Fit&        fit = gs().fit[h];
     const int             ent = held::placeInHand(h, origin, axes, both, other);
     const hands::State&   s   = hands::current();
-    za::Vector<glm::vec3> outer, inHand;
     if (ent == 0 || both || !s.valid)
     {
         return ent == 0 && fit.on && fit.ent == held::heldEntity(h);
     }
-    const float     w = static_cast<float>(za::max(vid.width, 1)), tall = static_cast<float>(za::max(vid.height, 1));
-    const float     wide = scr_fov_adapt.value != 0.f ? za::max(1.f, w / tall * 0.75f) : 1.f;
-    const float     half = wide * za::tan(glm::radians(za::clamp(scr_fov.value, 10.f, 170.f)) * 0.5f);
-    const glm::vec2 lens{half, half * tall / w};
+    const glm::vec2 lens = flatbulk::viewLens();
+    if (lens.x <= 0.f || lens.y <= 0.f)
+        return false;
     const bool      still = glm::distance(gs().fitWas[h], origin) < 0.02f;
     gs().fitStill[h]      = still ? gs().fitStill[h] + dt : 0.f;
     gs().fitWas[h]        = origin;
-    if (flatbulk::fits(fit, ent, origin, axes, lens) || gs().fitStill[h] < 0.05f)
-    {
+    held::DrawnAs shape;
+    if (gs().fitStill[h] < 0.05f || !held::drawnAs(ent, shape))
         return fit.on && fit.ent == ent;
-    }
-    fit        = flatbulk::Fit{};
-    fit.ent    = ent;
+
+    const glm::vec3 off = flatplay::shoulderOf(s, h) - s.head;
+    glm::vec3       fwd, right, up;
+    hands::angleVectors({0.f, s.headAngles.y, 0.f}, fwd, right, up);
+    const glm::vec3 shoulder{glm::dot(off, fwd), -glm::dot(off, right), glm::dot(off, up)};
+    const auto      options = flatbulk::settings();
+    if (flatbulk::fits(fit, ent, origin, axes, lens, shape, options, shoulder))
+        return fit.on;
+
+    held::Outline outer, inHand;
+    held::outerPoints(shape, outer, inHand);
+    // Keep the previous target while its weight fades if the new fit is inactive.
+    fit.shape    = shape;
+    fit.options  = options;
+    fit.shoulder = shoulder;
+    fit.ent      = ent;
     fit.origin = origin;
-    fit.turn   = axes;
-    fit.lens   = lens;
-    if (held::outerPoints(ent, outer, inHand))
-    {
-        // (the shoulder off the eye: looking level, whatever the look now)
-        const glm::vec3 level{0.f, s.headAngles.y, 0.f};
-        const glm::vec3 off = flatplay::shoulderOf(s, h) - s.head;
-        glm::vec3       fwd, right, up;
-        hands::angleVectors(level, fwd, right, up);
-        flatbulk::solve(fit,
-                        outer,
-                        inHand,
-                        glm::vec3{glm::dot(off, fwd), -glm::dot(off, right), glm::dot(off, up)},
-                        flatplay::armReach(),
-                        h == HAND_OFF ? -1.f : 1.f);
-    }
+    fit.turn     = axes;
+    fit.lens     = lens;
+    flatbulk::solve(fit, outer, inHand, h == HAND_OFF ? -1.f : 1.f);
     return fit.on;
 }
 
@@ -857,6 +852,43 @@ void torchNailTest_f()
 
 void init()
 {
+    Cmd_AddCommand("vr_flat_bulk_test",
+                   ([]
+    {
+        testkit::Tally t;
+        flatbulk::Fit  f;
+        f.options          = flatbulk::settings();
+        f.lens             = {1.f, 1.f};
+        f.ent              = 1;
+        f.on               = true;
+        f.at               = glm::vec3{16.f, 4.f, -8.f};
+        const auto matches = [&](const held::DrawnAs& d, const flatbulk::Settings& opt)
+        { return flatbulk::fits(f, 1, f.origin, f.turn, f.lens, d, opt, f.shoulder); };
+        t.check(matches(f.shape, f.options), "flat_bulk", "stable hold");
+        auto d = f.shape;
+        d.size *= 2.f;
+        t.check(!matches(d, f.options), "flat_bulk", "scale changed");
+        d = f.shape;
+        ++d.frame;
+        t.check(!matches(d, f.options), "flat_bulk", "held part changed");
+        auto opt = f.options;
+        opt.reach += 1.f;
+        t.check(!matches(f.shape, opt), "flat_bulk", "arm reach changed");
+        const auto    last = f.at;
+        held::Outline points;
+        points.pushBack(glm::vec3{0.f});
+        flatbulk::solve(f, points, points, 1.f);
+        t.check(!f.on && f.at == last, "flat_bulk", "inactive fit retains fade target");
+        points.clear();
+        for (int i = 0; i < 8; ++i)
+            points.pushBack({i & 1 ? 36.f : -36.f, i & 2 ? 36.f : -36.f, i & 4 ? 36.f : -36.f});
+        flatbulk::solve(f, points, points, 1.f);
+        const auto first = f.at;
+        flatbulk::solve(f, points, points, -1.f);
+        flatbulk::solve(f, points, points, 1.f);
+        t.check(f.on && f.at == first, "flat_bulk", "cached grid survives changing hands");
+        t.verdict("flat_bulk");
+    }));
     Cmd_AddCommand("vr_flat_fg_report", flatfgrabReport_f);
     Cmd_AddCommand("vr_flat_fg_press", press_f);
     Cmd_AddCommand("vr_flat_torchnail_test", torchNailTest_f);

@@ -3144,6 +3144,7 @@ void W_GunMelee (float xHand)
 		G->trace_ent.set (&qfields::axhitme, 1.0f);
 		// entity victim = trace_ent; // (T_Damage may trace: an explosive box blowing up)
 		victim = G->trace_ent.ofs ();
+		const bool wallBlow = qc::VR_Melee_WallSound (xHand, true); // (wallsound; before the damage: it may trace)
 		// VR_HitBloodSplash(trace_ent, org, xdmg);
 		qc::VR_HitBloodSplash (G->trace_ent, org, xdmg);
 		// T_Damage_VRMelee (trace_ent, self, self, xdmg);
@@ -3156,6 +3157,11 @@ void W_GunMelee (float xHand)
 		}
 		// VRMeleeHapticByHand(xHand);
 		qc::VRMeleeHapticByHand (game::self (), xHand);
+		if (wallBlow)
+		{
+			qc::VRSetMeleeHitSoundPlayed (game::self (), xHand, G->TRUE_);
+			return;
+		}
 		// VR_SoundVaried(self, VRGetHandChannel(xHand), VR_Melee_HitSoundOn(victim, "fisthit.wav", FALSE), 1.0, ATTN_NORM);
 		t8 = (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand));
 		I (OFS_RETURN) = qc::VR_Melee_HitSoundOn (game::self (), Ent (victim), qstr::fisthit_wav, G->cVR_OffHand).id ();
@@ -3179,12 +3185,15 @@ void W_GunMelee (float xHand)
 		// VRMeleeHapticByHand(xHand);
 		qc::VRMeleeHapticByHand (game::self (), xHand);
 		// VR_SoundVaried(self, VRGetHandChannel(xHand), "player/axhit2.wav", 1, ATTN_NORM);
-		qc::VR_SoundVaried (G->self,
-		                    (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) +
-		                        (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)),
-		                    qstr::player_axhit2_wav,
-		                    1.0f,
-		                    G->TRUE_);
+		if (!qc::VR_Melee_WallSound (xHand, true)) // (wallsound)
+		{
+			qc::VR_SoundVaried (G->self,
+			                    (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) +
+			                        (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)),
+			                    qstr::player_axhit2_wav,
+			                    1.0f,
+			                    G->TRUE_);
+		}
 		// VRSetMeleeHitSoundPlayed(xHand, TRUE);
 		qc::VRSetMeleeHitSoundPlayed (game::self (), xHand, G->TRUE_);
 	}
@@ -3522,10 +3531,15 @@ void W_FistMelee (float xHand)
 	}
 	// org = trace_endpos - v_forward*4;
 	org = G->trace_endpos - (G->v_forward * 4.0f);
+	// (wallsound: a bare hand's, or a carried thing's without a sound of its own, on the level: its material's)
+	if (!bladeHeld && qc::VR_Debris_Is (Ent (held)) == 0.0f && qc::VR_Melee_WallSound (xHand, false))
+	{
+		playedsound = G->TRUE_;
+	}
 	// if(VRGetMeleeHitSoundPlayed(xHand) == FALSE && vr_melee_slap)
-	if ((((E (G->self)->melee_hit_sound_played * (xHand != G->cVR_OffHand)) +
-	      (E (G->self)->offhand_melee_hit_sound_played * (xHand == G->cVR_OffHand))) == G->cVR_OffHand) &&
-	    G->vr_melee_slap)
+	else if ((((E (G->self)->melee_hit_sound_played * (xHand != G->cVR_OffHand)) +
+	           (E (G->self)->offhand_melee_hit_sound_played * (xHand == G->cVR_OffHand))) == G->cVR_OffHand) &&
+	         G->vr_melee_slap)
 	{
 		// VR_SoundVaried(self, VRGetHandChannel(xHand), VR_Melee_HitSound(""), 1.0, ATTN_NORM);
 		t11 = (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand));

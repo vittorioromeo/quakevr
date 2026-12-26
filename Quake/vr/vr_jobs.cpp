@@ -266,6 +266,11 @@ void Task::post(Pool& pool, void (*fn)(void*), void* context, const za::SourceLo
     pool.post(detail::JobPtr<detail::Job>{job});
 }
 
+bool Task::ready() const noexcept
+{
+    return job->phase.loadAcquire() == 2;
+}
+
 void Task::wait() noexcept
 {
     job->wait();

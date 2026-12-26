@@ -185,6 +185,7 @@ QVR_TUNABLE(vr_decap_pop_projectile, "0.5") // any other projectile's kill at th
 
 // Combat > Other
 QVR_TUNABLE(vr_melee_carried_blade_stab, "0.75") // share of the fist's blow a blade carried in the hand (the loose bayonet) deals as a VR stab by its tip (its slash stays the fist's blow; flat play's blows untouched): about half the dagger's same stab, as its throw is
+QVR_TUNABLE(vr_melee_wall_volume, "0.9") // a fist's or a gun's blow on a wall, a door or a loose prop: how loud its material sounds (0: the old slap and clink)
 QVR_TUNABLE(vr_parry_muzzle_angle, "45") // degrees: a weapon whose far end (a gun's muzzle, a blade's tip) points within this of the attacker doesn't parry
 
 // Carrying and Throwing > Other
@@ -3800,6 +3801,15 @@ QVR_TUNABLE(vr_agrunt_ragfire_wrist, "1") // 1: its gun hand's wrist turns the g
 QVR_TUNABLE(vr_agrunt_ragfire_torso, "0.7") // its torso's strength turning it towards its target while it aims lying (0..1; ragfire3: on its back a crunch, its chest off the floor; on its side a twist; on its front an arch); 0 none
 QVR_TUNABLE(vr_agrunt_ragfire_lift, "40") // degrees: ... its torso bends or twists towards its target by at most this (shared over its spine's bones; their ranges clamp it)
 QVR_TUNABLE(vr_raggoals_gun_time, "0.55") // s: the gun goal's time (its hand and line on their min-jerk path to you)
+QVR_TUNABLE(vr_raggoals_gun_clear_up, "0.7") // its barrel lying through its own hips as it aims: its hand led up off them by this share of its arm's way to you, until it is clear
+QVR_TUNABLE(vr_raggoals_gun_clear_side, "0.7") // ... and out to its gun's side by this
+QVR_TUNABLE(vr_raggoals_gun_clear_most, "2.5") // ... and up to this many times both while the barrel stays in them
+QVR_TUNABLE(vr_raggoals_gun_solid_weight, "2") // gunclear: ... and weighs this many times vr_knockdown_gun_weight while its body pushes it (weightless, the push hardly moved its arm)
+QVR_TUNABLE(vr_raggoals_gun_plan, "20") // gunclear: a downed gunner's arm planned round its own body (vr_ragclear.cpp): this many fresh poses of it looked at a frame, beside those about the one kept; 0 its arm straight at you, as before
+QVR_TUNABLE(vr_raggoals_gun_plan_follow, "2.2") // gunclear: Hz: its arm led to the pose planned as a critically damped spring this fast
+QVR_TUNABLE(vr_raggoals_gun_plan_swing, "0.2") // the cost of each radian its gun arm has to swing to a pose
+QVR_TUNABLE(vr_raggoals_gun_plan_via, "1") // 0..1: its arm held back by its own body this much, a way round is looked for (2: never)
+QVR_TUNABLE(vr_raggoals_gun_plan_turn, "130") // gunclear: deg: no pose of its arm points its gun at you clear of its body: its whole body swivels on the floor up to this far, and rolls, to where one does; 0 it doesn't
 QVR_TUNABLE(vr_raggoals_gun_lift, "0") // m: the gun goal's hand this far above its shoulder's line to you (his "a bit above shoulder length"; ragfire3: 0.15 -> 0: the lift tilts the arm, and so the gun, up past what the wrist takes back; test 248 gun aim median/90% 23/87 -> 10/53 deg)
 QVR_TUNABLE(vr_raggoals_torso_time, "0.8") // s: the torso goal's time
 QVR_TUNABLE(vr_raggoals_torso_angle, "50") // degrees: the torso goal's most bend and twist towards you (lying; its joints' ranges clamp it)
@@ -3813,7 +3823,7 @@ QVR_TUNABLE(vr_raggoals_gun_follow, "1.2") // ragfirespring: Hz: the gun goal's 
 QVR_TUNABLE(vr_raggoals_torso_motor, "1") // ragfirespring: 0..1: the aim's torso goal's joints' motors driven along its path at this share; 0 they brake (its springs alone lift and turn it). Measured: 0 steadies the chest most (before the felt damping it rocked at about 1.5 Hz under the arm), but it lifts less and its face aims worse on its back (test 237: 50 deg off, its check 45); with Downed Aim Damping, 1 (as before) is nearly as steady (test 264)
 QVR_TUNABLE(vr_raggoals_roll, "2.5") // rad/s: lying, aiming at you on its off-hand side, it rolls onto its side to face you (its gun arm on top) at most this fast (ragfire2 night, vr_ragactive.cpp aimRoll); 0 never
 QVR_TUNABLE(vr_raggoals_roll_gain, "3") // per s: ... its roll speed this times the angle left (rad), up to vr_raggoals_roll
-QVR_TUNABLE(vr_raggoals_pivot, "1.5") // rad/s: lying with you at its head or feet, it swivels on the floor to put you out to its side at most this fast (ragfire4, vr_ragactive.cpp aimPivot); 0 never
+QVR_TUNABLE(vr_raggoals_pivot, "2.5") // rad/s: lying with you at its head or feet, it swivels on the floor to put you out to its side at most this fast (ragfire4, vr_ragactive.cpp aimPivot); 0 never
 QVR_TUNABLE(vr_raggoals_gun_cone, "10") // degrees: the gun goal's arm kept this far inside its shoulder's cone (ragfire2 night: asked past it the arm fought the limit, short and shaking; its wrist and the shot's turn take the rest)
 QVR_TUNABLE(vr_raggoals_overlap, "0") // test aid (test 239): 1 adds overlapping goals (a lower-priority head goal looking away, an equal-priority torso goal turned away); they must not drive
 QVR_TUNABLE(vr_agrunt_ragfire_head, "0.8") // its neck's and head's strength turning to look at its target while it aims lying (0..1, within their ranges; ragfire3); 0 none
