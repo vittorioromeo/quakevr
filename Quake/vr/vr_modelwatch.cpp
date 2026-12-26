@@ -87,6 +87,7 @@ struct Watch
 {
     bool                   on{false};
     za::String             gameDir; // the files were listed for it (a game change reuses the models' slots)
+    za::String             folderPath; // reused by loosePath for each model and search path
     za::Vector<File>       files;
     za::Vector<Folder>     folders;          // the files' folders, watched by the system
     Listings               listings;         // the folders listed while models are being listed (dropped after)
@@ -122,6 +123,7 @@ void forget()
     closeFolders();
     watch.gameDir = com_gamedir;
     watch.files.clear();
+    watch.folderPath.clear();
     watch.listings.clear();
     watch.listed.clear();
     watch.changed.clear();
@@ -172,7 +174,11 @@ const Names& listing(const za::String& folder)
             }
             continue;
         }
-        za::String folder{s->filename};
+        // listing() copies its map key when a folder is first seen.
+        // Reuse the path buffer for every subsequent probe.
+        za::String& folder = watch.folderPath;
+        folder.clear();
+        folder += s->filename;
         if (!sub.empty())
         {
             folder += "/";
