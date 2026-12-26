@@ -1,5 +1,11 @@
+QVR_BLOCK
+{
+	vec4 Color;
+	vec4 Blood; // hit floor, hit horizontal/vertical bias, health pulse
+	vec4 BloodViewport; // origin and reciprocal size
+	vec4 BloodSize; // independent hit and health coverage, 0..1
+};
 #include "common/blood.glsl" // damage and low-health peripheral feedback
-layout(location=0) uniform vec4 Color;
 
 layout(location=0) out vec4 out_fragcolor;
 

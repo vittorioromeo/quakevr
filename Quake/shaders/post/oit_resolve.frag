@@ -1,16 +1,22 @@
 #include "common/constants.glsl"
 layout(early_fragment_tests) in;
 
+QVR_BLOCK
+{
+	QVR_TEX TexAccum_;
+	QVR_TEX TexReveal_;
+	QVR_TEX TexAccumSamples_; // MSAA
+	QVR_TEX TexRevealSamples_;
+};
 #if MSAA
-	#define Sampler				sampler2DMS
-	#define FetchSample(s, c)	texelFetch(s, c, gl_SampleID)
+	#define TexAccum			QVR_MS_ARRAY(TexAccumSamples_)
+	#define TexReveal			QVR_MS_ARRAY(TexRevealSamples_)
+	#define FetchSample(s, c)	texelFetch(s, ivec3(c, QVR_VIEW), gl_SampleID)
 #else
-	#define Sampler				sampler2D
-	#define FetchSample(s, c)	texelFetch(s, c, 0)
+	#define TexAccum			QVR_ARRAY(TexAccum_)
+	#define TexReveal			QVR_ARRAY(TexReveal_)
+	#define FetchSample(s, c)	texelFetch(s, ivec3(c, QVR_VIEW), 0)
 #endif
-
-layout(binding=0) uniform Sampler TexAccum;
-layout(binding=1) uniform Sampler TexReveal;
 
 layout(location=0) out vec4 out_fragcolor;
 
@@ -31,7 +37,7 @@ float max3(vec3 v)
 
 void main()
 {
-	ivec2 coords = ivec2(gl_FragCoord.xy);
+	ivec2 coords = ivec2(QVR_FRAGCOORD.xy);
 	float revealage = FetchSample(TexReveal, coords).r;
 	// Note: we're using the stencil buffer to discard pixels with no contribution
 	//if (revealage >= 0.999)

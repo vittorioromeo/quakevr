@@ -1,0 +1,5 @@
+--- post/bttrails.vert
++++ post/bttrails.vert
+@@ -1 +1,2 @@
++#include "common/stereo_views.glsl"
+ layout(location = 0) in vec4 Pos;   // xyz the world, w across the ribbon (-1 .. 1)

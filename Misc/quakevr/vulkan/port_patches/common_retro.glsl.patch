@@ -1,0 +1,8 @@
+--- common/retro.glsl
++++ common/retro.glsl
+@@ -15,3 +15,5 @@
+ 	vec4	RetroSets[192]; // QVR_RETRO_MAX_SETS sets of 3 (vr_retro.h)
++	QVR_TEX	RetroLUT_; // 128 x 128 x 128: the palette's entry nearest to a colour
+ };
++#define RetroLUT QVR_U3D(RetroLUT_)
+ int Retro = 0; // the pixel's set (0: none)

@@ -3,16 +3,20 @@
 // the response rises steeply towards white: lamps and glowing panels glow, merely bright walls
 // hardly. White and pale light glows by vr_bloom_white, coloured light (red buttons, blue panels) by
 // vr_bloom_color, blended by how saturated it is.
-layout(binding = 0) uniform sampler2D Scene;
-layout(location = 0) uniform vec4 Params; // threshold, 0, 1 / scene width, 1 / scene height
-layout(location = 1) uniform vec2 Weights; // white, coloured
+QVR_BLOCK
+{
+	vec4 Params; // threshold, 0, 1 / scene width, 1 / scene height
+	vec2 Weights; // white, coloured
+	QVR_TEX Scene_;
+};
+#define Scene QVR_ARRAY(Scene_)
 layout(location = 0) out vec4 Out;
 void main()
 {
-    vec2 uv = (gl_FragCoord.xy * 4.0) * Params.zw;
+    vec2 uv = (QVR_FRAGCOORD.xy * 4.0) * Params.zw;
     vec2 t = Params.zw;
-    vec3 c = max(max(texture(Scene, uv + vec2(-t.x, -t.y)).rgb, texture(Scene, uv + vec2(t.x, -t.y)).rgb),
-                 max(texture(Scene, uv + vec2(-t.x, t.y)).rgb, texture(Scene, uv + vec2(t.x, t.y)).rgb));
+    vec3 c = max(max(texture(Scene, vec3(uv + vec2(-t.x, -t.y), QVR_VIEW)).rgb, texture(Scene, vec3(uv + vec2(t.x, -t.y), QVR_VIEW)).rgb),
+                 max(texture(Scene, vec3(uv + vec2(-t.x, t.y), QVR_VIEW)).rgb, texture(Scene, vec3(uv + vec2(t.x, t.y), QVR_VIEW)).rgb));
     // An Inf texel (the float scene overflowed: RGBA16F or R11F_G11F_B10F, many additive lights on one spot) made finite
     // first: below, Inf * (2 / Inf) and Inf / Inf are NaN, which no clamp is defined to remove (GLSL). 65504: half's largest.
     c = min(c, vec3(65504.0));

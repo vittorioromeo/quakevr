@@ -12,12 +12,10 @@ struct Instance
 	vec4	prevmat[3]; // QVR: its matrix one frame ago (temporal AA's motion vectors: vr/vr_temporal.cpp)
 };
 
-#ifndef QVR_NO_CALL_BLOCKS
-layout(std430, binding=2) restrict readonly buffer InstanceBuffer
+QVR_BUFFER(2) readonly buffer InstanceBuffer
 {
 	Instance instance_data[];
 };
-#endif
 
 vec3 Transform(vec3 p, Instance instance)
 {

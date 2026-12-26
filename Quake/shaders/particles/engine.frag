@@ -6,8 +6,7 @@ layout(location=0) in vec2 in_uv;
 layout(location=1) in vec4 in_color;
 layout(location=2) in vec3 in_pos;
 
-layout(location=1) uniform float RetroParticles; // QVR: retro textures' Particles set (vr/vr_retro.h; 0 none)
-#define QVR_RETRO_LUT QVR_RETRO_LUT_UNIT_SPRITE
+#include "particles/engine_block.glsl"
 #include "common/retro.glsl" // retro textures (vr/vr_retro.h)
 
 #define OIT_OUTPUT_OUTPUT_NAME out_fragcolor

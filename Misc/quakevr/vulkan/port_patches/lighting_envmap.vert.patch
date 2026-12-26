@@ -1,0 +1,28 @@
+--- lighting/envmap.vert
++++ lighting/envmap.vert
+@@ -3,4 +3,2 @@
+ // (Made once, where the program is: returned by value, nothing kept.)
+-#include "common/constants.glsl"
+-#define NSTYLES MAX_LIGHTSTYLES
+ 
+@@ -20,5 +18,5 @@
+ layout(location = 6) out vec2 out_uv;
+-float Style(int i)
++float Style(uint i)
+ {
+-    return i < NSTYLES ? Styles[i] : 1.0;
++    return i < uint(MAX_LIGHTSTYLES) ? Styles[i] : 1.0;
+ }
+@@ -26,3 +24,3 @@
+ {
+-    gl_Position = ViewProj * vec4(in_pos, 1.0);
++    gl_Position = FaceViewProj * vec4(in_pos, 1.0);
+     out_lmuv = in_uv.zw * LightmapScale;
+@@ -34,5 +32,5 @@
+     out_styles.x = Style(in_styles.x);
+-    if(in_styles.y == 255)
++    if(in_styles.y == 255u)
+         out_styles.yzw = vec3(-1.0);
+-    else if(in_styles.z == 255)
++    else if(in_styles.z == 255u)
+         out_styles.yzw = vec3(Style(in_styles.y), -1.0, -1.0);

@@ -1,11 +1,14 @@
 layout(local_size_x=64) in;
 
-layout(location=0) uniform vec2 GammmaContrast;
-layout(location=1) uniform vec4 BlendColor;
+QVR_BLOCK
+{
+	vec4 BlendColor;
+	vec2 GammmaContrast;
+};
 
 #include "common/palette.glsl"
 
-layout(std430, binding=1) restrict writeonly buffer DstPaletteBuffer
+QVR_BUFFER(1) writeonly buffer DstPaletteBuffer
 {
 	uint DstPalette[256];
 };

@@ -1,0 +1,12 @@
+--- post/haze.frag
++++ post/haze.frag
+@@ -27,3 +27,3 @@
+ {
+-    vec3 eye = Eye.xyz;
++    vec3 eye = EyePos;
+     vec3 ray = WorldPos.xyz - eye;
+@@ -91,3 +91,3 @@
+     // The bend: a shift of q in the world (an angle of up to about a degree), projected.
+-    vec3 w = (Shimmer(q, Eye.w) * amount + push) * (Params.x * 0.012 * distance(q, eye));
++    vec3 w = (Shimmer(q, Time) * amount + push) * (Params.x * 0.012 * distance(q, eye));
+     vec4 c0 = ViewProj * vec4(q, 1.0), c1 = ViewProj * vec4(q + w, 1.0);

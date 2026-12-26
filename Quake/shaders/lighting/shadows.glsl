@@ -6,23 +6,8 @@
 // along the face's axis; each face has a border of SHADOW_BORDER texels for filtering.
 // vr_gles_define's probes (C4m; QUEST_OPTIMISATIONS.md 6t): one of the lights' lite form's parts (gl_shaders.c
 // GL_LightsLiteDefines) taken back out, in a session, to time each alone.
-#ifdef QVR_PROBE_LLKEEP_ONEF
-#undef QVR_LITE_ONEFILTER
-#endif
-#ifdef QVR_PROBE_LLKEEP_PORTAL
-#undef QVR_LITE_NOPORTALLIGHT
-#endif
-#ifdef QVR_PROBE_LLKEEP_MAPSHADOW
-#undef QVR_LITE_NOMAPSHADOW
-#endif
-#ifdef QVR_PROBE_LLKEEP_FALLOFF
-#undef QVR_LITE_NODLFALLOFF
-#endif
-#ifdef QVR_PROBE_LLKEEP_FILT
-#undef QVR_LITE_SHADOWFILT
-#endif
-layout(binding=4) uniform sampler2DShadow ShadowAtlas;
-layout(binding=5) uniform sampler2DShadow ShadowStatic;
+QVR_VIEW_IMAGE(QVR_VI_SHADOWS) sampler2DShadow ShadowAtlas;
+QVR_VIEW_IMAGE(QVR_VI_SHADOWS_STATIC) sampler2DShadow ShadowStatic;
 
 #include "lighting/retrolight.glsl" // retro lighting (vr_retrolight.h)
 #define SHADOW_NEAR 1.0
@@ -41,17 +26,13 @@ float ShadowTap(sampler2DShadow atlas, vec2 texel, vec2 inv, float ref)
 float ShadowFilter(sampler2DShadow atlas, vec2 texel, float ref)
 {
 	vec2 inv = 1.0 / vec2(textureSize(atlas, 0));
-#ifdef QVR_LITE_SHADOWFILT // the ES lite form (C4l, QUEST_OPTIMISATIONS.md 6s): the kernel vr_shadow_filter chooses as a constant, the other three's code out (retro lighting off)
-	const uint filt = uint(QVR_LITE_SHADOWFILT);
-#else
-	uint filt = ShadowFlags & 3u;
-	if (RetroLight[3].x > 0.) // QVR: retro lighting's hard shadows: one tap; 2: on the shadow map's texels (blocky)
+	uint filt = (QVR_SETTINGS & QVR_SHADOW_FILTER_FIXED) != 0u ? QVR_SHADOW_FILTER : ShadowFlags & 3u; // (fixed: vr_shadow_filter's kernel a constant, the other three's code out; retro lighting off)
+	if ((QVR_SETTINGS & QVR_SHADOW_FILTER_FIXED) == 0u && RetroLight[3].x > 0.) // QVR: retro lighting's hard shadows: one tap; 2: on the shadow map's texels (blocky)
 	{
 		filt = 0u;
 		if (RetroLight[3].x > 1.5)
 			texel = floor(texel) + 0.5;
 	}
-#endif
 	if (filt == 0u)
 		return ShadowTap(atlas, texel, inv, ref);
 	if (filt == 1u)
@@ -141,9 +122,8 @@ vec3 SpotShadowAt(uint lk, vec3 origin, vec4 shadow, float spread, vec3 pos, vec
 // Gate fields are loaded lazily from Lights[lk] only when gatelo.w > 0 (avoids 7 vec4 SSBO loads on normal lights).
 float PortalLightPath(uint lk, vec3 origin, vec3 pos)
 {
-#if defined(QVR_PROBE_NOGATE) || defined(QVR_LITE_NOPORTALLIGHT) // vr_gles_define's probe (C4l); the ES lite form (C4l): no portal lights (vr_portals 0: none made)
-    return 1.0;
-#endif
+    if ((QVR_SETTINGS & QVR_NO_PORTALLIGHTS) != 0u) // (vr_portals 0: none made)
+        return 1.0;
     vec4 gatelo = Lights[lk].gatelo;
     if (gatelo.w <= 0.0) return 1.0;
     vec4 gateplane = Lights[lk].gateplane;
@@ -164,11 +144,7 @@ float PortalLightPath(uint lk, vec3 origin, vec3 pos)
 float DlightShadowMap(uint lk, vec3 origin, vec4 shadow, float spread, vec3 pos, vec3 n)
 {
 	vec3 at;
-#ifdef QVR_PROBE_NOSPOTSHADOW // vr_gles_define's probe (C4l): no spot lights' shadow code
-	if (false)
-#else
 	if (spread > 0.)
-#endif
 		at = SpotShadowAt(lk, origin, shadow, spread, pos, n);
 	else
 	{
@@ -183,9 +159,6 @@ float DlightShadowMap(uint lk, vec3 origin, vec4 shadow, float spread, vec3 pos,
 // its shadow lets through (fading in or out: vr_lighting.cpp's selectDlights; 0 a full shadow).
 float LightShadow(uint lk, vec3 origin, vec4 shadow, vec3 pos, vec3 n, float cone)
 {
-#ifdef QVR_PROBE_NOSHADOW // vr_gles_define's probe (C4e): no shadow code
-	return cone;
-#endif
 	cone *= PortalLightPath(lk, origin, pos);
 	if (shadow.z <= 0. || cone <= 0.)
 		return cone;
@@ -239,11 +212,7 @@ float LightSpecular(vec3 n, float ndl, vec3 dir, vec3 toEye)
 // the world's flat faces, the same in both eyes. The derivatives come from the caller (taken before any discard).
 // QVR: `axes` (models) makes t and b each of unit length, as a baker's tangent frame has them (Blender's): model
 // skins are rarely square (512 x 178), and scaled together, a slope along the long side came out a third as steep.
-// the functions reading a texture, twice where the world's textures are in arrays (QVR_WORLD_ARRAYS: the bound
-// path's array twins, vr/vr_worldarrays.cpp): for sampler2D, then for sampler2DArray (the layer: WLayer, the call's,
-// the same in all four of its arrays). `funcs` names the sampler type QVR_S and wraps each coordinate in QVR_UV().
-#define QVR_S sampler2D
-#define QVR_UV(x) (x)
+#include "common/texture_form.glsl"
 // the bumped normal (SHADOW_FUNCTIONS, twice: QVR_SAMPLER_TWINS, vr_retro.h)
 vec3 BumpedNormalFrame(QVR_S tex, vec2 uv, vec2 duvdx, vec2 duvdy, vec3 dpdx, vec3 dpdy, vec3 n, float strength, bool axes)
 {
@@ -266,7 +235,7 @@ vec3 BumpedNormalFrame(QVR_S tex, vec2 uv, vec2 duvdx, vec2 duvdy, vec3 dpdx, ve
 	float z = sqrt(max(1.0 - dot(m, m), 0.0025));
 	if (Parallax.w > 0. && s.z > 0.25) // QVR: RGBA maps keep z: the mip's averaged normal, shorter where the normals under it differ (SpecularAA)
 	{
-		vec2 size = vec2(textureSize(tex, 0).xy), ex = duvdx * size, ey = duvdy * size;
+		vec2 size = vec2(textureSize(QVR_T(tex), 0).xy), ex = duvdx * size, ey = duvdy * size;
 		float len = length(s.xyz * 2.0 - 1.0), minified = clamp(0.5 * log2(max(max(dot(ex, ex), dot(ey, ey)), 1e-8)), 0.0, 1.0);
 		BumpSpread = max(1.0 - len - 0.004, 0.0) / max(len, 0.1) * strength * strength * minified; // 0.004: 8 bits' rounding; not magnified (a blend of two texels is a slope)
 	}
@@ -281,55 +250,6 @@ vec3 BumpedNormal(QVR_S tex, vec2 uv, vec2 duvdx, vec2 duvdy, vec3 dpdx, vec3 dp
 {
 	return BumpedNormalFrame(tex, uv, duvdx, duvdy, dpdx, dpdy, n, LightTweak.w * multiplier, false);
 }
-#undef QVR_S
-#undef QVR_UV
-#ifdef QVR_WORLD_ARRAYS
-#ifndef QVR_WLAYER_DECL
-#define QVR_WLAYER_DECL
-float WLayer = 0.0;
-#endif
-#define QVR_S sampler2DArray
-#define QVR_UV(x) vec3(x, WLayer)
-// the bumped normal (SHADOW_FUNCTIONS, twice: QVR_SAMPLER_TWINS, vr_retro.h)
-vec3 BumpedNormalFrame(QVR_S tex, vec2 uv, vec2 duvdx, vec2 duvdy, vec3 dpdx, vec3 dpdy, vec3 n, float strength, bool axes)
-{
-	vec3 dp2perp = cross(dpdy, n);
-	vec3 dp1perp = cross(n, dpdx);
-	vec3 t = dp2perp * duvdx.x + dp1perp * duvdy.x;
-	vec3 b = dp2perp * duvdx.y + dp1perp * duvdy.y;
-	float tt = dot(t, t), bb = dot(b, b);
-	float k;
-	if (axes)
-	{
-		t *= inversesqrt(max(tt, 1e-24));
-		b *= inversesqrt(max(bb, 1e-24));
-		k = 1.0;
-	}
-	else
-		k = inversesqrt(max(max(tt, bb), 1e-24));
-	vec4 s = RetroAux(tex, uv, duvdx, duvdy); // QVR: smooth, or the retro textures' blocks (vr_retro.h)
-	vec2 m = s.xy * 2.0 - 1.0; // x and y (RG8): z makes it unit length
-	float z = sqrt(max(1.0 - dot(m, m), 0.0025));
-	if (Parallax.w > 0. && s.z > 0.25) // QVR: RGBA maps keep z: the mip's averaged normal, shorter where the normals under it differ (SpecularAA)
-	{
-		vec2 size = vec2(textureSize(tex, 0).xy), ex = duvdx * size, ey = duvdy * size;
-		float len = length(s.xyz * 2.0 - 1.0), minified = clamp(0.5 * log2(max(max(dot(ex, ex), dot(ey, ey)), 1e-8)), 0.0, 1.0);
-		BumpSpread = max(1.0 - len - 0.004, 0.0) / max(len, 0.1) * strength * strength * minified; // 0.004: 8 bits' rounding; not magnified (a blend of two texels is a slope)
-	}
-	m *= strength;
-	return normalize((t * m.x - b * m.y) * k + n * z);
-}
-vec3 BumpedNormalK(QVR_S tex, vec2 uv, vec2 duvdx, vec2 duvdy, vec3 dpdx, vec3 dpdy, vec3 n, float strength)
-{
-	return BumpedNormalFrame(tex, uv, duvdx, duvdy, dpdx, dpdy, n, strength, true);
-}
-vec3 BumpedNormal(QVR_S tex, vec2 uv, vec2 duvdx, vec2 duvdy, vec3 dpdx, vec3 dpdy, vec3 n, float multiplier)
-{
-	return BumpedNormalFrame(tex, uv, duvdx, duvdy, dpdx, dpdy, n, LightTweak.w * multiplier, false);
-}
-#undef QVR_S
-#undef QVR_UV
-#endif
 
 // The baked light on the bumps (vr_normalmap_baked: LightTweak.y): a light from a guessed direction, towards where
 // the lightmap gets brighter over the surface (dlum: the screen derivatives of its brightness lum) and a little from
@@ -349,9 +269,8 @@ float BakedBump(vec3 n, vec3 bumped, vec3 dpdx, vec3 dpdy, float lum, vec2 dlum)
 // light gave and something moving now blocks, where the world itself does not (the baked light has that).
 float MapLightShadow(uint lk, vec3 origin, vec4 shadow, vec3 pos, vec3 n, vec3 lit)
 {
-#if defined(QVR_PROBE_NOSHADOW) || defined(QVR_LITE_NOMAPSHADOW) // vr_gles_define's probe (C4e): no shadow code; the ES lite form (C4l): no map light shadows (vr_shadow_maplights 0: no light has one)
-	return 1.0;
-#endif
+	if ((QVR_SETTINGS & QVR_NO_MAPSHADOWS) != 0u) // (vr_shadow_maplights 0: no light has one)
+		return 1.0;
 	vec3 d = pos - origin;
 	float dist = length(d);
 	vec4 sh2 = Lights[lk].shadow2;

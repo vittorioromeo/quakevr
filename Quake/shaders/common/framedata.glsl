@@ -1,11 +1,6 @@
 #include "common/stereo_views.glsl" // single-pass stereo: each view's ViewProj and EyePos (multiview twins only)
-layout(std140, binding=0) uniform FrameDataUBO
+QVR_VIEW_BLOCK(QVR_VB_FRAME) FrameDataUBO
 {
-#ifdef QVR_MULTIVIEW
-	mat4	ViewProjMono;
-#else
-	mat4	ViewProj;
-#endif
 	vec4	Fog;
 	vec4	SkyFog;
 	vec3	WindDir;
@@ -14,11 +9,6 @@ layout(std140, binding=0) uniform FrameDataUBO
 	float	TextureDither;
 	float	ShadowBias; // QVR: vr/vr_lighting.cpp
 	float	DlightAngle; // QVR
-#ifdef QVR_MULTIVIEW
-	vec3	EyePosMono;
-#else
-	vec3	EyePos;
-#endif
 	float	Time;
 	float	ZLogScale;
 	float	ZLogBias;

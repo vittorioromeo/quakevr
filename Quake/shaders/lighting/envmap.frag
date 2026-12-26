@@ -2,13 +2,7 @@
 // (Quake's overbright), plus its glowing texels. The water's cube (Textured 1): the faces' own textures where they
 // have them (the albedo's alpha 1, a cutout's 0.5; the world shader's split of the fullbright texels, alpha 0, and
 // its fullbright texture on unit 2), and in alpha how far the texel is from the cube's centre, in units.
-layout(binding = 0) uniform sampler2D LMTex;
-layout(binding = 1) uniform sampler2D Tex;
-layout(binding = 2) uniform sampler2D FullbrightTex;
-layout(location = 1) uniform float Contrast;
-layout(location = 98) uniform float Ambient; // QVR: the room's own fill light (vr_ambient_light), as in the world shader
-layout(location = 96) uniform int Textured; // 0: the colours (the weapons' cube); 1: the textures, 2: and a fullbright one
-layout(location = 97) uniform vec3 Centre;
+#include "lighting/envmap_block.glsl"
 layout(location = 0) in vec2 in_lmuv;
 layout(location = 1) flat in vec4 in_albedo;
 layout(location = 2) flat in vec3 in_emissive;

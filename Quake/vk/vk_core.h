@@ -39,7 +39,9 @@ extern bool		vk_checking;		// developer builds without -vknocheck
 void vk_check_open (void);
 void vk_check_close (void);
 void vk_check_stencil (qvk_cmd *c, uint8_t stencil);														// qvk_stencil_default (vk_pass.c)
-void vk_check_image (const qvk_cmd *c /* NULL: the uploads */, qvk_image i, int level /* -1: all */, bool write, const char *what); // a copy, an upload, a vendor's
+typedef enum { VK_READS, VK_WRITES, VK_CLEARS } vk_touch;
+void vk_check_image (const qvk_cmd *c /* NULL: the uploads */, qvk_image i, int level /* -1: all */, int layer /* -1: all */, const qvk_rect *r /* NULL: all of it */, vk_touch how,
+					 const char *what); // a copy, an upload, a vendor's
 void vk_check_buffer_write (qvk_range r, const char *what);													// the uploads
 void vk_check_round (void);																					// what was recorded is submitted
 

@@ -1,0 +1,16 @@
+--- gfx/shade.frag
++++ gfx/shade.frag
+@@ -2,3 +2,2 @@
+ #if RETRO
+-#define QVR_RETRO_LUT QVR_RETRO_LUT_UNIT_GFX
+ #include "common/retro.glsl"
+@@ -745,3 +744,3 @@
+     {
+-        float a = dot(PortalEye, PortalPlanes[i].xyz) - PortalPlanes[i].w;
++        float a = dot(Eye, PortalPlanes[i].xyz) - PortalPlanes[i].w;
+         float b = dot(worldPos, PortalPlanes[i].xyz) - PortalPlanes[i].w;
+@@ -749,3 +748,3 @@
+             continue;
+-        vec3 c = PortalEye + (worldPos - PortalEye) * (a / (a - b));
++        vec3 c = Eye + (worldPos - Eye) * (a / (a - b));
+         if(all(greaterThanEqual(c, PortalLo[i].xyz - 1.0)) && all(lessThanEqual(c, PortalHi[i].xyz + 1.0)))

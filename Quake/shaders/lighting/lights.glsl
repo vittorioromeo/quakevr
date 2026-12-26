@@ -13,16 +13,16 @@ struct Light
 	vec4 gateplane, gatelo, gatehi, gateinverse[3], gateshadow; // QVR: portal light
 };
 
-layout(std430, binding=0) restrict readonly buffer LightBuffer
+QVR_VIEW_BUFFER(QVR_VS_LIGHTS) LightBuffer
 {
 	float	LightStyles[MAX_LIGHTSTYLES];
 	Light	Lights[];
 };
 
-float GetLightStyle(int index)
+float GetLightStyle(uint index)
 {
 	float result;
-	if (index < MAX_LIGHTSTYLES)
+	if (index < uint(MAX_LIGHTSTYLES))
 		result = LightStyles[index];
 	else
 		result = 1.0;

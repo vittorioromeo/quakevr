@@ -1,9 +1,3 @@
-#if BINDLESS
-	#extension GL_ARB_bindless_texture : require
-#else
-	layout(binding=0) uniform sampler2D Tex;
-#endif
-
 #include "common/framedata.glsl"
 #define OIT_MAX SceneTone.x // QVR: as the world shader's (above 1 in the eyes' float scene: lava's glow)
 #include "common/noise.glsl"
@@ -13,14 +7,13 @@
 #include "ambient/flash_open.glsl"
 #include "world/flash_liquid.glsl" // lightning on it (vr/vr_glsl_flash.h)
 
-layout(location=0) flat in float in_alpha;
+layout(location=2) flat in float in_alpha;
 layout(location=1) in vec2 in_uv;
-layout(location=2) in vec3 in_pos;
-#if BINDLESS
-	layout(location=3) flat in uvec2 in_sampler;
-#endif
-layout(location=4) flat in uint in_flags; // QVR
-layout(location=20) in float in_rim; // QVR: the shoreline foam's distance (LiquidFoam)
+layout(location=0) in vec3 in_pos;
+layout(location=3) flat in uint in_texture;
+#define Tex QVR_2D(in_texture)
+layout(location=3, component=1) flat in uint in_flags; // QVR
+layout(location=0, component=3) in float in_rim; // QVR: the shoreline foam's distance (LiquidFoam)
 
 #define OIT_OUTPUT_OUTPUT_NAME out_fragcolor
 #include "common/oit_output.glsl"
@@ -31,14 +24,11 @@ void main()
 {
 	QVR_TEMPORAL_WRITE(0.5); // QVR
 	vec3 pos = in_pos + EyePos; // QVR: the liquid's look (vr_water_*), in the world
-	vec3 facing = normalize(cross(dFdx(pos), dFdy(pos)));
+	vec3 facing = normalize(cross(dFdx(pos), QVR_DFDY(pos)));
 	facing = dot(facing, in_pos) > 0. ? -facing : facing;
 	uint liquid = LiquidKind(in_flags);
 	vec3 waves = LiquidWaves(pos, facing, liquid);
 	vec2 uv = LiquidWarp(in_uv, liquid) + waves.xy * vec2(0.02, -0.02);
-#if BINDLESS
-	sampler2D Tex = sampler2D(in_sampler);
-#endif
 	vec4 result = texture(Tex, uv);
 	vec3 n = LiquidNormal(waves, facing); // QVR
 	float alpha = in_alpha;

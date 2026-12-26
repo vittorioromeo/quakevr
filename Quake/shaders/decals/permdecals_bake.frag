@@ -1,4 +1,8 @@
-layout(binding=0) uniform sampler2D DecalAtlas;
+QVR_BLOCK
+{
+	QVR_TEX DecalAtlas_;
+};
+#define DecalAtlas QVR_2D(DecalAtlas_)
 layout(location=0) in vec2 in_st;
 layout(location=1) flat in vec2 in_cell;
 layout(location=0) out vec4 out_color;

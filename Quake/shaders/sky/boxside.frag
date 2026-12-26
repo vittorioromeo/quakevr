@@ -1,11 +1,9 @@
-layout(binding=0) uniform sampler2D Tex;
+#include "sky/boxside_block.glsl"
 
 #include "common/framedata.glsl" // lightning; its own Fog and ScreenDither under other names for it
 #include "common/noise.glsl"
 #include "sky/flash.glsl"
 
-layout(location=2) uniform vec4 BoxFog; // QVR: was Fog
-layout(location=3) uniform float BoxDither; // QVR: was ScreenDither
 #define ScreenDither BoxDither // QVR
 
 layout(location=0) in vec3 in_dir;
