@@ -110,7 +110,7 @@ struct DrawnAs
     glm::vec3       scale{0.f}, scaleOrigin{0.f}, offset{0.f};
     float           size{1.f};
     int             frame{0};
-    bool operator==(const DrawnAs&) const = default;
+    bool            operator==(const DrawnAs&) const = default;
 };
 [[nodiscard]] bool drawnAs(int num, DrawnAs& out);
 
@@ -119,19 +119,15 @@ struct DrawnAs
 // `held`: those of the part of a jointed limb that is the entity, in the hand; else the same.
 using Outline = za::InPlaceVector<glm::vec3, 26>;
 void outerPoints(const DrawnAs& d, Outline& out, Outline& held);
-bool outerPoints(const qmodel_t*        model,
-                 const glm::vec3&       scale,
-                 const glm::vec3&       scaleOrigin,
-                 const glm::vec3&       offset,
-                 Outline& out);
+bool outerPoints(const qmodel_t* model, const glm::vec3& scale, const glm::vec3& scaleOrigin, const glm::vec3& offset, Outline& out);
 
 // The corners of the box round part `part` of a jointed limb's model at rest, drawn so. False: no such limb or part.
-bool limbPartBox(const qmodel_t*        model,
-                 const glm::vec3&       scale,
-                 const glm::vec3&       scaleOrigin,
-                 const glm::vec3&       offset,
-                 int                    part,
-                 Outline& out);
+bool limbPartBox(const qmodel_t*  model,
+                 const glm::vec3& scale,
+                 const glm::vec3& scaleOrigin,
+                 const glm::vec3& offset,
+                 int              part,
+                 Outline&         out);
 
 // Client side: how much the hands, and a round and the gun, are drawn kept apart as the round `roundHand` holds (a
 // shell, a magazine: view::heldRoundRef's point) comes to the loading port of the gun in the other hand: 1 well away,

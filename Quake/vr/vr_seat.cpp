@@ -1365,8 +1365,8 @@ bool qvr::seat::nearView(const glm::vec3& point, float range)
         return nearEye(r_refdef.vieworg);
     for (int i = 0; i < maxSeats; ++i)
     {
-        const clientseat_t* c = plays(i) ? netIfMade(i) : nullptr;
-        const seatview_t* view = V_SeatViewOf(i);
+        const clientseat_t* c    = plays(i) ? netIfMade(i) : nullptr;
+        const seatview_t*   view = V_SeatViewOf(i);
         if (c && c->cstatic.signon == SIGNONS && view->drawnframes > 0 && nearEye(view->drawnorg))
             return true;
     }

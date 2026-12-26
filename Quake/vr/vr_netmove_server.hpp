@@ -4,7 +4,10 @@
 #endif
 #include "server.h"
 #include "vr_netmove.hpp"
-namespace qvr { struct MoveImpulses; }
+namespace qvr
+{
+struct MoveImpulses;
+}
 namespace qvr::netmove
 {
 // Server: QVR_CLC_MOVES's body from client slot `slot`; `apply` runs each move it has not run yet, in order. False: a

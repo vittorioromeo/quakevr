@@ -258,16 +258,19 @@ void pairExits()
     struct Destinations
     {
         za::Vector<int> byTrigger;
-        auto members() { return mem::list(byTrigger); }
+        auto            members()
+        {
+            return mem::list(byTrigger);
+        }
     };
     static mem::Cache<Destinations> exits{"teleport destinations", mem::MapChange}; // seat-shared: server VM
-    const char* target = PR_GetString(trigger->v.target);
+    const char*                     target = PR_GetString(trigger->v.target);
     if (!target[0])
         return nullptr;
     const auto index = static_cast<za::SizeT>(triggerNum);
     if (index >= exits.byTrigger.size())
         exits.byTrigger.resize(index + 1, 0);
-    int& num = exits.byTrigger[index];
+    int&       num     = exits.byTrigger[index];
     const auto matches = [target](int i)
     {
         const edict_t* t = EDICT_NUM(i);
@@ -284,10 +287,10 @@ void pairExits()
             return nullptr;
         }
     }
-    edict_t* t = EDICT_NUM(num);
-    const int field = ED_FindFieldOffset("mangle");
+    edict_t*      t      = EDICT_NUM(num);
+    const int     field  = ED_FindFieldOffset("mangle");
     const eval_t* mangle = field >= 0 ? GetEdictFieldValue(t, field) : nullptr;
-    yaw = mangle ? mangle->vector[1] : t->v.angles[1];
+    yaw                  = mangle ? mangle->vector[1] : t->v.angles[1];
     return t;
 }
 

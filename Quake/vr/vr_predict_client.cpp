@@ -397,7 +397,7 @@ struct ClientBody final : pmove::Body
         }
         // Both traces meet entities, using the same synchronized rule as VR_HullEntBox.
         const float width = hull::entityWidth(cp.hullWidth, vr_hull_ent_width.value);
-        const float half = (width > 0.f ? width : 32.f) * 0.5f;
+        const float half  = (width > 0.f ? width : 32.f) * 0.5f;
         const float mins[3]{-half, -half, -24.f}, maxs[3]{half, half, -24.f + (boxHeight > 0.f ? boxHeight : 56.f)};
         if (climbrope::clientSolidTrace(start, mins, maxs, end, best))
         {

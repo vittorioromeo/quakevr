@@ -4213,9 +4213,8 @@ void proneStatus_f()
 } // namespace
 namespace detail
 {
-static_assert(entityWidth(16.f, -1.f) == 16.f && entityWidth(16.f, 0.f) == 0.f &&
-              entityWidth(16.f, 32.f) == 32.f && entityWidth(32.f, 16.f) == 16.f &&
-              entityWidth(0.f, -1.f) == 0.f && entityWidth(32.f, 4.f) == 8.f);
+static_assert(entityWidth(16.f, -1.f) == 16.f && entityWidth(16.f, 0.f) == 0.f && entityWidth(16.f, 32.f) == 32.f &&
+              entityWidth(32.f, 16.f) == 16.f && entityWidth(0.f, -1.f) == 0.f && entityWidth(32.f, 4.f) == 8.f);
 
 float entWidthSetting()
 {

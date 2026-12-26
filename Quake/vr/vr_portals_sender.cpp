@@ -28,8 +28,8 @@ struct Subscription
     unsigned state     = 0;
     int      next      = 0;
     bool     walking   = false;
-    bool     wantsPlain = false;
-    int      cursor = 0;
+    bool                                  wantsPlain = false;
+    int                                   cursor     = 0;
     za::Vector<teleport::PlainTeleporter> sent;
 };
 seat::PerMapConnection<Subscription, seat::Replication::Replicated> subscriptions{"portal subscribers"};
@@ -41,7 +41,7 @@ void subscribe()
     const int slot = static_cast<int>(host_client - svs.clients);
     if (slot >= 0 && slot < svs.maxclients)
     {
-        auto& sub = subscriptions.get(slot);
+        auto& sub     = subscriptions.get(slot);
         sub.requested = true;
         if (!q_strcasecmp(Cmd_Argv(0), "vr_aim_replica"))
             sub.wantsPlain = true;
@@ -81,7 +81,10 @@ int sampleGates()
 struct PlainSample
 {
     za::Vector<teleport::PlainTeleporter> list;
-    auto members() { return mem::list(list); }
+    auto                                  members()
+    {
+        return mem::list(list);
+    }
 };
 mem::Scratch<PlainSample> sampled{"portal trigger sample"}; // seat-shared: one server sample per tick
 
@@ -89,11 +92,11 @@ mem::Scratch<PlainSample> sampled{"portal trigger sample"}; // seat-shared: one 
 // every tick, so it cannot starve the rest of the map.
 void sendPlain(Subscription& sub, sizebuf_t& msg)
 {
-    const auto& now = sampled.list;
-    const int count = za::min(static_cast<int>(now.size()), maxSides);
-    const int sent = static_cast<int>(sub.sent.size());
-    const auto changed = [&](int i) { return i >= sent || sub.sent[i] != now[i]; };
-    int first = count;
+    const auto& now     = sampled.list;
+    const int   count   = za::min(static_cast<int>(now.size()), maxSides);
+    const int   sent    = static_cast<int>(sub.sent.size());
+    const auto  changed = [&](int i) { return i >= sent || sub.sent[i] != now[i]; };
+    int         first   = count;
     for (int k = 0; k < count; ++k)
     {
         const int i = (sub.cursor + k) % count;

@@ -92,15 +92,15 @@ void parseScene()
         for (int i = first; i < first + n; ++i)
         {
             auto& t = remote.plain[i];
-            t = {readPoint(), readPoint(), readPoint(), component()};
+            t       = {readPoint(), readPoint(), readPoint(), component()};
             if (glm::any(glm::greaterThan(t.mins, t.maxs)))
                 Host_Error("Invalid plain teleporter bounds");
         }
         Con_DPrintf("VR portal: plain triggers %d of %d\n", static_cast<int>(remote.plain.size()), total);
         return;
     }
-    if (!mapresources::isReplica(map) || count > maxSides || first < 0 || first > count || walk < 0 ||
-        walk > 1 || (first && (remote.expected != count || first != static_cast<int>(remote.sides.size()))))
+    if (!mapresources::isReplica(map) || count > maxSides || first < 0 || first > count || walk < 0 || walk > 1 ||
+        (first && (remote.expected != count || first != static_cast<int>(remote.sides.size()))))
         Host_Error("Invalid portal scene page");
     if (!first)
     {

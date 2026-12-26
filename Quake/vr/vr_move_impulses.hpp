@@ -17,7 +17,7 @@ struct MoveImpulses
     // A move acknowledgement lets the sender refill its entire reliable press window.
     // Leave room for that burst even when previous impulses are still waiting for QC.
     static constexpr int capacity = 2 * netmove::pressesMost;
-    [[nodiscard]] bool canAcknowledge(int buffered) const
+    [[nodiscard]] bool   canAcknowledge(int buffered) const
     {
         return count + buffered <= capacity - netmove::pressesMost;
     }

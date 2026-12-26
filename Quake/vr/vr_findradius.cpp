@@ -644,14 +644,14 @@ void search(const float* org, float rad)
     const bool grid       = gridUsable && (mode == 2 || (mode == 1 && qcvm->num_edicts >= gridMinEdicts));
 
     za::Vector<edict_t*>& found = lists.found;
-    MayMove* m = moverSpeed >= 0.f && t ? mayMoveReady() : nullptr;
+    MayMove*              m     = moverSpeed >= 0.f && t ? mayMoveReady() : nullptr;
     if (m)
     {
         moverSearch(*t, *m, org, rad, found);
         if (moverCheck)
         {
             za::Vector<edict_t*>& other = lists.candidates; // (the grid's own scratch: gridSearch's after it is read)
-            const auto& mine = found;
+            const auto&           mine  = found;
             walk(org, rad, other);
             bool same = other.size() == mine.size();
             for (za::SizeT i = 0; same && i < mine.size(); i++)

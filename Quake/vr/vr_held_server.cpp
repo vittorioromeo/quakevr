@@ -105,28 +105,38 @@ using Triangle = handfit::Triangle;
 // (gripped part first), welded seam representatives and cap connectivity.
 struct GripTopology
 {
-    struct Member { int corner, group; };
-    struct Edge { int a, b, group; };
-    za::Vector<int> triangles;
-    za::Vector<Member> members;
-    za::Vector<Edge> edges;
+    struct Member
+    {
+        int corner, group;
+    };
+    struct Edge
+    {
+        int a, b, group;
+    };
+    za::Vector<int>       triangles;
+    za::Vector<Member>    members;
+    za::Vector<Edge>      edges;
     za::Vector<glm::vec4> sums;
-    int own{0};
+    int                   own{0};
 };
 
 struct GripTopologies
 {
     ankerl::unordered_dense::map<const qmodel_t*, za::Vector<GripTopology>> models;
-    auto members() { return mem::list(models); }
+    auto                                                                    members()
+    {
+        return mem::list(models);
+    }
 };
 mem::Cache<GripTopologies> gripTopologies{"limb grip rims",
-    mem::MapChange | mem::GameDirChange | mem::ModelReload | mem::ModelSlots}; // seat-shared: server models
+                                          mem::MapChange | mem::GameDirChange | mem::ModelReload |
+                                              mem::ModelSlots}; // seat-shared: server models
 
 void buildRims(GripTopology& topology, const za::Vector<int>& corners, int n)
 {
     const auto key = [](int a, int b) { return (static_cast<za::U64>(a) << 32) | static_cast<za::U64>(b); };
     ankerl::unordered_dense::map<za::U64, int> edges;
-    za::Vector<int> last(n), parent(n, -1), group(n, -1);
+    za::Vector<int>                            last(n), parent(n, -1), group(n, -1);
     for (za::SizeT i = 0; i < corners.size(); i++)
     {
         const int a = corners[i], b = corners[i % 3 == 2 ? i - 2 : i + 1];
@@ -141,7 +151,7 @@ void buildRims(GripTopology& topology, const za::Vector<int>& corners, int n)
         while (parent[v] != v)
         {
             parent[v] = parent[parent[v]];
-            v = parent[v];
+            v         = parent[v];
         }
         return v;
     };
@@ -228,8 +238,8 @@ int limbTriangles(edict_t* ent, const qmodel_t* model, const DrawnTransform& xf,
             out.pushBack({{vertex(i), vertex(i + 1), vertex(i + 2)}});
         return static_cast<int>(out.size());
     }
-    auto& variants = gripTopologies.models[model];
-    const int part = za::min(only, parts);
+    auto&     variants = gripTopologies.models[model];
+    const int part     = za::min(only, parts);
     if (static_cast<int>(variants.size()) <= part)
         variants.resize(part + 1);
     GripTopology& t = variants[part];

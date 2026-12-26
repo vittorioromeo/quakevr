@@ -167,12 +167,12 @@ bool modelTriangles(const qmodel_t* model, bool mirrored, za::Vector<glm::vec3>&
            posedTriangles(model, DrawnTransform{model, glm::vec3{0.f}, glm::vec3{0.f}, glm::vec3{0.f}}, mirrored, out);
 }
 
-bool limbPartBox(const qmodel_t*        model,
-                 const glm::vec3&       scale,
-                 const glm::vec3&       scaleOrigin,
-                 const glm::vec3&       offset,
-                 int                    part,
-                 Outline& out)
+bool limbPartBox(const qmodel_t*  model,
+                 const glm::vec3& scale,
+                 const glm::vec3& scaleOrigin,
+                 const glm::vec3& offset,
+                 int              part,
+                 Outline&         out)
 {
     out.clear();
     const ragdoll::Rig* rig = model && model->type == mod_alias ? ragdoll::limbRigFor(const_cast<qmodel_t*>(model)) : nullptr;
@@ -195,20 +195,19 @@ bool limbPartBox(const qmodel_t*        model,
     return true;
 }
 
-bool outerPoints(const qmodel_t*        model,
-                 const glm::vec3&       scale,
-                 const glm::vec3&       scaleOrigin,
-                 const glm::vec3&       offset,
-                 Outline& out)
+bool outerPoints(const qmodel_t* model, const glm::vec3& scale, const glm::vec3& scaleOrigin, const glm::vec3& offset, Outline& out)
 {
     out.clear();
     struct Vertices
     {
         za::Vector<glm::vec3> all;
-        auto members() { return mem::list(all); }
+        auto                  members()
+        {
+            return mem::list(all);
+        }
     };
     static mem::Scratch<Vertices> scratch{"held outline"}; // seat-shared: filled anew on a refit
-    auto& all = scratch.all;
+    auto&                         all = scratch.all;
     if (!model || model->type != mod_alias ||
         !posedTriangles(model, DrawnTransform{model, scale, scaleOrigin, offset}, false, all))
     {

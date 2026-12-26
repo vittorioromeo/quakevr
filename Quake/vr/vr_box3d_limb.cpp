@@ -106,7 +106,8 @@ constexpr za::U64 hangMask = catWorld | catMover | catCorpse | catGripHand;
     return nullptr;
 }
 
-static_assert([] {
+static_assert([]
+{
     LimbUpdates updates;
     if (!updates.publish(false) || !updates.publish(false) || updates.publish(false))
         return false;

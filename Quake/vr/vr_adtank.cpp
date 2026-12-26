@@ -193,14 +193,14 @@ struct ArmMetric
 // Simulation history and render batches must survive a different seat being drawn.
 struct ReplicaLink : Link
 {
-    int chest{-1};
+    int            chest{-1};
     rigpose::Rigid rest;
 };
 
 struct TankState
 {
     za::Vector<ReplicaLink> links;
-    za::Vector<WornThing> placed; // remote packs only
+    za::Vector<WornThing>   placed; // remote packs only
     Worn                  worn[wornMax];
     int                   wornCount = 0;
     ArmCapsule            armCaps[armCapsuleCount];
@@ -1601,7 +1601,7 @@ void receiveLink(const Link& update, bool present, const WornThing* place)
     if (place && present)
     {
         link.chest = place->chest;
-        link.rest = place->rest;
+        link.rest  = place->rest;
     }
     auto& links = tankState().links;
     for (auto it = links.begin(); it != links.end(); ++it)
@@ -1645,7 +1645,9 @@ int replicaAttachments(Attachment (&out)[wornMax])
         out[n++]      = {{link.tank, visiblePart(link.gun) ? link.gun : 0, link.wearer},
                          geom::vec(t.msg_origins[0]) - geom::vec(m.msg_origins[0]),
                          geom::vec(t.msg_angles[0]),
-                         m.msg_angles[0][1], link.chest, link.rest};
+                         m.msg_angles[0][1],
+                         link.chest,
+                         link.rest};
         if (n == wornMax)
             break;
     }

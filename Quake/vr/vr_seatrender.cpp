@@ -384,7 +384,7 @@ void checkViews()
                   va("seat %d shares the other seat's near pose regardless of order", s + 1));
             const glm::vec2 lens = flatbulk::viewLens();
             check(lens.y > 0.f && za::abs(lens.x / lens.y - static_cast<float>(v->viewrect.width) /
-                                                              static_cast<float>(v->viewrect.height)) < 0.001f,
+                                                                static_cast<float>(v->viewrect.height)) < 0.001f,
                   va("seat %d's prop projection matches its rendered viewport", s + 1));
             const float d = flatDistance(r_refdef.vieworg, v->drawnorg) + za::abs(r_refdef.vieworg[2] - v->drawnorg[2]);
             check(d < 0.01f,

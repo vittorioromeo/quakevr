@@ -17,8 +17,8 @@ namespace qvr::flatbulk
 struct Settings
 {
     glm::vec3 guard, wanted;
-    float guardPitch, pitch, yaw, share, reach;
-    bool operator==(const Settings&) const = default;
+    float     guardPitch, pitch, yaw, share, reach;
+    bool      operator==(const Settings&) const = default;
 };
 [[nodiscard]] Settings settings();
 
@@ -38,14 +38,18 @@ struct Fit
 
 // (`outer` and `held` below: at most 26 points each.)
 // Whether `fit` still is of thing `ent`, held so, seen through `lens`.
-[[nodiscard]] bool fits(const Fit& fit, int ent, const glm::vec3& origin, const glm::mat3& turn, const glm::vec2& lens, const held::DrawnAs& shape, const Settings& options, const glm::vec3& shoulder);
+[[nodiscard]] bool fits(const Fit&           fit,
+                        int                  ent,
+                        const glm::vec3&     origin,
+                        const glm::mat3&     turn,
+                        const glm::vec2&     lens,
+                        const held::DrawnAs& shape,
+                        const Settings&      options,
+                        const glm::vec3&     shoulder);
 
 // `fit` worked out anew: its ent, origin, turn and lens set by the caller. `outer`: the thing's outermost points in its
 // own axes, `held` those of the part of it that is in the hand (a jointed limb's: the rest may hang down out of the
 // view); `shoulder`: hand `side`'s (1 right, -1 left) off the eye, level; `span`: the arm's reach.
-void solve(Fit&                         fit,
-           const held::Outline& outer,
-           const held::Outline& held,
-           float                        side);
+void solve(Fit& fit, const held::Outline& outer, const held::Outline& held, float side);
 
 } // namespace qvr::flatbulk

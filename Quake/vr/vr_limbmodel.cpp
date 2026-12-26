@@ -685,7 +685,7 @@ struct LateKind
     za::Vector<const char*>         names;     // its limbs' models not precached yet (keptName's)
     unsigned int                    pathId{0}; // its .mdl's
     jobs::Future<za::Vector<Built>> built;     // in names' order (an empty file: it couldn't be)
-    za::Vector<jobs::Future<Built>> pieces; // cut variants: only wait for the requested piece
+    za::Vector<jobs::Future<Built>> pieces;    // cut variants: only wait for the requested piece
     double                          due{0.0};  // the server time its limbs land at (landDelay after it was posted)
     int                             readyAt{-1}; // frames after posting its job was first seen done (said at landing)
     int                             frames{0};   // frames since posting
@@ -711,13 +711,19 @@ struct LateLimb
 struct LimbSource
 {
     ragdoll::Rig rig;
-    byte* bytes{};
-    za::SizeT size{};
+    byte*        bytes{};
+    za::SizeT    size{};
     unsigned int pathId{};
-    bool zombie{};
+    bool         zombie{};
 
-    explicit LimbSource(const ragdoll::Rig& r) : rig(r), zombie(modelmeta::is(r.model, modelmeta::Id::Zombie)) {}
-    ~LimbSource() { if (bytes) VR_HeapFree(bytes); }
+    explicit LimbSource(const ragdoll::Rig& r) : rig(r), zombie(modelmeta::is(r.model, modelmeta::Id::Zombie))
+    {
+    }
+    ~LimbSource()
+    {
+        if (bytes)
+            VR_HeapFree(bytes);
+    }
 };
 
 constexpr za::SizeT maxPartKinds = 48; // cut bodies' limb files kept (~0.5-2 MB each at most): the oldest go first
@@ -1159,8 +1165,8 @@ namespace
     auto& owner = late.sources[index];
     if (!owner)
     {
-        const char* base = sv.model_precache[index];
-        const ragdoll::Rig* rig = rigOf(base);
+        const char*         base = sv.model_precache[index];
+        const ragdoll::Rig* rig  = rigOf(base);
         if (!rig)
             return false;
         auto src = za::makeUnique<LimbSource>(*rig);
@@ -1170,10 +1176,10 @@ namespace
         if (!src->bytes)
             return false;
         src->size = static_cast<za::SizeT>(com_filesize);
-        owner = ZA_MOVE(src);
+        owner     = ZA_MOVE(src);
     }
     const LimbSource* src = owner.get();
-    kind.pathId = src->pathId;
+    kind.pathId           = src->pathId;
     struct Part
     {
         int     bone{-1};
@@ -1192,7 +1198,7 @@ namespace
     }
     const auto make = [src](const Part& p)
     {
-        Built b;
+        Built       b;
         const char* why = "";
         if (p.bone < 0 || !build(src->rig, p.bone, p.only, src->bytes, src->size, src->zombie, b, why))
             b.file.clear();
