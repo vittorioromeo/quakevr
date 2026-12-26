@@ -68,6 +68,18 @@ android {
     }
 }
 
+// The debug layer and its native symbols must be visible to the Vulkan loader and OpenXR.
+def vkValidation = System.getenv('QVR_ANDROID_VK_VALIDATION')
+if (vkValidation) {
+    def layerDir = "${buildDir}/qvr-vk-layer"
+    tasks.register('qvrCopyValidation', Copy) {
+        from vkValidation
+        into "${layerDir}/arm64-v8a"
+    }
+    android.sourceSets.debug.jniLibs.srcDirs += [layerDir]
+    tasks.named('preDebugBuild') { dependsOn 'qvrCopyValidation' }
+}
+
 // Steam Audio's Android library (optional; the engine loads libphonon.so at run time and does without it):
 // qvrSteamAudioDir or QVR_STEAMAUDIO_DIR names the unpacked release (its lib/android-armv8/libphonon.so).
 def steamAudioDir = project.findProperty('qvrSteamAudioDir') ?: System.getenv('QVR_STEAMAUDIO_DIR')

@@ -99,6 +99,12 @@ mkdir -p "$out"
 native="$(cd "$native" && pwd)"
 out="$(cd "$out" && pwd)" # absolute: the jar step below runs in the stage folder
 stage="$out/stage"
+# A development APK can carry Khronos' validation layer for -vkdebug. Keep its
+# staging area separate so an ordinary or release APK never inherits the layer.
+if [ -n "${QVR_ANDROID_VK_VALIDATION:-}" ]; then
+	[ "$release" != 1 ] || { echo "validation is for development APKs only" >&2; exit 1; }
+	stage="$out/stage-validation"
+fi
 classes="$out/classes"
 mkdir -p "$stage/lib/arm64-v8a" "$classes"
 
@@ -123,6 +129,9 @@ while read -r f; do win "$f" >> "$win_classes"; done < "$out/classes.txt"
 # The libraries, stripped (the unstripped ones stay in the build folder: a crash report's addresses resolve there).
 "$strip" --strip-unneeded -o "$(win "$stage/lib/arm64-v8a/libquakevr.so")" "$(win "$native/libquakevr.so")"
 "$strip" --strip-unneeded -o "$(win "$stage/lib/arm64-v8a/libSDL2.so")" "$(win "$native/sdl2/libSDL2.so")"
+if [ -n "${QVR_ANDROID_VK_VALIDATION:-}" ]; then
+	cp "$QVR_ANDROID_VK_VALIDATION" "$stage/lib/arm64-v8a/libVkLayer_khronos_validation.so"
+fi
 # Khronos' OpenXR loader (C4a: the build copies it beside libquakevr.so when it has OpenXR), as Khronos ships it.
 if [ -f "$native/libopenxr_loader.so" ]; then
 	cp "$native/libopenxr_loader.so" "$stage/lib/arm64-v8a/libopenxr_loader.so"

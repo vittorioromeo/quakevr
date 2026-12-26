@@ -2,8 +2,8 @@
 # NDK's toolchain is in use (ANDROID). docs/vr-port/QUEST_OPTIMISATIONS.md, C3; Android/README.md says how to build.
 #
 # The engine is a shared library (libquakevr.so) that SDL2's Java activity loads and calls (SDL_main); SDL2 is built
-# from its source (QVR_SDL2_DIR: SDL2's source folder, 2.30.x) into libSDL2.so. OpenGL ES 3.2 through EGL (SDL's
-# context), the log through logcat (liblog), WAV and Ogg Vorbis music (stb_vorbis: CMakeLists.txt, vr.cmake), no
+# from its source (QVR_SDL2_DIR: SDL2's source folder, 2.30.x) into libSDL2.so. Vulkan 1.1 through SDL's
+# loader, the log through logcat (liblog), WAV and Ogg Vorbis music (stb_vorbis: CMakeLists.txt, vr.cmake), no
 # curl; OpenXR through Khronos' Android loader (C4a, QVR_OPENXR_ANDROID_DIR).
 
 if (NOT ANDROID)
@@ -60,6 +60,9 @@ if (NOT EXISTS "${QVR_SDL2_DIR}/CMakeLists.txt")
 	message(FATAL_ERROR "Quake VR (Android): QVR_SDL2_DIR must name SDL2's source folder (got '${QVR_SDL2_DIR}')")
 endif()
 set(SDL_SHARED ON CACHE BOOL "" FORCE)
+set(SDL_VULKAN ON CACHE BOOL "" FORCE)
+set(SDL_OPENGL OFF CACHE BOOL "" FORCE)
+set(SDL_OPENGLES OFF CACHE BOOL "" FORCE)
 set(SDL_STATIC OFF CACHE BOOL "" FORCE)
 set(SDL_TEST OFF CACHE BOOL "" FORCE)
 set(SDL2_DISABLE_SDL2MAIN ON CACHE BOOL "" FORCE)
@@ -71,10 +74,10 @@ add_subdirectory("${QVR_SDL2_DIR}" sdl2 EXCLUDE_FROM_ALL)
 # QVR_MIMALLOC; C6 can measure it). No user directories ($HOME): the base folder is the app's external files folder.
 set(QVR_MIMALLOC OFF CACHE BOOL "" FORCE)
 set(ENABLE_USERDIRS FALSE CACHE STRING "" FORCE)
-set(QVR_OPENXR OFF CACHE BOOL "" FORCE) # (vr.cmake's Linux loader and GLX: not these; OpenXR below)
+set(QVR_OPENXR OFF CACHE BOOL "" FORCE) # Use the NDK loader below instead of Linux's.
 
 # OpenXR (C4): Khronos' loader for Android (its AAR, unpacked: jni/arm64-v8a/libopenxr_loader.so, which the APK
-# carries), the engine's own OpenXR headers (Windows/OpenXR/include, newer than the loader's: the same API); the ES
+# carries), the engine's own OpenXR headers (Windows/OpenXR/include, newer than the loader's: the same API); the Vulkan
 # binding and the loader's Android init (vr_backend_openxr*.cpp, __ANDROID__). Without the folder: the mock backend.
 set(QVR_OPENXR_ANDROID_DIR "$ENV{QVR_OPENXR_ANDROID_DIR}" CACHE PATH
 	"Khronos' OpenXR loader for Android, its AAR unpacked (jni/arm64-v8a/libopenxr_loader.so); empty: no OpenXR")

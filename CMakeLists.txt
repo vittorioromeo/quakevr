@@ -72,7 +72,7 @@ if (ANDROID AND QVR_DEDICATED)
 	message(FATAL_ERROR "The dedicated host is a desktop executable")
 endif()
 
-if (ANDROID) # QVR: the Quest's build (Android/android.cmake: SDL2 from source, GLES, WAV and Ogg (stb_vorbis) music, no curl yet)
+if (ANDROID) # QVR: the Quest's build (Android/android.cmake: SDL2 from source, Vulkan, WAV and Ogg (stb_vorbis) music, no curl yet)
 	include(${CMAKE_CURRENT_SOURCE_DIR}/Android/android.cmake)
 else()
 find_package(SDL2 REQUIRED)

@@ -1,5 +1,5 @@
 // QuakeVRActivity.java -- Quake VR's Android activity (docs/vr-port/QUEST_OPTIMISATIONS.md, C3): SDL2's own activity
-// (org.libsdl.app.SDLActivity, from SDL2's source: the window, the EGL context, input, audio), loading the engine's
+// (org.libsdl.app.SDLActivity, from SDL2's source: the window, the Vulkan surface, input, audio), loading the engine's
 // library, libquakevr.so (its SDL_main is the engine's main: Quake/main_sdl.c).
 package com.vittorioromeo.quakevr;
 

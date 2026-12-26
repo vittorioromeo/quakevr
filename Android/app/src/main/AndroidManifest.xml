@@ -8,8 +8,8 @@
     android:versionName="1.1.0"
     android:installLocation="auto">
 
-    <!-- OpenGL ES 3.2 (the engine's ES profile) -->
-    <uses-feature android:glEsVersion="0x00030002" android:required="true" />
+    <!-- Vulkan 1.1 with the extensions checked at device creation. -->
+    <uses-feature android:name="android.hardware.vulkan.version" android:version="0x00401000" android:required="true" />
     <uses-feature android:name="android.hardware.vr.headtracking" android:required="true" android:version="1" /> <!-- vr-only -->
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
     <uses-feature android:name="android.hardware.gamepad" android:required="false" />
@@ -52,7 +52,7 @@
              saves: 0660 to adb's shell) and simpleperf profiles it; the release APK (package_apk.sh with
              QVR_ANDROID_RELEASE=1, docs/vr-port/ANDROID_RELEASE.md) turns it off. -->
 
-        <meta-data android:name="com.oculus.supportedDevices" android:value="quest2|quest3|quest3s" />
+        <meta-data android:name="com.oculus.supportedDevices" android:value="quest2|questpro|quest3|quest3s" />
 
         <activity android:name="com.vittorioromeo.quakevr.QuakeVRActivity"
             android:label="Quake VR: UNLEASHED"

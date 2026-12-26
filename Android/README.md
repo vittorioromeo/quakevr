@@ -9,13 +9,13 @@ category: a 2D window on the headset, for checking files, logcat and crashes).
 ## What is here
 
 - `android.cmake`: the Android settings of the top-level `CMakeLists.txt` (`ANDROID`): the engine as
-  `libquakevr.so`, SDL2 built from its source as `libSDL2.so`, GLES 3.2 + EGL, logcat, `-ffp-contract=off` on every
+  `libquakevr.so`, SDL2 built from its source as `libSDL2.so`, Vulkan 1.1, logcat, `-ffp-contract=off` on every
   target (the PC build contracts nothing either), no mimalloc, WAV and Ogg Vorbis music (stb_vorbis), no other
   codecs or curl; OpenXR when
   `QVR_OPENXR_ANDROID_DIR` names Khronos' loader AAR, unpacked (`jni/arm64-v8a/libopenxr_loader.so`, copied beside
   `libquakevr.so`; the engine's own headers, `Windows/OpenXR/include`).
 - `app/`: the Gradle module: `QuakeVRActivity` (SDL2's `SDLActivity`, loading `libSDL2.so` and `libquakevr.so`; an
-  `args` string extra is the command line), the manifest (GLES 3.2, the Quest models; no permission: the game's
+  `args` string extra is the command line), the manifest (Vulkan 1.1, the Quest models; no permission: the game's
   files live in the app's external files folder).
 - `build_native.sh`: the two libraries with the NDK's toolchain, the SDK's CMake 3.22.1 and Ninja (no Gradle).
 - `package_apk.sh`: the APK from those libraries with the SDK's build tools and the JDK alone (javac, d8, aapt2,
@@ -35,6 +35,11 @@ The tools (QUEST_OPTIMISATIONS.md section 7): JDK 17, the Android SDK (platform 
     Android/build_native.sh                     # build-android/libquakevr.so, build-android/sdl2/libSDL2.so
     Android/package_apk.sh                      # build-android/apk/QuakeVR.apk (+ libopenxr_loader.so)
     QVR_ANDROID_FLAT=1 Android/package_apk.sh build-android build-android/apk-flat   # the flat-panel APK
+
+To check a development build with validation, set `QVR_ANDROID_VK_VALIDATION` to the arm64-v8a
+`libVkLayer_khronos_validation.so` before packaging and launch with `-vkdebug`. Check the
+`VK_DEVICE` line for `validation on`. Runtime-owned swapchain images must be visible to the
+same layer as the engine. Unset the variable for a normal APK.
 
 Gradle (the same APK; its first run downloads the Android Gradle Plugin and its dependencies from Google's Maven):
 `gradle -p Android assembleRelease -PqvrSdl2Dir=F:/QuakeVRDev/SDL2-2.30.9`.

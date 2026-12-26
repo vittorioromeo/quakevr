@@ -40,7 +40,15 @@ listing="$(unzip -l "$apk" 2>&1)"
 grep -q "package: name='com.vittorioromeo.quakevr'" <<< "$badging"; check "the package name" $?
 grep -q "application: label='Quake VR: UNLEASHED'" <<< "$badging"; check "the app's name (Quake VR: UNLEASHED)" $?
 grep -q "native-code: 'arm64-v8a'" <<< "$badging"; check "arm64-v8a native code" $?
-grep -q "uses-gl-es: '0x30002'" <<< "$badging"; check "OpenGL ES 3.2" $?
+grep -q "uses-feature: name='android.hardware.vulkan.version' version='4198400'" <<< "$badging"; check "Vulkan 1.1 required" $?
+if [ -n "${QVR_ANDROID_VK_VALIDATION:-}" ]; then
+	grep -q 'lib/arm64-v8a/libVkLayer_khronos_validation.so' <<< "$listing"; check "Vulkan validation packaged" $?
+else
+	! grep -q 'libVkLayer_' <<< "$listing"; check "no validation layer in a standard package" $?
+fi
+if [ "$build" != dev ]; then
+	! grep -q "libVkLayer_khronos_validation.so" <<< "$listing"; check "no debug validation layer in a release" $?
+fi
 grep -q "launchable-activity: name='com.vittorioromeo.quakevr.QuakeVRActivity'" <<< "$badging"; check "the launchable activity" $?
 for so in libquakevr.so libSDL2.so libopenxr_loader.so; do
 	grep -q "lib/arm64-v8a/$so" <<< "$listing"; check "lib/arm64-v8a/$so in the APK" $?
@@ -64,7 +72,11 @@ fi
 if [ -f "$lib" ]; then
 	"$llvm/llvm-readelf$exe" -d "$(win "$lib")" | grep -q "NEEDED.*\[libopenxr_loader.so\]"; check "libquakevr.so needs libopenxr_loader.so" $?
 	undefined="$("$llvm/llvm-nm$exe" -D --undefined-only "$(win "$lib")")"
-	for sym in xrGetInstanceProcAddr xrCreateInstance xrCreateSession xrCreateSwapchain SDL_AndroidGetActivity SDL_AndroidGetJNIEnv; do
+	for binary in "$lib" "$(dirname "$lib")/sdl2/libSDL2.so"; do
+		deps="$("$llvm/llvm-readelf$exe" -d "$(win "$binary")")" || { check "$binary: readable dependencies" 1; continue; }
+		! grep -Eq 'NEEDED.*lib(EGL|GLES|OpenGL)' <<< "$deps"; check "$binary: no GLES or EGL dependency" $?
+	done
+	for sym in SDL_Vulkan_GetVkGetInstanceProcAddr SDL_Vulkan_CreateSurface xrGetInstanceProcAddr xrCreateInstance xrCreateSession xrCreateSwapchain SDL_AndroidGetActivity SDL_AndroidGetJNIEnv; do
 		grep -q " $sym$" <<< "$undefined"; check "libquakevr.so imports $sym" $?
 	done
 	# The game code built in (Quake/game and its progs image: no progs.dat on the headset)
