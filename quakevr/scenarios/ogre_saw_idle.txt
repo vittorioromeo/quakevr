@@ -1,0 +1,8 @@
+# ogre_saw_idle: an armed ogre's chainsaw idling (ammosmear, ROUND30): heard as you come near, after a load, after a stroke
+title An armed ogre standing calm: its chainsaw idles
+map vrtesthall
+start 0 -288 25 90
+god
+notarget
+spawnarmed monster_vr_ogre 14 8 500
+hint The ogre does not see you. Walk up to it: its chainsaw idles, louder as you come near. Walk off and come back, save and load: it idles again. Type notarget in the console and it fights you: after each stroke the saw idles.

@@ -10,6 +10,7 @@
 #include "bspfile.h"
 #include "q_sound.h"
 #include "gl_model.h"
+#include "render.h"
 #include "vr_audiosim.hpp"
 #include "vr_audiocarve.hpp"
 #include "vr_audio.hpp"
@@ -30,11 +31,16 @@ extern jobs::Site audioTaps;
 
 inline constexpr int dynamicChannels = NUM_AMBIENTS + MAX_DYNAMIC_CHANNELS;
 
+// Entity `ent` with its model, if the server sent it in the last message (else null: hidden, gone, out of sight).
+[[nodiscard]] const entity_t* seenEntity(int ent);
+
 // A channel following its entity (vr_snd_follow).
 struct Follow
 {
-    bool            active{false};
-    int             ent{0};
+    bool active{false};
+    bool loop{false};  // a loop: out of sight it stays where it was, and follows again once the entity is seen
+    bool placed{true}; // its offset is known (a loop started on an entity out of sight: from its first sight)
+    int  ent{0};
     const qmodel_t* model{nullptr};
     glm::vec3       offset{0.f};
     glm::vec3       last{0.f};

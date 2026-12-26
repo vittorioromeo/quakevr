@@ -8,7 +8,8 @@
 //   CHAN_WEAPON the main hand, CHAN_WEAPON2 the off hand) play from that hand's muzzle, not from the middle of the
 //   head (vr_snd_hands), with Quake's panning too when the voices are off. Other entities' sounds follow their entity
 //   while it moves (vr_snd_follow: the offset they started at kept; frozen once it stops being sent, jumps or changes
-//   model), which gives them a velocity for the Doppler.
+//   model; a loop only while it isn't sent: seen again, it is back at its entity), which gives them a velocity for the
+//   Doppler.
 // - Voices (S_PaintChannels, VR_SndPaint): each paint call, the channels are ranked by Quake's own loudness (master
 //   volume by distance falloff) and the loudest vr_snd_voices take a voice (a channel keeps its voice: half again
 //   louder to lose it). A voice reads the channel's samples itself (Doppler: at a changing rate, interpolated), and
@@ -2327,6 +2328,21 @@ float duckGain()
     return duck.gain;
 }
 
+namespace detail
+{
+
+const entity_t* seenEntity(int ent)
+{
+    if (ent <= 0 || ent >= cl.num_entities || !cl_entities)
+    {
+        return nullptr;
+    }
+    const entity_t* e = &cl_entities[ent];
+    return e->model && e->msgtime == cl.mtime[0] ? e : nullptr;
+}
+
+} // namespace detail
+
 } // namespace qvr::audio
 
 using namespace qvr;
@@ -2556,6 +2572,46 @@ extern "C" int VR_SndHandOf(const channel_t* ch, float* hand)
     return h < 0 ? -1 : h == HAND_MAIN ? 0 : 1;
 }
 
+namespace
+{
+
+// A loop's channel `ch` put at its entity `e` (null: not seen now, it stays where it was). It plays until the server ends
+// it, whatever its entity did meanwhile: an ogre's chainsaw idles where the ogre is, also after it was out of sight.
+void followLoop(channel_t* ch, Follow& f, const entity_t* e)
+{
+    if (!e)
+    {
+        f.vel  = glm::vec3{0.f};
+        f.time = realtime;
+        return;
+    }
+    if (!f.placed)
+    {
+        f.placed = true;
+        f.offset = e->model->type == mod_brush ? (geom::vec(e->model->mins) + geom::vec(e->model->maxs)) * 0.5f
+                                               : glm::vec3{0.f};
+    }
+    const glm::vec3 at     = geom::vec(e->origin) + f.offset;
+    const double    dt     = realtime - f.time;
+    const bool      jumped = glm::length(at - f.last) > 64.f; // (seen again elsewhere, or a teleport: no speed of it)
+    if (jumped)
+    {
+        f.vel = glm::vec3{0.f};
+    }
+    else if (dt > 1e-4)
+    {
+        f.vel += ((at - f.last) / static_cast<float>(dt) - f.vel) * geom::shareAt72(0.5f, static_cast<float>(dt));
+    }
+    if (jumped || dt > 1e-4)
+    {
+        f.time = realtime;
+        f.last = at;
+    }
+    geom::store(at, ch->origin);
+}
+
+} // namespace
+
 extern "C" int VR_SndSpatialize(channel_t* ch)
 {
     if (!live)
@@ -2583,8 +2639,12 @@ extern "C" int VR_SndSpatialize(channel_t* ch)
         Follow& f = live->follow[index];
         if (f.active && vr_snd_follow.value != 0.f)
         {
-            const entity_t* e = f.ent < cl.num_entities && cl_entities ? &cl_entities[f.ent] : nullptr;
-            if (!e || e->model != f.model || e->msgtime != cl.mtime[0])
+            const entity_t* e = seenEntity(f.ent);
+            if (f.loop)
+            {
+                followLoop(ch, f, e);
+            }
+            else if (!e || e->model != f.model)
             {
                 f.active = false; // (gone, hidden or another thing now: the sound stays where it was)
             }
@@ -2687,12 +2747,23 @@ extern "C" void VR_SndStarted(channel_t* ch)
     {
         return;
     }
-    const entity_t* e = &cl_entities[ch->entnum];
+    const glm::vec3         at{ch->origin[0], ch->origin[1], ch->origin[2]};
+    const sfxcache_t* const sc = ch->sfx ? S_LoadSound(ch->sfx) : nullptr;
+    f.loop                     = sc && sc->loopstart >= 0;
+    const entity_t* e          = f.loop ? seenEntity(ch->entnum) : &cl_entities[ch->entnum];
+    if (f.loop && !e)
+    {
+        f.active = true;
+        f.placed = false;
+        f.ent    = ch->entnum;
+        f.last   = at;
+        f.time   = realtime;
+        return;
+    }
     if (!e->model)
     {
         return;
     }
-    const glm::vec3 at{ch->origin[0], ch->origin[1], ch->origin[2]};
     const glm::vec3 offset = at - geom::vec(e->origin);
     if (glm::length(offset) > 256.f)
     {
