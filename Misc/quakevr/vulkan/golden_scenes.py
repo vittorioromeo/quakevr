@@ -101,6 +101,9 @@ add("portal", "a teleporter showing its destination, per eye; Quake's shimmer", 
 add("hub_gate", "the hub gate's still of a map: taken in the map (five views, read back), then shown", "map start;" + CALM + ";wait60;vr_gate_picture take;wait200;vr_gate_picture on;map vrstart;" + CALM + ";setpos -1360 -330 136 0 78 0;wait300;@shot still",
     unstable="the still is read back, packed and loaded on jobs: how far it has faded in depends on the clock")
 add("portal_loop", "gates within gates (vr_portals_recursion 2)", "map vrteleporters;" + CALM + ";setpos -1560 560 24 0 180 0;wait100;@shot loop;setpos -1280 600 24 0 0 0;wait30;@shot room")
+add("portal_edge", "a gate at the edge of sight that one eye alone sees: the left one, then the right", "map start;" + CALM + ";setpos 544 1320 24 0 24 0;wait100;@shot left;setpos 544 1320 24 0 156 0;wait30;@shot right")
+add("hub_gate_front", "the hub gate's still from before the gate, straight and from the side", "map start;" + CALM + ";wait60;vr_gate_picture take;wait200;vr_gate_picture on;map vrstart;" + CALM + ";setpos -1150 -110 154 0 90 0;wait300;@shot front;setpos -1200 -60 154 0 60 0;wait30;@shot side",
+    timeout=150)
 # ---- the post-process
 add("post_tone", "the tone curve: packed float, half float, 8-bit clamp; exposure, bloom, a grade; all off", ROOM + ";wait80;@hdr packed;vr_tonemap 1;wait5;@hdr half;vr_tonemap 0;wait5;@shot clamp;vr_tonemap 2;vr_exposure 1.6;vr_bloom 0.5;vr_grade 2;wait5;@shot coldbloom;vr_grade 0;vr_bloom 0;wait5;@shot plain")
 add("post_dither", "the last dither into 8 bits", ROOM + ";vr_dither 1;wait60;@shot dither")
