@@ -410,6 +410,8 @@ static void FreePlace (uint32_t place)
 		return;
 	if (black)
 		SetPlace (place, black->parts[0].view, black->s.home);
+	if (place < maxplaceof) // (whoever still finds it in an old buffer: the recorder)
+		placeof[place].image = (qvk_image) {0};
 	if (numfreeplaces == maxfreeplaces)
 	{
 		maxfreeplaces = q_max (maxfreeplaces * 2, 1024u);
@@ -805,7 +807,7 @@ void qvk_image_write (qvk_image i, int level, int layer, qvk_rect r, const void 
 		vk_error ("qvk_image_write: \"%s\" has %s", img->s.name, d->samples > 1 ? "several samples" : "depth");
 		return;
 	}
-	vk_check_image (NULL, i, level, true, "qvk_image_write");
+	vk_check_image (NULL, i, level, layer, &r, VK_WRITES, "qvk_image_write");
 	tight = vk_texel_bytes (d->format) * (uint32_t) r.w;
 	rowbytes = rowbytes ? rowbytes : (int) tight;
 	most = (int) q_max (PIECE_BYTES / tight, 1u);
@@ -864,7 +866,7 @@ void qvk_image_clear (qvk_image i, const float rgba[4])
 	image_t *img = Slot (i, "qvk_image_clear");
 	if (!img || !Writable (img, "qvk_image_clear"))
 		return;
-	vk_check_image (NULL, i, -1, true, "qvk_image_clear");
+	vk_check_image (NULL, i, -1, -1, NULL, VK_CLEARS, "qvk_image_clear");
 	Clear (img, i.id, rgba, 0);
 }
 

@@ -158,7 +158,7 @@ static void Sampling (void)
 	qvk_pass_end (c);
 	FAULT (qvk_copy (qvk_stream_cmd (QVK_EYES), picture, 0, 0, 0, 0, dropped, 0, 0, (qvk_rect) {0, 0, 4, 4}), "\"dropped\"", "QVK_DROP");
 	p = (qvk_pass) {.name = "loads", .color = {{.image = dropped, .load = QVK_LOAD}}};
-	FAULT (c = qvk_pass_begin (QVK_EYES, &p, 1), "the pass loads its colour target 0", "\"dropped\", whose content was dropped");
+	FAULT (c = qvk_pass_begin (QVK_EYES, &p, 1), "the pass loads its colour target 0 and reads the image \"dropped\", whose content was dropped", "in the pass \"loads\" (EYES, step 1 of 1)");
 	if (c && c->open)
 		qvk_pass_end (c); // (stored: it has a content again)
 	c = Begin (QVK_VIEWS, QVK_STORE);
@@ -252,6 +252,77 @@ static void Late (void)
 	FAULT (qvk_ptr (space), "a stale buffer or range", "the frame's GPU memory");
 }
 
+// The same of a part of an image: another level or layer, and a place that nobody has filled yet, are nobody's business.
+static void Parts (void)
+{
+	const qvk_view_of		 first = {.levels = 1, .layers = 1}, second = {.levels = 1, .layer = 1, .layers = 1};
+	const qvk_rect			 all = {0, 0, 8, 8}, corner = {0, 0, 4, 4};
+	uint32_t				 rows[64] = {0};
+	qvk_image				 atlas = Image ("an atlas", QVK_RGBA8, QVK_2D_ARRAY, 8, 3, 2, QVK_DRAWN | QVK_COPIED), sheet = Image ("a sheet", QVK_RGBA8, QVK_2D, 8, 1, 1, QVK_DRAWN | QVK_COPIED);
+	qvk_image				 slices = Image ("slices", QVK_RGBA8, QVK_3D, 4, 4, 1, 0);
+	qvk_block_forms_textures whole = {.Layers_ = qvk_sample (atlas, QVK_LINEAR)}, one = {0}, flat = {.Flat_ = qvk_sample (sheet, QVK_LINEAR)}, deep = {.Volume_ = qvk_sample (slices, QVK_LINEAR)};
+	const qvk_pass			 bake = {.name = "a late bake", .color = {{.image = atlas, .layer = 1, .load = QVK_LOAD}}};
+	qvk_pass				 place = {.name = "a place", .color = {{.image = sheet, .load = QVK_LOAD}}, .area = corner};
+	const qvk_pass			 over = {.name = "draws over it", .color = {{.image = sheet, .load = QVK_CLEAR}}};
+	qvk_cmd					*c, *b;
+
+	one.Steps_[0] = qvk_sample_part (atlas, QVK_LINEAR, &first);
+	qvk_image_clear (atlas, zero);
+	qvk_image_clear (sheet, zero);
+	qvk_image_clear (slices, zero);
+	qvk_image_write (atlas, 0, 0, all, rows, 0);
+	qvk_image_write (atlas, 0, 1, corner, rows, 0);
+	c = Begin (QVK_VIEWS, QVK_STORE);
+	Textures (c, &whole);
+	RIGHT (qvk_image_write (atlas, 0, 2, all, rows, 0)); // a new layer
+	RIGHT (qvk_image_write (atlas, 0, 1, (qvk_rect) {4, 0, 4, 8}, rows, 0)); // a new place, beside one that is taken
+	RIGHT (qvk_image_write (atlas, 0, 1, (qvk_rect) {0, 4, 4, 4}, rows, 0));
+	RIGHT (qvk_image_write (atlas, 1, 0, corner, rows, 0)); // a level that the draw didn't read
+	RIGHT (qvk_mips (qvk_stream_cmd (QVK_BEFORE), atlas, -1));
+	FAULT (qvk_image_write (atlas, 0, 1, (qvk_rect) {3, 3, 2, 1}, rows, 0), "writes the image \"an atlas\" (level 0, layer 1, 2x1 at 3 3)", "forms_textures reads");
+	Textures (c, &whole);
+	FAULT (qvk_image_write (atlas, 0, 2, corner, rows, 0), "(level 0, layer 2, 4x4 at 0 0)", "forms_textures reads");
+	Textures (c, &one);
+	RIGHT (qvk_image_write (atlas, 0, 1, corner, rows, 0)); // a layer that the draw didn't read
+	one.Steps_[0] = qvk_sample_part (atlas, QVK_LINEAR, &second);
+	RIGHT (qvk_image_write (atlas, 0, 2, corner, rows, 0));
+	FAULT (qvk_image_write (atlas, 0, 0, corner, rows, 0), "(level 0, layer 0, 4x4 at 0 0)", "forms_textures reads");
+	whole.Layers_ = qvk_sample (atlas, QVK_LINEAR | QVK_MIP_LINEAR);
+	Textures (c, &whole);
+	FAULT (qvk_mips (qvk_stream_cmd (QVK_BEFORE), atlas, -1), "qvk_mips writes the image \"an atlas\" (level 1, layers 0 to 2)", "forms_textures reads");
+	Textures (c, &deep);
+	RIGHT (qvk_image_write (slices, 0, 1, corner, rows, 0));
+	FAULT (qvk_image_write (slices, 0, 1, (qvk_rect) {1, 1, 1, 1}, rows, 0), "\"slices\" (level 0, layer 1, 1x1 at 1 1)", "forms_textures reads");
+
+	// A pass writes too: one in BEFORE into what the open one has read.
+	Textures (c, &one);
+	b = qvk_pass_begin (QVK_BEFORE, &bake, 1);
+	FAULT (qvk_pass_end (b), "the pass \"a late bake\" writes the image \"an atlas\" (level 0, layer 1)", "the pass \"a test's pass\" with forms_textures reads");
+	Textures (c, &flat);
+	b = qvk_pass_begin (QVK_BEFORE, &place, 1);
+	RIGHT (qvk_pass_end (b)); // (its `area` is a new place)
+	b = qvk_pass_begin (QVK_BEFORE, &place, 1);
+	FAULT (qvk_pass_end (b), "the pass \"a place\" writes the image \"a sheet\" (level 0, layer 0, 4x4 at 0 0)", "forms_textures reads");
+	place.area = (qvk_rect) {4, 4, 4, 4};
+	b = qvk_pass_begin (QVK_BEFORE, &place, 1);
+	RIGHT (qvk_pass_end (b)); // (what a pass loads itself is no other reader)
+	FAULT (qvk_image_write (sheet, 0, 0, (qvk_rect) {5, 5, 1, 1}, rows, 0), "(level 0, layer 0, 1x1 at 5 5)", "the pass \"a place\" reads"); // (it was loaded)
+	qvk_pass_end (c);
+	qvk_submit (QVK_WINDOW);
+
+	// Read by one pass, drawn over by a later one: the first still reads it.
+	c = Begin (QVK_VIEWS, QVK_STORE);
+	Textures (c, &flat);
+	qvk_pass_end (c);
+	c = qvk_pass_begin (QVK_VIEWS, &over, 1);
+	RIGHT (qvk_pass_end (c));
+	FAULT (qvk_image_write (sheet, 0, 0, all, rows, 0), "qvk_image_write writes the image \"a sheet\"", "the pass \"a test's pass\" with forms_textures reads");
+	qvk_image_destroy (&atlas);
+	qvk_image_destroy (&sheet);
+	qvk_image_destroy (&slices);
+	qvk_frame_end ();
+}
+
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // Draws and dispatches that aren't whole.
 
@@ -310,7 +381,7 @@ static void Runtime (void)
 	FAULT (qvk_image_write (wrapped, 0, 0, (qvk_rect) {0, 0, 2, 2}, rows, 0), "qvk_image_write: \"the runtime's\" can't be written", "a runtime's");
 	FAULT (qvk_copy (qvk_stream_cmd (QVK_EYES), wrapped, 0, 0, 0, 0, target, 0, 0, (qvk_rect) {0, 0, 4, 4}), "\"the runtime's\" is a runtime's", "flipped pass");
 	p[0].flipped = false;
-	FAULT (c = qvk_pass_begin (QVK_EYES, p, 1), "the pass draws into \"the runtime's\", a runtime's image", "`flipped`");
+	FAULT (c = qvk_pass_begin (QVK_EYES, p, 1), "the pass draws into \"the runtime's\", a runtime's image, whose first row is the top: that needs `flipped`", "in the pass \"the scene\" (EYES");
 	if (c && c->open)
 		qvk_pass_end (c);
 	p[0].flipped = true;
@@ -341,7 +412,7 @@ static void Runtime (void)
 	FAULT (Mesh (c, &mesh, poses), "after one with forms_mesh MODE=0 BONES=0 MARKS=0 DIRECT=1, which blends and writes depth", "LRZ");
 	RIGHT (Mesh (c, &mesh, poses)); // (said once a pass)
 	qvk_pass_end (c);
-	FAULT (c = qvk_pass_begin (QVK_EYES, p, 1), "a second pass of the scene into \"the runtime's\", after \"the scene\"", "direct path");
+	FAULT (c = qvk_pass_begin (QVK_EYES, p, 1), "a second pass of the scene into \"the runtime's\", after \"the scene\"", "in the pass \"the scene\" (EYES, step 1 of 1)");
 	qvk_set_view (c, &emptyview);
 	Mesh (c, &always, poses);
 	FAULT (Mesh (c, &mesh, poses), "writes depth without a test (QVK_Z_ALWAYS_WRITE)", "LRZ");
@@ -418,6 +489,7 @@ void vk_selftest_checker (void)
 	vk_check (vk_checking, "the checker is off");
 	Sampling ();
 	Late ();
+	Parts ();
 	Whole ();
 	Runtime ();
 	Off ();

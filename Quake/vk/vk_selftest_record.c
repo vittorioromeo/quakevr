@@ -336,7 +336,7 @@ static void Look (const char *path)
 {
 	size_t		   size, at = 0;
 	byte		  *data = Load (path, &size);
-	uint32_t	   count[VKR_END + 1] = {0}, ops[VKR_MIPS + 1] = {0}, results = 0, late = 0, i, latenumber = 0, gone = 0, goneplaces = 0;
+	uint32_t	   count[VKR_END + 1] = {0}, ops[VKR_MIPS + 1] = {0}, results = 0, late = 0, i, latenumber = 0, gone = 0, goneplaces = 0, resultsnumber = 0, wrote = 0;
 	const vkr_head *h = (const vkr_head *) (data + sizeof (vkr_chunk));
 	vkr_image	   images[64];
 	int			   pass;
@@ -362,6 +362,8 @@ static void Look (const char *path)
 					if (!strcmp (images[k->index].name, "gone before the frame's end"))
 						gone = k->index;
 				}
+				if (k->type == VKR_BUFFER && !strcmp (((const vkr_buffer *) p)->name, "results"))
+					resultsnumber = k->index;
 				for (i = 0; k->type == VKR_CALLS && i < k->bytes; i += (uint32_t) sizeof (vkr_call) + ((const vkr_call *) (p + i))->bytes)
 					ops[((const vkr_call *) (p + i))->op]++;
 				continue;
@@ -369,6 +371,13 @@ static void Look (const char *path)
 			for (i = 0; k->type == VKR_PLACE && i < k->bytes / sizeof (vkr_place); i++)
 				goneplaces += ((const vkr_place *) p)[i].image == gone;
 			late += k->type == VKR_TEXELS && k->index == latenumber;
+			if (k->type == VKR_RESULT_BYTES && k->index == resultsnumber)
+			{
+				const vkr_bytes *r = (const vkr_bytes *) p;
+				uint32_t		 now[1 + SIZE];
+				vk_check (r->ofs == 0 && r->size == sizeof (now) && qvk_read_buffer (qvk_all (t.results), now) && !memcmp (now, r + 1, sizeof (now)), "what the dispatch wrote");
+				wrote++;
+			}
 			if (k->type == VKR_RESULT && k->index < countof (images))
 			{
 				vkr_texels		 r;
@@ -395,6 +404,7 @@ static void Look (const char *path)
 			  ops[VKR_NEXT], ops[VKR_VIEWPORTS], ops[VKR_CLEAR], ops[VKR_STENCIL], ops[VKR_VIEW], ops[VKR_DRAW], ops[VKR_DISPATCH], ops[VKR_COPY], ops[VKR_SCALE_LINEAR], ops[VKR_MIPS]);
 	vk_check (late == 2, "the image that is written between two submits is there %u times", late);
 	vk_check (gone && goneplaces == 1, "the image that only a buffer named and that was destroyed before the submit: number %u, %u places", gone, goneplaces);
+	vk_check (wrote == 1, "what the dispatch wrote into \"results\" is there %u times", wrote);
 	vk_check (results >= 20, "only %u pictures that the frame left", results);
 	Con_SafePrintf ("record: %s: %.1f MB, %u images, %u buffers, %u programs, %u pieces of images and %u of buffers before the frame, %u pictures after it\n", path,
 					(double) size / 1048576.0, count[VKR_IMAGE], count[VKR_BUFFER], count[VKR_PROGRAM], count[VKR_TEXELS], count[VKR_BYTES], results);
@@ -412,6 +422,9 @@ void vk_selftest_record (void)
 	uint32_t texel;
 	qvk_cmd *c;
 	int		 k;
+	qvk_view v;
+	qvk_tex	 old;
+	qvk_image dead;
 	vk_pipelines_patient (true);
 	Make ();
 	for (k = 0; k < 2; k++) // (the history and the grid have something in them by then)
@@ -427,6 +440,21 @@ void vk_selftest_record (void)
 	qvk_frame_end ();
 	vk_check (!vk_recording && vk_record_good (), "the recording didn't end well");
 	Look (path);
+
+	// A buffer that still names an image which is gone for good: a read between two rounds gives its memory back.
+	vk_check (vk_record_ask ("recorded_stale.vkr"), "vk_record_ask");
+	qvk_frame_end ();
+	dead = Image ("gone for good", QVK_RGBA8, QVK_2D, 1, 1, 1, 0);
+	old = qvk_sample (dead, QVK_LINEAR);
+	qvk_image_destroy (&dead);
+	qvk_read (t.picture, 0, 0, (qvk_rect) {0, 0, 1, 1}, QVK_FMT_NONE, &texel);
+	v = View ();
+	c = qvk_pass_begin (QVK_VIEWS, &(qvk_pass) {.name = "names it still", .color = {{.image = t.resolved, .load = QVK_CLEAR}}, .depth = {.image = t.depth, .load = QVK_CLEAR}}, 1);
+	qvk_set_view (c, &v);
+	Cubes (c, old, 2);
+	qvk_pass_end (c);
+	qvk_frame_end ();
+	vk_check (!vk_recording && vk_record_good (), "a frame with a stale texture in a buffer wasn't recorded");
 
 	// A read in the middle of a pass: no frame that could be told again. It says so and goes on.
 	vk_record_ask ("recorded_not.vkr");

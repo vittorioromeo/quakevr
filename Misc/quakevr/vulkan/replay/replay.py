@@ -5,7 +5,8 @@ Runs a recorded frame over and over without the game (replay.c, built with Quake
 `vr_record_frame <file>` records one: the next frame's calls, and what the images and buffers that it uses held before.
 
   --times N        so many runs (default 100). Prints each pass's mean and least GPU time
-  --check          is it the same picture? Every image that the frame left is compared with the file; to the bit on the device that
+  --check          is it the same picture? Every image that the frame left, and every part of a buffer that its shaders wrote (there
+                   the words may come in another order), is compared with the file; to the bit on the device that
                    recorded it, elsewhere with --tolerance (0.02: of 1, or of the number itself where it is larger) and
                    --share P: so many percent of an image's numbers may be over it (another device's edges and filters)
   --pictures DIR   writes those images as DIR/<number>_<name>_<level>_<layer>.ppm (not from the headset)
