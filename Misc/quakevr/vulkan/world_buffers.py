@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""world_buffers.py [maps] [grow] [changes] [--tree vkd0] [--ref vkref] [--forms pc,quest] [--no-validation] [--jobs 2]
+"""world_buffers.py [maps] [grow] [changes] [cpu] [--tree vkd0] [--ref vkref] [--forms pc,quest] [--no-validation] [--jobs 2]
 
 The brush models' buffers and the lightmap pages (r_brush.c, vr/iw/r_brush_runtime.c) as the reference tree makes them on OpenGL,
-byte for byte (vr_dump on both sides). All three without a name. Prints PASS and FAIL lines, the last one the numbers of both.
+byte for byte (vr_dump on both sides). The first three without a name. Prints PASS and FAIL lines, the last one the numbers of both.
 
   maps     five maps at their load: e1m1, e4m7 (id's biggest), vrstart (BSP2), ad_sepulcher (the most commands of any map
            installed) and qvr_many, made here from vrtesthall: its world's faces as brush models over and over, more than 4096
@@ -13,6 +13,8 @@ byte for byte (vr_dump on both sides). All three without a name. Prints PASS and
            done, on either side: a page with a fade under way in one of them is counted, not failed), then 300 after
            another load, the view on, for the styles' levels (vr_lightstyle_rate: they weigh the pages in the shader, no texel changes)
   changes  (the port alone) five map changes and back: every object there again, and the memory
+  cpu      (only by name; no validation) four pairs of runs of 12 craters and their fading light, one side after the other: the main
+           thread's ms in the steps that write buffers and pages (vr_geomod_perf). Rough on a busy PC: numbers, no verdict
 
 forms: pc: the port against the reference as they start; quest: -vkmobile against -glescompat (the split world, the still brush
 models, the vertex commands). The port runs under the validation layer; 0 errors only counts where it was on.
@@ -218,9 +220,25 @@ def changes(args, form, lane):
         form, sum(lists[1].values()), "" if lists[0] == lists[1] else ": " + "; ".join(sorted(((lists[1] - lists[0]) + (lists[0] - lists[1])).keys())[:6]).replace("\t", " ")))
 
 
+def cpu(args, form, lane):
+    sides = [Side(args, form, False, lane), Side(args, form, True, lane)]
+    test = "vr_geomodx_test "
+    script = ("vr_geomod 1;vr_geomod_protect 0;map e1m1;wait60;god;notarget;impulse 9;" + test + "find;vr_geomod_perf reset;" +
+              "".join("%sblastat %d;%ssettle;wait30;" % (test, i % 4, test) for i in range(12)) + "wait120;vr_geomod_perf sum d0")
+    got = {}
+    for turn in range(4):
+        for i in ((0, 1) if turn % 2 == 0 else (1, 0)):
+            console = sides[i].run("cpu%d" % turn, script, extra="-flatscreenmode", layer=False)
+            for step, total, worst in re.findall(r" (upload|lightmap|relight) ([\d.]+)/([\d.]+)", "".join(re.findall(r"^carveperf_steps d0.*$", console, re.M))):
+                got.setdefault(step, ([], []))[i].append((float(total), float(worst)))
+    check(len(got) == 3 and all(len(s) == 4 for pair in got.values() for s in pair), "%s: the three steps timed in every run" % form)
+    for step, pair in got.items():
+        print("%s %s, ms a run (worst frame): the port %s; the reference %s" % ((form, step) + tuple(", ".join("%.2f (%.2f)" % n for n in s) for s in pair)))
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("what", nargs="*", metavar="maps|grow|changes")
+    p.add_argument("what", nargs="*", metavar="maps|grow|changes|cpu")
     p.add_argument("--tree", default=os.path.basename(os.path.dirname(os.path.dirname(os.path.dirname(HERE)))))
     p.add_argument("--ref", default="vkref")
     p.add_argument("--forms", default="pc,quest")
@@ -231,8 +249,10 @@ def main():
     args = p.parse_args()
     args.out = (args.out or "F:/QVR-Work/vktrees/%s_out/world_buffers" % args.tree).replace("\\", "/")
     tasks = [(f, form) for f in (maps, grow, changes) if not args.what or f.__name__ in args.what for form in args.forms.split(",")]
+    if "cpu" in args.what:  # (alone: nothing of ours beside what is timed)
+        tasks, args.jobs = tasks + [(cpu, form) for form in args.forms.split(",")], 1
     if not tasks:
-        p.error("nothing named: maps, grow, changes")
+        p.error("nothing named: maps, grow, changes, cpu")
     with concurrent.futures.ThreadPoolExecutor(max(1, min(args.jobs, 2))) as pool:
         for r in [pool.submit(f, args, form, args.first_lane + i) for i, (f, form) in enumerate(tasks)]:
             r.result()
