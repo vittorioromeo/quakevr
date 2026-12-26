@@ -1441,6 +1441,19 @@ void showRates(r_view_t v, const EyeFrame& f, qvk_stream stream, qvk_image image
         stereosingle::twoPass(sameMedium ? "the eyes' frusta" : "eyes in different liquids");
     }
 
+    if (count == 2)
+    {
+        // Each frustum and the shading still use the eye's own origin. Geometry
+        // built to face the viewer (loot pillars, ribbons) must be the same
+        // object for both eyes, just as in a multiview pass.
+        for (int i = 0; i < 3; ++i)
+        {
+            const float middle = 0.5f * (views[0].origin[0][i] + views[1].origin[0][i]);
+            views[0].middle[i] = middle;
+            views[1].middle[i] = middle;
+        }
+    }
+
     const int targetWidth  = direct ? f.imageWidth : f.allocatedWidth; // (a pass's targets are of one size)
     const int targetHeight = direct ? f.imageHeight : f.allocatedHeight;
     ensureEyes(views, count, targetWidth, targetHeight, own ? R_TARGET_TILE : temporal::wanted() ? R_TARGET_MOTION : 0);

@@ -1,12 +1,8 @@
 #!/bin/bash
-# stereo_single_es_test.sh <agent> -- single-pass stereo (vr_stereo_single) under the Quest's OpenGL ES profile
-# (QUEST_OPTIMISATIONS.md, questopt6d): -glescompat with clip control and texture views kept (QVR_GLES_DEBUG=keep:views:
-# the Quest's Adreno has GL_OES_texture_view; the PC's driver lists no ES one), the Quest preset at a fixed size. e1m1,
-# four grunts and the limb test's gore, the game paused and the particles frozen; both eyes saved two-pass, then
-# single-pass (its pipelines made meanwhile) of the same still scene.
-# Checks: the shot frames single-pass; each eye identical to two-pass (0 pixels differ); the device draws both views in
-# one pass (vr_multiview_check).
-# The same scene under the PC's desktop profile with the models' depth pre-pass on (mvalias): the same checks.
+# stereo_single_es_test.sh <agent> -- Vulkan multiview with the Quest profile
+# and desktop preset. Draw four grunts, loot beams and the limb test in e1m1.
+# Hold the game still, verify the number of views actually submitted at each
+# capture, then compare the eyes. Also exercise the models' depth prepass.
 # Second scene (questopt6f): the hub (vrstart) at its start with the Quest 3's eyes (vr_mock_fov quest3: each eye sees
 # more on its own side), where only the left eye sees the cliff and the pier's post at its left edge: three two-pass
 # shots 150 frames apart, then single-pass; each eye identical to two-pass where the three agree (the hub's water moves
@@ -19,11 +15,12 @@ S=$TREE/scratch/stereo_single_es; mkdir -p "$S"
 GAME=$KIT/bases/$AGENT/qbase${QVR_LANE:+.lane$QVR_LANE}/quakevr
 SHOT="vr_eyeshot 1; wait3"
 GRUNTS="vr_physics_spawn monster_army 56 -30;vr_physics_spawn monster_army 56 30;vr_physics_spawn monster_army 64 0;vr_physics_spawn monster_army 80 -55"
-# (600 paused frames: what the pause still changes settled; then single-pass on, its twins compiled in the driver's
-# background: vr_stereo_single_ran says when a frame ran single-pass)
-SCRIPT="vr_standalone_preset 0; vr_dynres 0; sv_random_seed 7; vr_particle_seed 7; map e1m1; wait120; god 1; notarget"
+# Allow the effects to settle before the first capture. The Vulkan programs
+# already support both views. Capture the next mode before real-time blood
+# shading or UI animations can advance independently of game time.
+SCRIPT="vr_standalone_preset 0; vr_stereo_single 0; vr_dynres 0; sv_random_seed 7; vr_particle_seed 7; map e1m1; wait120; god 1; notarget"
 SCRIPT="$SCRIPT; setpos 1312 1150 -240 0 270 0; wait60; $GRUNTS; wait30; vr_limb_test 10; wait150; pause"
-SCRIPT="$SCRIPT; wait600; $SHOT; vr_stereo_single 1; vr_waituntil vr_stereo_single_ran == 1 20000; wait600; vr_stereo_single_info; $SHOT; vr_stereo_single_info"
+SCRIPT="$SCRIPT; wait600; vr_stereo_single_info; $SHOT; vr_stereo_single_info; vr_stereo_single 1; vr_waituntil vr_stereo_single_ran == 1 20000; wait5; vr_stereo_single_info; $SHOT; vr_stereo_single_info"
 SCRIPT="$SCRIPT; vr_multiview_check; toggleconsole; quit"
 # shots <dir> <started>: the eye shots taken since <started> copied as shot1.L.png, shot1.R.png, ...; prints their count
 shots() {
@@ -35,11 +32,16 @@ shots() {
 }
 started="$S/started"
 touch "$started"
-QVR_GLES_COMPAT=1 QVR_GLES_CLIP_CONTROL=1 QVR_GLES_DEBUG=keep:views bash $KIT/run.sh $AGENT -Timeout 600 \
-    -Filter "vr_stereo_single [01]|programs drawn|not ported|twin failed|vr_multiview_check|rror" \
+bash "$KIT/run.sh" "$AGENT" -ExtraArgs "-vkmobile" -Timeout 600 \
+    -Filter "vr_stereo_single [01]|PIPELINE MISSED|vr_multiview_check|rror" \
     -QuitOn "^vr_multiview_check: [0-9]+ passed" -Script "$SCRIPT" > "$S/run.log" 2>&1
 n=$(shots "$S" "$started")
 # (the info line after the shot: the frames since the one before it, the shot's among them)
+two_pass() {
+    check $(grep -qaE 'vr_stereo_single 0: multiview available; 0 of 3 frames single-pass' "$1" && echo 1 || echo 0) "$2: the reference shot used separate eyes"
+    check $(grep -qa 'PIPELINE MISSED' "$1" && echo 0 || echo 1) "$2: no missing pipelines"
+}
+two_pass "$S/run.log" mobile
 info=$(grep -a -A1 "vr_stereo_single 1:" "$S/run.log" | tr '\n' ' ')
 check $(grep -qE "multiview available; 3 of 3 frames single-pass" <<<"$info" && echo 1 || echo 0) "the shot frames single-pass"
 for eye in L R; do
@@ -61,9 +63,10 @@ P=$S/pc; mkdir -p "$P"
 SCRIPT_PC="${SCRIPT/vr_standalone_preset 0; /vr_alias_prepass_world 1; }"
 SCRIPT_PC="${SCRIPT_PC/vr_multiview_check;/vr_alias_prepass_world 0; wait5; $SHOT; vr_multiview_check;}"
 touch "$P/started"
-bash $KIT/run.sh $AGENT -Timeout 600 -Filter "vr_stereo_single [01]|programs drawn|not ported|twin failed|vr_multiview_check|rror" \
+bash $KIT/run.sh $AGENT -Timeout 600 -Filter "vr_stereo_single [01]|PIPELINE MISSED|vr_multiview_check|rror" \
     -QuitOn "^vr_multiview_check: [0-9]+ passed" -Script "$SCRIPT_PC" > "$P/run.log" 2>&1
 n=$(shots "$P" "$P/started")
+two_pass "$P/run.log" desktop
 info=$(grep -a -A1 "vr_stereo_single 1:" "$P/run.log" | tr '\n' ' ')
 check $(grep -qE "multiview available; 3 of 3 frames single-pass" <<<"$info" && echo 1 || echo 0) "PC: the shot frames single-pass"
 # pcdiff <a> <b>: the pixels differing between two shots (-1: sizes differ)
@@ -88,15 +91,16 @@ expect_verdict "$(cat "$P/run.log")" "vr_multiview_check" "PC: the device draws 
 
 # The hub, the Quest 3's eyes: what only the left eye sees.
 H=$S/hub; mkdir -p "$H"
-SCRIPT="vr_standalone_preset 0; vr_dynres 0; vr_mock_fov quest3; sv_random_seed 7; vr_particle_seed 7; map vrstart; wait120; god 1"
-SCRIPT="$SCRIPT; notarget; wait60; pause; wait300; $SHOT; wait150; $SHOT; wait150; $SHOT; vr_stereo_single 1"
-SCRIPT="$SCRIPT; vr_waituntil vr_stereo_single_ran == 1 20000; wait600; vr_stereo_single_info; $SHOT; vr_stereo_single_info; echo stereo_single_es hub: shots done"
+SCRIPT="vr_standalone_preset 0; vr_stereo_single 0; vr_dynres 0; vr_mock_fov quest3; sv_random_seed 7; vr_particle_seed 7; map vrstart; wait120; god 1"
+SCRIPT="$SCRIPT; notarget; wait60; pause; wait300; vr_stereo_single_info; $SHOT; vr_stereo_single_info; wait150; $SHOT; wait150; $SHOT; vr_stereo_single 1"
+SCRIPT="$SCRIPT; vr_waituntil vr_stereo_single_ran == 1 20000; wait5; vr_stereo_single_info; $SHOT; vr_stereo_single_info; echo stereo_single_es hub: shots done"
 SCRIPT="$SCRIPT; toggleconsole; quit"
 touch "$H/started"
-QVR_GLES_COMPAT=1 QVR_GLES_CLIP_CONTROL=1 QVR_GLES_DEBUG=keep:views bash $KIT/run.sh $AGENT -Timeout 600 \
-    -Filter "vr_stereo_single [01]|programs drawn|not ported|twin failed|shots done|rror" \
+bash "$KIT/run.sh" "$AGENT" -ExtraArgs "-vkmobile" -Timeout 600 \
+    -Filter "vr_stereo_single [01]|PIPELINE MISSED|shots done|rror" \
     -QuitOn "^stereo_single_es hub: shots done" -Script "$SCRIPT" > "$H/run.log" 2>&1
 n=$(shots "$H" "$H/started")
+two_pass "$H/run.log" hub
 info=$(grep -a -A1 "vr_stereo_single 1:" "$H/run.log" | tr '\n' ' ')
 check $(grep -qE "multiview available; 3 of 3 frames single-pass" <<<"$info" && echo 1 || echo 0) "the hub's shot frames single-pass"
 for eye in L R; do

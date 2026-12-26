@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""gles_render_check.py <pc dir> <es dir> -- the PC run's and the -glescompat run's render outputs compared, as
-gles_render_test.sh collects them in each folder: eye.png (the left eye), envmap.tga (vr_envmap_dump: the weapon
-reflections' cube), imagehash.txt (every loaded texture as the GPU holds it, the PBR companions among them).
+"""Compare the left eye, illumination, reflections and texture hashes from two runs.
+geomodbatch_test.sh uses the first row to check the world with and without texture arrays.
+Each input can contain eye.png, envmap.tga and imagehash.txt.
 Prints one line each (numbers only; the shell test judges them):
   eye <mean abs diff per channel> <share of pixels moved by more than 60 of 765> <pc mean> <es mean>
-  eyelit <share of the pc picture's pixels brighter than 8 of 255> <the es one's>: whether a picture was drawn at all (a dark
+  eyelit <share of the pc picture's pixels brighter than 8 of 255> <the second one's>: whether a picture was drawn at all (a dark
     map's mean is near a black picture's, its lit share is not)
   envmap <mean abs diff> <share moved> <pc mean> <es mean>
   imagehash <textures> <differing> (the sorted lines compared; -1 -1 when a file is missing)

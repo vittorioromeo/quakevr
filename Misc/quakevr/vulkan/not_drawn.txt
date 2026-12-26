@@ -9,8 +9,6 @@
 # QVR_NOT_DRAWN=run <test>: the test as if it weren't listed.
 #
 # whole tests
-gles_render_test.sh H1
-stereo_single_es_test.sh E2
 #
 # only these checks
 glchip_test.sh H1 the third way gives a picture|ladder of ways|every program within the limits|no shader error

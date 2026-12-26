@@ -18,6 +18,7 @@
 
 #include "vr_worldarrays.hpp"
 #include "vr_geomod.hpp"
+#include "vr_ladder_material.hpp"
 #include "cmd.h"
 #include "console.h"
 #include "client.h"
@@ -82,13 +83,14 @@ struct WorldarraysState
 {
     za::Vector<Set>                                       sets;
     ankerl::unordered_dense::map<const texture_t*, Entry> entries;
-    bool   wanted     = false; // a new map's arrays to make (VR_WorldArraysBegin)
-    bool   stale      = false; // a call's maps were not those copied: made again
-    int    rebuilds   = 0;     // since the map's load (more than kMaxRebuilds: left to a draw a texture)
-    int    builtFrame = -1;    // the frame they were last made in (once a frame at most)
-    double megabytes  = 0.0;
-    int    textures = 0, skipped = 0;
-    int    rocks = 0; // geomodbatch: the carving's built-ins made when the arrays were (one made later: made again)
+    bool     wanted     = false; // a new map's arrays to make (VR_WorldArraysBegin)
+    bool     stale      = false; // a call's maps were not those copied: made again
+    int      rebuilds   = 0;     // since the map's load (more than kMaxRebuilds: left to a draw a texture)
+    int      builtFrame = -1;    // the frame they were last made in (once a frame at most)
+    double   megabytes  = 0.0;
+    int      textures = 0, skipped = 0;
+    int      rocks   = 0; // geomodbatch: the carving's built-ins made when the arrays were (one made later: made again)
+    unsigned ladders = 0; // the material variants resident at the last build
     // the last frame's draws (vr_world_texarrays_report)
     int statFrame = -1;
     // draws of many calls, calls in them, calls drawn alone in an array twin, calls of textures that are in no array
@@ -143,6 +145,10 @@ void clearArrays()
     st.entries.clear();
     st.megabytes = 0.0;
     st.textures = st.skipped = 0;
+    // Once disabled there are no array draws to roll over the counters.
+    st.statFrame = -1;
+    ZA_MEMSET(st.lastMerged, 0, sizeof(st.lastMerged));
+    ZA_MEMSET(st.merged, 0, sizeof(st.merged));
 }
 
 double bytesOf(const MapInfo& m, int layers)
@@ -188,9 +194,30 @@ void build()
     // geomodbatch: the carving's built-in rock and concrete after the map's own (the pieces' cut faces: vr_geomod_rock.cpp)
     texture_t* rocks[qvr::geomod::builtinTextureMax] = {};
     st.rocks                                         = geomod::madeRockTextures(rocks);
-    for (int i = 0; i < world->numtextures + st.rocks; i++)
+    // A runtime ladder can have a separate command per rung. Use its already
+    // resident material in the merge, without loading assets on other maps.
+    texture_t* ladder[2]  = {};
+    int        numLadders = 0;
+    st.ladders            = 0;
+    for (int k = 0; k < 2; k++)
     {
-        texture_t* t = i < world->numtextures ? world->textures[i] : rocks[i - world->numtextures];
+        const bool metal = k != 0;
+        if (const auto* image = TexMgr_FindTexture(nullptr, ladders::textureKey(metal)))
+        {
+            auto* t = ladders::material(ladders::textureName(metal));
+            if (t && t->gltexture == image)
+            {
+                ladder[numLadders++] = t;
+                st.ladders |= 1u << k;
+            }
+        }
+    }
+    const int firstLadder = world->numtextures + st.rocks;
+    for (int i = 0; i < firstLadder + numLadders; i++)
+    {
+        texture_t* t = i < world->numtextures ? world->textures[i]
+                       : i < firstLadder      ? rocks[i - world->numtextures]
+                                              : ladder[i - firstLadder];
         if (!t || !t->gltexture || t->type == TEXTYPE_SKY || TEXTYPE_ISLIQUID(t->type))
         {
             continue;
@@ -403,6 +430,17 @@ extern "C" int VR_WorldArraysLookup(const texture_t* t, gltexture_t* const maps[
     if (it == st.entries.end())
     {
         texture_t* rocks[qvr::geomod::builtinTextureMax] = {};
+        // The editor can add a ladder after the level has finished loading.
+        if (t->name[0] == 'q' && st.ladders != 3u)
+        {
+            for (int k = 0; k < 2; k++)
+            {
+                if (!(st.ladders & (1u << k)) && !q_strcasecmp(t->name, qvr::ladders::textureName(k != 0)))
+                {
+                    st.stale = true;
+                }
+            }
+        }
         if (qvr::geomod::madeRockTextures(rocks) > st.rocks) // geomodbatch: a built-in made since (carving turned on later)
         {
             st.stale = true;

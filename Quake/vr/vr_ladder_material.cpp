@@ -135,6 +135,10 @@ const char* sourceName(bool metal)
 {
     return lookOf(metal).source;
 }
+const char* textureKey(bool metal)
+{
+    return lookOf(metal).glName;
+}
 bool texturedLook(bool metal)
 {
     return pixels(lookOf(metal)) != nullptr;
