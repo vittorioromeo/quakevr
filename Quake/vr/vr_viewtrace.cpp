@@ -57,7 +57,7 @@ struct TraceState
     // vr_debug_views_test: the frame's own views (not through a gate) expected, and what it found
     bool           testing  = false;
     int            expected = 0;
-    int            own      = 0; // the frame's views not through a gate (the multiview pass not counted)
+    int            own      = 0; // the frame's views not through a gate (a pass of both eyes is two)
     int            gates    = 0; // its views through a gate
     int            pending  = 0; // views through a gate whose camera's own view has not come yet
     glm::vec3      pendingCamera[maxViews];
@@ -84,11 +84,7 @@ void purpose(char* out, int size, int multiview)
     }
     else if (stereo::isRenderingEye())
     {
-        q_snprintf(base,
-                   sizeof(base),
-                   "eye %s%s",
-                   stereo::eye() ? "R" : "L",
-                   VR_StereoSinglePhase() == 2 ? " (own view after multiview)" : "");
+        q_snprintf(base, sizeof(base), "eye %s", stereo::eye() ? "R" : "L");
     }
     else if (SCR_SeatsDrawn() > 1)
     {
@@ -167,7 +163,7 @@ void debugViews_f()
 }
 
 // vr_debug_views_test <own views>: the next 3 frames traced; each must draw that many views of its own (the eyes, seats,
-// spectator camera: not the multiview pass, nor views through gates), none twice, every view through a gate for a camera
+// spectator camera; both in a pass of both eyes; not the views through gates), none twice, every view through a gate for a camera
 // drawn after it, and portals::cameraOrigin() within a gate's view that camera's (the frame's once-a-frame work round it).
 void debugViewsTest_f()
 {
@@ -228,9 +224,9 @@ extern "C" void VR_DebugViewTrace(int multiview)
             s.pendingCamera[s.pending++] = portals::cameraOrigin();
         }
     }
-    else if (!multiview)
+    else
     {
-        s.own++;
+        s.own += multiview ? 2 : 1;
         if (s.testing)
         {
             for (int i = 0; i < s.pending; ++i)
@@ -244,8 +240,7 @@ extern "C" void VR_DebugViewTrace(int multiview)
     for (int i = 0; i < s.views && i < viewtrace::maxViews && sameAs < 0; ++i)
     {
         const viewtrace::TracedView& v = s.seen[i];
-        // (single-pass stereo: the left eye's own view goes on from the multiview pass's, as designed)
-        bool eq = !v.multiview && v.width == r_refdef.vrect.width && v.height == r_refdef.vrect.height;
+        bool eq = v.multiview == (multiview != 0) && v.width == r_refdef.vrect.width && v.height == r_refdef.vrect.height;
         for (int k = 0; k < 3; ++k)
         {
             eq = eq && v.origin[k] == r_refdef.vieworg[k] && v.angles[k] == r_refdef.viewangles[k];
