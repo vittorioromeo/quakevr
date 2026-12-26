@@ -373,6 +373,14 @@ private:
     double  panelLastShown{-10.0};
     XrPosef panelPose{{0.f, 0.f, 0.f, 1.f}, {0.f, 0.f, 0.f}};
     Pose    panelPlaced;  // the same
+    // Published together. A partial locate never replaces either eye.
+    EyeView lastEyes[2]{};
+    void clearTrackingHistory()
+    {
+        lastEyes[0] = lastEyes[1] = {};
+        lastHead = lastHands[0] = lastHands[1] = {};
+        haveLastViews = holding = false;
+    }
     Pose    lastHead;     // the last valid head pose, which the panel is placed in front of
     Pose    lastHands[2]; // each controller's last valid pose (by side), kept while its tracking is lost (keepLost)
     XrSessionState sessionState{XR_SESSION_STATE_UNKNOWN};
