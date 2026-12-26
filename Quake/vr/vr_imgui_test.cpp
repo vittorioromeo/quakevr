@@ -26,9 +26,9 @@ constexpr float       black[4]{0.f, 0.f, 0.f, 1.f};
 constexpr ImU32       red = IM_COL32(255, 0, 0, 255), green = IM_COL32(0, 255, 0, 255), blue = IM_COL32(0, 0, 255, 255),
                       white = IM_COL32_WHITE;
 
-[[nodiscard]] qvk_image makeImage(const char* name, const int width, const int height)
+[[nodiscard]] qvk_image makeImage(const char* name, const int width, const int height, const qvk_format format = QVK_RGBA8)
 {
-    const qvk_image_desc desc{.name = name, .format = QVK_RGBA8, .width = width, .height = height, .use = QVK_DRAWN | QVK_COPIED};
+    const qvk_image_desc desc{.name = name, .format = format, .width = width, .height = height, .use = QVK_DRAWN | QVK_COPIED};
     return qvk_image_create(&desc);
 }
 
@@ -153,7 +153,7 @@ void clipping(testkit::Tally& t, const qvk_image target)
     t.check(Shot{target}.isRect(10, 6, 20, 18, green), testName, "a clip rectangle at two pixels a point");
 }
 
-void states(testkit::Tally& t, const qvk_image target)
+void states(testkit::Tally& t, const qvk_image target, const char* const on)
 {
     qvk_image         picture = makePicture(IM_COL32_BLACK, white);
     ImDrawList* const list    = begin(wide, high);
@@ -173,16 +173,16 @@ void states(testkit::Tally& t, const qvk_image target)
     end(target);
     const Shot  s{target};
     const ImU32 mixed = IM_COL32(128, 128, 128, 255);
-    t.check(s.isRect(0, 0, 8, 8, mixed) && s.isRect(20, 0, 28, 8, mixed), testName, "blended, its alpha kept whole");
-    t.check(s.isRect(10, 0, 18, 8, half), testName, "not blended: the alpha too");
+    t.check(s.isRect(0, 0, 8, 8, mixed) && s.isRect(20, 0, 28, 8, mixed), on, "blended, its alpha kept whole");
+    t.check(s.isRect(10, 0, 18, 8, half), on, "not blended: the alpha too");
     const auto smoothed = [&s](const int y)
     {
         const ImU32 v = s.at(32, y) & 255;
         return v > 110 && v < 145 && s.at(4, y) == IM_COL32_BLACK && s.at(60, y) == white;
     };
-    t.check(smoothed(15) && smoothed(35), testName, "a picture smoothed");
-    t.check(s.at(31, 25) == IM_COL32_BLACK && s.at(32, 25) == white, testName, "a picture's sharp texels");
-    t.check(s.isRect(30, 0, 38, 8, mixed), testName, "the state reset");
+    t.check(smoothed(15) && smoothed(35), on, "a picture smoothed");
+    t.check(s.at(31, 25) == IM_COL32_BLACK && s.at(32, 25) == white, on, "a picture's sharp texels");
+    t.check(s.isRect(30, 0, 38, 8, mixed), on, "the state reset");
     qvk_image_destroy(&picture);
 }
 
@@ -342,10 +342,13 @@ QVR_DEBUG_CMD void drawTest_f()
     ImGui::GetIO().IniFilename = nullptr;
     renderer::start();
     qvk_image small = makeImage("imgui test window", wide, high), page = makeImage("imgui test page", large, large);
+    qvk_image deep = makeImage("imgui test HDR window", wide, high, QVK_RGBA16F); // (as the window's is with HDR)
     testkit::Tally t;
     warmUp(small);
+    warmUp(deep);
     clipping(t, small);
-    states(t, small);
+    states(t, small, testName);
+    states(t, deep, "vr_imgui_draw_test, HDR");
     manyVertices(t, small);
     glyphs(t, page);
     twoPanels(t, page);
@@ -356,6 +359,7 @@ QVR_DEBUG_CMD void drawTest_f()
     ImGui::SetCurrentContext(before);
     qvk_image_destroy(&small);
     qvk_image_destroy(&page);
+    qvk_image_destroy(&deep);
     t.verdict(testName);
 }
 

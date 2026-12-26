@@ -8,8 +8,8 @@ windows, drawn over qvk (piece F7's check), under the validation layer.
   resize    a window open while the game's window changes its size, is minimised and brought back, on a desktop of its own
             (own_desktop.py): never on the author's
 
-Only the windows' own files draw in the reference beside those of the tree's Quake/ported.txt. Ends with "imgui_check: PASS" or what
-failed."""
+Only the windows' own files draw in the reference beside those of the tree's Quake/ported.txt. Every part also fails if a pipeline of ImGui's
+isn't in pipelines.txt. Ends with "imgui_check: PASS" or what failed."""
 import argparse
 import os
 import re
@@ -31,7 +31,7 @@ from window_check import check, layer, validated  # noqa: E402
 
 LIMIT = 0.002  # as golden.py's: the share of pixels off by more than 8 of 255
 FLAT = "-flatscreenmode -noudp"
-PATIENT = " -vkrecordpipelines %s"  # (waits for each pipeline: right after a build a driver takes seconds over them, and their draws are left out)
+PATIENT = " -vkrecordpipelines %s"  # (waits for each pipeline: right after a build a driver takes seconds over them, and their draws are left out. Writes those that pipelines.txt lacks)
 START = ("sv_random_seed 1;vr_particle_seed 1;vr_dither 0;vr_dynres 0;con_notifytime 0;vr_tips 0;r_clearcolor 0;" + golden.LOOK_OFF +
          ";" + golden_scenes.E1M1 + ";wait60")
 TALL = "vid_unlock;vid_width 1280;vid_height 1360;vid_restart;wait10;"  # (the windows larger, and the mouse, in the middle of the game's, over none of them that has tips)
@@ -41,7 +41,7 @@ SHOTS = (("weather", "vr_weatherstudio;wait30"),
          ("texture", "vr_texstudio tech04_3;wait30"),
          ("screens", "vr_texstudio screens slipbotsd;wait30"),
          ("paint", "vr_texstudio paint slipside;wait30"),
-         ("texels", "vr_texstudio over 20 20 14;wait30"))  # (sharp: its texels far larger than the screen's. It leaves ImGui's mouse there: last, or tips come up)
+         ("texels", "vr_texstudio over 8 8 40;wait30"))  # (sharp, zoomed in: its texels far larger than the screen's. It leaves ImGui's mouse there: last, or tips come up)
 # The weather's map lies below its window's lower edge; the reference's has no command that scrolls there: its colours alone are checked.
 MAP = "vr_texstudio close;setpos 0 900 100 0 90 0;wait2;vr_weatherstudio map;wait30;screenshot;wait2"
 
@@ -65,6 +65,28 @@ def picture(tree, lane, name):
         return np.asarray(f.convert("RGB")).astype(np.int16)
 
 
+def patient(a, part, form):
+    """(the words, the file of the pipelines that the list lacks, emptied: the game adds to it)"""
+    path = "%s/%s_%s_pipelines.txt" % (a.out, part, form)
+    os.makedirs(a.out, exist_ok=True)
+    with open(path, "w", encoding="utf-8"):
+        pass
+    return PATIENT % path, path
+
+
+def listed(text, what, form):
+    """A pipeline that the list lacks is a tool's window that is missing at first, in a game that doesn't wait for it."""
+    lacks = [line for line in text.splitlines() if re.search(r"\s+imgui\s", line) and "the warm list has it" not in line and "|GUI|" in line]
+    if form == "mobile":  # (a Quest's list: the Wave Editor's panel. It has no Texture Studio, whose pictures aren't blended, and no HDR window)
+        lacks = [line for line in lacks if "CANVAS|" in line and "RGBA8/" in line]
+    check(not lacks, "%s %s: pipelines.txt has ImGui's pipelines%s" % (what, form, "".join("; not " + line.strip() for line in sorted(set(lacks)))))
+
+
+def text_of(path):
+    with open(path, encoding="utf-8", errors="replace") as f:
+        return f.read()
+
+
 def draw(a, form):
     env, words = layer(form, a.lane)
     log, ended = play(a.tree, a.lane, "vr_imgui_draw_test;wait5;vr_imgui_draw_test;wait5;toggleconsole;quit", words + " " + FLAT, env)
@@ -72,7 +94,8 @@ def draw(a, form):
     for line in re.findall(r"^(?:vr_imgui_draw_test: .*|qvk: .*|.*VUID.*)$", log, re.M)[:12]:
         print("    " + line[:240])
     said = re.findall(r"^vr_imgui_draw_test: (\d+) passed, (\d+) failed", log, re.M)
-    check(len(said) == 2 and all(int(p) > 20 and f == "0" for p, f in said), "vr_imgui_draw_test, twice: %s" % said)
+    check(len(said) == 2 and all(int(p) >= 29 and f == "0" for p, f in said), "vr_imgui_draw_test, twice: %s" % said)
+    listed("\n".join(line for line in log.splitlines() if "PIPELINE MISSED" in line), "draw", form)
     validated(log, "draw " + form)
 
 
@@ -88,8 +111,9 @@ def pictures(a, form):
     out = "%s/%s" % (a.out, form)
     os.makedirs(out, exist_ok=True)
     refs = ["%s/ref_%s.png" % (a.out, name) for name, _ in SHOTS]
+    waits, lacking = patient(a, "pictures", form)
     with ThreadPoolExecutor(2) as pool:
-        mine = pool.submit(shoot, a.tree, a.lane, words + " " + FLAT + PATIENT % (a.out + "/pipelines.txt"), env)
+        mine = pool.submit(shoot, a.tree, a.lane, words + " " + FLAT + waits, env)
         ref = None
         if not (a.keep_ref or form != a.forms.split(",")[0]) or not all(map(os.path.isfile, refs)):
             mask = "@%s/%s/Quake/ported.txt" % (golden.AGENTS, a.tree)
@@ -118,15 +142,20 @@ def pictures(a, form):
         Image.fromarray(np.concatenate([x, y, np.clip(np.abs(x - y) * 8, 0, 255)], axis=1).astype(np.uint8)).save("%s/%s_diff.png" % (out, name))
         check(m["over"] <= LIMIT and m["luma_b"] > 1, "%-8s max %d, over 8: %.3f%%, mean %.4f, brightness %.1f and %.1f" % (
             name, m["max"], m["over"] * 100, m["mean"], m["luma_a"], m["luma_b"]))
+    same = ["%s = %s" % (SHOTS[i][0], SHOTS[k][0]) for k in range(len(SHOTS)) for i in range(k) if k < min(len(got), len(want)) and
+            (np.array_equal(got[i], got[k]) or np.array_equal(want[i], want[k]))]
+    check(not same, "no two of the pictures are the same: %s" % same)
+    listed(text_of(lacking), "pictures", form)
     validated(log, "pictures " + form)
 
 
 def resize(a, form):
     env, words = layer(form, a.lane)
+    waits, lacking = patient(a, "resize", form)
     small = "vid_unlock;" + ";".join("vid_width %d;vid_height %d;vid_restart;screenshot;wait%d;screenshot;wait2" % (w, h, n) for w, h, n in ((800, 600, 5), (1280, 720, 5), (640, 400, 5), (960, 540, 5)))
     script = ";".join([START, "vr_weatherstudio;wait30", "screenshot;wait2", small, "vr_debug_window minimize;wait20", "vr_debug_window show;wait20;screenshot;wait2",
                        "vk_window_lose;wait10;screenshot;wait2", "vr_weatherstudio;wait5;vr_texstudio;wait20;screenshot;wait2", "toggleconsole", "quit"])
-    log, ended = play(a.tree, a.lane, script, words + " " + FLAT + PATIENT % (a.out + "/pipelines.txt"), env, seen=True, timeout=300)
+    log, ended = play(a.tree, a.lane, script, words + " " + FLAT + waits, env, seen=True, timeout=300)
     check(ended, "the game ended by itself")
     check("not visible 1" in log or ", minimized" in log, "the window was really minimised")
     shots = [picture(a.tree, a.lane, n) for n in re.findall(r"^Wrote screenshots/(\S+)", log, re.M)]
@@ -142,6 +171,7 @@ def resize(a, form):
         if k in (0, 2, 4, 6, 8, 9, 10, 11):
             n = int((np.abs(s - title).max(axis=2) <= 2).sum())
             check(n > 500, "picture %d (%dx%d) shows the tool's window: %d pixels of its title bar" % (k, s.shape[1], s.shape[0], n))
+    listed(text_of(lacking), "resize", form)
     validated(log, "resize " + form)
 
 

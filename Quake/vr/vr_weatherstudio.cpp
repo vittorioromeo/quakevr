@@ -158,6 +158,7 @@ struct Window
     // the GPU's time of the rain: two marks round it a view, read when they are ready
     int   spotCount{0};
     Spot  spots[MOST_SPOTS];
+    char  scrollTo[32]{}; // the row to bring into view once (vr_weatherstudio <row>)
     char  clickName[32]{};
     int   clickPhase{0};
     float clickX{0.f}, clickY{0.f};
@@ -210,9 +211,17 @@ void step(za::Vector<Weather>& from, za::Vector<Weather>& into)
 
 void noteSpot(const char* name)
 {
-    if (win.clickPhase == 1 && !ImGui::IsItemVisible() && !strcmp(name, win.clickName))
+    const bool asked = !strcmp(name, win.scrollTo);
+    if (asked || (win.clickPhase == 1 && !strcmp(name, win.clickName))) // (the test's: scrolled to, as he would)
     {
-        ImGui::SetScrollHereY(); // (the test's: scrolled to, as he would)
+        if (!ImGui::IsItemVisible())
+        {
+            ImGui::SetScrollHereY();
+        }
+        else if (asked)
+        {
+            win.scrollTo[0] = '\0'; // (there: from now on the scrolling is yours)
+        }
     }
     if (win.spotCount < MOST_SPOTS)
     {
@@ -630,6 +639,7 @@ void closeWindow()
     studiowalk::stop(win.walk);
     win.open = win.askClose = false;
     win.clickPhase          = 0;
+    win.scrollTo[0]         = '\0';
     win.undo.clear();
     win.redo.clear();
     imgui::want(false);
@@ -650,8 +660,7 @@ void weatherstudio_f()
         if (win.open && strcmp(sub, "open") != 0 &&
             strcmp(sub, "toggle") != 0) // (a row's name, "map": scrolled to, for pictures)
         {
-            q_strlcpy(win.clickName, sub, sizeof(win.clickName));
-            win.clickPhase = 1;
+            q_strlcpy(win.scrollTo, sub, sizeof(win.scrollTo));
         }
     }
 }
