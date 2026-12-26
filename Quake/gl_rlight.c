@@ -268,8 +268,8 @@ static void R_LightGridFill (const r_view_t *v, qvk_image image)
 }
 
 #ifndef QVR_RELEASE
-// vr_clusters_both 1 (clusters_check.py): each frame the eyes that are drawn a view each, once more as one view of both, into an
-// image of its own ("light clusters, both eyes") that nobody reads: what a view of two eyes gets, before the game has any.
+// vr_clusters_both 1 (world_buffers.py clusters): dispatch the two separate views again as one into "light clusters, both eyes".
+// No draw samples this image. The test also reads the real grid in a separate run with vr_stereo_single 1.
 static struct {
 	bool		on;
 	uint64_t	frame; // of the first eye's view

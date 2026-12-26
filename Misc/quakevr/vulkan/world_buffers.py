@@ -18,7 +18,7 @@ dynamic lightmap (vr/vr_dlightmap.cpp) as the reference tree makes them on OpenG
   views    both eyes' culled world commands, including the split's lit commands, against the reference
   clusters each view's own light grid, nine lights and the map's: two seats' views in one frame against the reference's last one, which is
            all that its one texture keeps (so it runs twice, the seats changing places); and the headset's two eyes, as a view each
-           and as one view of both (vr_clusters_both), against the reference's single pass, the one that keeps both
+           and both in one view (vr_clusters_both and the real single-pass draw), against the reference's single pass
   dlightmap the dynamic lights' texture while lights come, move, flicker, go and the map changes, its uploads merged and not, and what
            the GPU has against the CPU's copy (vr_gl_world_dlmap_verify)
   cpu      (only by name; no validation, no checker: a player's build has neither) four pairs of runs of 12 craters and their fading
@@ -121,8 +121,12 @@ class Side:
         cmd = [golden.BASH, golden.KIT + "/run.sh", self.tree, "-Draw" if draw else "-NoDraw", "-Games", games, "-Script", (DRAWN if draw else START) + script + ";echo WORLD_BUFFERS_DONE;toggleconsole;quit",
                "-Timeout", str(timeout), "-Filter", "WORLD_BUFFERS|ENGINE"] + (["-ExtraArgs", extra.strip()] if extra.strip() else [])
         p = subprocess.run(cmd, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
-        with open(self.base + "/qconsole.log", encoding="utf-8", errors="replace") as f:
-            console = f.read()
+        # A skipped or refused run can leave the previous game's successful qconsole.log in the lane.
+        # Require the marker from this invocation before reading the log or accepting its timings.
+        console = ""
+        if p.returncode == 0 and "exit=0" in p.stdout and "\nWORLD_BUFFERS_DONE" in p.stdout:
+            with open(self.base + "/qconsole.log", encoding="utf-8", errors="replace") as f:
+                console = f.read()
         with open("%s/%s.log" % (self.out, name), "w", encoding="utf-8") as f:
             f.write(p.stdout + p.stderr + "\n---- the console\n" + console)
         who = "%s %s, %s" % (self.form, "the reference" if self.ref else "the port", name)
@@ -494,11 +498,18 @@ def clusters(args, form, lane):
 
     # The headset's eyes.
     scene = ("map e1m1;wait15;god 1;notarget 1;setpos 1312 1150 -240 0 270 0;wait100;%svr_gl_world_dlmap_testlight 1312 1000 -200 220 2 1 0.5;vr_test_dlights 8 150 160;wait30;")
-    port.run("clusters_eyes", scene % "vr_clusters_both 1;" + ";".join(dump(port, *d) for d in (
+    port.run("clusters_eyes", scene % "vr_stereo_single 0;vr_clusters_both 1;" + ";".join(dump(port, *d) for d in (
         ("left", "light clusters"), ("right", "light clusters, view 2"), ("both", "light clusters, both eyes"))), draw=True)
+    # The real path too: one image with a second bank of slices, read by both eyes in the same scene pass.
+    # vr_clusters_both above asks for an extra dispatch into a separate image that no draw samples.
+    stereo = "vr_stereo_single 1;vr_waituntil vr_stereo_single_ran == 1 20000;"
+    port.run("clusters_stereo", scene % stereo + dump(port, "stereo", "light clusters"), draw=True)
+    stereo_path = "%s/grid_stereo.bin" % port.out
+    size = os.path.getsize(stereo_path) if os.path.isfile(stereo_path) else 0
+    two = check(size == 2 * 32 * 16 * 32 * 8, "%s: both eyes in the drawn light grid (%d bytes)" % (form, size))
     # (without glTextureView, as under -glescompat, the reference has no single pass: its own form shows the eye that is drawn last)
     single = Side(args, "pc", True, lane)
-    single.run("clusters_eyes_" + form, scene % "vr_stereo_single 1;vr_waituntil vr_stereo_single_ran == 1 20000;" + ";".join(dump(single, *d) for d in (
+    single.run("clusters_eyes_" + form, scene % stereo + ";".join(dump(single, *d) for d in (
         ("left_" + form, "light clusters"), ("right_" + form, "light clusters (right eye)"))), draw=True)
     if form == "quest":
         ref.run("clusters_eyes", scene % "" + dump(ref, "last", "light clusters"), draw=True)
@@ -506,6 +517,8 @@ def clusters(args, form, lane):
     for e, eye in enumerate(("left", "right")):
         same_grid(form, "the %s eye, a view of its own" % eye, grid_of(port, eye), grid_of(single, eye + "_" + form))
         same_grid(form, "the %s eye, of a view of both" % eye, grid_of(port, "both", e), grid_of(single, eye + "_" + form))
+        if two:
+            same_grid(form, "the %s eye of the single-pass draw" % eye, grid_of(port, "stereo", e), grid_of(single, eye + "_" + form))
     check((grid_of(port, "left") != grid_of(port, "right")).any(), "%s: the eyes' grids aren't each other's" % form)
 
 
@@ -568,15 +581,19 @@ def lightcost(args, form, lane):
               "".join("vr_gl_world_dlmap_testlight %d %d -200 220 2 1 0.5;wait1;" % (1250 + k * 7 % 120, 960 + k * 3 % 80) for k in range(120)) +
               "vr_gl_world_dlmap_info;vr_profile 1;wait900;vr_profile_dump")
     sent = ([], [])
+    measured = 0
     for turn in range(4):
         for i in ((0, 1) if turn % 2 == 0 else (1, 0)):
             console = sides[i].run("lightcost%d" % turn, script, layer=False, extra="" if i else "-vknocheck", draw=True)
             lights = re.findall(r"^ +lights +([\d.]+)", console, re.M)
             calls = re.findall(r"^vr_gl_world_dlmap uploads: ([\d.]+ calls, \d+ texels) a frame", console, re.M)[-1:]
             ms = re.findall(r"^vr_gl_world_dlmap uploads: ([\d.]+) ms a frame", console, re.M)[-1:]
+            if lights and calls and ms and float(calls[0].split()[0]) > 0 and int(calls[0].split()[2]) > 0:
+                measured += 1
             sent[i].extend(calls)
             print("%s %s: the lights %s ms a frame; the lightmap's %s: %s ms" % (form, "the reference" if i else "the port", " + ".join(lights), "".join(calls), "".join(ms)))
-    check(len(sent[0]) == 4 and len(set(sent[0] + sent[1])) == 1, "%s: both sides sent %s a frame in every run" % (form, " or ".join(sorted(set(sent[0] + sent[1])))))
+    check(measured == 8, "%s: timed nonempty lightmap uploads in %d of 8 runs" % (form, measured))
+    check(len(sent[0]) == len(sent[1]) == 4 and len(set(sent[0] + sent[1])) == 1, "%s: both sides sent %s a frame in every run" % (form, " or ".join(sorted(set(sent[0] + sent[1])))))
 
 
 def main():
