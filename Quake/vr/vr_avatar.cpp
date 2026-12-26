@@ -2086,13 +2086,13 @@ void solveArm(ViewBodies& view, Body& b, int side, const HandPose& handPose, boo
     }
     float       d          = glm::distance(wrist, u.pos);
     const float maxStretch = armStretchNow(side);
-    // (embedArmPastCm: from where the hand is going on a blade, view::embedPinLead, not where it is drawn on its way there.)
+    // (embedArmPastCmOf: from where the hand is going on a blade, view::embedPinLead, not where it is drawn on its way there.)
     const float dOn           = posingOther() ? d : glm::distance(wrist + view::embedPinLead(side), u.pos);
     armEase.embedPastCm[side] = (dOn - (a + l) * maxStretch - za::max(0.f, vr_body_shoulder_reach.value) * b.m2w) /
                                 b.m2w * 100.f;
     if (!subject)
     {
-        armEase.pastSeen[side] = view::embedPinSeen(side); // (what that was measured against: embedArmPastFrom)
+        armEase.pastSeen[side] = view::embedPinSeen(side); // (what that was measured against: embedArmPastFromOf)
         armEase.pastEye        = qvr::geom::vec(r_refdef.vieworg);
         // (embedReachNow: the shoulder from the head the body is posed under in player-yaw-local axes, and the most
         // the arm's wrist reaches. ropefix4: from that head, not the drawn view's place: a view away from the eyes --
@@ -4090,12 +4090,6 @@ float embedArmGapCm(int hand)
     return hand == 0 || hand == 1 ? armEase.embedGapCm[hand] : 0.f;
 }
 
-float embedArmPastCm(int hand)
-{
-    auto& armEase = activeBody().armEase;
-    return hand == 0 || hand == 1 ? armEase.embedPastCm[hand] : 0.f;
-}
-
 namespace
 {
 // Explicit seats always refer to their own arms, even during another pose.
@@ -4132,13 +4126,6 @@ bool embedReachNow(int hand, const glm::vec3& head, glm::vec3& shoulder, float& 
     shoulder = head + playerYawAxes() * armEase.reachShoulder[hand];
     most     = armEase.reachMost[hand];
     return most > 0.f;
-}
-
-void embedArmPastFrom(int hand, glm::vec3& seen, glm::vec3& eye)
-{
-    auto& armEase = activeBody().armEase;
-    seen          = hand == 0 || hand == 1 ? armEase.pastSeen[hand] : glm::vec3{0.f};
-    eye           = armEase.pastEye;
 }
 
 float armWristGap(int hand)
