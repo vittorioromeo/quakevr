@@ -118,7 +118,12 @@ void	 vk_frame_open (void); // the first one, by qvk_init
 void	 vk_frame_close (void);
 uint64_t vk_submitted (void); // the last value that a submit signals
 void	 vk_wait_for (uint64_t value);
-void	 vk_submit_shown (VkSemaphore wait, VkSemaphore signal); // vk_window.c: submits the draw into the screen's image, whose colour output waits for `wait`
+bool vk_reflex_wanted (void);
+void vk_reflex_attach (VkSwapchainKHR chain);
+void vk_reflex_close (void);
+void vk_reflex_refused (const char *why);
+const void *vk_reflex_submission (void);
+void vk_submit_shown (VkSemaphore wait, VkSemaphore signal); // vk_window.c: submits the draw into the screen's image, whose colour output waits for `wait`
 void	 vk_stream_begin (qvk_cmd *c); // its command buffer, if it has none. First in whatever records into a qvk_cmd: a qvk_read or qvk_submit since the caller got it has taken c->cb
 void	 vk_trim (void);			  // tests, a map's end (outside passes): waits, frees all that was destroyed, and gives back every chunk and block that nobody uses
 uint64_t vk_uploads_epoch (void);	  // copies of one epoch have no barrier between them, and no order: begins the round, if none is open

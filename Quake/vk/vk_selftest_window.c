@@ -156,7 +156,7 @@ typedef struct {
 // X11 shows the frame and tells of the size after it, so there a frame may have the size that the window had a frame ago, never an older.
 static bool Frame (const step_t *s, qvk_image from, const byte *corners, bool look)
 {
-	const qvk_window_mode	m = {.width = s->imagewidth, .height = s->imageheight, .vsync = s->vsync, .hdr = s->hdr};
+	const qvk_window_mode	m = {.width = s->imagewidth, .height = s->imageheight, .vsync = s->vsync, .floating = s->hdr};
 	const vk_window_numbers before = vk_window_count ();
 	vk_window_numbers		after;
 	byte				   *got;

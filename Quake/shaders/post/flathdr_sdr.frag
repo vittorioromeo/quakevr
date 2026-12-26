@@ -1,4 +1,4 @@
-// The float target's SDR picture into GL's back buffer.
+// The same HDR frame resolved for SDR screenshots and video capture.
 QVR_BLOCK
 {
 	vec4 Tone; // knee, white point

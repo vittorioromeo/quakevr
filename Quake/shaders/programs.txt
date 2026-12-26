@@ -362,7 +362,7 @@ program visor_layer vs=common/fullscreen.vert fs=post/visor.frag   # vr visor la
 program visor_blur vs=common/fullscreen.vert fs=post/visor_blur.frag   # vr visor glass blur
 program mirror vs=common/fullscreen.vert fs=post/mirror.frag   # vr mirror
 program flat_hdr_sdr vs=common/fullscreen.vert fs=post/flathdr_sdr.frag   # vr flat hdr sdr
-program flat_hdr_present vs=common/fullscreen.vert fs=post/flathdr_present.frag   # vr flat hdr present
+program flat_hdr_present vs=post/flathdr_present.vert fs=post/flathdr_present.frag   # vr flat hdr present
 program foveated_debug vs=common/fullscreen.vert fs=post/foveated_debug.frag   # vr foveated debug
 program dynres_load vs=common/fullscreen.vert fs=post/dynres_load.frag   # vr dynres test load
 program probe_world vs=post/probe_world.vert fs=post/probe_world.frag   # vr gl probe world

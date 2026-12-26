@@ -1390,9 +1390,8 @@ const Choice fpsLimits[] = {{30.f, "30"},   {60.f, "60"},   {72.f, "72"},   {90.
 
 // (menupause, his words 2026-12-03: "in the graphics options an ability to set frame rate maximum and also to enable
 // and disable V-Sync [...] modern games have more options for these sort of things") The desktop window's V-Sync
-// (vid_vsync: the swap interval, -1 SDL's adaptive sync; through the D3D12 bridge, Reflex's and Frame Generation's
-// presents, Adaptive presents as On) and frame rate limit (host_maxfps: 0 none; Match Monitor the window's refresh
-// rate). Flat screen only: a headset paces its own frames (VR_SwapIntervalOverride: the window never waits in VR).
+// uses FIFO for V-Sync, FIFO relaxed for Adaptive where supported, and Immediate or Mailbox for Off.
+// The headset paces VR independently of the desktop mirror.
 [[nodiscard]] Item vsyncRow()
 {
     return cycle("V-Sync", "vid_vsync", {{0.f, "Off"}, {1.f, "On"}, {-1.f, "Adaptive"}, {2.f, "Half Rate"}})
@@ -1455,7 +1454,7 @@ const Choice fpsLimits[] = {{30.f, "30"},   {60.f, "60"},   {72.f, "72"},   {90.
         cycle("HDR Output", "vr_flat_hdr", {{1.f, "Auto"}, {0.f, "Off"}})
             .flatOnly()
             .help("Auto: on a screen with Windows HDR on, lamps, lava, flashes and explosions shine brighter than the HUD "
-                  "and menus, up to the screen's peak (through a Direct3D 12 present, as Reflex's). Off: the SDR picture.")
+                  "and menus, up to the screen's peak. Off: the SDR picture.")
             .unavailableBecause(flathdr::unavailableReason()),
         slider("HDR Paper White", "vr_flat_hdr_paperwhite", 80.f, 400.f, 10.f, "%.0f nits")
             .flatOnly()

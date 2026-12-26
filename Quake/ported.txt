@@ -187,3 +187,8 @@ vr/vr_dynres.cpp
 vr/vr_dynres.hpp
 vr/vr_foveated.cpp
 vr/vr_foveated.hpp
+# G3
+vr/vr_flathdr.cpp
+vr/vr_flathdr.hpp
+vr/vr_reflex.cpp
+vr/vr_reflex.hpp

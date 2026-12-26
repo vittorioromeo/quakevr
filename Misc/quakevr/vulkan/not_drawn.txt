@@ -13,7 +13,6 @@ burnmark_test.sh F3
 dlss_test.sh G4
 dlssfg_test.sh G4
 flatfov_test.sh D1
-flathdr_test.sh G3
 flatscale_test.sh E4
 flatvisuals_test.sh D1
 flatxhair_test.sh F5

@@ -1,7 +1,8 @@
 // vr_flathdr.cpp -- see vr_flathdr.hpp.
 
 #include "vr_flathdr.hpp"
-#include "vr_d3dbridge.hpp"
+#include "qvk_programs.h"
+#include "r_passes.h"
 #include "vr_flatlook.hpp"
 #include "vr_gfx.hpp" // (gfx::glProgram)
 #include "vr_glutil.hpp"
@@ -16,7 +17,6 @@
 #include "cmd.h"
 #include "common.h"
 #include "console.h"
-#include "glquake.h"
 #include "image.h"
 #include "sys.h"
 #include "vid.h"
@@ -35,6 +35,7 @@
 #if defined(_WIN32) && !defined(__ANDROID__)
     #include "q_windows.h"
     #include <dxgi1_6.h>
+    #include "SDL_syswm.h"
     #define QVR_FLATHDR_DXGI 1
 #endif
 
@@ -50,16 +51,6 @@ constexpr float sdrKnee = 0.98f;
 constexpr float scRgbNits = 80.f;
 // A screen that reports no peak (or a nonsense one): this many nits.
 constexpr float fallbackPeak = 1000.f;
-
-// The float target's SDR picture into GL's back buffer.
-constexpr const char* sdrFs = ""; // Quake/shaders/post/flathdr_sdr.frag
-
-// The float target into the bridge's scRGB image, its rows top-down (Map.w 1: flipped). Kept equal to scRgb() below.
-// The SDR resolve's curve (its knee, the white point) with its top at the peak instead of 1 (Map.y: in Quake's gamma-
-// encoded units), on the brightest channel with the hue kept; optionally whiter towards the peak (Curve.y,
-// vr_flat_hdr_whiten: 0); then decoded to linear light (Curve.x) at paper white.
-constexpr const char* presentFs = ""; // Quake/shaders/post/flathdr_present.frag
-
 struct Display
 {
     bool  known    = false; // a query found the window's screen
@@ -71,12 +62,14 @@ struct Display
 
 struct Test
 {
-    bool           running    = false;
-    int            frames     = 0;
-    int            phase      = 0;
-    unsigned       presentsAt = 0;
-    bool           thenOff    = false; // (vr_flathdr_test switch: HDR turned off after, the SDR present checked)
-    testkit::Tally tally;
+    bool              running    = false;
+    int               frames     = 0;
+    int               phase      = 0;
+    uint32_t          presentsAt = 0;
+    qvk_screen        screen{};
+    za::Vector<float> source;
+    bool              thenOff = false; // (vr_flathdr_test switch: HDR turned off after, the SDR present checked)
+    testkit::Tally    tally;
     // vr_flathdr_test match: the SDR frame's back buffer (RGBA8, rows bottom-up), then the HDR frame's resolves counted
     za::Vector<unsigned char> sdr;
     int                       sdrW       = 0;
@@ -85,76 +78,58 @@ struct Test
     char                      shots[32]{}; // the images' name (vr_flathdr_test match <name>: flathdr_<name>_*.png)
 };
 
-// A pass's GPU time (vr_flathdr_info: the cost while on; the profiler's frame closes before the window's last passes):
-// timestamp pairs in a ring of three, each read once its result is there, summed.
+// Poll completed timestamps without waiting for the current frame.
 struct GpuTimer
 {
-    static constexpr int slots = 3;
-    GLuint               queries[slots * 2]{};
-    bool                 issued[slots]{};
-    int                  next  = 0;
-    double               sumMs = 0.0;
-    long long            count = 0;
+    qvk_query slots[4]{};
+    int       next{};
+    long long count{};
+    double    sumMs{};
+    bool      issued{};
 
-    void begin()
+    void begin(qvk_cmd* cmd)
     {
-        if (!GL_GenQueriesFunc || !GL_QueryCounterFunc || !GL_GetQueryObjectui64vFunc || !GL_GetQueryObjectivFunc)
+        qvk_query& slot = slots[next];
+        issued          = false;
+        uint64_t ns[4]{};
+        if (slot.id)
         {
-            return;
+            if (!qvk_query_done(slot, ns))
+                return;
+            count++;
+            sumMs += static_cast<double>(ns[0]) * 1e-6;
         }
-        if (!queries[0])
-        {
-            GL_GenQueriesFunc(slots * 2, queries);
-        }
-        if (issued[next]) // (three frames old: read it if it's there, else drop it)
-        {
-            GLint ready = 0;
-            GL_GetQueryObjectivFunc(queries[next * 2 + 1], GL_QUERY_RESULT_AVAILABLE, &ready);
-            if (ready)
-            {
-                GLuint64 b = 0;
-                GLuint64 e = 0;
-                GL_GetQueryObjectui64vFunc(queries[next * 2], GL_QUERY_RESULT, &b);
-                GL_GetQueryObjectui64vFunc(queries[next * 2 + 1], GL_QUERY_RESULT, &e);
-                sumMs += static_cast<double>(e - b) * 1e-6;
-                count++;
-            }
-        }
-        GL_QueryCounterFunc(queries[next * 2], GL_TIMESTAMP);
+        slot   = qvk_query_begin(cmd, QVK_Q_TIME, "HDR resolve");
+        issued = slot.id != 0;
     }
-    void end()
+    void end(qvk_cmd* cmd)
     {
-        if (!queries[0])
+        if (issued)
         {
-            return;
+            qvk_query_end(cmd, slots[next]);
+            next = (next + 1) % 4;
         }
-        GL_QueryCounterFunc(queries[next * 2 + 1], GL_TIMESTAMP);
-        issued[next] = true;
-        next         = (next + 1) % slots;
     }
     [[nodiscard]] double meanMs() const
     {
-        return count ? sumMs / static_cast<double>(count) : 0.0;
+        return count ? sumMs / static_cast<double>(count) : 0.;
     }
 };
 
 struct State
 {
     GpuTimer          resolveTime;
-    GpuTimer          presentTime;
+    qvk_output        available = QVK_SDR;
     Display           display;
     double            nextQuery = 0.0;
     bool              frameOn   = false; // this frame's choice
     bool              written   = false; // GL_PostProcess drew into the target this frame
     bool              fresh     = false; // resolve()d: the target holds the frame the next present shows
     gfx::RenderTarget target;            // the window's float target
-    GLuint            sdrProgram     = 0;
-    GLuint            presentProgram = 0;
-    bool              failed         = false;
-    long long         resolves       = 0;
-    long long         presentDraws   = 0;
-    float             testPaper      = 0.f; // vr_flathdr_test's own paper white and peak (0: the settings')
-    float             testPeak       = 0.f;
+    long long         resolves     = 0;
+    long long         presentDraws = 0;
+    float             testPaper    = 0.f; // vr_flathdr_test's own paper white and peak (0: the settings')
+    float             testPeak     = 0.f;
     Test              test;
 #ifdef QVR_FLATHDR_DXGI
     IDXGIFactory1* factory = nullptr;
@@ -162,30 +137,15 @@ struct State
 };
 State st; // seat-shared: the one window's
 
-[[nodiscard]] bool ensurePrograms()
-{
-    if (st.failed)
-    {
-        return false;
-    }
-    if (!st.sdrProgram)
-    {
-        st.sdrProgram = gfx::glProgram(gfx::fullscreenTriangleVs, sdrFs, "vr flat hdr sdr");
-    }
-    if (!st.presentProgram)
-    {
-        st.presentProgram = gfx::glProgram(gfx::fullscreenTriangleVs, presentFs, "vr flat hdr present");
-    }
-    st.failed = !st.sdrProgram || !st.presentProgram;
-    return !st.failed;
-}
-
 #ifdef QVR_FLATHDR_DXGI
 // The window's screen's HDR state from DXGI (IDXGIOutput6::GetDesc1): asked again when the window moved to another
 // screen or the factory went stale (a display change: Windows HDR switched, a screen plugged).
 void queryDisplay()
 {
-    HWND hwnd = static_cast<HWND>(d3dbridge::nativeWindow());
+    SDL_SysWMinfo info{};
+    SDL_VERSION(&info.version);
+    auto* const w    = static_cast<SDL_Window*>(VID_GetWindow());
+    HWND        hwnd = w && SDL_GetWindowWMInfo(w, &info) == SDL_TRUE ? info.info.win.window : nullptr;
     if (!hwnd)
     {
         st.display = Display{};
@@ -217,10 +177,10 @@ void queryDisplay()
     Display found;
     found.monitor          = monitor;
     IDXGIAdapter1* adapter = nullptr;
-    for (UINT a = 0; !found.known && st.factory->EnumAdapters1(a, &adapter) != DXGI_ERROR_NOT_FOUND; a++)
+    for (UINT a = 0; !found.known && SUCCEEDED(st.factory->EnumAdapters1(a, &adapter)); a++)
     {
         IDXGIOutput* output = nullptr;
-        for (UINT o = 0; !found.known && adapter->EnumOutputs(o, &output) != DXGI_ERROR_NOT_FOUND; o++)
+        for (UINT o = 0; !found.known && SUCCEEDED(adapter->EnumOutputs(o, &output)); o++)
         {
             IDXGIOutput6*     output6 = nullptr;
             DXGI_OUTPUT_DESC1 desc    = {};
@@ -252,6 +212,9 @@ void queryDisplay()
 #else
 void queryDisplay()
 {
+    // On systems without DXGI, use the compositor's advertised color spaces.
+    st.display.known = st.available != QVK_SDR;
+    st.display.hdr   = st.display.known;
 }
 #endif
 
@@ -266,12 +229,6 @@ void queryDisplay()
     return static_cast<int>(vr_flat_hdr_force.value);
 }
 
-// The bridge can present (an NVIDIA card with the interop extensions, and it hasn't failed).
-[[nodiscard]] bool bridgeAble()
-{
-    return d3dbridge::probe() == nullptr && d3dbridge::failure() == nullptr;
-}
-
 [[nodiscard]] bool wanted()
 {
     if (vr_flat_hdr.value <= 0.f || !flatlook::floatScene())
@@ -279,14 +236,10 @@ void queryDisplay()
         return false;
     }
     if (force() == 2)
-    {
-        return true; // (the GL chain alone: any card)
-    }
-    if (!bridgeAble())
-    {
+        return true;
+    if (st.test.running && (st.test.phase == 20 || st.test.phase == 6 || st.test.phase == 7 || st.test.phase == 8))
         return false;
-    }
-    return force() == 1 || (st.display.hdr && windowShown());
+    return st.available != QVK_SDR && (force() == 1 || (st.display.hdr && windowShown()));
 }
 
 // The present's mapping: m paper white / 80, top the curve's top (sceneTop), g the decode gamma, w the whitening
@@ -351,17 +304,31 @@ void mapPixel(const float in[3], float out[3], const Mapping& mp)
     }
 }
 
-void drawPresentPass(GLuint srcTex, GLuint fbo, int w, int h, bool flip, float gain = 1.f)
+[[nodiscard]] qvk_hdr presentation(qvk_image image, float gain = 1.f)
 {
     const Mapping mp = mapping();
-    GL_BindFramebufferFunc(GL_FRAMEBUFFER, fbo);
-    glViewport(0, 0, w, h);
-    GL_UseProgram(st.presentProgram);
-    GL_SetState(GLS_BLEND_OPAQUE | GLS_NO_ZTEST | GLS_NO_ZWRITE | GLS_CULL_NONE | GLS_ATTRIBS(0));
-    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, srcTex);
-    GL_Uniform4fFunc(0, mp.m * gain, mp.top, 0.f, flip ? 1.f : 0.f);
-    GL_Uniform4fFunc(1, mp.g, mp.w, sdrKnee, tonemap::white);
-    glDrawArrays(GL_TRIANGLES, 0, 3);
+    return {image, mp.m * gain, mp.top, mp.g, mp.w, sdrKnee, tonemap::white, peak(), st.display.fullNits};
+}
+void drawPresentPass(qvk_cmd* c, qvk_image source, float gain = 1.f, bool pq = false)
+{
+    if (!c || !source.id)
+        return;
+    constexpr qvk_state state{.program = QVK_FLAT_HDR_PRESENT, .vertex = QVK_V_NONE, .cull = QVK_CULL_NONE};
+    const qvk_hdr       h = presentation(source, gain);
+    const qvk_block_flat_hdr_present b{.Map   = {h.paper, h.top, pq ? 1.f : 0.f, 0.f},
+                                       .Curve = {h.gamma, h.whiten, h.knee, h.white},
+                                       .Src_  = qvk_sample(source, QVK_NEAREST)};
+    gfx::fullscreen(c, state, b);
+}
+
+bool mapped(qvk_image src, const gfx::RenderTarget& dst, float* rgba, bool pq = false)
+{
+    qvk_cmd* c = gfx::beginTarget(dst, QVK_WINDOW, "HDR test");
+    if (!c)
+        return false;
+    drawPresentPass(c, src, 1.f, pq);
+    R_EndPass(c);
+    return qvk_read(dst.image, 0, 0, {0, 0, dst.width, dst.height}, QVK_RGBA32F, rgba);
 }
 
 // The SDR curve on the CPU (QvrTonemap at sdrKnee, the white point), for the test's check of the back buffer.
@@ -393,17 +360,13 @@ QVR_DEBUG_CMD void testMapping(testkit::Tally& t)
                                   {1.5f, 0.6f, 0.2f, 1.f}};
     gfx::RenderTarget src;
     gfx::RenderTarget dst;
-    bool              ok = src.ensure(n, 1, gfx::RenderTargetFormat{.format = QVK_RGBA16F}, "vr flat hdr test in") &&
+    bool              ok = src.ensure(n, 1, gfx::RenderTargetFormat{.format = QVK_RGBA32F}, "vr flat hdr test in") &&
                            dst.ensure(n, 1, gfx::RenderTargetFormat{.format = QVK_RGBA32F}, "vr flat hdr test out");
     float             out[n][4] = {};
     if (ok)
     {
-        GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, src.tex);
-        glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, n, 1, GL_RGBA, GL_FLOAT, in);
-        drawPresentPass(src.tex, dst.fbo, n, 1, false);
-        GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, dst.fbo);
-        glReadPixels(0, 0, n, 1, GL_RGBA, GL_FLOAT, out);
-        GL_BindFramebufferFunc(GL_FRAMEBUFFER, 0);
+        qvk_image_write(src.image, 0, 0, {0, 0, n, 1}, in, sizeof(in));
+        ok = mapped(src.image, dst, &out[0][0]);
     }
     t.check(ok, testName, "the mapping's test targets");
     float worst = 0.f;
@@ -439,15 +402,18 @@ QVR_DEBUG_CMD void testMapping(testkit::Tally& t)
             "a bright orange is not kept orange under the peak");
     t.check(out[4][0] == 0.f && out[4][1] == 0.f, testName, "black is not black");
     t.check(out[5][0] > paper && out[5][0] < top, testName, "1.5 is not past paper white");
+    float pq[n][4]{};
+    t.check(ok && mapped(src.image, dst, &pq[0][0], true) && za::fabs(pq[0][0] - 0.579133f) < 0.001f &&
+                za::fabs(pq[3][0] - 0.751827f) < 0.003f && pq[4][1] < 0.001f && pq[2][0] > pq[2][1] && pq[2][1] > pq[2][2],
+            testName,
+            "HDR10 transfer and gamut");
     src.destroy();
     dst.destroy();
     st.testPaper = 0.f;
     st.testPeak  = 0.f;
 }
 
-// The frame's chain, a few frames in (vr_flat_hdr_force 1 or 2, in a map): the float target, the SDR picture in the
-// back buffer from it, and through the bridge (force 1) the scRGB image presented, compared pixel for pixel
-// (vr_d3dbridge_check: GL's float target mapped on the CPU).
+// Check the float scene, its SDR capture and the actual presented image against the CPU mapping.
 QVR_DEBUG_CMD void testChain(testkit::Tally& t)
 {
     t.check(on(), testName, "HDR output is not on (vr_flat_hdr_force 1 or 2, in flat-screen play with Tone Mapping)");
@@ -455,10 +421,7 @@ QVR_DEBUG_CMD void testChain(testkit::Tally& t)
     {
         return;
     }
-    GLint format = 0;
-    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, st.target.tex);
-    glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_INTERNAL_FORMAT, &format);
-    t.check(format == GL_RGBA16F, testName, "the window's target is not RGBA16F");
+    t.check(qvk_image_info(st.target.image)->format == QVK_RGBA16F, testName, "the window's target is not RGBA16F");
     t.check(flatlook::floatScene(), testName, "the scene is not float");
     t.check(st.resolves > 0, testName, "no frame resolved");
     const int                 w = st.target.width;
@@ -467,11 +430,12 @@ QVR_DEBUG_CMD void testChain(testkit::Tally& t)
     za::Vector<unsigned char> sdr;
     hdr.resize(static_cast<size_t>(w) * h * 4);
     sdr.resize(static_cast<size_t>(w) * h * 4);
-    glPixelStorei(GL_PACK_ALIGNMENT, 1);
-    GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, st.target.fbo);
-    glReadPixels(0, 0, w, h, GL_RGBA, GL_FLOAT, hdr.data());
-    GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, 0);
-    glReadPixels(0, 0, w, h, GL_RGBA, GL_UNSIGNED_BYTE, sdr.data());
+    const qvk_rect area{0, 0, w, h};
+    if (!t.check(qvk_read(st.target.image, 0, 0, area, QVK_RGBA32F, hdr.data()) &&
+                     qvk_read(qvk_window_image(), 0, 0, area, QVK_RGBA8, sdr.data()),
+                 testName,
+                 "the HDR and SDR images could not be read"))
+        return;
     float maxV   = 0.f;
     int   over1  = 0;
     int   badSdr = 0;
@@ -503,9 +467,8 @@ QVR_DEBUG_CMD void testChain(testkit::Tally& t)
     t.check(badSdr == 0, testName, "the back buffer is not the target's SDR picture");
 }
 
-// vr_flathdr_test match: the frame's SDR picture (HDR off: GL's back buffer, as the game shows it on an SDR screen)
-// against the same view's HDR output (vr_flat_hdr_force 2: the present's mapping into a float image, as the bridge's
-// scRGB swapchain gets it) mapped back to SDR at paper white: (scRGB * 80 / paper white)^(1 / gamma). What is under
+// Compare SDR to the same view rendered into an HDR image and mapped back at paper white.
+// This uses the inverse of the scRGB transfer function, (scRGB * 80 / paper white)^(1 / gamma). What is under
 // paper white in the SDR picture (its brightest channel under 0.9) must keep its colour: the error per channel (8-bit
 // steps, mean and 99th percentile) and the hue (each channel over the brightest, mean). What is near white keeps its
 // saturation (not whitened). The images (flathdr_<name>_sdr.png, _hdr.png: mapped back, clipped at paper white,
@@ -520,9 +483,9 @@ void matchSdr()
     ts.sdrW = vid.width;
     ts.sdrH = vid.height;
     ts.sdr.resize(static_cast<size_t>(ts.sdrW) * ts.sdrH * 4);
-    glPixelStorei(GL_PACK_ALIGNMENT, 1);
-    GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, 0);
-    glReadPixels(0, 0, ts.sdrW, ts.sdrH, GL_RGBA, GL_UNSIGNED_BYTE, ts.sdr.data());
+    ts.tally.check(qvk_read(qvk_window_image(), 0, 0, {0, 0, ts.sdrW, ts.sdrH}, QVK_RGBA8, ts.sdr.data()),
+                   testName,
+                   "SDR reference read");
     Cvar_SetValueQuick(&vr_flat_hdr_force, 2.f);
     ts.resolvesAt = st.resolves;
     ts.phase      = 21;
@@ -544,14 +507,10 @@ QVR_DEBUG_CMD void testMatch(testkit::Tally& t)
     {
         return;
     }
-    drawPresentPass(st.target.tex, img.fbo, w, h, false);
     const size_t      n = static_cast<size_t>(w) * h;
     za::Vector<float> hdr;
     hdr.resize(n * 4);
-    glPixelStorei(GL_PACK_ALIGNMENT, 1);
-    GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, img.fbo);
-    glReadPixels(0, 0, w, h, GL_RGBA, GL_FLOAT, hdr.data());
-    GL_BindFramebufferFunc(GL_FRAMEBUFFER, 0);
+    t.check(mapped(st.target.image, img, hdr.data()), testName, "read of scRGB mapping");
     img.destroy();
 
     const Mapping             mp     = mapping();
@@ -678,90 +637,124 @@ QVR_DEBUG_CMD void testMatch(testkit::Tally& t)
     t.check(sHdr >= 0.85 * sSdr, testName, "the HDR picture's near-white colours are washed out (whitened)");
 }
 
+// Match the exact frame that was sent to the swapchain. Only this test requests
+// transfer source usage and a host copy. Readback is asynchronous for the screen.
+void watch(Test& ts, qvk_image image)
+{
+    const auto& d = *qvk_image_info(image);
+    ts.sdrW       = d.width;
+    ts.sdrH       = d.height;
+    ts.source.resize(static_cast<size_t>(d.width) * d.height * 4);
+    ts.tally.check(qvk_read(image, 0, 0, {0, 0, d.width, d.height}, QVK_RGBA32F, ts.source.data()),
+                   testName,
+                   "the source of the present");
+    qvk_window_watch(true);
+    ts.phase = ts.phase == 1 ? 2 : 8;
+}
+
+float pqEncode(float v)
+{
+    const float a = za::pow(za::clamp(v * 0.008f, 0.f, 1.f), 2610.f / 16384.f);
+    return za::pow((3424.f / 4096.f + 2413.f / 128.f * a) / (1.f + 2392.f / 128.f * a), 2523.f / 32.f);
+}
+
+bool checkScreen(Test& ts)
+{
+    if (!ts.screen.ticket)
+        ts.screen = qvk_window_take();
+    if (!ts.screen.ticket)
+        return false;
+    const auto* actual = static_cast<const float*>(qvk_read_map(ts.screen.ticket));
+    if (!actual)
+        return false;
+    const bool       output = ts.phase == 2;
+    const qvk_output format = ts.screen.output;
+    ts.tally.check((format != QVK_SDR) == output, testName, "unexpected swapchain after HDR transition");
+    const int w = ts.screen.width, h = ts.screen.height;
+    if (ts.tally.check(ts.sdrW == w && ts.sdrH == h, testName, "unexpected swapchain size"))
+    {
+        const auto mp    = mapping();
+        int        wrong = 0;
+        for (int i = 0; i < w * h; ++i)
+        {
+            const float* src = &ts.source[i * 4];
+            float        ref[3]{src[0], src[1], src[2]};
+            if (output)
+            {
+                mapPixel(src, ref, mp);
+                if (format == QVK_HDR10)
+                {
+                    const float r = ref[0], g = ref[1], b = ref[2];
+                    ref[0] = pqEncode(0.627404f * r + 0.329283f * g + 0.043313f * b);
+                    ref[1] = pqEncode(0.069097f * r + 0.919540f * g + 0.011363f * b);
+                    ref[2] = pqEncode(0.016391f * r + 0.088013f * g + 0.895596f * b);
+                }
+            }
+            for (int j = 0; j < 3; j++)
+            {
+                const float allowed = output ? 0.0015f * za::max(1.f, ref[j]) : 0.5f / 255.f;
+                if (!(za::fabs(actual[i * 4 + j] - ref[j]) <= allowed))
+                {
+                    ++wrong;
+                    break;
+                }
+            }
+        }
+        Con_Printf("%s: %dx%d, %d pixels off in the %s present\n", testName, w, h, wrong, output ? "HDR" : "SDR");
+        ts.tally.check(wrong == 0, testName, "swapchain picture differs from source");
+    }
+    qvk_read_free(ts.screen.ticket);
+    ts.screen = {};
+    return true;
+}
+
 void testStep()
 {
     Test& ts = st.test;
     if (!ts.running)
-    {
         return;
-    }
     ts.frames++;
-    if (ts.phase == 0)
-    {
-        if (on() && st.resolves >= 3)
-        {
-            ts.phase = 3; // (the chain checked at this frame's resolve: GL's back buffer before any swap)
-        }
-    }
-    else if (ts.phase == 1)
-    {
-        if (d3dbridge::hdr() && d3dbridge::presents() >= ts.presentsAt + 2)
-        {
-            d3dbridge::requestCheck();
-            ts.phase = 2;
-        }
-    }
+    if (ts.phase == 0 && on() && st.resolves >= ts.resolvesAt + 3)
+        ts.phase = 3;
     else if (ts.phase == 5 && ts.frames >= 10)
     {
-        // (vr_flathdr_test off: vr_flat_hdr 0, or Auto on a hidden window or an SDR screen: nothing of HDR runs)
         ts.tally.check(!on(), testName, "HDR output is on");
-        ts.tally.check(!st.target.fbo, testName, "the float target was made");
-        ts.tally.check(!d3dbridge::running() && !d3dbridge::hdr(), testName, "the bridge presents");
-        ts.tally.check(st.resolves == 0 && st.presentDraws == 0, testName, "HDR passes ran");
+        ts.tally.check(!st.target.image.id, testName, "the float target was made");
+        ts.tally.check(qvk_window_output() == QVK_SDR, testName, "HDR swapchain active");
+        ts.tally.check(st.resolves == ts.resolvesAt, testName, "HDR passes ran");
         ts.running = false;
-        ts.tally.verdict(testName);
-        return;
     }
-    else if (ts.phase == 2 && d3dbridge::checked())
+    else if ((ts.phase == 2 || ts.phase == 8) && checkScreen(ts))
     {
-        ts.tally.check(d3dbridge::hdr(), testName, "the bridge's swapchain is not scRGB");
-        ts.tally.check(d3dbridge::differing() == 0, testName, "the presented scRGB image is not GL's target mapped");
-        if (ts.thenOff)
+        if (ts.thenOff && ts.phase == 2)
         {
-            // (switch: Windows HDR turned off while the bridge presents: back to the SDR swapchain, GL's image)
             Cvar_SetValueQuick(&vr_flat_hdr_force, 0.f);
-            ts.phase = 6;
-            return;
+            ts.phase      = 6;
+            ts.presentsAt = qvk_window_shown();
         }
-        ts.running = false;
-        ts.tally.verdict(testName);
-        return;
+        else
+            ts.running = false;
     }
-    else if (ts.phase == 6 && !on() && d3dbridge::running() && !d3dbridge::hdr())
-    {
-        ts.presentsAt = d3dbridge::presents();
-        ts.phase      = 7;
-    }
-    else if (ts.phase == 7 && d3dbridge::presents() >= ts.presentsAt + 2)
-    {
-        d3dbridge::requestCheck();
-        ts.phase = 8;
-    }
-    else if (ts.phase == 8 && d3dbridge::checked())
-    {
-        ts.tally.check(!d3dbridge::hdr(), testName, "the swapchain stayed scRGB after HDR went off");
-        ts.tally.check(d3dbridge::differing() == 0, testName, "the SDR present after HDR is not GL's image");
-        ts.running = false;
-        ts.tally.verdict(testName);
-        return;
-    }
+    else if (ts.phase == 6 && !on() && qvk_window_output() == QVK_SDR && qvk_window_shown() >= ts.presentsAt + 2)
+        ts.phase = 7;
     if (ts.frames > 600)
     {
-        ts.tally.check(false, testName, ts.phase == 0 ? "timed out waiting for HDR frames" : "timed out waiting for the bridge");
+        qvk_window_watch(false);
+        if (ts.screen.ticket)
+            qvk_read_free(ts.screen.ticket);
+        ts.screen = {};
+        ts.tally.check(false, testName, "timed out waiting for the Vulkan window");
         ts.running = false;
-        ts.tally.verdict(testName);
     }
+    if (!ts.running)
+        ts.tally.verdict(testName);
 }
-
 QVR_DEBUG_CMD void test_f()
 {
-    st.test = Test{};
-    if (!ensurePrograms())
-    {
-        st.test.tally.check(false, testName, "the programs failed");
-        st.test.tally.verdict(testName);
-        return;
-    }
+    if (st.test.screen.ticket)
+        qvk_read_free(st.test.screen.ticket);
+    st.test            = Test{};
+    st.test.resolvesAt = st.resolves;
     testMapping(st.test.tally);
     const char* arg = Cmd_Argc() > 1 ? Cmd_Argv(1) : "";
     if (!strcmp(arg, "0")) // (vr_flathdr_test 0: the mapping alone)
@@ -782,11 +775,13 @@ QVR_DEBUG_CMD void test_f()
 
 QVR_DEBUG_CMD void info_f()
 {
+    st.available = qvk_window_available();
     queryDisplay();
+    const qvk_output output = qvk_window_output();
     Con_Printf(
-        "vr_flathdr_info: screen %s (peak %.0f nits, full frame %.0f), window %s; HDR output %s (vr_flat_hdr %g, "
-        "force %d); paper white %.0f, peak %.0f nits; bridge %s, presenting %s; resolves %lld, present draws %lld%s%s\n",
-        st.display.known ? (st.display.hdr ? "Windows HDR on" : "SDR") : "unknown",
+        "vr_flathdr_info: screen %s (peak %.0f nits, full frame %.0f), window %s, HDR output %s (vr_flat_hdr %g, force %d), "
+        "paper white %.0f, peak %.0f nits, presenting %s, resolves %lld, present draws %lld%s%s\n",
+        st.display.known ? (st.display.hdr ? "HDR on" : "SDR") : "unknown",
         st.display.maxNits,
         st.display.fullNits,
         windowShown() ? "shown" : "hidden",
@@ -795,17 +790,16 @@ QVR_DEBUG_CMD void info_f()
         force(),
         paperWhite(),
         peak(),
-        d3dbridge::running() ? "running" : "not running",
-        d3dbridge::hdr() ? "scRGB" : "SDR",
+        output == QVK_SCRGB   ? "scRGB"
+        : output == QVK_HDR10 ? "HDR10"
+                              : "SDR",
         st.resolves,
         st.presentDraws,
-        unavailableReason() ? "; " : "",
+        unavailableReason() ? ", " : "",
         unavailableReason() ? unavailableReason() : "");
-    Con_Printf("vr_flathdr_info: GPU per frame: SDR resolve %.3f ms, scRGB present pass %.3f ms (means of %lld, %lld)\n",
+    Con_Printf("vr_flathdr_info: GPU per frame, SDR resolve %.3f ms (mean of %lld)\n",
                st.resolveTime.meanMs(),
-               st.presentTime.meanMs(),
-               st.resolveTime.count,
-               st.presentTime.count);
+               st.resolveTime.count);
 }
 
 } // namespace
@@ -817,7 +811,7 @@ bool on()
 
 qvk_image windowTarget()
 {
-    return {}; // (st.target: OpenGL's still)
+    return on() ? st.target.image : qvk_image{};
 }
 
 qvk_image postTarget()
@@ -828,7 +822,7 @@ qvk_image postTarget()
 
 bool wantsBridge()
 {
-    return st.frameOn && force() != 2;
+    return st.frameOn && force() != 2 && st.available != QVK_SDR;
 }
 
 float paperWhite()
@@ -861,87 +855,40 @@ void scRgb(const float in[3], float out[3])
 
 qvk_image source()
 {
-    return {}; // (st.target: OpenGL's still)
+    return st.fresh ? st.target.image : qvk_image{};
 }
 
 const char* unavailableReason()
 {
-#ifndef QVR_FLATHDR_DXGI
-    return "Only on Windows.";
-#else
-    if (const char* why = d3dbridge::probe())
-    {
-        return why;
-    }
-    if (const char* why = d3dbridge::failure())
-    {
-        return why;
-    }
     if (vr_flat_tonemap.value <= 0.f)
-    {
         return "Needs Tone Mapping (Graphics).";
-    }
-    return nullptr;
-#endif
+    return st.available == QVK_SDR ? "This Vulkan surface offers no HDR format." : nullptr;
 }
 
-void drawTarget(qvk_cmd* /* c */, int w, int h, float gain)
+void drawTarget(qvk_cmd* c, int, int, float gain)
 {
-    if (!ensurePrograms() || !st.target.fbo)
-    {
-        return;
-    }
-    drawPresentPass(st.target.tex, GL_BoundDrawFramebuffer(), w, h, false, gain);
-    st.presentDraws++;
+    drawPresentPass(c, st.target.image, gain);
 }
-
 float brightest()
 {
     const Mapping mp = mapping();
     return za::pow(mp.top, mp.g) * mp.m;
 }
 
-void drawSdr(qvk_cmd* /* c */)
+void drawSdr(qvk_cmd* c)
 {
-    if (!ensurePrograms() || !st.target.fbo)
-    {
+    if (!c || !st.target.image.id)
         return;
-    }
-    GL_BindFramebufferFunc(GL_FRAMEBUFFER, GL_BoundDrawFramebuffer());
-    glViewport(0, 0, st.target.width, st.target.height);
-    GL_UseProgram(st.sdrProgram);
-    GL_SetState(GLS_BLEND_OPAQUE | GLS_NO_ZTEST | GLS_NO_ZWRITE | GLS_CULL_NONE | GLS_ATTRIBS(0));
-    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, st.target.tex);
-    GL_Uniform4fFunc(0, sdrKnee, tonemap::white, 0.f, 0.f);
-    glDrawArrays(GL_TRIANGLES, 0, 3);
+    constexpr qvk_state          state{.program = QVK_FLAT_HDR_SDR, .vertex = QVK_V_NONE, .cull = QVK_CULL_NONE};
+    const qvk_block_flat_hdr_sdr b{.Tone = {sdrKnee, tonemap::white, 0.f, 0.f},
+                                   .Src_ = qvk_sample(st.target.image, QVK_NEAREST)};
+    gfx::fullscreen(c, state, b);
 }
 
-void drawForPresent(qvk_cmd* /* c */, int w, int h)
+void drawForPresent(qvk_cmd* c, int w, int h)
 {
-    const GLuint fbo = GL_BoundDrawFramebuffer();
-    if (!ensurePrograms())
-    {
-        return;
-    }
-    if (!st.fresh || !st.target.fbo)
-    {
-        // (a frame drawn into GL's back buffer, the loading panel's: its SDR colours at paper white)
-        if (!st.target.ensure(w, h, gfx::RenderTargetFormat{.format = QVK_RGBA16F}, "vr flat hdr target"))
-        {
-            return;
-        }
-        GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, 0);
-        GL_BindFramebufferFunc(GL_DRAW_FRAMEBUFFER, st.target.fbo);
-        GL_BlitFramebufferFunc(0, 0, w, h, 0, 0, w, h, GL_COLOR_BUFFER_BIT, GL_NEAREST);
-    }
-    st.fresh = false;
-    st.presentTime.begin();
-    drawPresentPass(st.target.tex, fbo, w, h, true);
-    st.presentTime.end();
-    GL_BindFramebufferFunc(GL_FRAMEBUFFER, 0);
-    st.presentDraws++;
+    drawTarget(c, w, h, 1.f);
 }
-
 void init()
 {
     Cmd_AddCommand("vr_flathdr_info", info_f);
@@ -953,54 +900,78 @@ void init()
 using namespace qvr;
 
 // GL_BeginRendering: this frame's choice (the window's screen asked again now and then), the float target made.
+extern "C" qvk_output VR_FlatHdrOutput()
+{
+    return flathdr::wantsBridge() ? flathdr::st.available : QVK_SDR;
+}
+
 extern "C" void VR_FlatHdrFrame(void)
 {
     flathdr::testStep();
+    auto&        st  = flathdr::st;
     const double now = Sys_DoubleTime();
-    // (a hidden window, a test run's, never asks unless forced: Auto is off there)
-    if (vr_flat_hdr.value > 0.f && (flathdr::windowShown() || flathdr::force()) && now >= flathdr::st.nextQuery)
+    if (vr_flat_hdr.value > 0.f && now >= st.nextQuery)
     {
-        flathdr::st.nextQuery = now + 1.0;
+        st.nextQuery = now + 1.0;
+        st.available = qvk_window_available();
         flathdr::queryDisplay();
     }
-    flathdr::st.written = false;
-    flathdr::st.frameOn = flathdr::wanted() && flathdr::ensurePrograms() &&
-                          flathdr::st.target.ensure(vid.width,
-                                                    vid.height,
-                                                    gfx::RenderTargetFormat{.format = QVK_RGBA16F},
-                                                    "vr flat hdr target");
-    if (!flathdr::st.frameOn && flathdr::st.target.fbo && !d3dbridge::hdr())
+    st.fresh = st.written = false;
+    if (st.target.image.id && (st.target.width != vid.width || st.target.height != vid.height))
+        qvk_window_hdr(nullptr);
+    st.frameOn = flathdr::wanted() &&
+                 st.target.ensure(vid.width, vid.height, gfx::RenderTargetFormat{.format = QVK_RGBA16F}, "vr flat hdr target");
+    if (!st.frameOn)
     {
-        flathdr::st.target.destroy(); // (off: its memory back; kept while the bridge still presents scRGB)
+        qvk_window_hdr(nullptr);
+        if (st.target.image.id)
+            st.target.destroy();
     }
-    GL_BindFramebufferFunc(GL_FRAMEBUFFER, 0);
 }
 
-// GL_EndRendering, after the post-process and the tools' windows: the SDR picture into GL's back buffer (screenshots,
-// GL's own present when the bridge can't).
 extern "C" void VR_FlatHdrResolve(void)
 {
-    flathdr::State& st = flathdr::st;
+    auto& st = flathdr::st;
+    auto& ts = st.test;
     if (!st.frameOn || !st.written)
     {
-        flathdr::matchSdr(); // (vr_flathdr_test match: the SDR frame's back buffer)
+        qvk_window_hdr(nullptr);
+        flathdr::matchSdr();
+        if (ts.running && ts.phase == 7)
+            flathdr::watch(ts, qvk_window_image());
         return;
     }
-    st.resolveTime.begin();
-    GL_BindFramebufferFunc(GL_FRAMEBUFFER, 0);
-    flathdr::drawSdr(nullptr);
-    st.resolveTime.end();
+    qvk_pass pass{};
+    pass.name        = "HDR to SDR";
+    pass.color[0]    = {.image = qvk_window_image(), .load = QVK_DISCARD};
+    qvk_cmd* const c = R_BeginPass(QVK_WINDOW, &pass, 1, nullptr);
+    if (!c)
+        return;
+    const qvk_view none{};
+    qvk_set_view(c, &none);
+    st.resolveTime.begin(c);
+    flathdr::drawSdr(c);
+    st.resolveTime.end(c);
+    R_EndPass(c);
     st.fresh = true;
     st.resolves++;
-    flathdr::Test& ts = st.test;
-    if (ts.running && ts.phase == 21 && st.resolves >= ts.resolvesAt + 3)
+    const auto source = flathdr::presentation(st.target.image);
+    if (flathdr::wantsBridge())
+    {
+        qvk_window_hdr(&source);
+        st.presentDraws++;
+    }
+    else
+        qvk_window_hdr(nullptr);
+    if (!ts.running)
+        return;
+    if (ts.phase == 21 && st.resolves >= ts.resolvesAt + 3)
     {
         flathdr::testMatch(ts.tally);
         ts.running = false;
         ts.tally.verdict(flathdr::testName);
-        return;
     }
-    if (ts.running && ts.phase == 3)
+    else if (ts.phase == 3)
     {
         flathdr::testChain(ts.tally);
         if (!flathdr::wantsBridge())
@@ -1010,6 +981,8 @@ extern "C" void VR_FlatHdrResolve(void)
             return;
         }
         ts.phase      = 1;
-        ts.presentsAt = d3dbridge::presents();
+        ts.presentsAt = qvk_window_shown();
     }
+    else if (ts.phase == 1 && qvk_window_output() != QVK_SDR && qvk_window_shown() >= ts.presentsAt + 2)
+        flathdr::watch(ts, st.target.image);
 }

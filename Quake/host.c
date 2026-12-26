@@ -1363,7 +1363,7 @@ void _Host_Frame (double time)
 		              // S_ExtraUpdate was it); S_Update joins it, as does any sound call before (snd_mixstats lists them)
 		VR_ProfileBegin ("screen"); // QVR: profile
 		VR_ReflexMark (1); // QVR: Reflex: the simulation's end
-		VR_ReflexMark (2); // QVR: ... the render submission's start (its end and the present's: VR_ReflexPresent)
+		VR_ReflexMark (2); // QVR: ... the render submission's start (its end and the present's markers live in vk_window.c)
 		// QVR END
 		R_TrimTargets (); // QVR
 		coreframe = qvk_frame_number ();

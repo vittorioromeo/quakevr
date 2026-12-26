@@ -184,7 +184,19 @@ typedef struct { bool tiler /* -vkmobile too */, subsampled, dynamic_blend, view
     bool layered_rate; int rate_width, rate_height; uint32_t rate2, rate4;
     int max_samples, max_image; uint64_t memory; char name[64], driver[64]; } qvk_caps;
 const qvk_caps *qvk_device (void);
-typedef struct { int width, height, vsync; bool hdr; } qvk_window_mode;
+
+// Output conversion at presentation. The usual window image stays SDR for captures.
+// When the display format changes, refresh the request on the next display poll.
+typedef enum { QVK_SDR, QVK_SCRGB, QVK_HDR10 } qvk_output;
+typedef struct { qvk_image image; float paper, top, gamma, whiten, knee, white, peak, full; } qvk_hdr;
+typedef struct { uint32_t ticket; int width, height; qvk_output output; } qvk_screen;
+qvk_output qvk_window_available (void);
+qvk_output qvk_window_output (void);
+void       qvk_window_hdr (const qvk_hdr *source); // null clears the separate source
+uint32_t   qvk_window_shown (void);
+void       qvk_window_watch (bool enable);
+qvk_screen qvk_window_take (void); // the watched present in RGBA32F. Call qvk_read_free when done.
+typedef struct { int width, height, vsync; bool floating; qvk_output output; } qvk_window_mode;
 void      qvk_window_set (const qvk_window_mode *m);
 qvk_image qvk_window_image (void);                                                           // ours, GL's rows; kept: screenshots and the loading panel read it
 void      qvk_present (void);                                                                // the last draw into the swapchain, flipped; never waits in VR

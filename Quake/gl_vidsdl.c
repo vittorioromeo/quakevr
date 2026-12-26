@@ -455,7 +455,7 @@ static void VID_StartCore (void)
 static void VID_TellCore (void) // the window's size or vsync changed
 {
 	const qboolean none = VR_NoWindow (); // (nobody sees its image, and all of it would be backed: a token of one, as GL_CreateFrameBuffers')
-	const qvk_window_mode mode = {.width = none ? 16 : vid.width, .height = none ? 16 : vid.height, .vsync = VID_PresentInterval ()};
+	const qvk_window_mode mode = {.width = none ? 16 : vid.width, .height = none ? 16 : vid.height, .vsync = VID_PresentInterval (), .output = VR_FlatHdrOutput ()};
 	if (vid_corestarted)
 		qvk_window_set (&mode);
 }
@@ -917,18 +917,12 @@ void GL_BeginRendering (int *x, int *y, int *width, int *height)
 	// QVR BEGIN
 	VR_TracyEnd ();
 	VR_FlatHdrFrame (); // flat-screen HDR output's choice for this frame and its float target (vr/vr_flathdr.cpp)
+	VID_TellCore ();
 	VR_TracyEnd ();
 	// QVR END
 }
 
-// QVR BEGIN: the window's vsync interval for the D3D12 bridge's present (VR_ReflexPresent)
-/*
-=================
-VID_PresentInterval -- QVR
-
-The window's vsync interval for a present through the D3D12 bridge (VR_ReflexPresent): vid_vsync's, 0 in VR.
-=================
-*/
+// QVR BEGIN: the window's vsync interval, overridden in VR.
 static int VID_PresentInterval (void)
 {
 	int interval = (int) vid_vsync.value;
@@ -966,11 +960,9 @@ void GL_EndRendering (void)
 	if (!scr_skipupdate && !VR_SkipSwap ()) // QVR: unpaced test frames present only now and then
 	{
 		const double swapstart = Sys_DoubleTime (); // QVR: the swap's time (VR_MirrorPresented)
-		if (!VR_ReflexPresent (VID_PresentInterval ())) // QVR: NVIDIA Reflex (piece G3)
-		{
-			VID_ShowPicture (); // QVR
-			vid_lastpresented = true; // QVR
-		}
+		VR_ReflexBeforePresent (); // QVR
+		VID_ShowPicture (); // QVR
+		vid_lastpresented = true; // QVR
 		VR_MirrorPresented (swapstart); // QVR
 		VR_RenderDocPresented (); // QVR: the frame boundary RenderDoc sees
 		// QVR END

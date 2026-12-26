@@ -739,7 +739,13 @@ void qvk_label_end (qvk_cmd *c) { (void) c; }
 #endif
 
 #ifndef QVK_HAVE_VK_WINDOW
-static qvk_window_mode windowmode = {1280, 720, 0, false};
+qvk_output qvk_window_available (void) { return QVK_SDR; }
+qvk_output qvk_window_output (void) { return QVK_SDR; }
+void qvk_window_hdr (const qvk_hdr *source) { (void) source; }
+uint32_t qvk_window_shown (void) { return 0; }
+void qvk_window_watch (bool enable) { (void) enable; }
+qvk_screen qvk_window_take (void) { return (qvk_screen) {0}; }
+static qvk_window_mode windowmode = {1280, 720, 0, false, QVK_SDR};
 static qvk_image	   windowimage;
 
 void qvk_window_set (const qvk_window_mode *m) { windowmode = *m; }

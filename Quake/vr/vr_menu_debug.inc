@@ -992,7 +992,7 @@ za::Vector<Item> pageDebugProfiling()
         info(reflex::statusLine), // (flat-screen NVIDIA Reflex: on/off and its measured latency; vr_reflex.cpp)
         info(dlssfg::statusLine), // (flat-screen DLSS Frame Generation: its frames and the presents' spacing; vr_dlssfg.cpp)
         command("Reflex Latency in the Console", "vr_reflex_stats")
-            .help("vr_reflex_stats: NVIDIA Reflex's state and, while on, the latency NVAPI measured over the last 64 frames: "
+            .help("vr_reflex_stats: NVIDIA Reflex's state and, while on, the latency reported by the Vulkan driver: "
                   "from the frame's start to the GPU's end (the PC latency), to the present, and the GPU's render time."),
         command("Frame Rates in the Console (600 frames)", "vr_dlssfg_bench 600")
             .help("vr_dlssfg_bench: the next 600 frames timed (after 90 left out): drawn and shown frames a second (frame "
@@ -3215,15 +3215,12 @@ za::Vector<Item> pageDebugTools()
             .help("vr_arena_director_reload: quakevr/data/arena_director.txt read again (the next run plays it)."),
         command("Arena Banner", "vr_panelboard_dump")
             .help("vr_panelboard_dump: the Survival Arena banners' image and what it holds, to screenshots/panel_board.png (no image: no banners here, or Arena Banners off)."),
-        cycle("Flat HDR: Pretend an HDR Screen",
-              "vr_flat_hdr_force",
-              {{0.f, "Off"}, {1.f, "Through D3D12"}, {2.f, "GL Chain Only"}})
-            .help("vr_flat_hdr_force (flathdr): HDR output as if Windows HDR were on for this screen (peak: HDR Peak "
-                  "Brightness, else 1000 nits). Through D3D12: the scRGB swapchain too (an SDR screen clips it); GL Chain "
-                  "Only: the float target and its SDR picture, GL's own present (any card)."),
+        cycle("Flat HDR: Pretend an HDR Screen", "vr_flat_hdr_force", {{0.f, "Off"}, {1.f, "HDR Surface"}, {2.f, "Offscreen"}})
+            .help("Test the HDR mapping with the selected peak or 1000 nits. HDR Surface also switches the Vulkan "
+                  "swapchain when supported. Offscreen keeps the SDR window active."),
         command("Flat HDR Info", "vr_flathdr_info")
             .help("vr_flathdr_info: the window's screen (Windows HDR on or not, its peak), whether HDR output is on, paper "
-                  "white and peak in use, the bridge's present format."),
+                  "white and peak in use, the Vulkan surface format."),
         command("Flat HDR Test", "vr_flat_hdr_force 1; vr_flathdr_test")
             .help("vr_flathdr_test (flathdr; in a map, flat-screen play): the mapping (paper white at 1.0, the peak "
                   "clamp, the UI's level), the float chain, the SDR picture and the presented scRGB image checked. Verdict "

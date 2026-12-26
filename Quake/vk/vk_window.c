@@ -7,6 +7,7 @@
 #include "../cmd.h"
 #include "../console.h"
 #include "vk_core.h"
+#include "vk_reflex.h"
 #include "qvk_programs.h"
 #if defined(SDL_FRAMEWORK) || defined(NO_SDL_CONFIG)
 #include <SDL2/SDL.h>
@@ -34,12 +35,18 @@ typedef struct {
 	VkExtent2D		 size;
 	VkPresentModeKHR how;
 	int				 vsync; // the mode that it was made for
-	bool			 hdr, watched;
+	bool watched, watchRequested;
+	qvk_output requested, output;
 	int				 width, height;
+	bool latency;
+	uint64_t presentid;
 } chain_t;
 
 static SDL_Window	  *window; // NULL: no picture leaves the game (-novkwindow, no Vulkan in SDL's driver, self-tests)
-static qvk_window_mode mode = {1280, 720, 0, false};
+static qvk_window_mode mode = {1280, 720, 0, false, QVK_SDR};
+static qvk_hdr hdr;
+static qvk_screen capture;
+static bool watchpresent;
 static qvk_image	   picture;
 
 static VkSurfaceKHR surface;
@@ -121,6 +128,7 @@ static void DropChain (chain_t *c, bool closing)
 		vkQueueWaitIdle (vk.queue2 ? vk.queue2 : vk.queue);
 		qvk_queue_unlock ();
 	}
+	vk_reflex_attach (VK_NULL_HANDLE);
 	old = (chain_t *) malloc (sizeof (*old));
 	if (!old)
 		Sys_Error ("vk: out of memory");
@@ -168,13 +176,46 @@ static VkPresentModeKHR ChooseHow (int vsync)
 }
 
 // Our picture is what the screen shows, as numbers: a UNORM format, or the display's brightness would be turned twice.
-static bool ChooseFormat (VkSurfaceFormatKHR *out, qvk_format *format)
+// Prefer linear scRGB, preserving the desktop compositors' extended gamut.
+// PQ is available on WSI implementations exposing only a ten-bit HDR surface.
+static qvk_output HdrFormat (const VkSurfaceFormatKHR *have, uint32_t count, VkSurfaceFormatKHR *out, qvk_format *format)
+{
+	for (uint32_t i = 0; i < count; ++i)
+		if (have[i].colorSpace == VK_COLOR_SPACE_EXTENDED_SRGB_LINEAR_EXT && have[i].format == VK_FORMAT_R16G16B16A16_SFLOAT)
+		{
+			*out = have[i];
+			*format = QVK_RGBA16F;
+			return QVK_SCRGB;
+		}
+	for (uint32_t i = 0; i < count; ++i)
+		if (have[i].colorSpace == VK_COLOR_SPACE_HDR10_ST2084_EXT && have[i].format == VK_FORMAT_A2B10G10R10_UNORM_PACK32)
+		{
+			*out = have[i];
+			*format = QVK_RGB10A2;
+			return QVK_HDR10;
+		}
+	return QVK_SDR;
+}
+
+qvk_output qvk_window_available (void)
+{
+	VkSurfaceFormatKHR have[128], out;
+	uint32_t count = countof (have);
+	qvk_format f;
+	if (!surface || vkGetPhysicalDeviceSurfaceFormatsKHR (vk.gpu, surface, &count, have) < 0)
+		return QVK_SDR;
+	return HdrFormat (have, count, &out, &f);
+}
+
+static bool ChooseFormat (VkSurfaceFormatKHR *out, qvk_format *format, qvk_output *output)
 {
 	VkSurfaceFormatKHR have[128];
-	uint32_t		   count = countof (have), i;
+	uint32_t count = countof (have);
 	if (vkGetPhysicalDeviceSurfaceFormatsKHR (vk.gpu, surface, &count, have) < 0)
 		return false;
-	for (i = 0; i < count; i++)
+	if (mode.output != QVK_SDR && (*output = HdrFormat (have, count, out, format)) != QVK_SDR)
+		return true;
+	for (uint32_t i = 0; i < count; i++)
 		if (have[i].colorSpace == VK_COLOR_SPACE_SRGB_NONLINEAR_KHR && (have[i].format == VK_FORMAT_B8G8R8A8_UNORM || have[i].format == VK_FORMAT_R8G8B8A8_UNORM))
 		{
 			*out = have[i];
@@ -184,6 +225,37 @@ static bool ChooseFormat (VkSurfaceFormatKHR *out, qvk_format *format)
 	return false;
 }
 
+static void SetMetadata (void)
+{
+	if (now.output != QVK_SDR && vkSetHdrMetadataEXT && vk_has (VK_EXT_HDR_METADATA_EXTENSION_NAME) && hdr.peak > 0.f)
+	{
+		VkHdrMetadataEXT info = {.sType = VK_STRUCTURE_TYPE_HDR_METADATA_EXT,
+								 .displayPrimaryRed = {0.64f, 0.33f}, .displayPrimaryGreen = {0.30f, 0.60f},
+								 .displayPrimaryBlue = {0.15f, 0.06f}, .whitePoint = {0.3127f, 0.3290f},
+								 .maxLuminance = hdr.peak, .minLuminance = 0.f, .maxContentLightLevel = hdr.peak,
+								 .maxFrameAverageLightLevel = hdr.full > 0.f ? q_min (hdr.full, hdr.peak) : hdr.peak};
+		vkSetHdrMetadataEXT (vk.device, 1, &now.chain, &info);
+	}
+}
+
+qvk_output qvk_window_output (void) { return now.output; }
+uint32_t qvk_window_shown (void) { return numbers.shown; }
+void qvk_window_hdr (const qvk_hdr *source)
+{
+	bool update = source && (source->peak != hdr.peak || source->full != hdr.full);
+	hdr = source ? *source : (qvk_hdr) {0};
+	if (update)
+		SetMetadata ();
+}
+
+void qvk_window_watch (bool enable) { watchpresent = enable; }
+qvk_screen qvk_window_take (void)
+{
+	const qvk_screen result = capture;
+	capture = (qvk_screen) {0};
+	return result;
+}
+
 static bool MakeChain (void)
 {
 	const VkSemaphoreCreateInfo semaphore = {.sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO};
@@ -191,7 +263,7 @@ static bool MakeChain (void)
 	VkSwapchainCreateInfoKHR	info = {.sType = VK_STRUCTURE_TYPE_SWAPCHAIN_CREATE_INFO_KHR, .surface = surface, .imageArrayLayers = 1, .clipped = VK_TRUE};
 	VkSurfaceFormatKHR			format;
 	VkImage						images[MOST_SHOWN];
-	chain_t						made = {.vsync = mode.vsync, .hdr = mode.hdr, .width = mode.width, .height = mode.height};
+	chain_t						made = {.vsync = mode.vsync, .requested = mode.output, .width = mode.width, .height = mode.height};
 	qvk_image_desc				d = {.name = "the screen's", .use = QVK_DRAWN};
 	VkResult					r = vkGetPhysicalDeviceSurfaceCapabilitiesKHR (vk.gpu, surface, &caps);
 	uint32_t					i;
@@ -207,7 +279,7 @@ static bool MakeChain (void)
 								  CLAMP (caps.minImageExtent.height, (uint32_t) mode.height, caps.maxImageExtent.height)};
 	if (!made.size.width || !made.size.height || vk_window_small) // minimised
 		return false;
-	if (!ChooseFormat (&format, &d.format))
+	if (!ChooseFormat (&format, &d.format, &made.output))
 	{
 		NotNow ("it takes no format of eight bits a colour", 1);
 		return false;
@@ -220,7 +292,8 @@ static bool MakeChain (void)
 	info.imageColorSpace = format.colorSpace;
 	info.imageExtent = made.size;
 	info.imageUsage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT;
-	made.watched = vk_window_watch && caps.supportedUsageFlags & VK_IMAGE_USAGE_TRANSFER_SRC_BIT;
+	made.watchRequested = vk_window_watch || watchpresent;
+	made.watched = made.watchRequested && (caps.supportedUsageFlags & VK_IMAGE_USAGE_TRANSFER_SRC_BIT);
 	if (made.watched)
 	{
 		info.imageUsage |= VK_IMAGE_USAGE_TRANSFER_SRC_BIT;
@@ -232,6 +305,10 @@ static bool MakeChain (void)
 							  : (VkCompositeAlphaFlagBitsKHR) (caps.supportedCompositeAlpha & (0u - caps.supportedCompositeAlpha)); // (the lowest that there is)
 	info.presentMode = made.how;
 	info.oldSwapchain = now.chain;
+	const VkSwapchainLatencyCreateInfoNV latency = {.sType = VK_STRUCTURE_TYPE_SWAPCHAIN_LATENCY_CREATE_INFO_NV, .latencyModeEnable = VK_TRUE};
+	made.latency = vk_reflex_wanted ();
+	if (made.latency)
+		info.pNext = &latency;
 	r = vkCreateSwapchainKHR (vk.device, &info, NULL, &made.chain);
 	DropChain (&now, false); // (retired by the call, whatever came of it)
 	if (r == VK_ERROR_SURFACE_LOST_KHR)
@@ -243,6 +320,8 @@ static bool MakeChain (void)
 	{ // (the window changes this moment, or another program has it)
 		if (r == VK_ERROR_DEVICE_LOST || r == VK_ERROR_OUT_OF_HOST_MEMORY || r == VK_ERROR_OUT_OF_DEVICE_MEMORY)
 			vk_must (r, "vkCreateSwapchainKHR");
+		if (made.latency)
+			vk_reflex_refused ("Unable to create a low-latency swapchain.");
 		NotNow ("it takes no swapchain now", r);
 		return false;
 	}
@@ -260,6 +339,8 @@ static bool MakeChain (void)
 		vk_name (VK_OBJECT_TYPE_SEMAPHORE, (uint64_t) made.shown[i].drawn, "drawn, to be shown");
 	}
 	now = made;
+	vk_reflex_attach (made.latency ? made.chain : VK_NULL_HANDLE);
+	SetMetadata ();
 	stale = false;
 	saidwhy = 0;
 	numbers.chains++;
@@ -267,15 +348,15 @@ static bool MakeChain (void)
 	numbers.height = d.height;
 	numbers.how = HowName (made.how);
 	if (numbers.chains == 1)
-		Con_SafePrintf ("VK_WINDOW: %dx%d, %s, %u images, vsync %d: %s\n", d.width, d.height, d.format == QVK_BGRA8 ? "BGRA8" : "RGBA8", made.count, mode.vsync, HowName (made.how));
+		Con_SafePrintf ("VK_WINDOW: %dx%d, %s, %u images, vsync %d: %s\n", d.width, d.height, now.output == QVK_SCRGB ? "scRGB" : now.output == QVK_HDR10 ? "HDR10" : d.format == QVK_BGRA8 ? "BGRA8" : "RGBA8", made.count, mode.vsync, HowName (made.how));
 	else
-		Con_DPrintf ("VK_WINDOW: %dx%d, %s, %u images, vsync %d: %s\n", d.width, d.height, d.format == QVK_BGRA8 ? "BGRA8" : "RGBA8", made.count, mode.vsync, HowName (made.how));
+		Con_DPrintf ("VK_WINDOW: %dx%d, %s, %u images, vsync %d: %s\n", d.width, d.height, now.output == QVK_SCRGB ? "scRGB" : now.output == QVK_HDR10 ? "HDR10" : d.format == QVK_BGRA8 ? "BGRA8" : "RGBA8", made.count, mode.vsync, HowName (made.how));
 	return true;
 }
 
 static bool Ready (void)
 {
-	if (now.chain && !stale && !vk_window_small && now.watched >= vk_window_watch && now.vsync == mode.vsync && now.hdr == mode.hdr && now.width == mode.width && now.height == mode.height)
+	if (now.chain && !stale && !vk_window_small && (now.watchRequested || (!vk_window_watch && !watchpresent)) && now.vsync == mode.vsync && now.requested == mode.output && now.latency == vk_reflex_wanted () && now.width == mode.width && now.height == mode.height)
 		return true;
 	if (Sys_DoubleTime () < tryagain)
 		return false;
@@ -312,6 +393,23 @@ static void DrawInto (qvk_image to, qvk_image picture, bool flipped)
 	vk_pipelines_patient (was);
 }
 
+static void DrawHdr (qvk_image to)
+{
+	const qvk_pass p = {.name = "HDR display", .color = {{.image = to, .load = QVK_DISCARD}}, .flipped = true};
+	const qvk_state state = {.program = QVK_FLAT_HDR_PRESENT, .vertex = QVK_V_NONE, .cull = QVK_CULL_NONE};
+	const qvk_view view = {0};
+	const qvk_block_flat_hdr_present block = {
+		.Map = {hdr.paper, hdr.top, now.output == QVK_HDR10 ? 1.f : 0.f, 0.f},
+		.Curve = {hdr.gamma, hdr.whiten, hdr.knee, hdr.white}, .Src_ = qvk_sample (hdr.image, QVK_NEAREST)};
+	qvk_cmd *c = qvk_pass_begin (QVK_WINDOW, &p, 1);
+	if (c)
+	{
+		qvk_set_view (c, &view);
+		qvk_draw (c, &(qvk_draw_desc) {.state = &state, .block = &block, .blocksize = sizeof (block), .count = 3});
+		qvk_pass_end (c);
+	}
+}
+
 static VkResult Show (void)
 {
 	const uint64_t patience = VR_HeadsetUp () && !mode.vsync ? 0 : PATIENCE; // a headset's frame never waits for the desktop
@@ -326,22 +424,43 @@ static VkResult Show (void)
 		return r;
 	nextwait = (nextwait + 1) % (int) countof (waits);
 	vk_recording = false; // (nobody can open a file whose last pass draws into this window)
-	DrawInto (now.shown[i].image, picture, true);
-	if (now.watched && !vk_window_ticket)
+	if (now.output != QVK_SDR && hdr.image.id)
+		DrawHdr (now.shown[i].image);
+	else
+		DrawInto (now.shown[i].image, picture, true);
+	if (watchpresent && now.watched && !capture.ticket)
+	{
+		const qvk_rect area = {0, 0, (int) now.size.width, (int) now.size.height};
+		capture = (qvk_screen) {qvk_read_later (qvk_stream_cmd (QVK_WINDOW), now.shown[i].image, 0, 0, area, QVK_RGBA32F),
+								area.w, area.h, now.output};
+		watchpresent = false;
+	}
+	if (vk_window_watch && now.watched && !vk_window_ticket)
 		vk_window_ticket = qvk_read_later (qvk_stream_cmd (QVK_WINDOW), now.shown[i].image, 0, 0, (qvk_rect) {0, 0, (int) now.size.width, (int) now.size.height}, QVK_RGBA8);
 	vk_submit_shown (waits[w].got, now.shown[i].drawn);
 	vk_recording = recording;
 	waits[w].value = vk_submitted ();
 	{
+		const VkPresentIdKHR presentid = {.sType = VK_STRUCTURE_TYPE_PRESENT_ID_KHR, .swapchainCount = 1, .pPresentIds = &now.presentid};
+		++now.presentid;
 		const VkPresentInfoKHR info = {.sType = VK_STRUCTURE_TYPE_PRESENT_INFO_KHR,
+									   .pNext = now.latency ? &presentid : NULL,
 									   .waitSemaphoreCount = 1,
 									   .pWaitSemaphores = &now.shown[i].drawn,
 									   .swapchainCount = 1,
 									   .pSwapchains = &now.chain,
 									   .pImageIndices = &i};
 		VkResult			   shown;
+		const bool timed = now.latency && vk_reflex_submission ();
 		qvk_queue_lock ();
+		if (timed)
+		{
+			qvk_reflex_mark (VK_LATENCY_MARKER_RENDERSUBMIT_END_NV);
+			qvk_reflex_mark (VK_LATENCY_MARKER_PRESENT_START_NV);
+		}
 		shown = vkQueuePresentKHR (vk.queue2 ? vk.queue2 : vk.queue, &info);
+		if (timed)
+			qvk_reflex_mark (VK_LATENCY_MARKER_PRESENT_END_NV);
 		qvk_queue_unlock ();
 		if (shown >= 0)
 			numbers.shown++;
@@ -390,7 +509,7 @@ void qvk_present (void)
 
 void qvk_window_set (const qvk_window_mode *m)
 {
-	if (m->width != mode.width || m->height != mode.height || m->vsync != mode.vsync || m->hdr != mode.hdr)
+	if (m->width != mode.width || m->height != mode.height || m->vsync != mode.vsync || m->floating != mode.floating || m->output != mode.output)
 		tryagain = 0.0; // (told each frame, mostly the same)
 	mode = *m;
 	mode.width = q_max (mode.width, 1);
@@ -400,7 +519,7 @@ void qvk_window_set (const qvk_window_mode *m)
 qvk_image qvk_window_image (void)
 {
 	const qvk_image_desc d = {
-		.name = "window", .format = mode.hdr ? QVK_RGBA16F : QVK_RGBA8, .width = mode.width, .height = mode.height, .use = QVK_DRAWN | QVK_COPIED};
+		.name = "window", .format = mode.floating ? QVK_RGBA16F : QVK_RGBA8, .width = mode.width, .height = mode.height, .use = QVK_DRAWN | QVK_COPIED};
 	const float black[4] = {0.f, 0.f, 0.f, 1.f};
 	if (qvk_image_ensure (&picture, &d))
 		qvk_image_clear (picture, black); // (a frame that draws nothing is still shown)
@@ -468,7 +587,13 @@ void vk_window_open (const qvk_init_desc *d, bool bysdl)
 void vk_window_close (void) // before the images: the device is idle
 {
 	int i;
+	if (capture.ticket)
+		qvk_read_free (capture.ticket);
+	capture = (qvk_screen) {0};
+	watchpresent = false;
+	hdr = (qvk_hdr) {0};
 	DropChain (&now, true);
+	vk_reflex_close ();
 	if (surface)
 		vkDestroySurfaceKHR (vk.instance, surface, NULL);
 	for (i = 0; i < (int) countof (waits); i++)

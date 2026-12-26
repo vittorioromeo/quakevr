@@ -129,12 +129,11 @@ extern "C"
                                                 // OpenXR's timing line; vr_debug_mirror_vsync's wait)
     int VR_SwapIntervalOverride(int* interval); // VID_ApplyVSync: nonzero while VR runs (or unpaced frames), *interval
                                                 // 0 then: a present never waits for the desktop's vsync
-    // NVIDIA Reflex in flat-screen play (vr_flat_reflex; vr/vr_reflex.cpp, vr/vr_d3dbridge.cpp: the window presents
-    // through a D3D11 flip swapchain while it runs)
+    // NVIDIA Reflex in flat-screen play, on the Vulkan swapchain.
     int VR_ReflexPaces(double interval); // Host_GetFrameInterval: the cap's interval; nonzero: Reflex limits the frames itself (no wait)
     void VR_ReflexFrameBegin(void); // _Host_Frame's top, before the input: Reflex's sleep, the simulation's start marker
-    void VR_ReflexMark(int marker); // a latency marker (1 simulation end, 2 render submit start, 6 input sample)
-    int VR_ReflexPresent(int interval); // GL_EndRendering, VID_LoadingSwap: presented through the bridge (0: present through GL)
+    void VR_ReflexMark(int marker);    // a latency marker (1 simulation end, 2 render submit start, 6 input sample)
+    void VR_ReflexBeforePresent(void); // capture for the Reflex presentation test
     void VR_RenderDocPresented(
         void); // GL_EndRendering, after the desktop window's present (RenderDoc's frame boundary; vr_renderdoc_status counts them)
     void VR_ShotFrameTest_f(void);    // vr_shotframe_test (vr_shotframe_test.cpp)

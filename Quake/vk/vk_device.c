@@ -89,6 +89,8 @@ static const extension_t extensions[] = {
 	{VK_KHR_EXTERNAL_FENCE_FD_EXTENSION_NAME, 0, MAY, ON_PC},
 #endif
 	{VK_EXT_HDR_METADATA_EXTENSION_NAME, 0, MAY, ON_PC, true},
+	{VK_KHR_PRESENT_ID_EXTENSION_NAME, 0, MAY, ON_PC, true},
+	{VK_NV_LOW_LATENCY_2_EXTENSION_NAME, 0, MAY, ON_PC, true},
 };
 
 // Each extension's own struct, on both versions: VkPhysicalDeviceVulkan12Features and its kin don't exist for a 1.1 device.
@@ -112,6 +114,7 @@ typedef struct {
 	VkPhysicalDeviceTilePropertiesFeaturesQCOM			tileproperties;
 	VkPhysicalDeviceExtendedDynamicState3FeaturesEXT	dynamic3;
 	VkPhysicalDeviceFragmentShadingRateFeaturesKHR		shadingrate;
+	VkPhysicalDevicePresentIdFeaturesKHR presentid;
 } features_t;
 
 typedef struct {
@@ -123,6 +126,7 @@ typedef struct {
 
 #define ROW(extension, only11, type, member) {extension, only11, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_##type, offsetof (features_t, member)}
 static const struct_t structs[] = {
+	ROW (VK_KHR_PRESENT_ID_EXTENSION_NAME, false, PRESENT_ID_FEATURES_KHR, presentid),
 	ROW (NULL, false, MULTIVIEW_FEATURES, multiview),
 	ROW (NULL, false, SHADER_DRAW_PARAMETERS_FEATURES, drawparameters),
 	ROW (VK_KHR_SYNCHRONIZATION_2_EXTENSION_NAME, false, SYNCHRONIZATION_2_FEATURES, sync2),
@@ -154,6 +158,7 @@ typedef struct {
 #define CORE(name, need, where)				{#name, NULL, offsetof (features_t, core.features.name), need, where}
 #define OWN(extension, member, name, need)	{#name, extension, offsetof (features_t, member.name), need, ON_ALL}
 static const feature_t features[] = {
+	OWN (VK_KHR_PRESENT_ID_EXTENSION_NAME, presentid, presentId, MAY),
 	CORE (shaderStorageImageExtendedFormats, NEED, ON_ALL),
 	CORE (multiDrawIndirect, NEED, ON_ALL),
 	CORE (drawIndirectFirstInstance, NEED, ON_ALL),
@@ -944,6 +949,15 @@ static bool Check (VkPhysicalDevice gpu, bool window, char *lacks, size_t size)
 	}
 	if (vk_has (VK_EXT_FRAGMENT_DENSITY_MAP_2_EXTENSION_NAME) && !vk_has (VK_EXT_FRAGMENT_DENSITY_MAP_EXTENSION_NAME))
 		Lacks (lacks, size, VK_EXT_FRAGMENT_DENSITY_MAP_EXTENSION_NAME);
+	// Low latency requires a timeline semaphore and present IDs. Optional on
+	// desktops and never requested on a headless, mobile or compute-only device.
+	if (!vk_has (VK_KHR_PRESENT_ID_EXTENSION_NAME))
+		for (uint32_t n=0; n<numask; ++n)
+			if (!strcmp (ask[n], VK_NV_LOW_LATENCY_2_EXTENSION_NAME))
+			{
+				ask[n]=ask[--numask];
+				break;
+			}
 	AddHooked (ask, &numask, countof (ask), true, &offered);
 	free (offered.list);
 

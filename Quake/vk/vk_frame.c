@@ -319,6 +319,7 @@ static void Submit (const VkCommandBuffer *cbs, int count, const char *what)
 		{.sType = VK_STRUCTURE_TYPE_SEMAPHORE_SUBMIT_INFO, .semaphore = timeline, .value = submitted + 1, .stageMask = VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT},
 		{.sType = VK_STRUCTURE_TYPE_SEMAPHORE_SUBMIT_INFO, .semaphore = shownsignal, .stageMask = VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT}};
 	const VkSubmitInfo2 info = {.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO_2,
+ .pNext=vk_reflex_submission (),
 								.waitSemaphoreInfoCount = shownwait ? 1 : 0,
 								.pWaitSemaphoreInfos = &wait,
 								.commandBufferInfoCount = (uint32_t) count,
