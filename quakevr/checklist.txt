@@ -171,6 +171,9 @@ Flat-screen or VR: Shove the ogres over, from the front and from behind, and wai
 [10. Things in your hand, sounds and liquids]
 Flat-screen or VR: Look at the blood trails behind the brain chunk, the small gib and the big gib that slide away from you: each trail is about as wide as its piece. {tags:vr,flatscreen,graphics} {test:smear_widths}
 Flat-screen or VR: Look at the ammo screens on the burst rifle and the flare gun: blocky digits that read easily, in a dull, dirty, scratched frame. {tags:vr,flatscreen,weapons,graphics} {test:oneuse_screens}
+Flat-screen: Look down at the rock or the brick and press H: the hand on its side reaches out, closes on it and brings it up, with no beam, glow or force sound, and the hands do not cross. {tags:flatscreen,physics} {test:flat_grab_hand}
+Flat-screen: Press H at the grunt's chest or arm: the hand takes hold there; turn or walk and he is pulled along, and H again lets him go. {tags:flatscreen,enemies,physics} {test:flat_grab_live}
+Flat-screen: Look at the launcher in the grunt's hands, press H and step back: the hand holds on to it and tears it loose, and you have it. {tags:flatscreen,weapons,enemies} {test:flat_grab_live}
 
 [11. Hub, menus, arena and recording]
 

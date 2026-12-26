@@ -1458,7 +1458,7 @@ za::Vector<Item> pageDebugProfiling()
                   "tug-of-war, the drawn hand and the controller to its grab on the weapon as drawn, the palm off the "
                   "weapon's surface, the index finger's curl."),
         command("Flat Grab Hands: Re-pose Probe", "vr_flat_grab_repose_probe")
-            .help("vr_flat_grab_repose_probe: each hand laid on what it holds with Grab / Pull, since this last ran: the "
+            .help("vr_flat_grab_repose_probe: each hand laid on what it holds with Grab, since this last ran: the "
                   "frames, the better places it moved to (vr_flat_grab_repose), its wrist's bend at most, its palm's facing "
                   "away from you, its palm off the surface, a frame's move and turn on the thing at most. Then cleared."),
         command("Flat Grab Hands: Re-pose Now", "vr_flat_grab_repose_probe move")
@@ -1698,7 +1698,7 @@ za::Vector<Item> pageDebugReports()
             .help("-flatscreenmode: the VR gameplay on the desktop screen. Whether the mode is on, its keys, and what it "
                   "stands in for (R reloading at the hips, the flashlight worn, 1 and 2 cycling the weapons collected)."),
         command("Held Hands on Arms: Start", "vr_hold_arm_probe 1")
-            .help("vr_hold_arm_probe 1: from now, every frame a hand is drawn on a held limb or a prop dragged with Grab / Pull, "
+            .help("vr_hold_arm_probe 1: from now, every frame a hand is drawn on a held limb or a prop dragged with Grab, "
                   "how far its wrist is past its arm's reach (it should stay 0: the hand stays on the arm at full stretch until "
                   "the hold lets go), and how smoothly the hand is drawn. Hold something, walk away from it, then Held Hands on "
                   "Arms: Report."),

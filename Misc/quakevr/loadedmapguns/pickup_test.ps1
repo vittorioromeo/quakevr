@@ -42,10 +42,10 @@ if ($OnlyExisting) { $cases = @($cases | Where-Object { $_.Count -gt 6 }) }
 $ents = "{`n`"classname`" `"worldspawn`"`n`"message`" `"Synthetic mapper pickup test`"`n}`n{`n`"classname`" `"info_player_start`"`n`"origin`" `"-712 -1350 56`"`n`"angle`" `"0`"`n}`n"
 foreach ($k in $spots.Keys) { $ents += "{`n`"classname`" `"$k`"`n`"origin`" `"$($spots[$k])`"`n}`n" }
 # A floating weapon is taken by a hand or a force grab, and by walking into it only with Weapons and Keys on "Touch takes
-# them" (vr_item_objects 0; his words 2026-12-20): there the flat Grab / Pull cases and the headset's first 8 stand in it and
+# them" (vr_item_objects 0; his words 2026-12-20): there the flat Grab cases and the headset's first 8 stand in it and
 # have it, into the hand a grab would give it (walkover_test.sh: full hands, co-op, a dropped one). In the others the headset game
 # stands 32 units from it and closes a hand on it, the flat-screen game looks at it from 72 units and presses Force Grab
-# (mouse 4, impulse 46), or down at it from 12 units and presses Grab / Pull (H, impulse 96). The flat games play each of the 8 weapons
+# (mouse 4, impulse 46), or down at it from 12 units and presses Grab (H, impulse 96). The flat games play each of the 8 weapons
 # under both values of Weapons and Keys (vr_item_objects 1 Objects, 0 "Touch takes them"); so does the headset's game.
 $flatCases = @(foreach ($far in $true, $false) { foreach ($c in $cases[0..7]) { ,@($c, $far) } })
 $passed = 0

@@ -14,7 +14,7 @@ Torn (the limb in the hand, the enemy dead, one kill, a zombie for good):
   always   a grunt's arm at Tear Limbs Off: Always.
   slow     the zombie's arm at a 0.3 time scale: the hand's own speed counts, the same yank (slowed once it is held).
   seat2    flat, by the second seat of a splitscreen coop game.
-  flat     flat-screen play: a zombie knocked down, held with Grab / Pull, the punch key.
+  flat     flat-screen play: a zombie knocked down, held with Grab, the punch key.
 Not torn:
   none     a grunt's arm, the hard yank, no powerup: "it holds".     off   a zombie's, at Off.
   pull     a zombie's arm pulled 0.7 m in 0.4 s (1.75 m/s), and arm2's motion with one hand only.
@@ -372,7 +372,7 @@ def case_corpsethrow():
 
 
 def flatscreen(name, mon, seat=0):
-    """Flat-screen play: `mon` knocked down and held with Grab / Pull (both hands), then the punch key; `seat` 2: by the
+    """Flat-screen play: `mon` knocked down and held with Grab (both hands), then the punch key; `seat` 2: by the
     second splitscreen seat of a local coop game (the first stands by)."""
     by = f"seat {seat} " if seat else ""
     begin = f"coop 1;maxplayers 4;map vrtesthall;wait60;setpos -360 0 24 35 0 0;seat_fill {seat};wait150;god;notarget;" if seat else "map vrtesthall;wait60;"

@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "35c3b9d33539aa5d")
+#pragma detect_mismatch("qvr_tunables_table", "d2a5090f4037ca9d")
 #endif
 
 namespace qvr
@@ -44,7 +44,7 @@ inline constexpr Tunable vr_stealth_noise_rooms{"vr_stealth_noise_rooms", "0.3",
 inline constexpr Tunable vr_stealth_share_hops{"vr_stealth_share_hops", "1", tunableValue("1")};
 inline constexpr Tunable vr_stealth_share_fight{"vr_stealth_share_fight", "1", tunableValue("1")};
 #else
-extern Tunable tunables[4035]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[4036]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_stealth_meter_time = tunables[1631];
 inline constexpr Tunable& vr_stealth_meter_decay = tunables[1632];
 inline constexpr Tunable& vr_stealth_glimpse = tunables[1633];
@@ -67,13 +67,13 @@ inline constexpr Tunable& vr_stealth_sensitive_time = tunables[1649];
 inline constexpr Tunable& vr_stealth_graze = tunables[1650];
 inline constexpr Tunable& vr_stealth_torch = tunables[1651];
 inline constexpr Tunable& vr_stealth_corpses = tunables[1652];
-inline constexpr Tunable& vr_stealth_scout_time = tunables[3220];
-inline constexpr Tunable& vr_stealth_hunt_clue = tunables[3221];
-inline constexpr Tunable& vr_stealth_ambush_hear = tunables[3452];
-inline constexpr Tunable& vr_stealth_noise_corners = tunables[3453];
-inline constexpr Tunable& vr_stealth_noise_rooms = tunables[3454];
-inline constexpr Tunable& vr_stealth_share_hops = tunables[3455];
-inline constexpr Tunable& vr_stealth_share_fight = tunables[3456];
+inline constexpr Tunable& vr_stealth_scout_time = tunables[3221];
+inline constexpr Tunable& vr_stealth_hunt_clue = tunables[3222];
+inline constexpr Tunable& vr_stealth_ambush_hear = tunables[3453];
+inline constexpr Tunable& vr_stealth_noise_corners = tunables[3454];
+inline constexpr Tunable& vr_stealth_noise_rooms = tunables[3455];
+inline constexpr Tunable& vr_stealth_share_hops = tunables[3456];
+inline constexpr Tunable& vr_stealth_share_fight = tunables[3457];
 #endif
 
 } // namespace qvr

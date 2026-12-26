@@ -28,7 +28,9 @@ struct qgv_vr_flatgrab
 	float TRUE_; // 617
 	int _618[2];
 	float FL_CLIENT_; // 620
-	int _621[55];
+	int _621[1];
+	float FL_MONSTER_; // 622
+	int _623[53];
 	float IID_EMPATHY_SHIELDS_; // 676
 	int _677[3];
 	game::Str string_null; // 680

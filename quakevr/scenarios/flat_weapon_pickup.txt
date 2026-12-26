@@ -7,4 +7,4 @@ cvar vr_item_objects 0
 cmd vr_physics_spawn weapon_supershotgun 110
 cmd vr_physics_spawn weapon_nailgun 170
 cmd vr_physics_spawn weapon_rocketlauncher 230
-hint Walk over a weapon: it goes into a free hand. With both hands full it stays. Force Grab (mouse 4) and Grab / Pull (H) take one too.
+hint Walk over a weapon: it goes into a free hand. With both hands full it stays. Force Grab (mouse 4) and Grab (H) take one too.

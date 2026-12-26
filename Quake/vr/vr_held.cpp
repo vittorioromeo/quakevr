@@ -38,6 +38,7 @@
 #include "vr_disarmhull.hpp"
 #include "vr_box3d.hpp"
 #include "vr_climb.hpp"
+#include "vr_flatfgrab.hpp"
 #include "vr_carry2h.hpp"
 #include "vr_clientprefs.hpp"
 #include "vr_client.hpp"
@@ -143,7 +144,7 @@ bool drawnAs(int num, DrawnAs& out)
         out.scaleOrigin = net->scaleOrigin;
         out.offset      = net->offset;
     }
-    out.size  = ENTSCALE_DECODE(e.scale);
+    out.size = ENTSCALE_DECODE(e.scale);
     // Only a limb uses frame as its root. Other outlines always use pose zero.
     out.frame = e.frame && ZA_STRSTR(out.model->name, limbmodel::suffix) ? e.frame : 0;
     return true;
@@ -741,8 +742,10 @@ void holdFrame(int h, const hands::State& s, int bothEnt)
             hd.fromTime    = vr_carry_grab_ease.value;
             hd.fromStarted = false;
             // (the server put it in the hand at once: its last message before that has where it was)
-            hd.fromPos                    = glm::vec3{e.msg_origins[1][0], e.msg_origins[1][1], e.msg_origins[1][2]};
-            hd.fromRot                    = glm::quat_cast(held::axesFromAngles(e.msg_angles[1], brush));
+            hd.fromPos = glm::vec3{e.msg_origins[1][0], e.msg_origins[1][1], e.msg_origins[1][2]};
+            hd.fromRot = glm::quat_cast(held::axesFromAngles(e.msg_angles[1], brush));
+            // (H's hand took it where it lay: from there; the message before may have it on its way to the hand already)
+            (void)flatfgrab::lay(h, hd.ent, hd.fromPos, hd.fromRot);
             float               partScale = 1.f;
             const ragdoll::Rig* partRig   = nullptr;
             glm::quat           partRot;
