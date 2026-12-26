@@ -61,7 +61,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "cvar_type.h"
 #include "vr/vr_api_render.h"
 #include "vr/vr_api_client.h"
-#include "r_passes.h"
+#include "r_passes_local.h"
 #include "qvk_programs.h"
 // QVR END
 
@@ -1687,6 +1687,7 @@ void R_RenderView (void)
 		rs_dynamiclightmaps = rs_aliaspasses = rs_skypasses = rs_brushpasses = 0;
 	}
 
+	R_PassesTestFrame (); // QVR: vr_allpasses (r_passes_test.c)
 	view_numvisedicts = cl_numvisedicts;
 	memcpy (r_view_visedicts, cl_visedicts, view_numvisedicts * sizeof(cl_visedicts[0]));
 

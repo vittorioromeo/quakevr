@@ -322,7 +322,12 @@ uint32_t vk_shape_find (const vk_shape *want)
 						continue;
 					f->input[k == COLORS] = from;
 					f->inputlayout[k == COLORS] = VK_IMAGE_LAYOUT_READ_ONLY_OPTIMAL;
-					r.att[from].last = VK_IMAGE_LAYOUT_READ_ONLY_OPTIMAL;
+					if (k < COLORS && w->reads & VK_READS_OWN)
+					{
+						f->color[k] = from;
+						f->colorlayout[k] = f->inputlayout[0] = VK_IMAGE_LAYOUT_GENERAL;
+					}
+					r.att[from].last = f->inputlayout[k == COLORS];
 					break;
 				}
 	}
@@ -632,7 +637,10 @@ static bool Describe (open_t *o, vk_shape *shape)
 				f->inputlayout[k] = VK_IMAGE_LAYOUT_READ_ONLY_OPTIMAL;
 				for (i = 0; i < COLORS; i++)
 					if (f->color[i] == f->input[k])
+					{
 						f->inputlayout[k] = VK_IMAGE_LAYOUT_GENERAL;
+						w->reads |= VK_READS_OWN; // (another render pass to a pipeline than one that reads an image that it doesn't draw into)
+					}
 				if (f->depth == f->input[k])
 					f->inputlayout[k] = f->depthlayout;
 				Note (r, f->input[k], (VkImageLayout) f->inputlayout[k], &used[s]);
