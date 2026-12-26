@@ -105,11 +105,20 @@ static void RunDeferred (void)
 	{
 		const deferred_t d = deferred[i];
 		if (d.value <= reached)
-			d.fn (d.a, d.b); // (it defers nothing itself)
+			d.fn (d.a, d.b); // (what it defers itself goes to the list's end: this loop still gets there, and keeps it)
 		else
 			deferred[kept++] = d;
 	}
 	numdeferred = kept;
+}
+
+// Everything recorded so far is submitted: what was destroyed before goes when that is done.
+static void DeferredSubmitted (void)
+{
+	int i;
+	for (i = 0; i < numdeferred; i++)
+		if (deferred[i].value == PENDING)
+			deferred[i].value = submitted;
 }
 
 void vk_wait_for (uint64_t value)
@@ -215,10 +224,18 @@ static void StagingSubmitted (void)
 static void FlushUploads (void)
 {
 	const VkCommandBuffer cb = EndUploads ();
+	int					  s;
 	if (!cb)
 		return;
 	Submit (&cb, 1, "uploads");
 	StagingSubmitted ();
+	for (s = 0; s < QVK_STREAMS; s++)
+		if (streams[s].cb) // it may use what was destroyed since
+			return;
+	// A load, with no frame ending: the old map's memory goes while the new one's textures come.
+	DeferredSubmitted ();
+	vk_done ();
+	RunDeferred ();
 }
 
 qvk_range vk_staging (uint32_t size)
@@ -244,6 +261,7 @@ qvk_range vk_staging (uint32_t size)
 		if (i == numstaging && bytes >= STAGING_MOST)
 		{ // a load that is faster than the GPU
 			vk_wait_for (oldest);
+			RunDeferred ();
 			continue;
 		}
 		if (i == numstaging)
@@ -316,7 +334,7 @@ void vk_settle (qvk_cmd *c)
 static void SubmitAll (const char *what)
 {
 	VkCommandBuffer cbs[QVK_STREAMS + 1];
-	int				count = 0, s, i;
+	int				count = 0, s;
 	if ((cbs[count] = EndUploads ()) != VK_NULL_HANDLE)
 		count++;
 	for (s = 0; s < QVK_STREAMS; s++)
@@ -333,9 +351,7 @@ static void SubmitAll (const char *what)
 	if (count)
 		Submit (cbs, count, what);
 	StagingSubmitted ();
-	for (i = 0; i < numdeferred; i++)
-		if (deferred[i].value == PENDING)
-			deferred[i].value = submitted;
+	DeferredSubmitted ();
 }
 
 static void ExpectClosed (const char *what)
@@ -429,6 +445,8 @@ static bool ReadBack (void (*copy) (VkCommandBuffer cb, VkBuffer to, void *ctx),
 	slot = vk_buffer_slot_of (to, "read back");
 	take (slot->mem.mapped, ctx);
 	qvk_buffer_destroy (&to);
+	DeferredSubmitted (); // nothing is recorded and the GPU is idle: at once, or a dump of all textures holds a copy of each till the frame's end
+	RunDeferred ();
 	return true;
 }
 

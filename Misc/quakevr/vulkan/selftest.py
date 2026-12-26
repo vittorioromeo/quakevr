@@ -144,6 +144,7 @@ def main():
                  *(["-vkseed", str(a.seed)] if a.seed is not None else [])]
         start = time.time()
         if place == "quest":
+            os.environ["ANDROID_SERIAL"] = run_probe.QUEST  # the lock's script asks adb without a name: another headset may be there too
             try:
                 with run_probe.Quest(argparse.Namespace(holder=a.holder, wait=a.wait)):
                     code, text = run(place, program, words, a)

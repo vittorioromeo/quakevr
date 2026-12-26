@@ -96,8 +96,8 @@ void	 vk_frame_open (void); // the first one, by qvk_init
 void	 vk_frame_close (void);
 uint64_t vk_submitted (void); // the last value that a submit signals
 void	 vk_wait_for (uint64_t value);
-void	 vk_stream_begin (qvk_cmd *c); // its command buffer, if it has none: a pass that goes on after a read
-void	 vk_trim (void);			  // tests, a map's end: waits, and gives back every chunk and block that nobody uses
+void	 vk_stream_begin (qvk_cmd *c); // its command buffer, if it has none. First in whatever records into a qvk_cmd: a qvk_read or qvk_submit since the caller got it has taken c->cb
+void	 vk_trim (void);			  // tests, a map's end (outside passes): waits, frees all that was destroyed, and gives back every chunk and block that nobody uses
 uint64_t vk_uploads_epoch (void);	  // copies of one epoch have no barrier between them
 void	 vk_uploads_again (void);	  // a barrier between the copies before and those after: a new epoch
 void	 vk_uploads_older (void);	  // once a round: what is written next may still be read by frames that run

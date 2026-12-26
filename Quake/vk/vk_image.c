@@ -562,7 +562,8 @@ static part_t *Part (image_t *img, const qvk_view_of *of, bool attachment)
 		info.viewType = viewtypes[d->kind];
 	if (info.format != img->s.format && img->s.ours)
 	{ // (sRGB can't be stored to, so the plain view of such an image isn't either)
-		usage.usage = VK_IMAGE_USAGE_SAMPLED_BIT | (d->use & QVK_DRAWN ? VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT : 0);
+		usage.usage = (d->use & QVK_TILE ? 0 : VK_IMAGE_USAGE_SAMPLED_BIT) | (d->use & QVK_DRAWN ? VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT : 0) |
+					  (d->use & QVK_TILE_READ ? VK_IMAGE_USAGE_INPUT_ATTACHMENT_BIT : 0);
 		info.pNext = &usage;
 	}
 	img->parts = (part_t *) realloc (img->parts, (img->numparts + 1) * sizeof (*img->parts));
@@ -984,7 +985,8 @@ void vk_image_to (qvk_cmd *c, qvk_image i, VkImageLayout layout, VkPipelineStage
 	VkImageMemoryBarrier2 b;
 	if (!img)
 		return;
-	vk_settle (c); // what was stored there before
+	vk_stream_begin (c); // (a read or a submit since the caller got it took its command buffer)
+	vk_settle (c);		 // what was stored there before
 	b = Move (img, img->now, img->nowstages ? img->nowstages : img->s.readers, img->nowwrote, layout, stage, access);
 	Barriers (c->cb, &b, 1);
 	img->now = layout;

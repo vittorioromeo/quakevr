@@ -161,6 +161,7 @@ static const feature_t features[] = {
 	OWN (VK_KHR_SYNCHRONIZATION_2_EXTENSION_NAME, sync2, synchronization2, NEED),
 	OWN (VK_KHR_TIMELINE_SEMAPHORE_EXTENSION_NAME, timeline, timelineSemaphore, NEED),
 	OWN (VK_KHR_UNIFORM_BUFFER_STANDARD_LAYOUT_EXTENSION_NAME, standardlayout, uniformBufferStandardLayout, NEED),
+	CORE (shaderSampledImageArrayDynamicIndexing, NEED, ON_ALL), // (the texture table's index is never a constant)
 	OWN (VK_EXT_DESCRIPTOR_INDEXING_EXTENSION_NAME, indexing, shaderSampledImageArrayNonUniformIndexing, NEED),
 	OWN (VK_EXT_DESCRIPTOR_INDEXING_EXTENSION_NAME, indexing, descriptorBindingSampledImageUpdateAfterBind, NEED),
 	OWN (VK_EXT_DESCRIPTOR_INDEXING_EXTENSION_NAME, indexing, descriptorBindingUpdateUnusedWhilePending, NEED), // (the table gets places while frames that don't use them run)
@@ -193,7 +194,7 @@ static const feature_t features[] = {
 #define NEED_PUSHED			 27
 #define NEED_DYNAMIC_UNIFORM 8
 #define NEED_PUSH_BYTES		 128
-#define NEED_FS_COMPONENTS	 64 // (locations 0 to 14 of a fragment shader's inputs: pack.py lists what goes above)
+#define NEED_FS_COMPONENTS	 108 // (a fragment shader's inputs up to location 26, the last that a pack for the Quest may use)
 
 static features_t have, want; // of the device: what it has of the table, what it was asked for
 static const char *ask[64];	  // extensions it was asked for

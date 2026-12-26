@@ -1,6 +1,6 @@
 // Quake/vk/vk_selftest_objects.c -- `-vkselftest objects`: 100,000 creates, writes, grows and destroys over 500 frames with a copy of
 // every content on the CPU, reads back compared with it, memory back to its start; a runtime's image read with GL's rows; a load
-// between two frames; faults on purpose, which must be reported.
+// between two frames; what frames in flight still use, and memory with no frame ending; faults on purpose, which must be reported.
 #include "../q_stdinc.h"
 #include "../sys.h"
 #include "../common.h"
@@ -703,6 +703,235 @@ static void Small (void)
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// What frames in flight, and memory with no frame ending, must keep to.
+
+static void CopyInViews (qvk_range from, qvk_range to, bool noted)
+{
+	VkBufferCopy2	  part = {.sType = VK_STRUCTURE_TYPE_BUFFER_COPY_2, .size = from.size};
+	VkCopyBufferInfo2 info = {.sType = VK_STRUCTURE_TYPE_COPY_BUFFER_INFO_2, .regionCount = 1, .pRegions = &part};
+	qvk_cmd			 *c = qvk_stream_cmd (QVK_VIEWS);
+	info.srcBuffer = vk_buffer (from, &part.srcOffset);
+	info.dstBuffer = vk_buffer (to, &part.dstOffset);
+	vkCmdCopyBuffer2 (c->cb, &info);
+	if (!noted)
+		return;
+	c->wrotestages |= VK_PIPELINE_STAGE_2_COPY_BIT;
+	c->wrote |= VK_ACCESS_2_TRANSFER_WRITE_BIT;
+	vk_settle (c);
+}
+
+// Each frame's upload still holds its own words when the GPU gets to them: long work goes first.
+#define RING_FRAMES 12
+#define RING_WORDS	(1 << 18)
+#define RING_HEAVY	(128u << 20)
+static uint32_t ringwords[RING_WORDS];
+
+static void RingAlive (void)
+{
+	qvk_buffer to[RING_FRAMES], heavy = qvk_buffer_create ("long work", 2 * RING_HEAVY, NULL);
+	int		   n, k, bad = 0;
+	for (n = 0; n < RING_FRAMES; n++)
+	{
+		to[n] = qvk_buffer_create ("an upload's copy", sizeof (ringwords), NULL);
+		for (k = 0; k < 40; k++)
+			CopyInViews ((qvk_range) {heavy, 0, RING_HEAVY}, (qvk_range) {heavy, RING_HEAVY, RING_HEAVY}, true);
+		for (k = 0; k < RING_WORDS; k++)
+			ringwords[k] = (uint32_t) n * 1000003u + (uint32_t) k;
+		CopyInViews (qvk_upload (ringwords, sizeof (ringwords)), qvk_all (to[n]), true);
+		qvk_frame_end ();
+	}
+	for (n = 0; n < RING_FRAMES; n++)
+	{
+		vk_check (qvk_read_buffer (qvk_all (to[n]), ringwords), "an upload's copy read");
+		for (k = 0; k < RING_WORDS; k++)
+			bad += ringwords[k] != (uint32_t) n * 1000003u + (uint32_t) k;
+		qvk_buffer_destroy (&to[n]);
+	}
+	vk_check (!bad, "%d words of an upload were another frame's", bad);
+	qvk_buffer_destroy (&heavy);
+	Settle ();
+}
+
+// A buffer that a stream reads, written again while that frame may still run: the layer watches.
+static void Older (void)
+{
+	qvk_buffer b = qvk_buffer_create ("read by older frames", sizeof (ringwords), ringwords), to[6];
+	int		   n;
+	for (n = 0; n < 6; n++)
+		to[n] = qvk_buffer_create ("an older frame's own", sizeof (ringwords), NULL);
+	qvk_frame_end ();
+	for (n = 0; n < 6; n++)
+	{
+		CopyInViews (qvk_all (b), qvk_all (to[n]), false); // (a draw's reading isn't noted either)
+		if (n & 1)
+			qvk_submit (QVK_WINDOW);
+		else
+			qvk_frame_end ();
+		qvk_buffer_write (b, 0, ringwords, sizeof (ringwords));
+	}
+	qvk_frame_end ();
+	qvk_buffer_destroy (&b);
+	for (n = 0; n < 6; n++)
+		qvk_buffer_destroy (&to[n]);
+	Settle ();
+}
+
+// More places than the texture table has, taken and given back: one that isn't ends the game.
+static void Places (void)
+{
+	const qvk_image_desc d = {.name = "many places", .format = QVK_R8, .kind = QVK_2D_ARRAY, .width = 32, .height = 32, .layers = 128, .levels = 6};
+	const int			 rounds = (int) vk_tablemax / (128 * 6) + 2;
+	int					 n, layer, level, zero = 0;
+	for (n = 0; n < rounds; n++)
+	{
+		qvk_image i = qvk_image_create (&d);
+		for (level = 0; level < 6; level++)
+			for (layer = 0; layer < 128; layer++)
+				zero += !(qvk_sample_part (i, QVK_NEAREST, &(qvk_view_of) {.level = level, .levels = 1, .layer = layer, .layers = 1}) & 0xFFFFF);
+		qvk_image_destroy (&i);
+		qvk_frame_end ();
+	}
+	vk_check (!zero, "%d parts of an image have the dummy's place", zero);
+	Settle ();
+}
+
+// Rows with a gap in a write that is staged in several pieces.
+static void PaddedRows (void)
+{
+	enum { SIDE = 2100, ROW = SIDE + 13 };
+	const qvk_image_desc d = {.name = "padded rows", .format = QVK_RGBA8, .width = SIDE, .height = SIDE};
+	const qvk_rect		 all = {0, 0, SIDE, SIDE};
+	uint32_t			*rows = (uint32_t *) Need (ROW * SIDE * 4), *got = (uint32_t *) Need (SIDE * SIDE * 4);
+	qvk_image			 i = qvk_image_create (&d);
+	int					 k, y;
+	for (k = 0; k < ROW * SIDE; k++)
+		rows[k] = (uint32_t) k * 2654435761u;
+	qvk_image_write (i, 0, 0, all, rows, ROW * 4);
+	vk_check (qvk_read (i, 0, 0, all, QVK_FMT_NONE, got), "padded rows read");
+	for (y = 0; y < SIDE && !memcmp (got + y * SIDE, rows + y * ROW, SIDE * 4); y++)
+		;
+	vk_check (y == SIDE, "padded rows: row %d is wrong", y);
+	qvk_image_destroy (&i);
+	free (rows);
+	free (got);
+	Settle ();
+}
+
+#define SWAP_COUNT 24
+#define SWAP_SIDE  2048
+#define SWAP_BYTES ((uint64_t) SWAP_SIDE * SWAP_SIDE * 4)
+static qvk_image swapped[SWAP_COUNT];
+
+// With no frame ending: a dump of all textures, and a map's textures going while the next one's come.
+static void NoFrame (void)
+{
+	const qvk_image_desc d = {.name = "a map's texture", .format = QVK_RGBA8, .width = SWAP_SIDE, .height = SWAP_SIDE};
+	const qvk_rect		 all = {0, 0, SWAP_SIDE, SWAP_SIDE};
+	uint32_t			*rows = (uint32_t *) Need (SWAP_BYTES);
+	uint64_t			 before, most = 0;
+	int					 k, round;
+	Settle ();
+	before = vk_memory_count ().usedbytes;
+	for (round = 0; round < 2; round++)
+	{
+		for (k = 0; k < SWAP_COUNT; k++)
+			qvk_image_destroy (&swapped[k]);
+		for (k = 0; k < SWAP_COUNT; k++)
+		{
+			swapped[k] = qvk_image_create (&d);
+			rows[0] = (uint32_t) (round * SWAP_COUNT + k);
+			qvk_image_write (swapped[k], 0, 0, all, rows, 0);
+		}
+		if (!round)
+			Settle ();
+	}
+	most = vk_memory_count ().usedbytes - before;
+	Con_SafePrintf ("objects: %u MB of textures replaced with no frame ending: %u MB used\n", (unsigned) (SWAP_COUNT * SWAP_BYTES >> 20), (unsigned) (most >> 20));
+	vk_check (most < 2 * SWAP_COUNT * SWAP_BYTES, "a load holds the old map's textures too: %u MB", (unsigned) (most >> 20));
+	Settle ();
+	before = vk_memory_count ().usedbytes;
+	for (k = 0; k < 2 * SWAP_COUNT; k++)
+	{
+		vk_check (qvk_read (swapped[k % SWAP_COUNT], 0, 0, all, QVK_FMT_NONE, rows) && rows[0] == (uint32_t) (SWAP_COUNT + k % SWAP_COUNT), "a replaced texture %d: %u", k, rows[0]);
+		most = q_max (k ? most : 0, vk_memory_count ().usedbytes - before);
+	}
+	vk_check (most < SWAP_BYTES, "%d reads in one frame hold %u MB", 2 * SWAP_COUNT, (unsigned) (most >> 20));
+	for (k = 0; k < SWAP_COUNT; k++)
+		qvk_image_destroy (&swapped[k]);
+	free (rows);
+	Settle ();
+}
+
+static int buried[2];
+
+static void BuryLast (uint64_t a, uint64_t b) { buried[1] += (int) (a + b); }
+
+static void BuryFirst (uint64_t a, uint64_t b)
+{
+	buried[0] += (int) (a + b);
+	vk_defer (BuryLast, a, b);
+}
+
+// A callback of vk_defer that defers something itself, among others that wait; a qvk_cmd kept over a read.
+static void Kept (void)
+{
+	const qvk_image_desc d = {.name = "a kept command", .format = QVK_RGBA8, .width = 8, .height = 8};
+	const qvk_rect		 one = {0, 0, 1, 1};
+	qvk_image			 i = qvk_image_create (&d);
+	qvk_cmd				*c = qvk_stream_cmd (QVK_VIEWS);
+	uint32_t			 word;
+	int					 k;
+	vk_check (qvk_read (i, 0, 0, one, QVK_FMT_NONE, &word), "a read while a stream records");
+	vk_image_to (c, i, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, VK_PIPELINE_STAGE_2_COPY_BIT, VK_ACCESS_2_TRANSFER_READ_BIT);
+	vk_check (c->cb != VK_NULL_HANDLE, "a qvk_cmd kept over a read has no command buffer");
+	vk_image_home (c, i, VK_PIPELINE_STAGE_2_COPY_BIT, 0);
+	qvk_image_destroy (&i);
+
+	buried[0] = buried[1] = 0;
+	for (k = 0; k < 300; k++) // (more than the list begins with)
+		vk_defer (BuryFirst, 1, 0);
+	qvk_frame_end ();
+	qvk_wait_idle ();
+	vk_check (buried[0] == 300 && buried[1] == 0, "deferred: %d of 300 ran, %d of theirs too early", buried[0], buried[1]);
+	qvk_frame_end ();
+	qvk_wait_idle ();
+	vk_check (buried[0] == 300 && buried[1] == 300, "deferred by a deferred one: %d of 300 ran", buried[1]);
+}
+
+// The views that the passes will ask for: the layer says which one is wrong.
+static void Views (void)
+{
+	static const struct {
+		qvk_image_desc d;
+		qvk_view_of	   v;
+		bool		   attachment;
+	} t[] = {
+		{{.name = "both eyes", .format = QVK_RGBA8, .kind = QVK_2D_ARRAY, .width = 64, .height = 64, .layers = 2, .use = QVK_DRAWN}, {0}, true},
+		{{.name = "one eye", .format = QVK_RGBA8, .kind = QVK_2D_ARRAY, .width = 64, .height = 64, .layers = 2, .use = QVK_DRAWN}, {.layer = 1, .layers = 1}, true},
+		{{.name = "colour read in the tile", .format = QVK_RGBA16F, .kind = QVK_2D_ARRAY, .width = 64, .height = 64, .layers = 2, .samples = 4, .use = QVK_DRAWN | QVK_TILE | QVK_TILE_READ}, {0}, true},
+		{{.name = "depth read in the tile", .format = QVK_D24_S8, .kind = QVK_2D_ARRAY, .width = 64, .height = 64, .layers = 2, .samples = 4, .use = QVK_DRAWN | QVK_TILE | QVK_TILE_READ}, {0}, true},
+		{{.name = "a cube's face", .format = QVK_RGBA16F, .kind = QVK_CUBE, .width = 64, .height = 64, .levels = -1, .use = QVK_DRAWN}, {.level = 2, .layer = 3, .layers = 1}, true},
+		{{.name = "a cube's level", .format = QVK_RGBA16F, .kind = QVK_CUBE, .width = 64, .height = 64, .levels = -1, .use = QVK_DRAWN}, {.level = 2, .levels = 1}, false},
+		{{.name = "a slice", .format = QVK_RGBA16F, .kind = QVK_3D, .width = 32, .height = 32, .depth = 8, .levels = -1, .use = QVK_DRAWN}, {.level = 1, .layer = 3, .layers = 1}, true},
+		{{.name = "sRGB as plain", .format = QVK_RGBA8_SRGB, .width = 64, .height = 64, .levels = -1, .use = QVK_DRAWN}, {.as = QVK_RGBA8}, false},
+		{{.name = "sRGB drawn as plain", .format = QVK_RGBA8_SRGB, .width = 64, .height = 64, .use = QVK_DRAWN}, {.as = QVK_RGBA8}, true},
+		{{.name = "sRGB in the tile as plain", .format = QVK_RGBA8_SRGB, .width = 64, .height = 64, .use = QVK_DRAWN | QVK_TILE}, {.as = QVK_RGBA8}, true},
+		{{.name = "sRGB read in the tile as plain", .format = QVK_RGBA8_SRGB, .width = 64, .height = 64, .use = QVK_DRAWN | QVK_TILE | QVK_TILE_READ}, {.as = QVK_RGBA8}, true},
+		{{.name = "a stencil", .format = QVK_D24_S8, .width = 64, .height = 64, .use = QVK_DRAWN}, {.aspect = QVK_ASPECT_STENCIL}, false},
+	};
+	size_t k;
+	for (k = 0; k < countof (t); k++)
+	{
+		const uint32_t errors = vk_validation_errors ();
+		qvk_image	   i = qvk_image_create (&t[k].d);
+		vk_check (vk_image_view (i, &t[k].v, t[k].attachment) != VK_NULL_HANDLE, "no view: %s", t[k].d.name);
+		vk_check (vk_validation_errors () == errors, "a view that the layer refuses: %s", t[k].d.name);
+		qvk_image_destroy (&i);
+	}
+	Settle ();
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // Faults on purpose: the core's own, then the layer's, which also shows that the layer is awake.
 
 static void Faults (void)
@@ -763,6 +992,13 @@ void vk_selftest_objects (void)
 	Small ();
 	Runtime ();
 	Load ();
+	Kept ();
+	Views ();
+	PaddedRows ();
+	RingAlive ();
+	Older ();
+	Places ();
+	NoFrame ();
 	Churn ();
 	Faults ();
 }
