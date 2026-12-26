@@ -93,7 +93,7 @@ extern "C"
     void VR_LrzProbe(int point); // R_RenderScene: vr_debug_lrz_probe's quads at this point of an eye's scene (Debug > Profiling)
     struct r_view_s;
     void VR_ViewSetup(const struct r_view_s* v); // R_SetupView: `v` is drawn next: an eye's own r_refdef again (vr_stereo.cpp)
-    void VR_DebugViewTrace(int multiview); // R_RenderRound: vr_debug_views (vr_viewtrace.cpp)
+    void VR_DebugViewTrace(int multiview); // R_SetupView: vr_debug_views (vr_viewtrace.cpp)
     // Both eyes in one view (vr_stereo_single.cpp, docs/vr-port/STEREO.md).
     int     VR_StereoSinglePhase(void);                      // 1 while a view of both eyes is set up and drawn, else 0
     void    VR_StereoSingleEyeOrigin(int eye, float out[3]); // of such a view: an eye's position
@@ -1071,6 +1071,9 @@ extern "C"
     int R_WorldSurfaceLightmap(void* surf, unsigned* from, unsigned* to, int cap, int rect[4]);
     // `texels` (rect's w x h) written into the lightmap texture and its copy (lightmap_data) at rect.
     void R_WorldLightmapWrite(const int rect[4], const unsigned* texels);
+    // Parts written between the two are gathered, joined and written at the last release: round whatever writes many.
+    void R_LightPagesHold(void);
+    void R_LightPagesRelease(void);
     // The copy's texels at rect (what the texture shows there); 0: none.
     int R_WorldLightmapRead(const int rect[4], unsigned* texels);
     // perfnight_pc2: the surfaces whose relight is fading in (their rects as above, up to `cap`): their count.

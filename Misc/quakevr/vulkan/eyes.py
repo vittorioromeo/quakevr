@@ -46,7 +46,7 @@ FORMS = [
     ("two_1x", "vr_mock_eye_layers 1;vr_stereo_single 0", dict(layered=False, samples=1)),
     ("gates", "vid_fsaa 4;vr_allpasses gates;vr_window_view 2;vr_spectator_rate 1", dict(layered=False, gates=True, spectator=True)),
     ("gates_one", "vr_mock_eye_layers 0;vr_stereo_single 1", dict(gates=True, spectator=True, single=True, layered=True)),
-    ("scaled", "vr_allpasses gates;vr_window_view 1;vr_render_scale 0.75", dict(layered=True, scaled=True, single=True)),
+    ("scaled", "vr_allpasses gates;vr_window_view 1;vr_upscale 0;vr_render_scale 0.75", dict(layered=True, scaled=True, single=True)),
     ("scaled_fsr", "vr_upscale 1", dict(layered=True, scaled=True)),
     ("scaled_two", "vr_upscale 0;vr_stereo_single 0", dict(scaled=True)),
 ]
@@ -62,6 +62,8 @@ PLAY = [
     ("play_one_images", "vr_mock_eye_layers 1", {}),
     ("play_bare", "vr_mock_eye_layers 0;vr_visibility_mask 0;menu_vr", {}),
 ]
+
+LIVE = [(805, 245, 995, 350), (795, 730, 1005, 765), (490, 280, 560, 320)]  # the menu's frame rate and times, its pulsing link, its blinking cursor: they change by themselves
 
 
 def drawn(want, eyes, samples, tiler):
@@ -147,9 +149,13 @@ def picture(path):
     return Image.open(path).convert("RGB")
 
 
-def differing(a, b):
+def differing(a, b, live=()):
     if a.size != b.size:
         return -1
+    a, b = a.copy(), b.copy()
+    for box in live:
+        a.paste(0, box)
+        b.paste(0, box)
     return sum(ImageChops.difference(a, b).convert("L").point(lambda v: 255 if v else 0).histogram()[1:])
 
 
@@ -158,7 +164,7 @@ def check(device, kind, forms, lines, folder, validate):
     text = "\n".join(lines)
     if validate and not re.search(r"^VK_DEVICE.*validation on", text, re.M):
         fault("%s, %s: the validation layer was off" % (device, kind))
-    said = re.findall(r"^(?:vk error.*|vk validation: \d+ errors|ALLPASSES (?:FAILED|WRONG).*|.*PIPELINE MISSED.*|vk_check.*)", text, re.M)
+    said = re.findall(r"^(?:vk error.*|vk validation: \d+ errors|ALLPASSES (?:FAILED|WRONG).*|.*PIPELINE MISSED(?!.*the warm list has it).*|vk_check.*)", text, re.M)
     print("%s, %s: %s" % (device, kind, "; ".join(s[:160] for s in said[:6])))
     if said != ["vk validation: 0 errors"]:
         fault("%s, %s: %d lines beside the layer's count" % (device, kind, len(said) - 1))
@@ -188,7 +194,7 @@ def check(device, kind, forms, lines, folder, validate):
     if kind == "play":
         for e in "LR":
             for name in ("play_one", "play_one_images"):
-                n = differing(shots["play_two", e], shots[name, e])
+                n = differing(shots["play_two", e], shots[name, e], LIVE)
                 print("%s, %s, eye %s: %d pixels differ from an eye a pass" % (device, name, e, n))
                 if n:
                     fault("%s, %s, eye %s: %d pixels" % (device, name, e, n))

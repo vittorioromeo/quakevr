@@ -110,6 +110,40 @@ static void InARuntimesImage (qvk_image from, const byte *corners)
 	qvk_frame_end ();
 }
 
+// `draw` puts a whole picture into what it is given: a runtime's image of its size. How many pixels are wrong when the image is read as
+// GL's rows, and when what lies there is read from its first row, the top; and how many are if it stood on its head (else the picture
+// proves nothing). rows: the picture, RGBA, the bottom first.
+static int Differ (const byte *a, const byte *b, int w, int h, bool turned)
+{
+	int x, y, wrong = 0;
+	for (y = 0; y < h; y++)
+		for (x = 0; x < w; x++)
+			wrong += memcmp (a + ((size_t) y * w + x) * 4, b + ((size_t) (turned ? h - 1 - y : y) * w + x) * 4, 3) != 0;
+	return wrong;
+}
+
+void vk_window_runtimes (void (*draw) (qvk_image to), const byte *rows, int w, int h, int wrong[3])
+{
+	const qvk_image_desc d = {.name = "the runtime's", .format = QVK_RGBA8, .width = w, .height = h, .use = QVK_DRAWN | QVK_COPIED};
+	const float			 grey[4] = {0.2f, 0.2f, 0.2f, 1.f};
+	const qvk_rect		 all = {0, 0, w, h};
+	qvk_image			 behind = qvk_image_create (&d), wrapped;
+	byte				*got = (byte *) malloc ((size_t) w * h * 4);
+	if (!got)
+		Sys_Error ("vk: out of memory");
+	qvk_image_clear (behind, grey);
+	qvk_frame_end ();
+	wrapped = qvk_image_wrap (vk_image (behind)->image, &d, vk_image (behind)->format, vk_image (behind)->home);
+	draw (wrapped);
+	wrong[0] = qvk_read (wrapped, 0, 0, all, QVK_RGBA8, got) ? Differ (got, rows, w, h, false) : w * h;
+	wrong[1] = qvk_read (behind, 0, 0, all, QVK_RGBA8, got) ? Differ (got, rows, w, h, true) : w * h;
+	wrong[2] = Differ (rows, rows, w, h, true);
+	qvk_image_unwrap (&wrapped);
+	qvk_image_destroy (&behind);
+	free (got);
+	qvk_frame_end ();
+}
+
 typedef struct {
 	int	 width, height;			// the window's
 	int	 imagewidth, imageheight; // what the core was told of
@@ -256,5 +290,12 @@ void vk_selftest_window (void)
 		Con_SafePrintf ("window: there is none here (%s): the runtime's image alone\n", SDL_GetError ());
 	qvk_image_destroy (&from);
 	vk_pipelines_patient (was);
+}
+#else
+void vk_window_runtimes (void (*draw) (qvk_image to), const byte *rows, int w, int h, int wrong[3])
+{
+	(void) draw, (void) rows;
+	wrong[0] = wrong[1] = w * h;
+	wrong[2] = 0;
 }
 #endif

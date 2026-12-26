@@ -26,6 +26,7 @@
 #include "image.h"
 #include "glquake.h"
 #include "host.h"
+#include "r_passes.h"
 #include "vr_main.hpp"
 #include "vr_mem.hpp"
 #include "vr_startlog.hpp"
@@ -41,6 +42,9 @@
 #include "Zancle/Base/Strncmp.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/MinMax.hpp"
+
+// vk/vk_selftest_window.c, for vr_load_panel_wrapped: how a picture lies in a runtime's image.
+extern "C" void vk_window_runtimes(void (*draw)(qvk_image to), const byte* rows, int w, int h, int wrong[3]);
 
 namespace
 {
@@ -178,6 +182,13 @@ void drawImage(int done, int total, const char* last, double seconds)
                                : va("%.0f s", seconds));
 }
 
+// A frame is being drawn (a load's first one still counts its stages), or a pass is open: the panel would end the
+// core's frame under those who draw. That frame shows a picture itself.
+[[nodiscard]] bool othersDraw()
+{
+    return VID_FrameBegun() || R_OpenPass(nullptr);
+}
+
 // The pixels into the panel's picture, in a frame of the core's own.
 void upload()
 {
@@ -189,18 +200,22 @@ void upload()
 
 constexpr qvk_state pictureState{.program = QVK_PICTURE, .vertex = QVK_V_NONE, .cull = QVK_CULL_NONE};
 
-// A whole picture at x, y, w x h of a target of `size`, its brightness scaled.
-void drawPicture(qvk_cmd* c, qvk_tex picture, const qvk_rect& at, const qvk_image_desc& size, float light)
+// A whole picture at x, y, w x h of a target of `size`, its brightness scaled. Drawn sharp at half its size, a pixel's middle lies
+// just between two texels: moved a sixteenth of one, so that it is always the upper right one, as OpenGL's blit took it.
+void drawPicture(qvk_cmd* c, qvk_image picture, qvk_sampler filter, const qvk_rect& at, const qvk_image_desc& size, float light)
 {
     const float             w = static_cast<float>(size.width), h = static_cast<float>(size.height);
+    const qvk_image_desc*   from = qvk_image_info(picture);
+    const float             u    = filter == QVK_NEAREST ? 0.0625f / static_cast<float>(from->width) : 0.f;
+    const float             v    = filter == QVK_NEAREST ? 0.0625f / static_cast<float>(from->height) : 0.f;
     const qvk_block_picture block{
         .Place    = {static_cast<float>(at.x) / w,
                      static_cast<float>(at.y) / h,
                      static_cast<float>(at.x + at.w) / w,
                      static_cast<float>(at.y + at.h) / h},
-        .Part     = {0.f, 0.f, 1.f, 1.f},
+        .Part     = {u, v, 1.f + u, 1.f + v},
         .Tint     = {light, light, light, 1.f},
-        .Picture_ = picture,
+        .Picture_ = qvk_sample(picture, filter),
     };
     const qvk_draw_desc draw{.state = &pictureState, .block = &block, .blocksize = sizeof(block), .count = 6};
     qvk_draw(c, &draw);
@@ -212,10 +227,19 @@ void drawPicture(qvk_cmd* c, qvk_tex picture, const qvk_rect& at, const qvk_imag
     qvk_pass pass{.name = name, .flipped = flipped};
     pass.color[0]          = {.image = to, .load = QVK_CLEAR};
     pass.color[0].clear[3] = 1.f;
-    qvk_cmd* const c       = qvk_pass_begin(stream, &pass, 1);
+    qvk_cmd* const c       = R_BeginPass(stream, &pass, 1, nullptr);
     const qvk_view view{};
     qvk_set_view(c, &view);
     return c;
+}
+
+// The panel over the whole of a runtime's image.
+void drawInRuntimesImage(qvk_image image)
+{
+    const qvk_image_desc size = *qvk_image_info(image);
+    qvk_cmd* const       c    = beginPanelPass(QVK_EYES, "loading panel (headset)", image, true);
+    drawPicture(c, load.panel, QVK_LINEAR, qvk_rect{0, 0, size.width, size.height}, size, 1.f);
+    R_EndPass(c);
 }
 
 // The headset: the image into the runtime's panel (its quad layer) and the frame ended with no eyes.
@@ -229,10 +253,7 @@ void toHeadset()
     const qvk_image image = qvr::frameState().shouldRender ? be->acquirePanelImage(imageWidth, imageHeight) : qvk_image{};
     if (image.id)
     {
-        const qvk_image_desc size = *qvk_image_info(image);
-        qvk_cmd* const       c    = beginPanelPass(QVK_EYES, "loading panel (headset)", image, true);
-        drawPicture(c, qvk_sample(load.panel, QVK_LINEAR), qvk_rect{0, 0, size.width, size.height}, size, 1.f);
-        qvk_pass_end(c);
+        drawInRuntimesImage(image);
         be->releasePanelImage();
         load.panelFrames++;
     }
@@ -326,10 +347,10 @@ void toWindow()
         {
             const qvk_image_desc* from = qvk_image_info(load.backdrop);
             const bool            same = from->width == w && from->height == h;
-            drawPicture(c, qvk_sample(load.backdrop, same ? QVK_NEAREST : QVK_LINEAR), qvk_rect{0, 0, w, h}, size, load.backdropLight);
+            drawPicture(c, load.backdrop, same ? QVK_NEAREST : QVK_LINEAR, qvk_rect{0, 0, w, h}, size, load.backdropLight);
         }
-        drawPicture(c, qvk_sample(load.panel, low ? QVK_LINEAR : QVK_NEAREST), qvk_rect{(w - dw) / 2, dy, dw, dh}, size, 1.f);
-        qvk_pass_end(c);
+        drawPicture(c, load.panel, low ? QVK_LINEAR : QVK_NEAREST, qvk_rect{(w - dw) / 2, dy, dw, dh}, size, 1.f);
+        R_EndPass(c);
         if (load.windowShot[0]) // (a test aid: what the window shows, before it is shown)
         {
             char path[MAX_OSPATH];
@@ -399,10 +420,25 @@ void savePanel(const char* file, double share, const char* heading)
 
 } // namespace
 
+// vr_load_panel_wrapped, a test after a load: the last panel as the headset gets it, in an image that stands for the runtime's.
+extern "C" void VR_LoadPanelWrapped_f(void)
+{
+    int wrong[3]{};
+    upload();
+    vk_window_runtimes(drawInRuntimesImage, load.pixels, imageWidth, imageHeight, wrong);
+    Con_SafePrintf("vr_load_panel_wrapped: %s: %d pixels wrong read as GL's rows, %d from the image's top (upside down: %d)\n",
+                   !wrong[0] && !wrong[1] && wrong[2] > 1000 ? "PASS" : "FAIL",
+                   wrong[0],
+                   wrong[1],
+                   wrong[2]);
+}
+
 // The start's pipelines asked for, those of the play once they are done (it goes on with these being made).
+// -vkwarm <group>: another group waited for (play: a first start on a slow headset, for this panel's tests).
 extern "C" void VR_PipelinesStart(void)
 {
-    qvk_pipelines_warm(qvk_pipelines_txt, "start");
+    const int warm = COM_CheckParm("-vkwarm");
+    qvk_pipelines_warm(qvk_pipelines_txt, warm && warm + 1 < com_argc ? com_argv[warm + 1] : "start");
     load.pipelines = qvk_pipelines_left();
     load.starting  = true;
 }
@@ -525,7 +561,7 @@ int mapLoadingWantedImpl()
 
 int mapLoadingFrameImpl(const char* heading, const char* detail, double done, double seconds)
 {
-    if (!VR_MapLoadingWanted())
+    if (!VR_MapLoadingWanted() || othersDraw())
     {
         return 0;
     }
@@ -681,7 +717,7 @@ void pump()
 {
     // (Not inside its own frame: the first frame's early VR start opens "VR backend start", whose pump came here before
     // lastDraw was set and measured a gap from 0, "the longest gap 77235.97 s"; the start's time is the next gap.)
-    if (!bar.active || bar.drawing || !host_initialized || !VR_OnMainThread())
+    if (!bar.active || bar.drawing || !host_initialized || !VR_OnMainThread() || othersDraw())
     {
         return;
     }

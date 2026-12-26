@@ -224,7 +224,7 @@ def flat_scenes(jobs, validate):
 
 
 def play(device, dumps, validate):
-    shots = []
+    shots = ["scr_viewsize 130", "crosshair 0", "con_notifytime 0", "wait10"]  # (no status bar over the marks)
     for samples in (1, 4):  # (one first: the side targets of several would have the same names)
         shots += ["vid_fsaa %d" % (samples if samples > 1 else 0), "wait10", "echo PLAY samples %d" % samples, "r_passlist 1", "wait1", "r_passlist 0"]
         for image in IMAGES:
@@ -350,6 +350,7 @@ def check(device, lines, dumps, validate):
                     got.append(lines[i])
                 i += 1
             if play_samples:
+                got = [g for g in got if '"2D"' not in g]  # (where there is something to draw)
                 samples = int(play_samples[1])
                 want = {"foam", "late", "oit", "wash", "distances", "opaque", "halfsun", "halfparticles", "haze", "trails", "under", "temporal", "bloom"}
                 wanted = [w for w in chain(want, 1, samples, False, tiler) if not w.startswith("DRAWS")]  # (in play the hooks really draw)

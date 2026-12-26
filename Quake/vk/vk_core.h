@@ -256,7 +256,6 @@ extern uint32_t vk_pipelines_epoch; // counts up when pipelines are dropped or t
 void			vk_pipelines_open (void);
 void			vk_pipelines_close (void);
 bool			vk_pipelines_patient (bool on); // a missing one is made at once and waited for: tests, -vkrecordpipelines, the window. Says what it was
-uint32_t		vk_settings_word (void);		// qvk_constants', for the recorder
 bool			vk_pipelines_reload (const char *path); // vk_pack_load, and the pipelines of vk_pack_changed's programs are dropped
 uint32_t		vk_pipelines_missed (void);		// so far
 bool			vk_pipelines_cached (void);		// this start took the file
@@ -288,6 +287,7 @@ extern bool		  vk_window_small;		 // as if it were minimised
 extern bool		  vk_window_watch;		 // what is shown is read back:
 extern uint32_t	  vk_window_ticket;		 // qvk_read_later's, of the last frame shown
 void			  vk_window_lose (void); // as if the system had taken the surface back
+void			  vk_window_runtimes (void (*draw) (qvk_image to), const byte *rows, int w, int h, int wrong[3]); // vk_selftest_window.c, for vr_load_panel_wrapped
 void			  vk_window_corners (byte *rows); // vk_selftest_window.c: a picture with a number in each corner, RGBA
 
 // ---- vk_selftest.c
@@ -302,8 +302,8 @@ void vk_selftest_queries (void); // vk_selftest_queries.c
 void vk_selftest_checker (void); // vk_selftest_checker.c
 void vk_selftest_dump (void);	 // vk_dump.c
 void vk_selftest_record (void);	 // vk_selftest_record.c
-void vk_selftest_window (void);	 // vk_selftest_window.c
-void *vk_selftest_window_make (void);
 
 void vk_selftest_draws (void);
+void vk_selftest_window (void);	 // vk_selftest_window.c
+void *vk_selftest_window_make (void);
 void vk_check (bool good, const char *fmt, ...) FUNC_PRINTF (2, 3); // one check of the running self-test

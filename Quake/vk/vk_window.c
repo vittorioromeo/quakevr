@@ -16,6 +16,8 @@
 #include "SDL_vulkan.h"
 #endif
 
+int VR_HeadsetUp (void); // vr_main.cpp
+
 #define MOST_SHOWN 16
 #define PATIENCE   (100u * 1000 * 1000) // ns for an image on a flat screen: a window that nobody sees may never give one back
 #define AGAIN	   0.25					// s between two tries at a surface or a swapchain that can't be had now
@@ -39,7 +41,6 @@ typedef struct {
 static SDL_Window	  *window; // NULL: no picture leaves the game (-novkwindow, no Vulkan in SDL's driver, self-tests)
 static qvk_window_mode mode = {1280, 720, 0, false};
 static qvk_image	   picture;
-static bool			   invr;
 
 static VkSurfaceKHR surface;
 static chain_t		now;
@@ -313,7 +314,7 @@ static void DrawInto (qvk_image to, qvk_image picture, bool flipped)
 
 static VkResult Show (void)
 {
-	const uint64_t patience = invr && !mode.vsync ? 0 : PATIENCE; // the headset's frame never waits for the desktop
+	const uint64_t patience = VR_HeadsetUp () && !mode.vsync ? 0 : PATIENCE; // a headset's frame never waits for the desktop
 	const int	   w = nextwait;
 	const bool	   recording = vk_recording;
 	VkResult	   r;
@@ -448,7 +449,6 @@ void vk_window_open (const qvk_init_desc *d, bool bysdl)
 	const VkSemaphoreCreateInfo semaphore = {.sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO};
 	int							i;
 	memset (&numbers, 0, sizeof (numbers));
-	invr = d->vr;
 #if VK_DEVELOPER
 	Cmd_AddCommand ("vk_window_corners", Corners_f);
 	Cmd_AddCommand ("vk_window_lose", Lose_f);
