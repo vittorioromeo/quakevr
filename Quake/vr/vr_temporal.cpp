@@ -799,6 +799,12 @@ bool wanted()
     return (vr_taa.value != 0.f || vr_temporal_debug.value != 0.f || spacewarp::frameOn()) && vr_stereo_single.value == 0.f;
 }
 
+bool settingsCollect()
+{
+    return vr_taa.value != 0.f || vr_temporal_debug.value != 0.f || vr_flat_taa.value != 0.f || dlss::picked() ||
+           spacewarp::asked();
+}
+
 float eyeFsaa(float fsaa)
 {
     return wanted() ? 0.f : fsaa;

@@ -58,6 +58,7 @@
 #include "vr_envmap.hpp"
 #include "vr_lighting.hpp"
 #include "vr_strings.hpp"
+#include "vr_temporal.hpp"
 #include "vr_testkit.hpp"
 #include "tunables/vr_tunables_misc_g.hpp"
 #include "Zancle/Base/Memcmp.hpp"
@@ -784,17 +785,17 @@ extern "C" int VR_GLESDefineChanged(void)
 }
 
 // The lite form's bits the settings give, ES or not (VR_GLESWorldLite: the PC's share of them, vr_gl_pc_forms).
-// Every bit but the sign's is taken, each by one setting (medium precision once shared vr_gl_alias_nofb's, so
-// vr_gl_mediump did nothing). A new one goes into this check too.
+// Every bit is taken, each by one setting (medium precision once shared vr_gl_alias_nofb's, so vr_gl_mediump did
+// nothing). A new one needs a second number.
 constexpr long long liteWorldBits  = 0xbf;      // the world's features (gl_shaders.c gl_world_lite_names)
 constexpr long long liteAliasBits  = 1 << 8;    // vr_gl_alias_lite
 constexpr long long litePlainBits  = 1023 << 9; // vr_gl_alias_plain_mask
 constexpr long long liteLightsBits = 511 << 19; // the lights' loops (gl_shaders.c GL_LightsLiteDefines)
 constexpr long long liteVlightBit  = 1 << 28;   // vr_gl_alias_vlight
 static_assert((liteWorldBits | VR_GL_LITE_MEDIUMP_BIT | liteAliasBits | litePlainBits | liteLightsBits | liteVlightBit |
-               VR_GL_LITE_NOFB_BIT | VR_GL_LITE_FLAT_BIT) ==
+               VR_GL_LITE_NOFB_BIT | VR_GL_LITE_FLAT_BIT | VR_GL_LITE_NOMOTION_BIT) ==
                   liteWorldBits + VR_GL_LITE_MEDIUMP_BIT + liteAliasBits + litePlainBits + liteLightsBits +
-                      liteVlightBit + VR_GL_LITE_NOFB_BIT + VR_GL_LITE_FLAT_BIT,
+                      liteVlightBit + VR_GL_LITE_NOFB_BIT + VR_GL_LITE_FLAT_BIT + VR_GL_LITE_NOMOTION_BIT,
               "two of the lite form's settings share a bit");
 static int worldLiteBits(void)
 {
@@ -932,7 +933,9 @@ extern "C" int VR_GLESWorldLite(void)
 {
     if (VR_GLESForm(VR_GLES_FORM_GLSL))
     {
-        return worldLiteBits();
+        // qpronext: an output without a draw buffer, in every shading program: the suspect for the Adreno 650's hang in
+        // the world's draws. Whatever vr_gl_world_lite and the eyes' check say: it is no feature of the picture.
+        return worldLiteBits() | (qvr::temporal::settingsCollect() ? 0 : VR_GL_LITE_NOMOTION_BIT);
     }
     int keep = 0; // the PC: only the parts vr_gl_pc_forms takes (the lights' lite form and the vertex-lit probe never)
     if (VR_GLLiteForms(VR_GL_PCFORM_MODELS))

@@ -423,6 +423,11 @@ bool frameOn()
     return spacewarpState.frameOn;
 }
 
+bool asked()
+{
+    return vr_xr_spacewarp.value != 0.f || testOn();
+}
+
 void eyePass(const EyeInputs& in)
 {
     if (!spacewarpState.frameOn || in.eye < 0 || in.eye > 1 || !in.depthTex || !in.motionTex || in.drawnWidth <= 0 ||

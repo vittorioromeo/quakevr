@@ -122,7 +122,7 @@ qboolean GL_AliasFormAvailable (int form)
 		return false;
 	if (!VR_GLESForm (VR_GLES_FORM_GLSL)) // pcopt: the PC's own GLSL with vr_gl_pc_forms 1: plain, gore and skin (opaque: their base, r_alias.c)
 		return VR_GLLiteForms (VR_GL_PCFORM_MODELS) && ((gl_world_lite >> 9) & 1023) != 0;
-	return form == ALIASFORM_OPAQUE || (gl_world_lite >> 9) != 0;
+	return form == ALIASFORM_OPAQUE || ((gl_world_lite & ~VR_GL_LITE_NOMOTION_BIT) >> 9) != 0;
 }
 
 GLuint GL_AliasFormProgram (int form, int mode, int poseverttype)

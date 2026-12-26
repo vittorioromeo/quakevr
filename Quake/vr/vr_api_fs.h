@@ -103,6 +103,9 @@ extern "C"
     (1 << 6) // VR_GLESWorldLite's bit under the ES profile: colours and light terms at medium precision (vr_gl_mediump)
 #define VR_GL_LITE_NOFB_BIT (1 << 29) // ... the models' variant without the fullbright read (vr_gl_alias_nofb)
 #define VR_GL_LITE_FLAT_BIT (1 << 30) // ... and the one without the dynamic lights' loop (vr_gl_alias_flat)
+#define VR_GL_LITE_NOMOTION_BIT \
+    (-2147483647 -              \
+     1) // ... the sign's: no setting collects motion vectors, their output left out (QVR_NOMOTION, GL_ShaderStrings)
     int VR_GLLiteForms(int part); // vr_glsafe.cpp: nonzero: the program forms of `part` (VR_GL_PCFORM_*) in use (ES: all)
 #define VR_ALIAS_GORE_NEEDS \
     (4 | 8) // C4x: the features the models' gore form keeps (wounds and the wet coat, dents: vr_api_render.h VR_AliasPlainNeeds' bits)

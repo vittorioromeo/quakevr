@@ -19,6 +19,7 @@ namespace qvr::spacewarp
 // motion of its own). Read by temporal::wanted (the motion target collected) and the eyes' path (the post-process's).
 void               beginFrame();
 [[nodiscard]] bool frameOn();
+[[nodiscard]] bool asked(); // its setting or its test is on (frameOn: and it runs this frame)
 
 // One eye after its scene (VR_TemporalResolve): the scene's depth texture and the motion target (texels with this
 // stamp hold a model's own motion: uv a frame ago minus uv now), the eye's unjittered view-projection's inverse and the

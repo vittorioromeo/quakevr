@@ -13,6 +13,10 @@ namespace qvr::temporal
 // Whether the eyes collect motion vectors this frame (vr_taa or vr_temporal_debug, two-pass stereo, no MSAA).
 [[nodiscard]] bool wanted();
 
+// Whether a setting may collect motion vectors in some frame of this session's (wanted, flatWanted: this frame's
+// answer, off in a menu): the ES shading programs keep their output only then (vr_glsafe.cpp VR_GLESWorldLite).
+[[nodiscard]] bool settingsCollect();
+
 // The eyes' MSAA while temporal AA runs: none (the temporal filter replaces it).
 [[nodiscard]] float eyeFsaa(float fsaa);
 
