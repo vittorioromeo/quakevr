@@ -1067,7 +1067,7 @@ int    diskHits      = 0;   // read from their files
 double diskSeconds   = 0.0; // those reads (the bake task's thread: hashing, reading, checking)
 int    diskMisses    = 0;   // baked: no file (or one not whole, not this model's)
 int    diskRejected  = 0;   // of those, a file was there
-int    diskQueued    = 0;
+int    diskQueued    = 0; // seat-shared: writes queued by the one model bake worker, counted at integration
 int    checkSame     = 0; // vr_ao_cache 2: baked anyway, the same as the file
 int    checkDiffered = 0;
 
