@@ -5,9 +5,7 @@
 #include "world/vertex.glsl"
 
 layout(location=0) out vec3 out_dir;
-#if BINDLESS
-	layout(location=1) flat out uvec4 out_samplers;
-#endif
+layout(location=1) flat out uvec2 out_textures;
 
 void main()
 {
@@ -18,8 +16,5 @@ void main()
 	gl_Position = ViewProj * vec4(pos, 1.0);
 	out_dir = pos - EyePos;
 	out_dir.z *= 3.0; // flatten the sphere
-#if BINDLESS
-	out_samplers.xy = call.txhandle;
-	out_samplers.zw = call.fbhandle;
-#endif
+	out_textures = uvec2(call.tex, call.fullbright);
 }

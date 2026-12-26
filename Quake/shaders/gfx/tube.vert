@@ -1,16 +1,8 @@
 // The tube (TubeRing, drawTube): six vertices a quad, `Sides` quads round each pair of consecutive rings, read from the
 // frame's records (no vertex attributes), lit per vertex.
-layout(location = 0) uniform mat4 MVP;
+#include "gfx/shade_block.glsl"
 #include "gfx/flatfov.glsl"
 
-layout(location = 5) uniform vec3 Eye;
-layout(location = 6) uniform vec3 Albedo;
-layout(location = 7) uniform vec3 Key;
-layout(location = 8) uniform int Sides;
-layout(location = 9) uniform vec3 Rust;
-layout(location = 10) uniform int Flat; // faceted: the sides turned half a side, each quad lit by its face's normal
-layout(location = 11) uniform float Alpha; // (below 1: blended, drawTube's `alpha`)
-layout(location = 12) uniform int Pattern; // (ropes8a, polechainmat) 0 plain/chain, 1 wood, 2 metal pole, 3 braid, 4 hose, 5 chain
 struct Ring
 {
     vec4 mid;
@@ -20,30 +12,30 @@ struct Ring
     vec4 lamp;
     vec4 lampDir;
 };
-layout(std430, binding = 0) readonly buffer Rings
+QVR_BUFFER(0) readonly buffer Rings
 {
     Ring rings[];
 };
-out vec2 uv;
-out vec4 color;
-out float soft;
-out float viewDepth;
-out vec3 worldPos; // (ropes8a) Pattern: the surface point round the axis (x, y) and along it (z), units
+layout(location = 0) out vec2 uv;
+layout(location = 1) out vec4 color;
+layout(location = 2) out float soft;
+layout(location = 3) out float viewDepth;
+layout(location = 4) out vec3 worldPos; // (ropes8a) Pattern: the surface point round the axis (x, y) and along it (z), units
 // (ropetex) Pattern 3, lit per pixel (braidShade): the ring's light and directions in its own frame (across, other,
 // along), constant round it.
-out vec4 tubeLit;     // the albedo times the world's light (rgb), the sheen's strength (a)
-out vec4 tubeLamp;    // the albedo times the lamps' light (rgb), the tube's radius (a)
-out vec4 tubeKey;     // Key (xyz), the ring's length along the tube (w, units)
-out vec3 tubeLampDir; // where the lamps' light comes from
-out vec3 tubeEye;     // the eye from the ring's middle
-out float tubeEnd;    // (ropefray) 0 the rope, +-1 a cut face, 2 a loose fibre (the fragment's cutShade)
-out vec2 tubeWear;    // (polechainmat) per-ring rust (x) and grime (y) for chainShade()
+layout(location = 9) out vec4 tubeLit;     // the albedo times the world's light (rgb), the sheen's strength (a)
+layout(location = 10) out vec4 tubeLamp;    // the albedo times the lamps' light (rgb), the tube's radius (a)
+layout(location = 11) out vec4 tubeKey;     // Key (xyz), the ring's length along the tube (w, units)
+layout(location = 12) out vec3 tubeLampDir; // where the lamps' light comes from
+layout(location = 13) out vec3 tubeEye;     // the eye from the ring's middle
+layout(location=14, component=2) out float tubeEnd;    // (ropefray) 0 the rope, +-1 a cut face, 2 a loose fibre (the fragment's cutShade)
+layout(location=14) out vec2 tubeWear;    // (polechainmat) per-ring rust (x) and grime (y) for chainShade()
 // The six corners (two triangles) of a quad: (ring, side) steps.
 const ivec2 corners[6] = ivec2[6](ivec2(0, 0), ivec2(1, 0), ivec2(1, 1), ivec2(0, 0), ivec2(1, 1), ivec2(0, 1));
 void main()
 {
-    int quad = gl_VertexID / 6;
-    ivec2 c = corners[gl_VertexID % 6];
+    int quad = gl_VertexIndex / 6;
+    ivec2 c = corners[gl_VertexIndex % 6];
     Ring g = rings[quad / Sides + c.x];
     float turn = Flat != 0 ? 0.5 : 0.0;
     float th = 6.2831853 * (float(quad % Sides + c.y) + turn) / float(Sides);

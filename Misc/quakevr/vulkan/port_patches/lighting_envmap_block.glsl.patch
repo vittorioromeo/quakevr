@@ -1,0 +1,14 @@
+--- lighting/envmap_block.glsl
++++ lighting/envmap_block.glsl
+@@ -1,4 +1,5 @@
++#include "common/constants.glsl"
+ QVR_BLOCK
+ {
+-	mat4 ViewProj;
++	mat4 FaceViewProj; // the cube's face's
+ 	vec3 Centre;
+@@ -8,3 +9,3 @@
+ 	int Textured; // 0: the colours (the weapons' cube); 1: the textures, 2: and a fullbright one
+-	float Styles[NSTYLES];
++	float Styles[MAX_LIGHTSTYLES];
+ 	QVR_TEX LMTex_;

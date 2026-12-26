@@ -2,7 +2,7 @@
 #include "world/holes.glsl"
 const uint QVR_CF_WORLD_STATIC = 0x40000000u;
 const uint in_flags = QVR_CF_WORLD_STATIC;
-in vec3 in_pos;
+layout(location = 0) in vec3 in_pos;
 void main()
 {
 #include "world/holes_discard.glsl"

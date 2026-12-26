@@ -1,13 +1,8 @@
 // the frame data the alias shaders read (vr/vr_lighting.cpp); its own names, since the alias
 // instance buffer has a ViewProj, Fog, EyePos and ScreenDither of its own.
 #include "common/stereo_views.glsl"
-layout(std140, binding=0) uniform FrameDataUBO
+QVR_VIEW_BLOCK(QVR_VB_FRAME) FrameDataUBO
 {
-#ifdef QVR_MULTIVIEW
-	mat4	FrameViewProjMono;
-#else
-	mat4	FrameViewProj;
-#endif
 	vec4	FrameFog;
 	vec4	FrameSkyFog;
 	vec3	FrameWindDir;
@@ -16,11 +11,6 @@ layout(std140, binding=0) uniform FrameDataUBO
 	float	FrameTextureDither;
 	float	ShadowBias;
 	float	DlightAngle;
-#ifdef QVR_MULTIVIEW
-	vec3	FrameEyePosMono;
-#else
-	vec3	FrameEyePos;
-#endif
 	float	FrameTime;
 	float	ZLogScale;
 	float	ZLogBias;

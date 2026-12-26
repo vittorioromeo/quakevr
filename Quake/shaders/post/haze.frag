@@ -1,13 +1,6 @@
-layout(binding = 6) uniform sampler2D Scene;     // the copy (unit 6: linear, clamped)
-layout(binding = 8) uniform sampler2D Distances; // how far the opaque scene is along the view (half size), with Params.y
-layout(location = 0) uniform mat4 ViewProj;
-layout(location = 1) uniform vec4 Eye;       // xyz, w the time
-layout(location = 2) uniform vec4 Params;
-layout(location = 3) uniform vec4 Center;
-layout(location = 4) uniform vec4 Radii;
-layout(location = 5) uniform vec4 Viewport;  // the scene's, in the framebuffer's pixels
-layout(location = 6) uniform vec4 CopyRect;  // the part copied, in the viewport's pixels (x0, y0, x1, y1)
-layout(location = 7) uniform vec2 CopySize;  // the viewport's pixels the copy's width and height stand for (its texture's)
+#include "common/stereo_views.glsl"
+#include "post/haze_block.glsl"
+QVR_VIEW_IMAGE(QVR_VI_DISTANCES) sampler2DArray Distances; // how far the opaque scene is along the view (half size), with Params.y
 layout(location = 0) in vec4 WorldPos;
 layout(location = 0) out vec4 Out;
 
@@ -26,18 +19,18 @@ vec3 Shimmer(vec3 q, float t)
 
 float SceneDistance(vec2 p) // along the view
 {
-    ivec2 last = min(textureSize(Distances, 0), ivec2((Viewport.xy + Viewport.zw + 1.0) * 0.5)) - 1; // (the scene's part)
-    return texelFetch(Distances, clamp(ivec2(p * 0.5), ivec2(0), last), 0).r;
+    ivec2 last = min(textureSize(Distances, 0).xy, ivec2((Viewport.xy + Viewport.zw + 1.0) * 0.5)) - 1; // (the scene's part)
+    return texelFetch(Distances, ivec3(clamp(ivec2(p * 0.5), ivec2(0), last), QVR_VIEW), 0).r;
 }
 
 void main()
 {
-    vec3 eye = Eye.xyz;
+    vec3 eye = EyePos;
     vec3 ray = WorldPos.xyz - eye;
     float tFrag = length(ray);
     vec3 dir = ray / tFrag;
-    float perT = (1.0 / gl_FragCoord.w) / tFrag; // distance along the view per unit along the ray
-    float tScene = Params.y > 0. ? SceneDistance(gl_FragCoord.xy) / perT : 1e9;
+    float perT = (1.0 / QVR_FRAGCOORD.w) / tFrag; // distance along the view per unit along the ray
+    float tScene = Params.y > 0. ? SceneDistance(QVR_FRAGCOORD.xy) / perT : 1e9;
     int mode = int(Params.z + 0.5);
     float t0, t1, amount;
     vec3 q, push = vec3(0.0);
@@ -96,11 +89,11 @@ void main()
     q = eye + dir * max(dot(q - eye, dir), 1.0);
 
     // The bend: a shift of q in the world (an angle of up to about a degree), projected.
-    vec3 w = (Shimmer(q, Eye.w) * amount + push) * (Params.x * 0.012 * distance(q, eye));
+    vec3 w = (Shimmer(q, Time) * amount + push) * (Params.x * 0.012 * distance(q, eye));
     vec4 c0 = ViewProj * vec4(q, 1.0), c1 = ViewProj * vec4(q + w, 1.0);
     vec2 shift = (c1.xy / c1.w - c0.xy / c0.w) * 0.5 * Viewport.zw;
-    if (Params.y > 0. && SceneDistance(gl_FragCoord.xy + shift) < t0 * perT)
+    if (Params.y > 0. && SceneDistance(QVR_FRAGCOORD.xy + shift) < t0 * perT)
         shift = vec2(0.0); // not what is in front of the hot air (a hand, a gun): its colours would smear round it
-    vec2 p = clamp(gl_FragCoord.xy - Viewport.xy + shift, CopyRect.xy + 0.5, CopyRect.zw - 0.5);
-    Out = vec4(textureLod(Scene, p / CopySize, 0.0).rgb, 1.0); // (the copy: one level)
+    vec2 p = clamp(QVR_FRAGCOORD.xy - Viewport.xy + shift, CopyRect.xy + 0.5, CopyRect.zw - 0.5);
+    Out = vec4(textureLod(Scene, vec3(p / CopySize, QVR_VIEW), 0.0).rgb, 1.0); // (the copy: one level)
 }

@@ -24,7 +24,7 @@
 		main_body();
 		OUT_COLOR = clamp(OUT_COLOR, vec4(0.0), vec4(vec3(OIT_MAX), 1.0)); // OIT keeps colours above 1 (OIT_MAX: the eyes' float scene)
 		vec4 color = vec4(GammaToLinear(OUT_COLOR.rgb), OUT_COLOR.a);
-		float z = 1./gl_FragCoord.w;
+		float z = 1./QVR_FRAGCOORD.w;
 #if LINEAR_SPACE_OIT
 		float weight = clamp(color.a * color.a * 0.03 / (1e-5 + pow(z/2e5, 2.0)), 1e-2, 3e3);
 #else

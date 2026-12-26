@@ -6,7 +6,7 @@ layout(local_size_x=64) in;
 // Note: some old Intel drivers error out on shaders
 // that perform atomic operations on SSBO struct members.
 // As a work-around, we use uints and manual indexing.
-layout(std430, binding=1) buffer DrawIndirectBuffer
+QVR_BUFFER(1) buffer DrawIndirectBuffer
 {
 	//DrawElementsIndirectCommand cmds[];
 	uint rawcmds[];
@@ -20,12 +20,12 @@ layout(std430, binding=1) buffer DrawIndirectBuffer
 #define CMD_BASE_INSTANCE(base)	rawcmds[base + 4u]
 #define SIZEOF_CMD					5 /* uints */
 
-layout(std430, binding=2) restrict writeonly buffer IndexBuffer
+QVR_BUFFER(2) writeonly buffer IndexBuffer
 {
 	uint indices[];
 };
 
-layout(std430, binding=3) restrict readonly buffer VisBuffer
+QVR_BUFFER(3) readonly buffer VisBuffer
 {
 	uint vis[];
 };
@@ -36,7 +36,7 @@ struct MarkSurface
 	uint surfindex;
 };
 
-layout(std430, binding=4) restrict readonly buffer MarkSurfaceBuffer
+QVR_BUFFER(4) readonly buffer MarkSurfaceBuffer
 {
 	MarkSurface marksurfs[];
 };
@@ -55,7 +55,7 @@ struct Surface
 };
 
 // Same issue as above
-layout(std430, binding=5) restrict buffer SurfaceBuffer
+QVR_BUFFER(5) buffer SurfaceBuffer
 {
 	//Surface surfaces[];
 	uvec4 rawsurfaces[];
@@ -71,17 +71,16 @@ layout(std430, binding=5) restrict buffer SurfaceBuffer
 #define SURF_MAXS(base)			uintBitsToFloat(rawsurfaces[base + 3u].xyz)
 #define SIZEOF_SURFACE				4 /* uvec4s */
 
-layout(std140, binding=1) uniform FrameCullUBO
+QVR_VIEW_BLOCK(QVR_VB_CULL) FrameCullUBO
 {
 	vec4	frustum[4];
 	vec3	vieworg;
 	uint	oldskyleaf;
 	uint	framecount;
 	vec3	vieworg2; // QVR: single-pass stereo: the other eye's (else vieworg)
-#ifdef QVR_LITSPLIT // the ES profile's split by surface (C4v, r_world.c VR_WorldLitSpheres)
+// QVR_LITSPLIT, the split by surface (r_world.c VR_WorldLitSpheres):
 	uvec4	litinfo; // x the spheres (0: no split), y the first lit command, z the textures split (solid and fences), w the marked faces' bits after vis (its word; 0: none)
 	vec4	litspheres[QVR_WORLD_LIT_SPHERES]; // the lights reaching the world: centre, radius
-#endif
 };
 
 void main()
@@ -97,7 +96,7 @@ void main()
 
 	// vis culling
 	uint leaf = mark.packedleafsky >> 1u;
-#ifdef QVR_LITSPLIT // the ES profile's: a still brush model's face is in no leaf (quest90, r_brush.c)
+#if QVR_LITSPLIT // the ES profile's: a still brush model's face is in no leaf (quest90, r_brush.c)
 	uint visible = 1u; // (an if, not a ?: -- a compiler that reads both sides would read far outside vis)
 	if (leaf != QVR_MARK_STILL)
 		visible = vis[leaf >> 5u] & (1u << (leaf & 31u));
@@ -139,7 +138,7 @@ void main()
 	uint numedges = SURF_NUMEDGES(surfbase);
 	uint firstvert = SURF_FIRSTVERT(surfbase);
 	uint cmdbase = texnum * uint(SIZEOF_CMD);
-#ifdef QVR_LITSPLIT // a solid or fence surface a light's sphere touches: to its texture's lit command (C4v)
+#if QVR_LITSPLIT // a solid or fence surface a light's sphere touches: to its texture's lit command (C4v)
 	if (texnum < litinfo.z)
 	{
 		for (uint l = 0u; l < litinfo.x; l++)

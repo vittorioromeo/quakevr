@@ -1,0 +1,10 @@
+--- world/cull_mark.comp
++++ world/cull_mark.comp
+@@ -80,6 +80,5 @@
+ 	vec3	vieworg2; // QVR: single-pass stereo: the other eye's (else vieworg)
+-#if QVR_LITSPLIT // the ES profile's split by surface (C4v, r_world.c VR_WorldLitSpheres)
++// QVR_LITSPLIT, the split by surface (r_world.c VR_WorldLitSpheres):
+ 	uvec4	litinfo; // x the spheres (0: no split), y the first lit command, z the textures split (solid and fences), w the marked faces' bits after vis (its word; 0: none)
+ 	vec4	litspheres[QVR_WORLD_LIT_SPHERES]; // the lights reaching the world: centre, radius
+-#endif
+ };

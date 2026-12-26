@@ -1,21 +1,30 @@
 layout(local_size_x = 16, local_size_y = 16) in;
-layout(binding = 0) uniform sampler2D SceneColor;
-layout(binding = 1) uniform sampler2D SceneDepth;
-layout(binding = 2) uniform sampler2D Motion;    // xy the motion, z the depth it was written at, w the stamp (+ 0.5: a liquid)
-layout(binding = 3) uniform sampler2D Mask;      // the reactive mask (stencil bits 2, 4)
-layout(binding = 4) uniform sampler2D History;   // the previous frame's result (linear filtered)
-layout(binding = 5) uniform sampler2D PrevDepth; // the previous frame's distances along the view
-layout(binding = 0, rgba16f) uniform writeonly image2D HistoryOut;
-layout(binding = 1, r32f) uniform writeonly image2D DepthOut;
-layout(binding = 2, rgba16f) uniform writeonly image2D Display;
-layout(std430, binding = 15) buffer StatsBuffer { uint Stats[]; };
-layout(location = 0) uniform mat4 InvViewProj; // this frame's, unjittered
-layout(location = 1) uniform mat4 PrevViewProj; // the previous frame's, unjittered
-layout(location = 2) uniform vec4 Jitter; // xy the jitter in uv, z the stamp, w 1: reversed Z (the depth is clip z)
-layout(location = 3) uniform vec4 Params; // x the current frame's weight, y the clip's gamma, z the reactive pixels' weight, w 1: no history
-layout(location = 4) uniform int Mode; // 0 TAA, 1 vectors, 2 mask, 3 reprojection test
-layout(location = 5) uniform int Eye;
-layout(location = 6) uniform vec2 ViewSize; // the view's drawn size: the textures' bottom left part (all of them but under
+QVR_BLOCK
+{
+	mat4 InvViewProj; // this frame's, unjittered
+	mat4 PrevViewProj; // the previous frame's, unjittered
+	vec4 Jitter; // xy the jitter in uv, z the stamp, w 1: reversed Z (the depth is clip z)
+	vec4 Params; // x the current frame's weight, y the clip's gamma, z the reactive pixels' weight, w 1: no history
+	vec2 ViewSize; // the view's drawn size: the textures' bottom left part (all of them but under
+	int Mode; // 0 TAA, 1 vectors, 2 mask, 3 reprojection test
+	int Eye;
+	QVR_TEX SceneColor_;
+	QVR_TEX SceneDepth_;
+	QVR_TEX Motion_;    // xy the motion, z the depth it was written at, w the stamp (+ 0.5: a liquid)
+	QVR_TEX Mask_;      // the reactive mask (stencil bits 2, 4)
+	QVR_TEX History_;   // the previous frame's result (linear filtered)
+	QVR_TEX PrevDepth_; // the previous frame's distances along the view
+};
+#define SceneColor QVR_ARRAY(SceneColor_)
+#define SceneDepth QVR_ARRAY(SceneDepth_)
+#define Motion QVR_ARRAY(Motion_)
+#define Mask QVR_2D(Mask_)
+#define History QVR_2D(History_)
+#define PrevDepth QVR_2D(PrevDepth_)
+QVR_STORE(0, rgba16f) writeonly image2D HistoryOut;
+QVR_STORE(1, r32f) writeonly image2D DepthOut;
+QVR_STORE(2, rgba16f) writeonly image2D Display;
+QVR_BUFFER(15) buffer StatsBuffer { uint Stats[]; };
                                             // dynamic resolution, whose eye targets are allocated at its ceiling)
 shared uint sErr, sIdent, sCount;
 
@@ -40,7 +49,7 @@ vec2 MotionAt(ivec2 q, float d, vec2 texel, out float obj, out float w, out floa
     pw = c.w;
     vec2 mv = c.xy / c.w * 0.5 + 0.5 - uv;
     obj = 0.0;
-    vec4 m = texelFetch(Motion, q, 0);
+    vec4 m = texelFetch(Motion, ivec3(q, 0), 0);
     if (abs(floor(m.w) - Jitter.z) < 0.5 && abs(m.z - d) <= max(abs(d) * 2e-5, 1.5e-7))
     {
         mv = m.xy;
@@ -88,8 +97,8 @@ vec3 ClipAABB(vec3 lo, vec3 hi, vec3 q)
 
 void Resolve(ivec2 p, ivec2 size, vec2 texel)
 {
-    vec4 cur = texelFetch(SceneColor, p, 0);
-    float d = texelFetch(SceneDepth, p, 0).r;
+    vec4 cur = texelFetch(SceneColor, ivec3(p, 0), 0);
+    float d = texelFetch(SceneDepth, ivec3(p, 0), 0).r;
     if (Hidden(d))
     {
         imageStore(HistoryOut, p, vec4(0.0, 0.0, 0.0, cur.a));
@@ -111,10 +120,10 @@ void Resolve(ivec2 p, ivec2 size, vec2 texel)
             if (x == 0 && y == 0)
                 continue;
             ivec2 q = clamp(p + ivec2(x, y), ivec2(0), size - 1);
-            vec3 c = ToYCoCg(Tonemap(texelFetch(SceneColor, q, 0).rgb));
+            vec3 c = ToYCoCg(Tonemap(texelFetch(SceneColor, ivec3(q, 0), 0).rgb));
             m1 += c;
             m2 += c * c;
-            float qd = texelFetch(SceneDepth, q, 0).r;
+            float qd = texelFetch(SceneDepth, ivec3(q, 0), 0).r;
             if (!Hidden(qd) && Nearer(qd, nd))
             {
                 nd = qd;

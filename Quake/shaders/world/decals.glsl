@@ -18,15 +18,22 @@ struct Decal
 	vec4	time; // x when it shows (DecalClock.x's clock), y seconds it spreads over (0: at once), z from this part of its size, w how much darker it gets (+2: spreading from its -u end, a run)
 	vec4	carve; // x its crater's depth in units (0: flat), y its radius, z its rim's height over its depth, w its dark core's part of the radius + 2 x its shape (0 a pit, 1 a nail's hole, 2 a blast's crater)
 };
-layout(std430, binding=3) restrict readonly buffer DecalBuffer
+QVR_VIEW_BUFFER(QVR_VS_DECALS) DecalBuffer
 {
 	Decal Decals[];
 };
-layout(std430, binding=4) restrict readonly buffer DecalGridBuffer
+QVR_VIEW_BUFFER(QVR_VS_DECALGRID) DecalGridBuffer
 {
 	uint DecalGrid[];
 };
-layout(binding=14) uniform QVR_MP sampler2D DecalAtlas;
+QVR_VIEW_IMAGE(QVR_VI_DECAL_ATLAS) QVR_MP sampler2D DecalAtlas;
+#if !NO_DECAL_RETRO // the retro reads once more, of an image
+#define QVR_IMAGE_FORM 1
+#include "common/texture_form.glsl"
+#include "common/retro_samplers.glsl"
+#undef QVR_IMAGE_FORM
+#include "common/texture_form.glsl"
+#endif
 
 // How far along the surface the parallax mapping moved this pixel's texture coordinates (by duv), in the world.
 vec3 ParallaxShiftWorld(vec2 duv, vec2 duvdx, vec2 duvdy, vec3 dpdx, vec3 dpdy)
@@ -258,13 +265,9 @@ vec3 DecalsAt(vec3 p, vec3 q, vec3 facing, vec3 dpdx, vec3 dpdy, out vec3 out_bl
 		// read member by member, each test as soon as its members are in (qworld: most listed decals are rejected after
 		// 2 of the 6 vec4 loads, not after all of them; the carve member never read)
 		uint di = DecalGrid[first + k];
-#ifdef QVR_PROBE_OLDDECAL // qworld, vr_gles_define's probe: the whole record first, as before
-		Decal d = Decals[di];
-#else
 		Decal d;
 		d.n = Decals[di].n;
 		d.centre = Decals[di].centre;
-#endif
 		if (dot(facing, d.n.xyz) < 0.5 || abs(dot(d.centre.xyz - q, facing)) > d.n.w) // its middle within n.w of this face's plane
 			continue;
 		// outside its rectangle at its full size (it only spreads to it; a little larger, for rounding): no more worked out
@@ -308,7 +311,7 @@ vec3 DecalsAt(vec3 p, vec3 q, vec3 facing, vec3 dpdx, vec3 dpdy, out vec3 out_bl
 		// with retro textures on decals (vr_retro): as the meshes' shader read them, the atlas's whole size its Quake
 		// texels; blocky, pulled to the palette, premultiplied (not in the programs made without them, NO_DECAL_RETRO:
 		// R_ChooseBModelProgram's while the decals have no retro set; the code alone cost a quarter of the marks' time)
-#ifndef NO_DECAL_RETRO
+#if !NO_DECAL_RETRO
 		if (DecalClock.w > 0.5)
 		{
 			// the world's own retro set (its normal and specular maps are read after): kept, the decal's own used here

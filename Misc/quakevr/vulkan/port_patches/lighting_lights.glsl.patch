@@ -1,0 +1,11 @@
+--- lighting/lights.glsl
++++ lighting/lights.glsl
+@@ -21,6 +21,6 @@
+ 
+-float GetLightStyle(int index)
++float GetLightStyle(uint index)
+ {
+ 	float result;
+-	if (index < MAX_LIGHTSTYLES)
++	if (index < uint(MAX_LIGHTSTYLES))
+ 		result = LightStyles[index];

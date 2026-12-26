@@ -217,7 +217,7 @@ FAULTS = [
     ("a combination of no axis", "programs.txt", "without MODE=holes MARKS=1", "without MODE=water MARKS=1", "without AXIS=value"),
     ("a define for a value of no axis", "programs.txt", "define FORMS_SOLID if MODE=solid", "define FORMS_SOLID if MODE=water", "if AXIS=value"),
     ("the prelude's block's number for a block of its own", "forms/tile.frag", "layout(location = 0) in vec2 in_uv;", "QVR_VIEW_BLOCK(QVR_VB_EYES) Mine { vec4 Radius; };\nlayout(location = 0) in vec2 in_uv;", "the prelude's QvrEyes has that one"),
-    ("another buffer at a number of the view's", "forms/tile.frag", "layout(location = 0) in vec2 in_uv;", "QVR_VIEW_BUFFER(QVR_VS_LIGHTS) Others { vec4 Other[]; };\nlayout(location = 0) in vec2 in_uv;", "FormsLights has that one"),
+    ("another buffer at a number of the view's", "forms/tile.frag", "layout(location = 0) in vec2 in_uv;", "QVR_VIEW_BUFFER(QVR_VS_LIGHTS) Others { vec4 Other[]; };\nlayout(location = 0) in vec2 in_uv;", "LightBuffer has that one"),
     ("a prelude's name at another place", "forms/tile.frag", "layout(location = 0) in vec2 in_uv;", "QVR_BUFFER(6) buffer QvrBlock { uint Count; };\nlayout(location = 0) in vec2 in_uv;", "the prelude has that name"),
     ("a bit of the settings word that nobody has", "forms/surface.frag", "(QVR_SETTINGS & QVR_MODEL_NO_GLOW)", "(QVR_SETTINGS & 0x40000000u)", "QVR_SETTINGS: bit 30"),
     ("more bits of the settings word than a setting has", "forms/surface.frag", "(QVR_SHADOW_FILTER > 1u)", "((QVR_SETTINGS >> 22) > 1u)", "QVR_SETTINGS: bit 30, 31"),

@@ -1,0 +1,6 @@
+--- alias/sprites.frag
++++ alias/sprites.frag
+@@ -12,3 +12,2 @@
+ QVR_VIEW_IMAGE(QVR_VI_DISTANCES) sampler2DArray SceneDistances; // QVR: soft sprites (vr/vr_water.cpp's opaqueSceneDistances)
+-#define QVR_RETRO_LUT QVR_RETRO_LUT_UNIT_SPRITE
+ #include "common/retro.glsl" // retro textures (vr/vr_retro.h)

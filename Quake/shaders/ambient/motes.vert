@@ -1,20 +1,23 @@
 #include "common/framedata.glsl"
 
-layout(location = 1) uniform vec4 Eye;      // xyz, w the clock (s)
-layout(location = 2) uniform vec4 Look;     // x half size (units), y brightness, z twinkle, w far
-layout(location = 3) uniform vec4 Vol0;     // xyz base, w kind (0 column, 1 cone, 2 ball, 3 the sun volume's lit air)
-layout(location = 4) uniform vec4 Vol1;     // xyz axis, w length
-layout(location = 5) uniform vec4 Vol2;     // rgb light, w radius
-layout(location = 6) uniform vec4 Vol3;     // x seed, y ash share, z ash rise (u/s), w fade
-layout(location = 7) uniform vec4 Drift;    // xyz the wind's drift (u/s), w wander (units)
-layout(location = 8) uniform vec4 Tiles;    // a moving light's: xyz its first world tile, w motes a tile (0: none)
-layout(location = 9) uniform vec4 TileDims; // xyz its tiles each way, w a tile's size (units)
-layout(location = 10) uniform vec4 Pixels;  // x a mote's most pixels across, y an ash flake's
-layout(location = 11) uniform vec4 SunTexU; // kind 3: world to the sun volume's 0..1, a row each
-layout(location = 12) uniform vec4 SunTexV;
-layout(location = 13) uniform vec4 SunTexW;
-layout(location = 14) uniform vec4 SunLit;  // kind 3: x, y the light (0..1) a mote fades in over
-layout(binding = 9) uniform sampler3D SunVolume; // kind 3: the baked sun light (vr_amb_sunvol.cpp)
+QVR_BLOCK
+{
+	vec4 Eye;      // xyz, w the clock (s)
+	vec4 Look;     // x half size (units), y brightness, z twinkle, w far
+	vec4 Vol0;     // xyz base, w kind (0 column, 1 cone, 2 ball, 3 the sun volume's lit air)
+	vec4 Vol1;     // xyz axis, w length
+	vec4 Vol2;     // rgb light, w radius
+	vec4 Vol3;     // x seed, y ash share, z ash rise (u/s), w fade
+	vec4 Drift;    // xyz the wind's drift (u/s), w wander (units)
+	vec4 Tiles;    // a moving light's: xyz its first world tile, w motes a tile (0: none)
+	vec4 TileDims; // xyz its tiles each way, w a tile's size (units)
+	vec4 Pixels;  // x a mote's most pixels across, y an ash flake's
+	vec4 SunTexU; // kind 3: world to the sun volume's 0..1, a row each
+	vec4 SunTexV;
+	vec4 SunTexW;
+	vec4 SunLit;  // kind 3: x, y the light (0..1) a mote fades in over
+};
+QVR_VIEW_IMAGE(QVR_VI_SUN_VOLUME) sampler3D SunVolume; // kind 3: the baked sun light (vr_amb_sunvol.cpp)
 layout(location = 0) out vec4 vColor;       // premultiplied
 
 uint AmbPcg(uint v)
@@ -59,7 +62,7 @@ void main()
     vec3 side = normalize(cross(ax, abs(ax.z) < 0.9 ? vec3(0.0, 0.0, 1.0) : vec3(1.0, 0.0, 0.0)));
     vec3 up2 = cross(ax, side);
     float t = Eye.w;
-    uint inst = uint(gl_InstanceID);
+    uint inst = uint(QVR_INSTANCE);
     uint perTile = uint(Tiles.w);
     ivec3 tile = ivec3(0);
     uint id;
@@ -139,7 +142,7 @@ void main()
     float glint = 1.0 - Look.z + Look.z * (0.5 + 0.5 * sin(t * (0.5 + 1.0 * r.w) + r.w * 50.0));
     vec3 lit = Vol2.rgb * Look.y;
     vColor = ash ? vec4(lit * 0.22 + vec3(0.025), 0.6) * f : vec4(lit * (f * glint), 0.0);
-    int v = gl_VertexID;
+    int v = gl_VertexIndex;
     vec2 k = vec2((v == 1 || v == 2 || v == 4) ? 1.0 : -1.0, (v == 2 || v == 4 || v == 5) ? 1.0 : -1.0);
     gl_Position = c + vec4(k * (px / SceneViewport.zw) * c.w, 0.0, 0.0);
 }

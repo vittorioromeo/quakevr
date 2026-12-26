@@ -1,0 +1,6 @@
+--- sky/cubemap.vert
++++ sky/cubemap.vert
+@@ -1,2 +1,2 @@
+-#include "world/bindless.glsl"
++#include "sky/cubemap_block.glsl"
+ #include "common/framedata.glsl"

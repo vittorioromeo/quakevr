@@ -7,8 +7,8 @@
 #include "world/holes.glsl"
 
 const uint QVR_CF_WORLD_STATIC = 0x40000000u; // (WORLD_CALLDATA_BUFFER's: the carved world's boxes, vr/vr_geomod.cpp)
-layout(location=0) flat in uint in_flags;
-layout(location=2) in vec3 in_pos;
+layout(location=7) flat in uint in_flags;
+layout(location=0) in vec3 in_pos;
 layout(location=0) out vec4 qvr_holes_depth;
 
 void main()

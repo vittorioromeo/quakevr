@@ -2,11 +2,14 @@
 #include "common/framedata.glsl"
 #include "common/noise.glsl"
 
-layout(binding=0) uniform sampler2D Tex;
-layout(binding=1) uniform sampler2D SceneDistances; // QVR: soft sprites (vr/vr_water.cpp's opaqueSceneDistances)
-layout(location=0) uniform vec4 Soft; // QVR: x the fade distance (0: none), y 1: soft (premultiplied, after the translucent pass: r_sprite.c)
-layout(location=1) uniform vec4 RetroSprite; // QVR: retro textures (vr/vr_retro.h): x the set (0 none), yz the texture's Quake size
-#define QVR_RETRO_LUT QVR_RETRO_LUT_UNIT_SPRITE
+QVR_BLOCK
+{
+	vec4 Soft; // QVR: x the fade distance (0: none), y 1: soft (premultiplied, after the translucent pass: r_sprite.c)
+	vec4 RetroSprite; // QVR: retro textures (vr/vr_retro.h): x the set (0 none), yz the texture's Quake size
+	QVR_TEX Tex_;
+};
+#define Tex QVR_2D(Tex_)
+QVR_VIEW_IMAGE(QVR_VI_DISTANCES) sampler2DArray SceneDistances; // QVR: soft sprites (vr/vr_water.cpp's opaqueSceneDistances)
 #include "common/retro.glsl" // retro textures (vr/vr_retro.h)
 
 layout(location=0) in vec2 in_uv;
@@ -18,11 +21,11 @@ layout(location=0) out vec4 out_fragcolor;
 #include "common/behind_gate.glsl" // behind a teleporter shown in this view
 void main()
 {
-	vec2 duvdx = dFdx(in_uv), duvdy = dFdy(in_uv); // QVR: retro textures
-	vec3 dpdx = dFdx(in_pos), dpdy = dFdy(in_pos);
+	vec2 duvdx = dFdx(in_uv), duvdy = QVR_DFDY(in_uv); // QVR: retro textures
+	vec3 dpdx = dFdx(in_pos), dpdy = QVR_DFDY(in_pos);
 	if (RetroInfo.x > 0.0 && RetroSprite.x >= 0.5)
 		RetroBegin(RetroSprite.x, RetroSprite.yz, duvdx, duvdy, dpdx, dpdy, normalize(cross(dpdx, dpdy)));
-	vec4 result = Retro > 0 ? RetroSample(Tex, in_uv, duvdx, duvdy, true) : texture(Tex, in_uv);
+	vec4 result = Retro > 0 ? RetroSample(Tex_, in_uv, duvdx, duvdy, true) : texture(Tex, in_uv);
 	// QVR: hidden by the view through the gate (a see-through surface: no depth); after the derivatives and the
 	// texture read, which a discard before them leaves undefined
 	if (BehindShownGate(in_pos + EyePos))
@@ -47,8 +50,8 @@ void main()
 		float f = 1.0;
 		if (Soft.x > 0.0)
 		{
-			ivec2 p = min(ivec2(gl_FragCoord.xy) >> 1, textureSize(SceneDistances, 0) - 1);
-			f = clamp((texelFetch(SceneDistances, p, 0).r - in_depth) / Soft.x, 0.0, 1.0);
+			ivec2 p = min(ivec2(QVR_FRAGCOORD.xy) >> 1, textureSize(SceneDistances, 0).xy - 1);
+			f = clamp((texelFetch(SceneDistances, ivec3(p, QVR_VIEW), 0).r - in_depth) / Soft.x, 0.0, 1.0);
 			f = f * f * (3.0 - 2.0 * f);
 			if (f < 0.004)
 				discard; // nor its depth

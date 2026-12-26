@@ -1,7 +1,7 @@
 // the retro textures' reads (QVR_RETRO_GLSL, twice: QVR_SAMPLER_TWINS)
 vec4 RetroTap(QVR_S tex, vec2 cell, float lod, bool quant)
 {
-	vec4 c = textureLod(tex, QVR_UV((cell + 0.5) / RetroGrid), lod);
+	vec4 c = textureLod(QVR_T(tex), QVR_UV((cell + 0.5) / RetroGrid), lod);
 	if (quant)
 		c.rgb = RetroQuant(c.rgb, cell);
 	return c;
@@ -14,7 +14,7 @@ vec4 RetroBlocks(QVR_S tex, vec2 uv, vec2 duvdx, vec2 duvdy, bool quant)
 	vec2 i = floor(p), f = p - i;
 	vec2 w = (abs(duvdx) + abs(duvdy)) * RetroGrid * RetroP0.y;
 	f = clamp((f - 0.5) / max(w, vec2(1e-4)) + 0.5, 0.0, 1.0);
-	vec2 size = vec2(textureSize(tex, 0).xy);
+	vec2 size = vec2(textureSize(QVR_T(tex), 0).xy);
 	vec2 tb = size / RetroGrid, ex = duvdx * size, ey = duvdy * size;
 	float lod = max(RetroP2.x > 0.0 ? log2(max(max(tb.x, tb.y), 1.0)) : 0.0, 0.5 * log2(max(max(dot(ex, ex), dot(ey, ey)), 1.0)));
 	bvec2 edge = bvec2(f.x > 0.0 && f.x < 1.0, f.y > 0.0 && f.y < 1.0);
@@ -33,8 +33,8 @@ vec4 RetroBlocks(QVR_S tex, vec2 uv, vec2 duvdx, vec2 duvdy, bool quant)
 }
 vec4 RetroSmooth(QVR_S tex, vec2 uv, vec2 duvdx, vec2 duvdy, bool quant)
 {
-	vec2 size = vec2(textureSize(tex, 0).xy), ex = duvdx * size, ey = duvdy * size;
-	vec4 c = RetroLodReads ? textureLod(tex, QVR_UV(uv), 0.5 * log2(max(max(dot(ex, ex), dot(ey, ey)), 1e-8))) : textureGrad(tex, QVR_UV(uv), duvdx, duvdy);
+	vec2 size = vec2(textureSize(QVR_T(tex), 0).xy), ex = duvdx * size, ey = duvdy * size;
+	vec4 c = RetroLodReads ? textureLod(QVR_T(tex), QVR_UV(uv), 0.5 * log2(max(max(dot(ex, ex), dot(ey, ey)), 1e-8))) : textureGrad(QVR_T(tex), QVR_UV(uv), duvdx, duvdy);
 	if (quant)
 		c.rgb = RetroQuant(c.rgb, floor(uv * RetroGrid));
 	return c;
@@ -53,7 +53,7 @@ vec4 RetroAux(QVR_S tex, vec2 uv, vec2 duvdx, vec2 duvdy)
 {
 	float k = Retro > 0 && RetroP0.w > 0.0 ? RetroP1.w * (1.0 - RetroFar) : 0.0;
 	if (k <= 0.0)
-		return textureGrad(tex, QVR_UV(uv), duvdx, duvdy);
+		return textureGrad(QVR_T(tex), QVR_UV(uv), duvdx, duvdy);
 	vec4 b = RetroBlocks(tex, uv, duvdx, duvdy, false);
-	return k >= 1.0 ? b : mix(textureGrad(tex, QVR_UV(uv), duvdx, duvdy), b, k);
+	return k >= 1.0 ? b : mix(textureGrad(QVR_T(tex), QVR_UV(uv), duvdx, duvdy), b, k);
 }

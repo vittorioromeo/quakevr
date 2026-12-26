@@ -1,4 +1,4 @@
-layout(std430, binding=0) restrict readonly buffer PaletteBuffer
+QVR_BUFFER(0) readonly buffer PaletteBuffer
 {
 	uint Palette[256];
 };

@@ -128,11 +128,11 @@
 #endif
 
 // HLSL, GLSL
-#if NIS_HLSL==0 && !defined(NIS_GLSL)
+#if NIS_HLSL == 0 && !defined(NIS_GLSL)
 #define NIS_GLSL 1
 #endif
 #if NIS_HLSL_6_2 || (!NIS_GLSL && !NIS_HLSL)
-#if defined(NIS_HLSL)
+#ifdef NIS_HLSL
 #undef NIS_HLSL
 #endif
 #define NIS_HLSL 1
@@ -209,13 +209,13 @@
 #define NVH2 NVF2
 #define NVH3 NVF3
 #define NVH4 NVF4
-#endif  // NIS_USE_HALF_PRECISION
+#endif // NIS_USE_HALF_PRECISION
 #define NVSHARED shared
-#define NVTEX_LOAD(x, pos) texelFetch(sampler2D(x, samplerLinearClamp), pos, 0)
-#define NVTEX_SAMPLE(x, sampler, pos) textureLod(sampler2D(x, sampler), pos, 0)
-#define NVTEX_SAMPLE_RED(x, sampler, pos) textureGather(sampler2D(x, sampler), pos, 0)
-#define NVTEX_SAMPLE_GREEN(x, sampler, pos) textureGather(sampler2D(x, sampler), pos, 1)
-#define NVTEX_SAMPLE_BLUE(x, sampler, pos) textureGather(sampler2D(x, sampler), pos, 2)
+#define NVTEX_LOAD(x, pos) texelFetch(x, pos, 0)
+#define NVTEX_SAMPLE(x, sampler, pos) textureLod(x, vec3(pos, 0.0), 0.0)
+#define NVTEX_SAMPLE_RED(x, sampler, pos) textureGather(x, vec3(pos, 0.0), 0)
+#define NVTEX_SAMPLE_GREEN(x, sampler, pos) textureGather(x, vec3(pos, 0.0), 1)
+#define NVTEX_SAMPLE_BLUE(x, sampler, pos) textureGather(x, vec3(pos, 0.0), 2)
 #define NVTEX_STORE(x, pos, v) imageStore(x, NVI2(pos), v)
 #define saturate(x) clamp(x, 0, 1)
 #define lerp(a, b, x) mix(a, b, x)
@@ -355,7 +355,7 @@ void LoadFilterBanksSh(NVI i0) {
     // Load up filter banks to shared memory
     // The work is spread over (kPhaseCount * 2) threads
     NVI i = i0;
-#if( kPhaseCount * 2 > NIS_THREAD_GROUP_SIZE )
+#if (kPhaseCount * 2 > NIS_THREAD_GROUP_SIZE)
     for (; i < kPhaseCount * 2; i += NIS_THREAD_GROUP_SIZE)
 #else
     if (i < kPhaseCount * 2)
@@ -384,7 +384,6 @@ void LoadFilterBanksSh(NVI i0) {
         }
     }
 }
-
 
 NVF CalcLTI(NVF p0, NVF p1, NVF p2, NVF p3, NVF p4, NVF p5, NVI phase_index)
 {
@@ -584,7 +583,6 @@ NVF AddDirFilters(NVF p[6][6], NVF phase_x_frac, NVF phase_y_frac, NVI phase_x_f
     }
     return f;
 }
-
 
 //-----------------------------------------------------------------------------------------------
 // NVScaler

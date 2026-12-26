@@ -1,47 +1,19 @@
 #include "common/constants.glsl"
-#ifdef QVR_PROBE_MPNOWORLD // qworld, vr_gles_define's probe: vr_gl_mediump left out of the world's shader
-#undef QVR_MP
-#define QVR_MP
-#endif
-#if BINDLESS
-	#extension GL_ARB_bindless_texture : require
-	#define QVR_WUV(x) (x)
-#elif defined(QVR_WORLD_ARRAYS) // the bound path's array twins (vr/vr_worldarrays.cpp): the call's layer in all four
-	layout(binding=0) uniform QVR_MP sampler2DArray Tex;
-	layout(binding=1) uniform QVR_MP sampler2DArray FullbrightTex;
-	layout(binding=3) uniform sampler2DArray NormalTex;
-	layout(binding=11) uniform sampler2DArray SpecTex;
-	#define QVR_WLAYER_DECL
-	float WLayer = 0.0;
-	#define QVR_WUV(x) vec3(x, WLayer)
-	layout(location=9) flat in float in_layer;
-#else
-	#define QVR_WUV(x) (x)
-	layout(binding=0) uniform QVR_MP sampler2D Tex;
-	layout(binding=1) uniform QVR_MP sampler2D FullbrightTex;
-	layout(binding=3) uniform sampler2D NormalTex; // QVR
-	layout(binding=11) uniform sampler2D SpecTex; // QVR: an external pack's specular map (CF_SPECMAP)
-#endif
-layout(binding=2) uniform QVR_MP sampler2D LMTex;
-layout(binding=9) uniform sampler2D LuxTex; // QVR: the baked light's directions (deluxemaps: r_brush.c), as LMTex
-#ifdef QVR_NOLIGHTS
-layout(binding=15) uniform QVR_MP sampler2D DlightTex; // QVR: C5g, the dynamic lights summed on the CPU (vr_gl_world_dlmap), as LMTex
+QVR_VIEW_IMAGE(QVR_VI_LIGHTMAP) QVR_MP sampler2D LMTex;
+QVR_VIEW_IMAGE(QVR_VI_LIGHTDIRS) sampler2D LuxTex; // QVR: the baked light's directions (deluxemaps: r_brush.c), as LMTex
+#if QVR_NOLIGHTS
+QVR_VIEW_IMAGE(QVR_VI_DLIGHTMAP) QVR_MP sampler2D DlightTex; // QVR: C5g, the dynamic lights summed on the CPU (vr_gl_world_dlmap), as LMTex
 #endif
 
 #include "common/framedata.glsl"
 #define OIT_MAX SceneTone.x // QVR: translucent faces as bright as opaque ones in the eyes' float scene (a teleporter's view through)
 #include "lighting/lights.glsl"
-#define LIGHT_CLUSTER_IMAGE_MODE readonly
 #include "lighting/cluster_image.glsl"
-#define QVR_RETRO_LUT QVR_RETRO_LUT_UNIT_WORLD
 #include "common/retro.glsl" // retro textures (vr_retro.h)
 #include "lighting/shadows.glsl"
 #include "lighting/ao.glsl"
 // the calls' and instances' blocks are never read here: not even declared where the driver has few storage
 // blocks (std430 blocks count as active by the specification, read or not: with them the lit world has 6)
-#ifdef QVR_FEW_STORAGE_BLOCKS
-#define QVR_NO_CALL_BLOCKS
-#endif
 #include "world/calls.glsl"
 #include "world/instances.glsl"
 // the carved world's boxes (vr/vr_geomod_draw.cpp): the world's own fragment inside one is discarded
@@ -52,59 +24,57 @@ layout(binding=15) uniform QVR_MP sampler2D DlightTex; // QVR: C5g, the dynamic 
 #include "common/noise.glsl"
 #include "world/liquid.glsl"
 
-layout(location=0) flat in uint in_flags;
-layout(location=1) flat in float in_alpha;
-layout(location=2) in vec3 in_pos;
+layout(location=7) flat in uint in_flags;
+layout(location=15) flat in float in_alpha;
+layout(location=0) in vec3 in_pos;
 #if MODE == WORLDSHADER_ALPHATEST
-	layout(location=3) centroid in vec2 in_uv;
+	layout(location=1) centroid in vec2 in_uv;
 #else
-	layout(location=3) in vec2 in_uv;
+	layout(location=1) in vec2 in_uv;
 #endif
-#ifdef QVR_PROBE_NOCENTROID // vr_gles_define's probe (C4g)
-layout(location=4) in vec2 in_lmuv;
-#else
-layout(location=4) centroid in vec2 in_lmuv;
+layout(location=2) centroid in vec2 in_lmuv;
+layout(location=0, component=3) in float in_depth;
+layout(location=3) noperspective in vec2 in_coord;
+layout(location=9) flat in QVR_MP vec4 in_styles;
+layout(location=15, component=1) flat in float in_lmofs;
+layout(location=8) flat in uvec4 in_textures;
+#define Tex_ in_textures.x
+#define FullbrightTex_ in_textures.y
+#define NormalTex_ in_textures.z
+#define SpecTex_ in_textures.w
+#define Tex QVR_T(Tex_)
+#define FullbrightTex QVR_T(FullbrightTex_)
+#define NormalTex QVR_T(NormalTex_)
+#if WORLD_ARRAYS
+layout(location=16, component=1) flat in float in_layer;
 #endif
-layout(location=5) in float in_depth;
-#ifdef QVR_NOPERSP_W // QVR: ES without NV_shader_noperspective_interpolation: w-multiplied (vr/vr_glsafe.cpp esHeader)
-layout(location=6) in vec2 in_coord_w;
-#define in_coord (in_coord_w * gl_FragCoord.w)
-#else
-layout(location=6) noperspective in vec2 in_coord;
-#endif
-layout(location=7) flat in QVR_MP vec4 in_styles;
-layout(location=8) flat in float in_lmofs;
-#if BINDLESS
-	layout(location=9) flat in uvec4 in_samplers;
 // the world fragment shader's Quake VR inputs
-	layout(location=11) flat in uvec4 in_nmsampler; // QVR: the normal map, the specular map
-#endif
-layout(location=10) flat in float in_glow; // QVR
-layout(location=12) flat in float in_pdepth; // QVR: parallax mapping
-layout(location=13) flat in vec4 in_uvclamp; // QVR
-layout(location=14) flat in vec4 in_detail; // QVR: detail textures (vr/vr_detail.cpp)
-layout(location=15) flat in float in_aoself; // QVR: dynamic ambient occlusion's own group (vr/vr_ao.cpp)
-layout(location=16) flat in vec4 in_extmat; // QVR: the external maps' numbers (vr/vr_extmaps.cpp)
-layout(location=17) in vec3 in_boxpos; // QVR: a held prop's blood (BoxWounds)
-layout(location=18) flat in vec4 in_wound; // QVR: its box mask: x its layer + 1 (0 none), yz its size in texels, w the blood's opacity
-layout(location=19) flat in vec4 in_retro; // QVR: retro textures (vr_retro.h): xy the texture's Quake size, z the set
-#if !defined(GL_ES) && MODE != 2
-	layout(location=23) flat in vec2 in_puddle;
+layout(location=15, component=2) flat in float in_glow; // QVR
+layout(location=15, component=3) flat in float in_pdepth; // QVR: parallax mapping
+layout(location=10) flat in vec4 in_uvclamp; // QVR
+layout(location=11) flat in vec4 in_detail; // QVR: detail textures (vr/vr_detail.cpp)
+layout(location=16) flat in float in_aoself; // QVR: dynamic ambient occlusion's own group (vr/vr_ao.cpp)
+layout(location=12) flat in vec4 in_extmat; // QVR: the external maps' numbers (vr/vr_extmaps.cpp)
+layout(location=4) in vec3 in_boxpos; // QVR: a held prop's blood (BoxWounds)
+layout(location=13) flat in vec4 in_wound; // QVR: its box mask: x its layer + 1 (0 none), yz its size in texels, w the blood's opacity
+layout(location=14) flat in vec4 in_retro; // QVR: retro textures (vr_retro.h): xy the texture's Quake size, z the set
+#if !defined(QVR_QUEST) && MODE != 2
+	layout(location=16, component=2) flat in vec2 in_puddle;
 #endif
 #if MODE == WORLDSHADER_WATER
 // the world fragment shader's Quake VR inputs
-	layout(location=20) in float in_rim; // QVR: the shoreline foam's distance (LiquidFoam)
+	layout(location=4, component=3) in float in_rim; // QVR: the shoreline foam's distance (LiquidFoam)
 #endif
 // the world fragment shader's
-#ifndef QVR_NOMARKS
-layout(location=21) in vec2 in_grime; // QVR: the permanent decals' layer (QVR_PERMDECAL_FUNCTIONS)
-layout(location=22) flat in vec2 in_grimepages; // QVR
+#if !QVR_NOMARKS
+layout(location=5) in vec2 in_grime; // QVR: the permanent decals' layer (QVR_PERMDECAL_FUNCTIONS)
+layout(location=17) flat in vec2 in_grimepages; // QVR
 #endif // the permanent decals' layer (vr/vr_permdecals.cpp)
-#ifdef QVR_BOUGHS_LIVE
-layout(std140, binding=4) uniform BoughBlock { vec4 BoughParams; vec4 BoughBend[1024]; vec4 BoughRect[1024]; };
-layout(location=24) flat in float in_bough;
-layout(location=25) in vec2 in_boughuv;
-layout(binding=20) uniform sampler2D BoughMap;
+#if QVR_BOUGHS_LIVE
+QVR_VIEW_BLOCK(QVR_VB_BOUGHS) BoughBlock { vec4 BoughParams; vec4 BoughBend[1024]; vec4 BoughRect[1024]; };
+layout(location=17, component=2) flat in float in_bough;
+layout(location=5, component=2) in vec2 in_boughuv;
+QVR_VIEW_IMAGE(QVR_VI_BOUGH_MAP) sampler2D BoughMap;
 #define QVR_HASH12_NAME BoughHash
 #include "common/hash12.glsl"
 #include "ambient/fire_clock.glsl"
@@ -150,7 +120,7 @@ vec3 QvrBoughLook(inout vec4 result, vec2 uv, vec2 size)
 
 // detail, parallax, specular anti-aliasing, the baked light's bumps, the decals
 #include "ambient/rainmap.glsl"
-#if !defined(GL_ES) && MODE != 2
+#if !defined(QVR_QUEST) && MODE != 2
 #define QVR_WET
 float WetHash(vec2 p)
 {
@@ -204,7 +174,7 @@ float WetPool(vec2 at, float h, float much) // 0 dry .. 1 under water: vr_puddle
 #include "world/flash_liquid.glsl"
 // detail textures (vr/vr_detail.cpp, vr_detail): a fine grain (stone, metal, wood, grime...) from a texture array,
 // multiplied over the world's textures close to the eye. Needs the frame data (Detail).
-layout(binding=12) uniform sampler2DArray DetailTex;
+QVR_VIEW_IMAGE(QVR_VI_DETAIL) sampler2DArray DetailTex;
 
 // The factor to multiply a texture's colour by (1 on average): d the call's detail (s and t scales, s < 0 the axes
 // swapped; the strength; the layer), uv its coordinates (after parallax) and their screen derivatives dx and dy, dist
@@ -243,10 +213,10 @@ float DetailFactor(vec4 d, vec2 uv, vec2 dx, vec2 dy, float dist)
 // its centre, a unit that side). A surface reads the cell of the way it faces most (its normal's largest axis, in the
 // model's own frame) and of the side of the centre it is on. Read and dithered as the monsters' masks (WoundsAt):
 // sharp, chunky, Quake's reds. x blood, y char, z wet (0 or 1), w the blood's red.
-layout(binding=13) uniform sampler2DArray WoundMasks; // QVR: (vr/vr_wounds.cpp)
+QVR_VIEW_IMAGE(QVR_VI_WOUNDS) sampler2DArray WoundMasks; // QVR: (vr/vr_wounds.cpp)
 vec4 BoxWounds(vec3 q, vec4 wi)
 {
-	vec3 n = abs(cross(dFdx(q), dFdy(q)));
+	vec3 n = abs(cross(dFdx(q), QVR_DFDY(q)));
 	int a = n.x >= n.y && n.x >= n.z ? 0 : n.y >= n.z ? 1 : 2;
 	int r = a * 2 + (q[a] >= 0.0 ? 0 : 1);
 	vec2 uv = (a == 0 ? q.yz : a == 1 ? q.xz : q.xy) + 0.5;
@@ -263,11 +233,7 @@ vec4 BoxWounds(vec3 q, vec4 wi)
 }
 #include "world/decals.glsl"
 #include "world/permdecals.glsl"
-// the functions reading a texture, twice where the world's textures are in arrays (QVR_WORLD_ARRAYS: the bound
-// path's array twins, vr/vr_worldarrays.cpp): for sampler2D, then for sampler2DArray (the layer: WLayer, the call's,
-// the same in all four of its arrays). `funcs` names the sampler type QVR_S and wraps each coordinate in QVR_UV().
-#define QVR_S sampler2D
-#define QVR_UV(x) (x)
+#include "common/texture_form.glsl"
 // the marks' blood in the textures' relief (after QVR_PERMDECAL_FUNCTIONS; twice: QVR_SAMPLER_TWINS)
 // bloodrelief (vr_gore_relief, BloodInfo.y): blood on a texture with heights is a film of its own thickness: thicker in
 // the grooves, thin to nearly nothing on what stands out of it, less so in a pool's deep middle. `m` the blood's (or any
@@ -290,56 +256,14 @@ vec3 BloodRelief(QVR_S tex, vec3 m, vec2 uv, vec2 duvdx, vec2 duvdy, vec2 lq, ve
 		grid = tsize;
 	vec2 span = (abs(duvdx) + abs(duvdy)) * grid;
 	vec2 at = grid.x > 0.0 && max(span.x, span.y) < 1.0 ? (floor(uv * grid) + 0.5) / grid : uv;
-	vec2 size = vec2(textureSize(tex, 0).xy);
-	float height = textureGrad(tex, QVR_UV(at), duvdx, duvdy).a;
-	float around = textureLod(tex, QVR_UV(uv), max(log2(max(size.x, size.y)) - 3.0, 0.0)).a; // (an eighth of the texture)
+	vec2 size = vec2(textureSize(QVR_T(tex), 0).xy);
+	float height = textureGrad(QVR_T(tex), QVR_UV(at), duvdx, duvdy).a;
+	float around = textureLod(QVR_T(tex), QVR_UV(uv), max(log2(max(size.x, size.y)) - 3.0, 0.0)).a; // (an eighth of the texture)
 	float low = clamp((around - height) * 3.0, -1.0, 1.0);
 	float deep = smoothstep(0.6, 0.97, 1.0 - hi);
 	film = exp2(low * (low > 0.0 ? 0.85 : 1.7 - 0.95 * deep) * BloodInfo.y * red);
 	return pow(max(m, vec3(1e-3)), vec3(film));
 }
-#undef QVR_S
-#undef QVR_UV
-#ifdef QVR_WORLD_ARRAYS
-#ifndef QVR_WLAYER_DECL
-#define QVR_WLAYER_DECL
-float WLayer = 0.0;
-#endif
-#define QVR_S sampler2DArray
-#define QVR_UV(x) vec3(x, WLayer)
-// the marks' blood in the textures' relief (after QVR_PERMDECAL_FUNCTIONS; twice: QVR_SAMPLER_TWINS)
-// bloodrelief (vr_gore_relief, BloodInfo.y): blood on a texture with heights is a film of its own thickness: thicker in
-// the grooves, thin to nearly nothing on what stands out of it, less so in a pool's deep middle. `m` the blood's (or any
-// marks') multiplier; `film` how thick it is there, times (1: as it was). Only blood's red is changed, by as much as it
-// is red, so that live blood and the same blood baked into the layer look alike. As blocky as the texture (PermDecalsLook).
-vec3 BloodRelief(QVR_S tex, vec3 m, vec2 uv, vec2 duvdx, vec2 duvdy, vec2 lq, vec2 tsize, out float film)
-{
-	film = 1.0;
-	float hi = max(m.g, m.b);
-	float red = clamp((m.r - hi) * 6.0, 0.0, 1.0);
-	if (BloodInfo.y <= 0.0 || red <= 0.0)
-		return m;
-	vec2 grid = vec2(0.0);
-	if (Retro > 0)
-	{
-		if (RetroP0.w > 0.0 && RetroFar < 1.0)
-			grid = RetroGrid;
-	}
-	else if (PermDecals.x > 2.5 || (PermDecals.x > 1.5 && lq.x > 0.0 && all(lessThan(abs(tsize - lq), vec2(0.5)))))
-		grid = tsize;
-	vec2 span = (abs(duvdx) + abs(duvdy)) * grid;
-	vec2 at = grid.x > 0.0 && max(span.x, span.y) < 1.0 ? (floor(uv * grid) + 0.5) / grid : uv;
-	vec2 size = vec2(textureSize(tex, 0).xy);
-	float height = textureGrad(tex, QVR_UV(at), duvdx, duvdy).a;
-	float around = textureLod(tex, QVR_UV(uv), max(log2(max(size.x, size.y)) - 3.0, 0.0)).a; // (an eighth of the texture)
-	float low = clamp((around - height) * 3.0, -1.0, 1.0);
-	float deep = smoothstep(0.6, 0.97, 1.0 - hi);
-	film = exp2(low * (low > 0.0 ? 0.85 : 1.7 - 0.95 * deep) * BloodInfo.y * red);
-	return pow(max(m, vec3(1e-3)), vec3(film));
-}
-#undef QVR_S
-#undef QVR_UV
-#endif
 // QVR: the screen derivatives of the baked light's brightness lum, for its bumps (BakedBump): the lightmap's slope
 // here, from its luxels in full precision, times how its coordinates change across the screen. dFdx of the filtered
 // light itself was 0 between steps of the filter's 8-bit weights (1/256 of a luxel) and of the 8-bit light, and a
@@ -393,7 +317,7 @@ vec2 LightmapLumDerivs(float lum)
 {
 	vec2 size = vec2(textureSize(LMTex, 0));
 	vec2 p = in_lmuv * size - 0.5; // in luxels, from the first's centre
-	vec2 dpx = dFdx(p), dpy = dFdy(p);
+	vec2 dpx = dFdx(p), dpy = QVR_DFDY(p);
 	vec2 c = floor(p), f = p - c; // the cell: luxels c (a) to c + 1 (e)
 	vec4 q0 = LightmapGreen((c + vec2(0., 0.)) / size, in_lmofs); // the 4 x 4 luxels c - 1 to c + 2, in 2 x 2 quads
 	vec4 q1 = LightmapGreen((c + vec2(2., 0.)) / size, in_lmofs);
@@ -411,43 +335,8 @@ vec2 LightmapLumDerivs(float lum)
 	return vec2(dot(g, dpx), dot(g, dpy));
 } // detail, parallax, specular anti-aliasing, the baked light's bumps
 #include "common/parallax_depth_out.glsl" // pixel depth offset (vr_parallax_depth_write): PDO 1 in glprogs.world_pdo only (solid, not OIT)
-// The ES lite world (VR_GLESWorldLite, C4i; QUEST_OPTIMISATIONS.md 6p): the features the settings turn off taken out of
-// the world's main() as constants, so that Adreno compiles none of their code (it pays for an untaken branch's
-// registers). Each is a uniform's switch that is then always off: retro textures (vr_retro 0: Retro stays 0), retro
-// lighting (vr_retrolight 0), normal maps (vr_normalmaps 0: LightTweak.w 0), the dynamic ambient occlusion
-// (vr_ao_dynamic and vr_ao_brush 0: no occluders), caustics (vr_water_caustics 0), detail textures (vr_detail 0). After
-// every function, so that only main()'s calls are replaced.
-#ifdef QVR_LITE_NORETRO
-// vr_gles_define's probe (C4k): the derivatives
-// consumed where RetroBegin took them, under a uniform's branch
-#if defined(QVR_PROBE_WANCHOR) && defined(QVR_WORLD_ARRAYS)
-#define RetroBegin(a, b, c, d, e, f, g) Retro = 0; if (RetroInfo.w > 1e30) WLayer += (c).x + (d).y
-#else
-// (set in main, not left to its global initializer: C4k,
-// QUEST_OPTIMISATIONS.md 6r)
-#define RetroBegin(a, b, c, d, e, f, g) Retro = 0
-#endif
-#endif
-#ifdef QVR_LITE_NORETROLIGHT
-#define RetroLightBegin(a, b, c, d, e, f)
-#define RetroLightmapUV(uv, s) (uv)
-#define RetroLightAt(p, b) (p)
-#define RetroShadowAt(p, l) (l)
-#define RetroLightWorld(a, b, c, d)
-#endif
-#ifdef QVR_LITE_NOBUMP
-vec4 QvrLiteLightTweak() { return vec4(LightTweak.xyz, 0.0); }
-#define LightTweak QvrLiteLightTweak()
-#endif
-#ifdef QVR_LITE_NOAO
-#define DynamicAO(p, n, s, c, d) 1.0
-#endif
-#ifdef QVR_LITE_NOCAUSTICS
-#define LiquidCaustics(p, n) 1.0
-#endif
-#ifdef QVR_LITE_NODETAIL
-#define DetailFactor(a, b, c, d, e) 1.0
-#endif // the ES lite world's features compiled out of main (VR_GLESWorldLite; QUEST_OPTIMISATIONS.md 6p)
+// Where a setting takes a feature out (QVR_SETTINGS), the switch it stands for is off in the frame's data too: a constant only so that Adreno compiles none
+// of its code (it pays for an untaken branch's registers: QUEST_OPTIMISATIONS.md 6p).
 void main()
 {
 // the Quake VR outputs written first (before any early return)
@@ -457,33 +346,25 @@ void main()
 	QVR_TEMPORAL_WRITE(0.0);
 #endif
 #if QVR_PDO
-	gl_FragDepth = gl_FragCoord.z; // QVR: the surface's own, unless the parallax mapping's hit is further
-#endif
-#ifdef QVR_PROBE_FSCONST // vr_gles_define's probe (vr/vr_glsafe.cpp): a constant magenta
-	out_fragcolor = vec4(1.0, 0.0, 1.0, 1.0);
-	return;
+	gl_FragDepth = QVR_FRAGCOORD.z; // QVR: the surface's own, unless the parallax mapping's hit is further
 #endif
 #if SHOW_WORLD_NORMALS
-	out_fragcolor = vec4(0.5 + 0.5 * normalize(cross(dFdx(in_pos), dFdy(in_pos))), 0.75);
+	out_fragcolor = vec4(0.5 + 0.5 * normalize(cross(dFdx(in_pos), QVR_DFDY(in_pos))), 0.75);
 	return;
 #endif
 // the bound path's array twins (QVR_WORLD_ARRAYS)
-#ifdef QVR_WORLD_ARRAYS
+#if WORLD_ARRAYS
 	WLayer = in_layer; // QVR
 #endif
 	QVR_MP vec3 fullbright = vec3(0.);
 	vec2 uv = in_uv;
 #if MODE == WORLDSHADER_WATER
 	uint liquid = LiquidKind(in_flags); // QVR: the waves (vr_water_waves) bend the texture a little
-	vec3 waves = LiquidWaves(in_pos, cross(dFdx(in_pos), dFdy(in_pos)), liquid);
+	vec3 waves = LiquidWaves(in_pos, cross(dFdx(in_pos), QVR_DFDY(in_pos)), liquid);
 	uv = LiquidWarp(uv, liquid) + waves.xy * vec2(0.02, -0.02);
 #endif
-	vec3 dpdx = dFdx(in_pos), dpdy = dFdy(in_pos); // QVR: the surface's frame, for the normal map (before any discard)
-	vec2 duvdx = dFdx(uv), duvdy = dFdy(uv);
-#ifdef QVR_PROBE_WIAO // vr_gles_define's probe (C4l): the coordinates' derivatives without dFdx (interpolateAtOffset), the colour read by textureGrad
-	duvdx = (interpolateAtOffset(in_uv, vec2(0.25, 0.0)) - interpolateAtOffset(in_uv, vec2(-0.25, 0.0))) * 2.0;
-	duvdy = (interpolateAtOffset(in_uv, vec2(0.0, 0.25)) - interpolateAtOffset(in_uv, vec2(0.0, -0.25))) * 2.0;
-#endif
+	vec3 dpdx = dFdx(in_pos), dpdy = QVR_DFDY(in_pos); // QVR: the surface's frame, for the normal map (before any discard)
+	vec2 duvdx = dFdx(uv), duvdy = QVR_DFDY(uv);
 	vec3 facing = normalize(cross(dpdx, dpdy)); // QVR: the surface's normal, towards the viewer
 	facing = dot(facing, EyePos - in_pos) < 0. ? -facing : facing;
 	QVR_MP vec3 specular_light = vec3(0.); // QVR: dynamic lights' sheen, added over the texture
@@ -493,56 +374,21 @@ void main()
 #if MODE == WORLDSHADER_SOLID
 #include "world/holes_discard.glsl"
 #endif
-#if BINDLESS
-	sampler2D NormalTex = sampler2D(in_nmsampler.xy); // QVR
-	sampler2D SpecTex = sampler2D(in_nmsampler.zw); // QVR
-	sampler2D Tex = sampler2D(in_samplers.xy);
-	sampler2D FullbrightTex = sampler2D(in_samplers.zw); // the texture itself without a fullbright one
-#endif
 	// QVR: parallax occlusion mapping (vr_parallax) moves where the textures are read; their mip level is still
 	// the surface's (the moved coordinates jump where the height field hides itself)
 	vec2 puv = uv;
-#ifdef QVR_PROBE_WNOPF // vr_gles_define's probe (C4k): the coordinates no longer the input's own (a uniform's branch that never moves them)
-	if (RetroInfo.w > 1e30)
-		puv = uv = uv + 1.0;
-#endif
-#ifndef QVR_PROBE_NORETRO // vr_gles_define's probe (C4e): no retro textures' start
 	RetroBegin(in_retro.z, in_retro.xy, duvdx, duvdy, dpdx, dpdy, facing); // retro textures (vr_retro.h; Retro 0: none); before the carved decals (their retro style's blocks)
-#endif
-#ifdef QVR_PROBE_RETRO // vr_gles_define's probe (C4f): red the pixel's retro set, green the call's, blue retro on (RetroInfo.x)
-	out_fragcolor = vec4(Retro > 0 ? 1.0 : 0.0, in_retro.z > 0.0 ? 1.0 : 0.0, RetroInfo.x > 0.0 ? 1.0 : 0.0, 1.0);
-	return;
-#endif
-#ifdef QVR_PROBE_LUTI // vr_gles_define's probe (C4f): the palette table's index for the texture's colour (grey), red where it is over 255
-	{
-		uint li = texelFetch(RetroLUT, ivec3(clamp(textureLod(Tex, QVR_WUV(uv), 0.0).rgb, 0.0, 1.0) * 127.0 + 0.5), 0).x;
-		out_fragcolor = li > 255u ? vec4(1.0, 0.0, 0.0, 1.0) : vec4(vec3(float(li) / 255.0), 1.0);
-		return;
-	}
-#endif
-#ifdef QVR_PROBE_UV // vr_gles_define's probe (C4f): the texture coordinates (red, green: their fractions), blue retro lighting on
-	out_fragcolor = vec4(fract(in_uv), RetroLight[2].w > 0. ? 1.0 : 0.0, 1.0);
-	return;
-#endif
-#ifdef QVR_PROBE_LOD0 // vr_gles_define's probe (C4f): the texture's top level, nothing else
-	out_fragcolor = vec4(textureLod(Tex, QVR_WUV(uv), 0.0).rgb, 1.0);
-	return;
-#endif
 #if MODE == WORLDSHADER_SOLID
-#if defined(QVR_PROBE_NOPARALLAX) || defined(QVR_LITE_NOPARALLAX) // vr_gles_define's probe (C4e); the ES lite world (C4g: VR_GLESWorldLite): no parallax code
-	bool parallax = false; // (a carved decal sets it: its moved coordinates read with textureGrad)
-#else
 // parallax: the instance's depth (was: the fullbright flag test here)
-	bool parallax = in_pdepth > 0.; // the instance's depth: the world's, an item box's (vr_parallax_items)
-#endif
+	bool parallax = (QVR_SETTINGS & QVR_NO_PARALLAX) == 0u && in_pdepth > 0.; // the instance's depth: the world's, an item box's (vr_parallax_items); a carved decal sets it too
 	ParallaxPlane = Parallax3.x; // QVR: where the polygon sits in the relief (1: its bottom, vr_lighting.cpp)
 	if (parallax)
-		puv = ParallaxUV(NormalTex, uv, duvdx, duvdy, dpdx, dpdy, facing, in_pos - EyePos, in_pdepth, Parallax.z, in_uvclamp);
+		puv = ParallaxUV(NormalTex_, uv, duvdx, duvdy, dpdx, dpdy, facing, in_pos - EyePos, in_pdepth, Parallax.z, in_uvclamp);
 #if QVR_PDO
 	if (ParallaxDist != 0. && Parallax2.w > 0.) // QVR: the hit's depth (bounded by the pre-pass's: glprogs.world_depth_pdo; nearer: raised)
 		gl_FragDepth = ParallaxFragDepth(ViewProj, in_pos, normalize(in_pos - EyePos), ParallaxDist, (in_flags & CF_USE_POLYGON_OFFSET) != 0u);
 #endif
-#if defined(QVR_PROBE_NOCARVE) || defined(QVR_LITE_NOCARVE) || defined(QVR_NOMARKS) // vr_gles_define's probe (C4e); the ES lite world (C4g): no carved decals' code
+#if QVR_NOMARKS
 	const bool carve_on = false;
 	const vec3 carve_bend = vec3(0.), carve_light = vec3(0.);
 	const float carve_dark = 1.;
@@ -557,7 +403,7 @@ void main()
 	bool carve_on = false;
 	vec3 carve_bend = vec3(0.), carve_light = vec3(0.);
 	float carve_dark = 1.;
-	if (DecalCarve.x > 0.0 && DecalClock.z > 0.0 && in_retro.w > 0.5)
+	if ((QVR_SETTINGS & QVR_NO_CARVE) == 0u && DecalCarve.x > 0.0 && DecalClock.z > 0.0 && in_retro.w > 0.5)
 	{
 		vec3 carve_pos = parallax ? in_pos + ParallaxShiftWorld(puv - uv, duvdx, duvdy, dpdx, dpdy) : in_pos;
 		vec3 carve_shift;
@@ -580,34 +426,32 @@ void main()
 	if (RetroLight[2].w > 0.)
 	{
 		vec2 rl_t = rl_lightmapped ? in_lmuv * (vec2(textureSize(LMTex, 0).xy) * 16.) - 8.0 : in_uv * in_retro.xy;
-		RetroLightBegin(rl_t, dFdx(rl_t), dFdy(rl_t), dpdx, dpdy, RetroLight[0]);
+		RetroLightBegin(rl_t, dFdx(rl_t), QVR_DFDY(rl_t), dpdx, dpdy, RetroLight[0]);
 	}
 	if ((in_flags & CF_USE_FULLBRIGHT) != 0u) // parallax: the moved coordinates
-		fullbright = Retro > 0 ? RetroSample(FullbrightTex, puv, duvdx, duvdy, false).rgb : parallax ? textureGrad(FullbrightTex, QVR_WUV(puv), duvdx, duvdy).rgb : texture(FullbrightTex, QVR_WUV(uv)).rgb;
+		fullbright = Retro > 0 ? RetroSample(FullbrightTex_, puv, duvdx, duvdy, false).rgb : parallax ? textureGrad(FullbrightTex, QVR_UV(puv), duvdx, duvdy).rgb : texture(FullbrightTex, QVR_UV(uv)).rgb;
 	QVR_MP vec4 result;
 	if (Retro > 0)
-		result = RetroSample(Tex, puv, duvdx, duvdy, true);
+		result = RetroSample(Tex_, puv, duvdx, duvdy, true);
 	else
 	{
-#if defined(QVR_PROBE_WIAO)
-	result = textureGrad(Tex, QVR_WUV(puv), duvdx, duvdy);
-#elif DITHER >= 2
+#if DITHER >= 2
 	if (parallax)
-		result = textureGrad(Tex, QVR_WUV(puv), duvdx * 0.5, duvdy * 0.5); // QVR: a mip bias of -1
+		result = textureGrad(Tex, QVR_UV(puv), duvdx * 0.5, duvdy * 0.5); // QVR: a mip bias of -1
 	else
-		result = texture(Tex, QVR_WUV(uv), -1.0);
+		result = texture(Tex, QVR_UV(uv), -1.0);
 #elif DITHER
 // parallax: the relief's texture coordinates
 	if (parallax)
-		result = textureGrad(Tex, QVR_WUV(puv), duvdx * 0.70710678, duvdy * 0.70710678); // QVR: -0.5
+		result = textureGrad(Tex, QVR_UV(puv), duvdx * 0.70710678, duvdy * 0.70710678); // QVR: -0.5
 	else
-		result = texture(Tex, QVR_WUV(uv), -0.5);
+		result = texture(Tex, QVR_UV(uv), -0.5);
 #else
 // vr_gles_define's probe (C4k): the level from main()'s derivatives, read by textureLod
 	if (parallax)
-		result = textureGrad(Tex, QVR_WUV(puv), duvdx, duvdy); // QVR
+		result = textureGrad(Tex, QVR_UV(puv), duvdx, duvdy); // QVR
 	else
-		result = texture(Tex, QVR_WUV(uv));
+		result = texture(Tex, QVR_UV(uv));
 #endif
 	}
 // carvetex -- a carved inside's tuned look (vr/vr_geomod_rock.cpp VR_GeomodCallLook): its saturation, then its
@@ -619,22 +463,8 @@ void main()
 		vec3 look = CarveLook[((in_flags & QVR_CF_LOOK) >> 8) - 1u].xyz;
 		result.rgb = max(mix(vec3(dot(result.rgb, vec3(0.299, 0.587, 0.114))), result.rgb, look.x) * look.y + look.z, 0.0);
 	}
-#ifdef QVR_PROBE_WLOD // vr_gles_define's probe (C4k): the level from main()'s derivatives, read by textureLod
-	{
-#ifdef QVR_PROBE_WLODFRESH // (the derivatives taken again here)
-		vec2 wts = vec2(textureSize(Tex, 0).xy), wdx = dFdx(in_uv) * wts, wdy = dFdy(in_uv) * wts;
-#else
-		vec2 wts = vec2(textureSize(Tex, 0).xy), wdx = duvdx * wts, wdy = duvdy * wts;
-#endif
-		result = textureLod(Tex, QVR_WUV(uv), max(0.5 * log2(max(dot(wdx, wdx), dot(wdy, wdy))), 0.0));
-	}
-#endif
-#ifdef QVR_PROBE_CUT1 // vr_gles_define's probe (C4e): the world's fragment shader cut here
-	out_fragcolor = result;
-	return;
-#endif
 #if MODE == WORLDSHADER_ALPHATEST
-#ifdef QVR_BOUGHS_LIVE // a tree's bough cut or burnt (vr/vr_treeboughs.cpp)
+#if QVR_BOUGHS_LIVE // a tree's bough cut or burnt (vr/vr_treeboughs.cpp)
 	vec3 boughfire = in_bough >= 0.0 ? QvrBoughLook(result, in_uv, vec2(textureSize(Tex, 0).xy)) : vec3(0.0);
 #endif
 	// QVR: alpha to coverage (vr_alpha_coverage with MSAA: ShadowFlags 64; opaque draws): the alpha sharpened to
@@ -647,7 +477,7 @@ void main()
 // detail textures close by; a liquid's unlit texture
 // detail textures close by; a liquid's unlit texture
 #if MODE != WORLDSHADER_WATER && !DITHER
-	bool detail_on = Detail.x > 0. && in_detail.z > 0. && (Retro <= 0 || RetroP2.z > 0.); // QVR: detail textures close by (vr/vr_detail.cpp); none where a retro set keeps none of the grain
+	bool detail_on = (QVR_SETTINGS & QVR_NO_DETAIL) == 0u && Detail.x > 0. && in_detail.z > 0. && (Retro <= 0 || RetroP2.z > 0.); // QVR: detail textures close by (vr/vr_detail.cpp); none where a retro set keeps none of the grain
 #if MODE == WORLDSHADER_SOLID
 	detail_on = detail_on && result.a > 0.; // not on fullbright texels (alpha 0)
 #endif
@@ -683,7 +513,7 @@ void main()
 // its fullbrights and sheen covered as much. Then the permanent decals' layer (QVR_PERMDECAL_FUNCTIONS), the world's
 // faces and its brush models' (the faces laid out: 4096 + 1 at least, both counts; where the parallax mapping moved the
 // texture to)
-#if MODE == WORLDSHADER_SOLID && !defined(QVR_NOMARKS)
+#if MODE == WORLDSHADER_SOLID && !QVR_NOMARKS
 	QVR_MP vec3 decal_mod = vec3(carve_dark); // (1: not carved here, QVR_WORLD_FS_CARVE)
 	float blood_wet = 0.0; // QVR: wet/glossy blood sheen (BloodSheen)
 	float blood_thick = 0.0; // QVR: liquid thickness for dynamic meniscus relief normal
@@ -696,7 +526,7 @@ void main()
 		vec3 decal_pos = parallax ? in_pos + ParallaxShiftWorld(puv - uv, duvdx, duvdy, dpdx, dpdy) : in_pos;
 		live_other = DecalsAt(decal_pos, in_pos, facing, dpdx, dpdy, live_bm, live_bc, live_bf);
 	}
-	vec2 grime_dx = dFdx(in_grime), grime_dy = dFdy(in_grime);
+	vec2 grime_dx = dFdx(in_grime), grime_dy = QVR_DFDY(in_grime);
 	vec4 perm = vec4(1.0, 1.0, 1.0, 0.0);
 	if (PermDecals.x > 0.0 && in_grimepages.y > 4096.5)
 	{
@@ -709,9 +539,8 @@ void main()
 	QVR_MP vec3 blood_union = mix(perm.rgb, min(live_bm, perm.rgb), step(0.001, live_bc));
 	vec3 blood_flat = blood_union; // (its surface lies level over the relief: the meniscus' thickness is this one's)
 	float blood_film = 1.0;
-#ifndef QVR_LITE_NOPARALLAX
-	blood_union = BloodRelief(NormalTex, blood_union, puv, duvdx, duvdy, in_retro.xy, vec2(textureSize(Tex, 0).xy), blood_film);
-#endif
+	if ((QVR_SETTINGS & QVR_NO_PARALLAX) == 0u)
+		blood_union = BloodRelief(NormalTex_, blood_union, puv, duvdx, duvdy, in_retro.xy, vec2(textureSize(Tex, 0).xy), blood_film);
 	QVR_MP vec3 total_marks = live_other * blood_union;
 	result.rgb *= total_marks;
 	fullbright *= total_marks;
@@ -732,10 +561,6 @@ void main()
 	const float blood_wet = 0.0;
 	const float blood_thick = 0.0;
 #endif // the decals on the world (vr/vr_decals.cpp)
-#ifdef QVR_PROBE_CUT2 // vr_gles_define's probe (C4e): the world's fragment shader cut here
-	out_fragcolor = result;
-	return;
-#endif
 
 	vec2 lmuv = in_lmuv;
 #if DITHER
@@ -745,10 +570,6 @@ void main()
 	if (rl_lightmapped && RetroLight[1].x > 0.) // retro lighting: the lightmap on its blocky grid (vr_retrolight.h)
 		lmuv = RetroLightmapUV(lmuv, vec2(textureSize(LMTex, 0).xy) * 16.);
 	QVR_MP vec4 lm0 = textureLod(LMTex, lmuv, 0.);
-#ifdef QVR_PROBE_LM // vr_gles_define's probe (C4f): the lightmap's first style as read
-	out_fragcolor = vec4(lm0.rgb, 1.0);
-	return;
-#endif
 	QVR_MP vec3 total_light;
 	if (in_styles.y < 0.) // single style fast path
 		total_light = in_styles.x * lm0.xyz;
@@ -772,36 +593,23 @@ void main()
 			);
 		}
 	}
-#ifdef QVR_PROBE_CUT3 // vr_gles_define's probe (C4e): the world's fragment shader cut here
-	out_fragcolor = vec4(result.rgb * total_light * 2.0, 1.0);
-	return;
-#endif
-#ifdef QVR_PROBE_CUT3T // vr_gles_define's probe (C4g): the texture alone at CUT3, the light kept live
-	out_fragcolor = vec4(result.rgb, 1.0);
-	if (total_light.r == 12345.678)
-		out_fragcolor.rgb = total_light;
-	return;
-#endif
 
 // light contrast, normal maps in the baked light, specular
 // light contrast, normal maps in the baked light, specular
 	if (LightTweak.x != 1. || AmbientLight.x > 0.) // QVR: the room's own fill light first (vr_ambient_light: a share of Quake's full light added to the lightmap), then the contrast about Quake's full light (vr_light_contrast): darker shade, lamps as bright
 	{
 		QVR_MP vec3 lt_x = max(total_light, vec3(0.)) * 2.0 + AmbientLight.x;
-#ifdef QVR_PROBE_OLDPOW // qworld, vr_gles_define's probe: the pow as before
-		total_light = 0.5 * pow(lt_x, vec3(LightTweak.x));
-#else
 		total_light = 0.5 * (LightTweak.x == 2.5 ? lt_x * lt_x * sqrt(lt_x) : pow(lt_x, vec3(LightTweak.x))); // qworld: the default contrast without the three pow (6 transcendentals a pixel)
-#endif
 	}
 
 	// QVR: the normal bent by the normal map (vr_normalmaps), for the baked light and the dynamic lights
 	vec3 bumped = facing;
 	vec3 luxdir = vec3(0.); // QVR: the baked light's real direction (deluxemaps), for its bumps and sheen; 0: none
 #if MODE != WORLDSHADER_WATER
-	if (LightTweak.w > 0.)
+	float normalmaps = (QVR_SETTINGS & QVR_NO_NORMALMAPS) != 0u ? 0.0 : LightTweak.w;
+	if (normalmaps > 0.)
 	{
-		bumped = BumpedNormal(NormalTex, puv, duvdx, duvdy, dpdx, dpdy, facing, in_extmat.x);
+		bumped = BumpedNormal(NormalTex_, puv, duvdx, duvdy, dpdx, dpdy, facing, in_extmat.x);
 		if (LightTweak.y > 0.)
 		{
 			vec4 lux = (ShadowFlags & 128u) != 0u ? LuxDirection(lmuv, facing, duvdx, duvdy, dpdx, dpdy) : vec4(0.);
@@ -828,15 +636,17 @@ void main()
 		vec3 carve_l = luxdir;
 		if (carve_l == vec3(0.))
 		{
-			vec4 carve_lux = (ShadowFlags & 128u) != 0u && (LightTweak.w <= 0. || LightTweak.y <= 0.) ? LuxDirection(lmuv, facing, duvdx, duvdy, dpdx, dpdy) : vec4(0.);
+			vec4 carve_lux = (ShadowFlags & 128u) != 0u && (normalmaps <= 0. || LightTweak.y <= 0.) ? LuxDirection(lmuv, facing, duvdx, duvdy, dpdx, dpdy) : vec4(0.);
 			carve_l = carve_lux.w > 0. ? LuxLight(facing, carve_lux.xyz) : carve_light;
 		}
 		float carve_f = max(dot(carve_n, carve_l), 0.0) / max(dot(facing, carve_l), 0.2);
 		total_light *= mix(1.0, clamp(carve_f, 0.15, 1.8), 0.85);
 		bumped = normalize(bumped + carve_bend);
 	}
-	total_light *= LiquidCaustics(in_pos, facing); // QVR: under water (vr_water_caustics)
-	total_light *= DynamicAO(in_pos, AONormal(facing, luxdir), in_aoself, in_coord, in_depth); // QVR: what moves darkens the baked light near it (vr/vr_ao.cpp)
+	if ((QVR_SETTINGS & QVR_NO_CAUSTICS) == 0u)
+		total_light *= LiquidCaustics(in_pos, facing); // QVR: under water (vr_water_caustics)
+	if ((QVR_SETTINGS & QVR_NO_AO) == 0u)
+		total_light *= DynamicAO(in_pos, AONormal(facing, luxdir), in_aoself, in_coord, in_depth); // QVR: what moves darkens the baked light near it (vr/vr_ao.cpp)
 	if (AmbientLight.y > 0.) // QVR: a ceiling for the baked light (vr_light_cap): the brightest channel above the knee eased into the cap, the hue kept
 	{
 		float cap_m = max(total_light.r, max(total_light.g, total_light.b)) * 2.0;
@@ -858,7 +668,7 @@ void main()
 #if MODE != WORLDSHADER_WATER
 	if ((in_flags & CF_SPECMAP) != 0u) // QVR: an external pack's specular map (vr/vr_extmaps.cpp): the sheen's colour and
 	{ // brightness per texel, its lobe narrowed by the .mat's hardness (as bright on the whole)
-		specular_map = RetroAux(SpecTex, puv, duvdx, duvdy).rgb * in_extmat.y; // (the retro textures' blocks: vr_retro.h)
+		specular_map = RetroAux(SpecTex_, puv, duvdx, duvdy).rgb * in_extmat.y; // (the retro textures' blocks: vr_retro.h)
 		float hard = SpecLobe.x * in_extmat.z;
 		SpecLobe = vec2(hard, SpecLobe.y * (hard + 1.0) / (SpecLobe.x + 1.0));
 	}
@@ -880,7 +690,7 @@ void main()
 		float wet_reach = wet_face * smoothstep(0.35, 0.9, wet_near); // (the rest of the way out: only damp)
 		if (wet_near > 0.0)
 		{
-			float wet_h = LightTweak.w > 0.0 ? textureGrad(NormalTex, QVR_WUV(puv), duvdx, duvdy).a : 1.0; // the texel's height
+			float wet_h = (QVR_SETTINGS & QVR_NO_NORMALMAPS) == 0u && LightTweak.w > 0.0 ? textureGrad(NormalTex, QVR_UV(puv), duvdx, duvdy).a : 1.0; // the texel's height
 			if (in_puddle.x > 0.0 && facing.z > 0.55 && wet_near > 0.2) // (else the terms before WetPool are 0)
 				wet_pool = wet_face * smoothstep(0.2, 0.5, wet_near) * smoothstep(0.55, 0.8, facing.z) * WetPool(wet_at.xy, wet_h, smoothstep(0.3, 0.9, wet_near));
 			float wet_damp = 0.3 * WetLook.w * wet_face * smoothstep(0.05, 0.35, wet_near) * (1.0 - smoothstep(0.35, 0.9, wet_near)) * min(4.0 * max(WetDims.z, WetDims.w), 1.0);
@@ -926,7 +736,7 @@ void main()
 	}
 #endif // the wet look where rain reaches (vr_glsl_wet.h)
 	vec3 blood_n = bumped;
-	float bt_x = dFdx(blood_thick), bt_y = dFdy(blood_thick); // (outside the branch: undefined in it)
+	float bt_x = dFdx(blood_thick), bt_y = QVR_DFDY(blood_thick); // (outside the branch: undefined in it)
 	if (blood_wet > 0.001) // QVR: wet/glossy blood meniscus relief & liquid specular (vr_gore_sheen*)
 	{
 		float bw = clamp(blood_wet, 0.0, 1.5);
@@ -958,24 +768,12 @@ void main()
 	QVR_MP vec3 dynamic_light = vec3(0.); // out here, for retro lighting's levels after the lights
 	vec3 rl_pos = RetroLightAt(in_pos, RetroLight[1].w); // QVR: retro lighting: where the dynamic lights are found (their blocks)
 	vec3 rl_spos = RetroShadowAt(in_pos, rl_pos), rl_mpos = RetroShadowAt(in_pos, in_pos); // ... their shadows; the map lights'
-#ifdef QVR_PROBE_CUT5 // vr_gles_define's probe (C4e): the world's fragment shader cut before the lights' loop
-	out_fragcolor = vec4(result.rgb * total_light * 2.0, 1.0);
-	return;
-#endif
-#ifdef QVR_PROBE_LCOUNT // vr_gles_define's probe (C4e): the lights in the pixel's cluster (red: 8 or more)
-	{
-		ivec3 cc = ivec3(int(floor(in_coord.x)), int(floor(in_coord.y)), max(int(floor(log2(in_depth) * ZLogScale + ZLogBias)), 0));
-		uvec2 cd = NumLights > 0u ? QVR_LOAD_CLUSTER(cc).xy : uvec2(0u);
-		out_fragcolor = vec4(float(bitCount(cd.x) + bitCount(cd.y)) / 8.0, float(NumLights) / 64.0, 0.25, 1.0);
-		return;
-	}
-#endif
-#ifdef QVR_NOLIGHTS // glprogs.world_unlit (C4t): the cluster's inputs still read, under a branch never taken (Adreno's
+#if QVR_NOLIGHTS // glprogs.world_unlit (C4t): the cluster's inputs still read, under a branch never taken (Adreno's
 	if (NumLights > 0x7fffffffu) // compiler: its picture broke with them unread, QUEST_OPTIMISATIONS.md 6z)
 		result.rgb += vec3(in_coord, in_depth);
 	dynamic_light = textureLod(DlightTex, lmuv, 0.).rgb * 4.0; // C5g, vr_gl_world_dlmap's lights (vr_dlightmap.cpp: lightScale; black when off), as the loop's
 #endif
-#if defined(QVR_PROBE_NOLOOP) || defined(QVR_NOLIGHTS) // vr_gles_define's probe (C4l): the lights' loop compiled out, the rest of the shader kept; glprogs.world_unlit (C4t)
+#if QVR_NOLIGHTS // vr_gles_define's probe (C4l): the lights' loop compiled out, the rest of the shader kept; glprogs.world_unlit (C4t)
 	if (false)
 #else
 	if (NumLights > 0u)
@@ -994,11 +792,7 @@ void main()
 			total_light = vec3(ivec3((cluster_idx + 1) * 0x45d9f3b) >> ivec3(0, 8, 16) & 255) / 255.0;
 #endif // SHOW_ACTIVE_LIGHT_CLUSTERS
 // no plane made here: facing is made first, in every mode, for the normal map
-#ifdef QVR_LITE_NODLFALLOFF // the ES lite form (C4l): no DarkPlaces falloff (vr_dlight_falloff 0), its code out
-			const bool darkplaces = false;
-#else
-			bool darkplaces = (ShadowFlags & 16u) != 0u; // QVR
-#endif
+			bool darkplaces = (QVR_SETTINGS & QVR_NO_DLIGHT_FALLOFF) == 0u && (ShadowFlags & 16u) != 0u; // QVR
 			bool rl_spos_same = rl_spos == rl_pos; // QVR: the shadows' place is the lights' (the cones share their direction)
 			vec3 to_eye = normalize(EyePos - rl_pos); // QVR: once for all lights' sheen
 			for (i = 0u, ofs = 0u; i < 2u; i++, ofs += 32u)
@@ -1008,16 +802,11 @@ void main()
 				{
 					int j = findLSB(mask);
 					mask ^= 1u << j;
-#ifdef QVR_PROBE_SIMPLELOOP // vr_gles_define's probe (C4e): a plain point light, its members read in place
-					{ uint k = ofs + uint(j); float dd = length(Lights[k].origin - in_pos); dynamic_light += max(0., Lights[k].radius - dd) / 256. * Lights[k].color; continue; }
-#endif
-#if defined(QVR_LITE_PLAINLIGHT) || defined(QVR_PROBE_PLAINLIGHT) // the ES lite form (C4p, QUEST_OPTIMISATIONS.md 6w): plain lights alone
+					if ((QVR_SETTINGS & QVR_PLAIN_LIGHTS) != 0u) // plain lights alone (QUEST_OPTIMISATIONS.md 6w)
 					{ // (no dynamic lights' or map lights' shadows, portal lights: their code out of the loop; a spot's cone kept; C4q: DarkPlaces' falloff kept, the Quest preset has it)
 						uint pk = ofs + uint(j);
-#ifdef QVR_LITE_RIGNOWORLD // C4v, the rig's small lights (VR_DlightShadow's mark) on the player's models only
-						if (Lights[pk].shadow2.w < 0.0)
+						if ((QVR_SETTINGS & QVR_RIG_NOT_ON_WORLD) != 0u && Lights[pk].shadow2.w < 0.0) // the rig's small lights (VR_DlightShadow's mark) on the player's models only
 							continue;
-#endif
 						vec4 po = vec4(Lights[pk].origin, Lights[pk].radius);
 						vec3 ptl = po.xyz - rl_pos;
 						float pml = Lights[pk].minlight;
@@ -1053,8 +842,8 @@ void main()
 						float pscale = darkplaces ? 1.0 : 2.0;
 						specular_light += padd * pscale * LightSpecular(bumped, pndl, pdir, to_eye) * pcol;
 						dynamic_light += padd * (darkplaces ? 0.5 : 1.0) * mix(1.0, pamb + (1.0 - pamb) * pscale * max(pndl, 0.0), DlightAngle) * pcol;
+						continue;
 					}
-#else
 					uint lk = ofs + uint(j);
 					vec3 l_origin = Lights[lk].origin;
 					float l_radius = Lights[lk].radius;
@@ -1106,16 +895,11 @@ void main()
 					specular_light += add * 2.0 * LightSpecular(bumped, ndl, dir, to_eye) * l_color; // QVR
 					add *= LightAngle(ndl, 0.0); // QVR
 					dynamic_light += add * l_color;
-#endif // (the plain form)
 				}
 			}
 // was total_light += max(min(dynamic_light, 1. - total_light), 0.); (the VR lights' loop adds it its own way, above)
 		}
 	}
-#ifdef QVR_PROBE_CUT4 // vr_gles_define's probe (C4e): the world's fragment shader cut here
-	out_fragcolor = vec4(result.rgb * total_light * 2.0, 1.0);
-	return;
-#endif
 #if MODE == WORLDSHADER_ALPHATEST // retro lighting's levels (vr_retrolight.h; no derivatives after the discard)
 	if (RetroLight[2].w > 0.)
 		RetroLightWorld(total_light, dynamic_light, rl_lightmapped, false);
@@ -1161,7 +945,7 @@ void main()
 		specular_map = vec3(1.0 / (1.0 + 1.6 * wet_film * max(specular_light.r, max(specular_light.g, specular_light.b))));
 	}
 #endif // wet ground's sheen (vr/vr_glsl_wet.h)
-#ifdef QVR_BOUGHS_LIVE
+#if QVR_BOUGHS_LIVE
 	result.rgb += boughfire;
 #endif // a burning bough's light (vr/vr_treeboughs.cpp)
 	result.rgb += specular_light * specular_map * decal_mod; // QVR: (under the decals)
@@ -1256,19 +1040,11 @@ void main()
 // vr_dither: the scene's dither (0 in the eyes; negative: the eyes' own dither)
 	if (ScreenDither != 0.) out_fragcolor.rgb += QvrScreenDither(out_fragcolor.rgb, ScreenDither); // QVR: 0 in the eyes (vr_dither: VR_SceneDither), but drawn straight into an image (negative: the eyes' own dither); no noise made to be multiplied by 0
 #endif
-#ifdef QVR_PROBE_UVLATE // vr_gles_define's probe (C4g): the texture coordinates' fractions, the whole shader kept live
-	{
-		vec4 keep = out_fragcolor; // (kept live by a test no colour passes: a NaN fails it too)
-		out_fragcolor = vec4(fract(in_uv), fract(in_lmuv.x * 64.0), 1.0);
-		if (keep.r == 12345.678)
-			out_fragcolor = keep;
-	}
-#endif
 #if QVR_PDO
 	if (Parallax2.w > 1.5) // QVR: vr_parallax_debug 1: red how deep below the surface its depth was written, of the full depth; green how high over it (ParallaxPlane); blue the surface's own (no hit)
 	{
 		float dbg_k = ParallaxDist * dot(facing, normalize(EyePos - in_pos)) / max(in_pdepth, 1e-3);
-		out_fragcolor.rgb = gl_FragDepth != gl_FragCoord.z ? vec3(dbg_k > 0. ? 0.15 + 0.85 * clamp(dbg_k, 0., 1.) : 0., dbg_k < 0. ? 0.15 + 0.85 * clamp(-dbg_k, 0., 1.) : 0., 0.) : vec3(0., 0., 0.25);
+		out_fragcolor.rgb = gl_FragDepth != QVR_FRAGCOORD.z ? vec3(dbg_k > 0. ? 0.15 + 0.85 * clamp(dbg_k, 0., 1.) : 0., dbg_k < 0. ? 0.15 + 0.85 * clamp(-dbg_k, 0., 1.) : 0., 0.) : vec3(0., 0., 0.25);
 	}
 #endif
 }

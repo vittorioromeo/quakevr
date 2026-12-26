@@ -2,22 +2,25 @@ layout(local_size_x=64) in;
 
 #include "common/draw_command.glsl"
 
-layout(std430, binding=1) buffer DrawIndirectBuffer
+QVR_BUFFER(1) buffer DrawIndirectBuffer
 {
 	DrawElementsIndirectCommand cmds[];
 };
 
-#ifdef QVR_LITSPLIT // the ES profile's (C4v): the world's commands, then its lit ones (the whole buffer bound)
-layout(location=0) uniform int WorldCmds;
-layout(location=1) uniform int LitFirst;
-layout(location=2) uniform int LitCmds;
+QVR_BLOCK
+{
+	int WorldCmds;
+	int LitFirst;
+	int LitCmds;
+};
+#if QVR_LITSPLIT // the ES profile's (C4v): the world's commands, then its lit ones (the whole buffer bound)
 #endif
 
 void main()
 {
 	uint thread_id = gl_GlobalInvocationID.x;
 // the ES profile's lit split (QVR_LITSPLIT, C4v)
-#ifdef QVR_LITSPLIT
+#if QVR_LITSPLIT
 	if (thread_id < uint(WorldCmds))
 		cmds[thread_id].count = 0u;
 	if (thread_id < uint(LitCmds))

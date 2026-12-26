@@ -1,0 +1,31 @@
+--- post/oit_resolve.frag
++++ post/oit_resolve.frag
+@@ -3,15 +3,18 @@
+ 
+-#if MSAA
+-	#define Sampler				sampler2DMS
+-	#define FetchSample(s, c)	texelFetch(s, c, gl_SampleID)
+-#else
+-	#define Sampler				sampler2D
+-	#define FetchSample(s, c)	texelFetch(s, c, 0)
+-#endif
+-
+ QVR_BLOCK
+ {
+-	Sampler TexAccum;
+-	Sampler TexReveal;
++	QVR_TEX TexAccum_;
++	QVR_TEX TexReveal_;
++	QVR_TEX TexAccumSamples_; // MSAA
++	QVR_TEX TexRevealSamples_;
+ };
++#if MSAA
++	#define TexAccum			QVR_MS_ARRAY(TexAccumSamples_)
++	#define TexReveal			QVR_MS_ARRAY(TexRevealSamples_)
++	#define FetchSample(s, c)	texelFetch(s, ivec3(c, QVR_VIEW), gl_SampleID)
++#else
++	#define TexAccum			QVR_ARRAY(TexAccum_)
++	#define TexReveal			QVR_ARRAY(TexReveal_)
++	#define FetchSample(s, c)	texelFetch(s, ivec3(c, QVR_VIEW), 0)
++#endif
+ 

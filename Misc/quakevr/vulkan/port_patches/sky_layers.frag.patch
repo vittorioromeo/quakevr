@@ -1,0 +1,9 @@
+--- sky/layers.frag
++++ sky/layers.frag
+@@ -5,3 +5,5 @@
+ layout(location=0) in vec3 in_dir;
+-	layout(location=1) flat in uvec4 in_samplers;
++layout(location=1) flat in uvec2 in_textures; // the solid layer, the clouds
++#define SolidLayer QVR_2D(in_textures.x)
++#define AlphaLayer QVR_2D(in_textures.y)
+ 

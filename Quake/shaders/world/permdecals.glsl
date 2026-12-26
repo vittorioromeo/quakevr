@@ -3,11 +3,11 @@
 // (PermDecalTable: each page's slot + 1, 0 none; a face's pages from in_grimepages.x, in_grimepages.y of them across +
 // 4096 down). The texel is half the factor the marks baked there multiply the texture by (10 bits: 512 / 1023 is 1).
 // Read at the pixel's footprint's mip level (the narrower way: its larger side), kept inside the slot at that level.
-layout(std430, binding=10) restrict readonly buffer PermDecalTableBuffer
+QVR_VIEW_BUFFER(QVR_VS_PERMDECALS) PermDecalTableBuffer
 {
 	uint PermDecalTable[];
 };
-layout(binding=18) uniform sampler2DArray PermDecalAtlas; // (its layers: PermDecals.y squared slots each)
+QVR_VIEW_IMAGE(QVR_VI_PERMDECAL_ATLAS) sampler2DArray PermDecalAtlas; // (its layers: PermDecals.y squared slots each)
 
 vec4 PermDecalsAt(vec2 g, vec2 pages, vec2 dgdx, vec2 dgdy) // w 1: a page there
 {
@@ -35,9 +35,6 @@ vec4 PermDecalsLook(vec2 g, vec2 pages, vec2 dgdx, vec2 dgdy, vec2 tuv, vec2 duv
 	vec4 here = PermDecalsAt(g, pages, dgdx, dgdy);
 	if (here.w < 0.5) // no page here (most of the world): nothing to snap (a page's marks reach a texel into the next)
 		return here;
-#ifdef QVR_PROBE_PERMONE // qworld, vr_gles_define's probe: the smooth read alone (no blocky edges' 4 more)
-	return here;
-#endif
 	vec2 grid = vec2(0.0);
 	float soft = 0.0, far = 0.0;
 	if (Retro > 0)

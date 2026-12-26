@@ -1,11 +1,15 @@
 // The result into the scene, sharpened (vr_taa_sharpen): an unsharp mask of the cross, limited to its range (no halos).
-layout(binding = 0) uniform sampler2D Src;
-layout(location = 0) uniform float Sharpen;
-layout(location = 1) uniform vec2 Last; // the view's last pixel (Src can be larger: dynamic resolution's ceiling)
-out vec4 result;
+QVR_BLOCK
+{
+	vec2 Last; // the view's last pixel (Src can be larger: dynamic resolution's ceiling)
+	float Sharpen;
+	QVR_TEX Src_;
+};
+#define Src QVR_2D(Src_)
+layout(location = 0) out vec4 result;
 void main()
 {
-    ivec2 p = ivec2(gl_FragCoord.xy);
+    ivec2 p = ivec2(QVR_FRAGCOORD.xy);
     ivec2 last = ivec2(Last);
     vec4 c = texelFetch(Src, p, 0);
     result = c;
