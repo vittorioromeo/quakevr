@@ -368,30 +368,49 @@ void marksRound(const r_view_t* of);
 namespace
 {
 
-// A gate's box in a camera's image, with its margin (its corners; all of the image if one is behind the camera or near
-// it). False: it isn't in it.
+// A gate's box in a camera's image, with its margin (its corners before the camera, and where its edges pass from there
+// to behind it). False: it isn't in it.
 [[nodiscard]] bool boxInImage(const Camera& cam, const Side& sd, glm::vec4& box)
 {
-    const glm::vec4 all{cam.area.x, cam.area.y, cam.area.x + cam.area.z, cam.area.y + cam.area.w};
-    glm::vec2       lo{1e9f}, hi{-1e9f};
+    constexpr float         front = 0.05f; // (nearer than the near plane)
+    const glm::vec4         all{cam.area.x, cam.area.y, cam.area.x + cam.area.z, cam.area.y + cam.area.w};
+    glm::vec2               lo{1e9f}, hi{-1e9f};
+    za::Array<glm::vec4, 8> at{};
+    const auto              add = [&](const glm::vec4& p)
+    {
+        lo = glm::min(lo, glm::vec2{p} / p.w);
+        hi = glm::max(hi, glm::vec2{p} / p.w);
+    };
     for (int c = 0; c < 8; c++)
     {
         const glm::vec3 corner{(c & 1) ? sd.maxs.x : sd.mins.x,
                                (c & 2) ? sd.maxs.y : sd.mins.y,
                                (c & 4) ? sd.maxs.z : sd.mins.z};
-        const glm::vec4 p = cam.clip * glm::vec4{corner, 1.f};
-        if (p.w < 2.f)
+        at[c] = cam.clip * glm::vec4{corner, 1.f};
+        if (at[c].w >= front)
         {
-            box = all;
-            return true;
+            add(at[c]);
         }
-        lo = glm::min(lo, glm::vec2{p} / p.w);
-        hi = glm::max(hi, glm::vec2{p} / p.w);
+    }
+    for (int c = 0; c < 8; c++)
+    {
+        for (const int axis : {1, 2, 4})
+        {
+            const glm::vec4 &p = at[c], &q = at[c | axis];
+            if (!(c & axis) && (p.w >= front) != (q.w >= front))
+            {
+                glm::vec4 cut = glm::mix(p, q, (front - p.w) / (q.w - p.w));
+                cut.w         = front;
+                add(cut);
+            }
+        }
     }
     if (hi.x < -1.f || hi.y < -1.f || lo.x > 1.f || lo.y > 1.f)
     {
-        return false;
+        return false; // (all of it behind the camera too: hi stays under lo)
     }
+    lo = glm::max(lo, glm::vec2{-1.f});
+    hi = glm::min(hi, glm::vec2{1.f});
     const glm::vec2 corner{cam.area.x, cam.area.y},
         half{0.5f * static_cast<float>(cam.area.z), 0.5f * static_cast<float>(cam.area.w)};
     lo  = corner + (lo + 1.f) * half - cam.margin;
@@ -683,16 +702,15 @@ void addViews(Making& m, const Camera* cams, int eyes, int by)
 // the first's, and a pass of both adds half of the layers for the second).
 [[nodiscard]] qvk_tex picturesFor(const Record& r, const r_view_t& v)
 {
-    const Pictures&   p      = picturesOf(r);
-    const qvk_image   image  = p.arrays[r.depth];
-    const qvk_sampler filter = r.step > 1 ? QVK_NEAREST : QVK_LINEAR;
+    const Pictures& p     = picturesOf(r);
+    const qvk_image image = p.arrays[r.depth];
     if (r.depth == 0 && !r.window && v.eyes == 1 && r.eye == 1)
     {
         qvk_view_of second{};
         second.layer = p.layers[0].size;
-        return qvk_sample_part(image, filter, &second); // (to its last layer: named one alone it would be no array)
+        return qvk_sample_part(image, QVK_LINEAR, &second); // (to its last layer: named one alone it would be no array)
     }
-    return qvk_sample(image, filter);
+    return qvk_sample(image, QVK_LINEAR);
 }
 
 void takeShot(const Record& r);
