@@ -1438,9 +1438,6 @@ void R_DrawBrushModels_Water (entity_t **ents, int count, qboolean translucent)
 		GL_BindNative (GL_TEXTURE6, GL_TEXTURE_2D, 0);
 	GL_BindNative (GL_TEXTURE8, GL_TEXTURE_2D, scenedepth); // QVR
 	GL_BindNative (GL_TEXTURE16, GL_TEXTURE_CUBE_MAP, VR_WaterCubeTexture ()); // QVR: the room reflected (LiquidCube; vr/vr_envmap.cpp)
-	GL_BindNative (GL_TEXTURE17, GL_TEXTURE_2D_ARRAY, VR_PortalTexture ()); // QVR: where a teleporter leads (PortalScene; vr/vr_portals.cpp)
-	if (VR_GatePictureTexture ())
-		GL_BindNative (GL_TEXTURE18, GL_TEXTURE_2D, VR_GatePictureTexture ()); // QVR: where the hub's gate leads (GatePictureTex; vr/vr_gatepicture.cpp)
 	if (oit) // QVR: the OIT targets cleared at their first draw, after the passes above
 		R_PrepareOITDraw (4);
 	// QVR END

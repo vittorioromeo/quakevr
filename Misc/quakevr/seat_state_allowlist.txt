@@ -612,6 +612,7 @@ Quake/vr/vr_portals_replica.cpp|remote Cache Geometry and gate status of the rem
 Quake/vr/vr_portals_sender.cpp|sampled Scratch Current server teleporter samples shared before per-connection filtering.
 Quake/vr/vr_portals_sender.cpp|subscriptions PerMapConnection Each remote connection opts in for this map and has its own reliable cursor.
 Quake/vr/vr_portals.cpp|scratch Scratch Reusable portal PVS buffers, released at map change.
+Quake/vr/vr_portals_view.cpp|pictures Device The images of the views through teleporters, of the one device: each seat's round fills them anew before it reads them.
 Quake/vr/vr_portals_view.cpp|lightViews Scratch Reusable portal light views buffers, released at map change.
 Quake/vr/vr_ragdoll.cpp|getupPoints Cache Shared get-up samples belong to the current physics world.
 Quake/vr/vr_ragdoll.cpp|drawScratch Scratch Reusable ragdolls drawn buffers, released at map change.

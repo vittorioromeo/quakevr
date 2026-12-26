@@ -34,10 +34,12 @@
 #include "world.h"
 #include "image.h"
 #include "glquake.h"
+#include "r_passes.h"
 #include "host.h"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Vocabulary/Optional.hpp"
 #include "vr_backend.hpp"
+#include "vr_device.hpp"
 #include "vr_files.hpp"
 #include "vr_gfx.hpp"
 #include "vr_hands.hpp"
@@ -74,31 +76,43 @@ using namespace detail;
 
 namespace detail
 {
-struct ViewCandidate
+// Views within views (vr_portals_recursion): a camera's depth is how many gates it looks through - 0 the eye's own
+// camera (or the flat or spectator one), 1 a view through a gate, 2 a gate seen in that view, and so on. A round's
+// views (r_passes.c R_DrawRound) are made here before the first is drawn (VR_PortalViews): out of the matrix and the
+// place of the view that looks through the gates, nothing else. Each is drawn before the one that shows it.
+//
+// A view through a gate is the camera's own picture of the other room: the same pixels, so its image is as large as the
+// camera's and the teleport faces read it by their pixel (LiquidPortal), but only the gate's box on the screen is
+// drawn: the matrix is cut to the box and `area` is the box. What isn't in the box is neither cleared nor culled in nor
+// shaded nor copied, and a gate within the view is cut to the view's own box by the same.
+//
+// The views share one set of targets, for they are drawn one after the other; each is copied (its box) into its layer
+// of the pictures of its depth, an array, which the camera one depth up shows. Of the eyes' pictures one gate deep the
+// second eye's lie behind the first's (all of both eyes' are drawn before either eye); deeper ones and the window's
+// need one eye's.
+
+// A camera: where it is, and what of the world lands where in its image (the image of the root's view: a place in it,
+// in pixels from the lower left corner of what is drawn, divided by the depth's scale, is the same place in each).
+struct Camera
 {
-    int   side  = -1;
-    float score = 0.f;
+    glm::vec3  origin{0.f}, forward{1.f, 0.f, 0.f};
+    glm::mat4  clip{1.f};  // world to clip space, whose -1..1 is `area`
+    glm::ivec4 area{0};    // x, y, width, height
+    float      margin = 0; // pixels round a gate's box (its faces' waver, the filter)
 };
 
-// Views within views (vr_portals_recursion): a camera's depth is how many gates it looks through - 0 the eye's own
-// camera (or the flat or spectator one), 1 a view through a gate, 2 a gate seen in that view, and so on. A camera's
-// views are drawn before it (stereo::renderPortal: each view's own views first, deepest first), each into its depth's
-// texture array, which its teleport faces then show.
-// the deepest view: the first gate and three more within it (vr_portals_recursion 3)
-
-// The views seen by one camera: its candidates, ranked, and those drawn (their array's layers in order).
-struct Level
+// A gate that a camera shows, or both eyes' cameras: its box in each one's image (x, y, its far corner).
+struct ViewCandidate
 {
-    za::Array<ViewCandidate, 8> candidates;
-    za::Array<int, 8>           renderedSides;
-    int                         candidateViews = 0, renderedViews = 0;
-    unsigned                    texture    = 0;  // their texture array (0: none drawn)
-    int                         textureEye = -1; // the eye it was drawn for (diagnostics)
+    int                     side  = -1;
+    float                   score = 0.f;
+    za::Array<bool, 2>      seen{};
+    za::Array<glm::vec4, 2> box{};
 };
 
 using geom::vec;
 
-// This frame's view test (update() and vr_portals_view share it, so the reasons printed are the ones acted on):
+// This frame's view test (rank() and vr_portals_view share it, so the reasons printed are the ones acted on):
 // the head, the leaf it is in and its PVS, and where it looks. Invalid when the head is not in the world.
 struct ViewTest
 {
@@ -107,8 +121,6 @@ struct ViewTest
     bool        valid = false;
 };
 
-
-int chosen = -1; // the side being ranked or picked for a view (-1: none)
 struct GateHistory
 {
     int previous{-1};
@@ -119,26 +131,96 @@ int&                                                                         las
     return history.get(seat::currentCtx({})).previous;
 }
 
-za::Array<Level, kMaxDepth + 1> levels; // by the depth of the camera seeing them (the deepest sees none)
-// The view of each depth being made (1..kMaxDepth; 0 unused): the side it looks through and its box on the eye's
-// screen (NDC, with a margin; or the whole screen: the gate's box reaches behind the eye), within its parent's.
-za::Array<int, kMaxDepth + 1>       path{};
-za::Array<glm::vec4, kMaxDepth + 1> rects{};
-za::Array<bool, kMaxDepth + 1>      rectAll{};
-int rankDepth   = 0; // the depth of the camera whose views update(), selectView() and wantedForView() rank and pick
-int nestedViews = 0; // views within views drawn for this camera (vr_portals_recursion_max)
-int drawDepth   = 0; // the depth of the camera being drawn (0: no view through a gate)
+// What is known of a round's view beside its r_view_t: of the views through gates, and of those that look through them.
+struct Record
+{
+    glm::mat4  clip{1.f};          // the view's own (viewproj[0]): what it is found by when its turn comes
+    int        eye = 0, depth = 0; // depth 0: not through a gate
+    bool       window = false;     // (not the eyes')
+    glm::vec3  origin{0.f}, angles{0.f};
+    glm::ivec4 area{0};
+    int        side = -1, parent = -1, root = -1, layer = 0; // through which gate, for which view, its layer there
+    int        scale = 1;                                    // its pixels are this many of the root's a side
+    int        shown = 0;                                    // the gates it shows, in their layers' order
+    za::Array<int, 8> sides{};
+    int               step = 1; // their pixels are this many of its own
+};
+constexpr int mostRecords = 72;
 
-glm::vec3 chosenOrigin{0.f}, chosenAngles{0.f}; // last rendered camera, for flat/eye/spectator diagnostics
+struct Round
+{
+    za::Array<Record, mostRecords> records{};
+    int                            count = 0;
+    za::Array<int, kMaxDepth + 1>  gates{};            // by a camera's depth: the most that one of them shows
+    bool                           collecting = false; // its views are being made: none is set up yet
+    int                            current    = -1;    // the record of the view set up last (-1: of a still, a test)
+    int                            pending    = -1;    // the view through a gate that was drawn and not copied yet
+    bool                           carried    = false; // r_refdef is a view's through a gate; `refdef` the caller's
+    refdef_t                       refdef{};
+};
+Round round; // seat-shared: a round is one seat's, made and drawn before the next one's begins
 
-glm::vec4 eyeRect{-1.f, -1.f, 1.f, 1.f}; // the box wantedForView found last (see rects)
-bool      eyeRectAll = true;
+// An image's size that grows at once and shrinks once it was too large for some seconds: nothing is made anew while a
+// gate comes and goes.
+constexpr za::U64 idleFrames = 300; // as r_passes_local.h's R_IDLE_FRAMES
+struct Grown
+{
+    int     size = 0;
+    za::U64 last = 0; // the frame that needed all of it
+    int     want(int need)
+    {
+        const za::U64 now = qvk_frame_number();
+        if (need >= size || last + idleFrames < now)
+        {
+            size = need;
+            last = now;
+        }
+        return size;
+    }
+};
+struct Pictures
+{
+    r_targets_t                     targets{};
+    za::Array<qvk_image, kMaxDepth> arrays{};
+    za::Array<Grown, kMaxDepth>     layers{}; // (of one eye)
+    za::Array<za::U64, kMaxDepth>   used{};
+    Grown                           width, height;
+    za::U64                         targetsUsed = 0;
+    int                             made        = 0; // how often an image was (vr_portals_view)
+};
+struct AllPictures
+{
+    Pictures eyes, window; // (their sizes differ)
+};
+mem::Device<AllPictures> pictures;
 
-// The side the camera being drawn looks through (-1: none, the eye's own).
+[[nodiscard]] const Record* currentRecord()
+{
+    return round.current >= 0 ? &round.records[round.current] : nullptr;
+}
+
+// How many gates deep the view being drawn is (0: the eye's own), and the side it looks through (-1: none).
+[[nodiscard]] int drawnDepth()
+{
+    const Record* r = currentRecord();
+    return r ? r->depth : 0;
+}
 [[nodiscard]] int drawnSide()
 {
-    return drawDepth > 0 ? path[drawDepth] : -1;
+    const Record* r = currentRecord();
+    return r ? r->side : -1;
 }
+
+// What the last root camera saw, for vr_portals_view and vr_portals_shot.
+struct LastCamera
+{
+    glm::vec3 origin{0.f}, forward{1.f, 0.f, 0.f};
+    int       side = -1;                 // the first of its gates (-1: none)
+    glm::vec4 box{-1.f, -1.f, 1.f, 1.f}; // its box on the screen, -1..1
+    int       shotCount   = 0;
+    bool      shotPending = false;
+};
+LastCamera lastCamera; // seat-shared: a diagnosis of whichever camera was the last
 
 
 // The exact same rigid transform as movement and shots. Screen-coordinate sampling in LiquidPortal requires this
@@ -188,28 +270,19 @@ bool      eyeRectAll = true;
 
 // `through`: a camera in a view through that side (carried behind its exit: often in a wall), seen from its
 // destination's leaf.
-[[nodiscard]] ViewTest viewTest(const float* origin = nullptr, const float* viewAngles = nullptr, int through = -1)
+[[nodiscard]] ViewTest viewTest(const glm::vec3& origin, const glm::vec3& forward, int through = -1)
 {
-    ViewTest            vt;
-    const hands::State& s = hands::current();
-    if (!origin && !s.valid)
-    {
-        return vt;
-    }
-    const glm::vec3 head  = origin ? vec(origin) : s.head;
-    const glm::vec3 angle = viewAngles ? vec(viewAngles) : s.headAngles;
-    vec3_t          h{head.x, head.y, head.z};
-    mleaf_t*        leaf = through >= 0 ? destinationLeaf(viewGates().sides[static_cast<za::SizeT>(through)])
-                                        : Mod_PointInLeaf(h, cl.worldmodel);
+    ViewTest vt;
+    vec3_t   h{origin.x, origin.y, origin.z};
+    mleaf_t* leaf = through >= 0 ? destinationLeaf(viewGates().sides[static_cast<za::SizeT>(through)])
+                                 : Mod_PointInLeaf(h, cl.worldmodel);
     if (!leaf || leaf->contents == CONTENTS_SOLID)
     {
         return vt;
     }
-    vec3_t angles{angle.x, angle.y, angle.z}, f, r, u;
-    AngleVectors(angles, f, r, u);
     vt.vis     = Mod_LeafPVS(leaf, cl.worldmodel);
-    vt.head    = head;
-    vt.forward = vec(f);
+    vt.head    = origin;
+    vt.forward = forward;
     vt.valid   = true;
     return vt;
 }
@@ -279,102 +352,401 @@ int mapGates()
     return static_cast<int>(viewGates().sides.size());
 }
 
-void update(const float* origin, const float* angles, int depth)
+#ifndef QVR_RELEASE
+void checkMarks(const Record& r);
+void drawTestMarks(qvk_cmd* c, const r_view_t* v);
+void marksRound(const r_view_t* of);
+#endif
+
+namespace
 {
-    const auto& sides = viewGates().sides;
-    depth             = za::clamp(depth, 0, kMaxDepth);
-    rankDepth         = depth;
-    chosen            = -1;
-    if (depth == 0)
+
+// A gate's box in a camera's image, with its margin (its corners; all of the image if one is behind the camera or near
+// it). False: it isn't in it.
+[[nodiscard]] bool boxInImage(const Camera& cam, const Side& sd, glm::vec4& box)
+{
+    const glm::vec4 all{cam.area.x, cam.area.y, cam.area.x + cam.area.z, cam.area.y + cam.area.w};
+    glm::vec2       lo{1e9f}, hi{-1e9f};
+    for (int c = 0; c < 8; c++)
     {
-        for (Level& lv : levels)
+        const glm::vec3 corner{(c & 1) ? sd.maxs.x : sd.mins.x,
+                               (c & 2) ? sd.maxs.y : sd.mins.y,
+                               (c & 4) ? sd.maxs.z : sd.mins.z};
+        const glm::vec4 p = cam.clip * glm::vec4{corner, 1.f};
+        if (p.w < 2.f)
         {
-            lv.candidateViews = lv.renderedViews = 0;
-            lv.texture                           = 0;
-            lv.textureEye                        = -1;
+            box = all;
+            return true;
         }
-        drawDepth   = 0;
-        nestedViews = 0;
+        lo = glm::min(lo, glm::vec2{p} / p.w);
+        hi = glm::max(hi, glm::vec2{p} / p.w);
     }
-    Level& level         = levels[depth];
-    level.candidateViews = level.renderedViews = 0;
-    level.texture                              = 0;
-    level.textureEye                           = -1;
-    if (depth >= maxDepth())
+    if (hi.x < -1.f || hi.y < -1.f || lo.x > 1.f || lo.y > 1.f)
     {
-        return;
+        return false;
     }
-    if (!enabled())
-    {
+    const glm::vec2 corner{cam.area.x, cam.area.y},
+        half{0.5f * static_cast<float>(cam.area.z), 0.5f * static_cast<float>(cam.area.w)};
+    lo  = corner + (lo + 1.f) * half - cam.margin;
+    hi  = corner + (hi + 1.f) * half + cam.margin;
+    box = {za::max(lo.x, all.x), za::max(lo.y, all.y), za::min(hi.x, all.z), za::min(hi.y, all.w)};
+    return box.x < box.z && box.y < box.w;
+}
 
-        if (const auto* local = localSource())
-            local->forget();
-        lastChosen() = -1;
-        return;
-    }
-    if (vr_portals.value <= 0.f || !viewReady(cl.worldmodel, depth == 0))
+// The gates that a camera shows (or either eye's of two), the best first.
+int rank(const Camera* cams, int eyes, int through, int depth, za::Array<ViewCandidate, 8>& out)
+{
+    const auto&            sides = viewGates().sides;
+    const int              limit = viewLimit(depth);
+    za::Array<ViewTest, 2> tests{};
+    int                    count = 0;
+    for (int e = 0; e < eyes; e++)
     {
-        return;
+        tests[e] = viewTest(cams[e].origin, cams[e].forward, through);
     }
-    if (sides.empty())
-    {
-        return;
-    }
-    if (depth == 0)
-    {
-        chosenOrigin = origin ? vec(origin) : hands::current().head;
-        chosenAngles = angles ? vec(angles) : hands::current().headAngles;
-    }
-    const int through = depth > 0 ? path[depth] : -1;
-    if (depth > 0 && through < 0)
-    {
-        return;
-    }
-    const ViewTest vt = viewTest(origin, angles, through);
-    if (!vt.valid)
-    {
-        return;
-    }
-
-    const int limit      = viewLimit(depth);
-    auto&     candidates = level.candidates;
     for (za::SizeT i = 0; i < sides.size(); i++)
     {
-        float d = 0.f, score = 0.f;
-        if (rejected(vt, i, d, score) || (through >= 0 && !beyondExit(through, i)))
+        ViewCandidate c;
+        bool          any = false;
+        c.side            = static_cast<int>(i);
+        for (int e = 0; e < eyes; e++)
+        {
+            float d = 0.f, score = 0.f;
+            // (one that isn't on the screen must not take another's place)
+            if (tests[e].valid && !rejected(tests[e], i, d, score) && (through < 0 || beyondExit(through, i)) &&
+                boxInImage(cams[e], sides[i], c.box[e]))
+            {
+                any = c.seen[e] = true;
+                c.score         = za::max(c.score, score);
+            }
+        }
+        if (!any)
         {
             continue;
         }
-        chosen = static_cast<int>(i);
-        if (!wantedForView())
-        {
-            continue;
-        } // offscreen gates must not consume the view budget
-        int at = level.candidateViews;
+        int at = count;
         if (at == limit)
         {
             at = limit - 1;
-            if (score <= candidates[at].score)
+            if (c.score <= out[at].score)
             {
                 continue;
             }
         }
         else
         {
-            ++level.candidateViews;
+            ++count;
         }
-        while (at > 0 && score > candidates[at - 1].score)
+        while (at > 0 && c.score > out[at - 1].score)
         {
-            candidates[at] = candidates[at - 1];
+            out[at] = out[at - 1];
             --at;
         }
-        candidates[at] = {static_cast<int>(i), score};
+        out[at] = c;
     }
-    chosen = level.candidateViews ? candidates[0].side : -1;
+    return count;
+}
+
+// A view of `depth` has one pixel for so many of the root's a side: vr_portals_recursion_scale times more each gate
+// deeper, but never fewer than a 240-line view's, and never a fourth alone. Whole numbers, each a multiple of the last.
+[[nodiscard]] int scaleAt(int depth, int height)
+{
+    const int step = za::clamp(static_cast<int>(vr_portals_recursion_scale.value), 1, 4), most = za::max(4, height / 240);
+    int scale = 1;
+    for (int d = 2; d <= depth; d++)
+    {
+        scale *= za::clamp(most / scale, 1, step);
+    }
+    return scale;
+}
+
+// The camera carried through a gate, its image cut to the gate's box there (at `step` times fewer pixels a side).
+//
+// Its depth is oblique (Lengyel's): the near plane is the gate's own, carried to the destination. With reversed Z,
+// depth = 1 - kOblique * P / w, P the distance beyond that plane, w the distance along the view: nothing between the
+// camera and the plane is drawn (its depth over 1); beyond it the depth falls as 1/distance as the usual reversed Z's
+// does, and stays over 0 within the eyes' field of view (kOblique under the cosine of its widest angle): no far plane.
+[[nodiscard]] Camera through(const Camera& cam, const Side& sd, const glm::vec4& box, int step, const glm::ivec2& image)
+{
+    constexpr int grid = 8; // (what a tiler and the coarse shading's rate like better than any corner)
+    Camera        out;
+    const auto down = [&](float v) { return static_cast<int>(glm::floor(v / static_cast<float>(step * grid))) * grid; };
+    const auto up   = [&](float v) { return static_cast<int>(glm::ceil(v / static_cast<float>(step * grid))) * grid; };
+    const int  x0 = za::max(down(box.x), 0), y0 = za::max(down(box.y), 0);
+    out.area    = {x0, y0, za::max(za::min(up(box.z), image.x) - x0, 1), za::max(za::min(up(box.w), image.y) - y0, 1)};
+    out.origin  = carriedView(sd, cam.origin);
+    out.forward = sd.turn * cam.forward;
+    out.margin  = cam.margin / static_cast<float>(step);
+
+    const glm::mat3 turnBack = glm::transpose(sd.turn);
+    glm::mat4       back{turnBack}; // the destination's room to the gate's
+    back[3]  = glm::vec4{sd.from - turnBack * sd.to, 1.f};
+    out.clip = cam.clip * back;
+
+    // (Half a unit beyond the exit's plane: the exit gate's own teleport faces lie in it, and their copy facing back (a
+    // liquid's faces are made both ways) would cover the view, once views within views draw teleport faces.)
+    const glm::vec3 n = sd.turn * sd.normal;
+    glm::vec4       plane{-n, glm::dot(n, sd.to) - 0.5f};
+    plane.w -= za::max(glm::dot(plane, glm::vec4{out.origin, 1.f}) + 1.f,
+                       0.f); // at least a unit before it: the depth's precision
+    const float     cut = 1.f / static_cast<float>(step);
+    const glm::vec2 size{out.area.z, out.area.w}, whole{cam.area.z, cam.area.w};
+    const glm::vec2 k = whole * cut / size;
+    const glm::vec2 b = (2.f * glm::vec2{cam.area.x, cam.area.y} + whole) * cut / size - 2.f * glm::vec2{x0, y0} / size - 1.f;
+    for (int c = 0; c < 4; c++)
+    {
+        const float w = out.clip[c].w;
+        out.clip[c].x = k.x * out.clip[c].x + b.x * w;
+        out.clip[c].y = k.y * out.clip[c].y + b.y * w;
+        out.clip[c].z = w - kOblique * plane[c];
+    }
+    return out;
+}
+
+[[nodiscard]] Camera cameraOf(const float origin[3], const float clip[16], int width, int height)
+{
+    Camera cam;
+    cam.origin  = vec(origin);
+    cam.clip    = glm::make_mat4(clip);
+    cam.forward = glm::normalize(glm::vec3{cam.clip[0].w, cam.clip[1].w, cam.clip[2].w});
+    cam.area    = {0, 0, width, height};
+    cam.margin  = 0.01f * static_cast<float>(width);
+    return cam;
+}
+
+void noteCamera(const Camera* cams, int eyes, const za::Array<ViewCandidate, 8>& seen, int count)
+{
+    lastCamera.origin  = cams[0].origin;
+    lastCamera.forward = cams[0].forward;
+    lastCamera.side    = count ? seen[0].side : -1;
+    lastChosen()       = lastCamera.side;
+    if (count)
+    {
+        const int       e = seen[0].seen[0] || eyes < 2 ? 0 : 1;
+        const glm::vec2 size{cams[e].area.z, cams[e].area.w};
+        const glm::vec4 box = seen[0].box[e];
+        lastCamera.box      = {glm::vec2{box} / size * 2.f - 1.f, glm::vec2{box.z, box.w} / size * 2.f - 1.f};
+    }
+}
+
+// Whether anything is looked through on this map at all.
+[[nodiscard]] bool ready()
+{
+    if (!enabled())
+    {
+        if (const auto* local = localSource())
+        {
+            local->forget();
+        }
+        lastChosen() = -1;
+        return false;
+    }
+    return vr_portals.value > 0.f && viewReady(cl.worldmodel, true) && !viewGates().sides.empty();
+}
+
+void forgetRound()
+{
+    round.count   = 0;
+    round.gates   = {};
+    round.current = round.pending = -1;
+    round.carried                 = false; // (an error jumped out of a round: r_refdef is made anew every frame)
+}
+
+struct Making
+{
+    const r_view_t&               of;
+    Pictures&                     to;
+    glm::ivec2                    image{0};
+    qvk_format                    format = QVK_RGBA16F;
+    r_view_t*                     out    = nullptr;
+    int                           count = 0, max = 0;
+    int                           root = 0, nested = 0;
+    za::Array<int, kMaxDepth + 1> layers{};
+};
+
+[[nodiscard]] glm::vec3 anglesOf(const r_view_t& v)
+{
+    const float *f = v.axes[0], *r = v.axes[1], *u = v.axes[2];
+    return glm::degrees(glm::vec3{-glm::asin(za::clamp(f[2], -1.f, 1.f)), za::atan2(f[1], f[0]), za::atan2(-r[2], u[2])});
+}
+
+// The views through the gates that the camera of record `by` shows (both eyes' cameras: a gate either sees is one
+// layer, a view for each eye that sees it), each after those within it.
+void addViews(Making& m, const Camera* cams, int eyes, int by)
+{
+    const int depth = round.records[by].depth, scale = round.records[by].scale;
+    if (depth >= maxDepth())
+    {
+        return;
+    }
+    za::Array<ViewCandidate, 8> seen{};
+    const int                   count = rank(cams, eyes, round.records[by].side, depth, seen);
+    round.gates[depth]                = za::max(round.gates[depth], count);
     if (depth == 0)
     {
-        lastChosen() = chosen;
+        noteCamera(cams, eyes, seen, count);
     }
+    const int nestedMost = za::clamp(static_cast<int>(vr_portals_recursion_max.value), 0, 64);
+    const int total = scaleAt(depth + 1, m.of.height), step = total / scale;
+    for (int i = 0; i < count; i++)
+    {
+        const ViewCandidate& c     = seen[i];
+        const int            views = (c.seen[0] ? 1 : 0) + (c.seen[1] ? 1 : 0);
+        if ((depth > 0 && m.nested >= nestedMost) || m.count + views > m.max || round.count + views > mostRecords)
+        {
+            break;
+        }
+        m.max -= views; // (kept free of the views within these)
+        Record&   parent    = round.records[by];
+        const int layer     = parent.shown++;
+        parent.sides[layer] = c.side;
+        parent.step         = step;
+        m.layers[depth + 1] = za::max(m.layers[depth + 1], parent.shown);
+        for (int e = 0; e < eyes; e++)
+        {
+            if (!c.seen[e])
+            {
+                continue;
+            }
+            const Camera cam = through(cams[e],
+                                       viewGates().sides[static_cast<za::SizeT>(c.side)],
+                                       c.box[e],
+                                       step,
+                                       (m.image + total - 1) / total);
+            r_view_t     v{};
+            v.kind    = R_VIEW_PORTAL;
+            v.eye     = eyes == 2 ? e : m.of.eye;
+            v.seat    = m.of.seat;
+            v.depth   = depth + 1;
+            v.eyes    = 1;
+            v.samples = 1; // (it is only read, by the gate's pixels)
+            v.stream  = QVK_VIEWS;
+            v.area    = {cam.area.x, cam.area.y, cam.area.z, cam.area.w};
+            v.width   = cam.area.z;
+            v.height  = cam.area.w;
+            if (total == 1 && !m.of.direct && m.of.eyes == 1 && !m.of.area.x && !m.of.area.y)
+            {
+                v.rate = m.of.rate; // (the same pixels as the eye's)
+            }
+            geom::store(cam.origin, v.origin[0]);
+            ZA_MEMCPY(v.viewproj[0], glm::value_ptr(cam.clip), sizeof(v.viewproj[0]));
+            R_ViewFrustum(&v);
+            R_ViewTargets(&v, &m.to.targets, m.to.width.size, m.to.height.size, m.format, 0);
+
+            const int at = round.count++;
+            Record&   r  = round.records[at];
+            r            = Record{};
+            r.clip       = cam.clip;
+            r.eye        = v.eye;
+            r.depth      = v.depth;
+            r.window     = round.records[by].window;
+            r.origin     = cam.origin;
+            r.angles     = anglesOf(v);
+            r.area       = cam.area;
+            r.side       = c.side;
+            r.parent     = by;
+            r.root       = m.root;
+            r.layer      = layer;
+            r.scale      = total;
+            addViews(m, &cam, 1, at);
+            m.out[m.count++] = v;
+        }
+        m.max += views;
+        m.nested += depth > 0 ? 1 : 0;
+    }
+}
+
+[[nodiscard]] Pictures& picturesOf(const Record& r)
+{
+    return r.window ? pictures.window : pictures.eyes;
+}
+
+// Which layer of its depth's pictures a view through a gate goes to.
+[[nodiscard]] int layerOf(const Record& r)
+{
+    const bool second = r.depth == 1 && !r.window && r.eye == 1;
+    return r.layer + (second ? picturesOf(r).layers[r.depth - 1].size : 0);
+}
+
+// The pictures that a camera one gate less deep shows, its own eye's first (LiquidPortal: the second eye's lie behind
+// the first's, and a pass of both adds half of the layers for the second).
+[[nodiscard]] qvk_tex picturesFor(const Record& r, const r_view_t& v)
+{
+    const Pictures&   p      = picturesOf(r);
+    const qvk_image   image  = p.arrays[r.depth];
+    const qvk_sampler filter = r.step > 1 ? QVK_NEAREST : QVK_LINEAR;
+    if (r.depth == 0 && !r.window && v.eyes == 1 && r.eye == 1)
+    {
+        qvk_view_of second{};
+        second.layer = p.layers[0].size;
+        return qvk_sample_part(image, filter, &second); // (to its last layer: named one alone it would be no array)
+    }
+    return qvk_sample(image, filter);
+}
+
+void takeShot(const Record& r);
+
+// What the view before this one drew, into its layer. Between two views, when no pass of theirs is open.
+void copyPending()
+{
+    if (round.pending < 0)
+    {
+        return;
+    }
+    const Record& r = round.records[round.pending];
+    Pictures&     p = picturesOf(r);
+    round.pending   = -1;
+    const qvk_rect area{r.area.x, r.area.y, r.area.z, r.area.w};
+    qvk_copy(qvk_stream_cmd(QVK_VIEWS), p.arrays[r.depth - 1], 0, layerOf(r), area.x, area.y, p.targets.scene, 0, 0, area);
+    if (lastCamera.shotPending)
+    {
+        takeShot(r);
+    }
+#ifndef QVR_RELEASE
+    checkMarks(r);
+#endif
+}
+
+// Of a view that is drawn straight into a headset's image: the picture is light still, toned with the eye's own pixels.
+[[nodiscard]] qvk_format directFormat()
+{
+    return qvk_device()->tiler ? QVK_RG11B10F : QVK_RGBA16F;
+}
+
+void freePictures(Pictures& p)
+{
+    R_FreeTargets(&p.targets);
+    for (qvk_image& a : p.arrays)
+    {
+        if (a.id)
+        {
+            qvk_image_destroy(&a);
+        }
+    }
+    const int made = p.made;
+    p              = Pictures{};
+    p.made         = made;
+}
+
+} // namespace
+
+void update(const float* origin, const float* angles)
+{
+    forgetRound();
+    if (!ready())
+    {
+        return;
+    }
+    const refdef_t saved = r_refdef;
+    float          proj[16], view[16], clip[16];
+    VectorCopy(origin, r_refdef.vieworg);
+    VectorCopy(angles, r_refdef.viewangles);
+    R_StereoViewMatrices(proj, view, clip);
+    r_refdef = saved;
+    za::Array<ViewCandidate, 8> seen{};
+    const Camera                cam = cameraOf(origin, clip, 1000, 1000);
+    round.gates[0]                  = rank(&cam, 1, -1, 0, seen);
+    noteCamera(&cam, 1, seen, round.gates[0]);
 }
 
 // The eye's camera: vr_portals_maxviews; a view through a gate: vr_portals_recursion_views; deeper, the best one alone
@@ -387,168 +759,50 @@ int viewLimit(int depth)
 }
 int viewCount(int depth)
 {
-    return levels[za::clamp(depth, 0, kMaxDepth)].candidateViews;
-}
-int layer(int depth)
-{
-    return levels[za::clamp(depth - 1, 0, kMaxDepth)].renderedViews;
-}
-void selectView(int view, int depth)
-{
-    rankDepth           = za::clamp(depth, 0, kMaxDepth - 1);
-    chosen              = levels[rankDepth].candidates[view].side;
-    path[rankDepth + 1] = chosen;
-    for (int d = rankDepth + 1; d <= kMaxDepth; d++) // what was drawn for another view of this depth is not its
-    {
-        levels[d].candidateViews = levels[d].renderedViews = 0;
-        levels[d].texture                                  = 0;
-    }
-}
-
-int scaleAt(int depth)
-{
-    const int step  = za::clamp(static_cast<int>(vr_portals_recursion_scale.value), 1, 4);
-    int       scale = 1;
-    for (int d = 2; d <= depth; d++)
-    {
-        scale *= step;
-    }
-    return scale;
-}
-
-void carryCamera(int depth)
-{
-    const int side = depth > 0 && depth <= kMaxDepth ? path[depth] : -1;
-    if (!enabled() || side < 0)
-    {
-        return;
-    }
-    const Side&     sd = viewGates().sides[static_cast<za::SizeT>(side)];
-    const glm::vec3 o  = carriedView(sd, vec(r_refdef.vieworg));
-    for (int i = 0; i < 3; i++)
-    {
-        r_refdef.vieworg[i] = o[i];
-    }
-    r_refdef.viewangles[YAW] += sd.yaw;
-}
-
-bool wantedForView()
-{
-    if (!enabled() || chosen < 0)
-    {
-        return false;
-    }
-    const Side& sd = viewGates().sides[static_cast<za::SizeT>(chosen)];
-    vec3_t      f, r, u;
-    AngleVectors(r_refdef.viewangles, f, r, u);
-    float rt = za::tan(glm::radians(r_refdef.fov_x * 0.5f));
-    float up = za::tan(glm::radians(r_refdef.fov_y * 0.5f));
-    float l = -rt, dn = -up;
-    if (stereo::isRenderingEye() && !stereo::isSpectator())
-    {
-        const Fov& fov = frameState().eyes[stereo::eye()].fov;
-        l              = za::tan(fov.left);
-        rt             = za::tan(fov.right);
-        up             = za::tan(fov.up);
-        dn             = za::tan(fov.down);
-    }
-    if (rt - l <= 0.f || up - dn <= 0.f)
-    {
-        return false;
-    }
-
-    // The gate's box on the eye's screen (its corners; the whole screen if one is behind the eye or near it).
-    glm::vec2 lo{1e9f}, hi{-1e9f};
-    eyeRectAll = false;
-    for (int c = 0; c < 8; c++)
-    {
-        const glm::vec3 corner{(c & 1) ? sd.maxs.x : sd.mins.x,
-                               (c & 2) ? sd.maxs.y : sd.mins.y,
-                               (c & 4) ? sd.maxs.z : sd.mins.z};
-        const glm::vec3 v = corner - vec(r_refdef.vieworg);
-        const float     x = glm::dot(v, vec(f));
-        if (x < 2.f)
-        {
-            eyeRectAll = true;
-            break;
-        }
-        const glm::vec2 t{glm::dot(v, vec(r)) / x, glm::dot(v, vec(u)) / x};
-        const glm::vec2 ndc{(2.f * t.x - (rt + l)) / (rt - l), (2.f * t.y - (up + dn)) / (up - dn)};
-        lo = glm::min(lo, ndc);
-        hi = glm::max(hi, ndc);
-    }
-    if (!eyeRectAll)
-    {
-        if (hi.x < -1.f || hi.y < -1.f || lo.x > 1.f || lo.y > 1.f)
-        {
-            return false; // not on this eye's screen
-        }
-        eyeRect = glm::clamp(glm::vec4{lo - 0.02f, hi + 0.02f}, -1.f, 1.f);
-    }
-    // Within a view, only through that view's own gate (its box on the screen).
-    if (rankDepth > 0 && !rectAll[rankDepth])
-    {
-        const glm::vec4 parent = rects[rankDepth];
-        if (eyeRectAll)
-        {
-            eyeRect    = parent;
-            eyeRectAll = false;
-        }
-        eyeRect = glm::vec4{glm::max(glm::vec2{eyeRect}, glm::vec2{parent}),
-                            glm::min(glm::vec2{eyeRect.z, eyeRect.w}, glm::vec2{parent.z, parent.w})};
-        if (eyeRect.x >= eyeRect.z || eyeRect.y >= eyeRect.w)
-        {
-            return false; // not seen through the gate the view is in
-        }
-    }
-    rects[rankDepth + 1]   = eyeRect;
-    rectAll[rankDepth + 1] = eyeRectAll;
-    return true;
-}
-
-void beginView(int depth)
-{
-    drawDepth = za::clamp(depth, 0, kMaxDepth);
-    if (drawDepth >= maxDepth()) // the deepest views show no views of their own
-    {
-        levels[drawDepth].renderedViews = 0;
-        levels[drawDepth].texture       = 0;
-    }
-}
-
-bool moreViews(int depth)
-{
-    return depth < 1 || nestedViews < za::clamp(static_cast<int>(vr_portals_recursion_max.value), 0, 64);
-}
-
-void endView(qvk_tex tex, int depth)
-{
-    depth = za::clamp(depth, 1, kMaxDepth);
-    nestedViews += depth > 1 ? 1 : 0;
-    drawDepth         = depth - 1;
-    Level& parent     = levels[depth - 1];
-    parent.texture    = tex;
-    parent.textureEye = stereo::eye();
-    if (parent.renderedViews < 8)
-    {
-        parent.renderedSides[parent.renderedViews++] = path[depth];
-    }
+    return round.gates[za::clamp(depth, 0, kMaxDepth)];
 }
 
 // (a still's view too, vr_gatepicture.cpp: not the player's own, drawn without his HUD, hands and screens)
 bool viewing()
 {
-    return drawDepth > 0 || stereo::isStill();
+    return drawnDepth() > 0 || stereo::isStill();
 }
 
 int viewDepth()
 {
-    return drawDepth;
+    return drawnDepth();
 }
 
 glm::vec3 cameraOrigin()
 {
-    return drawDepth > 0 ? chosenOrigin : vec(r_refdef.vieworg);
+    const Record* r = currentRecord();
+    return r && r->depth > 0 ? round.records[r->root].origin : vec(r_refdef.vieworg);
+}
+
+void trimTargets()
+{
+    const za::U64 now = qvk_frame_number();
+    for (Pictures* p : {&pictures.eyes, &pictures.window})
+    {
+        if (p->targets.scene.id && p->targetsUsed + idleFrames < now)
+        {
+            freePictures(*p);
+        }
+        for (za::SizeT d = 0; d < p->arrays.size(); d++) // (views within views went out of sight, or off)
+        {
+            if (p->arrays[d].id && p->used[d] + idleFrames < now)
+            {
+                qvk_image_destroy(&p->arrays[d]);
+                p->layers[d] = Grown{};
+            }
+        }
+    }
+}
+
+void releaseTargets()
+{
+    freePictures(pictures.eyes);
+    freePictures(pictures.window);
 }
 
 namespace
@@ -570,10 +824,9 @@ za::SizeT heldBytes(const LightView& v)
 struct LightViews
 {
     za::Array<LightView, kLightViews> views;
-    za::Vector<gfx::Vertex>           mask;
     auto                              members()
     {
-        return mem::list(views, mask);
+        return mem::list(views);
     }
 };
 // Client frame, before light selection. PVS rows are owned: Mod_LeafPVS reuses its decompression buffer.
@@ -677,119 +930,67 @@ float lightDistance(const glm::vec3& pos, int leaf)
 
 namespace
 {
-
-bool shotPending = false;
-int  shotCount   = 0;
-
 struct Luma
 {
     float mean = 0.f, max = 0.f; // luma 0..255
-    int   black = 0, count = 0;  // under 12
-    int   geometry = 0;          // excludes clear and the near-depth mask
-    float depthMax = 0.f;        // includes the mask; not evidence of scene geometry by itself
+    int   black    = 0;          // under 12
+    int   geometry = 0;          // not the clear
+    float depthMax = 0.f;
 };
-
-// What `box` (the gate's box on the eye's screen, in NDC: x,y its lower corner, z,w its upper) of a read-back scene
-// shows. `rgb` is RGBA floats as GL reads them, `depth` the same in its units.
-[[nodiscard]] Luma portalsMeasure(const za::Vector<float>& rgb,
-                                  const za::Vector<float>& depth,
-                                  int                      width,
-                                  int                      height,
-                                  const glm::vec4&         box)
-{
-    Luma      r;
-    const int x0 = za::max(0, static_cast<int>((box.x + 1.f) * 0.5f * width));
-    const int x1 = za::min(width, static_cast<int>((box.z + 1.f) * 0.5f * width));
-    const int y0 = za::max(0, static_cast<int>((box.y + 1.f) * 0.5f * height));
-    const int y1 = za::min(height, static_cast<int>((box.w + 1.f) * 0.5f * height));
-    for (int y = y0; y < y1; y++)
-    {
-        for (int x = x0; x < x1; x++)
-        {
-            const za::SizeT i = static_cast<za::SizeT>(y) * width + x;
-            const float     l = (0.299f * rgb[i * 4] + 0.587f * rgb[i * 4 + 1] + 0.114f * rgb[i * 4 + 2]) * 255.f;
-            r.mean += l;
-            r.max = za::max(r.max, l);
-            r.black += l < 12.f ? 1 : 0;
-            r.count++;
-            r.geometry += depth[i] > 0.f && depth[i] < 1.f ? 1 : 0;
-            r.depthMax = za::max(r.depthMax, depth[i]);
-        }
-    }
-    r.mean /= za::max(r.count, 1);
-    return r;
-}
-
-void printLuma(const char* what, const Luma& r)
-{
-    Con_Printf("  %-9s %6d px  mean %6.1f max %6.1f black%% %5.1f geometry%% %5.1f depth max %.4f\n",
-               what,
-               r.count,
-               r.mean,
-               r.max,
-               100.f * r.black / za::max(r.count, 1),
-               100.f * r.geometry / za::max(r.count, 1),
-               r.depthMax);
-}
-
 } // namespace
 
-void requestShot()
+namespace
 {
-    shotPending = true;
-}
 
-bool shotWanted()
+// vr_portals_shot: the view through a gate just drawn, read back (it waits for the GPU: a diagnosis).
+void takeShot(const Record& r)
 {
-    return shotPending;
-}
-
-void takeShot(const r_view_t& v)
-{
-    const GLuint sceneFbo = framebufs.composite.fbo; // (its targets: vr_stereo.cpp renderPortal)
-    const int    width = v.width, height = v.height;
-    shotPending = false;
-    if (!sceneFbo || width <= 0 || height <= 0)
+    const r_targets_t& t     = picturesOf(r).targets;
+    const int          width = r.area.z, height = r.area.w;
+    const za::SizeT    n = static_cast<za::SizeT>(width) * height;
+    za::Vector<float>  rgb(n * 4), depth(n);
+    const qvk_rect     area{r.area.x, r.area.y, width, height};
+    lastCamera.shotPending = false;
+    if (!qvk_read(t.scene, 0, 0, area, QVK_RGBA32F, rgb.data()) || !qvk_read(t.zbuffer, 0, 0, area, QVK_R32F, depth.data()))
     {
-        Con_Printf("VR portal shot: no view through a gate to read.\n");
+        Con_Printf("VR portal shot: the view couldn't be read.\n");
         return;
     }
-    const za::SizeT   n = static_cast<za::SizeT>(width) * height;
-    za::Vector<float> rgb(n * 4), depth(n);
-    GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, sceneFbo);
-    glPixelStorei(GL_PACK_ALIGNMENT, 1);
-    glReadPixels(0, 0, width, height, GL_RGBA, GL_FLOAT, rgb.data());
-    glReadPixels(0, 0, width, height, GL_DEPTH_COMPONENT, GL_FLOAT, depth.data());
-    GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, 0);
-
-    // The view just drawn (endView has stepped back to its parent): its side, and the camera it was drawn from (the
-    // caller puts r_refdef back after this).
-    const int side = path[za::min(drawDepth + 1, kMaxDepth)];
+    const Record& root = round.records[r.root];
     Con_Printf("VR portal shot %d: side %d eye %d, %dx%d, eye (%.2f %.2f %.2f)\n",
-               shotCount,
-               side,
-               stereo::eye(),
+               lastCamera.shotCount,
+               r.side,
+               r.eye,
                width,
                height,
-               chosenOrigin.x,
-               chosenOrigin.y,
-               chosenOrigin.z);
+               root.origin.x,
+               root.origin.y,
+               root.origin.z);
     Con_Printf("  drawn from (%.2f %.2f %.2f), angles (%.2f %.2f %.2f)\n",
-               r_refdef.vieworg[0],
-               r_refdef.vieworg[1],
-               r_refdef.vieworg[2],
-               r_refdef.viewangles[0],
-               r_refdef.viewangles[1],
-               r_refdef.viewangles[2]);
-    Con_Printf("  its box: x %.3f..%.3f y %.3f..%.3f%s\n",
-               eyeRect.x,
-               eyeRect.z,
-               eyeRect.y,
-               eyeRect.w,
-               eyeRectAll ? " (the whole screen)" : "");
-    const glm::vec4 all{-1.f, -1.f, 1.f, 1.f};
-    printLuma("whole", portalsMeasure(rgb, depth, width, height, all));
-    printLuma(eyeRectAll ? "whole box" : "gate box", portalsMeasure(rgb, depth, width, height, eyeRect));
+               r.origin.x,
+               r.origin.y,
+               r.origin.z,
+               r.angles.x,
+               r.angles.y,
+               r.angles.z);
+    Con_Printf("  its box: %d %d, a pixel of it %d of the eye's\n", r.area.x, r.area.y, r.scale);
+    Luma l;
+    for (za::SizeT i = 0; i < n; i++)
+    {
+        const float y = (0.299f * rgb[i * 4] + 0.587f * rgb[i * 4 + 1] + 0.114f * rgb[i * 4 + 2]) * 255.f;
+        l.mean += y;
+        l.max = za::max(l.max, y);
+        l.black += y < 12.f ? 1 : 0;
+        l.geometry += depth[i] > 0.f && depth[i] < 1.f ? 1 : 0;
+        l.depthMax = za::max(l.depthMax, depth[i]);
+    }
+    Con_Printf("  gate box  %6d px  mean %6.1f max %6.1f black%% %5.1f geometry%% %5.1f depth max %.4f\n",
+               static_cast<int>(n),
+               l.mean / static_cast<float>(n),
+               l.max,
+               100.f * l.black / static_cast<float>(n),
+               100.f * l.geometry / static_cast<float>(n),
+               l.depthMax);
 
     za::Vector<byte> png(n * 3);
     for (za::SizeT i = 0; i < n; i++)
@@ -801,13 +1002,13 @@ void takeShot(const r_view_t& v)
     }
     const za::String dir = za::String{com_gamedir} + "/portalshots";
     files::createDirectories(dir.cStr());
-    const za::String path = dir + "/" + va("%s_%03d.png", cl.mapname[0] ? cl.mapname : "none", shotCount);
+    const za::String path = dir + "/" + va("%s_%03d.png", cl.mapname[0] ? cl.mapname : "none", lastCamera.shotCount);
     if (Image_WritePNGPath(path.cStr(), png.data(), width, height, 24, false))
     {
         Con_Printf("  Wrote %s\n", path.cStr());
     }
     // Its float scene too (as vr_eyeshot 2's .pfm: bottom row first), to compare with the eye's over the same pixels.
-    const za::String pfm = dir + "/" + va("%s_%03d.pfm", cl.mapname[0] ? cl.mapname : "none", shotCount);
+    const za::String pfm = dir + "/" + va("%s_%03d.pfm", cl.mapname[0] ? cl.mapname : "none", lastCamera.shotCount);
     if (FILE* f = fopen(pfm.cStr(), "wb"))
     {
         fprintf(f, "PF\n%d %d\n-1.0\n", width, height);
@@ -817,28 +1018,177 @@ void takeShot(const r_view_t& v)
         }
         fclose(f);
     }
-    ++shotCount;
+    ++lastCamera.shotCount;
 }
+
+} // namespace
 
 } // namespace qvr::portals
 
 using namespace qvr;
 
-// R_RenderView, before R_SetupView: the view through the gate moved there (the eye's own, set up with its entities,
-// carried through the gate: the same rigid mapping as movement and shots, see carriedView).
-extern "C" void VR_PortalView(void)
+// r_passes.c, a round's start: the views through the gates that `of` sees, each before the one that shows it.
+extern "C" int VR_PortalViews(const r_view_t* of, r_view_t* out, int max)
 {
-    if (!portals::enabled() || portals::drawnSide() < 0)
+    using namespace portals;
+    if (of->kind == R_VIEW_PORTAL || of->kind == R_VIEW_STILL || !cl.worldmodel) // (a still's round may lie within another's)
     {
-        return;
+        return 0;
     }
-    const portals::Side& sd = portals::viewGates().sides[static_cast<za::SizeT>(portals::drawnSide())];
-    const glm::vec3      o  = portals::carriedView(sd, portals::vec(r_refdef.vieworg));
-    for (int i = 0; i < 3; i++)
+    if (!round.collecting)
     {
-        r_refdef.vieworg[i] = o[i];
+        forgetRound();
+        round.collecting = true;
+#ifndef QVR_RELEASE
+        marksRound(of);
+#endif
     }
-    r_refdef.viewangles[YAW] += sd.yaw;
+    if (round.count >= mostRecords)
+    {
+        return 0;
+    }
+    const int root = round.count++;
+    Record&   r    = round.records[root];
+    r              = Record{};
+    r.clip         = glm::make_mat4(of->viewproj[0]);
+    r.eye          = of->eyes == 2 ? 0 : of->eye;
+    r.window       = of->kind != R_VIEW_EYE;
+    r.origin       = vec(of->origin[0]);
+    r.area         = {of->area.x, of->area.y, of->area.w, of->area.h};
+    r.root         = root;
+    if (!ready())
+    {
+        return 0;
+    }
+
+    const qvk_image_desc image = *qvk_image_info(of->scene); // (a copy: its place may go to the next image made)
+    Making               m{*of, picturesOf(r)};
+    // As large as the image that shows them, so that their size stays while a part of it is drawn (dynamic resolution,
+    // a seat's tile); a headset's image is larger than anything drawn into it.
+    m.image  = of->direct ? glm::ivec2{of->width, of->height} : glm::ivec2{image.width, image.height};
+    m.format = of->direct ? directFormat() : image.format;
+    m.out    = out;
+    m.max    = max;
+    m.root   = root;
+    Camera cams[2];
+    for (int e = 0; e < of->eyes; e++)
+    {
+        cams[e] = cameraOf(of->origin[e], of->viewproj[e], of->width, of->height);
+    }
+    m.to.width.want(m.image.x);
+    m.to.height.want(m.image.y);
+    addViews(m, cams, of->eyes, root);
+    if (!m.count)
+    {
+        return 0;
+    }
+    m.to.targetsUsed = qvk_frame_number();
+    for (int d = 0; d < kMaxDepth; d++)
+    {
+        if (!m.layers[d + 1])
+        {
+            continue;
+        }
+        const int            scale = scaleAt(d + 1, of->height), eyes = d == 0 && !r.window ? 2 : 1;
+        const qvk_image_desc before = *qvk_image_info(m.to.arrays[d]);
+        qvk_image_desc       desc{};
+        desc.name   = "portal views";
+        desc.format = m.format;
+        desc.kind   = QVK_2D_ARRAY;
+        desc.width  = (m.to.width.size + scale - 1) / scale;
+        desc.height = (m.to.height.size + scale - 1) / scale;
+        desc.layers = m.to.layers[d].want(m.layers[d + 1]) * eyes;
+        desc.use    = QVK_DRAWN | QVK_COPIED;
+        if (qvk_image_ensure(&m.to.arrays[d], &desc))
+        {
+            const float black[4] = {0.f, 0.f, 0.f, 1.f};
+            qvk_image_clear(m.to.arrays[d], black);
+            m.to.made++;
+            Con_DPrintf("VR: teleporter views' pictures (depth %d) made: %dx%d, %d layers (were %dx%d, %d)\n",
+                        d + 1,
+                        desc.width,
+                        desc.height,
+                        desc.layers,
+                        before.width,
+                        before.height,
+                        before.layers);
+        }
+        m.to.used[d] = qvk_frame_number();
+    }
+    return m.count;
+}
+
+// R_SetupView's start: which view is drawn next. One through a gate has no r_refdef of its own: the camera's, turned.
+extern "C" void VR_PortalSetup(const r_view_t* v)
+{
+    using namespace portals;
+    round.collecting = false;
+    round.current    = -1;
+    for (int i = 0; i < round.count && v->kind != R_VIEW_STILL; i++)
+    {
+        const Record& r = round.records[i];
+        if ((r.depth > 0) == (v->kind == R_VIEW_PORTAL) && r.eye == (v->eyes == 2 ? 0 : v->eye) &&
+            !ZA_MEMCMP(glm::value_ptr(r.clip), v->viewproj[0], sizeof(v->viewproj[0])))
+        {
+            round.current = i;
+            break;
+        }
+    }
+    const Record* r = currentRecord();
+    if (r && r->depth > 0)
+    {
+        if (!round.carried)
+        {
+            round.refdef  = r_refdef;
+            round.carried = true;
+        }
+        geom::store(r->origin, r_refdef.vieworg);
+        geom::store(r->angles, r_refdef.viewangles);
+    }
+    else if (round.carried)
+    {
+        r_refdef      = round.refdef;
+        round.carried = false;
+    }
+}
+
+// The view's frame data and images: the gates it shows. (The frame data of a view made from r_refdef was filled before
+// its round's gates were known.)
+extern "C" bool VR_Portals_Gather(r_view_t* v)
+{
+    using namespace portals;
+    copyPending();
+    VR_PortalFrameData(r_framedata.portalplane, r_framedata.portalmin, r_framedata.portalmax);
+    v->set.image[QVK_VI_GATE_PICTURE] = VR_GatePictureTexture();
+    const Record* r                   = currentRecord();
+    if (!r)
+    {
+        return false;
+    }
+    if (r->shown)
+    {
+        const float scale            = 1.f / static_cast<float>(r->step);
+        v->set.image[QVK_VI_PORTALS] = picturesFor(*r, *v);
+        r_framedata.portaluv[0]      = r->depth > 0 || v->direct ? 0.f : -static_cast<float>(v->area.x) * scale;
+        r_framedata.portaluv[1]      = r->depth > 0 || v->direct ? 0.f : -static_cast<float>(v->area.y) * scale;
+        r_framedata.portaluv[2] = r_framedata.portaluv[3] = scale;
+    }
+    if (r->depth > 0)
+    {
+        const int area[4] = {v->area.x, v->area.y, v->area.w, v->area.h};
+        for (int i = 0; i < 4; i++)
+        {
+            r_framedata.sceneviewport[i] = static_cast<float>(area[i]);
+        }
+        round.pending = round.current;
+    }
+    return false;
+}
+
+// R_TrimTargets, once a frame.
+extern "C" void VR_PortalTrimTargets(void)
+{
+    portals::trimTargets();
 }
 
 // R_SetupView: in the view through the gate, the leaf it is seen from is the destination's, just beyond its point (the
@@ -846,15 +1196,10 @@ extern "C" void VR_PortalView(void)
 // destination out, dark); else the view's own.
 extern "C" mleaf_t* VR_PortalViewLeaf(mleaf_t* leaf)
 {
-    if (!portals::enabled() || portals::drawnSide() < 0)
-    {
-        return leaf;
-    }
-    const portals::Side& sd = portals::viewGates().sides[static_cast<za::SizeT>(portals::drawnSide())];
-    const glm::vec3      p  = sd.to + sd.turn * -sd.normal * 8.f;
-    vec3_t               q{p.x, p.y, p.z};
-    mleaf_t*             dest = Mod_PointInLeaf(q, cl.worldmodel);
-    return dest && dest->contents != CONTENTS_SOLID ? dest : leaf;
+    const int      side = portals::enabled() ? portals::drawnSide() : -1;
+    mleaf_t* const dest = side >= 0 ? portals::destinationLeaf(portals::viewGates().sides[static_cast<za::SizeT>(side)])
+                                    : nullptr;
+    return dest ? dest : leaf;
 }
 
 // R_MarkSurfaces: a view leaf with a liquid's or a gate's face in it takes the PVS round the view's origin (SV_FatPVS,
@@ -878,90 +1223,211 @@ extern "C" void VR_PortalPVSOrigin(float origin[3])
     }
 }
 
-// R_SetFrustum, its view matrix made (Quake's view space: x forward, y left, z up), its projection's not yet multiplied
-// in: in the view through the gate, the projection's depth row made oblique (Lengyel's), its near plane the gate's
-// plane carried to the destination: with reversed Z, depth = 1 - kOblique * (P . v) / w, P the plane (in view space,
-// positive beyond the gate, normalised), w the distance along the view. Nothing between the view and that plane is
-// drawn (its depth over 1); beyond it, the depth falls as 1/distance as the usual reversed Z's does, and stays over 0
-// within the eyes' field of view (kOblique under the cosine of its widest angle): no far plane.
-extern "C" void VR_PortalClip(float proj[16], const float view[16])
+#ifndef QVR_RELEASE
+namespace qvr::portals
 {
-    if (!portals::enabled() || portals::drawnSide() < 0 || !gl_clipcontrol_able)
+namespace
+{
+// vr_portals_marks: three squares in each view through a gate of the next rounds (their pipeline may have to be made
+// first; the last round is judged), along the ray through the view's
+// middle: a red one before the gate's plane, which must not be seen, a green one beyond it, and a blue one twice as
+// wide further off, seen round the green one. Then its picture and its depth are read back: whether they are where the
+// camera that looks through the gate would see them in the other room, as large and as deep.
+struct Marks
+{
+    int            wanted = 0;                 // rounds still to come
+    bool           on = false, judged = false; // drawn in this round; and it is the last
+    testkit::Tally tally;
+    int            views    = 0;
+    bool           bothEyes = false; // the round's view is of both: `second` the second's matrix
+    glm::mat4      second{1.f};
+};
+Marks                 marks; // seat-shared: one test at a time
+constexpr const char* marksName = "vr_portals_marks";
+
+struct MarkPlace
+{
+    glm::vec3 at[3];   // red, green, blue
+    float     half[3]; // units
+    float     pixels;  // half the green one's side
+    float     depth;   // its depth
+};
+MarkPlace markPlace(const Record& r)
+{
+    const Side&     sd  = viewGates().sides[static_cast<za::SizeT>(r.side)];
+    const auto      row = [&](int i) { return glm::vec3{r.clip[0][i], r.clip[1][i], r.clip[2][i]}; };
+    const glm::vec3 x = row(0), y = row(1), forward = row(3);
+    glm::vec3       ray = glm::normalize(glm::cross(x, y));
+    ray *= glm::dot(ray, forward) < 0.f ? -1.f : 1.f;
+    const glm::vec3 beyond = -(sd.turn * sd.normal);
+    const float     reach  = -(glm::dot(beyond, r.origin - sd.to) - 0.5f) / glm::dot(beyond, ray); // to the near plane
+    const float     along[3] = {reach * 0.6f, reach + 4.f, reach + 8.f}, sizes[3] = {3.f, 1.f, 2.f};
+    MarkPlace       out;
+    out.pixels = glm::floor(0.125f * static_cast<float>(za::min(r.area.z, r.area.w)));
+    // (the image's right: what is left of the clip's x without the way ahead; a pixel is so many units at distance 1)
+    const float across = glm::length(x - forward * glm::dot(x, forward)) * 0.5f * static_cast<float>(r.area.z);
+    for (int i = 0; i < 3; i++)
     {
-        return;
+        out.at[i]   = r.origin + ray * along[i];
+        out.half[i] = out.pixels * sizes[i] * along[i] * glm::dot(ray, forward) / across;
     }
-    const portals::Side& sd = portals::viewGates().sides[static_cast<za::SizeT>(portals::drawnSide())];
-    const glm::vec3      n  = sd.turn * sd.normal;
-    // (Half a unit beyond the exit's plane: the exit gate's own teleport faces lie in it, and their copy facing back (a
-    // liquid's faces are made both ways) would cover the view, once views within views draw teleport faces.)
-    const glm::vec4 world{-n, glm::dot(n, sd.to) - 0.5f};
-    glm::vec4       p = world * glm::inverse(glm::make_mat4(view));
-    p /= glm::length(glm::vec3{p});
-    p.w = za::min(p.w, -1.f); // the view at least a unit in front of the plane: the depth's precision
-    for (int c = 0; c < 4; c++)
-    {
-        proj[c * 4 + 2] = proj[c * 4 + 3] - portals::kOblique * p[c];
-    }
+    const float behind = za::max(-(glm::dot(beyond, r.origin - sd.to) - 0.5f), 1.f); // (as `through` has it)
+    const float w      = along[1] * glm::dot(ray, forward);
+    out.depth          = 1.f - kOblique * (glm::dot(beyond, ray) * along[1] - behind) / w;
+    return out;
 }
 
-// R_RenderScene, after the clear and the lenses' hidden area: in the view through the gate, the depth outside the
-// gate's box on the eye's screen set to the near plane, so nothing there is shaded (only the gate's pixels are read).
-extern "C" void VR_DrawPortalMask(void)
+void takeMark(const Record& r, const float* colours, int width, int x, int y, const glm::vec3& want, const char* what)
 {
-    if (!portals::enabled() || portals::drawDepth <= 0 || portals::rectAll[portals::drawDepth] || !gl_clipcontrol_able)
+    const float* p = colours + 4 * (static_cast<za::SizeT>(y) * width + x);
+    marks.tally
+        .check(glm::distance(glm::vec3{p[0], p[1], p[2]}, want) < 0.02f,
+               marksName,
+               va("%s, %d deep through side %d, eye %d: %.2f %.2f %.2f", what, r.depth, r.side, r.eye, p[0], p[1], p[2]));
+}
+
+} // namespace
+
+void checkMarks(const Record& r)
+{
+    if (!marks.judged)
     {
         return;
     }
-    const glm::vec4 r = portals::rects[portals::drawDepth];
-    const glm::vec2 quads[4][2] =
-        {{{-1.f, -1.f}, {1.f, r.y}}, {{-1.f, r.w}, {1.f, 1.f}}, {{-1.f, r.y}, {r.x, r.w}}, {{r.z, r.y}, {1.f, r.w}}};
-    // draw uploads synchronously; the next eye/portal may reuse this storage.
-    auto& tris = portals::lightViews.mask;
-    tris.clear();
-    tris.reserve(24); // four quads, six vertices each
-    for (const auto& q : quads)
+    const MarkPlace place = markPlace(r);
+    const Pictures& p     = picturesOf(r);
+    const int width = r.area.z, height = r.area.w, x = width / 2, y = height / 2, half = static_cast<int>(place.pixels);
+    const qvk_rect area{r.area.x, r.area.y, width, height};
+    za::Vector<float> colours(static_cast<za::SizeT>(width) * height * 4), depth(static_cast<za::SizeT>(width) * height);
+    marks.views++;
+    marks.tally.check(qvk_read(p.arrays[r.depth - 1], 0, layerOf(r), area, QVK_RGBA32F, colours.data()),
+                      marksName,
+                      "the picture was read");
+    takeMark(r, colours.data(), width, x, y, {0.f, 1.f, 0.f}, "the green mark in the middle");
+    if (half >= 5) // (in a view of a few pixels the middle says enough)
     {
-        if (q[1].x <= q[0].x || q[1].y <= q[0].y)
-        {
-            continue;
-        }
-        const glm::vec3 a{q[0].x, q[0].y, 1.f}, b{q[1].x, q[0].y, 1.f}, c{q[1].x, q[1].y, 1.f}, d{q[0].x, q[1].y, 1.f};
-        for (const glm::vec3& p : {a, b, c, a, c, d})
-        {
-            gfx::Vertex v;
-            v.pos   = p;
-            v.color = glm::vec4{0.f};
-            tris.pushBack(v);
-        }
+        takeMark(r, colours.data(), width, x + half - 2, y - half + 2, {0.f, 1.f, 0.f}, "its corner");
+        takeMark(r, colours.data(), width, x + half + 2, y, {0.f, 0.f, 1.f}, "the blue one right of it");
+        takeMark(r, colours.data(), width, x, y + 2 * half - 2, {0.f, 0.f, 1.f}, "the blue one's edge");
     }
-    if (tris.empty())
+    const float* outside = colours.data() + 4 * (static_cast<za::SizeT>(y) * width + x - 2 * half - half / 2);
+    marks.tally.check(!(outside[0] > 0.9f && outside[1] < 0.1f),
+                      marksName,
+                      va("no red mark, %d deep through side %d", r.depth, r.side));
+    if (!qvk_device()->tiler) // (there it stays in the tile)
+    {
+        marks.tally.check(qvk_read(p.targets.zbuffer, 0, 0, area, QVK_R32F, depth.data()), marksName, "the depth was read");
+        const float got = depth[static_cast<za::SizeT>(y) * width + x];
+        marks.tally.check(za::fabs(got - place.depth) < 2e-4f + kOblique * static_cast<float>(r.scale) /
+                                                                    static_cast<float>(round.records[r.root].area.w),
+                          marksName,
+                          va("its depth %.5f, should be %.5f", got, place.depth));
+    }
+    // Carried back through every gate on the way, the green mark is under the same pixel of the first camera.
+    glm::vec3 seen = place.at[1];
+    for (const Record* q = &r; q->depth > 0; q = &round.records[q->parent])
+    {
+        const Side& sd = viewGates().sides[static_cast<za::SizeT>(q->side)];
+        seen           = glm::transpose(sd.turn) * (seen - sd.to) + sd.from;
+    }
+    const Record&   root  = round.records[r.root];
+    const int       eye   = r.eye == 1 && !r.window && marks.bothEyes ? 1 : 0;
+    const glm::vec4 clip  = (eye ? marks.second : root.clip) * glm::vec4{seen, 1.f};
+    const glm::vec2 pixel = (glm::vec2{clip} / clip.w * 0.5f + 0.5f) * glm::vec2{root.area.z, root.area.w} /
+                            static_cast<float>(r.scale);
+    const glm::vec2 mine{static_cast<float>(r.area.x) + 0.5f * static_cast<float>(width),
+                         static_cast<float>(r.area.y) + 0.5f * static_cast<float>(height)};
+    marks.tally.check(glm::distance(pixel, mine) < 0.1f,
+                      marksName,
+                      va("%d deep through side %d: the first camera sees it at %.2f %.2f, drawn at %.2f %.2f",
+                         r.depth,
+                         r.side,
+                         pixel.x,
+                         pixel.y,
+                         mine.x,
+                         mine.y));
+}
+void drawTestMarks(qvk_cmd* c, const r_view_t* v)
+{
+    const Record* r = currentRecord();
+    if (!marks.on || !c || !r || r->depth < 1)
     {
         return;
+    }
+    const MarkPlace            place = markPlace(*r);
+    const glm::vec3            right = vec(v->axes[1]), up = vec(v->axes[2]);
+    const glm::vec4            colours[3] = {{1.f, 0.f, 0.f, 1.f}, {0.f, 1.f, 0.f, 1.f}, {0.f, 0.f, 1.f, 1.f}};
+    za::Array<gfx::Vertex, 18> tris{};
+    int                        n = 0;
+    for (int i = 0; i < 3; i++)
+    {
+        for (const glm::vec2 k : {glm::vec2{-1.f, -1.f}, {1.f, -1.f}, {1.f, 1.f}, {-1.f, -1.f}, {1.f, 1.f}, {-1.f, 1.f}})
+        {
+            tris[n].pos     = place.at[i] + (right * k.x + up * k.y) * place.half[i];
+            tris[n++].color = colours[i];
+        }
     }
     gfx::State state;
     state.shade      = gfx::Shade::Color;
     state.blend      = gfx::Blend::Opaque;
-    state.depthTest  = true; // passes against the clear (GL skips depth writes without the test)
     state.depthWrite = true;
-    gfx::draw(tris, glm::mat4{1.f}, state);
+    gfx::draw({tris.data(), tris.size()}, r->clip, state);
 }
 
-// VR_WaterView (each view's frame data): the sides shown on the teleport faces in the view being drawn (gl_shaders.h,
-// LiquidPortal; within a view through a gate, the views drawn for it: vr_portals_recursion): each one's plane (normal
-// towards the eye, distance), its box (w: how much of the view is shown, 0 none).
+// A round begins: the marks asked for are drawn in it; those of the last one were.
+void marksRound(const r_view_t* of)
+{
+    if (marks.judged)
+    {
+        marks.judged = false;
+        Con_Printf("%s: %d views through gates\n", marksName, marks.views);
+        marks.tally.verdict(marksName);
+    }
+    marks.on = marks.wanted > 0;
+    if (marks.on && --marks.wanted == 0)
+    {
+        marks.judged = true;
+        marks.views  = 0;
+        marks.tally.reset();
+        marks.bothEyes = of->eyes == 2;
+        marks.second   = glm::make_mat4(of->viewproj[1]);
+    }
+}
+
+static void marks_f()
+{
+    marks.wanted = 40;
+}
+} // namespace qvr::portals
+#endif
+
+// Nothing: a view through a gate is cut to the gate's box (portals::through), and there is nothing outside of it to
+// keep from being shaded. The test's marks are drawn here, first of all that the view draws.
+extern "C" void VR_PortalMask_Draw(qvk_cmd* c, const r_view_t* v)
+{
+#ifndef QVR_RELEASE
+    portals::drawTestMarks(c, v);
+#else
+    (void)c, (void)v;
+#endif
+}
+
+// VR_WaterView (each view's frame data): the sides shown on the teleport faces in the view being drawn
+// (world/liquid.glsl, LiquidPortal; within a view through a gate, the views drawn for it: vr_portals_recursion): each
+// one's plane (normal towards the eye, distance), its box (w: how much of the view is shown, 0 none).
 extern "C" void VR_PortalFrameData(float plane[8][4], float mins[8][4], float maxs[8][4])
 {
     ZA_MEMSET(plane, 0, 8 * 4 * sizeof(float));
     ZA_MEMSET(mins, 0, 8 * 4 * sizeof(float));
     ZA_MEMSET(maxs, 0, 8 * 4 * sizeof(float));
-    const portals::Level& level = portals::levels[portals::drawDepth];
-    if (!portals::enabled() || !level.texture || stereo::isStill())
+    const portals::Record* r = portals::currentRecord();
+    if (!portals::enabled() || !r || stereo::isStill())
     {
         return;
     }
-    for (int layer = 0; layer < level.renderedViews; ++layer)
+    for (int layer = 0; layer < r->shown; ++layer)
     {
-        const portals::Side& sd = portals::viewGates().sides[level.renderedSides[layer]];
+        const portals::Side& sd = portals::viewGates().sides[static_cast<za::SizeT>(r->sides[layer])];
         for (int i = 0; i < 3; i++)
         {
             plane[layer][i] = sd.normal[i];
@@ -971,13 +1437,6 @@ extern "C" void VR_PortalFrameData(float plane[8][4], float mins[8][4], float ma
         plane[layer][3] = sd.dist;
         mins[layer][3]  = za::clamp(vr_portals.value, 0.f, 1.f);
     }
-}
-
-// R_DrawBrushModels_Water: the views through the gates for this view's teleport faces (unit 17, PortalScene; 0: none).
-extern "C" qvk_tex VR_PortalTexture(void)
-{
-    const portals::Level& level = portals::levels[portals::drawDepth];
-    return portals::enabled() && level.renderedViews > 0 && !stereo::isStill() ? level.texture : 0u;
 }
 
 extern "C" int VR_PortalDrawing(void)
@@ -990,7 +1449,7 @@ extern "C" int VR_PortalDrawing(void)
 // their shimmer.
 extern "C" int VR_PortalHideTeleport(void)
 {
-    return portals::drawDepth > 0 && portals::maxDepth() <= 1 ? 1 : 0;
+    return portals::drawnDepth() > 0 && portals::maxDepth() <= 1 ? 1 : 0;
 }
 
 extern "C" float VR_TeleportOpacity(void)
@@ -1001,7 +1460,7 @@ extern "C" float VR_TeleportOpacity(void)
 namespace qvr::portals
 {
 // vr_portals_view (Debug > Teleporters): why this frame looks through a gate or through none - every side of every gate
-// in the map, and the rule that stops it (the same test update() acts on), plus what the last frame drew: the scene
+// in the map, and the rule that stops it (the same test rank() acts on), plus what the last frame drew: the scene
 // through a gate, or nothing (the gate's faces then show their own texture). For checking the view by hand, and for
 // measuring how far away a gate is still looked through.
 static void viewInfo_f()
@@ -1016,33 +1475,74 @@ static void viewInfo_f()
         Con_Printf("VR portals: off (vr_teleporters 0): nothing is looked through.\n");
         return;
     }
+    const auto& sides = viewGates().sides;
     Con_Printf("VR portals: looking through side %d (%d sides, range %g, vr_portals %g)\n",
-               chosen,
-               static_cast<int>(viewGates().sides.size()),
+               lastCamera.side,
+               static_cast<int>(sides.size()),
                kRange,
                vr_portals.value);
-    Con_Printf("  last camera: %d gate views rendered (limit %d)\n", levels[0].renderedViews, viewLimit(0));
+    int root = -1;
+    for (int i = 0; i < round.count; i++)
+    {
+        root = round.records[i].depth == 0 ? i : root;
+    }
+    Con_Printf("  last camera: %d gate views rendered (limit %d)\n", root >= 0 ? round.records[root].shown : 0, viewLimit(0));
     for (int d = 1; d < maxDepth(); d++) // views within views: the last view of each depth's own
     {
+        const Record* last = nullptr;
+        for (int i = 0; i < round.count; i++)
+        {
+            last = round.records[i].depth == d && round.records[i].root == root ? &round.records[i] : last;
+        }
         Con_Printf("  within the last view %d gate%s deep: %d views rendered (limit %d), the first through side %d\n",
                    d,
                    d > 1 ? "s" : "",
-                   levels[d].renderedViews,
+                   last ? last->shown : 0,
                    viewLimit(d),
-                   levels[d].renderedViews ? levels[d].renderedSides[0] : -1);
+                   last && last->shown ? last->sides[0] : -1);
     }
     Con_Printf("  last frame: %s\n",
-               levels[0].texture ? "the scene through the gate, drawn for that camera"
-                                 : "nothing drawn through a gate (its faces are dark)");
-    if (chosen >= 0)
+               root >= 0 && round.records[root].shown ? "the scene through the gate, drawn for that camera"
+                                                      : "nothing drawn through a gate (its faces are dark)");
+    for (int i = 0; i < round.count; i++)
     {
-        Con_Printf("  its box on that camera's screen: x %.3f..%.3f y %.3f..%.3f%s\n",
-                   eyeRect.x,
-                   eyeRect.z,
-                   eyeRect.y,
-                   eyeRect.w,
-                   eyeRectAll ? " (the whole screen)" : "");
-        const Side& s = viewGates().sides[chosen];
+        const Record& r = round.records[i];
+        if (r.depth > 0)
+        {
+            Con_Printf("  view %d: %d gate%s deep through side %d, for view %d (eye %d), %dx%d at %d %d, 1/%d of the pixels a side\n",
+                       i,
+                       r.depth,
+                       r.depth > 1 ? "s" : "",
+                       r.side,
+                       r.parent,
+                       r.eye,
+                       r.area.z,
+                       r.area.w,
+                       r.area.x,
+                       r.area.y,
+                       r.scale);
+        }
+    }
+    for (const Pictures* p : {&pictures.eyes, &pictures.window})
+    {
+        Con_Printf("  the %s pictures: %dx%d, layers %d %d %d %d, made %d times\n",
+                   p == &pictures.eyes ? "eyes'" : "window's",
+                   p->width.size,
+                   p->height.size,
+                   p->arrays[0].id ? p->layers[0].size : 0,
+                   p->arrays[1].id ? p->layers[1].size : 0,
+                   p->arrays[2].id ? p->layers[2].size : 0,
+                   p->arrays[3].id ? p->layers[3].size : 0,
+                   p->made);
+    }
+    if (lastCamera.side >= 0 && lastCamera.side < static_cast<int>(sides.size()))
+    {
+        Con_Printf("  its box on that camera's screen: x %.3f..%.3f y %.3f..%.3f\n",
+                   lastCamera.box.x,
+                   lastCamera.box.z,
+                   lastCamera.box.y,
+                   lastCamera.box.w);
+        const Side& s = sides[static_cast<za::SizeT>(lastCamera.side)];
         Con_Printf(
             "  its gate: plane through (%.0f %.0f %.0f) facing (%.2f %.2f %.2f), from (%.0f %.0f %.0f) to "
             "(%.0f %.0f %.0f), turned %.0f\n",
@@ -1059,22 +1559,18 @@ static void viewInfo_f()
             s.to.y,
             s.to.z,
             s.yaw);
+        // Where the view through it is drawn from: the head carried through the gate.
+        const glm::vec3 carried = carriedView(s, lastCamera.origin);
+        Con_Printf("  the view is drawn from (%.0f %.0f %.0f), turned %.0f\n", carried.x, carried.y, carried.z, s.yaw);
     }
-    const ViewTest vt = viewTest(&chosenOrigin.x, &chosenAngles.x);
+    const ViewTest vt = viewTest(lastCamera.origin, lastCamera.forward);
     if (!vt.valid)
     {
         Con_Printf("  the head is not in the world: no gate is looked through.\n");
         return;
     }
     Con_Printf("  head (%.0f %.0f %.0f)\n", vt.head.x, vt.head.y, vt.head.z);
-    if (chosen >= 0)
-    {
-        // Where the view through it is actually drawn from (VR_PortalView): the head carried through the gate.
-        const Side&     s       = viewGates().sides[chosen];
-        const glm::vec3 carried = carriedView(s, vt.head);
-        Con_Printf("  the view is drawn from (%.0f %.0f %.0f), turned %.0f\n", carried.x, carried.y, carried.z, s.yaw);
-    }
-    for (za::SizeT i = 0; i < viewGates().sides.size(); i++)
+    for (za::SizeT i = 0; i < sides.size(); i++)
     {
         float       d = 0.f, score = 0.f;
         const char* why = rejected(vt, i, d, score);
@@ -1084,7 +1580,7 @@ static void viewInfo_f()
 
 static void shot_f()
 {
-    requestShot();
+    lastCamera.shotPending = true;
     Con_Printf("VR portal shot: the next view through a gate will be read back.\n");
 }
 
@@ -1617,6 +2113,9 @@ void registerViewCommands()
     Cmd_AddCommand("vr_portals_view", viewInfo_f);
     Cmd_AddCommand("vr_portals_lightviews", lightViews_f);
     Cmd_AddCommand("vr_portals_shot", shot_f);
+#ifndef QVR_RELEASE
+    Cmd_AddCommand("vr_portals_marks", marks_f);
+#endif
     Cmd_AddCommand("vr_portals_selfview_test", selfViewTest_f);
     Cmd_AddCommand("vr_portals_reachtest", reachTest_f);
 }

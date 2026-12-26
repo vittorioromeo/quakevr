@@ -633,7 +633,7 @@ bool render(const stereo::ViewSize& size)
     // draw that before any eye's are known. (portals::update again in each eye's renderPortals.)
     for (int eye = 0; eye < 2; eye++)
     {
-        portals::update(stereoSingleState.eyes[eye].origin, stereoSingleState.eyes[eye].angles, 0);
+        portals::update(stereoSingleState.eyes[eye].origin, stereoSingleState.eyes[eye].angles);
         if (portals::viewCount(0) > 0)
         {
             stereoSingleState.reason = "a teleporter's view";

@@ -14,9 +14,9 @@
 // Up to vr_portals_maxviews sides are rendered, default four, maximum eight. Each uses a separate texture-array layer.
 // The view through each is seen from the destination's leaf (its PVS: the view is behind the
 // destination, often in a wall or another room). For each eye, before the eye's own view, the scene is drawn again into
-// scene targets of the eye's size from that eye moved through the gate (vr_stereo.cpp): the same projection with an
+// targets of the eye's size from that eye moved through the gate (vr_portals_view.cpp): the same projection with an
 // oblique near plane on the destination's side of the gate's plane (what is between the view and that plane is not
-// drawn), and outside the gate's box on screen the depth set to the near plane first, so that nothing is shaded there.
+// drawn), cut to the gate's box on the screen, so that nothing outside of it is culled in, cleared or shaded.
 // Each eye uses the same rigid turn and shift as movement and traces, at any distance: screen-space portal sampling
 // therefore shows the target a shot through that pixel reaches. Drawing the eye, the side's faces (the liquid
 // shaders, LiquidPortal) show that image by their pixels, whatever their shape, under a little of the teleporter's own
@@ -55,7 +55,6 @@
 #include <glm/vec3.hpp>
 #include <glm/mat3x3.hpp>
 #include "Zancle/Container/Vector.hpp"
-#include "r_passes.h"
 
 struct edict_s;
 
@@ -114,39 +113,17 @@ glm::vec3 aiGateVec(int gate, int what, const glm::vec3& p);
 // deepest view drawn, 1 (no views within views) .. 4.
 [[nodiscard]] int maxDepth();
 
-// Before each scene view (depth 0): the gates (found anew for a new map) and the sides looked through by this camera,
-// ranked. For a view's own views (depth over 0, r_refdef the view's camera: carryCamera), those seen through the gate
-// the view is in, beyond its exit, within its box on the screen.
-void update(const float* origin = nullptr, const float* angles = nullptr, int depth = 0);
+// What a camera at `origin` looking along `angles` with r_refdef's field of view would look through: viewCount(0) then
+// says. The views themselves are made for a round (r_passes.c, VR_PortalViews).
+void update(const float* origin, const float* angles);
 
-// Candidate views ranked for the camera of a depth; limit is 1..8: vr_portals_maxviews (default 4) for the eye's,
-// vr_portals_recursion_views within a view through a gate, 1 deeper.
+// How many gates a camera of a depth may show, 1..8: vr_portals_maxviews (default 4) for the eye's,
+// vr_portals_recursion_views within a view through a gate, 1 deeper. And the most that one of this round's shows.
 int viewLimit(int depth = 0);
 int viewCount(int depth = 0);
 // The gate sides of the map being played (built now if they are not yet): 0 with the feature or its views off, or no
-// map (the load's prewarm: stereo::preparePortals).
+// map.
 [[nodiscard]] int mapGates();
-int               layer(int depth); // the array layer the view of this depth (1..) about to be drawn goes to
-void              selectView(int view, int depth = 0);
-// r_refdef moved through the gate the view of `depth` looks through (as VR_PortalView does as it is drawn): its
-// camera, whose views are ranked and drawn before it.
-void carryCamera(int depth);
-// The view of `depth` is drawn at 1/scaleAt of its pixels (r_refdef.scale): 1 for the first gate's,
-// vr_portals_recursion_scale times smaller each gate deeper.
-[[nodiscard]] int scaleAt(int depth);
-
-// For an eye about to be drawn (vr_stereo.cpp's eye loop; its view set: stereo::eye()): whether a view through the
-// gate is wanted for it (the gate is on its screen).
-[[nodiscard]] bool wantedForView();
-
-// Brackets the drawing of the view of `depth` (1..) through the gate selected for it; `texture` is the array its
-// scene's colour (composite) went to, read by the teleport faces of the camera seeing it.
-void beginView(int depth);
-void endView(qvk_tex texture, int depth);
-// Whether another view may be drawn for a camera of `depth`: views within views, at most vr_portals_recursion_max for
-// an eye's camera, drawn depth first (the gate it looks at most first: its views within views before the next gate's);
-// the eye's own views always.
-[[nodiscard]] bool moreViews(int depth);
 
 // Whether the view being drawn is one through a gate, and how many gates deep (0: none).
 [[nodiscard]] bool viewing();
@@ -157,12 +134,9 @@ void endView(qvk_tex texture, int depth);
 // the gate's destination (ROUND26 "seatviews").
 [[nodiscard]] glm::vec3 cameraOrigin();
 
-// vr_portals_shot (Debug > Teleporters): read the next view through a gate back from its own targets and report what it
-// shows - its whole image and the gate's box on the eye's screen, in colour and in depth (depth over 0 in the box:
-// something was drawn there). For measuring the view itself rather than which gate is looked through.
-void               requestShot();
-[[nodiscard]] bool shotWanted();
-void               takeShot(const r_view_t& v);
+// The views' images: those that no view used for some seconds go (R_TrimTargets), and all of them (the headset is off).
+void trimTargets();
+void releaseTargets();
 
 // vr_portals_info: the gates built for this map and where the local player's body is against them (Debug > Teleporters).
 void registerCommands();

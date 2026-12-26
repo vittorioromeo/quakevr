@@ -57,11 +57,7 @@ void VR_WaterOpaqueCopy_Between (r_view_t *v) { (void) v; }
 // ---- E9
 bool VR_Weather_Gather (r_view_t *v) { (void) v; return false; }
 // ---- E10
-bool VR_Portals_Gather (r_view_t *v) { (void) v; return false; }
 bool VR_Wash_Gather (r_view_t *v) { (void) v; return false; }
-void VR_PortalMask_Draw (qvk_cmd *c, const r_view_t *v) { (void) c, (void) v; }
-
-int VR_PortalViews (const r_view_t *of, r_view_t *out, int max) { (void) of, (void) out, (void) max; return 0; }
 // ---- F1
 bool VR_Grass_Gather (r_view_t *v) { (void) v; return false; }
 // ---- F2
