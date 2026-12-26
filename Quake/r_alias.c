@@ -540,7 +540,7 @@ r_perf_off 134217728: finished again in each eye, as before.
 */
 static qboolean R_AliasFinishShared (entity_t *e)
 {
-	return !aliasbodyflat && VR_ModelDlightsPerPixel () && !VR_IsViewEntity (e) && !((int) r_perf_off.value & 134217728);
+	return !aliasbodyflat && VR_ModelDlightsPerPixel () && !VR_IsViewEntity (e) && !(r_perf_mask & 134217728);
 }
 
 void R_SetupAliasLighting (entity_t	*e)
@@ -713,7 +713,7 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 				VectorCopy (aliasinstperpixel[i], ibuf.inst[i].lightcolor);
 	formid = 1;
 	if (!translucent && !alphatest && !aliasdepth && !aliasxray && !showtris && GL_AliasFormAvailable (ALIASFORM_OPAQUE) && VR_AliasOpaqueForm (ibuf.ent)
-		&& !((int) r_perf_off.value & 128)) // QVR (questopt5-8, r_perf_off 128: the forms off, every batch the full program: the programs' switches' CPU cost)
+		&& !(r_perf_mask & 128)) // QVR (questopt5-8, r_perf_off 128: the forms off, every batch the full program: the programs' switches' CPU cost)
 	// QVR END
 	{
 		// QVR BEGIN: no discard: hidden pixels rejected before shading on a tiler (vr_gl_alias_opaque); the forms' variants
@@ -768,7 +768,7 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 	if (!aliasdepth && !aliasxray && !showtris && !translucent) // QVR (questopt5-8): its next frame's place (R_AliasSortByProgram)
 		model->vrdrawprog = shadeprog;
 	notex = depthonly && aliasdepthshare; // QVR: none of the fragment shader's textures bound (vr_shadow_setup_share)
-	texmeasure = ((int) r_perf_off.value & 4194304) && aliastexmeasureview == r_framecount; // QVR (questopt5-13: a measure)
+	texmeasure = (r_perf_mask & 4194304) && aliastexmeasureview == r_framecount; // QVR (questopt5-13: a measure)
 	if (!notex)
 		aliastexmeasureview = r_framecount;
 	if (layered) // QVR: the faces' view-projections and the draws (holey skins are drawn a face at a time: vr_lighting.cpp)
@@ -835,7 +835,7 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 	ibuf.global.basevertex = aliasbasevertex;
 	// QVR (questopt5-12): the poses read through the whole pool bound (the same binding for every batch in it), from
 	// their first element (r_perf_off 2097152: its own range bound, as before)
-	poolbind = poseverttype != PV_IQM && !((int) r_perf_off.value & 2097152) ? GLMesh_PoolBindSize (model) : 0;
+	poolbind = poseverttype != PV_IQM && !(r_perf_mask & 2097152) ? GLMesh_PoolBindSize (model) : 0;
 	ibuf.global.posebase = poolbind ? (unsigned) (mainhdr->vbovertofs / (intptr_t) sizeof (meshxyz_t)) : 0;
 	ibuf.global.fracbase = poolbind && poseverttype == PV_QUAKE1 ? (unsigned) (mainhdr->vbofracofs / (intptr_t) sizeof (unsigned)) : 0;
 
@@ -1129,7 +1129,7 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 	if ((aliasnear & 1) && VR_GLDepthClamp ()) // QVR
 		glDisable (GL_DEPTH_CLAMP);
 
-	if (!aliasclipkeep || ((int) r_perf_off.value & 64)) // QVR (questopt5-8)
+	if (!aliasclipkeep || (r_perf_mask & 64)) // QVR (questopt5-8)
 		R_AliasClipOff ();
 	if (vr_profile_render == 2) // QVR (the draws' step's end)
 		VR_ProfileEnd ();

@@ -244,7 +244,7 @@ static qboolean R_AliasPosedBox (entity_t *e, aliashdr_t *hdr, const float model
 {
 	const float *bones = NULL, *box;
 	vec3_t lo, hi;
-	int numbones, i, perf = (int) r_perf_off.value;
+	int numbones, i, perf = r_perf_mask;
 	unsigned serial = 0, gen = 0;
 	aliasposedkept_t *kept = NULL;
 	const aliasdepthentry_t *shadow;
@@ -281,7 +281,7 @@ static qboolean R_AliasPosedBox (entity_t *e, aliashdr_t *hdr, const float model
 		VectorCopy (cached->boxmaxs, maxs);
 		return true;
 	}
-	if ((int) r_perf_off.value & 512)
+	if (r_perf_mask & 512)
 		eyestate = 0;
 	if (eyestate == 2 && bones && eye->boxbones == bones)
 	{

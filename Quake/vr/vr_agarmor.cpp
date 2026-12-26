@@ -509,11 +509,11 @@ void bridgeBenchBody(const Shell& s, int pieces, const float* src, int have)
         return;
     }
     b.frame         = host_framecount;
-    const float was = r_perf_off.value;
+    const int was = r_perf_mask;
     float       made[2][bridgeMostVerts * 12]{};
     for (int way = 0; way < 2; way++)
     {
-        Cvar_SetValueQuick(&r_perf_off, static_cast<float>((static_cast<int>(was) & ~524288) | (way ? 524288 : 0)));
+        Cvar_SetQuick(&r_perf_off, va("%d", (was & ~524288) | (way ? 524288 : 0)));
         const double t0 = Sys_DoubleTime();
         for (int i = 0; i < b.n; i++)
         {
@@ -521,7 +521,7 @@ void bridgeBenchBody(const Shell& s, int pieces, const float* src, int have)
         }
         b.took[way] += Sys_DoubleTime() - t0;
     }
-    Cvar_SetValueQuick(&r_perf_off, was);
+    Cvar_SetQuick(&r_perf_off, va("%d", was));
     b.bodies++;
     b.differ += ZA_MEMCMP(made[0], made[1], sizeof(float) * 12u * static_cast<za::SizeT>(s.bridgeVerts)) != 0 ? 1 : 0;
 }
@@ -575,7 +575,7 @@ void bridgesAhead(AgArmourSeat& as, bool keep)
     {
         return;
     }
-    const bool   everyPass = (static_cast<int>(r_perf_off.value) & 524288) != 0;
+    const bool   everyPass = (r_perf_mask & 524288) != 0;
     const double start     = Sys_DoubleTime();
     jobs::parallelFor(bridgeAheadSite,
                       count,
@@ -1054,7 +1054,7 @@ int bonePoses(const entity_t* e, const float** matrices, za::U32* serial)
     const int drawing = thisSeat().index;
     // questopt5-10: an armour entity's matrices kept in its slot while its pose serial holds (made from the same source
     // pose, pieces and shell: the same), not made again; r_perf_off 262144: made each time, as before
-    const bool    keep       = !(static_cast<int>(r_perf_off.value) & 262144);
+    const bool    keep       = !(r_perf_mask & 262144);
     AgArmourSeat* as         = nullptr;
     int           k          = 0;
     const int     bridgeSeat = ownerOf(e, true, as, k);

@@ -2071,7 +2071,7 @@ float           gridCacheCell       = 0.f; // (another spacing: the entries' cel
     {
         return openPoint(at, anchor);
     }
-    if (!keep->openOk || at != keep->rawAt || anchor != keep->rawAnchor || (static_cast<int>(r_perf_off.value) & 1024))
+    if (!keep->openOk || at != keep->rawAt || anchor != keep->rawAnchor || (r_perf_mask & 1024))
     {
         keep->rawAt     = at;
         keep->rawAnchor = anchor;
@@ -2141,12 +2141,12 @@ void gridAdvance(const entity_t* e, GridCached& c, bool mayCheck)
         const int      lastFrame = c.frame;
         const unsigned readKey   = gridReadKey();
         const bool again = c.valid && c.readFrame == lastFrame && lastFrame == host_framecount - 1 && p == c.point &&
-                           readKey == c.readKey && !(static_cast<int>(r_perf_off.value) & 1024) &&
+                           readKey == c.readKey && !(r_perf_mask & 1024) &&
                            c.settings == lighting::ambientFloor() * 4096.f + vr_model_ambient_contrast.value * 16.f +
                                              lighting::lightContrast() + lighting::capKey() * 65536.f;
         c.frame          = host_framecount;
         const bool       check  = mayCheck && again &&
-                                  (static_cast<int>(r_perf_off.value) & 4096); // (r_perf_off 4096: read anew, compared)
+                                  (r_perf_mask & 4096); // (r_perf_off 4096: read anew, compared)
         const GridCached before = check ? c : GridCached{};
         if (again && !check)
         {
@@ -2754,7 +2754,7 @@ bool ambient::gridPrepBegin(za::SizeT count)
     za::Vector<GridAhead>& ahead = gridAheadScratch.ahead;
     ahead.clear();
     if (vr_model_light_grid.value == 0.f || !cl.worldmodel || !cl.worldmodel->lightdata || !gridReady() ||
-        (static_cast<int>(r_perf_off.value) & 4096))
+        (r_perf_mask & 4096))
     {
         return false; // (off; or r_perf_off 4096's check, which counts as it goes)
     }

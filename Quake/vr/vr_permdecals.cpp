@@ -2322,7 +2322,7 @@ extern "C" void VR_PermDecalsFrame(float out[4])
     using namespace qvr::permdecals;
     out[0] = out[1] = out[2] = out[3] = 0.f;
     // questopt5-14 (r_perf_off 8388608, a measure: the baked marks not drawn): the world shader's layer skipped.
-    if (!VR_PermDecalsOn() || (static_cast<int>(r_perf_off.value) & 8388608))
+    if (!VR_PermDecalsOn() || (r_perf_mask & 8388608))
     {
         return;
     }

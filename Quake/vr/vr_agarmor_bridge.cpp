@@ -81,7 +81,7 @@ int bridgeBones(const Shell& s, int pieces, const float* bones, int have, float*
 {
     const double start = Sys_DoubleTime();
     int          joints;
-    const int verts = solveBridgeBones(s, pieces, bones, have, out, joints, (static_cast<int>(r_perf_off.value) & 524288) != 0);
+    const int verts = solveBridgeBones(s, pieces, bones, have, out, joints, (r_perf_mask & 524288) != 0);
     bridgeStatsAdd(Sys_DoubleTime() - start, joints);
     return verts;
 }

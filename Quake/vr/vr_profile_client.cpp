@@ -444,7 +444,7 @@ void initView()
              []
     {
         return perfrec::recording() || vr_perf_record.value != 0.f || bench::recording ||
-               (static_cast<int>(r_perf_off.value) & 268435456);
+               (r_perf_mask & 268435456);
     },
              cpuFrame,
              gpuFrame};

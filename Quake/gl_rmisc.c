@@ -241,6 +241,27 @@ static void R_SIMD_f (cvar_t *var)
 R_SetWateralpha_f -- ericw
 ====================
 */
+#ifndef QVR_RELEASE
+int r_perf_mask;
+
+// Cvar floats lose low bits above 2^24. Parse the decimal mask before
+// any rounding, and disable all experiments on malformed input.
+static void R_PerfMaskChanged (cvar_t *var)
+{
+	const char *p = var->string;
+	unsigned mask = 0;
+	r_perf_mask = 0;
+	while (*p >= '0' && *p <= '9')
+	{
+		mask = mask * 10u + (unsigned)(*p++ - '0');
+		if (mask > 0x3FFFFFFFu)
+			return;
+	}
+	if (!*p)
+		r_perf_mask = (int)mask;
+}
+#endif
+
 static void R_SetWateralpha_f (cvar_t *var)
 {
 	if (cls.signon == SIGNONS && cl.worldmodel && !(cl.worldmodel->contentstransparent&SURF_DRAWWATER) && var->value < 1)
@@ -384,7 +405,11 @@ void R_Init (void)
 	Cvar_RegisterVariable (&r_litwater);
 	Cvar_RegisterVariable (&r_dynamic);
 	// QVR BEGIN: questopt5: the perf switches, the alias mesh pools and their info commands
-	Cvar_RegisterVariable (&r_perf_off); // QVR (questopt5-7)
+#ifndef QVR_RELEASE
+	Cvar_RegisterVariable (&r_perf_off);
+	Cvar_SetCallback (&r_perf_off, R_PerfMaskChanged);
+	R_PerfMaskChanged (&r_perf_off);
+#endif
 	GLMesh_PoolInit (); // QVR (questopt5-12)
 	Cmd_AddCommand ("r_alias_posed_box_info", R_AliasPosedBoxInfo_f); // QVR (questopt5-10)
 	Cmd_AddCommand ("vr_model_light_dir_info", VR_ModelLightDirInfo_f); // QVR (questopt5-10: vr/vr_modellight.cpp)
@@ -820,7 +845,7 @@ void GL_BindBufferRange (GLenum target, GLuint index, GLuint buffer, GLintptr of
 		{
 			bufferrange_t *range = &ssbo_ranges[index];
 			if (range->buffer == buffer && range->offset == offset && range->size == size &&
-				(index < CACHED_BUFFER_RANGES_OLD || !((int) r_perf_off.value & 16))) // QVR (questopt5-8: A/B)
+				(index < CACHED_BUFFER_RANGES_OLD || !(r_perf_mask & 16))) // QVR (questopt5-8: A/B)
 				return;
 			range->buffer = buffer;
 			range->offset = offset;
