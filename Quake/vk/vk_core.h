@@ -161,7 +161,7 @@ void		vk_record_dispatch (qvk_cmd *c, const qvk_dispatch_desc *d);
 // ---- vk_query.c. Where a pass begins and ends (vk_pass.c): vk_pass_time (c, true) before its render pass, vk_pass_time (c, false) behind it
 void		vk_query_leave (qvk_cmd *c, bool jumped);	 // before every step's end, the last one's too; jumped: qvk_passes_abort
 void		vk_query_abort (qvk_cmd *c);				 // qvk_passes_abort, for every stream, once its pass has ended
-void		vk_query_break (qvk_cmd *c);				 // vk_passes_break, before it ends the render pass
+void		vk_query_break (qvk_cmd *c, bool inpass);  // vk_passes_break (c, true), before it ends the render pass
 void		vk_query_resume (qvk_cmd *c, bool inpass); // vk_passes_resume (c, true), once the render pass is open again
 void		vk_query_close (void);
 const char *vk_label (const qvk_cmd *c); // the innermost open one, or NULL

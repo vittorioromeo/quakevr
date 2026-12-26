@@ -377,7 +377,7 @@ static void SubmitAll (const char *what)
 		qvk_cmd *c = &streams[s];
 		if (!c->cb)
 			continue;
-		vk_query_break (c);
+		vk_query_break (c, false);
 		vk_settle (c);
 		vk_must (vkEndCommandBuffer (c->cb), "vkEndCommandBuffer");
 		cbs[count++] = c->cb;

@@ -36,6 +36,8 @@ typedef struct {
 	float pos[3], uv[2];
 } vertex_t;
 
+#define MARK 7u // in a buffer that a dispatch then fills
+
 static struct {
 	qvk_image  picture, stored, history, grid, mipped, tilecolor, tiledepth, scene, samples, resolved, runtime, behind, depth, late;
 	qvk_buffer values, results, cube, indices;
@@ -376,6 +378,9 @@ static void Look (const char *path)
 				const vkr_bytes *r = (const vkr_bytes *) p;
 				uint32_t		 now[1 + SIZE];
 				vk_check (r->ofs == 0 && r->size == sizeof (now) && qvk_read_buffer (qvk_all (t.results), now) && !memcmp (now, r + 1, sizeof (now)), "what the dispatch wrote");
+#ifdef QVK_HAVE_VK_DRAW
+				vk_check (now[0] == 1 && now[SIZE] != MARK, "the recorded frame's dispatch wrote %u and %u", now[0], now[SIZE]);
+#endif
 				wrote++;
 			}
 			if (k->type == VKR_RESULT && k->index < countof (images))
@@ -419,7 +424,7 @@ void vk_selftest_record (void)
 #else
 	const char *path = "recorded_linux.vkr";
 #endif
-	uint32_t texel;
+	uint32_t texel, marks[1 + SIZE];
 	qvk_cmd *c;
 	int		 k;
 	qvk_view v;
@@ -432,6 +437,9 @@ void vk_selftest_record (void)
 		Frame ();
 		qvk_frame_end ();
 	}
+	for (k = 0; k <= SIZE; k++) // (else the earlier frames' numbers would hide a dispatch that isn't replayed)
+		marks[k] = MARK;
+	qvk_buffer_write (t.results, 0, marks, sizeof (marks));
 	vk_check (vk_record_ask (path), "vk_record_ask");
 	Paint (t.late, 0, 0);
 	qvk_frame_end ();
