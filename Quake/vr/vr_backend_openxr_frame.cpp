@@ -104,10 +104,24 @@ void keepLost(Pose& pose, Pose& last)
     }
 }
 
+constexpr bool validStereo(za::U32 count, XrViewStateFlags flags)
+{
+    constexpr auto needed = XR_VIEW_STATE_ORIENTATION_VALID_BIT | XR_VIEW_STATE_POSITION_VALID_BIT;
+    return count == 2 && (flags & needed) == needed;
+}
+
+static_assert(!validStereo(2, XR_VIEW_STATE_ORIENTATION_VALID_BIT));
+static_assert(!validStereo(2, XR_VIEW_STATE_POSITION_VALID_BIT));
+static_assert(!validStereo(1, XR_VIEW_STATE_ORIENTATION_VALID_BIT | XR_VIEW_STATE_POSITION_VALID_BIT));
+static_assert(validStereo(2, XR_VIEW_STATE_ORIENTATION_VALID_BIT | XR_VIEW_STATE_POSITION_VALID_BIT));
+
 } // namespace
 
 bool OpenXrBackend::beginFrame(TrackingState& tracking, FrameState& frame)
 {
+    // Every early return, including throttled loads, publishes neutral input.
+    // Only a successful sync with the headset worn may replace it.
+    tracking.input     = {};
     frame.shouldRender = false;
     frame.hold         = false;
 
@@ -131,14 +145,14 @@ bool OpenXrBackend::beginFrame(TrackingState& tracking, FrameState& frame)
         return false;
     }
 
+    frame.eyes[0] = lastEyes[0];
+    frame.eyes[1] = lastEyes[1];
     if (!sessionRunning && sessionState == XR_SESSION_STATE_READY)
     {
         beginSession(); // the first attempt (on the READY event) failed: retry
     }
     if (!sessionRunning)
     {
-        // No actions are read until it runs again: a button held as it stopped is let go, as with the headset off (below).
-        tracking.input = InputState{};
         paceUnwaited();
         return true;
     }
@@ -234,7 +248,8 @@ bool OpenXrBackend::beginFrame(TrackingState& tracking, FrameState& frame)
     syncInfo.countActiveActionSets = 1;
     syncInfo.activeActionSets      = &active;
     traceFrame("xrSyncActions, xrLocateViews, the controllers");
-    QVR_TRACY_CALL("xrSyncActions", xrSyncActions(session, &syncInfo));
+    XrResult synced = XR_SUCCESS;
+    QVR_TRACY_CALL("xrSyncActions", synced = xrSyncActions(session, &syncInfo));
     timeCall(CallSync, t0);
 
     const XrTime time    = frameState.predictedDisplayTime;
@@ -254,8 +269,7 @@ bool OpenXrBackend::beginFrame(TrackingState& tracking, FrameState& frame)
     }
     XrResult located = XR_SUCCESS;
     QVR_TRACY_CALL("xrLocateViews", located = xrLocateViews(session, &locateInfo, &viewState, 2, &viewCount, views));
-    const bool viewsOk = check(located, "xrLocateViews") && viewCount == 2 &&
-                         (viewState.viewStateFlags & XR_VIEW_STATE_ORIENTATION_VALID_BIT);
+    const bool viewsOk = check(located, "xrLocateViews") && validStereo(viewCount, viewState.viewStateFlags);
 
     // The runtime's fields of view, once a session (questvis: what the eyes are drawn at, beside the images' size)
     if (viewsOk && !fovLogged)
@@ -275,7 +289,7 @@ bool OpenXrBackend::beginFrame(TrackingState& tracking, FrameState& frame)
         }
     }
     // vr_fov_reduce: the views drawn and submitted narrower (each edge's tangent scaled; the eyes' size with it)
-    if (fovReduceFactor() < 1.f)
+    if (viewsOk && fovReduceFactor() < 1.f)
     {
         for (XrView& v : views)
         {
@@ -285,19 +299,16 @@ bool OpenXrBackend::beginFrame(TrackingState& tracking, FrameState& frame)
             v.fov.angleDown  = reducedFovAngle(v.fov.angleDown);
         }
     }
-    for (int eye = 0; eye < 2; eye++)
+    for (int eye = 0; viewsOk && eye < 2; eye++)
     {
-        frame.eyes[eye].pose = toPose(views[eye].pose, viewsOk);
+        frame.eyes[eye].pose = toPose(views[eye].pose, true);
         frame.eyes[eye].fov =
             {views[eye].fov.angleLeft, views[eye].fov.angleRight, views[eye].fov.angleUp, views[eye].fov.angleDown};
+        lastEyes[eye] = frame.eyes[eye];
     }
 
-    readInput(tracking.input);
-    if (!userPresent())
-    {
-        // The headset off (vr_xr_user_presence): the controllers left lying about press nothing (from PR #75).
-        tracking.input = InputState{};
-    }
+    if (synced == XR_SUCCESS && userPresent())
+        readInput(tracking.input);
     frame.gaze = gazeSpace != XR_NULL_HANDLE ? locateGaze(time) : Pose{}; // (vr_foveated_gaze)
 
     tracking.head = locate(viewSpace, time);
@@ -1318,7 +1329,7 @@ bool OpenXrBackend::createEyeSwapchains()
     };
     const za::I32 w = scaled(configViews[0].recommendedImageRectWidth, configViews[0].maxImageRectWidth);
     const za::I32 h = scaled(configViews[0].recommendedImageRectHeight, configViews[0].maxImageRectHeight);
-    haveLastViews = holding = false;
+    clearTrackingHistory();
     if (scale != 1.f)
     {
         xrruntime::note("OpenXR: eye images %dx%d: %.2f of the runtime's recommended %ux%u (vr_xr_eye_scale)\n",

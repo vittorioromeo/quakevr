@@ -32,6 +32,8 @@
 #include "vr_flashlight.hpp"
 #include "vr_geomod.hpp"
 #include "vr_api_content.h" // (VR_GeomodFatPVS)
+#include "Zancle/Math/Fabs.hpp"
+#include "Zancle/Math/Remainder.hpp"
 #include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "vr_hands.hpp"
@@ -166,17 +168,23 @@ struct DrawnTrack
     float     restartMove{0.f};
     float     oldLength{0.f};
     float     oldAge{0.f};
+    float     yaw{0.f}; // the way it was drawn (degrees), and sent
+    float     sentYaw{0.f};
 };
 
 struct DrawnLog
 {
-    za::Array<DrawnTrack, 16> tracks{};
+    za::Array<DrawnTrack, 48> tracks{};
     int                       jumps{0};
     int                       frames{0};
     int   snaps{0}; // new moves begun with over 4 units of the last one left to draw (Quake's rule snaps them)
     float worstSnap{0.f};
     float worstStep{0.f};    // the farthest it was drawn to move in a frame (a leap's flight: ~5 units at 90 fps)
     int   worstStepFrame{0}; // its model frame then
+    int   spins{0};          // frames it was drawn turning faster than its thinks do (turnLogged)
+    int   sentSpins{0};      // messages that turned it by more than one think does
+    float worstTurn{0.f};    // the farthest it was drawn to turn in a frame (degrees), and sent
+    float worstSentTurn{0.f};
 };
 seat::PerSeat<DrawnLog, seat::Lifetime::Client, seat::Replication::Local> drawnBySeat{"drawn debug"};
 
@@ -205,6 +213,49 @@ seat::PerSeat<DrawnLog, seat::Lifetime::Client, seat::Replication::Local> drawnB
         free->num = num;
     }
     return free;
+}
+
+// How far the drawn body turned since its last frame, and its entity in the server's messages. One think's
+// ChangeYaw is a monster's yaw_speed (20 degrees); drawn, that is spread over the lerp to its next think: more is a spin.
+void turnLogged(DrawnLog& log, DrawnTrack& t, const entity_t* e, float yaw, double now)
+{
+    constexpr float thinkTurn = 20.f;
+    const float     sent      = e->angles[1];
+    const float     dt        = static_cast<float>(now - t.time);
+    if (t.time >= 0.0 && dt < 0.1f)
+    {
+        const float length = e->movelerpfinish > e->movelerpstart
+                                 ? static_cast<float>(e->movelerpfinish - e->movelerpstart)
+                                 : 0.1f;
+        const float turned = za::fabs(za::remainder(yaw - t.yaw, 360.f));
+        const float told   = za::fabs(za::remainder(sent - t.sentYaw, 360.f));
+        const bool  spun   = turned > 1.5f * thinkTurn * za::min(1.f, dt / za::max(length, 0.001f)) + 1.f;
+        const bool  jumped = told > thinkTurn + 1.5f; // (1.5: a message's angle is a byte)
+        log.worstTurn      = za::max(log.worstTurn, turned);
+        log.worstSentTurn  = za::max(log.worstSentTurn, told);
+        log.spins += spun ? 1 : 0;
+        log.sentSpins += jumped ? 1 : 0;
+        if (spun || jumped)
+        {
+            Con_Printf(
+                "drawnturn: %.3f ent %d (%s) %s: drawn %.1f to %.1f, sent %.1f to %.1f; its lerp %.1f to %.1f in %.3f s; "
+                "frame %d\n",
+                now,
+                t.num,
+                e->model->name,
+                jumped ? spun ? "both" : "sent" : "drawn",
+                t.yaw,
+                yaw,
+                t.sentYaw,
+                sent,
+                e->previousangles[1],
+                e->currentangles[1],
+                length,
+                static_cast<int>(e->frame));
+        }
+    }
+    t.yaw     = yaw;
+    t.sentYaw = sent;
 }
 
 } // namespace
@@ -257,17 +308,19 @@ void VR_DebugDrawnRestart(const entity_t* e, int moved)
     t->oldAge = static_cast<float>(cl.time - e->movelerpstart);
 }
 
-void VR_DebugDrawnMove(const entity_t* e, const float* drawn)
+void VR_DebugDrawnMove(const entity_t* e, const float* drawn, float yaw)
 {
     using namespace qvr::stealth;
-    auto&       drawnLog = drawnBySeat.get(qvr::seat::currentCtx({}));
-    DrawnTrack* t        = drawnTrack(drawnLog, e);
-    if (!t || t->time == cl.time)
+    const double now      = cl.time;
+    auto&        drawnLog = drawnBySeat.get(qvr::seat::currentCtx({}));
+    DrawnTrack*  t        = drawnTrack(drawnLog, e);
+    if (!t || t->time == now)
     {
         return; // (drawn again this frame: the other eye, a shadow)
     }
     const glm::vec3 at{drawn[0], drawn[1], drawn[2]};
-    if (t->time >= 0.0 && cl.time - t->time < 0.1)
+    turnLogged(drawnLog, *t, e, yaw, now);
+    if (t->time >= 0.0 && now - t->time < 0.1)
     {
         const float step = glm::length(at - t->drawn);
         drawnLog.frames++;
@@ -275,14 +328,14 @@ void VR_DebugDrawnMove(const entity_t* e, const float* drawn)
         const glm::vec3 prev{e->previousorigin[0], e->previousorigin[1], e->previousorigin[2]};
         const glm::vec3 cur{e->currentorigin[0], e->currentorigin[1], e->currentorigin[2]};
         const double    length = e->movelerpfinish > e->movelerpstart ? e->movelerpfinish - e->movelerpstart : 0.1;
-        const float     own    = glm::length(cur - prev) * static_cast<float>((cl.time - t->time) / length);
+        const float     own    = glm::length(cur - prev) * static_cast<float>((now - t->time) / length);
         if (t->restarts > 0 && step > glm::max(6.f, 3.f * t->usual) && step > 1.5f * own + 2.f)
         {
             drawnLog.jumps++;
             Con_Printf(
                 "drawnmove: %.3f ent %d (%s) jumped %.1f units in a frame (usual %.1f); lerps begun %d (%d by a turn "
                 "alone), the last at %.2f of its move (%.3f s old of %.3f), turning %.1f, moving %.1f; frame %d\n",
-                cl.time,
+                now,
                 t->num,
                 e->model->name,
                 step,
@@ -313,9 +366,17 @@ void VR_DebugDrawnMove(const entity_t* e, const float* drawn)
                 drawnLog.worstSnap,
                 drawnLog.worstStep,
                 drawnLog.worstStepFrame);
+            Con_Printf(
+                "drawnturn: %d frames drawn, %d spins drawn (the farthest turn in a frame %.1f degrees), %d "
+                "sent (%.1f)\n",
+                drawnLog.frames,
+                drawnLog.spins,
+                drawnLog.worstTurn,
+                drawnLog.sentSpins,
+                drawnLog.worstSentTurn);
         }
     }
-    t->time         = cl.time;
+    t->time         = now;
     t->drawn        = at;
     t->restarts     = 0;
     t->turnRestarts = 0;

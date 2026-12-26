@@ -93,7 +93,17 @@ void grab(edict_t* player, const glm::vec3& at, edict_t* holdEnt);
 // (before vr_physsound). Its material's name ("" none played); `played` the sounds sent. (kicksound) A front kick on a
 // wall, a door, any brush too (vr_melee_bash.cpp VR_FlatKick_Sound).
 const char* wallKick(edict_t* player, const glm::vec3& at, const glm::vec3& normal, edict_t* wallEnt, float volume, int& played);
-// (kicksound) Whether the sound `name` is the dull impact of wallKick and wallKickOff (one of its recordings).
+// (wallsound) A fist's blow (`gun`: a gun's butt or barrel) of `player` on the wall, door or brush `wallEnt` (nullptr:
+// the world) facing `normal`, at `at`: the short dull impact, and over it a light knock of the wood or metal struck; a
+// gun's heavier knock, on stone its own metal's. `volume` loud (before vr_physsound). As wallKick else.
+const char* wallBlow(edict_t*         player,
+                     const glm::vec3& at,
+                     const glm::vec3& normal,
+                     edict_t*         wallEnt,
+                     bool             gun,
+                     float            volume,
+                     int&             played);
+// (kicksound) Whether the sound `name` is the dull impact of wallKick, wallKickOff and wallBlow (one of its recordings).
 [[nodiscard]] bool isWallKick(const char* name);
 // (impacts) A wall jump off a big solid entity `target` (a live monster or player, a crate, a pole): wallKick's short
 // dull impact, softer, over a body's soft thud or a prop's own material's knock. Its material's name ("body" for one

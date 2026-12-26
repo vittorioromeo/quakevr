@@ -25,7 +25,7 @@
 
 #include "cvars/vr_cvars_debug.hpp"
 #include "tunables/vr_tunables_agrunt.hpp"
-#include "tunables/vr_tunables_misc_r.hpp"
+#include "tunables/vr_tunables_raggoals.hpp"
 #include "tunables/vr_tunables_ragdoll.hpp"
 #include "vr_ragpose.hpp"
 #include "vr_testkit.hpp"
@@ -370,6 +370,21 @@ void solveArm(Goal&                                    g,
         r.endSet        = pointed;
         reachTargets(s, p, g.arm, target);
         r = was;
+        if (glm::length(g.pole) > 0.5f)
+        {
+            // (Its elbow turned to its pole about the way from its shoulder to its hand, as its path goes.)
+            const auto      ui   = static_cast<za::SizeT>(u);
+            const glm::quat qp   = bodyRot(p, p.rig->bones[u].parent);
+            const glm::quat quP  = qp * target[ui];
+            const glm::vec3 axis = unitOr(goal - shoulder, glm::vec3{1.f, 0.f, 0.f});
+            const glm::vec3 e    = quP * (L0.pivot - U0.pivot);
+            const glm::vec3 a = e - axis * glm::dot(e, axis), b = g.pole - axis * glm::dot(g.pole, axis);
+            if (glm::length(a) > 1e-3f && glm::length(b) > 1e-3f)
+            {
+                const float turn = za::atan2(glm::dot(axis, glm::cross(a, b)), glm::dot(a, b));
+                target[ui] = glm::normalize(glm::inverse(qp) * (glm::angleAxis(turn * g.path * g.weight, axis) * quP));
+            }
+        }
         if (fore)
         {
             // (The reach as it will be (its upper bone, then the forearm on it), swivelled about the way from its
@@ -767,6 +782,14 @@ void aimGoals(State& s, const Parts& p, const Context& c)
         const float     side     = a.arm == 1 ? 0.3f : -0.3f;
         glm::vec3       way      = crossbow ? unitOr(sight + up * 0.35f + glm::cross(sight, up) * side, sight)
                                             : aimArmWay(s, p, a.arm, shoulder, sight);
+        // Its barrel lies through its own hips: flat on its back the arm's way to you runs along them, and the gun,
+        // aimed, stayed in them and never fired. Up and outboard till it is clear, still looking at you.
+        if (!crossbow && !c.held && a.lift > 0.f)
+        {
+            const glm::vec3 clear = up * vr_raggoals_gun_clear_up.value +
+                                    glm::cross(sight, up) * (a.arm == 1 ? 1.f : -1.f) * vr_raggoals_gun_clear_side.value;
+            way = unitOr(way + clear * (smooth01(za::min(a.lift, 1.f)) + za::max(a.lift - 1.f, 0.f)), way);
+        }
         // (ragfire2 night: kept within its shoulder's cone, less a margin: asked past it (you square to its side, its
         // gun side, flat on its back: the cone's 90 degrees from its body's line) the arm fought the limit, short and
         // shaking, its gun 30-60 deg off; at the cone's edge its wrist and the shot's turn take the rest.)
@@ -793,7 +816,13 @@ void aimGoals(State& s, const Parts& p, const Context& c)
         const float reach  = 0.95f * limbLength(s, p, a.arm);
         const float extend = c.held ? za::clamp(glm::length(target - shoulder) - 0.45f, reach * 0.45f, reach) : reach;
 
-        g.pos       = shoulder + way * extend + up * za::clamp(vr_raggoals_gun_lift.value, 0.f, 1.f);
+        g.pos = shoulder + way * extend + up * za::clamp(vr_raggoals_gun_lift.value, 0.f, 1.f);
+        // (gunclear: lying, planned round its own body.)
+        if (crossbow || c.held || (s.mode != Mode::Limp && s.mode != Mode::Falling) ||
+            !clearArm(s, p, c, target, g.pos, g.pole))
+        {
+            s.aim.clear = Clear{};
+        }
         g.look      = target;
         g.grip      = a.grip;
         g.local     = g.what == Effector::Gun ? a.local : glm::vec3{0.f};

@@ -798,6 +798,9 @@ void easeStairs(const entity_t& player)
 // The tracked head, eyes and hands placed in the world (vrActive).
 void placeTracked(const TrackingState& t, float m2u, float seatedLift)
 {
+    const FrameState& frame = frameState();
+    if (!frame.eyes[0].pose.valid || !frame.eyes[1].pose.valid)
+        return; // still waiting for the first coherent pair
     updateRoomscale(t, m2u, rig().state.playerOrigin);
     rig().state.lean           = rig().lean;
     rig().state.leanHold       = vr_lean_detect.value > 0.f ? rig().leanSense.hold : 0.f;
@@ -812,7 +815,6 @@ void placeTracked(const TrackingState& t, float m2u, float seatedLift)
     // eyes are the flat slide's -- the view, the hands and the body hung from the head all with it, as the flat slide's
     // crouch lowers its head (placeFlat); the head's own moves stay one to one on top. Its height (headHeight) with it,
     // so the body's floor stays the box's.
-    const FrameState& frame       = frameState();
     const glm::vec3   eyesTracked = 0.5f * (frame.eyes[0].pose.position + frame.eyes[1].pose.position) +
                                     glm::vec3{0.f, seatedLift, 0.f};
     const float       slideDrop   = slide::viewDrop(

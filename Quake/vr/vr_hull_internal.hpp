@@ -37,7 +37,6 @@ struct PlaneIndex
         return qvr::mem::list(packed, added);
     }
 };
-inline constexpr float minWidth = 8.f, maxWidth = 32.f;
 // The lowest box the player ever has (the lying-down box's least, vr_prone_height): the recovered clip brushes' faces
 // that move with a box's height (recoverClips) have their bounds grown for it. Quake's box is 56 tall (half 28).
 inline constexpr float lowestBoxHeight = 12.f;

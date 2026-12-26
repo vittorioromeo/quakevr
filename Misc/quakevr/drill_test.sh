@@ -79,7 +79,7 @@ for mode in ${@:-vr flat save aim wall arms pvp hold through flatpit}; do
 		names="held measure offgrip lying grind face pierced back bore sound spin fxreset fx fxcool"
 		;;
 	flat)
-		S="${DRILL_PRE:-}vr_geomod 1;vr_geomod_protect 0;map e1m1;wait15;$GIVE;$T held;$T running;$BORE;vr_drill_sound_old 1;+attack;wait45;$T sound old;-attack;vr_drill_sound_old 0;echo drill: done;toggleconsole;quit"
+		S="${DRILL_PRE:-}vr_geomod 1;vr_geomod_protect 0;map e1m1;wait15;$GIVE;$T held;$T running;$BORE;echo drill: done;toggleconsole;quit"
 		bash "$KIT/run.sh" "$AGENT" -ExtraArgs "-flatscreenmode" -Clean -Script "$S" -QuitOn "drill: done" -Filter "$FLT" \
 			-Timeout 300 >"$LOG" 2>&1
 		names="held running face approach pierced bore sound spin fxreset fx fxcool"

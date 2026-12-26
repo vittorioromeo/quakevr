@@ -372,9 +372,17 @@ private:
     bool    panelShown{false};   // the panel was in the last submitted frame (keeps its place)
     double  panelLastShown{-10.0};
     XrPosef panelPose{{0.f, 0.f, 0.f, 1.f}, {0.f, 0.f, 0.f}};
-    Pose    panelPlaced;  // the same
-    Pose    lastHead;     // the last valid head pose, which the panel is placed in front of
-    Pose    lastHands[2]; // each controller's last valid pose (by side), kept while its tracking is lost (keepLost)
+    Pose    panelPlaced; // the same
+    // Published together. A partial locate never replaces either eye.
+    EyeView lastEyes[2]{};
+    void    clearTrackingHistory()
+    {
+        lastEyes[0] = lastEyes[1] = {};
+        lastHead = lastHands[0] = lastHands[1] = {};
+        haveLastViews = holding = false;
+    }
+    Pose lastHead;     // the last valid head pose, which the panel is placed in front of
+    Pose lastHands[2]; // each controller's last valid pose (by side), kept while its tracking is lost (keepLost)
     XrSessionState sessionState{XR_SESSION_STATE_UNKNOWN};
     // The session's last states as they came (sessionStates()), the oldest dropped; and why the session ended.
     static constexpr int stateTrailMax = 12;
@@ -441,6 +449,7 @@ private:
     bool                     steamVrStarts{false}; // this attempt's SteamVR wasn't running: the game starts it
     mutable XrResult         lastCheck{XR_SUCCESS};
     unsigned                 startupFault{};
+    bool                     runtimeAnswered{false}; // the loader loaded it: it listed its extensions (createInstance)
     bool                     layersSuspected{false}; // startRuntime failed as an API layer can make it (start)
     bool                     runtimeFaulted{false};  // it crashed inside a guarded call (guarded): this start fails
     char                     faultText[512]{};  // "xrEnumerateSwapchainImages: an access violation reading 0x0 in ..."

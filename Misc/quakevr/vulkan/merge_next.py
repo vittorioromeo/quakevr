@@ -4,13 +4,14 @@
   merge_next.py [--ref next]     in the tree it lies in, on a piece's branch: merges, sorts what came, builds, plays a short game, commits.
                                  Ends on what a person still has to do; exit 0: nothing; 1: the list; 2: it can't go on
   merge_next.py --dry [--ref X]  says all that and changes nothing
-  merge_next.py --continue       after a person's part (conflicts mended, or a build): the rest
+  merge_next.py --continue       after a person's part (conflicts mended, or what stopped the build): the rest
   merge_next.py --sort OLD NEW   only the sorting of what came between two commits
   merge_next.py --reference      then: the reference tree (vkref) to the merged commit, built; the golden scenes in which ported files draw, the
                                  reference masked to these files against this tree, and once more with a pack of own textures under the layer
                                  (--dry: only says which; --own <files>: files a piece is about to port, beside Quake/ported.txt)
-  merge_next.py --selftest       made-up commits of `next` (a shader's text changed, a new one, a ported file, a new file ...), each must be
-                                 sorted as it should; nothing of the tree is touched, about a minute
+  merge_next.py --selftest       the last commits of `next` that changed shaders, merged again into the port's form of what was before them; and made-up
+                                 ones (a new text, a ported file, a new file ...), each must be sorted as it should. Nothing of the tree is
+                                 touched; one to two minutes
 
 What comes in goes one of these ways:
   unported files              merged; what they newly ask of GL is counted, and must be known to the null GL (Quake/gl_null.c)
@@ -24,6 +25,7 @@ A merge that a person has to mend stays open (git's own state): mend the marked 
 import argparse
 import collections
 import difflib
+import functools
 import json
 import os
 import re
@@ -38,10 +40,10 @@ sys.path[:0] = [HERE, os.path.dirname(HERE)]
 import gl_inventory as inv  # noqa: E402
 import ledger  # noqa: E402
 import shader_move  # noqa: E402
+from qvrtest import KIT  # noqa: E402
 
 TREE = inv.TREE.replace("\\", "/")
 AGENTS = "C:/OHWorkspace/qvr-agents"
-KIT = "C:/OHWorkspace/qvr-kit"
 BASH = "C:/Program Files/Git/bin/bash.exe"
 SDK = "F:/QVR-Work/gpulight/VulkanSDK"
 OUT = TREE + "/scratch/merge_next"
@@ -93,9 +95,19 @@ def three_way(ours, base, theirs):
 class Side:
     """One commit: its files, and its shaders' strings by the lines of moved.txt."""
 
-    def __init__(self, commit, rows):
+    def __init__(self, commit, table, like=None, but=()):
+        """`like`: another side with the same files except `but`: they aren't read again."""
         self.commit, self.src = commit, shader_move.Sources(TREE, commit)
-        self.mover = shader_move.Mover(self.src, rows)
+        if like:
+            self.src.texts = {p: t for p, t in like.src.texts.items() if p not in but}
+        self.mover = shader_move.Mover(self.src, shader_move.read_table(table))
+
+    def strays(self, paths):
+        """The shaders' texts in these files that no line of moved.txt names."""
+        paths = sorted(p for p in paths if p.startswith("Quake/") and p.endswith(shader_move.CODE))
+        self.src.fetch(paths)
+        self.src.with_texts = lambda: [p for p in paths if self.read(p) is not None]
+        return shader_move.strays(self.mover)
 
     def read(self, path):
         try:
@@ -112,6 +124,7 @@ class Side:
     def emptied(self):
         return any((d := self.find(key)) and shader_move.is_empty(d) for key in self.mover.home)
 
+    @functools.cached_property
     def files(self):
         """({file: the text that the strings give}, {file: why there is none})."""
         out, bad = {}, {}
@@ -136,6 +149,16 @@ class Side:
         return text
 
 
+@functools.lru_cache(maxsize=2)  # (the self-test asks for the same two again and again)
+def side(commit, table):
+    return Side(commit, table)
+
+
+@functools.lru_cache(maxsize=1)
+def gl_header():
+    return inv.header_enums(TREE)[1]
+
+
 def shader_files(commit):
     """{file: text} of a commit's Quake/shaders."""
     names = git("ls-tree", "-r", "--name-only", commit, "--", SHADERS).split("\n")
@@ -158,8 +181,13 @@ class Plan:
         self.ours, self.new = ours, new
         self.old = old or git("merge-base", ours, new).strip()
         with open(f"{TREE}/{shader_move.TABLE}", encoding="utf-8") as f:  # (the file, not the commit: a line may have been added for this merge)
-            rows = shader_move.read_table(f.read())
-        self.a, self.b, self.c = Side(self.old, rows), Side(new, rows), Side(ours, rows)
+            table = f.read()
+        self.status = {}
+        for line in git("diff", "--name-status", "--no-renames", self.old, new).splitlines():
+            what, path = line.split("\t", 1)
+            self.status[path] = what[0]
+        self.a, self.c = side(self.old, table), side(ours, table)
+        self.b = Side(new, table, self.a, self.status)
         self.owners = ledger.Owners()
         self.ported = set(ledger.ported() if ported is None else ported)
         self.first, self.todo, self.notes = [], [], []  # first: before anything is merged
@@ -181,11 +209,11 @@ class Plan:
         def bare(line):
             return re.sub(r":\d+:", ":", line, count=1)
 
-        known = {bare(x) for x in shader_move.strays(self.a.mover)}
-        for x in shader_move.strays(self.b.mover):
+        known = {bare(x) for x in self.a.strays(self.status)}
+        for x in self.b.strays(self.status):
             if bare(x) not in known:
                 self.first.append(Todo("M1", x.split(" ")[0].rstrip(":"), x.split(": ", 1)[1] + ": give it one", True))
-        (old, _), (new, bad) = self.a.files(), self.b.files()
+        (old, _), (new, bad) = self.a.files, self.b.files
         for f, why in bad.items():
             if f in old:
                 self.first.append(Todo("M1", SHADERS + f, f"its line in moved.txt no longer fits next: {why}", True))
@@ -255,14 +283,13 @@ class Plan:
         paths = [p for p in status if p.startswith("Quake/") and p.endswith(inv.EXTS) and not re.search(r"/(external|thirdparty)/", p)]
         for side, gone in ((self.a, "A"), (self.b, "D")):
             side.src.fetch([p for p in paths if status[p] != gone])
-        _, header = inv.header_enums(TREE)
         null = self.c.read("Quake/gl_null.c") or ""
         tables = [set(re.findall(r"\bx\([^,()]+,\s*(\w+),", s.read("Quake/glquake.h") or "")) for s in (self.a, self.b)]
         fresh = {"gl" + n for n in tables[1] - tables[0]}
         gained = {}
         for path in paths:
             rel = path[len("Quake/") :]
-            was, now = (gl_uses(s.read(path) if status[path] != gone else None, rel, header) for s, gone in ((self.a, "A"), (self.b, "D")))
+            was, now = (gl_uses(s.read(path) if status[path] != gone else None, rel, gl_header()) for s, gone in ((self.a, "A"), (self.b, "D")))
             more = now - was
             if rel in self.ported:
                 self.of_ported(path, rel, status[path], more)
@@ -316,10 +343,7 @@ class Plan:
 
     def make(self):
         self.commits = int(git("rev-list", "--count", f"{self.old}..{self.new}"))
-        status = {}
-        for line in git("diff", "--name-status", "--no-renames", self.old, self.new).splitlines():
-            what, path = line.split("\t", 1)
-            status[path] = what[0]
+        status = self.status
         self.counts["files"] = len(status)
         self.texts()
         if self.first:
@@ -409,6 +433,8 @@ def start(args):
     if not args.dry:
         if merging():
             raise Stop("a merge is open here: --continue (or git merge --abort)")
+        if os.path.isfile(STATE):
+            raise Stop("the last merge hasn't passed its build yet: --continue")
         if branch in ("next", "master", "agent/vulkan", "HEAD"):
             raise Stop(f"this tree is on {branch}: merge on a piece's branch, vk_land.sh lands it")
         if dirty:
@@ -448,10 +474,9 @@ def start(args):
 
 
 def finish():
-    """The merge lies in the tree without a mark: what is made from it, the build, a game, the commit."""
+    """The merge lies in the tree, open, maybe with marks that a person has mended by now: what is made from it, the commit."""
     with open(STATE, encoding="utf-8") as f:
         state = json.load(f)
-    todo = [Todo(*t) for t in state["todo"]]
     left = []
     for p in state["conflicts"]:
         if os.path.isfile(f"{TREE}/{p}"):
@@ -459,33 +484,54 @@ def finish():
                 if MARK.search(f.read()):
                     left.append(p)
     if left:
-        say_todo([t for t in todo if t.where in left])
+        say_todo([t for t in (Todo(*t) for t in state["todo"]) if t.where in left])
         raise Stop("marks are left in " + ", ".join(left))
     if state["conflicts"]:
         git("add", "-A", "--", *state["conflicts"])
-        todo = [t for t in todo if t.where not in state["conflicts"]]
     tool = [sys.executable, "-B"]
     good = run("the shaders' files and numbers", [*tool, f"{HERE}/shader_move.py"], "shaders.log")
     if good and state["texts"] and os.path.isfile(f"{HERE}/shader_port.py"):  # (B5's patches are the differences from the rules' texts)
         good = (run("next's texts as files", [*tool, f"{HERE}/shader_move.py", "--ref", state["new"], "--out", f"{OUT}/texts"], "texts.log")
                 and run("the port's own changes of them", [*tool, f"{HERE}/shader_port.py", "--old", f"{OUT}/texts", "--record"], "record.log"))
-    good = good and run("shader_move.py --check", [*tool, f"{HERE}/shader_move.py", "--check"], "check.log")
-    good = good and run("build", [BASH, f"{KIT}/build.sh", os.path.basename(TREE)], "build.log")
-    good = good and run("a short game", [sys.executable, f"{KIT}/check.py", os.path.basename(TREE), "--no-build", "--only", "^$"], "play.log")
-    if not good:
-        say_todo(todo)
-        print("the merge is open, not committed: mend it, then merge_next.py --continue")
+    if not good or not run("shader_move.py --check", [*tool, f"{HERE}/shader_move.py", "--check"], "check.log"):
+        print("the merge is open: mend that, then merge_next.py --continue")
         return 1
     git("add", "-u")
     git("add", "-A", "--", SHADERS, "Misc/quakevr/vulkan")
-    todo = [t for t in todo if not t.hard]  # (the build says that they are done: a ported file with GL in it fails it)
     c = state["counts"]
     text = (f"Merge next {short(state['new'])}: {state['commits']} commits, {c['files']} files\n\n{c.get('texts', 0)} shader texts, {c.get('portedhunks', 0)} places "
             f"in ported files, {c.get('uses', 0)} new uses of GL in unported ones (merge_next.py)\n\n{CO}\n")
     git("commit", "-q", "-F", "-", stdin=text.encode())
+    state["built"] = False
+    with open(STATE, "w", encoding="utf-8") as f:
+        json.dump(state, f, indent=1)
+    return prove(state)
+
+
+def prove(state):
+    """The build and a short game, of the committed merge: the checks look at what differs from `next`, and must not count what came from there."""
+    good = run("build", [BASH, f"{KIT}/build.sh", os.path.basename(TREE)], "build.log")
+    good = good and run("a short game", [sys.executable, f"{KIT}/check.py", os.path.basename(TREE), "--no-build", "--only", "^$"], "play.log")
+    todo = [Todo(*t) for t in state["todo"]]
+    if good:  # (then what had to be done first is done: a ported file with GL in it fails the build, so does a name that the null GL lacks)
+        todo = [t for t in todo if not t.hard]
+        os.replace(STATE, f"{OUT}/last.json")
     say_todo(todo)
-    print(f"merged and committed: {git('log', '-1', '--format=%h %s').strip()}\nnow: merge_next.py --reference")
-    return 1 if todo else 0
+    print(f"merged and committed: {git('log', '-1', '--format=%h %s').strip()}")
+    print("now: merge_next.py --reference" if good else "it doesn't pass yet: mend it, then merge_next.py --continue (commits the mends, builds again)")
+    return 1 if todo or not good else 0
+
+
+def go_on():
+    if merging():
+        return finish()
+    if not os.path.isfile(STATE):
+        raise Stop("no merge is open here")
+    with open(STATE, encoding="utf-8") as f:
+        state = json.load(f)
+    if git("status", "--porcelain", "--untracked-files=no"):
+        git("commit", "-q", "-a", "-F", "-", stdin=f"Mended after merging next {short(state['new'])}\n\n{CO}\n".encode())
+    return prove(state)
 
 
 # ---- the reference
@@ -544,7 +590,7 @@ def reference(args):
     record = [sys.executable, f"{HERE}/golden.py", "record", "--jobs", str(args.jobs), "--only", only] + ([] if eyes else ["--flat"])
     judge = [sys.executable, f"{HERE}/golden.py", "compare", f"m_{name}_ref", "", "--only", only] + ([] if eyes else ["--flat"])
     mask = ["--files", f"{TREE}/Quake/ported.txt", *args.own]
-    tree = ["--tree", os.path.basename(TREE)]
+    tree = ["--tree", args.tree]
     steps = [("the reference, masked", [*record, "--tree", args.ref_tree, "--label", f"m_{name}_ref", *mask], "golden_ref.log")]
     kinds = [("", [])] + ([("_single", ["--single"])] if eyes else [])
     for end, more in kinds:
@@ -641,21 +687,39 @@ def selftest(args):
 
         return judge
 
-    # Ours: `next` with the strings out, as shader_move.py --empty leaves them, the texts as files. (The tree's own state may be before or after it.)
     with open(f"{TREE}/{shader_move.TABLE}", encoding="utf-8") as f:
         table = f.read()
-    side = Side(base, shader_move.read_table(table))
-    files, bad = side.files()
-    if bad:
-        raise Stop(f"{shader_move.TABLE} doesn't fit {args.ref}: {next(iter(bad.values()))}")
-    out = {SHADERS + f: t for f, t in files.items()}
-    if os.path.isfile(f"{HERE}/shader_port.py"):
-        import shader_port
 
-        out = {SHADERS + f: t for f, t in shader_port.ported(files, bare=True)[0].items()}
-    out.update({path: side.without_strings(path) for path in {key[0] for key in side.mover.home}})
-    out[shader_move.TABLE] = table
+    def as_ours(whole):
+        """A commit of `next` as the port has it: the strings out, the texts as files. (The tree's own state may be before or after that.)"""
+        files = whole.files[0]
+        if os.path.isfile(f"{HERE}/shader_port.py"):
+            import shader_port
+
+            files = shader_port.ported(files, bare=True)[0]
+        out = {SHADERS + f: t for f, t in files.items()}
+        out.update({path: whole.without_strings(path) for path in {key[0] for key in whole.mover.home} if whole.read(path) is not None})
+        return out
+
+    whole = side(base, table)
+    if whole.files[1]:
+        raise Stop(f"{shader_move.TABLE} doesn't fit {args.ref}: {next(iter(whole.files[1].values()))}")
+    out = {**as_ours(whole), shader_move.TABLE: table}
     strings_out = made_up(base, out)
+
+    # What really came: the last ten commits that touched the headers full of texts, merged into the port's form of what was before them. Ours has no change of
+    # its own there, so the end must be the port's form of `next`, to the byte.
+    homes = sorted({key[0] for key in whole.mover.home if re.search(r"gl_shaders\.h|vr_glsl", key[0])})
+    before = commit_of(git("log", "--no-merges", "-10", "--format=%H", base, "--", *homes).split()[-1] + "~1")
+    then = as_ours(side(before, table))
+    plan = Plan(made_up(before, {**then, shader_move.TABLE: table}), base, ported=()).make()
+    got = {p: plan.put.get(p, then.get(p, "")) for p in {*out, *then} if p not in (shader_move.TABLE, SHADERS + shader_move.NUMBERS)}
+    off = sorted(p for p, t in got.items() if t != out.get(p, ""))
+    texts = sum(p.startswith(SHADERS) for p in plan.put)
+    fine = not off and texts and not plan.first and not [c for c in plan.conflicts if c in got]
+    wrong += not fine
+    print(f"{'PASS' if fine else 'FAIL'} next since {short(before)} replayed ({plan.commits} commits): {texts} texts and {len(plan.put) - texts} C files taken over, "
+          f"{len(off)} not as next has them{': ' + ', '.join(off[:6]) if off else ''}", flush=True)
 
     def comment(path, old):
         return change(path, old, "// a comment of the self-test\n" + old)
@@ -696,6 +760,7 @@ def main():
     ap.add_argument("--ref-tree", default="vkref")
     ap.add_argument("--scenes-from", default="ref_a", help="the reference's counted golden set")
     ap.add_argument("--own", nargs="*", default=[], help="--reference: files beside ported.txt's")
+    ap.add_argument("--tree", default=os.path.basename(TREE), help="--reference: whose game is compared (this tree's; the reference's own must pass)")
     ap.add_argument("--jobs", type=int, default=2)
     args = ap.parse_args()
     if hasattr(sys.stdout, "reconfigure"):
@@ -711,9 +776,7 @@ def main():
             say_todo(plan.first + plan.todo)
             return 1 if plan.first or plan.todo else 0
         if args.go_on:
-            if not merging():
-                raise Stop("no merge is open here")
-            return finish()
+            return go_on()
         return start(args)
     except (Stop, shader_move.Bad) as e:
         print(f"merge_next.py: {e}", file=sys.stderr)

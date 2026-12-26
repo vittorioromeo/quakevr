@@ -676,7 +676,7 @@ bool tryTake(edict_t* player, Holder& hd, int h, const VrMove& move)
         const bool took = takePack(player, hd, h, pack.m, palm, pack.gap);
         if (took)
         {
-            hd.holds[h].slack    = glm::length(through);
+            hd.holds[h].slack = glm::distance(palm - through, hd.holds[h].palmAt); // (put onto its surface: no pull yet)
             hd.holds[h].lastPalm = palm - through;
         }
         return took;
@@ -3963,6 +3963,40 @@ void rememberPalms(int players)
     }
 }
 
+// The hands on a held foe's worn backpack: the mean of the points they hold and of their palms, flat.
+struct PackGrip
+{
+    int hands{0};
+    glm::vec2 spot{0.f}; // where the poses last had it (Hold::palmAt): the foe where it was at the end of the last frame
+    glm::vec2 palm{0.f};
+};
+
+[[nodiscard]] PackGrip packGripOn(const Foe& foe, int players)
+{
+    PackGrip grip;
+    for (int c = 0; c < players; c++)
+    {
+        edict_t*      player = EDICT_NUM(c + 1);
+        const VrMove* move   = server::clientMove(player);
+        for (int h = 0; h < 2 && move; h++)
+        {
+            const Hold& g = holders[c].holds[h];
+            if (g.active && g.pack && g.ent == foe.ent)
+            {
+                grip.spot += glm::vec2{g.palmAt};
+                grip.palm += glm::vec2{palmOf(player, *move, h)};
+                grip.hands++;
+            }
+        }
+    }
+    if (grip.hands > 0)
+    {
+        grip.spot /= static_cast<float>(grip.hands);
+        grip.palm /= static_cast<float>(grip.hands);
+    }
+    return grip;
+}
+
 // serverFrame's phases: one held foe's frame: its hold, slowed, carried, dragged and pulled by the hands that
 // hold it. False: no hand holds it now (dropped from the list).
 bool foeStep(Foe& foe, int players, float dt)
@@ -4029,6 +4063,17 @@ bool foeStep(Foe& foe, int players, float dt)
     // Its own movement since the last frame, flat, cut by its hold.
     const float keep   = 1.f - za::clamp(vr_foegrab_slow.value, 0.f, 1.f) * hold;
     glm::vec3   target = last + glm::vec3{moved.x * keep, moved.y * keep, moved.z};
+    // Held by its worn backpack, by hands stronger than it: it stands its ground. Its own step or turn that would take
+    // the pack farther from them isn't taken (VR_WP_Tug reads the pack's way from the hand as the hand's pull: running
+    // off or turning round, it lifted itself off its feet). One stronger than the hands (an ogre) walks on.
+    const PackGrip grip     = packGripOn(foe, players);
+    const bool     rooted   = grip.hands > 0 && hold > free;
+    const auto     fromPalm = [&](const glm::vec2& at) { return glm::distance(at, grip.palm); };
+    if (rooted && fromPalm(grip.spot + glm::vec2{target - last}) > fromPalm(grip.spot))
+    {
+        target.x = last.x;
+        target.y = last.y;
+    }
     // A player sliding from an enemy's shove (QC .vr_eshove_speed, a resisted one: vr_foegrab_shove 0) carries what he
     // holds along by the hold (the shove drags it with him rather than tearing it from his hand).
     const float follow = za::clamp(vr_foegrab_follow.value, 0.f, 1.f);
@@ -4061,7 +4106,12 @@ bool foeStep(Foe& foe, int players, float dt)
     turned -= 360.f * za::round(turned / 360.f);
     if (za::abs(turned) < 90.f) // (more in a frame: set, not turned)
     {
-        m->v.angles[1] = lastYaw + turned * keep;
+        turned *= keep;
+        const glm::vec2 arm = grip.spot - glm::vec2{last};
+        const float     by  = glm::radians(turned);
+        const glm::vec2 armTurned{arm.x * za::cos(by) - arm.y * za::sin(by), arm.x * za::sin(by) + arm.y * za::cos(by)};
+        const glm::vec2 stands{vec(m->v.origin)};
+        m->v.angles[1] = rooted && fromPalm(stands + armTurned) > fromPalm(stands + arm) ? lastYaw : lastYaw + turned;
     }
     foe.last    = vec(m->v.origin);
     foe.lastYaw = m->v.angles[1];

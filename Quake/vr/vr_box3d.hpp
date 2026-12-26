@@ -15,6 +15,7 @@
 
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Container/SmallVector.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/String/String.hpp"
 #include "Zancle/Vocabulary/FunctionRef.hpp"
@@ -399,6 +400,9 @@ struct ClimbBody
 // The loose solid prop `num`'s shape (Box3D's prop, SOLID_BBOX: a crate, a barrel, an explosive box; not one in a hand,
 // a ragdoll or a corpse), its body now into `body`; null if it is not one (or without Box3D's world).
 [[nodiscard]] const ClimbShape* climbShape(int num, ClimbBody& body);
+// Body-local hull points only, for consumers that do not need face adjacency.
+using PropPoints = za::SmallVector<glm::vec3, 64>;
+void propPoints(int num, PropPoints& points);
 // Its body alone (false: not one, as climbShape).
 [[nodiscard]] bool climbBody(int num, ClimbBody& body);
 // A climbing hand's pull on the prop `num` (a light one): the weight of `kg` (Box3D's gravity: Quake's) along `dir`
@@ -674,6 +678,9 @@ void ragdollGripDepth(int num, float& hand, float& gun);
 // ones, with or without shapes); `drift` the farthest a gun shape's box corner is off the weapon as drawn on its hand
 // from the latest step (hitreact::ragdollWeaponStep; -1 not known). -1: no ragdoll.
 [[nodiscard]] float ragdollGunDepth(int num, int& guns, float& drawn, float& drift);
+// gunclear: how deep (cm) ragdoll `num`'s main weapon, as drawn on its hand, lies in its own hips, belly, legs, head
+// and other arm (the deepest; `part` which), `chest` in its chest (a stock is shouldered there). -1: no weapon on it.
+[[nodiscard]] float ragdollGunInBody(int num, float& chest, const char*& part);
 // Tests (corpsegun, vr_agrunt_test 281): how deep (units) the gun shapes of edict `num`'s ragdoll (`guns` how many) lie
 // in the level's solid (the world's BSP) now, the deepest of points through each box; `drawn` the same for the weapons
 // its hands hold as the server has them. -1: no ragdoll.

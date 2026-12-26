@@ -41,6 +41,10 @@
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Strspn.hpp"
 #include "Zancle/Container/InPlaceVector.hpp"
+#include "Zancle/Container/SmallVector.hpp"
+#ifndef QVR_NO_TESTS
+    #include "vr_testkit.hpp"
+#endif
 #include "vr_backend.hpp"
 #include "vr_bodytrack.hpp"
 #include "vr_files.hpp"
@@ -1636,16 +1640,30 @@ public:
             if (first_ == blockSize)
             {
                 first_ = 0;
-                spare_ = ZA_MOVE(blocks_[0]); // (its items' own storage reused as they are written over)
-                blocks_.erase(blocks_.begin());
+                spare_ = ZA_MOVE(blocks_[head_]);
+                head_  = (head_ + 1) % blocks_.size();
             }
         }
-        if (first_ + count_ == blocks_.size() * blockSize)
+        const auto end = first_ + count_;
+        if (end % blockSize == 0)
         {
-            blocks_.pushBack(spare_ ? ZA_MOVE(spare_) : za::makeUnique<Block>());
+            const auto used = end / blockSize;
+            if (used == blocks_.size())
+            {
+                // Grow the pointer ring only. Unwrap its prefix into the new half without touching any rows.
+                blocks_.resize(used ? used * 2 : 8);
+                for (za::SizeT i = 0; i < head_; ++i)
+                    blocks_[used + i] = ZA_MOVE(blocks_[i]);
+            }
+            blocks_[slot(used)] = spare_ ? ZA_MOVE(spare_) : za::makeUnique<Block>();
         }
-        count_++;
-        at(count_ - 1) = ZA_MOVE(item);
+        auto&      items = blocks_[slot(end / blockSize)]->items;
+        const auto index = end % blockSize;
+        if (index == items.size())
+            items.pushBack(ZA_MOVE(item));
+        else
+            items[index] = ZA_MOVE(item);
+        ++count_;
     }
 
     [[nodiscard]] za::SizeT size() const
@@ -1654,12 +1672,13 @@ public:
     }
     [[nodiscard]] za::SizeT bytes() const
     {
-        return (blocks_.size() + (spare_ ? 1u : 0u)) * sizeof(Block);
+        const auto active = (first_ + count_ + blockSize - 1) / blockSize;
+        return (active + (spare_ ? 1u : 0u)) * sizeof(Block);
     }
     [[nodiscard]] T& at(za::SizeT k) // the k-th oldest
     {
         const za::SizeT i = first_ + k;
-        return blocks_[i / blockSize]->items[i % blockSize];
+        return blocks_[slot(i / blockSize)]->items[i % blockSize];
     }
     [[nodiscard]] const T& newest()
     {
@@ -1668,7 +1687,8 @@ public:
     void clear()
     {
         blocks_.clear();
-        first_ = count_ = 0;
+        spare_.reset();
+        head_ = first_ = count_ = 0;
     }
 
     // The items at `from` or later, oldest first, moved out (on the pool, from a ring handed over: ZA_MOVE).
@@ -1693,24 +1713,63 @@ public:
     {
         TimeRing out;
         out.blocks_.swap(blocks_);
+        out.head_  = head_;
         out.first_ = first_;
         out.count_ = count_;
-        first_ = count_ = 0;
+        head_ = first_ = count_ = 0;
         return out;
     }
 
 private:
-    static constexpr za::SizeT blockSize = 16; // (37 KB a block: made one at a time while the ring fills)
+    // A block is allocated only when recording. Construct rows as they arrive, never all 64 at once.
+    static constexpr za::SizeT blockSize = 64;
     struct Block
     {
-        T items[blockSize]{};
+        Block() noexcept
+        {
+        } // leave unused inline storage untouched on value initialization
+        za::InPlaceVector<T, blockSize> items;
     };
-    za::Vector<za::UniquePtr<Block>> blocks_;
-    za::UniquePtr<Block>             spare_;    // the last block emptied, the next one filled
-    za::SizeT                        first_{0}; // the oldest item, in the first block
-    za::SizeT                        count_{0};
+    [[nodiscard]] za::SizeT slot(za::SizeT offset) const
+    {
+        const auto i = head_ + offset;
+        return i < blocks_.size() ? i : i - blocks_.size();
+    }
+
+    za::SmallVector<za::UniquePtr<Block>, 32> blocks_;
+    za::UniquePtr<Block>                      spare_; // at most one expired block retained
+    za::SizeT                                 head_{0}, first_{0}, count_{0};
 };
 
+#ifndef QVR_NO_TESTS
+void replayRingTest_f()
+{
+    TimeRing<int>  ring;
+    const auto     time = [](int v) { return static_cast<double>(v); };
+    testkit::Tally tally;
+    // Wrap the small directory, grow while wrapped, then move the snapshot to a consumer.
+    for (int i = 0; i < 1000; ++i)
+        ring.push(int{i}, 130, time);
+    tally.check(ring.size() == 131 && ring.at(0) == 869 && ring.newest() == 999);
+    for (int i = 1000; i < 5000; ++i)
+        ring.push(int{i}, 5000, time);
+    auto snapshot = ring.take();
+    ring.push(5000, 1, time);
+    auto rows    = snapshot.straight(900, time);
+    bool ordered = rows.size() == 4100;
+    for (za::SizeT i = 0; i < rows.size(); ++i)
+        ordered = ordered && rows[i] == 900 + static_cast<int>(i);
+    tally.check(ordered && snapshot.size() == 0 && snapshot.bytes() == 0);
+    tally.check(ring.size() == 1 && ring.newest() == 5000);
+    for (int i = 5001; i < 5300; ++i)
+        ring.push(int{i}, 5000, time);
+    ring.push(9000, 1, time);
+    tally.check(ring.size() == 1 && ring.newest() == 9000);
+    ring.clear();
+    tally.check(ring.size() == 0 && ring.bytes() == 0);
+    tally.verdict("vr_note_ring_test");
+}
+#endif
 
 // seat-shared: the motion recorder's, a tool of the headset (one headset, one recording at a time)
 TimeRing<Row> replayRows;
@@ -1987,6 +2046,9 @@ void invalidateTakeCounts()
 void init()
 {
     review::init();
+#ifndef QVR_NO_TESTS
+    Cmd_AddCommand("vr_note_ring_test", replayRingTest_f);
+#endif
     Cmd_AddCommand("vr_motion_record", record_f);
     Cmd_AddCommand("vr_motion_stop", stop_f);
     Cmd_AddCommand("vr_motion_list", list_f);

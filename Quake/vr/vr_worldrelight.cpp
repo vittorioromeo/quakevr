@@ -58,13 +58,17 @@ constexpr int stopNow       = 2; // ... any other: at once
 // A surface whose light the carve changed (or is going back to its compiled light).
 struct Relit
 {
-    za::Vector<za::U8>   base;            // its compiled samples
-    int                  rect[4]{};       // its lightmap rectangle (x, y, w, h)
-    za::Vector<unsigned> from, to;        // the fade: what it showed, what it shows at the end (empty: none)
-    double               start{0.0};      // ... begun (realtime)
-    int                  step{-1};        // ... its last step uploaded
-    int                  steps{1};        // ... of this many (skylight3: by how far its light changes)
-    bool                 compiled{false}; // its samples the compiled ones again: dropped at the fade's end
+    za::Vector<za::U8>      base;      // its compiled samples
+    int                     rect[4]{}; // its lightmap rectangle (x, y, w, h)
+    za::Vector<unsigned>    fade;      // consecutive source and target rectangles (empty: no fade)
+    [[nodiscard]] unsigned* target()
+    {
+        return fade.data() + fade.size() / 2;
+    }
+    double start{0.0};      // ... begun (realtime)
+    int    step{-1};        // ... its last step uploaded
+    int    steps{1};        // ... of this many (skylight3: by how far its light changes)
+    bool   compiled{false}; // its samples the compiled ones again: dropped at the fade's end
 };
 
 // A job: a few surfaces, nearest first, each its delta (made on the pool, a slice a frame).
@@ -125,7 +129,7 @@ struct State
     za::Vector<Queued>               queue;  // nearest at the back, so consuming a batch never shifts the rest
     za::Vector<Queued>               merged; // (takeGathered's: the queue made again, geomodperf4)
     za::U32                          serial{0};
-    za::Vector<za::UniquePtr<Batch>> batches;
+    za::Vector<za::UniquePtr<Batch>> batches, idle; // completed batches reused within this map
     za::Vector<jobs::Future<void>>   running;
     za::Atomic<int>                  stop{0};
     za::Atomic<int>                  nextBatch{0}; // the next job a worker takes (work)
@@ -193,6 +197,7 @@ void dropAll()
     state.want.clear();
     state.queue.clear();
     state.batches.clear();
+    state.idle.clear();
     state.boxes.clear();
     state.rebakeAfter.clear();
     state.changedAt.clear();
@@ -605,7 +610,7 @@ void apply(int item, const za::Vector<float>& delta)
     }
     const bool same = most == 0;
     r.compiled      = !any;
-    if (same && r.to.empty())
+    if (same && r.fade.empty())
     {
         if (r.compiled)
         {
@@ -617,7 +622,7 @@ void apply(int item, const za::Vector<float>& delta)
     {
         s->samples[i] = state.samples[i];
     }
-    const bool fading = !r.to.empty();
+    const bool fading = !r.fade.empty();
     // (carvefast3: the brushes whose bake read this surface's light are baked again: brushes::frame)
     if (static_cast<za::SizeT>(item) >= state.changedAt.size())
     {
@@ -633,12 +638,10 @@ void apply(int item, const za::Vector<float>& delta)
     {
         return;
     }
-    r.from.resize(static_cast<za::SizeT>(texels));
-    r.to.resize(static_cast<za::SizeT>(texels));
-    if (R_WorldSurfaceLightmap(s, r.from.data(), r.to.data(), texels, r.rect) <= 0)
+    r.fade.resize(2 * static_cast<za::SizeT>(texels));
+    if (R_WorldSurfaceLightmap(s, r.fade.data(), r.target(), texels, r.rect) <= 0)
     {
-        r.from.clear();
-        r.to.clear();
+        r.fade.clear();
         return;
     }
     const int unit = za::max(static_cast<int>(vr_brush_bake_world_step_light.value), 1);
@@ -659,7 +662,7 @@ void fades()
     QVR_PROFILE("relight: fades");
     for (auto& [item, r] : state.relit)
     {
-        if (r.to.empty())
+        if (r.fade.empty())
         {
             continue;
         }
@@ -676,11 +679,9 @@ void fades()
         state.stats.uploads++;
         if (step >= count)
         {
-            R_WorldLightmapWrite(r.rect, r.to.data());
-            r.from.clear();
-            r.to.clear();
-            r.from.shrinkToFit();
-            r.to.shrinkToFit();
+            R_WorldLightmapWrite(r.rect, r.target());
+            r.fade.clear();
+            r.fade.shrinkToFit();
             state.stats.doneAt    = realtime;
             state.stats.doneFrame = host_framecount;
             if (r.compiled)
@@ -690,8 +691,8 @@ void fades()
             continue;
         }
         const unsigned a = static_cast<unsigned>(step * 256 / count);
-        state.texels.resize(r.to.size());
-        brushlight::blendTexels(r.from.data(), r.to.data(), r.to.size(), a, state.texels.data());
+        state.texels.resize(r.fade.size() / 2);
+        brushlight::blendTexels(r.fade.data(), r.target(), state.texels.size(), a, state.texels.data());
         R_WorldLightmapWrite(r.rect, state.texels.data());
     }
     for (const int item : gone)
@@ -832,6 +833,17 @@ void handOver()
             state.stats.faces++;
             apply(b.faces[k], b.off ? empty : b.deltas[k]);
         }
+        // The slices are joined. Keep the per-job buffers, but never carry a previous face's sight or
+        // delta into a new request (including an unlit or missing surface).
+        b.faces.clear();
+        b.serials.clear();
+        b.sights.clear();
+        for (auto& delta : b.deltas)
+            delta.clear();
+        b.next = b.row = b.traces = 0;
+        b.ms                      = 0.0;
+        b.finished                = false;
+        state.idle.pushBack(ZA_MOVE(state.batches[i]));
         state.batches.erase(state.batches.begin() + i);
     }
 }
@@ -952,8 +964,13 @@ void frameBody()
     const int per     = za::max(static_cast<int>(vr_brush_bake_world_faces.value), 1);
     while (static_cast<int>(state.batches.size()) < most && !state.queue.empty())
     {
-        za::UniquePtr<Batch> b = za::makeUnique<Batch>();
-        b->off                 = !on;
+        auto b = state.idle.empty() ? za::makeUnique<Batch>() : ZA_MOVE(state.idle.back());
+        if (!state.idle.empty())
+            state.idle.popBack();
+        b->off           = !on;
+        const auto limit = za::min(static_cast<za::SizeT>(per), state.queue.size());
+        b->faces.reserve(limit);
+        b->serials.reserve(limit);
         while (static_cast<int>(b->faces.size()) < per && !state.queue.empty())
         {
             const Queued q = state.queue.back();
@@ -968,7 +985,8 @@ void frameBody()
         {
             break;
         }
-        b->deltas.resize(b->faces.size());
+        if (b->deltas.size() < b->faces.size())
+            b->deltas.resize(b->faces.size());
         b->sights.resize(b->faces.size());
         state.batches.pushBack(ZA_MOVE(b));
     }
@@ -1046,7 +1064,7 @@ bool idle()
     }
     for (const auto& [item, r] : state.relit)
     {
-        if (!r.to.empty())
+        if (!r.fade.empty())
         {
             return false;
         }
@@ -1059,7 +1077,7 @@ int fadingRects(int* rects, int cap)
     int n = 0;
     for (const auto& [item, r] : state.relit)
     {
-        if (r.to.empty())
+        if (r.fade.empty())
         {
             continue;
         }

@@ -1036,10 +1036,7 @@ float VR_Skewer_Grip (Ent g_)
 			palmWay = ternary_77511;
 			// g.vr_skewer_gripd = VRGetEntHandPos(p, h) - carryfit(g, VRGetEntHandPos(p, h), palmWay) - g.vr_skewer_c;
 			v10 = (E (p)->handpos * float (h != G->cVR_OffHand)) + (E (p)->offhandpos * float (h == G->cVR_OffHand));
-			v10 = v10 - bi::carryfit (g_,
-			                          (E (p)->handpos * float (h != G->cVR_OffHand)) +
-			                              (E (p)->offhandpos * float (h == G->cVR_OffHand)),
-			                          palmWay);
+			v10 = v10 - bi::carryfit (g_, v10, palmWay, G->v_forward, G->v_up);
 			g_.set (&qfields::vr_skewer_gripd, v10 - E (g_)->vr_skewer_c);
 			// g.vr_skewer_gripl = skewerhold(g, g.vr_skewer_c + g.vr_skewer_gripd, VRGetEntHandRot(p, h), 0);
 			v10 = E (g_)->vr_skewer_c + E (g_)->vr_skewer_gripd;

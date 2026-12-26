@@ -4,6 +4,7 @@
 #pragma once
 
 #include "cvar_type.h"
+#include "vr_prefcvar.hpp"
 
 namespace qvr
 {
@@ -106,10 +107,10 @@ extern cvar_t vr_crush_test;
 extern cvar_t vr_counter;
 extern cvar_t vr_counter_sound;
 extern cvar_t vr_counter_glow;
-extern cvar_t vr_cellcord_laser;
-extern cvar_t vr_cellcord_hammer;
-extern cvar_t vr_cellcord_superaxe;
-extern cvar_t vr_cellcord_lance;
+extern PrefCvar vr_cellcord_laser;
+extern PrefCvar vr_cellcord_hammer;
+extern PrefCvar vr_cellcord_superaxe;
+extern PrefCvar vr_cellcord_lance;
 extern cvar_t vr_campaign;
 extern cvar_t vr_campaign_schema;
 extern cvar_t vr_continue_available;

@@ -1,6 +1,5 @@
 // QVR: the area nodes' edict arrays (SV_AreaArrayAdd/Remove).
-// Moved as it was out of world.c, which includes this file at the same place (one translation unit: the
-// same statics, no behaviour change). Not compiled on its own (Quake/vr/iw/README.md; IRONWAIL_DIFF.md).
+// Included by world.c, not compiled on its own (Quake/vr/iw/README.md; IRONWAIL_DIFF.md).
 
 // QVR: each node's linked edicts (both lists) in an array as well, in no order (the last one moved into a removed one's
 // place: edict_t's areanode, areaslot): SV_AreaEdictsUnordered reads their boxes without chasing the links one by one
@@ -12,18 +11,42 @@ typedef struct
 	float	(*boxes)[6];	// [space] absmin, absmax when linked
 	int		count, space;
 } areaarray_t;
-static	areaarray_t	sv_areaarrays[AREA_NODES];
+
+// Most nodes hold only a few edicts. Keep the first slots separate from the compact node descriptors
+// so queries of empty subtrees do not touch the box storage. Larger nodes keep their heap arrays across maps.
+enum { AREA_LOCAL = 8 };
+static struct
+{
+	areaarray_t nodes[AREA_NODES];
+	struct
+	{
+		edict_t *ents[AREA_LOCAL];
+		float boxes[AREA_LOCAL][6];
+	} local[AREA_NODES];
+} sv_areaarrays;
 
 static void SV_AreaArrayAdd (edict_t *ent, int node)
 {
-	areaarray_t *a = &sv_areaarrays[node];
-	if (a->count == a->space)
+	areaarray_t *a = &sv_areaarrays.nodes[node];
+	if (!a->space)
 	{
-		a->space = a->space ? a->space * 2 : 64;
-		a->ents = (edict_t **) VR_HeapRealloc (a->ents, a->space * sizeof (edict_t *));
-		a->boxes = (float (*)[6]) VR_HeapRealloc (a->boxes, a->space * sizeof (a->boxes[0]));
+		a->space = AREA_LOCAL;
+		a->ents = sv_areaarrays.local[node].ents;
+		a->boxes = sv_areaarrays.local[node].boxes;
+	}
+	else if (a->count == a->space)
+	{
+		const qboolean local = a->space == AREA_LOCAL;
+		a->space *= 2;
+		a->ents = (edict_t **) VR_HeapRealloc (local ? NULL : a->ents, a->space * sizeof (edict_t *));
+		a->boxes = (float (*)[6]) VR_HeapRealloc (local ? NULL : a->boxes, a->space * sizeof (a->boxes[0]));
 		if (!a->ents || !a->boxes)
 			Sys_Error ("SV_AreaArrayAdd: out of memory");
+		if (local)
+		{
+			memcpy (a->ents, sv_areaarrays.local[node].ents, sizeof (sv_areaarrays.local[node].ents));
+			memcpy (a->boxes, sv_areaarrays.local[node].boxes, sizeof (sv_areaarrays.local[node].boxes));
+		}
 	}
 	ent->areanode = node;
 	ent->areaslot = a->count;
@@ -38,7 +61,7 @@ static void SV_AreaArrayRemove (edict_t *ent)
 	edict_t *last;
 	if (ent->areanode < 0 || ent->areanode >= AREA_NODES)
 		return;
-	a = &sv_areaarrays[ent->areanode];
+	a = &sv_areaarrays.nodes[ent->areanode];
 	if (ent->areaslot < 0 || ent->areaslot >= a->count || a->ents[ent->areaslot] != ent)
 		return; // (not in it: linked before the world was cleared)
 	last = a->ents[--a->count];

@@ -871,7 +871,9 @@ void ask()
     // (its room for the carving, less what its own floods' surfaces take from it)
     MSG_WriteString(&requests, va("vr_geomod_room %d", za::max(brushes::capacity() - floodSlots, 1)));
     MSG_WriteByte(&requests, clc_stringcmd);
-    MSG_WriteString(&requests, "vr_portal_replica");
+    MSG_WriteString(&requests, "vr_portal_replica"); // unchanged for older servers
+    MSG_WriteByte(&requests, clc_stringcmd);
+    MSG_WriteString(&requests, "vr_aim_replica");
     MSG_WriteByte(&requests, clc_stringcmd);
     MSG_WriteString(&requests, "vr_ladder_replica");
     if (geomod::enabled())
