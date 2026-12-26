@@ -682,11 +682,11 @@ struct Built
 // A kind of monster first seen after the map's load (spawnFrame): its limbs being built on the pool.
 struct LateKind
 {
-    za::Vector<const char*>         names;     // its limbs' models not precached yet (keptName's)
-    unsigned int                    pathId{0}; // its .mdl's
-    jobs::Future<za::Vector<Built>> built;     // in names' order (an empty file: it couldn't be)
-    za::Vector<jobs::Future<Built>> pieces;    // cut variants: only wait for the requested piece
-    double                          due{0.0};  // the server time its limbs land at (landDelay after it was posted)
+    za::Vector<const char*>         names;       // its limbs' models not precached yet (keptName's)
+    unsigned int                    pathId{0};   // its .mdl's
+    jobs::Future<za::Vector<Built>> built;       // in names' order (an empty file: it couldn't be)
+    za::Vector<jobs::Future<Built>> pieces;      // cut variants: only wait for the requested piece
+    double                          due{0.0};    // the server time its limbs land at (landDelay after it was posted)
     int                             readyAt{-1}; // frames after posting its job was first seen done (said at landing)
     int                             frames{0};   // frames since posting
 };
@@ -735,7 +735,7 @@ struct Late
     za::Vector<LateKind>      kinds;
     za::Vector<LateLimb>      ready;
     ankerl::unordered_dense::set<za::U64> cuts;
-    za::Vector<LateKind>      parts; // what is left of cut bodies' limbs: files only, never precached before their cut
+    za::Vector<LateKind> parts; // what is left of cut bodies' limbs: files only, never precached before their cut
 };
 Late late;
 

@@ -201,16 +201,16 @@ struct TankState
 {
     za::Vector<ReplicaLink> links;
     za::Vector<WornThing>   placed; // remote packs only
-    Worn                  worn[wornMax];
-    int                   wornCount = 0;
-    ArmCapsule            armCaps[armCapsuleCount];
-    int                   armCapCount = 0;
-    ArmMetric             armMetrics[2];
-    Hose                  carried[carriedCount];
-    Hose                  worldHoses[worldHoseMax];
-    Hose                  stubs[stubMax];
-    int                   stubsDrawn = 0; // (vr_adgun_hose_info)
-    BackTank              back;
+    Worn                    worn[wornMax];
+    int                     wornCount = 0;
+    ArmCapsule              armCaps[armCapsuleCount];
+    int                     armCapCount = 0;
+    ArmMetric               armMetrics[2];
+    Hose                    carried[carriedCount];
+    Hose                    worldHoses[worldHoseMax];
+    Hose                    stubs[stubMax];
+    int                     stubsDrawn = 0; // (vr_adgun_hose_info)
+    BackTank                back;
     int lastHeld[2]{-1, -1}; // each hand's fuelled gun last frame (-1: none): a gun newly in a hand gives the tank its colour
     int lastWant[carriedCount]{}; // every carried slot's fuelled gun last frame, its variant + 1 (0 none): a draw from a holster
     SeenTank  seenTanks[seenMax];

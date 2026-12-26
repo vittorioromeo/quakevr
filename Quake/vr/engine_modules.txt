@@ -3,7 +3,7 @@ client cl_host console net_loop bgmusic cd_null chase cl_demo cl_input cl_main c
 client image gl_model_view gl_rmain gl_rmisc gl_screen gl_draw gl_fog gl_mesh gl_refrag gl_rlight gl_shaders gl_sky gl_texmgr gl_vidsdl gl_warp
 client r_alias r_brush r_part r_sprite r_world
 # The Vulkan port's (Quake/vk's own files are the client's too, without a line here: qvr_classify.cmake)
-client gl_null r_hooks_stub r_openpass
+client gl_null r_hooks_stub r_openpass r_passes r_passes_test
 client snd_codec snd_dma snd_flac snd_mem snd_mikmod snd_mix snd_modplug snd_mp3 snd_mp3tag snd_mpg123 snd_opus snd_sdl snd_umx snd_vorbis snd_wave snd_xmp
 server sv_autosave sv_debug net_main net_dgrm pr_cmds pr_edict pr_exec sv_main sv_move sv_phys sv_user world
 shared world_hull host_state alias_settings image_pixels con_print main_sdl cmd common cvar cfgfile crc json mathlib miniz steam strlcat strlcpy wad zone
