@@ -1,0 +1,115 @@
+// Quake/vk/vk_core.h -- what the core's files share beside the contract of vk_local.h: what of the table the device has, the
+// validation layer's count, memory in numbers, the seams of piece B2 (passes) and B3 (checker, reads), the self-tests' tools.
+#pragma once
+#include "vk_local.h"
+#include "../q_defs.h"
+
+#ifndef QVR_RELEASE
+#define VK_DEVELOPER 1 // new images and buffers are filled with what nobody takes for a picture, objects have their names
+#else
+#define VK_DEVELOPER 0
+#endif
+
+// ---- vk_device.c
+extern bool		vk_validating;	 // the layer is on
+extern bool		vk_named;		 // VK_EXT_debug_utils: names and labels reach the layer and RenderDoc
+extern bool		vk_on11;		 // asked for as Vulkan 1.1: every Quest, -vkmobile
+extern bool		vk_lost;		 // the device is gone
+extern uint32_t vk_pushedmax;	 // descriptors in the pushed set: 32 with -vkmobile, whatever the PC has
+extern uint32_t vk_tablemax;	 // places in the texture table: 65536 where the device has them
+bool vk_has (const char *extension); // it is on
+void vk_name (VkObjectType type, uint64_t handle, const char *name);
+void vk_must (VkResult result, const char *what); // anything but success ends the game with a message; a lost device with its report
+void vk_crumb (const char *name); // the last 24 are in a lost device's report: a pass's begin, a dispatch, a submit
+bool vk_format_fits (VkFormat format, VkImageType type, VkImageUsageFlags usage, VkImageCreateFlags flags, int samples);
+
+// The layer's messages. They come on any thread, are counted at once and printed by the main thread.
+void	 vk_validation_print (void);
+uint32_t vk_validation_errors (void);						  // without those counted apart and the expected ones
+uint32_t vk_validation_apart_count (void);
+void	 vk_validation_apart (const char *pass, const char *image); // a step that writes the stencil while it reads the depth (DESIGN.md, 8): READ_AFTER_WRITE that names both is counted apart
+void	 vk_expect (const char *part);						  // a deliberate fault: messages with this text are expected from now on
+uint32_t vk_expect_end (void);								  // how many came
+
+// ---- vk_error's count (vk_check.c, till then vk_stub.c), for the self-tests' deliberate faults
+extern uint32_t vk_errors;
+extern char		vk_errortext[1024]; // the last one
+extern bool		vk_errors_expected; // counted and kept, neither printed nor a developer build's end
+
+// ---- vk_memory.c
+typedef struct {
+	uint64_t blockbytes, usedbytes;
+	uint32_t blocks, pieces, allocations /* vkAllocateMemory calls so far */;
+} vk_memory_numbers;
+vk_memory_numbers vk_memory_count (void);
+void			  vk_memory_trim (void); // empty blocks go back; one of each kind is kept otherwise
+void			  vk_memory_close (void);
+bool			  vk_memory_lazy (const vk_memory *m); // the tile's own: no bytes behind it
+
+typedef struct {
+	uint32_t next;
+	uint16_t generation;
+	bool	 used;
+} vk_slot_state;
+typedef struct { // objects with handles of 20 bits of index and 12 of generation, which never move
+	uint32_t	   bytes; // of one
+	byte		 **pages;
+	vk_slot_state *state;
+	uint32_t	   count, live, firstfree, lastfree;
+} vk_slots;
+void *vk_slot_new (vk_slots *s, uint32_t *id);						// zeroed
+void *vk_slot_of (const vk_slots *s, uint32_t id);					// NULL: stale
+void *vk_slot_last (const vk_slots *s, uint32_t id);				// whatever is or was there, for its name
+void *vk_slot_each (const vk_slots *s, uint32_t *i, uint32_t *id);	// from i = 0 on, till NULL
+void  vk_slot_renew (vk_slots *s, uint32_t *id);					// the same object under a new handle
+void  vk_slot_free (vk_slots *s, uint32_t id);
+void  vk_slots_close (vk_slots *s);
+
+// ---- vk_image.c
+void	 vk_images_open (void); // table, samplers, dummies
+void	 vk_images_close (void);
+void	 vk_images_settle (void); // all that was written or made this round goes home: the uploads' last commands
+void	 vk_images_frame (void);  // a frame opens: the settings' samplers
+uint32_t vk_images_live (void);
+qvk_tex	 vk_dummy (qvk_kind kind, int number /* VK_NUMBER_* */, bool ms, bool shadow); // what a block's empty field reads: (0,0,0,1), a shadow map's is all lit
+VkFormat vk_format (qvk_format f);														// the device's: D24_S8 is D32F_S8 where there is none
+bool	 vk_has_stencil (qvk_format f);
+uint32_t vk_texel_bytes (qvk_format f); // in a buffer; of a depth format: of its depth
+void	 vk_image_level_size (const qvk_image_desc *d, int level, int *w, int *h, int *depth);
+int		 vk_image_layers (const qvk_image_desc *d); // array layers of the VkImage: 6 a cube
+void	 vk_convert (qvk_format from, const void *src, qvk_format to, void *dst, uint32_t count);
+
+// ---- vk_buffer.c
+void			vk_buffers_open (void);
+void			vk_buffers_clean (void);
+void			vk_buffers_close (void);
+uint32_t		vk_buffers_live (void);
+vk_buffer_slot *vk_buffer_slot_of (qvk_buffer b, const char *what); // NULL and an error for a stale handle
+qvk_buffer		vk_chunk_create (const char *name, uint32_t size, vk_memkind kind);
+void			vk_ring_end (void);
+void			vk_ring_open (int frame);
+void			vk_ring_trim (void);
+void			vk_buffers_report (void (*line) (void *ctx, const char *name, uint64_t bytes, uint32_t frame), void *ctx);
+
+// ---- vk_frame.c
+void	 vk_frame_open (void); // the first one, by qvk_init
+void	 vk_frame_close (void);
+uint64_t vk_submitted (void); // the last value that a submit signals
+void	 vk_wait_for (uint64_t value);
+void	 vk_stream_begin (qvk_cmd *c); // its command buffer, if it has none. First in whatever records into a qvk_cmd: a qvk_read or qvk_submit since the caller got it has taken c->cb
+void	 vk_trim (void);			  // tests, a map's end (outside passes): waits, frees all that was destroyed, and gives back every chunk and block that nobody uses
+uint64_t vk_uploads_epoch (void);	  // copies of one epoch have no barrier between them
+void	 vk_uploads_again (void);	  // a barrier between the copies before and those after: a new epoch
+void	 vk_uploads_older (void);	  // once a round: what is written next may still be read by frames that run
+
+// ---- the passes' side of a read in the middle of one (piece B2: vk_pass.c; till then the stub, whose passes record nothing)
+void vk_passes_break (void);  // ends what is open, its targets stored and home
+void vk_passes_resume (void); // opens it again, loaded: in a new command buffer (qvk_stream_cmd)
+
+// ---- vk_selftest.c
+typedef struct {
+	const char *name;
+	void (*run) (void);
+} vk_selftest;
+void vk_selftest_objects (void); // vk_selftest_objects.c
+void vk_check (bool good, const char *fmt, ...) FUNC_PRINTF (2, 3); // one check of the running self-test

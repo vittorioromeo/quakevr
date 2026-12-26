@@ -62,6 +62,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "vr/vr_gltexels.h"
 #include "vr/vr_eyecheck.h"
 #include "vk/qvk.h"
+#include "vk/vk_selftest.h"
 // QVR END
 #if defined(SDL_FRAMEWORK) || defined(NO_SDL_CONFIG)
 #include <SDL2/SDL.h>
@@ -2058,6 +2059,14 @@ void	VID_Init (void)
 #define num_readvars	Q_COUNTOF(read_vars)
 
 	Con_SafePrintf ("\nVideo initialization\n");
+	// QVR BEGIN: -vkselftest <name>: the Vulkan core's own tests, no window, no game
+	if (VK_SelfTestAsked ())
+	{
+		const int failed = VK_SelfTest ();
+		fflush (NULL);
+		exit (failed);
+	}
+	// QVR END
 
 	Cvar_RegisterVariable (&vid_fullscreen); //johnfitz
 	Cvar_RegisterVariable (&vid_width); //johnfitz
