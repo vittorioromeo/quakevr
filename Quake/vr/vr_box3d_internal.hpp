@@ -720,7 +720,7 @@ struct Limb
     int                                root{0}; // the part that is the entity (its .frame)
     float                              scale{1.f};
     float                              born{0.f};
-    za::U64                            order{0};  // (the oldest go stiff first: vr_limbs_jointed_max)
+    za::U64                            order{0}; // (the oldest go stiff first: vr_limbs_jointed_max)
     LimbUpdates                        updates;
     bool                               made{false}, loose{false}, asleep{false};
     LimbDamp                           damp{LimbDamp::Unset};
@@ -1456,7 +1456,6 @@ void                    makeLevelShapes();
 // A convex region as the intersection of half-spaces dot(n, p) <= d: its corners (triples of planes meeting inside
 // all of them).
 using hullleaves::HalfSpace;
-[[nodiscard]] za::Vector<b3Vec3>             corners(const za::Vector<HalfSpace>& planes, float m2u);
 [[nodiscard]] const za::Vector<b3HullData*>& moverHulls(qmodel_t* model);
 // craterfloor (vr_box3d_carve.cpp): what a brush model's body is made of changes with this: a runtime brush's revision
 // (brushes::revision), or how many carved boxes meet a static brush model (0: as compiled). Main thread. carvedMover:

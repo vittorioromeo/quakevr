@@ -887,14 +887,14 @@ void noteWorldRead(za::Vector<int>& reads, int item)
 
 struct Job
 {
-    int              id{0};
-    za::U32          serial{0};
-    za::Vector<Face> faces;
-    za::Vector<Map>  maps;
-    Texels           out;
-    int              face{-1};        // the face being baked (-1: none begun)
-    int              luxel{0};        // its next luxel
-    bool             finished{false}; // every face baked (handed over at the next run)
+    int                     id{0};
+    za::U32                 serial{0};
+    za::Vector<Face>        faces;
+    za::SmallVector<Map, 6> maps;
+    Texels                  out;
+    int                     face{-1};        // the face being baked (-1: none begun)
+    int                     luxel{0};        // its next luxel
+    bool                    finished{false}; // every face baked (handed over at the next run)
     // The face being baked:
     za::Vector<int>        lights;       // its lights (MapLights indices)
     glm::dmat3             toWorld{1.0}; // (s, t, plane distance) -> the point
@@ -2750,18 +2750,14 @@ bool carveDelta(const void*                   surf,
 // geomodcutpool: a brush queued again takes its queued job's place, begun afresh (was: that job removed by a walk of
 // the queue, then a new one added at its end), and the job's rectangle is made when a worker begins it (was: here,
 // both 64x32 arrays filled). A carve in his destroyed e1m1 queued ~3500 pieces again in one frame: 8-19 ms here.
-void queue(int id, za::U32 serial, const za::Vector<Face>& faces, const za::Vector<Map>& maps)
+void queue(int id, za::U32 serial, za::Vector<Face>&& faces, const za::Vector<Map>& maps)
 {
     sync(); // (it may be baking)
     const auto it = bakes.byId.find(id);
     Job*       j  = it != bakes.byId.end() ? it->second : nullptr;
     if (j)
     {
-        za::Vector<Face> keepFaces = ZA_MOVE(j->faces);
-        za::Vector<Map>  keepMaps  = ZA_MOVE(j->maps);
-        *j                         = Job{}; // (as new: no face begun, its rectangle made again at its start)
-        j->faces                   = ZA_MOVE(keepFaces); // (their storage kept: assigned below)
-        j->maps                    = ZA_MOVE(keepMaps);
+        *j = Job{}; // Discard the unfinished bake and its old layout.
     }
     else
     {
@@ -2775,9 +2771,9 @@ void queue(int id, za::U32 serial, const za::Vector<Face>& faces, const za::Vect
     const brushes::Brush* brush = brushes::find(id);
     j->worldPiece               = brush && geomod::isWorldPiece(brush->group);
     j->shade                    = brush ? groupShade(brush->group) : 1.0;
-    j->faces                    = faces;
-    j->maps                     = maps;
-    j->out.worldStamp           = worldrelight::changes(); // (carvefast3: the world's light as it is read from here on)
+    j->faces                    = ZA_MOVE(faces);
+    j->maps.assignRange(maps.begin(), maps.end());
+    j->out.worldStamp = worldrelight::changes(); // (carvefast3: the world's light as it is read from here on)
 }
 
 void cancel(int id)
@@ -2982,7 +2978,7 @@ bool trySyncNow()
 
 } // namespace
 
-void run(double ms, za::FunctionRef<void(int id, za::U32 serial, const Texels& texels)> done)
+void run(double ms, za::FunctionRef<void(int id, za::U32 serial, Texels&& texels)> done)
 {
     // (the bake's slices alone: the world relight's, started this frame after the frame's sync (vr_brushes.cpp
     // frame), read nothing this changes and go on beside the bake's -- geomodrelight2: stopped here, they ran inline
@@ -2996,8 +2992,8 @@ void run(double ms, za::FunctionRef<void(int id, za::U32 serial, const Texels& t
     }
     // The bakes finished since the last run handed over, in the queue's order (taken out in one pass first:
     // geomodcutpool, was an erase each from a queue of thousands).
-    za::Vector<za::UniquePtr<Job>> finished;
-    za::SizeT                      kept = 0;
+    za::SmallVector<za::UniquePtr<Job>, 32> finished;
+    za::SizeT                               kept = 0;
     for (za::SizeT i = 0; i < bakes.queue.size(); i++)
     {
         if (bakes.queue[i]->finished)
@@ -3030,7 +3026,7 @@ void run(double ms, za::FunctionRef<void(int id, za::U32 serial, const Texels& t
                 job->traces,
                 job->ms);
         }
-        done(job->id, job->serial, job->out);
+        done(job->id, job->serial, ZA_MOVE(job->out));
     }
     if (bakes.queue.empty() || !currentWorld() || !cl.worldmodel)
     {

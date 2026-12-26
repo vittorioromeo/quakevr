@@ -220,15 +220,23 @@ Brush box(const glm::dvec3& lo, const glm::dvec3& hi, const char* texture)
     return b;
 }
 
-bool bounds(const Brush& b, glm::dvec3& lo, glm::dvec3& hi)
+namespace
 {
-    za::Vector<Winding> polys;
-    lo               = glm::dvec3{0.0};
-    hi               = glm::dvec3{0.0};
-    const bool solid = polygons(b, polys);
+struct BrushSize
+{
+    glm::dvec3 lo{0.0}, hi{0.0};
+    int        faces{0}, corners{0};
+};
+
+// Validation needs both the extents and the upload counts. Clip each face only once.
+bool measureBrush(const Brush& b, BrushSize& size)
+{
     glm::dvec3 a{1e30}, c{-1e30};
-    for (const Winding& w : polys)
+    for (za::SizeT i = 0; i < b.faces.size(); ++i)
     {
+        const Winding w = faceWinding(b, i);
+        size.faces += !w.empty();
+        size.corners += static_cast<int>(w.size());
         for (const glm::dvec3& p : w)
         {
             a = glm::min(a, p);
@@ -239,9 +247,19 @@ bool bounds(const Brush& b, glm::dvec3& lo, glm::dvec3& hi)
     {
         return false;
     }
-    lo = a;
-    hi = c;
-    return solid && c.x - a.x >= minExtent && c.y - a.y >= minExtent && c.z - a.z >= minExtent;
+    size.lo = a;
+    size.hi = c;
+    return size.faces >= 4 && c.x - a.x >= minExtent && c.y - a.y >= minExtent && c.z - a.z >= minExtent;
+}
+} // namespace
+
+bool bounds(const Brush& b, glm::dvec3& lo, glm::dvec3& hi)
+{
+    BrushSize  size;
+    const bool valid = measureBrush(b, size);
+    lo               = size.lo;
+    hi               = size.hi;
+    return valid;
 }
 
 const char* invalid(const Brush& b)
@@ -261,27 +279,20 @@ const char* invalid(const Brush& b)
             return "a face's normal is not a unit";
         }
     }
-    glm::dvec3 lo, hi;
-    if (!bounds(b, lo, hi))
+    BrushSize size;
+    if (!measureBrush(b, size))
     {
         return "no volume (a side under 1/32 unit, or not closed)";
     }
     for (int i = 0; i < 3; i++)
     {
-        if (lo[i] < -16384.0 || hi[i] > 16384.0)
+        if (size.lo[i] < -16384.0 || size.hi[i] > 16384.0)
         {
             return "outside the world's bounds";
         }
     }
-    za::Vector<Winding> polys;
-    (void)polygons(b, polys);
-    int verts = 0, tris = 0;
-    for (const Winding& w : polys)
-    {
-        verts += static_cast<int>(w.size());
-        tris += w.size() >= 3 ? static_cast<int>(w.size()) - 2 : 0;
-    }
-    if (verts > QVR_BRUSH_SLOT_VERTS || tris * 3 > QVR_BRUSH_SLOT_INDEXES)
+    const int tris = size.corners - 2 * size.faces;
+    if (size.corners > QVR_BRUSH_SLOT_VERTS || tris * 3 > QVR_BRUSH_SLOT_INDEXES)
     {
         return "too many corners for its slot";
     }
@@ -682,14 +693,12 @@ void toText(const Brush& b, za::String& out)
 {
     out.clear();
     out += va("// qvrbrush id %d rev %u group %d kind solid\n{\n", b.id, b.rev, b.group);
-    za::Vector<Winding> polys;
-    (void)polygons(b, polys);
     for (za::SizeT i = 0; i < b.faces.size(); i++)
     {
         const Face&     f         = b.faces[i];
         const za::SizeT lineStart = out.size();
         glm::dvec3      p[3];
-        facePoints(f, polys[i], p);
+        facePoints(f, faceWinding(b, i), p);
         for (const glm::dvec3& q : p)
         {
             out += "( ";

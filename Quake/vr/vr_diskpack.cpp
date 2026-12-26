@@ -673,6 +673,17 @@ void addItem(Store& st, za::U64 key, const char (&magic)[5], unsigned a, unsigne
     }
 }
 
+// End of loading, on the main thread. The AO worker may hold this lock across a disk
+// read. A busy store keeps its records until the next flush, size threshold or shutdown.
+bool flushIfIdle(Store& st)
+{
+    if (!st.lock.tryLock())
+        return false;
+    flushLocked(st);
+    st.lock.unlock();
+    return true;
+}
+
 void finishStore(Store& st)
 {
     flushLocked(st);
@@ -688,6 +699,22 @@ void finishStore(Store& st)
 namespace qvr::diskcache
 {
 
+bool lookupPacked(Product            p,
+                  const char*        build,
+                  unsigned long long key,
+                  const char (&magic)[5],
+                  unsigned&         a,
+                  unsigned&         b,
+                  za::Vector<char>& data)
+{
+    QVR_TRACY_SCOPE(tracyScope, "disk pack read");
+    Store&        st = packs.products[static_cast<int>(p)];
+    za::LockGuard guard(st.lock);
+    st.product = p;
+    openStore(st, folderOf(p, build), build);
+    return readStore(st, key, magic, a, b, data);
+}
+
 bool readPacked(Product            p,
                 const char*        build,
                 unsigned long long key,
@@ -698,18 +725,11 @@ bool readPacked(Product            p,
                 const char*       looseExt,
                 const char*       what)
 {
-    QVR_TRACY_SCOPE(tracyScope, "disk pack read");
     const double t0 = Sys_DoubleTime();
-    Store&       st = packs.products[static_cast<int>(p)];
+    if (lookupPacked(p, build, key, magic, a, b, data))
     {
-        za::LockGuard guard(st.lock);
-        st.product = p;
-        openStore(st, folderOf(p, build), build);
-        if (readStore(st, key, magic, a, b, data))
-        {
-            noteHit(p, data.size(), Sys_DoubleTime() - t0);
-            return true;
-        }
+        noteHit(p, data.size(), Sys_DoubleTime() - t0);
+        return true;
     }
     if (!looseExt)
     {
@@ -728,8 +748,7 @@ bool readPacked(Product            p,
     {
         return true; // (the shipped cache's)
     }
-    za::LockGuard guard(st.lock);
-    addItem(st, key, magic, a, b, data.data(), data.size(), ZA_MOVE(loose));
+    writePacked(p, build, key, magic, a, b, data.data(), data.size(), ZA_MOVE(loose));
     return true;
 }
 
@@ -740,27 +759,28 @@ void writePacked(Product            p,
                  unsigned    a,
                  unsigned    b,
                  const void* data,
-                 za::SizeT   length)
+                 za::SizeT   length,
+                 za::String  loose)
 {
     Store&        st = packs.products[static_cast<int>(p)];
     za::LockGuard guard(st.lock);
     st.product = p;
     openStore(st, folderOf(p, build), build);
-    addItem(st, key, magic, a, b, data, length, za::String{});
+    addItem(st, key, magic, a, b, data, length, ZA_MOVE(loose));
 }
 
 void flushPacks(bool wait)
 {
     for (Store& st : packs.products)
     {
-        za::LockGuard guard(st.lock);
         if (wait)
         {
+            za::LockGuard guard(st.lock);
             finishStore(st);
         }
         else
         {
-            flushLocked(st);
+            flushIfIdle(st);
         }
     }
 }
@@ -854,6 +874,11 @@ extern "C" void VR_DiskPackTest_f(void)
     const za::String top = root() + "/packtest";
     qvr::files::removeAll(top.cStr());
     Store st;
+    {
+        za::LockGuard busy(st.lock);
+        check(!flushIfIdle(st), "the end of loading skips a busy pack");
+    }
+    check(flushIfIdle(st), "an idle pack can be flushed on the next attempt");
     st.counted   = false;
     auto dirOf   = [&](const char* build) { return top + "/" + build; };
     auto bytesOf = [](int k, za::SizeT n)

@@ -1619,7 +1619,7 @@ namespace
 {
 
 // Whether `poly` (on its plane) lies within world surface `worldSurf`.
-[[nodiscard]] bool worldSurfaceHolds(int worldSurf, const za::Vector<glm::vec3>& poly)
+[[nodiscard]] bool worldSurfaceHolds(int worldSurf, za::Span<const glm::vec3> poly)
 {
     if (!laidOut() || worldSurf < 0 || worldSurf >= static_cast<int>(map.faces.size()))
     {
@@ -1659,7 +1659,7 @@ namespace
     return true;
 }
 
-[[nodiscard]] glm::vec3 middleOf(const za::Vector<glm::vec3>& poly)
+[[nodiscard]] glm::vec3 middleOf(za::Span<const glm::vec3> poly)
 {
     glm::vec3 middle{0.f};
     for (const glm::vec3& p : poly)
@@ -1758,7 +1758,7 @@ void vertexOn(const Layout& l, const glm::vec3& p, float out[4])
 
 } // namespace
 
-int pieceFace(int slot, int k, const za::Vector<glm::vec3>& poly, const glm::vec3& normal, int worldSurf)
+int pieceFace(int slot, int k, za::Span<const glm::vec3> poly, const glm::vec3& normal, int worldSurf)
 {
     if (!laidOut() || poly.size() < 3 || slot < 0 || k < 0 || !ensureAtlas())
     {
@@ -1879,7 +1879,7 @@ void releasePiece(int slot, int first)
     }
 }
 
-bool pieceFaceShows(const za::Vector<glm::vec3>& poly, const glm::vec3& normal)
+bool pieceFaceShows(za::Span<const glm::vec3> poly, const glm::vec3& normal)
 {
     const glm::vec3 middle = middleOf(poly);
     bool            own    = false;

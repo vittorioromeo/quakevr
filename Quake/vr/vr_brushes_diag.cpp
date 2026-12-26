@@ -230,6 +230,23 @@ void selftest_f()
         build(&b, built);
         qmodel_t m{};
         apply(&m, &built, 0, MOD_BRUSH_RUNTIME, 0);
+        BakeShape shape;
+        bool      exported = bakeShape(b, shape);
+        for (int h = 1; exported && h <= 2; ++h)
+        {
+            const auto& hull = shape.hulls[h - 1];
+            exported         = hull.size() == built.clipnodes[h].size();
+            for (za::SizeT j = 0; exported && j < hull.size(); ++j)
+            {
+                const auto&      node  = built.clipnodes[h][j];
+                const auto&      plane = built.planes[node.planenum];
+                const glm::dvec3 normal{geom::vec(plane.normal)};
+                const double     sign = node.children[0] == CONTENTS_EMPTY ? 1.0 : -1.0;
+                exported = glm::length(glm::dvec3{hull[j]} - sign * normal) < 1e-5 &&
+                           glm::abs(hull[j].w - sign * (plane.dist + glm::dot(normal, glm::dvec3{built.origin}))) < 0.01;
+            }
+        }
+        check(exported, "exported box hulls match the runtime clip planes in world coordinates");
         // (its corners' average: inside a convex brush; the box tests on the flat-topped ones, where a level top is)
         glm::vec3 mid{0.f};
         for (const mvertex_t& v : built.vertexes)
@@ -322,6 +339,33 @@ void selftest_f()
                  undrawn,
                  static_cast<int>(built.surfaces.size()),
                  static_cast<int>(built.textures.size())));
+    }
+    {
+        // More than one inline partition of separated boxes, with a member crossing the median.
+        // Query through the merged model so bad plane offsets or child links cannot hide behind part tests.
+        constexpr int     count = 65;
+        za::Vector<Built> pieces;
+        pieces.resize(count);
+        za::Vector<const Built*> parts;
+        for (int i = 0; i < count; ++i)
+        {
+            const double x     = (i - count / 2) * 32.0;
+            const Brush  piece = box({x - 8., -8., -8.}, {x + 8., 8., 8.}, tex);
+            build(&piece, pieces[i], true);
+            parts.pushBack(&pieces[i]);
+        }
+        Built group;
+        merge(parts, group);
+        qmodel_t m{};
+        apply(&m, &group, 0, MOD_BRUSH_RUNTIME, 0);
+        for (int i = 0; i < count; ++i)
+        {
+            const float x = (i - count / 2) * 32.f;
+            check(hullContents(&m, 0, {x - 4.f, 0.f, 0.f}) == CONTENTS_SOLID &&
+                      hullContents(&m, 0, {x + 4.f, 0.f, 0.f}) == CONTENTS_SOLID &&
+                      hullContents(&m, 0, {x + 16.f, 0.f, 0.f}) == CONTENTS_EMPTY,
+                  "merged point hull: box and gap");
+        }
     }
     Con_Printf("brush selftest: %d brushes\n", static_cast<int>(samples.size()));
     tally.verdict("brush selftest");
