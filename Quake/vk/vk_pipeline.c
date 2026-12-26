@@ -751,6 +751,8 @@ static const char *Unfit (const vk_program *p, const qvk_state *s)
 		return "its state has a number that there isn't";
 	if (!(p->stages & VK_STAGE_VS))
 		return "it is a compute program";
+	if (m->uses & VK_USES_VIEWPORTS && !vk_caps.viewport_index)
+		return "it writes gl_ViewportIndex, and this device can't (qvk_caps.viewport_index)";
 	for (i = 0; i < 16; i++)
 		if (m->attributes[i])
 		{

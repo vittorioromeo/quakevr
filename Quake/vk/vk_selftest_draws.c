@@ -2141,6 +2141,29 @@ static char *RoundTrip (void) // the list; free it
 	return text;
 }
 
+// The game's own list (selftest.py --warm): its programs with this device's layouts and passes.
+static void GameList (const char *path)
+{
+	const double start = Sys_DoubleTime ();
+	double		 end;
+	FILE		*f = Sys_fopen (path, "rb");
+	char		*text;
+	int			 all;
+	vk_check (f != NULL, "%s isn't there", path);
+	if (!f)
+		return;
+	text = (char *) calloc (1, 1 << 20);
+	vk_check (fread (text, 1, (1 << 20) - 1, f) > 0, "%s is empty", path);
+	fclose (f);
+	qvk_pipelines_warm (text, NULL);
+	all = qvk_pipelines_left ();
+	for (end = start + 240; qvk_pipelines_left () && Sys_DoubleTime () < end;)
+		;
+	vk_check (all && !qvk_pipelines_left (), "%d of the game's %d pipelines aren't made", qvk_pipelines_left (), all);
+	Con_SafePrintf ("draws: %d pipelines of the game's list in %.1f s\n", all, Sys_DoubleTime () - start);
+	free (text);
+}
+
 // A long warm list, and somebody asks in play for one that it hasn't, then for its last one: they are made next, not at the end.
 // The file is written as the list gets done.
 static void LongList (const char *recorded)
@@ -2209,7 +2232,7 @@ static void Pipelines (void)
 	uint32_t		missed;
 	int				k;
 	const char	  **argv = (const char **) com_argv, *mine[4] = {"test", "-vkselftest", "-vkcache", "vkselftest_pipelines.bin"};
-	const int		argc = com_argc;
+	const int		argc = com_argc, game = COM_CheckParm ("-vkwarmlist");
 
 	if (COM_CheckParm ("-vkpack")) // the pack that is there already, taken anew: nothing in it is another one, so no pipeline goes
 		vk_check (vk_pipelines_reload (com_argv[COM_CheckParm ("-vkpack") + 1]) && Red (&warm), "the shader pack can't be taken anew");
@@ -2256,6 +2279,8 @@ static void Pipelines (void)
 		char *text = RoundTrip ();
 		LongList (text);
 		free (text);
+		if (game)
+			GameList (argv[game + 1]);
 	}
 
 	// The file: made, taken back, refused when a byte is another one, and when it is cut short.
@@ -2353,11 +2378,11 @@ static void Faults (void)
 	t.s.program = QVK_TEST_TILE_AT (0);
 	qvk_draw (c, &d);
 	Fault ("reads the tile, and this step has no tile_reads");
-	if (!vk_programs (NULL)[QVK_TEST_MANY].stages)
+	if (!vk_caps.viewport_index)
 	{
 		t.s.program = QVK_TEST_MANY;
 		qvk_draw (c, &d);
-		Fault ("only pc");
+		Fault (vk_programs (NULL)[QVK_TEST_MANY].stages ? "it writes gl_ViewportIndex" : "only pc");
 	}
 	qvk_dispatch (c, &w);
 	Fault ("qvk_dispatch in pass \"test: faults\"");
