@@ -838,6 +838,7 @@ void qvk_constants (uint32_t settings)
 	vk_pipelines_epoch++;
 }
 
+uint32_t vk_settings_word (void) { return word; }
 void	 vk_pipelines_patient (bool on) { patient = on; }
 uint32_t vk_pipelines_missed (void) { return missed; }
 bool	 vk_pipelines_cached (void) { return cachetaken; }

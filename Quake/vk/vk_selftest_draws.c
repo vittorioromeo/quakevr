@@ -768,7 +768,7 @@ static void Chains (int count)
 			for (v = 0; v < views; v++)
 				for (k = 0; k < PIXELS; k++)
 					m.p[v][k].stencil = 0;
-			c = qvk_pass_begin (n & 4 ? QVK_EYES : QVK_VIEWS, p, 3);
+			c = qvk_pass_begin (n & 4 && !flipped ? QVK_EYES : QVK_VIEWS, p, 3); // (flipped in EYES is the direct path: the checker wants its draws in an order)
 			if (!c)
 			{
 				vk_check (false, "%s doesn't begin", name);
@@ -1702,8 +1702,8 @@ static void Buffers (void)
 		for (k = 0; k < 64; k++)
 		{
 			test_t		   t = Whole (QVK_TEST_STORAGE, 64, 1);
-			const qvk_bind b[3] = {{15, r}, {0, qvk_all (buffer)}, {4, qvk_upload (second, sizeof (second))}};
-			qvk_draw_desc  d = {.state = &t.s, .block = &t.b, .blocksize = sizeof (t.b), .count = 6, .scissor = {k, 0, 1, 1}, .storage = b, .numstorage = k & 3 ? 3 : 2};
+			const qvk_bind b[3] = {{15, r}, {0, qvk_all (buffer)}, {4, k & 3 ? qvk_upload (second, sizeof (second)) : (qvk_range) {0}}}; // (the checker refuses one that isn't named)
+			qvk_draw_desc  d = {.state = &t.s, .block = &t.b, .blocksize = sizeof (t.b), .count = 6, .scissor = {k, 0, 1, 1}, .storage = b, .numstorage = 3};
 			t.b.Which = (uint32_t) (k & 3 ? k : k & 15) << 8; // (the empty buffer has 256 bytes)
 			t.b.Color[0] = (float) k;
 			qvk_draw (c, &d);
@@ -2148,7 +2148,7 @@ static void Faults (void)
 			if (round == 1)
 				qvk_pass_next (c);
 			qvk_label_begin (c, "left open");
-			qvk_pass_begin (QVK_WINDOW, &(qvk_pass) {.name = "test: window", .color = {{.image = tile, .load = QVK_LOAD}}}, 1);
+			qvk_pass_begin (QVK_WINDOW, &(qvk_pass) {.name = "test: window", .color = {{.image = tile, .load = QVK_CLEAR}}}, 1);
 			qvk_passes_abort ();
 			qvk_passes_abort (); // (nothing is open: nothing happens)
 			qvk_frame_end ();

@@ -126,7 +126,7 @@ typedef enum { QVK_RANGE_FULL, QVK_RANGE_VIEWMODEL /* 0.7..1 */, QVK_RANGE_NEAR 
 typedef struct {
     const qvk_state *state;
     const void      *block; uint32_t blocksize;                // the program's whole block (qvk_block_<program>): loose uniforms and textures
-    const qvk_bind  *storage; uint32_t numstorage;
+    const qvk_bind  *storage; uint32_t numstorage;             // every storage buffer of the program, an empty one as {slot, {0}}: one that isn't named is an error of the checker
     qvk_range        vertices[2], indices;                     // indices.size 0: not indexed
     uint8_t          indexbytes;                               // 2 or 4
     uint8_t          stencilref;                               // QVK_ST_UNDER_*
@@ -141,6 +141,7 @@ void qvk_draw (qvk_cmd *c, const qvk_draw_desc *d);
 typedef struct {
     uint16_t program; const void *block; uint32_t blocksize;
     const qvk_bind *storage; uint32_t numstorage; const qvk_bind_image *images; uint32_t numimages; // read or written: from the shader's readonly, writeonly
+                                                               // (every storage buffer is named here too)
     uint32_t x, y, z; qvk_range indirect; bool apart;          // apart: touches nothing that the dispatch before wrote (no barrier between them)
 } qvk_dispatch_desc;
 void qvk_dispatch (qvk_cmd *c, const qvk_dispatch_desc *d);    // outside passes
