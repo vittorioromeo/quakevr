@@ -1,6 +1,7 @@
 // vr_melee_bash.cpp -- the game code of QuakeC's vr_melee_bash.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "vr/vr_clientprefs.hpp"
 #include "vr/vr_ownvolume_wire.hpp" // (the sounds each player has a volume of his own for)
 #include "vr/vr_shared_world.hpp"
 #include "vr/vr_shootlights.hpp" // (shootlights2: a blow on a lamp)
@@ -3701,7 +3702,7 @@ void VR_FlatShove (float xHand, float xBoth)
 	if (!QI (t0))
 	{
 		t1 = !qvr::flatkick::gameKicking () &&
-		     !qbi::cvar_hget (G->cvarh_vr_flat_shove); // (the kick: its own switch, vr_flat_kick)
+		     !bi::clientpref (G->self, G->cvarh_vr_flat_shove); // (the kick: its own switch, vr_flat_kick)
 	}
 	t0 = t0 || t1;
 	if (!QI (t0))
@@ -3975,7 +3976,7 @@ void VR_FlatShove (float xHand, float xBoth)
 void VR_FlatKick ()
 {
 	QCPP_VM ();
-	if (qvr::vr_flat_kick.value == 0.0f && !qvr::flatkick::trackedFlags (G->self.ed ())) // controller and flat kicks
+	if (qvr::clientprefs::of (qvr::vr_flat_kick, G->self.ed ()) == 0.0f && !qvr::flatkick::trackedFlags (G->self.ed ())) // controller and flat kicks
 	{
 		return;
 	}
@@ -3998,7 +3999,7 @@ void VR_FlatStomp ()
 	{
 		Con_Printf ("flatstomp: the game's stomp (flat play %g)\n", qc::VR_FlatPlay (G->self));
 	}
-	if (qvr::vr_flat_kick.value == 0.0f && !qvr::flatkick::trackedFlags (G->self.ed ())) // controller and flat kicks
+	if (qvr::clientprefs::of (qvr::vr_flat_kick, G->self.ed ()) == 0.0f && !qvr::flatkick::trackedFlags (G->self.ed ())) // controller and flat kicks
 	{
 		return;
 	}

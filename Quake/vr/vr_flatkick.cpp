@@ -764,7 +764,7 @@ void press(const char* from)
 {
     Kick& k = st();
     const bool vr = vrActive(); // (vrkick: the headset's kick, vr_kick or vr_stick_up: the same kick, its body and blow)
-    if (vr_flat_kick.value == 0.f || !(flatplay::active() || vr))
+    if (vr_flat_kick.ofThisSeat() == 0.f || !(flatplay::active() || vr))
     {
         return;
     }
