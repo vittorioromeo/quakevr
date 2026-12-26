@@ -356,7 +356,7 @@ typedef struct r_view_s {
     qvk_image    scene, zbuffer;                               // what is drawn into: maybe multisampled, maybe tile only
     qvk_image    composite, depth1x, motion;                   // one sample: scene and zbuffer themselves without MSAA
     qvk_image    accum, reveal, opaque, distances, halfsun, halfparticles, bloom; // side targets; 0 when this view doesn't make them
-    qvk_image    output; bool direct;                          // direct: scene is the output's own image, tone curve and dither in the scene's shaders
+    qvk_image    output; bool direct;                          // direct: the scene goes straight to the output: `scene` is its own image, or a tile image of ours with the same layers that the finish reads in a later step (QVK_TILE | QVK_TILE_READ). Tone curve and dither in the scene's shaders in the first form, in the finish in the second
     qvk_image    rate, clusters;                               // clusters: this view's own light grid (3D RG32UI, 64 deep for two eyes: z + QVR_VIEW * LIGHT_TILES_Z)
     qvk_view     set;                                          // descriptor set 0, filled by the gathers, final when the first pass opens
     bool         oit, wants_distances, wants_opaque, wants_late_distances /* soft sprites wrote depth */; // filled by the gathers: which of the optional passes exist. A direct view's wants_* stay false
@@ -627,6 +627,7 @@ The checker names the draw that ends LRZ (section 8). `-vkdebug` on a Quest also
 - A block is std430 without 16-bit types; `pack.py` writes its C twin (`qvk_block_<program>`) with offsets asserted. Arrays of over 128 bytes (wound splats, particles 944, env map 1120 bytes) go through the ring by the same call.
 - **Storage numbers 0-15 stay as today's**, but lights, shadow faces, decals and their grids, permanent decals, holes and reach are the view's (`QVR_VIEW_BUFFER`): nobody borrows slot 0 and puts it back.
 - Block 2 (AO, grass, moss, carved text) is `QVK_VB_OWN`: each of the four calls `qvk_set_view` with a copy of the view whose block 2 is its own, then again with the view's.
+- **A draw or dispatch names every storage buffer of its program**, an empty one as `{slot, {0}}`: one that is missing is an error of the checker (developer builds), since a forgotten buffer is the port's likeliest mistake; the core gives it zeros all the same.
 - Empty storage is a real 256-byte buffer of zeros, empty images are real 1x1 images of each kind and number type (float, int, uint: a float view read as `utexture2D` is undefined); `pack.py` lists each field's. No null descriptors: they read 0 in alpha too, where GL's empty unit gives 1 [m].
 - The alias shader takes texture indices from the instance and surface records, not from the block. So models of one mesh and different skins **can** become one draw (a batch cost ~13 us of CPU on the Quest [m]); today a shaded batch ends where the skin changes (r_alias.c:1196). D3 does it once its pictures match, and measures it alone; on the Quest an index out of a record cost x1.02 to x1.91 in the probe, so there G0's frames decide. Indices that differ
   inside a draw use `QVR_2D_MIXED`. World and alias shaders never pass a table index through a function that also gets uniform ones [the reason: AMD crashed on such a shader in GL, not pinned down, r].
