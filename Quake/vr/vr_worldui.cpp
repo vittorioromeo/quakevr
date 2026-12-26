@@ -59,7 +59,6 @@
 #include <glm/gtc/quaternion.hpp>
 #include "gl_texmgr.h"
 #include "glquake.h"
-#include "vr_api_fs.h" // (VR_GLGetTexImage)
 #include "vr_gfx.hpp"
 #include "vr_glutil.hpp"
 #include "vr_main.hpp"
@@ -1231,12 +1230,10 @@ void drawFace(Panel& p, int i)
     return true;
 }
 
-void readFace(const Panel& p, za::Vector<za::U8>& out)
+[[nodiscard]] bool readFace(const Panel& p, za::Vector<za::U8>& out)
 {
     out.resize(static_cast<za::SizeT>(p.face.width) * static_cast<za::SizeT>(p.face.height) * 4u);
-    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, p.face.tex);
-    VR_GLGetTexImage(GL_TEXTURE_2D, 0, GL_RGBA, GL_UNSIGNED_BYTE, out.data());
-    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, 0);
+    return qvk_read(p.face.image, 0, 0, {0, 0, p.face.width, p.face.height}, QVK_RGBA8, out.data());
 }
 
 void faceTestCompare(int canvasWide)
@@ -1253,14 +1250,14 @@ void faceTestCompare(int canvasWide)
         {
             held = held || (ptr.held && ptr.heldPanel == i);
         }
-        readFace(p, st.faceTest.face);
+        const bool read = readFace(p, st.faceTest.face);
         // (At the clock of its last drawing: its selected row's arrow blinks, as of then until the next.)
         const double now = realtime;
         realtime         = p.drawnAt;
         const bool drawn = drawMenu(p, i, held, canvasWide);
         realtime         = now;
-        readFace(p, st.faceTest.fresh);
-        int differ = !drawn || st.faceTest.face.size() != st.faceTest.fresh.size() ? 1000000 : 0;
+        const bool fresh = readFace(p, st.faceTest.fresh);
+        int differ = !read || !drawn || !fresh || st.faceTest.face.size() != st.faceTest.fresh.size() ? 1000000 : 0;
         for (za::SizeT k = 0; differ < 1000000 && k < st.faceTest.face.size(); k++)
         {
             const int d = abs(static_cast<int>(st.faceTest.face[k]) - static_cast<int>(st.faceTest.fresh[k]));
@@ -1368,6 +1365,8 @@ void frame(const hands::State& s)
         ticks(ptr, hand);
     }
 
+    // This test retires its temporary panel. Do that before queueImageBoard copies the image handle for both eyes.
+    panelsTestFrame();
     const Eyes eyes = allEyes();
     for (Panel& p : st.panels)
     {
@@ -1406,7 +1405,6 @@ void frame(const hands::State& s)
         }
     }
     testFrame();
-    panelsTestFrame();
     headTestFrame();
     idleTestFrame();
     faceTestFrame();

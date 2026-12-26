@@ -678,7 +678,7 @@ void upload(int slot, Entry* e)
             const float su = DotProduct(v, s.texinfo->vecs[0]) + s.texinfo->vecs[0][3];
             const float tv = DotProduct(v, s.texinfo->vecs[1]) + s.texinfo->vecs[1][3];
             float       sc = su / tw, tc = tv / th;
-            if (t && t->shift > 0) // (Q64's texture shift, as GL_BuildBModelVertexBuffer)
+            if (t && t->shift > 0) // (Q64's texture shift, as r_brush.c)
             {
                 sc /= static_cast<float>(2 * t->shift);
                 tc /= static_cast<float>(2 * t->shift);
@@ -702,7 +702,7 @@ void upload(int slot, Entry* e)
     for (int j = 0; j < static_cast<int>(b.used.size()) && j < QVR_BRUSH_SLOT_CMDS; j++)
     {
         bmodel_draw_indirect_t cmd{};
-        cmd.firstIndex    = static_cast<GLuint>(firstIndex + static_cast<int>(indexes.size()));
+        cmd.firstIndex    = static_cast<uint32_t>(firstIndex + static_cast<int>(indexes.size()));
         cmd.instanceCount = 1;
         for (int k = 0; k < numSurfaces; k++)
         {
@@ -718,7 +718,7 @@ void upload(int slot, Entry* e)
                 indexes.pushBack(static_cast<unsigned>(s.vbo_firstvert + i));
             }
         }
-        cmd.count = static_cast<GLuint>(firstIndex + static_cast<int>(indexes.size())) - cmd.firstIndex;
+        cmd.count = static_cast<uint32_t>(firstIndex + static_cast<int>(indexes.size())) - cmd.firstIndex;
         cmds.pushBack(cmd);
     }
     R_RuntimeBrushUpload(slot,

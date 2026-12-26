@@ -1956,3 +1956,30 @@ quest  world_decal_retro[OIT=0,DITHER=0,WORLD_ARRAYS=1]                         
 quest  world_unlit_decal_retro[DITHER=0,WORLD_ARRAYS=0]                             -          1    NONE|RGBA|-|WORLD|TRIANGLES                scene:R11G11B10F/D24S8/x4/v1           # E7: reflections and retro textures
 quest  world_decal_retro[OIT=0,DITHER=0,WORLD_ARRAYS=0]                            0x80000080  1    NONE|RGBA|-|WORLD|TRIANGLES                scene:R11G11B10F/D24S8/x4/v1           # E7 standalone decals on the reflected map
 quest  world_decal_retro[OIT=0,DITHER=0,WORLD_ARRAYS=1]                            0x80000080  1    NONE|RGBA|-|WORLD|TRIANGLES                scene:R11G11B10F/D24S8/x4/v1           # E7 standalone decals on the reflected map
+
+# F6: carved signs, message and menu panels in both eyes and on the direct path
+play   carved_text                                                                  -   -   MOD|RGBA|-|CARVED|TRIANGLES           scene:R11G11B10F/D32FS8/x1/v2/rate
+play   carved_text                                                                  -   -   MOD|RGBA|-|CARVED|TRIANGLES           scene:R11G11B10F/D32FS8/x4/v1/rate
+play   carved_text                                                                  -   -   MOD|RGBA|-|CARVED|TRIANGLES           scene:R11G11B10F/D32FS8/x4/v2
+play   vr_triangles[MODE=0,BLENDED=1,RETRO=0]                                       -   -   ALPHA|RGBA|-|GFX|TRIANGLES            scene:RGBA8/-/x1/v1
+play   vr_triangles[MODE=3,BLENDED=0,RETRO=0]                                       -   -   NONE|RGBA|-|GFX|TRIANGLES             scene:R11G11B10F/D32FS8/x1/v2/rate
+quest  carved_text                                                                  -   -   MOD|RGBA|-|CARVED|TRIANGLES           scene:R11G11B10F/D24S8/x1/v2
+quest  carved_text                                                                  -   -   MOD|RGBA|-|CARVED|TRIANGLES           scene:R11G11B10F/D24S8/x4/v1
+quest  carved_text                                                                  -   -   MOD|RGBA|-|CARVED|TRIANGLES           scene:R11G11B10F/D24S8/x4/v2
+quest  carved_text                                                                  -   -   MOD|RGBA|-|CARVED|TRIANGLES           scene:RGBA8/D24S8/x1/v1/flipped
+quest  carved_text                                                                  -   -   MOD|RGBA|-|CARVED|TRIANGLES           scene:RGBA8/D24S8/x1/v2/flipped
+quest  carved_text                                                                  -   -   MOD|RGBA|-|CARVED|TRIANGLES           scene:RGBA8/D24S8/x4/v1/flipped
+quest  carved_text                                                                  -   -   MOD|RGBA|-|CARVED|TRIANGLES           scene:RGBA8/D24S8/x4/v2/flipped
+quest  vr_triangles[MODE=0,BLENDED=0,RETRO=0]                                       -   -   NONE|RGBA|-|GFX|TRIANGLES             scene:RGBA8/D24S8/x1/v1/flipped
+quest  vr_triangles[MODE=0,BLENDED=1,RETRO=0]                                       -   -   ALPHA|RGBA|-|GFX|TRIANGLES            scene:R11G11B10F/D24S8/x4/v1
+quest  vr_triangles[MODE=0,BLENDED=1,RETRO=0]                                       -   -   ALPHA|RGBA|-|GFX|TRIANGLES            scene:RGBA8/-/x1/v1
+quest  vr_triangles[MODE=1,BLENDED=1,RETRO=0]                                       -   -   ALPHA_ADD|RGBA|-|GFX|TRIANGLES        scene:RGBA8/D24S8/x1/v1/flipped
+quest  vr_triangles[MODE=2,BLENDED=1,RETRO=0]                                       -   -   ALPHA|RGBA|-|GFX|TRIANGLES            scene:R11G11B10F/D24S8/x4/v1
+quest  vr_triangles[MODE=3,BLENDED=0,RETRO=0]                                       -   -   NONE|RGBA|-|GFX|TRIANGLES             scene:R11G11B10F/D24S8/x1/v2
+quest  vr_triangles[MODE=3,BLENDED=0,RETRO=0]                                       -   -   NONE|RGBA|-|GFX|TRIANGLES             scene:RGBA8/D24S8/x1/v1/flipped
+quest  vr_triangles[MODE=3,BLENDED=0,RETRO=0]                                       -   -   NONE|RGBA|-|GFX|TRIANGLES             scene:RGBA8/D24S8/x1/v2/flipped
+quest  vr_triangles[MODE=4,BLENDED=0,RETRO=0]                                       -   -   NONE|RGBA|-|GFX|TRIANGLES             scene:RGBA8/D24S8/x1/v1/flipped
+play   carved_text                                                                  -   -   MOD|RGBA|-|CARVED|TRIANGLES           scene:R11G11B10F/D32FS8/x1/v1/rate
+play   vr_triangles[MODE=0,BLENDED=0,RETRO=0]                                       -   -   NONE|RGBA|-|GFX|TRIANGLES             scene:R11G11B10F/D32FS8/x1/v1/rate
+play   vr_triangles[MODE=2,BLENDED=1,RETRO=0]                                       -   -   ALPHA|RGBA|-|GFX|TRIANGLES            scene:R11G11B10F/D32FS8/x1/v1/rate
+play   vr_triangles[MODE=3,BLENDED=0,RETRO=0]                                       -   -   NONE|RGBA|-|GFX|TRIANGLES             scene:R11G11B10F/D32FS8/x1/v1/rate

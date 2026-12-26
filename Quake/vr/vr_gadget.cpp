@@ -61,6 +61,8 @@
 #include "gl_texmgr.h"
 #include "keys.h"
 #include "glquake.h"
+#include "r_passes.h"
+#include <glm/gtc/type_ptr.hpp>
 #include "host.h"
 #include "vr_engine_draw.hpp"
 #include "vr_backend.hpp"
@@ -1965,7 +1967,7 @@ namespace
     }
     // 4: its block in the image (white on black).
     auto block = za::findIf(holoDrawn.begin(), holoDrawn.end(), [&](const HoloBlock& b) { return b.text == it->text; });
-    if (block == holoDrawn.end() || !holoTarget.fbo)
+    if (block == holoDrawn.end() || !holoTarget.image.id)
     {
         return -1.f;
     }
@@ -1977,11 +1979,10 @@ namespace
         return -1.f;
     }
     za::Vector<byte> rgba(static_cast<za::SizeT>(width) * (y1 - y0) * 4);
-    GLint            previous = 0;
-    glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &previous);
-    GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, holoTarget.fbo);
-    glReadPixels(0, y0, width, y1 - y0, GL_RGBA, GL_UNSIGNED_BYTE, rgba.data());
-    GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, static_cast<GLuint>(previous));
+    if (!qvk_read(holoTarget.image, 0, 0, {0, y0, width, y1 - y0}, QVK_RGBA8, rgba.data()))
+    {
+        return -1.f;
+    }
     za::SizeT inked = 0;
     for (za::SizeT p = 0; p < rgba.size(); p += 4)
     {
@@ -2248,7 +2249,7 @@ void gadgetInfo_f()
 // screenshots/<name>.png (default gadget_screen), for tests.
 void dumpTarget(const gfx::RenderTarget& target, const char* command, const char* fallbackName)
 {
-    if (!target.tex || !target.fbo)
+    if (!target.tex || !target.image.id)
     {
         Con_Printf("%s: no screen yet\n", command);
         return;
@@ -2256,11 +2257,11 @@ void dumpTarget(const gfx::RenderTarget& target, const char* command, const char
     const int        w = target.width, h = target.height;
     za::Vector<byte> rgba(static_cast<za::SizeT>(w) * h * 4);
     za::Vector<byte> rgb(static_cast<za::SizeT>(w) * h * 3);
-    GLint            previous = 0;
-    glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &previous);
-    GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, target.fbo);
-    glReadPixels(0, 0, w, h, GL_RGBA, GL_UNSIGNED_BYTE, rgba.data());
-    GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, static_cast<GLuint>(previous));
+    if (!qvk_read(target.image, 0, 0, {0, 0, w, h}, QVK_RGBA8, rgba.data()))
+    {
+        Con_Printf("%s: screen readback failed\n", command);
+        return;
+    }
     for (za::SizeT p = 0; p < static_cast<za::SizeT>(w) * h; p++)
     {
         for (za::SizeT c = 0; c < 3; c++)
