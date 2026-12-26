@@ -284,6 +284,7 @@ vk_window_numbers vk_window_count (void);
 #define VK_CORNERS_WIDTH  80
 #define VK_CORNERS_HEIGHT 60
 extern bool		  vk_window_small;		 // as if it were minimised
+extern uint32_t	  vk_window_without;	 // present modes (a bit each) that the driver has and the window is told it hasn't
 extern bool		  vk_window_watch;		 // what is shown is read back:
 extern uint32_t	  vk_window_ticket;		 // qvk_read_later's, of the last frame shown
 void			  vk_window_lose (void); // as if the system had taken the surface back

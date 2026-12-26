@@ -25,6 +25,7 @@ static const qvk_state whole = {.program = QVK_PICTURE, .vertex = QVK_V_NONE, .c
 static SDL_Window	  *mine;
 static bool			   seen; // -vkseen: the window is shown (on a desktop of the test's own: Misc/quakevr/vulkan/window_check.py) and really minimised
 static uint32_t		   seed;
+static int			   waswidth, washeight, late; // the window's size a frame ago; frames shown in that size
 
 static uint32_t Random (uint32_t below)
 {
@@ -151,7 +152,8 @@ typedef struct {
 	bool hdr, minimised;
 } step_t;
 
-// One frame of the window as the game makes one: true when it was shown.
+// One frame of the window as the game makes one: true when it was shown. Windows refuses a swapchain of another size at once; Mesa's
+// X11 shows the frame and tells of the size after it, so there a frame may have the size that the window had a frame ago, never an older.
 static bool Frame (const step_t *s, qvk_image from, const byte *corners, bool look)
 {
 	const qvk_window_mode	m = {.width = s->imagewidth, .height = s->imageheight, .vsync = s->vsync, .hdr = s->hdr};
@@ -190,7 +192,12 @@ static bool Frame (const step_t *s, qvk_image from, const byte *corners, bool lo
 		vk_window_ticket = 0;
 		return false;
 	}
-	vk_check (after.width == w && after.height == h, "the window is %dx%d, its swapchain %dx%d", w, h, after.width, after.height);
+	if ((after.width != w || after.height != h) && strcmp (SDL_GetCurrentVideoDriver (), "x11") == 0 && after.width == waswidth && after.height == washeight)
+		late++;
+	else
+		vk_check (after.width == w && after.height == h, "the window is %dx%d, its swapchain %dx%d", w, h, after.width, after.height);
+	waswidth = w;
+	washeight = h;
 	if (vk_window_ticket)
 	{
 		const byte *rows = NULL;
@@ -210,6 +217,7 @@ static bool Frame (const step_t *s, qvk_image from, const byte *corners, bool lo
 
 static void InAWindow (qvk_image from, const byte *corners)
 {
+	const uint32_t without[] = {0, 1u << VK_PRESENT_MODE_IMMEDIATE_KHR, 1u << VK_PRESENT_MODE_IMMEDIATE_KHR | 1u << VK_PRESENT_MODE_MAILBOX_KHR};
 	step_t	 s = {.width = 640, .height = 480, .imagewidth = 640, .imageheight = 480};
 	int		 k, shown = 0, minimised = 0, lost = 0;
 	uint32_t live;
@@ -219,7 +227,21 @@ static void InAWindow (qvk_image from, const byte *corners)
 		vk_check (Frame (&s, from, corners, true), "the hidden window shows no frame (vsync %d)", s.vsync);
 		Con_SafePrintf ("window: vsync %d is %s\n", s.vsync, vk_window_count ().how);
 	}
+	for (k = 1; k < 3; k++) // vsync 0 where the driver has no IMMEDIATE, then no MAILBOX either
+	{
+		int i, frames = 0;
+		vk_window_without = without[k];
+		s.vsync = 0;
+		for (i = 0; i < 30; i++)
+			frames += Frame (&s, from, corners, i % 10 == 0);
+		Con_SafePrintf ("window: vsync 0 without %s is %s: %d frames of 30 shown\n", k == 1 ? "IMMEDIATE" : "IMMEDIATE and MAILBOX", vk_window_count ().how, frames);
+		vk_check (frames == 30, "%d frames of 30 shown", frames);
+		s.vsync = 1; // (a mode is chosen when the swapchain is made)
+		Frame (&s, from, corners, false);
+	}
+	vk_window_without = 0;
 	s.vsync = 0;
+	Frame (&s, from, corners, false);
 	qvk_wait_idle ();
 	live = vk_window_count ().chains;
 	for (k = 0; k < 10; k++)
@@ -240,7 +262,10 @@ static void InAWindow (qvk_image from, const byte *corners)
 			s.imageheight = s.height;
 		}
 		if (what == 3)
+		{
 			s.vsync = (int) Random (3) - 1;
+			vk_window_without = without[Random (3)];
+		}
 		if (what == 4)
 			s.hdr = !s.hdr;
 		if (what == 5)
@@ -250,17 +275,20 @@ static void InAWindow (qvk_image from, const byte *corners)
 		}
 		s.minimised = what == 6;
 		was = Frame (&s, from, corners, Random (4) == 0);
+		if (s.minimised && seen && strcmp (SDL_GetCurrentVideoDriver (), "x11") == 0 && !(SDL_GetWindowFlags (mine) & SDL_WINDOW_MINIMIZED))
+			s.minimised = false; // (no window manager, none that minimises)
 		vk_check (!s.minimised || !was, "a minimised window showed a frame");
 		shown += was;
 		minimised += s.minimised;
 	}
+	vk_window_without = 0;
 	s.minimised = s.hdr = false;
 	s.vsync = 0;
 	s.imagewidth = s.width;
 	s.imageheight = s.height;
 	vk_check (Frame (&s, from, corners, true) || Frame (&s, from, corners, true), "after all of it the window shows nothing");
 	vk_check (shown + minimised >= 140, "%d of 150 frames shown, %d were minimised", shown, minimised);
-	Con_SafePrintf ("window: 150 frames, %d shown, %d minimised, the surface lost %d times, %u swapchains\n", shown, minimised, lost, vk_window_count ().chains);
+	Con_SafePrintf ("window: 150 frames, %d shown, %d minimised, the surface lost %d times, %u swapchains, %d frames in the size before\n", shown, minimised, lost, vk_window_count ().chains, late);
 	vk_window_watch = vk_window_small = false;
 }
 

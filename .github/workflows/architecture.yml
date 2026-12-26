@@ -35,14 +35,39 @@ jobs:
         run: build/qvr_checks/qvr_checks.exe seat_state
       - name: Exercise allowed and forbidden declarations
         run: python Misc/quakevr/seat_state_test.py build/qvr_checks/qvr_checks.exe
+  shaders:
+    # For the Windows job, whose image promises no shader compiler: its build takes this pack (QVR_VK_PACK_FROM). The
+    # compiler and the validator are the distribution's.
+    name: Shader pack
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends glslc spirv-tools
+      - run: python3 Misc/quakevr/vulkan/pack.py --platform pc --out shader-pack --stamp shader-pack/pack.stamp
+      - uses: actions/upload-artifact@v7
+        with:
+          name: shader-pack
+          path: |
+            shader-pack/qvk_programs.h
+            shader-pack/qvk_pack_data.h
+            shader-pack/shaders.qvkpack
+          if-no-files-found: error
+          retention-days: 1
   interactive:
     name: Interactive compilation and boundaries
+    needs: shaders
     runs-on: windows-2025
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - run: cmake --preset release -DQVR_PCH=ON
+      - uses: actions/download-artifact@v7
+        with:
+          name: shader-pack
+          path: shader-pack
+      - run: cmake --preset release -DQVR_PCH=ON "-DQVR_VK_PACK_FROM=${{ github.workspace }}/shader-pack"
       - run: cmake --build --preset release --target ironwail --parallel 4
       - name: Check the regular host in dedicated mode
         run: python Misc/quakevr/dedicated_smoke.py build/win-release/ironwail.exe --contacts

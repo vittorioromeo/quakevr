@@ -338,16 +338,16 @@ if (NOT QVR_DEDICATED)
 	endif()
 	# The shader pack (Misc/quakevr/vulkan/pack.py: its head): shaders.qvkpack, qvk_programs.h and qvk_pack_data.h in the
 	# build's qvr_shaders, on the include path; a file whose content stays isn't written. It is made before anything that may
-	# include them compiles, whenever a file of Quake/shaders, a vk/ header or the tool has changed. It needs glslc.
+	# include them compiles, whenever a file of Quake/shaders, a vk/ header or the tool has changed. It needs glslc or glslangValidator.
 	set(QVR_VK_PACK "${CMAKE_CURRENT_LIST_DIR}/../../Misc/quakevr/vulkan/pack.py")
 	set(QVR_VK_SHADERS "${CMAKE_BINARY_DIR}/qvr_shaders")
 	file(MAKE_DIRECTORY "${QVR_VK_SHADERS}")
 	# A machine without a shader compiler takes a finished pack of the same platform: by itself the one that this tree's Windows
 	# build has made (WSL: build that first).
-	set(QVR_VK_PACK_FROM "" CACHE PATH "Quake VR: a folder with a finished shader pack (pack.py's --out), for a machine without glslc")
+	set(QVR_VK_PACK_FROM "" CACHE PATH "Quake VR: a folder with a finished shader pack (pack.py's --out), for a machine without a shader compiler")
 	set(from "${QVR_VK_PACK_FROM}")
 	if (NOT from AND NOT WIN32 AND NOT ANDROID AND "$ENV{VULKAN_SDK}" STREQUAL "")
-		find_program(QVR_GLSLC glslc)
+		find_program(QVR_GLSLC NAMES glslc glslangValidator)
 		if (NOT QVR_GLSLC AND EXISTS "${CMAKE_CURRENT_LIST_DIR}/../../build/win-release/qvr_shaders/pack.stamp")
 			set(from "${CMAKE_CURRENT_LIST_DIR}/../../build/win-release/qvr_shaders")
 		endif()

@@ -14,9 +14,16 @@ rejects ("Unhandled graphics binding type 1000023000"). VR on Linux needs the na
 
 ## Build
 
-Packages (Arch): `clang lld cmake ninja sdl2 mesa libx11 libglvnd openxr patch make` (`openxr`: the loader and
-headers, found with pkg-config; `sdl2-compat` serves for `sdl2`). Debian/Ubuntu: `clang cmake ninja-build libsdl2-dev
-libgl-dev libx11-dev libopenxr-dev libopenxr-loader1 zlib1g-dev patch make`.
+Packages (Arch): `clang lld cmake ninja python sdl2 shaderc spirv-tools libx11 libglvnd openxr patch make` (`openxr`: the loader and
+headers, found with pkg-config; `sdl2-compat` serves for `sdl2`). Debian/Ubuntu: `clang cmake ninja-build python3 libsdl2-dev
+glslc spirv-tools libgl-dev libx11-dev libopenxr-dev libopenxr-loader1 zlib1g-dev patch make`. (libglvnd and libgl-dev: the headers of the GLX
+binding, as long as OpenXR's session is OpenGL's.) Vulkan's headers are in the repository, its loader is looked for when the game starts: nothing links it.
+
+**The shaders** are compiled with the game, in the first build within a minute: `Misc/quakevr/vulkan/pack.py` makes them into one pack that is embedded in the
+program. It takes `glslc` (Arch: shaderc; Debian, Ubuntu, Fedora: glslc) or, where there is none, `glslangValidator` (glslang; Debian: glslang-tools), and
+checks each module with `spirv-val` (spirv-tools); the freedesktop SDK has a glslc but no spirv-val: the pack says so and is made all the same. The two
+compilers' packs have the same programs and interface; nearly every module has the same words (measured: 767 and 763 stages of 767). A machine with neither takes a finished pack of the same sources:
+`-DQVR_VK_PACK_FROM=<build folder>/qvr_shaders` of a build that has one (WSL without a compiler takes the checkout's own Windows build's).
 
     cmake --preset linux-release
     cmake --build --preset linux-release
@@ -38,6 +45,11 @@ in `build-debug/`, unoptimised with the asserts on. Without the presets (CMake b
 - The build number shows `build 0 (unknown)` when git can't read the checkout (a Windows worktree seen from WSL).
 
 ## Run
+
+The game needs **Vulkan 1.3**: the loader (Arch: `vulkan-icd-loader`; Debian/Ubuntu: `libvulkan1`; Fedora: `vulkan-loader`) and the graphics card's driver
+(Arch: `vulkan-radeon`, `vulkan-intel`, `nvidia-utils`; Debian/Ubuntu and Fedora: `mesa-vulkan-drivers`, or NVIDIA's). The console's `VK_DEVICE:` line names what
+it found, `VK_WINDOW:` how the window's pictures are shown (`vid_vsync` 0: IMMEDIATE, else MAILBOX, else FIFO). Mesa's lavapipe (`vulkan-swrast`; in
+`mesa-vulkan-drivers`) draws on the processor: right, and slow.
 
 From the repository, with your Quake folder first and the repository (its `quakevr` folder) last:
 
@@ -79,7 +91,8 @@ Arcane Dimensions' or the expansions' is in it: it reads the player's own Quake 
   `ghcr.io/flathub-infra/flatpak-github-actions:freedesktop-25.08` container (the maintained successor of the
   `bilelmoussaoui` images, which stop at 24.08) with `flatpak/flatpak-github-actions/flatpak-builder@v6.8`, and keep the
   bundle as the run's artifact `QuakeVR-<branch>-<hash>` (30 days: the Actions tab, the run, Artifacts). No release is
-  published.
+  published. The same SDK's glslc makes the shader pack, inside the build: nothing is fetched for it. Then the job runs the Vulkan core's self-tests on
+  lavapipe in that SDK (`Misc/linux/vk_selftest.sh`; without the validation layer, which the SDK hasn't).
 - **Files** (`Misc/linux/flatpak/`): the manifest `io.github.vittorioromeo.QuakeVR.yml` (modules: the OpenXR
   loader and Quake VR), `build.sh` (in the sandbox: the CMake build in the release flavour, then the install; the game
   folder is what git would track under `quakevr/`, less `.gitignore` and `motions/`, as `Windows/package-quakevr.ps1`
@@ -133,6 +146,7 @@ Arcane Dimensions' or the expansions' is in it: it reads the player's own Quake 
     and failed for two others (GitHub #82): see "SteamVR" below.
   - Any manifest by hand: `flatpak run --env=XR_RUNTIME_JSON=/path/to/manifest.json io.github.vittorioromeo.QuakeVR`
     (the manifest and its library readable in the sandbox).
+- **Vulkan's loader and drivers** are the freedesktop runtime's and its GL extension's (Mesa; NVIDIA's from Flathub, as for any Flatpak): none is in the bundle.
 - **Not in it**: the relighting scripts (`quakevr/tools`, Python: in the repository), ericw-tools, the HD texture pack,
   debug symbols (the binary is stripped: a crash report's offsets need that CI build's unstripped binary, not kept).
 
@@ -183,7 +197,8 @@ directory the action leaves (`flatpak_app/files`, the Flatpak's `/app`) and keep
   vorbisfile/vorbis, ogg: copied from the freedesktop runtime, since sonames differ between distributions: Ubuntu 24.04
   has FLAC 12), the game folder, `README.txt` (`Misc/linux/tarball/README.txt`, with the version and the glibc filled
   in) and the launcher. It fails when a linked library is neither bundled nor on its system list (glibc, libstdc++,
-  libX11, libGLX/libOpenGL, SDL2, libcurl), or when the binaries need a glibc newer than `QVR_GLIBC_MAX` (2.38).
+  libX11, SDL2, libcurl), when any file is a Vulkan loader or links one (`libvulkan.so.1` is the system's, loaded when the game starts), or when the
+  binaries need a glibc newer than `QVR_GLIBC_MAX` (2.38).
 - **glibc floor: 2.38** (Ubuntu 24.04, Debian 13, Fedora 39 or newer; libstdc++ GLIBCXX_3.4.32, gcc 13). It comes from
   building on the 25.08 SDK: C23's `__isoc23_strtol` family (glibc 2.38 headers in C++) and libm's new `fmod`. The one
   2.42 symbol, `__inet_pton_chk` (glibc's fortified `inet_pton`, which clang doesn't fold), is avoided in
@@ -338,3 +353,10 @@ with `linuxcheck: OK, N warnings` or `linuxcheck: FAILED, ...`:
 the Windows and Android builds: twice a missing system header (`<pthread.h>`/`<time.h>` in `vr_backend_openxr.cpp`) and
 Zancle's `__make_unsigned` builtin, which Clang demotes to an identifier once libstdc++'s `<type_traits>` declares
 `std::__make_unsigned` (`Zancle/Trait/MakeUnsigned.hpp` now takes its fallback when libstdc++ is around).
+
+**On lavapipe**, without a graphics card or a window on the desktop (Xvfb: `xorg-server-xvfb`, `vulkan-swrast`, `vulkan-validation-layers`):
+
+- `Misc/linux/lavapipe.sh build <checkout>` and `lavapipe.sh run ...`: the game with its tests, one run of it. Tried on Arch.
+- `python Misc/quakevr/vulkan/lavapipe.py check <tree>` (from Windows): the golden scenes in `SCENES` recorded twice under the validation layer and compared with
+  each other, `vr_gfx_selftest`'s page, and a real X11 window: every present mode, resized, its surface lost. `record`, `compare` and `against` take single steps; its head says how.
+- `Misc/linux/vk_selftest.sh`: the Vulkan core's own tests, without the game. CI's step.

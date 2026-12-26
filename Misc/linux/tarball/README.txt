@@ -36,10 +36,12 @@ The OpenXR runtime is your system's: the active one (~/.config/openxr/1/active_r
 What it needs from your system
 ------------------------------
 glibc @GLIBC@ or newer (Ubuntu 24.04, Debian 13, Fedora 39 or newer; current Arch and openSUSE Tumbleweed),
-libstdc++ with GLIBCXX_@GLIBCXX@ (gcc 13 or newer), SDL2 (libSDL2-2.0.so.0: sdl2 or sdl2-compat), OpenGL
-(libGL/libOpenGL, mesa or your GPU driver), libX11 and libcurl. Most desktops have them all; on a minimal system:
-    Arch: sdl2-compat libglvnd libx11 curl          Debian/Ubuntu: libsdl2-2.0-0 libopengl0 libglx0 libx11-6 libcurl4t64
-    Fedora: sdl2-compat libglvnd-opengl libglvnd-glx libX11 libcurl
+libstdc++ with GLIBCXX_@GLIBCXX@ (gcc 13 or newer), SDL2 (libSDL2-2.0.so.0: sdl2 or sdl2-compat), libX11, libcurl,
+and Vulkan 1.3: its loader (libvulkan.so.1) and your GPU's driver. Most desktops have them all; on a minimal system:
+    Arch: sdl2-compat libx11 curl vulkan-icd-loader, and vulkan-radeon, vulkan-intel or nvidia-utils
+    Debian/Ubuntu: libsdl2-2.0-0 libx11-6 libcurl4t64 libvulkan1, and mesa-vulkan-drivers or NVIDIA's driver
+    Fedora: sdl2-compat libX11 libcurl vulkan-loader, and mesa-vulkan-drivers or NVIDIA's driver
+"vulkaninfo --summary" (vulkan-tools) lists the devices: one of them must say apiVersion 1.3 or newer.
 The music codecs (mpg123, Opus, FLAC, Vorbis) are bundled here.
 
 More: https://github.com/vittorioromeo/quakevr (docs/vr-port/LINUX.md).

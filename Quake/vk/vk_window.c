@@ -56,7 +56,7 @@ static int nextwait;
 static vk_window_numbers numbers;
 static const qvk_state	 wholepicture = {.program = QVK_PICTURE, .vertex = QVK_V_NONE, .cull = QVK_CULL_NONE};
 bool					 vk_window_small, vk_window_watch;
-uint32_t				 vk_window_ticket;
+uint32_t				 vk_window_ticket, vk_window_without;
 static qvk_image		 corners; // vk_window_corners: over the picture that is shown
 
 static const char *HowName (VkPresentModeKHR how)
@@ -157,7 +157,7 @@ static VkPresentModeKHR ChooseHow (int vsync)
 		count = 0;
 	for (i = 0; i < count; i++)
 		if ((uint32_t) have[i] < 32)
-			mask |= 1u << have[i];
+			mask |= 1u << have[i] & ~vk_window_without;
 	if (!vsync && mask >> VK_PRESENT_MODE_IMMEDIATE_KHR & 1)
 		return VK_PRESENT_MODE_IMMEDIATE_KHR;
 	if (!vsync && mask >> VK_PRESENT_MODE_MAILBOX_KHR & 1)

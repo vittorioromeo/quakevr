@@ -329,7 +329,7 @@ def faults(out, jobs):
     r = run(["--platform", "pc", "--out", os.path.join(out, "faults", "numbers")], {"QVR_PACK_QVK_H": path})
     say(r[0] == 1 and "number 3 is LIGHTDIRS there and LIGHTMAP" in r[2], "a view's number that qvk.h has otherwise: " + r[2].strip().splitlines()[0])
     # No compiler anywhere.
-    r = subprocess.run([sys.executable, "-c", f"import sys; sys.path.insert(0, {HERE!r}); import pack; pack.os.path.isfile = lambda p: not p.endswith(('glslc', 'glslc.exe')); pack.find_sdk()"],
+    r = subprocess.run([sys.executable, "-c", f"import sys; sys.path.insert(0, {HERE!r}); import pack; pack.os.path.isfile = lambda p: not p.endswith(('glslc', 'glslc.exe')); pack.shutil.which = lambda t: None; pack.find_sdk()"],
                        capture_output=True, text=True)
     say(r.returncode == 1 and "no shader compiler" in r.stderr, "without a compiler: " + (r.stderr.strip().splitlines() or ["nothing said"])[0])
 
@@ -352,7 +352,8 @@ def includes(out):
     vk = headers_dir()
     paths = [out, vk, os.path.dirname(vk), os.path.join(REPO, "Quake", "vk"), os.path.join(REPO, "Quake")]
     bundled = os.path.join(REPO, "Quake", "vr", "external", "vulkan")
-    sdk = os.path.dirname(os.path.dirname(pack.find_sdk()["glslc"]))
+    sdk = pack.find_sdk()
+    sdk = os.path.dirname(os.path.dirname(sdk["glslc"] or sdk["glslangValidator"]))
     paths += [os.path.dirname(bundled)] if os.path.isfile(os.path.join(bundled, "vulkan_core.h")) else [os.path.join(sdk, "Include"), os.path.join(sdk, "include")]
     return ["-I" + p for p in paths]
 
