@@ -159,6 +159,7 @@ VR: In the Arena Wave Editor (Advanced Settings > Debug > Views), build, save an
 [9. Armed enemies]
 
 Flat-screen or VR: In the Survival Arena the ogres hold a chainsaw or a drill and a gun of their wave (from wave 8; a boss from wave 10), also with Armed Ogres off. {tags:flatscreen,vr,enemies,weapons} {test:arena_ogres}
+Flat-screen or VR: Strafe round the ogre while it shoots at you: its whole head turns to you, jaw, mouth and neck too, with no part left behind. {tags:flatscreen,vr,enemies} {test:armed_fire}
 
 [10. Things in your hand, sounds and liquids]
 
