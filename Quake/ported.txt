@@ -47,6 +47,18 @@ vr/vr_eyecheck.h
 vr/vr_eyecheck.hpp
 vr/vr_shaderload.cpp
 
+# D1: the world
+r_world.c
+vr/iw/r_world_arrays.c
+vr/iw/r_world_bmodelwounds.c
+vr/iw/r_world_calltextures.c
+vr/iw/r_world_fragments.c
+vr/iw/r_world_liquidmesh.c
+vr/iw/r_world_litgrid.c
+vr/iw/r_world_marksplit.c
+vr/iw/r_world_solidsplit.c
+vr/vr_worldarrays.cpp
+
 # E2: the eyes, the mirror, the spectator camera, flat seats
 vr/vr_backend.hpp
 vr/vr_backend_mock.cpp

@@ -933,16 +933,12 @@ struct FloodLightVert
 
 struct Mesh
 {
-    const qmodel_t* model           = nullptr;
-    char            name[MAX_QPATH] = {};
-    int             visframe        = 0;   // r_visframecount last seen (R_NewMap sets it back to 0: rebuilt then)
-    float           cell            = 0.f; // vr_water_geo_cell it was cut at
-    bool            built           = false;
-    GLuint          vbo = 0, ibo = 0;
-    // (floodtime) The pair of buffers not in use: a floods' swap writes the new mesh into it and takes it, the pair in
-    // use until then becomes the spare. No buffer name is made or freed at a swap (making one cost 0.3 to 1.2 ms on
-    // the PC: glGenBuffers gives a value back, so the driver's own thread is waited for).
-    GLuint               spareVbo = 0, spareIbo = 0;
+    const qmodel_t*      model           = nullptr;
+    char                 name[MAX_QPATH] = {};
+    int                  visframe        = 0;   // r_visframecount last seen (R_NewMap sets it back to 0: rebuilt then)
+    float                cell            = 0.f; // vr_water_geo_cell it was cut at
+    bool                 built           = false;
+    qvk_buffer           vbo{}, ibo{};
     za::Vector<MeshFace> faces; // by texnum
     za::Vector<int>      leaves;
     // this view's: (first index, count) pairs, a texture's from ranges[texBegin[texnum]] to ranges[texEnd[texnum]]
@@ -1355,23 +1351,8 @@ void dropFloodBuild(); // (below: a floods' build on the pool waited for and dro
 void freeMesh()
 {
     dropFloodBuild();
-    if (mesh.vbo)
-    {
-        GL_DeleteBuffer(mesh.vbo);
-    }
-    if (mesh.ibo)
-    {
-        GL_DeleteBuffer(mesh.ibo);
-    }
-    if (mesh.spareVbo)
-    {
-        GL_DeleteBuffer(mesh.spareVbo);
-    }
-    if (mesh.spareIbo)
-    {
-        GL_DeleteBuffer(mesh.spareIbo);
-    }
-    mesh.vbo = mesh.ibo = mesh.spareVbo = mesh.spareIbo = 0;
+    qvk_buffer_destroy(&mesh.vbo);
+    qvk_buffer_destroy(&mesh.ibo);
     mesh.faces.clear();
     mesh.leaves.clear();
     mesh.lava.clear();
@@ -2338,9 +2319,8 @@ void findLeaves(const MeshBuild& b)
     }
 }
 
-// The mesh's buffers (and, developer 1, its numbers and hash). `vbo`, `ibo`: a pair of buffers to take instead of new
-// ones (a floods' swap's spare pair: their storage given anew with the data, their names kept).
-void uploadMesh(const MeshBuild& b, const GLuint vbo = 0, const GLuint ibo = 0)
+// The mesh's buffers (and, developer 1, its numbers and hash).
+void uploadMesh(const MeshBuild& b)
 {
     Mesh&                                  dst      = *b.out;
     const za::Vector<MeshVert>&            verts    = b.verts;
@@ -2348,30 +2328,14 @@ void uploadMesh(const MeshBuild& b, const GLuint vbo = 0, const GLuint ibo = 0)
     const za::Vector<za::Vector<Segment>>& rims     = b.rims;
     const unsigned                         flatBase = b.flatBase;
     const float                            cell     = b.cell;
-    if (vbo && ibo)
+    if (!verts.empty() && !fullIdx.empty())
     {
-        GL_BindBuffer(GL_ARRAY_BUFFER, vbo);
-        GL_BufferDataFunc(GL_ARRAY_BUFFER, static_cast<GLsizeiptr>(verts.size() * sizeof(MeshVert)), verts.data(), GL_STATIC_DRAW);
-        GL_BindBuffer(GL_ELEMENT_ARRAY_BUFFER, ibo);
-        GL_BufferDataFunc(GL_ELEMENT_ARRAY_BUFFER,
-                          static_cast<GLsizeiptr>(fullIdx.size() * sizeof(unsigned)),
-                          fullIdx.data(),
-                          GL_STATIC_DRAW);
-        dst.vbo = vbo;
-        dst.ibo = ibo;
-    }
-    else
-    {
-        dst.vbo = GL_CreateBuffer(GL_ARRAY_BUFFER,
-                                  GL_STATIC_DRAW,
-                                  "vr liquid mesh verts",
-                                  verts.size() * sizeof(MeshVert),
-                                  verts.data());
-        dst.ibo = GL_CreateBuffer(GL_ELEMENT_ARRAY_BUFFER,
-                                  GL_STATIC_DRAW,
-                                  "vr liquid mesh indices",
-                                  fullIdx.size() * sizeof(unsigned),
-                                  fullIdx.data());
+        dst.vbo = qvk_buffer_create("vr liquid mesh verts",
+                                    static_cast<za::U32>(verts.size() * sizeof(MeshVert)),
+                                    verts.data());
+        dst.ibo = qvk_buffer_create("vr liquid mesh indices",
+                                    static_cast<za::U32>(fullIdx.size() * sizeof(unsigned)),
+                                    fullIdx.data());
     }
     za::SizeT rimCount = 0;
     for (const auto& r : rims)
@@ -2622,9 +2586,6 @@ void buildMesh(qmodel_t* m, float cell)
         return;
     }
     uploadMesh(b);
-    // (floodtime) the floods' swaps' spare pair, made with the map's mesh (empty until the first swap fills it)
-    mesh.spareVbo = GL_CreateBuffer(GL_ARRAY_BUFFER, GL_STATIC_DRAW, "vr liquid mesh verts", 0, nullptr);
-    mesh.spareIbo = GL_CreateBuffer(GL_ELEMENT_ARRAY_BUFFER, GL_STATIC_DRAW, "vr liquid mesh indices", 0, nullptr);
     recordPins(b.verts, b.cell); // the surface's height on the CPU (surfaceRise)
 }
 
@@ -2670,15 +2631,14 @@ void dropFloodBuild()
     return waves || vr_water_foam.value > 0.f || vr_heat_haze.value > 0.f;
 }
 
-// A finished build put in place of the mesh in use: its data put in the spare pair of buffers, which is taken; the
-// pair in use until now is the next swap's spare (last drawn from a swap ago: the floods' rise or a job between).
+// A finished build put in place of the mesh in use, with buffers of its own.
 void putFloodBuild(FloodBuild& fb)
 {
     const double t0 = Sys_DoubleTime();
-    uploadMesh(fb.b, mesh.spareVbo, mesh.spareIbo);
-    Mesh& o          = fb.out;
-    mesh.spareVbo    = mesh.vbo;
-    mesh.spareIbo    = mesh.ibo;
+    uploadMesh(fb.b);
+    Mesh& o = fb.out;
+    qvk_buffer_destroy(&mesh.vbo);
+    qvk_buffer_destroy(&mesh.ibo);
     mesh.vbo         = o.vbo;
     mesh.ibo         = o.ibo;
     mesh.faces       = ZA_MOVE(o.faces);
@@ -2712,14 +2672,14 @@ void syncFloods()
         }
         floodBuild->done.get();
         za::UniquePtr<FloodBuild> fb = ZA_MOVE(floodBuild);
-        if (mesh.built && mesh.vbo && fb->b.m == mesh.model && cl.worldmodel == mesh.model)
+        if (mesh.built && mesh.vbo.id && fb->b.m == mesh.model && cl.worldmodel == mesh.model)
         {
             putFloodBuild(*fb);
             geomodwater::costAdd(geomodwater::CostStep::MeshBuild, mesh.floodStats.buildMs);
             geomodwater::costAdd(geomodwater::CostStep::MeshSwap, mesh.floodStats.swapMs);
         }
     }
-    if (!mesh.built || !mesh.vbo || !cl.worldmodel || cl.worldmodel != mesh.model || !meshWanted() ||
+    if (!mesh.built || !mesh.vbo.id || !cl.worldmodel || cl.worldmodel != mesh.model || !meshWanted() ||
         (mesh.floodsTaken && mesh.floodGen == geomodwater::meshGeneration() && !floodBuildTest.force))
     {
         return;
@@ -2779,7 +2739,7 @@ int floodBuildsJoined()
 
 bool meshHoldsFloodRise(int rise)
 {
-    if (!(mesh.built && mesh.vbo && mesh.floodsTaken && cl.worldmodel == mesh.model && meshWanted() &&
+    if (!(mesh.built && mesh.vbo.id && mesh.floodsTaken && cl.worldmodel == mesh.model && meshWanted() &&
           mesh.floodEpoch == geomodwater::meshEpoch()))
     {
         return false;
@@ -3052,7 +3012,7 @@ bool ensureMesh()
         buildMesh(m, cell);
         mesh.cell = cell;
     }
-    return mesh.vbo != 0 && !mesh.faces.empty();
+    return mesh.vbo.id != 0 && !mesh.faces.empty();
 }
 
 // This view's faces of the mesh: in the PVS, the frustum and seen from their side; cut near the eye, flat past it.
@@ -4627,7 +4587,7 @@ extern "C" void VR_WaterMarkVis(const byte* vis)
 // R_DrawBrushModels_Water: nonzero if the world's liquids are drawn from the geometric waves' mesh this view.
 extern "C" int VR_WaterMeshActive(void)
 {
-    return water::mesh.framecount == r_framecount && water::mesh.vbo != 0;
+    return water::mesh.framecount == r_framecount && water::mesh.vbo.id != 0;
 }
 
 // The (first index, count) pairs and per-range Z offsets of the mesh's triangles of the world's texture texnum seen this view.
@@ -4646,15 +4606,9 @@ extern "C" int VR_WaterMeshRanges(int texnum, const unsigned** ranges, const flo
     return (water::mesh.texEnd[static_cast<za::SizeT>(texnum)] - begin) / 2;
 }
 
-// Binds the mesh's buffers and points attributes 0-3 as Ironwail's glvert_t and 4 at the pin (GLS_ATTRIBS(5)).
-extern "C" void VR_WaterMeshBind(void)
+// The mesh's buffers, for a draw of its ranges with the vertex layout LIQUID (MeshVert).
+extern "C" void VR_WaterMeshBuffers(qvk_range* verts, qvk_range* indices)
 {
-    using water::MeshVert;
-    GL_BindBuffer(GL_ELEMENT_ARRAY_BUFFER, water::mesh.ibo);
-    GL_BindBuffer(GL_ARRAY_BUFFER, water::mesh.vbo);
-    GL_VertexAttribPointerFunc(0, 3, GL_FLOAT, GL_FALSE, sizeof(MeshVert), reinterpret_cast<void*>(offsetof(MeshVert, pos)));
-    GL_VertexAttribPointerFunc(1, 4, GL_FLOAT, GL_FALSE, sizeof(MeshVert), reinterpret_cast<void*>(offsetof(MeshVert, st)));
-    GL_VertexAttribPointerFunc(2, 1, GL_FLOAT, GL_FALSE, sizeof(MeshVert), reinterpret_cast<void*>(offsetof(MeshVert, lmofs)));
-    GL_VertexAttribIPointerFunc(3, 4, GL_UNSIGNED_BYTE, sizeof(MeshVert), reinterpret_cast<void*>(offsetof(MeshVert, styles)));
-    GL_VertexAttribPointerFunc(4, 1, GL_FLOAT, GL_FALSE, sizeof(MeshVert), reinterpret_cast<void*>(offsetof(MeshVert, pin)));
+    *verts   = qvk_all(water::mesh.vbo);
+    *indices = qvk_all(water::mesh.ibo);
 }

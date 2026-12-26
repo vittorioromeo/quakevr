@@ -367,6 +367,7 @@ void R_Init (void)
 
 	Cmd_AddCommand ("timerefresh", R_TimeRefresh_f);
 	Cmd_AddCommand ("vr_world_fragments", R_WorldFragments_f); // QVR: (r_world.c)
+	Cmd_AddCommand ("vr_world_culled", R_WorldCulled_f); // QVR: (r_world.c)
 	R_PassesInit (); // QVR: (r_passes.c)
 	Cmd_AddCommand ("pointfile", R_ReadPointFile_f);
 	// QVR BEGIN: the interactive client supplies completion for the server command
@@ -668,7 +669,6 @@ void R_NewMap (void)
 	R_ParseWorldspawn (); //ericw -- wateralpha, lavaalpha, telealpha, slimealpha in worldspawn
 	VR_TimeMark ("R_NewMap: sky, fog, worldspawn"); // QVR
 	VR_NewMap (); // QVR: the VR modules' per-map data rebuilt
-	R_PrewarmSelectedPrograms (); // QVR: the ES profile's variants the settings draw with (made when asked for: GL_ShadersLazyStart)
 
 	// Load pointfile if map has no vis data and either developer mode is on or the game was started from a map editing tool
 	if (developer.value || map_checks.value)

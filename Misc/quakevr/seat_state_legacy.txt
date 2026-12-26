@@ -556,6 +556,7 @@ Quake/r_sprite.c|numsoftsprites 1
 Quake/r_sprite.c|softdistances 1
 Quake/r_sprite.c|softpass 1
 Quake/r_sprite.c|softsprites 1
+Quake/r_world.c|bcull 1
 Quake/r_world.c|bmodel_arrays_on 1
 Quake/r_world.c|bmodel_batch_program 1
 Quake/r_world.c|bmodel_call_cmdbuf 1
@@ -566,6 +567,7 @@ Quake/r_world.c|bmodel_calls 1
 Quake/r_world.c|bmodel_cmd_call 1
 Quake/r_world.c|bmodel_cmd_count 1
 Quake/r_world.c|bmodel_cmd_stamp 1
+Quake/r_world.c|bmodel_first_instance 1
 Quake/r_world.c|bmodel_flush_stamp 1
 Quake/r_world.c|bmodel_group_base 1
 Quake/r_world.c|bmodel_group_count 1
@@ -580,7 +582,9 @@ Quake/r_world.c|bmodel_portal_counts 1
 Quake/r_world.c|bmodel_relief_filter 1
 Quake/r_world.c|bmodel_seg_first 1
 Quake/r_world.c|bmodel_seg_program 1
+Quake/r_world.c|bplan 1
 Quake/r_world.c|num_bmodel_calls 1
+Quake/r_world.c|r_cullserial 1
 Quake/r_world.c|r_lightsvis 1
 Quake/r_world.c|r_lightsvissize 1
 Quake/r_world.c|r_stereovis 1
@@ -831,12 +835,14 @@ Quake/vr/iw/r_alias_posedbox.c|aliasboneboxnext 1
 Quake/vr/iw/r_brush_runtime.c|@cl 5
 Quake/vr/iw/r_sprite_copies.c|@cl 2
 Quake/vr/iw/r_world_arrays.c|@cl 1
+Quake/vr/iw/r_world_arrays.c|bmerge 1
 Quake/vr/iw/r_world_arrays.c|bmodel_merge 1
 Quake/vr/iw/r_world_arrays.c|bmodel_premerge 1
 Quake/vr/iw/r_world_arrays.c|bmodel_premerge_count 1
 Quake/vr/iw/r_world_arrays.c|bmodel_premerge_flush 1
 Quake/vr/iw/r_world_arrays.c|bmodel_premerge_frame 1
 Quake/vr/iw/r_world_arrays.c|bmodel_premerge_scene 1
+Quake/vr/iw/r_world_fragments.c|worldculled 1
 Quake/vr/iw/r_world_fragments.c|worldfragments 1
 Quake/vr/iw/r_world_liquidmesh.c|@cl 1
 Quake/vr/iw/r_world_liquidmesh.c|@cl_entities 1
@@ -851,6 +857,7 @@ Quake/vr/iw/r_world_litgrid.c|r_world_litbmodels 1
 Quake/vr/iw/r_world_litgrid.c|r_world_litskip 1
 Quake/vr/iw/r_world_litgrid.c|r_world_litsplit 1
 Quake/vr/iw/r_world_litgrid.c|r_world_littex 1
+Quake/vr/iw/r_world_solidsplit.c|@cl 1
 Quake/vr/iw/sbar_flathud.c|@cl 2
 Quake/vr/iw/snd_dma_cutoffs.c|@cl 1
 Quake/vr/iw/snd_dma_cutoffs.c|cutLog 1

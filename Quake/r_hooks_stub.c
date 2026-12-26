@@ -2,12 +2,6 @@
 // real one deletes its line here (one line a function, by the piece that owns it: DESIGN.md, 2 and 11). At the end the file goes.
 #include <stdbool.h>
 #include "r_passes.h"
-// ---- D1
-bool R_World_Gather (r_view_t *v) { (void) v; return false; }
-void R_WorldPrepass_Draw (qvk_cmd *c, const r_view_t *v) { (void) c, (void) v; }
-void R_World_Draw (qvk_cmd *c, const r_view_t *v) { (void) c, (void) v; }
-void R_WaterOpaque_Draw (qvk_cmd *c, const r_view_t *v) { (void) c, (void) v; }
-void R_WaterTranslucent_Draw (qvk_cmd *c, const r_view_t *v) { (void) c, (void) v; }
 // ---- D2
 void VR_RuntimeBrushes_Frame (const r_view_t *views, int count) { (void) views, (void) count; }
 bool R_Clusters_Gather (r_view_t *v) { (void) v; return false; }

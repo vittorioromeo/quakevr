@@ -57,8 +57,9 @@ extern "C"
     void R_WorldIndexRegions(int views);
     typedef struct qvr_index_region_s
     {
-        uint32_t culled; // added to a culled command's firstIndex (the world's, the still brush models')
-        uint32_t lit;    // ... and to a lit one's
+        uint32_t culled;      // added to a culled command's firstIndex (the world's, the still brush models')
+        uint32_t lit;         // ... and to a lit one's
+        uint32_t first, size; // its place in the buffer, in indexes: from a multiple of 64 (256 bytes: a storage binding's)
     } qvr_index_region_t;
     qvr_index_region_t R_WorldIndexRegion(int view);
 

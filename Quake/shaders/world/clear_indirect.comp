@@ -2,31 +2,41 @@ layout(local_size_x=64) in;
 
 #include "common/draw_command.glsl"
 
-QVR_BUFFER(1) buffer DrawIndirectBuffer
+// A view's own commands, for its cull to fill: the map's as they are kept, without indices yet and moved into the view's part
+// of the index buffer. The culled ones first, then the world's lit ones (the split by surface, C4v).
+QVR_BUFFER(1) readonly buffer KeptCommandBuffer
+{
+	DrawElementsIndirectCommand kept[];
+};
+QVR_BUFFER(2) writeonly buffer ViewCommandBuffer
 {
 	DrawElementsIndirectCommand cmds[];
 };
 
 QVR_BLOCK
 {
-	int WorldCmds;
-	int LitFirst;
-	int LitCmds;
+	uint Culled; // from the kept ones' first on
+	uint LitFirst;
+	uint LitCmds;
+	uint CulledMove; // added to their first indices
+	uint LitMove;
 };
-#if QVR_LITSPLIT // the ES profile's (C4v): the world's commands, then its lit ones (the whole buffer bound)
-#endif
 
 void main()
 {
 	uint thread_id = gl_GlobalInvocationID.x;
-// the ES profile's lit split (QVR_LITSPLIT, C4v)
-#if QVR_LITSPLIT
-	if (thread_id < uint(WorldCmds))
-		cmds[thread_id].count = 0u;
-	if (thread_id < uint(LitCmds))
-		cmds[uint(LitFirst) + thread_id].count = 0u;
-#else
-	if (thread_id < uint(cmds.length()))
-		cmds[thread_id].count = 0u;
-#endif
+	if (thread_id < Culled)
+	{
+		DrawElementsIndirectCommand cmd = kept[thread_id];
+		cmd.count = 0u;
+		cmd.firstIndex += CulledMove;
+		cmds[thread_id] = cmd;
+	}
+	if (thread_id < LitCmds)
+	{
+		DrawElementsIndirectCommand cmd = kept[LitFirst + thread_id];
+		cmd.count = 0u;
+		cmd.firstIndex += LitMove;
+		cmds[Culled + thread_id] = cmd;
+	}
 }

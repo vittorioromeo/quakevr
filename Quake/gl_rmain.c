@@ -933,7 +933,7 @@ void R_SetupView (r_view_t *v)
 	VR_ProfileEnd (); // QVR
 
 	VR_ProfileBegin ("mark surfaces"); // QVR: profile
-	R_MarkSurfaces (); //johnfitz -- create texture chains from PVS
+	R_MarkSurfaces (v); //johnfitz -- create texture chains from PVS
 	VR_ProfileEnd (); // QVR
 
 	VR_ProfileBegin ("sort entities"); // QVR: profile
