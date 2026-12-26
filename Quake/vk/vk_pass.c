@@ -989,13 +989,14 @@ qvk_cmd *qvk_pass_begin (qvk_stream s, const qvk_pass *chain, int count)
 		o->c = NULL;
 		return NULL;
 	}
-	// The Quest 3's driver leaves the last rows of a pass with a density map alone (neither cleared nor drawn) when its area
-	// doesn't end at a multiple of 16: an eye drawn 968 rows high into a part of its image kept 8 rows of an older frame. The
-	// area takes in whole blocks; the viewport and the scissor stay the part's. (Only the image's unused rows are touched.)
+	// The Quest 3's driver skips the last row of tiles of a pass with a density map when it is 16 rows high or less (neither
+	// cleared nor drawn): an eye drawn 961 to 976 rows high into a part of its image kept an older frame's below row 960. The
+	// area goes a block of 16 beyond the part's, so that only unused rows of the image are skipped; the viewport and the
+	// scissor stay the part's.
 	if (o->recipe.map != NONE)
 	{
 		const int top = o->area.offset.y & ~15;
-		const int end = q_min ((o->area.offset.y + (int) o->area.extent.height + 15) & ~15, h);
+		const int end = q_min (((o->area.offset.y + (int) o->area.extent.height + 15) & ~15) + 16, h);
 		o->area.offset.y = top;
 		o->area.extent.height = (uint32_t) (end - top);
 	}
