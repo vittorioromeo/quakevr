@@ -910,6 +910,9 @@ def portal_turn(s):
         srv.cmd("vr_portals_walk %d" % walk)
         _, status = b.wait(r"VR portal: replica .* walking %d \(flags\)" % walk, 8, mark, "updated portal flags")
         s.check("B received walking %d without a geometry resend" % walk, True, status)
+        if not walk:
+            _, line = b.wait(r"VR portal: plain triggers [1-9]", 8, mark, "ordinary teleport preview")
+            s.check("B received ordinary teleport triggers when walking was disabled", True, line)
 
     before = view(a)
     ma, mb = a.mark(), b.mark()

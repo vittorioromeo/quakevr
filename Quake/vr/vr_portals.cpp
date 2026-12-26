@@ -250,8 +250,9 @@ void pairExits()
 
 // The map's gates: each trigger_teleport's teleport faces, by plane, and its destination (the server's entities).
 // Where a trigger_teleport leads: its info_teleport_destination, the way it faces an arrival. Null: no target, or none there.
-[[nodiscard]] const edict_t* destinationOf(const edict_t* trigger, float& yaw)
+[[nodiscard]] const edict_t* destinationOf(int triggerNum, float& yaw)
 {
+    const edict_t* trigger = EDICT_NUM(triggerNum);
     // Cache only the edict number. Moving exits need their current transform,
     // and a freed or retargeted destination must be looked up again.
     struct Destinations
@@ -263,7 +264,7 @@ void pairExits()
     const char* target = PR_GetString(trigger->v.target);
     if (!target[0])
         return nullptr;
-    const auto index = static_cast<za::SizeT>(NUM_FOR_EDICT(trigger));
+    const auto index = static_cast<za::SizeT>(triggerNum);
     if (index >= exits.byTrigger.size())
         exits.byTrigger.resize(index + 1, 0);
     int& num = exits.byTrigger[index];
@@ -308,7 +309,7 @@ void build()
     {
         edict_t* e = EDICT_NUM(i);
         float                destYaw = 0.f;
-        const edict_t* const d       = destinationOf(e, destYaw);
+        const edict_t* const d       = destinationOf(i, destYaw);
         // A destination that moves (end's misc_teleporttrain, the spiked ball one rides into Shub-Niggurath to telefrag
         // her) is no gate: its point is the train's at build time (the map's load, or a save's), so the walk carried
         // the player there and the view showed it, and a ball inside Shub left no room to walk out. Quake's teleport
@@ -451,7 +452,7 @@ void plainTeleporters(za::Vector<teleport::PlainTeleporter>& out)
         if (!triggerActive(e) || (walks && engineCarries(i)))
             continue;
         float yaw = 0.f;
-        if (const edict_t* d = destinationOf(e, yaw))
+        if (const edict_t* d = destinationOf(i, yaw))
             out.pushBack({vec(e->v.absmin), vec(e->v.absmax), vec(d->v.origin), yaw});
     }
 }
