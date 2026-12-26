@@ -98,7 +98,7 @@ jobs::Site boundsSite{"flat: a big held thing's places"}; // seat-shared: a para
 // A thing's outermost points in the hand's own axes.
 struct Points
 {
-    za::Array<glm::vec3, 32> p{};
+    za::Array<glm::vec3, held::outlineCapacity> p{};
     int                      n{0};
 };
 
@@ -142,8 +142,11 @@ struct Points
 // Their outline on the screen (they turned as the hand is) with the hand at `at`.
 [[nodiscard]] Shape outlineOf(const Points& points, const glm::vec2& lens, const glm::vec3& at)
 {
-    za::Array<glm::vec3, 32>     eye;
-    za::Array<glm::vec2, 32 * 5> seen;
+    za::Array<glm::vec3, held::outlineCapacity>     eye;
+    // With f points in front we emit f + f*(N-f) candidates, at most
+    // floor((N+1)^2/4). Dropping a late intersection changes the silhouette.
+    constexpr int side = held::outlineCapacity + 1;
+    za::Array<glm::vec2, side * side / 4> seen;
     const int                    count = points.n;
     int                          n     = 0;
     const auto                   put   = [&](const glm::vec3& p)
