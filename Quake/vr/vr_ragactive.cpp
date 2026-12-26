@@ -1614,7 +1614,8 @@ bool staggerOutcome(StaggerWork& w, State& s, const Parts& p, const Context& c, 
         // hand was over by itself at 2.4 and 2.9 s in 2 of 4 (its 9 steps taken, sagging), in a hand moving 3 cm in 1
         // of 4; a grunt in a hand going 12 cm to and fro in 4 of 4 (3.3 s). A firm pull has its own rule (box3d
         // ragdollLimbHeld's `pull`); a hand that leads it away (heldPulled) takes its steps as before.)
-        if (g.grabbed && c.now < g.heldUntil && g.giveAfter < 0 && !g.heldPulled)
+        const bool inPlace = g.grabbed && c.now < g.heldUntil && g.giveAfter < 0 && !g.heldPulled;
+        if (inPlace)
         {
             if (g.steps - g.stepsBack <= 0 || g.stepBackAt < 0.f)
             {
@@ -1842,7 +1843,11 @@ bool staggerOutcome(StaggerWork& w, State& s, const Parts& p, const Context& c, 
                            (g.dying && g.dieBy > 0.f && t > g.dieBy);
         // (Over on its lean only far past its limit, or a while past it: a beaten one goes on its steps' count, a
         // steady one takes catch steps; or sagging.)
-        const bool tips0 = g.giveAfter >= 0 ? tooFar : (g.over >= 0.f && t - g.over >= staggerCatch * 3.f) || tooFar;
+        // (stillhand: held in its place its lean alone never takes it over, the hand bears it: a grunt held by its
+        // pelvis in a still hand sways to 50 degrees and back, and went over by itself in 3 takes of 26. Sagging, it
+        // does.)
+        const bool tips0 = g.giveAfter >= 0 ? tooFar
+                                            : !inPlace && ((g.over >= 0.f && t - g.over >= staggerCatch * 3.f) || tooFar);
         // (Held by a limb (raggrab): a foot the hold lifts off the floor (a leg's yank, a lift) a moment: it has lost
         // its footing.)
         bool footUp = false;

@@ -219,3 +219,14 @@ No change in play is expected. From `bf6715c4`, with `zancle_vendor.py --update`
 - Files: `rigs/vrhknight.rig2.txt` (by hand: a rebuild would lose its other hand-set values), the same in `rig2_necks.py` and `make_rig2.py`.
 - To compare two rigs on the same poses: `vr_rig2_reload` reads a rig from where it was first found, whatever `vr_rigdata_dir` says since;
   a copy of the model under another path takes the other folder's rig.
+
+## stillhand: a grunt held by its pelvis in a still hand no longer falls by itself (agent/stillhand, 2026-12-26)
+
+- **What was seen**: `raggrab_test.py still`, the grunt in a still hand, fell at seeds 7, 8 and 9 (3.4 s, before its shove at 4.0 s).
+- **Why**: "The VR test hall without its buttons" (1b82180398) took 21 entities out, so the test's grunt is entity 46, not 67, and is taken
+  at another frame of its idle: the hand finds its pelvis, not its spine. No game code had changed for it. Held by the pelvis its torso
+  sways to 50 degrees and more, and in 3 takes of 26 (the take at 26 moments, 1/72 s apart) that lean took it over; with the old hall,
+  always held by the spine, 0 of 26. The fault is older than the hall's change.
+- **Now** (`vr_ragactive.cpp`, `staggerOutcome`): held in its place (not led off it, not beaten) its lean alone doesn't take it over: the
+  hand bears it. A pull, a yank, a foot lifted off the floor and a sag still do. The same 3 takes shove at 4.0 to 4.1 s.
+- **Open**: the torso's sway itself, held by the pelvis, is as before.
