@@ -1,4 +1,5 @@
 #pragma once
+struct edict_s;
 namespace qvr::timescale
 {
 // One process clock. The editor requests a rate, but only the simulation can grant live movement.
@@ -10,6 +11,7 @@ void setStudioPause(float scale);
 void                 advancePlayer(double world);
 #endif
 #ifdef QVR_SERVER_TU
+void noteSpawn(const edict_s* ent);
 void                 probeServer(int seat, double clientTime);
 void                 probeEntity();
 [[nodiscard]] double studioMoveSpeedup();
