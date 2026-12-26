@@ -11,6 +11,7 @@ import math
 import struct
 
 import numpy as np
+from rig2_necks import NECKS  # noqa: E402
 
 STAND = 9  # (his stand's frames, the model's first)
 
@@ -99,7 +100,14 @@ ARMS = {
         ((298, 302, 305, 316, 317, 318, 319, 322), dict(upperarm_=1.0)),
         ((299, 300, 303, 304, 306, 308, 310, 312), dict(upperarm_=0.6, clavicle_=0.3, chest=0.1))])}
 
-RIG = dict(gun=GUN, weights_fix=ARMS, region_fix={v: max(w, key=w.get) for v, w in ARMS.items()}, max_hops=3, weld_gun=False, shoulder_web=15.0,
+# The head's weights and the neck's: his skull sits low between his shoulders, so by the bones alone the chest's thick capsule
+# took his jaw, his mouth and his throat and only the brow and the skull turned with a look (ogrehead, his note of
+# 2026-12-26). The face, the jaw and the chin are the head's whole; round them rig2_necks.py.
+HEAD = {**{v: {'head': 1.0} for v in (155, 166, 184, 349, 167, 358, 165, 154, 161, 168, 353, 359, 160, 354, 169, 157, 163, 350,
+                                      356, 159, 352, 177, 164, 172, 357, 361, 178, 158, 351, 173, 362, 171, 360, 179, 180,
+                                      363, 175, 174)}, **NECKS['ogre']}
+
+RIG = dict(gun=GUN, weights_fix=ARMS, paint=HEAD, region_fix={v: max(w, key=w.get) for v, w in ARMS.items()}, max_hops=3, weld_gun=False, shoulder_web=15.0,
            # (the soles' ring the feet's: half the shin's, a foot stood on its heel as the leg took its place)
            region_rules=[('foot_l', lambda p, r: p[2] <= -20.0 and r == 'shin_l'),
                          ('foot_r', lambda p, r: p[2] <= -20.0 and r == 'shin_r')],

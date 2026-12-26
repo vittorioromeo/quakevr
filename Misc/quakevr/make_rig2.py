@@ -26,6 +26,7 @@
 #    between regions that are not parent and child (the chest beside the upper arm) blend over a ring.
 # 5. Welds. The vertices at the same place in every frame (the skin's seam copies) take one set of weights (their
 #    average): the surface cannot open along a seam.
+# (`paint`: a part's weights set by hand after all that, the vertices round it as the steps left them: the ogre's head.)
 # 6. At most 4 bones a vertex, none under 0.03, summing to 1 (3 decimals).
 #
 # Limits (degrees): a ball joint's swing is an elliptical cone in (swing x: toward `fwd`, swing y: toward `side`), each
@@ -45,6 +46,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import check_mdl_holes as cmh  # noqa: E402
 import ogre_stand  # noqa: E402
+from rig2_necks import NECKS  # noqa: E402
 from rig2png import Canvas  # noqa: E402
 
 ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
@@ -112,6 +114,7 @@ DEFAULTS = dict(
     regions_keep=[],  # ... except where both rigs say one of these bones (this rig's own seams among them kept)
     rigid_fix={},  # vertex -> bone: rigid on it, no blend (a shoulder pad: armour turns whole with its arm)
     weights_fix={},  # vertex -> {bone: weight}: painted, kept (a hip's side above the joint: half the thigh's)
+    paint={},  # vertex -> {bone: weight}: set last of all, so nothing round it changes (weights_fix is smoothed onto its ring)
     ties=[],  # groups of vertices given their average weights (the back of a knee: its triangle turns as one)
     hold={},  # vertex -> the smoothing's pull to its blend there (as region_alpha, per vertex)
     pieces={},  # a vertex of a separate piece (welded mesh) -> the bone the whole piece rides, rigid (a backpack)
@@ -385,6 +388,11 @@ DCROSSBOW_SKELETON = [
 
 AD_ARMS = ['%s_%s' % (b, s) for s in 'lr' for b in ('clavicle', 'upperarm', 'forearm', 'hand')]
 
+# The death guard's and the crossbow knight's (one body) helmet and face whole on the head: the chest had half of the jaw and
+# the helmet's sides, which stayed behind as the head turned (ogrehead). Their necks: rig2_necks.py.
+AD_HEAD = {v: {'head': 1.0} for v in (11, 13, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 54, 64, 82, 91, 104, 105, 106, 107,
+                                      112, 195, 197, 198, 199, 200, 202, 207, 216, 248, 262, 263, 264, 269)}
+
 
 RIGS = {
     'hknight': dict(build='vrhknight', models=['vrhknight'], skeleton=HKNIGHT_SKELETON,
@@ -433,14 +441,14 @@ RIGS = {
                    thick=dict(pelvis=7.0, spine=7.5, chest=7.5, neck=3.5, head=5.0, clavicle=3.5, upperarm=3.5,
                               forearm=2.8, hand=2.0, thigh=4.0, shin=3.0, foot=2.6),
                    # (the fists rest on the tabard: its vertices beside them took the arm's region; adrigfix)
-                   islands=AD_ARMS, max_hops=3, weld_gun=False),
+                   islands=AD_ARMS, paint={**AD_HEAD, **NECKS['dguard']}, max_hops=3, weld_gun=False),
     'dcrossbow': dict(build='vrdcrossbow', models=['vrdcrossbow'], skeleton=DCROSSBOW_SKELETON,
                       gun=list(range(772, 1120)),  # (his own poses since unsharead: no poses_from)
                       thick=dict(pelvis=7.0, spine=7.5, chest=7.5, neck=3.5, head=5.0, clavicle=3.5, upperarm=3.5,
                                  forearm=2.8, hand=2.0, thigh=4.0, shin=3.0, foot=2.6),
                       # (the body, its first 544 vertices, labelled as the death guard's: build dguard first; adrigfix)
                       regions_from=('vrdguard', 544), regions_keep=['clavicle_r', 'upperarm_r', 'forearm_r', 'hand_r'],
-                      islands=AD_ARMS, max_hops=3, weld_gun=False),
+                      islands=AD_ARMS, paint={**AD_HEAD, **NECKS['dcrossbow']}, max_hops=3, weld_gun=False),
     'knight': dict(build='vrknight', models=['vrknight'], skeleton=KNIGHT_SKELETON,
                    gun=[334, 335, 336, 363, 364, 365, 524] + list(range(535, 541)) + list(range(557, 649)),
                    thick=dict(pelvis=7.0, spine=7.5, chest=7.5, neck=3.5, head=5.0, clavicle=3.5, upperarm=3.5,
@@ -924,6 +932,10 @@ def build(mesh, cfg, quiet=False):
                 acc[bo] = acc.get(bo, 0.0) + ww / len(g)
         for v in g:
             weights[v] = dict(acc)
+    for v, ws in cfg['paint'].items():
+        for u in range(mesh.nv):
+            if mesh.weld[u] == mesh.weld[v]:
+                weights[u] = {index[n]: w for n, w in ws.items()}
     # 6. at most 4, none under 0.03, rounded
     out = []
     for v in range(mesh.nv):
