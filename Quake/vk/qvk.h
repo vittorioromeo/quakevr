@@ -162,7 +162,7 @@ void      qvk_label_end (qvk_cmd *c);
 typedef struct { void *window /* SDL_Window *, NULL: tests */; bool vr, validate, mobile /* -vkmobile: the Quest's limits and path on a PC */; } qvk_init_desc;
 bool qvk_init (const qvk_init_desc *d);                                                      // false: said why, in a message box
 void qvk_shutdown (void);
-typedef struct { bool tiler, subsampled, dynamic_blend, foveation, multiview, hdr, second_queue; int max_samples, max_image; uint64_t memory; char name[64], driver[64]; } qvk_caps;
+typedef struct { bool tiler /* with -vkmobile too */, subsampled, dynamic_blend, viewport_index, foveation, multiview, hdr, second_queue; int max_samples, max_image; uint64_t memory; char name[64], driver[64]; } qvk_caps;
 const qvk_caps *qvk_device (void);
 typedef struct { int width, height, vsync; bool hdr; } qvk_window_mode;
 void      qvk_window_set (const qvk_window_mode *m);

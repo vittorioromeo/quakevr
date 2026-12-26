@@ -61,6 +61,8 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "vr/vr_api_render.h"
 #include "vr/vr_gltexels.h"
 #include "vr/vr_eyecheck.h"
+#include "vk/qvk.h" // QVR
+#include "vk/vk_selftest.h" // QVR
 // QVR END
 #if defined(SDL_FRAMEWORK) || defined(NO_SDL_CONFIG)
 #include <SDL2/SDL.h>
@@ -1781,6 +1783,7 @@ void GL_EndRendering (void)
 	if (!scr_skipupdate)
 		VR_FrameDrawn (); // QVR: vr_screenshot_frames
 
+	qvk_frame_end (); // QVR: the Vulkan core's frame (piece B1; C2 gives it its place)
 	VR_GLFrame (); // QVR: the start-up's breadcrumbs (vr/vr_glsafe.cpp)
 	if (!scr_skipupdate) // QVR
 		// QVR END
@@ -1806,6 +1809,7 @@ void GL_EndRendering (void)
 #include "vr/iw/gl_vidsdl_loading.c" // QVR: the loading panel's frames in the window (vr/vr_shaderload.cpp) (moved out as it was)
 void	VID_Shutdown (void)
 {
+	qvk_shutdown (); // QVR
 	if (vid_initialized)
 	{
 		VID_FreeMouseCursors();
@@ -2014,6 +2018,19 @@ void	VID_Init (void)
 #define num_readvars	Q_COUNTOF(read_vars)
 
 	Con_SafePrintf ("\nVideo initialization\n");
+	// QVR BEGIN: the Vulkan core (piece B1), beside the null GL until C2 makes the window and the renderer's start its own
+	if (VK_SelfTestAsked ()) // -vkselftest <name>: no window, no game
+	{
+		const int failed = VK_SelfTest ();
+		fflush (NULL);
+		exit (failed);
+	}
+	{
+		const qvk_init_desc d = {.vr = !COM_CheckParm ("-novr"), .validate = COM_CheckParm ("-vkdebug") != 0, .mobile = COM_CheckParm ("-vkmobile") != 0};
+		if (!qvk_init (&d))
+			Sys_Error ("No Vulkan device");
+	}
+	// QVR END
 
 	Cvar_RegisterVariable (&vid_fullscreen); //johnfitz
 	Cvar_RegisterVariable (&vid_width); //johnfitz

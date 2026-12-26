@@ -10,21 +10,26 @@
 #include "../sys.h"
 #include "../common.h"
 #include "../console.h"
-#include "vk_local.h"
+#include "vk_core.h"
 
 #define INDEX_BITS 20
 #define INDEX_MASK ((1u << INDEX_BITS) - 1)
 #define SLOT_ID(index, generation) ((index) | (generation) << INDEX_BITS)
 
 #ifndef QVK_HAVE_VK_CHECK
+uint32_t vk_errors;
+char	 vk_errortext[1024];
+bool	 vk_errors_expected;
+
 void vk_error (const char *fmt, ...) // a developer build's core stops here; the stub says it and goes on, since nothing is drawn anyway
 {
-	char text[1024];
 	va_list args;
 	va_start (args, fmt);
-	q_vsnprintf (text, sizeof (text), fmt, args);
+	q_vsnprintf (vk_errortext, sizeof (vk_errortext), fmt, args);
 	va_end (args);
-	Con_SafePrintf ("qvk: %s\n", text);
+	vk_errors++;
+	if (!vk_errors_expected)
+		Con_SafePrintf ("qvk: %s\n", vk_errortext);
 }
 #endif
 
@@ -440,6 +445,9 @@ void qvk_native_end (qvk_cmd *c) { (void) c; }
 #endif
 
 #ifndef QVK_HAVE_VK_PASS
+void vk_passes_break (void) {} // (they record nothing: nothing to interrupt)
+void vk_passes_resume (void) {}
+
 static qvk_cmd	passes[QVK_STREAMS]; // each stream's one open pass
 static qvk_view passviews[QVK_STREAMS];
 
@@ -618,6 +626,8 @@ void qvk_read_free (uint32_t ticket)
 #endif
 
 #ifndef QVK_HAVE_VK_QUERY
+void vk_query_reset (int frame) { (void) frame; }
+
 static struct
 {
 	qvk_query_kind kind;
