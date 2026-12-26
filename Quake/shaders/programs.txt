@@ -383,8 +383,6 @@ program dlss_depth cs=upscale/dlss_depth.comp   # vr dlss depth copy
 # ---- compute
 
 program clear_indirect cs=world/clear_indirect.comp   # clear indirect draw params
-    axis LITSPLIT 0 1
-    define QVR_LITSPLIT 1 if LITSPLIT=1
 program gather_indirect cs=world/gather_indirect.comp   # indirect draw gather
 program cull_mark cs=world/cull_mark.comp   # cull/mark
     axis LITSPLIT 0 1

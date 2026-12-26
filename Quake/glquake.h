@@ -536,11 +536,11 @@ extern gpulightbuffer_t r_lightbuffer;
 extern gpuframedata_t r_framedata;
 
 void R_AnimateLight (void);
-void R_MarkSurfaces (void);
+struct r_view_s;
+void R_MarkSurfaces (const struct r_view_s *v); // QVR: the view: its eyes, its frustum
 // QVR BEGIN: the world's cull and lit splits for the VR lights and the ES profile
 const byte *R_ViewVis (void); // QVR: the PVS R_MarkSurfaces chose for the view (VR_WorldLightsCheck)
-void R_MarkSurfacesLate (void); // QVR: the world's cull under the ES profile, after R_PushDlights (C4v: the split by surface)
-void R_PreMergeBModelCalls (void); // QVR: the arrays' merges of the scene dispatched before its clear (qfov3)
+void R_MarkSurfacesLate (void); // QVR: the world split by the lights that reach it, after R_PushDlights (C4v: the split by surface)
 int R_RuntimeVertexCmd (int cmd); // QVR (geomodbatch): the command a runtime brush command's vertices name (-1: none; r_brush.c)
 void R_WorldLitLeavesBuild (void); // QVR: the world leaves' boxes for the split's lit commands (C4w, r_world.c)
 // QVR END
@@ -573,9 +573,7 @@ void R_TranslateNewPlayerSkin (int playernum); //johnfitz -- this handles cases 
 
 void R_UploadFrameData (void);
 
-void R_DrawBrushModels (entity_t **ents, int count);
 qboolean R_BModelPortalSplit (entity_t *ent); // QVR: a brush prop drawn split by a teleporter (kept by R_SortEntities)
-void R_DrawBrushModels_Water (entity_t **ents, int count, qboolean translucent);
 void R_DrawBrushModels_SkyLayers (entity_t **ents, int count);
 void R_DrawBrushModels_SkyCubemap (entity_t **ents, int count);
 void R_DrawBrushModels_SkyStencil (entity_t **ents, int count);
@@ -602,8 +600,7 @@ void R_FlushDebugGeometry (void);
 
 void R_ClearBoundingBoxes (void);
 
-#define MAX_BMODEL_DRAWS		4096
-#define MAX_BMODEL_INSTANCES	1024
+#define MAX_BMODEL_INSTANCES	1024 // QVR: (a call's: gather_indirect.comp has it too)
 
 #include "vr/vr_brush_draw.h" // QVR: also used when building runtime brush batches.
 
@@ -771,7 +768,6 @@ GLuint GL_AliasMinProgram (int mode, int poseverttype); // QVR (questspikes6): v
 GLuint GL_WaterProgram (int oit, int dither);
 GLuint GL_ParticlesProgram (int oit, int dither);
 int R_AliasShaderMode (void); // QVR: r_alias.c: the models' ALIASSHADER_* for the software emulation's settings
-void R_PrewarmSelectedPrograms (void); // QVR: r_world.c: the ES profile's variants the settings draw with, at a map's load
 GLuint GL_WorldArraysProgram (GLuint program, qboolean *depthonly); // QVR: the world's textures in arrays (vr/vr_worldarrays.cpp)
 GLuint GL_WorldArraysMergeProgram (void); // QVR
 void GL_DescribeLimits (char *buf, size_t size); // QVR: the driver's limits a program can run out of, in one line (GL_Init, a failed link)

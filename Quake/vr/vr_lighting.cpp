@@ -3641,7 +3641,7 @@ extern "C" void VR_WorldLightsCheck(void)
         worldUnlit = true;
         return;
     }
-    if (vr_gl_world_unlit.value == 0.f || !glprogs.world_unlit[0][0] || !cl.worldmodel || !cl.worldmodel->nodes)
+    if (vr_gl_world_unlit.value == 0.f || !R_WorldSplitForms() || !cl.worldmodel || !cl.worldmodel->nodes)
     {
         return;
     }

@@ -760,7 +760,7 @@ void paintModel(entity_t* e, int n, const float* splats, int side)
 {
     if (e->model && e->model->type == mod_brush)
     {
-        R_PaintBrushWounds(e, n, splats);
+        R_PaintBrushWounds(e, n, splats, nullptr);
     }
     else
     {

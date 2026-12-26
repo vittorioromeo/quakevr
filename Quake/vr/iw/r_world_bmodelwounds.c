@@ -1,6 +1,6 @@
 // QVR: a held brush prop's wounds (R_BModelCentre, R_PaintBrushWounds).
-// Moved as it was out of r_world.c, which includes this file at the same place (one translation unit: the
-// same statics, no behaviour change). Not compiled on its own (Quake/vr/iw/README.md; IRONWAIL_DIFF.md).
+// Moved out of r_world.c, which includes this file at the same place (one translation unit: the
+// same statics). Not compiled on its own (Quake/vr/iw/README.md; IRONWAIL_DIFF.md).
 
 /*
 =================
@@ -26,39 +26,40 @@ void R_BModelCentre (entity_t *e, float out[3])
 =================
 R_PaintBrushWounds -- QVR
 
-A held prop's blood (vr/vr_wounds.cpp): brush model `e`'s box, as it is drawn this frame, drawn into the bound
-framebuffer (its box mask's layer; the viewport: its region), each side of the box into its cell (vr_glsl.h's
-QVR_BOX_WOUND_PAINT_VS), with `numsplats` splats (five vec4 each: the wound paint's fragment shader). The caller sets
-the blending.
+A held prop's blood (vr/vr_wounds.cpp): brush model `e`'s box, as it is drawn this frame, drawn into the open pass (its
+box mask's layer; the viewport: its region), each side of the box into its cell (shaders/alias/wound_paint_box.vert), with
+`numsplats` splats (five vec4 each: shaders/alias/wound_paint.frag). `as`: the blending, stencil and flags; NULL: painted,
+the larger of what is there and the splat.
 =================
 */
-qboolean R_PaintBrushWounds (entity_t *e, int numsplats, const float *splats)
+qboolean R_PaintBrushWounds (entity_t *e, int numsplats, const float *splats, const qvk_state *as)
 {
-	float	mat[16], world[12], centre[4], half[4];
+	const r_view_t *v;
+	qvk_cmd	*c = R_OpenPass (&v);
+	qvk_state state = as ? *as : (qvk_state) {.blend = QVK_BLEND_MAX};
+	qvk_block_wound_paint_box b = {0};
+	float	mat[16], *centre = b.BoxCentre, *half = b.BoxHalf;
 	int		i;
 
-	if (!e->model || e->model->type != mod_brush || numsplats <= 0)
+	if (!c || !e->model || e->model->type != mod_brush || numsplats <= 0)
 		return false;
 	R_BModelMatrix (e, mat);
-	MatrixTranspose4x3 (mat, world);
-	centre[3] = 0.f;
+	MatrixTranspose4x3 (mat, &b.BoxWorld[0][0]);
 	for (i = 0; i < 3; i++)
 	{
 		centre[i] = 0.5f * (e->model->mins[i] + e->model->maxs[i]);
 		half[i] = 0.5f * (e->model->maxs[i] - e->model->mins[i]);
 		centre[3] = q_max (centre[3], 2.f * half[i]);
 	}
-	half[3] = 0.f;
 	if (centre[3] <= 0.f)
 		return false;
 
-	GL_UseProgram (glprogs.woundpaintbox);
-	GL_SetState (GLS_BLEND_OPAQUE | GLS_NO_ZTEST | GLS_NO_ZWRITE | GLS_CULL_NONE | GLS_ATTRIBS (0));
-	GL_Uniform1iFunc (0, numsplats);
-	GL_Uniform4fvFunc (1, numsplats * 5, splats);
-	GL_Uniform4fvFunc (81, 3, world);
-	GL_Uniform4fvFunc (84, 1, centre);
-	GL_Uniform4fvFunc (85, 1, half);
-	glDrawArrays (GL_TRIANGLES, 0, 36);
+	b.NumSplats = q_min (numsplats, (int) (sizeof (b.Splats) / (5 * sizeof (float[4]))));
+	memcpy (b.Splats, splats, (size_t) b.NumSplats * 5 * sizeof (float[4]));
+	state.program = QVK_WOUND_PAINT_BOX;
+	state.vertex = QVK_V_NONE;
+	state.cull = QVK_CULL_NONE;
+	state.z = QVK_Z_OFF;
+	qvk_draw (c, &(qvk_draw_desc) {.state = &state, .block = &b, .blocksize = sizeof (b), .count = 36});
 	return true;
 }

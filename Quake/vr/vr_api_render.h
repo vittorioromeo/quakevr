@@ -230,8 +230,10 @@ extern "C"
         int              texnum,
         const unsigned** ranges,
         const float**    zOffsets); // ... its (first index, count) pairs and per-range Z offsets for a world texture
-    void VR_WaterMeshBind(void); // ... binds its buffers, attributes 0-4 (4: the swells' pin, the foam's distance to the shore)
-    void VR_DrawHeatHaze(void);         // R_RenderScene, after the translucent pass: heat haze (vr_haze.cpp)
+    void VR_WaterMeshBuffers(qvk_range* verts,
+                             qvk_range* indices); // ... its buffers (vertex layout LIQUID, whose attribute 4 is the
+                                                  // swells' pin, the foam's distance to the shore)
+    void VR_DrawHeatHaze(void);                   // R_RenderScene, after the translucent pass: heat haze (vr_haze.cpp)
     void VR_DrawSceneTranslucent(void); // R_RenderScene, after the translucent pass (particles, blended 3D text)
     void VR_DrawArenaXray(
         void); // R_RenderScene, after that: a Survival Arena wave's last foes outlined through walls (vr_arenaxray.cpp)

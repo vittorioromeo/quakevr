@@ -11,7 +11,7 @@ The marked faces' bits' size: a bit a surface of the map `m` (the world), whole 
 */
 static size_t R_WorldMarkBytes (const qmodel_t *m)
 {
-	return (size_t)((m->numsurfaces + 31) >> 5) * sizeof (GLuint);
+	return (size_t)((m->numsurfaces + 31) >> 5) * sizeof (uint32_t);
 }
 
 /*
@@ -20,24 +20,23 @@ R_WorldMarkSplit -- QVR
 
 The unlit world (no lights' loop: VR_WorldUnlit) split by its marks: the cull sends the solid faces with a mark on them
 (a live one reaching it, a baked page: VR_WorldMarkedSurfaces) to their texture's lit command, unused then, drawn with
-the program there was; the others are drawn by its form without the marks' code (GL_WorldUnlitNoMarksProgram), which
+the program there was; the others are drawn by its form without the marks' code (world_unlit_nomarks), which
 finds nothing on them. The bits go to the cull after the view's PVS, in the same upload. Only the commands a marked
 face in view can fill are drawn (r_world_littex: the cull's own tests, a unit wider).
 r_perf_off 536870912 (a measure): not split.
 ===============
 */
-static int R_WorldDither (void);
 static void R_WorldMarkSplit (const qmodel_t *m)
 {
 	const size_t	at = (((m->numleafs + 7) >> 3) + VIS_ALIGN_MASK) & ~VIS_ALIGN_MASK; // (as the vis buffers)
-	const int		words = (int)(R_WorldMarkBytes (m) / sizeof (GLuint)), solid = m->texofs[TEXTYPE_DEFAULT + 1];
-	GLuint			*bits;
+	const int		words = (int)(R_WorldMarkBytes (m) / sizeof (uint32_t)), solid = m->texofs[TEXTYPE_DEFAULT + 1];
+	uint32_t		*bits;
 	int				w, i, k;
 
 	if (r_world_litsplit >= 0 || solid > gl_bmodel_litcmd_count || !r_world_littex || !r_litsurftex || (r_perf_mask & 536870912) ||
-		!VR_WorldUnlit () || !GL_WorldUnlitNoMarksProgram (R_WorldDither ()))
+		!VR_WorldUnlit () || !R_WorldSplitForms ())
 		return;
-	bits = (GLuint *)(r_lightsvis + at);
+	bits = (uint32_t *)(r_lightsvis + at);
 	memset (bits, 0, words * sizeof (bits[0]));
 	VR_WorldMarkedSurfaces (bits, words);
 	memset (r_world_littex, 0, gl_bmodel_litcmd_count);
@@ -69,6 +68,6 @@ static void R_WorldMarkSplit (const qmodel_t *m)
 	}
 	r_litreuse.marksplit = words * sizeof (bits[0]);
 	r_world_litskip = true;
-	r_markframe.litinfo[2] = (GLuint) solid;
-	r_markframe.litinfo[3] = (GLuint)(at / sizeof (GLuint));
+	r_markframe.litinfo[2] = (uint32_t) solid;
+	r_markframe.litinfo[3] = (uint32_t)(at / sizeof (uint32_t));
 }

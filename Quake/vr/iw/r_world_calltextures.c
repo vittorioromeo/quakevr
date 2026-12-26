@@ -1,22 +1,6 @@
-// QVR: C4v's segments (R_BModelCallsSegment); a call's maps (R_BModelTextures, R_BModelCallTextures).
-// Moved as it was out of r_world.c, which includes this file at the same place (one translation unit: the
-// same statics, no behaviour change). Not compiled on its own (Quake/vr/iw/README.md; IRONWAIL_DIFF.md).
-
-/*
-=============
-R_BModelCallsSegment -- QVR
-
-C4v: the calls added from here on drawn with `program` in the same flush (one gather: on a tiler a compute pass
-between draws may end the render pass).
-=============
-*/
-static void R_BModelCallsSegment (GLuint program)
-{
-	if (program == bmodel_batch_program && bmodel_seg_first < 0)
-		return;
-	bmodel_seg_first = num_bmodel_calls;
-	bmodel_seg_program = program;
-}
+// QVR: a call's maps (R_BModelTextures, R_BModelCallTextures).
+// Moved out of r_world.c, which includes this file at the same place (one translation unit: the
+// same statics). Not compiled on its own (Quake/vr/iw/README.md; IRONWAIL_DIFF.md).
 
 /*
 =============
@@ -24,7 +8,8 @@ R_BModelTextures -- QVR
 
 A call's maps for texture `t` (NULL: white, showtris): the texture (NULL: none, the lightmap alone), its fullbright
 (NULL: none), its normal map (or an external pack's, vr/vr_extmaps.cpp), its specular map (NULL: none); the external
-maps' numbers in `extmat`; returns their call flags. R_BModelCallTextures: the four the bound path binds.
+maps' numbers in `extmat`; returns their call flags. R_BModelCallTextures: the four it draws with, none
+missing.
 =============
 */
 static unsigned R_BModelTextures (texture_t *t, gltexture_t **tx, gltexture_t **fb, gltexture_t **nm, gltexture_t **spec, float extmat[4])

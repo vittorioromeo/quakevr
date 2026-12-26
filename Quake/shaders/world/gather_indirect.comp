@@ -3,7 +3,12 @@ layout(local_size_x=64) in;
 
 #include "common/draw_command.glsl"
 
-QVR_BUFFER(5) readonly buffer DrawIndirectSrcBuffer
+QVR_BUFFER(4) readonly buffer ViewCommandBuffer // the view's own, which its cull filled (clear_indirect.comp)
+{
+	DrawElementsIndirectCommand view_cmds[];
+};
+
+QVR_BUFFER(5) readonly buffer DrawIndirectSrcBuffer // the map's, as they are kept
 {
 	DrawElementsIndirectCommand src_cmds[];
 };
@@ -15,7 +20,7 @@ QVR_BUFFER(6) writeonly buffer DrawIndirectDstBuffer
 
 struct DrawRemap
 {
-	uint src_call;
+	uint src_call; // + 0x80000000: the view's
 	uint instance_data;
 };
 
@@ -33,7 +38,11 @@ void main()
 	if (thread_id >= num_calls)
 		return;
 	DrawRemap remap = remap_data[thread_id];
-	DrawElementsIndirectCommand cmd = src_cmds[remap.src_call];
+	DrawElementsIndirectCommand cmd;
+	if (remap.src_call >= 0x80000000u)
+		cmd = view_cmds[remap.src_call & 0x7fffffffu];
+	else
+		cmd = src_cmds[remap.src_call];
 	cmd.baseInstance = remap.instance_data / MAX_INSTANCES;
 	cmd.instanceCount = (remap.instance_data % MAX_INSTANCES) + 1u;
 	if (cmd.count == 0u)

@@ -219,7 +219,7 @@ static qboolean R_RuntimeBrushGrow (void)
 	gl_bmodel_vbo_size = (size_t) numverts * sizeof (glvert_t);
 	qvk_buffer_grow (&gl_bmodel_vbo, (uint32_t) gl_bmodel_vbo_size);
 	gl_bmodel_ibo_size = (size_t) numindexes * sizeof (uint32_t);
-	qvk_buffer_grow (&gl_bmodel_ibo, (uint32_t) gl_bmodel_ibo_size + (uint32_t) bmodel_regions * R_RegionIndexes () * (uint32_t) sizeof (uint32_t));
+	qvk_buffer_grow (&gl_bmodel_ibo, R_RegionsBytes (bmodel_regions));
 	gl_bmodel_indirect_buffer_size = (size_t) numtex * sizeof (tail[0]);
 	qvk_buffer_grow (&gl_bmodel_indirect_buffer, (uint32_t) gl_bmodel_indirect_buffer_size);
 	qvk_buffer_write (gl_bmodel_indirect_buffer, (uint32_t) (keepcmd * sizeof (tail[0])), tail, (uint32_t) ((numtex - keepcmd) * sizeof (tail[0])));
