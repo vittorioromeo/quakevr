@@ -2316,7 +2316,7 @@ needs almost the entire 256k of stack space!
 */
 int SCR_InPlay (void) { return cls.signon == SIGNONS; } // QVR (geomodquest2): the map up, not loading (vr/vr_normalmaps.cpp)
 
-void SCR_UpdateScreen (void)
+static void SCR_DrawFrame (void) // QVR: was SCR_UpdateScreen's (below)
 {
 	seathud_t *hud = SCR_SeatHud (); // QVR: splitscreen: the seat's HUD, passed to its draws
 	qboolean split; // QVR: splitscreen: the seats in tiles (SCR_DrawSeats), each its view and HUD
@@ -2517,6 +2517,7 @@ void SCR_UpdateScreen (void)
 	VR_End2D (SCR_DrawWindowHud); // QVR
 	// QVR BEGIN: (the usual blend back)
 	VR_WaterUiMaskEnd ();
+	Draw_EndWindow (); // QVR: Vulkan: before the post-process
 	// QVR END
 	VR_ProfileEnd (); // QVR
 
@@ -2526,4 +2527,20 @@ void SCR_UpdateScreen (void)
 	GL_EndRendering ();
 	VR_ProfileEnd (); // QVR
 }
+
+// QVR BEGIN: a print's redraw (Con_PresentLine) out of a frame that is being drawn would draw a second one into its open
+// passes and end it: the line shows in the next frame
+static qboolean scr_updating; // seat-shared: the window's
+
+void SCR_AbortUpdate (void) { scr_updating = false; } // an error's longjmp left the frame (Host_UnwindGame)
+
+void SCR_UpdateScreen (void)
+{
+	if (scr_updating)
+		return;
+	scr_updating = true;
+	SCR_DrawFrame ();
+	scr_updating = false;
+}
+// QVR END
 

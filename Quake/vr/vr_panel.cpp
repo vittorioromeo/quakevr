@@ -1106,14 +1106,19 @@ extern "C" void VR_End2D(void (*windowHud)())
 {
     if (!drawingToCanvas)
     {
+        Draw_EndWindow();          // (the images below have passes of their own)
         text3d::renderScreens();   // world-board images also belong to the ordinary flat-screen view
         worldui::render();         // the maps' menu panels' images (vr_worldui.cpp)
         if (SCR_SeatsDrawn() <= 1) // (seats in tiles: each seat's in its pass, VR_VisorSeatPanels and VR_FlatSeatPanels)
         {
             visor::renderPanels(); // (flatscreen play's visor HUD: its panels' images, shown in the next frame's view)
-            VR_FlatSeatPanels();   // (the toolgun's panel, the holster menu, the weapon wheel)
         }
         vkeyboard::render(); // (the floating keyboard over the window's foot: a gamepad's, vr_keyboard_flat)
+        Draw_BeginWindow();
+        if (SCR_SeatsDrawn() <= 1)
+        {
+            VR_FlatSeatPanels(); // (the toolgun's panel, the holster menu, the weapon wheel)
+        }
         vkeyboard::drawFlat();
         menuui::drawPadCursor(); // (a gamepad's cursor over the menus: vr_menuui.cpp, padflat; seat 1's full menu)
         highlights::drawFlash(); // (trailerflat: the sync mark's flash over the whole flat window, last)
@@ -1164,6 +1169,10 @@ extern "C" void VR_End2D(void (*windowHud)())
     const bool headTextHidden = stereoThisFrame && view == window::View::Raw && vr_mirror_hide_hud_text.value != 0.f &&
                                 !panelVisible();
     // (mixedseats phase 3: over the desk seat's view never the headset's console: the desk player's own is in his pass)
+    if (!noWindow)
+    {
+        Draw_BeginWindow(); // (open already after the window's HUD)
+    }
     if (!noWindow &&
         ((!recording && !headTextHidden) || ((key_dest == key_console || con_forcedup) && view != window::View::Desk)))
     {
@@ -1175,7 +1184,7 @@ extern "C" void VR_End2D(void (*windowHud)())
         drawCanvas(toNdc, wholeCanvas, sbar.rows > 0.f ? sbar.uv : noMask);
     }
 
-    if (stereoThisFrame)
+    if (stereoThisFrame && !noWindow)
     {
         highlights::drawFlash(); // the sync mark's flash, over everything the window shows (never the headset)
     }
