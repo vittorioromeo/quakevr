@@ -246,3 +246,19 @@ vr/vr_weather.hpp
 vr/vr_weatherstudio.cpp
 vr/vr_detail.cpp
 vr/vr_detail.hpp
+# F6: the wrist gadget and Doom screen, world panels, carved text and runtime brush uploads
+vr/vr_gadget.cpp
+vr/vr_gadget.hpp
+vr/vr_gadget_panel.inc
+vr/vr_gadget_holo.inc
+vr/vr_toolgun_panel.cpp
+vr/vr_worldui.cpp
+vr/vr_worldui.hpp
+vr/vr_waveeditor.cpp
+vr/vr_waveeditor.hpp
+vr/vr_carvedtext.cpp
+vr/vr_carvedtext.hpp
+vr/vr_brush_upload.cpp
+vr/vr_flatholster.hpp
+vr/vr_doom.cpp
+vr/vr_doom.hpp

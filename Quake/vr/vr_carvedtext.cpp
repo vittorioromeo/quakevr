@@ -8,6 +8,8 @@
 #include "console.h"
 #include "gl_texmgr.h"
 #include "glquake.h"
+#include "qvk_programs.h"
+#include "r_passes.h"
 #include "render.h"
 
 #include "vr_api_content.h"
@@ -16,7 +18,6 @@
 #include "vr_ctrlicons.hpp"
 #include "vr_mem.hpp"
 #include "vr_modellight.hpp"
-#include "vr_portals.hpp"
 #include "vr_profile.hpp"
 #include "vr_protocol.hpp"
 #include "vr_trace_client.hpp"
@@ -61,7 +62,7 @@ constexpr float drawReach = 1800.f;
 constexpr int   maxLights = 8; // CutLights
 constexpr int   mapLights = 5; // of them the map's at most, the rest for the moving ones
 
-// How wood is cut (vr_carvedtext_glsl.h's Cut and Paint).
+// How wood is cut (shaders/ambient/carvedtext.glsl's Cut and Paint).
 constexpr float floorDepth = 8.f;  // texels (a capital is capTall * grain of them)
 constexpr float brink      = 0.5f; // its rounding, texels
 constexpr float around     = 45.f; // the light from all round, beside what a map light at 100 gives
@@ -97,6 +98,10 @@ struct Ubo
     glm::vec4 right, up, facing, cut, paint, rim, edge, burnt, burn;
     glm::vec4 lights[maxLights];
 };
+
+static_assert(sizeof(Corner) == 56 && offsetof(Corner, next) == 44); // QVK_V_CARVED
+static_assert(sizeof(Ubo) == sizeof(qvk_data_CarvedTextUBO) &&
+              offsetof(Ubo, lights) == offsetof(qvk_data_CarvedTextUBO, CutLights));
 
 // A text's map lights, found once where it stands (a trace each).
 struct Lit
@@ -411,7 +416,12 @@ void describeSave(za::String& out)
     out += detail;
 }
 
-void drawText(za::SizeT index, const worldtext::WorldText& wt, const glm::vec3& eye)
+void drawText(za::SizeT                    index,
+              const worldtext::WorldText&  wt,
+              const glm::vec3&             eye,
+              qvk_cmd*                     cmd,
+              qvk_view&                    own,
+              const qvk_block_carved_text& block)
 {
     vec3_t a{wt.angles.x, wt.angles.y, wt.angles.z}, f, r, u;
     AngleVectors(a, f, r, u);
@@ -475,18 +485,20 @@ void drawText(za::SizeT index, const worldtext::WorldText& wt, const glm::vec3& 
     ubo.edge = {edgeWood, edgeWidth};
     ubo.cut  = {wallSlope, floorDepth, brink, static_cast<float>(addDlights(ubo, lit.count, wt.pos, facing))};
 
-    GLuint  uboBuf = 0, buf = 0;
-    GLbyte *uboOfs = nullptr, *ofs = nullptr;
-    GL_Upload(GL_UNIFORM_BUFFER, &ubo, sizeof(ubo), &uboBuf, &uboOfs);
-    GL_BindBufferRange(GL_UNIFORM_BUFFER, 2, uboBuf, reinterpret_cast<GLintptr>(uboOfs), sizeof(ubo));
-    GL_Upload(GL_ARRAY_BUFFER, scratch.corners.data(), scratch.corners.size() * sizeof(Corner), &buf, &ofs);
-    GL_BindBuffer(GL_ARRAY_BUFFER, buf);
-    GL_VertexAttribPointerFunc(0, 3, GL_FLOAT, GL_FALSE, sizeof(Corner), ofs + offsetof(Corner, pos));
-    GL_VertexAttribPointerFunc(1, 2, GL_FLOAT, GL_FALSE, sizeof(Corner), ofs + offsetof(Corner, line));
-    GL_VertexAttribPointerFunc(2, 3, GL_FLOAT, GL_FALSE, sizeof(Corner), ofs + offsetof(Corner, own));
-    GL_VertexAttribPointerFunc(3, 3, GL_FLOAT, GL_FALSE, sizeof(Corner), ofs + offsetof(Corner, before));
-    GL_VertexAttribPointerFunc(4, 3, GL_FLOAT, GL_FALSE, sizeof(Corner), ofs + offsetof(Corner, next));
-    glDrawArrays(GL_TRIANGLES, 0, static_cast<GLsizei>(scratch.corners.size()));
+    own.block[QVK_VB_OWN] = qvk_upload(&ubo, sizeof(ubo));
+    qvk_set_view(cmd, &own);
+    static constexpr qvk_state state{.program = QVK_CARVED_TEXT,
+                                     .vertex  = QVK_V_CARVED,
+                                     .blend   = QVK_BLEND_MOD,
+                                     .cull    = QVK_CULL_NONE,
+                                     .z       = QVK_Z_TEST};
+    const uint32_t             count = static_cast<uint32_t>(scratch.corners.size());
+    const qvk_draw_desc        draw{.state     = &state,
+                                    .block     = &block,
+                                    .blocksize = sizeof(block),
+                                    .vertices  = {qvk_upload(scratch.corners.data(), count * sizeof(Corner))},
+                                    .count     = count};
+    qvk_draw(cmd, &draw);
 }
 
 } // namespace
@@ -508,7 +520,7 @@ void draw()
     {
         any = any || (wt.look != worldtext::Look::Screen && !wt.text.empty());
     }
-    if (!any || !glprogs.carvedtext)
+    if (!any)
     {
         return;
     }
@@ -517,20 +529,19 @@ void draw()
         makeFont();
     }
     QVR_GPU_PROFILE("carved text");
-    const glm::vec3 eye = portals::cameraOrigin();
-    GL_UseProgram(glprogs.carvedtext);
-    GL_SetState(GLS_BLEND_ALPHA | GLS_NO_ZWRITE | GLS_CULL_NONE | GLS_ATTRIBS(5));
-    glBlendFunc(GL_DST_COLOR, GL_ONE_MINUS_SRC_ALPHA); // (gfx::Blend::Modulate's)
-    GL_Bind(GL_TEXTURE0, font.texture);
+    const r_view_t*             view;
+    qvk_cmd* const              cmd = R_OpenPass(&view);
+    qvk_view                    own = view->set;
+    const glm::vec3             eye{view->middle[0], view->middle[1], view->middle[2]};
+    const qvk_block_carved_text block{.CarvedLetters_ = TexMgr_Use(font.texture)};
     for (za::SizeT i = 0; i < texts.size(); i++)
     {
         if (texts[i].look != worldtext::Look::Screen && !texts[i].text.empty())
         {
-            drawText(i, texts[i], eye);
+            drawText(i, texts[i], eye, cmd, own, block);
         }
     }
-    GL_BindBuffer(GL_ARRAY_BUFFER, 0);
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA); // what GLS_BLEND_ALPHA expects
+    qvk_set_view(cmd, &view->set);
 }
 
 } // namespace qvr::carvedtext

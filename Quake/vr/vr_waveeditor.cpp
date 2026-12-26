@@ -1504,7 +1504,7 @@ void testClosedFrame()
     }
     if (ed.testPlayed == 0)
     {
-        waveeditorCheck(!imgui::wanted() && !imgui::frameOpen() && !ed.panelUp && !ed.target.fbo,
+        waveeditorCheck(!imgui::wanted() && !imgui::frameOpen() && !ed.panelUp && !ed.target.image.id,
                         "Close: the editor's shut, its frame and panel gone");
     }
     else
@@ -1660,16 +1660,19 @@ void clientFrame()
     ed.panelUp = VR_IsActive() != 0;
     if (ed.panelUp)
     {
-        const GLuint bound = GL_BoundDrawFramebuffer();
         if (!ed.target.ensure(static_cast<int>(panelPixelsX * panelTexels),
                               static_cast<int>(panelPixelsY * panelTexels),
                               gfx::RenderTargetFormat{},
                               "wave editor"))
         {
-            Con_Warning("VR: the wave editor's framebuffer is incomplete\n");
+            Con_Warning("VR: cannot create the wave editor panel\n");
+            ed.panelUp = false;
+            imgui::setPanel({}, 0, 0, 1.f);
         }
-        GL_BindFramebufferFunc(GL_FRAMEBUFFER, bound);
-        imgui::setPanel({}, ed.target.fbo ? panelPixelsX : 0, panelPixelsY, panelTexels); // (its image: OpenGL's still)
+        else
+        {
+            imgui::setPanel(ed.target.image, panelPixelsX, panelPixelsY, panelTexels);
+        }
     }
     else
     {

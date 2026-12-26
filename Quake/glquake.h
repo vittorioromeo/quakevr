@@ -700,7 +700,6 @@ typedef struct glprogs_s {
 	GLuint		debug3d;
 	// QVR BEGIN: rain and carved text
 	GLuint		rain; // QVR: the rain's drops and splashes (vr/vr_rain.cpp)
-	GLuint		carvedtext; // QVR: the signs' cut letters (vr/vr_carvedtext.cpp)
 	// QVR END
 
 	/* compute */

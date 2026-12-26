@@ -1846,7 +1846,7 @@ void renderScreen()
     const int w = static_cast<int>(session.aspect * screenHeight + 0.5f);
     if (!screen.ensure(w * 3, screenHeight * 3, gfx::RenderTargetFormat{}, "doom screen"))
     {
-        Con_Warning("VR: Doom's screen's framebuffer is incomplete\n");
+        Con_Warning("VR: cannot allocate Doom's screen image\n");
         return;
     }
     gfx::begin2D(screen, w, screenHeight);

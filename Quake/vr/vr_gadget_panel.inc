@@ -189,17 +189,16 @@ void drawPanelBoard(const char* text)
     {
         return panelBoard.width > 0 && panelBoard.target.tex ? 1.f : 0.f;
     }
-    if (panelBoard.width <= 0 || !panelBoard.target.fbo || panelBoard.drawn != text)
+    if (panelBoard.width <= 0 || !panelBoard.target.image.id || panelBoard.drawn != text)
     {
         return -1.f;
     }
     const int        width = panelBoard.target.width, height = panelBoard.target.height;
     za::Vector<byte> rgba(static_cast<za::SizeT>(width) * height * 4);
-    GLint            previous = 0;
-    glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &previous);
-    GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, panelBoard.target.fbo);
-    glReadPixels(0, 0, width, height, GL_RGBA, GL_UNSIGNED_BYTE, rgba.data());
-    GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, static_cast<GLuint>(previous));
+    if (!qvk_read(panelBoard.target.image, 0, 0, {0, 0, width, height}, QVK_RGBA8, rgba.data()))
+    {
+        return -1.f;
+    }
 
     // The part asked (the panel's y runs down; the image's rows up: its first is the panel's bottom).
     const int       x0         = CLAMP(0, static_cast<int>(x * panelTexels), width),

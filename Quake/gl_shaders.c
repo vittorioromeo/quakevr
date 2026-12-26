@@ -596,7 +596,6 @@ static void GL_CreateShadersAll (void)
 	glprogs.debug3d = GL_CreateProgram (debug3d_vertex_shader, debug3d_fragment_shader, "debug3d");
 	// QVR BEGIN: rain and carved text
 	glprogs.rain = GL_CreateProgram (rain_vertex_shader, rain_fragment_shader, "rain"); // QVR: vr/vr_rain.cpp
-	glprogs.carvedtext = GL_CreateProgram (carvedtext_vertex_shader, carvedtext_fragment_shader, "carved text"); // vr/vr_carvedtext.cpp (hubtext)
 	// QVR END
 
 	glprogs.clear_indirect = GL_WorldUnlitForms () // QVR: the ES profile's clears the world's lit commands too (C4v; the PC's with vr_gl_pc_forms 4)

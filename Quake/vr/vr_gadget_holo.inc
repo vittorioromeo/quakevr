@@ -677,11 +677,21 @@ void layoutHologram()
     const glm::vec3 base  = c + up * lift;
 
     // While the screen faces the viewer, and it is in view (with or without messages: gadgetInView).
-    float           shown = facing(eye);
-    const glm::vec4 clip  = gfx::sceneViewProjection() * glm::vec4{base, 1.f};
-    if (clip.w <= 0.f || za::abs(clip.x) > clip.w * 1.1f || za::abs(clip.y) > clip.w * 1.1f)
+    // A message visible only on the right still needs its geometry in a multiview draw.
+    const auto inView = [&](const glm::mat4& mvp)
     {
-        shown = 0.f;
+        const glm::vec4 clip = mvp * glm::vec4{base, 1.f};
+        return clip.w > 0.f && za::abs(clip.x) <= clip.w * 1.1f && za::abs(clip.y) <= clip.w * 1.1f;
+    };
+    float shown = facing(eye);
+    if (!inView(gfx::sceneViewProjection()))
+    {
+        const r_view_t* view = nullptr;
+        R_OpenPass(&view);
+        if (!view || view->eyes < 2 || !inView(glm::make_mat4(view->viewproj[1])))
+        {
+            shown = 0.f;
+        }
     }
     holo.shown = shown;
     if (shown <= 0.f || holoMessages.empty() || !holoTarget.tex || holoDrawn.empty())
