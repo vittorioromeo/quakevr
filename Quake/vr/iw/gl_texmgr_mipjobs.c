@@ -1,6 +1,6 @@
 // QVR: a texture's CPU mip levels made by bands of rows on the job pool (vr_tex_mips_jobs; ROUND26 "skinmips").
 // Wholly Quake VR's, a block of gl_texmgr.c, which includes this file before TexMgr_LoadImage32 (it uses its statics:
-// TexMgr_MipMapH, TexMgr_MipMapW, TexMgr_MipMapOddTo, GL_TexImage). Not compiled on its own (Quake/vr/iw/README.md).
+// TexMgr_MipMapH, TexMgr_MipMapW, TexMgr_MipMapOddTo, TexMgr_UploadLevel). Not compiled on its own (Quake/vr/iw/README.md).
 // The pool, the buffers and the counts: vr/vr_texmips.cpp.
 
 #define TEXMIP_BANDTEXELS	4096 // a band's new texels, about: a smaller level runs whole on the caller
@@ -87,7 +87,7 @@ texture's with its coverage kept (`coveragemip`). Returns the seconds spent maki
 whose job threads are busy with its own work: ROUND26 "skinmips".)
 ================
 */
-static double TexMgr_UploadMipsBands (gltexture_t *glt, byte *data, GLint format, byte *coveragemip, float coverage)
+static double TexMgr_UploadMipsBands (gltexture_t *glt, byte *data, byte *coveragemip, float coverage)
 {
 	int		miplevel, mipwidth = glt->width, mipheight = glt->height;
 	byte	*bufs[2], *level = data;
@@ -106,12 +106,8 @@ static double TexMgr_UploadMipsBands (gltexture_t *glt, byte *data, GLint format
 		mipwidth = w2;
 		mipheight = h2;
 		if (coveragemip)
-		{
 			VR_AlphaCoverageMip (level, coveragemip, mipwidth * mipheight, coverage);
-			GL_TexImage (glt, miplevel, format, mipwidth, mipheight, GL_RGBA, GL_UNSIGNED_BYTE, coveragemip);
-		}
-		else
-			GL_TexImage (glt, miplevel, format, mipwidth, mipheight, GL_RGBA, GL_UNSIGNED_BYTE, level);
+		TexMgr_UploadLevel (glt, miplevel, mipwidth, mipheight, coveragemip ? coveragemip : level);
 	}
 	return made;
 }

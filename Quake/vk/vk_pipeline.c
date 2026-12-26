@@ -887,6 +887,7 @@ VkPipeline vk_compute (uint16_t program)
 	const uint32_t before = numentries;
 	pkey_t		   k;
 	entry_t		  *e;
+	VkPipeline	   pipeline;
 	if (!HasCode (program, "a dispatch"))
 		return VK_NULL_HANDLE;
 	if (!(vk_programs (NULL)[program].stages & VK_STAGE_CS))
@@ -899,7 +900,8 @@ VkPipeline vk_compute (uint16_t program)
 	k.program = program;
 	k.settings = word & vk_more (program)->settings;
 	e = Enter (&k);
-	return Use (e, NULL, numentries != before, patient);
+	pipeline = Use (e, NULL, numentries != before, patient);
+	return pipeline || patient ? pipeline : Use (e, NULL, false, true); // (missed, and said so: waited for all the same. A draw left out is back a frame later, a table that is made once would never be)
 }
 
 void qvk_constants (uint32_t settings)

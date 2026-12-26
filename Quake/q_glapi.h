@@ -259,7 +259,6 @@ GLAPI void GLAPIENTRY glBlendEquation( GLenum mode );
 #define GL_SAMPLES				0x80A9
 #define GL_CLAMP_TO_BORDER			0x812D
 GLAPI void GLAPIENTRY glActiveTexture( GLenum texture );
-#define GL_TEXTURE0_ARB				0x84C0
 #define GL_BLEND_DST_RGB                  0x80C8
 #define GL_BLEND_SRC_RGB                  0x80C9
 #define GL_BLEND_DST_ALPHA                0x80CA

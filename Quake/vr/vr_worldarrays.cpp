@@ -156,7 +156,7 @@ GLint sizedFormat(GLint format)
 MapInfo query(gltexture_t* glt)
 {
     MapInfo m;
-    if (!glt || glt->target != GL_TEXTURE_2D || !glt->texnum)
+    if (!glt || (glt->flags & (TEXPREF_CUBEMAP | TEXPREF_ARRAY)) || !glt->texnum)
     {
         return m;
     }

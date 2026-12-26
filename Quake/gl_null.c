@@ -23,6 +23,7 @@
 #include "gl_model.h"
 #include "gl_texmgr.h"
 #include "glquake.h"
+#include "vr/vr_api_render.h"
 #include "q_gl.h"
 #include "q_sdl.h"
 #ifdef _WIN32
@@ -2028,8 +2029,7 @@ glframebufs_t framebufs;
 int gl_framebufs_serial; // QVR (flatscale); seat-shared: the GL framebuffers' making
 
 /*
-=============
-GL_CreateFBOAttachment
+======GL_CreateFBOAttachment
 =============
 */
 // QVR: flatscale: width, height: the attachments sized (the scene's targets can be larger than the window); was vid's
@@ -2866,3 +2866,36 @@ void GL_ReserveDeviceMemory (GLenum target, size_t numbytes, GLuint *outbuf, siz
 
 	frameres_device_offset += numbytes;
 }
+=======
+// ---- the texture manager's binding (gl_texmgr.h), for the files that still bind: gl_texmgr.c hands out qvk_tex, which are no names here --
+
+qboolean GL_BindNative (GLenum texunit, GLenum type, GLuint handle)
+{
+	GL_ActiveTextureFunc (texunit);
+	glBindTexture (type, handle);
+	return true;
+}
+
+qboolean GL_Bind (GLenum texunit, gltexture_t *texture)
+{
+	const GLenum type = texture && texture->flags & TEXPREF_CUBEMAP ? GL_TEXTURE_CUBE_MAP : texture && texture->flags & TEXPREF_ARRAY ? GL_TEXTURE_2D_ARRAY : GL_TEXTURE_2D;
+	return GL_BindNative (texunit, type, TexMgr_Use (texture));
+}
+
+void GL_BindTextures (GLuint first, GLsizei count, gltexture_t **textures)
+{
+	GLsizei i;
+	for (i = 0; i < count; i++)
+		GL_Bind (GL_TEXTURE0 + first + i, textures[i]);
+}
+
+void GL_DeleteNativeTexture (GLuint texnum)
+{
+	VR_NativeTextureDeleted (texnum);
+	glDeleteTextures (1, &texnum);
+}
+
+void GL_ClearBindings (void) {}
+void GL_CheckBindCache (void) {}
+
+GLuint gl_palette_buffer[2]; // gl_rmain.c's; the real ones: GLPalette_Range

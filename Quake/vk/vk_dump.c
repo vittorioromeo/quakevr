@@ -4,6 +4,7 @@
 //   vr_dump buffer <name> 0 <file>         the whole buffer
 //   vr_dump list <file>                    all of them with their sizes and hashes
 //   vr_dump_test [<folder>]                planted ones, dumped and compared
+//   vr_vk_memory                           the memory in use after vk_trim: the same at the same map, or something leaks
 // A '_' in a name stands for a blank too; "<name>:stencil"; "<name>#<n>" where several have the name.
 #include "../q_stdinc.h"
 #include "../sys.h"
@@ -408,6 +409,20 @@ static void DumpTest_f (void)
 		Con_Printf ("vr_dump_test: FAIL no device\n");
 }
 
+static void Memory_f (void)
+{
+	vk_memory_numbers n;
+	if (!qvk_native_device ()->device)
+	{
+		Con_Printf ("vr_vk_memory: FAIL no device\n");
+		return;
+	}
+	vk_trim ();
+	n = vk_memory_count ();
+	Con_Printf ("vr_vk_memory: %u pieces, %llu bytes in use, %u blocks of %llu bytes\n", n.pieces, (unsigned long long) n.usedbytes, n.blocks,
+				(unsigned long long) n.blockbytes);
+}
+
 void vk_dump_commands (void)
 {
 	if (havecommands)
@@ -415,6 +430,7 @@ void vk_dump_commands (void)
 	havecommands = true;
 	Cmd_AddCommand ("vr_dump", Dump_f);
 	Cmd_AddCommand ("vr_dump_test", DumpTest_f);
+	Cmd_AddCommand ("vr_vk_memory", Memory_f);
 }
 
 #if VK_DEVELOPER

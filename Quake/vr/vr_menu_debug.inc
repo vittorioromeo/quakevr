@@ -1352,8 +1352,8 @@ za::Vector<Item> pageDebugProfiling()
                   "themselves: no worker had come to them), how many they didn't ask for (console)."),
         row(opt::vr_tex_mips_jobs),
         command("Texture Upload Check", "vr_tex_upload_check")
-            .help("vr_tex_upload_check: every 2D texture's levels read back from the driver and hashed, with their count "
-                  "(console): load the same map with each upload way, the sums must match."),
+            .help("vr_tex_upload_check: every 2D texture's levels read back from the GPU and hashed, with their count "
+                  "(console): two loads of the same map must give the same sum."),
         header("Particles' Fill"),
         toggle("Skip Hidden Particles", vr_particle_saturate)
             .help("vr_particle_saturate: in dense effects the particles are composited in reverse order into a layer of "
