@@ -115,7 +115,6 @@ extern "C"
     int VR_StereoSingleTakesAlias(const struct entity_s* e); // drawn in the multiview pass, not per eye
     int VR_StereoSingleTakesBrush(void); // the opaque world and brush models: drawn in the multiview pass
     int VR_StereoSingleViewReady(void); // V_RenderView: this eye's V_SetupView already done (before the pass): not again
-    void VR_DrawSceneOpaque(void);      // R_RenderScene, after the opaque entities
     void VR_GrassImpulse(const vec3_t pos,
                          float        radius,
                          float        strength); // cl_tent.c: radial blast/impact shockwave on grass (vr_grass.cpp)
@@ -235,13 +234,13 @@ extern "C"
         const unsigned** ranges,
         const float**    zOffsets); // ... its (first index, count) pairs and per-range Z offsets for a world texture
     void VR_WaterMeshBind(void); // ... binds its buffers, attributes 0-4 (4: the swells' pin, the foam's distance to the shore)
-    void VR_DrawHeatHaze(void);         // R_RenderScene, after the translucent pass: heat haze (vr_haze.cpp)
-    void VR_DrawSceneTranslucent(void); // R_RenderScene, after the translucent pass (particles, blended 3D text)
+    void VR_DrawHeatHaze(void); // R_RenderScene, after the translucent pass: heat haze (vr_haze.cpp)
     void VR_DrawArenaXray(
         void); // R_RenderScene, after that: a Survival Arena wave's last foes outlined through walls (vr_arenaxray.cpp)
     float VR_ArenaXrayGlow(
         const struct entity_s* e); // R_DrawAliasModel_Real (its outline pass): the glow it is drawn with (vr_arenaxray.cpp)
-    int VR_SoftSprites(void); // R_DrawSpriteModels: nonzero to leave the sprites to VR_DrawSceneTranslucent, soft (R_DrawSpriteModelsSoft)
+    void VR_TrimParticleTargets(unsigned idle); // R_TrimTargets: the particles' targets unused for `idle` frames go
+    int VR_SoftSprites(void); // the sprites, but in a direct view: nonzero to leave them to VR_SceneEffects_Draw, soft (R_DrawSpriteModelsSoft)
     float VR_SoftSpriteFade(float radius); // ... how close in front of the scene a sprite of that radius fades out
 
     // The 2D layer (gl_screen.c, gl_vidsdl.c): drawn to a canvas shown in the headset.

@@ -30,6 +30,7 @@
 #include "console.h"
 #include "client.h"
 #include "host.h"
+#include "r_passes.h"
 #include "Zancle/Base/Exchange.hpp"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Math/Ceil.hpp"
@@ -555,22 +556,28 @@ gadget::Log  wristLog;
 gadget::Glow gadgetGlow;
 int          builtFrame = -1; // the host frame they were laid out in; -1 when texts were queued since
 
-// The camera's four side planes (from r_matviewproj, as the layout is drawn: VR_DrawSceneOpaque), each a normal and
-// its offset, for the boards' cull: a board wholly outside makes no pixels in this view, so its geometry is not laid
-// out (the eyes and the teleporters' views each lay out every board of the map: vrteleporters' loop with gates within
-// gates, a third of a millisecond a frame).
+// The view's four side planes (of two eyes in one view: round both), each a normal and its offset, for the boards'
+// cull: a board wholly outside makes no pixels in this view, so its geometry is not laid out (the eyes and the
+// teleporters' views each lay out every board of the map: vrteleporters' loop with gates within gates, a third of a
+// millisecond a frame).
 glm::vec4 viewPlanes[4]{};
 
-void setViewPlanes(const glm::mat4& viewProj)
+// Whether the game shown is one of Quake VR's: the others have none of these.
+[[nodiscard]] bool vrGame()
 {
-    const glm::mat4 m = glm::transpose(viewProj); // its rows
-    viewPlanes[0]     = m[3] + m[0];
-    viewPlanes[1]     = m[3] - m[0];
-    viewPlanes[2]     = m[3] + m[1];
-    viewPlanes[3]     = m[3] - m[1];
+    return (cl.protocolflags & PRFL_QUAKEVR) != 0;
 }
 
-// A sphere's place: some of it inside the four planes (clip space's -w <= x, y <= w).
+void setViewPlanes(const r_view_t& v)
+{
+    for (int i = 0; i < 4; i++)
+    {
+        const float (&p)[4] = v.frustum[i];
+        viewPlanes[i]       = {p[0], p[1], p[2], -p[3]};
+    }
+}
+
+// A sphere's place: some of it inside the four planes.
 bool sphereSeen(const glm::vec3& c, float r)
 {
     for (const glm::vec4& p : viewPlanes)
@@ -1854,7 +1861,7 @@ void renderBoards()
 void drawTranslucent()
 {
     gadget::drawHologram(); // the wrist gadget's game messages (vr_gadget.cpp)
-    if (!(cl.protocolflags & PRFL_QUAKEVR) || builtFrame != host_framecount ||
+    if (!vrGame() || builtFrame != host_framecount ||
         (floating.empty() && glows.empty() && screenGlows.empty() && boardIcons.empty()))
     {
         return;
@@ -1997,7 +2004,7 @@ glm::vec4 drawTipScreens(const TipPlace* place)
 
 void drawOverlay()
 {
-    if (!(cl.protocolflags & PRFL_QUAKEVR) || builtFrame != host_framecount ||
+    if (!vrGame() || builtFrame != host_framecount ||
         (logText.empty() && wristLogText.empty() && tipDrawCount == 0 && backings.empty()))
     {
         return;
@@ -2532,7 +2539,140 @@ void counts(int& queuedTexts, int& boardCount)
 
 } // namespace qvr::text3d
 
-extern "C" void VR_DrawSceneOpaque()
+// This view's boards, texts and log laid out. Billboards and facing tests belong to its camera, a teleporter's view's
+// too: laid out for another, a text is mirrored.
+extern "C" bool VR_SceneText_Gather(r_view_t* v)
+{
+    using namespace qvr;
+    using namespace qvr::text3d;
+    if (!vrGame())
+    {
+        return false;
+    }
+    QVR_TRACY_SCOPE(zoneLayout, "text3d layout"); // (profiling builds: the boards, texts and log laid out)
+    builtFrame = host_framecount;
+    setViewPlanes(*v); // the boards' cull (layoutBoard)
+    vertices.clear();
+    screenGlyphs.clear();
+    screenInkGlyphs.clear();
+    panels.clear();
+    screenPanels.clear();
+    screenGlows.clear();
+    floating.clear();
+    backings.clear();
+    logText.clear();
+    overlayIcons.clear();
+    boardIcons.clear();
+    wristLogText.clear();
+    glows.clear();
+    screenQuads.clear();
+    screenParts.clear();
+    screenCount = 0;
+    if (!stereo::isStill() && gadget::screenGlow(gadgetGlow))
+    {
+        glow(gadgetGlow, screenGlows);
+    }
+    for (Board& b : boards)
+    {
+        b.wanted = false;
+    }
+    const za::Vector<worldtext::WorldText>& worldTexts = worldtext::clientTexts();
+    for (za::SizeT i = 0; i < worldTexts.size(); i++)
+    {
+        const worldtext::WorldText& wt = worldTexts[i];
+        if (wt.look != worldtext::Look::Screen)
+        {
+            continue; // (cut into the wall: carvedtext::draw)
+        }
+        if (boardCrt() > 0.f || worldtext::isPanel(wt.text.cStr()))
+        {
+            layoutBoard(i, wt);
+        }
+        else
+        {
+            ctrlicons::plain(wt.text, plainText); // (ctrlicons: the plain text has no icons)
+            const glm::vec3 grey{0.35f};
+            layout(plainText, wt.pos, wt.angles, static_cast<Align>(wt.hAlign), wt.scale, false, wt.greyed ? &grey : nullptr);
+        }
+    }
+    for (za::SizeT i = 0; i < imageBoardCount; i++) // (the menu panels in the world: queueImageBoard)
+    {
+        const ImageBoard& ib = imageBoards[i];
+        const glm::vec3   n  = glm::normalize(glm::cross(ib.right, ib.up));
+        layoutBoardBody(
+            {.pos       = ib.pos,
+             .right     = ib.right,
+             .up        = ib.up,
+             .n         = n,
+             .halfW     = ib.halfSize.x,
+             .halfH     = ib.halfSize.y,
+             .pad       = 0.f,
+             .charSize  = ib.frame,
+             .textColor = boardText(),
+             .image     = ib.image,
+             .imageSize = glm::vec3{static_cast<float>(ib.pixels.x), static_cast<float>(ib.pixels.y), 1.f},
+             .turn      = 0.f,
+             .seed      = 23.7 + 7.1 * static_cast<double>(i),
+             .trueColor = false,
+             .panel     = true});
+    }
+    if (!portals::viewing())
+    {
+        const int    seat  = CL_SeatIndex();
+        PassScreens& shown = passShown[CLAMP(0, seat, MAX_SPLITSEATS - 1)];
+        shown.count        = 0;
+        for (const Queued& q : queuedTexts())
+        {
+            if (q.seat == seat && q.screen && !q.overlay && shown.count < maxPassScreens)
+            {
+                za::U32 h = 2166136261u; // (FNV-1a)
+                for (const char c : q.text)
+                {
+                    h = (h ^ static_cast<unsigned char>(c)) * 16777619u;
+                }
+                shown.pos[shown.count]    = q.pos;
+                shown.hash[shown.count++] = h;
+            }
+            if (q.seat != seat)
+            {
+                // split13: another seat's (its ammo screens on its guns): not in this seat's view. (Counted: a
+                // screen's index is its place among all the frame's, renderScreens' byOrder.)
+                screenCount += q.screen ? 1 : 0;
+                continue;
+            }
+            if (q.overlay)
+            {
+                layoutOverlay(q);
+            }
+            else
+            {
+                layout(q.text, q.pos, q.angles, q.align, q.scale, q.screen, q.tinted ? &q.tint : nullptr, q.style, q.glyphs);
+            }
+        }
+    }
+
+    // Facing the first view drawn this frame (the eyes are a few centimetres apart).
+    glm::vec3 eye, right, up;
+    gfx::sceneCamera(eye, right, up);
+    for (const worldtext::FloatText& ft : worldtext::clientFloatTexts(cl.time))
+    {
+        layoutFloating(ft, cl.time, eye, right, up);
+    }
+    if (!portals::viewing() && gadget::log(wristLog))
+    {
+        layoutLog(wristLog, eye, right, up);
+    }
+    tipDrawCount = 0;
+    for (za::SizeT i = 0; i < tipScreenCount; i++)
+    {
+        layoutTipScreen(tipScreens[i]);
+    }
+    return true;
+}
+
+// The scene hooks' opaque part, after the opaque entities: what he carries and what hangs, the marks and shadows on the
+// world, then the texts and their screens.
+extern "C" void VR_SceneOpaque_Draw(qvk_cmd* /*c*/, const r_view_t* /*v*/)
 {
     QVR_GPU_PROFILE("vr opaque (text3d)");
     using namespace qvr;
@@ -2570,7 +2710,7 @@ extern "C" void VR_DrawSceneOpaque()
         localMap->drawCheck(
             CL_SeatIndex()); // vr_toolgun_permanent_loadtest: the permanent entities in this frame (vr_permanent.cpp)
 
-    if (!(cl.protocolflags & PRFL_QUAKEVR))
+    if (!vrGame())
     {
         return;
     }
@@ -2581,129 +2721,6 @@ extern "C" void VR_DrawSceneOpaque()
     {
         QVR_TRACY_SCOPE(zoneShadows, "text3d shadows"); // (profiling builds, perf2)
         shadows::draw();
-    }
-
-    // Billboards and facing tests belong to this camera, including portal views.
-    // Reusing the first portal camera here mirrors text in the main eye view.
-    {
-        QVR_TRACY_SCOPE(zoneLayout, "text3d layout"); // (profiling builds: the boards, texts and log laid out)
-        builtFrame = host_framecount;
-        setViewPlanes(gfx::sceneViewProjection()); // the boards' cull (layoutBoard)
-        vertices.clear();
-        screenGlyphs.clear();
-        screenInkGlyphs.clear();
-        panels.clear();
-        screenPanels.clear();
-        screenGlows.clear();
-        floating.clear();
-        backings.clear();
-        logText.clear();
-        overlayIcons.clear();
-        boardIcons.clear();
-        wristLogText.clear();
-        glows.clear();
-        screenQuads.clear();
-        screenParts.clear();
-        screenCount = 0;
-        if (!stereo::isStill() && gadget::screenGlow(gadgetGlow))
-        {
-            glow(gadgetGlow, screenGlows);
-        }
-        for (Board& b : boards)
-        {
-            b.wanted = false;
-        }
-        const za::Vector<worldtext::WorldText>& worldTexts = worldtext::clientTexts();
-        for (za::SizeT i = 0; i < worldTexts.size(); i++)
-        {
-            const worldtext::WorldText& wt = worldTexts[i];
-            if (wt.look != worldtext::Look::Screen)
-            {
-                continue; // (cut into the wall: carvedtext::draw)
-            }
-            if (boardCrt() > 0.f || worldtext::isPanel(wt.text.cStr()))
-            {
-                layoutBoard(i, wt);
-            }
-            else
-            {
-                ctrlicons::plain(wt.text, plainText); // (ctrlicons: the plain text has no icons)
-                const glm::vec3 grey{0.35f};
-                layout(plainText, wt.pos, wt.angles, static_cast<Align>(wt.hAlign), wt.scale, false, wt.greyed ? &grey : nullptr);
-            }
-        }
-        for (za::SizeT i = 0; i < imageBoardCount; i++) // (the menu panels in the world: queueImageBoard)
-        {
-            const ImageBoard& ib = imageBoards[i];
-            const glm::vec3   n  = glm::normalize(glm::cross(ib.right, ib.up));
-            layoutBoardBody(
-                {.pos       = ib.pos,
-                 .right     = ib.right,
-                 .up        = ib.up,
-                 .n         = n,
-                 .halfW     = ib.halfSize.x,
-                 .halfH     = ib.halfSize.y,
-                 .pad       = 0.f,
-                 .charSize  = ib.frame,
-                 .textColor = boardText(),
-                 .image     = ib.image,
-                 .imageSize = glm::vec3{static_cast<float>(ib.pixels.x), static_cast<float>(ib.pixels.y), 1.f},
-                 .turn      = 0.f,
-                 .seed      = 23.7 + 7.1 * static_cast<double>(i),
-                 .trueColor = false,
-                 .panel     = true});
-        }
-        if (!portals::viewing())
-        {
-            const int    seat  = CL_SeatIndex();
-            PassScreens& shown = passShown[CLAMP(0, seat, MAX_SPLITSEATS - 1)];
-            shown.count        = 0;
-            for (const Queued& q : queuedTexts())
-            {
-                if (q.seat == seat && q.screen && !q.overlay && shown.count < maxPassScreens)
-                {
-                    za::U32 h = 2166136261u; // (FNV-1a)
-                    for (const char c : q.text)
-                    {
-                        h = (h ^ static_cast<unsigned char>(c)) * 16777619u;
-                    }
-                    shown.pos[shown.count]    = q.pos;
-                    shown.hash[shown.count++] = h;
-                }
-                if (q.seat != seat)
-                {
-                    // split13: another seat's (its ammo screens on its guns): not in this seat's view. (Counted: a
-                    // screen's index is its place among all the frame's, renderScreens' byOrder.)
-                    screenCount += q.screen ? 1 : 0;
-                    continue;
-                }
-                if (q.overlay)
-                {
-                    layoutOverlay(q);
-                }
-                else
-                {
-                    layout(q.text, q.pos, q.angles, q.align, q.scale, q.screen, q.tinted ? &q.tint : nullptr, q.style, q.glyphs);
-                }
-            }
-        }
-
-        // Facing the first view drawn this frame (the eyes are a few centimetres apart).
-        glm::vec3 eye, right, up;
-        gfx::sceneCamera(eye, right, up);
-        for (const worldtext::FloatText& ft : worldtext::clientFloatTexts(cl.time))
-        {
-            layoutFloating(ft, cl.time, eye, right, up);
-        }
-        if (!portals::viewing() && gadget::log(wristLog))
-        {
-            layoutLog(wristLog, eye, right, up);
-        }
-        tipDrawCount = 0;
-        for (za::SizeT i = 0; i < tipScreenCount; i++)
-        {
-            layoutTipScreen(tipScreens[i]);
-        }
     }
 
     const glm::mat4 viewProjection = gfx::sceneViewProjection();

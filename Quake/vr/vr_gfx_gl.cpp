@@ -493,6 +493,7 @@ namespace
 struct ParticleTargets
 {
     qvk_image image[2]{};
+    za::U64   used[2]{}; // the frame each was last drawn in
     int       next{0};
     int       made{0}; // so far (made again each frame, they would thrash)
 };
@@ -504,7 +505,6 @@ struct ParticleState
     qvk_buffer      waste{};             // vr_debug_particle_waste's counts, made on its first draw
     bool            wasteCounted{false}; // drawn into since the last readParticleWaste
     ParticleTargets half, under;
-    int generation{31}; // the stencil value of the last reverse-order draw's marks (31: cleared before the next)
     // What prepareParticlesUnder drew last: for this view, in this frame.
     const r_view_t* underView{nullptr};
     za::U64         underFrame{0};
@@ -513,20 +513,22 @@ struct ParticleState
 mem::Device<ParticleState> particle;
 
 constexpr float halfDepthTolerance = 0.1f; // a texel is at a pixel's distance within this much of it (and 8 units) of the nearest
-constexpr int generations     = 31; // the reverse-order marks' values, 1..31 (0: cleared)
-constexpr int generationShift = 2;  // in the stencil's bits 0x7c
+constexpr za::U8 underMark = 0x7c; // the reverse-order marks: these bits of the stencil, clear before and after
 
 [[nodiscard]] qvk_image targetFor(ParticleTargets& t, const char* name, int width, int height, int layers)
 {
-    for (const qvk_image& i : t.image)
+    for (int k = 0; k < 2; k++)
     {
+        const qvk_image             i  = t.image[k];
         const qvk_image_desc* const is = qvk_image_info(i);
         if (i.id && is->width == width && is->height == height && is->layers == layers)
         {
+            t.used[k] = qvk_frame_number();
             return i;
         }
     }
-    qvk_image& i = t.image[t.next];
+    qvk_image& i   = t.image[t.next];
+    t.used[t.next] = qvk_frame_number();
     t.next ^= 1;
     t.made++;
     qvk_image_destroy(&i);
@@ -682,8 +684,8 @@ struct ParticleSetup
     return open;
 }
 
-// The pixels at least as opaque as `opaque` marked `generation` (0: every pixel's marks cleared).
-[[nodiscard]] bool markOpaque(const r_view_t& v, qvk_image colour, float opaque, int generation)
+// The pixels at least as opaque as `opaque` marked, or every pixel's marks cleared.
+bool markOpaque(const r_view_t& v, qvk_image colour, float opaque, qvk_stencil how)
 {
     const Open open = beginUnder(v, {}, QVK_LOAD);
     if (!open.c)
@@ -692,9 +694,9 @@ struct ParticleSetup
     }
     const qvk_block_vr_particles_under_mark b{opaque, arrayOf(colour, QVK_NEAREST)};
     qvk_state s = stateOf(QVK_VR_PARTICLES_UNDER_MARK, QVK_V_NONE, QVK_BLEND_NONE, QVK_CULL_NONE, QVK_Z_OFF, QVK_NO_COLOR);
-    s.stencil       = generation ? QVK_ST_UNDER_MARK : QVK_ST_UNDER_CLEAR;
+    s.stencil       = static_cast<uint8_t>(how);
     qvk_draw_desc d = drawOf(s, b, 3);
-    d.stencilref    = static_cast<uint8_t>(generation << generationShift);
+    d.stencilref    = underMark;
     qvk_draw(open.c, &d);
     R_EndPass(open.c);
     return true;
@@ -793,22 +795,10 @@ bool prepareParticlesUnder(const r_view_t&      view,
     const qvk_image_desc depth = *qvk_image_info(view.zbuffer);
     const qvk_image colour = targetFor(particle.under, "vr particles (reverse order)", depth.width, depth.height, view.eyes);
 
-    // Nothing over them yet. This draw's marks: a value of the stencil's upper bits that the draws before did not leave
-    // (the bits cleared once all the values are used).
-    Open open = beginUnder(view, colour, QVK_CLEAR);
+    Open open = beginUnder(view, colour, QVK_CLEAR); // nothing over them yet
     if (!open.c)
     {
         return false;
-    }
-    if (++particle.generation > generations)
-    {
-        particle.generation = 1;
-        R_EndPass(open.c);
-        if (!markOpaque(view, colour, 0.f, 0))
-        {
-            return false;
-        }
-        open = beginUnder(view, colour, QVK_LOAD);
     }
 
     // Batches in reverse order, each blended under what is over it, each skipping the pixels that the ones before made
@@ -830,6 +820,7 @@ bool prepareParticlesUnder(const r_view_t&      view,
     // Each batch `growth` times the one before (1: all the same size).
     const float growth = za::clamp(vr_particle_saturate_growth.value, 1.f, 4.f);
     int         left   = za::clamp(static_cast<int>(vr_particle_saturate_batches.value), 1, 64);
+    bool        marked = false;
     for (int first = 0, n = 0; first < count && open.c; first += n, --left)
     {
         const float share = left <= 1       ? 1.f
@@ -837,12 +828,13 @@ bool prepareParticlesUnder(const r_view_t&      view,
                                             : (growth - 1.f) / (za::pow(growth, static_cast<float>(left)) - 1.f);
         n = za::clamp(static_cast<int>(static_cast<float>(count - first) * share + 0.5f), 1, count - first);
         qvk_draw_desc d = drawOf(setup, static_cast<za::SizeT>(n), static_cast<za::SizeT>(first));
-        d.stencilref    = static_cast<uint8_t>(particle.generation << generationShift);
+        d.stencilref    = underMark;
         qvk_draw(open.c, &d);
         if (first + n < count && opaque < 1.f)
         {
             R_EndPass(open.c);
-            open = markOpaque(view, colour, opaque, particle.generation) ? beginUnder(view, colour, QVK_LOAD) : Open{};
+            marked = markOpaque(view, colour, opaque, QVK_ST_UNDER_MARK);
+            open   = marked ? beginUnder(view, colour, QVK_LOAD) : Open{};
         }
     }
     if (!open.c)
@@ -850,6 +842,10 @@ bool prepareParticlesUnder(const r_view_t&      view,
         return false;
     }
     R_EndPass(open.c);
+    if (marked && view.motion.id) // (the reactive marks are one of these bits; else the view's next clear takes them)
+    {
+        markOpaque(view, colour, 0.f, QVK_ST_UNDER_CLEAR);
+    }
     particle.underView  = &view;
     particle.underFrame = qvk_frame_number();
     particle.underImage = colour;
@@ -954,6 +950,20 @@ void releaseSceneTargets()
         qvk_image_destroy(&particle.under.image[i]);
     }
     particle.underView = nullptr;
+}
+
+void trimSceneTargets(unsigned idle)
+{
+    for (ParticleTargets* const t : {&particle.half, &particle.under})
+    {
+        for (int i = 0; i < 2; i++)
+        {
+            if (t->image[i].id && t->used[i] + idle < qvk_frame_number())
+            {
+                qvk_image_destroy(&t->image[i]);
+            }
+        }
+    }
 }
 
 // ----------------------------------------------------------------------------------------------------------------

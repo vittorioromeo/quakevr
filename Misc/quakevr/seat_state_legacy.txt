@@ -5368,6 +5368,7 @@ reviewed:Quake/vr/vr_panel.cpp|centerPanel 1
 reviewed:Quake/vr/vr_panel.cpp|intermissionTest 1
 reviewed:Quake/vr/vr_panel.cpp|panelInEyesTime 1
 reviewed:Quake/vr/vr_panel.cpp|panelWasForGame 1
+reviewed:Quake/vr/vr_particles.cpp|scene 1
 reviewed:Quake/vr/vr_permanent.cpp|loadTest 1
 reviewed:Quake/vr/vr_permanent.cpp|moves 1
 reviewed:Quake/vr/vr_permanent.cpp|permanentState 1

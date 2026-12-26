@@ -48,6 +48,8 @@
 #include "gl_texmgr.h"
 #include "glquake.h"
 #include "host.h"
+#include "r_passes.h"
+#include "qvk_programs.h"
 #include "vr_engine_render.hpp"
 #include "vr_gfx.hpp"
 #include "vr_glutil.hpp"
@@ -4276,6 +4278,40 @@ void precompilePrograms()
 } // namespace qvr::water
 
 using namespace qvr;
+
+// How far the opaque scene is, at half its size (r_passes.c's `distances`), from the view's depth as the passes before
+// left it: for the soft particles, the refraction, the foam, the sun volume.
+extern "C" void VR_WaterDistances_Between(r_view_t* v)
+{
+    const bool      samples = v->samples > 1;
+    const qvk_rect& a       = v->area;
+    qvk_pass        pass{};
+    pass.name           = "scene distances";
+    pass.color[0].image = v->distances;
+    pass.color[0].load  = QVK_DISCARD;
+    pass.views          = static_cast<uint8_t>(v->eyes);
+    pass.area           = {a.x / 2, a.y / 2, (a.x + a.w + 1) / 2 - a.x / 2, (a.y + a.h + 1) / 2 - a.y / 2};
+    qvk_cmd* const c    = R_BeginPass(v->stream, &pass, 1, v);
+    if (!c)
+    {
+        return;
+    }
+    qvk_set_view(c, &v->set);
+    const qvk_view_of         depth{.aspect = QVK_ASPECT_DEPTH};
+    qvk_block_scene_distances b{};
+    b.Proj[0]                              = r_matproj[0 * 4 + 2];
+    b.Proj[1]                              = r_matproj[3 * 4 + 2];
+    b.Proj[2]                              = 1.f; // (reversed Z)
+    (samples ? b.DepthSamples_ : b.Depth_) = qvk_sample_part(v->zbuffer, QVK_NEAREST, &depth);
+    qvk_state s{};
+    s.program  = static_cast<uint16_t>(QVK_SCENE_DISTANCES_AT(samples ? 1 : 0));
+    s.vertex   = QVK_V_NONE;
+    s.cull     = QVK_CULL_NONE;
+    s.z        = QVK_Z_OFF;
+    s.topology = QVK_TRIANGLES;
+    gfx::fullscreen(c, s, b);
+    R_EndPass(c);
+}
 
 // R_SetupView: this view's liquid settings for the shaders (the frame data), the caustics' volume on unit 7, the
 // refraction's sampler on unit 6. With an eye in a liquid and the underwater view on, r_waterwarp's screen warp is

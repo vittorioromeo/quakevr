@@ -167,6 +167,7 @@ gltexture_t *TexMgr_LoadImage (qmodel_t *owner, const char *name, int width, int
 gltexture_t *TexMgr_LoadImageEx (qmodel_t *owner, const char *name, int width, int height, int depth, enum srcformat format,
 			       byte *data, const char *source_file, src_offset_t source_offset, unsigned flags);
 void TexMgr_ReloadImage (gltexture_t *glt, int shirt, int pants);
+qboolean TexMgr_ReadLevel (const gltexture_t *glt, int level, int layer, byte *out); // QVR: Vulkan: a level as the GPU holds it, RGBA8 (tests, dumps)
 qboolean TexMgr_GrowLightmap (gltexture_t *glt, int height, byte *data); // QVR (brushgrow): taller, its rows kept on the GPU
 void TexMgr_ReloadNobrightImages (void);
 

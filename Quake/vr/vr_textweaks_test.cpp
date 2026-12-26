@@ -54,10 +54,10 @@ struct Texels
 {
     za::Vector<za::U8> level0;
     za::U64            hash{14695981039346656037ull}; // every level's
-    GLuint             texnum{0};
+    qvk_tex            texnum{0};
 };
 
-// A texture's levels as the GL has them.
+// A texture's levels as the GPU has them.
 [[nodiscard]] Texels read(gltexture_t* glt)
 {
     Texels out;
@@ -66,19 +66,18 @@ struct Texels
         return out;
     }
     out.texnum = glt->texnum;
-    GL_Bind(GL_TEXTURE0, glt);
     za::Vector<za::U8> level;
-    for (int l = 0; l < 16; ++l)
+    const int          levels = qvk_image_info(glt->image)->levels;
+    for (int l = 0; l < levels; ++l)
     {
         const int w = static_cast<int>(glt->width) >> l, h = static_cast<int>(glt->height) >> l;
-        if (w <= 0 && h <= 0)
-        {
-            break;
-        }
         level.clear();
         level.resize(static_cast<za::SizeT>(za::max(w, 1)) * static_cast<za::SizeT>(za::max(h, 1)) * 4u,
                      static_cast<za::U8>(0));
-        VR_GLGetTexImage(GL_TEXTURE_2D, l, GL_RGBA, GL_UNSIGNED_BYTE, level.data());
+        if (!TexMgr_ReadLevel(glt, l, 0, level.data()))
+        {
+            break; // (said by it)
+        }
         for (const za::U8 b : level)
         {
             out.hash = (out.hash ^ b) * 1099511628211ull;
@@ -86,10 +85,6 @@ struct Texels
         if (l == 0)
         {
             out.level0 = level;
-        }
-        if (!(glt->flags & TEXPREF_MIPMAP))
-        {
-            break;
         }
     }
     return out;

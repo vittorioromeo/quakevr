@@ -248,6 +248,7 @@ void drawParticles(const ParticleBatch& batch,
 // VR stopped (stereo::releaseTargets): the particles' scene-sized targets (half size, reverse order) freed, made again
 // at their next use.
 void releaseSceneTargets();
+void trimSceneTargets(unsigned idle); // those not drawn into for `idle` frames
 
 // A lit tube made on the GPU from one record a ring (the flashlight's chain, the chainsaw's cord: vr_coil.cpp): `sides`
 // vertices round each ring, consecutive rings joined; opaque, depth-tested and written, in the scene view. Each vertex

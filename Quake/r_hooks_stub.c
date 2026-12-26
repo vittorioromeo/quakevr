@@ -24,14 +24,6 @@ void R_Sprites_Draw (qvk_cmd *c, const r_view_t *v) { (void) c, (void) v; }
 void R_Particles_Draw (qvk_cmd *c, const r_view_t *v) { (void) c, (void) v; }
 void R_Sky_Draw (qvk_cmd *c, const r_view_t *v) { (void) c, (void) v; }
 void R_ParticlesTranslucent_Draw (qvk_cmd *c, const r_view_t *v) { (void) c, (void) v; }
-// ---- E1
-bool VR_SceneText_Gather (r_view_t *v) { (void) v; return false; }
-bool VR_Particles_Gather (r_view_t *v) { (void) v; return false; }
-void VR_SceneOpaque_Draw (qvk_cmd *c, const r_view_t *v) { (void) c, (void) v; }
-void VR_SceneEffects_Draw (qvk_cmd *c, const r_view_t *v) { (void) c, (void) v; }
-void VR_SceneTranslucent_Draw (qvk_cmd *c, const r_view_t *v) { (void) c, (void) v; }
-void VR_ParticlesHalf_Between (r_view_t *v) { (void) v; }
-void VR_ParticlesUnder_Between (r_view_t *v) { (void) v; }
 // ---- E2
 void VR_HiddenArea_Draw (qvk_cmd *c, const r_view_t *v) { (void) c, (void) v; }
 void VR_UiDraw (qvk_cmd *c, const r_view_t *v) { (void) c, (void) v; }
@@ -52,7 +44,6 @@ void VR_ShadowMaps_Frame (const r_view_t *views, int count) { (void) views, (voi
 void VR_EnvCubes_Frame (const r_view_t *views, int count) { (void) views, (void) count; }
 // ---- E8
 bool VR_Water_Gather (r_view_t *v) { (void) v; return false; }
-void VR_WaterDistances_Between (r_view_t *v) { (void) v; }
 void VR_WaterOpaqueCopy_Between (r_view_t *v) { (void) v; }
 // ---- E9
 bool VR_Weather_Gather (r_view_t *v) { (void) v; return false; }

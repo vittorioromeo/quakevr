@@ -28,3 +28,7 @@ vr/vr_gfx_selftest.hpp
 vr/vr_gfx_selftest_gl.cpp
 vr/vr_glutil.cpp
 vr/vr_glutil.hpp
+vr/vr_particles.cpp
+vr/vr_text3d.cpp
+vr/vr_shotframe_test.cpp
+vr/vr_textweaks_test.cpp
