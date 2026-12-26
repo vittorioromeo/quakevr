@@ -72,3 +72,22 @@ vr/vr_menubrand.cpp
 vr/vr_menupaint.hpp
 vr/vr_menuui.cpp
 vr/vr_updatepanel.cpp
+
+# C6: profiler, memory report, start-up checks
+vr/iw/r_passes_modelcount.c
+vr/vr_bench.cpp
+vr/vr_gfxpresets.cpp
+vr/vr_main.cpp
+vr/vr_profile.cpp
+vr/vr_profile.h
+vr/vr_profile.hpp
+vr/vr_profile_client.cpp
+vr/vr_profile_systems.cpp
+vr/vr_profile_view.hpp
+vr/vr_renderdoc.cpp
+vr/vr_startlog.cpp
+vr/vr_startlog.hpp
+vr/vr_tracy.cpp
+vr/vr_tracy.h
+vr/vr_vram.cpp
+vr/vr_vram.hpp
