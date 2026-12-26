@@ -3,7 +3,7 @@
 The development branch is `agent/vulkan`. The reference for the comparisons below is
 `agent/vkref` with its file mask selected from `Quake/ported.txt`. A controlled comparison
 excludes named effects that are still missing. A pass there covers the tested subset only.
-Keep the original [handoff](HANDOFF.md) for outstanding work and the reference baseline.
+Use the current [handoff](HANDOFF.md) for outstanding work and [the earlier handoff](HANDOFF_BASELINE.md) for the baseline.
 
 ## 2026-12-26
 
