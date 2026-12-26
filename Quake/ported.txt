@@ -1,16 +1,27 @@
 # The files that the Vulkan port is done with (docs/vr-port/vulkan/DESIGN.md, 11): paths below Quake/, one a line. A name of
 # OpenGL's in one of them fails the build's checks (qvr_checks vk_ported); golden.py has the reference draw these files alone.
 # What is left: python Misc/quakevr/vulkan/ledger.py
+# C2: window, present, loading panel, screen updates
+# C1: the passes
+# C3: textures
+# C4: gfx::
 gl_model_view.c
 gl_rmain.c
 gl_rmisc.c
+gl_screen.c
 gl_texmgr.c
+gl_vidsdl.c
 host.c
 r_brush.c
 r_passes.c
 r_passes_test.c
 view.c
+vk/vk_window.c
 vr/iw/gl_rmain_sceneviewport.c
+vr/iw/gl_screen_drawsbar.c
+vr/iw/gl_screen_nethud.c
+vr/iw/gl_screen_relight.c
+vr/iw/gl_screen_seattiles.c
 vr/iw/gl_texmgr_imagehash.c
 vr/iw/gl_texmgr_mipjobs.c
 vr/iw/gl_texmgr_normalmaps.c
@@ -19,9 +30,14 @@ vr/iw/gl_texmgr_samplertest.c
 vr/iw/gl_texmgr_tweaks.c
 vr/iw/gl_texmgr_upload.c
 vr/iw/gl_texmgr_variants.c
+vr/iw/gl_vidsdl_fbshadow.c
+vr/iw/gl_vidsdl_loading.c
 vr/iw/r_brush_runtime.c
 vr/vr_brush_draw.h
 vr/vr_engine_render.hpp
+vr/vr_eyecheck.cpp
+vr/vr_eyecheck.h
+vr/vr_eyecheck.hpp
 vr/vr_gfx.hpp
 vr/vr_gfx_eyes_test.cpp
 vr/vr_gfx_gl.cpp
@@ -31,3 +47,4 @@ vr/vr_gfx_selftest_gl.cpp
 vr/vr_glutil.cpp
 vr/vr_glutil.hpp
 vr/vr_pbr.cpp
+vr/vr_shaderload.cpp

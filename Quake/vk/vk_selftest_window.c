@@ -1,0 +1,301 @@
+// Quake/vk/vk_selftest_window.c -- "window": a picture with a number in each corner, drawn into a runtime's image as the loading panel
+// is, and into the window's image, which is presented: what lies in the screen's image is read back, its first row the top. Then a
+// hidden window of the test's own is resized, minimised, its modes and its surface change, in every order. Where there is no window (a
+// headset's shell) the first part runs alone. The same picture in the game: vk_window_corners (vk_window.c).
+#include "../q_stdinc.h"
+#include "../sys.h"
+#include "../common.h"
+#include "../console.h"
+#include "vk_core.h"
+#include "qvk_programs.h"
+#if defined(SDL_FRAMEWORK) || defined(NO_SDL_CONFIG)
+#include <SDL2/SDL.h>
+#include <SDL2/SDL_vulkan.h>
+#else
+#include "SDL.h"
+#include "SDL_vulkan.h"
+#endif
+
+#if VK_DEVELOPER
+#define CW VK_CORNERS_WIDTH
+#define CH VK_CORNERS_HEIGHT
+
+static const uint8_t   digits[4][5] = {{2, 6, 2, 2, 7}, {7, 1, 7, 4, 7}, {7, 1, 7, 1, 7}, {5, 5, 7, 1, 1}}; // 1 to 4, three bits a row, from the top
+static const qvk_state whole = {.program = QVK_PICTURE, .vertex = QVK_V_NONE, .cull = QVK_CULL_NONE};
+static SDL_Window	  *mine;
+static bool			   seen; // -vkseen: the window is shown (on a desktop of the test's own: Misc/quakevr/vulkan/window_check.py) and really minimised
+static uint32_t		   seed;
+
+static uint32_t Random (uint32_t below)
+{
+	seed = seed * 1664525u + 1013904223u;
+	return (seed >> 8) % below;
+}
+
+// 1 bottom left, 2 bottom right, 3 top left, 4 top right; every pixel round them has a colour of its own. GL's rows: the first is the bottom.
+void vk_window_corners (byte *rows)
+{
+	int x, y, k;
+	for (y = 0; y < CH; y++)
+		for (x = 0; x < CW; x++)
+		{
+			byte *p = rows + (y * CW + x) * 4;
+			p[0] = (byte) (x * 3);
+			p[1] = (byte) (y * 4);
+			p[2] = 90;
+			p[3] = 255;
+		}
+	for (k = 0; k < 4; k++)
+		for (y = 0; y < 15; y++)
+			for (x = 0; x < 9; x++)
+				if (digits[k][y / 3] >> (2 - x / 3) & 1)
+					memset (rows + (((k & 2 ? CH - 3 : 17) - y) * CW + (k & 1 ? CW - 12 : 3) + x) * 4, 255, 4);
+}
+
+static void DrawCorners (qvk_stream s, qvk_image from, qvk_image to, bool flipped)
+{
+	const qvk_pass	  p = {.name = "test: corners", .color = {{.image = to, .load = QVK_DISCARD}}, .flipped = flipped};
+	const qvk_view	  view = {0};
+	qvk_block_picture block = {.Place = {0.f, 0.f, 1.f, 1.f}, .Part = {0.f, 0.f, 1.f, 1.f}, .Tint = {1.f, 1.f, 1.f, 1.f}};
+	qvk_cmd			 *c = qvk_pass_begin (s, &p, 1);
+	block.Picture_ = qvk_sample (from, QVK_NEAREST);
+	qvk_set_view (c, &view);
+	qvk_draw (c, &(qvk_draw_desc) {.state = &whole, .block = &block, .blocksize = sizeof (block), .count = 6});
+	qvk_pass_end (c);
+}
+
+// How many pixels of a w x h picture aren't the corners', scaled to it. Between two texels either is right.
+static int Wrong (const byte *got, int w, int h, bool topfirst, const byte *corners)
+{
+	int x, y, k, wrong = 0;
+	for (y = 0; y < h; y++)
+	{
+		const int up = topfirst ? h - 1 - y : y;
+		if ((2 * up + 1) * CH % (2 * h) == 0)
+			continue;
+		for (x = 0; x < w; x++)
+		{
+			const byte *is = got + ((size_t) y * w + x) * 4, *was = corners + ((2 * up + 1) * CH / (2 * h) * CW + (2 * x + 1) * CW / (2 * w)) * 4;
+			if ((2 * x + 1) * CW % (2 * w) == 0)
+				continue;
+			for (k = 0; k < 3; k++)
+				if (is[k] != was[k])
+				{
+					wrong++;
+					break;
+				}
+		}
+	}
+	return wrong;
+}
+
+static void InARuntimesImage (qvk_image from, const byte *corners)
+{
+	const qvk_image_desc d = {.name = "the runtime's", .format = QVK_RGBA8, .width = CW * 2, .height = CH * 3, .use = QVK_DRAWN | QVK_COPIED};
+	const float			 grey[4] = {0.2f, 0.2f, 0.2f, 1.f};
+	const qvk_rect		 all = {0, 0, CW * 2, CH * 3};
+	qvk_image			 behind = qvk_image_create (&d), wrapped;
+	byte				*got = (byte *) malloc (CW * 2 * CH * 3 * 4);
+	if (!got)
+		Sys_Error ("vk: out of memory");
+	qvk_image_clear (behind, grey);
+	qvk_frame_end ();
+	wrapped = qvk_image_wrap (vk_image (behind)->image, &d, vk_image (behind)->format, vk_image (behind)->home);
+	DrawCorners (QVK_EYES, from, wrapped, true);
+	vk_check (qvk_read (wrapped, 0, 0, all, QVK_RGBA8, got) && !Wrong (got, all.w, all.h, false, corners), "a runtime's image, read: not the corners in GL's rows");
+	vk_check (qvk_read (behind, 0, 0, all, QVK_RGBA8, got) && !Wrong (got, all.w, all.h, true, corners), "a runtime's image: its first row isn't the picture's top");
+	qvk_image_unwrap (&wrapped);
+	qvk_image_destroy (&behind);
+	free (got);
+	qvk_frame_end ();
+}
+
+// `draw` puts a whole picture into what it is given: a runtime's image of its size. How many pixels are wrong when the image is read as
+// GL's rows, and when what lies there is read from its first row, the top; and how many are if it stood on its head (else the picture
+// proves nothing). rows: the picture, RGBA, the bottom first.
+static int Differ (const byte *a, const byte *b, int w, int h, bool turned)
+{
+	int x, y, wrong = 0;
+	for (y = 0; y < h; y++)
+		for (x = 0; x < w; x++)
+			wrong += memcmp (a + ((size_t) y * w + x) * 4, b + ((size_t) (turned ? h - 1 - y : y) * w + x) * 4, 3) != 0;
+	return wrong;
+}
+
+void vk_window_runtimes (void (*draw) (qvk_image to), const byte *rows, int w, int h, int wrong[3])
+{
+	const qvk_image_desc d = {.name = "the runtime's", .format = QVK_RGBA8, .width = w, .height = h, .use = QVK_DRAWN | QVK_COPIED};
+	const float			 grey[4] = {0.2f, 0.2f, 0.2f, 1.f};
+	const qvk_rect		 all = {0, 0, w, h};
+	qvk_image			 behind = qvk_image_create (&d), wrapped;
+	byte				*got = (byte *) malloc ((size_t) w * h * 4);
+	if (!got)
+		Sys_Error ("vk: out of memory");
+	qvk_image_clear (behind, grey);
+	qvk_frame_end ();
+	wrapped = qvk_image_wrap (vk_image (behind)->image, &d, vk_image (behind)->format, vk_image (behind)->home);
+	draw (wrapped);
+	wrong[0] = qvk_read (wrapped, 0, 0, all, QVK_RGBA8, got) ? Differ (got, rows, w, h, false) : w * h;
+	wrong[1] = qvk_read (behind, 0, 0, all, QVK_RGBA8, got) ? Differ (got, rows, w, h, true) : w * h;
+	wrong[2] = Differ (rows, rows, w, h, true);
+	qvk_image_unwrap (&wrapped);
+	qvk_image_destroy (&behind);
+	free (got);
+	qvk_frame_end ();
+}
+
+typedef struct {
+	int	 width, height;			// the window's
+	int	 imagewidth, imageheight; // what the core was told of
+	int	 vsync;
+	bool hdr, minimised;
+} step_t;
+
+// One frame of the window as the game makes one: true when it was shown.
+static bool Frame (const step_t *s, qvk_image from, const byte *corners, bool look)
+{
+	const qvk_window_mode	m = {.width = s->imagewidth, .height = s->imageheight, .vsync = s->vsync, .hdr = s->hdr};
+	const vk_window_numbers before = vk_window_count ();
+	vk_window_numbers		after;
+	byte				   *got;
+	int						w = 0, h = 0, k;
+	if (seen && !s->minimised && SDL_GetWindowFlags (mine) & SDL_WINDOW_MINIMIZED)
+		SDL_RestoreWindow (mine);
+	SDL_SetWindowSize (mine, s->width, s->height);
+	if (seen && s->minimised)
+		SDL_MinimizeWindow (mine);
+	SDL_PumpEvents ();
+	SDL_Vulkan_GetDrawableSize (mine, &w, &h);
+	vk_window_small = s->minimised && !seen;
+	vk_window_watch = look;
+	qvk_window_set (&m);
+	DrawCorners (QVK_WINDOW, from, qvk_window_image (), false);
+	if (look && !s->hdr)
+	{
+		got = (byte *) malloc ((size_t) s->imagewidth * s->imageheight * 4);
+		if (!got)
+			Sys_Error ("vk: out of memory");
+		vk_check (qvk_read (qvk_window_image (), 0, 0, (qvk_rect) {0, 0, s->imagewidth, s->imageheight}, QVK_RGBA8, got) &&
+					  !Wrong (got, s->imagewidth, s->imageheight, false, corners),
+				  "the window's image %dx%d: not the corners in GL's rows", s->imagewidth, s->imageheight);
+		free (got);
+	}
+	qvk_present ();
+	qvk_frame_end ();
+	after = vk_window_count ();
+	if (after.shown == before.shown)
+	{
+		if (vk_window_ticket) // (drawn, but no longer wanted: the window went meanwhile)
+			qvk_read_free (vk_window_ticket);
+		vk_window_ticket = 0;
+		return false;
+	}
+	vk_check (after.width == w && after.height == h, "the window is %dx%d, its swapchain %dx%d", w, h, after.width, after.height);
+	if (vk_window_ticket)
+	{
+		const byte *rows = NULL;
+		for (k = 0; k < 8 && !(rows = (const byte *) qvk_read_map (vk_window_ticket)); k++)
+			qvk_frame_end ();
+		vk_check (rows != NULL, "the screen's image never came back");
+		if (rows && s->imagewidth == w && s->imageheight == h) // (else it is filtered)
+		{
+			k = Wrong (rows, w, h, false, corners); // (a ticket turns a runtime's rows round, as qvk_read does)
+			vk_check (!k, "the screen's image %dx%d, vsync %d%s: %d pixels aren't the corners in GL's rows", w, h, s->vsync, s->hdr ? ", a float picture" : "", k);
+		}
+		qvk_read_free (vk_window_ticket);
+		vk_window_ticket = 0;
+	}
+	return true;
+}
+
+static void InAWindow (qvk_image from, const byte *corners)
+{
+	step_t	 s = {.width = 640, .height = 480, .imagewidth = 640, .imageheight = 480};
+	int		 k, shown = 0, minimised = 0, lost = 0;
+	uint32_t live;
+	for (k = 0; k < 3; k++)
+	{
+		s.vsync = k < 2 ? k : -1;
+		vk_check (Frame (&s, from, corners, true), "the hidden window shows no frame (vsync %d)", s.vsync);
+		Con_SafePrintf ("window: vsync %d is %s\n", s.vsync, vk_window_count ().how);
+	}
+	s.vsync = 0;
+	qvk_wait_idle ();
+	live = vk_window_count ().chains;
+	for (k = 0; k < 10; k++)
+		Frame (&s, from, corners, false);
+	vk_check (vk_window_count ().chains <= live + 1, "%u swapchains for ten frames that change nothing", vk_window_count ().chains - live); // (one: no longer watched)
+	for (k = 0; k < 150; k++)
+	{
+		const uint32_t what = Random (8);
+		bool		   was;
+		if (what < 3)
+		{ // resized: the game hears of it at once, or a frame later
+			s.width = 64 + (int) Random (1200);
+			s.height = 48 + (int) Random (700);
+		}
+		if (what != 2)
+		{
+			s.imagewidth = s.width;
+			s.imageheight = s.height;
+		}
+		if (what == 3)
+			s.vsync = (int) Random (3) - 1;
+		if (what == 4)
+			s.hdr = !s.hdr;
+		if (what == 5)
+		{
+			vk_window_lose ();
+			lost++;
+		}
+		s.minimised = what == 6;
+		was = Frame (&s, from, corners, Random (4) == 0);
+		vk_check (!s.minimised || !was, "a minimised window showed a frame");
+		shown += was;
+		minimised += s.minimised;
+	}
+	s.minimised = s.hdr = false;
+	s.vsync = 0;
+	s.imagewidth = s.width;
+	s.imageheight = s.height;
+	vk_check (Frame (&s, from, corners, true) || Frame (&s, from, corners, true), "after all of it the window shows nothing");
+	vk_check (shown + minimised >= 140, "%d of 150 frames shown, %d were minimised", shown, minimised);
+	Con_SafePrintf ("window: 150 frames, %d shown, %d minimised, the surface lost %d times, %u swapchains\n", shown, minimised, lost, vk_window_count ().chains);
+	vk_window_watch = vk_window_small = false;
+}
+
+void *vk_selftest_window_make (void) // before the device
+{
+	seen = COM_CheckParm ("-vkseen") != 0;
+	if (SDL_InitSubSystem (SDL_INIT_VIDEO) == 0)
+		mine = SDL_CreateWindow ("Quake VR self-test", SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED, 640, 480,
+								 (seen ? 0 : SDL_WINDOW_HIDDEN) | SDL_WINDOW_RESIZABLE | SDL_WINDOW_VULKAN);
+	return mine;
+}
+
+void vk_selftest_window (void)
+{
+	const qvk_image_desc d = {.name = "corners", .format = QVK_RGBA8, .width = CW, .height = CH};
+	const int			 p = COM_CheckParm ("-vkseed");
+	const bool			 was = vk_pipelines_patient (true);
+	qvk_image			 from = qvk_image_create (&d);
+	byte				 corners[CW * CH * 4];
+	seed = p && p + 1 < com_argc ? (uint32_t) Q_atoi (com_argv[p + 1]) : 1;
+	vk_window_corners (corners);
+	qvk_image_write (from, 0, 0, (qvk_rect) {0, 0, CW, CH}, corners, 0);
+	InARuntimesImage (from, corners);
+	if (mine)
+		InAWindow (from, corners);
+	else
+		Con_SafePrintf ("window: there is none here (%s): the runtime's image alone\n", SDL_GetError ());
+	qvk_image_destroy (&from);
+	vk_pipelines_patient (was);
+}
+#else
+void vk_window_runtimes (void (*draw) (qvk_image to), const byte *rows, int w, int h, int wrong[3])
+{
+	(void) draw, (void) rows;
+	wrong[0] = wrong[1] = w * h;
+	wrong[2] = 0;
+}
+#endif
