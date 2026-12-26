@@ -45,6 +45,7 @@
 #include "console.h"
 #include "gl_model.h"
 #include "glquake.h"
+#include "r_passes.h"
 #include "render.h"
 #include "sys.h"
 
@@ -60,32 +61,29 @@ constexpr float REACH_HALF = 3.5f;  // half a cell, in the world, on the whole
 constexpr float NEAR_EYE   = 700.f; // units from the eye: farther trees are not pushed (fires burn on)
 constexpr float LARGEST = 400.f; // a "bough" longer than this is something else (a mapper's wall of leaves): left alone
 constexpr float TRUNK   = 48.f;  // boughs whose roots are this near across are one tree's
-constexpr float MOST_BEND    = 0.9f;
-constexpr float MOST_SPEED   = 8.f;    // a bough's swing (its lengths a second)
-constexpr float STEP         = 0.014f; // s: the spring's
-constexpr float REST_BEND    = 0.003f;
-constexpr float REST_SPEED   = 0.012f;
-constexpr float BLAST_SPEED  = 3.f;   // an impulse of strength 1 right at a bough throws it this fast
-constexpr float FLAME_TICK   = 0.1f;  // s between two looks at the flames that stand still
-constexpr float SEND_EVERY   = 0.1f;  // s between two uploads of a burning bough's tile
-constexpr float JUMP_AGE     = 0.35f; // a cell this far through its fire may light the next bough,
-constexpr float JUMP_SHARE   = 0.3f;  // ... this share of the cells do,
-constexpr float JUMP_ACROSS  = 18.f;  // ... within this many units across
-constexpr float JUMP_UP      = 50.f;  // ... this many above
-constexpr float JUMP_DOWN    = 10.f;  // ... and this many below
-constexpr float BLAZE_FULL   = 160.f; // the cells well alight on one side of the trunk that make most of its light
-constexpr float BLAZE_EASE   = 6.f;   // a second: how soon the light follows the fire
-constexpr float BLAZE_OUT    = 0.004f;
-constexpr float SAVED_LEAD   = 2.f; // s: a saved cell's fire may be this far from its start
-constexpr int   SAVED_STEPS  = 62;  // ... its age in so many steps (six bits, 0: not burning)
-constexpr int   MOST_STEPS   = 16;  // a blade's sweep, from last frame's place to now
-constexpr int   ATLAS        = 512; // the texture's side: 32 x 32 tiles
-constexpr int   TILES        = ATLAS / SIDE;
-constexpr int   MOST         = treesway::MOST_BOUGHS - 1; // (the last number: the boughs that only sway)
-constexpr int   UBO_VECS     = 1 + treesway::MOST_BOUGHS * 2;
-constexpr GLuint UBO_BINDING = 4;
-constexpr int    UNIT        = 20;
-
+constexpr float MOST_BEND   = 0.9f;
+constexpr float MOST_SPEED  = 8.f;    // a bough's swing (its lengths a second)
+constexpr float STEP        = 0.014f; // s: the spring's
+constexpr float REST_BEND   = 0.003f;
+constexpr float REST_SPEED  = 0.012f;
+constexpr float BLAST_SPEED = 3.f;   // an impulse of strength 1 right at a bough throws it this fast
+constexpr float FLAME_TICK  = 0.1f;  // s between two looks at the flames that stand still
+constexpr float SEND_EVERY  = 0.1f;  // s between two uploads of a burning bough's tile
+constexpr float JUMP_AGE    = 0.35f; // a cell this far through its fire may light the next bough,
+constexpr float JUMP_SHARE  = 0.3f;  // ... this share of the cells do,
+constexpr float JUMP_ACROSS = 18.f;  // ... within this many units across
+constexpr float JUMP_UP     = 50.f;  // ... this many above
+constexpr float JUMP_DOWN   = 10.f;  // ... and this many below
+constexpr float BLAZE_FULL  = 160.f; // the cells well alight on one side of the trunk that make most of its light
+constexpr float BLAZE_EASE  = 6.f;   // a second: how soon the light follows the fire
+constexpr float BLAZE_OUT   = 0.004f;
+constexpr float SAVED_LEAD  = 2.f; // s: a saved cell's fire may be this far from its start
+constexpr int   SAVED_STEPS = 62;  // ... its age in so many steps (six bits, 0: not burning)
+constexpr int   MOST_STEPS  = 16;  // a blade's sweep, from last frame's place to now
+constexpr int   ATLAS       = 512; // the texture's side: 32 x 32 tiles
+constexpr int   TILES       = ATLAS / SIDE;
+constexpr int   MOST        = treesway::MOST_BOUGHS - 1; // (the last number: the boughs that only sway)
+constexpr int   UBO_VECS    = 1 + treesway::MOST_BOUGHS * 2;
 static_assert(TILES * TILES == treesway::MOST_BOUGHS);
 
 enum Fire : za::U8
@@ -171,10 +169,10 @@ mem::ClientScene<State> scene{"trees' boughs touched"}; // the one map's trees, 
 
 struct Gpu
 {
-    GLuint tex{0};
-    bool   ours{false}; // its tiles are this map's (else all zeros to be sent first)
+    qvk_image tex{};
+    bool      ours{false}; // its tiles are this map's (else all zeros to be sent first)
 };
-mem::Device<Gpu>   device; // the one GL context's
+mem::Device<Gpu>   device;
 [[nodiscard]] Gpu& gpu()
 {
     return device;
@@ -933,21 +931,13 @@ void tileOf(const Grid& g, za::U8 (&out)[CELLS * 4])
 // The texture made (the first time) and all zeros, every damaged bough's tile to be sent.
 void clearTiles()
 {
-    za::Vector<za::U8> zeros;
-    zeros.resize(static_cast<za::SizeT>(ATLAS) * ATLAS * 4, za::U8{0});
-    if (!gpu().tex)
+    if (!gpu().tex.id)
     {
-        glGenTextures(1, &gpu().tex);
+        const qvk_image_desc desc{.name = "trees' burn map", .format = QVK_RGBA8, .width = ATLAS, .height = ATLAS, .use = QVK_COPIED};
+        gpu().tex = qvk_image_create(&desc);
     }
-    GL_BindNative(GL_TEXTURE0 + UNIT, GL_TEXTURE_2D, 0); // (as vr_grassburn.cpp's sendTile: the unit selected)
-    GL_BindNative(GL_TEXTURE0 + UNIT, GL_TEXTURE_2D, gpu().tex);
-    glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, ATLAS, ATLAS, 0, GL_RGBA, GL_UNSIGNED_BYTE, zeros.data());
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-    GL_ObjectLabelFunc(GL_TEXTURE, gpu().tex, -1, "trees' burn map");
+    const float clear[4]{};
+    qvk_image_clear(gpu().tex, clear);
     gpu().ours = true;
     for (const int i : state().grids)
     {
@@ -958,11 +948,10 @@ void clearTiles()
 
 void uploadTiles()
 {
-    if (!gpu().tex || !gpu().ours)
+    if (!gpu().tex.id || !gpu().ours)
     {
         clearTiles();
     }
-    bool bound = false;
     for (const int i : state().grids)
     {
         Grid& g = *state().boughs[static_cast<za::SizeT>(i)].grid;
@@ -973,14 +962,7 @@ void uploadTiles()
         g.dirty = false;
         za::U8 tile[CELLS * 4];
         tileOf(g, tile);
-        if (!bound)
-        {
-            GL_BindNative(GL_TEXTURE0 + UNIT, GL_TEXTURE_2D, 0);
-            GL_BindNative(GL_TEXTURE0 + UNIT, GL_TEXTURE_2D, gpu().tex);
-            glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
-            bound = true;
-        }
-        glTexSubImage2D(GL_TEXTURE_2D, 0, i % TILES * SIDE, i / TILES * SIDE, SIDE, SIDE, GL_RGBA, GL_UNSIGNED_BYTE, tile);
+        qvk_image_write(gpu().tex, 0, 0, {i % TILES * SIDE, i / TILES * SIDE, SIDE, SIDE}, tile, 0);
     }
 }
 
@@ -1126,18 +1108,14 @@ void prepare()
     }
     if (any())
     {
-        R_PrewarmBoughPrograms(); // (made in play it stalls a frame)
-        clearTiles();             // (likewise: up to 5 ms of the first touch's frame, waiting for the driver)
+        clearTiles(); // ready before the first touch
     }
     st.readyNext = 0; // (the boughs' cells made from the next frames on: makeReady)
 }
 
 void shutdown()
 {
-    if (gpu().tex)
-    {
-        GL_DeleteNativeTexture(gpu().tex);
-    }
+    qvk_image_destroy(&gpu().tex);
     gpu() = Gpu{};
 }
 
@@ -1550,20 +1528,17 @@ void fresh()
 
 int textureDiffers()
 {
-#ifdef __ANDROID__
-    return -1; // (no glGetTexImage)
-#else
-    if (!gpu().tex || !gpu().ours)
+    if (!gpu().tex.id || !gpu().ours)
     {
         return -1;
     }
     uploadTiles();
     za::Vector<za::U8> all;
     all.resize(static_cast<za::SizeT>(ATLAS) * ATLAS * 4, za::U8{0});
-    GL_BindNative(GL_TEXTURE0 + UNIT, GL_TEXTURE_2D, 0);
-    GL_BindNative(GL_TEXTURE0 + UNIT, GL_TEXTURE_2D, gpu().tex);
-    glPixelStorei(GL_PACK_ALIGNMENT, 4);
-    glGetTexImage(GL_TEXTURE_2D, 0, GL_RGBA, GL_UNSIGNED_BYTE, all.data());
+    if (!qvk_read(gpu().tex, 0, 0, {0, 0, ATLAS, ATLAS}, QVK_RGBA8, all.data()))
+    {
+        return -1;
+    }
     int differs = 0;
     for (int i = 0; i < count(); ++i)
     {
@@ -1583,7 +1558,6 @@ int textureDiffers()
         differs += same ? 0 : 1;
     }
     return differs;
-#endif
 }
 
 } // namespace qvr::treeboughs
@@ -1602,21 +1576,23 @@ extern "C" int VR_TreeBoughsLive(void)
     return qvr::treeboughs::state().stats.live;
 }
 
-extern "C" void VR_TreeBoughsBind(void)
+// The bough data belongs to the fenced world draws, even with grass turned off.
+bool qvr::treeboughs::gather(r_view_s& view)
 {
-    using namespace qvr::treeboughs;
+    if (!VR_TreeBoughsLive())
+    {
+        return false;
+    }
     State& st = state();
     uploadTiles();
-    GL_BindNative(GL_TEXTURE0 + UNIT, GL_TEXTURE_2D, gpu().tex);
+    view.set.image[QVK_VI_BOUGH_MAP] = qvk_sample(gpu().tex, QVK_LINEAR);
     st.numbers[0] = glm::vec4{qvr::burnfx::fireShown() ? qvr::burnfx::fireGlow() : 0.f, static_cast<float>(cl.time), 0.f, 0.f};
     for (za::SizeT i = 0; i < st.boughs.size(); ++i)
     {
         const Bough& b    = st.boughs[i];
         st.numbers[1 + i] = glm::vec4{b.bend, b.grid && b.grid->damaged() ? 1.f : 0.f};
     }
-    GLuint          buf  = 0;
-    GLbyte*         ofs  = nullptr;
-    const za::SizeT size = st.numbers.size() * sizeof(glm::vec4);
-    GL_Upload(GL_UNIFORM_BUFFER, st.numbers.data(), size, &buf, &ofs);
-    GL_BindBufferRange(GL_UNIFORM_BUFFER, UBO_BINDING, buf, reinterpret_cast<GLintptr>(ofs), static_cast<GLsizeiptr>(size));
+    view.set.block[QVK_VB_BOUGHS] = qvk_upload(st.numbers.data(),
+                                               static_cast<uint32_t>(st.numbers.size() * sizeof(glm::vec4)));
+    return true;
 }

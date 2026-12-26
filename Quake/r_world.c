@@ -743,9 +743,8 @@ static int R_WorldDither (void)
 }
 
 // QVR: the programs that were made in a map's load when its settings asked for them. The warm list has them all
-// (shaders/pipelines.txt): their callers (vr_decals.cpp, vr_treeboughs.cpp) lose the calls when they are ported.
+// (shaders/pipelines.txt): their callers (vr_decals.cpp) lose the calls when they are ported.
 void R_PrewarmDecalPrograms (qboolean pdo) { (void) pdo; }
-void R_PrewarmBoughPrograms (void) {}
 void R_PrewarmTranslucentDecalPrograms (void) {}
 
 static uint16_t r_world_solid_program; // QVR: qworld, the opaque world's last program (R_WorldSolidProgramName: vr_gles_report)

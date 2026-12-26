@@ -2,10 +2,10 @@
 // blades, each texel the push (a direction on the floor and its strength), the crush, the bottom of what did it, when
 // and how long it takes to spring back. Every frame the benders are splatted into it as shapes (a circle per foot,
 // a body, a footprint, a blast's ring); a texel left alone springs back on its own (its age through the decay curve,
-// in the shader: frame-rate independent). The vertex shader reads one texel per blade (grass_vertex_shader).
+// in the shader: frame-rate independent). The vertex shader reads one texel per blade (shaders/ambient/grass.vert).
 //
-// 512 x 512 texels of 4 units (2048 units across) on the CPU and in a GL_RGBA32UI texture (GLES 3.0 safe:
-// texelFetch, no float blending or render target). Toroidal: a world cell always has the same texel, so the map
+// 512 x 512 texels of 4 units (2048 units across) on the CPU and in a QVK_RGBA32UI texture
+// (texelFetch, no float blending or render target). Toroidal: a world cell always has the same texel, so the map
 // recentres on the view in whole texels without moving what is in it; the cells leaving the window are cleared.
 // Only the texels written in a frame are uploaded (in tile runs).
 

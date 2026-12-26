@@ -217,3 +217,12 @@ vr/vr_amb_sunvol.cpp
 vr/vr_amb_sunvol.hpp
 vr/vr_amb_webs.cpp
 vr/vr_amb_webs.hpp
+# F1: procedural grass, bending, burning and touched boughs
+vr/vr_grass.cpp
+vr/vr_grass.hpp
+vr/vr_grassbend.cpp
+vr/vr_grassbend.hpp
+vr/vr_grassburn.cpp
+vr/vr_grassburn.hpp
+vr/vr_treeboughs.cpp
+vr/vr_treeboughs.hpp

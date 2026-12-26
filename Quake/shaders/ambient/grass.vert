@@ -5,12 +5,16 @@
 
 #include "ambient/grass.glsl"
 
-// the blades (vr_grass.cpp GrassInstance), instanced vertex attributes (GLES 3.0 safe); the blade's shape by vertex
+// The same 72-byte GrassInstance in both passes. The atlas needs a variable stride (every nth blade).
+#if GRASS_SHADOW
+QVR_BUFFER(0) readonly buffer ShadowBlades { vec2 BladeData[]; };
+#else
 layout(location=0) in vec4 in_posHeight;  // xyz: root world pos, w: base blade height
 layout(location=1) in vec4 in_normYaw;    // xyz: floor normal, w: yaw (radians; forward splays out of the tuft)
 layout(location=2) in vec4 in_lightWidth; // rgb: the floor's lightmap, a: +half width (land) or -half width (underwater)
 layout(location=3) in vec4 in_floorSeed;  // rgb: the floor's colour under the tuft, a: the blade's seed [0, 1)
-layout(location=4) in vec4 in_lightStyles; // grassshade: up to 4 light styles, each style * 256 + its share of the light (0-255)
+layout(location=4) in uvec4 in_lightStyles; // grassshade: up to 4 light styles, each style * 256 + its share of the light (0-255)
+#endif
 QVR_BLOCK
 {
 	// grassshade: the blades near you into the flashlight's shadow tile (depth only: vr_grass.cpp drawShadow)
@@ -23,19 +27,19 @@ QVR_BLOCK
 	// The burn map (vr_grassburn.cpp): RGBA8 (r the burn, g grasscut's cut, b alight: 1 as it catches to 0), a texel a cell of 8 units, a 256-unit chunk a
 	// 32x32 tile at its key mod 32
 	QVR_TEX GrassBurnMap_;
+	int GrassStride;
 };
 #define GrassBendMap QVR_U2D(GrassBendMap_)
 #define GrassBurnMap QVR_2D(GrassBurnMap_)
-#if GRASS_SHADOW
-#endif
-
+#if !GRASS_SHADOW
 // grassshade: the floor's light under the tuft at its light styles' levels now (as the world's lightmap); no styles:
 // the light as it is (a marker's), a style left out (past the table) at its level 1
 #define QVR_STYLED_LIGHT_NAME GrassStyledLight
-#define QVR_STYLED_LIGHT_STYLES in_lightStyles
+#define QVR_STYLED_LIGHT_STYLES vec4(in_lightStyles)
 #define QVR_STYLED_LIGHT_TABLE GrassLightStyles
 #define QVR_STYLED_LIGHT_LO 0.06
 #include "ambient/styled_light.glsl"
+#endif
 
 #include "ambient/grass_thin.glsl"
 
@@ -113,6 +117,13 @@ float GrassDecay(float ageWritten, float dur, float spring)
 
 void main()
 {
+#if GRASS_SHADOW
+	int i = gl_InstanceIndex * GrassStride * 9;
+	vec4 in_posHeight = vec4(BladeData[i], BladeData[i+1]);
+	vec4 in_normYaw = vec4(BladeData[i+2], BladeData[i+3]);
+	vec4 in_lightWidth = vec4(BladeData[i+4], BladeData[i+5]);
+	vec4 in_floorSeed = vec4(BladeData[i+6], BladeData[i+7]);
+#endif
 	vec3 rootPos = in_posHeight.xyz;
 	vec3 surfNorm = normalize(in_normYaw.xyz);
 	float yaw = in_normYaw.w;
@@ -341,8 +352,7 @@ void main()
 	vec3 worldPos = rootPos + spine + bladeRight * (side * W);
 #if GRASS_SHADOW
 	gl_Position = GrassShadowViewProj * vec4(worldPos, 1.0);
-	return;
-#endif
+#else
 
 	// Colour: an olive, khaki or dead-straw blade (the floor's own colour mixed in), washed out, lit by the floor's light;
 	// the fragment shader adds the dark root, lighter tip and the blocky mottled texels
@@ -417,4 +427,5 @@ void main()
 	out_blade = vec4(side * W, t * H, H, seed);
 	out_viewVec = worldPos - EyePos;
 	gl_Position = ViewProj * vec4(worldPos, 1.0);
+#endif
 }

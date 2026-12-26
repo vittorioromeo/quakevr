@@ -672,7 +672,6 @@ typedef struct glprogs_s {
 	GLuint		world_decal_retro[2][3];	// QVR: [OIT][standard/dithered/banded] solid, with the decals' retro textures' code (world[][][solid] and world_pdo go without it, NO_DECAL_RETRO): made when first needed (GL_WorldDecalRetroProgram)
 	GLuint		world_unlit_nomarks[3];	// QVR: [dither] world_unlit[][solid] without the marks' code, for the faces no mark is on (GL_WorldUnlitNoMarksProgram; the unlit forms only)
 	GLuint		world_unlit_decal_retro[3];	// QVR: qworld, [dither] world_unlit[][solid] with the decals' retro textures' code (GL_WorldUnlitDecalRetroProgram; the unlit forms only)
-	GLuint		world_boughs[2][3][2];	// QVR: [OIT][dither][without the lights' loop] world[][][alpha test] with the trees' boughs pushed, cut and burnt (vr/vr_treeboughs.cpp): made when first needed (GL_WorldBoughsProgram)
 	GLuint		world_pdo_decal_retro[3];	// QVR: [standard/dithered/banded] world_pdo's, the same
 	// QVR END
 	GLuint		water[2][2];		// [OIT][dither]
@@ -699,10 +698,7 @@ typedef struct glprogs_s {
 	GLuint		sprites[2];			// [dither]
 	GLuint		particles[2][2];	// [OIT][dither]
 	GLuint		debug3d;
-	// QVR BEGIN: the ambient effects grown on the world
-	GLuint		grass; // procedural 3D grass (vr/vr_grass.cpp)
-	GLuint		grass_shadow; // QVR: the grass into the flashlight's shadow tile (vr/vr_grass.cpp, grassshade)
-	GLuint		grass_contact; // QVR: the grass's contact shading on the floor (vr/vr_grass.cpp, grassshade)
+	// QVR BEGIN: rain and carved text
 	GLuint		rain; // QVR: the rain's drops and splashes (vr/vr_rain.cpp)
 	GLuint		carvedtext; // QVR: the signs' cut letters (vr/vr_carvedtext.cpp)
 	// QVR END
@@ -743,8 +739,6 @@ void GL_WorldLiteCheck (void); // QVR: the shaders made again when the ES lite w
 void GL_DeleteShaders (void);
 // QVR BEGIN: the program forms made on first use under the ES profile, the multiview check, reloads
 GLuint GL_WorldDecalRetroProgram (int oit, int dither, qboolean pdo); // QVR
-GLuint GL_WorldBoughsProgram (int oit, int dither, int unlit); // QVR: the cut-outs' while a tree's bough is pushed, cut or burnt (vr/vr_treeboughs.cpp)
-void R_PrewarmBoughPrograms (void); // QVR: those made in the load of a map with trees
 GLuint GL_WorldUnlitNoMarksProgram (int dither); // QVR: world_unlit without the marks' code (0 without the unlit forms)
 GLuint GL_WorldUnlitDecalRetroProgram (int dither); // QVR: qworld, world_unlit with the decals' retro code (0 without the unlit forms)
 // QVR: these groups' variants, made when first asked for under the ES profile (the PC makes them all at the start):

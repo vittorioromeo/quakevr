@@ -5,8 +5,6 @@
 // ---- E6
 // ---- E9
 bool VR_Weather_Gather (r_view_t *v) { (void) v; return false; }
-// ---- F1
-bool VR_Grass_Gather (r_view_t *v) { (void) v; return false; }
 // ---- F2
 // ---- F3
 void VR_DecalBakes_Frame (const r_view_t *views, int count) { (void) views, (void) count; }

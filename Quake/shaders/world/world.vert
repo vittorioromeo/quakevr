@@ -57,7 +57,7 @@ vec3 QvrBough(vec3 p, vec3 root, float swing, float back)
 }
 #endif
 #endif
-// The trees' boughs pushed, cut and burnt (vr_treeboughs.cpp; QVR_BOUGHS_LIVE: GL_WorldBoughsProgram alone). BoughParams:
+// The trees' boughs pushed, cut and burnt (vr_treeboughs.cpp; QVR_BOUGHS_LIVE: the world_boughs form). BoughParams:
 // x the fire's glow, y the time (its flicker). BoughBend: a bough's push, w 1 when it has anything cut or burnt;
 // BoughRect: its picture's corner and one over its size. BoughMap: its tile of 16 x 16 cells: r burnt or burning,
 // g cut, b what is left of the fire's time (1..0), a alight.

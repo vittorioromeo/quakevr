@@ -746,17 +746,15 @@ extern "C"
     void VR_TreeSwayPrepare(void);
     void VR_TreeSwayVertex(const struct qmodel_s* m, int face, float* pin, float centre[3]);
     int  VR_TreeSwayOn(void);
-    // Any bough pushed, cut or burnt (vr_treeboughs.cpp): the cut-outs are drawn with GL_WorldBoughsProgram then, what
-    // it reads bound by VR_TreeBoughsBind (r_world.c).
-    int  VR_TreeBoughsLive(void);
-    void VR_TreeBoughsBind(void);
-    int  VR_PBRNormal(struct gltexture_s*  base,
-                      const char*          image,
-                      const char*          shared,
-                      const unsigned char* data,
-                      enum srcformat       fmt,
-                      int                  worldwidth,
-                      int                  flags); // content-addressed world companions; authored components first
+    // A bough pushed, cut or burnt: the world's cut-outs read the map from VR_Grass_Gather.
+    int VR_TreeBoughsLive(void);
+    int VR_PBRNormal(struct gltexture_s*  base,
+                     const char*          image,
+                     const char*          shared,
+                     const unsigned char* data,
+                     enum srcformat       fmt,
+                     int                  worldwidth,
+                     int                  flags); // content-addressed world companions; authored components first
     unsigned char* VR_PBRImage(const char* name, int* width, int* height, enum srcformat* fmt); // reloadable component composition
     void VR_PBRForget(struct gltexture_s* base);
     // The water's levels on a height map (data's alpha, n texels): just dry, at its best, flooded, and how much the

@@ -1185,7 +1185,6 @@ void grassShadow(AtlasPass& pass, const dlight_t& l, const ShadowView* views, in
 {
     QVR_PROFILE("shadow grass");
     const glm::vec3 p{l.origin[0], l.origin[1], l.origin[2]};
-    grass::shadowLightBegin();
     for (int v = 0; v < numViews; ++v)
     {
         if (numViews > 1 && !viewVisible(pass.cameras, p, views[v], l.radius))
@@ -2797,6 +2796,7 @@ extern "C" void VR_ShadowMaps_Frame(const r_view_t* round, int count)
             renderLight(pass, p, l.radius, views, numViews, slot.size, worldCount, true, true);
             if (grassLights[i])
             {
+                grass::shadowLightBegin(eye);
                 grassShadow(pass, l, views, numViews, slot.size, center, reach);
             }
             if (ropesNear && ropeLights[i])
