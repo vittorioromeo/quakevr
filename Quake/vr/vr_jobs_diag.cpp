@@ -336,6 +336,21 @@ void test_f()
     const za::ThreadId self = za::ThisThread::getId();
     const za::Clock    clock;
 
+    {
+        Pool p{2};
+        int  runs = 0;
+        Task task;
+        bool ok = task.ready();
+        for (int i = 1; i <= 128; ++i)
+        {
+            task.post(p, [](void* context) { ++*static_cast<int*>(context); }, &runs);
+            if (!task.ready())
+                task.wait();
+            ok = ok && task.ready() && runs == i;
+        }
+        check(ok, "a completed reusable task publishes its result before the next post");
+    }
+
     // Start and shutdown: every posted task run before the destructor returns, by more than one worker.
     for (const int n : {1, 2, 3, 8})
     {
