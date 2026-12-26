@@ -38,6 +38,7 @@ extern "C"
 #include "vr_mem.hpp"
 #include "vr_local_events.hpp"
 #include "vr_progs.hpp"
+#include "vr_rules.hpp"
 #include "vr_testbatch.hpp"
 #include "vr_trace_server.hpp"
 #include "vr_tunables_api.hpp"
@@ -131,6 +132,7 @@ struct Scenario
     // no other error is skipped by validate and runall (SCNSKIP, SCNRUN SKIP), not failed (ROUND26 "basefix1").
     int     notInstalled{0};
     bool    campaignMissing{false}; // the `campaign` line's campaign is not installed: the map line adds nothing
+    int     badNames{0};            // spawn lines naming no toolgun entry nor classname
     float   start[3]{};
     float   startYaw{0.f};
     bool    hasStartYaw{false};
@@ -442,17 +444,24 @@ void error(int line, const char* text)
     return -1;
 }
 
-// A spawn function's name in the server's progs; with no server running (validate from the menu or console, a scene
-// started before any map: no progs loaded), anything shaped like a classname (an underscore). The server's VM made
-// current for the lookup: the console runs with none (qcvm null).
+// A classname some ruleset spawns, in the server's progs: the scene's own map and campaign decide which when it is
+// placed, not the game running now (Arcane Dimensions' monster_hogre is ad_monster_hogre there: a scene naming it was
+// refused from a running game and only started from the menu). With no server running (validate from the menu or
+// console, a scene started before any map: no progs loaded), anything shaped like a classname (an underscore). The
+// server's VM made current for the lookup: the console runs with none (qcvm null).
+[[nodiscard]] bool gameRunning()
+{
+    return sv.active && sv.qcvm.progs;
+}
+
 [[nodiscard]] bool isClassname(const char* what)
 {
-    if (!sv.active || !sv.qcvm.progs)
+    if (!gameRunning())
     {
         return ZA_STRCHR(what, '_') != nullptr && ZA_STRCHR(what, ' ') == nullptr;
     }
     const progs::ServerVm vm;
-    return progs::findFunction(what) != 0;
+    return rules::spawnedByAny(what);
 }
 
 // A console command's first word: a command, an alias or a setting.
@@ -528,7 +537,13 @@ bool read(const char* id, Scenario& out, bool preview = false)
             }
             if (VR_ActiveCampaign() != idx && !(preview ? VR_CampaignInstalled(idx) : VR_SelectCampaignNoMapNative(idx)))
             {
-                error(lineNo, va("campaign %s is not installed or cannot be played here", w[1].cStr()));
+                error(lineNo,
+                      VR_CampaignInstalled(idx)
+                          ? va("this test needs %s, which cannot be played here", VR_CampaignTitle(idx))
+                          : va("this test needs %s, which is not installed: add its folder (%s) to the game's, then start "
+                               "this test again",
+                               VR_CampaignTitle(idx),
+                               VR_CampaignFolder(idx)));
                 out.campaignMissing = true;
                 out.notInstalled++;
                 return;
@@ -652,6 +667,7 @@ bool read(const char* id, Scenario& out, bool preview = false)
             s.entry  = findEntry(s.what.cStr());
             if (s.entry < 0 && !isClassname(s.what.cStr()))
             {
+                out.badNames++;
                 error(lineNo, va("\"%s\" is no toolgun spawn entry nor classname", s.what.cStr()));
                 return;
             }
@@ -685,6 +701,7 @@ bool read(const char* id, Scenario& out, bool preview = false)
             s.hasYaw = nums >= 4;
             if (!isClassname(s.what.cStr()))
             {
+                out.badNames++;
                 error(lineNo, va("\"%s\" is not a spawn function", s.what.cStr()));
                 return;
             }
@@ -803,6 +820,13 @@ void printErrors(const char* id)
     {
         Con_Printf("SCNERR|%s|%s\n", id, e.cStr());
     }
+}
+
+// An error of state.errors without its line number, as the player is told it.
+[[nodiscard]] const char* plainError(const za::String& e)
+{
+    const char* bar = ZA_STRCHR(e.cStr(), '|');
+    return bar ? bar + 1 : e.cStr();
 }
 
 // The file just read failed only because an add-on it needs is not here (its campaign or Map Library package not
@@ -1423,6 +1447,23 @@ void validate(CheckView checkView)
     allIds(ids);
     int      bad = 0, notHere = 0;
     Scenario s;
+    // From a running game first, as the checklist's Test button reads a file (previewed: a campaign mounted ends the
+    // game): each spawn line's classname known there too, whichever campaign's it is.
+    if (gameRunning())
+    {
+        int badLive = 0;
+        for (const za::String& id : ids)
+        {
+            (void)read(id.cStr(), s, true);
+            if (s.badNames > 0)
+            {
+                badLive++;
+                printErrors(id.cStr());
+            }
+        }
+        bad += badLive;
+        Con_Printf("SCNLIVE|%d files|%d with unknown classnames in a running game\n", static_cast<int>(ids.size()), badLive);
+    }
     for (const za::String& id : ids)
     {
         if (read(id.cStr(), s))
@@ -1563,6 +1604,14 @@ static bool launch(const char* id, const char* hint)
         if (state.runAll && state.startNotInstalled)
         {
             return false; // (runNext says SCNRUN SKIP with the reason)
+        }
+        if (state.startNotInstalled) // (an add-on to install, said in plain words: no fault of the file's)
+        {
+            for (const za::String& e : state.errors)
+            {
+                Con_Printf("Test %s not started: %s\n", id, plainError(e));
+            }
+            return false;
         }
         printErrors(id);
         Con_Printf("vr_scenario: %s not started: %s\n", id, state.error.cStr());
