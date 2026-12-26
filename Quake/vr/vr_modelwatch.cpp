@@ -73,7 +73,7 @@ using Listings = ankerl::unordered_dense::map<za::String, Names, qza::NameHash, 
 struct File
 {
     int        model{0}; // the known model's index (Mod_KnownModel)
-    za::String path;     // on disk
+    za::SizeT  path{0};  // offset in Watch::paths
     za::I64    stamp{0}; // the last write time last seen
 };
 
@@ -87,11 +87,12 @@ struct Watch
 {
     bool                   on{false};
     za::String             gameDir; // the files were listed for it (a game change reuses the models' slots)
-    za::String             folderPath; // reused by loosePath for each model and search path
+    za::String             folderPath, probe; // scratch for folder and case-folded leaf
+    za::String             paths; // NUL-terminated paths and model names, all live until forget()
     za::Vector<File>       files;
     za::Vector<Folder>     folders;          // the files' folders, watched by the system
     Listings               listings;         // the folders listed while models are being listed (dropped after)
-    za::Vector<za::String> listed;           // by known model index: the name its files were listed for ("": not yet)
+    za::Vector<za::SizeT>  listed;           // by known model index: name offset for watched files
     za::Vector<char>       changed;          // by known model index: a file of it changed, not read again yet
     int                    firstUnlisted{0}; // known models before it are listed (or not watched)
     za::SizeT              next{0};          // the next file looked at
@@ -123,6 +124,7 @@ void forget()
     closeFolders();
     watch.gameDir = com_gamedir;
     watch.files.clear();
+    watch.paths.clear();
     watch.folderPath.clear();
     watch.listings.clear();
     watch.listed.clear();
@@ -158,24 +160,28 @@ const Names& listing(const za::String& folder)
     return watch.listings.emplace(folder, static_cast<Names&&>(names)).first->second;
 }
 
-// `name`'s path on disk when the first search path that has it is a folder (false: a pak has it first, or none does).
-[[nodiscard]] bool loosePath(const char* name, za::String& out)
+// First search path wins. The listing and watch.folderPath are valid until the next search.
+[[nodiscard]] const Names* looseFolder(const char* name, za::StringView& leaf)
 {
     const char*          slash = ZA_STRRCHR(name, '/');
     const za::StringView sub   = slash ? za::StringView{name, static_cast<za::SizeT>(slash - name)} : za::StringView{};
-    const za::String     base  = lower(za::StringView{slash ? slash + 1 : name});
+    leaf                       = za::StringView{slash ? slash + 1 : name};
+    watch.probe.clear();
+    watch.probe += leaf;
+    for (char& c : watch.probe)
+    {
+        c = static_cast<char>(tolower(static_cast<unsigned char>(c)));
+    }
     for (const searchpath_t* s = com_searchpaths; s; s = s->next)
     {
         if (s->pack)
         {
             if (COM_PackHasFile(s->pack, name))
             {
-                return false;
+                return nullptr; // a pak has it first
             }
             continue;
         }
-        // listing() copies its map key when a folder is first seen.
-        // Reuse the path buffer for every subsequent probe.
         za::String& folder = watch.folderPath;
         folder.clear();
         folder += s->filename;
@@ -185,13 +191,12 @@ const Names& listing(const za::String& folder)
             folder += sub;
         }
         const Names& names = listing(folder);
-        if (names.find(za::StringView{base}) != names.end())
+        if (names.find(za::StringView{watch.probe}) != names.end())
         {
-            out = folder + "/" + za::String{slash ? slash + 1 : name};
-            return true;
+            return &names;
         }
     }
-    return false;
+    return nullptr;
 }
 
 void watchFolder(const za::String& folder)
@@ -225,45 +230,57 @@ void watchFolder(const za::String& folder)
 #endif
 }
 
-void addFile(int model, const za::String& path)
+// Offsets survive growth while listing. Polling needs just the stamp and an offset, no owning string per file.
+void addFile(int model, za::StringView leaf, const char* suffix)
 {
-    watch.files.pushBack(File{model, path, files::lastWriteTime(path.cStr())});
-    watchFolder(za::String{path.substrByPosLen(0, path.rfind('/'))});
+    const auto offset = watch.paths.size();
+    watch.paths += watch.folderPath;
+    watch.paths += '/';
+    watch.paths += leaf;
+    watch.paths += suffix;
+    watch.paths += '\0';
+    watch.files.pushBack(File{model, offset, files::lastWriteTime(watch.paths.cStr() + offset)});
 }
 
 void listModel(int i, const qmodel_t* m)
 {
-    watch.listed[static_cast<za::SizeT>(i)] = m->name;
-    za::String path;
-    // (a limb gore model is made from its monster's file, never read from one of its own: no folder listed for it,
-    // which late in a map was a directory listing in a frame of play for each new limb model)
-    if (ZA_STRSTR(m->name, limbmodel::suffix) || !loosePath(m->name, path))
+    // A limb model is made from its monster, never loaded from its own file.
+    if (ZA_STRSTR(m->name, limbmodel::suffix))
     {
         return;
     }
-    addFile(i, path);
-    // (beside it: the export writes them there; a model's load looks for them elsewhere too, rarely edited)
-    const za::SizeT  slash = path.rfind('/');
-    const za::String folder{path.substrByPosLen(0, slash)};
-    const za::String file{path.substrByPosLen(slash + 1)};
-    const Names&     names  = listing(folder);
-    const auto       beside = [&](const za::String& other)
+    za::StringView leaf;
+    const Names*   names = looseFolder(m->name, leaf);
+    if (!names)
     {
-        if (names.find(za::StringView{lower(za::StringView{other})}) != names.end())
+        return;
+    }
+    watch.listed[static_cast<za::SizeT>(i)] = watch.paths.size();
+    watch.paths += m->name;
+    watch.paths += '\0';
+    watchFolder(watch.folderPath);
+    addFile(i, leaf, "");
+
+    // The suffixes are already lower case. Keep the folded stem for all six lookups and original case for disk.
+    const auto beside = [&](za::SizeT length, const char* suffix)
+    {
+        watch.probe.resize(length);
+        watch.probe += suffix;
+        if (names->find(za::StringView{watch.probe}) != names->end())
         {
-            addFile(i, folder + "/" + other);
+            addFile(i, leaf.substrByPosLen(0, length), suffix);
         }
     };
     for (const char* c : companions)
     {
-        beside(file + c);
+        beside(leaf.size(), c);
     }
-    const za::SizeT dot = file.rfind('.');
-    for (const char* r : replacements)
+    const za::SizeT dot = leaf.rfind('.');
+    if (dot != za::StringView::nPos)
     {
-        if (dot != za::StringView::nPos)
+        for (const char* r : replacements)
         {
-            beside(file.substrByPosLen(0, dot) + r);
+            beside(dot, r);
         }
     }
 }
@@ -278,10 +295,10 @@ void listNew(bool all)
         forget();
     }
     const int known = Mod_KnownCount();
-    while (static_cast<int>(watch.listed.size()) < known)
+    if (static_cast<int>(watch.listed.size()) < known)
     {
-        watch.listed.emplaceBack();
-        watch.changed.pushBack(0);
+        watch.listed.resize(static_cast<za::SizeT>(known));
+        watch.changed.resize(static_cast<za::SizeT>(known), 0);
     }
     int  i         = watch.firstUnlisted;
     bool listedOne = false;
@@ -310,14 +327,16 @@ void listNew(bool all)
 // shorter). Any other kind: as it is.
 [[nodiscard]] bool whole(const char* name)
 {
-    za::String path;
-    const bool loose = loosePath(name, path);
+    za::StringView leaf;
+    const bool     loose = looseFolder(name, leaf) != nullptr;
     watch.listings.clear();
     if (!loose)
     {
         return true; // (a pak's now: read as vr_model_reload reads it)
     }
-    FILE* f = fopen(path.cStr(), "rb");
+    watch.folderPath += '/';
+    watch.folderPath += leaf;
+    FILE* f = fopen(watch.folderPath.cStr(), "rb");
     if (!f)
     {
         return false;
@@ -362,7 +381,7 @@ void readChanged()
             continue;
         }
         const qmodel_t* m = Mod_KnownModel(static_cast<int>(i));
-        if (!m || ZA_STRCMP(m->name, watch.listed[i].cStr()) != 0)
+        if (!m || ZA_STRCMP(m->name, watch.paths.cStr() + watch.listed[i]) != 0)
         {
             watch.changed[i] = 0;
             continue;
@@ -524,7 +543,7 @@ void frame()
         for (za::SizeT k = 0; k < n; k++)
         {
             File&         f     = watch.files[watch.next];
-            const za::I64 stamp = files::lastWriteTime(f.path.cStr());
+            const za::I64 stamp = files::lastWriteTime(watch.paths.cStr() + f.path);
             watch.looks++;
             if (stamp != f.stamp)
             {
