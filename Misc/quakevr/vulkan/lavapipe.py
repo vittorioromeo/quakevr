@@ -34,7 +34,7 @@ import golden  # noqa: E402
 from golden import AGENTS, BASH, KIT  # noqa: E402
 
 # The flat screen's scenes that show something without the world (2D: C5), and the ones whose world is drawn, as it is ported.
-SCENES = ["flat_menus", "flat_console", "flat_split", "flat_menuclip", "flat_loading"]
+SCENES = ["flat_menus", "flat_console", "flat_split", "flat_menuclip", "flat_loading", "flat_e1m1", "flat_water"]
 PAGE = "gfx_page"  # vr_gfx_selftest's, as a scene of its own
 WSL = "archlinux"
 KIT_ROOT = golden.ROOT
@@ -100,6 +100,8 @@ def problems(a, code, log):
         count = re.search(r"vk validation: (\d+) errors", log)
         if not count or count[1] != "0" or not re.search(r"^VK_DEVICE:.*validation on", log, re.M):
             out.append(count[0] if count else "the validation layer's count never came")
+    if first := re.search(r"^(?:qvk: |PIPELINE MISSED |Sys_Error: ).+", log, re.M):
+        out.append(first[0].split("; called by ")[0])
     return out + sorted(set(golden.BAD_LINES.findall(log)))[:4]
 
 
@@ -176,9 +178,11 @@ def stability(a):
     b.labels = a.labels
     code = golden.stability(b) if chosen(a.only) else 0
     # (a noisy picture hides what compare looks for: only a scene that golden_scenes.py calls unstable may be one)
-    with open(ROOT + "/stability.json", encoding="utf-8") as f:
-        noise = json.load(f)
-    noisy = [f for s in chosen(a.only) if not s.unstable for f, _ in s.files() if noise.get(f, {}).get("over_slack", 1.0) > a.limit]
+    scenes = chosen(a.only)
+    if scenes:
+        with open(ROOT + "/stability.json", encoding="utf-8") as f:
+            noise = json.load(f)
+    noisy = [f for s in scenes if not s.unstable for f, _ in s.files() if noise.get(f, {}).get("over_slack", 1.0) > a.limit]
     if noisy:
         print("lavapipe stability: too noisy to judge by: " + ", ".join(noisy))
         code = 1
@@ -190,6 +194,10 @@ def stability(a):
 def pages(a, b, args, limit, psnr):
     if args.only and not re.search(args.only, PAGE):
         return 0
+    for folder in (a, b):
+        if not os.path.isfile(os.path.join(folder, PAGE + ".bin")):
+            print("lavapipe: no graphics page in", folder)
+            return 1
     return golden.page(argparse.Namespace(a="%s/%s.bin" % (a, PAGE), b="%s/%s.bin" % (b, PAGE), picture="%s/%s_diff.png" % (b, PAGE), threshold=8, limit=limit, psnr=psnr))
 
 
@@ -271,6 +279,11 @@ def whole(a):
     results = {}
     for a.label in ("check_a", "check_b"):
         results["record " + a.label] = record(a)
+        # A failed run can leave a picture from an older build in the folder.
+        # Never judge it, and keep the first engine diagnostic as the failure.
+        if results["record " + a.label]:
+            print("lavapipe: FAIL recording", a.label)
+            return 1
     a.labels = ["check_a", "check_b"]
     results["stability"] = stability(a)
     results["compare"] = compare(a)
