@@ -525,6 +525,13 @@ static VkResult Show (const qvk_pair *p)
 		vk_pace_submit (&job);
 		return r;
 	}
+	// Without vsync the present blocks nobody, so it goes where the frame's submits are. With it the wait for the display is what
+	// keeps the next frame's input fresh: here.
+	if (vk_thread_on () && !mode.vsync)
+	{
+		vk_thread_present (now.chain, job.images, job.frame);
+		return r;
+	}
 	const VkResult shown = vk_present_one (now.chain, job.images, job.frame);
 	if (shown >= 0)
 		numbers.shown++;
@@ -533,13 +540,15 @@ static VkResult Show (const qvk_pair *p)
 
 static void FinishPresents (void)
 {
-	const VkResult r = vk_pace_finish (&numbers.shown);
+	VkResult r = vk_pace_finish (&numbers.shown);
+	if (vk_thread_presented (&r) && r >= 0)
+		numbers.shown++;
 	if (r == VK_ERROR_SURFACE_LOST_KHR)
 		LoseSurface (r);
 	else if (r == VK_ERROR_OUT_OF_DATE_KHR || r == VK_SUBOPTIMAL_KHR)
 		stale = r == VK_ERROR_OUT_OF_DATE_KHR || !Fits ();
 	else if (r < 0)
-		vk_must (r, "the generated frame's present");
+		vk_must (r, "the window's present");
 }
 
 void qvk_present (void)
@@ -604,7 +613,11 @@ qvk_image qvk_window_image (void)
 	return picture;
 }
 
-vk_window_numbers vk_window_count (void) { return numbers; }
+vk_window_numbers vk_window_count (void)
+{
+	FinishPresents ();
+	return numbers;
+}
 
 #if VK_DEVELOPER
 static void Corners_f (void) // vk_window_corners: which way up is the picture that is shown? And a screenshot's?

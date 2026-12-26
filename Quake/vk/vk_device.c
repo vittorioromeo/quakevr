@@ -1324,6 +1324,7 @@ void qvk_queue_lock (void)
 	SDL_LockMutex (queuelock);
 }
 void qvk_queue_unlock (void) { SDL_UnlockMutex (queuelock); }
+void qvk_queue_hold (void) { SDL_LockMutex (queuelock); }
 
 VkResult vk_queue_submit_now (const VkSubmitInfo2 *s)
 {

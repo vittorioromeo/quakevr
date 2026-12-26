@@ -70,6 +70,18 @@ XrResult onGraphicsQueue(Call call)
     return result;
 }
 
+// The same for a call that needs nothing of what was submitted before it (a frame's begin, the next image).
+// xrWaitFrame and xrWaitSwapchainImage never use the queue (XR_KHR_vulkan_enable2, "Concurrency"): no lock round them,
+// or nothing could be submitted or presented while the runtime lets us wait.
+template <typename Call>
+XrResult besideGraphicsQueue(Call call)
+{
+    qvk_queue_hold();
+    const XrResult result = call();
+    qvk_queue_unlock();
+    return result;
+}
+
 // The Quest's runtime extensions (vr_backend_openxr_quest.cpp), each enabled when offered, on Android alone (the PC's
 // runtimes never get them: its behaviour unchanged): XR_FB_display_refresh_rate (vr_xr_refresh_rate),
 // XR_EXT_performance_settings (vr_xr_cpu_level, vr_xr_gpu_level), XR_FB_foveation with XR_FB_foveation_configuration

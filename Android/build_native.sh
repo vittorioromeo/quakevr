@@ -32,7 +32,8 @@ if [ "$release" = "1" ]; then
 	kind=(-DQVR_RELEASE=ON -DQVR_ANDROID_LTO=ON -DQVR_NO_TESTS=ON)
 	# QVR_ANDROID_TESTS=1: the release build with the game code's tests built in (QVR_NO_TESTS off), for the headset's
 	# perf scenes (vr_test_monsters, the frozen fights): a measurement APK, never published (check_apk notes it).
-	[ "${QVR_ANDROID_TESTS:-0}" = "1" ] && kind=(-DQVR_RELEASE=ON -DQVR_ANDROID_LTO=ON -DQVR_NO_TESTS=OFF)
+	# QVR_ANDROID_LTO=OFF with it: no ThinLTO, in a folder of its own: minutes less a build, for trials of the GPU alone.
+	[ "${QVR_ANDROID_TESTS:-0}" = "1" ] && kind=(-DQVR_RELEASE=ON -DQVR_ANDROID_LTO="${QVR_ANDROID_LTO:-ON}" -DQVR_NO_TESTS=OFF)
 else
 	out="${1:-$repo/build-android}"
 	config="${2:-Release}"

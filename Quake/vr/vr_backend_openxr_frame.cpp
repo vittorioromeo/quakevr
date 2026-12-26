@@ -219,7 +219,7 @@ bool OpenXrBackend::beginFrame(TrackingState& tracking, FrameState& frame)
     traceFrame("xrWaitFrame");
     profile::begin("xrWaitFrame", false); // the runtime's pacing alone (vr_memstats_log)
     t0                    = Sys_DoubleTime();
-    const XrResult waited = onGraphicsQueue([&] { return xrWaitFrame(session, &waitInfo, &frameState); });
+    const XrResult waited = xrWaitFrame(session, &waitInfo, &frameState);
     frameWaitMs           = timeCall(CallWait, t0);
     lastWaitMs            = frameWaitMs;
     lastWaitEnd           = Sys_DoubleTime();
@@ -240,7 +240,7 @@ bool OpenXrBackend::beginFrame(TrackingState& tracking, FrameState& frame)
     traceFrame("xrBeginFrame", frameState.shouldRender ? "" : " (shouldRender false)");
     profile::begin("xrBeginFrame", false);
     t0                   = Sys_DoubleTime();
-    const XrResult begun = onGraphicsQueue([&] { return xrBeginFrame(session, &beginInfo); });
+    const XrResult begun = besideGraphicsQueue([&] { return xrBeginFrame(session, &beginInfo); });
     timeCall(CallBegin, t0);
     profile::end();
     if (!check(begun, "xrBeginFrame"))
@@ -1227,8 +1227,9 @@ qvk_image OpenXrBackend::acquireImage(Swapchain& sc)
                                        : " (the right eye)");
     double   t0       = Sys_DoubleTime();
     XrResult acquired = XR_SUCCESS;
-    QVR_TRACY_CALL("xrAcquireSwapchainImage",
-                   acquired = onGraphicsQueue([&] { return xrAcquireSwapchainImage(sc.handle, &acquireInfo, &index); }));
+    QVR_TRACY_CALL("xrAcquireSwapchainImage", acquired = besideGraphicsQueue([&] {
+        return xrAcquireSwapchainImage(sc.handle, &acquireInfo, &index);
+    }));
     timeCall(CallAcquire, t0);
     if (!check(acquired, "xrAcquireSwapchainImage"))
     {
@@ -1239,8 +1240,7 @@ qvk_image OpenXrBackend::acquireImage(Swapchain& sc)
     waitInfo.timeout = XR_INFINITE_DURATION;
     t0               = Sys_DoubleTime();
     XrResult waited  = XR_SUCCESS;
-    QVR_TRACY_CALL("xrWaitSwapchainImage",
-                   waited = onGraphicsQueue([&] { return xrWaitSwapchainImage(sc.handle, &waitInfo); }));
+    QVR_TRACY_CALL("xrWaitSwapchainImage", waited = xrWaitSwapchainImage(sc.handle, &waitInfo));
     timeCall(CallWaitImage, t0);
     if (!check(waited, "xrWaitSwapchainImage"))
     {

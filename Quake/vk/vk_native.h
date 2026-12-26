@@ -29,6 +29,7 @@ VkCommandBuffer qvk_native_begin (qvk_cmd *c, const qvk_image *reads, int numrea
 void            qvk_native_end (qvk_cmd *c);                   // whatever it bound is forgotten
 void            qvk_queue_lock (void);                         // round every call of a runtime or a vendor that may use the queue, and round our submits
 void            qvk_queue_unlock (void);
+void            qvk_queue_hold (void);                         // the lock alone: for a call that uses the queue but needs nothing of what was submitted before
 #ifdef __cplusplus
 }
 #endif

@@ -210,7 +210,10 @@ void putEye(Block& b, const r_view_t& v)
 }
 
 // Over an eye's colours in the tile: r_passes.c's step 3 of the direct path.
-constexpr qvk_state finishState{.program = QVK_TILE_GRADE, .vertex = QVK_V_NONE, .cull = QVK_CULL_NONE};
+constexpr qvk_state finishState{.program = QVK_TILE_GRADE,
+                                .vertex  = QVK_V_NONE,
+                                .cull    = QVK_CULL_NONE,
+                                .flags   = QVK_FULL_RATE}; // (each pixel its own: the scene's edges)
 
 } // namespace
 } // namespace qvr::tonemap

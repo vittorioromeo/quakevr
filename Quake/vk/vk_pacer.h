@@ -19,6 +19,8 @@ typedef struct {
 
 VkResult vk_present_one (VkSwapchainKHR chain, const vk_present_image *item, uint64_t frame);
 void vk_pace_submit (const vk_present_job *job);
+void vk_thread_present (VkSwapchainKHR chain, const vk_present_image *image, uint64_t frame); // on the recording thread (vk_thread.c)
+bool vk_thread_presented (VkResult *r); // waits for it; false: there was none
 VkResult vk_pace_finish (uint32_t *shown);
 void vk_pace_close (void);
 VkSemaphore vk_frame_timeline (void);

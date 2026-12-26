@@ -132,7 +132,10 @@ bool qvk_reflex_mark (int marker)
 	if (!reflex.frame.presentID || !reflex.chain || marker < 0 || marker > 6)
 		return false;
 	const VkSetLatencyMarkerInfoNV info = {.sType = VK_STRUCTURE_TYPE_SET_LATENCY_MARKER_INFO_NV, .presentID = reflex.frame.presentID, .marker = (VkLatencyMarkerNV) marker};
-	qvk_queue_lock ();
+	if (marker == VK_LATENCY_MARKER_RENDERSUBMIT_END_NV)
+		qvk_queue_lock (); // (after the submits themselves)
+	else
+		qvk_queue_hold ();
 	vkSetLatencyMarkerNV (vk.device, reflex.chain, &info);
 	qvk_queue_unlock ();
 	if (marker == VK_LATENCY_MARKER_RENDERSUBMIT_START_NV)

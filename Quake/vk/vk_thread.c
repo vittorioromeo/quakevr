@@ -3,7 +3,8 @@
 // it, in the same order. The main thread pays 10 ns or so for a call instead of the driver's 50 to 500, and nothing for a submit.
 // (What NVIDIA's OpenGL driver did by itself, and what DXVK does.)
 //
-// What stays on the main thread: everything but the calls into a command buffer, its begin and end, and vkQueueSubmit2.
+// What stays on the main thread: everything but the calls into a command buffer, its begin and end, vkQueueSubmit2 and a plain
+// present.
 // - Objects are created there at once and destroyed when the timeline says so, which it does after the thread has submitted.
 // - Whoever needs that all has been done says vk_thread_drain: a runtime's or a vendor's call (qvk_queue_lock does it), a wait for
 //   the GPU, a read, more command buffers out of the pool that the thread records into, the layer's count of errors.
@@ -14,6 +15,7 @@
 #include "../common.h"
 #include "../console.h"
 #include "vk_core.h"
+#include "vk_pacer.h"
 #include "../vr/vr_profile.h"
 #if defined(SDL_FRAMEWORK) || defined(NO_SDL_CONFIG)
 #include <SDL2/SDL.h>
@@ -765,6 +767,47 @@ VkResult vk_thread_submit (const VkSubmitInfo2 *s)
 	return vk_thread_result ();
 }
 
+// One present at a time: its answer is asked for before the next image is acquired or the swapchain changes.
+typedef struct {
+	call_t			 c;
+	VkSwapchainKHR	 chain;
+	vk_present_image image;
+	uint64_t		 frame;
+} present_t;
+static uint64_t presentplace; // the ring's place behind the present, 0: none is out
+static VkResult presentresult;
+static void		Make_Present (const call_t *c)
+{
+	const present_t *o = (const present_t *) c;
+	const int32_t	 failed = LOAD (shared.result); // (its semaphore would never be signalled)
+	presentresult = failed < 0 ? (VkResult) failed : vk_present_one (o->chain, &o->image, o->frame);
+}
+
+void vk_thread_present (VkSwapchainKHR chain, const vk_present_image *image, uint64_t frame)
+{
+	present_t *o = (present_t *) New (Make_Present, VK_NULL_HANDLE, sizeof (*o));
+	o->chain = chain;
+	o->image = *image;
+	o->frame = frame;
+	presentplace = written;
+	Publish ();
+}
+
+bool vk_thread_presented (VkResult *r)
+{
+	if (!presentplace)
+		return false;
+	if (LOAD (shared.done) < presentplace)
+	{
+		VR_ProfileBegin ("present wait");
+		WaitFor (presentplace);
+		VR_ProfileEnd ();
+	}
+	presentplace = 0;
+	*r = presentresult;
+	return true;
+}
+
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 #define ALL_CALLS(X)                                                                                                          \
@@ -785,7 +828,7 @@ void vk_thread_open (void)
 	if (on || COM_CheckParm ("-vknothread"))
 		return;
 	memset (&shared, 0, sizeof (shared));
-	written = told = 0;
+	written = told = presentplace = 0;
 	waited = 0.0;
 	mainthread = SDL_ThreadID ();
 	ring = (byte *) malloc (RING);
