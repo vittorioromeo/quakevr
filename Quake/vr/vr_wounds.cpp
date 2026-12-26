@@ -37,6 +37,8 @@
 #include "gl_model.h"
 #include "gl_texmgr.h"
 #include "glquake.h"
+#include "r_passes.h"
+#include "qvk_programs.h"
 #include "host.h"
 #include "vr_engine_render.hpp"
 #include "cvars/vr_cvars_gore.hpp"
@@ -113,21 +115,19 @@ constexpr float healRate = 0.08f; // of the blood a step while healing (all of i
 static_assert(sizeof(Splat) == 20 * sizeof(float));
 
 ankerl::unordered_dense::map<const entity_t*, int> maskOf;
-GLuint fineArray = 0; // your own body's and hands' finer masks (vr_wounds_own_res): masks layers .. layers + ownSlots - 1
-GLuint bloodArray = 0; // ... and the blood on them that isn't theirs (spatter, gibs: one channel): healing leaves it
-                       // (chunky: your masks in the pool, a layer each, the last your body's right side's)
+qvk_image fineArray{}; // your own body's and hands' finer masks (vr_wounds_own_res): masks layers .. layers + ownSlots - 1
+qvk_image bloodArray{}; // ... and the blood on them that isn't theirs (spatter, gibs: one channel): healing leaves it
+                        // (chunky: your masks in the pool, a layer each, the last your body's right side's)
 bool foreign         = false;                     // painting blood that isn't yours (paintOnYou's): into bloodArray
 int  allocatedOwnRes = -1, allocatedBodyRes = -1; // routing changes also clear masks, even with the same array size
-GLuint washStencil = 0; // a depth-stencil texture as big as the largest mask: a wash takes its blood off each texel once
-int     washStencilSize = 0;
-double  lastTick        = -1.0;
-int     playerHealth    = -1000;
-za::U32 rng             = 0x9e3779b9u;
-bool    painting        = false;
-bool    chanOn[3]{true, true, true}; // vr_wounds, vr_wounds_burns, vr_wounds_wet as last seen
-bool    bloodOnly    = false;        // re-opening the player's wounds (reopen): their blood only, no char, no heat
-float   bloodShare   = 1.f;          // ... and how much of it (a wound bleeding back in: vr_gore_reopen_fade)
-bool    reopenSpread = true; // ... and its blood runs over the arms and onto what lies near (once, as it is half back)
+qvk_image washStencil[2]{};                       // transient depth-stencil, one size per array (pool and fine)
+double    lastTick     = -1.0;
+int       playerHealth = -1000;
+za::U32   rng          = 0x9e3779b9u;
+bool      chanOn[3]{true, true, true}; // vr_wounds, vr_wounds_burns, vr_wounds_wet as last seen
+bool      bloodOnly  = false;          // re-opening the player's wounds (reopen): their blood only, no char, no heat
+float     bloodShare = 1.f;            // ... and how much of it (a wound bleeding back in: vr_gore_reopen_fade)
+bool reopenSpread    = true; // ... and its blood runs over the arms and onto what lies near (once, as it is half back)
 
 // Blood on your weapons (vr_gore_gear) goes with the weapon: its id (QC vr_weaponinst.qc; a hand's STAT_QVR_WEAPONUID*,
 // a weapon prop's U_QVR_WEAPONUID) keys its mask, put each frame on whatever shows that id (gearFrame), kept (parked,
@@ -405,7 +405,7 @@ namespace detail
 namespace
 {
 
-[[nodiscard]] GLuint textureOf(int layer)
+[[nodiscard]] qvk_image textureOf(int layer)
 {
     return isFine(layer) ? fineArray : array;
 }
@@ -415,10 +415,6 @@ namespace
     return isFine(layer) ? layer - layers : layer;
 }
 
-[[nodiscard]] int sideOf(int layer)
-{
-    return isFine(layer) ? fineSize : layerSize;
-}
 
 // Your body's right side's layer: the last fine one, or with your body in the pool (vr_wounds_own_res 0, chunky) the
 // pool's last, an extra one (-1: none). Never another model's.
@@ -441,7 +437,7 @@ namespace detail
 {
 [[nodiscard]] int bloodLayerOf(int in)
 {
-    if (!bloodArray)
+    if (!bloodArray.id)
     {
         return -1;
     }
@@ -517,70 +513,53 @@ void rightBones(const qmodel_t* model, float out[2])
 } // namespace
 namespace detail
 {
-void attach(GLenum target, int layer)
-{
-    flushPaints();    // (what is queued drawn first: a subtract, a wash, a read back after it)
-    drawLater(layer); // (and what waits for a later frame, on this layer)
-    GL_FramebufferTextureLayerFunc(target, GL_COLOR_ATTACHMENT0, textureOf(layer), 0, layerIn(layer));
-}
-} // namespace detail
-namespace
-{
-
-// Your mask's other blood (bloodArray: not yours), for mask layer `in` (one of layersOf's).
-} // namespace
-namespace detail
-{
-void attachBlood(GLenum target, int in)
+// Reading or modifying a layer must see the queued splats, including a burn deferred on this layer.
+void readMask(int layer, int w, int h, qvk_format format, void* out, bool other)
 {
     flushPaints();
-    GL_FramebufferTextureLayerFunc(target, GL_COLOR_ATTACHMENT0, bloodArray, 0, bloodLayerOf(in));
+    drawLater(layer);
+    qvk_read(other ? bloodArray : textureOf(layer), 0, other ? bloodLayerOf(layer) : layerIn(layer), {0, 0, w, h}, format, out);
 }
 } // namespace detail
 namespace
 {
 
-// (GL_DeleteNativeTexture: out of the engine's bound-texture cache too, as the names come back at once in ensureTexture.)
 void releaseTexture()
 {
     woundsScratch.pending.targets.clear(); // (their layers gone)
     woundsScratch.later.clear();
     woundsScratch.nextOwn  = 0;
     woundsScratch.burnLast = false;
-    if (array)
+    qvk_image_destroy(&array);
+    qvk_image_destroy(&fineArray);
+    qvk_image_destroy(&bloodArray);
+    for (qvk_image& stencil : washStencil)
     {
-        GL_DeleteNativeTexture(array);
-        array = 0;
-    }
-    if (fineArray)
-    {
-        GL_DeleteNativeTexture(fineArray);
-        fineArray = 0;
-    }
-    if (bloodArray)
-    {
-        GL_DeleteNativeTexture(bloodArray);
-        bloodArray = 0;
+        qvk_image_destroy(&stencil);
     }
     fineSize = 0;
-    if (washStencil)
-    {
-        GL_DeleteNativeTexture(washStencil);
-        washStencil     = 0;
-        washStencilSize = 0;
-    }
-    if (fbo)
-    {
-        GL_DeleteFramebuffersFunc(1, &fbo);
-        fbo = 0;
-    }
-    layers = 0;
+    layers   = 0;
     masks.clear();
     maskOf.clear();
     resetGear();
 }
 
-// The texture array and its framebuffer, `poolSize()` layers, and the fine masks (made again, empty, when either changes).
+qvk_image makeArray(const char* name, qvk_format format, int size, int count)
+{
+    const qvk_image_desc desc{.name   = name,
+                              .format = format,
+                              .kind   = QVK_2D_ARRAY,
+                              .width  = size,
+                              .height = size,
+                              .layers = count,
+                              .use    = QVK_DRAWN | QVK_COPIED};
+    const qvk_image      image = qvk_image_create(&desc);
+    const float          clear[4]{};
+    qvk_image_clear(image, clear);
+    return image;
+}
+
+// The texture array, `poolSize()` layers, and the fine masks (made again, empty, when either changes).
 } // namespace
 namespace detail
 {
@@ -589,49 +568,24 @@ bool ensureTexture()
     const int wantOwn = ownRes(), wantBody = bodyRes();
     const int wantFine = za::max(wantOwn, wantBody);
     const int want     = poolSize() + (wantFine > 0 ? 0 : 1); // (chunky: your body's right side, an extra layer)
-    if (array && layers == want && fineSize == wantFine && allocatedOwnRes == wantOwn && allocatedBodyRes == wantBody)
+    if (array.id && layers == want && fineSize == wantFine && allocatedOwnRes == wantOwn && allocatedBodyRes == wantBody)
     {
         return true;
     }
     releaseTexture();
-    glGenTextures(1, &array);
-    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D_ARRAY, array);
-    GL_TexStorage3DFunc(GL_TEXTURE_2D_ARRAY, 1, GL_RGBA8, layerSize, layerSize, want);
-    GL_ObjectLabelFunc(GL_TEXTURE, array, -1, "wound slots"); // (vr_vram_report)
-    glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-    glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-    glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-    glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    array = makeArray("wound slots", QVK_RGBA8, layerSize, want);
     if (wantFine > 0)
     {
-        // Read smoothly (bilinear) on their own finer grid, not the skin's: soft edges, and a relief from their slopes.
-        glGenTextures(1, &fineArray);
-        GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D_ARRAY, fineArray);
-        GL_TexStorage3DFunc(GL_TEXTURE_2D_ARRAY, 1, GL_RGBA8, wantFine, wantFine, ownSlots);
-        GL_ObjectLabelFunc(GL_TEXTURE, fineArray, -1, "wound fine slots"); // (vr_vram_report)
-        glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-        glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-        glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-        glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+        fineArray = makeArray("wound fine slots", QVK_RGBA8, wantFine, ownSlots);
     }
     // The blood on you that isn't yours, one channel: healing takes your wounds' off, not it (water does). Fine: as the
     // fine masks, read smoothly; chunky (your masks in the pool): a pool layer's size, one each (the shader's texelFetch).
     const int otherSide = wantFine > 0 ? wantFine : layerSize;
-    glGenTextures(1, &bloodArray);
-    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D_ARRAY, bloodArray);
-    GL_TexStorage3DFunc(GL_TEXTURE_2D_ARRAY, 1, GL_R8, otherSide, otherSide, ownSlots);
-    GL_ObjectLabelFunc(GL_TEXTURE, bloodArray, -1, "wound blood slots"); // (vr_vram_report)
-    glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MIN_FILTER, wantFine > 0 ? GL_LINEAR : GL_NEAREST);
-    glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MAG_FILTER, wantFine > 0 ? GL_LINEAR : GL_NEAREST);
-    glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-    glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D_ARRAY, 0);
-    GL_GenFramebuffersFunc(1, &fbo);
-    GL_LabelNewFramebuffer(fbo, "wound slots");
-    layers           = want;
-    fineSize         = wantFine;
-    allocatedOwnRes  = wantOwn;
-    allocatedBodyRes = wantBody;
+    bloodArray          = makeArray("wound blood slots", QVK_R8, otherSide, ownSlots);
+    layers              = want;
+    fineSize            = wantFine;
+    allocatedOwnRes     = wantOwn;
+    allocatedBodyRes    = wantBody;
     masks.clear();
     masks.resize(static_cast<za::SizeT>(want + (wantFine > 0 ? ownSlots : 0)), Mask{});
     maskOf.clear();
@@ -654,44 +608,35 @@ namespace
 {
 
 // ----------------------------------------------------------------------------
-// Drawing into the masks: begun once for a frame's paints, in the view's setup (VR_SetupViewEntities, before R_RenderView).
-// Nothing reads back what was bound (a glGet waits for the driver's thread): at the end the window's framebuffer is
-// bound, as after the shadow maps; R_RenderScene binds the scene's target and sets its viewport before it draws.
-
-void begin()
+// One pass per mask layer, recorded before all views. Finish any earlier work on the layer before opening
+// its pass (drawLater can issue another pass). The model's skin, including a gun part, may use only part of it.
+qvk_cmd* maskPass(int in, bool other, bool wash = false, bool clear = false)
 {
-    if (painting)
-    {
-        return;
-    }
-    painting = true;
-    GL_BindFramebufferFunc(GL_DRAW_FRAMEBUFFER, fbo);
-}
-
-} // namespace
-namespace detail
-{
-void end()
-{
-    if (!painting)
-    {
-        return;
-    }
     flushPaints();
-    painting = false;
-    GL_BlendEquationFunc(GL_FUNC_ADD);
-    GL_SetState(GLS_BLEND_OPAQUE | GLS_CULL_BACK | GLS_ATTRIBS(0));
-    glBlendFunc(GL_ONE, GL_ZERO); // what GLS_BLEND_OPAQUE sets (the cache believes it)
-    GL_BindFramebufferFunc(GL_DRAW_FRAMEBUFFER, 0);
-}
-} // namespace detail
-namespace
-{
-
-void target(int layer, const Mask& m)
-{
-    attach(GL_DRAW_FRAMEBUFFER, layer);
-    glViewport(0, 0, m.w, m.h);
+    drawLater(in);
+    qvk_pass pass{.name  = wash    ? "wound wash"
+                           : clear ? "wound clear"
+                                   : "wound paint",
+                  .color = {{.image = other ? bloodArray : textureOf(in),
+                             .layer = other ? bloodLayerOf(in) : layerIn(in),
+                             .load  = clear ? QVK_CLEAR : QVK_LOAD}}};
+    if (wash)
+    {
+        const int            size    = qvk_image_info(pass.color[0].image)->width;
+        qvk_image&           stencil = washStencil[size != layerSize];
+        const qvk_image_desc desc{.name   = "gore wash stencil",
+                                  .format = R_DepthFormat(),
+                                  .width  = size,
+                                  .height = size,
+                                  .use    = QVK_DRAWN | QVK_TILE};
+        qvk_image_ensure(&stencil, &desc);
+        pass.depth        = {.image = stencil, .load = QVK_CLEAR, .store = QVK_DROP};
+        pass.stencil_drop = true;
+    }
+    qvk_cmd* const c = R_BeginPass(QVK_BEFORE, &pass, 1, nullptr);
+    const qvk_view none{};
+    qvk_set_view(c, &none);
+    return c;
 }
 
 // Takes `amount` (0..1 each: r g b a) off every texel of mask `layer` (all of its layer: 1 clears it; your body's: both
@@ -699,7 +644,6 @@ void target(int layer, const Mask& m)
 // `only`: that one of its layers (layersOf) alone.
 void subtract(int layer, const glm::vec4& amount, bool ownOnly = false, int only = -1)
 {
-    begin();
     const Mask& m = masks[static_cast<za::SizeT>(layer)];
     if (vr_wounds_debug.value >= 3)
     {
@@ -720,26 +664,18 @@ void subtract(int layer, const glm::vec4& amount, bool ownOnly = false, int only
         {
             continue;
         }
-        if (k < n)
+        const bool     clear = amount == glm::vec4{1.f};
+        qvk_cmd* const c     = maskPass(in[k % n], k >= n, false, clear);
+        if (!clear)
         {
-            attach(GL_DRAW_FRAMEBUFFER, in[k]);
+            const qvk_rect viewport{0, 0, m.w, m.h};
+            qvk_viewports(c, &viewport, 1);
+            const qvk_state state{.program = QVK_VIEWBLEND, .vertex = QVK_V_NONE, .blend = QVK_BLEND_REVSUB, .cull = QVK_CULL_NONE};
+            const qvk_block_viewblend block{.Color = {amount.r, amount.g, amount.b, amount.a}};
+            const qvk_draw_desc       draw{.state = &state, .block = &block, .blocksize = sizeof(block), .count = 3};
+            qvk_draw(c, &draw);
         }
-        else
-        {
-            attachBlood(GL_DRAW_FRAMEBUFFER, in[k - n]);
-        }
-        glViewport(0, 0, amount == glm::vec4{1.f} ? sideOf(layer) : m.w, amount == glm::vec4{1.f} ? sideOf(layer) : m.h);
-        GL_UseProgram(glprogs.viewblend);
-        GL_SetState(GLS_BLEND_OPAQUE | GLS_NO_ZTEST | GLS_NO_ZWRITE | GLS_CULL_NONE | GLS_ATTRIBS(0));
-        glBlendFunc(GL_ONE, GL_ONE);
-        GL_BlendEquationFunc(GL_FUNC_REVERSE_SUBTRACT);
-        GL_Uniform4fvFunc(0, 1, &amount.x);
-        // The view blend's blood (uniforms 2 and 4, vr_blood.h) off: the program keeps what V_PolyBlend's
-        // VR_BloodBind last set, and its blood-mixed colour would be subtracted instead of `amount`.
-        GL_Uniform4fFunc(2, 0.f, 0.f, 0.f, 0.f);
-        GL_Uniform4fFunc(4, 0.f, 0.f, 0.f, 0.f);
-        glDrawArrays(GL_TRIANGLES, 0, 3);
-        glBlendFunc(GL_ONE, GL_ZERO);
+        R_EndPass(c);
     }
 }
 
@@ -756,15 +692,15 @@ namespace
 
 // `n` splats painted on `e` into the bound layer (the blending set): an alias model by its skin, a held brush model (a
 // box) by its box (r_world.c's R_PaintBrushWounds).
-void paintModel(entity_t* e, int n, const float* splats, int side)
+void paintModel(entity_t* e, int n, const float* splats, int side, const qvk_state* state = nullptr)
 {
     if (e->model && e->model->type == mod_brush)
     {
-        R_PaintBrushWounds(e, n, splats, nullptr);
+        R_PaintBrushWounds(e, n, splats, state);
     }
     else
     {
-        R_PaintAliasWounds(e, n, splats, side);
+        R_PaintAliasWounds(e, n, splats, side, state);
     }
 }
 
@@ -833,32 +769,29 @@ void paintModel(entity_t* e, int n, const float* splats, int side)
 }
 
 // The bound layer's region for `e` drawn as `as` (one of its parts: its rows read further).
-void targetAs(const Mask& m, const entity_t* e, const entity_t* as)
+void targetAs(qvk_cmd* c, const Mask& m, const entity_t* e, const entity_t* as)
 {
-    glViewport(0, 0, m.w, as == e ? m.h : static_cast<int>(za::lround(static_cast<float>(m.h) * partRows(as, e))));
+    const qvk_rect viewport{0, 0, m.w, as == e ? m.h : static_cast<int>(za::lround(static_cast<float>(m.h) * partRows(as, e)))};
+    qvk_viewports(c, &viewport, 1);
 }
 
 // One layer's draw of a mask's queued paints (`in`, `side`: layersOf's).
 void drawPaint(const PaintTarget& p, const SplatList& splats, const int in, const int side)
 {
-    const Mask& m = masks[static_cast<za::SizeT>(p.layer)];
-    entity_t*   as[2];
-    const int   drawn = drawnAs(p.e, as);
-    target(in, m);
-    if (p.other) // (blood that isn't yours: its own channel, healing leaves it)
-    {
-        attachBlood(GL_DRAW_FRAMEBUFFER, in);
-    }
+    const Mask&    m = masks[static_cast<za::SizeT>(p.layer)];
+    entity_t*      as[2];
+    const int      drawn = drawnAs(p.e, as);
+    qvk_cmd* const c     = maskPass(in, p.other);
     for (int d = 0; d < drawn; d++)
     {
-        targetAs(m, p.e, as[d]);
+        targetAs(c, m, p.e, as[d]);
         for (za::SizeT i = 0; i < splats.size(); i += maxSplats)
         {
             const int n = static_cast<int>(za::min<za::SizeT>(maxSplats, splats.size() - i));
-            GL_BlendEquationFunc(GL_MAX);
             paintModel(as[d], n, &splats[i].v[0].x, side);
         }
     }
+    R_EndPass(c);
 }
 
 // The control of the tests and the measures: every paint and step in its own frame, on every mask, as it was.
@@ -889,21 +822,14 @@ void drawPaint(const PaintTarget& p, const SplatList& splats, const int in, cons
 void drawLaterAt(const za::SizeT i)
 {
     LaterPaint l = ZA_MOVE(woundsScratch.later[i]);
-    woundsScratch.later.erase(woundsScratch.later.begin() + i); // (first: attach asks for its layer's)
+    woundsScratch.later.erase(woundsScratch.later.begin() + i); // (first: maskPass asks for its layer's)
     const glm::vec3 moved = geom::vec(l.paint.e->origin) - l.at;
     for (Splat& s : l.splats)
     {
         s.v[0] += glm::vec4{moved, 0.f};
         s.v[3] += glm::vec4{moved, 0.f}; // (its noise with it: PaintBurn)
     }
-    const bool alone = !painting; // (a read back between two frames)
-    begin();
     drawPaint(l.paint, l.splats, l.in, l.side);
-    GL_BlendEquationFunc(GL_FUNC_ADD);
-    if (alone)
-    {
-        end();
-    }
 }
 
 } // namespace
@@ -926,7 +852,7 @@ void drawLater(const int in)
     }
 }
 
-// The frame's paints drawn (paint's queue): before anything else binds a mask (attach: a subtract, a wash, a
+// The frame's paints drawn (paint's queue): before anything else binds a mask (maskPass: a subtract, a wash, a
 // read back), a mask is freed or the frame's painting ends.
 void flushPaints()
 {
@@ -934,7 +860,7 @@ void flushPaints()
     PaintQueue& pending = woundsScratch.pending;
     if (pending.targets.empty())
         return;
-    drawing.targets.swap(pending.targets); // attach may ask to flush again
+    drawing.targets.swap(pending.targets); // maskPass may ask to flush again
     drawing.batches.swap(pending.batches);
     for (za::SizeT i = 0; i < drawing.targets.size(); ++i)
     {
@@ -958,7 +884,6 @@ void flushPaints()
             }
         }
     }
-    GL_BlendEquationFunc(GL_FUNC_ADD);
     drawing.targets.clear();
 }
 } // namespace detail
@@ -973,7 +898,6 @@ void paint(int layer, entity_t* e, const SplatList& splats)
     {
         return;
     }
-    begin();
     const bool other       = foreign && hasOther(layer);
     SplatList& batch       = woundsScratch.pending.batch(e, layer, other);
     const bool deduplicate = !allAtOnce();
@@ -2542,29 +2466,6 @@ bool waterSurface(const glm::vec3& p, float reach, float& surface)
     return true;
 }
 
-// The wash's stencil (washUnder), as big as the largest mask (made again when the fine masks' size changes).
-bool ensureWashStencil()
-{
-    const int size = za::max(layerSize, fineSize);
-    if (washStencil && washStencilSize == size)
-    {
-        return true;
-    }
-    if (washStencil)
-    {
-        GL_DeleteNativeTexture(washStencil);
-    }
-    glGenTextures(1, &washStencil);
-    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, washStencil);
-    GL_TexStorage2DFunc(GL_TEXTURE_2D, 1, GL_DEPTH24_STENCIL8, size, size);
-    GL_ObjectLabelFunc(GL_TEXTURE, washStencil, -1, "gore wash stencil"); // (vr_vram_report)
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, 0);
-    washStencilSize = size;
-    return true;
-}
-
 void washOff(int layer, entity_t* e, const Splat& s);
 
 // `amount` of the blood taken off mask `layer` (entity `e`, as drawn) under `surface`. Each texel once: the model is
@@ -2588,49 +2489,21 @@ void washOff(int layer, entity_t* e, const Splat& s)
     {
         return;
     }
-    begin();
-    const bool once = ensureWashStencil(); // (no stencil: as many times as drawn)
-    if (once)
-    {
-        GL_FramebufferTexture2DFunc(GL_DRAW_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_TEXTURE_2D, washStencil, 0);
-        glEnable(GL_STENCIL_TEST);
-        glStencilMask(0xFF);
-        glStencilFunc(GL_EQUAL, 0, 0xFF);
-        glStencilOp(GL_KEEP, GL_KEEP, GL_INCR);
-        glClearStencil(0);
-    }
-    int        in[2], side[2];
-    const int  n     = layersOf(layer, in, side);
-    const bool other = hasOther(layer);
+    const qvk_state washState{.blend = QVK_BLEND_REVSUB, .stencil = QVK_ST_WASH};
+    int             in[2], side[2];
+    const int       n     = layersOf(layer, in, side);
+    const bool      other = hasOther(layer);
     for (int k = 0; k < n * (other ? 2 : 1); k++) // (your masks': the blood on them that isn't yours too)
     {
-        target(in[k % n], masks[static_cast<za::SizeT>(layer)]);
-        if (k >= n)
-        {
-            attachBlood(GL_DRAW_FRAMEBUFFER, in[k - n]);
-        }
-        if (once)
-        {
-            glClear(GL_STENCIL_BUFFER_BIT);
-        }
-        // (the state's blending set first: R_PaintAliasWounds sets the same, leaving the function as it is)
-        GL_SetState(GLS_BLEND_OPAQUE | GLS_NO_ZTEST | GLS_NO_ZWRITE | GLS_CULL_NONE | GLS_ATTRIBS(0));
-        glBlendFunc(GL_ONE, GL_ONE);
-        GL_BlendEquationFunc(GL_FUNC_REVERSE_SUBTRACT);
-        entity_t* as[2];
+        qvk_cmd* const c = maskPass(in[k % n], k >= n, true);
+        entity_t*      as[2];
         const int drawn = drawnAs(e, as); // (the open super shotgun's parts: their texels apart, the stencil holds)
         for (int d = 0; d < drawn; d++)
         {
-            targetAs(masks[static_cast<za::SizeT>(layer)], e, as[d]);
-            paintModel(as[d], 1, &s.v[0].x, side[k % n]);
+            targetAs(c, masks[static_cast<za::SizeT>(layer)], e, as[d]);
+            paintModel(as[d], 1, &s.v[0].x, side[k % n], &washState);
         }
-        GL_BlendEquationFunc(GL_FUNC_ADD);
-        glBlendFunc(GL_ONE, GL_ZERO);
-    }
-    if (once)
-    {
-        glDisable(GL_STENCIL_TEST);
-        GL_FramebufferTexture2DFunc(GL_DRAW_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_TEXTURE_2D, 0, 0);
+        R_EndPass(c);
     }
 }
 
@@ -4094,12 +3967,7 @@ void maskBlood(int layer, int& count, double& sum, int region)
 {
     const Mask&      m = masks[static_cast<za::SizeT>(region >= 0 ? region : layer)];
     za::Vector<byte> rgba(static_cast<za::SizeT>(m.w) * static_cast<za::SizeT>(m.h) * 4);
-    GLint            previous = 0;
-    glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &previous);
-    GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, fbo);
-    attach(GL_READ_FRAMEBUFFER, layer);
-    glReadPixels(0, 0, m.w, m.h, GL_RGBA, GL_UNSIGNED_BYTE, rgba.data());
-    GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, static_cast<GLuint>(previous));
+    readMask(layer, m.w, m.h, QVK_RGBA8, rgba.data());
     count = 0;
     sum   = 0.0;
     for (za::SizeT p = 0; p < rgba.size(); p += 4)
@@ -4482,7 +4350,7 @@ void frame(const WorldStep&)
 {
     if (!enabled() || !glprogs.woundpaint[0])
     {
-        if (array)
+        if (array.id)
         {
             releaseTexture();
         }
@@ -4551,7 +4419,7 @@ void frame(const WorldStep&)
     }
     detail::rainTestFrame();
     ownFrame();
-    end(); // (the water dripping off what is wet: vr_drips.cpp, its own frame)
+    flushPaints(); // (the water dripping off what is wet: vr_drips.cpp, its own frame)
     lastPaintMs = static_cast<float>((Sys_DoubleTime() - t0) * 1000.0);
     if (lastPaintMs > 4.f)
     {
@@ -5080,7 +4948,7 @@ int shownMask(const entity_t* e)
 {
     const entity_t* key = e;
     const entity_t* gun = nullptr;
-    return e && array && !maskOf.empty() ? aliasMask(e, key, gun) : -1;
+    return e && array.id && !maskOf.empty() ? aliasMask(e, key, gun) : -1;
 }
 
 bool shownBlood(const entity_t* e, za::Vector<unsigned char>& out, int& w, int& h, int& layer)
@@ -5097,20 +4965,15 @@ bool shownBlood(const entity_t* e, za::Vector<unsigned char>& out, int& w, int& 
     out.resize(static_cast<za::SizeT>(w) * static_cast<za::SizeT>(h), 0);
     za::Vector<unsigned char> rgba(out.size() * 4, 0);
     int                       in[2], side[2];
-    const int                 n        = layersOf(layer, in, side);
-    GLint                     previous = 0;
-    glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &previous);
-    GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, fbo);
+    const int                 n = layersOf(layer, in, side);
     for (int k = 0; k < n; k++)
     {
-        attach(GL_READ_FRAMEBUFFER, in[k]);
-        glReadPixels(0, 0, w, h, GL_RGBA, GL_UNSIGNED_BYTE, rgba.data());
+        readMask(in[k], w, h, QVK_RGBA8, rgba.data());
         for (za::SizeT p = 0; p < out.size(); p++)
         {
             out[p] = za::max(out[p], za::max(rgba[p * 4], rgba[p * 4 + 1]));
         }
     }
-    GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, static_cast<GLuint>(previous));
     return true;
 }
 
@@ -5167,7 +5030,7 @@ extern "C" void VR_AliasWound(const entity_t* e, float out[4], float side[4])
     out[0] = out[1] = out[2] = out[3] = 0.f;
     side[0] = side[1] = side[2] = 0.f;
     side[3]                     = za::clamp(qvr::vr_wounds_blood_alpha.value, 0.f, 1.f);
-    if (!array)
+    if (!array.id)
     {
         return;
     }
@@ -5191,7 +5054,7 @@ extern "C" void VR_AliasWound(const entity_t* e, float out[4], float side[4])
         side[0] = m.sides[0];
         side[1] = m.sides[1];
     }
-    if (!isFine(layer) && m.otherSlot >= 0 && bloodArray)
+    if (!isFine(layer) && m.otherSlot >= 0 && bloodArray.id)
     {
         side[2] = -static_cast<float>(m.otherSlot + 1); // (chunky, yours: the blood on it not yours, its bloodArray layer)
     }
@@ -5217,7 +5080,7 @@ extern "C" void VR_BrushWound(const entity_t* e, float wound[4], float box[4])
     using namespace qvr::wounds;
     wound[0] = wound[1] = wound[2] = wound[3] = 0.f;
     box[0] = box[1] = box[2] = box[3] = 0.f;
-    if (!array || maskOf.empty())
+    if (!array.id || maskOf.empty())
     {
         return;
     }
@@ -5260,19 +5123,29 @@ extern "C" void VR_AliasWoundPaintSide(const entity_t* e, int side, float out[4]
     }
 }
 
+// The ordinary frame updates run at VR_SetupViewEntities, before drips. Finish any paints submitted since
+// then (including by another seat) before shadows and the round's views sample these images.
+extern "C" void VR_WoundBakes_Frame(const r_view_t*, int)
+{
+    qvr::wounds::detail::flushPaints();
+}
+
 extern "C" qvk_tex VR_WoundTexture(void)
 {
-    return qvr::wounds::array;
+    using namespace qvr::wounds;
+    return array.id ? qvk_sample(array, QVK_NEAREST) : 0;
 }
 
 extern "C" qvk_tex VR_WoundFineTexture(void)
 {
-    return qvr::wounds::fineArray;
+    using namespace qvr::wounds;
+    return fineArray.id ? qvk_sample(fineArray, QVK_LINEAR) : 0;
 }
 
 extern "C" qvk_tex VR_WoundBloodTexture(void)
 {
-    return qvr::wounds::bloodArray;
+    using namespace qvr::wounds;
+    return bloodArray.id ? qvk_sample(bloodArray, fineSize > 0 ? QVK_LINEAR : QVK_NEAREST) : 0;
 }
 
 extern "C" void VR_WoundFrameData(float out[2])

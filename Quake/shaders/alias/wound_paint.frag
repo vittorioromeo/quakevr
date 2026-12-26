@@ -10,14 +10,15 @@ layout(location=3) in vec3 in_nor;
 
 layout(location=0) out vec4 out_fragcolor;
 
+// Match the fused multiply-add of the original hashes. A rounding here can move a whole drop or spike.
 float PaintHash(float n)
 {
-	return fract(sin(n * 12.9898 + 4.1414) * 43758.5453);
+	return fract(sin(fma(n, 12.9898, 4.1414)) * 43758.5453);
 }
 
 float PaintHash3(vec3 p)
 {
-	p = fract(p * 0.3183099 + 0.1) * 17.0;
+	p = fract(fma(p, vec3(0.3183099), vec3(0.1))) * 17.0;
 	return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
 }
 

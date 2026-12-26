@@ -79,12 +79,7 @@ int boxCells(int layer, int cells[6], const glm::vec3& from)
 {
     const Mask&      m = masks[static_cast<za::SizeT>(layer)];
     za::Vector<byte> rgba(static_cast<za::SizeT>(m.w) * static_cast<za::SizeT>(m.h) * 4);
-    GLint            previous = 0;
-    glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &previous);
-    GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, fbo);
-    attach(GL_READ_FRAMEBUFFER, layer);
-    glReadPixels(0, 0, m.w, m.h, GL_RGBA, GL_UNSIGNED_BYTE, rgba.data());
-    GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, static_cast<GLuint>(previous));
+    readMask(layer, m.w, m.h, QVK_RGBA8, rgba.data());
     for (int i = 0; i < 6; i++)
     {
         cells[i] = 0;
@@ -120,15 +115,12 @@ void viewBlood(int count[3], double sum[3])
     view::woundTargets(own);
     const za::SizeT  side = static_cast<za::SizeT>(za::max(layerSize, fineSize));
     za::Vector<byte> rgba(side * side * 4);
-    GLint            previous = 0;
-    glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &previous);
-    GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, fbo);
     for (int part = 0; part < 3; part++)
     {
         entity_t* e     = own[part < 2 ? 1 + part : 0];
         count[part]     = -1;
         sum[part]       = 0.0;
-        const int layer = e && array ? acquire(e, true, false) : -1;
+        const int layer = e && array.id ? acquire(e, true, false) : -1;
         if (layer < 0)
         {
             continue;
@@ -142,13 +134,9 @@ void viewBlood(int count[3], double sum[3])
         {
             if (hasOther(layer))
             {
-                attachBlood(GL_READ_FRAMEBUFFER, in[k]);
-                glPixelStorei(GL_PACK_ALIGNMENT, 1); // (rows of any width)
-                glReadPixels(0, 0, m.w, m.h, GL_RED, GL_UNSIGNED_BYTE, other.data());
-                glPixelStorei(GL_PACK_ALIGNMENT, 4);
+                readMask(in[k], m.w, m.h, QVK_R8, other.data(), true);
             }
-            attach(GL_READ_FRAMEBUFFER, in[k]);
-            glReadPixels(0, 0, m.w, m.h, GL_RGBA, GL_UNSIGNED_BYTE, rgba.data());
+            readMask(in[k], m.w, m.h, QVK_RGBA8, rgba.data());
             for (int p = 0; p < m.w * m.h; p++)
             {
                 const int r = za::max<int>(rgba[static_cast<za::SizeT>(p) * 4], other[static_cast<za::SizeT>(p)]);
@@ -157,7 +145,6 @@ void viewBlood(int count[3], double sum[3])
             }
         }
     }
-    GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, static_cast<GLuint>(previous));
 }
 
 void printBoxCells(int layer, const glm::vec3& from, const char* fromName)
@@ -195,7 +182,7 @@ void handsTest_f()
         return;
     }
     smearHand(hand, za::max(1, static_cast<int>(amount * 4.f + 0.5f)), amount);
-    end();
+    flushPaints();
     Con_Printf("vr_gore_hands_test: a gib's blood on the %s hand\n", hand ? "main" : "off");
 }
 
@@ -242,7 +229,7 @@ void wristTest_f()
     }
     paint(layer, source, splats);
     bridgeOwnWound(source, splats);
-    end();
+    flushPaints();
     int after[2]{};
     for (int i = 0; i < 2; i++)
     {
@@ -290,7 +277,7 @@ void washTest_f()
             washed++;
         }
     }
-    end();
+    flushPaints();
     if (washed && cl.stats[STAT_HEALTH] > 0)
     {
         markWashed(); // as a wash: your wounds re-open after (vr_gore_reopen_delay), bleeding back in
@@ -331,7 +318,7 @@ void handsInfo_f()
                isGib(carried[0]) ? "(a gib)" : "",
                carried[1],
                isGib(carried[1]) ? "(a gib)" : "");
-    if (vr_wounds.value && array)
+    if (vr_wounds.value && array.id)
     {
         int    count[3];
         double sum[3];
@@ -350,7 +337,7 @@ void handsInfo_f()
         }
     }
     // Your gear's blood (vr_gore_gear): held, lying about, kept for a hand.
-    for (int i = 0; i < maskCount() && array; i++)
+    for (int i = 0; i < maskCount() && array.id; i++)
     {
         const Mask& m = masks[static_cast<za::SizeT>(i)];
         if (!m.gear || !m.ent)
@@ -397,7 +384,7 @@ void spatterTest_f()
     {
         const int hand = Cmd_Argc() > 2 && ZA_STRCMP(Cmd_Argv(2), "off") == 0 ? 0 : 1;
         armMarks(hand, Cmd_Argc() > 3 ? atoi(Cmd_Argv(3)) : 3, 1.f, 0.f, true);
-        end();
+        flushPaints();
         Con_Printf("vr_gore_spatter_test: bleeding marks on the %s forearm\n", hand ? "main" : "off");
         return;
     }
@@ -441,7 +428,7 @@ void spatterTest_f()
         SplatList       splats;
         splats.pushBack(spatterSplat(at, 26.f, 1.5f, 8.f, 0.3f, 1.f));
         paintOnYou(splats, at, 26.f, true);
-        end();
+        flushPaints();
         Con_Printf("vr_gore_spatter_test: blood just out from holster %d's weapon #%d\n", stat, holsterWeapon[stat]);
         return;
     }
@@ -496,7 +483,7 @@ void spatterTest_f()
                    ev.org.y,
                    ev.org.z);
     }
-    end();
+    flushPaints();
     if (prop && g && g->model && g->model->type == mod_brush)
     {
         if (const int layer = acquire(g, false, false); layer >= 0)
@@ -663,22 +650,15 @@ void readOwnMask(int layer, za::Vector<byte>& out)
     out.resize(static_cast<za::SizeT>(m.w) * static_cast<za::SizeT>(m.h), 0);
     za::Vector<byte> one(out.size(), 0);
     int              in[2], side[2];
-    const int        n        = layersOf(layer, in, side);
-    GLint            previous = 0;
-    glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &previous);
-    GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, fbo);
-    glPixelStorei(GL_PACK_ALIGNMENT, 1);
+    const int        n = layersOf(layer, in, side);
     for (int k = 0; k < n; k++)
     {
-        attach(GL_READ_FRAMEBUFFER, in[k]);
-        glReadPixels(0, 0, m.w, m.h, GL_RED, GL_UNSIGNED_BYTE, one.data());
+        readMask(in[k], m.w, m.h, QVK_R8, one.data());
         for (za::SizeT p = 0; p < out.size(); p++)
         {
             out[p] = za::max(out[p], one[p]);
         }
     }
-    glPixelStorei(GL_PACK_ALIGNMENT, 4);
-    GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, static_cast<GLuint>(previous));
 }
 
 } // namespace
@@ -817,7 +797,7 @@ void headWoundTest_f()
         splats.pushBack(woundSplat(at, headWoundR, n, -n, 1.f, headWoundR * 0.9f + 1.f, -0.25f, 0.f, paintBlood));
         kept.pushBack(splats[0]);
         paint(layer, own[0], splats);
-        end();
+        flushPaints();
         glm::vec3   middle;
         float       farthest = 0.f;
         const int   count    = headBlood(at, middle, farthest);
@@ -859,7 +839,7 @@ void headWoundTest_f()
     splats.clear();
     splats.pushBack(woundSplat(chestAt, 3.f, fwd, -fwd, 1.f, 3.7f, -0.25f, 0.f, paintBlood));
     paint(layer, own[0], splats);
-    end();
+    flushPaints();
     glm::vec3 middle;
     float     farthest  = 0.f;
     const int onHead    = headBlood(chestAt, middle, farthest);
@@ -881,7 +861,7 @@ void headWoundTest_f()
     {
         paint(layer, own[0], kept);
     }
-    end();
+    flushPaints();
     tally.verdict("head_wound_test");
 }
 
@@ -889,7 +869,7 @@ void headWoundTest_f()
 // heat as white), laid out as its skin.
 void dump_f()
 {
-    if (!array)
+    if (!array.id)
     {
         Con_Printf("vr_wounds_dump: no masks\n");
         return;
@@ -898,9 +878,6 @@ void dump_f()
     za::Vector<byte> rgba(side * side * 4);
     za::Vector<byte> rgb(side * side * 3);
     Sys_mkdir(va("%s/wounds", com_gamedir));
-    GLint previous = 0;
-    glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &previous);
-    GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, fbo);
     for (int i = 0; i < maskCount(); i++)
     {
         const Mask& m = masks[static_cast<za::SizeT>(i)];
@@ -912,8 +889,7 @@ void dump_f()
         const int n = layersOf(i, in, side);
         for (int k = 0; k < n; k++) // (your body's: its left side and middle, then its right side)
         {
-            attach(GL_READ_FRAMEBUFFER, in[k]);
-            glReadPixels(0, 0, m.w, m.h, GL_RGBA, GL_UNSIGNED_BYTE, rgba.data());
+            readMask(in[k], m.w, m.h, QVK_RGBA8, rgba.data());
             for (int p = 0; p < m.w * m.h; p++)
             {
                 // r blood, g char, b wetness; heat shown as white over them
@@ -936,7 +912,6 @@ void dump_f()
             Con_Printf("vr_wounds_dump: %s (%dx%d)\n", name, m.w, m.h);
         }
     }
-    GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, static_cast<GLuint>(previous));
 }
 
 // vr_wounds_info: the pool (layers used, what they are on) and the last paint's cost.

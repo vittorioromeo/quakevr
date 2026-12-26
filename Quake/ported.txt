@@ -204,3 +204,9 @@ vr/vr_humstudio.cpp
 vr/vr_barrelmask.cpp
 vr/vr_highlights.cpp
 vr/vr_arenaxray.cpp
+
+# F4: wounds and blood
+vr/vr_wounds.cpp
+vr/vr_wounds_diag.cpp
+vr/vr_blood.cpp
+vr/iw/r_alias_wounds.c

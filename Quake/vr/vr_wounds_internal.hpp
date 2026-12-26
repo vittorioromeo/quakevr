@@ -13,7 +13,7 @@
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
 #include "q_defs.h"
-#include "q_gl.h"
+#include "vk/qvk.h"
 #include "render.h"
 #include "gl_model.h"
 #include "vr_modelcollide.hpp"
@@ -103,7 +103,7 @@ struct Mask
     glm::vec4 owed[2]{glm::vec4{0.f}, glm::vec4{0.f}};
 };
 
-inline GLuint array = 0;
+inline qvk_image array{};
 
 struct LoggedWound
 {
@@ -129,7 +129,6 @@ inline constexpr int layerSize = 256; // a mask's largest side, in texels
 
 inline int fineSize = 0; // their side in texels (0: none; yours in the pool)
 
-inline GLuint fbo = 0;
 
 // The server's kinds (Quake/game/vr_wounds.cpp QVR_WOUND_*).
 enum Kind : int
@@ -175,7 +174,6 @@ inline int paintsTotal = 0;
 inline float lastPaintMs = 0.f;
 
 void                maskBlood(int layer, int& count, double& sum, int region = -1);
-void                end();
 int                 acquire(const entity_t* e, bool view, bool create, bool box = false);
 int                 layersOf(int layer, int out[2], int side[2]);
 bool                ensureTexture();
@@ -197,8 +195,7 @@ void                clearMask(int layer); // all of it, both sides, its blood no
     float            run,
     const glm::vec4& what);
 [[nodiscard]] bool hasOther(int layer);
-void               attachBlood(GLenum target, int in);
-void               attach(GLenum target, int layer);
+void               readMask(int layer, int w, int h, qvk_format format, void* out, bool other = false);
 
 // Your burns' paints waiting for a later frame on layer `in`, drawn now.
 void drawLater(int in);
