@@ -10,8 +10,7 @@
 //   depth cached once and the moving things' depth redrawn every frame; the world shader removes
 //   the light's baked share where only a moving thing blocks it.
 // - Dynamic lights on models per pixel (vr_dlight_models), shaded by angle and shadowed.
-// Everything is rendered once per frame and shared by both eyes. This is the renderer-specific
-// part of the module (OpenGL, Ironwail's shaders): a vkQuake port rewrites it.
+// A seat's eyes and portal views share the same two atlases, drawn in QVK_BEFORE.
 
 #pragma once
 
@@ -47,11 +46,10 @@ void               dlightRig(const dlight_t* dl);
 // its key and death time, every frame it is kept.
 void dlightSpot(const dlight_t* dl, const glm::vec3& dir, float innerDegrees, float outerDegrees);
 
-// The dynamic lights' shadow atlas this frame (VR_DlightShadow's tiles; the world's ShadowAtlas, unit 4): the
-// texture, its 1x1 placeholder when none is made, 0 before the first frame (vr_grass.cpp: the blades' shadows).
+// The dynamic lights' atlas this frame (VR_DlightShadow's tiles), zero if none was made.
 qvk_tex shadowAtlasTexture();
 
-// The shadow maps' passes so far (VR_RenderShadowMaps: one per seat a frame, ROUND26 "shadowonce"): a number that
+// The shadow maps' passes so far (VR_ShadowMaps_Frame: one per seat a frame, ROUND26 "shadowonce"): a number that
 // changes whenever the atlas's tiles (and VR_DlightShadow's slots) were drawn again. vr_debug_views counts them; the
 // grass refills its lights' shadow slots when it changed (another seat's pass).
 [[nodiscard]] int shadowPasses();
@@ -97,8 +95,7 @@ int takeWorldUnlitViews();
 // ... drawn split by surface (vr_gl_world_unlit 2, C4v: the "split" column), then 0 again.
 int takeWorldSplitViews();
 
-// vr_gles_readback_test's part: the shadow atlases' depth read by glGetTexImage and by its ES form (copied as bits
-// to an R32UI texture), counted the same or not (nothing for an atlas not made).
+// vr_gles_readback_test: a D32F read of each live atlas, checking normalized depth values.
 void readbackTest(int& passed, int& failed);
 
 // The load's prewarm (deeppc2): the shadow atlases made at the sizes the map's first shadow pass makes them at.

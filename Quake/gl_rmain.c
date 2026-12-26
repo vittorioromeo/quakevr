@@ -492,9 +492,14 @@ static struct
 	bool kept; // in a round: each of its views begins with them
 } r_view_visedicts;
 
+void R_RestoreViewEntities (void)
+{
+	cl_numvisedicts = r_view_visedicts.count; // R_AddStaticModels only appends
+}
+
 static void R_VisedictsBack (void)
 {
-	cl_numvisedicts = r_view_visedicts.count;
+	R_RestoreViewEntities ();
 	memcpy (cl_visedicts, r_view_visedicts.list, r_view_visedicts.count * sizeof(r_view_visedicts.list[0]));
 }
 // QVR END
@@ -974,7 +979,7 @@ void R_SetupView (r_view_t *v)
 	R_SortEntities ();
 	VR_ProfileEnd (); // QVR
 
-	VR_RenderShadowMaps (); // QVR: vr/vr_lighting.cpp
+	VR_ShadowView (v); // QVR: vr/vr_lighting.cpp
 
 	VR_ProfileBegin ("lights"); // QVR: profile
 	R_PushDlights ();

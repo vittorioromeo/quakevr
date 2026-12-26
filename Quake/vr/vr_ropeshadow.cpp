@@ -27,8 +27,9 @@
 #include "cvars/vr_cvars_rope.hpp"
 #include "vr_climbrope.hpp"
 #include "vr_engine_render.hpp"
-#include "vr_gfx.hpp"
-#include "vr_glutil_gl.hpp"
+#include "r_passes.h"
+#include "qvk_programs.h"
+#include "Zancle/Base/Memcpy.hpp"
 #include "vr_profile.hpp"
 #include "vr_testkit.hpp"
 
@@ -51,18 +52,6 @@ constexpr float CHAIN_SCALE = 0.3f; // a chain's tube radius, times its thicknes
 constexpr float ROPE_SCALE  = 0.5f; // a rope's or pole's (its drawn radius)
 constexpr int   QUERIES     = 64;   // tiles a frame whose rope texels the test counts (more: uncounted)
 
-// Six vertices a quad, SIDES quads round each pair of consecutive rings: the tube's own (vr_gfx_gl.cpp tube), depth
-// only. A run of ropes is one draw: each rope's rings are closed by a ring of no radius at either end, so the joins
-// between two ropes are lines (no pixels) and each end a cap.
-constexpr const char* vertexShader = ""; // Quake/shaders/lighting/rope_shadow.vert
-
-struct Program
-{
-    GLuint id{0};
-    bool   failed{false};
-};
-Program program; // seat-shared: the one GL context's
-
 // A rope of the pass: its rings first .. first + count in the pass's buffer, its box (with its radius).
 struct Prepared
 {
@@ -78,8 +67,7 @@ struct Pass
     za::Vector<glm::vec3>             curve;
     za::Vector<Ring>                  rings;
     za::Vector<Prepared>              prepared;
-    GLuint                            buffer{0};
-    GLbyte*                           offset{nullptr};
+    qvk_range                         ringsBuffer{};
     bool                              ready{false};
 };
 Pass pass; // seat-shared: one shadow pass at a time
@@ -94,32 +82,23 @@ struct Stats
     int             ropeDraws{0};             // ropes drawn, summed over the tiles
     int             testDraws{0};             // ... into the test light's tiles (vr_rope_shadow_test)
     int             flashLights{0};           // your flashlight's spot among the shadowed lights
-    int             draws{0};                 // glDrawArrays calls
+    int             draws{0};                 // draw calls
     double          cpuMs{0.0};
     za::Vector<int> keys;       // the shadowed lights' keys
     int             queried{0}; // tiles counted (the test's queries begun)
     int             flashQueried{0};
-    GLuint          queries[QUERIES]{};
+    qvk_query       queries[QUERIES]{};
     bool            queryFlash[QUERIES]{};
 };
 Stats stats; // seat-shared
 
 void resetStats()
 {
-    GLuint queries[QUERIES];
-    for (int i = 0; i < QUERIES; ++i)
-    {
-        queries[i] = stats.queries[i];
-    }
     za::Vector<int> keys;
     keys.swap(stats.keys);
     keys.clear();
     stats = Stats{};
     stats.keys.swap(keys);
-    for (int i = 0; i < QUERIES; ++i)
-    {
-        stats.queries[i] = queries[i];
-    }
     stats.frame = host_framecount;
 }
 
@@ -149,8 +128,10 @@ struct Test
     glm::vec3      chainMid{0.f}, ropeMid{0.f}, eye{0.f};
     bool           haveRope{false};
     bool           torchToggled{false};
-    // the last frame's samples, read in frame()
-    int texelTiles{0}, flashTexelTiles{0};
+    // A tile query finishes when the core collects this frame's results, a few frames later.
+    int       pending{0};
+    qvk_query queries[QUERIES]{};
+    int       texelTiles{0}, flashTexelTiles{0};
 };
 Test test; // seat-shared
 
@@ -192,16 +173,6 @@ int forcedMode()
         return bench.mode;
     }
     return -1;
-}
-
-[[nodiscard]] bool ensureProgram()
-{
-    if (!program.id && !program.failed)
-    {
-        program.id     = gfx::glProgram(vertexShader, nullptr, "vr rope shadow");
-        program.failed = !program.id;
-    }
-    return program.id != 0;
 }
 
 // Whether the box lo..hi may be in a shadow tile's view (`vp`: w the distance along the axis, the tile -w..w across):
@@ -295,14 +266,6 @@ int mode()
     return forced >= 0 ? forced : za::clamp(static_cast<int>(vr_rope_shadows.value), 0, 2);
 }
 
-void warm()
-{
-    if (vr_rope_shadows.value != 0.f)
-    {
-        (void)ensureProgram();
-    }
-}
-
 bool beginPass(const Light* lights, int count)
 {
     const double start = Sys_DoubleTime();
@@ -325,7 +288,7 @@ bool beginPass(const Light* lights, int count)
             any = true;
         }
     }
-    if (!any || !ensureProgram())
+    if (!any)
     {
         return false;
     }
@@ -359,8 +322,8 @@ bool beginPass(const Light* lights, int count)
     stats.rings += static_cast<int>(pass.rings.size());
     if (!pass.rings.empty())
     {
-        GL_Upload(GL_SHADER_STORAGE_BUFFER, pass.rings.data(), pass.rings.size() * sizeof(Ring), &pass.buffer, &pass.offset);
-        pass.ready = true;
+        pass.ringsBuffer = qvk_upload(pass.rings.data(), static_cast<uint32_t>(pass.rings.size() * sizeof(Ring)));
+        pass.ready       = true;
     }
     stats.cpuMs += (Sys_DoubleTime() - start) * 1000.0;
     return pass.ready;
@@ -373,14 +336,14 @@ void drawTile(const float* viewProj, const glm::vec3& center, float reach, int k
         return;
     }
     QVR_GPU_PROFILE("rope shadows");
-    glm::mat4 vp;
-    for (int c = 0; c < 4; ++c)
-    {
-        for (int r = 0; r < 4; ++r)
-        {
-            vp[c][r] = viewProj[c * 4 + r];
-        }
-    }
+    qvk_cmd* const c = R_OpenPass(nullptr);
+    glm::mat4      vp;
+    ZA_MEMCPY(&vp[0][0], viewProj, sizeof(vp));
+    qvk_block_rope_shadow block{};
+    ZA_MEMCPY(block.MVP, viewProj, sizeof(block.MVP));
+    block.Sides = SIDES;
+    const qvk_state state{.program = QVK_ROPE_SHADOW, .vertex = QVK_V_NONE, .cull = QVK_CULL_NONE, .z = QVK_Z_WRITE};
+    const qvk_bind  rings{0, pass.ringsBuffer};
     // Runs of consecutive ropes in the tile: a draw each.
     int        runFirst = -1, runEnd = -1, drawn = 0;
     const bool counting = test.step != Step::Off && stats.queried < QUERIES && (key == TEST_KEY || flashlight);
@@ -394,34 +357,23 @@ void drawTile(const float* viewProj, const glm::vec3& center, float reach, int k
         if (!begun)
         {
             begun = true;
-            GL_UseProgram(program.id);
-            GL_SetState(GLS_BLEND_OPAQUE | GLS_CULL_NONE | GLS_ATTRIBS(0));
-            GL_UniformMatrix4fvFunc(0, 1, GL_FALSE, viewProj);
-            GL_Uniform1iFunc(1, SIDES);
-            GL_BindBufferRange(GL_SHADER_STORAGE_BUFFER,
-                               0,
-                               pass.buffer,
-                               reinterpret_cast<GLintptr>(pass.offset),
-                               static_cast<GLsizeiptr>(pass.rings.size() * sizeof(Ring)));
             if (counting)
             {
-                if (!stats.queries[0])
-                {
-                    GL_GenQueriesFunc(QUERIES, stats.queries);
-                }
                 stats.queryFlash[stats.queried] = flashlight;
-                GL_BeginQueryFunc(GL_ANY_SAMPLES_PASSED, stats.queries[stats.queried]);
+                stats.queries[stats.queried]    = qvk_query_begin(c, QVK_Q_ANY, "rope shadow");
             }
         }
-        glDrawArrays(GL_TRIANGLES, runFirst * SIDES * 6, (runEnd - runFirst - 1) * SIDES * 6);
+        const qvk_draw_desc draw{.state      = &state,
+                                 .block      = &block,
+                                 .blocksize  = sizeof(block),
+                                 .storage    = &rings,
+                                 .numstorage = 1,
+                                 .count      = static_cast<uint32_t>((runEnd - runFirst - 1) * SIDES * 6),
+                                 .first      = static_cast<uint32_t>(runFirst * SIDES * 6)};
+        qvk_draw(c, &draw);
         stats.draws++;
         runFirst = -1;
     };
-    // Binding 0 borrowed (the scene's lights): put back after.
-    GLuint     savedBuffer = 0;
-    GLintptr   savedOffset = 0;
-    GLsizeiptr savedSize   = 0;
-    const bool saved       = GL_GetShaderStorageRange(0, &savedBuffer, &savedOffset, &savedSize);
     for (const Prepared& p : pass.prepared)
     {
         if (!boxReaches(p.lo, p.hi, center, reach) || !boxInView(vp, p.lo, p.hi))
@@ -441,13 +393,9 @@ void drawTile(const float* viewProj, const glm::vec3& center, float reach, int k
     {
         if (counting)
         {
-            GL_EndQueryFunc(GL_ANY_SAMPLES_PASSED);
+            qvk_query_end(c, stats.queries[stats.queried]);
             stats.queried++;
             stats.flashQueried += flashlight ? 1 : 0;
-        }
-        if (saved && savedBuffer)
-        {
-            GL_BindBufferRange(GL_SHADER_STORAGE_BUFFER, 0, savedBuffer, savedOffset, savedSize);
         }
         stats.tiles++;
         stats.flashTiles += flashlight ? 1 : 0;
@@ -610,18 +558,32 @@ void pickTargets()
     return chain && rope;
 }
 
-// The last frame's counted tiles: how many had a rope texel nearer the light than the world behind it.
-void readQueries()
+// Keep the first measured frame of this test step until its tile queries finish.
+bool readQueries(bool flashlight)
 {
-    test.texelTiles      = 0;
-    test.flashTexelTiles = 0;
-    for (int q = 0; q < stats.queried; ++q)
+    if (!test.pending)
     {
-        GLuint any = 0;
-        GL_GetQueryObjectuivFunc(stats.queries[q], GL_QUERY_RESULT, &any);
-        test.texelTiles += (any && !stats.queryFlash[q]) ? 1 : 0;
-        test.flashTexelTiles += (any && stats.queryFlash[q]) ? 1 : 0;
+        for (int q = 0; q < stats.queried; ++q)
+        {
+            if (stats.queryFlash[q] == flashlight)
+            {
+                test.queries[test.pending++] = stats.queries[q];
+            }
+        }
     }
+    int hits = 0;
+    for (int q = 0; q < test.pending; ++q)
+    {
+        uint64_t out[4];
+        if (!qvk_query_done(test.queries[q], out))
+        {
+            return false;
+        }
+        hits += out[0] != 0;
+    }
+    (flashlight ? test.flashTexelTiles : test.texelTiles) = hits;
+    test.pending                                          = 0;
+    return true;
 }
 
 [[nodiscard]] bool frameOk()
@@ -646,10 +608,6 @@ void testFrame()
         return;
     }
     const bool fresh = frameOk();
-    if (fresh)
-    {
-        readQueries();
-    }
     switch (t.step)
     {
         case Step::Load:
@@ -687,6 +645,10 @@ void testFrame()
         case Step::AllRope:
             if (lightShadowed(TEST_KEY) && t.frames > 1) // (a frame for this step's mode to be the pass's)
             {
+                if (!readQueries(false))
+                {
+                    break;
+                }
                 const bool  chain = t.step == Step::AllChain;
                 const char* what  = chain ? "chain" : "rope";
                 t.tally.check(stats.testDraws > 0, TEST, va("All Lights: the %s drawn into the test light's tiles", what));
@@ -740,7 +702,7 @@ void testFrame()
             }
             break;
         case Step::Torch:
-            if (fresh && stats.flashTiles > 0 && t.frames > 1)
+            if (fresh && stats.flashTiles > 0 && t.frames > 1 && readQueries(true))
             {
                 t.tally.check(t.flashTexelTiles > 0, TEST, "Flashlight: the chain's texels in front of the world in its tile");
                 Con_Printf(

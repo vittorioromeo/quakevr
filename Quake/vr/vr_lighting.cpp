@@ -21,7 +21,8 @@
 #include "vr_ropeshadow.hpp"
 #include "vr_geomod.hpp"
 #include "vr_worldcells.hpp"
-#include "vr_glsl_surface.h"
+#include "r_passes.h"
+#include "qvk_programs.h"
 #include "cvars/vr_cvars_flashlight.hpp"
 #include "cvars/vr_cvars_misc_a.hpp"
 #include "cvars/vr_cvars_misc_c.hpp"
@@ -97,7 +98,6 @@
 #include "Zancle/Math/Sqrt.hpp"
 #include "vr_api_host.h"
 #include "vr_api_fs.h"
-#include "q_gltypes.h"
 #include "vr_api_render.h"
 #include "vr_weather.hpp"
 #include "vr_entlists.hpp"
@@ -126,73 +126,17 @@ constexpr Face faces[6] = {
 };
 
 // ----------------------------------------------------------------------------
-// GL resources
-
-GLuint depthProgram        = 0;
-GLuint depthLayeredProgram = 0; // vr_shadow_layered's (gl_viewport_layer_able)
-// geomodphys: the world's casters with the carved world's discard (QVR_WORLD_HOLES_DISCARD: the world's own faces
-// inside a promoted box, as its drawn pass discards them), for a light that reaches a box; the same depth elsewhere.
-GLuint depthHolesProgram        = 0; // seat-shared: the GL context's (one for every seat)
-GLuint depthHolesLayeredProgram = 0; // seat-shared: the GL context's
+// Reversed-Z shadow maps
 
 using DepthTarget = gfx::RenderTarget;
 
 DepthTarget atlas;       // rendered every frame: dynamic lights, and map lights' moving casters
 DepthTarget staticAtlas; // map lights' world depth, cached
-DepthTarget noAtlas;     // 1 x 1, bound for an atlas not made (shadows off, no map lights): a shadow sampler on a unit
-                         // without a depth texture is undefined behaviour (a GL debug warning every draw)
-// GPU time of the shadow pass: begin and end timestamps, a few frames in flight.
+// Query results arrive when the core recycles a frame. Never wait for them during play.
 constexpr int timerFrames = 4;
-GLuint        timers[timerFrames][2]{};
-bool          timerPending[timerFrames]{};
+qvk_query     timers[timerFrames]{};
 int           timerIndex = 0;
 float         lastMs     = 0.f;
-
-bool ensureProgram()
-{
-    if (depthProgram)
-    {
-        return true;
-    }
-    // (QVR_HOLES: the world's position on to holesFs, the carved world's discard)
-    static constexpr const char* vsBody = ""; // Quake/shaders/lighting/shadow.vert
-    // (the world's casters only: their positions are the world's; QVR_CF_WORLD_STATIC always theirs)
-    static constexpr const char* holesFs = ""; // Quake/shaders/lighting/shadow_holes.frag
-    char                         vs[1024];
-    q_snprintf(vs, sizeof(vs), "#version 430\n%s", vsBody);
-    depthProgram = gfx::glProgram(vs, nullptr, "vr shadow depth");
-    gfx::ownDeferred(depthProgram, nullptr); // (no flag: asked again at its next use, as a failed make was)
-    if (depthProgram && !depthHolesProgram)
-    {
-        q_snprintf(vs, sizeof(vs), "#version 430\n#define QVR_HOLES\n%s", vsBody);
-        depthHolesProgram = gfx::glProgram(vs, holesFs, "vr shadow depth holes");
-        gfx::ownDeferred(depthHolesProgram, nullptr);
-    }
-    if (depthProgram && gl_viewport_layer_able && !depthLayeredProgram)
-    {
-        // The world's and the brush casters' for vr_shadow_layered: a draw's (Entry >> 3) matrices into the face (Entry
-        // & 7) and its viewport, each draw's instances its faces; the same arithmetic as the one above.
-        static constexpr const char* extensions[4] =
-            {"", "GL_ARB_shader_viewport_layer_array", "GL_AMD_vertex_shader_viewport_index", "GL_NV_viewport_array2"};
-        static constexpr const char* layeredBody = ""; // Quake/shaders/lighting/shadow_layered.vert
-        char                         source[1536];
-        q_snprintf(source,
-                   sizeof(source),
-                   "#version 430\n#extension %s : require\n%s",
-                   extensions[za::clamp(gl_viewport_layer_able, 1, 3)],
-                   layeredBody);
-        depthLayeredProgram = gfx::glProgram(source, nullptr, "vr shadow depth layered");
-        gfx::ownDeferred(depthLayeredProgram, nullptr);
-        q_snprintf(source,
-                   sizeof(source),
-                   "#version 430\n#extension %s : require\n#define QVR_HOLES\n%s",
-                   extensions[za::clamp(gl_viewport_layer_able, 1, 3)],
-                   layeredBody);
-        depthHolesLayeredProgram = gfx::glProgram(source, holesFs, "vr shadow depth layered holes");
-        gfx::ownDeferred(depthHolesLayeredProgram, nullptr);
-    }
-    return depthProgram != 0;
-}
 
 void destroy(DepthTarget& t)
 {
@@ -211,10 +155,9 @@ bool ensure(DepthTarget& t, int width, int height, const char* name)
                                    height,
                                    gfx::RenderTargetFormat{.format = QVK_D32F, .sampler = QVK_LINEAR | QVK_SHADOW},
                                    name);
-    GL_BindFramebufferFunc(GL_FRAMEBUFFER, 0);
     if (!complete)
     {
-        Con_Warning("VR lighting: %s framebuffer incomplete\n", name);
+        Con_Warning("VR lighting: %s could not be allocated\n", name);
         return false;
     }
     return true;
@@ -297,15 +240,19 @@ void viewFrustum(const glm::vec3& light, const ShadowView& v, float size, mplane
     }
 }
 
-// The shadow pass's faces culled to the view's frustum (viewVisible), or all of them: a pass whose views include ones
-// through a teleporter (their frusta elsewhere) draws every face (shadowonce). seat-shared: set by each pass.
-bool cullToView = true;
-
-// Whether a view's pyramid (out to `radius`) can reach what the eyes see: its apex and far corners
-// all outside one view frustum plane (with a margin for the other eye) means it cannot.
-bool viewVisible(const glm::vec3& light, const ShadowView& v, float radius)
+// All the cameras of this round. A cached world tile and a light's source side at a gate must cover
+// every direction. A round with a view through a gate keeps every face too (shadowonce).
+struct Cameras
 {
-    if (!cullToView)
+    const r_view_t* views{};
+    int             count{}; // zero means no culling
+};
+
+// A pyramid can reach a camera if its apex and far corners aren't all outside the same plane.
+// Keep the original 16-unit margin about the eyes.
+bool viewVisible(Cameras cameras, const glm::vec3& light, const ShadowView& v, float radius)
+{
+    if (!cameras.count)
     {
         return true;
     }
@@ -318,24 +265,24 @@ bool viewVisible(const glm::vec3& light, const ShadowView& v, float radius)
             pts[n++] = light + (v.fwd + (v.right * sx + v.up * sy) * v.spread) * radius;
         }
     }
-    for (int p = 0; p < 4; p++)
+    for (int i = 0; i < cameras.count; ++i)
     {
-        const glm::vec3 normal{frustum[p].normal[0], frustum[p].normal[1], frustum[p].normal[2]};
-        bool            allOut = true;
-        for (const glm::vec3& pt : pts)
+        bool visible = true;
+        for (const auto& plane : cameras.views[i].frustum)
         {
-            if (glm::dot(normal, pt) - frustum[p].dist > -16.f)
+            const glm::vec3 normal{plane[0], plane[1], plane[2]};
+            if (!za::anyOf(pts, pts + 5, [&](const glm::vec3& pt) { return glm::dot(normal, pt) - plane[3] > -16.f; }))
             {
-                allOut = false;
+                visible = false;
                 break;
             }
         }
-        if (allOut)
+        if (visible)
         {
-            return false;
+            return true;
         }
     }
-    return true;
+    return false;
 }
 
 // The smallest sphere round a spot light's cone out to `radius` (outer cone's cosine `c`): must
@@ -473,9 +420,9 @@ bool castersInBatchOrder(const entity_t* a, const entity_t* b)
 }
 struct IndirectCommand
 {
-    GLuint count, instanceCount, firstIndex;
-    GLint  baseVertex;
-    GLuint baseInstance;
+    uint32_t count, instanceCount, firstIndex;
+    int32_t  baseVertex;
+    uint32_t baseInstance;
 };
 
 // A shadow map's draw's buffers (the main thread).
@@ -658,10 +605,14 @@ void collectAliases(const glm::vec3& light, float radius, int ownEntity, bool se
 {
     aliasCasters.clear();
     const int selfCasters = self ? static_cast<int>(vr_shadow_self.value) : 0;
+    if (!r_drawentities.value && !bothRooms)
+    {
+        return;
+    }
     for (int i = 0; i < cl_numvisedicts; i++)
     {
         entity_t* e = cl_visedicts[i];
-        if (!e->model || e->model->type != mod_alias || (e->model->flags & MOD_NOSHADOW) ||
+        if (!e->model || VR_EntityModelStale(e) || e->model->type != mod_alias || (e->model->flags & MOD_NOSHADOW) ||
             e->alpha != ENTALPHA_DEFAULT || e == &cl_entities[ownEntity])
         {
             continue;
@@ -710,8 +661,8 @@ int   modelsDrawn = 0; // model draws, over all faces
 float cpuMs       = 0.f;
 
 // geomodphys: the light being drawn reaches a carved box: its world casters are drawn with the discard
-// (depthHolesProgram), so its light goes through a hole and into a crater, and stops at what is left. No box (vr_geomod
-// 0's case): never. seat-shared: set by renderLight for its own draws.
+// (shadow_depth_holes), so its light goes through a hole and into a crater, and stops at what is left. No box
+// (vr_geomod 0's case): never. seat-shared: set by renderLight for its own draws.
 bool     worldHoles        = false; // seat-shared: set and read within one renderLight
 int      holesLights       = 0;     // seat-shared: lights drawn so, every seat's (lighting::carvedShadowLights)
 int      holesRedraws      = 0;     // seat-shared: map lights' cached world depth drawn again (carvedShadowRedraws)
@@ -721,7 +672,7 @@ cells::Taken      slotsCarveTaken;                                           // 
 
 [[nodiscard]] bool holesNear(const glm::vec3& p, float radius)
 {
-    if (!depthHolesProgram || geomod::boxCount() == 0)
+    if (geomod::boxCount() == 0)
     {
         return false;
     }
@@ -738,31 +689,79 @@ cells::Taken      slotsCarveTaken;                                           // 
     return false;
 }
 
-glm::vec4 aliasShadowClip{0.f, 0.f, 0.f, 1.f};
-
-// questopt5-8: the plane each program was last sent this frame (VR_AliasShadowClip, direct-mapped by program name): the
-// alias batches sent it for each batch, mostly the same plane to a program that holds it already. A frame's only (a
-// program deleted and its name made again holds 0s). r_perf_off 32: sent always.
-struct ShadowClipSent
+// One pass per atlas. A face changes the viewport and (for non-layered models) the view block,
+// never the attachment. R_OpenPass supplies this view to the alias renderer.
+struct AtlasPass
 {
-    GLuint       program = 0;
-    unsigned int serial  = 0;
-    glm::vec4    plane{0.f};
-};
-ShadowClipSent shadowClipSent[32]; // seat-shared: the GL context's programs (one context for every seat)
+    Cameras  cameras{};
+    r_view_t view{};
+    qvk_cmd* cmd{};
 
-void drawIndices(const glm::mat4& mvp, za::SizeT first, za::SizeT count, const glm::vec4& clip)
+    void begin(const DepthTarget& target, bool cached)
+    {
+        view.kind                      = R_VIEW_STILL;
+        view.eyes                      = 1;
+        view.samples                   = 1;
+        view.stream                    = QVK_BEFORE;
+        view.zbuffer                   = target.image;
+        view.width                     = target.width;
+        view.height                    = target.height;
+        view.set.storage[QVK_VS_HOLES] = VR_GeomodBoxes();
+        const qvk_pass pass{.name  = cached ? "shadow static atlas" : "shadow atlas",
+                            .depth = {.image = target.image, .load = cached ? QVK_LOAD : QVK_CLEAR}};
+        cmd = R_BeginPass(QVK_BEFORE, &pass, 1, &view);
+        qvk_set_view(cmd, &view.set);
+    }
+
+    void aliasFace(const glm::mat4& vp)
+    {
+        ZA_MEMCPY(view.viewproj[0], &vp[0][0], sizeof(view.viewproj[0]));
+        R_EyesBlock(&view, view.zbuffer);
+        qvk_set_view(cmd, &view.set);
+    }
+};
+
+qvk_rect tile(const ShadowView& v, float size)
+{
+    return {static_cast<int>(v.at.x), static_cast<int>(v.at.y), static_cast<int>(size), static_cast<int>(size)};
+}
+
+template <class T>
+qvk_range upload(const za::Vector<T>& data)
+{
+    return qvk_upload(data.data(), static_cast<uint32_t>(data.size() * sizeof(T)));
+}
+
+void drawIndices(qvk_cmd*         c,
+                 qvk_range        ibuf,
+                 const glm::mat4& mvp,
+                 za::SizeT        first,
+                 za::SizeT        count,
+                 const glm::vec4& clip,
+                 bool             holes,
+                 bool             clipped)
 {
     if (!count)
     {
         return;
     }
-    GL_UniformMatrix4fvFunc(0, 1, GL_FALSE, &mvp[0][0]);
-    GL_Uniform4fvFunc(4, 1, &clip[0]);
-    glDrawElements(GL_TRIANGLES,
-                   static_cast<GLsizei>(count),
-                   GL_UNSIGNED_INT,
-                   reinterpret_cast<const void*>(first * sizeof(za::U32)));
+    qvk_block_shadow_depth block;
+    ZA_MEMCPY(block.MVP, &mvp[0][0], sizeof(block.MVP));
+    ZA_MEMCPY(block.ClipPlane, &clip[0], sizeof(block.ClipPlane));
+    const qvk_state     state{.program = static_cast<uint16_t>(holes ? QVK_SHADOW_DEPTH_HOLES : QVK_SHADOW_DEPTH),
+                              .vertex  = QVK_V_SHADOW,
+                              .cull    = QVK_CULL_NONE,
+                              .z       = QVK_Z_WRITE,
+                              .planes  = static_cast<uint8_t>(clipped)};
+    const qvk_draw_desc draw{.state      = &state,
+                             .block      = &block,
+                             .blocksize  = sizeof(block),
+                             .vertices   = {qvk_all(gl_bmodel_vbo)},
+                             .indices    = ibuf,
+                             .indexbytes = 4,
+                             .count      = static_cast<uint32_t>(count),
+                             .first      = static_cast<uint32_t>(first)};
+    qvk_draw(c, &draw);
 }
 
 bool sphereInView(const mplane_t planes[4], const float c[3], float r)
@@ -826,14 +825,14 @@ bool viewHasCasters(const glm::vec3&                 light,
 }
 
 // vr_shadow_layered: a light's casters drawn once into all its faces (each face a viewport, chosen in the vertex
-// shader: gl_viewport_layer_able), instead of once per face. layeredOverride -1 as the cvar says, 0 or 1 forced
+// shader: viewport indexing), instead of once per face. layeredOverride -1 as the cvar says, 0 or 1 forced
 // (vr_shadow_layered_check).
 int layeredOverride = -1;
 
 bool layeredShadows()
 {
     const bool on = layeredOverride >= 0 ? layeredOverride != 0 : vr_shadow_layered.value != 0.f;
-    return on && gl_viewport_layer_able && depthLayeredProgram && glprogs.alias_depth_layered[0];
+    return on && qvk_device()->viewport_index;
 }
 
 // A light's views drawn at once (renderLight, vr_shadow_layered): the same depth as a face at a time. The world and the
@@ -841,7 +840,8 @@ bool layeredShadows()
 // reaches by the same tests a face at a time makes (R_CullModelForEntity on the face's frustum, the view entities'
 // wider sphere, the posed ones in every face), set up once (lerp, matrices, bones); the holey-skinned ones (their
 // fragment shader's alpha test) a face at a time after.
-void drawLayered(const glm::vec3&  light,
+void drawLayered(AtlasPass&        pass,
+                 const glm::vec3&  light,
                  float             radius,
                  const ShadowView* views,
                  int               numViews,
@@ -851,18 +851,20 @@ void drawLayered(const glm::vec3&  light,
                  bool              aliases,
                  unsigned*         faceMask,
                  const glm::vec4&  plane,
-                 GLuint            ibuf,
-                 GLbyte*           iofs)
+                 qvk_range         ibuf,
+                 bool              clipped)
 {
+    qvk_rect       rects[6]{};
     CasterScratch& cs = casterScratch;
     glm::mat4      vps[6]{};
     mplane_t       planes[6][4]{};
     unsigned       visible    = 0u;
-    GLuint         numVisible = 0;
+    uint32_t       numVisible = 0;
     for (int face = 0; face < numViews; face++)
     {
         const ShadowView& view = views[face];
-        if (!viewVisible(light, view, radius))
+        rects[face]            = tile(view, size);
+        if (!viewVisible(pass.cameras, light, view, radius))
         {
             continue;
         }
@@ -870,12 +872,6 @@ void drawLayered(const glm::vec3&  light,
         numVisible++;
         vps[face] = viewProj(light, view, size);
         viewFrustum(light, view, size, planes[face]);
-        // As glViewport's integers a face at a time.
-        GL_ViewportIndexedfFunc(static_cast<GLuint>(face),
-                                static_cast<float>(static_cast<int>(view.at.x)),
-                                static_cast<float>(static_cast<int>(view.at.y)),
-                                static_cast<float>(static_cast<int>(size)),
-                                static_cast<float>(static_cast<int>(size)));
         facesDrawn++;
         if (faceMask && viewHasCasters(light, view, size, brushes, aliases, cs.posed, planes[face]))
         {
@@ -887,21 +883,21 @@ void drawLayered(const glm::vec3&  light,
         return;
     }
 
+    qvk_viewports(pass.cmd, rects, numViews);
     if (!indices.empty() && (worldCount || (brushes && !brushCasters.empty())))
     {
         cs.draws.clear();
         cs.entries.clear();
         cs.commands.clear();
-        const za::SizeT base = reinterpret_cast<za::UIntPtrT>(iofs) / sizeof(za::U32);
-        const auto      add  = [&](za::SizeT first, za::SizeT count, const glm::mat4* model, const glm::vec4& clip)
+        const auto add = [&](za::SizeT first, za::SizeT count, const glm::mat4* model, const glm::vec4& clip)
         {
             if (!count)
             {
                 return;
             }
-            const za::U32 draw         = static_cast<za::U32>(cs.draws.size());
-            LayeredDraw&  d            = cs.draws.emplaceBack();
-            const GLuint  baseInstance = static_cast<GLuint>(cs.entries.size());
+            const za::U32  draw         = static_cast<za::U32>(cs.draws.size());
+            LayeredDraw&   d            = cs.draws.emplaceBack();
+            const uint32_t baseInstance = static_cast<uint32_t>(cs.entries.size());
             for (int face = 0; face < 6; face++)
             {
                 d.mvp[face] = glm::mat4{0.f};
@@ -912,8 +908,7 @@ void drawLayered(const glm::vec3&  light,
                 }
             }
             d.clip = clip;
-            cs.commands.pushBack(
-                {static_cast<GLuint>(count), numVisible, static_cast<GLuint>(base + first), 0, baseInstance});
+            cs.commands.pushBack({static_cast<uint32_t>(count), numVisible, static_cast<uint32_t>(first), 0, baseInstance});
         };
         add(0, worldCount, nullptr, plane);
         for (za::SizeT i = 0; brushes && i < cs.brushModels.size(); i++)
@@ -922,44 +917,34 @@ void drawLayered(const glm::vec3&  light,
         }
         if (!cs.commands.empty())
         {
-            GLuint          drawBuf = 0, entryBuf = 0, commandBuf = 0;
-            GLbyte *        drawOfs = nullptr, *entryOfs = nullptr, *commandOfs = nullptr;
-            const za::SizeT drawBytes = cs.draws.size() * sizeof(LayeredDraw);
-            GL_Upload(GL_SHADER_STORAGE_BUFFER, cs.draws.data(), drawBytes, &drawBuf, &drawOfs);
-            GL_Upload(GL_ARRAY_BUFFER, cs.entries.data(), cs.entries.size() * sizeof(za::U32), &entryBuf, &entryOfs);
-            GL_Upload(GL_DRAW_INDIRECT_BUFFER,
-                      cs.commands.data(),
-                      cs.commands.size() * sizeof(IndirectCommand),
-                      &commandBuf,
-                      &commandOfs);
-            GL_UseProgram(depthLayeredProgram);
-            GL_SetState(GLS_BLEND_OPAQUE | GLS_CULL_NONE | GLS_ATTRIBS(2) | GLS_INSTANCED_ATTRIBS(1));
-            GL_BindBufferRange(GL_SHADER_STORAGE_BUFFER,
-                               7,
-                               drawBuf,
-                               reinterpret_cast<GLintptr>(drawOfs),
-                               static_cast<GLsizeiptr>(drawBytes));
-            GL_BindBuffer(GL_ARRAY_BUFFER, entryBuf);
-            GL_VertexAttribIPointerFunc(0, 1, GL_UNSIGNED_INT, 0, entryOfs);
-            GL_BindBuffer(GL_ARRAY_BUFFER, gl_bmodel_vbo.id);
-            GL_VertexAttribPointerFunc(1, 3, GL_FLOAT, GL_FALSE, sizeof(glvert_t), nullptr);
-            GL_BindBuffer(GL_ELEMENT_ARRAY_BUFFER, ibuf);
-            GL_BindBuffer(GL_DRAW_INDIRECT_BUFFER, commandBuf);
-            // geomodphys: the world's command (the first) with the carved world's discard, the brushes' as before
-            const za::SizeT holed = worldCount && worldHoles && depthHolesLayeredProgram ? 1 : 0;
-            if (holed)
+            const qvk_bind draws{7, upload(cs.draws)};
+            qvk_state      state{.program = QVK_SHADOW_DEPTH_LAYERED,
+                                 .vertex  = QVK_V_SHADOW_FACES,
+                                 .cull    = QVK_CULL_NONE,
+                                 .z       = QVK_Z_WRITE,
+                                 .planes  = static_cast<uint8_t>(clipped)};
+            qvk_draw_desc  d{.state       = &state,
+                             .storage     = &draws,
+                             .numstorage  = 1,
+                             .vertices    = {qvk_all(gl_bmodel_vbo), upload(cs.entries)},
+                             .indices     = ibuf,
+                             .indexbytes  = 4,
+                             .indirect    = upload(cs.commands),
+                             .numindirect = static_cast<uint32_t>(cs.commands.size())};
+            // Only the world's command (first) uses the discard inside a carved box.
+            if (worldHoles)
             {
-                GL_UseProgram(depthHolesLayeredProgram);
-                GL_MultiDrawElementsIndirectFunc(GL_TRIANGLES, GL_UNSIGNED_INT, commandOfs, 1, sizeof(IndirectCommand));
-                GL_UseProgram(depthLayeredProgram);
+                state.program = QVK_SHADOW_DEPTH_LAYERED_HOLES;
+                d.numindirect = 1;
+                qvk_draw(pass.cmd, &d);
+                state.program = QVK_SHADOW_DEPTH_LAYERED;
+                d.indirect.ofs += sizeof(IndirectCommand);
+                d.indirect.size -= sizeof(IndirectCommand);
+                d.numindirect = static_cast<uint32_t>(cs.commands.size() - 1);
             }
-            if (cs.commands.size() > holed)
+            if (d.numindirect)
             {
-                GL_MultiDrawElementsIndirectFunc(GL_TRIANGLES,
-                                                 GL_UNSIGNED_INT,
-                                                 commandOfs + holed * sizeof(IndirectCommand),
-                                                 static_cast<GLsizei>(cs.commands.size() - holed),
-                                                 sizeof(IndirectCommand));
+                qvk_draw(pass.cmd, &d);
             }
         }
     }
@@ -1026,7 +1011,7 @@ void drawLayered(const glm::vec3&  light,
             QVR_TRACY_CALL("shadow alias layered draw",
                            R_DrawAliasModelsDepthLayered(cs.layered.data(), static_cast<int>(cs.layered.size()), &vps[0][0][0]));
         }
-        // The holey ones a face at a time (glViewport sets every viewport: after the layered draws).
+        // The holey ones a face at a time, after the layered draws.
         for (int face = 0; face < numViews && !cs.holey.empty(); face++)
         {
             cs.faceCasters.clear();
@@ -1042,8 +1027,8 @@ void drawLayered(const glm::vec3&  light,
                 continue;
             }
             za::quickSort(cs.faceCasters.begin(), cs.faceCasters.end(), castersInBatchOrder); // (as a face at a time's)
-            const ShadowView& view = views[face];
-            glViewport(static_cast<int>(view.at.x), static_cast<int>(view.at.y), static_cast<int>(size), static_cast<int>(size));
+            qvk_viewports(pass.cmd, &rects[face], 1);
+            pass.aliasFace(vps[face]);
             mplane_t savedFrustum[4];
             ZA_MEMCPY(savedFrustum, frustum, sizeof(savedFrustum));
             ZA_MEMCPY(frustum, planes[face], sizeof(planes[face]));
@@ -1060,7 +1045,7 @@ void drawLayered(const glm::vec3&  light,
 // Renders a light's views (tiles of `size` texels) in `target`: `worldCount` indices of the world
 // (from 0), the brush casters, and the alias casters. faceMask: the views drawn with moving casters
 // in them (viewHasCasters), for the world shader to skip the others' lookups (MapLightShadow).
-void renderLight(DepthTarget&      target,
+void renderLight(AtlasPass&        pass,
                  const glm::vec3&  light,
                  float             radius,
                  const ShadowView* views,
@@ -1073,18 +1058,9 @@ void renderLight(DepthTarget&      target,
                  const glm::vec4*  clip     = nullptr)
 {
     const glm::vec4 plane = clip ? *clip : glm::vec4{0.f, 0.f, 0.f, 1.f};
-    aliasShadowClip       = plane;
-    if (clip)
-    {
-        glEnable(GL_CLIP_DISTANCE0);
-    }
-    const bool anyGeometry = !indices.empty();
-    GLuint     ibuf        = 0;
-    GLbyte*    iofs        = nullptr;
-    if (anyGeometry)
-    {
-        GL_Upload(GL_ELEMENT_ARRAY_BUFFER, indices.data(), indices.size() * sizeof(za::U32), &ibuf, &iofs);
-    }
+    R_AliasShadowClip(clip ? &plane[0] : nullptr);
+    const bool      anyGeometry = !indices.empty();
+    const qvk_range ibuf        = anyGeometry ? upload(indices) : qvk_range{};
 
     // The brush casters' model matrices, the same for every face.
     za::Vector<glm::mat4>& brushModels = casterScratch.brushModels;
@@ -1121,24 +1097,23 @@ void renderLight(DepthTarget&      target,
     worldHoles = worldCount && holesNear(light, radius);
     if (worldHoles)
     {
-        VR_GeomodBoxesBind(); // (binding 11: the boxes, as the world's drawn pass reads them)
         holesLights++;
     }
 
-    GL_BindFramebufferFunc(GL_FRAMEBUFFER, target.fbo);
     const bool layered = layeredShadows();
     if (layered)
     {
-        drawLayered(light, radius, views, numViews, size, worldCount, brushes, aliases, faceMask, plane, ibuf, iofs);
+        drawLayered(pass, light, radius, views, numViews, size, worldCount, brushes, aliases, faceMask, plane, ibuf, clip != nullptr);
     }
     for (int face = 0; !layered && face < numViews; face++) // a face at a time (vr_shadow_layered 0, or no extension)
     {
         const ShadowView& view = views[face];
-        if (!viewVisible(light, view, radius))
+        if (!viewVisible(pass.cameras, light, view, radius))
         {
             continue;
         }
-        glViewport(static_cast<int>(view.at.x), static_cast<int>(view.at.y), static_cast<int>(size), static_cast<int>(size));
+        const qvk_rect rect = tile(view, size);
+        qvk_viewports(pass.cmd, &rect, 1);
         const glm::mat4 vp = viewProj(light, view, size);
         facesDrawn++;
         if (faceMask && viewHasCasters(light, view, size, brushes, aliases, posed))
@@ -1148,28 +1123,17 @@ void renderLight(DepthTarget&      target,
 
         if (anyGeometry && (worldCount || (brushes && !brushCasters.empty())))
         {
-            GL_UseProgram(depthProgram);
-            GL_SetState(GLS_BLEND_OPAQUE | GLS_CULL_NONE | GLS_ATTRIBS(1));
-            GL_BindBuffer(GL_ARRAY_BUFFER, gl_bmodel_vbo.id);
-            GL_VertexAttribPointerFunc(0, 3, GL_FLOAT, GL_FALSE, sizeof(glvert_t), nullptr);
-            GL_BindBuffer(GL_ELEMENT_ARRAY_BUFFER, ibuf);
-            const za::SizeT base = reinterpret_cast<za::UIntPtrT>(iofs) / sizeof(za::U32);
-            if (worldCount && worldHoles && depthHolesProgram) // (geomodphys: the carved world's discard)
-            {
-                GL_UseProgram(depthHolesProgram);
-                drawIndices(vp, base, worldCount, plane);
-                GL_UseProgram(depthProgram);
-            }
-            else
-            {
-                drawIndices(vp, base, worldCount, plane);
-            }
+            drawIndices(pass.cmd, ibuf, vp, 0, worldCount, plane, worldHoles, clip != nullptr);
             for (za::SizeT i = 0; i < brushModels.size(); i++)
             {
-                drawIndices(vp * brushModels[i],
-                            base + brushCasters[i].first,
+                drawIndices(pass.cmd,
+                            ibuf,
+                            vp * brushModels[i],
+                            brushCasters[i].first,
                             brushCasters[i].count,
-                            glm::transpose(brushModels[i]) * plane);
+                            glm::transpose(brushModels[i]) * plane,
+                            false,
+                            clip != nullptr);
             }
         }
 
@@ -1201,6 +1165,7 @@ void renderLight(DepthTarget&      target,
                 float savedViewProj[16];
                 ZA_MEMCPY(savedViewProj, r_matviewproj, sizeof(savedViewProj));
                 ZA_MEMCPY(r_matviewproj, &vp[0][0], sizeof(r_matviewproj));
+                pass.aliasFace(vp);
                 R_DrawAliasModelsDepth(faceCasters.data(), static_cast<int>(faceCasters.size())); // no lighting set up
                 modelsDrawn += static_cast<int>(faceCasters.size());
                 ZA_MEMCPY(r_matviewproj, savedViewProj, sizeof(savedViewProj));
@@ -1208,11 +1173,7 @@ void renderLight(DepthTarget&      target,
             ZA_MEMCPY(frustum, savedFrustum, sizeof(savedFrustum));
         }
     }
-    if (clip)
-    {
-        glDisable(GL_CLIP_DISTANCE0);
-    }
-    aliasShadowClip = glm::vec4{0.f, 0.f, 0.f, 1.f};
+    R_AliasShadowClip(nullptr);
 }
 
 // grassshade (vr_grass_shadows, a trial): a light's shadow tiles get the grass near the light too (vr_grass.cpp
@@ -1220,28 +1181,19 @@ void renderLight(DepthTarget&      target,
 // blades and monsters in its light. Flashlight (1): your flashlight's spot tile only. All lights (2, grassshade2):
 // every shadowed dynamic light's (a point light's six cube faces, those the light reaches past the near plane), the
 // flashlight always and the vr_grass_shadow_lights others nearest you (pickGrassLights).
-void grassShadow(DepthTarget&      target,
-                 const dlight_t&   l,
-                 const ShadowView* views,
-                 int               numViews,
-                 float             size,
-                 const glm::vec3&  center,
-                 float             reach)
+void grassShadow(AtlasPass& pass, const dlight_t& l, const ShadowView* views, int numViews, float size, const glm::vec3& center, float reach)
 {
     QVR_PROFILE("shadow grass");
     const glm::vec3 p{l.origin[0], l.origin[1], l.origin[2]};
-    GL_BindFramebufferFunc(GL_FRAMEBUFFER, target.fbo);
     grass::shadowLightBegin();
     for (int v = 0; v < numViews; ++v)
     {
-        if (numViews > 1 && !viewVisible(p, views[v], l.radius))
+        if (numViews > 1 && !viewVisible(pass.cameras, p, views[v], l.radius))
         {
             continue;
         }
-        glViewport(static_cast<int>(views[v].at.x),
-                   static_cast<int>(views[v].at.y),
-                   static_cast<int>(size),
-                   static_cast<int>(size));
+        const qvk_rect rect = tile(views[v], size);
+        qvk_viewports(pass.cmd, &rect, 1);
         const glm::mat4 vp = viewProj(p, views[v], size);
         grass::drawShadow(&vp[0][0], p, center, reach);
     }
@@ -1249,7 +1201,7 @@ void grassShadow(DepthTarget&      target,
 
 // ropeshadow (vr_rope_shadows): a light's tiles get the climbable ropes, chains and poles near it (vr_ropeshadow.cpp
 // drawTile: their tubes, depth only), after its world, doors and models.
-void ropeShadow(DepthTarget&      target,
+void ropeShadow(AtlasPass&        pass,
                 const dlight_t&   l,
                 const ShadowView* views,
                 int               numViews,
@@ -1260,17 +1212,14 @@ void ropeShadow(DepthTarget&      target,
 {
     QVR_PROFILE("shadow ropes");
     const glm::vec3 p{l.origin[0], l.origin[1], l.origin[2]};
-    GL_BindFramebufferFunc(GL_FRAMEBUFFER, target.fbo);
     for (int v = 0; v < numViews; ++v)
     {
-        if (numViews > 1 && !viewVisible(p, views[v], l.radius))
+        if (numViews > 1 && !viewVisible(pass.cameras, p, views[v], l.radius))
         {
             continue;
         }
-        glViewport(static_cast<int>(views[v].at.x),
-                   static_cast<int>(views[v].at.y),
-                   static_cast<int>(size),
-                   static_cast<int>(size));
+        const qvk_rect rect = tile(views[v], size);
+        qvk_viewports(pass.cmd, &rect, 1);
         const glm::mat4 vp = viewProj(p, views[v], size);
         ropeshadow::drawTile(&vp[0][0], center, reach, l.key, flash);
     }
@@ -1560,10 +1509,11 @@ struct ShadowScratch
     za::Vector<Candidate> mapCandidates;    // the map lights near the viewer
     za::Vector<Request>   requests;         // the faces packed into the atlas
     za::Vector<Request>   estimate;         // a map's lights' faces at once (atlasEstimate)
-    BrushCandidates       brushCandidates;  // the frame's brush entities (VR_RenderShadowMaps: an AD map has hundreds)
+    za::Vector<qvk_query> checkTimers;      // vr_shadow_layered_check: one query per measured pass
+    BrushCandidates       brushCandidates;  // the frame's brush entities (VR_ShadowMaps_Frame: an AD map has hundreds)
     auto                  members()
     {
-        return qvr::mem::list(dlightCandidates, dlightFading, mapCandidates, requests, estimate, brushCandidates);
+        return qvr::mem::list(dlightCandidates, dlightFading, mapCandidates, requests, estimate, brushCandidates, checkTimers);
     }
 };
 mem::Scratch<ShadowScratch> shadowScratch{"shadow lights"};
@@ -1577,7 +1527,7 @@ mem::Scratch<ShadowScratch> shadowScratch{"shadow lights"};
 // teleporter, its camera's (`eye`: the shadow pass is the camera's, shadowonce), not the gate view's leaf.
 [[nodiscard]] const byte* viewPVS(const glm::vec3& eye)
 {
-    mleaf_t* leaf = portals::viewing() ? Mod_PointInLeaf(const_cast<float*>(&eye.x), cl.worldmodel) : r_viewleaf;
+    mleaf_t* leaf = Mod_PointInLeaf(const_cast<float*>(&eye.x), cl.worldmodel);
     if (!leaf || leaf->contents == CONTENTS_SOLID)
     {
         return nullptr;
@@ -1759,13 +1709,10 @@ void staticAtlasSize(int used, float size, int& w, int& h)
     h                 = static_cast<int>(2.f * size) * ((used + columns - 1) / columns);
 }
 
-// The atlas's width: vr_shadow_atlas, at most 8192, the driver's largest texture, and 4096 in GL safe mode
-// (vr_glsafe.cpp).
+// The atlas's width: vr_shadow_atlas, capped at the device limit and 8192.
 [[nodiscard]] int atlasWidth()
 {
-    const float atlasMax = VR_GLSafeOff(VR_GLSAFE_SHADOW_ATLAS)
-                               ? 4096.f
-                               : static_cast<float>(za::clamp(gl_max_texture_size, 1024, 8192));
+    const float atlasMax = static_cast<float>(za::clamp(qvk_device()->max_image, 1024, 8192));
     return static_cast<int>(pow2Floor(za::clamp(vr_shadow_atlas.value, 1024.f, atlasMax)));
 }
 
@@ -2062,33 +2009,18 @@ AtlasGrowth atlasGrowth;
     {
         grow = atlas.tex && atlas.width == width && atlas.height < width;
     }
-    double start = 0.0;
-    if (grow && vr_shadow_stats.value != 0.f)
-    {
-        glFinish(); // timed up to the GPU having made and cleared it
-    }
-    start = Sys_DoubleTime();
+    const double start = Sys_DoubleTime();
     if (!ensure(atlas, width, height, "shadow atlas"))
     {
         return false;
     }
     if (grow)
     {
-        if (vr_shadow_stats.value != 0.f)
-        {
-            GL_BindFramebufferFunc(GL_FRAMEBUFFER, atlas.fbo);
-            glDisable(GL_SCISSOR_TEST);
-            GL_SetState(glstate & ~GLS_NO_ZWRITE);
-            GL_ClearDepthfFunc(0.f);
-            glClear(GL_DEPTH_BUFFER_BIT);
-            GL_BindFramebufferFunc(GL_FRAMEBUFFER, 0);
-            glFinish();
-        }
         atlasGrowth.lastMs = static_cast<float>((Sys_DoubleTime() - start) * 1000.0);
         atlasGrowth.grows++;
         if (vr_shadow_stats.value != 0.f)
         {
-            Con_Printf("shadow atlas: grew to %d x %d (%d MB) in %.2f ms\n",
+            Con_Printf("shadow atlas: grew to %d x %d (%d MB) in %.2f ms CPU\n",
                        atlas.width,
                        atlas.height,
                        atlas.width / 1024 * (atlas.height / 256),
@@ -2111,7 +2043,7 @@ struct PortalLight
 za::Array<PortalLight, 2> portalLights;
 int                       portalLightCount = 0;
 
-void selectPortalLights(const glm::vec3& eye)
+void selectPortalLights(const glm::vec3& eye, Cameras cameras)
 {
     portalLightCount = 0;
     if (!r_dynamic.value)
@@ -2132,17 +2064,17 @@ void selectPortalLights(const glm::vec3& eye)
         {
             const auto&     gate       = gates[j];
             const glm::vec3 virtualPos = gate.turn * (pos - gate.from) + gate.to;
-            bool            visible    = true;
-            for (const mplane_t& p : frustum)
+            bool            visible    = !cameras.count;
+            for (int k = 0; !visible && k < cameras.count; ++k)
             {
-                if (!cullToView)
+                visible = true;
+                for (const auto& p : cameras.views[k].frustum)
                 {
-                    break; // (a pass for views through gates too: any light through a gate may be seen)
-                }
-                if (glm::dot(geom::vec(p.normal), virtualPos) - p.dist + l.radius < 0.f)
-                {
-                    visible = false;
-                    break;
+                    if (glm::dot(glm::vec3{p[0], p[1], p[2]}, virtualPos) - p[3] + l.radius < 0.f)
+                    {
+                        visible = false;
+                        break;
+                    }
                 }
             }
             if (!visible)
@@ -2185,27 +2117,22 @@ void selectPortalLights(const glm::vec3& eye)
     }
 }
 
-void renderPortalLight(PortalLight& l, const BrushCandidates& candidates)
+void renderPortalLight(AtlasPass& pass, PortalLight& l, const BrushCandidates& candidates)
 {
     const dlight_t& source = cl_dlights[l.index];
     const glm::vec3 origin{source.origin[0], source.origin[1], source.origin[2]};
     const int       own = source.key > 0 && source.key < cl.num_entities ? source.key : 0;
-    mplane_t        saved[4];
-    ZA_MEMCPY(saved, frustum, sizeof(saved));
     // Source occlusion is evaluated at the entry point, before the source's backing wall.
-    // These tiles cannot be culled by the destination camera.
-    for (mplane_t& p : frustum)
-    {
-        p.dist = -1e9f;
-    }
+    const Cameras saved = pass.cameras;
+    pass.cameras        = {};
     ShadowView views[6];
     indices.clear();
     collectWorld(cl.worldmodel->nodes, origin, source.radius);
     za::SizeT worldCount = indices.size();
     collectBrushes(candidates, origin, source.radius, false);
     collectAliases(origin, source.radius, own, source.key != cl.viewentity, true);
-    renderLight(atlas, origin, source.radius, views, cubeViews(l.sourceTile, l.size, views), l.size, worldCount, true, true);
-    ZA_MEMCPY(frustum, saved, sizeof(saved));
+    renderLight(pass, origin, source.radius, views, cubeViews(l.sourceTile, l.size, views), l.size, worldCount, true, true);
+    pass.cameras           = saved;
     const glm::vec3 normal = l.gate.turn * -l.gate.normal;
     const glm::vec4 clip{normal, -glm::dot(normal, l.gate.to)};
     indices.clear();
@@ -2213,7 +2140,7 @@ void renderPortalLight(PortalLight& l, const BrushCandidates& candidates)
     worldCount = indices.size();
     collectBrushes(candidates, l.pos, source.radius, false);
     collectAliases(l.pos, source.radius, own, source.key != cl.viewentity, true);
-    renderLight(atlas, l.pos, source.radius, views, cubeViews(l.exitTile, l.size, views), l.size, worldCount, true, true, nullptr, &clip);
+    renderLight(pass, l.pos, source.radius, views, cubeViews(l.exitTile, l.size, views), l.size, worldCount, true, true, nullptr, &clip);
 }
 
 bool frameEnabled  = false;
@@ -2221,35 +2148,16 @@ int  renderedFrame = -1;
 // Splitscreen phase 8: each drawn seat's pass renders its own shadow maps (its eye's lights, its client's dlights,
 // casters). seat-shared: the seat the shadow maps were last rendered for
 int renderedSeat = 0;
-// seat-shared: the last pass's faces were culled to its view (no view through a gate seen to come)
-bool renderedCulled = false;
 // seat-shared: the passes so far, every seat's (lighting::shadowPasses)
 int shadowPassCount = 0;
 
-double lastPrint         = 0.0;   // vr_shadow_stats's last print (VR_RenderShadowMaps)
-bool   clipControlWarned = false; // (shadowsSupported: once)
-
-bool shadowsSupported()
-{
-    bool& warned = clipControlWarned;
-    if (!gl_clipcontrol_able)
-    {
-        if (!warned)
-        {
-            Con_Warning("VR lighting: shadows need GL_ARB_clip_control\n");
-            warned = true;
-        }
-        return false;
-    }
-    return true;
-}
-
-// vr_shadow_layered_check [repeats] [cache]: this frame's shadow maps drawn a face at a time and layered (vr_shadow_layered),
-// `repeats` times each, alternating, timed (CPU: the submission; GPU: timestamps round it, waited for), then once more
-// each with the map lights' cached world drawn again too, read back and compared texel by texel (both atlases).
-// "cache": as vr_shadow_layered says both times, the casters set up for each light, then once a pass
-// (R_AliasDepthCacheBegin). "casters": the dynamic lights' world casters collected exactly, then the wider set kept for a
-// moving light (vr_shadow_caster_cache 0, then 2: collectWorldCached).
+double lastPrint = 0.0; // vr_shadow_stats's last print (VR_ShadowMaps_Frame)
+// vr_shadow_layered_check [repeats] [cache]: this frame's shadow maps drawn a face at a time and layered
+// (vr_shadow_layered), `repeats` times each, alternating, timed (CPU: the submission; GPU: timestamps reported a few
+// frames later), then once more each with the map lights' cached world drawn again too, read back and compared texel by
+// texel (both atlases). "cache": as vr_shadow_layered says both times, the casters set up for each light, then once a
+// pass (R_AliasDepthCacheBegin). "casters": the dynamic lights' world casters collected exactly, then the wider set
+// kept for a moving light (vr_shadow_caster_cache 0, then 2: collectWorldCached).
 int  layeredCheckRepeats = 0;
 bool layeredCheckCache   = false; // the comparison is the casters' set-up cache off and on
 bool layeredCheckCasters = false; // ... the world casters exact and wider
@@ -2260,10 +2168,9 @@ void layeredCheck_f()
     layeredCheckRepeats = Cmd_Argc() > 1 ? za::clamp(Q_atoi(Cmd_Argv(1)), 1, 500) : 1;
     layeredCheckCache   = Cmd_Argc() > 2 && !q_strcasecmp(Cmd_Argv(2), "cache");
     layeredCheckCasters = Cmd_Argc() > 2 && !q_strcasecmp(Cmd_Argv(2), "casters");
-    if (!gl_viewport_layer_able || !depthLayeredProgram)
+    if (!qvk_device()->viewport_index && !layeredCheckCache && !layeredCheckCasters)
     {
-        Con_Printf("vr_shadow_layered_check: no layered shadows here (%s), compared with themselves\n",
-                   gl_viewport_layer_able ? "no program yet" : "no GL_ARB_shader_viewport_layer_array or AMD/NV one");
+        Con_Printf("vr_shadow_layered_check: no viewport indexing here, comparing face draws with themselves\n");
     }
 }
 
@@ -2275,24 +2182,28 @@ void readDepth(const DepthTarget& t, za::Vector<float>& out)
     {
         return;
     }
-    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, t.tex);
-    VR_GLGetTexImage(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT, GL_FLOAT, out.data());
-    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, 0);
+    if (!qvk_read(t.image, 0, 0, {0, 0, t.width, t.height}, QVK_D32F, out.data()))
+    {
+        Con_Warning("shadow atlas: depth read failed\n");
+        out.clear();
+    }
 }
 
 // Two read-backs compared: texels that differ, the most they differ (and in units in the last place: depths are
 // positive floats, so their bits order as they do), and each one's FNV-1a hash.
 struct DepthDiff
 {
-    za::SizeT differ  = 0;
-    float     most    = 0.f;
-    za::U32   mostUlp = 0u;
-    za::U32   hash[2] = {2166136261u, 2166136261u};
+    bool      complete = true;
+    za::SizeT differ   = 0;
+    float     most     = 0.f;
+    za::U32   mostUlp  = 0u;
+    za::U32   hash[2]  = {2166136261u, 2166136261u};
 };
 
 DepthDiff compareDepth(const za::Vector<float>& a, const za::Vector<float>& b)
 {
-    DepthDiff  r;
+    DepthDiff r;
+    r.complete         = a.size() == b.size() && !a.empty();
     za::SizeT& differ  = r.differ;
     float&     most    = r.most;
     za::U32&   mostUlp = r.mostUlp;
@@ -2316,6 +2227,11 @@ DepthDiff compareDepth(const za::Vector<float>& a, const za::Vector<float>& b)
 
 void printDiff(const char* name, const DepthTarget& t, const DepthDiff& d)
 {
+    if (!d.complete && t.image.id)
+    {
+        Con_Warning("  %s: depth comparison incomplete\n", name);
+        return;
+    }
     Con_Printf("  %s %dx%d: %zu texels differ (most %g, %u ulp); hashes %08x %08x\n",
                name,
                t.width,
@@ -2327,14 +2243,37 @@ void printDiff(const char* name, const DepthTarget& t, const DepthDiff& d)
                d.hash[1]);
 }
 
+// Timers are ready a few frames after the depth comparison.
+void checkTimes()
+{
+    auto& checkTimers = shadowScratch.checkTimers;
+    if (checkTimers.empty())
+    {
+        return;
+    }
+    double gpu[2]{};
+    for (za::SizeT i = 0; i < checkTimers.size(); ++i)
+    {
+        uint64_t out[4];
+        if (!qvk_query_done(checkTimers[i], out))
+        {
+            return;
+        }
+        gpu[i % 2] += static_cast<double>(out[0]) / 1e6;
+    }
+    const double n = static_cast<double>(checkTimers.size() / 2);
+    Con_Printf("vr_shadow_layered_check GPU means (first, second): %.3f ms, %.3f ms\n", gpu[0] / n, gpu[1] / n);
+    checkTimers.clear();
+}
+
 template <class Render>
 void layeredCheck(const Render& renderAll)
 {
     const int repeats   = layeredCheckRepeats;
     layeredCheckRepeats = 0;
-    GLuint queries[2]   = {};
-    GL_GenQueriesFunc(2, queries);
-    double cpu[2] = {}, gpu[2] = {};
+    auto& checkTimers   = shadowScratch.checkTimers;
+    checkTimers.clear();
+    double cpu[2]   = {};
     int    calls[2] = {}, faces[2] = {}, models[2] = {}, hits[2] = {}, misses[2] = {};
     R_AliasDepthCacheStats(&hits[0], &misses[0]); // (cleared)
     hits[0] = misses[0] = 0;
@@ -2356,24 +2295,21 @@ void layeredCheck(const Render& renderAll)
                     s.cached = false;
                 }
             }
-            glFinish();
-            const int calls0 = vr_profcounts.drawcalls;
-            GL_QueryCounterFunc(queries[0], GL_TIMESTAMP);
-            const double t0 = Sys_DoubleTime();
+            const int       calls0 = vr_profcounts.drawcalls;
+            qvk_cmd* const  c      = qvk_stream_cmd(QVK_BEFORE);
+            const qvk_query query  = qvk_query_begin(c, QVK_Q_TIME, "shadow comparison");
+            const double    t0     = Sys_DoubleTime();
             renderAll();
             const double t1 = Sys_DoubleTime();
             int          h = 0, m = 0;
             R_AliasDepthCacheStats(&h, &m);
             hits[way] += h;
             misses[way] += m;
-            GL_QueryCounterFunc(queries[1], GL_TIMESTAMP);
-            GLuint64 begin = 0, end = 0;
-            GL_GetQueryObjectui64vFunc(queries[0], GL_QUERY_RESULT, &begin);
-            GL_GetQueryObjectui64vFunc(queries[1], GL_QUERY_RESULT, &end);
+            qvk_query_end(c, query);
             if (!last)
             {
                 cpu[way] += (t1 - t0) * 1000.0;
-                gpu[way] += static_cast<double>(end - begin) / 1e6;
+                checkTimers.pushBack(query);
                 calls[way]  = vr_profcounts.drawcalls - calls0;
                 faces[way]  = facesDrawn;
                 models[way] = modelsDrawn;
@@ -2394,7 +2330,6 @@ void layeredCheck(const Render& renderAll)
     layeredOverride     = -1;
     setupCacheOn        = true;
     casterCacheOverride = -1;
-    GL_DeleteQueriesFunc(2, queries);
     int dl = 0, spots = 0, ml = 0;
     for (const DlightSlot& s : dlightSlotsNow())
     {
@@ -2413,7 +2348,7 @@ void layeredCheck(const Render& renderAll)
                ml);
     for (int way = 0; way < 2; way++)
     {
-        Con_Printf("  %s: %d draw calls, %d faces, %d model draws (%d set up, %d reused); CPU %.3f ms, GPU %.3f ms\n",
+        Con_Printf("  %s: %d draw calls, %d faces, %d model draws (%d set up, %d reused); CPU %.3f ms\n",
                    layeredCheckCasters ? (way ? "wider casters" : "exact casters")
                    : layeredCheckCache ? (way ? "set up once " : "each light  ")
                    : way               ? "layered     "
@@ -2423,8 +2358,7 @@ void layeredCheck(const Render& renderAll)
                    models[way],
                    misses[way] / (repeats + 1),
                    hits[way] / (repeats + 1),
-                   cpu[way] / repeats,
-                   gpu[way] / repeats);
+                   cpu[way] / repeats);
     }
     printDiff("atlas", atlas, diffs[0]);
     printDiff("static atlas", staticAtlas, diffs[1]);
@@ -2447,10 +2381,11 @@ void lighting::readbackTest(int& passed, int& failed)
     {
         if (t->tex && t->width > 0)
         {
-            GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, t->tex);
-            const int same = gfx::readTexImageSame(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT, GL_FLOAT, "shadow atlas");
-            (same > 0 ? passed : failed)++;
-            GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, 0);
+            za::Vector<float> depth;
+            readDepth(*t, depth);
+            const bool valid = !depth.empty() &&
+                               !za::anyOf(depth.begin(), depth.end(), [](float d) { return !(d >= 0.f && d <= 1.f); });
+            (valid ? passed : failed)++;
         }
     }
 }
@@ -2462,22 +2397,11 @@ void lighting::readbackTest(int& passed, int& failed)
 // at the size it wants (a frame asking more rows than the estimate: as before).
 void lighting::prepareShadows()
 {
-    if (!cl.worldmodel || (vr_shadow_dlights.value <= 0.f && vr_shadow_maplights.value <= 0.f) || !shadowsSupported() ||
-        !ensureProgram())
+    if (!cl.worldmodel || (vr_shadow_dlights.value <= 0.f && vr_shadow_maplights.value <= 0.f))
     {
         return;
     }
-    // (each cleared once, as the frames clear them: the driver gives a texture its memory at its first use, not when
-    // it is made)
-    const auto clearOnce = [](const DepthTarget& t)
-    {
-        GL_BindFramebufferFunc(GL_FRAMEBUFFER, t.fbo);
-        glDisable(GL_SCISSOR_TEST);
-        GL_SetState(glstate & ~GLS_NO_ZWRITE);
-        GL_ClearDepthfFunc(0.f);
-        glClear(GL_DEPTH_BUFFER_BIT);
-        GL_BindFramebufferFunc(GL_FRAMEBUFFER, 0);
-    };
+    // RenderTarget::ensure clears a new depth image once. Preserve already cached tiles.
     int   slots    = 0;
     int   perSeat  = 0;
     float slotSize = 0.f;
@@ -2486,42 +2410,45 @@ void lighting::prepareShadows()
     {
         int w = 0, h = 0;
         staticAtlasSize(slots, slotSize, w, h);
-        if (ensure(staticAtlas, w, h, "shadow static atlas"))
-        {
-            clearOnce(staticAtlas);
-        }
+        (void)ensure(staticAtlas, w, h, "shadow static atlas");
     }
     const int width  = atlasWidth();
     const int height = vr_shadow_atlas_grow.value != 0.f
                            ? atlasRows(width, atlasEstimateFor(width, static_cast<za::SizeT>(slots), slotSize))
                            : width;
-    if (ensure(atlas, width, height, "shadow atlas"))
-    {
-        clearOnce(atlas);
-    }
+    (void)ensure(atlas, width, height, "shadow atlas");
 }
 
 // ----------------------------------------------------------------------------
 // Engine hooks
 
-// R_SetupView, before R_PushDlights: once per frame (both eyes share it).
-extern "C" void VR_RenderShadowMaps(void)
+extern "C" void VR_ShadowView(r_view_t* v)
 {
-    // shadowonce: one pass a seat a frame, at its first view, for all of that seat's views: the eyes, the spectator
-    // camera, and the views through teleporters (drawn before their camera's own: the pass is the camera's even then,
-    // its lights round portals::cameraOrigin, every face drawn). Each seat has its own client's lights and casters.
-    // A pass culled to its view (none through a gate came first) is made again, unculled, should one come after.
-    const bool portal  = portals::viewing();
+    // A missing texture takes the core's comparing dummy.
+    v->set.image[QVK_VI_SHADOWS]        = atlas.tex;
+    v->set.image[QVK_VI_SHADOWS_STATIC] = staticAtlas.tex;
+    v->set.storage[QVK_VS_HOLES]        = VR_GeomodBoxes(); // the same discard in the world and shadow passes
+}
+
+// Before the round's views are set up. A spectator drawn later in the same frame shares the eyes' maps:
+// it cannot overwrite an atlas whose consumers are already recorded in VIEWS.
+extern "C" void VR_ShadowMaps_Frame(const r_view_t* round, int count)
+{
+    checkTimes();
     const auto viewCtx = seat::currentCtx();
     const int  seatNow = viewCtx.index();
-    if (renderedFrame == host_framecount && renderedSeat == seatNow && !(portal && renderedCulled))
+    if (count < 1 || (renderedFrame == host_framecount && renderedSeat == seatNow))
     {
         return;
     }
-    renderedFrame  = host_framecount;
-    renderedSeat   = seatNow;
-    cullToView     = !portal && portals::viewCount(0) == 0;
-    renderedCulled = cullToView;
+    renderedFrame = host_framecount;
+    renderedSeat  = seatNow;
+    int first     = 0;
+    while (first + 1 < count && round[first].kind == R_VIEW_PORTAL)
+    {
+        ++first;
+    }
+    const Cameras cameras{round + first, first == 0 && round[first].kind != R_VIEW_STILL ? count : 0};
     ++shadowPassCount;
     QVR_GPU_PROFILE("shadow maps");
     const double cpuStart = Sys_DoubleTime();
@@ -2529,14 +2456,14 @@ extern "C" void VR_RenderShadowMaps(void)
     const float  dt       = static_cast<float>(za::clamp(vr_gametime - history.lastTime, 0.0, 0.1));
     history.lastTime      = vr_gametime;
 
-    const glm::vec3 eye = portals::cameraOrigin();
-    selectPortalLights(eye);
+    const glm::vec3 eye = geom::vec(round[first].origin[0]);
+    selectPortalLights(eye, cameras);
     // (r_drawworld's cheat-safe test as R_SetupView makes it, after this pass: its flag here was the last view's, false
     // before a session's first view of a world: that frame had no shadows and freed the atlases, the next made them
     // again; deeppc2: the load's prewarm makes them)
     const bool drawWorld = viewCtx.client().maxclients != 1 || r_drawworld.value != 0.f;
     frameEnabled         = (vr_shadow_dlights.value > 0.f || vr_shadow_maplights.value > 0.f || portalLightCount > 0) &&
-                           viewCtx.client().worldmodel && drawWorld && shadowsSupported() && ensureProgram();
+                           viewCtx.client().worldmodel && drawWorld;
     if (!frameEnabled)
     {
         for (DlightSlot& s : history.slots)
@@ -2582,6 +2509,11 @@ extern "C" void VR_RenderShadowMaps(void)
     }))
     {
         collectBrushCandidates(candidates);
+        // R_MarkSurfaces normally adds static models. Its view hasn't been set up yet.
+        if (viewCtx.client().num_statics && r_drawentities.value)
+        {
+            R_AddShadowStatics(round, count);
+        }
     }
     profile::end();
 
@@ -2637,6 +2569,8 @@ extern "C" void VR_RenderShadowMaps(void)
     // The atlas first: as tall as it is grown (vr_shadow_atlas_grow), told the rows these faces want.
     if (!ensureAtlas(atlasSize, packRows(requests, atlasSize)))
     {
+        R_RestoreViewEntities();
+        profile::end();
         frameEnabled = false;
         return;
     }
@@ -2700,32 +2634,22 @@ extern "C" void VR_RenderShadowMaps(void)
     }
 
     // Render.
-    const bool timing = vr_shadow_stats.value != 0.f;
+    const bool     timing = vr_shadow_stats.value != 0.f;
+    qvk_cmd* const before = qvk_stream_cmd(QVK_BEFORE);
+    qvk_query      timer{};
     if (timing)
     {
-        if (!timers[0][0])
+        uint64_t out[4];
+        if (qvk_query_done(timers[timerIndex], out))
         {
-            GL_GenQueriesFunc(timerFrames * 2, &timers[0][0]);
-        }
-        for (int f = 0; f < timerFrames; f++)
-        {
-            GLint available = 0;
-            if (timerPending[f] && (GL_GetQueryObjectivFunc(timers[f][1], GL_QUERY_RESULT_AVAILABLE, &available), available))
+            if (timers[timerIndex].id)
             {
-                GLuint64 begin = 0, end = 0;
-                GL_GetQueryObjectui64vFunc(timers[f][0], GL_QUERY_RESULT, &begin);
-                GL_GetQueryObjectui64vFunc(timers[f][1], GL_QUERY_RESULT, &end);
-                lastMs          = static_cast<float>(end - begin) / 1e6f;
-                timerPending[f] = false;
+                lastMs = static_cast<float>(out[0]) / 1e6f;
             }
-        }
-        if (!timerPending[timerIndex])
-        {
-            GL_QueryCounterFunc(timers[timerIndex][0], GL_TIMESTAMP);
+            timer = qvk_query_begin(before, QVK_Q_TIME, "shadow maps");
         }
     }
 
-    GL_BeginGroup("Shadow maps");
     // Everything drawn into the atlases (twice by vr_shadow_layered_check).
     const auto renderAll = [&]()
     {
@@ -2734,7 +2658,7 @@ extern "C" void VR_RenderShadowMaps(void)
         R_AliasDepthCacheBegin(setupCacheOn); // each caster set up once in this pass (r_alias.c)
         facesDrawn  = 0;
         modelsDrawn = 0;
-        glEnable(GL_SCISSOR_TEST);
+        AtlasPass cached;
 
         profile::begin("map light world", true);
         // geomodphys: a carve has the lights reaching a box drawn again, with the discard (worldcells: only those
@@ -2778,14 +2702,16 @@ extern "C" void VR_RenderShadowMaps(void)
             s.groups = s.seen = groups;
             s.stale           = false;
             s.held = s.waited = 0;
-            GL_BindFramebufferFunc(GL_FRAMEBUFFER, staticAtlas.fbo);
-            glScissor(static_cast<int>(s.staticOrigin.x),
-                      static_cast<int>(s.staticOrigin.y),
-                      static_cast<int>(3.f * mapSlotSize),
-                      static_cast<int>(2.f * mapSlotSize));
-            GL_SetState(glstate & ~GLS_NO_ZWRITE);
-            GL_ClearDepthfFunc(0.f);
-            glClear(GL_DEPTH_BUFFER_BIT);
+            if (!cached.cmd)
+            {
+                cached.begin(staticAtlas, true);
+            }
+            const qvk_rect area{static_cast<int>(s.staticOrigin.x),
+                                static_cast<int>(s.staticOrigin.y),
+                                static_cast<int>(3.f * mapSlotSize),
+                                static_cast<int>(2.f * mapSlotSize)};
+            const float    clear[4]{};
+            qvk_clear_rect(cached.cmd, 4, area, clear);
             const float reach = l.value / l.scale;
             if (s.worldReach == reach && s.worldPos == l.pos)
             {
@@ -2802,14 +2728,8 @@ extern "C" void VR_RenderShadowMaps(void)
             const za::SizeT worldCount = indices.size();
             collectGroups(l.pos, l.value / l.scale);
             // All six faces: the cache must not depend on where the viewer looks.
-            mplane_t saved[4];
-            ZA_MEMCPY(saved, frustum, sizeof(saved));
-            for (mplane_t& p : frustum)
-            {
-                p.dist = -1e9f;
-            }
             ShadowView views[6];
-            renderLight(staticAtlas,
+            renderLight(cached,
                         l.pos,
                         l.value / l.scale,
                         views,
@@ -2818,21 +2738,14 @@ extern "C" void VR_RenderShadowMaps(void)
                         worldCount,
                         !brushCasters.empty(),
                         false);
-            ZA_MEMCPY(frustum, saved, sizeof(saved));
-            s.cached = true;
+            s.cached = cached.cmd != nullptr;
             mapStats[seatNow].redrawn++;
         }
+        R_EndPass(cached.cmd);
         profile::end();
 
-        profile::begin("atlas clear", true);
-        GL_BindFramebufferFunc(GL_FRAMEBUFFER, atlas.fbo);
-        glScissor(0, 0, atlas.width, atlas.height);
-        GL_SetState(glstate & ~GLS_NO_ZWRITE);
-        GL_ClearDepthfFunc(0.f);
-        glClear(GL_DEPTH_BUFFER_BIT);
-        glDisable(GL_SCISSOR_TEST);
-        profile::end();
-
+        AtlasPass pass{.cameras = cameras};
+        pass.begin(atlas, false);
         profile::begin("dlight shadows", true);
         pickGrassLights(viewCtx, history.slots, eye);
         const bool ropesNear = pickRopeLights(viewCtx, history.slots);
@@ -2881,14 +2794,14 @@ extern "C" void VR_RenderShadowMaps(void)
                            l.key != viewCtx.client().viewentity);
             profile::end();
             profile::end();
-            renderLight(atlas, p, l.radius, views, numViews, slot.size, worldCount, true, true);
+            renderLight(pass, p, l.radius, views, numViews, slot.size, worldCount, true, true);
             if (grassLights[i])
             {
-                grassShadow(atlas, l, views, numViews, slot.size, center, reach);
+                grassShadow(pass, l, views, numViews, slot.size, center, reach);
             }
             if (ropesNear && ropeLights[i])
             {
-                ropeShadow(atlas, l, views, numViews, slot.size, center, reach, slot.spot && flashlight::ownsLight(l.key));
+                ropeShadow(pass, l, views, numViews, slot.size, center, reach, slot.spot && flashlight::ownsLight(l.key));
             }
         }
 
@@ -2897,7 +2810,7 @@ extern "C" void VR_RenderShadowMaps(void)
         profile::begin("portal light shadows", true);
         for (int i = 0; i < portalLightCount; i++)
         {
-            renderPortalLight(portalLights[i], candidates);
+            renderPortalLight(pass, portalLights[i], candidates);
         }
         profile::end();
 
@@ -2917,7 +2830,7 @@ extern "C" void VR_RenderShadowMaps(void)
             indices.swap(c.indices);
             ShadowView views[6];
             s.faceMask = 0u;
-            renderLight(atlas,
+            renderLight(pass,
                         l.pos,
                         l.value / l.scale,
                         views,
@@ -2933,6 +2846,7 @@ extern "C" void VR_RenderShadowMaps(void)
         }
 
         profile::end();
+        R_EndPass(pass.cmd);
         R_AliasDepthCacheEnd();
     };
     if (layeredCheckRepeats > 0)
@@ -2944,17 +2858,15 @@ extern "C" void VR_RenderShadowMaps(void)
         renderAll();
     }
 
-    GL_BindFramebufferFunc(GL_FRAMEBUFFER, 0);
-    GL_BindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
-    GL_EndGroup();
+    R_RestoreViewEntities();
 
     cpuMs = cpuMs * 0.9f + static_cast<float>((Sys_DoubleTime() - cpuStart) * 1000.0) * 0.1f;
     if (timing)
     {
-        if (!timerPending[timerIndex])
+        if (timer.id)
         {
-            GL_QueryCounterFunc(timers[timerIndex][1], GL_TIMESTAMP);
-            timerPending[timerIndex] = true;
+            qvk_query_end(before, timer);
+            timers[timerIndex] = timer;
         }
         timerIndex = (timerIndex + 1) % timerFrames;
 
@@ -3077,25 +2989,10 @@ extern "C" void VR_DlightShadow(int index, gpulight_t* out)
     // C4v: a rig light the world's programs skip (vr_rig_lights_world 0: QVR_LITE_RIGNOWORLD; shadow2.w unread for an
     // unshadowed dynamic light); VR_WorldLightsCheck ignores it too
     if (index >= 0 && index < MAX_DLIGHTS && out->shadow[2] == 0.f && rigLights[index].key == cl_dlights[index].key &&
-        rigLights[index].die == cl_dlights[index].die && GL_WorldRigLightsOff())
+        rigLights[index].die == cl_dlights[index].die && (VR_GLESWorldLite() & QVK_SET_RIG_NOT_ON_WORLD))
     {
         out->shadow2[3] = -1.f;
     }
-}
-
-extern "C" void VR_AliasShadowClip(void)
-{
-    const GLuint    program = GL_CurrentProgram();
-    ShadowClipSent& sent    = shadowClipSent[program % countof(shadowClipSent)];
-    if (program && sent.program == program && sent.serial == gl_frameres_serial + 1u && sent.plane == aliasShadowClip &&
-        !(r_perf_mask & 32))
-    {
-        return;
-    }
-    GL_Uniform4fvFunc(86, 1, &aliasShadowClip[0]);
-    sent.program = program;
-    sent.serial  = gl_frameres_serial + 1u; // (+1: 0 is no frame's)
-    sent.plane   = aliasShadowClip;
 }
 
 extern "C" void VR_PushPortalLights(void)
@@ -3235,7 +3132,7 @@ bool lighting::isRig(const dlight_t* dl)
 
 qvk_tex lighting::shadowAtlasTexture()
 {
-    return atlas.tex ? atlas.tex : noAtlas.tex;
+    return atlas.tex;
 }
 
 int lighting::shadowPasses()
@@ -3428,12 +3325,6 @@ extern "C" void VR_PushMapLights(void)
     r_framedata.shadowbias  = za::max(0.f, vr_shadow_bias.value);
     r_framedata.dlightangle = za::clamp(vr_dlight_angle.value, 0.f, 1.f);
 
-    if ((!atlas.tex || !staticAtlas.tex) && !noAtlas.tex)
-    {
-        ensure(noAtlas, 1, 1, "shadow atlas placeholder");
-    }
-    GL_BindNative(GL_TEXTURE4, GL_TEXTURE_2D, atlas.tex ? atlas.tex : noAtlas.tex);
-    GL_BindNative(GL_TEXTURE5, GL_TEXTURE_2D, staticAtlas.tex ? staticAtlas.tex : noAtlas.tex);
     ao::upload();       // dynamic ambient occlusion's occluders for this eye (vr_ao.cpp; uniform block 2)
     weather::bindWet(); // ... and the wet look's (uniform block 6)
 
@@ -3966,9 +3857,4 @@ void lighting::shadowCounts(int& dlights, int& mapLights)
     {
         mapLights += slot.light >= 0 && slot.shade[seat::current().index].fade > 0.f ? 1 : 0;
     }
-}
-
-void lighting::precompilePrograms()
-{
-    (void)ensureProgram(); // (gfx::precompilePrograms)
 }

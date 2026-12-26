@@ -119,10 +119,6 @@ namespace qvr::haze
 {
 void precompilePrograms();
 }
-namespace qvr::lighting
-{
-void precompilePrograms();
-}
 namespace qvr::stereo
 {
 void precompilePrograms();

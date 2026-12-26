@@ -2291,7 +2291,6 @@ constexpr PrewarmStep prewarmSteps[] = {
     {"carved rock", geomod::prepareRock}, // (the bedrock and core textures: 8-15 ms of a promote's frame, geomodcutpool)
     {"muzzle flash", weaponfx::prepare},
     {"wall torches", walltorch::prepare},
-    {"rope shadows", ropeshadow::warm},         // (their depth program, when Rope Shadows is on)
     {"smooth rigs", animsmooth::prepare},       // 6-27 ms a monster kind's first smooth draw
     {"rig2 models", rig2::prepare},             // prebuild #rig2 skinned models (avoids mid-combat relink hitch)
     {"armour shells", agarmor::prepare},        // prebuild #armor/#bridge shells (avoids mid-combat relink hitch)
