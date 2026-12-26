@@ -1287,6 +1287,21 @@ void R_WaterTranslucent_Draw (qvk_cmd *c, const r_view_t *v)
 	R_DrawBModelList (c, v, BL_TRANSLUCENT, false);
 }
 
+// Only open the sky hook if the view has sky faces. In particular, avoid drawing six stencil-tested sides indoors.
+bool R_Sky_Gather (r_view_t *v)
+{
+	int i;
+	(void) v;
+	for (i = bplan.numbatches - 1; i >= 0; --i)
+	{
+		if (bplan.batches[i].list == BL_SKY)
+			return true;
+		if (bplan.batches[i].list != BL_SHOWTRIS)
+			break;
+	}
+	return false;
+}
+
 /*
 =============
 R_DrawPlanned -- QVR

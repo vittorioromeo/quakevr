@@ -37,7 +37,8 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "gl_model.h"
 #include "gl_texmgr.h"
 #include "glquake.h"
-#include "q_gl.h"
+#include "r_passes.h"
+#include "qvk_programs.h"
 #include "vr/vr_api_render.h"
 // QVR END
 
@@ -54,45 +55,20 @@ static gltexture_t *batchtexture;
 static qmodel_t *batchmodel;
 static qboolean batchshowtris;
 
-static GLushort batchindices[6 * MAX_BATCH_SPRITES];
-static qboolean batchindices_init = false;
+extern cvar_t r_showtris;
 
 // QVR BEGIN: soft sprites (vr/vr_particles.cpp): left by the opaque pass, drawn after the translucent one, fading out close in
 // front of the scene (premultiplied, writing depth where they are, as in the opaque pass)
 static entity_t **softsprites;
 static int numsoftsprites;
 static qboolean softpass;
-static GLuint softdistances;
+static qvk_tex softdistances;
 static float batchsoftfade;
 static float batchalpha = 1.f; // QVR: the entity's alpha (soft pass only; see-through: no depth written)
 static entity_t *batchentity; // QVR: retro textures (vr/vr_retro.cpp)
 static qboolean badspritesaid; // QVR: R_DrawSpriteModel_Real's skip, said once (developer 1)
 static mspriteframe_t *batchframe; // QVR
 // QVR END
-
-/*
-================
-R_InitSpriteIndices
-================
-*/
-static void R_InitSpriteIndices (void)
-{
-	int i;
-	if (batchindices_init)
-		return;
-
-	for (i = 0; i < MAX_BATCH_SPRITES; i++)
-	{
-		batchindices[i*6 + 0] = i*4 + 0;
-		batchindices[i*6 + 1] = i*4 + 1;
-		batchindices[i*6 + 2] = i*4 + 2;
-		batchindices[i*6 + 3] = i*4 + 0;
-		batchindices[i*6 + 4] = i*4 + 2;
-		batchindices[i*6 + 5] = i*4 + 3;
-	}
-
-	batchindices_init = true;
-}
 
 /*
 ================
@@ -169,74 +145,37 @@ mspriteframe_t *R_GetSpriteFrame (entity_t *currentent)
 R_FlushSpriteInstances
 =================
 */
+// QVR BEGIN: draw sprite batches with the shared quad buffer
 static void R_FlushSpriteInstances (void)
 {
-	qboolean		dither;
-	qboolean		showtris = batchshowtris;
-	msprite_t		*psprite;
-	GLuint			buf;
-	GLbyte*			ofs;
-
+	qvk_block_sprites block = {0};
+	qvk_state state = {.program = QVK_SPRITES_AT (softemu == SOFTEMU_COARSE && !batchshowtris), .vertex = QVK_V_POS_UV,
+					   .blend = softpass ? QVK_BLEND_PREMUL : QVK_BLEND_NONE,
+					   .z = batchshowtris || (softpass && batchalpha < 1.f) ? QVK_Z_TEST : QVK_Z_WRITE};
+	qvk_draw_desc draw = {.state = &state, .block = &block, .blocksize = sizeof (block), .indexbytes = 2,
+						  .count = (uint32_t) numbatchquads * 6};
 	if (!numbatchquads)
 		return;
 
-	R_InitSpriteIndices ();
-	psprite = (msprite_t *) batchmodel->cache.data;
-
-	GL_BeginGroup (batchtexture->name);
-
-	//johnfitz: offset decals
-	if (psprite->type == SPR_ORIENTED)
-		GL_PolygonOffset (OFFSET_DECAL);
-
-	dither = (softemu == SOFTEMU_COARSE && !showtris);
-	GL_UseProgram (glprogs.sprites[dither]);
-
-	if (showtris)
-		GL_SetState (GLS_BLEND_OPAQUE | GLS_NO_ZWRITE | GLS_CULL_BACK | GLS_ATTRIBS(2));
-	// QVR BEGIN: soft sprites: premultiplied blend
-	else if (softpass) // QVR
+	if (batchshowtris)
 	{
-		GL_SetState (GLS_BLEND_ALPHA | (batchalpha < 1.f ? GLS_NO_ZWRITE : 0) | GLS_CULL_BACK | GLS_ATTRIBS(2));
-		glBlendFunc (GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
+		state.flags = QVK_WIRE;
+		state.offset = -3;
+		draw.zrange = r_showtris.value == 1.f ? QVK_RANGE_NEAR : QVK_RANGE_FULL;
 	}
-	// QVR END
-	else
-		GL_SetState (GLS_BLEND_OPAQUE | GLS_CULL_BACK | GLS_ATTRIBS(2));
-	// QVR BEGIN: soft sprites: the fade, its depth texture
-	GL_Uniform4fFunc (0, softpass && softdistances ? batchsoftfade : 0.f, softpass ? 1.f : 0.f,
-		softpass ? batchalpha : 1.f, 0.f); // QVR
-	if (softpass && softdistances) // QVR
-		GL_BindNative (GL_TEXTURE1, GL_TEXTURE_2D, softdistances);
-	// QVR END
-
-	GL_Bind (GL_TEXTURE0, showtris ? whitetexture : batchtexture);
-	{ // QVR BEGIN: retro textures (vr/vr_retro.cpp): the batch's set, its texture's Quake size
-		float retro[4];
-		VR_RetroSprite (batchentity, batchframe, showtris, retro);
-		GL_Uniform4fFunc (1, retro[0], retro[1], retro[2], retro[3]);
-	}
-	// QVR END
-
-	GL_Upload (GL_ARRAY_BUFFER, batchverts, sizeof(batchverts[0]) * 4 * numbatchquads, &buf, &ofs);
-	GL_BindBuffer (GL_ARRAY_BUFFER, buf);
-	GL_VertexAttribPointerFunc (0, 3, GL_FLOAT, GL_FALSE, sizeof(batchverts[0]), ofs + offsetof(spritevert_t, pos));
-	GL_VertexAttribPointerFunc (1, 2, GL_FLOAT, GL_FALSE, sizeof(batchverts[0]), ofs + offsetof(spritevert_t, uv));
-
-	GL_Upload (GL_ELEMENT_ARRAY_BUFFER, batchindices, sizeof(batchindices[0]) * 6 * numbatchquads, &buf, &ofs);
-	GL_BindBuffer (GL_ELEMENT_ARRAY_BUFFER, buf);
-	glDrawElements (GL_TRIANGLES, 6 * numbatchquads, GL_UNSIGNED_SHORT, ofs);
-	if (softpass) // QVR
-		glBlendFunc (GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA); // what GLS_BLEND_ALPHA expects
-
-	//johnfitz: offset decals
-	if (psprite->type == SPR_ORIENTED)
-		GL_PolygonOffset (OFFSET_NONE);
-
-	GL_EndGroup ();
-
+	else if (((msprite_t *) batchmodel->cache.data)->type == SPR_ORIENTED)
+		state.offset = -1; // decal
+	block.Soft[0] = softpass && softdistances ? batchsoftfade : 0.f;
+	block.Soft[1] = softpass ? 1.f : 0.f;
+	block.Soft[2] = softpass ? batchalpha : 1.f;
+	block.Tex_ = TexMgr_Use (batchshowtris ? whitetexture : batchtexture);
+	VR_RetroSprite (batchentity, batchframe, batchshowtris, block.RetroSprite);
+	draw.vertices[0] = qvk_upload (batchverts, sizeof (*batchverts) * 4 * numbatchquads);
+	draw.indices = R_QuadIndices ();
+	qvk_draw (R_OpenPass (NULL), &draw);
 	numbatchquads = 0;
 }
+// QVR END
 
 /*
 =================
@@ -371,25 +310,28 @@ static void R_DrawSpriteModel_Real (entity_t *e, qboolean showtris)
 
 #include "vr/iw/r_sprite_copies.c" // QVR: R_DrawSpriteModelCopies: AD's flame and poison sprites drawn again along their way (moved out as it was)
 
-/*
-=================
-R_DrawSpriteModels
-=================
-*/
-void R_DrawSpriteModels (entity_t **ents, int count)
+// QVR BEGIN: schedule opaque and soft sprites
+// A soft batch must be visible to the particles gather before any scene pass begins.
+bool R_Sprites_Gather (r_view_t *v)
 {
-	int i;
-	if (VR_SoftSprites ()) // QVR BEGIN: left for R_DrawSpriteModelsSoft
-	{
-		softsprites = ents;
-		numsoftsprites = count;
-		return;
-	}
-	// QVR END
-	for (i = 0; i < count; i++)
-		R_DrawSpriteModelCopies (ents[i], false); // QVR: was R_DrawSpriteModel_Real (ents[i], false): AD's copies too
+	int opaque, translucent;
+	softsprites = R_GetVisEntities (mod_sprite, false, &opaque);
+	R_GetVisEntities (mod_sprite, true, &translucent);
+	numsoftsprites = !v->direct && v->kind != R_VIEW_PORTAL && VR_SoftSprites () ? opaque + translucent : 0;
+	return !numsoftsprites && opaque + translucent > 0;
+}
+
+void R_Sprites_Draw (qvk_cmd *c, const r_view_t *v)
+{
+	int i, opaque, translucent;
+	entity_t **ents = R_GetVisEntities (mod_sprite, false, &opaque);
+	(void) c, (void) v;
+	R_GetVisEntities (mod_sprite, true, &translucent);
+	for (i = 0; i < opaque + translucent; i++)
+		R_DrawSpriteModelCopies (ents[i], false);
 	R_FlushSpriteInstances ();
 }
+// QVR END
 
 #include "vr/iw/r_sprite_soft.c" // QVR: soft sprites: R_SoftSpritesPending, R_DrawSpriteModelsSoft (vr/vr_particles.cpp) (moved out as it was)
 

@@ -169,3 +169,8 @@ vr/vr_tracy.cpp
 vr/vr_tracy.h
 vr/vr_vram.cpp
 vr/vr_vram.hpp
+# D4
+gl_sky.c
+r_part.c
+r_sprite.c
+vr/iw/r_sprite_soft.c

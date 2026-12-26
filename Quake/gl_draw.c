@@ -638,6 +638,13 @@ void Draw_Init (void)
 //
 //==============================================================================
 
+// Sprites use the same winding and at most 1024 quads. The immutable index buffer is shared across views.
+qvk_range R_QuadIndices (void)
+{
+	_Static_assert (MAX_BATCH_QUADS >= 1024, "sprite quad indices");
+	return qvk_all (drawpass.indices);
+}
+
 // QVR BEGIN: Vulkan: the batch's draws by qvk, into the pass that is open: the window's (below) or a canvas's (vr_gfx_gl.cpp)
 static const qvk_state draw_states[3] = {
 	{.program = QVK_GUI, .vertex = QVK_V_GUI, .blend = QVK_BLEND_ALPHA, .cull = QVK_CULL_NONE},

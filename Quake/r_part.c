@@ -24,6 +24,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 // QVR BEGIN: includes (includes rounds: quakedef.h split)
 #include "q_defs.h"
 #include <stdlib.h>
+#include <string.h>
 #include <math.h>
 #include "common.h"
 #include "zone.h"
@@ -33,7 +34,8 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "client.h"
 #include "gl_texmgr.h"
 #include "glquake.h"
-#include "q_gl.h"
+#include "r_passes.h"
+#include "qvk_programs.h"
 #include "vr/vr_api_client.h"
 #include "cvar_type.h"
 #include "vr/vr_api_render.h"
@@ -58,11 +60,10 @@ cvar_t	r_particles = {"r_particles","2", CVAR_ARCHIVE}; //johnfitz
 
 typedef struct particlevert_t {
 	vec3_t		pos;
-	GLubyte		color[4];
+	byte		color[4]; // QVR: QVK_V_POINTS
 } particlevert_t;
 
-static particlevert_t partverts[MAX_PARTICLES];
-static int numpartverts = 0;
+extern cvar_t r_showtris; // QVR: depth range of the wireframe draw
 
 /*
 ===============
@@ -722,119 +723,65 @@ void CL_RunParticles (void)
 	r_numactiveparticles = active;
 }
 
-/*
-===============
-R_FlushParticleBatch
-===============
-*/
-static void R_FlushParticleBatch (void)
+// QVR BEGIN: instance quads from the frame upload buffer in the opaque or translucent pass
+// The positions and colours are the only instance attributes. Fill mapped frame memory directly.
+bool R_Particles_Gather (r_view_t *v)
 {
-	GLuint buf;
-	GLbyte *ofs;
-
-	if (!numpartverts)
-		return;
-
-	GL_Upload (GL_ARRAY_BUFFER, partverts, sizeof(partverts[0]) * numpartverts, &buf, &ofs);
-	GL_BindBuffer (GL_ARRAY_BUFFER, buf);
-	GL_VertexAttribPointerFunc (0, 3, GL_FLOAT, GL_FALSE, sizeof(partverts[0]), ofs + offsetof(particlevert_t, pos));
-	GL_VertexAttribPointerFunc (1, 4, GL_UNSIGNED_BYTE, GL_TRUE, sizeof(partverts[0]), ofs + offsetof(particlevert_t, color));
-
-	GL_DrawArraysInstancedFunc (GL_TRIANGLE_STRIP, 0, 4, numpartverts);
-
-	numpartverts = 0;
-}
-
-/*
-===============
-R_DrawParticles_Real -- johnfitz -- moved all non-drawing code to CL_RunParticles
-===============
-*/
-static void R_DrawParticles_Real (qboolean alpha, qboolean showtris)
-{
-	particle_t		*p;
-	particlevert_t	*v;
-	GLubyte			color[4] = {255, 255, 255, 255}, *c; //johnfitz -- particle transparency
-	extern	cvar_t	r_particles; //johnfitz
-	//float			alpha; //johnfitz -- particle transparency
-	float			scalex, scaley;
-	qboolean		dither, oit;
-	int				i;
-
-	if (!r_particles.value)
-		return;
-
-	if (!r_numactiveparticles)
-		return;
-
-	// square particles are drawn opaque (avoiding alpha sorting issues)
-	if (!showtris && alpha != ((int)r_particles.value != 2))
-		return;
-
-	GL_BeginGroup ("Particles");
-
-	dither = (softemu == SOFTEMU_COARSE && !showtris);
-	oit = (alpha && R_GetEffectiveAlphaMode () == ALPHAMODE_OIT);
-	if (oit) // QVR: the OIT targets cleared at their first draw
-		R_PrepareOITDraw (2);
-	GL_UseProgram (GL_ParticlesProgram (oit, dither)); // QVR: made when first asked for under ES
-
-	// compensate for apparent size of different particle textures
-	// this bakes in the additional scaling of vup and vright by 1.5f for billboarding,
-	// then down by 0.25f for quad particles
-	scalex = scaley = texturescalefactor * 0.375f;
-	// projection factors (see GL_FrustumMatrix), negated to make things easier in the shader
-	scalex *=  r_matproj[1*4 + 0]; // -1 / tan (fovx/2)
-	scaley *= -r_matproj[2*4 + 1]; // -1 / tan (fovy/2)
-	GL_Uniform3fFunc (0, scalex, scaley, uvscale);
-	GL_Uniform1fFunc (1, showtris ? 0.f : VR_RetroParticles ()); // QVR: retro textures (vr/vr_retro.cpp)
-
-	if (alpha)
-		GL_SetState (GLS_BLEND_ALPHA_OIT | GLS_NO_ZWRITE | GLS_CULL_NONE | GLS_ATTRIBS (2) | GLS_INSTANCED_ATTRIBS (2));
-	else
-		GL_SetState (GLS_BLEND_OPAQUE | GLS_CULL_NONE | GLS_ATTRIBS (2) | GLS_INSTANCED_ATTRIBS (2));
-
-	numpartverts = 0;
-	for (i = 0, p = particles; i < r_numactiveparticles; i++, p++)
+	if (!r_particles.value || !r_numactiveparticles)
+		return false;
+	if ((int) r_particles.value != 2)
 	{
-		if (numpartverts == countof(partverts))
-			R_FlushParticleBatch ();
-
-		v = &partverts[numpartverts++];
-		VectorCopy (p->org, v->pos);
-
-		//johnfitz -- particle transparency and fade out
-		c = showtris ? color : (GLubyte *) &d_8to24table[(int)p->color];
-		*(uint32_t*)&v->color = *(uint32_t*)c;
-		v->color[0] = c[0];
-		v->color[1] = c[1];
-		v->color[2] = c[2];
-		//alpha = CLAMP(0, p->die + 0.5 - cl.time, 1);
-		v->color[3] = c[3]; //(int)(alpha * 255);
-		//johnfitz
+		v->oit |= !v->direct && R_GetEffectiveAlphaMode () == ALPHAMODE_OIT;
+		return false; // R_ParticlesTranslucent_Draw
 	}
-
-	R_FlushParticleBatch ();
-
-	GL_EndGroup ();
+	return true;
 }
 
-/*
-===============
-R_DrawParticles -- johnfitz -- moved all non-drawing code to CL_RunParticles
-===============
-*/
-void R_DrawParticles (qboolean alpha)
+static void R_DrawParticles_Real (qvk_cmd *c, bool alpha, bool oit, bool showtris)
 {
-	R_DrawParticles_Real (alpha, false);
+	const float scale = texturescalefactor * 0.375f;
+	const qvk_block_particles block = {.Params = {scale * r_matproj[4], -scale * r_matproj[9], uvscale},
+									   .RetroParticles = showtris ? 0.f : VR_RetroParticles ()};
+	const qvk_state state = {.program = QVK_PARTICLES_AT (oit, !showtris && softemu == SOFTEMU_COARSE), .vertex = QVK_V_POINTS,
+							 .blend = oit ? QVK_BLEND_OIT : alpha ? QVK_BLEND_ALPHA : QVK_BLEND_NONE, .cull = QVK_CULL_NONE,
+							 .z = alpha ? QVK_Z_TEST : QVK_Z_WRITE, .stencil = oit ? QVK_ST_MARK_OIT : QVK_ST_OFF,
+							 .topology = QVK_TRIANGLE_STRIP, .flags = showtris ? QVK_WIRE : 0, .offset = showtris ? -3 : 0};
+	qvk_draw_desc draw = {.state = &state, .block = &block, .blocksize = sizeof (block), .count = 4,
+						  .zrange = showtris && r_showtris.value == 1.f ? QVK_RANGE_NEAR : QVK_RANGE_FULL};
+	int first, i;
+	for (first = 0; first < r_numactiveparticles; first += MAX_PARTICLES)
+	{
+		particlevert_t *out;
+		const int count = q_min (r_numactiveparticles - first, MAX_PARTICLES);
+		draw.instances = count;
+		draw.vertices[1] = qvk_upload (NULL, sizeof (*out) * count);
+		out = qvk_ptr (draw.vertices[1]);
+		for (i = 0; i < count; ++i)
+		{
+			const particle_t *p = &particles[first + i];
+			const uint32_t color = showtris ? UINT32_MAX : d_8to24table[(int) p->color];
+			VectorCopy (p->org, out[i].pos);
+			memcpy (out[i].color, &color, sizeof (color));
+		}
+		qvk_draw (c, &draw);
+	}
 }
-/*
-===============
-R_DrawParticles_ShowTris -- johnfitz
-===============
-*/
+
+void R_Particles_Draw (qvk_cmd *c, const r_view_t *v)
+{
+	(void) v;
+	R_DrawParticles_Real (c, false, false, false);
+}
+
+void R_ParticlesTranslucent_Draw (qvk_cmd *c, const r_view_t *v)
+{
+	if (r_particles.value && (int) r_particles.value != 2 && r_numactiveparticles)
+		R_DrawParticles_Real (c, true, v->accum.id != 0, false);
+}
+
 void R_DrawParticles_ShowTris (void)
 {
-	R_DrawParticles_Real (false, true);
+	if (r_particles.value && r_numactiveparticles)
+		R_DrawParticles_Real (R_OpenPass (NULL), false, false, true);
 }
-
+// QVR END

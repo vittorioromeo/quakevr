@@ -44,7 +44,8 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "image.h"
 #include "glquake.h"
 #include "vr/vr_alloccount.h"
-#include "q_gl.h"
+#include "r_passes.h"
+#include "qvk_programs.h"
 #include "SDL_stdinc.h"
 #include "vr/vr_api_client.h"
 #include "cvar_type.h"
@@ -739,94 +740,47 @@ void Sky_EmitSkyBoxVertex (float s, float t, int axis, float *uv, float *pos)
 Sky_DrawSkyBox
 ==============
 */
-void Sky_DrawSkyBox (void)
+// QVR BEGIN: draw the planned sky in the scene pass
+static void Sky_DrawSkyBox (qvk_cmd *c)
 {
+	// Unequal faces cannot form a cubemap. Send the six strips in one allocation and change only the face and its offset.
+	typedef struct { vec3_t pos; float uv[2]; } skyvert_t;
+	const qvk_state state = {.program = QVK_SKY_BOXSIDE_AT (softemu == SOFTEMU_COARSE), .vertex = QVK_V_POS_UV,
+							 .cull = QVK_CULL_NONE, .stencil = QVK_ST_ON_SKY, .topology = QVK_TRIANGLE_STRIP};
+	qvk_block_sky_boxside block = {.BoxDither = r_framedata.screendither};
+	qvk_draw_desc draw = {.state = &state, .block = &block, .blocksize = sizeof (block),
+						  .vertices = {qvk_upload (NULL, sizeof (skyvert_t) * 24)}, .count = 4};
+	skyvert_t *verts = qvk_ptr (draw.vertices[0]);
 	int i, j;
 
-	vec4_t fog;
-	fog[0] = r_framedata.fogdata[0];
-	fog[1] = r_framedata.fogdata[1];
-	fog[2] = r_framedata.fogdata[2];
-	fog[3] = r_framedata.fogdata[3] > 0.f ? VR_AD_SkyFog (skyfog) : 0.f; // QVR: AD support: the sky fog AD set (vr/vr_ad.cpp)
-
-	GL_UseProgram (glprogs.skyboxside[softemu == SOFTEMU_COARSE]);
-	GL_SetState (GLS_BLEND_OPAQUE | GLS_NO_ZTEST | GLS_NO_ZWRITE | GLS_CULL_NONE | GLS_ATTRIBS(2));
-
-	GL_UniformMatrix4fvFunc (0, 1, GL_FALSE, r_matviewproj);
-	GL_Uniform3fvFunc (1, 1, r_refdef.vieworg);
-	GL_Uniform4fvFunc (2, 1, fog);
-	GL_Uniform1fFunc (3, r_framedata.screendither);
+	VectorCopy (r_framedata.fogdata, block.BoxFog);
+	block.BoxFog[3] = r_framedata.fogdata[3] > 0.f ? VR_AD_SkyFog (skyfog) : 0.f;
+	for (i = 0; i < 6; i++)
+		for (j = 0; j < 4; j++, verts++)
+			Sky_EmitSkyBoxVertex (j & 1 ? -1.f : 1.f, j & 2 ? -1.f : 1.f, i, verts->uv, verts->pos);
 
 	for (i = 0; i < 6; i++)
 	{
-		struct skyboxvert_s {
-			vec3_t pos;
-			float uv[2];
-		} verts[4];
-
-		GLuint buf;
-		GLbyte *ofs;
-
-		float st[2] = {1.f, 1.f};
-		for (j = 0; j < 4; j++)
-		{
-			Sky_EmitSkyBoxVertex(st[0], st[1], i, verts[j].uv, verts[j].pos);
-			st[j & 1] *= -1.f;
-		}
-
-		GL_Upload (GL_ARRAY_BUFFER, verts, sizeof(verts), &buf, &ofs);
-		GL_BindBuffer (GL_ARRAY_BUFFER, buf);
-		GL_VertexAttribPointerFunc (0, 3, GL_FLOAT, GL_FALSE, sizeof(verts[0]), ofs + offsetof(struct skyboxvert_s, pos));
-		GL_VertexAttribPointerFunc (1, 2, GL_FLOAT, GL_FALSE, sizeof(verts[0]), ofs + offsetof(struct skyboxvert_s, uv));
-
-		GL_Bind (GL_TEXTURE0, skybox->textures[skytexorder[i]]);
-		glDrawArrays (GL_TRIANGLE_FAN, 0, 4);
+		draw.first = i * 4;
+		block.Tex_ = TexMgr_Use (skybox->textures[skytexorder[i]]);
+		qvk_draw (c, &draw);
 	}
 }
 
-/*
-==============
-Sky_DrawSky
-==============
-*/
-void Sky_DrawSky (void)
+void R_Sky_Draw (qvk_cmd *c, const r_view_t *v)
 {
-	entity_t **ents;
-	int count;
-
-	GL_BeginGroup ("Sky");
-
-	ents = R_GetVisEntities (mod_brush, false, &count);
-
-	if (skybox && skybox->cubemap)
-	{
-		R_DrawBrushModels_SkyCubemap (ents, count);
-	}
-	else if (skybox)
-	{
-		glEnable (GL_STENCIL_TEST);
-		glStencilMask (1);
-		glStencilFunc (GL_ALWAYS, 1, 1);
-		glStencilOp (GL_KEEP, GL_KEEP, GL_REPLACE);
-		glColorMask (GL_FALSE, GL_FALSE, GL_FALSE, GL_FALSE);
-
-		R_DrawBrushModels_SkyStencil (ents, count);
-
-		glStencilFunc (GL_EQUAL, 1, 1);
-		glStencilOp (GL_KEEP, GL_KEEP, GL_KEEP);
-		glColorMask (GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
-
-		Sky_DrawSkyBox ();
-
-		glDisable (GL_STENCIL_TEST);
-	}
+	(void) v;
+	if (!skybox)
+		R_DrawBrushModels_SkyLayers (NULL, 0);
+	else if (skybox->cubemap)
+		R_DrawBrushModels_SkyCubemap (NULL, 0);
 	else
 	{
-		R_DrawBrushModels_SkyLayers (ents, count);
+		R_DrawBrushModels_SkyStencil (NULL, 0);
+		Sky_DrawSkyBox (c);
 	}
-
-	GL_EndGroup ();
 }
+// QVR END
 
 /*
 ==============

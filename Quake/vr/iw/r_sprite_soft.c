@@ -18,11 +18,11 @@ qboolean R_SoftSpritesPending (void)
 =================
 R_DrawSpriteModelsSoft -- QVR
 
-The sprites R_DrawSpriteModels left, after the translucent pass (vr/vr_particles.cpp): fading out close in front of
+The sprites R_Sprites_Gather left, after the translucent pass (vr/vr_particles.cpp): fading out close in front of
 the opaque scene, its distances along the view `distances` (0: none, drawn hard).
 =================
 */
-void R_DrawSpriteModelsSoft (GLuint distances)
+void R_DrawSpriteModelsSoft (qvk_tex distances)
 {
 	int i;
 	if (!numsoftsprites)

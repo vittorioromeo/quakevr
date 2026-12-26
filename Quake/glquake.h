@@ -563,8 +563,7 @@ void VR_DrawnLerpSample (const entity_t *e, int pose1, int pose2, float blend, c
 // QVR END
 
 void R_InitParticles (void);
-void R_DrawParticles (qboolean alpha);
-void R_DrawParticles_ShowTris (void);
+void R_DrawParticles_ShowTris (void); // QVR: regular particles via the scene hooks in r_passes.h
 void CL_RunParticles (void);
 void R_ClearParticles (void);
 
@@ -588,7 +587,6 @@ entity_t **R_AliasSortByProgram (entity_t **ents, int count); // QVR (questopt5-
 void R_AliasSortDone (entity_t **list); // QVR
 int R_AliasDrawsFirst (entity_t *e); // QVR: drawn before the world in the opaque pass (VR_AliasPlayerFirst, vr_alias_near_first; 2 before the 1s)
 // QVR END
-void R_DrawSpriteModels (entity_t **ents, int count);
 void R_DrawBrushModels_ShowTris (entity_t **ents, int count);
 void R_DrawAliasModels_ShowTris (entity_t **ents, int count);
 void R_DrawAliasModels_Xray (entity_t **ents, int count); // QVR: outlined through walls (vr/vr_arenaxray.cpp)
@@ -880,8 +878,7 @@ typedef struct skybox_s
 extern skybox_t		*skybox;
 
 void Sky_Init (void);
-void Sky_ClearAll (void);
-void Sky_DrawSky (void);
+void Sky_ClearAll (void); // QVR: sky drawing via R_Sky_Draw (r_passes.h)
 void Sky_NewMap (void);
 void Sky_LoadTexture (qmodel_t *m, texture_t *mt);
 void Sky_LoadTextureQ64 (qmodel_t *m, texture_t *mt);
