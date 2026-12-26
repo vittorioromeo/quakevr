@@ -858,6 +858,11 @@ extern "C"
     const unsigned char* VR_AliasVertexAO(struct qmodel_s* model, const void* aliashdr);
     // A mesh's triangles put in an order that transforms fewer vertices (vr_meshorder.cpp); the same triangles.
     void VR_MeshOrder(unsigned short* indices, int count, int vertices);
+    // What the world hides from a round's views (vr_occlusion.cpp): begun with their matrices (true: ended after them),
+    // and whether a model's box is hidden from all of a view's eyes (`key`: the model's own address, `triangles` its cost).
+    qboolean VR_OcclusionBegin(const struct qmodel_s* world, const struct r_view_s* views, int count);
+    void     VR_OcclusionEnd(void);
+    qboolean VR_Occluded(const struct r_view_s* view, const void* key, const float* mins, const float* maxs, int triangles);
 
     // R_DrawAliasModel_Real: the instance's occlusion settings: [0] its own occluder group (0 none), [1] how much of
     // its baked per-vertex occlusion applies (vr_ao_models), [2] [3] unused.

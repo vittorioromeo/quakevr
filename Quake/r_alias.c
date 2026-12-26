@@ -58,6 +58,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 extern cvar_t gl_overbright_models, gl_fullbrights, r_lerpmodels, r_lerpmove; //johnfitz
 extern cvar_t scr_fov, cl_gun_fovscale, cl_gun_x, cl_gun_y, cl_gun_z;
 extern cvar_t r_showtris; // QVR: was r_oit
+void R_GetEntityBounds (const entity_t *e, vec3_t mins, vec3_t maxs); // QVR: (gl_rmain.c)
 
 //up to 16 color translated skins
 gltexture_t *playertextures[MAX_SCOREBOARD]; //johnfitz -- changed to an array of pointers
@@ -1344,6 +1345,7 @@ cull:
 	if (mode == ALIAS_STANDARD || mode == ALIAS_DEPTH) // QVR: the posed by their bones' box (R_AliasPosedBox)
 	{
 		int culled = 0; // QVR: only an empty face mask rejects the whole caster
+		qboolean boxed = false; // (pmins, pmaxs hold it)
 		vec3_t pmins, pmaxs;
 		if (portal_split)
 			;
@@ -1357,6 +1359,13 @@ cull:
 			}
 			else
 				culled = !VR_FlatModelFovUncull (e) && R_CullBox (pmins, pmaxs);
+			boxed = true;
+		}
+		if (!culled && mode == ALIAS_STANDARD && !portal_split && !VR_IsViewEntity (e) && !VR_FlatModelFovUncull (e))
+		{
+			if (!boxed && !posed)
+				R_GetEntityBounds (e, pmins, pmaxs);
+			culled = (boxed || !posed) && VR_Occluded (aliasview, e, pmins, pmaxs, paliashdr->numtris); // (behind the world's walls)
 		}
 		if (culled || (aliasfaces && !facemask))
 		{

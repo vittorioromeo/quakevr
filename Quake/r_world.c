@@ -423,6 +423,7 @@ typedef struct { int first, count; bool arrays; } bmodel_run_t; // calls in a ro
 static struct { // seat-shared: the view's that is drawn now, made again by each R_World_Gather
 	entity_t				**ents;		// the brush entities in sight, the opaque ones first
 	int						numopaque, numents;
+	entity_t				*shown[MAX_VISEDICTS + 1]; // ... that the world doesn't hide (R_BrushModelsShown): what `ents` is
 	int						numinstances;
 	bmodel_gpu_call_t		*calls;
 	bmodel_gpu_call_remap_t	*remaps;	// a call's command
@@ -1185,6 +1186,26 @@ static void R_DispatchPlan (r_view_t *v)
 	R_WorldCulledView (); // QVR: (vr_world_culled)
 }
 
+void R_GetEntityBounds (const entity_t *e, vec3_t mins, vec3_t maxs); // QVR: (gl_rmain.c)
+// QVR: the brush models in sight, without those wholly behind the world's walls (vr/vr_occlusion.cpp).
+static int R_BrushModelsShown (const r_view_t *v, qboolean translucent, entity_t **shown)
+{
+	int			i, count, n = 0;
+	entity_t	**ents = R_GetVisEntities (mod_brush, translucent, &count);
+	for (i = 0; i < count; i++)
+	{
+		vec3_t mins, maxs;
+		if ((i || translucent || !r_drawworld.value) && !R_BModelPortalSplit (ents[i])) // (the first is the world itself)
+		{
+			R_GetEntityBounds (ents[i], mins, maxs);
+			if (VR_Occluded (v, ents[i], mins, maxs, ents[i]->model->nummodelsurfaces * 2))
+				continue;
+		}
+		shown[n++] = ents[i];
+	}
+	return n;
+}
+
 /*
 =============
 R_PlanWorld -- QVR
@@ -1211,8 +1232,9 @@ static bool R_PlanWorld (r_view_t *v)
 	++bmodel_callcache_gen;
 	bplan.numcalls = bplan.numbatches = bplan.nummeshcmds = bplan.numinstances = 0;
 	bplan.split = false;
-	bplan.ents = R_GetVisEntities (mod_brush, false, &bplan.numopaque);
-	R_GetVisEntities (mod_brush, true, &translucent);
+	bplan.numopaque = R_BrushModelsShown (v, false, bplan.shown);
+	translucent = R_BrushModelsShown (v, true, bplan.shown + bplan.numopaque);
+	bplan.ents = bplan.shown;
 	bplan.numents = bplan.numopaque + translucent;
 	if (!bplan.numents || !gl_bmodel_vbo.id)
 		return false;
