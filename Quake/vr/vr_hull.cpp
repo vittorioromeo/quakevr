@@ -1411,7 +1411,7 @@ bool carvedSubTrace(int sub, const glm::vec3& start, const glm::vec3& mins, cons
     return true;
 }
 
-bool carvedSubParts(int sub, za::FunctionRef<void(const za::Vector<glm::dvec4>& planes)> f)
+bool carvedSubParts(int sub, za::FunctionRef<void(za::Span<const glm::dvec4> planes)> f)
 {
     int            first = 0, count = 0;
     const Brushes* b = serverBrushes();
@@ -1419,7 +1419,7 @@ bool carvedSubParts(int sub, za::FunctionRef<void(const za::Vector<glm::dvec4>& 
     {
         return false;
     }
-    za::Vector<glm::dvec4> planes;
+    za::SmallVector<glm::dvec4, 8> planes;
     const auto             part = [&](const Brushes& from, const Brush& br)
     {
         planes.clear();

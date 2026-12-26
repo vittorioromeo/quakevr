@@ -43,13 +43,13 @@ struct Built
     za::SmallVector<mvertex_t, 8>  vertexes;
     za::SmallVector<medge_t, 13>   edges;
     za::SmallVector<int, 24>       surfedges;
-    za::Vector<mtexinfo_t>         texinfo;
+    za::SmallVector<mtexinfo_t, 6> texinfo;
     za::Vector<msurface_t>         surfaces;
     za::SmallVector<int, 8>        surfaceFace; // each surface's face in the brush
     za::SmallVector<texture_t*, 2> textures;
     za::SmallVector<int, 2>        used;
     za::SmallVector<glm::vec4, 8> clipPlanes; // the faces (hull 0's planes, outward) and the bevels a box swept at it needs
-    za::Vector<glm::dvec4> partPlanes;        // Point hull, outward in model space (Box3D group parts).
+    za::SmallVector<glm::dvec4, 6> partPlanes;        // Point hull, outward in model space (Box3D group parts).
     glm::vec3              origin{0.f};       // the entity's (model space = world - origin)
     glm::vec3              mins{0.f}, maxs{0.f};
     int                    texofs[TEXTYPE_COUNT + 1]{};

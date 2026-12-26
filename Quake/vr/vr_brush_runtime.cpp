@@ -1960,7 +1960,7 @@ bool inGroup(int id)
     return e && groupAt(e->group);
 }
 
-bool forEachPart(const qmodel_t* model, za::FunctionRef<void(const za::Vector<glm::dvec4>& planes)> f)
+bool forEachPart(const qmodel_t* model, za::FunctionRef<void(za::Span<const glm::dvec4> planes)> f)
 {
     const Group* g = groupOf(model);
     if (!g)
