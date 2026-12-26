@@ -101,7 +101,7 @@ int		nummodes;
 
 static qboolean	vid_initialized = false;
 static unsigned	vid_framesdrawn; // QVR: seat-shared: the window's; QVR: frames GL_EndRendering drew (VID_LoadingLastFrame: the loading panel's backdrop)
-static qboolean	vid_lastpresented; // QVR: seat-shared: the window's; QVR: the last of them presented (else left in the back buffer: VR_SkipSwap)
+static qboolean	vid_lastpresented; // QVR: seat-shared: the window's; QVR: the last of them presented (else left out: VR_SkipSwap)
 
 static SDL_Window	*draw_context;
 static SDL_GLContext	gl_context;
@@ -587,10 +587,17 @@ static qboolean VID_ValidMode (int width, int height, int refreshrate, qboolean 
 // QVR BEGIN: the Vulkan core (vk/qvk.h)
 static int VID_PresentInterval (void);
 
+// Vulkan's surfaces want a window made for them. Where SDL's video driver has none (its dummy one) or nobody asks (-novkwindow): a plain one.
+static SDL_Window *VID_CreateWindow (const char *title, int x, int y, int width, int height, Uint32 flags)
+{
+	SDL_Window *window = COM_CheckParm ("-novkwindow") ? NULL : SDL_CreateWindow (title, x, y, width, height, flags | SDL_WINDOW_VULKAN);
+	return window ? window : SDL_CreateWindow (title, x, y, width, height, flags);
+}
+
 static void VID_StartCore (void)
 {
 	const qvk_init_desc desc = {
-		.window = COM_CheckParm ("-novkwindow") ? NULL : draw_context,
+		.window = SDL_GetWindowFlags (draw_context) & SDL_WINDOW_VULKAN ? draw_context : NULL,
 		.vr = !COM_CheckParm ("-flatscreenmode"),
 		.validate = COM_CheckParm ("-vkdebug") != 0,
 		.mobile = COM_CheckParm ("-vkmobile") != 0,
@@ -605,6 +612,12 @@ static void VID_TellCore (void) // the window's size or vsync changed
 	const qvk_window_mode mode = {.width = vid.width, .height = vid.height, .vsync = VID_PresentInterval ()};
 	if (vid_corestarted)
 		qvk_window_set (&mode);
+}
+
+static void VID_ShowPicture (void) // the window's image, as it is now, to the screen
+{
+	VID_TellCore (); // (VR may have started or stopped: VID_PresentInterval)
+	qvk_present ();
 }
 
 void VID_EndCoreFrame (void)
@@ -645,7 +658,7 @@ static qboolean VID_SetMode (int width, int height, int refreshrate, qboolean fu
 	/* Create the window if needed, hidden */
 	if (!draw_context)
 	{
-		flags = SDL_WINDOW_HIDDEN | SDL_WINDOW_RESIZABLE; // QVR: no SDL_WINDOW_OPENGL (gl_null.c)
+		flags = SDL_WINDOW_HIDDEN | SDL_WINDOW_RESIZABLE; // QVR: no SDL_WINDOW_OPENGL: Vulkan's (VID_CreateWindow)
 
 		if (VID_Borderless ()) // QVR: was vid_borderless.value (-window wins: VID_Borderless)
 			flags |= SDL_WINDOW_BORDERLESS;
@@ -669,11 +682,7 @@ static qboolean VID_SetMode (int width, int height, int refreshrate, qboolean fu
 		if (VR_DiagnosticsOn ()) // QVR: diagnostics mode: a debug context (every GL message; vr/vr_diagnostics.cpp)
 			SDL_GL_SetAttribute(SDL_GL_CONTEXT_FLAGS, SDL_GL_CONTEXT_DEBUG_FLAG);
 #endif
-		draw_context = SDL_CreateWindow (caption, SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED, width, height, flags);
-		if (!draw_context) { // scale back SDL_GL_DEPTH_SIZE
-			SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 16);
-			draw_context = SDL_CreateWindow (caption, SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED, width, height, flags);
-		}
+		draw_context = VID_CreateWindow (caption, SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED, width, height, flags); // QVR
 		if (!draw_context)
 			Sys_Error ("Couldn't create window");
 
@@ -1832,7 +1841,7 @@ void GL_EndRendering (void)
 		const double swapstart = Sys_DoubleTime (); // QVR: the swap's time (VR_MirrorPresented)
 		if (!VR_ReflexPresent (VID_PresentInterval ())) // QVR: NVIDIA Reflex: through the D3D12 bridge (GL's back buffer, never swapped, keeps the frame)
 		{
-			SDL_GL_SwapWindow(draw_context);
+			VID_ShowPicture (); // QVR
 			vid_lastpresented = true; // QVR
 		}
 		VR_MirrorPresented (swapstart); // QVR
