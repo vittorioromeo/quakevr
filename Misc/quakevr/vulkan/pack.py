@@ -7,6 +7,8 @@ Into <folder>: qvk_programs.h (ids, blocks as C structs; the same on every platf
 vk/vk_pack.c), shaders.qvkpack, and cache.bin (what was compiled: only what changed is compiled again). A file whose content stays
 isn't written. The stamp is touched at the end; <stamp>.d lists what was read (a Makefile's rule, for Ninja's depfile).
 Anything wrong with a text: `Quake/shaders/bloom/down.frag:12: error: ...` and exit code 1; cache.bin alone is written then.
+It needs glslc (the Vulkan SDK's, the NDK's; Linux: the packages shaderc or glslc) or glslangValidator (Linux: glslang, glslang-tools), and
+spirv-val (the SDK's; Linux: spirv-tools). Without spirv-val, as in the Flatpak's SDK, it says so and packs what every other build has checked.
 A shader changed while the game runs: the same command again, then vk_pack_load (vk/vk_pack.h) on the new shaders.qvkpack.
 Both packs are SPIR-V 1.3 for Vulkan 1.1 (docs/vr-port/vulkan/DECISIONS.md, 4), and the Quest's asks for no more than all Quests have.
 
@@ -44,6 +46,7 @@ import shutil
 import struct
 import subprocess
 import sys
+import tempfile
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -351,7 +354,8 @@ def own_textures(text, fields):
 # ---- compiling
 
 def find_sdk():
-    """The folder with glslc and spirv-val: VULKAN_SDK's, the known one of this project's PCs, the PATH's, the Android NDK's."""
+    """glslc and spirv-val out of one folder: VULKAN_SDK's, the known one of this project's PCs, the PATH's, the Android NDK's. Else what the PATH has:
+    glslc or glslangValidator, spirv-val if it is there ("" where a tool isn't)."""
     exe = ".exe" if os.name == "nt" else ""
     folders = []
     if os.environ.get("VULKAN_SDK"):
@@ -366,28 +370,57 @@ def find_sdk():
     for d in folders:
         if all(os.path.isfile(os.path.join(d, t + exe)) for t in ("glslc", "spirv-val")):
             return {t: os.path.join(d, t + exe) for t in ("glslc", "spirv-val", "spirv-opt")}
+    sdk = {t: shutil.which(t) or "" for t in ("glslc", "glslangValidator", "spirv-val", "spirv-opt")}
+    if sdk["glslc"] or sdk["glslangValidator"]:
+        return sdk
     raise SystemExit("pack.py: error: no shader compiler: glslc and spirv-val are neither in VULKAN_SDK (" + (os.environ.get("VULKAN_SDK") or "not set") +
-                     "), F:/QVR-Work/gpulight/VulkanSDK, the PATH nor the NDK's shader-tools.\n"
-                     "Install the Vulkan SDK (https://vulkan.lunarg.com; its core is enough) or point VULKAN_SDK at one.")
+                     "), F:/QVR-Work/gpulight/VulkanSDK, the PATH nor the NDK's shader-tools, and the PATH has no glslangValidator.\n"
+                     "Install the Vulkan SDK (https://vulkan.lunarg.com; its core is enough) or point VULKAN_SDK at one.\n"
+                     "Linux: Arch `shaderc spirv-tools`, Debian and Ubuntu `glslc spirv-tools`, Fedora `glslc spirv-tools`; `glslang` (Debian: `glslang-tools`) does for glslc.\n"
+                     "Or a finished pack of the same sources: cmake -DQVR_VK_PACK_FROM=<the folder qvr_shaders of a build that has one>.")
 
 
 def run(cmd, data):
     return subprocess.run(cmd, input=data, capture_output=True, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
 
 
+def glslang(sdk, stage, source):
+    """What glslc does, by glslangValidator: the same compiler, asked by files. Its messages in glslc's form."""
+    with tempfile.TemporaryDirectory(prefix="qvkpack") as d:
+        text, made = os.path.join(d, "text"), os.path.join(d, "code")
+        with open(text, "wb") as f:
+            f.write(source.encode())
+        r = run([sdk["glslangValidator"], "-V", "--quiet", "--target-env", TARGET, "-S", {"vs": "vert", "fs": "frag", "cs": "comp"}[stage], "-o", made, text], b"")
+        said = []
+        everything = (r.stdout + b"\n" + r.stderr).decode("utf-8", "replace").strip()  # (which of the two has the errors depends on --quiet)
+        for line in everything.splitlines():
+            m = re.match(r"(ERROR|WARNING): (.+:\d+): (.*)", line)
+            if m:
+                said.append(f"{m[2]}: {m[1].lower()}: {m[3]}")
+        code = b""
+        if not r.returncode and os.path.isfile(made):
+            with open(made, "rb") as f:
+                code = f.read()
+        return code, "\n".join(said) or ("" if code else everything or "glslangValidator gave nothing")
+
+
 def compile_stage(sdk, stage, source, bake):
-    """(SPIR-V or None, what the compiler said). Reads and writes pipes: no files."""
-    r = run([sdk["glslc"], f"-fshader-stage={GLSLC_STAGE[stage]}", f"--target-env={TARGET}", "-O0", "-o", "-", "-"], source.encode())
-    said = r.stderr.decode("utf-8", "replace").strip()
-    if r.returncode or not r.stdout:
+    """(SPIR-V or None, what the compiler said). glslc's way reads and writes pipes: no files."""
+    if sdk["glslc"]:
+        r = run([sdk["glslc"], f"-fshader-stage={GLSLC_STAGE[stage]}", f"--target-env={TARGET}", "-O0", "-o", "-", "-"], source.encode())
+        code, said = b"" if r.returncode else r.stdout, r.stderr.decode("utf-8", "replace").strip()
+    else:
+        code, said = glslang(sdk, stage, source)
+    if not code:
         return None, said or "glslc gave nothing"
-    code = r.stdout
     if bake:  # a constant word's branches go, as #if would have it
         r = run([sdk["spirv-opt"], f"--target-env={TARGET}", "--scalar-block-layout", "--eliminate-dead-branches", "--merge-blocks", "--eliminate-dead-functions", "--eliminate-dead-variables",
                  "--eliminate-dead-const", "-", "-o", "-"], code)
         if r.returncode or not r.stdout:
             return None, "spirv-opt: " + r.stderr.decode("utf-8", "replace").strip()
         code = r.stdout
+    if not sdk["spirv-val"]:
+        return code, said
     r = run([sdk["spirv-val"], "--target-env", TARGET, "--scalar-block-layout", "--uniform-buffer-standard-layout", "-"], code)
     if r.returncode:
         return None, "spirv-val: " + (r.stderr + r.stdout).decode("utf-8", "replace").strip()
@@ -882,10 +915,13 @@ def main(argv=None):
         return fail(errors)
     sdk = find_sdk()
     if args.settings == "baked" and not os.path.isfile(sdk["spirv-opt"]):
-        raise SystemExit("pack.py: error: --settings baked needs spirv-opt, and the SDK found has none: " + sdk["glslc"])
+        raise SystemExit("pack.py: error: --settings baked needs spirv-opt, and the SDK found has none: " + (sdk["glslc"] or sdk["glslangValidator"]))
+    if not sdk["spirv-val"]:
+        print("pack: no spirv-val here: what the compiler makes isn't checked", file=sys.stderr)
 
-    # The compiler and this tool are part of every key.
-    compiler = f"{sdk['glslc']} {file_state([sdk['glslc']])}"
+    # The compiler and this tool are part of every key; so is that nothing was checked.
+    first = sdk["glslc"] or sdk["glslangValidator"]
+    compiler = f"{first} {file_state([first])}" + ("" if sdk["spirv-val"] else " unchecked")
     base = hashlib.sha256((compiler + prelude + f"{platform == 'quest'}").encode())
     for t in tool:
         with open(t, "rb") as f:
