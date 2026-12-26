@@ -387,6 +387,7 @@ bool waitForPipelines()
 }
 
 void ownMotion(testkit::Tally& t);
+void canvases(testkit::Tally& t);
 
 void compareEyes()
 {
@@ -455,6 +456,7 @@ void compareEyes()
                green);
     t.check(flatOff <= 1, testName, "a clip-space draw isn't the same in both eyes");
     ownMotion(t);
+    canvases(t);
     t.verdict(testName);
 }
 
@@ -510,6 +512,92 @@ void ownMotion(testkit::Tally& t)
     t.check(out[0] == 0.f && out[2] == 0.f, testName, "motion beside the draw");
     t.check(colour[0] == 51 && colour[1] == 102 && colour[2] == 153, testName, "the colour under its motion");
     qvk_image_destroy(&motion);
+}
+
+// A part of a canvas from (x0, y0) to (x1, y1), 0 .. 1 from its bottom left, in one colour.
+void paint(float x0, float y0, float x1, float y1, const glm::vec3& rgb)
+{
+    za::Vector<Vertex> one;
+    quad(one,
+         {x0 * 2.f - 1.f, y0 * 2.f - 1.f, 0.5f},
+         {(x1 - x0) * 2.f, 0.f, 0.f},
+         {0.f, (y1 - y0) * 2.f, 0.f},
+         glm::vec4{rgb, 1.f});
+    draw(one, glm::mat4{1.f}, {.blend = Blend::Opaque, .depthTest = false, .clipSpace = true});
+}
+
+// begin2D, beginCanvas and copy: what is drawn into a canvas stays, its levels are its means, a runtime's image gets it
+// with its first row at the top. (What the engine's own 2D functions draw into one is vr_gfx_selftest's.)
+void canvases(testkit::Tally& t)
+{
+    const glm::vec3 dark{0.2f}, light{0.6f}, red{1.f, 0.f, 0.f};
+    const auto      is = [](qvk_image image, int level, int x, int y, za::U8 r, za::U8 g)
+    {
+        za::U8 v[4]{};
+        return qvk_read(image, level, 0, {x, y, 1, 1}, QVK_RGBA8, v) && v[0] == r && v[1] == g && v[3] == 255;
+    };
+    RenderTarget canvas, panel, inner;
+    t.check(canvas.ensure(64, 32, {.mipmaps = true}, "vr_gfx_eyes_test canvas") && canvas.levels == 7 &&
+                inner.ensure(16, 16, {}, "vr_gfx_eyes_test canvas in a pass"),
+            testName,
+            "the canvases are made");
+    const qvk_image runtime = makeImage("vr_gfx_eyes_test runtime", QVK_RGBA8, 32, 1);
+    for (int again = 0; again < 2; again++) // (the second time the pipelines are made)
+    {
+        begin2D(canvas, 64, 32);
+        paint(0.f, 0.f, 0.5f, 1.f, dark);
+        paint(0.5f, 0.f, 1.f, 1.f, light);
+        end2D();
+        waitForPipelines();
+    }
+    t.check(is(canvas.image, 0, 5, 5, 51, 51) && is(canvas.image, 0, 60, 30, 153, 153),
+            testName,
+            "what begin2D's canvas shows");
+    t.check(is(canvas.image, 1, 2, 2, 51, 51) && is(canvas.image, 6, 0, 0, 102, 102), testName, "a canvas's levels");
+    begin2D(canvas, 64, 32);
+    paint(0.f, 0.75f, 0.25f, 1.f, red);
+    end2D();
+    t.check(is(canvas.image, 0, 2, 31, 255, 0) && is(canvas.image, 0, 5, 5, 51, 51), testName, "a canvas keeps what it held");
+
+    beginCanvas(panel, 32, 32, true, -0.5f);
+    paint(0.f, 0.f, 1.f, 1.f, red);
+    endCanvas();
+    beginCanvas(panel, 32, 32, true, -0.5f);
+    paint(0.f, 0.75f, 1.f, 1.f, light);
+    endCanvas();
+    za::U8     under[4]{1, 1, 1, 1};
+    const bool read = qvk_read(panel.image, 0, 0, {16, 2, 1, 1}, QVK_RGBA8, under);
+    t.check(is(panel.image, 0, 16, 30, 153, 153) && read && under[0] == 0 && under[3] == 0,
+            testName,
+            "the panel's canvas begins empty");
+    for (int again = 0; again < 2; again++)
+    {
+        copy(panel, runtime);
+        waitForPipelines();
+    }
+    t.check(is(runtime, 0, 16, 1, 153, 153) && !is(runtime, 0, 16, 30, 153, 153),
+            testName,
+            "a runtime's image has its first row at the top");
+
+    // Asked for while a pass is open: drawn before it.
+    r_view_t v = viewOf(1, 0, 1);
+    qvk_pass pass{};
+    pass.name           = testName;
+    pass.color[0].image = v.scene;
+    pass.color[0].load  = QVK_CLEAR;
+    qvk_cmd* const c    = R_BeginPass(v.stream, &pass, 1, &v);
+    begin2D(inner, 16, 16);
+    paint(0.f, 0.f, 1.f, 1.f, light);
+    end2D();
+    t.check(c && R_OpenPass(nullptr) == c, testName, "the pass around a canvas is open again");
+    qvk_set_view(c, &v.set);
+    R_EndPass(c);
+    t.check(is(inner.image, 0, 8, 8, 153, 153), testName, "a canvas drawn inside a pass");
+    canvas.destroy();
+    panel.destroy();
+    inner.destroy();
+    qvk_image gone = runtime;
+    qvk_image_destroy(&gone);
 }
 
 // 1000 draws of a small quad each, three states in turn: the CPU's time to record them, the middle one of 15 rounds.
