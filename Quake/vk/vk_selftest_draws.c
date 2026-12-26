@@ -1993,6 +1993,18 @@ static void Buffers (void)
 			vk_check (Near4 (got32, want, 1e-3), "vertices written behind a draw that reads them, picture %d: %f, not %f", round, got32[0], want[0]);
 			qvk_image_destroy (&i[round]);
 		}
+		{ // the same behind a target that has no way home, whose barrier would hide a missing one from the layer
+			const qvk_draw_desc plain = {.state = &s, .block = &b, .blocksize = sizeof (b), .vertices = {qvk_all (v)}, .count = 3};
+			qvk_image tile = Target ("test tile", QVK_RGBA8, 8, 8, 1, 1, QVK_TILE);
+			qvk_pass  p = {.name = "test: vertices, nothing kept", .color = {{.image = tile, .load = QVK_CLEAR, .store = QVK_DROP}}};
+			qvk_cmd	 *c = qvk_pass_begin (QVK_VIEWS, &p, 1);
+			qvk_set_view (c, &noview);
+			qvk_draw (c, &d);
+			qvk_draw (c, &plain); // (the layer doesn't look what an indirect one reads)
+			qvk_pass_end (c);
+			Words (qvk_stream_cmd (QVK_VIEWS), qvk_upload (mesh[0], sizeof (mesh[0])), qvk_all (v), 12, 1, 0, false);
+			qvk_image_destroy (&tile);
+		}
 		qvk_buffer_destroy (&v);
 		qvk_buffer_destroy (&x);
 		qvk_buffer_destroy (&a);
