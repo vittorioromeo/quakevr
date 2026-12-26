@@ -26,6 +26,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "q_defs.h"
 #include "q_gl.h"
 #include "gl_model.h"
+#include "vk/qvk.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -69,6 +70,7 @@ typedef struct gltexture_s {
 	GLenum			target;
 	GLuint			texnum;
 	GLuint64		bindless_handle;
+	qvk_image		image; // QVR: (a lightmap's; every texture's with C3)
 	struct gltexture_s	*next;
 	qmodel_t		*owner;
 //managed by image loading

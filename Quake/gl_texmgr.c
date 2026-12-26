@@ -1827,6 +1827,14 @@ static void TexMgr_LoadImage8 (gltexture_t *glt, byte *data, qboolean heightsOnl
 	TexMgr_LoadImage32 (glt, (unsigned *)data, heightsOnly); // QVR: CPU relief
 }
 
+// QVR BEGIN: until every texture is qvk's: a lightmap's image beside its OpenGL texture
+static void TexMgr_LightmapImage (gltexture_t *glt)
+{
+	const qvk_image_desc desc = {.name = glt->name, .format = QVK_RGBA8, .width = glt->width, .height = glt->height};
+	glt->image = qvk_image_create (&desc);
+}
+// QVR END
+
 /*
 ================
 TexMgr_LoadLightmap -- handles lightmap data
@@ -1837,7 +1845,12 @@ static void TexMgr_LoadLightmap (gltexture_t *glt, byte *data)
 	// upload it
 	glt->compression = 1;
 	GL_Bind (GL_TEXTURE0, glt);
-	GL_TexImage (glt, 0, GL_RGBA8, glt->width, glt->height, gl_lightmap_format, GL_UNSIGNED_BYTE, data);
+	// QVR BEGIN
+	GL_TexImage (glt, 0, GL_RGBA8, glt->width, glt->height, GL_RGBA, GL_UNSIGNED_BYTE, data);
+	qvk_image_destroy (&glt->image);
+	TexMgr_LightmapImage (glt);
+	qvk_image_write (glt->image, 0, 0, (qvk_rect) {0, 0, glt->width, glt->height}, data, 0);
+	// QVR END
 
 	// set filter modes
 	TexMgr_SetFilterModes (glt);
@@ -1861,6 +1874,7 @@ qboolean TexMgr_GrowLightmap (gltexture_t *glt, int height, byte *data)
 {
 	GLuint	fresh = 0, old;
 	int		oldh;
+	qvk_image oldimage;
 
 	if (!texmgr_copyimage_looked)
 	{
@@ -1872,6 +1886,8 @@ qboolean TexMgr_GrowLightmap (gltexture_t *glt, int height, byte *data)
 		return false;
 	old = glt->texnum;
 	oldh = glt->height;
+	oldimage = glt->image;
+	glt->image.id = 0;
 	glGenTextures (1, &fresh);
 	glt->texnum = fresh;
 	glt->height = height;
@@ -1879,15 +1895,19 @@ qboolean TexMgr_GrowLightmap (gltexture_t *glt, int height, byte *data)
 	glt->source_offset = (src_offset_t) data;
 	GL_Bind (GL_TEXTURE0, NULL); // (GL_Bind skips a texture already bound there: the null texture first)
 	GL_Bind (GL_TEXTURE0, glt);
-	glTexImage2D (GL_TEXTURE_2D, 0, GL_RGBA8, glt->width, height, 0, gl_lightmap_format, GL_UNSIGNED_BYTE, NULL);
+	glTexImage2D (GL_TEXTURE_2D, 0, GL_RGBA8, glt->width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, NULL);
 	TexMgr_SetFilterModes (glt);
 	texmgr_copyimage (old, GL_TEXTURE_2D, 0, 0, 0, 0, fresh, GL_TEXTURE_2D, 0, 0, 0, 0, glt->width, oldh, 1);
-	glTexSubImage2D (GL_TEXTURE_2D, 0, 0, oldh, glt->width, height - oldh, gl_lightmap_format, GL_UNSIGNED_BYTE,
+	glTexSubImage2D (GL_TEXTURE_2D, 0, 0, oldh, glt->width, height - oldh, GL_RGBA, GL_UNSIGNED_BYTE,
 		data + (size_t) oldh * glt->width * 4);
 	glt->texnum = old; // (the old name freed as a texture's: its bindless handle, the bindings that named it)
 	GL_DeleteTexture (glt);
 	glt->texnum = fresh;
 	GL_Bind (GL_TEXTURE0, NULL);
+	TexMgr_LightmapImage (glt);
+	qvk_copy (qvk_stream_cmd (QVK_BEFORE), glt->image, 0, 0, 0, 0, oldimage, 0, 0, (qvk_rect) {0, 0, glt->width, oldh});
+	qvk_image_write (glt->image, 0, 0, (qvk_rect) {0, oldh, glt->width, height - oldh}, data + (size_t) oldh * glt->width * 4, 0);
+	qvk_image_destroy (&oldimage);
 	return true;
 }
 // QVR END
@@ -2470,6 +2490,7 @@ GL_DeleteTexture -- ericw
 */
 static void GL_DeleteTexture (gltexture_t *texture)
 {
+	qvk_image_destroy (&texture->image); // QVR
 	if (!texture->texnum)
 		return;
 	if (texture->bindless_handle)

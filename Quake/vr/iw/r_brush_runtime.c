@@ -28,22 +28,24 @@ float R_LightmapVScale (void)
 	return lightmap_vheight > 0 && lightmap_height > 0 ? (float) lightmap_vheight / (float) lightmap_height : 1.f;
 }
 
-// QVR (brushgrow): a buffer made `size` bytes, its first `keep` copied from `old` on the GPU (the rest undefined: the
-// caller's slots, written before they are drawn), the old one freed
-static GLuint R_GrowBuffer (GLuint old, GLenum target, GLenum usage, const char *name, size_t size, size_t keep)
+// Texels (`rowtexels` of them from one row to the next) into a lightmap page, before this frame's passes; the frames in flight have
+// read the old ones by then. In a frame that made the page taller its old rows arrive by a copy of their own, behind the frame's
+// uploads (TexMgr_GrowLightmap), and would cover what an upload wrote there: such texels go in behind that copy.
+static void R_LightPageWrite (gltexture_t *page, qvk_rect r, const unsigned *texels, int rowtexels)
 {
-	const GLuint fresh = GL_CreateBuffer (target, usage, name, size, NULL);
+	const qvk_image_desc	desc = {.name = "lightmap part", .format = QVK_RGBA8, .width = r.w, .height = r.h};
+	const qvk_rect			whole = {0, 0, r.w, r.h};
+	qvk_image				part;
 
-	if (keep > 0)
+	if (lightmap_grownframe != qvk_frame_number ())
 	{
-		GL_BindBufferFunc (GL_COPY_READ_BUFFER, old);
-		GL_BindBufferFunc (GL_COPY_WRITE_BUFFER, fresh);
-		GL_CopyBufferSubDataFunc (GL_COPY_READ_BUFFER, GL_COPY_WRITE_BUFFER, 0, 0, (GLsizeiptr) keep);
-		GL_BindBufferFunc (GL_COPY_READ_BUFFER, 0);
-		GL_BindBufferFunc (GL_COPY_WRITE_BUFFER, 0);
+		qvk_image_write (page->image, 0, 0, r, texels, rowtexels * (int) sizeof (unsigned));
+		return;
 	}
-	GL_DeleteBuffer (old);
-	return fresh;
+	part = qvk_image_create (&desc);
+	qvk_image_write (part, 0, 0, whole, texels, rowtexels * (int) sizeof (unsigned));
+	qvk_copy (qvk_stream_cmd (QVK_BEFORE), page->image, 0, 0, r.x, r.y, part, 0, 0, whole);
+	qvk_image_destroy (&part);
 }
 
 /*
@@ -82,14 +84,14 @@ static qboolean R_RuntimeBrushGrow (void)
 	for (i = 0; i < gl_bmodel_litcmd_count && gl_bmodel_litcmd_cap; i++)
 		litsum += gl_bmodel_litcmd_cap[i];
 	// (the lit commands' room past the slots: the world's indices again, every surface's: GL_BuildBModelMarkBuffers)
-	numindexes = (int) (gl_bmodel_ibo_size / sizeof (GLuint)) + (want - had) * QVR_BRUSH_SLOT_INDEXES;
+	numindexes = (int) (gl_bmodel_ibo_size / sizeof (uint32_t)) + (want - had) * QVR_BRUSH_SLOT_INDEXES;
 	numverts = firstvert + want * QVR_BRUSH_SLOT_VERTS;
 	// (the layout GL_BuildBModelMarkBuffers and GL_BuildBModelVertexBuffer made, else a rebuild)
 	if (want <= had || had <= 0 || xblocks <= 0 || !cl.worldmodel || !lightmap_texture || !lightmap_data ||
-		!brush_reserve_lmblock || !brush_reserve_lmxy || (lux_texture && !lux_data) || !gl_bmodel_vbo || !gl_bmodel_ibo ||
-		!gl_bmodel_indirect_buffer || (gl_bmodel_litcmd_count > 0 && !gl_bmodel_litcmd_cap) ||
+		!brush_reserve_lmblock || !brush_reserve_lmxy || (lux_texture && !lux_data) || !gl_bmodel_vbo.id || !gl_bmodel_ibo.id ||
+		!gl_bmodel_indirect_buffer.id || (gl_bmodel_litcmd_count > 0 && !gl_bmodel_litcmd_cap) ||
 		gl_bmodel_vbo_size != (size_t) (firstvert + had * QVR_BRUSH_SLOT_VERTS) * sizeof (glvert_t) ||
-		gl_bmodel_ibo_size < (size_t) (firstindex + had * QVR_BRUSH_SLOT_INDEXES + litsum) * sizeof (GLuint) ||
+		gl_bmodel_ibo_size < (size_t) (firstindex + had * QVR_BRUSH_SLOT_INDEXES + litsum) * sizeof (uint32_t) ||
 		gl_bmodel_indirect_buffer_size != (size_t) oldnumtex * sizeof (bmodel_draw_indirect_t) ||
 		(gl_bmodel_cmds && gl_bmodel_cmds_count != oldnumtex) || (gl_bmodel_cmdcap && gl_bmodel_numcmds != oldnumtex) ||
 		brush_reserve.firstgroupcmd != firstcmd + had * QVR_BRUSH_SLOT_CMDS ||
@@ -179,25 +181,21 @@ static qboolean R_RuntimeBrushGrow (void)
 	lightmap_height = newh;
 	brush_reserve.slots = want;
 	t2 = Sys_DoubleTime ();
-	if (newh > oldh && (!TexMgr_GrowLightmap (lightmap_texture, newh, (byte *) lightmap_data) ||
-		(lux_texture && !TexMgr_GrowLightmap (lux_texture, newh, (byte *) lux_data))))
-		return false; // (its texels as a rebuild keeps them: GL_BuildLightmaps' kept rows)
-	for (s = had; s < want; s++) // (the new slots in the old rows: the rows' upload above has the others)
+	for (s = had; s < want; s++) // (the new slots in the old rows, before those are copied; the growth's upload has the others)
 		if (brush_reserve_lmxy[s * 2 + 1] < oldh)
 		{
-			GL_Bind (GL_TEXTURE0, NULL);
-			GL_Bind (GL_TEXTURE0, lightmap_texture);
-			glTexSubImage2D (GL_TEXTURE_2D, 0, brush_reserve_lmxy[s * 2], brush_reserve_lmxy[s * 2 + 1], QVR_BRUSH_SLOT_LMW,
-				QVR_BRUSH_SLOT_LMH, GL_RGBA, GL_UNSIGNED_BYTE, grey);
+			const qvk_rect r = {brush_reserve_lmxy[s * 2], brush_reserve_lmxy[s * 2 + 1], QVR_BRUSH_SLOT_LMW, QVR_BRUSH_SLOT_LMH};
+			R_LightPageWrite (lightmap_texture, r, grey, QVR_BRUSH_SLOT_LMW);
 			if (lux_texture)
-			{
-				GL_Bind (GL_TEXTURE0, NULL);
-				GL_Bind (GL_TEXTURE0, lux_texture);
-				glTexSubImage2D (GL_TEXTURE_2D, 0, brush_reserve_lmxy[s * 2], brush_reserve_lmxy[s * 2 + 1],
-					QVR_BRUSH_SLOT_LMW, QVR_BRUSH_SLOT_LMH, GL_RGBA, GL_UNSIGNED_BYTE, straight);
-			}
+				R_LightPageWrite (lux_texture, r, straight, QVR_BRUSH_SLOT_LMW);
 		}
-	GL_Bind (GL_TEXTURE0, NULL);
+	if (newh > oldh)
+	{
+		if (!TexMgr_GrowLightmap (lightmap_texture, newh, (byte *) lightmap_data) ||
+			(lux_texture && !TexMgr_GrowLightmap (lux_texture, newh, (byte *) lux_data)))
+			return false; // (its texels as a rebuild keeps them: GL_BuildLightmaps' kept rows)
+		lightmap_grownframe = qvk_frame_number ();
+	}
 
 	t3 = Sys_DoubleTime ();
 	// The buffers: the world's part and the old slots' copied (their brushes and floods stay as they were written: the
@@ -208,30 +206,25 @@ static qboolean R_RuntimeBrushGrow (void)
 		Sys_Error ("R_RuntimeBrushGrow: out of memory (%d commands)", numtex - keepcmd);
 	for (i = keepcmd; i < numtex; i++) // (as GL_BuildBModelMarkBuffers makes them: empty, after the world's indices)
 	{
-		tail[i - keepcmd].firstIndex = (GLuint) firstindex;
+		tail[i - keepcmd].firstIndex = (uint32_t) firstindex;
 		tail[i - keepcmd].instanceCount = 1;
 	}
 	for (i = 0, litsum = firstindex + want * QVR_BRUSH_SLOT_INDEXES; i < gl_bmodel_litcmd_count; i++)
 	{
-		tail[slotsend - keepcmd + i].firstIndex = (GLuint) litsum;
+		tail[slotsend - keepcmd + i].firstIndex = (uint32_t) litsum;
 		litsum += gl_bmodel_litcmd_cap[i];
 	}
-	gl_bmodel_vbo = R_GrowBuffer (gl_bmodel_vbo, GL_ARRAY_BUFFER, GL_STATIC_DRAW, "brushverts",
-		(size_t) numverts * sizeof (glvert_t), (size_t) (firstvert + had * QVR_BRUSH_SLOT_VERTS) * sizeof (glvert_t));
+	// (a new buffer each, the frames in flight keep the old one till they are done; the new slots' own bytes are written before
+	// they are drawn. The views' regions behind the indices move with their end: whoever culls next fills them)
 	gl_bmodel_vbo_size = (size_t) numverts * sizeof (glvert_t);
-	gl_bmodel_ibo = R_GrowBuffer (gl_bmodel_ibo, GL_ELEMENT_ARRAY_BUFFER, GL_DYNAMIC_DRAW, "bmodel indices",
-		(size_t) numindexes * sizeof (GLuint), (size_t) (firstindex + had * QVR_BRUSH_SLOT_INDEXES) * sizeof (GLuint));
-	gl_bmodel_ibo_size = (size_t) numindexes * sizeof (GLuint);
-	gl_bmodel_indirect_buffer = R_GrowBuffer (gl_bmodel_indirect_buffer, GL_SHADER_STORAGE_BUFFER, GL_DYNAMIC_DRAW,
-		"bmodel indirect cmds", (size_t) numtex * sizeof (tail[0]), (size_t) keepcmd * sizeof (tail[0]));
+	qvk_buffer_grow (&gl_bmodel_vbo, (uint32_t) gl_bmodel_vbo_size);
+	gl_bmodel_ibo_size = (size_t) numindexes * sizeof (uint32_t);
+	qvk_buffer_grow (&gl_bmodel_ibo, (uint32_t) gl_bmodel_ibo_size + (uint32_t) bmodel_regions * R_RegionIndexes () * (uint32_t) sizeof (uint32_t));
 	gl_bmodel_indirect_buffer_size = (size_t) numtex * sizeof (tail[0]);
-	GL_BindBuffer (GL_SHADER_STORAGE_BUFFER, gl_bmodel_indirect_buffer);
-	GL_BufferSubDataFunc (GL_SHADER_STORAGE_BUFFER, (GLintptr) (keepcmd * sizeof (tail[0])),
-		(GLsizeiptr) ((numtex - keepcmd) * sizeof (tail[0])), tail);
-	if (gl_bmodel_vertcmd_buffer) // (the bound path's)
-		gl_bmodel_vertcmd_buffer = R_GrowBuffer (gl_bmodel_vertcmd_buffer, GL_SHADER_STORAGE_BUFFER, GL_STATIC_DRAW,
-			"bmodel vertex commands", (size_t) numverts * sizeof (GLuint),
-			(size_t) (firstvert + had * QVR_BRUSH_SLOT_VERTS) * sizeof (GLuint));
+	qvk_buffer_grow (&gl_bmodel_indirect_buffer, (uint32_t) gl_bmodel_indirect_buffer_size);
+	qvk_buffer_write (gl_bmodel_indirect_buffer, (uint32_t) (keepcmd * sizeof (tail[0])), tail, (uint32_t) ((numtex - keepcmd) * sizeof (tail[0])));
+	if (gl_bmodel_vertcmd_buffer.id) // (the textures' arrays')
+		qvk_buffer_grow (&gl_bmodel_vertcmd_buffer, (uint32_t) ((size_t) numverts * sizeof (uint32_t)));
 	if (gl_bmodel_cmds) // (the bound path's copy)
 	{
 		bmodel_draw_indirect_t *cmds = (bmodel_draw_indirect_t *) VR_HeapRealloc (gl_bmodel_cmds, numtex * sizeof (cmds[0]));
@@ -258,7 +251,6 @@ static qboolean R_RuntimeBrushGrow (void)
 	if (gl_bmodel_litcmd_count > 0)
 		gl_bmodel_litcmd_first = slotsend;
 	gl_bmodel_buildserial++; // (r_world.c's kept merge plans: the commands moved)
-	GL_ClearBindings ();
 	Con_DPrintf ("brushes: in place: rectangles %.1f ms, texels %.1f, texture %.1f, buffers %.1f\n", (t1 - t0) * 1000.0,
 		(t2 - t1) * 1000.0, (t3 - t2) * 1000.0, (Sys_DoubleTime () - t3) * 1000.0);
 	return true;
@@ -303,7 +295,6 @@ int R_RuntimeBrushRebuild (void)
 	GL_BuildBModelVertexBuffer ();
 	const double t2 = Sys_DoubleTime ();
 	GL_BuildBModelMarkBuffers ();
-	GL_ClearBindings ();
 	const double t3 = Sys_DoubleTime ();
 	VR_RuntimeBrushesUpload ();
 	r_framecount = framecount; // (GL_BuildLightmaps' 1: no dlight cache at a load)
@@ -318,60 +309,51 @@ double R_LightmapBytes (void)
 	return (double) lightmap_width * lightmap_height * sizeof (unsigned) * 2 * (lux_data ? 2 : 1);
 }
 
-// QVR (geomodquest): a slot's ranges of the buffers the frames in flight draw from, written unsynchronized on the Quest
-// (GL_WriteBufferRange). No draw in flight reads them: a slot is written for a brush not drawn yet (hidden, staged) or
-// not drawn from it (its model's commands zeroed until written), and a freed slot is taken again only frames later
-// (vr_brushes.cpp takeSlot); a shown brush's same vertices written again.
+// QVR (geomodquest): a slot's ranges of the buffers the frames in flight draw from: the writes come behind those frames' draws
+// (qvk_buffer_write). This frame's own draws read what is written last before its passes: a slot is written for a brush not
+// drawn yet (hidden, staged) or not drawn from it (its model's commands zeroed until written), and a freed slot is taken again
+// only frames later (vr_brushes.cpp takeSlot); a shown brush's same vertices written again.
 void R_RuntimeBrushUpload (int slot, const void *verts, int numverts, const unsigned *indexes, int numindexes,
 	const void *cmds, int numcmds)
 {
 	bmodel_draw_indirect_t	all[QVR_BRUSH_SLOT_CMDS];
 
-	if (slot < 0 || slot >= brush_reserve.slots || !gl_bmodel_vbo || !gl_bmodel_ibo || !gl_bmodel_indirect_buffer)
+	if (slot < 0 || slot >= brush_reserve.slots || !gl_bmodel_vbo.id || !gl_bmodel_ibo.id || !gl_bmodel_indirect_buffer.id)
 		return;
 	numverts = q_min (numverts, QVR_BRUSH_SLOT_VERTS);
 	numindexes = q_min (numindexes, QVR_BRUSH_SLOT_INDEXES);
 	numcmds = q_min (numcmds, QVR_BRUSH_SLOT_CMDS);
 	if (numverts > 0)
-	{
-		GL_BindBuffer (GL_ARRAY_BUFFER, gl_bmodel_vbo);
-		GL_WriteBufferRange (GL_ARRAY_BUFFER, (GLintptr) ((brush_reserve.firstvert + slot * QVR_BRUSH_SLOT_VERTS) * sizeof (glvert_t)),
-			numverts * sizeof (glvert_t), verts);
-	}
+		qvk_buffer_write (gl_bmodel_vbo, (uint32_t) ((brush_reserve.firstvert + slot * QVR_BRUSH_SLOT_VERTS) * sizeof (glvert_t)), verts,
+			(uint32_t) (numverts * sizeof (glvert_t)));
 	if (numindexes > 0)
-	{
-		GL_BindBuffer (GL_ELEMENT_ARRAY_BUFFER, gl_bmodel_ibo);
-		GL_WriteBufferRange (GL_ELEMENT_ARRAY_BUFFER, (GLintptr) ((brush_reserve.firstindex + slot * QVR_BRUSH_SLOT_INDEXES) * sizeof (GLuint)),
-			numindexes * sizeof (GLuint), indexes);
-	}
+		qvk_buffer_write (gl_bmodel_ibo, (uint32_t) ((brush_reserve.firstindex + slot * QVR_BRUSH_SLOT_INDEXES) * sizeof (uint32_t)), indexes,
+			(uint32_t) (numindexes * sizeof (uint32_t)));
 	memset (all, 0, sizeof (all));
 	if (numcmds > 0)
 		memcpy (all, cmds, numcmds * sizeof (all[0]));
 	if (gl_bmodel_cmds && brush_reserve.firstcmd + (slot + 1) * QVR_BRUSH_SLOT_CMDS <= gl_bmodel_cmds_count) // QVR: the copy too (qfov3)
 		memcpy (gl_bmodel_cmds + brush_reserve.firstcmd + slot * QVR_BRUSH_SLOT_CMDS, all, sizeof (all));
-	GL_BindBuffer (GL_SHADER_STORAGE_BUFFER, gl_bmodel_indirect_buffer);
-	GL_WriteBufferRange (GL_SHADER_STORAGE_BUFFER, (GLintptr) ((brush_reserve.firstcmd + slot * QVR_BRUSH_SLOT_CMDS) * sizeof (all[0])),
-		sizeof (all), all);
-	if (gl_bmodel_vertcmd_buffer) // QVR (geomodbatch): the bound path's arrays: each vertex's command, as the map's
+	qvk_buffer_write (gl_bmodel_indirect_buffer, (uint32_t) ((brush_reserve.firstcmd + slot * QVR_BRUSH_SLOT_CMDS) * sizeof (all[0])), all, sizeof (all));
+	if (gl_bmodel_vertcmd_buffer.id) // QVR (geomodbatch): the textures' arrays: each vertex's command, as the map's
 	{
-		GLuint		vertcmd[QVR_BRUSH_SLOT_VERTS];
+		uint32_t	vertcmd[QVR_BRUSH_SLOT_VERTS];
 		const int	firstvert = brush_reserve.firstvert + slot * QVR_BRUSH_SLOT_VERTS;
 		const int	firstindex = brush_reserve.firstindex + slot * QVR_BRUSH_SLOT_INDEXES;
 		const int	firstcmd = brush_reserve.firstcmd + slot * QVR_BRUSH_SLOT_CMDS;
 		int			j, k;
 
 		for (k = 0; k < QVR_BRUSH_SLOT_VERTS; k++)
-			vertcmd[k] = (GLuint) firstcmd;
+			vertcmd[k] = (uint32_t) firstcmd;
 		for (j = 0; j < numcmds; j++)
 			for (k = 0; k < (int) all[j].count; k++)
 			{
 				const int at = (int) all[j].firstIndex - firstindex + k;
 				const int v = at >= 0 && at < numindexes ? (int) indexes[at] - firstvert : -1;
 				if (v >= 0 && v < QVR_BRUSH_SLOT_VERTS)
-					vertcmd[v] = (GLuint) (firstcmd + j);
+					vertcmd[v] = (uint32_t) (firstcmd + j);
 			}
-		GL_BindBuffer (GL_SHADER_STORAGE_BUFFER, gl_bmodel_vertcmd_buffer);
-		GL_WriteBufferRange (GL_SHADER_STORAGE_BUFFER, (GLintptr) (firstvert * sizeof (vertcmd[0])), sizeof (vertcmd), vertcmd);
+		qvk_buffer_write (gl_bmodel_vertcmd_buffer, (uint32_t) (firstvert * sizeof (vertcmd[0])), vertcmd, sizeof (vertcmd));
 	}
 }
 
@@ -403,24 +385,19 @@ void R_RuntimeGroupCommands (int first, const void *cmds, int numcmds)
 {
 	const int at = brush_reserve.firstgroupcmd + first;
 
-	if (first < 0 || numcmds <= 0 || first + numcmds > brush_reserve.slots * QVR_BRUSH_SLOT_CMDS * 2 || !gl_bmodel_indirect_buffer)
+	if (first < 0 || numcmds <= 0 || first + numcmds > brush_reserve.slots * QVR_BRUSH_SLOT_CMDS * 2 || !gl_bmodel_indirect_buffer.id)
 		return;
 	if (gl_bmodel_cmds && at + numcmds <= gl_bmodel_cmds_count)
 		memcpy (gl_bmodel_cmds + at, cmds, numcmds * sizeof (bmodel_draw_indirect_t));
-	GL_BindBuffer (GL_SHADER_STORAGE_BUFFER, gl_bmodel_indirect_buffer);
-	GL_WriteBufferRange (GL_SHADER_STORAGE_BUFFER, (GLintptr) (at * sizeof (bmodel_draw_indirect_t)),
-		numcmds * sizeof (bmodel_draw_indirect_t), cmds);
+	qvk_buffer_write (gl_bmodel_indirect_buffer, (uint32_t) (at * sizeof (bmodel_draw_indirect_t)), cmds,
+		(uint32_t) (numcmds * sizeof (bmodel_draw_indirect_t)));
 }
 
 // QVR (carvefast3): texels `part` (x, y, w, h in the slot's rectangle; NULL: all of it) of `texels` (the whole
-// rectangle's, QVR_BRUSH_SLOT_LMW a row) into the texture's copy `data` and the texture. A part narrower than the
-// rectangle goes through a packed copy (no unpack state changed).
-static unsigned brush_lightmap_part[QVR_BRUSH_SLOT_LMW * QVR_BRUSH_SLOT_LMH]; // seat-shared: a write's scratch (the one lightmap's)
-
+// rectangle's, QVR_BRUSH_SLOT_LMW a row) into the texture's copy `data` and the texture.
 static void R_RuntimeBrushLightmapWrite (gltexture_t *texture, unsigned *data, int x, int y, const unsigned *texels, const int *part)
 {
 	int r, px = 0, py = 0, pw = QVR_BRUSH_SLOT_LMW, ph = QVR_BRUSH_SLOT_LMH;
-	const unsigned *src;
 
 	if (part)
 	{
@@ -433,17 +410,7 @@ static void R_RuntimeBrushLightmapWrite (gltexture_t *texture, unsigned *data, i
 	}
 	for (r = 0; r < ph; r++)
 		memcpy (data + (y + py + r) * lightmap_width + x + px, texels + (py + r) * QVR_BRUSH_SLOT_LMW + px, pw * sizeof (unsigned));
-	src = texels + py * QVR_BRUSH_SLOT_LMW;
-	if (pw != QVR_BRUSH_SLOT_LMW)
-	{
-		for (r = 0; r < ph; r++)
-			memcpy (brush_lightmap_part + r * pw, texels + (py + r) * QVR_BRUSH_SLOT_LMW + px, pw * sizeof (unsigned));
-		src = brush_lightmap_part;
-	}
-	// (GL_Bind skips a texture already bound there, unit and all: the null texture first makes it select unit 0)
-	GL_Bind (GL_TEXTURE0, NULL);
-	GL_Bind (GL_TEXTURE0, texture);
-	glTexSubImage2D (GL_TEXTURE_2D, 0, x + px, y + py, pw, ph, GL_RGBA, GL_UNSIGNED_BYTE, src);
+	R_LightPageWrite (texture, (qvk_rect) {x + px, y + py, pw, ph}, texels + py * QVR_BRUSH_SLOT_LMW + px, QVR_BRUSH_SLOT_LMW);
 }
 
 // QVR (carvefast3): R_RuntimeBrushLightmap's, a part of each (x, y, w, h in the slot's rectangle; NULL: all of it; an
@@ -521,9 +488,7 @@ void R_WorldLightmapWrite (const int rect[4], const unsigned *texels)
 		return;
 	for (r = 0; r < rect[3]; r++)
 		memcpy (lightmap_data + (rect[1] + r) * lightmap_width + rect[0], texels + r * rect[2], rect[2] * sizeof (unsigned));
-	GL_Bind (GL_TEXTURE0, NULL);
-	GL_Bind (GL_TEXTURE0, lightmap_texture);
-	glTexSubImage2D (GL_TEXTURE_2D, 0, rect[0], rect[1], rect[2], rect[3], GL_RGBA, GL_UNSIGNED_BYTE, texels);
+	R_LightPageWrite (lightmap_texture, (qvk_rect) {rect[0], rect[1], rect[2], rect[3]}, texels, rect[2]);
 	if (VR_PerfRecording())
 		VR_PerfEvent (VR_PERF_LIGHTMAP, 0.0, "world relight");
 }

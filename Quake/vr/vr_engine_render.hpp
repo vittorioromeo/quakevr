@@ -5,6 +5,7 @@
 // that no engine header declares (vr_engine.hpp's list, split so that a VR file includes only the part it uses; docs/vr-port/PORTING.md).
 
 #pragma once
+#include "vr_brush_draw.h" // (the brush models' buffers, the lightmap pages)
 #include "vr_model_lerp.h"
 
 #include "q_types.h"
@@ -44,17 +45,12 @@ extern "C"
                                 int          size,
                                 int*         w,
                                 int*         h); // gl_texmgr.c: one of glt's images read back (vr_sights.cpp's probe)
-    extern cvar_t       gl_farclip;              // gl_rmain.c
-    extern cvar_t       vid_fsaa;                // gl_vidsdl.c
-    extern cvar_t       r_oit;                   // gl_rmain.c
-    extern GLuint       gl_bmodel_vbo;           // r_brush.c
-    extern za::SizeT    gl_bmodel_vbo_size;      // r_brush.c: its size in bytes (glvert_t each)
-    extern int          gl_bmodel_litcmd_first;  // r_brush.c: the world's lit commands (C4v; -1 none)
-    extern gltexture_t* lightmap_texture;        // r_brush.c: the map's lightmaps
-    extern vec3_t       lightcolor;              // gl_rlight.c: R_LightPoint's light (vr_coil.cpp)
+    extern cvar_t gl_farclip;                    // gl_rmain.c
+    extern cvar_t vid_fsaa;                      // gl_vidsdl.c
+    extern cvar_t r_oit;                         // gl_rmain.c
+    extern vec3_t lightcolor;                    // gl_rlight.c: R_LightPoint's light (vr_coil.cpp)
     void R_SetupAliasLighting(entity_t* e); // r_alias.c: a model's light into lightcolor (vr_humlook.cpp's glowtest, undrawn)
-    extern gltexture_t* lux_texture;        // r_brush.c: the map's light directions (deluxemaps), or NULL
-    entity_t*           CL_NewTempEntity(void); // cl_tent.c: a visedict for this frame (after CL_UpdateTEnts)
+    entity_t* CL_NewTempEntity(void);       // cl_tent.c: a visedict for this frame (after CL_UpdateTEnts)
     int  Mod_ReloadAliasModels(int (*match)(const char* name, void* ctx), void* ctx); // gl_model.c (vr_model_reload)
     void TexMgr_ReloadAlphaTested(void); // gl_texmgr.c: as vr_alpha_coverage changes
     int TexMgr_FileTextureHashes(void (*fn)(void* ctx, const char* name, unsigned hash),
