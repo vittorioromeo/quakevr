@@ -18,6 +18,8 @@
 #include "cmd.h"
 #include "console.h"
 #include "glquake.h"
+#include "qvk_programs.h"
+#include "r_passes.h"
 #include "host.h"
 #include "sys.h"
 
@@ -25,7 +27,6 @@
 #include "cvars/vr_cvars_misc_a.hpp"
 #include "tunables/vr_tunables_amb.hpp"
 #include "vr_gfx.hpp"
-#include "vr_glutil.hpp"
 #include "vr_profile.hpp"
 #include "vr_weather.hpp"
 
@@ -403,39 +404,47 @@ void draw(const za::Span<const Volume> volumes)
     {
         return;
     }
-    if (!glprogs.amb_motes) // (gl_shaders.c's: its multiview twin made and checked with the others)
-    {
-        return;
-    }
     QVR_GPU_PROFILE("amb motes");
     const Consts k     = consts();
     const float  ashOn = vr_amb_motes_ash.value != 0.f ? za::clamp(vr_amb_motes_ash_share.value, 0.f, 1.f) : 0.f;
     probeSpeeds(volumes, k, ashOn);
 
-    GL_UseProgram(glprogs.amb_motes);
-    GL_Uniform4fFunc(1, r_framedata.eyepos[0], r_framedata.eyepos[1], r_framedata.eyepos[2], static_cast<float>(cl.time));
-    GL_Uniform4fFunc(2,
-                     za::max(0.01f, vr_amb_motes_size.value),
-                     za::max(0.f, vr_amb_motes_bright.value),
-                     za::clamp(vr_amb_motes_twinkle.value, 0.f, 1.f),
-                     za::clamp(vr_amb_motes_distance.value, 32.f, 8192.f));
-    GL_Uniform4fFunc(7, k.drift.x, k.drift.y, k.drift.z, k.wander);
-    const float most = za::clamp(za::floor(vr_amb_motes_pixels.value + 0.5f), 1.f, 16.f);
-    GL_Uniform4fFunc(10, most, za::min(16.f, most * 2.f - 1.f), 0.f, 0.f);
-    GL_SetState(GLS_BLEND_ALPHA | GLS_NO_ZWRITE | GLS_CULL_NONE | GLS_ATTRIBS(0));
-    glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
-
-    int         left      = LEVEL_TOTAL[lvl];
-    const float density   = za::max(0.f, vr_amb_motes_density.value);
-    const auto  setVolume = [](const Volume& v, const float ash)
+    qvk_cmd* const cmd  = R_OpenPass(nullptr);
+    const float    most = za::clamp(za::floor(vr_amb_motes_pixels.value + 0.5f), 1.f, 16.f);
+    qvk_block_dust_motes
+        block{.Eye = {r_framedata.eyepos[0], r_framedata.eyepos[1], r_framedata.eyepos[2], static_cast<float>(cl.time)},
+              .Look   = {za::max(0.01f, vr_amb_motes_size.value),
+                         za::max(0.f, vr_amb_motes_bright.value),
+                         za::clamp(vr_amb_motes_twinkle.value, 0.f, 1.f),
+                         za::clamp(vr_amb_motes_distance.value, 32.f, 8192.f)},
+              .Drift  = {k.drift.x, k.drift.y, k.drift.z, k.wander},
+              .Pixels = {most, za::min(16.f, most * 2.f - 1.f), 0.f, 0.f},
+              .SunLit = {SUN_LIT_LO, SUN_LIT_HI, 0.f, 0.f}};
+    static constexpr qvk_state specks{.program = QVK_DUST_MOTES, .blend = QVK_BLEND_PREMUL, .cull = QVK_CULL_NONE, .z = QVK_Z_TEST};
+    const auto set = [](float (&out)[4], const glm::vec4& value)
     {
-        GL_Uniform4fFunc(3, v.base.x, v.base.y, v.base.z, static_cast<float>(v.kind));
-        GL_Uniform4fFunc(4, v.axis.x, v.axis.y, v.axis.z, v.length);
-        GL_Uniform4fFunc(5, v.color.x, v.color.y, v.color.z, v.radius);
-        GL_Uniform4fFunc(6, static_cast<float>(v.seed & 0xFFFFFFu), ash, v.rise, v.fade);
+        for (int i = 0; i < 4; ++i)
+        {
+            out[i] = value[i];
+        }
     };
+    const auto emit = [&](const Volume& v, float ash, int count)
+    {
+        set(block.Vol0, {v.base, static_cast<float>(v.kind)});
+        set(block.Vol1, {v.axis, v.length});
+        set(block.Vol2, {v.color, v.radius});
+        set(block.Vol3, {static_cast<float>(v.seed & 0xFFFFFFu), ash, v.rise, v.fade});
+        const qvk_draw_desc draw{.state     = &specks,
+                                 .block     = &block,
+                                 .blocksize = sizeof(block),
+                                 .count     = 6,
+                                 .instances = static_cast<uint32_t>(count)};
+        qvk_draw(cmd, &draw);
+    };
+
+    int         left    = LEVEL_TOTAL[lvl];
+    const float density = za::max(0.f, vr_amb_motes_density.value);
     // The still lights' motes, in their own boxes, nearest first while the view's budget lasts.
-    GL_Uniform4fFunc(8, 0.f, 0.f, 0.f, 0.f);
     for (const Volume& v : volumes)
     {
         if (left <= 0)
@@ -460,8 +469,7 @@ void draw(const za::Span<const Volume> volumes)
         {
             continue;
         }
-        setVolume(v, ash);
-        GL_DrawArraysInstancedFunc(GL_TRIANGLES, 0, 6, n);
+        emit(v, ash, n);
         left -= n;
         motesState.drawn += n;
         motesState.ash += static_cast<int>(static_cast<float>(n) * ash);
@@ -494,16 +502,14 @@ void draw(const za::Span<const Volume> volumes)
             }
             if (!sunTex)
             {
-                glm::vec4 rows[3];
-                if (!sunvol::bindTexture(rows))
+                const glm::vec4* rows = sunvol::textureRows();
+                if (!rows)
                 {
                     continue;
                 }
-                for (int i = 0; i < 3; ++i)
-                {
-                    GL_Uniform4fFunc(11 + i, rows[i].x, rows[i].y, rows[i].z, rows[i].w);
-                }
-                GL_Uniform4fFunc(14, SUN_LIT_LO, SUN_LIT_HI, 0.f, 0.f);
+                set(block.SunTexU, rows[0]);
+                set(block.SunTexV, rows[1]);
+                set(block.SunTexW, rows[2]);
                 sunTex = true;
             }
             sunLeft -= tiles * perTile;
@@ -513,19 +519,12 @@ void draw(const za::Span<const Volume> volumes)
         {
             motesState.moving += tiles * perTile;
         }
-        setVolume(v, 0.f);
-        GL_Uniform4fFunc(8,
-                         static_cast<float>(first.x),
-                         static_cast<float>(first.y),
-                         static_cast<float>(first.z),
-                         static_cast<float>(perTile));
-        GL_Uniform4fFunc(9, static_cast<float>(dims.x), static_cast<float>(dims.y), static_cast<float>(dims.z), TILE);
-        GL_DrawArraysInstancedFunc(GL_TRIANGLES, 0, 6, tiles * perTile);
+        set(block.Tiles, {glm::vec3(first), static_cast<float>(perTile)});
+        set(block.TileDims, {glm::vec3(dims), TILE});
+        emit(v, 0.f, tiles * perTile);
         motesState.drawn += tiles * perTile;
         motesState.draws++;
-        GL_Uniform4fFunc(8, 0.f, 0.f, 0.f, 0.f);
     }
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA); // (what GLS_BLEND_ALPHA expects)
 }
 
 int lastDrawn()

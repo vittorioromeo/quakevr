@@ -31,6 +31,8 @@
 #include "console.h"
 #include "gl_model.h"
 #include "glquake.h"
+#include "qvk_programs.h"
+#include "r_passes.h"
 #include "host.h"
 #include "render.h"
 #include "sys.h"
@@ -43,13 +45,11 @@
 #include "vr_flashlight.hpp"
 #include "vr_geom.hpp"
 #include "vr_gfx.hpp"
-#include "vr_glutil.hpp"
 #include "vr_main.hpp"
 #include "vr_profile.hpp"
 #include "vr_strings.hpp"
 #include "vr_testkit.hpp"
 #include "vr_trace_client.hpp"
-#include "vr_water.hpp"
 
 namespace qvr::ambshafts
 {
@@ -126,8 +126,7 @@ struct Source
 // A run of the static buffer drawn (the sources in view next to each other in it).
 struct Range
 {
-    GLint   first;
-    GLsizei count;
+    uint32_t first, count;
 };
 
 struct AshSite
@@ -159,7 +158,7 @@ struct State
     float              builtShape[SHAPE_N]{};
     za::Vector<Source> sources;
     za::Vector<Vertex> vertices; // the static ones (kept for the hash and a buffer made again)
-    GLuint             vbo{0};
+    qvk_buffer         vbo{};
     bool               uploaded{false};
     za::Vector<Volume> frameVolumes;
     za::Vector<float>  volumeDist;
@@ -173,7 +172,11 @@ struct State
     AshSite            ash[MAX_ASH_SITES];
     float              dlightDie[MAX_DLIGHTS]{};
     int                ashMade{0}; // ash sites made since the map (ambfix3: the test's count)
-    GLuint             query{0};
+    bool               active{false};
+    bool               volume{false}; // the current view's march
+    qvk_query          probes[32]{};  // occlusion queries in flight, only for the test
+    int                pending{0};
+    qvk_query          activeProbe{};
     int                probeViews{0};
     za::U64            probeSamples{0};
     bool               probeDone{false};
@@ -237,11 +240,7 @@ void shape(float out[SHAPE_N])
 
 void releaseGpu()
 {
-    if (state.vbo)
-    {
-        GL_DeleteBuffer(state.vbo);
-        state.vbo = 0;
-    }
+    qvk_buffer_destroy(&state.vbo);
     state.uploaded = false;
 }
 
@@ -1204,63 +1203,22 @@ void frameUpdate()
     state.stats.cpuMsFrame += (Sys_DoubleTime() - t0) * 1000.0;
 }
 
-// (gl_shaders.c's: its multiview twin made and checked with the others)
-[[nodiscard]] bool ensureProgram()
+[[nodiscard]] float distanceLimit()
 {
-    return glprogs.amb_shafts != 0;
+    return LEVEL_DISTANCE[level()] * za::clamp(vr_amb_shafts_distance.value, 0.1f, 8.f);
 }
 
-void bindVertices(const GLuint buf, const GLbyte* ofs)
+void gatherShafts(r_view_t& view)
 {
-    GL_BindBuffer(GL_ARRAY_BUFFER, buf);
-    for (GLuint a = 0; a < 4; ++a)
-    {
-        GL_VertexAttribPointerFunc(a, 4, GL_FLOAT, GL_FALSE, sizeof(Vertex), ofs + a * sizeof(glm::vec4));
-    }
-}
-
-// The glows', cones' and lava's program, its uniforms and blend (drawShafts: only when they draw).
-void useShaftsProgram(const glm::vec3& eye, const GLuint distances, const float far, const float soft)
-{
-    GL_UseProgram(glprogs.amb_shafts);
-    if (distances)
-    {
-        GL_BindNative(GL_TEXTURE8, GL_TEXTURE_2D, distances);
-    }
-    float styles[64];
-    for (int i = 0; i < 64; ++i)
-    {
-        styles[i] = styleLevel(i);
-    }
-    GL_Uniform4fFunc(1, eye.x, eye.y, eye.z, static_cast<float>(cl.time));
-    GL_Uniform4fFunc(2,
-                     za::max(0.f, vr_amb_shafts_bright.value),
-                     distances ? 1.f : 0.f,
-                     far,
-                     za::clamp(vr_amb_shafts_noise.value, 0.f, 1.f));
-    GL_Uniform4fFunc(3, vr_amb_shafts_scroll.value, za::clamp(vr_amb_shafts_dither.value, 0.f, 2.f), 40.f, soft);
-    GL_Uniform4fFunc(4, za::max(0.05f, vr_amb_shafts_halo.value), 0.6f, 0.f, 0.f);
-    GL_Uniform4fvFunc(8, 16, styles);
-    GL_SetState(GLS_BLEND_ALPHA | GLS_NO_ZWRITE | GLS_CULL_NONE | GLS_ATTRIBS(4));
-    glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
-}
-
-void drawShafts()
-{
-    const int lvl = level();
-    if (lvl == 0 || !ensureProgram())
-    {
-        return;
-    }
+    const int       lvl = level();
     const double    t0  = Sys_DoubleTime();
-    const glm::vec3 eye = vec(r_framedata.eyepos);
-    const float     far = LEVEL_DISTANCE[lvl] * za::clamp(vr_amb_shafts_distance.value, 0.1f, 8.f);
+    const glm::vec3 eye = vec(view.middle);
+    const float     far = distanceLimit();
 
     // The static glows, cones and lava near and in view: their ranges (one draw for each run of them in the buffer).
     za::Vector<Range>& ranges = state.ranges;
     ranges.clear();
-    int        drawn  = 0;
-    const bool volume = sunvol::ready() && skyOn() && skyStrength() > 0.f;
+    int drawn = 0;
     for (const Source& s : state.sources)
     {
         if (s.count == 0 || !sourceOn(s.kind, lvl) || kindStrength(s.kind) <= 0.f || boxDistance(eye, s.mins, s.maxs) > far)
@@ -1274,18 +1232,18 @@ void drawShafts()
         }
         ++drawn;
         // (its kind's strength baked in below: a uniform per kind would split the runs; the vertices hold the colour)
-        if (!ranges.empty() && ranges.back().first + ranges.back().count == static_cast<GLint>(s.first))
+        if (!ranges.empty() && ranges.back().first + ranges.back().count == s.first)
         {
-            ranges.back().count += static_cast<GLsizei>(s.count);
+            ranges.back().count += s.count;
         }
         else
         {
-            ranges.pushBack(Range{static_cast<GLint>(s.first), static_cast<GLsizei>(s.count)});
+            ranges.pushBack(Range{s.first, s.count});
         }
     }
     state.stats.drawnSources = drawn;
     state.stats.drawnGlows   = static_cast<int>(state.glows.size() / 6);
-    if (ranges.empty() && state.glows.empty() && !volume)
+    if (ranges.empty() && state.glows.empty())
     {
         state.stats.cpuMsFrame += (Sys_DoubleTime() - t0) * 1000.0;
         return;
@@ -1314,100 +1272,120 @@ void drawShafts()
                 scaled[i].color.z *= k;
             }
         }
-        if (!state.vbo)
+        qvk_buffer_destroy(&state.vbo);
+        if (!scaled.empty())
         {
-            GL_GenBuffersFunc(1, &state.vbo);
+            state.vbo = qvk_buffer_create("vr ambient light shafts",
+                                          static_cast<uint32_t>(scaled.size() * sizeof(Vertex)),
+                                          scaled.data());
         }
-        GL_BindBuffer(GL_ARRAY_BUFFER, state.vbo);
-        GL_BufferDataFunc(GL_ARRAY_BUFFER, static_cast<GLsizeiptr>(scaled.size() * sizeof(Vertex)), scaled.data(), GL_STATIC_DRAW);
-        GL_ObjectLabelFunc(GL_BUFFER, state.vbo, -1, "vr ambient light shafts");
         state.uploaded = true;
     }
+    // A portal has oblique depth. As with particles, its glows keep the hard depth test.
+    if (!view.direct && view.kind != R_VIEW_PORTAL && vr_amb_shafts_soft.value > 0.f)
+    {
+        view.wants_distances = true;
+        view.wants_late_distances |= R_SoftSpritesPending() != 0;
+    }
+    state.stats.cpuMsFrame += (Sys_DoubleTime() - t0) * 1000.0;
+}
 
+void collectProbes()
+{
+    for (int i = 0; i < state.pending;)
+    {
+        uint64_t out[4];
+        if (!qvk_query_done(state.probes[i], out))
+        {
+            ++i;
+            continue;
+        }
+        state.probeSamples += out[0];
+        state.probes[i] = state.probes[--state.pending];
+        state.probeDone = state.pending == 0 && state.probeViews == 0;
+    }
+}
+
+// The volume and the glows share the effects pass. Count their samples together, before the motes.
+void startProbe(qvk_cmd* cmd)
+{
+    if (state.probeViews && state.pending < 32)
+    {
+        state.activeProbe             = qvk_query_begin(cmd, QVK_Q_SAMPLES, "shaft probe");
+        state.probes[state.pending++] = state.activeProbe;
+        --state.probeViews;
+    }
+}
+
+void drawShafts()
+{
+    const double t0 = Sys_DoubleTime();
     QVR_GPU_PROFILE("amb shafts");
-    const bool  probe     = state.probeViews > 0;
-    GLuint      distances = 0;
-    const float soft      = za::max(0.f, vr_amb_shafts_soft.value);
-    if (soft > 0.f || volume)
+    const r_view_t* view;
+    qvk_cmd* const  cmd   = R_OpenPass(&view);
+    int             calls = state.volume ? 1 : 0;
+    if (!state.volume)
     {
-        distances = water::opaqueSceneDistances();
+        startProbe(cmd);
     }
-    if (probe)
+    if (!state.ranges.empty() || !state.glows.empty())
     {
-        if (!state.query)
+        const auto* eye = view->middle;
+        qvk_block_light_shafts
+            block{.Eye        = {eye[0], eye[1], eye[2], static_cast<float>(cl.time)},
+                  .Params     = {za::max(0.f, vr_amb_shafts_bright.value),
+                                 !view->direct && view->kind != R_VIEW_PORTAL && view->distances.id ? 1.f : 0.f,
+                                 distanceLimit(),
+                                 za::clamp(vr_amb_shafts_noise.value, 0.f, 1.f)},
+                  .Params2    = {vr_amb_shafts_scroll.value,
+                                 za::clamp(vr_amb_shafts_dither.value, 0.f, 2.f),
+                                 40.f,
+                                 za::max(0.f, vr_amb_shafts_soft.value)},
+                  .GlowParams = {za::max(0.05f, vr_amb_shafts_halo.value), 0.6f, 0.f, 0.f}};
+        for (int i = 0; i < 64; ++i)
         {
-            GL_GenQueriesFunc(1, &state.query);
+            block.Styles[i / 4][i % 4] = styleLevel(i);
         }
-#ifdef __ANDROID__
-        GL_BeginQueryFunc(GL_ANY_SAMPLES_PASSED, state.query);
-#else
-        GL_BeginQueryFunc(GL_SAMPLES_PASSED, state.query);
-#endif
-    }
-    int calls = 0;
-    if (volume)
-    {
-        // The sun's light: warm white, the sky's strength (Sky: Strength 0.12 about as bright as the old prisms were),
-        // with the shafts' drifting dust (Dust Noise, Dust Drift Speed).
-        const float k = za::max(0.f, vr_amb_shafts_bright.value) * skyStrength() * SUNVOL_SCALE;
-        if (sunvol::draw(SUN_MOTE_COLOR * k,
-                         far,
-                         distances,
-                         vr_amb_shafts_noise.value,
-                         vr_amb_shafts_scroll.value,
-                         static_cast<float>(cl.time)))
+        static constexpr qvk_state shafts{.program = QVK_LIGHT_SHAFTS,
+                                          .vertex  = QVK_V_VEC4_4,
+                                          .blend   = QVK_BLEND_PREMUL,
+                                          .cull    = QVK_CULL_NONE,
+                                          .z       = QVK_Z_TEST};
+        qvk_draw_desc              draw{.state = &shafts, .block = &block, .blocksize = sizeof(block)};
+        if (!state.ranges.empty())
         {
+            draw.vertices[0] = qvk_all(state.vbo);
+            for (const Range& r : state.ranges)
+            {
+                draw.first = r.first;
+                draw.count = r.count;
+                qvk_draw(cmd, &draw);
+                ++calls;
+            }
+        }
+        if (!state.glows.empty())
+        {
+            const float         k  = za::max(0.f, vr_amb_shafts_halo_bright.value);
+            za::Vector<Vertex>& up = state.glowUpload;
+            up                     = state.glows;
+            for (Vertex& v : up)
+            {
+                v.color.x *= k;
+                v.color.y *= k;
+                v.color.z *= k;
+            }
+            draw.first       = 0;
+            draw.count       = static_cast<uint32_t>(up.size());
+            draw.vertices[0] = qvk_upload(up.data(), static_cast<uint32_t>(up.size() * sizeof(Vertex)));
+            qvk_draw(cmd, &draw);
             ++calls;
-            ++state.stats.volumeDrawn;
         }
     }
-    if (!ranges.empty() || !state.glows.empty()) // (gemrev2 perf 2: the sun volume alone: none of their setup)
+    if (state.activeProbe.id)
     {
-        useShaftsProgram(eye, distances, far, soft);
+        qvk_query_end(cmd, state.activeProbe);
+        state.activeProbe = {};
     }
-    if (!ranges.empty())
-    {
-        bindVertices(state.vbo, nullptr);
-        for (const Range& r : ranges)
-        {
-            glDrawArrays(GL_TRIANGLES, r.first, r.count);
-            ++calls;
-        }
-    }
-    if (!state.glows.empty())
-    {
-        const float         k  = za::max(0.f, vr_amb_shafts_halo_bright.value);
-        za::Vector<Vertex>& up = state.glowUpload;
-        up                     = state.glows;
-        for (Vertex& v : up)
-        {
-            v.color.x *= k;
-            v.color.y *= k;
-            v.color.z *= k;
-        }
-        GLuint  buf = 0;
-        GLbyte* ofs = nullptr;
-        GL_Upload(GL_ARRAY_BUFFER, up.data(), up.size() * sizeof(Vertex), &buf, &ofs);
-        bindVertices(buf, ofs);
-        glDrawArrays(GL_TRIANGLES, 0, static_cast<GLsizei>(up.size()));
-        ++calls;
-    }
-    if (probe)
-    {
-#ifdef __ANDROID__
-        GL_EndQueryFunc(GL_ANY_SAMPLES_PASSED);
-#else
-        GL_EndQueryFunc(GL_SAMPLES_PASSED);
-#endif
-        GLuint r = 0;
-        GL_GetQueryObjectuivFunc(state.query, GL_QUERY_RESULT, &r);
-        state.probeSamples += r;
-        if (--state.probeViews == 0)
-        {
-            state.probeDone = true;
-        }
-    }
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA); // (what GLS_BLEND_ALPHA expects)
     state.stats.drawCalls = calls;
     state.stats.views++;
     state.stats.cpuMsFrame += (Sys_DoubleTime() - t0) * 1000.0;
@@ -1663,6 +1641,7 @@ void rebuild_f()
 void probe_f()
 {
     state.probeViews   = Cmd_Argc() > 1 ? za::max(1, atoi(Cmd_Argv(1))) : 2;
+    state.pending      = 0;
     state.probeSamples = 0;
     state.probeDone    = false;
 }
@@ -1720,6 +1699,7 @@ void test_f()
 void testStartProbe()
 {
     state.probeViews   = 2;
+    state.pending      = 0;
     state.probeSamples = 0;
     state.probeDone    = false;
 }
@@ -1728,6 +1708,7 @@ void testStartProbe()
 
 void testFrame()
 {
+    collectProbes();
     if (state.testStep == TestIdle)
     {
         return;
@@ -1804,7 +1785,7 @@ void testFrame()
                 testCheck(sunBakeMs < 200.0, "the sun volume's bake took over 200 ms");
                 testCheck(v.hasBest && sunvol::sample(v.best) > 0.25f, "the sun volume's strongest shaft is not lit");
                 // shaftsold: the motes' lit cubes, each holding a shaft's light (the old prisms' volumes are gone).
-                int unlit = 0;
+                int unlit = 0, missed = 0;
                 for (const glm::ivec3& b : sunvol::moteBricks())
                 {
                     float most = 0.f;
@@ -1815,11 +1796,16 @@ void testFrame()
                                           static_cast<float>(c >> 4)};
                         most = za::max(most, sunvol::sample((glm::vec3{b} + (f + 0.5f) * 0.25f) * sunvol::MOTE_BRICK));
                     }
-                    unlit += most < sunvol::MOTE_LIGHT_MIN * 0.5f ? 1 : 0;
+                    missed += most < sunvol::MOTE_LIGHT_MIN * 0.5f ? 1 : 0;
+                    unlit += !sunvol::hasLitCell(b) ? 1 : 0;
                 }
-                Con_Printf("%s: %d lit cubes for the motes, %d of them with no shaft light\n", TEST_NAME, v.moteBricks, unlit);
+                Con_Printf("%s: %d lit cubes for the motes, %d missed by the 4x4x4 lattice, %d with no lit cell centre\n",
+                           TEST_NAME,
+                           v.moteBricks,
+                           missed,
+                           unlit);
                 testCheck(v.moteBricks > 0, "the sun volume has no lit cube for the motes");
-                testCheck(unlit * 10 <= v.moteBricks, "over a tenth of the motes' cubes hold no shaft light");
+                testCheck(unlit == 0, "a mote cube holds no lit cell centre");
             }
             Con_Printf("%s: sun (%s) way (%.2f %.2f %.2f): through %d sky openings, %d facing away\n",
                        TEST_NAME,
@@ -2017,7 +2003,7 @@ void testFrame()
                 return;
             }
             testCheck(state.stats.drawCalls == 0 && state.stats.drawnSources == 0, "Off still draws");
-            testCheck(state.vbo == 0 && state.sources.empty(), "Off keeps its buffer");
+            testCheck(!state.vbo.id && state.sources.empty(), "Off keeps its buffer");
             testCheck(!sunvol::ready(), "Off keeps its sun volume");
             testCheck(state.frameVolumes.empty() && motes::lastDrawn() == 0, "Off still lights motes");
             testCheck(state.stats.cpuMs < 0.01, "Off still costs CPU time");
@@ -2051,19 +2037,16 @@ void shutdown()
 {
     releaseGpu();
     sunvol::release();
-    if (state.query)
-    {
-        GL_DeleteQueriesFunc(1, &state.query);
-        state.query = 0;
-    }
     motes::shutdown();
 }
 
-void drawTranslucent()
+extern "C" bool VR_Shafts_Gather(r_view_t* view)
 {
-    if (!anyOn() || !cl.worldmodel)
+    state.active = anyOn() && cl.worldmodel;
+    state.volume = false;
+    if (!state.active)
     {
-        if (state.builtModel || state.vbo)
+        if (state.builtModel || state.vbo.id)
         {
             // Off: nothing kept.
             releaseGpu();
@@ -2078,18 +2061,58 @@ void drawTranslucent()
         state.stats.drawnGlows   = 0;
         state.stats.cpuMs        = 0.0;
         motes::idle();
-        return;
+        return false;
     }
     ensureBuilt();
     frameUpdate();
+    if (!state.sunCubes.empty())
+    {
+        sunvol::prepareTexture(*view);
+    }
     if (level() > 0)
     {
-        drawShafts();
+        gatherShafts(*view);
     }
     else
     {
         state.stats.drawCalls    = 0;
         state.stats.drawnSources = 0;
+    }
+    return true;
+}
+
+extern "C" bool VR_SunVolume_Gather(r_view_t* view)
+{
+    if (!state.active || view->kind == R_VIEW_PORTAL || !level() || !skyOn() || skyStrength() <= 0.f)
+    {
+        return false;
+    }
+    const float k = za::max(0.f, vr_amb_shafts_bright.value) * skyStrength() * SUNVOL_SCALE;
+    state.volume  = sunvol::gather(*view,
+                                   SUN_MOTE_COLOR * k,
+                                   distanceLimit(),
+                                   vr_amb_shafts_noise.value,
+                                   vr_amb_shafts_scroll.value,
+                                   static_cast<float>(cl.time));
+    return state.volume;
+}
+
+extern "C" void VR_SunVolume_Draw(qvk_cmd* cmd, const r_view_t* view)
+{
+    startProbe(cmd);
+    sunvol::draw(cmd, *view);
+    ++state.stats.volumeDrawn;
+}
+
+void drawTranslucent()
+{
+    if (!state.active)
+    {
+        return;
+    }
+    if (level() > 0)
+    {
+        drawShafts();
     }
     motes::draw(volumes());
 }

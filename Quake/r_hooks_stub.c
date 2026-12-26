@@ -14,12 +14,6 @@ bool VR_Weather_Gather (r_view_t *v) { (void) v; return false; }
 // ---- F1
 bool VR_Grass_Gather (r_view_t *v) { (void) v; return false; }
 // ---- F2
-bool VR_Moss_Gather (r_view_t *v) { (void) v; return false; }
-bool VR_Webs_Gather (r_view_t *v) { (void) v; return false; }
-bool VR_Shafts_Gather (r_view_t *v) { (void) v; return false; }
-bool VR_SunVolume_Gather (r_view_t *v) { (void) v; return false; }
-void VR_SunVolume_Draw (qvk_cmd *c, const r_view_t *v) { (void) c, (void) v; }
-void VR_SunVolume_Between (r_view_t *v) { (void) v; }
 // ---- F3
 void VR_DecalBakes_Frame (const r_view_t *views, int count) { (void) views, (void) count; }
 bool VR_Decals_Gather (r_view_t *v) { (void) v; return false; }

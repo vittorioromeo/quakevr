@@ -187,3 +187,14 @@ vr/vr_dynres.cpp
 vr/vr_dynres.hpp
 vr/vr_foveated.cpp
 vr/vr_foveated.hpp
+# F2: the hanging moss, cobwebs, shafts, sun volume and dust motes
+vr/vr_amb_moss.cpp
+vr/vr_amb_moss.hpp
+vr/vr_amb_motes.cpp
+vr/vr_amb_motes.hpp
+vr/vr_amb_shafts.cpp
+vr/vr_amb_shafts.hpp
+vr/vr_amb_sunvol.cpp
+vr/vr_amb_sunvol.hpp
+vr/vr_amb_webs.cpp
+vr/vr_amb_webs.hpp

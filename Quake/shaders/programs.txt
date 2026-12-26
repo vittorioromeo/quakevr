@@ -309,7 +309,6 @@ program sun_volume vs=ambient/sunvol.vert fs=ambient/sunvol.frag   # ambient sun
 program sun_volume_cached vs=ambient/sunvol.vert fs=ambient/sunvol.frag   # ambient sun volume cached
     define SUN_DUST_CACHE 1
 program sun_volume_fetch vs=ambient/sunvol.vert fs=ambient/sunvol.frag   # ambient sun volume fetch
-    only quest
     define SUNVOL_FETCH 1
     define QVR_TILE_READS 1
 program sun_volume_composite vs=ambient/sunvol_composite.vert fs=ambient/sunvol_composite.frag   # ambient sun volume composite
