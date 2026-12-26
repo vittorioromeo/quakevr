@@ -2679,6 +2679,7 @@ FormatInfo formatInfo(VkFormat format)
         case VK_FORMAT_R16G16_UINT:
         case VK_FORMAT_R16G16_SFLOAT:
         case VK_FORMAT_R32_UINT:
+        case VK_FORMAT_R32_SINT:
         case VK_FORMAT_R32_SFLOAT:
             return {4, 1, colour};
         case VK_FORMAT_R16G16B16A16_UNORM:
@@ -2689,6 +2690,7 @@ FormatInfo formatInfo(VkFormat format)
         case VK_FORMAT_R32G32_SFLOAT:
             return {8, 1, colour};
         case VK_FORMAT_R32G32B32A32_UINT:
+        case VK_FORMAT_R32G32B32A32_SINT:
         case VK_FORMAT_R32G32B32A32_SFLOAT:
             return {16, 1, colour};
         case VK_FORMAT_BC1_RGB_UNORM_BLOCK:

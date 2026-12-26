@@ -36,18 +36,22 @@
  }
 -#endif // the plain forms' light at the vertices (C4y)
  float r_avertexnormal_dot(vec3 vertexnormal, vec3 dir) // from MH
-@@ -188,2 +177,6 @@
+@@ -161,3 +150,2 @@
+ layout(location=2) out vec3 out_pos;
+-// the alias vertex shader's Quake VR outputs
+ // the alias vertex shader's Quake VR outputs
+@@ -188,2 +176,6 @@
  
 +#if WOUNDPAINT
 +#include "alias/wound_paint_block.glsl"
 +const vec4 ShadowClip = vec4(0.0);
 +#else
  QVR_BLOCK
-@@ -192,2 +185,3 @@
+@@ -192,2 +184,3 @@
  };
 +#endif
  void main()
-@@ -291,5 +285,5 @@
+@@ -291,5 +284,5 @@
  #if !LAYERED && !WOUNDPAINT
 -	if (inst.Motion.x >= 0)
 +	if ((QVR_SETTINGS & QVR_NO_MOTION) == 0u && inst.Motion.x >= 0)
@@ -55,17 +59,17 @@
 -	if (TemporalJitter.w > 0.0)
 +	if (QVR_MOTION)
  		out_prevclip = PrevViewProj * vec4(inst.Motion.y >= 0 ? MotionPrev[inst.Motion.y + ALIAS_VERTEX_ID].xyz : lerpedVert, 1.0);
-@@ -344,3 +338,3 @@
+@@ -344,3 +337,3 @@
  	out_color = clamp(inst.LightColor * vec4(vec3(shade), 1.0), 0.0, 1.0);
 -	uint overbright = floatBitsToUint(Fog.w) >> 31;
 +	uint overbright = floatBitsToUint(BatchFog.w) >> 31;
  	out_color.rgb = ldexp(out_color.rgb, ivec3(overbright));
-@@ -349,3 +343,3 @@
+@@ -349,3 +342,3 @@
  // occlusion, the dynamic lights (QVR_ALIAS_FS_LIGHT reads it as the whole light)
 -#ifdef QVR_APLAIN_VLIGHT
 +	if ((QVR_SETTINGS & QVR_MODEL_VERTEX_LIGHT) != 0u)
  	{
-@@ -361,9 +355,6 @@
+@@ -361,9 +354,6 @@
  		out_vlight = out_color.rgb * vamb * vvao;
 -#ifdef QVR_APLAIN_NODLIGHTS // questspikes3: the flat variant's lights are all in out_color (added on the CPU)
 -		out_vdyn = vec3(0.0);

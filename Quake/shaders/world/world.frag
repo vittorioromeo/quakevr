@@ -475,7 +475,6 @@ void main()
 		discard;
 #endif
 // detail textures close by; a liquid's unlit texture
-// detail textures close by; a liquid's unlit texture
 #if MODE != WORLDSHADER_WATER && !DITHER
 	bool detail_on = (QVR_SETTINGS & QVR_NO_DETAIL) == 0u && Detail.x > 0. && in_detail.z > 0. && (Retro <= 0 || RetroP2.z > 0.); // QVR: detail textures close by (vr/vr_detail.cpp); none where a retro set keeps none of the grain
 #if MODE == WORLDSHADER_SOLID
@@ -594,7 +593,6 @@ void main()
 		}
 	}
 
-// light contrast, normal maps in the baked light, specular
 // light contrast, normal maps in the baked light, specular
 	if (LightTweak.x != 1. || AmbientLight.x > 0.) // QVR: the room's own fill light first (vr_ambient_light: a share of Quake's full light added to the lightmap), then the contrast about Quake's full light (vr_light_contrast): darker shade, lamps as bright
 	{

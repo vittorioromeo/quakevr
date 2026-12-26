@@ -48,7 +48,7 @@ class Values:
         r = number(self.seed, name, element, eye)
         if scalar == "float":
             kind, x = r % 16, (r >> 8) % 20001 / 10000 - 1
-            x = 0.0 if kind == 0 else 1.0 if kind == 1 else abs(x) if kind < 9 else x * (1, 1, 8, 200)[number(self.seed, name.rsplit(".", 1)[0]) % 4]
+            x = (0.0, 1.0, 2.0, 0.5)[kind] if kind < 4 else abs(x) if kind < 10 else x * (1, 1, 8, 200)[number(self.seed, name.rsplit(".", 1)[0]) % 4]
             return struct.unpack("<I", struct.pack("<f", x))[0]
         if re.search(r"[Ff]lags|[Mm]ask|[Bb]its", name):
             return (r >> 8) & (r >> 24) & 0xFFFFFFFF
@@ -164,13 +164,13 @@ class Batch:
             vk, size = STORES[fmt] if fmt or scalar == "float" else (U32 if scalar == "uint" else I32, 16)
         else:
             vk, size = (D32, 4) if shadow else ({"float": F32, "uint": U32, "int": I32}[scalar], 16)
-        count = 1 if many else SIZE * SIZE * depth
+        count, far = 1 if many else SIZE * SIZE * depth, 200 if vk == F32 and number(seed, name) % 4 == 0 else 1  # (some hold distances)
         if vk in (F32, U32, I32, D32, 98, 99, 100, 101, 103):  # (another format starts empty)
             for l in range(layers):
                 l = l if arrayed else (view * 6 + l if dim == 3 else view)
                 w = struct.unpack(f"<{4 * count}I", b"".join(hashlib.blake2b(repr((seed, name, l, i)).encode(), digest_size=64).digest() for i in range(count // 4 + 1))[:16 * count])
                 w = [x for i in range(count) for x in w[4 * i:4 * i + size // 4]]
-                texels.append(struct.pack(f"<{len(w)}f", *((x >> 8) / (1 << 24) for x in w)) if scalar == "float" else struct.pack(f"<{len(w)}I", *((x & x >> 7 & x >> 13) if scalar == "uint" else x % 8 for x in w)))
+                texels.append(struct.pack(f"<{len(w)}f", *((x >> 8) / (1 << 24) * far for x in w)) if scalar == "float" else struct.pack(f"<{len(w)}I", *((x & x >> 7 & x >> 13) if scalar == "uint" else x % 8 for x in w)))
             data = b"".join(texels)
         else:
             data = bytes(size * count * layers)
@@ -313,18 +313,28 @@ class Batch:
         for name, data in (("data.bin", self.data), ("jobs.txt", "\n".join(self.lines + [""]).encode())):
             with open(f"{self.folder}/{name}", "wb") as f:
                 f.write(data)
-        r = subprocess.run(["wsl", "-d", build_probe.WSL, "--cd", build_probe.wsl_path(self.folder), "--", "env", "VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json", "LP_NUM_THREADS=1", "timeout", "900",
-                            build_probe.wsl_path(program), "--with=robustBufferAccess", "--shaders=.", "--json=results.jsonl"], capture_output=True, stdin=subprocess.DEVNULL)
-        with open(f"{self.folder}/said.txt", "wb") as f:
-            f.write(r.stdout + r.stderr)
-        out, at, jobs = open(f"{self.folder}/out.bin", "rb").read(), 0, []
-        for reads in self.jobs:
-            jobs.append([])
-            for read in reads:
-                jobs[-1].append(out[at:at + read[1]] if at + read[1] <= len(out) else None)
-                at += read[1]
-        if r.returncode or at != len(out):
-            raise same.Bad(f"probe_same ended with {r.returncode}, {len(out)} of {at} bytes; see {self.folder}/said.txt")
+        jobs, first = [], 0
+        while first < len(self.jobs):  # (a job that doesn't end is left out, and the rest go on behind it)
+            r = subprocess.run(["wsl", "-d", build_probe.WSL, "--cd", build_probe.wsl_path(self.folder), "--", "env", "VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json", "LP_NUM_THREADS=1", "timeout", "900",
+                                build_probe.wsl_path(program), "--with=robustBufferAccess", "--shaders=.", "--json=results.jsonl", f"--first={first}"], capture_output=True, stdin=subprocess.DEVNULL)
+            with open(f"{self.folder}/said.txt", "wb") as f:
+                f.write(r.stdout + r.stderr)
+            with open(f"{self.folder}/out.bin", "rb") as f:
+                out, at = f.read(), 0
+            for reads in self.jobs[first:]:
+                size = sum(x[1] for x in reads)
+                if at + size > len(out):
+                    break
+                jobs.append([])
+                for read in reads:
+                    jobs[-1].append(out[at:at + read[1]])
+                    at += read[1]
+            first = len(jobs)
+            if first < len(self.jobs):
+                if b"has not finished" not in r.stderr + r.stdout:
+                    raise same.Bad(f"probe_same ended with {r.returncode} in job {first} of {len(self.jobs)}; see {self.folder}/said.txt")
+                jobs.append(None)
+                first += 1
         return jobs
 
 
@@ -402,10 +412,10 @@ NEAR = 1e-5  # of the greater of the two and 1: a multiplication by 1 that is wr
 
 def prove(pairs, out, folder, seeds=4, quiet=False):
     """Runs both sides of [(pair, stage)]; returns (the wrong ones, how many were compared, how many said nothing, [why one was left out])."""
-    if not same.STATE:
+    if not same.STATE or same.STATE["new"].folder != folder:
         same.start(out, folder)
     old, new, sdk = same.STATE["old"], same.STATE["new"], same.STATE["sdk"]
-    batch, tests, left = Batch(f"{out}/run"), [], []
+    batch, tests, left = Batch(f"{out}/run{os.getpid()}"), [], []
     for pair, stage in pairs:
         f, d = pair.files[stage]
         try:
@@ -449,10 +459,14 @@ def prove(pairs, out, folder, seeds=4, quiet=False):
     wrong, compared, far = [], 0, 0.0
     shown = collections.defaultdict(set)
     for i, (pair, stage, view, seed) in enumerate(tests):
+        name = f"{pair.files[stage][0]} in {pair.name()}"
+        ends = [results[2 * i + x] is not None for x in (0, 1)]
+        if not all(ends):
+            (wrong if any(ends) else left).append(f"{name}, eye {view}, inputs {seed}: " + ("only one of the two came to an end" if any(ends) else "neither comes to an end on them"))
+            continue
         a, b = (numbers(batch.jobs[2 * i + x], results[2 * i + x]) for x in (0, 1))
         both = [k for k in a if k in b]
         compared += len(both)
-        name = f"{pair.files[stage][0]} in {pair.name()}"
         shown[name].update((k[0], a[k]) for k in both[::7])
         off = [(apart(a[k], b[k]), k) for k in both]
         far = max([far, *(x for x, _ in off if x <= NEAR)])

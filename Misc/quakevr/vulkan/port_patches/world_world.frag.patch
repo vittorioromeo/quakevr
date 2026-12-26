@@ -74,12 +74,14 @@
 -	if (DecalCarve.x > 0.0 && DecalClock.z > 0.0 && in_retro.w > 0.5)
 +	if ((QVR_SETTINGS & QVR_NO_CARVE) == 0u && DecalCarve.x > 0.0 && DecalClock.z > 0.0 && in_retro.w > 0.5)
  	{
-@@ -500,3 +479,3 @@
+@@ -498,5 +477,4 @@
+ // detail textures close by; a liquid's unlit texture
+-// detail textures close by; a liquid's unlit texture
  #if MODE != WORLDSHADER_WATER && !DITHER
 -	bool detail_on = Detail.x > 0. && in_detail.z > 0. && (Retro <= 0 || RetroP2.z > 0.); // QVR: detail textures close by (vr/vr_detail.cpp); none where a retro set keeps none of the grain
 +	bool detail_on = (QVR_SETTINGS & QVR_NO_DETAIL) == 0u && Detail.x > 0. && in_detail.z > 0. && (Retro <= 0 || RetroP2.z > 0.); // QVR: detail textures close by (vr/vr_detail.cpp); none where a retro set keeps none of the grain
  #if MODE == WORLDSHADER_SOLID
-@@ -562,5 +541,4 @@
+@@ -562,5 +540,4 @@
  	float blood_film = 1.0;
 -#ifndef QVR_LITE_NOPARALLAX
 -	blood_union = BloodRelief(NormalTex_, blood_union, puv, duvdx, duvdy, in_retro.xy, vec2(textureSize(Tex, 0).xy), blood_film);
@@ -87,18 +89,22 @@
 +	if ((QVR_SETTINGS & QVR_NO_PARALLAX) == 0u)
 +		blood_union = BloodRelief(NormalTex_, blood_union, puv, duvdx, duvdy, in_retro.xy, vec2(textureSize(Tex, 0).xy), blood_film);
  	QVR_MP vec3 total_marks = live_other * blood_union;
-@@ -630,3 +608,4 @@
+@@ -619,3 +596,2 @@
+ // light contrast, normal maps in the baked light, specular
+-// light contrast, normal maps in the baked light, specular
+ 	if (LightTweak.x != 1. || AmbientLight.x > 0.) // QVR: the room's own fill light first (vr_ambient_light: a share of Quake's full light added to the lightmap), then the contrast about Quake's full light (vr_light_contrast): darker shade, lamps as bright
+@@ -630,3 +606,4 @@
  #if MODE != WORLDSHADER_WATER
 -	if (LightTweak.w > 0.)
 +	float normalmaps = (QVR_SETTINGS & QVR_NO_NORMALMAPS) != 0u ? 0.0 : LightTweak.w;
 +	if (normalmaps > 0.)
  	{
-@@ -659,3 +638,3 @@
+@@ -659,3 +636,3 @@
  		{
 -			vec4 carve_lux = (ShadowFlags & 128u) != 0u && (LightTweak.w <= 0. || LightTweak.y <= 0.) ? LuxDirection(lmuv, facing, duvdx, duvdy, dpdx, dpdy) : vec4(0.);
 +			vec4 carve_lux = (ShadowFlags & 128u) != 0u && (normalmaps <= 0. || LightTweak.y <= 0.) ? LuxDirection(lmuv, facing, duvdx, duvdy, dpdx, dpdy) : vec4(0.);
  			carve_l = carve_lux.w > 0. ? LuxLight(facing, carve_lux.xyz) : carve_light;
-@@ -666,4 +645,6 @@
+@@ -666,4 +643,6 @@
  	}
 -	total_light *= LiquidCaustics(in_pos, facing); // QVR: under water (vr_water_caustics)
 -	total_light *= DynamicAO(in_pos, AONormal(facing, luxdir), in_aoself, in_coord, in_depth); // QVR: what moves darkens the baked light near it (vr/vr_ao.cpp)
@@ -107,12 +113,12 @@
 +	if ((QVR_SETTINGS & QVR_NO_AO) == 0u)
 +		total_light *= DynamicAO(in_pos, AONormal(facing, luxdir), in_aoself, in_coord, in_depth); // QVR: what moves darkens the baked light near it (vr/vr_ao.cpp)
  	if (AmbientLight.y > 0.) // QVR: a ceiling for the baked light (vr_light_cap): the brightest channel above the knee eased into the cap, the hue kept
-@@ -711,3 +692,3 @@
+@@ -711,3 +690,3 @@
  		{
 -			float wet_h = LightTweak.w > 0.0 ? textureGrad(NormalTex, QVR_UV(puv), duvdx, duvdy).a : 1.0; // the texel's height
 +			float wet_h = (QVR_SETTINGS & QVR_NO_NORMALMAPS) == 0u && LightTweak.w > 0.0 ? textureGrad(NormalTex, QVR_UV(puv), duvdx, duvdy).a : 1.0; // the texel's height
  			if (in_puddle.x > 0.0 && facing.z > 0.55 && wet_near > 0.2) // (else the terms before WetPool are 0)
-@@ -813,7 +794,3 @@
+@@ -813,7 +792,3 @@
  // no plane made here: facing is made first, in every mode, for the normal map
 -#ifdef QVR_LITE_NODLFALLOFF // the ES lite form (C4l): no DarkPlaces falloff (vr_dlight_falloff 0), its code out
 -			const bool darkplaces = false;
@@ -121,7 +127,7 @@
 -#endif
 +			bool darkplaces = (QVR_SETTINGS & QVR_NO_DLIGHT_FALLOFF) == 0u && (ShadowFlags & 16u) != 0u; // QVR
  			bool rl_spos_same = rl_spos == rl_pos; // QVR: the shadows' place is the lights' (the cones share their direction)
-@@ -827,9 +804,7 @@
+@@ -827,9 +802,7 @@
  					mask ^= 1u << j;
 -#ifdef QVR_LITE_PLAINLIGHT // the ES lite form (C4p, QUEST_OPTIMISATIONS.md 6w): plain lights alone
 +					if ((QVR_SETTINGS & QVR_PLAIN_LIGHTS) != 0u) // plain lights alone (QUEST_OPTIMISATIONS.md 6w)
@@ -133,13 +139,13 @@
  							continue;
 -#endif
  						vec4 po = vec4(Lights[pk].origin, Lights[pk].radius);
-@@ -869,4 +844,4 @@
+@@ -869,4 +842,4 @@
  						dynamic_light += padd * (darkplaces ? 0.5 : 1.0) * mix(1.0, pamb + (1.0 - pamb) * pscale * max(pndl, 0.0), DlightAngle) * pcol;
 +						continue;
  					}
 -#else
  					uint lk = ofs + uint(j);
-@@ -922,3 +897,2 @@
+@@ -922,3 +895,2 @@
  					dynamic_light += add * l_color;
 -#endif // (the plain form)
  				}

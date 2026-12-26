@@ -303,7 +303,8 @@ public:
                                      .count   = table ? tableSize : one.count,
                                      .flags   = table ? VkDescriptorBindingFlags{VK_DESCRIPTOR_BINDING_PARTIALLY_BOUND_BIT |
                                                                                  VK_DESCRIPTOR_BINDING_UPDATE_AFTER_BIND_BIT}
-                                                      : VkDescriptorBindingFlags{0}});
+                                                      : VkDescriptorBindingFlags{0},
+                                     .stages  = one.type == "tile" ? VkShaderStageFlags{VK_SHADER_STAGE_FRAGMENT_BIT} : VkShaderStageFlags{VK_SHADER_STAGE_ALL}});
         }
 
         std::vector<VkDescriptorSetLayout> layouts;
@@ -455,6 +456,69 @@ private:
         return targets;
     }
 
+    /// A render pass of two steps: the second one draws into the picture whose colour (input 0) and depth (input 1) it reads.
+    [[nodiscard]] VkRenderPass makeTilePass(const Targets& targets, uint32_t viewMask) const
+    {
+        const bool     hasStencil = targets.depth != VK_FORMAT_D32_SFLOAT;
+        const VkFormat formats[]{targets.colours.at(0), targets.depth != VK_FORMAT_UNDEFINED ? targets.depth : VK_FORMAT_D24_UNORM_S8_UINT};
+        const VkImageAspectFlags depthAspects = VK_IMAGE_ASPECT_DEPTH_BIT | (hasStencil ? VK_IMAGE_ASPECT_STENCIL_BIT : 0);
+        std::array<VkAttachmentDescription2, 2> attachments{};
+        std::array<VkAttachmentReference2, 2>   inputs{};
+
+        for (uint32_t i = 0; i < 2; i++)
+        {
+            attachments[i] = {.sType          = VK_STRUCTURE_TYPE_ATTACHMENT_DESCRIPTION_2,
+                              .format         = formats[i],
+                              .samples        = static_cast<VkSampleCountFlagBits>(targets.samples),
+                              .loadOp         = VK_ATTACHMENT_LOAD_OP_CLEAR,
+                              .storeOp        = VK_ATTACHMENT_STORE_OP_STORE,
+                              .stencilLoadOp  = VK_ATTACHMENT_LOAD_OP_DONT_CARE,
+                              .stencilStoreOp = VK_ATTACHMENT_STORE_OP_DONT_CARE,
+                              .initialLayout  = VK_IMAGE_LAYOUT_UNDEFINED,
+                              .finalLayout    = VK_IMAGE_LAYOUT_GENERAL};
+            inputs[i]      = {.sType      = VK_STRUCTURE_TYPE_ATTACHMENT_REFERENCE_2,
+                              .attachment = i,
+                              .layout     = VK_IMAGE_LAYOUT_GENERAL,
+                              .aspectMask = i == 0 ? VkImageAspectFlags{VK_IMAGE_ASPECT_COLOR_BIT} : VkImageAspectFlags{VK_IMAGE_ASPECT_DEPTH_BIT}};
+        }
+
+        VkAttachmentReference2 depth = inputs[1];
+        depth.aspectMask             = depthAspects;
+        std::array<VkSubpassDescription2, 2> steps{};
+
+        for (uint32_t i = 0; i < 2; i++)
+        {
+            steps[i] = {.sType                   = VK_STRUCTURE_TYPE_SUBPASS_DESCRIPTION_2,
+                        .pipelineBindPoint       = VK_PIPELINE_BIND_POINT_GRAPHICS,
+                        .viewMask                = viewMask,
+                        .inputAttachmentCount    = i * 2,
+                        .pInputAttachments       = inputs.data(),
+                        .colorAttachmentCount    = 1,
+                        .pColorAttachments       = inputs.data(),
+                        .pDepthStencilAttachment = &depth};
+        }
+
+        const VkSubpassDependency2 between{.sType         = VK_STRUCTURE_TYPE_SUBPASS_DEPENDENCY_2,
+                                           .srcSubpass    = 0,
+                                           .dstSubpass    = 1,
+                                           .srcStageMask  = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT | VK_PIPELINE_STAGE_LATE_FRAGMENT_TESTS_BIT,
+                                           .dstStageMask  = VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT,
+                                           .srcAccessMask = VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT | VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT,
+                                           .dstAccessMask = VK_ACCESS_INPUT_ATTACHMENT_READ_BIT,
+                                           .dependencyFlags = VK_DEPENDENCY_BY_REGION_BIT | (viewMask != 0 ? VkDependencyFlags{VK_DEPENDENCY_VIEW_LOCAL_BIT} : 0u)};
+        const VkRenderPassCreateInfo2 info{.sType           = VK_STRUCTURE_TYPE_RENDER_PASS_CREATE_INFO_2,
+                                           .attachmentCount = 2,
+                                           .pAttachments    = attachments.data(),
+                                           .subpassCount    = 2,
+                                           .pSubpasses      = steps.data(),
+                                           .dependencyCount = 1,
+                                           .pDependencies   = &between};
+        VkRenderPass                  pass = VK_NULL_HANDLE;
+        PROBE_VK(vkCreateRenderPass2(base.device, &info, nullptr, &pass));
+        base.atExit([device = base.device, pass] { vkDestroyRenderPass(device, pass, nullptr); });
+        return pass;
+    }
+
     [[nodiscard]] Made makeGraphics(const Program&                                      program,
                                     const std::vector<VkPipelineShaderStageCreateInfo>& stages,
                                     const MakeOptions&                                  options,
@@ -542,6 +606,9 @@ private:
                                                           .dynamicStateCount = static_cast<uint32_t>(dynamicStates.size()),
                                                           .pDynamicStates    = dynamicStates.data()};
         const bool     hasStencil = targets.depth != VK_FORMAT_UNDEFINED && targets.depth != VK_FORMAT_D32_SFLOAT;
+        // A program that reads the tile (the prelude's QvrTileColor and QvrTileDepth) belongs to a later step of a render pass.
+        const bool         readsTile = std::any_of(program.resources.begin(), program.resources.end(), [](const Resource& one) { return one.type == "tile"; });
+        const VkRenderPass tilePass = readsTile ? makeTilePass(targets, program.views == 2 ? 0b11u : 0u) : VK_NULL_HANDLE;
         const VkPipelineRenderingCreateInfo rendering{.sType                = VK_STRUCTURE_TYPE_PIPELINE_RENDERING_CREATE_INFO,
                                                       .pNext                = next,
                                                       .viewMask             = program.views == 2 ? 0b11u : 0u,
@@ -550,7 +617,7 @@ private:
                                                       .depthAttachmentFormat   = targets.depth,
                                                       .stencilAttachmentFormat = hasStencil ? targets.depth : VK_FORMAT_UNDEFINED};
         const VkGraphicsPipelineCreateInfo  info{.sType               = VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO,
-                                                 .pNext               = &rendering,
+                                                 .pNext               = readsTile ? next : &rendering,
                                                  .flags               = flags,
                                                  .stageCount          = static_cast<uint32_t>(stages.size()),
                                                  .pStages             = stages.data(),
@@ -562,7 +629,9 @@ private:
                                                  .pDepthStencilState  = &depth,
                                                  .pColorBlendState    = &blending,
                                                  .pDynamicState       = &dynamic,
-                                                 .layout              = program.layout};
+                                                 .layout              = program.layout,
+                                                 .renderPass          = tilePass,
+                                                 .subpass             = readsTile ? 1u : 0u};
         VkPipeline                          pipeline = VK_NULL_HANDLE;
         const double                        start    = now();
         const VkResult result = vkCreateGraphicsPipelines(base.device, options.cache, 1, &info, nullptr, &pipeline);

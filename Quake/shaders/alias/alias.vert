@@ -149,7 +149,6 @@ float r_avertexnormal_dot(vec3 vertexnormal, vec3 dir) // from MH
 layout(location=1) out vec4 out_color;
 layout(location=2) out vec3 out_pos;
 // the alias vertex shader's Quake VR outputs
-// the alias vertex shader's Quake VR outputs
 layout(location=3) out vec3 out_nor; // QVR: per-pixel dynamic lights (vr/vr_lighting.cpp)
 layout(location=2, component=3) out float out_depth; // QVR
 layout(location=4) noperspective out vec2 out_coord; // QVR

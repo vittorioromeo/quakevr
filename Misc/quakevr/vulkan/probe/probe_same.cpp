@@ -74,6 +74,7 @@ public:
         data.assign(std::istreambuf_iterator<char>{file}, {});
         plain   = base.makeSampler({.filter = VK_FILTER_NEAREST, .mip = VK_SAMPLER_MIPMAP_MODE_NEAREST});
         compare = base.makeSampler({.filter = VK_FILTER_NEAREST, .mip = VK_SAMPLER_MIPMAP_MODE_NEAREST, .compare = VK_COMPARE_OP_GREATER_OR_EQUAL});
+        first   = static_cast<uint32_t>(base.option("first", 0));
         xfb     = VK_BUFFER_USAGE_TRANSFORM_FEEDBACK_BUFFER_BIT_EXT;
     }
 
@@ -89,7 +90,8 @@ public:
             line >> word;
             if (word == "job")
             {
-                job = {};
+                job   = {};
+                quiet = number < first;
                 std::ofstream{"now.txt"} << text << "\n"; // (what it was at when it broke off)
             }
             else if (word == "image")
@@ -98,10 +100,13 @@ public:
             }
             else if (word == "end")
             {
-                go(job);
-                jobs++;
+                if (number++ >= first)
+                {
+                    go(job);
+                    jobs++;
+                }
             }
-            else
+            else if (!quiet)
             {
                 read(job, word, line);
             }
@@ -466,7 +471,9 @@ private:
     std::vector<uint8_t> data;
     std::vector<Texture> textures;
     VkSampler            plain = VK_NULL_HANDLE, compare = VK_NULL_HANDLE;
-    VkBufferUsageFlags   xfb = 0;
+    VkBufferUsageFlags   xfb   = 0;
+    uint32_t             first = 0, number = 0; // the first job that runs, and the one that is read
+    bool                 quiet = false;
 };
 } // namespace
 

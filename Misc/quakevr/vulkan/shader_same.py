@@ -4,6 +4,8 @@
   python Misc/quakevr/vulkan/shader_same.py [--dumps <shader_dump.py's folder>] [--out <folder>] [--only <file or program, a pattern>] [--show] [--jobs N]
   python Misc/quakevr/vulkan/shader_same.py --faults        planted faults: each must be found
   python Misc/quakevr/vulkan/shader_same.py --run ...       proof (c) as well, on WSL's lavapipe (shader_run.py)
+After a change of a text: --only <its path or a program's name> --show, and --run if (b) can't tell. A text that is meant to do something else than
+OpenGL's did is beyond it: then its own pictures are the proof.
 
 The old side is Quake/shaders at --old (B4's: the C strings' very texts), the new one this tree's. A stage of the old side is a file and the defines that
 stood above it: those of --dumps (what the driver got in eleven runs of the game), and those that every program of programs.txt has, alone and with
@@ -1226,6 +1228,103 @@ def all_pairs(dumps, out, old, new):
     return pairs + made_pairs(old, new, there), lost
 
 
+# ---- planted faults: (what, the file, its text, what stands there then)
+FAULTS = [
+    ("two fields of a block swapped", "common/framedata.glsl", ("Water;", "Water2;"), ("Water2;", "Water;")),
+    ("a buffer at another's number", "alias/alias.vert", ("QVR_BUFFER(2) readonly buffer PoseBuffer",), ("QVR_BUFFER(3) readonly buffer PoseBuffer",)),
+    ("a view's image at another's number", "ambient/sunvol.frag", ("QVR_VIEW_IMAGE(QVR_VI_SUN_DUST)",), ("QVR_VIEW_IMAGE(QVR_VI_SUN_VOLUME)",)),
+    ("a vertex input at another place", "alias/alias.vert", ("layout(location=2) in vec2 in_uv;",), ("layout(location=5) in vec2 in_uv;",)),
+    ("a varying that is no more flat", "alias/alias.vert", ("layout(location=8) flat out vec4 out_bumplight;",), ("layout(location=8) out vec4 out_bumplight;",)),
+    ("a sign", "post/haze.frag", ("(z0 - eye.z) / dir.z",), ("(z0 + eye.z) / dir.z",)),
+    ("the first eye's distances for both", "post/haze.frag", ("ivec2(0), last), QVR_VIEW), 0)",), ("ivec2(0), last), 0), 0)",)),
+    ("a setting the wrong way round", "world/world.frag", ("(QVR_SETTINGS & QVR_NO_PARALLAX) == 0u && in_pdepth",), ("(QVR_SETTINGS & QVR_NO_PARALLAX) != 0u && in_pdepth",)),
+]
+
+
+def planted(folder, new_folder, number):
+    """A copy of the new texts with this fault."""
+    _, file, before, after = FAULTS[number]
+    texts = shader_port.read_folder(folder)
+    lines = texts[file].split("\n")
+    for a, b in zip(before, after):
+        at = [i for i, x in enumerate(texts[file].split("\n")) if re.search(rf"(?<!\w){re.escape(a)}", x)]
+        if len(at) != 1:
+            raise Bad(f"FAULTS: {a!r} is {len(at)} times in {file}")
+        lines[at[0]] = re.sub(rf"(?<!\w){re.escape(a)}", lambda _: b, lines[at[0]])
+    texts[file] = "\n".join(lines)
+    shader_port.put_folder(new_folder, texts)
+
+
+def users(pairs, new, file, count):
+    """Some programs, far apart in the list, one of whose texts is or includes this file."""
+    have = [p for p in pairs if any(f == file or file in new.text(new.list_file(p.program, e)).files for e, (f, _) in p.files.items())]
+    return have[::max(1, len(have) // count)][:count + 1]
+
+
+def prove(pairs, out, folder, jobs, whole=False, show=False):
+    """(a) and (b): (the lines that say what is wrong, how many things are, the names, {file: stages that are the same}, {file: ... not})"""
+    faces, good, bad, shown, said_ = Faces(), collections.Counter(), collections.Counter(), {}, []
+    with concurrent.futures.ProcessPoolExecutor(jobs, initializer=start, initargs=(out, folder)) as pool:
+        for p, (said, face) in zip(pairs, pool.map(compare, pairs, chunksize=2)):
+            faces.pair(p, face)
+            for e, x in said.items():
+                (bad if x else good)[p.files[e][0]] += 1
+                if x:
+                    shown.setdefault(p.files[e][0], []).append((p, x))
+        rows = faces.end() if whole else []
+        for f, l in sorted(shown.items()):
+            said_.append(f"(b) {f}: {bad[f]} of {bad[f] + good[f]} are not the same, the first {l[0][0].name()}: {l[0][1][:700]}")
+            if show:
+                said_.append("    " + (pool.submit(compare, l[0][0], True).result()[0].get({"t": "vert", "g": "frag", "p": "comp"}[f[-1]]) or "")[:6000])
+    said_ += [f"(a) {n} times: {x}" for x, n in faces.wrong.most_common()] + rows
+    return said_, sum(bad.values()) + len(faces.wrong) + len(rows), faces, good, bad
+
+
+def try_faults(pairs, a, new):
+    import shader_run
+    missed = 0
+    for i, (what, file, *_) in enumerate(FAULTS):
+        folder = f"{a.out}/fault{i}"
+        planted(a.shaders, folder, i)
+        some = users(pairs, new, file, 6)
+        if "SUN_DUST" in FAULTS[i][2][0]:
+            some = [p for p in pairs if p.defines.get("SUN_DUST_CACHE", "0") == "1"] + [p for p in pairs if file in str(p.files)][:1]
+        good = prove(some, a.out, a.shaders, 4)[1]
+        said, wrong, *_ = prove(some, a.out, folder, 4)
+        missed += not wrong or bool(good)
+        print(f"{'found' if wrong else 'MISSED'}: {what} ({file}, {len(some)} programs{', which are WRONG without it' if good else ''}): {(said or [''])[0][:230]}", flush=True)
+        if what == "a sign":
+            stage = [(p, "frag") for p in some]
+            good, wrong = (shader_run.prove(stage, a.out, x, 16)[0] for x in (a.shaders, folder))
+            missed += not wrong or bool(good)
+            print(f"{'found' if wrong and not good else 'MISSED'} by (c) too, on lavapipe: {(good or wrong or [''])[0][:230]}", flush=True)
+    print(f"shader_same: {len(FAULTS)} faults and one of them on lavapipe, {missed} MISSED" if missed else f"shader_same: all {len(FAULTS)} planted faults found: PASSED")
+    return 1 if missed else 0
+
+
+def run_both(pairs, a):
+    """Proof (c): what LISTED names, and of each text the first program, on lavapipe."""
+    import shader_run
+    seen, todo, listed = set(), [], 0
+    for p in pairs:
+        for e, (f, d) in p.files.items():
+            must = any(f == file and define in dict(d) for file, define, *_ in LISTED)
+            if must or f not in seen:
+                seen.add(f)
+                listed += must
+                todo.append((p, e))
+    wrong, compared, silent, left, far = shader_run.prove(todo, a.out, a.shaders, a.seeds)
+    for x in wrong:
+        print(f"(c) {x}")
+    for x in silent:
+        print(f"note: (c) {x}: these inputs gave the same everywhere, which says little")
+    for x in left:
+        print(f"note: (c) not run: {x}")
+    print(f"(c) {len(todo) - len(left)} stages run both ways, {listed} of them listed: {compared} numbers, {len(wrong)} runs wrong, the farthest apart {far:.1e}")
+    missing = sum(any(p.files["frag"][0] == file and p.name() in x for x in left for file, *_ in LISTED) for p, e in todo if e == "frag")
+    return len(wrong) + missing + (not listed and not a.only)
+
+
 def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     a.add_argument("--old", default=B4, help="the commit of the old side")
@@ -1234,34 +1333,24 @@ def main():
     a.add_argument("--shaders", default=f"{TREE}/Quake/shaders")
     a.add_argument("--only", default="", help="a pattern: programs whose name or files it fits")
     a.add_argument("--show", action="store_true", help="where a stage that differs does")
+    a.add_argument("--faults", action="store_true", help="plants faults and says whether each is found")
+    a.add_argument("--run", action="store_true", help="(c) too: runs the listed ones and one program of each text on lavapipe")
+    a.add_argument("--seeds", type=int, default=4, help="how many made-up inputs --run gives each")
     a.add_argument("--jobs", type=int, default=max(2, (os.cpu_count() or 4) - 4))
     a = a.parse_args()
     began = time.time()
     a.dumps = a.dumps if a.dumps and os.path.isdir(a.dumps) else ""
     old, new = Old(a.old, a.out), New(a.shaders)
     pairs, lost = all_pairs(a.dumps, a.out, old, new)
+    if a.faults:
+        return try_faults(pairs, a, new)
     pairs = [p for p in pairs if re.search(a.only, p.name() + " " + " ".join(f for f, _ in p.files.values()))]
     print(f"shader_same: {len(pairs)} programs of both sides, {sum(p.where != 'made' for p in pairs)} of them from the game's runs" + ("" if a.dumps else " (no dumps)"), flush=True)
-    faces, good, bad, shown = Faces(), collections.Counter(), collections.Counter(), {}
-    with concurrent.futures.ProcessPoolExecutor(a.jobs, initializer=start, initargs=(a.out, a.shaders)) as pool:
-        for p, (said, face) in zip(pairs, pool.map(compare, pairs, chunksize=2)):
-            faces.pair(p, face)
-            for e, x in said.items():
-                (bad if x else good)[p.files[e][0]] += 1
-                if x:
-                    shown.setdefault(p.files[e][0], []).append((p, x))
-        rows = faces.end() if not a.only and a.dumps else []
-        for f, l in sorted(shown.items()):
-            print(f"(b) {f}: {bad[f]} of {bad[f] + good[f]} are not the same, the first {l[0][0].name()}: {l[0][1][:700]}")
-            if a.show:
-                print("    " + (pool.submit(compare, l[0][0], True).result()[0].get({"t": "vert", "g": "frag", "p": "comp"}[f[-1]]) or "")[:6000])
-    for x, n in faces.wrong.most_common():
-        print(f"(a) {n} times: {x}")
-    for x in lost + rows:
-        print(x)
-    wrong = sum(bad.values()) + len(faces.wrong) + len(lost) + len(rows)
-    print(f"(a) {faces.count} names of the old side in {sum(good.values()) + sum(bad.values())} stages: {len(faces.wrong)} wrong\n(b) {sum(good.values())} stages of {len(set(good) | set(bad))} texts the same, {sum(bad.values())} not; "
-          f"{len(LISTED)} listed for (c)\nshader_same: {'%d WRONG' % wrong if wrong else 'PASSED'} ({time.time() - began:.0f} s)")
+    said, wrong, faces, good, bad = prove(pairs, a.out, a.shaders, a.jobs, not a.only and bool(a.dumps), a.show)
+    print("\n".join(said + lost + [f"(a) {faces.count} names of the old side in {sum(good.values()) + sum(bad.values())} stages: {len(faces.wrong)} wrong",
+                                    f"(b) {sum(good.values())} stages of {len(set(good) | set(bad))} texts the same, {sum(bad.values())} not; {len(LISTED)} listed for (c)"]), flush=True)
+    wrong += len(lost) + (run_both(pairs, a) if a.run else 0)
+    print(f"shader_same: {'%d WRONG' % wrong if wrong else 'PASSED'} ({time.time() - began:.0f} s)")
     return 1 if wrong else 0
 
 

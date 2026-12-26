@@ -123,20 +123,20 @@ def whole_set(platform, program, arguments, which, threads, cache, salt):
     result = {"platform": platform.name, "set": which, "threads": threads, "cache": cache, "salt": salt, "programs": total,
               "made": len(made) - len(refused), "refused": refused, "crashed": crashed, "wall_ms": wall, "modules_ms": modules,
               "sum_ms": sum(line["ms"] for line in times), "median_ms": statistics.median(line["ms"] for line in times),
-              "hits": sum(line["hit"] for line in times), "files": sizes, "validation": said, "elapsed_s": time.time() - start,
+              "hits": sum(line["hit"] for line in times), "files": sizes, "validation": said, "layer_errors": sum(line.get("severity") == "error" for line in said), "elapsed_s": time.time() - start,
               "pipelines": sorted(made.values(), key=lambda line: line["index"])}
     name = "_".join(str(x) for x in (platform.name, which, f"t{threads}", cache, datetime.datetime.now().strftime("%H%M%S")))
     (OUT / "results" / "pipelines_sets").mkdir(parents=True, exist_ok=True)
     (OUT / "results" / "pipelines_sets" / f"{name}.json").write_text(json.dumps(result, indent=1), encoding="utf-8")
     show(result, times)
-    return not refused and not crashed and len(made) == total
+    return not refused and not crashed and len(made) == total and not result["layer_errors"]
 
 
 def show(result, times):
     print(f"{result['platform']} {result['set']}, {result['threads']} threads, cache {result['cache']}, salt {result['salt']}: "
           f"{result['made']} of {result['programs']} made, {len(result['refused'])} refused, {len(result['crashed'])} crashed; "
           f"wall {result['wall_ms'] / 1000:.2f} s, sum {result['sum_ms'] / 1000:.2f} s, median {result['median_ms']:.3f} ms, "
-          f"{result['hits']} from the cache, modules {result['modules_ms']:.0f} ms, files {result['files']}")
+          f"{result['hits']} from the cache, modules {result['modules_ms']:.0f} ms, files {result['files']}, {result['layer_errors']} errors of the layer")
     drawn = [line for line in times if line["drawn"]]
     print(f"  the {len(drawn)} that the game drew with: sum {sum(line['ms'] for line in drawn) / 1000:.2f} s")
     for line in times[:10]:
@@ -153,16 +153,17 @@ def show(result, times):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--on", default="windows")
-    parser.add_argument("--set", default="quest3", help="quest3, pc, quest3_opt, pc_opt: comma separated")
+    parser.add_argument("--set", default="quest3", help="quest3, pc, quest3_opt, pc_opt; pipelines_pack.py --packs: quest_pack, pc_pack: comma separated")
     parser.add_argument("--threads", default="1")
     parser.add_argument("--cache", default="none", help="none, cold (writes a cache file), warm (reads what cold wrote): comma separated, in this order")
     parser.add_argument("--salt", default="", help="comma separated: a pass each (default: one, with bytes that no driver has seen)")
     parser.add_argument("--validation", action="store_true", help="Windows under the layer")
+    parser.add_argument("--validate-all", action="store_true", help="the layer on the headset and on Linux too")
+    parser.add_argument("--holder", default="vkprobe-pipelines", help="the name on the headset's lock")
     parser.add_argument("--wait", type=int, default=20)
     parser.add_argument("extra", nargs="*", help="after --: the probe's own")
     arguments = parser.parse_args()
-    arguments.timeout, arguments.gpu_assisted, arguments.no_shader_accesses, arguments.holder = 110, False, False, "vkprobe-pipelines"
-    arguments.validate_all = False
+    arguments.timeout, arguments.gpu_assisted, arguments.no_shader_accesses = 110, False, False
     arguments.serial, arguments.cache_file, arguments.stamp = 0, {}, datetime.datetime.now().strftime("%H%M%S")
     (OUT / "results" / "pipelines_sets").mkdir(parents=True, exist_ok=True)
     kinds = {kind.name: kind for kind in (run_probe.Windows, Quest, run_probe.Linux)}
