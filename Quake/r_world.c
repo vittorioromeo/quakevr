@@ -717,6 +717,7 @@ static void R_AddBModelCall (int index, int first_instance, int num_instances, t
 	bplan.numcalls++;
 }
 
+const char *R_WorldSolidProgramName (void);
 #include "vr/iw/r_world_fragments.c" // QVR: vr_world_fragments, a debug tool (Debug > Profiling and Memory) (moved out as it was)
 
 /*
@@ -1184,10 +1185,10 @@ static void R_DispatchPlan (r_view_t *v)
 
 /*
 =============
-R_World_Gather -- QVR
+R_PlanWorld -- QVR
 =============
 */
-bool R_World_Gather (r_view_t *v)
+static bool R_PlanWorld (r_view_t *v)
 {
 	const qboolean	oit = R_GetEffectiveAlphaMode () == ALPHAMODE_OIT;
 	int				translucent;
@@ -1235,6 +1236,17 @@ bool R_World_Gather (r_view_t *v)
 	R_PlanMerges ();
 	R_DispatchPlan (v);
 	return true;
+}
+
+// Include preparation and the depth pre-pass in the CPU cost, as when the brush models were prepared where they drew.
+// R_World_Draw has its own scope in the pass walker. These three scopes never overlap.
+bool R_World_Gather (r_view_t *v)
+{
+	bool draw;
+	VR_ProfileBegin ("world+brush");
+	draw = R_PlanWorld (v);
+	VR_ProfileEnd ();
+	return draw;
 }
 
 /*
@@ -1313,6 +1325,7 @@ void R_WorldPrepass_Draw (qvk_cmd *c, const r_view_t *v)
 	(void) v;
 	if (!bplan.numcalls || !bplan.prepass)
 		return;
+	VR_ProfileBegin ("world+brush");
 	qvk_label_begin (c, "depth prepass");
 	qvk_constants (bplan.settings);
 	R_WorldFragmentsBegin (c, false); // QVR: (vr_world_fragments)
@@ -1329,6 +1342,7 @@ void R_WorldPrepass_Draw (qvk_cmd *c, const r_view_t *v)
 	qvk_constants (0);
 	R_WorldFragmentsEnd (c, false);
 	qvk_label_end (c);
+	VR_ProfileEnd ();
 }
 
 void R_World_Draw (qvk_cmd *c, const r_view_t *v)
