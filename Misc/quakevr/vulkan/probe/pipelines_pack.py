@@ -7,7 +7,11 @@
                                                        program that reads which eye it draws is there twice, for one view and for both
 
 Input: a dump of the game's programs (docs/vr-port/vulkan/MAP_SHADERS.md section 2: corpus.json) turned into SPIR-V by
-glsl_to_vk.py (its --out folder: report.json, <key>.<stage>.spv and, with --opt, <key>.<stage>.opt.spv).
+glsl_to_vk.py (its --out folder: report.json, <key>.<stage>.spv and, with --opt, <key>.<stage>.opt.spv), for Vulkan 1.1 and
+with at most 128 bytes of push constants, so that a Quest Pro takes them too:
+
+  python ../glsl_to_vk.py --sdk F:/QVR-Work/gpulight/VulkanSDK --programs DUMP/corpus.json --stages DUMP/corpus --out DIR --spirv-val --opt
+
 Output, in scratch/probe/build/<platform>/pipelines/shaders/: <set>.bin, all modules one after the other, and <set>.txt:
 
   set <name> <programs> <modules>
@@ -22,6 +26,7 @@ it draws in (docs/vr-port/vulkan/MAP_FRAME.md section 2); probe_pipelines knows 
 """
 import argparse
 import json
+import os
 import re
 import struct
 import sys
@@ -30,7 +35,7 @@ from pathlib import Path
 import spirv_reflect
 from build_probe import OUT, PLATFORMS, TREE
 
-DUMP = TREE / "scratch" / "shaderdump"
+DUMP = Path(os.environ.get("QVR_SHADER_DUMP", TREE / "scratch" / "shaderdump"))
 SETS = {"quest3": "es_quest3", "pc": "pc_vr"}
 
 # (name, class, blend, depth): the first pattern that is found in "family|defines" wins. Depth: rw, r (tested only), - (none).
@@ -150,7 +155,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--sets", default="quest3,pc")
     parser.add_argument("--corpus", type=Path, default=DUMP / "corpus.json")
-    parser.add_argument("--converted", type=Path, default=DUMP / "vk13b", help="glsl_to_vk.py's output (vulkan1.3, --push-limit 256, --opt)")
+    parser.add_argument("--converted", type=Path, default=TREE / "scratch" / "shaderdump" / "vk11", help="glsl_to_vk.py's output")
     parser.add_argument("--packs", default="", help="<name>=<folder with a shaders.qvkpack>, comma separated, instead of the converted sets")
     arguments = parser.parse_args()
     if arguments.packs:

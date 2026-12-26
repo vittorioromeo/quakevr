@@ -26,6 +26,7 @@ forms.txt: "shader <name> <switches> <push bytes> <where the switches lie in the
 and "form <name> <offset> <bytes> <constant 1, or -1> <pushed switches> <lite|half|full|any>"; offsets into forms.bin.
 """
 import argparse
+import os
 import re
 import struct
 import subprocess
@@ -34,12 +35,12 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import spirv_reflect
-from build_probe import OUT, PLATFORMS, SDK, TREE
+from build_probe import OUT, PLATFORMS, SDK, SPIRV_FOR, TREE
 
 sys.path.insert(0, str(TREE / "Misc" / "quakevr" / "vulkan"))
 import glsl_to_vk  # noqa: E402
 
-CORPUS = TREE / "scratch" / "shaderdump" / "corpus"
+CORPUS = Path(os.environ.get("QVR_SHADER_DUMP", TREE / "scratch" / "shaderdump")) / "corpus"
 WORK = OUT / "build" / "forms"
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
@@ -225,20 +226,20 @@ def compiled(name, text):
     source = WORK / f"{name}.raw.frag"
     source.write_text(text, encoding="utf-8", newline="\n")
     plain = re.sub(r"\n\s*\n+", "\n", tool("glslang", "-E", "-S", "frag", source))
-    options = SimpleNamespace(target="vulkan1.3", push_limit=256, nonuniform=False, zero_base=False)
+    options = SimpleNamespace(target=SPIRV_FOR, push_limit=128, nonuniform=False, zero_base=False)
     out, reflection, issues = glsl_to_vk.transform({"frag": plain}, options)
     if issues:
         print(f"  {name}: {issues[:3]}")
     file = WORK / f"{name}.frag"
     file.write_text(out["frag"], encoding="utf-8", newline="\n")
-    tool("glslang", "-V", "--target-env", "vulkan1.3", "-S", "frag", "-o", f"{file}.spv", file)
-    tool("spirv-val", "--target-env", "vulkan1.3", f"{file}.spv")
+    tool("glslang", "-V", "--target-env", SPIRV_FOR, "-S", "frag", "-o", f"{file}.spv", file)
+    tool("spirv-val", "--target-env", SPIRV_FOR, f"{file}.spv")
     return out["frag"], (WORK / f"{name}.frag.spv").read_bytes(), reflection
 
 
 def optimised(name, *flags):
     out = WORK / f"{name}.opt.spv"
-    tool("spirv-opt", "--target-env=vulkan1.3", *flags, WORK / f"{name}.frag.spv", "-o", out)
+    tool("spirv-opt", f"--target-env={SPIRV_FOR}", *flags, WORK / f"{name}.frag.spv", "-o", out)
     return out.read_bytes()
 
 
@@ -255,7 +256,7 @@ def vertex_shader(name, glsl, inputs):
     lines += [f"    {n} = {inputs.get(n, f'{kind}(0)')};" for _, _, _, kind, n in declared]
     file = WORK / f"{name}.vert"
     file.write_text("\n".join([*lines, "}"]) + "\n", encoding="utf-8", newline="\n")
-    tool("glslang", "-V", "--target-env", "vulkan1.3", "-o", f"{file}.spv", file)
+    tool("glslang", "-V", "--target-env", SPIRV_FOR, "-o", f"{file}.spv", file)
     return Path(f"{file}.spv").read_bytes()
 
 
