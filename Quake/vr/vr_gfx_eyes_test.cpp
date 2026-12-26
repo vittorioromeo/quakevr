@@ -196,7 +196,7 @@ void quad(za::Vector<Vertex>& out,
         p.soft  = 6.f;
         all.pushBack(p);
     }
-    return uploadParticles(all, false);
+    return uploadParticles(all, true);
 }
 
 // What prepareParticlesHalf and prepareParticlesUnder made is in the picture.
@@ -374,6 +374,20 @@ void makeScene()
     }
 }
 
+// True if there were pipelines to wait for.
+bool waitForPipelines()
+{
+    const bool   any   = qvk_pipelines_left() > 0;
+    const double until = Sys_DoubleTime() + 20.0;
+    while (qvk_pipelines_left() > 0 && Sys_DoubleTime() < until)
+    {
+        Sys_Sleep(1);
+    }
+    return any;
+}
+
+void ownMotion(testkit::Tally& t);
+
 void compareEyes()
 {
     makeScene();
@@ -386,13 +400,8 @@ void compareEyes()
         drawn[2] = drawScene(one[1]);
     };
     drawAll();
-    for (int again = 0; again < 3 && qvk_pipelines_left() > 0; again++) // (one met for the first time leaves its draws out)
+    for (int again = 0; again < 3 && waitForPipelines(); again++) // (one met for the first time leaves its draws out)
     {
-        const double until = Sys_DoubleTime() + 20.0;
-        while (qvk_pipelines_left() > 0 && Sys_DoubleTime() < until)
-        {
-            Sys_Sleep(1);
-        }
         drawAll();
     }
 
@@ -445,7 +454,62 @@ void compareEyes()
                flatOff,
                green);
     t.check(flatOff <= 1, testName, "a clip-space draw isn't the same in both eyes");
+    ownMotion(t);
     t.verdict(testName);
+}
+
+// State::prevFromNow: a square that stood an eighth of the picture further right writes that into the view's motion target.
+void ownMotion(testkit::Tally& t)
+{
+    r_view_t  v      = viewOf(1, 0, 1);
+    qvk_image motion = makeImage("vr_gfx_eyes_test motion", QVK_RGBA32F, side, 1);
+    v.motion         = motion;
+    struct Temporal
+    {
+        glm::mat4 prevViewProj{1.f};
+        glm::vec4 jitter{0.f, 0.f, 0.75f, 0.f}, size{1.f / side, 1.f / side, side, side};
+    } const block; // (TemporalBlock, gfx/motion.frag)
+    v.set.block[QVK_VB_TEMPORAL] = qvk_upload(&block, sizeof(block));
+    za::Vector<Vertex> one;
+    quad(one, {-0.5f, -0.5f, 0.5f}, {1.f, 0.f, 0.f}, {0.f, 1.f, 0.f}, {0.2f, 0.4f, 0.6f, 1.f});
+    const glm::mat4 before = glm::translate(glm::mat4{1.f}, glm::vec3{0.25f, 0.f, 0.f});
+    const State     state{.blend = Blend::Opaque, .depthWrite = true, .prevFromNow = &before, .clipSpace = true};
+    bool            written = false;
+    for (int again = 0; again < 2; again++) // (the second time its pipeline is made)
+    {
+        qvk_pass pass{};
+        pass.name           = testName;
+        pass.color[0].image = v.scene;
+        pass.color[0].load  = QVK_CLEAR;
+        pass.color[1].image = motion;
+        pass.color[1].load  = QVK_CLEAR;
+        pass.depth.image    = v.zbuffer;
+        pass.depth.load     = QVK_CLEAR;
+        qvk_cmd* const c    = R_BeginPass(v.stream, &pass, 1, &v);
+        if (!c)
+        {
+            break;
+        }
+        qvk_set_view(c, &v.set);
+        written = ownMotionWritten(state);
+        draw(one, glm::mat4{1.f}, state);
+        R_EndPass(c);
+        waitForPipelines();
+    }
+    float      in[4]{}, out[4]{};
+    za::U8     colour[4]{};
+    const bool read = qvk_read(motion, 0, 0, {side / 2, side / 2, 1, 1}, QVK_RGBA32F, in) &&
+                      qvk_read(motion, 0, 0, {4, 4, 1, 1}, QVK_RGBA32F, out) &&
+                      qvk_read(v.scene, 0, 0, {side / 2, side / 2, 1, 1}, QVK_RGBA8, colour);
+    Con_Printf("%s: own motion: %.7f %.7f, depth %.7f, %.4f\n", testName, in[0], in[1], in[2], in[3]);
+    t.check(written && read, testName, "a draw's own motion is written");
+    t.check(ZA_MATH_FABSF(in[0] - 0.125f) < 1e-5f && ZA_MATH_FABSF(in[1]) < 1e-5f &&
+                ZA_MATH_FABSF(in[2] - 0.5f) < 1e-5f && in[3] == 0.75f,
+            testName,
+            "a draw's own motion");
+    t.check(out[0] == 0.f && out[2] == 0.f, testName, "motion beside the draw");
+    t.check(colour[0] == 51 && colour[1] == 102 && colour[2] == 153, testName, "the colour under its motion");
+    qvk_image_destroy(&motion);
 }
 
 // 1000 draws of a small quad each, three states in turn: the CPU's time to record them, the middle one of 15 rounds.

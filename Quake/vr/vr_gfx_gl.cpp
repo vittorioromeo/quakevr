@@ -525,6 +525,13 @@ struct ParticleDraw
     ParticleSplit split;
 };
 
+// With MSAA the particles are shaded once a pixel, not once a sample (vid_fsaamode 1): their textures are soft, and
+// their edges are their alpha. (Without it the flag would only make another pipeline of the same.)
+[[nodiscard]] int oncePerPixel(const r_view_t* view)
+{
+    return view && view->samples > 1 ? QVK_NOT_PER_SAMPLE : 0;
+}
+
 // A particle draw's program and block, for `view` (null: none), in a target whose drawn part is `width` x `height`.
 struct ParticleSetup
 {
@@ -603,13 +610,12 @@ struct ParticleSetup
         out.storages          = 2;
         particle.wasteCounted = true;
     }
-    // Not shaded per sample with MSAA (vid_fsaamode 1): the textures are soft, and their edges are their alpha.
     out.state = stateOf(QVK_VR_PARTICLES_AT(form, p.half ? 1 : 0, trimmed ? 1 : 0, waste ? 1 : 0),
                         QVK_V_NONE,
                         QVK_BLEND_PREMUL,
                         QVK_CULL_NONE,
                         p.depthTest ? QVK_Z_TEST : QVK_Z_OFF,
-                        QVK_NOT_PER_SAMPLE);
+                        oncePerPixel(view));
     return out;
 }
 
@@ -725,7 +731,7 @@ void drawParticles(const ParticleBatch& batch,
                            QVK_BLEND_PREMUL,
                            QVK_CULL_NONE,
                            QVK_Z_OFF,
-                           QVK_NOT_PER_SAMPLE | QVK_FULL_RATE), // (a copy of its pixels)
+                           QVK_FULL_RATE), // (a copy of its pixels)
                    b);
         qvk_stencil_default(open.c, QVK_ST_OFF); // (the reactive mark ends at such a draw)
         particle.underView = nullptr;
@@ -891,7 +897,7 @@ bool drawParticlesHalf(bool depthReadable)
                                                   arrayOf(view->halfparticles, QVK_NEAREST),
                                                   arrayOf(view->zbuffer, QVK_NEAREST, QVK_ASPECT_DEPTH)};
         fullscreen(c,
-                   stateOf(QVK_VR_PARTICLES_HALF_DEPTH, QVK_V_NONE, QVK_BLEND_PREMUL, QVK_CULL_NONE, QVK_Z_OFF, QVK_NOT_PER_SAMPLE),
+                   stateOf(QVK_VR_PARTICLES_HALF_DEPTH, QVK_V_NONE, QVK_BLEND_PREMUL, QVK_CULL_NONE, QVK_Z_OFF, oncePerPixel(view)),
                    b);
         return true;
     }
@@ -900,7 +906,7 @@ bool drawParticlesHalf(bool depthReadable)
           {0.5f / w, 0.5f / h},
           arrayOf(view->halfparticles, QVK_LINEAR)};
     fullscreen(c,
-               stateOf(QVK_VR_PARTICLES_HALF, QVK_V_NONE, QVK_BLEND_PREMUL, QVK_CULL_NONE, QVK_Z_OFF, QVK_NOT_PER_SAMPLE),
+               stateOf(QVK_VR_PARTICLES_HALF, QVK_V_NONE, QVK_BLEND_PREMUL, QVK_CULL_NONE, QVK_Z_OFF, oncePerPixel(view)),
                b);
     return true;
 }
@@ -1061,11 +1067,14 @@ void sceneCamera(glm::vec3& origin, glm::vec3& right, glm::vec3& up)
 // ----------------------------------------------------------------------------------------------------------------
 // The 2D functions, and the canvases they draw into.
 
+// Until piece C3 is in, an engine texture's texnum is a name of the null OpenGL's, not something a shader reads.
+constexpr bool texturesAreImages = false;
+
 Texture picTexture(const void* pic, glm::vec4& uv)
 {
     float         st[4] = {0.f, 0.f, 1.f, 1.f};
-    const Texture t     = pic ? Draw_PicTexnum(static_cast<qpic_t*>(const_cast<void*>(pic)), st) : 0;
-    uv                  = {st[0], st[1], st[2], st[3]};
+    const Texture t = pic && texturesAreImages ? Draw_PicTexnum(static_cast<qpic_t*>(const_cast<void*>(pic)), st) : 0;
+    uv              = {st[0], st[1], st[2], st[3]};
     return t;
 }
 
@@ -1073,7 +1082,7 @@ Texture fontTexture()
 {
     gltexture_t* const styled = VR_FontStyle_Chars(char_texture); // (Menu > Fonts: vr_fontstyle.cpp)
     gltexture_t* const font   = styled ? styled : char_texture;
-    return font ? font->texnum : 0;
+    return font && texturesAreImages ? font->texnum : 0;
 }
 
 // Ironwail's console font atlas: 16 x 16 cells of 10 x 10 texels, each an 8 x 8 glyph with a
