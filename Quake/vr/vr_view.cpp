@@ -1,3 +1,4 @@
+#include "vr/vr_reload_geometry.hpp"
 #include "vr_clientstamp.hpp"
 #include "vr_muzzlewisps.hpp"
 #include "vr_lootbeams.hpp"
@@ -773,7 +774,7 @@ ClientStamp           rvPrinted;                // (setupRevolverParts' debug pr
 [[nodiscard]] float worldSsgOpen(const client::EntityVr* net, const qmodel_t* model)
 {
     return net && net->ssgOpen && ssgBreaks() && model && modelmeta::is(model, modelmeta::Id::VShot2)
-               ? CLAMP(0.f, vr_reload_ssg_open_angle.value, 80.f)
+               ? qvr::reloadgeometry::openAngle(vr_reload_ssg_open_angle.value)
                : 0.f;
 }
 
@@ -821,7 +822,7 @@ float ssgHandStep(SsgDrawn& st, const qmodel_t* gun, int hand)
 float ssgStep(SsgDrawn& st, const qmodel_t* gun, int flags, bool breaks)
 {
     const bool ssg = gun && modelmeta::is(gun, modelmeta::Id::VShot2);
-    const float target = ssg && breaks && (flags & weaponFlagSsgOpen) ? CLAMP(0.f, vr_reload_ssg_open_angle.value, 80.f) : 0.f;
+    const float target = ssg && breaks && (flags & weaponFlagSsgOpen) ? qvr::reloadgeometry::openAngle(vr_reload_ssg_open_angle.value) : 0.f;
     const float dt = st.time >= 0.0 ? static_cast<float>(CLAMP(0.0, vr_gametime - st.time, 0.1)) : 0.f;
     st.time        = vr_gametime;
     if (gun != st.gun)
@@ -2721,7 +2722,7 @@ void setupWorldSsgs()
             setSsgPart(entities().worldSsgBarrels[n],
                        gun,
                        ssgBarrelsModel,
-                       CLAMP(0.f, vr_reload_ssg_open_angle.value, 80.f),
+                       qvr::reloadgeometry::openAngle(vr_reload_ssg_open_angle.value),
                        CLAMP(0, net->ssgLoaded, 2));
             worldSsgSource()[n] = e;
             if (vr_reload_debug.value >= 1 && developer.value && !worldSsgPrinted.within(1.0))
@@ -3099,7 +3100,7 @@ void embeddedLoadPorts()
         }
         else if (const client::EntityVr* net = client::entityVr(num); net && net->ssgOpen)
         {
-            open = CLAMP(0.f, vr_reload_ssg_open_angle.value, 80.f);
+            open = qvr::reloadgeometry::openAngle(vr_reload_ssg_open_angle.value);
         }
         glm::vec3 at, axis, face;
         if (!view::modelLoadPort(e.model, open, at, axis, face))

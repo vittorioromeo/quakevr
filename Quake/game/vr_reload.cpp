@@ -1,5 +1,6 @@
 // vr_reload.cpp -- the game code of QuakeC's vr_reload.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
+#include "vr/vr_reload_geometry.hpp"
 #include "game_rt.h"
 #include "vr/vr_shared_world.hpp"
 #include "vr/vr_connection.hpp"
@@ -4433,7 +4434,7 @@ float reloadFreeRound (float xHand, Ent r)
 			continue;
 		float open = 0.0f;
 		if (E (g)->weapon == 5.0f && ((int)E (g)->weaponflags & 32)) // (QVR_WPNFLAG: broken open)
-			open = qbi::cvar_hget (G->cvarh_vr_reload_ssg_open_angle);
+			open = qvr::reloadgeometry::openAngle (qbi::cvar_hget (G->cvarh_vr_reload_ssg_open_angle));
 		else if (E (g)->weapon == 31.0f && E (E (g)->weaponinst)->wi_rv_open)
 			open = revolverOpenAngle;
 		const float kg = (float)(int)open * 4.0f;
@@ -4930,7 +4931,7 @@ bool mpwpnPullFrame (float xHand)
 	const PlayerGun g = mpwpnNearest (p, at, mpwpnBoxGate, 0);
 	glm::vec3 box[4];
 	if (g.q == G->world || qc::VR_Reload_MagIn (g.q, g.hand) == 0.0f || !mpwpnBox (g.q, g.hand, box) ||
-	    reloadBoxDist (box, at) > qbi::cvar_hget (G->cvarh_vr_reload_pull_reach))
+	    reloadBoxDist (box, at) > qvr::reloadgeometry::pullReach (qbi::cvar_hget (G->cvarh_vr_reload_pull_reach)))
 		return false;
 	{
 		const PlayerGunOnHand on (p, gunHand, g.q, g.hand);
@@ -5075,7 +5076,7 @@ void reloadFreeSsgFrame (float xHand)
 		if (qbi::vlen (handVel - E (g)->velocity / m2u) < slowest)
 			continue; // (no hit this fast: left alone, no bracket)
 		const bool open = ((int)E (g)->weaponflags & (int)G->FL_MONSTER_) != 0; // (QVR_WPNFLAG_SSG_OPEN)
-		const float k = (float)(int)(open ? qbi::cvar_hget (G->cvarh_vr_reload_ssg_open_angle) : 0.0f) * 4.0f;
+		const float k = (float)(int)(open ? qvr::reloadgeometry::openAngle (qbi::cvar_hget (G->cvarh_vr_reload_ssg_open_angle)) : 0.0f) * 4.0f;
 		const glm::vec3 at0 = bi::weapondrawnpose (g, k, 66.0f);
 		if (at0 == glm::vec3 (0.0f))
 			continue; // (its model has no load port: no barrels to hit)
@@ -5256,7 +5257,7 @@ bool reloadFreePullFrame (float xHand)
 	if (hs0 == G->IID_HORN_OF_CONJURING_ && qc::VR_Reload_MagIn (p, gunHand) != 0.0f)
 		return false; // (his own gun's magazine under the hand: his)
 	const glm::vec3 at = main_ ? E (p)->handpos : E (p)->offhandpos;
-	const float reach = qbi::cvar_hget (G->cvarh_vr_reload_pull_reach);
+	const float reach = qvr::reloadgeometry::pullReach (qbi::cvar_hget (G->cvarh_vr_reload_pull_reach));
 	const Str cls = Str::engine ("thrown_weapon");
 	for (Ent w = bi::find (G->world, fld::classname, cls); w != G->world; w = bi::find (w, fld::classname, cls))
 	{
@@ -5515,7 +5516,7 @@ pull:
 			                             gunHand,
 			                             (self->handpos * float (xHand != G->cVR_OffHand)) +
 			                                 (self->offhandpos * float (xHand == G->cVR_OffHand)));
-			ternary_77513 = QI (t11 <= qbi::cvar_hget (G->cvarh_vr_reload_pull_reach));
+			ternary_77513 = QI (t11 <= qvr::reloadgeometry::pullReach (qbi::cvar_hget (G->cvarh_vr_reload_pull_reach)));
 		}
 		on = QF (ternary_77513);
 		// if(((VR_HandGrabUtil_StartedHandGrabbing(self, xHand) && on) || rehold) && VR_Hand_Free(self, xHand, 0))
@@ -5963,7 +5964,7 @@ float VR_Reload_SsgHit (Ent self, float xGunHand, float xSide)
 	if (xSide > 0.0f)
 	{
 		// float a = cvar_hget(cvarh_vr_reload_ssg_open_angle) / 57.2958;
-		a = qbi::cvar_hget (G->cvarh_vr_reload_ssg_open_angle) / 57.2957993f;
+		a = qvr::reloadgeometry::openAngle (qbi::cvar_hget (G->cvarh_vr_reload_ssg_open_angle)) / 57.2957993f;
 		// dir = normalize(v_forward * cos(a) - v_up * sin(a));
 		v6 = G->v_forward * qbi::cos (a);
 		dir = qbi::normalize (v6 - (G->v_up * qbi::sin (a)));
@@ -6560,7 +6561,7 @@ void VR_Reload_SsgFrameWhere (float xHand)
 	// if(loadportof(prop, open ? cvar_hget(cvarh_vr_reload_ssg_open_angle) : 0))
 	if (open != 0.0f)
 	{
-		t0 = qbi::cvar_hget (G->cvarh_vr_reload_ssg_open_angle);
+		t0 = qvr::reloadgeometry::openAngle (qbi::cvar_hget (G->cvarh_vr_reload_ssg_open_angle));
 		ternary_77521 = t0;
 	}
 	else
@@ -8985,7 +8986,7 @@ void VR_Reload_PropsFrame ()
 	}
 	// }
 	// float open = cvar_hget(cvarh_vr_reload_ssg_open_angle);
-	open = qbi::cvar_hget (G->cvarh_vr_reload_ssg_open_angle);
+	open = qvr::reloadgeometry::openAngle (qbi::cvar_hget (G->cvarh_vr_reload_ssg_open_angle));
 	// entity g = find(world, classname, "thrown_weapon");
 	g_ = bi::find (G->world, fld::classname, qstr::thrown_weapon).ofs ();
 	// while(g)
