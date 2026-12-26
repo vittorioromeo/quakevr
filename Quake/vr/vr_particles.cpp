@@ -2106,7 +2106,7 @@ bool                      instancesTrim = false; // this frame's: a trimmed cell
 
 // The frame's instance records (instances, instanceCount, lying, the bounds), each particle's in its own slot (its index
 // in the pool) on the game's threads; then, if a splash's lying ones are among them, closed up in order on this thread.
-void fillInstances()
+void fillInstances(gfx::ParticleInstance* upload = nullptr)
 {
     lying.clear();
     if (instances.size() < pool.size())
@@ -2176,6 +2176,12 @@ void fillInstances()
             }
             trim |= cellTrim[p.cell];
         }
+        // The frame's mapped upload is write-only. Each worker fills its disjoint range while its source
+        // is hot. Keep the CPU records for the view's size decisions, stream changes and the jobs test.
+        if (upload && !lyingHere)
+        {
+            ZA_MEMCPY(upload + begin, instances.data() + begin, (end - begin) * sizeof(*upload));
+        }
         instanceChunks[begin / step] = {lo, hi, lyingHere, trim};
     },
                       split);
@@ -2219,8 +2225,29 @@ void fillInstances()
 
 void buildInstances()
 {
-    fillInstances();
-    batch = gfx::uploadParticles({instances.data(), instanceCount}, instancesTrim);
+    if (!splitNow(pool.size()) || pool.empty())
+    {
+        fillInstances();
+        batch = gfx::uploadParticles({instances.data(), instanceCount}, instancesTrim);
+        return;
+    }
+
+    // One allocation on the recording thread. The jobs write to it, then join before any draw can read it.
+    qvk_range   range  = qvk_upload(nullptr, static_cast<za::U32>(pool.size() * sizeof(gfx::ParticleInstance)));
+    auto* const upload = static_cast<gfx::ParticleInstance*>(qvk_ptr(range));
+    fillInstances(upload);
+    if (!lying.empty())
+    {
+        // The first lying particle and all those after it moved or were omitted. Earlier chunks are complete
+        // except the chunk containing that particle, skipped when it saw its first gap.
+        const za::SizeT first = (lying[0] / chunkNow()) * chunkNow();
+        if (instanceCount > first)
+        {
+            ZA_MEMCPY(upload + first, instances.data() + first, (instanceCount - first) * sizeof(*upload));
+        }
+        range.size = static_cast<za::U32>(instanceCount * sizeof(*upload));
+    }
+    batch = {range, instanceCount, instancesTrim, static_cast<unsigned>(qvk_frame_number())};
 }
 
 // This view's lying ones (lieOnLiquid), those in its frustum.
@@ -2659,13 +2686,15 @@ struct FirstEye
 
 // How much of the view this frame's large particles cover (split: which are large), in views: roughly, by each one's
 // middle (not its streak), each at most the whole view.
-[[nodiscard]] float largeCover(const gfx::ParticleSplit& split, const FirstEye& eye)
+[[nodiscard]] float largeCover(const gfx::ParticleSplit& split, const FirstEye& eye, float enough = 0.f)
 {
     const float screen = split.viewWidth * split.viewHeight;
     if (screen <= 0.f)
     {
         return 0.f;
     }
+    // The decision needs only the threshold. Only the frame log wants the total.
+    const float       stop = enough > 0.f ? enough * screen : ZA_FLOAT_MAX;
     float             area = 0.f;
     const DrawnLimits lim  = drawnLimits(split.viewHeight);
     for (za::SizeT i = 0; i < instanceCount; i++)
@@ -2680,6 +2709,10 @@ struct FirstEye
         if (half > 0.f && half >= split.largePixels)
         {
             area += za::min(4.f * half * half, screen);
+            if (area >= stop && area / screen >= enough)
+            {
+                break;
+            }
         }
     }
     return area / screen;
@@ -2695,22 +2728,23 @@ int  halfResFrame = -1;
 {
     if (halfResFrame != host_framecount)
     {
-        halfResFrame      = host_framecount;
-        const float cover = vr_particle_halfres_force.value != 0.f ? 2.f : largeCover(split, eye);
-        halfRes           = cover >= (halfRes ? 1.f : 1.5f);
+        halfResFrame          = host_framecount;
+        const float threshold = halfRes ? 1.f : 1.5f;
+        halfRes = vr_particle_halfres_force.value != 0.f || largeCover(split, eye, threshold) >= threshold;
     }
     return halfRes;
 }
 
 // How many times over this frame's particles cover the view: each one's square (its middle's, not its streak) where
 // it is on the screen, in views (not what the scene hides of them).
-[[nodiscard]] float screenCover(const gfx::ParticleSplit& split, const FirstEye& eye)
+[[nodiscard]] float screenCover(const gfx::ParticleSplit& split, const FirstEye& eye, float enough = 0.f)
 {
     const float width = split.viewWidth, height = split.viewHeight;
     if (width <= 0.f || height <= 0.f)
     {
         return 0.f;
     }
+    const float       stop = enough > 0.f ? enough * (width * height) : ZA_FLOAT_MAX;
     const DrawnLimits lim  = drawnLimits(height);
     float             area = 0.f;
     for (za::SizeT i = 0; i < instanceCount; i++)
@@ -2728,6 +2762,10 @@ int  halfResFrame = -1;
         if (across > 0.f && down > 0.f)
         {
             area += across * down;
+            if (area >= stop && area / (width * height) >= enough)
+            {
+                break;
+            }
         }
     }
     return area / (width * height);
@@ -2748,10 +2786,10 @@ int  reverseOrderFrame = -1;
     }
     if (reverseOrderFrame != host_framecount)
     {
-        reverseOrderFrame = host_framecount;
-        const float from  = za::max(0.f, vr_particle_saturate_cover.value);
-        const float cover = from > 0.f ? screenCover(split, eye) : 0.f;
-        reverseOrder      = cover >= (reverseOrder ? from * (2.f / 3.f) : from);
+        reverseOrderFrame     = host_framecount;
+        const float from      = za::max(0.f, vr_particle_saturate_cover.value);
+        const float threshold = reverseOrder ? from * (2.f / 3.f) : from;
+        reverseOrder          = threshold <= 0.f || screenCover(split, eye, threshold) >= threshold;
     }
     return reverseOrder;
 }
