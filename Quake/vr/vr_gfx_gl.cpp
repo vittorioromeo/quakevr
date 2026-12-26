@@ -1325,6 +1325,10 @@ void beginCanvas(RenderTarget& canvas, int width, int height, bool mipmaps, floa
         canvas.tex = qvk_sample(canvas.image,
                                 static_cast<qvk_sampler>(
                                     QVK_LINEAR | QVK_MIP_LINEAR | QVK_ANISO8 | (lodBias != 0.f ? QVK_CANVAS_BIAS : 0)));
+        if (lodBias != 0.f)
+        {
+            TexMgr_SetCanvasBias(lodBias);
+        }
     }
     beginPass(canvases.panel, canvas, stream, "vr panel canvas", QVK_CLEAR);
 }

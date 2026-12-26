@@ -15,9 +15,9 @@ static const vk_selftest tests[] = {
 	{"checker", vk_selftest_checker},
 	{"dump", vk_selftest_dump},
 	{"record", vk_selftest_record},
-	{"window", vk_selftest_window, vk_selftest_window_make},
 
 	{"draws", vk_selftest_draws},
+	{"window", vk_selftest_window, vk_selftest_window_make},
 };
 
 static int checks, failures;

@@ -3,7 +3,7 @@
 // Included by r_alias.c (one translation unit). Not compiled on its own (Quake/vr/iw/README.md; IRONWAIL_DIFF.md).
 #ifndef QVR_RELEASE
 
-void vk_pipelines_patient (bool on); // vk/vk_core.h, which needs Vulkan's headers: a pipeline that is missing is waited for
+bool vk_pipelines_patient (bool on); // vk/vk_core.h, which needs Vulkan's headers: a pipeline that is missing is waited for
 
 static float aliaseyestest; // seat-shared: a developer's test: the distance between the eyes to draw next, 0 nothing to do
 

@@ -1607,7 +1607,7 @@ za::Vector<Item> pageDebugProfiling()
             .help("vr_rendertarget_test: a large offscreen image that gets no graphics memory is noticed and the last "
                   "one kept; a panel's image is made without waiting for the graphics driver."),
         command("ES Texture Read-Back Test", "vr_gles_readback_test")
-            .help("vr_gles_readback_test: every texture, the envmap and the shadow atlases read back by glGetTexImage "
+            .help("vr_gles_readback_test: the envmap and the shadow atlases read back by glGetTexImage "
                   "and by its OpenGL ES form (a framebuffer and glReadPixels), compared byte for byte; the verdict to "
                   "the console."),
         command("Safe Mode Judge Test", "vr_glsafe_judge_test")

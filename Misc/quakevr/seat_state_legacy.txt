@@ -95,7 +95,6 @@ Quake/cvar.c|cvar_count 1
 Quake/cvar.c|cvar_hash_capacity 1
 Quake/cvar.c|cvar_null_string 1
 Quake/cvar.c|cvar_sorted 1
-Quake/gl_draw.c|batchindices 1
 Quake/gl_draw.c|batchverts 1
 Quake/gl_draw.c|char_texture 1
 Quake/gl_draw.c|char_texture_data 1
@@ -166,7 +165,6 @@ Quake/gl_null.c|frameres_host_offset 1
 Quake/gl_null.c|frameres_idx 1
 Quake/gl_null.c|gl_framebufs_serial 1
 Quake/gl_null.c|gl_frameres_serial 1
-Quake/gl_null.c|gl_palette_buffer 1
 Quake/gl_null.c|programs 1
 Quake/gl_null.c|queries 1
 Quake/gl_null.c|renderbuffers 1
@@ -261,7 +259,6 @@ Quake/gl_texmgr.c|d_8to24table_opaque 1
 Quake/gl_texmgr.c|flatnormaltexture 1
 Quake/gl_texmgr.c|free_gltextures 1
 Quake/gl_texmgr.c|gl_max_texture_size 1
-Quake/gl_texmgr.c|gl_palette_buffer 1
 Quake/gl_texmgr.c|gl_palette_lut 1
 Quake/gl_texmgr.c|gl_samplers 1
 Quake/gl_texmgr.c|gl_texfilter 1
@@ -763,8 +760,6 @@ Quake/vr/iw/gl_shaders_queue.c|gl_queue_maxcheck 1
 Quake/vr/iw/gl_shaders_queue.c|gl_queue_maxgap 1
 Quake/vr/iw/gl_shaders_queue.c|gl_shaders_queueing 1
 Quake/vr/iw/gl_shaders_queue.c|gl_vr_programs_pending 1
-Quake/vr/iw/gl_texmgr_skippedbind.c|gl_stalelatent 1
-Quake/vr/iw/gl_texmgr_skippedbind.c|gl_staleskips 1
 Quake/vr/iw/host_autosave.c|@SV_Move 1
 Quake/vr/iw/host_autosave.c|@qcvm 8
 Quake/vr/iw/host_autosave.c|@sv 18
@@ -4441,6 +4436,7 @@ reviewed:Quake/gl_texmgr.c|texmgr_inplace 1
 reviewed:Quake/gl_texmgr.c|texmgr_tweak 1
 reviewed:Quake/gl_texmgr.c|texmgr_tweakscope 1
 reviewed:Quake/gl_null.c|gl_attribserial 1
+reviewed:Quake/gl_vidsdl.c|vid_framebegun 1
 reviewed:Quake/gl_vidsdl.c|vid_framesdrawn 1
 reviewed:Quake/gl_vidsdl.c|vid_lastpresented 1
 reviewed:Quake/in_sdl.c|gyro_accum 1
@@ -4477,6 +4473,7 @@ reviewed:Quake/r_alias.c|r_alias_opaque_pass 1
 reviewed:Quake/r_brush.c|bmodel_culledindexes 1
 reviewed:Quake/r_brush.c|bmodel_litindexes 1
 reviewed:Quake/r_brush.c|bmodel_regions 1
+reviewed:Quake/r_brush.c|bmodel_splitforms 1
 reviewed:Quake/r_brush.c|brush_reserve_growing 1
 reviewed:Quake/r_brush.c|brush_reserve_maxblocks 1
 reviewed:Quake/r_brush.c|brush_reserve_room 1
@@ -4485,6 +4482,7 @@ reviewed:Quake/r_brush.c|gl_bmodel_litcmd_cap 1
 reviewed:Quake/r_brush.c|lightmap_caprows 1
 reviewed:Quake/r_brush.c|lightmap_grownframe 1
 reviewed:Quake/r_brush.c|lightmap_vheight 1
+reviewed:Quake/r_brush.c|lightparts 1
 reviewed:Quake/r_world.c|bmodel_callcache 1
 reviewed:Quake/r_world.c|bmodel_callcache_gen 1
 reviewed:Quake/r_world.c|bmodel_onepass_why 1
@@ -4535,7 +4533,6 @@ reviewed:Quake/vr/iw/console_mod_state.c|con_uipress 1
 reviewed:Quake/vr/iw/console_mod_state.c|con_used 1
 reviewed:Quake/vr/iw/console_mod_state.c|con_wrapkind 1
 reviewed:Quake/vr/iw/console_mod_state.c|con_wrapped 1
-reviewed:Quake/vr/iw/gl_draw_group.c|draw_groupindices 1
 reviewed:Quake/vr/iw/gl_draw_group.c|draw_numsegments 1
 reviewed:Quake/vr/iw/gl_draw_group.c|draw_segments 1
 reviewed:Quake/vr/iw/gl_draw_group.c|draw_segmentstart 1
@@ -5731,3 +5728,5 @@ reviewed:Quake/gl_texmgr.c|canvasbias 1
 reviewed:Quake/gl_texmgr.c|canvasbias_set 1
 reviewed:Quake/gl_texmgr.c|palette_lut 1
 reviewed:Quake/gl_texmgr.c|palette_buffer 1
+reviewed:Quake/gl_draw.c|drawpass 1
+reviewed:Quake/gl_screen.c|scr_updating 1

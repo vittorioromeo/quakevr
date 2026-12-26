@@ -1053,7 +1053,7 @@ normal map (TexMgr_NormalMap gives the flat one until then: whatever draws meanw
   nests). The cache's counts and its write, the prints and the upload are the main thread's, at the join, in the
   order the skins were posted: the same texels, the same textures.
 - Joins (main thread): each post commits the oldest ones already done (no wait); SCR_UpdateScreen before anything is
-drawn, TexMgr_ReloadImages(Named), imagedump and imagehash (VR_LoadJobsJoin); a texture freed (VR_SkinNormalsForget: its
+drawn, TexMgr_ReloadImagesNamed, imagedump and imagehash (VR_LoadJobsJoin); a texture freed (VR_SkinNormalsForget: its
 entries waited for and dropped); the game's shutdown (VR_SkinNormalsDrop).
 ================
 */

@@ -242,15 +242,17 @@ static void SCR_DrawSeatMarker (int seat)
 }
 
 // scr_seatmarkers 2 (vr_seat_render_test), in the seat's pass (its tile the window) once its view, HUD and marker are
-// drawn, before the shared 2D: its marker's pixel and a checksum of its middle read back (a test's stall, never else).
+// drawn, before the shared 2D: its marker's pixel and a checksum of its middle read back (a test's stall, never else), out
+// of the image that the seats draw into: the window's own still holds the frame before when a post-process is to come.
 static void SCR_SeatProbe (seatview_t *sv)
 {
 	byte block[32 * 32 * 3];
 	unsigned hash = 2166136261u;
+	const qvk_image picture = R_WindowTarget ();
 	int i;
-	VID_ReadLastFrame (glx + scr_markerat * glwidth / q_max (1, vid.guiwidth),
+	VID_ReadPicture (picture, glx + scr_markerat * glwidth / q_max (1, vid.guiwidth),
 		gly + glheight - 1 - scr_markerat * glheight / q_max (1, vid.guiheight), 1, 1, sv->probe);
-	VID_ReadLastFrame (glx + glwidth / 2 - 16, gly + glheight / 2 - 16, 32, 32, block);
+	VID_ReadPicture (picture, glx + glwidth / 2 - 16, gly + glheight / 2 - 16, 32, 32, block);
 	for (i = 0; i < (int) sizeof (block); i++)
 		hash = (hash ^ block[i]) * 16777619u;
 	sv->probesum = hash;
@@ -267,7 +269,7 @@ static void SCR_SeatProbe (seatview_t *sv)
 		px = (byte *) malloc ((size_t) w * h * 3);
 		if (!px)
 			return;
-		VID_ReadLastFrame (x0, y0, w, h, px);
+		VID_ReadPicture (picture, x0, y0, w, h, px);
 		VR_SeatHueProbe (px, w, h); // (splitopts: vr_seat_opts_test's per-seat hue count)
 		for (by = 0; by < SEAT_PROBEGRID; by++)
 			for (bx = 0; bx < SEAT_PROBEGRID; bx++)

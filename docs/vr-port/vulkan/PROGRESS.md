@@ -19,3 +19,6 @@ One line a landed piece, newest last, written by `Misc/quakevr/vulkan/vk_land.sh
 | 12-26 08:04 | B3 | f6e56a8062 | The checker, copies, later reads, queries, labels, vr_dump, and the recorder with its replayer stand, tested with real draws under the validation layer |
 | 12-26 08:37 | C4 | 8aea657db6 | gfx:: draws on Vulkan in passes of one eye or both: triangles, tubes, particles, render targets, canvases; without eyes the runtime's panel shows this frame's canvas |
 | 12-26 08:52 | C1 | a8f64e8011 | The renderer's passes stand: views, order, targets that go when idle, the window's post pass with its wobble under water, vr_allpasses and allpasses.py to check them |
+| 12-26 09:10 | C3 | 63801d9a67 | The engine's textures are Vulkan images, equal to OpenGL's in every level and loaded no slower; the software look's palette too |
+| 12-26 10:23 | C2 | 11461edb05 | The window shows our image through a swapchain; screenshots, loading panel, resize, minimise, vsync and a lost surface work without a validation error on the PC |
+| 12-26 10:43 | C5 | f256bf5ab6 | The 2D draws on Vulkan: console, menus, text, canvases, status bar, equal to OpenGL's within the limits; canvas_check.py and flat_menuclip catch planted faults |
