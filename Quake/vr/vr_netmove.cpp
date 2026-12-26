@@ -402,7 +402,7 @@ bool serverRead(client_t* client, const ApplyFn& apply, bool stale)
 void serverWriteAck(sizebuf_t* msg, int slotNum, const MoveImpulses& impulses)
 {
     const ServerSlot* slot = netmoveSlotOf(slotNum, false);
-    if (!slot || !slot->sends || slot->last == 0 || msg->cursize + 6 > msg->maxsize ||
+    if (!slot || !slot->sends || slot->last == 0 || msg->cursize + 10 > msg->maxsize ||
         !impulses.canAcknowledge(slot->pressCount))
     {
         return;
@@ -410,6 +410,7 @@ void serverWriteAck(sizebuf_t* msg, int slotNum, const MoveImpulses& impulses)
     MSG_WriteByte(msg, protocol::svc_quakevr);
     MSG_WriteByte(msg, protocol::QVR_SVC_MOVEACK);
     MSG_WriteLong(msg, static_cast<int>(slot->read > slot->last ? slot->read : slot->last)); // (kept: read, B19)
+    MSG_WriteLong(msg, static_cast<int>(slot->pressRead));
 }
 
 bool serverSends(int slotNum)

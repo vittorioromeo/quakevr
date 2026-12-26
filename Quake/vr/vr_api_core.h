@@ -49,7 +49,8 @@ extern "C"
 // server whose protocol is the VR one rejects a client without it or with another, with the reason (MP_PLAN.md, B2).
 // Raise it with any change to what client and server send each other.
 #define QVR_NET_VERSION \
-    78 // (78: coopsync: where an armed humanoid's head looks at the end of its QVR_SVC_ARMPOSE, and a worn tank's or
+    79 // (79: cumulative press ID in MOVEACK, full per-player preference list.
+       // 78: coopsync: where an armed humanoid's head looks at the end of its QVR_SVC_ARMPOSE, and a worn tank's or
        // backpack's place on its wearer's chest bone in its update (U_QVR_HOSE); a player's
        // presses in QVR_CLC_MOVES until they are acknowledged, no more with their move; the holstered guns' and
        // sheaths' places no more in them (VrDrawnGear::placed); 77: host-services: what a
