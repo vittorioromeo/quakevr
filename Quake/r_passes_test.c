@@ -1,7 +1,7 @@
 // Quake/r_passes_test.c -- the passes of r_passes.c proven while hardly anybody draws into them (developer builds).
 //   vr_allpasses    made-up views: one, two and four samples, one eye and two, the chain and the direct path, with and without what
 //                   an effect may ask for. A triangle in every pass, each at a place of its own, read back; which hooks would draw, in
-//                   order; the frustum's arithmetic. `vr_allpasses off`: -vkallpasses' stand-ins go
+//                   order; the frustum's arithmetic. `vr_allpasses off`, `on`: -vkallpasses' stand-ins alone
 //   -vkallpasses    that at the first view, and from then on every pass exists in every view of the game too: what nobody wants yet, a
 //                   stand-in makes, and each pass draws its triangle. r_passlist 1 prints them, vr_dump has the images
 // Misc/quakevr/vulkan/allpasses.py runs both under the validation layer and compares the list with DESIGN.md, 3.
@@ -399,8 +399,10 @@ static void Begin (r_view_t *v, r_passtest_t *t, int samples, int eyes, bool dir
 
 static void Case (int samples, int eyes, const char *kind, const r_passtest_t *t, const char *more)
 {
-	char names[256] = "";
+	char names[256] = "", asked[64];
 	int	 i;
+	q_strlcpy (asked, more, sizeof (asked)); // (va's own memory comes round again below)
+	more = asked;
 	for (i = 0; i < R_IN_COUNT; i++)
 		if (t->want >> i & 1)
 			q_strlcat (names, va (" %s", betweennames[i]), sizeof (names));
@@ -469,7 +471,7 @@ static void TryChain (int samples, int eyes, const ask_t *a)
 		if (motion)
 		{
 			ExpectOne ("the motion, cleared", v.motion, e, &v.area, 0, 0.f, 0.f, false);
-			ExpectReactive (&v, e, a->reactive);
+			ExpectReactive (&v, e, late && samples == 1 && want >> R_IN_UNDER & 1 ? 0 : a->reactive); // (V5u, then after them, clears the bits that it shares)
 			if (oit)
 				ExpectOne ("the depth that V4 writes", v.depth1x, e, &v.area, CELL_OIT, a->ghost ? 0.5f : 0.f, 0.f, true);
 		}
@@ -740,6 +742,8 @@ static void AllPasses_f (void)
 {
 	if (Cmd_Argc () > 1 && !strcmp (Cmd_Argv (1), "off"))
 		r_passtest = NULL;
+	else if (Cmd_Argc () > 1)
+		r_passtest = test.play.mark ? &test.play : NULL;
 	else
 		test.pending = true;
 }

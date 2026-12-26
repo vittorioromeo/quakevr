@@ -600,7 +600,7 @@ BEFORE, VIEWS: spectator camera when due; WINDOW: mirror, next frame's 2D canvas
 | V7 bloom | 6 passes, R11F | composite | 1 each | `vr_bloom` |
 | V8 post and UI | output, all written: flipped into a runtime's image, unflipped into our window image | composite, bloom, grade, palette, canvases | tone curve and grade 1, UI 1-2 | not on the direct path |
 
-Notes on the table. The solid ghost hand (`vr_ghost_hands`, off by default) writes depth among the translucent draws: with it V4's depth is writable and its readers take a copy.
+Notes on the table. The solid ghost hand (`vr_ghost_hands`, off by default) writes depth among the translucent draws: with it (`wants_solid_ghost`, by `R_Alias_Gather`) V4's depth is writable. No copy is needed: what V4 draws reads V2's distances and the opaque copy, never the depth itself.
 `sample_shading` is set in V1, V4 and V5 of a multisampled view (`vid_fsaamode`, 0 by default), `rate` in the same three; the half-size particles' blending in keeps the rate, the reverse-order ones' and their marks have `QVK_FULL_RATE`, as today [r].
 More than 4096 draws or 1024 instances of brush models make further dispatches in BEFORE, planned from the gathered list, never in the pass. `r_showtris` and its kin are drawn at V5's end.
 Split screen: each seat is one round (its shadow atlas, cubes, views, post) into its tile, then `qvk_submit(QVK_WINDOW)`: nothing of a seat may stay behind in a later stream; the shared targets are reused by the next seat.
@@ -734,7 +734,7 @@ One viewport; 16 only in programs that write `gl_ViewportIndex`. Dynamic: cull, 
 | Subject | Rule |
 |---|---|
 | Blocks | 64 MB, best fit; images and buffers in separate blocks; over 16 MB an allocation of its own; none over 1 GB. Kinds: GPU, upload (device local where there is such memory), readback (cached), tile (lazily allocated) |
-| Targets | made at first use, freed when their feature goes off, sized to dynamic resolution's ceiling. **GL backed little of what was never drawn; Vulkan commits it all**, and ad_tears stands at 3.6-3.7 GB on the Quest where Android has closed the game at 3.85-3.99 [m]. Depth, multisampled colour and OIT targets that never leave a pass are tile memory. `qvk_memory_report` names every image |
+| Targets | made at first use, freed when no view used them for 300 frames (`R_TrimTargets`; at once they would come and go with every flash of damage), sized to dynamic resolution's ceiling. **GL backed little of what was never drawn; Vulkan commits it all**, and ad_tears stands at 3.6-3.7 GB on the Quest where Android has closed the game at 3.85-3.99 [m]. Depth, multisampled colour and OIT targets that never leave a pass are tile memory. `qvk_memory_report` names every image |
 | First contents | undefined. Developer builds fill new images with a loud colour, buffers with 0xCD: what shows it is a bug of ours, GL gave zeros |
 | Upload ring | a chain of 8 MB chunks a frame, mapped. Full: another chunk; nothing already handed out moves. Alignment is 256 for all |
 | Image writes | staged in the ring, copied in the uploads stream; flushed by itself beyond 64 MB, so a map's load doesn't hold all textures twice. RGB8 is expanded, alpha 255 |

@@ -194,7 +194,7 @@ static void R_CameraImage (qvk_image *image, uint64_t *used, const char *name, q
 {
 	const float black[4] = {0.f, 0.f, 0.f, 0.f};
 	const qvk_image_desc d = {.name = name, .format = format, .kind = QVK_2D_ARRAY, .use = QVK_DRAWN | use,
-							  .width = framebufs.token ? 16 : vid.width, .height = framebufs.token ? 16 : vid.height}; // (token: no window is shown)
+							  .width = framebufs.width, .height = framebufs.height}; // (vid's are a tile's while a seat draws)
 	*used = qvk_frame_number ();
 	if (qvk_image_ensure (image, &d))
 		qvk_image_clear (*image, black); // (a frame without a view, a view that leaves a border: nothing is read that was never written)
@@ -328,14 +328,14 @@ void VR_PostDraw (qvk_cmd *c, const r_view_t *v)
 		qvk_rect scissor = {0};
 		if (v->kind == R_VIEW_FLAT)
 		{
-			const vr_postwater_t *w = &water[i];
-			memcpy (b.WaterParams, w->params, sizeof (b.WaterParams));
-			memcpy (b.WaterProj, w->proj, sizeof (b.WaterProj));
-			memcpy (b.WaterTile, w->tile, sizeof (b.WaterTile));
-			VectorCopy (w->fwd, b.WaterFwd);
-			VectorCopy (w->left, b.WaterLeft);
-			VectorCopy (w->up, b.WaterUp);
-			scissor = (qvk_rect) {w->scissor[0], w->scissor[1], w->scissor[2], w->scissor[3]};
+			const vr_postwater_t *d = &water[i];
+			memcpy (b.WaterParams, d->params, sizeof (b.WaterParams));
+			memcpy (b.WaterProj, d->proj, sizeof (b.WaterProj));
+			memcpy (b.WaterTile, d->tile, sizeof (b.WaterTile));
+			VectorCopy (d->fwd, b.WaterFwd);
+			VectorCopy (d->left, b.WaterLeft);
+			VectorCopy (d->up, b.WaterUp);
+			scissor = (qvk_rect) {d->scissor[0], d->scissor[1], d->scissor[2], d->scissor[3]};
 		}
 		qvk_draw (c, &(qvk_draw_desc) {.state = &poststates[variant], .block = &b, .blocksize = sizeof (b), .scissor = scissor, .count = 3});
 	}

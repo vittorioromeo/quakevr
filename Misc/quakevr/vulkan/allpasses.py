@@ -10,6 +10,7 @@ Starts this tree's game with -vkallpasses under the validation layer, as the PC 
     belongs, the reactive mark where it belongs in the stencil; the frustum of two eyes holds each eye's corners
   - the game's own view with every pass in it, with four samples and with one: its list, and the triangles in the images that
     vr_dump writes, read here
+  - splitscreen with one seat under water: the window's post pass wobbles that seat's tile and no other
   - what no view uses any more is freed: the eyes' targets after VR, those of several samples after MSAA, an effect's after the effect
   - the layer was on and said nothing.
 --scenes: each flat scene of golden_scenes.py (null_scenes.py) as it is, then with every pass in it, layer on and silent.
@@ -228,6 +229,9 @@ def play(device, dumps, validate):
     lists = lambda name: "vr_dump list %s/%s_%s.tsv" % (dumps.as_posix(), device, name)  # noqa: E731
     # Then what goes away again: the stand-ins while the view stays, VR, four samples.
     shots += [lists("all"), "vr_allpasses off", "wait%d" % IDLE, lists("off"), "vr_enabled 1", "wait30", lists("vr"), "vr_enabled 0", "vid_fsaa 0", "wait%d" % IDLE, lists("flat")]
+    # Two seats, the first's view under water: with its wobble and without.
+    shots += ["disconnect", "wait5", "deathmatch 0", "coop 1", "maxplayers 4", "map e1m1", "wait90", "seat_mockpad 0 1", "seat_join 0", "wait160", "vr_allpasses on", "vr_water_seat_test 1 hold", "wait20",
+              "vr_dump image window 0 %s/%s_seat_wet.bin" % (dumps.as_posix(), device), "vr_water_wobble 0", "wait3", "vr_dump image window 0 %s/%s_seat_dry.bin" % (dumps.as_posix(), device)]
     script = ";".join(["vr_enabled 0", "gamma 1", "contrast 1", "vid_fsaa 0", "map e1m1", "wait60", *shots, "echo ALLPASSES_DONE", "toggleconsole", "quit"])
     p = subprocess.run([golden.BASH, KIT + "/run.sh", TREE.name, "-Script", script, "-ExtraArgs", "-vkdebug -vkgoon -vkallpasses" + (" -vkmobile" if device == "mobile" else ""),
                         "-Timeout", "200", "-Filter", "exit"], env=environment(validate), capture_output=True, text=True, encoding="utf-8", errors="replace")
@@ -240,14 +244,24 @@ def play(device, dumps, validate):
 IDLE = 320  # frames: more than r_passes_local.h's R_IDLE_FRAMES
 
 
-def check_freed(device, dumps, tiler):
+def check_seats(device, dumps):
+    """The window's two dumps, seat 1's tile above seat 2's (GL's rows: the last half of the bytes is the upper)."""
+    wet, dry = ((dumps / ("%s_seat_%s.bin" % (device, k))).read_bytes() for k in ("wet", "dry"))
+    middle = len(wet) // 2
+    first, second = (sum(a != b for a, b in zip(wet[at:at + middle], dry[at:at + middle])) for at in (middle, 0))
+    print("%s: one seat of two under water: its wobble changes %d bytes of its tile, %d of the other's" % (device, first, second))
+    if first < 1000 or second * 20 > first:
+        fault("%s: the wobble of a seat under water isn't in its tile, or not there alone" % device)
+
+
+def check_freed(device, dumps):
     """The four lists of images at the end of play()."""
     def images(name):
         rows = [r.split("\t") for r in (dumps / ("%s_%s.tsv" % (device, name))).read_text(encoding="utf-8", errors="replace").splitlines()]
         return [r for r in rows if len(r) > 3]
 
     names = {n: [" ".join(r) for r in images(n)] for n in ("all", "off", "vr", "flat")}
-    has = lambda n, what: [r for r in names[n] if re.search(what, r)]  # noqa: E731
+    has = lambda n, what: [r for r in names[n] if re.search(what, r) and "image empty" not in r]  # noqa: E731  (the core's own black ones)
     side = r"oit accum|oit revealage|vr scene distances|vr sun volume half|vr particles \(half size\)|vr opaque scene"
     for n, what, wanted in (("all", side, True), ("all", r"scene colors.*2DMS", True), ("off", side, False), ("off", r"scene colors.*2DMS", True), ("vr", r"scene colors.*2DMS", True),
                             ("flat", r"2DMS", False), ("flat", r"scene colors|resolved depth|taa motion", False)):
@@ -372,11 +386,14 @@ def check(device, lines, dumps, validate):
                     fault("%s: %s" % (device, text))
                 continue
             path = pathlib.Path(f[1])
+            if "_seat_" in path.stem:
+                continue  # (check_seats)
             _, samples, image = path.stem.split("_", 2)
             check_dump(device, int(samples), image.replace("_", " "), text, path)
     print("%s: the made-up views' lists: %d of the chain and %d direct, %d as the tables" % (device, cases["chain"], cases["direct"], good))
     print("%s: of them %s" % (device, ", ".join("%d with %s" % (n, k) for k, n in seen.items())))
-    check_freed(device, dumps, tiler)
+    check_freed(device, dumps)
+    check_seats(device, dumps)
     print("%s: %s" % (device, verdict))
     print("%s: layer on: %s; %s" % (device, on, errors))
     if not verdict or " OK" not in verdict:
