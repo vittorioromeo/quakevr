@@ -541,13 +541,7 @@ void eyeshot(int eye, unsigned imageFbo, unsigned sceneFbo, int width, int heigh
 
 void ensureResampleTarget(int width, int height)
 {
-    if (!resample.ensure(width,
-                         height,
-                         gfx::RenderTargetFormat{.internalFormat = GL_RGBA8,
-                                                 .clampToEdge    = false,
-                                                 .maxLevel0      = true,
-                                                 .fboName        = "vr resample"},
-                         "stereo resample target"))
+    if (!resample.ensure(width, height, gfx::RenderTargetFormat{.sampler = QVK_LINEAR | QVK_REPEAT}, "stereo resample target"))
     {
         Con_Warning("VR: the stereo resample target's framebuffer is incomplete (%d x %d)\n", width, height);
     }
@@ -1519,7 +1513,7 @@ void makePreview(int windowWidth, int windowHeight)
     if (p.made != p.images || p.target.width != previewWidth || p.target.height != height)
     {
         QVR_GPU_PROFILE("spectator preview");
-        if (!p.target.ensure(previewWidth, height, gfx::RenderTargetFormat{.mipmaps = true, .fboName = "vr canvas"}, "spectator preview"))
+        if (!p.target.ensure(previewWidth, height, gfx::RenderTargetFormat{.mipmaps = true}, "spectator preview"))
         {
             Con_Warning("VR: the spectator preview's framebuffer is incomplete\n");
             return;
@@ -1873,10 +1867,7 @@ void releaseTargets()
     spectatorPace.shown = false;
     for (HiddenMesh& mesh : hiddenMeshes)
     {
-        if (mesh.triangles.buffer)
-        {
-            GL_DeleteBuffer(mesh.triangles.buffer);
-        }
+        qvk_buffer_destroy(&mesh.triangles.buffer); // (freed once the frames that use it are done)
         mesh = HiddenMesh{};
     }
     stereosingle::releaseTargets();
@@ -2016,7 +2007,7 @@ void targetsTest_f()
         }
         targetsCheck(portals, "the views through teleporters' targets and arrays released");
         targetsCheck(!resample.tex && !targetFbo, "the resample target and the eye image's framebuffer released");
-        targetsCheck(!hiddenMeshes[0].triangles.buffer && !hiddenMeshes[1].triangles.buffer,
+        targetsCheck(!hiddenMeshes[0].triangles.buffer.id && !hiddenMeshes[1].triangles.buffer.id,
                      "the hidden areas' buffers released");
     }
     else if (!q_strcasecmp(step, "verdict"))

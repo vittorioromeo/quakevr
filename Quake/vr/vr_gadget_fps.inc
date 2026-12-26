@@ -191,10 +191,7 @@ void renderFpsDetailed()
     const FpsFigures& f = fpsFigures;
 
     QVR_GPU_PROFILE("gadget fps");
-    if (!fpsTarget.ensure(fpsWidth * fpsTexels,
-                          fpsHeight * fpsTexels,
-                          gfx::RenderTargetFormat{.mipmaps = true, .fboName = "vr canvas"},
-                          "gadget fps"))
+    if (!fpsTarget.ensure(fpsWidth * fpsTexels, fpsHeight * fpsTexels, gfx::RenderTargetFormat{.mipmaps = true}, "gadget fps"))
     {
         Con_Warning("VR: the gadget's fps readout's framebuffer is incomplete\n");
         return;
@@ -351,10 +348,7 @@ void renderFps()
     fpsHeight = fpsBasicHeight;
 
     QVR_GPU_PROFILE("gadget fps");
-    if (!fpsTarget.ensure(fpsWidth * fpsTexels,
-                          fpsHeight * fpsTexels,
-                          gfx::RenderTargetFormat{.mipmaps = true, .fboName = "vr canvas"},
-                          "gadget fps"))
+    if (!fpsTarget.ensure(fpsWidth * fpsTexels, fpsHeight * fpsTexels, gfx::RenderTargetFormat{.mipmaps = true}, "gadget fps"))
     {
         Con_Warning("VR: the gadget's fps readout's framebuffer is incomplete\n");
         return;

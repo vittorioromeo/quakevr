@@ -48,6 +48,7 @@
 #include "vr_particles.hpp"
 #include "vr_flatxhair.hpp"
 #include "vr_gfx.hpp"
+#include "vr_glutil_gl.hpp"
 #include "vr_bloodflow.hpp"
 #include "vr_bloodstream.hpp"
 #include "vr_gore.hpp"

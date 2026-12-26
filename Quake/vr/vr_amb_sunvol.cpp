@@ -751,10 +751,7 @@ bool draw(const glm::vec3& color, const float far, const qvk_tex distances, cons
         const int               hw = za::max(1, (prevVp[2] + 1) / 2);
         const int               hh = za::max(1, (prevVp[3] + 1) / 2);
         gfx::RenderTargetFormat fmt{};
-        fmt.internalFormat = GL_RGBA16F;
-        fmt.clampToEdge    = true;
-        fmt.maxLevel0      = true;
-        fmt.fboName        = "vr sun volume half fbo";
+        fmt.format = QVK_RGBA16F;
         if (prevFbo != 0 && prevVp[2] >= 4 && prevVp[3] >= 4 && baked.halfTarget.ensure(hw, hh, fmt, "vr sun volume half"))
         {
             GL_BindFramebufferFunc(GL_FRAMEBUFFER, baked.halfTarget.fbo);

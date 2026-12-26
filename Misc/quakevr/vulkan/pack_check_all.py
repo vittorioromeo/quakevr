@@ -54,7 +54,7 @@ def not_dumped(corpus, texts, out):
     c = shader_move.Mover(shader_move.Sources(REPO, WITH_TEXTS), shader_move.read_table(read(*shader_move.TABLE.split("/"))))
     add("in-tile grade", {"vert": texts(full, "vert"), "frag": c.value("Quake/vr/iw/gl_shaders_reload.c", "VR_InTileFragmentGLSL()")})
     add("dlss depth copy", {"comp": c.value("Quake/vr/vr_dlss.cpp", "depthCopyCs")})
-    add("depth readback", {"vert": c.value("Quake/vr/vr_glutil.cpp", "depthBitsVs"), "frag": c.value("Quake/vr/vr_glutil.cpp", "depthBitsFs")})
+    add("depth readback", {"vert": c.value("Quake/vr/vr_glutil_gl.cpp", "depthBitsVs"), "frag": c.value("Quake/vr/vr_glutil_gl.cpp", "depthBitsFs")})
     pair = {e: "#version 430\n" + c.value("Quake/thirdparty/imgui/imgui_impl_opengl3.cpp", f"{n}_shader_glsl_410_core") for e, n in (("vert", "vertex"), ("frag", "fragment"))}
     pair["vert"] = pair["vert"].replace("uniform mat4 ProjMtx", "layout(location = 0) uniform mat4 ProjMtx")
     pair["frag"] = pair["frag"].replace("uniform sampler2D Texture", "layout(binding = 0) uniform sampler2D Texture")

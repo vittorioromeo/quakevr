@@ -517,7 +517,7 @@ void copyToRuntimePanel()
     const qvk_image image = be->acquirePanelImage(canvas.width, canvas.height);
     if (image.id)
     {
-        gfx::copy(canvas, 0); // (the image has no name of OpenGL's)
+        gfx::copy(canvas, image);
         be->releasePanelImage();
     }
     if (be->frameActive())
@@ -872,10 +872,7 @@ void openMenuPanel(int instance)
     if (canvas.tex)
     {
         const GLuint bound = GL_BoundDrawFramebuffer();
-        if (!p.own.ensure(canvas.width,
-                          canvas.height,
-                          gfx::RenderTargetFormat{.mipmaps = canvas.levels > 1, .fboName = "vr canvas"},
-                          "panel canvas"))
+        if (!p.own.ensure(canvas.width, canvas.height, gfx::RenderTargetFormat{.mipmaps = canvas.levels > 1}, "panel canvas"))
         {
             Con_Warning("VR: a menu panel's canvas framebuffer is incomplete\n");
         }
@@ -967,7 +964,7 @@ bool statusBarOnHand()
 // where it is composited (in the eyes, on the runtime's panel).
 extern "C" int VR_CanvasBlend()
 {
-    return (drawingToCanvas || VR_WaterUiMaskOn()) && gfx::applyCanvasBlend();
+    return drawingToCanvas || VR_WaterUiMaskOn(); // (QVK_BLEND_CANVAS)
 }
 
 extern "C" void VR_Begin2D()
