@@ -102,9 +102,119 @@ uint64_t vk_uploads_epoch (void);	  // copies of one epoch have no barrier betwe
 void	 vk_uploads_again (void);	  // a barrier between the copies before and those after: a new epoch
 void	 vk_uploads_older (void);	  // once a round: what is written next may still be read by frames that run
 
+qvk_cmd *vk_stream (qvk_stream s);	  // as it is, with or without a command buffer, a pass open or not
+
+// ---- vk_query.c. Where a pass begins and ends (vk_pass.c): vk_pass_time (c, true) before its render pass, vk_pass_time (c, false) behind it
+void		vk_query_leave (qvk_cmd *c, bool jumped);	 // before every step's end, the last one's too; jumped: qvk_passes_abort
+void		vk_query_abort (qvk_cmd *c);				 // qvk_passes_abort, for every stream, once its pass has ended
+void		vk_query_break (qvk_cmd *c);				 // vk_passes_break, before it ends the render pass
+void		vk_query_resume (qvk_cmd *c, bool inpass); // vk_passes_resume (c, true), once the render pass is open again
+void		vk_query_close (void);
+const char *vk_label (const qvk_cmd *c); // the innermost open one, or NULL
+
 // ---- the passes' side of a read in the middle of one (piece B2: vk_pass.c; till then the stub, whose passes record nothing)
 void vk_passes_break (void);  // ends what is open, its targets stored and home
 void vk_passes_resume (void); // opens it again, loaded: in a new command buffer (qvk_stream_cmd)
+
+// ---- vk_pass.c
+typedef struct {
+	uint8_t color[4], depth, samples; // qvk_format
+	uint8_t reads, resolves;		  // bits 0-3 the colours, 7 the depth
+} vk_stepshape;
+typedef struct { // what a pipeline must know of a pass: any render pass object of the same shape will do
+	vk_stepshape step[4];
+	uint8_t		 steps, views, map, rate; // rate: 0 or vk_pass.c's word for the texel size of the shading rate image, which such passes must share
+	VkRenderPass renderpass; // one of them; 0: none was made yet
+} vk_shape;
+#define VK_RATE_ANY 1 // a vk_shape_find's rate: the size that most cards have alone
+const vk_shape *vk_shape_of (uint32_t signature); // qvk_cmd.signature is the shape's number << 2 | the step
+uint32_t		vk_shape_find (const vk_shape *want); // the signature of its step 0; makes a render pass of it if there is none
+void			vk_passes_open (void);
+void			vk_passes_close (void);
+void			vk_view_gone (VkImageView view); // it is destroyed: its framebuffers go, the frame's descriptor sets are found no more
+VkRect2D		vk_pass_rect (const qvk_cmd *c, qvk_rect r);
+int				vk_pass_tiles (const qvk_cmd *c); // hardware passes that the driver makes of the open one; -1: it doesn't say
+uint64_t		vk_hash (const void *data, size_t size); // whole words
+
+typedef struct {
+	uint64_t object; // a buffer's handle; VkImageView
+	uint32_t ofs, size; // an image's layout and 0
+} vk_given;
+typedef struct { // what a stream's command buffer has bound. Worthless while qvk_cmd.sent.pipeline is 0
+	VkDescriptorSet viewset, ownset, drawset;
+	uint32_t		offsets[QVK_VIEW_BLOCKS];
+	bool			table;
+	uint32_t		pushed; // valid bytes of qvk_cmd.sent.push
+	vk_given		give[32]; // set 2, by binding
+	uint32_t		has, given, fresh; // of them: bound, this draw's, this draw's that weren't
+	qvk_range		vertices[2], indices;
+	qvk_state		state;
+	uint32_t		serial; // of the viewports
+	uint8_t			stencilref, zrange, indexbytes, flags; // flags: 1 vk_one_vertex is bound, 2 the depth bias is on, 4 that has been said
+	int8_t			cull, front, topology, ztest, zwrite, zop, stest, fullrate;
+	int32_t			spreset;
+	float			units, slope;
+	VkRect2D		scissor;
+	int32_t			blend, masks;
+} vk_bound;
+
+typedef struct { // beside qvk_cmd, which is contract: a stream's pass, view and what is bound
+	int				width, height; // of the first target
+	qvk_rect		area, viewports[16];
+	int				numviewports, colors;
+	bool			flipped, hasdepth, hasstencil, readonly;
+	uint8_t			stencil; // qvk_stencil_default
+	uint32_t		serial;	 // counts up when viewports, the default stencil or the pass change
+	VkImageView		inputs[2]; // read in the tile: the colour, the depth
+	VkImageLayout	inputlayouts[2];
+	qvk_view		view; // the caller's, kept
+	VkDescriptorSet viewset;
+	uint32_t		viewkey[64];
+	bool			viewknown;	// viewkey and viewset belong together, this frame
+	bool			dispatched; // since the last pass or the command buffer's begin
+	// the last pipeline
+	qvk_state  state;
+	uint32_t   signature, epoch, many;
+	VkPipeline pipeline;
+	vk_bound   b;
+} vk_stream_state;
+extern vk_stream_state vk_states[QVK_STREAMS];
+
+// ---- vk_draw.c
+VkPipelineStageFlags2 vk_dispatch_waits (const qvk_cmd *c, const qvk_dispatch_desc *d); // whose reading a dispatch waits for, for the self-test
+
+// ---- vk_descriptor.c
+void vk_sets_open (void);
+void vk_sets_close (void);
+void vk_sets_frame (int frame);	// a frame opens: its sets are free
+void vk_sets_forget (void);
+void vk_bind_view (qvk_cmd *c, VkPipelineBindPoint point);							  // set 0 and the table, when they aren't bound
+void vk_bind_own (qvk_cmd *c, VkPipelineBindPoint point, uint16_t program, const void *block); // set 3: a pack of own textures
+void vk_give_buffer (qvk_cmd *c, uint32_t binding, qvk_range r); // set 2: everything that the program has there, for each draw
+void vk_give_image (qvk_cmd *c, uint32_t binding, VkImageView view, VkImageLayout layout);
+void vk_bind_given (qvk_cmd *c, VkPipelineBindPoint point); // pushes what differs; on a 1.1 device binds a set with it, if anything differs
+void vk_bind_table (qvk_cmd *c, VkPipelineBindPoint point);
+qvk_range vk_one_vertex (void); // (0,0,0,1): the attributes that a layout has as `z`
+
+// ---- vk_pipeline.c
+extern uint32_t vk_pipelines_epoch; // counts up when pipelines are dropped or the settings word changes
+void			vk_pipelines_open (void);
+void			vk_pipelines_close (void);
+void			vk_pipelines_patient (bool on); // a missing one is made at once and waited for: tests, -vkrecordpipelines
+bool			vk_pipelines_reload (const char *path); // vk_pack_load, and the pipelines of vk_pack_changed's programs are dropped
+uint32_t		vk_pipelines_missed (void);		// so far
+bool			vk_pipelines_cached (void);		// this start took the file
+uint32_t		vk_pipelines_saves (double *seconds); // how often the file was written since the start, and how long that took in all
+uint32_t		vk_settings_word (void);		// qvk_constants', for the recorder
+VkPipeline		vk_pipeline_of (const qvk_cmd *c, const qvk_state *s, bool wait);
+uint32_t		vk_vertex_buffers (uint8_t vertex, uint16_t program); // that its attributes come from: bits 0 and 1 the draw's, 2 vk_one_vertex
+uint32_t		vk_masks (const qvk_state *s, int colors);			  // what it writes, four bits a target
+bool			vk_blends (int blend, int target);
+VkColorBlendEquationEXT vk_blend_equation (int blend, int target);
+
+// ---- vk_image.c, for them
+void		   vk_tex_info (qvk_tex t, VkDescriptorImageInfo *out); // what lies at its place, and its sampler
+VkAccessFlags2 vk_image_access (const vk_image_slot *slot);			// at home
 
 // ---- vk_selftest.c
 typedef struct {
@@ -112,4 +222,5 @@ typedef struct {
 	void (*run) (void);
 } vk_selftest;
 void vk_selftest_objects (void); // vk_selftest_objects.c
+void vk_selftest_draws (void);
 void vk_check (bool good, const char *fmt, ...) FUNC_PRINTF (2, 3); // one check of the running self-test

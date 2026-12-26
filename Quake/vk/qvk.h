@@ -21,7 +21,7 @@ typedef enum { QVK_FMT_NONE, QVK_RGBA8, QVK_RGBA8_SRGB, QVK_BGRA8, QVK_RGB10A2, 
     QVK_R32F, QVK_RG16F, QVK_RG32UI, QVK_RGBA16I, QVK_RGBA32UI, QVK_D16, QVK_D32F, QVK_D32F_S8, QVK_D24_S8, QVK_FMT_COUNT } qvk_format;
 typedef enum { QVK_2D, QVK_2D_ARRAY, QVK_CUBE, QVK_3D } qvk_kind;
 enum { QVK_DRAWN = 1, QVK_STORED = 2 /* imageStore */, QVK_TILE = 4 /* lives in the tile only, no memory on a tiler */, QVK_COPIED = 8 /* source or target of copies */,
-    QVK_IN_VERTEX = 16 /* vertex shaders sample it too: only then do its barriers hold them back */, QVK_TILE_READ = 32 /* a later step reads it in the tile (tile_reads) */ };
+    QVK_IN_VERTEX = 16 /* vertex shaders sample it too: only then do its barriers hold them back */, QVK_TILE_READ = 32 /* a later step reads it in the tile (tile_reads) */, QVK_RATE = 64 /* a pass's `rate`: R8UI on the PC, RG8 on the Quest */ };
 typedef uint16_t qvk_sampler;                                  // a sum of these; clamped to the edge without REPEAT or BORDER0. One sampler of each sum in use (64 places)
 enum { QVK_NEAREST = 0, QVK_LINEAR = 1, QVK_MIP_NEAREST = 2, QVK_MIP_LINEAR = 4 /* neither: level 0 alone */, QVK_REPEAT = 8, QVK_BORDER0 = 16, QVK_SHADOW = 32 /* compares, GREATER_OR_EQUAL */,
     QVK_ANISO8 = 64, QVK_ANISO16 = 128, QVK_BY_MODE = 256 /* gl_texturemode's filters; without QVK_MIP_*: its magnification alone */, QVK_TUNED = 512 /* the settings' anisotropy, LOD bias */,
@@ -76,9 +76,13 @@ typedef struct {
     bool        flipped;                                       // drawn into an image whose first row is the top: a runtime's or the window's
     qvk_rect    area;                                          // all 0: the whole target. The first viewport and scissor
     qvk_image   rate;                                          // foveation: density map on the Quest, shading rate on the PC
+                                                               // (made with QVK_RATE). The CPU reads a density map as the pass begins: what was written to it must
+                                                               // have been done by the GPU then, so it is filled some frames before
     float       sample_shading;                                // vid_fsaamode: 0 one shading a pixel, else the least share of the samples (0.25, 0.5, 1)
 } qvk_pass;
 qvk_cmd *qvk_pass_begin (qvk_stream s, const qvk_pass *chain, int count); // count > 1: one render pass whose steps are joined in the tile
+                                                                         // NULL: refused, and said. Sections 6 to 8 do nothing with a NULL (but qvk_dispatch, which has
+                                                                         // no business in a pass): what is drawn into it goes nowhere
 void     qvk_pass_next (qvk_cmd *c);
 void     qvk_pass_end (qvk_cmd *c);
 void     qvk_passes_abort (void);                                        // an error jumped out of them (R_AbortPasses): every open pass ended at whatever step it stands, with the queries and labels left open. No error
@@ -127,7 +131,7 @@ typedef enum { QVK_RANGE_FULL, QVK_RANGE_VIEWMODEL /* 0.7..1 */, QVK_RANGE_NEAR 
 typedef struct {
     const qvk_state *state;
     const void      *block; uint32_t blocksize;                // the program's whole block (qvk_block_<program>): loose uniforms and textures
-    const qvk_bind  *storage; uint32_t numstorage;
+    const qvk_bind  *storage; uint32_t numstorage;             // every storage buffer of the program, an empty one as {slot, {0}}: one that isn't named is an error of the checker
     qvk_range        vertices[2], indices;                     // indices.size 0: not indexed
     uint8_t          indexbytes;                               // 2 or 4
     uint8_t          stencilref;                               // QVK_ST_UNDER_*
@@ -142,7 +146,9 @@ void qvk_draw (qvk_cmd *c, const qvk_draw_desc *d);
 typedef struct {
     uint16_t program; const void *block; uint32_t blocksize;
     const qvk_bind *storage; uint32_t numstorage; const qvk_bind_image *images; uint32_t numimages; // read or written: from the shader's readonly, writeonly
+                                                               // (every storage buffer is named here too)
     uint32_t x, y, z; qvk_range indirect; bool apart;          // apart: touches nothing that the dispatch before wrote (no barrier between them)
+                                                               // x, y, z: groups; a 0 among them: nothing happens, as in GL
 } qvk_dispatch_desc;
 void qvk_dispatch (qvk_cmd *c, const qvk_dispatch_desc *d);    // outside passes
 // ---- 9 copies, outside passes
