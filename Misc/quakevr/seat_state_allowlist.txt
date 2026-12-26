@@ -870,3 +870,4 @@ Quake/vr/vr_menu_ad_monsters.inc|adFiles Cache Whether a model file exists in th
 Quake/vr/vr_temporal.cpp|shared Device The mask, the debug picture, the models' vertices and the error sums: each view writes its own before it reads them; vertices and sums have a place a seat.
 Quake/vr/vr_upscale.cpp|images Device The upscaler's outputs, a table by seat for the window's, and NIS's constant tables.
 Quake/vr/vr_backend_openxr.cpp|prepared Device The one headset can select the Vulkan device before the first seat exists. The backend takes ownership at startup.
+Quake/vr/vr_foveated.cpp|rates Device shading-rate maps and reusable upload memory for the two lenses.

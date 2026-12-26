@@ -17,9 +17,9 @@ void main()
     {
         ivec2 t = clamp(ivec2(QVR_FRAGCOORD.xy * Map.xy * Map.zw), ivec2(0), textureSize(Rates, 0) - 1);
         uint r = texelFetch(Rates, t, 0).r;
-        if(r == 1u)
+        if(r == 5u)
             c = vec4(1.0, 0.9, 0.0, 0.22);
-        else if(r >= 2u)
+        else if(r >= 10u)
             c = vec4(1.0, 0.15, 0.0, 0.35);
     }
     if(Quest.z > 0.0)

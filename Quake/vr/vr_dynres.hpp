@@ -1,8 +1,8 @@
 // vr_dynres.hpp -- dynamic resolution (vr_dynres): the eyes' render scale driven by their measured GPU time, so a GPU
 // short of the headset's refresh rate holds it.
 //
-// The eyes' GPU time (the always-on phases' timestamps, `eye L` + `eye R`: the scene, shadow maps, post-processing, the
-// upscale and the UI; read back 2-5 frames late) is compared with a budget, vr_dynres_target of the headset's display
+// The eyes' GPU time (the timestamps for the eyes, including a single multiview pass,
+// read back a few frames late) is compared with a budget, vr_dynres_target of the headset's display
 // period. The scale moves between vr_dynres_min and its ceiling (vr_dynres_max; below 0, the default: Render Scale, so a
 // GPU with headroom renders exactly as without it) in buckets of 0.05 down from the ceiling. The eyes' targets (and
 // what is sized by them: the resample target, the glow's chain, TAA's history, the particles', the haze's copies) are

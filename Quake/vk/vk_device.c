@@ -1105,7 +1105,7 @@ static void FillCaps (bool mobile)
 	vk_caps.dynamic_blend = want.dynamic3.extendedDynamicState3ColorBlendEnable && want.dynamic3.extendedDynamicState3ColorBlendEquation &&
 							want.dynamic3.extendedDynamicState3ColorWriteMask;
 	vk_caps.viewport_index = want.core.features.multiViewport && vk_has (VK_EXT_SHADER_VIEWPORT_INDEX_LAYER_EXTENSION_NAME);
-	vk_caps.foveation = want.density.fragmentDensityMap || want.shadingrate.attachmentFragmentShadingRate;
+	vk_caps.foveation = want.density.fragmentDensityMap || (want.shadingrate.attachmentFragmentShadingRate && want.shadingrate.pipelineFragmentShadingRate);
 	vk_caps.multiview = want.multiview.multiview != 0;
 	vk_caps.hdr = vk_has (VK_EXT_HDR_METADATA_EXTENSION_NAME);
 	vk_caps.second_queue = vk.queue2 != VK_NULL_HANDLE;

@@ -115,14 +115,6 @@ namespace qvr::bttrails
 {
 void precompilePrograms();
 }
-namespace qvr::dynres
-{
-void precompilePrograms();
-}
-namespace qvr::foveated
-{
-void precompilePrograms();
-}
 namespace qvr::haze
 {
 void precompilePrograms();

@@ -8,17 +8,15 @@
 #include <glm/trigonometric.hpp>
 #include <glm/gtc/quaternion.hpp>
 #include "cvar.h"
-#include "q_gl.h"
+#include "qvk_programs.h"
 #include "console.h"
-#include "gl_texmgr.h"
-#include "glquake.h"
+#include "vr_device.hpp"
 #include "vr_backend.hpp"
 #include "cvars/vr_cvars_misc_f.hpp"
 #include "cvars/vr_cvars_misc_m.hpp"
 #include "cvars/vr_cvars_mock.hpp"
 #include "cvars/vr_cvars_misc_u.hpp"
 #include "tunables/vr_tunables_misc_f.hpp"
-#include "vr_gfx.hpp"
 #include "vr_glutil.hpp"
 #include "vr_profile.hpp"
 #include "vr_upscale.hpp"
@@ -26,10 +24,6 @@
 #include "vr_testkit.hpp"
 #include "vr_api_render.h"
 #include "vr_api_fs.h"
-#include "q_gltypes.h"
-
-#include "SDL_video.h"
-
 #include "Zancle/Base/GetArraySize.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strcmp.hpp"
@@ -40,60 +34,36 @@
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Tan.hpp"
-
-
-#ifndef GL_SHADING_RATE_IMAGE_NV
-    #define GL_SHADING_RATE_IMAGE_NV 0x9563
-#endif
-#ifndef GL_SHADING_RATE_1_INVOCATION_PER_PIXEL_NV
-    #define GL_SHADING_RATE_1_INVOCATION_PER_PIXEL_NV      0x9565
-    #define GL_SHADING_RATE_1_INVOCATION_PER_2X2_PIXELS_NV 0x9568
-    #define GL_SHADING_RATE_1_INVOCATION_PER_4X4_PIXELS_NV 0x956B
-#endif
-#ifndef GL_SHADING_RATE_IMAGE_TEXEL_WIDTH_NV
-    #define GL_SHADING_RATE_IMAGE_TEXEL_WIDTH_NV  0x955C
-    #define GL_SHADING_RATE_IMAGE_TEXEL_HEIGHT_NV 0x955D
-#endif
-#ifndef GL_NUM_EXTENSIONS
-    #define GL_NUM_EXTENSIONS 0x821D
-#endif
-#ifndef GL_RED_INTEGER
-    #define GL_RED_INTEGER 0x8D94
-#endif
-
 namespace qvr::foveated
 {
 namespace
 {
-
-using BindShadingRateImageFn    = void(APIENTRY*)(GLuint texture);
-using ShadingRateImagePaletteFn = void(APIENTRY*)(GLuint viewport, GLuint first, GLsizei count, const GLenum* rates);
-BindShadingRateImageFn    bindShadingRateImage    = nullptr;
-ShadingRateImagePaletteFn shadingRateImagePalette = nullptr;
-
-int support    = -1; // unknown
-int tileWidth  = 16;
-int tileHeight = 16;
-
-// The palette: a texel's value is an index into it.
-constexpr GLenum palette[] = {GL_SHADING_RATE_1_INVOCATION_PER_PIXEL_NV,
-                              GL_SHADING_RATE_1_INVOCATION_PER_2X2_PIXELS_NV,
-                              GL_SHADING_RATE_1_INVOCATION_PER_4X4_PIXELS_NV};
-
-// Each eye's shading-rate image and what it was made for.
-struct RateImage
+struct Eye
 {
-    GLuint        texture{0};
-    int           width{0}, height{0}; // the scene's, in pixels
-    int           tilesX{0}, tilesY{0};
-    upscale::Lens lens;
-    float         inner{0.f}, outer{0.f};
-    glm::vec2     centre{0.f}; // the full-rate centre (image pixels): the lens centre, or the gaze's (vr_foveated_gaze)
+    int           width{}, height{}, samples{}, layer{};
+    upscale::Lens lens{};
+    float         inner{}, outer{};
+    glm::vec2     centre{};
+    qvk_image     texture{};
 };
-RateImage                 images[2];
-za::Vector<unsigned char> rateTexels; // rateImage's texels before the upload (kept: remade as the gaze moves)
 
-// The full-rate centre of the eye's width x height image (pixels; GL: row 0 the bottom): where the gaze meets it
+struct RateCache
+{
+    Eye                       eye[2]{};
+    qvk_image                 single[2]{}, both{};
+    za::Vector<unsigned char> texels;
+};
+mem::Device<RateCache> rates;
+
+int tileX()
+{
+    return za::max(qvk_device()->rate_width, 1);
+}
+int tileY()
+{
+    return za::max(qvk_device()->rate_height, 1);
+}
+// The full-rate centre of the eye's width x height image (pixels; row 0 the bottom): where the gaze meets it
 // (vr_foveated_gaze, while the eye tracker tracks it; `gazed` true), the middle of its tile so the rates are remade
 // only when it moves a tile; else (no tracker, a blink, a gaze off the image) the lens centre.
 glm::vec2 fovealCentre(int eye, const upscale::Lens& lens, int width, int height, bool& gazed)
@@ -115,8 +85,8 @@ glm::vec2 fovealCentre(int eye, const upscale::Lens& lens, int width, int height
         return lens.centre;
     }
     gazed = true;
-    return {(static_cast<float>(static_cast<int>(p.x) / tileWidth) + 0.5f) * static_cast<float>(tileWidth),
-            (static_cast<float>(static_cast<int>(p.y) / tileHeight) + 0.5f) * static_cast<float>(tileHeight)};
+    return {(static_cast<float>(static_cast<int>(p.x) / tileX()) + 0.5f) * static_cast<float>(tileX()),
+            (static_cast<float>(static_cast<int>(p.y) / tileY()) + 0.5f) * static_cast<float>(tileY())};
 }
 
 // Each tw x th tile's rate (index into the palette) in a width x height image, from its point nearest `centre`: full
@@ -186,270 +156,106 @@ void radii(float& inner, float& outer)
     return a.centre == b.centre && a.pixelsPerTangent == b.pixelsPerTangent;
 }
 
-// The eye's image for a width x height scene, made again when the size, the field of view or the radii change.
-RateImage& rateImage(int eye, int width, int height)
+// One write at a new size or new gaze tile. The fixed centre costs no per-frame upload.
+void fill(qvk_image texture, int layer, int eye, int width, int height, int samples, bool renewed)
 {
-    RateImage&          img   = images[eye & 1];
-    const upscale::Lens lens  = upscale::lens(eye, width, height);
-    float               inner = 0.f, outer = 0.f;
+    auto&      img  = rates.eye[eye];
+    const auto lens = upscale::lens(eye, width, height);
+    float      inner{}, outer{};
     radii(inner, outer);
-    bool            gazed     = false;
-    const glm::vec2 centre    = fovealCentre(eye, lens, width, height, gazed);
-    const bool      sameSetup = img.texture && img.width == width && img.height == height && sameLens(img.lens, lens) &&
-                                img.inner == inner && img.outer == outer;
+    bool       gazed{};
+    const auto centre = fovealCentre(eye, lens, width, height, gazed);
+    const bool sameSetup = !renewed && img.texture.id == texture.id && img.width == width && img.height == height &&
+                           img.samples == samples && sameLens(img.lens, lens) && img.inner == inner && img.outer == outer;
     if (sameSetup && img.centre == centre)
     {
-        return img;
+        return;
     }
-
-    const int tilesX = (width + tileWidth - 1) / tileWidth;
-    const int tilesY = (height + tileHeight - 1) / tileHeight;
-    if (!img.texture || img.tilesX != tilesX || img.tilesY != tilesY)
+    const int  tw = tileX(), th = tileY();
+    const int  nx = (width + tw - 1) / tw, ny = (height + th - 1) / th;
+    const auto count  = static_cast<za::SizeT>(nx) * ny;
+    auto&      texels = rates.texels;
+    texels.resize(count);
+    double pixels[3];
+    computeRates(width, height, tw, th, lens, centre, inner, outer, texels.data(), pixels);
+    // Keep the requested rings visible in the overlay. Vulkan clamps the final
+    // combined rate for each pipeline's sample count (Rasterization, Fragment
+    // Shading Rates). The square encodings are 0, 5 and 10.
+    for (za::SizeT t = 0; t < count; ++t)
     {
-        if (img.texture)
-        {
-            GL_DeleteNativeTexture(img.texture);
-        }
-        glGenTextures(1, &img.texture);
-        GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, img.texture);
-        GL_TexStorage2DFunc(GL_TEXTURE_2D, 1, GL_R8UI, tilesX, tilesY);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, 0);
-        GL_ObjectLabelFunc(GL_TEXTURE, img.texture, -1, eye ? "vr shading rates R" : "vr shading rates L");
+        texels[t] *= 5;
     }
-
-    // Each tile's rate from its point nearest the full-rate centre (so no pixel is shaded coarser than its angle asks).
-    // (Remade each tile the gaze moves: the texels' buffer kept.)
-    rateTexels.resize(static_cast<za::SizeT>(tilesX) * tilesY);
-    unsigned char* texels    = rateTexels.data();
-    double         pixels[3] = {0.0, 0.0, 0.0};
-    computeRates(width, height, tileWidth, tileHeight, lens, centre, inner, outer, texels, pixels);
-    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, img.texture);
-    // (no glGet of the alignment: each tile the gaze moves would read GL state back; 4 is the engine's, as vr_detail and vr_water)
-    glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
-    glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, tilesX, tilesY, GL_RED_INTEGER, GL_UNSIGNED_BYTE, texels);
-    glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
-
-    img.width  = width;
-    img.height = height;
-    img.tilesX = tilesX;
-    img.tilesY = tilesY;
-    img.lens   = lens;
-    img.inner  = inner;
-    img.outer  = outer;
-    img.centre = centre;
-
-    if (vr_foveated_debug.value != 0.f && !sameSetup) // (not each tile the gaze moves)
+    qvk_image_write(texture, 0, layer, {0, 0, nx, ny}, texels.data(), nx);
+    img = {width, height, samples, layer, lens, inner, outer, centre, texture};
+    if (vr_foveated_debug.value != 0.f && !sameSetup)
     {
-        const double all = static_cast<double>(width) * height;
-        Con_Printf(
-            "VR: foveated %c eye %dx%d, %dx%d tiles, full rate within %.0f deg, 2x2 to %.0f: 1x1 %.0f%%, 2x2 "
-            "%.0f%%, 4x4 %.0f%% of the pixels; %.0f%% of the shading\n",
-            eye ? 'R' : 'L',
-            width,
-            height,
-            tileWidth,
-            tileHeight,
-            inner,
-            outer,
-            100.0 * pixels[0] / all,
-            100.0 * pixels[1] / all,
-            100.0 * pixels[2] / all,
-            100.0 * (pixels[0] + pixels[1] / 4.0 + pixels[2] / 16.0) / all);
-    }
-    return img;
-}
-
-// While the scene renders: the framebuffer binding, watched, so the rates apply to the eye's scene framebuffers only.
-using BindFramebufferFn               = decltype(GL_BindFramebufferFunc);
-BindFramebufferFn realBindFramebuffer = nullptr;
-GLuint            sceneFbos[2]        = {0, 0};
-// Single-pass stereo's multiview pass (beginSceneLayered): both eyes' rate images as the layers of one array, each view
-// shaded by its own layer.
-struct LayeredRates
-{
-    GLuint texture = 0;
-    int    tilesX = 0, tilesY = 0;
-};
-LayeredRates layered;
-using CopyImageFn = void(
-    APIENTRY*)(GLuint, GLenum, GLint, GLint, GLint, GLint, GLuint, GLenum, GLint, GLint, GLint, GLint, GLsizei, GLsizei, GLsizei);
-CopyImageFn copyImage       = nullptr;
-bool        active          = false; // between beginScene and endScene
-bool        foveatedEnabled = false; // GL_SHADING_RATE_IMAGE_NV
-
-void setEnabled(bool on)
-{
-    if (on != foveatedEnabled)
-    {
-        foveatedEnabled = on;
-        if (on)
+        if (!(qvk_device()->rate4 & samples))
         {
-            glEnable(GL_SHADING_RATE_IMAGE_NV);
+            Con_Printf("VR: device clamps the outer ring at %dx MSAA\n", samples);
         }
-        else
-        {
-            glDisable(GL_SHADING_RATE_IMAGE_NV);
-        }
+        const double pct = 100.0 / (static_cast<double>(width) * height);
+        Con_Printf("VR: foveated %c eye %dx%d, %dx%d tiles, full rate within %.0f deg, 2x2 to %.0f: 1x1 %.0f%%, 2x2 %.0f%%, 4x4 %.0f%% of the pixels; %.0f%% requested shading\n",
+                   eye ? 'R' : 'L',
+                   width,
+                   height,
+                   tw,
+                   th,
+                   inner,
+                   outer,
+                   pixels[0] * pct,
+                   pixels[1] * pct,
+                   pixels[2] * pct,
+                   (pixels[0] + pixels[1] / 4.0 + pixels[2] / 16.0) * pct);
     }
 }
-
-void APIENTRY watchedBindFramebuffer(GLenum target, GLuint framebuffer)
-{
-    realBindFramebuffer(target, framebuffer);
-    if (target != GL_READ_FRAMEBUFFER)
-    {
-        setEnabled(framebuffer != 0 && (framebuffer == sceneFbos[0] || framebuffer == sceneFbos[1]));
-    }
-}
-
-GLuint debugProgram = 0;
-bool   debugFailed  = false;
-
-constexpr const char* debugVs = gfx::fullscreenTriangleVs;
-
-constexpr const char* debugFs = ""; // Quake/shaders/post/foveated_debug.frag
-
 } // namespace
 
 bool supported()
 {
-    if (support >= 0)
-    {
-        return support != 0;
-    }
-    support     = 0;
-    GLint count = 0;
-    glGetIntegerv(GL_NUM_EXTENSIONS, &count);
-    bool found = false;
-    for (GLint i = 0; i < count && !found; i++)
-    {
-        const auto* name = reinterpret_cast<const char*>(GL_GetStringiFunc(GL_EXTENSIONS, static_cast<GLuint>(i)));
-        found            = name && !ZA_STRCMP(name, "GL_NV_shading_rate_image");
-    }
-    if (found && !VR_GLESForm(VR_GLES_FORM_FOVEATION)) // (-glescompat: no shading-rate image on OpenGL ES)
-    {
-        bindShadingRateImage = reinterpret_cast<BindShadingRateImageFn>(SDL_GL_GetProcAddress("glBindShadingRateImageNV"));
-        shadingRateImagePalette = reinterpret_cast<ShadingRateImagePaletteFn>(
-            SDL_GL_GetProcAddress("glShadingRateImagePaletteNV"));
-        GLint w = 0, h = 0;
-        glGetIntegerv(GL_SHADING_RATE_IMAGE_TEXEL_WIDTH_NV, &w);
-        glGetIntegerv(GL_SHADING_RATE_IMAGE_TEXEL_HEIGHT_NV, &h);
-        if (bindShadingRateImage && shadingRateImagePalette && w > 0 && h > 0)
-        {
-            tileWidth  = w;
-            tileHeight = h;
-            support    = 1;
-        }
-    }
-    Con_Printf("VR: foveated rendering (GL_NV_shading_rate_image) %s", support ? "available" : "not available\n");
-    if (support)
-    {
-        Con_Printf(", %dx%d pixel tiles\n", tileWidth, tileHeight);
-    }
-    return support != 0;
+    const auto& d = *qvk_device();
+    return !d.tiler && d.foveation && d.rate2 != 0;
 }
 
-void beginScene(int eye, int width, int height)
+bool layered(int samples)
 {
-    endScene(); // one left open (an error during the last eye's scene)
-    if (vr_foveated.value < 1.f || r_refdef.scale != 1 || width <= 0 || height <= 0 || !supported())
+    return !supported() || vr_foveated.value < 1.f || !(qvk_device()->rate2 & samples) || qvk_device()->layered_rate;
+}
+
+qvk_image rateImage(int eye, int views, int width, int height, int allocatedWidth, int allocatedHeight, int samples)
+{
+    if (vr_foveated.value < 1.f || !supported() || !(qvk_device()->rate2 & samples) || width <= 0 || height <= 0)
     {
-        return;
+        return {};
     }
     QVR_PROFILE("foveation");
-    const RateImage& img = rateImage(eye, width, height);
-    bindShadingRateImage(img.texture);
-    shadingRateImagePalette(0, 0, static_cast<GLsizei>(za::getArraySize(palette)), palette);
-
-    if (GL_NeedsSceneEffects())
+    const int            tw = tileX(), th = tileY();
+    auto&                image = views == 2 ? rates.both : rates.single[eye];
+    const qvk_image_desc desc{.name   = "eye shading rate",
+                              .format = QVK_R8UI,
+                              .kind   = views == 2 ? QVK_2D_ARRAY : QVK_2D,
+                              .width  = (allocatedWidth + tw - 1) / tw,
+                              .height = (allocatedHeight + th - 1) / th,
+                              .layers = views,
+                              .use    = QVK_RATE};
+    const bool           renewed = qvk_image_ensure(&image, &desc);
+    for (int layer = 0; layer < views; ++layer)
     {
-        sceneFbos[0] = framebufs.scene.fbo;
-        sceneFbos[1] = framebufs.oit.fbo_scene;
+        fill(image, layer, eye + layer, width, height, samples, renewed);
     }
-    else
-    {
-        sceneFbos[0] = framebufs.composite.fbo;
-        sceneFbos[1] = framebufs.oit.fbo_composite;
-    }
-    if (GL_BindFramebufferFunc != watchedBindFramebuffer)
-    {
-        realBindFramebuffer    = GL_BindFramebufferFunc;
-        GL_BindFramebufferFunc = watchedBindFramebuffer;
-    }
-    active = true;
-    // What is bound: R_SetupGL's target, as R_RenderScene has just bound it (VR_DrawHiddenArea, after R_Clear). Not
-    // read back: a glGet waits for the driver's thread, 0.2-0.4 ms of the CPU an eye (the profiler's "foveation").
-    setEnabled(gfx::sceneFramebuffer() != 0); // (sceneFbos' first)
+    return image;
 }
 
-void beginSceneLayered(unsigned fbo, int width, int height)
+void release()
 {
-    endScene();
-    if (vr_foveated.value < 1.f || r_refdef.scale != 1 || width <= 0 || height <= 0 || !supported())
+    qvk_image_destroy(&rates.both);
+    for (auto& i : rates.single)
     {
-        return;
+        qvk_image_destroy(&i);
     }
-    QVR_PROFILE("foveation");
-    const RateImage& left  = rateImage(0, width, height);
-    const RateImage& right = rateImage(1, width, height);
-    if (!copyImage)
+    for (auto& eye : rates.eye)
     {
-        copyImage = reinterpret_cast<CopyImageFn>(SDL_GL_GetProcAddress("glCopyImageSubData"));
+        eye = {};
     }
-    if (!copyImage || left.tilesX != right.tilesX || left.tilesY != right.tilesY)
-    {
-        return;
-    }
-    if (!layered.texture || layered.tilesX != left.tilesX || layered.tilesY != left.tilesY)
-    {
-        if (layered.texture)
-        {
-            GL_DeleteNativeTexture(layered.texture);
-        }
-        glGenTextures(1, &layered.texture);
-        GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D_ARRAY, layered.texture);
-        GL_TexStorage3DFunc(GL_TEXTURE_2D_ARRAY, 1, GL_R8UI, left.tilesX, left.tilesY, 2);
-        glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-        glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-        GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D_ARRAY, 0);
-        layered.tilesX = left.tilesX;
-        layered.tilesY = left.tilesY;
-    }
-    // (each frame: a few hundred bytes; the eyes' images are remade when the lens or size changes)
-    copyImage(left.texture, GL_TEXTURE_2D, 0, 0, 0, 0, layered.texture, GL_TEXTURE_2D_ARRAY, 0, 0, 0, 0, left.tilesX, left.tilesY, 1);
-    copyImage(right.texture, GL_TEXTURE_2D, 0, 0, 0, 0, layered.texture, GL_TEXTURE_2D_ARRAY, 0, 0, 0, 1, left.tilesX, left.tilesY, 1);
-    bindShadingRateImage(layered.texture);
-    shadingRateImagePalette(0, 0, static_cast<GLsizei>(za::getArraySize(palette)), palette);
-    sceneFbos[0] = sceneFbos[1] = fbo;
-    if (GL_BindFramebufferFunc != watchedBindFramebuffer)
-    {
-        realBindFramebuffer    = GL_BindFramebufferFunc;
-        GL_BindFramebufferFunc = watchedBindFramebuffer;
-    }
-    active = true;
-    setEnabled(true); // (the multiview framebuffer is bound)
-}
-
-void shadeBoundAsScene(bool on)
-{
-    setEnabled(on && active);
-}
-
-void endScene()
-{
-    if (!active)
-    {
-        return;
-    }
-    active = false;
-    setEnabled(false);
-    if (GL_BindFramebufferFunc == watchedBindFramebuffer)
-    {
-        GL_BindFramebufferFunc = realBindFramebuffer;
-    }
-    bindShadingRateImage(0);
 }
 
 DensityZones runtimeZones(int level, float offsetDegrees)
@@ -468,70 +274,41 @@ DensityZones runtimeZones(int level, float offsetDegrees)
     return z;
 }
 
-void drawDebug(int eye, GLuint fbo, int width, int height, int sceneWidth, int sceneHeight, const DensityZones& quest)
+void drawDebug(qvk_cmd* c, int eye, int width, int height, int sceneWidth, int sceneHeight, const DensityZones& quest)
 {
     if (vr_foveated_debug.value == 0.f)
     {
         return;
     }
-    if (!debugProgram && !debugFailed)
-    {
-        debugProgram = gfx::glProgram(debugVs, debugFs, "vr foveated debug");
-        debugFailed  = !debugProgram;
-        gfx::ownDeferred(debugProgram, &debugFailed);
-    }
-    if (!debugProgram)
-    {
-        return;
-    }
-    const RateImage& img = images[eye & 1];
-    const bool hasRates = vr_foveated.value >= 1.f && img.texture && img.width == sceneWidth && img.height == sceneHeight;
-    const upscale::Lens lens = upscale::lens(eye, width, height);
-    const bool          ring = vr_upscale.value >= 1.f && upscale::radiusTangent() > 0.f;
+    const auto& img = rates.eye[eye];
+    const bool hasRates = vr_foveated.value >= 1.f && img.texture.id && img.width == sceneWidth && img.height == sceneHeight;
+    const auto lens = upscale::lens(eye, width, height);
+    const bool ring = vr_upscale.value >= 1.f && upscale::radiusTangent() > 0.f;
     if (!hasRates && !ring && quest.gain <= 0.f)
     {
         return;
     }
-
-    GL_BindFramebufferFunc(GL_FRAMEBUFFER, fbo);
-    glViewport(0, 0, width, height);
-    GL_SetState(GLS_BLEND_ALPHA | GLS_NO_ZTEST | GLS_NO_ZWRITE | GLS_CULL_NONE | GLS_ATTRIBS(0));
-    GL_UseProgram(debugProgram);
-    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, hasRates ? img.texture : 0);
-    GL_Uniform4fFunc(0,
-                     static_cast<float>(sceneWidth) / width,
-                     static_cast<float>(sceneHeight) / height,
-                     1.f / tileWidth,
-                     1.f / tileHeight);
-    GL_Uniform4fFunc(1, lens.centre.x, lens.centre.y, 1.f / lens.pixelsPerTangent.x, 1.f / lens.pixelsPerTangent.y);
-    GL_Uniform2fFunc(2, ring ? upscale::radiusTangent() : 0.f, 1.5f / lens.pixelsPerTangent.x);
-    GL_Uniform1iFunc(3, hasRates ? 1 : 0);
-    GL_Uniform4fFunc(4, quest.focalX, quest.focalY, quest.gain, quest.area);
-    GL_Uniform2fFunc(5, static_cast<float>(za::max(sceneWidth, 1)), static_cast<float>(za::max(sceneHeight, 1)));
-    glDrawArrays(GL_TRIANGLES, 0, 3);
+    const qvk_view_of part{.layer = img.layer, .layers = 1};
+    const qvk_block_foveated_debug
+        b{.Map = {static_cast<float>(sceneWidth) / width, static_cast<float>(sceneHeight) / height, 1.f / tileX(), 1.f / tileY()},
+          .Lens      = {lens.centre.x, lens.centre.y, 1.f / lens.pixelsPerTangent.x, 1.f / lens.pixelsPerTangent.y},
+          .Quest     = {quest.focalX, quest.focalY, quest.gain, quest.area},
+          .Ring      = {ring ? upscale::radiusTangent() : 0.f, 1.5f / lens.pixelsPerTangent.x},
+          .SceneSize = {static_cast<float>(sceneWidth), static_cast<float>(sceneHeight)},
+          .HasRates  = hasRates ? 1 : 0,
+          .Rates_    = hasRates ? qvk_sample_part(img.texture, QVK_NEAREST, &part) : 0u};
+    constexpr qvk_state state{.program = QVK_FOVEATED_DEBUG, .vertex = QVK_V_NONE, .blend = QVK_BLEND_ALPHA, .cull = QVK_CULL_NONE};
+    gfx::fullscreen(c, state, b);
 }
-
-
-// Its GL programs made now (gfx::precompilePrograms, at start-up), as their first use would: no compile in play.
-void precompilePrograms()
-{
-    if (!debugProgram && !debugFailed)
-    {
-        debugProgram = gfx::glProgram(debugVs, debugFs, "vr foveated debug");
-        debugFailed  = !debugProgram;
-        gfx::ownDeferred(debugProgram, &debugFailed);
-    }
-}
-
 const char* gazeStatus()
 {
     if (vr_foveated.value == 0.f)
     {
         return "Foveation: off";
     }
-    if (support == 0)
+    if (!supported() && qvk_device()->name[0] && !qvk_device()->tiler)
     {
-        return "Foveation: needs an NVIDIA graphics card";
+        return "Foveation: fragment shading rate unavailable";
     }
     const Backend* const be = backend();
     if (!be)
@@ -623,8 +400,8 @@ void gazeTest_f()
         Con_Printf("%s: eye tracker %d, status \"%s\"\n", name, tracker ? 1 : 0, gazeStatus());
         if (tracker)
         {
-            tally.check(gazed && za::abs(on.x - want.x) <= static_cast<float>(tileWidth) &&
-                            za::abs(on.y - want.y) <= static_cast<float>(tileHeight),
+            tally.check(gazed && za::abs(on.x - want.x) <= static_cast<float>(tileX()) &&
+                            za::abs(on.y - want.y) <= static_cast<float>(tileY()),
                         name,
                         "mock gaze: the centre follows it");
             tally.check(ZA_STRSTR(gazeStatus(), "your eyes") != nullptr, name, "the menu line says the eyes");

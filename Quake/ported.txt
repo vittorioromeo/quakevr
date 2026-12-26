@@ -182,3 +182,8 @@ vr/vr_backend_openxr_panel.cpp
 vr/vr_backend_openxr_quest.cpp
 vr/vr_xr_runtime.cpp
 vr/vr_xr_runtime.hpp
+# E3
+vr/vr_dynres.cpp
+vr/vr_dynres.hpp
+vr/vr_foveated.cpp
+vr/vr_foveated.hpp

@@ -11,8 +11,8 @@
 #include "cmd.h"
 #include "console.h"
 #include "keys.h"
-#include "glquake.h"
-#include "vr_gfx.hpp"
+#include "qvk_programs.h"
+#include "r_passes.h"
 #include "vr_glutil.hpp"
 #include "vr_main.hpp"
 #include "vr_profile.hpp"
@@ -25,7 +25,6 @@
 #include "vr_ad.hpp"
 #include "vr_presets.hpp"
 #include "host.h"
-#include "q_gltypes.h"
 
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Math/Abs.hpp"
@@ -86,15 +85,6 @@ struct FightStats
     int                opened = 0;
 };
 FightStats fightStats;
-
-GLuint loadProgram = 0;
-bool   loadFailed  = false;
-
-constexpr const char* loadVs = gfx::fullscreenTriangleVs;
-
-// Work: the loop's iterations a pixel; Zero: 0 (a uniform, so the compiler can't drop the loop). Alpha 0 over alpha
-// blending: no pixel changes.
-constexpr const char* loadFs = ""; // Quake/shaders/post/dynres_load.frag
 
 [[nodiscard]] bool dynresEnabled()
 {
@@ -499,48 +489,19 @@ bool statusLine(char* out, int size)
     return true;
 }
 
-void testLoad(qvk_cmd* /* c */, const r_view_t& v)
+void testLoad(qvk_cmd* c, const r_view_t& v)
 {
     const float load = za::min(za::abs(vr_dynres_test_load.value), 1000.f);
     if (load <= 0.f || v.width <= 0 || v.height <= 0)
     {
         return;
     }
-    if (vr_dynres_test_load.value < 0.f && v.eye == 1)
+    if (vr_dynres_test_load.value < 0.f && v.eye + v.eyes >= 2)
     {
         Cvar_SetValueQuick(&vr_dynres_test_load, 0.f); // a one-frame pulse: this frame's eyes, then none
     }
-    if (!loadProgram && !loadFailed)
-    {
-        loadProgram = gfx::glProgram(loadVs, loadFs, "vr dynres test load");
-        loadFailed  = !loadProgram;
-        gfx::ownDeferred(loadProgram, &loadFailed);
-    }
-    if (!loadProgram)
-    {
-        return;
-    }
-    const GLuint bound = GL_BoundDrawFramebuffer();
-    GL_BindFramebufferFunc(GL_FRAMEBUFFER, framebufs.composite.fbo);
-    glViewport(0, 0, v.width, v.height);
-    GL_SetState(GLS_BLEND_ALPHA | GLS_NO_ZTEST | GLS_NO_ZWRITE | GLS_CULL_NONE | GLS_ATTRIBS(0));
-    GL_UseProgram(loadProgram);
-    GL_Uniform1fFunc(0, load * 64.f);
-    GL_Uniform1fFunc(1, 0.f);
-    glDrawArrays(GL_TRIANGLES, 0, 3);
-    GL_BindFramebufferFunc(GL_FRAMEBUFFER, bound);
+    constexpr qvk_state state{.program = QVK_DYNRES_LOAD, .vertex = QVK_V_NONE, .blend = QVK_BLEND_ALPHA, .cull = QVK_CULL_NONE};
+    const qvk_block_dynres_load args{.Work = load * 64.f, .Zero = 0.f};
+    gfx::fullscreen(c, state, args);
 }
-
-
-// Its GL programs made now (gfx::precompilePrograms, at start-up), as their first use would: no compile in play.
-void precompilePrograms()
-{
-    if (!loadProgram && !loadFailed)
-    {
-        loadProgram = gfx::glProgram(loadVs, loadFs, "vr dynres test load");
-        loadFailed  = !loadProgram;
-        gfx::ownDeferred(loadProgram, &loadFailed);
-    }
-}
-
 } // namespace qvr::dynres

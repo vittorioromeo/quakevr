@@ -180,7 +180,9 @@ typedef struct {
 } qvk_init_desc;
 bool qvk_init (const qvk_init_desc *d);                                                      // false: said why, in a message box
 void qvk_shutdown (void);
-typedef struct { bool tiler /* -vkmobile too */, subsampled, dynamic_blend, viewport_index /* no Quest, nor -vkmobile */, foveation, multiview, hdr, second_queue; int max_samples, max_image; uint64_t memory; char name[64], driver[64]; } qvk_caps;
+typedef struct { bool tiler /* -vkmobile too */, subsampled, dynamic_blend, viewport_index /* no Quest, nor -vkmobile */, foveation, multiview, hdr, second_queue; // KHR_fragment_shading_rate. Bits of the sample counts supported at each square rate.
+    bool layered_rate; int rate_width, rate_height; uint32_t rate2, rate4;
+    int max_samples, max_image; uint64_t memory; char name[64], driver[64]; } qvk_caps;
 const qvk_caps *qvk_device (void);
 typedef struct { int width, height, vsync; bool hdr; } qvk_window_mode;
 void      qvk_window_set (const qvk_window_mode *m);

@@ -922,8 +922,6 @@ void canvasBlendAlpha()
 static void submitPrograms() // (the unported modules' own: VR_PrecompileProgramsBegin)
 {
     visor::precompilePrograms();
-    dynres::precompilePrograms();
-    foveated::precompilePrograms();
     lighting::precompilePrograms();
     stereo::precompilePrograms();
     water::precompilePrograms();

@@ -24,6 +24,8 @@
 #include "vr_body.hpp"
 #include "vr_envmap.hpp"
 #include "vr_foveated.hpp"
+#include "cvars/vr_cvars_misc_f.hpp"
+#include "cvars/vr_cvars_xr.hpp"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
@@ -1314,12 +1316,35 @@ void shootEyes(const r_view_t* views, int count, const EyeFrame& f, const qvk_im
 }
 
 // Both eyes of this frame, drawn and given to the runtime; false: it gave no images. The mirror's pictures in `shown`.
+// Debug only. A single eye per pass keeps the ring in its own lens coordinates,
+// and samples the same layer that was attached to the scene.
+void showRates(r_view_t v, const EyeFrame& f, qvk_stream stream, qvk_image image, int layer, bool runtime)
+{
+    const bool     flipped = stream == QVK_EYES;
+    const auto     part    = flipped ? f.part() : v.area;
+    const qvk_pass pass{.name    = "foveation debug",
+                        .color   = {{.image = image, .layer = layer, .load = QVK_LOAD}},
+                        .flipped = flipped,
+                        .area    = part};
+    R_EyesBlockFlipped(&v, image, flipped ? &part : nullptr);
+    auto* c = R_BeginPass(stream, &pass, 1, &v);
+    qvk_set_view(c, &v.set);
+    const auto zones = (runtime || vr_foveated_debug.value >= 2.f)
+                           ? foveated::runtimeZones(za::max(1, static_cast<int>(vr_xr_foveation.value)),
+                                                    vr_xr_foveation_offset.value)
+                           : foveated::DensityZones{};
+    foveated::drawDebug(c, v.eye, part.w, part.h, f.drawnWidth, f.drawnHeight, zones);
+    R_EndPass(c);
+}
+
 [[nodiscard]] bool renderEyes(Backend& be, const EyeFrame& f, Shown shown[2])
 {
-    bool single = stereosingle::wanted();
-    const char* why = !single                ? nullptr
-                      : temporal::wanted()   ? "temporal antialiasing"
-                      : spacewarp::frameOn() ? "SpaceWarp"
+    const int samples = sampleCount(temporal::eyeFsaa(vid_fsaa.value));
+    bool      single  = stereosingle::wanted();
+    const char* why = !single                       ? nullptr
+                      : !foveated::layered(samples) ? "the device only supports one shading rate layer"
+                      : temporal::wanted()          ? "temporal antialiasing"
+                      : spacewarp::frameOn()        ? "SpaceWarp"
                       : resampling && !upscale::resamplesBilinearly(f.drawnWidth, f.drawnHeight, f.imageWidth, f.imageHeight)
                           ? "an upscaling pass"
                           : nullptr;
@@ -1347,7 +1372,6 @@ void shootEyes(const r_view_t* views, int count, const EyeFrame& f, const qvk_im
         return false;
     }
 
-    const int samples = sampleCount(temporal::eyeFsaa(vid_fsaa.value)); // (no MSAA under TAA)
     useView(f.allocatedWidth, f.allocatedHeight, f.drawnWidth, f.drawnHeight);
     useSamples(samples, f.allocatedWidth, f.allocatedHeight);
     temporal::beginFrame(ViewSize{f.allocatedWidth, f.allocatedHeight, f.drawnWidth, f.drawnHeight}, samples);
@@ -1394,6 +1418,12 @@ void shootEyes(const r_view_t* views, int count, const EyeFrame& f, const qvk_im
     const int targetWidth  = direct ? f.imageWidth : f.allocatedWidth; // (a pass's targets are of one size)
     const int targetHeight = direct ? f.imageHeight : f.allocatedHeight;
     ensureEyes(views, count, targetWidth, targetHeight, temporal::wanted() ? R_TARGET_MOTION : 0);
+    for (int i = 0; i < count; ++i)
+    {
+        auto& v = views[i];
+        v.rate  = direct ? be.eyeDensity(v.eye)
+                         : foveated::rateImage(v.eye, v.eyes, v.width, v.height, targetWidth, targetHeight, samples);
+    }
     const bool shot   = vr_eyeshot.value > 0.f;
     const bool withUi = !shot || vr_eyeshot.value >= 3.f; // (else after the picture was taken: shootEyes)
     {
@@ -1461,6 +1491,14 @@ void shootEyes(const r_view_t* views, int count, const EyeFrame& f, const qvk_im
             postToImages(views, count, f, images, withUi);
         }
     }
+    if (vr_foveated_debug.value != 0.f)
+    {
+        for (int eye = 0; eye < 2; ++eye)
+        {
+            const auto one = eyeOf(views[count == 2 ? eye : 0], eye);
+            showRates(one, f, QVK_EYES, images[eye], f.layer(eye), direct && be.eyeImagesFoveated());
+        }
+    }
     qvk_submit(QVK_EYES);
     if (shot)
     {
@@ -1509,6 +1547,10 @@ void shootEyes(const r_view_t* views, int count, const EyeFrame& f, const qvk_im
                one.area,
                false,
                {.on = true, .headText = vr_mirror_hide_hud_text.value == 0.f && !recordingClean()});
+        if (vr_foveated_debug.value != 0.f)
+        {
+            showRates(one, f, QVK_VIEWS, one.composite, layer, false);
+        }
         shown[eye] = shownOf(one, layer, viewStates[eye]);
     }
     // The last eye's between frames, whichever the window shows: tools and effects start from its vieworg.
@@ -1740,6 +1782,7 @@ void releaseTargets()
 {
     const bool held = leftCamera().allocatedWidth || spectatorCamera.allocatedWidth;
     returnBorrowed();
+    foveated::release();
     freeCamera(eyeCameras[0]);
     freeCamera(eyeCameras[1]);
     freeCamera(spectatorCamera);

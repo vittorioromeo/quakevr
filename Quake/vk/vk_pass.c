@@ -430,6 +430,32 @@ void vk_passes_open (void)
 		texelmin[1] = rates.minFragmentShadingRateAttachmentTexelSize.height;
 		texelmax[0] = rates.maxFragmentShadingRateAttachmentTexelSize.width;
 		texelmax[1] = rates.maxFragmentShadingRateAttachmentTexelSize.height;
+        vk_caps.rate_width = (int)texelmax[0];
+        vk_caps.rate_height = (int)texelmax[1];
+        vk_caps.layered_rate = rates.layeredShadingRateAttachments;
+        vk_caps.rate2 = vk_caps.rate4 = 0;
+        // A 4x4 fragment isn't universal, and with MSAA a device can offer fewer rates.
+        uint32_t count = 0;
+        if (vkGetPhysicalDeviceFragmentShadingRatesKHR && vkGetPhysicalDeviceFragmentShadingRatesKHR (vk.gpu, &count, NULL) == VK_SUCCESS && count)
+        {
+            VkPhysicalDeviceFragmentShadingRateKHR *list = calloc (count, sizeof (*list));
+            if (list)
+            {
+                for (uint32_t i = 0; i < count; ++i)
+                    list[i].sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FRAGMENT_SHADING_RATE_KHR;
+                if (vkGetPhysicalDeviceFragmentShadingRatesKHR (vk.gpu, &count, list) == VK_SUCCESS)
+                    for (uint32_t i = 0; i < count; ++i)
+                    {
+                        const VkExtent2D size = list[i].fragmentSize;
+                        if (size.width == 2 && size.height == 2)
+                            vk_caps.rate2 |= list[i].sampleCounts;
+                        else if (size.width == 4 && size.height == 4)
+                            vk_caps.rate4 |= list[i].sampleCounts;
+                    }
+                free (list);
+            }
+        }
+        Con_SafePrintf ("vk: shading rate tile %dx%d, layers %d, 2x2 samples 0x%x, 4x4 samples 0x%x\n", vk_caps.rate_width, vk_caps.rate_height, vk_caps.layered_rate, vk_caps.rate2, vk_caps.rate4);
 	}
 }
 
@@ -538,7 +564,11 @@ static void AttachMap (open_t *o, qvk_image image, bool density)
 	const VkImageLayout	 layout = density ? VK_IMAGE_LAYOUT_FRAGMENT_DENSITY_MAP_OPTIMAL_EXT : VK_IMAGE_LAYOUT_FRAGMENT_SHADING_RATE_ATTACHMENT_OPTIMAL_KHR;
 	const int			 at = r->count, layers = slot ? vk_image_layers (&slot->desc) : 0;
 	qvk_view_of			 of = {.levels = 1, .layers = q_min (r->views, layers)};
-	if (!slot || !(o->views[at] = vk_image_view (image, &of, true)))
+	// The runtime supplies a density map with the same layers as the colour image.
+    // In a two-pass frame the right eye starts at layer one even for a tile-only scene.
+    if (density && r->views == 1 && layers > 1)
+        of.layer = o->c->chain[0].color[0].layer;
+    if (!slot || !(o->views[at] = vk_image_view (image, &of, true)))
 		return;
 	r->count++;
 	r->att[at] = (attachment_t) {slot->format,
