@@ -477,7 +477,6 @@ void carryPose(hands::State& s, int h, const glm::vec3& aim)
     flatbulk::Fit&        fit = gs().fit[h];
     const int             ent = held::placeInHand(h, origin, axes, both, other);
     const hands::State&   s   = hands::current();
-    held::Outline outer, inHand;
     if (ent == 0 || both || !s.valid)
     {
         return ent == 0 && fit.on && fit.ent == held::heldEntity(h);
@@ -500,6 +499,7 @@ void carryPose(hands::State& s, int h, const glm::vec3& aim)
     if (flatbulk::fits(fit, ent, origin, axes, lens, shape, options, shoulder))
         return fit.on;
 
+    held::Outline outer, inHand;
     held::outerPoints(shape, outer, inHand);
     // Keep the previous target while its weight fades if the new fit is inactive.
     fit.shape = shape;

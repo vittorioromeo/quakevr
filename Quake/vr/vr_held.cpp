@@ -33,6 +33,8 @@
 #include "vr_backend.hpp"
 #include "vr_geom_closest.hpp"
 #include "vr_held.hpp"
+#include "vr_limbmodel.hpp"
+#include "Zancle/Base/Strstr.hpp"
 #include "vr_disarmhull.hpp"
 #include "vr_box3d.hpp"
 #include "vr_climb.hpp"
@@ -142,7 +144,8 @@ bool drawnAs(int num, DrawnAs& out)
         out.offset      = net->offset;
     }
     out.size  = ENTSCALE_DECODE(e.scale);
-    out.frame = e.frame;
+    // Only a limb uses frame as its root. Other outlines always use pose zero.
+    out.frame = e.frame && ZA_STRSTR(out.model->name, limbmodel::suffix) ? e.frame : 0;
     return true;
 }
 
