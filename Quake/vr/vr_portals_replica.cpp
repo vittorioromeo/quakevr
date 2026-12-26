@@ -151,11 +151,17 @@ bool viewReady(const qmodel_t* world, bool refresh)
         return local->prepare(world, refresh);
     return remote.ready() && mapresources::isReplica(world);
 }
+// The server decides which triggers are carried by gates. A low-cost
+// renderer can still aim through those gates using the replicated geometry.
+bool remoteWalk()
+{
+    return remote.ready() && remote.walking;
+}
 bool viewWalk(bool ensure)
 {
     if (const auto* local = localSource())
         return local->walk(ensure);
-    return remote.ready() && remote.walking && enabled() && vr_portals.value > 0.f && vr_portals_walk.value > 0.f;
+    return remoteWalk() && enabled() && vr_portals.value > 0.f && vr_portals_walk.value > 0.f;
 }
 bool viewOpen(const Side& side, bool playerOnly)
 {

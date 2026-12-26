@@ -733,7 +733,7 @@ Aim resolve(int seat, const glm::vec3& start, const glm::vec3& end)
     const auto move = [](const glm::vec3& from, const glm::vec3& mins, const glm::vec3& maxs, const glm::vec3& to, int type)
     { return worldtrace::move(from, mins, maxs, to, type); };
     const auto open    = [](const Side& side) { return viewOpen(side, false); };
-    const bool through = viewWalk() && (local || serverFollows(seat));
+    const bool through = local ? viewWalk() : remoteWalk() && serverFollows(seat);
     return resolveIn({move, through ? &viewGates() : nullptr, open, local ? plain.list : remotePlain()}, lo, hi, start, end);
 }
 

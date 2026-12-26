@@ -97,6 +97,7 @@ const Source* localSource();
 [[nodiscard]] const za::Vector<teleport::PlainTeleporter>& remotePlain();
 [[nodiscard]] const GateSet& viewGates();
 [[nodiscard]] bool           viewReady(const qmodel_t* world, bool refresh = false);
+[[nodiscard]] bool           remoteWalk();
 [[nodiscard]] bool           viewWalk(bool ensure = true);
 [[nodiscard]] bool           viewOpen(const Side& side, bool playerOnly);
 [[nodiscard]] Side           viewReverse(const Side& entry);
