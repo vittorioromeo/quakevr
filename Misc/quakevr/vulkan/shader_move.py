@@ -7,7 +7,7 @@ through read_table(). `next` still has the strings when this tree has empty ones
   shader_move.py                              write the files (after --empty: the numbers alone)
   shader_move.py --check                      do the files still say what the strings say, and is there a text in C that no line of moved.txt names?
                                               (after --empty: are the strings empty, the numbers the same)
-  shader_move.py --empty                      if the files say what the strings say: leave an empty string under each old name
+  shader_move.py --empty                      if the files say what the strings say: leave an empty string under each old name, its file named beside it
   shader_move.py --ref next --out <folder>    the files as a commit's strings give them, into another folder
   shader_move.py --prove <dumps> --out <folder> [--sdk <Vulkan SDK>]
         the proof: every word of each text, in every #if; then every stage that shader_dump.py's runs gave the driver, and those no run
@@ -616,9 +616,11 @@ def empty(mover):
             continue
         a, b = d.span
         new, text = ' {""}' if d.tokens[0].text == "{" else ' ""', mover.src.read(source)
+        said = " // in the files of the texts that name it" if home == "-" else f" // Quake/shaders/{home}"
         if text[b:b + 1] == ";":
             b += re.match(r";[ \t]*(?://[^\n]*)?", text[b:]).end()
             new += ";"
+        new += said
         if text[:b].rstrip(" \t").endswith("\\\n"):
             new += "\n"  # (the empty line that ends a macro)
         cuts[source].append(((a, b), new))
@@ -991,6 +993,8 @@ def main():
                 raise Bad("the files don't say what the strings say: nothing is taken out")
             return empty(mover)
         if args.prove or args.faults:
+            if not args.ref and is_emptied(mover):
+                raise Bad("this tree's strings are empty: there is nothing to compare. --ref <commit> takes them from one that has them")
             if not args.out:
                 raise Bad("--prove and --faults need --out, a folder for some 2 GB")
             if args.prove:
