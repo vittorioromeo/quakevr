@@ -12,10 +12,15 @@
 #include "console.h"
 #include "vr_device.hpp"
 #include "vr_backend.hpp"
+#include "cvars/vr_cvars_misc_d.hpp"
 #include "cvars/vr_cvars_misc_f.hpp"
 #include "cvars/vr_cvars_misc_m.hpp"
 #include "cvars/vr_cvars_mock.hpp"
 #include "cvars/vr_cvars_misc_u.hpp"
+#include "cvars/vr_cvars_xr.hpp"
+#include "vr_eyecheck.hpp"
+#include "vr_dynres.hpp"
+#include "host.h"
 #include "tunables/vr_tunables_misc_f.hpp"
 #include "vr_glutil.hpp"
 #include "vr_profile.hpp"
@@ -52,6 +57,8 @@ struct RateCache
     Eye                       eye[2]{};
     qvk_image                 single[2]{}, both{};
     za::Vector<unsigned char> texels;
+    bool                      eased{}; // vr_xr_foveation_dynamic: a level less now
+    double                    roomSince{}, easeAfter{};
 };
 mem::Device<RateCache> rates;
 
@@ -139,16 +146,63 @@ void computeRates(int                  width,
     }
 }
 
+// The wanted foveation: 0 none. The PC's vr_foveated; on a headset by itself Quest Foveation's level (vr_xr_foveation),
+// with or without the runtime's own map: 1 low to 3 high, 4 high with its centre lower.
+[[nodiscard]] int level()
+{
+    if (!VR_Android())
+    {
+        return static_cast<int>(vr_foveated.value);
+    }
+    const int l = static_cast<int>(eyecheck::foveation());
+    return l > 1 && rates.eased ? l - 1 : l;
+}
+
+// vr_xr_foveation_dynamic: a level less while the GPU has room, as the runtime does with its own map: once dynamic
+// resolution has been at its full scale for two seconds; back as soon as it drops, and then not again for ten.
+void ease()
+{
+    if (!VR_Android() || vr_xr_foveation_dynamic.value == 0.f || vr_dynres.value == 0.f)
+    {
+        rates.eased     = false;
+        rates.roomSince = realtime;
+        return;
+    }
+    if (dynres::scale() < dynres::allocationScale() - 0.01f)
+    {
+        rates.easeAfter = rates.eased ? realtime + 10.0 : rates.easeAfter;
+        rates.eased     = false;
+        rates.roomSince = realtime;
+    }
+    else if (realtime - rates.roomSince > 2.0 && realtime > rates.easeAfter)
+    {
+        rates.eased = true;
+    }
+}
+
 // The angles (degrees from the view axis) within which the shading is full rate, and 2x2; 4x4 beyond.
 void radii(float& inner, float& outer)
 {
-    // conservative, balanced, aggressive
+    // conservative, balanced, aggressive; the headset's low, medium, high, high (top)
     constexpr float presets[3][2] = {{45.f, 60.f}, {35.f, 50.f}, {25.f, 40.f}};
-    const int       preset        = za::clamp(static_cast<int>(vr_foveated.value), 1, 3) - 1;
-    inner                         = vr_foveated_inner.value > 0.f ? vr_foveated_inner.value : presets[preset][0];
-    outer                         = vr_foveated_outer.value > 0.f ? vr_foveated_outer.value : presets[preset][1];
-    inner                         = za::clamp(inner, 5.f, 89.f);
-    outer                         = za::clamp(outer, inner, 89.f);
+    constexpr float quest[4][2]   = {{45.f, 60.f}, {40.f, 55.f}, {35.f, 50.f}, {35.f, 50.f}};
+    const float (&zones)[2] = VR_Android() ? quest[za::clamp(level(), 1, 4) - 1] : presets[za::clamp(level(), 1, 3) - 1];
+    inner = vr_foveated_inner.value > 0.f ? vr_foveated_inner.value : zones[0];
+    outer = vr_foveated_outer.value > 0.f ? vr_foveated_outer.value : zones[1];
+    inner = za::clamp(inner, 5.f, 89.f);
+    outer = za::clamp(outer, inner, 89.f);
+}
+
+// A headset's zones moved up (vr_xr_foveation_offset, degrees) and, high (top), down: the top of the view reduced more.
+// As a tangent.
+[[nodiscard]] float zonesUp()
+{
+    if (!VR_Android())
+    {
+        return 0.f;
+    }
+    constexpr float highTop = -11.f;
+    return za::tan(glm::radians((level() >= 4 ? highTop : 0.f) + za::clamp(vr_xr_foveation_offset.value, -30.f, 30.f)));
 }
 
 [[nodiscard]] bool sameLens(const upscale::Lens& a, const upscale::Lens& b)
@@ -167,8 +221,12 @@ void fill(qvk_image texture, int layer, int eye, int width, int height, int samp
     }
     float inner{}, outer{};
     radii(inner, outer);
-    bool       gazed{};
-    const auto centre = part ? lens.centre : fovealCentre(eye, lens, width, height, gazed);
+    bool gazed{};
+    auto centre = part ? lens.centre : fovealCentre(eye, lens, width, height, gazed);
+    if (!gazed)
+    {
+        centre.y += zonesUp() * lens.pixelsPerTangent.y * (part ? -1.f : 1.f); // (flipped: up is towards row 0)
+    }
     const bool sameSetup = !renewed && img.texture.id == texture.id && img.width == width && img.height == height &&
                            img.samples == samples && sameLens(img.lens, lens) && img.inner == inner && img.outer == outer;
     if (sameSetup && img.centre == centre)
@@ -222,12 +280,12 @@ bool supported()
 
 bool layered(int samples)
 {
-    return !supported() || vr_foveated.value < 1.f || !(qvk_device()->rate2 & samples) || qvk_device()->layered_rate;
+    return !supported() || level() < 1 || !(qvk_device()->rate2 & samples) || qvk_device()->layered_rate;
 }
 
 qvk_image rateImage(int eye, int views, int width, int height, int allocatedWidth, int allocatedHeight, int samples)
 {
-    if (vr_foveated.value < 1.f || !supported() || !(qvk_device()->rate2 & samples) || width <= 0 || height <= 0)
+    if (level() < 1 || !supported() || !(qvk_device()->rate2 & samples) || width <= 0 || height <= 0)
     {
         return {};
     }
@@ -251,7 +309,11 @@ qvk_image rateImage(int eye, int views, int width, int height, int allocatedWidt
 
 qvk_image rateImageFlipped(int eye, int views, const qvk_rect& part, int width, int height, int samples)
 {
-    if (vr_foveated.value < 1.f || !supported() || !(qvk_device()->rate2 & samples) || part.w <= 0 || part.h <= 0)
+    if (eye == 0)
+    {
+        ease();
+    }
+    if (level() < 1 || !supported() || !(qvk_device()->rate2 & samples) || part.w <= 0 || part.h <= 0)
     {
         return {};
     }
@@ -307,10 +369,10 @@ void drawDebug(qvk_cmd* c, int eye, int width, int height, int sceneWidth, int s
     {
         return;
     }
-    const auto& img = rates.eye[eye];
-    const bool hasRates = vr_foveated.value >= 1.f && img.texture.id && img.width == sceneWidth && img.height == sceneHeight;
-    const auto lens = upscale::lens(eye, width, height);
-    const bool ring = vr_upscale.value >= 1.f && upscale::radiusTangent() > 0.f;
+    const auto& img      = rates.eye[eye];
+    const bool  hasRates = level() >= 1 && img.texture.id && img.width == sceneWidth && img.height == sceneHeight;
+    const auto  lens     = upscale::lens(eye, width, height);
+    const bool  ring     = vr_upscale.value >= 1.f && upscale::radiusTangent() > 0.f;
     if (!hasRates && !ring && quest.gain <= 0.f)
     {
         return;
@@ -329,7 +391,7 @@ void drawDebug(qvk_cmd* c, int eye, int width, int height, int sceneWidth, int s
 }
 const char* gazeStatus()
 {
-    if (vr_foveated.value == 0.f)
+    if (level() == 0)
     {
         return "Foveation: off";
     }

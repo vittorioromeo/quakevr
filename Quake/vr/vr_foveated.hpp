@@ -1,5 +1,5 @@
-// vr_foveated.hpp -- per-eye variable-rate shading for the scene. The PC uses the
-// driver's shading-rate tile size. The Quest uses the runtime's density maps.
+// vr_foveated.hpp -- per-eye variable-rate shading for the scene, in tiles of the driver's size: the PC's (vr_foveated) and
+// the Quest 3's (vr_xr_foveation). A Quest without a rate image has the runtime's density maps (vr_backend_openxr_quest.cpp).
 
 #pragma once
 

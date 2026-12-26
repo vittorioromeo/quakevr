@@ -839,10 +839,31 @@ static bool Extra (const extension_t *e)
 
 static VkBool32 *Bit (features_t *f, size_t offset) { return (VkBool32 *) ((byte *) f + offset); }
 
+// A device has a density map or shading rates, never both switched on. A headset whose GPU takes a rate image of a layer an eye
+// (the Quest 3; not the Quest 2 and Pro) has the rates: they reach finer than the driver's bins, and what must stay sharp in the
+// periphery can (QVK_FULL_RATE). -vkmap: its density map all the same; -vkrates: the rates with -vkmobile too.
+static bool headrates;
+static bool RatesOnHead (VkPhysicalDevice gpu, const offered_t *offered)
+{
+	VkPhysicalDeviceFragmentShadingRateFeaturesKHR	 f = {.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FRAGMENT_SHADING_RATE_FEATURES_KHR};
+	VkPhysicalDeviceFragmentShadingRatePropertiesKHR r = {.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FRAGMENT_SHADING_RATE_PROPERTIES_KHR};
+	VkPhysicalDeviceFeatures2						 features2 = {.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2, .pNext = &f};
+	VkPhysicalDeviceProperties2						 properties2 = {.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PROPERTIES_2, .pNext = &r};
+#ifdef __ANDROID__
+	const bool wanted = !COM_CheckParm ("-vkmap");
+#else
+	const bool wanted = COM_CheckParm ("-vkrates") != 0;
+#endif
+	if (!vk_on11 || !wanted || !Offers (offered, VK_KHR_FRAGMENT_SHADING_RATE_EXTENSION_NAME))
+		return false;
+	vkGetPhysicalDeviceFeatures2 (gpu, &features2);
+	vkGetPhysicalDeviceProperties2 (gpu, &properties2);
+	return f.pipelineFragmentShadingRate && f.attachmentFragmentShadingRate && r.layeredShadingRateAttachments;
+}
+
 static bool Mine (const extension_t *e, bool window)
 {
-	// A device has a density map or shading rates, never both switched on. -vkrates: a headset's rates.
-	if (vk_on11 && COM_CheckParm ("-vkrates"))
+	if (headrates)
 	{
 		if (strstr (e->name, "fragment_density_map"))
 			return false;
@@ -922,6 +943,7 @@ static bool Check (VkPhysicalDevice gpu, bool window, char *lacks, size_t size)
 	}
 
 	offered = DeviceOffers (gpu);
+	headrates = RatesOnHead (gpu, &offered);
 	numask = 0;
 	for (i = 0; i < countof (extensions); i++)
 	{
