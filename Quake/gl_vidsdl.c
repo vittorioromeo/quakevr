@@ -140,15 +140,13 @@ cvar_t		vid_saveresize = {"vid_saveresize", "0", CVAR_ARCHIVE};
 cvar_t		vid_gamma = {"gamma", "1", CVAR_ARCHIVE}; //johnfitz -- moved here from view.c
 cvar_t		vid_contrast = {"contrast", "1", CVAR_ARCHIVE}; //QuakeSpasm, MarkV
 
-void TexMgr_Anisotropy_f (cvar_t *var);
-void TexMgr_CompressTextures_f (cvar_t *var);
+void TexMgr_Anisotropy_f (cvar_t *var); // QVR: Vulkan
 void SCR_PixelAspect_f (cvar_t *cvar);
 
 void VID_RecalcInterfaceSize (void);
 
 extern cvar_t gl_texture_anisotropy;
-extern cvar_t gl_texturemode;
-extern cvar_t gl_compress_textures;
+extern cvar_t gl_texturemode; // QVR: Vulkan
 extern cvar_t gl_lodbias;
 extern cvar_t r_softemu_metric;
 extern cvar_t r_particles;
@@ -1177,8 +1175,7 @@ void	VID_Init (void)
 		"vid_fsaa",
 		"vid_desktopfullscreen",
 		"vid_borderless",
-		"gl_texture_anisotropy",
-		"gl_compress_textures",
+		"gl_texture_anisotropy", // QVR: Vulkan
 		"r_softemu_metric",
 		"scr_pixelaspect",
 		// QVR BEGIN: GL safe mode, decided before the window opens (vr/vr_glsafe.cpp)
@@ -1227,10 +1224,7 @@ void	VID_Init (void)
 	Cvar_RegisterVariable (&gl_texture_anisotropy);
 	Cvar_SetCallback (&gl_texture_anisotropy, &TexMgr_Anisotropy_f);
 
-	Cvar_RegisterVariable (&gl_compress_textures);
-	Cvar_SetCallback (&gl_compress_textures, TexMgr_CompressTextures_f);
-
-	Cvar_RegisterVariable (&r_softemu_metric);
+	Cvar_RegisterVariable (&r_softemu_metric); // QVR: Vulkan
 
 	Cvar_RegisterVariable (&scr_pixelaspect);
 	Cvar_SetCallback (&scr_pixelaspect, SCR_PixelAspect_f);

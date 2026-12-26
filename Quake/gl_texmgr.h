@@ -26,13 +26,14 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "q_defs.h"
 #include "q_gl.h"
 #include "gl_model.h"
+#include "vk/qvk.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 // QVR END
 
-//gl_texmgr.h -- fitzquake's texture manager. manages opengl texture images
+//gl_texmgr.h -- fitzquake's texture manager. manages the texture images
 
 typedef enum
 {
@@ -66,17 +67,15 @@ typedef uintptr_t src_offset_t;
 
 typedef struct gltexture_s {
 //managed by texture manager
-	GLenum			target;
-	GLuint			texnum;
-	GLuint64		bindless_handle;
+	qvk_tex			texnum; //what shaders sample: its image with its flags' sampler; 0: it has none (black). A draw takes it by TexMgr_Use // QVR: Vulkan
+	qvk_image		image;
 	struct gltexture_s	*next;
 	qmodel_t		*owner;
 //managed by image loading
 	char			name[64];
-	unsigned short		width; //size of image as it exists in opengl
-	unsigned short		height; //size of image as it exists in opengl
-	unsigned short		depth; //size of image as it exists in opengl
-	unsigned char		compression; //compression rate (1 = uncompressed)
+	unsigned short		width; //size of the image // QVR: Vulkan
+	unsigned short		height; //size of the image
+	unsigned short		depth; //size of the image: an array's layers, else 1
 	textureflags_t		flags;
 	char			source_file[MAX_QPATH]; //relative filepath to data source, or "" if source is in memory
 	src_offset_t		source_offset; //byte offset into file, or memory address
@@ -87,7 +86,7 @@ typedef struct gltexture_s {
 	signed char			shirt; //0-13 shirt color, or -1 if never colormapped
 	signed char			pants; //0-13 pants color, or -1 if never colormapped
 //used for rendering
-	int			visframe; //matches r_framecount if texture was bound this frame
+	int			visframe; //matches r_framecount if texture was used this frame (TexMgr_Use) // QVR: Vulkan
 } gltexture_t;
 
 extern gltexture_t *notexture;
@@ -101,7 +100,7 @@ extern unsigned int d_8to24table_fbright[256];
 extern unsigned int d_8to24table_nobright[256];
 extern unsigned int d_8to24table_conchars[256];
 
-extern GLint gl_max_texture_size;
+extern int gl_max_texture_size; // QVR: Vulkan
 
 typedef enum
 {
@@ -128,8 +127,7 @@ typedef enum
 
 typedef struct
 {
-	int	magfilter;
-	int	minfilter;
+	qboolean	smooth; // magnified linear // QVR: Vulkan
 	const char  *name;
 	const char  *uiname;
 } glmode_t;
@@ -158,9 +156,8 @@ int TexMgr_SetTweakScope (int id); // QVR (textweaks; vr/iw/gl_texmgr_tweaks.c):
 int TexMgr_TweakOf (const gltexture_t *glt); // QVR (textweaks): ... whose one is
 void TexMgr_RebakeTweak (int id, qboolean colours, qboolean relief); // QVR (textweaks): ... uploaded again with its look, in place
 void TexMgr_Init (void);
-void TexMgr_ReadbackTest (int *passed, int *failed, int *skipped); // QVR: vr_gles_readback_test's part
-void TexMgr_DeleteTextureObjects (void);
 void TexMgr_ApplySettings (void);
+void TexMgr_SetCanvasBias (float bias); // QVR: what QVK_CANVAS_BIAS means, from the frame after the next TexMgr_ApplySettings on
 qboolean TexMgr_UsesFilterOverride (void);
 int TexMgr_NearestKind (void); // QVR
 
@@ -170,7 +167,6 @@ gltexture_t *TexMgr_LoadImage (qmodel_t *owner, const char *name, int width, int
 gltexture_t *TexMgr_LoadImageEx (qmodel_t *owner, const char *name, int width, int height, int depth, enum srcformat format,
 			       byte *data, const char *source_file, src_offset_t source_offset, unsigned flags);
 void TexMgr_ReloadImage (gltexture_t *glt, int shirt, int pants);
-void TexMgr_ReloadImages (void);
 qboolean TexMgr_GrowLightmap (gltexture_t *glt, int height, byte *data); // QVR (brushgrow): taller, its rows kept on the GPU
 void TexMgr_ReloadNobrightImages (void);
 
@@ -178,8 +174,15 @@ int TexMgr_Pad(int s);
 int TexMgr_SafeTextureSize (int s);
 int TexMgr_PadConditional (int s);
 
-// TEXTURE BINDING & TEXTURE UNIT SWITCHING
+// QVR BEGIN: Vulkan
+// TEXTURES IN DRAWS
 
+qvk_tex TexMgr_Use (gltexture_t *glt); // for a draw's block or a view: its texnum, marked as used this frame. NULL: nulltexture's
+extern qvk_tex gl_palette_lut; // the palette's nearest colours (3D, uint)
+qvk_range GLPalette_Range (int palette); // the 256 colours GLPalette_Postprocess chose, for a shader's PaletteBuffer
+// QVR END
+
+// (for the files that still call OpenGL: gl_null.c has these) // QVR: Vulkan
 qboolean GL_Bind (GLenum texunit, gltexture_t *texture);
 qboolean GL_BindNative (GLenum texunit, GLenum type, GLuint handle);
 void GL_BindTextures (GLuint first, GLsizei count, gltexture_t **textures);
