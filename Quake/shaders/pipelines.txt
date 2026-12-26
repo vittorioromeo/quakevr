@@ -259,7 +259,6 @@ play   vr_triangles[BLENDED=1,RETRO=0]                                          
 play   vr_triangles[BLENDED=1,RETRO=0]                                             -           -    ALPHA|RGBA|-|GFX|TRIANGLES                 scene:RGBA16F/D32FS8/x4/v1             # vr_gfx_gl.cpp:1889, vr_gfx_gl.cpp:1908; beam, flat_beam, gore
 play   vr_triangles[BLENDED=0,RETRO=0]                                             -           -    NONE|NO_COLOR|-|GFX|TRIANGLES              scene:RGBA16F/D32FS8/x4/v1             # vr_gfx_gl.cpp:1899; flat_beam
 play   vr_triangles[BLENDED=0,RETRO=0]                                             -           -    NONE|RGBA|-|GFX|TRIANGLES                  canvas:RGBA8/-/x1/v1                   # vr_gfx_gl.cpp:1908; 6 scenes
-play   vr_triangles[BLENDED=0,RETRO=0]                                             -           -    NONE|RGBA|-|GFX|TRIANGLES                  eye:RGBA8/-/x1/v1                      # vr_gfx_gl.cpp:1908; console_vr, menu_vr
 play   vr_triangles[BLENDED=0,RETRO=0]                                             -           -    NONE|RGBA|-|GFX|TRIANGLES                  scene:R11G11B10F+RGBA32F/D32FS8/x1/v1  # vr_gfx_gl.cpp:1908; taa
 play   vr_triangles[BLENDED=0,RETRO=0]                                             -           -    NONE|RGBA|-|GFX|TRIANGLES                  scene:R11G11B10F/D32FS8/x1/v1          # vr_gfx_gl.cpp:1908; 7 scenes
 play   vr_triangles[BLENDED=0,RETRO=0]                                             -           -    NONE|RGBA|-|GFX|TRIANGLES                  scene:R11G11B10F/D32FS8/x4/v1          # vr_gfx_gl.cpp:1908; 53 scenes
@@ -270,7 +269,6 @@ play   vr_triangles[BLENDED=0,RETRO=0]                                          
 play   vr_triangles[BLENDED=1,RETRO=0]                                             -           -    PREMUL|B|-|GFX|TRIANGLES                   canvas:RGBA8/-/x1/v1                   # vr_gfx_gl.cpp:1908; 64 scenes
 play   vr_triangles[BLENDED=1,RETRO=0]                                             -           -    PREMUL|G|-|GFX|TRIANGLES                   canvas:RGBA8/-/x1/v1                   # vr_gfx_gl.cpp:1908; 64 scenes
 play   vr_triangles[BLENDED=1,RETRO=0]                                             -           -    PREMUL|RGBA|-|GFX|TRIANGLES                canvas:RGBA8/-/x1/v1                   # vr_gfx_gl.cpp:1908; 64 scenes
-play   vr_triangles[BLENDED=1,RETRO=0]                                             -           -    PREMUL|RGBA|-|GFX|TRIANGLES                eye:RGBA8/-/x1/v1                      # vr_gfx_gl.cpp:1908; 53 scenes
 play   vr_triangles[BLENDED=1,RETRO=0]                                             -           -    PREMUL|RGBA|-|GFX|TRIANGLES                scene:R11G11B10F/D32FS8/x1/v1          # vr_gfx_gl.cpp:1908; 7 scenes
 play   vr_triangles[BLENDED=1,RETRO=0]                                             -           -    PREMUL|RGBA|-|GFX|TRIANGLES                scene:R11G11B10F/D32FS8/x4/v1          # vr_gfx_gl.cpp:1908; ambient, beam, flashlight
 play   vr_triangles[BLENDED=1,RETRO=0]                                             -           -    PREMUL|RGBA|-|GFX|TRIANGLES                scene:RGBA16F/D32FS8/x1/v1             # vr_gfx_gl.cpp:1908; 64 scenes
@@ -299,7 +297,6 @@ play   visor_blur                                                               
 play   visor_layer                                                                 -           -    PREMUL|RGBA|-|NONE|TRIANGLES               canvas:RGBA8/-/x1/v1                   # vr_visor.cpp:1574; bullettime
 play   visor_layer                                                                 -           -    PREMUL|RGBA|-|NONE|TRIANGLES               post:RGBA16F/D32FS8/x1/v1              # vr_visor.cpp:1574; 64 scenes
 play   vr_triangles[MODE=2,BLENDED=0,RETRO=0]                                      -           -    NONE|RGBA|-|GFX|TRIANGLES                  scene:RGBA8/-/x1/v1                    # the port
-play   warpscale[WARP=0]                                                           -           -    NONE|RGBA|-|NONE|TRIANGLES                 scene:RGB10_A2/-/x1/v1                 # the port
 play   vr_triangles[MODE=0,BLENDED=1,RETRO=0]                                      -           -    ALPHA|RGBA|-|GFX|TRIANGLES                 eye:RGBA8/-/x1/v1/flipped              # vr_gfx_gl.cpp
 play   vr_triangles[MODE=0,BLENDED=1,RETRO=0]                                      -           -    ALPHA|RGBA|-|GFX|TRIANGLES                 scene:R11G11B10F/-/x1/v1               # vr_gfx_gl.cpp
 play   vr_triangles[MODE=0,BLENDED=1,RETRO=0]                                      -           -    ALPHA|RGBA|-|GFX|TRIANGLES                 eye:RGBA8/-/x1/v2/flipped              # vr_gfx_gl.cpp
@@ -314,11 +311,9 @@ play   vr_triangles[MODE=2,BLENDED=0,RETRO=0]                                   
 play   vr_triangles[MODE=2,BLENDED=0,RETRO=0]                                      -           -    NONE|RGBA|-|GFX|TRIANGLES                  eye:RGBA8/-/x1/v2/flipped              # vr_gfx_gl.cpp
 play   vr_triangles[MODE=2,BLENDED=0,RETRO=0]                                      -           -    NONE|RGBA|-|GFX|TRIANGLES                  window:RGB10_A2/-/x1/v1                # vr_gfx_gl.cpp
 play   vr_triangles[MODE=2,BLENDED=0,RETRO=0]                                      -           -    NONE|RGBA|-|GFX|TRIANGLES                  scene:RGBA16F/-/x1/v1                  # vr_gfx_gl.cpp
-play   vr_triangles[MODE=2,BLENDED=0,RETRO=0]                                      -           -    NONE|RGBA|-|GFX|TRIANGLES                  scene:RGBA8/-/x1/v1                    # vr_gfx_gl.cpp
 play   vr_triangles[MODE=2,BLENDED=1,RETRO=0]                                      -           -    PREMUL|RGBA|-|GFX|TRIANGLES                eye:RGBA8/-/x1/v1/flipped              # vr_gfx_gl.cpp
 play   vr_triangles[MODE=2,BLENDED=1,RETRO=0]                                      -           -    PREMUL|RGBA|-|GFX|TRIANGLES                scene:R11G11B10F/-/x1/v1               # vr_gfx_gl.cpp
 play   vr_triangles[MODE=2,BLENDED=1,RETRO=0]                                      -           -    PREMUL|RGBA|-|GFX|TRIANGLES                eye:RGBA8/-/x1/v2/flipped              # vr_gfx_gl.cpp
-play   vr_triangles[MODE=2,BLENDED=1,RETRO=0]                                      -           -    PREMUL|RGBA|-|GFX|TRIANGLES                window:RGB10_A2/-/x1/v1                # vr_gfx_gl.cpp
 play   vr_triangles[MODE=2,BLENDED=1,RETRO=0]                                      -           -    PREMUL|RGBA|-|GFX|TRIANGLES                scene:RGBA16F/-/x1/v1                  # vr_gfx_gl.cpp
 play   warpscale[WARP=1]                                                           -           -    NONE|RGBA|-|NONE|TRIANGLES                 scene:R11G11B10F/-/x1/v1               # vr_stereo.cpp
 play   warpscale[WARP=1]                                                           -           -    NONE|RGBA|-|NONE|TRIANGLES                 scene:R11G11B10F/-/x1/v2               # vr_stereo.cpp
@@ -326,7 +321,6 @@ play   warpscale[WARP=1]                                                        
 play   warpscale[WARP=1]                                                           -           -    NONE|RGBA|-|NONE|TRIANGLES                 window:RGB10_A2/-/x1/v1                # vr_stereo.cpp
 play   warpscale[WARP=1]                                                           -           -    NONE|RGBA|-|NONE|TRIANGLES                 scene:RGBA16F/-/x1/v1                  # vr_stereo.cpp
 play   warpscale[WARP=1]                                                           -           -    NONE|RGBA|-|NONE|TRIANGLES                 scene:RGBA16F/-/x1/v2                  # vr_stereo.cpp
-play   warpscale[WARP=0]                                                           -           -    NONE|RGBA|-|NONE|TRIANGLES                 scene:R11G11B10F/-/x1/v1               # the port
 play   water[OIT=0,DITHER=0]                                                       -           -    ALPHA|RGBA|-|WORLD_WIND|TRIANGLES          scene:RGB10_A2/D32FS8/x4/v1            # the port
 play   water[OIT=1,DITHER=0]                                                       -           -    OIT|RGBA|-|LIQUID|TRIANGLES                oit:RGBA16F+R8/D32FS8/x1/v1            # r_world_liquidmesh.c:34; 4 scenes
 play   water[OIT=1,DITHER=0]                                                       -           -    OIT|RGBA|-|LIQUID|TRIANGLES                oit:RGBA16F+R8/D32FS8/x4/v1            # r_world_liquidmesh.c:34; 27 scenes
@@ -784,7 +778,6 @@ quest  vr_triangles[BLENDED=1,RETRO=0]                                          
 quest  vr_triangles[BLENDED=1,RETRO=0]                                             -           -    ALPHA|RGBA|-|GFX|TRIANGLES                 scene:RGBA16F/D24S8/x1/v1              # vr_gfx_gl.cpp:1889, vr_gfx_gl.cpp:1908; 12 scenes
 quest  vr_triangles[BLENDED=0,RETRO=0]                                             -           -    NONE|NO_COLOR|-|GFX|TRIANGLES              scene:RGBA16F/D24S8/x1/v1              # vr_gfx_gl.cpp:1899; flat_beam
 quest  vr_triangles[BLENDED=0,RETRO=0]                                             -           -    NONE|RGBA|-|GFX|TRIANGLES                  canvas:RGBA8/-/x1/v1                   # vr_gfx_gl.cpp:1908; grass, hub_trees, panels3d
-quest  vr_triangles[BLENDED=0,RETRO=0]                                             -           -    NONE|RGBA|-|GFX|TRIANGLES                  eye:RGBA8/-/x1/v1                      # vr_gfx_gl.cpp:1908; 8 scenes
 quest  vr_triangles[BLENDED=0,RETRO=0]                                             -           -    NONE|RGBA|-|GFX|TRIANGLES                  scene:R11G11B10F+RGBA32F/D24S8/x1/v1   # vr_gfx_gl.cpp:1908; taa
 quest  vr_triangles[BLENDED=0,RETRO=0]                                             -           -    NONE|RGBA|-|GFX|TRIANGLES                  scene:R11G11B10F/D24S8/x1/v1           # vr_gfx_gl.cpp:1908; 52 scenes
 quest  vr_triangles[BLENDED=0,RETRO=0]                                             -           -    NONE|RGBA|-|GFX|TRIANGLES                  scene:R11G11B10F/D24S8/x4/v1           # vr_gfx_gl.cpp:1908; msaa
@@ -796,7 +789,6 @@ quest  vr_triangles[BLENDED=0,RETRO=0]                                          
 quest  vr_triangles[BLENDED=1,RETRO=0]                                             -           -    PREMUL|B|-|GFX|TRIANGLES                   canvas:RGBA8/-/x1/v1                   # vr_gfx_gl.cpp:1908; 11 scenes
 quest  vr_triangles[BLENDED=1,RETRO=0]                                             -           -    PREMUL|G|-|GFX|TRIANGLES                   canvas:RGBA8/-/x1/v1                   # vr_gfx_gl.cpp:1908; 11 scenes
 quest  vr_triangles[BLENDED=1,RETRO=0]                                             -           -    PREMUL|RGBA|-|GFX|TRIANGLES                canvas:RGBA8/-/x1/v1                   # vr_gfx_gl.cpp:1908; 10 scenes
-quest  vr_triangles[BLENDED=1,RETRO=0]                                             -           -    PREMUL|RGBA|-|GFX|TRIANGLES                eye:RGBA8/-/x1/v1                      # vr_gfx_gl.cpp:1908; 64 scenes
 quest  vr_triangles[BLENDED=1,RETRO=0]                                             -           -    PREMUL|RGBA|-|GFX|TRIANGLES                scene:R11G11B10F/D24S8/x1/v1           # vr_gfx_gl.cpp:1908; 11 scenes
 quest  vr_triangles[BLENDED=1,RETRO=0]                                             -           -    PREMUL|RGBA|-|GFX|TRIANGLES                scene:RGBA16F/D24S8/x1/v1              # vr_gfx_gl.cpp:1908; 11 scenes
 quest  vr_triangles[BLENDED=1,RETRO=0]                                             -           -    PREMUL|R|-|GFX|TRIANGLES                   canvas:RGBA8/-/x1/v1                   # vr_gfx_gl.cpp:1908; 11 scenes
@@ -820,7 +812,6 @@ quest  viewblend                                                                
 quest  viewblend                                                                   -           -    ALPHA|RGBA|-|NONE|TRIANGLES                scene:RGBA16F/-/x1/v2                  # vr_stereo.cpp
 quest  visor_blur                                                                  -           -    NONE|RGBA|-|NONE|TRIANGLES                 canvas:RGB10_A2/-/x1/v1                # vr_visor.cpp:1493; 11 scenes
 quest  visor_layer                                                                 -           -    PREMUL|RGBA|-|NONE|TRIANGLES               post:RGBA16F/D24S8/x1/v1               # vr_visor.cpp:1574; 11 scenes
-quest  warpscale[WARP=0]                                                           -           -    NONE|RGBA|-|NONE|TRIANGLES                 scene:RGB10_A2/-/x1/v1                 # the port
 quest  vr_triangles[MODE=0,BLENDED=1,RETRO=0]                                      -           -    ALPHA|RGBA|-|GFX|TRIANGLES                 eye:RGBA8/-/x1/v1/flipped              # vr_gfx_gl.cpp
 quest  vr_triangles[MODE=0,BLENDED=1,RETRO=0]                                      -           -    ALPHA|RGBA|-|GFX|TRIANGLES                 scene:R11G11B10F/-/x1/v1               # vr_gfx_gl.cpp
 quest  vr_triangles[MODE=0,BLENDED=1,RETRO=0]                                      -           -    ALPHA|RGBA|-|GFX|TRIANGLES                 eye:RGBA8/-/x1/v2/flipped              # vr_gfx_gl.cpp
@@ -849,7 +840,6 @@ quest  vr_triangles[MODE=2,BLENDED=1,RETRO=0]                                   
 quest  vr_triangles[MODE=2,BLENDED=1,RETRO=0]                                      -           -    PREMUL|RGBA|-|GFX|TRIANGLES                eye:RGBA8/-/x1/v2/flipped              # vr_gfx_gl.cpp
 quest  vr_triangles[MODE=2,BLENDED=1,RETRO=0]                                      -           -    PREMUL|RGBA|-|GFX|TRIANGLES                eye:RGBA8/D24S8/x4/v2/flipped          # vr_gfx_gl.cpp
 quest  vr_triangles[MODE=2,BLENDED=1,RETRO=0]                                      -           -    PREMUL|RGBA|-|GFX|TRIANGLES                eye:RGBA8/D24S8/x4/v1/flipped          # vr_gfx_gl.cpp
-quest  vr_triangles[MODE=2,BLENDED=1,RETRO=0]                                      -           -    PREMUL|RGBA|-|GFX|TRIANGLES                window:RGB10_A2/-/x1/v1                # vr_gfx_gl.cpp
 quest  vr_triangles[MODE=2,BLENDED=1,RETRO=0]                                      -           -    PREMUL|RGBA|-|GFX|TRIANGLES                scene:RGBA16F/-/x1/v1                  # vr_gfx_gl.cpp
 quest  vr_triangles[MODE=2,BLENDED=1,RETRO=0]                                      -           -    PREMUL|RGBA|-|GFX|TRIANGLES                eye:RGBA8/D24S8/x1/v2/flipped          # vr_gfx_gl.cpp
 quest  vr_triangles[MODE=2,BLENDED=1,RETRO=0]                                      -           -    PREMUL|RGBA|-|GFX|TRIANGLES                eye:RGBA8/D24S8/x1/v1/flipped          # vr_gfx_gl.cpp
@@ -859,7 +849,6 @@ quest  warpscale[WARP=1]                                                        
 quest  warpscale[WARP=1]                                                           -           -    NONE|RGBA|-|NONE|TRIANGLES                 window:RGB10_A2/-/x1/v1                # vr_stereo.cpp
 quest  warpscale[WARP=1]                                                           -           -    NONE|RGBA|-|NONE|TRIANGLES                 scene:RGBA16F/-/x1/v1                  # vr_stereo.cpp
 quest  warpscale[WARP=1]                                                           -           -    NONE|RGBA|-|NONE|TRIANGLES                 scene:RGBA16F/-/x1/v2                  # vr_stereo.cpp
-quest  warpscale[WARP=0]                                                           -           -    NONE|RGBA|-|NONE|TRIANGLES                 scene:R11G11B10F/-/x1/v1               # the port
 quest  water[OIT=0,DITHER=0]                                                       -           -    ALPHA|RGBA|-|WORLD_WIND|TRIANGLES          scene:R11G11B10F/D24S8/x1/v1           # r_world.c:697; 26 scenes
 quest  water[OIT=0,DITHER=0]                                                       -           -    ALPHA|RGBA|-|WORLD_WIND|TRIANGLES          scene:R11G11B10F/D24S8/x4/v1           # r_world.c:697; msaa
 quest  water[OIT=0,DITHER=0]                                                       -           -    ALPHA|RGBA|-|WORLD_WIND|TRIANGLES          scene:RGB10_A2/D24S8/x1/v1             # r_world.c:697; post_tone, world_depthwrite
@@ -1074,7 +1063,6 @@ play   alias[OIT=1,MODE=0,ALPHATEST=0,POSEVERTTYPE=1]                           
 play   alias[OIT=0,MODE=0,ALPHATEST=0,POSEVERTTYPE=1]                              0x80000000  1    ALPHA|RGBA|DEPTH_CLAMP|IQM|TRIANGLES       scene:RGBA16F/D32FS8/x1/v1             # r_alias_meshpool.c, recorded
 play   alias[OIT=1,MODE=0,ALPHATEST=0,POSEVERTTYPE=0]                              0x80000000  1    OIT|RGBA|DEPTH_CLAMP|MDL|TRIANGLES         scene:RGBA16F+R8/D32FS8/x1/v1          # r_alias_meshpool.c, recorded
 play   alias[OIT=1,MODE=0,ALPHATEST=0,POSEVERTTYPE=1]                              0x80000000  1    OIT|RGBA|DEPTH_CLAMP|IQM|TRIANGLES         scene:RGBA16F+R8/D32FS8/x1/v1          # r_alias_meshpool.c, recorded
-play   oit_resolve[MSAA=0]                                                         -           -    ALPHA|RGBA|-|NONE|TRIANGLES                scene:RGBA16F/D32FS8/x1/v1             # r_alias_meshpool.c, recorded
 quest  alias[OIT=1,MODE=0,ALPHATEST=0,POSEVERTTYPE=0]                              0x80000000  1    OIT|RGBA|DEPTH_CLAMP|MDL|TRIANGLES         scene:RGBA16F+R8/D24S8/x4/v1           # r_alias_meshpool.c, recorded
 quest  alias[OIT=1,MODE=0,ALPHATEST=0,POSEVERTTYPE=1]                              0x80000000  1    OIT|RGBA|DEPTH_CLAMP|IQM|TRIANGLES         scene:RGBA16F+R8/D24S8/x4/v1           # r_alias_meshpool.c, recorded
 quest  oit_resolve[MSAA=1]                                                         -           -    ALPHA|RGBA|-|NONE|TRIANGLES                scene:RGBA16F/D24S8/x4/v1              # r_alias_meshpool.c, recorded

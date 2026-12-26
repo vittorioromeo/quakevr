@@ -232,8 +232,8 @@ def play(device, dumps, validate):
                 continue
             shots.append("vr_dump image %s 0 %s/%s_%d_%s.bin" % (image.replace(" ", "_"), dumps.as_posix(), device, samples, image.replace(" ", "_")))
     lists = lambda name: "vr_dump list %s/%s_%s.tsv" % (dumps.as_posix(), device, name)  # noqa: E731
-    # Then what goes away again: the stand-ins while the view stays, VR, four samples.
-    shots += [lists("all"), "vr_allpasses off", "wait%d" % IDLE, lists("off"), "vr_enabled 1", "wait30", lists("vr"), "vr_enabled 0", "vid_fsaa 0", "wait%d" % IDLE, lists("flat")]
+    # Then what goes away again: the stand-ins while the view stays (its own glass would keep the OIT images), VR, four samples.
+    shots += [lists("all"), "vr_allpasses off", "r_oit 0", "wait%d" % IDLE, lists("off"), "vr_enabled 1", "wait30", lists("vr"), "vr_enabled 0", "vid_fsaa 0", "wait%d" % IDLE, lists("flat")]
     # Two seats, the first's view under water: with its wobble and without.
     shots += ["disconnect", "wait5", "deathmatch 0", "coop 1", "maxplayers 4", "map e1m1", "wait90", "seat_mockpad 0 1", "seat_join 0", "wait160", "vr_allpasses on", "vr_water_seat_test 1 hold", "wait20",
               "vr_dump image window 0 %s/%s_seat_wet.bin" % (dumps.as_posix(), device), "vr_water_wobble 0", "wait3", "vr_dump image window 0 %s/%s_seat_dry.bin" % (dumps.as_posix(), device)]
