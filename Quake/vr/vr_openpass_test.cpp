@@ -32,17 +32,17 @@ void test()
 
     const qvk_image_desc desc{.name = "openpass test", .format = QVK_RGBA8, .width = 64, .height = 64, .use = QVK_DRAWN};
     qvk_image  image = qvk_image_create(&desc);
-    const auto pass  = [image](const char* name)
+    const auto pass  = [image](const char* name, qvk_load load = QVK_CLEAR)
     {
         qvk_pass p{};
         p.name           = name;
         p.color[0].image = image;
-        p.color[0].load  = QVK_CLEAR;
+        p.color[0].load  = load;
         return p;
     };
     const qvk_pass scene = pass("test scene"), shadows = pass("test shadows"), eye = pass("test eye"),
                    window   = pass("test window");
-    const qvk_pass chain[2] = {pass("test step 1"), pass("test step 2")};
+    const qvk_pass chain[2] = {pass("test step 1"), pass("test step 2", QVK_LOAD)}; // (a later step can't clear)
     r_view_t       left{}, right{};
 
     if (raises)

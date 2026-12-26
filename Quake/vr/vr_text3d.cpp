@@ -1459,7 +1459,7 @@ void drawBoardImage(gfx::RenderTarget& target,
     const float fit   = za::sqrt(boardTexels / static_cast<float>(width * height));
     const int   scale = za::clamp(static_cast<int>(fit), 2, 8);
     worldImageDraws++;
-    if (!target.ensure(width * scale, height * scale, gfx::RenderTargetFormat{.mipmaps = true, .fboName = "vr canvas"}, name))
+    if (!target.ensure(width * scale, height * scale, gfx::RenderTargetFormat{.mipmaps = true}, name))
     {
         Con_Warning("VR: a board's framebuffer is incomplete (%s)\n", name);
         return;
@@ -2318,7 +2318,7 @@ void renderScreens()
              "ammo screen 61", "ammo screen 62", "ammo screen 63", "ammo screen 64"};
         if (!image.target.ensure(image.width * screenScale,
                                  image.height * screenScale,
-                                 gfx::RenderTargetFormat{.mipmaps = true, .fboName = "vr canvas"},
+                                 gfx::RenderTargetFormat{.mipmaps = true},
                                  names[slot])) // mipmaps: the glow
         {
             Con_Warning("VR: an ammo screen's framebuffer is incomplete\n");

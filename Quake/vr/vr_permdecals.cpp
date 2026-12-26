@@ -1201,7 +1201,7 @@ void uploadTableRing()
     else if (hi > lo)
     {
         const za::SizeT n = hi - lo;
-        gfx::update(b, map.table.data() + lo, lo * sizeof(za::U32), n * sizeof(za::U32));
+        gfx::update(b, map.table.data(), lo * sizeof(za::U32), n * sizeof(za::U32));
         counts.tableBytes += static_cast<long long>(n * sizeof(za::U32));
     }
     r.all[k] = false;
@@ -1246,7 +1246,7 @@ void uploadTable()
                 last = pending.table[i];
             }
             const za::SizeT n = static_cast<za::SizeT>(last - first) + 1;
-            gfx::update(tableBuffer, map.table.data() + first, first * sizeof(za::U32), n * sizeof(za::U32));
+            gfx::update(tableBuffer, map.table.data(), first * sizeof(za::U32), n * sizeof(za::U32));
             counts.tableBytes += static_cast<long long>(n * sizeof(za::U32));
         }
     }
@@ -1885,7 +1885,7 @@ void verifyTable()
     const bool                ring  = tableRing.drawn == 1;
     const gfx::StorageBuffer& b     = ring ? tableRing.buffers[tableRing.current] : tableBuffer;
     const za::SizeT           count = map.table.size();
-    if (tableRing.drawn < 0 || !b.buffer || count == 0 || !pending.table.empty() || pending.tableAll)
+    if (tableRing.drawn < 0 || !b.buffer.id || count == 0 || !pending.table.empty() || pending.tableAll)
     {
         Con_Printf("permdecals: table buffer not checked (none uploaded, or changes waiting for the next flush)\n");
         return;
@@ -1899,10 +1899,7 @@ void verifyTable()
         return;
     }
     za::Vector<za::U32> back(count, 0u);
-    GL_BindBuffer(GL_SHADER_STORAGE_BUFFER, b.buffer);
-    const bool read = gfx::readBuffer(GL_SHADER_STORAGE_BUFFER, 0, static_cast<GLsizeiptr>(b.size), back.data());
-    GL_BindBuffer(GL_SHADER_STORAGE_BUFFER, 0);
-    if (!read)
+    if (!qvk_read_buffer(gfx::range(b), back.data()))
     {
         Con_Printf("permdecals: table buffer not checked (no read-back here)\n");
         return;

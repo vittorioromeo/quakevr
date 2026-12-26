@@ -1204,7 +1204,7 @@ void render()
     }
     if (!kb.target.ensure(static_cast<int>(keyW) * texels,
                           static_cast<int>(keyH) * texels,
-                          gfx::RenderTargetFormat{.mipmaps = true, .fboName = "vr canvas"},
+                          gfx::RenderTargetFormat{.mipmaps = true},
                           "vr keyboard"))
     {
         Con_Warning("VR: the keyboard's framebuffer is incomplete\n");

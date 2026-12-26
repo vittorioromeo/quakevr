@@ -665,7 +665,7 @@ void visorRenderPanel(int p, const VisorInput& in, const Palette& pal, const Rea
         const int          texels = p == VisorSideLeft || p == VisorSideRight ? visorSideTexels : visorTexels;
         if (!t.ensure(w * texels,
                       h * texels,
-                      gfx::RenderTargetFormat{.mipmaps = true, .fboName = "vr canvas"},
+                      gfx::RenderTargetFormat{.mipmaps = true},
                       "visor panel")) // mipmaps: for its text's glow
         {
             Con_Warning("VR: a visor panel's framebuffer is incomplete\n");

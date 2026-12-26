@@ -14,6 +14,7 @@
 #include "gl_model.h"
 #include "render.h"
 #include "vr_gfx.hpp"
+#include "vr_glutil_gl.hpp"
 #include "vr_geomod.hpp"
 
 namespace qvr::geomod
