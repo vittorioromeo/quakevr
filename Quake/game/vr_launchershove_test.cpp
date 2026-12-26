@@ -301,6 +301,8 @@ void VR_AGFollow_Frame ()
 	}
 	glm::vec3 to = E (p)->origin - E (g)->origin;
 	to.z = 0.0f;
+	p.set (&qfields::angles, glm::vec3 (0.0f, bi::vectoyaw (-to), 0.0f)); // (your eyes on it)
+	p.set (&qfields::fixangle, 1.0f);
 	const float dist = qbi::vlen (to);
 	const float act = E (g)->vr_ag_act;
 	const bool running = now - E (g)->vr_ag_myrun < 0.15f && act == 0.0f;
