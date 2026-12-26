@@ -16,7 +16,6 @@
 #include "common.h"
 #include "bspfile.h"
 #include "cmd.h"
-#include "q_gl.h"
 #include "console.h"
 #include "render.h"
 #include "client.h"
@@ -24,8 +23,9 @@
 #include "gl_texmgr.h"
 #include "glquake.h"
 #include "host.h"
-#include "SDL_video.h"
-#include "Zancle/Base/UIntPtrT.hpp"
+#include "r_passes.h"
+#include "qvk_programs.h"
+#include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Vocabulary/Span.hpp"
 #include "vr_engine_render.hpp"
 #include "vr_modelmetadata.hpp"
@@ -36,7 +36,6 @@
 #include "cvars/vr_cvars_misc_r.hpp"
 #include "cvars/vr_cvars_water.hpp"
 #include "cvars/vr_cvars_weapon.hpp"
-#include "vr_gfx.hpp"
 #include "vr_lighting.hpp"
 #include "vr_profile.hpp"
 #include "vr_seat.hpp"
@@ -45,14 +44,6 @@
 #include "vr_weapons.hpp"
 #include "vr_api_render.h"
 #include "vr_api_fs.h"
-#include "q_gltypes.h"
-#include "vr_glutil.hpp"
-
-#if defined(SDL_FRAMEWORK) || defined(NO_SDL_CONFIG)
-    #include <SDL2/SDL.h>
-#else
-    #include "SDL.h"
-#endif
 
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"
@@ -61,8 +52,6 @@
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Fabs.hpp"
 #include "Zancle/Math/MinMax.hpp"
-#include "Zancle/String/String.hpp"
-#include "Zancle/String/ToString.hpp"
 
 
 extern "C" float skyflatcolor[3]; // gl_sky.c: the sky's average colour
@@ -78,20 +67,17 @@ constexpr float nearZ        = 2.f; // units
 constexpr int   stillEvery   = 8;   // frames between faces while the cube's place hasn't moved
 constexpr float moveUnits    = 4.f; // how far the hands move before the cube follows them
 constexpr int   wantedFrames = 30;  // frames the cube is kept up to date after a model last used it
-constexpr int   numStyles = static_cast<int>(sizeof(r_lightbuffer.lightstyles) / sizeof(r_lightbuffer.lightstyles[0]));
-static_assert(2 + numStyles <= 96, "the shaders' Styles[] would run into their Textured and Centre (locations 96, 97)");
+static_assert(sizeof(qvk_block_envmap::Styles) == sizeof(r_lightbuffer.lightstyles));
 
-GLuint  program     = 0;
-GLuint  colorBuffer = 0; // per vertex of the brush models' vertex buffer: albedo, emissive (RGBA8 each)
-GLuint  indexBuffer = 0; // the world's faces but the sky, as triangles, a texture's together
-GLsizei numIndices  = 0;
-bool    failed      = false; // the program
+qvk_buffer colorBuffer{}; // per vertex of the brush models' vertex buffer: albedo, emissive (RGBA8 each)
+qvk_buffer indexBuffer{}; // the world's faces but the sky, as triangles, a texture's together
+int        numIndices = 0;
 
 // A texture's triangles in the index buffer (the water cube draws them with it bound).
 struct TexRange
 {
     texture_t* texture;
-    GLsizei    first, count;
+    int        first, count;
 };
 za::Vector<TexRange> texRanges;
 
@@ -115,11 +101,8 @@ za::SizeT       builtVboSize = 0;
 // The weapons' cube of one seat.
 struct WeaponCube
 {
-    GLuint cube         = 0;
-    GLuint faceViews[6] = {}; // each face of the cube as a 2D texture with its levels (glTextureView): its own mipmaps
-    GLuint depth        = 0;
-    GLuint fbo          = 0;
-    bool   failed       = false;
+    qvk_image cube{};
+    qvk_image depth{};
     // Its faces done since it was made (6: usable), the next face, where the current round of faces is seen from,
     // frames since the last face.
     int       facesDone = 0;
@@ -131,7 +114,7 @@ struct WeaponCube
 
     [[nodiscard]] bool ready() const
     {
-        return cube && facesDone >= 6;
+        return cube.id && facesDone >= 6;
     }
 };
 
@@ -140,26 +123,27 @@ struct WaterCubes
 {
     struct Cube
     {
-        GLuint    tex = 0;
+        qvk_image tex{};
         glm::vec3 centre{0.f};
         float     planeZ = 0.f;
         bool      valid  = false;
     };
-    Cube   cubes[2];
-    int    front      = 0;
-    GLuint depth      = 0;
-    GLuint fbo        = 0;
-    bool   failed     = false;
-    bool   active     = false; // a surface was chosen this frame (the shaders read the front cube)
-    bool   inRound    = false; // a round of faces under way into the back cube
-    int    nextFace   = 0;
-    int    sinceRound = 0;
+    Cube      cubes[2];
+    int       front = 0;
+    qvk_image depth{};
+    bool      active     = false; // a surface was chosen this frame (the shaders read the front cube)
+    bool      inRound    = false; // a round of faces under way into the back cube
+    int       nextFace   = 0;
+    int       sinceRound = 0;
 };
 
 struct SeatCubes
 {
     WeaponCube weapon;
     WaterCubes water;
+    Place      at{};
+    bool       turn      = false;
+    bool       scheduled = false;
 };
 // Each seat's own (its hands and the water near it are not the others'), made as it first needs them; freed by
 // shutdown(), their contents forgotten with the map's buffers (destroyWorld).
@@ -167,25 +151,11 @@ SeatCubes cubes[seat::maxSeats];
 // The cubes the shaders read: the seat's last given to update(), as each view is drawn right after its own.
 SeatCubes* active = nullptr;
 
-// The cube map's faces (GL's order, +X -X +Y -Y +Z -Z): where each looks, and its up (as GL samples cube maps).
+// The cube map's faces (+X -X +Y -Y +Z -Z), where each looks and its up.
 const glm::vec3 faceForward[6] =
     {{1.f, 0.f, 0.f}, {-1.f, 0.f, 0.f}, {0.f, 1.f, 0.f}, {0.f, -1.f, 0.f}, {0.f, 0.f, 1.f}, {0.f, 0.f, -1.f}};
 const glm::vec3 faceUp[6] =
     {{0.f, -1.f, 0.f}, {0.f, -1.f, 0.f}, {0.f, 0.f, 1.f}, {0.f, 0.f, -1.f}, {0.f, -1.f, 0.f}, {0.f, -1.f, 0.f}};
-
-// The world's own attributes (glvert_t: position, texture and lightmap coordinates, the lightmap's offset to its
-// other styles, the styles), and each face's colours from the colour buffer.
-// (Made once, where the program is: returned by value, nothing kept.)
-[[nodiscard]] za::String vertexShader()
-{
-    return ""; // Quake/shaders/lighting/envmap.vert
-}
-
-// The lightmap as the world shader reads it (its styles, the contrast), times the face's average colour, doubled
-// (Quake's overbright), plus its glowing texels. The water's cube (Textured 1): the faces' own textures where they
-// have them (the albedo's alpha 1, a cutout's 0.5; the world shader's split of the fullbright texels, alpha 0, and
-// its fullbright texture on unit 2), and in alpha how far the texel is from the cube's centre, in units.
-constexpr const char* fragmentShader = ""; // Quake/shaders/lighting/envmap.frag
 
 // alpha: the water cube's flag (the fragment shader's in_albedo.a): 255 its texture, 128 a cutout's, 0 the colour
 [[nodiscard]] za::U32 packColor(const glm::vec3& c, za::U32 alpha = 255u)
@@ -194,143 +164,48 @@ constexpr const char* fragmentShader = ""; // Quake/shaders/lighting/envmap.frag
     return u.r | (u.g << 8) | (u.b << 16) | (alpha << 24);
 }
 
-// Textures' average colours and alphas (once per texture as a map loads; the replacement textures' own colours): each
-// one's smallest mip level read back. All of them in one go: every readback into one pixel-pack buffer, mapped once,
-// so the load waits for the GPU once, not once per texture (~2 ms each: 200+ ms on AD's maps, archive/PERF_1_1.md).
-constexpr glm::vec4 noAverage{0.5f, 0.5f, 0.5f, 1.f};
-
-struct AverageRead
-{
-    const gltexture_t* tex;
-    int                level, w, h; // w 0: none (noAverage)
-    za::SizeT          offset;      // in the pixel-pack buffer (bytes)
-};
-
-// The level and size of t's readback (w 0: none).
-[[nodiscard]] AverageRead averageReadOf(const gltexture_t* t)
-{
-    AverageRead r{t, 0, 0, 0, 0};
-    if (!t || !t->texnum || (t->flags & (TEXPREF_CUBEMAP | TEXPREF_ARRAY)))
-    {
-        return r;
-    }
-    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, t->texnum);
-    int level = 0;
-    int w = za::max<int>(1, t->width), h = za::max<int>(1, t->height);
-    while (w > 1 || h > 1)
-    {
-        GLint next = 0;
-        glGetTexLevelParameteriv(GL_TEXTURE_2D, level + 1, GL_TEXTURE_WIDTH, &next);
-        if (next <= 0)
-        {
-            break;
-        }
-        level++;
-        w = za::max(1, w >> 1);
-        h = za::max(1, h >> 1);
-    }
-    glGetTexLevelParameteriv(GL_TEXTURE_2D, level, GL_TEXTURE_WIDTH, &w);
-    glGetTexLevelParameteriv(GL_TEXTURE_2D, level, GL_TEXTURE_HEIGHT, &h);
-    if (w <= 0 || h <= 0 || w * h > 256 * 256)
-    {
-        return r;
-    }
-    r.level = level;
-    r.w     = w;
-    r.h     = h;
-    return r;
-}
-
-// The averages of `textures` (null ones: noAverage), by texture.
+// The smallest mip of each texture, replacements included. Most are one texel. Reduce the others on the GPU
+// and wait once at map load (waiting once per texture cost 200+ ms on AD's maps, archive/PERF_1_1.md).
 void averageColors(za::Span<const gltexture_t* const>                           textures,
                    ankerl::unordered_dense::map<const gltexture_t*, glm::vec4>& out)
 {
-    za::Vector<AverageRead> reads;
-    za::SizeT               total = 0;
+    if (textures.empty())
+    {
+        return;
+    }
+    za::Vector<glm::uvec4> sources;
     for (const gltexture_t* t : textures)
     {
-        AverageRead r = averageReadOf(t);
-        if (r.w > 0)
-        {
-            r.offset = total;
-            total += static_cast<za::SizeT>(r.w) * r.h * 4 * sizeof(float);
-        }
-        reads.pushBack(r);
+        const qvk_image_desc* d     = qvk_image_info(t->image);
+        const int             level = d->levels - 1;
+        const int             w     = za::max(1, d->width >> level);
+        const int             h     = za::max(1, d->height >> level);
+        const bool            ok    = t->image.id && d->kind == QVK_2D && w * h <= 256 * 256;
+        sources.pushBack({ok ? qvk_sample(t->image, QVK_MIP_NEAREST) : 0u, level, w, h});
     }
-    const float*      px   = nullptr;
-    GLuint            pack = 0;
-    za::Vector<float> host; // ES: no glGetTexImage into a pack buffer; each read through gfx::readTexImage
-    if (total > 0 && VR_GLESCompat())
+
+    za::Vector<glm::vec4> colors(textures.size());
+    const qvk_range       dst = qvk_gpu_space(static_cast<za::U32>(colors.size() * sizeof(colors[0])));
+    const qvk_bind bindings[] = {{0, qvk_upload(sources.data(), static_cast<za::U32>(sources.size() * sizeof(sources[0])))},
+                                 {1, dst}};
+    const qvk_dispatch_desc d{.program    = QVK_ENVMAP_AVERAGE,
+                              .storage    = bindings,
+                              .numstorage = 2,
+                              .x          = static_cast<za::U32>((textures.size() + 63) / 64),
+                              .y          = 1,
+                              .z          = 1};
+    qvk_dispatch(qvk_stream_cmd(QVK_BEFORE), &d);
+    const bool read = qvk_read_buffer(dst, colors.data());
+    for (za::SizeT i = 0; i < textures.size(); i++)
     {
-        host.resize(total / sizeof(float));
-        for (const AverageRead& r : reads)
-        {
-            if (r.w > 0)
-            {
-                GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, r.tex->texnum);
-                // NOLINTNEXTLINE(bugprone-sizeof-expression): a byte offset into floats
-                VR_GLGetTexImage(GL_TEXTURE_2D, r.level, GL_RGBA, GL_FLOAT, host.data() + r.offset / sizeof(float));
-            }
-        }
-        px = host.data();
-    }
-    else if (total > 0)
-    {
-        pack = GL_CreateBuffer(GL_PIXEL_PACK_BUFFER, GL_STREAM_READ, "vr envmap averages", total, nullptr);
-        for (const AverageRead& r : reads)
-        {
-            if (r.w > 0)
-            {
-                GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, r.tex->texnum);
-#ifndef __ANDROID__ // (Android: always the ES branch above)
-                glGetTexImage(GL_TEXTURE_2D, r.level, GL_RGBA, GL_FLOAT, reinterpret_cast<void*>(r.offset));
-#endif
-            }
-        }
-        px = static_cast<const float*>(
-            GL_MapBufferRangeFunc(GL_PIXEL_PACK_BUFFER,
-                                  0,
-                                  static_cast<GLsizeiptr>(total),
-                                  GL_MAP_READ_BIT)); // (the one wait)
-    }
-    for (const AverageRead& r : reads)
-    {
-        if (r.w <= 0 || !px)
-        {
-            out[r.tex] = noAverage;
-            continue;
-        }
-        // NOLINTNEXTLINE(bugprone-sizeof-expression): a byte offset into floats
-        const float*    p = px + r.offset / sizeof(float);
-        const za::SizeT n = static_cast<za::SizeT>(r.w) * r.h * 4;
-        glm::vec4       sum{0.f};
-        for (za::SizeT i = 0; i < n; i += 4)
-        {
-            sum += glm::vec4{p[i], p[i + 1], p[i + 2], p[i + 3]};
-        }
-        out[r.tex] = sum / static_cast<float>(r.w * r.h);
-    }
-    if (pack)
-    {
-        if (px)
-        {
-            GL_UnmapBufferFunc(GL_PIXEL_PACK_BUFFER);
-        }
-        GL_BindBuffer(GL_PIXEL_PACK_BUFFER, 0); // (the other readbacks are to client memory)
-        GL_DeleteBuffer(pack);
+        out[textures[i]] = read && sources[i].x ? colors[i] : glm::vec4{0.5f, 0.5f, 0.5f, 1.f};
     }
 }
 
 void destroyWorld()
 {
-    for (GLuint* b : {&colorBuffer, &indexBuffer})
-    {
-        if (*b)
-        {
-            GL_DeleteBuffer(*b);
-            *b = 0;
-        }
-    }
+    qvk_buffer_destroy(&colorBuffer);
+    qvk_buffer_destroy(&indexBuffer);
     numIndices = 0;
     texRanges.clear();
     levelLiquids.clear();
@@ -474,13 +349,12 @@ void buildWorld()
             bt->second.pushBack(s->vbo_firstvert + k);
         }
     }
-    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, 0);
 
     za::Vector<za::U32> indices;
     for (texture_t* t : textureOrder)
     {
         const za::Vector<za::U32>& list = byTexture.find(t)->second;
-        texRanges.pushBack(TexRange{t, static_cast<GLsizei>(indices.size()), static_cast<GLsizei>(list.size())});
+        texRanges.pushBack(TexRange{t, static_cast<int>(indices.size()), static_cast<int>(list.size())});
         for (const za::U32 index : list)
         {
             indices.pushBack(index);
@@ -495,110 +369,52 @@ void buildWorld()
     {
         return;
     }
-    colorBuffer = GL_CreateBuffer(GL_ARRAY_BUFFER,
-                                  GL_STATIC_DRAW,
-                                  "vr envmap colours",
-                                  perVertex.size() * sizeof(perVertex[0]),
-                                  perVertex.data());
-    indexBuffer = GL_CreateBuffer(GL_ELEMENT_ARRAY_BUFFER,
-                                  GL_STATIC_DRAW,
-                                  "vr envmap indices",
-                                  indices.size() * sizeof(indices[0]),
-                                  indices.data());
-    numIndices  = static_cast<GLsizei>(indices.size());
+    colorBuffer = qvk_buffer_create("vr envmap colours",
+                                    static_cast<za::U32>(perVertex.size() * sizeof(perVertex[0])),
+                                    perVertex.data());
+    indexBuffer = qvk_buffer_create("vr envmap indices",
+                                    static_cast<za::U32>(indices.size() * sizeof(indices[0])),
+                                    indices.data());
+    numIndices  = static_cast<int>(indices.size());
     Con_DPrintf("VR envmap: %d triangles, %d textures, built in %.1f ms\n",
                 numIndices / 3,
                 static_cast<int>(colors.size()),
                 (Sys_DoubleTime() - start) * 1000.0);
 }
 
-[[nodiscard]] bool ensureProgram()
+[[nodiscard]] qvk_image makeCube(const char* label, int side, int mips, qvk_format format)
 {
-    if (!program && !failed)
-    {
-        program = gfx::glProgram(vertexShader().cStr(), fragmentShader, "vr envmap");
-        failed  = !program;
-    }
-    return !failed;
+    const qvk_image_desc d{.name   = label,
+                           .format = format,
+                           .kind   = QVK_CUBE,
+                           .width  = side,
+                           .height = side,
+                           .levels = mips,
+                           .use    = QVK_DRAWN | QVK_COPIED};
+    return qvk_image_create(&d);
 }
 
-void destroy(WeaponCube& c)
+[[nodiscard]] qvk_image makeDepth(int side)
 {
-    if (c.fbo)
-    {
-        GL_DeleteFramebuffersFunc(1, &c.fbo);
-    }
-    for (const GLuint v : c.faceViews)
-    {
-        if (v)
-        {
-            GL_DeleteNativeTexture(v);
-        }
-    }
-    for (const GLuint t : {c.cube, c.depth})
-    {
-        if (t)
-        {
-            GL_DeleteNativeTexture(t);
-        }
-    }
-    c = {};
+    const qvk_image_desc d{.name = "vr envmap depth", .format = QVK_D32F, .width = side, .height = side, .use = QVK_DRAWN | QVK_TILE};
+    return qvk_image_create(&d);
 }
 
-[[nodiscard]] bool ensureTargets(WeaponCube& c)
+[[nodiscard]] bool ensureTargets(WeaponCube& w)
 {
-    if (c.cube || c.failed)
+    if (!w.cube.id)
     {
-        return !c.failed;
+        w.cube  = makeCube("vr weapon cube", size, levels, QVK_RG11B10F);
+        w.depth = makeDepth(size);
     }
-    GLuint& cube  = c.cube;
-    GLuint& depth = c.depth;
-    glGenTextures(1, &cube);
-    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_CUBE_MAP, cube);
-    GL_TexStorage2DFunc(GL_TEXTURE_CUBE_MAP, levels, GL_R11F_G11F_B10F, size, size);
-    GL_ObjectLabelFunc(GL_TEXTURE, cube, -1, "envmap cube"); // (vr_vram_report)
-    glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
-    glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-    glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-    glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-    glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_EDGE);
-    GL_ObjectLabelFunc(GL_TEXTURE, cube, -1, "vr envmap");
+    return w.cube.id && w.depth.id;
+}
 
-    // One view per face, so that only the face just drawn gets its mipmaps made again (not all six). Not under
-    // -glescompat (ES 3.2 has no texture views; OES/EXT_texture_view on the Quest: [?]): the whole cube's mipmaps.
-    using TextureViewFn = void(APIENTRY*)(GLuint, GLenum, GLuint, GLenum, GLuint, GLuint, GLuint, GLuint);
-    if (const auto textureView = VR_GLESForm(VR_GLES_FORM_VIEWS)
-                                     ? nullptr
-                                     : reinterpret_cast<TextureViewFn>(SDL_GL_GetProcAddress("glTextureView")))
-    {
-        glGenTextures(6, c.faceViews);
-        for (int f = 0; f < 6; f++)
-        {
-            textureView(c.faceViews[f], GL_TEXTURE_2D, cube, GL_R11F_G11F_B10F, 0, levels, static_cast<GLuint>(f), 1);
-            GL_ObjectLabelFunc(GL_TEXTURE, c.faceViews[f], -1, "envmap face view"); // (vr_vram_report: no storage of its own)
-        }
-    }
-
-    glGenTextures(1, &depth);
-    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, depth);
-    GL_TexStorage2DFunc(GL_TEXTURE_2D, 1, GL_DEPTH_COMPONENT32F, size, size);
-    GL_ObjectLabelFunc(GL_TEXTURE, depth, -1, "envmap depth"); // (vr_vram_report)
-    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, 0);
-
-    GL_GenFramebuffersFunc(1, &c.fbo);
-    GL_BindFramebufferFunc(GL_FRAMEBUFFER, c.fbo);
-    GL_FramebufferTexture2DFunc(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_CUBE_MAP_POSITIVE_X, cube, 0);
-    GL_FramebufferTexture2DFunc(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, depth, 0);
-    const bool ok = GL_CheckFramebufferStatusFunc(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE;
-    GL_BindFramebufferFunc(GL_FRAMEBUFFER, 0);
-    if (!ok)
-    {
-        Con_Warning("VR envmap: framebuffer incomplete\n");
-        destroy(c);
-        c.failed = true;
-        return false;
-    }
-    return true;
+void destroy(WeaponCube& w)
+{
+    qvk_image_destroy(&w.cube);
+    qvk_image_destroy(&w.depth);
+    w = {};
 }
 
 // Where the weapons' cube is seen from: between the hands, or the eye if that is in a wall.
@@ -608,11 +424,10 @@ void destroy(WeaponCube& c)
     return Mod_PointInLeaf(q, ctx.client().worldmodel)->contents == CONTENTS_SOLID ? at.eye : at.hands;
 }
 
-// Draws a face of a cube seen from `at`: its texture's level 0 attached to the framebuffer bound, cleared to `clear`
-// (alpha: the cube's distance there), its program in use and the world's buffers bound (bindWorld).
-void drawFace(GLuint tex, int face, const glm::vec3& at, const GLfloat clear[4], bool textured)
+// A face's own pass. Positive height, like a regular world image. Its first row is the first row
+// of the cube face. Infinite reversed depth, depth = near / distance.
+void drawFace(qvk_image tex, qvk_image depth, int face, const glm::vec3& at, const float clear[4], bool textured)
 {
-    // Reversed depth to [0, 1] (the engine's glClipControl), infinitely far: depth = near / distance.
     glm::mat4 proj{0.f};
     proj[0][0]               = 1.f; // 90 degrees
     proj[1][1]               = 1.f;
@@ -620,62 +435,63 @@ void drawFace(GLuint tex, int face, const glm::vec3& at, const GLfloat clear[4],
     proj[3][2]               = nearZ;
     const glm::mat4 viewProj = proj * glm::lookAt(at, at + faceForward[face], faceUp[face]);
 
-    GL_FramebufferTexture2DFunc(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_CUBE_MAP_POSITIVE_X + face, tex, 0);
-    const GLfloat far0 = 0.f;
-    GL_ClearBufferfvFunc(GL_COLOR, 0, clear);
-    GL_ClearBufferfvFunc(GL_DEPTH, 0, &far0);
-    GL_UniformMatrix4fvFunc(0, 1, GL_FALSE, glm::value_ptr(viewProj));
-    GL_Uniform3fFunc(97, at.x, at.y, at.z);
-    if (!textured)
+    qvk_pass pass{};
+    pass.name           = textured ? "water cube" : "weapon cube";
+    pass.color[0].image = tex;
+    pass.color[0].layer = face;
+    pass.color[0].load  = QVK_CLEAR;
+    ZA_MEMCPY(pass.color[0].clear, clear, sizeof(pass.color[0].clear));
+    pass.depth.image = depth;
+    pass.depth.load  = QVK_CLEAR;
+    pass.depth.store = QVK_DROP;
+    qvk_cmd* cmd     = R_BeginPass(QVK_BEFORE, &pass, 1, nullptr);
+    if (!cmd)
     {
-        GL_Uniform1iFunc(96, 0);
-        glDrawElements(GL_TRIANGLES, numIndices, GL_UNSIGNED_INT, nullptr);
         return;
     }
-    for (const TexRange& r : texRanges) // a texture at a time, as it is now (animated ones)
-    {
-        const texture_t* t = R_TextureAnimation(r.texture, 0);
-        if (!t || !t->gltexture)
-        {
-            t = r.texture;
-        }
-        GL_Bind(GL_TEXTURE1, t->gltexture);
-        if (t->fullbright)
-        {
-            GL_Bind(GL_TEXTURE2, t->fullbright);
-        }
-        GL_Uniform1iFunc(96, t->fullbright ? 2 : 1);
-        glDrawElements(GL_TRIANGLES,
-                       r.count,
-                       GL_UNSIGNED_INT,
-                       reinterpret_cast<void*>(static_cast<za::UIntPtrT>(r.first) * sizeof(za::U32)));
-    }
-}
+    const qvk_view none{};
+    qvk_set_view(cmd, &none);
 
-// The program, its uniforms and the world's vertex, colour and index buffers, for drawFace.
-void bindWorld()
-{
-    GL_SetState(GLS_BLEND_OPAQUE | GLS_CULL_NONE | GLS_ATTRIBS(6));
-    glDisable(GL_SCISSOR_TEST); // (a 2D pass before a tile's view)
-    GL_UseProgram(program);
-    GL_Uniform1fFunc(1, lighting::lightContrast());
-    GL_Uniform1fFunc(98, lighting::ambientFloor()); // the reflections are lit as the room is
-    for (int i = 0; i < numStyles; i++)
-    {
-        GL_Uniform1fFunc(2 + i, r_lightbuffer.lightstyles[i]);
-    }
-    GL_Uniform2fFunc(95, 1.f, R_LightmapVScale()); // (a growth in place made the lightmap taller since the vertices)
-    GL_Bind(GL_TEXTURE0, lightmap_texture);
+    qvk_block_envmap block{};
+    ZA_MEMCPY(block.FaceViewProj, glm::value_ptr(viewProj), sizeof(block.FaceViewProj));
+    geom::store(at, block.Centre);
+    block.LightmapScale[0] = 1.f;
+    block.LightmapScale[1] = R_LightmapVScale();
+    block.Contrast         = lighting::lightContrast();
+    block.Ambient          = lighting::ambientFloor();
+    ZA_MEMCPY(block.Styles, r_lightbuffer.lightstyles, sizeof(block.Styles));
+    block.LMTex_ = TexMgr_Use(lightmap_texture);
 
-    GL_BindBuffer(GL_ELEMENT_ARRAY_BUFFER, indexBuffer);
-    GL_BindBuffer(GL_ARRAY_BUFFER, gl_bmodel_vbo.id);
-    GL_VertexAttribPointerFunc(0, 3, GL_FLOAT, GL_FALSE, sizeof(glvert_t), (void*)offsetof(glvert_t, pos));
-    GL_VertexAttribPointerFunc(1, 4, GL_FLOAT, GL_FALSE, sizeof(glvert_t), (void*)offsetof(glvert_t, st));
-    GL_VertexAttribPointerFunc(2, 1, GL_FLOAT, GL_FALSE, sizeof(glvert_t), (void*)offsetof(glvert_t, lmofs));
-    GL_VertexAttribIPointerFunc(3, 4, GL_UNSIGNED_BYTE, sizeof(glvert_t), (void*)offsetof(glvert_t, styles));
-    GL_BindBuffer(GL_ARRAY_BUFFER, colorBuffer);
-    GL_VertexAttribPointerFunc(4, 4, GL_UNSIGNED_BYTE, GL_TRUE, 8, (void*)0);
-    GL_VertexAttribPointerFunc(5, 4, GL_UNSIGNED_BYTE, GL_TRUE, 8, (void*)4);
+    static constexpr qvk_state state{.program = QVK_ENVMAP, .vertex = QVK_V_ENVMAP, .cull = QVK_CULL_NONE, .z = QVK_Z_WRITE};
+    qvk_draw_desc d{.state      = &state,
+                    .block      = &block,
+                    .blocksize  = sizeof(block),
+                    .vertices   = {qvk_all(gl_bmodel_vbo), qvk_all(colorBuffer)},
+                    .indices    = qvk_all(indexBuffer),
+                    .indexbytes = 4};
+    if (!textured)
+    {
+        d.count = static_cast<za::U32>(numIndices);
+        qvk_draw(cmd, &d);
+    }
+    else
+    {
+        for (const TexRange& r : texRanges)
+        {
+            const texture_t* t = R_TextureAnimation(r.texture, 0);
+            if (!t || !t->gltexture)
+            {
+                t = r.texture;
+            }
+            block.Tex_           = TexMgr_Use(t->gltexture);
+            block.FullbrightTex_ = t->fullbright ? TexMgr_Use(t->fullbright) : 0u;
+            block.Textured       = t->fullbright ? 2 : 1;
+            d.count              = static_cast<za::U32>(r.count);
+            d.first              = static_cast<za::U32>(r.first);
+            qvk_draw(cmd, &d);
+        }
+    }
+    R_EndPass(cmd);
 }
 
 // The world's buffers for this map (made again for a new one, or the brush models' vertices made again).
@@ -687,7 +503,7 @@ void bindWorld()
         QVR_PROFILE("env cube build");
         buildWorld();
     }
-    return numIndices && ensureProgram();
+    return numIndices != 0;
 }
 
 // ----------------------------------------------------------------------------
@@ -716,60 +532,24 @@ using Cube = WaterCubes::Cube;
 
 [[nodiscard]] bool ensureTargets(WaterCubes& w)
 {
-    if (w.fbo || w.failed)
+    if (!w.depth.id)
     {
-        return !w.failed;
+        for (Cube& c : w.cubes)
+        {
+            c.tex = makeCube("vr water cube", size, levels, QVK_RGBA16F);
+        }
+        w.depth = makeDepth(size);
     }
-    for (Cube& c : w.cubes)
-    {
-        glGenTextures(1, &c.tex);
-        GL_BindNative(GL_TEXTURE0, GL_TEXTURE_CUBE_MAP, c.tex);
-        GL_TexStorage2DFunc(GL_TEXTURE_CUBE_MAP, levels, GL_RGBA16F, size, size);
-        GL_ObjectLabelFunc(GL_TEXTURE, c.tex, -1, "envmap probe cube"); // (vr_vram_report)
-        glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
-        glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-        glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-        glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-        glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_EDGE);
-        GL_ObjectLabelFunc(GL_TEXTURE, c.tex, -1, "vr water cube");
-        c.valid = false;
-    }
-    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_CUBE_MAP, 0);
-
-    glGenTextures(1, &w.depth);
-    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, w.depth);
-    GL_TexStorage2DFunc(GL_TEXTURE_2D, 1, GL_DEPTH_COMPONENT32F, size, size);
-    GL_ObjectLabelFunc(GL_TEXTURE, w.depth, -1, "envmap probe depth"); // (vr_vram_report)
-    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, 0);
-
-    GL_GenFramebuffersFunc(1, &w.fbo);
-    GL_BindFramebufferFunc(GL_FRAMEBUFFER, w.fbo);
-    GL_FramebufferTexture2DFunc(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_CUBE_MAP_POSITIVE_X, w.cubes[0].tex, 0);
-    GL_FramebufferTexture2DFunc(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, w.depth, 0);
-    const bool ok = GL_CheckFramebufferStatusFunc(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE;
-    GL_BindFramebufferFunc(GL_FRAMEBUFFER, 0);
-    if (!ok)
-    {
-        Con_Warning("VR water cube: framebuffer incomplete\n");
-        w.failed = true;
-        return false;
-    }
-    return true;
+    return w.depth.id && w.cubes[0].tex.id && w.cubes[1].tex.id;
 }
 
 void destroy(WaterCubes& w)
 {
-    if (w.fbo)
+    for (Cube& c : w.cubes)
     {
-        GL_DeleteFramebuffersFunc(1, &w.fbo);
+        qvk_image_destroy(&c.tex);
     }
-    for (const GLuint t : {w.cubes[0].tex, w.cubes[1].tex, w.depth})
-    {
-        if (t)
-        {
-            GL_DeleteNativeTexture(t);
-        }
-    }
+    qvk_image_destroy(&w.depth);
     w = {};
 }
 
@@ -830,8 +610,7 @@ void update(WaterCubes& w, const SeatCtx& ctx, const glm::vec3& eye, bool turn)
 {
     w.active        = false;
     qmodel_t* world = ctx.client().worldmodel;
-    if (vr_water_reflections.value <= 0.f || vr_water_fresnel.value <= 0.f || !world || !gl_clipcontrol_able ||
-        !lightmap_texture)
+    if (vr_water_reflections.value <= 0.f || vr_water_fresnel.value <= 0.f || !world || !lightmap_texture)
     {
         return;
     }
@@ -870,26 +649,18 @@ void update(WaterCubes& w, const SeatCtx& ctx, const glm::vec3& eye, bool turn)
     }
 
     QVR_GPU_PROFILE("water cube");
-    GL_BeginGroup("VR water cube");
-    GL_BindFramebufferFunc(GL_FRAMEBUFFER, w.fbo);
-    glViewport(0, 0, size, size);
-    bindWorld();
-    const GLfloat sky[4] = {skyflatcolor[0], skyflatcolor[1], skyflatcolor[2], skyDistance};
+    const float sky[4] = {skyflatcolor[0], skyflatcolor[1], skyflatcolor[2], skyDistance};
     for (int i = 0; i < facesPerFrame && w.nextFace < 6; i++)
     {
-        drawFace(b.tex, w.nextFace++, b.centre, sky, true);
+        drawFace(b.tex, w.depth, w.nextFace++, b.centre, sky, true);
     }
-    GL_BindFramebufferFunc(GL_FRAMEBUFFER, 0);
     if (w.nextFace >= 6)
     {
-        GL_BindNative(GL_TEXTURE0, GL_TEXTURE_CUBE_MAP, b.tex);
-        GL_GenerateMipmapFunc(GL_TEXTURE_CUBE_MAP);
-        GL_BindNative(GL_TEXTURE0, GL_TEXTURE_CUBE_MAP, 0);
+        qvk_mips(qvk_stream_cmd(QVK_BEFORE), b.tex, -1);
         b.valid   = true;
         w.front   = 1 - w.front;
         w.inRound = false;
     }
-    GL_EndGroup();
 }
 
 } // namespace wet
@@ -898,8 +669,7 @@ void update(WaterCubes& w, const SeatCtx& ctx, const glm::vec3& eye, bool turn)
 
 void prepare()
 {
-    if ((vr_weapon_reflections.value > 0.f || vr_water_reflections.value != 0.f) && cl.worldmodel &&
-        gl_clipcontrol_able && lightmap_texture)
+    if ((vr_weapon_reflections.value > 0.f || vr_water_reflections.value != 0.f) && cl.worldmodel && lightmap_texture)
     {
         QVR_PROFILE("env cube build");
         if (!ensureWorld())
@@ -928,10 +698,19 @@ void update(const SeatCtx& ctx, const Place& at, bool turn)
 {
     SeatCubes& seat = cubes[ctx.index()];
     active          = &seat;
+    seat.at         = at;
+    seat.turn       = turn;
+    seat.scheduled  = true;
+}
+
+static void drawCubes(SeatCubes& seat, const SeatCtx& ctx)
+{
+    const Place& at   = seat.at;
+    const bool   turn = seat.turn;
     wet::update(seat.water, ctx, at.eye, turn); // the water's (vr_water_reflections)
 
     WeaponCube& w = seat.weapon;
-    if (vr_weapon_reflections.value <= 0.f || !ctx.client().worldmodel || !gl_clipcontrol_able || !lightmap_texture ||
+    if (vr_weapon_reflections.value <= 0.f || !ctx.client().worldmodel || !lightmap_texture ||
         host_framecount - w.lastWanted > wantedFrames)
     {
         return;
@@ -958,43 +737,28 @@ void update(const SeatCtx& ctx, const Place& at, bool turn)
     w.sinceFace = 0;
 
     QVR_GPU_PROFILE("env cube");
-    GL_BeginGroup("VR envmap");
-    GL_BindFramebufferFunc(GL_FRAMEBUFFER, w.fbo);
-    glViewport(0, 0, size, size);
-    bindWorld();
-
-    const int     face   = w.nextFace;
-    const GLfloat sky[4] = {0.16f, 0.17f, 0.2f, 1.f};
-    drawFace(w.cube, face, w.centre, sky, false);
+    const int   face   = w.nextFace;
+    const float sky[4] = {0.16f, 0.17f, 0.2f, 1.f};
+    drawFace(w.cube, w.depth, face, w.centre, sky, false);
+    qvk_mips(qvk_stream_cmd(QVK_BEFORE), w.cube, face);
     w.nextFace  = (w.nextFace + 1) % 6;
     w.facesDone = za::min(w.facesDone + 1, 1 << 20);
+}
 
-    GL_BindFramebufferFunc(GL_FRAMEBUFFER, 0);
-    if (w.faceViews[face])
+// Once for both eyes. An extra round (a spectator's, or the second eye) reuses the first one's cubes.
+extern "C" void VR_EnvCubes_Frame(const r_view_t*, int)
+{
+    if (active && active->scheduled)
     {
-        // That face's levels only: the others' are as they were made.
-        GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, w.faceViews[face]);
-        GL_GenerateMipmapFunc(GL_TEXTURE_2D);
-        GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, 0);
+        active->scheduled = false;
+        seat::withLocalSeat(static_cast<int>(active - cubes), [](const SeatCtx& ctx) { drawCubes(*active, ctx); });
     }
-    else
-    {
-        GL_BindNative(GL_TEXTURE0, GL_TEXTURE_CUBE_MAP, w.cube);
-        GL_GenerateMipmapFunc(GL_TEXTURE_CUBE_MAP);
-        GL_BindNative(GL_TEXTURE0, GL_TEXTURE_CUBE_MAP, 0);
-    }
-    GL_EndGroup();
 }
 
 // What the shaders read now (none: no seat's cubes made yet).
 [[nodiscard]] bool ready()
 {
     return active && active->weapon.ready();
-}
-
-[[nodiscard]] unsigned texture()
-{
-    return active ? active->weapon.cube : 0u;
 }
 
 [[nodiscard]] glm::vec3 place()
@@ -1011,7 +775,7 @@ void update(const SeatCtx& ctx, const Place& at, bool turn)
     return &active->water.cubes[active->water.front];
 }
 
-// vr_envmap_dump: the cube's faces (+X -X +Y -Y +Z -Z, as GL samples them) side by side into <gamedir>/envmap.tga.
+// vr_envmap_dump: the cube's faces (+X -X +Y -Y +Z -Z, as sampled) side by side into <gamedir>/envmap.tga.
 void dump_f()
 {
     if (!ready())
@@ -1019,7 +783,7 @@ void dump_f()
         Con_Printf("vr_envmap_dump: no cube yet (hold a weapon, vr_weapon_reflections 1)\n");
         return;
     }
-    za::Vector<float>  face(size * size * 3);
+    za::Vector<float>  face(size * size * 4);
     za::Vector<za::U8> img(18 + size * 6 * size * 3, 0);
     img[2]  = 2; // uncompressed true colour
     img[12] = static_cast<za::U8>((size * 6) & 255);
@@ -1027,15 +791,18 @@ void dump_f()
     img[14] = static_cast<za::U8>(size & 255);
     img[15] = static_cast<za::U8>(size >> 8);
     img[16] = 24;
-    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_CUBE_MAP, texture());
     for (int f = 0; f < 6; f++)
     {
-        VR_GLGetTexImage(GL_TEXTURE_CUBE_MAP_POSITIVE_X + f, 0, GL_RGB, GL_FLOAT, face.data());
+        if (!qvk_read(active->weapon.cube, 0, f, {0, 0, size, size}, QVK_RGBA32F, face.data()))
+        {
+            Con_Warning("envmap: could not read face %d\n", f);
+            return;
+        }
         for (int y = 0; y < size; y++)
         {
             for (int x = 0; x < size; x++)
             {
-                const float* c = &face[(y * size + x) * 3];
+                const float* c = &face[(y * size + x) * 4];
                 za::U8*      d = &img[18 + (y * size * 6 + f * size + x) * 3];
                 d[0]           = static_cast<za::U8>(za::clamp(c[2], 0.f, 1.f) * 255.f);
                 d[1]           = static_cast<za::U8>(za::clamp(c[1], 0.f, 1.f) * 255.f);
@@ -1043,7 +810,6 @@ void dump_f()
             }
         }
     }
-    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_CUBE_MAP, 0);
     const char* path = va("%s/envmap.tga", com_gamedir);
     if (FILE* file = fopen(path, "wb"))
     {
@@ -1064,16 +830,20 @@ void readbackTest(int& passed, int& failed)
     {
         return;
     }
-    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_CUBE_MAP, texture());
+    za::Vector<float> face(size * size * 4);
     for (int f = 0; f < 6; f++)
     {
         for (int level = 0; level < levels; level++)
         {
-            const int same = gfx::readTexImageSame(GL_TEXTURE_CUBE_MAP_POSITIVE_X + f, level, GL_RGBA, GL_FLOAT, "envmap");
-            (same > 0 ? passed : failed)++;
+            const int side = size >> level;
+            bool      ok   = qvk_read(active->weapon.cube, level, f, {0, 0, side, side}, QVK_RGBA32F, face.data());
+            for (int i = 0; ok && i < side * side * 4; ++i)
+            {
+                ok = face[i] >= 0.f && face[i] <= 65504.f;
+            }
+            (ok ? passed : failed)++;
         }
     }
-    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_CUBE_MAP, 0);
 }
 
 void shutdown()
@@ -1084,12 +854,7 @@ void shutdown()
         destroy(c.weapon);
         wet::destroy(c.water);
     }
-    if (program)
-    {
-        GL_DeleteProgramFunc(program);
-        program = 0;
-    }
-    failed = false;
+    active = nullptr;
 }
 
 void wanted()
@@ -1240,11 +1005,12 @@ extern "C" void VR_AliasSurface(const entity_t* e, float out[4])
 // The reflections' cube map for the alias shader (0: none yet).
 extern "C" qvk_tex VR_EnvCubeTexture(void)
 {
-    return qvr::envmap::ready() ? qvr::envmap::texture() : 0u;
+    using namespace qvr::envmap;
+    return ready() ? qvk_sample(active->weapon.cube, QVK_LINEAR | QVK_MIP_LINEAR) : 0u;
 }
 
-// E7 must supply a sampled Vulkan cube here. A null-GL name can alias an unrelated qvk_tex.
 extern "C" qvk_tex VR_WaterCubeTexture(void)
 {
-    return 0;
+    const auto* cube = qvr::envmap::waterCube();
+    return cube ? qvk_sample(cube->tex, QVK_LINEAR | QVK_MIP_LINEAR) : 0u;
 }

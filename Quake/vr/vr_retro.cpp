@@ -29,6 +29,8 @@
 #include "menu.h"
 #include "glquake.h"
 #include "host.h"
+#include "r_passes.h"
+#include "qvk_programs.h"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Math/Fabs.hpp"
 #include "vr_files.hpp"
@@ -54,7 +56,6 @@
 #include <ctype.h>
 #include <stdlib.h>
 
-extern "C" GLuint gl_palette_lut; // gl_texmgr.c: the palette's nearest-colour table (128^3 indices)
 
 namespace qvr::retro
 {
@@ -161,16 +162,8 @@ cvar_t     retroCvars[categoryCount * paramCount];
 
 constexpr Category bodySplit[] = {Category::Hands, Category::Arms, Category::Torso, Category::Legs, Category::Gear};
 
-// The block the shaders read (vr_retro.h's RetroUBO, std140).
-struct Block
-{
-    float   info[4];                         // x on, y the palette's table is there
-    za::U32 palette[256];                    // RGB8 packed (d_8to24table)
-    float   sets[QVR_RETRO_MAX_SETS * 3][4]; // set s at s * 3: P0, P1, P2
-};
-static_assert(sizeof(Block) == 16 + 1024 + QVR_RETRO_MAX_SETS * 48, "RetroUBO's layout");
-static_assert(QVR_RETRO_MAX_SETS * 3 == 192, "RetroSets[192] in vr_retro.h");
-Block block;
+qvk_data_RetroUBO block{};
+static_assert(sizeof(block.RetroSets) == QVR_RETRO_MAX_SETS * 3 * sizeof(block.RetroSets[0]));
 
 [[nodiscard]] float value(Category c, Param p)
 {
@@ -423,9 +416,9 @@ ankerl::unordered_dense::map<const void*, CachedOverride> sourceOverrideCache; /
 void fillSet(int set, Category c, const Override* m, const Override* t)
 {
     const auto r  = [&](Param p) { return resolve(c, m, t, p); };
-    float*     p0 = block.sets[set * 3];
-    float*     p1 = block.sets[set * 3 + 1];
-    float*     p2 = block.sets[set * 3 + 2];
+    float*     p0 = block.RetroSets[set * 3];
+    float*     p1 = block.RetroSets[set * 3 + 1];
+    float*     p2 = block.RetroSets[set * 3 + 2];
     p0[0]         = za::clamp(r(Param::Block), 0.0625f, 64.f);
     p0[1]         = za::clamp(r(Param::Soft), 0.f, 8.f);
     p0[2] = r(Param::Fade) < 0.f ? -1.f : za::clamp(r(Param::Fade), 0.05f, 16.f); // below 0: never smooth (Never)
@@ -454,18 +447,18 @@ bool              combosFull       = false; // said once a map
 
 constexpr int firstComboSet = categoryCount + 1;
 
-// The block's last upload (bindForDraw binds it again).
-GLuint   uploadedBuffer = 0;
-GLintptr uploadedOffset = 0;
-
-void upload()
+// Gathers add sets before the upload. A model or sprite can first ask for an override in a draw.
+// Append only those new sets to the view's own range before submission.
+void uploadSets(int first, int count)
 {
-    GLuint  buf;
-    GLbyte* ofs;
-    GL_Upload(GL_UNIFORM_BUFFER, &block, sizeof(block), &buf, &ofs);
-    uploadedBuffer = buf;
-    uploadedOffset = reinterpret_cast<GLintptr>(ofs);
-    GL_BindBufferRange(GL_UNIFORM_BUFFER, QVR_RETRO_UBO_BINDING, buf, uploadedOffset, static_cast<GLsizeiptr>(sizeof(block)));
+    const r_view_t* view = nullptr;
+    if (R_OpenPass(&view) && view && view->set.block[QVK_VB_RETRO].size)
+    {
+        auto* dst = static_cast<qvk_data_RetroUBO*>(qvk_ptr(view->set.block[QVK_VB_RETRO]));
+        ZA_MEMCPY(&dst->RetroSets[first * 3],
+                  &block.RetroSets[first * 3],
+                  static_cast<za::SizeT>(count * 3) * sizeof(block.RetroSets[0]));
+    }
 }
 
 void sayFull()
@@ -509,7 +502,7 @@ void sayFull()
     combos.pushBack({c, m, t});
     const int set = firstComboSet + static_cast<int>(combos.size()) - 1;
     fillSet(set, c, m, t);
-    upload(); // the draws still to come this view read it (bound again)
+    uploadSets(set, 1);
     return set;
 }
 
@@ -552,7 +545,7 @@ void sayFull()
         combos.pushBack({static_cast<Category>(f + k), m, nullptr});
         fillSet(set + k, static_cast<Category>(f + k), m, nullptr);
     }
-    upload();
+    uploadSets(set, n);
     return set;
 }
 
@@ -1372,9 +1365,9 @@ bool particleCentreNear(int set)
     {
         return false;
     }
-    const float* p0 = block.sets[set * 3];
-    const float* p1 = block.sets[set * 3 + 1];
-    const float* p2 = block.sets[set * 3 + 2];
+    const float* p0 = block.RetroSets[set * 3];
+    const float* p1 = block.RetroSets[set * 3 + 1];
+    const float* p2 = block.RetroSets[set * 3 + 2];
     return p0[3] > 0.f && p0[2] <= 0.f && p1[0] == 1.f && p2[0] <= 0.f;
 }
 
@@ -1382,22 +1375,9 @@ float particleTrimBlock(int set)
 {
     if (set <= 0 || set >= QVR_RETRO_MAX_SETS)
         return -1.f;
-    const float* p0 = block.sets[set * 3];
-    const float* p2 = block.sets[set * 3 + 2];
+    const float* p0 = block.RetroSets[set * 3];
+    const float* p2 = block.RetroSets[set * 3 + 2];
     return p2[0] <= 0.f && p2[1] > 0.f ? za::max(p0[0], 0.01f) : -1.f;
-}
-
-void bindForDraw(int lutUnit)
-{
-    if (uploadedBuffer != 0)
-    {
-        GL_BindBufferRange(GL_UNIFORM_BUFFER,
-                           QVR_RETRO_UBO_BINDING,
-                           uploadedBuffer,
-                           uploadedOffset,
-                           static_cast<GLsizeiptr>(sizeof(block)));
-    }
-    VR_RetroBind(lutUnit);
 }
 
 cvar_t& cvarOf(Category c, Param p)
@@ -1579,14 +1559,19 @@ void registerCvars()
 using namespace qvr;
 using namespace qvr::retro;
 
-// R_UploadFrameData: the categories' sets, the overrides' sets made so far and the palette for the shaders (uniform
-// block 3).
-extern "C" void VR_RetroUpload(void)
+// The settings, packed palette and its nearest-colour table belong to this view.
+extern "C" void VR_RetroUpload(r_view_t* v)
 {
-    block.info[0] = on() ? 1.f : 0.f;
-    block.info[1] = gl_palette_lut != 0 ? 1.f : 0.f;
-    block.info[2] = block.info[3] = 0.f;
-    ZA_MEMCPY(block.palette, d_8to24table, sizeof(block.palette));
+    if (!on())
+    {
+        v->set.block[QVK_VB_RETRO] = {};
+        return;
+    }
+    block.RetroLUT_    = gl_palette_lut;
+    block.RetroInfo[0] = 1.f;
+    block.RetroInfo[1] = gl_palette_lut != 0 ? 1.f : 0.f;
+    block.RetroInfo[2] = block.RetroInfo[3] = 0.f;
+    ZA_MEMCPY(block.RetroPal, d_8to24table, sizeof(block.RetroPal));
     for (int c = 0; c < categoryCount; c++)
     {
         fillSet(setOf(static_cast<Category>(c)), static_cast<Category>(c), nullptr, nullptr);
@@ -1598,17 +1583,7 @@ extern "C" void VR_RetroUpload(void)
             fillSet(firstComboSet + static_cast<int>(i), combos[i].c, combos[i].m, combos[i].t);
         }
     }
-    upload();
-}
-
-// A world or model draw, its program in use: the palette's table (Ironwail's, made each frame by
-// GLPalette_UpdateLookupTable) on the unit its shader reads it from.
-extern "C" void VR_RetroBind(int unit)
-{
-    if (on())
-    {
-        GL_BindNative(static_cast<GLenum>(GL_TEXTURE0 + unit), GL_TEXTURE_3D, gl_palette_lut);
-    }
+    v->set.block[QVK_VB_RETRO] = qvk_upload(&block, sizeof(block));
 }
 
 // R_AddBModelCall: the texture's own size in Quake texels (the blocks' grid) and, where the texture has an override,
@@ -1650,7 +1625,7 @@ extern "C" void VR_RetroInstance(entity_t* e, float out[4])
 }
 
 // R_FlushSpriteInstances: a sprite batch's set (x; 0 none) and its texture's size in Quake texels (yz: the frame's size
-// over the part of its texture it fills), the block and table bound; showtris: none.
+// over the part of its texture it fills), showtris: none.
 extern "C" void VR_RetroSprite(const entity_t* e, const mspriteframe_t* frame, int showtris, float out[4])
 {
     out[0] = out[1] = out[2] = out[3] = 0.f;
@@ -1661,21 +1636,12 @@ extern "C" void VR_RetroSprite(const entity_t* e, const mspriteframe_t* frame, i
     out[0] = static_cast<float>(entitySet(e));
     out[1] = static_cast<float>(frame->width) / frame->smax;
     out[2] = static_cast<float>(frame->height) / frame->tmax;
-    if (out[0] > 0.f)
-    {
-        bindForDraw(QVR_RETRO_LUT_UNIT_SPRITE);
-    }
 }
 
-// R_DrawParticles_Real: the Particles set for Quake's own particles (0 none), the block and table bound.
+// R_DrawParticles_Real: the Particles set for Quake's own particles (0 none).
 extern "C" float VR_RetroParticles(void)
 {
-    const int set = categorySet(Category::Particles);
-    if (set > 0)
-    {
-        bindForDraw(QVR_RETRO_LUT_UNIT_SPRITE);
-    }
-    return static_cast<float>(set);
+    return static_cast<float>(categorySet(Category::Particles));
 }
 
 // VR_AliasInstance: the entity's set (0 none; none but in the standard draw) and its skin's Quake size; your body's

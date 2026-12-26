@@ -33,14 +33,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #ifndef QVR_VR_RETRO_H
 #define QVR_VR_RETRO_H
 
-#define QVR_RETRO_MAX_SETS    64 // sets in the block (0: none; the categories', then the overrides')
-#define QVR_RETRO_UBO_BINDING 3  // the uniform block's binding (0 frame data, 1 the light clusters' input, 2 AO)
-#define QVR_RETRO_LUT_UNIT_WORLD \
-    10 // the palette's table (gl_palette_lut, Ironwail's 128^3 nearest-colour index) in the world shader
-#define QVR_RETRO_LUT_UNIT_ALIAS  3 // ... in the model shader (free there)
-#define QVR_RETRO_LUT_UNIT_GFX    2 // ... in vr_gfx's (decals, Quake VR's particles: vr_gfx_gl.cpp)
-#define QVR_RETRO_LUT_UNIT_SPRITE 3 // ... in the sprites' and Quake's particles' (r_sprite.c, r_part.c)
-
+#define QVR_RETRO_MAX_SETS 64 // sets in the block (0: none; the categories', then the overrides')
 // QVR: the functions reading a texture, twice where the world's textures are in arrays (QVR_WORLD_ARRAYS: the bound
 // path's array twins, vr/vr_worldarrays.cpp): for sampler2D, then for sampler2DArray (the layer: WLayer, the call's,
 // the same in all four of its arrays). `funcs` names the sampler type QVR_S and wraps each coordinate in QVR_UV().
@@ -62,6 +55,6 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 // before any discard): only textureLod and textureGrad here.
 #define QVR_RETRO_GLSL(lut) "" // Quake/shaders/common/retro.glsl
 
-// The engine's calls (VR_RetroUpload, VR_RetroBind, VR_RetroCall, VR_RetroInstance) are declared in vr_api_render.h.
+// The engine's calls (VR_RetroUpload, VR_RetroCall, VR_RetroInstance) are declared in vr_api_render.h.
 
 #endif // QVR_VR_RETRO_H

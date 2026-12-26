@@ -44,7 +44,7 @@ struct Place
 
 // Brings the cubes of `ctx`'s seat up to date (the weapons': a face at most; the water's: two), and has the shaders
 // read them from now on: once a frame, before that seat's view (both eyes) is drawn. Not its `turn` (splitscreen):
-// read, none drawn. Leaves framebuffer 0 bound, the scissor test off, and its own viewport, program and vertex buffers.
+// read, none drawn. The round's VR_EnvCubes_Frame consumes this request before drawing either eye.
 void update(const SeatCtx& ctx, const Place& at, bool turn);
 
 // The map's load (VR_NewMap's prewarm): the world's buffers and the cubes of the seats in play made now, not in the
@@ -56,14 +56,13 @@ void prepare();
 // fades out, its mip levels read.
 void waterFrameData(float out[4], float out2[4], bool eyeInLiquid);
 
-// Frees the GL objects.
+// Frees the map buffers and all seats' cubes.
 void shutdown();
 
 // Its command (vr_envmap_dump).
 void init();
 
-// vr_gles_readback_test's part: each face and level of the cube read as RGBA floats by glGetTexImage and by its ES
-// form, counted the same or not (nothing while the cube has not been drawn).
+// vr_gles_readback_test: check every face and mip reads back as finite, nonnegative colour when the cube is ready.
 void readbackTest(int& passed, int& failed);
 
 } // namespace qvr::envmap

@@ -329,6 +329,7 @@ program shadow_depth_layered_holes vs=lighting/shadow_layered.vert fs=lighting/s
     define QVR_HOLES 1
 program rope_shadow vs=lighting/rope_shadow.vert   # vr rope shadow
 program permdecals_bake vs=decals/permdecals_bake.vert fs=decals/permdecals_bake.frag   # vr permanent decals bake
+program envmap_average cs=lighting/envmap_average.comp
 program envmap vs=lighting/envmap.vert fs=lighting/envmap.frag   # vr envmap
 program scene_distances vs=common/fullscreen.vert fs=scene/distances.frag   # vr scene distances
     axis SAMPLES one many
