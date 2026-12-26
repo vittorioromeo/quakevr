@@ -7601,10 +7601,6 @@ vr_startup_log|2|Debug - Profiling and Memory|Startup Trace in the Console|Advan
 |2|Debug - Profiling and Memory|Eyes Check|Advanced Settings > Debug > Profiling and Memory > Eyes Check
 |2|Debug - Profiling and Memory|Eyes Check Test|Advanced Settings > Debug > Profiling and Memory > Eyes Check Test
 |2|Debug - Profiling and Memory|Buffer Textures Test|Advanced Settings > Debug > Profiling and Memory > Buffer Textures Test
-|2|Debug - Profiling and Memory|Eye Framebuffers Probe|Advanced Settings > Debug > Profiling and Memory > Eye Framebuffers Probe
-|2|Debug - Profiling and Memory|Eye Probe: Blue Under the Scene|Advanced Settings > Debug > Profiling and Memory > Eye Probe: Blue Under the Scene
-|2|Debug - Profiling and Memory|Eye Probe: Red Where Nothing Drew|Advanced Settings > Debug > Profiling and Memory > Eye Probe: Red Where Nothing Drew
-|2|Debug - Profiling and Memory|Eye Probe: the World's Data in Green|Advanced Settings > Debug > Profiling and Memory > Eye Probe: the World's Data in Green
 |2|Debug - Profiling and Memory|Game Code and Folders|Advanced Settings > Debug > Profiling and Memory > Game Code and Folders
 |2|Debug - Profiling and Memory|Preview: Game Data Missing Notice|Advanced Settings > Debug > Profiling and Memory > Preview: Game Data Missing Notice
 vr_diagnostics|2|Debug - Profiling and Memory|Diagnostics Mode|Advanced Settings > Debug > Profiling and Memory > Diagnostics Mode

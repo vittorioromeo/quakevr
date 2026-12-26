@@ -99,8 +99,6 @@ extern cvar_t vr_gamma;
 extern cvar_t vr_gl_foveation_parts;
 extern cvar_t vr_grade;
 extern cvar_t vr_grade_strength;
-extern cvar_t vr_gl_probe_fix;
-extern cvar_t vr_gl_probe;
 extern cvar_t vr_grass;
 extern cvar_t vr_grass_density;
 extern cvar_t vr_grass_quality;

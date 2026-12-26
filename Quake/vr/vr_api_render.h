@@ -57,6 +57,7 @@ extern "C"
 
     struct entity_s;
     struct qmodel_s;
+    struct r_view_s;
 
     // Stereo rendering (gl_screen.c, gl_rmain.c).
     int VR_PortalDrawing(void);      // the offscreen pass requires a composite target in every camera mode
@@ -75,14 +76,9 @@ extern "C"
                           unsigned    buffer,
                           size_t      offset,
                           const void* data,
-                          size_t      size); // vr_gl_probe: the upload read back, compared
-    void VR_GLProbeBuffer(const char* what, unsigned buffer, size_t offset, size_t size); // vr_gl_probe: a GPU-written buffer read back
-    void VR_GLProbeState(const char* where); // vr_gl_probe: the GL state at a draw, its program validated
-    void VR_GLProbeSceneEnd(
-        unsigned vbo,
-        unsigned ibo,
-        int      stride,
-        int indices); // R_RenderScene, its last draws: vr_gl_probe 3's red where nothing drew, 4/5's world in green
+                          size_t size); // (these three empty: gl_null.c, until the last of their callers is ported)
+    void VR_GLProbeBuffer(const char* what, unsigned buffer, size_t offset, size_t size);
+    void VR_GLProbeState(const char* where);
     void VR_DebugAliasBatchesBegin(void); // R_DrawEntitiesOnList's opaque pass: its alias batches numbered from 0 (questperf2)
     int VR_DebugAliasBatchDrawn(int* probe);           // R_FlushAliasInstances: this opaque batch is drawn
                                                        // (vr_debug_alias_first/_count); *probe: the LRZ probe after it
@@ -235,7 +231,6 @@ extern "C"
         const unsigned** ranges,
         const float**    zOffsets); // ... its (first index, count) pairs and per-range Z offsets for a world texture
     void VR_WaterMeshBind(void); // ... binds its buffers, attributes 0-4 (4: the swells' pin, the foam's distance to the shore)
-    void VR_DrawHeatHaze(void);         // R_RenderScene, after the translucent pass: heat haze (vr_haze.cpp)
     void VR_DrawSceneTranslucent(void); // R_RenderScene, after the translucent pass (particles, blended 3D text)
     void VR_DrawArenaXray(
         void); // R_RenderScene, after that: a Survival Arena wave's last foes outlined through walls (vr_arenaxray.cpp)
@@ -595,8 +590,6 @@ extern "C"
                                  int skinnum); // ... a Quake texel's share of the skin's texture (the alias Retro.w)
 
     // The DarkPlaces look (vr_lighting.cpp; docs/vr-port/LIGHTING.md, round 10).
-    float VR_PostProcessBloom(
-        void); // GL_PostProcess: an eye's glow bound to texture unit 2, and how much of it to add (0: none; added by one bilinear tap)
     void VR_PostProcessGamma(float* gamma,
                              float* contrast); // GL_PostProcess: while rendering an eye, the headset's (vr_gamma, vr_contrast)
     int VR_TextureSmoothing(void); // TexMgr_ApplySettings: 1 replacement textures smooth, 2 all (vr_texture_smooth)
@@ -1000,9 +993,9 @@ extern "C"
     float VR_SceneTone(void); // R_SetupView: the brightest the world and models write (1: Quake's clamp)
     float VR_SceneDither(
         float dither); // R_SetupView: the scene's screen dither (0 in the eyes with vr_dither: the post-process dithers last)
-    const char* VR_InTileFragmentGLSL(
-        void); // gl_shaders.c: vr/vr_tonemap.cpp's in-tile pass (the post-process's grade and dither, read in the tile)
-    void VR_PostProcessTone(void); // GL_PostProcess, the non-palettized program in use: the tone curve, grade (unit 3) and dither
+    void VR_PostTone(void*                  block,
+                     const struct r_view_s* v); // VR_PostDraw: its block's (qvk_block_postprocess) tone curve, grade,
+                                                // dither, bullet time's look and glow (vr_tonemap.cpp)
     int VR_SunVolumeFetchAble(void); // gl_shaders.c: the sun volume's depth-fetch variant can be made (vr_amb_sunvol.cpp)
     int VR_EntityModelStale(const struct entity_s* e); // R_SortEntities: nonzero: its model slot empty, not drawn (questcrash)
 

@@ -12,17 +12,14 @@ namespace qvr::flatlook
 [[nodiscard]] bool active();
 
 // Flat-screen tone mapping (vr_flat_tonemap), as the eyes' vr_tonemap: with -flatscreenmode the window's scene targets
-// are float (GL_CreateFrameBuffers: `format` otherwise), the world writes above 1 (VR_SceneTone) and the pass rolls the
-// brightest off with the eyes' curve (QvrTonemap, its knee and white point) instead of clipping. The one curve: the
-// grade's exposure is applied in it.
+// are float (GL_CreateFrameBuffers: `format` otherwise; both a qvk_format), the world writes above 1 (VR_SceneTone) and
+// the pass rolls the brightest off with the eyes' curve (QvrTonemap, its knee and white point) instead of clipping. The
+// one curve: the grade's exposure is applied in it.
 [[nodiscard]] unsigned windowSceneFormat(unsigned format);
 
 // Whether the window's targets are float and flatscreen play runs: what the world may write above 1 there.
 [[nodiscard]] bool floatScene();
 
 void init();
-
-// Its program made now (gfx::precompilePrograms, at start-up): not at the first flat frame.
-void precompilePrograms();
 
 } // namespace qvr::flatlook

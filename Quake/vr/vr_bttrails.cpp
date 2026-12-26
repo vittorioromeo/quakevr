@@ -20,17 +20,15 @@
 #include "render.h"
 #include "client.h"
 #include "gl_model.h"
-#include "gl_texmgr.h"
 #include "glquake.h"
 #include "vr_gfx.hpp"
 #include "vr_glutil.hpp"
+#include "qvk_programs.h"
+#include "r_passes.h"
 #include "vr_haze.hpp"
 #include "vr_mem.hpp"
-#include "vr_portals.hpp"
 #include "vr_profile.hpp"
-#include "vr_stereo.hpp"
 #include "vr_units.hpp"
-#include "vr_water.hpp"
 
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Container/Vector.hpp"
@@ -40,7 +38,6 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Pow.hpp"
 #include "vr_api_proto.h"
-#include "q_gltypes.h"
 #include "vr_api_render.h"
 
 
@@ -291,15 +288,15 @@ void flyHitscan(Trail& t)
 }
 
 // ----------------------------------------------------------------------------
-// The shader. Vertex: the ribbon's corners in the world. Fragment: the bend across the ribbon (a rod's magnification
-// and ripples running along it) as a shift in the world, projected; the copy read there, blended in at the edges.
+// The shader (Quake/shaders/post/bttrails.vert, bttrails.frag). Vertex: the ribbon's corners in the world. Fragment:
+// the bend across the ribbon (a rod's magnification and ripples running along it) as a shift in the world, projected;
+// the copy read there, blended in at the edges.
 
-constexpr const char* vertexSource = ""; // Quake/shaders/post/bttrails.vert
-
-constexpr const char* fragmentSource = ""; // Quake/shaders/post/bttrails.frag
-
-GLuint program       = 0;
-bool   programFailed = false;
+constexpr qvk_state ribbonState{.program = QVK_BULLET_TRAILS,
+                                .vertex  = QVK_V_VEC4_3,
+                                .blend   = QVK_BLEND_ALPHA,
+                                .cull    = QVK_CULL_NONE,
+                                .z       = QVK_Z_TEST};
 
 struct Vertex
 {
@@ -465,121 +462,101 @@ void build(const glm::vec3& facing)
     }
 }
 
-void drawView()
+// This view's trails, from its gather to its draw: the part of its area they cover, and the copy of the scene there.
+struct TrailView
 {
+    float   strength = 0.f;
+    int     x0 = 0, y0 = 0, x1 = 0, y1 = 0;
+    qvk_tex copy = 0;
+    float   copySize[2]{};
+};
+TrailView trailView; // seat-shared: from one view's gather to its draw
+
+// Whether trails are in the view, and where. None in one through a teleporter, nor straight into the headset's image
+// (no copy of it).
+[[nodiscard]] bool gather(const r_view_t& view)
+{
+    trailView            = {};
     const float strength = za::clamp(vr_bullettime_trails_strength.value, 0.f, 3.f);
     if (vr_bullettime_trails.value == 0.f || liveCount == 0 || ease <= 0.f || strength <= 0.f || !cl.worldmodel ||
-        programFailed || portals::viewing())
+        view.kind == R_VIEW_PORTAL || view.direct)
     {
-        return;
+        return false;
     }
-    // The ribbons: made once a frame, facing the first eye (the same in both); the spectator camera's its own.
-    if (!stereo::isRenderingEye() || stereo::isSpectator() || stereo::isFirstEye())
+    // The ribbons: made once a frame, facing the first eye (the same in both); a view of the window's its own.
+    if (view.kind != R_VIEW_EYE || view.eye == 0)
     {
-        build(geom::vec(r_framedata.eyepos));
+        build(geom::vec(view.origin[0]));
     }
     const za::Vector<Vertex>& vertices = bttrailsScratch.vertices;
-    if (vertices.empty())
+    const int                 vw = view.area.w, vh = view.area.h;
+    if (vertices.empty() || vw <= 0 || vh <= 0)
     {
-        return;
+        return false;
     }
-    qvk_tex color = 0, depth = 0;
-    int     samples = 1, viewport[4];
-    VR_SceneTarget(&color, &depth, &samples, viewport);
-    if (!color || viewport[2] <= 0 || viewport[3] <= 0)
-    {
-        return;
-    }
-    const int vw = viewport[2], vh = viewport[3];
 
-    // The part of the view they cover (all of it if one reaches behind the eye).
-    const glm::mat4 viewProj = glm::make_mat4(r_framedata.viewproj);
-    float           rx0 = 1e30f, ry0 = 1e30f, rx1 = -1e30f, ry1 = -1e30f;
-    bool            full = false;
-    for (const Vertex& v : vertices)
+    // The part of the view they cover (all of it if one reaches behind an eye).
+    float rx0 = 1e30f, ry0 = 1e30f, rx1 = -1e30f, ry1 = -1e30f;
+    bool  full = false;
+    for (int eye = 0; eye < view.eyes; eye++)
     {
-        const glm::vec4 c = viewProj * glm::vec4(glm::vec3(v.pos), 1.f);
-        if (c.w < 1.f)
+        const glm::mat4 viewProj = glm::make_mat4(view.viewproj[eye]);
+        for (const Vertex& v : vertices)
         {
-            full = true;
-            break;
+            const glm::vec4 c = viewProj * glm::vec4(glm::vec3(v.pos), 1.f);
+            if (c.w < 1.f)
+            {
+                full = true;
+                break;
+            }
+            const float x = (c.x / c.w * 0.5f + 0.5f) * static_cast<float>(vw),
+                        y = (c.y / c.w * 0.5f + 0.5f) * static_cast<float>(vh);
+            rx0           = za::min(rx0, x);
+            ry0           = za::min(ry0, y);
+            rx1           = za::max(rx1, x);
+            ry1           = za::max(ry1, y);
         }
-        const float x = (c.x / c.w * 0.5f + 0.5f) * static_cast<float>(vw),
-                    y = (c.y / c.w * 0.5f + 0.5f) * static_cast<float>(vh);
-        rx0           = za::min(rx0, x);
-        ry0           = za::min(ry0, y);
-        rx1           = za::max(rx1, x);
-        ry1           = za::max(ry1, y);
     }
-    int x0 = 0, y0 = 0, x1 = vw, y1 = vh;
+    TrailView& t = trailView;
+    t.strength   = strength;
+    t.x1         = vw;
+    t.y1         = vh;
     if (!full)
     {
-        x0 = za::max(0, static_cast<int>(za::floor(za::max(rx0, -1e6f))) - kMargin);
-        y0 = za::max(0, static_cast<int>(za::floor(za::max(ry0, -1e6f))) - kMargin);
-        x1 = za::min(vw, static_cast<int>(za::ceil(za::min(rx1, 1e6f))) + kMargin);
-        y1 = za::min(vh, static_cast<int>(za::ceil(za::min(ry1, 1e6f))) + kMargin);
-        if (x1 <= x0 || y1 <= y0)
-        {
-            return;
-        }
+        t.x0 = za::max(0, static_cast<int>(za::floor(za::max(rx0, -1e6f))) - kMargin);
+        t.y0 = za::max(0, static_cast<int>(za::floor(za::max(ry0, -1e6f))) - kMargin);
+        t.x1 = za::min(vw, static_cast<int>(za::ceil(za::min(rx1, 1e6f))) + kMargin);
+        t.y1 = za::min(vh, static_cast<int>(za::ceil(za::min(ry1, 1e6f))) + kMargin);
     }
+    return t.x1 > t.x0 && t.y1 > t.y0;
+}
 
-    QVR_GPU_PROFILE("bt trails");
-    if (!program)
-    {
-        program       = gfx::glProgram(vertexSource, fragmentSource, "vr bullet time trails");
-        programFailed = !program;
-        gfx::ownDeferred(program, &programFailed);
-        if (programFailed)
-        {
-            return;
-        }
-    }
-    GLuint distances = 0;
-    {
-        QVR_GPU_PROFILE("distances");
-        distances = water::opaqueSceneDistances();
-    }
-    r_view_t view{}; // (the view being drawn: its area and samples are what the copy goes by)
-    view.kind                 = stereo::isWindowView() ? R_VIEW_FLAT : R_VIEW_EYE;
-    view.eye                  = stereo::eye();
-    view.eyes                 = 1;
-    view.width                = vw;
-    view.height               = vh;
-    view.samples              = samples;
-    view.area                 = {viewport[0], viewport[1], vw, vh};
-    float         copySize[2] = {};
-    const qvk_tex copy        = haze::copyScene(view, {x0, y0, x1 - x0, y1 - y0}, copySize);
-    if (!copy)
+void draw(qvk_cmd* c, const r_view_t& view)
+{
+    const TrailView&          t        = trailView;
+    const za::Vector<Vertex>& vertices = bttrailsScratch.vertices;
+    if (!t.copy)
     {
         return;
     }
-
-    glEnable(GL_SCISSOR_TEST);
-    glScissor(viewport[0] + x0, viewport[1] + y0, x1 - x0, y1 - y0);
-    GL_UseProgram(program);
-    GL_BindNative(GL_TEXTURE6, GL_TEXTURE_2D, copy);
-    GL_BindNative(GL_TEXTURE8, GL_TEXTURE_2D, distances);
-    GL_UniformMatrix4fvFunc(0, 1, GL_FALSE, r_framedata.viewproj);
-    GL_Uniform4fFunc(1, r_framedata.eyepos[0], r_framedata.eyepos[1], r_framedata.eyepos[2], static_cast<float>(clockNow));
-    GL_Uniform4fFunc(2, strength, distances ? 1.f : 0.f, 0.f, 0.f);
-    GL_Uniform4fFunc(5,
-                     static_cast<float>(viewport[0]),
-                     static_cast<float>(viewport[1]),
-                     static_cast<float>(vw),
-                     static_cast<float>(vh));
-    GL_Uniform4fFunc(6, static_cast<float>(x0), static_cast<float>(y0), static_cast<float>(x1), static_cast<float>(y1));
-    GL_Uniform2fFunc(7, copySize[0], copySize[1]);
-    GL_SetState(GLS_BLEND_ALPHA | GLS_NO_ZWRITE | GLS_CULL_NONE | GLS_ATTRIBS(3));
-    GLuint  buf;
-    GLbyte* ofs;
-    GL_Upload(GL_ARRAY_BUFFER, vertices.data(), vertices.size() * sizeof(Vertex), &buf, &ofs);
-    GL_BindBuffer(GL_ARRAY_BUFFER, buf);
-    GL_VertexAttribPointerFunc(0, 4, GL_FLOAT, GL_FALSE, sizeof(Vertex), ofs);
-    GL_VertexAttribPointerFunc(1, 4, GL_FLOAT, GL_FALSE, sizeof(Vertex), ofs + sizeof(glm::vec4));
-    GL_VertexAttribPointerFunc(2, 4, GL_FLOAT, GL_FALSE, sizeof(Vertex), ofs + 2 * sizeof(glm::vec4));
-    glDrawArrays(GL_TRIANGLES, 0, static_cast<GLsizei>(vertices.size()));
-    glDisable(GL_SCISSOR_TEST);
+    QVR_GPU_PROFILE("bt trails");
+    const qvk_block_bullet_trails
+        b{.Eye      = {view.origin[0][0], view.origin[0][1], view.origin[0][2], static_cast<float>(clockNow)},
+          .Params   = {t.strength, haze::sceneDistancesMade && view.distances.id ? 1.f : 0.f, 0.f, 0.f},
+          .Viewport = {static_cast<float>(view.area.x),
+                       static_cast<float>(view.area.y),
+                       static_cast<float>(view.area.w),
+                       static_cast<float>(view.area.h)},
+          .CopyRect = {static_cast<float>(t.x0), static_cast<float>(t.y0), static_cast<float>(t.x1), static_cast<float>(t.y1)},
+          .CopySize = {t.copySize[0], t.copySize[1]},
+          .Scene_   = t.copy};
+    const qvk_draw_desc d{.state     = &ribbonState,
+                          .block     = &b,
+                          .blocksize = sizeof(b),
+                          .vertices = {qvk_upload(vertices.data(), static_cast<uint32_t>(vertices.size() * sizeof(Vertex)))},
+                          .scissor = {view.area.x + t.x0, view.area.y + t.y0, t.x1 - t.x0, t.y1 - t.y0},
+                          .count   = static_cast<uint32_t>(vertices.size())};
+    qvk_draw(c, &d);
 }
 
 // ----------------------------------------------------------------------------
@@ -753,11 +730,6 @@ void hitscan(const glm::vec3& from, const glm::vec3& to, float speed, bool enemy
     extend(t, from);
 }
 
-void draw()
-{
-    drawView();
-}
-
 void clear()
 {
     for (Trail& t : trails)
@@ -779,18 +751,6 @@ void registerCommands()
 {
     Cmd_AddCommand("vr_bullettime_trails_test", bttrailsTest_f);
     Cmd_AddCommand("vr_bullettime_trails_list", list_f);
-}
-
-
-// Its GL programs made now (gfx::precompilePrograms, at start-up), as their first use would: no compile in play.
-void precompilePrograms()
-{
-    if (!program && !programFailed)
-    {
-        program       = gfx::glProgram(vertexSource, fragmentSource, "vr bullet time trails");
-        programFailed = !program;
-        gfx::ownDeferred(program, &programFailed);
-    }
 }
 
 } // namespace qvr::bttrails
@@ -850,4 +810,26 @@ extern "C" void VR_DistortionTrail(int ent)
     trail->seen = frameNow;
     trail->live = true;
     extend(*trail, origin);
+}
+
+extern "C" bool VR_BulletTrails_Gather(r_view_t* v)
+{
+    if (!bttrails::gather(*v))
+    {
+        return false;
+    }
+    v->wants_distances |= haze::sceneDistancesMade; // (what is in front of a trail isn't bent into it)
+    return true;
+}
+
+extern "C" void VR_BulletTrails_Between(r_view_t* v)
+{
+    bttrails::TrailView& t = bttrails::trailView;
+    t.copy                 = haze::copyScene(*v, {t.x0, t.y0, t.x1 - t.x0, t.y1 - t.y0}, t.copySize);
+}
+
+// After the haze: bending it too.
+extern "C" void VR_BulletTrails_Draw(qvk_cmd* c, const r_view_t* v)
+{
+    bttrails::draw(c, *v);
 }

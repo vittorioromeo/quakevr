@@ -617,15 +617,15 @@ unsigned foveationRefused = 0; // the vr_gl_foveation_parts the driver refused (
 [[nodiscard]] bool sceneTargetsFit(const SceneTargets& t, int allocatedWidth, int allocatedHeight, float fsaa, bool foveate = false)
 {
     return t.allocatedWidth == allocatedWidth && t.allocatedHeight == allocatedHeight && t.fsaa == fsaa &&
-           t.format == tonemap::sceneFormat() && t.depth == sceneDepthFormat() && GL_OitTargetsFit(&t.fb) &&
-           t.foveated == (foveate && fsaa < 2.f && foveationLevel() > 0) &&
+           t.format == static_cast<unsigned>(tonemap::sceneImageFormat()) && t.depth == sceneDepthFormat() &&
+           GL_OitTargetsFit(&t.fb) && t.foveated == (foveate && fsaa < 2.f && foveationLevel() > 0) &&
            (!t.foveated || t.foveatedParts == foveationParts());
 }
 
 // `t` made for allocatedWidth x allocatedHeight (kept when it already is).
 void ensureSceneTargets(SceneTargets& t, int allocatedWidth, int allocatedHeight, float fsaa, bool foveate = false)
 {
-    const unsigned format = tonemap::sceneFormat();
+    const unsigned format = tonemap::sceneImageFormat();
     if (sceneTargetsFit(t, allocatedWidth, allocatedHeight, fsaa, foveate))
     {
         return;
@@ -916,12 +916,10 @@ struct SceneLook
 [[nodiscard]] SceneLook sceneLook()
 {
     SceneLook l;
-    unsigned  glow = 0;
-    l.glow         = bloom::result(glow, l.glowView) ? glow : 0;
-    l.proj         = {r_matproj[0], r_matproj[4], r_matproj[1], r_matproj[9]};
-    l.forward      = {vpn[0], vpn[1], vpn[2]};
-    l.left         = {-vright[0], -vright[1], -vright[2]};
-    l.up           = {vup[0], vup[1], vup[2]};
+    l.proj    = {r_matproj[0], r_matproj[4], r_matproj[1], r_matproj[9]};
+    l.forward = {vpn[0], vpn[1], vpn[2]};
+    l.left    = {-vright[0], -vright[1], -vright[2]};
+    l.up      = {vup[0], vup[1], vup[2]};
     return l;
 }
 
@@ -984,7 +982,8 @@ void drawToWindow(const SceneTargets& source,
     }
     GL_Uniform4fFunc(1, static_cast<float>(dx0), 0.f, 1.f / (dx1 - dx0), 1.f / windowHeight);
     GL_Uniform1fFunc(2, hasGlow ? 1.f : 0.f);
-    const glm::vec4 tone = tonemap::bind(3);
+    qvk_tex         grade = 0;
+    const glm::vec4 tone  = tonemap::toneOf(grade);
     GL_Uniform4fFunc(3, tone.x, tone.y, tone.z, tone.w);
     GL_Uniform4fFunc(4,
                      sampling == Sampling::Nearest      ? 0.f
@@ -1601,7 +1600,6 @@ void renderSpectator(GLuint windowTarget, int windowWidth, int windowHeight)
     currentEye    = 0;
     firstEye      = false; // the eyes' entities, as they set them up
     V_RenderView();
-    bloom::apply(framebufs.composite.color_tex, viewSize());
     spectatorPace.look = sceneLook();
     drawUi(camera.origin, framebufs.composite.fbo, width, height, vr_spectator_hide_hud_text.value == 0.f && !recordingClean());
     spectatorView = false;
@@ -2401,19 +2399,16 @@ extern "C" int VR_RenderView()
         R_AliasEyeCacheBegin(eyeCache <= 0 ? 0 : stereo::firstEye ? 1 : 2);
         stereosingle::beginEye(eye);
         temporal::beginEye(eye);
-        tonemap::glProbeScene(true);             // (vr_gl_probe)
         stereo::foveateEye(frame.eyes[eye].fov); // (vr_gl_foveation; the runtime's own, vr_xr_foveation, follows the rect)
         tonemap::sceneDithered = false;          // (VR_SceneDither: set by the eye's view)
         V_RenderView();
         closeup::afterEye(eye); // (vr_debug_coverage: the monsters' share of the eye)
         if (stereo::directForm) // (no GPU scope of its own: in the scene's render pass, the tile still on chip)
         {
-            tonemap::drawInTile(framebufs.composite.fbo, eyeX, eyeY, drawnWidth, drawnHeight); // (the image's framebuffer, as drawn)
         }
         VR_Wash_Draw(nullptr, &eyeView); // (a level's change: vr_gatetransition.cpp)
         glx = gly = 0;                   // (the eye's part: the passes after the scene are given it)
-        tonemap::glProbeScene(false);
-        stereo::invalidateSceneDepth(); // (vr_gl_invalidate)
+        stereo::invalidateSceneDepth();  // (vr_gl_invalidate)
         temporal::endEye();
         stereosingle::endEye();
         R_AliasEyeCacheBegin(0);
@@ -2433,23 +2428,10 @@ extern "C" int VR_RenderView()
             GL_BindFramebufferFunc(GL_FRAMEBUFFER, framebufs.composite.fbo);
             GL_FramebufferTexture2DFunc(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, framebufs.composite.color_tex, 0);
         }
-        tonemap::glProbe(eye,
-                         0,
-                         framebufs.scene.fbo,
-                         framebufs.composite.fbo,
-                         stereo::targetFbo,
-                         drawnWidth,
-                         drawnHeight,
-                         shownWidth,
-                         shownHeight);      // (vr_gl_probe: Debug > Profiling and Memory)
         dynres::testLoad(nullptr, eyeView); // (vr_dynres_test_load: Debug > Profiling)
         {
             QVR_TRACY_SCOPE(zoneFoveated, "eye: foveated end"); // (profiling builds only: the eye's own steps)
             foveated::endScene();                               // begun after the scene's clear (VR_DrawHiddenArea)
-        }
-        if (!drawnDirect)
-        {
-            bloom::apply(framebufs.composite.color_tex, stereo::viewSize()); // added by GL_PostProcess
         }
         if (late && !(eyeView.output = acquire(eye, true)).id)
         {
@@ -2516,7 +2498,6 @@ extern "C" int VR_RenderView()
         {
             stereo::eyeshot(eye, stereo::targetFbo, framebufs.composite.fbo, shownWidth, shownHeight, eyeX, eyeY);
         }
-        tonemap::glProbe(eye, 1, 0, framebufs.composite.fbo, stereo::targetFbo, drawnWidth, drawnHeight, shownWidth, shownHeight);
         eyecheck::lookAt(eye, stereo::targetFbo, eyeX, eyeY, shownWidth, shownHeight); // (the Quest: is there a picture?)
         VR_EyeCheckPass("the eye's UI");
 
@@ -2541,7 +2522,6 @@ extern "C" int VR_RenderView()
             stereo::eyeshot(eye, stereo::targetFbo, framebufs.composite.fbo, shownWidth, shownHeight, eyeX, eyeY);
         }
         VR_EyeCheckPass(nullptr);
-        tonemap::glProbe(eye, 2, 0, framebufs.composite.fbo, stereo::targetFbo, drawnWidth, drawnHeight, shownWidth, shownHeight);
         if (stereo::mirrored(eye))
         {
             stereo::drawUi(hands::current().eyeOrigin[eye],
@@ -2700,7 +2680,6 @@ extern "C" void VR_DrawHiddenArea()
     if (stereo::renderingEye && !stereo::spectatorView) // no lenses in front of the spectator camera
     {
         stereo::drawHiddenArea();
-        tonemap::glProbeDraw(false);                      // vr_gl_probe 2: blue under the scene
         const stereo::ViewSize size = stereo::viewSize(); // (the lens's place in the part drawn)
         foveated::beginScene(stereo::currentEye, size.drawnWidth, size.drawnHeight); // vr_foveated, until the scene ends
     }

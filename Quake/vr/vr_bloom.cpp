@@ -2,20 +2,16 @@
 
 #include "vr_bloom.hpp"
 #include "cvars/vr_cvars_misc_b.hpp"
-#include "cvars/vr_cvars_misc_p.hpp"
-#include <glm/vec4.hpp>
-#include "console.h"
-#include "gl_texmgr.h"
-#include "glquake.h"
-#include "vr_gfx.hpp"
+#include "q_defs.h"
+#include "cvar.h"
+#include "qvk_programs.h"
+#include "r_passes.h"
 #include "vr_glutil.hpp"
 #include "vr_profile.hpp"
 #include "vr_stereo.hpp"
 
-#include "Zancle/Base/InitializerList.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
-#include "vr_api_render.h"
 
 
 namespace qvr::bloom
@@ -23,337 +19,280 @@ namespace qvr::bloom
 namespace
 {
 
-using Target = gfx::RenderTarget;
-
 // The chain: down[0] the bright pass at a quarter of the scene, down[1..2] an eighth and a sixteenth;
-// up[1..0] back up to a quarter, each the level below it spread out plus its own down level; mean: how
-// much of the view glows, one texel (archive/ROUND22.md, "Cheaper bloom": a thirty-second level once, its
-// weight now the sixteenth's).
+// up back up to an eighth, then the glow at a quarter, each the level below it spread out plus its own
+// down level; mean: how much of the view glows, one texel (archive/ROUND22.md, "Cheaper bloom": a
+// thirty-second level once, its weight now the sixteenth's).
 constexpr int levels = 3;
-// One for the eyes, one for the window's spectator camera (vr_window.cpp), one for flatscreen play's window
-// (vr_flatlook.cpp): each keeps its size.
+
 struct Chain
 {
-    Target down[levels];
-    Target up[levels - 1];
-    Target mean;
+    qvk_image down[levels]{};
+    qvk_image up{};
+    qvk_image mean{};
 };
-Chain  chains[3];
-GLuint brightProgram = 0;
-GLuint downProgram   = 0;
-GLuint upProgram     = 0;
-GLuint meanProgram   = 0;
-// The bright pass's sampler: its four taps are bilinear by design (each on a texel corner, the 4x4 block in four
-// reads), and the scene it reads is made GL_NEAREST (gl_rmain.c's composite): without it each tap read one texel.
-GLuint linearSampler = 0;
-bool   failed        = false;
 
-// This eye's result, for GL_PostProcess (VR_PostProcessBloom), and its sizes (drawn width, height, its texture's).
-GLuint    resultTex = 0;
-glm::vec4 resultView{1.f};
-bool      resultValid = false;
+enum ChainOf // each keeps its size
+{
+    Eyes,
+    Spectator, // the window's spectator camera (vr_window.cpp)
+    Flat,      // flatscreen play's window (vr_flatlook.cpp)
+    ChainCount
+};
+
+struct Images
+{
+    Chain chains[ChainCount];
+    // What the chains end in. An eye drawn alone has its own: the mirror may show either once both are drawn.
+    qvk_image eyes[2]{};
+    qvk_image spectator{};
+    qvk_image flat{};
+};
+
+Images images; // seat-shared: images, drawn anew each view
 
 // How much each level adds: the quarter a tight halo, the smaller ones a wide soft glow (the sixteenth 1 + 0.4: the
 // thirty-second's that was).
 constexpr float levelWeight[levels] = {0.5f, 0.8f, 1.4f};
 
-// vr_profile_detail 2: each pass timed apart.
-constexpr const char* downNames[levels]   = {"", "bloom down 1", "bloom down 2"};
-constexpr const char* upNames[levels - 1] = {"bloom up 0", "bloom up 1"};
+constexpr const char* downNames[levels] = {"bloom bright", "bloom down 1", "bloom down 2"};
 
-constexpr const char* fullscreenVs = gfx::fullscreenTriangleVs;
-
-// Down to a quarter: 16 texels by four bilinear taps, keeping what is over the threshold. The scene
-// is low dynamic range (a lamp is 1, not 10; with vr_tonemap up to 8, taken as at most 2 here), so
-// the response rises steeply towards white: lamps and glowing panels glow, merely bright walls
-// hardly. White and pale light glows by vr_bloom_white, coloured light (red buttons, blue panels) by
-// vr_bloom_color, blended by how saturated it is.
-constexpr const char* brightFs = ""; // Quake/shaders/bloom/bright.frag
-
-// Half the size, dual-filter style (Bjorge, "Bandwidth-efficient rendering", SIGGRAPH 2015): the
-// centre and four diagonal bilinear taps, half a source texel out (times the spread).
-constexpr const char* downFs = ""; // Quake/shaders/bloom/down.frag
-
-// Twice the size, progressively (Jimenez, "Next generation post processing in Call of Duty: Advanced
-// Warfare", SIGGRAPH 2014): the smaller level spread by a 3 x 3 tent of bilinear taps, plus this
-// level's own down level by its weight. The last one (to a quarter) also takes the strength, less
-// the more of the view glows (vr_bloom_adapt: the mean texel), so a brightly lit map is not washed
-// out while lamps in dark rooms keep their glow.
-constexpr const char* upFs = ""; // Quake/shaders/bloom/up.frag
-
-// How much of the view glows: the brightest channel of the smallest level, averaged over an 8 x 8
-// grid of its drawn part (one texel, once per eye).
-constexpr const char* meanFs = ""; // Quake/shaders/bloom/mean.frag
-
-[[nodiscard]] bool ensurePrograms()
-{
-    if (brightProgram || failed)
-    {
-        return !failed;
-    }
-    brightProgram = gfx::glProgram(fullscreenVs, brightFs, "vr bloom bright pass");
-    downProgram   = gfx::glProgram(fullscreenVs, downFs, "vr bloom down");
-    upProgram     = gfx::glProgram(fullscreenVs, upFs, "vr bloom up");
-    meanProgram   = gfx::glProgram(fullscreenVs, meanFs, "vr bloom mean");
-    failed        = !brightProgram || !downProgram || !upProgram || !meanProgram;
-    for (GLuint* p : {&brightProgram, &downProgram, &upProgram, &meanProgram})
-    {
-        gfx::ownDeferred(*p, &failed);
-    }
-    return !failed;
-}
-
-void destroy(Target& t)
-{
-    t.destroy();
-}
-
-[[nodiscard]] bool ensure(Target& t, int width, int height, const char* name)
-{
-    if (!t.ensure(width, height, gfx::RenderTargetFormat{.format = QVK_RG11B10F}, name))
-    {
-        Con_Warning("VR bloom: framebuffer incomplete\n");
-        failed = true;
-        return false;
-    }
-    return true;
-}
-
-// A level's drawn part: its bottom left w x h of the target (all of it but under dynamic resolution, whose eyes'
-// targets, and so the chain, are allocated at its ceiling: stereo::ViewSize).
-struct Level
-{
-    const Target* target = nullptr;
-    int           w = 0, h = 0;
-};
-
-// Uniform `location`: the drawn part's texels' centres in the level's uv (lo xy, hi xy): a tap clamped to them reads
-// what clamp-to-edge read of the whole texture when they were one.
-void drawnUniform(GLint location, const Level& l)
-{
-    const float tw = static_cast<float>(l.target->width), th = static_cast<float>(l.target->height);
-    GL_Uniform4fFunc(location, 0.5f / tw, 0.5f / th, (static_cast<float>(l.w) - 0.5f) / tw, (static_cast<float>(l.h) - 0.5f) / th);
-}
-
-// One full-screen triangle of prog into the drawn part of `level`, source on unit 0; Params (location 0) set.
-void pass(const Level& level, GLuint prog, GLuint source, float a, float b, float c, float d)
-{
-    GL_BindFramebufferFunc(GL_FRAMEBUFFER, level.target->fbo);
-    glViewport(0, 0, level.w, level.h);
-    GL_UseProgram(prog);
-    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, source);
-    GL_Uniform4fFunc(0, a, b, c, d);
-    glDrawArrays(GL_TRIANGLES, 0, 3);
-}
-
-// The blur the last level takes for the eyes' one tap (GL_PostProcess), its side weight. The four
+// The blur the last level takes for the eyes' one tap (VR_PostDraw), its side weight. The four
 // taps' kernel (a texel's centre weighs 1/2 wherever the pixel lies in it, its neighbours the rest by distance) is
 // matched closest, in squares, by a [0.2, 0.6, 0.2] blur followed by the bilinear tap.
 constexpr float oneTapSoft = 0.2f;
 
-// vr_profile_detail 2: each pass of the chain timed apart (Debug > Profiling).
-bool detailScopes = false;
-
-void scopeBegin(const char* name)
+[[nodiscard]] constexpr qvk_state fullscreenState(int program)
 {
-    if (detailScopes)
+    return {.program = static_cast<uint16_t>(program), .vertex = QVK_V_NONE, .cull = QVK_CULL_NONE};
+}
+
+// Down to a quarter: 16 texels by four bilinear taps, keeping what is over the threshold.
+constexpr qvk_state brightState = fullscreenState(QVK_BLOOM_BRIGHT);
+// Half the size, dual-filter style (Bjorge, "Bandwidth-efficient rendering", SIGGRAPH 2015).
+constexpr qvk_state downState = fullscreenState(QVK_BLOOM_DOWN);
+// Twice the size, progressively (Jimenez, "Next generation post processing in Call of Duty: Advanced Warfare",
+// SIGGRAPH 2014).
+constexpr qvk_state upState = fullscreenState(QVK_BLOOM_UP);
+// How much of the view glows: the brightest channel of the smallest level, averaged over an 8 x 8 grid of its drawn part.
+constexpr qvk_state meanState = fullscreenState(QVK_BLOOM_MEAN);
+
+// A level's image and its drawn part: the bottom left w x h of it (all of it but under dynamic resolution, whose eyes'
+// targets, and so the chain, are allocated at its ceiling: stereo::ViewSize).
+struct Level
+{
+    qvk_image image{};
+    int       width = 0, height = 0;
+    int       w = 0, h = 0;
+};
+
+// The drawn part's texels' centres in the level's uv (lo xy, hi xy): a tap clamped to them reads what clamp-to-edge
+// read of the whole image when they were one.
+void drawnPart(float out[4], const Level& l)
+{
+    const float tw = static_cast<float>(l.width), th = static_cast<float>(l.height);
+    out[0] = 0.5f / tw;
+    out[1] = 0.5f / th;
+    out[2] = (static_cast<float>(l.w) - 0.5f) / tw;
+    out[3] = (static_cast<float>(l.h) - 0.5f) / th;
+}
+
+[[nodiscard]] Level ensure(qvk_image& image, int width, int height, int layers, const char* name)
+{
+    const qvk_image_desc d{.name   = name,
+                           .format = QVK_RG11B10F,
+                           .kind   = QVK_2D_ARRAY,
+                           .width  = width,
+                           .height = height,
+                           .layers = layers,
+                           .use    = QVK_DRAWN | QVK_COPIED};
+    qvk_image_ensure(&image, &d);
+    return {image, width, height, width, height};
+}
+
+void destroy(qvk_image& image)
+{
+    if (image.id)
     {
-        profile::begin(name, true);
+        qvk_image_destroy(&image);
     }
 }
 
-void scopeEnd()
+void destroy(Chain& chain)
 {
-    if (detailScopes)
+    for (qvk_image& image : chain.down)
     {
-        profile::end();
+        destroy(image);
     }
+    destroy(chain.up);
+    destroy(chain.mean);
 }
 
-// The chain's passes for sceneTex, whose texture is allocatedWidth x allocatedHeight and of which the bottom left
-// drawnWidth x drawnHeight is the view, with `strength`: the glow (a quarter of the drawn part, in a texture of a
-// quarter of the allocated size: `view` their sizes), 0 for none. The chain is made for the allocated size (not made
-// again as dynamic resolution's drawn part changes) and draws the drawn part's.
-[[nodiscard]] GLuint run(Chain& chain, GLuint sceneTex, const stereo::ViewSize& size, float strength, glm::vec4& view)
+// The picture that glows: the bottom left w x h of an image of `layers` layers (the eyes in the pass).
+struct Source
 {
-    if (strength <= 0.f || size.drawnWidth < 128 || size.drawnHeight < 128 || !ensurePrograms())
+    qvk_tex         scene = 0; // (read bilinearly: the bright pass's four taps are the 4x4 block's)
+    int             width = 0, height = 0;
+    int             w = 0, h = 0;
+    int             layers = 1;
+    qvk_stream      stream = QVK_VIEWS;
+    const r_view_t* view   = nullptr;
+};
+
+// `state`'s triangle over the drawn part of `to`, which nothing of an earlier frame is read from.
+template <typename Block>
+void pass(const Source& source, const Level& to, const char* name, const qvk_state& state, const Block& block)
+{
+    const qvk_pass p{.name  = name,
+                     .color = {{.image = to.image, .load = QVK_DISCARD}},
+                     .views = static_cast<uint8_t>(source.layers),
+                     .area  = {0, 0, to.w, to.h}};
+    const qvk_view none{};
+    qvk_cmd* const c = R_BeginPass(source.stream, &p, 1, source.view);
+    qvk_set_view(c, &none);
+    gfx::fullscreen(c, state, block);
+    R_EndPass(c);
+}
+
+// The chain's passes, with `strength`, into `glow` (a quarter of the scene's size, its drawn part a quarter of the
+// scene's). False: too small to glow. The chain is made for the scene image's whole size (not made again as dynamic
+// resolution's drawn part changes) and draws the drawn part's.
+[[nodiscard]] bool run(Chain& chain, qvk_image& glow, const Source& source, float strength)
+{
+    if (strength <= 0.f || source.w < 128 || source.h < 128)
     {
-        return 0;
+        return false;
     }
-    Target* const down = chain.down;
-    Target* const up   = chain.up;
-    Target&       mean = chain.mean;
-    Level         downs[levels], ups[levels - 1];
+    Level      down[levels], up[levels - 1];
+    const auto drawn = [&source](Level level, int l)
+    {
+        level.w = za::max(1, source.w >> (2 + l));
+        level.h = za::max(1, source.h >> (2 + l));
+        return level;
+    };
     for (int l = 0; l < levels; l++)
     {
-        const int w = za::max(1, size.allocatedWidth >> (2 + l));
-        const int h = za::max(1, size.allocatedHeight >> (2 + l));
-        if (!ensure(down[l], w, h, "vr bloom down") || (l < levels - 1 && !ensure(up[l], w, h, "vr bloom up")))
-        {
-            return 0;
-        }
-        const int dw = za::max(1, size.drawnWidth >> (2 + l));
-        const int dh = za::max(1, size.drawnHeight >> (2 + l));
-        downs[l]     = {&down[l], dw, dh};
+        const int w = za::max(1, source.width >> (2 + l));
+        const int h = za::max(1, source.height >> (2 + l));
+        down[l]     = drawn(ensure(chain.down[l], w, h, source.layers, "vr bloom down"), l);
         if (l < levels - 1)
         {
-            ups[l] = {&up[l], dw, dh};
+            up[l] = drawn(ensure(l == 0 ? glow : chain.up, w, h, source.layers, "vr bloom up"), l);
         }
     }
-    if (!ensure(mean, 1, 1, "vr bloom mean"))
-    {
-        return 0;
-    }
+    const Level  mean     = ensure(chain.mean, 1, 1, source.layers, "vr bloom mean");
+    const Level& smallest = down[levels - 1];
+    const float  spread   = za::clamp(vr_bloom_radius.value, 0.25f, 4.f);
 
-    detailScopes = vr_profile_detail.value >= 2.f;
-    GL_BeginGroup("VR bloom");
-    GL_SetState(GLS_BLEND_OPAQUE | GLS_NO_ZTEST | GLS_NO_ZWRITE | GLS_CULL_NONE | GLS_ATTRIBS(0));
-
-    const float threshold = za::clamp(vr_bloom_threshold.value, 0.f, 0.99f);
-    const float spread    = za::clamp(vr_bloom_radius.value, 0.25f, 4.f);
-
-    scopeBegin("bloom bright");
-    if (!linearSampler)
-    {
-        GL_GenSamplersFunc(1, &linearSampler);
-        GL_SamplerParameteriFunc(linearSampler, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-        GL_SamplerParameteriFunc(linearSampler, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-        GL_SamplerParameteriFunc(linearSampler, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-        GL_SamplerParameteriFunc(linearSampler, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-    }
-    GL_UseProgram(brightProgram);
-    GL_Uniform2fFunc(1, za::max(0.f, vr_bloom_white.value), za::max(0.f, vr_bloom_color.value));
-    GL_BindSamplerFunc(0, linearSampler);
     // (the scene's texels by their own size: its taps stay within the drawn part's quarters)
-    pass(downs[0], brightProgram, sceneTex, threshold, 0.f, 1.f / size.allocatedWidth, 1.f / size.allocatedHeight);
-    GL_BindSamplerFunc(0, 0);
-    scopeEnd();
+    pass(source,
+         down[0],
+         downNames[0],
+         brightState,
+         qvk_block_bloom_bright{.Params  = {za::clamp(vr_bloom_threshold.value, 0.f, 0.99f),
+                                            0.f,
+                                            1.f / source.width,
+                                            1.f / source.height},
+                                .Weights = {za::max(0.f, vr_bloom_white.value), za::max(0.f, vr_bloom_color.value)},
+                                .Scene_  = source.scene});
     for (int l = 1; l < levels; l++)
     {
-        const Level& source = downs[l - 1];
-        scopeBegin(downNames[l]);
-        GL_UseProgram(downProgram);
-        drawnUniform(1, source);
-        pass(downs[l], downProgram, source.target->tex, spread, 0.f, 1.f / source.target->width, 1.f / source.target->height);
-        scopeEnd();
+        const Level&         from = down[l - 1];
+        qvk_block_bloom_down b{.Params  = {spread, 0.f, 1.f / from.width, 1.f / from.height},
+                               .Source_ = qvk_sample(from.image, QVK_LINEAR)};
+        drawnPart(b.Drawn, from);
+        pass(source, down[l], downNames[l], downState, b);
     }
-    scopeBegin("bloom mean");
-    const Level& smallest = downs[levels - 1];
-    pass({&mean, 1, 1},
-         meanProgram,
-         smallest.target->tex,
-         static_cast<float>(smallest.w) / static_cast<float>(smallest.target->width),
-         static_cast<float>(smallest.h) / static_cast<float>(smallest.target->height),
-         0.f,
-         0.f);
-    scopeEnd();
+    pass(source,
+         mean,
+         "bloom mean",
+         meanState,
+         qvk_block_bloom_mean{.Params  = {static_cast<float>(smallest.w) / static_cast<float>(smallest.width),
+                                          static_cast<float>(smallest.h) / static_cast<float>(smallest.height),
+                                          0.f,
+                                          0.f},
+                              .Source_ = qvk_sample(smallest.image, QVK_LINEAR)});
 
-    GL_BindNative(GL_TEXTURE2, GL_TEXTURE_2D, mean.tex);
     // The smallest level has no up level of its own: it comes in by its weight in the first up pass.
     for (int l = levels - 2; l >= 0; l--)
     {
         const bool   first   = l == levels - 2;
-        const Level& smaller = first ? downs[levels - 1] : ups[l + 1];
-        const Level& own     = ups[l];
-        GL_UseProgram(upProgram);
-        GL_BindNative(GL_TEXTURE1, GL_TEXTURE_2D, down[l].tex);
-        GL_Uniform3fFunc(1, first ? levelWeight[levels - 1] : 1.f, l == 0 ? strength : 0.f, za::max(0.f, vr_bloom_adapt.value));
-        GL_Uniform1fFunc(2, l == 0 ? oneTapSoft : 0.f);
+        const Level& smaller = first ? smallest : up[l + 1];
+        const Level& own     = up[l];
         // Own's uv to Smaller's: own allocated / own drawn * smaller drawn / smaller allocated (1 when both are whole)
-        const auto scale = [&](int ownAllocated, int ownDrawn, int smallerDrawn, int smallerAllocated)
+        const auto scale = [](int ownAllocated, int ownDrawn, int smallerDrawn, int smallerAllocated)
         {
             return static_cast<float>(
                 (static_cast<double>(ownAllocated) * smallerDrawn) / (static_cast<double>(ownDrawn) * smallerAllocated));
         };
-        GL_Uniform2fFunc(3,
-                         scale(own.target->width, own.w, smaller.w, smaller.target->width),
-                         scale(own.target->height, own.h, smaller.h, smaller.target->height));
-        drawnUniform(4, smaller);
-        drawnUniform(5, downs[l]); // (Own: this level's down texture, the same size as the up one)
-        scopeBegin(upNames[l]);
-        pass(own,
-             upProgram,
-             smaller.target->tex,
-             spread,
-             levelWeight[l],
-             1.f / smaller.target->width,
-             1.f / smaller.target->height);
-        scopeEnd();
+        qvk_block_bloom_up
+            b{.Params = {spread, levelWeight[l], 1.f / smaller.width, 1.f / smaller.height},
+              .Extra = {first ? levelWeight[levels - 1] : 1.f, l == 0 ? strength : 0.f, za::max(0.f, vr_bloom_adapt.value)},
+              .SmallerScale = {scale(own.width, own.w, smaller.w, smaller.width),
+                               scale(own.height, own.h, smaller.h, smaller.height)},
+              .Soft         = l == 0 ? oneTapSoft : 0.f,
+              .Smaller_     = qvk_sample(smaller.image, QVK_LINEAR),
+              .Own_         = qvk_sample(down[l].image, QVK_LINEAR),
+              .Mean_        = qvk_sample(mean.image, QVK_NEAREST)};
+        drawnPart(b.SmallerDrawn, smaller);
+        drawnPart(b.OwnDrawn, down[l]);
+        pass(source, own, l == 0 ? "bloom up 0" : "bloom up 1", upState, b);
     }
-
-    GL_EndGroup();
-    const Level& result = ups[0];
-    view                = {static_cast<float>(result.w),
-                           static_cast<float>(result.h),
-                           static_cast<float>(result.target->width),
-                           static_cast<float>(result.target->height)};
-    return up[0].tex;
+    return true;
 }
 
 } // namespace
 
-void apply(GLuint sceneTex, const stereo::ViewSize& size)
+void make(r_view_t& v)
 {
+    v.bloom          = {};
+    const bool watch = v.kind == R_VIEW_SPECTATOR;
+    if ((!watch && v.kind != R_VIEW_EYE) || v.direct)
+    {
+        return;
+    }
     QVR_GPU_PROFILE("bloom");
-    resultTex   = run(chains[stereo::isWindowView() ? 1 : 0], sceneTex, size, vr_bloom.value, resultView);
-    resultValid = resultTex != 0;
+    qvk_image&                  glow = watch ? images.spectator : images.eyes[v.eyes == 2 ? 0 : v.eye & 1];
+    const qvk_image_desc* const d    = qvk_image_info(v.composite);
+    const Source                source{.scene  = qvk_sample(v.composite, QVK_LINEAR),
+                                       .width  = d->width,
+                                       .height = d->height,
+                                       .w      = v.width,
+                                       .h      = v.height,
+                                       .layers = v.eyes,
+                                       .stream = v.stream,
+                                       .view   = &v};
+    if (run(images.chains[watch ? Spectator : Eyes], glow, source, vr_bloom.value))
+    {
+        v.bloom = glow;
+    }
 }
 
-GLuint applyFlat(GLuint sceneTex, int width, int height, float strength)
+glm::vec4 map(qvk_image glow, int width, int height)
+{
+    const qvk_image_desc* const d = qvk_image_info(glow);
+    return stereo::viewUvMap(za::max(1, width >> 2), za::max(1, height >> 2), d->width, d->height);
+}
+
+qvk_image makeFlat(qvk_tex scene, int width, int height, float strength)
 {
     QVR_GPU_PROFILE("flat bloom");
-    glm::vec4 view{0.f};
-    return run(chains[2], sceneTex, stereo::ViewSize{width, height, width, height}, strength, view);
-}
-
-bool result(unsigned& texture, glm::vec4& view)
-{
-    texture = resultTex;
-    view    = resultView;
-    return resultValid;
+    const Source source{.scene = scene, .width = width, .height = height, .w = width, .h = height};
+    return run(images.chains[Flat], images.flat, source, strength) ? images.flat : qvk_image{};
 }
 
 void releaseTargets()
 {
-    for (int c = 0; c < 2; c++) // (not flatscreen play's window's)
-    {
-        for (Target& t : chains[c].down)
-        {
-            destroy(t);
-        }
-        for (Target& t : chains[c].up)
-        {
-            destroy(t);
-        }
-        destroy(chains[c].mean);
-    }
-    resultValid = false;
-}
-
-
-// Its GL programs made now (gfx::precompilePrograms, at start-up), as their first use would: no compile in play.
-void precompilePrograms()
-{
-    (void)ensurePrograms();
+    destroy(images.chains[Eyes]);
+    destroy(images.chains[Spectator]);
+    destroy(images.eyes[0]);
+    destroy(images.eyes[1]);
+    destroy(images.spectator);
 }
 
 } // namespace qvr::bloom
 
-// GL_PostProcess: binds this eye's glow to texture unit 2 and gives how much of it to add (0: none,
-// the window's own post-processing; 1: by one tap).
-extern "C" float VR_PostProcessBloom()
+extern "C" void VR_Bloom_Between(r_view_t* v)
 {
-    unsigned  texture = 0;
-    glm::vec4 view{1.f};
-    if (!VR_RenderingEye() || !qvr::bloom::result(texture, view))
-    {
-        return 0.f;
-    }
-    const glm::vec4 map = qvr::stereo::viewUvMap(static_cast<int>(view.x),
-                                                 static_cast<int>(view.y),
-                                                 static_cast<int>(view.z),
-                                                 static_cast<int>(view.w));
-    GL_Uniform4fFunc(13, map.x, map.y, map.z, map.w); // (BloomMap)
-    GL_BindNative(GL_TEXTURE2, GL_TEXTURE_2D, texture);
-    return 1.f;
+    qvr::bloom::make(*v);
 }

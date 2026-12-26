@@ -1,6 +1,6 @@
 // vr_haze.hpp -- heat haze: the air shimmering over lava, round explosions and over flames.
 //
-// What is behind hot air is drawn bent: after the translucent pass (VR_DrawHeatHaze, gl_rmain.c), the part of the
+// What is behind hot air is drawn bent: after the translucent pass (VR_Haze_Draw, r_passes.h), the part of the
 // scene the hot air covers on screen is copied (resolved, with multisampling), and invisible volumes are drawn over
 // the scene with a shader that reads the copy a little off to the side. The volumes: a layer kLavaHeight units deep
 // over every level lava face of the world (its top and, where the lava meets rock, its sides: vr_water.cpp's lava
@@ -18,14 +18,17 @@
 namespace qvr::haze
 {
 
+// Whether a view's distances are made (r_view_t::distances: vr_water.cpp's VR_WaterDistances_Between draws them). Not
+// yet: until then the hot air and the trails take the scene for endlessly far, as they do with no distances.
+inline constexpr bool sceneDistancesMade = false;
 
 // VR stopped (stereo::releaseTargets): the copies of the scene freed (made again at their next use).
 void releaseTargets();
 
-// The scene's colour under `box` of the view's area (VR_SceneTarget's viewport; from its corner) copied (resolved) to
-// the same place in a texture of the scene targets' allocated size, kept for this view's slot (the eyes', the spectator
-// camera's), for a pass that bends what is behind it: the heat haze, bullet time's trails (vr_bttrails.cpp). 0: none;
-// `copySize` its texture's size. The scene's target bound again after (R_SetupGL).
-[[nodiscard]] qvk_tex copyScene(r_view_t& v, qvk_rect box, float copySize[2]);
+// The scene's colour under `box` of the view's area (from its corner), of each of its eyes, copied (resolved) to the
+// same place in an image of the scene targets' allocated size, kept for this kind of view (the eyes, the window's), for
+// a pass that bends what is behind it: the heat haze, bullet time's trails (vr_bttrails.cpp). Between the scene's
+// passes. 0: none; `copySize` its size.
+[[nodiscard]] qvk_tex copyScene(const r_view_t& v, const qvk_rect& box, float copySize[2]);
 
 } // namespace qvr::haze

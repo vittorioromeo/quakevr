@@ -5,7 +5,8 @@
 #include "vr_geom.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_haze.hpp"
-#include "vr_bttrails.hpp"
+#include "qvk_programs.h"
+#include "r_passes.h"
 #include "cvars/vr_cvars_misc_h.hpp"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
@@ -13,21 +14,17 @@
 #include <glm/mat4x4.hpp>
 #include <glm/common.hpp>
 #include <glm/geometric.hpp>
-#include <glm/matrix.hpp>
 #include <glm/gtc/type_ptr.hpp>
 #include "bspfile.h"
 #include "console.h"
-#include "vid.h"
 #include "render.h"
 #include "client.h"
 #include "gl_model.h"
-#include "gl_texmgr.h"
 #include "glquake.h"
 #include "vr_engine_render.hpp"
 #include "vr_gfx.hpp"
 #include "vr_mem.hpp"
 #include "vr_profile.hpp"
-#include "vr_stereo.hpp"
 #include "vr_trace_client.hpp"
 #include "vr_water.hpp"
 
@@ -41,7 +38,6 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Pow.hpp"
 #include "vr_api_proto.h"
-#include "q_gltypes.h"
 #include "vr_api_render.h"
 
 
@@ -62,28 +58,31 @@ constexpr float     kFadeDistance  = 1400.f; // nor anything wholly farther than
 constexpr int       kMargin        = 32;     // pixels round the hot air copied too (the most it bends)
 
 // ----------------------------------------------------------------------------
-// The shader. Vertex: the lava layer's vertices in the world (w the lava's height), or a unit box round an ellipsoid
-// (mode 1: Center, Radii). Fragment: the view ray through the volume, the bend, the copy read.
+// The shader (Quake/shaders/post/haze.vert, haze.frag). Vertex: the lava layer's vertices in the world (w the lava's
+// height), a unit box round an ellipsoid (mode 1: Center, Radii), or the view's corners a little way from the eye, each
+// eye its own (mode 2: the eye in a lava layer). Fragment: the view ray through the volume, the bend, the copy read.
 
-constexpr const char* vertexSource = ""; // Quake/shaders/post/haze.vert
+[[nodiscard]] constexpr qvk_state volumeState(qvk_cull cull, qvk_ztest z)
+{
+    return {.program = QVK_HEAT_HAZE, .vertex = QVK_V_VEC4, .cull = static_cast<uint8_t>(cull), .z = static_cast<uint8_t>(z)};
+}
 
-constexpr const char* fragmentSource = ""; // Quake/shaders/post/haze.frag
+constexpr qvk_state frontState = volumeState(QVK_CULL_BACK, QVK_Z_TEST); // a volume's front faces
+constexpr qvk_state backState  = volumeState(QVK_CULL_FRONT, QVK_Z_OFF); // its back faces: the eye in it
+constexpr qvk_state viewState  = volumeState(QVK_CULL_NONE, QVK_Z_OFF);  // all of the view: the eye in a lava layer
 
-GLuint program       = 0;
-bool   programFailed = false;
-
-// The copy of the scene: the viewport's size (or half of it: vr_heat_haze_half), the scene's format; only the part the
-// hot air covers is copied.
+// The copy of the scene: the scene image's size (or half of it: vr_heat_haze_half), its format and its eyes; only the
+// part the hot air covers is copied.
 struct Copy
 {
-    GLuint texture = 0, fbo = 0;
-    int    width = 0, height = 0;
-    GLint  format = 0;
+    qvk_image  image{};
+    int        width = 0, height = 0, layers = 0;
+    qvk_format format = QVK_FMT_NONE;
 };
-// One for the eyes, one for the window's spectator camera (vr_window.cpp): each keeps its size. Each a full-size one
-// (bullet time's trails; the haze with vr_heat_haze_half 0 or a multisampled scene) and a half-size one (the haze).
-// Each of these for a few sizes and formats side by side: a view through a teleporter has a target of its own kind, and
-// with one copy the two views took it from each other, made anew up to twice a frame (perf_1225, C3).
+// One for the eyes, one for the window's own views (the spectator camera's: vr_window.cpp): each keeps its size. Each a
+// full-size one (bullet time's trails; the haze with vr_heat_haze_half 0 or a multisampled scene) and a half-size one
+// (the haze). Each of these for a few sizes and formats side by side: a view through a teleporter has a target of its
+// own kind, and with one copy the two views took it from each other, made anew up to twice a frame (perf_1225, C3).
 constexpr int copyKinds = 3;
 struct CopySet
 {
@@ -92,147 +91,79 @@ struct CopySet
 };
 CopySet copies[2][2];
 
-[[nodiscard]] int viewSlot()
+[[nodiscard]] qvk_image ensureCopy(const r_view_t& v, int width, int height, qvk_format format, bool half)
 {
-    return stereo::isWindowView() ? 1 : 0; // (the spectator camera, or mixedseats' desk seat's view)
-}
-
-// The scene colour texture's format, asked of GL only for a texture not seen yet (or another size of vid, or the
-// framebuffers made again: GL reuses a deleted texture's name).
-struct SizedScene
-{
-    GLuint color   = 0;
-    int    samples = 0, w = 0, h = 0, serial = 0;
-    GLint  format = 0;
-};
-// (sceneFormat, the main thread's drawing): the textures last asked about: each eye's (single-pass stereo: each its own
-// texture), the teleporter views' at each depth, the spectator's. (One per eye before deeppc: a teleporter view with
-// hot air in it took turns with its eye's own view, so every view asked GL again: a glGet, the driver's thread caught
-// up, 0.5-1600 ms a frame in fly_e1m5 and fly_e1m6 at their gates.)
-constexpr int sizedCount = 12;
-SizedScene    sizedFor[sizedCount];
-int           sizedNext = 0; // seat-shared: a GL query cache (GL objects are shared by the seats)
-
-GLint sceneFormat(GLuint color, int samples)
-{
-    for (const SizedScene& z : sizedFor)
-    {
-        if (z.color == color && z.samples == samples && z.w == vid.width && z.h == vid.height &&
-            z.serial == gl_framebufs_serial)
-        {
-            return z.format;
-        }
-    }
-    QVR_PROFILE("haze format asked");
-    SizedScene& z       = sizedFor[sizedNext];
-    sizedNext           = (sizedNext + 1) % sizedCount;
-    const GLenum target = samples > 1 ? GL_TEXTURE_2D_MULTISAMPLE : GL_TEXTURE_2D;
-    GL_BindNative(GL_TEXTURE0, target, color);
-    glGetTexLevelParameteriv(target, 0, GL_TEXTURE_INTERNAL_FORMAT, &z.format);
-    z.color   = color;
-    z.samples = samples;
-    z.w       = vid.width;
-    z.h       = vid.height;
-    z.serial  = gl_framebufs_serial;
-    return z.format;
-}
-
-// Null if it can't be made.
-const Copy* ensureCopy(int width, int height, GLint format, bool half)
-{
-    CopySet& set = copies[viewSlot()][half ? 1 : 0];
+    CopySet& set = copies[v.kind == R_VIEW_SPECTATOR || v.kind == R_VIEW_FLAT ? 1 : 0][half ? 1 : 0];
     for (const Copy& c : set.kinds)
     {
-        if (c.texture && c.width == width && c.height == height && c.format == format)
+        if (c.image.id && c.width == width && c.height == height && c.layers == v.eyes && c.format == format)
         {
-            return &c;
+            return c.image;
         }
     }
     Copy& copy = set.kinds[set.next];
     set.next   = (set.next + 1) % copyKinds;
-    Con_DPrintf("haze: scene copy made, %dx%d format 0x%x%s\n", width, height, static_cast<unsigned>(format), half ? ", half" : "");
-    if (copy.texture)
+    Con_DPrintf("haze: scene copy made, %dx%d x%d format %d%s\n",
+                width,
+                height,
+                v.eyes,
+                static_cast<int>(format),
+                half ? ", half" : "");
+    if (copy.image.id)
     {
-        GL_DeleteFramebuffersFunc(1, &copy.fbo);
-        GL_DeleteNativeTexture(copy.texture);
-        copy = {};
+        qvk_image_destroy(&copy.image);
     }
     QVR_PROFILE("haze copy made");
-    glGenTextures(1, &copy.texture);
-    GL_BindNative(GL_TEXTURE6, GL_TEXTURE_2D, copy.texture);
-    GL_TexStorage2DFunc(GL_TEXTURE_2D, 1, static_cast<GLenum>(format), width, height);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, 0);
-    GL_ObjectLabelFunc(GL_TEXTURE, copy.texture, -1, half ? "vr haze scene copy (half)" : "vr haze scene copy");
-    GL_GenFramebuffersFunc(1, &copy.fbo);
-    GL_BindFramebufferFunc(GL_FRAMEBUFFER, copy.fbo);
-    GL_FramebufferTexture2DFunc(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, copy.texture, 0);
-    if (!gfx::boundFramebufferComplete())
-    {
-        Con_Warning("VR: haze: the scene copy's framebuffer is incomplete (format %d), no copy\n", format);
-        GL_DeleteFramebuffersFunc(1, &copy.fbo);
-        GL_DeleteNativeTexture(copy.texture);
-        copy = Copy{};
-        return nullptr;
-    }
-    copy.width  = width;
-    copy.height = height;
-    copy.format = format;
-    return &copy;
+    const qvk_image_desc d{.name   = half ? "vr haze scene copy (half)" : "vr haze scene copy",
+                           .format = format,
+                           .kind   = QVK_2D_ARRAY,
+                           .width  = width,
+                           .height = height,
+                           .layers = v.eyes,
+                           .use    = QVK_COPIED};
+    copy = {qvk_image_create(&d), width, height, v.eyes, format};
+    return copy.image;
 }
 
-// The part (x0, y0) .. (x1, y1) of the viewport copied to the same place of this view's copy. Half: to a half-size
-// copy, the part widened to even pixels (x0, y0 down, x1, y1 up), each texel the mean of the four under it (a linear
-// blit at exactly half); a single-sampled scene only (a multisampled one's resolve cannot scale).
-const Copy* copyPart(GLuint color, int samples, const int viewport[4], int x0, int y0, int x1, int y1, bool half)
+// `box` of the view's area copied to the same place of this view's copy, both eyes' at once; `copySize`: the view's
+// pixels its width and height stand for. Half: to a half-size copy, the part widened to even pixels (its corner down,
+// its far one up), each texel the mean of the four under it (a linear blit at exactly half); a single-sampled scene
+// only (a multisampled one's resolve cannot scale).
+[[nodiscard]] qvk_image copyPart(const r_view_t& v, const qvk_rect& box, bool half, float copySize[2])
 {
-    const GLint format = sceneFormat(color, samples);
-    // The scene targets' allocated size (stereo::ViewSize): under dynamic resolution the viewport is a part of them
-    // that changes, the copy is made once (its texels are the viewport's pixels from its corner).
-    const int   fullW = za::max(vid.width, viewport[2]), fullH = za::max(vid.height, viewport[3]);
-    const int   w = half ? (fullW + 1) / 2 : fullW, h = half ? (fullH + 1) / 2 : fullH;
-    const Copy* made = format ? ensureCopy(w, h, format, half) : nullptr;
-    if (!made)
+    // The scene targets' allocated size: under dynamic resolution the area is a part of them that changes, the copy is
+    // made once (its texels are the area's pixels from its corner).
+    const qvk_image_desc scene = *qvk_image_info(v.scene);
+    const int       w = half ? (scene.width + 1) / 2 : scene.width, h = half ? (scene.height + 1) / 2 : scene.height;
+    const qvk_image copy = ensureCopy(v, w, h, scene.format, half);
+    copySize[0]          = static_cast<float>(half ? w * 2 : w);
+    copySize[1]          = static_cast<float>(half ? h * 2 : h);
+    if (!copy.id)
     {
-        return nullptr;
+        return copy;
     }
-    const Copy& copy = *made;
     QVR_GPU_PROFILE("copy");
-    GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, gfx::sceneFramebuffer());
-    GL_BindFramebufferFunc(GL_DRAW_FRAMEBUFFER, copy.fbo);
-    if (half)
+    qvk_cmd* const c = qvk_stream_cmd(v.stream);
+    // Half: (an odd area's last column or row: half a texel's source stretched over it)
+    const int      hx0 = box.x / 2, hy0 = box.y / 2, hx1 = (box.x + box.w + 1) / 2, hy1 = (box.y + box.h + 1) / 2;
+    const qvk_rect halfTo{hx0, hy0, hx1 - hx0, hy1 - hy0};
+    const qvk_rect halfFrom{v.area.x + 2 * hx0,
+                            v.area.y + 2 * hy0,
+                            za::min(2 * hx1, v.area.w) - 2 * hx0,
+                            za::min(2 * hy1, v.area.h) - 2 * hy0};
+    const qvk_rect from{v.area.x + box.x, v.area.y + box.y, box.w, box.h};
+    for (int eye = 0; eye < v.eyes; eye++)
     {
-        const int hx0 = x0 / 2, hy0 = y0 / 2, hx1 = (x1 + 1) / 2, hy1 = (y1 + 1) / 2;
-        // (an odd viewport's last column or row: half a texel's source stretched over it)
-        GL_BlitFramebufferFunc(viewport[0] + 2 * hx0,
-                               viewport[1] + 2 * hy0,
-                               viewport[0] + za::min(2 * hx1, viewport[2]),
-                               viewport[1] + za::min(2 * hy1, viewport[3]),
-                               hx0,
-                               hy0,
-                               hx1,
-                               hy1,
-                               GL_COLOR_BUFFER_BIT,
-                               GL_LINEAR);
+        if (half)
+        {
+            qvk_scale(c, copy, 0, eye, halfTo, v.scene, 0, eye, halfFrom, true);
+        }
+        else
+        {
+            qvk_copy(c, copy, 0, eye, box.x, box.y, v.scene, 0, eye, from);
+        }
     }
-    else
-    {
-        GL_BlitFramebufferFunc(viewport[0] + x0,
-                               viewport[1] + y0,
-                               viewport[0] + x1,
-                               viewport[1] + y1,
-                               x0,
-                               y0,
-                               x1,
-                               y1,
-                               GL_COLOR_BUFFER_BIT,
-                               GL_NEAREST);
-    }
-    R_SetupGL();
-    return made;
+    return copy;
 }
 
 // ----------------------------------------------------------------------------
@@ -250,15 +181,19 @@ void addTriangle(za::Vector<glm::vec4>& out, glm::vec4 a, glm::vec4 b, glm::vec4
     out.pushBack(c);
 }
 
+[[nodiscard]] qvk_buffer makeVertices(const char* name, const za::Vector<glm::vec4>& verts)
+{
+    return qvk_buffer_create(name, static_cast<uint32_t>(verts.size() * sizeof(glm::vec4)), verts.data());
+}
+
 // The lava layers: each lava top's polygon raised kLavaHeight and, on the rim, its sides; w the lava's height.
 struct LavaLayer
 {
-    GLint     first = 0;
-    GLsizei   count = 0;
+    uint32_t  first = 0, count = 0; // its vertices
     glm::vec3 mins{}, maxs{};
     za::SizeT top = 0;
 };
-GLuint                lavaVbo        = 0;
+qvk_buffer            lavaVertices{}; // seat-shared: the map's
 unsigned              lavaGeneration = 0;
 za::Vector<LavaLayer> lavaLayers;
 
@@ -266,16 +201,15 @@ void ensureLava()
 {
     unsigned                          generation = 0;
     const za::Vector<water::LavaTop>& tops       = water::lavaTops(generation);
-    if (generation == lavaGeneration && (lavaVbo || tops.empty()))
+    if (generation == lavaGeneration && (lavaVertices.id || tops.empty()))
     {
         return;
     }
     lavaGeneration = generation;
     lavaLayers.clear();
-    if (lavaVbo)
+    if (lavaVertices.id)
     {
-        GL_DeleteBuffer(lavaVbo);
-        lavaVbo = 0;
+        qvk_buffer_destroy(&lavaVertices);
     }
     za::Vector<glm::vec4> verts;
     for (za::SizeT i = 0; i < tops.size(); i++)
@@ -286,7 +220,7 @@ void ensureLava()
             continue;
         }
         LavaLayer layer;
-        layer.first   = static_cast<GLint>(verts.size());
+        layer.first   = static_cast<uint32_t>(verts.size());
         layer.top     = i;
         layer.mins    = glm::vec3(1e30f);
         layer.maxs    = glm::vec3(-1e30f);
@@ -320,16 +254,12 @@ void ensureLava()
             addTriangle(verts, a0, b0, b1, n);
             addTriangle(verts, a0, b1, a1, n);
         }
-        layer.count = static_cast<GLsizei>(verts.size()) - layer.first;
+        layer.count = static_cast<uint32_t>(verts.size()) - layer.first;
         lavaLayers.pushBack(layer);
     }
     if (!verts.empty())
     {
-        lavaVbo = GL_CreateBuffer(GL_ARRAY_BUFFER,
-                                  GL_STATIC_DRAW,
-                                  "vr haze lava",
-                                  verts.size() * sizeof(glm::vec4),
-                                  verts.data());
+        lavaVertices = makeVertices("vr haze lava", verts);
     }
 }
 
@@ -354,12 +284,13 @@ bool nearPolygon(const za::Vector<glm::vec3>& poly, const glm::vec2& p, float ma
     return in;
 }
 
-// A unit box's 36 vertices, its faces front outward.
-GLuint boxVbo = 0;
+// A unit box's 36 vertices, its faces front outward; then the view's two triangles (viewState: x and y its corners').
+qvk_buffer         boxVertices{}; // seat-shared: a constant
+constexpr uint32_t boxCount = 36, viewCount = 6;
 
 void ensureBox()
 {
-    if (boxVbo)
+    if (boxVertices.id)
     {
         return;
     }
@@ -383,7 +314,17 @@ void ensureBox()
             addTriangle(verts, c[0], c[2], c[3], n);
         }
     }
-    boxVbo = GL_CreateBuffer(GL_ARRAY_BUFFER, GL_STATIC_DRAW, "vr haze box", verts.size() * sizeof(glm::vec4), verts.data());
+    for (const glm::vec2& p :
+         {glm::vec2{-1.f, -1.f},
+          glm::vec2{1.f, -1.f},
+          glm::vec2{1.f, 1.f},
+          glm::vec2{-1.f, -1.f},
+          glm::vec2{1.f, 1.f},
+          glm::vec2{-1.f, 1.f}})
+    {
+        verts.pushBack(glm::vec4(p, 0.f, 0.f));
+    }
+    boxVertices = makeVertices("vr haze box", verts);
 }
 
 // Explosions' haze (VR_HazeExplosion), and this view's ellipsoids.
@@ -402,22 +343,21 @@ struct Ellipsoid
     float     ring = -1.f; // the shock ring's radius (0..1 of the radii), < 0 none
 };
 
-// A view's volumes, gathered each eye (the main thread).
+// A view's volumes, gathered each view (the main thread).
 struct HazeScratch
 {
-    za::Vector<GLint>     lavaFirst;  // the lava layers drawn: their first vertex
-    za::Vector<GLsizei>   lavaCount;  // and their count
+    za::Vector<LavaLayer> lava;       // the lava layers drawn
     za::Vector<Ellipsoid> ellipsoids; // the explosions and flames
     auto                  members()
     {
-        return qvr::mem::list(lavaFirst, lavaCount, ellipsoids);
+        return qvr::mem::list(lava, ellipsoids);
     }
 };
 mem::Scratch<HazeScratch> hazeScratch{"haze"};
 
 // ----------------------------------------------------------------------------
-// The part of the viewport the volumes cover: the union of their boxes' projections (all of it if one reaches
-// behind the eye), with a margin.
+// The part of the view the volumes cover: the union of their boxes' projections (both eyes' of a pass of two; all of it
+// if one reaches behind an eye), with a margin.
 struct Rect
 {
     float x0 = 1e30f, y0 = 1e30f, x1 = -1e30f, y1 = -1e30f;
@@ -457,67 +397,74 @@ bool culled(glm::vec3 mins, glm::vec3 maxs)
     vec3_t a = {mins.x, mins.y, mins.z}, b = {maxs.x, maxs.y, maxs.z};
     return R_CullBox(a, b);
 }
-
-// A view's haze (draw, a phase a function): the scene's target, the eye, and the part of the viewport the volumes cover.
+// A view's haze, from its gather to its draw: its eyes (one, or both at once), and the part of its area the volumes cover.
 struct HazeView
 {
-    qvk_tex   color{0}, depth{0};
-    int       samples{1}, viewport[4]{};
-    glm::vec3 eye{0.f};
-    glm::mat4 viewProj{1.f};
+    int       eyes{1};
+    glm::vec3 eye[2]{};
+    glm::mat4 viewProj[2]{};
     int       vw{0}, vh{0};
     Rect      rect;
-    bool      lavaInside{false}; // the eye in a lava layer (its top at lavaInsideZ)
+    float     strength{0.f};
+    bool      lavaInside{false}; // an eye in a lava layer (its top at lavaInsideZ)
     float     lavaInsideZ{0.f};
     int       x0{0}, y0{0}, x1{0}, y1{0}; // the part covered
+    // The copy of it (VR_Haze_Between), and its rect and size for the shader.
+    qvk_image copy{};
+    float     copyRect[4]{}, copySize[2]{};
 };
+HazeView hazeView; // seat-shared: from one view's gather to its draw
 
-// Lava: the layers over the tops in this view's PVS and frustum; the eye in one: that pool's, from the eye.
-void gatherLava(HazeView& v)
+void addBox(HazeView& v, const glm::vec3& mins, const glm::vec3& maxs)
 {
-    const glm::vec3& eye      = v.eye;
-    const glm::mat4& viewProj = v.viewProj;
-    const int        vw = v.vw, vh = v.vh;
-    Rect&            rect        = v.rect;
-    bool&            lavaInside  = v.lavaInside;
-    float&           lavaInsideZ = v.lavaInsideZ;
-    ensureLava();
-    za::Vector<GLint>&   lavaFirst = hazeScratch.lavaFirst;
-    za::Vector<GLsizei>& lavaCount = hazeScratch.lavaCount;
-    lavaFirst.clear();
-    lavaCount.clear();
+    for (int e = 0; e < v.eyes; e++)
     {
-        unsigned                          generation = 0;
-        const za::Vector<water::LavaTop>& tops       = water::lavaTops(generation);
-        for (const LavaLayer& layer : lavaLayers)
-        {
-            if (layer.top >= tops.size() || !water::lavaTopInPvs(tops[layer.top]) || culled(layer.mins, layer.maxs) ||
-                boxDistance(eye, layer.mins, layer.maxs) > kFadeDistance)
-            {
-                continue;
-            }
-            const water::LavaTop& top = tops[layer.top];
-            if (eye.z >= top.z - kNear && eye.z <= top.z + kLavaHeight + kNear &&
-                nearPolygon(top.poly, glm::vec2(eye), kNear))
-            {
-                lavaInside  = true;
-                lavaInsideZ = top.z;
-                rect.full   = true;
-            }
-            lavaFirst.pushBack(layer.first);
-            lavaCount.pushBack(layer.count);
-            addBox(rect, viewProj, layer.mins, layer.maxs, vw, vh);
-        }
+        addBox(v.rect, v.viewProj[e], mins, maxs, v.vw, v.vh);
     }
 }
 
-// Explosions, then the flames near the eye.
+// From the nearer eye.
+[[nodiscard]] float boxDistance(const HazeView& v, const glm::vec3& mins, const glm::vec3& maxs)
+{
+    const float d = boxDistance(v.eye[0], mins, maxs);
+    return v.eyes == 2 ? za::min(d, boxDistance(v.eye[1], mins, maxs)) : d;
+}
+
+// Lava: the layers over the tops in this view's PVS and frustum; an eye in one: that pool's, from the eye.
+void gatherLava(HazeView& v)
+{
+    ensureLava();
+    za::Vector<LavaLayer>& lava = hazeScratch.lava;
+    lava.clear();
+    unsigned                          generation = 0;
+    const za::Vector<water::LavaTop>& tops       = water::lavaTops(generation);
+    for (const LavaLayer& layer : lavaLayers)
+    {
+        if (layer.top >= tops.size() || !water::lavaTopInPvs(tops[layer.top]) || culled(layer.mins, layer.maxs) ||
+            boxDistance(v, layer.mins, layer.maxs) > kFadeDistance)
+        {
+            continue;
+        }
+        const water::LavaTop& top = tops[layer.top];
+        for (int e = 0; e < v.eyes; e++)
+        {
+            const glm::vec3& eye = v.eye[e];
+            if (eye.z >= top.z - kNear && eye.z <= top.z + kLavaHeight + kNear &&
+                nearPolygon(top.poly, glm::vec2(eye), kNear))
+            {
+                v.lavaInside  = true;
+                v.lavaInsideZ = top.z;
+                v.rect.full   = true;
+            }
+        }
+        lava.pushBack(layer);
+        addBox(v, layer.mins, layer.maxs);
+    }
+}
+
+// Explosions, then the flames near the (first) eye.
 void gatherEllipsoids(HazeView& v)
 {
-    const glm::vec3&       eye      = v.eye;
-    const glm::mat4&       viewProj = v.viewProj;
-    const int              vw = v.vw, vh = v.vh;
-    Rect&                  rect       = v.rect;
     za::Vector<Ellipsoid>& ellipsoids = hazeScratch.ellipsoids;
     ellipsoids.clear();
     za::vectorEraseIf(bursts, [](const Burst& b) { return cl.time < b.start || cl.time > b.start + kBurstLife * b.size; });
@@ -542,7 +489,7 @@ void gatherEllipsoids(HazeView& v)
         }
         const bool      big = modelmeta::is(ent->model, modelmeta::Id::Flame2);
         const glm::vec3 origin(ent->origin[0], ent->origin[1], ent->origin[2]);
-        if (glm::distance(origin, eye) > kFlameDistance)
+        if (glm::distance(origin, v.eye[0]) > kFlameDistance)
         {
             continue;
         }
@@ -557,15 +504,15 @@ void gatherEllipsoids(HazeView& v)
                       [&](const Ellipsoid& e)
     {
         return culled(e.centre - e.radii, e.centre + e.radii) ||
-               boxDistance(eye, e.centre - e.radii, e.centre + e.radii) > kFadeDistance;
+               boxDistance(v, e.centre - e.radii, e.centre + e.radii) > kFadeDistance;
     });
     for (const Ellipsoid& e : ellipsoids)
     {
-        addBox(rect, viewProj, e.centre - e.radii, e.centre + e.radii, vw, vh);
+        addBox(v, e.centre - e.radii, e.centre + e.radii);
     }
 }
 
-// The part of the viewport the volumes cover (all of it if one reaches behind the eye), with a margin; false if none.
+// The part of the view the volumes cover (all of it if one reaches behind an eye), with a margin; false if none.
 bool coveredPart(HazeView& v)
 {
     const int   vw = v.vw, vh = v.vh;
@@ -589,200 +536,128 @@ bool coveredPart(HazeView& v)
     return true;
 }
 
-// The copy: the part covered, resolved; at half size (vr_heat_haze_half), read only between the centres of the
-// texels copied (CopyRect: half-size texels' edges at even full-size pixels).
-// 0 if it failed; else the copy's rect and size for the shader in copyRect, copySize.
-GLuint copyCovered(const HazeView& v, float copyRect[4], float copySize[2])
+void put(float (&to)[4], float x, float y, float z, float w)
 {
-    const int   x0 = v.x0, y0 = v.y0, x1 = v.x1, y1 = v.y1;
-    const bool  half = vr_heat_haze_half.value != 0.f && v.samples <= 1;
-    const Copy* made = copyPart(v.color, v.samples, v.viewport, x0, y0, x1, y1, half);
-    if (!made)
-    {
-        return 0;
-    }
-    copyRect[0]      = static_cast<float>(x0);
-    copyRect[1]      = static_cast<float>(y0);
-    copyRect[2]      = static_cast<float>(x1);
-    copyRect[3]      = static_cast<float>(y1);
-    const Copy& copy = *made; // (its texture's size, in the viewport's pixels)
-    copySize[0]      = static_cast<float>(half ? copy.width * 2 : copy.width);
-    copySize[1]      = static_cast<float>(half ? copy.height * 2 : copy.height);
-    if (half)
-    {
-        copyRect[0] = static_cast<float>(x0 / 2 * 2) + 0.5f;
-        copyRect[1] = static_cast<float>(y0 / 2 * 2) + 0.5f;
-        copyRect[2] = static_cast<float>((x1 + 1) / 2 * 2) - 0.5f;
-        copyRect[3] = static_cast<float>((y1 + 1) / 2 * 2) - 0.5f;
-    }
-    return copy.texture;
+    to[0] = x;
+    to[1] = y;
+    to[2] = z;
+    to[3] = w;
 }
 
-// Lava: its layers' front faces, depth tested; the eye in one: a quad over the view, the ray from the eye.
-void drawLava(const HazeView& v, float strength, float hasDistances)
-{
-    const za::Vector<GLint>&   lavaFirst   = hazeScratch.lavaFirst;
-    const za::Vector<GLsizei>& lavaCount   = hazeScratch.lavaCount;
-    const glm::vec3&           eye         = v.eye;
-    const glm::mat4&           viewProj    = v.viewProj;
-    const bool                 lavaInside  = v.lavaInside;
-    const float                lavaInsideZ = v.lavaInsideZ;
-    if (!lavaFirst.empty())
-    {
-        GL_SetState(GLS_BLEND_OPAQUE | GLS_NO_ZWRITE | GLS_CULL_BACK | GLS_ATTRIBS(1));
-        GL_Uniform4fFunc(2, strength * kLavaStrength, hasDistances, 0.f, kLavaHeight);
-        GL_Uniform4fFunc(4, kLavaReach, 0.f, 0.f, -1.f);
-        GL_BindBuffer(GL_ARRAY_BUFFER, lavaVbo);
-        GL_VertexAttribPointerFunc(0, 4, GL_FLOAT, GL_FALSE, sizeof(glm::vec4), nullptr);
-        for (za::SizeT i = 0; i < lavaFirst.size(); i++)
-        {
-            glDrawArrays(GL_TRIANGLES, lavaFirst[i], lavaCount[i]);
-        }
-        if (lavaInside)
-        {
-            const glm::mat4 inv = glm::inverse(viewProj);
-            glm::vec4       corners[4];
-            for (int k = 0; k < 4; k++)
-            {
-                glm::vec4       p = inv * glm::vec4((k == 1 || k == 2) ? 1.f : -1.f, k >= 2 ? 1.f : -1.f, 0.5f, 1.f);
-                const glm::vec3 d = glm::normalize(glm::vec3(p) / p.w - eye);
-                corners[k]        = glm::vec4(eye + d * 64.f, 0.f);
-            }
-            const glm::vec4 quad[6] = {corners[0], corners[1], corners[2], corners[0], corners[2], corners[3]};
-            GLuint          buf;
-            GLbyte*         ofs;
-            GL_Upload(GL_ARRAY_BUFFER, quad, sizeof(quad), &buf, &ofs);
-            GL_SetState(GLS_BLEND_OPAQUE | GLS_NO_ZWRITE | GLS_NO_ZTEST | GLS_CULL_NONE | GLS_ATTRIBS(1));
-            GL_BindBuffer(GL_ARRAY_BUFFER, buf);
-            GL_VertexAttribPointerFunc(0, 4, GL_FLOAT, GL_FALSE, sizeof(glm::vec4), ofs);
-            GL_Uniform4fFunc(2, strength * kLavaStrength, hasDistances, 2.f, kLavaHeight);
-            GL_Uniform4fFunc(3, 0.f, 0.f, 0.f, lavaInsideZ);
-            glDrawArrays(GL_TRIANGLES, 0, 6);
-        }
-    }
-}
-
-// Ellipsoids: their boxes' front faces, depth tested; the eye in one: its back faces, not (the scene's distances
-// stop the ray).
-void drawEllipsoids(const HazeView& v, float strength, float hasDistances)
-{
-    const za::Vector<Ellipsoid>& ellipsoids = hazeScratch.ellipsoids;
-    const glm::vec3&             eye        = v.eye;
-    if (!ellipsoids.empty())
-    {
-        GL_BindBuffer(GL_ARRAY_BUFFER, boxVbo);
-        GL_VertexAttribPointerFunc(0, 4, GL_FLOAT, GL_FALSE, sizeof(glm::vec4), nullptr);
-        for (const Ellipsoid& e : ellipsoids)
-        {
-            const bool in = boxDistance(eye, e.centre - e.radii, e.centre + e.radii) <= kNear;
-            GL_SetState(GLS_BLEND_OPAQUE | GLS_NO_ZWRITE | (in ? GLS_NO_ZTEST | GLS_CULL_FRONT : GLS_CULL_BACK) |
-                        GLS_ATTRIBS(1));
-            GL_Uniform4fFunc(2, strength, hasDistances, 1.f, 0.f);
-            GL_Uniform4fFunc(3, e.centre.x, e.centre.y, e.centre.z, e.heat);
-            GL_Uniform4fFunc(4, e.radii.x, e.radii.y, e.radii.z, e.ring);
-            glDrawArrays(GL_TRIANGLES, 0, 36);
-        }
-    }
-}
-
-void draw()
+// Whether there is hot air in the view, and where.
+[[nodiscard]] bool gather(const r_view_t& view)
 {
     const float strength = za::clamp(vr_heat_haze.value, 0.f, 1.f);
-    if (strength <= 0.f || !cl.worldmodel || programFailed)
+    if (strength <= 0.f || !cl.worldmodel)
     {
         bursts.clear();
-        return;
+        return false;
     }
-    HazeView v;
-    VR_SceneTarget(&v.color, &v.depth, &v.samples, v.viewport);
-    if (!v.color || v.viewport[2] <= 0 || v.viewport[3] <= 0)
+    HazeView& v = hazeView;
+    v           = {};
+    if (view.direct || view.area.w <= 0 || view.area.h <= 0)
     {
-        return;
+        return false; // (no copy of what goes straight into the headset's image)
     }
-    v.eye      = glm::vec3(r_framedata.eyepos[0], r_framedata.eyepos[1], r_framedata.eyepos[2]);
-    v.viewProj = glm::make_mat4(r_framedata.viewproj);
-    v.vw       = v.viewport[2];
-    v.vh       = v.viewport[3];
-
+    v.strength = strength;
+    v.eyes     = view.eyes;
+    v.vw       = view.area.w;
+    v.vh       = view.area.h;
+    for (int e = 0; e < v.eyes; e++)
+    {
+        v.eye[e]      = geom::vec(view.origin[e]);
+        v.viewProj[e] = glm::make_mat4(view.viewproj[e]);
+    }
     gatherLava(v);
     gatherEllipsoids(v);
-    if (hazeScratch.lavaFirst.empty() && hazeScratch.ellipsoids.empty())
+    if ((hazeScratch.lava.empty() && hazeScratch.ellipsoids.empty()) || !coveredPart(v))
     {
-        return;
-    }
-
-    QVR_GPU_PROFILE("haze");
-    if (!program)
-    {
-        program       = gfx::glProgram(vertexSource, fragmentSource, "vr heat haze");
-        programFailed = !program;
-        gfx::ownDeferred(program, &programFailed);
-        if (programFailed)
-        {
-            return;
-        }
+        return false;
     }
     ensureBox();
+    return true;
+}
 
-    if (!coveredPart(v))
+// The copy: the part covered, resolved; at half size (vr_heat_haze_half), read only between the centres of the texels
+// copied (CopyRect: half-size texels' edges at even full-size pixels).
+void copyCovered(const r_view_t& view, HazeView& v)
+{
+    const int  x0 = v.x0, y0 = v.y0, x1 = v.x1, y1 = v.y1;
+    const bool half = vr_heat_haze_half.value != 0.f && view.samples <= 1;
+    v.copy          = copyPart(view, {x0, y0, x1 - x0, y1 - y0}, half, v.copySize);
+    put(v.copyRect, static_cast<float>(x0), static_cast<float>(y0), static_cast<float>(x1), static_cast<float>(y1));
+    if (half)
+    {
+        put(v.copyRect,
+            static_cast<float>(x0 / 2 * 2) + 0.5f,
+            static_cast<float>(y0 / 2 * 2) + 0.5f,
+            static_cast<float>((x1 + 1) / 2 * 2) - 0.5f,
+            static_cast<float>((y1 + 1) / 2 * 2) - 0.5f);
+    }
+}
+
+// Lava: its layers' front faces, depth tested; an eye in one: all of the view, the ray from the eye. Then the ellipsoids:
+// their boxes' front faces, depth tested; an eye in one: its back faces, not (the scene's distances stop the ray).
+void draw(qvk_cmd* c, const r_view_t& view, const HazeView& v)
+{
+    if (!v.copy.id)
     {
         return;
     }
-
-    // How far the scene is (made now if the liquids did not make it this view; binds the scene's framebuffer again).
-    GLuint distances = 0;
+    const float         hasDistances = sceneDistancesMade && view.distances.id ? 1.f : 0.f;
+    const qvk_rect      scissor{view.area.x + v.x0, view.area.y + v.y0, v.x1 - v.x0, v.y1 - v.y0};
+    qvk_block_heat_haze b{.Time = static_cast<float>(cl.time)};
+    put(b.Viewport,
+        static_cast<float>(view.area.x),
+        static_cast<float>(view.area.y),
+        static_cast<float>(view.area.w),
+        static_cast<float>(view.area.h));
+    put(b.CopyRect, v.copyRect[0], v.copyRect[1], v.copyRect[2], v.copyRect[3]);
+    b.CopySize[0]        = v.copySize[0];
+    b.CopySize[1]        = v.copySize[1];
+    b.Scene_             = qvk_sample(v.copy, QVK_LINEAR);
+    const auto triangles = [&](const qvk_state& state, qvk_buffer from, uint32_t first, uint32_t count)
     {
-        QVR_GPU_PROFILE("distances");
-        distances = water::opaqueSceneDistances();
-    }
-
-    float        copyRect[4], copySize[2];
-    const GLuint copyTexture = copyCovered(v, copyRect, copySize);
-    if (!copyTexture)
+        const qvk_draw_desc d{.state     = &state,
+                              .block     = &b,
+                              .blocksize = sizeof(b),
+                              .vertices  = {qvk_all(from)},
+                              .scissor   = scissor,
+                              .count     = count,
+                              .first     = first};
+        qvk_draw(c, &d);
+    };
+    if (!hazeScratch.lava.empty())
     {
-        return;
+        put(b.Params, v.strength * kLavaStrength, hasDistances, 0.f, kLavaHeight);
+        put(b.Radii, kLavaReach, 0.f, 0.f, -1.f);
+        for (const LavaLayer& layer : hazeScratch.lava)
+        {
+            triangles(frontState, lavaVertices, layer.first, layer.count);
+        }
+        if (v.lavaInside)
+        {
+            b.Params[2] = 2.f;
+            b.Center[3] = v.lavaInsideZ;
+            triangles(viewState, boxVertices, boxCount, viewCount);
+        }
     }
-
-    QVR_PROFILE("haze drawn");
-    const int*       viewport = v.viewport;
-    const int        x0 = v.x0, y0 = v.y0, x1 = v.x1, y1 = v.y1, vw = v.vw, vh = v.vh;
-    const glm::vec3& eye = v.eye;
-    glEnable(GL_SCISSOR_TEST);
-    glScissor(viewport[0] + x0, viewport[1] + y0, x1 - x0, y1 - y0);
-    GL_UseProgram(program);
-    GL_BindNative(GL_TEXTURE6, GL_TEXTURE_2D, copyTexture);
-    GL_BindNative(GL_TEXTURE8, GL_TEXTURE_2D, distances);
-    GL_UniformMatrix4fvFunc(0, 1, GL_FALSE, r_framedata.viewproj);
-    GL_Uniform4fFunc(1, eye.x, eye.y, eye.z, static_cast<float>(cl.time));
-    GL_Uniform4fFunc(5,
-                     static_cast<float>(viewport[0]),
-                     static_cast<float>(viewport[1]),
-                     static_cast<float>(vw),
-                     static_cast<float>(vh));
-    GL_Uniform4fFunc(6, copyRect[0], copyRect[1], copyRect[2], copyRect[3]);
-    GL_Uniform2fFunc(7, copySize[0], copySize[1]);
-    const float hasDistances = distances ? 1.f : 0.f;
-    drawLava(v, strength, hasDistances);
-    drawEllipsoids(v, strength, hasDistances);
-    glDisable(GL_SCISSOR_TEST);
+    for (const Ellipsoid& e : hazeScratch.ellipsoids)
+    {
+        const bool in = boxDistance(v, e.centre - e.radii, e.centre + e.radii) <= kNear;
+        put(b.Params, v.strength, hasDistances, 1.f, 0.f);
+        put(b.Center, e.centre.x, e.centre.y, e.centre.z, e.heat);
+        put(b.Radii, e.radii.x, e.radii.y, e.radii.z, e.ring);
+        triangles(in ? backState : frontState, boxVertices, 0, boxCount);
+    }
 }
 
 } // namespace
 
-qvk_tex copyScene(r_view_t& v, qvk_rect box, float copySize[2])
+qvk_tex copyScene(const r_view_t& v, const qvk_rect& box, float copySize[2])
 {
-    qvk_tex color = 0, depth = 0;
-    int     samples = 1, viewport[4];
-    VR_SceneTarget(&color, &depth, &samples, viewport);
-    const int   area[4] = {v.area.x, v.area.y, v.area.w, v.area.h};
-    const Copy* made    = copyPart(color, v.samples, area, box.x, box.y, box.x + box.w, box.y + box.h, false);
-    if (!made)
-    {
-        return 0;
-    }
-    copySize[0] = static_cast<float>(made->width);
-    copySize[1] = static_cast<float>(made->height);
-    return made->texture;
+    const qvk_image copy = copyPart(v, box, false, copySize);
+    return copy.id ? qvk_sample(copy, QVK_LINEAR) : 0;
 }
 
 void releaseTargets()
@@ -793,30 +668,13 @@ void releaseTargets()
         {
             for (Copy& copy : set.kinds)
             {
-                if (copy.texture)
+                if (copy.image.id)
                 {
-                    GL_DeleteFramebuffersFunc(1, &copy.fbo);
-                    GL_DeleteNativeTexture(copy.texture);
+                    qvk_image_destroy(&copy.image);
                 }
                 copy = Copy{};
             }
         }
-    }
-    for (SizedScene& z : sizedFor)
-    {
-        z = SizedScene{};
-    }
-}
-
-
-// Its GL programs made now (gfx::precompilePrograms, at start-up), as their first use would: no compile in play.
-void precompilePrograms()
-{
-    if (!program && !programFailed)
-    {
-        program       = gfx::glProgram(vertexSource, fragmentSource, "vr heat haze");
-        programFailed = !program;
-        gfx::ownDeferred(program, &programFailed);
     }
 }
 
@@ -843,9 +701,24 @@ extern "C" void VR_HazeExplosion(const float* pos, float size)
     haze::bursts.pushBack({geom::vec(pos), za::clamp(size, 0.3f, 2.f), cl.time});
 }
 
-// R_RenderScene, after the translucent pass.
-extern "C" void VR_DrawHeatHaze(void)
+extern "C" bool VR_Haze_Gather(r_view_t* v)
 {
-    haze::draw();
-    bttrails::draw(); // bullet time's distortion trails (vr_bttrails.cpp), bending the haze too
+    if (!haze::gather(*v))
+    {
+        return false;
+    }
+    v->wants_distances |= haze::sceneDistancesMade; // (how far the scene is: where the rays through the hot air stop)
+    return true;
+}
+
+extern "C" void VR_Haze_Between(r_view_t* v)
+{
+    haze::copyCovered(*v, haze::hazeView);
+}
+
+// After the translucent pass.
+extern "C" void VR_Haze_Draw(qvk_cmd* c, const r_view_t* v)
+{
+    QVR_GPU_PROFILE("haze");
+    haze::draw(c, *v, haze::hazeView);
 }

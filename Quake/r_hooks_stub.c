@@ -38,14 +38,6 @@ void VR_UiDraw (qvk_cmd *c, const r_view_t *v) { (void) c, (void) v; }
 // ---- E4
 void VR_TemporalResolve_Between (r_view_t *v) { (void) v; }
 void VR_Upscale_Between (r_view_t *v) { (void) v; }
-// ---- E5
-bool VR_Haze_Gather (r_view_t *v) { (void) v; return false; }
-bool VR_BulletTrails_Gather (r_view_t *v) { (void) v; return false; }
-void VR_Haze_Draw (qvk_cmd *c, const r_view_t *v) { (void) c, (void) v; }
-void VR_BulletTrails_Draw (qvk_cmd *c, const r_view_t *v) { (void) c, (void) v; }
-void VR_Bloom_Between (r_view_t *v) { (void) v; }
-void VR_Haze_Between (r_view_t *v) { (void) v; }
-void VR_BulletTrails_Between (r_view_t *v) { (void) v; }
 // ---- E6
 void VR_ShadowMaps_Frame (const r_view_t *views, int count) { (void) views, (void) count; }
 // ---- E7
@@ -79,5 +71,3 @@ void VR_ArenaXray_Draw (qvk_cmd *c, const r_view_t *v) { (void) c, (void) v; }
 void VR_WoundBakes_Frame (const r_view_t *views, int count) { (void) views, (void) count; }
 // ---- G4
 void VR_Dlss_Between (r_view_t *v) { (void) v; }
-// ---- G2
-void VR_Finish_Draw (qvk_cmd *c, const r_view_t *v) { (void) c, (void) v; }

@@ -921,15 +921,11 @@ void canvasBlendAlpha()
 
 static void submitPrograms() // (the unported modules' own: VR_PrecompileProgramsBegin)
 {
-    flatlook::precompilePrograms();
     visor::precompilePrograms();
-    bloom::precompilePrograms();
-    bttrails::precompilePrograms();
     dynres::precompilePrograms();
     foveated::precompilePrograms();
     gatepicture::precompilePrograms();
     gatetransition::precompilePrograms();
-    haze::precompilePrograms();
     lighting::precompilePrograms();
     stereo::precompilePrograms();
     temporal::precompilePrograms();

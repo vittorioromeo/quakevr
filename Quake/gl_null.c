@@ -2149,7 +2149,7 @@ GL_CreateFrameBuffers
 void GL_CreateFrameBuffers (void)
 {
 	// QVR BEGIN: the eyes' scene is float with vr_tonemap
-	GLenum color_format = VR_SceneColorFormat (GL_RGB10_A2); // QVR: the eyes' is float with vr_tonemap
+	GLenum color_format = GL_RGB10_A2;
 	GLenum depth_format = VR_SceneDepthFormat (GL_DEPTH24_STENCIL8); // QVR: the eyes' is float (vr_depth_float)
 	// QVR (flatscale): the scene's targets larger than the window's for vr_flat_render_scale above 1 (1 for the eyes')
 	float factor = VR_SceneTargetFactor ();
@@ -2167,7 +2167,7 @@ void GL_CreateFrameBuffers (void)
 	framebufs.scene_width = scenew;
 	framebufs.scene_height = sceneh;
 	framebufs.scene_factor = factor;
-	framebufs.format = color_format == GL_RGBA16F ? QVK_RGBA16F : color_format == GL_R11F_G11F_B10F ? QVK_RG11B10F : color_format == GL_RGBA8 ? QVK_RGBA8 : QVK_RGB10A2;
+	framebufs.format = VR_SceneColorFormat (QVK_RGB10A2); // QVR: the eyes' is float with vr_tonemap
 	gl_framebufs_serial++;
 	// QVR END
 
@@ -2368,6 +2368,10 @@ void R_Clear (void) {}
 void R_UploadFrameData (void) {}
 void R_PrepareOITDraw (int site) { UNUSED (site); }
 void R_RenderStereoSingle (void) {} // (both eyes in one view: r_view_t.eyes)
+// vr_gl_probe, gone with OpenGL: what the files not yet ported still call.
+void VR_GLProbeUpload (const char *what, unsigned buffer, size_t offset, const void *data, size_t size) { UNUSED (what); UNUSED (buffer); UNUSED (offset); UNUSED (data); UNUSED (size); }
+void VR_GLProbeBuffer (const char *what, unsigned buffer, size_t offset, size_t size) { UNUSED (what); UNUSED (buffer); UNUSED (offset); UNUSED (size); }
+void VR_GLProbeState (const char *where) { UNUSED (where); }
 
 static GLuint current_array_buffer;
 static GLuint current_element_array_buffer;

@@ -293,8 +293,9 @@ static const qvk_state poststates[3] = {
 =============
 VR_PostDraw -- QVR
 
-One draw over the whole of its area; of the window in splitscreen, a seat's view under water, one a tile. E5 fills Tone, Dither,
-SlowLook, VisorMask, Bloom and the grade; E8 the under-water view of the eyes (the window's is here).
+One draw over the whole of its area; of the window in splitscreen, a seat's view under water, one a tile. VR_PostTone
+(vr/vr_tonemap.cpp) fills Tone, Dither, SlowLook, VisorMask, Bloom and the grade; E8 the under-water view of the eyes (the
+window's is here).
 =============
 */
 void VR_PostDraw (qvk_cmd *c, const r_view_t *v)
@@ -325,6 +326,7 @@ void VR_PostDraw (qvk_cmd *c, const r_view_t *v)
 	b.GammaTexture_ = qvk_sample (v->composite, QVK_NEAREST);
 	b.WaterScene_ = qvk_sample (v->composite, QVK_LINEAR);
 	b.PaletteLUT_ = gl_palette_lut;
+	VR_PostTone (&b, v); // QVR: the tone curve, grade, dither, bullet time's look and glow
 	for (i = 0; i < draws; i++)
 	{
 		qvk_rect scissor = {0};
@@ -1623,8 +1625,6 @@ static qvk_tex R_WarpScaleView (const r_view_t *v)
 			target = look;
 			to.x = to.y = 0;
 		}
-		else
-			looktex = 0; // (until vr_flatlook.cpp is ported: a name of OpenGL's)
 	}
 
 	// The window's view upscaled (vr_flat_upscale: Bilinear, FSR, NIS): warped at its own size into the upscaler's source, then

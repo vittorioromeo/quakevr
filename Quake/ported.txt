@@ -28,3 +28,10 @@ vr/vr_gfx_selftest.hpp
 vr/vr_gfx_selftest_gl.cpp
 vr/vr_glutil.cpp
 vr/vr_glutil.hpp
+vr/vr_bloom.cpp
+vr/vr_bloom.hpp
+vr/vr_tonemap.cpp
+vr/vr_tonemap.hpp
+vr/vr_flatlook.cpp
+vr/vr_haze.cpp
+vr/vr_bttrails.cpp

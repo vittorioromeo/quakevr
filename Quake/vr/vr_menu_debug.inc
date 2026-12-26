@@ -1627,19 +1627,6 @@ za::Vector<Item> pageDebugProfiling()
         command("Buffer Textures Test", "vr_gltexels_test")
             .help("vr_gltexels_test: the shaders' text as GPUs with few storage blocks (the Quest 2's) get it; the "
                   "verdict to the console."),
-        command("Eye Framebuffers Probe", "vr_gl_probe 1")
-            .help("vr_gl_probe 1: the next frame's eye framebuffers by numbers (complete or not, the share of pixels "
-                  "not black after the scene, the post-process and the UI) and a clear-and-read self-test; to the console."),
-        command("Eye Probe: Blue Under the Scene", "vr_gl_probe 2")
-            .help("vr_gl_probe 2: the probe, with the eye painted blue after its clear (no depth test): blue left after "
-                  "the scene means its fragments were rejected, black means they wrote 0."),
-        command("Eye Probe: Red Where Nothing Drew", "vr_gl_probe 3")
-            .help("vr_gl_probe 3: the probe, with red painted after the scene where the depth still holds the clear's "
-                  "value (nothing drew there)."),
-        command("Eye Probe: the World's Data in Green", "vr_gl_probe 4")
-            .help("vr_gl_probe 4: the probe, with the world's vertices and indices drawn in green through the frame's "
-                  "ViewProj by a minimal program (5: through the first instance's matrix too; 6 to 8: with the world's "
-                  "clip distances): green means the data and the transform are good."),
         command("Android: Export Eye Images", "vr_android_export eyeshots")
             .standaloneOnly() // (menurows: the Quest only)
             .help("vr_android_export eyeshots: the eye images (vr_eyeshot) copied into the app's internal export/ "

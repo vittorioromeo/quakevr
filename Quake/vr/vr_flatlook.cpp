@@ -8,9 +8,10 @@
 #include "cvar.h"
 #include "cmd.h"
 #include "console.h"
-#include "gl_texmgr.h"
 #include "glquake.h"
 #include "host.h"
+#include "qvk_programs.h"
+#include "r_passes.h"
 #include "vr_tonemap.h"
 #include "vr_seat.hpp"
 #include "vr_flatplay.hpp"
@@ -19,7 +20,7 @@
 #include "vr_glutil.hpp"
 #include "vr_profile.hpp"
 #include "vr_stereo.hpp"
-#include "vr_tonemap.hpp" // QVR_TONE_GLSL and its knee and white point: the eyes' tone curve, used here too
+#include "vr_tonemap.hpp" // the eyes' tone curve's knee and white point, used here too
 
 #include "Zancle/Math/Clamp.hpp"
 #include "vr_api_render.h"
@@ -29,28 +30,25 @@ namespace qvr::flatlook
 namespace
 {
 
-constexpr const char* fullscreenVs = gfx::fullscreenTriangleVs;
+// The pass (Quake/shaders/post/flatlook.frag): the view's copy (Scene, at 0,0) back into the window's target at
+// Rect.xy, the glow added, graded and vignetted. The colours are Quake's as shown (gamma-encoded; the window's own
+// gamma and contrast come after, in GL_PostProcess). Tone mapping (vr_flat_tonemap: Tone.x 1, a float scene up to
+// tonemap::sceneMax): the eyes' curve with their knee and white point rolls the top off, once: at the grade's exposure
+// in the grade, at 1 in what the grade's strength blends from. Without it (Quake's clamp: an 8-bit scene) the grade's
+// own roll-off of what its exposure pushes past 1. The grade: exposure (its top rolled off by the eyes' tone curve,
+// QvrTonemap); shadows (a black point raised: crushed; or the blacks lifted); an S curve about mid grey of slope
+// `contrast` there, black and white kept; a split tone by brightness (highlights towards amber, shadows towards blue,
+// luma about kept); saturation about the luma; all of it blended in by its strength. The vignette darkens the corners,
+// its edge the screen's shape (the middles of the sides get the part of it the size reaches). The zoom aim's visor look
+// (Visor.x > 0: vr_flat_zoom_visor while a gun with no sights zooms; flatsight::zoomVisor): the lens's edge, red and
+// blue a pixel or two apart (more as it engages: Visor.y, 1 falling to 0), darkened towards the visor's cool tint and
+// lined like its panels (vr_flat_visor_crt's scanlines); four thin corner brackets round the middle; as it engages, a
+// scan line sweeping down and a shimmer of lines.
+constexpr qvk_state lookState{.program = QVK_FLAT_LOOK, .vertex = QVK_V_NONE, .cull = QVK_CULL_NONE};
 
-// The view's copy (Scene, at 0,0) back into the window's target at Rect.xy, the glow added, graded and vignetted. The
-// colours are Quake's as shown (gamma-encoded; the window's own gamma and contrast come after, in GL_PostProcess).
-// Tone mapping (vr_flat_tonemap: Tone.x 1, a float scene up to tonemap::sceneMax): the eyes' curve with their knee and
-// white point rolls the top off, once: at the grade's exposure in the grade, at 1 in what the grade's strength blends
-// from. Without it (Quake's clamp: an 8-bit scene) the grade's own roll-off of what its exposure pushes past 1.
-// The grade: exposure (its top rolled off by the eyes' tone curve, QvrTonemap); shadows (a black point raised: crushed;
-// or the blacks lifted); an S curve about mid grey of slope `contrast` there, black and white kept; a split tone by
-// brightness (highlights towards amber, shadows towards blue, luma about kept); saturation about the luma; all of it
-// blended in by its strength. The vignette darkens the corners, its edge the screen's shape (the middles of the sides
-// get the part of it the size reaches). The zoom aim's visor look (Visor.x > 0: vr_flat_zoom_visor while a gun with no
-// sights zooms; flatsight::zoomVisor): the lens's edge, red and blue a pixel or two apart (more as it engages: Visor.y,
-// 1 falling to 0), darkened towards the visor's cool tint and lined like its panels (vr_flat_visor_crt's scanlines);
-// four thin corner brackets round the middle; as it engages, a scan line sweeping down and a shimmer of lines.
-constexpr const char* lookFs = ""; // Quake/shaders/post/flatlook.frag
-
-GLuint program = 0;     // seat-shared: the look pass's GL objects (program..windowFloat: phase 7's per-view caches)
-bool   failed  = false; // seat-shared: the look pass's GL program
-gfx::RenderTarget copy; // seat-shared: the look pass's GL copy; the view, copied: what the pass reads
-long long         passCount = 0; // seat-shared: the look pass's counter
-bool windowFloat = false; // seat-shared: the window's targets; the window's targets were last made float (windowSceneFormat)
+gfx::RenderTarget copy;                // seat-shared: the view, copied: what the pass reads
+long long         passCount   = 0;     // seat-shared: the look pass's counter
+bool              windowFloat = false; // seat-shared: the window's targets were last made float (windowSceneFormat)
 
 // vr_flat_tonemap changed: the window's targets made again in the format it asks for (as vid_fsaa's change does).
 void onToneChanged(cvar_t* /*var*/)
@@ -61,17 +59,6 @@ void onToneChanged(cvar_t* /*var*/)
     }
     GL_DeleteFrameBuffers();
     GL_CreateFrameBuffers();
-}
-
-[[nodiscard]] bool ensureProgram()
-{
-    if (program || failed)
-    {
-        return !failed;
-    }
-    program = gfx::glProgram(fullscreenVs, lookFs, "vr flat look");
-    failed  = !program;
-    return !failed;
 }
 
 [[nodiscard]] float gradeStrength()
@@ -100,8 +87,7 @@ void info_f()
                                            : QVK_RGB10A2; // (the float scene's top kept for the curve and the glow)
     if (!copy.ensure(w, h, gfx::RenderTargetFormat{.format = format}, "vr flat look copy"))
     {
-        Con_Warning("VR flat look: framebuffer incomplete\n");
-        failed = true;
+        Con_Warning("VR flat look: no image of %dx%d\n", w, h);
         return false;
     }
     return true;
@@ -112,74 +98,71 @@ void info_f()
 {
     const vrect_t& view = r_refdef.vrect;
     return active() && !stereo::isRenderingEye() && !VR_PortalDrawing() && GL_NeedsPostprocess() && view.width >= 16 &&
-           view.height >= 16 && ensureProgram();
+           view.height >= 16;
+}
+
+void put(float (&to)[4], float x, float y, float z, float w)
+{
+    to[0] = x;
+    to[1] = y;
+    to[2] = z;
+    to[3] = w;
 }
 
 // The pass, after the view is drawn (R_RenderView, after R_WarpScaleView): x, y, w, h the view's rectangle in the
-// window's target; `view`: the texture that holds it already, from its corner and w x h (0: in the window's target).
-void apply(GLuint view, int x, int y, int w, int h)
+// window's target; `view`: the texture that holds it already, from its corner and w x h (0: in the window's target). In
+// QVK_VIEWS, as the scene is: the view's tint (V_PolyBlend) comes after it in the same stream.
+void apply(qvk_tex view, int x, int y, int w, int h)
 {
     QVR_GPU_PROFILE("flat look");
-    const bool tone = floatScene();
-    if (!view && !ensureCopy(w, h))
-    {
-        return;
-    }
-    GL_BeginGroup("VR flat look");
+    const bool      tone   = floatScene();
+    const qvk_image target = R_WindowTarget();
     if (!view)
     {
-        GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, framebufs.composite.fbo);
-        GL_BindFramebufferFunc(GL_DRAW_FRAMEBUFFER, copy.fbo);
-        GL_BlitFramebufferFunc(x, y, x + w, y + h, 0, 0, w, h, GL_COLOR_BUFFER_BIT, GL_NEAREST);
+        if (!ensureCopy(w, h))
+        {
+            return;
+        }
+        qvk_copy(qvk_stream_cmd(QVK_VIEWS), copy.image, 0, 0, 0, 0, target, 0, 0, qvk_rect{x, y, w, h});
         view = copy.tex;
     }
+    const qvk_image glow = bloom::makeFlat(view, w, h, za::clamp(vr_flat_bloom.value, 0.f, 2.f));
 
-    const GLuint glow = bloom::applyFlat(view, w, h, za::clamp(vr_flat_bloom.value, 0.f, 2.f));
-
-    GL_BindFramebufferFunc(GL_FRAMEBUFFER, framebufs.composite.fbo);
-    glViewport(x, y, w, h);
-    GL_UseProgram(program);
-    GL_SetState(GLS_BLEND_OPAQUE | GLS_NO_ZTEST | GLS_NO_ZWRITE | GLS_CULL_NONE | GLS_ATTRIBS(0));
-    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, view);
-    if (glow)
-    {
-        GL_BindNative(GL_TEXTURE1, GL_TEXTURE_2D, glow);
-    }
-    GL_Uniform4fFunc(0,
-                     gradeStrength(),
-                     za::clamp(vr_flat_grade_warmth.value, -2.f, 2.f),
-                     za::clamp(vr_flat_grade_saturation.value, 0.f, 3.f),
-                     za::clamp(vr_flat_grade_contrast.value, 0.25f, 3.f));
-    GL_Uniform4fFunc(1,
-                     za::clamp(vr_flat_grade_shadows.value, -1.f, 1.f),
-                     za::clamp(vr_flat_grade_exposure.value, 0.25f, 4.f),
-                     vignetteStrength(),
-                     za::clamp(vr_flat_vignette_size.value, 0.05f, 1.f));
-    GL_Uniform4fFunc(2, static_cast<float>(x), static_cast<float>(y), 1.f / w, 1.f / h);
-    GL_Uniform1fFunc(3, glow ? 1.f : 0.f);
+    qvk_block_flat_look b{.GlowOn = glow.id ? 1.f : 0.f, .Scene_ = view, .Glow_ = glow.id ? qvk_sample(glow, QVK_LINEAR) : 0};
+    put(b.Grade,
+        gradeStrength(),
+        za::clamp(vr_flat_grade_warmth.value, -2.f, 2.f),
+        za::clamp(vr_flat_grade_saturation.value, 0.f, 3.f),
+        za::clamp(vr_flat_grade_contrast.value, 0.25f, 3.f));
+    put(b.Grade2,
+        za::clamp(vr_flat_grade_shadows.value, -1.f, 1.f),
+        za::clamp(vr_flat_grade_exposure.value, 0.25f, 4.f),
+        vignetteStrength(),
+        za::clamp(vr_flat_vignette_size.value, 0.05f, 1.f));
+    put(b.Rect, static_cast<float>(x), static_cast<float>(y), 1.f / static_cast<float>(w), 1.f / static_cast<float>(h));
     // (flathdr: the curve's top the screen's peak, in Quake's gamma-encoded units of paper white)
     const bool hdr = tone && flathdr::on();
-    GL_Uniform4fFunc(4,
-                     hdr    ? flathdr::sceneTop()
-                     : tone ? 1.f
-                            : 0.f,
-                     tonemap::knee,
-                     tonemap::white,
-                     hdr ? za::clamp(vr_flat_hdr_emissive.value, 0.f, 4.f) : 0.f);
+    put(b.Tone,
+        hdr    ? flathdr::sceneTop()
+        : tone ? 1.f
+               : 0.f,
+        tonemap::knee,
+        tonemap::white,
+        hdr ? za::clamp(vr_flat_hdr_emissive.value, 0.f, 4.f) : 0.f);
     float       shimmer = 0.f;
     const float visor   = flatsight::zoomVisor(shimmer);
-    GL_Uniform4fFunc(5, visor, shimmer, 0.f, static_cast<float>(w) / static_cast<float>(h));
-    glDrawArrays(GL_TRIANGLES, 0, 3);
-    GL_EndGroup();
+    put(b.Visor, visor, shimmer, 0.f, static_cast<float>(w) / static_cast<float>(h));
+
+    const qvk_pass p{.name = "flat look", .color = {{.image = target, .load = QVK_DISCARD}}, .area = {x, y, w, h}};
+    const qvk_view none{};
+    qvk_cmd* const c = R_BeginPass(QVK_VIEWS, &p, 1, nullptr);
+    qvk_set_view(c, &none);
+    gfx::fullscreen(c, lookState, b);
+    R_EndPass(c);
     ++passCount;
 }
 
 } // namespace
-
-void precompilePrograms()
-{
-    (void)ensureProgram(); // (made at its first flat frame: in play on the 890M's driver; ROUND26 "allyx")
-}
 
 bool active()
 {
@@ -191,7 +174,7 @@ bool active()
 unsigned windowSceneFormat(const unsigned format)
 {
     windowFloat = flatplay::windowFlat() && vr_flat_tonemap.value > 0.f; // (mixedseats: the desk seat's view too)
-    return windowFloat ? GL_RGBA16F : format;
+    return windowFloat ? QVK_RGBA16F : format;
 }
 
 bool floatScene()
@@ -241,5 +224,5 @@ extern "C" qvk_image VR_FlatLookSource(qvk_tex* texture)
         return {};
     }
     *texture = flatlook::copy.tex;
-    return {}; // (OpenGL's still)
+    return flatlook::copy.image;
 }
