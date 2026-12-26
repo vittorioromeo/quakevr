@@ -300,7 +300,7 @@ extern "C" void VR_Finish_Draw(qvk_cmd* c, const r_view_t* v)
     qvk_block_tile_grade b{.PostView = {static_cast<float>(v->width),
                                         static_cast<float>(v->height),
                                         static_cast<float>(v->area.x),
-                                        static_cast<float>(v->area.y)}};
+                                        0.f}}; // (rows count from the part's own: R_EyesBlockFlipped)
     tonemap::putEye(b, *v);
     if (!own)
     {

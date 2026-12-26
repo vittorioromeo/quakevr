@@ -35,3 +35,31 @@ vr/vr_tonemap.hpp
 vr/vr_flatlook.cpp
 vr/vr_haze.cpp
 vr/vr_bttrails.cpp
+r_brush.c
+vr/iw/r_brush_runtime.c
+vr/vr_brush_draw.h
+
+# C2: window, present, loading panel, screen updates
+gl_screen.c
+gl_vidsdl.c
+vk/vk_window.c
+vr/iw/gl_screen_drawsbar.c
+vr/iw/gl_screen_nethud.c
+vr/iw/gl_screen_relight.c
+vr/iw/gl_screen_seattiles.c
+vr/iw/gl_vidsdl_fbshadow.c
+vr/iw/gl_vidsdl_loading.c
+vr/vr_eyecheck.cpp
+vr/vr_eyecheck.h
+vr/vr_eyecheck.hpp
+vr/vr_shaderload.cpp
+
+# E2: the eyes, the mirror, the spectator camera, flat seats
+vr/vr_backend.hpp
+vr/vr_backend_mock.cpp
+vr/vr_flatplay.cpp
+vr/vr_seatview.cpp
+vr/vr_stereo.cpp
+vr/vr_stereo.hpp
+vr/vr_stereo_single.cpp
+vr/vr_stereo_single.hpp

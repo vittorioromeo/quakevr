@@ -20,7 +20,7 @@ namespace qvr::bloom
 {
 
 // Makes the glow of an eye's (or both eyes') or the spectator camera's finished scene, v.composite, into v.bloom (0:
-// none): VR_Bloom_Between. Each eye's and the spectator's stays until its own next one.
+// none): VR_Bloom_Between, or once the tint and the warp are over it (stereo::finishScene). Each eye's and the spectator's stays until its own next one.
 void make(r_view_s& v);
 
 // How the glow of a view whose drawn part is width x height is read (common/view_uv.glsl): the post-process's BloomMap,

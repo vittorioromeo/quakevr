@@ -294,5 +294,8 @@ void releaseTargets()
 
 extern "C" void VR_Bloom_Between(r_view_t* v)
 {
-    qvr::bloom::make(*v);
+    if (!qvr::stereo::bloomAfterFinish(*v))
+    {
+        qvr::bloom::make(*v);
+    }
 }

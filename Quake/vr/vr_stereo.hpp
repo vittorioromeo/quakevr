@@ -7,6 +7,8 @@
 #include "refdef.h"
 #include "vk/qvk.h"
 
+struct r_view_s; // r_passes.h
+
 namespace qvr
 {
 class Backend;
@@ -21,10 +23,9 @@ void init(); // its commands (vr_stereo_targets_test)
 // at the eyes' size, every depth vr_portals_recursion draws, not at the first gate seen (perf2: 47-613 ms then).
 void preparePortals();
 
-// VR stopped (vr_main.cpp stopBackend: vr_enabled 0, the session lost, a restart): every eye-sized GL object freed (the
-// eyes' and the spectator camera's scene targets, the views through teleporters', the resample target, single-pass
-// stereo's arrays, the particles', TAA's, the glow's, the haze's, the scene distances', the upscaler's), made again
-// when the eyes are next drawn.
+// VR stopped (vr_main.cpp stopBackend: vr_enabled 0, the session lost, a restart): every eye-sized image freed (the
+// eyes' and the spectator camera's scene targets, the resample target, the particles', TAA's, the glow's, the haze's,
+// the scene distances', the upscaler's), made again when the eyes are next drawn.
 void releaseTargets();
 
 // The view being drawn (an eye, the spectator camera, a view through a gate; outside them, the window's): the size its
@@ -43,10 +44,14 @@ struct ViewSize
 // x drawnHeight is read: drawn / allocated (exactly 1 when whole), half a texel, in its uv.
 [[nodiscard]] glm::vec4 viewUvMap(int drawnWidth, int drawnHeight, int allocatedWidth, int allocatedHeight);
 
+// Whether a tint, blood or Quake's warp is still drawn over an eye's or the spectator camera's finished scene: its glow
+// is made after them (vr_bloom.cpp), as they glow too.
+[[nodiscard]] bool bloomAfterFinish(const r_view_s& v);
+
 [[nodiscard]] bool isRenderingEye();
-// The eye being drawn straight into its swapchain image (the Quest's fixed foveation: no post-process,
-// the tone curve in the scene's shaders): 0 no, 1 with the composite's depth texture, 2 with a depth renderbuffer of
-// its own (no depth texture to read: the soft and half-size particles and the liquids' distances go without).
+// The eye being drawn straight into its swapchain image (a tiler's, for the fixed foveation: no post-process, the tone
+// curve in the scene's shaders): 0 no, 2 with its depth in the tile alone (none to read later: the soft and half-size
+// particles and the liquids' distances go without). (1 was a form of OpenGL's.)
 [[nodiscard]] int  directEye();
 [[nodiscard]] int  eye();        // 0 left, 1 right; valid while rendering an eye
 [[nodiscard]] bool isFirstEye(); // the first eye rendered this frame; valid while rendering an eye
@@ -79,11 +84,10 @@ bool fillEyes(Backend& be, const glm::vec3& colour);
 // menuui::spectatorPreviewWanted), 0 when there is none current; `aspect` its height over its width.
 [[nodiscard]] qvk_tex spectatorPreview(float& aspect);
 
-// Single-pass stereo (vr_stereo_single.cpp): the eye whose projection and hidden area apply now; the eyes' scene
-// colour and depth/stencil formats; a count bumped each time the eyes' targets are made again.
-void                   setCurrentEye(int eye);
-void                   eyeSceneFormats(qvk_format& color, qvk_format& depth);
+// A count bumped each time the eyes' targets are made again.
 [[nodiscard]] unsigned eyeTargetsGeneration();
+// An eye's projection and view matrices, as this frame set it up.
+void eyeMatrices(int eye, float proj[16], float view[16]);
 
 // The number the next vr_eyeshot's files take (eyeshots/<map>_<number>_L.png).
 [[nodiscard]] int nextEyeshot();

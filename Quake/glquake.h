@@ -396,7 +396,7 @@ extern int rs_dynamiclightmaps, rs_brushpasses, rs_aliaspasses, rs_skypasses;
 #include "q_devstats.h" // QVR: also used by the server for packet stats
 
 //johnfitz -- moved here from r_brush.c
-extern int gl_lightmap_format, lightmap_bytes;
+extern int lightmap_bytes; // QVR
 
 #define LMBLOCK_WIDTH	256	//FIXME: make dynamic. if we have a decent card there's no real reason not to use 4k or 16k (assuming there's no lightstyles/dynamics that need uploading...)
 #define LMBLOCK_HEIGHT	256 //Alternatively, use texture arrays, which would avoid the need to switch textures as often.
@@ -740,8 +740,8 @@ int GL_ShadersCompiling (void); // QVR: the pending set's programs so far compil
 void VID_LoadingSize (int *w, int *h); // QVR: the loading panel's frames in the window (gl_vidsdl.c)
 void VID_LoadingSwap (void); // QVR
 void VID_ReadLastFrame (int x, int y, int w, int h, void *rgb); // QVR: pixels of the last frame drawn, presented or not (screenshot)
-int VID_LastFrameInFront (void); // QVR: that frame was presented: in the front buffer
-unsigned VID_LoadingLastFrame (int *buffer); // QVR: the last frame drawn (0: none yet) and the buffer that holds it (the panel's backdrop)
+int VID_LastFrameInFront (void); // QVR: that frame was presented
+unsigned VID_LoadingLastFrame (void); // QVR: the last frame drawn (0: none yet), in the window's image (the panel's backdrop)
 void GL_WorldLiteCheck (void); // QVR: the shaders made again when the ES lite world no longer fits the settings
 // QVR END
 void GL_DeleteShaders (void);
@@ -782,7 +782,9 @@ void R_PrewarmTranslucentDecalPrograms (void); // QVR: the translucent brush mod
 void R_WorldFragments_f (void); // QVR: vr_world_fragments (r_world.c)
 void R_ModelFragments_f (void); // QVR: vr_model_fragments (gl_rmain.c)
 extern qboolean gl_multiview_draw; // QVR: the multiview pass draws: GL_UseProgram takes the twins (single-pass stereo)
-void R_RenderStereoSingle (void); // QVR: gl_rmain.c: single-pass stereo's multiview pass (vr/vr_stereo_single.cpp)
+struct r_view_s;
+void R_ViewFromRefdef (struct r_view_s *v); // QVR: gl_rmain.c: the view of r_refdef, without its targets (vr/vr_stereo.cpp's)
+void R_RenderRound (struct r_view_s *views, int count); // QVR: gl_rmain.c: views drawn as one round (R_DrawRound and what is round it)
 void R_StereoViewMatrices (float proj[16], float view[16], float viewproj[16]); // QVR: the current eye's, from r_refdef
 void GL_MultiviewStats (int *twins, int *missing); // QVR
 int GL_MultiviewPrepare (int async); // QVR: every ported program's twin begun now (single-pass stereo on)

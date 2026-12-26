@@ -4,9 +4,9 @@
 #include "vr_mock_targets.hpp"
 // vr_backend_mock.cpp -- desktop stand-in for an XR runtime.
 //
-// Reports a standing head and two hands held in front of the body, and renders the eyes into
-// its own textures (the left eye is mirrored to the window), so the VR code paths -- including
-// stereo rendering -- can run and be tested without a headset.
+// Reports a standing head and two hands held in front of the body, and has the eyes rendered into images of its own, in
+// a runtime's two forms (two images, or one of two layers), so the VR code paths -- including stereo rendering -- can
+// run and be tested without a headset.
 
 #include "vr_hand.hpp"
 #include <stdlib.h>
@@ -26,6 +26,7 @@
 #include "vr_gearlights.hpp"
 #include "cvars/vr_cvars_misc_c.hpp"
 #include "cvars/vr_cvars_misc_m.hpp"
+#include "cvars/vr_cvars_misc_s.hpp"
 #include "cvars/vr_cvars_mock.hpp"
 #include "vr_disarmhull.hpp"
 #include <glm/vec2.hpp>
@@ -1858,29 +1859,21 @@ struct MockSubmits
 mem::Device<MockSubmits> submits;
 
 // The mean of a few texels of an eye's image (a grid over it).
-[[nodiscard]] int meanBrightness(GLuint texture, int width, int height)
+[[nodiscard]] int meanBrightness(qvk_image image, int layer, int width, int height)
 {
-    constexpr int grid  = 3;
-    const GLuint  bound = GL_BoundDrawFramebuffer();
-    GLuint        fbo   = 0;
-    int           sum   = 0;
-    GL_GenFramebuffersFunc(1, &fbo);
-    GL_BindFramebufferFunc(GL_FRAMEBUFFER, fbo);
-    GL_FramebufferTexture2DFunc(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, texture, 0);
+    constexpr int grid = 3;
+    int           sum  = 0;
     for (int i = 0; i < grid * grid; i++)
     {
-        GLubyte px[4]{};
-        glReadPixels(width * (2 * (i % grid) + 1) / (2 * grid),
-                     height * (2 * (i / grid) + 1) / (2 * grid),
-                     1,
-                     1,
-                     GL_RGBA,
-                     GL_UNSIGNED_BYTE,
-                     px);
+        byte px[4]{};
+        (void)qvk_read(image,
+                       0,
+                       layer,
+                       {width * (2 * (i % grid) + 1) / (2 * grid), height * (2 * (i / grid) + 1) / (2 * grid), 1, 1},
+                       QVK_RGBA8,
+                       px);
         sum += (px[0] + px[1] + px[2]) / 3;
     }
-    GL_BindFramebufferFunc(GL_FRAMEBUFFER, bound);
-    GL_DeleteFramebuffersFunc(1, &fbo);
     return sum / (grid * grid);
 }
 
@@ -2088,17 +2081,12 @@ public:
     [[nodiscard]] bool start() override
     {
         VR_TracyDisplay(0, -1); // mock has no runtime display-period or skipped-period feedback
-        ensureTextures();
+        ensureImages();
         return true;
     }
 
     void stop() override
     {
-        for (gfx::Texture& tex : textures)
-        {
-            gfx::destroyTexture(tex);
-            tex = 0;
-        }
         for (qvk_image& image : images)
         {
             qvk_image_destroy(&image);
@@ -2113,6 +2101,7 @@ public:
             endFrame(false); // the previous frame was not rendered (as OpenXR's backend ends it)
         }
         frameBegun = true;
+        ensureImages();
         mockClockFrame();
         if (vr_mock_refresh.value > 0.f)
         {
@@ -2394,11 +2383,26 @@ public:
 
     [[nodiscard]] qvk_image acquireEyeImage(int eye) override
     {
-        return images[eye];
+        return images[layers_ == 2 ? 0 : eye];
     }
 
     void releaseEyeImage(int /* eye */) override
     {
+    }
+
+    [[nodiscard]] bool eyeImagesOurs() const override
+    {
+        return true;
+    }
+
+    [[nodiscard]] unsigned eyeImagesSerial() const override
+    {
+        return serial_;
+    }
+
+    [[nodiscard]] int eyeImageLayers() const override
+    {
+        return layers_;
     }
 
     // As OpenXR's: a frame finished (the eyes submitted, or the panel's frame) is not rendered again by a second
@@ -2430,9 +2434,10 @@ public:
         if (submits.on)
         {
             using Kind       = MockSubmits::Kind;
-            const bool eyes  = rendered && textures[0] && textures[1];
+            const bool eyes  = rendered && images[0].id;
             const Kind kind  = eyes ? (holding ? Kind::Held : Kind::Eyes) : panelCopied ? Kind::Panel : Kind::Empty;
-            const auto shown = [&](int eye) { return eyes ? meanBrightness(textures[eye], width_, height_) : 0; };
+            const auto shown = [&](int eye)
+            { return eyes ? meanBrightness(acquireEyeImage(eye), layers_ == 2 ? eye : 0, width_, height_) : 0; };
             submits.rows.pushBack({Sys_DoubleTime(), kind, {shown(0), shown(1)}});
         }
         haveEyes    = haveEyes || rendered;
@@ -2478,17 +2483,20 @@ private:
     bool   panelCopied{false};              // this frame's panel asked for
     double panelLastShown{-10.0};
 
-    qvk_image          images[2]{};
-    gfx::Texture       textures[2]{}; // OpenGL's stand-ins for them (endFrame reads their brightness)
+    qvk_image          images[2]{}; // (the second none while the first holds both eyes)
     int                width_{0};
     int                height_{0};
+    int                layers_{1};
+    unsigned           serial_{0};
     mutable HiddenArea hidden_;
 
-    // The eye images, at the recommended size like a runtime's (vr_render_scale does not change
-    // them: the eyes are resampled into them).
-    void ensureTextures()
+    // The eye images, at the recommended size like a runtime's (vr_render_scale does not change them: the eyes are
+    // resampled into them), in the form that eyeImageLayers tells; made again between frames when that changes.
+    void ensureImages()
     {
-        if (textures[0])
+        const int rule = qvk_device()->tiler || vr_stereo_single.value != 0.f ? 2 : 1;
+        const int layers = vr_mock_eye_layers.value > 0.f ? za::min(static_cast<int>(vr_mock_eye_layers.value), 2) : rule;
+        if (images[0].id && layers == layers_)
         {
             return;
         }
@@ -2497,24 +2505,32 @@ private:
                              ? za::clamp(static_cast<int>(vr_mock_eye_size.value), 256, maxImageSize)
                              : imageWidth;
         // vr_mock_eye_height: a headset's taller images (the GPU benchmark's Quest 3 at VD's Ultra).
-        const int height = vr_mock_eye_height.value > 0.f
-                               ? za::clamp(static_cast<int>(vr_mock_eye_height.value), 256, maxImageSize)
-                               : size;
-        for (gfx::Texture& tex : textures)
-        {
-            tex = gfx::createTexture(size, height, nullptr, false, "xr swapchain image (mock)");
-        }
+        const int            height = vr_mock_eye_height.value > 0.f
+                                          ? za::clamp(static_cast<int>(vr_mock_eye_height.value), 256, maxImageSize)
+                                          : size;
         const qvk_image_desc desc{.name   = "xr swapchain image (mock)",
                                   .format = QVK_RGBA8,
+                                  .kind   = layers == 2 ? QVK_2D_ARRAY : QVK_2D,
                                   .width  = size,
                                   .height = height,
-                                  .use    = QVK_DRAWN | QVK_COPIED};
-        for (qvk_image& image : images)
+                                  .layers = layers,
+                                  .use    = QVK_DRAWN | QVK_COPIED | QVK_TILE_READ};
+        for (int i = 0; i < 2; i++)
         {
-            image = qvk_image_create(&desc);
+            if (images[i].id)
+            {
+                qvk_image_destroy(&images[i]);
+            }
+            if (i == 0 || layers == 1)
+            {
+                images[i] = qvk_image_create(&desc);
+            }
         }
-        width_  = size;
-        height_ = height;
+        width_   = size;
+        height_  = height;
+        layers_  = layers;
+        haveEyes = false; // (nothing to show again)
+        serial_++;
     }
 
     // Between a circle of radius 1.04 (the image's half-width 1) and the image's edge, in quads
