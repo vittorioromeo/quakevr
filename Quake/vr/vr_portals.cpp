@@ -250,9 +250,16 @@ void pairExits()
 
 namespace
 {
+struct Destination
+{
+    int    num{};
+    int    target{};
+    int    count{};
+    double missedAt{-1.0};
+};
 struct Destinations
 {
-    za::Vector<int> byTrigger;
+    za::Vector<Destination> byTrigger;
     auto            members()
     {
         return mem::list(byTrigger);
@@ -266,21 +273,27 @@ mem::Cache<Destinations> exits{"teleport destinations", mem::MapChange}; // seat
 [[nodiscard]] const edict_t* destinationOf(int triggerNum, float& yaw)
 {
     const edict_t* trigger = EDICT_NUM(triggerNum);
-    // Cache only the edict number. Moving exits need their current transform,
+    // A hit caches only the edict number. Moving exits need their current transform,
     // and a freed or retargeted destination must be looked up again.
-    const char*                     target = PR_GetString(trigger->v.target);
+    const char* target = PR_GetString(trigger->v.target);
     if (!target[0])
         return nullptr;
     const auto index = static_cast<za::SizeT>(triggerNum);
     if (index >= exits.byTrigger.size())
-        exits.byTrigger.resize(index + 1, 0);
-    int&       num     = exits.byTrigger[index];
+        exits.byTrigger.resize(index + 1);
+    Destination& entry = exits.byTrigger[index];
+    int&         num   = entry.num;
+    // Multiple aim samples can share a miss. Retry next tick, and immediately
+    // when the trigger changes target or the VM grows its edict range.
+    const int count = qcvm->num_edicts;
+    if (!num && entry.missedAt == qcvm->time && entry.target == trigger->v.target && entry.count == count)
+        return nullptr;
+
     const auto matches = [target](int i)
     {
         const edict_t* t = EDICT_NUM(i);
         return !t->free && !ZA_STRCMP(PR_GetString(t->v.targetname), target);
     };
-    const int count = qcvm->num_edicts;
     if (!num || num >= count || !matches(num))
     {
         num = 1;
@@ -288,7 +301,7 @@ mem::Cache<Destinations> exits{"teleport destinations", mem::MapChange}; // seat
             ++num;
         if (num == count)
         {
-            num = 0;
+            entry = {0, trigger->v.target, count, qcvm->time};
             return nullptr;
         }
     }
