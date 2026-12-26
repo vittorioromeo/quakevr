@@ -69,7 +69,7 @@ static struct {
 	const char *file, *out;
 	int			times, steps, foveation; // steps 0: all; foveation -1: as it was recorded
 	bool		check, apart, stores;
-	float		tolerance;
+	float		tolerance, share; // of an image's numbers, percent, may be over the tolerance
 } opt;
 
 static FILE		  *file;
@@ -83,7 +83,7 @@ static content_t  *contents;
 static round_t	  *rounds;
 static uint32_t	   numimages, numbuffers, numprograms, numplaces, numcontents, numrounds;
 static uint32_t	   secondeye[PLACE_MASK + 1]; // of a place that shows both eyes' layers: the place of the right one's
-static bool		   anyrate, programsmissing;
+static bool		   anyrate;
 static stream_t	   streams[QVK_STREAMS];
 static uint32_t	   roundnow, leftout;
 static ratemap_t   ratemaps[32];
@@ -288,7 +288,6 @@ static void Make (void)
 			program[i] = p;
 		else
 			Con_SafePrintf ("replay: no code for \"%s\" on this device: its draws are left out\n", programs[i].name);
-		programsmissing |= !program[i];
 	}
 	for (i = 0; i < numcontents; i++)
 		if (contents[i].type == VKR_TEXELS)
@@ -773,7 +772,7 @@ static bool Compare (void)
 					worst = q_max (worst, d == d ? d : 1e30f);
 				}
 			most = q_max (most, worst);
-			if (over)
+			if ((double) over * 100.0 > (double) opt.share * texels * 4)
 			{
 				bad++;
 				Con_SafePrintf ("replay: \"%s\" level %d layer %d%s: %u of %u numbers differ by more than %g, at most by %g\n", images[c->index].h.name, c->t.level, c->t.layer,
@@ -801,7 +800,7 @@ static const char *Word (const char *name)
 int VK_Replay (void)
 {
 	const qvk_init_desc d = {.validate = COM_CheckParm ("-vkdebug") != 0, .mobile = COM_CheckParm ("-vkmobile") != 0};
-	const char		   *times = Word ("-times"), *steps = Word ("-steps"), *foveation = Word ("-foveation"), *tolerance = Word ("-tolerance"), *eyes = Word ("-eyes");
+	const char		   *times = Word ("-times"), *steps = Word ("-steps"), *foveation = Word ("-foveation"), *tolerance = Word ("-tolerance"), *share = Word ("-share"), *eyes = Word ("-eyes");
 	bool				good = true;
 	uint32_t			r;
 	int					i;
@@ -811,6 +810,7 @@ int VK_Replay (void)
 	opt.steps = steps ? atoi (steps) : 0;
 	opt.foveation = foveation ? CLAMP (0, atoi (foveation), 3) : -1;
 	opt.tolerance = tolerance ? (float) atof (tolerance) : 0.f;
+	opt.share = share ? (float) atof (share) : 0.f;
 	opt.check = COM_CheckParm ("-check") != 0;
 	opt.stores = COM_CheckParm ("-stores") != 0;
 	opt.apart = eyes && !strcmp (eyes, "apart");

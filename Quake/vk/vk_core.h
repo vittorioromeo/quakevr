@@ -144,6 +144,7 @@ bool		vk_record_good (void);				 // the last one was written, whole
 void		vk_record_frame (bool opens);		 // a frame has opened; it was submitted, and all it used is still there
 void		vk_record_round (const char *inpass); // what is recorded will be submitted next; inpass: the open pass that this interrupts, or NULL
 void		vk_record_left_out (const char *what); // a call that the file can't hold
+void		vk_record_gone (qvk_image i); // it is being destroyed: what this frame drew may still name its places
 void		vk_record_viewports (qvk_cmd *c, const qvk_rect *r, int count);
 void		vk_record_clear (qvk_cmd *c, int target, qvk_rect r, const float value[4]);
 void		vk_record_copy (qvk_cmd *c, qvk_image to, int tolevel, int tolayer, qvk_rect tr, qvk_image from, int fromlevel, int fromlayer, qvk_rect fr, int how); // VKR_*

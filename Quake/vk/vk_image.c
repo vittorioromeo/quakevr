@@ -996,6 +996,8 @@ static void Destroy (qvk_image *i, bool ours, const char *what)
 {
 	image_t *img = i->id ? Slot (*i, what) : NULL;
 	grave_t *g;
+	if (img && vk_recording)
+		vk_record_gone (*i);
 	if (img && img->s.ours != ours)
 		vk_error ("%s: \"%s\" is %s", what, img->s.name, ours ? "a runtime's: qvk_image_unwrap" : "ours: qvk_image_destroy");
 	else if (img)

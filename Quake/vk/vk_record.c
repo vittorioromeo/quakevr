@@ -148,12 +148,18 @@ static void Fail (const char *why)
 // When the GPU gets there: streams run one after the other, whatever was called first.
 static uint32_t Key (const qvk_cmd *c) { return (uint32_t) c->stream << 28 | sequence; }
 
-static uint32_t ImageNumber (qvk_image i) // 0: none, or a stale one (the checker's matter)
+static uint32_t ImageNumber (qvk_image i) // 0: none, or one that was stale before the frame (the checker's matter)
 {
-	uint32_t   *at;
+	uint32_t   *at, n;
 	recimage_t *r;
-	if (!i.id || !vk_image_alive (i))
+	if (!i.id)
 		return 0;
+	if (!vk_image_alive (i)) // (destroyed in this frame, which may still sample it: vk_record_gone)
+	{
+		for (n = images.count; n && Images ()[n - 1].handle.id != i.id; n--)
+			;
+		return n;
+	}
 	at = At (&imageat, &numimageat, i.id);
 	if (*at && Images ()[*at - 1].handle.id == i.id)
 		return *at;
@@ -220,9 +226,11 @@ static void UsePlace (uint32_t place, uint32_t key)
 	qvk_image	i;
 	qvk_view_of v;
 	uint32_t	n;
-	if (place < VK_FIRST_PLACE || place >= vk_tablemax || !vk_place_at (place, &i, &v) || !vk_image_alive (i))
+	if (place < VK_FIRST_PLACE || place >= vk_tablemax || !vk_place_at (place, &i, &v))
 		return;
 	n = ImageNumber (i);
+	if (!n)
+		return;
 	Images ()[n - 1].need = q_min (Images ()[n - 1].need, key);
 	if (!placeseen[place])
 	{
@@ -515,6 +523,8 @@ void vk_record_upload (qvk_image i, qvk_buffer b)
 	if (buffer && Buffers ()[buffer - 1].handle.id == b.id)
 		Buffers ()[buffer - 1].knownend = 0;
 }
+
+void vk_record_gone (qvk_image i) { ImageNumber (i); }
 
 void vk_record_left_out (const char *what)
 {
@@ -924,6 +934,7 @@ bool vk_record_good (void) { return false; }
 void vk_record_frame (bool opens) { (void) opens; }
 void vk_record_round (const char *inpass) { (void) inpass; }
 void vk_record_left_out (const char *what) { (void) what; }
+void vk_record_gone (qvk_image i) { (void) i; }
 void vk_record_pass (qvk_cmd *c, bool begin) { (void) c, (void) begin; }
 void vk_record_stencil (qvk_cmd *c, uint8_t stencil) { (void) c, (void) stencil; }
 void vk_record_draw (qvk_cmd *c, const qvk_draw_desc *d) { (void) c, (void) d; }

@@ -25,8 +25,8 @@ typedef struct {
 
 typedef struct {
 	float	 rows[3][4];
-	uint32_t skin;
-} pose_t;
+	uint32_t skin, pad[3];
+} pose_t; // forms/mesh.vert's, 64 bytes there
 
 typedef struct {
 	uint32_t color, glow;
@@ -336,7 +336,7 @@ static void Look (const char *path)
 {
 	size_t		   size, at = 0;
 	byte		  *data = Load (path, &size);
-	uint32_t	   count[VKR_END + 1] = {0}, ops[VKR_MIPS + 1] = {0}, results = 0, late = 0, i, latenumber = 0;
+	uint32_t	   count[VKR_END + 1] = {0}, ops[VKR_MIPS + 1] = {0}, results = 0, late = 0, i, latenumber = 0, gone = 0, goneplaces = 0;
 	const vkr_head *h = (const vkr_head *) (data + sizeof (vkr_chunk));
 	vkr_image	   images[64];
 	int			   pass;
@@ -359,11 +359,15 @@ static void Look (const char *path)
 					memcpy (&images[k->index], p, sizeof (images[0]));
 					if (!strcmp (images[k->index].name, "written between two submits"))
 						latenumber = k->index;
+					if (!strcmp (images[k->index].name, "gone before the frame's end"))
+						gone = k->index;
 				}
 				for (i = 0; k->type == VKR_CALLS && i < k->bytes; i += (uint32_t) sizeof (vkr_call) + ((const vkr_call *) (p + i))->bytes)
 					ops[((const vkr_call *) (p + i))->op]++;
 				continue;
 			}
+			for (i = 0; k->type == VKR_PLACE && i < k->bytes / sizeof (vkr_place); i++)
+				goneplaces += ((const vkr_place *) p)[i].image == gone;
 			late += k->type == VKR_TEXELS && k->index == latenumber;
 			if (k->type == VKR_RESULT && k->index < countof (images))
 			{
@@ -390,6 +394,7 @@ static void Look (const char *path)
 			  "%u passes, %u ends, %u steps, %u viewports, %u clears, %u stencils, %u views, %u draws, %u dispatches, %u copies, %u scaled, %u mips", ops[VKR_PASS], ops[VKR_PASS_END],
 			  ops[VKR_NEXT], ops[VKR_VIEWPORTS], ops[VKR_CLEAR], ops[VKR_STENCIL], ops[VKR_VIEW], ops[VKR_DRAW], ops[VKR_DISPATCH], ops[VKR_COPY], ops[VKR_SCALE_LINEAR], ops[VKR_MIPS]);
 	vk_check (late == 2, "the image that is written between two submits is there %u times", late);
+	vk_check (gone && goneplaces == 1, "the image that only a buffer named and that was destroyed before the submit: number %u, %u places", gone, goneplaces);
 	vk_check (results >= 20, "only %u pictures that the frame left", results);
 	Con_SafePrintf ("record: %s: %.1f MB, %u images, %u buffers, %u programs, %u pieces of images and %u of buffers before the frame, %u pictures after it\n", path,
 					(double) size / 1048576.0, count[VKR_IMAGE], count[VKR_BUFFER], count[VKR_PROGRAM], count[VKR_TEXELS], count[VKR_BYTES], results);
