@@ -102,6 +102,17 @@ Came applying; // (mpflakes) the move being run's (serverCame)
 
 namespace
 {
+// Only fill gaps within the retained history. A delayed packet can be a whole
+// ring behind a pending move and still be close to the last executed move.
+constexpr bool mayStoreMove(za::U32 seq, za::U32 resident, za::U32 last)
+{
+    return seq >= resident && (seq > last || last - seq < ring);
+}
+
+static_assert(!mayStoreMove(1, ring + 1, ring));
+static_assert(mayStoreMove(ring + 1, 1, ring));
+static_assert(mayStoreMove(3, 0, 4));
+
 // (B19) The move buffer: on unless the harness's lockstep runs the moves by number.
 [[nodiscard]] bool buffering()
 {
@@ -338,6 +349,10 @@ bool serverRead(client_t* client, const ApplyFn& apply, bool stale)
         {
             continue; // (read past: the message stays in step)
         }
+        if (!mayStoreMove(s, slot->seqs[s % ring], slot->last))
+        {
+            continue; // delta consumed above, even when the resident is newer
+        }
         if (buffered && s > slot->last && slot->seqs[s % ring] != s)
         {
             // (B20) its lateness, first come: the buffer's ticks less its number (a steady link: the same each move)
@@ -346,15 +361,12 @@ bool serverRead(client_t* client, const ApplyFn& apply, bool stale)
             slot->curHi    = slot->curAny ? za::max(slot->curHi, late) : late;
             slot->curAny   = true;
         }
-        if (s + static_cast<za::U32>(ring) > slot->last)
+        if (slot->seqs[s % ring] != s)
         {
-            if (slot->seqs[s % ring] != s)
-            {
-                slot->came[s % ring] = came; // (first read: a repeat keeps its first arrival)
-            }
-            slot->seqs[s % ring]  = s;
-            slot->moves[s % ring] = cur;
+            slot->came[s % ring] = came;
         }
+        slot->seqs[s % ring]  = s;
+        slot->moves[s % ring] = cur;
         if (lockstep)
         {
             if (slot->last == 0 && (slot->low == 0 || s < slot->low))
