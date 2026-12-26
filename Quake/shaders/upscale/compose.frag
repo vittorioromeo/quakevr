@@ -11,7 +11,7 @@ QVR_BLOCK
 	QVR_TEX Source_;
 	QVR_TEX Up_;
 };
-#define Source QVR_ARRAY(Source_)
+#define Source QVR_2D(Source_) // (the eye's layer)
 #define Up QVR_2D(Up_)
 layout(location = 0) out vec4 Out;
 #define FSR_RCAS_F 1
@@ -28,7 +28,7 @@ void main()
         w = 1.0 - smoothstep(Radius.y, Radius.x, length((p - Lens.xy) * Lens.zw));
     vec3 c = vec3(0.0);
     if(w < 1.0)
-        c = textureLod(Source, vec3(p * InvSize, QVR_VIEW), 0.0).rgb;
+        c = textureLod(Source, p * InvSize, 0.0).rgb;
     if(w > 0.0)
     {
         vec3 u;

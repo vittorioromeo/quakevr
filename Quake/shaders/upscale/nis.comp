@@ -35,7 +35,7 @@ QVR_BLOCK
 	QVR_TEX coef_scaler_;
 	QVR_TEX coef_usm_;
 };
-#define in_texture QVR_ARRAY(in_texture_)
+#define in_texture QVR_2D(in_texture_) // (the eye's layer)
 #define coef_scaler QVR_2D(coef_scaler_)
 #define coef_usm QVR_2D(coef_usm_)
 // (nis_scaler.glsl's NVTEX_* read these: whole samplers, bilinear and clamped)

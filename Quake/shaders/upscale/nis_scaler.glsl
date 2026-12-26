@@ -212,10 +212,10 @@
 #endif // NIS_USE_HALF_PRECISION
 #define NVSHARED shared
 #define NVTEX_LOAD(x, pos) texelFetch(x, pos, 0)
-#define NVTEX_SAMPLE(x, sampler, pos) textureLod(x, vec3(pos, 0.0), 0.0)
-#define NVTEX_SAMPLE_RED(x, sampler, pos) textureGather(x, vec3(pos, 0.0), 0)
-#define NVTEX_SAMPLE_GREEN(x, sampler, pos) textureGather(x, vec3(pos, 0.0), 1)
-#define NVTEX_SAMPLE_BLUE(x, sampler, pos) textureGather(x, vec3(pos, 0.0), 2)
+#define NVTEX_SAMPLE(x, sampler, pos) textureLod(x, pos, 0.0)
+#define NVTEX_SAMPLE_RED(x, sampler, pos) textureGather(x, pos, 0)
+#define NVTEX_SAMPLE_GREEN(x, sampler, pos) textureGather(x, pos, 1)
+#define NVTEX_SAMPLE_BLUE(x, sampler, pos) textureGather(x, pos, 2)
 #define NVTEX_STORE(x, pos, v) imageStore(x, NVI2(pos), v)
 #define saturate(x) clamp(x, 0, 1)
 #define lerp(a, b, x) mix(a, b, x)

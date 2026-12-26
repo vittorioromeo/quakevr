@@ -35,9 +35,6 @@ void VR_ParticlesUnder_Between (r_view_t *v) { (void) v; }
 // ---- E2
 void VR_HiddenArea_Draw (qvk_cmd *c, const r_view_t *v) { (void) c, (void) v; }
 void VR_UiDraw (qvk_cmd *c, const r_view_t *v) { (void) c, (void) v; }
-// ---- E4
-void VR_TemporalResolve_Between (r_view_t *v) { (void) v; }
-void VR_Upscale_Between (r_view_t *v) { (void) v; }
 // ---- E5
 bool VR_Haze_Gather (r_view_t *v) { (void) v; return false; }
 bool VR_BulletTrails_Gather (r_view_t *v) { (void) v; return false; }
