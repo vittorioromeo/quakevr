@@ -6,13 +6,15 @@
   @expect <label>  a window picture that the game's own test takes at this point (no command)
 `until`: the scene is a test of the game's: it ends on this line of the log (the script's own end is left out).
 `unstable`: why a scene's pictures differ from run to run with ONE renderer (golden.py stability measures how much).
-`flat`: a headset scene's script for the flat screen (golden.py --flat), where the one made from `script` won't do."""
+`flat`: a headset scene's script for the flat screen (golden.py --flat), where the one made from `script` won't do.
+`games`: the game folders beside quakevr (run.sh -Games): Arcane Dimensions' maps.
+`cfg`: commands that the script runs with `exec golden.cfg` (a script itself has room for 8000 letters)."""
 
 SCENES = []
 
 
-def add(name, features, script, mode="vr", base="qbase", timeout=100, unstable="", until="", flat=""):
-    SCENES.append(dict(name=name, features=features, script=script, mode=mode, base=base, timeout=timeout, unstable=unstable, until=until, flat=flat))
+def add(name, features, script, mode="vr", base="qbase", timeout=100, unstable="", until="", flat="", games="", cfg=""):
+    SCENES.append(dict(name=name, features=features, script=script, mode=mode, base=base, timeout=timeout, unstable=unstable, until=until, flat=flat, games=games, cfg=cfg))
 
 
 def spawn(*rows):
@@ -37,6 +39,15 @@ add("world_qrp", "a high-resolution pack: normal maps, parallax, retro textures,
 add("world_depthwrite", "parallax writing depth (gl_FragDepth)", ROOM + ";vr_parallax_depth_write 1;vr_mock_look 40 0;wait100;@shot pdo", base="qrp")
 add("world_debug", "r_lightmap, r_fullbright, r_showtris (lines), r_showbboxes", E1M1 + ";wait60;r_lightmap 1;wait3;@shot lightmap;r_lightmap 0;r_fullbright 1;wait3;@shot fullbright;r_fullbright 0;r_showtris 1;wait3;@shot tris;r_showtris 0;r_showbboxes 1;wait3;@shot boxes")
 add("world_e1m2", "torches, sky opening with shafts, rain, brush models", "map e1m2;" + CALM + ";wait100;@shot start")
+add("world_ad", "an Arcane Dimensions map: 139 textures in sight, fences, fog, hundreds of brush entities; r_showtris over it", "vr_campaign_native ad;wait30;map ad_tfuma;" + CALM + ";wait100;@shot start;setpos -1200 0 300 10 0 0;wait30;@shot over", timeout=200, games="-game ad -game quakevr")
+add("world_hipnotic", "a Scourge of Armagon map", "map hip1m1;" + CALM + ";wait100;@shot start", timeout=150)
+add("world_rogue", "a Dissolution of Eternity map", "map r2m6;" + CALM + ";wait100;@shot start", timeout=150)
+# (two things NVIDIA's OpenGL does its own way show at each edge of 4500 faces: its anisotropic filter, and the place in the
+# pixel that is shaded with sample shading on at a share of 0. Both are left out, so what remains is ours.)
+add("world_many", "over 4096 draws of brush models: 750 boxes, each its own model with a texture a face (the hall has 12 brushes of its own)", HALL + ";gl_texture_anisotropy 1;vr_gl_sample_shading 0;exec golden.cfg;wait400;@shot many", timeout=200, cfg="\n".join(
+    ["vr_brush_box -118 -170 4 -112 -164 10 qvr_wall"] +
+    ["vr_brush_texture 13 %s %d" % t for t in (("qvr_ceiling", 0), ("qvr_floor", 1), ("qvr_light", 2), ("qvr_trim", 3), ("qvr_panel", 4), ("qvr_button", 5))] +
+    ["vr_brush_duplicate 13 %d %d %d" % (i % 25 * 9, i // 250 * 24, i // 25 % 10 * 9) for i in range(1, 750)]))
 # ---- sky, weather, fog
 add("sky_scroll", "the two-layer scrolling sky, rain", "map e1m5;" + CALM + ";vr_mock_look -30 0;wait100;@shot up",
     flat="map e1m5;" + CALM + ";setpos -576 192 171 -30 90 0;wait100;@shot up")

@@ -107,8 +107,8 @@ def turned(place, look):
 
 
 class Scene:
-    def __init__(self, name, features, script, mode, base, timeout, unstable, until, flat=None, on_flat=False):
-        self.until = until
+    def __init__(self, name, features, script, mode, base, timeout, unstable, until, flat=None, on_flat=False, games="", cfg=""):
+        self.until, self.games, self.cfg = until, games, cfg
         self.as_flat = on_flat and mode == "vr"  # (a headset scene on the flat screen)
         if self.as_flat:
             script, mode = flatten(flat or script), "flat"
@@ -250,6 +250,10 @@ def record_one(scene, args, lane, out):
     """Runs a scene's game, files its pictures into `out`."""
     t0 = time.time()
     prepare_lane(args.tree, scene.base, lane)
+    if scene.cfg:
+        os.makedirs("%s/bases/%s/%s.lane%d/id1" % (KIT, args.tree, scene.base, lane), exist_ok=True)
+        with open("%s/bases/%s/%s.lane%d/id1/golden.cfg" % (KIT, args.tree, scene.base, lane), "w", encoding="ascii") as f:
+            f.write(scene.cfg)
     mask, look = mask_words(args) or ("-nothing" if args.count else ""), may_draw(args, LOOK)
     extra = " ".join(x for x in (args.extra_args, "-flatscreenmode -noudp" if scene.mode == "flat" else "") if x)
     script, stop = scene.commands(args.pre, look, args.single, bool(mask)), ["-QuitOn", scene.until or "GOLDEN_DONE"]
@@ -258,7 +262,7 @@ def record_one(scene, args, lane, out):
         if scene.until:
             script = scene.ending(script, "echo GOLDEN_DONE;toggleconsole;quit")
     cmd = [BASH, KIT + "/run.sh", args.tree, "-Draw", "-Base", scene.base, "-Script", script, "-Timeout",
-           str(scene.timeout + 60 * args.to_end), *stop, "-Filter", LOG_FILTER] + (["-ExtraArgs", extra] if extra else [])
+           str(scene.timeout + 60 * args.to_end), *stop, "-Filter", LOG_FILTER] + (["-ExtraArgs", extra] if extra else []) + (["-Games", scene.games] if scene.games else [])
     env = dict({"SLOTS": "6"}, **os.environ)  # (slots.sh: six games at once on this PC, the other sessions' counted)
     env.update({"QVR_LANE": str(lane)}, **dict(e.split("=", 1) for e in args.env))
     if mask:
