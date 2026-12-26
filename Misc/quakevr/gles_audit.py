@@ -72,7 +72,7 @@ FEATURES = [
 ]
 
 SKIP_DIRS = ("external", "thirdparty", "doom")
-EXTS = (".c", ".cpp", ".h", ".hpp", ".inc")
+EXTS = (".c", ".cpp", ".h", ".hpp", ".inc", ".glsl", ".vert", ".frag", ".comp")
 
 
 def main():

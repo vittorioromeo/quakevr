@@ -68,117 +68,22 @@ constexpr const char* fullscreenVs = gfx::fullscreenTriangleVs;
 // the response rises steeply towards white: lamps and glowing panels glow, merely bright walls
 // hardly. White and pale light glows by vr_bloom_white, coloured light (red buttons, blue panels) by
 // vr_bloom_color, blended by how saturated it is.
-constexpr const char* brightFs = R"(#version 430
-layout(binding = 0) uniform sampler2D Scene;
-layout(location = 0) uniform vec4 Params; // threshold, 0, 1 / scene width, 1 / scene height
-layout(location = 1) uniform vec2 Weights; // white, coloured
-layout(location = 0) out vec4 Out;
-void main()
-{
-    vec2 uv = (gl_FragCoord.xy * 4.0) * Params.zw;
-    vec2 t = Params.zw;
-    vec3 c = max(max(texture(Scene, uv + vec2(-t.x, -t.y)).rgb, texture(Scene, uv + vec2(t.x, -t.y)).rgb),
-                 max(texture(Scene, uv + vec2(-t.x, t.y)).rgb, texture(Scene, uv + vec2(t.x, t.y)).rgb));
-    // An Inf texel (the float scene overflowed: RGBA16F or R11F_G11F_B10F, many additive lights on one spot) made finite
-    // first: below, Inf * (2 / Inf) and Inf / Inf are NaN, which no clamp is defined to remove (GLSL). 65504: half's largest.
-    c = min(c, vec3(65504.0));
-    float bright = max(c.r, max(c.g, c.b));
-    c *= min(bright, 2.0) / max(bright, 1e-3); // the float scene (vr_tonemap) glows by at most 2: no flicker from specks
-    bright = min(bright, 2.0);
-    float x = clamp((bright - Params.x) / max(1.0 - Params.x, 1e-3), 0.0, 1.0);
-    float saturation = (bright - min(c.r, min(c.g, c.b))) / max(bright, 1e-3);
-    float weight = mix(Weights.x, Weights.y, smoothstep(0.15, 0.6, saturation));
-    Out = vec4(clamp(c * (x * x * 4.0 * weight), 0.0, 1e4), 1.0); // no Inf spreads down the chain
-}
-)";
+constexpr const char* brightFs = ""; // Quake/shaders/bloom/bright.frag
 
 // Half the size, dual-filter style (Bjorge, "Bandwidth-efficient rendering", SIGGRAPH 2015): the
 // centre and four diagonal bilinear taps, half a source texel out (times the spread).
-constexpr const char* downFs = R"(#version 430
-layout(binding = 0) uniform sampler2D Source;
-layout(location = 0) uniform vec4 Params; // spread, 0, 1 / source width, 1 / source height (its texture's)
-layout(location = 1) uniform vec4 Drawn;  // the source's drawn part's texels' centres, in its uv (lo xy, hi xy)
-layout(location = 0) out vec4 Out;
-vec3 Tap(vec2 uv) { return texture(Source, clamp(uv, Drawn.xy, Drawn.zw)).rgb; } // (the drawn part's edge, as clamp-to-edge)
-void main()
-{
-    vec2 uv = (gl_FragCoord.xy * 2.0) * Params.zw;
-    vec2 o = Params.zw * Params.x;
-    vec3 c = Tap(uv) * 4.0;
-    c += Tap(uv + vec2(-o.x, -o.y)) + Tap(uv + vec2(o.x, -o.y)) + Tap(uv + vec2(-o.x, o.y)) + Tap(uv + vec2(o.x, o.y));
-    Out = vec4(clamp(c * 0.125, 0.0, 1e4), 1.0);
-}
-)";
+constexpr const char* downFs = ""; // Quake/shaders/bloom/down.frag
 
 // Twice the size, progressively (Jimenez, "Next generation post processing in Call of Duty: Advanced
 // Warfare", SIGGRAPH 2014): the smaller level spread by a 3 x 3 tent of bilinear taps, plus this
 // level's own down level by its weight. The last one (to a quarter) also takes the strength, less
 // the more of the view glows (vr_bloom_adapt: the mean texel), so a brightly lit map is not washed
 // out while lamps in dark rooms keep their glow.
-constexpr const char* upFs = R"(#version 430
-layout(binding = 0) uniform sampler2D Smaller;
-layout(binding = 1) uniform sampler2D Own;
-layout(binding = 2) uniform sampler2D Mean;
-layout(location = 0) uniform vec4 Params; // spread, own weight, 1 / smaller width, 1 / smaller height
-layout(location = 1) uniform vec3 Extra;  // the smaller level's weight, strength (0: not the last), adapt
-layout(location = 2) uniform float Soft;  // the last level: the side weight of a [Soft, 1 - 2 Soft, Soft] blur
-layout(location = 3) uniform vec2 SmallerScale; // Own's uv to Smaller's (their drawn parts over their textures: 1 1 when whole)
-layout(location = 4) uniform vec4 SmallerDrawn; // Smaller's drawn part's texels' centres, in its uv (lo xy, hi xy)
-layout(location = 5) uniform vec4 OwnDrawn;     // ... Own's
-layout(location = 0) out vec4 Out;
-vec3 TapSmaller(vec2 uv) { return texture(Smaller, clamp(uv, SmallerDrawn.xy, SmallerDrawn.zw)).rgb; }
-vec3 TapOwn(vec2 uv) { return texture(Own, clamp(uv, OwnDrawn.xy, OwnDrawn.zw)).rgb; }
-void main()
-{
-    vec2 invOwn = 1.0 / vec2(textureSize(Own, 0));
-    vec2 uv = gl_FragCoord.xy * invOwn;
-    vec2 su = uv * SmallerScale;
-    vec2 o = Params.zw * Params.x;
-    if(Soft > 0.0) // the tent wider by the blur's variance (2 Soft own texels squared; the tent's: 2 spread squared)
-        o *= sqrt(1.0 + Soft / (Params.x * Params.x));
-    vec3 c = TapSmaller(su) * 4.0;
-    c += (TapSmaller(su + vec2(-o.x, 0.0)) + TapSmaller(su + vec2(o.x, 0.0)) + TapSmaller(su + vec2(0.0, -o.y)) +
-          TapSmaller(su + vec2(0.0, o.y))) * 2.0;
-    c += TapSmaller(su + vec2(-o.x, -o.y)) + TapSmaller(su + vec2(o.x, -o.y)) + TapSmaller(su + vec2(-o.x, o.y)) +
-         TapSmaller(su + vec2(o.x, o.y));
-    vec3 own;
-    if(Soft > 0.0) // four bilinear taps 2 Soft texels out: the blur, in both directions
-    {
-        vec2 t = (2.0 * Soft) * invOwn;
-        own = (TapOwn(uv + vec2(-t.x, -t.y)) + TapOwn(uv + vec2(t.x, -t.y)) + TapOwn(uv + vec2(-t.x, t.y)) +
-               TapOwn(uv + vec2(t.x, t.y))) * 0.25;
-    }
-    else
-    {
-        own = texelFetch(Own, ivec2(gl_FragCoord.xy), 0).rgb;
-    }
-    c = c * (Extra.x / 16.0) + own * Params.y;
-    if(Extra.y > 0.0)
-    {
-        c *= Extra.y / (1.0 + Extra.z * texelFetch(Mean, ivec2(0), 0).r);
-    }
-    Out = vec4(clamp(c, 0.0, 1e4), 1.0);
-}
-)";
+constexpr const char* upFs = ""; // Quake/shaders/bloom/up.frag
 
 // How much of the view glows: the brightest channel of the smallest level, averaged over an 8 x 8
 // grid of its drawn part (one texel, once per eye).
-constexpr const char* meanFs = R"(#version 430
-layout(binding = 0) uniform sampler2D Source;
-layout(location = 0) uniform vec4 Params; // xy: the source's drawn part over its texture (1 1 when whole)
-layout(location = 0) out vec4 Out;
-void main()
-{
-    float sum = 0.0;
-    for(int y = 0; y < 8; y++)
-        for(int x = 0; x < 8; x++)
-        {
-            vec3 s = texture(Source, ((vec2(x, y) + 0.5) * 0.125) * Params.xy).rgb;
-            sum += max(s.r, max(s.g, s.b));
-        }
-    Out = vec4(clamp(sum * (1.0 / 64.0), 0.0, 1e4), 0.0, 0.0, 1.0);
-}
-)";
+constexpr const char* meanFs = ""; // Quake/shaders/bloom/mean.frag
 
 [[nodiscard]] bool ensurePrograms()
 {

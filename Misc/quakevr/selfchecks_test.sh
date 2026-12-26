@@ -32,6 +32,7 @@ if echo "$OUT" | grep -q "^vr_motion_header_check: .*(PASS)"; then echo "PASS mo
     echo "FAIL motion take header anchors"; fail=1; fi
 if echo "$OUT" | grep -q "^vr_mp_holster_check: PASS"; then echo "PASS bot default holsters"; else
     echo "FAIL bot default holsters (defaultHolsterCal is stale: see the vr_mp_holster_check line)"; fail=1; fi
-if echo "$OUT" | grep -q "^vr_multiview_check: [0-9]* passed, 0 failed"; then echo "PASS multiview twins"; else
+if echo "$OUT" | grep -q "^vr_multiview_check: SKIP"; then echo "skipped: multiview twins (no GL_OVR_multiview2)"
+elif echo "$OUT" | grep -q "^vr_multiview_check: [1-9][0-9]* passed, 0 failed"; then echo "PASS multiview twins"; else
     echo "FAIL multiview twins"; fail=1; fi
 exit $fail
