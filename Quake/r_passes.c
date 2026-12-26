@@ -219,7 +219,7 @@ void R_EyesBlock (r_view_t *v, qvk_image target)
 
 // For passes into a part of a flipped image, an eye smaller than the headset's: the part lies at the image's first row, so with
 // its own height QVR_FRAGCOORD counts from its lower left corner, as in an image of ours.
-static void R_EyesBlockFlipped (r_view_t *v, qvk_image target, const qvk_rect *part)
+void R_EyesBlockFlipped (r_view_t *v, qvk_image target, const qvk_rect *part)
 {
 	if (part && part->h)
 		EyesBlock (v, part->w, part->h);

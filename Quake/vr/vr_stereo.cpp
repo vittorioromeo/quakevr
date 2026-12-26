@@ -622,7 +622,7 @@ void uiPass(const r_view_t& of,
                         .views   = static_cast<uint8_t>(v.eyes),
                         .flipped = flipped,
                         .area    = area};
-    R_EyesBlock(&v, to);
+    R_EyesBlockFlipped(&v, to, flipped ? &area : nullptr);
     qvk_cmd* const c = R_BeginPass(stream, &pass, 1, &v);
     qvk_set_view(c, &v.set);
     drawing.ui = what;
@@ -1232,7 +1232,10 @@ void resampleIntoImage(const r_view_t& of, int eye, const EyeFrame& f, qvk_image
                         .flipped = true,
                         .area    = part};
     current(v, viewStates[eye]);
-    R_EyesBlock(&v, image);
+    R_EyesBlockFlipped(&v, image, &part);
+    // (vr_upscale.cpp: an upscaler's passes, before this one opens; or the plain picture)
+    qvk_block_upscale_compose upscaled;
+    const bool filtered = upscale::prepareEye(eye, resample.warped, eye, f.drawnWidth, f.drawnHeight, part, upscaled);
     qvk_cmd* const          c = R_BeginPass(QVK_EYES, &pass, 1, &v);
     const qvk_view_of       one{.layer = eye, .layers = 1};
     const qvk_block_picture block{
@@ -1242,11 +1245,18 @@ void resampleIntoImage(const r_view_t& of, int eye, const EyeFrame& f, qvk_image
                      static_cast<float>(f.drawnWidth) / static_cast<float>(f.allocatedWidth),
                      static_cast<float>(f.drawnHeight) / static_cast<float>(f.allocatedHeight)},
         .Tint     = {1.f, 1.f, 1.f, 1.f},
-        .Picture_ = qvk_sample_part(resample.warped, QVK_LINEAR, &one),
+        .Picture_ = qvk_sample_part(resample.warped, upscale::nearest() ? QVK_NEAREST : QVK_LINEAR, &one),
     };
     const qvk_draw_desc draw{.state = &pictureState, .block = &block, .blocksize = sizeof(block), .count = 6};
     qvk_set_view(c, &v.set);
-    qvk_draw(c, &draw);
+    if (filtered)
+    {
+        upscale::drawEye(c, upscaled);
+    }
+    else
+    {
+        qvk_draw(c, &draw);
+    }
     drawing.ui = withUi ? headsetUi() : Ui{};
     drawUi(v);
     drawing.ui = {};

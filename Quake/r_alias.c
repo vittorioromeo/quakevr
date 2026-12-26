@@ -855,6 +855,8 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 	a.binds[ALIASBIND_DENTS].r = VR_DentRows (); // QVR: the flesh dents (Dents: vr/vr_dents.cpp)
 	a.binds[ALIASBIND_BARRELS].r = VR_BarrelMaskWords (); // QVR: hot barrels' masks (BarrelMasks: vr/vr_barrelmask.cpp)
 	a.binds[ALIASBIND_HUM].r = VR_HumlookWords (); // QVR: the armed humanoids' recolour masks (HumMasks: vr/vr_humlook.cpp)
+	if (shaded.flags & QVK_MOTION)
+		VR_TemporalPositions (ibuf.inst[0].motion, (int) sizeof (ibuf.inst[0]), ibuf.count, &a.binds[ALIASBIND_MOTIONCUR].r, &a.binds[ALIASBIND_MOTIONPREV].r); // QVR: where the vertices are and were (vr/vr_temporal.cpp)
 	if (layered) // QVR: the faces' view-projections and the draws (holey skins are drawn a face at a time: vr_lighting.cpp)
 		a.binds[ALIASBIND_FACES].r = qvk_upload (&aliasfacebuf, (uint32_t) (sizeof (aliasfacebuf.viewproj) + sizeof (aliasfacebuf.draws[0]) * drawcount));
 	vr_profcounts.aliasdrawn += drawcount; // QVR: profile (a model drawn into a view: layered, once per face)

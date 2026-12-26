@@ -72,9 +72,4 @@ struct FlatResolveStats
 void               drawEye(qvk_cmd* c, const qvk_block_upscale_compose& block);
 [[nodiscard]] bool nearest(); // (vr_upscale 3)
 
-// (until the eyes are drawn by passes: vr_stereo.cpp)
-inline void resample(r_view_t&)
-{
-}
-
 } // namespace qvr::upscale
