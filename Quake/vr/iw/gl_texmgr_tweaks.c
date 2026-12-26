@@ -56,19 +56,16 @@ static void TexMgr_TweakOwnNormalMap (gltexture_t *base, int id)
 	own = TexMgr_NewTexture (); // (its name's the new one's, its tag `id` below)
 	q_strlcpy (name, nm->name, sizeof (name));
 	own->owner = nm->owner;
-	own->target = nm->target;
 	q_strlcpy (own->name, name, sizeof (own->name));
 	own->width = own->source_width = nm->source_width;
 	own->height = own->source_height = nm->source_height;
 	own->depth = nm->depth;
-	own->compression = nm->compression;
 	own->flags = nm->flags;
 	own->shirt = own->pants = -1;
 	q_strlcpy (own->source_file, nm->source_file, sizeof (own->source_file));
 	own->source_offset = nm->source_offset;
 	own->source_format = nm->source_format;
 	own->source_crc = nm->source_crc;
-	own->bindless_handle = 0;
 	normalmap_kind[own - gltextures_base] = normalmap_kind[nm - gltextures_base];
 	normalmap_worldwidth[own - gltextures_base] = normalmap_worldwidth[nm - gltextures_base];
 	normalmap_generated[own - gltextures_base] = normalmap_generated[nm - gltextures_base];
@@ -80,7 +77,7 @@ static void TexMgr_TweakOwnNormalMap (gltexture_t *base, int id)
 /*
 ================
 TexMgr_RebakeTweak -- QVR (textweaks): the textures tagged `id` uploaded again with their new look, in place (the same
-GL texture and bindless handle: nothing that holds them changes): their colours, their normal maps, or both
+image and number: nothing that holds them changes): their colours, their normal maps, or both
 ================
 */
 void TexMgr_RebakeTweak (int id, qboolean colours, qboolean relief)
@@ -90,7 +87,7 @@ void TexMgr_RebakeTweak (int id, qboolean colours, qboolean relief)
 	if (!id || isDedicated || !gltextures_base)
 		return;
 	VR_LoadJobsJoin (); // (a normal map on a job uploaded first)
-	in_reload_images = true; // no texture freed under the walks (see TexMgr_ReloadImages)
+	in_reload_images = true; // no texture freed under the walks
 	if (relief)
 		for (glt = active_gltextures; glt; glt = glt->next) // (one made on the way goes in front: not met)
 			if (texmgr_tweak[glt - gltextures_base] == id && normalmap_kind[glt - gltextures_base] == NORMALMAP_NONE)

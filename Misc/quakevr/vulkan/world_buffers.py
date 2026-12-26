@@ -14,7 +14,7 @@ byte for byte (vr_dump on both sides). All but cpu without a name. Prints PASS a
   late     the pages made taller while light fades in, so that parts are written in the very frame of a growth
   regions  (the port alone) the index regions of 1, 2 and 5 views, after a growth and after a map change: no two commands of any two
            views share an index, none lies in the static ones or past the buffer's end
-  changes  (the port alone) five map changes and back: every object there again, and the memory
+  changes  (the port alone) twice round five maps: after the second round every object of the first is there again, and the memory
   cpu      (only by name; no validation, no checker: a player's build has neither) four pairs of runs of 12 craters and their fading
            light, one side after the other: the main thread's ms in the steps that write buffers and pages, and in three that call no
            graphics at all (vr_geomod_perf): those say whether both sides had the same CPU. Fails when the port takes over OPENING more a
@@ -335,11 +335,13 @@ def regions(args, form, lane):
 
 def changes(args, form, lane):
     side = Side(args, form, False, lane)
-    order = ("e1m1", "e1m2", "e4m7", "vrstart", "e2m1", "e1m1")
-    console = side.run("changes", ";".join("map %s;wait30;vr_dump memory;vr_dump list %s/list%d.txt" % (m, side.out, i) for i, m in enumerate(order)), timeout=400)
+    # (the first round fills the cache of models with their textures: the second is what is compared, from e1m1 to e1m1. Looked at
+    # when a view's targets that nobody used since the load are gone: R_IDLE_FRAMES)
+    order = ("e1m1", "e1m2", "e4m7", "vrstart", "e2m1") * 2 + ("e1m1",)
+    console = side.run("changes", ";".join("map %s;wait330;vr_dump memory;vr_dump list %s/list%d.txt" % (m, side.out, i) for i, m in enumerate(order)), timeout=400)
     memory = [tuple(map(int, m)) for m in re.findall(r"^vr_dump: memory: (\d+) pieces, (\d+) KB", console, re.M)]
-    check(len(memory) == 6 and memory[0] == memory[5], "%s: pieces and KB of memory at %s" % (form, ", ".join("%s %d %d" % ((m,) + n) for m, n in zip(order, memory))))
-    lists = [collections.Counter(line.rsplit("\t", 1)[0] for line in open("%s/list%d.txt" % (side.out, i), encoding="utf-8", errors="replace")) for i in (0, 5)]
+    check(len(memory) == 11 and memory[5] == memory[10], "%s: pieces and KB of memory at %s" % (form, ", ".join("%s %d %d" % ((m,) + n) for m, n in zip(order, memory))))
+    lists = [collections.Counter(line.rsplit("\t", 1)[0] for line in open("%s/list%d.txt" % (side.out, i), encoding="utf-8", errors="replace")) for i in (5, 10)]
     check(lists[0] == lists[1] and lists[0], "%s: %d images and buffers after five map changes, the same names and sizes%s" % (
         form, sum(lists[1].values()), "" if lists[0] == lists[1] else ": " + "; ".join(sorted(((lists[1] - lists[0]) + (lists[0] - lists[1])).keys())[:6]).replace("\t", " ")))
 

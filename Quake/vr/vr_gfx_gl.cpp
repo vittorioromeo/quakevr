@@ -1092,14 +1092,11 @@ void sceneCamera(glm::vec3& origin, glm::vec3& right, glm::vec3& up)
 // ----------------------------------------------------------------------------------------------------------------
 // The 2D functions, and the canvases they draw into.
 
-// Until piece C3 is in, an engine texture's texnum is a name of the null OpenGL's, not something a shader reads.
-constexpr bool texturesAreImages = false;
-
 Texture picTexture(const void* pic, glm::vec4& uv)
 {
     float         st[4] = {0.f, 0.f, 1.f, 1.f};
-    const Texture t = pic && texturesAreImages ? Draw_PicTexnum(static_cast<qpic_t*>(const_cast<void*>(pic)), st) : 0;
-    uv              = {st[0], st[1], st[2], st[3]};
+    const Texture t     = pic ? Draw_PicTexnum(static_cast<qpic_t*>(const_cast<void*>(pic)), st) : 0;
+    uv                  = {st[0], st[1], st[2], st[3]};
     return t;
 }
 
@@ -1107,7 +1104,7 @@ Texture fontTexture()
 {
     gltexture_t* const styled = VR_FontStyle_Chars(char_texture); // (Menu > Fonts: vr_fontstyle.cpp)
     gltexture_t* const font   = styled ? styled : char_texture;
-    return font && texturesAreImages ? font->texnum : 0;
+    return font ? font->texnum : 0;
 }
 
 // Ironwail's console font atlas: 16 x 16 cells of 10 x 10 texels, each an 8 x 8 glyph with a
@@ -1328,6 +1325,10 @@ void beginCanvas(RenderTarget& canvas, int width, int height, bool mipmaps, floa
         canvas.tex = qvk_sample(canvas.image,
                                 static_cast<qvk_sampler>(
                                     QVK_LINEAR | QVK_MIP_LINEAR | QVK_ANISO8 | (lodBias != 0.f ? QVK_CANVAS_BIAS : 0)));
+        if (lodBias != 0.f)
+        {
+            TexMgr_SetCanvasBias(lodBias);
+        }
     }
     beginPass(canvases.panel, canvas, stream, "vr panel canvas", QVK_CLEAR);
 }

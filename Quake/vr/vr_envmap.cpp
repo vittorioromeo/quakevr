@@ -210,7 +210,7 @@ struct AverageRead
 [[nodiscard]] AverageRead averageReadOf(const gltexture_t* t)
 {
     AverageRead r{t, 0, 0, 0, 0};
-    if (!t || !t->texnum || t->target != GL_TEXTURE_2D)
+    if (!t || !t->texnum || (t->flags & (TEXPREF_CUBEMAP | TEXPREF_ARRAY)))
     {
         return r;
     }

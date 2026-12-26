@@ -1940,23 +1940,17 @@ void glesReport_f()
                glsafe.esShaderErrors);
 }
 
-// vr_gles_readback_test (a test: Debug > Tests): every texture read back by glGetTexImage and by its OpenGL ES form
+// vr_gles_readback_test (a test: Debug > Tests): what is still OpenGL's read back by glGetTexImage and by its ES form
 // (gfx::readTexImage: a framebuffer and glReadPixels; depth as bits through an R32UI copy), byte for byte: the
-// loaded textures as RGBA bytes, the envmap's faces and levels as floats, the shadow atlases' depth. Runs with or
-// without -glescompat (the PC has both); integer and compressed textures are skipped (no ES read).
+// envmap's faces and levels as floats, the shadow atlases' depth. Runs with or without -glescompat (the PC has
+// both). The loaded textures are Vulkan's: vr_tex_upload_check.
 void readbackTest_f()
 {
-    int passed = 0, failed = 0, skipped = 0;
-    TexMgr_ReadbackTest(&passed, &failed, &skipped);
-    const int textures = passed + failed;
+    int passed = 0, failed = 0;
     qvr::envmap::readbackTest(passed, failed);
-    const int envmap = passed + failed - textures;
+    const int envmap = passed + failed;
     qvr::lighting::readbackTest(passed, failed);
-    Con_Printf("Read back: %d textures (%d skipped), %d envmap levels, %d atlases\n",
-               textures,
-               skipped,
-               envmap,
-               passed + failed - textures - envmap);
+    Con_Printf("Read back: %d envmap levels, %d atlases\n", envmap, passed + failed - envmap);
     testkit::verdict("vr_gles_readback_test", passed, failed);
 }
 

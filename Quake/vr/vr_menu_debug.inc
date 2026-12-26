@@ -1352,8 +1352,8 @@ za::Vector<Item> pageDebugProfiling()
                   "themselves: no worker had come to them), how many they didn't ask for (console)."),
         row(opt::vr_tex_mips_jobs),
         command("Texture Upload Check", "vr_tex_upload_check")
-            .help("vr_tex_upload_check: every 2D texture's levels read back from the driver and hashed, with their count "
-                  "(console): load the same map with each upload way, the sums must match."),
+            .help("vr_tex_upload_check: every 2D texture's levels read back from the GPU and hashed, with their count "
+                  "(console): two loads of the same map must give the same sum."),
         header("Particles' Fill"),
         toggle("Skip Hidden Particles", vr_particle_saturate)
             .help("vr_particle_saturate: in dense effects the particles are composited in reverse order into a layer of "
@@ -1607,7 +1607,7 @@ za::Vector<Item> pageDebugProfiling()
             .help("vr_rendertarget_test: a large offscreen image that gets no graphics memory is noticed and the last "
                   "one kept; a panel's image is made without waiting for the graphics driver."),
         command("ES Texture Read-Back Test", "vr_gles_readback_test")
-            .help("vr_gles_readback_test: every texture, the envmap and the shadow atlases read back by glGetTexImage "
+            .help("vr_gles_readback_test: the envmap and the shadow atlases read back by glGetTexImage "
                   "and by its OpenGL ES form (a framebuffer and glReadPixels), compared byte for byte; the verdict to "
                   "the console."),
         command("Safe Mode Judge Test", "vr_glsafe_judge_test")
