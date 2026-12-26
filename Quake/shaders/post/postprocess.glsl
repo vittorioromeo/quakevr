@@ -5,7 +5,7 @@ QVR_BLOCK
 	vec4 WaterParams; // QVR: time, wobble and blur (of the height; both 0: not under water)
 	vec4 WaterProj; // QVR: the projection: ndc x = x + y * left / forward, ndc y = z + w * up / forward
 	vec4 Tone; // QVR: exposure (0: no tone curve), the curve's knee and white point, the grade's strength (0: none)
-	vec4 Dither; // QVR: the eye's last dither: amplitude (0: none), the right eye's own noise (1), frame offset (0: fixed), unused
+	vec4 Dither; // QVR: the eye's last dither: amplitude (0: none), the right eye's own noise (1), frame offset (0: fixed), the second eye's own of a pass of both (1)
 	vec4 SlowLook; // QVR: bullet time's look (vr/vr_bullettime.cpp): strength (0: none), desaturation, vignette; w: the comfort vignette (vr_input.cpp)
 	vec4 VisorRect; // QVR: ... the view's rectangle it covers (x, y, w, h; w 0: none)
 	vec4 PostView; // QVR: the view's drawn size (xy, pixels: its targets may be larger, dynamic resolution's ceiling: vr/vr_stereo.hpp ViewSize), zw its lower left corner in the target (0 but the in-tile pass's part of an image: vr_eye_rect_place)

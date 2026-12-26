@@ -24,7 +24,7 @@
 		out_fragcolor.rgb = QvrGrade(GradeLUT_, out_fragcolor.rgb, Tone.w);
 	if (Dither.x > 0.0) // QVR: dithered last, into the 8-bit image: triangular noise, 1/255 either way, from two hashes
 	{ // (no pattern; the eyes' own, unrelated, so they don't fuse into a layer seen "in the lens"); less on black
-		vec2 p = floor(QVR_FRAGCOORD.xy) + Dither.y * vec2(1733.0, 911.0) + Dither.z * vec2(193.0, 97.0);
+		vec2 p = floor(QVR_FRAGCOORD.xy) + (Dither.y + Dither.w * float(QVR_VIEW)) * vec2(1733.0, 911.0) + Dither.z * vec2(193.0, 97.0);
 		float n = whitenoise01(p) + whitenoise01(p + vec2(57.0, 113.0)) - 1.0;
 		float m = max(out_fragcolor.r, max(out_fragcolor.g, out_fragcolor.b));
 		out_fragcolor.rgb += n * Dither.x * clamp(m * 255.0, 0.0, 1.0);

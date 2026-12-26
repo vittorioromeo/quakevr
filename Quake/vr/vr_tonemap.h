@@ -41,6 +41,6 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 // encoded units of paper white; hi 1 is QvrTonemap, the same operations).
 #define QVR_TONE_GLSL "" // Quake/shaders/common/tone.glsl
 
-// The engine's calls (VR_SceneColorFormat, VR_SceneTone, VR_PostProcessTone...) are declared in vr_api_render.h.
+// The engine's calls (VR_SceneColorFormat, VR_SceneTone, VR_PostTone...) are declared in vr_api_render.h.
 
 #endif // QVR_VR_TONEMAP_H

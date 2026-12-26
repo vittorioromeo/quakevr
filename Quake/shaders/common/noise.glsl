@@ -68,13 +68,14 @@ float SCREEN_SPACE_NOISE() { return DITHER_NOISE(floor(QVR_FRAGCOORD.xy)+0.5); }
 float SUPPRESS_BANDING() { return bayer(ivec2(QVR_FRAGCOORD.xy)); }
 // QVR: the screen dither added to c: Ironwail's ordered one (sd > 0, its amplitude), or (sd < 0) the eyes' last one drawn by
 // the scene's shaders straight into an eye's 8-bit image (vr/vr_tonemap.cpp VR_SceneDither; qeye): QVR_POSTPROCESS_GRADE_DITHER's
-// triangular white noise, 1/255 either way, less on black; sd = -1 - (the right eye's own noise + 2 x the frame's offset)
+// triangular white noise, 1/255 either way, less on black; sd = -1 - (1: the right eye's own noise, 2: the second's of a pass of both + 4 x the frame's offset)
 vec3 QvrScreenDither(vec3 c, float sd)
 {
 	if (sd > 0.)
 		return vec3(SUPPRESS_BANDING() * sd);
 	float seed = -sd - 1.;
-	vec2 p = floor(QVR_FRAGCOORD.xy) + mod(seed, 2.) * vec2(1733.0, 911.0) + floor(seed * 0.5) * vec2(193.0, 97.0);
+	float own = mod(seed, 4.);
+	vec2 p = floor(QVR_FRAGCOORD.xy) + (own == 2. ? float(QVR_VIEW) : own) * vec2(1733.0, 911.0) + floor(seed * 0.25) * vec2(193.0, 97.0);
 	float n = whitenoise01(p) + whitenoise01(p + vec2(57.0, 113.0)) - 1.0;
 	return vec3(n * (1.0 / 255.0) * clamp(max(c.r, max(c.g, c.b)) * 255.0, 0.0, 1.0));
 }
