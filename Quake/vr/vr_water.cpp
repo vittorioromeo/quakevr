@@ -2674,14 +2674,15 @@ void syncFloods()
         }
         floodBuild->done.get();
         za::UniquePtr<FloodBuild> fb = ZA_MOVE(floodBuild);
-        if (mesh.built && mesh.vbo.id && fb->b.m == mesh.model && cl.worldmodel == mesh.model)
+        if (mesh.built && fb->b.m == mesh.model && cl.worldmodel == mesh.model)
         {
             putFloodBuild(*fb);
             geomodwater::costAdd(geomodwater::CostStep::MeshBuild, mesh.floodStats.buildMs);
             geomodwater::costAdd(geomodwater::CostStep::MeshSwap, mesh.floodStats.swapMs);
         }
     }
-    if (!mesh.built || !mesh.vbo.id || !cl.worldmodel || cl.worldmodel != mesh.model || !meshWanted() ||
+    // A fully drained mesh has no vertices. Keep watching its generation so later floods can rebuild it.
+    if (!mesh.built || !cl.worldmodel || cl.worldmodel != mesh.model || !meshWanted() ||
         (mesh.floodsTaken && mesh.floodGen == geomodwater::meshGeneration() && !floodBuildTest.force))
     {
         return;
