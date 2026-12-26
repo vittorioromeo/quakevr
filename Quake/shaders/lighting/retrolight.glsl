@@ -4,7 +4,8 @@ vec2 RLTexelDx = vec2(0.0), RLTexelDy = vec2(0.0); // its screen derivatives
 vec3 RLDs = vec3(0.0), RLDt = vec3(0.0); // world units a texel along the grid's s and t, on the surface
 float RLDither = 0.0; // the pixel's ordered dither offset (levels), faded where its cells get small on screen
 
-float RLBayer2(vec2 a) { a = floor(a); return fract(dot(a, vec2(0.5, a.y * 0.75))); }
+// (far into a lightmap's page a.y * a.y has no fraction left in a float: rounded once, as OpenGL's compiler had it, it is the grain the game has always had)
+float RLBayer2(vec2 a) { a = floor(a); precise float r = fma(a.y, a.y * 0.75, a.x * 0.5); return fract(r); }
 float RLBayer4(vec2 a) { return RLBayer2(0.5 * a) * 0.25 + RLBayer2(a); } // 0 .. 15/16 over a 4 x 4 cell
 
 // texel: the pixel in Quake texels on the surface's grid, dtx and dty its screen derivatives; dpdx, dpdy the

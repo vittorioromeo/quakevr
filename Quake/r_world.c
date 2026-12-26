@@ -1191,6 +1191,7 @@ static void R_DrawBModelList (qvk_cmd *c, const r_view_t *v, bmodel_list_t list,
 		{
 			state.program = b->oit;
 			state.blend = QVK_BLEND_OIT;
+			state.stencil = QVK_ST_MARK_OIT;
 		}
 		else if (list != BL_TRANSLUCENT && v->motion.id) // QVR: moving brush models' and the liquids' motion vectors (vr/vr_temporal.cpp)
 			state.flags |= QVK_MOTION;

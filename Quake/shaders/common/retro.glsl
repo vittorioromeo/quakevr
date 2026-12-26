@@ -23,7 +23,7 @@ float RetroFar = 1.0; // 0: blocks; 1: plain mipmapping (blocks under a pixel)
 bool RetroLodReads = false; // plain mipmapping by textureLod, its level from the derivatives (the decals' loop: a
 // textureGrad there, in llvmpipe, put faint lines along rows of pixel quads)
 
-float RetroBayer2(vec2 a) { a = floor(a); return fract(dot(a, vec2(0.5, a.y * 0.75))); }
+float RetroBayer2(vec2 a) { a = floor(a); precise float r = fma(a.y, a.y * 0.75, a.x * 0.5); return fract(r); }
 float RetroBayer4(vec2 a) { return RetroBayer2(0.5 * a) * 0.25 + RetroBayer2(a); } // 0 to 15/16, a 4 x 4 cell's
 
 // set: the set's number; lq: the texture's own size in Quake texels; n: the surface's unit normal (world units only)
