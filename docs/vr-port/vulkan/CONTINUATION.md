@@ -270,3 +270,63 @@ Don't put a `discard`, or a write of `gl_FragDepth`, into a program that draws o
 - `r_perf_off` and the tunables are compiled out of a release build: a variant that sets one there compares a build with itself.
   Look for "Unknown command" in `app.log`.
 - On the Quest preset the moving lights are in the lightmap (`vr_gl_world_dlmap 1`): the world is drawn unlit in a fight too.
+
+
+## The Quest's frame, by its parts (2026-12-26, the night)
+
+Quest 3, its GPU pinned at 492 MHz, the preset `quest_preset_quest3_72.cfg`, a frozen scene, `ovrgpuprofiler` traces (`scratch/strial.py`,
+`qvar.py`). The eye pass, ms:
+
+| Scene | Before | Now |
+| --- | --- | --- |
+| vrstart (hub) | 10.2 | 7.2 to 7.5 |
+| e1m1, a frozen fight | 10.7 | 5.9 |
+| ad_magna | 10.4 to 10.5 | 5.6 |
+
+What did it, in the order it was made:
+
+- The world's `discard` compiled in only while something is carved (`WORLD_CARVED`, above).
+- **`NO_RETRO`** (bit 6 of the settings): the retro textures' code is gone from the world's program while `vr_retro` and `vr_retrolight` are off.
+  Dead code in the world's fragment shader isn't free on Adreno.
+- **The live marks' grid** has the finest cells that fit its table (8 to 32 units): what a marked pixel costs is the walk over its cell's
+  list. 1.2 ms of the fight.
+- **Foveation by a rate image of our own** (`VK_KHR_fragment_shading_rate`) instead of the runtime's density map.
+- **The models' indices reordered** at load for the vertex cache (fewer vertices transformed for the same triangles).
+- **The world hides models** (`vr_occlusion.cpp`): each eye's nearest large faces are drawn by the CPU into a depth buffer of 256 columns, a
+  job per eye, and a model or a door whose box is behind it is not drawn. Its rules:
+  - The faces are the world's own, the compiler's splits put together again. A carved box is cut out of them.
+  - A model must have been hidden for 16 frames. The view entities, posed models without a box and what a gate may split are always drawn.
+  - It rests where it isn't worth its cost: under 48 models and 12,000 triangles, or when it hid too little (asked again after 90 rounds).
+  - `r_perf_off` 4194304 turns it off in a developer's build. **`Misc/quakevr/vulkan/occlusion_check.py`** compares pictures with
+    and without it at places in ad_magna, ad_tfuma, e1m3 and the hub, and through carved holes. It fails when the holes aren't cut out.
+
+### Tried, and not faster
+
+- Index-only levels of detail for the models.
+- The world's vertex positions in a buffer of their own (12 bytes a vertex, not 68): the hub's binning without models is 0.75 ms with it and without.
+- The models' vertex shader cut to nothing: 0.1 ms of 1.6 ms of binning. What binning costs is the number of triangles.
+- Marks and lights split into draws of their own. Groups of marks culled by the CPU. Barriers that let binning overlap the frame before.
+
+### Where the rest is
+
+- The hub's eye pass of 7.2 ms: its models 2.2 ms (1.2 of it binning), the world's shading about 1.4. None of the world shader's features is more than
+  0.2 ms by itself (marks, permanent marks, looks, specular, fullbrights, fog and light cap, each compiled out in turn).
+- ad_magna is bound by the CPU.
+
+### The main thread in ad_magna
+
+`6541bbc31d`: hidden models are left out before their light, grid and transform are worked out, and the depth buffers begin before the hands are
+posed. One launch of each build, clocks pinned: "screen" 10.00 to 8.84 ms in ad_magna, but 4.11 to 4.30 in the hub and 3.78 to 4.32 in the fight. The
+losses aren't confirmed or explained yet: HANDOFF.md, 3.1.
+
+### The PC against OpenGL again (2026-12-27, `b5d4ea6049`, 3 repeats)
+
+OpenGL to Vulkan, ms:
+
+| Scene | CPU p50 | GPU p50 | Frame p50 | Frame p99 |
+| --- | --- | --- | --- | --- |
+| idle_e1m1 | 1.35 to 0.98 | 1.28 to 0.92 | 1.41 to 2.78 | 1.57 to 2.94 |
+| particles_dense | 3.52 to 3.02 | 3.48 to 3.10 | 3.59 to 3.18 | 4.12 to 4.92 |
+| combat_48 | 3.41 to 3.57 | 3.30 to 3.35 | 3.49 to 3.69 | 5.61 to 5.78 |
+
+idle_e1m1's frame waits in "swap" for the 360 Hz display with vsync off (HANDOFF.md, 3.2). combat_48's loss is in "shadow maps", 0.13 to 0.26 ms.

@@ -64,7 +64,7 @@ This table tracks local commits and the verification still open for each. See [t
 | E2, E3, G2 | c575de7587, cf5f809c05 | Warm 74 stereo and foveated pipelines. Test both resolution transitions and VR restart. |
 | G5 | 37be1a6512, bd6effa807 | Fall back to a blit-capable scene and reflection format on lavapipe. Seven scenes in two sets, repeat images and both window checks passed. |
 | H1, E2 | 1f0363b0dc, b7f1cd6457 | Compare real Vulkan stereo modes and mobile paths, share viewer-facing geometry and batch ladder materials. Stereo 20, mobile 29, geomodbatch 6 checks passed. |
-| H2 | b183302a0e, 21734537c2, 6b75962b8a, edeefefbd3 | Repeatability diagnostics, fixed Quest pose and spawn direction. New clock requires device comparison. See HANDOFF.md for measured builds. |
+| H2 | b183302a0e, 21734537c2, 6b75962b8a, edeefefbd3 | Repeatability diagnostics, fixed Quest pose and spawn direction. New clock requires device comparison. See HANDOFF_INTEGRATION.md for measured builds. |
 | G2 trial | a92a3be0f3 | Prewarm the mobile sample counts used. Kept: 170-240 MiB less on average on the Quest 3 at the same GPU time and start (CONTINUATION.md, "Quest 3: pipelines by sample count"). |
 | F7, C5 | 13f32c1efd, 3a3e41fa15 | ImGui editing and HDR tests, canvas and console timing controls. CPU timing remains open. |
 | D2 | 75b0733091 | Exercise real stereo light grids and reject stale profiler output. Fresh quiet timing is pending. |
@@ -72,3 +72,6 @@ This table tracks local commits and the verification still open for each. See [t
 | E10 | 0f920511f1 | Fix nested portal samples and gate picture sun volumes. Remove final drawing exclusions. Full offline generation still pending. |
 | H3 | 651b2d56bc, 5ef5117797 | OpenGL left the game: loader, null table, stub, program cache, ES forms and their settings. Pictures before and after equal; full suite, Linux scenes and the Quest 3 comparison in CONTINUATION.md, "Without OpenGL". |
 | G2 | f35ab0d872 | Quest: an eye's height in steps of 32; at 961 to 976 rows the driver left an older frame's rows along the lens's lower edge. |
+| H2 | 62e233bf5d, 7d461401d2 | Commands recorded and presents made on a thread of their own; the runtime's waits outside the queue's lock. |
+| H2 | e673bec7d7, e2d8497e12, 66d952d929, 18eb675286, 0f5a28fca1, b5d4ea6049 | The Quest 3's eye pass: 10.2 to 7.2-7.5 ms (hub), 10.7 to 5.9 (fight), 10.4 to 5.6 (ad_magna) at 492 MHz. CONTINUATION.md, "The Quest's frame, by its parts". |
+| H2 trial | 6541bbc31d | Hidden models left out before their set-up, depth buffers begun early: ad_magna's main thread 1.1 ms less. The hub and the fight must be timed again (HANDOFF.md, 3.1). |

@@ -1,126 +1,162 @@
-# Quake VR UNLEASHED • Vulkan migration handoff
+# Quake VR UNLEASHED: Vulkan migration handoff
 
-Updated 2026-12-26. **Start in `C:/OHWorkspace/qvr-agents/vulkan` on `agent/vulkan`.** The user paused work for a handoff. All three workers stopped. Their useful changes are committed locally. No push, release, upload or merge into the playable `next` checkout took place in this session. The December 26 request to push in the [earlier Claude handoff](HANDOFF_BASELINE.md) belonged to the earlier session.
+Written 2026-12-27, 00:50. **Start in `C:/OHWorkspace/qvr-agents/vulkan` on `agent/vulkan`.** The user asked for all work to stop and for this
+handoff, to save usage. Nothing is running: no game, build, headset job or worker. The headset's lock is free and its clock pin is cleared.
 
-## Final branch verification
+Older snapshots: [HANDOFF_INTEGRATION.md](HANDOFF_INTEGRATION.md) (2026-12-26, all effects integrated: architecture, per-effect evidence, traps in
+comparisons, how to run things) and [HANDOFF_BASELINE.md](HANDOFF_BASELINE.md) (before that). Where they differ, this file is right.
 
-The combined Windows release build at `0f920511f1` passed the e1m1 smoke run after all worker commits were incorporated. See `scratch/handoff_integrated.log` and `scratch/handoff_smoke.log`. The pipeline and ported-source checks also passed. The full regression suites, a new Android build and device validation of this exact revision remain open.
+## 1. The task, in the user's words
 
-The preceding Windows build with the MSAA warm-up change passed geomodbatch 6/6 and the tile comparisons. Its warm-list self-tests passed 4,521 desktop and 4,505 mobile checks with zero validation errors. The last worker integrations overlapped these tests, so re-run the full matrix on a single build for acceptance. Logs are in `scratch/{warrgeomodbatch,tilejoin,take_draws}.log`. No active device jobs or worker tasks remain.
+- 2026-12-25: "Please migrate the entire codebase to use Vulkan instead of OpenGL, maintaining feature parity and aiming for better performance,
+  supporting Windows, Linux, and Quest standalone."
+- 2026-12-26, about 21:35: "Once you're done with the measurements, please relentlessly optimize the rendering pipeline taking as much advantage as
+  possible of Vulkan. Check existing game engines and projects (e.g. vkQuake) to see if there's anything that they do that we could apply. Review
+  every usage of Vulkan and every CPU<->GPU boundary, figure out how to best parallelize work and how to fully leverage Vulkan's power. I will be
+  away for ~3-4hrs so you have full access to my PC and Quest." That is the work that was interrupted.
 
-## What the user wants
+Decided by the user: OpenGL goes away completely, no fallback; Vulkan 1.3 is the minimum on PC and Linux; Quest 3, 3S, Pro and 2 are supported
+(Quest 2 is called untested until a real one has run it); `gl_compress_textures` and `vid_vsync` 2 to 4 are dropped. Differences too small for a human to see are
+fine; missing objects, one-eye problems, temporal artifacts and large shifts are to be investigated.
 
-Replace the entire OpenGL renderer with Vulkan. Preserve visible features and VR comfort, optimize the C/C++ and shaders, and show meaningful CPU and GPU improvements. Cover Windows flatscreen and VR, Linux, and standalone Quest. The USB Quest 3 is the first device. The user explicitly deferred the physical Quest Pro until a second pass. Retain the Pro/2 presets and 3S support. Quest 2 is untested. The user accepts tiny differences invisible to humans, particularly when Vulkan is faster. Check repeatability, random seeds and floating point variation before chasing small pixel errors. Investigate actual missing objects, one-eye problems, visible temporal artifacts and large shifts.
+## 2. Where things stand
 
-**State at pause.** Native Vulkan runs in the Windows game, the PC mock and FakeXR, Linux lavapipe, and an installed Quest 3 app using OpenXR. All major effect families have implementations. Significant work remains on regression testing, performance and removing legacy source. Treat this branch as a development checkpoint. The real Quest run predates the final integrations. A physical PC headset, physical HDR10 display, sustained worn sessions and a physical Quest Pro still need evidence.
+- **Every effect is ported and OpenGL has left the game.** Windows flat and VR (mock and FakeXR), Linux (lavapipe) and the Quest 3 run on Vulkan.
+- **Local tip: the commit that adds this file, on top of `6541bbc31d`.** GitHub's `agent/vulkan` is still `c74ecbc0c0`, more than 90 commits behind: **the
+  work since then exists only on this PC.** `next` is untouched by us and had 83 commits that `agent/vulkan` lacks.
+- The user has a PC test copy of an older state (`651b2d56bc`, tree `vkh3`, lane 90) and hasn't reported back on it yet.
 
-Read [DESIGN sections 5, 8, 10 and 11](DESIGN.md) for the contract and the 50-piece acceptance matrix. [DECISIONS](DECISIONS.md) records accepted scope. [PROGRESS](PROGRESS.md) maps commits to pieces. [CONTINUATION](CONTINUATION.md) records integrated runs and caveats in order. The [piece reports](mail/) contain commands, measurements, gotchas and some historical open issues. This document supersedes older status and next-step lists. Use `git log --first-parent --oneline c74ecbc0c0..HEAD` for this session.
+What the speed work gave so far. Quest 3 at a pinned 492 MHz, the eye pass on the GPU, ms:
 
-**Newer than this document** (2026-12-26, evening): the memory experiment, H1's full suite, H3 and the Quest 3 comparison are done; see
-[CONTINUATION](CONTINUATION.md) from "Quest 3: pipelines by sample count" on. Open: the rest of H1 (temporal, eyes, portals, HDR, validation), H2 on
-the PC, the Quest's memory, the merge of `next`.
+| Scene | Evening's start | Now |
+| --- | --- | --- |
+| Hub (vrstart) | 10.2 | 7.2 to 7.5 |
+| e1m1, a frozen fight | 10.7 | 5.9 |
+| ad_magna | 10.4 to 10.5 | 5.6 |
 
-## Start here when authorized to resume
+PC, RTX 4090, OpenGL (`vkref`) to Vulkan (`b5d4ea6049`), medians of 3 repeats, ms:
 
-1. Check the branch, available disk, the kit's author activity guard and any new user instructions. Never reset other trees. Start from the local branch, since the remote can be far behind. Keep `next` and the GL reference independent until parity and sign-off.
-2. **Finish the memory experiment first.** `a92a3be0f3` filters the Quest warm list by the first render subpass's sample count. It queues 1× at startup including compute, queues an entire MSAA family from `R_ViewTargets` when first selected, and remembers each count. `-vkfullwarm` restores full warming for the control. Desktop and the full warm self-test retain all forms. This is a trial. Measure total PSS, native heap, graphics, cold/warm startup, first-frame stalls on 1→2→4→1, menu/loading and map transitions under both options. Validate separate eyes, multiview, medium boundary, foveation and private tiles. Watch for misses on other multisampled passes. Measure the effect before keeping or changing the default. No post-change APK or measured savings yet.
-3. Rebuild the test APK from the **integrated** revision and repeat the controlled Quest comparisons below. Confirm the new fixed hand clock against the paired reference, and check the new `vr_eyecheck` recovery on real images. Recheck high memory maps, loading panel, suspend/resume, thermal behavior, hand/body tracking enabled in normal play and real presentation. Check SpaceWarp motion Y and depth in a headset. Separate a diagnostic benchmark pose from the actual worn experience.
-4. **H1** run the full game suites against the corresponding `next` reference on a quiet machine. The old drawing exclusions have been removed from `Misc/quakevr/vulkan/not_drawn.txt`. Run with `QVR_NOT_DRAWN=run` for diagnosis. A green subset does not certify the full suite. Repeat unmasked golden groups at defaults, both eyes in both modes, flat, and `-vkmobile`. Use Vulkan validation and synchronization validation. Run full `temporal_check.py`, `eyes.py`, `portal_check.py`, desktop `gate_pictures_test.py`, `decals_check.py`, FakeXR, HDR/Reflex and the native Linux game. Include the final worker changes. Regenerate or reconcile menu paths after reviewing stale rows. The worker found 27 missing and 15 gone in the absolute list. The two calibration-map paths passed.
-5. **H2/B6** on an idle PC use matched ThinLTO builds and `--exclusive` timing where supported. Compare the same revision, settings, workloads and image content, with an A/A baseline. Use `core_speed.py`, `pc_ab.py`, `quest_ab.py` and `world_buffers.py`. Record p50 and p99 for CPU, GPU and frame time, including dispersion and device clock. Investigate any scenario slower by both 5% and 0.05 ms. D1/D2/D3, canvas/menu CPU, portal timings and end-to-end comparisons are outstanding. No claim of an overall speedup yet.
-6. **H3** remove legacy GL dependencies, stubs, shader infrastructure and obsolete diagnostics, then prove clean builds on all targets. Coordinate any sync from `next` with `Misc/quakevr/vulkan/merge_next.py` on a piece branch, resolve its FIRST items and synchronize the reference as documented. Recheck divergence first. `next` was `366ce593a8` at handoff, the reference is anchored at `7de6d55636`. The author should play an evening each on flat and VR before landing. There is no authorization here to publish or merge into `next`.
+| Scene | CPU p50 | GPU p50 | Frame p50 | Frame p99 |
+| --- | --- | --- | --- | --- |
+| idle_e1m1 | 1.35 to 0.98 | 1.28 to 0.92 | 1.41 to **2.78** | 1.57 to **2.94** |
+| particles_dense | 3.52 to 3.02 | 3.48 to 3.10 | 3.59 to 3.18 | 4.12 to **4.92** |
+| combat_48 | 3.41 to 3.57 | 3.30 to 3.35 | 3.49 to **3.69** | 5.61 to 5.78 |
 
-## Architecture and invariants
+Bold: over the bar (slower by both 5 % and 0.05 ms). [CONTINUATION.md](CONTINUATION.md), "Speed" and "The Quest's frame, by its parts", has the details,
+what was tried without gain, and how to measure on the Quest.
 
-- Vulkan 1.3 desktop and Vulkan 1.1 with the selected extensions on standalone. `-vkmobile` exercises the tiler/device restrictions on PC. `Quake/vk/qvk.h` defines the renderer API. Core device, queues, memory, descriptor tables, passes, rendering, uploads, readbacks, command recording and timing are in `Quake/vk/`. Native Vulkan access is concentrated in the core and interop adapters. Build-time `Quake/shaders/programs.txt` and GLSL plus `Misc/quakevr/vulkan/pack.py` make checked SPIR-V 1.3 and generated C layouts. Avoid editing generated headers. Older probe results warn about NVIDIA failures with indiscriminate SPIR-V optimization.
-- `r_passes.h/.c` sequences frame-wide work, per-view gather, prepasses, opaque, translucent/OIT, effects, eyes and presentation. Streams are BEFORE, VIEWS, EYES and WINDOW. Finish writes and bakes before the relevant pools are bound. Do not patch live mesh buffers mid-pass. Preserve reversed depth, the image row convention, flipped runtime targets, per-view origins, counters and lifetimes. `vr_stereo.cpp` supports separate eyes and single-pass multiview. Different liquid media and unsupported temporal/upscale cases can split views. The two-eye midpoint now orients shared billboards even with separate frusta.
-- `vr_backend_openxr*` negotiates Vulkan enable2/enable1 bindings, uses the runtime-selected physical device and real swapchain images. FakeXR also uses real Vulkan images. Standalone supports eye subimages, runtime density maps, direct rendering, in-place or private tile grading and a post path. `vr_tile_grade -1` forces an intermediate for diagnosis. Software palettes require post. Avoid overriding the real runtime display clock when testing synthetic poses.
-- `Quake/shaders/pipelines.txt` is the warm list. Draws now wait for a missing pipeline and prioritize it on the worker queue. They were originally dropped. Treat `PIPELINE MISSED` as a hitch to diagnose. Use `-vkrecordpipelines <new file>` for discovery, deduplicate by the six columns, then rerun **without** recording. Recording waits and can conceal a cold path. `selftest.py draws --warm` validates the full list. Capture format v3 records per-draw and per-dispatch settings. Use the project's own replay tool for controlled GPU work.
+## 3. Unfinished: begin here
 
-## Results from the migration
+### 3.1 The last commit, `6541bbc31d`, needs its timing repeated
 
-The previous handoff's 17 landed / 12 joined / 21 untouched estimate is historical. The following covers work through source commit `0f920511f1`. A good result in one column of the test matrix covers only that configuration.
+It has two changes, for ad_magna's main thread:
 
-| Area | Work and evidence |
-|---|---|
-| A/B, C | Fixed first-use draw loss, mesh upload ordering, pool re-creation, UI extents, input-attachment dependencies and v3 replay. Quest shell tests included 2,772 object, 4,587 draw, 14,163 copy and 148 query checks, plus checker and recorder/replay. One replay matched 26 images and a storage buffer. GPU profiling now separates idle waits and computes visibility costs. Active-time coverage measured 98.6% flat and 99.3% in the PC mock. |
-| D1–D4 | Lit and indirect brush draws, lighting grids, MDL/IQM models, sprite/sky and classic particles. D1 42 world checks. D3 32 checks and 1,216 matched mesh parts. The original stationary-model motion issue came from missing previous positions. Preliminary gather and model CPU costs improved, but quiet retests remain. Flood geometry must rebuild when the final pool drains. |
-| E1–E5 | Particle culling and half-resolution blends, stereo, visibility masks, dynamic resolution, foveation and gaze, FSR/NIS, temporal, palette and post paths. E1 38 pictures per profile plus coverage counts. E3 14 attachment and four harness checks. Rerun temporal comparisons at defaults. Small SpaceWarp history differences and a one-sample foveation pair near 0.21% with spatial slack still need judgment. |
-| E6–E10 | Shadows, reflection cubes, retro materials, mesh-based water and shore foam, rain, wetness, detail and portals. Six reflection faces matched. The mobile rain vertex paths need separate programs. The Adreno path lost a variant when chosen dynamically. |
-| F1–F7 | Grass and burns, ambient shafts/motes/moss, decals, wounds, visor, world panels, carved text, ImGui and studios. Integrated grass 22, ambient 35 and wound 98 checks. Test stress timeouts can fire under shader-access validation. Raw decal atlas matched, isolated filtered texels differed up to 15/1023. See the dedicated scripts before changing precision. |
-| G0–G4 | Android arm64 SDL2 Vulkan and signed test packaging, OpenXR, Quest direct rendering, HDR/scRGB, Reflex, DLSS super resolution and frame generation. Windows FakeXR 140/140. Native frame generation 9/9, surfaces 17/17, upscaling 152/152, hot-plug 60/60. Real HDR10 and physical PC VR still need user hardware verification. |
-| G5 | Linux initially failed every scene because the packed R11G11B10F reflection path assumed linear blits. `37be1a6512` checks the device and selects RGBA16F if needed. WSL lavapipe passed both repetitions of five flat scenes, then both repetitions of e1m1/water (6/6), graphics page and window lifecycle including 467 hidden and 497 shown checks. See `scratch/linux_after_caps.log` and `scratch/linux_mapchecks.log`. Check diagnostic page cold rows separately. |
-| H1 | Re-enabled the drawing tests. Mobile comparison 29/29 with validation, 1,364 texture checksums identical, arrays on/off pixel-identical. Stereo 20/20. The author's game triggered 256×256 reduced-load captures in the last run, so repeat full resolution. A ladder material outside map textures caused 10 extra bound commands. Batching its resident image changed 56 merged / 13 bound to 66 / 3. Clearing counters on disable fixed the stale report and geomodbatch passed 6/6. |
+- `VR_AliasShown` (`vr_aliasprep.cpp`) with `R_AliasPassedOver` (`iw/r_alias_hooks.c`): lists of 16 models or more are tested for sight **before** light,
+  grid and transform are worked out. A hidden model only gets its animation carried on.
+- `hideEarly` (`vr_stereo.cpp`), `R_HideBegin` (`gl_rmain.c`), the `early` argument of `VR_OcclusionBegin` (`vr_occlusion.cpp`): the eyes' CPU depth buffers
+  begin before the hands and body are posed. The round takes them if its matrices are equal.
 
-### Final worker changes on this branch
+One launch of each build, both without ThinLTO, clocks pinned (`scratch/pab1_*.prof.txt`), main thread ms:
 
-| Piece | Original commit → local commit | What to know |
-|---|---|---|
-| F7 | `f76f33a29e` → `13f32c1efd` | ImGui warm/cold background timing mattered. Matched scenes passed 7/7 twice. Texture Studio 257, screen editor 92, scRGB HDR 18 and real presentation switching 24 checks passed. Use `imgui_check.py` for the queued editing commands. |
-| C5 | `9cd256b54a` → `3a3e41fa15` | Serial canvas checks 4/4. Delayed console captures to exclude startup warnings. Default menus passed 4/4. Forcing nearest filtering fixed the retro logo but broke smooth replacement menus, so that experiment was removed. `r_softemu 3` logo at default anisotropy still has about 0.21–0.28% differences. Do not trade normal filtering quality for a small score improvement. CPU work remains. |
-| D2 | `310a77c62c` → `75b0733091` | Stereo grids, growth, regions and lighting passed 66+60+74 checks, 11 snapshots per profile and four 491-check brush runs. The previous timing reader accepted stale qconsole output when the author's game prevented launches. It now rejects missing, stale and zero inputs. Discard old timing summaries. |
-| G6 | `96c2a5b089` → `511f7981c0` | Four installer model simulations, defaults 23/23, chip 23/23, preset switches 34/34, GPU 41/41, eyes 24/24. Fixed subimage-area handling in the black-image recovery test. Physical Pro/2 were untouched. |
-| E10 | `652fc7fdfa` → `0f920511f1` | Corrected nested portal sampling and excluded sun volume from stored gate pictures. Guard against vacuous portal tests facing away from the gate. Desktop and mobile both modes 20/20 per mode, marks 180 desktop and 136 mobile, mobile gate 5/5, hub picture 33/33 and transitions 72 flat and 74 VR. Full desktop offline gate generation and timing remain pending. |
+| Scope | ad_magna | Hub | Fight |
+| --- | --- | --- | --- |
+| CPU busy | 13.67 to 12.58 | 5.33 to 5.52 | 5.53 to 6.02 |
+| screen | 10.00 to 8.84 | 4.11 to 4.30 | 3.78 to 4.32 |
+| world+brush | 1.09 to 0.33 | 0.21 to 0.20 | 0.13 to 0.13 |
+| alias | 4.30 to 3.88 | 1.34 to 1.51 | 1.15 to 1.50 |
 
-The five final commits were cherry-picked with provenance. Conflicts were restricted to the additive pipeline list and deletion-only drawing exclusions. After combining there were 2,978 valid pipeline rows, 252 files passing the ported-file guard and zero active exclusions. See `git log -6 --oneline 0f920511f1`. These are isolated worker results unless indicated otherwise.
+ad_magna gains about 1.1 ms. **The hub and the fight look slower, and that is neither confirmed nor explained**: the planned base, new, new, base order was
+cut after two launches. Repeat it first:
+`python -B scratch/prof_ab.py <label> base=F:/QVR-Work/vktrees/base_b5d4.apk new=F:/QVR-Work/vktrees/shown_trial.apk --order base,new,new,base` (about 2
+minutes a launch). If the loss is real, find which half causes it. Untested guesses: the sight test costs more than it saves where little is hidden, or
+the early jobs compete with the main thread for the game's 3 cores. The project's rule is that a speed change stays only if it measures faster.
 
-## Quest 3 measurements and repeatability
+Its checks passed: `occlusion_check.py` 82 of 82, validation 0 errors, 8 self-tests, geomodrender 34 of 34, desktop and mobile pictures as before, `iw_diff` clean.
+Not checked: models popping while the camera moves. Also, hidden models don't call `VR_DrawnLerpSample` now (the hit watch used it; see `r_alias.c`).
 
-**Installed at pause** is the locally signed Vulkan test APK built from `00c98b8057` in `F:/QVR-Work/vktrees/vkapk`. Both standard and validation packages passed 37 checks. The unmasked GL benchmark tree `F:/QVR-Work/vktrees/vkglapk` was built from `7de6d55636` with matched test fixes for AI wake, explicit spawn yaw and fixed debug pose. The following GL results used `4eb59a0c47`. Its current test APK is `d4e2d78ce3`, including the subsequent fixed hand clock, 30 packaging checks passed. Do not mix its future results with the older VK comparison.
+### 3.2 PC: the window waits for the display with vsync off
 
-The local `scratch/onquest/` folders hold each config, log, `numbers.json`, `perf.csv`, memory reports and eyes. Compare `gl_ab4` / `gl_ab4t` with `vk_ab4` / `vk_ab4t` / `vk_ab4f`. All used 72 Hz, three 360-frame blocks per scene, the same fixed game step, positioned hands, body tracking off, multiview, eye subimages, the same settings and fixed scales (0.80 hub, 0.55 fight and magna). Table uses the second launch of each side. Times are milliseconds. Memory is total process PSS in MiB, including graphics.
+idle_e1m1's extra 1.4 ms is all in the scope "swap" (0.03 to 1.78 ms). 2.78 ms is one refresh at 360 Hz, so an uncapped flat game seems held to the
+display's rate. It could also matter for a headset with a slow monitor beside it: the acquire has a zero timeout then, but `FinishPresents` waits for the
+previous present. **Which call waits isn't known.** A trial (`scratch/presenttrial.py`, `.sh`, `.patch`; taken out of the tree) tried MAILBOX and 5 images: p50 stayed at
+2.78, but none of its prints reached the log, so whether the settings arrived in the game is unproven. Code: `Quake/vk/vk_window.c` (`Record`, `Show`,
+`FinishPresents`, `ChooseHow`), `vk_pacer.c`, `vk_thread.c` (`vk_thread_present`, `vk_thread_presented`).
 
-| Scene | GL → VK frame p50 | GL → VK CPU p50 | GL → VK GPU p50 / p99 | GL → VK MHz | GL → VK draws | GL → VK PSS |
-|---|---|---|---|---|---|---|
-| vrstart | 17.629 → 13.895 | 7.137 → 5.071 | 16.656 / 18.238 → 11.674 / 12.081 | 640 → 545 | 199 → 109 | 1920 → 2427 |
-| e1m1 combat | 13.874 → 13.901 | 6.857 → 5.470 | 10.820 / 11.184 → 10.998 / 11.217 | 545 → 545 | 157 → 88 | 1759 → 2305 |
-| ad_magna | 23.424 → 13.876 | 14.640 → 11.995 | 22.577 / 23.470 → 11.592 / 12.345 | 640 → 640 | 441 → 234 | 2389 → 2856 |
+### 3.3 PC: combat_48's CPU
 
-All three VK medians are close to 72 fps. Hub clocks differ. Combat GPU time was slightly worse, its CPU faster. In magna, median GPU time fell about 49% at the same reported clock. Frequency can vary within a block. These short, paused, unworn measurements have no formal performance verdict. The roughly 470–550 MiB PSS increase is material. Most of the hub delta was native heap. About 1,863 pipelines were being made for Quest on startup. Their contribution is a hypothesis pending the `-vkfullwarm` experiment. Also inspect `vr_vk_memory list`, `vr_vram_report` and per-map changes.
+The loss of about 0.16 ms is nearly all in "shadow maps": 0.13 to 0.26 ms. Start at `Quake/vr/vr_lighting.cpp` `VR_ShadowMaps_Frame` (2435). Ideas from the code review,
+unmeasured: turned brush props add their indices again for each light (466-554, `drawLayered` 843); model casters could be gathered once a frame
+(604); an empty atlas pass (about 2747). particles_dense's frame p99 (4.12 to 4.92) is open too.
 
-### Traps in comparisons
+## 4. The rest, roughly in order of worth
 
-- Exclude early `*_ab1` and `*_ab2` from performance claims. Earlier captures suffered from stale eye files, an empty benchmark fight on a production APK, differing yaw, or the wrong hub viewpoint. `*_ab3` fixed head placement and six spawns, but live body tracking still moved the arms and obscured parts of the view. `*_ab4*` fixes those for the measurement. Check `scratch/onquest/vk_ab4/compare.png` and individual L/R captures.
-- Test builds require `QVR_ANDROID_TESTS=1`. Confirm `server random seed 7`, `vr_bench_seed 7`, map and particle seeds, `vr_debug_head_pose 2`, `vr_debug_hands_front 1` and `vr_bodytrack 0`. Hub head centered at (−1200, −1310), e1m1 at (1312, 1150) yaw 270. Verify six `monster_army` spawns at (1282,1094), (1342,1094), (1312,1086), (1257,1070), (1367,1070), (1312,1060), all z −240. Check the limb test emitted eight small gibs and the two ad_magna requests acted on 238 and 333. These were checked manually. Add automatic rejection of missing or mismatched scenes to `quest_ab.py`.
-- Matching clocks and seeds do not fix every pixel. `vr_bench_statehash fields` exposed changes in `vr_posetime`, `mh_*` history, small throw positions and `stl_light`, even GL versus itself. Logcat can drop some of the 4,612 field lines. Compare matched keys and count missing ones. `6b75962b8a` changes synthetic hand sample time only with a fixed debug pose and fixed frames. Real XR locate and display timing remain on their runtime clock. Both sides need reruns with that change. `edeefefbd3` updates the regular benchmark script, whose final version has only been syntax checked.
-- On PC, `golden.py repeat` compares each renderer with a repeat before estimating stable differences, without changing pass limits or global stability data. See `scratch/seed_check.log` and the four labels below. Across ten particle images, at most 0.023% of pixels exceeded 8/255 between APIs. Fire and ragdolls moved by roughly 6% even within each API. Tiny differences are acceptable per user. Do not disable anisotropy, blood, shadows or rain in final parity claims. Earlier isolated comparisons with those settings off are diagnostic only.
-- The previous diagnostics layer errors from missing Vulkan types were corrected by rebuilding the pinned Khronos OpenXR SDK 1.1.63 layer after digest verification, see `quakevr/xr_layers/NOTICE.txt`. Validation still reports unused shader outputs, particularly unused motion attachments and partial varying use. Inspect the interfaces. No blanket suppression.
+1. ad_magna's main thread: about 13 µs a visible model, "client read" 1.7 ms (relink 1.4, armed arms 0.8), view entities 1.7, blob shadows 0.6. With no wait left for
+   the depth buffers, 384 columns can be tried again instead of 256 (it gave an eye pass of 4.9 to 5.2 ms).
+2. The hub's eye pass: models about 2.2 ms (1.2 of it binning, which costs by the number of triangles), the world's shading about 1.4.
+3. Core ideas from the review: submit QVK_BEFORE right after the frame hooks; a second mutex for queue2; timestamps only when needed; merged barriers;
+   `vk_settle` and EndUploads target ALL_COMMANDS; the Quest's descriptor sets are rebuilt every frame; the whole push block is sent when one word differs; no dedicated
+   allocations. CPU: alias instances uploaded again per differing surface (`r_alias_meshpool.c`:130), bones per batch, light and view (`r_alias.c`:825),
+   `R_PlanInstances` per view (`r_world.c`:539), `vr_multiview 1` on the PC.
+4. From other engines: a symmetric projection shared by both eyes (an estimate of 5 to 15 % of the Quest's GPU), merged world draws, late latching, D16 shadow atlases.
+5. Foveation zones: `scratch/zone_shots.sh` (written, never run) and `ratecmp2.py` compare 30/50, 25/89 and 35/50. 30/50 is faster than 35/50; the pictures haven't been compared.
+6. Not run since the recording thread and present changes: `core_speed.py`, the full `pack_check.py`, the Linux self-tests (`scratch/thr_self4.sh linux`), and the recording thread
+   on the Quest against `-vknothread`.
+7. A fair OpenGL against Vulkan comparison on the Quest at a pinned clock (`quest_ab.py`). The earlier one ran at changing clocks.
+8. The Quest's memory: 12 to 28 % above OpenGL.
+9. `NO_RETRO`'s rest: `quest_walls.py` is named in `vr_glsafe.cpp` but doesn't exist; `vr_gl_mediump` is still in the tunables, `menu_paths.txt`, DESIGN.md:706 and MAP_SHADERS.md:51-76, though
+   settings bit 6 is NO_RETRO now.
+10. H1's rest: `temporal_check.py`, `eyes.py`, `portal_check.py`, desktop gate pictures, `decals_check.py`, HDR and Reflex, the Linux window check (it misses a `vr_triangles` pipeline), 28 warm-list
+    lines that name no program on the Quest.
+11. On a real headset: hand clock, `vr_eyecheck`, high-memory maps, loading panel, suspend and resume, the sign of SpaceWarp's motion, a faint dotted 1-pixel line at ad_magna's edge.
+12. Merge `next` with `Misc/quakevr/vulkan/merge_next.py`, then tidy (comments naming old shader files, file renames in a commit of their own, the migration's tools last).
+    The user plays an evening flat and in VR before it lands on `next`.
 
-## Reproducing work on this machine
+Tried and dropped, don't repeat without a new reason: levels of detail for models; a position-only vertex stream for the world (`scratch/posstream_dropped.patch`); marks and
+lights split into draws of their own; marks culled in groups by the CPU; barriers for overlapping binning; hardware occlusion queries, CPU rays and a GPU pre-pass at low resolution; skipping the light
+clusters' dispatch with 0 lights; a cheaper colour finish.
 
-PowerShell examples below. Use Git Bash explicitly since bare bash can mean WSL. Read `C:/OHWorkspace/qvr-kit/HANDOFF.md` and `QUEUE.md`. `SLOTS=6` applies across sessions. Respect the author's game guard and reject stale logs or reduced resolutions for timing. Use the kit's silent, hidden `-game quakevr` runs. The kit may reduce mock eyes to 256 when the PC is busy. Keep at least 60 GB free on C. Use the F: worktrees for builds. The kit, local Android SDK setup, game data and scratch outputs are machine-local.
+## 5. Builds, apps and trees on this PC
 
-~~~powershell
-Set-Location C:/OHWorkspace/qvr-agents/vulkan
-$env:SLOTS = '6'
-$bash = 'C:/Program Files/Git/bin/bash.exe'
-git status --short --branch
-python Misc/quakevr/vulkan/ledger.py
-python Misc/quakevr/vulkan/ledger.py --check
-python Misc/quakevr/vulkan/pipelines.py --check
-& $bash C:/OHWorkspace/qvr-kit/build.sh vulkan
-python C:/OHWorkspace/qvr-kit/check.py vulkan --no-build --only '^$'
-python Misc/quakevr/vulkan/selftest.py draws --on windows,mobile --warm
-python Misc/quakevr/vulkan/tile_check.py
-python Misc/quakevr/vulkan/golden.py repeat seedref1 seedref2 seedvk1 seedvk2 --only '^(particles|particles_classic|firefields|torches|gore|wounds|water_splash)$'
-~~~
+| What | State |
+| --- | --- |
+| PC builds in `vulkan` (plain and ThinLTO) | **Stale**: they contain the window trial's prints. Build both again first: `scratch/thr_build.sh`, then with `--lto` |
+| Quest 3, installed | `F:/QVR-Work/vktrees/shown_trial.apk`: the code of `6541bbc31d`, a test build without ThinLTO |
+| `F:/QVR-Work/vktrees/base_b5d4.apk` | The code of `b5d4ea6049`, built the same way: the baseline for 3.1 |
+| `scratch/apk_fast.sh` | Builds a trial app of the working tree in about 80 s into `F:/QVR-Work/vktrees/apkfast/apk/` |
+| `F:/QVR-Work/vktrees/vkapk`, `vkglapk` | Packaging trees: Vulkan (`62e233bf5d`, old) and the OpenGL benchmark app |
+| `C:/OHWorkspace/qvr-agents/vkref` | The OpenGL reference (`47708e5f27`) for pictures and timing |
+| `C:/OHWorkspace/qvr-agents/vkh3` | Serves the user's PC test copy (lane 90) |
 
-The `^$` run is a startup smoke, not the full suite. For fresh repeats use `golden.py record --tree vkref --files Quake/ported.txt --first-lane 198 --jobs 1 --label NEW --only REGEX --pre 'vr_map_seed 1;vr_bench_seed 1;gl_texture_anisotropy 1;vr_gl_sample_shading 0'`, twice per tree with unique labels. Use `--tree vulkan` without the mask on Vulkan. The golden harness seeds the server and particles too. Run `compare` separately. Check metadata for failed launches, image size and the recorded exe. Masking only proves the masked set. Use unmasked GL for the final comparison. Baselines live in `C:/OHWorkspace/qvr-kit/bases/vulkan_golden`. Initialize a new reference lane with `golden.py lane vkref 198` as needed.
+`scratch/` is untracked and local. It holds the tools named here, all logs and `scratch/onquest/` (every headset run). Disk at the pause: C 58 GiB free, F 53 GiB. The kit wants 60 GB free
+on C, so look before large builds.
 
-For PC validation use `VK_ADD_LAYER_PATH=F:/QVR-Work/gpulight/VulkanSDK/Bin`, `VK_INSTANCE_LAYERS=VK_LAYER_KHRONOS_validation`, `VK_LAYER_VALIDATE_SYNC=1`, `VK_LAYER_SYNCVAL_SHADER_ACCESSES_HEURISTIC=1` and `VK_LOADER_LAYERS_DISABLE=~implicit~`. Pass `-vkdebug -vkgoon` and wait through shutdown for the final error count. Leave these off for timings. For Linux, `agent/vklinux` lives under `F:/QVR-Work/vktrees/vklinux`. Fast-forward it from the integration branch when clean. Use `QVR_LAVAPIPE_ROOT` outside C: and `python Misc/quakevr/vulkan/lavapipe.py check vklinux --jobs 1 --compile-jobs 2`. Existing roots are `F:/QVR-Work/vktrees/lavapipe_qa` and `lavapipe_game`.
+Tools: `final_checks.sh <label>` (validation, self-tests, geomodrender, 1.5 min); `gold_since.sh <label>` (pictures against H3's, 3 min;
+`hub_gate_front` always differs from `h3_after` and must be compared with `h3_after_b`; `gore__cut` is noisy by itself); `Misc/quakevr/vulkan/occlusion_check.py --tree vulkan --jobs 3`
+(1 min); `strial.py` and `qvar.py` (Quest GPU traces of shader or console variants); `qprof.py`, `prof_ab.py` (Quest CPU, clocks pinned); `quest_state.py` (reads the
+headset's state); `pc_core2.sh <label> <scenes> <repeats>` and `phases.py <label> <scene>` (PC timing and its CPU scopes).
 
-### Device handling and build continuity
+## 6. Traps found since the last handoff
 
-The user authorized local in-place updates of only the Quake VR test app on the USB Quest 3, preserving its game data, using the existing project signing script locally. No publishing. They authorized the pinned layer rebuild and up to three agents in isolated worktrees. Never commit signing material, device identifiers, personal data or id game files. No unrelated downloads or installations. No RenderDoc replay, captures only. Do not touch the Quest Pro unless the user offers it again. The earlier Pro hang and possible unfinished cleanup are documented in [the previous handoff](HANDOFF_BASELINE.md#quest-pro) and [the Pro probes](PROBES_QUESTPRO.md).
+- **Pin the Quest's clocks for any comparison.** Unpinned launches can't be compared, for the CPU either. `qclean7.py --pin` and `--trace` do it and clear it at the end. After an aborted run set
+  `debug.oculus.gpuLevel` and `cpuLevel` to empty and release the kit's headset lock.
+- Variants given to `strial.py` and `qvar.py` are cumulative: a console command stays in force until a later variant undoes it.
+- `r_perf_off` and the tunables are compiled out of release builds.
+- On Adreno, a `discard` anywhere in a program stops early rejection behind it, and dead code in the world's fragment shader costs time. Settings bits compile code out; only bit 8 is
+  free, and `pack_check.py faults` uses it.
+- The build's seat-state check refuses new file-scope state and new uses of `cl` and similar in `Quake/vr` and in upstream C. Put scratch data into `mem::Scratch` structs whose `members()` lists every member.
+- `pc_ab.py` takes the ThinLTO build where one exists. A plain rebuild alone isn't what gets timed.
+- Don't rebuild `vulkan` or `vkref` during a PC timing run.
 
-- Before a device job, obtain the Quest 3 serial privately from `C:/OHWorkspace/qvr-kit/QUEUE.md` and set `ANDROID_SERIAL`. One job at a time under the kit's `scratch/quest_lock.sh`. Check the actual model, charge, temperature, the app in front and the signing certificate. No uninstall, data clearing or switching the user's active app. Leave the working Vulkan test build installed. The original signed GL APK is backed up locally under `scratch/onquest/found_*.apk`. Keep the backup private and intact.
-- Use the existing packaging-only worktree `F:/QVR-Work/vktrees/vkapk` on `agent/vkapk`. After checking it is clean, fast-forward with `git merge --ff-only agent/vulkan` there. In that directory invoke Git Bash on the absolute path `C:/OHWorkspace/qvr-agents/vulkan/scratch/vk_reltest.sh`. This machine-local wrapper sets the SDK/SDL/OpenXR environment from `F:/QuakeVRDev/env.sh` and runs `QVR_ANDROID_TESTS=1 bash Android/release_apk.sh build`. `scratch/vk_relval.sh` makes the separate validation package. Standard output is `build-android-release/apk/QuakeVR.apk`, validation is `build-android-release/apk-validation/QuakeVR.apk`. Use the standard one for timings. Keep these out of release distribution. Debug-key APKs cannot update the installed app.
-- `Misc/quakevr/vulkan/quest_ab.py` is the tracked multi-launch tool with restoration. The local `scratch/qclean6.py` was used for the last eye captures and measurements with a unique config, UID-scoped logcat, certificate checks, `-noconfigwrite -unattended -nosound` and backup/parking/restoration of colliding eye files. Example from the Vulkan tree after reviewing the helper and setting the serial is `python scratch/qclean6.py --bench NEW_LABEL --limit 380 --apk F:/QVR-Work/vktrees/vkapk/build-android-release/apk/QuakeVR.apk`. Use unique labels. It leaves the successful test app installed. Check its inserted commands against the updated `quest_ab.py`, which now also sets body tracking off and requests a state hash. For benchmarking without field dumps use `qclean5.py`. Earlier helpers could accept stale eye files. Pushing backups over the originals can make them unwritable to the app. Preserve the existing in-place park and restore approach. Do not run these helpers on the Pro.
-- For shell replay see `selftest.py`, `replay.py` and `scratch/g2*.vkr`. Separate captured-frame render time from end-to-end performance. At 1024², 96 repetitions, unfoveated Quest replays of hub/fight/magna previously fell from 14.53/9.64/13.57 to 6.91/3.99/6.82 ms. The real APK results above are the stronger evidence.
+## 7. Limits the user or their documents set
 
-### Cleanup and branch ownership
-
-Full `ledger.py` at `b183302a0e` found 239 GL uses in 14 files. The `--check` guard only checks ported files. The H3 audit is in `C:/OHWorkspace/qvr-agents/vknaudit/scratch/{inventory.md,ledger.log,summary.log}`. A1 headers account for 29 wrappers in `glquake.h` and `gl_texmgr.h`. C5 has two names in `menu.c`. The 208 H3 uses span `vr_glutil_gl.cpp/.hpp`, `gl_shaders.c`, `vr_glsafe.cpp`, `vr_gltexels.cpp` and the old `vr/iw/gl_shaders_*` and `gl_rmain_stereosingle.c` files. Check actual active imports, build lists, generated `q_glapi.h`, `gl_null.c`, hooks, legacy cvars and menus too. Preserve shared non-GL behavior and the safe-mode/recovery logic. Use `gl_inventory.py`, static build checks and binary audits. The baseline uses QVR change markers in upstream Ironwail C code, clang formatting and seat-state checks. Read the local kit before changing shared files.
-
-Two worker actions were declined by automatic approval review. An uncommitted profiling experiment in `C:/OHWorkspace/qvr-agents/vkd3a/Quake/vk/vk_query.c` was left in that isolated tree and deliberately excluded from the branch. Its undo was judged outside the shared-file scope. An old `vr_gltexels_test` debug row in `Quake/vr/vr_menu_debug.inc` was outside the G6 assignment and remains for H3's wider menu review, along with GL report, shader reload and readback entries. Do not assume those old commands still work. No active workers remain. The three final worker trees were `vkf7a`, `vknd2` / `vkng6` and `vkne10`. Keep their tests and notes available.
-
-The user's `C:/OHWorkspace/quakevr-iw` checkout had local edits in `quakevr/humlook_masks.txt` and `quakevr/permanent/quakevr/vrtesthall.ent` and an untracked `quakevr/rigs/vrogre.rig2anim.txt` during the last inspection. These were left alone. Other sessions also use this machine. Do not operate on their trees. No git reset or cleanup is required to resume.
+- Only on the user's explicit word: releases, public posts, downloads, force-pushes, moving `master`. Landing on `next` and pushing haven't been authorized for the current work; the one push
+  they asked for was at the 2026-12-26 handoff. The repository is public: `python -B scratch/design/push_check.py <ref>` looks a ref over first, and "[skip ci]" goes in the tip's message.
+- The unattended use of the PC and the Quest 3 was given for 3 to 4 hours from 21:35 on 2026-12-26.
+- Quest 3: one job at a time under the kit's `scratch/quest_lock.sh`, updates in place of the Quake VR test app only, its data kept, no uninstall. Its serial is in the kit's `QUEUE.md` and never goes into the
+  repository. Test apps (`QVR_ANDROID_TESTS=1`) are never distributed. The Quest Pro is unplugged.
+- At most 6 games at once over all sessions (blue screens in December, memory test open). RenderDoc for captures only, no replay. Test games silent, hidden, `-game quakevr`.
+- Never write to the Steam folder, never distribute id's files, never commit signing material, device identifiers or personal data.
+- Other sessions' trees are theirs. In `C:/OHWorkspace/quakevr-iw` three local files are the user's: `quakevr/humlook_masks.txt`, `quakevr/permanent/quakevr/vrtesthall.ent`, `quakevr/rigs/vrogre.rig2anim.txt`.
+- No setting for something that is simply better. Questions for the user go on the kit's questions page, with pictures or clips.
+- The Workflow tool only on the user's explicit request; workers, if any, with model opus. The user is watching usage.
+- `agent/qpronext` must not land on `next` unproven, and `agent/vkc5` must not be merged.
