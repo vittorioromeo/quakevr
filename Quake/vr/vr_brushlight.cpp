@@ -30,6 +30,7 @@
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Vocabulary/FunctionRef.hpp"
 #include "Zancle/Container/AnkerlUnorderedDense.hpp"
+#include "Zancle/Container/ChunkedVector.hpp"
 #include "vr_carveperf.hpp"
 #include "vr_engine_render.hpp"
 
@@ -926,7 +927,9 @@ struct Job
 
 struct Bakes
 {
-    za::Vector<za::UniquePtr<Job>> queue;
+    // Queue order changes as jobs finish. The worker and byId keep stable pointers into these blocks.
+    za::ChunkedVector<Job, 4> storage;
+    za::Vector<Job*>          queue, spare;
     ankerl::unordered_dense::map<int, Job*> byId; // a brush's queued job (geomodcutpool: queue and cancel without a walk)
     int    done{0};
     double ms{0.0};
@@ -937,6 +940,23 @@ struct Bakes
     za::Atomic<int>                stop{0}; // 1: the slices return at their next check (sync)
     za::Atomic<int>                next{0}; // the next queued job a worker takes (bakeWork)
     StyleLevels                    styles;
+
+    Job* acquire()
+    {
+        if (spare.empty())
+        {
+            return &storage.emplaceBack();
+        }
+        Job* job = spare.back();
+        spare.popBack();
+        return job;
+    }
+
+    void release(Job* job)
+    {
+        *job = Job{}; // Drop the geometry and scratch buffers. Only the slot survives until clear().
+        spare.pushBack(job);
+    }
 };
 Bakes bakes; // seat-shared: the one world's bakes (the listen server's or the replica's)
 
@@ -2761,9 +2781,8 @@ void queue(int id, za::U32 serial, za::Vector<Face>&& faces, const za::Vector<Ma
     }
     else
     {
-        za::UniquePtr<Job> made = za::makeUnique<Job>();
-        j                       = made.get();
-        bakes.queue.pushBack(ZA_MOVE(made));
+        j = bakes.acquire();
+        bakes.queue.pushBack(j);
         bakes.byId[id] = j;
     }
     j->id                       = id;
@@ -2784,12 +2803,13 @@ void cancel(int id)
         return; // (none queued: nothing to stop)
     }
     sync(); // (it may be baking)
-    const Job* j = it->second;
+    Job* j = it->second;
     bakes.byId.erase(it);
     for (za::SizeT i = 0; i < bakes.queue.size(); i++)
     {
-        if (bakes.queue[i].get() == j)
+        if (bakes.queue[i] == j)
         {
+            bakes.release(j);
             bakes.queue.erase(bakes.queue.begin() + i);
             return;
         }
@@ -2801,7 +2821,9 @@ void clear()
     sync();
     bakes.queue.clear();
     bakes.byId.clear();
-    mapLights = MapLights{};
+    bakes.spare.clear();
+    bakes.storage = {};
+    mapLights     = MapLights{};
 }
 
 namespace
@@ -2992,22 +3014,22 @@ void run(double ms, za::FunctionRef<void(int id, za::U32 serial, Texels&& texels
     }
     // The bakes finished since the last run handed over, in the queue's order (taken out in one pass first:
     // geomodcutpool, was an erase each from a queue of thousands).
-    za::SmallVector<za::UniquePtr<Job>, 32> finished;
-    za::SizeT                               kept = 0;
+    za::SmallVector<Job*, 32> finished;
+    za::SizeT                 kept = 0;
     for (za::SizeT i = 0; i < bakes.queue.size(); i++)
     {
         if (bakes.queue[i]->finished)
         {
             bakes.byId.erase(bakes.queue[i]->id);
-            finished.pushBack(ZA_MOVE(bakes.queue[i]));
+            finished.pushBack(bakes.queue[i]);
         }
         else
         {
-            bakes.queue[kept++] = ZA_MOVE(bakes.queue[i]);
+            bakes.queue[kept++] = bakes.queue[i];
         }
     }
     bakes.queue.resize(kept);
-    for (const za::UniquePtr<Job>& job : finished)
+    for (Job* job : finished)
     {
         bakes.done++;
         bakes.ms += job->ms;
@@ -3027,6 +3049,7 @@ void run(double ms, za::FunctionRef<void(int id, za::U32 serial, Texels&& texels
                 job->ms);
         }
         done(job->id, job->serial, ZA_MOVE(job->out));
+        bakes.release(job);
     }
     if (bakes.queue.empty() || !currentWorld() || !cl.worldmodel)
     {
