@@ -5688,6 +5688,29 @@ def prefs_of_checks(s, srv, ea, eb):
             "%s (want %s)" % (got, want))
 
 
+def single_slot(s):
+    """One remote player still needs the server's rules and their own preferences."""
+    srv = s.server(dedicated=True, maxplayers=1).start()
+    srv.cmd("vr_reload_pull_reach 6; vr_reload_ssg_open_angle 63; map e1m1; vr_mp_status")
+    srv.wait(r"mp_server: map=e1m1", 120, what="one-slot server")
+    a = s.client("A").start()
+    a.cmd("vr_reload_ssg_open_flick 1; vr_reload_pull_reach 1; vr_reload_ssg_open_angle 20")
+    a.cmd(s.connect_cmd(a))
+    _, joined = a.wait(r"mp_event: .*joined map=e1m1", 120, what="A joined")
+    ent = int(fields(joined)["self"])
+    for _ in range(20):
+        got = prefs_report(s, srv).get(ent, {})
+        if got.get("vr_reload_ssg_open_flick") == 1 and got.get("rig0") and got.get("rig1"):
+            break
+    s.check("the only guest sends their gesture preference",
+            got.get("has") == 1 and prefs_of(srv, ent, "vr_reload_ssg_open_flick") == 1, str(got))
+    s.check("the only guest sends both hand rigs", bool(got.get("rig0") and got.get("rig1")), str(got))
+    rules, head = rules_report(a, ["vr_reload_pull_reach", "vr_reload_ssg_open_angle"])
+    s.check("the only guest received server reload geometry", head.get("shadowed") == "1" and
+            rules.get("vr_reload_pull_reach", {}).get("value") == "6" and
+            rules.get("vr_reload_ssg_open_angle", {}).get("value") == "63", str((head, rules)))
+
+
 def prefs(s):
     """Per-player preferences (vr_clientprefs.cpp): each client's go up and the server judges each player by his own.
     A picks the Sticky weapon grip (vr_weapon_grip_mode 1), B keeps Hold (0), the dedicated server's own is Hold: both
@@ -17422,6 +17445,8 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
             avatar(s)
         elif test == "mp_body":
             body(s)
+        elif test == "mp_single_slot":
+            single_slot(s)
         elif test == "mp_prefs":
             prefs(s)
         elif test == "mp_schemes":
@@ -17758,6 +17783,7 @@ SUITE = [
     ("mp_pole", ()),
     ("mp_monkey", ()),
     ("mp_body", ()),
+    ("mp_single_slot", ()),
     ("mp_prefs", ()),
     ("mp_schemes", ()),
     ("mp_grab", ()),
