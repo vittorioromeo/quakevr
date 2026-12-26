@@ -11,18 +11,13 @@
 # whole tests
 flatscale_test.sh E4
 gles_render_test.sh H1
-plates_model_test.sh D3
 taaparticles_test.sh E4
 shotframe_test.sh C2
 stereo_single_es_test.sh E2
-vrarms_test.sh D3
 #
 # only these checks
-flatpose_test.sh D3 ^near: the gun at the camera
 glchip_test.sh H1 the third way gives a picture|ladder of ways|every program within the limits|no shader error
 hub_picture_test.py E10 picture|the gate draws it
 hub_transition_test.py E10 its picture taken
-reload/reload_test.sh D3 sights keep their colour|blood stays on it
 taa_attach_test.sh E3 dynamic resolution stepped
-teleporters/teleportrender_test.sh D3 the weapons drawn
 waterzap_test.sh E2 _mock_

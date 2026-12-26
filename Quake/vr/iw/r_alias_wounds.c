@@ -95,7 +95,7 @@ qboolean R_PaintAliasWounds (entity_t *e, int numsplats, const float *splats, in
 	else if (hdr->poseverttype == PV_IQM)
 		a.binds[ALIASBIND_POSES].r = (qvk_range) {e->model->meshvbo, (uint32_t) hdr->vboposeofs, (uint32_t) (sizeof (bonepose_t) * hdr->numbones * hdr->numposes)};
 	else
-		R_AliasPoses (e->model, hdr, hdr->poseverttype, &a, &data.global.posebase, &data.global.fracbase);
+		R_AliasPoses (hdr, hdr->poseverttype, &a, &data.global.posebase, &data.global.fracbase);
 	VR_AnimSmoothBuffers (e, 1, &a.binds[ALIASBIND_REST].r, &a.binds[ALIASBIND_SWINGS].r);
 	a.binds[ALIASBIND_DENTS].r = VR_DentRows ();
 	a.binds[ALIASBIND_INSTANCES].r = qvk_upload (&data, sizeof (data));

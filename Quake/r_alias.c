@@ -717,7 +717,7 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 		// the 1x1 black texture: -1.05 ms of the Quest 3's posed head, C5h), no lights' loop when they are all added flat
 		int variant = dlightsflat ? ALIASVAR_FLAT : 0;
 		qboolean fb = false;
-		if (gl_fullbrights.value && !r_lightmap_cheatsafe)
+		if ((aliaslite & VR_GL_LITE_NOFB_BIT) && gl_fullbrights.value && !r_lightmap_cheatsafe)
 			for (i = 0; i < ibuf.count && !fb; i++)
 				if (!i || aliasinstents[i]->skinnum != aliasinstents[i - 1]->skinnum)
 					for (hdr = VR_AliasSurfaceFirst (ibuf.ent, mainhdr); hdr && !fb; hdr = VR_AliasSurfaceNext (ibuf.ent, mainhdr, hdr))
@@ -852,7 +852,7 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 	else if (poseverttype == PV_IQM)
 		a.binds[ALIASBIND_POSES].r = (qvk_range) {model->meshvbo, (uint32_t) mainhdr->vboposeofs, (uint32_t) (sizeof (bonepose_t) * mainhdr->numbones * mainhdr->numposes)};
 	else
-		R_AliasPoses (model, mainhdr, poseverttype, &a, &ibuf.global.posebase, &ibuf.global.fracbase);
+		R_AliasPoses (mainhdr, poseverttype, &a, &ibuf.global.posebase, &ibuf.global.fracbase);
 	VR_AnimSmoothBuffers (ibuf.ent, 0, &a.binds[ALIASBIND_REST].r, &a.binds[ALIASBIND_SWINGS].r); // QVR: r_lerpmodels 3's swings (the model's rig: its rest pose, the instances' bones)
 	a.binds[ALIASBIND_DENTS].r = VR_DentRows (); // QVR: the flesh dents (Dents: vr/vr_dents.cpp)
 	a.binds[ALIASBIND_BARRELS].r = VR_BarrelMaskWords (); // QVR: hot barrels' masks (BarrelMasks: vr/vr_barrelmask.cpp)

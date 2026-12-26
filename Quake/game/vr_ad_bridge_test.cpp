@@ -377,26 +377,10 @@ float AD_TestWaiting (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_TestWaiting);
-	float t0, t1;
-	int t2 = I (86617); // (read before written on a path: the VM's slot)
-	// return AD_Run(e) && !(e.flags & FL_MONSTER) && (e.use == ad_monster_spawn || e.use == ad_monster_spawndelay);
-	t0 = qc::AD_Run (e);
-	t1 = t0 != 0.0f;
-	if (QI (t1))
-	{
-		t1 = !(float)((int)E (e)->flags & (int)G->FL_MONSTER_);
-	}
-	t0 = t0 && t1;
-	if (QI (t0))
-	{
-		t1 = E (e)->use == G->ad_monster_spawn;
-		if (!QI (t1))
-		{
-			t2 = QI (E (e)->use == G->ad_monster_spawndelay);
-		}
-		t1 = t1 || QF (t2);
-	}
-	return t0 && t1;
+	// ad_monster_start sets FL_MONSTER before installing the trigger. Its use function
+	// identifies a waiting monster even with that flag set. Only ad_monster_spawn
+	// replaces the empty model (or developer marker) with the animated monster.
+	return qc::AD_Run (e) && (e->use == G->ad_monster_spawn || e->use == G->ad_monster_spawndelay);
 }
 #endif
 
@@ -451,6 +435,10 @@ float AD_TestWake (Ent self, Ent p)
 		// return FALSE;
 		return 0.0f;
 	}
+	// A spawn delayed by sight, space or the opening of the map still owns its think.
+	// Starting the AI now would cancel that spawn and animate the developer marker.
+	if (self->think == G->ad_monster_spawn)
+		return 0.0f;
 	// self.enemy = p;
 	self.set (&qfields::enemy, p);
 	// ad_FoundTarget();
