@@ -990,8 +990,13 @@ bool OpenXrBackend::createSwapchain(
         GL_ObjectLabelFunc(GL_TEXTURE, image.image, -1, va("xr swapchain %s", what));
     }
     drainGlErrors();
+    // (SpaceWarp's motion and depth beside the eyes' and the panel's colour: ensureSpaceWarpSwapchains)
+    const qvk_format     like = fmt == 0x881A                    ? QVK_RGBA16F
+                                : fmt == 0x88F0 || fmt == 0x81A6 ? QVK_D24_S8
+                                : fmt == 0x8CAC                  ? QVK_D32F
+                                                                 : QVK_RGBA8;
     const qvk_image_desc desc{.name   = what,
-                              .format = QVK_RGBA8,
+                              .format = like,
                               .kind   = arraySize > 1 ? QVK_2D_ARRAY : QVK_2D,
                               .width  = width,
                               .height = height,

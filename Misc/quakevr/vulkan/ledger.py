@@ -216,7 +216,7 @@ def check():
 
 # ---- shared headers
 
-NUMBERS = ["unsigned int", "unsigned", "GLuint", "GLint", "uint32_t", "za::U32"]
+NUMBERS = ["unsigned int", "unsigned", "GLuint", "GLint", "uint32_t", "std::uint32_t", "za::U32"]
 ALIAS = re.compile(r"\btypedef\s+(?:const\s+)?([\w:]+(?:\s+int)?)\s+(\w+)\s*;|\busing\s+(\w+)\s*=\s*([\w:]+(?:\s+int)?)\s*;")
 NOT_PLAIN = {"qvk_tex"}  # (a uint32_t in C, and what a texture shall be)
 DECLARED = re.compile(r"\s*([*&\s]*)((?:\w+::)*\w+)\s*(?:\[[^\]]*\]\s*)*(?:\{[^{}]*\}|=[^,;)]*)?\s*([,;:()]|$)")
@@ -224,6 +224,10 @@ IMAGES = set(
     "tex texs texture textures texnum texid fbo fbos fb framebuffer framebuffers framebuf framebufs image images target targets"
     " color colour depth motion scene atlas cube panel view preview output source distances clusters renderbuffer rbo".split()
 )
+# An int is mostly a count or an index: only these words make one a name of GL's.
+FRAMEBUFFERS = set("fbo fbos framebuffer framebuffers framebuf framebufs rbo renderbuffer texid".split())
+# A parameter that says GLuint and no name, and the struct that is full of GL's names.
+NAMELESS = re.compile(r"[(,]\s*(?:const\s+)?(GLuint)\s*[*&]*\s*(?=[,)])|\b(glframebufs_t)\b")
 SUFFIXES = {"id", "ids", "name", "names", "handle", "handles", "object", "gl"}
 
 
@@ -252,7 +256,7 @@ def plain_type(numbers):
     return re.compile(rf"(?<![\w:])(const\s+)?({names})\b(?!\s+(?:char|short|long|int)\b)(?:\s+const\b)?(?:\s*(?:,[^<>;(){{}}]*)?>+)?")
 
 
-def plain_names(code, plain, numbers):
+def plain_names(code, plain, numbers, words=IMAGES):
     """(position, name) of each declaration that gives a texture or a framebuffer the type of a number."""
     for m in plain.finditer(code):
         at = m.end()
@@ -261,7 +265,7 @@ def plain_names(code, plain, numbers):
             if not d or d.group(2) in numbers or d.group(2) in ("unsigned", "const"):
                 break
             texels = m.group(1) and "*" in d.group(1)  # (const unsigned* image: its pixels)
-            if last_word(d.group(2)) in IMAGES and not texels:
+            if last_word(d.group(2)) in words and not texels:
                 yield d.start(2), d.group(2)
             if d.group(3) != ",":
                 break
@@ -279,13 +283,15 @@ def headers():
                 continue
             files.append(inv.File(read(os.path.join(d, n)), rel))
     numbers = aliases(f.code for f in files)
-    plain = plain_type(numbers)
+    plain, whole = plain_type(numbers), plain_type(["int"])
     for f in files:
         named = [i for i in owners.files.get(f.rel, []) if i != "A5"]
         if "_internal." in f.rel:  # (between the files of one owner)
             named = [owners.of(f.rel.replace("_internal", ""))]
         a5 = "A5" in owners.files.get(f.rel, []) or f.rel == "vr/vr_api_render.h"
-        for at, name in plain_names(f.code, plain, numbers):
+        found = list(plain_names(f.code, plain, numbers)) + list(plain_names(f.code, whole, ["int"], FRAMEBUFFERS))
+        found += [(m.start(m.lastindex), f"a bare {m.group(m.lastindex)}") for m in NAMELESS.finditer(f.code)]
+        for at, name in sorted(found):
             line = f"Quake/{f.rel}:{f.line(at)}: {name}"
             if named and not a5:
                 own.append(f"{line}   ({named[0]}'s)")
