@@ -2365,8 +2365,6 @@ extern "C" void VR_SignonPrewarm()
     VR_TimeMark("signon prewarm: occlusion bakes taken in");
     prepareFlesh(); // (the first blow on each kind of monster)
     VR_TimeMark("signon prewarm: the monsters' flesh");
-    decals::prepareTranslucent(); // (the baselines are in: the map's translucent brush models known)
-    VR_TimeMark("signon prewarm: translucent decal programs");
     view::prepareBodySkin(); // (deeppc2: 5-9 ms of the first frame drawn)
     VR_TimeMark("signon prewarm: your body's clothes mask");
     // deeppc2: the load's hold on freed memory let go here (mimalloc's collect: what the load freed and kept, purged),

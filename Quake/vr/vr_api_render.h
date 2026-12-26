@@ -150,10 +150,8 @@ extern "C"
                                            // multipliers, steps, fade distance; x 0: off)
     float VR_BloodReliefFrame(void); // R_SetupView: how much blood follows the textures' relief (BloodInfo.y, 0 off)
     void  VR_BloodSheenFrame(float out[4]); // R_SetupView: wet/glossy blood decal sheen (BloodSheen: min, max, dry, on)
-    void  VR_BindDecals(void);      // R_DrawBrushModels_Real: their buffers (3, 4) and atlas (unit 14) for the world's
-                                    // shader; the permanent decals' table (10) and atlas (unit 18)
-    qvk_range VR_GeomodBoxes(void); // QVK_VS_HOLES: the carved world's boxes, for the world and shadow casters
-    int       VR_GeomodBoxesCount(void); // ... how many there are (r_world.c: the pre-pass's program, while any are)
+    qvk_range VR_GeomodBoxes(void);         // QVK_VS_HOLES: the carved world's boxes, for the world and shadow casters
+    int       VR_GeomodBoxesCount(void);    // ... how many there are (r_world.c: the pre-pass's program, while any are)
     // ... 1 in the first frame a world is drawn while the destructible world is on (`world`: cl.worldmodel, `frame`:
     // r_framecount): the pre-pass draws with the holes' program there, behind the loading screen, not first at the
     // first crater (a program's first draw: ~12 ms of the PC's driver; grassblast)
@@ -173,8 +171,8 @@ extern "C"
     void VR_WorldMarkedSurfaces(unsigned* bits, int words); // R_WorldMarkSplit: the map's faces with a mark on them
                                                             // this frame (live or baked), a bit each, into bits
     int VR_WorldModelMarked(const qmodel_t* m); // R_BModelMarked: nonzero: a baked mark on a face of the map's brush model m
-    int VR_PermDecalsOn(void); // R_DrawBrushModels_Real: the layer read (attribute 6 enabled in the solid pass)
-    void VR_PermDecalsFrame(float out[4]); // R_SetupView: the layer's settings (PermDecals), after VR_DecalsFrame baked what settled
+    int  VR_PermDecalsOn(void); // R_DrawBrushModels_Real: the layer read (attribute 6 enabled in the solid pass)
+    void VR_PermDecalsFrame(float out[4]); // R_SetupView: the layer's settings (PermDecals), after VR_DecalBakes_Frame
     struct entity_s;
     void VR_BModelMatrix(struct entity_s* ent, float mat[16]); // r_world.c: a brush entity's matrix as drawn (R_BModelMatrix)
     void  VR_RetroInstance(struct entity_s* e, float out[4]); // R_InitBModelInstance: an entity's set (x; 0 none)
@@ -218,8 +216,6 @@ extern "C"
     void VR_WaterMeshBuffers(qvk_range* verts,
                              qvk_range* indices); // ... its buffers (vertex layout LIQUID, whose attribute 4 is the
                                                   // swells' pin, the foam's distance to the shore)
-    void VR_DrawArenaXray(
-        void); // R_RenderScene, after that: a Survival Arena wave's last foes outlined through walls (vr_arenaxray.cpp)
     float VR_ArenaXrayGlow(
         const struct entity_s* e); // R_DrawAliasModel_Real (its outline pass): the glow it is drawn with (vr_arenaxray.cpp)
     void VR_TrimParticleTargets(unsigned idle); // R_TrimTargets: the particles' targets unused for `idle` frames go

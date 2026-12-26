@@ -94,10 +94,6 @@ void clearTexture(GLuint tex, const float rgba[4]);
 // A graphics program from GLSL sources (no `fragment`: depth only), labelled `name`; 0, with a warning, if it does not build.
 [[nodiscard]] unsigned glProgram(const char* vertex, const char* fragment, const char* name);
 
-// Nothing any more: a draw names its storage buffers (gfx::range), its textures are in its block or its view.
-void bindStorage(unsigned binding, const StorageBuffer& buffer);
-void bindTexture(unsigned unit, qvk_tex texture);
-
 // The framebuffer the scene is drawn into (R_SetupGL's; VR_SceneTarget its textures and viewport), 0 the window's own.
 [[nodiscard]] GLuint sceneFramebuffer();
 

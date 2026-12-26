@@ -127,9 +127,10 @@ struct DentsState
     ankerl::unordered_dense::map<const qmodel_t*, za::Vector<za::U16>>   restVerts; // ... their corners' .mdl vertices
     ankerl::unordered_dense::map<const qmodel_t*, Flesh>                 flesh;
     int  fleshNext{0}; // the flesh tables' next free row
+    bool changed{false};
     auto members()
     {
-        return mem::list(bodies, rest, restVerts, flesh, fleshNext);
+        return mem::list(bodies, rest, restVerts, flesh, fleshNext, changed);
     }
 };
 mem::Cache<DentsState> dentsState{"flesh dents", mem::MapChange | mem::GameDirChange | mem::ModelReload};
@@ -367,6 +368,7 @@ const Flesh& fleshOf(const qmodel_t* model, const aliashdr_t* hdr)
     {
         f.row = dentsState.fleshNext;
         dentsState.fleshNext += rows;
+        dentsState.changed = true;
     }
     return f;
 }
@@ -740,8 +742,9 @@ void struck(const entity_t*           e,
     if (body)
     {
         add(*body, d);
-        body->lastHit = realtime;
-        body->dirty   = true;
+        body->lastHit      = realtime;
+        body->dirty        = true;
+        dentsState.changed = true;
     }
     strikeSeconds += Sys_DoubleTime() - t0;
     strikes++;
@@ -883,6 +886,29 @@ extern "C" void VR_AliasDent(const entity_t* e, const void* aliashdr, float dent
 // written first.
 extern "C" qvk_range VR_DentRows(void)
 {
+    const float depthK = za::max(vr_gore_dents_depth.value, 0.f), sizeK = za::max(vr_gore_dents_size.value, 0.05f);
+    const bool  rescaled = depthK != dents::seenDepth || sizeK != dents::seenSize;
+    dents::seenDepth     = depthK;
+    dents::seenSize      = sizeK;
+    if (!dents::dentsState.changed && !rescaled && dents::buffer.id)
+    {
+        return qvk_all(dents::buffer);
+    }
+    // A shadow caster or another view may already read the current body slots.
+    // Replace their backing buffer on a late hit, keeping the same slot numbers.
+    if (dents::buffer.id && qvk_buffer_used_this_frame(dents::buffer))
+    {
+        qvk_buffer_destroy(&dents::buffer);
+        for (auto& [m, f] : dents::dentsState.flesh)
+        {
+            f.written = false;
+        }
+        for (auto& [e, b] : dents::dentsState.bodies)
+        {
+            b.dirty = true;
+        }
+    }
+    dents::dentsState.changed = false;
     if (!dents::buffer.id)
     {
         dents::buffer = qvk_buffer_create("vr flesh dents",
@@ -901,10 +927,6 @@ extern "C" qvk_range VR_DentRows(void)
             f.written = true;
         }
     }
-    const float depthK = za::max(vr_gore_dents_depth.value, 0.f), sizeK = za::max(vr_gore_dents_size.value, 0.05f);
-    const bool  rescaled = depthK != dents::seenDepth || sizeK != dents::seenSize;
-    dents::seenDepth     = depthK;
-    dents::seenSize      = sizeK;
     for (auto& [e, b] : dents::dentsState.bodies)
     {
         if (b.dirty || rescaled)

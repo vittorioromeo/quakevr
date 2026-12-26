@@ -48,7 +48,7 @@
 #include "vr_particles.hpp"
 #include "vr_flatxhair.hpp"
 #include "vr_gfx.hpp"
-#include "vr_glutil_gl.hpp"
+#include "r_passes.h"
 #include "vr_bloodflow.hpp"
 #include "vr_bloodstream.hpp"
 #include "vr_gore.hpp"
@@ -2817,8 +2817,8 @@ void buildWorld()
     gfx::upload(worldGridBuffer, worldGrid.data(), worldGrid.size() * sizeof(za::U32));
 }
 
-int permFrame = -1;          // the host frame bakeSettled last ran in (VR_DecalsFrame's first view: the main thread)
-za::Vector<za::U8> bakedNow; // (bakeSettled's: the marks gone from the ring this frame, by ring order)
+int                permFrame = -1; // the host frame bakeSettled last ran in (VR_DecalBakes_Frame, on the main thread)
+za::Vector<za::U8> bakedNow;       // (bakeSettled's: the marks gone from the ring this frame, by ring order)
 
 // With the permanent layer on, the marks that have settled (shown, spread, darkened; a tenth of a second
 // at least, for a hit's second effect to find its first: add; 8 s for blood that darkens as it dries) baked into it and
@@ -3560,42 +3560,6 @@ void prepare()
             d.buckets.reserve(slotBuckets);
         });
     }
-    // The world's shader with the decals' retro code (their retro set), made at the first mark otherwise: the first
-    // punch's 8 ms hitch (archive/ROUND22.md, "Gore hitches").
-    if (vr_decals.value && retro::categorySet(retro::Category::Decals) > 0)
-    {
-        // (The opaque world's: with the parallax's depth written, as vr_lighting.cpp sets r_framedata.parallax2[3].)
-        R_PrewarmDecalPrograms(
-            vr_parallax.value != 0.f && vr_normalmaps.value != 0.f && vr_parallax_depth_write.value != 0.f);
-    }
-}
-
-void prepareTranslucent()
-{
-    if (!vr_decals.value || retro::categorySet(retro::Category::Decals) <= 0)
-    {
-        return;
-    }
-    // Made otherwise when a translucent brush model is first drawn with a retro mark about (R_ChooseBModelProgram):
-    // 2.6-3.1 s in play, 9 ms with the driver's cache. Any map can get one in play (a brush model that turns
-    // translucent, as in vrtesthall's destruction: perf_1225, C7), so on the PC it is made in every load; under ES, where
-    // programs are made when asked for, only for a brush model spawned translucent (AD's glass, water volumes,
-    // illusionary walls: its baseline's alpha).
-    if (!VR_GLESForm(VR_GLES_FORM_GLSL))
-    {
-        R_PrewarmTranslucentDecalPrograms();
-        return;
-    }
-    for (int i = 1; i < cl.num_entities; ++i)
-    {
-        const entity_state_t& b = cl_entities[i].baseline;
-        const qmodel_t* m = b.modelindex > 0 && b.modelindex < MAX_MODELS ? cl.model_precache[b.modelindex] : nullptr;
-        if (m && m->type == mod_brush && m->name[0] == '*' && b.alpha != ENTALPHA_DEFAULT && b.alpha != ENTALPHA_ONE)
-        {
-            R_PrewarmTranslucentDecalPrograms();
-            return;
-        }
-    }
 }
 
 void clear()
@@ -3979,7 +3943,6 @@ using namespace qvr;
 extern "C" void VR_DecalsFrame(float clock[4])
 {
     using namespace qvr::decals;
-    bakeSettled(); // (the permanent layer's: once a frame)
     clock[0] = clock[1] = clock[2] = clock[3] = 0.f;
     if (!vr_decals.value || !cl.worldmodel)
     {
@@ -4089,17 +4052,22 @@ extern "C" float VR_BloodReliefFrame(void)
     return za::clamp(vr_gore_relief.value, 0.f, 2.f);
 }
 
-// R_DrawBrushModels_Real: the marks (3), their grid (4) and the atlas (unit 14) for the world's shader.
-extern "C" void VR_BindDecals(void)
+// Once before the round's views, even if it includes portals or both eyes.
+extern "C" void VR_DecalBakes_Frame(const r_view_t*, int)
+{
+    qvr::decals::bakeSettled();
+}
+
+extern "C" bool VR_Decals_Gather(r_view_t* v)
 {
     using namespace qvr::decals;
-    permdecals::bind(); // (the permanent layer: its table on 10, its atlas on unit 18)
-    if (worldDecals.empty() || !atlas)
+    qvr::permdecals::gather(v->set);
+    if (r_framedata.decalclock[2] > 0.f && !worldDecals.empty() && atlas)
     {
-        return;
+        v->set.storage[QVK_VS_DECALS]     = qvr::gfx::range(worldDecalBuffer);
+        v->set.storage[QVK_VS_DECALGRID]  = qvr::gfx::range(worldGridBuffer);
+        v->set.storage[QVK_VS_DECALREACH] = qvr::gfx::range(worldReachBuffer);
+        v->set.image[QVK_VI_DECAL_ATLAS]  = atlas;
     }
-    gfx::bindStorage(3, worldDecalBuffer);
-    gfx::bindStorage(4, worldGridBuffer);
-    gfx::bindStorage(12, worldReachBuffer); // (the world's vertex shader: QVR_WORLD_VS_DECALREACH)
-    gfx::bindTexture(14, atlas);
+    return false; // The world's draws read these. There is no separate scene pass.
 }

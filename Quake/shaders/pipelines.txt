@@ -2401,3 +2401,47 @@ quest  grass_contact                                                            
 quest  grass_contact                                                               -           -    MUL|RGBA|-|BLADES|TRIANGLES                scene:RGBA8/D24S8/x1>RGBA8/D24S8/x1/r80>RGBA8/-/x1/r11/v1 # F1 foliage in tile-local passes
 quest  grass_contact                                                               -           -    MUL|RGBA|-|BLADES|TRIANGLES                scene:RGBA8/D24S8/x1>RGBA8/D24S8/x1/r80>RGBA8/-/x1/r11/v2 # F1 foliage in tile-local passes
 quest  grass_contact                                                               -           -    MUL|RGBA|-|BLADES|TRIANGLES                scene:RGBA8/D24S8/x2/v2                # F1 foliage in tile-local passes
+play   alias[OIT=0,MODE=0,ALPHATEST=0,POSEVERTTYPE=0]                              0x80000000  1    ADD|RGB|-|MDL|TRIANGLES                    scene:R11G11B10F/D32FS8/x4/v1
+play   alias[OIT=0,MODE=0,ALPHATEST=0,POSEVERTTYPE=0]                              0x80000000  1    ADD|RGB|-|MDL|TRIANGLES                    scene:R11G11B10F/D32FS8/x4/v1/rate
+play   alias[OIT=0,MODE=0,ALPHATEST=0,POSEVERTTYPE=0]                              0x80000000  1    ADD|RGB|-|MDL|TRIANGLES                    scene:R11G11B10F/D32FS8/x4/v2
+play   alias[OIT=0,MODE=0,ALPHATEST=0,POSEVERTTYPE=0]                              0x80000000  1    ADD|RGB|-|MDL|TRIANGLES                    scene:R11G11B10F/D32FS8/x4/v2/rate
+play   alias[OIT=0,MODE=0,ALPHATEST=0,POSEVERTTYPE=1]                              0x80000000  1    ADD|RGB|-|IQM|TRIANGLES                    scene:R11G11B10F/D32FS8/x4/v1
+play   alias[OIT=0,MODE=0,ALPHATEST=0,POSEVERTTYPE=1]                              0x80000000  1    ADD|RGB|-|IQM|TRIANGLES                    scene:R11G11B10F/D32FS8/x4/v1/rate
+play   alias[OIT=0,MODE=0,ALPHATEST=0,POSEVERTTYPE=1]                              0x80000000  1    ADD|RGB|-|IQM|TRIANGLES                    scene:R11G11B10F/D32FS8/x4/v2
+play   alias[OIT=0,MODE=0,ALPHATEST=0,POSEVERTTYPE=1]                              0x80000000  1    ADD|RGB|-|IQM|TRIANGLES                    scene:R11G11B10F/D32FS8/x4/v2/rate
+play   alias[OIT=0,MODE=0,ALPHATEST=0,POSEVERTTYPE=2]                              0x80000000  1    ADD|RGB|-|MDL|TRIANGLES                    scene:R11G11B10F/D32FS8/x4/v1
+play   alias[OIT=0,MODE=0,ALPHATEST=0,POSEVERTTYPE=2]                              0x80000000  1    ADD|RGB|-|MDL|TRIANGLES                    scene:R11G11B10F/D32FS8/x4/v1/rate
+play   alias[OIT=0,MODE=0,ALPHATEST=0,POSEVERTTYPE=2]                              0x80000000  1    ADD|RGB|-|MDL|TRIANGLES                    scene:R11G11B10F/D32FS8/x4/v2
+play   alias[OIT=0,MODE=0,ALPHATEST=0,POSEVERTTYPE=2]                              0x80000000  1    ADD|RGB|-|MDL|TRIANGLES                    scene:R11G11B10F/D32FS8/x4/v2/rate
+play   alias[OIT=0,MODE=0,ALPHATEST=1,POSEVERTTYPE=0]                              0x80000000  1    NONE|RGBA|COVERAGE|MDL|TRIANGLES           scene:R11G11B10F/D32FS8/x4/v1/rate
+play   alias[OIT=0,MODE=0,ALPHATEST=1,POSEVERTTYPE=0]                              0x80000000  1    NONE|RGBA|COVERAGE|MDL|TRIANGLES           scene:R11G11B10F/D32FS8/x4/v2/rate
+play   alias[OIT=1,MODE=0,ALPHATEST=0,POSEVERTTYPE=0]                              0x80000000  1    OIT|RGBA|-|MDL|TRIANGLES                   scene:RGBA16F+R8/D32FS8/x4/v1/rate
+play   alias[OIT=1,MODE=0,ALPHATEST=0,POSEVERTTYPE=0]                              0x80000000  1    OIT|RGBA|-|MDL|TRIANGLES                   scene:RGBA16F+R8/D32FS8/x4/v2/rate
+play   vr_triangles[MODE=5,BLENDED=1,RETRO=0]                                      -           -    PREMUL|RGBA|-|GFX|TRIANGLES                scene:R11G11B10F/D32FS8/x4/v2/rate
+play   world_decal_retro[OIT=0,DITHER=0,WORLD_ARRAYS=0]                            -           1    NONE|RGBA|-|WORLD_DECALS|TRIANGLES         scene:R11G11B10F/D32FS8/x4/v2/rate
+play   world_depth_holes[WORLD_ARRAYS=0]                                           -           1    NONE|NO_COLOR|-|WORLD_DECALS|TRIANGLES     scene:R11G11B10F/D32FS8/x4/v2/rate
+quest  alias[OIT=0,MODE=0,ALPHATEST=0,POSEVERTTYPE=0]                              0x80000000  1    ADD|RGB|-|MDL|TRIANGLES                    scene:R11G11B10F/D24S8/x4/v1
+quest  alias[OIT=0,MODE=0,ALPHATEST=0,POSEVERTTYPE=0]                              0x80000000  1    ADD|RGB|-|MDL|TRIANGLES                    scene:R11G11B10F/D24S8/x4/v2
+quest  alias[OIT=0,MODE=0,ALPHATEST=0,POSEVERTTYPE=1]                              0x80000000  1    ADD|RGB|-|IQM|TRIANGLES                    scene:R11G11B10F/D24S8/x4/v1
+quest  alias[OIT=0,MODE=0,ALPHATEST=0,POSEVERTTYPE=1]                              0x80000000  1    ADD|RGB|-|IQM|TRIANGLES                    scene:R11G11B10F/D24S8/x4/v2
+quest  alias[OIT=0,MODE=0,ALPHATEST=0,POSEVERTTYPE=2]                              0x80000000  1    ADD|RGB|-|MDL|TRIANGLES                    scene:R11G11B10F/D24S8/x4/v1
+quest  alias[OIT=0,MODE=0,ALPHATEST=0,POSEVERTTYPE=2]                              0x80000000  1    ADD|RGB|-|MDL|TRIANGLES                    scene:R11G11B10F/D24S8/x4/v2
+quest  alias[OIT=1,MODE=0,ALPHATEST=0,POSEVERTTYPE=0]                              0x80000000  1    OIT|RGBA|-|MDL|TRIANGLES                   scene:RGBA16F+R8/D24S8/x4/v1
+quest  alias[OIT=1,MODE=0,ALPHATEST=0,POSEVERTTYPE=0]                              0x80000000  1    OIT|RGBA|-|MDL|TRIANGLES                   scene:RGBA16F+R8/D24S8/x4/v2
+quest  vr_triangles[MODE=0,BLENDED=1,RETRO=0]                                      -           -    ALPHA|RGBA|-|GFX|TRIANGLES                 scene:R11G11B10F/D24S8/x4/v1
+quest  vr_triangles[MODE=0,BLENDED=1,RETRO=0]                                      -           -    ALPHA|RGBA|-|GFX|TRIANGLES                 scene:R11G11B10F/D24S8/x4/v2
+quest  vr_triangles[MODE=1,BLENDED=1,RETRO=0]                                      -           -    PREMUL|RGBA|-|GFX|TRIANGLES                scene:R11G11B10F/D24S8/x4/v1
+quest  vr_triangles[MODE=2,BLENDED=1,RETRO=0]                                      -           -    ALPHA|RGBA|-|GFX|TRIANGLES                 scene:R11G11B10F/D24S8/x4/v1
+quest  vr_triangles[MODE=2,BLENDED=1,RETRO=0]                                      -           -    PREMUL|RGBA|-|GFX|TRIANGLES                scene:R11G11B10F/D24S8/x4/v1
+quest  vr_triangles[MODE=2,BLENDED=1,RETRO=0]                                      -           -    PREMUL|RGBA|-|GFX|TRIANGLES                scene:R11G11B10F/D24S8/x4/v2
+quest  vr_triangles[MODE=5,BLENDED=1,RETRO=0]                                      -           -    PREMUL|RGBA|-|GFX|TRIANGLES                scene:R11G11B10F/D24S8/x4/v2
+quest  world_depth[WORLD_ARRAYS=0]                                                 -           1    NONE|NO_COLOR|-|WORLD_DECALS|TRIANGLES     scene:R11G11B10F/D24S8/x4/v2
+quest  world_depth[WORLD_ARRAYS=1]                                                 -           1    NONE|NO_COLOR|-|WORLD_DECALS|TRIANGLES     scene:R11G11B10F/D24S8/x4/v1
+quest  world_depth[WORLD_ARRAYS=1]                                                 -           1    NONE|NO_COLOR|-|WORLD_DECALS|TRIANGLES     scene:R11G11B10F/D24S8/x4/v2
+quest  world_depth_holes[WORLD_ARRAYS=0]                                           -           1    NONE|NO_COLOR|-|WORLD_DECALS|TRIANGLES     scene:R11G11B10F/D24S8/x4/v1
+quest  world_depth_holes[WORLD_ARRAYS=0]                                           -           1    NONE|NO_COLOR|-|WORLD_DECALS|TRIANGLES     scene:R11G11B10F/D24S8/x4/v2
+quest  world_depth_holes[WORLD_ARRAYS=1]                                           -           1    NONE|NO_COLOR|-|WORLD_DECALS|TRIANGLES     scene:R11G11B10F/D24S8/x4/v1
+quest  world_depth_holes[WORLD_ARRAYS=1]                                           -           1    NONE|NO_COLOR|-|WORLD_DECALS|TRIANGLES     scene:R11G11B10F/D24S8/x4/v2
+quest  vr_triangles[MODE=2,BLENDED=1,RETRO=0]                                      -           -    MOD|RGBA|-|GFX|TRIANGLES                   scene:RGBA8/D24S8/x1>RGBA8/D24S8/x1/r80>RGBA8/-/x1/r11/v1/flipped # F3 decals in tile-local passes
+quest  world[OIT=0,DITHER=0,MODE=0,WORLD_ARRAYS=0]                                 0x80000080  1    NONE|RGBA|-|WORLD_DECALS|TRIANGLES         scene:R11G11B10F/D24S8/x4/v1           # F3 mobile world decal arrays and moving brush models
+quest  world[OIT=0,DITHER=0,MODE=0,WORLD_ARRAYS=1]                                 0x80000080  1    NONE|RGBA|-|WORLD_DECALS|TRIANGLES         scene:R11G11B10F/D24S8/x4/v1           # F3 mobile world decal arrays and moving brush models

@@ -37,7 +37,6 @@
 #include "image.h"
 #include "vr_engine_render.hpp"
 #include "vr_files.hpp"
-#include "vr_glutil.hpp"
 #include "vr_protocol.hpp"
 #include "vr_testkit.hpp"
 #include "tunables/vr_tunables_elite.hpp"
@@ -363,6 +362,10 @@ void loadMasks()
     maskSet.rows[keyPlayer][6] = ClassClothes;
     bool fleshRead             = false;
     skins.clear();
+    if (buffer.id && qvk_buffer_used_this_frame(buffer))
+    {
+        qvk_buffer_destroy(&buffer);
+    }
     bufferUsed = 0;
     char* data = reinterpret_cast<char*>(COM_LoadMallocFile(masksName(), nullptr));
     if (!data)
@@ -742,6 +745,15 @@ void build(Skin& s, za::Vector<za::U32>& words)
         return -1;
     }
     const int words = (s.w * s.h + 15) / 16;
+    if (words > bufferWords)
+    {
+        return -1;
+    }
+    // A studio edit after an earlier view used this mask appends a fresh copy.
+    if (s.dirty && s.first >= 0 && qvk_buffer_used_this_frame(buffer))
+    {
+        s.first = -1;
+    }
     if (s.first < 0)
     {
         if (bufferUsed + words >
@@ -911,15 +923,15 @@ int drawnMeans(const entity_t* e, int look, const float rows[4][4], unsigned par
     const auto*               hdr = static_cast<const aliashdr_t*>(Mod_Extradata(e->model));
     const int                 sk  = hdr && e->skinnum >= 0 && e->skinnum < hdr->numskins ? e->skinnum : 0;
     gltexture_t*              tex = hdr ? hdr->gltextures[sk][0] : nullptr;
-    GLint                     tw = 0, th = 0;
+    int                       tw = 0, th = 0;
     za::Vector<unsigned char> px;
-    if (tex)
+    if (tex && tex->image.id)
     {
-        GL_Bind(GL_TEXTURE0, tex);
-        glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_WIDTH, &tw);
-        glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_HEIGHT, &th);
-        px.resize(static_cast<za::SizeT>(za::max(tw, 0) * za::max(th, 0) * 4), 0);
-        if (px.empty() || !gfx::readTexImage(GL_TEXTURE_2D, 0, GL_RGBA, GL_UNSIGNED_BYTE, px.data(), false))
+        const qvk_image_desc* info = qvk_image_info(tex->image);
+        tw                         = info->width;
+        th                         = info->height;
+        px.resize(static_cast<za::SizeT>(tw) * static_cast<za::SizeT>(th) * 4, 0);
+        if (!qvk_read(tex->image, 0, 0, {0, 0, tw, th}, QVK_RGBA8, px.data()))
         {
             px.clear();
         }
@@ -1031,18 +1043,6 @@ Scheme schemeOfDye(const double before[3], const double after[3], double sat[2])
     return d[1] < d[2] ? SchemeRed : SchemeOrange;
 }
 
-// The port to Vulkan: a skin whose texels all read as black isn't there yet (gl_null.c keeps no texels; piece C3 brings
-// them): its check is skipped, and says so.
-bool notDrawnYet(int n, const double before[3])
-{
-    return n > 0 && before[0] + before[1] + before[2] <= 0.0;
-}
-
-const char* checkWord(bool ok, bool notDrawn)
-{
-    return notDrawn ? "skipped: not drawn until the port:" : ok ? "PASS" : "FAIL";
-}
-
 // vr_humlook_schemetest [n]: the weapon schemes as drawn: each of the client's armed humanoids (grunt .. death knight)
 // and worn packs with a look, its clothes' texels (a worn pack's, or the pack in an enforcer's skin: its pack's)
 // through its instance rows against its weapon category's scheme (schemeOfCategory). An elite's clothes are the elite
@@ -1082,13 +1082,12 @@ void schemeTest_f()
             {
                 got = n > 0 ? schemeOfDye(before, after, sat) : SchemeRegular;
             }
-            const bool notDrawn = notDrawnYet(n, before);
-            const bool ok       = notDrawn || (got == wantS && (wantS == SchemeRegular || n > 0));
+            const bool ok = got == wantS && (wantS == SchemeRegular || n > 0);
             tally.check(ok);
             Con_Printf(
                 "humlook schemetest: %s entity %d (%s %s %s, look %d): want %s, reads %s: %d texels, mean %.3f %.3f "
                 "%.3f -> %.3f %.3f %.3f (saturation %.2f -> %.2f)\n",
-                checkWord(ok, notDrawn),
+                ok ? "PASS" : "FAIL",
                 i,
                 kindNames[kind],
                 cat < static_cast<int>(countof(categoryNames)) ? categoryNames[cat] : "?",
@@ -1147,14 +1146,13 @@ void dyeTest_f()
         {
             moved = za::max(moved, za::abs(after[k] / sa - before[k] / sb));
         }
-        const double warmer   = before[2] / sb - after[2] / sa;
-        const bool   notDrawn = notDrawnYet(n, before);
-        const bool   ok       = notDrawn || (n > 0 && moved > 0.04 && warmer > 0.05 && after[0] > after[1]);
+        const double warmer = before[2] / sb - after[2] / sa;
+        const bool   ok     = n > 0 && moved > 0.04 && warmer > 0.05 && after[0] > after[1];
         tally.check(ok);
         Con_Printf(
             "humlook dyetest: %s entity %d (%s %s, look %d): %d clothes texels, mean %.3f %.3f %.3f -> %.3f %.3f %.3f "
             "(moved %.3f, warmer %.3f)\n",
-            checkWord(ok, notDrawn),
+            ok ? "PASS" : "FAIL",
             i,
             kind < static_cast<int>(countof(kindNames)) ? kindNames[kind] : "?",
             e->model->name,

@@ -226,3 +226,13 @@ vr/vr_grassburn.cpp
 vr/vr_grassburn.hpp
 vr/vr_treeboughs.cpp
 vr/vr_treeboughs.hpp
+# F3: live and permanent decals, dents, looks, masks and outlines
+vr/vr_permdecals.cpp
+vr/vr_permanent_client.cpp
+vr/vr_decals.cpp
+vr/vr_dents.cpp
+vr/vr_humlook.cpp
+vr/vr_humstudio.cpp
+vr/vr_barrelmask.cpp
+vr/vr_highlights.cpp
+vr/vr_arenaxray.cpp
