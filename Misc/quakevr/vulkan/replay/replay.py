@@ -9,7 +9,7 @@ Runs a recorded frame over and over without the game (replay.c, built with Quake
                    the words may come in another order), is compared with the file; to the bit on the device that
                    recorded it, elsewhere with --tolerance (0.02: of 1, or of the number itself where it is larger) and
                    --share P: so many percent of an image's numbers may be over it (another device's edges and filters)
-  --pictures DIR   writes those images as DIR/<number>_<name>_<level>_<layer>.ppm (not from the headset)
+  --pictures DIR   writes those images as DIR/<number>_<name>_<level>_<layer>.ppm
 
 What a pass is made of can be changed, with the same calls:
   --eyes apart     a pass of two views as two passes, the left eye's and the right eye's
@@ -58,14 +58,31 @@ def there(place, path):
 
 def replay(place, path, words, a, name=""):
     program = program_for(place)
-    if a.pictures and place != "quest":
+    remote = None
+    if a.pictures:
         folder = Path(a.pictures).resolve()
         folder.mkdir(parents=True, exist_ok=True)
-        words = [*words, "-pictures", there(place, folder)]
+        if place == "quest":
+            # Use only our own folder under the existing temporary test directory.
+            # Both calls to adb and the transfer below are inside run_probe.Quest.
+            remote = f"{QUEST_FOLDER}/pictures_{time.time_ns()}"
+            code, text = run_probe.adb("shell", f"mkdir -p {remote}")
+            if code:
+                raise RuntimeError(f"adb mkdir: {text}")
+        words = [*words, "-pictures", remote or there(place, folder)]
     pack = ["-vkpack", there(place, Path(a.pack).resolve())] if a.pack else []
     words = ["-replay", there(place, path), *words, *pack, *([] if a.no_validation else ["-vkdebug"]), *(["-vkmobile"] if place == "mobile" else [])]
     start = time.time()
-    code, text = selftest.run(place, program, words, a)
+    try:
+        code, text = selftest.run(place, program, words, a)
+        if remote:
+            # Differences are the most useful pictures. Pull them on failed checks too.
+            status, details = run_probe.adb("pull", f"{remote}/.", str(folder), timeout=600)
+            if status:
+                raise RuntimeError(f"adb pull: {details}")
+    finally:
+        if remote:
+            run_probe.adb("shell", f"rm -f {remote}/*.ppm && rmdir {remote}")
     log = OUT / f"replay_{path.stem}_{place}{name}.log"
     log.write_text(f"{' '.join(words)}\n{text}\n", encoding="utf-8")
     good = code == 0 and "REPLAY: PASS" in text and (a.no_validation or "vk validation: 0 errors" in text)
@@ -131,8 +148,8 @@ def main():
     for place in places:
         if place not in PLACES:
             p.error(f"--on {place}: one of {', '.join(PLACES)}")
-    if a.pictures and "quest" in places:
-        print("quest: no pictures from there")
+    if a.pictures:
+        a.check = True
     OUT.mkdir(parents=True, exist_ok=True)
     words = ["-times", str(a.times or 100), *(["-check"] if a.check else []), *(["-stores"] if a.stores else [])]
     for name in ("tolerance", "share", "eyes", "foveation", "steps"):

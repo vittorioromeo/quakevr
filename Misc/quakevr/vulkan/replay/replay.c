@@ -254,6 +254,9 @@ static void MakeImages (void)
 		image_t		  *m = &images[i];
 		qvk_image_desc d = m->h.desc;
 		d.name = m->h.name;
+		// The engine rotates three independent images. Replaying a single recorded
+		// frame repeatedly reuses one, so keep its read-to-write dependencies.
+		d.use &= ~(uint32_t) QVK_IN_TURNS;
 		if (opt.stores && d.use & QVK_TILE)
 			d.use &= ~(uint32_t) QVK_TILE; // (kept in memory like the others)
 		if (!m->h.ours)
