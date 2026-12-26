@@ -2680,19 +2680,73 @@ RagdollGrabResult ragdollGrab(edict_t* corpse, edict_t* player, int hand)
     return took;
 }
 
-int ragdollGrabReach(edict_t*         corpse,
-                     edict_t*         player,
-                     int              hand,
-                     const glm::vec3& target,
-                     float            reach,
-                     int              avoidPart,
-                     const glm::vec3& aim)
+namespace
 {
-    const int took = world && corpse && player ? grabRagdollReachImpl(corpse, player, hand, target, reach, avoidPart, aim)
-                                               : 0;
-    // (Flat-screen Grab / Pull's: kept at the grab's arm length, pushed as you walk into it, dragged as you back away,
-    // let go of when too steep or too heavy for the pace, as a big prop's drag: PushKeep.)
-    if (const int index = took > 0 ? grabIndex(NUM_FOR_EDICT(player), hand) : -1; index >= 0)
+// Where the limb held by grab `g` is held (units), and how far left of `player`'s middle that is, by his yaw.
+[[nodiscard]] float heldLeft(const World::RagdollGrab& g, const RagdollBodies& r, const edict_t* player, const glm::vec3& eye)
+{
+    glm::vec2 forward, left;
+    yawAxes(player, forward, left);
+    const glm::vec3 at = world->toU(
+        b3Body_GetWorldPoint(r.body[static_cast<za::SizeT>(g.part)], b3Joint_GetLocalFrameB(g.joint).p));
+    return glm::dot(glm::vec2{at.x - eye.x, at.y - eye.y}, left);
+}
+
+// Both hands of `player` on the ragdoll `num` just now (H): the left hand to the limb on the left as he sees them, the right
+// one to the other (the second limb is the nearest to the first, on either side of it: the wrists crossed half the time).
+void uncrossGrabs(edict_t* player, int num)
+{
+    const int            pnum = NUM_FOR_EDICT(player);
+    const int            a = grabIndex(pnum, 0), b = grabIndex(pnum, 1);
+    const RagdollBodies* r = ragdollOf(num);
+    if (a < 0 || b < 0 || !r)
+    {
+        return;
+    }
+    const World::RagdollGrab off = world->ragdollGrabs[static_cast<za::SizeT>(a)];
+    const World::RagdollGrab on  = world->ragdollGrabs[static_cast<za::SizeT>(b)];
+    if (off.num != num || on.num != num)
+    {
+        return;
+    }
+    glm::vec3 offAt, mainAt;
+    glm::quat turn;
+    handPose(player, 0, offAt, turn);
+    handPose(player, 1, mainAt, turn);
+    glm::vec2 forward, left;
+    yawAxes(player, forward, left);
+    const float hands = glm::dot(glm::vec2{offAt.x - mainAt.x, offAt.y - mainAt.y}, left);
+    if ((heldLeft(off, *r, player, offAt) - heldLeft(on, *r, player, offAt)) * hands >= 0.f)
+    {
+        return;
+    }
+    const b3Vec3 offPoint = b3Joint_GetLocalFrameB(off.joint).p, onPoint = b3Joint_GetLocalFrameB(on.joint).p;
+    endGrab(grabIndex(pnum, 0));
+    endGrab(grabIndex(pnum, 1));
+    const auto hold = [&](int hand, const World::RagdollGrab& was, const b3Vec3& point)
+    {
+        World::RagdollGrab g;
+        g.player = pnum;
+        g.hand   = hand;
+        g.num    = num;
+        g.part   = was.part;
+        g.stuck  = za::max(off.stuck, on.stuck);
+        startHold(g, player, *r, point, false, false);
+        world->ragdollGrabs.pushBack(g);
+    };
+    hold(0, on, onPoint);
+    hold(1, off, offPoint);
+    if (vr_debug_ragdoll.value)
+    {
+        Con_Printf("ragdoll: %d: the hands change limbs, not to cross\n", num);
+    }
+}
+
+// (Flat-screen Grab's: kept at the grab's arm length, pushed as you walk into it, dragged as you back away, let go of
+// when too steep or too heavy for the pace, as a big prop's drag: PushKeep.)
+void keepReachGrab(edict_t* player, int hand)
+{
+    if (const int index = grabIndex(NUM_FOR_EDICT(player), hand); index >= 0)
     {
         World::RagdollGrab&  g = world->ragdollGrabs[static_cast<za::SizeT>(index)];
         const RagdollBodies* r = ragdollOf(g.num);
@@ -2727,6 +2781,32 @@ int ragdollGrabReach(edict_t*         corpse,
                            hand,
                            g.push.arm.x,
                            g.push.arm.y);
+            }
+        }
+    }
+}
+} // namespace
+
+int ragdollGrabReach(edict_t*         corpse,
+                     edict_t*         player,
+                     int              hand,
+                     const glm::vec3& target,
+                     float            reach,
+                     int              avoidPart,
+                     const glm::vec3& aim)
+{
+    const int took = world && corpse && player ? grabRagdollReachImpl(corpse, player, hand, target, reach, avoidPart, aim)
+                                               : 0;
+    if (took > 0)
+    {
+        const int num = NUM_FOR_EDICT(corpse);
+        uncrossGrabs(player, num);
+        for (const int h : {0, 1})
+        {
+            if (const int index = grabIndex(NUM_FOR_EDICT(player), h);
+                index >= 0 && world->ragdollGrabs[static_cast<za::SizeT>(index)].num == num)
+            {
+                keepReachGrab(player, h);
             }
         }
     }

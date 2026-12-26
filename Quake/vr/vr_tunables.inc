@@ -2793,7 +2793,7 @@ QVR_TUNABLE(vr_flat_grab_reach_time, "0.18") // seconds the hand(s) take to reac
 QVR_TUNABLE(vr_flat_grab_reach_lean, "0.6") // m: how far past the arm the body leans to put the hand on a thing at the feet (0..1)
 QVR_TUNABLE(vr_flat_grab_back_time, "0.18") // seconds the hand(s) take to ease back when releasing or missing (0.02..0.6)
 QVR_TUNABLE(vr_flat_grab_reach_fwd, "0.85") // reach-out pose: forward along the look, a share of the arm's reach
-QVR_TUNABLE(vr_flat_grab_reach_out, "-0.08") // reach-out pose: out at its side (negative: slightly inward)
+QVR_TUNABLE(vr_flat_grab_reach_out, "0.1") // reach-out pose: out at its side (negative: inward)
 QVR_TUNABLE(vr_flat_grab_reach_down, "-0.2") // reach-out pose: below its shoulder
 QVR_TUNABLE(vr_flat_grab_hold_fwd, "0.65") // hold pose (a ragdoll or a big prop dragged, a 2H crate): the hands forward along the look, a share of the arm's reach (what they hold comes there)
 QVR_TUNABLE(vr_flat_grab_hold_out, "0.08") // hold pose: out at its side

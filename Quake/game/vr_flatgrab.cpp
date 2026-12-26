@@ -695,23 +695,37 @@ glm::vec3 VR_FlatGrab_PlaceClear (Ent self, Ent e, glm::vec3 eye, glm::vec3 from
 	return G->trace_endpos;
 }
 
+// Whether the main hand is right of the other one as the player sees them (`right`: the view's).
+static bool mainOnRight (Ent self, const glm::vec3& right)
+{
+	QCPP_VM ();
+	return qdot (self->handpos - self->offhandpos, right) >= 0.0f;
+}
+
+// handgrab: which hand takes a thing at `at` (the author, 2026-12-26: the hands "very often" ended up crossed: it was the
+// main one whenever it was free): the one on that side of the view, straight ahead the main one; the free one if only one is.
+static float sideHand (Ent self, const glm::vec3& at, float canMain, float canOff)
+{
+	QCPP_VM ();
+	constexpr float straight = 2.0f; // units off the middle of the view
+	if (canMain == 0.0f || canOff == 0.0f)
+	{
+		return canMain != 0.0f ? G->TRUE_ : G->cVR_OffHand;
+	}
+	bi::makevectors (self->v_angle);
+	const glm::vec3 right = G->v_right;
+	const float across = qdot (at - qc::VRGetHeadPos (self), right);
+	return qbi::fabs (across) < straight || (across > 0.0f) == mainOnRight (self, right) ? G->TRUE_ : G->cVR_OffHand;
+}
+
 // vr_flatgrab.qc:309
 float VR_FlatGrab_TakeRagdoll (Ent self, Ent e, float canMain, float canOff, float reach, glm::vec3 aim)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FlatGrab_TakeRagdoll);
-	float h1, ternary, part1, takenBoth, h2, part2, t0, t2, t4;
+	float h1, part1, takenBoth, h2, part2, t0, t2, t4;
 	int ternary_77512, ternary_77513;
-	// float h1 = canMain ? cVR_MainHand : cVR_OffHand;
-	if (canMain != 0.0f)
-	{
-		ternary = G->TRUE_;
-	}
-	else
-	{
-		ternary = G->cVR_OffHand;
-	}
-	h1 = ternary;
+	h1 = sideHand (self, G->vr_flatgrab_hitpt, canMain, canOff);
 	// if(VR_Carry_Held(self, h1) == e)
 	t0 = qc::VR_Carry_Held (self, h1) == e;
 	if (QI (t0))
@@ -858,7 +872,7 @@ float VR_FlatGrab_TakeDrag (Ent self, Ent e, glm::vec3 eye, glm::vec3 aim, float
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FlatGrab_TakeDrag);
-	float both, half, ternary, took, first, h, can, ternary_77521, side, ternary_77523, t0, t1;
+	float both, half, ternary, took, first, h, can, ternary_77521, side, t0, t1;
 	int grab, ternary_77525, t2;
 	glm::vec3 entry, right, v4;
 	// vector entry = VR_FlatGrab_RayEntry(e, eye, aim);
@@ -910,17 +924,8 @@ float VR_FlatGrab_TakeDrag (Ent self, Ent e, glm::vec3 eye, glm::vec3 aim, float
 		}
 		if (can && F (OFS_RETURN))
 		{
-			// float side = (VRGetHandPos(h) - eye) * right >= 0 ? 1 : -1;
-			if (qdot (((self->handpos * float (h != G->cVR_OffHand)) + (self->offhandpos * float (h == G->cVR_OffHand))) - eye,
-			          right) >= 0.0f)
-			{
-				ternary_77523 = 1.0f;
-			}
-			else
-			{
-				ternary_77523 = -1.0f;
-			}
-			side = ternary_77523;
+			// (handgrab: the right hand's place is right of the left one's, wherever both are now)
+			side = mainOnRight (self, right) == (h == G->TRUE_) ? 1.0f : -1.0f;
 			// if(VR_FlatGrab_DragHold(e, h, entry + right * (side * half)))
 			t1 = qc::VR_FlatGrab_DragHold (self, e, h, entry + (right * (side * half))) != 0.0f;
 			if (QI (t1))
@@ -1452,7 +1457,7 @@ float VR_FlatGrab_TryGrab ()
 		                       qc::VR_Grab_TouchPickup (Ent (e)) != 0.0f;
 		if (inOneHand || qc::VR_FlatGrab_Drags (Ent (e)) == 0.0f)
 		{
-			ok = qc::VR_FlatGrab_StartReach (self, Ent (e), canMain != 0.0f ? G->TRUE_ : G->cVR_OffHand);
+			ok = qc::VR_FlatGrab_StartReach (self, Ent (e), sideHand (self, qc::VR_Forcegrab_Centre (Ent (e)), canMain, canOff));
 		}
 		else
 		{

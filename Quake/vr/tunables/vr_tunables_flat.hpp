@@ -483,7 +483,7 @@ inline constexpr Tunable vr_flat_grab_reach_time{"vr_flat_grab_reach_time", "0.1
 inline constexpr Tunable vr_flat_grab_reach_lean{"vr_flat_grab_reach_lean", "0.6", tunableValue("0.6")};
 inline constexpr Tunable vr_flat_grab_back_time{"vr_flat_grab_back_time", "0.18", tunableValue("0.18")};
 inline constexpr Tunable vr_flat_grab_reach_fwd{"vr_flat_grab_reach_fwd", "0.85", tunableValue("0.85")};
-inline constexpr Tunable vr_flat_grab_reach_out{"vr_flat_grab_reach_out", "-0.08", tunableValue("-0.08")};
+inline constexpr Tunable vr_flat_grab_reach_out{"vr_flat_grab_reach_out", "0.1", tunableValue("0.1")};
 inline constexpr Tunable vr_flat_grab_reach_down{"vr_flat_grab_reach_down", "-0.2", tunableValue("-0.2")};
 inline constexpr Tunable vr_flat_grab_hold_fwd{"vr_flat_grab_hold_fwd", "0.65", tunableValue("0.65")};
 inline constexpr Tunable vr_flat_grab_hold_out{"vr_flat_grab_hold_out", "0.08", tunableValue("0.08")};
