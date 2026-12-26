@@ -11,3 +11,4 @@ One line a landed piece, newest last, written by `Misc/quakevr/vulkan/vk_land.sh
 | 12-26 03:56 | A1 | 72b47df2dd | The contract's headers, stub core, null GL and ledger are in; the game builds and runs on three platforms without OpenGL and draws nothing yet |
 | 12-26 04:18 | B1 | 59b63275da | The real Vulkan device, memory, images, buffers, uploads, reads, streams and frame are in; -vkselftest objects passes on Windows, -vkmobile, lavapipe and Quest 3 |
 | 12-26 04:29 | QPRO | 1e659c0970 | The Quest Pro measured: caps, probes beside the Quest 3's, no OpenGL numbers there; pushed descriptors and big shaders are dear on it |
+| 12-26 05:21 | B4 | 7a993fa703 | Step 2: the shader strings in C are empty, their texts live in Quake/shaders alone; --check refuses a text that comes back; the null GL runs |
