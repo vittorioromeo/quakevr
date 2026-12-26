@@ -63,7 +63,7 @@ typedef enum { QVK_FMT_NONE, QVK_RGBA8, QVK_RGBA8_SRGB, QVK_BGRA8, QVK_RGB10A2, 
     QVK_R32F, QVK_RG16F, QVK_RG32UI, QVK_RGBA16I, QVK_RGBA32UI, QVK_D16, QVK_D32F, QVK_D32F_S8, QVK_D24_S8, QVK_FMT_COUNT } qvk_format;
 typedef enum { QVK_2D, QVK_2D_ARRAY, QVK_CUBE, QVK_3D } qvk_kind;
 enum { QVK_DRAWN = 1, QVK_STORED = 2 /* imageStore */, QVK_TILE = 4 /* lives in the tile only, no memory on a tiler */, QVK_COPIED = 8 /* source or target of copies */,
-    QVK_IN_VERTEX = 16 /* vertex shaders sample it too: only then do its barriers hold them back */, QVK_TILE_READ = 32 /* a later step reads it in the tile (tile_reads) */ };
+    QVK_IN_VERTEX = 16 /* vertex shaders sample it too: only then do its barriers hold them back */, QVK_TILE_READ = 32 /* a later step reads it in the tile (tile_reads) */, QVK_RATE = 64 /* a pass's `rate`: R8UI on the PC, RG8 on the Quest */ };
 typedef uint16_t qvk_sampler;                                  // a sum of these; clamped to the edge without REPEAT or BORDER0. One sampler of each sum in use (64 places)
 enum { QVK_NEAREST = 0, QVK_LINEAR = 1, QVK_MIP_NEAREST = 2, QVK_MIP_LINEAR = 4 /* neither: level 0 alone */, QVK_REPEAT = 8, QVK_BORDER0 = 16, QVK_SHADOW = 32 /* compares, GREATER_OR_EQUAL */,
     QVK_ANISO8 = 64, QVK_ANISO16 = 128, QVK_BY_MODE = 256 /* gl_texturemode's filters; without QVK_MIP_*: its magnification alone */, QVK_TUNED = 512 /* the settings' anisotropy, LOD bias */,

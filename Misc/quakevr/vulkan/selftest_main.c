@@ -21,7 +21,9 @@
 #else
 #include <dlfcn.h>
 #include <pthread.h>
+#include <sys/stat.h>
 #include <time.h>
+#include <unistd.h>
 #endif
 
 int			 com_argc;
@@ -149,6 +151,33 @@ int SDL_UnlockMutex (SDL_mutex *m)
 	return 0;
 }
 void SDL_DestroyMutex (SDL_mutex *m) { free (m); }
+
+typedef struct {
+	SDL_ThreadFunction fn;
+	void			  *data;
+	HANDLE			   handle;
+} thread_t;
+
+static DWORD WINAPI RunThread (void *t) { return (DWORD) ((thread_t *) t)->fn (((thread_t *) t)->data); }
+
+#undef SDL_CreateThread
+SDL_Thread *SDL_CreateThread (SDL_ThreadFunction fn, const char *name, void *data, pfnSDL_CurrentBeginThread begin, pfnSDL_CurrentEndThread end)
+{
+	thread_t *t = (thread_t *) calloc (1, sizeof (*t));
+	(void) name, (void) begin, (void) end;
+	t->fn = fn;
+	t->data = data;
+	t->handle = CreateThread (NULL, 0, RunThread, t, 0, NULL);
+	return (SDL_Thread *) t;
+}
+void SDL_WaitThread (SDL_Thread *thread, int *status)
+{
+	thread_t *t = (thread_t *) thread;
+	(void) status;
+	WaitForSingleObject (t->handle, INFINITE);
+	CloseHandle (t->handle);
+	free (t);
+}
 #else
 double Sys_DoubleTime (void)
 {
@@ -170,7 +199,34 @@ SDL_mutex *SDL_CreateMutex (void)
 int	 SDL_LockMutex (SDL_mutex *m) { return pthread_mutex_lock ((pthread_mutex_t *) m); }
 int	 SDL_UnlockMutex (SDL_mutex *m) { return pthread_mutex_unlock ((pthread_mutex_t *) m); }
 void SDL_DestroyMutex (SDL_mutex *m) { free (m); }
+
+typedef struct {
+	SDL_ThreadFunction fn;
+	void			  *data;
+	pthread_t		   handle;
+} thread_t;
+
+static void *RunThread (void *t) { return (void *) (intptr_t) ((thread_t *) t)->fn (((thread_t *) t)->data); }
+
+SDL_Thread *SDL_CreateThread (SDL_ThreadFunction fn, const char *name, void *data)
+{
+	thread_t *t = (thread_t *) calloc (1, sizeof (*t));
+	(void) name;
+	t->fn = fn;
+	t->data = data;
+	pthread_create (&t->handle, NULL, RunThread, t);
+	return (SDL_Thread *) t;
+}
+void SDL_WaitThread (SDL_Thread *thread, int *status)
+{
+	thread_t *t = (thread_t *) thread;
+	(void) status;
+	pthread_join (t->handle, NULL);
+	free (t);
+}
 #endif
+int SDL_AtomicSet (SDL_atomic_t *a, int v) { return __atomic_exchange_n (&a->value, v, __ATOMIC_SEQ_CST); }
+int SDL_AtomicGet (SDL_atomic_t *a) { return __atomic_load_n (&a->value, __ATOMIC_SEQ_CST); }
 
 // There is no window here.
 int		 SDL_Vulkan_LoadLibrary (const char *path) { return path ? -1 : -1; }
@@ -182,6 +238,54 @@ SDL_bool SDL_Vulkan_GetInstanceExtensions (SDL_Window *window, unsigned int *cou
 }
 void		SDL_Vulkan_UnloadLibrary (void) {}
 const char *SDL_GetError (void) { return "no SDL here"; }
+
+// What the pipelines' threads and their file need beside (vk_pipeline.c).
+int	 com_numbasedirs;
+char com_basedirs[MAX_BASEDIRS][MAX_OSPATH];
+
+FILE *Sys_fopen (const char *path, const char *mode) { return fopen (path, mode); }
+int	  SDL_SetThreadPriority (SDL_ThreadPriority priority) { return (int) priority * 0; }
+#ifdef _WIN32
+int	  Sys_rename (const char *oldname, const char *newname) { return MoveFileExA (oldname, newname, MOVEFILE_REPLACE_EXISTING) ? 0 : -1; }
+void  Sys_mkdir (const char *path) { CreateDirectoryA (path, NULL); }
+int	  SDL_GetCPUCount (void)
+{
+	SYSTEM_INFO info;
+	GetSystemInfo (&info);
+	return (int) info.dwNumberOfProcessors;
+}
+SDL_cond *SDL_CreateCond (void)
+{
+	CONDITION_VARIABLE *c = (CONDITION_VARIABLE *) calloc (1, sizeof (*c));
+	InitializeConditionVariable (c);
+	return (SDL_cond *) c;
+}
+int SDL_CondSignal (SDL_cond *c)
+{
+	WakeConditionVariable ((CONDITION_VARIABLE *) c);
+	return 0;
+}
+int SDL_CondBroadcast (SDL_cond *c)
+{
+	WakeAllConditionVariable ((CONDITION_VARIABLE *) c);
+	return 0;
+}
+int SDL_CondWait (SDL_cond *c, SDL_mutex *m) { return SleepConditionVariableCS ((CONDITION_VARIABLE *) c, (CRITICAL_SECTION *) m, INFINITE) ? 0 : -1; }
+#else
+int	 Sys_rename (const char *oldname, const char *newname) { return rename (oldname, newname); }
+void Sys_mkdir (const char *path) { mkdir (path, 0777); }
+int	 SDL_GetCPUCount (void) { return (int) sysconf (_SC_NPROCESSORS_ONLN); }
+SDL_cond *SDL_CreateCond (void)
+{
+	pthread_cond_t *c = (pthread_cond_t *) calloc (1, sizeof (*c));
+	pthread_cond_init (c, NULL);
+	return (SDL_cond *) c;
+}
+int SDL_CondSignal (SDL_cond *c) { return pthread_cond_signal ((pthread_cond_t *) c); }
+int SDL_CondBroadcast (SDL_cond *c) { return pthread_cond_broadcast ((pthread_cond_t *) c); }
+int SDL_CondWait (SDL_cond *c, SDL_mutex *m) { return pthread_cond_wait ((pthread_cond_t *) c, (pthread_mutex_t *) m); }
+#endif
+void SDL_DestroyCond (SDL_cond *c) { free (c); }
 
 #undef main
 int main (int argc, char **argv)

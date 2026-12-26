@@ -10,6 +10,7 @@
 #if VK_DEVELOPER
 static const vk_selftest tests[] = {
 	{"objects", vk_selftest_objects},
+	{"draws", vk_selftest_draws},
 };
 
 static int checks, failures;
