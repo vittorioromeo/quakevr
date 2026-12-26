@@ -763,8 +763,6 @@ Quake/vr/iw/gl_shaders_queue.c|gl_queue_maxcheck 1
 Quake/vr/iw/gl_shaders_queue.c|gl_queue_maxgap 1
 Quake/vr/iw/gl_shaders_queue.c|gl_shaders_queueing 1
 Quake/vr/iw/gl_shaders_queue.c|gl_vr_programs_pending 1
-Quake/vr/iw/gl_texmgr_skippedbind.c|gl_stalelatent 1
-Quake/vr/iw/gl_texmgr_skippedbind.c|gl_staleskips 1
 Quake/vr/iw/gl_vidsdl_fbshadow.c|gl_readframebuffer 1
 Quake/vr/iw/host_autosave.c|@SV_Move 1
 Quake/vr/iw/host_autosave.c|@qcvm 8
