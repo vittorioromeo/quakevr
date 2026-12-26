@@ -154,3 +154,20 @@ No change in play is expected. From `bf6715c4`, with `zancle_vendor.py --update`
   as `monster_hogre`, but its function is `ad_monster_hogre`. Any campaign's name counts now (`rules::spawnedByAny`, `vr_scenario.cpp`).
 - A test that needs an add-on you don't have says so in plain words. `vr_scenario validate`, with a game running, checks every
   scene's names there too (`SCNLIVE`, in `scenario_check.sh`).
+
+## ogreup: a knocked-down ogre gets up without jumping or flipping (agent/ogreup, 2026-12-26)
+
+An ogre that fell on its front or side was thrown up in the air, or went over its own head, as it got up. Now it rolls over on the
+floor, then stands up.
+- **Cause**, two faults in the roll that comes before the get-up. It turned about the farthest part of the body on that side: for an
+  ogre an arm flung out with its weapon, 30 units off, so the turn lifted the whole body. And the get-up's first frame was fitted to
+  the body as it lay, before the roll, left and right swapped: up to 90 degrees off, and the body was spun round to reach it.
+- **Mend** (`vr_ragactive.cpp` `rollOver`, `rollOverAngle`; `vr_box3d_knockdown.cpp` `rolledOver`): the roll is about the trunk's edge, the
+  frame is fitted to where the roll will leave the body, and lying on its side it rolls too. Each fault alone brought bad rises back.
+- **Who**: the ogres, the knight and the enforcer (a few of theirs broke the same limits). The grunts' were clean: not changed.
+- **Measured**: 36 rises of armed ogres before and after: 6 flips, now none; both feet off the floor up to 1.35 s, 6.3 units over its
+  standing height, 57 units/s up; now 0.39 s, 3.8, 41. The 0.39 s is hips lying high, so the test counts from 3/4 of the standing
+  height, not 0.6. In it 71 of 72 ogre rises pass; one ends 4.1 units high (limit 4.0): armed ogres end every rise 1.5 to 4 high, rolled
+  or not, as before. Mean time 2.9 s as before; one that lay on its side and now rolls takes up to 0.8 s longer.
+- **Test**: `Misc/quakevr/ragdoll/rise_test.sh` (`ALL=1`: the others' numbers too). Scene `ogre_getup`.
+- **Left**: the hell knight's get-up is a jump of its own: its death played backwards, its pelvis at 95 to 103 units/s, no roll in it.
