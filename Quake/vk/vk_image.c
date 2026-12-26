@@ -87,6 +87,11 @@ static VkDescriptorPool tablepool;
 static uint32_t		   *freeplaces, numfreeplaces, maxfreeplaces, nextplace;
 static VkDescriptorImageInfo *places; // what each has, for the sets of vk_descriptor.c
 static vk_slots			images = {.bytes = sizeof (image_t)};
+static struct {
+	qvk_image	image;
+	qvk_view_of of;
+} *placeof; // what each place shows, for the checker, the recorder, dumps
+static uint32_t maxplaceof;
 static uint32_t		   *touched;
 static int				numtouched, maxtouched;
 static VkFormat			d24s8; // or what stands for it
@@ -405,6 +410,8 @@ static void FreePlace (uint32_t place)
 		return;
 	if (black)
 		SetPlace (place, black->parts[0].view, black->s.home);
+	if (place < maxplaceof) // (whoever still finds it in an old buffer: the recorder)
+		placeof[place].image = (qvk_image) {0};
 	if (numfreeplaces == maxfreeplaces)
 	{
 		maxfreeplaces = q_max (maxfreeplaces * 2, 1024u);
@@ -491,6 +498,14 @@ static qvk_tex SamplerPlace (qvk_sampler s)
 void qvk_sampler_settings (int filtermode, float anisotropy, float worldbias, float canvasbias)
 {
 	wanted = (settings_t) {filtermode, anisotropy, worldbias, canvasbias};
+}
+
+void vk_sampler_settings_now (int *filtermode, float *anisotropy, float *worldbias, float *canvasbias)
+{
+	*filtermode = settings.filtermode;
+	*anisotropy = settings.anisotropy;
+	*worldbias = settings.worldbias;
+	*canvasbias = settings.canvasbias;
 }
 
 void vk_images_frame (void)
@@ -599,14 +614,60 @@ VkImageView vk_image_view (qvk_image i, const qvk_view_of *v, bool attachment)
 
 VkImageView qvk_native_view (qvk_image i, const qvk_view_of *v) { return vk_image_view (i, v, false); }
 
-static uint32_t PartPlace (image_t *img, part_t *p)
+static void PlaceShows (uint32_t place, qvk_image i, const qvk_view_of *of)
+{
+	if (place >= maxplaceof)
+	{
+		maxplaceof = q_max (maxplaceof * 2, q_max (place + 1, 1024u));
+		placeof = realloc (placeof, maxplaceof * sizeof (*placeof));
+		if (!placeof)
+			Sys_Error ("vk: out of memory");
+	}
+	placeof[place].image = i;
+	placeof[place].of = *of;
+}
+
+static uint32_t PartPlace (image_t *img, part_t *p, qvk_image i)
 {
 	if (p->place == NO_PLACE)
 	{
 		p->place = NewPlace ();
 		SetPlace (p->place, p->view, img->s.home);
+		PlaceShows (p->place, i, &p->of);
 	}
 	return p->place;
+}
+
+bool vk_place_at (uint32_t place, qvk_image *i, qvk_view_of *v)
+{
+	if (place >= q_min (nextplace, maxplaceof))
+		return false;
+	*i = placeof[place].image;
+	*v = placeof[place].of;
+	return true;
+}
+
+void vk_places_from (uint32_t first) { nextplace = q_max (nextplace, first); }
+
+void vk_place_show (uint32_t place, qvk_image i, const qvk_view_of *v)
+{
+	image_t *img = Slot (i, "vk_place_show");
+	part_t	*p = img ? Part (img, v, false) : NULL;
+	if (!p || place >= vk_tablemax)
+		return;
+	vk_places_from (place + 1);
+	PlaceShows (place, i, &p->of);
+	SetPlace (place, p->view, img->s.home);
+}
+
+int			vk_samplers (void) { return numsamplers; }
+qvk_sampler vk_sampler_at (uint32_t place) { return place < (uint32_t) numsamplers ? samplerkeys[place] : 0; }
+bool		vk_image_alive (qvk_image i) { return vk_slot_of (&images, i.id) != NULL; }
+
+vk_image_slot *vk_image_each (uint32_t *at, qvk_image *i)
+{
+	image_t *img = (image_t *) vk_slot_each (&images, at, &i->id);
+	return img ? &img->s : NULL;
 }
 
 static bool Sampled (const image_t *img)
@@ -633,7 +694,7 @@ qvk_tex qvk_sample_part (qvk_image i, qvk_sampler s, const qvk_view_of *v)
 	if (!p)
 		return SamplerPlace (s);
 	img->s.usedframe = qvk_frame_number ();
-	return PartPlace (img, p) | SamplerPlace (s);
+	return PartPlace (img, p, i) | SamplerPlace (s);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -746,6 +807,7 @@ void qvk_image_write (qvk_image i, int level, int layer, qvk_rect r, const void 
 		vk_error ("qvk_image_write: \"%s\" has %s", img->s.name, d->samples > 1 ? "several samples" : "depth");
 		return;
 	}
+	vk_check_image (NULL, i, level, layer, &r, VK_WRITES, "qvk_image_write");
 	tight = vk_texel_bytes (d->format) * (uint32_t) r.w;
 	rowbytes = rowbytes ? rowbytes : (int) tight;
 	most = (int) q_max (PIECE_BYTES / tight, 1u);
@@ -802,8 +864,10 @@ static void Clear (image_t *img, uint32_t id, const float rgba[4], uint32_t sten
 void qvk_image_clear (qvk_image i, const float rgba[4])
 {
 	image_t *img = Slot (i, "qvk_image_clear");
-	if (img && Writable (img, "qvk_image_clear"))
-		Clear (img, i.id, rgba, 0);
+	if (!img || !Writable (img, "qvk_image_clear"))
+		return;
+	vk_check_image (NULL, i, -1, -1, NULL, VK_CLEARS, "qvk_image_clear");
+	Clear (img, i.id, rgba, 0);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -891,7 +955,7 @@ qvk_image qvk_image_create (const qvk_image_desc *want)
 	img->fresh = true;
 	Touch (img, out.id);
 	vk_uploads (); // (the round isn't empty: it takes the image home)
-	img->s.whole = PartPlace (img, Part (img, NULL, false));
+	img->s.whole = PartPlace (img, Part (img, NULL, false), out);
 	if (VK_DEVELOPER)
 		Clear (img, out.id, loud, 0xCD);
 	return out;
@@ -948,6 +1012,8 @@ static void Destroy (qvk_image *i, bool ours, const char *what)
 {
 	image_t *img = i->id ? Slot (*i, what) : NULL;
 	grave_t *g;
+	if (img && vk_recording)
+		vk_record_gone (*i);
 	if (img && img->s.ours != ours)
 		vk_error ("%s: \"%s\" is %s", what, img->s.name, ours ? "a runtime's: qvk_image_unwrap" : "ours: qvk_image_destroy");
 	else if (img)
@@ -1107,6 +1173,7 @@ void vk_images_open (void)
 				msdummies[k][n] = Dummy ("empty, 4 samples", dummyformats[n], k ? QVK_2D_ARRAY : QVK_2D, 4, 1.f, &msdummytex[k][n], QVK_NEAREST);
 	for (k = 0; k < 3; k++) // compares GREATER_OR_EQUAL with 0: lit
 		shadowdummies[k] = Dummy ("empty shadow map", QVK_D16, (qvk_kind) k, 1, 1.f, &shadowdummytex[k], QVK_SHADOW);
+	vk_places_from (VK_FIRST_PLACE);
 }
 
 void vk_images_close (void)
@@ -1128,6 +1195,9 @@ void vk_images_close (void)
 		vkDestroySampler (vk.device, samplers[k], NULL);
 	free (freeplaces);
 	free (touched);
+	free (placeof);
+	placeof = NULL;
+	maxplaceof = 0;
 	free (places);
 	freeplaces = touched = NULL;
 	places = NULL;

@@ -57,17 +57,18 @@ def make_pack(platform, own=False):
     return linux
 
 
-def build(platform):
+def build(platform, name="vkselftest", more=(), defines=()):
+    """more, defines: another program of the same files (replay/replay.py)"""
     folder = OUT / "build" / platform
     folder.mkdir(parents=True, exist_ok=True)
-    program = folder / ("vkselftest.exe" if platform == "windows" else "vkselftest")
+    program = folder / (f"{name}.exe" if platform == "windows" else name)
     pack = make_pack(platform)
-    sources = [*sorted((QUAKE / "vk").glob("*.c")), HERE / "selftest_main.c"]
+    sources = [*sorted((QUAKE / "vk").glob("*.c")), HERE / "selftest_main.c", *more]
     headers = [*(QUAKE / "vk").glob("*.h"), *(QUAKE / "vk").glob("*.inc"), pack / "qvk_pack_data.h", pack / "qvk_programs.h", Path(__file__)]
     if build_probe.is_new(program, [*sources, *headers], False):
         return program
     # What the game's build tells the stub (vr.cmake): which files of the core are there.
-    defines = [f"-DQVK_HAVE_{s.stem.upper()}" for s in sources[:-1]]
+    defines = [*(f"-DQVK_HAVE_{s.stem.upper()}" for s in (QUAKE / "vk").glob("*.c")), *defines]
     includes = [QUAKE, QUAKE / "vk", QUAKE / "vr" / "external", pack]
     sdl = TREE / "Windows" / "SDL2" / "include" if platform == "windows" else SDL / "include"  # (its headers alone: nothing of it is called)
     flags = ["-O2", "-g1", "-Wall", "-Wextra", "-Wno-missing-field-initializers", "-Wno-sign-compare", "-Wno-unused-parameter", "-Wno-pragma-pack",
@@ -82,7 +83,7 @@ def build(platform):
     else:
         command = ["wsl", "-d", WSL, "--", "clang", "-std=gnu17", *flags, *(f"-I{wsl_path(i)}" for i in includes), "-I/usr/include/SDL2", *(wsl_path(s) for s in sources),
                    "-ldl", "-lm", "-lpthread", "-o", wsl_path(program)]
-    said = build_probe.run(command, f"vkselftest for {platform}")
+    said = build_probe.run(command, f"{name} for {platform}")
     if said:
         print("\n".join(said.splitlines()[:60]))
     return program

@@ -310,6 +310,7 @@ void vk_stream_begin (qvk_cmd *c)
 	c->wrotestages = 0;
 	c->wrote = 0;
 	memset (&c->sent, 0, sizeof (c->sent));
+	vk_query_resume (c, false);
 	vk_states[c->stream].dispatched = false;
 }
 
@@ -333,11 +334,34 @@ void vk_settle (qvk_cmd *c)
 	c->wrote = 0;
 }
 
+// What the streams have recorded stays as it is, and so does what was destroyed since: they still use it.
+void vk_run_now (void (*record) (VkCommandBuffer cb, void *ctx), void *ctx)
+{
+	const VkCommandBuffer cb = BeginCommands ("the recorder");
+	record (cb, ctx);
+	vk_must (vkEndCommandBuffer (cb), "vkEndCommandBuffer");
+	Submit (&cb, 1, "the recorder");
+	vk_wait_for (submitted);
+}
+
+static void RecordRound (void)
+{
+	const char *inpass = NULL;
+	int			s;
+	for (s = 0; s < QVK_STREAMS; s++)
+		if (streams[s].open)
+			inpass = streams[s].chain[streams[s].step].name;
+	FlushUploads (); // (they come before everything: the file's images and buffers are as they left them)
+	vk_record_round (inpass);
+}
+
 // Everything that is recorded, in the streams' order; what was destroyed so far goes when it is done.
 static void SubmitAll (const char *what)
 {
 	VkCommandBuffer cbs[QVK_STREAMS + 1];
 	int				count = 0, s;
+	if (vk_recording)
+		RecordRound ();
 	if ((cbs[count] = EndUploads ()) != VK_NULL_HANDLE)
 		count++;
 	for (s = 0; s < QVK_STREAMS; s++)
@@ -345,6 +369,7 @@ static void SubmitAll (const char *what)
 		qvk_cmd *c = &streams[s];
 		if (!c->cb)
 			continue;
+		vk_query_break (c, false);
 		vk_settle (c);
 		vk_must (vkEndCommandBuffer (c->cb), "vkEndCommandBuffer");
 		cbs[count++] = c->cb;
@@ -355,6 +380,7 @@ static void SubmitAll (const char *what)
 		Submit (cbs, count, what);
 	StagingSubmitted ();
 	DeferredSubmitted ();
+	vk_check_round ();
 }
 
 static void ExpectClosed (const char *what)
@@ -389,6 +415,7 @@ static void OpenFrame (void)
 	vk_images_frame ();
 	vk_sets_frame (current);
 	vk_query_reset (current);
+	vk_copies_frame ();
 }
 
 bool qvk_frame_end (void)
@@ -397,10 +424,12 @@ bool qvk_frame_end (void)
 		return false;
 	ExpectClosed ("qvk_frame_end");
 	SubmitAll (va ("end of frame %u", (unsigned) framenumber));
+	vk_record_frame (false);
 	vk_ring_end ();
 	framenumber++;
 	current = (current + 1) % VK_FRAMES;
 	OpenFrame ();
+	vk_record_frame (true);
 	vk_validation_print ();
 	return !vk_lost;
 }
@@ -419,6 +448,7 @@ void vk_trim (void)
 	SubmitAll ("trim");
 	qvk_wait_idle ();
 	vk_ring_trim ();
+	vk_copies_trim ();
 	DropStaging (0);
 	SubmitAll ("trim"); // (their buffers are deferred like any)
 	RunDeferred ();
@@ -588,6 +618,8 @@ VkCommandBuffer qvk_native_begin (qvk_cmd *c, const qvk_image *reads, int numrea
 	}
 	vk_stream_begin (c);
 	vk_settle (c);
+	if (vk_recording)
+		vk_record_left_out ("a vendor's commands (qvk_native_begin)");
 	native.open = true;
 	native.count = 0;
 	for (i = 0; i < numreads + numwrites; i++)
@@ -596,6 +628,7 @@ VkCommandBuffer qvk_native_begin (qvk_cmd *c, const qvk_image *reads, int numrea
 		const qvk_image image = wrote ? writes[i - numreads] : reads[i];
 		if (!vk_image (image))
 			continue;
+		vk_check_image (c, image, wrote ? 0 : -1, -1, NULL, wrote ? VK_WRITES : VK_READS, "qvk_native_begin");
 		vk_image_to (c, image, wrote ? VK_IMAGE_LAYOUT_GENERAL : VK_IMAGE_LAYOUT_READ_ONLY_OPTIMAL, VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT,
 					 wrote ? VK_ACCESS_2_MEMORY_READ_BIT | VK_ACCESS_2_MEMORY_WRITE_BIT : VK_ACCESS_2_SHADER_SAMPLED_READ_BIT);
 		native.images[native.count++] = image;

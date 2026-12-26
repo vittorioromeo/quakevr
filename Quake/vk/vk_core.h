@@ -31,10 +31,19 @@ void	 vk_validation_apart (const char *pass, const char *image); // a step that 
 void	 vk_expect (const char *part);						  // a deliberate fault: messages with this text are expected from now on
 uint32_t vk_expect_end (void);								  // how many came
 
-// ---- vk_error's count (vk_check.c, till then vk_stub.c), for the self-tests' deliberate faults
+// ---- vk_check.c. vk_error (vk_local.h) ends a developer build but for a self-test and with -vkgoon
 extern uint32_t vk_errors;
 extern char		vk_errortext[1024]; // the last one
-extern bool		vk_errors_expected; // counted and kept, neither printed nor a developer build's end
+extern bool		vk_errors_expected; // counted and kept, neither printed nor a developer build's end: the self-tests' deliberate faults
+extern bool		vk_checking;		// developer builds without -vknocheck
+void vk_check_open (void);
+void vk_check_close (void);
+void vk_check_stencil (qvk_cmd *c, uint8_t stencil);														// qvk_stencil_default (vk_pass.c)
+typedef enum { VK_READS, VK_WRITES, VK_CLEARS } vk_touch;
+void vk_check_image (const qvk_cmd *c /* NULL: the uploads */, qvk_image i, int level /* -1: all */, int layer /* -1: all */, const qvk_rect *r /* NULL: all of it */, vk_touch how,
+					 const char *what); // a copy, an upload, a vendor's
+void vk_check_buffer_write (qvk_range r, const char *what);													// the uploads
+void vk_check_round (void);																					// what was recorded is submitted
 
 // ---- vk_memory.c
 typedef struct {
@@ -72,6 +81,15 @@ void	 vk_images_settle (void); // all that was written or made this round goes h
 void	 vk_images_frame (void);  // a frame opens: the settings' samplers
 uint32_t vk_images_live (void);
 qvk_tex	 vk_dummy (qvk_kind kind, int number /* VK_NUMBER_* */, bool ms, bool shadow); // what a block's empty field reads: (0,0,0,1), a shadow map's is all lit
+bool	 vk_place_at (uint32_t place, qvk_image *i, qvk_view_of *v);					// what a qvk_tex shows (its low 20 bits); the image may be gone
+int		 vk_samplers (void);
+qvk_sampler	   vk_sampler_at (uint32_t place); // a qvk_tex's high 12 bits
+bool		   vk_image_alive (qvk_image i);   // a stale handle is no error here
+vk_image_slot *vk_image_each (uint32_t *at, qvk_image *i); // from *at = 0 on, till NULL
+#define VK_FIRST_PLACE 32 // of the images that aren't the dummies: a recorded frame's places mean the same on every device
+void	 vk_sampler_settings_now (int *filtermode, float *anisotropy, float *worldbias, float *canvasbias);
+void	 vk_places_from (uint32_t first);													// the replayer: new images have no place below this one,
+void	 vk_place_show (uint32_t place, qvk_image i, const qvk_view_of *v);					// where it puts what the recorded frame had there
 VkFormat vk_format (qvk_format f);														// the device's: D24_S8 is D32F_S8 where there is none
 bool	 vk_has_stencil (qvk_format f);
 uint32_t vk_texel_bytes (qvk_format f); // in a buffer; of a depth format: of its depth
@@ -84,6 +102,9 @@ void			vk_buffers_open (void);
 void			vk_buffers_clean (void);
 void			vk_buffers_close (void);
 uint32_t		vk_buffers_live (void);
+bool			vk_buffer_alive (qvk_buffer b);
+bool			vk_buffer_mapped (qvk_buffer b); // memory that the CPU writes by qvk_ptr: a frame's
+vk_buffer_slot *vk_buffer_each (uint32_t *at, qvk_buffer *b);
 vk_buffer_slot *vk_buffer_slot_of (qvk_buffer b, const char *what); // NULL and an error for a stale handle
 qvk_buffer		vk_chunk_create (const char *name, uint32_t size, vk_memkind kind);
 void			vk_ring_end (void);
@@ -100,14 +121,46 @@ void	 vk_stream_begin (qvk_cmd *c); // its command buffer, if it has none. First
 void	 vk_trim (void);			  // tests, a map's end (outside passes): waits, frees all that was destroyed, and gives back every chunk and block that nobody uses
 uint64_t vk_uploads_epoch (void);	  // copies of one epoch have no barrier between them
 void	 vk_uploads_again (void);	  // a barrier between the copies before and those after: a new epoch
+void	 vk_run_now (void (*record) (VkCommandBuffer cb, void *ctx), void *ctx); // the recorder: a command buffer of its own, before what the streams have recorded; waits for it
 void	 vk_uploads_older (void);	  // once a round: what is written next may still be read by frames that run
-
 qvk_cmd *vk_stream (qvk_stream s);	  // as it is, with or without a command buffer, a pass open or not
+
+// ---- vk_copy.c
+extern double vk_ticketpatience; // seconds after which a ticket that nobody freed is an error (a self-test's: none)
+bool		  vk_can_scale (qvk_format to, qvk_format from, bool linear); // qvk_scale and (to itself, linear) qvk_mips: lavapipe can't R11G11B10F
+void		  vk_image_plant (qvk_cmd *c, qvk_image i, int level, int layer, qvk_format as, const void *rows); // a whole level, depth and stencil too
+void		  vk_copies_frame (void); // a frame opens
+void		  vk_copies_trim (void);
+void		  vk_copies_close (void);
+
+// ---- vk_dump.c
+void	 vk_dump_commands (void);			  // vr_dump, vr_dump_test
+int		 vk_dump_test (const char *folder);	  // how many checks failed
+uint64_t vk_fnv (const void *data, size_t size); // FNV-1a
+
+// ---- vk_record.c. vk_record.h: the file
+extern bool vk_recording; // this frame's calls go into a file
+void		vk_record_commands (void);			 // vr_record_frame
+bool		vk_record_ask (const char *path);	 // the next frame, from this one's end on
+bool		vk_record_good (void);				 // the last one was written, whole
+void		vk_record_frame (bool opens);		 // a frame has opened; it was submitted, and all it used is still there
+void		vk_record_round (const char *inpass); // what is recorded will be submitted next; inpass: the open pass that this interrupts, or NULL
+void		vk_record_left_out (const char *what); // a call that the file can't hold
+void		vk_record_gone (qvk_image i); // it is being destroyed: what this frame drew may still name its places
+void		vk_record_viewports (qvk_cmd *c, const qvk_rect *r, int count);
+void		vk_record_clear (qvk_cmd *c, int target, qvk_rect r, const float value[4]);
+void		vk_record_copy (qvk_cmd *c, qvk_image to, int tolevel, int tolayer, qvk_rect tr, qvk_image from, int fromlevel, int fromlayer, qvk_rect fr, int how); // VKR_*
+void		vk_record_mips (qvk_cmd *c, qvk_image i, int layer);
+void		vk_record_upload (qvk_image i, qvk_buffer b); // one of them is written before this round's passes
+void		vk_record_pass (qvk_cmd *c, bool begin);
+void		vk_record_stencil (qvk_cmd *c, uint8_t stencil);
+void		vk_record_draw (qvk_cmd *c, const qvk_draw_desc *d);
+void		vk_record_dispatch (qvk_cmd *c, const qvk_dispatch_desc *d);
 
 // ---- vk_query.c. Where a pass begins and ends (vk_pass.c): vk_pass_time (c, true) before its render pass, vk_pass_time (c, false) behind it
 void		vk_query_leave (qvk_cmd *c, bool jumped);	 // before every step's end, the last one's too; jumped: qvk_passes_abort
 void		vk_query_abort (qvk_cmd *c);				 // qvk_passes_abort, for every stream, once its pass has ended
-void		vk_query_break (qvk_cmd *c);				 // vk_passes_break, before it ends the render pass
+void		vk_query_break (qvk_cmd *c, bool inpass);  // vk_passes_break (c, true), before it ends the render pass
 void		vk_query_resume (qvk_cmd *c, bool inpass); // vk_passes_resume (c, true), once the render pass is open again
 void		vk_query_close (void);
 const char *vk_label (const qvk_cmd *c); // the innermost open one, or NULL
@@ -222,5 +275,11 @@ typedef struct {
 	void (*run) (void);
 } vk_selftest;
 void vk_selftest_objects (void); // vk_selftest_objects.c
+void vk_selftest_copies (void);	 // vk_selftest_copies.c
+void vk_selftest_queries (void); // vk_selftest_queries.c
+void vk_selftest_checker (void); // vk_selftest_checker.c
+void vk_selftest_dump (void);	 // vk_dump.c
+void vk_selftest_record (void);	 // vk_selftest_record.c
+
 void vk_selftest_draws (void);
 void vk_check (bool good, const char *fmt, ...) FUNC_PRINTF (2, 3); // one check of the running self-test

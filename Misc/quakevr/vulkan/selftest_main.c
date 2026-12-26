@@ -7,6 +7,7 @@
 #include "q_stdinc.h"
 #include "sys.h"
 #include "common.h"
+#include "cmd.h"
 #include "console.h"
 #include "platform.h"
 #include "vk/vk_selftest.h"
@@ -28,6 +29,8 @@
 
 int			 com_argc;
 const char **com_argv;
+
+char com_gamedir[MAX_OSPATH] = ".";
 
 int COM_CheckParm (const char *parm)
 {
@@ -85,7 +88,29 @@ size_t q_strlcat (char *dst, const char *src, size_t size)
 	return n + (n < size ? q_strlcpy (dst + n, src, size - n) : strlen (src));
 }
 
+// (vr_crash.cpp's: the callers' names need the game's symbols)
+unsigned VR_DescribeCallers (char *out, int outSize, int skip, int depth)
+{
+	(void) skip, (void) depth;
+	if (outSize)
+		out[0] = 0;
+	return 0;
+}
+
 int Q_atoi (const char *str) { return atoi (str); }
+
+// No console: the self-tests call what the commands call.
+cmd_function_t *Cmd_AddCommand2 (const char *name, xcommand_t function, cmd_source_t source, qboolean interceptable)
+{
+	(void) name, (void) function, (void) source, (void) interceptable;
+	return NULL;
+}
+int			Cmd_Argc (void) { return 0; }
+const char *Cmd_Argv (int arg)
+{
+	(void) arg;
+	return "";
+}
 
 static void Print (const char *fmt, va_list args)
 {
@@ -239,6 +264,10 @@ SDL_bool SDL_Vulkan_GetInstanceExtensions (SDL_Window *window, unsigned int *cou
 void		SDL_Vulkan_UnloadLibrary (void) {}
 const char *SDL_GetError (void) { return "no SDL here"; }
 
+#ifdef QVR_REPLAY
+int VK_Replay (void); // replay/replay.c
+#endif
+
 // What the pipelines' threads and their file need beside (vk_pipeline.c).
 int	 com_numbasedirs;
 char com_basedirs[MAX_BASEDIRS][MAX_OSPATH];
@@ -292,5 +321,9 @@ int main (int argc, char **argv)
 {
 	com_argc = argc;
 	com_argv = (const char **) argv;
+#ifdef QVR_REPLAY
+	return VK_Replay ();
+#else
 	return VK_SelfTest ();
+#endif
 }
