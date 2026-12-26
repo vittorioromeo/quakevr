@@ -3634,7 +3634,7 @@ void guestGrip(int hand, const glm::vec3& pos, const glm::quat& controller, Limb
 } // namespace
 
 // The limb the local player's `hand` holds (a listen server's ragdoll: box3d::ragdollHold; a guest's: guestGrip), as
-// drawn now; or the big prop it drags by its surface (flat-screen Grab / Pull: box3d::propDragHold), drawn on it as on
+// drawn now; or the big prop it drags by its surface (flat-screen Grab: box3d::propDragHold), drawn on it as on
 // a limb. False: none.
 [[nodiscard]] bool limbHold(int hand, LimbHold& out)
 {
@@ -4950,6 +4950,8 @@ constexpr float layPalmWeight   = 3.f;   // per the palm's facing towards the ey
 constexpr float layMoveWeight   = 0.3f;  // per layReach from the present place,
 constexpr float layHandWeight   = 0.2f;  // per layReach from where the hold pose has the hand
 constexpr int   layMostContacts = 18;
+constexpr float layCrossWeight = 3.f; // per layCrossFull cm its place lies less than layCrossKeep cm on its own side of the other hand
+constexpr float layCrossKeep = 5.f, layCrossFull = 15.f; // (both hands on one thing: they don't cross unless they must)
 constexpr float layPastWeight = 1.5f; // per layPalmFar cm its arm is too short for the place (keepOnArm would draw it off there)
 constexpr float layFromEnd = 8.f; // cm: ... and it is this far in from a limb's end at the least
 constexpr float layAlongMost = 40.f; // degrees a headset's hand is turned at most to lie along a limb (it may hold it across)
@@ -5220,8 +5222,9 @@ struct LayContact
                                 wristOffsetFor(hand, basisAngles(glm::mat3_cast(q)));
         return za::fmax(glm::distance(wrist, from) - most, 0.f);
     };
+    const float     viewYaw  = cl.viewangles[YAW];
     const glm::quat thingRel = glm::normalize(
-        glm::inverse(glm::angleAxis(glm::radians(cl.viewangles[YAW]), glm::vec3{0.f, 0.f, 1.f})) * thing);
+        glm::inverse(glm::angleAxis(glm::radians(viewYaw), glm::vec3{0.f, 0.f, 1.f})) * thing);
     // (Taken: the contact as layOnSurface first finds it, the pose he liked.)
     if (!e.laid || !e.layHas || e.layNum != h.num || e.layPart != h.part)
     {
@@ -5269,7 +5272,9 @@ struct LayContact
     }
     glm::vec3 along = glm::length(e.layAlong) > 0.5f ? glm::normalize(thing * e.layAlong) : glm::vec3{0.f};
     // Weighed again: every vr_flat_grab_repose_time, or the thing turned vr_flat_grab_repose_angle seen from the player.
-    const float every = vr_flat_grab_repose_time.value, angle = vr_flat_grab_repose_angle.value;
+    const float     every = vr_flat_grab_repose_time.value, angle = vr_flat_grab_repose_angle.value;
+    const LimbEase& other  = limbEase()[1 - hand];
+    const bool      shared = other.layHas && other.layNum == h.num && other.blend > 0.f;
     if (!real && e.layEase >= 1.f &&
         (e.layForce || (every > 0.f && !e.layCheck.within(every)) ||
          (angle > 0.f && turnDegrees(glm::inverse(e.layThingRel) * thingRel) >= angle)))
@@ -5277,7 +5282,20 @@ struct LayContact
         const bool force = e.layForce;
         e.layForce       = false;
         e.layCheck.mark();
-        e.layThingRel   = thingRel;
+        e.layThingRel = thingRel;
+        // (The other hand on the same thing: this one's side of it, as seen; without, zero.)
+        glm::vec3 mySide{0.f};
+        if (shared)
+        {
+            mySide = anglesBasis(glm::vec3{0.f, viewYaw, 0.f})[1];
+            mySide *= glm::dot(shoulder - handShoulder(1 - hand), mySide) < 0.f ? -1.f : 1.f;
+        }
+        const auto crossed = [&](const glm::vec3& p)
+        {
+            return glm::length(mySide) < 0.5f
+                       ? 0.f
+                       : za::clamp((layCrossKeep * cm - glm::dot(p - other.layWorld, mySide)) / (layCrossFull * cm), 0.f, 1.f);
+        };
         const auto cost = [&](const LayContact& c)
         {
             glm::vec3       a       = along;
@@ -5286,6 +5304,7 @@ struct LayContact
             const glm::vec3 away    = glm::length(c.at - eye) > 1e-3f ? glm::normalize(c.at - eye) : n;
             const float     towards = (1.f - glm::dot(-c.n, away)) * 0.5f;
             return layWristWeight * wrist + layPalmWeight * towards +
+                   layCrossWeight * crossed(c.at - glm::mat3_cast(q) * frame.palm) +
                    layMoveWeight * glm::distance(c.at, at) / (layReach * cm) +
                    layHandWeight * glm::distance(c.at, pos) / (layReach * cm) +
                    layPastWeight * pastArm(c, q) / (layPalmFar * cm);
@@ -5409,6 +5428,7 @@ struct LayContact
     // (And no faster than layDrawnSpeed on it: a limb's facets, a hold's part handed over: no pop.)
     // (Headsets and dragged props track the palm's middle, not the wrist, which swings round the palm as a yanked limb
     // spins in the hand: held back, it pushed the palm 4 cm into the limb.)
+    e.layWorld              = at - glm::mat3_cast(q) * frame.palm;
     const glm::vec3 drawnAt = real || h.drag ? glm::mat3_cast(q) * frame.palm : glm::vec3{0.f};
     glm::vec3       drawnLocal{toLocal * glm::vec4{pos + offset + drawnAt, 1.f}};
     if (e.layDrawnHas)
@@ -5488,10 +5508,10 @@ void limbDrawnHand(int hand, glm::vec3& pos, glm::vec3& angles)
         h.toWorld                 = grasp::shapeToWorld(weaponEnt, false);
         stick                     = tugDrawnMost * units::metresToUnits();
     }
-    // A big prop dragged (flat-screen Grab / Pull): the hand goes to it wherever it is, down to the floor (it lies too
+    // A big prop dragged (flat-screen Grab): the hand goes to it wherever it is, down to the floor (it lies too
     // heavy to hoist to where the hold pose has the hand), as far as the hold keeps it (vr_flat_grab_drag_letgo;
     // pushed, kept as far ahead as it was taken, up to the reach further: vr_flat_grab_push). A ragdoll's limb held by
-    // Grab / Pull and kept so too: as far. (keepOnArm keeps the hand on the wrist either way: flathold3.)
+    // Grab and kept so too: as far. (keepOnArm keeps the hand on the wrist either way: flathold3.)
     if (on && (h.drag || h.kept))
     {
         const float kept = vr_flat_grab_push.value != 0.f ? za::fmax(vr_flat_grab_reach.value, 0.f) : 0.f;

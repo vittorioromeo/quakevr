@@ -1570,7 +1570,7 @@ QVR_CYCLE(vr_foegrab_rip,
           "Tear Limbs Off",
           "Tear an arm, a leg or the head off an enemy you hold by it, alive or dead: one very hard yank with one hand, or hold it "
           "somewhere else with the other hand too and pull your hands apart. It dies of it and the limb stays in your "
-          "hand. Flat-screen: punch while you hold one that is down (Grab / Pull). Zombies and mummies always; grunts, "
+          "hand. Flat-screen: punch while you hold one that is down (Grab). Zombies and mummies always; grunts, "
           "enforcers, knights and death knights only while you have Quad Damage or Berserk, or always (each kind: "
           "Monster Groups > Tear Limbs Off). Needs Limb Gore.",
           {0.f, "Off"},
@@ -16281,8 +16281,8 @@ QVR_TOGGLE(vr_flat_grab_preview,
            "Playing on the desktop screen: what the grab key (mouse 4) would take now glows with the force grab's outline, as "
            "an open hand's aim shows it in the headset. Off: no glow until it flies (vr_flat_grab_preview).")
 QVR_CYCLE(vr_flat_grab_hold,
-          "Grab / Pull Key",
-          "Playing on the desktop screen (-flatscreenmode): how the Grab / Pull key (H by default) grabs and carries physics "
+          "Grab Key",
+          "Playing on the desktop screen (-flatscreenmode): how the Grab key (H by default) grabs and carries physics "
           "props, crates, ragdolls and gibs with your available empty hands. Toggle: press to grab, press again to release. "
           "Hold: hold the key to grab and carry, let go to release (vr_flat_grab_hold).",
           {0.f, "Toggle"},
@@ -16295,7 +16295,7 @@ QVR_SLIDER(vr_flat_drag_slowdown,
            "%.2f",
            noExt,
            "Playing on the desktop screen (-flatscreenmode): extra walk-speed reduction while dragging heavy props or bodies "
-           "with Grab / Pull (H by default) so keyboard movement doesn't break the grip. Higher slows you more; 0: none "
+           "with Grab (H by default) so keyboard movement doesn't break the grip. Higher slows you more; 0: none "
            "beyond Drag Slowdown (vr_flat_drag_slowdown).")
 QVR_TOGGLE(vr_flat_1h_dagger,
            "Daggers One-Handed",

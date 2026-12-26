@@ -1147,7 +1147,7 @@ struct World
     za::Vector<Recovery> recoveries; // knocked-down monsters getting up (Knockdowns)
     // Hands holding a ragdoll's limb (vr_ragdoll_grab; "Ragdolls"): a kinematic body at the hand and a motor joint to
     // the limb.
-    // A hold pushed as well as dragged (vr_flat_grab_push; flat-screen Grab / Pull: a big prop's drag, PropBlade, and a
+    // A hold pushed as well as dragged (vr_flat_grab_push; flat-screen Grab: a big prop's drag, PropBlade, and a
     // ragdoll's limb held, RagdollGrab): the held point's target kept as far ahead of the player's body as it took hold
     // (`arm`: units along his yaw's forward and left), not eased to the hand; `need` the force this hand's hold would
     // need (N, its share of the mass), `strain` the s it stayed above vr_flat_grab_push_force (times how far), `angle`
@@ -1236,7 +1236,7 @@ struct World
         // The toolgun's physgun's hold (player 0, no hand: vr_box3d_ragparts.cpp, "The physgun's hold"): where its
         // anchor is driven to (units).
         glm::vec3 target{0.f};
-        // A flat-screen Grab / Pull's (grabRagdollReachImpl): pushed and dragged at the grab's arm length, let go of
+        // A flat-screen Grab's (grabRagdollReachImpl): pushed and dragged at the grab's arm length, let go of
         // when too steep or too heavy for the pace, as a big prop's drag (PushKeep).
         PushKeep  push;
         glm::vec2 bodyArm{0.f}; // ... its body's mass centre as it took hold, level from the player (as PushKeep::arm)
@@ -1261,7 +1261,7 @@ struct World
         glm::vec3 gap{0.f}; // the handle from there as it took hold: eased away (vr_embed_move_match)
         double    gapAt{0.0};
         double    called{0.0}; // the QC's last call (a hold it no longer makes ends)
-        // A big prop dragged by a point of its surface (flat-screen Grab / Pull, QC propdrag; no blade): the joint's
+        // A big prop dragged by a point of its surface (flat-screen Grab, QC propdrag; no blade): the joint's
         // spring is linear only (it hangs and swings from the hand, as a ragdoll's limb does), at `hertz`, its gap
         // eased over `gapOver` s; it ends when that point stays more than `letGo` units off the hand.
         bool  drag{false};
@@ -1670,9 +1670,8 @@ struct ActiveClass
     // Held by a limb, its shove-off is a thrash (vr_foegrab.cpp shoveOffPose: a beast's, no shove keys: its body
     // shaken from side to side through the wind-up, then both claws thrown at its holder).
     bool thrashes{false};
-    // Getting up it rolls over about its trunk (ragactive RiseInfo::trunkRoll; ogreup): not about an arm or a weapon
-    // flung out, which threw it up in the air.
-    bool trunkRoll{false};
+    // How it rolls over to get up (ogreup): over an arm or a weapon flung out, an ogre was thrown up in the air.
+    ragactive::RollOver rolls{ragactive::RollOver::Farthest};
 };
 [[nodiscard]] const ActiveClass* activeClassOf(const edict_t* ent);
 [[nodiscard]] const ActiveClass* limbClassOf(const edict_t* ent); // ... the grab-only ones too
@@ -1845,7 +1844,7 @@ void describeGuns(const RagdollBodies& r);
 [[nodiscard]] b3AABB partBox(const RagdollBodies& r, int part);
 [[nodiscard]] int    nearestPart(const RagdollBodies& r, const glm::vec3& at, float& distance, bool limbOnly = false);
 // The part of `r` a ray from `from` along `dir` (unit) meets first within `range` units and the point (metres); -1 none
-// (the physgun's beam; flat Grab / Pull's crosshair, vr_ragdoll_aim).
+// (the physgun's beam; flat Grab's crosshair, vr_ragdoll_aim).
 [[nodiscard]] int rayPart(const RagdollBodies& r, const glm::vec3& from, const glm::vec3& dir, float range, b3Vec3& point);
 // The part that holds rig `rig`'s loose piece `loose` (a monster's weapon, welded there while it is down or
 // staggering), -1 none (vr_box3d_ragdoll.cpp).

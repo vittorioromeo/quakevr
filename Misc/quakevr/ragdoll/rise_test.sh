@@ -8,6 +8,7 @@
 #   monsters  classname:distance:left[:right hand's weapon:left hand's]; default: the ogres of each weapon sort
 #             ALL=1: the grunt, knight, enforcer and hell knight too, numbers only (LIMITED: the cases with limits)
 #   SEEDS     "1 2 3"
+#   PRE       console commands before each case ("tune vr_raggoals_roll 2.5")
 AGENT=${1:?worktree name}; shift
 KIT=${KIT:-C:/OHWorkspace/qvr-kit}
 export TB_NODRAW=${TB_NODRAW-1} # (nothing here reads the drawing)
@@ -23,7 +24,7 @@ mkdir -p "$TREE/scratch"
 : > "$OUT"
 for m in $MONS; do
     for seed in ${SEEDS:-1 2 3}; do
-        S="sv_random_seed $seed;map vrfiringrange;wait30;god;notarget;developer 1;vr_knockdown_debug 1;vr_knockdown_surprise 0;vr_knockdown_chance 100"
+        S="sv_random_seed $seed;map vrfiringrange;wait30;god;notarget;developer 1;vr_knockdown_debug 1;vr_knockdown_surprise 0;vr_knockdown_chance 100${PRE:+;$PRE}"
         for f in 1 2 4 5; do # (vr_test_spawn_facing: him, away, its left side to him, its right)
             S="$S;setpos 316 -556 56 0 180 0;vr_test_spawn_facing $f;vr_physics_spawn ${m//:/ };wait40;vr_knockdown_test 22;wait700;vr_knockdown_test 20;wait5"
         done

@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "35c3b9d33539aa5d")
+#pragma detect_mismatch("qvr_tunables_table", "d2a5090f4037ca9d")
 #endif
 
 namespace qvr
@@ -155,7 +155,7 @@ inline constexpr Tunable vr_soundmix_interface{"vr_soundmix_interface", "-2", tu
 inline constexpr Tunable vr_soundmix_voice{"vr_soundmix_voice", "1", tunableValue("1")};
 inline constexpr Tunable vr_soundmix_doom{"vr_soundmix_doom", "0", tunableValue("0")};
 #else
-extern Tunable tunables[4035]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[4036]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_snd_hrtf_sofa = tunables[35];
 inline constexpr Tunable& vr_snd_limiter_release = tunables[36];
 inline constexpr Tunable& vr_snd_flat_hands = tunables[37];
@@ -267,35 +267,35 @@ inline constexpr Tunable& vr_slime_foam_particle_opacity = tunables[1763];
 inline constexpr Tunable& vr_slime_foam_particle_size = tunables[1764];
 inline constexpr Tunable& vr_slime_foam_particle_shore = tunables[1765];
 inline constexpr Tunable& vr_slime_foam_edge = tunables[1766];
-inline constexpr Tunable& vr_shaft = tunables[3208];
-inline constexpr Tunable& vr_shaft_margin = tunables[3209];
-inline constexpr Tunable& vr_shaft_lift_wait = tunables[3210];
-inline constexpr Tunable& vr_shaft_cost = tunables[3211];
-inline constexpr Tunable& vr_storm_light = tunables[3748];
-inline constexpr Tunable& vr_storm_sky = tunables[3749];
-inline constexpr Tunable& vr_spectator_third_probe = tunables[3793];
-inline constexpr Tunable& vr_spectator_third_ease_out = tunables[3794];
-inline constexpr Tunable& vr_spectator_third_pitch_follow = tunables[3795];
-inline constexpr Tunable& vr_spectator_third_tilt = tunables[3796];
-inline constexpr Tunable& vr_spectator_preview_width = tunables[3797];
-inline constexpr Tunable& vr_spectator_preview_x = tunables[3798];
-inline constexpr Tunable& vr_spectator_preview_y = tunables[3799];
-inline constexpr Tunable& vr_spectator_preview_buttons = tunables[3800];
-inline constexpr Tunable& vr_soundmix_guns = tunables[3989];
-inline constexpr Tunable& vr_soundmix_enemyfire = tunables[3990];
-inline constexpr Tunable& vr_soundmix_explosions = tunables[3991];
-inline constexpr Tunable& vr_soundmix_impacts = tunables[3992];
-inline constexpr Tunable& vr_soundmix_monsters = tunables[3993];
-inline constexpr Tunable& vr_soundmix_body = tunables[3994];
-inline constexpr Tunable& vr_soundmix_handling = tunables[3995];
-inline constexpr Tunable& vr_soundmix_items = tunables[3996];
-inline constexpr Tunable& vr_soundmix_world = tunables[3997];
-inline constexpr Tunable& vr_soundmix_ambient = tunables[3998];
-inline constexpr Tunable& vr_soundmix_weather = tunables[3999];
-inline constexpr Tunable& vr_soundmix_physics = tunables[4000];
-inline constexpr Tunable& vr_soundmix_interface = tunables[4001];
-inline constexpr Tunable& vr_soundmix_voice = tunables[4002];
-inline constexpr Tunable& vr_soundmix_doom = tunables[4003];
+inline constexpr Tunable& vr_shaft = tunables[3209];
+inline constexpr Tunable& vr_shaft_margin = tunables[3210];
+inline constexpr Tunable& vr_shaft_lift_wait = tunables[3211];
+inline constexpr Tunable& vr_shaft_cost = tunables[3212];
+inline constexpr Tunable& vr_storm_light = tunables[3749];
+inline constexpr Tunable& vr_storm_sky = tunables[3750];
+inline constexpr Tunable& vr_spectator_third_probe = tunables[3794];
+inline constexpr Tunable& vr_spectator_third_ease_out = tunables[3795];
+inline constexpr Tunable& vr_spectator_third_pitch_follow = tunables[3796];
+inline constexpr Tunable& vr_spectator_third_tilt = tunables[3797];
+inline constexpr Tunable& vr_spectator_preview_width = tunables[3798];
+inline constexpr Tunable& vr_spectator_preview_x = tunables[3799];
+inline constexpr Tunable& vr_spectator_preview_y = tunables[3800];
+inline constexpr Tunable& vr_spectator_preview_buttons = tunables[3801];
+inline constexpr Tunable& vr_soundmix_guns = tunables[3990];
+inline constexpr Tunable& vr_soundmix_enemyfire = tunables[3991];
+inline constexpr Tunable& vr_soundmix_explosions = tunables[3992];
+inline constexpr Tunable& vr_soundmix_impacts = tunables[3993];
+inline constexpr Tunable& vr_soundmix_monsters = tunables[3994];
+inline constexpr Tunable& vr_soundmix_body = tunables[3995];
+inline constexpr Tunable& vr_soundmix_handling = tunables[3996];
+inline constexpr Tunable& vr_soundmix_items = tunables[3997];
+inline constexpr Tunable& vr_soundmix_world = tunables[3998];
+inline constexpr Tunable& vr_soundmix_ambient = tunables[3999];
+inline constexpr Tunable& vr_soundmix_weather = tunables[4000];
+inline constexpr Tunable& vr_soundmix_physics = tunables[4001];
+inline constexpr Tunable& vr_soundmix_interface = tunables[4002];
+inline constexpr Tunable& vr_soundmix_voice = tunables[4003];
+inline constexpr Tunable& vr_soundmix_doom = tunables[4004];
 #endif
 
 } // namespace qvr

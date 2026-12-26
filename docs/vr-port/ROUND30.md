@@ -230,6 +230,19 @@ No change in play is expected. From `bf6715c4`, with `zancle_vendor.py --update`
 - **Now** (`vr_ragactive.cpp`, `staggerOutcome`): held in its place (not led off it, not beaten) its lean alone doesn't take it over: the
   hand bears it. A pull, a yank, a foot lifted off the floor and a sag still do. The same 3 takes shove at 4.0 to 4.1 s.
 - **Open**: the torso's sway itself, held by the pelvis, is as before.
+## handgrab: flat screen's H takes things by hand, and living enemies (agent/handgrab, 2026-12-26)
+
+- **By hand** (the author: never "a force-grab"): the hand reaches out, closes on the thing where it lies and brings it to the same hold as before;
+  a gun turns in the fingers. No beam, glow, force sound, flight or buzz. The arm leans up to 0.6 m past its length (`vr_flat_grab_reach_lean`).
+  The faint green light as a gun is taken is its ammo screen's own (`vr_weapon_screen_light`), not the force grab's.
+- **Sides**: the hand on the thing's side takes it; of a body's or a crate's two holds the left hand has the left one. 26 grabs of a rock, a crate
+  and a corpse: wrists crossed on the way 27% before, 12% as held; now none. The last ones: a held hand looking for a better place on the
+  thing slid past the other one (`vr_view_hands.cpp` reposeOnSurface, headsets untouched).
+- **Living enemies**: the spot under the crosshair, up to 1.3 m off. A flat hand's grip is always closed, so H is its press and its release
+  (`foegrab::flatReach`, `flatGrip`, `flatLetGo`) and VR's limb grab does the rest. Held, the hand stays where in the view it took hold.
+- **His gun**: H aimed at the weapon in his hands takes hold of it (`flatReach`: its drawn hull), VR's tug: step back to tear it loose. Aimed
+  just past it, the hand takes the body behind. Tried too: head, neck, leg, backpack, a knight, an ogre, a dog. Not tried: a guest, split-screen.
+- "Grab / Pull" is "Grab" everywhere. Test: `handgrab_test.py` (hand, cross, live, still, gun); scenes `flat_grab_hand`, `flat_grab_live`.
 ## ogreup: a knocked-down ogre gets up without jumping or flipping (agent/ogreup, 2026-12-26)
 
 An ogre that fell on its front or side was thrown up in the air, or went over its own head, as it got up. Now it rolls over on the
@@ -261,3 +274,14 @@ floor, then stands up.
   take. The ogre may go over only by that slip, in one take of four at most.
 - **Open**: an enforcer in a still hand sinks at the hips, drifts 37 cm out of the hand and goes over, in 3 of 34 moments. As often before
   "stillhand" above. `still` shows it (taken 58 frames on). Forgetting its steps twice as fast (0.3 s) didn't cure it: tried, taken out.
+## ogreup2: an ogre propped up on its knees or an arm rolls over cleanly too (agent/ogreup2, 2026-12-26)
+
+Now and then an ogre with the saw and the launcher still went over its head as it got up: 2 bad rises in 64 (saw or drill, 8 seeds).
+- **Cause**: it lay propped up, its chest well over its hips, and was rolled about its spine made level: its chest swung round under it,
+  its hips and legs went up over its head. In ogreup's own runs too, by luck not there; groundshots' values change nothing here (old
+  and new give the same rise: these ogres don't aim).
+- **Mend** (`rollOverAxis`, `vr_ragactive.cpp`): the ogres roll about their trunk's line as it lies, followed each frame; the get-up is
+  fitted about it too. The same fall now settles on its side, rolls and stands up. Knight and enforcer: as before (`RollOver::Trunk`).
+- **Measured**: `rise_test` 18 of 18; with seeds 4 to 8 of saw and drill 111 of 112 rises, one with both feet off 0.11 s (0.10).
+- **The test's flip limit** was too loose: this one (0.76 upside down) didn't count, the limit was 0.91. Now 0.35.
+  `PRE="tune ..."` runs console commands before each case.

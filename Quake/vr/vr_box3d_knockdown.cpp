@@ -166,7 +166,12 @@ namespace
 // Lying the other way up from frame `pose`, `r` rolls over about its spine first (ragactive::beginRise): its joints
 // `at` (their middle `middle`) turned to where the roll will leave them. Fitted as it lay, its left where the frame has
 // its right, the frame's turn came out up to 90 degrees off its spine, and it was spun round as it rose.
-void rolledOver(const RagdollBodies& r, int pose, const glm::vec3& middle, za::Array<glm::vec3, ragdoll::maxBones>& at, int count)
+void rolledOver(const RagdollBodies&                     r,
+                int                                      pose,
+                ragactive::RollOver                      rolls,
+                const glm::vec3&                         middle,
+                za::Array<glm::vec3, ragdoll::maxBones>& at,
+                int                                      count)
 {
     int chest = 0;
     for (int b = 0; b < r.count; b++)
@@ -180,12 +185,12 @@ void rolledOver(const RagdollBodies& r, int pose, const glm::vec3& middle, za::A
     const glm::vec3 front  = fromB3(b3Body_GetTransform(body).q) * glm::vec3{1.f, 0.f, 0.f};
     const glm::vec3 spine  = glmv(b3Body_GetWorldCenter(body)) - glmv(b3Body_GetWorldCenter(r.body[0]));
     const float     wanted = (q * glm::vec3{1.f, 0.f, 0.f}).z;
-    const float     angle  = ragactive::rollOverAngle(front, spine, wanted, true);
+    const float     angle  = ragactive::rollOverAngle(front, spine, wanted, rolls);
     if (angle == 0.f)
     {
         return;
     }
-    const glm::quat turn = glm::angleAxis(angle, glm::normalize(glm::vec3{spine.x, spine.y, 0.f}));
+    const glm::quat turn = glm::angleAxis(angle, ragactive::rollOverAxis(spine, rolls));
     for (int i = 0; i < count; i++)
     {
         glm::vec3& p = at[static_cast<za::SizeT>(i)];
@@ -225,9 +230,9 @@ void rolledOver(const RagdollBodies& r, int pose, const glm::vec3& middle, za::A
     }
     cm /= static_cast<float>(n);
     cw /= static_cast<float>(n);
-    if (const ActiveClass* c = activeClassOf(EDICT_NUM(r.num)); c && c->trunkRoll)
+    if (const ActiveClass* c = activeClassOf(EDICT_NUM(r.num)); c && c->rolls != ragactive::RollOver::Farthest)
     {
-        rolledOver(r, pose, cw, worldP, n);
+        rolledOver(r, pose, c->rolls, cw, worldP, n);
     }
     float sc = 0.f, cc = 0.f;
     for (int i = 0; i < n; i++)
@@ -504,7 +509,7 @@ void rolledOver(const RagdollBodies& r, int pose, const glm::vec3& middle, za::A
 // thing and its kind, VR_HOLD_RAGDOLL) still held it until the next W_Frame's VR_Ragdoll_HandFrame let go; the
 // PlayerPreThink before it checked the slot (VR_Hand_Check) and found the monster no ragdoll (VR_HOLD_PROP): the mismatch
 // line, every time, both hands, in VR as in flat play. Now the slot lets go with the grab, as VR_Hand_Release writes it (the
-// thing world, its kind VR_HOLD_NONE); the hold's other state (flat Grab / Pull's hand bits) follows the empty slot.
+// thing world, its kind VR_HOLD_NONE); the hold's other state (flat Grab's hand bits) follows the empty slot.
 void releaseHandSlots(edict_t* ent)
 {
     const FieldOffsets& f    = fields();
@@ -2463,9 +2468,9 @@ int ragdollGetUp(edict_t* ent, int frameA, int frameB, const glm::vec3& mins, co
             const float away = glm::length(glm::vec2{spot - at});
             beginLiving(*r, ent);
             ragactive::RiseInfo ri;
-            ri.first     = chosen;
-            ri.last      = last;
-            ri.trunkRoll = riser->trunkRoll;
+            ri.first = chosen;
+            ri.last  = last;
+            ri.rolls = riser->rolls;
             // (Times its monster group's Get-Up Speed: the Mini Bosses rise faster. An elite's pace too: QC ragdollpace.)
             ri.fps = 10.f *
                      za::clamp(vr_knockdown_getup_speed.value * za::max(mgroups::value(ent, mgroups::Param::GetUp), 0.1f),

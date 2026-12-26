@@ -34,6 +34,7 @@
 #include "vr_hands.hpp"
 #include "vr_seat.hpp"
 #include "vr_fgfx.hpp"
+#include "vr_foegrab.hpp"
 #include "vr_flashlight.hpp"
 #include "vr_flatbulk.hpp"
 #include "vr_lighter.hpp"
@@ -48,6 +49,7 @@
 #include "vr_grip.hpp"
 #include "vr_held.hpp"
 #include "vr_twohand.hpp"
+#include "vr_units.hpp"
 #include "vr_view.hpp"
 #include "vr_walltorch.hpp"
 #include "vr_selfcollide.hpp"
@@ -61,6 +63,7 @@
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sin.hpp"
+#include "Zancle/Math/Sqrt.hpp"
 
 namespace qvr::flatfgrab
 {
@@ -93,8 +96,20 @@ struct Grab
     float     palmOff{0.f};     // the last pose's palm off the way to its object, degrees (vr_flat_fg_report)
     bool      backFirst{false}; // Phase::Back's first frame is next (gripTakesBack's `starting`)
     bool      sent{true};       // it is asked for at the turn's end (E); false: the game sent it already (H's take)
+    bool      reaches{false};   // H's: the hand goes to the thing and takes it there (reachPoint)
     int       fromEnt{0};       // the thing `from` is of (noteTarget), 0: none
-    glm::vec3 from{0.f};        // where that lies, or set off from: what the palm turns to all the flight long
+    bool      foe{false};       // H's: a living enemy; held, the hand stays where in the view it took hold (foeHold)
+    double    foeAt{0.0};       // ... when it took hold, 0: not yet
+    glm::vec3 foeInView{0.f};   // ... and where that is: ahead, left, up of the eyes
+    int       watch{0};         // H's thing (watchThing), 0: none
+    glm::vec3 lay{0.f};         // ... where it lay
+    glm::vec3 place{0.f};       // ... its origin and turn as drawn last before the hand had it (lay())
+    glm::quat placeRot{1.f, 0.f, 0.f, 0.f};
+    bool      placed{false};
+    double    hadAt{0.0};     // ... when the hand had it
+    float     movedMost{0.f}; // ... how far it moved before that, units
+    float     seenMost{0.f};  // ... degrees, as seen
+    glm::vec3 from{0.f};      // where that lies, or set off from: what the palm turns to all the flight long
 };
 
 struct GrabState
@@ -120,7 +135,11 @@ struct GrabState
     // The same for the hand the game has (hands::current: the pose sent, the shove's and the grips' places), off the head.
     glm::vec3 gameRel{0.f};
     bool      gameKnown{false};
-    float     gameStep{0.f};
+    // How far the left-hand side's hand is right of the other as drawn, across the view (units; > 0: the wrists cross):
+    // now, and the most since the last vr_flat_fg_report (handgrab_test.py).
+    float crossNow{-1e9f};
+    float crossMost{-1e9f};
+    float gameStep{0.f};
 };
 
 // splitscreen (SPLITSCREEN.md, phase 4a): the current seat's (seat::Part::FlatGrab)
@@ -156,6 +175,20 @@ struct GrabState
     return fgfx::handTarget(h, ent, state, at) && state == 3;
 }
 
+// H's hand on its way to a thing (QC VR_FlatGrab_StartReach).
+[[nodiscard]] bool reaching(int h)
+{
+    int       ent = 0;
+    glm::vec3 at{0.f};
+    return fgfx::reachTarget(h, ent, at);
+}
+
+// H's hand holds the living enemy it reached for, standing or (a limb grab's) as a ragdoll.
+[[nodiscard]] bool foeHeld(int h)
+{
+    return gs().grab[h].foe && !reaching(h) && (foegrab::holding(h) || flatgrenade::grabHas(h));
+}
+
 [[nodiscard]] bool torchIn(int h); // (below)
 
 // Whether hand `h` can take E's grab now: empty (as the game's VRIsHandEmpty: no weapon, nothing carried), not holding
@@ -164,7 +197,7 @@ struct GrabState
 {
     const Phase p = gs().grab[h].phase;
     return held::handEmpty(h) && !flashlight::holds(h) && !lighter::held(h) && (p == Phase::Idle || p == Phase::Back) &&
-           !flying(h);
+           !flying(h) && !reaching(h);
 }
 
 // Whether `h` is on, or going to, a held gun's two-handed grip (the grip itself, the ironsight's or the stance's).
@@ -194,6 +227,12 @@ void noteTarget(int h)
     Grab&     g   = gs().grab[h];
     int       ent = 0, state = 0;
     glm::vec3 at{0.f};
+    if (fgfx::reachTarget(h, ent, at))
+    {
+        g.from    = at;
+        g.fromEnt = ent;
+        return;
+    }
     if (!fgfx::handTarget(h, ent, state, at))
     {
         g.fromEnt = g.phase == Phase::Idle ? 0 : g.fromEnt; // (caught: kept as the pose eases back)
@@ -213,23 +252,35 @@ void noteTarget(int h)
 }
 
 // The hand begins to turn its palm out, off a gun's grip first where it is on one: to ask for a grab at its end
-// (`asks`), or for a thing the game has already sent to it (H's take: QC VR_FlatGrab_TakeFlight).
+// (`asks`), or, H's, on its way to the thing it takes (QC VR_FlatGrab_StartReach: there after vr_flat_grab_reach_time).
 void startTurn(int h, bool offGrip, bool asks)
 {
-    Grab& g    = gs().grab[h];
-    g.detached = offGrip;
-    g.turnTime = za::max(0.f, vr_flat_fg_turn_time.value) + (offGrip ? za::max(0.f, vr_flat_fg_detach_time.value) : 0.f);
+    Grab& g     = gs().grab[h];
+    g.detached  = offGrip;
+    g.turnTime  = za::max(0.f, asks ? vr_flat_fg_turn_time.value : vr_flat_grab_reach_time.value) +
+                  (offGrip ? za::max(0.f, vr_flat_fg_detach_time.value) : 0.f);
     g.phase     = Phase::Turn;
     g.at        = vr_gametime;
     g.sawFlight = !asks;
     g.sent      = asks;
+    g.reaches   = !asks;
+    glm::vec3 spot{0.f};
+    g.foe   = g.reaches && fgfx::reachSpot(h, spot);
+    g.foeAt = 0.0;
+    if (g.reaches)
+    {
+        g.watch  = g.foe ? 0 : g.fromEnt;
+        g.lay    = g.watch != 0 ? held::drawnCentre(g.watch) : g.from;
+        g.placed = false;
+        g.hadAt = g.movedMost = g.seenMost = 0.f;
+    }
     if (vr_flatplay_debug.value)
     {
-        Con_Printf("flatfgrab: %s hand: turning its palm out over %.2f s%s%s\n",
+        Con_Printf("flatfgrab: %s hand: %s over %.2f s%s\n",
                    handName(h),
+                   asks ? "turning its palm out" : "reaching for it (H)",
                    g.turnTime,
-                   offGrip ? " (off the gun's grip first)" : "",
-                   asks ? "" : " (H's)");
+                   offGrip ? " (off the gun's grip first)" : "");
     }
 }
 
@@ -245,6 +296,54 @@ void turned(int h)
     }
     g.phase = Phase::Pull;
     g.at    = vr_gametime;
+}
+
+// H's thing on its way into the hand: how far it has gone from where it lay as H was pressed, in the world and as the eyes
+// see it, by the frame the hand has it (vr_flat_fg_report; handgrab_test.py: it lies still until the fingers close on it).
+void watchThing(int h, const hands::State& s)
+{
+    Grab&            g       = gs().grab[h];
+    constexpr double watched = 0.4; // s after the hand has it
+    if (g.watch == 0 || (g.hadAt > 0.0 && vr_gametime > g.hadAt + watched))
+    {
+        g.watch = 0;
+        return;
+    }
+    glm::vec3 handAt{0.f}, handRot{0.f};
+    (void)view::drawnHandPose(h, handAt, handRot);
+    const glm::vec3 at    = held::drawnCentre(g.watch);
+    const bool      had   = held::heldEntity(h) == g.watch;
+    const float     moved = glm::distance(at, g.lay);
+    const auto      apart = [&](const glm::vec3& a, const glm::vec3& b)
+    {
+        const float c = glm::dot(glm::normalize(a - s.head), glm::normalize(b - s.head));
+        return glm::degrees(za::acos(za::clamp(c, -1.f, 1.f)));
+    };
+    const float seen = apart(at, g.lay), fromHand = apart(at, handAt);
+    if (reaching(h))
+    {
+        g.placed = fgfx::placeOf(g.watch, g.place, g.placeRot);
+    }
+    if (had && g.hadAt <= 0.0)
+    {
+        g.hadAt = vr_gametime;
+    }
+    if (!had)
+    {
+        g.movedMost = za::max(g.movedMost, moved);
+        g.seenMost  = za::max(g.seenMost, seen);
+    }
+    if (vr_flatplay_debug.value >= 2.f)
+    {
+        Con_Printf("flatfgrab: thing %d: %.3f s, moved %.1f units, %.1f deg as seen; %.1f units, %.1f deg off the hand; held %d\n",
+                   g.watch,
+                   vr_gametime - g.at,
+                   moved,
+                   seen,
+                   glm::distance(at, handAt),
+                   fromHand,
+                   had ? 1 : 0);
+    }
 }
 
 void startBack(int h, const char* why)
@@ -305,7 +404,18 @@ void flatfgrabReport_f()
     Con_Printf("flatfgrab: drawn off hand: most %.2f units a frame off the main hand since the last report\n",
                gs().drawnStep);
     Con_Printf("flatfgrab: game off hand: most %.2f units a frame off the head since the last report\n", gs().gameStep);
+    for (const Grab& g : gs().grab)
+    {
+        Con_Printf("flatfgrab: %s hand's thing moved %.1f units, %.1f deg as seen, before the hand had it\n",
+                   handName(static_cast<int>(&g - gs().grab)),
+                   g.movedMost,
+                   g.seenMost);
+    }
+    Con_Printf("flatfgrab: across the view the left hand is %.1f units right of the right one, %.1f at most since the last report\n",
+               gs().crossNow,
+               gs().crossMost);
     gs().drawnStep = gs().gameStep = 0.f;
+    gs().crossMost                 = gs().crossNow;
     // Where the effect starts on each hand (fgfx::palmOrigin), in the hand's frame (forward, left, up), against the
     // palm's middle and the old start (2 units ahead of the hand's point): headset or flat.
     const hands::State& s = hands::current();
@@ -382,6 +492,28 @@ void placeFrame(const glm::vec3& aim, glm::vec3& fwd, glm::vec3& right, glm::vec
     hands::angleVectors(glm::vec3{za::clamp(aim.x, -posePitch, posePitch), aim.y, aim.z}, fwd, right, up);
 }
 
+// Where H's hand takes hold of the thing at `at`: its palm (facing along `palm`) on the thing's near side, the body
+// leaning after the arm to a thing at the feet (vr_flat_grab_reach_lean); past that too, as far along the line from the
+// eyes to it as they go, so the hand is over it as you see it.
+[[nodiscard]] glm::vec3 reachPoint(const hands::State& s,
+                                   const glm::vec3&    shoulder,
+                                   float               span,
+                                   const glm::vec3&    at,
+                                   const glm::vec3&    palm)
+{
+    constexpr float palmGap = 2.f; // units from the thing's middle back to the hand
+    const glm::vec3 want    = at - palm * palmGap;
+    if (glm::distance(want, shoulder) <= span)
+    {
+        return want;
+    }
+    const glm::vec3 way  = glm::normalize(at - s.head);
+    const glm::vec3 off  = s.head - shoulder;
+    const float     b    = glm::dot(off, way);
+    const float     disc = b * b - glm::dot(off, off) + span * span;
+    return disc > 0.f ? s.head + way * (-b + za::sqrt(disc)) : shoulder + glm::normalize(at - shoulder) * span;
+}
+
 void grabPose(hands::State& s, int h, const glm::vec3& aim)
 {
     Grab&       g = gs().grab[h];
@@ -410,6 +542,20 @@ void grabPose(hands::State& s, int h, const glm::vec3& aim)
     }
     glm::vec3 viewFwd, viewRight, viewUp;
     hands::angleVectors(aim, viewFwd, viewRight, viewUp);
+    if (g.foe && g.phase == Phase::Pull)
+    {
+        // An enemy in the hand: the hand goes with the view and the body, so the mouse and the steps pull and push it.
+        const glm::mat3 view{viewFwd, -viewRight, viewUp};
+        if (g.foeAt <= 0.0 && foeHeld(h))
+        {
+            g.foeAt     = vr_gametime;
+            g.foeInView = glm::transpose(view) * (at - s.head);
+        }
+        if (g.foeAt > 0.0)
+        {
+            at = g.from = s.head + view * g.foeInView;
+        }
+    }
     glm::vec3 toward     = at - pos;
     toward               = glm::length(toward) > 1e-3f ? glm::normalize(toward) : viewFwd;
     const float aimShare = za::clamp(vr_flat_fg_palm_aim.value, 0.f, 1.f);
@@ -426,8 +572,11 @@ void grabPose(hands::State& s, int h, const glm::vec3& aim)
     const float tilt = glm::radians(za::clamp(vr_flat_fg_finger_tilt.value, -90.f, 90.f)) * side;
     fingers          = glm::normalize(glm::angleAxis(-tilt, palm) * fingers);
 
+    // (H's: turned as a force grab's hand, the hold the same; its place on the thing.)
     const glm::mat3 axes = palmAxesOf(h, palm, fingers);
-    blendTo(s, h, pos, axes, k);
+    const float     lean = za::max(0.f, vr_flat_grab_reach_lean.value) * units::metresToUnits();
+    const glm::vec3 to   = g.reaches && g.fromEnt != 0 ? reachPoint(s, shoulder, span + lean, g.from, palm) : pos;
+    blendTo(s, h, to, axes, k);
     g.palmOff = glm::degrees(za::acos(za::clamp(glm::dot(palm, toward), -1.f, 1.f)));
 }
 
@@ -474,9 +623,9 @@ void carryPose(hands::State& s, int h, const glm::vec3& aim)
     {
         return false;
     }
-    flatbulk::Fit&        fit = gs().fit[h];
-    const int             ent = held::placeInHand(h, origin, axes, both, other);
-    const hands::State&   s   = hands::current();
+    flatbulk::Fit&      fit = gs().fit[h];
+    const int           ent = held::placeInHand(h, origin, axes, both, other);
+    const hands::State& s   = hands::current();
     if (ent == 0 || both || !s.valid)
     {
         return ent == 0 && fit.on && fit.ent == held::heldEntity(h);
@@ -484,9 +633,9 @@ void carryPose(hands::State& s, int h, const glm::vec3& aim)
     const glm::vec2 lens = flatbulk::viewLens();
     if (lens.x <= 0.f || lens.y <= 0.f)
         return false;
-    const bool      still = glm::distance(gs().fitWas[h], origin) < 0.02f;
-    gs().fitStill[h]      = still ? gs().fitStill[h] + dt : 0.f;
-    gs().fitWas[h]        = origin;
+    const bool still = glm::distance(gs().fitWas[h], origin) < 0.02f;
+    gs().fitStill[h] = still ? gs().fitStill[h] + dt : 0.f;
+    gs().fitWas[h]   = origin;
     held::DrawnAs shape;
     if (gs().fitStill[h] < 0.05f || !held::drawnAs(ent, shape))
         return fit.on && fit.ent == ent;
@@ -506,7 +655,7 @@ void carryPose(hands::State& s, int h, const glm::vec3& aim)
     fit.options  = options;
     fit.shoulder = shoulder;
     fit.ent      = ent;
-    fit.origin = origin;
+    fit.origin   = origin;
     fit.turn     = axes;
     fit.lens     = lens;
     flatbulk::solve(fit, outer, inHand, h == HAND_OFF ? -1.f : 1.f);
@@ -894,6 +1043,39 @@ void init()
     Cmd_AddCommand("vr_flat_torchnail_test", torchNailTest_f);
 }
 
+bool lay(int h, int ent, glm::vec3& pos, glm::quat& rot)
+{
+    const Grab& g = gs().grab[h];
+    if (ent == 0 || g.watch != ent || !g.placed)
+    {
+        return false;
+    }
+    pos = g.place;
+    rot = g.placeRot;
+    return true;
+}
+
+bool holdsFoe(int h)
+{
+    return h >= 0 && h < HAND_COUNT && foeHeld(h);
+}
+
+bool layTurn(int h, glm::quat& rot)
+{
+    constexpr double fresh = 0.4; // s since the hand set out and had its reach's time
+    const Grab&      g     = gs().grab[h];
+    rot                    = g.placeRot;
+    return g.watch != 0 && g.placed && vr_gametime - g.at < fresh;
+}
+
+float lean(int h)
+{
+    const Grab& g = gs().grab[h];
+    return flatplay::active() && g.reaches && g.phase != Phase::Idle
+               ? geom::smooth01(g.share) * za::max(0.f, vr_flat_grab_reach_lean.value) * units::metresToUnits()
+               : 0.f;
+}
+
 void press()
 {
     if (!flatplay::active())
@@ -956,7 +1138,13 @@ void frame(bool on)
         {
             const glm::vec3 rel = offPos - mainPos;
             gs().drawnStep = gs().drawnKnown ? za::max(gs().drawnStep, glm::distance(rel, gs().drawnRel)) : gs().drawnStep;
-            gs().drawnRel   = rel;
+            gs().drawnRel          = rel;
+            const hands::State& hs = hands::current();
+            glm::vec3           fwd, right, up;
+            hands::angleVectors(hs.headAngles, fwd, right, up);
+            const float swapped = glm::dot(flatplay::shoulderOf(hs, HAND_OFF) - flatplay::shoulderOf(hs, HAND_MAIN), right);
+            gs().crossNow   = glm::dot(rel, right) * (swapped > 0.f ? -1.f : 1.f);
+            gs().crossMost  = za::max(gs().crossMost, gs().crossNow);
             gs().drawnKnown = true;
         }
         else
@@ -981,8 +1169,9 @@ void frame(bool on)
     {
         Grab& g = gs().grab[h];
         noteTarget(h);
+        watchThing(h, hands::current());
         // H's take is under way to this hand (one of E's is seen by its own steps).
-        if ((g.phase == Phase::Idle || g.phase == Phase::Back) && vr_flat_fg_pose.value != 0.f && flying(h))
+        if ((g.phase == Phase::Idle || g.phase == Phase::Back) && vr_flat_fg_pose.value != 0.f && reaching(h))
         {
             startTurn(h, onGrip(h), false);
         }
@@ -1001,8 +1190,16 @@ void frame(bool on)
             case Phase::Pull:
             {
                 g.share        = 1.f;
-                const bool fly = flying(h);
+                const bool fly = flying(h) || reaching(h) || foeHeld(h);
                 g.sawFlight    = g.sawFlight || fly;
+                if (reaching(h) || foeHeld(h))
+                {
+                    g.at = now;
+                }
+                if (g.foe && !fly && g.foeAt <= 0.0 && t <= pullGrace)
+                {
+                    break; // (there: the game closes the hand on it)
+                }
                 if (g.sawFlight && !fly)
                 {
                     startBack(h, held::handEmpty(h) ? "missed" : "caught");
@@ -1111,7 +1308,14 @@ bool busy(int h)
 
 float openShare(int h)
 {
-    return h >= 0 && h < HAND_COUNT && flatplay::active() ? geom::smooth01(gs().grab[h].share) : 0.f;
+    if (h < 0 || h >= HAND_COUNT || !flatplay::active())
+    {
+        return 0.f;
+    }
+    constexpr float closing = 0.1f; // s: the fingers closing on an enemy
+    const Grab&     g       = gs().grab[h];
+    const float closed = g.foeAt > 0.0 ? za::clamp(static_cast<float>(vr_gametime - g.foeAt) / closing, 0.f, 1.f) : 0.f;
+    return geom::smooth01(g.share) * (1.f - closed);
 }
 
 float carryShare(int h)

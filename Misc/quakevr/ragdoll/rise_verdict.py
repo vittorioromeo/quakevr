@@ -34,7 +34,9 @@ def main():
                     "up": float(m[8]), "pelvis": float(m[9]), "air": float(m[10]), "feet": float(m[11]),
                     "upright": float(m[12]), "clip": float(m[13]), "took": float(m[14]), "rolled": m[15] == "1",
                 }  # fmt: skip
-                r["flip"] = r["upright"] < min(r["clip"] - 0.35, -0.35)
+                # (Its hips upside down while up. At -0.67 its legs were over its head: the clip's own -0.56 is no
+                # excuse, that is a curl on its back, its hips on the floor and not counted.)
+                r["flip"] = r["upright"] < -0.35
                 r["bad"] = [k for k, most in LIMITS.items() if r[k] > most]
                 r["bad"] += ["flip"] if r["flip"] else []
                 r["bad"] += ["lost"] if r["how"] == "lost" else []

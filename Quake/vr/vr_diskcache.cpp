@@ -1153,7 +1153,7 @@ extern "C" void VR_TexCacheFinishWrites(void)
     qvr::diskcache::closePacks(); // (the packed products' new records)
 }
 
-// vr_disk_cache_test (questcache, 2026-12-18): the framed files on a test folder (`<root>/cachetest`): a file read back
+// vr_disk_cache_test (questcache, 2026-12-18): the framed files in a private test folder: a file read back
 // the same, an older layout's (no hash) still read, each kind of damage a killed or interrupted write leaves (cut in
 // its data, cut to its header, empty, its data or hash changed, another file) refused, never handed on, and written
 // again read back; an hour-old unfinished write swept, a young one kept. Ends on "disk_cache_test: N passed, M failed".
@@ -1167,8 +1167,14 @@ extern "C" void VR_DiskCacheTest_f(void)
         Con_Printf("%s: %s: %s\n", testName, ok ? "PASS" : "FAIL", what);
         tally.check(ok);
     };
-    const za::String dir = qvr::diskcache::root() + "/cachetest";
-    qvr::files::createDirectories(dir.cStr());
+    // Other instances may corrupt, sweep and remove their own fixtures under the same cache root.
+    const za::String dir = qvr::files::createUniqueDirectory(qvr::diskcache::root(), "cachetest");
+    if (dir.empty())
+    {
+        check(false, "create a private cache test directory");
+        tally.verdict(testName);
+        return;
+    }
     const za::String path = dir + "/0000000000000001.tst";
     za::Vector<char> want;
     want.resize(5000);
@@ -1192,6 +1198,8 @@ extern "C" void VR_DiskCacheTest_f(void)
     };
     bool there = false;
     check(put(good.data(), good.size()) && readBack(there), "a file read back the same");
+    check(!qvr::diskcache::putInPlace(path + ".missing.tmp", path) && readBack(there),
+          "a failed replacement leaves the original file readable");
 
     // the older layout (version 1, no hash: the shipped cache's, a file from before): read as before
     za::Vector<unsigned char> plain = good;
@@ -1251,6 +1259,11 @@ extern "C" void VR_DiskCacheTest_f(void)
     const int  swept = qvr::diskcache::sweepTemps(dir);
     check(made && swept == 1 && !qvr::files::exists(oldTemp.cStr()) && qvr::files::exists(youngTemp.cStr()),
           "an hour-old unfinished write swept, a young one kept");
+    // A second test sharing this cache root must be able to clean up without disturbing the first.
+    const za::String other = qvr::files::createUniqueDirectory(qvr::diskcache::root(), "cachetest");
+    check(!other.empty() && other != dir && qvr::files::isDirectory(other.cStr()) &&
+              qvr::files::removeAll(other.cStr()) && qvr::files::exists(youngTemp.cStr()),
+          "cleaning up a second test leaves this test's files intact");
     qvr::files::removeAll(dir.cStr());
     tally.verdict(testName);
 }
