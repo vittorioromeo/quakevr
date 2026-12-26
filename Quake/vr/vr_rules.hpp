@@ -37,6 +37,10 @@ void beforeLoad();
 [[nodiscard]] int importedSpawns();
 [[nodiscard]] int oursShared();
 
+// Whether some ruleset spawns `classname`: Quake VR's function of that name, or an imported one's (ad_<classname>,
+// cu_, dw_), whatever the running map plays by (the server's VM current).
+[[nodiscard]] bool spawnedByAny(const char* classname);
+
 // vr_ruleset_info: the map's ruleset, why, and every ruleset's signals.
 void registerCommands();
 
