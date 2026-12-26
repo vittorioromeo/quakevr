@@ -501,7 +501,6 @@ Quake/r_brush.c|gl_bmodel_surf_buffer 1
 Quake/r_brush.c|gl_bmodel_vbo 1
 Quake/r_brush.c|gl_bmodel_vbo_size 1
 Quake/r_brush.c|gl_bmodel_vertcmd_buffer 1
-Quake/r_brush.c|gl_lightmap_format 1
 Quake/r_brush.c|last_lightmap_allocated 1
 Quake/r_brush.c|lightmap_bytes 1
 Quake/r_brush.c|lightmap_chart 1
@@ -4468,13 +4467,19 @@ reviewed:Quake/r_alias.c|aliasclipkeep 1
 reviewed:Quake/r_alias.c|aliasclipon 1
 reviewed:Quake/r_alias.c|aliasneeds 1
 reviewed:Quake/r_alias.c|r_alias_opaque_pass 1
+reviewed:Quake/r_brush.c|bmodel_culledindexes 1
+reviewed:Quake/r_brush.c|bmodel_litindexes 1
+reviewed:Quake/r_brush.c|bmodel_regions 1
+reviewed:Quake/r_brush.c|bmodel_splitforms 1
 reviewed:Quake/r_brush.c|brush_reserve_growing 1
 reviewed:Quake/r_brush.c|brush_reserve_maxblocks 1
 reviewed:Quake/r_brush.c|brush_reserve_room 1
 reviewed:Quake/r_brush.c|brush_reserve_xblocks 1
 reviewed:Quake/r_brush.c|gl_bmodel_litcmd_cap 1
 reviewed:Quake/r_brush.c|lightmap_caprows 1
+reviewed:Quake/r_brush.c|lightmap_grownframe 1
 reviewed:Quake/r_brush.c|lightmap_vheight 1
+reviewed:Quake/r_brush.c|lightparts 1
 reviewed:Quake/r_world.c|bmodel_callcache 1
 reviewed:Quake/r_world.c|bmodel_callcache_gen 1
 reviewed:Quake/r_world.c|bmodel_onepass_why 1

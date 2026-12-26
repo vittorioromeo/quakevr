@@ -237,7 +237,8 @@ def play(device, dumps, validate):
     # Two seats, the first's view under water: with its wobble and without.
     shots += ["disconnect", "wait5", "deathmatch 0", "coop 1", "maxplayers 4", "map e1m1", "wait90", "seat_mockpad 0 1", "seat_join 0", "wait160", "vr_allpasses on", "vr_water_seat_test 1 hold", "wait20",
               "vr_dump image window 0 %s/%s_seat_wet.bin" % (dumps.as_posix(), device), "vr_water_wobble 0", "wait3", "vr_dump image window 0 %s/%s_seat_dry.bin" % (dumps.as_posix(), device)]
-    script = ";".join(["vr_enabled 0", "gamma 1", "contrast 1", "vid_fsaa 0", "map e1m1", "wait60", *shots, "echo ALLPASSES_DONE", "toggleconsole", "quit"])
+    # (the visor would lie over a corner's mark; the light shafts want distances and a half-size image of their own)
+    script = ";".join(["vr_enabled 0", "vr_flat_visor 0", "vr_amb_shafts 0", "gamma 1", "contrast 1", "vid_fsaa 0", "map e1m1", "wait60", *shots, "echo ALLPASSES_DONE", "toggleconsole", "quit"])
     p = subprocess.run([golden.BASH, KIT + "/run.sh", TREE.name, "-Script", script, "-ExtraArgs", "-vkdebug -vkgoon -vkallpasses" + (" -vkmobile" if device == "mobile" else ""),
                         "-Timeout", "200", "-Filter", "exit"], env=environment(validate), capture_output=True, text=True, encoding="utf-8", errors="replace")
     log = pathlib.Path(KIT, "bases", TREE.name, "qbase", "qconsole.log")

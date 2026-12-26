@@ -95,8 +95,6 @@
 #include "vr_api_render.h"
 
 
-extern "C" za::SizeT gl_bmodel_vbo_size; // r_brush.c
-
 namespace qvr::water
 {
 namespace
@@ -1455,15 +1453,14 @@ struct MeshBuild
 // Ironwail's vertices of the brush models (once a map: a wait for the GPU is fine); false if they can't be read.
 bool readSource(MeshBuild& b)
 {
-    if (!gl_bmodel_vbo || gl_bmodel_vbo_size < sizeof(glvert_t))
+    if (!gl_bmodel_vbo.id || gl_bmodel_vbo_size < sizeof(glvert_t))
     {
         return false;
     }
     za::Vector<glvert_t>& src = meshSrc;
     src.resize(gl_bmodel_vbo_size / sizeof(glvert_t));
     b.srcp = &meshSrc;
-    GL_BindBuffer(GL_ARRAY_BUFFER, gl_bmodel_vbo);
-    return gfx::readBuffer(GL_ARRAY_BUFFER, 0, static_cast<GLsizeiptr>(src.size() * sizeof(glvert_t)), src.data());
+    return qvk_read_buffer({gl_bmodel_vbo, 0, static_cast<za::U32>(src.size() * sizeof(glvert_t))}, src.data());
 }
 
 // The level group of a kind, a side (the normal's z) and a height (to half a unit), made if new; `face` added to it.
@@ -4287,7 +4284,7 @@ extern "C" void VR_WaterDistances_Between(r_view_t* v)
     const bool      samples = v->samples > 1;
     const qvk_rect& a       = v->area;
     qvk_pass        pass{};
-    pass.name           = "scene distances";
+    pass.name           = "distances";
     pass.color[0].image = v->distances;
     pass.color[0].load  = QVK_DISCARD;
     pass.views          = static_cast<uint8_t>(v->eyes);
