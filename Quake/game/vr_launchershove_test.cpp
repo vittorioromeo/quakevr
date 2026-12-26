@@ -7,6 +7,8 @@
 //       cvar scratch1: only this kind (its number + 1); scratch2: only this weapon (+ 1); scratch3: your speed.
 //   310 dryfire (his words: "it would be cool if the dry fire sound was played before dropping it"): each kind of gun with
 //       its last round fired: the click, then the drop, how long between.
+//   311 plainshove: id's own grunt and enforcer, you put into their reach: vr_enemy_shove_delay till their shove, as before;
+//       an armed grunt with a rocket launcher: at once.
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
 #include "game_bi.h"
@@ -16,6 +18,8 @@
 #include "decls/combat.h"
 #include "decls/vr.h"
 #include "decls/vr_util.h"
+#include "decls/orig_mon_enforcer.h"
+#include "decls/orig_mon_soldier.h"
 #include "gview/vr_launchershove_test.h"
 #include "game_fields.h"
 #include "game_consts.h"
@@ -221,6 +225,20 @@ struct Dry
 	float gap;
 };
 Dry dr;
+
+// ---- 311 plainshove
+
+constexpr const char* kPlain[] = {"id's grunt", "id's enforcer", "an armed grunt with a rocket launcher"};
+constexpr int kPlainKinds = 3, kPlainTries = 5;
+constexpr float kPlainIn = 40.0f, kPlainSettle = 1.0f, kPlainWait = 8.0f; // units; s; s
+
+struct Plain
+{
+	int kind, tries, shoves;
+	float t0, in, next, least, sum, replWas;
+	bool armed;
+};
+Plain ps;
 } // namespace
 
 namespace qc
@@ -448,6 +466,112 @@ void VR_AGDry_Frame ()
 	G->vr_agt_grunt = G->world;
 	dr.row++;
 	G->vr_agt_step = 1.0f;
+}
+
+void VR_AGPlain_Frame ()
+{
+	float* const qg = qcvm->globals;
+	QG_VIEW* const G = (QG_VIEW*)qg;
+	const Ent p = G->vr_agt_player;
+	const float now = G->time;
+	E (p)->health = 100.0f;
+	if (G->vr_agt_step == 0.0f)
+	{
+		if (!TestMap ())
+			return;
+		ps = Plain {};
+		ps.replWas = (float)Cvar_VariableValue ("vr_agrunt_repl");
+		Cvar_SetValue ("vr_agrunt_repl", 0.0f); // (id's own, none armed in their place)
+		p.set (&qfields::flags, (float)((int)E (p)->flags | 64)); // (FL_GODMODE)
+		fo.home = E (p)->origin;
+		fo.yaw = E (p)->angles.y;
+		G->vr_agt_step = 1.0f;
+	}
+	if (ps.kind >= kPlainKinds)
+	{
+		Cvar_SetValue ("vr_agrunt_repl", ps.replWas);
+		ps = Plain {};
+		fo = Follow {};
+		Cvar_SetValueQuick (&qvr::vr_agrunt_test, 0.0f);
+		return;
+	}
+	if (G->vr_agt_step == 1.0f)
+	{
+		qc::VR_AGT_ClearShots ();
+		Ent m {};
+		if (ps.kind == 2)
+			m = Spawn (G, p, 0, 10.0f, 0.0f, kStart);
+		else
+		{
+			bi::setorigin (p, fo.home);
+			bi::makevectors (glm::vec3 (0.0f, fo.yaw, 0.0f));
+			const Ent was = G->self;
+			m = bi::spawn ();
+			G->self = m;
+			m.set (&qfields::classname, Str (PR_SetEngineString (ps.kind == 0 ? "monster_army" : "monster_enforcer")));
+			bi::setorigin (m, fo.home + G->v_forward * kStart);
+			m.set (&qfields::angles, glm::vec3 (0.0f, bi::anglemod (fo.yaw + 180.0f), 0.0f));
+			if (ps.kind == 0)
+				qc::monster_army ();
+			else
+				qc::monster_enforcer ();
+			G->self = was;
+			G->vr_agt_grunt = m;
+		}
+		ps.t0 = now;
+		ps.in = 0.0f;
+		G->vr_agt_step = 2.0f;
+		return;
+	}
+	const Ent g = G->vr_agt_grunt;
+	const bool gone = g.ed ()->free || E (g)->health <= 0.0f;
+	if (!gone && now < ps.t0 + kPlainSettle)
+	{
+		if (now > ps.t0 + 0.5f * kPlainSettle && E (g)->enemy != p)
+			qc::VR_AGT_Hunt (g);
+		return;
+	}
+	if (!gone && (ps.in == 0.0f || E (g)->vr_eshove_next == ps.next) && now < ps.t0 + kPlainWait)
+	{
+		if (ps.in == 0.0f)
+		{
+			ps.in = now;
+			ps.next = E (g)->vr_eshove_next;
+			ps.armed = E (g)->vr_ag != 0.0f;
+		}
+		// (in its reach, ahead of it, till it shoves)
+		bi::makevectors (glm::vec3 (0.0f, E (g)->angles.y, 0.0f));
+		p.set (&qfields::velocity, glm::vec3 (0.0f));
+		bi::setorigin (p, E (g)->origin + G->v_forward * kPlainIn);
+		return;
+	}
+	if (!gone && E (g)->vr_eshove_next != ps.next)
+	{
+		const float wait = now - ps.in;
+		ps.least = ps.shoves == 0 ? wait : qbi::min_ (ps.least, wait);
+		ps.sum += wait;
+		ps.shoves++;
+	}
+	if (!g.ed ()->free)
+		qc::VR_AGT_Remove (g);
+	G->vr_agt_grunt = G->world;
+	G->vr_agt_step = 1.0f;
+	if (++ps.tries < kPlainTries)
+		return;
+	const float delay = (float)Cvar_VariableValue ("vr_enemy_shove_delay");
+	const bool should = ps.kind == 2;
+	const bool intime = should ? ps.least < 0.2f : ps.least >= delay - 0.02f && ps.least <= delay + 0.25f;
+	Check (ps.shoves == kPlainTries && ps.armed == should && intime,
+	       "plainshove: %s: %d shoves of %d, %.2f s after you came into its reach at the least, %.2f on average%s",
+	       kPlain[ps.kind],
+	       ps.shoves,
+	       kPlainTries,
+	       ps.least,
+	       ps.sum / qbi::max_ (1.0f, (float)ps.shoves),
+	       ps.armed ? " (armed)" : "");
+	ps.kind++;
+	ps.tries = ps.shoves = 0;
+	ps.least = ps.sum = 0.0f;
 }
 
 } // namespace qc

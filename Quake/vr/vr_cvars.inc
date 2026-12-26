@@ -4690,7 +4690,7 @@ QVR_CVAR(vr_parry_push_enemy, "0.55", CVAR_ARCHIVE | QVR_RULE)      // how far a
 QVR_CVAR(vr_parry_push_player, "0.8", CVAR_ARCHIVE | QVR_RULE)        // and you
 QVR_CVAR(vr_enemy_shove, "1", CVAR_ARCHIVE | QVR_RULE)              // grunts, enforcers and vores shove you away when you stand too close (QC vr_enemyshove.qc)
 QVR_CVAR(vr_enemy_shove_range, "50", CVAR_ARCHIVE | QVR_RULE)       // how close (units between your middles, flat; touching is 32)
-QVR_CVAR(vr_enemy_shove_delay, "0", CVAR_ARCHIVE | QVR_RULE)        // seconds that close before it shoves (0: at once; not while it fires, is staggered or knocked away)
+QVR_CVAR(vr_enemy_shove_delay, "0.5", CVAR_ARCHIVE | QVR_RULE)      // seconds that close before it shoves (an armed humanoid: at once; not while it fires, is staggered or knocked away)
 QVR_CVAR(vr_enemy_shove_cooldown, "1.5", CVAR_ARCHIVE | QVR_RULE)     // seconds from one shove to its next (parried or not)
 QVR_CVAR(vr_enemy_shove_damage, "5", CVAR_ARCHIVE | QVR_RULE)       // a shove's damage (0: none, and it can't be parried)
 QVR_CVAR(vr_enemy_shove_distance, "128", CVAR_ARCHIVE | QVR_RULE)    // how far it pushes you (units, a slide; not scaled by vr_push)

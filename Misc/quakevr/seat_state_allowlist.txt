@@ -398,6 +398,7 @@ Quake/game/vr_agbrain_test.cpp|sm TestFixture Only the server agbrain test.cpp|s
 Quake/game/vr_launchershove_test.cpp|words TestFixture Only the server launchershove test owns this fixture during its run.
 Quake/game/vr_launchershove_test.cpp|fo TestFixture Only the server launchershove test owns this fixture during its run.
 Quake/game/vr_launchershove_test.cpp|dr TestFixture Only the server launchershove test owns this fixture during its run.
+Quake/game/vr_launchershove_test.cpp|ps TestFixture Only the server launchershove test owns this fixture during its run.
 Quake/game/vr_ogretough_test.cpp|ot TestFixture Only the server ogretough test.cpp|ot test owns this fixture during its run.
 Quake/game/vr_aihear_test.cpp|sv_ TestFixture Only the server aihear test.cpp|sv  test owns this fixture during its run.
 Quake/game/vr_aihear_test.cpp|fi_ TestFixture Only the server aihear test.cpp|fi  test owns this fixture during its run.

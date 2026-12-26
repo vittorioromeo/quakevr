@@ -325,7 +325,8 @@ float VR_EnemyShove_Check ()
 	}
 	// if(time - self.vr_eshove_near < cvar_hget(cvarh_vr_enemy_shove_delay) || time < self.vr_eshove_next)
 	t0 = G->time - E (G->self)->vr_eshove_near;
-	t0 = t0 < qbi::cvar_hget (G->cvarh_vr_enemy_shove_delay);
+	// (an armed humanoid at once: launchershove)
+	t0 = E (G->self)->vr_ag == 0.0f && t0 < qbi::cvar_hget (G->cvarh_vr_enemy_shove_delay);
 	if (!QI (t0))
 	{
 		t1 = G->time < E (G->self)->vr_eshove_next;

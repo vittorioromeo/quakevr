@@ -409,6 +409,7 @@ void VR_AGShots_Frame ();
 void VR_AGPG_Frame ();
 void VR_AGFollow_Frame (); // (vr_launchershove_test.cpp: hand-written)
 void VR_AGDry_Frame ();
+void VR_AGPlain_Frame ();
 void VR_AGBP_Frame (float); // (vr_agbodypose_test.cpp: hand-written)
 void VR_BulletOrigin_Frame (); // (vr_bulletorigin_test.cpp: hand-written)
 void VR_AG_RagFire (game::Ent, game::Ent);

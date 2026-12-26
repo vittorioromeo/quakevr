@@ -1127,8 +1127,8 @@ QVR_SLIDER_BYNAME(vr_blastmat_dirt, "Dirt", 0.f, 3.f, 0.05f, "%.2fx", ext(0.f, 6
 // vr_menu_gameplay.inc: pageEnemyShoves
 QVR_TOGGLE(vr_enemy_shove,
            "Enemy Shoves",
-           "Grunts and enforcers shove you away, pushing their gun out with both hands, when you come too close; "
-           "vores swing their arms at you. Never while they fire, are staggered or knocked away.")
+           "Grunts and enforcers shove you away, pushing their gun out with both hands, when you stand too close "
+           "for a moment; vores swing their arms at you. Never while they fire, are staggered or knocked away.")
 QVR_SLIDER(vr_enemy_shove_range,
            "Too Close",
            36.f,
@@ -1144,7 +1144,7 @@ QVR_SLIDER(vr_enemy_shove_delay,
            0.1f,
            "%.1f s",
            ext(0.f, 10.f),
-           "How long you must stay that close before they shove, 0: at once (the shove's wind-up then takes 0.3 s).")
+           "How long you must stay that close before they shove (the shove's wind-up then takes 0.3 s). Armed enemies shove at once.")
 QVR_SLIDER(vr_enemy_shove_cooldown, "Cooldown", 0.f, 10.f, 0.5f, "%.1f s", ext(0.f, 30.f), "From one shove to the same enemy's next, parried or not.")
 QVR_SLIDER(vr_enemy_shove_damage,
            "Damage",
