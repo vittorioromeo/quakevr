@@ -685,6 +685,10 @@ void qvk_read_free (uint32_t ticket)
 #ifndef QVK_HAVE_VK_QUERY
 void vk_query_reset (int frame) { (void) frame; } // (the core's frames and passes call these two)
 void vk_pass_time (qvk_cmd *c, bool begin) { (void) c, (void) begin; }
+void vk_query_leave (qvk_cmd *c, bool jumped) { (void) c, (void) jumped; }
+void vk_query_abort (qvk_cmd *c) { (void) c; }
+void vk_query_break (qvk_cmd *c, bool inpass) { (void) c, (void) inpass; }
+void vk_query_resume (qvk_cmd *c, bool inpass) { (void) c, (void) inpass; }
 
 static struct
 {

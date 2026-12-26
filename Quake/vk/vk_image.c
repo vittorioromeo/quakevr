@@ -85,6 +85,7 @@ VkDescriptorSet		  vk_table;
 
 static VkDescriptorPool tablepool;
 static uint32_t		   *freeplaces, numfreeplaces, maxfreeplaces, nextplace;
+static VkDescriptorImageInfo *places; // what each has, for the sets of vk_descriptor.c
 static vk_slots			images = {.bytes = sizeof (image_t)};
 static struct {
 	qvk_image	image;
@@ -100,8 +101,8 @@ static VkSampler   samplers[SAMPLERS];
 static int		   numsamplers;
 static settings_t  settings = {2, 1.f, 0.f, 0.f}, wanted = {2, 1.f, 0.f, 0.f};
 
-static qvk_image dummies[4][3], msdummies[3], shadowdummies[3];
-static qvk_tex	 dummytex[4][3], msdummytex[3], shadowdummytex[3];
+static qvk_image dummies[4][3], msdummies[2][3], shadowdummies[3]; // msdummies: [1] an array
+static qvk_tex	 dummytex[4][3], msdummytex[2][3], shadowdummytex[3];
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // Formats and texels.
@@ -348,6 +349,8 @@ static VkAccessFlags2 HomeAccess (const image_t *img)
 	return VK_ACCESS_2_SHADER_SAMPLED_READ_BIT | (img->s.desc.use & QVK_STORED ? VK_ACCESS_2_SHADER_STORAGE_READ_BIT | VK_ACCESS_2_SHADER_STORAGE_WRITE_BIT : 0);
 }
 
+VkAccessFlags2 vk_image_access (const vk_image_slot *slot) { return HomeAccess ((const image_t *) slot); }
+
 static VkImageMemoryBarrier2 Move (const image_t *img, VkImageLayout from, VkPipelineStageFlags2 fromstages, VkAccessFlags2 wrote, VkImageLayout to,
 								   VkPipelineStageFlags2 tostages, VkAccessFlags2 access)
 {
@@ -379,6 +382,7 @@ static void Barriers (VkCommandBuffer cb, const VkImageMemoryBarrier2 *list, uin
 static void SetPlace (uint32_t place, VkImageView view, VkImageLayout layout)
 {
 	const VkDescriptorImageInfo info = {.imageView = view, .imageLayout = layout};
+	places[place] = info;
 	const VkWriteDescriptorSet	write = {.sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET,
 										 .dstSet = vk_table,
 										 .dstBinding = 0,
@@ -451,6 +455,13 @@ static VkSampler MakeSampler (qvk_sampler s)
 	vk_must (vkCreateSampler (vk.device, &info, NULL, &out), "vkCreateSampler");
 	vk_name (VK_OBJECT_TYPE_SAMPLER, (uint64_t) out, va ("sampler %x", s));
 	return out;
+}
+
+void vk_tex_info (qvk_tex t, VkDescriptorImageInfo *out)
+{
+	const uint32_t place = t & PLACE_MASK;
+	*out = places[place < nextplace ? place : 0];
+	out->sampler = samplers[t >> PLACE_BITS < (uint32_t) numsamplers ? t >> PLACE_BITS : 0];
 }
 
 static void SetSampler (int place)
@@ -919,6 +930,8 @@ qvk_image qvk_image_create (const qvk_image_desc *want)
 				 (d->format == QVK_RGBA8_SRGB ? VK_IMAGE_CREATE_MUTABLE_FORMAT_BIT : 0);
 	info.usage = (d->use & QVK_DRAWN ? (f->depth ? VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT : VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT) : 0) |
 				 (d->use & QVK_TILE_READ ? VK_IMAGE_USAGE_INPUT_ATTACHMENT_BIT : 0);
+	if (d->use & QVK_RATE && vk_caps.foveation)
+		info.usage |= vk_on11 ? VK_IMAGE_USAGE_FRAGMENT_DENSITY_MAP_BIT_EXT : VK_IMAGE_USAGE_FRAGMENT_SHADING_RATE_ATTACHMENT_BIT_KHR;
 	if (tile)
 		info.usage |= VK_IMAGE_USAGE_TRANSIENT_ATTACHMENT_BIT;
 	else
@@ -978,6 +991,7 @@ static void Unmake (grave_t *g)
 	{
 		if (g->parts[k].place != NO_PLACE)
 			FreePlace (g->parts[k].place);
+		vk_view_gone (g->parts[k].view);
 		vkDestroyImageView (vk.device, g->parts[k].view, NULL);
 	}
 	if (g->image)
@@ -1089,7 +1103,7 @@ void vk_image_home (qvk_cmd *c, qvk_image i, VkPipelineStageFlags2 stage, VkAcce
 
 qvk_tex vk_dummy (qvk_kind kind, int number, bool ms, bool shadow)
 {
-	return ms ? msdummytex[number] : shadow ? shadowdummytex[kind == QVK_3D ? QVK_2D : kind] : dummytex[kind][number];
+	return ms ? msdummytex[kind == QVK_2D_ARRAY][number] : shadow ? shadowdummytex[kind == QVK_3D ? QVK_2D : kind] : dummytex[kind][number];
 }
 
 qvk_tex qvk_black (qvk_kind k) { return dummytex[k][VK_NUMBER_FLOAT]; }
@@ -1133,6 +1147,9 @@ static void MakeTable (void)
 	set.descriptorPool = tablepool;
 	vk_must (vkAllocateDescriptorSets (vk.device, &set, &vk_table), "the texture table");
 	vk_name (VK_OBJECT_TYPE_DESCRIPTOR_SET, (uint64_t) vk_table, "the texture table");
+	places = (VkDescriptorImageInfo *) calloc (vk_tablemax, sizeof (*places));
+	if (!places)
+		Sys_Error ("vk: out of memory");
 }
 
 static const qvk_format dummyformats[3] = {QVK_RGBA8, QVK_RGBA16I, QVK_RGBA32UI}; // by VK_NUMBER_*
@@ -1152,7 +1169,8 @@ void vk_images_open (void)
 			dummies[k][n] = Dummy ("empty", dummyformats[n], (qvk_kind) k, 1, 1.f, &dummytex[k][n], QVK_NEAREST);
 	for (n = 0; n < 3; n++) // (integers of several samples: not everywhere)
 		if (!n || (whole & 4 && vk_format_fits (vk_format (dummyformats[n]), VK_IMAGE_TYPE_2D, VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT, 0, 4)))
-			msdummies[n] = Dummy ("empty, 4 samples", dummyformats[n], QVK_2D, 4, 1.f, &msdummytex[n], QVK_NEAREST);
+			for (k = 0; k < 2; k++)
+				msdummies[k][n] = Dummy ("empty, 4 samples", dummyformats[n], k ? QVK_2D_ARRAY : QVK_2D, 4, 1.f, &msdummytex[k][n], QVK_NEAREST);
 	for (k = 0; k < 3; k++) // compares GREATER_OR_EQUAL with 0: lit
 		shadowdummies[k] = Dummy ("empty shadow map", QVK_D16, (qvk_kind) k, 1, 1.f, &shadowdummytex[k], QVK_SHADOW);
 	vk_places_from (VK_FIRST_PLACE);
@@ -1178,9 +1196,11 @@ void vk_images_close (void)
 	free (freeplaces);
 	free (touched);
 	free (placeof);
-	freeplaces = touched = NULL;
 	placeof = NULL;
 	maxplaceof = 0;
+	free (places);
+	freeplaces = touched = NULL;
+	places = NULL;
 	numfreeplaces = maxfreeplaces = nextplace = 0;
 	numtouched = maxtouched = numsamplers = 0;
 	memset (dummies, 0, sizeof (dummies));

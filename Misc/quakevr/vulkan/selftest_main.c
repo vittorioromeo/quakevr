@@ -22,7 +22,9 @@
 #else
 #include <dlfcn.h>
 #include <pthread.h>
+#include <sys/stat.h>
 #include <time.h>
+#include <unistd.h>
 #endif
 
 int			 com_argc;
@@ -265,6 +267,54 @@ const char *SDL_GetError (void) { return "no SDL here"; }
 #ifdef QVR_REPLAY
 int VK_Replay (void); // replay/replay.c
 #endif
+
+// What the pipelines' threads and their file need beside (vk_pipeline.c).
+int	 com_numbasedirs;
+char com_basedirs[MAX_BASEDIRS][MAX_OSPATH];
+
+FILE *Sys_fopen (const char *path, const char *mode) { return fopen (path, mode); }
+int	  SDL_SetThreadPriority (SDL_ThreadPriority priority) { return (int) priority * 0; }
+#ifdef _WIN32
+int	  Sys_ReplaceFile (const char *oldname, const char *newname) { return MoveFileExA (oldname, newname, MOVEFILE_REPLACE_EXISTING) ? 0 : -1; }
+void  Sys_mkdir (const char *path) { CreateDirectoryA (path, NULL); }
+int	  SDL_GetCPUCount (void)
+{
+	SYSTEM_INFO info;
+	GetSystemInfo (&info);
+	return (int) info.dwNumberOfProcessors;
+}
+SDL_cond *SDL_CreateCond (void)
+{
+	CONDITION_VARIABLE *c = (CONDITION_VARIABLE *) calloc (1, sizeof (*c));
+	InitializeConditionVariable (c);
+	return (SDL_cond *) c;
+}
+int SDL_CondSignal (SDL_cond *c)
+{
+	WakeConditionVariable ((CONDITION_VARIABLE *) c);
+	return 0;
+}
+int SDL_CondBroadcast (SDL_cond *c)
+{
+	WakeAllConditionVariable ((CONDITION_VARIABLE *) c);
+	return 0;
+}
+int SDL_CondWait (SDL_cond *c, SDL_mutex *m) { return SleepConditionVariableCS ((CONDITION_VARIABLE *) c, (CRITICAL_SECTION *) m, INFINITE) ? 0 : -1; }
+#else
+int	 Sys_ReplaceFile (const char *oldname, const char *newname) { return rename (oldname, newname); }
+void Sys_mkdir (const char *path) { mkdir (path, 0777); }
+int	 SDL_GetCPUCount (void) { return (int) sysconf (_SC_NPROCESSORS_ONLN); }
+SDL_cond *SDL_CreateCond (void)
+{
+	pthread_cond_t *c = (pthread_cond_t *) calloc (1, sizeof (*c));
+	pthread_cond_init (c, NULL);
+	return (SDL_cond *) c;
+}
+int SDL_CondSignal (SDL_cond *c) { return pthread_cond_signal ((pthread_cond_t *) c); }
+int SDL_CondBroadcast (SDL_cond *c) { return pthread_cond_broadcast ((pthread_cond_t *) c); }
+int SDL_CondWait (SDL_cond *c, SDL_mutex *m) { return pthread_cond_wait ((pthread_cond_t *) c, (pthread_mutex_t *) m); }
+#endif
+void SDL_DestroyCond (SDL_cond *c) { free (c); }
 
 #undef main
 int main (int argc, char **argv)

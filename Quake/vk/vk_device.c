@@ -1117,6 +1117,8 @@ bool qvk_init (const qvk_init_desc *d)
 		why = "This system has no Vulkan: the graphics driver brings it.";
 	if (!why)
 		why = MakeInstance (d);
+	if (!why && COM_CheckParm ("-vkpack") && COM_CheckParm ("-vkpack") + 1 < com_argc)
+		vk_pack_load (com_argv[COM_CheckParm ("-vkpack") + 1]); // (a trial of another pack; it decides how many sets there are)
 	if (!why)
 		why = PickDevice (bysdl);
 	if (!why)
@@ -1139,6 +1141,9 @@ bool qvk_init (const qvk_init_desc *d)
 	vk_images_open ();
 	vk_dump_commands ();
 	vk_record_commands ();
+	vk_passes_open ();
+	vk_sets_open ();
+	vk_pipelines_open ();
 	return true;
 }
 
@@ -1150,6 +1155,9 @@ void qvk_shutdown (void)
 	vk_copies_close ();
 	vk_query_close ();
 	vk_check_close ();
+	vk_pipelines_close ();
+	vk_sets_close ();
+	vk_passes_close ();
 	vk_images_close ();
 	vk_buffers_close ();
 	vk_frame_close ();

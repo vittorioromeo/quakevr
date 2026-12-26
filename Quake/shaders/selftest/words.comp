@@ -1,0 +1,18 @@
+// Words from one buffer into another; what a next dispatch reads, or a draw takes its numbers from.
+layout(local_size_x = 16) in;
+
+QVR_BLOCK
+{
+    uint Count;
+    uint Times;
+    uint Plus;
+};
+QVR_BUFFER(0) readonly buffer TestFrom { uint From[]; };
+QVR_BUFFER(1) writeonly buffer TestTo { uint To[]; };
+
+void main()
+{
+    uint at = gl_GlobalInvocationID.x;
+    if (at < Count)
+        To[at] = From[at] * Times + Plus;
+}

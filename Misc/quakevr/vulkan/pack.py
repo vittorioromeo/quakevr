@@ -338,9 +338,12 @@ def own_textures(text, fields):
             return m[0]
         seen.setdefault(field, form)
         return f"QvrS_{field}"
+
+    def index(m):  # (2D_MIXED: it differs inside one draw)
+        return f"[nonuniformEXT({m[3][1:-1]})]" if m[3] and m[1] == "2D_MIXED" else m[3]
     out = []
     for line in text.split("\n"):  # (`#define Scene QVR_2D(Scene_)` is a line too)
-        out.append(re.sub(r"\bQVR_(2D_SHADOW|2D_MIXED|MS_ARRAY|2D|ARRAY|CUBE|3D|MS|U2D|I2D|U3D)\s*\(\s*(\w+)\s*(?=[)\[])((?:\[[^\]]*\])?)\s*\)", lambda m: one(m) + (m[3] if m[2] in seen else ""), line))
+        out.append(re.sub(r"\bQVR_(2D_SHADOW|2D_MIXED|MS_ARRAY|2D|ARRAY|CUBE|3D|MS|U2D|I2D|U3D)\s*\(\s*(\w+)\s*(?=[)\[])((?:\[[^\]]*\])?)\s*\)", lambda m: one(m) + (index(m) if m[2] in seen else ""), line))
     head = "".join(f"layout(set = {TEXTURE_SET}, binding = {order.index(f)}) uniform {TABLE_FORMS[form][0]} QvrS_{f}{fields[f]};\n" for f, form in seen.items())
     return head + "\n".join(out)
 
@@ -1037,8 +1040,8 @@ def main(argv=None):
                     bad(s.text.place(d[0]), f"{d[0]}: {name} isn't what it is in {first['stage'].text.name}: {d[1]} (there: this text)")
                 elif first["binding"] != b["binding"]:
                     bad(s.text.place(name), f"{name}: the view's number {first['binding']} in {first['stage'].text.name}, {b['binding']} here")
-                # One number is one block for the whole game. Block 2 is each effect's own (DESIGN.md, 4).
-                if b["binding"] != VIEW_BLOCKS.index("OWN") and not (args.converted and b["binding"] < 2):
+                # One number is one block for the whole game. Block 2 is each effect's own (DESIGN.md, 4); the core's self-test has made-up ones.
+                if b["binding"] != VIEW_BLOCKS.index("OWN") and not p.name.startswith("test_") and not (args.converted and b["binding"] < 2):
                     there = parts.setdefault(b["binding"], (name, s))
                     if there[0] != name:
                         bad(s.text.place(name), f"{name}: set 0, binding {b['binding']}: {there[0]} has that one, in {there[1].text.place(there[0])}")
@@ -1088,7 +1091,8 @@ def main(argv=None):
                 inputs[v["location"] + k] = attribute(t)
         local = next((i["localsize"] for i in infos.values() if i["localsize"]), None) or [0, 0, 0]
         flags = (1 if any(i["flipped"] for i in infos.values()) else 0) | (2 if any(b["what"] == "tile" for b in live) else 0) | \
-                (4 if any(i["loose"] for i in infos.values()) else 0) | (8 if block and pack_spirv.size_of(block["type"]) > PUSH_LIMIT else 0)
+                (4 if any(i["loose"] for i in infos.values()) else 0) | (8 if block and pack_spirv.size_of(block["type"]) > PUSH_LIMIT else 0) | \
+                (16 if any(VIEWPORT_INDEX & {*i["capabilities"]} for i in infos.values()) else 0)
         records[number] = dict(
             name=who, code=(first, module(of.get("fs"))), stages=sum(1 << STAGES.index(s) for s in of), blocksize=pack_spirv.size_of(block["type"]) if block else 0,
             storage=pick["storage"], written=pick["written"], images=pick["images"], fields=fields, readimages=pick["readimages"],
