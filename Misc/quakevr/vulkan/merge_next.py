@@ -583,14 +583,14 @@ def reference(args):
     scenes = scenes_of(files, args.scenes_from)
     if not scenes:
         raise Stop(f"no scene of {args.scenes_from} draws any of {', '.join(files)}")
-    print(f"{len(files)} ported files draw in {len(scenes)} scenes: {' '.join(scenes)}")
+    print(f"files that are ported{' or asked for' if args.own else ''}: {len(files)}; they draw in {len(scenes)} scenes: {' '.join(scenes)}")
     eyes = "E2" in landed()
     only = "^(" + "|".join(scenes) + ")$"
     name = short(merged)[:7]
     record = [sys.executable, f"{HERE}/golden.py", "record", "--jobs", str(args.jobs), "--only", only] + ([] if eyes else ["--flat"])
     judge = [sys.executable, f"{HERE}/golden.py", "compare", f"m_{name}_ref", "", "--only", only] + ([] if eyes else ["--flat"])
     mask = ["--files", f"{TREE}/Quake/ported.txt", *args.own]
-    tree = ["--tree", args.tree]
+    tree = ["--tree", args.tree] + (mask if args.tree == args.ref_tree else [])
     steps = [("the reference, masked", [*record, "--tree", args.ref_tree, "--label", f"m_{name}_ref", *mask], "golden_ref.log")]
     kinds = [("", [])] + ([("_single", ["--single"])] if eyes else [])
     for end, more in kinds:
