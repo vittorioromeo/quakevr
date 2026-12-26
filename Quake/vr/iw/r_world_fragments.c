@@ -1,4 +1,4 @@
-// QVR: vr_world_fragments, a debug tool (Debug > Profiling and Memory).
+// QVR: vr_world_fragments and vr_world_culled, debug tools (Debug > Profiling and Memory).
 // Moved out of r_world.c, which includes this file at the same place (one translation unit: the
 // same statics). Not compiled on its own (Quake/vr/iw/README.md; IRONWAIL_DIFF.md).
 
@@ -97,4 +97,63 @@ static void R_WorldFragmentsEnd (qvk_cmd *c, bool shading)
 	}
 	qvk_query_end (c, p->invocations);
 	worldfragments.numpending++;
+}
+
+/*
+=============
+R_WorldCulled_f, R_WorldCulledView
+
+QVR: vr_world_culled <file> [frames] (a debug tool: the Vulkan port's check): of each view of the next frame (or frames),
+what its cull left of the map's commands: a line a view, then a line a command with its indices. The same numbers as those
+that the OpenGL game's culls left in its command buffer (vr_dump buffer "bmodel indirect cmds").
+=============
+*/
+static struct { char file[MAX_OSPATH]; int left; uint64_t frame; } worldculled; // seat-shared: a debug tool's
+
+void R_WorldCulled_f (void)
+{
+	FILE *f;
+	if (Cmd_Argc () < 2)
+	{
+		Con_Printf ("vr_world_culled <file> [frames]\n");
+		return;
+	}
+	q_strlcpy (worldculled.file, Cmd_Argv (1), sizeof (worldculled.file));
+	worldculled.left = Cmd_Argc () > 2 ? q_max (1, atoi (Cmd_Argv (2))) : 1;
+	worldculled.frame = 0;
+	f = Sys_fopen (worldculled.file, "w");
+	if (f)
+		fclose (f);
+}
+
+// Behind the view's cull (R_DispatchPlan): waits for the GPU.
+static void R_WorldCulledView (void)
+{
+	const int				count = R_CulledCommands () + gl_bmodel_litcmd_count;
+	bmodel_draw_indirect_t	*cmds;
+	FILE					*f;
+	int						i, merged = 0;
+
+	if (!worldculled.left)
+		return;
+	if (worldculled.frame && worldculled.frame != qvk_frame_number () && --worldculled.left == 0)
+	{
+		Con_Printf ("vr_world_culled: written to %s\n", worldculled.file);
+		return;
+	}
+	worldculled.frame = qvk_frame_number ();
+	cmds = (bmodel_draw_indirect_t *) VR_HeapCalloc (q_max (count, 1), sizeof (cmds[0]));
+	f = Sys_fopen (worldculled.file, "a");
+	if (cmds && f && count && qvk_read_buffer (bplan.viewcmds, cmds))
+	{
+		for (i = 0; i < bplan.numbatches; i++)
+			merged += bplan.batches[i].mergeditems;
+		fprintf (f, "view frame %llu view %d commands %d lit %d calls %d batches %d merged %d\n", (unsigned long long) worldculled.frame, bcull.views, R_CulledCommands (), gl_bmodel_litcmd_count,
+			bplan.numcalls, bplan.numbatches, merged);
+		for (i = 0; i < count; i++)
+			fprintf (f, "%d %u\n", i < R_CulledCommands () ? i : i - R_CulledCommands () + gl_bmodel_litcmd_first, cmds[i].count);
+	}
+	if (f)
+		fclose (f);
+	VR_HeapFree (cmds);
 }

@@ -367,6 +367,7 @@ void R_Init (void)
 
 	Cmd_AddCommand ("timerefresh", R_TimeRefresh_f);
 	Cmd_AddCommand ("vr_world_fragments", R_WorldFragments_f); // QVR: (r_world.c)
+	Cmd_AddCommand ("vr_world_culled", R_WorldCulled_f); // QVR: (r_world.c)
 	R_PassesInit (); // QVR: (r_passes.c)
 	Cmd_AddCommand ("pointfile", R_ReadPointFile_f);
 	// QVR BEGIN: the interactive client supplies completion for the server command
