@@ -177,7 +177,7 @@ class App(run_probe.Quest):
         code, text = adb("shell", f"am start -n {PACKAGE}/android.app.NativeActivity --es args {words}")
         if code != 0 or "Error" in text:
             raise RuntimeError(f"am start: {text}")
-        start, clocks, result, gone = time.time(), [], 124, 0
+        start, clocks, result, gone, pid = time.time(), [], 124, 0, None
         showing, seen = None, []  # the line that says what is shown; lines of our own
         while time.time() - start < self.arguments.timeout:
             time.sleep(2)
@@ -186,6 +186,7 @@ class App(run_probe.Quest):
             state, _, last = text.partition("\n.\n")
             clocks += re.findall(r"^\d+$", state, re.M)[:1]
             alive = len(state.split()) > 1
+            pid = state.split()[-1] if alive else pid
             if '"kind":"end"' in last.replace(" ", ""):
                 result = 0 if '"ok":true' in last.replace(" ", "") else 1
                 break
@@ -194,6 +195,9 @@ class App(run_probe.Quest):
                 if showing != last:
                     showing = last
                     time.sleep(4)  # (the screen's picture comes seconds late)
+                    if self.state().get("front") != PACKAGE:  # (nobody else's window is ever looked at)
+                        seen.append({"kind": "value", "name": f"xr, on the screen: {now}", "value": "not ours in front: no picture taken"})
+                        continue
                     seen.append({"kind": "value", "name": f"xr, on the screen: {now}", "value": round(shown_grey(), 1)})
             gone += not alive
             if gone > 2:  # (it takes a moment to start)
@@ -207,8 +211,8 @@ class App(run_probe.Quest):
         for line in run_probe.read_lines(folder / "results.jsonl"):
             if line["kind"] == "picture":
                 (folder / line["file"]).write_bytes(files_of(line["file"]).stdout)
-        if result != 0:
-            (folder / "logcat.txt").write_text(adb("logcat", "-d", "-t", "3000")[1], encoding="utf-8")
+        if result != 0 and pid is not None:  # (our own process's lines alone: other apps' are nobody's business)
+            (folder / "logcat.txt").write_text(adb("logcat", "-d", f"--pid={pid}")[1], encoding="utf-8")
         return result
 
 
