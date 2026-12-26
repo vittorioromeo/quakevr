@@ -1,7 +1,8 @@
 // Quake/r_passes_test.c -- the passes of r_passes.c proven while hardly anybody draws into them (developer builds).
 //   vr_allpasses    made-up views: one, two and four samples, one eye and two, the chain and the direct path, with and without what
 //                   an effect may ask for. A triangle in every pass, each at a place of its own, read back; which hooks would draw, in
-//                   order; the frustum's arithmetic. `vr_allpasses off`, `on`: -vkallpasses' stand-ins alone
+//                   order; the frustum's arithmetic. `vr_allpasses off`, `on`: -vkallpasses' stand-ins alone. `vr_allpasses gates`:
+//                   from now on each eye sees a gate, whose view is its own at half the size (until VR_PortalViews is written)
 //   -vkallpasses    that at the first view, and from then on every pass exists in every view of the game too: what nobody wants yet, a
 //                   stand-in makes, and each pass draws its triangle. r_passlist 1 prints them, vr_dump has the images
 // Misc/quakevr/vulkan/allpasses.py runs both under the validation layer and compares the list with DESIGN.md, 3.
@@ -56,7 +57,8 @@ static struct
 static struct
 {
 	r_passtest_t play, view;
-	bool		 pending;
+	bool		 pending, gates;
+	r_targets_t	 gate[2]; // the views of what `vr_allpasses gates` makes, an eye each
 	const char	*name; // of the made-up view
 	int			 views, points, wrong;
 	float		*pixels;
@@ -739,9 +741,33 @@ void R_PassesTestFrame (void)
 	Run ();
 }
 
+// VR_PortalViews' while nobody has written it (r_hooks_stub.c).
+int R_PassesTestGates (const r_view_t *of, r_view_t *out, int max)
+{
+	int				   i;
+	if (!test.gates || of->kind != R_VIEW_EYE || max < of->eyes)
+		return 0;
+	for (i = 0; i < of->eyes; i++)
+	{
+		r_view_t *v = &out[i];
+		const int e = of->eyes == 2 ? i : of->eye;
+		*v = (r_view_t) {.kind = R_VIEW_PORTAL, .eyes = 1, .eye = e, .samples = of->samples, .width = of->width / 2, .height = of->height / 2, .stream = QVK_VIEWS};
+		v->area = (qvk_rect) {0, 0, v->width, v->height};
+		memcpy (v->viewproj[0], of->viewproj[i], sizeof (v->viewproj[0]));
+		memcpy (v->origin[0], of->origin[i], sizeof (v->origin[0]));
+		memcpy (v->middle, of->middle, sizeof (v->middle));
+		memcpy (v->axes, of->axes, sizeof (v->axes));
+		R_ViewFrustum (v);
+		R_ViewTargets (v, &test.gate[e], v->width, v->height, QVK_RGBA8, 0);
+	}
+	return of->eyes;
+}
+
 static void AllPasses_f (void)
 {
-	if (Cmd_Argc () > 1 && !strcmp (Cmd_Argv (1), "off"))
+	if (Cmd_Argc () > 1 && !strcmp (Cmd_Argv (1), "gates"))
+		test.gates = !test.gates;
+	else if (Cmd_Argc () > 1 && !strcmp (Cmd_Argv (1), "off"))
 		r_passtest = NULL;
 	else if (Cmd_Argc () > 1)
 		r_passtest = test.play.mark ? &test.play : NULL;
@@ -764,5 +790,6 @@ void R_PassesTestInit (void)
 
 void R_PassesTestInit (void) {}
 void R_PassesTestFrame (void) {}
+int R_PassesTestGates (const r_view_t *of, r_view_t *out, int max) { (void) of, (void) out, (void) max; return 0; }
 
 #endif
