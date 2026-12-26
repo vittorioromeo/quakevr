@@ -432,8 +432,11 @@ void detail::rebuild(Entry& e, bool empty, bool texturesOnly)
         oldHi = e.built->origin + e.built->maxs;
     }
     e.retired = ZA_MOVE(e.built);
-    e.built   = za::makeUnique<Built>();
-    build(empty ? nullptr : &e.brush, *e.built, groupable(e.brush));
+    if (!empty) // Removal already uses the empty model and clears the upload slot for a null build.
+    {
+        e.built = za::makeUnique<Built>();
+        build(&e.brush, *e.built, groupable(e.brush));
+    }
     if (!texturesOnly)
     {
         e.revision = ++liveBrushes.revisions;
@@ -441,7 +444,7 @@ void detail::rebuild(Entry& e, bool empty, bool texturesOnly)
         if (e.brush.id > 0 && e.brush.id <= static_cast<int>(liveBrushes.entries.size()) &&
             liveBrushes.entries[static_cast<za::SizeT>(e.brush.id - 1)].get() == &e)
         {
-            placeInCells(e.brush.id, empty ? nullptr : e.built.get());
+            placeInCells(e.brush.id, e.built.get());
         }
     }
     if (e.model)
@@ -461,7 +464,7 @@ void detail::rebuild(Entry& e, bool empty, bool texturesOnly)
         if (const auto* view = uploads.get())
             view->cancel(e.brush.id);
         glm::vec3 lo = oldLo, hi = oldHi;
-        if (!e.built->surfaces.empty())
+        if (e.built && !e.built->surfaces.empty())
         {
             const glm::vec3 nlo = e.built->origin + e.built->mins, nhi = e.built->origin + e.built->maxs;
             lo = lo.x <= hi.x ? glm::min(lo, nlo) : nlo;
