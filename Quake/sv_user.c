@@ -752,7 +752,7 @@ nextmsg:
 					ret = 1; // QVR: a joining client asks for the map files' hashes (vr_mapcheck.cpp)
 				else if (q_strcasecmp(s, "vr_ladder_replica") == 0)
 					ret = 1; // QVR: remote ladder pose updates
-				else if (q_strcasecmp(s, "vr_portal_replica") == 0)
+				else if (q_strcasecmp(s, "vr_portal_replica") == 0 || q_strcasecmp(s, "vr_aim_replica") == 0)
 					ret = 1; // QVR: subscribe to the portal geometry and its trigger changes
 				else if (q_strcasecmp(s, "vr_geomod_replica") == 0)
 					ret = 1; // QVR: a joining client replays the carved world's edits (vr_geomod_net.cpp)

@@ -1,6 +1,7 @@
 // vr_melee_bash.cpp -- the game code of QuakeC's vr_melee_bash.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "vr/vr_clientprefs.hpp"
 #include "vr/vr_ownvolume_wire.hpp" // (the sounds each player has a volume of his own for)
 #include "vr/vr_shared_world.hpp"
 #include "vr/vr_shootlights.hpp" // (shootlights2: a blow on a lamp)
@@ -29,6 +30,7 @@
 #include "../vr/vr_armrun.hpp"
 #include "../vr/vr_fatigue.hpp"
 #include "../vr/tunables/vr_tunables_flat.hpp"
+#include "../vr/tunables/vr_tunables_misc_m.hpp"
 #include "../vr/tunables/vr_tunables_walljump.hpp"
 #include "../vr/cvars/vr_cvars_flat.hpp"
 #include "../vr/cvars/vr_cvars_misc_f.hpp"
@@ -1934,10 +1936,6 @@ static void VR_FlatKick_Sound (int xEnt, glm::vec3 xAt, glm::vec3 xNormal)
 {
 	QCPP_VM ();
 	constexpr float overWallJump = 1.25f;
-	// Off the face: a sound right on it counts as behind the wall (vr_snd_occlusion; vr_audio.cpp outOfSolid moves only
-	// one inside), 10 dB down and dull. Under footKnock's 12 units back into the wall, which read its texture.
-	constexpr float offFace = 8.0f;
-	const glm::vec3 from = xAt + (xNormal * offFace);
 	const float volume = qbi::min_ (1.0f, qbi::max_ (0.0f, qvr::vr_walljump_volume.value) * overWallJump);
 	qvr::flatkick::GameReport& report = qvr::flatkick::gameReport ();
 	edict_t* const ent = PROG_TO_EDICT (xEnt);
@@ -1947,11 +1945,11 @@ static void VR_FlatKick_Sound (int xEnt, glm::vec3 xAt, glm::vec3 xNormal)
 	if (VR_FlatKick_OnBrush (xEnt))
 	{
 		edict_t* const wall = xEnt == G->world.ofs () ? nullptr : ent;
-		report.wallMaterial = qvr::physsound::wallKick (G->self.ed (), from, xNormal, wall, volume, report.wallSounds);
+		report.wallMaterial = qvr::physsound::wallKick (G->self.ed (), xAt, xNormal, wall, volume, report.wallSounds);
 	}
 	else if (E (xEnt)->takedamage == 0.0f)
 	{
-		report.wallMaterial = qvr::physsound::wallKickOff (G->self.ed (), from, ent, volume, report.wallSounds);
+		report.wallMaterial = qvr::physsound::wallKickOff (G->self.ed (), xAt, ent, volume, report.wallSounds);
 	}
 	else
 	{
@@ -3704,7 +3702,7 @@ void VR_FlatShove (float xHand, float xBoth)
 	if (!QI (t0))
 	{
 		t1 = !qvr::flatkick::gameKicking () &&
-		     !qbi::cvar_hget (G->cvarh_vr_flat_shove); // (the kick: its own switch, vr_flat_kick)
+		     !bi::clientpref (G->self, G->cvarh_vr_flat_shove); // (the kick: its own switch, vr_flat_kick)
 	}
 	t0 = t0 || t1;
 	if (!QI (t0))
@@ -3978,7 +3976,8 @@ void VR_FlatShove (float xHand, float xBoth)
 void VR_FlatKick ()
 {
 	QCPP_VM ();
-	if (qvr::vr_flat_kick.value == 0.0f && !qvr::flatkick::trackedFlags (G->self.ed ())) // controller and flat kicks
+	if (qvr::clientprefs::of (qvr::vr_flat_kick, G->self.ed ()) == 0.0f &&
+	    !qvr::flatkick::trackedFlags (G->self.ed ())) // controller and flat kicks
 	{
 		return;
 	}
@@ -4001,7 +4000,8 @@ void VR_FlatStomp ()
 	{
 		Con_Printf ("flatstomp: the game's stomp (flat play %g)\n", qc::VR_FlatPlay (G->self));
 	}
-	if (qvr::vr_flat_kick.value == 0.0f && !qvr::flatkick::trackedFlags (G->self.ed ())) // controller and flat kicks
+	if (qvr::clientprefs::of (qvr::vr_flat_kick, G->self.ed ()) == 0.0f &&
+	    !qvr::flatkick::trackedFlags (G->self.ed ())) // controller and flat kicks
 	{
 		return;
 	}
@@ -4688,6 +4688,35 @@ void VR_Melee_Landed (Ent self, float xHand)
 	qc::VR_Melee_Event (
 	    Str (QI (bi::sprintf (qstr::s_1f_m_s_x_2f, what, E (b)->mh_speed, E (b)->mh_strength, ternary).bits ())));
 	// };
+}
+
+// wallsound: the sound of a fist (`xGun`: a gun's butt or barrel) on what the blow's trace met, when that is the level or a
+// loose prop that takes no damage: one blow on its material (physsound::wallBlow), the dust's bullet hit silent beside it
+// as a kick's (vr_impacts.cpp soundedAt). Before: a body's slap or a blade's clink, and that bullet's hit. Whether it
+// played: not for a body, nor when this swing has sounded, nor with Physics Sounds at 0 (the old sounds then).
+bool VR_Melee_WallSound (float xHand, bool xGun)
+{
+	QCPP_VM ();
+	const float played = xHand == G->cVR_OffHand ? E (G->self)->offhand_melee_hit_sound_played
+	                                             : E (G->self)->melee_hit_sound_played;
+	if (played != 0.0f || G->trace_fraction >= 1.0f)
+	{
+		return false;
+	}
+	const int met = G->trace_ent.ofs ();
+	edict_t* const ent = PROG_TO_EDICT (met);
+	const float volume = qbi::min_ (1.0f, qbi::max_ (0.0f, qvr::vr_melee_wall_volume.value));
+	int sounds = 0;
+	if (VR_FlatKick_OnBrush (met))
+	{
+		edict_t* const wall = met == G->world.ofs () ? nullptr : ent;
+		qvr::physsound::wallBlow (G->self.ed (), G->trace_endpos, G->trace_plane_normal, wall, xGun, volume, sounds);
+	}
+	else if (E (met)->takedamage == 0.0f && qvr::box3d::isBox3DProp (NUM_FOR_EDICT (ent)))
+	{
+		qvr::physsound::wallKickOff (G->self.ed (), G->trace_endpos, ent, volume, sounds);
+	}
+	return sounds > 0;
 }
 
 // vr_melee_bash.qc:1752

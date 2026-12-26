@@ -710,7 +710,7 @@ extern "C" int VR_IsViewEntity(const entity_t* e)
 // body, the second after: view::bareShade). r_perf_off 134217728: no view entity's, as before.
 extern "C" int VR_AliasEyeShareable(const entity_t* e)
 {
-    return !view::find(e) || (!view::isJointedHand(e) && !(static_cast<int>(r_perf_off.value) & 134217728));
+    return !view::find(e) || (!view::isJointedHand(e) && !(r_perf_mask & 134217728));
 }
 
 extern "C" int VR_ViewEntityGroup(const entity_t* e)

@@ -21,6 +21,7 @@ call of a wrapper of the engine's that does nothing but GL (WRAPPERS below). Com
 The null GL and GL's own declarations (gl_null.c, q_glapi.h, q_gltypes.h, q_gl.h) are not counted: they go in one piece (H3).
 """
 import argparse
+import functools
 import os
 import re
 import sys
@@ -250,10 +251,15 @@ def aliases(codes):
         known |= more
 
 
-def plain_type(numbers):
+@functools.lru_cache(maxsize=None)
+def type_of(numbers):
     """Matches a plain number's type where a declaration may follow; in a container too (za::Vector<GLuint> textures)."""
     names = "|".join(re.escape(n).replace("\\ ", r"\s+") for n in numbers)
     return re.compile(rf"(?<![\w:])(const\s+)?({names})\b(?!\s+(?:char|short|long|int)\b)(?:\s+const\b)?(?:\s*(?:,[^<>;(){{}}]*)?>+)?")
+
+
+def plain_type(numbers):
+    return type_of(tuple(numbers))
 
 
 def plain_names(code, plain, numbers, words=IMAGES):
@@ -272,26 +278,34 @@ def plain_names(code, plain, numbers, words=IMAGES):
             at = d.end()
 
 
-def headers():
-    owners = Owners()
-    shared, own, files = [], [], []
+def plain_in(f, numbers):
+    """[(position, name)] of a header's textures and framebuffers that are plain numbers; `numbers`: aliases' answer."""
+    found = list(plain_names(f.code, plain_type(numbers), numbers)) + list(plain_names(f.code, plain_type(["int"]), ["int"], FRAMEBUFFERS))
+    return sorted(found + [(m.start(m.lastindex), f"a bare {m.group(m.lastindex)}") for m in NAMELESS.finditer(f.code)])
+
+
+def header_paths():
+    """(path below Quake/, whole path) of every header that may be shared."""
     for d, dirs, names in os.walk(QUAKE):
         dirs[:] = sorted(x for x in dirs if x not in inv.SKIP_DIRS and x not in ("vk", "tunables", "cvars", "game"))
         for n in sorted(names):
             rel = os.path.relpath(os.path.join(d, n), QUAKE).replace("\\", "/")
             if not n.endswith((".h", ".hpp")) or rel in NOT_COUNTED or rel in NO_TEXTURES:
                 continue
-            files.append(inv.File(read(os.path.join(d, n)), rel))
+            yield rel, os.path.join(d, n)
+
+
+def headers():
+    owners = Owners()
+    shared, own = [], []
+    files = [inv.File(read(path), rel) for rel, path in header_paths()]
     numbers = aliases(f.code for f in files)
-    plain, whole = plain_type(numbers), plain_type(["int"])
     for f in files:
         named = [i for i in owners.files.get(f.rel, []) if i != "A5"]
         if "_internal." in f.rel:  # (between the files of one owner)
             named = [owners.of(f.rel.replace("_internal", ""))]
         a5 = "A5" in owners.files.get(f.rel, []) or f.rel == "vr/vr_api_render.h"
-        found = list(plain_names(f.code, plain, numbers)) + list(plain_names(f.code, whole, ["int"], FRAMEBUFFERS))
-        found += [(m.start(m.lastindex), f"a bare {m.group(m.lastindex)}") for m in NAMELESS.finditer(f.code)]
-        for at, name in sorted(found):
+        for at, name in plain_in(f, numbers):
             line = f"Quake/{f.rel}:{f.line(at)}: {name}"
             if named and not a5:
                 own.append(f"{line}   ({named[0]}'s)")

@@ -95,7 +95,7 @@ static byte *Bytes (const object_t *o, int level, bool stencil, size_t *size)
 	int	  w, h, depth, layer, layers;
 	if (o->image)
 	{
-		const qvk_format as = stencil ? QVK_R8UI : o->d.format >= QVK_D16 ? QVK_R32F : o->d.format;
+		const qvk_format as = stencil ? QVK_R8UI : o->d.format >= QVK_D16 ? QVK_R32F : o->d.format == QVK_BGRA8 ? QVK_RGBA8 : o->d.format; // (GL's order: the list calls it RGBA8)
 		size_t			 one;
 		vk_image_level_size (&o->d, level, &w, &h, &depth);
 		layers = LayersOf (&o->d, level);
@@ -437,6 +437,19 @@ void vk_dump_commands (void)
 void vk_selftest_dump (void)
 {
 	const int bad = vk_dump_test (com_gamedir);
+	byte	  rows[7 * 5 * 4], want[7 * 5 * 4];
+	qvk_image i;
+	int		  k;
 	vk_check (!bad && passed == 13, "vr_dump_test: %d passed, %d failed", passed, bad);
+
+	// A window's or a runtime's blue may come first: the bytes are RGBA8's all the same.
+	Plant (rows, sizeof (rows), 41);
+	for (k = 0; k < (int) sizeof (rows); k++)
+		want[k] = rows[k % 4 == 3 || k % 4 == 1 ? k : k ^ 2];
+	i = Make ("vr_dump planted BGRA8", QVK_BGRA8, 7, 5, 0, 1, 0);
+	qvk_image_write (i, 0, 0, (qvk_rect) {0, 0, 7, 5}, rows, 0);
+	CheckDump (com_gamedir, true, "vr_dump_planted_BGRA8", 0, want, sizeof (want));
+	vk_check (!failed, "a dump of BGRA8");
+	qvk_image_destroy (&i);
 }
 #endif

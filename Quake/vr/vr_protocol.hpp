@@ -126,8 +126,8 @@ enum SvcQuakeVr : int
     QVR_SVC_PACKAGE = 44, // [string sha256, "" none]: the Map Library package the server's map is played from (mapinstall::active()),
                           // before its svc_serverinfo, to each remote client (vr_mpdownload.cpp: a client mounts or installs
                           // it, then joins again); read whatever protocol the last server had, reliable
-    QVR_SVC_MOVEACK = 45,  // [long seq]: the newest of this client's QVR_CLC_MOVES the server read (vr_netmove.cpp: the
-                           // base of its next deltas), in each datagram
+    QVR_SVC_MOVEACK = 45,  // [long seq][long press id]: the newest of this client's QVR_CLC_MOVES the server read
+                           // (vr_netmove.cpp: the base of its next deltas), in each datagram
     QVR_SVC_SNAPSHOT = 46, // [varint seq][varint seq - base, 0 none][varint body bytes][body]: a remote client's player
                            // state, entities and the others' avatars this frame, delta-coded against the snapshot it
                            // acknowledged in QVR_CLC_MOVES (vr_netsnap.hpp: the body's records), in place of

@@ -174,6 +174,7 @@ float VR_Melee_StrikeAfter (game::Ent, float, game::Ent, float);
 float VR_Melee_StrikeMore (game::Ent, float);
 void VR_Melee_Landed (game::Ent, float);
 void VR_Melee_WallMark (game::Ent, float, float, float);
+bool VR_Melee_WallSound (float, bool);
 void VR_MSWT_Probe (game::Ent, game::Ent, float, glm::vec3, glm::vec3, glm::vec3, glm::vec3, glm::vec3, float);
 void VR_MSWT_Case ();
 void VR_Melee_SweepTest (game::Ent);

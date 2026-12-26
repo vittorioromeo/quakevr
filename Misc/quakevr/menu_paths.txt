@@ -3166,6 +3166,7 @@ vr_limbs_hinge_damping|2|Tunables|Limbs Elbow And Knee Damping|Advanced Settings
 vr_limbs_hang_damping|2|Tunables|Limbs Hanging Damping|Advanced Settings > Debug > Tunables > Limbs Hanging Damping
 vr_decap_pop_projectile|2|Tunables|Decap Pop Projectile|Advanced Settings > Debug > Tunables > Decap Pop Projectile
 vr_melee_carried_blade_stab|2|Tunables|Carried Blade Stab|Advanced Settings > Debug > Tunables > Carried Blade Stab
+vr_melee_wall_volume|2|Tunables|Punch And Bash On Walls Volume|Advanced Settings > Debug > Tunables > Punch And Bash On Walls Volume
 vr_parry_muzzle_angle|2|Tunables|Parry Muzzle Angle|Advanced Settings > Debug > Tunables > Parry Muzzle Angle
 vr_forcegrab_miss_speed|2|Tunables|Forcegrab Miss Speed|Advanced Settings > Debug > Tunables > Forcegrab Miss Speed
 vr_forcegrab_settle|2|Tunables|Force Grab: Settle Time|Advanced Settings > Debug > Tunables > Force Grab: Settle Time
@@ -6410,6 +6411,9 @@ vr_agrunt_ragfire_wrist|2|Tunables|Ragfire: Wrist|Advanced Settings > Debug > Tu
 vr_agrunt_ragfire_torso|2|Tunables|Ragfire: Torso|Advanced Settings > Debug > Tunables > Ragfire: Torso
 vr_agrunt_ragfire_lift|2|Tunables|Ragfire: Torso Turn|Advanced Settings > Debug > Tunables > Ragfire: Torso Turn
 vr_raggoals_gun_time|2|Tunables|Ragfire Goals: Gun Time|Advanced Settings > Debug > Tunables > Ragfire Goals: Gun Time
+vr_raggoals_gun_clear_up|2|Tunables|Ragfire Goals: Gun Clear Up|Advanced Settings > Debug > Tunables > Ragfire Goals: Gun Clear Up
+vr_raggoals_gun_clear_side|2|Tunables|Ragfire Goals: Gun Clear Side|Advanced Settings > Debug > Tunables > Ragfire Goals: Gun Clear Side
+vr_raggoals_gun_clear_most|2|Tunables|Ragfire Goals: Gun Clear Most|Advanced Settings > Debug > Tunables > Ragfire Goals: Gun Clear Most
 vr_raggoals_gun_lift|2|Tunables|Ragfire Goals: Gun Lift|Advanced Settings > Debug > Tunables > Ragfire Goals: Gun Lift
 vr_raggoals_torso_time|2|Tunables|Ragfire Goals: Torso Time|Advanced Settings > Debug > Tunables > Ragfire Goals: Torso Time
 vr_raggoals_torso_angle|2|Tunables|Ragfire Goals: Torso Angle|Advanced Settings > Debug > Tunables > Ragfire Goals: Torso Angle
@@ -7982,7 +7986,6 @@ vr_obsrec_as_if|2|Debug - Reports|Clean Recording: Act As If OBS Records|Advance
 |2|Debug - Reports|Main Menu Lettering|Advanced Settings > Debug > Reports > Main Menu Lettering
 |2|Debug - Reports|Reset This Page|Advanced Settings > Debug > Reports > Reset This Page
 @page|2|Debug - Tools||Advanced Settings > Debug > Tools
-vr_drill_sound_old|2|Debug - Tools|Drill Sounds|Advanced Settings > Debug > Tools > Drill Sounds
 |2|Debug - Tools|Rig Studio: Dazzle Shield (Flat Screen)|Advanced Settings > Debug > Tools > Rig Studio: Dazzle Shield (Flat Screen)
 |2|Debug - Tools|Make the Nearest Monster Elite|Advanced Settings > Debug > Tools > Make the Nearest Monster Elite
 |2|Debug - Tools|Make the Nearest Monster Ordinary|Advanced Settings > Debug > Tools > Make the Nearest Monster Ordinary

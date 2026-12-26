@@ -61,6 +61,7 @@ struct Aim
 // An active trigger_teleport no gate carries the player through: its box, and where Quake's teleport puts him.
 struct PlainTeleporter
 {
+    bool      operator==(const PlainTeleporter&) const = default;
     glm::vec3 mins{0.f}, maxs{0.f};
     glm::vec3 dest{0.f};
     float     yaw{0.f};

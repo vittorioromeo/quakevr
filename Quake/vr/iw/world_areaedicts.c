@@ -54,7 +54,7 @@ them in edict order.
 */
 static void SV_AreaEdictsUnorderedR (areanode_t *node, const float *mins, const float *maxs, edict_t **list, int *listcount, int listspace)
 {
-	const areaarray_t *a = &sv_areaarrays[node - sv_areanodes];
+	const areaarray_t *a = &sv_areaarrays.nodes[node - sv_areanodes];
 	edict_t		*touch;
 	int			i;
 
@@ -94,7 +94,7 @@ findradius's to test itself.
 */
 static void SV_AreaRadiusCandidatesR (areanode_t *node, const float *mins, const float *maxs, edict_t **list, int *listcount, int listspace)
 {
-	const areaarray_t *a = &sv_areaarrays[node - sv_areanodes];
+	const areaarray_t *a = &sv_areaarrays.nodes[node - sv_areanodes];
 	int			i;
 
 	for (i = 0; i < a->count; i++)

@@ -2250,44 +2250,30 @@ static void b3HullFree( b3FreeFcn* freeFcn, void* mem, size_t size )
 	freeFcn( mem, ( ( size - 1 ) | ( B3_ALIGNMENT - 1 ) ) + 1 );
 }
 
-static b3HullData* b3CreateHullImpl( const b3Vec3* points, int pointCount, int maxVertexCount, b3AllocFcn* allocFcn,
-									 b3FreeFcn* freeFcn )
+static b3HullData* b3BuildHull( const b3Vec3* points, int pointCount, int clampedMaxCount, b3AllocFcn* allocFcn,
+							    b3FreeFcn* freeFcn, char* work, const b3HullWorkSizes* sizes )
 {
-	if ( pointCount < 4 )
-	{
-		return NULL;
-	}
-
 	b3Vec3 origin = points[0];
-	int clampedMaxCount = b3ClampInt( maxVertexCount, 4, B3_MAX_HULL_VERTICES );
-
-	// Single allocation for all working memory.
-	b3HullWorkSizes sizes = b3ComputeHullWorkSizes( pointCount, clampedMaxCount );
-	char* work = b3HullAlloc( allocFcn, sizes.totalBytes );
-
 	b3HullBuilder builder;
-	b3HullBuilder_Init( &builder, work, &sizes );
+	b3HullBuilder_Init( &builder, work, sizes );
 
-	b3Vec3* shiftedPoints = (b3Vec3*)( work + sizes.offsetShiftedPoints );
+	b3Vec3* shiftedPoints = (b3Vec3*)( work + sizes->offsetShiftedPoints );
 
 	bool ok = b3HullBuilder_Construct( &builder, points, pointCount, clampedMaxCount, origin, shiftedPoints );
 	if ( ok == false )
 	{
-		b3HullFree( freeFcn, work, sizes.totalBytes );
 		return NULL;
 	}
 
 	if ( builder.finalVertexCount > B3_MAX_HULL_VERTICES )
 	{
 		b3Log( "hull final vertex count of %d exceeds limit of %d", builder.finalVertexCount, B3_MAX_HULL_VERTICES );
-		b3HullFree( freeFcn, work, sizes.totalBytes );
 		return NULL;
 	}
 
 	if ( builder.finalFaceCount > B3_MAX_HULL_FACES )
 	{
 		b3Log( "hull final face count of %d exceeds limit of %d", builder.finalFaceCount, B3_MAX_HULL_FACES );
-		b3HullFree( freeFcn, work, sizes.totalBytes );
 		return NULL;
 	}
 
@@ -2295,7 +2281,6 @@ static b3HullData* b3CreateHullImpl( const b3Vec3* points, int pointCount, int m
 	if ( builder.finalHalfEdgeCount > maxHalfEdgeCount )
 	{
 		b3Log( "hull final half edge count of %d exceeds limit of %d", builder.finalHalfEdgeCount, maxHalfEdgeCount );
-		b3HullFree( freeFcn, work, sizes.totalBytes );
 		return NULL;
 	}
 
@@ -2456,9 +2441,6 @@ static b3HullData* b3CreateHullImpl( const b3Vec3* points, int pointCount, int m
 		nz[index] = 0.0f;
 	}
 
-	// All builder pointers are dead from here on.
-	b3HullFree( freeFcn, work, sizes.totalBytes );
-
 	b3UpdateHullEdgeCosines( hull );
 
 	b3UpdateHullBounds( hull );
@@ -2478,6 +2460,30 @@ static b3HullData* b3CreateHullImpl( const b3Vec3* points, int pointCount, int m
 	hull->hash = 0;
 	hull->hash = b3Hash64NonZero( (uint8_t*)hull, hull->byteCount );
 
+	return hull;
+}
+
+static b3HullData* b3CreateHullImpl( const b3Vec3* points, int pointCount, int maxVertexCount, b3AllocFcn* allocFcn,
+									 b3FreeFcn* freeFcn )
+{
+	if ( pointCount < 4 )
+	{
+		return NULL;
+	}
+
+	int clampedMaxCount = b3ClampInt( maxVertexCount, 4, B3_MAX_HULL_VERTICES );
+
+	// QVR: the hull cannot have more vertices than input points. Keep the requested construction
+	// budget but size the edge/face pools for the reachable count. An eight-point box with a budget
+	// of 64 used to request the full 119 KB. Larger clouds and custom arenas still use the allocator.
+	b3HullWorkSizes sizes = b3ComputeHullWorkSizes( pointCount, b3MinInt( pointCount, clampedMaxCount ) );
+	_Alignas( B3_ALIGNMENT ) char local[16 * 1024];
+	char* work = allocFcn == NULL && sizes.totalBytes <= sizeof( local ) ? local : b3HullAlloc( allocFcn, sizes.totalBytes );
+	b3HullData* hull = b3BuildHull( points, pointCount, clampedMaxCount, allocFcn, freeFcn, work, &sizes );
+	if ( work != local )
+	{
+		b3HullFree( freeFcn, work, sizes.totalBytes );
+	}
 	return hull;
 }
 

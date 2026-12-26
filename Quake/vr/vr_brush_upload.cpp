@@ -18,6 +18,7 @@
 #include "console.h"
 #include "host.h"
 #include "Zancle/Base/Swap.hpp"
+#include "Zancle/Container/SmallVector.hpp"
 #include "Zancle/Base/Memcmp.hpp"
 #include "Zancle/Base/Memset.hpp"
 #include "Zancle/Math/Clamp.hpp"
@@ -78,15 +79,14 @@ constexpr SlotPart   wholeSlot{{0, 0, brushlight::rectWidth, brushlight::rectHei
     return x1 < 0 ? SlotPart{} : SlotPart{{x0, y0, x1 - x0 + 1, y1 - y0 + 1}};
 }
 
-// A brush's lit faces as its bake is queued (frame; the queue keeps its own copy): the main thread's.
+// Main-thread buffers for uploading lightmaps and fading between bakes.
 struct BakeScratch
 {
-    za::Vector<brushlight::Face> faces;
-    za::Vector<unsigned>         blend; // a fade's step (bakeFades)
-    za::Vector<unsigned>         drawn; // a slot's light in the shader's layout (drawnLight)
-    auto                         members()
+    za::Vector<unsigned> blend; // a fade's step (bakeFades)
+    za::Vector<unsigned> drawn; // a slot's light in the shader's layout (drawnLight)
+    auto                 members()
     {
-        return mem::list(faces, blend, drawn);
+        return mem::list(blend, drawn);
     }
 };
 mem::Scratch<BakeScratch> bakeScratch{"brush bakes"};
@@ -130,6 +130,7 @@ void litFaces(const Entry& e, za::Vector<brushlight::Face>& out)
 {
     out.clear();
     const Built& b = *e.built;
+    out.reserve(b.surfaces.size());
     for (za::SizeT k = 0; k < b.surfaces.size(); k++)
     {
         const msurface_t& s = b.surfaces[k];
@@ -149,6 +150,13 @@ void litFaces(const Entry& e, za::Vector<brushlight::Face>& out)
         lf.t = glm::dvec4{f.vAxis / (f.scaleV != 0.0 ? f.scaleV : 1.0), f.vOffset};
         out.pushBack(ZA_MOVE(lf));
     }
+}
+
+void queueRebake(const Entry& e)
+{
+    za::Vector<brushlight::Face> faces;
+    litFaces(e, faces);
+    brushlight::queue(e.brush.id, e.lightSerial, ZA_MOVE(faces), e.maps);
 }
 
 // Its light laid out (its faces' lightmaps in its rectangle) and lit flat (the light where each face is), its bake
@@ -204,7 +212,7 @@ void applyLight(Entry& e, LaidLight&& laid)
     e.lightSerial++;
     if (vr_brush_bake.value != 0.f && !e.staged) // (a staged brush's bake queued when it is made: install)
     {
-        brushlight::queue(e.brush.id, e.lightSerial, laid.faces, e.maps);
+        brushlight::queue(e.brush.id, e.lightSerial, ZA_MOVE(laid.faces), e.maps);
     }
 }
 
@@ -591,7 +599,7 @@ void upload(int slot, Entry* e)
     {
         permdecals::releasePiece(slot);
     }
-    za::Vector<glm::vec3> facePoly;
+    za::SmallVector<glm::vec3, 8> facePoly;
     // The vertices a face at a time; the indices a texture at a time (its command's range).
     for (int k = 0; k < numSurfaces; k++)
     {
@@ -1181,13 +1189,12 @@ void updateView()
         {
             e->rebake = false;
             e->lightSerial++;
-            litFaces(*e, bakeScratch.faces);
-            brushlight::queue(e->brush.id, e->lightSerial, bakeScratch.faces, e->maps);
+            queueRebake(*e);
         }
     }
     worldrelight::frame();
     brushlight::run(za::max(static_cast<double>(vr_brush_bake_ms.value), 0.1),
-                    [](int id, za::U32 serial, const brushlight::Texels& texels)
+                    [](int id, za::U32 serial, brushlight::Texels&& texels)
     {
         Entry* e = entryOf(id);
         lighting.bakeLanded += e && e->lightSerial == serial && e->lightReady ? 1 : 0;
@@ -1211,7 +1218,7 @@ void updateView()
             if (light.empty() && lux.empty())
             {
                 e->baked                 = true;
-                e->texels.worldReads     = texels.worldReads;
+                e->texels.worldReads     = ZA_MOVE(texels.worldReads);
                 e->texels.worldStamp     = texels.worldStamp;
                 lighting.worldLightStale = lighting.worldLightStale || worldLightOvertook(*e);
                 return;
@@ -1256,7 +1263,7 @@ void updateView()
             e->fadeStart = realtime;
             e->fadeStep  = -1;
         }
-        e->texels                = texels;
+        e->texels                = ZA_MOVE(texels);
         e->baked                 = true;
         e->dirty                 = e->dirty || !fade;
         lighting.worldLightStale = lighting.worldLightStale || worldLightOvertook(*e);
@@ -1363,8 +1370,7 @@ void installed(Entry& e)
     bindSlot(e);
     if (vr_brush_bake.value != 0.f && e.lightReady && !e.fullBake && !e.built->surfaces.empty())
     {
-        litFaces(e, bakeScratch.faces);
-        brushlight::queue(e.brush.id, e.lightSerial, bakeScratch.faces, e.maps);
+        queueRebake(e);
     }
 }
 void clearLighting()

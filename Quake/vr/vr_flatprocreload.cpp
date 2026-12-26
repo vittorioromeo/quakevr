@@ -39,6 +39,7 @@
 // the gaps on the way to the port (fprl_gap:); vr_flatprocreload_report the state and counts; vr_flat_prl_test_miss N
 // stops the item N units short of its destination (the tests' blocked port).
 
+#include "vr_game_values.hpp"
 #include "vr_flatprocreload.hpp"
 #include "vr_hand.hpp"
 #include "vr_seat.hpp"
@@ -440,7 +441,6 @@ mem::Reset flatprocreloadClientStateReset{"flatprocreload", mem::ResetEvent::Cli
 
 constexpr int procBitBase = 16; // STAT_QVR_FLATRELOAD: 16 the off hand's gun, 32 the main's (QC VR_FlatReload_ProcBit)
 constexpr int procOnBit   = 64; // the procedural reload on: the pouch shown (QC VR_FLATRL_PROC_ON)
-constexpr int ssgOpenFlag = 32; // STAT_QVR_WEAPONFLAGS: QC QVR_WPNFLAG_SSG_OPEN
 constexpr int noMagFlag   = 16; // and QVR_WPNFLAG_NOMAG (a magazine gun with none in)
 constexpr int rvOpenBit   = 4096; // STAT_QVR_REVOLVER(2): its cylinder swung out (QC VR_Revolver_HandFrame's hud)
 constexpr int rvChambers  = 6;
@@ -505,7 +505,8 @@ constexpr float gripTime         = 0.08f; // (s: the free hand's fingers onto th
 [[nodiscard]] bool gunOpen(int g)
 {
     // (A magazine gun with no magazine in, too: reloadmags.)
-    return weaponOf(g) == WID_REVOLVER ? (revolverBits(g) & rvOpenBit) != 0 : (flagsOf(g) & (ssgOpenFlag | noMagFlag)) != 0;
+    return weaponOf(g) == WID_REVOLVER ? (revolverBits(g) & rvOpenBit) != 0
+                                       : (flagsOf(g) & (qvr::weaponflags::ssgOpen | noMagFlag)) != 0;
 }
 
 // A key's condition on the gun in hand `g` now.
@@ -2213,7 +2214,7 @@ bool lockStartOpen(int g)
     {
         return want > 0;
     }
-    return weaponOf(g) == WID_REVOLVER ? (revolverBits(g) & rvOpenBit) != 0 : (flagsOf(g) & ssgOpenFlag) != 0;
+    return weaponOf(g) == WID_REVOLVER ? (revolverBits(g) & rvOpenBit) != 0 : (flagsOf(g) & qvr::weaponflags::ssgOpen) != 0;
 }
 
 // The lock's gun in hand `h` as a real reload has it on the locked key: from the gun as the server has it, the keys
@@ -2257,7 +2258,7 @@ int lockWeaponFlags(int h, int flags)
     {
         return flags;
     }
-    flags = open && weaponOf(h) == WID_SUPER_SHOTGUN ? flags | ssgOpenFlag : flags & ~ssgOpenFlag;
+    flags = open && weaponOf(h) == WID_SUPER_SHOTGUN ? flags | qvr::weaponflags::ssgOpen : flags & ~qvr::weaponflags::ssgOpen;
     return magOut ? flags | noMagFlag : flags & ~noMagFlag;
 }
 

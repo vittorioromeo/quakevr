@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "91dad2e3044d6eb8")
+#pragma detect_mismatch("qvr_tunables_table", "36be077c25248113")
 #endif
 
 namespace qvr
@@ -98,7 +98,7 @@ inline constexpr Tunable vr_armrun_axis{"vr_armrun_axis", "0.35", tunableValue("
 inline constexpr Tunable vr_armrun_swings{"vr_armrun_swings", "1", tunableValue("1")};
 inline constexpr Tunable vr_armrun_grace{"vr_armrun_grace", "0.6", tunableValue("0.6")};
 #else
-extern Tunable tunables[4018]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[4028]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_angvel_local_pitch = tunables[16];
 inline constexpr Tunable& vr_agarms_shoulder = tunables[94];
 inline constexpr Tunable& vr_agarms_clavicle = tunables[95];
@@ -113,75 +113,75 @@ inline constexpr Tunable& vr_agarms_skin_retry_weight = tunables[103];
 inline constexpr Tunable& vr_agarms_skin_retry_pole = tunables[104];
 inline constexpr Tunable& vr_agarms_skin_retry_ease = tunables[105];
 inline constexpr Tunable& vr_agarms_skin_retry_time = tunables[106];
-inline constexpr Tunable& vr_arm_catchup_time = tunables[291];
-inline constexpr Tunable& vr_arm_free_speed = tunables[292];
-inline constexpr Tunable& vr_arm_ladder_elbow = tunables[293];
-inline constexpr Tunable& vr_ammo_pouch_crouch_y = tunables[315];
-inline constexpr Tunable& vr_ammo_pouch_crouch_yaw = tunables[316];
-inline constexpr Tunable& vr_ammo_pouch_crouch_roll = tunables[317];
-inline constexpr Tunable& vr_ammobox_drops_chance_mult = tunables[351];
-inline constexpr Tunable& vr_armor_scale = tunables[387];
-inline constexpr Tunable& vr_axestick_speed = tunables[617];
-inline constexpr Tunable& vr_axestick_angle = tunables[618];
-inline constexpr Tunable& vr_axestick_incidence = tunables[619];
-inline constexpr Tunable& vr_axestick_leniency = tunables[620];
-inline constexpr Tunable& vr_axestick_depth = tunables[621];
-inline constexpr Tunable& vr_axestick_bleed = tunables[622];
-inline constexpr Tunable& vr_axestick_tug = tunables[623];
-inline constexpr Tunable& vr_axestick_metal = tunables[624];
-inline constexpr Tunable& vr_ammo_pouch_counter_x = tunables[741];
-inline constexpr Tunable& vr_ammo_pouch_counter_y = tunables[742];
-inline constexpr Tunable& vr_ammo_pouch_counter_z = tunables[743];
-inline constexpr Tunable& vr_ammo_pouch_counter_pitch = tunables[744];
-inline constexpr Tunable& vr_ammo_pouch_counter_yaw = tunables[745];
-inline constexpr Tunable& vr_ammo_pouch_counter_roll = tunables[746];
-inline constexpr Tunable& vr_ammo_pouch_counter_scale = tunables[747];
-inline constexpr Tunable& vr_ammo_pouch_wobble = tunables[748];
-inline constexpr Tunable& vr_ammo_pouch_wobble_freq = tunables[749];
-inline constexpr Tunable& vr_ammo_pouch_wobble_settle = tunables[750];
-inline constexpr Tunable& vr_ammo_pouch_wobble_intensity = tunables[751];
-inline constexpr Tunable& vr_ad_widowmaker_shot_volume = tunables[837];
-inline constexpr Tunable& vr_ad_widowmaker_tube = tunables[848];
-inline constexpr Tunable& vr_ad_widowmaker_handful = tunables[849];
-inline constexpr Tunable& vr_ad_widowmaker_spin = tunables[850];
-inline constexpr Tunable& vr_ad_widowmaker_spinup = tunables[851];
-inline constexpr Tunable& vr_ad_widowmaker_spindown = tunables[852];
-inline constexpr Tunable& vr_ad_plasmagun_cell = tunables[855];
-inline constexpr Tunable& vr_autopump_travel = tunables[856];
-inline constexpr Tunable& vr_admelee_sword_damage = tunables[966];
-inline constexpr Tunable& vr_admelee_heavy_damage = tunables[967];
-inline constexpr Tunable& vr_admelee_heavy_1h = tunables[968];
-inline constexpr Tunable& vr_ad_healthvial_scale = tunables[969];
-inline constexpr Tunable& vr_admelee_heavy_stamina = tunables[970];
-inline constexpr Tunable& vr_admelee_heavy_speed = tunables[971];
-inline constexpr Tunable& vr_agarmor_player_helmet_thick = tunables[1345];
-inline constexpr Tunable& vr_adknight_bolt_scale = tunables[1362];
-inline constexpr Tunable& vr_arena_cards_distance = tunables[1649];
-inline constexpr Tunable& vr_arena_cards_width = tunables[1650];
-inline constexpr Tunable& vr_arena_coop_foes = tunables[1651];
-inline constexpr Tunable& vr_arena_coop_supplies = tunables[1652];
-inline constexpr Tunable& vr_arena_ogre_saw = tunables[1653];
-inline constexpr Tunable& vr_arena_ogre_drill = tunables[1654];
-inline constexpr Tunable& vr_ad_widowmaker_shot_pellets = tunables[1714];
-inline constexpr Tunable& vr_ad_widowmaker_refire = tunables[1715];
-inline constexpr Tunable& vr_ad_plasmagun_speed = tunables[1718];
-inline constexpr Tunable& vr_ad_plasma_push = tunables[1719];
-inline constexpr Tunable& vr_anim_smooth_rig_error = tunables[1887];
-inline constexpr Tunable& vr_anim_smooth_rebuild_error = tunables[1888];
-inline constexpr Tunable& vr_anim_smooth_rebuild_blend = tunables[1889];
-inline constexpr Tunable& vr_armour_on_drawn = tunables[1893];
-inline constexpr Tunable& vr_armrun_base = tunables[3427];
-inline constexpr Tunable& vr_armrun_sprint = tunables[3428];
-inline constexpr Tunable& vr_armrun_rampup = tunables[3429];
-inline constexpr Tunable& vr_armrun_rampdown = tunables[3430];
-inline constexpr Tunable& vr_armrun_minspeed = tunables[3431];
-inline constexpr Tunable& vr_armrun_minamp = tunables[3432];
-inline constexpr Tunable& vr_armrun_minhz = tunables[3433];
-inline constexpr Tunable& vr_armrun_maxhz = tunables[3434];
-inline constexpr Tunable& vr_armrun_alt = tunables[3435];
-inline constexpr Tunable& vr_armrun_axis = tunables[3436];
-inline constexpr Tunable& vr_armrun_swings = tunables[3437];
-inline constexpr Tunable& vr_armrun_grace = tunables[3438];
+inline constexpr Tunable& vr_arm_catchup_time = tunables[292];
+inline constexpr Tunable& vr_arm_free_speed = tunables[293];
+inline constexpr Tunable& vr_arm_ladder_elbow = tunables[294];
+inline constexpr Tunable& vr_ammo_pouch_crouch_y = tunables[316];
+inline constexpr Tunable& vr_ammo_pouch_crouch_yaw = tunables[317];
+inline constexpr Tunable& vr_ammo_pouch_crouch_roll = tunables[318];
+inline constexpr Tunable& vr_ammobox_drops_chance_mult = tunables[352];
+inline constexpr Tunable& vr_armor_scale = tunables[388];
+inline constexpr Tunable& vr_axestick_speed = tunables[618];
+inline constexpr Tunable& vr_axestick_angle = tunables[619];
+inline constexpr Tunable& vr_axestick_incidence = tunables[620];
+inline constexpr Tunable& vr_axestick_leniency = tunables[621];
+inline constexpr Tunable& vr_axestick_depth = tunables[622];
+inline constexpr Tunable& vr_axestick_bleed = tunables[623];
+inline constexpr Tunable& vr_axestick_tug = tunables[624];
+inline constexpr Tunable& vr_axestick_metal = tunables[625];
+inline constexpr Tunable& vr_ammo_pouch_counter_x = tunables[742];
+inline constexpr Tunable& vr_ammo_pouch_counter_y = tunables[743];
+inline constexpr Tunable& vr_ammo_pouch_counter_z = tunables[744];
+inline constexpr Tunable& vr_ammo_pouch_counter_pitch = tunables[745];
+inline constexpr Tunable& vr_ammo_pouch_counter_yaw = tunables[746];
+inline constexpr Tunable& vr_ammo_pouch_counter_roll = tunables[747];
+inline constexpr Tunable& vr_ammo_pouch_counter_scale = tunables[748];
+inline constexpr Tunable& vr_ammo_pouch_wobble = tunables[749];
+inline constexpr Tunable& vr_ammo_pouch_wobble_freq = tunables[750];
+inline constexpr Tunable& vr_ammo_pouch_wobble_settle = tunables[751];
+inline constexpr Tunable& vr_ammo_pouch_wobble_intensity = tunables[752];
+inline constexpr Tunable& vr_ad_widowmaker_shot_volume = tunables[838];
+inline constexpr Tunable& vr_ad_widowmaker_tube = tunables[849];
+inline constexpr Tunable& vr_ad_widowmaker_handful = tunables[850];
+inline constexpr Tunable& vr_ad_widowmaker_spin = tunables[851];
+inline constexpr Tunable& vr_ad_widowmaker_spinup = tunables[852];
+inline constexpr Tunable& vr_ad_widowmaker_spindown = tunables[853];
+inline constexpr Tunable& vr_ad_plasmagun_cell = tunables[856];
+inline constexpr Tunable& vr_autopump_travel = tunables[857];
+inline constexpr Tunable& vr_admelee_sword_damage = tunables[967];
+inline constexpr Tunable& vr_admelee_heavy_damage = tunables[968];
+inline constexpr Tunable& vr_admelee_heavy_1h = tunables[969];
+inline constexpr Tunable& vr_ad_healthvial_scale = tunables[970];
+inline constexpr Tunable& vr_admelee_heavy_stamina = tunables[971];
+inline constexpr Tunable& vr_admelee_heavy_speed = tunables[972];
+inline constexpr Tunable& vr_agarmor_player_helmet_thick = tunables[1346];
+inline constexpr Tunable& vr_adknight_bolt_scale = tunables[1363];
+inline constexpr Tunable& vr_arena_cards_distance = tunables[1650];
+inline constexpr Tunable& vr_arena_cards_width = tunables[1651];
+inline constexpr Tunable& vr_arena_coop_foes = tunables[1652];
+inline constexpr Tunable& vr_arena_coop_supplies = tunables[1653];
+inline constexpr Tunable& vr_arena_ogre_saw = tunables[1654];
+inline constexpr Tunable& vr_arena_ogre_drill = tunables[1655];
+inline constexpr Tunable& vr_ad_widowmaker_shot_pellets = tunables[1715];
+inline constexpr Tunable& vr_ad_widowmaker_refire = tunables[1716];
+inline constexpr Tunable& vr_ad_plasmagun_speed = tunables[1719];
+inline constexpr Tunable& vr_ad_plasma_push = tunables[1720];
+inline constexpr Tunable& vr_anim_smooth_rig_error = tunables[1888];
+inline constexpr Tunable& vr_anim_smooth_rebuild_error = tunables[1889];
+inline constexpr Tunable& vr_anim_smooth_rebuild_blend = tunables[1890];
+inline constexpr Tunable& vr_armour_on_drawn = tunables[1894];
+inline constexpr Tunable& vr_armrun_base = tunables[3437];
+inline constexpr Tunable& vr_armrun_sprint = tunables[3438];
+inline constexpr Tunable& vr_armrun_rampup = tunables[3439];
+inline constexpr Tunable& vr_armrun_rampdown = tunables[3440];
+inline constexpr Tunable& vr_armrun_minspeed = tunables[3441];
+inline constexpr Tunable& vr_armrun_minamp = tunables[3442];
+inline constexpr Tunable& vr_armrun_minhz = tunables[3443];
+inline constexpr Tunable& vr_armrun_maxhz = tunables[3444];
+inline constexpr Tunable& vr_armrun_alt = tunables[3445];
+inline constexpr Tunable& vr_armrun_axis = tunables[3446];
+inline constexpr Tunable& vr_armrun_swings = tunables[3447];
+inline constexpr Tunable& vr_armrun_grace = tunables[3448];
 #endif
 
 } // namespace qvr

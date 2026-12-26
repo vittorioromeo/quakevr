@@ -285,6 +285,16 @@ void noteRgbaRead(Product p, int status, za::SizeT bytes, double seconds, const 
 // numbers and data), or false (none, or damaged: counted as a miss); `looseExt`: an older loose file of that extension
 // (diskcache::read) is read when the packs have none, and moved into them. writePacked: kept in memory, written as a
 // new pack file on the pool when a map's load ends (flushPacks), past 32 MB, or at shutdown (closePacks). Any thread.
+// Custom formats can probe before trying their own loose files and account for hits only after validation.
+// A nonempty loose path on write is removed only after the new segment has been published.
+[[nodiscard]] bool lookupPacked(
+    Product            p,
+    const char*        build,
+    unsigned long long key,
+    const char (&magic)[5],
+    unsigned&         a,
+    unsigned&         b,
+    za::Vector<char>& data);
 [[nodiscard]] bool readPacked(
     Product            p,
     const char*        build,
@@ -302,7 +312,8 @@ void writePacked(Product            p,
                  unsigned    a,
                  unsigned    b,
                  const void* data,
-                 za::SizeT   length);
+                 za::SizeT   length,
+                 za::String  loose = {});
 void flushPacks(bool wait);                           // the new records written (wait: and finished)
 void closePacks();                                    // shutdown: written, finished and closed
 void packsInfo();                                     // vr_cache_info's lines for the open packs

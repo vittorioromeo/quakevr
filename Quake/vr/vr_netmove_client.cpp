@@ -64,11 +64,10 @@ struct ClientState
     int    peakBytes{0}; // (mpoverflow) the largest QVR_CLC_MOVES written (vr_net_stats)
     int    unsent{0};    // ... and those that found no room (none expected)
     // The presses the server isn't known to have, the oldest first, kept over a level change (clientConnected forgets
-    // them); the last one each packet carried (by its newest move), and the buttons down in the last move.
+    // them), and the buttons down in the last move.
     Press   presses[pressesMost];
     int     pressCount{0};
     za::U32 pressLast{0};
-    za::U32 carriedSeq[ring]{}, carriedTo[ring]{};
     za::U8  buttonsDown{0};
 };
 // (mpoverflow) writeMoves' scratch: a packet's moves rendered before they go on CL_SendMove's buffer. A whole move is
@@ -120,7 +119,6 @@ void clientConnected()
     c.pressCount   = 0;
     c.pressLast    = 0;
     c.buttonsDown  = 0;
-    ZA_MEMSET(c.carriedSeq, 0, sizeof(c.carriedSeq));
 }
 
 bool clientPressRoom()
@@ -153,9 +151,6 @@ void notePresses(ClientState& c, const WireMove& m, za::U32 seq)
 // The presses for the packet of move `seq`, up to `pressBudget` bytes of them.
 void writePresses(ClientState& c, sizebuf_t* out, za::U32 seq)
 {
-    const int at     = static_cast<int>(seq % ring);
-    c.carriedSeq[at] = seq;
-    c.carriedTo[at]  = 0;
     if (c.pressCount == 0)
     {
         return;
@@ -167,22 +162,21 @@ void writePresses(ClientState& c, sizebuf_t* out, za::U32 seq)
     while (n < c.pressCount && out->cursize - start < pressBudget - 48) // (48: one at most)
     {
         writePress(out, c.presses[n], seq);
-        c.carriedTo[at] = c.presses[n].id;
         n++;
     }
     out->data[start] = static_cast<byte>(n);
 }
 
-// Move `seq` acknowledged: the presses its packet carried are the server's.
-void pressesAcked(ClientState& c, za::U32 seq)
+// Reliable presses have their own cumulative ACK. A move can age out of the delta ring
+// before its ACK arrives, or its packet can fit only part of the pending presses.
+void pressesAcked(ClientState& c, za::U32 accepted)
 {
-    const int at = static_cast<int>(seq % ring);
-    if (c.carriedSeq[at] != seq)
+    if (!c.pressCount || accepted < c.presses[0].id || accepted > c.pressLast)
     {
         return;
     }
     int done = 0;
-    while (done < c.pressCount && c.presses[done].id <= c.carriedTo[at])
+    while (done < c.pressCount && c.presses[done].id <= accepted)
     {
         done++;
     }
@@ -270,12 +264,15 @@ int clientPeakBytes()
 
 void parseAck()
 {
-    const za::U32 seq = static_cast<za::U32>(MSG_ReadLong());
-    ClientState&  c   = seatNetMove().clientState;
-    if (seq < c.nextSeq && seq > c.acked)
+    const za::U32 seq      = static_cast<za::U32>(MSG_ReadLong());
+    ClientState&  c        = seatNetMove().clientState;
+    const za::U32 accepted = static_cast<za::U32>(MSG_ReadLong());
+    if (seq >= c.nextSeq || !seq)
+        return;
+    pressesAcked(c, accepted);
+    if (seq > c.acked)
     {
         c.acked = seq;
-        pressesAcked(c, seq);
         if (c.seqs[seq % ring] == seq)
         {
             // (B13) the move's round trip: the way there, the server's frame that ran it, the datagram back
@@ -394,6 +391,20 @@ void selftest_f()
     };
     check(numValues() > 300 && numValues() <= maxValues, va("%d values a move (at most %d)", numValues(), maxValues));
     // Quantized, read back, quantized again: the same integers (client and server bases agree).
+    // ACK a delayed, budget-limited prefix after more moves than the delta history holds.
+    {
+        ClientState& state = t.savedClient;
+        WireMove     tap{};
+        tap.impulse = 19;
+        for (int i = 0; i < pressesMost; ++i)
+            notePresses(state, tap, ++state.nextSeq);
+        state.nextSeq += ring + 1;
+        pressesAcked(state, 7);
+        pressesAcked(state, 6);
+        check(state.pressCount == pressesMost - 7 && state.presses[0].id == 8, "delayed press ACK retires only its prefix");
+        pressesAcked(state, state.pressLast);
+        check(!state.pressCount, "press queue drains past the move history");
+    }
     fillMove(t.m, 7);
     quantize(t.m, t.q);
     dequantize(t.q, t.back);

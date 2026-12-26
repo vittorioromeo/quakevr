@@ -261,7 +261,7 @@ static void Resolves (void)
 		qvk_image_clear (b, none);
 		{
 			qvk_cmd *c = qvk_stream_cmd (QVK_BEFORE);
-			vk_check_image (c, a, -1, true, "the test");
+			vk_check_image (c, a, -1, -1, NULL, VK_WRITES, "the test");
 			vk_image_to (c, a, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, VK_PIPELINE_STAGE_2_CLEAR_BIT, VK_ACCESS_2_TRANSFER_WRITE_BIT);
 			for (layer = 0; layer < 3; layer++)
 			{

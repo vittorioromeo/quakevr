@@ -69,7 +69,7 @@ static struct {
 	const char *file, *out;
 	int			times, steps, foveation; // steps 0: all; foveation -1: as it was recorded
 	bool		check, apart, stores;
-	float		tolerance;
+	float		tolerance, share; // of an image's numbers, percent, may be over the tolerance
 } opt;
 
 static FILE		  *file;
@@ -83,9 +83,11 @@ static content_t  *contents;
 static round_t	  *rounds;
 static uint32_t	   numimages, numbuffers, numprograms, numplaces, numcontents, numrounds;
 static uint32_t	   secondeye[PLACE_MASK + 1]; // of a place that shows both eyes' layers: the place of the right one's
-static bool		   anyrate, programsmissing;
+static bool		   anyrate;
 static stream_t	   streams[QVK_STREAMS];
 static uint32_t	   roundnow, leftout;
+static byte		  *block; // a draw's, for the second eye: that has textures of its own
+static uint32_t	   blockroom;
 static ratemap_t   ratemaps[32];
 static int		   numratemaps;
 static time_line_t lines[256];
@@ -131,11 +133,11 @@ static void ReadContent (const vkr_chunk *h, uint64_t at)
 	c = &contents[numcontents - 1];
 	c->type = h->type;
 	c->index = h->index;
-	if (h->type == VKR_BYTES)
+	if (h->type == VKR_BYTES || h->type == VKR_RESULT_BYTES)
 		Read (&c->b, sizeof (c->b));
 	else
 		Read (&c->t, sizeof (c->t));
-	c->at = at + (h->type == VKR_BYTES ? sizeof (c->b) : sizeof (c->t));
+	c->at = at + (h->type == VKR_BYTES || h->type == VKR_RESULT_BYTES ? sizeof (c->b) : sizeof (c->t));
 	c->size = h->bytes - (c->at - at);
 }
 
@@ -179,6 +181,7 @@ static void ReadFile (void)
 		case VKR_TEXELS:
 		case VKR_BYTES:
 		case VKR_RESULT:
+		case VKR_RESULT_BYTES:
 			ReadContent (&h, at);
 			break;
 		case VKR_CALLS:
@@ -288,7 +291,6 @@ static void Make (void)
 			program[i] = p;
 		else
 			Con_SafePrintf ("replay: no code for \"%s\" on this device: its draws are left out\n", programs[i].name);
-		programsmissing |= !program[i];
 	}
 	for (i = 0; i < numcontents; i++)
 		if (contents[i].type == VKR_TEXELS)
@@ -306,7 +308,7 @@ static bool Plant (uint32_t round, bool first)
 	{
 		content_t *c = &contents[i];
 		bool	   again;
-		if (c->type == VKR_RESULT || (c->type == VKR_BYTES ? c->b.round : c->t.round) != round)
+		if (c->type == VKR_RESULT || c->type == VKR_RESULT_BYTES || (c->type == VKR_BYTES ? c->b.round : c->t.round) != round)
 			continue;
 		if (c->type == VKR_BYTES)
 			again = buffers[c->index].h.written || buffers[c->index].contents != 1u << round;
@@ -345,7 +347,7 @@ static qvk_image RateMap (int width, int height, int views)
 	const int		 texel = vk_on11 ? 32 : 16, w = (width + texel - 1) / texel, h = (height + texel - 1) / texel, bytes = vk_on11 ? 2 : 1;
 	const qvk_image_desc d = {.name = "replay: foveation", .format = vk_on11 ? QVK_RG8 : QVK_R8UI, .kind = views == 2 ? QVK_2D_ARRAY : QVK_2D, .width = w, .height = h, .layers = views,
 							  .use = QVK_DRAWN | USE_RATE};
-	byte *rows;
+	byte *rows, texel0[4];
 	int	  i, x, y;
 	for (i = 0; i < numratemaps; i++)
 		if (ratemaps[i].width == width && ratemaps[i].height == height && ratemaps[i].views == views)
@@ -367,6 +369,8 @@ static qvk_image RateMap (int width, int height, int views)
 	for (y = 0; y < views; y++)
 		qvk_image_write (ratemaps[i].image, 0, y, (qvk_rect) {0, 0, w, h}, rows, 0);
 	free (rows);
+	if (vk_on11) // the CPU reads a density map as the pass begins: the GPU must have filled it by then
+		qvk_read (ratemaps[i].image, 0, 0, (qvk_rect) {0, 0, 1, 1}, QVK_FMT_NONE, texel0);
 	numratemaps++;
 	return ratemaps[i].image;
 }
@@ -473,7 +477,6 @@ static void Draw (qvk_cmd *c, const vkr_call *e, int eye)
 	const byte	 *at = (const byte *) (e + 1);
 	vkr_draw	  d;
 	qvk_bind	  binds[32];
-	byte		  block[1024];
 	const vk_field *f;
 	const vk_program *p;
 	uint32_t	  k, i, tex;
@@ -493,8 +496,9 @@ static void Draw (qvk_cmd *c, const vkr_call *e, int eye)
 	d.d.vertices[1] = Range (d.d.vertices[1]);
 	d.d.indices = Range (d.d.indices);
 	d.d.indirect = Range (d.d.indirect);
-	if (eye == 1 && d.d.blocksize && d.d.blocksize <= sizeof (block))
+	if (eye == 1 && d.d.blocksize)
 	{
+		block = (byte *) Room (block, &blockroom, d.d.blocksize, 1);
 		memcpy (block, at, d.d.blocksize);
 		d.d.block = block;
 		p = &vk_programs (NULL)[d.state.program];
@@ -732,6 +736,59 @@ static void WritePicture (const content_t *c, const float *rgba)
 	fclose (f);
 }
 
+static int ByWord (const void *a, const void *b)
+{
+	const uint32_t x = *(const uint32_t *) a, y = *(const uint32_t *) b;
+	return x < y ? -1 : x > y;
+}
+
+// What the shaders wrote into buffers. Whoever counts up with an atomic gives his records another order each time: then the same words
+// must be there, in any order.
+static bool CompareBuffers (void)
+{
+	uint32_t i, k, parts = 0, exact = 0, bad = 0;
+	for (i = 0; i < numcontents; i++)
+	{
+		content_t	  *c = &contents[i];
+		const uint32_t words = c->b.size / 4;
+		uint32_t	  *want, *got, over = 0;
+		if (c->type != VKR_RESULT_BYTES)
+			continue;
+		parts++;
+		want = (uint32_t *) DataOf (c);
+		got = (uint32_t *) calloc (words + 1, 4);
+		if (!got)
+			Sys_Error ("replay: out of memory");
+		k = q_min (words * 4, buffers[c->index].h.size - c->b.ofs);
+		qvk_read_buffer ((qvk_range) {buffers[c->index].buffer, c->b.ofs, k}, got);
+		if (!memcmp (want, got, k))
+			exact++;
+		else
+		{
+			qsort (want, k / 4, 4, ByWord);
+			qsort (got, k / 4, 4, ByWord);
+			for (k /= 4; k--;)
+			{
+				float a, b;
+				memcpy (&a, &want[k], 4);
+				memcpy (&b, &got[k], 4);
+				over += want[k] != got[k] && !(opt.tolerance > 0.f && fabsf (a - b) <= opt.tolerance * q_max (fabsf (a), 1e-6f));
+			}
+			if ((double) over * 100.0 > (double) opt.share * words)
+			{
+				bad++;
+				Con_SafePrintf ("replay: buffer \"%s\": %u of the %u words that shaders wrote at %u are others\n", buffers[c->index].h.name, over, words, c->b.ofs);
+			}
+		}
+		free (c->data);
+		c->data = NULL;
+		free (got);
+	}
+	Con_SafePrintf ("REPLAY buffers: %s (%u parts that shaders wrote, %u the same to the bit, %u in another order%s, %u not)\n", bad ? "FAIL" : "PASS", parts, exact, parts - exact - bad,
+					opt.tolerance > 0.f ? " or nearly" : "", bad);
+	return !bad;
+}
+
 static bool Compare (void)
 {
 	uint32_t i, parts = 0, exact = 0, bad = 0;
@@ -773,7 +830,7 @@ static bool Compare (void)
 					worst = q_max (worst, d == d ? d : 1e30f);
 				}
 			most = q_max (most, worst);
-			if (over)
+			if ((double) over * 100.0 > (double) opt.share * texels * 4)
 			{
 				bad++;
 				Con_SafePrintf ("replay: \"%s\" level %d layer %d%s: %u of %u numbers differ by more than %g, at most by %g\n", images[c->index].h.name, c->t.level, c->t.layer,
@@ -785,8 +842,8 @@ static bool Compare (void)
 		free (a);
 		free (b);
 	}
-	Con_SafePrintf ("REPLAY check: %s (%u pictures that the frame left, %u the same to the bit, %u within %g, %u not; most %g)\n", bad || !parts ? "FAIL" : "PASS", parts, exact,
-					parts - exact - bad, opt.tolerance, bad, most);
+	Con_SafePrintf ("REPLAY check: %s (%u pictures that the frame left, %u the same to the bit, %u within %g but for at most %g %% of their numbers, %u not; the farthest number %g)\n", bad || !parts ? "FAIL" : "PASS", parts, exact,
+					parts - exact - bad, opt.tolerance, opt.share, bad, most);
 	return !bad && parts;
 }
 
@@ -801,7 +858,7 @@ static const char *Word (const char *name)
 int VK_Replay (void)
 {
 	const qvk_init_desc d = {.validate = COM_CheckParm ("-vkdebug") != 0, .mobile = COM_CheckParm ("-vkmobile") != 0};
-	const char		   *times = Word ("-times"), *steps = Word ("-steps"), *foveation = Word ("-foveation"), *tolerance = Word ("-tolerance"), *eyes = Word ("-eyes");
+	const char		   *times = Word ("-times"), *steps = Word ("-steps"), *foveation = Word ("-foveation"), *tolerance = Word ("-tolerance"), *share = Word ("-share"), *eyes = Word ("-eyes");
 	bool				good = true;
 	uint32_t			r;
 	int					i;
@@ -811,6 +868,7 @@ int VK_Replay (void)
 	opt.steps = steps ? atoi (steps) : 0;
 	opt.foveation = foveation ? CLAMP (0, atoi (foveation), 3) : -1;
 	opt.tolerance = tolerance ? (float) atof (tolerance) : 0.f;
+	opt.share = share ? (float) atof (share) : 0.f;
 	opt.check = COM_CheckParm ("-check") != 0;
 	opt.stores = COM_CheckParm ("-stores") != 0;
 	opt.apart = eyes && !strcmp (eyes, "apart");
@@ -861,7 +919,11 @@ int VK_Replay (void)
 	if (leftout)
 		Con_SafePrintf ("replay: %u draws and dispatches a frame were left out\n", leftout / (uint32_t) opt.times);
 	if (opt.check || opt.out)
-		good = Compare () || !opt.check;
+	{
+		good = Compare ();
+		good &= CompareBuffers ();
+		good |= !opt.check;
+	}
 	good &= !vk_errors;
 	vk_validation_print ();
 	good &= !vk_validation_errors ();

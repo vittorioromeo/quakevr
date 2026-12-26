@@ -159,6 +159,15 @@ struct BenchRun
     za::Vector<float> directMs, reflectionsMs; // each simulation run's in the bench
 };
 
+// Where the simulation has a voice's sound (outOfSolid), for its place `at`.
+struct SoundPlace
+{
+    unsigned  serial{0};
+    double    time{-1.0};
+    glm::vec3 at{0.f};
+    glm::vec3 out{0.f};
+};
+
 struct Live
 {
     Mixer       mixer;
@@ -200,6 +209,7 @@ struct Live
     za::Array<Follow, dynamicChannels>                    follow{};
     za::Array<Candidate, MAX_CHANNELS>                    candidates{};
     za::Array<Simulation::Source, Simulation::maxSources> sources{};
+    za::Array<SoundPlace, Mixer::maxVoices>               places{};
     int                                                   voicesUsed{0};
     int                                                   brushSeen{0};
 

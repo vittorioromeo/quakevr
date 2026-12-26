@@ -25,11 +25,21 @@
 #include "world.h"
 
 #include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Vocabulary/FunctionRef.hpp"
 
 namespace qvr::hull
 {
+
+inline constexpr float minWidth = 8.f, maxWidth = 32.f;
+
+// Zero selects the stock player box. Negative entity widths inherit the map setting.
+[[nodiscard]] constexpr float entityWidth(float world, float entities)
+{
+    const float w = entities < 0.f ? world : entities;
+    return w > 0.f ? za::clamp(w, minWidth, maxWidth) : 0.f;
+}
 
 // VR_ServerInit: the vr_hull_stats and vr_hull_bench commands, the setting's callback.
 void init();

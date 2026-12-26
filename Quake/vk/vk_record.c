@@ -34,6 +34,7 @@ typedef struct {
 	vk_buffer_slot slot;
 	uint32_t	   lo, end;			  // this round's uses
 	uint32_t	   knownlo, knownend; // that the file has
+	uint32_t	   wrotelo, wroteend; // by the frame's shaders
 	bool		   mapped, written;
 } recbuffer_t;
 
@@ -42,7 +43,7 @@ typedef struct {
 } scan_t; // it may hold textures' places
 
 typedef struct {
-	uint32_t type, index; // VKR_TEXELS, VKR_BYTES, VKR_RESULT
+	uint32_t type, index; // VKR_TEXELS, VKR_BYTES, VKR_RESULT, VKR_RESULT_BYTES
 	int		 level, layer, width, height;
 	bool	 stencil;
 	uint32_t ofs, size; // of a buffer; size: also of an image's rows
@@ -148,12 +149,18 @@ static void Fail (const char *why)
 // When the GPU gets there: streams run one after the other, whatever was called first.
 static uint32_t Key (const qvk_cmd *c) { return (uint32_t) c->stream << 28 | sequence; }
 
-static uint32_t ImageNumber (qvk_image i) // 0: none, or a stale one (the checker's matter)
+static uint32_t ImageNumber (qvk_image i) // 0: none, or one that was stale before the frame (the checker's matter)
 {
-	uint32_t   *at;
+	uint32_t   *at, n;
 	recimage_t *r;
-	if (!i.id || !vk_image_alive (i))
+	if (!i.id)
 		return 0;
+	if (!vk_image_alive (i)) // (destroyed in this frame, which may still sample it: vk_record_gone)
+	{
+		for (n = images.count; n && Images ()[n - 1].handle.id != i.id; n--)
+			;
+		return n;
+	}
 	at = At (&imageat, &numimageat, i.id);
 	if (*at && Images ()[*at - 1].handle.id == i.id)
 		return *at;
@@ -194,13 +201,18 @@ static qvk_range UseRange (qvk_range r, bool written)
 		b->handle = r.buf;
 		b->slot = *vk_buffer_slot_of (r.buf, "vr_record_frame");
 		b->mapped = vk_buffer_mapped (r.buf);
-		b->lo = NEVER;
+		b->lo = b->wrotelo = NEVER;
 		*at = buffers.count;
 	}
 	b = &Buffers ()[*at - 1];
 	b->lo = q_min (b->lo, r.ofs);
 	b->end = q_max (b->end, r.ofs + r.size);
-	b->written |= written;
+	if (written)
+	{
+		b->written = true;
+		b->wrotelo = q_min (b->wrotelo, r.ofs);
+		b->wroteend = q_max (b->wroteend, r.ofs + r.size);
+	}
 	r.buf.id = *at;
 	return r;
 }
@@ -220,9 +232,11 @@ static void UsePlace (uint32_t place, uint32_t key)
 	qvk_image	i;
 	qvk_view_of v;
 	uint32_t	n;
-	if (place < VK_FIRST_PLACE || place >= vk_tablemax || !vk_place_at (place, &i, &v) || !vk_image_alive (i))
+	if (place < VK_FIRST_PLACE || place >= vk_tablemax || !vk_place_at (place, &i, &v))
 		return;
 	n = ImageNumber (i);
+	if (!n)
+		return;
 	Images ()[n - 1].need = q_min (Images ()[n - 1].need, key);
 	if (!placeseen[place])
 	{
@@ -278,8 +292,11 @@ static uint32_t Target (const qvk_cmd *c, int step, const qvk_target *t)
 	int			   s, k;
 	for (s = 0; s < step; s++)
 		for (k = 0; k < 5; k++)
-			if ((k < 4 ? &c->chain[s].color[k] : &c->chain[s].depth)->image.id == t->image.id)
+		{
+			const qvk_target *was = k < 4 ? &c->chain[s].color[k] : &c->chain[s].depth;
+			if (was->image.id == t->image.id && was->level == t->level && was->layer == t->layer)
 				return n; // (it goes on)
+		}
 	if (n && t->load != QVK_LOAD && Whole (&c->chain[step], t, t->layer))
 		Images ()[n - 1].over = q_min (Images ()[n - 1].over, Key (c));
 	else
@@ -516,6 +533,8 @@ void vk_record_upload (qvk_image i, qvk_buffer b)
 		Buffers ()[buffer - 1].knownend = 0;
 }
 
+void vk_record_gone (qvk_image i) { ImageNumber (i); }
+
 void vk_record_left_out (const char *what)
 {
 	Con_SafePrintf ("vr_record_frame: %s: left out, the replayed frame lacks what comes of it\n", what);
@@ -605,7 +624,7 @@ static void CopyPieces (VkCommandBuffer cb, void *ctx) // the pieces of an image
 	Wait (cb, VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT, VK_ACCESS_2_MEMORY_WRITE_BIT, VK_PIPELINE_STAGE_2_COPY_BIT, VK_ACCESS_2_TRANSFER_READ_BIT);
 	for (k = 0; k < pieces.count; k++, p++)
 	{
-		if (p->type == VKR_BYTES)
+		if (p->type == VKR_BYTES || p->type == VKR_RESULT_BYTES)
 		{
 			const VkBufferCopy2		part = {.sType = VK_STRUCTURE_TYPE_BUFFER_COPY_2, .srcOffset = p->ofs, .dstOffset = p->at, .size = p->size};
 			const VkCopyBufferInfo2 info = {
@@ -653,11 +672,12 @@ static void FlushPieces (void)
 	for (k = 0; k < pieces.count; k++) // (none is left once the file has failed)
 	{
 		const piece_t p = ((const piece_t *) pieces.items)[k];
-		if (p.type == VKR_BYTES)
+		if (p.type == VKR_BYTES || p.type == VKR_RESULT_BYTES)
 		{
 			const vkr_bytes h = {head.rounds, p.ofs, p.size, 0};
-			ScanWords (&p, memory + p.at);
-			Chunk (VKR_BYTES, p.index, &h, sizeof (h), memory + p.at, p.size);
+			if (p.type == VKR_BYTES)
+				ScanWords (&p, memory + p.at);
+			Chunk ((vkr_type) p.type, p.index, &h, sizeof (h), memory + p.at, p.size);
 		}
 		else
 		{
@@ -712,6 +732,12 @@ static void AddImage (vkr_type type, uint32_t n)
 
 static bool Readable (const vk_image_slot *s) { return s->desc.samples == 1 && !(s->desc.use & QVK_TILE) && (s->ours || s->desc.use & QVK_COPIED); }
 
+static void AddBuffer (vkr_type type, uint32_t n, uint32_t at, uint32_t end)
+{
+	for (; at < end; at += BATCH_BYTES)
+		AddPiece ((piece_t) {.type = type, .index = n, .ofs = at, .size = q_min (end - at, BATCH_BYTES)});
+}
+
 static void SaveBuffers (void)
 {
 	uint32_t n, at, end;
@@ -733,8 +759,7 @@ static void SaveBuffers (void)
 		}
 		b->knownlo = at;
 		b->knownend = end;
-		for (; at < end; at += BATCH_BYTES)
-			AddPiece ((piece_t) {.type = VKR_BYTES, .index = n, .ofs = at, .size = q_min (end - at, BATCH_BYTES)});
+		AddBuffer (VKR_BYTES, n, at, end);
 	}
 	FlushPieces ();
 }
@@ -805,14 +830,21 @@ static void Begin (void)
 	vk_pipelines_patient (true);						// (a draw left out for want of a pipeline would be in the file)
 }
 
+// Without what an upload changed after the last use: the calls don't tell of that.
 static void SaveResults (void)
 {
 	uint32_t n;
 	for (n = 1; n <= images.count; n++)
 	{
 		const recimage_t *r = &Images ()[n - 1];
-		if (r->written && !r->dropped && vk_image_alive (r->handle) && !vk_image (r->handle)->lost && Readable (&r->slot))
+		if (r->written && r->known && !r->dropped && vk_image_alive (r->handle) && !vk_image (r->handle)->lost && Readable (&r->slot))
 			AddImage (VKR_RESULT, n);
+	}
+	for (n = 1; n <= buffers.count; n++)
+	{
+		const recbuffer_t *b = &Buffers ()[n - 1];
+		if (b->written && b->knownend && !b->mapped && vk_buffer_alive (b->handle))
+			AddBuffer (VKR_RESULT_BYTES, n, b->wrotelo & ~3u, VKR_ALIGN (b->wroteend, 4u));
 	}
 	FlushPieces ();
 }
@@ -850,6 +882,11 @@ static void Finish (void)
 {
 	const uint64_t before = filebytes;
 	int			   k;
+	if (!head.rounds)
+	{
+		Fail ("the frame called nothing of the core");
+		return;
+	}
 	SaveResults ();
 	SaveNames ();
 	if (!vk_recording)
@@ -924,6 +961,7 @@ bool vk_record_good (void) { return false; }
 void vk_record_frame (bool opens) { (void) opens; }
 void vk_record_round (const char *inpass) { (void) inpass; }
 void vk_record_left_out (const char *what) { (void) what; }
+void vk_record_gone (qvk_image i) { (void) i; }
 void vk_record_pass (qvk_cmd *c, bool begin) { (void) c, (void) begin; }
 void vk_record_stencil (qvk_cmd *c, uint8_t stencil) { (void) c, (void) stencil; }
 void vk_record_draw (qvk_cmd *c, const qvk_draw_desc *d) { (void) c, (void) d; }

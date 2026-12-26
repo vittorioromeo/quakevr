@@ -13,6 +13,8 @@
 //   doppler    a 1 kHz tone passing the head at 1000 units/s: the pitch coming and going
 //   nearfield  a noise at the right ear (0.2 m) and 2 m to the right: the level difference between the ears
 //   distance   (in a map) how loud by the distance, in sight of the head: Quake's panning against the spatial mix
+//   walls      (in a map) a sound sent from right on a wall, the floor or a door against one 8 units off it, and none
+//              brought through a thin wall
 //   hands      (in a map, in VR) the player's weapon channels' origins and panning: the hands'
 //   own        the player's shotgun from a held gun's muzzle (aimed, hip, down), stage by stage (panning, HRTF, near
 //              field, a room's reverb): its brightness (2-5 kHz against 150-1000 Hz) against the sound's own
@@ -418,6 +420,10 @@ void test_f()
     if (all || !ZA_STRCMP(which, "distance"))
     {
         testDistance(res);
+    }
+    if (all || !ZA_STRCMP(which, "walls"))
+    {
+        testWalls(res);
     }
     if (all || !ZA_STRCMP(which, "hands"))
     {

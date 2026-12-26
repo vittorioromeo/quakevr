@@ -27,6 +27,7 @@
 #include "vr_grip_geometry.hpp"
 #include "cvars/vr_cvars_knockdown.hpp"
 #include "tunables/vr_tunables_knockdown.hpp"
+#include "tunables/vr_tunables_raggoals.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strncmp.hpp"
 #include "Zancle/Math/Clamp.hpp"
@@ -552,13 +553,17 @@ void easeSelfMass(RagdollBodies& r, int side, float dt)
     const bool  onHand  = ZA_STRNCMP(r.rig->bones[r.gunPart[i]].name, "forearm", 7) != 0;
     const bool  carries = r.active.on && r.active.stagger.on && !r.manhandled;
     const float set     = za::clamp(vr_knockdown_gun_self_weight.value, 0.f, 10.f);
-    const float weight  = !carries ? set : onHand ? 0.f : za::min(set, gunForearmCarry);
-    const bool  pushed = (r.manhandled || !(r.active.on && r.active.aim.on)) && r.gunDensity[i] > 0.f && weight > 0.f &&
-                         gunSelfPushed(r, side);
-    r.gunUntouched[i]  = pushed ? 0.f : r.gunUntouched[i] + za::max(dt, 0.f);
-    const float goal   = pushed || r.gunUntouched[i] <= gunMassHold ? weight : 0.f;
-    const float most   = za::max(weight, 1.f) * za::max(dt, 0.f) / gunMassEase;
-    const float now    = goal > r.gunShare[i] ? goal : za::max(goal, r.gunShare[i] - most);
+    const bool  clears  = gunClears(r);
+    const float weight  = clears     ? za::max(vr_raggoals_gun_solid_weight.value, 0.f)
+                          : !carries ? set
+                          : onHand   ? 0.f
+                                     : za::min(set, gunForearmCarry);
+    const bool  pushed  = (r.manhandled || clears || !(r.active.on && r.active.aim.on)) && r.gunDensity[i] > 0.f &&
+                          weight > 0.f && gunSelfPushed(r, side);
+    r.gunUntouched[i]   = pushed ? 0.f : r.gunUntouched[i] + za::max(dt, 0.f);
+    const float goal    = pushed || r.gunUntouched[i] <= gunMassHold ? weight : 0.f;
+    const float most    = za::max(weight, 1.f) * za::max(dt, 0.f) / gunMassEase;
+    const float now     = goal > r.gunShare[i] ? goal : za::max(goal, r.gunShare[i] - most);
     if (now != r.gunShare[i])
     {
         r.gunShare[i] = now;
@@ -782,6 +787,21 @@ bool ragdollSecondGrip(const RagdollBodies& r, int& part, glm::vec3& at)
     return true;
 }
 
+int ragdollGunBox(const RagdollBodies& r, glm::vec3& mid, glm::vec3& half, glm::quat& turn)
+{
+    const int side = r.active.aim.gunArm < 0 ? -1 : 1 - r.active.aim.gunArm;
+    if (side < 0 || !gunOn(r, side))
+    {
+        return -1;
+    }
+    const za::SizeT i    = static_cast<za::SizeT>(side);
+    const b3BodyId  body = r.body[static_cast<za::SizeT>(r.gunPart[i])];
+    mid                  = glmv(b3Body_GetWorldPoint(body, r.gunLocal[i].p));
+    half                 = r.gunHalf[i];
+    turn                 = glm::normalize(fromB3(b3Body_GetRotation(body)) * fromB3(r.gunLocal[i].q));
+    return r.gunPart[i];
+}
+
 void describeGuns(const RagdollBodies& r)
 {
     const auto partOf = [&r](b3BodyId body)
@@ -879,9 +899,38 @@ bool gunPressed(const RagdollBodies& r, b3ShapeId shape)
     return false;
 }
 
+bool gunClears(const RagdollBodies& r)
+{
+    const ragactive::State& a = r.active;
+    return r.knocked && !r.manhandled && a.on && a.aim.on && !a.stagger.on && !a.rise.on && !a.climb.on &&
+           (a.mode == ragactive::Mode::Limp || a.mode == ragactive::Mode::Falling);
+}
+
+namespace
+{
+// Whether part `part` is the forearm of the arm that does not hold the gun on `gunPart`.
+[[nodiscard]] bool otherForearm(const RagdollBodies& r, int part, int gunPart)
+{
+    if (part < 0 || part >= r.count || gunPart < 0 || partCut(r, part) ||
+        ZA_STRNCMP(r.rig->bones[part].name, "forearm", 7) != 0)
+    {
+        return false;
+    }
+    for (int b = gunPart; b >= 0; b = r.rig->bones[b].parent)
+    {
+        if (b == part)
+        {
+            return false;
+        }
+    }
+    return true;
+}
+} // namespace
+
 bool gunMeets(const RagdollBodies& r, int part, int gunPart)
 {
-    if (vr_knockdown_gun_collide.value == 0.f || !weaponMeetsPart(r, part))
+    if (vr_knockdown_gun_collide.value == 0.f ||
+        !(weaponMeetsPart(r, part) || (gunClears(r) && otherForearm(r, part, gunPart))))
     {
         return false;
     }
@@ -1422,11 +1471,13 @@ edict_t* ragdollHolder(int num)
 void ragdollCheckBarrel(int num, float dt, const glm::vec3& grip, const glm::vec3& muzzle, bool onTarget)
 {
     RagdollBodies* r = ragdollOf(num);
-    if (!r || !r->rig || !r->active.on || !r->active.aim.on || r->active.aim.buried >= ragactive::barrelStuckSeconds ||
-        r->manhandled || glm::length(grip - muzzle) < 1.f)
+    if (!r || !r->rig || !r->active.on || !r->active.aim.on || r->manhandled || glm::length(grip - muzzle) < 1.f)
         return;
-    const auto at    = world->toM(muzzle);
-    const auto delta = world->toM(grip - muzzle);
+    ragactive::Aim& aim   = r->active.aim;
+    const float     h     = za::clamp(dt, 0.f, 0.1f);
+    const bool      jam   = aim.buried >= ragactive::barrelStuckSeconds; // (kept: its lower body met from then on)
+    const auto      at    = world->toM(muzzle);
+    const auto      delta = world->toM(grip - muzzle);
     for (int b = 0; b < r->count; ++b)
     {
         if (!weaponMeetsPart(*r, b) || ragdoll::boneRegion(r->rig->bones[b]) == VR_REGION_ARM)
@@ -1441,14 +1492,18 @@ void ragdollCheckBarrel(int num, float dt, const glm::vec3& grip, const glm::vec
             {
                 // Let the stock turn past the body during acquisition. Once
                 // aimed, sustained clipping already costs a shot.
-                r->active.aim.buried += za::clamp(dt, 0.f, 0.1f);
-                if (onTarget && r->active.aim.buried >= 1.f)
-                    r->active.aim.buried = ragactive::barrelStuckSeconds;
+                aim.buried += jam ? 0.f : h;
+                if (!jam && onTarget && aim.buried >= 1.f)
+                    aim.buried = ragactive::barrelStuckSeconds;
+                if (aim.buried > 0.3f)
+                    aim.lift = za::min(za::max(1.f, vr_raggoals_gun_clear_most.value), // (its first step soon, more slowly)
+                                       aim.lift + h * (aim.lift < 1.f ? 3.f : 1.f));
                 return;
             }
         }
     }
-    r->active.aim.buried = 0.f;
+    aim.buried = jam ? aim.buried : 0.f;
+    aim.lift = za::max(0.f, aim.lift - h * 0.4f * za::max(1.f, aim.lift)); // (slowly: back down at once it lay in its hips again)
 }
 
 // Game traces deliberately skip the shooter. Check the drawn barrel and outgoing ray against
@@ -1588,6 +1643,76 @@ float ragdollLineInside(int num, const glm::vec3& from, const glm::vec3& to, con
     return glm::distance(from, to) * static_cast<float>(any) / static_cast<float>(steps + 1);
 }
 #endif
+
+float ragdollGunInBody(int num, float& chest, const char*& part)
+{
+    chest                  = 0.f;
+    part                   = "-";
+    const RagdollBodies* r = ragdollOf(num);
+    if (!r || !r->rig)
+    {
+        return -1.f;
+    }
+    edict_t*  e    = EDICT_NUM(num);
+    const int side = r->active.aim.gunArm >= 0 ? 1 - r->active.aim.gunArm : gunOn(*r, 0) ? 0 : 1;
+    if (!gunOn(*r, side))
+    {
+        return -1.f;
+    }
+    const za::SizeT i = static_cast<za::SizeT>(side);
+    b3Transform     at;
+    if (!fittedBox(*r, e, side, at))
+    {
+        at = r->gunLocal[i];
+    }
+    const b3BodyId hand = r->body[static_cast<za::SizeT>(r->gunPart[i])];
+    float          most = 0.f;
+    for (int b = 0; b < r->count; b++)
+    {
+        const ragdoll::Bone& bone   = r->rig->bones[b];
+        const int            region = ragdoll::boneRegion(bone);
+        bool                 own    = false; // (the arm that holds it)
+        for (int q = r->gunPart[i]; q >= 0 && ragdoll::boneRegion(r->rig->bones[q]) == VR_REGION_ARM;
+             q     = r->rig->bones[q].parent)
+        {
+            own = own || q == b;
+        }
+        if (own || partCut(*r, b) || bone.joint == ragdoll::Joint::Loose || !ZA_STRNCMP(bone.name, "clavicle", 8) ||
+            (region == VR_REGION_ARM && !ZA_STRNCMP(bone.name, "hand", 4)))
+        {
+            continue; // (the other hand may hold it too)
+        }
+        za::Array<b3ShapeId, maxBodyShapes> shapes{};
+        const int n = b3Body_GetShapes(r->body[static_cast<za::SizeT>(b)], shapes.data(), static_cast<int>(shapes.size()));
+        for (int k = 0; k < n; k++)
+        {
+            const b3ShapeId shape = shapes[static_cast<za::SizeT>(k)];
+            if (b3Shape_GetFilter(shape).categoryBits & catGun)
+            {
+                continue;
+            }
+            constexpr int steps = 4; // (each way from its middle)
+            for (int g = 0; g < (2 * steps + 1) * 9; g++)
+            {
+                const glm::vec3 grid{static_cast<float>(g / 9 - steps) / static_cast<float>(steps),
+                                     static_cast<float>(g % 9 / 3 - 1),
+                                     static_cast<float>(g % 3 - 1)};
+                const b3Vec3    p = b3Add(at.p, b3RotateVector(at.q, b3v(r->gunHalf[i] * grid)));
+                const float     d = 100.f * pointDepth(shape, b3Body_GetWorldPoint(hand, p));
+                if (!ZA_STRNCMP(bone.name, "chest", 5))
+                {
+                    chest = za::max(chest, d);
+                }
+                else if (d > most)
+                {
+                    most = d;
+                    part = bone.name;
+                }
+            }
+        }
+    }
+    return most;
+}
 
 float ragdollGunDepth(int num, int& guns, float& drawn, float& drift)
 {

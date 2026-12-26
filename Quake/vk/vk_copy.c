@@ -137,8 +137,8 @@ void qvk_copy (qvk_cmd *c, qvk_image toimage, int tolevel, int tolayer, int x, i
 		vk_error ("%s: a part of \"%s\" onto itself (level %d, layer %d)", what, to.slot->name, tolevel, tolayer);
 		return;
 	}
-	vk_check_image (c, fromimage, fromlevel, false, what);
-	vk_check_image (c, toimage, tolevel, true, what);
+	vk_check_image (c, fromimage, fromlevel, fromlayer, &part, VK_READS, what);
+	vk_check_image (c, toimage, tolevel, tolayer, &there, VK_WRITES, what);
 	if (vk_recording)
 		vk_record_copy (c, toimage, tolevel, tolayer, there, fromimage, fromlevel, fromlayer, part, VKR_COPY);
 	extent = (VkExtent3D) {(uint32_t) part.w, (uint32_t) part.h, 1};
@@ -197,7 +197,7 @@ void vk_image_plant (qvk_cmd *c, qvk_image i, int level, int layer, qvk_format a
 		raw = QVK_D32F;
 	r = qvk_upload (NULL, vk_texel_bytes (raw) * (uint32_t) s.w * (uint32_t) s.h);
 	vk_convert (as ? as : s.slot->desc.format, rows, raw, qvk_ptr (r), (uint32_t) s.w * (uint32_t) s.h);
-	vk_check_image (c, i, level, true, what);
+	vk_check_image (c, i, level, layer, NULL, VK_WRITES, what);
 	if (vk_recording)
 		vk_record_left_out ("vk_image_plant");
 	part.imageSubresource = Layers (&s);
@@ -293,8 +293,8 @@ void qvk_scale (qvk_cmd *c, qvk_image toimage, int tolevel, int tolayer, qvk_rec
 		vk_error ("%s: a part of \"%s\" onto itself (level %d, layer %d)", what, to.slot->name, tolevel, tolayer);
 		return;
 	}
-	vk_check_image (c, fromimage, fromlevel, false, what);
-	vk_check_image (c, toimage, tolevel, true, what);
+	vk_check_image (c, fromimage, fromlevel, fromlayer, &fr, VK_READS, what);
+	vk_check_image (c, toimage, tolevel, tolayer, &tr, VK_WRITES, what);
 	if (vk_recording)
 		vk_record_copy (c, toimage, tolevel, tolayer, tr, fromimage, fromlevel, fromlayer, fr, linear ? VKR_SCALE_LINEAR : VKR_SCALE);
 	region.srcSubresource = Layers (&from);
@@ -345,8 +345,9 @@ void qvk_mips (qvk_cmd *c, qvk_image i, int layer)
 	}
 	if (d->levels < 2 || !CanScale (what, &s, &s, true))
 		return;
-	vk_check_image (c, i, 0, false, what);
-	vk_check_image (c, i, -1, true, what);
+	vk_check_image (c, i, 0, layer, NULL, VK_READS, what);
+	for (level = 1; level < d->levels; level++)
+		vk_check_image (c, i, level, layer, NULL, VK_WRITES, what);
 	if (vk_recording)
 		vk_record_mips (c, i, layer);
 	range = (VkImageSubresourceRange) {VK_IMAGE_ASPECT_COLOR_BIT, 0, 1, (uint32_t) one, layer < 0 ? (uint32_t) vk_image_layers (d) : 1};
@@ -482,7 +483,7 @@ uint32_t qvk_read_later (qvk_cmd *c, qvk_image i, int level, int layer, qvk_rect
 		vk_error ("%s: \"%s\" has several samples, resolve it first", what, slot->name);
 		return 0;
 	}
-	vk_check_image (c, i, level, false, what);
+	vk_check_image (c, i, level, layer, &r, VK_READS, what);
 	// The same formats as qvk_read's: R8UI of an image with a stencil is the stencil, depth comes as float unless something else is asked for.
 	depth = d->format >= QVK_D16;
 	stencil = depth && as == QVK_R8UI && vk_has_stencil (d->format);
