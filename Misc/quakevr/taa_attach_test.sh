@@ -1,12 +1,10 @@
 #!/bin/bash
-# taa_attach_test.sh -- the TAA motion target stays attached to the eyes' scene and composite framebuffers when the eye
-# targets are made anew (vr_temporal.cpp attach, vr_temporal_attachcheck; archive/REVIEW_NEXT_2026-11-18.md finding 14's note):
-# its cache was keyed by GL names alone, and a remade set given back the same framebuffer and texture names (as this
-# Mesa does) kept none after the first remake, TAA without motion for the rest of the session. Now keyed by the eye
-# targets' generation too. With the mock headset, TAA on (vr_taa 1, no MSAA): GL asked after the first map, after Render
-# Scale changes (0.5, 1), after dynamic resolution steps (vr_dynres 2 with vr_dynres_test_load: a step down, then the load
-# gone; each step logged, vr_dynres_log 1, and at least one checked to have happened) and after VR stopped and started
-# again. Prints `taa_attach: PASS|FAIL <what>` per check and the verdict `taa_attach: N passed, M failed`.
+# Motion vectors must follow both eyes through changes of scale, dynamic
+# resolution, and a stop and restart of VR. Reusing the image handle alone
+# once lost the motion attachment when the target generation changed.
+# Use enough work to saturate a fast desktop card under the mock headset,
+# then release the load and give it the full frame budget for recovery.
+# Check the actual scale changes as well as every attachment.
 # taa_attach_test.sh <agent> on Windows (the kit's run.sh). Linux (the game run directly, hidden, as resets_test.sh):
 # QVR_ENGINE the game (default build/ironwail), QUAKE_DIR Quake's data (default Steam's).
 AGENT=${1:-}
@@ -43,8 +41,8 @@ game() {
 game play "vr_backend mock;vr_enabled 1;vr_taa 1;vid_fsaa 0;vr_dynres 0;vr_setup_pending 0;map start;wait60;\
 vr_temporal_attachcheck start;vr_render_scale 0.5;wait30;vr_temporal_attachcheck render-scale-0.5;\
 vr_render_scale 1;wait30;vr_temporal_attachcheck render-scale-1;\
-vr_dynres 2;vr_dynres_log 1;vr_dynres_test_load 40;wait150;vr_temporal_attachcheck dynres-loaded;\
-vr_dynres_test_load 0;wait300;vr_temporal_attachcheck dynres-unloaded;vr_dynres 0;wait30;\
+vr_dynres_min 0.8;vr_dynres_target 0.6;vr_dynres 2;vr_dynres_log 1;vr_dynres_test_load 220;wait150;vr_temporal_attachcheck dynres-loaded;\
+vr_dynres_test_load 0;vr_dynres_target 1;wait300;vr_temporal_attachcheck dynres-unloaded;vr_dynres 0;wait30;\
 vr_temporal_attachcheck dynres-off;vr_enabled 0;wait10;vr_enabled 1;wait30;vr_temporal_attachcheck vr-restarted;\
 vr_temporal_attachcheck end;quit"
 
@@ -52,6 +50,15 @@ grep -a -E "^taa_attach: (PASS|FAIL)" "$OUT/play.log" | sed "s/^taa_attach: /  (
 expect_verdict "$(cat "$OUT/play.log")" "taa_attach" "the game's vr_temporal_attachcheck checks"
 steps=$(grep -a -c -E "^dynres: [0-9.]+ -> [0-9.]+" "$OUT/play.log")
 check $([ "$steps" -ge 1 ] && echo 1 || echo 0) "dynamic resolution stepped the eye size ($steps steps logged)"
+check "$(awk '
+    /^dynres: [0-9.]+ -> [0-9.]+/ {
+        if (!loaded && $4 + 0 < $2 + 0) down = 1
+        if (loaded && !unloaded && $4 + 0 > $2 + 0 && $4 + 0 == 1) up = 1
+    }
+    /^taa_attach: PASS dynres-loaded:/ { loaded = 1 }
+    /^taa_attach: PASS dynres-unloaded:/ { unloaded = 1 }
+    END { print (down && up && unloaded) ? 1 : 0 }
+' "$OUT/play.log")" "both eyes reduced under load and returned to full scale after it"
 check $(grep -q -a "^exit=0" "$OUT/play.log" && echo 1 || echo 0) "the game ran to its quit"
 verdict
 exit $fail

@@ -9,15 +9,10 @@
 # QVR_NOT_DRAWN=run <test>: the test as if it weren't listed.
 #
 # whole tests
-flatscale_test.sh E4
 gles_render_test.sh H1
-taaparticles_test.sh E4
-shotframe_test.sh C2
 stereo_single_es_test.sh E2
 #
 # only these checks
 glchip_test.sh H1 the third way gives a picture|ladder of ways|every program within the limits|no shader error
 hub_picture_test.py E10 picture|the gate draws it
 hub_transition_test.py E10 its picture taken
-taa_attach_test.sh E3 dynamic resolution stepped
-waterzap_test.sh E2 _mock_
