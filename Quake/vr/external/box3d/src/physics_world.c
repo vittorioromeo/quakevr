@@ -540,10 +540,8 @@ void b3DestroyWorld( b3WorldId worldId )
 	for ( int i = 0; i < setCapacity; ++i )
 	{
 		b3SolverSet* set = b3GetSolverSet( world, i );
-		if ( set->setIndex != B3_NULL_INDEX )
-		{
-			b3DestroySolverSet( world, i );
-		}
+		// Inactive ids can own reusable arrays too. The id pool is destroyed below.
+		b3ReleaseSolverStorage( set );
 	}
 
 	b3Array_Destroy( world->sleepingSets );
@@ -2919,11 +2917,6 @@ static uint64_t b3GetWorldByteCount( b3World* world, bool log )
 	for ( int i = 0; i < solverSetCapacity; ++i )
 	{
 		b3SolverSet* set = b3GetSolverSet( world, i );
-		if ( set->setIndex == B3_NULL_INDEX )
-		{
-			continue;
-		}
-
 		bodySimCapacity += set->bodySims.capacity;
 		bodyStateCapacity += set->bodyStates.capacity;
 		jointSimCapacity += set->jointSims.capacity;

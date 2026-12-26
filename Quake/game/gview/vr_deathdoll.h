@@ -22,7 +22,7 @@ struct qgv_vr_deathdoll
 	glm::vec3 VEC_HULL_MAX_; // 660
 	int _663[1476];
 	float cvarh_vr_death_ragdoll_push; // 2139
-	float cvarh_vr_death_view; // 2140
+	game::PrefHandle cvarh_vr_death_view; // 2140
 	int _2141[3373];
 	game::Fn SUB_Null; // 5514
 	int _5515[5554];

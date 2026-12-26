@@ -139,11 +139,12 @@ void makeCurrent(Seat& s)
         selfcollide::seatSwitched(*seats.cur, s); // (splitfix3: the hands' pushes off the seat's own body)
         // split12: r_refdef is the current seat's (Seat::refdef): the one leaving keeps its own, the one coming in has
         // its own back (a seat never drawn yet takes the one there is)
-        seats.cur->refdef    = r_refdef;
+        auto& view           = r_refdef;
+        seats.cur->refdef    = view;
         seats.cur->refdefSet = true;
         if (s.refdefSet)
         {
-            r_refdef = s.refdef;
+            view = s.refdef;
         }
         // mixedseats phase 3: with a desk seat, key_dest is the seat's own (the desk player's menu or console is his,
         // the headset player's game runs on under it; every key_dest check answers for the seat it runs for)
@@ -856,6 +857,11 @@ void seatTest_f()
 
 } // namespace
 
+const refdef_t& projection()
+{
+    return r_refdef;
+}
+
 Seat& current()
 {
     return *seats.cur;
@@ -1349,6 +1355,28 @@ extern "C" int CL_DeskListener(vec3_t org, vec3_t right, int* ent)
     VectorCopy(v->drawnright, right);
     *ent = c->cstate.viewentity;
     return 1;
+}
+
+// Shared posing decisions must be the same whichever view relinks the entity first.
+bool qvr::seat::nearView(const glm::vec3& point, float range)
+{
+    if (range <= 0.f)
+        return false;
+    const auto nearEye = [&](const float* eye)
+    {
+        const glm::vec3 d = point - glm::vec3{eye[0], eye[1], eye[2]};
+        return glm::dot(d, d) < range * range;
+    };
+    if (SCR_ViewsDrawn() <= 1)
+        return nearEye(projection().vieworg);
+    for (int i = 0; i < maxSeats; ++i)
+    {
+        const clientseat_t* c    = plays(i) ? netIfMade(i) : nullptr;
+        const seatview_t*   view = V_SeatViewOf(i);
+        if (c && c->cstatic.signon == SIGNONS && view->drawnframes > 0 && nearEye(view->drawnorg))
+            return true;
+    }
+    return false;
 }
 
 int qvr::seat::seatOfPlayer(const int ent)

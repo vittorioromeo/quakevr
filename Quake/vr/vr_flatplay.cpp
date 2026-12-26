@@ -3258,7 +3258,7 @@ constexpr float    shovePassGrace = 0.15f;
 // shove (flatplay::shoving, as for a punch: vr_flatsight.cpp, vr_twohand.cpp).
 void startShove(const char* from)
 {
-    if (vr_flat_shove.value == 0.f)
+    if (vr_flat_shove.ofThisSeat() == 0.f)
     {
         return;
     }
@@ -3451,7 +3451,7 @@ void pollKeys()
     // then.) (flatkick: MMB kicks, vr_flat_key_kick; a key the punch's list has too, as a config from before it keeps,
     // kicks: the punch reads only its other keys. With the toolgun in hand MMB is its panel's key: no kick then.)
     const bool toolgunMenu = toolgun::heldHand() >= 0 && keyHeld(vr_flat_key_toolgun_menu);
-    const bool kickOn      = vr_flat_kick.value != 0.f;
+    const bool kickOn      = vr_flat_kick.ofThisSeat() != 0.f;
     const bool v = inGame && (kickOn ? keyHeldExcept(vr_flat_key_punch, vr_flat_key_kick) : keyHeld(vr_flat_key_punch)) &&
                    !toolgunMenu;
     const bool kick = kickOn && down(vr_flat_key_kick) && !toolgunMenu;

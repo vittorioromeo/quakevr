@@ -16,6 +16,7 @@
 
 namespace
 {
+constexpr float plateCount = 10.0f;
 namespace g
 {
 constexpr int vr_ar_cut_at = 15012;
@@ -1329,7 +1330,7 @@ void VR_AgArmor_Give (Ent e, float type, float mask)
 			mask = (float)((int)mask | (int)bi::ragdollbone (e, glm::vec3 (1.0f, 0.0f, 0.0f), G->QVR_ARMOR_BEAST_));
 		}
 		// for(i = VR_AR_PIECES; i < VR_AR_SLOTS; i++)
-		i = G->MOVETYPE_BOUNCE_;
+		i = plateCount;
 		for (;;)
 		{
 			frame.loop ();
@@ -1341,7 +1342,7 @@ void VR_AgArmor_Give (Ent e, float type, float mask)
 			v0.z = 0.0f;
 			owner = bi::ragdollbone (e, v0, G->QVR_ARMOR_BEAST_);
 			// if(owner >= 0 && owner < VR_AR_PIECES && (mask & VR_AgArmor_Bit(owner)))
-			t1 = owner < G->MOVETYPE_BOUNCE_;
+			t1 = owner < plateCount;
 			t0 = (owner >= 0.0f) && t1;
 			if (QI (t0))
 			{
@@ -1649,7 +1650,7 @@ void VR_AgArmor_Roll (float sk, glm::vec3 at)
 	G->vr_ar_roll_type = 1.0f + qbi::min_ (t0, qbi::floor (qc::VR_AgArmor_Rand (1.0f, at) * best));
 	// float n = max(1, min(VR_AR_PIECES, floor(VR_AgArmor_SkillValue(sk, 2))));
 	F (OFS_RETURN) = qbi::floor (qc::VR_AgArmor_SkillValue (sk, 2.0f));
-	n = qbi::max_ (1.0f, qbi::min_ (G->MOVETYPE_BOUNCE_, F (OFS_RETURN)));
+	n = qbi::max_ (1.0f, qbi::min_ (plateCount, F (OFS_RETURN)));
 	// vr_ar_roll_mask = n >= 2 ? 3 : 1;
 	if (n >= 2.0f)
 	{
@@ -1763,7 +1764,7 @@ void VR_AgArmor_Toolgun (Ent e, float armour, float pieces)
 		for (;;)
 		{
 			frame.loop ();
-			if (!(i < G->MOVETYPE_BOUNCE_))
+			if (!(i < plateCount))
 				break;
 			// if(random() < 0.5) mask = mask | VR_AgArmor_Bit(i);
 			t0 = qbi::random () < 0.5f;
@@ -2256,7 +2257,7 @@ void VR_AgArmor_PrecacheOf (Str base)
 	for (;;)
 	{
 		frame.loop ();
-		if (!(i < G->MOVETYPE_BOUNCE_))
+		if (!(i < plateCount))
 			break;
 		// precache_model(VR_AgArmor_ModelOf(base, i));
 		bi::precache_model (Str (QI (qc::VR_AgArmor_ModelOf (base, i).bits ())));
@@ -2610,7 +2611,7 @@ float VR_AgArmor_DebrisBroken (Ent e, Str whole, float type, float i, glm::vec3 
 	// if(cvar_hget(cvarh_vr_agarmor_split) && i != VR_AR_HELMET && i < VR_AR_PIECES)
 	t0 = qbi::cvar_hget (G->cvarh_vr_agarmor_split);
 	t0 = t0 && (i != G->TRUE_);
-	if (t0 && (i < G->MOVETYPE_BOUNCE_))
+	if (t0 && (i < plateCount))
 	{
 		// string m0 = limbmodel(e, QVR_ARMOR_HALF - 2 * i);
 		m0 = bi::limbmodel (e, G->QVR_ARMOR_HALF_ - (2.0f * i)).id ();
@@ -3606,7 +3607,7 @@ float VR_AgArmor_Damage (Ent targ, Ent inflictor, Ent attacker, float damage, fl
 				if (t0 || t1)
 				{
 					// float sh = (i < VR_AR_PIECES || VR_AgArmor_On(targ, i)) ? VR_AgArmor_ShareOf(targ, i) : 0;
-					t0 = i < G->MOVETYPE_BOUNCE_;
+					t0 = i < plateCount;
 					if (!QI (t0))
 					{
 						F (OFS_RETURN) = qc::VR_AgArmor_On (targ, i);

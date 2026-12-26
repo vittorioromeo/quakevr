@@ -479,6 +479,7 @@ void set_f()
     }
 }
 
+#ifndef QVR_RELEASE
 // questopt5-11: vr_agarmor_bridge_bench [n]: each joints' leather drawn now made n times each way (r_perf_off 524288 off:
 // the skin samples found once a joint; on: in each pass, as before): the time a body each way, and how many bodies' two
 // sets of matrices differ in any byte (should be 0).
@@ -508,12 +509,12 @@ void bridgeBenchBody(const Shell& s, int pieces, const float* src, int have)
         b = BridgeBench{};
         return;
     }
-    b.frame         = host_framecount;
-    const float was = r_perf_off.value;
-    float       made[2][bridgeMostVerts * 12]{};
+    b.frame       = host_framecount;
+    const int was = r_perf_mask;
+    float     made[2][bridgeMostVerts * 12]{};
     for (int way = 0; way < 2; way++)
     {
-        Cvar_SetValueQuick(&r_perf_off, static_cast<float>((static_cast<int>(was) & ~524288) | (way ? 524288 : 0)));
+        Cvar_SetQuick(&r_perf_off, va("%d", (was & ~524288) | (way ? 524288 : 0)));
         const double t0 = Sys_DoubleTime();
         for (int i = 0; i < b.n; i++)
         {
@@ -521,7 +522,7 @@ void bridgeBenchBody(const Shell& s, int pieces, const float* src, int have)
         }
         b.took[way] += Sys_DoubleTime() - t0;
     }
-    Cvar_SetValueQuick(&r_perf_off, was);
+    Cvar_SetQuick(&r_perf_off, va("%d", was));
     b.bodies++;
     b.differ += ZA_MEMCMP(made[0], made[1], sizeof(float) * 12u * static_cast<za::SizeT>(s.bridgeVerts)) != 0 ? 1 : 0;
 }
@@ -531,6 +532,17 @@ void bridgeBench_f()
     bridgeBench   = BridgeBench{};
     bridgeBench.n = za::clamp(Cmd_Argc() > 1 ? Q_atoi(Cmd_Argv(1)) : 200, 1, 100000);
 }
+
+bool benchmarkingBridges()
+{
+    return bridgeBench.n > 0;
+}
+#else
+constexpr bool benchmarkingBridges()
+{
+    return false;
+}
+#endif
 
 jobs::Site bridgeAheadSite{"armour leather ahead"}; // seat-shared: a parallelFor site's counters (vr_jobs_sites)
 
@@ -575,7 +587,7 @@ void bridgesAhead(AgArmourSeat& as, bool keep)
     {
         return;
     }
-    const bool   everyPass = (static_cast<int>(r_perf_off.value) & 524288) != 0;
+    const bool   everyPass = (r_perf_mask & 524288) != 0;
     const double start     = Sys_DoubleTime();
     jobs::parallelFor(bridgeAheadSite,
                       count,
@@ -1054,7 +1066,7 @@ int bonePoses(const entity_t* e, const float** matrices, za::U32* serial)
     const int drawing = thisSeat().index;
     // questopt5-10: an armour entity's matrices kept in its slot while its pose serial holds (made from the same source
     // pose, pieces and shell: the same), not made again; r_perf_off 262144: made each time, as before
-    const bool    keep       = !(static_cast<int>(r_perf_off.value) & 262144);
+    const bool    keep       = !(r_perf_mask & 262144);
     AgArmourSeat* as         = nullptr;
     int           k          = 0;
     const int     bridgeSeat = ownerOf(e, true, as, k);
@@ -1087,7 +1099,7 @@ int bonePoses(const entity_t* e, const float** matrices, za::U32* serial)
         {
             return n;
         }
-        if (!as->bridgeMade[k] && !as->aheadDone && bridgeBench.n <= 0 && vr_agarmor_bridge_trace.value <= 0.f)
+        if (!as->bridgeMade[k] && !as->aheadDone && !benchmarkingBridges() && vr_agarmor_bridge_trace.value <= 0.f)
         {
             bridgesAhead(*as, keep);
         }
@@ -1099,10 +1111,12 @@ int bonePoses(const entity_t* e, const float** matrices, za::U32* serial)
                 const float* src  = nullptr;
                 const int    have = VR_AliasBonePoses(sourceOf(e), &src);
                 (void)bridgeBones(*s, as->bridgePieces[k], src, src ? have : 0, as->bridgeBonesOf[k]);
-                if (bridgeBench.n > 0 && src)
+#ifndef QVR_RELEASE
+                if (benchmarkingBridges() && src)
                 {
                     bridgeBenchBody(*s, as->bridgePieces[k], src, have);
                 }
+#endif
                 key.made = pose;
                 if (vr_agarmor_bridge_trace.value > 0.f && src)
                 {
@@ -1698,7 +1712,9 @@ void init()
     registerChecks();
     Cmd_AddCommand("vr_agarmor_bridge_check", bridgeCheck_f);
     Cmd_AddCommand("vr_agarmor_bridge_stats", bridgeStats_f);
+#ifndef QVR_RELEASE
     Cmd_AddCommand("vr_agarmor_bridge_bench", bridgeBench_f);
+#endif
     Cmd_AddCommand("vr_agarmor_headcam", headcam_f);
 }
 

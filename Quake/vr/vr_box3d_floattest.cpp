@@ -138,6 +138,55 @@ void unsupported_f()
     Con_Printf("unsupported: %s: %d of %d props asleep with nothing under them, %d awake\n", mapName(), found, props, awake);
 }
 
+// Exercise both ways a recycled sleeping set is acquired, including a world destroyed with a mix of live and free ids.
+[[nodiscard]] bool sleepSetReuse()
+{
+    const b3WorldDef def = b3DefaultWorldDef();
+    const b3WorldId  w   = b3CreateWorld(&def);
+    b3BodyDef        bd  = b3DefaultBodyDef();
+    bd.type              = b3_dynamicBody;
+    b3BodyId ids[32];
+    for (auto& id : ids)
+        id = b3CreateBody(w, &bd);
+
+    bool ok = true;
+    for (int pass = 0; pass < 3; ++pass)
+    {
+        for (auto id : ids)
+        {
+            b3Body_SetAwake(id, false);
+            ok = ok && !b3Body_IsAwake(id);
+        }
+        for (auto id : ids)
+        {
+            b3Body_SetAwake(id, true);
+            ok = ok && b3Body_IsAwake(id);
+        }
+    }
+    bd.isAwake        = false;
+    const auto asleep = b3CreateBody(w, &bd);
+    ok                = ok && !b3Body_IsAwake(asleep);
+    b3DestroyWorld(w);
+    return ok;
+}
+
+// Eight corners fit in the local workspace. Repeating them forces the allocator path
+// without changing the order of the distinct vertices or the hull that must result.
+[[nodiscard]] bool hullWorkspace()
+{
+    b3Vec3 points[64];
+    for (int i = 0; i < 64; ++i)
+        points[i] = {i & 1 ? 1.f : -1.f, i & 2 ? 1.f : -1.f, i & 4 ? 1.f : -1.f};
+    b3HullData* box      = b3CreateHull(points, 8, 64);
+    b3HullData* repeated = b3CreateHull(points, 64, 64);
+    b3HullData* flat     = b3CreateHull(points, 4, 64);
+    const bool ok = box && repeated && !flat && box->vertexCount == 8 && box->faceCount == 6 && box->hash == repeated->hash;
+    for (auto* hull : {box, repeated, flat})
+        if (hull)
+            b3DestroyHull(hull);
+    return ok;
+}
+
 void floatTest_f()
 {
     if (!world)
@@ -148,7 +197,9 @@ void floatTest_f()
     }
     const progs::ServerVm vm;
     floatTestNow() = FloatTest{};
-    FloatTest& t   = floatTestNow();
+    floatCheck(hullWorkspace(), "small and large hull workspaces agree and reject flat inputs");
+    floatCheck(sleepSetReuse(), "sleeping sets can be reused by existing and new bodies");
+    FloatTest& t = floatTestNow();
     if (ZA_STRCMP(mapName(), "vrteleporters") != 0)
     {
         int       props = 0, awake = 0;

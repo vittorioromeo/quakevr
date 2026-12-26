@@ -1,0 +1,10 @@
+# punch_walls: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". wallsound: fists and a gun on a stone, a
+# metal and a wooden wall within two steps (Misc/quakevr/kick_sound_test.py --only fist and --only gun strike the same three).
+title Punch and bash a stone, a metal and a wooden wall
+map e1m2
+start 1352 1404 204 90
+god
+notarget
+cvar vr_rain 0
+give "Shotgun" main
+hint Punch the brick wall ahead (step up to it), the metal one on your right and the wooden crates on your left with your empty hand, then hit them with the shotgun. Each blow is one short dull hit with a tap of metal or wood over it (the shotgun on brick: its own metal): no slap, no bullet, no ricochet.

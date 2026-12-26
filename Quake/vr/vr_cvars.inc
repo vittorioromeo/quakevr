@@ -1176,7 +1176,7 @@ QVR_CVAR(vr_gunyaw, "0", CVAR_ARCHIVE | QVR_PREF)
 QVR_CVAR(vr_gun_z_offset, "-1", CVAR_ARCHIVE)
 QVR_CVAR(vr_sbar_mode, "1", CVAR_ARCHIVE)
 QVR_CVAR(vr_hud_mode, "1", CVAR_ARCHIVE)              // 0 the status bar on a hand (vr_sbar_mode), 1 the wrist gadget
-QVR_CVAR(vr_death_view, "2", CVAR_ARCHIVE)           // dying (not gibbed), your body a ragdoll (vr_deathview.cpp, QC vr_deathdoll.qc): 0 off (as before: no body), 1 third person (the view stays where your eyes were, the body there to look at), 2 immersive (the view in the body's head)
+QVR_CVAR(vr_death_view, "2", CVAR_ARCHIVE | QVR_PREF)           // dying (not gibbed), your body a ragdoll (vr_deathview.cpp, QC vr_deathdoll.qc): 0 off (as before: no body), 1 third person (the view stays where your eyes were, the body there to look at), 2 immersive (the view in the body's head)
 QVR_CVAR(vr_death_view_vomit, "0", CVAR_ARCHIVE)     // Vomit Mode (the author's note vrfiringrange_2026-10-23_01-18-00, a player's request): dead, the view is the ragdoll's head itself, its place and its exact turn (pitch, yaw and roll), no smoothing, your own head's turns ignored; over vr_death_view 1 or 2 (0: no body) and every Immersive setting (still out to Third Person's place for a menu)
 QVR_CVAR(vr_death_view_turn, "0", CVAR_ARCHIVE)     // immersive death view: the view turns with the body's head (its yaw only, smoothed; never pitch or roll); 0 only its place follows
 QVR_CVAR(vr_dead_hide_gear, "1", CVAR_ARCHIVE)        // dead: the holstered guns, the ammo pouch, the grenade pouch and the wrist gadget hidden (the flashlight always is), the HUD the status bar on a hand (as vr_hud_mode 0), till you respawn or load a save (body::gearHiddenForDeath)
@@ -3878,7 +3878,6 @@ QVR_CVAR(vr_adgun_plasma_fx, "1", CVAR_ARCHIVE | QVR_RULE) // AD support: the pl
 QVR_CVAR(vr_adgun_fx_scorch, "1", CVAR_ARCHIVE | QVR_RULE) // AD support: scorch marks where the flamethrowers' fire licks a wall or floor: one where every flame is spent on one (under 1: that share of them; over: a little bigger), and now and then as the stream flies by close (0..3; 0 none). Cheap: baked straight into the permanent layer, never live (vr_decals.cpp MarkOptions::bakeNow; archive/ROUND22.md, "Cheap scorch marks")
 QVR_CVAR(vr_adgun_bolt_fx, "1", CVAR_ARCHIVE | QVR_RULE) // AD support: AD's plasma rifles' bolts electric: a faint smoke, arcs and sparks along them, at the muzzle and the hit (0: AD's grenade smoke trail)
 QVR_CVAR(vr_debug_chainsaw, "0", CVAR_NONE)           // 1: print the chainsaws' pulls, starts, stalls and cuts; 2: also draw the cord's reach
-QVR_CVAR(vr_drill_sound_old, "0", CVAR_NONE | QVR_RULE) // drillsound: 1: the drill's old synthesised sounds (make_drill_sounds.py), every loop the game's: an A/B with the recorded set (0)
 QVR_CVAR(vr_wofs_version, "0", CVAR_ARCHIVE)          // the weapon settings changes the config has taken (vr_weapons.cpp)
 QVR_CVAR(vr_carry_take, "0", CVAR_ARCHIVE | QVR_RULE)            // taking a carried box: 0 let go of it at a holster, 1 the trigger, 2 either
 QVR_CVAR(vr_carry_autocollect, "0", CVAR_ARCHIVE | QVR_RULE)     // an ammo or health box taken in a hand (a grip, a force grab's catch) is taken at once, drawn shrinking into the hand (full up: the "full" cue, still held); 2 a backpack too; 0 off
@@ -4939,10 +4938,10 @@ QVR_CVAR(vr_reload_shell_pairs, "1", CVAR_ARCHIVE)     // 1: the pouch gives two
 // The cell cords (vr_cellcord.cpp; QC vr_reload.qc VR_Reload_Corded; Weapons > Reloading > Cell Cords): a weapon that
 // draws cells held, a coiled cord (the flashlight's Coiled) from its bottom into a cell standing in the ammo pouch (the
 // pouch then gives and shows cells); no cells left, it falls loose off the gun, and plugs back in when there are some.
-QVR_CVAR(vr_cellcord_laser, "1", CVAR_ARCHIVE)         // the laser cannon's (Hipnotic)
-QVR_CVAR(vr_cellcord_hammer, "0", CVAR_ARCHIVE)        // Mjolnir's (Hipnotic)
-QVR_CVAR(vr_cellcord_superaxe, "0", CVAR_ARCHIVE)      // the Super Axe's (MG3)
-QVR_CVAR(vr_cellcord_lance, "1", CVAR_ARCHIVE)         // Dwell's Crystal Lance's (vr_dw_lance_pole: no magazine, from the butt of its pole; dwellweap2)
+QVR_CVAR(vr_cellcord_laser, "1", CVAR_ARCHIVE | QVR_PREF)         // the laser cannon's (Hipnotic)
+QVR_CVAR(vr_cellcord_hammer, "0", CVAR_ARCHIVE | QVR_PREF)        // Mjolnir's (Hipnotic)
+QVR_CVAR(vr_cellcord_superaxe, "0", CVAR_ARCHIVE | QVR_PREF)      // the Super Axe's (MG3)
+QVR_CVAR(vr_cellcord_lance, "1", CVAR_ARCHIVE | QVR_PREF)         // Dwell's Crystal Lance's (vr_dw_lance_pole: no magazine, from the butt of its pole; dwellweap2)
 // Magnetic holsters (QC vr_magholster.qc, vr_magholster.cpp; Immersion > Magnetic Holsters; archive/ROUND22.md, "Magnetic
 // holsters"), as RE4VR's: a hand at a holster with a weapon in it presses the bind button, and the weapon is bound to
 // that holster (pressed again: unbound). Thrown or dropped, it flies back into it on its own once it has been out of the
@@ -4995,25 +4994,25 @@ QVR_CVAR(vr_reload_reinsert_time, "0.25", CVAR_ARCHIVE) // or seconds after it c
 QVR_CVAR(vr_reload_mag_release, "1", CVAR_ARCHIVE)     // 1: a held magazine leaves the hand as it seats, pulling it out again needs a fresh grip; 0: the hand still gripping holds it on (pulls it out again at once)
 QVR_CVAR(vr_weapon_load_grace, "0.75", CVAR_ARCHIVE)   // seconds after loading a save the restored held weapons ignore an unpressed grip (0: no grace)
 QVR_CVAR(vr_reload_hit_reach, "2", CVAR_ARCHIVE)       // units from a seated magazine (its box, anywhere on it) a hit counts within (the fist, a held prop, the other gun's line)
-QVR_CVAR(vr_reload_pull_reach, "2", CVAR_ARCHIVE)      // units off the attached magazine's box within which a gripping hand holds it (0: on it)
+QVR_CVAR(vr_reload_pull_reach, "2", CVAR_ARCHIVE | QVR_RULE)      // units off the attached magazine's box within which a gripping hand holds it (0: on it)
 QVR_CVAR(vr_reload_mag_collide, "1", CVAR_ARCHIVE)     // a seated magazine is solid as the gun is: props and the other hand, empty or holding something, are kept off it, as is the other gun (0: they pass through it)
 QVR_CVAR(vr_reload_battery_sparks, "14", CVAR_ARCHIVE)  // sparks a thunderbolt cell throws as it is seated or taken out (0: none)
 QVR_CVAR(vr_reload_battery_smoke_time, "7", CVAR_ARCHIVE) // seconds a spent thunderbolt cell (and a spent lava nails magazine) smokes, taken out empty (held or lying about; 0: never)
 // The super shotgun broken open (phase 2b; vr_reload.qc; vr_view.cpp draws it open: make_ssg_open.py's parts).
 QVR_CVAR(vr_reload_insert_time, "0.13", CVAR_ARCHIVE) // seconds a shell (the super shotgun's pair) let go of at a gun's load point is drawn sliding into it (vr_collectfx.cpp; 0: gone at once). Loaded at once all the same
 QVR_CVAR(vr_reload_ssg_break, "1", CVAR_ARCHIVE | QVR_PREF)       // with Immersive: its spent shells stay in; broken open (the ways below) it throws them out and loads by hand (0: the flick reloads it as before)
-QVR_CVAR(vr_reload_ssg_open_angle, "45", CVAR_ARCHIVE) // degrees its barrels drop about the hinge, open (looks only; the load point goes with them)
+QVR_CVAR(vr_reload_ssg_open_angle, "45", CVAR_ARCHIVE | QVR_RULE) // degrees its barrels drop about the hinge, open (server rule: the load point goes with them)
 QVR_CVAR(vr_ssg_fire_anim_speed, "1.75", CVAR_ARCHIVE) // the super shotgun's firing animation speed (1: id's 0.6 s; 1.75: 0.34 s): it breaks open only once it is over (QC player.qc player_shot_pace)
 // How it opens (each its own switch; opening throws every shell out, spent and live) and closes.
-QVR_CVAR(vr_reload_ssg_open_flick, "0", CVAR_ARCHIVE)  // open by the flick (the old flick reload's gesture)
-QVR_CVAR(vr_reload_ssg_pry, "1", CVAR_ARCHIVE)         // open by the pry: both hands on it (the two-handed hold), the front one pushing the barrels down against the back one
-QVR_CVAR(vr_reload_ssg_open_hit, "1", CVAR_ARCHIVE)    // open by a hit from above on the front of its barrels (a fist, a held prop, the other gun)
-QVR_CVAR(vr_reload_ssg_open_button, "1", CVAR_ARCHIVE) // open by its controller's B/Y
-QVR_CVAR(vr_reload_ssg_close_flick, "1", CVAR_ARCHIVE) // close by the flick
-QVR_CVAR(vr_reload_ssg_close_pry, "1", CVAR_ARCHIVE)   // close by lifting the barrels back with both hands on it (the reverse pry)
-QVR_CVAR(vr_reload_ssg_close_hit, "1", CVAR_ARCHIVE)   // close by a hit from below on the front of its open barrels
-QVR_CVAR(vr_reload_ssg_close_auto, "0", CVAR_ARCHIVE)  // close by itself once both chambers are loaded
-QVR_CVAR(vr_reload_ssg_close_button, "0", CVAR_ARCHIVE) // close by its controller's B/Y too (accessibility: opened and closed with a button, no gesture; a press within 0.35 s of the last toggle does nothing)
+QVR_CVAR(vr_reload_ssg_open_flick, "0", CVAR_ARCHIVE | QVR_PREF)  // open by the flick (the old flick reload's gesture)
+QVR_CVAR(vr_reload_ssg_pry, "1", CVAR_ARCHIVE | QVR_PREF)         // open by the pry: both hands on it (the two-handed hold), the front one pushing the barrels down against the back one
+QVR_CVAR(vr_reload_ssg_open_hit, "1", CVAR_ARCHIVE | QVR_PREF)    // open by a hit from above on the front of its barrels (a fist, a held prop, the other gun)
+QVR_CVAR(vr_reload_ssg_open_button, "1", CVAR_ARCHIVE | QVR_PREF) // open by its controller's B/Y
+QVR_CVAR(vr_reload_ssg_close_flick, "1", CVAR_ARCHIVE | QVR_PREF) // close by the flick
+QVR_CVAR(vr_reload_ssg_close_pry, "1", CVAR_ARCHIVE | QVR_PREF)   // close by lifting the barrels back with both hands on it (the reverse pry)
+QVR_CVAR(vr_reload_ssg_close_hit, "1", CVAR_ARCHIVE | QVR_PREF)   // close by a hit from below on the front of its open barrels
+QVR_CVAR(vr_reload_ssg_close_auto, "0", CVAR_ARCHIVE | QVR_PREF)  // close by itself once both chambers are loaded
+QVR_CVAR(vr_reload_ssg_close_button, "0", CVAR_ARCHIVE | QVR_PREF) // close by its controller's B/Y too (accessibility: opened and closed with a button, no gesture; a press within 0.35 s of the last toggle does nothing)
 // Their thresholds.
 QVR_CVAR(vr_reload_ssg_flick_open_speed, "650", CVAR_ARCHIVE)  // degrees a second the wrist must turn to flick it open (the classic flick reload: vr_spinreload_x_angular_threshold)
 QVR_CVAR(vr_reload_ssg_flick_close_speed, "400", CVAR_ARCHIVE) // and to flick it shut
@@ -5443,7 +5442,7 @@ QVR_CVAR(vr_flat_aim_sens, "1", CVAR_ARCHIVE | QVR_OWN)           // the look's 
 QVR_CVAR(vr_flat_aim_sens_match, "0", CVAR_ARCHIVE)     // the ironsight's monitor distance match (vr_flataimsens.cpp): a mouse move that puts a point this many half screen heights from the centre on the crosshair at hipfire does it sighted too (0..4; 0: the centre, the zoom's tangent ratio; 1.33 the 4:3 edge, Battlefield's uniform aiming; 1.78 the 16:9 edge)
 QVR_CVAR(vr_flat_key_swap, "3 YBUTTON_ALT", CVAR_ARCHIVE)           // the key that swaps what the two hands hold (impulse 48, QC VR_FlatSwapHands), by its bind name ("3", "x", ...; "" none); read from the keyboard's state like F and H (3 was the third weapon's slot key: in the mode the weapons are reached with 1, 2 and the wheel)
 QVR_CVAR(vr_flat_key_shove, "mouse5 YBUTTON", CVAR_ARCHIVE)   // the key that shoves (an open hand pushed out in front of you: the headset's one-hand shove, QC vr_melee_bash.qc VR_FlatShove), by its bind name; "" none
-QVR_CVAR(vr_flat_shove, "1", CVAR_ARCHIVE)            // flatscreen play: 1 the shove key shoves; 0 it does nothing
+QVR_CVAR(vr_flat_shove, "1", CVAR_ARCHIVE | QVR_PREF)            // flatscreen play: 1 the shove key shoves; 0 it does nothing
 QVR_CVAR(vr_flat_shove_cooldown, "0.4", CVAR_ARCHIVE) // seconds after a shove before the key shoves again (a press meanwhile does nothing)
 QVR_CVAR(vr_flat_shove_push, "0.6", CVAR_ARCHIVE)     // how hard it throws what it reaches back, times the headset's one-hand shove (vr_shove_push_onehand); the front kick's push is this times vr_flat_kick_push too (0.6: his words 2026-12-01, kicked dogs flew 7-8 m; 1 before)
 QVR_CVAR(vr_flat_shove_damage, "1", CVAR_ARCHIVE)     // its damage, times the headset's one-hand shove's
@@ -5525,7 +5524,7 @@ QVR_CVAR(vr_flat_key_lighter, "l", CVAR_ARCHIVE) // take and open the lighter or
 QVR_CVAR(vr_flat_key_flashlight, "f DPAD_UP", CVAR_ARCHIVE)     // the key that switches the flashlight (vr_flashlight_toggle; vr_flatplay.cpp pollKeysFlat), by its bind name; "" none (menu: Key Setup, Quake VR (flat screen))
 QVR_CVAR(vr_flat_key_gearlights, "9", CVAR_ARCHIVE)    // the key that dims and lights the gear (vr_gear_lights_toggle: the visor, the guns' ammo screens; the wrist gadget's side button in VR), by its bind name; "" none (9: bound to nothing by default.cfg)
 QVR_CVAR(vr_flat_key_attach, "j LSHOULDER_ALT", CVAR_ARCHIVE)        // weapon attachments (QC vr_attach.qc, impulse 52): the key that puts the attachment the other hand holds (a bayonet) on the gun in one hand, or takes the gun's off into the empty other hand, by its bind name; "" none
-QVR_CVAR(vr_flat_kick, "1", CVAR_ARCHIVE)            // flatscreen play: the front kick (vr_flat_key_kick; vr_flatkick.cpp, the game's VR_FlatKick: the two-handed shove's blow, stronger, dearer, more often a knockdown; flatkick, his words 2026-12-01); 0 off
+QVR_CVAR(vr_flat_kick, "1", CVAR_ARCHIVE | QVR_PREF)            // flatscreen play: the front kick (vr_flat_key_kick; vr_flatkick.cpp, the game's VR_FlatKick: the two-handed shove's blow, stronger, dearer, more often a knockdown; flatkick, his words 2026-12-01); 0 off
 QVR_CVAR(vr_flat_key_kick, "mouse3", CVAR_ARCHIVE)    // the key that kicks (the front kick, vr_flat_kick), by its bind name; "" none. The middle mouse button since flatkick (his words 2026-12-01: "bound to MMB by default (replace the existing melee binding)"): the quick punch keeps V (vr_flat_key_punch); a key both list kicks
 QVR_CVAR(vr_flat_kick_debug, "0", CVAR_NONE)          // kickspot (Debug > Show Front Kick Spot): 1 draws where the kick key pressed now would land (a ball the foot's size: green a body, yellow a wall or a prop, red nothing; cyan a stomp's body), the sweep's hull and the foot's path, and prints each kick's spot (vr_flatkick_spot.cpp)
 QVR_CVAR(vr_flat_key_punch, "v RTHUMB", CVAR_ARCHIVE)  // (flatkick 2026-12-01: MMB left it for the front kick, vr_flat_key_kick) the key that punches with the right hand (vr_flatplay.cpp pollKeys: a fist thrown out; the fire buttons punch too), by its bind name; "" none. The middle mouse button too since flatmenu4 (his words 2026-11-28: "Now that TAB opens the inventory, consider a better default use for the MMB button"): a quick melee without leaving the mouse or the movement keys; not while the toolgun is in hand and its panel key (vr_flat_key_toolgun_menu, mouse3) is the same

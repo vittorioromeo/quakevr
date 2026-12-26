@@ -6,7 +6,9 @@
 #include "cmd.h"
 #include "console.h"
 #include "cvar.h"
+#include "sys.h"
 #include "Zancle/Trait/Decay.hpp"
+#include "vr_filestamp.hpp"
 #include "vr_jobs.hpp"
 #include "vr_process.hpp"
 #include "vr_testkit.hpp"
@@ -327,6 +329,24 @@ void sites_f()
 
 void test_f()
 {
+    // fitCpus replaces the game pool. In particular a map's background AO reads can still be running.
+    // Retry between frames so sign-on and rendering can continue, even during a slow disk read.
+    if (jobs::pool() && jobs::askedWorkerCount() == 0 && !jobs::idleNow())
+    {
+        const int now      = static_cast<int>(Sys_DoubleTime());
+        const int deadline = Cmd_Argc() == 2 ? Q_atoi(Cmd_Argv(1)) : now + 120;
+        if (now < deadline && deadline <= now + 120)
+        {
+            Cbuf_InsertText(va("wait\nvr_jobs_test %d\n", deadline));
+        }
+        else
+        {
+            char state[1024];
+            Con_Printf("vr_jobs_test: FAIL game pool did not become idle (%s)\n", jobs::describeNow(state, sizeof(state)));
+            testkit::verdict("vr_jobs_test", 0, 1);
+        }
+        return;
+    }
     int        passed = 0, failed = 0;
     const auto check = [&](bool ok, const za::String& what)
     {
@@ -335,6 +355,46 @@ void test_f()
     };
     const za::ThreadId self = za::ThisThread::getId();
     const za::Clock    clock;
+
+    {
+        Pool p{2};
+        int  runs = 0;
+        Task task;
+        bool ok = task.ready();
+        for (int i = 1; i <= 128; ++i)
+        {
+            task.post(p, [](void* context) { ++*static_cast<int*>(context); }, &runs);
+            if (!task.ready())
+                task.wait();
+            ok = ok && task.ready() && runs == i;
+        }
+        check(ok, "a completed reusable task publishes its result before the next post");
+    }
+
+    {
+        files::StampAsk ask;
+        za::I64         stamp   = -1;
+        const auto      receive = [&]
+        {
+            const za::Clock timer;
+            while (!ask.take(stamp))
+            {
+                if (timer.getElapsedTime().asMicroseconds() > 5000000)
+                    return false;
+                za::ThisThread::yield();
+            }
+            return !ask.take(stamp);
+        };
+        bool          ok       = !ask.take(stamp);
+        const za::I64 expected = files::lastWriteTime(".");
+        char          path[]   = ".";
+        ask.ask(path);
+        path[0] = 0;
+        ask.ask(path); // ignore until the first result is consumed
+        ok = ok && receive() && stamp == expected && expected != 0;
+        ask.ask(path);
+        check(ok && receive() && stamp == 0, "a reused timestamp query owns its path and publishes each answer once");
+    }
 
     // Start and shutdown: every posted task run before the destructor returns, by more than one worker.
     for (const int n : {1, 2, 3, 8})

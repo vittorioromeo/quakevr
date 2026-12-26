@@ -6,6 +6,19 @@ No test logs and no worker diaries. A follow-up goes into its task's section. Ne
 
 Open work: [BACKLOG.md](BACKLOG.md). Earlier rounds: [archive/](archive/README.md); search them, don't read them through.
 
+## armyaw: ogres and armed ones no longer spin on the spot, a gunner on its back fires its revolver (agent/armyaw, 2026-12-25)
+- **Drawn spin** (`r_alias.c` `R_MoveLerpStart`): each lerp began where the last was drawn, never folded back, so a body that
+  had turned two laps one way was drawn turning almost a full lap in a think. Kept within half a turn of 0; the same in the
+  server's hit model (`vr_hitmodel.cpp`).
+- **Turned too far** (`pr_cmds.c` `PF_TurnFrom`, `edict.h`, `sv_move.c`): `ChangeYaw` turns by `yaw_speed` at each call, and
+  a blocked chase calls it for each way it tries: 40 to 160 degrees a think, there and back. Now a think turns an ogre or
+  an armed humanoid once (`VR_TurnsOnce`), to the last way asked; dogs, fiends and all others as before. Left as it was: the ogre's chainsaw swing (Quake's own random
+  turn, up to 45 a think) and the yaw set as a ragdoll gets up (drawn from the ragdoll's pose).
+- **Revolver on its back** (`vr_box3d_gunbody.cpp`, `vr_raggoals.cpp`): its barrel lay through its own hips, so each shot was
+  refused. While it does, its hand is led up and outboard (`vr_raggoals_gun_clear_up`, `_side`), further the longer it stays
+  in them (`_most`; a strong lift at once swung its aim off you, `vr_agrunt_test` 248), then slowly back.
+- Measure: `vr_debug_drawn_moves <part of a model's name>` logs turns too ("drawnturn"), drawn and sent. `vr_agcam` films downed ones too.
+
 ## reachyou: monsters that stood still on their way to you, and ad_tears' endless path searches (agent/reachyou, 2026-12-25)
 - An ogre that dropped onto your head hung there for good: it slides off (`VR_MonsterOffHead`, vr_unstick.cpp).
 - A monster at the rim of a crater, with you in it, walks in (`VR_NAV_UnevenStep`, vr_ai_props.cpp). One whose floor was
@@ -44,17 +57,30 @@ Files: `Misc/quakevr/attach_test.sh`, `Quake/game/vr_waterzap_test.cpp`.
 - **Gibs in both hands**: the game was right, the tests' hands were wrong. A gib lies on the palm by its surface since "gripmodel"
   and is 45 cm wide; the hands were 14 cm apart, inside it. `twohand_regrip_test.sh`, `gib_2h_throw_test.sh`: as far apart as it is.
 
+## wallsound: punches and gun bashes on a wall sound of the wall; no sound lost on a wall's face (agent/wallsound, 2026-12-25)
+- **Punch, gun bash on the level**: one short dull hit from the contact (the kick's recordings, 1.12 times higher) and a light knock of
+  the wood or metal struck; a gun: a medium one, on stone its own light metal. No slap, axe clink, bullet hit or ricochet.
+  `VR_Melee_WallSound` (vr_melee_bash.cpp) from `W_FistMelee` and `W_GunMelee`, `physsound::wallBlow`; it goes out before the dust, whose
+  bullet hit it silences as the kick's does. Tunable `vr_melee_wall_volume` 0.9. With `vr_physsound 0`: the old sounds. A carried blade or
+  debris, corpses, axes and swords: as before.
+- **Sounds on a face**: the network rounds a contact to 1/8 unit, exactly onto the face, and Steam Audio hid it: 1 to 5 dB lost on
+  average on the level, 4 to 13 on doors and lifts (which `outOfSolid` didn't know), up to 21 singly. `outOfSolid` (vr_audio.cpp) now keeps
+  a place 4 units off the nearest face, on its own side; one up to 3 units deep comes out of that face, no longer through a thin
+  wall towards the head. The kick's and the wall jump's own 8 units are gone.
+- **Cost**: 0.1 to 0.5 us in the open (as before), 1.5 to 2.4 us on a wall (before: up to 0.6). So a voice keeps its place until it moves, and
+  is looked at again ten times a second. Not covered: a rotated door, and the mix thread's stand-in guess, which knows the world alone.
+- Tests: `vr_snd_test walls` (new: 6 kinds of senders against 8 units off, thin walls, the time), `kick_sound_test.py --only fist|gun`.
 ## vrlayers: a VR start that an add-on's OpenXR layer stops is tried again without the layers (agent/vrlayers, 2026-12-25)
-- **For the player**: when a runtime was loaded and VR then fails (`xrGetSystem`, the session, the swapchains, a crash caught in
-  one) with implicit API layers on, the game starts the same runtime once more with them off, for that start only. If it works:
+- **For the player**: when a runtime was loaded and VR then fails (the instance, `xrGetSystem`, the session, the swapchains, a crash
+  caught in one) with implicit API layers on, the game starts the same runtime once more with them off, for that start only. If it works:
   "VR started without the add-on layers ...: one of them stopped it", in the console, `qvr_openxr.txt` and as a message in the game
   (on the wrist gadget by default, like every message). If not, the first try's reason is the one shown.
 - **Why**: a beta 15 player's VDXR gave -6 (XR_ERROR_INITIALIZATION_FAILED) at `xrCreateSession`, not as administrator. A layer is
   suspected, not confirmed: their log of a start with this build will show whether it is.
-- **Not tried again**: no headset found, no GL context of the game's own, `xrCreateInstance` failing, no layer that can be turned off.
-  Once for each runtime: with Auto, the next runtime starts with its layers on again.
+- **Not tried again**: no headset found, no GL context of the game's own, no layer that can be turned off, no runtime there
+  (`xrCreateInstance` gives XR_ERROR_RUNTIME_UNAVAILABLE and the runtime hadn't listed its extensions either). Once for each runtime: with Auto, the next runtime starts with its layers on again.
 - **Limits**: a layer whose manifest has no `disable_environment` stays on; the log names it. Windows only (the layers are read from
-  its registry). `xrCreateInstance`'s own second try drops only the debug messenger and the validation layer, never implicit layers.
+  its registry).
 - `vr_xr_api_layers 0` and the known-bad skip did nothing with an `XR_RUNTIME_JSON` set outside the game: they do now.
 - `vr_backend_openxr.cpp` (start), `vr_xr_runtime.cpp` (use, layersOn); the test: `xr_runtime_test.sh` part 12.
 
@@ -79,3 +105,38 @@ Turning it off was the plan; measured on the headset, it is what makes a gib fig
 difference at e1m1's start or in the hub and none to see in the pictures. So it stays, now as the default.
 Files: `vr_glsafe.cpp`, `vr_api_fs.h`, `iw/gl_shaders_async.c`, `iw/gl_shaders_strings.c`, `vr_tunables.inc`. Numbers:
 QUEST_OPTIMISATIONS.md "Medium precision".
+
+## packpull: an enemy held by its backpack stands its ground (agent/packpull, 2026-12-25)
+
+Hold a standing enemy by its worn backpack and pull gently: it struggles on the spot and stays on its feet. Before, it was lifted off
+them within a third of a second. A hard pull (1.5 m/s) still lifts it, after a quarter of a second; the limit of 1500 N is unchanged.
+- **Cause**: the pull is how far the pack is from your hand. Grabbed, the enemy ran off and turned round, and its own way counted as
+  your pull: 4 units of hand read as 11 to 17 (1741 N the grunt, 2348 the knight, 2624 the enforcer). Now 635 to 884 N.
+- **Mend** (`foeStep`, `packGripOn` in `vr_foegrab.cpp`): its own step or turn that would take the pack farther from your hand isn't
+  taken, if your hands are stronger than it. An ogre is stronger, and walks on as before. The hold also starts at 0 N: the hand put onto
+  the pack's surface began 1.8 units stretched.
+- **A lying one** dragged slowly still reads up to 1500 to 4000 N and may be lifted: its weight on the floor, as decided in ROUND23
+  ("Lift only"). Not changed.
+- `vr_wornpack_test` 3, 13, 33: 12/0 at 3 seeds on e1m1. The throw at their end still flips on vrtesthall: BACKLOG.md. Scene `pack_pull`.
+
+## gunclear: a gunner on the floor keeps its gun out of its own body (agent/gunclear, 2026-12-26)
+
+Lying on its back, side or front, an armed enemy no longer aims through its own thigh, hips or chest: it brings the gun round, and
+swivels or rolls its body when its arm alone can't point at you.
+- **How** (`vr_ragclear.cpp`, new; `vr_raggoals.cpp`, `vr_ragactive.cpp`): its arm's pose is planned round its body each frame, its body's turn
+  too; its gun is solid to its own body meanwhile (`vr_box3d_contacts.cpp`). What others do, and why this: GUN_CLEARANCE.md.
+- **Measured** (`vr_agrunt_test 284`, 120 falls, once it aims): over 1 cm in its body 0.3% of the time (was 70%), 3.2 cm at most (11). The
+  revolver, nail pistol, both rifles and Thunderbolt stay under 1 cm. The test holds each gun to its own limit: 1 cm, but the
+  shotgun 2.0, the super shotgun 3.5, the nailgun 1.6, the launcher 2.8 (the author, 2026-12-26: "Good, put it in"; long guns stay clear and fire less).
+- **246** passes at seeds 1 to 4: nailgun first shot 1.1 to 1.5 s (2.3 to 3.5 since armyaw, about 2.0 before it).
+  By 248 the revolver, nail pistol and nailgun fire as soon as before armyaw; the shotguns, super nailgun and Thunderbolt 0.2 to 0.4 s later.
+- **Worse**: guns over 48 units aim from fewer places than when they went through the body (BACKLOG "Long guns lying down").
+- About 0.2 ms a frame for each enemy that lies and aims. Tunables `vr_raggoals_gun_plan*`, `vr_raggoals_gun_solid_weight`; `vr_raggoals_pivot` 2.5.
+## zancleup3: Zancle upgraded to upstream master e5abd2cc (agent/zancleup3, 2026-12-26)
+
+No change in play is expected. From `bf6715c4`, with `zancle_vendor.py --update`: three files, no edit of ours needed.
+- `ParallelFor`: compiled once, in the library, instead of at each call. We have one call (`vr_jobs.cpp`), so the build gains little.
+  A chunk costs 0.5 to 0.9 ns more; ours are few and costly.
+- `WindowsHeader.hpp`: changed for MinGW only, nothing for clang-cl.
+- Built: Release and Debug, no warning, with the source checks. No test was run (the author's word): `vr_jobs_test` is the one for
+  `ParallelFor`. Not built: ThinLTO, the Quest, Linux.

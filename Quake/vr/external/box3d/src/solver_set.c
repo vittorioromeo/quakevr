@@ -12,18 +12,37 @@
 
 #include <string.h>
 
-void b3DestroySolverSet( b3World* world, int setIndex )
+void b3ReleaseSolverStorage( b3SolverSet* set )
 {
-	b3SolverSet* set = b3GetSolverSet( world, setIndex );
-
 	b3Array_Destroy( set->bodySims );
 	b3Array_Destroy( set->bodyStates );
 	b3Array_Destroy( set->contactIndices );
 	b3Array_Destroy( set->jointSims );
 	b3Array_Destroy( set->islandSims );
+}
+
+void b3DestroySolverSet( b3World* world, int setIndex )
+{
+	b3SolverSet* set = b3GetSolverSet( world, setIndex );
+	B3_ASSERT( setIndex >= b3_firstSleepingSet && set->bodyStates.count == 0 );
+
+	// A loose prop can wake and sleep many times. Keep the small arrays with their reusable set id,
+	// but do not pin a large pile's storage for the rest of the map.
+	int bytes = b3Array_ByteCount( set->bodySims ) + b3Array_ByteCount( set->contactIndices ) +
+				b3Array_ByteCount( set->jointSims ) + b3Array_ByteCount( set->islandSims );
+	if ( bytes > 1024 )
+	{
+		b3ReleaseSolverStorage( set );
+	}
+	else
+	{
+		set->bodySims.count = 0;
+		set->contactIndices.count = 0;
+		set->jointSims.count = 0;
+		set->islandSims.count = 0;
+	}
 
 	b3FreeId( &world->solverSetIdPool, setIndex );
-	*set = (b3SolverSet){ 0 };
 	set->setIndex = B3_NULL_INDEX;
 }
 
@@ -201,13 +220,14 @@ void b3TrySleepIsland( b3World* world, int islandId )
 	}
 
 	b3SolverSet* sleepSet = b3GetSolverSet( world, sleepSetId );
-	*sleepSet = (b3SolverSet){ 0 };
+	B3_ASSERT( sleepSet->bodySims.count == 0 && sleepSet->islandSims.count == 0 );
 
 	b3SolverSet* awakeSet = b3GetFixedSolverSet( world, b3_awakeSet );
 	b3SolverSet* disabledSet = b3GetFixedSolverSet( world, b3_disabledSet );
 	B3_ASSERT( 0 <= island->localIndex && island->localIndex < awakeSet->islandSims.count );
 
 	sleepSet->setIndex = sleepSetId;
+	b3Array_Reserve( sleepSet->islandSims, 1 );
 	b3Array_Reserve( sleepSet->bodySims, island->bodies.count );
 	b3Array_Reserve( sleepSet->contactIndices, island->contacts.count );
 	b3Array_Reserve( sleepSet->jointSims, island->joints.count );

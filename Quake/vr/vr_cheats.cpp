@@ -1,3 +1,4 @@
+#include "vr_timescale_hosted.hpp"
 #include "vr_explosiondebris.hpp"
 // vr_cheats.cpp -- Debug > Cheats and Recording's commands: a scene cleaned for footage (vr_scene_clean,
 // vr_scene_count), the monsters frozen (vr_freeze_monsters), noclip steered as a headset's stick walks, when each
@@ -332,6 +333,7 @@ extern "C" void VR_OnEdictAlloc(edict_t* ed)
     {
         return;
     }
+    qvr::timescale::noteSpawn(ed);
     const int ofs = qvr::progs::fields().vr_born;
     if (ofs >= 0)
     {

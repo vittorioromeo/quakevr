@@ -34,6 +34,7 @@
 #include "Zancle/Base/Strncmp.hpp"
 #include "Zancle/Container/AnkerlUnorderedDense.hpp"
 #include "Zancle/Container/Vector.hpp"
+#include "Zancle/Container/SmallVector.hpp"
 #include "Zancle/Container/InPlaceVector.hpp"
 #include "Zancle/Vocabulary/Span.hpp"
 #include "Zancle/Math/Ceil.hpp"
@@ -57,6 +58,8 @@ struct Splat
     glm::vec4 v[5]{};
 };
 
+// Single impacts, smears and small groups stay inline. Bursts may still grow.
+using SplatList = za::SmallVector<Splat, 4>;
 inline constexpr glm::vec4 paintBlood{1.f, 0.f, 0.f, 0.f};
 
 struct Event
@@ -179,7 +182,7 @@ bool                ensureTexture();
 void                washUnder(int layer, entity_t* e, float surface, float amount);
 void                rainTestFrame(); // once a frame: vr_gore_rain_test (vr_wounds_diag.cpp)
 void                smearHand(int hand, int blots, float amount, bool theirs = true);
-void                paint(int layer, entity_t* e, const za::Vector<Splat>& splats);
+void                paint(int layer, entity_t* e, const SplatList& splats);
 void                clearMask(int layer); // all of it, both sides, its blood not its own too (the tests)
 [[nodiscard]] bool  isGib(int num);
 [[nodiscard]] int   maskCount();
@@ -200,7 +203,7 @@ void               attach(GLenum target, int layer);
 // Your burns' paints waiting for a later frame on layer `in`, drawn now.
 void drawLater(int in);
 // `caps`: the capsules round the body and hands (null: painted on all of them, near or not)
-void bridgeOwnWound(entity_t* source, const za::Vector<Splat>& splats, const selfshot::Capsules* caps = nullptr);
+void bridgeOwnWound(entity_t* source, const SplatList& splats, const selfshot::Capsules* caps = nullptr);
 
 void                    flushPaints(); // the frame's paints drawn (paint queues them: the same mask's together)
 void                    holstered(entity_t* out[protocol::numHolsters], int weapon[protocol::numHolsters]);
@@ -210,7 +213,7 @@ void                    holstered(entity_t* out[protocol::numHolsters], int weap
 void                    armMarks(int hand, int count, float size, float legs, bool lower);
 [[nodiscard]] glm::vec3 originOf(const entity_t& e);
 [[nodiscard]] Splat     spatterSplat(const glm::vec3& c, float radius, float core, float ref, float share, float drop);
-void paintOnYou(const za::Vector<Splat>& splats, const glm::vec3& at, float reach, bool gear, const glm::vec3* blow = nullptr);
+void paintOnYou(const SplatList& splats, const glm::vec3& at, float reach, bool gear, const glm::vec3* blow = nullptr);
 [[nodiscard]] float     modelRadius(const qmodel_t* m);
 void                    gibStrike(const glm::vec3& at, float r, float amount);
 void                    spatterFrom(const Event& ev, int saw);

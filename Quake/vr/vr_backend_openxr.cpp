@@ -299,8 +299,11 @@ bool OpenXrBackend::startRuntime()
         if (ok)
             return true;
         const bool noContext = lastCheck == XR_SUCCESS && create == &OpenXrBackend::createSession; // (the game's own)
-        layersSuspected      = create != &OpenXrBackend::createInstance &&
-                               (runtimeFaulted || (!noContext && lastCheck != XR_ERROR_FORM_FACTOR_UNAVAILABLE));
+        // (XR_ERROR_RUNTIME_UNAVAILABLE from a runtime that never answered: none is there. From one that did, a layer
+        // can have made it.)
+        const bool noRuntime = lastCheck == XR_ERROR_RUNTIME_UNAVAILABLE && !runtimeAnswered;
+        const bool noHeadset = lastCheck == XR_ERROR_FORM_FACTOR_UNAVAILABLE;
+        layersSuspected      = runtimeFaulted || (!noContext && !noRuntime && !noHeadset);
         const char* advice   = "Run Diagnostics for the full log.";
         if (runtimeFaulted)
         {
@@ -408,8 +411,8 @@ void OpenXrBackend::stop()
     }
     destroyRetired(true); // (before the session they belong to)
     panelPending = panelShown = false;
-    haveLastViews = holding = false;
-    spaceWarpFailed         = false;
+    clearTrackingHistory();
+    spaceWarpFailed      = false;
     spaceWarpAcquired[0] = spaceWarpAcquired[1] = spaceWarpReleased[0] = spaceWarpReleased[1] = false;
     timing                                                                                    = Timing{};
     for (int eye = 0; eye < 2; eye++)
@@ -662,6 +665,7 @@ bool OpenXrBackend::createInstance()
                static_cast<int>(enumerated)));
         available = 0;
     }
+    runtimeAnswered = available > 0; // (the loader reads the layers' extensions from their manifests: no layer runs yet)
     za::Vector<XrExtensionProperties> extensionList(available, XrExtensionProperties{XR_TYPE_EXTENSION_PROPERTIES});
     if (available)
     {
@@ -1495,6 +1499,9 @@ bool OpenXrBackend::pollEvents()
                 }
                 break;
             }
+            case XR_TYPE_EVENT_DATA_REFERENCE_SPACE_CHANGE_PENDING:
+                clearTrackingHistory();
+                break;
             case XR_TYPE_EVENT_DATA_VISIBILITY_MASK_CHANGED_KHR:
             {
                 const auto& changed = reinterpret_cast<const XrEventDataVisibilityMaskChangedKHR&>(event);
@@ -1529,6 +1536,7 @@ bool OpenXrBackend::pollEvents()
                 }
                 else if (sessionState == XR_SESSION_STATE_STOPPING)
                 {
+                    clearTrackingHistory();
                     // Ended as the runtime asks; what comes next says why: READY (it starts again: the headset
                     // back on, the runtime restarted), EXITING (the player quit the game from the runtime's menu),
                     // LOSS_PENDING (the headset or runtime gone).

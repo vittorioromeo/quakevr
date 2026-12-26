@@ -2205,12 +2205,6 @@ bool toolFound()
     return toolWasFound;
 }
 
-bool seeThroughAvailable()
-{
-    (void)toolLine();
-    return visWasFound;
-}
-
 int toolPageState(bool asLastFound)
 {
     // (what the page shows of the tool: found or not, a download running, its result; a change rebuilds the page)

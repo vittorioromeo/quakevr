@@ -1411,8 +1411,7 @@ int strikeTarget(int hand, const glm::vec3& lo, const glm::vec3& hi)
     const int  heldA = held::heldEntity(0), heldB = held::heldEntity(1);
     const auto apart = [&](const glm::vec3& a, const glm::vec3& b)
     { return b.x < lo.x || b.y < lo.y || b.z < lo.z || a.x > hi.x || a.y > hi.y || a.z > hi.z; };
-    int found = 0;
-    for (int num = 1; num < cl.num_entities && !found; num++)
+    for (const int num : entlists::here(ENTLIST_MODEL))
     {
         const entity_t& e = cl_entities[num];
         if (!e.model || e.msgtime != cl.mtime[0] || num == cl.viewentity || num == heldA || num == heldB ||
@@ -1434,10 +1433,10 @@ int strikeTarget(int hand, const glm::vec3& lo, const glm::vec3& hi)
         const Posed* p = posed(num, e);
         if (p && !apart(p->lo, p->hi))
         {
-            found = num;
+            return num;
         }
     }
-    return found;
+    return 0;
 }
 
 void beginView(hands::State& s)

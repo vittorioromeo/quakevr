@@ -106,6 +106,16 @@ constexpr za::U64 hangMask = catWorld | catMover | catCorpse | catGripHand;
     return nullptr;
 }
 
+static_assert([]
+{
+    LimbUpdates updates;
+    if (!updates.publish(false) || !updates.publish(false) || updates.publish(false))
+        return false;
+    const auto old = updates.serial;
+    updates.edited();
+    return updates.serial != old && updates.publish(false) && updates.publish(false) && !updates.publish(false);
+}());
+
 void destroyParts(Limb& l)
 {
     for (int b = 0; b < maxLimbParts; b++)
@@ -745,7 +755,7 @@ void syncLimbs(float dt, double now)
         {
             l.loose  = loose;
             l.asleep = loose && s.asleep;
-            l.still  = 0;
+            l.updates.edited();
             makeParts(l, ent, bodyPose(base), vec(ent->v.velocity), loose ? s.spin : glm::vec3{0.f}, g);
         }
         else if (!B3_ID_EQUALS(base, l.base))
@@ -779,14 +789,21 @@ void syncLimbs(float dt, double now)
         carryParts(l, ent, base, loose);
         if (widestGap(l) > jointGapMost * za::max(l.scale, 1.f))
         {
+            // writeLimbs sampled the displaced bodies too. Keep their turns,
+            // reconstruct the pivots and discard the separating velocity.
+            settleOnJoints(l);
+            l.updates.edited();
             const LimbPose root = bodyPose(base);
             for (int b = 0; b < l.rig->numBones; b++)
             {
                 if (b != l.root)
                 {
                     const LimbPose at = inPose(root, l.local[static_cast<za::SizeT>(b)]);
-                    b3Body_SetTransform(l.body[static_cast<za::SizeT>(b)], world->toM(at.pos), toB3(at.rot));
-                    b3Body_SetAwake(l.body[static_cast<za::SizeT>(b)], true);
+                    const b3BodyId body = partBody(l, b);
+                    b3Body_SetTransform(body, world->toM(at.pos), toB3(at.rot));
+                    b3Body_SetLinearVelocity(body, b3Body_GetLinearVelocity(base));
+                    b3Body_SetAngularVelocity(body, b3Body_GetAngularVelocity(base));
+                    b3Body_SetAwake(body, true);
                 }
             }
         }
@@ -903,17 +920,9 @@ void writeLimbs(double messageTime)
             }
         }
         l.asleep = !awake;
-        if (awake)
-        {
-            l.still = 0;
-        }
-        else if (l.still >= 2) // (twice as it stopped: what is drawn between two steps is there)
+        if (!l.updates.publish(awake))
         {
             continue;
-        }
-        else
-        {
-            l.still++;
         }
         const LimbPose                     root = l.made ? bodyPose(l.base) : entityPose(ent);
         za::Array<glm::quat, maxLimbParts> rot{};
@@ -929,7 +938,6 @@ void writeLimbs(double messageTime)
             rot[i]            = at.rot;
             pos[i]            = at.pos;
         }
-        l.serial++;
         writeBends(l, ent);
         ragdoll::server::publish(l.num, l.rig, l.rig->numBones, rot.data(), pos.data(), l.scale, messageTime, 0, 0u, false, l.loose);
     }
@@ -1022,6 +1030,7 @@ void limbGripStraight(edict_t* ent)
     {
         p = LimbPose{}; // (at rest every part is in the model's own space)
     }
+    l->updates.edited();
     destroyParts(*l);
     if (l->stiff)
     {
@@ -1049,6 +1058,7 @@ void limbRoot(edict_t* ent, int part)
     }
     destroyParts(*l);
     l->root = part;
+    l->updates.edited();
     if (l->stiff)
     {
         destroyBody(slotOf(l->num));
@@ -1143,7 +1153,7 @@ bool limbPartPose(edict_t* ent, int part, glm::quat& rot, glm::vec3& pos, float*
 za::U32 limbSerial(int num)
 {
     const Limb* l = limbOf(num);
-    return l ? l->serial * 64u + static_cast<za::U32>(l->root) + 1u : 0u;
+    return l ? l->updates.serial * 64u + static_cast<za::U32>(l->root) + 1u : 0u;
 }
 
 // The cut end `end` (the limb model's space) as it is now in the entity's own (another part its root, its joints bent).

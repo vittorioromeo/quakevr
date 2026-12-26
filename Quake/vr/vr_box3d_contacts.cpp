@@ -132,7 +132,7 @@ constexpr float gunCore = 0.35f;
     if (gunA || gunB)
     {
         return !(gunA && gunB) && gunMeets(r, gunA ? pb : pa, gunA ? pa : pb) &&
-               (r.manhandled || shapeGap(a, b, gunCore) > selfApart);
+               (r.manhandled || gunClears(r) || shapeGap(a, b, gunCore) > selfApart);
     }
     const bool looseA = r.rig->bones[pa].joint == ragdoll::Joint::Loose,
                looseB = r.rig->bones[pb].joint == ragdoll::Joint::Loose;
@@ -246,20 +246,26 @@ constexpr float gunCore = 0.35f;
     // Do not give up the entire rear half while the body swings from a hand.
     // (gunfall) Nor to its hips, belly and legs once it is off its feet: knocked straight backwards they came up through
     // that half, and the gun lay through them from there, aiming at you and never firing (25 of 60 falls, agrunt 284).
-    const bool aGun = (b3Shape_GetFilter(a).categoryBits & catGun) != 0;
-    if (gun && !r.manhandled && r.active.on && r.active.aim.on &&
-        (r.active.stagger.on || r.active.aim.buried < ragactive::barrelStuckSeconds || !belowChest(r, aGun ? pb : pa)))
+    const bool aGun     = (b3Shape_GetFilter(a).categoryBits & catGun) != 0;
+    const auto rearHalf = [&]() // (of a gun long enough to be shouldered)
     {
         const b3ShapeId gunShape      = aGun ? a : b;
         const za::SizeT i             = B3_ID_EQUALS(gunShape, r.gun[0]) ? 0u : 1u;
         constexpr float compactLength = 16.f; // full collision box length in game units
-        if (2.f * r.gunHalf[i].x * world->m2u > compactLength)
+        return 2.f * r.gunHalf[i].x * world->m2u > compactLength &&
+               b3InvTransformPoint(r.gunLocal[i], b3Body_GetLocalPoint(b3Shape_GetBody(gunShape), point)).x < 0.f;
+    };
+    // (gunclear: down, aiming, no part of it: its arm and body are planned round it, vr_ragclear.cpp)
+    if (gun && gunClears(r))
+    {
+        return true;
+    }
+    if (gun && !r.manhandled && r.active.on && r.active.aim.on &&
+        (r.active.stagger.on || r.active.aim.buried < ragactive::barrelStuckSeconds || !belowChest(r, aGun ? pb : pa)))
+    {
+        if (rearHalf())
         {
-            const b3Vec3 local = b3Body_GetLocalPoint(b3Shape_GetBody(gunShape), point);
-            if (b3InvTransformPoint(r.gunLocal[i], local).x < 0.f)
-            {
-                return false;
-            }
+            return false;
         }
     }
     // (corpsegun: pressed into the level its body yields to it, not the level: the light gun pinched between a torso
@@ -275,7 +281,7 @@ constexpr float gunCore = 0.35f;
     // Living reaches keep their prior safeguard. A corpse hand pushed into the torso must be pushed out again. A held
     // weapon's shape meets the body through its arm's reaches too (a catch as it falls swung the gun into its chest).
     return !r.knocked || ((gun || (!reachingArm(r, pa) && !reachingArm(r, pb))) &&
-                          ((gun && r.manhandled) || shapeGap(a, b, gun ? gunCore : 0.7f) > selfApart));
+                          ((gun && (r.manhandled || gunClears(r))) || shapeGap(a, b, gun ? gunCore : 0.7f) > selfApart));
 }
 } // namespace
 

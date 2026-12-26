@@ -1803,7 +1803,7 @@ bool bakeShape(const Brush& b, BakeShape& out)
 {
     out = BakeShape{};
     Built built;
-    build(&b, built);
+    build(&b, built, false, &out);
     if (built.surfaces.empty())
     {
         return false;
@@ -1832,13 +1832,6 @@ bool bakeShape(const Brush& b, BakeShape& out)
         const texture_t* t = built.textures[static_cast<za::SizeT>(s.texinfo->texnum)];
         q_strlcpy(o.texture, t ? t->name : f.texture, sizeof(o.texture));
         out.surfaces.pushBack(ZA_MOVE(o));
-    }
-    for (int h = 1; h <= 2; h++)
-    {
-        for (const glm::dvec4& p : built.hullPlanes[h])
-        {
-            out.hulls[h - 1].pushBack(glm::dvec4{glm::dvec3{p}, p.w + glm::dot(glm::dvec3{p}, origin)});
-        }
     }
     return true;
 }
@@ -1976,7 +1969,7 @@ bool forEachPart(const qmodel_t* model, za::FunctionRef<void(const za::Vector<gl
         const Entry* e = entryOf(id);
         if (e && e->built && !e->built->clipnodes[0].empty())
         {
-            f(e->built->hullPlanes[0]);
+            f(e->built->partPlanes);
         }
     }
     return true;
