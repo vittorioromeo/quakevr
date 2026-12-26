@@ -521,6 +521,7 @@ static VkResult Show (const qvk_pair *p)
 	{
 		job.count = count;
 		job.spacing = CLAMP (0.0, p->spacing, 0.050);
+		vk_thread_drain (); // (its presents wait for semaphores that these submits signal)
 		vk_pace_submit (&job);
 		return r;
 	}

@@ -421,7 +421,7 @@ void vk_view_gone (VkImageView view)
 
 void vk_passes_open (void)
 {
-	if (vk_caps.foveation && !vk_on11)
+	if (vk_caps.rate_image)
 	{
 		VkPhysicalDeviceFragmentShadingRatePropertiesKHR rates = {.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FRAGMENT_SHADING_RATE_PROPERTIES_KHR};
 		VkPhysicalDeviceProperties2						 p = {.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PROPERTIES_2, .pNext = &rates};

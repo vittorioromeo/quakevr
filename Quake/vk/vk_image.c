@@ -950,7 +950,7 @@ qvk_image qvk_image_create (const qvk_image_desc *want)
 	info.usage = (d->use & QVK_DRAWN ? (f->depth ? VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT : VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT) : 0) |
 				 (d->use & QVK_TILE_READ ? VK_IMAGE_USAGE_INPUT_ATTACHMENT_BIT : 0);
 	if (d->use & QVK_RATE && vk_caps.foveation)
-		info.usage |= vk_on11 ? VK_IMAGE_USAGE_FRAGMENT_DENSITY_MAP_BIT_EXT : VK_IMAGE_USAGE_FRAGMENT_SHADING_RATE_ATTACHMENT_BIT_KHR;
+		info.usage |= vk_caps.rate_image ? VK_IMAGE_USAGE_FRAGMENT_SHADING_RATE_ATTACHMENT_BIT_KHR : VK_IMAGE_USAGE_FRAGMENT_DENSITY_MAP_BIT_EXT;
 	if (tile)
 		info.usage |= VK_IMAGE_USAGE_TRANSIENT_ATTACHMENT_BIT;
 	else

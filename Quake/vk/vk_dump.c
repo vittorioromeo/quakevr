@@ -463,6 +463,7 @@ static void Lose_f (void)
 		p.color[0].image = qvk_image_create (&d);
 		qvk_pass_begin (QVK_WINDOW, &p, 1);
 	}
+	vk_thread_drain ();
 	vkDeviceWaitIdle (vk.device); // (a lost device runs nothing: what the end destroys is free)
 	vk_lose_planted = true;
 	vk_must (VK_ERROR_DEVICE_LOST, "planted by vr_vk_lose");

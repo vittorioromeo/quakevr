@@ -26,6 +26,8 @@ ap.add_argument("--frames", type=int, default=900)
 ap.add_argument("--hz", type=int, default=90)
 ap.add_argument("--eye", type=int, default=2048)
 ap.add_argument("--quiet", type=float, default=25.0)
+ap.add_argument("--extra-args", default="", help="for every tree's command line")
+ap.add_argument("--affinity", type=int, default=0, help="the processors the games may use, a bit each (0: Windows' choice)")
 a = ap.parse_args()
 
 scen = qvrbench.scenarios()
@@ -71,7 +73,9 @@ for k in range(1, a.reps + 1):
             l, w = wait_quiet()
             start = time.time()
             frames_total = a.frames + 3000
-            cmd = [BASH, f"{KIT}/run.sh", "--exclusive", t] + (["-ExtraArgs", "-flatscreenmode"] if scen[sc].flat else []) + \
+            extra = " ".join(x for x in ("-flatscreenmode" if scen[sc].flat else "", a.extra_args) if x)
+            cmd = [BASH, f"{KIT}/run.sh", "--exclusive", t] + (["-ExtraArgs", extra] if extra else []) + \
+                  (["-Affinity", str(a.affinity)] if a.affinity else []) + \
                   ["-Script", "exec qvrbench.cfg", "-Base", base, "-RealTime", "-Timeout", str(150 + frames_total // a.hz),
                    "-Filter", "vr_bench|BENCH_|rror|ENGINE|TIMEOUT|exit=|Unknown command"]
             r = subprocess.run(cmd, capture_output=True, text=True)

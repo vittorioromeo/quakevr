@@ -137,6 +137,16 @@ void	 vk_run_now (void (*record) (VkCommandBuffer cb, void *ctx), void *ctx); //
 void	 vk_uploads_older (void);	  // once a round: what is written next may still be read by frames that run
 qvk_cmd *vk_stream (qvk_stream s);	  // as it is, with or without a command buffer, a pass open or not
 
+// ---- vk_thread.c: the driver's recording calls and submits, on a thread of their own (-vknothread: at once)
+void	 vk_thread_open (void);	 // the device's functions are loaded: those that record lead to the thread from now on
+void	 vk_thread_close (void); // and to the driver again
+void	 vk_thread_drain (void); // all that was called so far has been done. Nothing on another thread than the main one
+bool	 vk_thread_on (void);
+double	 vk_thread_waited (void); // seconds that vk_thread_drain took in all
+VkResult vk_thread_submit (const VkSubmitInfo2 *s); // later; what is told is vk_thread_result
+VkResult vk_thread_result (void);					// the first submit's that failed
+VkResult vk_queue_submit_now (const VkSubmitInfo2 *s); // vk_device.c: the submit itself, under the lock
+
 // ---- vk_copy.c
 extern double vk_ticketpatience; // seconds after which a ticket that nobody freed is an error (a self-test's: none)
 bool		  vk_can_scale (qvk_format to, qvk_format from, bool linear); // qvk_scale and (to itself, linear) qvk_mips: lavapipe can't R11G11B10F

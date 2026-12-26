@@ -1146,7 +1146,12 @@ void qvk_pipelines_warm (const char *list, const char *group, int samples)
 				continue;
 			}
 			s.program = program;
-			if (Unfit (&vk_programs (NULL)[program], &s) || (vk_more (program)->uses & VK_USES_TILE && !shape.step[step].reads) || (many && !vk_caps.viewport_index) || (shape.map && !(vk_on11 && vk_caps.foveation)) || (shape.rate && (vk_on11 || !vk_caps.foveation)))
+			if (shape.map && vk_on11 && vk_caps.rate_image) // (-vkrates: the headset's lines)
+			{
+				shape.map = 0;
+				shape.rate = VK_RATE_ANY;
+			}
+			if (Unfit (&vk_programs (NULL)[program], &s) || (vk_more (program)->uses & VK_USES_TILE && !shape.step[step].reads) || (many && !vk_caps.viewport_index) || (shape.map && (!vk_on11 || !vk_caps.foveation)) || (shape.rate && !vk_caps.rate_image))
 			{
 				odd++;
 				continue;

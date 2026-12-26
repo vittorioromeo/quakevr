@@ -23,6 +23,7 @@
 #else
 #include <dlfcn.h>
 #include <pthread.h>
+#include <semaphore.h>
 #include <sys/stat.h>
 #include <time.h>
 #include <unistd.h>
@@ -223,6 +224,12 @@ void SDL_WaitThread (SDL_Thread *thread, int *status)
 	CloseHandle (t->handle);
 	free (t);
 }
+SDL_threadID SDL_ThreadID (void) { return (SDL_threadID) GetCurrentThreadId (); }
+SDL_sem		*SDL_CreateSemaphore (Uint32 value) { return (SDL_sem *) CreateSemaphoreA (NULL, (LONG) value, 0x7fffffff, NULL); }
+void		 SDL_DestroySemaphore (SDL_sem *s) { CloseHandle ((HANDLE) s); }
+int			 SDL_SemPost (SDL_sem *s) { return ReleaseSemaphore ((HANDLE) s, 1, NULL) ? 0 : -1; }
+int			 SDL_SemWait (SDL_sem *s) { return WaitForSingleObject ((HANDLE) s, INFINITE) == WAIT_OBJECT_0 ? 0 : -1; }
+int			 SDL_SemWaitTimeout (SDL_sem *s, Uint32 ms) { return WaitForSingleObject ((HANDLE) s, ms) == WAIT_OBJECT_0 ? 0 : SDL_MUTEX_TIMEDOUT; }
 #else
 double Sys_DoubleTime (void)
 {
@@ -269,7 +276,28 @@ void SDL_WaitThread (SDL_Thread *thread, int *status)
 	pthread_join (t->handle, NULL);
 	free (t);
 }
+SDL_threadID SDL_ThreadID (void) { return (SDL_threadID) pthread_self (); }
+SDL_sem		*SDL_CreateSemaphore (Uint32 value)
+{
+	sem_t *s = (sem_t *) calloc (1, sizeof (*s));
+	sem_init (s, 0, value);
+	return (SDL_sem *) s;
+}
+void SDL_DestroySemaphore (SDL_sem *s) { free (s); }
+int	 SDL_SemPost (SDL_sem *s) { return sem_post ((sem_t *) s); }
+int	 SDL_SemWait (SDL_sem *s) { return sem_wait ((sem_t *) s); }
+int	 SDL_SemWaitTimeout (SDL_sem *s, Uint32 ms)
+{
+	struct timespec t;
+	clock_gettime (CLOCK_REALTIME, &t);
+	t.tv_nsec += (long) (ms % 1000u) * 1000000l;
+	t.tv_sec += ms / 1000u + t.tv_nsec / 1000000000l;
+	t.tv_nsec %= 1000000000l;
+	return sem_timedwait ((sem_t *) s, &t) ? SDL_MUTEX_TIMEDOUT : 0;
+}
 #endif
+void VR_ProfileBegin (const char *name) { (void) name; }
+void VR_ProfileEnd (void) {}
 int SDL_AtomicSet (SDL_atomic_t *a, int v) { return __atomic_exchange_n (&a->value, v, __ATOMIC_SEQ_CST); }
 int SDL_AtomicGet (SDL_atomic_t *a) { return __atomic_load_n (&a->value, __ATOMIC_SEQ_CST); }
 

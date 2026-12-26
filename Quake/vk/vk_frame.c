@@ -4,6 +4,7 @@
 #include "../sys.h"
 #include "../common.h"
 #include "../console.h"
+#include "../vr/vr_profile.h"
 #include "vk_core.h"
 
 #define STAGING_CHUNK (8u << 20)
@@ -91,6 +92,7 @@ static VkCommandBuffer BeginCommands (const char *name)
 	if (f->used == f->count)
 	{
 		const int					more = 8;
+		vk_thread_drain (); // (it records into others of this pool)
 		VkCommandBufferAllocateInfo info = {
 			.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO, .commandPool = f->pool, .level = VK_COMMAND_BUFFER_LEVEL_PRIMARY, .commandBufferCount = more};
 		f->cbs = (VkCommandBuffer *) realloc (f->cbs, (f->count + more) * sizeof (*f->cbs));
@@ -100,8 +102,8 @@ static VkCommandBuffer BeginCommands (const char *name)
 		f->count += more;
 	}
 	cb = f->cbs[f->used++];
+	vk_name (VK_OBJECT_TYPE_COMMAND_BUFFER, (uint64_t) (uintptr_t) cb, name); // (before the thread has it)
 	vk_must (vkBeginCommandBuffer (cb, &begin), "vkBeginCommandBuffer");
-	vk_name (VK_OBJECT_TYPE_COMMAND_BUFFER, (uint64_t) (uintptr_t) cb, name);
 	return cb;
 }
 
@@ -152,6 +154,10 @@ void vk_wait_for (uint64_t value)
 		reached = value;
 		return;
 	}
+	if (vk_done () >= value) // (cheaper than a wait, and the usual case)
+		return;
+	vk_thread_drain (); // what failed there would never be signalled
+	vk_must (vk_thread_result (), "vkQueueSubmit2");
 	vk_must (vkWaitSemaphores (vk.device, &info, UINT64_MAX), "vkWaitSemaphores");
 	reached = value;
 }
@@ -334,7 +340,9 @@ static void Submit (const VkCommandBuffer *cbs, int count, const char *what)
 	for (i = 0; i < count; i++)
 		list[i] = (VkCommandBufferSubmitInfo) {.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_SUBMIT_INFO, .commandBuffer = cbs[i]};
 	vk_crumb (what);
+	VR_ProfileBegin ("driver submit");
 	vk_queue_submit (&info);
+	VR_ProfileEnd ();
 	shownwait = shownsignal = VK_NULL_HANDLE;
 	submitted++;
 	frames[current].value = submitted;
@@ -781,6 +789,7 @@ VkCommandBuffer qvk_native_begin (qvk_cmd *c, const qvk_image *reads, int numrea
 					 wrote ? VK_ACCESS_2_MEMORY_READ_BIT | VK_ACCESS_2_MEMORY_WRITE_BIT : VK_ACCESS_2_SHADER_SAMPLED_READ_BIT);
 		native.images[native.count++] = image;
 	}
+	vk_thread_drain (); // the vendor records into it here and now
 	return c->cb;
 }
 

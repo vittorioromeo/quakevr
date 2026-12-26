@@ -1461,7 +1461,9 @@ void showRates(r_view_t v, const EyeFrame& f, qvk_stream stream, qvk_image image
     for (int i = 0; i < count; ++i)
     {
         auto& v = views[i];
-        v.rate  = direct ? be.eyeDensity(v.eye)
+        v.rate  = direct ? foveated::supported()
+                               ? foveated::rateImageFlipped(v.eye, v.eyes, v.area, targetWidth, targetHeight, samples)
+                               : be.eyeDensity(v.eye)
                          : foveated::rateImage(v.eye, v.eyes, v.width, v.height, targetWidth, targetHeight, samples);
     }
     const bool shot   = vr_eyeshot.value > 0.f;

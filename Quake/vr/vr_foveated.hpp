@@ -12,7 +12,9 @@ namespace qvr::foveated
 // A distinct map per eye or two layers in one map for multiview. The attachment must
 // cover the whole framebuffer even if dynamic resolution draws only part of it.
 [[nodiscard]] qvk_image rateImage(int eye, int views, int width, int height, int allocatedWidth, int allocatedHeight, int samples);
-void release();
+// The same for a pass drawn flipped into a runtime's image of width x height, of which the view has `part` (from the bottom).
+[[nodiscard]] qvk_image rateImageFlipped(int eye, int views, const qvk_rect& part, int width, int height, int samples);
+void                    release();
 
 // A model of the runtime's fixed foveation for the debug overlay.
 struct DensityZones

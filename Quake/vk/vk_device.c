@@ -324,7 +324,11 @@ void vk_validation_print (void)
 	SDL_UnlockMutex (messagelock);
 }
 
-uint32_t vk_validation_errors (void) { return errors_; }
+uint32_t vk_validation_errors (void)
+{
+	vk_thread_drain ();
+	return errors_;
+}
 uint32_t vk_validation_apart_count (void) { return apart; }
 
 void vk_validation_apart (const char *pass, const char *image)
@@ -346,6 +350,7 @@ void vk_validation_apart (const char *pass, const char *image)
 
 void vk_expect (const char *part)
 {
+	vk_thread_drain ();
 	SDL_LockMutex (messagelock);
 	q_strlcpy (expecting, part, sizeof (expecting));
 	expects = true;
@@ -356,6 +361,7 @@ void vk_expect (const char *part)
 uint32_t vk_expect_end (void)
 {
 	uint32_t count;
+	vk_thread_drain ();
 	SDL_LockMutex (messagelock);
 	expects = false;
 	count = expected;
@@ -738,7 +744,8 @@ static const char *MakeInstance (const qvk_init_desc *d)
 		if (Offers (&offered, VK_EXT_SWAPCHAIN_COLOR_SPACE_EXTENSION_NAME))
 			AddName (names, &count, countof (names), VK_EXT_SWAPCHAIN_COLOR_SPACE_EXTENSION_NAME);
 	}
-	vk_named = (d->validate || VK_DEVELOPER) && Offers (&offered, VK_EXT_DEBUG_UTILS_EXTENSION_NAME);
+	// (-vknocheck: what a release costs, for timings: no names either)
+	vk_named = (d->validate || (VK_DEVELOPER && !COM_CheckParm ("-vknocheck"))) && Offers (&offered, VK_EXT_DEBUG_UTILS_EXTENSION_NAME);
 	if (d->validate)
 	{
 		layer = HasLayer (layername);
@@ -834,6 +841,14 @@ static VkBool32 *Bit (features_t *f, size_t offset) { return (VkBool32 *) ((byte
 
 static bool Mine (const extension_t *e, bool window)
 {
+	// A device has a density map or shading rates, never both switched on. -vkrates: a headset's rates.
+	if (vk_on11 && COM_CheckParm ("-vkrates"))
+	{
+		if (strstr (e->name, "fragment_density_map"))
+			return false;
+		if (!strcmp (e->name, VK_KHR_FRAGMENT_SHADING_RATE_EXTENSION_NAME))
+			return true;
+	}
 	return (e->where & (vk_on11 ? ON_11 : ON_PC)) && (!e->window || window);
 }
 
@@ -1149,6 +1164,7 @@ static void FillCaps (bool mobile)
 							want.dynamic3.extendedDynamicState3ColorWriteMask;
 	vk_caps.viewport_index = want.core.features.multiViewport && vk_has (VK_EXT_SHADER_VIEWPORT_INDEX_LAYER_EXTENSION_NAME);
 	vk_caps.foveation = want.density.fragmentDensityMap || (want.shadingrate.attachmentFragmentShadingRate && want.shadingrate.pipelineFragmentShadingRate);
+	vk_caps.rate_image = want.shadingrate.attachmentFragmentShadingRate && want.shadingrate.pipelineFragmentShadingRate;
 	vk_caps.multiview = want.multiview.multiview != 0;
 	vk_caps.hdr = vk_has (VK_EXT_HDR_METADATA_EXTENSION_NAME);
 	vk_caps.second_queue = vk.queue2 != VK_NULL_HANDLE;
@@ -1257,6 +1273,7 @@ bool qvk_init (const qvk_init_desc *d)
 		Con_SafePrintf ("vk: this video driver has no Vulkan: no swapchain\n");
 	FillCaps (d->mobile);
 	vk_check_open ();
+	vk_thread_open ();
 	vk_buffers_open ();
 	vk_frame_open ();
 	vk_images_open ();
@@ -1274,6 +1291,7 @@ void qvk_shutdown (void)
 	if (!vk.device)
 		return;
 	qvk_wait_idle ();
+	vk_thread_close ();
 	vk_window_close ();
 	vk_copies_close ();
 	vk_query_close ();
@@ -1299,17 +1317,29 @@ void qvk_device_hooks_add (const qvk_device_hooks *h)
 		hooks[numhooks++] = *h;
 }
 
-void qvk_queue_lock (void) { SDL_LockMutex (queuelock); } // (recursive: a runtime's call inside our own is fine)
+// (recursive: a runtime's call inside our own is fine. Whatever it does comes after all that was submitted before)
+void qvk_queue_lock (void)
+{
+	vk_thread_drain ();
+	SDL_LockMutex (queuelock);
+}
 void qvk_queue_unlock (void) { SDL_UnlockMutex (queuelock); }
+
+VkResult vk_queue_submit_now (const VkSubmitInfo2 *s)
+{
+	VkResult r;
+	SDL_LockMutex (queuelock);
+	r = vkQueueSubmit2 (vk.queue, 1, s, VK_NULL_HANDLE);
+	SDL_UnlockMutex (queuelock);
+	return r;
+}
 
 VkResult vk_queue_submit (const VkSubmitInfo2 *s)
 {
 	VkResult r;
 	if (vk_lost)
 		return VK_ERROR_DEVICE_LOST;
-	qvk_queue_lock ();
-	r = vkQueueSubmit2 (vk.queue, 1, s, VK_NULL_HANDLE);
-	qvk_queue_unlock ();
+	r = vk_thread_on () ? vk_thread_submit (s) : vk_queue_submit_now (s);
 	vk_must (r, "vkQueueSubmit2");
 	return r;
 }

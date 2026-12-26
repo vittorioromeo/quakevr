@@ -201,7 +201,7 @@ const void* QuestExtensions::swapchainNext(XrSwapchainCreateInfoFoveationFB& sto
     // bind() may have run before the physical device was chosen. Only request maps
     // when the device can use one with normal OpenXR swapchain images.
     const auto& caps = *qvk_device();
-    foveation        = foveation && caps.tiler && caps.foveation && !caps.subsampled;
+    foveation        = foveation && caps.tiler && caps.foveation && !caps.rate_image && !caps.subsampled;
     eyesCapable      = foveation && eyecheck::foveation() > 0.f;
     if (!eyesCapable)
     {

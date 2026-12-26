@@ -157,14 +157,18 @@ void radii(float& inner, float& outer)
 }
 
 // One write at a new size or new gaze tile. The fixed centre costs no per-frame upload.
-void fill(qvk_image texture, int layer, int eye, int width, int height, int samples, bool renewed)
+void fill(qvk_image texture, int layer, int eye, int width, int height, int samples, bool renewed, const qvk_rect* part = nullptr)
 {
-    auto&      img  = rates.eye[eye];
-    const auto lens = upscale::lens(eye, width, height);
-    float      inner{}, outer{};
+    auto& img  = rates.eye[eye];
+    auto  lens = part ? upscale::lens(eye, part->w, part->h) : upscale::lens(eye, width, height);
+    if (part) // (the image's first row is the top)
+    {
+        lens.centre = {static_cast<float>(part->x) + lens.centre.x, static_cast<float>(height - part->y) - lens.centre.y};
+    }
+    float inner{}, outer{};
     radii(inner, outer);
     bool       gazed{};
-    const auto centre = fovealCentre(eye, lens, width, height, gazed);
+    const auto centre = part ? lens.centre : fovealCentre(eye, lens, width, height, gazed);
     const bool sameSetup = !renewed && img.texture.id == texture.id && img.width == width && img.height == height &&
                            img.samples == samples && sameLens(img.lens, lens) && img.inner == inner && img.outer == outer;
     if (sameSetup && img.centre == centre)
@@ -213,7 +217,7 @@ void fill(qvk_image texture, int layer, int eye, int width, int height, int samp
 bool supported()
 {
     const auto& d = *qvk_device();
-    return !d.tiler && d.foveation && d.rate2 != 0;
+    return d.rate_image && d.rate2 != 0;
 }
 
 bool layered(int samples)
@@ -241,6 +245,29 @@ qvk_image rateImage(int eye, int views, int width, int height, int allocatedWidt
     for (int layer = 0; layer < views; ++layer)
     {
         fill(image, layer, eye + layer, width, height, samples, renewed);
+    }
+    return image;
+}
+
+qvk_image rateImageFlipped(int eye, int views, const qvk_rect& part, int width, int height, int samples)
+{
+    if (vr_foveated.value < 1.f || !supported() || !(qvk_device()->rate2 & samples) || part.w <= 0 || part.h <= 0)
+    {
+        return {};
+    }
+    QVR_PROFILE("foveation");
+    auto&                image = views == 2 ? rates.both : rates.single[eye];
+    const qvk_image_desc desc{.name   = "eye shading rate",
+                              .format = QVK_R8UI,
+                              .kind   = views == 2 ? QVK_2D_ARRAY : QVK_2D,
+                              .width  = (width + tileX() - 1) / tileX(),
+                              .height = (height + tileY() - 1) / tileY(),
+                              .layers = views,
+                              .use    = QVK_RATE};
+    const bool           renewed = qvk_image_ensure(&image, &desc);
+    for (int layer = 0; layer < views; ++layer)
+    {
+        fill(image, layer, eye + layer, width, height, samples, renewed, &part);
     }
     return image;
 }

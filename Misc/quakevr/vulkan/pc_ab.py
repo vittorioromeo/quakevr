@@ -4,6 +4,7 @@ scenarios, by Misc/quakevr/bench/ab_trees.py (one game at a time, paced, after w
 
   python pc_ab.py run --label vk_gl --tree gl=vkref --tree twin=vkref            the GL numbers and their noise
   python pc_ab.py run --label vk_1 --tree gl=vkref --tree vk=vulkan              the port against them
+  python pc_ab.py run --label t --tree off=vulkan --tree on=vulkan --args-of off=-vknothread     one exe, two command lines
   python pc_ab.py report --label vk_1 [--noise vk_gl]                            the table and the verdict (ab_numbers.py)
 
 At night, with nothing else running: a number taken beside other work is worth nothing (--quiet is the CPU load in % that
@@ -65,7 +66,11 @@ def run(a):
     trees = dict(x.split("=", 1) for x in a.tree)
     scenes = names_of(a.scenarios)
     builds = {n: build_of(t, a.plain) for n, t in trees.items()}
-    how = {"frames": a.frames, "hz": a.hz, "eye": a.eye}
+    own = dict(x.split("=", 1) for x in a.args_of)
+    if set(own) - set(trees):
+        sys.exit(f"pc_ab.py: --args-of {', '.join(set(own) - set(trees))}: no such --tree")
+    words = {n: " ".join(x for x in (a.extra_args, own.get(n, "")) if x) for n in trees}
+    how = {"frames": a.frames, "hz": a.hz, "eye": a.eye, "extra": words, "affinity": a.affinity}
     old = json.load(open(root + "/trees.json")) if os.path.exists(root + "/trees.json") else None
     if old and any(old.get(x) != y for x, y in dict(how, trees=trees).items()):
         sys.exit(f"pc_ab.py: label {a.label} was run with other trees, frames, rate or eyes. Take a new label")
@@ -88,7 +93,7 @@ def run(a):
             json.dump(builds[name], f)
         subprocess.run([sys.executable, qvrbench.__file__.replace("qvrbench.py", "ab_trees.py"), "--label", f"{a.label}/{k}_{name}", "--scenarios",
                         ",".join(want), "--trees", trees[name], "--reps", "1", "--frames", str(a.frames), "--hz", str(a.hz), "--eye", str(a.eye),
-                        "--quiet", str(a.quiet)], check=False)
+                        "--quiet", str(a.quiet), f"--extra-args={words[name]}", "--affinity", str(a.affinity)], check=False)
         missing += sum(not os.path.exists(f"{root}/{k}_{name}/{trees[name]}/{s}/r1.json") for s in want)
     print(f"PC_AB {'DONE' if not missing else f'NOT COMPLETE: {missing} runs without a result'}: {root}")
     return 1 if missing else 0
@@ -150,6 +155,9 @@ def main():
     r.add_argument("--hz", type=int, default=90)
     r.add_argument("--eye", type=int, default=2048)
     r.add_argument("--quiet", type=float, default=25.0)
+    r.add_argument("--extra-args", default="-vknocheck", help="for every tree's game; by default without the Vulkan core's developer checks and names, which no release has")
+    r.add_argument("--args-of", action="append", default=[], help="name=more of the command line for that name alone")
+    r.add_argument("--affinity", type=int, default=65535, help="the processors of both games, a bit each: the author's PC's fast cores, where a game in front runs (a hidden one may be put on the slow ones); 0: Windows' choice")
     r.add_argument("--plain", action="store_true", help="the plain release of every tree (a trial, no number for the bar)")
     r.set_defaults(f=run)
     t = sub.add_parser("report")
