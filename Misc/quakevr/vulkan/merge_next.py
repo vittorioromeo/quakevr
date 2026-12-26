@@ -574,8 +574,17 @@ def reference(args):
         if there("status", "--porcelain", "--untracked-files=no"):
             raise Stop(f"{args.ref_tree} has uncommitted changes")
         # (a merge, not a rebase: the commits that GL_NUMBERS.md and the golden sets name stay. The tree is the same)
-        there("merge", "--no-ff", "-q", "-m", f"The reference to next {short(merged)}", "-m", CO, merged)
-        good = run(f"the reference moved to {short(merged)}, its build", [BASH, f"{KIT}/build.sh", args.ref_tree], "reference_build.log")
+        there("merge", "--no-ff", "-q", "-m", f"The reference to next {short(merged)}", "-m", CO, merged, ok=(0, 1))
+        marked = there("diff", "--name-only", "--diff-filter=U").split()
+        if marked:
+            raise Stop(f"the merge into {args.ref_tree} is open, marked: {', '.join(marked)}. Mend it there, git commit --no-edit, then --reference again")
+        print(f"the reference {args.ref_tree} moved to {short(merged)}")
+    # (built whenever it isn't the commit that was built last: a person may have finished its merge)
+    head, last = there("rev-parse", "HEAD"), f"{OUT}/{args.ref_tree}_built"
+    if not args.dry and not (os.path.isfile(last) and open(last, encoding="utf-8").read() == head):
+        good = run("its build", [BASH, f"{KIT}/build.sh", args.ref_tree], "reference_build.log")
+        if good:
+            write(last, head)
     files = ledger.ported() + args.own
     if not files:
         print("no ported file yet: no golden scene to compare")
