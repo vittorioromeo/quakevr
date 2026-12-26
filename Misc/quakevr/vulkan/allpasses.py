@@ -151,23 +151,29 @@ def environment(validate):
 
 def flat_scenes(jobs, validate):
     os.environ.update(environment(validate))
-    null_scenes.FILTER += r"|^vk (?:error|validation)|^ALLPASSES (?:OK|FAILED|WRONG)"
-    logs = TREE / "scratch" / "null_scenes"
+    consoles, scene_run = {}, null_scenes.run
+
+    def run(scene, args, lane):  # (the lane's console is the next scene's after this)
+        result = scene_run(scene, args, lane)
+        consoles[scene.name] = pathlib.Path(KIT, "bases", args.tree, "%s.lane%d" % (scene.base, lane), "qconsole.log").read_text(encoding="utf-8", errors="replace")
+        return result
+
+    null_scenes.run = run
     for extra in ("-vkdebug -vkgoon", "-vkdebug -vkgoon -vkallpasses"):
         print("---- the flat scenes, %s" % extra, flush=True)
+        consoles.clear()
         sys.argv = ["null_scenes.py", TREE.name, "--only", "^flat_", "--jobs", str(jobs), "--extra-args=" + extra]
         if null_scenes.main():
             fault("%s: a scene failed" % extra)
-        names = [d["name"] for d in golden.golden_scenes.SCENES if d["name"].startswith("flat_")]
         silent = 0
-        for name in names:
-            text = (logs / (name + ".log")).read_text(encoding="utf-8")
+        for name, text in consoles.items():
             said = re.findall(r"^(?:vk error.*|vk validation: \d+ errors|ALLPASSES (?:FAILED|WRONG).*)", text, re.M)
-            if said != ["vk validation: 0 errors"] or validate and "validation on" not in text:
-                fault("%s, %s: %s" % (extra, name, "; ".join(said)[:300] or "no count of the layer's errors"))
+            on = re.search(r"^VK_DEVICE.*validation on", text, re.M)
+            if said != ["vk validation: 0 errors"] or validate and not on or "-vkallpasses" in extra and "ALLPASSES OK" not in text:
+                fault("%s, %s: layer %s; %s" % (extra, name, "on" if on else "off", "; ".join(said)[:300] or "no count of its errors"))
             else:
                 silent += 1
-        print("%s: %d scenes, %d with the layer on and 0 errors" % (extra, len(names), silent), flush=True)
+        print("%s: %d scenes, %d with the layer on and 0 errors" % (extra, len(consoles), silent), flush=True)
 
 
 def play(device, dumps, validate):
