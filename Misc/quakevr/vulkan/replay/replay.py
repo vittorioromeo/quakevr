@@ -115,6 +115,7 @@ def main():
     p.add_argument("--holder", default="vkreplay")
     p.add_argument("--serial")
     p.add_argument("--lines", type=int, default=40)
+    p.set_defaults(own_textures=False)  # (selftest.run asks; here a pack comes by --pack)
     a = p.parse_args()
     if a.selftest == bool(a.file):
         p.error("a file, or --selftest")
