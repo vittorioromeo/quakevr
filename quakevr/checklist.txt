@@ -158,45 +158,13 @@ VR: In the Arena Wave Editor (Advanced Settings > Debug > Views), build, save an
 
 [9. Armed enemies]
 
-## Shooting and moving
-
-Flat-screen or VR: Stay about three metres from the grunt with the rocket launcher until it runs at you, then back away fast: it gives up the chase at once and fires again within about half a second. {tags:flatscreen,vr,enemies,weapons} {test:launcher_close}
-Flat-screen or VR: Let the grunts and the ogre shoot at you and strafe round them: each one's face stays on you as it fires, level, not tilted to a side. {tags:flatscreen,vr,enemies} {test:armed_fire}
-Flat-screen or VR: Strafe round the grunts, the knights and the ogre, then run from them: while they stand to fire, their feet stay put or take long, calm steps, without skating or tip-toeing. Their running and walking look as before. {tags:flatscreen,vr,enemies} {test:armed_fire}
-Flat-screen or VR: Run round the grunt with the flamethrower: its fuel tank and the others' backpacks stay fixed on their backs as they walk and turn. {tags:flatscreen,vr,enemies} {test:armed_fire}
-
-## Ogres
-
-Flat-screen or VR: An armed ogre's chainsaw or drill stroke that catches you hurts about as much as the original ogre's attack. Parry it or step out of its way and you take little or nothing. {tags:flatscreen,vr,enemies} {test:ogre_armed}
-Flat-screen or VR: Let the ogre with the drill come close: it shoots the nailgun from afar and drives the drill straight in. {tags:flatscreen,vr,enemies} {test:ogre_armed_drill}
-Flat-screen or VR: Leave both weapons on the floor and watch the unarmed ogre: it kneels for the shotgun, then for the grenade launcher, and holds one in each hand. Reset, take both first: it boxes. {tags:flatscreen,vr,enemies} {test:ogre_armed_fists}
-Flat-screen or VR: Look at the two calm ogres with a hammer and a mace: each rests it on its right shoulder with both hands on the haft. {tags:flatscreen,vr,enemies} {test:ogre_rest}
-Flat-screen or VR: With the shotgun, shoot the hammer and the mace in the ogres' hands: sparks and a ricochet, the ogre behind it unhurt, and after a few shots the weapon flies out of its hands. {tags:flatscreen,vr,enemies,weapons,mods} {test:ogre_special}
-Flat-screen or VR: Shove the ogre and keep running into it: you stay behind its body and walk it back as it staggers, never through it. Once it lies on the floor you can walk onto it. {tags:flatscreen,vr,enemies,physics} {test:shove_run}
 Flat-screen or VR: In the Survival Arena the ogres hold a chainsaw or a drill and a gun of their wave (from wave 8; a boss from wave 10), also with Armed Ogres off. {tags:flatscreen,vr,enemies,weapons} {test:arena_ogres}
-Flat-screen or VR: Move the rows of Advanced Settings > Combat > Worn Backpacks > Ogres: the armed ogre's backpack and its flamethrower's fuel tank follow on its back. {tags:flatscreen,vr,enemies} {test:ogre_packs}
-Flat-screen: Open Advanced Settings > Combat > Armed Humanoid Replacements > Loadout Rules (Flat Screen). On the Ogre tab, change a rule: its sentence and the odds per skill follow. Save keeps it, Revert and Defaults bring the old ones back. {tags:flatscreen,enemies} {test:ogre_loadouts}
-Flat-screen or VR: Shove the grunt, step after it and shove it again while it staggers: it is thrown clearly farther back than by one shove, its feet still running under it, before it falls. {tags:flatscreen,vr,enemies,physics} {test:shove_again}
-Flat-screen or VR: Run in circles round the crowd as it comes at you: ogres and knights stuck behind others turn smoothly, none spins or flicks from side to side. {tags:flatscreen,vr,enemies} {test:fight48}
-Flat-screen or VR: Shove the grunt with the revolver onto its back and stand at its feet: it turns its body and brings the gun round beside its hip, never through its thigh or belly, and fires at you within two seconds. {tags:flatscreen,vr,enemies,weapons} {test:agrunt_ragfire}
 
 [10. Things in your hand, sounds and liquids]
-
-Flat-screen: Take a brick, a rock or a gib with H (Grab / Pull), then with the force grab: it sits in your hand the same way both times, and you can strike with it (fire or V) and throw it (B). {tags:flatscreen,physics,weapons} {test:flat_grab_pull}
-Flat-screen: Take a monster's head, a big gib and a torn limb, walk, look about and hit something: each is held low at your side, leaves the middle of the screen free and stays in your hand. {tags:flatscreen,physics,weapons} {test:flat_grab_pull}
-Flat-screen or VR: Burst a head and take the smallest pieces with the force grab: chunks of brain, scraps of meat and a tooth are in your hand, and none floats beside the fist. {tags:flatscreen,vr,physics} {test:flat_grab_pull}
-Flat-screen or VR: Start the chainsaw, then open and close the menu: its engine is silent in the menu and comes back as you close it. {tags:flatscreen,vr,weapons,audio} {test:tutorial_chainsaw}
-Flat-screen or VR: Let the ogre drill you: in your body its drill sounds like the same motor under load, no longer a low rumble. {tags:flatscreen,vr,enemies,audio} {test:ogre_armed_drill}
-Flat-screen or VR: Pour lava at one spot, let go, then pour at another: only the new spot has a stream, and the first one doesn't come back. {tags:flatscreen,vr,tools} {test:toolgun_lava}
-Flat-screen or VR: Pour lava with the Toolgun high on a wall: the falling stream throws glowing blobs and embers. {tags:flatscreen,vr,graphics,tools} {test:toolgun_lava}
-Flat-screen: Run off the ledge onto the rope, swing with forward and back, then jump at the next rope: you catch it as you reach it, without flying past. {tags:flatscreen,physics,body} {test:flat_rope_row}
-Flat-screen or VR: Punch the brick wall, the metal wall and the wooden crates with your empty hand, then hit them with the shotgun: each blow is one short dull hit with a tap of what you struck, with no slap and no ricochet. {tags:flatscreen,vr,weapons,audio} {test:punch_walls}
 
 [11. Hub, menus, arena and recording]
 
 Flat-screen or VR: In the hub, look along the ten campaign stones before the portal: one you don't have has a worn, faint name and a black button; the others are easy to read. {tags:flatscreen,vr,graphics,mods} {test:hub_campaigns}
-Flat-screen: Open the menu, press Ctrl+F and type "smooth turning": Search opens at once and the results follow each letter without a hitch. {tags:flatscreen,menus} {test:hub_campaigns}
-Flat-screen: Hold TAB in any map: the bar under the holsters names the skill (Easy, Normal, Hard or Nightmare) instead of a number. {tags:flatscreen,menus} {test:hub_campaigns}
 Flat-screen or VR: Play three or four Survival Arena waves: the pacing feels right, no hitch as a wave starts, and no grunt stands frozen. {tags:flatscreen,vr,arena,enemies} {test:arena_run}
 Flat-screen: Turn on Advanced Settings > Body and Display > Recording (Window View) > Log Highlights: the window flashes white once with a beep. Kill the grunt and press Y (Mark This Moment): nothing shows on the picture. {tags:flatscreen,recording,menus} {test:flat_trailer_tools}
 
