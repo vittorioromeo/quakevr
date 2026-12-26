@@ -1668,6 +1668,9 @@ struct ActiveClass
     // Held by a limb, its shove-off is a thrash (vr_foegrab.cpp shoveOffPose: a beast's, no shove keys: its body
     // shaken from side to side through the wind-up, then both claws thrown at its holder).
     bool thrashes{false};
+    // Getting up it rolls over about its trunk (ragactive RiseInfo::trunkRoll; ogreup): not about an arm or a weapon
+    // flung out, which threw it up in the air.
+    bool trunkRoll{false};
 };
 [[nodiscard]] const ActiveClass* activeClassOf(const edict_t* ent);
 [[nodiscard]] const ActiveClass* limbClassOf(const edict_t* ent); // ... the grab-only ones too

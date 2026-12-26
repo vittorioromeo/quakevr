@@ -106,6 +106,15 @@ constexpr double recentBlastTime = 0.6; // s: a blast this recent throws a ragdo
 
 namespace
 {
+// One that rolls over about its trunk to get up (ActiveClass::trunkRoll): the ogres, and the knight and the enforcer,
+// whose rises broke the same limits (rise_test.sh). The others' rises were clean, and stay as they are.
+[[nodiscard]] constexpr ActiveClass trunkRoller(const char* classname)
+{
+    ActiveClass c{classname, true};
+    c.trunkRoll = true;
+    return c;
+}
+
 // AD support: AD's humanoids (vr_ad_rigs.inc: each rig a pelvis, chest, head and two-bone arms and legs; their get-ups
 // their deaths backwards, the zombie knight's and the mummy's their own falls; archive/ROUND22.md, "Active rigs for
 // AD's humanoids"); AD's own grunt, enforcer, point knight and zombie share Quake VR's classnames. Not the centurion
@@ -113,15 +122,16 @@ namespace
 // bone, nothing to stand or stagger on).
 constexpr ActiveClass activeClasses[] =
     {{"monster_army", true},
-     {"monster_enforcer", true},
-     {"monster_knight", true},
+     trunkRoller("monster_enforcer"),
+     trunkRoller("monster_knight"),
      // clang-format off
-    {"monster_hell_knight", true}, {"monster_ogre", true}, {"monster_ogre_marksman", true}, {"monster_zombie", false},
+    {"monster_hell_knight", true}, trunkRoller("monster_ogre"), trunkRoller("monster_ogre_marksman"),
+    {"monster_zombie", false},
     {"monster_army_grenade", true}, {"monster_army_plasma", true}, {"monster_army_rocket", true},
     {"monster_defender", true}, {"monster_eliminator", true}, {"monster_pyro", true}, {"monster_fumigator", true},
     {"monster_dcrossbow", true}, {"monster_dfury", true}, {"monster_dguard", true}, {"monster_dknight", true},
     {"monster_dsergeant", true}, {"monster_zombiek", false}, {"monster_mummy", false}, {"monster_death_lord", true},
-    {"monster_death_guard", true}, {"monster_deflector", true}, {"monster_ogre_flak", true},
+    {"monster_death_guard", true}, {"monster_deflector", true}, trunkRoller("monster_ogre_flak"),
     {"monster_dprince", true}, // (the Dark Prince: the death knight's mesh and rig, AdDprince)
              // clang-format on
              // The other Mini Bosses (Monster Groups): the minotaur (its rig a spine between pelvis and chest, AdMinotaur) and

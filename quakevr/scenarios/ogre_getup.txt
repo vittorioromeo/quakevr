@@ -1,0 +1,13 @@
+# ogre_getup: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". Calm ogres to knock down, each shove
+# a sure one (ogreup: they roll over about their trunk and stand up, no jump, no flip; the full check is
+# Misc/quakevr/ragdoll/rise_test.sh). The nearest has its back to you: it falls on its front, which used to flip it.
+title Ogres to knock down and watch getting up (calm)
+map vrtesthall
+start 0 -288 25 90
+god
+notarget
+cvar vr_knockdown_chance 100
+spawnarmed monster_vr_ogre 14 8 64 0 0 0
+spawnarmed monster_vr_ogre 107 6 150 110
+spawnarmed monster_vr_ogre 5 0 150 -110
+hint Shove an ogre over (both hands, or a kick) and watch it get up: it rolls over on the floor and stands up, never thrown up in the air or over its head. Shove them from behind too: falling on their front was the worst.
