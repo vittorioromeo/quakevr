@@ -44,3 +44,10 @@ This table tracks local commits and the verification still open for each. See [t
 | G0, B3 | d093d3dee3, 70021f2e23 | Local signed APK checks, replay resource ordering and Quest image capture. |
 | G2 | 1d2d803655 | Standalone shader specialisation, direct grading and multiview migration. PC tile test and Quest 3 app checked. |
 | G3 | 7ec0db37d5 | Native HDR, Reflex and Boost. The scRGB tests pass. Exercise HDR10 on a compatible display. |
+| E6 | 13f2b14490 | Shadow maps, static and dynamic lights and ropes. 108 checks on the combined build. |
+| E8 | 8460d8f8c0 | Water, refraction, caustics, foam and flood drawing. Preserve direct eyes with mesh foam. |
+| E7 | a42cc2ab24 | Reflections and retro materials. All six captured faces match on PC and mobile profiles. |
+| F2 | af6bfb8991 | Ambient effects, sun volume, shafts and foliage. 35 shaft tests and direct multiview checked. |
+| F1 | 67a57d02cb | Grass, bends, fire, shadow casters and boughs. Combined grass_check passed 22 checks. |
+| F3 | 699b22e7d2 | Moving and baked decals, outlines and cut walls. Warm both mobile decal array variants. |
+| E9 | e9686cfee5 | Rain, wetness and detail arrays match on both profiles. |

@@ -58,11 +58,14 @@ void debugPose(TrackingState& tracking, FrameState& frame)
     {
         return;
     }
+    // 2 is for repeatable eye captures. Suppress desk tracking drift only in
+    // the rendered pose, retaining the actual eye offsets and layer poses.
+    const bool      fixed   = vr_debug_head_pose.value >= 2.f;
     const Pose      head    = tracking.head;
     const glm::vec3 forward = head.orientation * glm::vec3{0.f, 0.f, -1.f};
-    const glm::quat yaw     = glm::angleAxis(za::atan2(-forward.x, -forward.z), glm::vec3{0.f, 1.f, 0.f});
+    const glm::quat yaw     = glm::angleAxis(fixed ? 0.f : za::atan2(-forward.x, -forward.z), glm::vec3{0.f, 1.f, 0.f});
     const glm::quat posed   = yaw * glm::angleAxis(-glm::radians(vr_debug_head_pitch.value), glm::vec3{1.f, 0.f, 0.f});
-    const glm::vec3 place{head.position.x, vr_debug_head_height.value, head.position.z};
+    const glm::vec3 place{fixed ? 0.f : head.position.x, vr_debug_head_height.value, fixed ? 0.f : head.position.z};
     const glm::quat turn = posed * glm::inverse(head.orientation);
     for (auto& eye : frame.eyes)
     {

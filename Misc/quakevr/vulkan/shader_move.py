@@ -278,7 +278,11 @@ class Mover:
             if r.file != "-":
                 self.files.setdefault(r.file, []).append(r)
             if r.file == NUMBERS:
-                self.numbers[r.text] = r.source
+                # An optional constant can disappear with its ported owner.
+                # Historical references still need the old binding numbers.
+                name = r.text.removesuffix("?")
+                if name == r.text or sources.number(r.source, name) is not None:
+                    self.numbers[name] = r.source
             elif r.source != "=" and re.fullmatch(r"[\w:]+(\(\))?", r.text):
                 key = (r.source, r.text)
                 if key not in self.home or r.file.endswith(".glsl"):
@@ -426,7 +430,12 @@ class Mover:
         """The text of a file."""
         if name == NUMBERS:
             out = ["// Numbers that C and the shaders share: shader_move.py --check compares them.", "#pragma once"]
-            return "\n".join(out + [f"#define {n} {self.src.number(s, n)} // {s}" for n, s in self.numbers.items()]) + "\n"
+            for n, s in self.numbers.items():
+                value = self.src.number(s, n)
+                if value is None:
+                    raise Bad(f"{s}: {n}, a number of {TABLE}, isn't there")
+                out.append(f"#define {n} {value} // {s}")
+            return "\n".join(out) + "\n"
         mover, w, wants = self, Writer(), []
 
         class On:

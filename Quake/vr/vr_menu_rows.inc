@@ -15021,7 +15021,8 @@ QVR_TOGGLE(vr_alias_prepass_body,
 QVR_TOGGLE(vr_debug_head_pose,
            "Pose the Head (Unworn Tests)",
            "vr_debug_head_pose: for GPU tests on a headset lying on a table (OpenXR): the view drawn level at the Head "
-           "Pitch below, its direction and place kept (the headset still shows it as tracked). Off: as tracked.")
+           "Pitch below, its direction and place kept (the headset still shows it as tracked). The console also "
+           "accepts 2 to fix position and yaw for repeatable captures.")
 QVR_SLIDER(vr_debug_head_pitch,
            "Head Pitch",
            -90.f,

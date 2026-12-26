@@ -18,7 +18,3 @@
 #define SHOW_WORLD_NORMALS 0 // Quake/gl_shaders.h
 #define MOSS_MAX_PUSHERS 24 // Quake/gl_shaders.h
 #define MOSS_MAX_DLIGHTS 8 // Quake/gl_shaders.h
-#define QVR_RETRO_LUT_UNIT_WORLD 10 // Quake/vr/vr_retro.h
-#define QVR_RETRO_LUT_UNIT_ALIAS 3 // Quake/vr/vr_retro.h
-#define QVR_RETRO_LUT_UNIT_GFX 2 // Quake/vr/vr_retro.h
-#define QVR_RETRO_LUT_UNIT_SPRITE 3 // Quake/vr/vr_retro.h

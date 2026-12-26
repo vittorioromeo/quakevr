@@ -29,10 +29,11 @@ common/constants.glsl Quake/gl_shaders.h SHOW_ACTIVE_LIGHT_CLUSTERS
 common/constants.glsl Quake/gl_shaders.h SHOW_WORLD_NORMALS
 common/constants.glsl Quake/gl_shaders.h MOSS_MAX_PUSHERS
 common/constants.glsl Quake/gl_shaders.h MOSS_MAX_DLIGHTS
-common/constants.glsl Quake/vr/vr_retro.h QVR_RETRO_LUT_UNIT_WORLD
-common/constants.glsl Quake/vr/vr_retro.h QVR_RETRO_LUT_UNIT_ALIAS
-common/constants.glsl Quake/vr/vr_retro.h QVR_RETRO_LUT_UNIT_GFX
-common/constants.glsl Quake/vr/vr_retro.h QVR_RETRO_LUT_UNIT_SPRITE
+# A trailing ? marks constants used only by the pre-port shader strings.
+common/constants.glsl Quake/vr/vr_retro.h QVR_RETRO_LUT_UNIT_WORLD?
+common/constants.glsl Quake/vr/vr_retro.h QVR_RETRO_LUT_UNIT_ALIAS?
+common/constants.glsl Quake/vr/vr_retro.h QVR_RETRO_LUT_UNIT_GFX?
+common/constants.glsl Quake/vr/vr_retro.h QVR_RETRO_LUT_UNIT_SPRITE?
 
 # ---- pieces that several files have
 
@@ -328,6 +329,10 @@ upscale/dlss_depth.comp Quake/vr/vr_dlss.cpp depthCopyCs
 
 # ---- what stays in C
 
+# The pre-split reference has the same three empty fallback programs here.
+! Quake/vr/vr_glutil.cpp nothingVs reference only
+! Quake/vr/vr_glutil.cpp nothingFs reference only
+! Quake/vr/vr_glutil.cpp nothingCs reference only
 ! Quake/vr/vr_glutil_gl.cpp nothingVs in place of a program that GL can't make
 ! Quake/vr/vr_glutil_gl.cpp nothingFs the same
 ! Quake/vr/vr_glutil_gl.cpp nothingCs the same

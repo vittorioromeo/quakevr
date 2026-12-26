@@ -2125,7 +2125,6 @@ void countRanks(GrassChunk& c, const za::Vector<T>& shown)
     return share >= 1.f ? c.count : c.ranked[static_cast<za::U32>(share * static_cast<float>(thinning::STEPS)) + 1];
 }
 
-// A buffer's name for a chunk (made ahead, SPARE_BUFFERS at a time: spareBuffers).
 // A carved floor may replace the chunk after the shadow atlas has used its old blades.
 void uploadBlades(GrassChunk& chunk, const za::Vector<GrassInstance>& shown)
 {

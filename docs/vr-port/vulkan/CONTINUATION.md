@@ -62,3 +62,31 @@ in `pc_ab.py` and `quest_ab.py`, check the output pictures, and compare the same
   so HDR10 requires separate display coverage. The RTX 4090 returned 64 timing reports in
   each enabled Reflex test. Normal mode, boost and the forced unsupported cases passed.
   The old D3D12 component awaits removal with the frame generation port.
+
+### Scene integration
+
+- Shadows use native depth atlas passes. The integrated depth check passed 108 checks
+  after adding the 4x mobile forms. The mobile profile is a desktop simulation.
+- The six reflection faces matched exactly on the PC and mobile profiles. The water tests
+  and direct-view tests run together. Direct views use mesh foam along a shoreline when
+  private depth is unavailable to the shader.
+- Ambient light shafts passed 35 checks on e1m5. Load the map before running the check.
+  Captures in the mobile profile covered an in-place finish and direct sun volume.
+- Grass and decals needed additional pipelines after integration. The grass checker passed
+  22 checks, including burns, touched blades, the shadow selection and stereo. Streaming
+  wall time is sensitive to the shader-access instrument in synchronization validation.
+  Check it separately in a quiet release build.
+- The decal atlas before filtering was identical. After filtering the largest observed
+  difference in the dense test was 15 steps out of 1023 on rare texels. The dedicated
+  --exact option exposes this difference. The motion test covers 12 cuts, moving doors,
+  the blast sequence and both table update strategies.
+- The combined PC and mobile core draw tests with the warm list passed 4,521 and 4,505
+  checks respectively. The validation layer still warns about unused shader outputs.
+- The rain grid, two light layers and detail textures matched byte for byte in the integrated
+  e1m1 test. Keep both rain vertex programs. The mobile multiview driver dropped one path
+  when their positions were selected at runtime.
+- For unattended eye comparisons use vr_debug_head_pose 2. Mode 1 keeps the tracking
+  origin and yaw. Neither changes the poses reported to the compositor.
+- Removed four obsolete OpenGL binding numbers from the shader constants. The migration
+  helper retains explicit reference-only entries so it can still reconstruct the 184
+  original files from next. Both the current consistency check and extraction were run.
