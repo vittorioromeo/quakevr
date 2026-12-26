@@ -521,8 +521,7 @@ void takePicture(clientseat_t& net, refdef_t& view)
 
     gfx::RenderTarget       target;
     gfx::RenderTargetFormat format;
-    format.internalFormat = GL_RGBA16F;
-    format.maxLevel0      = true;
+    format.format = QVK_RGBA16F;
     if (worldtrace::clientSolid(eye) || !target.ensure(pictureSize, pictureSize, format, "gate picture"))
     {
         target.destroy();

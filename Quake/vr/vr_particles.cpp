@@ -2914,9 +2914,7 @@ void drawScene(const SceneDraw& d)
         if (d.half && d.distances)
         {
             QVR_GPU_PROFILE("half size");
-            int width = 0, height = 0;
-            water::opaqueSceneDistancesSize(width, height);
-            halfDrawn = gfx::drawParticlesHalf(batch, pull, atlas, d.split, d.distances, width, height, d.viewport, d.soft, d.retroSet, R_SetupGL);
+            halfDrawn = gfx::drawParticlesHalf(false); // (drawn by prepareParticlesHalf, before the pass)
         }
         if (!halfDrawn || d.split.largePixels > 0.f)
         {

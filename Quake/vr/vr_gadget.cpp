@@ -1689,7 +1689,7 @@ void renderScreen()
     if (!doom::onGadget()) // (Doom shows instead: the HUD isn't drawn)
     {
         // (mipmaps: for its text's glow)
-        if (target.ensure(width * 2, height * 2, gfx::RenderTargetFormat{.mipmaps = true, .fboName = "vr canvas"}, "gadget screen"))
+        if (target.ensure(width * 2, height * 2, gfx::RenderTargetFormat{.mipmaps = true}, "gadget screen"))
         {
             gfx::begin2D(target, width, height);
             layout();

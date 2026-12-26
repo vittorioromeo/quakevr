@@ -38,6 +38,7 @@ void whenDrawing(void (*draw)());
 void               setView(const View& view);
 void               endPage(); // the engine's view and target as they were
 
-void command_f(); // vr_gfx_selftest
+void command_f();  // vr_gfx_selftest
+void eyesTest_f(); // vr_gfx_eyes_test (vr_gfx_eyes_test.cpp; the port's alone)
 
 } // namespace qvr::gfx::selftest

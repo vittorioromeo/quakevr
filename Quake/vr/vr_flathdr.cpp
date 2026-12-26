@@ -393,9 +393,9 @@ QVR_DEBUG_CMD void testMapping(testkit::Tally& t)
                                   {1.5f, 0.6f, 0.2f, 1.f}};
     gfx::RenderTarget src;
     gfx::RenderTarget dst;
-    bool  ok        = src.ensure(n, 1, gfx::RenderTargetFormat{.internalFormat = GL_RGBA16F}, "vr flat hdr test in") &&
-                      dst.ensure(n, 1, gfx::RenderTargetFormat{.internalFormat = GL_RGBA32F}, "vr flat hdr test out");
-    float out[n][4] = {};
+    bool              ok = src.ensure(n, 1, gfx::RenderTargetFormat{.format = QVK_RGBA16F}, "vr flat hdr test in") &&
+                           dst.ensure(n, 1, gfx::RenderTargetFormat{.format = QVK_RGBA32F}, "vr flat hdr test out");
+    float             out[n][4] = {};
     if (ok)
     {
         GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, src.tex);
@@ -538,7 +538,7 @@ QVR_DEBUG_CMD void testMatch(testkit::Tally& t)
         return;
     }
     gfx::RenderTarget img;
-    if (!t.check(img.ensure(w, h, gfx::RenderTargetFormat{.internalFormat = GL_RGBA32F}, "vr flat hdr match"),
+    if (!t.check(img.ensure(w, h, gfx::RenderTargetFormat{.format = QVK_RGBA32F}, "vr flat hdr match"),
                  testName,
                  "the match's target"))
     {
@@ -926,7 +926,7 @@ void drawForPresent(qvk_cmd* /* c */, int w, int h)
     if (!st.fresh || !st.target.fbo)
     {
         // (a frame drawn into GL's back buffer, the loading panel's: its SDR colours at paper white)
-        if (!st.target.ensure(w, h, gfx::RenderTargetFormat{.internalFormat = GL_RGBA16F}, "vr flat hdr target"))
+        if (!st.target.ensure(w, h, gfx::RenderTargetFormat{.format = QVK_RGBA16F}, "vr flat hdr target"))
         {
             return;
         }
@@ -967,7 +967,7 @@ extern "C" void VR_FlatHdrFrame(void)
     flathdr::st.frameOn = flathdr::wanted() && flathdr::ensurePrograms() &&
                           flathdr::st.target.ensure(vid.width,
                                                     vid.height,
-                                                    gfx::RenderTargetFormat{.internalFormat = GL_RGBA16F},
+                                                    gfx::RenderTargetFormat{.format = QVK_RGBA16F},
                                                     "vr flat hdr target");
     if (!flathdr::st.frameOn && flathdr::st.target.fbo && !d3dbridge::hdr())
     {

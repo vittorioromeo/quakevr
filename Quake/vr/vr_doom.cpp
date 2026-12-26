@@ -1844,7 +1844,7 @@ void renderScreen()
         session.frameShown = frameNow;
     }
     const int w = static_cast<int>(session.aspect * screenHeight + 0.5f);
-    if (!screen.ensure(w * 3, screenHeight * 3, gfx::RenderTargetFormat{.fboName = "vr canvas"}, "doom screen"))
+    if (!screen.ensure(w * 3, screenHeight * 3, gfx::RenderTargetFormat{}, "doom screen"))
     {
         Con_Warning("VR: Doom's screen's framebuffer is incomplete\n");
         return;

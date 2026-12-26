@@ -36,8 +36,7 @@ sys.path.insert(0, os.path.dirname(HERE))
 import qvrtest  # noqa: E402
 
 # (name: who writes it; the maps where that shows, None: all)
-OTHERS = {"menu emblem": ("C4: gfx::updatePicture", None), "lightmap": ("D2: r_brush_runtime.c's writes", ("e1m1", "start")),
-          "luxmap": ("D2: r_brush_runtime.c's writes", ("e1m1", "start"))}
+OTHERS = {"lightmap": ("D2: r_brush_runtime.c's writes", ("e1m1", "start")), "luxmap": ("D2: r_brush_runtime.c's writes", ("e1m1", "start"))}
 DUMPS = ["vr_bigfont", "vr_fontstyle_gadget", "progs/dog.mdl#limb8:frame0", "progs/hand.mdl:frame0", "progs/v_rock2.mdl:frame0",
          "progs/vrhknight.mdl:frame0_vrnorm", "progs/vr_crate2.mdl_0", "progs/vr_mag_nail.mdl_0_norm_vrnorm", "maps/e1m1.bsp:+2slip",
          "maps/e1m1.bsp:crate0_side_vrnorm", "maps/e1m1.bsp:tech04_2", "vrext/comp1_4_spec", "maps/e1m1.bsp:*water0",
