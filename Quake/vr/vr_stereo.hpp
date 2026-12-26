@@ -49,9 +49,8 @@ struct ViewSize
 [[nodiscard]] bool bloomAfterFinish(const r_view_s& v);
 
 [[nodiscard]] bool isRenderingEye();
-// The eye being drawn straight into its swapchain image (a tiler's, for the fixed foveation: no post-process, the tone
-// curve in the scene's shaders): 0 no, 2 with its depth in the tile alone (none to read later: the soft and half-size
-// particles and the liquids' distances go without). (1 was a form of OpenGL's.)
+// Tiler path with depth kept on chip. 0 is the general path, 2 a single scene,
+// 3 finishes in place, and 4 grades and tone maps a private tile into the headset.
 [[nodiscard]] int  directEye();
 [[nodiscard]] int  eye();        // 0 left, 1 right; valid while rendering an eye
 [[nodiscard]] bool isFirstEye(); // the first eye rendered this frame; valid while rendering an eye

@@ -167,7 +167,8 @@ void R_ViewTargets (r_view_t *v, r_targets_t *t, int width, int height, qvk_form
 		const bool			  own = v->samples > 1 || (v->finish && (flags & R_TARGET_TILE));
 		// Both live in the tile alone. The scene's has the output's layers, for it is drawn from v->layer on as well.
 		if (own)
-			Ensure (&t->scene, "scene colors", out->format, width, height, q_max (out->layers, 1), v->samples, QVK_TILE | (v->samples > 1 ? 0 : QVK_TILE_READ));
+			Ensure (&t->scene, "scene colors", v->samples > 1 ? out->format : color, width, height, q_max (out->layers, 1), v->samples,
+					QVK_TILE | (v->samples > 1 ? 0 : QVK_TILE_READ));
 		else
 			Without (&t->scene);
 		Ensure (&t->zbuffer, "scene depth/stencil", R_DepthFormat (), width, height, v->eyes, v->samples, QVK_TILE | (v->samples > 1 ? 0 : QVK_TILE_READ));

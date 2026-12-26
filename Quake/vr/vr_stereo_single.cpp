@@ -8,6 +8,7 @@
 #include "vr_stereo.hpp"
 #include "q_types.h"
 
+#include "cvars/vr_cvars_misc_m.hpp"
 #include "cvars/vr_cvars_misc_s.hpp"
 #include "cmd.h"
 #include "common.h"
@@ -43,7 +44,7 @@ void info_f()
 {
     const State& s = stereoSingleState;
     Con_Printf("vr_stereo_single %g: multiview %s; %d of %d frames single-pass since the last time%s\n",
-               static_cast<double>(vr_stereo_single.value),
+               static_cast<double>(vr_multiview.value),
                supported() ? "available" : "not available",
                s.singles,
                s.frames,
@@ -76,10 +77,10 @@ void init()
 bool wanted()
 {
     stereoSingleState.frames++;
-    stereoSingleState.single = vr_stereo_single.value != 0.f && supported();
+    stereoSingleState.single = vr_multiview.value != 0.f && supported();
     if (!stereoSingleState.single)
     {
-        stereoSingleState.reason = vr_stereo_single.value == 0.f ? "off" : "no multiview";
+        stereoSingleState.reason = vr_multiview.value == 0.f ? "off" : "no multiview";
     }
     return stereoSingleState.single;
 }

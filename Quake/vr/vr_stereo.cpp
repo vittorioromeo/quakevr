@@ -25,6 +25,7 @@
 #include "vr_envmap.hpp"
 #include "vr_foveated.hpp"
 #include "cvars/vr_cvars_misc_f.hpp"
+#include "cvars/vr_cvars_misc_t.hpp"
 #include "cvars/vr_cvars_xr.hpp"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
@@ -171,8 +172,8 @@ bool flatFloatDepth = false; // seat-shared: the window's views keep float depth
 
 // ---- The view being drawn ----
 
-bool renderingEye  = false;
-int  directForm    = 0;     // the eyes drawn straight into their images (directEye): 0 no, else 2
+bool renderingEye = false;
+int directForm = 0; // the eyes drawn straight into their images (directEye): 0 off, 2 scene, 3 in-place finish, 4 private tile
 int  directNoted   = 0;     // the form the console last said the eyes are drawn with (-1 wanted but not possible)
 bool spectatorView = false; // rendering the window's spectator camera (as an eye)
 int  currentEye    = 0;
@@ -1296,12 +1297,14 @@ void shootEyes(const r_view_t* views, int count, const EyeFrame& f, const qvk_im
 // headset's image, no post-process, its depth in the tile alone, so that the runtime's foveation reaches the scene. The
 // scene's shaders roll their colours off themselves (VR_SceneTone): only while that and the finish in the tile are all
 // the post-process would do (tonemap::postInScene).
-[[nodiscard]] const char* notDirect(const EyeFrame& f, bool single)
+[[nodiscard]] const char* notDirect(const EyeFrame& f, bool single, int samples)
 {
     // (the last frame's liquid: the eye's own is known in its view)
     const glm::vec3 wobble = water::viewWobble();
     // clang-format off
     return !qvk_device()->tiler                                   ? ""
+           : vr_tile_grade.value < 0.f                            ? "vr_tile_grade -1"
+           : samples > 1 && tonemap::finishWanted()               ? "MSAA with a post-process finish"
            : single && !f.layered                                 ? "single-pass stereo without the two-layer image"
            : spacewarp::frameOn()                                 ? "SpaceWarp (its motion target needs the scene's targets)"
            : temporal::wanted()                                   ? "temporal antialiasing"
@@ -1315,7 +1318,6 @@ void shootEyes(const r_view_t* views, int count, const EyeFrame& f, const qvk_im
     // clang-format on
 }
 
-// Both eyes of this frame, drawn and given to the runtime; false: it gave no images. The mirror's pictures in `shown`.
 // Debug only. A single eye per pass keeps the ring in its own lens coordinates,
 // and samples the same layer that was attached to the scene.
 void showRates(r_view_t v, const EyeFrame& f, qvk_stream stream, qvk_image image, int layer, bool runtime)
@@ -1337,6 +1339,7 @@ void showRates(r_view_t v, const EyeFrame& f, qvk_stream stream, qvk_image image
     R_EndPass(c);
 }
 
+// Both eyes, drawn and given to the runtime. The mirror keeps only images that we own.
 [[nodiscard]] bool renderEyes(Backend& be, const EyeFrame& f, Shown shown[2])
 {
     const int samples = sampleCount(temporal::eyeFsaa(vid_fsaa.value));
@@ -1353,30 +1356,45 @@ void showRates(r_view_t v, const EyeFrame& f, qvk_stream stream, qvk_image image
         stereosingle::twoPass(why);
         single = false;
     }
-    const char* const off    = notDirect(f, single);
+    const char* const off    = notDirect(f, single, samples);
     const bool        direct = off == nullptr;
-    if (const int noted = direct ? 2 : qvk_device()->tiler ? -1 : 0; noted != directNoted)
-    {
-        directNoted = noted;
-        Con_Printf("VR: eyes %s%s%s\n",
-                   noted > 0   ? va("drawn straight into the headset's images (form %d)", noted)
-                   : noted < 0 ? "through the post-process (straight into the images wanted, not now: "
-                               : "through the post-process",
-                   noted < 0 ? off : "",
-                   noted < 0 ? ")" : "");
-    }
-
-    qvk_image images[2]{};
+    qvk_image         images[2]{};
     if (direct && !acquireImages(be, images)) // (the scene goes into them)
     {
         return false;
     }
 
+    // A runtime can decline the extra input-attachment usage. In that case the
+    // private tile still permits a single render pass without sampling the headset.
+    const bool canFinish = direct && samples == 1;
+    const bool needGrade = canFinish && tonemap::finishWanted();
+    const bool own = canFinish &&
+                     (vr_tile_grade.value >= 2.f || (needGrade && (!(qvk_image_info(images[0])->use & QVK_TILE_READ) ||
+                                                                   !(qvk_image_info(images[1])->use & QVK_TILE_READ))));
+    const bool finish = needGrade || own;
+    const int  form   = direct ? (own ? 4 : finish ? 3 : 2) : 0;
+    const int  noted  = direct ? form : qvk_device()->tiler ? -1 : 0;
+    if (noted != directNoted)
+    {
+        directNoted = noted;
+        if (direct)
+            Con_Printf("VR: eyes drawn straight into the headset's images (form %d)%s\n",
+                       form,
+                       own      ? ", private tile"
+                       : finish ? ", in-place finish"
+                                : "");
+        else
+            Con_Printf("VR: eyes through the post-process%s%s%s\n",
+                       noted < 0 ? " (straight into the images wanted, not now: " : "",
+                       noted < 0 ? off : "",
+                       noted < 0 ? ")" : "");
+    }
     useView(f.allocatedWidth, f.allocatedHeight, f.drawnWidth, f.drawnHeight);
     useSamples(samples, f.allocatedWidth, f.allocatedHeight);
     temporal::beginFrame(ViewSize{f.allocatedWidth, f.allocatedHeight, f.drawnWidth, f.drawnHeight}, samples);
-    directForm   = direct ? 2 : 0;
-    renderingEye = true;
+    directForm             = form;
+    tonemap::curveInFinish = own;
+    renderingEye           = true;
 
     r_view_t views[2]{};
     for (int eye = 0; eye < 2; eye++)
@@ -1392,6 +1410,7 @@ void showRates(r_view_t v, const EyeFrame& f, qvk_stream stream, qvk_image image
         v.width   = f.drawnWidth;
         v.height  = f.drawnHeight;
         v.direct  = direct;
+        v.finish  = finish;
         v.stream  = direct ? QVK_EYES : QVK_VIEWS;
         v.area    = direct ? f.part() : qvk_rect{0, 0, f.drawnWidth, f.drawnHeight};
         v.output  = images[eye];
@@ -1417,7 +1436,7 @@ void showRates(r_view_t v, const EyeFrame& f, qvk_stream stream, qvk_image image
 
     const int targetWidth  = direct ? f.imageWidth : f.allocatedWidth; // (a pass's targets are of one size)
     const int targetHeight = direct ? f.imageHeight : f.allocatedHeight;
-    ensureEyes(views, count, targetWidth, targetHeight, temporal::wanted() ? R_TARGET_MOTION : 0);
+    ensureEyes(views, count, targetWidth, targetHeight, own ? R_TARGET_TILE : temporal::wanted() ? R_TARGET_MOTION : 0);
     for (int i = 0; i < count; ++i)
     {
         auto& v = views[i];
@@ -1432,7 +1451,8 @@ void showRates(r_view_t v, const EyeFrame& f, qvk_stream stream, qvk_image image
         R_RenderRound(views, count);
         drawing.ui = {};
     }
-    directForm = 0;
+    directForm             = 0;
+    tonemap::curveInFinish = false;
     stereosingle::drawn(nullptr);
     temporal::endEye();
     R_AliasEyeCacheBegin(0);

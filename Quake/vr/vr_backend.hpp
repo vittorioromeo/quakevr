@@ -266,7 +266,7 @@ public:
         return false;
     }
     // 2 while the eyes share one swapchain of two-layer images: always on a tiler (the Quest, -vkmobile), whatever
-    // vr_stereo_single says, and elsewhere while vr_stereo_single is on. acquireEyeImage then gives both eyes the same
+    // vr_multiview says, and elsewhere while vr_multiview is on. acquireEyeImage then gives both eyes the same
     // image, eye N its layer N, acquired by the first ask and released with the second release; an eye a pass draws
     // into its own layer. 1: an image of one layer an eye. It changes between frames alone, eyeImagesSerial with it.
     [[nodiscard]] virtual int eyeImageLayers() const

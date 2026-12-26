@@ -880,11 +880,12 @@ QVR_CVAR(vr_debug_hands_front, "0", CVAR_NONE)
 // while it stays inside the sphere they were collected for (a moving light's collected 24 units wider; vr_lighting.cpp
 // collectWorldCached); 0 collected again for each light each frame. The same images either way.
 QVR_CVAR(vr_shadow_caster_cache, "1", CVAR_NONE)
-// Debug > Profiling and Memory > Single-Pass Stereo: 1 the opaque world, brush models and the alias models other than
-// the view entities drawn once for both eyes (GL_OVR_multiview2, vr_stereo_single.cpp, docs/vr-port/STEREO.md), the
-// rest per eye from a copy of its layer; 0 every pass per eye. Two passes all the same without
-// the extension, or with MSAA without GL_EXT_multiview_texture_multisample.
-QVR_CVAR(vr_stereo_single, "0", CVAR_ARCHIVE)
+// With Vulkan multiview each scene pass draws into both layers of the stereo array.
+// An unsupported device or incompatible views fall back to one pass per eye.
+QVR_CVAR(vr_multiview, "0", CVAR_ARCHIVE)
+// Tiler comparison switch. 0 automatic, 1 prefer the headset image, 2 use a private
+// floating-point tile and finish into the headset, -1 force separate post-processing.
+QVR_CVAR(vr_tile_grade, "0", CVAR_NONE)
 // Debug > Profiling and Memory > Single-Pass Stereo's Passes: what the multiview pass draws (the rest per eye), bits:
 // 1 the opaque world and brush models, 2 the alias models (not the view entities); 3 both. +8 (kept for the A/B,
 // reason: the pass's frustum culling is a suspect in the unresolved left-eye silhouettes; both eyes' PVS still).
@@ -986,7 +987,7 @@ QVR_CVAR(vr_mock_eye_size, "1024", CVAR_NONE)
 // vr_mock_eye_size; read when the images are made). The GPU benchmark's (BENCHMARKS.md, "GPU benchmark").
 QVR_CVAR(vr_mock_eye_height, "0", CVAR_NONE)
 // Mock backend: the layers of its eye images whatever the backend's rule says (0: the rule: one image of two layers on a
-// tiler and with vr_stereo_single, else an image an eye; 1: an image an eye; 2: one of two layers). To test every way.
+// tiler and with vr_multiview, else an image an eye; 1: an image an eye; 2: one of two layers). To test every way.
 QVR_CVAR(vr_mock_eye_layers, "0", CVAR_NONE)
 // Mock backend: the display's refresh it reports, Hz (a runtime's predicted display period: dynamic resolution's budget,
 // the FPS gadget's; 0: none, as before: dynres then assumes 90 Hz).

@@ -906,12 +906,11 @@ static int worldLiteBits(void)
     return lite;
 }
 
-// pcopt (QUEST_OPTIMISATIONS.md "PC results"): the ES profile's program forms the PC's own GLSL takes too, by
-// vr_gl_pc_forms' bits (VR_GL_PCFORM_*): the models' plain, gore and skin forms; the plain lights' loop; the unlit world
-// and its split by surface; the lite world's dead features compiled out. Under the ES profile: every one (as before).
+// Mobile shaders omit unused features through Vulkan specialization constants.
+// Use the actual device profile here so -vkmobile takes the very same paths.
 extern "C" int VR_GLLiteForms(int part)
 {
-    if (VR_GLESForm(VR_GLES_FORM_GLSL))
+    if (qvk_device()->tiler)
     {
         return 1;
     }
@@ -920,7 +919,7 @@ extern "C" int VR_GLLiteForms(int part)
 
 extern "C" int VR_GLESWorldLite(void)
 {
-    if (VR_GLESForm(VR_GLES_FORM_GLSL))
+    if (qvk_device()->tiler)
     {
         return worldLiteBits();
     }

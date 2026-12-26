@@ -47,6 +47,7 @@ extern "C" cvar_t r_lerpmodels; // r_alias.c, default migration 204
 #include "Zancle/String/StringView.hpp"
 #include "Zancle/Vocabulary/Span.hpp"
 #include "vr_api_config.h"
+#include "vr_api_fs.h"
 
 
 extern "C" cvar_t gl_texture_anisotropy; // gl_texmgr.c
@@ -535,9 +536,10 @@ const NamedDefaultChange namedDefaultChanges[] = {
 // 232 (volname, his answer 2026-12-21: "Yes, default 1.0"): the menu's Sound Volume (Quake's `volume`) defaults to 1.0
 // instead of 0.7. An engine setting, written in every config whatever its value: a config still at the old 0.7 takes
 // 1.0 (older than 1.0.1 too: resetOldConfig keeps the engine settings), any other value is the player's and stays.
-// 233 (twoarms): an armed monster's main grip saved as all zeros is dropped (aggrip::dropZeroed): resetting the settings
-// near one wrote it (Reset All to Defaults, resetall, the Grip Editor's Reset This Page), its gun held 3 units off.
-constexpr int configVersion = 233;
+// 233 (twoarms): an armed monster's main grip saved as all zeros is dropped (aggrip::dropZeroed): resetting the
+// settings near one wrote it (Reset All to Defaults, resetall, the Grip Editor's Reset This Page), its gun held 3 units
+// off. 234: the previous one-pass renderer was opt-in. Prefer Vulkan multiview on standalone headsets.
+constexpr int configVersion = 234;
 // 221: the worn pack's one fit: its config lines' values (VR_RetiredCvar keeps them), each kind's slider, what the death knight adds.
 struct RetiredPackFit
 {
@@ -1191,6 +1193,10 @@ void migrateConfig()
     {
         const int zeroed = aggrip::dropZeroed();
         Con_DPrintf("VR: armed grunts: %d zero grips a settings reset had written dropped\n", zeroed);
+    }
+    if (from < 234 && VR_Android())
+    {
+        Cvar_SetValueQuick(&vr_multiview, 1.f);
     }
     Cvar_SetValueQuick(&vr_cfg_version, static_cast<float>(configVersion));
 }
@@ -1891,6 +1897,7 @@ constexpr CvarAlias cvarAliases[] = {
     // (vr_carry_two_hands_window's new home, vr_throw_2h_window, is a tuning constant, not a cvar: an alias to it found
     // nothing and an old config's line printed "Unknown command"; the old name is in retiredCvars now.)
     {"vr_carry_throw_inherit", "vr_throw_inherit"},
+    {"vr_stereo_single", "vr_multiview"},
 };
 
 extern "C" const char* VR_CvarAlias(const char* name)

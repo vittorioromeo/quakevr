@@ -1280,7 +1280,7 @@ za::Vector<Item> pageDebugProfiling()
         command("Model Light Grid Test", "vr_model_light_grid_test")
             .help("vr_model_light_grid_test: on this map, whether effects read what a model reads, and what each of the Light "
                   "Grid tuning constants and lit liquids does; a verdict in the console."),
-        row(opt::vr_stereo_single),
+        row(opt::vr_multiview),
         row(opt::vr_xr_foveation_bits_log),
         command("Single-Pass Stereo Info", "vr_stereo_single_info")
             .help("vr_stereo_single_info: whether the driver can, the frames drawn in a single pass since the last time "

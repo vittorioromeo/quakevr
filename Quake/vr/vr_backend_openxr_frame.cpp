@@ -31,6 +31,7 @@
 #include "cvars/vr_cvars_misc_c.hpp"
 #include "cvars/vr_cvars_misc_f.hpp"
 #include "cvars/vr_cvars_misc_r.hpp"
+#include "cvars/vr_cvars_misc_m.hpp"
 #include "cvars/vr_cvars_misc_s.hpp"
 #include "cvars/vr_cvars_xr.hpp"
 #include "vr_perfrec.hpp"
@@ -403,7 +404,7 @@ const char* OpenXrBackend::systemName() const
 
 bool OpenXrBackend::arrayEyesWanted()
 {
-    return qvk_device()->tiler || vr_stereo_single.value != 0.f;
+    return qvk_device()->tiler || vr_multiview.value != 0.f;
 }
 
 qvk_image OpenXrBackend::acquireEyeImage(int eye)

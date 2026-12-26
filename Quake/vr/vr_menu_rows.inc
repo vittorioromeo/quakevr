@@ -15111,11 +15111,10 @@ QVR_TOGGLE(vr_shadow_caster_cache,
            "vr_shadow_caster_cache: each dynamic light's world shadow casters kept between frames while it stays "
            "where they were collected for (a moving light's collected a little wider); off: collected again every "
            "frame. The same images either way.")
-QVR_TOGGLE(vr_stereo_single,
-           "Single-Pass Stereo (Experimental)",
-           "vr_stereo_single: the opaque world, brush models and the models away from the eyes drawn once for both "
-           "eyes (GL_OVR_multiview2) instead of once per eye; the rest is still drawn per eye. Less CPU per frame, "
-           "the same images (docs/vr-port/STEREO.md). Once per eye all the same where the driver has no multiview, or none with MSAA while MSAA is on.")
+QVR_TOGGLE(vr_multiview,
+           "Single-Pass Stereo",
+           "Draw both eyes together with Vulkan multiview to reduce CPU work. The renderer draws each eye "
+           "separately when the device or the current views require it. Enabled by the Standalone presets.")
 QVR_TOGGLE(vr_xr_foveation_bits_log,
            "Foveation Bits Log",
            "vr_xr_foveation_bits_log: on the Quest, each headset image's foveation read every time it is about to be drawn: "

@@ -15,6 +15,7 @@
 #include "cvars/vr_cvars_misc_p.hpp"
 #include "cvars/vr_cvars_misc_q.hpp"
 #include "cvars/vr_cvars_misc_r.hpp"
+#include "cvars/vr_cvars_misc_m.hpp"
 #include "cvars/vr_cvars_misc_s.hpp"
 #include "cvars/vr_cvars_misc_t.hpp"
 #include "cvars/vr_cvars_misc_u.hpp"
@@ -79,6 +80,9 @@ constexpr presetcore::Row standaloneRows[] = {
     // driver foveates by whole bins, and Low reduces next to none of a 0.9 eye). The Quest 2's bins were never
     // measured: Low there.
     {&vr_xr_foveation,                {"3",      "3",      "1"}},
+    // Vulkan multiview shares visibility, vertex setup and draw calls. A device
+    // without multiview falls back to one pass per eye.
+    {&vr_multiview,               {"1",      "1",      "1"}},
     {&vid_fsaa,                       {"0",      "0",      "0"}},     // off: 2x cost the Quest 3 ~100 ms a frame (C4e: e1m1 138 -> 41 ms; the float scene's MSAA resolved through memory, not on chip)
     {&vr_taa,                         {"0",      "0",      "0"}},     // its history reads and writes: bandwidth
     {&r_oit,                          {"0",      "0",      "0"}},     // translucent things sorted, not order-independent: OIT's own target is a render pass more an eye (-0.6 to -0.9 ms of the Quest 3's GPU, C4j)

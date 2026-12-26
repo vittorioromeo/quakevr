@@ -17,6 +17,7 @@ extern cvar_t vr_motion_eval_stutter;
 extern cvar_t vr_mirror;
 extern cvar_t vr_mirror_hide_hud_text;
 extern cvar_t vr_mirror_hz;
+extern cvar_t vr_multiview;
 extern cvar_t vr_move_curve;
 extern cvar_t vr_move_snap;
 extern cvar_t vr_move_hold;

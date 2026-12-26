@@ -40,6 +40,7 @@ extern cvar_t vr_timescale_hand_speed;
 extern cvar_t vr_timescale_hand_spin;
 extern cvar_t vr_timescale_turn_realtime;
 extern cvar_t vr_timescale_move_realtime;
+extern cvar_t vr_tile_grade;
 extern cvar_t vr_turn_speed;
 extern cvar_t vr_touch_press;
 extern cvar_t vr_touch_release;

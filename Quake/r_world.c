@@ -406,6 +406,7 @@ static struct { // seat-shared: the view's that is drawn now, made again by each
 	bool					split;		// drawn split by the relief
 	// on the GPU:
 	qvk_range				instancebuf, callbuf, cmdbuf, meshcmdbuf, viewcmds;
+	uint32_t				settings;	// QVR: active specialization constants for this view
 	uint32_t				indexbytes;	// the index buffer up to the end of this view's part
 } bplan;
 static struct { // seat-shared: the views that were culled in this frame
@@ -1143,6 +1144,11 @@ bool R_World_Gather (r_view_t *v)
 	R_WorldFragmentsRead ();
 
 	bplan.inarrays = VR_WorldArraysBegin () != 0;
+	// QVR: same bits as the models for the shared lights. Each program masks
+	// the word down to what its SPIR-V actually uses.
+	bplan.settings = (uint32_t) VR_GLESWorldLite ();
+	if (!v->motion.id && qvk_device ()->tiler)
+		bplan.settings |= QVK_SET_NO_MOTION;
 	++bmodel_callcache_gen;
 	bplan.numcalls = bplan.numbatches = bplan.nummeshcmds = bplan.numinstances = 0;
 	bplan.split = false;
@@ -1218,6 +1224,7 @@ static void R_DrawBModelBatch (qvk_cmd *c, const bmodel_batch_t *b, const qvk_st
 static void R_DrawBModelList (qvk_cmd *c, const r_view_t *v, bmodel_list_t list, bool solid)
 {
 	int i;
+	qvk_constants (bplan.settings);
 	for (i = 0; i < bplan.numbatches; i++)
 	{
 		const bmodel_batch_t *b = &bplan.batches[i];
@@ -1238,6 +1245,7 @@ static void R_DrawBModelList (qvk_cmd *c, const r_view_t *v, bmodel_list_t list,
 			state.flags |= QVK_MOTION;
 		R_DrawBModelBatch (c, b, &state, (qvk_block_sky_cubemap) {0}, sizeof (qvk_block_world), QVK_RANGE_FULL);
 	}
+	qvk_constants (0);
 }
 
 /*
@@ -1252,6 +1260,7 @@ void R_WorldPrepass_Draw (qvk_cmd *c, const r_view_t *v)
 	if (!bplan.numcalls || !bplan.prepass)
 		return;
 	qvk_label_begin (c, "depth prepass");
+	qvk_constants (bplan.settings);
 	R_WorldFragmentsBegin (c, false); // QVR: (vr_world_fragments)
 	for (i = 0; i < bplan.numbatches; i++)
 	{
@@ -1263,6 +1272,7 @@ void R_WorldPrepass_Draw (qvk_cmd *c, const r_view_t *v)
 		state.flags = QVK_NO_COLOR;
 		R_DrawBModelBatch (c, b, &state, (qvk_block_sky_cubemap) {0}, sizeof (qvk_block_world), QVK_RANGE_FULL);
 	}
+	qvk_constants (0);
 	R_WorldFragmentsEnd (c, false);
 	qvk_label_end (c);
 }
