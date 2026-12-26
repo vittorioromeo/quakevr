@@ -55,6 +55,10 @@ DIRECT_FORMS = [
     ("direct", DIRECT, dict(direct=True, layered=True)),
     ("direct_one", "vr_stereo_single 1", dict(direct=True, layered=True, single=True)),
     ("direct_1x", "vid_fsaa 0", dict(direct=True, layered=True, single=True, samples=1)),
+    # The palette needs the post pass even when the direct path would otherwise be available.
+    ("palette_one", "r_softemu 3", dict(palette=True, layered=True, single=True, samples=1)),
+    ("palette_two", "vr_stereo_single 0", dict(palette=True, layered=True, samples=1)),
+    ("direct_two_1x", "r_softemu 0", dict(direct=True, layered=True, samples=1)),
 ]
 PLAY = [
     ("play_two", "menu_vr", {}),
@@ -73,24 +77,27 @@ PLAY = [
 LIVE = [(805, 245, 995, 350), (795, 730, 1005, 765), (490, 280, 560, 320)]  # the menu's frame rate and times, its pulsing link, its blinking cursor: they change by themselves
 
 
-def drawn(want, eyes, samples, tiler):
-    return [l for l in chain(want, eyes, samples, False, tiler) if not l.startswith("DRAWS")]  # (what is drawn is in the made-up views' lists)
+def drawn(want, eyes, samples, tiler, gate=False):
+    # The made-up gates get the stand-in of r_passes_test.c. This spot's eyes and spectator
+    # run the real half-resolution shaft pass from vr_amb_sunvol.cpp.
+    passes = [l for l in chain(want, eyes, samples, False, tiler) if not l.startswith("DRAWS")]
+    return passes if gate else [l.replace('"sun volume"', '"sun volume half"') for l in passes]
 
 
 def frame(form, tiler):
     """The frame's passes that this form has: DESIGN.md, 3, "The order of a frame"."""
     samples, single = form.get("samples", 4), form.get("single")
     views = [2] if single else [1, 1]
-    wanted = []
+    wanted = [line("before", "shadow atlas", 1, 1, ["shadow atlas clear/store"])]
     if form.get("direct"):
         for e, eyes in enumerate(views):
-            wanted += [s.replace("test output", IMAGE) for s in direct(set(), eyes, samples) if not s.startswith("DRAWS")]
+            wanted += [s.replace("test output", IMAGE) for s in direct({"halfsun"}, eyes, samples) if not s.startswith("DRAWS")]
             if e == 0:  # (direct() has the second eye's layer in a view of one)
                 wanted = [s.replace(" layer 1", "") for s in wanted]
         return wanted + [line("window", "window mirror", 1, 1, ["composite colors discard/store"])]
     if form.get("gates"):
         for _ in range(2):
-            wanted += drawn(EVERY, 1, samples, tiler)
+            wanted += drawn(EVERY, 1, samples, tiler, gate=True)
     for eyes in views:
         wanted += drawn(EVERY, eyes, samples, tiler)
     composite = "resolved scene colors" if samples > 1 else "scene colors"
@@ -144,7 +151,9 @@ def play(device, kind, forms, validate, results):
 
 
 CELLS = (0, 1, 2, 3, 4, 5, 8, 9, 10)  # the scene's passes, oit, wash, post (r_passes_test.c)
-DIRECT_CELLS = (0,)
+# PassMark in r_passes_test.c. The direct path with one sample reads the first
+# mark's depth (0.5) on the tile, adds 0.4 * 0.5 green and draws a second mark.
+DIRECT_MARKS = {4: [(85, 0, 255)], 1: [(85, 51, 255), (170, 0, 255)]}
 
 
 def mark(im, cell, shift):
@@ -245,12 +254,16 @@ def check(device, kind, forms, lines, folder, validate):
         if n < 50:
             fault("%s: both eyes show the same" % device)
         return
-    first = {}  # (of the chain, of the direct path): the marks of the left eye in its first form
+    first = {}  # the marks of the left eye in the first form of the chain, with and without the palette
     for name, _, form in forms:
         left, right = shots[name, "L"], shots[name, "R"]
-        cells = DIRECT_CELLS if form.get("direct") else CELLS
+        direct_marks = DIRECT_MARKS[form.get("samples", 4)] if form.get("direct") else None
+        cells = range(len(direct_marks)) if direct_marks else CELLS
         colours = [mark(left, cell, 0) for cell in cells]
-        want = first.setdefault(bool(form.get("direct")), colours)
+        palette = form.get("palette", False)
+        want = direct_marks or first.setdefault(palette, colours)
+        if palette and colours == first.get(False):
+            fault("%s, %s: the palette did not change any mark" % (device, name))
         shift = 0.25 if form.get("single") else 0
         wrong = [c for c, got in zip(cells, colours) if got is None]
         wrong += [c for c, got, w in zip(cells, colours, want) if got and w and max(abs(a - b) for a, b in zip(got, w)) > 1]
