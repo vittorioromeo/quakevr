@@ -1271,9 +1271,12 @@ def maplabels(s):
     folder = os.path.join(s.base, "quakevr", "mapcheck_test", "boards", "quakevr")
     os.makedirs(folder, exist_ok=True)
     with open(os.path.join(folder, "vrtesthall.ent"), "w", encoding="ascii") as f:
+        # (no map of the game's own has setting buttons: the first 15 of these stand in for them, 11 of them VR only)
+        keys = ("turning turnspeed movedir sticks run teleport swim gadget torch scale body hud crosshair grip position").split()
         f.write("// next 22\n")
         for i in range(1, 22):
-            f.write('{\n"_permanent" "%d"\n"classname" "info_notnull"\n"origin" "-100 -404 16"\n}\n' % i)
+            option = '"targetname" "vr_setup_option %s\\n"\n' % keys[i - 1] if i <= len(keys) else ""
+            f.write('{\n"_permanent" "%d"\n"classname" "info_notnull"\n"origin" "-100 -404 16"\n%s}\n' % (i, option))
 
     srv, a, b, ea, _ = join(s, flat="A", level="vrtesthall",
                             srv_first="vr_toolgun_permanent_dir mapcheck_test/boards",

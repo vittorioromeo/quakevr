@@ -1,19 +1,16 @@
 # make_vrtesthall_map.py -- writes quakevr/maps/vrtesthall.map, the VR test hall (`map vrtesthall`: the calibration room
 # as it was until round 21, when the calibration room became calibration only: make_vrcalibration_map.py), and with
 # --compile builds it (qbsp, vis, light: MAPPING.md's "Full" profile, with bounced light). Tests use its open floor and its
-# pool (physbench.py's water, parryinterrupt/test.py), and its wall buttons try the main settings' presets.
+# pool (physbench.py's water, parryinterrupt/test.py). No buttons (they got in the way: the author, 2026-12-26): what they
+# ran is typed (vr_setup_option <key>, vr_setup here) or in the menus.
 #
 #   python Misc/quakevr/make_vrtesthall_map.py [--compile] [--tools DIR]
 #
 # One hall (39 x 35 m, 11.7 m high), quakevr_dev.wad's textures only (no id textures: the .bsp is committed):
-#   - the calibration spot where the player appears (south), facing the welcome board, a stand on the right with
-#     START CALIBRATION and POSITION (standing or seated);
-#   - the west wall: two panels of setting buttons (vr_setup_option <key>: the table in vr_setup.cpp), each steps its
-#     setting through its presets, prints it and saves the config; the value shows on a small screen above it;
+#   - the spot where the player appears (south), a mat facing the welcome board;
 #   - the east: a pool (3.9 m deep) with steps down into it;
 #   - the north-east: a platform (5.9 m) with rungs up its face, stairs up its side and three blocks to mantle onto;
-#   - the north-west: a table with things to pick up, a weapon and a training dummy;
-#   - the south wall: NEW GAME and VR HUB.
+#   - the north-west: a table with things to pick up, a weapon and a training dummy.
 # The boards name menu pages as {menu:<page title>} (or {menu:<title>><row>}): the engine writes each one's path from the
 # main menu as the menus are when the map loads (menu::expandPaths), and `vr_menu_path_check` (in the map, or with
 # maps/vrtesthall.map) lists them and fails on one that no longer exists. When menus change, run that check.
@@ -78,9 +75,8 @@ LAMPS = [(x, y) for x in (-448, -128, 192, 480) for y in (-320, 0, 320)]
 for (x, y) in LAMPS:
     B.append(box(x - 48, y - 8, Z1 - 4, x + 48, y + 8, Z1, "qvr_light"))
 
-# ---- the calibration spot and its stand (the player appears at 0 -288 facing north; the stand is on the right)
+# ---- the spot the player appears on (0 -288, facing north)
 B.append(box(-48, -336, 0, 48, -240, 1, "qvr_trim", "qvr_panel"))  # the spot: a mat, flush enough to walk over
-B.append(box(80, -344, 0, 96, -232, 64, "qvr_panel"))              # the stand; its buttons on its west face
 
 # ---- the pool: its floor, steps down along its west side (north end), the water
 B.append(box(px0, py0, BOTTOM, px1, py1, POOL_FLOOR, "qvr_wall", "qvr_panel"))
@@ -120,41 +116,6 @@ B.append(ramp(-240, 460, -80, 620, 64, "qvr_wall", "qvr_floor"))
 # ---- things to pick up: a table in the north-west
 B.append(box(-448, 352, 0, -320, 416, 32, "qvr_trim", "qvr_panel"))
 
-# ---- the setting panels on the west wall, and the south wall's panel
-PANEL_X = X0 + 16  # the panels' face (facing +x)
-B.append(box(X0, -416, 0, PANEL_X, -32, 96, "qvr_panel"))
-B.append(box(X0, 32, 0, PANEL_X, 416, 96, "qvr_panel"))
-B.append(box(-96, Y0, 0, 96, Y0 + 16, 96, "qvr_panel"))
-
-
-def button(label, command, x0, y0, z0, x1, y1, z1, angle, scale="0.2"):
-    """A func_button running `command` (buttonEffect 3), `label` on its face; pushed towards `angle`."""
-    E.append(entity({
-        "classname": "func_button", "buttonEffect": "3", "targetname": command + "\\n", "worldtext": label,
-        "worldtext_halign": "1", "worldtext_scale": scale, "angle": str(angle), "wait": "1", "speed": "50",
-        "lip": "4", "sounds": "1"}, [box(x0, y0, z0, x1, y1, z1, "qvr_button")]))
-
-
-def west_buttons(entries, y_first, step=56):
-    """Buttons along a west panel, `step` apart, their faces 8 out from the panel, pushed west (angle 180)."""
-    for i, (label, key) in enumerate(entries):
-        yc = y_first + step * i
-        button(label, f"vr_setup_option {key}", PANEL_X, yc - 16, 24, PANEL_X + 8, yc + 16, 56, 180)
-
-
-# (No main hand: each side is its own setting, archive/ROUND21.md "Handedness: separate options".)
-west_buttons([("TURNING", "turning"), ("TURN SPEED", "turnspeed"), ("MOVE TOWARDS", "movedir"),
-              ("SWAP STICKS", "sticks"), ("RUN OR WALK", "run"), ("TELEPORT", "teleport"), ("SWIMMING", "swim")], -392)
-west_buttons([("GADGET ARM", "gadget"), ("TORCH SIDE", "torch"), ("WORLD SCALE", "scale"), ("BODY", "body"),
-              ("HUD", "hud"), ("CROSSHAIR", "crosshair"), ("WEAPON GRIP", "grip")], 56)
-# the stand (west face at x 80, pushed east: angle 0)
-button("START\\nCALIBRATION", "vr_setup here", 72, -328, 24, 80, -296, 56, 0)
-button("POSITION", "vr_setup_option position", 72, -280, 24, 80, -248, 56, 0)
-# the south wall's panel (its face at y Y0 + 16, facing north; pushed south: angle 270)
-button("NEW GAME", "campaign 1; map start", -72, Y0 + 16, 24, -40, Y0 + 24, 56, 270)
-button("VR HUB", "map vrstart", 40, Y0 + 16, 24, 72, Y0 + 24, 56, 270)
-
-
 def board(text, x, y, z, angle, scale="0.3", halign="1"):
     """A text board (func_worldtext_banner) facing `angle`; its lines split with \\n, pages with $."""
     E.append(entity({"classname": "func_worldtext_banner", "worldtext": text, "worldtext_halign": halign,
@@ -162,19 +123,8 @@ def board(text, x, y, z, angle, scale="0.3", halign="1"):
 
 
 N = "\\n"
-board(N.join(["VR TEST HALL", "", "The buttons on the walls change the main",
-              "options: each press steps to the next", "choice, shows it on your wrist, and saves it."]),
-      0, -144, 88, 270, "0.35")
-board(N.join(["West: turning, moving, body, HUD.", "East: a pool. North-east: climbing.",
-              "North-west: things to pick up."]), 0, -144, 62, 270, "0.3")
-board(N.join(["CALIBRATE AGAIN", "START CALIBRATION: all of it.", "", "Body only:", "{menu:Body Calibration}", "",
-              "Height only:", "{menu:Options - Height and Hand Calibration>Set Height Now}"]), 88, -288, 104, 180, "0.2")
-board(N.join(["MOVING AND TURNING", "", "SWAP STICKS: the right stick moves.", "",
-              "More: {menu:Options - Comfort, Teleport and Turning>Turning Mode}", "and {menu:Locomotion}"]),
-      PANEL_X + 1, -224, 136, 0, "0.3")
-board(N.join(["BODY AND DISPLAY", "", "Gadget arm, torch side and more:", "{menu:Body and Display}", "",
-              "Hands not where your controllers are?", "{menu:Hand/Gun Calibration}"]),
-      PANEL_X + 1, 224, 136, 0, "0.3")
+board("VR TEST HALL", 0, -144, 88, 270, "0.35")
+board(N.join(["East: a pool. North-east: climbing.", "North-west: things to pick up."]), 0, -144, 66, 270, "0.3")
 board(N.join(["SWIMMING", "Stroke with your arms, or use the stick.", "Steps at the north end.", "",
               "{menu:Swimming}"]), 200, -256, 88, 180, "0.3")
 board(N.join(["CLIMBING", "Grip a rung or a ledge with an empty", "hand and pull yourself up; let go to drop.",
@@ -185,7 +135,6 @@ board(N.join(["PARRYING", "Hold a weapon across a blow.", "Blocks stop melee att
               "Stops attacks, recovery: {menu:Parry and Bash}"]), -464, Y1 - 1, 184, 270, "0.25")
 board(N.join(["LOOKS AND SPEED", "Render scale, upscaling: {menu:Headset}", "", "Graphics: {menu:Graphics}", "",
               "Wrist gadget: {menu:Wrist Gadget}"]), -96, Y1 - 1, 96, 270, "0.35")
-board(N.join(["START PLAYING", "NEW GAME starts Quake; VR HUB, the hub."]), 0, Y0 + 17, 88, 90, "0.3")
 
 # ---- the player, the things, the lights
 E.append(entity({"classname": "info_player_start", "origin": "0 -288 24", "angle": "90"}))

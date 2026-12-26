@@ -160,7 +160,7 @@ void option_f()
     {
         Con_Printf(
             "vr_setup_option <key> [preset]: steps a setting to its next preset (or to preset 0..n-1), prints it and "
-            "saves the config (the calibration room's buttons)\n");
+            "saves the config (a map's button can run it)\n");
         for (const Option& o : options)
         {
             syncOption(o);
