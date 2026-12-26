@@ -3,8 +3,6 @@
 #include <stdbool.h>
 #include "r_passes.h"
 // ---- E6
-// ---- E9
-bool VR_Weather_Gather (r_view_t *v) { (void) v; return false; }
 // ---- F2
 // ---- F3
 // ---- F4

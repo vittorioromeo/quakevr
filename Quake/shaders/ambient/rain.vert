@@ -10,7 +10,7 @@ QVR_BLOCK
 	vec4 Map;    // xy the rain map's corner, z one over a cell, w units a height step
 	vec4 MapDim; // xy its cells, zw the light's points
 	vec4 Look;   // x brightness, y the light left in the dark, z opacity, w most pixels across
-	vec4 Mode;   // xy the gusts' sway (units), z 1: splashes, w how plain (1; more seen from under a roof)
+	vec4 Mode;   // xy the gusts' sway (units), z unused, w how plain (1; more seen from under a roof)
 	vec4 Tint;   // rgb, w dynamic lights
 	vec4 Gust;  // xy a gust's slant: units further across for each unit down (vr_wind.hpp)
 	vec4 Dl[18]; // each: xyz radius, rgb, the spot's cone
@@ -101,7 +101,9 @@ void main()
     vec2 c;
     float fade = 1.0;
     float wide = Fall.w;
-    if (Mode.z < 0.5)
+    // Keep the drop and splash paths in separate programs. A uniform branch with early
+    // returns in both lost one path in the right eye with NVIDIA multiview.
+#ifndef RAIN_SPLASH
     {
         // A drop: its fall wrapped in the box's height, each time in another place across.
         int cls = QVR_INSTANCE & 3;
@@ -131,7 +133,7 @@ void main()
         }
         wide *= 0.75 + 0.5 * r.y;
     }
-    else
+#else
     {
         // A splash: each turn in another place, on whatever the map says the rain ends on there.
         float turn = Part.x + r.w;
@@ -173,6 +175,7 @@ void main()
         high = p + vec3(0.0, 0.0, 0.01);
         fade = 1.0 - s * s;
     }
+#endif
     float dist = length(EyePos - low);
     fade *= smoothstep(Box.z, Box.z * 2.5, dist) * (1.0 - smoothstep(Box.x * 0.75, Box.x, length(EyePos.xy - low.xy)));
     vec4 p0 = ViewProj * vec4(low, 1.0);

@@ -50,7 +50,6 @@ namespace
 {
 
 constexpr const char* cfgPath  = "textures/vr/detail.cfg";
-constexpr GLenum      unit     = GL_TEXTURE12; // DetailTex in gl_shaders.h
 constexpr za::SizeT   maxKinds = 16;
 // The fine octave: this many times smaller, off the coarse one's grid (DetailFactor).
 constexpr float fineScale = 3.7f;
@@ -95,8 +94,8 @@ za::Vector<DetailKind> kinds;
 za::Vector<Rule>       detailRules;
 bool                   cfgLoaded = false;
 
-GLuint array      = 0;
-bool   arrayTried = false;
+qvk_image array{};
+bool      arrayTried = false;
 
 // A texture's detail as the shader takes it (VR_DetailCall), and how it was chosen (vr_detail_list).
 struct Entry
@@ -312,11 +311,7 @@ void loadCfg()
 
 void deleteArray()
 {
-    if (array)
-    {
-        GL_DeleteNativeTexture(array);
-        array = 0;
-    }
+    qvk_image_destroy(&array);
     arrayTried = false;
 }
 
@@ -367,30 +362,21 @@ void buildArray()
     {
         pixels.resize(static_cast<za::SizeT>(size) * size * kinds.size(), 128); // kinds before the first image found
     }
-    glGenTextures(1, &array);
-    GL_BindNative(unit, GL_TEXTURE_2D_ARRAY, array);
-    glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
-    GL_TexImage3DFunc(GL_TEXTURE_2D_ARRAY,
-                      0,
-                      GL_R8,
-                      size,
-                      size,
-                      static_cast<GLsizei>(kinds.size()),
-                      0,
-                      GL_RED,
-                      GL_UNSIGNED_BYTE,
-                      pixels.data());
-    GL_ObjectLabelFunc(GL_TEXTURE, array, -1, "detail textures"); // (vr_vram_report)
-    glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
-    GL_GenerateMipmapFunc(GL_TEXTURE_2D_ARRAY);
-    glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
-    glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-    glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_WRAP_S, GL_REPEAT);
-    glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_WRAP_T, GL_REPEAT);
-    if (gl_max_anisotropy > 1.f)
+    const qvk_image_desc desc{.name   = "detail textures",
+                              .format = QVK_R8,
+                              .kind   = QVK_2D_ARRAY,
+                              .width  = size,
+                              .height = size,
+                              .layers = static_cast<int>(kinds.size()),
+                              .levels = -1,
+                              .use    = QVK_COPIED};
+    array = qvk_image_create(&desc);
+    for (int layer = 0; layer < desc.layers; ++layer)
     {
-        glTexParameterf(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MAX_ANISOTROPY_EXT, za::min(gl_max_anisotropy, 8.f));
+        const auto* start = pixels.data() + static_cast<za::SizeT>(layer) * size * size;
+        qvk_image_write(array, 0, layer, {0, 0, size, size}, start, 0);
     }
+    qvk_mips(qvk_stream_cmd(QVK_BEFORE), array, -1);
     Con_DPrintf("VR: detail textures: %d kinds, %d x %d\n", static_cast<int>(kinds.size()), size, size);
 }
 
@@ -695,11 +681,18 @@ void prepare()
     }
 }
 
+qvk_tex texture()
+{
+    return array.id && r_framedata.detail[0] > 0.f
+               ? qvk_sample(array, QVK_LINEAR | QVK_MIP_LINEAR | QVK_REPEAT | QVK_ANISO8)
+               : 0u;
+}
+
 } // namespace qvr::detail
 
 using namespace qvr;
 
-// R_SetupView: this view's settings for the world shader (Detail in the frame data) and the array on unit 12.
+// R_SetupView: this view's settings for the world shader (Detail in the frame data). VR_Weather_Gather binds the array.
 extern "C" void VR_DetailView(void)
 {
     if (!detail::cfgLoaded)
@@ -713,11 +706,10 @@ extern "C" void VR_DetailView(void)
         detail::buildArray();
     }
     const float end       = za::clamp(vr_detail_distance.value, 16.f, 1024.f);
-    r_framedata.detail[0] = on && detail::array ? za::clamp(vr_detail_strength.value, 0.f, 4.f) : 0.f;
+    r_framedata.detail[0] = on && detail::array.id ? za::clamp(vr_detail_strength.value, 0.f, 4.f) : 0.f;
     r_framedata.detail[1] = end / 3.f; // full within a third of it
     r_framedata.detail[2] = end;
     r_framedata.detail[3] = vr_detail_fine.value != 0.f ? detail::fineScale : 0.f;
-    GL_BindNative(detail::unit, GL_TEXTURE_2D_ARRAY, detail::array);
 }
 
 // R_AddBModelCall: a texture's detail for the world shader (Call.detail): s and t scales (s < 0: the axes swapped),

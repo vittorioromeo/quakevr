@@ -3011,6 +3011,7 @@ extern "C" void VR_ClientShutdown()
     ambwebs::shutdown();
     ambshafts::shutdown();
     weather::shutdown();
+    detail::onGameDirChanged(); // free the detail images and cached texture associations
     ambmoss::shutdown();
     treeboughs::shutdown();
     gpustats::stop();

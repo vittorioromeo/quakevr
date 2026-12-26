@@ -236,3 +236,13 @@ vr/vr_humstudio.cpp
 vr/vr_barrelmask.cpp
 vr/vr_highlights.cpp
 vr/vr_arenaxray.cpp
+# E9: rain, wet surfaces, weather studio and detail textures
+vr/vr_rain.cpp
+vr/vr_rain.hpp
+vr/vr_rainmap.cpp
+vr/vr_rainmap.hpp
+vr/vr_weather.cpp
+vr/vr_weather.hpp
+vr/vr_weatherstudio.cpp
+vr/vr_detail.cpp
+vr/vr_detail.hpp

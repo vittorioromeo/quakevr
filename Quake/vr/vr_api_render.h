@@ -117,7 +117,7 @@ extern "C"
                            float        scale); // cl_tent.c: ... and sets the trees' boughs alight (vr_treeboughs.cpp)
     void VR_WaterView(int contents, int* waterwarp); // R_SetupView, after r_waterwarp: the liquids' look this view (the
                                                      // eye in `contents`); may turn the warp off
-    void VR_DetailView(void); // R_SetupView: the detail textures' settings this view (frame data), their array on unit 12 (vr_detail.cpp)
+    void VR_DetailView(void); // This view's detail settings. VR_Weather_Gather supplies its texture array.
     struct texture_s;
     void VR_DetailCall(const struct texture_s* t,
                        float out[4]); // R_AddBModelCall: a texture's detail (s and t scales, strength, layer; zero: none)

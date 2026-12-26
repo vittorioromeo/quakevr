@@ -24,6 +24,8 @@
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/String/String.hpp"
 
+struct qvk_cmd;
+
 namespace qvr
 {
 class SeatStep;
@@ -133,12 +135,10 @@ void frame(const WorldStep& step);
 // just posted (S_MixKick), at every look: 2.2 ms a frame in ad_tears on a Quest 3 (fightsync, 2026-12-23).
 void soundFrame();
 void frame(const SeatStep& own); // each player's: the roof over them
-// Each view, before its world is drawn: the wet look's numbers bound (uniform block 6, the rain map's unit); the gate
-// the shader reads (the frame data's ambient light's w): 0 without it.
+// The wet look's gate in the frame data (ambient light's w).
 [[nodiscard]] float wetGate();
-void                bindWet();
 // The translucent pass, each view.
-void drawTranslucent();
+void drawTranslucent(qvk_cmd* cmd);
 void shutdown();
 void registerCommands();
 

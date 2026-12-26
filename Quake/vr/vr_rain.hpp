@@ -16,6 +16,8 @@
 
 #include <glm/vec3.hpp>
 
+struct qvk_cmd;
+
 namespace qvr
 {
 class SeatStep;
@@ -29,7 +31,7 @@ struct Weather;
 namespace qvr::rain
 {
 
-void draw(const weather::Weather& w);
+void draw(qvk_cmd* cmd, const weather::Weather& w);
 // Once a host frame in the rain: some of the drops near you on a liquid make a real ripple (water::addRipple), the rest
 // are the shader's rings.
 void ripples(const weather::Weather& w);

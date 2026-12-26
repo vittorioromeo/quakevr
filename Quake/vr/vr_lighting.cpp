@@ -3325,8 +3325,7 @@ extern "C" void VR_PushMapLights(void)
     r_framedata.shadowbias  = za::max(0.f, vr_shadow_bias.value);
     r_framedata.dlightangle = za::clamp(vr_dlight_angle.value, 0.f, 1.f);
 
-    ao::upload();       // dynamic ambient occlusion's occluders for this eye (vr_ao.cpp; uniform block 2)
-    weather::bindWet(); // ... and the wet look's (uniform block 6)
+    ao::upload(); // dynamic occluders for this eye
 
     if (!frameEnabled)
     {

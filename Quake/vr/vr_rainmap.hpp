@@ -20,6 +20,7 @@
 //   above it, for the drops; read again a few points a frame, so a lamp shot out goes dark in the rain too.
 #pragma once
 
+#include "vk/qvk.h"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
@@ -79,13 +80,15 @@ struct Fall
 // The first rained-on place straight above p within `reach` (a roof over your head, no bough): false: none.
 [[nodiscard]] bool roofAbove(const glm::vec3& p, float reach, glm::vec3& at);
 
-// Binds the map (the cells, then as many rows of their reach: vr_glsl_wet.h WetReach) to unit 19 and the light to unit
-// 6 and gives the shader's numbers (vr_rain.cpp); false: none.
+// The rain map (the cells, then their reach) goes in the view. Its light goes in the drops' draw block.
+// A gather uploads changed cells before the pass. Every eye, portal and seat uses the same grid.
 struct Binding
 {
+    qvk_tex   cells{}, light{};
     glm::vec4 map{0.f};  // xy its corner, z one over a cell, w units a height step
-    glm::vec4 dims{0.f}; // xy cells, zw one over the light texture's reach (0..1 over the map)
+    glm::vec4 dims{0.f}; // xy cells, zw light points
 };
-bool bind(Binding& out);
+void                         upload();
+[[nodiscard]] const Binding& textures();
 
 } // namespace qvr::rainmap
