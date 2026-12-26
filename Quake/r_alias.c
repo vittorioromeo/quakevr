@@ -852,7 +852,7 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 	else if (poseverttype == PV_IQM)
 		a.binds[ALIASBIND_POSES].r = (qvk_range) {model->meshvbo, (uint32_t) mainhdr->vboposeofs, (uint32_t) (sizeof (bonepose_t) * mainhdr->numbones * mainhdr->numposes)};
 	else
-		R_AliasPoses (model, mainhdr, poseverttype, &a, &ibuf.global.posebase, &ibuf.global.fracbase);
+		R_AliasPoses (mainhdr, poseverttype, &a, &ibuf.global.posebase, &ibuf.global.fracbase);
 	VR_AnimSmoothBuffers (ibuf.ent, 0, &a.binds[ALIASBIND_REST].r, &a.binds[ALIASBIND_SWINGS].r); // QVR: r_lerpmodels 3's swings (the model's rig: its rest pose, the instances' bones)
 	a.binds[ALIASBIND_DENTS].r = VR_DentRows (); // QVR: the flesh dents (Dents: vr/vr_dents.cpp)
 	a.binds[ALIASBIND_BARRELS].r = VR_BarrelMaskWords (); // QVR: hot barrels' masks (BarrelMasks: vr/vr_barrelmask.cpp)

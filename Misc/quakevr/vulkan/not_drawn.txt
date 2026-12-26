@@ -19,7 +19,6 @@ flatxhair_test.sh F5
 gles_render_test.sh H1
 marksplit_test.sh D1
 permdecal_test.sh F3
-plates_model_test.sh D3
 propshadow_test.sh E6
 seat_mixed_test.sh E2
 seat_render_test.sh E2
@@ -29,7 +28,6 @@ shotframe_test.sh C2
 spacewarp_test.sh E2
 stereo_single_es_test.sh E2
 taaparticles_test.sh E1
-vrarms_test.sh D3
 vrmessages_test.sh F6
 #
 # only these checks
@@ -38,14 +36,11 @@ dlmapviews_test.sh D1 seat [12]'s light on its walls
 flatads_test.sh F5 ^crosshair: drawn hipfire
 flathit_test.sh F5 ^(punch|marks|vignette):
 flathud_test.sh C5 ^pixels:
-flatpose_test.sh D3 ^near: the gun at the camera
 geomodrender_test.sh D1 crater's faces drawn|crater changed the frame|crater shows texture|r_lightmap 1:
 geomodsmall_test.sh D1 the hole itself seen
 glchip_test.sh H1 the third way gives a picture|ladder of ways|every program within the limits|no shader error
 hub_picture_test.py E10 picture|the gate draws it
 hub_transition_test.py E10 its picture taken
-reload/reload_test.sh D3 sights keep their colour|blood stays on it
 taa_attach_test.sh E3 dynamic resolution stepped
-teleporters/teleportrender_test.sh D3 the weapons drawn
 tutorial_steps_test.sh F6 screen drawn in the view
 waterzap_test.sh E2 _mock_

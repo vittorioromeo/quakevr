@@ -28,13 +28,13 @@ static void R_AliasMesh (const qmodel_t *model, const aliashdr_t *mainhdr, int p
 }
 
 // A vertex-animated model's poses: the whole buffer, read from their first element (BatchPoseBase, BatchFracBase)
-static void R_AliasPoses (const qmodel_t *model, const aliashdr_t *mainhdr, int poseverttype, aliasdraw_t *a, unsigned *posebase, unsigned *fracbase)
+static void R_AliasPoses (const aliashdr_t *mainhdr, int poseverttype, aliasdraw_t *a, unsigned *posebase, unsigned *fracbase)
 {
-	a->binds[ALIASBIND_POSES].r = qvk_all (model->meshvbo);
+	a->binds[ALIASBIND_POSES].r = a->d.vertices[0]; // R_AliasMesh already looked up the whole buffer
 	*posebase = (unsigned) (mainhdr->vbovertofs / (intptr_t) sizeof (meshxyz_t));
 	if (poseverttype != PV_QUAKE1)
 		return;
-	a->binds[ALIASBIND_FRACS].r = qvk_all (model->meshvbo); // the dequantised offsets (vr/vr_mdldequant.cpp)
+	a->binds[ALIASBIND_FRACS].r = a->d.vertices[0]; // the dequantised offsets (vr/vr_mdldequant.cpp)
 	*fracbase = (unsigned) (mainhdr->vbofracofs / (intptr_t) sizeof (unsigned));
 }
 
