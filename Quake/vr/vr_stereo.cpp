@@ -1507,6 +1507,8 @@ void shootEyes(const r_view_t* views, int count, const EyeFrame& f, const qvk_im
                {.on = true, .headText = vr_mirror_hide_hud_text.value == 0.f && !recordingClean()});
         shown[eye] = shownOf(one, layer, viewStates[eye]);
     }
+    // The last eye's between frames, whichever the window shows: tools and effects start from its vieworg.
+    r_refdef     = viewStates[1].refdef;
     renderingEye = false;
     return true;
 }
