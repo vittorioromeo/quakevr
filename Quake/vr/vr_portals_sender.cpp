@@ -23,11 +23,11 @@ namespace
 {
 struct Subscription
 {
-    bool     requested = false;
-    unsigned builds    = 0;
-    unsigned state     = 0;
-    int      next      = 0;
-    bool     walking   = false;
+    bool                                  requested  = false;
+    unsigned                              builds     = 0;
+    unsigned                              state      = 0;
+    int                                   next       = 0;
+    bool                                  walking    = false;
     bool                                  wantsPlain = false;
     int                                   cursor     = 0;
     za::Vector<teleport::PlainTeleporter> sent;
@@ -195,7 +195,7 @@ void sendScenes()
 {
     if (!hostedMap(mapresources::world()))
         return;
-    int count = -1;
+    int  count     = -1;
     bool havePlain = false;
     for (int i = 0; i < svs.maxclients; ++i)
     {

@@ -6,25 +6,21 @@
 R_Alias_Gather -- QVR
 
 What the models of a view need before its passes: the moving occluders' block (the world's shader reads it too), whether
-something translucent is in sight, whether a solid ghost is (it writes depth among the translucent: R_AliasWritesDepth)
+something translucent is in sight, whether a solid ghost is (it writes depth among the translucent)
 =================
 */
-static qboolean aliasghosts; // seat-shared: of the view gathered last
 bool R_Alias_Gather (r_view_t *v)
 {
 	int opaque, translucent, i;
 	entity_t **ents = R_GetVisEntities (mod_alias, true, &translucent);
 
-	aliasghosts = false;
-	for (i = 0; i < translucent && !aliasghosts; i++)
-		aliasghosts = VR_AliasSolidGhost (ents[i]) != 0;
+	for (i = 0; i < translucent && !v->direct && !v->wants_solid_ghost; i++) // (a direct view's one pass writes its depth anyway)
+		v->wants_solid_ghost = VR_AliasSolidGhost (ents[i]) != 0;
 	v->oit = v->oit || (translucent && !v->direct && R_GetEffectiveAlphaMode () == ALPHAMODE_OIT);
 	v->set.block[QVK_VB_OWN] = VR_AoBlock (v);
 	R_GetVisEntities (mod_alias, false, &opaque);
 	return opaque || translucent;
 }
-
-int R_AliasWritesDepth (void) { return aliasghosts; }
 
 /*
 =================

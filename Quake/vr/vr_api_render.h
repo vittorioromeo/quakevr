@@ -208,9 +208,13 @@ extern "C"
                         float part[4]); // VR_AliasInstance: its set, its skin's Quake size; your body's parts by bone
     void  VR_WaterFog(float fog[4], float skyfog[4]); // Fog_SetupFrame: an eye's fog in a liquid (vr_water.cpp)
     void VR_PostProcessView(void); // GL_PostProcess, program in use: the view's drawn size and its targets' map (PostView, SceneMap)
-    int VR_PostProcessWater(void); // GL_PostProcess, program in use: a view's underwater wobble and blur (an eye's, a
-                                   // flat screen's); splitscreen: the seats' tile draws (0: one)
-    void VR_PostProcessWaterTile(int i); // GL_PostProcess: draw i of VR_PostProcessWater's, its seat's tile and warp (scissored)
+    typedef struct // a draw of the post pass: postprocess.glsl's Water fields, and where it draws (GL's rows)
+    {
+        float params[4], proj[4], tile[4], fwd[3], left[3], up[3];
+        int   scissor[4];
+    } vr_postwater_t;
+    int VR_PostWater(vr_postwater_t* out); // VR_PostDraw, of the window: its underwater wobble and blur; how many
+                                           // draws, at most MAX_SPLITSEATS + 1 (splitscreen: a seat's tile each)
     void VR_WaterSeatDrawn(int seat); // SCR_DrawSeatPass after a seat's view: its warp kept for its tile's post-process
     void VR_WaterUiMaskFrame(int seats); // SCR_UpdateScreen before the views (seats: the views drawn): whether this
                                          // frame's 2D layers keep their coverage in alpha
@@ -382,7 +386,6 @@ extern "C"
     qvk_range VR_BarrelMaskWords(void); // storage 15: the hot barrels' triangle masks (vr_barrelmask.cpp)
     qvk_range VR_HumlookWords(void);    // storage 4: the armed humanoids' recolour masks (vr_humlook.cpp)
     qvk_range VR_DentRows(void); // storage 12: the flesh dents' rows, the changed ones written first (vr_dents.cpp)
-    int R_AliasWritesDepth(void); // r_alias.c: a solid ghost is among the gathered view's translucent models: V4 writes depth
     qvk_range VR_AoBlock(const struct r_view_s* v); // QVK_VB_OWN of the scene: the moving occluders (vr_ao.cpp)
     struct gltexture_s* VR_AliasSkinMask(const struct entity_s* e);
     void                VR_PrecacheSkinMasks(void);

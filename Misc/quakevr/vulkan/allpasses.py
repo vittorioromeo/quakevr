@@ -5,10 +5,13 @@
 
 Starts this tree's game with -vkallpasses under the validation layer, as the PC and as the weakest Quest (-vkmobile), and checks:
   - the made-up views of vr_allpasses (Quake/r_passes_test.c): one, two and four samples, one eye and two, the chain and the direct
-    path. Each one's printed list of passes is what the tables say for what it asks for; a direct view is one pass whatever is wanted;
-    every pass's triangle was read back where it belongs; the frustum of two eyes holds each eye's corners
+    path. Each one's printed list of passes, with their sample shading and foveation and with the hooks that would draw in each, is what
+    the tables say for what it asks for; a direct view is one pass whatever is wanted; every pass's triangle was read back where it
+    belongs, the reactive mark where it belongs in the stencil; the frustum of two eyes holds each eye's corners
   - the game's own view with every pass in it, with four samples and with one: its list, and the triangles in the images that
     vr_dump writes, read here
+  - splitscreen with one seat under water: the window's post pass wobbles that seat's tile and no other
+  - what no view uses any more is freed: the eyes' targets after VR, those of several samples after MSAA, an effect's after the effect
   - the layer was on and said nothing.
 --scenes: each flat scene of golden_scenes.py (null_scenes.py) as it is, then with every pass in it, layer on and silent.
 Last line: "allpasses: OK" (exit 0) or "allpasses: FAILED" (exit 1). About a minute each.
@@ -40,18 +43,37 @@ def fault(text):
 
 # ---- the tables, by hand
 
-def line(stream, name, eyes, samples, targets, step="1/1", flipped=False):
-    return 'PASS %s %s "%s" views %d samples %d%s; %s' % (stream, step, name, eyes, samples, " flipped" if flipped else "", "; ".join(targets))
+OPAQUE = ["VR_HiddenArea", "VR_PortalMask", "R_WorldPrepass", "R_World", "R_Alias", "R_Sprites", "R_Particles", "VR_SceneOpaque"]
+BLENDED = ["R_WaterTranslucent", "R_AliasTranslucent", "R_ParticlesTranslucent"]
+
+
+def line(stream, name, eyes, samples, targets, step="1/1", flipped=False, scene=""):
+    """scene: how a pass of the scene's is shaded (shaded's)."""
+    return 'PASS %s %s "%s" views %d samples %d%s%s; %s' % (stream, step, name, eyes, samples, scene, " flipped" if flipped else "", "; ".join(targets))
+
+
+def shaded(want, samples):
+    return (" shading 0.5" if "shade" in want and samples > 1 else "") + (" rate" if "rate" in want else "")
 
 
 def chain(want, eyes, samples, motion, tiler, scene="scene colors", bloom="test bloom"):
-    """V1 to V7 of a view that wants these: names of what lies between the scene's passes, and foam, late, oit, wash."""
+    """V1 to V7 of a view that wants these: names of what lies between the scene's passes, and foam, late, oit, wash, shade, rate, ghost."""
     several = samples > 1
-    scenes = []  # (index in the list, name) of the scene's passes: what the last one stores is known at the end
+    how = shaded(want, samples)
+    scenes = []  # (index in the list, name, reads its depth) of the scene's passes: what the last one stores is known at the end
     out = []
+    hooks = []  # that draw in the pass that is open
 
-    def scene_pass(name):
-        scenes.append((len(out), name))
+    def add(text):
+        if hooks:
+            out.append("DRAWS " + " ".join(hooks))
+            hooks.clear()
+        if text != "":
+            out.append(text)
+
+    def scene_pass(name, reads=False):
+        add("")
+        scenes.append((len(out), name, reads))
         out.append(None)
 
     def between(*names):
@@ -59,40 +81,54 @@ def chain(want, eyes, samples, motion, tiler, scene="scene colors", bloom="test 
             if n not in want:
                 continue
             if n == "distances":
-                out.append(line("views", "distances", eyes, 1, ["vr scene distances discard/store"]))  # V2
+                add(line("views", "distances", eyes, 1, ["vr scene distances discard/store"]))  # V2
             elif n == "opaque":
-                out.append("HOOK opaque copy")  # V2b
+                add("HOOK opaque copy")  # V2b
             elif n == "halfsun":
-                out.append(line("views", "sun volume", eyes, 1, ["vr sun volume half clear/store"]))  # V3
+                add(line("views", "sun volume", eyes, 1, ["vr sun volume half clear/store"]))  # V3
             elif n == "halfparticles":
-                out.append(line("views", "particles (half size)", eyes, 1, ["vr particles (half size) clear/store"]))
+                add(line("views", "particles (half size)", eyes, 1, ["vr particles (half size) clear/store"]))
             elif n == "under" and not several:  # V5u
-                out.append(line("views", "particles (reverse order)", eyes, 1, ["test particles under clear/store", "scene depth/stencil load/store readonly"]))
+                add(line("views", "particles (reverse order)", eyes, 1, ["test particles under clear/store", "scene depth/stencil load/store readonly"]))
             elif n in ("haze", "trails"):
-                out.append("HOOK %s copy" % n)  # V5h
+                add("HOOK %s copy" % n)  # V5h
 
     of_distances = ("halfsun", "halfparticles", "under")
     scene_pass("opaque")
+    hooks += OPAQUE + ["R_Sky"]
     if "foam" in want:  # V1a
-        out.append(line("views", "distances", eyes, 1, ["vr scene distances discard/store"]))
+        add(line("views", "distances", eyes, 1, ["vr scene distances discard/store"]))
         scene_pass("opaque liquids")
+    hooks.append("R_WaterOpaque")
     before = len(out)
     between("distances", "opaque")
     if "late" not in want:
         between(*of_distances)
     if "oit" in want:  # V4
-        out.append(line("views", "oit", eyes, samples, ["oit accum clear/store", "oit revealage clear/store", "scene depth/stencil load/store readonly"]))
+        add(line("views", "oit", eyes, samples, ["oit accum clear/store", "oit revealage clear/store", "scene depth/stencil load/store" + ("" if "ghost" in want else " readonly")], scene=how))
+        hooks += BLENDED
     if len(out) > before:
         scene_pass("effects")
-    for split in ("haze", "trails"):
+    if "oit" not in want:
+        hooks += BLENDED
+    for split, hook in (("haze", "VR_Haze"), ("trails", "VR_BulletTrails")):
         if split in want:
             between(split)
             scene_pass("effects")
+        hooks.append(hook)
+    hooks.append("VR_SceneEffects")
     if "late" in want:
-        out.append(line("views", "distances", eyes, 1, ["vr scene distances discard/store"]))
+        add(line("views", "distances", eyes, 1, ["vr scene distances discard/store"]))
         between(*of_distances)
+    reads = "halfparticles" in want and not several  # their edges by the depth
+    if reads or "late" in want:
+        scene_pass("effects (depth read)" if reads else "effects", reads)
+    hooks += ["VR_SunVolume", "VR_SceneTranslucent"]
+    if reads:
         scene_pass("effects")
-    for i, (at, name) in enumerate(scenes):
+    hooks += ["VR_ArenaXray", "R_ViewModel", "R_DebugLines"]
+    add("")
+    for i, (at, name, reads) in enumerate(scenes):
         last = i == len(scenes) - 1
         load = "clear" if not i else "load"
         color = depth = mot = "store"
@@ -103,39 +139,50 @@ def chain(want, eyes, samples, motion, tiler, scene="scene colors", bloom="test 
         targets = ["%s %s/%s%s" % (scene, load, color, " > resolved scene colors" if resolve else "")]
         if motion:
             targets.append("taa motion%s %s/%s%s" % (" (samples)" if several else "", load, mot, " > taa motion" if resolve else ""))
-        targets.append("scene depth/stencil %s/%s%s" % (load, depth, " > resolved depth/stencil" if resolve and motion else ""))
-        out[at] = line("views", name, eyes, samples, targets)
+        targets.append("scene depth/stencil %s/%s%s%s" % (load, depth, " readonly" if reads else "", " > resolved depth/stencil" if resolve and motion else ""))
+        out[at] = line("views", name, eyes, samples, targets, scene=how)
     if "temporal" in want:
-        out.append("HOOK temporal")  # V6
+        add("HOOK temporal")  # V6
     if "wash" in want:  # V6w
-        out.append(line("views", "wash", eyes, 1, ["resolved scene colors load/store" if several else scene + " load/store"]))
+        add(line("views", "wash", eyes, 1, ["resolved scene colors load/store" if several else scene + " load/store"]))
+        hooks.append("VR_Wash")
+        add("")
     if "bloom" in want:  # V7
         out += [line("views", "bloom " + way, eyes, 1, ["%s %s discard/store" % (bloom, way)]) for way in ("down",) * 3 + ("up",) * 3]
     return out
 
 
 def direct(want, eyes, samples):
-    """The direct path's steps: one pass, whatever is wanted beside the volume and the finish."""
+    """The direct path's steps: one pass, whatever is wanted beside the volume and the finish. Opaque things before the sky, all of them."""
     several = samples > 1
     volume, finish, tile = "halfsun" in want and not several, "finish" in want and not several, "tile" in want and not several
     layer = " layer 1" if eyes == 1 else ""
     first, later = ("scene colors clear/drop", "scene colors load/drop") if tile or several else ("test output clear/store", "test output load/store")
     steps = [("direct", [first + layer + (" > test output" + layer if several else ""), "scene depth/stencil clear/drop"])]
+    draws = [OPAQUE + ["R_WaterOpaque", "R_Sky"] + BLENDED + ["VR_SceneEffects"]]
     if volume:
         steps.append(("direct: volume", [later + layer, "scene depth/stencil load/drop readonly tile"]))
+        draws.append(["VR_SunVolume"])
+    draws[-1] += ["VR_SceneTranslucent", "VR_ArenaXray", "R_ViewModel", "R_DebugLines"]
     if finish:
         steps.append(("direct: finish", ["test output %s/store%s tile" % ("discard" if tile else "load", layer)]))
-    return [line("eyes", name, eyes, samples, targets, "%d/%d" % (i + 1, len(steps)), True) for i, (name, targets) in enumerate(steps)]
+        draws.append(["VR_Finish"])
+    draws[-1] += ["VR_Wash", "VR_Ui"]
+    return [line("eyes", name, eyes, samples, targets, "%d/%d" % (i + 1, len(steps)), True, shaded(want, samples)) for i, (name, targets) in enumerate(steps)] + ["DRAWS " + " ".join(d) for d in draws]
 
 
 def literal():
     """Two of the lists written out, against a mistake in the two functions above."""
     everything = {"foam", "late", "oit", "wash", "distances", "opaque", "halfsun", "halfparticles", "haze", "trails", "under", "temporal", "bloom"}
-    assert [re.sub(r'PASS \S+ (\S+) "([^"]*)".*', r"\1 \2", s) for s in chain(everything, 2, 1, False, False)] == [
+    assert [re.sub(r'PASS \S+ (\S+) "([^"]*)".*', r"\1 \2", s) for s in chain(everything, 2, 1, False, False) if not s.startswith("DRAWS")] == [
         "1/1 opaque", "1/1 distances", "1/1 opaque liquids", "1/1 distances", "HOOK opaque copy", "1/1 oit", "1/1 effects", "HOOK haze copy", "1/1 effects", "HOOK trails copy", "1/1 effects",
-        "1/1 distances", "1/1 sun volume", "1/1 particles (half size)", "1/1 particles (reverse order)", "1/1 effects", "HOOK temporal", "1/1 wash", "1/1 bloom down", "1/1 bloom down", "1/1 bloom down",
+        "1/1 distances", "1/1 sun volume", "1/1 particles (half size)", "1/1 particles (reverse order)", "1/1 effects (depth read)", "1/1 effects", "HOOK temporal", "1/1 wash", "1/1 bloom down", "1/1 bloom down", "1/1 bloom down",
         "1/1 bloom up", "1/1 bloom up", "1/1 bloom up"]
-    assert chain(set(), 1, 4, False, False) == ['PASS views 1/1 "opaque" views 1 samples 4; scene colors clear/store > resolved scene colors; scene depth/stencil clear/store']
+    in_order = "VR_HiddenArea VR_PortalMask R_WorldPrepass R_World R_Alias R_Sprites R_Particles VR_SceneOpaque R_Sky R_WaterOpaque R_WaterTranslucent R_AliasTranslucent R_ParticlesTranslucent " \
+               "VR_Haze VR_BulletTrails VR_SceneEffects VR_SunVolume VR_SceneTranslucent VR_ArenaXray R_ViewModel R_DebugLines"
+    assert chain({"shade"}, 1, 4, False, False) == [
+        'PASS views 1/1 "opaque" views 1 samples 4 shading 0.5; scene colors clear/store > resolved scene colors; scene depth/stencil clear/store', "DRAWS " + in_order]
+    assert " ".join(s[6:] for s in chain(everything, 2, 1, False, False) if s.startswith("DRAWS")) == in_order + " VR_Wash"
 
 
 # ---- the game
@@ -184,6 +231,12 @@ def play(device, dumps, validate):
             if image == "resolved scene colors" and samples == 1 or image.startswith("oit") and samples > 1:
                 continue
             shots.append("vr_dump image %s 0 %s/%s_%d_%s.bin" % (image.replace(" ", "_"), dumps.as_posix(), device, samples, image.replace(" ", "_")))
+    lists = lambda name: "vr_dump list %s/%s_%s.tsv" % (dumps.as_posix(), device, name)  # noqa: E731
+    # Then what goes away again: the stand-ins while the view stays, VR, four samples.
+    shots += [lists("all"), "vr_allpasses off", "wait%d" % IDLE, lists("off"), "vr_enabled 1", "wait30", lists("vr"), "vr_enabled 0", "vid_fsaa 0", "wait%d" % IDLE, lists("flat")]
+    # Two seats, the first's view under water: with its wobble and without.
+    shots += ["disconnect", "wait5", "deathmatch 0", "coop 1", "maxplayers 4", "map e1m1", "wait90", "seat_mockpad 0 1", "seat_join 0", "wait160", "vr_allpasses on", "vr_water_seat_test 1 hold", "wait20",
+              "vr_dump image window 0 %s/%s_seat_wet.bin" % (dumps.as_posix(), device), "vr_water_wobble 0", "wait3", "vr_dump image window 0 %s/%s_seat_dry.bin" % (dumps.as_posix(), device)]
     script = ";".join(["vr_enabled 0", "gamma 1", "contrast 1", "vid_fsaa 0", "map e1m1", "wait60", *shots, "echo ALLPASSES_DONE", "toggleconsole", "quit"])
     p = subprocess.run([golden.BASH, KIT + "/run.sh", TREE.name, "-Script", script, "-ExtraArgs", "-vkdebug -vkgoon -vkallpasses" + (" -vkmobile" if device == "mobile" else ""),
                         "-Timeout", "200", "-Filter", "exit"], env=environment(validate), capture_output=True, text=True, encoding="utf-8", errors="replace")
@@ -191,6 +244,37 @@ def play(device, dumps, validate):
     if "exit=0" not in p.stdout + p.stderr:
         fault("%s: the game didn't end well: %s" % (device, (p.stdout + p.stderr)[-300:]))
     return log.read_text(encoding="utf-8", errors="replace").splitlines()
+
+
+IDLE = 320  # frames: more than r_passes_local.h's R_IDLE_FRAMES
+
+
+def check_seats(device, dumps):
+    """The window's two dumps, seat 1's tile above seat 2's (GL's rows: the last half of the bytes is the upper)."""
+    wet, dry = ((dumps / ("%s_seat_%s.bin" % (device, k))).read_bytes() for k in ("wet", "dry"))
+    middle = len(wet) // 2
+    first, second = (sum(a != b for a, b in zip(wet[at:at + middle], dry[at:at + middle])) for at in (middle, 0))
+    print("%s: one seat of two under water: its wobble changes %d bytes of its tile, %d of the other's" % (device, first, second))
+    if first < 1000 or second * 20 > first:
+        fault("%s: the wobble of a seat under water isn't in its tile, or not there alone" % device)
+
+
+def check_freed(device, dumps):
+    """The four lists of images at the end of play()."""
+    def images(name):
+        rows = [r.split("\t") for r in (dumps / ("%s_%s.tsv" % (device, name))).read_text(encoding="utf-8", errors="replace").splitlines()]
+        return [r for r in rows if len(r) > 3]
+
+    names = {n: [" ".join(r) for r in images(n)] for n in ("all", "off", "vr", "flat")}
+    has = lambda n, what: [r for r in names[n] if re.search(what, r) and "image empty" not in r]  # noqa: E731  (the core's own black ones)
+    side = r"oit accum|oit revealage|vr scene distances|vr sun volume half|vr particles \(half size\)|vr opaque scene"
+    for n, what, wanted in (("all", side, True), ("all", r"scene colors.*2DMS", True), ("off", side, False), ("off", r"scene colors.*2DMS", True), ("vr", r"scene colors.*2DMS", True),
+                            ("flat", r"2DMS", False), ("flat", r"scene colors|resolved depth|taa motion", False)):
+        found = has(n, what)
+        if bool(found) != wanted:
+            fault("%s: the list \"%s\" has %s of /%s/%s" % (device, n, len(found), what, ": " + found[0][:120] if found else ""))
+    sizes = {n: len(rows) for n, rows in names.items()}
+    print("%s: images and buffers with every pass %d, without the stand-ins %d, in VR %d, flat with one sample %d" % (device, sizes["all"], sizes["off"], sizes["vr"], sizes["flat"]))
 
 
 IMAGES = ("resolved scene colors", "oit accum", "oit revealage", "composite colors", "window")
@@ -224,7 +308,7 @@ def check_dump(device, samples, image, text, path):
         return fault("%s: %s" % (device, text))
     width, height, kind = int(m[1]), int(m[2]), m[3]
     data = path.read_bytes()
-    scene = {0: mark_color(0), 1: mark_color(1), 2: mark_color(2), 3: mark_color(3), 4: mark_color(4), 5: mark_color(5), 8: mark_color(8), 9: mark_color(9)}
+    scene = {0: mark_color(0), 1: mark_color(1), 2: mark_color(2), 3: mark_color(3), 4: mark_color(4), 5: mark_color(5), **({6: mark_color(6)} if samples == 1 else {}), 8: mark_color(8), 9: mark_color(9)}
     wanted = {"oit accum": {8: mark_color(8)}, "oit revealage": {8: [0, 0, 0]}, "window": {**scene, 10: mark_color(10)}}.get(image, scene)
     wrong = 0
     for cell, color in wanted.items():
@@ -251,6 +335,7 @@ def compare(where, got, wanted):
 def check(device, lines, dumps, validate):
     tiler = device == "mobile"
     cases = {"chain": 0, "direct": 0}
+    seen = {"shade": 0, "rate": 0, "ghost": 0, "motion": 0}
     good, verdict, on, errors = 0, None, None, None
     i = 0
     while i < len(lines):
@@ -261,13 +346,13 @@ def check(device, lines, dumps, validate):
         if m or play_samples:
             got = []
             while i < len(lines) and not re.match(r"ALLPASSES|PLAY|vr_dump", lines[i]):
-                if re.match(r"PASS|HOOK", lines[i]):
+                if re.match(r"PASS|HOOK|DRAWS", lines[i]):
                     got.append(lines[i])
                 i += 1
             if play_samples:
                 samples = int(play_samples[1])
                 want = {"foam", "late", "oit", "wash", "distances", "opaque", "halfsun", "halfparticles", "haze", "trails", "under", "temporal", "bloom"}
-                wanted = chain(want, 1, samples, False, tiler)
+                wanted = [w for w in chain(want, 1, samples, False, tiler) if not w.startswith("DRAWS")]  # (in play the hooks really draw)
                 wanted += [line("views", "warp and scale", 1, 1, ["composite colors discard/store"])] if samples > 1 else []
                 wanted += [line("window", "window post", 1, 1, ["window discard/store"])]
                 if samples == 1:  # (nothing to resolve: the scene is drawn into the window's composite itself)
@@ -277,13 +362,16 @@ def check(device, lines, dumps, validate):
                 continue
             kind, samples, eyes, want = m[1], int(m[2]), int(m[3]), set(m[4].split())
             cases[kind] += 1
+            for one in want & seen.keys():
+                seen[one] += 1
             if kind == "direct":
                 wanted = direct(want, eyes, samples)
             else:
                 wanted = chain(want, eyes, samples, "motion" in want, tiler)
                 wanted.append(line("eyes", "post and UI", eyes, 1, ["test eyes discard/store" + (" layer 1" if eyes == 1 else "")], flipped=True))  # V8
+                wanted.append("DRAWS VR_Post VR_Ui")
                 if eyes == 1:
-                    wanted.append(line("window", "window post", 1, 1, ["test window discard/store"]))
+                    wanted += [line("window", "window post", 1, 1, ["test window discard/store"]), "DRAWS VR_Post"]
             good += compare("%s: %s" % (device, text), got, wanted)
             continue
         if re.match(r"ALLPASSES (OK|FAILED)", text):
@@ -303,15 +391,22 @@ def check(device, lines, dumps, validate):
                     fault("%s: %s" % (device, text))
                 continue
             path = pathlib.Path(f[1])
+            if "_seat_" in path.stem:
+                continue  # (check_seats)
             _, samples, image = path.stem.split("_", 2)
             check_dump(device, int(samples), image.replace("_", " "), text, path)
     print("%s: the made-up views' lists: %d of the chain and %d direct, %d as the tables" % (device, cases["chain"], cases["direct"], good))
+    print("%s: of them %s" % (device, ", ".join("%d with %s" % (n, k) for k, n in seen.items())))
+    check_freed(device, dumps)
+    check_seats(device, dumps)
     print("%s: %s" % (device, verdict))
     print("%s: layer on: %s; %s" % (device, on, errors))
     if not verdict or " OK" not in verdict:
         fault("%s: vr_allpasses' own verdict" % device)
     if cases["chain"] != 48 or cases["direct"] != 36:
         fault("%s: not all the views: 48 and 36 are meant" % device)
+    if seen["shade"] != 30 or seen["ghost"] != 6 or seen["motion"] != 18 or seen["rate"] != 30 and not tiler:
+        fault("%s: sample shading, foveation, the ghost hand or motion was not tried in every shape" % device)
     if validate and (not on or errors != "vk validation: 0 errors"):
         fault("%s: the layer was off or found something" % device)
 

@@ -4609,7 +4609,6 @@ reviewed:Quake/vr/iw/r_alias_forms.c|aliasshadowclipped 1
 reviewed:Quake/vr/iw/r_alias_forms.c|aliasview 1
 reviewed:Quake/vr/iw/r_alias_forms.c|aliaszrange 1
 reviewed:Quake/vr/iw/r_alias_hooks.c|aliasfirst 1
-reviewed:Quake/vr/iw/r_alias_hooks.c|aliasghosts 1
 reviewed:Quake/vr/iw/r_alias_hooks.c|aliasrest 1
 reviewed:Quake/vr/iw/r_alias_sortdepth.c|aliassortbusy 1
 reviewed:Quake/vr/iw/r_alias_sortdepth.c|aliassorted 1
