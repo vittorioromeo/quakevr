@@ -335,6 +335,7 @@ struct Perf
     double             cpuBefore{0.0}; // the frames' median CPU time before the blasts
     int                tries{0};
     int                blasts{0};
+    int                spheres{0}; // a drill sweep counts promoted boxes, not missile outcomes
 };
 Perf perf; // seat-shared: the self-test's
 
@@ -369,6 +370,12 @@ void perfStart(edict_t* player, testkit::Tally& t, const char* name)
     perf.cpuBefore = cpu.empty() ? 0.0 : cpu[cpu.size() / 2];
     blastcarve::resetStats();
     bool ok = !spots.empty();
+    if (!strcmp(kind, "sweep"))
+    {
+        perf.spheres = Cmd_Argc() > 3 ? Q_atoi(Cmd_Argv(3)) : 0;
+        t.check(ok && perf.spheres > 0 && geomod::boxCount() == 0, name, "a sweep on an uncut map with walls to drill");
+        return;
+    }
     if (ok && !strcmp(kind, "rocket"))
     {
         ok          = rocketAt(player, 0);
@@ -607,7 +614,19 @@ bool perfCheck(testkit::Tally& t)
                    over,
                    all);
     }
-    t.check(st.carved == perf.blasts && st.refused == 0, "geomodx_perf", "every blast carved");
+    if (perf.spheres > 0)
+    {
+        // Each drill sphere promotes a box. Overlapping bores may have no breakable solid left
+        // to cut, so only some increment st.carved. None produces a missile outcome.
+        t.check(blasts == 0 && st.refused == 0 && st.carved > 0 && geomod::boxCount() == perf.spheres,
+                "geomodx_perf",
+                "every drill sphere promoted its box, with cuts and no refusals");
+        t.check(idle && blastcarve::pending() == 0, "geomodx_perf", "the sweep finished and its bakes settled");
+    }
+    else
+    {
+        t.check(st.carved == perf.blasts && st.refused == 0, "geomodx_perf", "every blast carved");
+    }
     t.check(ms <= budget, "geomodx_perf", va("no frame's carve work over %.1f ms", budget));
     return true;
 }

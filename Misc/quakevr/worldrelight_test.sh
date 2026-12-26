@@ -36,14 +36,16 @@ check $(grep -q "^Host_Error:" <<<"$log" && echo 0 || echo 1) "no Host_Error"
 S="vr_geomod 1;vr_geomod_protect 0;vr_blastmat 0;vr_geomod_rubble 0;r_particles 0;map vrstart;wait15;god;notarget"
 # carvefast4: ... and each group's model a commit takes from the pool the same as merged at the commit (ahead)
 # carvefast5: ... and each group's Box3D body updated in place the same shapes as its model's pieces (body)
-S="$S;vr_geomodx_test find 12;wait30;vr_geomodx_test ahead on;vr_geomodx_test body on;vr_geomodx_test sweep 0 40 6"
+S="$S;vr_geomodx_test find 12;wait30;vr_geomodx_test ahead on;vr_geomodx_test body on;vr_geomodx_test perf sweep 80;vr_geomodx_test sweep 0 40 6"
 # (two more walls: the one sweep's crater shows 18 cut faces, lighteven wants 20 and more to compare)
 S="$S;vr_geomodx_test sweep 4 20 6;vr_geomodx_test sweep 8 20 6"
 S="$S;vr_geomodx_test perfcheck same 99;vr_geomodx_test ahead;vr_geomodx_test body;$T same;vr_geomodx_test lighteven"
 S="$S;vr_geomod_net hash;echo worldrelight: done;toggleconsole;quit"
-log=$(bash $KIT/run.sh $AGENT -Script "$S" -Filter "^worldrelight|^geomodx: (sweep|ahead|body|lighteven)|^geomodx_(find|sweep|ahead|body|lighteven)|^geomodnet_hash|Host_Error" -Clean \
+log=$(bash $KIT/run.sh $AGENT -Script "$S" -Filter "^worldrelight|^geomodx: (sweep|ahead|body|lighteven)|^geomodx_(find|sweep|perf|ahead|body|lighteven)|^geomodnet_hash|Host_Error" -Clean \
 	-QuitOn "worldrelight: done|^Host_Error:" -Timeout 400 2>&1 | tr -d '\r')
 echo "$log" | grep -a "^worldrelight: \|^geomodx: sweep\|^geomodx: ahead\|^geomodx: lighteven\|FAIL"
+expect_verdict "$log" "geomodx_perf" "the sweep started on an uncut map"
+expect_verdict "$log" "geomodx_perf_same" "80 promoted boxes, no refusals, settled within the frame budget"
 expect_verdict "$log" "geomodx_sweep" "a sweep of vrstart: all of its spheres bored (40, 20 and 20)"
 expect_verdict "$log" "worldrelight_same" "a sweep of vrstart: every brush's light as a full rebake gives it"
 expect_verdict "$log" "geomodx_ahead" "the groups' models merged ahead: taken, and the same as merged at the commit"
@@ -58,10 +60,12 @@ check $(grep -q "^Host_Error:" <<<"$log" && echo 0 || echo 1) "no Host_Error (vr
 hash1=$(grep -a "^geomodnet_hash" <<<"$log" | tail -1)
 S2="${S/vr_geomodx_test ahead on;/vr_geomodx_test ahead on;vr_geomodx_test late 1;}"
 S2="${S2/;vr_geomod_net hash;echo worldrelight: done/;vr_geomodx_test late;vr_geomod_net hash;echo worldrelight: done}"
-log=$(bash $KIT/run.sh $AGENT -Script "$S2" -Filter "^worldrelight|^geomodx: (sweep|ahead|late)|^geomodx_(sweep|ahead|late)|^geomodnet_hash|Host_Error" -Clean \
+log=$(bash $KIT/run.sh $AGENT -Script "$S2" -Filter "^worldrelight|^geomodx: (sweep|ahead|late)|^geomodx_(sweep|perf|ahead|late)|^geomodnet_hash|Host_Error" -Clean \
 	-QuitOn "worldrelight: done|^Host_Error:" -Timeout 400 2>&1 | tr -d '\r')
 echo "$log" | grep -a "^worldrelight: \|^geomodx: sweep\|^geomodx: late\|^geomodnet_hash\|FAIL"
 hash2=$(grep -a "^geomodnet_hash" <<<"$log" | tail -1)
+expect_verdict "$log" "geomodx_perf" "the sweep started on an uncut map"
+expect_verdict "$log" "geomodx_perf_same" "80 promoted boxes, no refusals, settled within the frame budget"
 expect_verdict "$log" "geomodx_sweep" "the sweep again, all of it"
 expect_verdict "$log" "geomodx_late" "the light's slices late at half of the stops: steps put off, and done"
 expect_verdict "$log" "worldrelight_same" "... every brush's light as a full rebake gives it"
