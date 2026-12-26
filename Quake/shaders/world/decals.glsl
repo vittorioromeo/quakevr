@@ -1,8 +1,8 @@
 // the decals on the world's own surfaces (vr/vr_decals.cpp), applied in its shader as DOOM (2016)
 // and its clustered forward decals do: each pixel finds the decals over it and puts them on its texture, before its
 // light, where the parallax mapping moved it (so they follow the relief as the texture does, and take the light, the
-// sheen and the fog as it does). The decals are found in a grid over the world, 32 units a cell, hashed into buckets
-// (DecalGrid: [0] the buckets' mask, then each bucket's list's start << 8 | its length (255 at most: the marks whose
+// sheen and the fog as it does). The decals are found in a grid over the world, its cells hashed into buckets
+// (DecalGrid: [0] the buckets' mask + a cell's size << 24, then each bucket's list's start << 8 | its length (255 at most: the marks whose
 // cells there reach their rectangle, each listed in all its buckets or none: vr_decals.cpp worldBuckets), then the
 // lists). A decal is on a face turned towards its normal (60 degrees at most) whose plane passes within n.w of its
 // middle, over its rectangle (projected along its normal), as clipToWorld laid the meshes. Spreading (a pool, a run),
@@ -143,9 +143,10 @@ bool CarveAt(vec3 p, vec3 q, vec3 facing, vec3 dpdx, vec3 dpdy, vec2 tuv, vec2 d
 	bend = vec3(0.0);
 	dark = 1.0;
 	light = facing;
-	ivec3 c = ivec3(floor(p * (1.0 / 32.0)));
-	uint h = (uint(c.x) * 73856093u) ^ (uint(c.y) * 19349663u) ^ (uint(c.z) * 83492791u);
 	uint mask = DecalGrid[0];
+	ivec3 c = ivec3(floor(p / float(mask >> 24)));
+	mask &= 0xffffffu;
+	uint h = (uint(c.x) * 73856093u) ^ (uint(c.y) * 19349663u) ^ (uint(c.z) * 83492791u);
 	uint bucket = DecalGrid[1u + (h & mask)];
 	uint first = 2u + mask + (bucket >> 8), count = bucket & 255u;
 	if (count == 0u)
@@ -252,9 +253,10 @@ vec3 DecalsAt(vec3 p, vec3 q, vec3 facing, vec3 dpdx, vec3 dpdy, out vec3 out_bl
 	out_blood_m = vec3(1.0);
 	out_blood_cover = 0.0;
 	out_blood_fresh = 0.0;
-	ivec3 c = ivec3(floor(p * (1.0 / 32.0)));
-	uint h = (uint(c.x) * 73856093u) ^ (uint(c.y) * 19349663u) ^ (uint(c.z) * 83492791u);
 	uint mask = DecalGrid[0];
+	ivec3 c = ivec3(floor(p / float(mask >> 24)));
+	mask &= 0xffffffu;
+	uint h = (uint(c.x) * 73856093u) ^ (uint(c.y) * 19349663u) ^ (uint(c.z) * 83492791u);
 	uint bucket = DecalGrid[1u + (h & mask)];
 	uint first = 2u + mask + (bucket >> 8), count = bucket & 255u;
 	const vec2 inset = vec2(0.5 / 2048.0, 0.5 / 1280.0);

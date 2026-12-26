@@ -65,6 +65,7 @@
 #include "vr_ring.hpp"
 #include "vr_trace_client.hpp"
 
+#include "Zancle/Base/GetArraySize.hpp"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Macros.hpp"
 #include "Zancle/Base/SizeT.hpp"
@@ -191,8 +192,8 @@ struct Decal
     za::Vector<Corner> tris;              // its footprint clipped to the world's faces under it (clipToWorld)
     glm::vec3          normal{0.f};       // the surface's it was laid on,
     float              depth = 0.f;       // and how far from that plane a face takes it (clipToWorld)
-    // The world decal grid's buckets it is listed in (worldBuckets), for the grid of `bucketsMask` (0: not made yet):
-    // a mark keeps its place, so only the new ones are hashed when the grid is made again.
+    // The world decal grid's buckets it is listed in (worldBuckets), for the grid whose first word is `bucketsMask` (0:
+    // not made yet): a mark keeps its place, so only the new ones are hashed when the grid is made again.
     za::Vector<za::U32> buckets;
     za::U32             bucketsMask = 0;
     // The world faces it reaches (worldReachMark, questopt5-15), found for the reach base `reachOf` (0: not yet).
@@ -2311,10 +2312,15 @@ static_assert(sizeof(WorldDecal) == 96);
 static_assert(cellsPerRow == 8 && cellRows == 5 && atlasWidth == 2048 && atlasHeight == 1280,
               "QVR_DECAL_FUNCTIONS (vr_glsl.h) and the permanent layer's bake (vr_permdecals.cpp) have the atlas's layout");
 
-// The grid they are found in (DecalGrid): cells of 32 units, hashed into buckets as the shader hashes them. A mark is
-// listed in the buckets of the cells that reach its rectangle (at its full size, through the surface along its normal:
-// where the shader can find a pixel in it), each once (its memberships: Decal::buckets).
-constexpr float worldCell = 32.f;
+// The grid they are found in (DecalGrid): cells hashed into buckets as the shader hashes them. A mark is listed in the
+// buckets of the cells that reach its rectangle (at its full size, through the surface along its normal: where the shader
+// can find a pixel in it), each once (its memberships: Decal::buckets).
+// A pixel walks its cell's whole list, mostly to turn its marks down: the finest cells whose lists together stay short
+// enough to be made and sent each frame of a fight (worldListedMax; a fight on the Quest, 100 marks: 2.3 ms of GPU for the
+// walk in cells of 32 units, 1.1 in cells of 8). The grid's first word has the size: the buckets' mask + it << 24.
+constexpr int     worldCells[]   = {8, 16, 32};
+constexpr float   worldListedMax = 24576.f; // about 100 KB of lists
+constexpr za::U32 worldMaskBits  = 0xffffffu;
 // A bucket lists at most vr_decal_bucket_max marks (128 shipped; 255 at most: its header's length, 8 bits). Past that a
 // mark is left out of every bucket it is in, not only the full one: newest first, a mark is listed only if each of its
 // buckets has room. A pile of more marks than that on one cell loses its oldest whole, as the ring loses its oldest;
@@ -2329,8 +2335,7 @@ za::U32           worldBucketMarks    = worldBucketMarksMax; // the limit the la
     return static_cast<za::U32>(
         za::clamp(static_cast<int>(vr_decal_bucket_max.value), 1, static_cast<int>(worldBucketMarksMax)));
 }
-// The cells looked at: those of a mark's box, and as far again as the parallax mapping can move a pixel along a
-// surface (3 times its depth, vr_parallax_depth up to 4); listed, those that reach its rectangle.
+// How far the parallax mapping can move a pixel along a surface (3 times its depth, vr_parallax_depth up to 4).
 constexpr float worldReach = 12.f;
 
 [[nodiscard]] za::U32 worldCellHash(int x, int y, int z)
@@ -2376,9 +2381,34 @@ int     worldReachPerf  = 0; // seat-shared: the last grid's r_perf_off bits (wo
 za::U32 worldReachFaces = 0; // seat-shared: the world faces the last grid reaches (the stats)
 gfx::StorageBuffer worldReachBuffer; // seat-shared: the world's grid's
 
-// Mark `d`'s buckets in first-cell order, each once, into `out`: those of the cells reaching its rectangle. The stamp
-// table matches mask + 1.
-void worldBuckets(const WorldDecal& d, za::U32 mask, za::Vector<za::U32>& out)
+// Half the box, along a mark's u, v and n, in which the shader can find a pixel in it: its rectangle (a carved one: 3 radii,
+// CarveAt; one that turns, a drill's pit: its corners too), and along n as far as a face sloping 45 degrees from it goes.
+[[nodiscard]] glm::vec3 worldBox(const WorldDecal& d, bool turns)
+{
+    float au = d.u.w * 1.002f + 0.05f, av = d.v.w * 1.002f + 0.05f;
+    if (d.carve.x > 0.f)
+    {
+        const float el = d.carve.w > 7.5f ? za::max(d.u.w / za::max(d.v.w, 1e-3f), 1.f) : 1.f;
+        au             = za::max(au, 3.f * d.carve.y * el);
+        av             = za::max(av, 3.f * d.carve.y);
+    }
+    if (turns)
+    {
+        au = av = glm::length(glm::vec2{au, av});
+    }
+    return {au, av, d.n.w + za::max(worldReach, za::max(au, av))};
+}
+
+// About how many cells of `cell` units a mark of that box is listed in.
+[[nodiscard]] float worldListed(const glm::vec3& box, float cell)
+{
+    const glm::vec3 n = box * (2.f / cell) + 1.f;
+    return n.x * n.y * n.z;
+}
+
+// Mark `d`'s buckets (of cells of `cell` units) in first-cell order, each once, into `out`: those of the cells
+// reaching its box (worldBox). The stamp table matches mask + 1.
+void worldBuckets(const WorldDecal& d, const glm::vec3& box, float cell, za::U32 mask, za::Vector<za::U32>& out)
 {
     if (++worldStamp == 0)
     {
@@ -2386,18 +2416,16 @@ void worldBuckets(const WorldDecal& d, za::U32 mask, za::Vector<za::U32>& out)
         worldBucketStamp.assign(worldBucketStamp.size(), 0u);
         worldStamp = 1;
     }
-    const glm::vec3  c{d.centre};
-    const glm::vec3  extent = glm::abs(glm::vec3{d.u}) * d.u.w + glm::abs(glm::vec3{d.v}) * d.v.w +
-                              glm::abs(glm::vec3{d.n}) * d.n.w + glm::vec3{worldReach};
-    const glm::ivec3 lo{glm::floor((c - extent) * (1.f / worldCell))};
-    const glm::ivec3 hi{glm::floor((c + extent) * (1.f / worldCell))};
-    // A cell reaches the rectangle unless its box (a little larger: the shader's rounding) projected on the
-    // rectangle's length or width way misses it (the shader's own early-out, with room to spare; the projection
-    // along the other ways only lets more cells in).
-    const glm::vec3 u{d.u}, v{d.v};
-    const float     half   = worldCell * 0.5f + 0.25f;
-    const float     reachU = d.u.w * 1.002f + 0.05f + half * (za::fabs(u.x) + za::fabs(u.y) + za::fabs(u.z));
-    const float     reachV = d.v.w * 1.002f + 0.05f + half * (za::fabs(v.x) + za::fabs(v.y) + za::fabs(v.z));
+    const glm::vec3  c{d.centre}, u{d.u}, v{d.v}, n{d.n};
+    const glm::vec3  extent = glm::abs(u) * box.x + glm::abs(v) * box.y + glm::abs(n) * box.z + 0.25f;
+    const glm::ivec3 lo{glm::floor((c - extent) * (1.f / cell))};
+    const glm::ivec3 hi{glm::floor((c + extent) * (1.f / cell))};
+    // A cell reaches the box unless its own (a little larger: the shader's rounding) projected on the mark's length,
+    // width or normal misses it (the shader's own early-out, with room to spare).
+    const float half   = cell * 0.5f + 0.25f;
+    const float reachU = box.x + half * (za::fabs(u.x) + za::fabs(u.y) + za::fabs(u.z));
+    const float reachV = box.y + half * (za::fabs(v.x) + za::fabs(v.y) + za::fabs(v.z));
+    const float reachN = box.z + half * (za::fabs(n.x) + za::fabs(n.y) + za::fabs(n.z));
     for (int z = lo.z; z <= hi.z; z++)
     {
         for (int y = lo.y; y <= hi.y; y++)
@@ -2407,9 +2435,10 @@ void worldBuckets(const WorldDecal& d, za::U32 mask, za::Vector<za::U32>& out)
                 const glm::vec3 r = glm::vec3{static_cast<float>(x) + 0.5f,
                                               static_cast<float>(y) + 0.5f,
                                               static_cast<float>(z) + 0.5f} *
-                                        worldCell -
+                                        cell -
                                     c;
-                if (za::fabs(glm::dot(r, u)) > reachU || za::fabs(glm::dot(r, v)) > reachV)
+                if (za::fabs(glm::dot(r, u)) > reachU || za::fabs(glm::dot(r, v)) > reachV ||
+                    za::fabs(glm::dot(r, n)) > reachN)
                 {
                     continue;
                 }
@@ -2716,24 +2745,42 @@ void buildWorld()
         }
     }
 
-    // Buckets: twice the cells listed (at least 256), a power of two.
-    za::SizeT cells = 0;
+    // The finest cells whose lists fit (finer than the last grid's only with room to spare: each change of size lists
+    // every mark again), then the buckets: half the cells listed or more (a cell has several marks), at least 256, a
+    // power of two; as many as the last grid's while those will do.
+    int   cell  = worldGrid.empty() ? worldCells[0] : static_cast<int>(worldGrid[0] >> 24);
+    float cells = 0.f;
     {
         QVR_PROFILE("decal grid sizing");
-        for (const WorldDecal& w : worldDecals)
+        float listed[za::getArraySize(worldCells)]{};
+        for (za::SizeT k = 0; k < worldDecals.size(); k++)
         {
-            const glm::vec3 extent = glm::abs(glm::vec3{w.u}) * w.u.w + glm::abs(glm::vec3{w.v}) * w.v.w +
-                                     glm::abs(glm::vec3{w.n}) * w.n.w + glm::vec3{worldReach};
-            const glm::vec3 span   = glm::floor(extent * (2.f / worldCell)) + 2.f;
-            cells += static_cast<za::SizeT>(span.x * span.y * span.z);
+            const glm::vec3 box = worldBox(worldDecals[k], decals[k].pit != 0);
+            for (za::SizeT c = 0; c < za::getArraySize(worldCells); c++)
+            {
+                listed[c] += worldListed(box, static_cast<float>(worldCells[c]));
+            }
         }
+        za::SizeT c = 0;
+        while (c + 1 < za::getArraySize(worldCells) &&
+               listed[c] > (worldCells[c] < cell ? 0.5f * worldListedMax : worldListedMax))
+        {
+            c++;
+        }
+        cell  = worldCells[c];
+        cells = listed[c];
     }
     za::U32 buckets = 256;
-    while (buckets < 2 * cells && buckets < (1u << 20))
+    while (static_cast<float>(buckets) < 0.5f * cells && buckets < (1u << 20))
     {
         buckets <<= 1;
     }
-    const za::U32 mask = buckets - 1;
+    if (worldBucketStamp.size() > buckets && worldBucketStamp.size() <= 4 * buckets)
+    {
+        buckets = static_cast<za::U32>(worldBucketStamp.size());
+    }
+    const za::U32 mask  = buckets - 1;
+    const za::U32 shape = mask | static_cast<za::U32>(cell) << 24;
     {
         QVR_PROFILE("decal grid count");
         // Newest first, a mark is listed if each of its buckets has room (its header counts the marks listed in it,
@@ -2750,11 +2797,11 @@ void buildWorld()
         for (za::SizeT k = decals.size(); k-- > 0;)
         {
             Decal& d = decals[k];
-            if (d.bucketsMask != mask) // (new, or the grid's size changed)
+            if (d.bucketsMask != shape) // (new, or the grid's size changed)
             {
                 d.buckets.clear();
-                worldBuckets(worldDecals[k], mask, d.buckets);
-                d.bucketsMask = mask;
+                worldBuckets(worldDecals[k], worldBox(worldDecals[k], d.pit != 0), static_cast<float>(cell), mask, d.buckets);
+                d.bucketsMask = shape;
             }
             bool room = true;
             for (const za::U32 b : d.buckets)
@@ -2777,7 +2824,7 @@ void buildWorld()
     za::U32 total = 0;
     {
         QVR_PROFILE("decal grid prefix");
-        worldGrid[0] = mask;
+        worldGrid[0] = shape;
         for (za::U32 b = 0; b < buckets; b++)
         {
             const za::U32 n  = worldGrid[1 + b];
@@ -3464,7 +3511,7 @@ void count_f()
         worldBuilds);
     za::U32 occupied = 0, full = 0, largest = 0, longest = 0;
     za::Vector<za::U32> counts; // each bucket's marks (all of them: the grid lists them while each of a mark's has room)
-    counts.assign(worldGrid.empty() ? 0u : worldGrid[0] + 1u, 0u);
+    counts.assign(worldGrid.empty() ? 0u : (worldGrid[0] & worldMaskBits) + 1u, 0u);
     for (za::SizeT k = 0; k < decals.size(); k++)
     {
         if (!worldGrid.empty() && decals[k].bucketsMask == worldGrid[0]) // (hashed for the last grid made)
@@ -3482,10 +3529,12 @@ void count_f()
         largest = za::max(largest, counts[b]);
         longest = za::max(longest, worldGrid[1 + b] & 255u);
     }
-    const za::U32 listed = worldGrid.empty() ? 0u : static_cast<za::U32>(worldGrid.size()) - worldGrid[0] - 2u;
+    const za::U32 listed = worldGrid.empty() ? 0u
+                                             : static_cast<za::U32>(worldGrid.size()) - (worldGrid[0] & worldMaskBits) - 2u;
     Con_Printf(
-        "world decal grid: %d buckets, %u occupied, %u over %u marks (%u marks left out whole), %u the most "
+        "world decal grid: cells of %d units, %d buckets, %u occupied, %u over %u marks (%u marks left out whole), %u the most "
         "in one, %u the longest list; %u listed (the cells reaching each mark); %.1f KB marks, %.1f KB grid\n",
+        worldGrid.empty() ? 0 : static_cast<int>(worldGrid[0] >> 24),
         static_cast<int>(counts.size()),
         occupied,
         full,
