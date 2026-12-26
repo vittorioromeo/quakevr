@@ -225,7 +225,7 @@ def drawn_by(console):
 
 def single_problems(console, shots):
     """(problems, notes) of a --single run: which shots were drawn an eye a pass all the same, and why."""
-    said = re.split(r"^GOLDEN_SHOT$", console, flags=re.M)[1:]
+    said = re.split(r"^GOLDEN_SHOT *$", console, flags=re.M)[1:]
     if len(said) != shots:
         return ["vr_stereo_single: %d of %d shots said how they were drawn" % (len(said), shots)], []
     notes = []

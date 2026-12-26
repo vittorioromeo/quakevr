@@ -38,7 +38,9 @@ Headset at 35-36 C, battery 97-100%, on the charger.
 
 - The GPU ran at 640 MHz in the hub and in ad_magna. In the fight its clock went between 456 and 640, and once its level rose from 2 to 3
   for a part of a launch: that launch is the 0.55 (the other two pairs: 0.15 and 0.01). `report --notes` shows the clocks of each launch.
-- Take GL again beside Vulkan (`--apk gl=... --apk vk=...`): a day's temperature and driver are in these numbers.
+- **Take GL again beside Vulkan** (`--apk gl=... --apk vk=...`), in the same visit: the same APK gave the hub 13.8 and 12.8 ms in two
+  visits a day later, its twin beside it 0.1 off. The head is held, but the hands and the body stand a little otherwise from visit to visit.
+- A launch in which the headset's own menu had the focus draws nothing (0.6 ms): quest_ab.py makes it again.
 - Raw data: `qvr-kit/benchresults/vk_quest_ref`, `vk_quest_ref_fight` (a CSV of every frame, the logs, a picture of each scene).
   `vk_quest_gl`, `vk_quest_gl2` and the fight inside `vk_quest_ref` are worthless: the grunts stood behind the view.
 

@@ -206,7 +206,8 @@ def quantile(v, p):
 
 def measure(out, scenes):
     """numbers.json of a launch: per scene the figures of its blocks (each figure the median of the blocks'). A figure that a
-    fifth of a block's frames didn't give (a renderer without a GPU timer) is left out: never a zero."""
+    fifth of a block's frames didn't give (a renderer without a GPU timer) is left out: never a zero. RuntimeError: a block has
+    too few frames, or the headset's own menu had the focus in it (the game then shows its last frame again and draws nothing)."""
     blocks, name = {}, None
     with open(out + "/perf.csv", encoding="utf-8", errors="replace") as f:
         rows = csv.reader(l for l in f if not l.startswith("#"))
@@ -221,13 +222,17 @@ def measure(out, scenes):
                 continue  # (the mark's own frame belongs to neither side)
             if name:
                 blocks.setdefault(name, []).append(r)
-    runtime, clocks, mhz, temps, pid, scene = {}, {}, {}, {}, None, None
+    runtime, clocks, mhz, temps, pid, scene, session = {}, {}, {}, {}, None, None, "unknown"
     for l in open(out + "/qab.log", encoding="utf-8", errors="replace"):
         m = re.search(r"I/QuakeVR\s*\(\s*(\d+)\)", l)
         pid = m[1] if m else pid
         m = re.search(r"QAB (PART (\S+)|REST)", l)
         if m:
             scene = m[2]
+        m = re.search(r"\d session ([A-Z]+)\b", l)
+        session = m[1] if m else session
+        if scene and session != "FOCUSED":
+            raise RuntimeError(f"{out}: {scene}: the session was {session}, not FOCUSED: nothing drawn")
         m = re.search(r"VrApi\s*\(\s*(\d+)\): FPS=", l)
         if m and scene and m[1] == pid:
             runtime.setdefault(scene, []).append(float(re.search(r"App=([\d.]+)", l)[1]))
@@ -337,6 +342,7 @@ def run(a):
             if time.time() - waited > a.wait * 60:
                 print(f"NOT RUN: the headset was not free for {a.wait} minutes ({said})")
                 return 4
+            print(f"waiting for the headset: {said}", flush=True)
             time.sleep(30)
             continue
         visit, was, back = time.time(), None, True
