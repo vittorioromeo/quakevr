@@ -1130,6 +1130,10 @@ struct CarveTile
     const za::Vector<unsigned char>* removed  = nullptr;
 };
 
+// seat-shared: one scratch pair per navigation worker. A tile is finished before it starts another.
+thread_local za::Vector<int>           tileTris;
+thread_local za::Vector<unsigned char> tileAreas;
+
 bool buildTile(const Geometry&        g,
                const za::Vector<int>& bin,
                const za::Vector<int>& brushBin,
@@ -1149,72 +1153,70 @@ bool buildTile(const Geometry&        g,
     cfg.bmax[0]     = g.bmin.x + static_cast<float>(tx + 1) * tw + static_cast<float>(cfg.borderSize) * cfg.cs;
     cfg.bmax[1]     = g.bmax.y;
     cfg.bmax[2]     = g.bmin.z + static_cast<float>(ty + 1) * tw + static_cast<float>(cfg.borderSize) * cfg.cs;
-    za::Vector<int>           tris;
-    za::Vector<unsigned char> areas;
-    tris.reserve(bin.size() * 3);
-    areas.reserve(bin.size());
+    // Both meshes share these arrays. Erosion reuses the bytes after Recast has consumed the triangles.
+    auto& tris  = tileTris;
+    auto& areas = tileAreas;
+    tris.clear();
+    areas.clear();
+    const za::SizeT count = bin.size() + (carve ? carve->bin->size() : 0);
+    tris.reserve(count * 3);
+    areas.reserve(count);
     const za::Vector<unsigned char>* removed = carve ? carve->removed : nullptr;
-    for (const int t : bin)
+    const auto append = [&](const Geometry& geo, const za::Vector<int>& faces, const za::Vector<unsigned char>* skip)
     {
-        const auto i = static_cast<za::SizeT>(t);
-        if (removed)
-        {
-            const auto b = static_cast<za::SizeT>(g.triBrush[i]);
-            if (b < removed->size() && (*removed)[b])
-            {
-                continue; // (a carved brush's face: its pieces' are the carve's)
-            }
-        }
-        tris.pushBack(g.tris[i * 3]);
-        tris.pushBack(g.tris[i * 3 + 1]);
-        tris.pushBack(g.tris[i * 3 + 2]);
-        areas.pushBack(g.walkable[i]);
-    }
-    za::Vector<int>           carveTris;
-    za::Vector<unsigned char> carveAreas;
-    if (carve)
-    {
-        const Geometry& cg = *carve->geo;
-        for (const int t : *carve->bin)
+        for (const int t : faces)
         {
             const auto i = static_cast<za::SizeT>(t);
-            carveTris.pushBack(cg.tris[i * 3]);
-            carveTris.pushBack(cg.tris[i * 3 + 1]);
-            carveTris.pushBack(cg.tris[i * 3 + 2]);
-            carveAreas.pushBack(cg.walkable[i]);
+            if (skip)
+            {
+                const auto b = static_cast<za::SizeT>(geo.triBrush[i]);
+                if (b < skip->size() && (*skip)[b])
+                {
+                    continue;
+                }
+            }
+            tris.pushBack(geo.tris[i * 3]);
+            tris.pushBack(geo.tris[i * 3 + 1]);
+            tris.pushBack(geo.tris[i * 3 + 2]);
+            areas.pushBack(geo.walkable[i]);
         }
+    };
+    append(g, bin, removed);
+    const za::SizeT baseCount = areas.size();
+    if (carve)
+    {
+        append(*carve->geo, *carve->bin, nullptr);
     }
-    rcContext                 ctx{false};
-    bool                      ok = false;
-    za::Vector<unsigned char> band;
-    rcHeightfield*            hf    = rcAllocHeightfield();
-    rcCompactHeightfield*     chf   = rcAllocCompactHeightfield();
-    rcContourSet*             cset  = rcAllocContourSet();
-    rcPolyMesh*               pmesh = rcAllocPolyMesh();
-    rcPolyMeshDetail*         dmesh = rcAllocPolyMeshDetail();
+    rcContext             ctx{false};
+    bool                  ok    = false;
+    rcHeightfield*        hf    = rcAllocHeightfield();
+    rcCompactHeightfield* chf   = rcAllocCompactHeightfield();
+    rcContourSet*         cset  = rcAllocContourSet();
+    rcPolyMesh*           pmesh = rcAllocPolyMesh();
+    rcPolyMeshDetail*     dmesh = rcAllocPolyMeshDetail();
     do
     {
-        if (!hf || !chf || !cset || !pmesh || !dmesh || (areas.empty() && carveAreas.empty()))
+        if (!hf || !chf || !cset || !pmesh || !dmesh || areas.empty())
         {
             break;
         }
         if (!rcCreateHeightfield(&ctx, *hf, cfg.width, cfg.height, cfg.bmin, cfg.bmax, cfg.cs, cfg.ch) ||
-            (!areas.empty() &&
+            (baseCount &&
              !rcRasterizeTriangles(&ctx,
                                    g.verts.data(),
                                    static_cast<int>(g.verts.size() / 3),
                                    tris.data(),
                                    areas.data(),
-                                   static_cast<int>(areas.size()),
+                                   static_cast<int>(baseCount),
                                    *hf,
                                    cfg.walkableClimb)) ||
-            (!carveAreas.empty() &&
+            (areas.size() > baseCount &&
              !rcRasterizeTriangles(&ctx,
                                    carve->geo->verts.data(),
                                    static_cast<int>(carve->geo->verts.size() / 3),
-                                   carveTris.data(),
-                                   carveAreas.data(),
-                                   static_cast<int>(carveAreas.size()),
+                                   tris.data() + baseCount * 3,
+                                   areas.data() + baseCount,
+                                   static_cast<int>(areas.size() - baseCount),
                                    *hf,
                                    cfg.walkableClimb)))
         {
@@ -1236,7 +1238,7 @@ bool buildTile(const Geometry&        g,
         {
             markObstacles(ctx, *obstacles, cfg, *chf);
         }
-        if (!erodeWithBand(ctx, cfg.walkableRadius, narrowRadius, *chf, band))
+        if (!erodeWithBand(ctx, cfg.walkableRadius, narrowRadius, *chf, areas))
         {
             break;
         }
@@ -1306,10 +1308,11 @@ bool tileData(const TileSrc& t, const NavClass& c, const Settings& s, const za::
     p.detailVertsCount = dm.nverts;
     p.detailTris       = dm.tris;
     p.detailTriCount   = dm.ntris;
-    za::Vector<float>          verts, rads;
-    za::Vector<unsigned char>  dirs, areas;
-    za::Vector<unsigned short> flags;
-    za::Vector<unsigned>       ids;
+    za::SmallVector<float, 24>         verts;
+    za::SmallVector<float, 4>          rads;
+    za::SmallVector<unsigned char, 4>  dirs, areas;
+    za::SmallVector<unsigned short, 4> flags;
+    za::SmallVector<unsigned, 4>       ids;
     for (const Link& l : links)
     {
         verts.emplaceBackRange(l.pos, 6);
