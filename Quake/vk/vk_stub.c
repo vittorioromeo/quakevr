@@ -19,7 +19,13 @@
 #ifndef QVK_HAVE_VK_CHECK
 uint32_t vk_errors;
 char	 vk_errortext[1024];
-bool	 vk_errors_expected;
+bool	 vk_errors_expected, vk_checking;
+void	 vk_check_open (void) {}
+void	 vk_check_close (void) {}
+void	 vk_check_round (void) {}
+void	 vk_check_stencil (qvk_cmd *c, uint8_t stencil) { (void) c, (void) stencil; }
+void	 vk_check_buffer_write (qvk_range r, const char *what) { (void) r, (void) what; }
+void	 vk_check_image (const qvk_cmd *c, qvk_image i, int level, bool write, const char *what) { (void) c, (void) i, (void) level, (void) write, (void) what; }
 
 void vk_error (const char *fmt, ...) // a developer build's core stops here; the stub says it and goes on, since nothing is drawn anyway
 {
@@ -475,24 +481,20 @@ void qvk_native_end (qvk_cmd *c) { (void) c; }
 void vk_passes_break (void) {} // (they record nothing: nothing to interrupt)
 void vk_passes_resume (void) {}
 
-static qvk_cmd	passes[QVK_STREAMS]; // each stream's one open pass
 static qvk_view passviews[QVK_STREAMS];
 
 qvk_cmd *qvk_pass_begin (qvk_stream s, const qvk_pass *chain, int count)
 {
-	qvk_cmd *c = &passes[s];
+	qvk_cmd *c;
 	int		 i, t;
-	if (c->open)
-	{
-		vk_error ("pass \"%s\": its stream has \"%s\" open", chain[0].name, c->chain[c->step].name);
-		return NULL;
-	}
 	if (count < 1 || count > (int) countof (c->chain))
 	{
 		vk_error ("pass \"%s\": %d steps", chain[0].name, count);
 		return NULL;
 	}
-	memset (c, 0, sizeof (*c));
+	c = qvk_stream_cmd (s); // (an error when it has one open)
+	if (c->open)
+		return NULL;
 	for (i = 0; i < count; i++)
 	{
 		bool any = chain[i].depth.image.id != 0;
@@ -502,8 +504,10 @@ qvk_cmd *qvk_pass_begin (qvk_stream s, const qvk_pass *chain, int count)
 		if (!any)
 			vk_error ("pass \"%s\": no target", chain[i].name);
 	}
-	c->stream = s;
+	c->step = 0;
 	c->steps = count;
+	c->view = NULL;
+	vk_check_pass (c, true);
 	c->open = true;
 	return c;
 }
@@ -514,25 +518,42 @@ void qvk_pass_next (qvk_cmd *c)
 		vk_error ("pass \"%s\": no step after its %d", c->chain[c->step].name, c->steps);
 	else
 	{
+		vk_query_leave (c, false);
 		c->step++;
 		c->view = NULL;
 	}
 }
 
+static void EndPass (qvk_cmd *c, bool jumped)
+{
+	vk_query_leave (c, jumped);
+	c->open = false;
+	c->view = NULL;
+	vk_check_pass (c, false);
+}
+
 void qvk_pass_end (qvk_cmd *c)
 {
 	if (!c->open)
+	{
 		vk_error ("pass \"%s\" ended twice", c->chain[c->step].name);
-	else if (c->step + 1 != c->steps)
+		return;
+	}
+	if (c->step + 1 != c->steps)
 		vk_error ("pass \"%s\" ended at step %d of %d", c->chain[c->step].name, c->step + 1, c->steps);
-	c->open = false;
+	EndPass (c, false);
 }
 
 void qvk_passes_abort (void)
 {
 	int s;
 	for (s = 0; s < QVK_STREAMS; s++)
-		passes[s].open = false;
+	{
+		qvk_cmd *c = vk_stream (s);
+		if (c->open)
+			EndPass (c, true);
+		vk_query_abort (c);
+	}
 }
 
 void qvk_viewports (qvk_cmd *c, const qvk_rect *r, int count)
@@ -551,9 +572,9 @@ void qvk_clear_rect (qvk_cmd *c, int target, qvk_rect r, const float value[4])
 
 void qvk_stencil_default (qvk_cmd *c, uint8_t stencil)
 {
-	(void) stencil;
 	if (!c->open)
 		vk_error ("qvk_stencil_default: no pass open");
+	vk_check_stencil (c, stencil);
 }
 #endif
 
@@ -572,19 +593,12 @@ void qvk_set_view (qvk_cmd *c, const qvk_view *v)
 #ifndef QVK_HAVE_VK_DRAW
 void qvk_draw (qvk_cmd *c, const qvk_draw_desc *d)
 {
-	if (!c->open)
-		vk_error ("qvk_draw: no pass open");
-	else if (!c->view)
-		vk_error ("pass \"%s\": a draw before qvk_set_view", c->chain[c->step].name);
-	else if (!d->state)
-		vk_error ("pass \"%s\": a draw without a state", c->chain[c->step].name);
+	vk_check_draw (c, d);
 }
 
 void qvk_dispatch (qvk_cmd *c, const qvk_dispatch_desc *d)
 {
-	(void) d;
-	if (c->open)
-		vk_error ("qvk_dispatch in pass \"%s\"", c->chain[c->step].name);
+	vk_check_dispatch (c, d);
 }
 #endif
 

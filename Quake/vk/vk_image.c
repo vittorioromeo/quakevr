@@ -86,6 +86,11 @@ VkDescriptorSet		  vk_table;
 static VkDescriptorPool tablepool;
 static uint32_t		   *freeplaces, numfreeplaces, maxfreeplaces, nextplace;
 static vk_slots			images = {.bytes = sizeof (image_t)};
+static struct {
+	qvk_image	image;
+	qvk_view_of of;
+} *placeof; // what each place shows, for the checker, the recorder, dumps
+static uint32_t maxplaceof;
 static uint32_t		   *touched;
 static int				numtouched, maxtouched;
 static VkFormat			d24s8; // or what stands for it
@@ -588,14 +593,42 @@ VkImageView vk_image_view (qvk_image i, const qvk_view_of *v, bool attachment)
 
 VkImageView qvk_native_view (qvk_image i, const qvk_view_of *v) { return vk_image_view (i, v, false); }
 
-static uint32_t PartPlace (image_t *img, part_t *p)
+static uint32_t PartPlace (image_t *img, part_t *p, qvk_image i)
 {
 	if (p->place == NO_PLACE)
 	{
 		p->place = NewPlace ();
 		SetPlace (p->place, p->view, img->s.home);
+		if (p->place >= maxplaceof)
+		{
+			maxplaceof = q_max (maxplaceof * 2, q_max (p->place + 1, 1024u));
+			placeof = realloc (placeof, maxplaceof * sizeof (*placeof));
+			if (!placeof)
+				Sys_Error ("vk: out of memory");
+		}
+		placeof[p->place].image = i;
+		placeof[p->place].of = p->of;
 	}
 	return p->place;
+}
+
+bool vk_place_at (uint32_t place, qvk_image *i, qvk_view_of *v)
+{
+	if (place >= q_min (nextplace, maxplaceof))
+		return false;
+	*i = placeof[place].image;
+	*v = placeof[place].of;
+	return true;
+}
+
+int			vk_samplers (void) { return numsamplers; }
+qvk_sampler vk_sampler_at (uint32_t place) { return place < (uint32_t) numsamplers ? samplerkeys[place] : 0; }
+bool		vk_image_alive (qvk_image i) { return vk_slot_of (&images, i.id) != NULL; }
+
+vk_image_slot *vk_image_each (uint32_t *at, qvk_image *i)
+{
+	image_t *img = (image_t *) vk_slot_each (&images, at, &i->id);
+	return img ? &img->s : NULL;
 }
 
 static bool Sampled (const image_t *img)
@@ -622,7 +655,7 @@ qvk_tex qvk_sample_part (qvk_image i, qvk_sampler s, const qvk_view_of *v)
 	if (!p)
 		return SamplerPlace (s);
 	img->s.usedframe = qvk_frame_number ();
-	return PartPlace (img, p) | SamplerPlace (s);
+	return PartPlace (img, p, i) | SamplerPlace (s);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -735,6 +768,7 @@ void qvk_image_write (qvk_image i, int level, int layer, qvk_rect r, const void 
 		vk_error ("qvk_image_write: \"%s\" has %s", img->s.name, d->samples > 1 ? "several samples" : "depth");
 		return;
 	}
+	vk_check_image (NULL, i, level, true, "qvk_image_write");
 	tight = vk_texel_bytes (d->format) * (uint32_t) r.w;
 	rowbytes = rowbytes ? rowbytes : (int) tight;
 	most = (int) q_max (PIECE_BYTES / tight, 1u);
@@ -791,8 +825,10 @@ static void Clear (image_t *img, uint32_t id, const float rgba[4], uint32_t sten
 void qvk_image_clear (qvk_image i, const float rgba[4])
 {
 	image_t *img = Slot (i, "qvk_image_clear");
-	if (img && Writable (img, "qvk_image_clear"))
-		Clear (img, i.id, rgba, 0);
+	if (!img || !Writable (img, "qvk_image_clear"))
+		return;
+	vk_check_image (NULL, i, -1, true, "qvk_image_clear");
+	Clear (img, i.id, rgba, 0);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -878,7 +914,7 @@ qvk_image qvk_image_create (const qvk_image_desc *want)
 	img->fresh = true;
 	Touch (img, out.id);
 	vk_uploads (); // (the round isn't empty: it takes the image home)
-	img->s.whole = PartPlace (img, Part (img, NULL, false));
+	img->s.whole = PartPlace (img, Part (img, NULL, false), out);
 	if (VK_DEVELOPER)
 		Clear (img, out.id, loud, 0xCD);
 	return out;
@@ -1110,7 +1146,10 @@ void vk_images_close (void)
 		vkDestroySampler (vk.device, samplers[k], NULL);
 	free (freeplaces);
 	free (touched);
+	free (placeof);
 	freeplaces = touched = NULL;
+	placeof = NULL;
+	maxplaceof = 0;
 	numfreeplaces = maxfreeplaces = nextplace = 0;
 	numtouched = maxtouched = numsamplers = 0;
 	memset (dummies, 0, sizeof (dummies));

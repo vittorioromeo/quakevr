@@ -136,6 +136,8 @@ void qvk_copy (qvk_cmd *c, qvk_image toimage, int tolevel, int tolayer, int x, i
 		vk_error ("%s: a part of \"%s\" onto itself (level %d, layer %d)", what, to.slot->name, tolevel, tolayer);
 		return;
 	}
+	vk_check_image (c, fromimage, fromlevel, false, what);
+	vk_check_image (c, toimage, tolevel, true, what);
 	extent = (VkExtent3D) {(uint32_t) part.w, (uint32_t) part.h, 1};
 	if (tosamples == fromsamples)
 	{
@@ -169,6 +171,40 @@ void qvk_copy (qvk_cmd *c, qvk_image toimage, int tolevel, int tolayer, int x, i
 		vkCmdResolveImage2 (c->cb, &info);
 		Close (c, &to, &from, VK_PIPELINE_STAGE_2_RESOLVE_BIT);
 	}
+}
+
+// Rows into any image of one sample, with depth too, which qvk_image_write doesn't: self-tests and the replayer. `as`: the rows'
+// format, NONE for the image's own; R8UI for an image with a stencil means that.
+void vk_image_plant (qvk_cmd *c, qvk_image i, int level, int layer, qvk_format as, const void *rows)
+{
+	const char				*what = "vk_image_plant";
+	const VkPipelineStageFlags2 stage = VK_PIPELINE_STAGE_2_COPY_BIT;
+	VkBufferImageCopy2		 part = {.sType = VK_STRUCTURE_TYPE_BUFFER_IMAGE_COPY_2};
+	VkCopyBufferToImageInfo2 info = {
+		.sType = VK_STRUCTURE_TYPE_COPY_BUFFER_TO_IMAGE_INFO_2, .dstImageLayout = VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, .regionCount = 1, .pRegions = &part};
+	side_t	   s;
+	qvk_format raw;
+	qvk_range  r;
+	bool	   stencil;
+	if (!Outside (c, what) || !Side (&s, what, i, level, layer, (qvk_rect) {0, 0, 1, 1}, TO))
+		return;
+	stencil = as == QVK_R8UI && vk_has_stencil (s.slot->desc.format);
+	raw = stencil ? QVK_R8UI : s.slot->desc.format;
+	if (raw == QVK_D32F_S8 || (raw == QVK_D24_S8 && s.slot->format != VK_FORMAT_D24_UNORM_S8_UINT))
+		raw = QVK_D32F;
+	r = qvk_upload (NULL, vk_texel_bytes (raw) * (uint32_t) s.w * (uint32_t) s.h);
+	vk_convert (as ? as : s.slot->desc.format, rows, raw, qvk_ptr (r), (uint32_t) s.w * (uint32_t) s.h);
+	vk_check_image (c, i, level, true, what);
+	part.imageSubresource = Layers (&s);
+	if (raw != s.slot->desc.format || raw >= QVK_D16)
+		part.imageSubresource.aspectMask = stencil ? VK_IMAGE_ASPECT_STENCIL_BIT : VK_IMAGE_ASPECT_DEPTH_BIT;
+	part.imageOffset = At (&s, 0, 0);
+	part.imageExtent = (VkExtent3D) {(uint32_t) s.w, (uint32_t) s.h, 1};
+	info.srcBuffer = vk_buffer (r, &part.bufferOffset);
+	info.dstImage = s.slot->image;
+	vk_image_to (c, i, info.dstImageLayout, stage, VK_ACCESS_2_TRANSFER_WRITE_BIT);
+	vkCmdCopyBufferToImage2 (c->cb, &info);
+	vk_image_home (c, i, stage, VK_ACCESS_2_TRANSFER_WRITE_BIT);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -252,6 +288,8 @@ void qvk_scale (qvk_cmd *c, qvk_image toimage, int tolevel, int tolayer, qvk_rec
 		vk_error ("%s: a part of \"%s\" onto itself (level %d, layer %d)", what, to.slot->name, tolevel, tolayer);
 		return;
 	}
+	vk_check_image (c, fromimage, fromlevel, false, what);
+	vk_check_image (c, toimage, tolevel, true, what);
 	region.srcSubresource = Layers (&from);
 	region.dstSubresource = Layers (&to);
 	Corners (region.srcOffsets, &from, fr);
@@ -300,6 +338,8 @@ void qvk_mips (qvk_cmd *c, qvk_image i, int layer)
 	}
 	if (d->levels < 2 || !CanScale (what, &s, &s, true))
 		return;
+	vk_check_image (c, i, 0, false, what);
+	vk_check_image (c, i, -1, true, what);
 	range = (VkImageSubresourceRange) {VK_IMAGE_ASPECT_COLOR_BIT, 0, 1, (uint32_t) one, layer < 0 ? (uint32_t) vk_image_layers (d) : 1};
 	vk_image_to (c, i, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, VK_PIPELINE_STAGE_2_BLIT_BIT, VK_ACCESS_2_TRANSFER_READ_BIT);
 	for (level = 1; level <= d->levels; level++)
@@ -433,6 +473,7 @@ uint32_t qvk_read_later (qvk_cmd *c, qvk_image i, int level, int layer, qvk_rect
 		vk_error ("%s: \"%s\" has several samples, resolve it first", what, slot->name);
 		return 0;
 	}
+	vk_check_image (c, i, level, false, what);
 	// The same formats as qvk_read's: R8UI of an image with a stencil is the stencil, depth comes as float unless something else is asked for.
 	depth = d->format >= QVK_D16;
 	stencil = depth && as == QVK_R8UI && vk_has_stencil (d->format);

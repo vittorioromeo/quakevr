@@ -76,31 +76,6 @@ static qvk_format DepthRaw (const pic_t *p) // what a copy of its depth to a buf
 	return p->d.format == QVK_D32F_S8 || (p->d.format == QVK_D24_S8 && vk_image (p->i)->format != VK_FORMAT_D24_UNORM_S8_UINT) ? QVK_D32F : p->d.format;
 }
 
-// Into a depth image: qvk_image_write doesn't do that.
-static void Plant (pic_t *p, int level, int layer, const byte *rows)
-{
-	int						 w, h, layers;
-	uint32_t				 texels;
-	qvk_range				 r;
-	qvk_cmd					*c = qvk_stream_cmd (QVK_BEFORE);
-	VkBufferImageCopy2		 part = {.sType = VK_STRUCTURE_TYPE_BUFFER_IMAGE_COPY_2,
-									 .imageSubresource = {VK_IMAGE_ASPECT_DEPTH_BIT, (uint32_t) level, (uint32_t) layer, 1}};
-	VkCopyBufferToImageInfo2 info = {.sType = VK_STRUCTURE_TYPE_COPY_BUFFER_TO_IMAGE_INFO_2,
-									 .dstImage = vk_image (p->i)->image,
-									 .dstImageLayout = VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
-									 .regionCount = 1,
-									 .pRegions = &part};
-	Size (p, level, &w, &h, &layers);
-	texels = (uint32_t) w * (uint32_t) h;
-	r = qvk_upload (NULL, texels * vk_texel_bytes (DepthRaw (p)));
-	memcpy (qvk_ptr (r), rows, r.size);
-	part.imageExtent = (VkExtent3D) {(uint32_t) w, (uint32_t) h, 1};
-	info.srcBuffer = vk_buffer (r, &part.bufferOffset);
-	vk_image_to (c, p->i, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, VK_PIPELINE_STAGE_2_COPY_BIT, VK_ACCESS_2_TRANSFER_WRITE_BIT);
-	vkCmdCopyBufferToImage2 (c->cb, &info);
-	vk_image_home (c, p->i, VK_PIPELINE_STAGE_2_COPY_BIT, VK_ACCESS_2_TRANSFER_WRITE_BIT);
-}
-
 static pic_t MakePic (const char *name, qvk_format f, qvk_kind kind, int w, int h, int layers, int levels)
 {
 	pic_t				 p = {0};
@@ -126,7 +101,7 @@ static pic_t MakePic (const char *name, qvk_format f, qvk_kind kind, int w, int 
 			byte *rows = *Data (&p, level, layer) = (byte *) Need ((size_t) w * h * vk_texel_bytes (f));
 			Paint (f >= QVK_D16 ? DepthRaw (&p) : f, rows, (uint32_t) (w * h));
 			if (f >= QVK_D16)
-				Plant (&p, level, layer, rows);
+				vk_image_plant (qvk_stream_cmd (QVK_BEFORE), p.i, level, layer, DepthRaw (&p), rows);
 			else
 				qvk_image_write (p.i, level, layer, (qvk_rect) {0, 0, w, h}, rows, 0);
 		}
@@ -286,6 +261,7 @@ static void Resolves (void)
 		qvk_image_clear (b, none);
 		{
 			qvk_cmd *c = qvk_stream_cmd (QVK_BEFORE);
+			vk_check_image (c, a, -1, true, "the test");
 			vk_image_to (c, a, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, VK_PIPELINE_STAGE_2_CLEAR_BIT, VK_ACCESS_2_TRANSFER_WRITE_BIT);
 			for (layer = 0; layer < 3; layer++)
 			{
@@ -603,9 +579,10 @@ static void Gate (void)
 		// Meanwhile frames go on, write the image again and read others.
 		for (during = 0; !SDL_AtomicGet (&j.done) && during < 100000; during++)
 		{
-			const uint32_t small = qvk_read_later (qvk_stream_cmd (QVK_BEFORE), i, 0, 0, (qvk_rect) {0, 0, 512, 512}, QVK_FMT_NONE);
+			uint32_t small;
 			if (during < 4)
 				qvk_image_write (i, 0, 0, (qvk_rect) {0, 0, GATE_SIDE, 64}, rows + 64, 0);
+			small = qvk_read_later (qvk_stream_cmd (QVK_BEFORE), i, 0, 0, (qvk_rect) {0, 0, 512, 512}, QVK_FMT_NONE);
 			qvk_frame_end ();
 			qvk_read_free (small);
 		}
