@@ -23,6 +23,7 @@ void            qvk_device_hooks_add (const qvk_device_hooks *h);
 qvk_image       qvk_image_wrap (VkImage image, const qvk_image_desc *d, VkFormat create, VkImageLayout outside); // a runtime's image: handed over and given back in `outside`.
                                                                // d->use as its swapchain was made: without QVK_TILE_READ a chain that reads it is refused. Drawn into by flipped passes alone
 void            qvk_image_unwrap (qvk_image *i);               // its views die when the frames that use it are done; the runtime's swapchain after that
+VkImage         qvk_native_image (qvk_image i, VkFormat *format);
 VkImageView     qvk_native_view (qvk_image i, const qvk_view_of *v);
 VkCommandBuffer qvk_native_begin (qvk_cmd *c, const qvk_image *reads, int numreads, const qvk_image *writes, int numwrites); // reads sampled, writes GENERAL; outside passes
 void            qvk_native_end (qvk_cmd *c);                   // whatever it bound is forgotten

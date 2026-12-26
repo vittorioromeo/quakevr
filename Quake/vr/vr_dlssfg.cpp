@@ -1,15 +1,14 @@
-// vr_dlssfg.cpp -- NVIDIA DLSS Frame Generation in flat-screen play (vr_dlssfg.hpp; docs/vr-port/TEMPORAL.md 9b).
-
+// Native Vulkan frame generation for flat-screen play.
 #include "vr_dlssfg.hpp"
 #include "vr_dlss.hpp"
-#include "vr_d3dbridge.hpp"
+#include "vk/vk_pair.h"
 #include "vr_flathdr.hpp"
 #include "vr_api_render.h" // (VR_RenderingEye, VR_PortalDrawing)
 #include "vr_reflex.hpp"
 
 #if defined(_WIN32) && !defined(__ANDROID__)
     #include "q_windows.h"
-    #include <d3d12.h>
+    #include "vk/vk_ngx.hpp"
     #include "dlss/qvr_dlss_abi.h"
     #define QVR_DLSSFG 1
 #endif
@@ -19,7 +18,6 @@
 #include "common.h"
 #include "cvar.h"
 #include "cmd.h"
-#include "q_gl.h"
 #include "console.h"
 #include "screen.h"
 #include "render.h"
@@ -33,11 +31,8 @@
 #include "vr_flatplay.hpp"
 #include "vr_temporal.hpp"
 #include "vr_testkit.hpp"
-#include "vr_glutil.hpp"
 #include "vr_profile.hpp"
 #include "vr_tracy.h"
-#include "vr_api_fs.h" // (VR_GLShaderSource)
-#include "gl_texmgr.h"
 #include "cvars/vr_cvars_flat.hpp"
 #include "cvars/vr_cvars_misc_n.hpp"
 #include "cvars/vr_cvars_misc_f.hpp" // (vr_fixed_frames: the test's pacing check on the real clock only)
@@ -59,9 +54,9 @@ namespace qvr::dlssfg
 namespace
 {
 
-constexpr int         kUpscaleDlss = 4; // vr_flat_upscale's DLSS
-constexpr int         kSets = 2; // the frames' images alternate (the present thread may still copy the last ones)
-constexpr int         kMaxGenerated = 3;
+constexpr int         kUpscaleDlss  = 4; // vr_flat_upscale's DLSS
+constexpr int         kSets         = 2; // The motion test compares against the previous backbuffer.
+constexpr int         kMaxGenerated = QVK_MAX_GENERATED;
 constexpr const char* kNeedsDlss    = "Needs Upscaling: DLSS (its DLAA mode keeps the full resolution).";
 constexpr const char* kNoDll =
     "NVIDIA's nvngx_dlssg.dll isn't next to the game's exe (Quake VR doesn't ship it): run Setup again and tick "
@@ -81,14 +76,10 @@ constexpr const char* kSplit =
     return hdr ? 1.f / za::max(1.f, flathdr::brightest()) : 1.f;
 }
 
-// A frame's images, GL's rows (bottom first): the present draws them the right way up into the swapchain
-// (d3dbridge::Image), so GL has nothing to do after NGX and goes on with the next frame while it runs.
+// Render into the same row order throughout. The final pass flips for presentation.
 struct Set
 {
-    d3dbridge::Shared hudless;                  // the frame before the visor, crosshair and 2D pass
-    d3dbridge::Shared backbuffer;               // the finished frame
-    d3dbridge::Shared generated[kMaxGenerated]; // frame generation's output
-    unsigned          job = 0;                  // the present thread's job that last presented them
+    qvk_image hudless{}, backbuffer{}, generated[kMaxGenerated]{};
 };
 
 struct DlssfgTest
@@ -130,57 +121,52 @@ struct Bench
     double   lastPresent     = 0.0;
 };
 
-// The bench's GL timestamps: a frame's points in frame generation (read 8 frames later), ns on Direct3D's GPU clock
 enum Mark
 {
-    kHudlessBegin, // the HUD-less copy
+    kHudlessBegin,
     kHudlessEnd,
-    kPresentBegin, // the frame drawn: GL's part of the present
-    kCopied,       // the finished frame handed over
+    kPresentBegin,
+    kCopied,
+    kGenerateBegin,
+    kGenerateEnd,
     kMarks
 };
 constexpr int kMarkFrames = 8;
-struct GlFrame
-{
-    long long t[kMarks] = {}; // 0: not passed
-};
 struct Marks
 {
-    GLuint              queries[kMarkFrames][kMarks] = {};
-    bool                used[kMarkFrames][kMarks]    = {};
-    unsigned            frame                        = 0;
-    za::Vector<GlFrame> frames;
+    qvk_query         queries[kMarkFrames][kMarks / 2]{};
+    unsigned          frame = 0;
+    za::Vector<float> durations[kMarks / 2];
 };
 
 struct Fg
 {
-    bool              dllChecked          = false;
-    bool              dllMissing          = false;
-    bool              availabilityChecked = false;
-    const char*       why                 = nullptr;
-    char              whyText[224]        = {};
-    int               maxCount            = 1; // most frames generated between two real ones (NGX's MultiFrameCountMax)
-    Set               sets[kSets];
-    d3dbridge::Shared shown[2]; // the test's: the generated and the real frame as presented
-    int               w = 0, h = 0;
-    int               cur     = 0;
-    GLuint            readFbo = 0, drawFbo = 0;
-    bool              hdr          = false; // the images are R16G16B16A16_FLOAT, scRGB (flathdr's HDR output)
-    bool              hudlessTaken = false; // VR_FrameGenHudless took this frame's
-    bool              generated    = false; // the last present had generated frames (the FPS counter's multiplier)
-    bool              reset        = true;
-    double            lastTime     = 0.0;
-    double            times[5]     = {}; // the last real frames' intervals, in turn (0: none yet)
-    unsigned          timesIn      = 0;
-    unsigned          fgFrames     = 0;
-    unsigned          paused       = 0;
-    unsigned          fails        = 0;
-    char              failure[224] = {};
-    bool              shotWanted   = false;
-    char              status[192]  = {};
-    DlssfgTest        test;
-    Bench             bench;
-    Marks             marks;
+    bool        dllChecked          = false;
+    bool        dllMissing          = false;
+    bool        availabilityChecked = false;
+    const char* why                 = nullptr;
+    char        whyText[224]        = {};
+    int         maxCount            = 1; // most frames generated between two real ones (NGX's MultiFrameCountMax)
+    Set         sets[kSets];
+    qvk_image   shown[2]{}; // Tests render both presentations offscreen for pixel comparisons.
+    int         w = 0, h = 0;
+    int         cur          = 0;
+    bool        hdr          = false; // the images are R16G16B16A16_FLOAT, scRGB (flathdr's HDR output)
+    bool        hudlessTaken = false; // VR_FrameGenHudless took this frame's
+    bool        generated    = false; // the last present had generated frames (the FPS counter's multiplier)
+    bool        reset        = true;
+    double      lastTime     = 0.0;
+    double      times[5]     = {}; // the last real frames' intervals, in turn (0: none yet)
+    unsigned    timesIn      = 0;
+    unsigned    fgFrames     = 0;
+    unsigned    paused       = 0;
+    unsigned    fails        = 0;
+    char        failure[224] = {};
+    bool        shotWanted   = false;
+    char        status[192]  = {};
+    DlssfgTest  test;
+    Bench       bench;
+    Marks       marks;
 };
 Fg fg; // seat-shared: the one window's frame generation
 
@@ -280,24 +266,17 @@ Fg fg; // seat-shared: the one window's frame generation
 
 void freeTargets()
 {
-    for (int k = 0; k < kSets; k++)
-    {
-        d3dbridge::waitJob(fg.sets[k].job);
-    }
-    d3dbridge::idle();
     for (Set& s : fg.sets)
     {
-        d3dbridge::freeShared(s.backbuffer);
-        d3dbridge::freeShared(s.hudless);
-        for (int i = 0; i < kMaxGenerated; i++)
-        {
-            d3dbridge::freeShared(s.generated[i]);
-        }
-        s.job = 0;
+        qvk_image_destroy(&s.backbuffer);
+        qvk_image_destroy(&s.hudless);
+        for (auto& made : s.generated)
+            qvk_image_destroy(&made);
     }
-    d3dbridge::freeShared(fg.shown[0]);
-    d3dbridge::freeShared(fg.shown[1]);
+    for (auto& shown : fg.shown)
+        qvk_image_destroy(&shown);
     fg.w = fg.h = 0;
+    fg.reset    = true;
 }
 
 void fail(const char* what)
@@ -307,79 +286,69 @@ void fail(const char* what)
     Con_Printf("dlssfg: %s\n", fg.failure);
 }
 
-// `hdr`: HDR output's scRGB images (the swapchain's R16G16B16A16_FLOAT: the bridge copies them into it), else RGBA8
+[[nodiscard]] qvk_image makeImage(const char* label, bool write = false)
+{
+    const qvk_image_desc d{.name   = label,
+                           .format = fg.hdr ? QVK_RGBA16F : QVK_RGBA8,
+                           .kind   = QVK_2D,
+                           .width  = fg.w,
+                           .height = fg.h,
+                           .use    = static_cast<uint32_t>((write ? QVK_STORED : QVK_DRAWN) | QVK_COPIED)};
+    return qvk_image_create(&d);
+}
+
 [[nodiscard]] bool ensureTargets(int w, int h, bool hdr)
 {
-    if (fg.w == w && fg.h == h && fg.sets[0].backbuffer.d3d && fg.hdr == hdr)
-    {
+    if (fg.w == w && fg.h == h && fg.sets[0].backbuffer.id && fg.hdr == hdr)
         return true;
-    }
+    if (fg.w)
+        qvk_wait_idle(); // NGX may release a feature on the next evaluation.
     freeTargets();
-    constexpr int rgba8  = 28; // DXGI_FORMAT_R8G8B8A8_UNORM
-    constexpr int rgba16 = 10; // DXGI_FORMAT_R16G16B16A16_FLOAT
-    const int     format = hdr ? rgba16 : rgba8;
-    bool          ok     = true;
+    fg.w   = w;
+    fg.h   = h;
+    fg.hdr = hdr;
     for (Set& s : fg.sets)
     {
-        ok = ok && d3dbridge::makeShared(s.hudless, w, h, format) && d3dbridge::makeShared(s.backbuffer, w, h, format);
-        for (int i = 0; i < fg.maxCount && ok; i++)
+        s.hudless    = makeImage("frame generation scene");
+        s.backbuffer = makeImage("frame generation input");
+        for (int i = 0; i < fg.maxCount; ++i)
+            s.generated[i] = makeImage("interpolated frame", true);
+        if (!s.hudless.id || !s.backbuffer.id || !s.generated[fg.maxCount - 1].id)
         {
-            ok = d3dbridge::makeShared(s.generated[i], w, h, format, true);
+            freeTargets();
+            fail("Couldn't allocate the frame generation targets.");
+            return false;
         }
     }
-    if (!ok)
-    {
-        freeTargets();
-        fail("Couldn't make Frame Generation's shared textures.");
-        return false;
-    }
-    if (!fg.readFbo)
-    {
-        GL_GenFramebuffersFunc(1, &fg.readFbo);
-        GL_GenFramebuffersFunc(1, &fg.drawFbo);
-    }
-    fg.w     = w;
-    fg.h     = h;
-    fg.hdr   = hdr;
-    fg.reset = true;
     return true;
 }
 
-// The window's image into a frame generation input as the present shows it: HDR output's float target mapped to scRGB
-// and scaled by inputGain (fg.hdr), else GL's back buffer
-void windowInto(GLuint dst, int w, int h)
+void windowInto(qvk_image dst, int w, int h)
 {
-    GL_BindFramebufferFunc(GL_DRAW_FRAMEBUFFER, fg.drawFbo);
-    GL_FramebufferTexture2DFunc(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, dst, 0);
-    if (fg.hdr)
+    if (!flathdr::on())
     {
-        flathdr::drawTarget(nullptr, w, h, inputGain(true));
+        qvk_copy(qvk_stream_cmd(QVK_WINDOW), dst, 0, 0, 0, 0, qvk_window_image(), 0, 0, {0, 0, w, h});
         return;
     }
-    if (flathdr::on()) // (vr_flat_hdr_force 2: the window's image is the float target's SDR picture, which GL's back
-    {                  // buffer gets only at the frame's end: the copies are from the target)
-        flathdr::drawSdr(nullptr);
-        return;
+    const qvk_pass pass{.name = "frame generation input", .color = {{.image = dst, .load = QVK_DISCARD}}};
+    if (qvk_cmd* cmd = qvk_pass_begin(QVK_WINDOW, &pass, 1))
+    {
+        const qvk_view view{};
+        qvk_set_view(cmd, &view);
+        if (fg.hdr)
+            flathdr::drawTarget(cmd, w, h, inputGain(true));
+        else
+            flathdr::drawSdr(cmd);
+        qvk_pass_end(cmd);
     }
-    GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, 0);
-    GL_BlitFramebufferFunc(0, 0, w, h, 0, 0, w, h, GL_COLOR_BUFFER_BIT, GL_NEAREST);
 }
 
-void readFrom(GLuint tex)
-{
-    GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, fg.readFbo);
-    GL_FramebufferTexture2DFunc(GL_READ_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, tex, 0);
-    glReadBuffer(GL_COLOR_ATTACHMENT0);
-}
-
-void readPixels(GLuint tex, za::Vector<unsigned char>& out)
+void readPixels(qvk_image tex, za::Vector<unsigned char>& out)
 {
     out.resize(static_cast<size_t>(fg.w) * static_cast<size_t>(fg.h) * 4);
-    readFrom(tex);
-    glPixelStorei(GL_PACK_ALIGNMENT, 1);
-    glReadPixels(0, 0, fg.w, fg.h, GL_RGBA, GL_UNSIGNED_BYTE, out.data());
+    if (!qvk_read(tex, 0, 0, {0, 0, fg.w, fg.h}, QVK_RGBA8, out.data()))
+        fail("Couldn't read the frame generation image.");
 }
-
 [[nodiscard]] int pixelDiff(const unsigned char* a, const unsigned char* b)
 {
     return za::abs(a[0] - b[0]) + za::abs(a[1] - b[1]) + za::abs(a[2] - b[2]);
@@ -418,26 +387,23 @@ void readPixels(GLuint tex, za::Vector<unsigned char>& out)
 }
 
 // The test's HUD check (vr_dlssfg_test) and the review shots (vr_dlssfg_shot): the backbuffer, the HUD-less copy and
-// the first generated frame read back (GL's rows, all three); `prev`: the last real frame's set, `count` frames
+// the first generated frame read back (bottom-first rows, all three); `prev`: the last real frame's set, `count` frames
 // generated (the warp measure: each of them)
-// HDR output: the pixels of the two presented images that aren't what dlss/qvr_present.hlsl must give, in floats: the
+// HDR output: compare both images with the expected frame_generation_present.frag outputs in floats, the
 // real frame, and NGX's with every pixel the 2D pass drew on it, times the gain, to a half float's rounding.
 [[nodiscard]] int wrongHdrPixels(const Set& s, float gain)
 {
-    const auto read = [&](GLuint texture)
+    const auto read = [&](qvk_image tex)
     {
         za::Vector<float> out;
         out.resize(static_cast<size_t>(fg.w) * static_cast<size_t>(fg.h) * 4);
-        glBindTexture(GL_TEXTURE_2D, texture);
-        glGetTexImage(GL_TEXTURE_2D, 0, GL_RGBA, GL_FLOAT, out.data());
+        if (!qvk_read(tex, 0, 0, {0, 0, fg.w, fg.h}, QVK_RGBA32F, out.data()))
+            fail("Couldn't read the frame generation HDR image.");
         return out;
     };
-    GLint bound = 0;
-    glGetIntegerv(GL_TEXTURE_BINDING_2D, &bound);
-    const za::Vector<float> bb = read(s.backbuffer.gl), hud = read(s.hudless.gl), gen = read(s.generated[0].gl);
-    const za::Vector<float> shown = read(fg.shown[0].gl), presented = read(fg.shown[1].gl);
-    glBindTexture(GL_TEXTURE_2D, static_cast<GLuint>(bound));
-    const auto same = [&](const float* got, const float* want)
+    const za::Vector<float> bb = read(s.backbuffer), hud = read(s.hudless), gen = read(s.generated[0]);
+    const za::Vector<float> shown = read(fg.shown[0]), presented = read(fg.shown[1]);
+    const auto              same = [&](const float* got, const float* want)
     {
         bool ok = true;
         for (int c = 0; c < 3; c++)
@@ -464,32 +430,25 @@ void readPixels(GLuint tex, za::Vector<unsigned char>& out)
     return wrong;
 }
 
-void inspect(const Set& s, const Set& prev, int count, const d3dbridge::Image* images)
+void inspect(const Set& s, const Set& prev, int count, const qvk_pair& images)
 {
-    const int format = fg.hdr ? 10 : 28; // (the sets': ensureTargets)
-    for (int i = 0; i < 2; i++)          // (what the present thread draws, into textures GL can read)
+    for (int i = 0; i < 2; ++i)
     {
-        if ((!fg.shown[i].d3d && !d3dbridge::makeShared(fg.shown[i], fg.w, fg.h, format)) ||
-            !d3dbridge::drawImage(fg.shown[i], images[i == 0 ? 0 : count]))
-        {
-            return;
-        }
-    }
-    if (!d3dbridge::lockForGL())
-    {
-        return;
+        if (!fg.shown[i].id)
+            fg.shown[i] = makeImage("frame generation test");
+        qvk_pair_draw(fg.shown[i], &images, i == 0 ? 0u : static_cast<unsigned>(count), false);
     }
     za::Vector<unsigned char> bb, hud, gen, before;
-    readPixels(s.backbuffer.gl, bb);
-    readPixels(s.hudless.gl, hud);
+    readPixels(s.backbuffer, bb);
+    readPixels(s.hudless, hud);
     za::Vector<unsigned char> shown, presented;
-    readPixels(fg.shown[0].gl, shown);     // (the right way up: row y is GL's h - 1 - y)
-    readPixels(fg.shown[1].gl, presented); // (the real frame as presented: upright, HDR output unscaled)
-    readPixels(prev.backbuffer.gl, before);
+    readPixels(fg.shown[0], shown);     // (the right way up: row y comes from h - 1 - y)
+    readPixels(fg.shown[1], presented); // (the real frame as presented: upright, HDR output unscaled)
+    readPixels(prev.backbuffer, before);
     for (int i = count - 1; i >= 0; i--) // (the first last: `gen` the HUD check's and the shot's)
     {
         // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): count <= maxCount <= kMaxGenerated
-        readPixels(s.generated[i].gl, gen);
+        readPixels(s.generated[i], gen);
         if (fg.test.left > 0 && fg.test.left <= fg.test.total / 2 && vr_fixed_frames.value != 0.f)
         {
             const double err = warpError(before, bb, hud, gen);
@@ -510,7 +469,7 @@ void inspect(const Set& s, const Set& prev, int count, const d3dbridge::Image* i
         {
             const size_t px = i / 4;
             const size_t up = (static_cast<size_t>(fg.h - 1) - px / fg.w) * fg.w + px % fg.w;
-            // (what dlss/qvr_present.hlsl must give: the real frame, and NGX's with every pixel the 2D pass drew on it)
+            // The generated image must keep every HUD pixel from the real frame.
             const unsigned char* const want = pixelDiff(&bb[i], &hud[i]) != 0 ? &bb[i] : &gen[i];
             wrong += pixelDiff(&presented[up * 4], &bb[i]) != 0 || pixelDiff(&shown[up * 4], want) != 0 ? 1 : 0;
             if (pixelDiff(&bb[i], &hud[i]) > 48)
@@ -526,7 +485,7 @@ void inspect(const Set& s, const Set& prev, int count, const d3dbridge::Image* i
         fg.test.hudPixels   = hudPixels;
         fg.test.smeared     = smeared;
         fg.test.movedPixels = moved;
-        fg.test.wrongPixels = fg.hdr ? wrongHdrPixels(s, images[0].gain) : wrong; // (HDR: `wrong` is of clamped bytes)
+        fg.test.wrongPixels = fg.hdr ? wrongHdrPixels(s, images.gain) : wrong; // (HDR: `wrong` is of clamped bytes)
     }
     if (fg.shotWanted)
     {
@@ -545,24 +504,23 @@ void inspect(const Set& s, const Set& prev, int count, const d3dbridge::Image* i
 }
 
 #ifdef QVR_DLSSFG
-// The camera in D3D's clip conventions over GL's rows: y negated (the first row is GL's bottom, D3D's top), z to 0..1
-// unless GL's clip control already has it (reversed Z).
+// Inputs use bottom-first rows. Reflect clip Y, and map legacy depth if needed.
 void camera(const dlss::FrameInputs& in, QvrDlssFgEval& e)
 {
-    const float s         = in.reversedZ ? 1.f : 0.5f;
-    const float t         = in.reversedZ ? 0.f : 0.5f;
-    const float toD3d[16] = {1.f, 0.f, 0.f, 0.f, 0.f, -1.f, 0.f, 0.f, 0.f, 0.f, s, 0.f, 0.f, 0.f, t, 1.f};
-    float       fromD3d[16], invViewProj[16], a[16], b[16];
-    temporal::mul4(toD3d, in.proj, e.viewToClip);
-    if (!temporal::invert4(e.viewToClip, e.clipToView) || !temporal::invert4(toD3d, fromD3d) ||
+    const float s             = in.reversedZ ? 1.f : 0.5f;
+    const float t             = in.reversedZ ? 0.f : 0.5f;
+    const float toDisplay[16] = {1.f, 0.f, 0.f, 0.f, 0.f, -1.f, 0.f, 0.f, 0.f, 0.f, s, 0.f, 0.f, 0.f, t, 1.f};
+    float       fromDisplay[16], invViewProj[16], a[16], b[16];
+    temporal::mul4(toDisplay, in.proj, e.viewToClip);
+    if (!temporal::invert4(e.viewToClip, e.clipToView) || !temporal::invert4(toDisplay, fromDisplay) ||
         !temporal::invert4(in.viewProj, invViewProj))
     {
         e.reset = 1;
         return;
     }
-    temporal::mul4(toD3d, in.prevViewProj, a);
+    temporal::mul4(toDisplay, in.prevViewProj, a);
     temporal::mul4(a, invViewProj, b);
-    temporal::mul4(b, fromD3d, e.clipToPrevClip);
+    temporal::mul4(b, fromDisplay, e.clipToPrevClip);
     if (!temporal::invert4(e.clipToPrevClip, e.prevClipToClip))
     {
         e.reset = 1;
@@ -591,43 +549,29 @@ void testFrame();
 void mark(Mark m)
 {
     if (!marking())
-    {
         return;
-    }
-    Marks& k = fg.marks;
-    if (!k.queries[0][0])
-    {
-        GL_GenQueriesFunc(kMarkFrames * kMarks, &k.queries[0][0]);
-    }
-    GL_QueryCounterFunc(k.queries[k.frame % kMarkFrames][m], GL_TIMESTAMP);
-    k.used[k.frame % kMarkFrames][m] = true;
+    Marks&   k = fg.marks;
+    auto&    q = k.queries[k.frame % kMarkFrames][m / 2];
+    qvk_cmd* c = qvk_stream_cmd(QVK_WINDOW);
+    if (!(m & 1))
+        q = qvk_query_begin(c, QVK_Q_TIME, "frame generation");
+    else if (q.id)
+        qvk_query_end(c, q);
 }
 
-// The next frame's marks: the oldest frame's read first (`kMarkFrames` back: long finished)
 void nextMarks()
 {
     Marks& k = fg.marks;
-    k.frame++;
-    GlFrame f;
-    bool    any = false;
-    for (int m = 0; m < kMarks; m++)
+    ++k.frame;
+    for (int n = 0; n < kMarks / 2; ++n)
     {
-        bool& used = k.used[k.frame % kMarkFrames][m];
-        if (used)
-        {
-            GLuint64 ns = 0;
-            GL_GetQueryObjectui64vFunc(k.queries[k.frame % kMarkFrames][m], GL_QUERY_RESULT, &ns);
-            f.t[m] = static_cast<long long>(ns);
-            used   = false;
-            any    = true;
-        }
-    }
-    if (any)
-    {
-        k.frames.pushBack(f);
+        auto&    q = k.queries[k.frame % kMarkFrames][n];
+        uint64_t out[4]{};
+        if (q.id && qvk_query_done(q, out))
+            k.durations[n].pushBack(static_cast<float>(out[0]) * 1e-6f);
+        q = {};
     }
 }
-
 // A line of the bench's timeline: the values' median, 95th percentile and largest
 void printSpread(const char* what, za::Vector<float>& v)
 {
@@ -645,89 +589,15 @@ void printSpread(const char* what, za::Vector<float>& v)
                static_cast<int>(v.size()));
 }
 
-// The bench's GPU timeline: each frame's GL marks and the Direct3D command lists that began before the next frame's
-// present, on one clock, as ms from the moment GL had drawn the frame (kPresentBegin).
 void printTimeline()
 {
-    for (int i = 0; i < kMarkFrames; i++)
-    {
+    for (int i = 0; i < kMarkFrames; ++i)
         nextMarks();
-    }
-    const long long                offset = d3dbridge::gpuClockOffset();
-    za::Vector<d3dbridge::GpuSpan> spans;
-    spans.resize(4096);
-    spans.resize(static_cast<size_t>(d3dbridge::takeGpuSpans(spans.data(), static_cast<int>(spans.size()))));
-    d3dbridge::keepGpuSpans(false);
-    constexpr const char* const names[] = {"dlss", "frame generation", "present generated", "present real"};
-    constexpr int               works   = static_cast<int>(d3dbridge::Work::Count);
-    za::Vector<float>           begins[works], lengths[works], copies, hudless, period, gaps[2], lag[2];
-    const za::Vector<GlFrame>&  frames = fg.marks.frames;
-    constexpr auto              ms = [](long long ns) { return static_cast<float>(static_cast<double>(ns) * 1e-6); };
-    for (size_t i = 0; i + 1 < frames.size(); i++)
-    {
-        const long long* t    = frames[i].t;
-        const long long* next = frames[i + 1].t;
-        if (!t[kPresentBegin] || !next[kPresentBegin])
-        {
-            continue;
-        }
-        const long long begin = t[kPresentBegin] + offset;
-        const long long end   = next[kPresentBegin] + offset;
-        period.pushBack(ms(end - begin));
-        copies.pushBack(ms(t[kCopied] - t[kPresentBegin]));
-        if (t[kHudlessBegin])
-        {
-            hudless.pushBack(ms(t[kHudlessEnd] - t[kHudlessBegin]));
-        }
-        for (const d3dbridge::GpuSpan& s : spans)
-        {
-            if (s.begin >= begin && s.begin < end)
-            {
-                begins[static_cast<int>(s.work)].pushBack(ms(s.begin - begin));
-                lengths[static_cast<int>(s.work)].pushBack(ms(s.end - s.begin));
-            }
-        }
-    }
-    // (the images reach the swapchain: the generated one to its real one, and that one to the next generated one)
-    const long long cpuOffset = d3dbridge::cpuClockOffset();
-    const auto      shown     = [cpuOffset](const d3dbridge::GpuSpan& s)
-    { // (drawn by the GPU and its Present called, whichever is later)
-        return q_max(s.end, static_cast<long long>(s.called * 1e9) - cpuOffset);
-    };
-    const d3dbridge::GpuSpan* last = nullptr;
-    for (const d3dbridge::GpuSpan& s : spans)
-    {
-        if (s.work != d3dbridge::Work::PresentGenerated && s.work != d3dbridge::Work::PresentReal)
-        {
-            continue;
-        }
-        if (last && last->work != s.work)
-        {
-            gaps[s.work == d3dbridge::Work::PresentReal ? 0 : 1].pushBack(ms(shown(s) - shown(*last)));
-        }
-        if (s.began > 0.0)
-        {
-            const long long began = static_cast<long long>(s.began * 1e9) - cpuOffset;
-            lag[s.work == d3dbridge::Work::PresentReal ? 1 : 0].pushBack(ms(shown(s) - began));
-        }
-        last = &s;
-    }
-    printSpread("frame to frame", period);
-    printSpread("hudless copy, length", hudless);
-    printSpread("copies, length", copies);
-    for (int w = 0; w < works; w++)
-    {
-        char line[64];
-        q_snprintf(line, sizeof(line), "%s, begins", names[w]);
-        printSpread(line, begins[w]);
-        q_snprintf(line, sizeof(line), "%s, length", names[w]);
-        printSpread(line, lengths[w]);
-    }
-    printSpread("frame start to generated image", lag[0]);
-    printSpread("frame start to real image", lag[1]);
-    printSpread("generated to real image", gaps[0]);
-    printSpread("real to generated image", gaps[1]);
-    fg.marks.frames.clear();
+    printSpread("HUD-less copy (ms)", fg.marks.durations[0]);
+    printSpread("backbuffer copy (ms)", fg.marks.durations[1]);
+    printSpread("frame generation (ms)", fg.marks.durations[2]);
+    for (auto& durations : fg.marks.durations)
+        durations.clear();
 }
 
 } // namespace
@@ -769,58 +639,40 @@ int multiplier()
     return sorted[n / 2];
 }
 
-bool present(int interval)
+bool present()
 {
 #ifdef QVR_DLSSFG
     const dlss::FrameInputs* in = dlss::frameInputs();
     fg.generated                = false;
     const bool taken            = fg.hudlessTaken;
     fg.hudlessTaken             = false;
-    if (!taken || !in || !wanted() || !d3dbridge::running())
+    if (!taken || !in || !wanted())
     {
         fg.reset = true;
         fg.paused += wanted() ? 1 : 0;
         return false;
     }
-    int w = 0, h = 0, bw = 0, bh = 0;
+    int w = 0, h = 0;
     VID_LoadingSize(&w, &h);
-    d3dbridge::windowSize(bw, bh);
-    if (w != fg.w || h != fg.h || w != bw || h != bh)
+    if (w != fg.w || h != fg.h)
     {
         fg.reset = true;
-        return false; // (the bridge's own present follows the window first)
+        return false; // (the window and swapchain are resizing)
     }
-    if (fg.hdr != flathdr::wantsBridge() || fg.hdr != d3dbridge::hdr())
+    if (fg.hdr != flathdr::presentsHdr() || fg.hdr != (qvk_window_output() != QVK_SDR))
     {
         fg.reset = true;
-        return false; // (HDR output switched: the bridge's own present turns the swapchain first; the images next frame)
+        return false; // (the next present will reconfigure the swapchain)
     }
     const auto* api   = static_cast<const QvrDlssApi*>(dlss::moduleApi());
     Set&        s     = fg.sets[fg.cur];
     const int   count = multiplier() - 1;
 
-    // GL's turn: the finished frame into the backbuffer (the present thread done with this set's images)
-    if (!d3dbridge::lockForGLAfter(s.job))
-    {
-        return false;
-    }
     mark(kPresentBegin);
-    {
-        QVR_GPU_PROFILE("frame generation: copy");
-        glDisable(GL_SCISSOR_TEST);
-        windowInto(s.backbuffer.gl, w, h);
-        GL_BindFramebufferFunc(GL_FRAMEBUFFER, 0);
-    }
+    windowInto(s.backbuffer, w, h);
     mark(kCopied);
-    d3dbridge::unlockForD3D();
 
-    // D3D's: the generated frame(s)
-    QvrDlssFgEval e = {};
-    e.commandList   = d3dbridge::commands(d3dbridge::Work::FrameGen);
-    e.backbuffer    = s.backbuffer.d3d;
-    e.hudless       = s.hudless.d3d;
-    e.depth         = in->depth;
-    e.motion        = in->motion;
+    QvrDlssFgEval e{};
     e.width         = w;
     e.height        = h;
     e.renderWidth   = in->renderWidth;
@@ -834,34 +686,40 @@ bool present(int interval)
     e.jitterX       = in->jitterX;
     e.jitterY       = in->jitterY;
     camera(*in, e);
-    bool ok       = e.commandList != nullptr;
+    mark(kGenerateBegin);
+    bool ok       = api != nullptr;
     char why[192] = {};
     for (int i = 1; i <= count && ok; i++)
     {
         e.index = i;
-        // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): count < maxCount <= kMaxGenerated
-        e.output = s.generated[i - 1].d3d;
-        ok       = api->fgEvaluate(&e, why, sizeof(why)) == 0;
+        ok      = ngx::generate(*api,
+                                e,
+                                qvk_stream_cmd(QVK_WINDOW),
+                                s.backbuffer,
+                                s.hudless,
+                                in->depth,
+                                in->motion,
+                                s.generated[i - 1],
+                                why,
+                                sizeof(why));
     }
-    if (!d3dbridge::submit() || !ok)
+    mark(kGenerateEnd);
+    if (!ok)
     {
         fail(why[0] ? why : "Couldn't record Frame Generation's commands.");
         return false;
     }
 
-    d3dbridge::Image images[kMaxGenerated + 1];
-    for (int i = 0; i <= count; i++)
-    {
-        images[i].real      = s.backbuffer.d3d;
-        images[i].hudless   = s.hudless.d3d;
-        images[i].generated = i < count ? s.generated[i].d3d : nullptr;
-        images[i].gain      = 1.f / inputGain(fg.hdr);
-    }
+    qvk_pair images{.real    = s.backbuffer,
+                    .hudless = s.hudless,
+                    .count   = static_cast<unsigned>(count),
+                    .gain    = 1.f / inputGain(fg.hdr)};
+    for (int i = 0; i < count; ++i)
+        images.generated[i] = s.generated[i];
     const bool measure = fg.test.left > 0 && fg.test.left <= fg.test.total / 2 && vr_fixed_frames.value != 0.f;
     if ((!e.reset && (fg.test.hudWanted || measure)) || fg.shotWanted) // (the warp measure: fixed frames only)
     {
         inspect(s, fg.sets[(fg.cur + kSets - 1) % kSets], count, images);
-        GL_BindFramebufferFunc(GL_FRAMEBUFFER, 0);
     }
 
     // the present thread's: generated at once, the real one evenly after
@@ -871,8 +729,14 @@ bool present(int interval)
     {
         fg.times[fg.timesIn++ % 5] = dt;
     }
-    fg.lastTime = now;
-    s.job = d3dbridge::presentFrames(images, count + 1, interval, frameInterval() / (count + 1), reflex::frameStart());
+    fg.lastTime    = now;
+    images.spacing = frameInterval() / (count + 1);
+    fg.generated   = qvk_pair_request(&images);
+    if (!fg.generated)
+    {
+        fg.reset = true;
+        return false;
+    }
     if (marking())
     {
         fg.bench.ownSeconds += Sys_DoubleTime() - reflex::frameStart();
@@ -880,16 +744,8 @@ bool present(int interval)
     fg.reset = false;
     fg.cur   = (fg.cur + 1) % kSets;
     fg.fgFrames++;
-    fg.generated = s.job != 0;
-    // (The next frame starts once the frame before this one is presented: with the presents at the display's rate the
-    // queue would fill up to it, each image in it a refresh of lag. Below that rate it was presented long ago.)
-    if (s.job > 1)
-    {
-        d3dbridge::waitJob(s.job - 1);
-    }
-    return s.job != 0;
+    return true;
 #else
-    (void)interval;
     return false;
 #endif
 }
@@ -905,7 +761,7 @@ const char* statusLine()
         q_snprintf(fg.status, sizeof(fg.status), "Frame Generation: unavailable: %s", why);
         return fg.status;
     }
-    const d3dbridge::PresentStats st = d3dbridge::presentStats();
+    const qvk_pair_stats st = qvk_pair_measure(false);
     q_snprintf(fg.status,
                sizeof(fg.status),
                "Frame Generation: %dx, %u frames, %u paused, present gap %.2f ms (spread %.2f)",
@@ -946,9 +802,9 @@ void finishTest()
     }
     else
     {
-        const unsigned                frames = fg.fgFrames - fg.test.fgFramesAtStart;
-        const d3dbridge::PresentStats st     = d3dbridge::presentStats();
-        const char*                   why    = reason();
+        const unsigned       frames = fg.fgFrames - fg.test.fgFramesAtStart;
+        const qvk_pair_stats st     = qvk_pair_measure(false);
+        const char*          why    = reason();
         Con_Printf("dlssfg: %dx, %u frames generated in %d, %u paused, %u failures%s%s\n",
                    multiplier(),
                    frames,
@@ -1005,7 +861,7 @@ void finishTest()
             // 2x at ~10 real frames a second, and the cap x the multiplier on the driver's limit gave a quarter of it)
             const double seconds = q_max(1e-6, Sys_DoubleTime() - fg.test.clockStart);
             const double real    = (fg.test.total - fg.test.total / 2) / seconds;
-            const double shown   = (d3dbridge::presents() - fg.test.presentsAtClock) / seconds;
+            const double shown   = (qvk_window_shown() - fg.test.presentsAtClock) / seconds;
             const float  cap     = Cvar_VariableValue("host_maxfps");
             Con_Printf("dlssfg: real %.1f fps, presented %.1f fps (cap %g)\n", real, shown, cap);
             t.check(shown >= (multiplier() - 0.2) * real, "dlssfg_test", "presented frames not the multiplier's");
@@ -1021,8 +877,8 @@ void finishTest()
         Con_Printf("dlssfg: HDR output %s, images %s, swapchain %s\n",
                    flathdr::on() ? "on" : "off",
                    fg.hdr ? "scRGB" : "RGBA8",
-                   d3dbridge::hdr() ? "scRGB" : "SDR");
-        t.check(flathdr::wantsBridge() == fg.hdr && fg.hdr == d3dbridge::hdr(),
+                   (qvk_window_output() != QVK_SDR) ? "scRGB" : "SDR");
+        t.check(flathdr::presentsHdr() == fg.hdr && fg.hdr == (qvk_window_output() != QVK_SDR),
                 "dlssfg_test",
                 "HDR output and frame generation's images disagree");
     }
@@ -1047,9 +903,9 @@ void testFrame()
     if (fg.test.left == fg.test.total / 2)
     {
         fg.test.hudWanted = true;
-        d3dbridge::resetPresentStats(); // (the pacing from here: the start's ramp left out)
+        qvk_pair_measure(true); // (the pacing from here: the start's ramp left out)
         fg.test.clockStart      = Sys_DoubleTime();
-        fg.test.presentsAtClock = d3dbridge::presents();
+        fg.test.presentsAtClock = qvk_window_shown();
     }
     if (fg.test.left == 0)
     {
@@ -1085,11 +941,10 @@ void benchPresent(double presentSeconds)
         b.started         = true;
         b.start           = now;
         b.lastPresent     = now;
-        b.presentsAtStart = d3dbridge::presents();
+        b.presentsAtStart = qvk_window_shown();
         b.sleepAtStart    = reflex::sleepSeconds();
-        b.heldAtStart     = d3dbridge::heldSeconds();
-        d3dbridge::resetPresentStats();
-        d3dbridge::keepGpuSpans(true);
+        b.heldAtStart     = qvk_pair_measure(false).heldSeconds;
+        qvk_pair_measure(true);
         return;
     }
     b.presentSeconds += presentSeconds;
@@ -1101,7 +956,7 @@ void benchPresent(double presentSeconds)
     }
     const double   seconds  = q_max(1e-6, now - b.start);
     const double   real     = b.total / seconds;
-    const unsigned presents = d3dbridge::presents() - b.presentsAtStart;
+    const unsigned presents = qvk_window_shown() - b.presentsAtStart;
     const double   shown    = presents > 0 ? presents / seconds : real;
     Con_Printf(
         "dlssfg_bench: fg %dx, cap %g, vsync %g: real %.1f fps, presented %.1f fps (%.2fx), frame %.2f ms (worst "
@@ -1117,7 +972,7 @@ void benchPresent(double presentSeconds)
         1000.0 * b.presentSeconds / b.total,
         1000.0 * (reflex::sleepSeconds() - b.sleepAtStart) / b.total,
         reflex::gpuRenderMs());
-    const d3dbridge::PresentStats st = d3dbridge::presentStats();
+    const qvk_pair_stats st = qvk_pair_measure(false);
     Con_Printf(
         "dlssfg_bench: present thread: gap %.2f ms (spread %.2f), generated to real %.2f, real to generated %.2f, "
         "present call %.2f ms\n",
@@ -1128,10 +983,16 @@ void benchPresent(double presentSeconds)
         st.meanCallMs);
     Con_Printf("dlssfg_bench: main thread: frame start to its hand-over %.2f ms, held for the images %.2f ms of it\n",
                1000.0 * b.ownSeconds / b.total,
-               1000.0 * (d3dbridge::heldSeconds() - b.heldAtStart) / b.total);
+               1000.0 * (qvk_pair_measure(false).heldSeconds - b.heldAtStart) / b.total);
     printTimeline();
+    Con_Printf("dlssfg_bench: done\n");
 }
 
+void shutdown()
+{
+    freeTargets();
+    fg = Fg{};
+}
 void registerCommands()
 {
     // vr_dlssfg_bench <frames> [slow ms]: that many frames timed on the clock (run it with vr_fixed_frames 0), then its
@@ -1184,41 +1045,25 @@ extern "C" void VR_FrameGenHudless(void)
 extern "C" void VR_FrameGenView(void)
 {
     dlssfg::fg.hudlessTaken = false;
-    if (VR_RenderingEye() || VR_PortalDrawing() || !dlssfg::wanted() || !dlss::frameInputs() || !d3dbridge::running() ||
-        !dlssfg::gameFrame())
+    if (VR_RenderingEye() || VR_PortalDrawing() || !dlssfg::wanted() || !dlss::frameInputs() || !dlssfg::gameFrame())
     {
         return;
     }
     int w = 0, h = 0;
     VID_LoadingSize(&w, &h);
-    // (its hand-over: the set was last presented two frames ago, which GL's wait before DLSS's inputs covers; the first
-    // hand-over to D3D after this copy is present()'s)
-    if (w <= 0 || h <= 0 || !dlssfg::ensureTargets(w, h, flathdr::wantsBridge()))
+    if (w <= 0 || h <= 0 || !dlssfg::ensureTargets(w, h, flathdr::presentsHdr()))
     {
         return;
     }
-    glDisable(GL_SCISSOR_TEST);
-    const GLuint drawFbo = GL_BoundDrawFramebuffer();
-    const GLuint readFbo = GL_BoundReadFramebuffer();
-    // The view is in the post-process's source (the float scene, the flat look) until GL_EndRendering's post-process,
-    // after the 2D pass: run it now too (into the window: GL's back buffer, or HDR output's float target), so the copy
-    // is the frame as the present shows it, less the 2D pass (it used to be the last frame's back buffer: the HUD's
-    // check then took nearly every pixel from the real frame, the generated frames all but copies of it).
+    // The visor, HUD, crosshair and messages are drawn after this snapshot.
+    // Run the same post-process now so both inputs have the same colors.
     if (GL_NeedsPostprocess())
     {
         GL_PostProcess();
     }
     const dlssfg::Set& set = dlssfg::fg.sets[dlssfg::fg.cur];
-    if (!d3dbridge::lockForGLAfter(set.job))
-    {
-        return;
-    }
     dlssfg::mark(dlssfg::kHudlessBegin);
-    VR_GPUZoneBegin("frame generation: HUD-less copy");
-    dlssfg::windowInto(set.hudless.gl, w, h);
-    VR_GPUZoneEnd();
+    dlssfg::windowInto(set.hudless, w, h);
     dlssfg::mark(dlssfg::kHudlessEnd);
-    GL_BindFramebufferFunc(GL_DRAW_FRAMEBUFFER, drawFbo);
-    GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, readFbo);
     dlssfg::fg.hudlessTaken = true;
 }

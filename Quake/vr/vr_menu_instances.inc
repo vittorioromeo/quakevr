@@ -3229,14 +3229,14 @@ void qvr::menu::listFilterTest_f()
         {
             if (!vrActive())
             {
-                Cbuf_AddText(va("vr_d3dbridge_resize %d %d\nwait\nwait\n", t.windowW, t.windowH));
+                Cbuf_AddText(va("vid_window_resize %d %d\nwait\nwait\n", t.windowW, t.windowH));
             }
             Cbuf_AddText("menu_main\nwait\nvr_menu_listfilter_test geomdone\n");
             return;
         }
         if (!vrActive())
         {
-            Cbuf_AddText(va("vr_d3dbridge_resize %d %d\nwait\nwait\nwait\n", geomSizes[i].w, geomSizes[i].h));
+            Cbuf_AddText(va("vid_window_resize %d %d\nwait\nwait\nwait\n", geomSizes[i].w, geomSizes[i].h));
         }
         Cbuf_AddText(va("vr_menu_listfilter_test geomopen %d 0\n", i));
         return;

@@ -1,4 +1,4 @@
-// qvr_dlss_module.cpp -- qvr_dlss.dll: NVIDIA DLSS and DLSS Frame Generation (NGX, D3D12) behind qvr_dlss_abi.h
+// qvr_dlss_module.cpp -- qvr_dlss.dll: NVIDIA DLSS and DLSS Frame Generation (NGX, Vulkan) behind qvr_dlss_abi.h
 // (docs/vr-port/TEMPORAL.md 3.3, 9a.7, 9b). SPDX-License-Identifier: MIT (Quake VR's own code, not the engine's GPL).
 //
 // Only our code: no NVIDIA header, library or object is built in (qvr_ngx_abi.h holds our own declarations of the NGX
@@ -10,7 +10,6 @@
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <windows.h>
-#include <d3d12.h>
 #include <stdio.h>
 #include <string.h>
 #include <wchar.h>
@@ -36,7 +35,7 @@ struct Core
     CreateFeatureFn createFeature = nullptr;
     EvaluateFeatureFn evaluateFeature = nullptr;
     ReleaseFeatureFn releaseFeature = nullptr;
-    Shutdown1Fn shutdown1 = nullptr;
+    ShutdownFn shutdown = nullptr;
 };
 
 struct Feature
@@ -55,7 +54,9 @@ struct FgFeature
 struct Module
 {
     Core core;
-    ID3D12Device* device = nullptr;
+    void* device = nullptr;
+    FeatureCommonInfo info{};
+    const wchar_t* path = nullptr;
     Parameter* params = nullptr;
     Feature features[QVR_DLSS_MAX_VIEWS]; // a view's each (splitscreen: each seat's tile its own history)
     FgFeature fg;
@@ -121,18 +122,18 @@ bool loadCore(char* why, int whyLen)
         sayPlain(why, whyLen, "NVIDIA NGX's core (_nvngx.dll) failed to load (update the NVIDIA driver)");
         return false;
     }
-    const bool all = bind(m.core.initProjectId, "NVSDK_NGX_D3D12_Init_ProjectID") &&
-                     bind(m.core.getCapabilityParameters, "NVSDK_NGX_D3D12_GetCapabilityParameters") &&
-                     bind(m.core.destroyParameters, "NVSDK_NGX_D3D12_DestroyParameters") &&
-                     bind(m.core.createFeature, "NVSDK_NGX_D3D12_CreateFeature") &&
-                     bind(m.core.evaluateFeature, "NVSDK_NGX_D3D12_EvaluateFeature") &&
-                     bind(m.core.releaseFeature, "NVSDK_NGX_D3D12_ReleaseFeature") &&
-                     bind(m.core.shutdown1, "NVSDK_NGX_D3D12_Shutdown1");
+    const bool all = bind(m.core.initProjectId, "NVSDK_NGX_VULKAN_Init_ProjectID_Ext") &&
+                     bind(m.core.getCapabilityParameters, "NVSDK_NGX_VULKAN_GetCapabilityParameters") &&
+                     bind(m.core.destroyParameters, "NVSDK_NGX_VULKAN_DestroyParameters") &&
+                     bind(m.core.createFeature, "NVSDK_NGX_VULKAN_CreateFeature") &&
+                     bind(m.core.evaluateFeature, "NVSDK_NGX_VULKAN_EvaluateFeature") &&
+                     bind(m.core.releaseFeature, "NVSDK_NGX_VULKAN_ReleaseFeature") &&
+                     bind(m.core.shutdown, "NVSDK_NGX_VULKAN_Shutdown");
     if(!all)
     {
         FreeLibrary(m.core.dll);
         m.core = Core{};
-        sayPlain(why, whyLen, "NVIDIA NGX's core lacks a D3D12 entry point (update the NVIDIA driver)");
+        sayPlain(why, whyLen, "NVIDIA NGX's core lacks a Vulkan entry point (update the NVIDIA driver)");
         return false;
     }
     return true;
@@ -150,33 +151,17 @@ int perfOf(int mode)
     }
 }
 
-// Barriers from/to COMMON for the resources NGX reads (NON_PIXEL_SHADER_RESOURCE) and writes (UNORDERED_ACCESS)
-void transition(ID3D12GraphicsCommandList* cl, ID3D12Resource* const* reads, int readCount, ID3D12Resource* write, bool toNgx)
+// The Vulkan runtime expects an image description followed by the resource
+// kind (zero for an image view) and whether this use writes to it.
+struct Resource
 {
-    D3D12_RESOURCE_BARRIER b[8] = {};
-    int n = 0;
-    for(int i = 0; i < readCount && n < 7; i++)
-    {
-        if(!reads[i])
-        {
-            continue;
-        }
-        b[n].Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
-        b[n].Transition.pResource = reads[i];
-        b[n].Transition.Subresource = D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES;
-        b[n].Transition.StateBefore = toNgx ? D3D12_RESOURCE_STATE_COMMON : D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE;
-        b[n].Transition.StateAfter = toNgx ? D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE : D3D12_RESOURCE_STATE_COMMON;
-        n++;
-    }
-    b[n].Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
-    b[n].Transition.pResource = write;
-    b[n].Transition.Subresource = D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES;
-    b[n].Transition.StateBefore = toNgx ? D3D12_RESOURCE_STATE_COMMON : D3D12_RESOURCE_STATE_UNORDERED_ACCESS;
-    b[n].Transition.StateAfter = toNgx ? D3D12_RESOURCE_STATE_UNORDERED_ACCESS : D3D12_RESOURCE_STATE_COMMON;
-    n++;
-    cl->ResourceBarrier(static_cast<UINT>(n), b);
-}
+    QvrDlssImage image;
+    unsigned int kind = 0;
+    bool writable = false;
 
+    void* parameter() { return image.image ? this : nullptr; }
+};
+static_assert(sizeof(QvrDlssImage) == 48 && sizeof(Resource) == 56);
 void releaseFeature(Feature& f)
 {
     if(f.handle)
@@ -202,18 +187,18 @@ int getInt(const char* name)
     return v;
 }
 
-int init(void* device, const wchar_t* dllDir, char* why, int whyLen)
+int init(const QvrDlssDevice* device, const wchar_t* dllDir, char* why, int whyLen)
 {
     if(!loadCore(why, whyLen))
     {
         return 1;
     }
-    m.device = static_cast<ID3D12Device*>(device);
-    FeatureCommonInfo info = {};
-    const wchar_t* paths[] = {dllDir};
-    info.pathList.paths = paths;
-    info.pathList.count = 1;
-    Result r = m.core.initProjectId(kProjectId, kEngineTypeCustom, "1.2", dllDir, m.device, kApiVersion, &info);
+    m.device = device->device;
+    m.path = dllDir;
+    m.info.pathList.paths = &m.path;
+    m.info.pathList.count = 1;
+    Result r = m.core.initProjectId(kProjectId, kEngineTypeCustom, "1.2", dllDir, device->instance, device->physical,
+                                    m.device, device->instanceProcAddr, device->deviceProcAddr, kApiVersion, &m.info);
     if(failed(r))
     {
         m.device = nullptr;
@@ -274,7 +259,7 @@ int evaluate(const QvrDlssEval* e, char* why, int whyLen)
         say(why, whyLen, "NGX not started", kFail);
         return 1;
     }
-    auto* cl = static_cast<ID3D12GraphicsCommandList*>(e->commandList);
+    void* cl = e->commandList;
     Parameter* p = m.params;
     const int flags = kFlagMvLowRes | kFlagAutoExposure | (e->hdr ? kFlagIsHdr : 0) | (e->depthInverted ? kFlagDepthInverted : 0);
     if(e->view < 0 || e->view >= QVR_DLSS_MAX_VIEWS)
@@ -311,17 +296,14 @@ int evaluate(const QvrDlssEval* e, char* why, int whyLen)
         f.mode = e->mode;
         f.flags = flags;
     }
-    ID3D12Resource* const reads[] = {static_cast<ID3D12Resource*>(e->color), static_cast<ID3D12Resource*>(e->depth),
-        static_cast<ID3D12Resource*>(e->motion), static_cast<ID3D12Resource*>(e->mask)};
-    auto* out = static_cast<ID3D12Resource*>(e->output);
-    transition(cl, reads, 4, out, true);
-    p->Set("Color", reads[0]);
-    p->Set("Output", out);
-    p->Set("Depth", reads[1]);
-    p->Set("MotionVectors", reads[2]);
-    p->Set("DLSS.Input.Bias.Current.Color.Mask", reads[3]);
-    p->Set("TransparencyMask", static_cast<ID3D12Resource*>(nullptr));
-    p->Set("ExposureTexture", static_cast<ID3D12Resource*>(nullptr));
+    Resource color{e->color}, depth{e->depth}, motion{e->motion}, mask{e->mask}, out{e->output, 0, true};
+    p->Set("Color", color.parameter());
+    p->Set("Output", out.parameter());
+    p->Set("Depth", depth.parameter());
+    p->Set("MotionVectors", motion.parameter());
+    p->Set("DLSS.Input.Bias.Current.Color.Mask", mask.parameter());
+    p->Set("TransparencyMask", static_cast<void*>(nullptr));
+    p->Set("ExposureTexture", static_cast<void*>(nullptr));
     p->Set("Jitter.Offset.X", e->jitterX);
     p->Set("Jitter.Offset.Y", e->jitterY);
     p->Set("Sharpness", 0.f);
@@ -333,7 +315,6 @@ int evaluate(const QvrDlssEval* e, char* why, int whyLen)
     p->Set("DLSS.Pre.Exposure", 1.f);
     p->Set("DLSS.Exposure.Scale", 1.f);
     const Result r = m.core.evaluateFeature(cl, f.handle, p, nullptr);
-    transition(cl, reads, 4, out, false);
     if(failed(r))
     {
         say(why, whyLen, "DLSS's evaluation failed", r);
@@ -367,7 +348,7 @@ int fgAvailable(int* maxCount, char* why, int whyLen)
     return 0;
 }
 
-// One frame generation parameter of each kind (the values NVIDIA's own D3D12 helper would set from our inputs)
+// One frame generation parameter of each kind (the values NVIDIA's own Vulkan helper would set from our inputs)
 void setUi(const char* name, unsigned v)
 {
     m.params->Set(name, v);
@@ -399,7 +380,7 @@ int fgEvaluate(const QvrDlssFgEval* e, char* why, int whyLen)
         say(why, whyLen, "NGX not started", kFail);
         return 1;
     }
-    auto* cl = static_cast<ID3D12GraphicsCommandList*>(e->commandList);
+    void* cl = e->commandList;
     Parameter* p = m.params;
     FgFeature& f = m.fg;
     const bool remake = !f.handle || f.w != e->width || f.h != e->height || f.renderW != e->renderWidth ||
@@ -411,7 +392,7 @@ int fgEvaluate(const QvrDlssFgEval* e, char* why, int whyLen)
         setUi("VisibilityNodeMask", 1);
         setUi("Width", static_cast<unsigned>(e->width));
         setUi("Height", static_cast<unsigned>(e->height));
-        setUi("DLSSG.BackbufferFormat", e->hdr ? DXGI_FORMAT_R16G16B16A16_FLOAT : DXGI_FORMAT_R8G8B8A8_UNORM);
+        setUi("DLSSG.BackbufferFormat", e->backbuffer.format);
         setUi("DLSSG.InternalWidth", static_cast<unsigned>(e->renderWidth));
         setUi("DLSSG.InternalHeight", static_cast<unsigned>(e->renderHeight));
         setUi("DLSSG.DynamicResolution", 0);
@@ -428,20 +409,16 @@ int fgEvaluate(const QvrDlssFgEval* e, char* why, int whyLen)
         f.renderH = e->renderHeight;
         f.hdr = e->hdr;
     }
-    ID3D12Resource* const reads[] = {static_cast<ID3D12Resource*>(e->backbuffer), static_cast<ID3D12Resource*>(e->hudless),
-        static_cast<ID3D12Resource*>(e->depth), static_cast<ID3D12Resource*>(e->motion)};
-    auto* out = static_cast<ID3D12Resource*>(e->output);
-    transition(cl, reads, 4, out, true);
-
-    ID3D12Resource* const none = nullptr;
-    p->Set("DLSSG.Backbuffer", reads[0]);
-    p->Set("DLSSG.MVecs", reads[3]);
-    p->Set("DLSSG.Depth", reads[2]);
-    p->Set("DLSSG.HUDLess", reads[1]);
+    Resource color{e->backbuffer}, hudless{e->hudless}, depth{e->depth}, motion{e->motion}, out{e->output, 0, true};
+    void* const none = nullptr;
+    p->Set("DLSSG.Backbuffer", color.parameter());
+    p->Set("DLSSG.MVecs", motion.parameter());
+    p->Set("DLSSG.Depth", depth.parameter());
+    p->Set("DLSSG.HUDLess", hudless.parameter());
     p->Set("DLSSG.UI", none);
     p->Set("DLSSG.UIAlpha", none);
     p->Set("DLSSG.BidirectionalDistortionField", none);
-    p->Set("DLSSG.OutputInterpolated", out);
+    p->Set("DLSSG.OutputInterpolated", out.parameter());
     p->Set("DLSSG.OutputReal", none);
     p->Set("DLSSG.OutputDisableInterpolation", none);
 
@@ -500,7 +477,7 @@ int fgEvaluate(const QvrDlssFgEval* e, char* why, int whyLen)
     const unsigned w = static_cast<unsigned>(e->width), h = static_cast<unsigned>(e->height);
     setSubrect("MVecs", rw, rh);
     setSubrect("Depth", rw, rh);
-    setSubrect("HUDLess", e->hudless ? w : 0, e->hudless ? h : 0);
+    setSubrect("HUDLess", e->hudless.image ? w : 0, e->hudless.image ? h : 0);
     setSubrect("UI", 0, 0);
     setSubrect("UIAlpha", 0, 0);
     setSubrect("BidirectionalDistortionField", 0, 0);
@@ -513,7 +490,6 @@ int fgEvaluate(const QvrDlssFgEval* e, char* why, int whyLen)
     setSubrect("OutputReal", 0, 0);
 
     const Result r = m.core.evaluateFeature(cl, f.handle, p, nullptr);
-    transition(cl, reads, 4, out, false);
     if(failed(r))
     {
         say(why, whyLen, "Frame Generation's evaluation failed", r);
@@ -540,7 +516,8 @@ void shutdown()
     }
     if(m.device)
     {
-        m.core.shutdown1(m.device);
+        // One NGX instance serves every seat on the renderer's sole VkDevice.
+        m.core.shutdown();
         m.device = nullptr;
     }
     // (the core stays loaded: NGX may still hold worker threads in it)

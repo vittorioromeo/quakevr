@@ -38,6 +38,8 @@ void vk_reflex_refused (const char *why)
 	Con_SafePrintf ("reflex: %s\n", why);
 }
 
+// The frame generation worker presents on this same swapchain. Exclude its
+// host access during latency API calls, never during the semaphore wait.
 static void Apply (void)
 {
 	if (!reflex.chain || reflex.why ||
@@ -46,7 +48,9 @@ static void Apply (void)
 	const VkLatencySleepModeInfoNV info = {.sType = VK_STRUCTURE_TYPE_LATENCY_SLEEP_MODE_INFO_NV,
 										   .lowLatencyMode = reflex.mode >= 1, .lowLatencyBoost = reflex.mode >= 2,
 										   .minimumIntervalUs = reflex.mode ? reflex.interval : 0};
+	qvk_queue_lock ();
 	VkResult r = vkSetLatencySleepModeNV (vk.device, reflex.chain, &info);
+	qvk_queue_unlock ();
 	if (r != VK_SUCCESS)
 	{
 		if (r == VK_ERROR_DEVICE_LOST)
@@ -99,7 +103,9 @@ bool qvk_reflex_wait (uint64_t id)
 	const VkLatencySleepInfoNV sleep = {.sType = VK_STRUCTURE_TYPE_LATENCY_SLEEP_INFO_NV, .signalSemaphore = reflex.awake, .value = ++reflex.value};
 	const VkSemaphoreWaitInfo wait = {.sType = VK_STRUCTURE_TYPE_SEMAPHORE_WAIT_INFO, .semaphoreCount = 1,
 									   .pSemaphores = &reflex.awake, .pValues = &sleep.value};
+	qvk_queue_lock ();
 	VkResult r = vkLatencySleepNV (vk.device, reflex.chain, &sleep);
+	qvk_queue_unlock ();
 	if (r == VK_SUCCESS)
 		r = vkWaitSemaphores (vk.device, &wait, 2000000000ull);
 	if (r != VK_SUCCESS)
@@ -126,7 +132,9 @@ bool qvk_reflex_mark (int marker)
 	if (!reflex.frame.presentID || !reflex.chain || marker < 0 || marker > 6)
 		return false;
 	const VkSetLatencyMarkerInfoNV info = {.sType = VK_STRUCTURE_TYPE_SET_LATENCY_MARKER_INFO_NV, .presentID = reflex.frame.presentID, .marker = (VkLatencyMarkerNV) marker};
+	qvk_queue_lock ();
 	vkSetLatencyMarkerNV (vk.device, reflex.chain, &info);
+	qvk_queue_unlock ();
 	if (marker == VK_LATENCY_MARKER_RENDERSUBMIT_START_NV)
 		reflex.rendering = true;
 	if (marker == VK_LATENCY_MARKER_PRESENT_END_NV)
@@ -143,7 +151,9 @@ qvk_latency qvk_reflex_timings (uint64_t first)
 	VkGetLatencyMarkerInfoNV query = {.sType = VK_STRUCTURE_TYPE_GET_LATENCY_MARKER_INFO_NV, .timingCount = countof (rows), .pTimings = rows};
 	for (uint32_t i = 0; i < countof (rows); ++i)
 		rows[i] = (VkLatencyTimingsFrameReportNV) {.sType = VK_STRUCTURE_TYPE_LATENCY_TIMINGS_FRAME_REPORT_NV};
+	qvk_queue_lock ();
 	vkGetLatencyTimingsNV (vk.device, reflex.chain, &query);
+	qvk_queue_unlock ();
 	for (uint32_t i = 0; i < query.timingCount; ++i)
 	{
 		const VkLatencyTimingsFrameReportNV *r = &rows[i];
@@ -164,4 +174,16 @@ qvk_latency qvk_reflex_timings (uint64_t first)
 		result.gpu_render *= scale;
 	}
 	return result;
+}
+
+// Record the end of CPU submission here. The worker marks the actual
+// present with this ID even if the next simulation has started by then.
+uint64_t vk_reflex_handoff (void)
+{
+	if (!vk_reflex_submission ())
+		return 0;
+	const uint64_t frame = reflex.frame.presentID;
+	qvk_reflex_mark (VK_LATENCY_MARKER_RENDERSUBMIT_END_NV);
+	reflex.frame.presentID = 0;
+	return frame;
 }

@@ -866,6 +866,7 @@ void resolve(r_view_t& v)
     {
         QVR_GPU_PROFILE("dlss");
         const dlss::Inputs in{&v,
+                              reactiveMask(v),
                               v.width,
                               v.height,
                               temporalState.jitter[0],

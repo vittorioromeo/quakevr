@@ -620,6 +620,15 @@ VkImageView vk_image_view (qvk_image i, const qvk_view_of *v, bool attachment)
 	return p ? p->view : VK_NULL_HANDLE;
 }
 
+VkImage qvk_native_image (qvk_image i, VkFormat *format)
+{
+	image_t *img = Slot (i, "qvk_native_image");
+	if (!img)
+		return VK_NULL_HANDLE;
+	*format = img->viewformat;
+	return img->s.image;
+}
+
 VkImageView qvk_native_view (qvk_image i, const qvk_view_of *v) { return vk_image_view (i, v, false); }
 
 static void PlaceShows (uint32_t place, qvk_image i, const qvk_view_of *of)

@@ -15,7 +15,7 @@ namespace qvr::flathdr
 [[nodiscard]] qvk_image windowTarget();
 [[nodiscard]] qvk_image postTarget();
 // The window surface will receive HDR this frame.
-[[nodiscard]] bool wantsBridge();
+[[nodiscard]] bool presentsHdr();
 // Draw a top-down scRGB presentation image in the supplied pass.
 void drawForPresent(qvk_cmd* c, int w, int h);
 // The frame's float target as it is now mapped to scRGB (w x h, its own rows): DLSS frame generation's images

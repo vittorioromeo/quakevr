@@ -153,8 +153,6 @@ Quake/vr/vr_cvars.cpp bugprone-macro-parentheses 3
 Quake/vr/vr_cvars.cpp readability-container-contains 2
 Quake/vr/vr_cvars.cpp readability-container-data-pointer 3
 Quake/vr/vr_cvars.cpp readability-container-size-empty 1
-Quake/vr/vr_d3dbridge.cpp bugprone-invalid-enum-default-initialization 2
-Quake/vr/vr_d3dbridge.cpp clang-analyzer-optin.performance.Padding 1
 Quake/vr/vr_datafile.cpp cppcoreguidelines-no-malloc 1
 Quake/vr/vr_debris.cpp readability-avoid-return-with-void-value 4
 Quake/vr/vr_debris.cpp readability-make-member-function-const 1

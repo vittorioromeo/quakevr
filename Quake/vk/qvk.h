@@ -194,6 +194,8 @@ qvk_output qvk_window_available (void);
 qvk_output qvk_window_output (void);
 void       qvk_window_hdr (const qvk_hdr *source); // null clears the separate source
 uint32_t   qvk_window_shown (void);
+uint32_t   qvk_window_chains (void);
+void       qvk_window_lose (void); // simulate loss of the desktop surface
 void       qvk_window_watch (bool enable);
 qvk_screen qvk_window_take (void); // the watched present in RGBA32F. Call qvk_read_free when done.
 typedef struct { int width, height, vsync; bool floating; qvk_output output; } qvk_window_mode;

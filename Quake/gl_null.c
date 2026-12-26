@@ -2047,7 +2047,6 @@ GLuint GL_BoundDrawFramebuffer (void) { return state.drawfbo; }
 GLuint GL_BoundReadFramebuffer (void) { return state.readfbo; }
 void   GL_CheckBoundFramebuffers (const char *where) { UNUSED (where); }
 
-qboolean VID_ReplaceWindow (void) { return false; } // (vr/vr_d3dbridge.cpp: a window's way back from Direct3D to GL)
 
 // VID_SetMode's end, once: the one context, and what the files above ask of a driver.
 void VID_NullGLStart (SDL_Window *window)

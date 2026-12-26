@@ -820,7 +820,7 @@ qvk_image postTarget()
     return windowTarget();
 }
 
-bool wantsBridge()
+bool presentsHdr()
 {
     return st.frameOn && force() != 2 && st.available != QVK_SDR;
 }
@@ -902,7 +902,7 @@ using namespace qvr;
 // GL_BeginRendering: this frame's choice (the window's screen asked again now and then), the float target made.
 extern "C" qvk_output VR_FlatHdrOutput()
 {
-    return flathdr::wantsBridge() ? flathdr::st.available : QVK_SDR;
+    return flathdr::presentsHdr() ? flathdr::st.available : QVK_SDR;
 }
 
 extern "C" void VR_FlatHdrFrame(void)
@@ -956,7 +956,7 @@ extern "C" void VR_FlatHdrResolve(void)
     st.fresh = true;
     st.resolves++;
     const auto source = flathdr::presentation(st.target.image);
-    if (flathdr::wantsBridge())
+    if (flathdr::presentsHdr())
     {
         qvk_window_hdr(&source);
         st.presentDraws++;
@@ -974,7 +974,7 @@ extern "C" void VR_FlatHdrResolve(void)
     else if (ts.phase == 3)
     {
         flathdr::testChain(ts.tally);
-        if (!flathdr::wantsBridge())
+        if (!flathdr::presentsHdr())
         {
             ts.running = false;
             ts.tally.verdict(flathdr::testName);

@@ -24,6 +24,8 @@
 #include "vr_spacewarp.hpp"
 #include "vr_temporal.hpp"
 #include "vr_reflex.hpp"
+#include "vr_dlss.hpp"
+#include "vr_dlssfg.hpp"
 #include "vr_cheats.hpp"
 #include "vr_closeup.hpp"
 #include "vr_modelmetadata.hpp"
@@ -2659,7 +2661,7 @@ extern "C" void VR_ClientInit()
     dirparryviz::registerCommands();
     temporal::registerCommands();   // vr_temporal_error (vr_temporal.cpp)
     framewatch::registerCommands(); // vr_frame_steps (vr_framewatch.cpp)
-    reflex::registerCommands();     // vr_reflex_stats, vr_reflex_test, vr_d3dbridge_check (vr_reflex.cpp)
+    reflex::registerCommands();     // vr_reflex_stats, vr_reflex_test (vr_reflex.cpp)
     spacewarp::registerCommands();  // vr_spacewarp_check (vr_spacewarp.cpp)
     retro::registerCvars();
     weight::registerCommands();
@@ -3006,7 +3008,9 @@ extern "C" void VR_ClientShutdown()
     relight::shutdown();      // a light process still running stopped (vr_relight.cpp)
     gatepictures::shutdown(); // the copy of the game taking the hub's pictures, the same (vr_gatepictures.cpp)
     imgprefetch::shutdown();  // (the decoding tasks finished)
-    ao::shutdown();           // (the models' occlusion bakes, VR or not)
+    dlssfg::shutdown();
+    dlss::shutdown();
+    ao::shutdown(); // (the models' occlusion bakes, VR or not)
     grass::shutdown();
     ambwebs::shutdown();
     ambshafts::shutdown();

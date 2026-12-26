@@ -4771,7 +4771,6 @@ reviewed:Quake/vr/vr_closeup_diag.cpp|coverage 1
 reviewed:Quake/vr/vr_coopmarkers.cpp|drawn 1
 reviewed:Quake/vr/vr_coopmarkers_test.inc|coopTest 1
 reviewed:Quake/vr/vr_ctrlicons.cpp|drawnStats 1
-reviewed:Quake/vr/vr_d3dbridge.cpp|bridge 1
 reviewed:Quake/vr/vr_dazzledata.cpp|hints 1
 reviewed:Quake/vr/vr_deathstudio.cpp|st 1
 reviewed:Quake/vr/vr_decals.cpp|pitEnd 1

@@ -8,7 +8,7 @@ import struct
 import sys
 
 # Strings only NVIDIA's NGX static library puts in a binary (its source path and its loader's log lines)
-SDK_MARKERS = [b"nvsdk_ngx_d3d12_lib", b"NGXCore not found next to the application", b"Loaded NGXCore from path"]
+SDK_MARKERS = [b"nvsdk_ngx_vk_lib", b"nvsdk_ngx_d3d12_lib", b"NGXCore not found next to the application", b"Loaded NGXCore from path"]
 
 
 def imports(data):

@@ -2,12 +2,11 @@
 
 #include "vr_api_runtime.h" // (VR_StartupTracing: NGX's start waited for only after the start-up)
 #include "vr_dlss.hpp"
-#include "vr_d3dbridge.hpp"
+#include "Zancle/Base/Memcpy.hpp"
+#include "vk/vk_ngx.hpp"
 
 #if defined(_WIN32) && !defined(__ANDROID__)
     #include "q_windows.h"
-    #include <d3d12.h>
-    #include "dlss/qvr_dlss_abi.h"
     #define QVR_DLSS 1
 #endif
 
@@ -16,7 +15,6 @@
 #include "common.h"
 #include "cvar.h"
 #include "cmd.h"
-#include "q_gl.h"
 #include "console.h"
 #include "screen.h"
 #include "render.h"
@@ -24,14 +22,12 @@
 #include "gl_model.h"
 #include "gl_texmgr.h"
 #include "glquake.h"
-#include "vr_glutil.hpp"
-#include "vr_profile.hpp" // (the evaluation's parts: dlss inputs, d3d, output)
+#include "vr_profile.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_temporal.hpp"
 #include "vr_testkit.hpp"
 #include "vr_upscale.hpp" // (vr_dlss_test: the sharpen passes after DLSS)
 #include "vr_api_render.h"
-#include "vr_api_fs.h"
 #include "vr_engine_render.hpp" // (vid_fsaa: vr_dlss_test's MSAA checks)
 #include "cvars/vr_cvars_flat.hpp"
 #include "cvars/vr_cvars_misc_n.hpp"
@@ -62,12 +58,6 @@ constexpr const char* kNoDll =
     "NVIDIA's nvngx_dlss.dll isn't next to the game's exe (Quake VR doesn't ship it): run Setup again and tick "
     "NVIDIA DLSS, which downloads it from NVIDIA.";
 constexpr const char* kStarting = "NVIDIA DLSS is starting (a few seconds after the game starts).";
-
-// DLSS's inputs into its shared textures: the depth (the depth/stencil texture's) into the R32F one, the scene's colour
-// and the motion with every texel that is not a number made 0. One such texel stays in DLSS's own history and spreads
-// over the view, black until its feature is made again (vid_restart); the TAA's resolve drops them the same way.
-constexpr const char* depthCopyCs = ""; // Quake/shaders/upscale/dlss_depth.comp
-
 struct DlssTest
 {
     int      left            = 0;
@@ -100,33 +90,19 @@ struct Dlss
     // A view's shared textures (splitscreen: each seat's tile its own, at its sizes: none made again tile by tile)
     struct View
     {
-        d3dbridge::Shared color, depth, motion, mask, out;
-        int               colorFormat  = 0; // the scene's GL internal format the shared colour was made for
-        GLuint            lastColorTex = 0; // scene color texture whose internal format is cached in colorFormat
-        int               featureKey   = 0; // its last pass's mode and flags (0: none yet; evaluate)
-        bool              blitVerified = false;
-        GLuint            outFbo       = 0; // a framebuffer on `out` (VR_DlssOutput)
-        ViewStats         stats;
+        qvk_image out{};
+        int       featureKey = 0;
+        ViewStats stats;
     };
-    View   views[kViews];
-    GLuint readFbo = 0, drawFbo = 0;
-    // This view's result still in its output texture, not in the scene's colour (pendingInto): VR_DlssOutput,
-    // VR_DlssSettle (R_WarpScaleView, right after). Null: it is in the scene, or DLSS drew nothing.
-    const View* pending       = nullptr;
-    GLuint      pendingInto   = 0;
-    GLuint      depthProgram  = 0;
-    bool        programFailed = false;
-    using CopyImageFn         = void(
-        APIENTRY*)(GLuint, GLenum, GLint, GLint, GLint, GLint, GLuint, GLenum, GLint, GLint, GLint, GLint, GLsizei, GLsizei, GLsizei);
-    CopyImageFn copyImage        = nullptr;
-    bool        copyImageChecked = false;
-    bool        drawn            = false; // DLSS wrote this frame's view
-    bool        probe            = false; // vr_dlss_probe: the next evaluation prints a few texels
-    unsigned    evals            = 0;
-    unsigned    fails            = 0;
-    unsigned    resizeIdles = 0; // splitfix: the GPU's work waited for before a view's textures or feature made again
-    int         lastRenderW = 0, lastRenderH = 0, lastOutW = 0, lastOutH = 0;
-    DlssTest    test;
+    View      views[kViews];
+    qvk_image result{};
+    bool      drawn       = false; // DLSS wrote this frame's view
+    bool      probe       = false; // vr_dlss_probe: the next evaluation prints a few texels
+    unsigned  evals       = 0;
+    unsigned  fails       = 0;
+    unsigned  resizeIdles = 0; // splitfix: the GPU's work waited for before a view's textures or feature made again
+    int       lastRenderW = 0, lastRenderH = 0, lastOutW = 0, lastOutH = 0;
+    DlssTest  test;
 };
 Dlss d; // seat-shared: the one window's DLSS
 
@@ -202,11 +178,8 @@ void finishStart(bool wait)
     Con_DPrintf("dlss: NGX started, DLSS available\n");
 }
 
-[[nodiscard]] bool ensureProgram();
-
-// ... then the device and NGX (once, the first time DLSS is chosen). NGX's own start (about 2 s: most of the game's
-// start-up when the config chooses DLSS, at its first redraw; startupfast) runs on a job thread: while the start-up
-// trace runs DLSS is "starting" (the loading frames drawn without it); after it, the first ask waits for it.
+// Start NGX on a worker during the startup redraw. The first game view
+// joins that job before reading the API or requesting an evaluation.
 void dlssStart()
 {
     locate();
@@ -217,17 +190,12 @@ void dlssStart()
     }
     d.startTried = true;
     exeDir(d.initDir, MAX_PATH);
-    if (!d3dbridge::startDevice())
-    {
-        return; // (d3dbridge::failure() says why)
-    }
-    (void)ensureProgram();                    // (here and not at the first view: that is a frame in play)
-    void* const device = d3dbridge::device(); // (the D3D12 device is free-threaded; NGX's other calls wait for this)
-    d.initPending      = true;
+    const QvrDlssDevice device = ngx::device();
+    d.initPending              = true;
     d.initDone.storeRelease(false);
     d.initThread = za::Thread{[device]
     {
-        d.initResult = d.api->init(device, d.initDir, d.why, sizeof(d.why));
+        d.initResult = d.api->init(&device, d.initDir, d.why, sizeof(d.why));
         d.initDone.storeRelease(true);
     }};
     finishStart(!VR_StartupTracing());
@@ -239,6 +207,10 @@ void dlssStart()
 {
     switch (force())
     {
+        case 1:
+            return "Not an NVIDIA GPU.";
+        case 2:
+            return "VK_KHR_buffer_device_address unavailable.";
         case 5:
             return kNoDll;
         case 6:
@@ -246,11 +218,9 @@ void dlssStart()
         default:
             break;
     }
-    if (const char* why = d3dbridge::probe())
-    {
-        return why;
-    }
 #ifdef QVR_DLSS
+    if (const char* why = ngx::unavailable())
+        return why;
     if (full)
     {
         dlssStart();
@@ -272,31 +242,7 @@ void dlssStart()
         return kStarting;
     }
 #endif
-    if (const char* why = d3dbridge::failure())
-    {
-        return why;
-    }
     return d.failed ? d.why : nullptr;
-}
-
-[[nodiscard]] bool ensureProgram()
-{
-    if (!d.depthProgram && !d.programFailed)
-    {
-        const GLuint cs = GL_CreateShaderFunc(GL_COMPUTE_SHADER);
-        VR_GLShaderSource(cs, 1, &depthCopyCs);
-        GL_CompileShaderFunc(cs);
-        if (gfx::compiled(cs, "vr dlss depth copy"))
-        {
-            d.depthProgram = gfx::linkProgram(0, cs, "vr dlss depth copy");
-        }
-        else
-        {
-            GL_DeleteShaderFunc(cs);
-        }
-        d.programFailed = !d.depthProgram;
-    }
-    return d.depthProgram != 0;
 }
 
 #ifdef QVR_DLSS
@@ -308,67 +254,30 @@ void fail(const char* what)
     Con_Printf("dlss: %s\n", d.why);
 }
 
-// A view's shared inputs at the render size, the output at the view's (made again on a change)
-[[nodiscard]] bool ensureTargets(Dlss::View& v, int rw, int rh, int ow, int oh, int colorFormat)
+// A view has one full-resolution result. No copies of the motion, mask,
+// scene or depth are needed. Do not release an NGX feature in flight.
+void ensureTarget(Dlss::View& v, int rw, int rh, int ow, int oh, int key)
 {
-    if (v.color.w == rw && v.color.h == rh && v.out.w == ow && v.out.h == oh && v.colorFormat == colorFormat && v.out.d3d)
+    const bool resized = v.stats.outWidth != ow || v.stats.outHeight != oh;
+    if (v.out.id && (resized || v.stats.renderWidth != rw || v.stats.renderHeight != rh || v.featureKey != key))
     {
-        return true;
+        qvk_submit(QVK_WINDOW);
+        qvk_wait_idle();
+        ++d.resizeIdles;
+        if (resized)
+            qvk_image_destroy(&v.out);
     }
-    v.colorFormat  = colorFormat;
-    v.blitVerified = false;
-    // splitfix: the old ones may still be in the GPU's work: this view's last DLSS pass (its NGX feature, which the
-    // module makes again at the new sizes), frame generation's (the depth and motion) or the present thread's. A
-    // texture released under them was the device removed (0x887A0005) as a third seat joined his splitscreen game (the
-    // tiles' sizes changed under DLSS and frame generation): the window's present then stopped (frozen, sound going
-    // on). A resize is rare (a seat joining or leaving, the window or the mode changed): the GPU's work finished first.
-    if (v.color.d3d || v.out.d3d)
+    v.featureKey = key;
+    if (!v.out.id)
     {
-        d3dbridge::idle();
-        d.resizeIdles++;
+        const qvk_image_desc desc{.name   = "DLSS output",
+                                  .format = QVK_RGBA16F,
+                                  .kind   = QVK_2D_ARRAY,
+                                  .width  = ow,
+                                  .height = oh,
+                                  .use    = QVK_STORED | QVK_DRAWN | QVK_COPIED};
+        v.out = qvk_image_create(&desc);
     }
-    // (the inputs are written by GL's compute passes, the output by DLSS: unordered-access)
-    const bool ok = d3dbridge::makeShared(v.color, rw, rh, DXGI_FORMAT_R16G16B16A16_FLOAT, true) &&
-                    d3dbridge::makeShared(v.depth, rw, rh, DXGI_FORMAT_R32_FLOAT, true) &&
-                    d3dbridge::makeShared(v.motion, rw, rh, DXGI_FORMAT_R16G16_FLOAT, true) &&
-                    d3dbridge::makeShared(v.mask, rw, rh, DXGI_FORMAT_R8_UNORM, true) &&
-                    d3dbridge::makeShared(v.out, ow, oh, DXGI_FORMAT_R16G16B16A16_FLOAT, true);
-    if (!ok)
-    {
-        fail("Couldn't make DLSS's shared textures.");
-        return false;
-    }
-    if (!d.readFbo)
-    {
-        GL_GenFramebuffersFunc(1, &d.readFbo);
-        GL_GenFramebuffersFunc(1, &d.drawFbo);
-    }
-    if (!v.outFbo)
-    {
-        GL_GenFramebuffersFunc(1, &v.outFbo);
-    }
-    GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, v.outFbo);
-    GL_FramebufferTexture2DFunc(GL_READ_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, v.out.gl, 0);
-    return true;
-}
-
-// src (a texture, or the read framebuffer as bound) into a shared texture, the same rows (both APIs see the same
-// memory: GL's bottom-up v and D3D's top-down y agree there)
-void blitInto(GLuint srcTex, GLuint srcFbo, GLuint dstTex, int w, int h)
-{
-    if (srcTex)
-    {
-        GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, d.readFbo);
-        GL_FramebufferTexture2DFunc(GL_READ_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, srcTex, 0);
-    }
-    else
-    {
-        GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, srcFbo);
-    }
-    glReadBuffer(GL_COLOR_ATTACHMENT0);
-    GL_BindFramebufferFunc(GL_DRAW_FRAMEBUFFER, d.drawFbo);
-    GL_FramebufferTexture2DFunc(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, dstTex, 0);
-    GL_BlitFramebufferFunc(0, 0, w, h, 0, 0, w, h, GL_COLOR_BUFFER_BIT, GL_NEAREST);
 }
 #endif
 
@@ -422,8 +331,8 @@ int jitterPhases()
 
 void frameBegin()
 {
-    d.drawn   = false;
-    d.pending = nullptr;
+    d.drawn  = false;
+    d.result = {};
     testFrame();
 }
 
@@ -452,228 +361,65 @@ bool evaluate(const Inputs& in)
     const int oh = r_refdef.vrect.height;
     const int rw = in.renderWidth;
     const int rh = in.renderHeight;
-    if (d.initPending || ow <= 0 || oh <= 0 || rw <= 0 || rh <= 0 || in.view < 0 || in.view >= kViews || !ensureProgram())
-    {
+    if (d.initPending || !d.api || ow <= 0 || oh <= 0 || rw <= 0 || rh <= 0 || in.view < 0 || in.view >= kViews)
         return false;
-    }
-    // (in.target's, by OpenGL's names while the scene has them; the motion vectors and the reactive marks have none)
-    const GLuint sceneFbo = framebufs.scene.fbo, colorTex = framebufs.scene.color_tex,
-                 depthTex  = framebufs.scene.depth_stencil_tex;
-    const GLuint motionTex = 0, maskTex = 0, maskProgram = 0;
-    Dlss::View&  v           = d.views[in.view];
-    GLint        colorFormat = v.colorFormat;
-    // Query internal format only when the scene colour texture handle or dimensions change (avoids a synchronous GL
-    // query stalling the driver thread every frame).
-    if (colorTex != v.lastColorTex || colorFormat == 0 || v.color.w != rw || v.color.h != rh || v.out.w != ow ||
-        v.out.h != oh)
-    {
-        GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, colorTex);
-        glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_INTERNAL_FORMAT, &colorFormat);
-        v.lastColorTex = colorTex;
-    }
-    if (!ensureTargets(v, rw, rh, ow, oh, colorFormat))
-    {
+    const auto& target = *in.target;
+    if (!target.composite.id || !target.depth1x.id || !target.motion.id)
         return false;
-    }
-    const bool hdr = colorFormat == GL_RGBA16F || colorFormat == GL_RGBA32F || colorFormat == GL_R11F_G11F_B10F;
-    // (splitfix: the module makes the view's feature again on another mode or flags: the GPU done with the old one)
-    const int featureKey = mode() * 8 + (hdr ? 1 : 0) + (in.reversedZ ? 2 : 0) + 4;
-    if (v.featureKey != 0 && v.featureKey != featureKey)
+    auto&            v      = d.views[in.view];
+    const qvk_format format = qvk_image_info(target.composite)->format;
+    const bool       hdr    = format == QVK_RGBA16F || format == QVK_RGBA32F || format == QVK_RG11B10F;
+    ensureTarget(v, rw, rh, ow, oh, mode() * 4 + (hdr ? 1 : 0) + (in.reversedZ ? 2 : 0));
+    if (!v.out.id)
+        return false;
     {
-        d3dbridge::idle();
-        d.resizeIdles++;
-    }
-    v.featureKey = featureKey;
-
-    if (!d.copyImageChecked)
-    {
-        d.copyImageChecked = true;
-        d.copyImage        = reinterpret_cast<Dlss::CopyImageFn>(wglGetProcAddress("glCopyImageSubData"));
-    }
-    const bool canCopyColor = d.copyImage && colorFormat == GL_RGBA16F;
-
-    // the inputs into the shared textures (GL's turn)
-    {
-        QVR_PROFILE("dlss inputs");
-        if (!d3dbridge::lockForGL())
+        QVR_PROFILE("dlss evaluate");
+        QvrDlssEval e{};
+        e.renderWidth    = rw;
+        e.renderHeight   = rh;
+        e.outputWidth    = ow;
+        e.outputHeight   = oh;
+        const float sign = vr_flat_dlss_jitter_sign.value < 0.f ? -1.f : 1.f;
+        e.jitterX        = sign * in.jitterX;
+        e.jitterY        = sign * in.jitterY;
+        e.mvScaleX       = static_cast<float>(rw);
+        e.mvScaleY       = static_cast<float>(rh);
+        e.reset          = in.reset ? 1 : 0;
+        e.mode           = mode();
+        e.hdr            = hdr ? 1 : 0;
+        e.depthInverted  = in.reversedZ ? 1 : 0;
+        e.view           = in.view;
+        char why[192]    = {};
+        if (!ngx::evaluate(*d.api,
+                           e,
+                           qvk_stream_cmd(target.stream),
+                           target.composite,
+                           target.depth1x,
+                           target.motion,
+                           in.reactive,
+                           v.out,
+                           why,
+                           sizeof(why)))
         {
-            fail("Couldn't lock DLSS's inputs for GL.");
-            return false;
-        }
-        const GLuint groupsX = static_cast<GLuint>((rw + 15) / 16), groupsY = static_cast<GLuint>((rh + 15) / 16);
-        GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, depthTex);
-        if (maskProgram)
-        {
-            // Write the reactive mask directly into DLSS's shared R8 texture (skips intermediate maskTex + blit).
-            GL_UseProgram(maskProgram);
-            glTexParameteri(GL_TEXTURE_2D, GL_DEPTH_STENCIL_TEXTURE_MODE, GL_STENCIL_INDEX);
-            GL_BindImageTextureFunc(3, v.mask.gl, 0, GL_FALSE, 0, GL_WRITE_ONLY, GL_R8);
-            GL_DispatchComputeFunc(groupsX, groupsY, 1);
-            glTexParameteri(GL_TEXTURE_2D, GL_DEPTH_STENCIL_TEXTURE_MODE, GL_DEPTH_COMPONENT);
-        }
-        else if (maskTex)
-        {
-            if (d.copyImage)
-            {
-                d.copyImage(maskTex, GL_TEXTURE_2D, 0, 0, 0, 0, v.mask.gl, GL_TEXTURE_2D, 0, 0, 0, 0, rw, rh, 1);
-            }
-            else
-            {
-                blitInto(maskTex, 0, v.mask.gl, rw, rh);
-            }
-        }
-        GL_UseProgram(d.depthProgram);
-        GL_BindNative(GL_TEXTURE1, GL_TEXTURE_2D, colorTex);
-        GL_BindNative(GL_TEXTURE2, GL_TEXTURE_2D, motionTex);
-        GL_BindImageTextureFunc(0, v.depth.gl, 0, GL_FALSE, 0, GL_WRITE_ONLY, GL_R32F);
-        GL_BindImageTextureFunc(1, v.color.gl, 0, GL_FALSE, 0, GL_WRITE_ONLY, GL_RGBA16F);
-        GL_BindImageTextureFunc(2, v.motion.gl, 0, GL_FALSE, 0, GL_WRITE_ONLY, GL_RG16F);
-        GL_DispatchComputeFunc(groupsX, groupsY, 1);
-        GL_MemoryBarrierFunc(GL_SHADER_IMAGE_ACCESS_BARRIER_BIT | GL_TEXTURE_FETCH_BARRIER_BIT);
-        GL_BindImageTextureFunc(0, 0, 0, GL_FALSE, 0, GL_WRITE_ONLY, GL_R32F);
-        GL_BindImageTextureFunc(1, 0, 0, GL_FALSE, 0, GL_WRITE_ONLY, GL_RGBA16F);
-        GL_BindImageTextureFunc(2, 0, 0, GL_FALSE, 0, GL_WRITE_ONLY, GL_RG16F);
-        if (maskProgram)
-        {
-            GL_BindImageTextureFunc(3, 0, 0, GL_FALSE, 0, GL_WRITE_ONLY, GL_R8);
-        }
-        GL_BindFramebufferFunc(GL_FRAMEBUFFER, sceneFbo);
-        QVR_PROFILE("dlss unlock");
-        d3dbridge::unlockForD3D();
-    }
-
-    // DLSS (D3D's turn)
-    {
-        QVR_PROFILE("dlss d3d");
-        void* list = d3dbridge::commands();
-        if (!list)
-        {
-            fail("Couldn't record DLSS's Direct3D 12 commands.");
-            return false;
-        }
-        QvrDlssEval e        = {};
-        e.commandList        = list;
-        e.color              = v.color.d3d;
-        e.depth              = v.depth.d3d;
-        e.motion             = v.motion.d3d;
-        e.mask               = (maskProgram != 0 || maskTex != 0) ? v.mask.d3d : nullptr;
-        e.output             = v.out.d3d;
-        e.renderWidth        = rw;
-        e.renderHeight       = rh;
-        e.outputWidth        = ow;
-        e.outputHeight       = oh;
-        const float sign     = vr_flat_dlss_jitter_sign.value < 0.f ? -1.f : 1.f;
-        e.jitterX            = sign * in.jitterX;
-        e.jitterY            = sign * in.jitterY;
-        e.mvScaleX           = static_cast<float>(rw);
-        e.mvScaleY           = static_cast<float>(rh);
-        e.reset              = in.reset ? 1 : 0;
-        e.mode               = mode();
-        e.hdr                = hdr ? 1 : 0;
-        e.depthInverted      = in.reversedZ ? 1 : 0;
-        e.view               = in.view;
-        char       why[192]  = {};
-        const bool evaluated = d.api->evaluate(&e, why, sizeof(why)) == 0;
-        if (!d3dbridge::submit() || !evaluated)
-        {
-            fail(evaluated ? "Couldn't submit DLSS's Direct3D 12 commands." : why);
+            fail(why[0] ? why : "Unable to evaluate Vulkan DLSS.");
             return false;
         }
     }
-
-    // the result into the scene, at the view's size (GL's turn): copied only if the warp needs it there (pending; the
-    // first one after the textures are made is, and checked)
-    QVR_PROFILE("dlss output");
-    if (!d3dbridge::lockForGL())
-    {
-        fail("Couldn't lock DLSS's output for GL.");
-        return false;
-    }
-    const bool checkBlit = !v.blitVerified;
-    if (checkBlit)
-    {
-        while (glGetError() != GL_NO_ERROR)
-        {
-        }
-    }
-    if (canCopyColor && !checkBlit && !d.probe)
-    {
-        d.pending     = &v;
-        d.pendingInto = colorTex;
-    }
-    else if (canCopyColor)
-    {
-        // Direct GPU-to-GPU copy: avoids FBO binds, attachment swaps, and the scissor-state glIsEnabled sync.
-        d.copyImage(v.out.gl, GL_TEXTURE_2D, 0, 0, 0, 0, colorTex, GL_TEXTURE_2D, 0, 0, 0, 0, ow, oh, 1);
-    }
-    else
-    {
-        GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, d.readFbo);
-        GL_FramebufferTexture2DFunc(GL_READ_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, v.out.gl, 0);
-        glReadBuffer(GL_COLOR_ATTACHMENT0);
-        // (into the scene's colour alone: the scene framebuffer also holds the motion target, made at the render size,
-        // which limits a draw into it to that size)
-        GL_BindFramebufferFunc(GL_DRAW_FRAMEBUFFER, d.drawFbo);
-        GL_FramebufferTexture2DFunc(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, colorTex, 0);
-        const GLboolean scissor = glIsEnabled(GL_SCISSOR_TEST); // (a blit is scissored: the view's render-size scissor)
-        glDisable(GL_SCISSOR_TEST);
-        GL_BlitFramebufferFunc(0, 0, ow, oh, 0, 0, ow, oh, GL_COLOR_BUFFER_BIT, GL_NEAREST);
-        if (scissor)
-        {
-            glEnable(GL_SCISSOR_TEST);
-        }
-        GL_BindFramebufferFunc(GL_FRAMEBUFFER, sceneFbo);
-    }
-    const GLenum err = checkBlit ? glGetError() : GL_NO_ERROR;
-    if (checkBlit && err == GL_NO_ERROR)
-    {
-        v.blitVerified = true;
-    }
+    d.result = v.out;
     if (d.probe)
     {
-        // (vr_dlss_probe: DLSS's output and the scene after the copy, near the top right corner and the middle)
-        d.probe            = false;
-        float     px[4][4] = {};
-        const int xs[2]    = {ow - 8, ow / 2};
-        const int ys[2]    = {oh - 8, oh / 2};
-        GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, d.readFbo);
-        GL_FramebufferTexture2DFunc(GL_READ_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, v.out.gl, 0);
-        glReadBuffer(GL_COLOR_ATTACHMENT0);
-        for (int i = 0; i < 2; i++)
-        {
-            GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, d.readFbo);
-            glReadPixels(xs[i], ys[i], 1, 1, GL_RGBA, GL_FLOAT, px[i]);
-            GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, sceneFbo);
-            glReadBuffer(GL_COLOR_ATTACHMENT0);
-            glReadPixels(xs[i], ys[i], 1, 1, GL_RGBA, GL_FLOAT, px[i + 2]);
-        }
-        GL_BindFramebufferFunc(GL_FRAMEBUFFER, sceneFbo);
-        Con_Printf(
-            "dlss_probe: out top-right %.3f %.3f %.3f, middle %.3f %.3f %.3f; scene top-right %.3f %.3f %.3f, "
-            "middle %.3f %.3f %.3f\n",
-            px[0][0],
-            px[0][1],
-            px[0][2],
-            px[1][0],
-            px[1][1],
-            px[1][2],
-            px[2][0],
-            px[2][1],
-            px[2][2],
-            px[3][0],
-            px[3][1],
-            px[3][2]);
+        d.probe = false;
+        float px[2][4]{};
+        if (qvk_read(v.out, 0, 0, {ow - 1, oh - 1, 1, 1}, QVK_RGBA32F, px[0]) &&
+            qvk_read(v.out, 0, 0, {ow / 2, oh / 2, 1, 1}, QVK_RGBA32F, px[1]))
+            Con_Printf("dlss_probe: output top-right %.3f %.3f %.3f, middle %.3f %.3f %.3f\n",
+                       px[0][0],
+                       px[0][1],
+                       px[0][2],
+                       px[1][0],
+                       px[1][1],
+                       px[1][2]);
     }
-    // Note: no unlockForD3D() needed here; nothing on D3D12 reads v.out.d3d until next frame's evaluate(), which
-    // already calls unlockForD3D() after copying inputs. Skipping it avoids an unnecessary mid-frame glFlush().
-    if (err != GL_NO_ERROR)
-    {
-        char what[64];
-        q_snprintf(what, sizeof(what), "DLSS's result not copied back (GL error 0x%04X).", err);
-        fail(what);
-        return false;
-    }
-
     d.drawn = true;
     d.evals++;
     d.lastRenderW = rw;
@@ -687,8 +433,8 @@ bool evaluate(const Inputs& in)
     v.stats.outHeight    = oh;
     // (frame generation's inputs, later this frame: vr_dlssfg.cpp)
     FrameInputs& f = d.frame;
-    f.depth        = v.depth.d3d;
-    f.motion       = v.motion.d3d;
+    f.depth        = target.depth1x;
+    f.motion       = target.motion;
     f.renderWidth  = rw;
     f.renderHeight = rh;
     f.jitterX      = in.jitterX;
@@ -726,7 +472,7 @@ void finishTest()
         // each forced reason in turn (the DLSS Mode row's help)
         const float was      = vr_nvidia_force_unavailable.value;
         const int   forced[] = {1, 2, 5, 6};
-        const char* const expected[] = {"Not an NVIDIA", "GL_EXT_memory_object_win32", "nvngx_dlss.dll", "qvr_dlss.dll"};
+        const char* const expected[] = {"Not an NVIDIA", "VK_KHR_buffer_device_address", "nvngx_dlss.dll", "qvr_dlss.dll"};
         for (int k = 0; k < 4; k++)
         {
             Cvar_SetValueQuick(&vr_nvidia_force_unavailable, static_cast<float>(forced[k]));
@@ -842,6 +588,21 @@ void registerCommands()
     });
 }
 
+void shutdown()
+{
+#ifdef QVR_DLSS
+    finishStart(true);
+    if (d.api && d.startTried)
+    {
+        qvk_wait_idle();
+        d.api->shutdown();
+    }
+    for (auto& view : d.views)
+        qvk_image_destroy(&view.out);
+    d.api = nullptr;
+#endif
+}
+
 } // namespace qvr::dlss
 
 // R_SceneDrawnSize: DLSS wrote this frame's view at the window view's size (the warp takes it as native).
@@ -850,20 +611,17 @@ extern "C" int VR_DlssDrawn(void)
     return qvr::dlss::d.drawn ? 1 : 0;
 }
 
-// R_WarpScaleView: this view's DLSS result where DLSS wrote it, an image of the view's size. None: the scene's colour
-// holds the view.
-extern "C" qvk_image VR_DlssOutput(void)
+// V6. The result is already a one-layer array. Every downstream pass,
+// including warp and the optional sharpen, can use it in place.
+extern "C" void VR_Dlss_Between(r_view_t* v)
 {
-    return {}; // (d.pending->out, once it is an image of the core's)
-}
-
-// ... copied into the scene's colour, for what reads it there.
-extern "C" void VR_DlssSettle(void)
-{
-    qvr::dlss::Dlss& d = qvr::dlss::d;
-    if (const qvr::dlss::Dlss::View* v = d.pending)
+    auto& state = qvr::dlss::d;
+    if (v->kind == R_VIEW_FLAT && state.result.id)
     {
-        d.copyImage(v->out.gl, GL_TEXTURE_2D, 0, 0, 0, 0, d.pendingInto, GL_TEXTURE_2D, 0, 0, 0, 0, v->out.w, v->out.h, 1);
-        d.pending = nullptr;
+        v->composite = state.result;
+        v->width     = state.lastOutW;
+        v->height    = state.lastOutH;
+        v->area      = {0, 0, v->width, v->height};
+        state.result = {};
     }
 }

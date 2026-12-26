@@ -28,6 +28,14 @@
 #include <unistd.h>
 #endif
 
+void SDL_Delay (Uint32 ms)
+{
+#ifdef _WIN32
+	Sleep (ms);
+#else
+	usleep (ms * 1000u);
+#endif
+}
 int			 com_argc;
 const char **com_argv;
 

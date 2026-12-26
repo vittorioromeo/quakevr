@@ -183,7 +183,7 @@ mem::Device<TracyLane> tracyLane;
 void tracyPass(void*, const char* name, qvk_stream, uint64_t from, uint64_t to)
 {
     tracyLane.end = za::max(tracyLane.end, static_cast<long long>(to));
-    VR_TracyGpuZone(2, name, static_cast<long long>(from), static_cast<long long>(to));
+    VR_TracyGpuZone(name, static_cast<long long>(from), static_cast<long long>(to));
 }
 
 // Tracy's Vulkan lane (vr_tracy.cpp): every pass with the times that the core has of it anyway. The core has no clock
@@ -199,7 +199,7 @@ void tracyPasses()
     tracyLane.frame = done;
     if (tracyLane.end)
     {
-        VR_TracyGpuLane(2, "Quake VR Vulkan", [] { return tracyLane.end; });
+        VR_TracyGpuLane("Quake VR Vulkan", [] { return tracyLane.end; });
     }
     qvk_pass_times(tracyPass, nullptr);
 }

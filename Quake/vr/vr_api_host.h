@@ -133,7 +133,8 @@ extern "C"
     int VR_ReflexPaces(double interval); // Host_GetFrameInterval: the cap's interval; nonzero: Reflex limits the frames itself (no wait)
     void VR_ReflexFrameBegin(void); // _Host_Frame's top, before the input: Reflex's sleep, the simulation's start marker
     void VR_ReflexMark(int marker);    // a latency marker (1 simulation end, 2 render submit start, 6 input sample)
-    void VR_ReflexBeforePresent(void); // capture for the Reflex presentation test
+    void VR_ReflexBeforePresent(void); // frame generation and test captures
+    void VR_ReflexAfterPresent(double seconds);
     void VR_RenderDocPresented(
         void); // GL_EndRendering, after the desktop window's present (RenderDoc's frame boundary; vr_renderdoc_status counts them)
     void VR_ShotFrameTest_f(void);    // vr_shotframe_test (vr_shotframe_test.cpp)

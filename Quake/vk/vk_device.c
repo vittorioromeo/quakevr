@@ -45,6 +45,7 @@ typedef struct {
 	need_t		need;
 	int			where;
 	bool		window; // only with a window
+	bool		ngx;    // vendor features on the Windows desktop only
 } extension_t;
 
 static const extension_t extensions[] = {
@@ -92,6 +93,11 @@ static const extension_t extensions[] = {
 	{VK_EXT_HDR_METADATA_EXTENSION_NAME, 0, MAY, ON_PC, true},
 	{VK_KHR_PRESENT_ID_EXTENSION_NAME, 0, MAY, ON_PC, true},
 	{VK_NV_LOW_LATENCY_2_EXTENSION_NAME, 0, MAY, ON_PC, true},
+#ifdef _WIN32
+	{VK_NVX_BINARY_IMPORT_EXTENSION_NAME, 0, MAY, ON_PC, false, true},
+	{VK_NVX_IMAGE_VIEW_HANDLE_EXTENSION_NAME, 0, MAY, ON_PC, false, true},
+	{VK_KHR_BUFFER_DEVICE_ADDRESS_EXTENSION_NAME, 0, MAY, ON_PC, false, true},
+#endif
 };
 
 // Each extension's own struct, on both versions: VkPhysicalDeviceVulkan12Features and its kin don't exist for a 1.1 device.
@@ -117,6 +123,7 @@ typedef struct {
 	VkPhysicalDeviceExtendedDynamicState3FeaturesEXT	dynamic3;
 	VkPhysicalDeviceFragmentShadingRateFeaturesKHR		shadingrate;
 	VkPhysicalDevicePresentIdFeaturesKHR presentid;
+	VkPhysicalDeviceBufferDeviceAddressFeatures address;
 } features_t;
 
 typedef struct {
@@ -129,6 +136,7 @@ typedef struct {
 #define ROW(extension, only11, type, member) {extension, only11, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_##type, offsetof (features_t, member)}
 static const struct_t structs[] = {
 	ROW (VK_KHR_PRESENT_ID_EXTENSION_NAME, false, PRESENT_ID_FEATURES_KHR, presentid),
+	ROW (VK_KHR_BUFFER_DEVICE_ADDRESS_EXTENSION_NAME, false, BUFFER_DEVICE_ADDRESS_FEATURES, address),
 	ROW (NULL, false, MULTIVIEW_FEATURES, multiview),
 	ROW (NULL, false, SHADER_DRAW_PARAMETERS_FEATURES, drawparameters),
 	ROW (VK_KHR_SYNCHRONIZATION_2_EXTENSION_NAME, false, SYNCHRONIZATION_2_FEATURES, sync2),
@@ -162,6 +170,7 @@ typedef struct {
 #define OWN(extension, member, name, need)	{#name, extension, offsetof (features_t, member.name), need, ON_ALL}
 static const feature_t features[] = {
 	OWN (VK_KHR_PRESENT_ID_EXTENSION_NAME, presentid, presentId, MAY),
+	OWN (VK_KHR_BUFFER_DEVICE_ADDRESS_EXTENSION_NAME, address, bufferDeviceAddress, MAY),
 	CORE (shaderStorageImageExtendedFormats, NEED, ON_ALL),
 	CORE (multiDrawIndirect, NEED, ON_ALL),
 	CORE (drawIndirectFirstInstance, NEED, ON_ALL),
@@ -887,7 +896,7 @@ static bool Check (VkPhysicalDevice gpu, bool window, char *lacks, size_t size)
 	for (i = 0; i < countof (extensions); i++)
 	{
 		const extension_t *e = &extensions[i];
-		if (!Mine (e, window))
+		if (!Mine (e, window) || (e->ngx && p.properties.vendorID != 0x10de))
 			continue;
 		if (e->core && api >= e->core)
 		{

@@ -280,3 +280,8 @@ vr/vr_wounds.cpp
 vr/vr_wounds_diag.cpp
 vr/vr_blood.cpp
 vr/iw/r_alias_wounds.c
+# G4: native DLSS and frame generation
+vr/vr_dlss.cpp
+vr/vr_dlss.hpp
+vr/vr_dlssfg.cpp
+vr/vr_dlssfg.hpp

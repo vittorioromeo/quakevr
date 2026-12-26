@@ -1,5 +1,5 @@
 // Tracy v0.14.1 bridge. CPU nesting is per-thread. The GPU's zones come with their times known, from whoever has them:
-// VR_TracyGpuZone (Vulkan's passes: vr_profile_client.cpp; Direct3D 12's work: vr_d3dbridge.cpp).
+// VR_TracyGpuZone (Vulkan's passes: vr_profile_client.cpp).
 // Explicit ends also allow Host_Error/Host_EndGame to unwind before longjmp recovery.
 #include "vr_tracy.h"
 #include "vr_api_content.h"
@@ -108,13 +108,9 @@ struct GpuLane
     unsigned             context{};
     unsigned             next{}; // the next query ID (its queue's thread alone)
 };
-struct GpuLanes
-{
-    GpuLane lane[3]; // the one D3D12 device's two queues, the Vulkan core's passes
-};
-qvr::mem::Device<GpuLanes> gpuLanes;
-cvar_t                     qcDetail     = {"vr_tracy_qc_detail", "0", CVAR_NONE};
-cvar_t                     memoryDetail = {"vr_tracy_memory_detail", "0", CVAR_NONE};
+qvr::mem::Device<GpuLane> gpuLane;
+cvar_t                    qcDetail     = {"vr_tracy_qc_detail", "0", CVAR_NONE};
+cvar_t                    memoryDetail = {"vr_tracy_memory_detail", "0", CVAR_NONE};
 // SV_Physics's zone per edict (sv_phys.c SV_PHYS_ZONE): two or three per edict a tick inflate "Server physics" by
 // about 0.1 ms, so off by default (the player's own "SV edict client" and its hooks are always zoned).
 cvar_t physicsDetail = {"vr_tracy_physics_detail", "0", CVAR_NONE};
@@ -646,9 +642,9 @@ extern "C" int VR_TracyConnected()
 {
     return TracyCIsConnected;
 }
-extern "C" void VR_TracyGpuLane(int lane, const char* name, long long (*now)(void))
+extern "C" void VR_TracyGpuLane(const char* name, long long (*now)(void))
 {
-    GpuLane& l = gpuLanes.lane[lane];
+    GpuLane& l = gpuLane;
     if (!TracyCIsConnected || !gpuEnabled.value)
         return;
     const uint64_t session = tracy::GetProfiler().ConnectionId();
@@ -657,17 +653,13 @@ extern "C" void VR_TracyGpuLane(int lane, const char* name, long long (*now)(voi
         return;
     l.context = ++contextSerial;
     ___tracy_emit_gpu_new_context_serial(
-        {now(),
-         1.f,
-         static_cast<uint8_t>(l.context),
-         0,
-         static_cast<uint8_t>(lane == 2 ? tracy::GpuContextType::Vulkan : tracy::GpuContextType::Direct3D12)});
+        {now(), 1.f, static_cast<uint8_t>(l.context), 0, static_cast<uint8_t>(tracy::GpuContextType::Vulkan)});
     ___tracy_emit_gpu_context_name_serial({static_cast<uint8_t>(l.context), name, static_cast<uint16_t>(ZA_STRLEN(name))});
     l.session.storeRelease(session);
 }
-extern "C" void VR_TracyGpuZone(int lane, const char* name, long long beginNs, long long endNs)
+extern "C" void VR_TracyGpuZone(const char* name, long long beginNs, long long endNs)
 {
-    GpuLane& l = gpuLanes.lane[lane];
+    GpuLane& l = gpuLane;
     if (!TracyCIsConnected || l.session.loadAcquire() != tracy::GetProfiler().ConnectionId())
         return;
     const auto* s = source(name);

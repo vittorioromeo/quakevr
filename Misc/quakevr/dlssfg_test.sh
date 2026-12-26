@@ -1,6 +1,5 @@
 #!/bin/bash
-# dlssfg_test.sh <agent> -- NVIDIA DLSS Frame Generation in flat-screen play (Quake/vr/vr_dlssfg.cpp, the D3D12 bridge
-# Quake/vr/vr_d3dbridge.cpp, the module Quake/vr/dlss; TEMPORAL.md 9b):
+# Native Vulkan frame generation, pacing and HUD restoration in flat-screen play.
 #  1. forced unavailable (any machine): Frame Generation chosen, vr_nvidia_force_unavailable 7 (no nvngx_dlssg.dll): off,
 #     nothing generated, each forced reason (7, 8, 5) reads back;
 #  2. Upscaling not DLSS: off with "Needs Upscaling: DLSS";
@@ -12,7 +11,7 @@
 #     0.2) x real, real >= 80% of the FPS limit (the cap is the real frames'; it used to fall to ~10-25 fps).
 #  5. 3 with HDR output on (vr_flat_hdr_force 1: the scRGB swapchain; ROUND28 "flathdr2"): the images scRGB, the same
 #     checks (and in every run with frames: the HUD-less copy is this frame's view, the HUD a part of the window);
-#  6. 3 with vr_flat_hdr_force 2 (the GL-only HDR chain, an SDR present): the HUD-less copy from its float target;
+#  6. 3 with vr_flat_hdr_force 2 (the offscreen HDR chain, an SDR present): the HUD-less copy from its float target;
 #  7. walking up to vrstart's lit stairs and grass (fixed frames), and 8. the same under HDR output at his paper white
 #     with a 1000-nit peak (flathdr3: the stairs warped into waves): each generated frame between its two real
 #     neighbours (in every fixed-frame run: the warp error, the worst band of rows' |G - R1| + |G - R0| over |R1 - R0|,
@@ -45,7 +44,7 @@ one "vr_flat_upscale 4; vr_flat_hdr_force 1; vr_flat_hdr_paperwhite 290; vr_flat
 slow() { # <slow ms>
     bash $KIT/run.sh $AGENT -ExtraArgs "-flatscreenmode" -RealTime -Script "vr_fixed_frames 0; host_maxfps 0; vid_fsaa 0; \
 vid_vsync 0; vr_flat_upscale 4; vr_flat_dlss_mode 1; vr_flat_dlss_fg 1; map e1m1; vr_dlssfg_bench 30 $1" \
-        -QuitOn "^dlssfg_gpu: real to generated" -Timeout 150 -Filter "^dlssfg_bench: fg|rror|CRASH" 2>&1
+        -QuitOn "^dlssfg_bench: done" -Timeout 150 -Filter "^dlssfg_bench: fg|rror|CRASH" 2>&1
 }
 { slow 22; slow 0; } > scratch/dlssfg_one.log
 tr '\r' '\n' < scratch/dlssfg_one.log | awk '

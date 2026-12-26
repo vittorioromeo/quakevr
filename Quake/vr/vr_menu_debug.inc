@@ -2389,12 +2389,8 @@ za::Vector<Item> pageDebugReports()
         command("Splitscreen: Fill to 4 Players (Pretend Pads)", "seat_fill 4")
             .help("seat_fill 4: three pretend controllers join (with the keyboard and mouse: four players, the 2x2 "
                   "grid). seat_fill 1 sends them away."),
-        command("Splitscreen: Fail the Direct3D 12 Present", "vr_d3dbridge_fail")
-            .help("vr_d3dbridge_fail (splitfix): the window's Direct3D 12 present (Reflex, DLSS frame generation) fails "
-                  "as when the graphics device is removed (his frozen splitscreen picture): it lets the window go and GL "
-                  "presents into a new window (the window may blink once). The picture must keep moving; Reflex and DLSS stay off "
-                  "until the game restarts. For the tests: vr_d3dbridge_fail main, present, ready, shared, idle or all has "
-                  "those signals fail, late <ms> or latepresent <ms> holds a queue back."),
+        command("Splitscreen: Lose the Vulkan Surface", "vk_window_lose")
+            .help("Discard the window surface during play. The renderer should recreate its swapchain and keep every seat moving."),
         command("Splitscreen: Leave the Last Seat", "seat_leave")
             .help("seat_leave [n]: seat n (or the last one that plays) leaves the game, the game running on; in coop his "
                   "things are kept for his return by name."),

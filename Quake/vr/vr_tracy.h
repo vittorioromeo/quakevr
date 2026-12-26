@@ -36,11 +36,11 @@ extern "C"
     void VR_TracyPlot(const char* name, double value);
     void VR_TracyMessage(const char* text, unsigned length); // copied; on the timeline (vr_xr_stall.cpp's held frames)
     int  VR_TracyConnected(void);
-    // GPU zones with known times: lanes 0 and 1 Direct3D 12's two queues (vr_d3dbridge.cpp), 2 the Vulkan core's passes
-    // (vr_profile_client.cpp). VR_TracyGpuLane (the main thread) makes the lane once a connection, `now` its GPU clock
-    // in ns; VR_TracyGpuZone (any thread) adds a finished zone, its times known (dropped while the lane isn't this connection's).
-    void       VR_TracyGpuLane(int lane, const char* name, long long (*now)(void));
-    void       VR_TracyGpuZone(int lane, const char* name, long long beginNs, long long endNs);
+    // Finished passes from vr_profile_client.cpp use one Vulkan lane per connection.
+    // The main thread supplies the lane's GPU clock in nanoseconds.
+    // A zone is dropped if the lane is from an earlier connection.
+    void       VR_TracyGpuLane(const char* name, long long (*now)(void));
+    void       VR_TracyGpuZone(const char* name, long long beginNs, long long endNs);
     void       VR_TracyAlloc(const void* ptr, unsigned long long bytes, int pool, int end);
     void       VR_TracyFree(const void* ptr);
     void       VR_TracyHunkReset(int mark);
@@ -126,15 +126,13 @@ static inline int VR_TracyConnected(void)
 {
     return 0;
 }
-static inline void VR_TracyGpuLane(int lane, const char* name, long long (*now)(void))
+static inline void VR_TracyGpuLane(const char* name, long long (*now)(void))
 {
-    (void)lane;
     (void)name;
     (void)now;
 }
-static inline void VR_TracyGpuZone(int lane, const char* name, long long beginNs, long long endNs)
+static inline void VR_TracyGpuZone(const char* name, long long beginNs, long long endNs)
 {
-    (void)lane;
     (void)name;
     (void)beginNs;
     (void)endNs;

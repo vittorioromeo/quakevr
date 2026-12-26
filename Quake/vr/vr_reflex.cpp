@@ -321,8 +321,14 @@ extern "C" void VR_ReflexMark(int marker)
     reflex::mark(marker);
 }
 
+extern "C" void VR_ReflexAfterPresent(double seconds)
+{
+    qvr::dlssfg::benchPresent(seconds);
+}
+
 extern "C" void VR_ReflexBeforePresent()
 {
+    (void)qvr::dlssfg::present();
     auto& test = reflex::rx.test;
     if (test.left <= 0 || test.watched || reflex::force() || !reflex::active())
         return;

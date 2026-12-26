@@ -1,21 +1,17 @@
-// vr_splithotplug_test.cpp -- splitfix (his flat-screen session of 2026-12-04: a second USB controller plugged in during
-// a splitscreen game froze the window's picture, the sound and the menus going on). vr_split_hotplug_test: in a local
-// coop game of 4 slots (-flatscreenmode; his settings: DLSS, frame generation, Reflex, the grid), SDL virtual
-// controllers plugged in through SDL's own hotplug path (SDL_JoystickAttachVirtualEx: the device-added events the
-// game reads as a real controller's), each joining as the next seat (the first by seat_join, as his join screen did;
-// the others by their A, the drop-in): the frames keep coming, the window's Direct3D 12 present and DLSS never fail
-// (a seat's tile resized under DLSS removed the device: vr_dlss.cpp's ensureTargets). Then: the grid's empty fourth tile
-// with three seats drawn (black, the join hint); one unplugged (the frames go on); a controller whose device-added event
-// was lost found by the rescan (IN_RescanPads: his second controller, dead until plugged in again); the bridge failed
-// on purpose: it lets the window go (d3dbridge::letGo) and the frames go on. Ends with "split_hotplug_test: N passed,
-// M failed". Misc/quakevr/split_hotplug_test.sh runs it.
+// vr_splithotplug_test.cpp -- splitfix (his flat-screen session of 2026-12-04: a second USB controller plugged in
+// during a splitscreen game froze the window's picture, the sound and the menus going on). vr_split_hotplug_test: in a
+// local coop game of 4 slots (-flatscreenmode; his settings: DLSS, frame generation, Reflex, the grid), SDL virtual
+// controllers plugged in through SDL's own hotplug path (SDL_JoystickAttachVirtualEx: the device-added events the game
+// reads as a real controller's), each joining as the next seat (the first by seat_join, as his join screen did; the
+// others by their A). Exercise every seat's viewport, the grid's empty fourth tile, reconnect, controller rescan and
+// Vulkan surface loss. Misc/quakevr/split_hotplug_test.sh runs it with and without DLSS.
 
 #include "q_types.h"
 #include "vid_rect.h"
 #include "client_seat.h"
 #include "vr_seat.hpp"
 #include "vr_dlss.hpp"
-#include "vr_d3dbridge.hpp"
+#include "vk/qvk.h"
 #include "vr_testkit.hpp"
 #include "cvars/vr_cvars_flat.hpp"
 #include "q_limits.h"
@@ -73,9 +69,9 @@ struct HotplugTest
     Step           step      = Step::Off;
     int            stepFrame = 0;
     bool           dlss      = false; // DLSS asked for (vr_flat_upscale 4): its views watched
-    bool           bridge    = false; // the window presented through the D3D12 bridge as the test began
-    int            plugged   = 0;     // virtual controllers plugged in so far
-    SDL_JoystickID ids[kPads + 1]{};  // theirs (the last: the rescan's)
+    unsigned       shown = 0, chains = 0;
+    int            plugged = 0;      // virtual controllers plugged in so far
+    SDL_JoystickID ids[kPads + 1]{}; // theirs (the last: the rescan's)
     SDL_Joystick*  handles[kPads + 1]{};
     bool           hadPad[4]{};    // the pads open before the last plug
     int            pad       = -1; // the pad the last one opened as
@@ -191,10 +187,10 @@ void finish()
 void judgeRun(const char* when)
 {
     check(drawn() >= kRunFrames, va("%s: the frames keep coming (%d drawn)", when, drawn()));
-    if (hotplug.bridge)
+    if (hotplug.shown)
     {
-        const char* why = d3dbridge::failure();
-        check(d3dbridge::running(), va("%s: the window's Direct3D 12 present runs (%s)", when, why ? why : "no failure"));
+        check(qvk_window_shown() > hotplug.shown, va("%s: Vulkan presented new frames", when));
+        hotplug.shown = qvk_window_shown();
     }
     if (hotplug.dlss)
     {
@@ -225,10 +221,10 @@ void stepFrame()
             {
                 return; // (NGX starts a few seconds after the game: then each frame's view through DLSS)
             }
-            hotplug.bridge = d3dbridge::running();
-            Con_Printf("split_hotplug_test: the game runs (DLSS %s, the D3D12 present %s, frame generation %g, layout %d)\n",
+            hotplug.shown = qvk_window_shown();
+            Con_Printf("split_hotplug_test: the game runs (DLSS %s, Vulkan present %s, frame generation %g, layout %d)\n",
                        hotplug.dlss ? "on" : "off",
-                       hotplug.bridge ? "on" : "off",
+                       hotplug.shown ? "on" : "off",
                        static_cast<double>(vr_flat_dlss_fg.value),
                        SCR_SplitLayout());
             go(Step::Plug);
@@ -327,13 +323,15 @@ void stepFrame()
             go(Step::Fail);
             return;
         case Step::Fail:
-            if (!hotplug.bridge)
+            if (!hotplug.shown)
             {
-                Con_Printf("split_hotplug_test: SKIP the failed present (the window wasn't presented through D3D12)\n");
+                Con_Printf("split_hotplug_test: SKIP surface loss (no window presents)\n");
                 go(Step::Fill);
                 return;
             }
-            d3dbridge::failForTest();
+            hotplug.shown  = qvk_window_shown();
+            hotplug.chains = qvk_window_chains();
+            qvk_window_lose();
             go(Step::AfterFail);
             return;
         case Step::AfterFail:
@@ -341,9 +339,8 @@ void stepFrame()
             {
                 return;
             }
-            check(d3dbridge::letGone() && !d3dbridge::running(),
-                  "the D3D12 present failed: it let the window go (GL presents it again)");
-            check(d3dbridge::windowReplaced(), "GL presents into a new window (the old one held a flip swapchain)");
+            check(qvk_window_chains() > hotplug.chains, "the lost surface got a new swapchain");
+            check(qvk_window_shown() > hotplug.shown, "Vulkan presented after the surface loss");
             check(drawn() >= kRunFrames, va("after the failure the frames keep coming (%d drawn)", drawn()));
             go(Step::Fill);
             return;

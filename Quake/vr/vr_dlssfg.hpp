@@ -1,12 +1,8 @@
 #pragma once
 
-// NVIDIA DLSS Frame Generation in flat-screen play (vr_flat_dlss_fg: Off, 2x, 3x, 4x; docs/vr-port/TEMPORAL.md 9b):
-// NGX's DLSS-G on the D3D12 bridge (vr_d3dbridge.cpp), fed DLSS's depth and motion vectors (vr_dlss.cpp), the finished
-// frame and a HUD-less copy of it (taken before the 2D pass), and presented from the bridge's present thread: the
-// generated frame(s) at once, the real one evenly spaced after them. NVIDIA Reflex is forced on while it runs
-// (vr_reflex.cpp), its frame cap still the real frames' (the presents at the cap x the multiplier). Paused (the real
-// frames alone) while a menu, the console or a loading screen shows, or DLSS didn't draw the frame. Not in VR. The
-// frame loop's hooks: VR_FrameGenHudless (gl_screen.c, before the 2D pass) and VR_ReflexPresent's call of present().
+// DLSS-G uses the Vulkan depth and motion from the real frame, the
+// HUD-less scene and the finished window image. The presentation pass
+// restores the current HUD over every interpolated image. Flat play only.
 namespace qvr::dlssfg
 {
 
@@ -17,12 +13,12 @@ namespace qvr::dlssfg
 [[nodiscard]] bool wanted();
 // Frames presented per real frame while it runs (2..4; 1: off).
 [[nodiscard]] int multiplier();
-// The window's present (VR_ReflexPresent): this frame's generated frames and the real one handed to the present
-// thread; false when frame generation didn't take this frame (the bridge's ordinary present then).
-[[nodiscard]] bool present(int interval);
+// Prepare a sequence for the next window present.
+[[nodiscard]] bool present();
+void               shutdown();
 // The Debug readout's line ("Frame Generation: 2x, 120 presents/s ...").
 [[nodiscard]] const char* statusLine();
-// VR_ReflexPresent's every call (the frame's present, `presentSeconds` its time): vr_dlssfg_bench's count.
+// Every window present (the frame's present, `presentSeconds` its time): vr_dlssfg_bench's count.
 void benchPresent(double presentSeconds);
 void registerCommands();
 

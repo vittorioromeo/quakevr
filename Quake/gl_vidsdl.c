@@ -962,6 +962,7 @@ void GL_EndRendering (void)
 		const double swapstart = Sys_DoubleTime (); // QVR: the swap's time (VR_MirrorPresented)
 		VR_ReflexBeforePresent (); // QVR
 		VID_ShowPicture (); // QVR
+		VR_ReflexAfterPresent (Sys_DoubleTime () - swapstart); // QVR
 		vid_lastpresented = true; // QVR
 		VR_MirrorPresented (swapstart); // QVR
 		VR_RenderDocPresented (); // QVR: the frame boundary RenderDoc sees
@@ -1148,6 +1149,18 @@ static void VID_InitModelist (void)
 	}
 }
 
+// QVR BEGIN: resize tests use the same path as a drag on the window border.
+static void VID_WindowResize_f (void)
+{
+	if (draw_context && Cmd_Argc () == 3)
+	{
+		const int w = atoi (Cmd_Argv (1)), h = atoi (Cmd_Argv (2));
+		if (w > 0 && h > 0)
+			SDL_SetWindowSize (draw_context, w, h);
+	}
+}
+// QVR END
+
 /*
 ===================
 VID_Init
@@ -1223,6 +1236,7 @@ void	VID_Init (void)
 	Cvar_RegisterVariable (&scr_pixelaspect);
 	Cvar_SetCallback (&scr_pixelaspect, SCR_PixelAspect_f);
 
+	Cmd_AddCommand ("vid_window_resize", VID_WindowResize_f); // QVR: scripted window resize
 	Cmd_AddCommand ("vid_unlock", VID_Unlock); //johnfitz
 	Cmd_AddCommand ("vid_restart", VID_Restart); //johnfitz
 	Cmd_AddCommand ("vid_test", VID_Test); //johnfitz

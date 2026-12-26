@@ -8,6 +8,7 @@
 #include "../console.h"
 #include "vk_core.h"
 #include "vk_reflex.h"
+#include "vk_pacer.h"
 #include "qvk_programs.h"
 #if defined(SDL_FRAMEWORK) || defined(NO_SDL_CONFIG)
 #include <SDL2/SDL.h>
@@ -39,6 +40,7 @@ typedef struct {
 	qvk_output requested, output;
 	int				 width, height;
 	bool latency;
+	unsigned reserved, batchLimit;
 	uint64_t presentid;
 } chain_t;
 
@@ -47,6 +49,8 @@ static qvk_window_mode mode = {1280, 720, 0, false, QVK_SDR};
 static qvk_hdr hdr;
 static qvk_screen capture;
 static bool watchpresent;
+static qvk_pair requested;
+static unsigned extraImages;
 static qvk_image	   picture;
 
 static VkSurfaceKHR surface;
@@ -239,6 +243,8 @@ static void SetMetadata (void)
 }
 
 qvk_output qvk_window_output (void) { return now.output; }
+void qvk_window_lose (void) { vk_window_lose (); }
+uint32_t qvk_window_chains (void) { return numbers.chains; }
 uint32_t qvk_window_shown (void) { return numbers.shown; }
 void qvk_window_hdr (const qvk_hdr *source)
 {
@@ -285,7 +291,8 @@ static bool MakeChain (void)
 		return false;
 	}
 	made.how = ChooseHow (mode.vsync);
-	info.minImageCount = q_max (caps.minImageCount + 1, 3u);
+	made.reserved = extraImages;
+	info.minImageCount = q_max (caps.minImageCount + q_max (1u, extraImages), 3u);
 	if (caps.maxImageCount)
 		info.minImageCount = q_min (info.minImageCount, caps.maxImageCount);
 	info.imageFormat = format.format;
@@ -338,6 +345,7 @@ static bool MakeChain (void)
 		vk_must (vkCreateSemaphore (vk.device, &semaphore, NULL, &made.shown[i].drawn), "vkCreateSemaphore");
 		vk_name (VK_OBJECT_TYPE_SEMAPHORE, (uint64_t) made.shown[i].drawn, "drawn, to be shown");
 	}
+	made.batchLimit = made.count - caps.minImageCount + 1u;
 	now = made;
 	vk_reflex_attach (made.latency ? made.chain : VK_NULL_HANDLE);
 	SetMetadata ();
@@ -356,7 +364,7 @@ static bool MakeChain (void)
 
 static bool Ready (void)
 {
-	if (now.chain && !stale && !vk_window_small && (now.watchRequested || (!vk_window_watch && !watchpresent)) && now.vsync == mode.vsync && now.requested == mode.output && now.latency == vk_reflex_wanted () && now.width == mode.width && now.height == mode.height)
+	if (now.chain && now.reserved >= extraImages && !stale && !vk_window_small && (now.watchRequested || (!vk_window_watch && !watchpresent)) && now.vsync == mode.vsync && now.requested == mode.output && now.latency == vk_reflex_wanted () && now.width == mode.width && now.height == mode.height)
 		return true;
 	if (Sys_DoubleTime () < tryagain)
 		return false;
@@ -410,7 +418,38 @@ static void DrawHdr (qvk_image to)
 	}
 }
 
-static VkResult Show (void)
+bool qvk_pair_request (const qvk_pair *p)
+{
+	if (!window || vk_lost || !p->count || p->count > QVK_MAX_GENERATED || !p->real.id || !p->hudless.id)
+		return false;
+	for (unsigned n = 0; n < p->count; ++n)
+		if (!p->generated[n].id)
+			return false;
+	requested = *p;
+	return true;
+}
+
+void qvk_pair_draw (qvk_image to, const qvk_pair *p, unsigned index, bool pq)
+{
+	const bool made = index < p->count;
+	const qvk_pass pass = {.name = "frame generation present", .color = {{.image = to, .load = QVK_DISCARD}}, .flipped = true};
+	const qvk_state state = {.program = QVK_FRAME_GENERATION_PRESENT, .vertex = QVK_V_NONE, .cull = QVK_CULL_NONE};
+	const qvk_view view = {0};
+	const qvk_block_frame_generation_present block = {
+		.Params = {p->gain, made ? 1.f : 0.f, pq ? 1.f : 0.f, 0.f},
+		.Real_ = qvk_sample (p->real, QVK_NEAREST),
+		.Bare_ = qvk_sample (made ? p->hudless : p->real, QVK_NEAREST),
+		.Made_ = qvk_sample (made ? p->generated[index] : p->real, QVK_NEAREST)};
+	qvk_cmd *c = qvk_pass_begin (QVK_WINDOW, &pass, 1);
+	if (c)
+	{
+		qvk_set_view (c, &view);
+		qvk_draw (c, &(qvk_draw_desc) {.state = &state, .block = &block, .blocksize = sizeof (block), .count = 3});
+		qvk_pass_end (c);
+	}
+}
+
+static VkResult Record (vk_present_image *item, const qvk_pair *p, unsigned n)
 {
 	const uint64_t patience = VR_HeadsetUp () && !mode.vsync ? 0 : PATIENCE; // a headset's frame never waits for the desktop
 	const int	   w = nextwait;
@@ -424,11 +463,13 @@ static VkResult Show (void)
 		return r;
 	nextwait = (nextwait + 1) % (int) countof (waits);
 	vk_recording = false; // (nobody can open a file whose last pass draws into this window)
-	if (now.output != QVK_SDR && hdr.image.id)
+	if (p)
+		qvk_pair_draw (now.shown[i].image, p, n, now.output == QVK_HDR10);
+	else if (now.output != QVK_SDR && hdr.image.id)
 		DrawHdr (now.shown[i].image);
 	else
 		DrawInto (now.shown[i].image, picture, true);
-	if (watchpresent && now.watched && !capture.ticket)
+	if (watchpresent && now.watched && !capture.ticket && (!p || n == p->count))
 	{
 		const qvk_rect area = {0, 0, (int) now.size.width, (int) now.size.height};
 		capture = (qvk_screen) {qvk_read_later (qvk_stream_cmd (QVK_WINDOW), now.shown[i].image, 0, 0, area, QVK_RGBA32F),
@@ -440,37 +481,72 @@ static VkResult Show (void)
 	vk_submit_shown (waits[w].got, now.shown[i].drawn);
 	vk_recording = recording;
 	waits[w].value = vk_submitted ();
+	*item = (vk_present_image) {now.shown[i].drawn, i, now.latency ? ++now.presentid : 0};
+	return r;
+}
+
+static VkResult Show (const qvk_pair *p)
+{
+	vk_present_job job = {.chain = now.chain, .ready = vk_frame_timeline ()};
+	VkResult r = VK_SUCCESS;
+	// Very small swapchains still show the real frame. Never acquire more
+	// images at once than this surface can guarantee.
+	if (p && p->count + 1 > now.batchLimit)
+		p = NULL;
+	const unsigned count = p ? p->count + 1 : 1;
+	for (unsigned n = 0; n < count; ++n)
 	{
-		const VkPresentIdKHR presentid = {.sType = VK_STRUCTURE_TYPE_PRESENT_ID_KHR, .swapchainCount = 1, .pPresentIds = &now.presentid};
-		++now.presentid;
-		const VkPresentInfoKHR info = {.sType = VK_STRUCTURE_TYPE_PRESENT_INFO_KHR,
-									   .pNext = now.latency ? &presentid : NULL,
-									   .waitSemaphoreCount = 1,
-									   .pWaitSemaphores = &now.shown[i].drawn,
-									   .swapchainCount = 1,
-									   .pSwapchains = &now.chain,
-									   .pImageIndices = &i};
-		VkResult			   shown;
-		const bool timed = now.latency && vk_reflex_submission ();
-		qvk_queue_lock ();
-		if (timed)
+		vk_present_image *item = &job.images[n];
+		const VkResult made = Record (item, p, n);
+		if (made != VK_SUCCESS && made != VK_SUBOPTIMAL_KHR)
 		{
-			qvk_reflex_mark (VK_LATENCY_MARKER_RENDERSUBMIT_END_NV);
-			qvk_reflex_mark (VK_LATENCY_MARKER_PRESENT_START_NV);
+			// A resize between two acquires must not leak the first image.
+			for (unsigned i = 0; i < n; ++i)
+			{
+				const VkResult sent = vk_present_one (now.chain, &job.images[i], 0);
+				if (sent == VK_ERROR_DEVICE_LOST)
+					return sent;
+				if (sent >= 0)
+					numbers.shown++;
+			}
+			return made;
 		}
-		shown = vkQueuePresentKHR (vk.queue2 ? vk.queue2 : vk.queue, &info);
-		if (timed)
-			qvk_reflex_mark (VK_LATENCY_MARKER_PRESENT_END_NV);
-		qvk_queue_unlock ();
-		if (shown >= 0)
-			numbers.shown++;
-		return shown == VK_SUCCESS ? r : shown;
+		if (made == VK_SUBOPTIMAL_KHR)
+			r = made;
+		if (!n)
+			job.value = vk_submitted ();
 	}
+	job.frame = now.latency ? vk_reflex_handoff () : 0;
+	if (p)
+	{
+		job.count = count;
+		job.spacing = CLAMP (0.0, p->spacing, 0.050);
+		vk_pace_submit (&job);
+		return r;
+	}
+	const VkResult shown = vk_present_one (now.chain, job.images, job.frame);
+	if (shown >= 0)
+		numbers.shown++;
+	return shown == VK_SUCCESS ? r : shown;
+}
+
+static void FinishPresents (void)
+{
+	const VkResult r = vk_pace_finish (&numbers.shown);
+	if (r == VK_ERROR_SURFACE_LOST_KHR)
+		LoseSurface (r);
+	else if (r == VK_ERROR_OUT_OF_DATE_KHR || r == VK_SUBOPTIMAL_KHR)
+		stale = r == VK_ERROR_OUT_OF_DATE_KHR || !Fits ();
+	else if (r < 0)
+		vk_must (r, "the generated frame's present");
 }
 
 void qvk_present (void)
 {
 	int tries;
+	const qvk_pair pair = requested;
+	requested = (qvk_pair) {0};
+	extraImages = pair.count;
 	if (!window || vk_lost)
 		return;
 	qvk_window_image ();
@@ -478,12 +554,13 @@ void qvk_present (void)
 		DrawInto (picture, corners, false);
 	// All else first: the screen's image holds back nothing but the draw into it.
 	qvk_submit (QVK_WINDOW);
+	FinishPresents ();
 	for (tries = 0; tries < 2; tries++)
 	{
 		VkResult r;
 		if (!Ready ())
 			break;
-		r = Show ();
+		r = Show (pair.count ? &pair : NULL);
 		if (r == VK_SUCCESS)
 			return;
 		if (r == VK_SUBOPTIMAL_KHR)
@@ -558,6 +635,7 @@ static void Count_f (void)
 
 void vk_window_lose (void)
 {
+	FinishPresents ();
 	if (surface)
 		LoseSurface (VK_ERROR_SURFACE_LOST_KHR);
 	tryagain = 0.0;
@@ -591,6 +669,9 @@ void vk_window_close (void) // before the images: the device is idle
 		qvk_read_free (capture.ticket);
 	capture = (qvk_screen) {0};
 	watchpresent = false;
+	vk_pace_close ();
+	requested = (qvk_pair) {0};
+	extraImages = 0;
 	hdr = (qvk_hdr) {0};
 	DropChain (&now, true);
 	vk_reflex_close ();

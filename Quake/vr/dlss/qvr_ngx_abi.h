@@ -3,15 +3,12 @@
 //
 // Written by us for interoperability: only the names, numbers and layouts needed to call the NGX core that the NVIDIA
 // display driver installs (its _nvngx.dll, found at run time). This is not NVIDIA's SDK: no NVIDIA header, library or
-// object is needed to build qvr_dlss.dll, and none is in it (the same approach as our Reflex declarations,
-// vr_reflex.cpp). The values are the documented ones of NGX API version 1.5 (DLSS 3.x/4.x runtimes).
+// object is needed to build the module. The runtime interface is version 1.5.
 
 #pragma once
 
 struct ID3D11Resource;
 struct ID3D12Resource;
-struct ID3D12Device;
-struct ID3D12GraphicsCommandList;
 
 namespace qvr_ngx
 {
@@ -93,14 +90,15 @@ struct FeatureCommonInfo
 
 // The core's exports (_nvngx.dll), resolved with GetProcAddress
 using InitProjectIdFn = Result (*)(const char* projectId, int engineType, const char* engineVersion,
-    const wchar_t* dataPath, ID3D12Device* device, int apiVersion, const FeatureCommonInfo* info);
+    const wchar_t* dataPath, void* instance, void* physical, void* device,
+    void* instanceProcAddr, void* deviceProcAddr, int apiVersion, const FeatureCommonInfo* info);
 using GetCapabilityParametersFn = Result (*)(Parameter** out);
 using DestroyParametersFn = Result (*)(Parameter* params);
-using CreateFeatureFn = Result (*)(ID3D12GraphicsCommandList* cl, int feature, Parameter* params, Handle** out);
-using EvaluateFeatureFn = Result (*)(ID3D12GraphicsCommandList* cl, const Handle* handle, const Parameter* params,
+using CreateFeatureFn = Result (*)(void* cl, int feature, Parameter* params, Handle** out);
+using EvaluateFeatureFn = Result (*)(void* cl, const Handle* handle, const Parameter* params,
     void* progressCallback);
 using ReleaseFeatureFn = Result (*)(Handle* handle);
-using Shutdown1Fn = Result (*)(ID3D12Device* device);
+using ShutdownFn = Result (*)();
 
 // DLSS's optimal-settings callback (a void* parameter the core sets in the capability parameters)
 using OptimalSettingsFn = Result (*)(Parameter* params);
