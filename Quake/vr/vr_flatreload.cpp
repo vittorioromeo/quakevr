@@ -14,6 +14,7 @@
 // vr_flat_reload_pose 0..1 holds the main hand that far along the way without a reload (the tests: a hand at the holster
 // that must not reload).
 
+#include "vr_game_values.hpp"
 #include "vr_flatreload.hpp"
 #include "keys_seat.h"
 #include "vr_hand.hpp"
@@ -151,7 +152,6 @@ constexpr int dualHolsterShiftMain = 12;
     return h == HAND_MAIN ? "main" : "off";
 }
 
-constexpr int weaponFlagSsgOpen = 32;     // QC's QVR_WPNFLAG_SSG_OPEN (vr_defs.qc)
 constexpr int rvOpenBit         = 4096;   // STAT_QVR_REVOLVER's cylinder swung out (QC vr_revolver.qc .vr_rv_hud)
 constexpr int rvHeldBit         = 131072; // and a revolver in that hand
 
@@ -165,7 +165,7 @@ constexpr int rvHeldBit         = 131072; // and a revolver in that hand
         return 2;
     }
     const int flags = cl.stats[main ? protocol::STAT_QVR_WEAPONFLAGS : protocol::STAT_QVR_WEAPONFLAGS2];
-    return (flags & weaponFlagSsgOpen) ? 1 : 0;
+    return (flags & qvr::weaponflags::ssgOpen) ? 1 : 0;
 }
 
 struct OpenTune

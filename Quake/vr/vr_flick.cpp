@@ -7,6 +7,7 @@
 // spinning a full turn around the hand's right axis at vr_spinreload_pitch_speed degrees/s, the
 // barrel going up and back towards the player first (the old engine's TurnVector(fwd, up, a)).
 
+#include "vr_game_values.hpp"
 #include "vr_clientstamp.hpp"
 #include "vr_seat_ctx.hpp"
 #include "vr_flick.hpp"
@@ -47,7 +48,6 @@ constexpr int widSuperShotgun = WID_SUPER_SHOTGUN;
 
 constexpr double flickHold = 0.12;
 
-constexpr int weaponFlagSsgOpen = 32; // QC's QVR_WPNFLAG_SSG_OPEN
 
 // Immersive reloading's super shotgun (phase 2b, QC vr_reload.qc): the flick breaks it open (no reload, no spin: it is
 // drawn open), and, open, snaps it shut (vr_reload_ssg_close_flick). The pry (Pry) does the same with both hands on it.
@@ -70,7 +70,7 @@ constexpr int weaponFlagSsgOpen = 32; // QC's QVR_WPNFLAG_SSG_OPEN
     if (breaksOpen())
     {
         // (Open by Flick, Close by Flick: each its own switch. Any shells in it are thrown out as it opens.)
-        const bool open = cl.stats[main ? STAT_QVR_WEAPONFLAGS : STAT_QVR_WEAPONFLAGS2] & weaponFlagSsgOpen;
+        const bool open = cl.stats[main ? STAT_QVR_WEAPONFLAGS : STAT_QVR_WEAPONFLAGS2] & qvr::weaponflags::ssgOpen;
         return (open ? vr_reload_ssg_close_flick.ofThisSeat() : vr_reload_ssg_open_flick.ofThisSeat()) != 0.f;
     }
     return clip != clipSize;
@@ -87,7 +87,7 @@ constexpr int weaponFlagSsgOpen = 32; // QC's QVR_WPNFLAG_SSG_OPEN
     {
         return vr_spinreload_x_angular_threshold.value;
     }
-    const bool open = cl.stats[main ? STAT_QVR_WEAPONFLAGS : STAT_QVR_WEAPONFLAGS2] & weaponFlagSsgOpen;
+    const bool open = cl.stats[main ? STAT_QVR_WEAPONFLAGS : STAT_QVR_WEAPONFLAGS2] & qvr::weaponflags::ssgOpen;
     if (!open)
     {
         return glm::radians(vr_reload_ssg_flick_open_speed.value);
@@ -246,7 +246,7 @@ void updatePry(Pry& p, const hands::State& s, const Hand hand, float dt)
     {
         return;
     }
-    const bool open = cl.stats[main ? STAT_QVR_WEAPONFLAGS : STAT_QVR_WEAPONFLAGS2] & weaponFlagSsgOpen;
+    const bool open = cl.stats[main ? STAT_QVR_WEAPONFLAGS : STAT_QVR_WEAPONFLAGS2] & qvr::weaponflags::ssgOpen;
     const bool pry  = !open && vr_reload_ssg_pry.ofThisSeat() != 0.f && dev - p.lo >= need && p.downAt.within(0.25);
     // The lift (the author: it shut by accident): its own angle and speed, and held that far for vr_reload_ssg_lift_hold.
     const float liftNeed = vr_reload_ssg_lift_angle.value;

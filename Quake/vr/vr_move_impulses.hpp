@@ -1,4 +1,5 @@
 #pragma once
+#include "vr_game_values.hpp"
 #include "vr_move.hpp"
 #include "vr_netmove.hpp"
 
@@ -27,7 +28,7 @@ struct MoveImpulses
 
     void add(int impulse)
     {
-        bindStrike = impulse == 19 || impulse == 113 || impulse == 114;
+        bindStrike = isStrikeImpulse(impulse);
         if (!impulse)
             return;
         if (count == capacity)

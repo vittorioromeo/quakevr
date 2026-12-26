@@ -1,5 +1,6 @@
 // vr_reload.cpp -- the game code of QuakeC's vr_reload.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
+#include "vr/vr_game_values.hpp"
 #include "vr/vr_reload_geometry.hpp"
 #include "game_rt.h"
 #include "vr/vr_shared_world.hpp"
@@ -22,6 +23,7 @@
 
 namespace
 {
+constexpr int twoHandAiming = 1 << 5;
 namespace g
 {
 } // namespace g
@@ -533,7 +535,7 @@ float VR_Reload_SsgIsOpen (Ent p, float xHand)
 		// (VRGetEntWeaponFlags(p, xHand) & QVR_WPNFLAG_SSG_OPEN) && !AD_WidowmakerIn(p, xHand);
 		t9 = (float)((int)((E (p)->weaponflags * (xHand != G->cVR_OffHand)) +
 		                   (E (p)->weaponflags2 * (xHand == G->cVR_OffHand))) &
-		             (int)G->FL_MONSTER_);
+		             qvr::weaponflags::ssgOpen);
 	}
 	t4 = t4 && t9;
 	if (QI (t4))
@@ -1290,7 +1292,7 @@ Str VR_Reload_Desc (Ent r)
 	if (E (r)->vr_ammo_front == 10.0f)
 	{
 		// return r.vr_ammo_aid == AID_MULTI_ROCKETS ? "a multi-rocket" : "a rocket";
-		if (E (r)->vr_ammo_aid == G->QVR_HS_RIGHT_HIP_HOLSTER_)
+		if (E (r)->vr_ammo_aid == qvr::ammoValue (qvr::AmmoId::multiRockets))
 		{
 			ternary = qstr::a_multi_rocket.id ();
 			return Str (ternary);
@@ -1302,7 +1304,7 @@ Str VR_Reload_Desc (Ent r)
 	if (E (r)->vr_ammo_front == 8.0f)
 	{
 		// return r.vr_ammo_aid == AID_MULTI_ROCKETS ? "a multi-grenade" : "a grenade";
-		if (E (r)->vr_ammo_aid == G->QVR_HS_RIGHT_HIP_HOLSTER_)
+		if (E (r)->vr_ammo_aid == qvr::ammoValue (qvr::AmmoId::multiRockets))
 		{
 			ternary_77501 = qstr::a_multi_grenade.id ();
 			return Str (ternary_77501);
@@ -1400,7 +1402,7 @@ void VR_Reload_SetModel (Ent r)
 		else
 		{
 			ternary = qc::VR_HandGrenade_Model (float (E (r)->vr_ammo_front == 9.0f),
-			                                    float (E (r)->vr_ammo_aid == G->QVR_HS_RIGHT_HIP_HOLSTER_))
+			                                    float (E (r)->vr_ammo_aid == qvr::ammoValue (qvr::AmmoId::multiRockets)))
 			              .id ();
 		}
 		bi::setmodel (r, Str (ternary));
@@ -2074,7 +2076,7 @@ Ent VR_Reload_MakeRound (float xWid, float xAid, float xCount, glm::vec3 xOrg, g
 	}
 	Ent (r).set (&qfields::skin, ternary_77512);
 	// if(front && xAid == AID_MULTI_ROCKETS)
-	if (front && (xAid == G->QVR_HS_RIGHT_HIP_HOLSTER_))
+	if (front && (xAid == qvr::ammoValue (qvr::AmmoId::multiRockets)))
 	{
 		// r.skin = 1; // (the multi-rocket's: the grenades are VR_HandGrenade_Make's)
 		Ent (r).set (&qfields::skin, 1.0f);
@@ -3252,7 +3254,7 @@ void VR_Reload_PlayerFrame ()
 	if (corded != 0.0f)
 	{
 		// self.vr_pouch_aid = AID_CELLS;
-		self.set (&qfields::vr_pouch_aid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		self.set (&qfields::vr_pouch_aid, qvr::ammoValue (qvr::AmmoId::cells));
 		// self.vr_pouch_wid = WID_LIGHTNING;
 		self.set (&qfields::vr_pouch_wid, 11.0f);
 		// self.vr_pouch_front = 0;
@@ -3441,7 +3443,7 @@ void VR_Reload_PlayerFrame ()
 	t15 = t15 || t16;
 	if (!QI (t15))
 	{
-		t16 = self->vr_pouch_aid == G->QVR_HS_RIGHT_HIP_HOLSTER_;
+		t16 = self->vr_pouch_aid == qvr::ammoValue (qvr::AmmoId::multiRockets);
 	}
 	t15 = t15 || t16;
 	if (!QI (t15))
@@ -3701,7 +3703,7 @@ void VR_Reload_Take (float xHand)
 		gf = (self->weaponflags * (gunHand != G->cVR_OffHand)) + (self->weaponflags2 * (gunHand == G->cVR_OffHand));
 		// float free = 2 - VRGetEntWeaponClip(self, gunHand) - ((gf & QVR_WPNFLAG_SSG_OPEN) ? 0 : VR_Reload_SsgSpentOf(gf));
 		t27 = 2.0f - qc::VRGetEntWeaponClip (G->self, gunHand);
-		if ((float)((int)gf & (int)G->FL_MONSTER_) != 0.0f)
+		if ((float)((int)gf & qvr::weaponflags::ssgOpen) != 0.0f)
 		{
 			ternary_77515 = 0.0f;
 		}
@@ -5075,7 +5077,7 @@ void reloadFreeSsgFrame (float xHand)
 			continue;
 		if (qbi::vlen (handVel - E (g)->velocity / m2u) < slowest)
 			continue; // (no hit this fast: left alone, no bracket)
-		const bool open = ((int)E (g)->weaponflags & (int)G->FL_MONSTER_) != 0; // (QVR_WPNFLAG_SSG_OPEN)
+		const bool open = ((int)E (g)->weaponflags & qvr::weaponflags::ssgOpen) != 0; // (QVR_WPNFLAG_SSG_OPEN)
 		const float k = (float)(int)(open ? qvr::reloadgeometry::openAngle (qbi::cvar_hget (G->cvarh_vr_reload_ssg_open_angle)) : 0.0f) * 4.0f;
 		const glm::vec3 at0 = bi::weapondrawnpose (g, k, 66.0f);
 		if (at0 == glm::vec3 (0.0f))
@@ -5707,7 +5709,7 @@ void VR_Reload_SsgBreak (Ent p, float xHand, Str xHow)
 	// VRSetEntWeaponFlags(p, xHand, (f - (f & QVR_WPNFLAG_SSG_SPENT)) | QVR_WPNFLAG_SSG_OPEN);
 	qc::VRSetEntWeaponFlags (p,
 	                         xHand,
-	                         (float)((int)(f - (float)((int)f & (int)G->QVR_WPNFLAG_SSG_SPENT_)) | (int)G->FL_MONSTER_));
+	                         (float)((int)(f - (float)((int)f & (int)G->QVR_WPNFLAG_SSG_SPENT_)) | qvr::weaponflags::ssgOpen));
 	// VRSetEntWeaponClip(p, xHand, kept);
 	qc::VRSetEntWeaponClip (p, xHand, kept);
 	// VR_Reload_AmmoChanged(p);
@@ -5852,7 +5854,7 @@ void VR_Reload_SsgClose (Ent p, float xHand, Str xHow)
 	// float f = VRGetEntWeaponFlags(p, xHand);
 	f = (E (p)->weaponflags * (xHand != G->cVR_OffHand)) + (E (p)->weaponflags2 * (xHand == G->cVR_OffHand));
 	// VRSetEntWeaponFlags(p, xHand, f - (f & QVR_WPNFLAG_SSG_OPEN));
-	qc::VRSetEntWeaponFlags (p, xHand, f - (float)((int)f & (int)G->FL_MONSTER_));
+	qc::VRSetEntWeaponFlags (p, xHand, f - (float)((int)f & qvr::weaponflags::ssgOpen));
 	// VR_Reload_SsgSetToggled(p, xHand);
 	qc::VR_Reload_SsgSetToggled (p, xHand);
 	// VR_Reload_Sound(p, VRGetGunChannel(xHand), "vr/reload_ssg_close.wav", 1);
@@ -6276,7 +6278,7 @@ void VR_Reload_SsgFrame (float xHand)
 	// if(holding && VRGet2HAiming(self))
 	if (holding != 0.0f)
 	{
-		t11 = !(!(float)((int)self->vrbits0 & (int)G->FL_MONSTER_));
+		t11 = !(!(float)((int)self->vrbits0 & twoHandAiming));
 	}
 	if (holding && t11)
 	{
@@ -6308,7 +6310,7 @@ void VR_Reload_SsgFrame (float xHand)
 	// float flicks = VRIsWeaponReloadFlickingEnabledFor(self, xHand);
 	flicks = qc::VRIsWeaponReloadFlickingEnabledFor (self, G->self, xHand);
 	// if(!(f & QVR_WPNFLAG_SSG_OPEN))
-	if (!QI ((float)((int)f & (int)G->FL_MONSTER_)))
+	if (!QI ((float)((int)f & qvr::weaponflags::ssgOpen)))
 	{
 		// if(VRGetWeaponFrame(xHand) != 0)
 		if (((self->weaponframe * (xHand != G->cVR_OffHand)) + (self->weaponframe2 * (xHand == G->cVR_OffHand))) != 0.0f)
@@ -6553,7 +6555,7 @@ void VR_Reload_SsgFrameWhere (float xHand)
 	t0 = E (prop)->weapon == 5.0f;
 	if (QI (t0))
 	{
-		t1 = (float)((int)E (prop)->weaponflags & (int)G->FL_MONSTER_);
+		t1 = (float)((int)E (prop)->weaponflags & qvr::weaponflags::ssgOpen);
 	}
 	open = t0 && t1;
 	// VR_PropFire_Begin(prop, xHand);
@@ -8658,7 +8660,7 @@ float VR_Reload_PropRoom (Ent self, Ent g_, Ent r)
 	t0 = w == 5.0f;
 	if (QI (t0))
 	{
-		t1 = !(float)((int)E (g_)->weaponflags & (int)G->FL_MONSTER_);
+		t1 = !(float)((int)E (g_)->weaponflags & qvr::weaponflags::ssgOpen);
 	}
 	if ((t0 && t1) && !qc::AD_Widowmaker (self, E (g_)->weaponinst))
 	{
@@ -9001,7 +9003,7 @@ void VR_Reload_PropsFrame ()
 		t0 = E (g_)->weapon == 5.0f;
 		if (QI (t0))
 		{
-			t1 = (float)((int)E (g_)->weaponflags & (int)G->FL_MONSTER_);
+			t1 = (float)((int)E (g_)->weaponflags & qvr::weaponflags::ssgOpen);
 		}
 		ssgOpen = t0 && t1;
 		// if(VR_Reload_PropAmmoFor(g) >= 0 && loadportof(g, ssgOpen ? open : 0))
