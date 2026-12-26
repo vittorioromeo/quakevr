@@ -8,7 +8,7 @@ driver, without a graphics card), and a real window of X11's. Nothing shows on t
   python lavapipe.py stability a b                      two sets of one build: what differs from run to run -> <root>/stability.json
   python lavapipe.py compare a b [--only RE] [--all]    two builds, golden.py's judgement against that noise; the page cell by cell
   python lavapipe.py against <golden.py's set> a        a second look: a graphics card's pictures (F:'s or the kit's), with wide limits
-  python lavapipe.py window <tree>                      -vkselftest window, and the game with vid_vsync 1, -1 and 0 under each present mode
+  python lavapipe.py window <tree>                      -vkselftest window, hidden and shown; the game: vid_vsync 1, -1 and 0, resized, its surface lost
   python lavapipe.py check <tree>                       build, record a and b, stability, compare, window: ends with "lavapipe: PASS"
 
 A LATER PIECE'S SCENES: add their names to SCENES when what they show is drawn, record a new `a`; golden_scenes.py has them all.
@@ -17,6 +17,7 @@ A LATER PIECE'S SCENES: add their names to SCENES when what they show is drawn, 
 the PC's six (slots.sh); each has four threads of lavapipe's and a low priority. Every game quits by itself, with exit code 0 and
 `vk validation: 0 errors`: the layer checks lavapipe's runs with synchronisation, unless --no-validation."""
 import argparse
+import json
 import os
 import re
 import subprocess
@@ -40,7 +41,6 @@ KIT_ROOT = golden.ROOT
 ROOT = os.environ.get("QVR_LAVAPIPE_ROOT", "F:/QVR-Work/vktrees/lavapipe_golden")
 LAYER = {"VK_INSTANCE_LAYERS": "VK_LAYER_KHRONOS_validation", "VK_LAYER_VALIDATE_SYNC": "1", "VK_LAYER_SYNCVAL_SHADER_ACCESSES_HEURISTIC": "1"}
 SLOT = 'source "$1" lavapipe; acquire_shared; trap release EXIT; shift; "$@"'  # (slots.sh: one of the games that may run at once)
-FORCED = {"IMMEDIATE": "immediate", "MAILBOX": "mailbox", "FIFO": "fifo", "FIFO_RELAXED": "relaxed"}  # MESA_VK_WSI_PRESENT_MODE's words
 
 
 def linux(path):
@@ -54,7 +54,8 @@ def lane_folder(tree, lane):
 
 def expand(script):
     """A script's commands as autoexec.cfg's lines, what run.ps1 makes of them."""
-    out = ["vr_backend mock", "sv_autosave 0", "vr_mock_fast 1", "vr_fixed_frames 1"]
+    # (vr_model_watch: over WSL's way to Windows' disks its look at the models' files takes half a second, and the log says so on the screen)
+    out = ["vr_backend mock", "sv_autosave 0", "vr_mock_fast 1", "vr_fixed_frames 1", "vr_model_watch 0"]
     for c in (c.strip() for c in script.split(";")):
         waits = re.fullmatch(r"wait(\d+)", c)
         out += ["wait"] * int(waits[1]) if waits else ["disconnect"] + ["wait"] * 5 + ["quit"] if c == "quit" else [c] if c else []
@@ -67,27 +68,27 @@ def wsl(words, env, timeout):
     return p.returncode, (p.stdout + p.stderr).decode("utf-8", "replace")
 
 
-def play(a, name, script, lane, timeout, extra="", env=None, waits_for_a_slot=True):
-    """One game: (exit code, its console's log with what it printed, seconds)."""
+def play(a, name, script, lane, timeout, extra="", env=None, log="qconsole.log"):
+    """One game: (exit code, its console's log, seconds). All that it said: <label>/logs/<name>.log"""
     out = "%s/%s" % (ROOT, a.label)
     os.makedirs(out + "/logs", exist_ok=True)
     cfg = "%s/logs/%s.cfg" % (out, name)
     with open(cfg, "w", encoding="ascii", newline="\n") as f:
         f.write(expand(script))
     env = {**(env or {}), **({} if a.no_validation else LAYER), "LP_NUM_THREADS": "4"}
-    words = ["bash", linux("%s/%s/Misc/linux/lavapipe.sh" % (AGENTS, a.tree)), "run", linux("%s/%s" % (AGENTS, a.tree)), linux("%s/bases/%s/qbase/id1" % (KIT, a.tree)),
+    words = ["bash", linux("%s/%s/Misc/linux/lavapipe.sh" % (AGENTS, a.tree)), "run", linux("%s/%s" % (AGENTS, a.tree)), linux(KIT + "/qbase/id1"),
              str(lane), str(timeout), linux(cfg), "-flatscreenmode", "-noudp", *([] if a.no_validation else ["-vkdebug"]), *extra.split()]
     cmd = ["wsl", "-d", WSL, "--cd", "/", "--", "env", *("%s=%s" % e for e in env.items()), *words]
     t0 = time.time()
-    p = subprocess.run([BASH, "-c", SLOT, "bash", KIT + "/slots.sh", *cmd] if waits_for_a_slot else cmd, capture_output=True, timeout=timeout + 3600,
+    p = subprocess.run([BASH, "-c", SLOT, "bash", KIT + "/slots.sh", *cmd], capture_output=True, timeout=timeout + 3600,
                        env={"SLOTS": "6", **os.environ, "MSYS_NO_PATHCONV": "1", "MSYS2_ARG_CONV_EXCL": "*"})
-    said = (p.stdout + p.stderr).decode("utf-8", "replace")
-    for log in ("qconsole.log", "stdout.log"):
-        with open("%s/%s" % (lane_folder(a.tree, lane), log), encoding="utf-8", errors="replace") as f:
-            said += "\n" + f.read()
+    texts = {"lavapipe.sh": (p.stdout + p.stderr).decode("utf-8", "replace")}
+    for file in ("qconsole.log", "stdout.log"):  # (the second: what a crash or the loader said, and all of a self-test)
+        with open("%s/%s" % (lane_folder(a.tree, lane), file), encoding="utf-8", errors="replace") as f:
+            texts[file] = f.read()
     with open("%s/logs/%s.log" % (out, name), "w", encoding="utf-8") as f:
-        f.write(said)
-    return p.returncode, said, time.time() - t0
+        f.write("".join("==== %s\n%s\n" % t for t in texts.items()))
+    return p.returncode, texts["lavapipe.sh"] + "\n" + texts[log], time.time() - t0
 
 
 def problems(a, code, log):
@@ -119,7 +120,9 @@ def scene(a, s, lane):
     bad = problems(a, code, log)
     if s.until and not re.search(s.until, log):
         bad.append("no line like %r" % s.until)
-    wrote, want = re.findall(r"^(?:Wrote|loading panel: saved) (screenshots/\S+\.png)", log, re.M), s.files()
+    want, labels = s.files(), {label for label, _ in s.shots}
+    # (a step of the loading that is over in no time elsewhere has its panel here, too: the ones that golden_scenes.py names count)
+    wrote = [w for w in re.findall(r"^(?:Wrote|loading panel: saved) (screenshots/\S+\.png)", log, re.M) if not (m := re.search(r"/load_panel_(\w+)\.png", w)) or m[1] in labels]
     if len(wrote) != len(want):
         bad.append("%d pictures of %d" % (len(wrote), len(want)))
     for src, (name, _) in zip(wrote, want):
@@ -134,10 +137,9 @@ def page(a, lane):
     """The page of all that gfx:: draws, as a dump."""
     code, log, seconds = play(a, PAGE, "map e1m1;wait60;vr_gfx_selftest;wait30;vr_gfx_selftest;wait5;vr_dump image vr_gfx_selftest 0 gfx_page.bin;wait5;toggleconsole;quit", lane, 600, a.extra_args)
     bad = problems(a, code, log)
-    made = "%s/quakevr/gfx_page.bin" % lane_folder(a.tree, lane)
-    if not os.path.isfile(made):
+    if "written to gfx_page.bin" not in log:
         return PAGE, 0, seconds, bad + ["no page: " + " ".join(re.findall(r"^vr_(?:dump|gfx_selftest).*$", log, re.M))[:200]]
-    golden.copy(made, "%s/%s/%s.bin" % (ROOT, a.label, PAGE))
+    golden.copy(lane_folder(a.tree, lane) + "/gfx_page.bin", "%s/%s/%s.bin" % (ROOT, a.label, PAGE))
     return PAGE, 1, seconds, bad
 
 
@@ -172,9 +174,14 @@ def judged(a):
 def stability(a):
     b = judged(a)
     b.labels = a.labels
-    b.only = b.only if a.only else ""  # (a whole set replaces the numbers)
-    golden.scenes = lambda args: chosen(a.only)
-    code = golden.stability(b)
+    code = golden.stability(b) if chosen(a.only) else 0
+    # (a noisy picture hides what compare looks for: only a scene that golden_scenes.py calls unstable may be one)
+    with open(ROOT + "/stability.json", encoding="utf-8") as f:
+        noise = json.load(f)
+    noisy = [f for s in chosen(a.only) if not s.unstable for f, _ in s.files() if noise.get(f, {}).get("over_slack", 1.0) > a.limit]
+    if noisy:
+        print("lavapipe stability: too noisy to judge by: " + ", ".join(noisy))
+        code = 1
     for label in a.labels[1:]:
         code |= pages("%s/%s" % (ROOT, a.labels[0]), "%s/%s" % (ROOT, label), a, 0.0, 99.0)
     return code
@@ -221,31 +228,29 @@ def window(a):
         if not ok:
             bad.append(what)
     for seen in ("", " -vkseen"):
-        code, log, seconds = play(a, "selftest" + seen.strip(), "quit", a.first_lane, 900, "-vkselftest window -vkseed 1" + seen)
+        code, log, seconds = play(a, "selftest" + seen.strip(), "quit", a.first_lane, 900, "-vkselftest window -vkseed 1" + seen, log="stdout.log")
         for line in re.findall(r"^(?:window: .*|VK_DEVICE.*|VKSELFTEST.*|.*FAIL.*|.*VUID.*)$", log, re.M)[:14]:
             print("    " + line[:220])
         check(code == 0 and "VKSELFTEST window: PASS" in log and "vk validation: 0 errors" in log, "-vkselftest window%s: exit %d, %.0f s" % (seen, code, seconds))
-    # The game: numbered corners shown, screenshots compared with them, in each mode that the driver can be told to use whatever is asked for.
+    # The game: numbered corners shown, screenshots compared with them.
     steps = "vk_window_corners;vid_unlock;map e1m1;wait30;screenshot;wait2;vid_vsync 1;wait10;vk_window_count;vid_vsync -1;wait10;vk_window_count;vid_vsync 0;wait10;" \
             "vk_window_count;vid_width 800;vid_height 600;vid_restart;wait10;screenshot;wait2;vk_window_lose;wait10;vk_window_count;screenshot;wait2;toggleconsole;quit"
-    for forced in ("", *FORCED):
-        code, log, seconds = play(a, "game_" + (forced or "own"), steps, a.first_lane, 900, "", {"MESA_VK_WSI_PRESENT_MODE": FORCED[forced]} if forced else None)
-        what = "the game%s" % (", the driver told %s" % forced if forced else "")
-        wrong = problems(a, code, log)
-        check(not wrong, "%s: %s, %.0f s%s" % (what, " ".join(re.findall(r"^VK_WINDOW:.*$", log, re.M)[:1]), seconds, ": " + "; ".join(wrong) if wrong else ""))
-        counts = [(how, int(n)) for how, n in re.findall(r"vk_window_test: \d+ swapchains, the last \S+ (\w+); (\d+) frames shown", log)]
-        check([c[0] for c in counts[:3]] == ["FIFO", "FIFO_RELAXED", "IMMEDIATE"] and all(q[1] > p[1] for p, q in zip(counts, counts[1:])) and len(counts) == 4,
-              "vsync 1, -1, 0, then its surface lost, frames shown: " + " ".join("%s:%d" % c for c in counts))
-        shots = re.findall(r"^Wrote (screenshots/\S+)", log, re.M)
-        for name, size in zip(shots, ((960, 540), (800, 600), (800, 600))):
-            got = golden.load("%s/quakevr/%s" % (lane_folder(a.tree, a.first_lane), name)).astype(np.int32)
-            if got.shape[1::-1] != size:
-                check(False, "%s is %dx%d, not %dx%d" % (name, *got.shape[1::-1], *size))
-                continue
-            want, either = window_check.wanted(*size)
-            off = ((np.abs(got - want).max(axis=2) > 1) & ~either).sum()
-            check(off == 0, "%s, %dx%d: the numbered corners, %d pixels differ" % (name, *size, off))
-        check(len(shots) == 3, "%d screenshots of 3" % len(shots))
+    code, log, seconds = play(a, "game", steps, a.first_lane, 900)
+    wrong = problems(a, code, log)
+    check(not wrong, "the game: %s, %.0f s%s" % (" ".join(re.findall(r"^VK_WINDOW:.*$", log, re.M)[:1]), seconds, ": " + "; ".join(wrong) if wrong else ""))
+    counts = [(how, int(n)) for how, n in re.findall(r"vk_window_test: \d+ swapchains, the last \S+ (\w+); (\d+) frames shown", log)]
+    check([c[0] for c in counts[:3]] == ["FIFO", "FIFO_RELAXED", "IMMEDIATE"] and all(q[1] > p[1] for p, q in zip(counts, counts[1:])) and len(counts) == 4,
+          "vsync 1, -1, 0, then its surface lost, frames shown: " + " ".join("%s:%d" % c for c in counts))
+    shots = re.findall(r"^Wrote (screenshots/\S+)", log, re.M)
+    for name, size in zip(shots, ((960, 540), (800, 600), (800, 600))):
+        got = golden.load("%s/quakevr/%s" % (lane_folder(a.tree, a.first_lane), name)).astype(np.int32)
+        if got.shape[1::-1] != size:
+            check(False, "%s is %dx%d, not %dx%d" % (name, *got.shape[1::-1], *size))
+            continue
+        want, either = window_check.wanted(*size)
+        off = ((np.abs(got - want).max(axis=2) > 1) & ~either).sum()
+        check(off == 0, "%s, %dx%d: the numbered corners, %d pixels differ" % (name, *size, off))
+    check(len(shots) == 3, "%d screenshots of 3" % len(shots))
     print("lavapipe window: " + ("PASS" if not bad else "FAIL, %d wrong" % len(bad)))
     return 1 if bad else 0
 

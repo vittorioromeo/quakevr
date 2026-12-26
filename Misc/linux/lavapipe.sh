@@ -20,7 +20,9 @@ if [ "$what" = build ]; then
         echo "lavapipe: FAILED, configure (log: $home/configure.log)"
         exit 2
     fi
-    if ! nice ninja -C "$home/build" -k 0 -j "${JOBS:-$(nproc)}" > "$home/build.log" 2>&1; then
+    compile() { nice ninja -C "$home/build" -k 0 -j "${JOBS:-$(nproc)}" > "$home/build.log" 2>&1; }
+    # (the unity groups changed: that build stops once and the next configures anew)
+    if ! compile && ! { grep -q QVR-GAMEUNITY "$home/build.log" && compile; }; then
         grep -E "error:|undefined reference" "$home/build.log" | sort | uniq | head -40
         echo "lavapipe: BUILD FAILED (log: $home/build.log)"
         exit 1
@@ -38,9 +40,12 @@ icd="$(ls /usr/share/vulkan/icd.d/lvp_icd*.json /usr/lib/x86_64-linux-gnu/GL/vul
 
 # Real folders of links to the data, which is only read; what the game writes stays here.
 game="$home/lane$lane"
-mkdir -p "$game/id1" "$game/quakevr/screenshots" "$game/quakevr/eyeshots"
-for f in "$id1"/*.pak "$id1"/*.PAK; do
-    [ -f "$f" ] && ln -sfn "$f" "$game/id1/$(basename "$f")"
+mkdir -p "$game/quakevr/screenshots" "$game/quakevr/eyeshots"
+for pack in id1 hipnotic rogue; do # (the mission packs, where they stand beside id1: the game mounts them)
+    mkdir -p "$game/$pack"
+    for f in "$id1/../$pack"/*.pak "$id1/../$pack"/*.PAK; do
+        [ -f "$f" ] && ln -sfn "$(realpath "$f")" "$game/$pack/$(basename "$f")"
+    done
 done
 for f in "$src"/quakevr/*; do
     case "$(basename "$f")" in
@@ -58,8 +63,9 @@ unset WAYLAND_DISPLAY DISPLAY
 export VK_DRIVER_FILES="$icd" VK_ICD_FILENAMES="$icd" LP_NUM_THREADS="${LP_NUM_THREADS:-4}"
 export SDL_VIDEODRIVER=x11 SDL_AUDIODRIVER=dummy SDL_ASSERT=abort QVR_NO_ERROR_DIALOG=1 QVR_TEST_BACKGROUND=1
 cd "$game" || exit 2
-nice timeout -k 10 "$seconds" xvfb-run -a -n $((200 + 10 * lane)) -s "-screen 0 1600x1200x24" "$exe" -basedir "$game" -game quakevr -condebug -foreignconfigs \
-    -window -width 960 -height 540 -nosound -noconfigwrite -noaddons "$@" > stdout.log 2>&1
+# The window in the screen's corner: the pointer rests in the middle of the screen, where it must not hover over a menu's row.
+nice timeout -k 10 "$seconds" xvfb-run -a -n $((200 + 10 * lane)) -s "-screen 0 2800x1600x24" "$exe" -basedir "$game" -game quakevr -condebug -foreignconfigs \
+    -window -windowpos 0 0 -width 960 -height 540 -nosound -noconfigwrite -noaddons "$@" > stdout.log 2>&1
 code=$?
 for f in qvr_error.txt qvr_crash.txt; do
     [ -s "$f" ] && { echo "ENGINE $f:"; head -24 "$f"; }

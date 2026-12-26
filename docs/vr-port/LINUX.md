@@ -22,7 +22,7 @@ binding, as long as OpenXR's session is OpenGL's.) Vulkan's headers are in the r
 **The shaders** are compiled with the game, in the first build within a minute: `Misc/quakevr/vulkan/pack.py` makes them into one pack that is embedded in the
 program. It takes `glslc` (Arch: shaderc; Debian, Ubuntu, Fedora: glslc) or, where there is none, `glslangValidator` (glslang; Debian: glslang-tools), and
 checks each module with `spirv-val` (spirv-tools); the freedesktop SDK has a glslc but no spirv-val: the pack says so and is made all the same. The two
-compilers' packs have the same interface, and module by module the same words. A machine with neither takes a finished pack of the same sources:
+compilers' packs have the same programs and interface; nearly every module has the same words (measured: 767 and 763 stages of 767). A machine with neither takes a finished pack of the same sources:
 `-DQVR_VK_PACK_FROM=<build folder>/qvr_shaders` of a build that has one (WSL without a compiler takes the checkout's own Windows build's).
 
     cmake --preset linux-release
@@ -356,7 +356,7 @@ Zancle's `__make_unsigned` builtin, which Clang demotes to an identifier once li
 
 **On lavapipe**, without a graphics card or a window on the desktop (Xvfb: `xorg-server-xvfb`, `vulkan-swrast`, `vulkan-validation-layers`):
 
-- `Misc/linux/lavapipe.sh build <checkout>` and `lavapipe.sh run ...`: the game with its tests, one run of it. Works on any Linux.
+- `Misc/linux/lavapipe.sh build <checkout>` and `lavapipe.sh run ...`: the game with its tests, one run of it. Tried on Arch.
 - `python Misc/quakevr/vulkan/lavapipe.py check <tree>` (from Windows): the golden scenes in `SCENES` recorded twice under the validation layer and compared with
-  each other, `vr_gfx_selftest`'s page, and a real X11 window in every present mode. `record`, `compare` and `against` take single steps; its head says how.
+  each other, `vr_gfx_selftest`'s page, and a real X11 window: every present mode, resized, its surface lost. `record`, `compare` and `against` take single steps; its head says how.
 - `Misc/linux/vk_selftest.sh`: the Vulkan core's own tests, without the game. CI's step.

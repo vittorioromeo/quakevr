@@ -36,8 +36,8 @@ jobs:
       - name: Exercise allowed and forbidden declarations
         run: python Misc/quakevr/seat_state_test.py build/qvr_checks/qvr_checks.exe
   shaders:
-    # The Windows image has no shader compiler: its build takes this job's pack (QVR_VK_PACK_FROM). The compiler and the
-    # validator are the distribution's.
+    # For the Windows job, whose image promises no shader compiler: its build takes this pack (QVR_VK_PACK_FROM). The
+    # compiler and the validator are the distribution's.
     name: Shader pack
     runs-on: ubuntu-latest
     steps:
