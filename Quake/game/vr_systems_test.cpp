@@ -62,7 +62,7 @@ constexpr game::StrImm matdump_s_s_at_v_mat {58586}; // "matdump: %s %s at %v: m
 constexpr game::StrImm n0 {53525}; // "0"
 constexpr game::StrImm n0_4 {58616}; // "0.4"
 constexpr game::StrImm n1 {54853}; // "1"
-constexpr game::StrImm no_command_button_resting_in_this {58603}; // "no command button resting in this map (vrtesthall has them)"
+constexpr game::StrImm no_command_button_resting_in_this {58603}; // "no command button resting in this map (vrstart has them)"
 constexpr game::StrImm no_touch_button_resting_in_this {58600}; // "no touch button resting in this map"
 constexpr game::StrImm nobody_credited {58612}; // "nobody credited"
 constexpr game::StrImm not_ {58598}; // "not"
@@ -572,7 +572,7 @@ void VR_ST_Run ()
 		// if(cb == world)
 		if (cb == G->world.ofs ())
 		{
-			// VR_ST_End(FALSE, "no command button resting in this map (vrtesthall has them)");
+			// VR_ST_End(FALSE, "no command button resting in this map (vrstart has them)");
 			qc::VR_ST_End (G->cVR_OffHand, qstr::no_command_button_resting_in_this);
 			// return;
 			return;

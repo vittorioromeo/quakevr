@@ -29861,6 +29861,12 @@ static const QCppField qcpp_fields[] = {
 	{"vr_limb_bend3", 4452, 3},
 	{"vr_ag_rush_from", 4455, 2},
 	{"vr_ag_rush_quit", 4456, 2},
+	{"vr_ag_away", 4457, 2},
+	{"vr_ag_away_far", 4458, 2},
+	{"vr_ag_away_grew", 4459, 2},
+	{"vr_ag_away_yaw", 4460, 2},
+	{"vr_ag_away_till", 4461, 2},
+	{"vr_ag_dry_at", 4462, 2},
 };
 const QCppProgs qcpp_progs = {(int)Q_COUNTOF (qcpp_functions), (unsigned)(sizeof (qfields) / sizeof (int)),
 							 (int)Q_COUNTOF (qcpp_fields), qcpp_functions, qcpp_fields};

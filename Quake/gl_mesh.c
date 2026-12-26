@@ -34,7 +34,6 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "gl_texmgr.h"
 #include "glquake.h"
 #include "host.h"
-#include "vr/vr_alloccount.h"
 #include "q_gl.h"
 #include "console.h"
 #include "cmd.h"
@@ -110,19 +109,11 @@ void GLMesh_LoadVertexBuffer (qmodel_t *m, aliashdr_t *mainhdr)
 	if (!totalvbosize) return;
 	if (!numindexes) return;
 
-	// create an elements buffer
-	ebodata = (byte *) VR_HeapMalloc(numindexes * sizeof(unsigned short)); // QVR: the engine's counted heap (vr/vr_alloccount.h)
-	if (!ebodata)
-		return;	//fatal
-
-	// create the vertex buffer (empty)
-	vbodata = (byte *) VR_HeapMalloc(totalvbosize); // QVR: the engine's counted heap
-	if (!vbodata)
-	{	//fatal
-		VR_HeapFree(ebodata); // QVR: the engine's counted heap
-		return;
-	}
-	memset(vbodata, 0, totalvbosize);
+	// QVR: uploads are serial. Reuse staging for the next model, including batches of finished AO bakes.
+	const unsigned int flameCount = mainhdr->poseverttype == PV_QUAKE1 && !Mod_NextSurface (mainhdr) ? mainhdr->numverts_vbo : 0;
+	const qvr_alias_upload_t upload = VR_AliasUploadBuffers (totalvbosize, numindexes * sizeof (unsigned short), flameCount);
+	ebodata = upload.indices;
+	vbodata = upload.vertices;
 
 	// fill in index data
 	for (hdr = mainhdr, numverts = 0, numindexes = 0; hdr; hdr = Mod_NextSurface (hdr))
@@ -146,17 +137,13 @@ void GLMesh_LoadVertexBuffer (qmodel_t *m, aliashdr_t *mainhdr)
 	if (mainhdr->poseverttype == PV_QUAKE1 || mainhdr->poseverttype == PV_MD3)
 	{
 		// QVR BEGIN: a view model's muzzle flash vertices, each with the gun vertex it rides on (vr/vr_render.cpp)
-		unsigned short *flamerefs = NULL;
+		unsigned short *flamerefs = upload.flameRefs;
 		// QVR: the model's own occlusion per pose and vertex (vr/vr_ao.cpp), in each position's spare 4th byte
 		const unsigned char *vertexao = mainhdr->poseverttype == PV_QUAKE1 ? VR_AliasVertexAO (m, mainhdr) : NULL;
 		// QVR: the poses dequantised (vr/vr_mdldequant.cpp: their offsets and normals)
 		const qboolean dequant = mainhdr->poseverttype == PV_QUAKE1;
-		if (mainhdr->poseverttype == PV_QUAKE1 && !Mod_NextSurface (mainhdr))
-		{
-			flamerefs = (unsigned short *) VR_HeapMalloc (mainhdr->numverts_vbo * sizeof (unsigned short));
-			if (flamerefs)
-				VR_AliasFlameRefs (mainhdr, flamerefs);
-		}
+		if (flamerefs)
+			VR_AliasFlameRefs (mainhdr, flamerefs);
 
 		// QVR: the dequantised offsets and normals (vr/vr_mdldequant.cpp), computed by the first upload
 		for (hdr = mainhdr; dequant && hdr; hdr = Mod_NextSurface (hdr))
@@ -231,8 +218,7 @@ void GLMesh_LoadVertexBuffer (qmodel_t *m, aliashdr_t *mainhdr)
 				}
 			}
 		}
-		// QVR BEGIN: the flame refs freed; the dequantised offsets (vr/vr_mdldequant.cpp)
-		VR_HeapFree (flamerefs); // QVR
+		// QVR BEGIN: the dequantised offsets (vr/vr_mdldequant.cpp)
 
 		// QVR: the dequantised offsets (vr/vr_mdldequant.cpp), in the poses' order
 		if (mainhdr->poseverttype == PV_QUAKE1)
@@ -322,8 +308,6 @@ void GLMesh_LoadVertexBuffer (qmodel_t *m, aliashdr_t *mainhdr)
 		GL_WriteBufferRange (GL_ARRAY_BUFFER, base, totalvbosize, vbodata); // QVR (geomodquest2): a rested block (gl_mesh_pools.c)
 		GL_WriteBufferRange (GL_ARRAY_BUFFER, idxbase, numindexes * sizeof (unsigned short), ebodata);
 		m->meshvbo = m->meshindexesvbo = p->buffer;
-		VR_HeapFree (vbodata);
-		VR_HeapFree (ebodata);
 		return;
 	}
 	meshpool_own++;
@@ -336,9 +320,6 @@ void GLMesh_LoadVertexBuffer (qmodel_t *m, aliashdr_t *mainhdr)
 	// upload vertexes buffer
 	// QVR: was GL_DeleteBuffer (m->meshvbo): GLMesh_ReleaseBuffers above
 	m->meshvbo = GL_CreateBuffer (GL_ARRAY_BUFFER, GL_STATIC_DRAW, va ("%s vertices", m->name), totalvbosize, vbodata);
-
-	VR_HeapFree (vbodata); // QVR: the engine's counted heap
-	VR_HeapFree (ebodata); // QVR: the engine's counted heap
 }
 
 /*

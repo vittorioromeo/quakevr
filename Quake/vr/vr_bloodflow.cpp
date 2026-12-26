@@ -3,6 +3,7 @@
 #include "vr_bloodflow.hpp"
 
 #include "q_types.h"
+#include "vr_client.hpp"
 #include "vr_decals.hpp"
 #include "vr_geom.hpp"
 #include "vr_geom_closest.hpp"
@@ -804,6 +805,31 @@ void stepFront(FlowFront& f)
     return &movers[idx];
 }
 
+constexpr float usualGib = 12.f; // units long: a gib this big or bigger smears as before (gib1.mdl 16, a zombie's 8)
+
+// Entity `num`'s box as drawn (units): its model's by its scale and the network's per-axis one (a small gib's size).
+[[nodiscard]] glm::vec3 drawnBox(const entity_t& e, int num)
+{
+    const client::EntityVr* net   = client::entityVr(num);
+    const float             scale = e.scale ? ENTSCALE_DECODE(e.scale) : 1.f;
+    return (geom::vec(e.model->maxs) - geom::vec(e.model->mins)) * scale *
+           (glm::vec3{1.f} + (net ? net->scale : glm::vec3{0.f}));
+}
+
+// A small piece's smear's width, `n` the floor's normal, `way` the way it goes: the piece as drawn, seen along its way. The
+// Smear mark's streak is 0.42 of its cell wide (vr_decals.cpp, goreShape); a turned box is wider than what it holds.
+[[nodiscard]] float pieceSmearWidth(const entity_t& e, int num, const glm::vec3& n, const glm::vec3& way)
+{
+    constexpr float streak = 0.42f, filled = 0.85f, least = 1.6f;
+    const glm::vec3 across = safeNormalize(glm::cross(n, way), tangentFallback(n));
+    const glm::vec3 box    = drawnBox(e, num);
+    vec3_t          angles{-e.angles[0], e.angles[1], e.angles[2]}, f, r, u; // (a model's pitch)
+    AngleVectors(angles, f, r, u);
+    const float width = za::fabs(glm::dot(geom::vec(f), across)) * box.x +
+                        za::fabs(glm::dot(geom::vec(r), across)) * box.y + za::fabs(glm::dot(geom::vec(u), across)) * box.z;
+    return za::max(least, width * filled / streak);
+}
+
 // A player playing here (one a split-screen seat).
 struct LocalPlayer
 {
@@ -881,7 +907,7 @@ void scanMovingBodies()
         }
         if (wounds::bloody(&e))
         {
-            trackMover(moverKey(MoverKind::Entity, i), org, true, 12.f);
+            trackMover(moverKey(MoverKind::Entity, i), org, true, 12.f, &e);
         }
     }
 }
@@ -1157,8 +1183,8 @@ void smear(const glm::vec3& at, const glm::vec3& normal, const glm::vec3& dir, f
     }
     const glm::vec3     tanDir = safeNormalize(projectOnPlane(dir, normal), tangentFallback(normal));
     decals::MarkOptions o;
-    o.along  = tanDir;
-    o.aspect = za::clamp(length / za::max(width, 1.f), 1.2f, 4.5f);
+    o.along = tanDir;
+    o.aspect = za::clamp(length / za::max(width, 1.f), 1.2f, za::max(4.5f, 22.f / za::max(width, 1.f))); // (a narrow one unbroken)
     o.darken = 0.25f + 0.15f * (1.f - za::clamp(strength, 0.f, 1.f));
     if (decals::place(decals::Mark::Smear, at, normal, width, o))
     {
@@ -1180,7 +1206,17 @@ void smear(const glm::vec3& at, const glm::vec3& normal, const glm::vec3& dir, f
     }
 }
 
-void trackMover(int key, const glm::vec3& at, bool bloody, float radius)
+float pieceShare(const entity_t& piece, int num)
+{
+    if (!piece.model || piece.model->type != mod_alias)
+    {
+        return 1.f;
+    }
+    const glm::vec3 box = drawnBox(piece, num);
+    return za::clamp(za::max(box.x, za::max(box.y, box.z)) / usualGib, 0.1f, 1.f);
+}
+
+void trackMover(int key, const glm::vec3& at, bool bloody, float radius, const entity_t* piece)
 {
     if (!smearEnabled() || !cl.worldmodel)
     {
@@ -1253,13 +1289,16 @@ void trackMover(int key, const glm::vec3& at, bool bloody, float radius)
     const float     overlap = za::clamp(vr_gore_smear_overlap.value, 1.f, 4.f);
     const float     wScale  = za::clamp(vr_gore_smear_width.value, 0.2f, 4.f);
     const float     segLen  = za::clamp(sinceSmear * overlap, 10.f, 42.f);
-    const float     segW    = za::clamp(radius * (0.72f + 0.50f * m->charge) * sizeMult() * wScale, 5.f, 36.f);
+    const float     usualW  = za::clamp(radius * (0.72f + 0.50f * m->charge) * sizeMult() * wScale, 5.f, 36.f);
+    const int       num     = piece ? key - moverKey(MoverKind::Entity, 0) : 0;
+    const float     share   = piece ? pieceShare(*piece, num) : 1.f;
+    const float segW = share < 1.f ? za::min(usualW, pieceSmearWidth(*piece, num, normal, moveVec) * wScale) : usualW;
     smear(mid, normal, moveVec, segW, segLen, m->charge);
     if (vrand::range(rng, 0.f, 1.f) < za::clamp(vr_gore_smear_drops.value, 0.f, 1.f))
     {
         const glm::vec3 side = safeNormalize(glm::cross(normal, moveVec), tangentFallback(normal));
         const glm::vec3 dp   = where + side * vrand::range(rng, -segW * 0.65f, segW * 0.65f);
-        decals::place(decals::Mark::Drop, dp, normal, vrand::range(rng, 2.2f, 4.5f) * sizeMult());
+        decals::place(decals::Mark::Drop, dp, normal, vrand::range(rng, 2.2f, 4.5f) * sizeMult() * za::max(share, 0.35f));
     }
     m->lastSmear = at;
     m->hasSmear  = true;

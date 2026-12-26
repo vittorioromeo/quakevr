@@ -570,6 +570,25 @@
     "}\n"                                                                                                                                                                                                    \
     "#endif\n"                                                                                                                                                                                               \
     "\n"                                                                                                                                                                                                     \
+    "// The hub's arch: a glow along the edge of its opening, all round it (GatePicture[3]: the portal's violet, how strong; 0:\n"                                                                           \
+    "// no such gate): a, from its most at the stone to none GateGlowWidth further in, in the grain of the teleporter's texture,\n"                                                                          \
+    "// swelling slowly. The opening as its stones leave it (vrstart_gen.py): straight sides, then seven flat voussoirs.\n"                                                                                  \
+    "vec4 GateGlow(vec3 pos, vec3 facing, vec3 tex)\n"                                                                                                                                                       \
+    "{\n"                                                                                                                                                                                                    \
+    "	const float GateGlowWidth = 7.0, Stone = 3.14159265 / 7.0;\n"                                                                                                                                          \
+    "	vec3 lo = GatePicture[1].xyz, hi = GatePicture[2].xyz;\n"                                                                                                                                              \
+    "	if (GatePicture[3].w <= 0. || abs(facing.z) > 0.5 || any(lessThan(pos, lo - 2.0)) || any(greaterThan(pos, hi + 2.0)))\n"                                                                               \
+    "		return vec4(0.);\n"                                                                                                                                                                                   \
+    "	vec3 size = hi - lo, off = abs(pos - 0.5 * (lo + hi));\n"                                                                                                                                              \
+    "	float radius = 0.5 * max(size.x, size.y), across = size.x > size.y ? off.x : off.y;\n"                                                                                                                 \
+    "	float up = pos.z - (hi.z - radius), inside = radius - across; // up: over where the arch springs\n"                                                                                                    \
+    "	if (up > 0.)\n"                                                                                                                                                                                        \
+    "		inside = radius * cos(0.5 * Stone) - length(vec2(across, up)) * cos(mod(atan(up, across), Stone) - 0.5 * Stone);\n"                                                                                   \
+    "	float k = clamp(1.0 - min(inside, pos.z - lo.z) / GateGlowWidth, 0.0, 1.0);\n"                                                                                                                         \
+    "	float grain = 0.8 + 0.6 * min(dot(tex, vec3(1.0)), 0.6), pulse = 0.88 + 0.12 * sin(Time * 1.5);\n"                                                                                                     \
+    "	return vec4(GatePicture[3].rgb, min(k * k * grain * pulse, 1.0) * GatePicture[3].w);\n"                                                                                                                \
+    "}\n"                                                                                                                                                                                                    \
+    "\n"                                                                                                                                                                                                     \
     "// A liquid's colour: tex its texture, lit that lit (light: by how much, 1 Quake's full light), n the waves' normal and\n"                                                                              \
     "// facing the flat one (towards the eye), h the waves' height. alpha: its opacity, in and out. Water and slime are more\n"                                                                              \
     "// see-through looking down and reflect a dim room colour at grazing angles (fresnel), glinting where the waves face a\n"                                                                               \
@@ -594,14 +613,15 @@
     "		if (through.a <= 0.)\n"                                                                                                                                                                               \
     "			through = LiquidGatePicture(pos, facing, eye); // QVR: the hub's, where it leads on another map\n"                                                                                                   \
     "#endif\n"                                                                                                                                                                                               \
+    "		vec4 rim = GateGlow(pos, facing, tex); // QVR: the hub's arch: its edge glows\n"                                                                                                                      \
     "		if (through.a > 0.)\n"                                                                                                                                                                                \
     "		{\n"                                                                                                                                                                                                  \
     "			alpha = 1.0;\n"                                                                                                                                                                                      \
     "			float nearFade = TeleportLook.z > 0. ? clamp(eye / TeleportLook.z, 0.0, 1.0) : 1.0; // QVR: gone at the crossing\n"                                                                                  \
-    "			return mix(shimmer, through.rgb, through.a * (1.0 - 0.12 * TeleportLook.y * nearFade));\n"                                                                                                           \
+    "			return mix(mix(shimmer, through.rgb, through.a * (1.0 - 0.12 * TeleportLook.y * nearFade)), rim.rgb, rim.a);\n"                                                                                      \
     "		}\n"                                                                                                                                                                                                  \
-    "		alpha *= TeleportLook.y;\n"                                                                                                                                                                           \
-    "		return shimmer;\n"                                                                                                                                                                                    \
+    "		alpha = mix(alpha * TeleportLook.y, 1.0, rim.a);\n"                                                                                                                                                   \
+    "		return mix(shimmer, rim.rgb, rim.a);\n"                                                                                                                                                               \
     "	}\n"                                                                                                                                                                                                   \
     "	vec3 v = normalize(EyePos - pos);\n"                                                                                                                                                                   \
     "	float cosv = clamp(dot(n, v), 0.0, 1.0);\n"                                                                                                                                                            \

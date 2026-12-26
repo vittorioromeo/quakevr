@@ -20,6 +20,8 @@
 
 #include <glm/vec3.hpp>
 
+struct entity_s;
+
 namespace qvr::bloodflow
 {
 
@@ -58,7 +60,12 @@ enum class MoverKind
 }
 
 // Track a moving entity/limb/gib/prop (`key`: moverKey) for ground/surface blood smearing when dragged or sliding.
-void trackMover(int key, const glm::vec3& at, bool bloody, float radius = 10.f);
+// `piece`: the gib, brain chunk, tooth or scrap it is: a small one's smear is as wide as it is drawn, across the way it
+// goes (a gib of the usual size, a limb, a body: by `radius`). Its key is its entity's.
+void trackMover(int key, const glm::vec3& at, bool bloody, float radius = 10.f, const entity_s* piece = nullptr);
+
+// How big `piece` (entity `num`) is drawn beside a gib of the usual size: 1 for one as big or bigger, down to 0.1 for a tooth. Its drops.
+[[nodiscard]] float pieceShare(const entity_s& piece, int num);
 
 // Once a frame (called from gore::frame): steps active flow fronts within a strict per-frame trace budget and
 // updates mover smearing for nearby bloody ragdolls/props.

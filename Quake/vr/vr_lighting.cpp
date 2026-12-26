@@ -500,7 +500,16 @@ struct SlotCasters
 {
     za::Vector<entity_t*>   aliases;
     za::Vector<BrushCaster> brushes;
-    za::Vector<za::U32>     indices;
+    za::Vector<za::U32>     brushIndices;
+
+    // Restore the same buffers for collection and drawing. Rotating them between lights makes
+    // every small light eventually grow to fit the largest one.
+    void swapWithScratch()
+    {
+        aliases.swap(aliasCasters);
+        brushes.swap(brushCasters);
+        brushIndices.swap(indices);
+    }
 };
 za::Vector<SlotCasters> slotCasters; // by map slot
 
@@ -2636,6 +2645,12 @@ extern "C" void VR_RenderShadowMaps(void)
     // Moving casters of the map lights: none near means nothing to draw (and no light entry). Kept
     // for their drawing below. Only this seat's lights (another seat's slot is drawn in its own pass).
     const auto& lights = modellight::mapLights();
+    // Shared by dynamic lights and portal views. Map lights keep their own buffers.
+    constexpr za::SizeT initialCasters = 64;
+    aliasCasters.reserve(initialCasters);
+    casterScratch.posed.reserve(initialCasters);
+    casterScratch.layered.reserve(initialCasters);
+    casterScratch.faceCasters.reserve(initialCasters);
     slotCasters.resize(mapSlots.size());
     for (za::SizeT i = 0; i < mapSlots.size(); i++)
     {
@@ -2644,15 +2659,15 @@ extern "C" void VR_RenderShadowMaps(void)
         if (s.light >= 0 && s.light < static_cast<int>(lights.size()) &&
             (s.shade[seatNow].wanted || s.shade[seatNow].fade > 0.f))
         {
-            const auto& l = lights[s.light];
+            const auto&  l = lights[s.light];
+            SlotCasters& c = slotCasters[i];
+            c.swapWithScratch();
+            aliasCasters.reserve(initialCasters);
             indices.clear();
             collectAliases(l.pos, l.value / l.scale, 0, true);
             collectBrushes(candidates, l.pos, l.value / l.scale, true);
-            s.hasCasters   = !aliasCasters.empty() || !brushCasters.empty();
-            SlotCasters& c = slotCasters[i];
-            c.aliases.swap(aliasCasters);
-            c.brushes.swap(brushCasters);
-            c.indices.swap(indices);
+            s.hasCasters = !aliasCasters.empty() || !brushCasters.empty();
+            c.swapWithScratch();
         }
     }
 
@@ -2960,9 +2975,7 @@ extern "C" void VR_RenderShadowMaps(void)
             }
             const auto&  l = lights[s.light];
             SlotCasters& c = slotCasters[i]; // collected above
-            aliasCasters.swap(c.aliases);
-            brushCasters.swap(c.brushes);
-            indices.swap(c.indices);
+            c.swapWithScratch();
             ShadowView views[6];
             s.faceMask = 0u;
             renderLight(atlas,
@@ -2975,9 +2988,7 @@ extern "C" void VR_RenderShadowMaps(void)
                         true,
                         true,
                         &s.faceMask);
-            aliasCasters.swap(c.aliases); // back: drawn again by vr_shadow_layered_check
-            brushCasters.swap(c.brushes);
-            indices.swap(c.indices);
+            c.swapWithScratch(); // drawn again by vr_shadow_layered_check
         }
 
         profile::end();

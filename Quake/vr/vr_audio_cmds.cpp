@@ -23,6 +23,7 @@
 #include "Zancle/Math/Log10.hpp"
 #include "Zancle/Math/Sin.hpp"
 #include "vr_engine_sound.hpp"
+#include "vr_geom.hpp"
 #include "vr_audio.hpp"
 #include "vr_audiobench.hpp"
 #include "vr_audiosim.hpp"
@@ -53,9 +54,11 @@ namespace
 // The looping sounds this client plays on entities (its dynamic channels: a sample with a cue point), listed in `list`
 // as " <entity>/<channel>:<sample>". What the player hears, whatever the server believes.
 // `heard`: only those with a volume at the ear now (Quake's mixer) or a spatial voice with a gain, each with its
-// volumes. `named`: only the samples with it in their name ("": all).
-int clientLoops(za::String& list, bool heard, const char* named)
+// volumes. `named`: only the samples with it in their name ("": all). `placed`: only those at their entity, which this
+// client sees now.
+int clientLoops(za::String& list, bool heard, const char* named, bool placed)
 {
+    constexpr float atEntity = 80.f; // units: a held weapon's box round its origin
     S_MixJoin();
     int n = 0;
     for (int i = NUM_AMBIENTS; i < NUM_AMBIENTS + MAX_DYNAMIC_CHANNELS; i++)
@@ -64,6 +67,15 @@ int clientLoops(za::String& list, bool heard, const char* named)
         if (!ch.sfx || !strstr(ch.sfx->name, named))
         {
             continue;
+        }
+        if (placed)
+        {
+            const entity_t* const e = detail::seenEntity(ch.entnum);
+            if (!e || glm::distance(geom::vec(e->origin), geom::vec(ch.origin)) > atEntity)
+            {
+                list += va(" %d/%d:%s(not at its entity)", ch.entnum, ch.entchannel, ch.sfx->name);
+                continue;
+            }
         }
         const sfxcache_t* const sc = S_LoadSound(ch.sfx);
         if (sc && sc->loopstart >= 0 && (!heard || (VR_SndOwns(&ch) ? ch.mixgain > 0.f : ch.leftvol || ch.rightvol)))
@@ -85,7 +97,8 @@ void reportLoops(testkit::Tally& tally)
 {
     const char* what = Cmd_Argv(1);
     za::String  heard;
-    const int   playing = clientLoops(heard, !ZA_STRCMP(what, "heardcheck"), Cmd_Argc() > 5 ? Cmd_Argv(5) : "");
+    const bool  placed = !ZA_STRCMP(what, "placecheck");
+    const int playing = clientLoops(heard, placed || !ZA_STRCMP(what, "heardcheck"), Cmd_Argc() > 5 ? Cmd_Argv(5) : "", placed);
     if (!ZA_STRCMP(what, "client"))
     {
         Con_Printf("vr_snd_loops: this client plays %d loops%s\n", playing, heard.cStr());

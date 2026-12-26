@@ -2200,6 +2200,7 @@ void VR_AM_Row (float);
 float VR_AM_Resolve (float);
 float VR_AM_Stand (float);
 float VR_AM_Rush (float);
+void VR_EnemyShove_Blow (); // (launchershove: a gun's holder strikes its enemy: its shove, drawn)
 float VR_AM_PoseKind (float);
 float VR_AM_KnightBody (float);
 game::Str VR_AM_RowHead (float);

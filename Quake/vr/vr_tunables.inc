@@ -1296,6 +1296,9 @@ QVR_TUNABLE(vr_agrunt_splash_share, "0.06") // an armed humanoid fires its launc
 QVR_TUNABLE(vr_agrunt_patience, "1.5") // s an armed humanoid with a gun, ready to attack and you too near for it, puts up with that before it goes for you up close (its blade drawn, or its step in to a shove or a blow with the gun); 0: never
 QVR_TUNABLE(vr_agrunt_patience_rush, "3") // s it keeps at it then before it thinks of its gun again
 QVR_TUNABLE(vr_agrunt_patience_giveup, "32") // units further off than the nearest it has come in that charge, and out of its gun's own blast, you must get for it to give the charge up and fire at once
+QVR_TUNABLE(vr_agrunt_away_speed, "2.2") // an armed humanoid with a launcher whose shove has pushed you off: how fast it makes for its gun's distance, times its run (VR_AG_GetAway)
+QVR_TUNABLE(vr_agrunt_away_turn, "72") // ... more than this many units short of it: it turns round and runs; less: backwards, its gun on you
+QVR_TUNABLE(vr_agrunt_away_patience, "2.5") // ... seconds without getting any further from you (hemmed in, or you keep up with it) before it comes at you
 QVR_TUNABLE(vr_agrunt_stand_rush, "0.25") // how much further it goes for you up close (its blade drawn for its gun, its step in to a shove) per 1 of its stand your ground above 1: 0.25, an ogre's 2 a quarter further; 0: never
 QVR_TUNABLE(vr_agrunt_range_walkfire, "50") // units/s: with vr_agrunt_range, an armed humanoid walks while it fires (on, back or round you, by its fighting distance); 0: it stands to fire, as before
 QVR_TUNABLE(vr_agrunt_friendly_care, "1") // 0..1: how careful an armed humanoid is not to shoot or strike its friends: the chance it holds fire (and sidesteps) when a monster not its enemy is in its line of fire (0: never, the old way)

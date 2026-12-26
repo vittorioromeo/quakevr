@@ -28,6 +28,7 @@
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Vocabulary/FunctionRef.hpp"
+#include "Zancle/Vocabulary/Span.hpp"
 
 namespace qvr::hull
 {
@@ -227,7 +228,7 @@ bool carvedSubTrace(int              sub,
                     trace_t&         trace);
 // craterfloor: ... its brushes as they are met now, each one's planes (xyz outward, w distance; its bevels too): the
 // carved ones as their pieces outside the boxes, the others whole. False without a server map or such a sub.
-bool carvedSubParts(int sub, za::FunctionRef<void(const za::Vector<glm::dvec4>& planes)> f);
+bool carvedSubParts(int sub, za::FunctionRef<void(za::Span<const glm::dvec4> planes)> f);
 // ... its bounds alone (no faces made: a search over all of them, vr_geomod's region and sky tests); false: no such one.
 bool worldSolidBounds(int i, glm::dvec3& lo, glm::dvec3& hi);
 // ... f(i) for each one from `first` up to `end` whose bounds meet the box lo..hi, in order: the brushes looked up

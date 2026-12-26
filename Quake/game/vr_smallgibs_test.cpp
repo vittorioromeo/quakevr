@@ -4085,6 +4085,35 @@ void VR_SmallGib_TestStart (float xCase)
 	    b0, bd, ternary_77574, gc, uf, crowd, ternary_77584, i, ring, ang, t0, t4;
 	int m, mon, spot, lg, spk, ternary_77527, ternary_77528, oself, g_, tg, q, p, made;
 	glm::vec3 weye, wto, feet, from, at, wallDir, eye, wall, from_77550, qd, feet_77576, ufd, c, at_77592, v0, v1, v3, v4;
+	// 30 (ammosmear): a tooth, a brain chunk, a small gib and a gib of the usual size slid along the floor side by side:
+	// each one's blood smear as wide as it is (vr_bloodflow.cpp), the piece at its end.
+	// if(xCase == 30)
+	if (xCase == 30.0f)
+	{
+		const Ent player = G->self;
+		bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * player->v_viewangle.y);
+		const glm::vec3 ahead = G->v_forward, right = G->v_right;
+		constexpr float kinds[4] = {2.0f, 1.0f, 0.0f, 0.0f};
+		constexpr float lanes[4] = {-18.0f, -8.0f, 4.0f, 26.0f};
+		const glm::vec3 feet = player->origin + (ahead * 34.0f) - glm::vec3 (0.0f, 0.0f, 24.0f);
+		for (int k = 0; k < 4; k++)
+		{
+			const Ent slid = qc::VR_SmallGib_SpawnAs (feet + (right * lanes[k]) + glm::vec3 (0.0f, 0.0f, 4.0f),
+			                                          ahead * 650.0f,
+			                                          G->world,
+			                                          kinds[k]);
+			if (slid && k == 3)
+			{
+				bi::setmodel (slid, qstr::progs_gib2_mdl);
+				slid.set (&qfields::model_scale, glm::vec3 (0.0f, 0.0f, 0.0f));
+				const glm::vec3 lo = bi::modelbounds (slid, 0.0f);
+				bi::setorigin (slid, feet + (right * lanes[k]) + glm::vec3 (0.0f, 0.0f, 2.0f - lo.z));
+				bi::setsize (slid, lo, bi::modelbounds (slid, 1.0f));
+				slid.set (&qfields::angles, glm::vec3 (0.0f, 0.0f, 0.0f));
+			}
+		}
+		return;
+	}
 	// if(xCase == 29)
 	if (xCase == 29.0f)
 	{

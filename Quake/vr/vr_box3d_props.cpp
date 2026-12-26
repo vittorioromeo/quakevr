@@ -901,7 +901,7 @@ void wakeUnsupported()
     // (the model's pieces in their order: one the body has keeps its shape; a hull is asked for only for one it has
     // not -- the model's whole list of hulls, a clone a kept piece, was three quarters of this)
     const bool group = forEachMoverPart(model,
-                                        [&](za::U64 key, const za::Vector<glm::dvec4>& planes)
+                                        [&](za::U64 key, za::Span<const glm::dvec4> planes)
     {
         const auto h = head.find(key);
         if (h != head.end() && h->second >= 0)
