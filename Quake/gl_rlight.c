@@ -39,6 +39,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "glquake.h"
 #include "r_passes.h"
 #include "qvk_programs.h"
+#include "vr/vr_profile.h"
 #include "vr/vr_api_render.h"
 #include "vr/vr_api_fs.h"
 #include "cvar_type.h"
@@ -317,7 +318,9 @@ bool R_Clusters_Gather (r_view_t *v)
 	v->clusters = LightGrid (v->eyes);
 	v->set.image[QVK_VI_CLUSTERS] = qvk_sample (v->clusters, QVK_NEAREST);
 	v->set.image[QVK_VI_DLIGHTMAP] = VR_DlightmapTexture (); // (vr_gl_world_dlmap: the lights in a texture laid out as the lightmap)
+	VR_ProfileBeginGPU ("lights"); // (with R_PushDlights' in gl_rmain.c: gpu_phase_ms' name)
 	R_LightGridFill (v, v->clusters);
+	VR_ProfileEnd ();
 	R_LightGridTest (v);
 	return true;
 }

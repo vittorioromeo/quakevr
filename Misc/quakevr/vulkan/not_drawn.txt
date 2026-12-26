@@ -11,7 +11,6 @@
 # whole tests
 btmenu_test.sh E5
 burnmark_test.sh F3
-dlmapviews_test.sh D2
 dlss_test.sh G4
 dlssfg_test.sh G4
 flatbt_test.sh E5
@@ -38,6 +37,7 @@ waterzap_test.sh E1
 #
 # only these checks
 brushgrow_test.sh D1 is drawn \(not black\)$
+dlmapviews_test.sh D1 seat [12]'s light on its walls
 flatads_test.sh F5 ^crosshair: drawn hipfire
 flathit_test.sh F5 ^(punch|marks|vignette):
 flathud_test.sh C5 ^pixels:

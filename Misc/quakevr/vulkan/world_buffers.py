@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""world_buffers.py [maps] [grow] [late] [regions] [changes] [clusters] [dlightmap] [cpu] [--tree vkd0] [--ref vkref] [--forms pc,quest] [--no-validation] [--jobs 2]
+"""world_buffers.py [maps] [grow] [late] [regions] [changes] [clusters] [dlightmap] [cpu] [lightcost] [--tree vkd0] [--ref vkref] [--forms pc,quest] [--no-validation] [--jobs 2]
 
 The brush models' buffers and the lightmap pages (r_brush.c, vr/iw/r_brush_runtime.c), the views' light grids (gl_rlight.c) and the
-dynamic lightmap (vr/vr_dlightmap.cpp) as the reference tree makes them on OpenGL, byte for byte (vr_dump on both sides). All but cpu without a name. Prints PASS and FAIL lines, the last one the numbers of both.
+dynamic lightmap (vr/vr_dlightmap.cpp) as the reference tree makes them on OpenGL, byte for byte (vr_dump on both sides). All but cpu and lightcost without a name. Prints PASS and FAIL lines, the last one the numbers of both.
 
   maps     five maps at their load: e1m1, e4m7 (id's biggest), vrstart (BSP2), ad_sepulcher (the most commands of any map
            installed) and qvr_many, made here from vrtesthall: its world's faces as brush models over and over, more than 4096
@@ -24,6 +24,8 @@ dynamic lightmap (vr/vr_dlightmap.cpp) as the reference tree makes them on OpenG
            light, one side after the other: the main thread's ms in the steps that write buffers and pages, and in three that call no
            graphics at all (vr_geomod_perf): those say whether both sides had the same CPU. Fails when the port takes over OPENING more a
            frame. With the mock headset: Windows puts a hidden flat window on the slow cores (fullSpeedInBackground). Rough on a busy PC
+  lightcost (only by name, as cpu) four pairs again: the main thread's ms a frame in the lights and their grids, and in the dynamic
+           lightmap's uploads while a light moves. No verdict but that both sides sent the same: it prints them
 
 forms: pc: the port against the reference as they start; quest: -vkmobile against -glescompat (the split world, the still brush
 models, the vertex commands). The port runs under the validation layer; 0 errors only counts where it was on.
@@ -355,6 +357,9 @@ def changes(args, form, lane):
 
 def grid_of(side, tag, eye=0):
     """The lights' masks of an eye's 32 x 16 x 32 cells."""
+    if not os.path.isfile("%s/grid_%s.bin" % (side.out, tag)):  # (its run has said so: no light then, which is a FAIL)
+        import numpy
+        return numpy.zeros((16 * 32 * 32, 2), "<u4")
     words = words_of(side, "grid", tag)
     each = 4 if side.ref and side.form == "quest" else 2  # (OpenGL ES has no RG32UI images)
     return words.reshape(-1, 16 * 32 * 32, each)[eye, :, :2]
@@ -471,9 +476,26 @@ def cpu(args, form, lane):
         form, ", ".join("%.4f" % m for m in more), OPENING))
 
 
+def lightcost(args, form, lane):
+    sides = [Side(args, form, False, lane), Side(args, form, True, lane)]
+    script = ("vr_gl_pc_forms 4;vr_gl_world_dlmap 1;map e1m1;wait60;god 1;notarget 1;setpos 1312 1150 -240 0 270 0;wait60;vr_test_dlights 8 150 160;vr_gl_world_dlmap_info;" +
+              "".join("vr_gl_world_dlmap_testlight %d %d -200 220 2 1 0.5;wait1;" % (1250 + k * 7 % 120, 960 + k * 3 % 80) for k in range(120)) +
+              "vr_gl_world_dlmap_info;vr_profile 1;wait900;vr_profile_dump")
+    sent = ([], [])
+    for turn in range(4):
+        for i in ((0, 1) if turn % 2 == 0 else (1, 0)):
+            console = sides[i].run("lightcost%d" % turn, script, layer=False, extra="" if i else "-vknocheck", draw=True)
+            lights = re.findall(r"^ +lights +([\d.]+)", console, re.M)
+            calls = re.findall(r"^vr_gl_world_dlmap uploads: ([\d.]+ calls, \d+ texels) a frame", console, re.M)[-1:]
+            ms = re.findall(r"^vr_gl_world_dlmap uploads: ([\d.]+) ms a frame", console, re.M)[-1:]
+            sent[i].extend(calls)
+            print("%s %s: the lights %s ms a frame; the lightmap's %s: %s ms" % (form, "the reference" if i else "the port", " + ".join(lights), "".join(calls), "".join(ms)))
+    check(len(sent[0]) == 4 and len(set(sent[0] + sent[1])) == 1, "%s: both sides sent %s a frame in every run" % (form, " or ".join(sorted(set(sent[0] + sent[1])))))
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("what", nargs="*", metavar="maps|grow|late|regions|changes|clusters|dlightmap|cpu")
+    p.add_argument("what", nargs="*", metavar="maps|grow|late|regions|changes|clusters|dlightmap|cpu|lightcost")
     p.add_argument("--tree", default=os.path.basename(os.path.dirname(os.path.dirname(os.path.dirname(HERE)))))
     p.add_argument("--ref", default="vkref")
     p.add_argument("--forms", default="pc,quest")
@@ -484,10 +506,11 @@ def main():
     args = p.parse_args()
     args.out = (args.out or "F:/QVR-Work/vktrees/%s_out/world_buffers" % args.tree).replace("\\", "/")
     tasks = [(f, form) for f in (maps, grow, late, regions, changes, clusters, dlightmap) if not args.what or f.__name__ in args.what for form in args.forms.split(",")]
-    if "cpu" in args.what:  # (alone: nothing of ours beside what is timed)
-        tasks, args.jobs = tasks + [(cpu, form) for form in args.forms.split(",")], 1
+    timed = [(f, form) for f in (cpu, lightcost) if f.__name__ in args.what for form in args.forms.split(",")]
+    if timed:  # (alone: nothing of ours beside what is timed)
+        tasks, args.jobs = tasks + timed, 1
     if not tasks:
-        p.error("nothing named: maps, grow, late, regions, changes, clusters, dlightmap, cpu")
+        p.error("nothing named: maps, grow, late, regions, changes, clusters, dlightmap, cpu, lightcost")
     with concurrent.futures.ThreadPoolExecutor(max(1, min(args.jobs, 2))) as pool:
         for r in [pool.submit(f, args, form, args.first_lane + i) for i, (f, form) in enumerate(tasks)]:
             r.result()

@@ -9,7 +9,7 @@ The textures of the Vulkan port against the reference tree's (OpenGL), as bytes;
   dumps     vr_dump of over twenty textures of every kind, each level, and two sky cubes (their levels are made on the GPU)
   settings  the same after settings that load textures again, in play (gl_fullbrights, vr_alpha_coverage, the sights' and the player's colour) and
             before the map (gl_picmip, gl_max_size)
-  grow      the lightmaps made taller twice (vr_brush_grow): the reference's; until D2 has landed without the slots' boxes that it writes
+  grow      the lightmaps made taller twice (vr_brush_grow): the reference's
   samplers  vr_tex_sampler_test; gl_texturemode's six, anisotropy, LOD bias and r_softemu's override arrive in the core (vr_vk_samplers); ours alone
   palette   r_softemu's tables: the nearest colour of 128 x 128 x 128 with each metric, the palette under gamma and contrast
   inplace   two map textures' looks baked into the images they have (vr_textweak) = the same looks in a fresh load; ours alone
@@ -36,7 +36,7 @@ sys.path.insert(0, os.path.dirname(HERE))
 import qvrtest  # noqa: E402
 
 # (name: who writes it; the maps where that shows, None: all)
-OTHERS = {"lightmap": ("D2: r_brush_runtime.c's writes", ("e1m1", "start")), "luxmap": ("D2: r_brush_runtime.c's writes", ("e1m1", "start"))}
+OTHERS = {}
 DUMPS = ["vr_bigfont", "vr_fontstyle_gadget", "progs/dog.mdl#limb8:frame0", "progs/hand.mdl:frame0", "progs/v_rock2.mdl:frame0",
          "progs/vrhknight.mdl:frame0_vrnorm", "progs/vr_crate2.mdl_0", "progs/vr_mag_nail.mdl_0_norm_vrnorm", "maps/e1m1.bsp:+2slip",
          "maps/e1m1.bsp:crate0_side_vrnorm", "maps/e1m1.bsp:tech04_2", "vrext/comp1_4_spec", "maps/e1m1.bsp:*water0",
@@ -175,18 +175,13 @@ def samplers_part(g):
 
 
 def grow_part(g):
-    names = {"lightmap": 0xff808080, "luxmap": 0xffff8080} # (what the game puts into a slot's box first)
+    names = ("lightmap", "luxmap")
     lines = ["map e1m1", "wait90"] + [dump(g, "image", n, n) for n in names]
     lines += ["vr_brush_grow", "wait10", "vr_brush_grow", "wait10"] + [dump(g, "image", n, n + "_grown") for n in names]
     g.both(11, lines)
     for n in names:
         was, a, b = read(g, g.a.tree, n), read(g, g.a.tree, n + "_grown"), read(g, g.a.ref, n + "_grown")
-        # Until D2: the old rows as they were, and of the new ones only the boxes of slots taken after their row was made are missing.
-        kept = len(a) == len(b) > len(was) > 0 and a.startswith(was)
-        new = [(x, y) for x, y in zip(memoryview(a[len(was):]).cast("I"), memoryview(b[len(was):]).cast("I")) if x != y] if kept else []
-        kept = kept and all(x == 0 and y == names[n] for x, y in new)
-        t.check(a == b != b"" or (kept and not g.a.strict), "%s grown twice from %d to %d bytes: %s" % (n, len(was), len(a), "the reference's" if a == b else
-                "its old rows kept, its new ones the reference's but for %d texels of slots (D2)" % len(new) if kept else "neither the reference's nor its old rows and the uploaded ones"))
+        t.check(a == b != b"" and len(a) > len(was) > 0, "%s grown twice from %d to %d bytes: %s" % (n, len(was), len(a), "the reference's" if a == b else "not the reference's"))
 
 
 def inplace_part(g):
