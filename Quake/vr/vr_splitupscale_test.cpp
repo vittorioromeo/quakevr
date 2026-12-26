@@ -204,11 +204,11 @@ void judge()
                 check(t.width == u.srcWidth && t.height == u.srcHeight,
                       va("seat %d: its TAA history %dx%d is not its tile's render size", s + 1, t.width, t.height));
             }
-            // splitshadow (P-B): with nothing warping the view (no TAA here) the upscaler reads the scene's own image;
-            // under flat TAA its resolved target, copied by the warp pass
+            // splitshadow (P-B): with nothing warping the view the upscaler reads the scene's own image, under flat TAA
+            // too (resolved in place: OpenGL's was copied by the warp pass first)
             const unsigned direct = u.direct - test.upAt[s].direct;
-            check(taa ? direct == 0 : direct == count,
-                  va("seat %d: %u of %u upscales from the scene directly (want %s)", s + 1, direct, count, taa ? "none" : "all"));
+            check(direct == count,
+                  va("seat %d: %u of %u upscales from the scene directly (want all)", s + 1, direct, count));
             // audit_pc: the tile's upscaled view in a target of its own, not made again every frame (one shared by
             // the tiles was, twice a frame, with tiles of two sizes: scr_splitlayout 3)
             const unsigned made = u.targetsMade - test.upAt[s].targetsMade;

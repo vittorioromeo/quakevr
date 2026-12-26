@@ -867,3 +867,5 @@ Quake/game/vr_ogrevariants_test.cpp|vt TestFixture Only the server ogre variants
 Quake/vr/vr_loadoutstudio.cpp|win Device The one desktop ImGui window of the loadout rules, its undo list and its odds; no player's state.
 Quake/vr/vr_gripscan_test.cpp|gripScan SharedWorld The grip scan's one thing on the server, made and placed by its test command.
 Quake/vr/vr_menu_ad_monsters.inc|adFiles Cache Whether a model file exists in the mounted game folders, the same for every seat.
+Quake/vr/vr_temporal.cpp|shared Device The mask, the debug picture, the models' vertices and the error sums: each view writes its own before it reads them; vertices and sums have a place a seat.
+Quake/vr/vr_upscale.cpp|images Device The upscaler's outputs, a table by seat for the window's, and NIS's constant tables.

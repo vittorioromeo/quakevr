@@ -6,11 +6,13 @@
 // per-eye history resolved before the post-processing (vr_taa), with debug views (vr_temporal_debug).
 
 #include "vr_stereo.hpp"
+#include "r_passes.h"
 
 namespace qvr::temporal
 {
 
-// Whether the eyes collect motion vectors this frame (vr_taa or vr_temporal_debug, two-pass stereo, no MSAA).
+// Whether the eyes collect motion vectors this frame (vr_taa, vr_temporal_debug or SpaceWarp): then without MSAA, with
+// R_TARGET_MOTION, and an eye a pass (a view of both has no history).
 [[nodiscard]] bool wanted();
 
 // The eyes' MSAA while temporal AA runs: none (the temporal filter replaces it).
@@ -42,27 +44,21 @@ struct FlatViewStats
 // The flat window's TAA resolves so far (vr_dlss_test: none while DLSS resolves in its place).
 [[nodiscard]] unsigned flatTaaResolves();
 
-// VR_RenderView: once a frame before anything is drawn (the frame's slots for the models' positions), the eyes' targets
-// the engine's (framebufs: the motion target is attached to them while the eyes collect), with `size` (their allocated
-// size, at which the textures are made, and the part drawn this frame: another drawn size starts the history anew).
+// VR_RenderView: once a frame before anything is drawn (the frame's slots for the models' positions). `size`: the part
+// drawn this frame counts (another starts the history anew).
 void beginFrame(const stereo::ViewSize& size, int samples);
 
-// Around each eye's V_RenderView.
+// Around each eye's set-up (its matrices: VR_TemporalProjection) and its view's drawing.
 void beginEye(int eye);
 void endEye();
 
 void registerCommands();
 
-// A gfx draw's own motion (gfx::State::prevFromNow: the wrist gadget's screen): when the bound framebuffer is the eye's
-// scene collecting motion vectors, the draws that follow write the motion target alone (attachment 1; true) until
-// endOwnMotion. Its texels: QVR_TEMPORAL_WRITE's (vr_glsl.h).
-[[nodiscard]] bool beginOwnMotion();
-void               endOwnMotion();
-// Whether beginOwnMotion would begin now (nothing changed: drawcalls' merged draws, gfx::ownMotionWritten).
-[[nodiscard]] bool ownMotionReady();
+// The view's reactive pixels (R8, 1 where OIT, particles or haze were drawn), from its stencil, in an image that the
+// views share: good till the next view's. A dispatch of v's stream, no pass open. The TAA's, and DLSS's bias mask.
+[[nodiscard]] qvk_image reactiveMask(const r_view_t& v);
 
-// VR stopped (stereo::releaseTargets): the eye-sized textures freed (made again, the history anew, at their next use)
-// and the motion target detached from the eyes' framebuffers (made again: attached again next frame).
+// VR stopped (stereo::releaseTargets): the eye-sized images freed (made again, the history anew, at their next use).
 void releaseTargets();
 
 // 4x4 column-major matrices (GL's): out = a * b; the inverse (false: singular).

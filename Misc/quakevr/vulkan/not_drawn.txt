@@ -26,6 +26,10 @@ seat_mixed_test.sh E2
 seat_render_test.sh E2
 spacewarp_test.sh E4
 taaparticles_test.sh E4
+shotframe_test.sh C2
+spacewarp_test.sh E2
+stereo_single_es_test.sh E2
+taaparticles_test.sh E1
 vrarms_test.sh D3
 vrmessages_test.sh F6
 #

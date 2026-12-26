@@ -9,15 +9,15 @@ QVR_BLOCK
 	float Reach; // <= 0: everywhere
 	QVR_TEX Source_;
 };
-#define Source QVR_ARRAY(Source_)
+#define Source QVR_2D(Source_) // (the eye's layer)
 layout(location = 0) out vec4 Out;
 #define FSR_EASU_F 1
 #include "upscale/ffx_a.glsl"
 #include "upscale/ffx_fsr1.glsl"
 
-AF4 FsrEasuRF(AF2 p) { return textureGather(Source, vec3(p, QVR_VIEW), 0); }
-AF4 FsrEasuGF(AF2 p) { return textureGather(Source, vec3(p, QVR_VIEW), 1); }
-AF4 FsrEasuBF(AF2 p) { return textureGather(Source, vec3(p, QVR_VIEW), 2); }
+AF4 FsrEasuRF(AF2 p) { return textureGather(Source, p, 0); }
+AF4 FsrEasuGF(AF2 p) { return textureGather(Source, p, 1); }
+AF4 FsrEasuBF(AF2 p) { return textureGather(Source, p, 2); }
 void main()
 {
     if(Reach > 0.0 && length((QVR_FRAGCOORD.xy - Lens.xy) * Lens.zw) > Reach)

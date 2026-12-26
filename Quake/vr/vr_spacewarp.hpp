@@ -6,7 +6,7 @@
 //
 // The motion vectors are temporal AA's (vr_temporal.cpp): the eye's scene writes the models' and moving brush models'
 // own motion into the motion target, and the camera's motion (head, locomotion) comes from the depth and the eye's
-// view-projection one frame ago. Each eye's pass (eyePass, from VR_TemporalResolve) turns them into the runtime's form
+// view-projection one frame ago. Each eye's pass (eyePass, from VR_TemporalResolve_Between) turns them into the runtime's form
 // at its size: xyz this frame's NDC minus the last frame's (Meta's GLES sample), and the depth as the projection wrote
 // it. The play space's own motion in the world (locomotion, turning) goes with the frame (appSpaceDelta), and a jump
 // (teleport, snap turn, a new map) marks it skipped.
@@ -22,10 +22,10 @@ namespace qvr::spacewarp
 void               beginFrame();
 [[nodiscard]] bool frameOn();
 
-// One eye after its scene (VR_TemporalResolve): the scene's depth texture and the motion target (texels with this
-// stamp hold a model's own motion: uv a frame ago minus uv now), the eye's unjittered view-projection's inverse and the
-// one a frame ago, the drawn size (the textures' lower left part), the projection's planes (Quake units), and whether
-// the view jumped since the last frame.
+// One eye right after its scene, no pass open (temporal's resolve; the other eye may share the depth's image): the
+// depth and the motion target (texels with this stamp hold a model's own motion: uv a frame ago minus uv now), the
+// eye's unjittered view-projection's inverse and the one a frame ago, the drawn size (the textures' lower left part),
+// the projection's planes (Quake units), and whether the view jumped since the last frame.
 struct EyeInputs
 {
     int          eye{0};
@@ -46,13 +46,13 @@ struct EyeInputs
 };
 void eyePass(const EyeInputs& in);
 
-// VR_RenderView, after both eyes, before the backend's endFrame: the frame's information (the play space's delta, the
-// depth's planes, skipped) given to the runtime.
+// VR_RenderView, after both eyes were submitted, before the backend's endFrame: the runtime's images given back, and
+// the frame's information (the play space's delta, the depth's planes, skipped) with them.
 void endFrame();
 
 void registerCommands();
 
-// VR stopped (stereo::releaseTargets): the test's images and the framebuffers freed.
+// VR stopped (stereo::releaseTargets): the test's images freed.
 void releaseTargets();
 
 } // namespace qvr::spacewarp

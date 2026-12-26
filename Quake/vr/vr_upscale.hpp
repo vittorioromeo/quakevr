@@ -6,12 +6,13 @@
 // image's full size. Like OpenXR Toolkit's foveated FSR, the upscaler only runs within vr_upscale_radius degrees of the
 // lens centre (the eye's projection centre, from its asymmetric field of view), fading to bilinear outside it. At
 // vr_render_scale 1 nothing runs unless vr_upscale_sharpen_native asks for RCAS alone; above 1 it's the bilinear
-// downsample it always was. The shaders are the vendors' own headers (external/fsr1, external/nis; MIT).
+// downsample it always was. The shaders are the vendors' own (Quake/shaders/upscale; MIT).
 
 #pragma once
 
 #include "q_defs.h"
 #include "q_gl.h"
+#include "qvk_programs.h"
 #include "r_passes.h"
 
 #include <glm/vec2.hpp>
@@ -63,9 +64,17 @@ struct FlatResolveStats
 };
 [[nodiscard]] FlatResolveStats flatResolveStats(int seat);
 
-// The eye's post-processed colours (v.width x v.height: the bottom left of the resample target, larger under dynamic
-// resolution, whose texels past the part it edges with the part's last ones) into v.output, at its size. Leaves the
-// target drawn into bound.
-void resample(r_view_t& v);
+// The eye's post-processed colours (the bottom left width x height of `source`'s layer, larger under dynamic
+// resolution, whose texels past the part prepareEye edges with the part's last ones; made QVK_COPIED) into `to` of its
+// image, in two steps. prepareEye: no pass of QVK_EYES open. True: drawEye with its block, in the pass into the image
+// (`to` its area), under the UI. False: the caller's own plain picture, linear or nearest().
+[[nodiscard]] bool prepareEye(int eye, qvk_image source, int layer, int width, int height, qvk_rect to, qvk_block_upscale_compose& block);
+void               drawEye(qvk_cmd* c, const qvk_block_upscale_compose& block);
+[[nodiscard]] bool nearest(); // (vr_upscale 3)
+
+// (until the eyes are drawn by passes: vr_stereo.cpp)
+inline void resample(r_view_t&)
+{
+}
 
 } // namespace qvr::upscale

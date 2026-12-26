@@ -4,7 +4,7 @@ QVR_BLOCK
 	mat4 InvViewProj;
 	mat4 PrevViewProj;
 	vec4 Params; // x the eye's stamp, y 1: reversed Z, zw the eye's drawn size (texels)
-	vec4 Planes; // x the submitted depth's near plane (units; far: infinite), zw the output's size
+	vec4 Planes; // x the submitted depth's near plane (units; far: infinite), y the image: 1 OpenGL's, -1 a Vulkan runtime's; zw its size
 	vec2 Tolerance; // the motion texel's depth against the scene's: relative, absolute
 	vec2 Leave; // vr_spacewarp_debug: x 1 no motion at all, y 1 no models' own motion
 	float ObjectMark; // the alpha of a model's own motion (the test's 2; the runtime's 1)
@@ -54,5 +54,7 @@ void main()
     float len = length(mv.xy);
     mv.xy *= len > MaxMotion ? MaxMotion / len : 1.0;
     mv.z = clamp(mv.z, -1.0, 1.0);
+    if (Planes.y < 0.0) // Vulkan's NDC, for the runtime: y down, depth 0..1. Turned here alone
+        mv *= vec3(1.0, -1.0, 0.5);
     OutMotion = vec4(mv, mark);
 }

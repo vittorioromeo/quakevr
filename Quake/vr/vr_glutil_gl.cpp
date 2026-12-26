@@ -926,8 +926,6 @@ static void submitPrograms() // (the unported modules' own: VR_PrecompileProgram
     foveated::precompilePrograms();
     lighting::precompilePrograms();
     stereo::precompilePrograms();
-    temporal::precompilePrograms();
-    upscale::precompilePrograms();
     water::precompilePrograms();
 }
 

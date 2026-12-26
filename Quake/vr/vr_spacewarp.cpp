@@ -1,4 +1,9 @@
 // Application SpaceWarp (vr_spacewarp.hpp): each eye's motion vectors and depth for the runtime (XR_FB_space_warp).
+//
+// Rows and depth: the game counts rows from the bottom, and the motion and the depth here are OpenGL's (y up, NDC depth
+// -1..1). A runtime's image under Vulkan has its first row at the top and an NDC depth of 0..1: the pass into it is
+// `flipped` (the picture), and spacewarp.frag turns the motion's y and halves its z where Planes.y is -1 (the values).
+// Nothing else does. The test's own images (vr_spacewarp_test) stay as OpenGL's.
 
 #include "vr_spacewarp.hpp"
 #include "q_types.h"
@@ -15,10 +20,10 @@
 #include "mathlib.h"
 #include "cmd.h"
 #include "console.h"
-#include "gl_texmgr.h"
 #include "keys.h"
 #include "glquake.h"
 #include "Zancle/Base/Limits.hpp"
+#include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "vr_backend.hpp"
 #include "vr_main.hpp"
@@ -27,11 +32,11 @@
 #include "vr_units.hpp"
 #include "vr_api_fs.h"
 #include "vr_api_render.h"
-#include "q_gltypes.h"
+#include "qvk_programs.h"
+#include "r_passes.h"
 
 
 #include "Zancle/Base/Strcmp.hpp"
-#include "Zancle/Container/Array.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Atan2.hpp"
@@ -43,23 +48,19 @@ namespace qvr::spacewarp
 namespace
 {
 
-// The eye's pass: one fragment an output texel, the scene's depth and motion at the texel's place (nearest).
-constexpr const char* passFs = ""; // Quake/shaders/temporal/spacewarp.frag
+// The eye's pass: one fragment an output texel, the scene's depth and motion at the texel's place (nearest). Every
+// texel written, whatever the depth holds: one left out stays at the near plane, and the made-up frames tear there.
+constexpr qvk_state passState{.program = QVK_SPACEWARP,
+                              .vertex  = QVK_V_NONE,
+                              .cull    = QVK_CULL_NONE,
+                              .z       = QVK_Z_ALWAYS_WRITE,
+                              .stencil = QVK_ST_OFF};
 
 // The submitted depth's near plane (metres; the far plane infinite): Meta's GLES sample's 0.1 m halved for the hands
 // close to the eyes (nearer: at the plane). 24 bits keep 1.2 cm at 100 m.
 constexpr float depthNearMetres = 0.05f;
 // The largest motion given (NDC, a frame): a 600 degree/s turn at half the Quest's rate moves the view ~0.3.
 constexpr float maxMotionNdc = 0.6f;
-
-// A runtime image pair's framebuffer (Meta's samples: one per swapchain image, made once, kept attached).
-struct Fbo
-{
-    qvk_image motion{};
-    qvk_image depth{};
-    GLuint    fbo{0};
-};
-constexpr int fboSlots = 12;
 
 // A rigid transform (rotation, then translation): world from something, in OpenXR's axes (x right, y up, z back) and
 // metres.
@@ -89,113 +90,26 @@ struct Stats
 
 struct SpacewarpState
 {
-    bool                     frameOn{false};
-    bool                     failed{false};
-    GLuint                   program{0};
-    za::Array<Fbo, fboSlots> fbos{};
+    bool frameOn{false};
     // vr_spacewarp_test's own images (the eye's size over 4)
     qvk_image testMotion[2]{}, testDepth[2]{};
-    int       testWidth{0}, testHeight{0};
     // The frame's information: the play space in the world (eye 0's pass), the last frame's, the planes, a jump
-    Rigid             worldFromApp;
-    Rigid             prevWorldFromApp;
-    bool              havePrev{false};
-    bool              havePose{false};
-    bool              jump{false};
-    float             nearZ{0.f}, farZ{0.f};
-    bool              eyesDone[2]{false, false};
-    bool              wasOn{false};
-    Stats             stats;
+    Rigid worldFromApp;
+    Rigid prevWorldFromApp;
+    bool  havePrev{false};
+    bool  havePose{false};
+    bool  jump{false};
+    float nearZ{0.f}, farZ{0.f};
+    bool  eyesDone[2]{false, false};
+    bool  acquired[2]{false, false}; // the runtime's images drawn into, to be given back once that is submitted
+    bool  wasOn{false};
+    Stats stats;
     testkit::Tally    tally;
     int               skippedAtStill{0}; // (vr_spacewarp_check jumped: a skip since `still`)
     int               objectNoScreen{0}; // (vr_spacewarp_check screenon: the models' texels at `screenoff`)
-    bool              toldLeft{false};   // (the pass found a test left on by the eye's draws: said once a session)
     za::Vector<float> readback;
 };
 SpacewarpState spacewarpState; // seat-shared: the headset's frame pacing (seat 1's eyes only)
-
-[[nodiscard]] GLuint compile(GLenum type, const char* source, const char* name)
-{
-    const GLuint shader = GL_CreateShaderFunc(type);
-    VR_GLShaderSource(shader, 1, &source); // (-glescompat: as ES 3.2 GLSL)
-    GL_CompileShaderFunc(shader);
-    if (!gfx::compiled(shader, name))
-    {
-        GL_DeleteShaderFunc(shader);
-        return 0;
-    }
-    return shader;
-}
-
-[[nodiscard]] bool ensureProgram()
-{
-    if (spacewarpState.program || spacewarpState.failed)
-    {
-        return spacewarpState.program != 0;
-    }
-    const GLuint v = compile(GL_VERTEX_SHADER, gfx::fullscreenTriangleVs, "vr spacewarp");
-    const GLuint f = v ? compile(GL_FRAGMENT_SHADER, passFs, "vr spacewarp") : 0;
-    if (!v || !f)
-    {
-        if (v)
-        {
-            GL_DeleteShaderFunc(v);
-        }
-        spacewarpState.failed = true;
-        Con_Warning("VR: SpaceWarp's motion vector pass did not compile: SpaceWarp off\n");
-        return false;
-    }
-    spacewarpState.program = gfx::linkProgram(v, f, "vr spacewarp");
-    spacewarpState.failed  = spacewarpState.program == 0;
-    return spacewarpState.program != 0;
-}
-
-void deleteFbos()
-{
-    for (Fbo& f : spacewarpState.fbos)
-    {
-        if (f.fbo)
-        {
-            GL_DeleteFramebuffersFunc(1, &f.fbo);
-        }
-        f = Fbo{};
-    }
-}
-
-// The framebuffer of a motion and depth image pair (made the first time; all made again when the slots run out).
-[[nodiscard]] GLuint fboFor(qvk_image motion, qvk_image depth)
-{
-    for (const Fbo& f : spacewarpState.fbos)
-    {
-        if (f.fbo && f.motion.id == motion.id && f.depth.id == depth.id)
-        {
-            return f.fbo;
-        }
-    }
-    Fbo* free = nullptr;
-    for (Fbo& f : spacewarpState.fbos)
-    {
-        free = !free && !f.fbo ? &f : free;
-    }
-    if (!free)
-    {
-        deleteFbos();
-        free = &spacewarpState.fbos[0];
-    }
-    free->motion = motion;
-    free->depth  = depth;
-    GL_GenFramebuffersFunc(1, &free->fbo);
-    GL_BindFramebufferFunc(GL_FRAMEBUFFER, free->fbo);
-    // (the images have no names of OpenGL's: 0)
-    GL_FramebufferTexture2DFunc(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, 0, 0);
-    GL_FramebufferTexture2DFunc(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, 0, 0);
-    const GLenum status = GL_CheckFramebufferStatusFunc(GL_FRAMEBUFFER);
-    if (status != GL_FRAMEBUFFER_COMPLETE)
-    {
-        Con_Warning("VR: SpaceWarp's framebuffer (motion %u, depth %u) incomplete: 0x%x\n", motion.id, depth.id, status);
-    }
-    return free->fbo;
-}
 
 void deleteTestImages()
 {
@@ -204,31 +118,20 @@ void deleteTestImages()
         qvk_image_destroy(&spacewarpState.testMotion[eye]);
         qvk_image_destroy(&spacewarpState.testDepth[eye]);
     }
-    spacewarpState.testWidth = spacewarpState.testHeight = 0;
-}
-
-[[nodiscard]] qvk_image makeTestImage(qvk_format format, int width, int height, const char* name)
-{
-    const qvk_image_desc desc{.name = name, .format = format, .width = width, .height = height, .use = QVK_DRAWN | QVK_COPIED};
-    return qvk_image_create(&desc);
 }
 
 // vr_spacewarp_test: the eye's own images, a quarter of the eye's size each way.
 [[nodiscard]] Backend::SpaceWarpImages testImages(int eye, int drawnWidth, int drawnHeight)
 {
-    const int w = za::max(16, drawnWidth / 4), h = za::max(16, drawnHeight / 4);
-    if (spacewarpState.testWidth != w || spacewarpState.testHeight != h)
+    const int  w = za::max(16, drawnWidth / 4), h = za::max(16, drawnHeight / 4);
+    const auto ensure = [w, h](qvk_image& image, qvk_format format, const char* name)
     {
-        deleteFbos();
-        deleteTestImages();
-        for (int e = 0; e < 2; e++)
-        {
-            spacewarpState.testMotion[e] = makeTestImage(QVK_RGBA16F, w, h, "vr spacewarp test motion");
-            spacewarpState.testDepth[e]  = makeTestImage(QVK_D24_S8, w, h, "vr spacewarp test depth");
-        }
-        spacewarpState.testWidth  = w;
-        spacewarpState.testHeight = h;
-    }
+        const qvk_image_desc
+            desc{.name = name, .format = format, .kind = QVK_2D, .width = w, .height = h, .use = QVK_DRAWN | QVK_COPIED};
+        (void)qvk_image_ensure(&image, &desc); // (its content undefined: all of it is drawn next)
+    };
+    ensure(spacewarpState.testMotion[eye], QVK_RGBA16F, "vr spacewarp test motion");
+    ensure(spacewarpState.testDepth[eye], QVK_D24_S8, "vr spacewarp test depth");
     Backend::SpaceWarpImages out;
     out.motion = spacewarpState.testMotion[eye];
     out.depth  = spacewarpState.testDepth[eye];
@@ -277,19 +180,21 @@ void deleteTestImages()
 }
 
 // vr_spacewarp_test: the left eye's images read back into the numbers vr_spacewarp_check reads.
-void readStats(GLuint fbo, int w, int h, bool reversed)
+void readStats(const Backend::SpaceWarpImages& images)
 {
     Stats& s          = spacewarpState.stats;
-    s.width           = w;
-    s.height          = h;
-    const za::SizeT n = static_cast<za::SizeT>(w) * static_cast<za::SizeT>(h);
+    s.width           = images.width;
+    s.height          = images.height;
+    const za::SizeT n = static_cast<za::SizeT>(images.width) * static_cast<za::SizeT>(images.height);
     spacewarpState.readback.resize(n * 5);
-    float* rgba  = spacewarpState.readback.data();
-    float* depth = rgba + n * 4;
-    GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, fbo);
-    glReadPixels(0, 0, w, h, GL_RGBA, GL_FLOAT, rgba);
-    glReadPixels(0, 0, w, h, GL_DEPTH_COMPONENT, GL_FLOAT, depth);
-    GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, 0);
+    float* const   rgba  = spacewarpState.readback.data();
+    float* const   depth = rgba + n * 4;
+    const qvk_rect whole{0, 0, images.width, images.height};
+    if (!qvk_read(images.motion, 0, 0, whole, QVK_RGBA32F, rgba) || !qvk_read(images.depth, 0, 0, whole, QVK_R32F, depth))
+    {
+        Con_Warning("VR: SpaceWarp's images could not be read back\n");
+        return;
+    }
     s.camera = s.object = s.hidden = 0;
     double camSum = 0.0, objSum = 0.0;
     s.objectMax = 0.f;
@@ -324,7 +229,6 @@ void readStats(GLuint fbo, int w, int h, bool reversed)
     }
     s.cameraMean = s.camera ? static_cast<float>(camSum / s.camera) : 0.f;
     s.objectMean = s.object ? static_cast<float>(objSum / s.object) : 0.f;
-    (void)reversed;
 }
 
 [[nodiscard]] bool testOn()
@@ -341,7 +245,7 @@ void beginFrame()
     const bool offered = be && be->spaceWarpOffered(w, h);
     const bool want    = (vr_xr_spacewarp.value != 0.f && offered) || testOn();
     // (a menu, the console: the UI over the eyes is not the scene's, it has no motion vectors of its own)
-    spacewarpState.frameOn     = want && key_dest == key_game && !con_forcedup && !spacewarpState.failed;
+    spacewarpState.frameOn     = want && key_dest == key_game && !con_forcedup;
     spacewarpState.eyesDone[0] = spacewarpState.eyesDone[1] = false;
     if (spacewarpState.frameOn != spacewarpState.wasOn)
     {
@@ -361,8 +265,7 @@ bool frameOn()
 
 void eyePass(const EyeInputs& in)
 {
-    if (!spacewarpState.frameOn || in.eye < 0 || in.eye > 1 || !in.depthTex || !in.motionTex || in.drawnWidth <= 0 ||
-        in.drawnHeight <= 0 || !ensureProgram())
+    if (!spacewarpState.frameOn || in.eye < 0 || in.eye > 1 || in.drawnWidth <= 0 || in.drawnHeight <= 0)
     {
         return;
     }
@@ -376,67 +279,38 @@ void eyePass(const EyeInputs& in)
     {
         return;
     }
-    const GLuint bound = GL_BoundDrawFramebuffer();
-    const GLuint fbo   = fboFor(images.motion, images.depth);
-    GL_BindFramebufferFunc(GL_FRAMEBUFFER, fbo);
+    spacewarpState.acquired[in.eye] = !test;
+    const float         upm         = units::metresToUnits();
+    const int           leave       = static_cast<int>(vr_spacewarp_debug.value);
+    qvk_block_spacewarp block{
+        .Params = {in.stamp, in.reversed ? 1.f : 0.f, static_cast<float>(in.drawnWidth), static_cast<float>(in.drawnHeight)},
+        .Planes = {depthNearMetres * upm, test ? 1.f : -1.f, static_cast<float>(images.width), static_cast<float>(images.height)},
+        .Tolerance   = {in.halfMotion ? 1.5e-3f : 2e-5f, in.halfMotion ? 1e-6f : 1.5e-7f}, // (a half: 10 bits; TAA's)
+        .Leave       = {(leave & 1) ? 1.f : 0.f, (leave & 2) ? 1.f : 0.f},
+        .ObjectMark  = test ? 2.f : 1.f,
+        .MaxMotion   = maxMotionNdc,
+        .SceneDepth_ = in.depthTex,
+        .Motion_     = in.motionTex,
+    };
+    ZA_MEMCPY(block.InvViewProj, in.invViewProj, sizeof(block.InvViewProj));
+    ZA_MEMCPY(block.PrevViewProj, in.prevViewProj, sizeof(block.PrevViewProj));
+    const qvk_pass pass{
+        .name    = "spacewarp",
+        .color   = {{.image = images.motion, .load = QVK_DISCARD}},
+        .depth   = {.image = images.depth, .load = QVK_DISCARD},
+        .flipped = !test,
+        .area    = {0, 0, images.width, images.height},
+    };
+    if (qvk_cmd* const c = R_BeginPass(QVK_VIEWS, &pass, 1, nullptr))
     {
-        constexpr GLenum all[] = {GL_COLOR_ATTACHMENT0, GL_DEPTH_ATTACHMENT}; // (every texel written: nothing loaded)
-        GL_InvalidateFramebufferFunc(GL_FRAMEBUFFER, 2, all);
-    }
-    glViewport(0, 0, images.width, images.height);
-    GL_UseProgram(spacewarpState.program);
-    GL_SetState(GLS_BLEND_OPAQUE | GLS_CULL_NONE | GLS_ATTRIBS(0));
-    // Every texel written whatever the scene left on (spacewarp3): a stencil or scissor test still on from the eye's
-    // draws (the runtime's depth image's stencil is never cleared: undefined after the invalidate) wrote only some of
-    // the GPU's tiles; the rest kept depth 0, at the near plane, and the made-up frames tore black squares there.
-    // Querying glIsEnabled every eye stalls NVIDIA's threaded driver, so only check/log when vr_debug_glstate is on;
-    // unconditionally disabling both keeps the tile-safety guarantee on every frame.
-    const bool      debugState = VR_DebugGLState() != 0;
-    const GLboolean stencilWas = debugState ? glIsEnabled(GL_STENCIL_TEST) : GL_FALSE;
-    const GLboolean scissorWas = debugState ? glIsEnabled(GL_SCISSOR_TEST) : GL_FALSE;
-    if ((stencilWas || scissorWas) && !spacewarpState.toldLeft)
-    {
-        spacewarpState.toldLeft = true; // (once a session)
-        Con_Printf("VR: SpaceWarp's eye %d pass found the %s test on: turned off for it\n",
-                   in.eye,
-                   stencilWas ? (scissorWas ? "stencil and scissor" : "stencil") : "scissor");
-    }
-    glDisable(GL_STENCIL_TEST);
-    glDisable(GL_SCISSOR_TEST);
-    glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
-    glDepthMask(GL_TRUE);
-    glDepthFunc(GL_ALWAYS);
-    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, in.depthTex);
-    glTexParameteri(GL_TEXTURE_2D, GL_DEPTH_STENCIL_TEXTURE_MODE, GL_DEPTH_COMPONENT);
-    GL_BindNative(GL_TEXTURE1, GL_TEXTURE_2D, in.motionTex);
-    GL_UniformMatrix4fvFunc(0, 1, GL_FALSE, in.invViewProj);
-    GL_UniformMatrix4fvFunc(1, 1, GL_FALSE, in.prevViewProj);
-    GL_Uniform4fFunc(2, in.stamp, in.reversed ? 1.f : 0.f, static_cast<float>(in.drawnWidth), static_cast<float>(in.drawnHeight));
-    const float upm = units::metresToUnits();
-    GL_Uniform4fFunc(3, depthNearMetres * upm, 0.f, static_cast<float>(images.width), static_cast<float>(images.height));
-    GL_Uniform1fFunc(4, test ? 2.f : 1.f);
-    GL_Uniform2fFunc(5, in.halfMotion ? 1.5e-3f : 2e-5f, in.halfMotion ? 1e-6f : 1.5e-7f); // (a half: 10 bits; TAA's)
-    GL_Uniform1fFunc(6, maxMotionNdc);
-    const int leave = static_cast<int>(vr_spacewarp_debug.value);
-    GL_Uniform2fFunc(7, (leave & 1) ? 1.f : 0.f, (leave & 2) ? 1.f : 0.f);
-    glDrawArrays(GL_TRIANGLES, 0, 3);
-    glDepthFunc(gl_clipcontrol_able ? GL_GEQUAL : GL_LEQUAL); // (the engine's own: GL_Init's)
-    if (stencilWas)
-    {
-        glEnable(GL_STENCIL_TEST);
-    }
-    if (scissorWas)
-    {
-        glEnable(GL_SCISSOR_TEST);
+        constexpr qvk_view none{};
+        qvk_set_view(c, &none);
+        gfx::fullscreen(c, passState, block);
+        R_EndPass(c);
     }
     if ((test || (leave & 16)) && in.eye == 0) // (16: the runtime's images read back too, a stall: vr_spacewarp_check)
     {
-        readStats(fbo, images.width, images.height, in.reversed);
-    }
-    GL_BindFramebufferFunc(GL_FRAMEBUFFER, bound);
-    if (!test && be)
-    {
-        be->releaseSpaceWarpImages(in.eye);
+        readStats(images);
     }
     spacewarpState.stats.frames++;
     spacewarpState.eyesDone[in.eye] = true;
@@ -455,6 +329,18 @@ void eyePass(const EyeInputs& in)
 
 void endFrame()
 {
+    // (the runtime may read them from here on: the eyes' streams are submitted by now)
+    for (int eye = 0; eye < 2; eye++)
+    {
+        if (spacewarpState.acquired[eye])
+        {
+            spacewarpState.acquired[eye] = false;
+            if (Backend* be = backend())
+            {
+                be->releaseSpaceWarpImages(eye);
+            }
+        }
+    }
     if (!spacewarpState.frameOn || !spacewarpState.havePose)
     {
         return;
@@ -488,10 +374,8 @@ void endFrame()
 
 void releaseTargets()
 {
-    deleteFbos();
     deleteTestImages();
     spacewarpState.havePrev = spacewarpState.havePose = false;
-    spacewarpState.toldLeft                           = false;
 }
 
 namespace

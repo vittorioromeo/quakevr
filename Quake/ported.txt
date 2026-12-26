@@ -164,6 +164,12 @@ vr/vr_gfx_selftest.hpp
 vr/vr_gfx_selftest_gl.cpp
 vr/vr_glutil.cpp
 vr/vr_glutil.hpp
+vr/vr_temporal.cpp
+vr/vr_temporal.hpp
+vr/vr_upscale.cpp
+vr/vr_upscale.hpp
+vr/vr_spacewarp.cpp
+vr/vr_spacewarp.hpp
 vr/vr_menu.cpp
 vr/vr_menu_icons.inc
 vr/vr_menu_search.inc

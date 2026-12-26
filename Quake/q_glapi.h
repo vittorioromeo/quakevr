@@ -269,7 +269,6 @@ typedef khronos_intptr_t GLintptr;
 #define GL_STREAM_READ                    0x88E1
 #define GL_STATIC_DRAW                    0x88E4
 #define GL_DYNAMIC_DRAW                   0x88E8
-#define GL_DYNAMIC_READ                   0x88E9
 #define GL_SAMPLES_PASSED                 0x8914
 typedef char GLchar;
 #define GL_BLEND_EQUATION_RGB             0x8009
@@ -345,7 +344,6 @@ typedef char GLchar;
 #define GL_FRAMEBUFFER_INCOMPLETE_ATTACHMENT 0x8CD6
 #define GL_MAX_COLOR_ATTACHMENTS          0x8CDF
 #define GL_COLOR_ATTACHMENT0              0x8CE0
-#define GL_COLOR_ATTACHMENT1              0x8CE1
 #define GL_DEPTH_ATTACHMENT               0x8D00
 #define GL_STENCIL_ATTACHMENT             0x8D20
 #define GL_FRAMEBUFFER                    0x8D40

@@ -291,12 +291,14 @@ extern "C"
         const struct entity_s* e); // ENTSCALE_DECODE(e->scale) times a prop's Size (Held Object Offsets): its bounds as drawn
     int VR_AliasZeroBlend(const struct entity_s* e, const void* aliashdr, int totalverts); // instance padding
     // Temporal anti-aliasing (vr_temporal.cpp, docs/vr-port/TEMPORAL.md)
-    void VR_TemporalProjection(float proj[16], const float view[16]); // R_SetFrustum: the eye's jitter and motion block
+    void VR_TemporalProjection(float proj[16], const float view[16]); // R_ViewFromRefdef: the eye's jitter and motion block
     void VR_TemporalAliasMotion(const struct entity_s* e, int totalverts, int standard, int out[4]); // its vertex slots
     void VR_TemporalBrushPrev(const struct entity_s* e, const float world[12], float prev[12]); // its previous matrix
     void VR_TemporalMotionWrites(int on); // the following draws write the motion target (the eye's scene bound)
-    void VR_TemporalReactive(int on);     // the following draws mark their pixels reactive (stencil bit 4)
-    void VR_TemporalResolve(qvk_tex color, qvk_tex depth); // R_RenderView: after the scene
+    // ... the buffers of an alias instance's slots, for every draw of its programs: this frame's (MotionCur), the last's
+    void VR_TemporalPositions(int* motion, int stride, int count, qvk_range* now, qvk_range* before);
+    struct r_view_s;
+    void VR_TemporalView(struct r_view_s* v); // R_ViewUploads: QVK_VB_TEMPORAL of the view that collects
     // SCR_UpdateScreen: seat `seat`'s V_RenderView in the window, with flat-screen play's TAA (vr_flat_taa) around it
     // and its reflections' cubes brought up to date first (drawn in this frame if it is its `turn`: one tile's a frame)
     void VR_FlatRenderView(int seat, int turn);
@@ -942,15 +944,15 @@ extern "C"
     int VR_DlssDrawn(void); // R_SceneDrawnSize: 1 when flat DLSS wrote this frame's view back at its full size (vr_dlss.cpp)
     // R_WarpScaleView: flat DLSS's result where DLSS wrote it (0: the scene's colour holds it); ... copied into the
     // scene's colour (vr_dlss.cpp)
-    qvk_tex VR_DlssOutput(void);
-    void    VR_DlssSettle(void);
+    qvk_image VR_DlssOutput(void);
+    void      VR_DlssSettle(void);
     int VR_FlatUpscaling(int srcw,
                          int srch,
                          int w,
                          int h); // R_WarpScaleView: 1 when the window's view is resampled by vr_flat_upscale (Bilinear, FSR, NIS)
     qvk_image VR_FlatUpscaleSource(int allocw, int alloch); // ... the image the warp draws it into at its own size
     void      VR_FlatUpscaleResolve(
-        qvk_tex   srctex,
+        qvk_image from,
         int       srcw,
         int       srch,
         int       allocw,

@@ -850,13 +850,11 @@ extern "C" int VR_DlssDrawn(void)
     return qvr::dlss::d.drawn ? 1 : 0;
 }
 
-// R_WarpScaleView: this view's DLSS result where DLSS wrote it, a texture of the view's size (GL's until the next
-// view's inputs are handed over). 0: the scene's colour holds the view.
-extern "C" qvk_tex VR_DlssOutput(void)
+// R_WarpScaleView: this view's DLSS result where DLSS wrote it, an image of the view's size. None: the scene's colour
+// holds the view.
+extern "C" qvk_image VR_DlssOutput(void)
 {
-    const qvr::dlss::Dlss::View* v = qvr::dlss::d.pending;
-
-    return v ? v->out.gl : 0u;
+    return {}; // (d.pending->out, once it is an image of the core's)
 }
 
 // ... copied into the scene's colour, for what reads it there.

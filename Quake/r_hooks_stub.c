@@ -10,9 +10,6 @@ void R_Sprites_Draw (qvk_cmd *c, const r_view_t *v) { (void) c, (void) v; }
 void R_Particles_Draw (qvk_cmd *c, const r_view_t *v) { (void) c, (void) v; }
 void R_Sky_Draw (qvk_cmd *c, const r_view_t *v) { (void) c, (void) v; }
 void R_ParticlesTranslucent_Draw (qvk_cmd *c, const r_view_t *v) { (void) c, (void) v; }
-// ---- E4
-void VR_TemporalResolve_Between (r_view_t *v) { (void) v; }
-void VR_Upscale_Between (r_view_t *v) { (void) v; }
 // ---- E6
 void VR_ShadowMaps_Frame (const r_view_t *views, int count) { (void) views, (void) count; }
 // ---- E7

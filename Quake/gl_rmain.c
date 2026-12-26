@@ -1039,6 +1039,7 @@ void R_ViewUploads (r_view_t *v, bool gathered)
 	{
 		v->set.block[QVK_VB_FRAME] = qvk_upload (NULL, sizeof (qvk_data_FrameDataUBO));
 		v->set.storage[QVK_VS_LIGHTS] = qvk_upload (NULL, sizeof (r_lightbuffer));
+		VR_TemporalView (v); // QVR: its motion vectors' block (vr/vr_temporal.cpp)
 		return;
 	}
 
@@ -1659,7 +1660,7 @@ static qvk_tex R_WarpScaleView (const r_view_t *v)
 	qvk_image target = R_WindowTarget (), source = {0};
 	qvk_block_warpscale b = {0};
 	qvk_tex looktex = 0; // the flat look's source: its texture (0: none)
-	qvk_tex dlsstex; // DLSS's result where it wrote it
+	qvk_image dlss; // DLSS's result where it wrote it
 	qvk_cmd *c;
 	int srcw, srch;
 	bool upscale;
@@ -1676,30 +1677,27 @@ static qvk_tex R_WarpScaleView (const r_view_t *v)
 	}
 
 	// The window's view upscaled (vr_flat_upscale: Bilinear, FSR, NIS): warped at its own size into the upscaler's source, then
-	// resampled into r_refdef.vrect (vr/vr_upscale.cpp). Nearest: the warp's own taps, as until vr_upscale.cpp is ported.
+	// resampled into r_refdef.vrect (vr/vr_upscale.cpp). Nearest: the warp's own taps.
 	upscale = VR_FlatUpscaling (srcw, srch, view->width, view->height);
-	if (upscale)
-	{
-		source = VR_FlatUpscaleSource (scenew, sceneh);
-		upscale = source.id != 0;
-	}
 	// DLSS's result (the view's full size, srcw x srch) read where it was written when nothing warps it, by the sharpening
 	// or the look; else copied back into the scene first
-	dlsstex = VR_DlssOutput ();
-	if (dlsstex && (changes || !(upscale || looktex)))
+	dlss = VR_DlssOutput ();
+	if (dlss.id && (changes || !(upscale || looktex)))
 	{
 		VR_DlssSettle ();
-		dlsstex = 0;
+		dlss.id = 0;
 	}
 	// nothing to warp (r_refdef.scale alone): the scene's own image upscaled, no copy
 	if (upscale && !changes)
 	{
-		VR_FlatUpscaleResolve (dlsstex ? dlsstex : qvk_sample (v->composite, QVK_LINEAR), srcw, srch, dlsstex ? srcw : scenew, dlsstex ? srch : sceneh, target, to.x, to.y, to.w, to.h);
+		VR_FlatUpscaleResolve (dlss.id ? dlss : v->composite, srcw, srch, dlss.id ? srcw : scenew, dlss.id ? srch : sceneh, target, to.x, to.y, to.w, to.h);
 		return looktex;
 	}
 	// nothing to warp, scale or sharpen (flat TAA and DLSS alone bring one here): the look reads the scene itself
-	if (looktex && !upscale && !changes && srcw == view->width && srch == view->height && (dlsstex || (srcw == scenew && srch == sceneh)))
-		return dlsstex ? dlsstex : qvk_sample (v->composite, QVK_LINEAR);
+	if (looktex && !upscale && !changes && srcw == view->width && srch == view->height && (dlss.id || (srcw == scenew && srch == sceneh)))
+		return qvk_sample (dlss.id ? dlss : v->composite, QVK_LINEAR);
+	if (upscale)
+		source = VR_FlatUpscaleSource (scenew, sceneh);
 
 	{
 		const qvk_rect whole = {0, 0, srcw, srch};
@@ -1721,7 +1719,7 @@ static qvk_tex R_WarpScaleView (const r_view_t *v)
 	R_EndPass (c);
 
 	if (upscale)
-		VR_FlatUpscaleResolve (0, srcw, srch, scenew, sceneh, target, to.x, to.y, to.w, to.h);
+		VR_FlatUpscaleResolve ((qvk_image) {0}, srcw, srch, scenew, sceneh, target, to.x, to.y, to.w, to.h);
 	return looktex;
 }
 
