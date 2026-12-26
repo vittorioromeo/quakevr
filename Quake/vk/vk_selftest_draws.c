@@ -215,7 +215,7 @@ static void Stored (qvk_format f, double v[4], double e[4]) // what a format mak
 		if (f == QVK_RGBA8)
 		{
 			v[k] = CLAMP (0.0, v[k], 1.0);
-			e[k] += 0.6 / 255;
+			e[k] += 1.6 / 255; // (lavapipe blends in 8 bits, each product rounded)
 		}
 		else
 			e[k] += fabs (v[k]) / 1000 + 1e-6;
@@ -726,11 +726,11 @@ static void States (void)
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // Chains.
 
-static void Chains (void)
+static void Chains (int count)
 {
 	int			   n, k, v, tiles = 0;
 	const uint32_t apart = vk_validation_apart_count ();
-	for (n = 0; n < 48; n++)
+	for (n = 0; n < count; n++)
 	{
 		const bool		 tile = n & 1, stencil = n >> 1 & 1, itself = n >> 4 & 1; // targets without memory; step 2 writes the stencil; step 3 draws into what it reads
 		const int		 views = 1 + (n >> 2 & 1);
@@ -838,6 +838,8 @@ static void Chains (void)
 		if (n % 8 == 7)
 			qvk_frame_end ();
 	}
+	if (count < 48)
+		return;
 	vk_check (!vk_has ("VK_QCOM_tile_properties") || tiles, "no chain said how many hardware passes it is");
 	Con_SafePrintf ("draws: %d chains of three steps, %s; %u messages of the layer about a stencil written beside the depth's reading\n", n,
 					tiles ? "each one hardware pass" : "this driver doesn't say how many hardware passes", vk_validation_apart_count () - apart);
@@ -1699,24 +1701,19 @@ static void Buffers (void)
 		for (k = 0; k < 64; k++)
 		{
 			test_t		   t = Whole (QVK_TEST_STORAGE, 64, 1);
-			const qvk_bind b[3] = {{15, r}, {0, qvk_all (buffer)}, {4, qvk_upload (second[k], 16)}};
+			const qvk_bind b[3] = {{15, r}, {0, qvk_all (buffer)}, {4, qvk_upload (second, sizeof (second))}};
 			qvk_draw_desc  d = {.state = &t.s, .block = &t.b, .blocksize = sizeof (t.b), .count = 6, .scissor = {k, 0, 1, 1}, .storage = b, .numstorage = k & 3 ? 3 : 2};
-			t.b.Which = (uint32_t) k << 8;
+			t.b.Which = (uint32_t) (k & 3 ? k : k & 15) << 8; // (the empty buffer has 256 bytes)
 			t.b.Color[0] = (float) k;
-			if (k & 3)
-				memcpy (qvk_ptr (b[2].r), second[k], 16);
-			{ // `Other` lies at the draw's own offset: its element 0 is k's
-				qvk_bind own[3] = {b[0], b[1], {4, qvk_upload (second, sizeof (second))}};
-				d.storage = own;
-				qvk_draw (c, &d);
-			}
+			qvk_draw (c, &d);
 		}
 		TakeFloats (c, &i, 64, 1);
 		for (k = 0; k < 64; k++)
 		{
-			double want[4];
+			const int at = k & 3 ? k : k & 15;
+			double	  want[4];
 			for (e = 0; e < 4; e++)
-				want[e] = (e ? 0 : k) + first[k][e] + (k & 3 ? 2 * second[k][e] : 0) + 4 * third[k][e];
+				want[e] = (e ? 0 : k) + first[at][e] + (k & 3 ? 2 * second[at][e] : 0) + 4 * third[at][e];
 			vk_check (Near4 (&got32[k * 4], want, 1e-3), "a draw's buffers, draw %d: %f, not %f", k, got32[k * 4], want[0]);
 		}
 		qvk_buffer_destroy (&buffer);
@@ -1908,6 +1905,56 @@ static bool WaitForThem (void)
 	return !qvk_pipelines_left ();
 }
 
+static void Same (void) // some passes and chains, each time the same ones
+{
+	test_t last;
+	int	   n;
+	seed = 12345;
+	for (n = 0; n < 24; n++)
+		RandomPass (n, DRAWS, &last);
+	Chains (16);
+	qvk_frame_end ();
+}
+
+// What a run records is what a later one's warm list needs: nothing is missed then.
+static void RoundTrip (void)
+{
+	const char	  *path = "vkselftest_pipelines.txt", *mine[] = {"test", "-vkselftest", "-vkrecordpipelines", path};
+	const uint64_t kept = seed;
+	uint32_t	   missed;
+	char		  *text;
+	long		   size;
+	FILE		  *f;
+	com_argv = (void *) mine;
+	com_argc = 4;
+	fclose (Sys_fopen (path, "wb"));
+	qvk_wait_idle ();
+	vk_pipelines_close ();
+	vk_pipelines_open ();
+	vk_pipelines_patient (true);
+	Same ();
+	qvk_wait_idle ();
+	vk_pipelines_close ();
+	com_argc = 2;
+	vk_pipelines_open ();
+	f = Sys_fopen (path, "rb");
+	fseek (f, 0, SEEK_END);
+	size = ftell (f);
+	fseek (f, 0, SEEK_SET);
+	text = (char *) calloc (1, (size_t) size + 1);
+	size = (long) fread (text, 1, (size_t) size, f);
+	fclose (f);
+	vk_pipelines_patient (false);
+	missed = vk_pipelines_missed ();
+	qvk_pipelines_warm (text, NULL);
+	vk_check (WaitForThem (), "the recorded pipelines aren't done after a minute");
+	Same ();
+	vk_check (size > 0 && vk_pipelines_missed () == missed, "%u pipelines missed that an earlier run had recorded (%ld bytes)", vk_pipelines_missed () - missed, size);
+	vk_pipelines_patient (true);
+	free (text);
+	seed = kept;
+}
+
 static void Pipelines (void)
 {
 	static const char list[] = "# a comment\n"
@@ -1925,6 +1972,8 @@ static void Pipelines (void)
 	const char	  **argv = (const char **) com_argv, *mine[4] = {"test", "-vkselftest", "-vkcache", "vkselftest_pipelines.bin"};
 	const int		argc = com_argc;
 
+	if (COM_CheckParm ("-vkpack")) // the pack that is there already, taken anew: nothing in it is another one, so no pipeline goes
+		vk_check (vk_pipelines_reload (com_argv[COM_CheckParm ("-vkpack") + 1]) && Red (&warm), "the shader pack can't be taken anew");
 	vk_pipelines_patient (false);
 	missed = vk_pipelines_missed ();
 	qvk_pipelines_warm (list, "test");
@@ -1964,6 +2013,8 @@ static void Pipelines (void)
 	vk_check (Red (&cold) && vk_pipelines_missed () == missed + 1, "another settings word made another pipeline of a program that doesn't read it");
 	qvk_constants (0);
 
+	RoundTrip ();
+
 	// The file: made, taken back, refused when a byte is another one, and when it is cut short.
 	com_argv = (void *) mine;
 	com_argc = 4;
@@ -1977,26 +2028,22 @@ static void Pipelines (void)
 			fclose (Sys_fopen (mine[3], "wb"));
 		if (k == 2 || k == 3)
 		{
-			f = Sys_fopen (mine[3], k == 2 ? "r+b" : "rb");
+			byte *data;
+			f = Sys_fopen (mine[3], "rb");
 			vk_check (f != NULL, "no pipelines' file was written");
-			if (f && k == 2)
-			{
-				int byte_;
-				fseek (f, 300, SEEK_SET);
-				byte_ = fgetc (f);
-				fseek (f, 300, SEEK_SET);
-				fputc (byte_ ^ 1, f);
-			}
-			else if (f)
-			{
-				byte half[100];
-				size = (long) fread (half, 1, sizeof (half), f);
-				fclose (f);
-				f = Sys_fopen (mine[3], "wb");
-				fwrite (half, 1, (size_t) size, f);
-			}
-			if (f)
-				fclose (f);
+			if (!f)
+				break;
+			fseek (f, 0, SEEK_END);
+			size = ftell (f);
+			fseek (f, 0, SEEK_SET);
+			data = (byte *) calloc (1, (size_t) size + 1);
+			size = (long) fread (data, 1, (size_t) size, f);
+			fclose (f);
+			data[size - 1] ^= 1;
+			f = Sys_fopen (mine[3], "wb");
+			fwrite (data, 1, (size_t) (k == 2 ? size : size / 2), f);
+			fclose (f);
+			free (data);
 		}
 		vk_pipelines_open ();
 		vk_pipelines_patient (true);
@@ -2192,7 +2239,7 @@ void vk_selftest_draws (void)
 	Wires ();
 	Shadings ();
 	States ();
-	Chains ();
+	Chains (48);
 	Pipelines ();
 	Faults ();
 	Speed ();

@@ -96,8 +96,8 @@ static VkSampler   samplers[SAMPLERS];
 static int		   numsamplers;
 static settings_t  settings = {2, 1.f, 0.f, 0.f}, wanted = {2, 1.f, 0.f, 0.f};
 
-static qvk_image dummies[4][3], msdummies[3], shadowdummies[3];
-static qvk_tex	 dummytex[4][3], msdummytex[3], shadowdummytex[3];
+static qvk_image dummies[4][3], msdummies[2][3], shadowdummies[3]; // msdummies: [1] an array
+static qvk_tex	 dummytex[4][3], msdummytex[2][3], shadowdummytex[3];
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // Formats and texels.
@@ -1037,7 +1037,7 @@ void vk_image_home (qvk_cmd *c, qvk_image i, VkPipelineStageFlags2 stage, VkAcce
 
 qvk_tex vk_dummy (qvk_kind kind, int number, bool ms, bool shadow)
 {
-	return ms ? msdummytex[number] : shadow ? shadowdummytex[kind == QVK_3D ? QVK_2D : kind] : dummytex[kind][number];
+	return ms ? msdummytex[kind == QVK_2D_ARRAY][number] : shadow ? shadowdummytex[kind == QVK_3D ? QVK_2D : kind] : dummytex[kind][number];
 }
 
 qvk_tex qvk_black (qvk_kind k) { return dummytex[k][VK_NUMBER_FLOAT]; }
@@ -1103,7 +1103,8 @@ void vk_images_open (void)
 			dummies[k][n] = Dummy ("empty", dummyformats[n], (qvk_kind) k, 1, 1.f, &dummytex[k][n], QVK_NEAREST);
 	for (n = 0; n < 3; n++) // (integers of several samples: not everywhere)
 		if (!n || (whole & 4 && vk_format_fits (vk_format (dummyformats[n]), VK_IMAGE_TYPE_2D, VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT, 0, 4)))
-			msdummies[n] = Dummy ("empty, 4 samples", dummyformats[n], QVK_2D, 4, 1.f, &msdummytex[n], QVK_NEAREST);
+			for (k = 0; k < 2; k++)
+				msdummies[k][n] = Dummy ("empty, 4 samples", dummyformats[n], k ? QVK_2D_ARRAY : QVK_2D, 4, 1.f, &msdummytex[k][n], QVK_NEAREST);
 	for (k = 0; k < 3; k++) // compares GREATER_OR_EQUAL with 0: lit
 		shadowdummies[k] = Dummy ("empty shadow map", QVK_D16, (qvk_kind) k, 1, 1.f, &shadowdummytex[k], QVK_SHADOW);
 }
