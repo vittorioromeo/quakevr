@@ -814,11 +814,11 @@ static void R_AddBModelCall (int index, int first_instance, int num_instances, t
 		bmodel_bindless_gpu_call_t *call = &bmodel_calls.bindless.params[num_bmodel_calls];
 		call->flags = flags;
 		call->alpha = alpha;
-		call->texture = tx ? tx->bindless_handle : greytexture->bindless_handle;
-		call->fullbright = fb ? fb->bindless_handle : blacktexture->bindless_handle;
+		call->texture = tx ? tx->texnum : greytexture->texnum;
+		call->fullbright = fb ? fb->texnum : blacktexture->texnum;
 		// QVR BEGIN: the call's normal and specular maps, clamp, detail and retro (bindless)
-		call->normalmap = nm->bindless_handle; // QVR
-		call->specmap = (spec ? spec : whitetexture)->bindless_handle; // QVR
+		call->normalmap = nm->texnum; // QVR
+		call->specmap = (spec ? spec : whitetexture)->texnum; // QVR
 		call->padding = 0;
 		memcpy (call->uvclamp, t ? t->uvclamp : noclamp, sizeof (call->uvclamp)); // QVR
 		memcpy (call->detail, cc->detail, sizeof (call->detail)); // QVR: (VR_DetailCall, cached)

@@ -153,6 +153,7 @@ Quake/gl_null.c|contextmark 1
 Quake/gl_null.c|current 1
 Quake/gl_null.c|extensions 1
 Quake/gl_null.c|framebuffers 1
+Quake/gl_null.c|gl_palette_buffer 1
 Quake/gl_null.c|programs 1
 Quake/gl_null.c|queries 1
 Quake/gl_null.c|renderbuffers 1
@@ -5747,3 +5748,7 @@ reviewed:Quake/vr/vr_wounds_internal.hpp|splashesHeld 1
 reviewed:Quake/vr/vr_wounds_net.cpp|queue 1
 reviewed:Quake/vr/vr_animsmooth.cpp|onceMemo 1
 reviewed:Quake/vr/vr_hitreact.cpp|poolCheck 1
+reviewed:Quake/gl_texmgr.c|canvasbias 1
+reviewed:Quake/gl_texmgr.c|canvasbias_set 1
+reviewed:Quake/gl_texmgr.c|palette_lut 1
+reviewed:Quake/gl_texmgr.c|palette_buffer 1

@@ -7,7 +7,7 @@
 // textures each (their palette, edge fill, normal maps read from the disk cache, mips): ~13 ms a frame (360 fps in single
 // player down to 56). TexMgr_SwapImagesNamed keeps each texture's image for the colour it leaves (its key) and takes
 // back the one for the colour it goes to: an upload only the first time a colour is seen. Any other reload of the texture,
-// its filtering changed, its freeing or the GL objects' deletion (vid_restart) drop what it kept aside.
+// its filtering changed, its freeing or the images' deletion (vid_restart) drop what it kept aside.
 
 #define TEXVARIANTS 256 // images kept aside in all (2-4 seats: 1-3 other colours of each sighted skin)
 #define TEXVARIANTS_EACH 3 // at most this many of one texture: one for each other seat's colour (MAX_SPLITSEATS - 1)
@@ -17,8 +17,8 @@ typedef struct
 	gltexture_t		*glt; // NULL: a free slot
 	unsigned int	key;
 	unsigned int	stamp; // when it was kept aside (the oldest of a texture's goes first)
-	GLuint			texnum;
-	GLuint64		bindless_handle;
+	qvk_tex			texnum;
+	qvk_image		image;
 	unsigned short	width, height;
 	textureflags_t	flags;
 	byte			normalmap_kind;
@@ -41,14 +41,9 @@ static const char *const *texmgr_swapprefixes; // seat-shared: the prefixes it w
 static int				texmgr_swapcount; // seat-shared: numgltextures then
 static unsigned int		texmgr_swapfrees; // seat-shared: texmgr_frees then
 
-static void GL_DeleteTexture (gltexture_t *texture);
-
 static void TexMgr_VariantDelete (texvariant_t *v)
 {
-	if (v->bindless_handle)
-		GL_MakeTextureHandleNonResidentARBFunc (v->bindless_handle);
-	if (v->texnum)
-		GL_DeleteNativeTexture (v->texnum);
+	qvk_image_destroy (&v->image);
 	memset (v, 0, sizeof (*v));
 	texmgr_variantcount--;
 }
@@ -62,7 +57,7 @@ static void TexMgr_VariantsDrop (gltexture_t *glt)
 			TexMgr_VariantDelete (&texmgr_variants[i]);
 }
 
-// All of them dropped, no image's key known (the GL objects deleted: vid_restart).
+// All of them dropped, no image's key known (the images deleted: vid_restart).
 static void TexMgr_VariantsDropAll (void)
 {
 	int i;
@@ -78,9 +73,9 @@ static void TexMgr_VariantStash (gltexture_t *glt)
 	unsigned int key = texmgr_variantkey[glt - gltextures_base];
 	texvariant_t *slot = NULL, *oldest = NULL, *v;
 	int i, mine = 0;
-	if (!key || !glt->texnum)
+	if (!key || !glt->image.id)
 	{
-		GL_DeleteTexture (glt);
+		TexMgr_DeleteImage (glt);
 		return;
 	}
 	for (i = 0; i < TEXVARIANTS; i++)
@@ -103,7 +98,7 @@ static void TexMgr_VariantStash (gltexture_t *glt)
 	{
 		if (!oldest) // the pool full of other textures': this one isn't kept
 		{
-			GL_DeleteTexture (glt);
+			TexMgr_DeleteImage (glt);
 			return;
 		}
 		TexMgr_VariantDelete (oldest);
@@ -113,7 +108,7 @@ static void TexMgr_VariantStash (gltexture_t *glt)
 	slot->key = key;
 	slot->stamp = ++texmgr_variantstamp;
 	slot->texnum = glt->texnum;
-	slot->bindless_handle = glt->bindless_handle;
+	slot->image = glt->image;
 	slot->width = glt->width;
 	slot->height = glt->height;
 	slot->flags = glt->flags;
@@ -121,7 +116,7 @@ static void TexMgr_VariantStash (gltexture_t *glt)
 	memcpy (slot->puddles, normalmap_puddles[glt - gltextures_base], sizeof (slot->puddles));
 	texmgr_variantcount++;
 	glt->texnum = 0;
-	glt->bindless_handle = 0;
+	glt->image.id = 0;
 	texmgr_variantkey[glt - gltextures_base] = 0;
 }
 
@@ -147,7 +142,7 @@ static qboolean TexMgr_VariantPop (gltexture_t *glt, unsigned int key, texvarian
 static void TexMgr_VariantApply (gltexture_t *glt, const texvariant_t *v)
 {
 	glt->texnum = v->texnum;
-	glt->bindless_handle = v->bindless_handle;
+	glt->image = v->image;
 	glt->width = v->width;
 	glt->height = v->height;
 	glt->flags = v->flags;
@@ -173,20 +168,18 @@ void TexMgr_VariantStats (unsigned int *uploads, unsigned int *swaps, int *kept,
 // into `out` (`size` bytes at most), its size in *w, *h; false when glt has no such image or it doesn't fit.
 qboolean TexMgr_VariantRead (gltexture_t *glt, unsigned int texnum, byte *out, int size, int *w, int *h)
 {
-	GLint gw = 0, gh = 0;
+	qvk_image image = {0};
+	const qvk_image_desc *d;
 	int i;
-	qboolean known = texnum && glt->texnum == texnum;
-	for (i = 0; i < TEXVARIANTS && !known; i++)
-		known = texmgr_variants[i].glt == glt && texmgr_variants[i].texnum == texnum;
-	if (!known || glt->target != GL_TEXTURE_2D)
+	if (texnum && glt->texnum == texnum)
+		image = glt->image;
+	for (i = 0; i < TEXVARIANTS && texnum && !image.id; i++)
+		if (texmgr_variants[i].glt == glt && texmgr_variants[i].texnum == texnum)
+			image = texmgr_variants[i].image;
+	d = qvk_image_info (image);
+	if (!image.id || d->kind != QVK_2D)
 		return false;
-	GL_BindNative (GL_TEXTURE0, GL_TEXTURE_2D, texnum);
-	glGetTexLevelParameteriv (GL_TEXTURE_2D, 0, GL_TEXTURE_WIDTH, &gw);
-	glGetTexLevelParameteriv (GL_TEXTURE_2D, 0, GL_TEXTURE_HEIGHT, &gh);
-	*w = gw;
-	*h = gh;
-	if (gw <= 0 || gh <= 0 || gw * gh * 4 > size)
-		return false;
-	VR_GLGetTexImage (GL_TEXTURE_2D, 0, GL_RGBA, GL_UNSIGNED_BYTE, out); // (its ES form under -glescompat)
-	return true;
+	*w = d->width;
+	*h = d->height;
+	return d->width * d->height * 4 <= size && qvk_read (image, 0, 0, (qvk_rect) {0, 0, d->width, d->height}, QVK_RGBA8, out);
 }

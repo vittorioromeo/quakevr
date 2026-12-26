@@ -1946,8 +1946,7 @@ void glesReport_f()
 // without -glescompat (the PC has both); integer and compressed textures are skipped (no ES read).
 void readbackTest_f()
 {
-    int passed = 0, failed = 0, skipped = 0;
-    TexMgr_ReadbackTest(&passed, &failed, &skipped);
+    int       passed = 0, failed = 0, skipped = 0;
     const int textures = passed + failed;
     qvr::envmap::readbackTest(passed, failed);
     const int envmap = passed + failed - textures;

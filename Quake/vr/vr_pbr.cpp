@@ -423,8 +423,7 @@ void stats_f()
                     Con_Printf("pbr strength active: %s normal %.2f height %.2f\n", tx->name, ns, hs);
                     const za::SizeT n    = static_cast<za::SizeT>(nm->width) * nm->height;
                     byte*           rgba = static_cast<byte*>(VR_HeapMalloc(n * 4));
-                    GL_Bind(GL_TEXTURE0, nm);
-                    VR_GLGetTexImage(GL_TEXTURE_2D, 0, GL_RGBA, GL_UNSIGNED_BYTE, rgba);
+                    qvk_read(nm->image, 0, 0, {0, 0, nm->width, nm->height}, QVK_RGBA8, rgba);
                     int lo = 255, hi = 0;
                     for (za::SizeT p = 0; p < n; ++p)
                     {
@@ -455,7 +454,6 @@ void stats_f()
 // and the external authored normal actually selected for each world material. No image export.
 void audit_f()
 {
-    glPixelStorei(GL_PACK_ALIGNMENT, 1);
     const bool worldOnly = Cmd_Argc() > 1 && !ZA_STRCMP(Cmd_Argv(1), "world");
     auto       audit     = [](qmodel_t* owner, const char* name, gltexture_t* base, gltexture_t* nm)
     {
@@ -463,8 +461,7 @@ void audit_f()
             return;
         const za::SizeT bytes  = static_cast<za::SizeT>(nm->width) * nm->height * 4;
         byte*           pixels = static_cast<byte*>(VR_HeapMalloc(bytes));
-        GL_Bind(GL_TEXTURE0, nm);
-        VR_GLGetTexImage(GL_TEXTURE_2D, 0, GL_RGBA, GL_UNSIGNED_BYTE, pixels);
+        qvk_read(nm->image, 0, 0, {0, 0, nm->width, nm->height}, QVK_RGBA8, pixels);
         char digest[65];
         hashSource(pixels, SRC_RGBA, nm->width, nm->height, digest);
         const za::SizeT count = bytes / 4;

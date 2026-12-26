@@ -26,12 +26,10 @@ gltexture_t *TexMgr_LoadNormalMap (gltexture_t *base, const char *name, int widt
 		return glt;
 	glt = TexMgr_NewTexture ();
 	glt->owner = base->owner;
-	glt->target = GL_TEXTURE_2D;
 	q_strlcpy (glt->name, nmname, sizeof (glt->name));
 	glt->width = width;
 	glt->height = height;
 	glt->depth = 1;
-	glt->compression = 1;
 	glt->flags = TEXPREF_MIPMAP | (base->flags & (TEXPREF_BINDLESS | TEXPREF_PAD | TEXPREF_PERSIST));
 	glt->shirt = -1;
 	glt->pants = -1;
@@ -41,7 +39,6 @@ gltexture_t *TexMgr_LoadNormalMap (gltexture_t *base, const char *name, int widt
 	glt->source_width = width;
 	glt->source_height = height;
 	glt->source_crc = 0;
-	glt->bindless_handle = 0;
 	normalmap_kind[glt - gltextures_base] = (byte) kind;
 	normalmap_worldwidth[glt - gltextures_base] = (unsigned short) CLAMP (1, worldwidth, 65535);
 	normalmap_generated[glt - gltextures_base] = (byte) VR_PBRGeneratedFlags (source_file); // resolved once, not per draw
@@ -72,19 +69,13 @@ gltexture_t *TexMgr_LoadNormalMap (gltexture_t *base, const char *name, int widt
 /*
 ================
 TexMgr_CommitNormalMap -- QVR: a normal map's texels uploaded (`data`, its final size: a skin's made on a job, at its
-join, vr/vr_normalmaps.cpp; NULL: uploaded already), labelled, made resident (bindless), and base's normal map
+join, vr/vr_normalmaps.cpp; NULL: uploaded already), and base's normal map
 ================
 */
 void TexMgr_CommitNormalMap (gltexture_t *glt, gltexture_t *base, byte *data)
 {
 	if (data)
 		TexMgr_Upload32 (glt, (unsigned *) data, Sys_DoubleTime (), false);
-	GL_ObjectLabelFunc (GL_TEXTURE, glt->texnum, -1, glt->name);
-	if (glt->flags & TEXPREF_BINDLESS && gl_bindless_able)
-	{
-		glt->bindless_handle = GL_GetTextureHandleARBFunc (glt->texnum);
-		GL_MakeTextureHandleResidentARBFunc (glt->bindless_handle);
-	}
 	if (base)
 		normalmap_of[base - gltextures_base] = glt;
 }
@@ -144,7 +135,7 @@ gl_texturemode). Only then do they get heights for parallax mapping: drawn sharp
 */
 qboolean TexMgr_IndexedSmooth (void)
 {
-	return VR_TextureSmoothing () >= 2 || glmodes[gl_texfilter.mode].magfilter == GL_LINEAR;
+	return VR_TextureSmoothing () >= 2 || glmodes[gl_texfilter.mode].smooth;
 }
 
 /*
@@ -251,7 +242,7 @@ void TexMgr_MemStats (int *count, int *normalmaps, double *megabytes)
 		double s = (double) glt->width * glt->height * (glt->flags & TEXPREF_CUBEMAP ? glt->depth * 6 : glt->depth);
 		if (glt->flags & TEXPREF_MIPMAP)
 			s = s * 4.0 / 3.0;
-		bytes += s * 4 / glt->compression;
+		bytes += s * TexMgr_TexelBytes (glt);
 		if (gltextures_base && normalmap_kind[glt - gltextures_base] != NORMALMAP_NONE)
 			nm++;
 	}
