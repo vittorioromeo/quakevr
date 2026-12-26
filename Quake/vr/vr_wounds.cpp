@@ -89,7 +89,6 @@
 #include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/Vocabulary/Span.hpp"
 #include "vr_api_host.h"
-#include "q_gltypes.h"
 #include "vr_api_render.h"
 
 
@@ -4348,7 +4347,7 @@ void copyLives()
 
 void frame(const WorldStep&)
 {
-    if (!enabled() || !glprogs.woundpaint[0])
+    if (!enabled())
     {
         if (array.id)
         {

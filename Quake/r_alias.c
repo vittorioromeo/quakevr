@@ -43,7 +43,6 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "vr/vr_profile.h"
 #include "glquake.h"
 #include "host.h"
-#include "q_gl.h"
 #include "vk/qvk.h"
 #include "qvk_programs.h"
 #include "r_passes.h"

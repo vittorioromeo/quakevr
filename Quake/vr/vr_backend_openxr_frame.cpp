@@ -10,7 +10,6 @@
 #include "sys.h"
 #include "common.h"
 #include "cvar.h"
-#include "q_gl.h"
 #include "console.h"
 #include "client.h"
 #include "glquake.h"

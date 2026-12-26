@@ -4828,8 +4828,7 @@ void setPlays(bool plays, const char* why)
     Con_Printf("Flat-screen play %s: %s\n", wanted ? "on" : "off", why);
     if (host_initialized && seat::deskSeat() <= 0)
     {
-        GL_DeleteFrameBuffers(); // (the window's own targets are made for flat play: windowFlat)
-        GL_CreateFrameBuffers();
+        R_SizeWindowTargets(); // (the window's own targets are made for flat play: windowFlat)
     }
 }
 

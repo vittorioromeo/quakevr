@@ -63,7 +63,6 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "SDL_atomic.h"
 #include "SDL_version.h"
 #endif
-#include "q_gl.h" // (includes-2: OpenGL; the GL headers include it themselves)
 
 #include "progs.h"
 #include "savedata.h"

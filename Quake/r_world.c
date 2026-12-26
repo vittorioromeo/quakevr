@@ -744,7 +744,7 @@ static int R_WorldDither (void)
 }
 
 
-static uint16_t r_world_solid_program; // QVR: qworld, the opaque world's last program (R_WorldSolidProgramName: vr_gles_report)
+static uint16_t r_world_solid_program; // QVR: qworld, the opaque world's last program (R_WorldSolidProgramName)
 
 static uint16_t R_ChooseBModelProgram (bool oit, bool alphatest, bool pdo)
 {

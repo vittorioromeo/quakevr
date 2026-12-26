@@ -31,7 +31,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "vr_api_core.h"    // liquids, the VR protocol's flags and network version
 #include "vr_api_host.h"    // host lifetime, pacing, lockstep, LAN servers, slow motion, frame cap, console
 #include "vr_api_runtime.h" // build info, start-up timing and trace, screenshots, jobs, loose files, flat-screen views, images, GL programs' cache, the loading panel
-#include "vr_api_fs.h"      // filesystem, GL safe mode, run logs, diagnostics
+#include "vr_api_fs.h"      // filesystem, safe mode, run logs, diagnostics
 #if (!defined(QVR_CLIENT_TU) && !defined(QVR_SHARED_TU))
     #include "vr_api_progs.h" // server QuakeC, the edict index, saves
 #endif

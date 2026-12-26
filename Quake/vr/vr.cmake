@@ -317,20 +317,11 @@ foreach(side IN LISTS QVR_SIDES)
 	qvr_add_objects(qvr_engine_${suffix} ${side} C ${QVR_ENGINE_${side}_SRC})
 endforeach()
 
-# The Vulkan port (docs/vr-port/vulkan/DESIGN.md, 11). Quake/vk's files, and the null GL, compile on their own: file-local
+# The Vulkan port (docs/vr-port/vulkan/DESIGN.md, 11). Quake/vk's files compile on their own: file-local
 # names as short as `state` and `images`, and nobody else sees the Vulkan headers.
 if (NOT QVR_DEDICATED)
 	file(GLOB QVR_VK_SRC CONFIGURE_DEPENDS "${CMAKE_CURRENT_LIST_DIR}/../vk/*.c" "${CMAKE_CURRENT_LIST_DIR}/../vk/*.cpp")
-	set_source_files_properties(${QVR_VK_SRC} "${CMAKE_CURRENT_LIST_DIR}/../gl_null.c" PROPERTIES SKIP_UNITY_BUILD_INCLUSION ON)
-	# vk_stub.c answers for each file of the core that isn't there yet: it is told which are (QVK_HAVE_VK_IMAGE, ...).
-	set(QVR_VK_STUB "${CMAKE_CURRENT_LIST_DIR}/../vk/vk_stub.c")
-	if (EXISTS "${QVR_VK_STUB}")
-		foreach(f IN LISTS QVR_VK_SRC)
-			get_filename_component(name "${f}" NAME_WE)
-			string(TOUPPER "${name}" name)
-			set_property(SOURCE "${QVR_VK_STUB}" APPEND PROPERTY COMPILE_DEFINITIONS "QVK_HAVE_${name}")
-		endforeach()
-	endif()
+	set_source_files_properties(${QVR_VK_SRC} PROPERTIES SKIP_UNITY_BUILD_INCLUSION ON)
 	# The shader pack (Misc/quakevr/vulkan/pack.py: its head): shaders.qvkpack, qvk_programs.h and qvk_pack_data.h in the
 	# build's qvr_shaders, on the include path; a file whose content stays isn't written. It is made before anything that may
 	# include them compiles, whenever a file of Quake/shaders, a vk/ header or the tool has changed. It needs glslc or glslangValidator.

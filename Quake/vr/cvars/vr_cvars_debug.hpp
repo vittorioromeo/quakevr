@@ -22,7 +22,6 @@ extern cvar_t vr_debug_shots;
 extern cvar_t vr_debug_damage_numbers;
 extern cvar_t vr_debug_wallbuttons;
 extern cvar_t vr_debug_box3d;
-extern cvar_t vr_debug_glstate;
 extern cvar_t vr_debug_net;
 extern cvar_t vr_debug_physsound;
 extern cvar_t vr_debug_gunsfx;

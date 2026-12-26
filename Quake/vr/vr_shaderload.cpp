@@ -1,13 +1,13 @@
 #include "vr_svstatus.hpp"
 // vr_shaderload.cpp -- the loading panel while the pipelines of the start are made (Quake/shaders/pipelines.txt, the
-// groups; vk/vk_pipeline.c: on the job threads) and while the engine's shaders are queued (gl_shaders.c
-// GL_CreateShadersAsync): "Compiling shaders: N / M" with a progress bar drawn on the CPU into a small image (the
-// console font) and shown as the runtime's panel (an OpenXR quad layer: the headset keeps getting frames, no runtime
-// dots) and in the window (small and centred over its last frame dimmed, flatloadbar2). Nothing else runs meanwhile
-// (host.c _Host_Frame returns after it). The same panel during a map load: the hull's wait for the world's collision (VR_MapLoadingFrame),
-// and the whole load's stages in player words once it has run a second (flatloadbar: qvr::loadbar, VR_LoadCount,
-// VR_LoadPump), flat and VR. Each of its frames is one of the core's own: what the load has recorded ends before it
-// (qvk_frame_end), so a range of the frame's memory (qvk_upload) isn't kept over a call that may draw it.
+// groups; vk/vk_pipeline.c: on the job threads): "Compiling shaders: N / M" with a progress bar drawn on the CPU into a
+// small image (the console font) and shown as the runtime's panel (an OpenXR quad layer: the headset keeps getting
+// frames, no runtime dots) and in the window (small and centred over its last frame dimmed, flatloadbar2). Nothing else
+// runs meanwhile (host.c _Host_Frame returns after it). The same panel during a map load: the hull's wait for the
+// world's collision (VR_MapLoadingFrame), and the whole load's stages in player words once it has run a second
+// (flatloadbar: qvr::loadbar, VR_LoadCount, VR_LoadPump), flat and VR. Each of its frames is one of the core's own:
+// what the load has recorded ends before it (qvk_frame_end), so a range of the frame's memory (qvk_upload) isn't kept
+// over a call that may draw it.
 
 #include "q_types.h"
 #include "vr_backend.hpp"
@@ -31,6 +31,7 @@
 #include "vr_mem.hpp"
 #include "vr_startlog.hpp"
 
+#include "vr_api_fs.h"
 #include "vr_api_host.h"
 #include "vr_api_runtime.h"
 #include "qvk_pipelines.h"
@@ -49,9 +50,8 @@ extern "C" void vk_window_runtimes(void (*draw)(qvk_image to), const byte* rows,
 namespace
 {
 
-constexpr int    imageWidth  = 768;
-constexpr int    imageHeight = 192;
-constexpr double pumpBudget  = 0.008; // seconds of submits a frame (one program at least)
+constexpr int imageWidth  = 768;
+constexpr int imageHeight = 192;
 
 struct LoadState
 {
@@ -70,7 +70,8 @@ struct LoadState
     bool          earlyStarted  = false;    // the VR session started for it (qvr::startForLoading)
     bool          starting      = false;    // the start's pipelines are being made
     int           pipelines     = 0;
-    unsigned      warmedSamples = 0; // bit mask of queued sample counts
+    double        asked         = 0.0; // when they were asked for (Sys_DoubleTime)
+    unsigned      warmedSamples = 0;   // bit mask of queued sample counts
 };
 LoadState load;
 
@@ -175,12 +176,7 @@ void drawImage(int done, int total, const char* last, double seconds)
 {
     char heading[64];
     q_snprintf(heading, sizeof(heading), "Compiling shaders: %d / %d", done, total);
-    drawPanel(heading,
-              done,
-              total,
-              last,
-              VR_ProgCacheOn() ? va("%.0f s - the next starts take them from the program cache", seconds)
-                               : va("%.0f s", seconds));
+    drawPanel(heading, done, total, last, va("%.0f s - the next starts take them from the cache", seconds));
 }
 
 // A frame is being drawn (a load's first one still counts its stages), or a pass is open: the panel would end the
@@ -434,6 +430,20 @@ extern "C" void VR_LoadPanelWrapped_f(void)
                    wrong[2]);
 }
 
+// The start's pipelines are made: the trace's step ended, the panel's frames said.
+static void panelOver()
+{
+    VR_StepEnd();
+    Con_SafePrintf("loading panel: %d frames (%d in the headset, %d in the window), progress moved %d times%s\n",
+                   load.frames,
+                   load.panelFrames,
+                   load.windowFrames,
+                   load.steps,
+                   load.earlyStarted ? "; the VR session started early for it" : "");
+    load.firstShown = false;
+    dropBackdrop();
+}
+
 // The start's pipelines asked for, those of the play once they are done (it goes on with these being made).
 // -vkwarm <group>: another group waited for (play: a first start on a slow headset, for this panel's tests).
 extern "C" void VR_PipelinesStart(void)
@@ -443,6 +453,8 @@ extern "C" void VR_PipelinesStart(void)
     qvk_pipelines_warm(qvk_pipelines_txt, warm && warm + 1 < com_argc ? com_argv[warm + 1] : "start", 0);
     load.pipelines = qvk_pipelines_left();
     load.starting  = true;
+    load.asked     = Sys_DoubleTime();
+    VR_GLStep("pipelines: %d begun", load.pipelines);
 }
 
 // On a tiler each VkPipeline keeps driver storage until the device is
@@ -464,6 +476,7 @@ extern "C" int VR_PipelinesPending(void)
     if (load.starting && !qvk_pipelines_left())
     {
         load.starting = false;
+        VR_GLStep("pipelines: done in %.0f ms", (Sys_DoubleTime() - load.asked) * 1000.0);
         if (qvk_device()->tiler && load.warmedSamples != ~0u)
         {
             VR_WarmSamples(1);
@@ -472,9 +485,9 @@ extern "C" int VR_PipelinesPending(void)
         {
             qvk_pipelines_warm(qvk_pipelines_txt, qvk_device()->tiler ? "quest" : "play", 0);
         }
-        if (!GL_ShadersCompiling() && load.firstShown)
+        if (load.firstShown)
         {
-            VR_ShadersLoaded(load.pipelines, load.frames, (Sys_DoubleTime() - load.started) * 1000.0, 0.0, 0.0);
+            panelOver();
         }
     }
     return load.starting ? 1 : 0;
@@ -482,8 +495,7 @@ extern "C" int VR_PipelinesPending(void)
 
 extern "C" int VR_ShadersLoadingFrame(void)
 {
-    const bool shaders = GL_ShadersPump(pumpBudget);
-    if (!shaders && !VR_PipelinesPending())
+    if (!VR_PipelinesPending())
     {
         return 0;
     }
@@ -495,31 +507,23 @@ extern "C" int VR_ShadersLoadingFrame(void)
         load.frames = load.panelFrames = load.windowFrames = load.steps = 0;
         load.lastDone                                                   = -1;
         load.earlyStarted                                               = false;
-        VR_StepBegin("shaders queued: the loading panel's frames"); // (the start-up trace: ended at VR_ShadersLoaded)
+        VR_StepBegin("pipelines: the loading panel's frames"); // (the start-up trace: ended at panelOver)
     }
-    int         done = 0, total = 0;
-    const char* last = "";
-    GL_ShadersProgress(&done, &total, &last);
-    if (!shaders)
-    {
-        total = load.pipelines;
-        done  = za::max(0, total - qvk_pipelines_left());
-        last  = "";
-    }
+    const int total = load.pipelines;
+    const int done  = za::max(0, total - qvk_pipelines_left());
     if (done != load.lastDone)
     {
         load.steps++;
         load.lastDone = done;
     }
     load.frames++;
-    // A program compiled from its sources (a first start, a changed set: seconds, not the cache's fraction of one): the
-    // VR session started now, before the configs, so the panel reaches the headset (QUEST_OPTIMISATIONS.md 6zv). All
-    // from the cache: the start-up as before (the session after the configs).
-    if ((shaders ? GL_ShadersCompiling() > 0 : now - load.started > earlyAfter) && qvr::startForLoading())
+    // A first start (seconds, not the cache's fraction of one): the VR session started now, before the configs, so the panel
+    // reaches the headset (QUEST_OPTIMISATIONS.md 6zv). All from the cache: the start-up as before (the session after them).
+    if (now - load.started > earlyAfter && qvr::startForLoading())
     {
         load.earlyStarted = true;
     }
-    drawImage(done, total, last, now - load.started);
+    drawImage(done, total, "", now - load.started);
     upload();
     const int before = load.panelFrames;
     toHeadset();
@@ -529,29 +533,6 @@ extern "C" int VR_ShadersLoadingFrame(void)
         Sys_Sleep(10);
     }
     return 1;
-}
-
-// The set done (GL_ShadersPump): the trace's step ended; the pump's numbers (developer 1).
-extern "C" void VR_ShadersLoaded(int programs, int frames, double ms, double maxwork, double maxgap)
-{
-    if (load.firstShown)
-    {
-        VR_StepEnd();
-    }
-    Con_SafePrintf("loading panel: %d frames (%d in the headset, %d in the window), progress moved %d times%s\n",
-                   load.frames,
-                   load.panelFrames,
-                   load.windowFrames,
-                   load.steps,
-                   load.earlyStarted ? "; the VR session started early for it" : "");
-    Con_DPrintf("loading panel: %d programs, %d pumps, %.0f ms, longest frame's work %.1f ms (between frames %.1f ms)\n",
-                programs,
-                frames,
-                ms,
-                maxwork,
-                maxgap);
-    load.firstShown = false;
-    dropBackdrop();
 }
 
 // A map load's long wait (vr_hull.cpp settle: the world's collision compiled on the pool; vrstart's first load after it

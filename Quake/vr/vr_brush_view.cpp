@@ -151,7 +151,7 @@ extern "C" int VR_GroupDrawSkip(const entity_t* e, int stage)
     // depth (opaque, depth test and writes on), so the image is the same; his destroyed e1m1 on the Quest 3 went from
     // 31.5 to 18.1 ms of GPU a frame (31 -> 53 fps; half the groups left out of both passes cost the same as all:
     // the groups' cost there is the pre-pass's, not their triangles'). 32: in the pre-pass as before (the A/B).
-    const bool es = VR_GLESCompat() || VR_Android();
+    const bool es = qvk_device()->tiler || VR_Android();
     if ((bits == 0 && !es) || !e || !e->model || !qvr::brushes::isGroup(e->model) || !cl.worldmodel)
     {
         return 0;

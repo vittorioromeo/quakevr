@@ -129,13 +129,13 @@ void readProgress()
 {
     return za::String{com_gamedir} + "/" + name;
 }
-constexpr const char* startLogs[]{"startup_copy.log", "crash/gl_startup_copy.log"};
+constexpr const char* startLogs[]{"startup_copy.log", "crash/startup_steps_copy.log"};
 
 // (Not startup_copy.log's: its watchdog thread goes on writing "still in ..." while the copy hangs.)
 [[nodiscard]] za::U64 bytesWritten()
 {
     za::U64          n    = files::isFile(job.progressPath.cStr()) ? files::fileSize(job.progressPath.cStr()) : 0;
-    const za::String path = startLog("crash/gl_startup_copy.log");
+    const za::String path = startLog("crash/startup_steps_copy.log");
     return n + (files::isFile(path.cStr()) ? files::fileSize(path.cStr()) : 0);
 }
 

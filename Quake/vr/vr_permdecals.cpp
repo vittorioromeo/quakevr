@@ -45,7 +45,6 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/String/String.hpp"
 
-#include "q_gltypes.h"
 #include "vr_api_render.h"
 
 

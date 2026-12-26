@@ -59,7 +59,7 @@ headsets and controllers should work through OpenXR but have not been tested. Ex
 
 **Requirements:**
 
-- An x64 Windows PC that can run PCVR. The graphics card needs OpenGL 4.3.
+- An x64 Windows PC that can run PCVR. The graphics card needs Vulkan 1.3.
 - A PCVR headset and an **OpenXR runtime**: VDXR (recommended), SteamVR, Meta Quest Link, or another.
 - **Quake**, the full game, from [Steam](https://store.steampowered.com/app/2310/QUAKE/), GOG or Epic.
   - Optional, but highly recommended: the official mission packs and the re-release's newer campaigns.

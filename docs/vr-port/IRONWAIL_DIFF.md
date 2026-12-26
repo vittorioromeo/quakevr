@@ -25,7 +25,7 @@ The per-file tables of October and November 2026 (what each file's changes were 
 
 | Now in | Was in | What |
 |---|---|---|
-| `Quake/vr/vr_glsl.h` | `gl_shaders.h` (1600 lines) | Quake VR's GLSL as macros (`SHADOW_FUNCTIONS`, `LIQUID_FUNCTIONS`, `QVR_WORLD_FS_LIGHT`...), each spliced into its shader by one `// QVR` line; the shaders' text checked identical when it moved |
+| `Quake/shaders/` (`Quake/vr/vr_glsl.h` until the Vulkan renderer) | `gl_shaders.h` (1600 lines) | Quake VR's GLSL, first as macros (`SHADOW_FUNCTIONS`, `LIQUID_FUNCTIONS`, `QVR_WORLD_FS_LIGHT`...), each spliced into its shader by one `// QVR` line; the shaders' text checked identical when it moved |
 | `Quake/vr/vr_normalmaps.cpp` | `gl_texmgr.c`, `gl_model.c` | normal maps made from shading and skins, heights, islands, the skin cache key, coverage-kept alpha mips, `VR_LoadNormalMap` |
 | `Quake/vr/vr_modelload.cpp` | `gl_model.c`, `r_brush.c` | `.lux` deluxemaps (load and texels), item boxes' texture ranges, external skins, skins' and MD5 skins' normal maps |
 | `Quake/vr/vr_render.cpp` (`VR_AliasInstance`) | `r_alias.c` | the alias instance's VR data in one call (`vraliasinstance_t`) |

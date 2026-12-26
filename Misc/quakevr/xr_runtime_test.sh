@@ -179,12 +179,15 @@ check "$XRLOG" "qvr_openxr.txt: the start's log" "=== OpenXR start" "command lin
     "choice: Auto: Virtual Desktop" "trying Virtual Desktop" "the loader loaded FakeXR fakexr_vd" \
     "Virtual Desktop \(VDXR\)'s library is the one loaded: .*fakexr_vd\.dll" "WARNING: OpenXR: xrGetSystem.*failed" "keeping d3d11.dll" \
     "stopping FakeXR fakexr_vd" "trying SteamVR" "WARNING: OpenXR: xrCreateInstance" "trying Meta" "WARNING: OpenXR: no runtime started"
-# The same without keeping them (vr_xr_keep_graphics_dlls 0, the old way): d3d11.dll gone once the runtimes unloaded.
+# The same without keeping them (vr_xr_keep_graphics_dlls 0, the old way): d3d11.dll gone once the runtimes unloaded, unless
+# the Vulkan driver had loaded it for itself before any runtime (NVIDIA's does: the first line says so).
 export FAKEXR_D3D11=fakexr_vd
 S="vr_xr_test 1;vr_xr_runtime 4;vr_xr_keep_graphics_dlls 0;vr_xr_test_runtimes \"$VD\";vr_xr_test_active \"$VD\";vr_xr_test_processes VirtualDesktop.Streamer.exe;vr_backend openxr;wait20;echo MENULINE;vr_xr_runtime_explain;wait5;toggleconsole;quit"
 bash "$KIT/run.sh" "$NAME" -Script "$S" -Full -Filter "OpenXR|MENULINE|graphics DLLs" > "$OUT/nokeep.log"
 unset FAKEXR_D3D11
-check "$OUT/nokeep.log" "without vr_xr_keep_graphics_dlls, d3d11.dll unloads with the runtime" "trying Virtual Desktop" "MENULINE" "graphics DLLs: d3d11\.dll not loaded"
+after="d3d11\.dll not loaded"
+grep -m1 "graphics DLLs" "$OUT/nokeep.log" | grep -q "d3d11.dll loaded" && after="d3d11\.dll loaded"
+check "$OUT/nokeep.log" "without vr_xr_keep_graphics_dlls, d3d11.dll is as it was before the runtime" "trying Virtual Desktop" "MENULINE" "graphics DLLs: $after"
 if grep -q "keeping d3d11" "$OUT/nokeep.log"; then echo "FAIL: kept with vr_xr_keep_graphics_dlls 0"; fails=$((fails + 1)); else echo "PASS: nothing kept with vr_xr_keep_graphics_dlls 0"; fi
 
 # 2b. Virtual Desktop set to SteamVR, through the loader: SteamVR's fake first (no headset), then VDXR's.
@@ -387,7 +390,7 @@ check "$DIAG/vulkan_debug.log" "diagnostics: validation status" "Vulkan: Validat
 check "$DIAG/openxr_debug.log" "diagnostics: the OpenXR messenger" "debug messenger: on \(XR_EXT_debug_utils\)" \
     "\[info\] FAKEXR-hello xrCreateDebugUtilsMessengerEXT \(1 so far\)" "OpenXR-Loader" "step: xrCreateSession"
 check "$DIAG/diagnostics.txt" "diagnostics: the summary, the logs copied after the crash" "diagnostics \(-diagnostics\)" \
-    "debug_output.log: OutputDebugString .*: caught" "Ended: a crash" "Logs copied:" "gl_startup.log -> gl_startup.log"
+    "debug_output.log: OutputDebugString .*: caught" "Ended: a crash" "Logs copied:" "startup_steps.log -> startup_steps.log"
 if ls "$DIAG"/crash/*.txt > /dev/null 2>&1 && [ -f "$DIAG/debug_output.log" ]; then echo "PASS: diagnostics: the crash report and debug_output.log in the folder"
 else echo "FAIL: diagnostics: no crash report or debug_output.log in $DIAG"; fails=$((fails + 1)); fi
 # Khronos' core validation layer (quakevr/xr_layers): loaded in diagnostics mode, its log written; a normal run that starts

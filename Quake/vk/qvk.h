@@ -177,6 +177,7 @@ typedef void (*qvk_log_message) (unsigned type, unsigned id, unsigned severity, 
 typedef struct {
     void *window;                                              // SDL_Window *, NULL for tests
     bool vr, validate, mobile;                                 // -vkmobile: this PC as a Vulkan 1.1 device with Quest limits
+    bool plain, fresh;                                         // safe mode: no optional extension that draws or presents, one queue; the pipelines' file not read
     qvk_log_message diagnostic;                                // optional diagnostic log, validation callbacks are serialised
 } qvk_init_desc;
 bool qvk_init (const qvk_init_desc *d);                                                      // false: said why, in a message box

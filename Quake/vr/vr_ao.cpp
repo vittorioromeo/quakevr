@@ -30,7 +30,6 @@
 #include "cvar.h"
 #include "protocol.h"
 #include "cmd.h"
-#include "q_gl.h"
 #include "console.h"
 #include "render.h"
 #include "client.h"

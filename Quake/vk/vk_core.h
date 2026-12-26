@@ -291,6 +291,7 @@ typedef struct {
 	int			width, height;				  // of the last swapchain
 	const char *how;						  // its present mode
 } vk_window_numbers;
+extern bool		  vk_fresh; // the pipelines' file isn't read (vk_pipeline.c)
 void			  vk_window_open (const qvk_init_desc *d, bool bysdl);
 void			  vk_window_close (void);
 vk_window_numbers vk_window_count (void);

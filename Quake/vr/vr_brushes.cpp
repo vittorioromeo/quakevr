@@ -75,7 +75,6 @@
 #include "vr_api_progs.h"
 #include "vr_api_proto.h"
 #include "progdefs.h"
-#include "q_gltypes.h"
 
 #include <stdio.h>
 #include <stdlib.h>

@@ -1138,7 +1138,7 @@ void _Host_Frame (double time)
 #ifdef QVR_DEDICATED
 	shaderwait = false;
 #else
-	shaderwait = Host_HasClient () && GL_ShadersPending ();
+	shaderwait = Host_HasClient () && VR_PipelinesPending ();
 #endif
 	if (!shaderwait)
 	{

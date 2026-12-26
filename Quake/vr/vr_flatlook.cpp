@@ -57,8 +57,7 @@ void onToneChanged(cvar_t* /*var*/)
     {
         return;
     }
-    GL_DeleteFrameBuffers();
-    GL_CreateFrameBuffers();
+    R_SizeWindowTargets();
 }
 
 [[nodiscard]] float gradeStrength()

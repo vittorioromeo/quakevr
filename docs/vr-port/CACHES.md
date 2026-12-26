@@ -20,13 +20,14 @@ own maps ("The shipped cache" below).
   file. Small files are written on the pool (`diskcache::write`).
 - **Interrupted starts (2026-12-18):** no cache file can stop a later start. `writeAtomic` syncs
   the temp file to disk (`files::syncFile`) before its rename; the framed files (version 2) end in a hash of their
-  numbers and data, the program pack (version 3) carries one per program, the trees, brushes and occlusion bakes had
+  numbers and data, the trees, brushes and occlusion bakes had
   their own: a file cut short or damaged is refused, removed (`diskcache::discard`) and made again, said at the load's
   end (`VR: N damaged <kind> cache file(s) made again`). A killed write's `*.tmp` older than 10 minutes is swept when
-  its folder is first used (`diskcache::sweepTemps`). A start that crashed after giving programs their binaries
-  (gl_startup.log) has the next start set the program packs aside as `<name>.bin.bad` and compile from the sources.
+  its folder is first used (`diskcache::sweepTemps`). The driver checks the
+  pipelines' file itself (`cache/pipelines/<device>.bin`: Vulkan's own pipeline cache, vk/vk_pipeline.c); a start that crashed
+  after asking for its pipelines (crash/startup_steps.log) has the next start make them anew without reading it.
   The map library's `maps_installed.txt` and `maps_index.txt` are written with `writeAtomic` too. Tests:
-  `vr_disk_cache_test`, `vr_program_cache_test`, `cache_recover_test.py` (three starts, every file damaged between).
+  `vr_disk_cache_test`, `cache_recover_test.py` (three starts, every file damaged between).
 
 ## Products
 

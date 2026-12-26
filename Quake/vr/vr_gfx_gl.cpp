@@ -1212,7 +1212,7 @@ void begin2D(const RenderTarget& target, int virtualWidth, int virtualHeight, qv
     glcanvas.transform.offset[0] = -1.f;
     glcanvas.transform.offset[1] = 1.f;
     Draw_GetTransformBounds(&glcanvas.transform, &glcanvas.left, &glcanvas.top, &glcanvas.right, &glcanvas.bottom);
-    canvasBlendAlpha();
+    glcanvas.blendmode = QVK_BLEND_ALPHA;
     GL_SetCanvasColor(1.f, 1.f, 1.f, 1.f);
 }
 
@@ -1477,8 +1477,3 @@ void destroyTexture(Texture texture)
 }
 
 } // namespace qvr::gfx
-
-extern "C" int VR_DebugGLState(void)
-{
-    return static_cast<int>(qvr::vr_debug_glstate.value);
-}

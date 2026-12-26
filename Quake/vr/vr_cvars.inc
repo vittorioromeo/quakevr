@@ -367,7 +367,6 @@ QVR_CVAR(vr_physsound_grab, "0.7", CVAR_ARCHIVE | QVR_OWN)      // a climbing ha
 QVR_CVAR(vr_physsound_chain, "0.4", CVAR_ARCHIVE | QVR_OWN)     // a climbable chain (vr_chain, a rope with style 1): a hand's metal grip on it and its links' clink when swung or climbed: volume (0 off; ropes keep vr_physsound_grab's slap)
 QVR_CVAR(vr_physsound_chain_speed, "60", CVAR_ARCHIVE | QVR_OWN) // ... its links clink only while its fastest moves at least this fast (units/s)
 QVR_CVAR(vr_physsound_chain_knock, "30", CVAR_ARCHIVE | QVR_OWN) // ... and its links knock against each other at least this hard (units/s against their neighbours: pushed, shot, taken, climbed; a swing, a still hang: none): quieter and rarer near it, louder and every 0.25 s at four times it (ropes8b)
-QVR_CVAR(vr_debug_glstate, "0", CVAR_NONE)            // 1 each texture bind the engine's cache skipped while GL had another texture there ("texcache: stale bind", gl_texmgr.c: a texture deleted around GL_DeleteNativeTexture), a clip rectangle left on at a frame's end ("glstate:"), and particles, tubes or bent meshes drawn from an earlier frame's upload (GL_Upload's space reused: garbage; "glstate: ... earlier frame's upload")
 QVR_CVAR(vr_mp_watch, "0", CVAR_NONE)                // 1: this client prints when it sees each player's entity, when one starts moving from rest and every 32 units of its travel, wall-clock stamped (the multiplayer harness; vr_mptest.cpp); a server: the harness's test commands from its clients taken (vr_lagcomp_shot, vr_lagcomp_punch: vr_lagcomp.cpp), else refused
 QVR_CVAR(vr_net_avatar_keyframe, "8", CVAR_NONE)    // hosting: a player's avatar (QVR_SVC_AVATAR: head, hands and weapons as drawn) unchanged since it was last sent goes again only every this many frames (what a lost one or a player just come into sight waits at most); 1: every frame
 QVR_CVAR(vr_net_avatarcal_interval, "0.25", CVAR_NONE) // s: this client's avatar calibration (height, arm length, handedness, gloves, body: vr_mpavatar.hpp) goes up when it changes, at most this often (a slider dragged: its last value); multiplayer only
@@ -651,14 +650,11 @@ QVR_CVAR(vr_nearclip_held, "2", CVAR_ARCHIVE)
 // The eyes' depth buffer: 1 32-bit float (with reversed Z, precise at any distance with a small near plane), 0 24-bit
 // fixed point as the window's. Applies when the eyes' framebuffers are next made (vr_restart).
 QVR_CVAR(vr_depth_float, "1", CVAR_ARCHIVE)
-// GL safe mode (vr_glsafe.cpp; read before the window opens, so a change applies at the next start): 1 the optional GL
-// features off (persistent mapped buffers, bindless, multi-bind, clip control, layered shadow casters, debug output,
-// MSAA, the 8192 shadow atlas), each logged; also "-glsafe", and automatic after a start that crashed before its first
-// map (Debug > Profiling and Memory; vr_glsafe_status, vr_glsafe_retry).
+// Safe mode (vr_glsafe.cpp; read before the window opens, so a change applies at the next start): 1 what the renderer can do
+// without off (the device's optional extensions, its second queue, the pipelines kept from the last runs, MSAA, the 8192
+// shadow atlas), each logged; also "-glsafe", and automatic after a start that crashed before its first map (Debug >
+// Profiling and Memory; vr_glsafe_status, vr_glsafe_retry).
 QVR_CVAR(vr_glsafe, "0", CVAR_ARCHIVE)
-// GL vendor workarounds at start-up: 1 on AMD/ATI bindless textures off (as -nobindless: 1.0.0 crashed in AMD's driver
-// at start-up on an RX 7900 XTX, and started with it), 0 every feature the driver offers.
-QVR_CVAR(vr_gl_workarounds, "1", CVAR_ARCHIVE)
 // The start-up trace (vr_startlog.cpp): 1 each step of the start-up and the first map's load in the console (logcat on
 // Android) as it begins and ends, with a "still in" line every 2 s while one runs past 2 s; 0 quiet (quakevr/startup.log
 // is still written). Read from the config once it ran: the lines before it always print.
@@ -715,7 +711,7 @@ QVR_CVAR(vr_diagnostics_xr_validation, "1", CVAR_NONE)
 // qvr_openxr.txt): 1 the loader loads them as usual; 0 each one is turned off by its manifest's disable_environment
 // variable, from the next VR start (a workaround when one breaks the runtime: VDXR crashed in 1.0.0).
 QVR_CVAR(vr_xr_api_layers, "1", CVAR_ARCHIVE)
-// 1: the implicit OpenXR API layers known not to work with this game (it renders with OpenGL; vr_xr_runtime.cpp,
+// 1: the implicit OpenXR API layers known not to work with this game (vr_xr_runtime.cpp,
 // incompatibleLayers: OBS's OpenXR mirror, Direct3D only, crashed VDXR in 1.0.1) turned off by their manifest's
 // disable_environment variable at each VR start, each one said in the console and qvr_openxr.txt; 0 allowed.
 QVR_CVAR(vr_xr_skip_incompatible_layers, "1", CVAR_ARCHIVE)
@@ -834,12 +830,6 @@ QVR_CVAR(vr_xr_foveation_dynamic, "0", CVAR_ARCHIVE)
 // -30..30; the runtime's sign convention is unspecified: Quest 3 at 0.9, -15 was 3.5 ms slower on the hub, +30 1.5 ms
 // faster in the gib fight), with any level over 0; a change takes new swapchains.
 QVR_CVAR(vr_xr_foveation_offset, "0", CVAR_ARCHIVE)
-// C4q (6x; a probe): bits narrowing the foveated images' crash in xrEndFrame: 1 late acquire and the image's invalidate
-// allowed with them (off with vr_xr_foveation since C4p; on the Quest with plain images too since questcrash2), 2 the eye
-// image released before it is detached
-// from the engine's framebuffer (the order before C4q), 4 the eyes' path read from vr_xr_foveation itself, not from the
-// images' level (before qfovcrash: Off after High mid-game crashed in xrEndFrame).
-QVR_CVAR(vr_xr_foveation_probe, "0", CVAR_NONE)
 // The headset panel's pixels per eye, "WxH", for the menu's status box (the runtime's resolution and the eyes' as a
 // share of it, and its warning); "" looked up by the headset's name (Quest 2, 3, 3S, Pro, Index, Vive, Reverb G2,
 // Pico 4...: SteamVR names none, Virtual Desktop and Meta do).
@@ -886,17 +876,6 @@ QVR_CVAR(vr_multiview, "0", CVAR_ARCHIVE)
 // Tiler comparison switch. 0 automatic, 1 prefer the headset image, 2 use a private
 // floating-point tile and finish into the headset, -1 force separate post-processing.
 QVR_CVAR(vr_tile_grade, "0", CVAR_NONE)
-// Debug > Profiling and Memory > Single-Pass Stereo's Passes: what the multiview pass draws (the rest per eye), bits:
-// 1 the opaque world and brush models, 2 the alias models (not the view entities); 3 both. +8 (kept for the A/B,
-// reason: the pass's frustum culling is a suspect in the unresolved left-eye silhouettes; both eyes' PVS still).
-// (bit 4, questopt6d's per-layer clears, retired 2026-12-09 with its A/B concluded)
-QVR_CVAR(vr_stereo_single_passes, "3", CVAR_NONE)
-// Debug > Profiling and Memory > Foveation Bits Log (fovcheck, perf_1207/singlepass.md s8): 1 reads each eye image's
-// GL_QCOM_texture_foveated bits every time it is about to be drawn (vr_stereo.cpp probeFoveation): a console line when an
-// image's bits change, and once a second every image's frames drawn and how many unfoveated (bits 0). 0 (default) off.
-// (kept 2026-12-09: the Quest 3's runtime foveation verifier -- foveation stays an active area on this hardware, the
-// depth-fov experiment having failed on its driver)
-QVR_CVAR(vr_xr_foveation_bits_log, "0", CVAR_NONE)
 QVR_CVAR(vr_stereo_single_ran, "0", CVAR_ROM) // (read-only: 1 when the last frame's eyes were single-pass; tests wait on it: stereo_single_es_test.sh)
 // 1: a line a second in qvr_openxr.txt while VR runs: the frames (rendered, the last one shown again, without layers),
 // the display periods missed, and each OpenXR call's time (average and worst), the session's state; 0 none.
@@ -2843,7 +2822,6 @@ QVR_CVAR(vr_retrolight_shadow_block, "0.5", CVAR_ARCHIVE)     // shadows looked 
 QVR_CVAR(vr_retrolight_shadow_soft, "0", CVAR_ARCHIVE)      // their levels' edges blurred over this share of a level
 QVR_CVAR(vr_profile, "0", CVAR_NONE)                   // profiler (vr_profile.cpp): 1 time the frame's scopes, CPU and GPU, into <gamedir>/profile/; 2 also show the panel over the wrist
 QVR_CVAR(vr_gl_markers, "0", CVAR_NONE)               // labels for frame debuggers (RenderDoc, Nsight) inside passes: each GPU profile scope there (the core labels the passes); 1 on, 2 only with a debugger or frame debugger in the process, 0 off (-glmarkers: on). Latched each frame
-QVR_CVAR(vr_gl_sync_count, "0", CVAR_NONE)            // N: every N seconds the GL calls that make the CPU wait for the GPU, per frame, printed (glFinish, fence waits, query results, pixel reads, synchronised maps, link status reads; vr_glsafe.cpp; vr_gl_sync_report for tests); 0 off
 QVR_CVAR(vr_profile_interval, "5", CVAR_NONE)          // seconds between its reports (0: only on vr_profile_dump)
 QVR_CVAR(vr_profile_overlay, "0", CVAR_NONE)           // the profiler's panel (vr_profile_systems.cpp): each system's ms a frame with a bar; 1 over the wrist gadget's hand, 2 floating in front
 QVR_CVAR(vr_profile_gpu, "4", CVAR_NONE)               // the profiler's GPU times on one frame in this many: the passes' are always there, its scopes inside passes take two timestamps each (1 every frame; 0 none, the CPU's times alone)
@@ -3061,8 +3039,6 @@ QVR_CVAR(vr_dlight_falloff, "1", CVAR_ARCHIVE)         // dynamic lights: 1 Dark
 QVR_CVAR(vr_specular, "0.2", CVAR_ARCHIVE)           // sheen of dynamic lights on the world and models (Blinn, exponent 32; 0 off)
 QVR_CVAR(vr_specular_aa, "1", CVAR_ARCHIVE)            // specular anti-aliasing: the sheen (and the water's glints) widened where bumps are smaller than a pixel, so it doesn't sparkle as the head moves (0 off; 2 stronger)
 QVR_CVAR(vr_normalmap_cache, "1", CVAR_NONE)       // the normal maps made from skins kept on disk (cache/normalmaps: the same texels, 0.2 s less in the first load); 0 made every time (vr_diskcache.cpp)
-QVR_CVAR(vr_gl_foveation_parts, "1", CVAR_NONE)   // vr_gl_foveation's attachments (the Quest): 1 the eyes' scene colours, 2 their depth/stencil, 4 the OIT targets (the colours always); an incomplete framebuffer turns foveation off (vr_stereo.cpp; QUEST_OPTIMISATIONS.md 6v)
-QVR_CVAR(vr_program_cache, "1", CVAR_ARCHIVE)      // the GL programs' binaries kept on disk (cache/programs, vr_diskcache.cpp; read before the window opens: a change applies at the next start): 1 on (the Quest: ~51 s of shader compiles at every start; Intel's PC drivers ~100 s), but on the PC not under -glescompat nor GL safe mode; 2 there too; 0 off; never where the driver has no binary format. vr_program_cache_clear removes the packs
 QVR_CVAR(vr_cache_dir, "", CVAR_NONE)              // the derived-data cache's root (vr_diskcache.hpp, docs/vr-port/CACHES.md): empty <base>/cache (shared by every game folder); a folder: that one (tests: an empty folder is a first-ever session)
 QVR_CVAR(vr_cache_shipped, "1", CVAR_NONE)         // the shipped cache (quakevr/cache_shipped, made at release time for Quake VR's own maps: their hull trees, navmeshes, light grids; CACHES.md): 1 read where the player's cache has no file; 0 never read (the shipped-cache generator's runs, a first load's timing)
 QVR_CVAR(vr_mdl_dequant_cache, "1", CVAR_NONE)     // .mdl dequantisations kept on disk (cache/dequant, vr_mdldequant.cpp: the same offsets and normals read back); 0 computed at every load; 2 computed and compared with the file

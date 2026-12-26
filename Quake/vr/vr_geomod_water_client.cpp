@@ -319,7 +319,7 @@ void upload(FloodModel& fm, bool hasWorld)
     const float            lv = (static_cast<float>(r->lmxy[fm.slot * 2 + 1]) + 0.5f * QVR_BRUSH_SLOT_LMH) /
                                 static_cast<float>(r->lmheight);
     bmodel_draw_indirect_t cmd{};
-    cmd.firstIndex    = static_cast<GLuint>(firstIndex);
+    cmd.firstIndex    = static_cast<unsigned>(firstIndex);
     cmd.instanceCount = 1;
     for (msurface_t& s : b.surfaces)
     {
@@ -348,7 +348,7 @@ void upload(FloodModel& fm, bool hasWorld)
             indexes.pushBack(static_cast<unsigned>(s.vbo_firstvert + i));
         }
     }
-    cmd.count = static_cast<GLuint>(indexes.size());
+    cmd.count = static_cast<unsigned>(indexes.size());
     cmds.pushBack(cmd);
     R_RuntimeBrushUpload(fm.slot,
                          verts.data(),
@@ -535,7 +535,7 @@ void uploadSheet(CascadeModel&    cm,
     const float            lv = (static_cast<float>(r->lmxy[cm.slot * 2 + 1]) + 0.5f * QVR_BRUSH_SLOT_LMH) /
                                 static_cast<float>(r->lmheight);
     bmodel_draw_indirect_t cmd{};
-    cmd.firstIndex    = static_cast<GLuint>(firstIndex);
+    cmd.firstIndex    = static_cast<unsigned>(firstIndex);
     cmd.instanceCount = 1;
     for (int k = 0; k < count * 2 && static_cast<za::SizeT>(k) < b.surfaces.size(); ++k)
     {
@@ -566,7 +566,7 @@ void uploadSheet(CascadeModel&    cm,
         indexes.pushBack(static_cast<unsigned>(vbase + 2));
         indexes.pushBack(static_cast<unsigned>(vbase + 3));
     }
-    cmd.count = static_cast<GLuint>(indexes.size());
+    cmd.count = static_cast<unsigned>(indexes.size());
     cmds.pushBack(cmd);
     R_RuntimeBrushUpload(cm.slot,
                          verts.data(),

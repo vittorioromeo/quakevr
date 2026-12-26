@@ -9,8 +9,8 @@ Usage (from anywhere; standard library only, about ten seconds):
   python Misc/quakevr/vulkan/ledger.py --headers        shared headers that carry a texture's or a framebuffer's name as a
                                                         plain `unsigned` or GLuint, also under another name (typedef,
                                                         using) or in a container (piece A5's list); exit 1 if any
-  python Misc/quakevr/vulkan/ledger.py --check          the files of Quake/ported.txt name nothing of GL's (qvr_checks
-                                                        vk_ported runs it at every build); exit 1 and the lines if they do
+  python Misc/quakevr/vulkan/ledger.py --check          no file of Quake/ names anything of OpenGL's (qvr_checks
+                                                        no_opengl runs it at every build); exit 1 and the lines if one does
 
 The owners are read from the table of docs/vr-port/vulkan/DESIGN.md, section 11 ("Owns"), so that a file changes hands there
 and nowhere else. A header that only A5's row names is its .cpp's owner's. Every file with a use must have an owner: one
@@ -193,7 +193,14 @@ def check():
         bad += 1
         print(text)
 
-    for rel in ported():
+    everything = [
+        os.path.relpath(os.path.join(root, n), QUAKE).replace("\\", "/")
+        for root, _, names in os.walk(QUAKE)
+        for n in names
+        if n.endswith((".c", ".cpp", ".h", ".hpp", ".inc", ".inl", ".m", ".mm"))
+    ]
+    everything = [rel for rel in everything if not re.search(r"(^|/)(external|thirdparty)/", rel)]
+    for rel in ported() + [rel for rel in everything if rel not in set(ported())]:
         path = os.path.join(QUAKE, rel)
         if rel in seen:
             fail(f"Quake/ported.txt: {rel} is there twice")
@@ -210,8 +217,8 @@ def check():
         found += [(f.line(m.start()), m.group(1)) for m in WRAPPER.finditer(f.code)]
         found += [(line, f'"{s}"') for line, s in f.strings if inv.FETCHED.match(s) and s != "glQuake"]  # (menu.c: a look's name)
         for line, name in sorted(set(found)):
-            fail(f"Quake/{rel}:{line}: {name}: GL's, in a ported file")
-    print(f"vk_ported: {len(seen)} ported files, {bad} names of GL's or wrong lines")
+            fail(f"Quake/{rel}:{line}: {name}: OpenGL's")
+    print(f"no_opengl: {len(seen)} files, {bad} names of OpenGL's or wrong lines")
     return 1 if bad else 0
 
 

@@ -51,7 +51,6 @@ extern cvar_t vr_permdecal_table_ring;
 extern cvar_t vr_permdecal_bake_max;
 extern cvar_t vr_projinherit_test;
 extern cvar_t vr_projectile_lights;
-extern cvar_t vr_program_cache;
 extern cvar_t vr_parallax;
 extern cvar_t vr_parallax_depth;
 extern cvar_t vr_parallax_distance;

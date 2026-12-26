@@ -37,7 +37,6 @@
 #include "vk/qvk.h"
 #include "r_passes.h"
 
-extern "C" qboolean glmarkers;
 using namespace qvr;
 namespace
 {
@@ -233,7 +232,7 @@ const char* beginFrame()
     {
         glPasses.tool = Sys_IsDebuggerPresent() || Sys_GraphicsDebuggerPresent() ? 1 : 0;
     }
-    vr_gl_markers_on = mode == 1 || (mode == 2 && glPasses.tool == 1) || glmarkers;
+    vr_gl_markers_on = mode == 1 || (mode == 2 && glPasses.tool == 1);
     if (vr_glpass_trace)
     {
         printPasses(); // (before the frame's draw count is reset)

@@ -62,7 +62,7 @@ void shutdown();
 // Its command (vr_envmap_dump).
 void init();
 
-// vr_gles_readback_test: check every face and mip reads back as finite, nonnegative colour when the cube is ready.
+// vr_image_readback_test: check every face and mip reads back as finite, nonnegative colour when the cube is ready.
 void readbackTest(int& passed, int& failed);
 
 } // namespace qvr::envmap

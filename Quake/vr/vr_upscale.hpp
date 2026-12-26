@@ -11,7 +11,6 @@
 #pragma once
 
 #include "q_defs.h"
-#include "q_gl.h"
 #include "qvk_programs.h"
 #include "r_passes.h"
 

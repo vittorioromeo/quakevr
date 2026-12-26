@@ -2,7 +2,7 @@
 unused (include_check.py's "-" lines), keeping each file only if it still compiles (includes11, 2026-11-30).
 
 Only quoted project headers are dropped; never: <system> and glm headers (the tool maps their names to detail headers),
-q_defs.h / q_stdinc.h / q_windows.h / q_sdl.h / SDL / q_gl.h (bases and platform layers), headers matching --skip, and
+q_defs.h / q_stdinc.h / q_windows.h / q_sdl.h / SDL (bases and platform layers), headers matching --skip, and
 nothing in a file with other-OS branches (__ANDROID__, __linux__, __APPLE__, ...: the tool sees the Windows build only)
 or in an .inc-including file whose .inc pieces may need it. Removal only: a file that relied on a dropped header for
 something else does not compile, and is put back whole. Each kept file compiles (clang-cl /Zs) in both flavours
@@ -16,7 +16,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TREE = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
-NEVER = re.compile(r'^"(q_defs\.h|q_stdinc\.h|q_windows\.h|q_winsock\.h|q_sdl\.h|q_gl\.h|SDL.*|glm/.*|.*\.inc)"$')
+NEVER = re.compile(r'^"(q_defs\.h|q_stdinc\.h|q_windows\.h|q_winsock\.h|q_sdl\.h|SDL.*|glm/.*|.*\.inc)"$')
 NEVER_FILE = re.compile(r"(_pch\.(c|cpp)|[\\/]quakedef\.c)$")  # the PCH sources: each creates it from its include
 # (an `#ifndef _WIN32` branch is another OS too: vr_runlogs.cpp's ZA_STRNCMP broke the Android build, includes11)
 OTHER_OS = re.compile(r"^\s*#\s*(?:if|ifdef|ifndef|elif)\b.*\b(?:_WIN32|WIN32|_MSC_VER)\b|__ANDROID__|__linux__|__APPLE__|__unix__|__FreeBSD__|PLATFORM_|QVR_ANDROID|__EMSCRIPTEN__", re.M)

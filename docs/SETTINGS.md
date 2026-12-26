@@ -644,7 +644,7 @@ changed yourself is left alone.
 | `vr_restart` | Restarts the VR session (after starting the runtime or putting the headset on) |
 | `vr_dumpview` | The drawn hands, weapons and finger curls |
 | `vr_profile 1` / `2`, `vr_profile_dump` | Per-frame CPU and GPU timings to `quakevr\profile\` (2: also on the wrist) |
-| `vr_memstats` | GPU and game memory, live OpenGL objects, average frame time. `vr_memstats_log` writes a row a minute. |
+| `vr_memstats` | GPU and game memory, live graphics objects, average frame time. `vr_memstats_log` writes a row a minute. |
 | `vr_water_foam_info` | The shoreline foam particles: the map's shore segments, those near you, the last frame's spawned, how many the rates ask to be alive (capped at 600), their cost |
 | `vr_shadow_stats 1` | Shadow lights, faces and cost each second |
 | `vr_shadow_layered 0` / `1`, `vr_shadow_layered_check 20` | Shadow casters drawn a face at a time / once per light (default); both ways compared in one frame |

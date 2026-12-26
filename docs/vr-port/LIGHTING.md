@@ -159,7 +159,7 @@ the light counts with your headset's frame timing.
 
 ## Engine side
 
-- `gl_shaders.h` (Quake VR's blocks in `vr/vr_glsl.h`, spliced in by name):
+- the shaders (`Quake/shaders/lighting/`, `world/`, `alias/`):
   - `SHADOW_FUNCTIONS` (lookups, filtering, bias, map-light shadow) and `ALIAS_FRAMEDATA_BUFFER`;
   - the world light loop;
   - the alias vertex outputs (normal, cluster coordinates) and fragment lighting;
@@ -171,8 +171,7 @@ the light counts with your headset's frame timing.
   flat add is times its cone (`VR_SpotCone`).
 - Spot lights: `Light.spot` / `gpulight_t.spot`, `SpotCone` and `SpotShadowAt` in `SHADOW_FUNCTIONS`, the cone's
   bounding sphere in the light clustering compute shader (see "The chest flashlight").
-- `Quake/vr/vr_lighting.cpp`: all the rest. It is renderer-specific (OpenGL, Ironwail's buffers); a vkQuake port
-  rewrites it and the shader parts (see [PORTING.md](PORTING.md)).
+- `Quake/vr/vr_lighting.cpp`: all the rest. It is renderer-specific (`vk/qvk.h`).
 
 ## Layered shadow casters (2026-10)
 
@@ -180,10 +179,9 @@ A point light's six faces are six tiles of the atlas. Drawn a face at a time, ev
 (lerp, matrices, bones) and drawn once per face it reached: with 8 shadowed lights, 48 passes, and in the `combined`
 benchmark about 7700 draw calls a frame for the shadows alone.
 
-`vr_shadow_layered 1` (the default) draws each caster once per light: each face is a viewport (`glViewportIndexedf`,
-its tile) and the vertex shader picks it (`gl_ViewportIndex`: `GL_ARB_shader_viewport_layer_array`, else
-`GL_AMD_vertex_shader_viewport_index` or `GL_NV_viewport_array2`; `gl_viewport_layer_able`, `-noviewportlayer` to
-test without):
+`vr_shadow_layered 1` (the default) draws each caster once per light: each face is a viewport (its tile)
+and the vertex shader picks it (`gl_ViewportIndex`, on a device that has it: Vulkan 1.2's `shaderOutputViewportIndex`;
+`-vkmobile` tests without):
 
 - **World and brush casters** (`drawLayered` in `vr_lighting.cpp`): one `glMultiDrawElementsIndirect` a light, a
   command for the world and one per door, lift or item box; a command's instances are the light's visible faces (an
@@ -675,7 +673,7 @@ Alpha 255 where a face has directions, 0 elsewhere (the shader keeps the guess t
 the lightmap for the world and brush models (`r_world.c`); `ShadowFlags` 128 tells the shader a map has one and
 `vr_deluxemap` is on (`vr_lighting.cpp`).
 
-**The shader** (`gl_shaders.h`, world fragment shader, `LuxDirection`, `LuxLight`): the s axis on the face is the
+**The shader** (the world's fragment shader, `LuxDirection`, `LuxLight`): the s axis on the face is the
 gradient of the texture coordinate, from the same screen derivatives the bumps' frame comes from (exact on flat faces,
 the same in both eyes, turning with a rotating brush model); the filtered direction is shorter where its luxels
 disagree, and leans less. It is kept within 50 degrees of the normal (the shading divides by `dot(n, l)`: at 60 the lit
