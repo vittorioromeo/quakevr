@@ -89,9 +89,11 @@
 #include "Zancle/Base/Strlen.hpp"
 #include "Zancle/Base/Strstr.hpp"
 #include "Zancle/Container/AnkerlUnorderedDense.hpp"
+#include "Zancle/Container/SmallVector.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "vr_api_render.h"
+#include "vr_mem.hpp"
 
 
 using namespace qvr;
@@ -1068,6 +1070,29 @@ extern "C" void VR_AliasInstance(const entity_t* e, const float matrix[16], cons
     }
 }
 
+namespace
+{
+struct AliasUploadScratch
+{
+    za::Vector<unsigned char>  vertices, indices;
+    za::Vector<unsigned short> flameRefs;
+
+    auto members()
+    {
+        return qvr::mem::list(vertices, indices, flameRefs);
+    }
+};
+qvr::mem::Scratch<AliasUploadScratch> aliasUpload{"alias mesh upload"};
+} // namespace
+
+extern "C" qvr_alias_upload_t VR_AliasUploadBuffers(size_t vertexBytes, size_t indexBytes, size_t flameCount)
+{
+    aliasUpload.vertices.assign(vertexBytes, za::U8{0}); // Zero the padding between streams on every upload.
+    aliasUpload.indices.resize(indexBytes);
+    aliasUpload.flameRefs.resize(flameCount);
+    return {aliasUpload.vertices.data(), aliasUpload.indices.data(), flameCount ? aliasUpload.flameRefs.data() : nullptr};
+}
+
 // Muzzle flashes and the zero blend (round 20). A view model's flash (Quake's nailguns and launchers, the shotguns'
 // generated flames: improve_weapons.py flame) is triangles collapsed into one point in frame 0 that open out in the
 // firing frames. The two-handed recoil damping pulls every vertex towards frame 0, which shrank the flash with the
@@ -1100,19 +1125,23 @@ extern "C" void VR_AliasFlameRefs(const void* aliashdr, unsigned short* refs)
         return p[0] | p[1] << 8 | p[2] << 16;
     };
 
-    ankerl::unordered_dense::map<int, za::Vector<int>> clusters; // by their point in frame 0
+    ankerl::unordered_dense::map<int, za::SmallVector<int, 12>> clusters; // by their point in frame 0
     for (int t = 0; t + 2 < hdr->numindexes; t += 3)
     {
         const int a = indexes[t], b = indexes[t + 1], c = indexes[t + 2];
         if (a < n && b < n && c < n && key(a) == key(b) && key(a) == key(c))
         {
-            za::Vector<int>& cluster = clusters[key(a)];
+            auto& cluster = clusters[key(a)];
             cluster.pushBackMultiple(a, b, c);
         }
     }
 
-    za::Vector<bool> flash(static_cast<za::SizeT>(n), false);
-    za::Vector<int>  points; // a vertex of each flash
+    if (clusters.empty())
+    {
+        return; // refs are already zero on models with no collapsed triangles
+    }
+    za::Vector<bool>        flash(static_cast<za::SizeT>(n), false);
+    za::SmallVector<int, 4> points; // a vertex of each flash
     for (auto& [k, cluster] : clusters)
     {
         za::quickSort(cluster.begin(), cluster.end());

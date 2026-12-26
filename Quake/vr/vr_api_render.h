@@ -449,6 +449,14 @@ extern "C"
                               const void* aliashdr,
                               unsigned*   out); // GL_MakeAliasModelDisplayLists: per pose and vertex, its dequantised
                                                 // offset from the stored bytes (vr_mdldequant.cpp)
+    // CPU staging for GLMesh_LoadVertexBuffer. Valid until the next upload on the render thread.
+    typedef struct
+    {
+        unsigned char*  vertices;
+        unsigned char*  indices;
+        unsigned short* flameRefs;
+    } qvr_alias_upload_t;
+    qvr_alias_upload_t VR_AliasUploadBuffers(size_t vertexBytes, size_t indexBytes, size_t flameCount);
     void VR_AliasFlameRefs(const void* aliashdr, unsigned short* refs); // GLMesh_LoadVertexBuffer: per VBO vertex, 0 or
                                                                         // 1 + the gun vertex a muzzle flash's vertex rides on
     void VR_AliasMorph(const struct entity_s* e,
