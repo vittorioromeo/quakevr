@@ -273,7 +273,8 @@ void VR_PostDraw (qvk_cmd *c, const r_view_t *v)
 {
 	const qvk_image_desc *from = qvk_image_info (v->composite);
 	const float w = (float) q_max (from->width, 1), h = (float) q_max (from->height, 1);
-	const int variant = 0; // softemu's palette (q_min ((int) softemu, 2)) once gl_texmgr.c has it on this side: PaletteLUT_, PaletteBuffer
+	const int variant = q_min ((int) softemu, 2);
+	const qvk_bind palette = {0, GLPalette_Range (GLPalette_Postprocess ())}; // softemu's colours
 	qvk_block_postprocess b = {0};
 	float gamma = vid_gamma.value;
 	float contrast = q_min (2.0f, q_max (1.0f, vid_contrast.value));
@@ -291,7 +292,8 @@ void VR_PostDraw (qvk_cmd *c, const r_view_t *v)
 	b.SceneMap[3] = 0.5f / h;
 	b.BloomMap[0] = b.BloomMap[1] = 1.f;
 	b.GammaTexture_ = qvk_sample (v->composite, QVK_NEAREST);
-	qvk_draw (c, &(qvk_draw_desc) {.state = &poststates[variant], .block = &b, .blocksize = sizeof (b), .count = 3});
+	b.PaletteLUT_ = gl_palette_lut;
+	qvk_draw (c, &(qvk_draw_desc) {.state = &poststates[variant], .block = &b, .blocksize = sizeof (b), .storage = &palette, .numstorage = variant ? 1 : 0, .count = 3});
 }
 // QVR END
 
