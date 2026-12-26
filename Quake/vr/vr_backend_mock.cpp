@@ -2494,7 +2494,8 @@ private:
     // resampled into them), in the form that eyeImageLayers tells; made again between frames when that changes.
     void ensureImages()
     {
-        const int layers = qvk_device()->tiler || vr_stereo_single.value != 0.f ? 2 : 1;
+        const int rule = qvk_device()->tiler || vr_stereo_single.value != 0.f ? 2 : 1;
+        const int layers = vr_mock_eye_layers.value > 0.f ? za::min(static_cast<int>(vr_mock_eye_layers.value), 2) : rule;
         if (images[0].id && layers == layers_)
         {
             return;

@@ -991,6 +991,9 @@ QVR_CVAR(vr_mock_eye_size, "1024", CVAR_NONE)
 // Mock backend: its eye images' height when not square (a headset's: VD's Ultra on a Quest 3 is 2688 x 2784; 0: square,
 // vr_mock_eye_size; read when the images are made). The GPU benchmark's (BENCHMARKS.md, "GPU benchmark").
 QVR_CVAR(vr_mock_eye_height, "0", CVAR_NONE)
+// Mock backend: the layers of its eye images whatever the backend's rule says (0: the rule: one image of two layers on a
+// tiler and with vr_stereo_single, else an image an eye; 1: an image an eye; 2: one of two layers). To test every way.
+QVR_CVAR(vr_mock_eye_layers, "0", CVAR_NONE)
 // Mock backend: the display's refresh it reports, Hz (a runtime's predicted display period: dynamic resolution's budget,
 // the FPS gadget's; 0: none, as before: dynres then assumes 90 Hz).
 QVR_CVAR(vr_mock_refresh, "0", CVAR_NONE)
