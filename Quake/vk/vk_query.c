@@ -407,14 +407,15 @@ bool qvk_query_done (qvk_query q, uint64_t out[4])
 	return true;
 }
 
-// The pass that they are in is interrupted (a qvk_read), or the command buffer ends: counts end, and go on in the next one as
-// another part of the same query. A time runs through. Called before the render pass or the command buffer ends.
-void vk_query_break (qvk_cmd *c)
+// Counts end, and go on in the next command buffer as another part of the same query; a time runs through. inpass: a pass is
+// interrupted (a qvk_read) and its render pass is about to end: only those begun in it, the others may not end there. Else the
+// command buffer is about to end: all that are left.
+void vk_query_break (qvk_cmd *c, bool inpass)
 {
 	stream_t *st = &streams[c->stream];
 	int		  i;
 	for (i = 0; i < st->numopen; i++)
-		if (st->open[i].part >= 0)
+		if (st->open[i].part >= 0 && (st->open[i].step >= 0 || !inpass))
 			EndPart (c, &st->open[i]);
 }
 
