@@ -198,3 +198,10 @@ vr/vr_amb_sunvol.cpp
 vr/vr_amb_sunvol.hpp
 vr/vr_amb_webs.cpp
 vr/vr_amb_webs.hpp
+
+
+# E6: lights and shadow maps
+vr/vr_lighting.cpp
+vr/vr_shadows.cpp
+vr/vr_ropeshadow.cpp
+vr/vr_geomod_draw.cpp

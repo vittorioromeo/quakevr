@@ -3,7 +3,6 @@
 #include <stdbool.h>
 #include "r_passes.h"
 // ---- E6
-void VR_ShadowMaps_Frame (const r_view_t *views, int count) { (void) views, (void) count; }
 // ---- E7
 void VR_EnvCubes_Frame (const r_view_t *views, int count) { (void) views, (void) count; }
 // ---- E8

@@ -537,6 +537,8 @@ extern gpuframedata_t r_framedata;
 
 void R_AnimateLight (void);
 struct r_view_s;
+void R_RestoreViewEntities (void); // QVR: undo R_AddShadowStatics
+void R_AddShadowStatics (const struct r_view_s *views, int count); // QVR: round PVS, before R_MarkSurfaces
 void R_MarkSurfaces (const struct r_view_s *v); // QVR: the view: its eyes, its frustum
 // QVR BEGIN: the world's cull and lit splits for the VR lights and the ES profile
 const byte *R_ViewVis (void); // QVR: the PVS R_MarkSurfaces chose for the view (VR_WorldLightsCheck)

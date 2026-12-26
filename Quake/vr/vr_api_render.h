@@ -151,12 +151,10 @@ extern "C"
                                            // multipliers, steps, fade distance; x 0: off)
     float VR_BloodReliefFrame(void); // R_SetupView: how much blood follows the textures' relief (BloodInfo.y, 0 off)
     void  VR_BloodSheenFrame(float out[4]); // R_SetupView: wet/glossy blood decal sheen (BloodSheen: min, max, dry, on)
-    void  VR_BindDecals(void);     // R_DrawBrushModels_Real: their buffers (3, 4) and atlas (unit 14) for the world's
-                                   // shader; the permanent decals' table (10) and atlas (unit 18)
-    void VR_GeomodBoxesBind(void); // R_DrawBrushModels_Real: the carved world's boxes (vr/vr_geomod_draw.cpp): their
-                                   // buffer on binding 11 (uploaded when they change), the solid world's shader
-                                   // discarding the world's own fragments inside them
-    int VR_GeomodBoxesCount(void); // ... how many there are (r_world.c: the pre-pass's program, while any are)
+    void  VR_BindDecals(void);      // R_DrawBrushModels_Real: their buffers (3, 4) and atlas (unit 14) for the world's
+                                    // shader; the permanent decals' table (10) and atlas (unit 18)
+    qvk_range VR_GeomodBoxes(void); // QVK_VS_HOLES: the carved world's boxes, for the world and shadow casters
+    int       VR_GeomodBoxesCount(void); // ... how many there are (r_world.c: the pre-pass's program, while any are)
     // ... 1 in the first frame a world is drawn while the destructible world is on (`world`: cl.worldmodel, `frame`:
     // r_framecount): the pre-pass draws with the holes' program there, behind the loading screen, not first at the
     // first crater (a program's first draw: ~12 ms of the PC's driver; grassblast)
@@ -513,7 +511,7 @@ extern "C"
                                                               // none): the held weapons' sights (vr_weapon_glow)
     void VR_AliasLightCurve(float lightcolor[3]); // R_SetupAliasLighting, before the minimum light: the lightmap contrast
     int  VR_ModelDlightsPerPixel(void); // R_SetupAliasLighting: nonzero to skip adding dynamic lights (the shader does)
-    void VR_RenderShadowMaps(void);     // R_SetupView, before R_PushDlights (once per frame)
+    void VR_ShadowView(struct r_view_s* v); // R_SetupView: the two shadow atlases for this round
     struct gpulight_s;
     void VR_DlightShadow(int                index,
                          struct gpulight_s* out); // R_PushDlights, per light sent: its shadow (and a spot light's cone)
@@ -524,7 +522,6 @@ extern "C"
                            int overbright); // r_alias.c (C5f): a light's share at a point as the models' per-pixel loop
                                             // gives it, facing it (its falloff, cone)
     void VR_PushPortalLights(void);
-    void VR_AliasShadowClip(void);  // the alias depth program has just been bound
     void VR_PushMapLights(void);    // R_PushDlights, after the dynamic lights
     void VR_WorldLightsCheck(void); // R_PushDlights, after every light: whether one reaches the world's surfaces (C4t)
     int  VR_WorldUnlitDecalTwin(void); // qworld: retro decals keep the unlit form (vr_gl_world_unlit not 0)

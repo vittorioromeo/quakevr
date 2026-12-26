@@ -2,7 +2,7 @@
 // (vr_rope_shadows: Off, your flashlight's, or every shadowed dynamic light's: rockets, explosions, muzzle flashes, the
 // taken torches). Each rope near such a light is a plain tube round its drawn curve (a chain's a little thinner than
 // its links: light passes through them), made once a shadow pass for every light and drawn depth only into the light's
-// tiles of the shadow atlas (vr_lighting.cpp VR_RenderShadowMaps), after its world, doors and models: a draw a run of
+// tiles of the shadow atlas (vr_lighting.cpp VR_ShadowMaps_Frame), after its world, doors and models: a draw a run of
 // ropes a tile, no lighting. The pass is per light, never per eye (one in VR, multiview or not). The map lights' cached
 // shadows are not touched (their moving casters only: monsters, you).
 //
@@ -18,8 +18,6 @@ namespace qvr::ropeshadow
 {
 
 void init(); // the commands
-// In a map's load (VR_NewMap's prewarm): the depth program made, when Rope Shadows is on (no first-use hitch).
-void warm();
 // The setting (vr_rope_shadows), or the test's or bench's forced mode while one runs: 0 Off, 1 Flashlight, 2 All.
 [[nodiscard]] int mode();
 
