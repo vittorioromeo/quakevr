@@ -82,7 +82,19 @@ us a draw on the fastest core, beyond a draw with push constants alone (0.15); u
 
 - About 1.0 us a pushed texture and 1.4 a storage buffer; an update template changes nothing. 300 draws with three pushed textures take 1 ms, with 8 pushed buffers 3.5 ms. On the GPU a push costs what a set does.
 - Push constants, sets, pipelines and dynamic states cost what they do on the Quest 3 (0.20, 0.27, 0.35, 0.31 a draw).
-- The section `pushes` hasn't run on the Quest 3: its 0.57 us is from `record`, whose same line gives 3.4 to 3.8 here.
+- **The same section on the Quest 3 and the PC** (2026-12-26, medians of 3 runs, us a draw beyond a draw with push constants alone):
+
+| | PC (RTX 4090) | Quest 3 |
+|---|---|---|
+| 3 storage buffers pushed, layout of 3 | 0.04 | 0.65 |
+| a set written on the spot, layout of 3 | 0.15 | 0.64 |
+| 3 storage buffers pushed, **the game's layout of 27** | **0.04** | 1.25 |
+| one of the three pushed, the others stay | 0.01 | 1.02 |
+| a set written on the spot, layout of 27 | 0.13 | **0.70** |
+| allocated from a pool and written | 0.17 | 0.88 |
+| a ready set | 0.02 | 0.10 |
+
+  On the Quest 3 a push pays for the size of the layout, not only for what is pushed. So decision 8: the PC pushes, every Quest has sets of its own. The layout of 27 hasn't run on the Quest Pro.
 
 ## 7. The runtime's images (`probe_xr`)
 
@@ -119,7 +131,7 @@ Runtime "Oculus 210.175.0". Three starts: one with mutable sRGB images and 20 ro
 ## 9. Not measured
 
 - **The design's own form in the runtime's images**: three steps, one pass against an eye a pass, at every level (`run_xr.py -- --only=frames --chain --unorm`, three starts). First thing to run when the headset is back.
-- What **one** pushed descriptor costs in a layout of 27, as DESIGN.md plans set 2.
+- What the layout of 27 costs here (`pushes`; the Quest 3's numbers are in section 6). It decides nothing any more: a push was the dearer way in the small layouts already.
 - A second worker's repeats of: pushes, `record`, world with single branches, the runtime's images.
 - How coarse medium foveation is, one pass against an eye a pass. The headset worn. Nothing here ran on a Quest 2.
 - The world with lights and the models with data, in runs that end ok (`--shader=world_lights --only=draws --alone`, without `--compiles`).

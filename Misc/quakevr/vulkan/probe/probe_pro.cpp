@@ -726,6 +726,92 @@ void testPushes(Base& base)
         }});
     }
 
+    // The game's own set 2 (DESIGN.md, section 4): one layout of 27 for every program, of which a draw uses a few.
+    {
+        std::vector<Binding> all;
+
+        for (uint32_t k = 0; k < 16; ++k)
+        {
+            all.push_back({k, storage});
+        }
+
+        for (uint32_t k = 16; k < 24; ++k)
+        {
+            all.push_back({k, VK_DESCRIPTOR_TYPE_STORAGE_IMAGE});
+        }
+
+        all.push_back({.binding = 24, .type = VK_DESCRIPTOR_TYPE_INPUT_ATTACHMENT, .stages = VK_SHADER_STAGE_FRAGMENT_BIT});
+        all.push_back({.binding = 25, .type = VK_DESCRIPTOR_TYPE_INPUT_ATTACHMENT, .stages = VK_SHADER_STAGE_FRAGMENT_BIT});
+        all.push_back({31, uniform});
+
+        const VkDescriptorSetLayout pushSet    = base.makeSetLayout(all, VK_DESCRIPTOR_SET_LAYOUT_CREATE_PUSH_DESCRIPTOR_BIT_KHR);
+        const VkPipelineLayout      pushLayout = base.makePipelineLayout({pushSet}, 16);
+        const VkPipeline            pushed     = pipelineOf(pushLayout, "probe_pro.frag.buffers3");
+        ways.push_back({"3 storage buffers of a layout of 27, pushed", pushLayout, pushed, [&, pushLayout](VkCommandBuffer cmd, uint32_t draw)
+        {
+            std::array<VkWriteDescriptorSet, 8> writes;
+            writesOf(writes, VK_NULL_HANDLE, storage, 3, draw);
+            vkCmdPushDescriptorSetKHR(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, pushLayout, 0, 3, writes.data());
+        }});
+        ways.push_back({"1 storage buffer of a layout of 27, pushed, two stay", pushLayout, pushed, [&, pushLayout](VkCommandBuffer cmd, uint32_t draw)
+        {
+            std::array<VkWriteDescriptorSet, 8> writes;
+            writesOf(writes, VK_NULL_HANDLE, storage, 3, draw);
+            vkCmdPushDescriptorSetKHR(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, pushLayout, 0, draw == 0 ? 3 : 1, writes.data());
+        }});
+
+        const VkDescriptorSetLayout  setLayout = base.makeSetLayout(all, 0);
+        const VkPipelineLayout       layout    = base.makePipelineLayout({setLayout}, 16);
+        const VkPipeline             pipeline  = pipelineOf(layout, "probe_pro.frag.buffers3");
+        std::vector<VkDescriptorSet> sets;
+
+        for (uint32_t i = 0; i < drawCount; ++i)
+        {
+            sets.push_back(base.makeSet(setLayout));
+        }
+
+        // (one that changed or all three: a set of the draw's own needs every descriptor that the program uses)
+        ways.push_back({"3 storage buffers of a layout of 27, a set written on the spot", layout, pipeline,
+                        [&, layout, sets](VkCommandBuffer cmd, uint32_t draw)
+        {
+            std::array<VkWriteDescriptorSet, 8> writes;
+            writesOf(writes, sets[draw], storage, 3, draw);
+            vkUpdateDescriptorSets(base.device, 3, writes.data(), 0, nullptr);
+            vkCmdBindDescriptorSets(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, layout, 0, 1, &sets[draw], 0, nullptr);
+        }});
+
+        const std::array<VkDescriptorPoolSize, 4> sizes{{{storage, 16 * drawCount},
+                                                         {VK_DESCRIPTOR_TYPE_STORAGE_IMAGE, 8 * drawCount},
+                                                         {VK_DESCRIPTOR_TYPE_INPUT_ATTACHMENT, 2 * drawCount},
+                                                         {uniform, drawCount}}};
+        const VkDescriptorPoolCreateInfo          setsInfo{.sType         = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO,
+                                                           .maxSets       = drawCount,
+                                                           .poolSizeCount = static_cast<uint32_t>(sizes.size()),
+                                                           .pPoolSizes    = sizes.data()};
+        VkDescriptorPool                          setPool = VK_NULL_HANDLE;
+        PROBE_VK(vkCreateDescriptorPool(base.device, &setsInfo, nullptr, &setPool));
+        base.atExit([device = base.device, setPool] { vkDestroyDescriptorPool(device, setPool, nullptr); });
+        ways.push_back({"3 storage buffers of a layout of 27, a set allocated and written", layout, pipeline,
+                        [&, layout, setLayout, setPool](VkCommandBuffer cmd, uint32_t draw)
+        {
+            if (draw == 0)
+            {
+                PROBE_VK(vkResetDescriptorPool(base.device, setPool, 0));
+            }
+
+            const VkDescriptorSetAllocateInfo one{.sType              = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO,
+                                                  .descriptorPool     = setPool,
+                                                  .descriptorSetCount = 1,
+                                                  .pSetLayouts        = &setLayout};
+            VkDescriptorSet                   set = VK_NULL_HANDLE;
+            PROBE_VK(vkAllocateDescriptorSets(base.device, &one, &set));
+            std::array<VkWriteDescriptorSet, 8> writes;
+            writesOf(writes, set, storage, 3, draw);
+            vkUpdateDescriptorSets(base.device, 3, writes.data(), 0, nullptr);
+            vkCmdBindDescriptorSets(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, layout, 0, 1, &set, 0, nullptr);
+        }});
+    }
+
     const VkCommandPoolCreateInfo poolInfo{.sType            = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO,
                                            .flags            = VK_COMMAND_POOL_CREATE_TRANSIENT_BIT,
                                            .queueFamilyIndex = base.queues[0].family};
