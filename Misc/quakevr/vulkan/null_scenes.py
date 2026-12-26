@@ -59,7 +59,7 @@ def run(scene, args, lane):
     problems = [] if re.search(r"^NULL_DONE", console, re.M) else ["it never got to the end of its frames"]
     if scene.until and not re.search(scene.until, console):
         problems.append("no line like %r" % scene.until)
-    wrote = len(re.findall(r"^Wrote (?:eyeshots|screenshots)/\S+\.png", console, re.M))
+    wrote = len(re.findall(r"^(?:Wrote|loading panel: saved) (?:eyeshots|screenshots)/\S+\.png", console, re.M))
     if not args.undrawn and wrote != len(scene.files()):
         problems.append("%d pictures of %d" % (wrote, len(scene.files())))
     problems += sorted(set(BAD.findall(text + "\n" + console)))[:4]

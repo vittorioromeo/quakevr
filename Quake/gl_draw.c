@@ -46,7 +46,8 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "gl_texmgr.h"
 #include "glquake.h"
 #include "vr/vr_alloccount.h"
-#include "q_gl.h"
+#include "r_passes.h"
+#include "qvk_programs.h"
 #include "vr/vr_api_client.h"
 #include "cvar_type.h"
 #include "vr/vr_api_render.h"
@@ -146,7 +147,18 @@ typedef struct guivertex_t {
 
 static int numbatchquads = 0;
 static guivertex_t batchverts[4 * MAX_BATCH_QUADS];
-static GLushort batchindices[6 * MAX_BATCH_QUADS];
+// QVR BEGIN: Vulkan: where the batch goes (Draw_BatchPass)
+typedef struct
+{
+	qvk_buffer	indices;	// two triangles a quad, for as many quads as a batch holds
+	qvk_cmd		*window;	// the window's pass, begun by Draw_BeginWindow (NULL: not open)
+	qboolean	clipped;	// Draw_SetClipRect is on, with this rectangle
+	qvk_rect	clip;
+	qboolean	lost;		// quads came without a pass: said once
+	qboolean	noarea;		// the window has no pixels: its 2D is dropped without a word
+} drawpass_t;
+static drawpass_t	drawpass; // seat-shared: the 2D batch's (one at a time, as batchverts)
+// QVR END
 
 glcanvas_t glcanvas;
 // QVR BEGIN: the flat screen's VR menu panel and the menus' recolour (VR_MenuFlatViewport, Draw_SetMenuRecolor)
@@ -581,11 +593,14 @@ Draw_Init -- johnfitz -- rewritten
 void Draw_Init (void)
 {
 	int i;
+	uint16_t *batchindices = (uint16_t *) VR_HeapMalloc (sizeof (uint16_t) * 6 * MAX_BATCH_QUADS); // QVR: Vulkan: (a static array)
 
 	Cvar_RegisterVariable (&scr_conalpha);
 	Cvar_RegisterVariable (&scr_conbrightness);
 
 	// init quad indices
+	if (!batchindices) // QVR: Vulkan
+		Sys_Error ("Draw_Init: out of memory");
 	for (i = 0; i < MAX_BATCH_QUADS; i++)
 	{
 		batchindices[i*6 + 0] = i*4 + 0;
@@ -595,6 +610,10 @@ void Draw_Init (void)
 		batchindices[i*6 + 4] = i*4 + 2;
 		batchindices[i*6 + 5] = i*4 + 3;
 	}
+	// QVR BEGIN: Vulkan: in a buffer of their own, sent once
+	drawpass.indices = qvk_buffer_create ("2D quads", sizeof (batchindices[0]) * 6 * MAX_BATCH_QUADS, batchindices);
+	VR_HeapFree (batchindices);
+	// QVR END
 
 	// clear scrap and allocate gltextures
 	memset(scrap_allocated, 0, sizeof(scrap_allocated));
@@ -619,7 +638,48 @@ void Draw_Init (void)
 //
 //==============================================================================
 
+// QVR BEGIN: Vulkan: the batch's draws by qvk, into the pass that is open: the window's (below) or a canvas's (vr_gfx_gl.cpp)
+static const qvk_state draw_states[3] = {
+	{.program = QVK_GUI, .vertex = QVK_V_GUI, .blend = QVK_BLEND_ALPHA, .cull = QVK_CULL_NONE},
+	{.program = QVK_GUI, .vertex = QVK_V_GUI, .blend = QVK_BLEND_CANVAS, .cull = QVK_CULL_NONE},
+	{.program = QVK_GUI, .vertex = QVK_V_GUI, .blend = QVK_BLEND_MUL, .cull = QVK_CULL_NONE},
+};
+
+/*
+================
+Draw_BatchPass -- QVR: Vulkan: the pass that the batch goes into; NULL: nothing of it can be seen
+================
+*/
+static qvk_cmd *Draw_BatchPass (void)
+{
+	qvk_cmd *c = R_OpenPass (NULL);
+	if (!c && !drawpass.lost && !drawpass.noarea)
+	{
+		drawpass.lost = true;
+		Con_SafePrintf ("\x02Warning: Draw_Flush: 2D drawn while no pass is open (GL_Set2D or gfx::begin2D comes first)\n");
+	}
+	return drawpass.clipped && (drawpass.clip.w <= 0 || drawpass.clip.h <= 0) ? NULL : c;
+}
+
+/*
+================
+Draw_Quads -- QVR: Vulkan: `count` of the uploaded quads from the `first` on, one texture
+================
+*/
+static void Draw_Quads (qvk_cmd *c, gltexture_t *tex, qvk_range vertices, int first, int count)
+{
+	const int		blend = glcanvas.blendmode == QVK_BLEND_MUL ? 2 : VR_CanvasBlend () ? 1 : 0;
+	qvk_block_gui	block = {.Tex_ = TexMgr_Use (tex)};
+	qvk_draw_desc	draw = {.state = &draw_states[blend], .block = &block, .blocksize = sizeof (block), .vertices = {vertices},
+		.indices = qvk_all (drawpass.indices), .indexbytes = 2, .count = 6 * count, .first = 6 * first};
+	memcpy (block.MenuRecolor, draw_menurecolor, sizeof (block.MenuRecolor)); // the menus' colours (Draw_SetMenuRecolor)
+	if (drawpass.clipped)
+		draw.scissor = drawpass.clip;
+	qvk_draw (c, &draw);
+}
+
 #include "vr/iw/gl_draw_group.c" // QVR (drawcalls): the 2D quads grouped by texture where they do not overlap (vr_draw_merge 2)
+// QVR END
 
 /*
 ================
@@ -628,8 +688,7 @@ Draw_Flush
 */
 void Draw_Flush (void)
 {
-	GLuint buf;
-	GLbyte *ofs;
+	qvk_cmd *c; // QVR: Vulkan
 
 	if (!numbatchquads)
 		return;
@@ -644,20 +703,11 @@ void Draw_Flush (void)
 	if (scrap_dirty && glcanvas.texture == scrap_texture)
 		Scrap_Upload ();
 
-	GL_UseProgram (glprogs.gui);
-	GL_Uniform4fvFunc (0, 1, draw_menurecolor); // QVR: the menus' colours (Draw_SetMenuRecolor)
-	GL_SetState (glcanvas.blendmode | GLS_NO_ZTEST | GLS_NO_ZWRITE | GLS_CULL_NONE | GLS_ATTRIBS(3));
-	GL_Bind (GL_TEXTURE0, glcanvas.texture);
-
-	GL_Upload (GL_ARRAY_BUFFER, batchverts, sizeof(batchverts[0]) * 4 * numbatchquads, &buf, &ofs);
-	GL_BindBuffer (GL_ARRAY_BUFFER, buf);
-	GL_VertexAttribPointerFunc (0, 2, GL_FLOAT, GL_FALSE, sizeof(batchverts[0]), ofs + offsetof(guivertex_t, pos));
-	GL_VertexAttribPointerFunc (1, 2, GL_FLOAT, GL_FALSE, sizeof(batchverts[0]), ofs + offsetof(guivertex_t, uv));
-	GL_VertexAttribPointerFunc (2, 4, GL_UNSIGNED_BYTE, GL_TRUE, sizeof(batchverts[0]), ofs + offsetof(guivertex_t, color));
-
-	GL_Upload (GL_ELEMENT_ARRAY_BUFFER, batchindices, sizeof(batchindices[0]) * 6 * numbatchquads, &buf, &ofs);
-	GL_BindBuffer (GL_ELEMENT_ARRAY_BUFFER, buf);
-	glDrawElements (GL_TRIANGLES, numbatchquads * 6, GL_UNSIGNED_SHORT, ofs);
+	// QVR BEGIN: Vulkan
+	c = Draw_BatchPass ();
+	if (c)
+		Draw_Quads (c, glcanvas.texture, qvk_upload (batchverts, sizeof (batchverts[0]) * 4 * numbatchquads), 0, numbatchquads);
+	// QVR END
 
 	numbatchquads = 0;
 }
@@ -696,7 +746,7 @@ static gltexture_t *Draw_CharsTexture (void)
 Draw_SetBlending
 ================
 */
-static void Draw_SetBlending (unsigned blend)
+static void Draw_SetBlending (qvk_blend blend) // QVR: Vulkan
 {
 	if (blend == glcanvas.blendmode)
 		return;
@@ -1201,7 +1251,7 @@ void Draw_PartialFadeScreen (float x0, float x1, float y0, float y1, float alpha
 		float clr[3];
 		Draw_SetTexture (whitetexture);
 		/* first pass */
-		Draw_SetBlending (GLS_BLEND_MULTIPLY);
+		Draw_SetBlending (QVK_BLEND_MUL); // QVR: Vulkan
 		s = 1.f - CLAMP (0.f, alpha, 0.5f) * 2.f;
 		clr[0] = LERP (0.56f, 1.f, s);
 		clr[1] = LERP (0.43f, 1.f, s);
@@ -1213,7 +1263,7 @@ void Draw_PartialFadeScreen (float x0, float x1, float y0, float y1, float alpha
 		Draw_SetVertex (verts++, x1, y0, u1*smax, v0*tmax);
 		Draw_SetVertex (verts++, x0, y0, u0*smax, v0*tmax);
 		/* second pass */
-		Draw_SetBlending (GLS_BLEND_ALPHA);
+		Draw_SetBlending (QVK_BLEND_ALPHA); // QVR: Vulkan
 		s = CLAMP (0.f, alpha, 1.f);
 		s = (sqrt (s) + s) * 0.5f;	// ~0.6 with scr_menubgalpha 0.5
 		GL_SetCanvasColor (0.095f, 0.08f, 0.045f, s);
@@ -1233,13 +1283,13 @@ void Draw_PartialFadeScreen (float x0, float x1, float y0, float y1, float alpha
 		Draw_SetTexture (winquakemenubg);
 		if (alpha >= 0.5f)
 		{
-			Draw_SetBlending (GLS_BLEND_MULTIPLY);
+			Draw_SetBlending (QVK_BLEND_MUL); // QVR: Vulkan
 			s = 2.f - q_min (1.f, alpha) * 2.f;
 			GL_PushCanvasColor (s, s, s, 1.f);
 		}
 		else
 		{
-			Draw_SetBlending (GLS_BLEND_ALPHA);
+			Draw_SetBlending (QVK_BLEND_ALPHA); // QVR: Vulkan
 			s = q_max (0.f, alpha) * 2.f;
 			GL_PushCanvasColor (0.f, 0.f, 0.f, s);
 		}
@@ -1247,7 +1297,7 @@ void Draw_PartialFadeScreen (float x0, float x1, float y0, float y1, float alpha
 	else // MENUBG_GLQUAKE
 	{
 		Draw_SetTexture (whitetexture);
-		Draw_SetBlending (GLS_BLEND_ALPHA);
+		Draw_SetBlending (QVK_BLEND_ALPHA); // QVR: Vulkan
 		GL_PushCanvasColor (0.f, 0.f, 0.f, alpha);
 	}
 
@@ -1257,7 +1307,7 @@ void Draw_PartialFadeScreen (float x0, float x1, float y0, float y1, float alpha
 	Draw_SetVertex (verts++, x1, y0, u1*smax, v0*tmax);
 	Draw_SetVertex (verts++, x0, y0, u0*smax, v0*tmax);
 
-	Draw_SetBlending (GLS_BLEND_ALPHA);
+	Draw_SetBlending (QVK_BLEND_ALPHA); // QVR: Vulkan
 	GL_PopCanvasColor ();
 
 	Sbar_Changed();
@@ -1313,8 +1363,10 @@ void Draw_SetClipRect (float x, float y, float width, float height)
 	// QVR END
 
 	Draw_Flush ();
-	glEnable (GL_SCISSOR_TEST);
-	glScissor (x, y2, x2 - x, y - y2);
+	// QVR BEGIN: Vulkan
+	drawpass.clipped = true;
+	drawpass.clip = (qvk_rect) {(int) x, (int) y2, (int) (x2 - x), (int) (y - y2)};
+	// QVR END
 }
 
 /*
@@ -1325,7 +1377,7 @@ Draw_ResetClipping
 void Draw_ResetClipping (void)
 {
 	Draw_Flush ();
-	glDisable (GL_SCISSOR_TEST);
+	drawpass.clipped = false; // QVR: Vulkan
 }
 
 #define CANVAS_ALIGN_LEFT		0.f
@@ -1476,6 +1528,22 @@ void Draw_GetTransformBounds (const drawtransform_t *transform, float *left, flo
 }
 
 #include "vr/iw/gl_draw_canvaspixels.c" // QVR: a canvas spot in the 2D pass's pixels (the tests: M_DialogBox) (moved out as it was)
+// QVR BEGIN: Vulkan
+/*
+================
+Draw_Viewport -- QVR: Vulkan: the flat screen's VR menu panel's part of the window (VR_MenuFlatViewport), or all of it
+================
+*/
+static void Draw_Viewport (void)
+{
+	int fx, fy, fw, fh;
+	qvk_rect r = {glx, gly, glwidth, glheight};
+	if (glcanvas_menupanel && VR_MenuFlatViewport (&fx, &fy, &fw, &fh))
+		r = (qvk_rect) {glx + fx, gly + glheight - fy - fh, fw, fh};
+	qvk_viewports (drawpass.window, &r, 1);
+}
+// QVR END
+
 /*
 ================
 GL_SetCanvas -- johnfitz -- support various canvas types
@@ -1495,11 +1563,9 @@ void GL_SetCanvas (canvastype newcanvas)
 	if (panel || glcanvas_menupanel)
 	{
 		Draw_Flush ();
-		if (panel)
-			glViewport (glx + fx, gly + glheight - fy - fh, fw, fh);
-		else
-			glViewport (glx, gly, glwidth, glheight);
 		glcanvas_menupanel = panel;
+		if (drawpass.window) // (Draw_BeginWindow sets it otherwise)
+			Draw_Viewport ();
 	}
 	// QVR END
 
@@ -1507,6 +1573,66 @@ void GL_SetCanvas (canvastype newcanvas)
 	Draw_GetCanvasTransform (glcanvas.type, &glcanvas.transform);
 	Draw_GetTransformBounds (&glcanvas.transform, &glcanvas.left, &glcanvas.top, &glcanvas.right, &glcanvas.bottom);
 }
+
+// QVR BEGIN: Vulkan: the window's pass for the 2D, and the clip rectangle and viewport that its draws carry
+/*
+================
+Draw_BeginWindow -- QVR: Vulkan: the window's pass opened, over what R_WindowTarget holds, in the window's part that glx to
+glheight are (a seat's tile); open already: nothing. Whatever is drawn over the window goes into it, the batch as gfx::'s.
+================
+*/
+void Draw_BeginWindow (void)
+{
+	const qvk_view	none = {0};
+	qvk_pass		pass = {.name = "2D", .area = {glx, gly, glwidth, glheight}};
+	if (drawpass.window)
+		return;
+	drawpass.noarea = glwidth <= 0 || glheight <= 0;
+	if (drawpass.noarea)
+		return;
+	pass.color[0].image = R_WindowTarget ();
+	drawpass.window = R_BeginPass (QVK_WINDOW, &pass, 1, NULL);
+	if (!drawpass.window)
+		return;
+	qvk_set_view (drawpass.window, &none);
+	if (glcanvas_menupanel)
+		Draw_Viewport ();
+}
+
+/*
+================
+Draw_EndWindow -- QVR: Vulkan: what is batched drawn, the window's pass closed; not open: nothing. Before anything that has
+a pass of its own in the window's stream (a canvas, the post-process), and before a seat's view.
+================
+*/
+void Draw_EndWindow (void)
+{
+	if (!drawpass.window)
+	{
+		if (drawpass.noarea) // (else it would go into the next pass that opens)
+			Draw_Flush ();
+		drawpass.noarea = false;
+		return;
+	}
+	Draw_Flush ();
+	R_EndPass (drawpass.window);
+	drawpass.window = NULL;
+}
+
+/*
+================
+Draw_Abort -- QVR: Vulkan: an error left the frame (R_AbortPasses): the pass is gone, and what was batched for it
+================
+*/
+void Draw_Abort (void)
+{
+	drawpass.window = NULL;
+	drawpass.clipped = false;
+	numbatchquads = 0;
+	draw_numsegments = 0;
+	draw_segmentstart = 0;
+}
+// QVR END
 
 /*
 ================
@@ -1517,17 +1643,19 @@ void GL_Set2D (void)
 {
 	glcanvas.type = CANVAS_INVALID;
 	glcanvas.texture = NULL;
-	glcanvas.blendmode = GLS_BLEND_ALPHA;
+	glcanvas.blendmode = QVK_BLEND_ALPHA; // QVR: Vulkan
 	glcanvas.colorstacktop = 0;
 	// QVR BEGIN: each 2D pass starts unclipped (Draw_SetClipRect left on by the one before)
 	Draw_SetMenuRecolor (false); // QVR
-	glDisable (GL_SCISSOR_TEST); // QVR: each 2D pass starts unclipped (Draw_SetClipRect left on by the one before)
-	glcanvas_menupanel = false; // QVR: (the viewport set just below)
+	drawpass.clipped = false;
+	glcanvas_menupanel = false;
 	int canvasw, canvash;
-	if (VR_CanvasPixels (&canvasw, &canvash)) // QVR: the headset's canvas, its own size (vr_menu_resolution)
-		glViewport (0, 0, canvasw, canvash);
-	else
-		glViewport (glx, gly, glwidth, glheight);
+	if (!VR_CanvasPixels (&canvasw, &canvash)) // QVR: (else into the headset's canvas, whose pass is open: gfx::beginCanvas)
+	{
+		Draw_BeginWindow ();
+		if (drawpass.window) // (open already, perhaps with the menu panel's)
+			Draw_Viewport ();
+	}
 	// QVR END
 	GL_SetCanvas (CANVAS_DEFAULT);
 	GL_SetCanvasColor (1.f, 1.f, 1.f, 1.f);

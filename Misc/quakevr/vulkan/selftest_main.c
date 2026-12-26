@@ -97,6 +97,8 @@ unsigned VR_DescribeCallers (char *out, int outSize, int skip, int depth)
 	return 0;
 }
 
+int VR_HeadsetUp (void) { return 0; } // (vr_main.cpp's)
+
 int Q_atoi (const char *str) { return atoi (str); }
 
 // No console: the self-tests call what the commands call.
