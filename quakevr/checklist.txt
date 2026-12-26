@@ -163,6 +163,8 @@ Flat-screen or VR: Strafe round the ogre while it shoots at you: its whole head 
 Flat-screen or VR: Shoot the hammer and the mace in the ogres' hands with the shotgun you start with: the weapon sparks and rings, and after a few shots it flies out of the ogre's hands. {tags:flatscreen,vr,enemies,weapons,mods} {test:ogre_special}
 Flat-screen or VR: Let the hell knight come at you and step round him as he strikes: his dark shoulder stays under its armour plate as he turns his face to you. {tags:flatscreen,vr,enemies} {test:meleeaudit_hknight}
 Flat-screen or VR: Walk up to the armed ogre, walk far off, and come back: its chainsaw idles each time you are near, louder the closer you get. {tags:vr,flatscreen,enemies,audio} {test:ogre_saw_idle}
+Flat-screen or VR: Walk right up to the grunt with the rocket launcher and keep following it: it shoves you off at once, runs for its distance and fires, and shoves again only when you reach it. {tags:flatscreen,vr,enemies,weapons} {test:launcher_close}
+Flat-screen or VR: Let the armed grunt shoot until its gun is empty: the gun clicks just before it throws it away. {tags:flatscreen,vr,enemies,weapons,audio} {test:grunt_dryfire}
 
 [10. Things in your hand, sounds and liquids]
 Flat-screen or VR: Look at the blood trails behind the brain chunk, the small gib and the big gib that slide away from you: each trail is about as wide as its piece. {tags:vr,flatscreen,graphics} {test:smear_widths}
