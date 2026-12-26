@@ -1,0 +1,192 @@
+// selftest_main.c -- the core's self-tests (`-vkselftest <name>`, Quake/vk/vk_selftest.c) as a program without the game: Quake/vk's own
+// files and this one, which stands in for the engine's and SDL's functions that they call. So a headset runs them from adb's
+// shell in seconds, with no package installed. Built and run by selftest.py.
+#ifndef _GNU_SOURCE
+#define _GNU_SOURCE
+#endif
+#include "q_stdinc.h"
+#include "sys.h"
+#include "common.h"
+#include "console.h"
+#include "platform.h"
+#include "vk/vk_selftest.h"
+#include "SDL.h"
+#include "SDL_vulkan.h"
+#include <stdarg.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#ifdef _WIN32
+#include <windows.h>
+#else
+#include <dlfcn.h>
+#include <pthread.h>
+#include <time.h>
+#endif
+
+int			 com_argc;
+const char **com_argv;
+
+int COM_CheckParm (const char *parm)
+{
+	int i;
+	for (i = 1; i < com_argc; i++)
+		if (!strcmp (com_argv[i], parm))
+			return i;
+	return 0;
+}
+
+int q_vsnprintf (char *str, size_t size, const char *format, va_list args)
+{
+	const int n = vsnprintf (str, size, format, args);
+	return n < 0 ? (int) size : n;
+}
+
+int q_snprintf (char *str, size_t size, const char *format, ...)
+{
+	va_list args;
+	int		n;
+	va_start (args, format);
+	n = q_vsnprintf (str, size, format, args);
+	va_end (args);
+	return n;
+}
+
+static char	vatexts[16][1024];
+static int	vanext;
+
+char *va (const char *format, ...)
+{
+	char   *text = vatexts[vanext++ % 16];
+	va_list args;
+	va_start (args, format);
+	q_vsnprintf (text, sizeof (vatexts[0]), format, args);
+	va_end (args);
+	return text;
+}
+
+size_t q_strlcpy (char *dst, const char *src, size_t size)
+{
+	const size_t n = strlen (src);
+	if (size)
+	{
+		const size_t k = n < size ? n : size - 1;
+		memcpy (dst, src, k);
+		dst[k] = 0;
+	}
+	return n;
+}
+
+size_t q_strlcat (char *dst, const char *src, size_t size)
+{
+	const size_t n = strlen (dst);
+	return n + (n < size ? q_strlcpy (dst + n, src, size - n) : strlen (src));
+}
+
+int Q_atoi (const char *str) { return atoi (str); }
+
+static void Print (const char *fmt, va_list args)
+{
+	vprintf (fmt, args);
+	fflush (stdout);
+}
+
+void Con_SafePrintf (const char *fmt, ...)
+{
+	va_list args;
+	va_start (args, fmt);
+	Print (fmt, args);
+	va_end (args);
+}
+
+void Con_Printf (const char *fmt, ...)
+{
+	va_list args;
+	va_start (args, fmt);
+	Print (fmt, args);
+	va_end (args);
+}
+
+void Sys_ReportError (const char *fmt, ...)
+{
+	va_list args;
+	printf ("ERROR: ");
+	va_start (args, fmt);
+	Print (fmt, args);
+	va_end (args);
+	printf ("\n");
+	fflush (stdout);
+	exit (3);
+}
+
+qboolean Sys_IsDebuggerPresent (void) { return false; }
+void	 PL_ErrorDialog (const char *text) { (void) text; } // (printed already)
+
+#ifdef _WIN32
+double Sys_DoubleTime (void)
+{
+	LARGE_INTEGER now, second;
+	QueryPerformanceCounter (&now);
+	QueryPerformanceFrequency (&second);
+	return (double) now.QuadPart / (double) second.QuadPart;
+}
+void	  *Sys_LoadLibrary (const char *path) { return (void *) LoadLibraryA (path); }
+void	  *Sys_GetLibraryFunction (void *lib, const char *func) { return (void *) GetProcAddress ((HMODULE) lib, func); }
+SDL_mutex *SDL_CreateMutex (void)
+{
+	CRITICAL_SECTION *m = (CRITICAL_SECTION *) calloc (1, sizeof (*m));
+	InitializeCriticalSection (m);
+	return (SDL_mutex *) m;
+}
+int SDL_LockMutex (SDL_mutex *m)
+{
+	EnterCriticalSection ((CRITICAL_SECTION *) m);
+	return 0;
+}
+int SDL_UnlockMutex (SDL_mutex *m)
+{
+	LeaveCriticalSection ((CRITICAL_SECTION *) m);
+	return 0;
+}
+void SDL_DestroyMutex (SDL_mutex *m) { free (m); }
+#else
+double Sys_DoubleTime (void)
+{
+	struct timespec t;
+	clock_gettime (CLOCK_MONOTONIC, &t);
+	return (double) t.tv_sec + (double) t.tv_nsec * 1e-9;
+}
+void	  *Sys_LoadLibrary (const char *path) { return dlopen (path, RTLD_LAZY); }
+void	  *Sys_GetLibraryFunction (void *lib, const char *func) { return dlsym (lib, func); }
+SDL_mutex *SDL_CreateMutex (void)
+{
+	pthread_mutex_t	   *m = (pthread_mutex_t *) calloc (1, sizeof (*m));
+	pthread_mutexattr_t recursive;
+	pthread_mutexattr_init (&recursive);
+	pthread_mutexattr_settype (&recursive, PTHREAD_MUTEX_RECURSIVE);
+	pthread_mutex_init (m, &recursive);
+	return (SDL_mutex *) m;
+}
+int	 SDL_LockMutex (SDL_mutex *m) { return pthread_mutex_lock ((pthread_mutex_t *) m); }
+int	 SDL_UnlockMutex (SDL_mutex *m) { return pthread_mutex_unlock ((pthread_mutex_t *) m); }
+void SDL_DestroyMutex (SDL_mutex *m) { free (m); }
+#endif
+
+// There is no window here.
+int		 SDL_Vulkan_LoadLibrary (const char *path) { return path ? -1 : -1; }
+void	*SDL_Vulkan_GetVkGetInstanceProcAddr (void) { return NULL; }
+SDL_bool SDL_Vulkan_GetInstanceExtensions (SDL_Window *window, unsigned int *count, const char **names)
+{
+	(void) window, (void) count, (void) names;
+	return SDL_FALSE;
+}
+void		SDL_Vulkan_UnloadLibrary (void) {}
+const char *SDL_GetError (void) { return "no SDL here"; }
+
+#undef main
+int main (int argc, char **argv)
+{
+	com_argc = argc;
+	com_argv = (const char **) argv;
+	return VK_SelfTest ();
+}
