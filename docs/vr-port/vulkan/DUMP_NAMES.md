@@ -9,7 +9,7 @@ piece B3 writes the same command for Vulkan (`qvk_read`, `qvk_read_buffer`). A n
 vr_dump image  <name> <level> <file>     one level
 vr_dump buffer <name> 0 <file>           the whole buffer
 vr_dump list <file>                      everything there is: kind, name, shape, w x h x d, levels, samples, format or bytes, a hash (FNV-1a, 64 bits) of each level
-vr_dump_test [<folder>]                  images and a buffer planted with known bytes, dumped, compared: the last line is "vr_dump_test: 9 passed, 0 failed"
+vr_dump_test [<folder>]                  images and a buffer planted with known bytes, dumped, compared, their hashes in the list too: the last line is "vr_dump_test: 13 passed, 0 failed"
 ```
 
 - `_` in the name also stands for a blank: `vr_dump image shadow_atlas 0 f.bin`, or `"shadow atlas"`.

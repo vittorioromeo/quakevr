@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""quest_ab.py -- two APKs in turns on the Quest 3, at a fixed render scale (DESIGN.md section 10, "How it is measured").
+"""quest_ab.py -- two APKs in turns on the Quest (3; a Quest Pro with --model), at a fixed render scale (DESIGN.md section 10, "How it is measured").
 
   python quest_ab.py run --label L --apk gl=<a.apk> --apk vk=<b.apk> [--launches 3] [--scenes hub,fight,magna] [--holder NAME]
   python quest_ab.py run --label L_noise --apk gl=<a.apk> --apk twin=<a.apk>      the noise: one APK against itself
@@ -16,8 +16,9 @@ recorder's (a CSV of every frame: GPU from the first to the last timestamp, CPU 
 same "GPU MHz" (640 is the top one; the fight's went between 456 and 640). A picture of each scene is kept: look at it before believing a number.
 
 The headset is shared: the lock (qvr-kit/scratch/quest_lock.sh) is taken for a visit of at most --minutes 10 and given back
-between visits; a visit puts back the APK that it found (kept in the label's folder). A run that stopped goes on where it
-was: the launches already there are not made again. Nothing is saved in the player's config (-noconfigwrite)."""
+between visits; a visit puts back the APK that it found (kept in the label's folder; one that can't be kept is not replaced).
+A run that stopped goes on where it was: the launches already there are not made again. Each launch keeps the md5 of its APK,
+its scenes and its preset (build.json): a label whose launches had others is refused, another build wants a label of its own. Nothing is saved in the player's config (-noconfigwrite)."""
 import argparse
 import csv
 import hashlib
@@ -38,13 +39,14 @@ sys.path.insert(0, os.path.dirname(HERE))
 from qvrtest import KIT  # noqa: E402
 
 sys.path.insert(0, KIT + "/scratch")
-import quest_smoke as q  # noqa: E402  (adb, the package, its data folder, whether the headset can be used)
+import quest_smoke as q  # noqa: E402  (adb, the package, its data folder)
 
 BASH = "C:/Program Files/Git/bin/bash.exe"
 BENCH = os.path.normpath(HERE + "/../bench")
 EXPORT = f"/sdcard/Android/data/{q.P}/files/export"
 BLOCKS, FRAMES = 3, 360
 LAUNCH_LIMIT = 330  # seconds: a first start compiles its shaders for up to 75, a launch then plays for about 100
+JUDGED = ("GPU p50", "GPU p99", "CPU p50", "CPU p99", "frame p50")
 SEED = "sv_random_seed 7;vr_particle_seed 7;vr_map_seed 7;vr_bench_seed 7"
 # Every frame the same game time, or a fight ends differently in every launch (as qvrbench.py on the PC); no tint and no kick
 # of the view from a wound: what is measured is the same picture.
@@ -78,6 +80,18 @@ def script(scenes, preset):
     return "\n".join(out) + "\n"
 
 
+def usable(model):
+    """Why the headset can't be measured now; "": it can."""
+    said = q.sh("getprop ro.product.model")
+    if said != model:
+        return f"the headset says {said!r}, not {model!r} (--model)"
+    top = re.search(r"ResumedActivity:.*", q.sh("dumpsys activity activities"))
+    if top and not any(o in top[0] for o in q.OURS):
+        return "another app is in front: " + top[0]
+    level = int((re.search(r"level: (\d+)", q.sh("dumpsys battery")) or [0, "0"])[1])
+    return "" if level >= 25 else f"the battery is at {level} %"
+
+
 def lock(what, holder, minutes=""):
     r = subprocess.run([BASH, KIT + "/scratch/quest_lock.sh", what, holder, *([str(minutes)] if minutes else [])],
                        capture_output=True, text=True, errors="replace", stdin=subprocess.DEVNULL)
@@ -86,8 +100,12 @@ def lock(what, holder, minutes=""):
 
 def installed():
     """The installed APK's path on the headset and its md5."""
-    path = q.sh("pm path " + q.P).split("package:")[-1].strip().splitlines()[0]
-    return path, q.sh("md5sum " + path).split()[0]
+    said = q.sh("pm path " + q.P)
+    path = re.search(r"package:(\S+)", said)
+    total = re.search(r"\b[0-9a-f]{32}\b", q.sh("md5sum " + path[1])) if path else None
+    if not total:
+        raise RuntimeError(f"the headset doesn't say which APK is on it: {said.strip()[-200:]!r}")
+    return path[1], total[0]
 
 
 def md5(path):
@@ -105,6 +123,8 @@ def install(path):
     out = q.adb("install", "-r", path, timeout=240)
     if "Success" not in out:
         raise RuntimeError(f"install {path}: {out[-300:]}")
+    if installed()[1] != md5(path):
+        raise RuntimeError(f"install {path}: the headset has another APK afterwards")
     print(f"  installed {path}", flush=True)
 
 
@@ -115,8 +135,8 @@ def battery():
             f"charger {'AC' if v['AC powered'] == 'true' else 'USB' if v['USB powered'] == 'true' else 'none'}, status {v['status']}")
 
 
-def play(out, scenes, preset):
-    """One launch with the scenes: the log and pictures in `out`. True: ran to its end."""
+def play(out, scenes, preset, limit=LAUNCH_LIMIT):
+    """One launch with the scenes, of at most `limit` seconds: the log and pictures in `out`. True: ran to its end."""
     with open(out + "/qab.cfg", "w", newline="\n") as f:
         f.write(script(scenes, preset))
     q.adb("push", out + "/qab.cfg", "/data/local/tmp/qab.cfg")
@@ -138,7 +158,7 @@ def play(out, scenes, preset):
         lines.put(None)
     threading.Thread(target=reader, daemon=True).start()
     start, wake, result = time.time(), 0.0, "TIME LIMIT"
-    while time.time() - start < LAUNCH_LIMIT:
+    while time.time() - start < limit:
         if time.time() - wake > 3:
             wake = time.time()
             q.sh("input keyevent KEYCODE_WAKEUP")
@@ -181,11 +201,12 @@ def fetch(out):
 
 def quantile(v, p):
     v = sorted(v)
-    return v[min(len(v) - 1, int(p * len(v)))] if v else 0.0
+    return v[min(len(v) - 1, int(p * len(v)))] if v else None
 
 
 def measure(out, scenes):
-    """numbers.json of a launch: per scene the figures of its blocks (each figure the median of the blocks')."""
+    """numbers.json of a launch: per scene the figures of its blocks (each figure the median of the blocks'). A figure that a
+    fifth of a block's frames didn't give (a renderer without a GPU timer) is left out: never a zero."""
     blocks, name = {}, None
     with open(out + "/perf.csv", encoding="utf-8", errors="replace") as f:
         rows = csv.reader(l for l in f if not l.startswith("#"))
@@ -225,8 +246,10 @@ def measure(out, scenes):
             of = lambda c: [float(r[cols[c]]) for r in rows if r[cols[c]]]  # noqa: E731
             for metric, col, p in (("GPU p50", "gpu_span", 0.5), ("GPU p99", "gpu_span", 0.99), ("CPU p50", "busy", 0.5), ("CPU p99", "busy", 0.99),
                                    ("frame p50", "period", 0.5), ("draws", "draws", 0.5)):
-                per.setdefault(metric, []).append(quantile(of(col), p))
-        res[s] = {m: round(statistics.median(v), 3) for m, v in per.items()}
+                values = of(col) if col in cols else []
+                given = len(values) >= 0.8 * len(rows) and (metric != "GPU p50" and metric != "GPU p99" or max(values) > 0)
+                per.setdefault(metric, []).append(quantile(values, p) if given else None)
+        res[s] = {m: round(statistics.median(v), 3) for m, v in per.items() if None not in v}
         if runtime.get(s):
             res[s]["runtime GPU"] = round(statistics.median(runtime[s]), 3)
         if mhz.get(s):
@@ -237,6 +260,58 @@ def measure(out, scenes):
     return res
 
 
+def about_launch(root, k, n):
+    """What a launch with numbers was made with (build.json); of an older label, the APK that apks.json names."""
+    if os.path.exists(f"{root}/{k}_{n}/build.json"):
+        return json.load(open(f"{root}/{k}_{n}/build.json"))
+    old = json.load(open(root + "/apks.json")) if os.path.exists(root + "/apks.json") else {}
+    return {"md5": old.get(n, {}).get("md5", "?")}
+
+
+def refused(root, builds):
+    """Why the label can't go on with these builds ({name: build.json's}); None: it can."""
+    for d in sorted(os.listdir(root)):
+        k, _, n = d.partition("_")
+        if not k.isdigit() or not os.path.exists(f"{root}/{d}/numbers.json"):
+            continue
+        if n not in builds:
+            return f"it has launches of {n!r}, which isn't among the APKs now"
+        for what, x in about_launch(root, k, n).items():
+            if x != builds[n][what]:
+                return f"launch {d} was made with another {what}: {x}, now {builds[n][what]}"
+    return None
+
+
+def tidy(root, apks, was, holder, visit):
+    """A visit's end, whatever happened in it: the APK that was found put back, the lock given back. False: it isn't put back."""
+    back = False
+    try:
+        try:
+            q.sh("am force-stop " + q.P)
+            if was and installed()[1] != was:
+                keep = f"{root}/found_{was}.apk"
+                install(keep if os.path.exists(keep) else next(p for p in apks.values() if md5(p) == was))
+            print(f"visit over after {time.time() - visit:.0f} s; on the headset: {installed()[1]}", flush=True)
+            q.sh("am broadcast -a com.oculus.vrpowermanager.automation_disable")
+            back = True
+        except Exception as e:  # (the cable: nothing more can be done there)
+            print(f"THE HEADSET DOESN'T ANSWER: {type(e).__name__}: {e}" + (
+                f"\n  what was on it: md5 {was}; if another is on it now: adb install -r {root}/found_{was}.apk" if was else ""), flush=True)
+    finally:
+        print("  " + lock("release", holder)[1], flush=True)
+    return back
+
+
+def keep_found(root, apks, path, was):
+    """The APK on the headset kept, so that it can be put back. False: it can't be, nothing may be installed."""
+    if was in {md5(p) for p in apks.values()}:
+        return True
+    keep = f"{root}/found_{was}.apk"
+    if not os.path.exists(keep) or md5(keep) != was:
+        q.adb("pull", path, keep, timeout=240)
+    return os.path.exists(keep) and md5(keep) == was
+
+
 def run(a):
     root = f"{KIT}/benchresults/{a.label}"
     os.makedirs(root, exist_ok=True)
@@ -245,11 +320,18 @@ def run(a):
     for n, path in apks.items():
         if not os.path.exists(path):
             sys.exit(f"no APK {path}")
+    builds = {n: {"md5": md5(p), "scenes": scenes, "preset": md5(a.preset), "model": a.model} for n, p in apks.items()}
+    why = refused(root, builds)
+    if why:
+        sys.exit(f"quest_ab.py: label {a.label}: {why}. Take a new label")
     with open(root + "/apks.json", "w") as f:
         json.dump({n: {"path": p, "md5": md5(p)} for n, p in apks.items()} | {"_order": names, "_launches": a.launches, "_scenes": scenes}, f, indent=1)
     todo = [(k, n) for k, n in ab_numbers.turns(names, a.launches) if not os.path.exists(f"{root}/{k}_{n}/numbers.json")]
     longest, waited, failed = 240.0, time.time(), 0
     while todo and failed < 2:
+        if longest + 40 > a.minutes * 60:
+            print(f"NOT RUN: a launch takes up to {longest:.0f} s, a visit of {a.minutes} minutes has no room for one (--minutes)")
+            return 4
         code, said = lock("acquire", a.holder, a.minutes)
         if code:
             if time.time() - waited > a.wait * 60:
@@ -257,30 +339,36 @@ def run(a):
                 return 4
             time.sleep(30)
             continue
-        visit, was = time.time(), None
+        visit, was, back = time.time(), None, True
         try:
-            why = q.usable()
+            why = usable(a.model)
             if why:
                 print(f"NOT RUN ({why})")
                 return 4
             path, was = installed()
-            keep = f"{root}/found_{was}.apk"
-            known = {md5(p) for p in apks.values()}
-            if was not in known and not os.path.exists(keep):
-                q.adb("pull", path, keep, timeout=240)
-            print(f"visit: {battery()}; found on it: {was}{' (one of ours)' if was in known else ''}", flush=True)
+            if not keep_found(root, apks, path, was):
+                print(f"NOT RUN: the APK on the headset ({was}) could not be copied, so it could not be put back")
+                was = None  # (nothing was installed)
+                return 4
+            print(f"visit: {battery()}; found on it: {was}{'' if os.path.exists(f'{root}/found_{was}.apk') else ' (one of ours)'}", flush=True)
             while todo and time.time() - visit + longest + 40 < a.minutes * 60:
                 k, n = todo[0]
                 t0, out = time.time(), f"{root}/{k}_{n}"
                 os.makedirs(out, exist_ok=True)
                 install(apks[n])
                 state = battery()
-                ok = play(out, scenes, a.preset) and fetch(out)
+                # (the lock runs out after --minutes: a launch that hangs ends before that)
+                ok = play(out, scenes, a.preset, min(LAUNCH_LIMIT, a.minutes * 60 - 30 - (time.time() - visit))) and fetch(out)
+                try:
+                    res = measure(out, scenes) if ok else {}
+                except RuntimeError as e:  # (too few frames of a block)
+                    print(f"  {e}", flush=True)
+                    ok = False
                 if ok:
-                    res = measure(out, scenes)
                     for s, v in res.items():
-                        print(f"    {s:6} GPU {v['GPU p50']:.2f} / {v['GPU p99']:.2f}  CPU {v['CPU p50']:.2f} / {v['CPU p99']:.2f}  "
-                              f"runtime's GPU {v.get('runtime GPU', 0):.2f}  {v['note']}", flush=True)
+                        print(f"    {s:6} " + "  ".join(f"{m} {v[m]:.2f}" if m in v else f"{m} MISSING" for m in JUDGED + ("runtime GPU",)) + f"  {v['note']}", flush=True)
+                    with open(out + "/build.json", "w") as f:
+                        json.dump(builds[n], f)
                     with open(out + "/state.txt", "w") as f:
                         f.write(f"{time.strftime('%Y-%m-%d %H:%M')} {state} -> {battery()}\n")
                     todo.pop(0)
@@ -291,15 +379,9 @@ def run(a):
                         break
                 longest = max(120.0, time.time() - t0) if longest == 240.0 else max(longest, time.time() - t0)
         finally:
-            q.sh("am force-stop " + q.P)
-            keep = f"{root}/found_{was}.apk"
-            if was and installed()[1] != was:
-                back = keep if os.path.exists(keep) else next((p for p in apks.values() if md5(p) == was), None)
-                if back:
-                    install(back)
-            print(f"visit over after {time.time() - visit:.0f} s; on the headset: {installed()[1]}", flush=True)
-            q.sh("am broadcast -a com.oculus.vrpowermanager.automation_disable")
-            print("  " + lock("release", a.holder)[1], flush=True)
+            back = tidy(root, apks, was, a.holder, visit)
+        if not back:
+            return 5
         waited = time.time()
         if todo and failed < 2:
             time.sleep(60)  # (whoever else waits for the headset gets it)
@@ -310,27 +392,30 @@ def run(a):
 def load(label):
     root = f"{KIT}/benchresults/{label}"
     about = json.load(open(root + "/apks.json"))
-    names, numbers, notes, runs = about["_order"], {}, [], 0
+    names, numbers, notes, runs, strange = about["_order"], {}, [], 0, []
     for k in range(1, about["_launches"] + 1):
         if not all(os.path.exists(f"{root}/{k}_{n}/numbers.json") for n in names):
             continue
         runs += 1
         for n in names:
-            for s, v in json.load(open(f"{root}/{k}_{n}/numbers.json")).items():
-                for m, x in v.items():
-                    if m == "note":
-                        notes.append(f"{k}_{n} {s}: {x}")
-                    else:
-                        numbers.setdefault(s, {}).setdefault(m, {}).setdefault(n, []).append(x)
+            made = about_launch(root, k, n)["md5"]
+            if made != about[n]["md5"]:
+                strange.append(f"launch {k}_{n} is of another APK ({made})")
+            got = json.load(open(f"{root}/{k}_{n}/numbers.json"))
+            for s in about["_scenes"]:
+                v = got.get(s, {})
+                notes += [f"{k}_{n} {s}: {v['note']}"] if "note" in v else []
+                for m in JUDGED + ("runtime GPU", "GPU MHz", "draws"):
+                    numbers.setdefault(s, {}).setdefault(m, {}).setdefault(n, []).append(v.get(m))
             notes.append(f"{k}_{n}: " + open(f"{root}/{k}_{n}/state.txt").read().strip())
-    return about, names, numbers, notes, runs
+    return about, names, numbers, notes, runs, strange
 
 
 def report(a):
-    about, names, numbers, notes, runs = load(a.label)
+    about, names, numbers, notes, runs, strange = load(a.label)
     noise = None
     if a.noise:
-        _, tn, twins, _, _ = load(a.noise)
+        _, tn, twins, _, _, _ = load(a.noise)
         noise = ab_numbers.noise_of(twins, tn[0], tn[1])
     lines, over = ab_numbers.table(numbers, names, noise)
     print("\n".join(lines))
@@ -338,7 +423,10 @@ def report(a):
     if a.notes:
         print("\n".join("- " + n for n in notes))
     if len(names) > 1:
-        print(ab_numbers.bar_line(over, runs, about["_launches"]))
+        lacks = strange + ab_numbers.lacking(numbers, names, about["_scenes"], JUDGED, runs)
+        line = ab_numbers.bar_line(over, runs, about["_launches"], lacks)
+        print(line)
+        return 0 if line.startswith("WITHIN") else 1
     return 0
 
 
@@ -351,6 +439,7 @@ def main():
     r.add_argument("--launches", type=int, default=3)
     r.add_argument("--scenes", default=",".join(SCENES))
     r.add_argument("--preset", default=BENCH + "/quest_preset_quest3_72.cfg")
+    r.add_argument("--model", default="Quest 3", help="what the headset must be (ro.product.model): Quest 3, Quest Pro")
     r.add_argument("--holder", default="quest_ab")
     r.add_argument("--minutes", type=int, default=10, help="the longest the lock is held at a time")
     r.add_argument("--wait", type=int, default=60, help="minutes to wait for the headset before giving up")

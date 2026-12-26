@@ -10,13 +10,21 @@
   python golden.py sheet gl [--only RE]         contact sheets of a set (<root>/sheets/<label>_<n>.png)
   python golden.py page a.bin b.bin [p.png]     two dumps of vr_gfx_selftest's page, cell by cell (DUMP_NAMES.md)
   python golden.py lane vkref 51 [qbase]        a lane's folder made ready for run.sh by hand (prepare_lane)
+  python golden.py sources ref_a [--flat]       which source files draw in each scene (of the reference tree, --count or a mask)
 
 --flat (every command): the headset's scenes drawn on the flat screen, for the port until it draws both eyes. A scene's
 eye picture is then the window's, <scene>__<shot>_F.png; what only a headset has (mock hands and head, the eyes'
 settings) is left out, a head's look put into the scene's setpos. The flat scenes are what they are without it.
+The flat look (vr/vr_flatlook.cpp: glow, tone, grade) is off in these scenes: with it the view goes into that file's own
+texture, and a renderer or a mask without the file never shows the scene, on either side. In the flat_ scenes it is off
+too as long as vr_flatlook.cpp may not draw: it isn't in the mask, or not in the tree's Quake/vk/ported.txt.
+
+--single (record): the headset's scenes with both eyes in one pass (vr_stereo_single 1): the pictures keep their names, so
+the set is compared with the same reference. A shot that was drawn an eye a pass all the same is said, with the reason.
 
 --files (record): the reference tree's file mask (agent/vkref, vr/vr_ref.cpp): only these source files may draw.
 A name (r_world.c, vr/vr_water.cpp), or a list of them in a .txt (Quake/vk/ported.txt). --without: every file but these.
+Names given themselves, not through a list, are the piece's own: when none of them draws in any scene, record fails.
   python golden.py record --tree vkref --label ref_c2 --flat --files Quake/vk/ported.txt r_sprite.c --only particles
 
 A scene is one game: a mock headset (both eyes, 1024 square, vr_eyeshot) or the flat screen (960x540, screenshot), the
@@ -28,7 +36,8 @@ must have, so that a set asked of one renderer isn't drawn by another unnoticed.
 Compared per picture: the largest difference of a channel, the share of pixels that differ by more than --threshold of
 255, the same with a tolerance of one pixel in place (an edge rasterised one pixel off isn't counted), the mean
 difference, the PSNR; a scene's float picture (.pfm) by its share of pixels more than 5% apart. A picture that fails
-gets <root>/diff_<a>_<b>/<picture>.png: a, b, their difference times 8. Nothing is ever deleted.
+gets <root>/diff_<a>_<b>/<picture>.png: a, b, their difference times 8. Nothing is ever deleted. Two black pictures
+say nothing: EMPTY, no pass (--allow-empty: they don't fail the run). So does a picture older than its scene's last run.
 """
 import argparse
 import hashlib
@@ -40,6 +49,7 @@ import subprocess
 import sys
 import threading
 import time
+import traceback
 from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
@@ -57,6 +67,9 @@ FIRST_LANE = 41  # (run_baseline.py 0-8, run.sh's own 11-16, check.py 17-18, the
 LANE_OWN = ("cache", "screenshots", "eyeshots", "profile", "diagnostics", "logs", "crash", "relit_custom", "scratch", "saves")  # (run.ps1's $laneWritable)
 STEADY = 0.0005  # the share of pixels past the threshold up to which a picture counts as steady from run to run
 FLAT = "_F"      # (the file name's end of a headset scene's picture taken on the flat screen)
+BLACK = 0.3      # the mean brightness under which a picture counts as black
+LOOK = "vr/vr_flatlook.cpp"
+LOOK_OFF = "vr_flat_grade 0;vr_flat_vignette 0;vr_flat_bloom 0;vr_flat_tonemap 0"
 VR_ONLY = re.compile(r"vr_mock_|vr_waituntil |vr_stereo_single|vr_window_view |\+grabright|-grabright")  # commands --flat leaves out
 LOG_FILTER = r"^Wrote (eyeshots|screenshots)/|ENGINE|exit=|TIMEOUT|Unknown command|couldn't|can't find|rror|not found"
 BAD_LINES = re.compile(r"^(?:ENGINE.*|TIMEOUT.*|Unknown command.*|.*VUID-.*|.*SYNC-HAZARD.*)$", re.M)
@@ -111,13 +124,21 @@ class Scene:
                 out += ["screenshot", "wait2"] if window else ["vr_eyeshot " + {"@ui": "3", "@hdr": "2"}.get(what, "1"), "wait3"]
         self.script = ";".join(out)
 
-    def commands(self, pre):
+    def commands(self, pre, look=True, single=False, masked=False):
+        """look: vr_flatlook.cpp may draw; single: both eyes in one pass; masked: the mask's counts at the end."""
         first = ["sv_random_seed 1", "vr_particle_seed 1", "vr_dither 0", "vr_dynres 0", "con_notifytime 0", "vr_tips 0"]
         if self.mode == "vr" or self.as_flat:
             first += ["vr_gate_picture off"]  # (the hub gate's still: from the disk, if an earlier run made it)
         if self.mode == "vr":
             first += ["vr_foveated 0", "vr_mock_eye_size 1024", "vr_mirror_hz 0"]
-        return ";".join(first + ([pre] if pre else []) + [self.script] + ([] if self.until else ["echo GOLDEN_DONE", "toggleconsole", "quit"]))
+        if self.as_flat or (self.mode == "flat" and not look):
+            first += [LOOK_OFF]
+        script = self.script
+        if single and self.mode == "vr":
+            first += ["vr_stereo_single 1"]
+            script = re.sub(r"(vr_eyeshot \d)", r"echo GOLDEN_SHOT;vr_stereo_single_ran;vr_stereo_single_info;\1", script)
+        last = ["vr_ref_files"] if masked else []
+        return ";".join(first + ([pre] if pre else []) + [script] + ([] if self.until else last + ["echo GOLDEN_DONE", "toggleconsole", "quit"]))
 
     def files(self):
         """[(file name, kind)]"""
@@ -129,7 +150,10 @@ class Scene:
 
 
 def scenes(args):
-    return [s for s in (Scene(on_flat=args.flat, **d) for d in golden_scenes.SCENES) if not args.only or re.search(args.only, s.name)]
+    chosen = [s for s in (Scene(on_flat=args.flat, **d) for d in golden_scenes.SCENES) if not args.only or re.search(args.only, s.name)]
+    if not chosen:
+        sys.exit("golden.py: no scene matches %r" % args.only)
+    return chosen
 
 
 # ---- recording
@@ -167,16 +191,64 @@ def mask_words(args):
     return ";".join([word(f) for f in args.files] + ["-" + f for f in args.without])
 
 
+def listed(path):
+    """The names in a list file, as vr_ref.cpp reads it."""
+    with open(path, encoding="utf-8") as f:
+        return re.findall(r"[^\s;,]+", re.sub(r"#.*", "", f.read()))
+
+
+def may_draw(args, file):
+    """Whether `file` (vr/vr_flatlook.cpp) draws in the tree's game: by the mask, or in the port by what is ported."""
+    def named(names):
+        return any(("/quake/" + file.lower()).endswith("/" + n.lower().replace("\\", "/")) for n in names)
+    words = [w for w in mask_words(args).split(";") if w]
+    if args.without:
+        return not named([w[1:] for w in words])
+    ported = "%s/%s/Quake/vk/ported.txt" % (AGENTS, args.tree)
+    if not words:
+        return not os.path.isfile(ported) or named(listed(ported))
+    return named([n for w in words for n in (listed(w[1:]) if w[0] == "@" else [w])])
+
+
+def drawn_by(console):
+    """({name of the mask: draws its files asked for}, {file that drew: draws}) from vr_ref_files' last report; None, None: there is
+    none after the first (a scene that a test of the game ends)."""
+    said = re.split(r"^vr_ref_files: ", console, flags=re.M)[1:]
+    if len(said) < 2:
+        return None, None
+    drew = {}
+    for n, path in re.findall(r"^  drew (\d+) (\S+)$", said[-1], re.M):
+        name = re.sub(r"^.*/quake/", "", path)
+        drew[name] = drew.get(name, 0) + int(n)
+    return {n: int(c) for n, c in re.findall(r"^  (\S+): (\d+) draws$", said[-1], re.M)}, drew
+
+
+def single_problems(console, shots):
+    """(problems, notes) of a --single run: which shots were drawn an eye a pass all the same, and why."""
+    said = re.split(r"^GOLDEN_SHOT$", console, flags=re.M)[1:]
+    if len(said) != shots:
+        return ["vr_stereo_single: %d of %d shots said how they were drawn" % (len(said), shots)], []
+    notes = []
+    for n, text in enumerate(said, 1):
+        ran = re.search(r'"vr_stereo_single_ran" is "(\d)"', text)
+        if not ran:
+            return ["the game has no vr_stereo_single_ran"], []
+        if ran[1] == "0":
+            why = re.search(r"^vr_stereo_single \S+ (.*)", text, re.M)
+            notes.append("shot %d an eye a pass: %s" % (n, why[1][:160] if why else "no reason given"))
+    return [n for n in notes if "compiling" in n], notes  # (still compiling: record it again; anything else is the renderer's choice)
+
+
 def record_one(scene, args, lane, out):
     """Runs a scene's game, files its pictures into `out`."""
     t0 = time.time()
     prepare_lane(args.tree, scene.base, lane)
+    mask, look = mask_words(args) or ("-nothing" if args.count else ""), may_draw(args, LOOK)
     extra = " ".join(x for x in (args.extra_args, "-flatscreenmode -noudp" if scene.mode == "flat" else "") if x)
-    cmd = [BASH, KIT + "/run.sh", args.tree, "-Draw", "-Base", scene.base, "-Script", scene.commands(args.pre), "-Timeout",
+    cmd = [BASH, KIT + "/run.sh", args.tree, "-Draw", "-Base", scene.base, "-Script", scene.commands(args.pre, look, args.single, bool(mask)), "-Timeout",
            str(scene.timeout), "-QuitOn", scene.until or "GOLDEN_DONE", "-Filter", LOG_FILTER] + (["-ExtraArgs", extra] if extra else [])
     env = dict({"SLOTS": "6"}, **os.environ)  # (slots.sh: six games at once on this PC, the other sessions' counted)
     env.update({"QVR_LANE": str(lane)}, **dict(e.split("=", 1) for e in args.env))
-    mask = mask_words(args)
     if mask:
         env["QVR_REF_FILES"] = mask
     if args.pipelines:  # (every draw's state, for pipelines.py)
@@ -201,25 +273,45 @@ def record_one(scene, args, lane, out):
             if kind == "hdr":
                 copy(game + src[:-4] + ".pfm", out + "/" + name[:-4] + ".pfm")
             luma = float(load(out + "/" + name).mean())
-            if luma < 0.3:
+            if luma < BLACK:
                 problems.append("%s is black (mean %.2f)" % (name, luma))
         except OSError as e:
             problems.append(str(e))
     problems += sorted(set(BAD_LINES.findall(text + "\n" + console)))[:4]
     if mask and "vr_ref_files:" not in console:
-        problems.append("the game knows no file mask (--files, --without: the reference tree's, vkref)")
+        problems.append("the game knows no file mask (--files, --without, --count: the reference tree's, vkref)")
+    draws, drew = drawn_by(console) if mask else (None, None)
+    notes = []
+    if args.single and scene.mode == "vr":
+        wrong, notes = single_problems(console, sum(kind != "win" for _, kind in scene.shots))
+        problems += wrong
     if args.expect and not re.search(args.expect, console):
         problems.append("the log has no line like %r: drawn by another renderer?" % args.expect)
     renderer = re.search(r"^(?:GL_RENDERER|VK_DEVICE):.*", console, re.M)
     return {"scene": scene.name, "seconds": round(time.time() - t0, 1), "pictures": [n for n, _ in want[:len(wrote)]], "problems": problems,
-            "renderer": renderer.group(0) if renderer else ""}
+            "renderer": renderer.group(0) if renderer else "", "look": look or scene.mode == "vr" or scene.as_flat, "notes": notes, "draws": draws, "drew": drew}
+
+
+def silent_names(args, results):
+    """(the names given themselves whose files drew in no scene, whether that is all of them): the piece's own files."""
+    own = [f.lower().replace("\\", "/") for f in args.files + args.without if not f.endswith(".txt")]
+    counted = [r["draws"] for r in results if r.get("draws") is not None]
+    if not own or not counted:
+        return [], False
+    silent = [f for f in own if not any(d.get(f, 0) for d in counted)]
+    return silent, len(silent) == len(own)
 
 
 def record(args):
     out = "%s/%s" % (ROOT, args.label)
+    tree = "%s/%s" % (AGENTS, args.tree)
+    git = subprocess.run(["git", "-C", tree, "log", "-1", "--format=%H %cd"], capture_output=True, text=True).stdout.strip()
+    with open(tree + "/build/win-release/ironwail.exe", "rb") as f:
+        exe = hashlib.sha256(f.read()).hexdigest()
     os.makedirs(out, exist_ok=True)
     todo = queue.Queue()
-    for s in sorted(scenes(args), key=lambda s: -s.timeout):
+    asked = scenes(args)
+    for s in sorted(asked, key=lambda s: -s.timeout):
         todo.put(s)
     results, lock, t0 = [], threading.Lock(), time.time()
 
@@ -229,20 +321,24 @@ def record(args):
                 s = todo.get_nowait()
             except queue.Empty:
                 return
-            r = record_one(s, args, lane, out)
+            try:
+                r = record_one(s, args, lane, out)
+            except (Exception, SystemExit) as e:  # (in a thread both would only lose the scene)
+                if not isinstance(e, SystemExit):
+                    traceback.print_exc()
+                r = {"scene": s.name, "seconds": 0.0, "pictures": [], "problems": ["%s: %s" % (type(e).__name__, e)], "renderer": ""}
+            r.update(exe=exe[:16], extra_args=args.extra_args, pre=args.pre, mask=mask_words(args), single=args.single)
             with lock:
                 results.append(r)
                 print("%-18s %5.1f s  %d pictures%s" % (r["scene"], r["seconds"], len(r["pictures"]),
                                                         "  PROBLEM: " + "; ".join(r["problems"]) if r["problems"] else ""), flush=True)
+                for note in r.get("notes", []):
+                    print("    " + note, flush=True)
     threads = [threading.Thread(target=worker, args=(args.first_lane + i,)) for i in range(max(1, min(args.jobs, 4)))]
     for t in threads:
         t.start()
     for t in threads:
         t.join()
-    tree = "%s/%s" % (AGENTS, args.tree)
-    git = subprocess.run(["git", "-C", tree, "log", "-1", "--format=%H %cd"], capture_output=True, text=True).stdout.strip()
-    with open(tree + "/build/win-release/ironwail.exe", "rb") as f:
-        exe = hashlib.sha256(f.read()).hexdigest()
     meta_path = out + "/meta.json"
     meta = {"scenes": {}}
     if os.path.exists(meta_path):
@@ -258,10 +354,23 @@ def record(args):
     print("golden record %s: %d scenes, %d pictures, %d with problems%s, %.0f s -> %s" % (
         args.label, len(results), sum(len(r["pictures"]) for r in results), len(bad), " (" + ", ".join(bad) + ")" if bad else "",
         time.time() - t0, out))
-    return 1 if bad else 0
+    silent, all_silent = silent_names(args, results)
+    if silent:
+        print("golden record %s: %s: no draw in any of these scenes%s" % (
+            args.label, ", ".join(silent), ": THE SET DOESN'T SHOW THESE FILES (their names? the scenes?)" if all_silent else ""))
+    return 1 if bad or all_silent or len(results) < len(asked) else 0
 
 
 # ---- comparing
+
+def scene_records(label):
+    """{scene: its entry of the set's meta.json}"""
+    path = "%s/%s/meta.json" % (ROOT, label)
+    if not os.path.isfile(path):
+        return {}
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)["scenes"]
+
 
 def load(path):
     return np.asarray(Image.open(path).convert("RGB"), dtype=np.int16)
@@ -365,16 +474,28 @@ def side_by_side(a, b, path, text):
 
 
 def compare(args):
-    noise = {}
+    noise, about = {}, [scene_records(args.a), scene_records(args.b)]
     if os.path.exists(ROOT + "/stability.json"):
         with open(ROOT + "/stability.json", encoding="utf-8") as f:
             noise = json.load(f)
     out = "%s/diff_%s_%s" % (ROOT, args.a, args.b)
     os.makedirs(out, exist_ok=True)
-    rows, failed = [], 0
+    rows, failed, empty = [], 0, 0
     for s, f, m in measure_all(args.a, args.b, args):
         n = noise.get(f, {})
         ok = "over" in m
+        mine = [r[s.name] for r in about if s.name in r]
+        why = next(("%s is not from the scene's last run (it failed)" % f for r in mine if f not in r["pictures"]), "")
+        if len({r.get("look", True) for r in mine}) > 1:
+            why = "one set has the flat look (vr_flatlook.cpp), the other not"
+        if ok and why:
+            failed += 1
+            rows.append("FAIL %-42s %s" % (f, why))
+            continue
+        if ok and max(m["luma_a"], m["luma_b"]) < BLACK:
+            empty += 1
+            rows.append("EMPTY %-41s both pictures are black" % f)
+            continue
         if ok:  # (within the limits, or within 1.5 times the first renderer's own noise)
             ok = (m["over_slack"] <= max(args.limit, 1.5 * n.get("over_slack", 0)) and m["psnr"] >= min(args.psnr, n.get("psnr", 99) - 3)
                   and m.get("float_over", 0) <= max(5 * args.limit, 1.5 * n.get("float_over", 0)))
@@ -383,11 +504,30 @@ def compare(args):
                              "%s: %s | %s | difference x8   %s" % (f, args.a, args.b, fmt(m)))
         failed += not ok
         rows.append("%-4s %-42s %s%s" % ("ok" if ok else "FAIL", f, fmt(m), "  (noisy by itself: %.3f%%)" % (100 * n["over"]) if n.get("over", 0) > STEADY else ""))
-    rows.append("golden compare %s %s: %d passed, %d failed; differences: %s" % (args.a, args.b, len(rows) - failed, failed, out))
+    for label, r in zip((args.a, args.b), about):
+        builds = {x["exe"] for x in (r.get(s.name) for s in scenes(args)) if x and "exe" in x}
+        if len(builds) > 1:
+            rows.append("NOTE the set %s holds scenes of %d different builds (exe %s)" % (label, len(builds), ", ".join(sorted(builds))))
+    count = sum(r.startswith("ok ") for r in rows)
+    rows.append("golden compare %s %s: %d passed, %d failed%s; differences: %s" % (args.a, args.b, count, failed, ", %d empty" % empty if empty else "", out))
     print("\n".join(rows if args.all else [r for r in rows if not r.startswith("ok ")]))
     with open(out + "/report.txt", "w", encoding="utf-8") as f:
         f.write("\n".join(rows) + "\n")
-    return 1 if failed else 0
+    return 1 if failed or (empty and not args.allow_empty) or not count + empty else 0
+
+
+def sources(args):
+    """Which files draw or dispatch in each scene, their start included, by the counts that the set was recorded with."""
+    total, about = {}, scene_records(args.a)
+    for s in scenes(args):
+        files = sorted((about.get(s.name, {}).get("drew") or {}))
+        print("%-18s %s" % (s.name, " ".join(files) or "not counted (record --count)"))
+        for f in files:
+            total.setdefault(f, []).append(s.name)
+    print("\nfile: in how many of these scenes")
+    for f, where in sorted(total.items(), key=lambda x: (-len(x[1]), x[0])):
+        print("  %-34s %2d%s" % (f, len(where), "  " + ", ".join(where) if len(where) <= 6 else ""))
+    return 0
 
 
 def sheet(args):
@@ -429,6 +569,9 @@ def page(args):
     a, b = read(args.a), read(args.b)
     if a.shape != b.shape:
         sys.exit("golden.py: pages of %d and %d" % (a.shape[0], b.shape[0]))
+    for path, p in ((args.a, a), (args.b, b)):
+        if int(p[:, :, :3].max()) == int(p[:, :, :3].min()):
+            sys.exit("golden.py: nothing is drawn on %s" % path)
     n = a.shape[0] // 8
     bad, same = [], 0
     for cell in range(64):
@@ -456,7 +599,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     commands = {}
-    for name, fn in (("list", show), ("record", record), ("stability", stability), ("compare", compare), ("sheet", sheet)):
+    for name, fn in (("list", show), ("record", record), ("stability", stability), ("compare", compare), ("sheet", sheet), ("sources", sources)):
         commands[name] = sub.add_parser(name)
         commands[name].set_defaults(fn=fn)
         commands[name].add_argument("--only", default="", help="a regular expression of scene names")
@@ -485,15 +628,18 @@ def main():
     p.add_argument("--expect", default="", help="a regular expression that the game's log must match (the renderer's line)")
     p.add_argument("--files", nargs="*", default=[], help="the reference tree: only these source files draw (names, or lists in .txt files)")
     p.add_argument("--without", nargs="*", default=[], help="the reference tree: every source file but these draws")
+    p.add_argument("--single", action="store_true", help="both eyes in one pass (vr_stereo_single 1)")
+    p.add_argument("--count", action="store_true", help="the reference tree: which files drew, for golden.py sources")
     p.add_argument("--pipelines", action="store_true", help="the reference tree: every draw's state into <label>/pipelines/ (pipelines.py)")
     commands["stability"].add_argument("labels", nargs="+")
-    for name in ("compare", "sheet"):
+    for name in ("compare", "sheet", "sources"):
         commands[name].add_argument("a")
     commands["compare"].add_argument("b")
     for name in ("stability", "compare"):
         commands[name].add_argument("--threshold", type=int, default=8)
     commands["compare"].add_argument("--limit", type=float, default=0.002)
     commands["compare"].add_argument("--psnr", type=float, default=38.0)
+    commands["compare"].add_argument("--allow-empty", action="store_true", help="two black pictures don't fail the run")
     commands["compare"].add_argument("--all", action="store_true", help="print the pictures that pass too")
     args = ap.parse_args()
     return args.fn(args)

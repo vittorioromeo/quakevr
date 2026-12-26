@@ -60,11 +60,23 @@ VERTICES = {  # the layouts of DESIGN.md section 2, by what GL has set
     f"0:4,{F},0,0,64,0,0;1:4,{F},0,0,64,16,0;2:4,{F},0,0,64,32,0;3:4,{F},0,0,64,48,0": "VEC4_4",
     f"0:4,{F},0,0,72,0,1;1:4,{F},0,0,72,16,1;2:4,{F},0,0,72,32,1;3:4,{F},0,0,72,48,1;4:4,{US},0,0,72,64,1": "BLADES"}
 
+# The words a line may have (qvk.h, qvk_vertex.inc): what --check holds it against.
+BLEND_NAMES = set(BLENDS.values()) | {"REVSUB", "MIN", "MAX", "OIT"}
+MASK_NAMES = {"+".join(c for c in "RGBA" if bits >> "RGBA".index(c) & 1) for bits in range(1, 16)} | set(MASKS.values())
+FLAG_NAMES = ("WIRE", "DEPTH_CLAMP", "COVERAGE", "NOT_PER_SAMPLE", "MOTION", "FULL_RATE")
+TOPOLOGIES = {"POINTS", "LINES", "TRIANGLES"}
+FORMATS = {"RGBA8", "SRGB8_A8", "RGBA8_SRGB", "BGRA8", "RGB10_A2", "RGBA16F", "RGBA32F", "R11G11B10F", "R8", "RG8", "R8UI", "R32UI", "R16F", "R32F", "RG16F", "RG32UI",
+           "RGBA16I", "RGBA32UI"}
+DEPTHS = {"-", "D16", "D24", "D32F", "D24S8", "D32FS8"}
+
 UI_PROGRAMS = {"gui", "postprocess", "vr flat look", "vr visor layer", "view warp/scale"}
 KINDS = (("oit ", "oit"), ("vr bloom", "bloom"), ("vr scene distances", "distances"), ("vr permanent decals", "decals"), ("vr envmap", "cube"),
          ("vr water cube", "cube"), ("vr sun volume half", "half"), ("vr particles (half", "half"), ("wound", "wounds"), ("taa", "temporal"),
          ("vr taa", "temporal"), ("xr swapchain", "eye"), ("vr visor", "canvas"), ("visor", "canvas"), ("ammo screen", "canvas"), ("panel", "canvas"),
          ("world menu", "canvas"), ("gadget", "canvas"), ("scene ", "scene"), ("resolved scene", "scene"), ("stereo layered", "scene"), ("vr stereo", "scene"))
+
+
+PASS_KINDS = {kind for _, kind in KINDS} | {"window", "shadow", "post"}
 
 
 def kind_of(d, program):
@@ -220,17 +232,58 @@ def make(a):
     return 1 if unknown else 0
 
 
+def vertex_names():
+    """The layouts of Quake/vk/qvk_vertex.inc; before that is in the tree, the ones here."""
+    inc = os.path.normpath(HERE + "/../../../Quake/vk/qvk_vertex.inc")
+    if os.path.isfile(inc):
+        with open(inc, encoding="utf-8") as f:
+            return set(re.findall(r"^\s*V\s*\(\s*(\w+)", f.read(), re.M))
+    return set(VERTICES.values())
+
+
+def faults(words, vertices):
+    """What is wrong with a line's six words."""
+    if len(words) != 6:
+        return [f"{len(words)} words, not 6"]
+    group, program, settings, planes, state, target = words
+    out = [] if group in GROUPS else [f"no group {group}"]
+    if not re.fullmatch(r"[^\[\]]+(\[[^\[\]]*\])?", program):
+        out.append("the program's brackets")
+    if not re.fullmatch(r"-|0x[0-9a-f]+", settings):
+        out.append(f"settings {settings}")
+    if target == "dispatch":
+        return out + ([] if planes == state == "-" else ["a dispatch has no planes and no state"])
+    if not re.fullmatch(r"-|[0-7](\+[0-7])*", planes):
+        out.append(f"planes {planes}")
+    parts = state.split("|")
+    if len(parts) != 5:
+        return out + [f"state of {len(parts)} parts, not 5"]
+    blend, mask, flags, vertex, topology = parts
+    for what, word, known in (("blend", blend, BLEND_NAMES), ("mask", mask, MASK_NAMES), ("vertex layout", vertex, vertices), ("topology", topology, TOPOLOGIES)):
+        if word not in known:
+            out.append(f"no {what} {word}")
+    out += [f"no flag {f}" for f in flags.split("+") if flags != "-" and f not in FLAG_NAMES]
+    m = re.fullmatch(r"(\w+):(window|([\w+-]+)/([\w-]+))/x(\d+)/v(\d+)", target)
+    if not m:
+        return out + [f"pass {target}"]
+    if m[1] not in PASS_KINDS:
+        out.append(f"no kind of pass {m[1]}")
+    if m[3]:
+        out += [f"no format {f}" for f in m[3].split("+") if m[3] != "-" and f not in FORMATS] + ([] if m[4] in DEPTHS else [f"no depth format {m[4]}"])
+    return out + ([] if int(m[5]) in (1, 2, 4, 8) and int(m[6]) in (1, 2, 4) else ["samples or views"])
+
+
 def check(a):
-    bad, seen = 0, set()
+    bad, seen, vertices = 0, set(), vertex_names()
     for n, line in enumerate(open(a.out, encoding="utf-8"), 1):
         words = line.split("#")[0].split()
         if not words:
             continue
-        ok = len(words) == 6 and words[0] in GROUPS and words[1].count("[") == words[1].count("]") and (words[2] == "-" or words[2].startswith("0x")) and (words[4] == "-" or words[4].count("|") == 4) and "?" not in words[4] and tuple(words) not in seen
+        wrong = faults(words, vertices) + (["there twice"] if tuple(words) in seen else [])
         seen.add(tuple(words))
-        if not ok:
+        if wrong:
             bad += 1
-            print(f"{a.out}:{n}: not a line of the form, or there twice: {line.strip()}")
+            print(f"{a.out}:{n}: {'; '.join(wrong)}: {line.strip()}")
     print(f"pipelines.txt: {len(seen)} lines read, {bad} bad")
     return 1 if bad or not seen else 0
 

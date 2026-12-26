@@ -48,7 +48,7 @@ struct Kit
     Texture      picture{0};   // 64 x 64, one level: ramps, a checker, its alpha falling off from the middle
     Texture      levels{0};    // the same with its mipmaps
     Texture      skin{0};      // opaque, half its rows alpha 0 (an ALPHABRIGHT skin's fullbright texels)
-    Texture      distances{0}; // half the page's size: the scene's distances, red 0 .. 1 across each cell
+    Texture      distances{0}; // half the page's size: the scene's distances, 40 .. 80 units across each cell
     RenderTarget canvas;
 };
 
@@ -259,12 +259,7 @@ void bent(const Cell& cell, const Kit& kit, bool second)
 
 void particles(const Cell& cell, const Kit& kit, int kind)
 {
-    View view = lookAt(cell, 60.f);
-    if (kind == 3)
-    {
-        view.viewProjection *= 0.005f; // (the same picture, 0.3 from the eye: the distances' 0 .. 1)
-    }
-    setView(view);
+    setView(lookAt(cell, 60.f));
     za::Vector<ParticleInstance> all;
     for (int i = 0; i < 24; i++)
     {
@@ -277,7 +272,7 @@ void particles(const Cell& cell, const Kit& kit, int kind)
         p.streak = kind == 1 ? 0.08f : 0.f;
         p.cos    = ZA_MATH_COSF(turn);
         p.sin    = ZA_MATH_SINF(turn);
-        p.soft   = kind == 3 ? 0.4f : 0.f;
+        p.soft   = kind == 3 ? 12.f : 0.f;
         p.pull   = kind == 3 ? 10.f : 0.f;
         p.uv     = i % 2 ? glm::vec4{0.f, 0.f, 0.5f, 0.5f} : glm::vec4{0.f, 0.f, 1.f, 1.f};
         p.flat   = kind == 2 ? 1.f : 0.f;
@@ -306,7 +301,8 @@ void particles(const Cell& cell, const Kit& kit, int kind)
 void makeKit(Kit& kit)
 {
     constexpr int      size = 64;
-    za::Vector<za::U8> picture, skin, distances;
+    za::Vector<za::U8> picture, skin;
+    za::Vector<float>  distances;
     for (int y = 0; y < size; y++)
     {
         for (int x = 0; x < size; x++)
@@ -331,16 +327,13 @@ void makeKit(Kit& kit)
     {
         for (int x = 0; x < half; x++)
         {
-            distances.pushBack(byte(static_cast<float>(x % cell) / static_cast<float>(cell - 1)));
-            distances.pushBack(0);
-            distances.pushBack(0);
-            distances.pushBack(255);
+            distances.pushBack(40.f + 40.f * static_cast<float>(x % cell) / static_cast<float>(cell - 1));
         }
     }
     kit.picture   = createTexture(size, size, picture.data(), false, "vr_gfx_selftest picture");
     kit.levels    = createTexture(size, size, picture.data(), true, "vr_gfx_selftest levels");
     kit.skin      = createTexture(size, size, skin.data(), false, "vr_gfx_selftest skin");
-    kit.distances = createTexture(half, half, distances.data(), false, "vr_gfx_selftest distances");
+    kit.distances = distancesTexture(half, half, distances.data(), "vr_gfx_selftest distances");
 
     // The 2D canvas, before the page: begin2D is used from the window.
     static_cast<void>(kit.canvas.ensure(256, 160, RenderTargetFormat{.mipmaps = true}, "vr_gfx_selftest canvas"));
@@ -472,14 +465,14 @@ void drawCell(const Cell& cell, Kit& kit)
             break;
         case 41:
         {
-            Cell nearer = cell;
-            nearer.flat *= 0.4f; // (the same picture, 0.4 from the eye)
-            shape(nearer,
+            Cell away = cell;
+            away.flat *= 60.f; // (the same picture, 60 units from the eye)
+            shape(away,
                   State{.shade = Shade::Texture, .blend = Blend::Premultiplied, .sceneDistances = kit.distances},
                   glm::vec4{0.9f},
                   kit.picture,
                   0.5f,
-                  0.45f);
+                  20.f);
             break;
         }
         case 42:

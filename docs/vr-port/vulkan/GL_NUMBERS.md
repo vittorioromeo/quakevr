@@ -1,8 +1,8 @@
 # OpenGL's numbers, to hold Vulkan's against
 
 The bar (DESIGN.md section 10): no scenario slower at p50 or p99 by more than 5% and 0.05 ms. Milliseconds, medians of the launches.
-Two numbers compare only if they come from the same scene of the same tool: the figures in DESIGN.md's table (hub 11.0, gib fight 14.2,
-ad_magna 15.8) are of live scenes in an older `next` (just after beta 7; QUEST_OPTIMISATIONS.md, "gib fight (6 grunts more"), and not these.
+Two numbers compare only if they come from the same scene of the same tool: QUEST_OPTIMISATIONS.md's (hub 11.0, gib fight 14.2,
+ad_magna 15.8) are of live scenes in an older `next` (just after beta 7; "gib fight (6 grunts more"), and not these.
 
 ## Quest 3, 2026-12-25
 
@@ -46,7 +46,7 @@ Headset at 35-36 C, battery 97-100%, on the charger.
 
 Not taken: it wasn't on the cable. With it (its serial from `adb devices`), before GL goes:
 
-    ANDROID_SERIAL=<serial> python Misc/quakevr/vulkan/quest_ab.py run --label vk_questpro_gl --apk gl=<A> --apk twin=<A> \
+    ANDROID_SERIAL=<serial> python Misc/quakevr/vulkan/quest_ab.py run --label vk_questpro_gl --model "Quest Pro" --apk gl=<A> --apk twin=<A> \
         --preset Misc/quakevr/bench/quest_preset_quest2_72.cfg
 
 ## PC
