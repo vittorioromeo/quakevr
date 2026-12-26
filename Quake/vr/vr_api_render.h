@@ -100,7 +100,6 @@ extern "C"
     void    VR_StereoSingleEyeMatrices(int eye, float proj[16], float view[16]); // ... its projection and view matrices
     qvk_tex VR_StereoSingleClusterTexture(void);       // (gl_rlight.c, until its lights are a view's: 0)
     qvk_tex VR_StereoSingleEyeClusters(qvk_tex usual); // (the same: `usual`)
-    void    VR_DrawSceneOpaque(void);                  // R_RenderScene, after the opaque entities
     void    VR_GrassImpulse(const vec3_t pos,
                             float        radius,
                             float        strength); // cl_tent.c: radial blast/impact shockwave on grass (vr_grass.cpp)
@@ -219,12 +218,12 @@ extern "C"
     void VR_WaterMeshBuffers(qvk_range* verts,
                              qvk_range* indices); // ... its buffers (vertex layout LIQUID, whose attribute 4 is the
                                                   // swells' pin, the foam's distance to the shore)
-    void VR_DrawSceneTranslucent(void); // R_RenderScene, after the translucent pass (particles, blended 3D text)
     void VR_DrawArenaXray(
         void); // R_RenderScene, after that: a Survival Arena wave's last foes outlined through walls (vr_arenaxray.cpp)
     float VR_ArenaXrayGlow(
         const struct entity_s* e); // R_DrawAliasModel_Real (its outline pass): the glow it is drawn with (vr_arenaxray.cpp)
-    int VR_SoftSprites(void); // R_DrawSpriteModels: nonzero to leave the sprites to VR_DrawSceneTranslucent, soft (R_DrawSpriteModelsSoft)
+    void VR_TrimParticleTargets(unsigned idle); // R_TrimTargets: the particles' targets unused for `idle` frames go
+    int VR_SoftSprites(void); // the sprites, but in a direct view: nonzero to leave them to VR_SceneEffects_Draw, soft (R_DrawSpriteModelsSoft)
     float VR_SoftSpriteFade(float radius); // ... how close in front of the scene a sprite of that radius fades out
 
     // The 2D layer (gl_screen.c, gl_vidsdl.c): drawn to a canvas shown in the headset.

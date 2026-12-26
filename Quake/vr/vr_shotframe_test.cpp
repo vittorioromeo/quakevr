@@ -8,6 +8,7 @@
 #include "cmd.h"
 #include "console.h"
 #include "glquake.h"
+#include "r_passes.h"
 #include "vr_api_host.h"
 #include "vr_device.hpp"
 #include "vr_testkit.hpp"
@@ -64,25 +65,21 @@ void stamp(int n)
 {
     int c[3];
     colourOf(n, c);
-    GLint   framebuffer = 0;
-    GLint   box[4]{};
-    GLfloat clear[4]{};
-    glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &framebuffer);
-    glGetIntegerv(GL_SCISSOR_BOX, box);
-    glGetFloatv(GL_COLOR_CLEAR_VALUE, clear);
-    const bool scissor = glIsEnabled(GL_SCISSOR_TEST) != GL_FALSE;
-    GL_BindFramebufferFunc(GL_DRAW_FRAMEBUFFER, 0);
-    glEnable(GL_SCISSOR_TEST);
-    glScissor(glx, gly, square, square);
-    glClearColor(static_cast<float>(c[0]) / 255.f, static_cast<float>(c[1]) / 255.f, static_cast<float>(c[2]) / 255.f, 1.f);
-    glClear(GL_COLOR_BUFFER_BIT);
-    glClearColor(clear[0], clear[1], clear[2], clear[3]);
-    glScissor(box[0], box[1], box[2], box[3]);
-    if (!scissor)
+    // A pass of that square alone, which clears it.
+    qvk_pass pass{};
+    pass.name           = "shotframe stamp";
+    pass.color[0].image = qvk_window_image();
+    pass.color[0].load  = QVK_CLEAR;
+    for (int i = 0; i < 3; i++)
     {
-        glDisable(GL_SCISSOR_TEST);
+        pass.color[0].clear[i] = static_cast<float>(c[i]) / 255.f;
     }
-    GL_BindFramebufferFunc(GL_DRAW_FRAMEBUFFER, static_cast<GLuint>(framebuffer));
+    pass.color[0].clear[3] = 1.f;
+    pass.area              = {glx, gly, square, square};
+    if (qvk_cmd* const open = R_BeginPass(QVK_WINDOW, &pass, 1, nullptr))
+    {
+        R_EndPass(open);
+    }
 }
 
 void finish(bool thinned)

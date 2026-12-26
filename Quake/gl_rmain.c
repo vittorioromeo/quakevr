@@ -222,6 +222,7 @@ void R_TrimTargets (void)
 			qvk_image_destroy (&cam->zbuffer);
 	}
 	R_TrimSideTargets ();
+	VR_TrimParticleTargets (R_IDLE_FRAMES);
 }
 
 /*

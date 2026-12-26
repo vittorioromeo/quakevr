@@ -516,7 +516,7 @@ TexMgr_ReadLevel -- QVR: a level of a texture (of its face or layer) as the GPU 
 map of two channels lacks reads as blue 0, alpha 255. false, and said: it has no image, or the read failed
 ===============
 */
-static qboolean TexMgr_ReadLevel (const gltexture_t *glt, int level, int layer, byte *out)
+qboolean TexMgr_ReadLevel (const gltexture_t *glt, int level, int layer, byte *out)
 {
 	const qvk_rect all = {0, 0, q_max (glt->width >> level, 1), q_max (glt->height >> level, 1)};
 	if (glt->image.id && qvk_read (glt->image, level, layer, all, QVK_RGBA8, out))

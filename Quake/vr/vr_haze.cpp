@@ -711,30 +711,6 @@ extern "C" bool VR_Haze_Gather(r_view_t* v)
     return true;
 }
 
-// How far the scene is along the view: half the size, each texel the nearest of its four (of several samples the
-// first). Read by the haze, the trails, the liquids' refraction and foam, the soft particles, the sun's volume.
-extern "C" void VR_WaterDistances_Between(r_view_t* v)
-{
-    QVR_GPU_PROFILE("distances");
-    const bool    many = v->samples > 1;
-    const qvk_tex from = qvk_sample(v->zbuffer, QVK_NEAREST);
-    // (each of its axis' two, SAMPLES)
-    static constexpr qvk_state states[2] =
-        {{.program = QVK_SCENE_DISTANCES_AT(0), .vertex = QVK_V_NONE, .cull = QVK_CULL_NONE},
-         {.program = QVK_SCENE_DISTANCES_AT(1), .vertex = QVK_V_NONE, .cull = QVK_CULL_NONE}};
-    const qvk_block_scene_distances block{.Proj          = {r_matproj[0 * 4 + 2], r_matproj[3 * 4 + 2], 1.f},
-                                          .Depth_        = many ? 0 : from,
-                                          .DepthSamples_ = many ? from : 0};
-    const qvk_pass pass{.name  = "distances",
-                        .color = {{.image = v->distances, .load = QVK_DISCARD}},
-                        .views = static_cast<uint8_t>(v->eyes),
-                        .area  = {0, 0, (v->area.x + v->area.w + 1) / 2, (v->area.y + v->area.h + 1) / 2}};
-    qvk_cmd* const c = R_BeginPass(v->stream, &pass, 1, v);
-    qvk_set_view(c, &v->set);
-    gfx::fullscreen(c, states[many ? 1 : 0], block);
-    R_EndPass(c);
-}
-
 extern "C" void VR_Haze_Between(r_view_t* v)
 {
     haze::copyCovered(*v, haze::hazeView);
