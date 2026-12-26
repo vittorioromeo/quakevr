@@ -140,3 +140,17 @@ No change in play is expected. From `bf6715c4`, with `zancle_vendor.py --update`
 - `WindowsHeader.hpp`: changed for MinGW only, nothing for clang-cl.
 - Built: Release and Debug, no warning, with the source checks. No test was run (the author's word): `vr_jobs_test` is the one for
   `ParallelFor`. Not built: ThinLTO, the Quest, Linux.
+
+## ogrehead: the ogre's whole head looks at you; add-on scenes start again (agent/ogrehead, 2026-12-26)
+
+- **The look**: as the ogre turns its face to you, its jaw, mouth and tusks turn too; before, only the skull's upper half did, for the rest
+  followed the chest. Arcane Dimensions' death guard and crossbow knight had the same fault (half the jaw, the helmet's sides): mended.
+  Grunt, enforcer, knight and hell knight, drawn at 45 degrees left, right, up and down: whole before, unchanged.
+- **How**: the rigs' weights, not the look. The face is the head's whole; the seam round it is fitted (`rig2_necks.py`, `paint` in
+  `make_rig2.py`, `ogre_stand.py`). `vr_rig2_check`: ogre 4 passed (was 3), death guard 18 (18), crossbow knight 12 (13: its neck at the limits).
+  `vrogre.mdl` is made again with `make_vrgrunt.build`: its stand frames are carried by those weights.
+- **Not changed**: at 45 degrees the hell knight's shoulder shows through its plate; mending it folds the shoulder in other poses.
+- **The Test button**: `ogre_special` and `ogre_rest` were refused when a game in Arcane Dimensions was already running: the monster was looked up
+  as `monster_hogre`, but its function is `ad_monster_hogre`. Any campaign's name counts now (`rules::spawnedByAny`, `vr_scenario.cpp`).
+- A test that needs an add-on you don't have says so in plain words. `vr_scenario validate`, with a game running, checks every
+  scene's names there too (`SCNLIVE`, in `scenario_check.sh`).
