@@ -1,9 +1,11 @@
 // vr_aliasprep.cpp -- see vr_aliasprep.hpp.
 
 #include "vr_aliasprep.hpp"
+#include <stdio.h>
 #include "cmd.h"
 #include "console.h"
 #include "cvar.h"
+#include "sys.h"
 #include "vr_ambient.hpp"
 #include "vr_animsmooth.hpp"
 #include "vr_api_render.h"
@@ -103,8 +105,33 @@ void transformPrepEntity(za::SizeT slot, const entity_t* e)
 // vr_alias_rows_hash: the alias batches' instance rows, bones and swing rows hashed since the last call (compare
 // vr_alias_jobs 0 and 1 over the same seeded run), the lists run ahead and the parts taken (vr_alias_jobs 2: compared,
 // and how many differed)
+FILE* rowsFile = nullptr; // seat-shared: vr_alias_rows_hash with a file: what is hashed goes there too
+
+// What is hashed, for a comparison with the bytes that OpenGL's renderer uploads (vr_dump of its frame ring): a kind
+// (0 a row, 1 a posed model's bones, 2 the swings), the length, the bytes.
+void keepBytes(za::U32 kind, const void* data, za::SizeT bytes, const void* more = nullptr, za::SizeT moreBytes = 0)
+{
+    if (!rowsFile || !(bytes + moreBytes))
+    {
+        return;
+    }
+    const za::U32 head[2] = {kind, static_cast<za::U32>(bytes + moreBytes)};
+    fwrite(head, sizeof(head), 1, rowsFile);
+    fwrite(data, 1, bytes, rowsFile);
+    fwrite(more, 1, moreBytes, rowsFile);
+}
+
 void rowsHash_f()
 {
+    if (rowsFile)
+    {
+        fclose(rowsFile);
+        rowsFile = nullptr;
+    }
+    if (Cmd_Argc() > 1)
+    {
+        rowsFile = Sys_fopen(Cmd_Argv(1), "wb");
+    }
     if (!hashing)
     {
         hashing = true;
@@ -288,6 +315,7 @@ extern "C" void VR_AliasRowsHash(
         const za::U8* row = static_cast<const za::U8*>(rows) + static_cast<za::SizeT>(i) * static_cast<za::SizeT>(stride);
         hashBytes(row, static_cast<za::SizeT>(hole));
         hashBytes(row + hole + holesize, static_cast<za::SizeT>(stride - hole - holesize));
+        keepBytes(0, row, static_cast<za::SizeT>(hole), row + hole + holesize, static_cast<za::SizeT>(stride - hole - holesize));
     }
     hashBytes(&count, sizeof(count));
     hashBytes(&extra, sizeof(extra));
@@ -298,10 +326,12 @@ extern "C" void VR_AliasRowsHash(
         if (n > 0 && bones)
         {
             hashBytes(bones, sizeof(float) * 12u * static_cast<za::SizeT>(n));
+            keepBytes(1, bones, sizeof(float) * 12u * static_cast<za::SizeT>(n));
         }
     }
     const za::Vector<glm::vec4>& swings = animsmooth::batchSwings();
     hashBytes(swings.data(), swings.size() * sizeof(glm::vec4));
+    keepBytes(2, swings.data(), swings.size() * sizeof(glm::vec4));
     tally.batches++;
     tally.rows += static_cast<za::U64>(count > 0 ? count : 0);
 }

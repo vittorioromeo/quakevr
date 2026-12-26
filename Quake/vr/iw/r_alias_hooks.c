@@ -37,6 +37,7 @@ void R_Alias_Draw (qvk_cmd *c, const r_view_t *v)
 	entity_t **ents = R_GetVisEntities (mod_alias, false, &count);
 
 	(void) v;
+	VR_ProfileBeginGPU ("alias"); // QVR: profile
 	r_alias_opaque_pass = true; // (the batches numbered: vr_debug_alias_first; questperf2)
 	VR_DebugAliasBatchesBegin ();
 	for (i = 0; i < count; i++)
@@ -67,6 +68,7 @@ void R_Alias_Draw (qvk_cmd *c, const r_view_t *v)
 	R_AliasSortDone (ents);
 	qvk_label_end (c);
 	r_alias_opaque_pass = false;
+	VR_ProfileEnd ();
 }
 
 void R_AliasTranslucent_Draw (qvk_cmd *c, const r_view_t *v)
@@ -76,11 +78,13 @@ void R_AliasTranslucent_Draw (qvk_cmd *c, const r_view_t *v)
 
 	if (!count)
 		return;
+	VR_ProfileBeginGPU ("alias"); // QVR: profile
 	qvk_label_begin (c, "translucent models");
 	aliasoitpass = v->oit;
 	R_DrawAliasModels (ents, count);
 	aliasoitpass = false;
 	qvk_label_end (c);
+	VR_ProfileEnd ();
 }
 
 void R_ViewModel_Draw (qvk_cmd *c, const r_view_t *v)
@@ -90,9 +94,11 @@ void R_ViewModel_Draw (qvk_cmd *c, const r_view_t *v)
 	(void) v;
 	if (!R_IsViewModelVisible ())
 		return;
+	VR_ProfileBeginGPU ("view model"); // QVR: profile
 	qvk_label_begin (c, "view model");
 	aliaszrange = QVK_RANGE_VIEWMODEL; // hack the depth range to prevent view model from poking into walls
 	R_DrawAliasModels (&e, 1);
 	aliaszrange = QVK_RANGE_FULL;
 	qvk_label_end (c);
+	VR_ProfileEnd ();
 }

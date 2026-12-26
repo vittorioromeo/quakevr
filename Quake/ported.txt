@@ -6,8 +6,10 @@
 # C3: textures
 # C4: gfx::
 # C5: 2D: pictures, text, canvases, menus, console
+# D3: models, their buffers, the moving occluders
 console.c
 gl_draw.c
+gl_mesh.c
 gl_model_view.c
 gl_rmain.c
 gl_rmisc.c
@@ -16,6 +18,7 @@ gl_texmgr.c
 gl_vidsdl.c
 host.c
 menu.c
+r_alias.c
 r_brush.c
 r_passes.c
 r_passes_test.c
@@ -29,6 +32,7 @@ vr/iw/gl_draw_group.c
 vr/iw/gl_draw_menurecolor.c
 vr/iw/gl_draw_runtimepics.c
 vr/iw/gl_draw_texrect.c
+vr/iw/gl_mesh_pools.c
 vr/iw/gl_rmain_sceneviewport.c
 vr/iw/gl_screen_drawsbar.c
 vr/iw/gl_screen_nethud.c
@@ -101,9 +105,6 @@ vr/iw/r_world_marksplit.c
 vr/iw/r_world_solidsplit.c
 vr/vr_worldarrays.cpp
 # D3: models, their buffers, the moving occluders
-r_alias.c
-gl_mesh.c
-vr/iw/gl_mesh_pools.c
 vr/iw/r_alias_caches.c
 vr/iw/r_alias_forms.c
 vr/iw/r_alias_hooks.c
