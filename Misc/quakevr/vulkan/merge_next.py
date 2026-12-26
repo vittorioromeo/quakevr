@@ -163,6 +163,12 @@ def gl_header():
     return inv.header_enums(TREE)[1]
 
 
+@functools.lru_cache(maxsize=1)
+def tree_headers():
+    """The texts of the tree's headers (for the names that they give to a plain number)."""
+    return [ledger.read(path) for _, path in ledger.header_paths()]
+
+
 def shader_files(commit):
     """{file: text} of a commit's Quake/shaders."""
     names = git("ls-tree", "-r", "--name-only", commit, "--", SHADERS).split("\n")
@@ -336,11 +342,12 @@ class Plan:
         if null:
             for name in sorted(n for n in fresh if not re.search(rf"\b{n}\b", null)):
                 self.need("M1", "Quake/gl_null.c", f"the null GL has no {name}, which came with next: give it an empty body", f"null {name}")
-        for path in paths:
-            if path.endswith((".h", ".hpp")) and status[path] != "D" and path[6:] not in ledger.NOT_COUNTED | ledger.NO_TEXTURES:
-                old, new = ({n for _, n in ledger.plain_names(inv.File(s.read(path) or "", path[6:]).code)} for s in (self.a, self.b))
-                for name in sorted(new - old):
-                    self.need(self.owner(path), path, f"{name}: a texture or framebuffer as a plain number, new in a shared header (ledger.py --headers)")
+        changed = [p for p in paths if p.endswith((".h", ".hpp")) and status[p] != "D" and p[6:] not in ledger.NOT_COUNTED | ledger.NO_TEXTURES]
+        numbers = ledger.aliases([*tree_headers(), *(self.b.read(p) or "" for p in changed)]) if changed else []
+        for path in changed:
+            old, new = ({n for _, n in ledger.plain_in(inv.File(s.read(path) or "", path[6:]), numbers)} for s in (self.a, self.b))
+            for name in sorted(new - old):
+                self.need(self.owner(path), path, f"{name}: a texture or framebuffer as a plain number, new in a shared header (ledger.py --headers)")
 
     def of_ported(self, path, rel, status, more):
         owner = self.owner(path)
