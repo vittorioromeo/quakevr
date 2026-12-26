@@ -323,6 +323,33 @@ void selftest_f()
                  static_cast<int>(built.surfaces.size()),
                  static_cast<int>(built.textures.size())));
     }
+    {
+        // More than one inline partition of separated boxes, with a member crossing the median.
+        // Query through the merged model so bad plane offsets or child links cannot hide behind part tests.
+        constexpr int     count = 65;
+        za::Vector<Built> pieces;
+        pieces.resize(count);
+        za::Vector<const Built*> parts;
+        for (int i = 0; i < count; ++i)
+        {
+            const double x     = (i - count / 2) * 32.0;
+            const Brush  piece = box({x - 8., -8., -8.}, {x + 8., 8., 8.}, tex);
+            build(&piece, pieces[i], true);
+            parts.pushBack(&pieces[i]);
+        }
+        Built group;
+        merge(parts, group);
+        qmodel_t m{};
+        apply(&m, &group, 0, MOD_BRUSH_RUNTIME, 0);
+        for (int i = 0; i < count; ++i)
+        {
+            const float x = (i - count / 2) * 32.f;
+            check(hullContents(&m, 0, {x - 4.f, 0.f, 0.f}) == CONTENTS_SOLID &&
+                      hullContents(&m, 0, {x + 4.f, 0.f, 0.f}) == CONTENTS_SOLID &&
+                      hullContents(&m, 0, {x + 16.f, 0.f, 0.f}) == CONTENTS_EMPTY,
+                  "merged point hull: box and gap");
+        }
+    }
     Con_Printf("brush selftest: %d brushes\n", static_cast<int>(samples.size()));
     tally.verdict("brush selftest");
 }

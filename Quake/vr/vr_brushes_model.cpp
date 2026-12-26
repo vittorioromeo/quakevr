@@ -750,45 +750,42 @@ bool buildWith(const Brush* b, Built& out, bool worldSpace, const TextureTable* 
 
 namespace
 {
-// merge's: the parts' chains of hull `h` in turn (a part's outside leads into the next part's chain, the last's out),
+// Most partitions are small. Larger groups spill without a limit on the number of pieces.
+using SplitItems = za::SmallVector<int, 32>;
+
+// merge's: the parts' chains of the point hull in turn (a part's outside leads into the next part's chain, the last's out),
 // their planes renumbered by `planeBase`; the first node (CONTENTS_EMPTY: none).
 int chains(const za::Vector<const Built*>& parts,
            const za::Vector<int>&          planeBase,
-           int                             h,
-           const za::Vector<int>&          items,
+           const SplitItems& items,
            za::Vector<mclipnode_t>&        out)
 {
-    za::Vector<int> base(items.size(), 0);
-    int             at = static_cast<int>(out.size());
+    const int first = static_cast<int>(out.size());
     for (za::SizeT i = 0; i < items.size(); i++)
     {
-        base[i] = at;
-        at += static_cast<int>(parts[static_cast<za::SizeT>(items[i])]->clipnodes[h].size());
-    }
-    for (za::SizeT i = 0; i < items.size(); i++)
-    {
-        const int next = i + 1 < items.size() ? base[i + 1] : CONTENTS_EMPTY;
-        for (const mclipnode_t& c : parts[static_cast<za::SizeT>(items[i])]->clipnodes[h])
+        const auto& nodes = parts[static_cast<za::SizeT>(items[i])]->clipnodes[0];
+        const int base = static_cast<int>(out.size());
+        const int next = i + 1 < items.size() ? base + static_cast<int>(nodes.size()) : CONTENTS_EMPTY;
+        for (const mclipnode_t& c : nodes)
         {
             mclipnode_t n = c;
             n.planenum    = c.planenum + planeBase[static_cast<za::SizeT>(items[i])];
             for (int side = 0; side < 2; side++)
             {
                 const int ch     = c.children[side];
-                n.children[side] = ch >= 0 ? ch + base[i] : ch == CONTENTS_EMPTY ? next : ch;
+                n.children[side] = ch >= 0 ? ch + base : ch == CONTENTS_EMPTY ? next : ch;
             }
             out.pushBack(n);
         }
     }
-    return items.empty() ? CONTENTS_EMPTY : base[0];
+    return items.empty() ? CONTENTS_EMPTY : first;
 }
 
-// merge's tree of hull `h`: an axial plane at the median of the items' centres along their widest spread, the items
+// merge's tree of the point hull: an axial plane at the median of the items' centres along their widest spread, the items
 // meeting each side (bounds lo..hi, grown by the hull's box) below it, down to a few a leaf (their chains).
 int splits(const za::Vector<const Built*>& parts,
            const za::Vector<int>&          planeBase,
-           int                             h,
-           const za::Vector<int>&          items,
+           const SplitItems& items,
            const za::Vector<glm::vec3>&    lo,
            const za::Vector<glm::vec3>&    hi,
            Built&                          out,
@@ -797,7 +794,7 @@ int splits(const za::Vector<const Built*>& parts,
     constexpr za::SizeT leafParts = 4;
     if (items.size() <= leafParts || depth >= 32)
     {
-        return chains(parts, planeBase, h, items, out.clipnodes[h]);
+        return chains(parts, planeBase, items, out.clipnodes[0]);
     }
     glm::vec3 clo{1e30f}, chi{-1e30f};
     for (const int i : items)
@@ -810,16 +807,17 @@ int splits(const za::Vector<const Built*>& parts,
     const int       axis   = spread.x >= spread.y && spread.x >= spread.z ? 0 : spread.y >= spread.z ? 1 : 2;
     if (spread[axis] < 1.f)
     {
-        return chains(parts, planeBase, h, items, out.clipnodes[h]);
+        return chains(parts, planeBase, items, out.clipnodes[0]);
     }
-    za::Vector<float> centres;
+    za::SmallVector<float, 32> centres;
+    centres.reserve(items.size());
     for (const int i : items)
     {
         centres.pushBack((lo[static_cast<za::SizeT>(i)][axis] + hi[static_cast<za::SizeT>(i)][axis]) * 0.5f);
     }
     za::quickSort(centres.begin(), centres.end());
     const float     split = za::floor(centres[centres.size() / 2]);
-    za::Vector<int> front, back;
+    SplitItems front, back;
     for (const int i : items)
     {
         if (hi[static_cast<za::SizeT>(i)][axis] >= split)
@@ -833,10 +831,10 @@ int splits(const za::Vector<const Built*>& parts,
     }
     if (front.size() == items.size() || back.size() == items.size())
     {
-        return chains(parts, planeBase, h, items, out.clipnodes[h]);
+        return chains(parts, planeBase, items, out.clipnodes[0]);
     }
-    const int self = static_cast<int>(out.clipnodes[h].size());
-    out.clipnodes[h].pushBack(mclipnode_t{});
+    const int self = static_cast<int>(out.clipnodes[0].size());
+    out.clipnodes[0].pushBack(mclipnode_t{});
     mplane_t p{};
     p.normal[axis] = 1.f;
     p.dist         = split;
@@ -844,9 +842,9 @@ int splits(const za::Vector<const Built*>& parts,
     p.signbits     = 0;
     out.planes.pushBack(p);
     const int    planenum = static_cast<int>(out.planes.size()) - 1;
-    const int    f        = splits(parts, planeBase, h, front, lo, hi, out, depth + 1);
-    const int    b        = splits(parts, planeBase, h, back, lo, hi, out, depth + 1);
-    mclipnode_t& n        = out.clipnodes[h][static_cast<za::SizeT>(self)];
+    const int    f        = splits(parts, planeBase, front, lo, hi, out, depth + 1);
+    const int    b        = splits(parts, planeBase, back, lo, hi, out, depth + 1);
+    mclipnode_t& n        = out.clipnodes[0][static_cast<za::SizeT>(self)];
     n.planenum            = planenum;
     n.children[0]         = f;
     n.children[1]         = b;
@@ -863,6 +861,33 @@ void mergeBody(const za::Vector<const Built*>& parts, Built& out, MergeLinks& li
     links                      = MergeLinks{};
     za::Vector<int>& planeBase = links.planeBase;
     glm::vec3        mins{1e30f}, maxs{-1e30f};
+    // The part arrays concatenate in order. Only splitting may append more planes and clipnodes.
+    planeBase.reserve(parts.size());
+    links.surfedgeBase.reserve(parts.size());
+    links.texinfoBase.reserve(parts.size());
+    out.partTextures.reserve(parts.size());
+    const auto reserveParts = [&](auto member)
+    {
+        za::SizeT size = 0;
+        for (const Built* p : parts)
+            size += (p->*member).size();
+        (out.*member).reserve(size);
+    };
+    reserveParts(&Built::vertexes);
+    reserveParts(&Built::edges);
+    reserveParts(&Built::surfedges);
+    reserveParts(&Built::textures);
+    reserveParts(&Built::texinfo);
+    reserveParts(&Built::surfaceFace);
+    za::SizeT planes = 0, nodes = 0;
+    for (const Built* p : parts)
+    {
+        planes += p->planes.size();
+        nodes += p->clipnodes[0].size();
+    }
+    out.planes.reserve(planes + parts.size());
+    out.clipnodes[0].reserve(nodes + parts.size());
+
     za::SizeT        surfaces = 0;
     for (const Built* p : parts)
     {
@@ -919,30 +944,23 @@ void mergeBody(const za::Vector<const Built*>& parts, Built& out, MergeLinks& li
     out.surfaces.resize(surfaces);
     out.mins = mins;
     out.maxs = maxs;
-    za::Vector<int> items;
+    // Hull 0 only. A group's larger hulls use the pieces' planes directly. Merging their
+    // overlapping expanded boxes would replicate hundreds of thousands of clipnodes.
+    za::Vector<glm::vec3> lo, hi;
+    SplitItems solid;
+    lo.reserve(parts.size());
+    hi.reserve(parts.size());
+    solid.reserve(parts.size());
     for (za::SizeT i = 0; i < parts.size(); i++)
     {
-        items.pushBack(static_cast<int>(i));
-    }
-    // geomoddraw: hull 0 only. A group's pieces meet the boxes of hulls 1 and 2 through their own planes (clipBox:
-    // VR_HullClipGroup, the prediction's moverTrace): merged, a crater's hundreds of pieces grown by those boxes
-    // overlap so that its tree had 30 times their clipnodes (400 000 a hull, 40 ms each to make at each carve).
-    for (int h = 0; h < 1; h++)
-    {
-        za::Vector<glm::vec3> lo, hi;
-        const glm::vec3       cmins{0.f}, cmaxs{0.f}; // (hull 0: a point; carvefast4: no world read, any thread)
-        za::Vector<int>       solid;
-        for (za::SizeT i = 0; i < parts.size(); i++)
+        lo.pushBack(parts[i]->origin + parts[i]->mins - glm::vec3{1.f});
+        hi.pushBack(parts[i]->origin + parts[i]->maxs + glm::vec3{1.f});
+        if (!parts[i]->clipnodes[0].empty())
         {
-            lo.pushBack(parts[i]->origin + parts[i]->mins - cmaxs - glm::vec3{1.f});
-            hi.pushBack(parts[i]->origin + parts[i]->maxs - cmins + glm::vec3{1.f});
-            if (!parts[i]->clipnodes[h].empty())
-            {
-                solid.pushBack(static_cast<int>(i));
-            }
+            solid.pushBack(static_cast<int>(i));
         }
-        (void)splits(parts, planeBase, h, solid, lo, hi, out, 0);
     }
+    (void)splits(parts, planeBase, solid, lo, hi, out, 0);
     for (mleaf_t& l : out.leafs)
     {
         l.visframe         = 0;
