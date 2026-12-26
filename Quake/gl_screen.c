@@ -58,7 +58,6 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "glquake.h"
 #include "host.h"
 #include "vr/vr_alloccount.h"
-#include "q_gl.h"
 // QVR END
 #include "steam.h"
 // QVR BEGIN: includes (the VR modules' C API)
@@ -2348,7 +2347,7 @@ static void SCR_DrawFrame (void) // QVR: was SCR_UpdateScreen's (below)
 	VR_ProfileEnd ();
 	if (cls.signon != SIGNONS && VR_LoadPanelOwnsWindow ()) // QVR: flat, the map load's panel up: its frames alone until the signon (vr/vr_shaderload.cpp)
 		return;
-	if (GL_ShadersPending ()) // QVR: (a print's redraw while the shaders are queued: as below)
+	if (VR_PipelinesPending ()) // QVR: the start's pipelines are being made: the loading panel instead (vr/vr_shaderload.cpp)
 	{
 		VR_ShadersLoadingFrame ();
 		return;
@@ -2364,12 +2363,6 @@ static void SCR_DrawFrame (void) // QVR: was SCR_UpdateScreen's (below)
 		return;
 	}
 
-	GL_WorldLiteCheck (); // QVR: the ES lite world's programs made again if a setting changed what they leave out
-	if (GL_ShadersPending ()) // QVR: queued (gl_shaders.c, QUEST_OPTIMISATIONS.md 6zi): nothing drawn with them until done, the loading panel instead
-	{
-		VR_ShadersLoadingFrame ();
-		return;
-	}
 	// QVR END
 
 	GL_BeginRendering (&glx, &gly, &glwidth, &glheight);

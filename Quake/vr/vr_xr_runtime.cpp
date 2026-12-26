@@ -1121,7 +1121,7 @@ struct ApiLayer
 za::Vector<za::String> layerVarsSet;
 za::Vector<za::String> skippedVarsSet;
 
-// The implicit layers known not to work with this game (it renders with OpenGL): turned off by their own switch
+// The implicit layers known not to work with this game: turned off by their own switch
 // (vr_xr_skip_incompatible_layers 1), as each manifest's "name" says. Add to it as players report them.
 struct IncompatibleLayer
 {
@@ -1131,7 +1131,7 @@ struct IncompatibleLayer
 
 constexpr IncompatibleLayer incompatibleLayers[] = {
     {"XR_APILAYER_NOVENDOR_OBSMirror",
-     "OBS's OpenXR mirror supports Direct3D 11/12 only, not OpenGL (with VDXR it crashed in xrEnumerateSwapchainImages: 1.0.1)"},
+     "OBS's OpenXR mirror supports Direct3D 11/12 only (with the game's OpenGL and VDXR it crashed in xrEnumerateSwapchainImages: 1.0.1)"},
 };
 
 // Why a layer is skipped ("" when it isn't known to be incompatible).
@@ -1326,7 +1326,7 @@ void applyLayerSwitch(const za::Vector<ApiLayer>& layers, bool offForStart)
         }
         return va("off (%s set%s)",
                   layer.disableVar.cStr(),
-                  skipped                    ? " by vr_xr_skip_incompatible_layers 1: known not to work with OpenGL"
+                  skipped                    ? " by vr_xr_skip_incompatible_layers 1: known not to work with this game"
                   : !ours                    ? ""
                   : xrRuntimeState.layersOff ? " for the last start: VR failed with the layers on"
                                              : " by vr_xr_api_layers 0");
@@ -1337,7 +1337,7 @@ void applyLayerSwitch(const za::Vector<ApiLayer>& layers, bool offForStart)
     }
     if (incompatibility(layer)[0] && !layer.disableVar.empty() && vr_xr_skip_incompatible_layers.value != 0.f)
     {
-        return "ON now; skipped at each VR start (vr_xr_skip_incompatible_layers 1: known not to work with OpenGL)";
+        return "ON now; skipped at each VR start (vr_xr_skip_incompatible_layers 1: known not to work with this game)";
     }
     return layer.disableVar.empty() ? "ON (no switch to turn it off)" : "ON";
 }
@@ -1438,9 +1438,9 @@ void foreignModules(za::Vector<za::String>& lines, za::String& summary)
 #endif
 
 // The graphics DLLs a runtime loads that the GPU driver keeps pointers into, kept loaded for good once a runtime
-// loaded them (keepGraphicsModules()). VDXR loads d3d11.dll (it renders with D3D11 and shares the game's OpenGL images
-// through NVIDIA's GL/D3D interop) and unloads it with itself; NVIDIA's OpenGL driver thread then reads d3d11.dll's
-// memory and the game crashes (the author's crashes of 2026-10-09 switching from VDXR: an access violation in
+// loaded them (keepGraphicsModules()). VDXR loads d3d11.dll (it renders with D3D11 and shares the game's images
+// through the GPU driver) and unloads it with itself; NVIDIA's OpenGL driver thread then read d3d11.dll's
+// memory and the game crashed (the author's crashes of 2026-10-09 switching from VDXR: an access violation in
 // nvapi64_impl.dll called from nvoglv64.dll's thread, reading the unloaded d3d11.dll's memory).
 #ifdef _WIN32
 constexpr const char* graphicsModules[]                       = {"d3d11.dll", "dxgi.dll", "d3d12.dll", "vulkan-1.dll"};

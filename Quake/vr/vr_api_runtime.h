@@ -238,36 +238,10 @@ extern "C"
     void VR_ReliefCacheStore(const char* build, unsigned long long key, const unsigned char* rgba, int width, int height);
     void VR_NoteModelLoad(const char* name, double seconds); // a model's load from its file; counted while a map is in play
     void VR_TexCacheFinishWrites(void); // the cache files still being written finished (VR_ServerShutdown)
-    // The GL programs' binaries (gl_shaders.c; vr_diskcache.cpp; QUEST_OPTIMISATIONS.md, C4d): one pack file per GL driver under the
-    // cache root (<root>/programs/<driver hash>.bin), read once, written when a program was made: the Quest's ~51 s of
-    // shader compiles at every start; Intel's ~100 s on the PC. vr_program_cache (default 1: on, but on the PC not under
-    // -glescompat nor GL safe mode; 2 there too; 0 off). Never where the driver has no binary format (VR_ProgCacheFormats).
-    int  VR_ProgCacheOn(void);
-    void VR_ProgCacheFormats(int formats); // GL_NUM_PROGRAM_BINARY_FORMATS (0: the cache off this run)
-    void VR_ProgCacheClear_f(void);        // vr_program_cache_clear: every pack removed
-    // VR_GLStartupBegin: the last start crashed after programs were given their binaries (gl_startup.log): every pack
-    // renamed `<name>.bin.bad` (the last one kept, for a bug report) and this start's programs compiled from their
-    // sources, the pack written anew: a binary that crashes the driver never makes every later start crash too.
-    void VR_ProgCacheSetAside(const char* why);
-    void VR_ProgCacheTest_f(void);   // vr_program_cache_test: damaged packs rebuilt (ROUND26 "startupcache")
-    void VR_ModelCacheClear_f(void); // vr_model_cache_clear: the packed products removed (vr_diskpack.cpp)
-    void VR_DiskPackTest_f(void);    // vr_disk_pack_test: the packs' layer (ROUND26 "diskcache")
-    void VR_DiskCacheTest_f(void);   // vr_disk_cache_test: damaged framed files refused (ROUND28 "questcache")
-    void GL_ReloadShadersFor(const char* why); // (gl_shaders.c) the engine's set made again (vr_program_cache_test)
-    unsigned long long VR_ProgCacheKey(unsigned long long h, const char* text); // a program's key, part by part (h 0: the first)
-    void VR_ProgCacheBegin(const char* vendor, const char* renderer, const char* version); // GL_CreateShaders' start
-    const void* VR_ProgCacheFind(unsigned long long key, unsigned* format, int* length);   // a binary, or NULL
-    void        VR_ProgCacheReject(unsigned long long key); // the driver refused it (dropped; made again)
-    void        VR_ProgCacheAdd(unsigned long long key, unsigned format, const void* data, int length);
-    void VR_ProgCacheEnd(void);   // GL_CreateShaders' end: the pack written when one was added (later adds: at once)
-    void VR_ProgCacheFlush(void); // GL_ShadersPump: a queued set's programs done so far written (every few seconds)
-    void VR_ShadersLoaded(
-        int    programs,
-        int    frames,
-        double ms,
-        double maxwork,
-        double maxgap); // GL_ShadersPump: a queued set done (vr_shaderload.cpp: its trace mark, the test's verdict)
-    int VR_MapLoadingWanted(void); // vr_hull.cpp settle: the loading panel can show during the map load's wait
+    void VR_ModelCacheClear_f(void);    // vr_model_cache_clear: the packed products removed (vr_diskpack.cpp)
+    void VR_DiskPackTest_f(void);       // vr_disk_pack_test: the packs' layer (ROUND26 "diskcache")
+    void VR_DiskCacheTest_f(void);      // vr_disk_cache_test: damaged framed files refused (ROUND28 "questcache")
+    int  VR_MapLoadingWanted(void);     // vr_hull.cpp settle: the loading panel can show during the map load's wait
                                    // (vr_load_panel; VR running, the start's first frame, or a window to draw it in)
     int VR_MapLoadingFrame(
         const char* heading,
@@ -285,13 +259,8 @@ extern "C"
                                        // console frame drawn between its frames (flatloadbar2)
     void VR_PipelinesStart(void); // VID_Init: the start's pipelines asked for (shaders/pipelines.txt; vr_shaderload.cpp)
     void VR_LoadPanelWrapped_f(void); // vr_load_panel_wrapped, a test (vr_shaderload.cpp)
-    int VR_PipelinesPending(void); // GL_ShadersPending: nonzero until they are there; then those of the play are asked for
-    int VR_ShadersLoadingFrame(void); // host.c, SCR_UpdateScreen: while the shaders are queued, the set pumped and
-                                      // (still pending: nonzero) the loading panel's frame (vr_shaderload.cpp)
-    void VR_ProgCacheCounts(int* hits, int* misses); // the last batch's programs given back / compiled
-    unsigned long long VR_GLShaderHash(unsigned long long h,
-                                       int                count,
-                                       const char* const* strings); // vr_glsafe.cpp: the text VR_GLShaderSource gives the driver
+    int VR_PipelinesPending(void); // nonzero until they are there (nothing draws meanwhile); then those of the play are asked for
+    int VR_ShadersLoadingFrame(void); // host.c, SCR_UpdateScreen: while they are made (nonzero) the loading panel's frame
 
 #ifdef __cplusplus
 }

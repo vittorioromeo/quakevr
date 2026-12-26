@@ -125,8 +125,6 @@ for h in targets:
             gave_up = next((ln for ln in out.splitlines() if "error" in ln), out[:200]).replace("\\", "/").split("/Quake/")[-1]
             break
         cands = [c for c in index.get(name, []) if c != h and c not in pre and rank.get(c, 999) < rank.get(h, 999)]
-        if not cands and re.match(r"^(GL|gl[A-Z]|PFNGL)", name) and h != "q_gl.h":
-            cands = ["q_gl.h"]
         if not cands and name in sdl_names and name not in pre:
             cands = [sdl_names[name]]
         if not cands and "q_stdinc.h" not in pre and h != "q_stdinc.h":

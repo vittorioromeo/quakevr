@@ -815,6 +815,21 @@ static const char *MakeInstance (const qvk_init_desc *d)
 	return NULL;
 }
 
+// Safe mode's (qvk_init_desc.plain): what a driver may stumble over and every path has a way without.
+static bool plainstart;
+static bool Extra (const extension_t *e)
+{
+	static const char *const extras[] = {VK_EXT_FRAGMENT_DENSITY_MAP_EXTENSION_NAME, VK_EXT_FRAGMENT_DENSITY_MAP_2_EXTENSION_NAME,
+		VK_QCOM_FRAGMENT_DENSITY_MAP_OFFSET_EXTENSION_NAME, VK_QCOM_TILE_PROPERTIES_EXTENSION_NAME, VK_EXT_SHADER_VIEWPORT_INDEX_LAYER_EXTENSION_NAME,
+		VK_EXT_EXTENDED_DYNAMIC_STATE_3_EXTENSION_NAME, VK_KHR_FRAGMENT_SHADING_RATE_EXTENSION_NAME, VK_EXT_HDR_METADATA_EXTENSION_NAME,
+		VK_KHR_PRESENT_ID_EXTENSION_NAME, VK_NV_LOW_LATENCY_2_EXTENSION_NAME};
+	size_t i;
+	for (i = 0; i < countof (extras); i++)
+		if (!strcmp (extras[i], e->name))
+			return true;
+	return e->ngx;
+}
+
 static VkBool32 *Bit (features_t *f, size_t offset) { return (VkBool32 *) ((byte *) f + offset); }
 
 static bool Mine (const extension_t *e, bool window)
@@ -896,7 +911,7 @@ static bool Check (VkPhysicalDevice gpu, bool window, char *lacks, size_t size)
 	for (i = 0; i < countof (extensions); i++)
 	{
 		const extension_t *e = &extensions[i];
-		if (!Mine (e, window) || (e->ngx && p.properties.vendorID != 0x10de))
+		if (!Mine (e, window) || (e->ngx && p.properties.vendorID != 0x10de) || (plainstart && Extra (e)))
 			continue;
 		if (e->core && api >= e->core)
 		{
@@ -1072,7 +1087,7 @@ static const char *MakeDevice (void)
 	if (i == count)
 		return "The graphics driver has no queue that draws and computes.";
 	vk.family = queue.queueFamilyIndex = i;
-	queue.queueCount = q_min (families[i].queueFamilyProperties.queueCount, 2u);
+	queue.queueCount = plainstart ? 1 : q_min (families[i].queueFamilyProperties.queueCount, 2u);
 
 	Chain (&want);
 	ci.pNext = &want.core;
@@ -1213,6 +1228,8 @@ bool qvk_init (const qvk_init_desc *d)
 #endif
 	api = vk_on11 ? VK_API_VERSION_1_1 : VK_API_VERSION_1_3;
 	vk_lost = false;
+	plainstart = d->plain;
+	vk_fresh = d->fresh;
 	errors_ = apart = 0; // (kept after a close: a self-test's verdict counts what came then)
 	queuelock = SDL_CreateMutex ();
 	messagelock = SDL_CreateMutex ();

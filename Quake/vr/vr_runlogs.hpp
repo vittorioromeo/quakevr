@@ -16,8 +16,8 @@ using LineFn = void (*)(const char* line);
 // A line added to a file of the run's folder (opened and closed for it: a crash loses nothing).
 void append(const char* name, const char* text);
 
-// gl_startup.log (always), qvr_openxr.txt and the runtimes' logs (SteamVR's, Virtual Desktop's: written since `since`)
-// copied into `dir`; each copy said to `line` (may be null).
+// startup_steps.log (always), qvr_openxr.txt and the runtimes' logs (SteamVR's, Virtual Desktop's: written since
+// `since`) copied into `dir`; each copy said to `line` (may be null).
 void copyRuntimeLogs(const char* dir, time_t since, LineFn line);
 
 // A file of the run's folder (console.log, openxr_debug.log: flushed first) copied into `dir`.

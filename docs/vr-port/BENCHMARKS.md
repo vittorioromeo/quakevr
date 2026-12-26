@@ -70,7 +70,7 @@ Debug > Profiling and Memory > **Benchmark Capture (10 s)** does the same in the
 | `frame.gpu_eyes_ms` | both eyes' GPU time (timer queries every frame, read back a few frames later; the first 6 dropped) |
 | `frame.gpu_3d_ms` | the whole 3D refresh's GPU time (`3D`: both eyes and the mirror in VR, the one view flat) |
 | `frame.render_scale` | dynamic resolution's scale as each frame's GPU times were read back (1 with `vr_dynres 0` at `vr_render_scale 1`) |
-| `frame.traces`, `draw_calls`, `alias_drawn` | a frame's collision traces, OpenGL draw calls and alias model instances |
+| `frame.traces`, `draw_calls`, `alias_drawn` | a frame's collision traces, draw calls and alias model instances |
 | `frame.heap_allocs` | the main thread's heap events a frame (new, malloc, calloc, realloc); `heap_requested_kib` the total |
 | `frame.main_mcycles` | the main thread's CPU cycles a frame, millions (`QueryThreadCycleTime`: a wait that spins counts, a sleep does not) |
 | `frame.pose_to_submit_ms` | the latency's proxy: from the frame's pose (the runtime's frame begun, the tracking sampled) to its submit (`xrEndFrame` returned); frames that submitted |
@@ -390,8 +390,8 @@ In the console: `vr_profile_overlay 1` / `2`, `vr_profile_csv 1` / `0` (or `vr_p
 `vr_profile_hitch 1.5`, `vr_profile_detail 2`, `vr_profile_gpu 4` (the GPU's times on one frame in 4: each timer query
 stalls the GPU a little; 1 every frame, 0 none). All are off again after a restart.
 
-**The call tree:** `vr_profile 1` (in the console) times each part of every frame, on the CPU and on the GPU (OpenGL
-timer queries, read a few frames later, on one frame in `vr_profile_gpu`), per eye. Every
+**The call tree:** `vr_profile 1` (in the console) times each part of every frame, on the CPU and on the GPU (timestamps,
+read a few frames later, on one frame in `vr_profile_gpu`), per eye. Every
 `vr_profile_interval` seconds (5; 0: only on demand) and on `vr_profile_dump` it writes the averages and the
 worst frame of each part to `quakevr/profile/profile_<map>_<date>_<time>.csv` (one file per map, one block of rows
 per interval; the header lines give the map, the eye resolution, the graphics preset and the graphics settings)
@@ -433,7 +433,7 @@ per second of sound; the simulations' runs; the sounds' memory. Rows also go to 
 
 **If it gets slower the longer you play:** `vr_memstats` (in the console) prints the GPU's memory (NVIDIA: used by
 all programs, and how often the driver had to move things out of it: "evictions"), the game's RAM, its textures and
-every live OpenGL object, and the average frame time since the last `vr_memstats`. Type it at the start, again after
+every live graphics object, and the average frame time since the last `vr_memstats`. Type it at the start, again after
 each map load, and send the lines (with `-condebug`, they are in `qconsole.log`): if the game's counts stay the same
 while the frame rate drops, the game is not leaking, and the slowdown is in SteamVR / Virtual Desktop (the profile's
 `xr submit` and `xr acquire` growing while the eyes do not says the same). To tell for sure once it has slowed

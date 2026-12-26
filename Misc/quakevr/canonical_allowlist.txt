@@ -114,24 +114,6 @@ sh-test-copy Misc/quakevr/xr_runtime_test.sh 1  # not migrated yet (design revie
 # --- cpp-qc-constant: a QC constant is a #define in a Quake/vr/*_shared.h both include, not a literal copy
 # (qcConstants[], vr_agpose.cpp: no values now, read from the progs by name, progs::globalVec; ROUND23, "One hit record, part 5")
 
-# --- gl-program-no-twin: a GL program outside gl_shaders.c's GL_CreateProgram has no multiview twin (STEREO.md,
-# "Multiview-ready: the check"; CODE_STYLE.md, "Rendering stays multiview-ready"). Today's, each with why; a new one
-# goes to gl_shaders.c, or gets a line here saying why it needs no twin (compute, not an eye's view, per eye for good).
-gl-program-no-twin Quake/vr/vr_glutil_gl.hpp 2  # gfx::linkProgram's and gfx::glProgram's declarations
-gl-program-no-twin Quake/vr/vr_glutil_gl.cpp 4  # gfx::linkProgram: the one link of Quake VR's own programs; glProgram; the ES readback's depth copy (offscreen, no eyes)
-gl-program-no-twin Quake/vr/vr_gatepicture.cpp 1  # the hub gate's picture gathered from its five views once, offscreen: never an eye (no multiview twin needed)
-gl-program-no-twin Quake/vr/vr_gatetransition.cpp 1  # a level change's cover (the hub portal's picture, an exit's rim and black): over each eye's own image after the scene (VR_RenderView), never in the single pass
-gl-program-no-twin Quake/vr/vr_water.cpp 1  # the scene's distances for the liquids: per eye's scene copy (stage 2's liquids, not ported)
-gl-program-no-twin Quake/vr/vr_flathdr.cpp 2  # flat-screen HDR output: the window's float target into its SDR picture and the scRGB present, never an eye (no multiview twin needed)
-gl-program-no-twin Quake/vr/vr_visor.cpp 2  # flatscreen play's visor HUD: its layer brought down onto the window's view and its frosted glass's blur, the window's view only, never an eye (no multiview twin needed)
-gl-program-no-twin Quake/vr/vr_dlss.cpp 1  # flat DLSS: a compute copy of the window's depth into DLSS's shared texture (flat only, no eyes)
-gl-program-no-twin Quake/vr/vr_envmap.cpp 1  # environment map capture: a probe's cube faces, not an eye's view
-gl-program-no-twin Quake/vr/vr_lighting.cpp 4  # shadow maps' depth: the light's views, not an eye's (and their carved world's discard twins, geomodphys)
-gl-program-no-twin Quake/vr/vr_permdecals.cpp 2  # permanent decals' atlas bake: texture space, not an eye's view
-gl-program-no-twin Quake/vr/vr_stereo.cpp 2  # the desktop mirror window: per eye for good; precompilePrograms makes it at start-up too
-gl-program-no-twin Quake/vr/vr_foveated.cpp 2  # foveation's debug overlay (debug only); precompilePrograms makes it at start-up too
-gl-program-no-twin Quake/vr/vr_dynres.cpp 2  # dynamic resolution's load test (a test aid); precompilePrograms makes it at start-up too
-gl-program-no-twin Quake/vr/vr_ropeshadow.cpp 1  # ropeshadow: the ropes' shadow tubes, depth only into the shadow atlas: drawn per light, not an eye's view (no twin needed); made in the map's load (VR_NewMap prewarm)
 
 # --- The game code (Quake/game). These rules read QC/*.qc, a folder that is gone, from 29 November to
 # 22 December 2026 (ARCHITECTURE_GUARDS.md, step 1): the counts are that day's.

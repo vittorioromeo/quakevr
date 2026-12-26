@@ -72,18 +72,9 @@ extern "C"
     void VR_WindowViewBegin(
         void); // SCR_UpdateScreen: around the flat screen's V_RenderView (the models' set-up shared with the shadow pass)
     void VR_WindowViewEnd(void);
-    int  VR_RenderingEye(void); // forces the post-process path while rendering an eye
-    int  VR_DebugGLState(
-        void); // GL_BindNative, SCR_UpdateScreen: nonzero to check the bind cache and clip rectangle against GL (vr_debug_glstate)
+    int  VR_RenderingEye(void);           // forces the post-process path while rendering an eye
     qvk_image VR_PostProcessTarget(void); // GL_PostProcess: the image it writes (0: the window's, or the eyes' resample target)
     void VR_OverrideProjection(float matrix[16]); // R_SetFrustum: the eye's asymmetric projection
-    void VR_GLProbeUpload(const char* what,
-                          unsigned    buffer,
-                          size_t      offset,
-                          const void* data,
-                          size_t size); // (these three empty: gl_null.c, until the last of their callers is ported)
-    void VR_GLProbeBuffer(const char* what, unsigned buffer, size_t offset, size_t size);
-    void VR_GLProbeState(const char* where);
     void VR_DebugAliasBatchesBegin(void); // R_DrawEntitiesOnList's opaque pass: its alias batches numbered from 0 (questperf2)
     int VR_DebugAliasBatchDrawn(int* probe);           // R_FlushAliasInstances: this opaque batch is drawn
                                                        // (vr_debug_alias_first/_count); *probe: the LRZ probe after it
@@ -552,7 +543,6 @@ extern "C"
                                                         // (your body and its mirror image, the world's models)
     int VR_WorldLitReuse(
         void); // r_world.c: R_WorldLitTextures' answer reused while its inputs are the same (vr_gl_world_lit_reuse, questperf)
-    int VR_GLOnePass(void); // r_world.c: OpenGL ES's brush models drawn without the gather's compute (qfov3)
     int VR_AliasDebugHidden(
         const struct entity_s* e); // r_alias.c: e is left out of the eyes' views (vr_debug_hide_models, Debug > Profiling)
     int VR_AliasOpaqueForm(const struct entity_s* e);  // r_alias.c: e's opaque draw may use glprogs.alias_opaque
@@ -797,8 +787,7 @@ extern "C"
                             struct gltexture_s**    fullbright,
                             float extmat[4]); // R_AddBModelCall: the maps drawn; CF_SPECMAP if a specular map
 
-    void VR_NativeTextureDeleted(qvk_tex texnum); // GL_DeleteNativeTexture: framebuffers kept with it attached deleted
-                                                  // (a name GL hands out again is another texture)
+    // (a name GL hands out again is another texture)
 
     // Model loading (vr_modelload.cpp; gl_model.c). `mod` is the model loading, `hdr` its aliashdr_t.
     void VR_FillSurfaceLux(struct msurface_s* surf,
@@ -807,12 +796,7 @@ extern "C"
     unsigned VR_SurfaceLuxel(const struct msurface_s* surf, int i); // ... luxel i's (a carved piece's: vr_brushlight.cpp)
     void VR_ItemTextureClamp(
         struct qmodel_s* mod); // Mod_LoadBrushModel: an item box's faces' texture ranges (maps/b_*: parallax stops at their edges)
-    void VR_PrecompilePrograms(
-        void); // GL_Init, after GL_CreateShaders: the VR passes' programs (vr_gfx_gl.cpp), none compiled at a first draw
-    int VR_PrecompileProgramsBegin(void); // GL_CreateShadersAsync: the same, not waited for: nonzero while the driver's
-                                          // threads compile them (VR_PrecompileProgramsPoll)
-    int VR_PrecompileProgramsPoll(void); // GL_ShadersPump: nonzero while some still compile; their statuses read once all are done
-    void VR_SkinsBegin(void);            // Mod_LoadAllSkins, first
+    void VR_SkinsBegin(void); // Mod_LoadAllSkins, first
     void VR_ExternalSkin(
         struct qmodel_s*     mod,
         void*                hdr,
@@ -910,18 +894,13 @@ extern "C"
     unsigned char* VR_SkinEdgeFill(const char* name, unsigned char* data, int width, int height, int bpp);
 
     // The eyes' tone curve, grade and dither (vr_tonemap.cpp; see vr_tonemap.h).
-    int VR_SceneFoveationIncomplete(unsigned    status,
-                                    const char* name); // GL_CreateFBO: 1 when a foveated eye framebuffer
-                                                       // is incomplete (made again without foveation), else 0
-    int VR_SceneAttachmentFoveation(const char* name); // GL_CreateFBOAttachment: the QCOM foveation bits to set before
-                                                       // the storage (the eyes' scene, vr_gl_foveation), or 0
     unsigned VR_SceneColorFormat(
-        unsigned format); // GL_CreateFrameBuffers: the scene's colour format (the eyes' float one with vr_tonemap)
-    unsigned VR_SceneDepthFormat(unsigned format); // GL_CreateFrameBuffers: the scene's depth/stencil format (the eyes'
-                                                   // float one: vr_depth_float; flatscreen play's too)
-    float VR_SceneTargetFactor(void); // GL_CreateFrameBuffers: the scene targets' size over vid's (the window's:
+        unsigned format); // R_SizeWindowTargets: the scene's colour format (the eyes' float one with vr_tonemap)
+    void VR_WindowTargetsDepth(
+        void); // R_SizeWindowTargets: whether the window's views have the eyes' float depth (flatscreen play)
+    float VR_SceneTargetFactor(void); // R_SizeWindowTargets: the scene targets' size over vid's (the window's:
                                       // vr_flat_render_scale above 1; vr_stereo.cpp)
-    int VR_WindowTargetsToken(void); // GL_CreateFrameBuffers: the window's own targets, with no window shown (VR_NoWindow)
+    int VR_WindowTargetsToken(void); // R_SizeWindowTargets: the window's own targets, with no window shown (VR_NoWindow)
     float VR_FlatViewDivisor(void); // SCR_UpdateScreen: the window's r_refdef.scale, 1 / vr_flat_render_scale (vr_upscale.cpp)
     int VR_FrameGenShownPerReal(
         void); // SCR_DrawFPS: frames shown per drawn one (frame generation's multiplier while it generates, else 1)
@@ -972,8 +951,8 @@ extern "C"
                                       // over the window's view, outside the visor's lens (vr_flatxhair.cpp)
     float VR_FlatNearPlane(
         void); // flatscreen play's near plane, on the window's targets with float depth (vr_stereo.cpp); 0: the desktop's is kept
-    int VR_SceneSamples(int samples); // GL_CreateFrameBuffers: the scene's MSAA samples (the spectator camera's: vr_spectator_aa)
-    float VR_SceneTone(void); // R_SetupView: the brightest the world and models write (1: Quake's clamp)
+    int VR_SceneSamples(int samples); // R_SizeWindowTargets: the scene's MSAA samples (the spectator camera's: vr_spectator_aa)
+    float VR_SceneTone(void);         // R_SetupView: the brightest the world and models write (1: Quake's clamp)
     float VR_SceneDither(
         float dither); // R_SetupView: the scene's screen dither (0 in the eyes with vr_dither: the post-process dithers last)
     void VR_PostTone(void*                  block,

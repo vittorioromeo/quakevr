@@ -6281,10 +6281,7 @@ vr_revgrip_forcegrab|2|Tunables|Force Grab Catch|Advanced Settings > Debug > Tun
 vr_revgrip_volume|2|Tunables|Flip Sound Volume|Advanced Settings > Debug > Tunables > Flip Sound Volume
 vr_world_texarrays|2|Tunables|World Texture Arrays|Advanced Settings > Debug > Tunables > World Texture Arrays
 vr_eye_subimage|2|Tunables|Eye Sub-Image|Advanced Settings > Debug > Tunables > Eye Sub-Image
-vr_eye_rect_place|2|Tunables|Eye Part's Place|Advanced Settings > Debug > Tunables > Eye Part's Place
 vr_dither_in_scene|2|Tunables|Dither in the Scene|Advanced Settings > Debug > Tunables > Dither in the Scene
-vr_eye_targets_split|2|Tunables|Right Eye's Own Targets|Advanced Settings > Debug > Tunables > Right Eye's Own Targets
-vr_gl_invalidate|2|Tunables|Tile Invalidation|Advanced Settings > Debug > Tunables > Tile Invalidation
 vr_gl_alias_opaque|2|Tunables|Opaque Model Programs|Advanced Settings > Debug > Tunables > Opaque Model Programs
 vr_gl_world_lite|2|Tunables|Lite World Shader (Quest)|Advanced Settings > Debug > Tunables > Lite World Shader (Quest)
 vr_gl_alias_lite|2|Tunables|Lite Model Shader (Quest)|Advanced Settings > Debug > Tunables > Lite Model Shader (Quest)
@@ -6303,7 +6300,6 @@ vr_gl_alias_flat|2|Tunables|Flat-Lit Gore (Quest)|Advanced Settings > Debug > Tu
 vr_gl_alias_vlight|2|Tunables|Plain Models Lit at Vertices (Quest)|Advanced Settings > Debug > Tunables > Plain Models Lit at Vertices (Quest)
 vr_menu_render_scale|2|Tunables|Menu Render Scale|Advanced Settings > Debug > Tunables > Menu Render Scale
 vr_menu_native|2|Tunables|Menu at Native Resolution|Advanced Settings > Debug > Tunables > Menu at Native Resolution
-vr_gl_foveation|2|Tunables|Scene Foveation (Quest)|Advanced Settings > Debug > Tunables > Scene Foveation (Quest)
 vr_revgrip_pivot|2|Tunables|Flip Pivot|Advanced Settings > Debug > Tunables > Flip Pivot
 vr_revgrip_pivot_shift|2|Tunables|Flip Pivot Shift|Advanced Settings > Debug > Tunables > Flip Pivot Shift
 vr_revgrip_2h_gate|2|Tunables|Two-Handed Flip|Advanced Settings > Debug > Tunables > Two-Handed Flip
@@ -7351,7 +7347,6 @@ vr_body_elbow_catchup|2|Debug - Logging|Elbow Catches Up|Advanced Settings > Deb
 vr_debug_2h_grip|2|Debug - Logging|Two-Handed Grip|Advanced Settings > Debug > Logging > Two-Handed Grip
 vr_verbosebots|2|Debug - Logging|Bot Chatter|Advanced Settings > Debug > Logging > Bot Chatter
 vr_bot_freeze|2|Debug - Logging|Freeze Bots|Advanced Settings > Debug > Logging > Freeze Bots
-vr_debug_glstate|2|Debug - Logging|Graphics State|Advanced Settings > Debug > Logging > Graphics State
 vr_debug_grasp_trace|2|Debug - Logging|Grasp Trace|Advanced Settings > Debug > Logging > Grasp Trace
 vr_debug_weight|2|Debug - Logging|Weight Trace|Advanced Settings > Debug > Logging > Weight Trace
 vr_debug_lean|2|Debug - Logging|Lean Trace|Advanced Settings > Debug > Logging > Lean Trace
@@ -7477,7 +7472,6 @@ vr_model_light_grid_show|2|Debug - Profiling and Memory|Show Light Probes|Advanc
 |2|Debug - Profiling and Memory|Model Mesh Pools Info|Advanced Settings > Debug > Profiling and Memory > Model Mesh Pools Info
 |2|Debug - Profiling and Memory|Model Light Grid Test|Advanced Settings > Debug > Profiling and Memory > Model Light Grid Test
 vr_stereo_single|2|Debug - Profiling and Memory|Single-Pass Stereo (Experimental)|Advanced Settings > Debug > Profiling and Memory > Single-Pass Stereo (Experimental)
-vr_xr_foveation_bits_log|2|Debug - Profiling and Memory|Foveation Bits Log|Advanced Settings > Debug > Profiling and Memory > Foveation Bits Log
 |2|Debug - Profiling and Memory|Single-Pass Stereo Info|Advanced Settings > Debug > Profiling and Memory > Single-Pass Stereo Info
 |2|Debug - Profiling and Memory|Multiview Shader Check|Advanced Settings > Debug > Profiling and Memory > Multiview Shader Check
 |2|Debug - Profiling and Memory|Load Times|Advanced Settings > Debug > Profiling and Memory > Load Times
@@ -7576,14 +7570,11 @@ vr_heap_purge_delay|2|Debug - Profiling and Memory|Heap: Purge Delay|Advanced Se
 vr_heap_thread_tidy|2|Debug - Profiling and Memory|Heap: Worker Tidy|Advanced Settings > Debug > Profiling and Memory > Heap: Worker Tidy
 |2|Debug - Profiling and Memory|Heap: Live By Size|Advanced Settings > Debug > Profiling and Memory > Heap: Live By Size
 |2|Debug - Profiling and Memory|Heap: Return Free Memory|Advanced Settings > Debug > Profiling and Memory > Heap: Return Free Memory
-vr_glsafe|2|Debug - Profiling and Memory|GL Safe Mode|Advanced Settings > Debug > Profiling and Memory > GL Safe Mode
-vr_gl_workarounds|2|Debug - Profiling and Memory|AMD Workarounds|Advanced Settings > Debug > Profiling and Memory > AMD Workarounds
+vr_glsafe|2|Debug - Profiling and Memory|Safe Mode|Advanced Settings > Debug > Profiling and Memory > Safe Mode
 vr_startup_log|2|Debug - Profiling and Memory|Startup Trace in the Console|Advanced Settings > Debug > Profiling and Memory > Startup Trace in the Console
 |2|Debug - Profiling and Memory|Startup Trace Summary|Advanced Settings > Debug > Profiling and Memory > Startup Trace Summary
-|2|Debug - Profiling and Memory|GL Safe Mode Status|Advanced Settings > Debug > Profiling and Memory > GL Safe Mode Status
+|2|Debug - Profiling and Memory|Safe Mode Status|Advanced Settings > Debug > Profiling and Memory > Safe Mode Status
 |2|Debug - Profiling and Memory|Retry the Full Renderer|Advanced Settings > Debug > Profiling and Memory > Retry the Full Renderer
-|2|Debug - Profiling and Memory|Recompile Shaders (Loading Panel)|Advanced Settings > Debug > Profiling and Memory > Recompile Shaders (Loading Panel)
-|2|Debug - Profiling and Memory|OpenGL ES Report|Advanced Settings > Debug > Profiling and Memory > OpenGL ES Report
 |2|Debug - Profiling and Memory|Standalone Preset: Quest 2 / Pro 72 Hz|Advanced Settings > Debug > Profiling and Memory > Standalone Preset: Quest 2 / Pro 72 Hz
 |2|Debug - Profiling and Memory|Standalone Preset: Keep These as Mine|Advanced Settings > Debug > Profiling and Memory > Standalone Preset: Keep These as Mine
 |2|Debug - Profiling and Memory|Quest Settings Check|Advanced Settings > Debug > Profiling and Memory > Quest Settings Check

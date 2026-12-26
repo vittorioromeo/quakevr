@@ -24,7 +24,6 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 // QVR BEGIN: includes (includes rounds) and C linkage for the C++ files
 #include "q_defs.h"
-#include "q_gl.h"
 #include "gl_model.h"
 #include "vk/qvk.h"
 
@@ -184,12 +183,6 @@ qvk_range GLPalette_Range (int palette); // the 256 colours GLPalette_Postproces
 // QVR END
 
 // (for the files that still call OpenGL: gl_null.c has these) // QVR: Vulkan
-qboolean GL_Bind (GLenum texunit, gltexture_t *texture);
-qboolean GL_BindNative (GLenum texunit, GLenum type, GLuint handle);
-void GL_BindTextures (GLuint first, GLsizei count, gltexture_t **textures);
-void GL_DeleteNativeTexture (GLuint texnum);
-void GL_CheckBindCache (void); // QVR: vr_debug_glstate
-void GL_ClearBindings (void);
 
 // QVR BEGIN: C linkage for the C++ files
 #ifdef __cplusplus

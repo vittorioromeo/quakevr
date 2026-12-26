@@ -35,7 +35,7 @@ Recommended path:
     default (`loadMd5Replacement`).
   - An `.md5anim` is required. A one-frame anim holding the bind pose is enough for us.
   - The `.mdl` must also exist. A tiny placeholder is fine; it is also what flat or vanilla setups would show.
-- **Skinning** (`gl_shaders.h`, `POSEVERTTYPE == 1`, PV_IQM):
+- **Skinning** (`Quake/shaders/alias/`, `POSEVERTTYPE` 1, PV_IQM):
   - Vertices carry four bone indices and four weights.
   - The shader reads `mat3x4 BonePoses[]` from the SSBO at binding 2, starting at the instance's `pose` index.
   - `r_alias.c` binds that range to the model's baked poses in the mesh VBO.
@@ -229,4 +229,4 @@ the rest of the port was. Only the feel needs the headset.
   [author's post](https://dabeschte.github.io/paper/2018/12/01/vrarmik.html) and
   [code](https://github.com/dabeschte/VRArmIK).
 - [Virtual Desktop: body, hand, face and eye tracking forwarded through VDXR](https://mixed-news.com/en/virtual-desktop-update-enables-quest-hand-tracking-on-pc-via-vdxr/).
-- Ironwail sources: `gl_model.c` (`Mod_LoadMD5MeshModel`, `MD5Anim_Load`), `r_alias.c`, `gl_shaders.h`.
+- Ironwail sources: `gl_model.c` (`Mod_LoadMD5MeshModel`, `MD5Anim_Load`), `r_alias.c`; the shaders in `Quake/shaders/alias/`.

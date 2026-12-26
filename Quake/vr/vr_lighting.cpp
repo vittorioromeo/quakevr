@@ -1708,10 +1708,11 @@ void staticAtlasSize(int used, float size, int& w, int& h)
     h                 = static_cast<int>(2.f * size) * ((used + columns - 1) / columns);
 }
 
-// The atlas's width: vr_shadow_atlas, capped at the device limit and 8192.
+// The atlas's width: vr_shadow_atlas, capped at the device limit and 8192 (4096 in safe mode).
 [[nodiscard]] int atlasWidth()
 {
-    const float atlasMax = static_cast<float>(za::clamp(qvk_device()->max_image, 1024, 8192));
+    const float atlasMax = static_cast<float>(
+        za::clamp(qvk_device()->max_image, 1024, VR_GLSafeOff(VR_GLSAFE_SHADOW_ATLAS) ? 4096 : 8192));
     return static_cast<int>(pow2Floor(za::clamp(vr_shadow_atlas.value, 1024.f, atlasMax)));
 }
 

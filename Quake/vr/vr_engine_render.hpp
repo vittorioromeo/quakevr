@@ -12,7 +12,6 @@
 #include "cvar_type.h"
 #include "q_defs.h"
 #include "cvar.h"
-#include "q_gl.h"
 #include "gl_texmgr.h"
 #include "gl_model.h"
 #include "render.h"

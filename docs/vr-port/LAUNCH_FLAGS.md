@@ -35,7 +35,7 @@ commands apply, the engine reads the `+cvar` from the command line early (`+vr_b
 | `-noconfigwrite`, `-noautoexec` | No config written at quit; autoexec.cfg skipped | the installer, the kit, tests |
 | `-foreignconfigs` | Other engines' start-up configs allowed (they run before the `+` commands: no cvar can say it) | kit run.ps1, qvrprof.sh, mp_harness |
 | `-testcopyhang <n>`, `-preparehang` | Tests: the first `n` copies `vr_gate_pictures` starts hang at their start (the second flag is what such a copy gets) | gate_pictures_hang_test.py |
-| `-evalcopy` | A background copy of the game the game itself starts (the motion review's, `vr_gate_pictures`'s): never starts copies of its own, and its start-up logs are `startup_copy.log` and `crash/gl_startup_copy.log` | the engine itself |
+| `-evalcopy` | A background copy of the game the game itself starts (the motion review's, `vr_gate_pictures`'s): never starts copies of its own, and its start-up logs are `startup_copy.log` and `crash/startup_steps_copy.log` | the engine itself |
 | `-nomapindex` | No map index or Slipseer fetch | the installer, ~50 tests |
 | `-noaddons` | The add-on server is not asked for its list | ad_hub_test.sh, dwell_maps.sh, dedicated_smoke.py, the engine's own copies |
 | `-nostartmap` | No tutorial or hub map at start | mp_harness, mp_test |
@@ -47,28 +47,17 @@ commands apply, the engine reads the `+cvar` from the command line early (`+vr_b
 | `-nomic` | No microphone capture | the MP harness |
 | `-fakeandroid` (`QVR_FAKE_ANDROID`) | Android's paths and limits on the PC (no child processes among them) | questogg_test.sh, questdefaults_test.sh |
 | `-memguard` (`QVR_MEMGUARD`) | Page-guarded allocations (a use-after-free hunt) | debugging only |
-| `-glescompat` (`QVR_GLES_COMPAT`) | The OpenGL ES 3.2 feature set on the PC | gles_render_test.sh, bench cfgs |
-| `-glesclipcontrol` (`QVR_GLES_CLIP_CONTROL`) | Under `-glescompat`: EXT_clip_control kept, as the Quest's driver | gles_render_test.sh |
-| `-glesnoext` (`QVR_GLES_NOEXT`) | Under `-glescompat`: the optional ES extensions treated as absent (their fallbacks tested) | gles_render_test.sh |
-| `-glesdebug a,b,...` (`QVR_GLES_DEBUG`) | The ES profile's bring-up switches, below | Quest bring-up, by hand |
-| `-glfakevendor <v>` | Another GPU vendor's workarounds | manual AMD checks |
-| `-shadersasync [0/1]` (`QVR_SHADERS_ASYNC`) | Asynchronous shader compiles on or off | Quest README, gles_render_test.sh |
-| `-noparallelshaders` | No KHR_parallel_shader_compile (upstream's `-no<glcap>` family) | Quest README |
-| `-noviewportlayer` | No viewport-layer shadow capability (players have `vr_shadow_layered 0`) | debugging only |
-
-### `-glesdebug` words
-
-Comma-separated, e.g. `-glesdebug verbose,keep:glsl`. An unknown word is said in the console with the list.
-
-| Word | What it does |
-|---|---|
-| `noclipcontrol` | Android: the driver's EXT_clip_control not used (shadows, reflections and portals off) |
-| `shaderset` | The ES shader-set step (the lite world's first set) in a test run too |
-| `srgbencode` | The driver's sRGB write encoding kept (EXT_sRGB_write_control not used) |
-| `structcopy` | The shaders' struct copies left whole, as the PC's (a driver workaround's A/B) |
-| `centroid` | The shaders' `centroid` qualifiers kept, as the PC's (a driver workaround's A/B) |
-| `verbose` | Each ES compile error printed with its source line |
-| `keep:<name>` | Under `-glescompat`, this switch keeps its PC form, to measure its ES form's cost: `bindless`, `multibind`, `layer`, `clip`, `glsl`, `foveation`, `views` |
+| `-novkwindow` | The game without a window or a device: nothing is drawn | questcrash_preset_test.sh, undrawn runs |
+| `-vkmobile` | The Quest's form of the renderer on the PC: its shader pack, its pipelines, and only what its device has | gles_render_test.sh, stereo_single_es_test.sh, golden.py, bench cfgs |
+| `-vkdebug` | Vulkan's validation layer and the passes' names (diagnostics mode turns it on too) | the renderer's tests, by hand |
+| `-vkfullwarm` | On the Quest every sample count's pipelines made at start, not only the chosen one's | the memory comparison, selftest.py |
+| `-vkwarm <group>` | The start waits for another group of pipelines (`play`: a first start on a slow headset) | the loading panel's tests |
+| `-vkrecordpipelines <file>` | The pipelines a run asks for written to a file, for `Quake/shaders/pipelines.txt`; each draw waits for its own | by hand, when a draw is new |
+| `-vkcache <file>`, `-vkcacheread` | The pipelines' file somewhere else; read, never written | the renderer's self-tests |
+| `-vkpack <folder>` | Another shader pack than the built-in one | pack trials |
+| `-vknocheck`, `-vkgoon` | A developer build's own checks of the renderer's calls off; or on, without stopping at the first error | debugging only |
+| `-vkold` | The device treated as an older driver's: the start's message is checked | by hand |
+| `-vkselftest <what>`, `-vkseed <n>`, `-vkseen`, `-vkwarmlist <file>` | The renderer's self-tests instead of the game | Misc/quakevr/vulkan/selftest.py |
 
 ## Deprecated (until 1.3)
 
@@ -88,10 +77,18 @@ Each still works and prints a note at start-up naming its replacement.
 | `-mpnetversion <n>` | `+vr_net_test_version <n>` (test cvar) |
 | `-netlookupdelay <s>`, `-netlookupfail` | `+vr_net_test_lookup_delay <s>`, `+vr_net_test_lookup_fail 1` (test cvars) |
 | `-campaignmissing <folder>` | `+vr_mp_test_campaign_missing <folder>` (test cvar) |
-| `-glesdefine A,B` | `+vr_gles_define A,B` |
 | `-glesfull` | `+vr_gl_world_lite 0` |
-| `-glesnoclipcontrol`, `-gleskeep`, `-glesshaderset`, `-glessrgbencode`, `-glesstructcopy`, `-glescentroid`, `-glesverbose` (`QVR_GLES_KEEP`) | `-glesdebug` (`QVR_GLES_DEBUG`) |
 | `-glsafeauto`, `-nochildprocesses` (use `-fakeandroid`), `-rangerhead_nodetail`, `-shadersasynctest`, `-shaderloadshot`, `-epicmanifests` | nothing: nobody passed them |
 | `-zone` (upstream's) | nothing: the heap has no maximum since 1.1 (ignored) |
 
 Every flag added to the engine gets a row here (name, what it does, who passes it).
+
+## Removed with OpenGL (the Vulkan renderer)
+
+| Flag | Instead |
+|---|---|
+| `-glescompat` (`QVR_GLES_COMPAT`), `-glesclipcontrol` (`QVR_GLES_CLIP_CONTROL`), `-glesnoext` (`QVR_GLES_NOEXT`) | `-vkmobile` |
+| `-glesdebug` and its words (`QVR_GLES_DEBUG`), `-glesdefine` (`+vr_gles_define`) | nothing: they worked around OpenGL ES drivers |
+| `-shadersasync` (`QVR_SHADERS_ASYNC`), `-noparallelshaders` | nothing: shaders are compiled with the game, their pipelines always made beside the frames |
+| `-glfakevendor`, `-noviewportlayer`, `-nobindless` and the rest of upstream's `-no<glcap>` | nothing |
+| `-glmarkers` | `+vr_gl_markers 1` |

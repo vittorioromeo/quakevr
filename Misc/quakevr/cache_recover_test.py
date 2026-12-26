@@ -4,11 +4,11 @@ Three starts of e1m1 with their own cache folder (vr_cache_dir: <tree>/scratch/c
 the game prunes it):
   1. fills the cache (whatever is there already is read);
   2. after every cache file was damaged as a killed or interrupted write would leave it (cut in half, one byte changed,
-     emptied, in turn), an hour-old unfinished write (`*.tmp`) put beside each, and gl_startup.log made to say the last
-     start crashed after programs from their binaries: the start reaches the map, says it made damaged files again
-     (`VR: N damaged <kind> cache file(s) made again`, vr_cache_info's "rejected") and set the program pack aside,
+     emptied, in turn), an hour-old unfinished write (`*.tmp`) put beside each, and startup_steps.log made to say the
+     last start crashed after its pipelines were asked for: the start reaches the map, says it made damaged files again
+     (`VR: N damaged <kind> cache file(s) made again`, vr_cache_info's "rejected") and does not read the pipelines' file,
      and sweeps the stale temp files of the folders it uses;
-  3. a normal start after it: the cache read (hits), nothing rejected, no pack set aside.
+  3. a normal start after it: the cache read (hits), nothing rejected, the pipelines' file read.
 Ends on "cache_recover_test: N passed, M failed".
 """
 import os
@@ -27,8 +27,8 @@ PACKED = ["dequant", "skinedges"]
 
 
 def start(agent, tag):
-    # (vr_cache_dir by the script: a command line's + isn't run before it; the program pack, read in VID_Init, stays in
-    # the game folder's cache: the set-aside acts there)
+    # (vr_cache_dir by the script: a command line's + isn't run before it; the pipelines' file, read in VID_Init, stays in
+    # the game folder's cache)
     script = ("vr_cache_dir %s;volume 0;bgmvolume 0;map e1m1;wait15;god;wait90;vr_ao_finish;vr_glsafe_status;vr_cache_info;"
               "echo RECOVER_%s;quit" % (CACHE.as_posix(), tag))
     return qvrtest.run_sh(agent, ["-ExtraArgs", "-noudp",
@@ -98,10 +98,9 @@ def main(agent):
     temps = stale_temps(sorted({p.parent for p in files}))
     if log:
         Path(log.group(1).strip()).write_text(
-            "== Quake VR test GL start-up log (cache_recover_test)\n"
+            "== Quake VR test start-up log (cache_recover_test)\n"
             "      0.0 ms  safe mode: off\n"
-            "    500.0 ms  shaders: set 1 begun (start-up)\n"
-            "    600.0 ms  program world from its binary\n"
+            "    500.0 ms  pipelines: 97 begun\n"
             "== crashed\n")
     second = start(agent, "2")
     (CACHE / "second_start.txt").write_text(second)
@@ -110,11 +109,11 @@ def main(agent):
           "after the damage, the start reaches the map")
     check(sum(r for _, r in c2.values()) > 0 and "damaged" in second,
           "damaged files refused and made again (%s)" % ", ".join("%s %d" % (k, v[1]) for k, v in c2.items() if v[1]))
-    # (said in VID_Init, before the console's log: its own line in gl_startup.log; the second start's, read before the
+    # (said in VID_Init, before the console's log: its own line in startup_steps.log; the second start's, read before the
     # third start writes it again)
     log2 = Path(log.group(1).strip()).read_text(errors="replace") if log else ""
-    check("packs of the program cache set aside" in log2 and "== ended" in log2,
-          "the program pack set aside after the crash with binaries (gl_startup.log), the start ended well")
+    check("kept from the last runs are not read" in log2 and "== ended" in log2,
+          "the pipelines' file not read after the crash (startup_steps.log), the start ended well")
     swept = [t for t in temps if not t.exists()]
     check(len(swept) >= 1, "stale temp files swept (%d of %d; the rest in folders this start didn't use)"
           % (len(swept), len(temps)))
@@ -126,7 +125,7 @@ def main(agent):
     check(sum(r for r, _ in c3.values()) > 0, "the next start reads the cache (%d hits)" % sum(r for r, _ in c3.values()))
     check(c3.get("ao", (0, 0))[0] > 0, "model occlusion records read after recovery")
     log3 = Path(log.group(1).strip()).read_text(errors="replace") if log else ""
-    check("set aside" not in log3, "no pack set aside on the next start")
+    check("are not read" not in log3, "the pipelines' file read on the next start")
     # A damaged file is refused, then made again: the next start refuses none of what every load of the map reads
     # (its skins, trees, rigs, light grid, poses); only occlusion bakes and gun pieces the second start didn't ask for
     # (they differ from start to start), fewer than the second refused.

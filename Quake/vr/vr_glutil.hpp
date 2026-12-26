@@ -5,7 +5,6 @@
 
 #include "q_defs.h"
 #include "vk/qvk.h"
-#include "vr_glutil_gl.hpp" // (for the files not yet ported: goes with the last of them)
 
 #include "Zancle/String/String.hpp"
 

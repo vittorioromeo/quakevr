@@ -2,7 +2,7 @@
 
 How Quake VR's temporal antialiasing and its NVIDIA features work, why they are built and shipped the way they are, and
 what is still open. A current guide for anyone who changes `vr_temporal.cpp`, `vr_dlss.cpp`, `vr_dlssfg.cpp`,
-`vr_reflex.cpp`, `vr_d3dbridge.cpp` or `Quake/vr/dlss/`.
+`vr_reflex.cpp`, `Quake/vk/vk_ngx.cpp`, `vk_reflex.c`, `vk_pacer.c` or `Quake/vr/dlss/`.
 
 The original research and design (September 2026) and the build logs of each stage, with every source link, are in
 [archive/TEMPORAL_LOG.md](archive/TEMPORAL_LOG.md). Section numbers here are the old ones, because code comments cite
@@ -117,11 +117,11 @@ would take 3 to 4.7 ms a frame for two 3292x3524 eyes on an RTX 4090, out of 8.3
 The author asked for both on 2026-12-01, for flat-screen play only. In VR the OpenXR runtime owns the pacing, so
 Reflex does not apply.
 
-### 9a.2 Why a Direct3D bridge
+### 9a.2 On Vulkan
 
-Neither feature exists for OpenGL. NGX takes Direct3D 11 or 12, Vulkan or CUDA, and Reflex takes the device that
-presents the window. So `vr_d3dbridge.cpp` puts a Direct3D 12 device beside OpenGL on the same card (section 9b.2).
-Direct3D needs only the Windows SDK; Vulkan would need its own SDK for the same work.
+NGX and Reflex both work on the game's own Vulkan device: the module gets the views of an evaluation (`vk/vk_ngx.hpp`),
+Reflex is `VK_NV_low_latency2` (`vk/vk_reflex.h`). Until the Vulkan renderer a Direct3D 12 device beside OpenGL carried
+both and presented the window (`vr_d3dbridge.cpp`; the log has it).
 
 ### 9a.3 Packaging
 
@@ -134,17 +134,13 @@ Direct3D needs only the Windows SDK; Vulkan would need its own SDK for the same 
 
 ### 9a.6 Reflex as built (`vr_reflex.cpp`)
 
-**NVIDIA Reflex**: Off, On, On + Boost. NVAPI is called straight from the driver's `nvapi64.dll`.
+**NVIDIA Reflex**: Off, On, On + Boost, by the driver's `VK_NV_low_latency2`.
 
-- The first frame it is wanted, the bridge starts and presents the window through a Direct3D swapchain. GL still draws
-  into the window's own back buffer, so screenshots and captures read what they always did.
-- Once started, the bridge presents until the session ends. Off then only turns the sleep mode off, because a window
-  that had a flip swapchain is not handed back to GL.
+- A frame's number follows one simulation through all its submissions and its present.
 - Reflex's own limiter replaces our frame wait while it runs, except with Frame Generation (9b.5). The sleep is at the
   top of `_Host_Frame`, before input is read.
-- When it can't run, the row is dimmed with the reason and the window presents through GL.
-- `vr_reflex_stats` prints the latency (also in the menu: Debug > Profiling and Memory). NVAPI sees only the Direct3D
-  device's work, so its "GPU" time is not the game's. Test: `reflex_test.sh`.
+- When it can't run, the row is dimmed with the reason.
+- `vr_reflex_stats` prints the latency (also in the menu: Debug > Profiling and Memory). Test: `reflex_test.sh`.
 
 ### 9a.7 DLSS as built (`vr_dlss.cpp`)
 
@@ -152,8 +148,8 @@ Direct3D needs only the Windows SDK; Vulkan would need its own SDK for the same 
 (1, 0.667, 0.58, 0.5 and 0.333 a side, in Render Scale's place). Where DLSS can't run, the mode's row says why and
 Upscaling acts as FSR.
 
-- It runs where TAA's resolve would, on TAA's inputs: the scene colour, motion and mask are copied into shared textures
-  at the render size, and the depth into an R32F one. The output goes back into the scene's colour at the view's full
+- It runs where TAA's resolve would, on TAA's inputs: the scene's colour, depth, motion and mask at the render
+  size, read where they are. The output goes back into the scene's colour at the view's full
   size, so the warp, bloom and tone curve treat it as native.
 - The engine links nothing of NVIDIA's. It loads `qvr_dlss.dll` through the C table in `qvr_dlss_abi.h` and checks its
   version; a module of another version counts as not installed.
@@ -183,23 +179,18 @@ are shared at the window's size. Frame Generation is off in splitscreen: it has 
 `nvngx_dlssg.dll`; it turns Reflex on. 3x and 4x run as 2x on a card without multi-frame support, and are untested: no
 RTX 50 card was at hand.
 
-### 9b.2 The Direct3D 12 bridge (`vr_d3dbridge.cpp`)
+### 9b.2 The swapchain
 
-- A device on GL's card, a work queue, a second queue for presents, and a flip-model swapchain. DLSS alone uses only the
-  device: the window keeps GL's own present.
-- Textures are Direct3D resources imported into GL (`GL_EXT_memory_object_win32`), ordered by one shared fence
-  (`GL_EXT_semaphore_win32`); neither side waits on the CPU.
-- **The shared handles must stay open while GL uses the memory.** NVIDIA's GL imports them later, on its driver thread;
-  closing them at once crashed the process.
+The window's own Vulkan swapchain shows the generated images too (`vk/vk_pair.h`: up to three before each real one). The
+render thread acquires the images and submits their draws; one worker thread (`vk/vk_pacer.c`) paces the presents while
+the game simulates the next frame. It has one job at most, waited for before the next acquire or a change of swapchain.
 
 ### 9b.4 A frame
 
 1. After the 3D view and before the HUD, the window is copied into a HUD-less texture (`VR_FrameGenHudless`).
-2. At the present, GL makes one copy of the finished frame and signals; NGX makes the generated frame; Direct3D draws
-   both into the swapchain, with **the real frame's HUD over the generated one** (NGX's interpolation smeared the status
-   bar). The shaders are `dlss/qvr_present.hlsl`, committed compiled: after a change run
-   `Misc/quakevr/make_present_shaders.py`.
-3. A present thread shows the generated frame on arrival and the real one half an interval later.
+2. At the present NGX makes the generated frames, and each is drawn into its swapchain image with **the real frame's HUD
+   over it** (NGX's interpolation smeared the status bar; `qvk_pair_draw`).
+3. The present thread shows a generated frame at once and the others evenly after it, the real one last.
 
 It pauses while a menu, the console or a loading screen shows. A HUD change can appear half a frame early.
 
@@ -217,13 +208,10 @@ It pauses while a menu, the console or a loading screen shows. A HUD change can 
 
 - The beat's interval is the median of the last five frames, and a wait ends as soon as the next frame's images are
   ready. A running mean kept the game slow for about 25 frames after each slow stretch.
-- `Present` must never find the swapchain's queue full: it then blocks inside the driver, and GL's calls with it, for
-  whole refreshes. The swapchain is waitable and `waitSlot` waits for room first (2 images queued with Frame Generation,
-  3 without).
 - **Open:** when the GPU is the limit, both images of a frame reach the swapchain together, so the generated one is
   covered at once. Starting the beat when the GPU has made the frame spaces them evenly but cost 6% of the real frames.
-- **Measuring:** `vr_dlssfg_bench <frames> [slow ms]` prints real and presented FPS, waits, gaps and the GPU time of
-  each Direct3D list; a Tracy build shows the two queues as lanes. Compare GPU times with Frame Generation off: with it
+- **Measuring:** `vr_dlssfg_bench <frames> [slow ms]` prints real and presented FPS, waits, gaps and the GPU's
+  time. Compare GPU times with Frame Generation off: with it
   on, NGX's own time may or may not fall inside the measured span. Reflex's latency is right only without it.
 - `vr_dlssfg_stats`, `vr_dlssfg_shot` (the images as PNG files). Test: `dlssfg_test.sh` (nine cases; its header lists
   them). Judder can only be judged on a real display.

@@ -667,8 +667,7 @@ void deskFrame()
         deskWindow.flat = flat;
         if (host_initialized && !flatplay::flagGiven())
         {
-            GL_DeleteFrameBuffers(); // (phase 2: the desk seat's view takes the flat targets: float depth, its tone)
-            GL_CreateFrameBuffers();
+            R_SizeWindowTargets(); // (phase 2: the desk seat's view takes the flat targets: float depth, its tone)
         }
     }
     deskaudio::frame(); // (phase 4: his sound shared or on his own output)

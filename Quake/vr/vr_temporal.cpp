@@ -46,7 +46,6 @@
 #include "mathlib.h"
 #include "cvar.h"
 #include "cmd.h"
-#include "q_gl.h"
 #include "console.h"
 #include "screen.h"
 #include "render.h"
@@ -584,8 +583,7 @@ void registerCommands()
         if (host_initialized && flatplay::flagGiven() && framebufs.scene_width > 0 &&
             q_min(windowSamples(samples), framebufs.max_samples) != framebufs.scene.samples)
         {
-            GL_DeleteFrameBuffers();
-            GL_CreateFrameBuffers();
+            R_SizeWindowTargets();
         }
     };
     Cvar_SetCallback(&vr_flat_taa, remakeWindow);

@@ -10,13 +10,13 @@
 //     errors, diagnostics mode's verbose ones too): each message id's first 10, then every 100th, 20000 lines at most;
 //   - runtime/: at an incident (a VR start failed, a crash inside the runtime caught, the game crashed), the runtimes'
 //     logs written during the run (Virtual Desktop's OpenXR.log, VDXR's, and StreamerLog.txt; SteamVR's),
-//     gl_startup.log and qvr_openxr.txt, copied.
+//     startup_steps.log and qvr_openxr.txt, copied.
 // Diagnostics mode (vr_diagnostics.cpp) keeps the rest: the debug GL context, the validation layer, XR_LOADER_DEBUG.
 //
 // The bug report: the console's bugreport, Advanced Settings > Headset > Create Bug Report; or
 // -bugreport (the installer's "Quake VR UNLEASHED (Create Bug Report)"): the last run's, made without starting the
 // game. <game folder>/bugreports/<date>_<time>.zip (stored, not compressed: the tree's miniz only reads) with the
-// newest two runs' folders, the crash reports since, gl_startup.log, the config, the runtimes' logs written since, the
+// newest two runs' folders, the crash reports since, startup_steps.log, the config, the runtimes' logs written since, the
 // newest diagnostics folder since, and summary.txt (the build, Windows, the GPU, the runtime, the API layers and
 // overlays, the files); the folder opened in Explorer.
 
@@ -512,7 +512,7 @@ int sources(Source* out, int max)
             n++;
         }
     };
-    add(va("%s/crash/gl_startup.log", com_gamedir), "gl_startup.log", true, false);
+    add(va("%s/crash/startup_steps.log", com_gamedir), "startup_steps.log", true, false);
     add(xrruntime::logPath(), "qvr_openxr.txt", false, false);
 #ifndef _WIN32
     // The OpenXR loader's and the runtime's own output during its last call (xrruntime::captureLoaderOutput): what was
@@ -918,7 +918,7 @@ bool makeReport(bool lastRun, char* out, za::SizeT outSize)
         summary += "\nNo run's logs (logs/): the game hasn't run since they began (1.0.2)\n";
     }
 
-    // Crash reports and dumps since, gl_startup.log; the starts' log if no run had its own.
+    // Crash reports and dumps since, startup_steps.log; the starts' log if no run had its own.
     char crash[1100];
     q_snprintf(crash, sizeof(crash), "%s/crash", com_gamedir);
     Names files;
@@ -926,7 +926,7 @@ bool makeReport(bool lastRun, char* out, za::SizeT outSize)
     for (int i = 0; i < files.count; i++)
     {
         q_snprintf(path, sizeof(path), "%s/%s", crash, files.name[i]);
-        if (!ZA_STRCMP(files.name[i], "gl_startup.log") || writtenAt(path) >= since)
+        if (!ZA_STRCMP(files.name[i], "startup_steps.log") || writtenAt(path) >= since)
         {
             zipAddFile(z, va("crash/%s", files.name[i]), path);
         }

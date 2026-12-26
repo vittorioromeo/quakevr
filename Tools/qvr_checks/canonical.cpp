@@ -585,15 +585,6 @@ za::Vector<Family> families()
          {{"chain"}},
          "RadiusList (Quake/game/vr_radiuslist.h): the search's own list",
          "e = E (e)->chain.ofs ();\n"},
-        // Rendering stays multiview-ready (CODE_STYLE.md, "Rendering stays multiview-ready"; STEREO.md): a GL program
-        // made outside gl_shaders.c's GL_CreateProgram has no multiview twin, and vr_multiview_check cannot see it.
-        {"gl-program-no-twin",
-         "cpp",
-         {{R"(\b(?:glProgram|linkProgram|buildProgram|fsrProgram)\s*\()", false, "glbf"}},
-         {{"Program"}, false, false, '('},
-         "a program in gl_shaders.c (GL_CreateProgram: its twin is made and checked by vr_multiview_check); a compute "
-         "or per-eye-for-good program: its allowlist line, with why",
-         "glProgram(vertex, fragment);\n"},
         // Whose turn it is in a drawn frame (ARCHITECTURE_GUARDS.md 3.2): a frame number kept and compared decides it by
         // who comes first, so in splitscreen player 1 has the effect and the others go without, or it moves on once a
         // player. What moves on takes the step the view's set-up gives. Left: "drawn in this frame", what is worked out

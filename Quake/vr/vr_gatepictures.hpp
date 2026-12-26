@@ -16,7 +16,7 @@
 // stood (its own start-up log's last step). One that ended early says so. (His note of 2026-12-24: a first copy stood
 // still for 25 s at its start, the menu saying "starting" all along.)
 //
-// Each picture made is shown by the gate at once. Refused in multiplayer; none under OpenGL ES (the shimmer stays).
+// Each picture made is shown by the gate at once. Refused in multiplayer; none on the Quest (the shimmer stays).
 
 namespace qvr::gatepictures
 {

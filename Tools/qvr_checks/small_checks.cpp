@@ -159,19 +159,9 @@ int checkTuneSet(const Ctx& ctx, const Args& args, Out& out)
     return runPython(ctx, "Misc/quakevr/tune_set_check.py", Args{}, out);
 }
 
-// gl_api: Quake/q_glapi.h (the GL enums, types and functions the engine names, out of SDL_opengl.h: includes13) is
-// what Misc/quakevr/includes/gen_q_glapi.py writes now (a GL name used without rerunning it, or one no longer
-// used). Skipped without Python.
-int checkGlApi(const Ctx& ctx, const Args& args, Out& out)
-{
-    (void)args;
-    return runPython(ctx, "Misc/quakevr/includes/gen_q_glapi.py", Args{"--check"}, out);
-}
-
-// vk_ported: a file of Quake/ported.txt (the Vulkan port is done with it) that names a gl* function, a GL_* constant or
-// type, or a wrapper of the engine's that is GL under another name: such a call ends in gl_null.c and draws nothing,
-// silently (Misc/quakevr/vulkan/ledger.py --check has the names). Skipped without Python.
-int checkVkPorted(const Ctx& ctx, const Args& args, Out& out)
+// no_opengl: a file of Quake/ that names a gl* function, a GL_* constant or type of OpenGL's: the renderer is Vulkan's
+// on every platform (Quake/vk). Misc/quakevr/vulkan/ledger.py --check has the names. Skipped without Python.
+int checkNoOpenGl(const Ctx& ctx, const Args& args, Out& out)
 {
     (void)args;
     return runPython(ctx, "Misc/quakevr/vulkan/ledger.py", Args{"--check"}, out);

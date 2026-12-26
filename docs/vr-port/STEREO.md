@@ -209,7 +209,7 @@ on this driver. On a desktop RTX GPU at 90 Hz single-pass does not pay; it would
 Asked whether to keep only single-pass (the game should run standalone on Quest and Steam Frame one day): both stay.
 On the author's RTX the single pass is 0.1-0.3 ms of GPU behind; the views through teleporters, mirrors and drivers
 without multiview need two-pass; a standalone port needed a GLES or Vulkan renderer anyway (the Quest's is GLES, below).
-What keeps such a port from being a rewrite is the rule in [CODE_STYLE.md](CODE_STYLE.md), "Rendering stays
+What kept such a port from being a rewrite was the rule in [CODE_STYLE.md](CODE_STYLE.md) (rewritten for Vulkan since), "Rendering stays
 multiview-ready": per-view values through `QvrStereoUBO` / `QVR_VIEW`, every new graphics program with a twin that
 builds, every new pass placed against the multiview pass, no new desktop-only GL without its GLES/Vulkan way noted
 (below).

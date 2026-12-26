@@ -14739,14 +14739,6 @@ QVR_TOGGLE(vr_bot_freeze,
            "Freeze Bots",
            "The bots stand still where they are: no moving, turning or firing (to look at one, its body and gear, from "
            "every side). Off: they play again.")
-QVR_TOGGLE(vr_debug_glstate,
-           "Graphics State",
-           "Each texture bind the engine skipped, believing the texture already bound, while the graphics card had "
-           "another there (\"texcache: stale bind\"): a texture deleted without telling the engine's cache, its "
-           "name given to a new one; shows as a blank or black image after a size change. And a clip rectangle "
-           "left on at a frame's end (\"glstate:\"): the menus and console cut off in the window. And the "
-           "framebuffers bound, against the engine's record of them (\"glstate: ... framebuffers\"), at a frame's "
-           "end and at each eye's image acquire (vr_debug_glstate).")
 QVR_CYCLE(vr_debug_grasp_trace,
           "Grasp Trace",
           "grasp_trace.txt: the drawn hand's joints every frame.",
@@ -15116,10 +15108,6 @@ QVR_TOGGLE(vr_multiview,
            "Single-Pass Stereo",
            "Draw both eyes together with Vulkan multiview to reduce CPU work. The renderer draws each eye "
            "separately when the device or the current views require it. Enabled by the Standalone presets.")
-QVR_TOGGLE(vr_xr_foveation_bits_log,
-           "Foveation Bits Log",
-           "vr_xr_foveation_bits_log: on the Quest, each headset image's foveation read every time it is about to be drawn: "
-           "a console line when it changes, and once a second each image's frames drawn and how many of them unfoveated.")
 QVR_TOGGLE(vr_cache_shipped,
            "Read the Shipped Cache",
            "On: the derived data shipped for Quake VR's own maps (the hub's collision trees and light grid, made at "
@@ -15318,19 +15306,15 @@ QVR_CYCLE_BYNAME(vr_heap_purge_delay,
                  {1000.f, "1 s (mimalloc's)"},
                  {-1.f, "Never"})
 QVR_TOGGLE(vr_glsafe,
-           "GL Safe Mode",
-           "vr_glsafe, from the next start: the optional GL features off (persistent mapped buffers, bindless textures, "
-           "multi-bind, clip control, layered shadow casters, debug output, MSAA, the 8192 shadow atlas), each one "
-           "logged. Also -glsafe, and on by itself after a start that crashed before its first map.")
+           "Safe Mode",
+           "vr_glsafe, from the next start: what the renderer can do without off (the graphics driver's optional features, "
+           "the shaders kept from the last runs, MSAA, the 8192 shadow atlas), each one logged. Also -glsafe, and on by "
+           "itself after a start that crashed before its first map.")
 QVR_TOGGLE(vr_startup_log,
            "Startup Trace in the Console",
            "vr_startup_log: each step of the start-up and of the first map's load in the console (and logcat on the Quest) as "
            "it begins and ends, with the time since the game started, and a \"still in\" line every 2 s while one step takes "
            "longer. Off: quiet. quakevr/startup.log is written either way.")
-QVR_TOGGLE(vr_gl_workarounds,
-           "AMD Workarounds",
-           "vr_gl_workarounds, from the next start: on AMD/ATI GPUs bindless textures off, as -nobindless (1.0.0 crashed "
-           "in AMD's driver at start-up with them). Off: every feature the driver offers.")
 QVR_TOGGLE(vr_diagnostics,
            "Diagnostics Mode",
            "vr_diagnostics, from the next start (as -diagnostics or the Diagnostics shortcut): Vulkan validation "
@@ -15359,7 +15343,7 @@ QVR_TOGGLE(vr_xr_api_layers,
 QVR_TOGGLE(vr_xr_skip_incompatible_layers,
            "Skip Incompatible API Layers",
            "vr_xr_skip_incompatible_layers, from the next VR start: the implicit OpenXR API layers known not to "
-           "work with this OpenGL game (OBS's OpenXR mirror: Direct3D only) are turned off by their own switch, "
+           "work with this game (OBS's OpenXR mirror: Direct3D only) are turned off by their own switch, "
            "each said in the console and qvr_openxr.txt. Off: allowed.")
 QVR_TOGGLE(vr_flat_crouch_fire,
            "Crouch Keys Keep Binds",

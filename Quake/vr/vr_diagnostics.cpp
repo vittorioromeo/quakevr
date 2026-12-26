@@ -12,7 +12,7 @@
 //   - debug_output.log: whatever the process says to a debugger (OutputDebugString): the OpenXR loader's log
 //     (XR_LOADER_DEBUG=all), runtimes', drivers';
 //   - crash/: the crash report and dump, if any;
-//   - at a quit or a crash, copies of: gl_startup.log, qvr_openxr.txt, qvr_openxr_loader.txt (Linux: the OpenXR
+//   - at a quit or a crash, copies of: startup_steps.log, qvr_openxr.txt, qvr_openxr_loader.txt (Linux: the OpenXR
 //     loader's and the runtime's own output during its last call, xrruntime::captureLoaderOutput), and the runtimes'
 //     logs written during the run (SteamVR: <Steam>/logs/vrserver.txt, vrcompositor.txt, vrmonitor.txt,
 //     vrclient_ironwail.txt; Virtual Desktop: %ProgramData%/Virtual Desktop/OpenXR.log (VDXR's) and StreamerLog.txt).
@@ -245,7 +245,7 @@ void useValidationLayer()
 #endif
 
 // The run's own logs (vr_runlogs.cpp: console.log, openxr_debug.log, system.txt) and the runtimes' (written during the
-// run), gl_startup.log and qvr_openxr.txt, copied into the folder.
+// run), startup_steps.log and qvr_openxr.txt, copied into the folder.
 void copyLogs()
 {
     writeSummaryLine("Logs copied:\n");

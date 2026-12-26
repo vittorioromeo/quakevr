@@ -168,7 +168,7 @@ struct Stills
 };
 mem::Device<Stills> stills;
 
-bool flatFloatDepth = false; // seat-shared: the window's views keep float depth for flatscreen play (VR_SceneDepthFormat)
+bool flatFloatDepth = false; // seat-shared: the window's views keep float depth for flatscreen play (VR_WindowTargetsDepth)
 
 // ---- The view being drawn ----
 
@@ -311,7 +311,7 @@ void useView(int allocatedWidth, int allocatedHeight, int drawnWidth, int drawnH
     r_refdef.vrect.height               = drawnHeight;
 }
 
-// (what files not ported yet, and the menu's Antialiasing, read of the scene being drawn)
+// (what the menu's Antialiasing and others read of the scene being drawn)
 void useSamples(int samples, int width, int height)
 {
     framebufs.scene.samples = samples;
@@ -1763,10 +1763,6 @@ void eyeMatrices(int eye, float proj[16], float view[16])
     ZA_MEMCPY(view, viewStates[eye & 1].view, sizeof(viewStates[0].view));
 }
 
-void precompilePrograms() // (every pipeline is made from shaders/pipelines.txt)
-{
-}
-
 namespace
 {
 
@@ -2261,17 +2257,7 @@ extern "C" void VR_LrzProbe(int point)
     }
 }
 
-// ---- The window's targets (gl_null.c's, until they are gone) ----
-
-extern "C" int VR_SceneAttachmentFoveation(const char* /* name */)
-{
-    return 0;
-}
-
-extern "C" int VR_SceneFoveationIncomplete(unsigned /* status */, const char* /* name */)
-{
-    return 0;
-}
+// ---- The window's targets (gl_rmain.c R_SizeWindowTargets) ----
 
 extern "C" unsigned VR_SceneColorFormat(unsigned format)
 {
@@ -2290,12 +2276,11 @@ extern "C" int VR_WindowTargetsToken(void)
     return VR_NoWindow() ? 1 : 0;
 }
 
-extern "C" unsigned VR_SceneDepthFormat(unsigned format)
+extern "C" void VR_WindowTargetsDepth(void)
 {
     // Flatscreen play draws the VR body at a monitor's camera, so it takes the eyes' near plane too (VR_FlatNearPlane),
     // which needs their float depth.
     stereo::flatFloatDepth = flatplay::windowFlat() && R_DepthFormat() == QVK_D32F_S8; // (mixedseats: the desk seat's too)
-    return format;
 }
 
 // Flatscreen play's near plane, the headset's (vr_nearclip), with the window's targets holding the eyes' float depth:

@@ -18,7 +18,6 @@
 #include <glm/trigonometric.hpp>
 #include "q_defs.h"
 #include "cvar.h"
-#include "q_gl.h"
 #include "console.h"
 #include "glquake.h"
 #include "host.h"
@@ -421,8 +420,7 @@ void onFlatScaleChanged(cvar_t* /*var*/)
     {
         return;
     }
-    GL_DeleteFrameBuffers();
-    GL_CreateFrameBuffers();
+    R_SizeWindowTargets();
 }
 
 } // namespace

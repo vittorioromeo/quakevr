@@ -238,7 +238,7 @@ void relatchForView();
 [[nodiscard]] const State& lastPosed();
 #endif
 
-// A demo of another protocol (id's demo1-3) played on the Quest (or under -glescompat): the head placed for the eyes,
+// A demo of another protocol (id's demo1-3) played on the Quest: the head placed for the eyes,
 // the player's own models (hands, body, guns, holsters, the wrist gadget) and their lights not drawn: they are not the
 // demo's (C4u, QUEST_OPTIMISATIONS.md 6za: in demo1 they cost the Quest 3 ~18 ms of GPU a frame).
 [[nodiscard]] bool demoViewOnly();

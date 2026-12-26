@@ -17,7 +17,6 @@
 #include "vr_playergore.hpp"
 #include "vr_animrec.hpp"
 #include "vr_diskcache.hpp"
-#include "vr_program_cache.hpp"
 #include "vr_dynres.hpp"
 #include "vr_warmup.hpp"
 #include "vr_tracy.h"
@@ -80,7 +79,6 @@
 #include "zone.h"
 #include "cvar.h"
 #include "cmd.h"
-#include "q_gl.h"
 #include "console.h"
 #include "vid.h"
 #include "screen.h"
@@ -381,7 +379,6 @@
 #include "vr_api_client.h"
 #include "vr_api_content.h"
 #include "vr_api_startup.h"
-#include "q_gltypes.h"
 #include "vr_api_render.h"
 
 #if defined(SDL_FRAMEWORK) || defined(NO_SDL_CONFIG)
@@ -964,7 +961,6 @@ void printOwned()
     } owned[] = {{"light grid", ambient::gridBytes()},
                  {"nav geometry", server.nav},
                  {"box3d meshes", server.meshes},
-                 {"program pack", diskcache::programPackBytes()},
                  {"sounds", S_SoundBytes()},
                  {"save buffer", server.save},
                  {"edicts", server.edicts}};
@@ -1992,7 +1988,7 @@ void statusLines(za::Vector<za::String>& out)
                runtimeKind);
     out.pushBack(za::String{line});
     // Safe mode (vr_glsafe.cpp): a warning line (white on red), the graphics' optional features off this run; the
-    // reason in the console and gl_startup.log, Debug > Profiling and Memory's Retry Full Renderer (vr_glsafe_retry) to leave it.
+    // reason in the console and startup_steps.log, Debug > Profiling and Memory's Retry Full Renderer (vr_glsafe_retry) to leave it.
     if (VR_GLSafeMode())
     {
         out.pushBack(za::String{"! Safe mode: reduced graphics"});
@@ -2315,9 +2311,7 @@ constexpr PrewarmStep prewarmSteps[] = {
 extern "C" void VR_NewMap()
 {
     ++qvr::worldGen;
-    qvr::gfx::reportFailures(); // (a shader program that failed at start-up: ENGINE ERROR, where the harnesses read)
-    qvr::gfx::topUpNames();     // (for the panels' targets made in play)
-    rigdata::newMap();          // (the Rig Studio's files read again as each model is next drawn)
+    rigdata::newMap(); // (the Rig Studio's files read again as each model is next drawn)
 
     // The prewarm (prewarmSteps).
     QVR_PROFILE("vr prewarm");
@@ -2607,7 +2601,7 @@ extern "C" void VR_ClientAttach()
 
 extern "C" void VR_ClientInit()
 {
-    VR_GLSafeInit();      // vr_glsafe_retry, vr_glsafe_status, vr_gles_report
+    VR_GLSafeInit();      // vr_glsafe_retry, vr_glsafe_status
     VR_EyeCheckInit();    // vr_eyecheck, vr_eyecheck_test
     imgprefetch::start(); // the images the start-up and the first map load decode, decoded ahead (the file system is up)
     Cmd_AddCommand("vr_menu_body_clone_info", bodyclone::info_f);
@@ -2652,8 +2646,6 @@ extern "C" void VR_ClientInit()
         diskcache::info_f();
         warmup::printProgress();
     });
-    Cmd_AddCommand("vr_program_cache_clear", VR_ProgCacheClear_f);
-    Cmd_AddCommand("vr_program_cache_test", VR_ProgCacheTest_f);
     Cmd_AddCommand("vr_tex_upload_check", TexMgr_UploadCheck_f); // the 2D textures read back and hashed
     warmup::registerCommands();
     hitreact::registerCommands();
@@ -3034,8 +3026,7 @@ extern "C" void VR_ClientShutdown()
     voicenotes::finishWrites(); // the screenshots and notes still being saved (VR or not)
     qvr::warmup::stop();        // the background warm-up stopped (its item under way finished)
     VR_SkinNormalsDrop();       // the skins' normal maps still on jobs (vr_normalmaps.cpp), before the pool goes
-    diskcache::finishProgramWrites();
-    audio::shutdown(); // (its simulations finished, Steam Audio's objects released, phonon.dll unloaded)
+    audio::shutdown();          // (its simulations finished, Steam Audio's objects released, phonon.dll unloaded)
 }
 
 // vr_display_clock (VR_HostFrameTime): the display times' steps, and this frame's time on the wall clock (the diagnostics').
@@ -3086,7 +3077,7 @@ extern "C" void VR_BeginFrame()
     // The loading panel's early start settled once the configs ran (the frame after the set's): kept (no restart) when
     // they enable VR with the backend it started (or tried: a failed start not tried twice); else the usual restart.
     // Until then a restart asked for (VR_ClientInit's own, with vr_enabled still 0: it would stop it) waits.
-    const bool earlyPending = state->earlyStart && GL_ShadersPending();
+    const bool earlyPending = state->earlyStart && VR_PipelinesPending();
     if (state->earlyStart && !earlyPending)
     {
         state->earlyStart       = false;

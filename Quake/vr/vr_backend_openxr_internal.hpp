@@ -528,7 +528,7 @@ private:
 
     bool check(XrResult result, const char* what) const;
 
-    // A line in the start's breadcrumbs before the call it names (the crash report's "Last GL steps", gl_startup.log
+    // A line in the start's breadcrumbs before the call it names (the crash report's "Last GL steps", startup_steps.log
     // while the game starts), in qvr_openxr.txt, and in the crash report's VR line.
     void step(const char* format, ...);
     // The session's first tracedFrames frames: a step before each frame call ("frame 2: xrBeginFrame"), so a crash

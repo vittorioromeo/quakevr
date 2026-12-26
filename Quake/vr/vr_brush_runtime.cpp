@@ -69,7 +69,6 @@
 #include "Zancle/Vocabulary/UniquePtr.hpp"
 #include "vr_api_runtime.h"
 #include "vr_api_fs.h"
-#include "q_gltypes.h"
 #include "vr_api_render.h"
 
 #include <stdio.h>
@@ -2134,7 +2133,7 @@ bool currentDrawMap(const qmodel_t* map)
 int slotBytes(bool lux)
 {
     constexpr int lm = QVR_BRUSH_SLOT_LMW * QVR_BRUSH_SLOT_LMH * sizeof(unsigned) * 2;
-    return QVR_BRUSH_SLOT_VERTS * sizeof(glvert_t) + QVR_BRUSH_SLOT_INDEXES * sizeof(GLuint) +
+    return QVR_BRUSH_SLOT_VERTS * sizeof(glvert_t) + QVR_BRUSH_SLOT_INDEXES * sizeof(unsigned) +
            QVR_BRUSH_SLOT_CMDS * sizeof(bmodel_draw_indirect_t) * 2 * 3 + (lux ? lm * 2 : lm);
 }
 int slotBudget(bool lux)

@@ -67,12 +67,11 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #else
 #include "SDL.h"
 #endif
-
-// QVR: (the versions of OpenGL and its attributes are gone)
+// QVR: the core asks for the device's version itself (vk/vk_device.c)
 #define MAXWIDTH		10000
-#define MAXHEIGHT		10000
+#define MAXHEIGHT		10000 // QVR: (no window flags of its own: VID_SetMode)
 
-#define DEFAULT_REFRESHRATE	60 // QVR: (the versions of OpenGL are gone)
+#define DEFAULT_REFRESHRATE	60
 
 // (their names are older than Vulkan) QVR: the device's API, its name and its driver
 const char *gl_vendor;
@@ -119,9 +118,6 @@ modestate_t	modestate = MS_UNINIT;
 qboolean	scr_skipupdate;
 
 float gl_max_anisotropy = 16.f; // QVR: every device that runs this has it
-
-void VID_NullGLStart (SDL_Window *window); // QVR: gl_null.c: the files that still call OpenGL; goes with it
-void VID_NullGLFrame (void);
 
 //====================================
 
@@ -446,6 +442,8 @@ static void VID_StartCore (void)
 		.validate = COM_CheckParm ("-vkdebug") != 0 || VR_DiagnosticsOn (),
 		.diagnostic = VR_DiagnosticsOn () ? VR_DiagnosticsVulkan : NULL,
 		.mobile = COM_CheckParm ("-vkmobile") != 0,
+		.plain = VR_GLSafeOff (VR_GLSAFE_EXTRAS),
+		.fresh = VR_GLSafeOff (VR_GLSAFE_PIPELINES),
 	};
 	if (!qvk_init (&desc))
 		Sys_Error ("Vulkan could not be started");
@@ -454,7 +452,7 @@ static void VID_StartCore (void)
 
 static void VID_TellCore (void) // the window's size or vsync changed
 {
-	const qboolean none = VR_NoWindow (); // (nobody sees its image, and all of it would be backed: a token of one, as GL_CreateFrameBuffers')
+	const qboolean none = VR_NoWindow (); // (nobody sees its image, and all of it would be backed: a token of one, as R_SizeWindowTargets')
 	const qvk_window_mode mode = {.width = none ? 16 : vid.width, .height = none ? 16 : vid.height, .vsync = VID_PresentInterval (), .output = VR_FlatHdrOutput ()};
 	if (vid_corestarted)
 		qvk_window_set (&mode);
@@ -562,7 +560,6 @@ static qboolean VID_SetMode (int width, int height, int refreshrate, qboolean fu
 	if (!vid_corestarted)
 	{
 		VID_StartCore ();
-		VID_NullGLStart (draw_context);
 	}
 	// QVR END
 
@@ -634,8 +631,7 @@ static void VID_FSAA_f (cvar_t *cvar)
 {
 	if (!host_initialized)
 		return;
-	GL_DeleteFrameBuffers ();
-	GL_CreateFrameBuffers ();
+	R_SizeWindowTargets (); // QVR
 	gl_lodbias.callback (&gl_lodbias);
 }
 
@@ -727,7 +723,7 @@ static void VID_Restart (void)
 		return;
 	}
 
-	GL_DeleteFrameBuffers ();
+	// QVR: the window's targets are sized after the mode is set
 
 //
 // set new mode
@@ -737,7 +733,7 @@ static void VID_Restart (void)
 	//conwidth and conheight need to be recalculated
 	VID_RecalcInterfaceSize ();
 
-	GL_CreateFrameBuffers ();
+	R_SizeWindowTargets (); // QVR
 //
 // keep cvars in line with actual mode
 //
@@ -856,19 +852,9 @@ static void VID_StartRenderer (void)
 	VR_StepNote ("GPU: %s", gpu); // the start-up trace's (vr/vr_startlog.cpp)
 	VR_LogsSystemLine (va ("GPU: %s\n", gpu)); // the run's system.txt (vr/vr_runlogs.cpp)
 
-	if (GL_ShadersAsyncOn ()) // queued: made over the loading panel's frames (GL_ShadersPump)
-		VR_TIMED ("shaders and VR programs queued (GL_CreateShadersAsync)", GL_CreateShadersAsync (true));
-	else
-	{
-		VR_TIMED ("shaders compiled and linked (GL_CreateShaders)", GL_CreateShaders ()); // start-up timing (vr_startup_times)
-		VR_TIMED ("VR programs compiled and linked (VR_PrecompilePrograms)", VR_PrecompilePrograms ());
-	}
-	VR_GLStep ("render targets (GL_CreateFrameBuffers)"); // breadcrumbs (vr/vr_glsafe.cpp)
-	GL_CreateFrameBuffers ();
+	R_SizeWindowTargets ();
 	VR_GLStep ("palette (GLPalette_CreateResources)");
 	GLPalette_CreateResources ();
-	VR_GLStep ("frame resources (GL_CreateFrameResources)");
-	GL_CreateFrameResources ();
 	VR_PipelinesStart ();
 	VR_GLStep ("renderer started");
 }
@@ -897,18 +883,16 @@ void GL_BeginRendering (int *x, int *y, int *width, int *height)
 			vid_locked = was_locked;
 		}
 		VID_RecalcInterfaceSize ();
-		GL_DeleteFrameBuffers ();
-		GL_CreateFrameBuffers ();
+		R_SizeWindowTargets (); // QVR
 	}
-	GL_RefreshFrameBuffers (); // QVR
+	if (framebufs.token != VR_WindowTargetsToken ()) // QVR: the headset put on or off in the Quest's app
+		R_SizeWindowTargets ();
 
 	*x = *y = 0;
 	*width = vid.width;
 	*height = vid.height;
 
-	VID_NullGLFrame (); // QVR
-	VR_TracyBegin ("frame resources, palette, texture settings", 0); // QVR: (profiling builds)
-	GL_AcquireFrameResources ();
+	VR_TracyBegin ("palette, texture settings", 0); // QVR: (profiling builds)
 	VR_TracyBegin ("palette table", 0); // QVR: (profiling builds)
 	GLPalette_UpdateLookupTable ();
 	VR_TracyEnd (); // QVR
@@ -940,7 +924,6 @@ void GL_EndRendering (void)
 {
 	if (!framebufs.token) // QVR: Android with VR running: no window image (VR_NoWindow, vr/vr_main.cpp)
 		GL_PostProcess ();
-	GL_ReleaseFrameResources ();
 
 	if (!scr_skipupdate)
 		// QVR BEGIN: the flat-screen tools' windows (the Rig Studio), last (vr/vr_imgui.cpp)
@@ -1185,11 +1168,9 @@ void	VID_Init (void)
 		"gl_texture_anisotropy", // QVR: Vulkan
 		"r_softemu_metric",
 		"scr_pixelaspect",
-		// QVR BEGIN: GL safe mode, decided before the window opens (vr/vr_glsafe.cpp)
-		"vr_glsafe", // QVR: GL safe mode, decided before the window opens (vr/vr_glsafe.cpp)
+		// QVR BEGIN: safe mode, decided before the window opens (vr/vr_glsafe.cpp)
+		"vr_glsafe", // QVR: safe mode, decided before the window opens (vr/vr_glsafe.cpp)
 		"vr_diagnostics", // QVR: diagnostics mode, from before the window (vr/vr_diagnostics.cpp)
-		"vr_gl_workarounds",
-		"vr_program_cache", // QVR: the GL programs' binaries, used by GL_CreateShaders (vr/vr_diskcache.cpp)
 		// QVR END
 	};
 #define num_readvars	Q_COUNTOF(read_vars)
@@ -1242,8 +1223,6 @@ void	VID_Init (void)
 	Cmd_AddCommand ("vid_test", VID_Test); //johnfitz
 	Cmd_AddCommand ("vid_describecurrentmode", VID_DescribeCurrentMode_f);
 	Cmd_AddCommand ("vid_describemodes", VID_DescribeModes_f);
-	Cmd_AddCommand ("vr_shader_reload", GL_ReloadShaders_f); // QVR: tests (gl_shaders.c)
-	Cmd_AddCommand ("vr_shader_reload_queued", GL_ReloadShadersQueued_f); // QVR: the loading panel (gl_shaders.c; Debug > Profiling and Memory)
 
 	putenv (vid_center);	/* SDL_putenv is problematic in versions <= 1.2.9 */
 
@@ -1285,7 +1264,7 @@ void	VID_Init (void)
 	}
 	CFG_ReadCvarOverrides(read_vars, num_readvars);
 	VR_DiagnosticsBegin (); // QVR: vr_diagnostics 1 (-diagnostics began it already: vr/vr_diagnostics.cpp)
-	VR_GLStartupBegin (); // QVR: the last start's gl_startup.log read, this one's begun, safe mode decided
+	VR_GLStartupBegin (); // QVR: the last start's startup_steps.log read, this one's begun, safe mode decided
 
 	VID_InitModelist();
 	VID_InitMouseCursors();

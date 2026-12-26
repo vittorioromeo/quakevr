@@ -133,7 +133,7 @@ One implementation each; the full tables with signatures are in CODE_STYLE.md, "
 | files | `files::readText`, `writeText`, `forLines`, `join` | vr_files.hpp |
 | scratch memory, caches, per-map resets | `mem::Scratch`, `mem::Cache` (no function-local statics: build.sh fails on them), `mem::Reset` | vr_mem.hpp, CODE_STYLE.md |
 | client sounds; UI clicks | `audio::playAt`, `audio::playLocal`; `menuui::uiSound(UiSound::...)` | vr_audio.hpp, vr_menuui.hpp |
-| GL targets and programs | `gfx::RenderTarget`; programs: gl_shaders.c `GL_CreateProgram` (its multiview twin; `gfx::linkProgram` only where none is needed: CODE_STYLE.md, "Rendering stays multiview-ready") | vr_glutil.hpp, gl_shaders.c |
+| images, passes and programs | `gfx::RenderTarget`; the scene's passes `r_passes.h`; programs: a line in `Quake/shaders/programs.txt`, named `QVK_...` in C (CODE_STYLE.md, "Rendering stays multiview-ready") | vr_glutil.hpp, r_passes.h, vk/qvk.h |
 | in-world tool panels | `toolpanel::Frame/Grid/buttonUnder/pushUndo/say/textFit` | vr_toolpanel.hpp |
 | per-slot cvars | `DataTable<Key, Slots, Keys>` | vr_slottable.hpp |
 | particles, debris, decals, wounds | `particles::` emitters, `debris::add`, `decals::`, `wounds::` | their headers |
@@ -176,8 +176,8 @@ One implementation each; the full tables with signatures are in CODE_STYLE.md, "
   `stereo::viewSize()` (CODE_STYLE.md, "A view's two sizes": dynamic resolution draws a part of targets allocated at
   its ceiling), never `vid.width` for the drawn one.
 - **Rendering**: multiview-ready (CODE_STYLE.md, "Rendering stays multiview-ready"): per-view values through
-  `QvrStereoUBO`, a new program in gl_shaders.c with a twin that builds (`vr_multiview_check`), a new pass placed
-  against the multiview pass in `R_RenderScene`, a new desktop-only GL feature noted with its GLES/Vulkan way.
+  the view's block, a new program in `Quake/shaders/programs.txt`, a new pass placed in `r_passes.c`, a device feature the
+  Quest lacks with its other way (tried with `-vkmobile`).
 - **Tables, not if-chains** (QC struct arrays with initializers; C++ constexpr arrays).
 - **No** function-local statics, per-frame allocations, `std::` containers (Zancle), or new dynamic allocation where a
   scratch buffer serves (CODE_STYLE.md).

@@ -63,7 +63,6 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sin.hpp"
 #include "vr_api_host.h"
-#include "q_gltypes.h"
 
 
 namespace qvr::wounds

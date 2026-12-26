@@ -160,7 +160,7 @@ untangling:
   zone).
 - `vr_cvars`, `vr_tunables` and `vr_api` are split by area: include the areas you read. The cvar and tunable areas are
   generated (`gen_cvar_areas.py`, `gen_tunable_areas.py`; `qvr_checks` fails on a stale one).
-- OpenGL comes through `q_gl.h` (on the generated `q_glapi.h`), SDL through the SDL header a file calls or `q_sdl.h`.
+- The renderer comes through `vk/qvk.h` (Vulkan's own headers only in `vk/` and the few files that hand its objects to other libraries: `vk/vk_native.h`), SDL through the SDL header a file calls or `q_sdl.h`.
 - The C library's math and string functions are Zancle macros (`ZA_MATH_SQRTF`, `ZA_STRCMP`); `zancle_builtins.py`
   converts a file.
 

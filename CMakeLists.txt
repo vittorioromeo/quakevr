@@ -178,8 +178,7 @@ else()
 	target_compile_definitions(ironwail PRIVATE WITHOUT_CURL)
 endif()
 
-# QVR: no GL library on any platform (the Vulkan port): the unported files' GL calls end in Quake/gl_null.c, and SDL loads the
-# Vulkan loader by itself.
+# QVR: no graphics library to link on any platform: SDL loads the Vulkan loader by itself.
 
 target_compile_definitions(ironwail PRIVATE $<$<CONFIG:Debug>:DEBUG=1> $<$<NOT:$<CONFIG:Debug>>:NDEBUG=1> USE_SDL2 USE_CODEC_WAVE)
 if (MSVC)

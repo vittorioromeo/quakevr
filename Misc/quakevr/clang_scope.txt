@@ -43,8 +43,6 @@
 + Quake/q_defs.h
 + Quake/q_endian.h
 + Quake/q_filefwd.h
-+ Quake/q_gl.h
-+ Quake/q_gltypes.h
 + Quake/q_items.h
 + Quake/q_limits.h
 + Quake/q_sdl.h
@@ -60,8 +58,8 @@
 # The build's source checks.
 + Tools/qvr_checks/**
 
-# Generated (Quake/vr/cvars and Quake/vr/tunables are all generated: gen_cvar_areas.py, gen_tunable_areas.py; q_glapi.h:
-# gen_q_glapi.py; they are not in the + lines above). The VR module's generated data files (each says by what):
+# Generated (Quake/vr/cvars and Quake/vr/tunables are all generated: gen_cvar_areas.py, gen_tunable_areas.py;
+# they are not in the + lines above). The VR module's generated data files (each says by what):
 - Quake/vr/vr_ad_data.inc
 - Quake/vr/vr_ad_spawnguns.inc
 - Quake/vr/vr_ad_spawnitems.inc

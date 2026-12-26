@@ -976,7 +976,6 @@ za::Vector<Item> pageDebugLogging()
         row(opt::vr_debug_2h_grip),
         row(opt::vr_verbosebots),
         row(opt::vr_bot_freeze),
-        row(opt::vr_debug_glstate),
         header("Trace Files (game folder)"),
         row(opt::vr_debug_grasp_trace),
         row(opt::vr_debug_weight),
@@ -1054,11 +1053,6 @@ za::Vector<Item> pageDebugProfiling()
         row(opt::vr_profile_csv),
         row(opt::vr_profile_hitch),
         row(opt::vr_profile_slow_ms),
-        command("Foveate Scene Colours Only", "vr_gl_foveation_parts 1")
-            .help("vr_gl_foveation_parts 1: Scene Foveation (the Quest's GPU) on the eyes' scene colours only."),
-        command("Foveate Scene Colours and Depth", "vr_gl_foveation_parts 3")
-            .help("vr_gl_foveation_parts 3: Scene Foveation on the eyes' colours and their depth/stencil (and 7: the "
-                  "order-independent transparency targets too). A framebuffer the driver won't take turns it off."),
         command("Rig Lights Off the Walls (Quest)", "vr_rig_lights_world 0")
             .help("vr_rig_lights_world 0: under the ES profile's plain lights' loop (the Quest), the small lights of your "
                   "own gear (the guns' screens, the wrist gadget) light your hands and gear only, not the walls: cheaper "
@@ -1281,7 +1275,6 @@ za::Vector<Item> pageDebugProfiling()
             .help("vr_model_light_grid_test: on this map, whether effects read what a model reads, and what each of the Light "
                   "Grid tuning constants and lit liquids does; a verdict in the console."),
         row(opt::vr_multiview),
-        row(opt::vr_xr_foveation_bits_log),
         command("Single-Pass Stereo Info", "vr_stereo_single_info")
             .help("vr_stereo_single_info: whether the driver can, the frames drawn in a single pass since the last time "
                   "(and why not), the shaders made for it, in the console."),
@@ -1296,23 +1289,12 @@ za::Vector<Item> pageDebugProfiling()
             .help("vr_debug_app_pause: the game stops 2 s at once, as when the Quest puts it to sleep (the headset taken "
                   "off): Load Times then shows the wait on a line of its own, left out of the stages and the totals "
                   "(vr_startup_times_check tests it on a map load)."),
-        command("Programs Made in Play", "vr_gl_play_compiles")
-            .help("vr_gl_play_compiles: the GL programs compiled since the first map spawned, in the "
-                  "console: each one made in play was a hitch at its first use (none expected); a map load's own are "
-                  "marked."),
         command("Integrated GPU Check", "vr_igpu_test")
             .help("vr_igpu_test: the integrated/handheld GPU detection (the lighter first-start settings) tried on known "
                   "GL_RENDERER names, and its first-start pick on this game's settings (put back after), in the console."),
         infoLine(warmup::statusLine, 0),
         row(opt::vr_cache_warmup),
         row(opt::vr_cache_shipped),
-        command("Clear Program Cache", "vr_program_cache_clear")
-            .help("vr_program_cache_clear: removes the kept GL program binaries (cache/programs): the next start compiles "
-                  "every shader again, as a first start does. vr_program_cache 0 turns the cache off."),
-        command("Program Cache Test", "vr_program_cache_test")
-            .help("vr_program_cache_test: makes the shaders again from a pack damaged five ways (cut short, garbled, "
-                  "garbled with matching hashes, another file, empty) and set aside as after a crash: each is rebuilt; "
-                  "an unfinished write's temp file swept; the verdict in the console (a few seconds)."),
         command("Disk Cache Test", "vr_disk_cache_test")
             .help("vr_disk_cache_test: the cache files on a test folder: read back the same, an older layout read, "
                   "eight kinds of damage an interrupted start leaves refused and written again, an unfinished write's "
@@ -1551,25 +1533,18 @@ za::Vector<Item> pageDebugProfiling()
                   "vr_heap_sites <min> <max> ... vr_heap_sites stop: where that size's live blocks were allocated."),
         command("Heap: Return Free Memory", "vr_heap collect")
             .help("vr_heap collect: mimalloc returns the memory it holds unused to the system, then vr_heap."),
-        header("Startup (GL safe mode)"),
+        header("Startup (safe mode)"),
         row(opt::vr_glsafe),
-        row(opt::vr_gl_workarounds),
         row(opt::vr_startup_log),
         command("Startup Trace Summary", "vr_startup_trace")
             .help("vr_startup_trace: where this start's trace is (quakevr/startup.log: each step's begin and end, the "
                   "\"still in\" lines of a slow one) and its summary: the slowest steps."),
-        command("GL Safe Mode Status", "vr_glsafe_status")
-            .help("vr_glsafe_status: whether this run is in safe mode and why, each feature, and the last GL steps "
-                  "(quakevr/crash/gl_startup.log has the start-up's)."),
+        command("Safe Mode Status", "vr_glsafe_status")
+            .help("vr_glsafe_status: whether this run is in safe mode and why, each feature, and the last steps "
+                  "(quakevr/crash/startup_steps.log has the start-up's)."),
         command("Retry the Full Renderer", "vr_glsafe_retry")
             .help("vr_glsafe_retry: the automatic safe mode (kept after a start that crashed, or a safe start that was stopped) "
                   "off from the next start."),
-        command("Recompile Shaders (Loading Panel)", "vr_shader_reload_queued")
-            .help("vr_shader_reload_queued: the engine's shaders compiled again as at a start under OpenGL ES: queued, the "
-                  "loading panel (Compiling shaders: N / M) shown until done; the timings in the console."),
-        command("OpenGL ES Report", "vr_gles_report")
-            .help("vr_gles_report: the Quest (OpenGL ES 3.2) profile: what -glescompat turns off, the desktop-only GL "
-                  "calls given their ES form and those still pending, and the shader errors an ES compile gave."),
         command("Standalone Preset: Quest 2 / Pro 72 Hz", "vr_standalone_preset 2")
             .help("vr_standalone_preset 2 sets 72 Hz for Quest Pro and Quest 2. Quest 2 is untested and the largest maps "
                   "may exceed its 6 GB of memory. For Quest 3 and 3S use 0 for 72 Hz or 1 for 90 Hz. Use mine to restore "
@@ -1585,22 +1560,15 @@ za::Vector<Item> pageDebugProfiling()
                   "so the pick is put back as too slow (vr_preset_revert_fps, 5 by default)."),
         command("Preset Revert Test: Off", "vr_preset_revert_test 0")
             .help("vr_preset_revert_test 0: a pick's frames timed as they are."),
-        command("GL Sync Report", "vr_gl_sync_report")
-            .help("vr_gl_sync_report: the GL calls that made the CPU wait for the GPU since the last report, per frame "
-                  "(vr_gl_sync_count N: every N seconds)."),
-        command("GL State Reads Report", "vr_gl_get_report")
-            .help("vr_gl_get_report: the first starts counting the GL state reads (glGet, glIsEnabled, queries, flushes) "
-                  "by call site; each next one prints them per frame, the busiest first (\"vr_gl_get_report stop\": off)."),
         command("Render Target Memory Test", "vr_rendertarget_test")
             .help("vr_rendertarget_test: a large offscreen image that gets no graphics memory is noticed and the last "
                   "one kept; a panel's image is made without waiting for the graphics driver."),
-        command("ES Texture Read-Back Test", "vr_gles_readback_test")
-            .help("vr_gles_readback_test: the envmap and the shadow atlases read back by glGetTexImage "
-                  "and by its OpenGL ES form (a framebuffer and glReadPixels), compared byte for byte; the verdict to "
-                  "the console."),
+        command("Image Read-Back Test", "vr_image_readback_test")
+            .help("vr_image_readback_test: the envmap and the shadow atlases read back from the graphics card, every value a "
+                  "possible one; the verdict to the console."),
         command("Safe Mode Judge Test", "vr_glsafe_judge_test")
-            .help("vr_glsafe_judge_test: which stopped starts turn on automatic GL safe mode (a crash, a quick death "
-                  "after the shaders) and which don't (stopped in a shader compile, after a slow one, after living on)."),
+            .help("vr_glsafe_judge_test: which stopped starts turn on automatic safe mode (a crash, a quick death "
+                  "after the shaders) and which don't (stopped while they were made, after a slow making, after living on)."),
         command("Android Layer Test", "vr_android_test")
             .help("vr_android_test: the Android platform layer (start with -fakeandroid on the PC): the base and crash "
                   "folders, the crash handler's signals and a report written as a crash writes it, no child processes; "
@@ -1612,9 +1580,6 @@ za::Vector<Item> pageDebugProfiling()
         command("Eyes Check Test", "vr_eyecheck_test")
             .help("vr_eyecheck_test: the check's steps and its memory on made-up images; \"vr_eyecheck_test live 2\": on "
                   "this run's own eyes, painted black until the second simpler way. The verdict to the console."),
-        command("Buffer Textures Test", "vr_gltexels_test")
-            .help("vr_gltexels_test: the shaders' text as GPUs with few storage blocks (the Quest 2's) get it; the "
-                  "verdict to the console."),
         command("Android: Export Eye Images", "vr_android_export eyeshots")
             .standaloneOnly() // (menurows: the Quest only)
             .help("vr_android_export eyeshots: the eye images (vr_eyeshot) copied into the app's internal export/ "
@@ -3170,8 +3135,6 @@ za::Vector<Item> pageDebugTools()
                   "again, as edited in an image editor (docs/vr-port/GLOVES.md). A map change reads it again too."),
         command("Reload Detail Textures", "vr_detail_reload")
             .help("vr_detail_reload: the detail textures' settings read again, the textures rebuilt."),
-        command("Reload Shaders", "vr_shader_reload")
-            .help("vr_shader_reload [n]: the engine's shaders compiled again (n: QVR_SHADER_AB, 0 by default; a shader change's A/B in one run, paused, for images and timings)."),
         header("Model Previews"),
         command("Nail Pistol Art", "vr_physics_spawn viewthing reach; viewmodel progs/vr_nailpistol_preview.mdl")
             .help("The nail pistol's art before it is a weapon (Misc/quakevr/models_src/nailpistol/README.md): its preview "

@@ -1,6 +1,7 @@
 # Porting the VR module to another engine (vkQuake)
 
-A design record from 2026-09, not a plan: nobody is porting the module. Quake VR is a module (`Quake/vr/`, C++23 on
+A design record from 2026-09, not a plan: nobody is porting the module. It describes the renderer of then, OpenGL's; the game renders
+with Vulkan since ([vulkan/DESIGN.md](vulkan/DESIGN.md)). Quake VR is a module (`Quake/vr/`, C++23 on
 Zancle and glm) plus a set of engine hooks. This page says what a port to another QuakeSpasm-lineage engine (vkQuake is
 the target in mind) has to provide, what carries over as is, and what must be written again. The boundary and the hooks
 still hold; **the sizes and the effort do not**: the module was about 14,000 lines then and over 200,000 in 2026-10,

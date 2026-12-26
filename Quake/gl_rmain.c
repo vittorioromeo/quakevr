@@ -153,7 +153,7 @@ cvar_t	r_noshadow_list = {"r_noshadow_list", "progs/flame2.mdl,progs/flame.mdl,p
 cvar_t	r_showskel = {"r_showskel", "0", CVAR_NONE};
 
 extern cvar_t	r_vfog;
-// QVR: was extern cvar_t vid_fsaa; (the samples: framebufs.scene.samples)
+extern cvar_t vid_fsaa; // QVR: (the scene's samples: framebufs.scene.samples)
 //johnfitz
 extern cvar_t	r_softemu_dither_screen;
 extern cvar_t	r_softemu_dither_texture;
@@ -1723,6 +1723,32 @@ static qvk_tex R_WarpScaleView (const r_view_t *v)
 	if (upscale)
 		VR_FlatUpscaleResolve ((qvk_image) {0}, srcw, srch, scenew, sceneh, target, to.x, to.y, to.w, to.h);
 	return looktex;
+}
+
+/*
+=================
+R_SizeWindowTargets -- QVR
+
+The sizes, format and samples of the window's targets, as the settings have them now. The images follow at the next view
+(R_ViewTargets, R_CameraImage).
+=================
+*/
+glframebufs_t framebufs;
+
+void R_SizeWindowTargets (void)
+{
+	// With no window shown (the Quest's app in VR) a token's size. vid.width and vid.height stay the window's: the interface is
+	// laid out by them.
+	framebufs.token = VR_WindowTargetsToken ();
+	framebufs.width = framebufs.token ? 16 : vid.width;
+	framebufs.height = framebufs.token ? 16 : vid.height;
+	framebufs.scene_factor = VR_SceneTargetFactor ();
+	framebufs.scene_width = q_max (1, (int) ceilf (framebufs.width * framebufs.scene_factor));
+	framebufs.scene_height = q_max (1, (int) ceilf (framebufs.height * framebufs.scene_factor));
+	framebufs.format = VR_SceneColorFormat (QVK_RGB10A2); // (float with a tone of its own)
+	VR_WindowTargetsDepth ();
+	framebufs.max_samples = VR_GLSafeOff (VR_GLSAFE_MSAA) ? 1 : qvk_device ()->max_samples;
+	framebufs.scene.samples = CLAMP (1, VR_SceneSamples (Q_nextPow2 ((int) q_max (1.f, vid_fsaa.value))), framebufs.max_samples);
 }
 
 /*

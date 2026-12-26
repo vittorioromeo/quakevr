@@ -1369,7 +1369,7 @@ glm::vec3 takeRoomscaleMove()
 
 bool demoViewOnly()
 {
-    return cls.demoplayback && !(cl.protocolflags & PRFL_QUAKEVR) && (VR_Android() || VR_GLESCompat());
+    return cls.demoplayback && !(cl.protocolflags & PRFL_QUAKEVR) && (VR_Android() || qvk_device()->tiler);
 }
 
 const State& lastPosed()

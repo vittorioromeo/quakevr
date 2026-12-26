@@ -51,7 +51,6 @@
 #include "common.h"
 #include "cvar.h"
 #include "cmd.h"
-#include "q_gl.h"
 #include "console.h"
 #include "wad.h"
 #include "screen.h"
@@ -117,7 +116,6 @@
 #include "Zancle/Vocabulary/Pair.hpp"
 #include "vr_zancle.hpp"
 #include "vr_api_client.h"
-#include "q_gltypes.h"
 
 
 extern "C" qboolean Image_WritePNG(const char* name, byte* data, int width, int height, int bpp, qboolean upsidedown); // image.c

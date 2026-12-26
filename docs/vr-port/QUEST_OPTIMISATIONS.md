@@ -1,5 +1,8 @@
 # Standalone Quest: the plan and the optimisation ledger
 
+**The renderer is Vulkan's since ([vulkan/DESIGN.md](vulkan/DESIGN.md)): what follows was written, measured and decided on OpenGL ES,
+and its flags, files and commands named after it are gone ([LAUNCH_FLAGS.md](LAUNCH_FLAGS.md) has what replaced them).**
+
 One document, two parts (merged 2026-11-30, cleanup2; QUEST_PLAN.md no longer exists, and "QUEST_PLAN 6zm" style
 references in the text mean sections of Part 1): **Part 1** is the living plan, research, audit, decisions and phases
 (formerly QUEST_PLAN.md); **Part 2** is the ledger of every renderer optimisation made for the Quest (formerly
@@ -73,8 +76,7 @@ about half the Quest 3's GPU [V: UploadVR headline]. Apps get a few GB of that R
 
 ## 2. Audit of our code (file:line, `origin/next` 41f17bcdb)
 
-`python Misc/quakevr/gles_audit.py Quake` reproduces the renderer table (a regex count per feature; its uint64 row
-matches C++ and is noise).
+The renderer table is a regex count per feature (its uint64 row matches C++ and is noise).
 
 ### 2.1 Renderer: OpenGL 4.3 core vs OpenGL ES 3.2
 

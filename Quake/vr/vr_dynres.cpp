@@ -235,7 +235,7 @@ void change(int bucket, unsigned long long serial, double ms, float drawn)
     }
     const float v = vr_menu_render_scale.value;
     // (-1 with vr_menu_native: none, the menu is drawn at the image's own size over the world at its scale: questvis)
-    return v < 0.f ? ((VR_GLESCompat() || VR_Android()) && vr_menu_native.value == 0.f ? 1.f : 0.f) : za::min(v, 2.f);
+    return v < 0.f ? ((qvk_device()->tiler || VR_Android()) && vr_menu_native.value == 0.f ? 1.f : 0.f) : za::min(v, 2.f);
 }
 
 } // namespace

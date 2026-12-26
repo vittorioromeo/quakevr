@@ -95,7 +95,7 @@ int takeWorldUnlitViews();
 // ... drawn split by surface (vr_gl_world_unlit 2, C4v: the "split" column), then 0 again.
 int takeWorldSplitViews();
 
-// vr_gles_readback_test: a D32F read of each live atlas, checking normalized depth values.
+// vr_image_readback_test: a D32F read of each live atlas, checking normalized depth values.
 void readbackTest(int& passed, int& failed);
 
 // The load's prewarm (deeppc2): the shadow atlases made at the sizes the map's first shadow pass makes them at.

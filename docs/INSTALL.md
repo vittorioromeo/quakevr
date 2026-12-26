@@ -25,7 +25,7 @@ do when something goes wrong. The [README](../README.md#getting-started) has the
 
 - **Windows 10 or 11, 64-bit.** VR works in the Windows x64 build and on Linux (the Flatpak, or
   the plain tarball `QuakeVR-linux-x86_64.tar.gz`: [LINUX.md](vr-port/LINUX.md)). The macOS build has no OpenXR support.
-- **A graphics card with OpenGL 4.3**, as Ironwail needs. For VR, get the fastest card you can. The shipped
+- **A graphics card with Vulkan 1.3** and a current driver. For VR, get the fastest card you can. The shipped
   settings are tuned on an RTX 4090. The [graphics presets](#performance) scale down a long way.
 - **A PC VR headset and an OpenXR runtime.** QVR:U is tested mostly on a Meta Quest 3 through Virtual Desktop.
   Controller bindings are included for Oculus/Meta Touch (and Touch Plus), Valve Index, HTC Vive wands, Windows
@@ -604,7 +604,7 @@ need *Developer*.
 | Slow or stuttering | See [Performance](#performance). |
 | A crash | Run the **Diagnostics** shortcut, make it crash again and send the `quakevr\diagnostics\<date>_<time>` folder. Otherwise send `qconsole.log` up to the crash, the crash report and its `.dmp` (`quakevr\crash\`). Either way, say what you were doing. |
 | VR starts then fails, or crashes at the first frame | Set `vr_xr_api_layers 0` (Debug > Profiling and Memory > OpenXR API Layers). This turns off overlays' and toolkits' OpenXR layers (a VR start that fails with them on is tried once more without them by itself, on Windows, and says so). Close overlays such as RivaTuner, Discord's and Steam's. With Virtual Desktop, also try its OpenXR runtime set to SteamVR, with SteamVR started first. `vr_xr_runtime_explain` lists the layers and the other programs' DLLs in the game. |
-| Crashes while starting, before the first map (often after a graphics driver update) | Add `-glsafe` to the command line: graphics safe mode for that start, the renderer's riskier features (bindless textures, multi-bind and others) off. The game turns it on by itself after such a crash; `vr_glsafe_status` says what is off and why. |
+| Crashes while starting, before the first map (often after a graphics driver update) | Add `-glsafe` to the command line: graphics safe mode for that start, what the renderer can do without (the driver's optional features, the pipelines kept from the last runs, MSAA, the large shadow atlas) off. The game turns it on by itself after such a crash; `vr_glsafe_status` says what is off and why. |
 | Settings in a mess | *Options > Reset Controls and Every Setting*, or delete `quakevr\ironwail.cfg` for a completely fresh start (the installer's *Reinstall…* with the settings ticked does the same, keeping a backup). |
 | "`<mod>`'s progs.dat is not supported" | The mod brings its own game code, which QVR:U can't run: see [Custom maps and mods](#custom-maps-and-mods). |
 

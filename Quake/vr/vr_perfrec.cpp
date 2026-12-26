@@ -260,10 +260,9 @@ void writeHeader(const char* renderer)
     const time_t now = time(nullptr);
     char         when[64];
     strftime(when, sizeof when, "%Y-%m-%d %H:%M:%S", localtime(&now));
-    fprintf(f, "# Quake VR perf recording (vr_perf_record), %s; GL %s\n", when, renderer ? renderer : "?");
+    fprintf(f, "# Quake VR perf recording (vr_perf_record), %s; GPU %s\n", when, renderer ? renderer : "?");
     // (the Quest's: tuning constants mostly, found by their stand-ins: C4q, Cvar_FindVar never found them)
-    const char* const quest[] = {"vr_gles_define",
-                                 "vr_dlight_falloff",
+    const char* const quest[] = {"vr_dlight_falloff",
                                  "vr_gl_lights_lite",
                                  "vr_gl_lights_plain",
                                  "vr_gl_alias_plain_mask",

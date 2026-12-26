@@ -489,6 +489,8 @@ static cachehead_t CacheHead (const void *data, uint32_t size)
 	return h;
 }
 
+bool vk_fresh; // qvk_init_desc.fresh
+
 static void OpenCache (void)
 {
 	VkPipelineCacheCreateInfo info = {.sType = VK_STRUCTURE_TYPE_PIPELINE_CACHE_CREATE_INFO};
@@ -512,7 +514,7 @@ static void OpenCache (void)
 		q_snprintf (cachepath, sizeof (cachepath), "%s/cache/pipelines/%08x%s.bin", base, (unsigned) vk_hash (vk_caps.name, sizeof (vk_caps.name)), vk_on11 ? "_11" : "");
 	}
 	cachewrites = *cachepath && !COM_CheckParm ("-vkcacheread"); // (a test's child reads it and never writes it)
-	f = *cachepath ? Sys_fopen (cachepath, "rb") : NULL;
+	f = *cachepath && !vk_fresh ? Sys_fopen (cachepath, "rb") : NULL; // (written anew: a file a driver crashes on is gone with it)
 	if (f)
 	{
 		cachehead_t h, want;

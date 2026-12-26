@@ -93,7 +93,7 @@ void loaded(const Attempt& attempt, const char* runtimeName);
 
 // Before a runtime is unloaded (the backend's stop): the graphics DLLs it may have loaded (d3d11.dll, dxgi.dll,
 // d3d12.dll, vulkan-1.dll) kept loaded for good, as the GPU driver may still use them (VDXR's d3d11.dll: NVIDIA's
-// OpenGL driver crashed the game reading it once unloaded).
+// OpenGL driver crashed the game reading it once unloaded, 2026-10-09).
 void keepGraphicsModules();
 
 // For the crash report's VR line: the implicit API layers (on/off) and the known overlays' DLLs in the game.
