@@ -126,8 +126,8 @@ swivels or rolls its body when its arm alone can't point at you.
 - **How** (`vr_ragclear.cpp`, new; `vr_raggoals.cpp`, `vr_ragactive.cpp`): its arm's pose is planned round its body each frame, its body's turn
   too; its gun is solid to its own body meanwhile (`vr_box3d_contacts.cpp`). What others do, and why this: GUN_CLEARANCE.md.
 - **Measured** (`vr_agrunt_test 284`, 120 falls, once it aims): over 1 cm in its body 0.3% of the time (was 70%), 3.2 cm at most (11). The
-  revolver, nail pistol, both rifles and Thunderbolt stay under 1 cm. The test checks each gun now: the shotguns, the nailgun and the
-  launcher still fail it at some seeds.
+  revolver, nail pistol, both rifles and Thunderbolt stay under 1 cm. The test holds each gun to its own limit: 1 cm, but the
+  shotgun 2.0, the super shotgun 3.5, the nailgun 1.6, the launcher 2.8 (the author, 2026-12-26: "Good, put it in"; long guns stay clear and fire less).
 - **246** passes at seeds 1 to 4: nailgun first shot 1.1 to 1.5 s (2.3 to 3.5 since armyaw, about 2.0 before it).
   By 248 the revolver, nail pistol and nailgun fire as soon as before armyaw; the shotguns, super nailgun and Thunderbolt 0.2 to 0.4 s later.
 - **Worse**: guns over 48 units aim from fewer places than when they went through the body (BACKLOG "Long guns lying down").

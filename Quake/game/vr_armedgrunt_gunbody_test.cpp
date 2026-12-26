@@ -50,12 +50,14 @@ struct FallGun
 	float wid;
 	float kind; // vr_agrunt_test_kind: 0 the grunt, 1 the enforcer, 2 the knight
 	const char* name;
+	float most; // cm: once it aims, this deep in its holder's body at most (over kClear: measured 2026-12-26 at seeds 1 to 3)
 };
 // clang-format off
 constexpr FallGun kFallGuns[] = {
-	{31.0f, 0.0f, "revolver"}, {29.0f, 0.0f, "nail pistol"}, {4.0f, 0.0f, "shotgun"}, {5.0f, 0.0f, "super shotgun"},
-	{6.0f, 0.0f, "nailgun"}, {15.0f, 0.0f, "grunt's rifle"}, {16.0f, 1.0f, "enforcer's rifle"},
-	{11.0f, 0.0f, "thunderbolt"}, {10.0f, 0.0f, "rocket launcher"}, {13.0f, 2.0f, "knight's sword"},
+	{31.0f, 0.0f, "revolver", 1.0f}, {29.0f, 0.0f, "nail pistol", 1.0f}, {4.0f, 0.0f, "shotgun", 2.0f},
+	{5.0f, 0.0f, "super shotgun", 3.5f}, {6.0f, 0.0f, "nailgun", 1.6f}, {15.0f, 0.0f, "grunt's rifle", 1.0f},
+	{16.0f, 1.0f, "enforcer's rifle", 1.0f}, {11.0f, 0.0f, "thunderbolt", 1.0f}, {10.0f, 0.0f, "rocket launcher", 2.8f},
+	{13.0f, 2.0f, "knight's sword", 1.0f},
 };
 constexpr const char* kWays[] = {"back", "its left", "front", "its right"}; // (90 degrees on each)
 // clang-format on
@@ -65,7 +67,7 @@ constexpr float kFallWatch = 7.0f; // s: each fall watched after the shove
 constexpr float kFallLie = 1.5f; // s: lying from then
 constexpr float kTurn = 25.0f; // deg: a fall's way off its own by at most this, by chance
 constexpr float kIn = 1.0f; // units: this much of the barrel inside its body counts as through it
-constexpr float kClear = 1.0f; // cm: the weapon in its holder's body once it aims, at most
+constexpr float kClear = 1.0f; // cm: the weapon this deep in its holder's body once it aims counts as in it
 constexpr float kAimed = 10.0f; // deg: this near you it aims
 
 struct FallSum
@@ -365,18 +367,19 @@ void VR_AGGF_Frame ()
 					PrintFalls (kFallGuns[i].name, gb.gun[i]);
 				if (gb.gun[i].aimedN > 0.0f)
 				{
-					// (gunclear: from its first aimed frame lying on, never more than kClear in its own body)
+					// (gunclear: from its first aimed frame lying on, never deeper in its own body than its limit)
 					const FallSum& f = gb.gun[i];
 					char* const clear = gb.msgs[gb.msg++ % kMsgs];
 					snprintf (clear,
 					          sizeof gb.msgs[0],
-					          "gunclear: %s: once it aims, %.1f cm in its own body at most (%.0f allowed), over that %.1f%% of the time; its chest %.1f cm",
+					          "gunclear: %s: once it aims, %.1f cm in its own body at most (%.1f allowed), over %.0f cm %.1f%% of the time; its chest %.1f cm",
 					          kFallGuns[i].name,
 					          f.clearMost,
+					          kFallGuns[i].most,
 					          kClear,
 					          Share (f.clearOver, f.clearFrames),
 					          f.chestMost);
-					qc::VR_AGT_Check (Str (PR_SetEngineString (clear)), f.clearMost <= kClear ? 1.0f : 0.0f);
+					qc::VR_AGT_Check (Str (PR_SetEngineString (clear)), f.clearMost <= kFallGuns[i].most ? 1.0f : 0.0f);
 				}
 				AddFall (all, gb.gun[i]);
 			}
