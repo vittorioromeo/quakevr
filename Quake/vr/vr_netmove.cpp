@@ -367,23 +367,19 @@ bool serverRead(client_t* client, const ApplyFn& apply, bool stale)
         }
         slot->seqs[s % ring]  = s;
         slot->moves[s % ring] = cur;
+        // Before the first tick the oldest accepted move can arrive after the newest.
+        if ((buffered || lockstep) && slot->last == 0 && (slot->low == 0 || s < slot->low))
+        {
+            slot->low = s;
+        }
         if (lockstep)
         {
-            if (slot->last == 0 && (slot->low == 0 || s < slot->low))
-            {
-                slot->low = s;
-            }
-            continue; // (kept: the world's step runs it, serverRunNext)
+            continue;
         }
         if (buffered)
         {
-            // (B19: kept for the ticks to run, serverRunBuffered; read = the newest, acknowledged)
             if (s > slot->last && s > slot->read)
             {
-                if (slot->last == 0 && (slot->low == 0 || s < slot->low))
-                {
-                    slot->low = s;
-                }
                 slot->counts.recovered += i == count - 1 ? 0 : 1;
                 slot->read = s;
             }
