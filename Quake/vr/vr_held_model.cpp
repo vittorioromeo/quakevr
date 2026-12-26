@@ -195,19 +195,23 @@ bool limbPartBox(const qmodel_t*  model,
     return true;
 }
 
+namespace
+{
+struct Vertices
+{
+    za::Vector<glm::vec3> all;
+    auto                  members()
+    {
+        return mem::list(all);
+    }
+};
+mem::Scratch<Vertices> outlineVertices{"held outline"}; // seat-shared: filled anew on a refit
+} // namespace
+
 bool outerPoints(const qmodel_t* model, const glm::vec3& scale, const glm::vec3& scaleOrigin, const glm::vec3& offset, Outline& out)
 {
     out.clear();
-    struct Vertices
-    {
-        za::Vector<glm::vec3> all;
-        auto                  members()
-        {
-            return mem::list(all);
-        }
-    };
-    static mem::Scratch<Vertices> scratch{"held outline"}; // seat-shared: filled anew on a refit
-    auto&                         all = scratch.all;
+    auto&                         all = outlineVertices.all;
     if (!model || model->type != mod_alias ||
         !posedTriangles(model, DrawnTransform{model, scale, scaleOrigin, offset}, false, all))
     {

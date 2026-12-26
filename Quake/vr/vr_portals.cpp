@@ -248,6 +248,19 @@ void pairExits()
     }
 }
 
+namespace
+{
+struct Destinations
+{
+    za::Vector<int> byTrigger;
+    auto            members()
+    {
+        return mem::list(byTrigger);
+    }
+};
+mem::Cache<Destinations> exits{"teleport destinations", mem::MapChange}; // seat-shared: server VM
+} // namespace
+
 // The map's gates: each trigger_teleport's teleport faces, by plane, and its destination (the server's entities).
 // Where a trigger_teleport leads: its info_teleport_destination, the way it faces an arrival. Null: no target, or none there.
 [[nodiscard]] const edict_t* destinationOf(int triggerNum, float& yaw)
@@ -255,15 +268,6 @@ void pairExits()
     const edict_t* trigger = EDICT_NUM(triggerNum);
     // Cache only the edict number. Moving exits need their current transform,
     // and a freed or retargeted destination must be looked up again.
-    struct Destinations
-    {
-        za::Vector<int> byTrigger;
-        auto            members()
-        {
-            return mem::list(byTrigger);
-        }
-    };
-    static mem::Cache<Destinations> exits{"teleport destinations", mem::MapChange}; // seat-shared: server VM
     const char*                     target = PR_GetString(trigger->v.target);
     if (!target[0])
         return nullptr;
@@ -276,12 +280,13 @@ void pairExits()
         const edict_t* t = EDICT_NUM(i);
         return !t->free && !ZA_STRCMP(PR_GetString(t->v.targetname), target);
     };
-    if (!num || num >= qcvm->num_edicts || !matches(num))
+    const int count = qcvm->num_edicts;
+    if (!num || num >= count || !matches(num))
     {
         num = 1;
-        while (num < qcvm->num_edicts && !matches(num))
+        while (num < count && !matches(num))
             ++num;
-        if (num == qcvm->num_edicts)
+        if (num == count)
         {
             num = 0;
             return nullptr;

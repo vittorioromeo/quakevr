@@ -325,6 +325,7 @@ template <typename T>
     return static_cast<PartOf<T>&>(*slot).value;
 }
 
+[[nodiscard]] const refdef_t& projection();
 Seat& current(); // the seat the running code is for (seat 0 outside a seat loop)
 // ClientState is one seat's (the reset is handed it). Other seats may
 // still be playing. Composition also handles arrays of small values.

@@ -635,8 +635,8 @@ void PF_findflagsdue()
     const int   deadline = G_INT(OFS_PARM3);
     const float now      = G_FLOAT(OFS_PARM4);
     const int   required = G_INT(OFS_PARM5);
-    if (field < 0 || field >= qcvm->progs->entityfields || deadline < 0 || deadline >= qcvm->progs->entityfields ||
-        required < 0 || required >= qcvm->progs->entityfields)
+    const int fields = qcvm->progs->entityfields;
+    if (field < 0 || field >= fields || deadline < 0 || deadline >= fields || required < 0 || required >= fields)
     {
         PR_RunError("findflagsdue: invalid field offset");
     }

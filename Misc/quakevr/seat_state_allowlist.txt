@@ -48,6 +48,7 @@ Quake/vr/vr_ragdoll_rigs.cpp|proportionedRigs AssetCache Model proportions ident
 # Per-call-site atomic timing and work counters aggregate all seats and workers.
 Quake/vr/vr_agarms.cpp|solveSite jobs::Site Process-wide worker statistics for armed humanoids' arms solves.
 Quake/vr/vr_aliasprep.cpp|prepSite jobs::Site Process-wide worker statistics for alias set-up ahead.
+Quake/vr/vr_flatbulk.cpp|grabCandidates Cache Fixed candidate order for a given offset. Scores are overwritten and workers join before switching seats.
 Quake/vr/vr_flatbulk.cpp|boundsSite jobs::Site Process-wide worker statistics for a big held thing's place.
 Quake/vr/vr_agarmor.cpp|bridgeAheadSite jobs::Site Process-wide worker statistics for the armour leather made ahead.
 Quake/vr/vr_amb_moss.cpp|partsSite jobs::Site Process-wide worker statistics for moss chunk parts.
@@ -193,6 +194,7 @@ Quake/vr/vr_box3d_props.cpp|shapeState SharedWorld Shape revision and comparison
 Quake/vr/vr_weapons.cpp|config Process Offset preferences and conversion history belong to the loaded configuration across all seats.
 Quake/vr/vr_weapons.cpp|models AssetCache Model and attachment slot lookups and derived transforms expire when model addresses can be reused.
 Quake/vr/vr_modelmetadata.cpp|cache AssetCache Shared model facts expire on model reload and world changes.
+Quake/vr/vr_held_model.cpp|outlineVertices Scratch Transformed model vertices overwritten on each outline refit.
 Quake/vr/vr_held_model.cpp|modelBoxes AssetCache Derived bounds expire with the models used to compute them.
 Quake/vr/vr_drill.cpp|drill AssetCache Model identity is shared by all players and invalidated on model reload.
 Quake/vr/vr_agoffgrip.cpp|offGripState Process Parsed configuration and the single studio editing it belong to the game session.
@@ -560,6 +562,7 @@ Quake/vr/vr_geomod.cpp|surfTable Cache Surface indices describe the server map.
 Quake/vr/vr_grasp.cpp|kinematicsCache Cache The shared hand rig generation invalidates bone data.
 Quake/vr/vr_handpose.cpp|handposeScratch Scratch Reusable handpose buffers, released at map change.
 Quake/vr/vr_haze.cpp|hazeScratch Scratch Reusable haze buffers, released at map change.
+Quake/vr/vr_held_server.cpp|gripTopologies Cache Model topology shared by all players in the authoritative world.
 Quake/vr/vr_held_server.cpp|drawnMeshes Cache Posed meshes describe objects in the authoritative world.
 Quake/vr/vr_held_server.cpp|heldScratch Scratch Reusable held buffers, released at map change.
 Quake/vr/vr_hitmodel.cpp|ragdollScratch Scratch Reusable hit model ragdolls buffers, released at map change.
@@ -602,9 +605,11 @@ Quake/vr/vr_pbr.cpp|session Cache Companion material resources follow the game d
 Quake/vr/vr_permdecals.cpp|permdecalsScratch Scratch Reusable permdecals buffers, released at map change.
 Quake/vr/vr_physics.cpp|physicsScratch Scratch Reusable physics grabs buffers, released at map change.
 Quake/vr/vr_physsound.cpp|physsoundScratch Scratch Reusable physsound buffers, released at map change.
+Quake/vr/vr_portals.cpp|exits Cache Destinations of triggers in the server map, validated before each use.
 Quake/vr/vr_portals.cpp|gateWorld Cache Geometry and revisions for this server map's triggers and destinations.
 Quake/vr/vr_portals_scene.cpp|portalSource LocalSink Immediate local map queries shared by all listen seats.
 Quake/vr/vr_portals_replica.cpp|remote Cache Geometry and gate status of the remote map, dropped on map change.
+Quake/vr/vr_portals_sender.cpp|sampled Scratch Current server teleporter samples shared before per-connection filtering.
 Quake/vr/vr_portals_sender.cpp|subscriptions PerMapConnection Each remote connection opts in for this map and has its own reliable cursor.
 Quake/vr/vr_portals.cpp|scratch Scratch Reusable portal PVS buffers, released at map change.
 Quake/vr/vr_portals_view.cpp|lightViews Scratch Reusable portal light views buffers, released at map change.

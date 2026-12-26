@@ -1,7 +1,8 @@
 // vr_flatbulk.cpp -- see vr_flatbulk.hpp.
 
 #include "vr_flatbulk.hpp"
-#include "render.h"
+#include "vr_seat.hpp"
+#include "Zancle/Container/InPlaceVector.hpp"
 #include "Zancle/Math/Tan.hpp"
 #include <glm/trigonometric.hpp>
 
@@ -96,6 +97,27 @@ struct Shape // a convex one on the screen (-1..1 both ways)
 jobs::Site boundsSite{"flat: a big held thing's places"}; // seat-shared: a parallelFor site's counters (vr_jobs_sites)
 
 // A thing's outermost points in the hand's own axes.
+struct Try
+{
+    float     off; // how far from the wanted one
+    glm::vec3 share;
+    int       turn;       // of `turns`
+    float     dear{0.f};  // what its corners alone cost for what they cover
+    float     least{0.f}; // and all of it at the least
+};
+struct Candidates
+{
+    glm::vec3       wanted{};
+    za::InPlaceVector<Try, 6 * 5 * 4 * 16> tries;
+    auto            members()
+    {
+        return mem::list(wanted, tries);
+    }
+};
+// The ordering is independent of geometry, hand, view and reach. Each solve
+// overwrites the scores it uses and joins its workers before the next seat.
+mem::Cache<Candidates> grabCandidates{"flat grab candidates", mem::MapChange}; // seat-shared
+
 struct Points
 {
     za::Array<glm::vec3, held::outlineCapacity> p{};
@@ -281,7 +303,8 @@ struct Points
 // The current seat's last rendered projection includes its tile, zoom and status bar.
 glm::vec2 viewLens()
 {
-    return {za::tan(glm::radians(r_refdef.fov_x) * 0.5f), za::tan(glm::radians(r_refdef.fov_y) * 0.5f)};
+    const auto& view = seat::projection();
+    return {za::tan(glm::radians(view.fov_x) * 0.5f), za::tan(glm::radians(view.fov_y) * 0.5f)};
 }
 
 Settings settings()
@@ -341,14 +364,6 @@ void solve(Fit& fit, const held::Outline& outer, const held::Outline& held, floa
     // the far ones are never measured.
     const glm::vec3 wanted = opt.wanted;
     const float     pitch0 = opt.pitch, yaw0 = opt.yaw;
-    struct Try
-    {
-        float     off; // how far from the wanted one
-        glm::vec3 share;
-        int       turn;       // of `turns`
-        float     dear{0.f};  // what its corners alone cost for what they cover
-        float     least{0.f}; // and all of it at the least
-    };
     constexpr float leans[] = {0.f, 20.f, -20.f, 40.f};
     struct Turn
     {
@@ -365,24 +380,11 @@ void solve(Fit& fit, const held::Outline& outer, const held::Outline& held, floa
         t.held  = turnedBy(t.axes, part);
         t.few   = corners(t.whole);
     }
-    struct Candidates
+    auto&                         tries = grabCandidates.tries;
+    if (tries.empty() || grabCandidates.wanted != wanted)
     {
-        glm::vec3       wanted{};
-        za::Vector<Try> tries;
-        auto            members()
-        {
-            return mem::list(wanted, tries);
-        }
-    };
-    // The ordering is independent of geometry, hand, view and reach. Each solve
-    // overwrites the scores it uses and joins its workers before the next seat.
-    static mem::Cache<Candidates> cache{"flat grab candidates", mem::MapChange}; // seat-shared
-    auto&                         tries = cache.tries;
-    if (tries.empty() || cache.wanted != wanted)
-    {
-        cache.wanted = wanted;
+        grabCandidates.wanted = wanted;
         tries.clear();
-        tries.reserve(6 * 5 * 4 * 16);
         for (const float down : {0.f, 0.15f, 0.3f, 0.45f, 0.6f, 0.75f})
         {
             for (const float out : {0.f, 0.15f, 0.3f, 0.45f, 0.6f})

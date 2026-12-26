@@ -796,7 +796,7 @@ extern "C" int VR_FindRadius_MoverNear(const float* org, float rad)
     if (moverCheck)
     {
         bool reference = false;
-        for (int i = 1; i < qcvm->num_edicts && !reference; ++i)
+        for (int i = 1; i < sv.qcvm.num_edicts && !reference; ++i)
             reference = wanted(findradiusEdictAt(i), org, r2);
         if (reference != near && ++moverDiffs <= 8)
             Con_Printf("findradius movers: near %d, the walk %d\n", near, reference);
