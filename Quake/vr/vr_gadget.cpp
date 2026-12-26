@@ -1926,7 +1926,7 @@ void releasePanelBoard()
     panelBoard.width = 0;
 }
 
-unsigned panelBoardTexture()
+qvk_tex panelBoardTexture()
 {
     return panelBoard.width > 0 ? panelBoard.target.tex : 0;
 }

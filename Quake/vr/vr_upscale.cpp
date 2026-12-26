@@ -23,6 +23,7 @@
 #include "host.h"
 #include "client.h" // (CL_SeatIndex, MAX_SPLITSEATS: flatResolveStats by seat)
 #include "vr_glutil.hpp"
+#include "vr_stereo.hpp"
 #include "vr_upscale.hpp"
 #include "vr_dlss.hpp"
 #include "vr_backend.hpp"
@@ -634,31 +635,24 @@ bool resamplesBilinearly(int width, int height, int imageWidth, int imageHeight)
     return blitsOnly(s, width, height, imageWidth, imageHeight) && (s.mode != kNearest || sameSize);
 }
 
-void resample(int    eye,
-              GLuint source,
-              GLuint sourceFbo,
-              int    width,
-              int    height,
-              int    allocatedWidth,
-              int    allocatedHeight,
-              GLuint target,
-              int    imageWidth,
-              int    imageHeight)
+void resample(r_view_t& v)
 {
+    const qvk_image_desc*  image = qvk_image_info(v.output);
+    const stereo::ViewSize size  = stereo::viewSize(); // (the resample target's allocated size: the eyes' targets')
     resampleWith(eyeSettings(),
-                 lens(eye, imageWidth, imageHeight),
+                 lens(v.eye, image->width, image->height),
                  radiusTangent(),
-                 source,
-                 sourceFbo,
-                 width,
-                 height,
-                 allocatedWidth,
-                 allocatedHeight,
-                 target,
+                 0, // (the source and the target have no names of OpenGL's here)
+                 0,
+                 v.width,
+                 v.height,
+                 size.allocatedWidth,
+                 size.allocatedHeight,
                  0,
                  0,
-                 imageWidth,
-                 imageHeight);
+                 0,
+                 image->width,
+                 image->height);
 }
 
 // Its GL programs made now (gfx::precompilePrograms, at start-up), as their first use would: no compile in play.
@@ -733,34 +727,37 @@ extern "C" int VR_FlatUpscaling(int srcw, int srch, int w, int h)
     return upscale::modeOf(vr_flat_upscale) != upscale::kNearest;
 }
 
-// ... the framebuffer the warp draws the view into, at its own size (from the corner of a texture allocw x alloch:
-// the scene targets' size, so splitscreen tiles of other sizes share it).
-extern "C" unsigned VR_FlatUpscaleSource(int allocw, int alloch)
+// ... the image the warp draws the view into, at its own size (from the corner of one allocw x alloch: the scene
+// targets' size, so splitscreen tiles of other sizes share it).
+extern "C" qvk_image VR_FlatUpscaleSource(int allocw, int alloch)
 {
     upscale::ensureTarget(upscale::flatSource, allocw, alloch, GL_RGBA16F, "vr window view to upscale");
-    return upscale::flatSource.fbo;
+    return {}; // (OpenGL's still)
 }
 
-// ... and resampled into (x, y, w, h) of `target` (the composite or the window), the HUD and menus drawn over it after:
-// from `srctex` (of `srcfbo`), or the warp's copy (flatSource) when 0.
+// ... and resampled into (x, y, w, h) of `target` (0: the composite or the window, bound for drawing by the caller), the
+// HUD and menus drawn over it after: from `srctex` (the scene's colour, or DLSS's output), or the warp's copy
+// (flatSource) when 0.
 extern "C" void VR_FlatUpscaleResolve(
-    unsigned srctex,
-    unsigned srcfbo,
-    int      srcw,
-    int      srch,
-    int      allocw,
-    int      alloch,
-    unsigned target,
-    int      x,
-    int      y,
-    int      w,
-    int      h)
+    qvk_tex srctex,
+    int     srcw,
+    int     srch,
+    int     allocw,
+    int     alloch,
+    qvk_image /* target */,
+    int x,
+    int y,
+    int w,
+    int h)
 {
     const upscale::Lens     l{{0.5f * w, 0.5f * h}, {0.5f * w, 0.5f * h}};
     const upscale::Settings s   = upscale::windowSettings();
     const GLuint            tex = srctex ? srctex : upscale::flatSource.tex;
-    const GLuint            fbo = srctex ? srcfbo : upscale::flatSource.fbo;
-    upscale::resampleWith(s, l, 0.f, tex, fbo, srcw, srch, allocw, alloch, target, x, y, w, h);
+    const GLuint            fbo = !srctex                                        ? upscale::flatSource.fbo
+                                  : srctex == framebufs.scene.color_tex          ? framebufs.scene.fbo
+                                  : srctex == framebufs.resolved_scene.color_tex ? framebufs.resolved_scene.fbo
+                                                                                 : 0;
+    upscale::resampleWith(s, l, 0.f, tex, fbo, srcw, srch, allocw, alloch, GL_BoundDrawFramebuffer(), x, y, w, h);
     const int seat = CL_SeatIndex();
     if (seat >= 0 && seat < MAX_SPLITSEATS)
     {

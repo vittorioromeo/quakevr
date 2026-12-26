@@ -1,5 +1,5 @@
 // vr_tonemap.hpp -- the eyes' tone curve, colour grade and last dither (vr_tonemap, vr_exposure, vr_grade,
-// vr_grade_strength, vr_dither; the GLSL and the renderer's hooks are in vr_tonemap.h), and vr_eyeshot.
+// vr_grade_strength, vr_dither; the GLSL and the renderer's hooks are in vr_tonemap.h).
 
 #pragma once
 
@@ -48,9 +48,6 @@ inline bool sceneDithered = false;
 // The eyes' dither noise's seed (vr_dither): x the right eye's own noise (1), y the frame's offset (0: fixed).
 [[nodiscard]] glm::vec2 ditherSeed();
 
-// vr_eyeshot: after an eye's post-process, saves its image (`imageFbo`, width x height from x, y: the eye's part) and with
-// vr_eyeshot 2 its float scene (`sceneFbo`, from its corner) to <gamedir>/eyeshots; clears vr_eyeshot after the right eye.
-void eyeshot(int eye, unsigned imageFbo, unsigned sceneFbo, int width, int height, int x = 0, int y = 0);
 // vr_gl_probe: queries around an eye's scene (begin, then end: prints its primitives and whether samples passed).
 void glProbeScene(bool begin);
 // vr_gl_probe 2 and 3, the bisection's draws (a full-screen triangle of one colour): 2 blue under the scene (`after`
@@ -79,7 +76,5 @@ void glProbe(int      eye,
              int      height,
              int      imageWidth,
              int      imageHeight);
-// The number the next eyeshot's files take (eyeshots/<map>_<number>_L.png).
-[[nodiscard]] int nextEyeshot();
 
 } // namespace qvr::tonemap

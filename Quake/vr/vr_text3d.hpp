@@ -9,6 +9,7 @@
 // it changes, in a bezel with a soft glow.
 
 #pragma once
+#include "vk/qvk.h"
 #include "vr_overlay_bar.hpp"
 
 #include "Zancle/Base/IntTypes.hpp"
@@ -113,7 +114,7 @@ void queueOverlayScreen(
 // board's face (vr_worldtext_crt: through the CRT shader, its brightness in vr_worldtext_hue's phosphor), centred on
 // `pos` in the plane of `right` and `up` (unit axes; it faces along right x up), `halfSize` units each side, its bezel
 // and glow sized as a board's whose characters are `frame` units. Depth tested in the scene, as the boards are.
-void queueImageBoard(unsigned          image,
+void queueImageBoard(qvk_tex           image,
                      const glm::ivec2& pixels,
                      const glm::vec3&  pos,
                      const glm::vec3&  right,

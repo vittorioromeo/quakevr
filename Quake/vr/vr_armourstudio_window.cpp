@@ -1017,7 +1017,7 @@ void windowFrame()
         closeWindow(); // (a headset session started, or another tool opened: theirs from now on)
         return;
     }
-    imgui::setPanel(0, 0, 0, 1.f); // (the screen only: no headset panel)
+    imgui::setPanel({}, 0, 0, 1.f); // (the screen only: no headset panel)
     imgui::want(true);
     feedMock();
     gizmoFeed();

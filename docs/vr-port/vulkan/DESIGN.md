@@ -145,9 +145,12 @@ typedef enum { QVK_ST_OFF, QVK_ST_MARK_SKY /* bit 1 */, QVK_ST_ON_SKY, QVK_ST_MA
     QVK_ST_ONCE_CLEAR, QVK_ST_UNDER_SKIP /* 0x7c: not where it equals stencilref */, QVK_ST_UNDER_MARK, QVK_ST_UNDER_CLEAR, QVK_ST_WASH /* equal 0, increment */ } qvk_stencil;
 typedef enum { QVK_TRIANGLES, QVK_TRIANGLE_STRIP, QVK_LINES } qvk_topology;
 typedef enum {
+#pragma push_macro("V") // (game_rt.h's)
+#undef V
 #define V(name, stride0, stride1, attributes) QVK_V_##name,
 #include "qvk_vertex.inc"
 #undef V
+#pragma pop_macro("V")
     QVK_V_COUNT } qvk_vertex;
 enum { QVK_WIRE = 1, QVK_DEPTH_CLAMP = 2, QVK_COVERAGE = 4 /* alpha to coverage, alpha to one */, QVK_NOT_PER_SAMPLE = 8 /* a shading a pixel whatever the pass says: particles */,
     QVK_MOTION = 16 /* writes the motion target too */, QVK_NO_COLOR = 32, QVK_ONLY_R = 64, QVK_ONLY_G = 128, QVK_ONLY_B = 256, QVK_ONLY_A = 512, QVK_ONLY_RGB = 64 | 128 | 256,
@@ -352,7 +355,7 @@ typedef struct r_view_s {
     qvk_image    scene, zbuffer;                               // what is drawn into: maybe multisampled, maybe tile only
     qvk_image    composite, depth1x, motion;                   // one sample: scene and zbuffer themselves without MSAA
     qvk_image    accum, reveal, opaque, distances, halfsun, halfparticles, bloom; // side targets; 0 when this view doesn't make them
-    qvk_image    output; bool direct;                          // direct: scene is the output's own image, tone curve and dither in the scene's shaders
+    qvk_image    output; bool direct;                          // direct: the scene goes straight to the output: `scene` is its own image, or a tile image of ours with the same layers that the finish reads in a later step (QVK_TILE | QVK_TILE_READ). Tone curve and dither in the scene's shaders in the first form, in the finish in the second
     qvk_image    rate, clusters;                               // clusters: this view's own light grid (3D RG32UI, 64 deep for two eyes: z + QVR_VIEW * LIGHT_TILES_Z)
     qvk_view     set;                                          // descriptor set 0, filled by the gathers, final when the first pass opens
     bool         oit, wants_distances, wants_opaque, wants_late_distances /* soft sprites wrote depth */; // filled by the gathers: which of the optional passes exist. A direct view's wants_* stay false
@@ -439,14 +442,19 @@ struct ParticleBatch { qvk_range range{}; za::SizeT count{0}; bool trim{false}; 
 }
 // GL names that shared headers carry as plain `unsigned` (piece A5 changes both ends at once, before wave 3). A texture is a qvk_tex, nothing else changes: vr_text3d.hpp, vr_visor.hpp,
 // vr_flatholster.hpp, vr_gadget.hpp, vr_grassbend.hpp, vr_grassburn.hpp, vr_amb_sunvol.hpp, vr_water.hpp, vr_portals.hpp endView, vr_spacewarp.hpp EyeInputs, vr_stereo.hpp StillView,
-// spectatorPreview. A framebuffer goes, and what it stood for comes:
+// spectatorPreview, vr_lighting.hpp shadowAtlasTexture, vr_permdecals.hpp flush, and in vr_api_render.h every VR_*Texture and *Clusters, VR_WaterSceneDepth. A framebuffer goes, and what it stood for comes:
 //   vr_backend.hpp      qvk_image acquireEyeImage(int eye) (an image of both eyes: the same for both), acquirePanelImage(int width, int height); SpaceWarpImages { qvk_image motion{}, depth{}; int width{0}, height{0}; }
 //   vr_stereo.hpp       void eyeSceneFormats(qvk_format& color, qvk_format& depth); eyeFramebufs() goes: r_view_t
 //   vr_temporal.hpp     void beginFrame(const stereo::ViewSize& size, int samples);      vr_upscale.hpp   void resample(r_view_t& v);
 //   vr_haze.hpp         qvk_tex copyScene(r_view_t& v, qvk_rect box, float copySize[2]); vr_portals.hpp   void takeShot(const r_view_t& v);
 //   vr_flathdr.hpp      qvk_image windowTarget(), postTarget(), source(); void drawForPresent(qvk_cmd* c, int w, int h), drawTarget(qvk_cmd* c, int w, int h, float gain = 1.f), drawSdr(qvk_cmd* c);
 //   vr_dlss.hpp         Inputs { r_view_t* target; ... } for its six names;              vr_gatetransition.hpp   drawEye is VR_Wash_Draw
-//   vr_dynres.hpp       void testLoad(qvk_cmd* c, const r_view_t& v);                    vr_imgui.hpp     void setPanel(qvk_image target, int width, int height, float texels);
+//   vr_dynres.hpp       void testLoad(qvk_cmd* c, const r_view_t& v);                    vr_imgui.hpp     void setPanel(qvk_image target, int width, int height, float texels); // width 0: the window
+//   vr_stereo.hpp       eyeshot (vr_eyeshot) is vr_stereo.cpp's own, nextEyeshot() is here: they were vr_tonemap.hpp's
+//   vr_api_render.h     qvk_image VR_PostProcessTarget(void); void VR_StereoSingleBeginScene(void); void VR_SceneTarget(qvk_tex* color, qvk_tex* depth, int* samples, int viewport[4]);
+//                       void VR_TemporalResolve(qvk_tex color, qvk_tex depth); qvk_tex VR_DlssOutput(void); void VR_DrawVisor(qvk_image target, int x, int y, int w, int h), VR_DrawFlatCrosshair (the same);
+//                       qvk_image VR_FlatLookSource(qvk_tex* texture) (the texture says whether there is one), VR_FlatUpscaleSource(int allocw, int alloch);
+//                       void VR_FlatUpscaleResolve(qvk_tex srctex, int srcw, int srch, int allocw, int alloch, qvk_image target, int x, int y, int w, int h);
 ```
 
 ```glsl
@@ -618,6 +626,7 @@ The checker names the draw that ends LRZ (section 8). `-vkdebug` on a Quest also
 - A block is std430 without 16-bit types; `pack.py` writes its C twin (`qvk_block_<program>`) with offsets asserted. Arrays of over 128 bytes (wound splats, particles 944, env map 1120 bytes) go through the ring by the same call.
 - **Storage numbers 0-15 stay as today's**, but lights, shadow faces, decals and their grids, permanent decals, holes and reach are the view's (`QVR_VIEW_BUFFER`): nobody borrows slot 0 and puts it back.
 - Block 2 (AO, grass, moss, carved text) is `QVK_VB_OWN`: each of the four calls `qvk_set_view` with a copy of the view whose block 2 is its own, then again with the view's.
+- **A draw or dispatch names every storage buffer of its program**, an empty one as `{slot, {0}}`: one that is missing is an error of the checker (developer builds), since a forgotten buffer is the port's likeliest mistake; the core gives it zeros all the same.
 - Empty storage is a real 256-byte buffer of zeros, empty images are real 1x1 images of each kind and number type (float, int, uint: a float view read as `utexture2D` is undefined); `pack.py` lists each field's. No null descriptors: they read 0 in alpha too, where GL's empty unit gives 1 [m].
 - The alias shader takes texture indices from the instance and surface records, not from the block. So models of one mesh and different skins **can** become one draw (a batch cost ~13 us of CPU on the Quest [m]); today a shaded batch ends where the skin changes (r_alias.c:1196). D3 does it once its pictures match, and measures it alone; on the Quest an index out of a record cost x1.02 to x1.91 in the probe, so there G0's frames decide. Indices that differ
   inside a draw use `QVR_2D_MIXED`. World and alias shaders never pass a table index through a function that also gets uniform ones [the reason: AMD crashed on such a shader in GL, not pinned down, r].

@@ -18,7 +18,7 @@
 #include "client.h"
 #include "Zancle/Base/SizeT.hpp"
 #include "vr_files.hpp"
-#include "vr_tonemap.hpp"
+#include "vr_stereo.hpp"
 
 #include "Zancle/Algorithm/Sort.hpp"
 #include "Zancle/Base/Strcmp.hpp"
@@ -238,7 +238,7 @@ void noteMoment(const Row& r, float sev, int metric)
     const bool want = sev > kthWorst(m->subject, m, k) && (m->shot < 0 || sev > m->shotSev * 1.3f);
     if (want)
     {
-        m->shot    = tonemap::nextEyeshot();
+        m->shot    = stereo::nextEyeshot();
         m->shotSev = sev;
         Cvar_SetQuick(&vr_eyeshot, "1");
     }

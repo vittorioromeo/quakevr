@@ -17,6 +17,8 @@
 #include <glm/vec4.hpp>
 #include <glm/mat3x3.hpp>
 
+#include "vk/qvk.h"
+
 namespace qvr::gfx
 {
 struct Picture;
@@ -74,9 +76,9 @@ void renderScreen();
 // Panel boards (worldtext::isPanel: the Survival Arena's banners): a map's board laid out by this screen's code, in its
 // palette, font and pictures. One image for all of them, as they all say the same: drawn at the end of the 2D pass when
 // its text or look changes (text3d::renderScreens), in the world by vr_text3d's boards through Shade::Screen.
-void                   renderPanelBoard(const char* text);
-void                   releasePanelBoard();   // (no board wants it: its image freed)
-[[nodiscard]] unsigned panelBoardTexture();   // 0: none yet
+void                  renderPanelBoard(const char* text);
+void                  releasePanelBoard();    // (no board wants it: its image freed)
+[[nodiscard]] qvk_tex panelBoardTexture();    // 0: none yet
 [[nodiscard]] glm::vec3 panelBoardPhosphor(); // the screen's colour at full strength, for the board's glow and the static
 // The tests' look at the image (QC panelboard_read), a part of it in the panel's pixels. `what` 0: how much of it is
 // inked (0..1); 1: its checksum (24 bits); 2: 1 while there is an image at all (any text, no part); 3: its ink's red
@@ -134,7 +136,7 @@ struct VisorInput
 };
 struct VisorImage
 {
-    unsigned  texture{0};
+    qvk_tex   texture{0};
     glm::vec2 size{0.f};    // its virtual screen, pixels
     bool      shown{false}; // drawn (its contents: an empty hand's panel, an empty side mount's, are drawn empty)
     unsigned  version{0};   // how many times its texture was drawn (the visor's layer drawn again when it changes)

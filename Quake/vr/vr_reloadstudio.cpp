@@ -2452,7 +2452,7 @@ void frame()
             Cvar_SetValueQuick(&vr_flat_prl_lock, -1.f);
         }
     }
-    imgui::setPanel(0, 0, 0, 1.f);
+    imgui::setPanel({}, 0, 0, 1.f);
     imgui::want(true);
     if (!imgui::beginFrame())
     {

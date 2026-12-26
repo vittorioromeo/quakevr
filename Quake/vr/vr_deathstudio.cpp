@@ -1538,7 +1538,7 @@ void frame()
         Cvar_SetValue("host_timescale", timescale);
     }
     st.timescaleSet = timescale != 0.f;
-    imgui::setPanel(0, 0, 0, 1.f);
+    imgui::setPanel({}, 0, 0, 1.f);
     imgui::want(true);
     testFrame();
     if (!st.open)
