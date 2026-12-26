@@ -114,6 +114,9 @@ struct RenderTarget
     void               destroy();
 };
 
+// The framebuffer the scene is drawn into (R_SetupGL's; VR_SceneTarget its textures and viewport), 0 the window's own.
+[[nodiscard]] GLuint sceneFramebuffer();
+
 // How many times RenderTargets were (re)made so far (vr_memstats: steady in play, not a frame), and by name, as
 // "name:count" words.
 extern int               targetsMade;

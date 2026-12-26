@@ -1243,13 +1243,13 @@ extern "C" void VR_AliasSurface(const entity_t* e, float out[4])
 }
 
 // The reflections' cube map for the alias shader (0: none yet).
-extern "C" unsigned VR_EnvCubeTexture(void)
+extern "C" qvk_tex VR_EnvCubeTexture(void)
 {
     return qvr::envmap::ready() ? qvr::envmap::texture() : 0u;
 }
 
 // The water's cube map for the liquid shaders (unit 16, LiquidCube; 0: none this frame).
-extern "C" unsigned VR_WaterCubeTexture(void)
+extern "C" qvk_tex VR_WaterCubeTexture(void)
 {
     return qvr::envmap::waterCubeTexture();
 }

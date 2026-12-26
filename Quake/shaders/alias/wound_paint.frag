@@ -6,12 +6,7 @@ layout(location=0) in vec2 in_texcoord;
 layout(location=2) in vec3 in_pos;
 layout(location=3) in vec3 in_nor;
 
-// Five vectors a splat: 0 its centre, radius; 1 its axis (unit), shape; 2 what it paints (r g b a, the most);
-// 3 a direction it is drawn out along (or 0), its seed; 4 how deep it reaches along the axis, the least the surface
-// faces the axis, how far drawn out (a wound's) or its noise's scale (a burn's) or patchiness (a liquid's), a
-// wound's run down (0 none).
-layout(location=0) uniform int NumSplats;
-layout(location=1) uniform vec4 Splats[80];
+#include "alias/wound_paint_block.glsl"
 
 layout(location=0) out vec4 out_fragcolor;
 
@@ -172,7 +167,7 @@ void main()
 	vec3 p = in_pos;
 	// A triangle folded away to nothing (a posed body's parts hidden inside others: its skin still takes its texels)
 	// is not the model's surface: nothing painted there.
-	if (dot(dFdx(p), dFdx(p)) + dot(dFdy(p), dFdy(p)) < 1e-6)
+	if (dot(dFdx(p), dFdx(p)) + dot(QVR_DFDY(p), QVR_DFDY(p)) < 1e-6)
 		discard;
 	vec3 nrm = normalize(in_nor);
 	vec4 total = vec4(0.0);

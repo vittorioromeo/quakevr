@@ -2,7 +2,7 @@
 #include "common/noise.glsl"
 #include "sky/flash.glsl" // lightning
 
-layout(binding=2) uniform samplerCube Skybox;
+#include "sky/cubemap_block.glsl"
 
 layout(location=0) in vec3 in_dir;
 

@@ -260,8 +260,8 @@ public:
         return true;
     }
 
-    [[nodiscard]] unsigned acquireEyeImage(int eye) override;
-    [[nodiscard]] unsigned eyeImagesSerial() const override
+    [[nodiscard]] qvk_image acquireEyeImage(int eye) override;
+    [[nodiscard]] unsigned  eyeImagesSerial() const override
     {
         return eyeSwapchainsMade;
     }
@@ -293,7 +293,7 @@ public:
     [[nodiscard]] bool holdEyes() override;
     void               endFrame(bool rendered) override;
 
-    [[nodiscard]] unsigned acquirePanelImage(int width, int height) override;
+    [[nodiscard]] qvk_image acquirePanelImage(int width, int height) override;
 
     void releasePanelImage() override;
 
@@ -313,7 +313,9 @@ private:
         za::I32                      width{0};
         za::I32                      height{0};
         za::Vector<SwapchainImageGl> images;
+        qvk_image image{}; // stands for the one acquired, whichever it is (OpenGL's have no qvk_image)
     };
+    static void forget(Swapchain& sc); // its record emptied (the swapchain destroyed, or kept by retireSwapchain)
 
     XrInstance  instance{XR_NULL_HANDLE};
     XrSystemId  systemId{XR_NULL_SYSTEM_ID};
@@ -620,8 +622,8 @@ private:
 
     [[nodiscard]] static const char* glFormatName(za::I64 format);
 
-    // The GL texture of the swapchain's next image, acquired and waited for; 0 on failure.
-    [[nodiscard]] unsigned acquireImage(const Swapchain& sc);
+    // The swapchain's next image, acquired and waited for; 0 on failure.
+    [[nodiscard]] qvk_image acquireImage(const Swapchain& sc);
 
     bool releaseImage(const Swapchain& sc);
 
@@ -765,7 +767,7 @@ private:
     // acquired once a frame (arrayHeld, arrayImage) and released with the right eye's (or at endFrame).
     bool                      arrayEyes{false};
     bool                      arrayHeld{false};
-    unsigned                  arrayImage{0};
+    qvk_image                 arrayImage{};
     [[nodiscard]] static bool arrayEyesWanted();
     float eyeScaleMade{1.f}; // the vr_xr_eye_scale the eye swapchains were made at (the Quest's: new ones when it changes)
 

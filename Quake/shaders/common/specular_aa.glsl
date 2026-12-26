@@ -4,7 +4,7 @@
 // derivatives: after a discard) and the normal map's (BumpSpread).
 float NormalSpread(vec3 n)
 {
-	vec3 dx = dFdx(n), dy = dFdy(n);
+	vec3 dx = dFdx(n), dy = QVR_DFDY(n);
 	return min(0.25 * (dot(dx, dx) + dot(dy, dy)), 0.09);
 }
 void SpecularAA(float spread)

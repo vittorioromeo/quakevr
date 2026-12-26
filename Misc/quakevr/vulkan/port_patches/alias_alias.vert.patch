@@ -1,0 +1,85 @@
+--- alias/alias.vert
++++ alias/alias.vert
+@@ -1,8 +1,3 @@
+ #include "common/constants.glsl"
+-#if LAYERED // QVR: a shadow map's casters drawn once into all their faces (vr/vr_lighting.cpp, vr_shadow_layered)
+-#if LAYERED == 1
+-#elif LAYERED == 2
+-#else
+-#endif
+-#endif
++// LAYERED: a shadow map's casters drawn once into all their faces (vr/vr_lighting.cpp, vr_shadow_layered)
+ #include "alias/instances.glsl"
+@@ -97,3 +92,3 @@
+ #include "common/flatfov_point.glsl" // flatscreen play's model FOV (vr/vr_flatfov_glsl.h)
+-// C4y (QUEST_OPTIMISATIONS.md 6ze): the models' plain forms lit at their vertices (QVR_APLAIN_VLIGHT,
++// C4y (QUEST_OPTIMISATIONS.md 6ze): the models' plain forms lit at their vertices (MODEL_VERTEX_LIGHT,
+ // vr_gl_alias_vlight; the ES profile only, with no shadows or dynamic occlusion; retro lighting keeps its levels, not
+@@ -104,4 +99,3 @@
+ // declarations (after the instance buffer).
+-#ifdef QVR_APLAIN_VLIGHT
+-#include "alias/framedata.glsl"
++#include "common/framedata.glsl"
+ #include "lighting/lights.glsl"
+@@ -114,8 +108,4 @@
+ 		return total;
+-#ifdef QVR_LITE_NODLFALLOFF
+-	const bool darkplaces = false;
+-#else
+-	bool darkplaces = (ShadowFlags & 16u) != 0u;
+-#endif
+-	float unit = (ShadowFlags & 32u) != 0u ? 1.0 / 128.0 : Fog.w < 0. ? 2.0 / 200.0 : 1.0 / 200.0;
++	bool darkplaces = (QVR_SETTINGS & QVR_NO_DLIGHT_FALLOFF) == 0u && (ShadowFlags & 16u) != 0u;
++	float unit = (ShadowFlags & 32u) != 0u ? 1.0 / 128.0 : BatchFog.w < 0. ? 2.0 / 200.0 : 1.0 / 200.0;
+ 	float angleScale = darkplaces ? 1.0 : 2.0;
+@@ -144,3 +134,2 @@
+ }
+-#endif // the plain forms' light at the vertices (C4y)
+ float r_avertexnormal_dot(vec3 vertexnormal, vec3 dir) // from MH
+@@ -161,3 +150,2 @@
+ layout(location=2) out vec3 out_pos;
+-// the alias vertex shader's Quake VR outputs
+ // the alias vertex shader's Quake VR outputs
+@@ -188,2 +176,6 @@
+ 
++#if WOUNDPAINT
++#include "alias/wound_paint_block.glsl"
++const vec4 ShadowClip = vec4(0.0);
++#else
+ QVR_BLOCK
+@@ -192,2 +184,3 @@
+ };
++#endif
+ void main()
+@@ -291,5 +284,5 @@
+ #if !LAYERED && !WOUNDPAINT
+-	if (inst.Motion.x >= 0)
++	if ((QVR_SETTINGS & QVR_NO_MOTION) == 0u && inst.Motion.x >= 0)
+ 		MotionCur[inst.Motion.x + ALIAS_VERTEX_ID] = vec4(lerpedVert, 1.0);
+-	if (TemporalJitter.w > 0.0)
++	if (QVR_MOTION)
+ 		out_prevclip = PrevViewProj * vec4(inst.Motion.y >= 0 ? MotionPrev[inst.Motion.y + ALIAS_VERTEX_ID].xyz : lerpedVert, 1.0);
+@@ -344,3 +337,3 @@
+ 	out_color = clamp(inst.LightColor * vec4(vec3(shade), 1.0), 0.0, 1.0);
+-	uint overbright = floatBitsToUint(Fog.w) >> 31;
++	uint overbright = floatBitsToUint(BatchFog.w) >> 31;
+ 	out_color.rgb = ldexp(out_color.rgb, ivec3(overbright));
+@@ -349,3 +342,3 @@
+ // occlusion, the dynamic lights (QVR_ALIAS_FS_LIGHT reads it as the whole light)
+-#ifdef QVR_APLAIN_VLIGHT
++	if ((QVR_SETTINGS & QVR_MODEL_VERTEX_LIGHT) != 0u)
+ 	{
+@@ -361,9 +354,6 @@
+ 		out_vlight = out_color.rgb * vamb * vvao;
+-#ifdef QVR_APLAIN_NODLIGHTS // questspikes3: the flat variant's lights are all in out_color (added on the CPU)
+-		out_vdyn = vec3(0.0);
+-#else
+-		out_vdyn = BatchDlightsFlat > 0.5 ? vec3(0.0) : VertexLights(lerpedVert, vn) * sqrt(vvao);
+-#endif
+-	}
+-#endif // ... worked out (C4y)
++		out_vdyn = (QVR_SETTINGS & QVR_MODEL_NO_DLIGHTS) != 0u || BatchDlightsFlat > 0.5 ? vec3(0.0) : VertexLights(lerpedVert, vn) * sqrt(vvao); // (0: they are all in out_color, added on the CPU)
++	}
++	else
++		out_vlight = out_vdyn = vec3(0.0);
+ // which side's wound mask a vertex reads (vr/vr_wounds.cpp): your body's arms and legs share their skin's texels,

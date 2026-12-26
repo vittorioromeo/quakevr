@@ -3,6 +3,8 @@
 
   python pipelines_pack.py                       the Quest 3's set and the PC's, each as glslang left it and after spirv-opt -O
   python pipelines_pack.py --sets quest3 --converted DIR --corpus FILE
+  python pipelines_pack.py --packs quest=DIR,pc=DIR    the game's own shaders.qvkpack in these folders (pack.py), as sets quest_pack and pc_pack: a
+                                                       program that reads which eye it draws is there twice, for one view and for both
 
 Input: a dump of the game's programs (docs/vr-port/vulkan/MAP_SHADERS.md section 2: corpus.json) turned into SPIR-V by
 glsl_to_vk.py (its --out folder: report.json, <key>.<stage>.spv and, with --opt, <key>.<stage>.opt.spv), for Vulkan 1.1 and
@@ -26,6 +28,7 @@ import argparse
 import json
 import os
 import re
+import struct
 import sys
 from pathlib import Path
 
@@ -73,8 +76,8 @@ def programs_of(corpus, report, wanted):
     return list(found.values())
 
 
-def pack(programs, converted, suffix):
-    """(text lines, binary)"""
+def pack(programs, code):
+    """(text lines, binary); code: a stage's bytes by its name"""
     lines, blob, places, modules = [], bytearray(), {}, {}
     for index, p in enumerate(programs):
         stages = {}
@@ -82,7 +85,7 @@ def pack(programs, converted, suffix):
             if e in p["stages"]:
                 name = f"{p['stages'][e]}.{e}"
                 if name not in places:
-                    data = (converted / f"{name}{suffix}.spv").read_bytes()
+                    data = code(name)
                     places[name] = (len(blob), len(data))
                     modules[name] = spirv_reflect.Module(data)
                     blob += data
@@ -106,25 +109,68 @@ def pack(programs, converted, suffix):
     return [f"{len(programs)} {len(places)}", *lines], bytes(blob)
 
 
+def write(label, lines, blob):
+    counts, *lines = lines
+    text = "\n".join([f"set {label} {counts}", *lines]) + "\n"
+    for platform in PLATFORMS:
+        folder = OUT / "build" / platform / "pipelines" / "shaders"
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / f"{label}.txt").write_text(text, encoding="utf-8", newline="\n")
+        (folder / f"{label}.bin").write_bytes(blob)
+    print(f"{label}: {counts.split()[0]} programs, {counts.split()[1]} modules, {len(blob) / 1e6:.1f} MB")
+
+
+def programs_of_pack(path, names):
+    """A shaders.qvkpack's programs and {stage's name: bytes} (pack.py's write_pack says how it is written)."""
+    data = path.read_bytes()
+    if data[:4] != b"QVKP":
+        raise ValueError(f"{path} is no pack")
+    count, _, *parts = struct.unpack_from("<18I", data, 32)
+    (programs_at, programs_size), _, _, (table_at, _), _, _, (strings_at, _), (code_at, _) = zip(parts[::2], parts[1::2])
+    codes, out = {}, []
+
+    def code(number):
+        at, size = struct.unpack_from("<2I", data, table_at + 8 * number)
+        return data[code_at + at:code_at + at + size]
+    for i in range(count):
+        at = programs_at + i * (programs_size // count)
+        name, *stages = struct.unpack_from("<3I", data, at)
+        name = data[strings_at + name:].split(b"\0", 1)[0].decode() if name else ""
+        if not name or stages[0] == 0xFFFFFFFF:
+            continue
+        made = {}
+        for number in stages:
+            if number != 0xFFFFFFFF:
+                module = spirv_reflect.Module(code(number))
+                made[module.stage] = str(number)
+                codes[f"{number}.{module.stage}"] = code(number)
+        family, _, axes = name.partition(" ")
+        said = names.get(family, family) + (" (half size)" if "PARTICLE_HALF=1" in axes else "") + "|" + axes.replace("=", " ")
+        both = any(4440 in spirv_reflect.Module(codes[f"{n}.{e}"]).builtins(spirv_reflect.INPUT) for e, n in made.items())  # (ViewIndex)
+        out += [{"name": said, "views": views, "drawn": True, "stages": made} for views in ((1, 2) if both else (1,))]
+    return out, codes
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--sets", default="quest3,pc")
     parser.add_argument("--corpus", type=Path, default=DUMP / "corpus.json")
     parser.add_argument("--converted", type=Path, default=TREE / "scratch" / "shaderdump" / "vk11", help="glsl_to_vk.py's output")
+    parser.add_argument("--packs", default="", help="<name>=<folder with a shaders.qvkpack>, comma separated, instead of the converted sets")
     arguments = parser.parse_args()
+    if arguments.packs:
+        text = (TREE / "Quake" / "shaders" / "programs.txt").read_text(encoding="utf-8")
+        names = {m[1]: m[2].split(",")[0].strip() for m in re.finditer(r"^program (\w+)[^#\n]*#\s*([^\n]+)", text, re.M)}
+        for name, _, folder in (one.partition("=") for one in arguments.packs.split(",")):
+            programs, codes = programs_of_pack(Path(folder) / "shaders.qvkpack", names)
+            write(f"{name}_pack", *pack(programs, codes.__getitem__))
+        return 0
     corpus = json.loads(arguments.corpus.read_text(encoding="utf-8"))
     report = json.loads((arguments.converted / "report.json").read_text(encoding="utf-8"))
     for name in arguments.sets.split(","):
         programs = programs_of(corpus, report, SETS[name])
         for label, suffix in ((name, ""), (f"{name}_opt", ".opt")):
-            (counts, *lines), blob = pack(programs, arguments.converted, suffix)
-            text = "\n".join([f"set {label} {counts}", *lines]) + "\n"
-            for platform in PLATFORMS:
-                folder = OUT / "build" / platform / "pipelines" / "shaders"
-                folder.mkdir(parents=True, exist_ok=True)
-                (folder / f"{label}.txt").write_text(text, encoding="utf-8", newline="\n")
-                (folder / f"{label}.bin").write_bytes(blob)
-            print(f"{label}: {counts.split()[0]} programs, {counts.split()[1]} modules, {len(blob) / 1e6:.1f} MB")
+            write(label, *pack(programs, lambda name, suffix=suffix: (arguments.converted / f"{name}{suffix}.spv").read_bytes()))
     return 0
 
 

@@ -353,12 +353,12 @@ void windowInto(GLuint dst, int w, int h)
     GL_FramebufferTexture2DFunc(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, dst, 0);
     if (fg.hdr)
     {
-        flathdr::drawTarget(fg.drawFbo, w, h, false, inputGain(true));
+        flathdr::drawTarget(nullptr, w, h, inputGain(true));
         return;
     }
     if (flathdr::on()) // (vr_flat_hdr_force 2: the window's image is the float target's SDR picture, which GL's back
     {                  // buffer gets only at the frame's end: the copies are from the target)
-        flathdr::drawSdr(fg.drawFbo);
+        flathdr::drawSdr(nullptr);
         return;
     }
     GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, 0);

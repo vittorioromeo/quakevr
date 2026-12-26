@@ -14,6 +14,8 @@
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
 
+#include "vk/qvk.h"
+
 struct qmodel_s;
 
 namespace qvr::ambshafts::sunvol
@@ -62,6 +64,6 @@ void                       release(); // the CPU and GPU copies
 // One eye's draw (the translucent pass): returns whether it drew. `color` the light's (brightness folded in),
 // `far` units: no light past it, `distances` the opaque scene's (water::opaqueSceneDistances); `noise` 0..1 the
 // drifting dust in the light (Dust Noise), `drift` its speed (u/s, Dust Drift Speed), `clock` seconds.
-bool draw(const glm::vec3& color, float far, unsigned distances, float noise, float drift, float clock);
+bool draw(const glm::vec3& color, float far, qvk_tex distances, float noise, float drift, float clock);
 
 } // namespace qvr::ambshafts::sunvol

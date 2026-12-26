@@ -2137,7 +2137,7 @@ void queueOverlayScreen(
 }
 
 
-void queueImageBoard(unsigned          image,
+void queueImageBoard(qvk_tex           image,
                      const glm::ivec2& pixels,
                      const glm::vec3&  pos,
                      const glm::vec3&  right,

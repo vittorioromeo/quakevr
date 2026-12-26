@@ -18,6 +18,7 @@
 #include <glm/vec4.hpp>
 #include <glm/mat4x4.hpp>
 #include "Zancle/Vocabulary/FunctionRef.hpp"
+#include "vk/qvk.h"
 
 namespace qvr::flatholster
 {
@@ -60,11 +61,11 @@ struct HolsterSlot
 // The menu's image (gadget::renderHolsterMenu's texture, `size` its virtual pixels) on its face, as the visor's screens
 // (Shade::Screen: phosphor, scanlines, flicker at vr_flat_holster_menu_crt): the quad `corner` (low left, low right, up
 // right, up left) through `mvp`, faded by `alpha`. This menu's on the window, the weapon wheel's in the world.
-void drawImage(unsigned texture, const glm::vec2& size, const glm::vec3 (&corner)[4], const glm::mat4& mvp, float alpha);
+void drawImage(qvk_tex texture, const glm::vec2& size, const glm::vec3 (&corner)[4], const glm::mat4& mvp, float alpha);
 // That image on the window in `rect` (x, y, w, h: window pixels, y down) with this menu's mount: its glow, the face and
 // screen (drawImage), its frame; and this menu's mouse arrow, its tip at `at`. This menu's, and flatscreen play's
 // weapon wheel (vr_weaponwheel.cpp drawFlat).
-void drawOnWindow(unsigned texture, const glm::vec2& size, const glm::vec4& rect, float alpha);
+void drawOnWindow(qvk_tex texture, const glm::vec2& size, const glm::vec4& rect, float alpha);
 void drawCursorOnWindow(const glm::vec2& at, float alpha);
 // That arrow anywhere: its tip at `at` (pixels, y down), `size` pixels long, `ndc` taking a pixel to the target's
 // normalized coordinates (the window's; a world menu panel's canvas, vr_worldui.cpp).

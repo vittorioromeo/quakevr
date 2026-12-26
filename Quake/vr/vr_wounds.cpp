@@ -5260,17 +5260,17 @@ extern "C" void VR_AliasWoundPaintSide(const entity_t* e, int side, float out[4]
     }
 }
 
-extern "C" unsigned VR_WoundTexture(void)
+extern "C" qvk_tex VR_WoundTexture(void)
 {
     return qvr::wounds::array;
 }
 
-extern "C" unsigned VR_WoundFineTexture(void)
+extern "C" qvk_tex VR_WoundFineTexture(void)
 {
     return qvr::wounds::fineArray;
 }
 
-extern "C" unsigned VR_WoundBloodTexture(void)
+extern "C" qvk_tex VR_WoundBloodTexture(void)
 {
     return qvr::wounds::bloodArray;
 }

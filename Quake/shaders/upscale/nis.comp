@@ -9,37 +9,41 @@
 #define NIS_BLOCK_HEIGHT 24
 #define NIS_THREAD_GROUP_SIZE 128
 layout(local_size_x = NIS_THREAD_GROUP_SIZE) in;
-layout(binding = 0) uniform sampler2D in_texture;
-layout(binding = 1) uniform sampler2D coef_scaler;
-layout(binding = 2) uniform sampler2D coef_usm;
-layout(location = 0) uniform float kDetectRatio;
-layout(location = 1) uniform float kDetectThres;
-layout(location = 2) uniform float kMinContrastRatio;
-layout(location = 3) uniform float kRatioNorm;
-layout(location = 4) uniform float kContrastBoost;
-layout(location = 5) uniform float kEps;
-layout(location = 6) uniform float kSharpStartY;
-layout(location = 7) uniform float kSharpScaleY;
-layout(location = 8) uniform float kSharpStrengthMin;
-layout(location = 9) uniform float kSharpStrengthScale;
-layout(location = 10) uniform float kSharpLimitMin;
-layout(location = 11) uniform float kSharpLimitScale;
-layout(location = 12) uniform float kScaleX;
-layout(location = 13) uniform float kScaleY;
-layout(location = 14) uniform float kDstNormX;
-layout(location = 15) uniform float kDstNormY;
-layout(location = 16) uniform float kSrcNormX;
-layout(location = 17) uniform float kSrcNormY;
-layout(location = 18) uniform int BlockOffsetX;
-layout(location = 19) uniform int BlockOffsetY;
-// The header's GLSL path is Vulkan's (a texture and a sampler combined where used): here the textures sample as they
-// are (bilinear, clamped: the sampler it names).
-#define sampler2D(texture, sampler) texture
+QVR_BLOCK
+{
+	float kDetectRatio;
+	float kDetectThres;
+	float kMinContrastRatio;
+	float kRatioNorm;
+	float kContrastBoost;
+	float kEps;
+	float kSharpStartY;
+	float kSharpScaleY;
+	float kSharpStrengthMin;
+	float kSharpStrengthScale;
+	float kSharpLimitMin;
+	float kSharpLimitScale;
+	float kScaleX;
+	float kScaleY;
+	float kDstNormX;
+	float kDstNormY;
+	float kSrcNormX;
+	float kSrcNormY;
+	int BlockOffsetX;
+	int BlockOffsetY;
+	QVR_TEX in_texture_;
+	QVR_TEX coef_scaler_;
+	QVR_TEX coef_usm_;
+};
+#define in_texture QVR_ARRAY(in_texture_)
+#define coef_scaler QVR_2D(coef_scaler_)
+#define coef_usm QVR_2D(coef_usm_)
+// (nis_scaler.glsl's NVTEX_* read these: whole samplers, bilinear and clamped)
 #if NIS_WINDOW
-layout(binding = 7, rgba16f) uniform writeonly image2D out_texture;
+QVR_STORE(7, rgba16f) writeonly image2D out_texture;
 #else
 // (then its output, the upscaled target's format: an eye's RGBA8, the window's RGBA16F: Up)
-layout(binding = 7, rgba8) uniform writeonly image2D out_texture;
+QVR_STORE(7, rgba8) writeonly image2D out_texture;
 #endif
 #include "upscale/nis_scaler.glsl"
 

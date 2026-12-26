@@ -2,16 +2,20 @@
 // The SDR resolve's curve (its knee, the white point) with its top at the peak instead of 1 (Map.y: in Quake's gamma-
 // encoded units), on the brightest channel with the hue kept; optionally whiter towards the peak (Curve.y,
 // vr_flat_hdr_whiten: 0); then decoded to linear light (Curve.x) at paper white.
-layout(binding = 0) uniform sampler2D Src;
-layout(location = 0) uniform vec4 Map;   // paper white / 80, the top (sceneTop), -, 1: flip
-layout(location = 1) uniform vec4 Curve; // decode gamma, whiten, knee, white point
+QVR_BLOCK
+{
+	vec4 Map;   // paper white / 80, the top (sceneTop), -, 1: flip
+	vec4 Curve; // decode gamma, whiten, knee, white point
+	QVR_TEX Src_;
+};
+#define Src QVR_2D(Src_)
 layout(location = 0) out vec4 Out;
 #include "common/tone.glsl"
 
 void main()
 {
     ivec2 size = textureSize(Src, 0);
-    ivec2 p = ivec2(gl_FragCoord.xy);
+    ivec2 p = ivec2(QVR_FRAGCOORD.xy);
     if (Map.w > 0.0)
         p.y = size.y - 1 - p.y;
     p = clamp(p, ivec2(0), size - 1);

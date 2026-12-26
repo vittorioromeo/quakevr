@@ -103,10 +103,10 @@ struct StereoSingleState
     unsigned eyeGeneration  = 0; // the eyes' targets' (stereo::eyeTargetsGeneration) the OIT framebuffers were made for
     int      allocatedWidth = 0, allocatedHeight = 0; // the arrays' (the eyes' targets': stereo::ViewSize)
     int      drawnWidth = 0, drawnHeight = 0;         // the part of them this frame draws
-    int      samples      = 1;                        // the eyes' MSAA (multisample arrays)
-    int      frameSamples = 1;                        // this frame's (wanted)
-    unsigned colorFormat = 0, depthFormat = 0;
-    bool     targetsFailed                  = false;
+    int      samples                 = 1;             // the eyes' MSAA (multisample arrays)
+    int      frameSamples            = 1;             // this frame's (wanted)
+    qvk_format           colorFormat = QVK_FMT_NONE, depthFormat = QVK_FMT_NONE;
+    bool                 targetsFailed      = false;
     StorageMultisampleFn storageMultisample = nullptr; // (null: no MSAA arrays: two-pass with MSAA)
     GLuint               clusters           = 0;       // the right eye's light clusters (gl_rlight.c's image's twin)
     bool                 parallel     = false; // GL_KHR_parallel_shader_compile: the twins compiled in the background
@@ -288,7 +288,7 @@ GLuint makeArray(unsigned format, int width, int height, int samples, const char
 // made complete (the frame renders two-pass).
 bool ensureTargets(int width, int height, int samples)
 {
-    unsigned colorFormat = 0, depthFormat = 0;
+    qvk_format colorFormat = QVK_FMT_NONE, depthFormat = QVK_FMT_NONE;
     stereo::eyeSceneFormats(colorFormat, depthFormat);
     const unsigned generation = stereo::eyeTargetsGeneration();
     if (stereoSingleState.fboMulti && stereoSingleState.allocatedWidth == width &&
@@ -311,8 +311,13 @@ bool ensureTargets(int width, int height, int samples)
     stereoSingleState.samples         = samples;
     stereoSingleState.colorFormat     = colorFormat;
     stereoSingleState.depthFormat     = depthFormat;
-    stereoSingleState.color           = makeArray(colorFormat, width, height, samples, "single-pass stereo colors");
-    stereoSingleState.depth = makeArray(depthFormat, width, height, samples, "single-pass stereo depth/stencil");
+    // (OpenGL's: vr_stereo.cpp's eyeSceneFormats backwards)
+    const unsigned glColor  = colorFormat == QVK_RGBA16F    ? GL_RGBA16F
+                              : colorFormat == QVK_RG11B10F ? GL_R11F_G11F_B10F
+                                                            : GL_RGB10_A2;
+    const unsigned glDepth  = depthFormat == QVK_D32F_S8 ? GL_DEPTH32F_STENCIL8 : GL_DEPTH24_STENCIL8;
+    stereoSingleState.color = makeArray(glColor, width, height, samples, "single-pass stereo colors");
+    stereoSingleState.depth = makeArray(glDepth, width, height, samples, "single-pass stereo depth/stencil");
 
     const GLuint bound = GL_BoundDrawFramebuffer();
     GL_GenFramebuffersFunc(1, &stereoSingleState.fboMulti);
@@ -320,21 +325,21 @@ bool ensureTargets(int width, int height, int samples)
     GL_ObjectLabelFunc(GL_FRAMEBUFFER, stereoSingleState.fboMulti, -1, "single pass stereo multiview");
     stereoSingleState.multiview(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, stereoSingleState.color, 0, 0, 2);
     stereoSingleState.multiview(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, stereoSingleState.depth, 0, 0, 2);
-    bool                 complete = GL_CheckFramebufferStatusFunc(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE;
-    const glframebufs_t& eyes     = stereo::eyeFramebufs();
+    bool complete = GL_CheckFramebufferStatusFunc(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE;
     for (int eye = 0; eye < 2; eye++)
     {
-        stereoSingleState.viewColor[eye] = makeLayerView(stereoSingleState.color, colorFormat, samples, eye);
-        stereoSingleState.viewDepth[eye] = makeLayerView(stereoSingleState.depth, depthFormat, samples, eye);
+        stereoSingleState.viewColor[eye] = makeLayerView(stereoSingleState.color, glColor, samples, eye);
+        stereoSingleState.viewDepth[eye] = makeLayerView(stereoSingleState.depth, glDepth, samples, eye);
         complete                         = makeFbo(stereoSingleState.fboEye[eye],
                                                    &stereoSingleState.viewColor[eye],
                                                    1,
                                                    stereoSingleState.viewDepth[eye],
                                                    samples) &&
                                            complete;
-        if (eyes.oit.accum_tex) // (only with r_oit: switching it makes the eyes' targets again, a new generation)
+        // (framebufs: the eyes'. Only with r_oit: switching it makes the eyes' targets again, a new generation)
+        if (framebufs.oit.accum_tex)
         {
-            complete = makeFbo(stereoSingleState.fboOit[eye], eyes.oit.mrt, 2, stereoSingleState.viewDepth[eye], samples) &&
+            complete = makeFbo(stereoSingleState.fboOit[eye], framebufs.oit.mrt, 2, stereoSingleState.viewDepth[eye], samples) &&
                        complete;
         }
     }
@@ -749,7 +754,7 @@ extern "C" void VR_StereoSingleEyeMatrices(int eye, float proj[16], float view[1
     ZA_MEMCPY(view, v.view, sizeof(v.view));
 }
 
-extern "C" unsigned VR_StereoSingleClusterTexture()
+extern "C" qvk_tex VR_StereoSingleClusterTexture()
 {
     GLuint& tex = stereosingle::stereoSingleState.clusters;
     if (!tex)
@@ -783,12 +788,12 @@ extern "C" unsigned VR_StereoSingleClusterTexture()
     return tex;
 }
 
-extern "C" unsigned VR_StereoSingleEyeClusters(unsigned usual)
+extern "C" qvk_tex VR_StereoSingleEyeClusters(qvk_tex usual)
 {
     return (stereo::eye() & 1) && stereosingle::stereoSingleState.clusters ? stereosingle::stereoSingleState.clusters : usual;
 }
 
-extern "C" unsigned VR_StereoSingleBeginScene()
+extern "C" void VR_StereoSingleBeginScene()
 {
     stereosingle::StereoSingleState& s = stereosingle::stereoSingleState;
     // questopt6e: both layers cleared at once in the multiview framebuffer (a clear there clears every view): no pass
@@ -814,7 +819,6 @@ extern "C" unsigned VR_StereoSingleBeginScene()
     GL_BindBufferRange(GL_UNIFORM_BUFFER, stereosingle::viewsBinding, buf, reinterpret_cast<GLintptr>(ofs), sizeof(block));
     gl_multiview_draw = true;
     foveated::beginSceneLayered(multi, s.drawnWidth, s.drawnHeight); // vr_foveated: each view its eye's rates
-    return multi;
 }
 
 extern "C" void VR_StereoSingleEndScene()
@@ -832,8 +836,7 @@ extern "C" void VR_StereoSingleEyeTargets()
         return; // (setDirect: the eye's layer's framebuffer is the composite's already: the eyes' loop's)
     }
     // The eye's targets with its layer's views as the scene's (MSAA, or a scene effect: the scene target; else the
-    // composite, which the scene is then drawn into). Chosen here, as R_SetupGL chooses, from the eyes' own targets.
-    framebufs = stereo::eyeFramebufs();
+    // composite, which the scene is then drawn into). Chosen here, as R_SetupGL chooses, of the eyes' own targets (framebufs: useView's).
     if (GL_NeedsSceneEffects())
     {
         framebufs.scene.color_tex         = s.viewColor[eye];

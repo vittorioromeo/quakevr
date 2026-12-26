@@ -1075,7 +1075,7 @@ extern "C" int VR_FlatXhairOn(void)
 }
 
 // R_RenderView, after the visor: the crosshair over the window's view (never an eye's, nor a teleporter's camera).
-extern "C" void VR_DrawFlatCrosshair(unsigned framebuffer, int x, int y, int w, int h)
+extern "C" void VR_DrawFlatCrosshair(qvk_image /* target */, int x, int y, int w, int h)
 {
     if (stereo::isRenderingEye() || VR_PortalDrawing() || w < 16 || h < 16)
     {
@@ -1087,5 +1087,5 @@ extern "C" void VR_DrawFlatCrosshair(unsigned framebuffer, int x, int y, int w, 
         return;
     }
     QVR_GPU_PROFILE("flat crosshair");
-    flatxhair::draw(framebuffer, x, y, w, h);
+    flatxhair::draw(GL_NeedsPostprocess() ? framebufs.composite.fbo : 0u, x, y, w, h); // (the window's)
 }

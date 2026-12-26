@@ -830,7 +830,7 @@ void release()
     burns.windows.forEachStored([](int, BurnWindow& window) { releaseWindow(window); });
 }
 
-unsigned texture(const SeatCtx& ctx)
+qvk_tex texture(const SeatCtx& ctx)
 {
     return burns.windows.get(ctx).tex;
 }

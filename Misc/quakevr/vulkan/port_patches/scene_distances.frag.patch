@@ -1,0 +1,13 @@
+--- scene/distances.frag
++++ scene/distances.frag
+@@ -4,7 +4,9 @@
+ 	QVR_TEX Depth_;
++	QVR_TEX DepthSamples_; // MULTISAMPLED
+ };
+-#define Depth QVR_MS_ARRAY(Depth_)
+ #if MULTISAMPLED
++#define Depth QVR_MS_ARRAY(DepthSamples_)
+ #define DEPTH_SIZE textureSize(Depth).xy
+ #else
++#define Depth QVR_ARRAY(Depth_)
+ #define DEPTH_SIZE textureSize(Depth, 0).xy

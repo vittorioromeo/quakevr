@@ -1,5 +1,5 @@
 #include "common/constants.glsl"
-layout(std140, binding=2) uniform MossUBO
+QVR_VIEW_BLOCK(QVR_VB_OWN) MossUBO
 {
 	vec4 MossParams0; // x: time, y: wind strength (the grass's), z: draw distance, w: its fade's start
 	vec4 MossParams1; // x: gust speed (the grass's), y: segments, z: push scale, w: pushers

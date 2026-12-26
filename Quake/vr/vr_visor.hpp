@@ -20,6 +20,8 @@
 #include <glm/vec2.hpp>
 #include <glm/vec4.hpp>
 
+#include "vk/qvk.h"
+
 namespace qvr::visor
 {
 
@@ -33,7 +35,7 @@ namespace qvr::visor
 // The window's post-process (vr_tonemap.cpp): with vr_flat_visor_no_bt_tint, the panels' layer drawn this frame (its
 // alpha: where bullet time's look leaves the visor's colours alone) and the view's rectangle it covers in the window
 // (x, y, w, h); 0 none.
-[[nodiscard]] unsigned tintMask(glm::vec4& rect);
+[[nodiscard]] qvk_tex tintMask(glm::vec4& rect);
 
 // VR_End2D's flat-screen branch: the panels' images (gadget::renderVisor), and the refdef recalculated when the visor
 // comes or goes (the classic status bar's lines).
@@ -48,7 +50,7 @@ void renderPanels();
 // bottom first, premultiplied alpha).
 struct HeadsetCenter
 {
-    unsigned  texture{0};
+    qvk_tex   texture{0};
     glm::vec2 size{0.f};
     glm::vec2 contentsAt{0.f};
     glm::vec2 contentsSize{0.f};

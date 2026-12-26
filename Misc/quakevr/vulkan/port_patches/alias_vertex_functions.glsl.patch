@@ -1,0 +1,12 @@
+--- alias/vertex_functions.glsl
++++ alias/vertex_functions.glsl
+@@ -28,3 +28,3 @@
+ {
+-	int bone = in_indices.x;
++	uint bone = in_indices.x;
+ 	float most = in_weights.x;
+@@ -33,3 +33,3 @@
+ 	if (in_weights.w > most) { bone = in_indices.w; }
+-	return bone;
++	return int(bone);
+ }

@@ -29,6 +29,8 @@
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 
+#include "vk/qvk.h"
+
 
 namespace qvr::water
 {
@@ -37,7 +39,7 @@ namespace qvr::water
 // each texel the nearest of its four; 0: none, as without a depth texture to read): the liquids' refraction's, made
 // now if they did not make it this view. After the translucent pass only (the soft particles, vr_particles.cpp): it
 // binds the scene's framebuffer again when it makes it.
-[[nodiscard]] unsigned opaqueSceneDistances();
+[[nodiscard]] qvk_tex opaqueSceneDistances();
 // The size of the distances opaqueSceneDistances last returned (half the scene's target, rounded up).
 void opaqueSceneDistancesSize(int& width, int& height);
 

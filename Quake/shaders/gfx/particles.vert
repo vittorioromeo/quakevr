@@ -1,31 +1,10 @@
 // The particles' quads (ParticleInstance, drawParticles): six vertices each, read from the frame's records (no vertex
 // attributes), the same arithmetic as the CPU's quads were made with (vr_particles.cpp, before round 21).
-layout(location = 0) uniform mat4 MVP;
+#include "gfx/shade_block.glsl"
 #include "gfx/flatfov.glsl"
 
-layout(location = 5) uniform vec3 Eye;
-layout(location = 6) uniform vec3 Right;
-layout(location = 7) uniform vec3 Up;
-layout(location = 8) uniform int Pull;
-layout(location = 10) uniform int Pass;           // ParticlePass: 0 all, 1 the small ones only, 2 the large ones only
-layout(location = 11) uniform float PixelScale;   // the scene target's pixels across a unit at distance 1
-layout(location = 15) uniform int Reverse;        // drawn in reverse order: the records' count (0: in their order)
-#ifdef PARTICLE_TRIM
-layout(location = 13) uniform vec4 TrimView; // actual target width, height, atlas width, height
-layout(location = 14) uniform vec2 Trim; // enable, world block size (0 plain)
-layout(location = 40) uniform vec4 Support[16]; // guarded base-level support in atlas UVs (40-55: 20 and 21 are the fragment shader's Taper and InkAlpha)
-#endif
-layout(location = 12) uniform float LargePixels;  // large: half across at least this many of them
-// Near the eye (vr_particle_near_fade, _near_cull): x fading from this far (units), y nothing nearer; z: none larger
-// across than this part of the view's height (vr_particle_max_screen, 0 no cap), shrunk round its centre.
-layout(location = 90) uniform vec3 NearFade;
-layout(location = 91) uniform vec2 ViewSize;      // the scene's viewport, in PixelScale's pixels
-// Flickering ones (flags.w < 0: Particle::flicker): x the flicker's clock (cycles of its slowest wave, wrapped every
-// 4096: each wave a whole number of cycles then), y its depth (vr_amb_ember_flicker_depth; 0 off).
-layout(location = 99) uniform vec2 Flicker;
-#ifdef PARTICLE_WASTE
-layout(location = 92) uniform float WasteBig;     // vr_debug_particle_waste_big: big from this part of the view
-flat out int wasteSlot;
+#if PARTICLE_WASTE
+layout(location = 5) flat out int wasteSlot;
 #endif
 struct Particle
 {
@@ -36,37 +15,36 @@ struct Particle
     vec4 uv;        // the cell: u0, v0, u1, v1
     vec4 flags;     // x: flat
 };
-layout(std430, binding = 0) readonly buffer Particles
+QVR_BUFFER(0) readonly buffer Particles
 {
     Particle particles[];
 };
-out vec2 uv;
-out vec4 color;
-out float soft;
-out float viewDepth;
-out vec3 worldPos;
-#ifdef PARTICLE_RETRO_GRID
-layout(binding = 0) uniform sampler2D Tex;
-flat out vec3 particleGridScale;
+layout(location = 0) out vec2 uv;
+layout(location = 1) out vec4 color;
+layout(location = 2) out float soft;
+layout(location = 3) out float viewDepth;
+layout(location = 4) out vec3 worldPos;
+#if PARTICLE_RETRO_GRID
+layout(location = 8) flat out vec3 particleGridScale;
 #endif
-#ifdef PARTICLE_PLAIN
-flat out float particlePlain; // 1: its texture read smoothly, never through retro textures (the shore's spray)
-flat out vec2 particleCell;   // its cell's size in the atlas (UVs): MinBlocks' blocks across it at least
+#if PARTICLE_PLAIN
+layout(location = 6) flat out float particlePlain; // 1: its texture read smoothly, never through retro textures (the shore's spray)
+layout(location = 7) flat out vec2 particleCell;   // its cell's size in the atlas (UVs): MinBlocks' blocks across it at least
 #endif
 // The six corners (two triangles): down left, up left, up right, down left, up right, down right.
 const vec2 signs[6] = vec2[6](vec2(-1.0, -1.0), vec2(1.0, -1.0), vec2(1.0, 1.0), vec2(-1.0, -1.0), vec2(1.0, 1.0), vec2(-1.0, 1.0));
 void main()
 {
     // In reverse order (drawReverseOrder): the last first, the vertices' order the reverse of the records'.
-    int index = gl_VertexID / 6;
+    int index = gl_VertexIndex / 6;
     if(Reverse > 0)
         index = Reverse - 1 - index;
     Particle p = particles[index];
-#ifdef PARTICLE_PLAIN
+#if PARTICLE_PLAIN
     particlePlain = p.flags.w;
     particleCell = abs(p.uv.zw - p.uv.xy);
 #endif
-    int corner = gl_VertexID % 6;
+    int corner = gl_VertexIndex % 6;
     vec3 org = p.orgHalf.xyz;
     float h = p.orgHalf.w;
     float c = p.csSoft.x, s = p.csSoft.y;
@@ -131,7 +109,7 @@ void main()
         r *= k;
         u *= k;
     }
-#ifdef PARTICLE_WASTE
+#if PARTICLE_WASTE
     {
         float across = PixelScale / max(centre.w, 1e-4);
         bool big = centre.w > 0.0 && 4.0 * length(r) * length(u) * across * across >= WasteBig * ViewSize.x * ViewSize.y;
@@ -164,7 +142,7 @@ void main()
             return;
         }
     }
-#ifdef PARTICLE_RETRO_GRID
+#if PARTICLE_RETRO_GRID
     // UV.x follows u, UV.y follows r. Use the dual basis rather than assuming perpendicular
     // axes: this also handles stretched streaks and any non-orthogonal camera basis.
     float area = length(cross(u, r));
@@ -177,7 +155,7 @@ void main()
 #endif
     vec2 sg = signs[corner];
     vec2 sampleUV = vec2(sg.x > 0.0 ? p.uv.z : p.uv.x, sg.y > 0.0 ? p.uv.w : p.uv.y);
-#ifdef PARTICLE_TRIM
+#if PARTICLE_TRIM
     if(Trim.x > 0.0 && p.flags.y >= 0.0)
     {
         vec4 support = Support[clamp(int(p.flags.y), 0, 15)];
@@ -202,7 +180,7 @@ void main()
             {
                 vec2 blockTexels = vec2(0.0);
                 bool safe = true;
-#ifdef PARTICLE_RETRO_GRID
+#if PARTICLE_RETRO_GRID
                 blockTexels = Trim.y / particleGridScale.xy;
                 safe = particleGridScale.z == 0.0;
 #endif

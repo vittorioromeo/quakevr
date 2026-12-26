@@ -710,7 +710,7 @@ bool bindTexture(glm::vec4 rows[3])
     return true;
 }
 
-bool draw(const glm::vec3& color, const float far, const unsigned distances, const float noise, const float drift, const float clock)
+bool draw(const glm::vec3& color, const float far, const qvk_tex distances, const float noise, const float drift, const float clock)
 {
     // No distances (the Quest's eyes, drawn straight into their swapchain with a depth renderbuffer): the variant that
     // reads the scene's depth where the pixel is, in the tile (questcrash), if the driver has it.
@@ -746,9 +746,7 @@ bool draw(const glm::vec3& color, const float far, const unsigned distances, con
     int    prevVp[4] = {0, 0, 0, 0};
     if (distances && glprogs.amb_sunvol_composite)
     {
-        unsigned sc = 0, sd = 0;
-        int      ss = 0;
-        prevFbo     = VR_SceneTarget(&sc, &sd, &ss, prevVp);
+        prevFbo = gfx::sceneFramebuffer();
         R_SceneViewport(prevVp);
         const int               hw = za::max(1, (prevVp[2] + 1) / 2);
         const int               hh = za::max(1, (prevVp[3] + 1) / 2);

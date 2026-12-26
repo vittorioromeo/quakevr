@@ -1,0 +1,25 @@
+--- lighting/clusters.comp
++++ lighting/clusters.comp
+@@ -5,6 +5,5 @@
+ 
+-#define LIGHT_CLUSTER_IMAGE_MODE writeonly
+-#include "lighting/cluster_image.glsl"
++QVR_STORE(0, rg32ui) writeonly uimage3D LightClusters;
+ 
+-layout(std140, binding=1) uniform InputUBO
++QVR_BLOCK
+ {
+@@ -12,2 +11,3 @@
+ 	mat4	View;
++	int		FirstSlice; // the second eye's: LIGHT_TILES_Z (lighting/cluster_image.glsl)
+ };
+@@ -90,3 +90,3 @@
+ 	{
+-		imageStore(LightClusters, ivec3(gid), uvec4(0u));
++		imageStore(LightClusters, ivec3(gid) + ivec3(0, 0, FirstSlice), uvec4(0u));
+ 		return;
+@@ -130,3 +130,3 @@
+ 			clustermask[i >> 5u] |= 1u << (i & 31u);
+-	imageStore(LightClusters, ivec3(gid), uvec4(clustermask[0], clustermask[1], 0u, 0u));
++	imageStore(LightClusters, ivec3(gid) + ivec3(0, 0, FirstSlice), uvec4(clustermask[0], clustermask[1], 0u, 0u));
+ }

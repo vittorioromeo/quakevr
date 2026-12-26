@@ -8,13 +8,14 @@
 // RetroBegin picks the pixel's set (Retro, 0 none) and its grid; RetroSample reads a texture through it (colour,
 // palette with quant), RetroAux a bump or specular map (blended by P1.w). Derivatives come from the caller (taken
 // before any discard): only textureLod and textureGrad here.
-layout(std140, binding=3) uniform RetroUBO
+QVR_VIEW_BLOCK(QVR_VB_RETRO) RetroUBO
 {
 	vec4	RetroInfo; // x 1: on (vr_retro); y 1: the palette's table is there
 	uvec4	RetroPal[64]; // Quake's palette, RGB8 packed, four to a uvec4
 	vec4	RetroSets[192]; // QVR_RETRO_MAX_SETS sets of 3 (vr_retro.h)
+	QVR_TEX	RetroLUT_; // 128 x 128 x 128: the palette's entry nearest to a colour
 };
-layout(binding=QVR_RETRO_LUT) uniform usampler3D RetroLUT;
+#define RetroLUT QVR_U3D(RetroLUT_)
 int Retro = 0; // the pixel's set (0: none)
 vec4 RetroP0 = vec4(0.0), RetroP1 = vec4(0.0), RetroP2 = vec4(0.0);
 vec2 RetroGrid = vec2(1.0); // blocks across the texture (s, t)
@@ -80,22 +81,5 @@ vec4 RetroQuantPremul(vec4 c, vec2 cell)
 		c.rgb = RetroQuant(c.rgb / k, cell) * k;
 	return c;
 }
-// the functions reading a texture, twice where the world's textures are in arrays (QVR_WORLD_ARRAYS: the bound
-// path's array twins, vr/vr_worldarrays.cpp): for sampler2D, then for sampler2DArray (the layer: WLayer, the call's,
-// the same in all four of its arrays). `funcs` names the sampler type QVR_S and wraps each coordinate in QVR_UV().
-#define QVR_S sampler2D
-#define QVR_UV(x) (x)
+#include "common/texture_form.glsl"
 #include "common/retro_samplers.glsl"
-#undef QVR_S
-#undef QVR_UV
-#ifdef QVR_WORLD_ARRAYS
-#ifndef QVR_WLAYER_DECL
-#define QVR_WLAYER_DECL
-float WLayer = 0.0;
-#endif
-#define QVR_S sampler2DArray
-#define QVR_UV(x) vec3(x, WLayer)
-#include "common/retro_samplers.glsl"
-#undef QVR_S
-#undef QVR_UV
-#endif

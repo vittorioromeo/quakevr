@@ -7,6 +7,8 @@
 // takes TAA's place (the resolve) and the upscaler's (no resample after it). The NVIDIA code lives in the optional
 // module qvr_dlss.dll (vr/dlss/qvr_dlss_abi.h); NVIDIA's nvngx_dlss.dll is loaded from next to the exe, never shipped.
 
+#include "r_passes.h"
+
 namespace qvr::dlss
 {
 
@@ -34,15 +36,16 @@ namespace qvr::dlss
 // The Halton jitter's phase count for the mode: 8 x (display/render)^2.
 [[nodiscard]] int jitterPhases();
 
-// One frame (VR_TemporalResolve, the flat view): the inputs copied, DLSS evaluated, its output written into
-// `sceneFbo`'s colour at the window view's size. False: it failed (the reason kept; TAA resolves instead this frame).
+// One frame (VR_TemporalResolve, the flat view): the inputs copied (`target`'s scene, depth, motion vectors and
+// reactive marks), DLSS evaluated, its output written into the scene's colour at the window view's size. False: it
+// failed (the reason kept; TAA resolves instead this frame).
 struct Inputs
 {
-    unsigned sceneFbo, colorTex, depthTex, motionTex, maskTex, maskProgram;
-    int      renderWidth, renderHeight;
-    float    jitterX, jitterY; // render pixels
-    bool     reset;
-    bool     reversedZ;
+    r_view_t* target;
+    int       renderWidth, renderHeight;
+    float     jitterX, jitterY; // render pixels
+    bool      reset;
+    bool      reversedZ;
     // the camera (frame generation's): GL's column-major projection and view-projections, unjittered
     const float* proj;
     const float* viewProj;

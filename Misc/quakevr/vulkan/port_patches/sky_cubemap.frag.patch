@@ -1,0 +1,11 @@
+--- sky/cubemap.frag
++++ sky/cubemap.frag
+@@ -4,7 +4,3 @@
+ 
+-QVR_BLOCK
+-{
+-	QVR_TEX Skybox_;
+-};
+-#define Skybox QVR_CUBE(Skybox_)
++#include "sky/cubemap_block.glsl"
+ 

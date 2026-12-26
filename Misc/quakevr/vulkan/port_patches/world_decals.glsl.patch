@@ -1,0 +1,12 @@
+--- world/decals.glsl
++++ world/decals.glsl
+@@ -29,2 +29,9 @@
+ QVR_VIEW_IMAGE(QVR_VI_DECAL_ATLAS) QVR_MP sampler2D DecalAtlas;
++#if !NO_DECAL_RETRO // the retro reads once more, of an image
++#define QVR_IMAGE_FORM 1
++#include "common/texture_form.glsl"
++#include "common/retro_samplers.glsl"
++#undef QVR_IMAGE_FORM
++#include "common/texture_form.glsl"
++#endif
+ 

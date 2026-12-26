@@ -1,0 +1,6 @@
+--- post/postprocess.glsl
++++ post/postprocess.glsl
+@@ -30,3 +30,2 @@
+ #define WaterScene QVR_ARRAY(WaterScene_)
+-#define GradeLUT QVR_3D(GradeLUT_)
+ #define VisorMask QVR_2D(VisorMask_)

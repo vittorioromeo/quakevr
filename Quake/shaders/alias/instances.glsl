@@ -1,3 +1,12 @@
+// The textures of an instance: they may differ inside a draw (QVR_MIXED_TEXTURES)
+#define ALIAS_TEX_SKIN 0
+#define ALIAS_TEX_FULLBRIGHT 1
+#define ALIAS_TEX_NORMAL 2 // the normal map, its heights in a
+#define ALIAS_TEX_SKINMASK 3 // make_skin_masks.py: where skin, gloves, seams are
+#define ALIAS_TEX_GLOVE 4 // a glove's painted layer
+#define ALIAS_TEX_GLOVEHEIGHT 5 // ... its relief
+#define ALIAS_TEX_NAIL 6 // the painted nails' mask
+
 struct InstanceData
 {
 	vec4	WorldMatrix[3];
@@ -32,23 +41,16 @@ struct InstanceData
 	vec4	Barrel; // QVR: a hot gun barrel's glow (vr/vr_hotblade.cpp barrelInstance): x 1 (no mask) or 2 + its mask's first word in BarrelMasks (0: not a barrel), yz its ramp along the rest pose's x (x * y + z), w 1: the mask shown flat (painted)
 	vec4	Recolor[4]; // QVR: an armed humanoid's recolour by its weapon (vr/vr_humlook.cpp): [0] the clothes' colour, its strength; [1] the pack's (a player's clothes, clothhue2: [2].y < 0, a hue shift: hue, saturation, lightness, the saturation's floor); [2] their lightness factors and tint shares (clothes xy, pack zw); [3] x 1 + its mask's first word in HumMasks (0: none), yz the mask's size, w the mask shown
 	vec4	Elite; // QVR: the elite marker (vr/vr_humlook.cpp eliteGlow; ModelRimReflect): rgb its glow times its strength, w its rim power in halves (whole part) and half its fill share (fraction; zero: none)
+	uint	Textures[8]; // its textures (QVR_TEX), in ALIAS_TEX_*'s order
 	ivec4	Motion; // QVR: temporal AA (vr/vr_temporal.cpp): x its vertices' slot this frame in MotionCur, y last frame's in MotionPrev (-1 none), z 1: one of the player's own, drawn at the flatscreen model FOV
 };
 
-#include "common/stereo_views.glsl" // single-pass stereo (multiview twins only)
-layout(std430, binding=1) restrict readonly buffer InstanceBuffer
+#include "common/stereo_views.glsl"
+QVR_BUFFER(1) readonly buffer InstanceBuffer
 {
-// single-pass stereo: the mono view's matrices (QVR_MULTIVIEW)
-#ifdef QVR_MULTIVIEW
-	mat4	ViewProjMono;
-	vec3	EyePosMono;
-#else
-	mat4	ViewProj;
-	vec3	EyePos;
-#endif
 	float	BatchDlightsFlat; // QVR (C5h): 1 the batch's dynamic lights added flat on the CPU (your body, vr_gl_alias_body 2): ModelDynamicLights skips them
-	vec4	Fog;
-	float	ScreenDither;
+	vec4	BatchFog; // (w negative: overbright models)
+	float	BatchScreenDither;
 	float	FlatFovScale; // QVR: flatscreen play's model FOV (vr/vr_flatplay.cpp modelFov): x and y's scale round the view axis, 0 none
 	float	FlatFovNear;
 	float	FlatFovFar;

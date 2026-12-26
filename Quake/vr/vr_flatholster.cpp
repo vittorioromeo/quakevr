@@ -1167,7 +1167,7 @@ HolsterSlot handSlot(int hand)
     return out;
 }
 
-void drawImage(unsigned texture, const glm::vec2& size, const glm::vec3 (&corner)[4], const glm::mat4& mvp, float alpha)
+void drawImage(qvk_tex texture, const glm::vec2& size, const glm::vec3 (&corner)[4], const glm::mat4& mvp, float alpha)
 {
     const gadget::VisorColors colors = gadget::visorColors();
     const glm::vec4           face{colors.face, 0.86f * alpha};
@@ -1533,7 +1533,7 @@ void windowQuad(float qx, float qy, float qw, float qh, const glm::vec4& col, gf
 }
 } // namespace
 
-void drawOnWindow(unsigned texture, const glm::vec2& size, const glm::vec4& rect, float alpha)
+void drawOnWindow(qvk_tex texture, const glm::vec2& size, const glm::vec4& rect, float alpha)
 {
     const float               x0 = rect.x, y0 = rect.y, w = rect.z, h = rect.w, a = alpha;
     const gadget::VisorColors colors = gadget::visorColors();

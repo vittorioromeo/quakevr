@@ -5,7 +5,7 @@
 // strength, reach (an ellipsoid's in radii, a box's in units), -, its model's group), and each eye's screen tiles (the
 // light clusters' 32 x 16, two per uvec4) and depth slices (their 32): which occluders can reach the tile, and the
 // slice. Needs LIGHT_BUFFER's tile counts and the frame data's ZLogScale and ZLogBias.
-layout(std140, binding=2) uniform AOBlock
+QVR_VIEW_BLOCK(QVR_VB_OWN) AOBlock
 {
 	vec4	AOParams; // x the occluders (0: none)
 	vec4	AOOcc[64 * 6];

@@ -1545,7 +1545,7 @@ void registerCommands()
 
 } // namespace qvr::dlightmap
 
-extern "C" unsigned VR_DlightmapTexture(void)
+extern "C" qvk_tex VR_DlightmapTexture(void)
 {
     return qvr::dlightmap::frameActive ? qvr::dlightmap::dlTexture : 0u;
 }

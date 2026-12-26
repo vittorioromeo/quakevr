@@ -514,10 +514,10 @@ void copyToRuntimePanel()
     {
         return;
     }
-    const unsigned image = be->acquirePanelImage(canvas.width, canvas.height);
-    if (image)
+    const qvk_image image = be->acquirePanelImage(canvas.width, canvas.height);
+    if (image.id)
     {
-        gfx::copy(canvas, image);
+        gfx::copy(canvas, 0); // (the image has no name of OpenGL's)
         be->releasePanelImage();
     }
     if (be->frameActive())

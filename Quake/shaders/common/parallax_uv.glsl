@@ -19,8 +19,8 @@ vec2 ParallaxUV(QVR_S tex, vec2 uv, vec2 duvdx, vec2 duvdy, vec3 dpdx, vec3 dpdy
 	vec2 duv = vec2(dot(shift, gu), dot(shift, gv));
 	// the walk from uv - duv * plane (the top) to uv + duv * (1 - plane); the surface never below the texture's average
 	// height (its smallest mip's), so a flat one (all at the top) or one mostly at the top isn't raised over the props
-	float plane = ParallaxPlane > 0. ? min(ParallaxPlane, 1.0 - textureLod(tex, QVR_UV(uv), 16.0).a) : 0.;
-	vec2 size = vec2(textureSize(tex, 0).xy);
+	float plane = ParallaxPlane > 0. ? min(ParallaxPlane, 1.0 - textureLod(QVR_T(tex), QVR_UV(uv), 16.0).a) : 0.;
+	vec2 size = vec2(textureSize(QVR_T(tex), 0).xy);
 	if (uvclamp.z > uvclamp.x || uvclamp.w > uvclamp.y)
 	{
 		vec2 margin = 0.5 / size;
@@ -46,7 +46,7 @@ vec2 ParallaxUV(QVR_S tex, vec2 uv, vec2 duvdx, vec2 duvdy, vec3 dpdx, vec3 dpdy
 	steps = min(ceil(steps * mix(2.0, 0.5, cosa)), 64.0);
 	steps = min(steps, max(4.0, ceil(texels * (Parallax2.x > 0. ? 1.0 : 1.5))));
 	float stepsize = 1.0 / steps;
-	float h = 1.0 - textureGrad(tex, QVR_UV(uv), duvdx, duvdy).a; // how deep the height field is, 0..1
+	float h = 1.0 - textureGrad(QVR_T(tex), QVR_UV(uv), duvdx, duvdy).a; // how deep the height field is, 0..1
 	if (h <= 0.)
 	{
 		ParallaxDist = -over_surface;
@@ -60,7 +60,7 @@ vec2 ParallaxUV(QVR_S tex, vec2 uv, vec2 duvdx, vec2 duvdy, vec3 dpdx, vec3 dpdy
 	{
 		float hs[4];
 		for (int j = 0; j < 4; j++)
-			hs[j] = 1.0 - textureGrad(tex, QVR_UV(uv + duv * (float(i + j) * stepsize)), duvdx, duvdy).a;
+			hs[j] = 1.0 - textureGrad(QVR_T(tex), QVR_UV(uv + duv * (float(i + j) * stepsize)), duvdx, duvdy).a;
 		for (int j = 0; j < 4; j++)
 		{
 			prev = h - ray_depth;
@@ -86,7 +86,7 @@ vec2 ParallaxUV(QVR_S tex, vec2 uv, vec2 duvdx, vec2 duvdy, vec3 dpdx, vec3 dpdy
 	for (int k = 0; k < 8 && k < refine; k++)
 	{
 		float t = a + (b - a) * fa / max(fa - fb, 1e-5);
-		float ft = 1.0 - textureGrad(tex, QVR_UV(uv + duv * t), duvdx, duvdy).a - t;
+		float ft = 1.0 - textureGrad(QVR_T(tex), QVR_UV(uv + duv * t), duvdx, duvdy).a - t;
 		if (ft > 0.)
 		{
 			a = t;

@@ -1363,7 +1363,7 @@ void prepareTexture()
 
 } // namespace
 
-void flush(unsigned decalAtlas)
+void flush(qvk_tex decalAtlas)
 {
     if (atlas.layers > 0 && atlas.size != atlasSizeWanted() && laidOut())
     {

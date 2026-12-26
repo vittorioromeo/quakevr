@@ -16,6 +16,8 @@
 
 #pragma once
 
+#include "vk/qvk.h"
+
 namespace qvr::imgui
 {
 
@@ -31,9 +33,9 @@ bool               ensure();
 bool               beginFrame();
 [[nodiscard]] bool frameOpen();
 
-// A tool's frames go to framebuffer `framebuffer`, a window of width x height pixels, `texels` texels each, not the
-// desktop window (0: the desktop window, the default; only then does a headset session keep ImGui from starting).
-void setPanel(unsigned framebuffer, int width, int height, float texels);
+// A tool's frames go to the image `target`, a window of width x height pixels, `texels` texels each, not the desktop
+// window (width 0: the desktop window, the default; only then does a headset session keep ImGui from starting).
+void setPanel(qvk_image target, int width, int height, float texels);
 // The mouse for the next frame: where it is (-FLT_MAX: nowhere), its button, the wheel's turn. Goes in after the SDL
 // backend's own, so it wins.
 void feedMouse(float x, float y, bool down, float wheel, bool right = false, bool middle = false);
