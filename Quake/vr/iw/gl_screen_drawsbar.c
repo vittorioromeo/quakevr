@@ -127,6 +127,7 @@ static void SCR_DrawSeatPass (int s, int was, const vrect_t *tile_in, int turn)
 		sv->drawnrect = tile;
 		sv->drawnframes++;
 		SCR_SeatPassEnd (&saved);
+		qvk_submit (QVK_WINDOW); // (the next seat writes again into what this one's draws read: its atlas, its light grid, the targets)
 	}
 	VR_ProfileEnd ();
 }

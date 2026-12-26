@@ -26,16 +26,17 @@
 #include "vr/vr_api_render.h"
 #include "q_gl.h"
 #include "q_sdl.h"
+#include "vid.h"
+#include "vr/vr_api_fs.h"
+#include "vr/vr_eyecheck.h"
+#include "vr/vr_gltexels.h"
+#include "vr/vr_profile.h"
 #ifdef _WIN32
 	#include "q_windows.h"
 #endif
 #include "SDL_syswm.h"
 #include "vk/qvk.h"
 #include "vr/vr_api_core.h"
-#include "vr/vr_api_fs.h"
-#include "vr/vr_api_render.h"
-#include "vr/vr_gltexels.h"
-#include "vr/vr_profile.h"
 #include "vr/vr_tracy.h"
 
 // (glquake.h's counting wrappers off: here are the functions themselves)
@@ -2020,6 +2021,86 @@ void		 *glXGetVisualFromFBConfig (void *display, void *config) { return UNUSED (
 int			  glXMakeCurrent (void *display, unsigned long drawable, void *context) { return UNUSED (display), UNUSED (drawable), UNUSED (context), 0; }
 nullproc_t	  glXGetProcAddressARB (const GLubyte *name) { return NullProc ((const char *) name); }
 #endif
+
+// ---- what gl_vidsdl.c was to them ------------------------------------------------------------------------------------------------------
+// The engine's table of GL functions, its state and its wrappers, for the files that still call them. (vr/iw/gl_vidsdl_fbshadow.c too.)
+
+#define QGL_DEFINE_FUNC(ret, name, args) ret (APIENTRYP GL_##name##Func) args = gl##name;
+QGL_ALL_FUNCTIONS (QGL_DEFINE_FUNC)
+#undef QGL_DEFINE_FUNC
+
+qboolean	 gl_buffer_storage_able, gl_multi_bind_able, gl_bindless_able, gl_clipcontrol_able, gl_parallel_compile_able;
+int			 gl_viewport_layer_able;
+int			 gl_stencilbits = 8;
+unsigned	 glstate;
+GLint		 ssbo_align, ubo_align;
+unsigned int gl_attribserial;
+qboolean	 glmarkers; // (vr/vr_profile_client.cpp)
+
+void GL_SetState (unsigned mask)
+{
+	glstate = mask;
+}
+
+void GL_ResetState (void) { glstate = GLS_DEFAULT_STATE; }
+void GL_SampleShading (qboolean on) { UNUSED (on); }
+
+void GL_BeginGroup (const char *name) { VR_GLMarkerBegin (name); }
+void GL_EndGroup (void) { VR_GLMarkerEnd (); }
+void GL_LabelNewFramebuffer (GLuint fbo, const char *name) { glObjectLabel (GL_FRAMEBUFFER, fbo, -1, name); }
+
+GLuint GL_BoundDrawFramebuffer (void) { return state.drawfbo; }
+GLuint GL_BoundReadFramebuffer (void) { return state.readfbo; }
+void   GL_CheckBoundFramebuffers (const char *where) { UNUSED (where); }
+
+void VR_EyeCheckPass (const char *name) { UNUSED (name); } // (vr/vr_stereo.cpp, vr/vr_glsafe.cpp)
+void VR_GLErrorsSay (const char *where) { UNUSED (where); }
+
+qboolean VID_ReplaceWindow (void) { return false; } // (vr/vr_d3dbridge.cpp: a window's way back from Direct3D to GL)
+
+// VID_SetMode's end, once: the one context, and what the files above ask of a driver.
+void VID_NullGLStart (SDL_Window *window)
+{
+#ifdef __ANDROID__
+	const char *const storage = "GL_EXT_buffer_storage", *const clip = "GL_EXT_clip_control";
+#else
+	const char *const storage = "GL_ARB_buffer_storage", *const clip = "GL_ARB_clip_control";
+#endif
+	GLuint vertexarray;
+	SDL_GL_CreateContext (window);
+	VR_GLStartupVendor ((const char *) glGetString (GL_VENDOR), (const char *) glGetString (GL_RENDERER), (const char *) glGetString (GL_VERSION));
+	glmarkers = COM_CheckParm ("-glmarkers") != 0;
+	gl_buffer_storage_able = !COM_CheckParm ("-nobufferstorage") && !VR_GLSafeOff (VR_GLSAFE_BUFFER_STORAGE) && SDL_GL_ExtensionSupported (storage);
+	gl_multi_bind_able = !COM_CheckParm ("-nomultibind") && !VR_GLSafeOff (VR_GLSAFE_MULTI_BIND) && SDL_GL_ExtensionSupported ("GL_ARB_multi_bind");
+	gl_bindless_able = !COM_CheckParm ("-nobindless") && !VR_GLSafeOff (VR_GLSAFE_BINDLESS) && SDL_GL_ExtensionSupported ("GL_ARB_bindless_texture");
+	gl_clipcontrol_able = !COM_CheckParm ("-noclipcontrol") && !VR_GLSafeOff (VR_GLSAFE_CLIP_CONTROL) && SDL_GL_ExtensionSupported (clip);
+	gl_viewport_layer_able =
+		!COM_CheckParm ("-noviewportlayer") && !VR_GLSafeOff (VR_GLSAFE_VIEWPORT_LAYER) && SDL_GL_ExtensionSupported ("GL_ARB_shader_viewport_layer_array");
+	VR_GLLimitsDecide ();
+	VR_GLESInstallForms ();
+	glGenVertexArrays (1, &vertexarray);
+	glBindVertexArray (vertexarray);
+	glGetIntegerv (GL_SHADER_STORAGE_BUFFER_OFFSET_ALIGNMENT, &ssbo_align);
+	glGetIntegerv (GL_UNIFORM_BUFFER_OFFSET_ALIGNMENT, &ubo_align);
+	ssbo_align = q_max (ssbo_align, VR_GLTexelsAlign ()) - 1;
+	--ubo_align;
+	glClipControl (GL_LOWER_LEFT, GL_ZERO_TO_ONE);
+	glDepthFunc (gl_clipcontrol_able ? GL_GEQUAL : GL_LEQUAL);
+	glFrontFace (GL_CW);
+	glEnable (GL_BLEND);
+	glEnable (GL_DEPTH_TEST);
+	glEnable (GL_CULL_FACE);
+	GL_ResetState ();
+}
+
+void VID_NullGLFrame (void) // GL_BeginRendering's
+{
+	GL_ResetState ();
+	GL_ClearBindings ();
+	GL_ClearBufferBindings ();
+	GL_ClearCachedProgram ();
+	glBindFramebuffer (GL_FRAMEBUFFER, GL_NeedsPostprocess () ? framebufs.composite.fbo : 0);
+}
 
 // ---- the texture manager's binding (gl_texmgr.h), for the files that still bind: gl_texmgr.c hands out qvk_tex, which are no names here --
 

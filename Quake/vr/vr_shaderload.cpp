@@ -1,12 +1,13 @@
 #include "vr_svstatus.hpp"
-// vr_shaderload.cpp -- the loading panel while the engine's shaders are queued (gl_shaders.c GL_CreateShadersAsync,
-// QUEST_OPTIMISATIONS.md 6zi): each frame the set pumped (GL_ShadersPump: a few milliseconds of submits, the driver's
-// threads polled), then "Compiling shaders: N / M" with a progress bar drawn on the CPU into a small image (the console
-// font, no shader needed) and shown as the runtime's panel (an OpenXR quad layer: the headset keeps getting frames, no
-// runtime dots) and in the window (a blit: small and centred over its last frame dimmed, flatloadbar2). Nothing else
-// runs meanwhile (host.c _Host_Frame returns after it). The same panel during a map load: the hull's wait for the
-// world's collision (VR_MapLoadingFrame), and the whole load's stages in player words once it has run a second
-// (flatloadbar: qvr::loadbar, VR_LoadCount, VR_LoadPump), flat and VR.
+// vr_shaderload.cpp -- the loading panel while the pipelines of the start are made (Quake/shaders/pipelines.txt, the
+// groups; vk/vk_pipeline.c: on the job threads) and while the engine's shaders are queued (gl_shaders.c
+// GL_CreateShadersAsync): "Compiling shaders: N / M" with a progress bar drawn on the CPU into a small image (the
+// console font) and shown as the runtime's panel (an OpenXR quad layer: the headset keeps getting frames, no runtime
+// dots) and in the window (small and centred over its last frame dimmed, flatloadbar2). Nothing else runs meanwhile
+// (host.c _Host_Frame returns after it). The same panel during a map load: the hull's wait for the world's collision (VR_MapLoadingFrame),
+// and the whole load's stages in player words once it has run a second (flatloadbar: qvr::loadbar, VR_LoadCount,
+// VR_LoadPump), flat and VR. Each of its frames is one of the core's own: what the load has recorded ends before it
+// (qvk_frame_end), so a range of the frame's memory (qvk_upload) isn't kept over a call that may draw it.
 
 #include "q_types.h"
 #include "vr_backend.hpp"
@@ -25,13 +26,15 @@
 #include "image.h"
 #include "glquake.h"
 #include "host.h"
+#include "r_passes.h"
 #include "vr_main.hpp"
 #include "vr_mem.hpp"
 #include "vr_startlog.hpp"
 
 #include "vr_api_host.h"
 #include "vr_api_runtime.h"
-#include "q_gltypes.h"
+#include "qvk_pipelines.h"
+#include "qvk_programs.h"
 
 #include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/SizeT.hpp"
@@ -39,6 +42,9 @@
 #include "Zancle/Base/Strncmp.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/MinMax.hpp"
+
+// vk/vk_selftest_window.c, for vr_load_panel_wrapped: how a picture lies in a runtime's image.
+extern "C" void vk_window_runtimes(void (*draw)(qvk_image to), const byte* rows, int w, int h, int wrong[3]);
 
 namespace
 {
@@ -50,20 +56,24 @@ constexpr double pumpBudget  = 0.008; // seconds of submits a frame (one program
 struct LoadState
 {
     unsigned char pixels[imageWidth * imageHeight * 4]{}; // RGBA, bottom row first (GL's)
-    GLuint        windowTexture = 0, windowFbo = 0;       // the window's copy (a blit)
-    GLuint   backdropTexture = 0, backdropFbo = 0; // the window's last frame before the panel, dimmed (flatloadbar2)
-    int      backdropW = 0, backdropH = 0;         // its size (0: none, black)
-    unsigned backdropFrame  = 0;                   // the frame it was taken from (VID_LoadingLastFrame; 0: none)
-    char     windowShot[64] = "";    // vr_load_panel_shot: the window's next image saved too, as screenshots/<this>
-    bool     firstShown     = false; // the first loading frame noted in the start-up trace
-    double   started        = 0.0;   // its time (Sys_DoubleTime)
-    int      frames = 0, panelFrames = 0,
-             windowFrames = 0;         // this set's loading frames; those shown in the headset, in the window
-    double   swapped      = 0.0;       // s in the window's swaps (since the map load's start: its end line)
-    int      lastDone = -1, steps = 0; // the progress seen: how many times it moved
-    bool     earlyStarted = false;     // the VR session started for it (qvr::startForLoading)
+    qvk_image     panel{};                                // them
+    qvk_image     backdrop{};           // the window's last frame before the panel (flatloadbar2; none: black)
+    float         backdropLight  = 0.f; // ... its brightness under the panel
+    unsigned      backdropFrame  = 0;   // ... the frame it was taken from (VID_LoadingLastFrame; 0: none)
+    char          windowShot[64] = "";  // vr_load_panel_shot: the window's next image saved too, as screenshots/<this>
+    bool          firstShown     = false; // the first loading frame noted in the start-up trace
+    double        started        = 0.0;   // its time (Sys_DoubleTime)
+    int           frames = 0, panelFrames = 0,
+                  windowFrames = 0;         // this set's loading frames; those shown in the headset, in the window
+    double        swapped      = 0.0;       // s in the window's presents (since the map load's start: its end line)
+    int           lastDone = -1, steps = 0; // the progress seen: how many times it moved
+    bool          earlyStarted = false;     // the VR session started for it (qvr::startForLoading)
+    bool          starting     = false;     // the start's pipelines are being made
+    int           pipelines    = 0;         // ... how many they are
 };
 LoadState load;
+
+constexpr double earlyAfter = 0.5; // s of the start's pipelines after which the VR session is started for them (from the cache: less)
 
 // The window's pixels read back (the backdrop, the window's shot: the main thread, used within the call).
 struct PanelScratch
@@ -172,11 +182,64 @@ void drawImage(int done, int total, const char* last, double seconds)
                                : va("%.0f s", seconds));
 }
 
-void upload(GLuint texture)
+// A frame is being drawn (a load's first one still counts its stages), or a pass is open: the panel would end the
+// core's frame under those who draw. That frame shows a picture itself.
+[[nodiscard]] bool othersDraw()
 {
-    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, texture);
-    glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
-    glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, imageWidth, imageHeight, GL_RGBA, GL_UNSIGNED_BYTE, load.pixels);
+    return VID_FrameBegun() || R_OpenPass(nullptr);
+}
+
+// The pixels into the panel's picture, in a frame of the core's own.
+void upload()
+{
+    VID_EndCoreFrame();
+    const qvk_image_desc desc{.name = "loading panel", .format = QVK_RGBA8, .width = imageWidth, .height = imageHeight};
+    qvk_image_ensure(&load.panel, &desc);
+    qvk_image_write(load.panel, 0, 0, qvk_rect{0, 0, imageWidth, imageHeight}, load.pixels, imageWidth * 4);
+}
+
+constexpr qvk_state pictureState{.program = QVK_PICTURE, .vertex = QVK_V_NONE, .cull = QVK_CULL_NONE};
+
+// A whole picture at x, y, w x h of a target of `size`, its brightness scaled. Drawn sharp at half its size, a pixel's middle lies
+// just between two texels: moved a sixteenth of one, so that it is always the upper right one, as OpenGL's blit took it.
+void drawPicture(qvk_cmd* c, qvk_image picture, qvk_sampler filter, const qvk_rect& at, const qvk_image_desc& size, float light)
+{
+    const float             w = static_cast<float>(size.width), h = static_cast<float>(size.height);
+    const qvk_image_desc*   from = qvk_image_info(picture);
+    const float             u    = filter == QVK_NEAREST ? 0.0625f / static_cast<float>(from->width) : 0.f;
+    const float             v    = filter == QVK_NEAREST ? 0.0625f / static_cast<float>(from->height) : 0.f;
+    const qvk_block_picture block{
+        .Place    = {static_cast<float>(at.x) / w,
+                     static_cast<float>(at.y) / h,
+                     static_cast<float>(at.x + at.w) / w,
+                     static_cast<float>(at.y + at.h) / h},
+        .Part     = {u, v, 1.f + u, 1.f + v},
+        .Tint     = {light, light, light, 1.f},
+        .Picture_ = qvk_sample(picture, filter),
+    };
+    const qvk_draw_desc draw{.state = &pictureState, .block = &block, .blocksize = sizeof(block), .count = 6};
+    qvk_draw(c, &draw);
+}
+
+// (cleared, not only discarded: a picture whose pipeline isn't made yet is left out)
+[[nodiscard]] qvk_cmd* beginPanelPass(qvk_stream stream, const char* name, qvk_image to, bool flipped)
+{
+    qvk_pass pass{.name = name, .flipped = flipped};
+    pass.color[0]          = {.image = to, .load = QVK_CLEAR};
+    pass.color[0].clear[3] = 1.f;
+    qvk_cmd* const c       = R_BeginPass(stream, &pass, 1, nullptr);
+    const qvk_view view{};
+    qvk_set_view(c, &view);
+    return c;
+}
+
+// The panel over the whole of a runtime's image.
+void drawInRuntimesImage(qvk_image image)
+{
+    const qvk_image_desc size = *qvk_image_info(image);
+    qvk_cmd* const       c    = beginPanelPass(QVK_EYES, "loading panel (headset)", image, true);
+    drawPicture(c, load.panel, QVK_LINEAR, qvk_rect{0, 0, size.width, size.height}, size, 1.f);
+    R_EndPass(c);
 }
 
 // The headset: the image into the runtime's panel (its quad layer) and the frame ended with no eyes.
@@ -190,7 +253,7 @@ void toHeadset()
     const qvk_image image = qvr::frameState().shouldRender ? be->acquirePanelImage(imageWidth, imageHeight) : qvk_image{};
     if (image.id)
     {
-        upload(0); // (the image has no name of OpenGL's)
+        drawInRuntimesImage(image);
         be->releasePanelImage();
         load.panelFrames++;
     }
@@ -200,83 +263,59 @@ void toHeadset()
     be->endFrame(covered);
 }
 
-// The window's w x h pixels from `buffer` (GL_FRONT / GL_BACK of the window's framebuffer, bound for reading) into the
-// scratch (RGBA, bottom row first), each scaled by `shift` (1: halved) and made opaque.
-[[nodiscard]] za::Vector<unsigned char>& readWindow(int w, int h, GLenum buffer, int shift)
+// The window's w x h pixels, opaque, into the scratch (RGBA, bottom row first).
+[[nodiscard]] za::Vector<unsigned char>& readWindow(int w, int h)
 {
     za::Vector<unsigned char>& px = shaderloadScratch.window;
     px.clear();
     px.resize(static_cast<za::SizeT>(w) * static_cast<za::SizeT>(h) * 4, static_cast<unsigned char>(0));
-    glReadBuffer(buffer);
-    glReadPixels(0, 0, w, h, GL_RGBA, GL_UNSIGNED_BYTE, px.data());
-    glReadBuffer(GL_BACK);
-    const unsigned keep = shift ? 0x7f7f7f7fu : 0xffffffffu, opaque = rgba(0, 0, 0);
-    for (za::SizeT i = 0; i < px.size(); i += 4)
+    if (!qvk_read(qvk_window_image(), 0, 0, qvk_rect{0, 0, w, h}, QVK_RGBA8, px.data()))
     {
-        unsigned v;
-        ZA_MEMCPY(&v, px.data() + i, 4);
-        v = ((v >> shift) & keep) | opaque;
-        ZA_MEMCPY(px.data() + i, &v, 4);
+        Con_SafePrintf("loading panel: the window's picture can't be read\n");
+    }
+    for (za::SizeT i = 3; i < px.size(); i += 4)
+    {
+        px[i] = 255;
     }
     return px;
 }
 
 // The panel's backdrop (flatloadbar2, his words: "the previous screen (e.g. console) visible underneath"): the window's
-// last frame (the console, a menu, the map before: a load draws none), taken when the panel first shows after it and
-// halved in brightness (a 50% black over it), then put under each of the panel's frames. Read once a load from the
-// buffer that holds it (VID_LoadingLastFrame), so a frame of the panel never dims what it drew itself, whichever of the
-// window's two buffers it lands in. None (the start's shaders: nothing drawn yet): black.
-void takeBackdrop(int w, int h)
+// last frame (the console, a menu, the map before: a load draws none), copied when the panel first shows after it, once a
+// load, then put under each of the panel's frames at half its brightness (a 50% black over it). None (the start's
+// pipelines: nothing drawn yet): black.
+void takeBackdrop()
 {
-    int            buffer = GL_BACK;
-    const unsigned frame  = VID_LoadingLastFrame(&buffer);
+    const unsigned frame = VID_LoadingLastFrame();
     if (frame == load.backdropFrame)
     {
         return; // (the same frame: kept; the window resized meanwhile: stretched to it)
     }
     load.backdropFrame = frame;
-    load.backdropW = load.backdropH = 0;
     if (!frame)
     {
         return;
     }
-    const double started = Sys_DoubleTime();
-    const za::Vector<unsigned char>& px = readWindow(w, h, static_cast<GLenum>(buffer), qvr::gatetransition::covers() ? 0 : 1);
-    if (!load.backdropTexture)
-    {
-        glGenTextures(1, &load.backdropTexture);
-        GL_GenFramebuffersFunc(1, &load.backdropFbo);
-    }
-    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, load.backdropTexture);
-    glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, px.data());
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-    GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, load.backdropFbo);
-    GL_FramebufferTexture2DFunc(GL_READ_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, load.backdropTexture, 0);
-    GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, 0);
-    load.backdropW = w;
-    load.backdropH = h;
+    const qvk_image window = qvk_window_image();
+    qvk_image_desc  desc   = *qvk_image_info(window);
+    desc.name              = "loading panel's backdrop";
+    desc.use               = QVK_COPIED;
+    qvk_image_ensure(&load.backdrop, &desc);
+    qvk_copy(qvk_stream_cmd(QVK_WINDOW), load.backdrop, 0, 0, 0, 0, window, 0, 0, qvk_rect{0, 0, desc.width, desc.height});
+    load.backdropLight = qvr::gatetransition::covers() ? 1.f : 0.5f;
     if (developer.value) // (a safe print: no redraw from inside the panel's frame)
     {
-        Con_SafePrintf("loading panel: the window's last frame (%dx%d, the %s buffer) taken as its backdrop in %.1f ms\n",
-                       w,
-                       h,
-                       buffer == GL_FRONT ? "front" : "back",
-                       (Sys_DoubleTime() - started) * 1000.0);
+        Con_SafePrintf("loading panel: the window's last frame (%dx%d) taken as its backdrop\n", desc.width, desc.height);
     }
 }
 
-// The backdrop's texture given back (the load over); its frame kept, so the panel's own frames never become one.
+// The backdrop given back (the load over); its frame kept, so the panel's own frames never become one.
 void dropBackdrop()
 {
-    if (load.backdropTexture)
+    if (load.backdrop.id)
     {
-        GL_DeleteFramebuffersFunc(1, &load.backdropFbo);
-        GL_DeleteNativeTexture(load.backdropTexture); // (the bind cache forgets it: bound by GL_BindNative)
-        load.backdropTexture = load.backdropFbo = 0;
+        qvk_image_destroy(&load.backdrop);
     }
-    load.backdropW = load.backdropH = 0;
 }
 
 // The panel's width in a w x h window (his words: "much smaller, centered"): a third of the window at most, scaled
@@ -288,107 +327,51 @@ void dropBackdrop()
     return most < imageWidth ? imageWidth / 2 : imageWidth * (most / imageWidth);
 }
 
-// The window: its last frame dimmed (takeBackdrop), the image blitted over it, centred, then shown.
+// The window: its last frame dimmed (takeBackdrop), the image over it, centred, then shown. Ends the core's frame.
 void toWindow()
 {
-    if (VR_NoWindow())
-    {
-        return;
-    }
-    if (!load.windowTexture)
-    {
-        glGenTextures(1, &load.windowTexture);
-        GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, load.windowTexture);
-        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, imageWidth, imageHeight, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-        GL_GenFramebuffersFunc(1, &load.windowFbo);
-        GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, load.windowFbo);
-        GL_FramebufferTexture2DFunc(GL_READ_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, load.windowTexture, 0);
-    }
-    upload(load.windowTexture);
     int w = 0, h = 0;
     VID_LoadingSize(&w, &h);
-    if (w <= 0 || h <= 0)
+    if (!VR_NoWindow() && w > 0 && h > 0)
     {
-        return;
-    }
-    // (mid-load, between a load's own GL work: the state this changes put back after it)
-    GLint   viewport[4] = {}, drawFbo = 0, readFbo = 0;
-    GLfloat clearColour[4] = {};
-    glGetIntegerv(GL_VIEWPORT, viewport);
-    glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &drawFbo);
-    glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &readFbo);
-    glGetFloatv(GL_COLOR_CLEAR_VALUE, clearColour);
-    const GLboolean scissor = glIsEnabled(GL_SCISSOR_TEST);
-    GL_BindFramebufferFunc(GL_FRAMEBUFFER, 0);
-    glDisable(GL_SCISSOR_TEST);
-    glViewport(0, 0, w, h);
-    takeBackdrop(w, h);
-    if (load.backdropW > 0)
-    {
-        GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, load.backdropFbo);
-        GL_BlitFramebufferFunc(0,
-                               0,
-                               load.backdropW,
-                               load.backdropH,
-                               0,
-                               0,
-                               w,
-                               h,
-                               GL_COLOR_BUFFER_BIT,
-                               load.backdropW == w && load.backdropH == h ? GL_NEAREST : GL_LINEAR);
-    }
-    else
-    {
-        glClearColor(0.f, 0.f, 0.f, 1.f);
-        glClear(GL_COLOR_BUFFER_BIT);
-    }
-    // (over the hub's portal's picture, which stays as it is: half as large, at its foot)
-    const bool low = qvr::gatetransition::covers();
-    const int  dw  = low ? panelWidth(w, h) / 2 : panelWidth(w, h);
-    const int  dh  = dw * imageHeight / imageWidth;
-    const int  dy  = low ? h / 24 : (h - dh) / 2;
-    GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, load.windowFbo);
-    GL_BlitFramebufferFunc(0,
-                           0,
-                           imageWidth,
-                           imageHeight,
-                           (w - dw) / 2,
-                           dy,
-                           (w - dw) / 2 + dw,
-                           dy + dh,
-                           GL_COLOR_BUFFER_BIT,
-                           low ? GL_LINEAR : GL_NEAREST);
-    GL_BindFramebufferFunc(GL_FRAMEBUFFER, 0);
-    if (load.windowShot[0]) // (a test aid: what the window shows, before it is shown)
-    {
-        char path[MAX_OSPATH];
-        q_snprintf(path, sizeof(path), "%s/screenshots/%s", com_gamedir, load.windowShot);
-        COM_CreatePath(path);
-        const bool saved = Image_WritePNGPath(path, readWindow(w, h, GL_BACK, 0).data(), w, h, 32, false);
-        Con_SafePrintf("loading panel: %s screenshots/%s (the window, %dx%d: the panel %dx%d, %s)\n",
-                       saved ? "saved" : "couldn't save",
-                       load.windowShot,
-                       w,
-                       h,
-                       dw,
-                       dh,
-                       load.backdropW > 0 ? "over the last frame dimmed" : "on black");
-        load.windowShot[0] = '\0';
+        takeBackdrop();
+        // (over the hub's portal's picture, which stays as it is: half as large, at its foot)
+        const bool           low  = qvr::gatetransition::covers();
+        const int            dw   = low ? panelWidth(w, h) / 2 : panelWidth(w, h);
+        const int            dh   = dw * imageHeight / imageWidth;
+        const int            dy   = low ? h / 24 : (h - dh) / 2;
+        const qvk_image      to   = qvk_window_image();
+        const qvk_image_desc size = *qvk_image_info(to);
+        qvk_cmd* const       c    = beginPanelPass(QVK_WINDOW, "loading panel (window)", to, false);
+        if (load.backdrop.id)
+        {
+            const qvk_image_desc* from = qvk_image_info(load.backdrop);
+            const bool            same = from->width == w && from->height == h;
+            drawPicture(c, load.backdrop, same ? QVK_NEAREST : QVK_LINEAR, qvk_rect{0, 0, w, h}, size, load.backdropLight);
+        }
+        drawPicture(c, load.panel, low ? QVK_LINEAR : QVK_NEAREST, qvk_rect{(w - dw) / 2, dy, dw, dh}, size, 1.f);
+        R_EndPass(c);
+        if (load.windowShot[0]) // (a test aid: what the window shows, before it is shown)
+        {
+            char path[MAX_OSPATH];
+            q_snprintf(path, sizeof(path), "%s/screenshots/%s", com_gamedir, load.windowShot);
+            COM_CreatePath(path);
+            const bool saved = Image_WritePNGPath(path, readWindow(w, h).data(), w, h, 32, false);
+            Con_SafePrintf("loading panel: %s screenshots/%s (the window, %dx%d: the panel %dx%d, %s)\n",
+                           saved ? "saved" : "couldn't save",
+                           load.windowShot,
+                           w,
+                           h,
+                           dw,
+                           dh,
+                           load.backdrop.id ? "over the last frame dimmed" : "on black");
+            load.windowShot[0] = '\0';
+        }
+        load.windowFrames++;
     }
     const double swapStart = Sys_DoubleTime();
     VID_LoadingSwap();
     load.swapped += Sys_DoubleTime() - swapStart;
-    load.windowFrames++;
-    GL_BindFramebufferFunc(GL_DRAW_FRAMEBUFFER, static_cast<GLuint>(drawFbo));
-    GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, static_cast<GLuint>(readFbo));
-    glViewport(viewport[0], viewport[1], viewport[2], viewport[3]);
-    glClearColor(clearColour[0], clearColour[1], clearColour[2], clearColour[3]);
-    if (scissor)
-    {
-        glEnable(GL_SCISSOR_TEST);
-    }
 }
 
 // One frame of a map load's panel (the hull's wait and the whole load's stages: shared): drawn, into the headset (VR
@@ -401,6 +384,7 @@ int mapPanelFrame(const char* heading, const char* detail, double share, const c
     }
     constexpr int barSteps = 1000;
     drawPanel(heading, static_cast<int>(za::max(0.0, za::min(share, 1.0)) * barSteps), barSteps, detail, footer);
+    upload();
     int shown = 0;
     if (qvr::loadingFrameBegin())
     {
@@ -436,9 +420,47 @@ void savePanel(const char* file, double share, const char* heading)
 
 } // namespace
 
+// vr_load_panel_wrapped, a test after a load: the last panel as the headset gets it, in an image that stands for the runtime's.
+extern "C" void VR_LoadPanelWrapped_f(void)
+{
+    int wrong[3]{};
+    upload();
+    vk_window_runtimes(drawInRuntimesImage, load.pixels, imageWidth, imageHeight, wrong);
+    Con_SafePrintf("vr_load_panel_wrapped: %s: %d pixels wrong read as GL's rows, %d from the image's top (upside down: %d)\n",
+                   !wrong[0] && !wrong[1] && wrong[2] > 1000 ? "PASS" : "FAIL",
+                   wrong[0],
+                   wrong[1],
+                   wrong[2]);
+}
+
+// The start's pipelines asked for, those of the play once they are done (it goes on with these being made).
+// -vkwarm <group>: another group waited for (play: a first start on a slow headset, for this panel's tests).
+extern "C" void VR_PipelinesStart(void)
+{
+    const int warm = COM_CheckParm("-vkwarm");
+    qvk_pipelines_warm(qvk_pipelines_txt, warm && warm + 1 < com_argc ? com_argv[warm + 1] : "start");
+    load.pipelines = qvk_pipelines_left();
+    load.starting  = true;
+}
+
+extern "C" int VR_PipelinesPending(void)
+{
+    if (load.starting && !qvk_pipelines_left())
+    {
+        load.starting = false;
+        qvk_pipelines_warm(qvk_pipelines_txt, qvk_device()->tiler ? "quest" : "play");
+        if (!GL_ShadersCompiling() && load.firstShown)
+        {
+            VR_ShadersLoaded(load.pipelines, load.frames, (Sys_DoubleTime() - load.started) * 1000.0, 0.0, 0.0);
+        }
+    }
+    return load.starting ? 1 : 0;
+}
+
 extern "C" int VR_ShadersLoadingFrame(void)
 {
-    if (!GL_ShadersPump(pumpBudget))
+    const bool shaders = GL_ShadersPump(pumpBudget);
+    if (!shaders && !VR_PipelinesPending())
     {
         return 0;
     }
@@ -455,6 +477,12 @@ extern "C" int VR_ShadersLoadingFrame(void)
     int         done = 0, total = 0;
     const char* last = "";
     GL_ShadersProgress(&done, &total, &last);
+    if (!shaders)
+    {
+        total = load.pipelines;
+        done  = za::max(0, total - qvk_pipelines_left());
+        last  = "";
+    }
     if (done != load.lastDone)
     {
         load.steps++;
@@ -464,13 +492,19 @@ extern "C" int VR_ShadersLoadingFrame(void)
     // A program compiled from its sources (a first start, a changed set: seconds, not the cache's fraction of one): the
     // VR session started now, before the configs, so the panel reaches the headset (QUEST_OPTIMISATIONS.md 6zv). All
     // from the cache: the start-up as before (the session after the configs).
-    if (GL_ShadersCompiling() > 0 && qvr::startForLoading())
+    if ((shaders ? GL_ShadersCompiling() > 0 : now - load.started > earlyAfter) && qvr::startForLoading())
     {
         load.earlyStarted = true;
     }
     drawImage(done, total, last, now - load.started);
+    upload();
+    const int before = load.panelFrames;
     toHeadset();
     toWindow();
+    if (load.panelFrames == before) // (nobody paced it: the threads that make them get the processor)
+    {
+        Sys_Sleep(10);
+    }
     return 1;
 }
 
@@ -527,7 +561,7 @@ int mapLoadingWantedImpl()
 
 int mapLoadingFrameImpl(const char* heading, const char* detail, double done, double seconds)
 {
-    if (!VR_MapLoadingWanted())
+    if (!VR_MapLoadingWanted() || othersDraw())
     {
         return 0;
     }
@@ -683,7 +717,7 @@ void pump()
 {
     // (Not inside its own frame: the first frame's early VR start opens "VR backend start", whose pump came here before
     // lastDraw was set and measured a gap from 0, "the longest gap 77235.97 s"; the start's time is the next gap.)
-    if (!bar.active || bar.drawing || !host_initialized || !VR_OnMainThread())
+    if (!bar.active || bar.drawing || !host_initialized || !VR_OnMainThread() || othersDraw())
     {
         return;
     }
@@ -858,7 +892,7 @@ void end()
     {
         Con_SafePrintf(
             "loading panel: %s's load, %.1f s: %d frames (%d in the headset), %.1f ms drawing them (%.1f in the "
-            "window's swaps), the longest gap %.2f s (ending in \"%s\")%s\n",
+            "window's presents), the longest gap %.2f s (ending in \"%s\")%s\n",
             qvr::svstatus::local().mapOr(cl.mapname),
             seconds,
             bar.frames,
@@ -912,5 +946,6 @@ extern "C" int VR_LoadPanelOwnsWindow(void)
 void qvr::loadbar::panel(const char* heading, const char* line, double share, const char* footer)
 {
     drawPanel(heading, static_cast<int>(share * 1000.0), 1000, line, footer);
+    upload();
     toWindow();
 }

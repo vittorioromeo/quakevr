@@ -23,6 +23,9 @@
 #           (a density map), /rate (a shading rate image), /flipped (qvk_pass.flipped), /viewports (16 of them).
 #           Without /flipped it is made not flipped: a line for each, where both are drawn
 
+start  picture                                                                     -           -    NONE|RGBA|-|NONE|TRIANGLES                 window:BGRA8/-/x1/v1/flipped           # vk_window.c: the screen's swapchain
+start  picture                                                                     -           -    NONE|RGBA|-|NONE|TRIANGLES                 window:RGBA8/-/x1/v1                   # vr_shaderload.cpp: the loading panel in the window
+start  picture                                                                     -           -    NONE|RGBA|-|NONE|TRIANGLES                 eye:RGBA8/-/x1/v1/flipped              # vr_shaderload.cpp: the loading panel in the headset
 start  gui                                                                         -           -    ALPHA|RGBA|-|GUI|TRIANGLES                 post:RGB10_A2/D24S8/x1/v1              # gl_draw_group.c:131; start_quest, start_vr
 start  gui                                                                         -           -    ALPHA|RGBA|-|GUI|TRIANGLES                 post:RGBA16F/D32FS8/x1/v1              # gl_draw_group.c:131; start_flat
 start  gui                                                                         -           -    CANVAS|RGBA|-|GUI|TRIANGLES                canvas:RGBA8/-/x1/v1                   # gl_draw_group.c:131; start_quest, start_vr
