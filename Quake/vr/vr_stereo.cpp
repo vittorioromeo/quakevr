@@ -1455,6 +1455,7 @@ void shootEyes(const r_view_t* views, int count, const EyeFrame& f, const qvk_im
     }
     for (int eye = 0; eye < 2; eye++) // (the Quest: is there a picture?)
     {
+        // (qvk_read turns the rows of a runtime's image, ours it reads as they lie: the part is at the first ones)
         const int y = be.eyeImagesOurs() ? 0 : f.imageHeight - f.shownHeight;
         eyecheck::lookAt(eye, images[eye], f.layer(eye), 0, y, f.shownWidth, f.shownHeight);
     }
