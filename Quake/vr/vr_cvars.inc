@@ -4938,10 +4938,10 @@ QVR_CVAR(vr_reload_shell_pairs, "1", CVAR_ARCHIVE)     // 1: the pouch gives two
 // The cell cords (vr_cellcord.cpp; QC vr_reload.qc VR_Reload_Corded; Weapons > Reloading > Cell Cords): a weapon that
 // draws cells held, a coiled cord (the flashlight's Coiled) from its bottom into a cell standing in the ammo pouch (the
 // pouch then gives and shows cells); no cells left, it falls loose off the gun, and plugs back in when there are some.
-QVR_CVAR(vr_cellcord_laser, "1", CVAR_ARCHIVE)         // the laser cannon's (Hipnotic)
-QVR_CVAR(vr_cellcord_hammer, "0", CVAR_ARCHIVE)        // Mjolnir's (Hipnotic)
-QVR_CVAR(vr_cellcord_superaxe, "0", CVAR_ARCHIVE)      // the Super Axe's (MG3)
-QVR_CVAR(vr_cellcord_lance, "1", CVAR_ARCHIVE)         // Dwell's Crystal Lance's (vr_dw_lance_pole: no magazine, from the butt of its pole; dwellweap2)
+QVR_CVAR(vr_cellcord_laser, "1", CVAR_ARCHIVE | QVR_PREF)         // the laser cannon's (Hipnotic)
+QVR_CVAR(vr_cellcord_hammer, "0", CVAR_ARCHIVE | QVR_PREF)        // Mjolnir's (Hipnotic)
+QVR_CVAR(vr_cellcord_superaxe, "0", CVAR_ARCHIVE | QVR_PREF)      // the Super Axe's (MG3)
+QVR_CVAR(vr_cellcord_lance, "1", CVAR_ARCHIVE | QVR_PREF)         // Dwell's Crystal Lance's (vr_dw_lance_pole: no magazine, from the butt of its pole; dwellweap2)
 // Magnetic holsters (QC vr_magholster.qc, vr_magholster.cpp; Immersion > Magnetic Holsters; archive/ROUND22.md, "Magnetic
 // holsters"), as RE4VR's: a hand at a holster with a weapon in it presses the bind button, and the weapon is bound to
 // that holster (pressed again: unbound). Thrown or dropped, it flies back into it on its own once it has been out of the

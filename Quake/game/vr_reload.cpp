@@ -3178,19 +3178,19 @@ float VR_Reload_Corded (float xWeapon)
 	if (xWeapon == 12.0f)
 	{
 		// return cvar_hget(cvarh_vr_cellcord_laser);
-		return qbi::cvar_hget (G->cvarh_vr_cellcord_laser);
+		return bi::clientpref (game::self (), G->cvarh_vr_cellcord_laser);
 	}
 	// if(xWeapon == WID_MJOLNIR)
 	if (xWeapon == 3.0f)
 	{
 		// return cvar_hget(cvarh_vr_cellcord_hammer);
-		return qbi::cvar_hget (G->cvarh_vr_cellcord_hammer);
+		return bi::clientpref (game::self (), G->cvarh_vr_cellcord_hammer);
 	}
 	// if(xWeapon == WID_SUPERAXE)
 	if (xWeapon == 18.0f)
 	{
 		// return cvar_hget(cvarh_vr_cellcord_superaxe);
-		return qbi::cvar_hget (G->cvarh_vr_cellcord_superaxe);
+		return bi::clientpref (game::self (), G->cvarh_vr_cellcord_superaxe);
 	}
 	// return FALSE;
 	return 0.0f;
@@ -3232,7 +3232,7 @@ void VR_Reload_PlayerFrame ()
 		t2 = corded != 0.0f;
 		if (!QI (t2))
 		{
-			t2 = qbi::cvar_hget (G->cvarh_vr_cellcord_lance);
+			t2 = bi::clientpref (game::self (), G->cvarh_vr_cellcord_lance);
 			t6 = QI (t2 != 0.0f);
 			if (t6)
 			{
