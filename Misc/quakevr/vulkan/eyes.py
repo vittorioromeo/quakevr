@@ -46,7 +46,7 @@ FORMS = [
     ("two_1x", "vr_mock_eye_layers 1;vr_stereo_single 0", dict(layered=False, samples=1)),
     ("gates", "vid_fsaa 4;vr_allpasses gates;vr_window_view 2;vr_spectator_rate 1", dict(layered=False, gates=True, spectator=True)),
     ("gates_one", "vr_mock_eye_layers 0;vr_stereo_single 1", dict(gates=True, spectator=True, single=True, layered=True)),
-    ("scaled", "vr_allpasses gates;vr_window_view 1;vr_render_scale 0.75", dict(layered=True, scaled=True, single=True)),
+    ("scaled", "vr_allpasses gates;vr_window_view 1;vr_upscale 0;vr_render_scale 0.75", dict(layered=True, scaled=True, single=True)),
     ("scaled_fsr", "vr_upscale 1", dict(layered=True, scaled=True)),
     ("scaled_two", "vr_upscale 0;vr_stereo_single 0", dict(scaled=True)),
 ]
