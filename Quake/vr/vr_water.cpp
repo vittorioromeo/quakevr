@@ -4283,6 +4283,7 @@ using namespace qvr;
 // left it: for the soft particles, the refraction, the foam, the sun volume.
 extern "C" void VR_WaterDistances_Between(r_view_t* v)
 {
+    QVR_GPU_PROFILE("vr scene distances");
     const bool      samples = v->samples > 1;
     const qvk_rect& a       = v->area;
     qvk_pass        pass{};

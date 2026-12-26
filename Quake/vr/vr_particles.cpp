@@ -2959,6 +2959,7 @@ extern "C" void VR_ParticlesHalf_Between(r_view_t* v)
 {
     using namespace qvr;
     using namespace qvr::particles;
+    QVR_GPU_PROFILE("half size");
     const gfx::Texture distances = stateIn(*v).sceneDistances;
     if (scene.half)
     {
@@ -2971,6 +2972,7 @@ extern "C" void VR_ParticlesUnder_Between(r_view_t* v)
 {
     using namespace qvr;
     using namespace qvr::particles;
+    QVR_GPU_PROFILE("reverse order");
     if (scene.under)
     {
         const gfx::State state = stateIn(*v);
