@@ -201,7 +201,7 @@ struct PendingPaint
     int               layer{-1};
     entity_t*         e{nullptr};
     bool              other{false}; // (into the blood that isn't its own)
-    za::Vector<Splat> splats;
+    SplatList splats;
 };
 
 // A paint of burns alone on one layer of your own body or hand, drawn on one of the next frames (ownFrame): where its
@@ -216,8 +216,8 @@ struct LaterPaint
 
 struct WoundScratch
 {
-    za::Vector<Splat> splats; // a wound's, a bloodied head's, a smear's, a splash's (each made and painted at once)
-    za::Vector<Splat> blown;  // a blow's spatter put on the side of what struck (facingBlow)
+    SplatList splats; // a wound's, a bloodied head's, a smear's, a splash's (each made and painted at once)
+    SplatList blown;  // a blow's spatter put on the side of what struck (facingBlow)
     za::Vector<PendingPaint> pending; // the frame's paints not drawn yet (flushPaints), and those being drawn
     za::Vector<PendingPaint> drawing;
     za::Vector<LaterPaint>   later;
@@ -906,7 +906,7 @@ void flushPaints()
     }
     drawing.swap(woundsScratch.pending); // (attach, called here: nothing left to draw first)
     woundsScratch.pending.clear();
-    for (const PendingPaint& p : drawing)
+    for (PendingPaint& p : drawing)
     {
         int        in[2], side[2];
         const int  count = layersOf(p.layer, in, side);
@@ -916,7 +916,9 @@ void flushPaints()
         {
             if (wait)
             {
-                woundsScratch.later.pushBack(LaterPaint{p, in[k], side[k], geom::vec(p.e->origin)});
+                const auto at = geom::vec(p.e->origin);
+                // Only a second layer needs a copy. Transfer the final owner's buffer.
+                woundsScratch.later.pushBack(LaterPaint{k + 1 == count ? ZA_MOVE(p) : p, in[k], side[k], at});
             }
             else
             {
@@ -933,7 +935,7 @@ namespace
 } // namespace
 namespace detail
 {
-void paint(int layer, entity_t* e, const za::Vector<Splat>& splats)
+void paint(int layer, entity_t* e, const SplatList& splats)
 {
     if (splats.empty())
     {
@@ -945,7 +947,11 @@ void paint(int layer, entity_t* e, const za::Vector<Splat>& splats)
     PendingPaint*             to      = nullptr;
     for (PendingPaint& p : pending)
     {
-        to = p.layer == layer && p.e == e && p.other == other ? &p : to;
+        if (p.layer == layer && p.e == e && p.other == other)
+        {
+            to = &p;
+            break;
+        }
     }
     if (!to)
     {
@@ -1631,7 +1637,7 @@ void onLiquid(Mask& m, const Event& ev)
 // A paint is a draw of the whole model into its whole mask, which the Quest loads and stores whole: a burning player's
 // flames, three a half second, were each painted into both hands' masks too, mostly far from them.
 constexpr float    handMargin = 6.f;
-[[nodiscard]] bool splatsReach(const entity_t* e, const PlayerCapsules* caps, const za::Vector<Splat>& splats)
+[[nodiscard]] bool splatsReach(const entity_t* e, const PlayerCapsules* caps, const SplatList& splats)
 {
     if (!caps || !modelmeta::has(e->model, modelmeta::Trait::Hand) || allAtOnce())
     {
@@ -1668,7 +1674,7 @@ constexpr float    handMargin = 6.f;
 } // namespace
 namespace detail
 {
-void bridgeOwnWound(entity_t* source, const za::Vector<Splat>& splats, const selfshot::Capsules* caps)
+void bridgeOwnWound(entity_t* source, const SplatList& splats, const selfshot::Capsules* caps)
 {
     entity_t* own[3]{};
     view::woundTargets(own);
@@ -1741,7 +1747,7 @@ void wound(const Target& t, const Event& ev)
     }
     Mask&              m         = masks[static_cast<za::SizeT>(layer)];
     const float        hotBefore = m.hotLeft;
-    za::Vector<Splat>& splats    = woundsScratch.splats;
+    SplatList& splats    = woundsScratch.splats;
     splats.clear();
     const glm::vec3 dir = glm::length(ev.dir) > 0.1f ? glm::normalize(ev.dir) : glm::vec3{0.f, 0.f, -1.f};
 
@@ -2394,7 +2400,7 @@ void bloodyHead(entity_t& e, int num)
     {
         return;
     }
-    za::Vector<Splat>& splats = woundsScratch.splats;
+    SplatList& splats = woundsScratch.splats;
     splats.clear();
     const float lowZ = surf.lo.z + (surf.hi.z - surf.lo.z) * 0.3f;
     for (int tries = 0; tries < 60 && splats.size() < 6; tries++)
@@ -2661,7 +2667,7 @@ void smearHand(int hand, int blots, float amount, bool theirs)
     {
         return;
     }
-    za::Vector<Splat>& splats = woundsScratch.splats;
+    SplatList& splats = woundsScratch.splats;
     splats.clear();
     const float k = za::clamp(amount, 0.f, 3.f);
     for (int i = 0; i < blots; i++)
@@ -3331,7 +3337,7 @@ void gearFrame()
 // A blow's spatter for what struck (`g`, a held weapon or prop, going along `dir`): a centre inside `g`'s box (the blow's
 // contact as the server finds it: inside what struck, often on your side of its middle) faces none of its sides, or the
 // one facing you; it is put just past where the blow's line leaves the box, so the side that struck takes the blood.
-void facingBlow(const za::Vector<Splat>& splats, const entity_t& g, const glm::vec3& dir, za::Vector<Splat>& out)
+void facingBlow(const SplatList& splats, const entity_t& g, const glm::vec3& dir, SplatList& out)
 {
     out             = splats;
     const float len = glm::length(dir);
@@ -3366,7 +3372,7 @@ void facingBlow(const za::Vector<Splat>& splats, const entity_t& g, const glm::v
 } // namespace
 namespace detail
 {
-void paintOnYou(const za::Vector<Splat>& splats, const glm::vec3& at, float reach, bool gear, const glm::vec3* blow)
+void paintOnYou(const SplatList& splats, const glm::vec3& at, float reach, bool gear, const glm::vec3* blow)
 {
     if (splats.empty())
     {
@@ -3536,7 +3542,7 @@ bool splashOnto(int num, const Splash& s)
     {
         bindWeapon(layer, weapon); // (its blood goes with the weapon)
     }
-    za::Vector<Splat>& splats = woundsScratch.splats;
+    SplatList& splats = woundsScratch.splats;
     splats.clear();
     const bool soaked = s.soak > 0.f && d < s.core + r * 0.5f;
     if (soaked)
@@ -3748,7 +3754,7 @@ void spatterFrom(const Event& ev, int saw)
     const glm::vec3   eye{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
     const float       dEye = glm::distance(eye, at);
     const float       hit  = za::clamp(static_cast<float>(ev.amount) / 20.f, 0.5f, 2.f);
-    za::Vector<Splat> splats;
+    SplatList splats;
     float             reach;
     if (ev.kind == KindMelee && hand >= 0 && dHand < 40.f)
     {
@@ -3853,7 +3859,7 @@ namespace detail
 {
 void gibStrike(const glm::vec3& at, float r, float amount)
 {
-    za::Vector<Splat> splats;
+    SplatList splats;
     splats.pushBack(spatterSplat(at, r + 9.f, r * 0.7f, r + 4.f, za::min(0.15f * amount, 0.9f), 1.f));
     paintOnYou(splats, at, r + 9.f, true);
 }
@@ -3951,7 +3957,7 @@ void armMarks(int hand, int count, float size, float legs, bool lower)
         return;
     }
     const glm::vec3   up{0.f, 0.f, 1.f};
-    za::Vector<Splat> splats;
+    SplatList splats;
     glm::vec3         mid{0.f};
     for (int i = 0; i < count; i++)
     {
@@ -4703,7 +4709,7 @@ bool paintPalm(entity_t* e, int weapon, const glm::vec3& at, float radius, float
         bindWeapon(layer, weapon);
     }
     const float       s = za::clamp(strength, 0.f, 1.f);
-    za::Vector<Splat> splats;
+    SplatList splats;
     splats.pushBack(spatterSplat(at, radius * 1.4f, radius * (0.35f + 0.4f * s), radius, 0.35f + 0.5f * s, 0.8f));
     paint(layer, e, splats);
     return true;
