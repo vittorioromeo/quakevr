@@ -1,0 +1,26 @@
+# core_speed.py's: what each kind of call cost when this was kept (--keep). Place, form, kind; the calls and all threads with the
+# frame's end, a call: as shares of the yardstick (ns to its us), then in ns.
+quest    developer  empty_frame                     0.6198   11.6374       388    7285
+quest    developer  image_write_small               3.8323    4.1166      1874    2013
+quest    developer  image_write_one_a_frame         3.5607   69.7395      2229   38287
+quest    developer  image_write_4mb               589.0450  624.0777    288043  305174
+quest    developer  texture_of_7_levels            71.6070   75.2045     44826   47078
+quest    developer  buffer_write_small              1.9824    3.0720      1239    1920
+quest    developer  buffer_write_1mb              176.3971  216.0619     96842  118618
+quest    developer  draw_same                       0.8405    0.8609       411     421
+quest    developer  draw_new_block                  0.8753    0.8916       428     436
+quest    developer  draw_new_program                2.0944    2.1184      1309    1324
+quest    developer  draw_big_block                  1.6624    1.7120      1039    1070
+quest    developer  draw_big_block_and_vertices     1.8364    1.8712       898     915
+quest    nocheck    empty_frame                     0.7540   15.5495       472    9734
+quest    nocheck    image_write_small               3.6949    4.0064      2313    2508
+quest    nocheck    image_write_one_a_frame         2.4201   70.3850      1515   44061
+quest    nocheck    image_write_4mb               575.5144  612.1550    360272  383209
+quest    nocheck    texture_of_7_levels            57.0560   60.1188     33606   35410
+quest    nocheck    buffer_write_small              2.2380    3.5128      1401    2199
+quest    nocheck    buffer_write_1mb              187.0879  225.1230    117117  140927
+quest    nocheck    draw_same                       0.6198    0.6374       388     399
+quest    nocheck    draw_new_block                  0.7540    0.7700       472     482
+quest    nocheck    draw_new_program                1.6677    1.6885      1044    1057
+quest    nocheck    draw_big_block                  1.5857    1.6214       934     955
+quest    nocheck    draw_big_block_and_vertices     1.8355    1.8770      1149    1175

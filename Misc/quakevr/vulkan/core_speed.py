@@ -6,7 +6,7 @@ writes, small and large, a texture with its levels, draws with the same state, a
 of each, in ns a call: `calls`, the calls themselves on the calling thread; `all`, with the frame's end and every thread of the
 process, the driver's too.
 
-Fails (1) when one has grown by a fifth against core_speed.txt beside this file, which --keep writes anew. A figure is compared as
+Fails (1) when one has grown by a fifth (on a headset by a third) against core_speed.txt beside this file, which --keep writes anew. A figure is compared as
 its share of the yardstick, plain work timed in the same run; the quickest of --runs runs counts; one that is above is measured
 again, twice as often, before it is called grown.
 
@@ -28,7 +28,8 @@ import selftest  # noqa: E402
 
 KEPT = HERE / "core_speed.txt"
 FORMS = {"developer": ("vkselftest", (), ()), "nocheck": ("vkselftest", (), ("-vknocheck",)), "release": ("vkspeed", ("-DQVR_RELEASE", "-DQVK_SPEED"), ())}
-GROWN = 1.2
+GROWN = {"quest": 1.35}  # else a fifth; a headset's clocks follow the load, and two runs of the same differ by up to a fifth
+FIFTH = 1.2
 SLACK = {"calls": 12, "all": 25}  # ns: less than that is the clock's own
 
 
@@ -85,7 +86,7 @@ def grown(best, kept, place, form):
     for name, two in best.items():
         was = kept.get((place, form, name))
         for what, (share, ns) in two.items():
-            if was and share > was[what] * GROWN and ns * (1 - was[what] / share) > SLACK[what]:
+            if was and share > was[what] * GROWN.get(place, FIFTH) and ns * (1 - was[what] / share) > SLACK[what]:
                 out.append((name, what, share, was[what]))
     return out
 

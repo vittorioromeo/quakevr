@@ -10,6 +10,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
+#include <sched.h>
 #include <time.h>
 #endif
 #include "../q_stdinc.h"
@@ -27,6 +28,7 @@
 #define PART	 16	  // a small write's side
 #define BUFFERS	 4
 #define BYTES	 256 // a small write's into a buffer
+#define FRAMES	 16	 // a round of a kind with one call a frame: one alone is too near the clock's own steps
 #define TEXTURES 24	 // made and written with their levels, a round
 
 typedef struct {
@@ -77,6 +79,43 @@ static uint32_t Work (uint32_t n) // plain work: about 1 ns a step
 	return h;
 }
 
+#define YARD 200000 // steps
+
+// Plain work, timed: a headset's clock follows the load, so each figure has one right before it.
+static double Yard (void)
+{
+	const double start = ThreadCpu ();
+	sum += Work (YARD);
+	return ThreadCpu () - start;
+}
+
+static void FastCores (void)
+{
+#if defined(__linux__)
+	long	  most = 0, clocks[64] = {0};
+	int		  k;
+	cpu_set_t set;
+	CPU_ZERO (&set);
+	for (k = 0; k < 64; k++)
+	{
+		char  path[80];
+		FILE *f;
+		q_snprintf (path, sizeof (path), "/sys/devices/system/cpu/cpu%d/cpufreq/cpuinfo_max_freq", k);
+		f = fopen (path, "r");
+		if (f && fscanf (f, "%ld", &clocks[k]) != 1)
+			clocks[k] = 0;
+		if (f)
+			fclose (f);
+		most = q_max (most, clocks[k]);
+	}
+	for (k = 0; k < 64; k++)
+		if (clocks[k] == most)
+			CPU_SET (k, &set);
+	if (most) // (a virtual machine doesn't say)
+		sched_setaffinity (0, sizeof (set), &set);
+#endif
+}
+
 static double SecondsOf (void) // of a unit of the two clocks above
 {
 #if defined(_WIN32)
@@ -113,7 +152,7 @@ static void SmallImages (int kind, int round) // side by side with a row between
 static void OneImage (int kind, int round) // a frame with one small write: what opening the uploads costs
 {
 	(void) kind;
-	qvk_image_write (atlas, 0, 0, (qvk_rect) {round * 20, 900, PART, PART}, rows, 128);
+	qvk_image_write (atlas, 0, 0, (qvk_rect) {round % 40 * 20, 900, PART, PART}, rows, 128);
 }
 
 static void LargeImages (int kind, int round)
@@ -231,8 +270,9 @@ static int Up (const void *a, const void *b)
 void vk_selftest_speed (void)
 {
 	const double unit = SecondsOf ();
-	double		 calls[countof (kinds)][ROUNDS], all[countof (kinds)][ROUNDS], yard[ROUNDS];
+	double		 calls[countof (kinds)][ROUNDS], all[countof (kinds)][ROUNDS], yards[countof (kinds)][ROUNDS], quickest = 1e30;
 	int			 round, k, p = COM_CheckParm ("-speedonly");
+	FastCores ();
 	rows = (byte *) malloc (SIDE * SIDE * 4 + 4096);
 	if (!rows)
 		Sys_Error ("vk_selftest_speed: out of memory");
@@ -259,27 +299,39 @@ void vk_selftest_speed (void)
 
 	for (round = -4; round < ROUNDS; round++) // (the first ones make the pipelines, the staging memory, the ring's chunks)
 	{
-		const double start = ThreadCpu ();
-		sum += Work (200000);
-		if (round >= 0)
-			yard[round] = (ThreadCpu () - start) * unit;
 		for (k = 0; k < (int) countof (kinds); k++)
 		{
-			double thread, process, called;
-			qvk_wait_idle (); // (no figure has the wait for the GPU in it)
-			process = ProcessCpu ();
-			thread = ThreadCpu ();
-			kinds[k].run (k, round + 4);
-			called = ThreadCpu ();
-			qvk_frame_end ();
+			const int frames = kinds[k].calls == 1 ? FRAMES : 1;
+			double	  one = 0, whole = 0, yard = 0;
+			int		  f;
+			for (f = 0; f < frames; f++)
+			{
+				double thread, process;
+				qvk_wait_idle (); // (no figure has the wait for the GPU in it)
+				if (!f)
+					yard = Yard ();
+				process = ProcessCpu ();
+				thread = ThreadCpu ();
+				kinds[k].run (k, (round + 4) * frames + f);
+				one += ThreadCpu () - thread;
+				qvk_frame_end ();
+				whole += ProcessCpu () - process;
+			}
 			if (round < 0)
 				continue;
-			calls[k][round] = (called - thread) * unit;
-			all[k][round] = (ProcessCpu () - process) * unit;
+			yards[k][round] = yard;
+			quickest = q_min (quickest, yard);
+			calls[k][round] = one * unit / frames;
+			all[k][round] = whole * unit / frames;
 		}
 	}
-	qsort (yard, ROUNDS, sizeof (yard[0]), Up);
-	Con_SafePrintf ("speed: yardstick %.0f us; ns a call: the calls alone, best and middle of %d rounds; with the frame's end, all threads%s\n", yard[ROUNDS / 4] * 1e6, ROUNDS,
+	for (k = 0; k < (int) countof (kinds); k++)
+		for (round = 0; round < ROUNDS; round++)
+		{ // as at the yardstick's best
+			calls[k][round] *= quickest / yards[k][round];
+			all[k][round] *= quickest / yards[k][round];
+		}
+	Con_SafePrintf ("speed: yardstick %.0f us; ns a call: the calls alone, best and middle of %d rounds; with the frame's end, all threads%s\n", quickest * unit * 1e6, ROUNDS,
 					vk_validating ? "; under validation: no figures of the core's" : vk_checking ? "; with the checker" : "");
 	for (k = 0; k < (int) countof (kinds); k++)
 	{
