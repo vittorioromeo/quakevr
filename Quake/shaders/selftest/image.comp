@@ -1,0 +1,17 @@
+// One image into a level of another, both as storage; and a sampled one, and the view.
+layout(local_size_x = 8, local_size_y = 8) in;
+
+QVR_BLOCK
+{
+    vec4 Times;
+    QVR_TEX Source_;
+};
+QVR_STORE(0, rgba16f) readonly image2D From;
+QVR_STORE(1, rgba16f) writeonly image2D To;
+
+void main()
+{
+    ivec2 at = ivec2(gl_GlobalInvocationID.xy);
+    if (all(lessThan(at, imageSize(To))))
+        imageStore(To, at, imageLoad(From, at) * Times + texelFetch(QVR_2D(Source_), at, 0) + vec4(QvrEyePos[0].x));
+}

@@ -21,6 +21,7 @@ enum {
 	VK_USES_TILE = 2,    // reads the pixel's colour or depth in the tile: only in a chain's later step
 	VK_USES_RECORDS = 4, // samples textures whose indices aren't the block's: from a buffer or a varying
 	VK_BIG_BLOCK = 8,    // the block is set 2, binding 31, not push constants
+	VK_USES_VIEWPORTS = 16, // writes gl_ViewportIndex or gl_Layer: only where qvk_caps.viewport_index (a PC's pack may run with -vkmobile)
 };
 
 typedef struct {
