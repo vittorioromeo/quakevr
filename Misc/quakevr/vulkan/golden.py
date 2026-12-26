@@ -5,6 +5,7 @@
   python golden.py list [--only RE]             the scenes, what each exercises
   python golden.py record --label vk --extra-args "-vulkan" [--only RE] [--jobs 4] [--tree vulkan] [--env K=V ...] [--pre "cmd;cmd"]
                                                 runs the tree's game, writes <root>/<label>/<scene>__<shot>[_L|_R].png
+  python golden.py repeat gl gl_b vk vk_b      show each renderer against itself, then across renderers, without changing stability.json
   python golden.py stability gl gl_b [gl_c...]  sets of ONE renderer against the first: its own noise -> <root>/stability.json
   python golden.py compare gl vk [--only RE]    two renderers, judged against that noise; exit 1 on a difference
   python golden.py sheet gl [--only RE]         contact sheets of a set (<root>/sheets/<label>_<n>.png)
@@ -461,6 +462,57 @@ def worse(old, new):
     return {k: (min if k == "psnr" else max)(old.get(k, v), v) if k not in ("luma_a", "luma_b") else v for k, v in new.items()}
 
 
+def repeat(args):
+    """Diagnose noise with two launches of each renderer. Does not change the acceptance limits or the noise file."""
+    labels = [args.a, args.aa, args.b, args.bb]
+    if len(set(labels)) != 4:
+        print("repeat needs four distinct captures")
+        return 1
+    records = [scene_records(label) for label in labels]
+    count = errors = exact_a = exact_b = 0
+    print("Share of pixels over %d/255. Stable gap requires the two pairs' channel ranges to be disjoint by more than this." % args.threshold)
+    print("%-42s %10s %10s %10s %10s  %8s" % ("image", "A vs A", "B vs B", "A vs B", "stable gap", "mean A/B"))
+    for s in scenes(args):
+        meta = [r.get(s.name, {}) for r in records]
+        if any(not m or m.get("problems") or not m.get("exe") for m in meta):
+            print("MISSING or failed launch", s.name, [name for name, m in zip(labels, meta) if not m or m.get("problems") or not m.get("exe")])
+            errors += 1
+            continue
+        keys = ("exe", "extra_args", "pre", "look", "single", "mask")
+        changed = [key for key in keys if any(meta[i].get(key) != meta[i + 1].get(key) for i in (0, 2))]
+        if changed:
+            print("REPEAT CHANGED", s.name, changed)
+            errors += 1
+            continue
+        for f, _ in s.files():
+            paths = [os.path.join(ROOT, label, f) for label in labels]
+            if any(f not in m["pictures"] or not os.path.isfile(p) for m, p in zip(meta, paths)):
+                print("MISSING or stale", f)
+                errors += 1
+                continue
+            images = [load(p) for p in paths]
+            if len({im.shape for im in images}) > 1 or any(im.mean() < BLACK for im in images):
+                print("SIZE or empty image", f)
+                errors += 1
+                continue
+            a, aa, b, bb = images
+            exact_a += int(np.array_equal(a, aa))
+            exact_b += int(np.array_equal(b, bb))
+            # The smallest separation, channel by channel, of the two measured ranges.
+            # A large change within one pair can hide a real difference, so this is a
+            # diagnostic for investigation only. Always show the raw numbers alongside.
+            gap = np.maximum(np.minimum(a, aa) - np.maximum(b, bb), np.minimum(b, bb) - np.maximum(a, aa))
+            def pct(d):
+                return 100 * (d > args.threshold).any(axis=2).mean()
+            ab = np.abs(a - b)
+            count += 1
+            print("%-42s %9.4f%% %9.4f%% %9.4f%% %9.4f%%  %8.4f" % (
+                f, pct(np.abs(a - aa)), pct(np.abs(b - bb)), pct(ab), pct(gap), ab.mean()))
+    print("golden repeat %s: %d pictures, identical repeats %d A and %d B, %d errors" % (
+        " ".join(labels), count, exact_a, exact_b, errors))
+    return int(errors > 0 or count == 0)
+
+
 def stability(args):
     path = ROOT + "/stability.json"
     data = {}
@@ -621,7 +673,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     commands = {}
-    for name, fn in (("list", show), ("record", record), ("stability", stability), ("compare", compare), ("sheet", sheet), ("sources", sources)):
+    for name, fn in (("list", show), ("record", record), ("stability", stability), ("repeat", repeat), ("compare", compare), ("sheet", sheet), ("sources", sources)):
         commands[name] = sub.add_parser(name)
         commands[name].set_defaults(fn=fn)
         commands[name].add_argument("--only", default="", help="a regular expression of scene names")
@@ -658,7 +710,9 @@ def main():
     for name in ("compare", "sheet", "sources"):
         commands[name].add_argument("a")
     commands["compare"].add_argument("b")
-    for name in ("stability", "compare"):
+    for label in ("a", "aa", "b", "bb"):
+        commands["repeat"].add_argument(label)
+    for name in ("stability", "compare", "repeat"):
         commands[name].add_argument("--threshold", type=int, default=8)
     commands["compare"].add_argument("--limit", type=float, default=0.002)
     commands["compare"].add_argument("--psnr", type=float, default=38.0)
