@@ -1139,12 +1139,12 @@ bool qvk_init (const qvk_init_desc *d)
 	vk_buffers_open ();
 	vk_frame_open ();
 	vk_images_open ();
+	vk_dump_commands ();
+	vk_record_commands ();
 	vk_passes_open ();
 	vk_sets_open ();
 	vk_pipelines_open ();
 	vk_window_open (d, bysdl);
-	vk_dump_commands ();
-	vk_record_commands ();
 	return true;
 }
 
@@ -1154,12 +1154,12 @@ void qvk_shutdown (void)
 		return;
 	qvk_wait_idle ();
 	vk_window_close ();
-	vk_pipelines_close ();
-	vk_sets_close ();
-	vk_passes_close ();
 	vk_copies_close ();
 	vk_query_close ();
 	vk_check_close ();
+	vk_pipelines_close ();
+	vk_sets_close ();
+	vk_passes_close ();
 	vk_images_close ();
 	vk_buffers_close ();
 	vk_frame_close ();

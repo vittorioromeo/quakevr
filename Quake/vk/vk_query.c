@@ -327,10 +327,13 @@ static int Where (const qvk_cmd *c) { return c->open ? c->step : -1; }
 
 qvk_query qvk_query_begin (qvk_cmd *c, qvk_query_kind k, const char *name)
 {
-	stream_t *st = &streams[c->stream];
+	stream_t *st;
 	entry_t	 *e;
 	open_t	 *o;
 	int		  i;
+	if (!c) // (a pass that was refused)
+		return (qvk_query) {0};
+	st = &streams[c->stream];
 	for (i = 0; i < st->numopen; i++)
 		if (k != QVK_Q_TIME && st->open[i].kind == poolof[k])
 		{
@@ -374,10 +377,11 @@ static void EndQuery (qvk_cmd *c, int at)
 
 void qvk_query_end (qvk_cmd *c, qvk_query q)
 {
-	stream_t *st = &streams[c->stream];
+	stream_t *st;
 	int		  i;
-	if (!q.id) // (its begin has said why)
+	if (!c || !q.id) // (its begin has said why)
 		return;
+	st = &streams[c->stream];
 	for (i = 0; i < st->numopen && st->open[i].entry != q.id; i++)
 		;
 	if (i == st->numopen)
@@ -407,14 +411,15 @@ bool qvk_query_done (qvk_query q, uint64_t out[4])
 	return true;
 }
 
-// The pass that they are in is interrupted (a qvk_read), or the command buffer ends: counts end, and go on in the next one as
-// another part of the same query. A time runs through. Called before the render pass or the command buffer ends.
-void vk_query_break (qvk_cmd *c)
+// Counts end, and go on in the next command buffer as another part of the same query; a time runs through. inpass: a pass is
+// interrupted (a qvk_read) and its render pass is about to end: only those begun in it, the others may not end there. Else the
+// command buffer is about to end: all that are left.
+void vk_query_break (qvk_cmd *c, bool inpass)
 {
 	stream_t *st = &streams[c->stream];
 	int		  i;
 	for (i = 0; i < st->numopen; i++)
-		if (st->open[i].part >= 0)
+		if (st->open[i].part >= 0 && (st->open[i].step >= 0 || !inpass))
 			EndPart (c, &st->open[i]);
 }
 
@@ -497,8 +502,11 @@ uint64_t qvk_pass_times (void (*line) (void *ctx, const char *name, qvk_stream s
 
 void qvk_label_begin (qvk_cmd *c, const char *name)
 {
-	stream_t				  *st = &streams[c->stream];
+	stream_t				  *st;
 	const VkDebugUtilsLabelEXT info = {.sType = VK_STRUCTURE_TYPE_DEBUG_UTILS_LABEL_EXT, .pLabelName = name ? name : "?"};
+	if (!c)
+		return;
+	st = &streams[c->stream];
 	vk_stream_begin (c);
 	if (st->numlabels == MOST_OPEN)
 	{
@@ -512,7 +520,10 @@ void qvk_label_begin (qvk_cmd *c, const char *name)
 
 void qvk_label_end (qvk_cmd *c)
 {
-	stream_t *st = &streams[c->stream];
+	stream_t *st;
+	if (!c)
+		return;
+	st = &streams[c->stream];
 	if (st->numlost)
 	{
 		st->numlost--;

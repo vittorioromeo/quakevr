@@ -7,7 +7,7 @@
 #include "vk_core.h"
 
 #define VKR_MAGIC	0x52564B51u // "QKVR"
-#define VKR_VERSION 1
+#define VKR_VERSION 2
 #define VKR_STRUCTS                                                                                                                                                  \
 	((uint32_t) (VKR_VERSION * 1000003u ^ sizeof (qvk_pass) * 8191u ^ sizeof (qvk_draw_desc) * 131u ^ sizeof (qvk_dispatch_desc) * 17u ^ sizeof (qvk_view) ^ QVK_V_COUNT << 20 ^ \
 				 QVK_FMT_COUNT << 25 ^ sizeof (vkr_head) << 5))
@@ -22,6 +22,7 @@ typedef enum {
 	VKR_BYTES,	  // of `index`: vkr_bytes, then the bytes
 	VKR_CALLS,	  // of round `index`: vkr_call, its payload, and so on
 	VKR_RESULT,	  // as VKR_TEXELS: what the frame left
+	VKR_RESULT_BYTES, // as VKR_BYTES: what its shaders wrote into a buffer
 	VKR_END,
 } vkr_type;
 

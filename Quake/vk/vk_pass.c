@@ -1040,7 +1040,7 @@ void vk_passes_break (void)
 	for (s = 0; s < QVK_STREAMS; s++)
 		if (opened[s].c)
 		{
-			vk_query_break (opened[s].c);
+			vk_query_break (opened[s].c, true);
 			End (&opened[s]);
 			opened[s].broken = true;
 		}
@@ -1120,8 +1120,8 @@ void qvk_stencil_default (qvk_cmd *c, uint8_t stencil)
 		vk_error ("qvk_stencil_default: no pass open");
 	else
 	{
-		vk_states[c->stream].stencil = stencil;
 		vk_check_stencil (c, stencil);
+		vk_states[c->stream].stencil = stencil;
 	}
 }
 

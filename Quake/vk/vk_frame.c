@@ -318,8 +318,8 @@ void vk_stream_begin (qvk_cmd *c)
 	c->wrotestages = 0;
 	c->wrote = 0;
 	memset (&c->sent, 0, sizeof (c->sent));
-	vk_states[c->stream].dispatched = false;
 	vk_query_resume (c, false);
+	vk_states[c->stream].dispatched = false;
 }
 
 qvk_cmd *vk_stream (qvk_stream s) { return &streams[s]; }
@@ -377,7 +377,7 @@ static void SubmitAll (const char *what)
 		qvk_cmd *c = &streams[s];
 		if (!c->cb)
 			continue;
-		vk_query_break (c);
+		vk_query_break (c, false);
 		vk_settle (c);
 		vk_must (vkEndCommandBuffer (c->cb), "vkEndCommandBuffer");
 		cbs[count++] = c->cb;
@@ -644,7 +644,7 @@ VkCommandBuffer qvk_native_begin (qvk_cmd *c, const qvk_image *reads, int numrea
 		const qvk_image image = wrote ? writes[i - numreads] : reads[i];
 		if (!vk_image (image))
 			continue;
-		vk_check_image (c, image, wrote ? 0 : -1, wrote, "qvk_native_begin");
+		vk_check_image (c, image, wrote ? 0 : -1, -1, NULL, wrote ? VK_WRITES : VK_READS, "qvk_native_begin");
 		vk_image_to (c, image, wrote ? VK_IMAGE_LAYOUT_GENERAL : VK_IMAGE_LAYOUT_READ_ONLY_OPTIMAL, VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT,
 					 wrote ? VK_ACCESS_2_MEMORY_READ_BIT | VK_ACCESS_2_MEMORY_WRITE_BIT : VK_ACCESS_2_SHADER_SAMPLED_READ_BIT);
 		native.images[native.count++] = image;

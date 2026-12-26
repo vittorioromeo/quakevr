@@ -25,7 +25,10 @@ void	 vk_check_close (void) {}
 void	 vk_check_round (void) {}
 void	 vk_check_stencil (qvk_cmd *c, uint8_t stencil) { (void) c, (void) stencil; }
 void	 vk_check_buffer_write (qvk_range r, const char *what) { (void) r, (void) what; }
-void	 vk_check_image (const qvk_cmd *c, qvk_image i, int level, bool write, const char *what) { (void) c, (void) i, (void) level, (void) write, (void) what; }
+void	 vk_check_image (const qvk_cmd *c, qvk_image i, int level, int layer, const qvk_rect *r, vk_touch how, const char *what)
+{
+	(void) c, (void) i, (void) level, (void) layer, (void) r, (void) how, (void) what;
+}
 
 void vk_error (const char *fmt, ...) // a developer build's core stops here; the stub says it and goes on, since nothing is drawn anyway
 {
@@ -684,7 +687,7 @@ void vk_query_reset (int frame) { (void) frame; } // (the core's frames and pass
 void vk_pass_time (qvk_cmd *c, bool begin) { (void) c, (void) begin; }
 void vk_query_leave (qvk_cmd *c, bool jumped) { (void) c, (void) jumped; }
 void vk_query_abort (qvk_cmd *c) { (void) c; }
-void vk_query_break (qvk_cmd *c) { (void) c; }
+void vk_query_break (qvk_cmd *c, bool inpass) { (void) c, (void) inpass; }
 void vk_query_resume (qvk_cmd *c, bool inpass) { (void) c, (void) inpass; }
 
 static struct

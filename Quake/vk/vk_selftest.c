@@ -10,12 +10,13 @@
 #if VK_DEVELOPER
 static const vk_selftest tests[] = {
 	{"objects", vk_selftest_objects},
-	{"draws", vk_selftest_draws},
 	{"copies", vk_selftest_copies},
 	{"queries", vk_selftest_queries},
 	{"checker", vk_selftest_checker},
 	{"dump", vk_selftest_dump},
 	{"record", vk_selftest_record},
+
+	{"draws", vk_selftest_draws},
 	{"window", vk_selftest_window, vk_selftest_window_make},
 };
 
