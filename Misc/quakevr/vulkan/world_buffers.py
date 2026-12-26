@@ -39,6 +39,7 @@ sys.path[:0] = [HERE, HERE + "/probe"]
 import golden  # noqa: E402
 from build_probe import SDK  # noqa: E402
 
+REGION = 64  # (a view's index region begins on so many: 256 bytes, the most a device asks of a storage binding; the room before it is the port's alone)
 BUFFERS = ("brushverts", "bmodel_indices", "bmodel_indirect_cmds", "bmodel_surfs", "bmodel_marksurfs")
 PAGES = ("lightmap", "luxmap")
 UNWRITTEN = b"\xcd\xcd\xcd\xcd"  # (qvk_buffer_grow, a developer build)
@@ -190,6 +191,8 @@ def compare(sides, tag, names, grown=False):
             continue
         import numpy
         a, b = (words_of(s, tag, name) for s in sides)
+        if name == "bmodel_indices" and 0 < len(a) - len(b) < REGION and not len(a) % REGION:
+            a = a[:len(b)]
         if len(a) != len(b):
             good = False
             said.append("%s: %d bytes, the reference's %d" % (name, len(a) * 4, len(b) * 4))
@@ -198,7 +201,7 @@ def compare(sides, tag, names, grown=False):
         if not len(other):
             said.append("%s %d" % (name, len(a) * 4))
             continue
-        passes = unread(sides[0], tag, name) & ((a == struct.unpack("<I", UNWRITTEN)[0]) | (name in PAGES)) if grown else numpy.zeros(len(a), bool)
+        passes = unread(sides[0], tag, name)[:len(a)] & ((a == struct.unpack("<I", UNWRITTEN)[0]) | (name in PAGES)) if grown else numpy.zeros(len(a), bool)
         real = other[~passes[other]]
         good = good and not len(real)
         said.append("%s %d%s" % (name, len(a) * 4, ", %d words OTHER, the first at %d (%08x, the reference's %08x)" % (
@@ -326,7 +329,7 @@ def regions(args, form, lane):
         taken = sorted(x for x in taken if x[1])
         held += len(taken)
         wrong += ["%s: %s reaches into %s" % (tag, p[2], q[2]) for p, q in zip(taken, taken[1:]) if p[0] + p[1] > q[0]]
-        if len(at) != n or taken[-1][0] + taken[-1][1] != size or (split == 1) != (lit > 0):
+        if len(at) != n or not 0 <= size - taken[-1][0] - taken[-1][1] < 2 * REGION or (split == 1) != (lit > 0):
             wrong.append("%s: %d views told, the last index at %d of %d, split %d with %d lit commands" % (tag, len(at), taken[-1][0] + taken[-1][1], size, split, lit))
     want = ([0, 1, 2, 5, 5, 5, 0, 2, 2, 2], [0] * 9 + [1] if form == "pc" else [1] * 10)
     check((views, splits) == want, "%s: views with a region %s, the split forms %s: made anew with a map, and the setting counts from a load on" % (form, views, splits))

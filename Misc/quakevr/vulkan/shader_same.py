@@ -1242,6 +1242,8 @@ def made_pairs(old, new, there):
     for p in new.list.programs:
         if p.files.get("vs", p.files.get("cs", "")).startswith("forms/"):
             continue
+        if not all(os.path.exists(f"{old.folder}/{f}") for f in p.files.values()):  # (made for Vulkan: the core's self-test)
+            continue
         asked = set().union(*(new.text(f).words for f in p.files.values()))
         bits = [n for n in new.list.settings if "QVR_" + n in asked and n in SETTINGS]
         forms = list(new.list.variants(p))
