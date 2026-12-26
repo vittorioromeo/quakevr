@@ -7,8 +7,11 @@ byte for byte (vr_dump on both sides). All three without a name. Prints PASS and
   maps     five maps at their load: e1m1, e4m7 (id's biggest), vrstart (BSP2), ad_sepulcher (the most commands of any map
            installed) and qvr_many, made here from vrtesthall: its world's faces as brush models over and over, more than 4096
            commands of the map's own
-  grow     e1m1, a rocket's crater in its wall, the room for brushes doubled in place twice, a second crater in the frame of the
-           second growth; 300 frames of flickering lights: the pages at 11 of them, the styles' levels as vr_lightstyle_rate has them
+  grow     e1m1, a rocket's crater in its wall, the room for brushes doubled in place twice, more craters in the frame of the
+           second growth; the 300 frames after it, of flickering lights and of walls whose new light fades in: the port's pages against
+           the CPU's copies at 60 of them (vr_lightmap_check), against the reference's at 11 (a fade's step comes when a worker is
+           done, on either side: a page with a fade under way in one of them is counted, not failed), then 300 after
+           another load, the view on, for the styles' levels (vr_lightstyle_rate: they weigh the pages in the shader, no texel changes)
   changes  (the port alone) five map changes and back: every object there again, and the memory
 
 forms: pc: the port against the reference as they start; quest: -vkmobile against -glescompat (the split world, the still brush
@@ -32,7 +35,7 @@ BUFFERS = ("brushverts", "bmodel_indices", "bmodel_indirect_cmds", "bmodel_surfs
 PAGES = ("lightmap", "luxmap")
 UNWRITTEN = b"\xcd\xcd\xcd\xcd"  # (qvk_buffer_grow, a developer build)
 FORMS = {"pc": ("", {}, ""), "quest": ("-vkmobile", {"QVR_GLES_COMPAT": "1", "QVR_GLES_CLIP_CONTROL": "1"}, "-vkmobile")}
-START = "sv_random_seed 1;vr_particle_seed 1;r_drawworld 1;"
+START = "sv_random_seed 1;vr_particle_seed 1;r_norefresh 1;"  # (no view drawn: the reference's cull writes into these buffers)
 MANY = "qvr_many"
 passed = failed = 0
 
@@ -55,7 +58,8 @@ def make_many(source, target):
     size, at, kind = (28, 16, "<i") if big else (20, 10, "<h")
     used = {struct.unpack_from("<i", data, texinfo[0] + 40 * struct.unpack_from(kind, data, faces[0] + size * f + at)[0] + 32)[0]
             for f in range(first, first + count)}
-    more = models[:64] * (4200 // len(used) + 1)
+    # (the first brush model's tree: with the world's own vr_geomod.cpp's classifyWorld takes these for its neighbours and crashes)
+    more = (models[64:120] + models[56:64]) * (5000 // len(used) + 1)
     lumps[14] = [len(data), len(models) + len(more)]
     head = data[:4] + b"".join(struct.pack("<ii", *l) for l in lumps)
     os.makedirs(os.path.dirname(target), exist_ok=True)
@@ -79,8 +83,8 @@ class Side:
         """The console's text."""
         os.makedirs(self.out, exist_ok=True)
         golden.prepare_lane(self.tree, "qbase", self.lane)
-        if MANY in script:
-            make_many("%s/%s/quakevr/maps/vrtesthall.bsp" % (golden.AGENTS, self.tree), "%s/%s/maps/%s.bsp" % (self.base, MANY, MANY))
+        if MANY in script:  # (the lane's id1 is a folder of its own)
+            make_many("%s/%s/quakevr/maps/vrtesthall.bsp" % (golden.AGENTS, self.tree), "%s/id1/maps/%s.bsp" % (self.base, MANY))
         mobile, gles, _ = FORMS[self.form]
         env = {k: v for k, v in os.environ.items() if not k.startswith("VK_")}
         env.update(SLOTS=os.environ.get("SLOTS", "6"), QVR_LANE=str(self.lane))
@@ -100,7 +104,7 @@ class Side:
         with open("%s/%s.log" % (self.out, name), "w", encoding="utf-8") as f:
             f.write(p.stdout + p.stderr + "\n---- the console\n" + console)
         who = "%s %s, %s" % (self.form, "the reference" if self.ref else "the port", name)
-        check("\nWORLD_BUFFERS_DONE" in console and "vr_dump: FAIL" not in console.replace("vr_dump: FAIL no image \"luxmap\"", ""), who + ": ran to its end, every dump written")
+        check("\nWORLD_BUFFERS_DONE" in console and "Couldn't spawn" not in console and "vr_dump: FAIL" not in console.replace("vr_dump: FAIL no image \"luxmap\"", ""), who + ": ran to its end, every dump written")
         if not self.ref and layer and not self.args.no_validation:
             on = re.search(r"^VK_DEVICE: .*validation on", console, re.M)
             said = re.findall(r"^vk validation: \d+ errors.*$", console, re.M)
@@ -164,14 +168,14 @@ def maps(args, form, lane):
 
     def script(own):
         return lambda s: ";".join("map %s;wait30;%s" % (m, s.dump(m, names)) for m in own)
-    for group, games in ((("e1m1", "e4m7", "vrstart", MANY), "-game hipnotic -game rogue -game %s -game quakevr" % MANY), (("ad_sepulcher",), "-game ad -game quakevr")):
+    for group, games in ((("e1m1", "e4m7", "vrstart", MANY), "-game hipnotic -game rogue -game quakevr"), (("ad_sepulcher",), "-game ad -game quakevr")):
         sides, _ = both(args, form, lane, "maps_" + group[0], script(group), games=games, timeout=400)
         for m in group:
             compare(sides, m, names)
         if MANY in group:
-            slots = 8192 // 32 * 24  # (the brushes' own, vr_brushes.cpp: 256 slots of 8 commands, twice as many for the groups)
             n = commands_of(sides[0], MANY)
-            check(n - slots > 4096, "%s %s: %d commands, more than 4096 of them the map's" % (form, MANY, n))
+            more = n - commands_of(sides[0], "e1m1")  # (the rest are mostly the runtime brushes', as many in every map)
+            check(more > 4096, "%s %s: %d commands, %d more than e1m1" % (form, MANY, n, more))
 
 
 def grow(args, form, lane):
@@ -179,21 +183,28 @@ def grow(args, form, lane):
     test = "vr_geomodx_test "
 
     def script(s):
-        frames = ";".join("%s;wait30" % s.dump("flicker%d" % (30 * k), PAGES) for k in range(11))
+        every = ";".join(["wait5" if s.ref else "vr_lightmap_check;wait5"] * 6)
+        frames = ";".join("%s;%s" % (s.dump("flicker%d" % (30 * k), PAGES), every) for k in range(11))
         return ("vr_geomod 1;vr_geomod_protect 0;map e1m1;wait15;god;notarget;impulse 9;" + test + "find;" + test + "blastat 0;" + test + "settle;developer 1;wait5;" +
-                s.dump("crater", names) + ";vr_brush_grow;wait2;" + s.dump("grown", names) + ";vr_lightstyle_rate 4;" + test + "blastat 1;" + test + "settle;vr_brush_grow;" +
-                test + "blastat 2;" + frames + ";" + test + "settle;wait60;" + s.dump("grown2", names) + ";vr_brush_stats")
+                s.dump("crater", names) + ";vr_brush_grow;wait2;" + s.dump("grown", names) + ";" + test + "blastat 1;" + test + "settle;vr_brush_grow;" +
+                test + "blastat 2;" + frames + ";" + test + "settle;wait60;" + s.dump("grown2", names) + ";r_norefresh 0;map e1m1;wait60;vr_lightstyle_rate 4;wait300")
     sides, consoles = both(args, form, lane, "grow", script, extra="-flatscreenmode", timeout=400)
     for tag, grown in (("crater", False), ("grown", True), ("grown2", True)):
         compare(sides, tag, names, grown)
-    for k in range(11):
-        compare(sides, "flicker%d" % (30 * k), PAGES)
+    said = re.findall(r"^vr_lightmap_check: .*: (-?\d+) texels, (-?\d+) directions$", consoles[0], re.M)
+    check(len(said) == 66 and set(said) == {("0", "0")}, "%s: the port's pages are their copies' in %d of 66 frames looked at" % (form, said.count(("0", "0"))))
+    pages = [[[open("%s/flicker%d_%s.bin" % (s.out, 30 * k, n), "rb").read() for n in PAGES] for k in range(11)] for s in sides]
+    same = [a == b for a, b in zip(*pages)]
+    still = [all(p[k] == p[10] for p in pages) for k in range(11)]
+    check(all(s for s, at_rest in zip(same, still) if at_rest) and still.count(True) >= 5 and all(a[1] == b[1] for a, b in zip(*pages)),
+          "%s: the reference's pages in %d of 11 frames; a fade was under way in %d (%d of them the same all the same)" % (
+              form, same.count(True), still.count(False), sum(s for s, at_rest in zip(same, still) if not at_rest)))
     for who, c in zip(("the port", "the reference"), consoles):
         check(len(re.findall(r"^brushes: grown in place", c, re.M)) >= 2 and not re.search(r"^brushes: rebuilt", c, re.M), "%s, %s: grown in place twice, nothing rebuilt" % (form, who))
     rates = [[re.sub(r"\|[^|]*s wall$", "", line) for line in re.findall(r"^LSRATE\|.*$", c, re.M)] for c in consoles]
     check(rates[0] and rates[0] == rates[1] and "LSRATE|done" in rates[0], "%s: %d lines of the lights' levels over 4 s, the reference's" % (form, len(rates[0])))
-    pages = [open("%s/flicker%d_lightmap.bin" % (sides[0].out, 30 * k), "rb").read() for k in range(11)]
-    check(len(set(pages)) > 1, "%s: the pages changed in these frames (%d different ones of 11)" % (form, len(set(pages))))
+    lights = {p[0] for p in pages[0]}
+    check(len(lights) > 1, "%s: the pages changed in these frames (%d different ones of 11)" % (form, len(lights)))
 
 
 def changes(args, form, lane):

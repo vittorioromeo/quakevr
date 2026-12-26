@@ -493,6 +493,30 @@ void R_WorldLightmapWrite (const int rect[4], const unsigned *texels)
 		VR_PerfEvent (VR_PERF_LIGHTMAP, 0.0, "world relight");
 }
 
+// vr_lightmap_check (tests, Misc/quakevr/vulkan/world_buffers.py): the pages as the GPU has them now against their copies
+static int R_LightPageOther (gltexture_t *page, const unsigned *data)
+{
+	const int	numtexels = lightmap_width * lightmap_height;
+	unsigned	*texels;
+	int			i, other = 0;
+
+	if (!page || !data)
+		return 0;
+	texels = (unsigned *) VR_HeapCalloc (numtexels, sizeof (unsigned));
+	if (!texels || !qvk_read (page->image, 0, 0, (qvk_rect) {0, 0, lightmap_width, lightmap_height}, QVK_RGBA8, texels))
+		other = -1;
+	for (i = 0; i < numtexels && other >= 0; i++)
+		other += texels[i] != data[i];
+	VR_HeapFree (texels);
+	return other;
+}
+
+void R_LightmapCheck_f (void)
+{
+	Con_Printf ("vr_lightmap_check: %dx%d, other than their copies: %d texels, %d directions\n", lightmap_width, lightmap_height,
+		R_LightPageOther (lightmap_texture, lightmap_data), R_LightPageOther (lux_texture, lux_data));
+}
+
 int R_WorldLightmapRead (const int rect[4], unsigned *texels)
 {
 	int r;

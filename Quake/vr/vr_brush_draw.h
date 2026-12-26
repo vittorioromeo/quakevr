@@ -68,6 +68,7 @@ extern "C"
     extern struct gltexture_s* lux_texture;   // the light's directions, laid out alike; NULL without
     extern unsigned*           lightmap_data; // lightmap_texture's texels, always up to date
     extern int                 lightmap_width, lightmap_height;
+    void                       R_LightmapCheck_f(void); // vr_lightmap_check: the pages on the GPU against their copies
 
 #ifdef __cplusplus
 }
