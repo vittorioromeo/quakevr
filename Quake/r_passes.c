@@ -230,6 +230,13 @@ static void FreeSides (sides_t *s)
 	memset (s, 0, sizeof (*s));
 }
 
+void R_FreeSideTargets (void)
+{
+	int i;
+	for (i = 0; i < (int) countof (sides); i++)
+		FreeSides (&sides[i]);
+}
+
 static sides_t *SidesOf (const r_view_t *v)
 {
 	const qvk_image_desc *d = qvk_image_info (v->scene);

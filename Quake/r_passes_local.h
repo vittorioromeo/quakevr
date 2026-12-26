@@ -22,5 +22,6 @@ extern const r_passtest_t *r_passtest; // NULL: play
 
 void R_PassesTestInit (void);  // the command and the switch
 void R_PassesTestFrame (void); // once, before the first view is drawn
+void R_FreeSideTargets (void); // all of r_passes.c's own; the next view makes what it needs
 extern bool r_passlisting;
 void R_PassListPrint (bool on); // each pass that begins from now on, a line
