@@ -7369,7 +7369,7 @@ vr_alias_prepass_world|2|Debug - Profiling and Memory|World Models Pre-pass|Adva
 |2|Debug - Profiling and Memory|List the Frame's Render Passes|Advanced Settings > Debug > Profiling and Memory > List the Frame's Render Passes
 |2|Debug - Profiling and Memory|LRZ Probe: After the Clear|Advanced Settings > Debug > Profiling and Memory > LRZ Probe: After the Clear
 |2|Debug - Profiling and Memory|LRZ Probe: Behind the Scene|Advanced Settings > Debug > Profiling and Memory > LRZ Probe: Behind the Scene
-|2|Debug - Profiling and Memory|LRZ Probe: After Your Own Models|Advanced Settings > Debug > Profiling and Memory > LRZ Probe: After Your Own Models
+|2|Debug - Profiling and Memory|LRZ Probe: After the World|Advanced Settings > Debug > Profiling and Memory > LRZ Probe: After the World
 |2|Debug - Profiling and Memory|LRZ Probe: Off|Advanced Settings > Debug > Profiling and Memory > LRZ Probe: Off
 |2|Debug - Profiling and Memory|Hide Gibs, Heads and Limbs|Advanced Settings > Debug > Profiling and Memory > Hide Gibs, Heads and Limbs
 |2|Debug - Profiling and Memory|Show Every Model|Advanced Settings > Debug > Profiling and Memory > Show Every Model
@@ -7409,7 +7409,6 @@ vr_debug_window_hidden|2|Debug - Profiling and Memory|Act as if the Window Were 
 |2|Debug - Profiling and Memory|Minimize the Window|Advanced Settings > Debug > Profiling and Memory > Minimize the Window
 vr_debug_frame_stall_ms|2|Debug - Profiling and Memory|Simulate Held Frames|Advanced Settings > Debug > Profiling and Memory > Simulate Held Frames
 vr_profile_detail|2|Debug - Profiling and Memory|Detail|Advanced Settings > Debug > Profiling and Memory > Detail
-vr_profile_glcalls|2|Debug - Profiling and Memory|GL Call Times|Advanced Settings > Debug > Profiling and Memory > GL Call Times
 vr_draw_merge|2|Debug - Profiling and Memory|Merged Draws|Advanced Settings > Debug > Profiling and Memory > Merged Draws
 vr_profile_gpu|2|Debug - Profiling and Memory|GPU Timing|Advanced Settings > Debug > Profiling and Memory > GPU Timing
 vr_profile_interval|2|Debug - Profiling and Memory|Report Interval|Advanced Settings > Debug > Profiling and Memory > Report Interval
@@ -7417,8 +7416,8 @@ vr_dynres_test_load|2|Debug - Profiling and Memory|Artificial GPU Load|Advanced 
 vr_dynres|2|Debug - Profiling and Memory|Dynamic Resolution|Advanced Settings > Debug > Profiling and Memory > Dynamic Resolution
 vr_dynres_log|2|Debug - Profiling and Memory|Dynamic Resolution Log|Advanced Settings > Debug > Profiling and Memory > Dynamic Resolution Log
 |2|Debug - Profiling and Memory|Print Dynamic Resolution Map Rules|Advanced Settings > Debug > Profiling and Memory > Print Dynamic Resolution Map Rules
-vr_gl_markers|2|Debug - Profiling and Memory|GL Debug Groups|Advanced Settings > Debug > Profiling and Memory > GL Debug Groups
-|2|Debug - Profiling and Memory|GL Debug Groups Report|Advanced Settings > Debug > Profiling and Memory > GL Debug Groups Report
+vr_gl_markers|2|Debug - Profiling and Memory|Debug Labels in Passes|Advanced Settings > Debug > Profiling and Memory > Debug Labels in Passes
+|2|Debug - Profiling and Memory|Debug Labels Report|Advanced Settings > Debug > Profiling and Memory > Debug Labels Report
 |2|Debug - Profiling and Memory|Tracy Build Info|Advanced Settings > Debug > Profiling and Memory > Tracy Build Info
 |2|Debug - Profiling and Memory|World Fragment Counts|Advanced Settings > Debug > Profiling and Memory > World Fragment Counts
 |2|Debug - Profiling and Memory|Model Fragment Counts|Advanced Settings > Debug > Profiling and Memory > Model Fragment Counts
@@ -7565,7 +7564,6 @@ vr_alias_jobs|2|Debug - Profiling and Memory|Models: Set-up on Job Threads|Advan
 |2|Debug - Profiling and Memory|Grip Fit: Drawn Hand|Advanced Settings > Debug > Profiling and Memory > Grip Fit: Drawn Hand
 |2|Debug - Profiling and Memory|Grasp Sweep|Advanced Settings > Debug > Profiling and Memory > Grasp Sweep
 vr_memstats_log|2|Debug - Profiling and Memory|Memory Log|Advanced Settings > Debug > Profiling and Memory > Memory Log
-vr_memstats_glscan|2|Debug - Profiling and Memory|Memory Log: GL Count|Advanced Settings > Debug > Profiling and Memory > Memory Log: GL Count
 vr_memstats_log_gpu|2|Debug - Profiling and Memory|Memory Log: GPU|Advanced Settings > Debug > Profiling and Memory > Memory Log: GPU
 |2|Debug - Profiling and Memory|Print Memory Now|Advanced Settings > Debug > Profiling and Memory > Print Memory Now
 |2|Debug - Profiling and Memory|Video Memory Report|Advanced Settings > Debug > Profiling and Memory > Video Memory Report
@@ -7583,7 +7581,6 @@ vr_gl_workarounds|2|Debug - Profiling and Memory|AMD Workarounds|Advanced Settin
 vr_startup_log|2|Debug - Profiling and Memory|Startup Trace in the Console|Advanced Settings > Debug > Profiling and Memory > Startup Trace in the Console
 |2|Debug - Profiling and Memory|Startup Trace Summary|Advanced Settings > Debug > Profiling and Memory > Startup Trace Summary
 |2|Debug - Profiling and Memory|GL Safe Mode Status|Advanced Settings > Debug > Profiling and Memory > GL Safe Mode Status
-|2|Debug - Profiling and Memory|GL Storage Limits Audit|Advanced Settings > Debug > Profiling and Memory > GL Storage Limits Audit
 |2|Debug - Profiling and Memory|Retry the Full Renderer|Advanced Settings > Debug > Profiling and Memory > Retry the Full Renderer
 |2|Debug - Profiling and Memory|Recompile Shaders (Loading Panel)|Advanced Settings > Debug > Profiling and Memory > Recompile Shaders (Loading Panel)
 |2|Debug - Profiling and Memory|OpenGL ES Report|Advanced Settings > Debug > Profiling and Memory > OpenGL ES Report

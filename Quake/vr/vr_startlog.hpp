@@ -13,7 +13,7 @@ void loadFrame(int frames, int signon);       // VR_TimeFrameEnd: a load's frame
 void loadEnd(double now, bool failed, const char* work); // the load's first frame drawn, or the load failed
 void startupEnd(double now, const char* work); // the start-up's first frame drawn; `work`: its VR_TimeAdd sums, a line
 void frameEnd();                               // the end of a frame: steps left open (an error's longjmp) closed
-void glStep(const char* text);                 // VR_GLStep: the step's progress (the heartbeat's "last GL step")
+void renderStep(const char* text);             // VR_GLStep: the step's progress (the heartbeat's "renderer's step")
 void quit();                                   // the quit: the watchdog stops
 
 } // namespace qvr::startlog

@@ -3,15 +3,14 @@
 // The Quest 2's Adreno 650 allows 4 storage blocks in a vertex shader and 4 in a fragment shader (the Quest 3's 12 and
 // 12: its "GL limits:" line). A model's programs hold up to 9 and 5, the lit world's fragment shader 5: such a program
 // does not link, and on the Quest a failed link is a console line, so what it draws is just not there. Where the driver
-// offers fewer blocks than the heaviest program needs (VR_GLLimitsDecide), the blocks in the table below -- each one a
+// offers fewer blocks than the heaviest program needs, the blocks in the table below -- each one a
 // bare array of vec4 or uint, only read -- become buffer textures (samplerBuffer, core in ES 3.2): the same buffers,
 // the same ranges, the same numbers, "Dents[i]" a texelFetch in the shader's text (rewrite, from VR_GLShaderSource's ES
 // form) and GL_BindBufferRange's range given to the texture too (VR_GLTexelsBind). Left as storage: what is written,
 // and the structs (instances, lights, decals), which fit in 4 by themselves.
 //
 // Every array has its own texture unit, past the ones the engine's textures use. The Quest 3 and the PC have room for
-// the blocks: off there, their shaders' text untouched. Tests: vr_gltexels_test (the text), -gllimits 24 4 4 24 under
-// -glescompat (the picture; vr_gl_limits_audit).
+// the blocks: off there, their shaders' text untouched. Tests: vr_gltexels_test (the text), the reference's -gllimits.
 
 #include "vr_gltexels.h"
 #include "q_stdinc.h"
@@ -34,6 +33,7 @@ namespace qvr::gltexels
 {
 namespace
 {
+State texels; // seat-shared: the GL context's
 
 struct Array
 {
@@ -297,6 +297,11 @@ extern "C" int VR_GLTexelsAlign(void)
 extern "C" void VR_GLTexelsInit(void)
 {
     Cmd_AddCommand("vr_gltexels_test", texelsTest_f);
+}
+
+State& state()
+{
+    return texels;
 }
 
 } // namespace qvr::gltexels

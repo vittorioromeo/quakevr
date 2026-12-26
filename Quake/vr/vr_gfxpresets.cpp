@@ -42,6 +42,7 @@
 #include "Zancle/Base/Strncmp.hpp"
 #include "Zancle/Base/Strstr.hpp"
 #include "vr_testkit.hpp"
+#include "vk/qvk.h"
 #include "Zancle/String/String.hpp"
 
 namespace qvr::gfxpresets
@@ -51,7 +52,7 @@ namespace
 
 using presetcore::D;
 
-// Standalone (the Quest's preset, OpenGL ES; QUEST_OPTIMISATIONS.md section 6c on): the Low preset, then these rows, at three
+// Standalone (the Quest's preset; QUEST_OPTIMISATIONS.md section 6c on): the Low preset, then these rows, at three
 // targets, measured on the headset (the QUEST_PLAN sections in the comments). Listed with the graphics presets on every
 // platform (his call 2026-11-22: "the best settings for Quest standalone that provide a decent graphical experience
 // but prioritize hitting a stable 72FPS"); picked on the Quest's first start (host.c). The resolution: the share of
@@ -332,11 +333,11 @@ void holdQuestMusts(const char* who)
 // questcrash (his Quest, 2026-11-26): "Quake (off)" and then Low picked mid-game left the Quest under 1 fps, Standalone
 // out of reach. Leaving Standalone had put back every Standalone row as it was before it: the PC's defaults (the eyes
 // at full resolution, no dynamic resolution, no foveation, OIT, the float depth...). On the Quest (and under
-// -glescompat) a graphics preset or My Settings now sets its look while the headset's budget stays: the Standalone rows
+// -vkmobile) a graphics preset or My Settings now sets its look while the headset's budget stays: the Standalone rows
 // no graphics preset sets keep the nearest Standalone level's values, and the must-haves above hold.
 bool questBudget()
 {
-    return VR_GLESCompat() || VR_Android();
+    return qvk_device()->tiler || VR_Android();
 }
 
 bool inPresetRows(const cvar_t* var)
@@ -487,9 +488,9 @@ void revertTestCmd()
 // above set back, each said; with vr_quest_guard 0 only printed.
 void questCheckCmd()
 {
-    if (!VR_GLESCompat() && !VR_Android())
+    if (!questBudget())
     {
-        Con_Printf("vr_quest_check: the Quest's settings, only under -glescompat (or on Android)\n");
+        Con_Printf("vr_quest_check: the Quest's settings, only under -vkmobile (or on Android)\n");
         return;
     }
     migrateQuestMine();
@@ -768,7 +769,7 @@ constexpr LightRow igpuRows[] = {
     return false;
 }
 
-// Why GL_RENDERER names an integrated GPU (a short phrase), or nullptr: a discrete one, or not known.
+// Why a device's name is an integrated GPU's (a short phrase), or nullptr: a discrete one, or not known.
 [[nodiscard]] const char* integratedGpu(const char* renderer)
 {
     char      lower[256];
@@ -860,8 +861,9 @@ int lightenFor(const char* renderer)
     return renderer && ZA_STRSTR(renderer, "Adreno (TM) 6") ? "vr_standalone_preset 2\n" : "vr_standalone_preset 0\n";
 }
 
-// vr_igpu_test (Debug > Profiling): the detection on known GL_RENDERER names, then the first start's pick on this game's
-// settings (from the defaults, one set as a player would), put back after. Ends "vr_igpu_test: N passed, M failed".
+// vr_igpu_test (Debug > Profiling): the detection on known device names (Windows' drivers', Mesa's), then the first
+// start's pick on this game's settings (from the defaults, one set as a player would), put back after. Ends
+// "vr_igpu_test: N passed, M failed".
 void igpuTestCmd()
 {
     struct Case
@@ -876,7 +878,10 @@ void igpuTestCmd()
         {"AMD Radeon(TM) Graphics", true},
         {"AMD Radeon(TM) Vega 8 Graphics", true},
         {"AMD Custom GPU 0405", true},
-        {"AMD Custom GPU 0405 (radeonsi, vangogh, LLVM 15.0.7, DRM 3.54)", true},
+        {"AMD Custom GPU 0405 (RADV VANGOGH)", true},
+        {"AMD Radeon 780M Graphics (RADV PHOENIX)", true},
+        {"AMD Radeon Graphics (RADV RENOIR)", true},
+        {"Intel(R) Iris(R) Xe Graphics (TGL GT2)", true},
         {"Intel(R) UHD Graphics 620", true},
         {"Intel(R) HD Graphics 630", true},
         {"Intel(R) Iris(R) Xe Graphics", true},
@@ -890,8 +895,9 @@ void igpuTestCmd()
         {"AMD Radeon(TM) 8060S Graphics", false},
         {"Intel(R) Arc(TM) A770 Graphics", false},
         {"Intel(R) Arc(TM) B580 Graphics", false},
-        {"NVIDIA GeForce RTX 4090/PCIe/SSE2", false},
-        {"NVIDIA GeForce RTX 4060 Laptop GPU/PCIe/SSE2", false},
+        {"AMD Radeon RX 7900 XTX (RADV NAVI31)", false},
+        {"NVIDIA GeForce RTX 4090", false},
+        {"NVIDIA GeForce RTX 4060 Laptop GPU", false},
         {"", false},
     };
     int passed = 0, failed = 0;
@@ -925,7 +931,7 @@ void igpuTestCmd()
     each([&](cvar_s* var) { kept.pushBack(za::String{var->string}); });
     each([](cvar_s* var) { presetcore::setByPreset(var, var->default_string ? var->default_string : "0"); });
     presetcore::setByPreset(&vr_shadow_dlights, "5"); // (the player's: kept)
-    const int  none    = lightenFor("NVIDIA GeForce RTX 4090/PCIe/SSE2");
+    const int  none    = lightenFor("NVIDIA GeForce RTX 4090");
     const int  some    = lightenFor("AMD Radeon(TM) 890M Graphics");
     const bool check[] = {none == 0,
                           some > 0,
@@ -956,8 +962,8 @@ void igpuTestCmd()
 
 void firstStartForGpu()
 {
-    const char* renderer = gl_renderer;
-    if (VR_Android() || !renderer)
+    const char* renderer = qvk_device()->name;
+    if (VR_Android() || !renderer[0])
     {
         return; // (the Quest's own: the Standalone preset, host.c)
     }
@@ -989,7 +995,7 @@ void init()
 
 extern "C" const char* VR_StandaloneFirstPreset(void)
 {
-    const char* const command = qvr::gfxpresets::firstStandalonePreset(gl_renderer);
-    Con_SafePrintf("The first start on this headset (%s): %s", gl_renderer ? gl_renderer : "?", command);
+    const char* const command = qvr::gfxpresets::firstStandalonePreset(qvk_device()->name);
+    Con_SafePrintf("The first start on this headset (%s): %s", qvk_device()->name, command);
     return command;
 }

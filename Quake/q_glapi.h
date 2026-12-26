@@ -450,7 +450,6 @@ typedef void (APIENTRY  *GLDEBUGPROC)(GLenum source,GLenum type,GLuint id,GLenum
 #define GL_MAX_COMPUTE_WORK_GROUP_SIZE    0x91BF
 #define GL_DISPATCH_INDIRECT_BUFFER       0x90EE
 #define GL_DISPATCH_INDIRECT_BUFFER_BINDING 0x90EF
-#define GL_DEBUG_SOURCE_APPLICATION       0x824A
 #define GL_DEBUG_GROUP_STACK_DEPTH        0x826D
 #define GL_BUFFER                         0x82E0
 #define GL_SHADER                         0x82E1
@@ -458,12 +457,9 @@ typedef void (APIENTRY  *GLDEBUGPROC)(GLenum source,GLenum type,GLuint id,GLenum
 #define GL_QUERY                          0x82E3
 #define GL_SAMPLER                        0x82E6
 #define GL_MAX_LABEL_LENGTH               0x82E8
-#define GL_UNIFORM                        0x92E1
 #define GL_UNIFORM_BLOCK                  0x92E2
 #define GL_SHADER_STORAGE_BLOCK           0x92E6
 #define GL_ACTIVE_RESOURCES               0x92F5
-#define GL_TYPE                           0x92FA
-#define GL_ARRAY_SIZE                     0x92FB
 #define GL_BUFFER_BINDING                 0x9302
 #define GL_REFERENCED_BY_VERTEX_SHADER    0x9306
 #define GL_REFERENCED_BY_FRAGMENT_SHADER  0x930A
@@ -500,8 +496,6 @@ typedef void (APIENTRY  *GLDEBUGPROC)(GLenum source,GLenum type,GLuint id,GLenum
 #define GL_KHR_parallel_shader_compile 1
 #define GL_COMPLETION_STATUS_KHR          0x91B1
 #define GL_AMD_vertex_shader_viewport_index 1
-#define GL_ATI_meminfo 1
-#define GL_TEXTURE_FREE_MEMORY_ATI        0x87FC
 #define GL_FRAMEBUFFER_SRGB_EXT           0x8DB9
 #define GL_EXT_memory_object 1
 #define GL_DEDICATED_MEMORY_OBJECT_EXT    0x9581
@@ -521,10 +515,6 @@ typedef void (APIENTRY  *GLDEBUGPROC)(GLenum source,GLenum type,GLuint id,GLenum
 #define GL_TEXTURE_MAX_ANISOTROPY_EXT     0x84FE
 #define GL_MAX_TEXTURE_MAX_ANISOTROPY_EXT 0x84FF
 #define GL_NVX_gpu_memory_info 1
-#define GL_GPU_MEMORY_INFO_TOTAL_AVAILABLE_MEMORY_NVX 0x9048
-#define GL_GPU_MEMORY_INFO_CURRENT_AVAILABLE_VIDMEM_NVX 0x9049
-#define GL_GPU_MEMORY_INFO_EVICTION_COUNT_NVX 0x904A
-#define GL_GPU_MEMORY_INFO_EVICTED_MEMORY_NVX 0x904B
 #define GL_NV_shading_rate_image 1
 #define GL_SHADING_RATE_IMAGE_NV          0x9563
 #define GL_SHADING_RATE_1_INVOCATION_PER_PIXEL_NV 0x9565

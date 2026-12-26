@@ -25,10 +25,10 @@ extern "C"
 
 namespace qvr::gltexels
 {
-// VR_GLLimitsDecide: on for the run, before the first shader is made; off (the default) changes nothing anywhere.
+// On for the run, before the first shader is made; off (the default) changes nothing anywhere.
 void               turnOn();
 [[nodiscard]] bool on();
-// The most storage blocks a stage of any program holds with it on (vr_gl_limits_audit checks them).
+// The most storage blocks a stage of any program holds with it on.
 constexpr int vertexBlocks   = 4;
 constexpr int fragmentBlocks = 4;
 
@@ -41,7 +41,7 @@ struct State
     GLuint           textures[arrayCount]{};
     TexBufferRangeFn texBufferRange = nullptr;
 };
-// The GL context's: a part of the storage limits' state (vr_gllimits.cpp has it).
+// The GL context's.
 [[nodiscard]] State& state();
 
 // An OpenGL ES shader's text with the table's blocks as buffer textures ("Dents[i]" a texelFetch); the text as it was

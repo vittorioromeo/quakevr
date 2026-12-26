@@ -208,7 +208,10 @@ static void TakeFrame (frame_t *f)
 				for (n = 0; n < 3; n++)
 					e->out[n] += out[n];
 			else if (p->ends)
+			{
 				e->out[0] = Nanoseconds (out[0] - e->from);
+				e->out[1] = Nanoseconds (e->from);
+			}
 			else
 				e->from = out[0];
 		}

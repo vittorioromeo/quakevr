@@ -1170,7 +1170,10 @@ void endPass(CanvasPass& p)
     R_EndPass(p.c);
     if (p.c && p.mipmapped.id)
     {
-        qvk_mips(qvk_stream_cmd(p.stream), p.mipmapped, -1);
+        qvk_cmd* const c = qvk_stream_cmd(p.stream);
+        VR_ProfileWorkBegin(c, "canvas mips");
+        qvk_mips(c, p.mipmapped, -1);
+        VR_ProfileWorkEnd(c);
     }
     p = {};
 }

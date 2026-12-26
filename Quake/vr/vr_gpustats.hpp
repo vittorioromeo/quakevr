@@ -28,7 +28,7 @@ void columns(za::Vector<Column>& c);
 // The GPU's memory, all processes' (NVML's: what GL_NVX_gpu_memory_info reports, read without the GL context, so no
 // wait for the driver's thread: the memory log's 2-4 ms), read on a worker of the game's pool. requestVram() starts a
 // read unless one is under way; latestVram() is the last one finished. `readable` false: no NVML (an AMD or Intel GPU,
-// not Windows; known once the first read has finished): the caller asks GL as before.
+// not Windows; known once the first read has finished).
 struct Vram
 {
     int  totalMb{-1};
@@ -40,7 +40,8 @@ struct Vram
 };
 void               requestVram();
 [[nodiscard]] Vram latestVram();
-void               finishVram(); // VR_ClientShutdown, before the pool's: a read under way finished, NVML closed
+void               readVramNow(); // a read asked for and waited for: a command's (vr_memstats, vr_vram_report)
+void               finishVram();  // VR_ClientShutdown, before the pool's: a read under way finished, NVML closed
 
 // Each program's GPU memory as Windows counts it (the "GPU Process Memory" performance counters, its dedicated and
 // shared usage, every adapter summed), the most first; `self` this process. Empty where there are none (not Windows,

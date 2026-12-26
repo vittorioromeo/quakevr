@@ -18,8 +18,8 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 
 // vr_profile.h -- the engine's (C) side of the Quake VR profiler (vr/vr_profile.cpp): named scopes
-// timed on the CPU and, for the GPU variant, with OpenGL timestamp queries. With vr_profile 0 each
-// call only tests a flag. Scopes nest (a call tree); names must be string literals. The C++ side
+// timed on the CPU and, for the GPU variant, on the GPU (vr_profile.cpp says how). With vr_profile 0 each
+// call only looks its name up. Scopes nest (a call tree); names must be string literals. The C++ side
 // is vr_profile.hpp (QVR_PROFILE / QVR_GPU_PROFILE).
 
 #ifndef QVR_VR_PROFILE_H
@@ -30,18 +30,29 @@ extern "C"
 {
 #endif
 
-    void       VR_ProfileFrame(void);    // start of _Host_Frame: ends the last frame, begins this one
-    void       VR_ProfileFrameEnd(void); // end of _Host_Frame: what follows (the frame rate cap's sleep) is idle
-    void       VR_ProfileBegin(const char* name);    // a CPU scope
-    void       VR_ProfileBeginGPU(const char* name); // a CPU and GPU scope (the main thread, with the GL context)
-    void       VR_ProfileEnd(void);                  // ends the innermost scope
-    extern int vr_glpass_trace; // vr_gl_passes: this frame's draw framebuffer binds and alias batches are being noted
-    void VR_GLPassBind(unsigned fbo); // gl_vidsdl.c's bind shadow, while vr_glpass_trace: a draw framebuffer bound
-    void VR_GLDrawNote(int multi, const char* file, int line); // glquake.h's draw macros, while vr_glpass_trace: a draw
-                                                               // (multi: a multi-draw's count; file, line: its site)
-    void VR_GLPassBreak(
-        const char* what); // gl_vidsdl.c's shadows, while vr_glpass_trace: a call a tiler may end its render pass at (qfov3)
-    void VR_GLAliasBatch(
+    void VR_ProfileFrame(void);                // start of _Host_Frame: ends the last frame, begins this one
+    void VR_ProfileFrameEnd(void);             // end of _Host_Frame: what follows (the frame rate cap's sleep) is idle
+    void VR_ProfileBegin(const char* name);    // a CPU scope
+    void VR_ProfileBeginGPU(const char* name); // a CPU and GPU scope (the main thread)
+    void VR_ProfileEnd(void);                  // ends the innermost scope
+
+    // r_openpass.c: a pass of the GPU's begins and ends, `eyes`: whose view it draws (bit 0 the left, 1 the right one;
+    // 0: no eye's). VR_ProfileEyes: the same for the passes that follow and don't say (r_passes.c: a view's effects
+    // open passes of their own); returns what it was.
+    struct qvk_cmd;
+    void VR_ProfilePassBegin(struct qvk_cmd* c, const char* name, int stream, int eyes);
+    void VR_ProfilePassEnd(struct qvk_cmd* c);
+    void VR_ProfilePassesAbort(void);
+    int  VR_ProfileEyes(int eyes);
+    // GPU work outside passes (dispatches, copies, mips) recorded into `c` between the two, with a name of its own
+    // beside the passes'. On a tiler nothing is timed there.
+    void VR_ProfileWorkBegin(struct qvk_cmd* c, const char* name);
+    void VR_ProfileWorkEnd(struct qvk_cmd* c);
+
+    extern int vr_glpass_trace; // vr_gl_passes: this frame's passes and alias batches are being noted
+    void       VR_GLPassNote(struct qvk_cmd* c, const char* name, int stream); // r_openpass.c, while vr_glpass_trace
+    void       VR_GLPassNoteEnd(struct qvk_cmd* c);
+    void       VR_GLAliasBatch(
         const char* model,
         int         instances,
         int         draws0,
@@ -64,9 +75,9 @@ extern "C"
         VR_LRZ_TWOSIDED = 16
     }; // (qlrz2: blended depth writes, depth clamp, the depth pre-pass, a program that may discard, no culling)
 
-    // GL debug groups (vr_gl_markers, latched at each frame's start into vr_gl_markers_on): every GPU scope is also one,
-    // named as its profile scope; these open one alone (the main thread; balanced as scopes, each pops what its begin
-    // pushed). VR_GPUZoneBegin/End: the profiling builds' own Tracy GPU zone (vr_tracy.h) and the debug group, one name.
+    // Debug labels (vr_gl_markers, latched at each frame's start into vr_gl_markers_on): the core labels every pass
+    // with its name; a GPU scope begun inside a pass is a label in it, named as its profile scope. These open one alone
+    // (the main thread; balanced as scopes). VR_GPUZoneBegin/End: Tracy's zone (vr_tracy.h) and the label, one name.
     extern int vr_gl_markers_on;
     void       VR_GLMarkerBegin(const char* name);
     void       VR_GLMarkerEnd(void);
@@ -87,65 +98,12 @@ extern "C"
     {
         int traces;     // SV_Move calls
         int hullchecks; // hull traces (SV_ClipMoveToEntity, the VR code's own traces against the world)
-        int drawcalls;  // OpenGL draw calls (glDraw*, one per multi-draw)
+        int drawcalls;  // draw calls (qvk_draw, one per multi-draw)
         int aliasdrawn; // alias models drawn: instances, in every view (the shadow maps draw theirs apart, uncounted)
         int aliastris; // their triangles, every view and pass (rs_aliaspolys counts only under r_speeds, never cleared else)
         int worldleaves; // world leaves in each view's PVS, summed (the GPU culls the world's surfaces: no CPU polygon count)
     } vr_profcounts_t;
     extern vr_profcounts_t vr_profcounts;
-
-    // qeyeprof: the time spent inside GL calls, by kind (vr_profile_glcalls; glquake.h's VR_GLCT wraps each call). With
-    // it off a call tests vr_glct_on alone (a load and a branch). The main thread only (the GL context's). Ticks: the
-    // ARM generic timer on arm64 (19.2 MHz on the Quest), za::Clock's nanoseconds elsewhere (VR_GLCTHz).
-    enum
-    {
-        VR_GLCT_DRAW,    // glDraw* (instanced, indirect)
-        VR_GLCT_TEXBIND, // texture and sampler binds, the active unit, texture parameters
-        VR_GLCT_TEXUP,   // texture uploads (TexImage, TexSubImage, PixelStore, GenerateMipmap)
-        VR_GLCT_BUFBIND, // buffer binds (BindBuffer, BindBufferRange, BindBuffersRange)
-        VR_GLCT_BUFUP, // buffer uploads (BufferData, BufferSubData, MapBufferRange, UnmapBuffer, FlushMappedBufferRange)
-        VR_GLCT_PROGRAM, // UseProgram
-        VR_GLCT_UNIFORM, // Uniform*
-        VR_GLCT_VERTEX,  // vertex arrays, attribute pointers and divisors
-        VR_GLCT_STATE,   // fixed state: Enable/Disable, depth, blend, cull, masks, viewport, scissor, stencil
-        VR_GLCT_FB,      // framebuffers: binds, clears, invalidates, blits, draw buffers
-        VR_GLCT_SYNC,    // fences, queries, glGet*, glFlush
-        VR_GLCT_KINDS
-    };
-    typedef struct
-    {
-        long long ticks[VR_GLCT_KINDS]; // since the start (never cleared: the profiler takes differences)
-        long long calls[VR_GLCT_KINDS];
-    } vr_glct_t;
-    extern int       vr_glct_on; // vr_profile_glcalls with the profiler collecting, latched at each frame's start
-    extern long long vr_glct_t0; // the wrapped call's start
-    extern vr_glct_t vr_glct;
-    double           VR_GLCTHz(void); // ticks a second
-#if defined(__aarch64__)
-    static inline long long VR_GLCTNow(void)
-    {
-        long long v;
-        __asm__ volatile("mrs %0, cntvct_el0" : "=r"(v));
-        return v;
-    }
-#else
-long long VR_GLCTNow(void);
-#endif
-    static inline void VR_GLCTAdd(int kind)
-    {
-        vr_glct.ticks[kind] += VR_GLCTNow() - vr_glct_t0;
-        ++vr_glct.calls[kind];
-    }
-    static inline void* VR_GLCTAddPtr(int kind, void* v)
-    {
-        VR_GLCTAdd(kind);
-        return v;
-    }
-    static inline unsigned VR_GLCTAddU(int kind, unsigned v)
-    {
-        VR_GLCTAdd(kind);
-        return v;
-    }
 
     // The perf recorder (vr/vr_perfrec.hpp, vr_perf_record): the events of a frame that may make it a hitch, each with
     // its time (ms) and a name (copied; may be NULL). VR_PerfRecording(): latched at each frame's end; the call sites

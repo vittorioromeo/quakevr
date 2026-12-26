@@ -2067,7 +2067,6 @@ void VID_NullGLStart (SDL_Window *window)
 	gl_clipcontrol_able = !COM_CheckParm ("-noclipcontrol") && !VR_GLSafeOff (VR_GLSAFE_CLIP_CONTROL) && SDL_GL_ExtensionSupported (clip);
 	gl_viewport_layer_able =
 		!COM_CheckParm ("-noviewportlayer") && !VR_GLSafeOff (VR_GLSAFE_VIEWPORT_LAYER) && SDL_GL_ExtensionSupported ("GL_ARB_shader_viewport_layer_array");
-	VR_GLLimitsDecide ();
 	VR_GLESInstallForms ();
 	glGenVertexArrays (1, &vertexarray);
 	glBindVertexArray (vertexarray);

@@ -552,6 +552,17 @@ void requestVram()
 #endif
 }
 
+void readVramNow()
+{
+    requestVram();
+#ifdef _WIN32
+    if (vramReader.read.valid())
+    {
+        vramReader.read.get();
+    }
+#endif
+}
+
 Vram latestVram()
 {
 #ifdef _WIN32

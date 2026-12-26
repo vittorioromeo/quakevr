@@ -163,7 +163,7 @@ bool     qvk_read_buffer (qvk_range r, void *out);                              
 uint32_t qvk_read_later (qvk_cmd *c, qvk_image i, int level, int layer, qvk_rect r, qvk_format as); // a ticket, for play
 const void *qvk_read_map (uint32_t ticket);                                                  // NULL: not yet. The rows themselves, not a copy; a job may read them until
 void     qvk_read_free (uint32_t ticket);                                                    // which must come once for every ticket
-typedef enum { QVK_Q_TIME /* ns */, QVK_Q_ANY, QVK_Q_SAMPLES, QVK_Q_STATS /* vertices, clipped primitives, fragments */ } qvk_query_kind;
+typedef enum { QVK_Q_TIME /* ns; then its begin on qvk_pass_times' clock */, QVK_Q_ANY, QVK_Q_SAMPLES, QVK_Q_STATS /* vertices, clipped primitives, fragments */ } qvk_query_kind;
 qvk_query qvk_query_begin (qvk_cmd *c, qvk_query_kind k, const char *name);                  // begun and ended in one pass, or both outside
 void      qvk_query_end (qvk_cmd *c, qvk_query q);
 bool      qvk_query_done (qvk_query q, uint64_t out[4]);                                     // never waits
@@ -183,7 +183,7 @@ void      qvk_present (void);                                                   
 void      qvk_constants (uint32_t settings);                                                 // the "lite" word: specialisation constant 1 of every program
 void      qvk_pipelines_warm (const char *list, const char *group);                          // on the job threads
 int       qvk_pipelines_left (void);
-void      qvk_memory_report (void (*line) (void *ctx, const char *name, uint64_t bytes, uint32_t frame), void *ctx);
+void      qvk_memory_report (void (*line) (void *ctx, const char *name, qvk_image image /* 0: a buffer */, uint64_t bytes /* 0: in the tile only, or a runtime's */, uint32_t frame), void *ctx);
 #ifdef __cplusplus
 }
 #endif

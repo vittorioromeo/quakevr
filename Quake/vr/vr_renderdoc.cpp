@@ -1,11 +1,13 @@
 // vr_renderdoc.cpp -- RenderDoc's in-application API (vr_renderdoc.hpp).
 //
 // Detection: only when renderdoc.dll is already loaded in this process (the game was launched from RenderDoc, or
-// injected into): GetModuleHandleA, then its RENDERDOC_GetAPI asked for the 1.x API (1.1.2, else 1.1.0, else 1.0.0).
-// The DLL is never loaded from here. The structure is declared here as renderdoc_app.h (MIT) has it, up to 1.1.2.
+// its Vulkan layer switched on by VK_ADD_IMPLICIT_LAYER_PATH=F:\RenderDoc, with backslashes, and
+// ENABLE_VULKAN_RENDERDOC_CAPTURE=1):
+// GetModuleHandleA, then its RENDERDOC_GetAPI asked for the 1.x API (1.1.2, else 1.1.0, else 1.0.0). The DLL is never
+// loaded from here. The structure is declared here as renderdoc_app.h (MIT) has it, up to 1.1.2.
 //
-// The frame RenderDoc captures ends at the present of the window it hooked: the desktop window's, which the mirror
-// presents once a frame (GL_EndRendering), after both eyes were rendered (VR_RenderView): one capture holds both eyes.
+// A capture is begun and ended by hand on our Vulkan device, from one of the window's presents to the frames-th after
+// (GL_EndRendering, after both eyes were rendered: one capture holds both), whether or not a swapchain showed them.
 // Presents the mirror skips (the unfocused window's, vr_window_unfocused_rate 2 or a driver's cap, the unpaced test
 // frames) end no frame: the capture waits for the next one. vr_renderdoc_status counts the presents against the game's
 // frames.
@@ -31,6 +33,7 @@
 
 #include <stdio.h>
 
+#include "vk/vk_native.h"
 #include "vr_platform.h" // (includes10: no <windows.h>)
 
 namespace qvr::renderdoc
@@ -105,8 +108,8 @@ struct RenderdocState
     int      presentsFrameStart{0};
     unsigned presentsAtTrigger{0};
     char     lastPath[512]{};
-    void*    glContext{nullptr}; // explicit GL capture (trigger): the context, the frames left (-1: not begun)
-    int      glFramesLeft{0};
+    void* device{nullptr}; // explicit capture (trigger): RenderDoc's name of our device, the frames left (-1: not begun)
+    int framesLeft{0};
 };
 RenderdocState rd;
 
@@ -171,12 +174,12 @@ void finish(const char* why)
             }
         }
     }
-    if (rd.glContext && rd.glFramesLeft >= 0)
+    if (rd.device && rd.framesLeft >= 0)
     {
-        (void)rd.api->EndFrameCapture(rd.glContext, nullptr); // (given up while capturing: not left open)
+        (void)rd.api->EndFrameCapture(rd.device, nullptr); // (given up while capturing: not left open)
     }
-    rd.glContext = nullptr;
-    rd.step      = Step::Idle;
+    rd.device = nullptr;
+    rd.step   = Step::Idle;
     if (why)
     {
         Con_Printf("renderdoc: %s\n", why);
@@ -186,13 +189,12 @@ void finish(const char* why)
 void trigger()
 {
     rd.capturesBefore = rd.api->GetNumCaptures();
-    // A GL context current: the capture is explicit on it, from one of the window's presents to the frames-th after
-    // (presented). TriggerCapture takes the last present RenderDoc saw, and with NVIDIA's "OpenGL present method:
-    // layered on DXGI" that is the driver's D3D12 swapchain: a capture of one copy and a present, no GL.
-    void* const gl  = qvr::plat::glCurrentContext();
-    rd.glContext    = gl && rd.api->StartFrameCapture && rd.api->EndFrameCapture ? gl : nullptr;
-    rd.glFramesLeft = -1;
-    if (rd.glContext)
+    // RENDERDOC_DEVICEPOINTER_FROM_VKINSTANCE: the instance's dispatch table.
+    const VkInstance instance = qvk_native_device()->instance;
+    void* const      device   = instance ? *reinterpret_cast<void**>(instance) : nullptr;
+    rd.device                 = device && rd.api->StartFrameCapture && rd.api->EndFrameCapture ? device : nullptr;
+    rd.framesLeft             = -1;
+    if (rd.device)
     {
         // (begun and ended by presented)
     }
@@ -300,19 +302,19 @@ bool hidingPanel()
 void presented()
 {
     rd.presents++;
-    if (rd.step != Step::Capturing || !rd.glContext)
+    if (rd.step != Step::Capturing || !rd.device)
     {
         return;
     }
-    if (rd.glFramesLeft < 0)
+    if (rd.framesLeft < 0)
     {
-        rd.api->StartFrameCapture(rd.glContext, nullptr);
-        rd.glFramesLeft = za::max(1, rd.frames);
+        rd.api->StartFrameCapture(rd.device, nullptr);
+        rd.framesLeft = za::max(1, rd.frames);
     }
-    else if (--rd.glFramesLeft == 0)
+    else if (--rd.framesLeft == 0)
     {
-        (void)rd.api->EndFrameCapture(rd.glContext, nullptr);
-        rd.glContext = nullptr;
+        (void)rd.api->EndFrameCapture(rd.device, nullptr);
+        rd.device = nullptr;
     }
 }
 

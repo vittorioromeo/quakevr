@@ -552,7 +552,7 @@ extern "C" void VR_GLStep(const char* fmt, ...)
     q_vsnprintf(s.text, sizeof(s.text), fmt, args);
     va_end(args);
     glsafe.total++;
-    qvr::startlog::glStep(s.text); // the start-up trace's heartbeat: the last GL step (vr_startlog.cpp)
+    qvr::startlog::renderStep(s.text); // the start-up trace's heartbeat (vr_startlog.cpp)
     if ((glsafe.ended || glsafe.mapSpawned) && ZA_STRNCMP(s.text, "link ", 5) == 0)
     {
         notePlayCompile(s.text + 5); // (a program from its binary is no compile: not counted)

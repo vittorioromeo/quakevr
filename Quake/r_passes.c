@@ -13,6 +13,7 @@
 #include "cmd.h"
 #include "console.h"
 #include "vr/vr_api_render.h"
+#include "vr/vr_profile.h"
 #include "qvk_programs.h"
 #include "r_passes_local.h"
 
@@ -311,7 +312,7 @@ enum
 #undef H
 	HAS_GATHERS,
 	HAS_VR_HiddenArea = HAS_GATHERS, HAS_VR_PortalMask, HAS_R_WorldPrepass, HAS_VR_SceneOpaque, HAS_R_WaterOpaque, HAS_R_WaterTranslucent, HAS_R_AliasTranslucent,
-	HAS_R_ParticlesTranslucent, HAS_VR_SceneEffects, HAS_VR_SceneTranslucent, HAS_VR_ArenaXray, HAS_R_ViewModel, HAS_R_DebugLines, HAS_COUNT
+	HAS_R_ParticlesTranslucent, HAS_VR_SceneEffects, HAS_VR_SceneTranslucent, HAS_VR_ArenaXray, HAS_R_ViewModel, HAS_R_DebugLines, HAS_VR_Finish, HAS_COUNT
 };
 
 typedef struct
@@ -447,12 +448,48 @@ static void Reactive (walk_t *w, bool on)
 		qvk_stencil_default (w->c, (uint8_t) (on ? QVK_ST_MARK_REACTIVE : QVK_ST_OFF));
 }
 
+// The profiler's names of the scene's draws: the suite's and the measurements' (vr_profile.cpp's phases, vr_profile_systems.cpp).
+// A hook that isn't here has scopes of its own, or none.
+static const char *const hookscopes[HAS_COUNT] = {
+	[HAS_R_World] = "world+brush", [HAS_R_Alias] = "alias", [HAS_R_Sprites] = "sprite models", [HAS_R_Particles] = "particles", [HAS_R_Sky] = "sky",
+	[HAS_R_WaterOpaque] = "water", [HAS_R_WaterTranslucent] = "water", [HAS_R_AliasTranslucent] = "alias", [HAS_R_ParticlesTranslucent] = "particles",
+	[HAS_VR_Haze] = "heat haze", [HAS_R_ViewModel] = "view model"};
+// Where vr_debug_lrz_probe draws: after this hook (6 was between two of what R_Alias draws; 1 is before the first).
+static const uint8_t hookprobes[HAS_COUNT] = {
+	[HAS_VR_HiddenArea] = 2, [HAS_R_World] = 7, [HAS_VR_SceneOpaque] = 3, [HAS_R_Sky] = 4, [HAS_R_DebugLines] = 5};
+
+#include "vr/iw/r_passes_modelcount.c" // vr_model_fragments
+
+static bool DrawBegins (qvk_cmd *c, int hook)
+{
+	const bool counted = hook == HAS_R_Alias && modelcount.left > 0;
+	if (hookscopes[hook])
+		VR_ProfileBeginGPU (hookscopes[hook]);
+	if (counted)
+		ModelCountBegin (c);
+	return counted;
+}
+
+static void DrawEnds (qvk_cmd *c, int hook, bool counted)
+{
+	if (counted)
+		ModelCountEnd (c);
+	if (hookscopes[hook])
+		VR_ProfileEnd ();
+	if (hookprobes[hook])
+		VR_LrzProbe (hookprobes[hook]);
+}
+
 // (Of a made-up view the test only hears whose turn it is.)
-#define DRAW_IF(name, wanted)       \
-	if (w->c && NOT_IN_PLAY)        \
-		r_passtest->turn (#name);   \
-	else if (w->c && (wanted))      \
-		name##_Draw (w->c, w->v);
+#define DRAW_IF(name, wanted)                                  \
+	if (w->c && NOT_IN_PLAY)                                   \
+		r_passtest->turn (#name);                              \
+	else if (w->c && (wanted))                                 \
+	{                                                          \
+		const bool counted = DrawBegins (w->c, HAS_##name);    \
+		name##_Draw (w->c, w->v);                              \
+		DrawEnds (w->c, HAS_##name, counted);                  \
+	}
 #define DRAW(name) DRAW_IF (name, w->has[HAS_##name])
 
 // The half-size particles find their edges by the depth, which can't be read where it is written (of several samples not at all).
@@ -524,15 +561,26 @@ static void Translucent (walk_t *w)
 							.color = {{.image = v->accum, .load = QVK_CLEAR}, {.image = v->reveal, .load = QVK_CLEAR, .clear = {1, 1, 1, 1}}},
 							.depth = {.image = v->zbuffer, .load = QVK_LOAD},
 							.depth_readonly = !v->wants_solid_ghost, .views = (uint8_t) v->eyes, .area = v->area, .rate = v->rate, .sample_shading = SampleShading (v)};
+		VR_ProfileBeginGPU ("translucent");
 		w->c = R_BeginPass (v->stream, &p, 1, v);
 	}
-	if (!w->c)
-		return;
-	qvk_set_view (w->c, &v->set);
+	if (w->c)
+	{
+		qvk_set_view (w->c, &v->set);
+		R_HOOKS_OIT (DRAW)
+		Mark (w->c, v, R_MARK_OIT, 0);
+		R_EndPass (w->c);
+		w->c = NULL;
+	}
+	VR_ProfileEnd ();
+}
+
+// The same draws into a pass that is open, blended.
+static void Blended (walk_t *w)
+{
+	VR_ProfileBeginGPU ("translucent");
 	R_HOOKS_OIT (DRAW)
-	Mark (w->c, v, R_MARK_OIT, 0);
-	R_EndPass (w->c);
-	w->c = NULL;
+	VR_ProfileEnd ();
 }
 
 static void Walk (walk_t *w, bool counting)
@@ -543,6 +591,8 @@ static void Walk (walk_t *w, bool counting)
 	w->c = NULL;
 
 	Scene (w, "opaque");
+	if (w->c && !NOT_IN_PLAY)
+		VR_LrzProbe (1);
 	R_HOOKS_OPAQUE (DRAW)
 	R_HOOKS_SKY (DRAW)
 	if (w->foam) // (V1a: the distances without the liquids, which are about to draw)
@@ -558,10 +608,8 @@ static void Walk (walk_t *w, bool counting)
 	Scene (w, "effects");
 	if (w->oit)
 		OitResolve (w);
-	else
-	{
-		R_HOOKS_OIT (DRAW)
-	}
+	else if (w->c)
+		Blended (w);
 #define H(name) BeforeEffect (w, HAS_##name); DRAW (name)
 	R_HOOKS_EFFECTS (H)
 #undef H
@@ -611,7 +659,7 @@ static void Direct (walk_t *w)
 	R_HOOKS_OPAQUE (DRAW)
 	R_HOOKS_LIQUID (DRAW)
 	R_HOOKS_SKY (DRAW)
-	R_HOOKS_OIT (DRAW)
+	Blended (w);
 	DRAW (VR_SceneEffects)
 	if (volume)
 	{
@@ -657,7 +705,7 @@ static void Wash (walk_t *w)
 	w->c = NULL;
 }
 
-void R_DrawView (r_view_t *v)
+static void DrawView (r_view_t *v)
 {
 	walk_t	 w = {.v = v};
 	sides_t *s;
@@ -742,6 +790,15 @@ void R_DrawView (r_view_t *v)
 		r_passtest->between (v, R_IN_BLOOM);
 }
 
+void R_DrawView (r_view_t *v) // (its effects' own passes name no view: they are its eye's all the same)
+{
+	const int eyes = VR_ProfileEyes (v->kind != R_VIEW_EYE && v->kind != R_VIEW_PORTAL ? 0 : v->eyes == 2 ? 3 : 1 << (v->eye & 1));
+	if (modelcount.count)
+		ModelCountRead ();
+	DrawView (v);
+	VR_ProfileEyes (eyes);
+}
+
 void R_DrawPost (r_view_t *v, qvk_stream s, const qvk_rect *area)
 {
 	const bool	   eyes = s == QVK_EYES;
@@ -758,7 +815,9 @@ void R_DrawPost (r_view_t *v, qvk_stream s, const qvk_rect *area)
 	qvk_set_view (c, &v->set);
 	if (!NOT_IN_PLAY)
 	{
+		VR_ProfileBeginGPU (eyes ? "postprocess" : "post-process");
 		VR_PostDraw (c, v);
+		VR_ProfileEnd ();
 		if (eyes)
 			VR_UiDraw (c, v);
 	}
@@ -843,5 +902,6 @@ static void PassList_f (void) { r_passlisting = Cmd_Argc () < 2 ? !r_passlisting
 void R_PassesInit (void)
 {
 	Cmd_AddCommand ("r_passlist", PassList_f);
+	Cmd_AddCommand ("vr_model_fragments", R_ModelFragments_f);
 	R_PassesTestInit ();
 }

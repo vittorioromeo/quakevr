@@ -1,7 +1,9 @@
 // vr_profile.hpp -- a small scope profiler (docs/vr-port/BENCHMARKS.md, "Profiling in the game").
 //
 // vr_profile 1 times the named scopes of every frame, on the CPU (steady_clock) and, for GPU
-// scopes, on the GPU (OpenGL timestamp queries, read back a few frames later so the CPU never
+// scopes, on the GPU: every pass has a timestamp at each end (qvk_pass_times), read back a few frames later so the CPU
+// never waits, and a scope's time is that of the passes begun inside it. A scope inside a pass has two timestamps of
+// its own, but not on a tiler, where they mean nothing: there its time is its pass's (vr_profile.cpp). (The CPU never
 // waits for them). Scopes nest: the report is a call tree (the eyes' scopes apart), with each
 // scope's average and worst per-frame time over the interval, written every vr_profile_interval
 // seconds (or on vr_profile_dump) to <gamedir>/profile/profile_<map>_<date>_<time>.csv, with a
@@ -41,9 +43,7 @@ void overlay(PanelAnchor& anchor); // the systems' panel (vr_profile_overlay, vr
 
 // ---- Always on, whatever vr_profile is (vr_memstats_log, vr_memstats) ----
 // The scopes of these names add up their CPU time every frame (the same name summed, both eyes'
-// scopes too), and those marked GPU in vr_profile.cpp their GPU time too, through one timestamp
-// query at each end, read back a few frames later (never waited for: a frame not ready by then is
-// dropped). About 30 queries and 150 clock reads a frame.
+// scopes too), and those marked GPU in vr_profile.cpp their GPU time too: their passes'. About 150 clock reads a frame.
 enum Phase
 {
     XrWait,      // VR_BeginFrame's backend->beginFrame: xrWaitFrame, xrBeginFrame, the tracking
@@ -99,21 +99,11 @@ enum Phase
     PhaseCount
 };
 
-// On the Quest the submit step's GPU time counts from the last eye's end (vr_profile.cpp): with plain eye images (fixed
-// foveation off) its tiled driver does the right eye's work after that eye's own scope, which reads 0: inside the
-// submit step in a frame with every phase timed, before its first stamp in a frame with the eyes' alone (quest90).
-#if defined(__ANDROID__)
-inline constexpr bool submitFromEyes = true;
-#else
-inline constexpr bool submitFromEyes = false;
-#endif
-
-// The phases whose GPU time is the eyes' own work (dynamic resolution's measure, the GPU ms shown). On the Quest the
-// submit step's too (submitFromEyes); with foveated images it reads about 0.01 ms. Either way the three add up to the
-// GPU's whole span. On a PC the submit step may hold the runtime's work, not ours: left out.
+// The phases whose GPU time is the eyes' own work (dynamic resolution's measure, the GPU ms shown): the passes that
+// draw an eye's view or were begun in its scope; one that draws both eyes is half each's.
 [[nodiscard]] constexpr bool eyesPhase(int phase)
 {
-    return phase == EyeL || phase == EyeR || (submitFromEyes && phase == XrSubmit);
+    return phase == EyeL || phase == EyeR;
 }
 
 // A frame's (or a sum's) GPU ms a phase -> the eyes'.
@@ -218,7 +208,7 @@ struct PhaseSums
     double cpuMs[PhaseCount]{};
     int    gpuFrames{0};  // frames whose GPU times were read back
     int    gpuDropped{0}; // and those not ready in time
-    int gpuFramesAll{0}; // of the read ones, those with every phase timed (the others: the eyes' alone; vr_profile.cpp)
+    int gpuFramesAll{0}; // of the read ones, those with the scopes inside passes timed too (gpuMs of all but the eyes: theirs)
     double gpuMs[PhaseCount]{};
     double displayPeriodMs{0.0}; // the runtime's, last told (0: not known, the mock)
 };

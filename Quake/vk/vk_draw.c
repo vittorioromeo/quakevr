@@ -4,6 +4,7 @@
 #include "../sys.h"
 #include "../common.h"
 #include "../console.h"
+#include "../vr/vr_profile.h" // (its count of the draws)
 #include "vk_core.h"
 #include "vk_pack.h"
 
@@ -378,6 +379,7 @@ void qvk_draw (qvk_cmd *c, const qvk_draw_desc *d)
 
 	if (!c) // (a pass that was refused)
 		return;
+	vr_profcounts.drawcalls++;
 	st = &vk_states[c->stream];
 	wrong = !c->open ? "no pass is open" : !c->view ? "qvk_set_view must come first, in every step" : !d->state ? "it has no state" : NULL;
 	if (wrong)

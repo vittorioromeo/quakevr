@@ -403,12 +403,12 @@ void vk_buffers_close (void)
 	vk_slots_close (&buffers);
 }
 
-void vk_buffers_report (void (*line) (void *ctx, const char *name, uint64_t bytes, uint32_t frame), void *ctx)
+void vk_buffers_report (void (*line) (void *ctx, const char *name, qvk_image image, uint64_t bytes, uint32_t frame), void *ctx)
 {
 	uint32_t		i = 0, id;
 	const buffer_t *b;
 	while ((b = (const buffer_t *) vk_slot_each (&buffers, &i, &id)) != NULL)
-		line (ctx, b->s.name, b->s.mem.size, (uint32_t) b->s.usedframe);
+		line (ctx, b->s.name, (qvk_image) {0}, b->s.mem.size, (uint32_t) b->s.usedframe);
 }
 
 // qvk_read_buffer is in vk_frame.c, beside qvk_read: both submit and wait.

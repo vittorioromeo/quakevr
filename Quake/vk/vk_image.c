@@ -1219,11 +1219,11 @@ void vk_images_close (void)
 	vk_slots_close (&images);
 }
 
-void qvk_memory_report (void (*line) (void *ctx, const char *name, uint64_t bytes, uint32_t frame), void *ctx)
+void qvk_memory_report (void (*line) (void *ctx, const char *name, qvk_image image, uint64_t bytes, uint32_t frame), void *ctx)
 {
 	uint32_t	   i = 0, id;
 	const image_t *img;
 	while ((img = (const image_t *) vk_slot_each (&images, &i, &id)) != NULL)
-		line (ctx, img->s.name, vk_memory_lazy (&img->s.mem) ? 0 : img->s.mem.size, (uint32_t) img->s.usedframe);
+		line (ctx, img->s.name, (qvk_image) {id}, vk_memory_lazy (&img->s.mem) ? 0 : img->s.mem.size, (uint32_t) img->s.usedframe);
 	vk_buffers_report (line, ctx);
 }

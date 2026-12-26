@@ -14873,10 +14873,6 @@ QVR_CYCLE(vr_profile_gpu,
           {2.f, "One Frame in 2"},
           {4.f, "One Frame in 4"},
           {8.f, "One Frame in 8"})
-QVR_TOGGLE(vr_profile_glcalls,
-           "GL Call Times",
-           "Performance Profile: also times the GL calls by kind (draws, binds, uploads, uniforms, state) inside each "
-           "scope, printed as GLT lines with each report: what the driver costs beside our own code.")
 QVR_CYCLE(vr_draw_merge,
           "Merged Draws",
           "Fewer draw calls for the same pixels (drawcalls, the Quest's A/B): the 3D screens' parts as one draw where "
@@ -14907,10 +14903,10 @@ QVR_TOGGLE(vr_dynres_log,
            "Dynamic Resolution Log",
            "vr_dynres_log: a console line at each scale change, with the eyes' GPU time and the budget.")
 QVR_CYCLE(vr_gl_markers,
-          "GL Debug Groups",
-          "vr_gl_markers: each GPU profile scope (eye L/R, depth prepass, shadow maps, post, 2D, xr submit...) "
-          "named as a GL debug group, so RenderDoc and Nsight captures show the passes. With a Debugger: only "
-          "when one (or RenderDoc, Nsight) is in the process. Their count with GL Debug Groups Report.",
+          "Debug Labels in Passes",
+          "vr_gl_markers: each GPU profile scope inside a render pass (world, alias, water, ui...) labelled, so RenderDoc "
+          "and Nsight captures show them; the passes themselves always are. With a Debugger: only when one (or "
+          "RenderDoc, Nsight) is in the process. Their count with Debug Labels Report.",
           {0.f, "Off"},
           {1.f, "On"},
           {2.f, "With a Debugger"})
@@ -15304,14 +15300,6 @@ QVR_CYCLE_BYNAME(vr_memstats_log,
                  {30.f, "Every 30 s"},
                  {60.f, "Every minute"},
                  {300.f, "Every 5 minutes"})
-QVR_CYCLE_BYNAME(vr_memstats_glscan,
-                 "Memory Log: GL Count",
-                 "vr_memstats_glscan: the log's count of GL objects at each map load. Skip free names (5 ms): the names "
-                 "the driver hands out as free are not asked about, the same count; every name (13 ms): each asked up "
-                 "to 4096 past the last object; both: compared at every load, printed.",
-                 {0.f, "Every name"},
-                 {1.f, "Skip free names"},
-                 {2.f, "Both, compared"})
 QVR_TOGGLE(vr_memstats_log_gpu,
            "Memory Log: GPU",
            "Also sample the GPU for the Memory Log (its clocks, slowdowns, and each program's use of it: SteamVR, "

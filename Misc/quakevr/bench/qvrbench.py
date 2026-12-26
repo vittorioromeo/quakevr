@@ -942,8 +942,8 @@ def aggregate(rs):
         out[f"{series}.max"] = max(r["frame"][series]["max"] for r in rs)
     for h in rs[0]["hitches"]:
         out[f"hitches.{h}"] = statistics.median(r["hitches"][h] for r in rs)
-    for phase in rs[0]["gpu_phase_ms"]:
-        out[f"gpu.{phase}"] = statistics.median(r["gpu_phase_ms"][phase] for r in rs)
+    for phase in dict.fromkeys(p for r in rs for p in r["gpu_phase_ms"]):  # (a pass that one run had and another didn't: 0)
+        out[f"gpu.{phase}"] = statistics.median(r["gpu_phase_ms"].get(phase, 0.0) for r in rs)
     for phase in rs[0]["cpu_phase_ms"]:
         out[f"cpu.{phase}"] = statistics.median(r["cpu_phase_ms"][phase] for r in rs)
     for c in rs[0]["counts"]:

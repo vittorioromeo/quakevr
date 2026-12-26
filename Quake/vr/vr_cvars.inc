@@ -932,7 +932,7 @@ QVR_CVAR(vr_debug_alias_count, "-1", CVAR_NONE)
 QVR_CVAR(vr_debug_alias_probe_at, "0", CVAR_NONE)
 QVR_CVAR(vr_debug_alias_lrz, "0", CVAR_NONE)
 QVR_CVAR(vr_debug_hide_models, "", CVAR_NONE)   // alias models whose name holds any of these comma-separated parts are not drawn in the eyes (vr_render.cpp VR_AliasDebugHidden; questperf)
-QVR_CVAR(vr_gl_passes, "0", CVAR_NONE)            // 1: the next frame's draw framebuffer binds and alias batches listed in the console (vr_profile.cpp; back to 0 after)
+QVR_CVAR(vr_gl_passes, "0", CVAR_NONE)            // 1: the next frame's render passes and alias batches listed in the console (vr_profile_client.cpp; back to 0 after)
 QVR_CVAR(vr_perf_record, "0", CVAR_NONE)
 // Tests of the choice without the real runtimes (docs/vr-port/TESTING.md, "OpenXR runtime choice"): vr_xr_test 1 reads
 // the installed runtimes (manifests, comma-separated), the active one and the running processes from these instead of
@@ -1581,7 +1581,6 @@ QVR_CVAR(vr_memstats_log_gpu, "0", CVAR_NONE)  // 1: the memory log's GPU column
 QVR_CVAR(vr_heap_thread_tidy, "1000", CVAR_ARCHIVE)  // ms: a job worker tidies its own heap pages after a job at most this often, and once when it has had no job this long (mi_collect, vr_crtheap.h): the pages that frees on other threads emptied go back (an idle worker kept them: ~140-290 MB after a map load). 0: never (B22)
 QVR_CVAR(vr_heap_purge_delay, "0", CVAR_ARCHIVE)  // ms mimalloc (the heap, vr_crtheap.c) keeps freed memory before giving it back to the system: 0 at once (the smallest working set), 1000 mimalloc's own default (loads ~15% quicker, 0.3-1 GB more held after them), -1 never. MIMALLOC_PURGE_DELAY sets the start-up value
 QVR_CVAR(vr_memstats_log, "0", CVAR_NONE)      // seconds between rows of quakevr/profile/memstats_<date>.csv (and one after each map load; 0: off) (60 before vr_cfg_version 202)
-QVR_CVAR(vr_memstats_glscan, "1", CVAR_NONE)       // the memory log's GL object count at each map load (vr_main.cpp countGlForLog): 1 the names glGen* hands out (no object, by the GL spec) not asked about (the same count, 5 ms), 0 every name asked up to 4096 past the last object (13 ms), 2 both, compared (printed)
 QVR_CVAR(vr_texture_prefetch, "1", CVAR_ARCHIVE)   // a map load decodes its textures' replacement images (their glows, the external pack's maps) on worker threads ahead of Mod_LoadTextures' uploads, which take them in order (vr_imgprefetch.cpp; the same pixels; vr_image_prefetch_info); 0: decoded on the main thread at each upload, as before
 // 1 on the Quest (e1m1's first load, ROUND26 "questcheck": the CPU's levels 120 -> 32-46 ms, mips made and uploaded
 // 229-232 -> 147-159 ms), 0 on a PC (the levels' 0.6 ms saved cost 1.3 ms more in their uploads, ROUND26 "skinmips").
@@ -2848,13 +2847,12 @@ QVR_CVAR(vr_retrolight_shadow_steps, "0", CVAR_ARCHIVE)     // shadows' darkness
 QVR_CVAR(vr_retrolight_shadow_block, "0.5", CVAR_ARCHIVE)     // shadows looked up on a grid of blocks this many texels (0: per pixel; 0.25, 0.5, 1, 2, 4, 8, 16)
 QVR_CVAR(vr_retrolight_shadow_soft, "0", CVAR_ARCHIVE)      // their levels' edges blurred over this share of a level
 QVR_CVAR(vr_profile, "0", CVAR_NONE)                   // profiler (vr_profile.cpp): 1 time the frame's scopes, CPU and GPU, into <gamedir>/profile/; 2 also show the panel over the wrist
-QVR_CVAR(vr_gl_markers, "0", CVAR_NONE)               // GL debug groups for frame debuggers (RenderDoc, Nsight): each GPU profile scope (eye L/R, depth prepass, world, shadow maps, post, 2D, xr submit ...) and the engine's own groups (GL_BeginGroup); 1 on, 2 only with a debugger or frame debugger in the process, 0 off (-glmarkers and -gldebug: on). Latched each frame (1 before 2026-10-25)
+QVR_CVAR(vr_gl_markers, "0", CVAR_NONE)               // labels for frame debuggers (RenderDoc, Nsight) inside passes: each GPU profile scope there (the core labels the passes); 1 on, 2 only with a debugger or frame debugger in the process, 0 off (-glmarkers: on). Latched each frame
 QVR_CVAR(vr_gl_sync_count, "0", CVAR_NONE)            // N: every N seconds the GL calls that make the CPU wait for the GPU, per frame, printed (glFinish, fence waits, query results, pixel reads, synchronised maps, link status reads; vr_glsafe.cpp; vr_gl_sync_report for tests); 0 off
 QVR_CVAR(vr_profile_interval, "5", CVAR_NONE)          // seconds between its reports (0: only on vr_profile_dump)
 QVR_CVAR(vr_profile_overlay, "0", CVAR_NONE)           // the profiler's panel (vr_profile_systems.cpp): each system's ms a frame with a bar; 1 over the wrist gadget's hand, 2 floating in front
-QVR_CVAR(vr_profile_gpu, "4", CVAR_NONE)               // the profiler's GPU times: its GPU scopes' timer queries on one frame in this many (each stalls the GPU a little: 1 every frame, 4 a quarter of the cost; 0 none, the CPU's times alone)
+QVR_CVAR(vr_profile_gpu, "4", CVAR_NONE)               // the profiler's GPU times on one frame in this many: the passes' are always there, its scopes inside passes take two timestamps each (1 every frame; 0 none, the CPU's times alone)
 QVR_CVAR(vr_profile_detail, "1", CVAR_NONE)            // 2: the profiler also times every trace (SV_Move) and every QuakeC builtin call apart (dearer); 3: and each model's render steps (r_alias.c); 4: and each alias batch's flush steps (set-up, uploads and binds, draws)
-QVR_CVAR(vr_profile_glcalls, "0", CVAR_NONE)         // 1: the profiler also times the main thread's GL calls by kind (draws, binds, uploads, uniforms, state...) inside each scope, reported as GLT lines (glquake.h VR_GLCT; qeyeprof); off: a load and a branch a call
 QVR_CVAR(vr_draw_merge, "3", CVAR_NONE)              // drawcalls (Quest A/B; same pixels): bit 1 the 3D screens' parts drawn as one draw where no own motion is written (vr_text3d.cpp drawByScreen); bit 2 the 2D quads grouped by texture where they do not overlap (gl_draw.c Draw_Flush)
 QVR_CVAR(vr_profile_csv, "0", CVAR_NONE)               // 1: the profiler writes a row a second, a column per system, to <gamedir>/profile/systems_<date>_<time>.csv
 QVR_CVAR(vr_profile_slow_ms, "250", CVAR_NONE)         // the profiler leaves frames longer than this (ms) out of its averages (a load, a hitch); raise it on a device whose every frame is slower (the Quest's first boots)
