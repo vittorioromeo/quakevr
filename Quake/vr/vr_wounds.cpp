@@ -145,8 +145,31 @@ struct GibSeen
 };
 // sysseat (part A top 9, Damage 9): each seat's own player's: this frame's spatters' centres onto him (a blast's
 // pellets: one) and the gibs flying round him (vr_gore_spatter_gibs).
+// A blow that leaves its blade in the body (QC VR_Embed_Try; his note 2026-11-10: "Embedded blades don't seem to get
+// bloody in the place that we're embedded in"): the hand lets go of the weapon in the frame its wound comes, so its blow's
+// blood found no blade in the hand, and the blade's part that went in took only what splashed onto it round the wound.
+// The blood is owed to the weapon (the hand's last weapon id) for a moment: once it shows as a world entity (the stuck
+// blade), the part that went in is painted, from the wound in along the blow (payOwedBlood), its weapon's wherever it goes.
+struct OwedBlood
+{
+    glm::vec3 at{0.f};      // the wound
+    glm::vec3 dir{0.f};     // the blow's way in (unit)
+    float     k      = 0.f; // the blow's spatter strength
+    int       weapon = 0;   // the weapon id (0: none owed)
+    int       hand   = 0;
+    double    until  = -1e9; // cl.time it is given up by (the blade never stayed in)
+};
+constexpr int    maxOwed    = 4;
+constexpr double owedFor    = 0.5;  // seconds the blood waits for the blade to show stuck
+constexpr float  owedDepth  = 10.f; // units in from the wound that are painted (a stab's tip, an axe's edge)
+constexpr float  owedStep   = 2.5f;
+constexpr float  owedRadius = 3.5f;
 struct SeatBlood
 {
+    OwedBlood owedBlood[maxOwed]{};
+    int lastHandWeapon[2]{};
+    ClientStamp lastHandSeen[2];
+
     za::Vector<glm::vec3>                      spattered;
     ankerl::unordered_dense::map<int, GibSeen> gibsSeen;
     int   spatters{0}, gibHits{0}; // (the tests': spatters and gib strikes painted onto him, all told)
@@ -234,28 +257,6 @@ mem::Scratch<WoundScratch> woundsScratch{"wounds"};
 // while (a gibbed monster's gun and backpack come a moment after its burst) what lies within its reach takes it, once.
 constexpr int maxSplashes = 32;
 
-// A blow that leaves its blade in the body (QC VR_Embed_Try; his note 2026-11-10: "Embedded blades don't seem to get
-// bloody in the place that we're embedded in"): the hand lets go of the weapon in the frame its wound comes, so its blow's
-// blood found no blade in the hand, and the blade's part that went in took only what splashed onto it round the wound.
-// The blood is owed to the weapon (the hand's last weapon id) for a moment: once it shows as a world entity (the stuck
-// blade), the part that went in is painted, from the wound in along the blow (payOwedBlood), its weapon's wherever it goes.
-struct OwedBlood
-{
-    glm::vec3 at{0.f};      // the wound
-    glm::vec3 dir{0.f};     // the blow's way in (unit)
-    float     k      = 0.f; // the blow's spatter strength
-    int       weapon = 0;   // the weapon id (0: none owed)
-    int       hand   = 0;
-    double    until  = -1e9; // cl.time it is given up by (the blade never stayed in)
-};
-constexpr int    maxOwed    = 4;
-constexpr double owedFor    = 0.5;  // seconds the blood waits for the blade to show stuck
-constexpr float  owedDepth  = 10.f; // units in from the wound that are painted (a stab's tip, an axe's edge)
-constexpr float  owedStep   = 2.5f;
-constexpr float  owedRadius = 3.5f;
-OwedBlood        owedBlood[maxOwed]{};
-int         lastHandWeapon[2]{}; // each hand's last weapon id (gearFrame), kept a moment after the hand lets it go:
-ClientStamp lastHandSeen[2];     // the blow that put the blade in may come in after the hand is empty
 constexpr double handWeaponKept = 0.5;
 void             payOwedBlood();
 
@@ -275,11 +276,12 @@ void resetGear()
     maskOfWeapon.clear();
     clearSeatBlood(true);
     splashes.clear();
-    for (OwedBlood& o : owedBlood)
+    forEachSeatBlood([](SeatBlood& b)
     {
-        o = OwedBlood{};
-    }
-    lastHandWeapon[0] = lastHandWeapon[1] = 0;
+        for (auto& o : b.owedBlood)
+            o = {};
+        b.lastHandWeapon[0] = b.lastHandWeapon[1] = 0;
+    });
 }
 
 } // namespace
@@ -2662,7 +2664,7 @@ void smearHand(int hand, int blots, float amount, bool theirs)
     {
         return;
     }
-    const int layer = acquire(e, true, true);
+    const int layer = acquire(e, !otherSeatNow, true);
     if (layer < 0)
     {
         return;
@@ -2690,7 +2692,7 @@ void smearHand(int hand, int blots, float amount, bool theirs)
     if (own[0])
     {
         avatar::Skeleton sk;
-        const int        bodyLayer = acquire(own[0], true, true);
+        const int        bodyLayer = acquire(own[0], !otherSeatNow, true);
         if (bodyLayer >= 0 && avatar::skeleton(sk))
         {
             // Reuse the hand's patch noise on the wrist, fading a few centimetres up the arm. A whole-body liquid
@@ -3158,7 +3160,9 @@ void wearWeaponMask(entity_t* e, int weapon)
 // The weapon id of what `hand` holds as drawn: its stat's, else (a weapon just taken, its stat not in yet) its last.
 [[nodiscard]] int heldWeaponId(int hand)
 {
-    return handWeapon(hand) ? handWeapon(hand) : lastHandWeapon[hand];
+    const int uid = handWeapon(hand);
+    const auto& blood = seatBlood();
+    return uid || !blood.lastHandSeen[hand].within(handWeaponKept) ? uid : blood.lastHandWeapon[hand];
 }
 
 // Mask `layer` (a hand's weapon's, just painted) is weapon `weapon`'s.
@@ -3184,108 +3188,88 @@ void bindWeapon(int layer, int weapon)
 // Each frame: every weapon mask on whatever shows its weapon (a hand's, a holster's, a prop), else kept.
 void gearFrame()
 {
-    // What no longer shows its mask's weapon (a hand that let it go or holds another, a holster emptied, a prop's slot
-    // taken by another entity): kept.
-    entity_t* held[2]{};
-    for (int hand = 0; hand < 2; hand++)
+    // Collect every current presentation before parking masks. A weapon can
+    // change hands between two local seats in one update.
+    struct Binding
     {
-        if (const view::ViewEntity* ve = view::heldWeapon(hand))
-        {
-            held[hand] = const_cast<entity_t*>(&ve->ent);
-        }
-    }
-    for (int hand = 0; hand < 2; hand++)
+        entity_t* ent;
+        int uid;
+    };
+    constexpr int maxAttached = 2 + protocol::numHolsters + 32;
+    za::InPlaceVector<Binding, MAX_SPLITSEATS * (2 + protocol::numHolsters + maxAttached)> bindings;
+#ifndef QVR_NO_TESTS
+    int mainShown = -1, attachShown = 0;
+#endif
+    for (int s = 0; s < MAX_SPLITSEATS; ++s)
     {
-        if (handWeapon(hand)) // (for the blows that come after: payOwedBlood)
-        {
-            lastHandWeapon[hand] = handWeapon(hand);
-            lastHandSeen[hand].mark();
-        }
-    }
-    entity_t* inHolster[protocol::numHolsters];
-    int       holsterWeapon[protocol::numHolsters];
-    holstered(inHolster, holsterWeapon);
-    // wpnany (his VR note vrtesthall_2026-12-03_01-25-56: a bloody dagger "attached as a bayonet ... will basically be
-    // clean"): an attachment that is a weapon of its own (a dagger on a gun: its record kept on the gun's,
-    // .wi_attach_inst) shows that weapon's id, so its blood (whatever its id keys) is drawn on it, and comes back off it.
-    constexpr int maxShown = 2 + protocol::numHolsters + 32;
-    entity_t*     attached[maxShown];
-    int           attachedWeapon[maxShown];
-    const int     attachedCount = view::attachmentsDrawn(attached, attachedWeapon, maxShown);
-    for (int a = 0; a < attachedCount; a++)
-    {
-        attachedWeapon[a] = attach::attachedUidOf(attachedWeapon[a]);
-    }
-    for (int i = 0; i < maskCount(); i++)
-    {
-        Mask& m = masks[static_cast<za::SizeT>(i)];
-        if (!m.weapon || !m.ent || parkIndex(m.ent) >= 0)
-        {
+        if (s && !seatDrawn(s))
             continue;
-        }
-        const int hand  = m.ent == held[0] ? 0 : m.ent == held[1] ? 1 : -1;
-        int       shows = hand >= 0        ? handWeapon(hand)
-                          : inWorld(m.ent) ? entityWeapon(static_cast<int>(m.ent - cl_entities))
-                                           : 0;
-        for (int stat = 0; stat < protocol::numHolsters && hand < 0; stat++)
+        const seat::Scope in(seat::at(s));
+        auto& blood = seatBlood();
+        for (int hand = 0; hand < 2; ++hand)
         {
-            shows = m.ent == inHolster[stat] ? holsterWeapon[stat] : shows;
+            const int uid = handWeapon(hand);
+            if (uid)
+            {
+                blood.lastHandWeapon[hand] = uid;
+                blood.lastHandSeen[hand].mark();
+            }
+            if (const auto* ve = view::heldWeapon(hand))
+            {
+                bindings.pushBack({const_cast<entity_t*>(&ve->ent), uid});
+#ifndef QVR_NO_TESTS
+                if (!s && hand == 1)
+                    mainShown = uid && maskOfWeapon.find(uid) != maskOfWeapon.end() ? uid : 0;
+#endif
+            }
         }
-        for (int a = 0; a < attachedCount && hand < 0; a++)
+        if (maskOfWeapon.empty())
+            continue;
+        entity_t* slots[protocol::numHolsters];
+        int ids[protocol::numHolsters];
+        holstered(slots, ids);
+        for (int i = 0; i < protocol::numHolsters; ++i)
+            if (slots[i])
+                bindings.pushBack({slots[i], ids[i]});
+        entity_t* attached[maxAttached];
+        int parents[maxAttached];
+        const int count = view::attachmentsDrawn(attached, parents, maxAttached);
+        for (int i = 0; i < count; ++i)
         {
-            shows = m.ent == attached[a] ? attachedWeapon[a] : shows;
-        }
-        if (shows != m.weapon)
-        {
-            park(i);
+            const int uid = attach::attachedUidOf(parents[i]);
+            bindings.pushBack({attached[i], uid});
+#ifndef QVR_NO_TESTS
+            if (!s && uid && maskOfWeapon.find(uid) != maskOfWeapon.end())
+                attachShown = uid;
+#endif
         }
     }
-    if (maskOfWeapon.empty())
-    {
-        const float drawn = held[1] ? 0.f : -1.f; // (-1: the main hand draws no weapon)
-        if (vr_test_attachblood.value != 0.f || vr_test_handblood.value != drawn)
-        {
-            Cvar_SetValueQuick(&vr_test_attachblood, 0.f);
-            Cvar_SetValueQuick(&vr_test_handblood, drawn);
-        }
-        return;
-    }
-    int attachShown = 0;
-    for (int a = 0; a < attachedCount; a++)
-    {
-        if (const auto it = maskOfWeapon.find(attachedWeapon[a]); attachedWeapon[a] && it != maskOfWeapon.end())
-        {
-            show(it->second, attached[a]);
-            attachShown = attachedWeapon[a];
-        }
-    }
+#ifndef QVR_NO_TESTS
     if (vr_test_attachblood.value != static_cast<float>(attachShown))
-    {
         Cvar_SetValueQuick(&vr_test_attachblood, static_cast<float>(attachShown));
-    }
-    // What shows a weapon with a mask: it gets it.
-    int mainShown = held[1] ? 0 : -1; // (-1: the main hand draws no weapon)
-    for (int hand = 0; hand < 2; hand++)
-    {
-        const int weapon = handWeapon(hand);
-        if (const auto it = maskOfWeapon.find(weapon); weapon && held[hand] && it != maskOfWeapon.end())
-        {
-            show(it->second, held[hand]);
-            mainShown = hand == 1 ? weapon : mainShown;
-        }
-    }
     if (vr_test_handblood.value != static_cast<float>(mainShown))
-    {
         Cvar_SetValueQuick(&vr_test_handblood, static_cast<float>(mainShown));
-    }
-    // Holstered: the same weapon, the same blood (vr_gore_gear_holstered or not: it only says whether it takes more).
-    for (int stat = 0; stat < protocol::numHolsters; stat++)
+#endif
+    if (maskOfWeapon.empty())
+        return;
+    for (int i = 0; i < maskCount(); ++i)
     {
-        if (const auto it = maskOfWeapon.find(holsterWeapon[stat]); inHolster[stat] && it != maskOfWeapon.end())
-        {
-            show(it->second, inHolster[stat]);
-        }
+        const Mask& m = masks[static_cast<za::SizeT>(i)];
+        if (!m.weapon || !m.ent || parkIndex(m.ent) >= 0)
+            continue;
+        int uid = inWorld(m.ent) ? entityWeapon(static_cast<int>(m.ent - cl_entities)) : 0;
+        for (const Binding& b : bindings)
+            if (m.ent == b.ent)
+            {
+                uid = b.uid;
+                break;
+            }
+        if (uid != m.weapon)
+            park(i);
     }
+    for (const Binding& b : bindings)
+        if (const auto it = maskOfWeapon.find(b.uid); b.uid && b.ent && it != maskOfWeapon.end())
+            show(it->second, b.ent);
     for (const int num : entlists::here(ENTLIST_MODEL))
     {
         const int weapon = entityWeapon(num);
@@ -3777,7 +3761,7 @@ void spatterFrom(const Event& ev, int saw)
         paintOnYou(splats, at, reach, true, &ev.dir);
         // The hands too: blood running down the blade, the fist in it (a blow's some; the saw's spray, the other hand
         // on its handle too, a lot over a few seconds' cutting).
-        for (int h = 0; h < 2 && !otherSeatNow; h++) // (seat 1's hands' fine masks and its gear's memories)
+        for (int h = 0; h < 2; h++)
         {
             const float d = own[1 + h] ? glm::distance(originOf(*own[1 + h]), at) : 1e30f;
             if (h != hand && !(cut && d < 32.f))
@@ -3794,7 +3778,11 @@ void spatterFrom(const Event& ev, int saw)
             }
         }
         // A blade that may have stayed in: its blood owed to it (payOwedBlood).
-        const bool owes = !otherSeatNow && !cut && vr_gore_gear.value && lastHandWeapon[hand] &&
+        auto& blood = seatBlood();
+        auto& lastHandWeapon = blood.lastHandWeapon;
+        auto& lastHandSeen = blood.lastHandSeen;
+        auto& owedBlood = blood.owedBlood;
+        const bool owes = !cut && vr_gore_gear.value && lastHandWeapon[hand] &&
                           lastHandSeen[hand].within(handWeaponKept) && glm::length(ev.dir) > 0.5f;
         if (vr_wounds_debug.value)
         {
@@ -4492,7 +4480,13 @@ void frame(const WorldStep&)
     {
         QVR_PROFILE("wounds entities"); // (questspikes: the parts timed apart, for the hitch log)
         gearFrame();                    // (before checkEntities: a hand's weapon let go keeps its blood)
-        payOwedBlood();                 // (a blade that stayed in: the blood of the blow that put it there)
+        payOwedBlood();
+        for (int s = 1; s < MAX_SPLITSEATS; ++s)
+            if (seatDrawn(s))
+            {
+                const seat::Scope in(seat::at(s));
+                payOwedBlood();
+            }
         checkEntities();
     }
     {
@@ -4720,7 +4714,7 @@ bool paintPalm(entity_t* e, int weapon, const glm::vec3& at, float radius, float
 // wound along the blow, owedDepth units. Given up after owedFor seconds (the blade came back out, or never stayed in).
 void payOwedBlood()
 {
-    for (OwedBlood& o : owedBlood)
+    for (OwedBlood& o : seatBlood().owedBlood)
     {
         if (!o.weapon)
         {
@@ -4735,8 +4729,10 @@ void payOwedBlood()
             o.weapon = 0;
             continue;
         }
-        for (int num = cl.maxclients + 1; num < cl.num_entities; num++)
+        for (const int num : entlists::here(ENTLIST_MODEL))
         {
+            if (num <= cl.maxclients)
+                continue;
             entity_t& e = cl_entities[num];
             if (entityWeapon(num) != o.weapon || !e.model || e.model->type != mod_alias || e.msgtime < cl.mtime[0] - 0.001)
             {
