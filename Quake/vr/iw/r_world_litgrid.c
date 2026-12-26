@@ -2,7 +2,6 @@
 // Moved as it was out of r_world.c, which includes this file at the same place (one translation unit: the
 // same statics, no behaviour change). Not compiled on its own (Quake/vr/iw/README.md; IRONWAIL_DIFF.md).
 
-extern int gl_bmodel_litcmd_first, gl_bmodel_litcmd_count; // QVR: the world's lit commands (r_brush.c; C4v)
 // QVR: C4v, the ES profile's split by surface (vr_gl_world_unlit 2): the cull waits for R_PushDlights (R_MarkSurfacesLate)
 // to know the lights reaching the world; this view's split (-1 none: one program for the world; else the world's lit
 // surfaces are in their own commands, drawn with the lights' loop, the rest without), the brush entities lit or not

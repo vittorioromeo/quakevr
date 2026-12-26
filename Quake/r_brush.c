@@ -30,6 +30,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "q_limits.h"
 #include "sys.h"
 #include "common.h"
+#include "cmd.h"
 #include "bspfile.h"
 #include "mathlib.h"
 #include "console.h"
@@ -44,12 +45,12 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "q_gl.h"
 #include "SDL_stdinc.h"
 #include "vr/vr_api_render.h"
+#include "vr/vr_api_fs.h"
 // QVR END
 
 extern cvar_t gl_fullbrights; //johnfitz
 
-int		gl_lightmap_format;
-int		lightmap_bytes;
+int		lightmap_bytes = 4; // QVR: QVK_RGBA8's
 
 typedef struct {
 	qboolean		reverse;
@@ -72,6 +73,16 @@ int				lightmap_height;
 // QVR BEGIN: the deluxemaps; the runtime brushes' lightmap slots (vr/vr_brushes.cpp)
 gltexture_t		*lux_texture;	// QVR: the light's directions (deluxemaps), laid out as lightmap_texture; NULL without
 static unsigned	*lux_data;		// QVR
+static uint64_t	lightmap_grownframe = ~0ull; // seat-shared: QVR (brushgrow): the frame that made the one map's pages taller (R_LightPageWrite)
+#define LIGHTPART_WASTE 2048 // QVR: texels written once more that one write less is worth (R_LightPart)
+static struct {
+	struct {
+		qvk_rect	r[64];
+		int			count;
+	} page[2];		// the lightmap's and the lux's to write
+	int	held;		// R_LightPagesHold
+	int	grown;		// written in frames of a growth, for vr_lightmap_check
+} lightparts; // seat-shared: QVR: the one map's
 static qvr_brush_reserve_t	brush_reserve;	// QVR: the runtime brushes' slots (vr/vr_brushes.cpp), made at each map's load
 static short	*brush_reserve_lmblock;	// QVR: ... each slot's lightmap rectangle: its block, x and y in it (3 a slot)
 static int		*brush_reserve_lmxy;	// QVR: ... and its texel in lightmap_texture (2 a slot: brush_reserve.lmxy)
@@ -527,20 +538,6 @@ void GL_BuildLightmaps (void)
 	//Spike -- wipe out all the lightmap data (johnfitz -- the gltexture objects were already freed by Mod_ClearAll)
 	GL_FreeLightmapData ();
 
-	gl_lightmap_format = GL_RGBA;//FIXME: hardcoded for now!
-
-	switch (gl_lightmap_format)
-	{
-	case GL_RGBA:
-		lightmap_bytes = 4;
-		break;
-	case GL_BGRA:
-		lightmap_bytes = 4;
-		break;
-	default:
-		Sys_Error ("GL_BuildLightmaps: bad lightmap format");
-	}
-
 	// allocate lightmap blocks
 	GL_PackLitSurfaces ();
 	// QVR BEGIN (geomodcap): at a map's load, the texture's row of blocks as wide as the map's blocks and the most slots'
@@ -736,20 +733,25 @@ void GL_BuildLightmaps (void)
 =============================================================
 */
 
-GLuint gl_bmodel_vbo = 0;
+// QVR BEGIN
+// The brush models' buffers (vr/vr_brush_draw.h). Three frames are in flight and one buffer of each kind serves them all: a write
+// (qvk_buffer_write) is a copy at the head of the frame that asks for it, which the core orders behind the frames before it, so
+// those have read the old bytes. Only a write to what this very frame has recorded draws from would be wrong, and the brushes'
+// slots never are that (R_RuntimeBrushUpload); the core's checker says so if one is.
+qvk_buffer gl_bmodel_vbo;
 size_t gl_bmodel_vbo_size = 0;
 
-GLuint gl_bmodel_ibo = 0;
+qvk_buffer gl_bmodel_ibo;
 size_t gl_bmodel_ibo_size = 0;
-GLuint gl_bmodel_indirect_buffer = 0;
+qvk_buffer gl_bmodel_indirect_buffer;
 size_t gl_bmodel_indirect_buffer_size = 0;
-GLuint gl_bmodel_surf_buffer = 0;
-GLuint gl_bmodel_marksurf_buffer = 0;
-GLuint gl_bmodel_marksurf_buffer_size = 0;
-// QVR BEGIN: the bound path's world textures in arrays (vr/vr_worldarrays.cpp, r_world.c): each vertex's command (its
+qvk_buffer gl_bmodel_surf_buffer;
+qvk_buffer gl_bmodel_marksurf_buffer;
+uint32_t gl_bmodel_marksurf_buffer_size = 0;
+// the bound path's world textures in arrays (vr/vr_worldarrays.cpp, r_world.c): each vertex's command (its
 // model's texture: firstcmd + its index), and each command's indices at most (-1: a runtime brush's slot or group
 // command, its count the copy's in gl_bmodel_cmds: geomodbatch)
-GLuint gl_bmodel_vertcmd_buffer = 0;
+qvk_buffer gl_bmodel_vertcmd_buffer;
 int *gl_bmodel_cmdcap = NULL;
 int gl_bmodel_numcmds = 0;
 // QVR: the bound path's copy of the indirect commands as made (qfov3: the brush models' never change; the world's and
@@ -763,6 +765,53 @@ int gl_bmodel_buildserial = 0; // QVR: counts the commands' builds and deletes (
 // every other index) the GPU's cull fills with the surfaces a dynamic light touches; the first command (-1: none)
 int gl_bmodel_litcmd_first = -1;
 int gl_bmodel_litcmd_count = 0;
+// The views' index regions, behind the static indices (R_WorldIndexRegions): how many the buffer has room for, and what one
+// holds: the indices of the commands before the first other brush model's, then the lit commands'
+static int		bmodel_regions;			// seat-shared: the one map's buffer, every seat's views counted
+static uint32_t	bmodel_culledindexes;	// seat-shared: the map's
+static uint32_t	bmodel_litindexes;		// seat-shared: the map's
+static bool		bmodel_splitforms;		// seat-shared: what the map's buffers were made for (R_WorldSplitForms)
+
+bool R_WorldInArrays (void)
+{
+	return qvk_device ()->tiler;
+}
+
+bool R_WorldSplitForms (void)
+{
+	return bmodel_splitforms;
+}
+
+/*
+==================
+R_WorldIndexRegions, R_WorldIndexRegion
+
+The index buffer with a region for each of a frame's culled views behind its static part. The regions' own content is worth
+nothing: a buffer made again (more views, more brushes) loses it, so whoever counts the views does it before his first cull.
+==================
+*/
+static uint32_t R_RegionIndexes (void)
+{
+	return bmodel_culledindexes + bmodel_litindexes;
+}
+
+void R_WorldIndexRegions (int views)
+{
+	if (views <= bmodel_regions || !gl_bmodel_ibo.id)
+		return;
+	bmodel_regions = views;
+	qvk_buffer_grow (&gl_bmodel_ibo, (uint32_t) gl_bmodel_ibo_size + (uint32_t) views * R_RegionIndexes () * (uint32_t) sizeof (uint32_t));
+}
+
+qvr_index_region_t R_WorldIndexRegion (int view)
+{
+	const uint32_t	start = (uint32_t) (gl_bmodel_ibo_size / sizeof (uint32_t)) + (uint32_t) view * R_RegionIndexes ();
+	const uint32_t	litfirst = (uint32_t) (brush_reserve.firstindex + brush_reserve.slots * QVR_BRUSH_SLOT_INDEXES);
+
+	if (view < 0 || view >= bmodel_regions)
+		Sys_Error ("R_WorldIndexRegion: view %d of %d (R_WorldIndexRegions)", view, bmodel_regions);
+	return (qvr_index_region_t) {start, start + bmodel_culledindexes - litfirst};
+}
 // QVR END
 
 /*
@@ -772,15 +821,15 @@ GL_DeleteBModelBuffers
 */
 void GL_DeleteBModelBuffers (void)
 {
-	GL_DeleteBuffer (gl_bmodel_vbo);
-	GL_DeleteBuffer (gl_bmodel_ibo);
-	GL_DeleteBuffer (gl_bmodel_indirect_buffer);
-	GL_DeleteBuffer (gl_bmodel_surf_buffer);
-	GL_DeleteBuffer (gl_bmodel_marksurf_buffer);
-	// QVR BEGIN: the bound path's arrays and the lit commands cleared
-	GL_DeleteBuffer (gl_bmodel_vertcmd_buffer); // QVR
+	// QVR BEGIN
+	qvk_buffer_destroy (&gl_bmodel_vbo);
+	qvk_buffer_destroy (&gl_bmodel_ibo);
+	qvk_buffer_destroy (&gl_bmodel_indirect_buffer);
+	qvk_buffer_destroy (&gl_bmodel_surf_buffer);
+	qvk_buffer_destroy (&gl_bmodel_marksurf_buffer);
+	// (the bound path's arrays and the lit commands cleared)
+	qvk_buffer_destroy (&gl_bmodel_vertcmd_buffer); // QVR
 	VR_WorldArraysClear ();
-	gl_bmodel_vertcmd_buffer = 0;
 	VR_HeapFree (gl_bmodel_cmdcap);
 	gl_bmodel_cmdcap = NULL;
 	gl_bmodel_numcmds = 0;
@@ -790,16 +839,12 @@ void GL_DeleteBModelBuffers (void)
 	gl_bmodel_buildserial++;
 	gl_bmodel_litcmd_first = -1; // QVR
 	gl_bmodel_litcmd_count = 0;
-	// QVR END
-	gl_bmodel_vbo = 0;
 	gl_bmodel_vbo_size = 0;
-	gl_bmodel_ibo = 0;
 	gl_bmodel_ibo_size = 0;
-	gl_bmodel_indirect_buffer = 0;
 	gl_bmodel_indirect_buffer_size = 0;
-	gl_bmodel_surf_buffer = 0;
-	gl_bmodel_marksurf_buffer = 0;
 	gl_bmodel_marksurf_buffer_size = 0;
+	bmodel_regions = 0;
+	// QVR END
 }
 
 /*
@@ -971,7 +1016,7 @@ void GL_BuildBModelVertexBuffer (void)
 
 // upload to GPU
 	gl_bmodel_vbo_size = varray_bytes;
-	gl_bmodel_vbo = GL_CreateBuffer (GL_ARRAY_BUFFER, GL_STATIC_DRAW, "brushverts", varray_bytes, varray);
+	gl_bmodel_vbo = qvk_buffer_create ("brushverts", varray_bytes, varray);
 	VR_HeapFree (varray); // QVR: the engine's counted heap
 }
 
@@ -994,15 +1039,15 @@ R_FindStillBModels
 
 The map's brush models that never move: a func_illusionary's with no origin, angle or name of its own (a still entity from
 its spawn on). The hub's pines are ten of them, 62,000 triangles that were sent whole, the back faces and those out of the
-view too. Their faces go through the world's cull instead, one by one (cull_mark_compute_shader). The ES profile's forms
-alone (the PC's boughs sway: vr/vr_treesway.hpp), and none where they do. `still`: a byte per submodel, zero before.
+view too. Their faces go through the world's cull instead, one by one (world/cull_mark.comp). The split forms alone
+(R_WorldSplitForms; the PC's boughs sway: vr/vr_treesway.hpp), and none where they do. `still`: a byte per submodel, zero before.
 ===============
 */
 static void R_FindStillBModels (const qmodel_t *world, byte *still)
 {
 	const char	*data = world->entities;
 
-	if (!GL_WorldUnlitForms () || VR_TreeSwayOn () || !data)
+	if (!R_WorldSplitForms () || VR_TreeSwayOn () || !data)
 		return;
 	while ((data = COM_Parse (data)) != NULL && com_token[0] == '{')
 	{
@@ -1052,11 +1097,11 @@ void GL_BuildBModelMarkBuffers (void)
 	int			i, j, k, sum;
 	int			numtex = 0, numtris = 0, maxnumtex = 0, nummark = 0;
 	int			*texidx = NULL;
-	GLuint		*idx;
+	uint32_t	*idx; // QVR: qvk's
 	bmodel_gpu_marksurf_t *mark;
 	bmodel_draw_indirect_t *cmds;
 	bmodel_gpu_surf_t *surfs;
-	GLuint		*vertcmd = NULL; // QVR: the bound path's (gl_bmodel_vertcmd_buffer)
+	uint32_t	*vertcmd = NULL; // QVR: the textures' arrays' (gl_bmodel_vertcmd_buffer)
 	int			numverts = (int) (gl_bmodel_vbo_size / sizeof (glvert_t)); // QVR
 	// QVR BEGIN: quest90: the still brush models: a byte per submodel, the models found and their faces
 	const qmodel_t	*world = cl.worldmodel;
@@ -1066,6 +1111,7 @@ void GL_BuildBModelMarkBuffers (void)
 
 	if (!world)
 		return;
+	bmodel_splitforms = qvk_device ()->tiler || VR_GLLiteForms (VR_GL_PCFORM_UNLIT);
 
 	// the commands the cull fills come first: the world's, then the still brush models'
 	still = (byte *) VR_HeapCalloc (q_max (world->numsubmodels, 1), 1);
@@ -1109,7 +1155,7 @@ void GL_BuildBModelMarkBuffers (void)
 	// room for the world's indices once more
 	gl_bmodel_litcmd_first = -1;
 	gl_bmodel_litcmd_count = 0;
-	if (glprogs.world_unlit[0][0] && cl.worldmodel->texofs[TEXTYPE_CUTOUT + 1] > 0)
+	if (R_WorldSplitForms () && cl.worldmodel->texofs[TEXTYPE_CUTOUT + 1] > 0)
 	{
 		gl_bmodel_litcmd_first = numtex;
 		gl_bmodel_litcmd_count = cl.worldmodel->texofs[TEXTYPE_CUTOUT + 1];
@@ -1132,7 +1178,7 @@ void GL_BuildBModelMarkBuffers (void)
 	cmds = (bmodel_draw_indirect_t *) VR_HeapCalloc (numtex, sizeof(cmds[0])); // QVR: the engine's counted heap
 	if (!cmds)
 		Sys_Error ("GL_BuildBModelMarkBuffers: out of memory (%d cmds)", numtex);
-	idx = (GLuint *) VR_HeapCalloc (numtris * 3, sizeof(idx[0])); // QVR: the engine's counted heap
+	idx = (uint32_t *) VR_HeapCalloc (numtris * 3, sizeof(idx[0])); // QVR: the engine's counted heap
 	if (!idx)
 		Sys_Error ("GL_BuildBModelMarkBuffers: out of memory (%d indices)", numtris * 3);
 	mark = (bmodel_gpu_marksurf_t *) VR_HeapCalloc (nummark, sizeof (mark[0])); // QVR: the engine's counted heap
@@ -1149,7 +1195,7 @@ void GL_BuildBModelMarkBuffers (void)
 	for (i = sum = 0; i < cl.worldmodel->numleafs; i++)
 	{
 		mleaf_t *leaf = &cl.worldmodel->leafs[i + 1];
-		GLuint packedleafsky = (i << 1) | (leaf->contents == CONTENTS_SKY);
+		uint32_t packedleafsky = (i << 1) | (leaf->contents == CONTENTS_SKY); // QVR
 		for (j = 0; j < leaf->nummarksurfaces; j++)
 		{
 			mark[sum + j].packedleafsky = packedleafsky;
@@ -1231,11 +1277,11 @@ void GL_BuildBModelMarkBuffers (void)
 			gl_bmodel_litcmd_cap[i] = cmds[gl_bmodel_litcmd_first + i].count;
 	}
 
-	if (!gl_bindless_able && numverts > 0) // QVR: the bound path's arrays (vr/vr_worldarrays.cpp): each command's capacity, each vertex's command
+	if (R_WorldInArrays () && numverts > 0) // QVR: the bound path's arrays (vr/vr_worldarrays.cpp): each command's capacity, each vertex's command
 	{
 		gl_bmodel_numcmds = numtex;
 		gl_bmodel_cmdcap = (int *) VR_HeapCalloc (numtex, sizeof (gl_bmodel_cmdcap[0]));
-		vertcmd = (GLuint *) VR_HeapCalloc (numverts, sizeof (vertcmd[0]));
+		vertcmd = (uint32_t *) VR_HeapCalloc (numverts, sizeof (vertcmd[0]));
 		if (!gl_bmodel_cmdcap || !vertcmd)
 			Sys_Error ("GL_BuildBModelMarkBuffers: out of memory (%d vertex commands)", numverts);
 		for (i = 0; i < brush_reserve.firstcmd; i++)
@@ -1302,26 +1348,21 @@ void GL_BuildBModelMarkBuffers (void)
 	SDL_assert (gl_bmodel_litcmd_count == 0 || sum <= numtris * 3);
 	// QVR END
 
+	// a view's region: what the cull can write (the lit commands' part ends where the last of them does)
+	bmodel_culledindexes = brush_reserve.culledcmds < numtex ? cmds[brush_reserve.culledcmds].firstIndex : (uint32_t) brush_reserve.firstindex;
+	bmodel_litindexes = gl_bmodel_litcmd_count > 0 ? (uint32_t) (sum - brush_reserve.firstindex - brush_reserve.slots * QVR_BRUSH_SLOT_INDEXES) : 0;
+	bmodel_regions = 0;
+
 	// create gpu buffers
-	gl_bmodel_indirect_buffer = GL_CreateBuffer (GL_SHADER_STORAGE_BUFFER, GL_DYNAMIC_DRAW, "bmodel indirect cmds",
-		sizeof (cmds[0]) * numtex, cmds
-	);
-	gl_bmodel_ibo = GL_CreateBuffer (GL_ELEMENT_ARRAY_BUFFER, GL_DYNAMIC_DRAW, "bmodel indices",
-		sizeof (idx[0]) * numtris * 3, idx
-	);
-	gl_bmodel_surf_buffer = GL_CreateBuffer (GL_SHADER_STORAGE_BUFFER, GL_STATIC_DRAW, "bmodel surfs",
-		sizeof (surfs[0]) * cl.worldmodel->numsurfaces, surfs
-	);
-	gl_bmodel_marksurf_buffer = GL_CreateBuffer (GL_SHADER_STORAGE_BUFFER, GL_STATIC_DRAW, "bmodel marksurfs",
-		sizeof(mark[0]) * nummark, mark
-	);
+	gl_bmodel_indirect_buffer = qvk_buffer_create ("bmodel indirect cmds", (uint32_t) gl_bmodel_indirect_buffer_size, cmds);
+	gl_bmodel_ibo = qvk_buffer_create ("bmodel indices", (uint32_t) gl_bmodel_ibo_size, idx);
+	gl_bmodel_surf_buffer = qvk_buffer_create ("bmodel surfs", (uint32_t) (sizeof (surfs[0]) * cl.worldmodel->numsurfaces), surfs);
+	gl_bmodel_marksurf_buffer = qvk_buffer_create ("bmodel marksurfs", gl_bmodel_marksurf_buffer_size, mark);
 
 	// QVR BEGIN: the bound path's vertex commands (vr/vr_worldarrays.cpp)
 	if (vertcmd) // QVR
 	{
-		gl_bmodel_vertcmd_buffer = GL_CreateBuffer (GL_SHADER_STORAGE_BUFFER, GL_STATIC_DRAW, "bmodel vertex commands",
-			sizeof (vertcmd[0]) * numverts, vertcmd
-		);
+		gl_bmodel_vertcmd_buffer = qvk_buffer_create ("bmodel vertex commands", (uint32_t) (sizeof (vertcmd[0]) * numverts), vertcmd);
 		VR_HeapFree (vertcmd);
 		VR_WorldArraysNewMap ();
 	}
@@ -1334,7 +1375,7 @@ void GL_BuildBModelMarkBuffers (void)
 	VR_HeapFree (mark);
 	VR_HeapFree (idx);
 	gl_bmodel_buildserial++; // QVR (qfov3)
-	if (!gl_bindless_able) // QVR: kept for the draws without the gather (qfov3)
+	if (R_WorldInArrays ()) // QVR: kept for the draws without the gather (qfov3)
 	{
 		VR_HeapFree (gl_bmodel_cmds);
 		gl_bmodel_cmds = cmds;
