@@ -4442,6 +4442,7 @@ reviewed:Quake/gl_texmgr.c|texmgr_inplace 1
 reviewed:Quake/gl_texmgr.c|texmgr_tweak 1
 reviewed:Quake/gl_texmgr.c|texmgr_tweakscope 1
 reviewed:Quake/gl_null.c|gl_attribserial 1
+reviewed:Quake/gl_vidsdl.c|vid_framebegun 1
 reviewed:Quake/gl_vidsdl.c|vid_framesdrawn 1
 reviewed:Quake/gl_vidsdl.c|vid_lastpresented 1
 reviewed:Quake/in_sdl.c|gyro_accum 1
