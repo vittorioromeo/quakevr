@@ -421,6 +421,12 @@ constexpr const char* extRobustness2       = "VK_EXT_robustness2";
 constexpr const char* extShaderClock       = "VK_KHR_shader_clock";
 constexpr const char* extDeviceFault       = "VK_EXT_device_fault";
 constexpr const char* extMemoryBudget      = "VK_EXT_memory_budget";
+constexpr const char* extStoreOpsQcom      = "VK_QCOM_render_pass_store_ops";
+constexpr const char* extStoreOps          = "VK_EXT_load_store_op_none";
+constexpr const char* extStoreOpsKhr       = "VK_KHR_load_store_op_none";
+
+/// Each of them brings store operation NONE.
+constexpr const char* storeOpsNone[] = {extStoreOpsQcom, extStoreOps, extStoreOpsKhr};
 
 // Extensions, in an order that has each one after what it needs. One with features is on when one of them is.
 constexpr ExtensionRow extensionRows[] = {
@@ -446,9 +452,10 @@ constexpr ExtensionRow extensionRows[] = {
     {extDensityOffset, extDensityMap},
     {extShadingRate, nullptr},
     {extSingleSampled, nullptr},
-    {"VK_EXT_load_store_op_none", nullptr},
+    {extStoreOps, nullptr},
+    {extStoreOpsKhr, nullptr},
     {"VK_QCOM_render_pass_shader_resolve", nullptr},
-    {"VK_QCOM_render_pass_store_ops", nullptr},
+    {extStoreOpsQcom, nullptr},
     {extPerViewViewports, nullptr},
     {extPerViewAreas, nullptr},
     {extTileProperties, nullptr},
@@ -750,8 +757,6 @@ constexpr const char* extToolingInfo     = "VK_EXT_tooling_info";
 constexpr const char* extFormatList      = "VK_KHR_image_format_list";
 constexpr const char* extDriver          = "VK_KHR_driver_properties";
 constexpr const char* extDepthResolve    = "VK_KHR_depth_stencil_resolve";
-constexpr const char* extStoreOpsQcom    = "VK_QCOM_render_pass_store_ops";
-constexpr const char* extStoreOps        = "VK_EXT_load_store_op_none";
 
 constexpr Extension11 extensions11[] = {
     {extSync2, true},
@@ -1635,10 +1640,13 @@ void Base::chooseFeatures()
             }
         }
 
-        // (The Adreno 650 has Qualcomm's extension for store operation NONE alone; NVIDIA has this one alone.)
-        if (offered.contains(extStoreOpsQcom) && offered.erase(extStoreOps) > 0)
+        // (Of the three extensions for store operation NONE the Adreno 650 has Qualcomm's alone.)
+        for (const char* const name : {extStoreOps, extStoreOpsKhr})
         {
-            hidden.emplace_back(extStoreOps);
+            if (offered.contains(extStoreOpsQcom) && offered.erase(name) > 0)
+            {
+                hidden.emplace_back(name);
+            }
         }
     }
 
@@ -1884,6 +1892,12 @@ void Base::chooseFeatures()
         {
             missing.push_back(name);
         }
+    }
+
+    // Store operation NONE is core in Vulkan 1.3; before that one of three extensions has to bring it.
+    if (device11 && std::ranges::none_of(storeOpsNone, [&](const char* name) { return extensions.contains(name); }))
+    {
+        missing.insert(missing.end(), std::begin(storeOpsNone), std::end(storeOpsNone));
     }
 
     if (!missing.empty())

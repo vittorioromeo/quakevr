@@ -3,10 +3,12 @@
 
   python compare_runs.py FOLDER OTHER        folders of run_probe.py's results (or their results.jsonl)
   python compare_runs.py hello windows windows11   the newest run of each kind of a probe
+  python compare_runs.py passes quest quest11 --missing 11   so many checks may be missing in the second
 
 Checks and deliberate faults: one that only one run has, or that passes in one alone. Values that are texts or counts: those
 that differ (times and other measured numbers do in every run: --numbers prints them, with their ratio). Exit code: 0
-when every check of the first run is in the second or belongs to something the second lacks (it is listed), and none fails.
+when the second run ended well, no check of it fails and no more of the first run's checks are missing in it than --missing
+says. The missing ones are listed, and what the second device lacks: whether that explains them is the reader's to judge.
 """
 import argparse
 import sys
@@ -32,6 +34,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("what", nargs="+", help="two folders, or a probe and two kinds of run")
     parser.add_argument("--numbers", action="store_true", help="the measured numbers too")
+    parser.add_argument("--missing", type=int, default=0, help="how many of the first run's checks the second may lack (default: 0)")
     arguments = parser.parse_args()
     folders = [newest(arguments.what[0], kind) for kind in arguments.what[1:]] if len(arguments.what) == 3 else arguments.what
     first, second = (lines_of(folder) for folder in folders)
@@ -45,12 +48,16 @@ def main():
 
     a, b = judged(first), judged(second)
     failed = [name for name, good in b.items() if not good]
+    missing = a.keys() - b.keys()
     print(f"{len(a)} and {len(b)} checks and faults, {len(a.keys() & b.keys())} of the same name")
     for name in failed:
         print(f"  FAILS in the second{' (and in the first)' if a.get(name) is False else ''}: {name}")
-    for title, names in (("only in the first", a.keys() - b.keys()), ("only in the second", b.keys() - a.keys())):
+    for title, names in (("only in the first", missing), ("only in the second", b.keys() - a.keys())):
         for name in sorted(names):
             print(f"  {title}: {name}")
+    if missing:
+        lacks = [next((set(line["lacks"]) for line in lines if line["kind"] == "device" and "lacks" in line), set()) for lines in (first, second)]
+        print(f"  the second lacks, and the first doesn't: {', '.join(sorted(lacks[1] - lacks[0])) or 'nothing'}")
     a, b = values(first), values(second)
     for name in sorted(a.keys() & b.keys()):
         x, y = a[name], b[name]
@@ -66,7 +73,9 @@ def main():
             print(f"  ratio {key[0]}, {key[1]}: x{times[0][key]['ratio']:.3f} | x{times[1][key]['ratio']:.3f}")
     ends = [next((line for line in reversed(lines) if line["kind"] == "end"), None) for lines in (first, second)]
     print("  " + " | ".join("no end line" if end is None else f"ok {end['ok']}, {end['validation_errors']} validation errors" for end in ends))
-    return 0 if ends[1] is not None and ends[1]["ok"] and not failed else 1
+    if len(missing) > arguments.missing:
+        print(f"  {len(missing)} missing, {arguments.missing} allowed (--missing)")
+    return 0 if ends[1] is not None and ends[1]["ok"] and not failed and len(missing) <= arguments.missing else 1
 
 
 if __name__ == "__main__":

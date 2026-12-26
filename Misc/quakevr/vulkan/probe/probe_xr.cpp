@@ -16,7 +16,11 @@
 //
 // The scene is probe_passes' (probe_passes_kit.hpp). --work, --grid as there; --scale=100: the eye's size in percent of
 // what the runtime recommends. For the times: --upright: no negative viewport height; --unorm: swapchains of UNORM that
-// aren't mutable, in place of sRGB drawn through a UNORM view; --chain (frames): three steps in place of the scene alone.
+// aren't mutable, in place of sRGB drawn through a UNORM view; --chain (frames): three steps in place of the scene alone,
+// once with the finish that reads the runtime's image and once with the scene in an image of ours.
+//
+// A runtime may refuse a swapchain: it is named, and what needs it is left out. --refuse=medium tries that with the
+// swapchains that have the word in their name, --refuse=all with all of them.
 
 #include "probe_passes_kit.hpp"
 
@@ -149,7 +153,15 @@ struct Chain
     ~Chain()
     {
         std::ranges::for_each(images, [&](Image& image) { base.destroy(image); });
-        std::ranges::for_each(maps, [&](Image& map) { base.destroy(map); });
+
+        for (Image& map : maps)
+        {
+            if (const VkImage theirs = map.image; theirs != VK_NULL_HANDLE) // (the images may share one)
+            {
+                base.destroy(map);
+                std::ranges::replace_if(maps, [&](const Image& other) { return other.image == theirs; }, Image{});
+            }
+        }
 
         if (handle != XR_NULL_HANDLE)
         {
@@ -388,6 +400,7 @@ public:
         }
     }
 
+    /// Null when the runtime refuses it, or has no density map for it: that is said, and what needs it has to do without.
     [[nodiscard]] std::unique_ptr<Chain> makeChain(const ChainDesc& desc, XrFoveationLevelFB level = XR_FOVEATION_LEVEL_NONE_FB)
     {
         XrSwapchainCreateInfo info{XR_TYPE_SWAPCHAIN_CREATE_INFO};
@@ -436,7 +449,11 @@ public:
 
         auto chain = std::make_unique<Chain>(*base, desc);
 
-        if (const XrResult result = xrCreateSwapchain(session, &info, &chain->handle); XR_FAILED(result))
+        const std::string refused = base->textOption("refuse", "");
+        const bool        planted = refused == "all" || (!refused.empty() && desc.name.find(refused) != std::string::npos);
+
+        if (const XrResult result = planted ? XR_ERROR_FEATURE_UNSUPPORTED : xrCreateSwapchain(session, &info, &chain->handle);
+            XR_FAILED(result))
         {
             value("xr, a swapchain the runtime refuses: " + desc.name, xrName(result));
             return nullptr;
@@ -455,6 +472,12 @@ public:
         PROBE_XR(xrEnumerateSwapchainImages(
             chain->handle, count, &count, reinterpret_cast<XrSwapchainImageBaseHeader*>(images.data())));
 
+        if (desc.foveated && std::ranges::any_of(maps, [](const auto& map) { return map.image == VK_NULL_HANDLE; }))
+        {
+            value("xr, a swapchain without a density map: " + desc.name, "left out");
+            return nullptr;
+        }
+
         for (uint32_t i = 0; i < count; ++i)
         {
             chain->images.push_back(base->adopt(images[i].image,
@@ -466,20 +489,18 @@ public:
                                                  .array  = true,
                                                  .flags = desc.subsampled ? VkFlags{VK_IMAGE_CREATE_SUBSAMPLED_BIT_EXT} : VkFlags{0}}));
 
-            if (desc.foveated && maps[i].image == VK_NULL_HANDLE)
-            {
-                fatal("no density map with the images of %s", desc.name.c_str());
-            }
-
             if (desc.foveated)
             {
-                chain->maps.push_back(base->adopt(maps[i].image,
-                                                  {.format = VK_FORMAT_R8G8_UNORM,
-                                                   .width  = maps[i].width,
-                                                   .height = maps[i].height,
-                                                   .layers = 2,
-                                                   .usage  = VK_IMAGE_USAGE_FRAGMENT_DENSITY_MAP_BIT_EXT,
-                                                   .array  = true}));
+                const auto  same = std::ranges::find(chain->maps, maps[i].image, &Image::image);
+                const Image map  = same != chain->maps.end() ? *same
+                                                             : base->adopt(maps[i].image,
+                                                                           {.format = VK_FORMAT_R8G8_UNORM,
+                                                                            .width  = maps[i].width,
+                                                                            .height = maps[i].height,
+                                                                            .layers = 2,
+                                                                            .usage = VK_IMAGE_USAGE_FRAGMENT_DENSITY_MAP_BIT_EXT,
+                                                                            .array = true});
+                chain->maps.push_back(map);
             }
         }
 
@@ -668,6 +689,8 @@ struct Kind
     bool         apart      = false; // an eye a pass
     bool         flipped    = true;  // a negative viewport height, as the runtime's images want it
     bool         sizes      = false; // the sizes of the fragments in place of the scene
+    bool         wrongMap   = false; // with apart: the right eye takes the left one's layer of the map, on purpose
+    uint32_t     extraWork  = 0;     // so many steps of arithmetic more a fragment
     uint32_t     ballast    = 0;     // so many large colours more (4 at most), that nothing writes: the tiles get smaller
     const Image* target     = nullptr; // an image of the probe's own in the runtime's place, which then gets nothing
 };
@@ -695,6 +718,20 @@ struct Rig
         }
 
         return runtime.makeChain(desc, level);
+    }
+
+    /// Whether the plain images of a swapchain can have a density map; says what is left out when not.
+    [[nodiscard]] bool foveatesPlain(const char* section) const
+    {
+        const bool device = base.has("fragmentDensityMapNonSubsampledImages");
+
+        if (!runtime.canFoveate() || !device)
+        {
+            value(textOf("xr, %s with foveation, left out", section),
+                  device ? "the runtime has no foveation for Vulkan" : "the device lacks fragmentDensityMapNonSubsampledImages");
+        }
+
+        return runtime.canFoveate() && device;
     }
 
     [[nodiscard]] Image image(VkFormat format, VkImageUsageFlags usage, bool transient, bool subsampled, const char* name) const
@@ -887,6 +924,11 @@ private:
             {
                 what.layer = eye;
             }
+
+            if (map && kind.wrongMap)
+            {
+                desc.attachments[*desc.densityMap].layer = 0;
+            }
         }
 
         part.pass.emplace(base, desc);
@@ -913,7 +955,7 @@ private:
             return;
         }
 
-        Look solid{.constants = {{0, rig.work}, {1, 1}}, .firstAlone = true};
+        Look solid{.constants = {{0, rig.work + kind.extraWork}, {1, 1}}, .firstAlone = true};
 
         if (kind.sizes)
         {
@@ -1018,9 +1060,34 @@ private:
     return eyes;
 }
 
-/// Times the kinds in frames that the compositor gets, one kind a frame, the order shuffled in each round.
-std::vector<Timing> measureFrames(Rig& rig, const std::string& what, const std::vector<std::unique_ptr<Drawn>>& drawn)
+/// Times the kinds in frames that the compositor gets, one kind a frame, the order shuffled in each round. Those whose
+/// swapchain the runtime refused are left out. Two more are timed, which say what the times are worth: the first kind again,
+/// and the first with a quarter more arithmetic, which has to come out dearer in nine rounds of ten, as its twin must not.
+std::vector<Timing> timeKinds(Rig& rig, const std::string& what, std::vector<Kind> kinds)
 {
+    std::erase_if(kinds, [](const Kind& kind) { return kind.chain == nullptr; });
+
+    if (kinds.empty())
+    {
+        value("xr, " + what, "not timed: no swapchain for it");
+        return {};
+    }
+
+    Kind twin   = kinds[0];
+    twin.name   = "the same again";
+    Kind dearer = kinds[0];
+    dearer.name = "a quarter more work a pixel";
+    dearer.extraWork += std::max(rig.work / 4, 1u);
+    kinds.insert(kinds.begin() + 1, {std::move(twin), std::move(dearer)});
+
+    std::vector<std::unique_ptr<Drawn>> drawn;
+
+    for (const Kind& kind : kinds)
+    {
+        drawn.push_back(std::make_unique<Drawn>(rig, kind));
+        drawn.back()->pass().describe("xr, " + what + ", " + kind.name);
+    }
+
     constexpr size_t warmUp = 3;
     const size_t     rounds = static_cast<size_t>(std::max(rig.base.option("repeats", 20), 1L));
     Timestamps       stamps{rig.base, static_cast<uint32_t>(drawn.size())};
@@ -1079,6 +1146,18 @@ std::vector<Timing> measureFrames(Rig& rig, const std::string& what, const std::
             .add("unit", "MHz")
             .add("min", mhz.min)
             .add("max", mhz.max);
+    }
+
+    if (!rig.base.validated && rounds >= 10) // (times under the layer say nothing, nor do a few)
+    {
+        const auto show = [](const Spread& ratio) { return textOf("x%.3f (%.3f to %.3f)", ratio.median, ratio.p10, ratio.p90); };
+        const Spread& same = timings[1].ratio;
+        const Spread& more = timings[2].ratio;
+        check("xr, " + what + ": the same again costs the same",
+              same.p10 <= 1.0 && same.p90 >= 1.0 && std::abs(same.median - 1.0) < 0.03,
+              "%s",
+              show(same).c_str());
+        fault("xr, " + what + ": more work a pixel is noticed", more.p10 > 1.0, "%s", show(more).c_str());
     }
 
     return timings;
@@ -1335,7 +1414,12 @@ using Fines = std::array<Fine, 2>; // (an eye each)
                   fine[1].share * 100.0);
 }
 
-using DrawnList = std::vector<std::unique_ptr<Drawn>>;
+/// Does each eye's fine part lie across where that eye looks straight ahead, and not where the other does?
+[[nodiscard]] bool ownCentres(const Fines& fine, const std::array<Ahead, 2>& ahead)
+{
+    const double near = std::abs(ahead[0].x - ahead[1].x) / 3.0;
+    return std::abs(fine[0].x - ahead[0].x) < near && std::abs(fine[1].x - ahead[1].x) < near;
+}
 
 void testMap(Rig& rig)
 {
@@ -1374,7 +1458,8 @@ void testMap(Rig& rig)
         for (const Kind& kind : {Kind{.name = "one pass"},
                                  Kind{.name = "an eye a pass", .apart = true},
                                  Kind{.name = "one pass, small tiles", .ballast = 4},
-                                 Kind{.name = "an eye a pass, small tiles", .apart = true, .ballast = 4}})
+                                 Kind{.name = "an eye a pass, small tiles", .apart = true, .ballast = 4},
+                                 Kind{.name = "small tiles, the left eye's map for both", .apart = true, .wrongMap = true, .ballast = 4}})
         {
             Kind mine  = kind;
             mine.chain = chain.get();
@@ -1396,11 +1481,29 @@ void testMap(Rig& rig)
                   "%s",
                   wordsOf(fine).c_str());
 
-            if (kind.ballast != 0 && !kind.apart)
+            if (kind.ballast == 0) // (large tiles have one density for both centres)
             {
-                const double apart = fine[0].x - fine[1].x;
-                value("xr, " + images + ", each eye has a centre of its own",
-                      std::abs(apart) > 0.02 ? textOf("yes, %.3f of the width apart", std::abs(apart)) : "no");
+                continue;
+            }
+
+            if (std::abs(ahead[0].x - ahead[1].x) < 0.06)
+            {
+                value("xr, each eye's own centre", "can't be told here: both eyes look ahead at the same place of their images");
+            }
+            else if (kind.wrongMap)
+            {
+                fault("xr: the other eye's map is noticed, " + images, !ownCentres(fine, ahead), "%s", wordsOf(fine).c_str());
+            }
+            else
+            {
+                check("xr: each eye has a centre of its own, " + images + ", " + kind.name,
+                      ownCentres(fine, ahead),
+                      "%s",
+                      wordsOf(fine).c_str());
+            }
+
+            if (!kind.apart)
+            {
                 base.savePng(chain->desc.subsampled ? "xr_map_subsampled_left" : "xr_map_left", eyes[0]);
                 base.savePng(chain->desc.subsampled ? "xr_map_subsampled_right" : "xr_map_right", eyes[1]);
             }
@@ -1424,21 +1527,13 @@ void testMap(Rig& rig)
     {
         const auto plain      = rig.timedChain({.name = "plain", .foveated = true}, XR_FOVEATION_LEVEL_HIGH_FB);
         const auto subsampled = rig.timedChain({.name = "subsampled", .foveated = true, .subsampled = true}, XR_FOVEATION_LEVEL_HIGH_FB);
-        DrawnList  drawn;
-
-        for (const Kind& kind : {Kind{.name = "plain images", .chain = plain.get()},
-                                 Kind{.name = "the same again", .chain = plain.get()},
-                                 Kind{.name = "subsampled images", .chain = subsampled.get()},
-                                 Kind{.name = "plain images, an eye a pass", .chain = plain.get(), .apart = true},
-                                 Kind{.name = "subsampled images, an eye a pass", .chain = subsampled.get(), .apart = true},
-                                 Kind{.name = "plain images, smaller tiles", .chain = plain.get(), .ballast = 1},
-                                 Kind{.name = "plain images, still smaller tiles", .chain = plain.get(), .ballast = 2}})
-        {
-            drawn.push_back(std::make_unique<Drawn>(rig, kind));
-            drawn.back()->pass().describe("xr, foveation high, " + kind.name);
-        }
-
-        measureFrames(rig, "foveation high, kinds of images", drawn);
+        const std::vector<Kind> kinds{{.name = "plain images", .chain = plain.get()},
+                                      {.name = "subsampled images", .chain = subsampled.get()},
+                                      {.name = "plain images, an eye a pass", .chain = plain.get(), .apart = true},
+                                      {.name = "subsampled images, an eye a pass", .chain = subsampled.get(), .apart = true},
+                                      {.name = "plain images, smaller tiles", .chain = plain.get(), .ballast = 1},
+                                      {.name = "plain images, still smaller tiles", .chain = plain.get(), .ballast = 2}};
+        timeKinds(rig, "foveation high, kinds of images", kinds);
     }
 }
 
@@ -1448,12 +1543,19 @@ void testCentre(Rig& rig)
 
     if (!runtime.canFoveate())
     {
+        value("xr, centre, left out", "the runtime has no foveation for Vulkan");
         return;
     }
 
     const bool  plain = rig.base.has("fragmentDensityMapNonSubsampledImages");
     const auto  chain = runtime.makeChain({.name = "centre", .foveated = true, .subsampled = !plain, .readable = true},
                                          XR_FOVEATION_LEVEL_HIGH_FB);
+
+    if (chain == nullptr)
+    {
+        return;
+    }
+
     Unpacker    unpacker{rig};
     const Drawn down{rig, {.name = "upside down", .chain = chain.get(), .sizes = true, .ballast = 4}};
     const Drawn up{rig, {.name = "upright", .chain = chain.get(), .flipped = false, .sizes = true, .ballast = 4}};
@@ -1484,17 +1586,27 @@ void testCentre(Rig& rig)
         value(textOf("xr, centre, %s", name), wordsOf(*fine));
     }
 
-    constexpr double near = 0.02;
+    constexpr double near     = 0.02;
+    const auto       sameRows = [](const Fines& a, const Fines& b)
+    { return std::abs(a[0].y - b[0].y) < near && std::abs(a[1].y - b[1].y) < near; };
+    const auto earlier = [](const Fines& a, const Fines& b) { return a[0].y < b[0].y - near && a[1].y < b[1].y - near; };
+    const auto rows    = [](const Fines& fine) { return textOf("(%.3f, %.3f)", fine[0].y, fine[1].y); };
+
     check("xr: the map lies in the image's rows, whatever the viewport",
-          std::abs(flipped[0].y - upright[0].y) < near && std::abs(flippedUp[0].y - uprightUp[0].y) < near);
+          sameRows(flipped, upright) && sameRows(flippedUp, uprightUp),
+          "%s, %s; moved up %s, %s",
+          rows(flipped).c_str(),
+          rows(upright).c_str(),
+          rows(flippedUp).c_str(),
+          rows(uprightUp).c_str());
     check("xr: a pattern moved up lies in earlier rows, which are the upper ones",
-          flippedUp[0].y < flipped[0].y - near && flippedDown[0].y > flipped[0].y + near,
-          "%.3f up, %.3f, %.3f down",
-          flippedUp[0].y,
-          flipped[0].y,
-          flippedDown[0].y);
-    // A runtime that took the image to be the other way up would have moved it down.
-    fault("xr: a pattern on the wrong side is noticed", !(1.0 - flippedUp[0].y < flipped[0].y - near));
+          earlier(flippedUp, flipped) && earlier(flipped, flippedDown),
+          "%s up, %s, %s down",
+          rows(flippedUp).c_str(),
+          rows(flipped).c_str(),
+          rows(flippedDown).c_str());
+    // What a runtime would draw that took the image to be the other way up.
+    fault("xr: a pattern on the wrong side is noticed", !earlier(flippedDown, flipped) && !sameRows(flippedDown, flippedUp));
 }
 
 
@@ -1505,15 +1617,15 @@ void testSteps(Rig& rig)
 {
     Runtime&   runtime  = rig.runtime;
     const bool canInput = runtime.canBeInput();
-    const bool map      = runtime.canFoveate() && rig.base.has("fragmentDensityMapNonSubsampledImages");
+    const bool map      = rig.foveatesPlain("steps");
     value("xr, a swapchain's images as input attachments",
           runtime.hasInputBit() ? "by OpenXR's own usage bit"
           : canInput            ? "by XR_META_vulkan_swapchain_create_info's additionalUsageFlags"
                                 : "no: the runtime has no extension for it");
 
     // Is the picture right that a chain in the runtime's image gives? Against a chain that only writes that image.
+    if (const auto readable = runtime.makeChain({.name = "steps", .input = canInput, .readable = true}); readable != nullptr)
     {
-        const auto readable = runtime.makeChain({.name = "steps", .input = canInput, .readable = true});
         const Drawn soft{rig, {.name = "two steps", .chain = readable.get(), .smokeStep = true}};
         const Drawn own{rig, {.name = "own", .chain = readable.get(), .smokeStep = true, .finishStep = true, .ownColour = true}};
         const Eyes  softPicture = picturesOf(rig, soft);
@@ -1533,43 +1645,46 @@ void testSteps(Rig& rig)
         }
     }
 
-    for (const bool foveated : {false, true})
+    for (const auto& [where, level] : {std::pair{"no foveation", XR_FOVEATION_LEVEL_NONE_FB},
+                                       std::pair{"foveation medium", XR_FOVEATION_LEVEL_MEDIUM_FB},
+                                       std::pair{"foveation high", XR_FOVEATION_LEVEL_HIGH_FB}})
     {
+        const bool foveated = level != XR_FOVEATION_LEVEL_NONE_FB;
+
         if (foveated && !map)
         {
             continue;
         }
 
-        const std::string where = foveated ? "medium" : "off";
-        const auto        plain = rig.timedChain({.name = where, .foveated = foveated}, XR_FOVEATION_LEVEL_MEDIUM_FB);
-        const auto        input = canInput ? rig.timedChain({.name = where + ", with the usage bit", .foveated = foveated, .input = true},
-                                                     XR_FOVEATION_LEVEL_MEDIUM_FB)
+        const std::string name  = textOf("steps, %s", where);
+        const auto        plain = rig.timedChain({.name = name, .foveated = foveated}, level);
+        const auto        input = canInput ? rig.timedChain({.name = name + ", with the usage bit", .foveated = foveated, .input = true}, level)
                                            : nullptr;
-        DrawnList         drawn;
+        std::vector<Kind> kinds;
         const auto        add = [&](Kind kind, const std::unique_ptr<Chain>& chain)
         {
             kind.chain   = chain.get();
             kind.flipped = !rig.upright;
-            drawn.push_back(std::make_unique<Drawn>(rig, std::move(kind)));
+            kinds.push_back(std::move(kind));
         };
 
-        describeChain(rig, *plain);
+        for (const Chain* const chain : {plain.get(), input.get()})
+        {
+            if (chain != nullptr)
+            {
+                describeChain(rig, *chain);
+            }
+        }
+
         add({.name = "one step"}, plain);
-        add({.name = "the same again"}, plain);
         add({.name = "two steps (smoke reads the depth)", .smokeStep = true}, plain);
         add({.name = "finish, the scene in an image of ours", .finishStep = true, .ownColour = true}, plain);
         add({.name = "three steps, the scene in an image of ours", .smokeStep = true, .finishStep = true, .ownColour = true}, plain);
-
-        if (input != nullptr)
-        {
-            describeChain(rig, *input);
-            add({.name = "one step, the image has the usage bit"}, input);
-            add({.name = "two steps, the image has the usage bit", .smokeStep = true}, input);
-            add({.name = "finish reads the runtime's image", .finishStep = true}, input);
-            add({.name = "three steps, the finish reads the runtime's image", .smokeStep = true, .finishStep = true}, input);
-        }
-
-        measureFrames(rig, foveated ? "steps, foveation medium" : "steps, no foveation", drawn);
+        add({.name = "one step, the image has the usage bit"}, input);
+        add({.name = "two steps, the image has the usage bit", .smokeStep = true}, input);
+        add({.name = "finish reads the runtime's image", .finishStep = true}, input);
+        add({.name = "three steps, the finish reads the runtime's image", .smokeStep = true, .finishStep = true}, input);
+        timeKinds(rig, name, std::move(kinds));
     }
 }
 
@@ -1624,9 +1739,15 @@ void testSrgb(Rig& rig)
     // 0.5 drawn through a UNORM view stays 128; an sRGB view makes 188 of it.
     const auto stores = [&](const char* name, ChainDesc desc, int expected)
     {
-        desc.readable     = true;
-        const auto chain  = runtime.makeChain(desc);
-        const int  stored = chain != nullptr ? storedHalf(rig, *chain) : -1;
+        desc.readable    = true;
+        const auto chain = runtime.makeChain(desc);
+
+        if (chain == nullptr)
+        {
+            return -1;
+        }
+
+        const int stored = storedHalf(rig, *chain);
         check(textOf("xr: 0.5 is stored as it should be: %s", name),
               std::abs(stored - expected) <= 1,
               "stored as %d, expected %d",
@@ -1641,8 +1762,11 @@ void testSrgb(Rig& rig)
     const ChainDesc unorm{.name = "UNORM", .format = VK_FORMAT_R8G8B8A8_UNORM, .isMutable = false};
     stores("sRGB, mutable, UNORM view", viewed, 128);
     stores("UNORM", unorm, 128);
-    const int wrong = stores("sRGB view", encoded, 188);
-    fault("xr: an sRGB view in the UNORM view's place is noticed", std::abs(wrong - 128) > 1, "stored as %d", wrong);
+
+    if (const int wrong = stores("sRGB view", encoded, 188); wrong >= 0)
+    {
+        fault("xr: an sRGB view in the UNORM view's place is noticed", std::abs(wrong - 128) > 1, "stored as %d", wrong);
+    }
 
     // Images of the probe's own in the same frames: would a list of the formats that the views have help?
     const auto own = [&](VkImageCreateFlags flags, std::vector<VkFormat> formats, const char* name)
@@ -1668,9 +1792,11 @@ void testSrgb(Rig& rig)
         value(textOf("xr, memory of an image: %s", image->desc.name), static_cast<double>(needs.memoryRequirements.size) / 1024.0, "KiB");
     }
 
+    const bool map = rig.foveatesPlain("srgb");
+
     for (const bool foveated : {false, true})
     {
-        if (foveated && !(runtime.canFoveate() && base.has("fragmentDensityMapNonSubsampledImages")))
+        if (foveated && !map)
         {
             continue;
         }
@@ -1679,7 +1805,12 @@ void testSrgb(Rig& rig)
         {
             desc.foveated = foveated;
             auto chain    = runtime.makeChain(desc, XR_FOVEATION_LEVEL_MEDIUM_FB);
-            describeChain(rig, *chain, !foveated);
+
+            if (chain != nullptr)
+            {
+                describeChain(rig, *chain, !foveated);
+            }
+
             return chain;
         };
         const auto viewedChain  = with(viewed);
@@ -1687,14 +1818,13 @@ void testSrgb(Rig& rig)
         const auto bothChain    = with(both);
         const auto unormChain   = with(unorm);
         const auto copiedChain  = with({.name = "UNORM, asked for copying from", .format = VK_FORMAT_R8G8B8A8_UNORM, .isMutable = false, .readable = true});
-        DrawnList  drawn;
-        const auto add = [&](Kind kind)
+        std::vector<Kind> kinds;
+        const auto        add = [&](Kind kind)
         {
             kind.flipped = !rig.upright;
-            drawn.push_back(std::make_unique<Drawn>(rig, std::move(kind)));
+            kinds.push_back(std::move(kind));
         };
         add({.name = "UNORM", .chain = unormChain.get()});
-        add({.name = "the same again", .chain = unormChain.get()});
         add({.name = "UNORM, asked for copying from", .chain = copiedChain.get()});
         add({.name = "sRGB, sRGB view", .chain = encodedChain.get()});
         add({.name = "sRGB, mutable, sRGB view", .chain = bothChain.get()});
@@ -1704,7 +1834,7 @@ void testSrgb(Rig& rig)
         add({.name = "an image of ours", .chain = unormChain.get(), .target = &ownPlain});
         add({.name = "an image of ours, mutable, formats named", .chain = unormChain.get(), .target = &ownListed});
         add({.name = "an image of ours, mutable", .chain = unormChain.get(), .target = &ownUnlisted});
-        measureFrames(rig, foveated ? "formats and views, foveation medium" : "formats and views", drawn);
+        timeKinds(rig, foveated ? "formats and views, foveation medium" : "formats and views", std::move(kinds));
     }
 }
 
@@ -1719,7 +1849,13 @@ void testShown(Rig& rig)
     // (The brighter one lies between the others: a picture that came late would show it. The first may still be black.)
     for (const ChainDesc& desc : {viewed, encoded, unorm, encoded, viewed})
     {
-        const auto  chain = runtime.makeChain(desc);
+        const auto chain = runtime.makeChain(desc);
+
+        if (chain == nullptr)
+        {
+            continue;
+        }
+
         const Halves halves{rig, *chain};
         const auto  start = std::chrono::steady_clock::now();
         const char* const stored = desc.viewFormat == VK_FORMAT_R8G8B8A8_SRGB ? "188" : "128";
@@ -1735,75 +1871,110 @@ void testShown(Rig& rig)
 void testFrames(Rig& rig)
 {
     Runtime&   runtime = rig.runtime;
-    const bool map     = runtime.canFoveate() && rig.base.has("fragmentDensityMapNonSubsampledImages");
+    const bool map     = rig.foveatesPlain("frames");
     const bool steps   = rig.base.flag("chain"); // the whole chain of three steps in place of the scene alone
 
-    struct Level
+    /// Where the scene's colour is: a chain's finish reads it there.
+    struct Form
     {
-        const char*            name;
-        XrFoveationLevelFB     level;
-        std::unique_ptr<Chain> chain;
+        const char* name;
+        bool        ownColour;
+        bool        input;
     };
-    std::vector<Level> levels;
-    levels.push_back({"foveation off", XR_FOVEATION_LEVEL_NONE_FB, rig.timedChain({.name = "frames, off"})});
+    std::vector<Form> forms;
+
+    if (steps && runtime.canBeInput())
+    {
+        forms.push_back({", the finish reads the runtime's image", false, true});
+    }
+
+    forms.push_back({steps ? ", the scene in an image of ours" : "", steps, false});
+
+    std::vector<std::pair<const char*, XrFoveationLevelFB>> levels{{"foveation off", XR_FOVEATION_LEVEL_NONE_FB}};
 
     if (map)
     {
-        for (const auto& [name, level] : {std::pair{"medium", XR_FOVEATION_LEVEL_MEDIUM_FB}, std::pair{"high", XR_FOVEATION_LEVEL_HIGH_FB}})
-        {
-            levels.push_back({name, level, rig.timedChain({.name = textOf("frames, %s", name), .foveated = true}, level)});
-        }
+        levels.push_back({"medium", XR_FOVEATION_LEVEL_MEDIUM_FB});
+        levels.push_back({"high", XR_FOVEATION_LEVEL_HIGH_FB});
     }
 
-    // One pass, the same again, an eye a pass: for each level.
-    constexpr size_t perLevel = 3;
-    DrawnList        drawn;
+    std::vector<std::unique_ptr<Chain>> chains;
+    std::vector<Kind>                   kinds;
 
-    for (const Level& level : levels)
+    for (const auto& [level, foveation] : levels)
     {
-        for (const char* const way : {"one pass", "one pass again", "an eye a pass"})
+        for (const Form& form : forms)
         {
-            drawn.push_back(std::make_unique<Drawn>(rig,
-                                                    Kind{.name       = textOf("%s, %s", way, level.name),
-                                                         .chain      = level.chain.get(),
-                                                         .smokeStep  = steps,
-                                                         .finishStep = steps,
-                                                         .ownColour  = steps,
-                                                         .apart      = drawn.size() % perLevel == 2,
-                                                         .flipped    = !rig.upright}));
-        }
+            const std::string where    = std::string{level} + form.name;
+            const bool        foveated = foveation != XR_FOVEATION_LEVEL_NONE_FB;
+            chains.push_back(rig.timedChain({.name = "frames, " + where, .foveated = foveated, .input = form.input}, foveation));
 
-        drawn[drawn.size() - 3]->pass().describe(textOf("xr, one pass, %s", level.name));
-        drawn.back()->pass().describe(textOf("xr, an eye a pass, %s", level.name));
+            if (chains.back() == nullptr)
+            {
+                continue;
+            }
+
+            for (const char* const way : {"one pass, ", "one pass again, ", "an eye a pass, "})
+            {
+                kinds.push_back({.name       = way + where,
+                                 .chain      = chains.back().get(),
+                                 .smokeStep  = steps,
+                                 .finishStep = steps,
+                                 .ownColour  = form.ownColour,
+                                 .apart      = std::string_view{way} == "an eye a pass, ",
+                                 .flipped    = !rig.upright});
+            }
+        }
     }
 
     const std::string         title   = steps ? "frames, three steps" : "frames";
-    const std::vector<Timing> timings = measureFrames(rig, title, drawn);
+    const std::vector<Timing> timings = timeKinds(rig, title, std::move(kinds));
     value("xr, the time between two frames", static_cast<double>(runtime.period) / 1000.0, "us");
 
-    // Against one pass of the same level, inside each round.
-    for (size_t i = 0; i < timings.size(); ++i)
+    // Against another kind than the first, inside each round.
+    const auto compare = [&](const std::string& name, const std::string& against)
     {
-        const Timing& first = timings[i - i % perLevel];
+        const auto one   = std::ranges::find(timings, name, &Timing::name);
+        const auto other = std::ranges::find(timings, against, &Timing::name);
 
-        if (i % perLevel == 0)
+        if (one == timings.end() || other == timings.end())
         {
-            continue;
+            return;
         }
 
         std::vector<double> ratios;
 
-        for (size_t round = 0; round < first.allUs.size(); ++round)
+        for (size_t round = 0; round < other->allUs.size(); ++round)
         {
-            ratios.push_back(timings[i].allUs[round] / first.allUs[round]);
+            ratios.push_back(one->allUs[round] / other->allUs[round]);
         }
 
         const Spread ratio = spreadOf(ratios);
         Line{"value"}
-            .add("name", textOf("xr, %s: %s against %s", title.c_str(), timings[i].name.c_str(), first.name.c_str()))
+            .add("name", textOf("xr, %s: %s against %s", title.c_str(), name.c_str(), against.c_str()))
             .add("value", ratio.median)
             .add("p10", ratio.p10)
             .add("p90", ratio.p90);
+    };
+
+    for (const auto& [level, foveation] : levels)
+    {
+        for (const Form& form : forms)
+        {
+            const std::string where = std::string{level} + form.name;
+            compare("one pass again, " + where, "one pass, " + where);
+            compare("an eye a pass, " + where, "one pass, " + where);
+
+            if (foveation != XR_FOVEATION_LEVEL_NONE_FB)
+            {
+                compare("one pass, " + where, std::string{"one pass, foveation off"} + form.name);
+            }
+        }
+
+        if (forms.size() == 2)
+        {
+            compare(std::string{"one pass, "} + level + forms[0].name, std::string{"one pass, "} + level + forms[1].name);
+        }
     }
 }
 
@@ -1913,6 +2084,7 @@ int run(std::vector<std::string> words, const std::string& folder)
     runtime.eye        = {runtime.recommended.width * percent / 100, runtime.recommended.height * percent / 100};
     Rig rig{base, runtime};
     static_cast<void>(base.flag("chain")); // (known, whichever sections run)
+    static_cast<void>(base.textOption("refuse", ""));
 
     if (base.section("runtime"))
     {
