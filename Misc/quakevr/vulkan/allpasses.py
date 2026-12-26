@@ -224,7 +224,7 @@ def flat_scenes(jobs, validate):
 
 
 def play(device, dumps, validate):
-    shots = ["scr_viewsize 130", "crosshair 0", "con_notifytime 0", "wait10"]  # (no status bar over the marks)
+    shots = ["viewsize 130", "con_notifytime 0", "wait10"]  # (no status bar over the marks)
     for samples in (1, 4):  # (one first: the side targets of several would have the same names)
         shots += ["vid_fsaa %d" % (samples if samples > 1 else 0), "wait10", "echo PLAY samples %d" % samples, "r_passlist 1", "wait1", "r_passlist 0"]
         for image in IMAGES:
