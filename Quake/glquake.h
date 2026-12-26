@@ -782,7 +782,6 @@ void R_BModelCallTextures (texture_t *t, gltexture_t *out[4]); // QVR: a world c
 void R_PrewarmDecalPrograms (qboolean pdo); // QVR: those made in the map's load (vr/vr_decals.cpp prepare)
 void R_PrewarmTranslucentDecalPrograms (void); // QVR: the translucent brush models' (vr/vr_decals.cpp prepareTranslucent)
 void R_WorldFragments_f (void); // QVR: vr_world_fragments (r_world.c)
-void R_ModelFragments_f (void); // QVR: vr_model_fragments (gl_rmain.c)
 extern qboolean gl_multiview_draw; // QVR: the multiview pass draws: GL_UseProgram takes the twins (single-pass stereo)
 void R_RenderStereoSingle (void); // QVR: gl_rmain.c: single-pass stereo's multiview pass (vr/vr_stereo_single.cpp)
 void R_StereoViewMatrices (float proj[16], float view[16], float viewproj[16]); // QVR: the current eye's, from r_refdef
@@ -909,13 +908,11 @@ float GL_WaterAlphaForTextureType (textype_t type);
 // QVR BEGIN: liquid alphas; the profiler's and the GL sync counters' wrappers (vr_profile_report, vr_gl_sync_report); C linkage
 void R_UpdateLiquidAlpha (void); // QVR: the liquids' alphas from the settings, the map's vis and keys (gl_rmisc.c)
 
-// QVR: every draw call counted for the profiler (vr_profcounts.drawcalls, vr_profile_report): a plain increment.
 #include "vr/vr_profile.h"
-// qeyeprof (vr_profile_glcalls): a GL call timed into its kind's total while vr_glct_on (vr_profile.h); else the call alone
-// after a test of the flag. VR_GLCT_PTR / VR_GLCT_U: the same for a call that returns a pointer / an integer.
-#define VR_GLCT(kind, call) (vr_glct_on ? (void) (vr_glct_t0 = VR_GLCTNow (), (call), VR_GLCTAdd (kind)) : (void) (call))
-#define VR_GLCT_PTR(kind, call) (vr_glct_on ? VR_GLCTAddPtr (kind, (vr_glct_t0 = VR_GLCTNow (), (void *) (call))) : (void *) (call))
-#define VR_GLCT_U(kind, call) (vr_glct_on ? VR_GLCTAddU (kind, (vr_glct_t0 = VR_GLCTNow (), (unsigned) (call))) : (unsigned) (call))
+// (The calls were timed by kind; the profiler counts and times the core's work: vr/vr_profile.cpp.)
+#define VR_GLCT(kind, call) ((void) (call))
+#define VR_GLCT_PTR(kind, call) ((void *) (call))
+#define VR_GLCT_U(kind, call) ((unsigned) (call))
 // eyerepeat (vr_gl_get_report): each glGet / query / flush call site counted while vr_glget_sites (vr/vr_glsafe.cpp)
 #ifdef __cplusplus
 extern "C" int vr_glget_sites;
@@ -927,8 +924,7 @@ extern "C"
 #endif
 void VR_GLGetSite (const char *file, int line, unsigned pname);
 #define VR_GLGET_SITE(p) (vr_glget_sites ? VR_GLGetSite (__FILE__, __LINE__, (unsigned) (p)) : (void) 0)
-// drawcalls: while vr_gl_passes traces a frame, each draw's scope, program and site noted (VR_GLDrawNote)
-#define VR_GLDRAW_NOTE(multi) (++vr_profcounts.drawcalls, vr_glpass_trace ? VR_GLDrawNote (multi, __FILE__, __LINE__) : (void) 0)
+#define VR_GLDRAW_NOTE(multi) ((void) 0)
 #define glDrawArrays(mode, first, count) (VR_GLDRAW_NOTE (0), VR_GLCT (VR_GLCT_DRAW, glDrawArrays (mode, first, count)))
 #define glDrawElements(mode, count, type, indices) (VR_GLDRAW_NOTE (0), VR_GLCT (VR_GLCT_DRAW, glDrawElements (mode, count, type, indices)))
 #define GL_DrawArraysInstancedFunc(mode, first, count, n) (VR_GLDRAW_NOTE (0), VR_GLCT (VR_GLCT_DRAW, GL_DrawArraysInstancedFunc (mode, first, count, n)))

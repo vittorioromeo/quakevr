@@ -11,7 +11,6 @@ extern "C"
     void VR_TracyEnd(void);
     void VR_TracyFrame(void);
     void VR_TracyAbort(void);
-    void VR_TracyGLShutdown(void);
     void VR_TracyThreadName(const char* name);
     void VR_TracyText(const char* text); // copied annotation of the innermost zone; dynamic strings allowed
     void VR_TracyBeginAt(const char* name, const char* file, unsigned line);
@@ -37,9 +36,9 @@ extern "C"
     void VR_TracyPlot(const char* name, double value);
     void VR_TracyMessage(const char* text, unsigned length); // copied; on the timeline (vr_xr_stall.cpp's held frames)
     int  VR_TracyConnected(void);
-    // Direct3D 12's GPU zones (vr_d3dbridge.cpp), a lane per queue (0 or 1) beside OpenGL's. VR_TracyGpuLane (the main
-    // thread) makes the lane once a connection, `now` its GPU clock in ns; VR_TracyGpuZone (any thread) adds a finished
-    // zone, its times known (dropped while the lane isn't this connection's).
+    // GPU zones with known times: lanes 0 and 1 Direct3D 12's two queues (vr_d3dbridge.cpp), 2 the Vulkan core's passes
+    // (vr_profile_client.cpp). VR_TracyGpuLane (the main thread) makes the lane once a connection, `now` its GPU clock
+    // in ns; VR_TracyGpuZone (any thread) adds a finished zone, its times known (dropped while the lane isn't this connection's).
     void       VR_TracyGpuLane(int lane, const char* name, long long (*now)(void));
     void       VR_TracyGpuZone(int lane, const char* name, long long beginNs, long long endNs);
     void       VR_TracyAlloc(const void* ptr, unsigned long long bytes, int pool, int end);
@@ -51,9 +50,6 @@ extern "C"
     void       VR_TracyAllocationWindow(int enter);
     extern int vr_tracy_physics_zones; // vr_tracy_physics_detail, latched at each frame: SV_Physics's per-edict zones
     extern int vr_tracy_render_zones; // vr_tracy_render_detail, latched at each frame: per-entity render steps (r_alias.c)
-    // vr_tracy_gpu_detail with the GPU context live and connected, latched at each frame: the draws split into finer GPU
-    // zones where one call drew several passes (the world and the brush entities, the monsters and the player's models)
-    extern int vr_tracy_gpu_zones;
     // The innermost open zone's name on this thread (null when none or not connected): a job's poster (vr_jobs.cpp).
     const char* VR_TracyCurrentName(void);
     // A job's execute zone named by where it was posted (vr_jobs.cpp): "<posting zone> @ <file>:<line>".
@@ -74,9 +70,6 @@ static inline void VR_TracyFrame(void)
 {
 }
 static inline void VR_TracyAbort(void)
-{
-}
-static inline void VR_TracyGLShutdown(void)
 {
 }
 static inline void VR_TracyThreadName(const char* name)
@@ -203,7 +196,6 @@ static inline void VR_TracyAllocationWindow(int enter)
     #define VR_TracyBoxFree(ptr)                  ((void)0)
     #define VR_TracyAllocationWindow(enter)       ((void)0)
     #define vr_tracy_render_zones                 0
-    #define vr_tracy_gpu_zones                    0
 #endif
 #ifdef QVR_TRACY
     // clang C cleanup handles all ordinary returns; Host_Error uses VR_TracyAbort.

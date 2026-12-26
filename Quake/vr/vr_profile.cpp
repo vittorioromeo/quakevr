@@ -2,10 +2,15 @@
 //
 // Each scope is a node of a call tree, keyed by its parent and its name (the eyes' scopes are
 // apart, under "eye L" and "eye R"). A frame adds up each node's CPU time and calls; at the frame's
-// end they are folded into the interval's sums and maxima. GPU scopes also record a timestamp
-// query at each end, into the frame's slot of a ring: a slot is read back once its last query
-// is available (a few frames later), so the CPU never waits for the GPU; only when the ring comes
-// round to a slot still pending is it read waiting (counted as a stall in the report).
+// end they are folded into the interval's sums and maxima.
+//
+// The GPU: every pass is a node too, under the scope that began it, with its two timestamps, which the core takes at a
+// pass's begin and end and nowhere else (a tiler's others mean nothing). They cost the profiler no query and are there
+// for every frame. A scope's GPU time is the passes' begun inside it. A scope inside a pass (the world's draws, the
+// models') is timed by two timestamps of its own, on a desktop GPU alone and on the sampled frames alone; on a tiler
+// such a scope has no GPU time and the pass has all of it. Work outside passes (dispatches, copies, mips) has a name
+// and two timestamps where its caller gave them (VR_ProfileWorkBegin; not on a tiler either); the rest lies between:
+// GpuTimes. A frame's records wait in a ring until the core says that this frame is done; never waited for.
 
 #include "q_types.h"
 #include "cvar_type.h"
@@ -30,8 +35,11 @@
 #include "Zancle/Algorithm/Find.hpp"
 #include "Zancle/Algorithm/Sort.hpp"
 #include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Base/PtrDiffT.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strcmp.hpp"
+#include "Zancle/Base/Strlen.hpp"
+#include "Zancle/Base/Strncmp.hpp"
 #include "Zancle/Base/UIntPtrT.hpp"
 #include "Zancle/Chrono/Clock.hpp"
 #include "Zancle/Container/AnkerlUnorderedDense.hpp"
@@ -52,128 +60,17 @@ extern "C"
     int             vr_profile_inqc   = 0;
     vr_profcounts_t vr_profcounts;
     int             vr_gl_markers_on = 0;
-    int       vr_glct_on = 0; // seat-shared: the GL context's timing flag (qeyeprof, vr_profile_glcalls; vr_profile.h)
-    long long vr_glct_t0 = 0; // seat-shared: the GL context's (one GL call at a time)
-    vr_glct_t vr_glct;        // seat-shared: the GL context's totals
-}
-
-#if !defined(__aarch64__)
-extern "C" long long VR_GLCTNow()
-{
-    return za::Clock::nowNanoseconds();
-}
-#endif
-
-extern "C" double VR_GLCTHz()
-{
-#if defined(__aarch64__)
-    long long f;
-    __asm__ volatile("mrs %0, cntfrq_el0" : "=r"(f));
-    return f > 0 ? static_cast<double>(f) : 1e9;
-#else
-    return 1e9;
-#endif
 }
 
 namespace
 {
-
-// The GPU scopes' GL debug groups (vr_gl_markers): bit k set while the main thread's scope at depth k pushed one.
-// Scopes deeper than 64 push none; a Host_Error's are closed before its longjmp (onHostError), what else is left open
-// at a frame's start then (VR_ProfileFrame).
-struct GlMarkerStack
-{
-    za::U64     pushed       = 0;
-    int         depth        = 0;
-    int         frameGroups  = 0; // this frame's groups pushed so far, and their deepest nesting
-    int         frameDeepest = 0;
-    int         lastGroups   = 0; // the last whole frame's (vr_gl_markers_report)
-    int         lastDeepest  = 0;
-    int         lastLeftOpen = 0;  // scopes still open at the frame's start (a modal dialog's frames): closed then
-    const char* names[64]    = {}; // each depth's scope or group (vr_gl_passes' breakers: where they are)
-};
 struct ProfilerHost
 {
     qvr::profile::Sample      sample{};
     const qvr::profile::View* graphics{};
-    GlMarkerStack             markers{};
 };
 qvr::mem::Process<ProfilerHost> profiler;
-void                            glMarkerPush(const char* name, bool gpu)
-{
-    const int d = profiler.markers.depth++;
-    if (d >= 64)
-    {
-        return;
-    }
-    profiler.markers.names[d] = name;
-    const za::U64 bit         = za::U64{1} << d;
-    if (gpu && vr_gl_markers_on)
-    {
-        profiler.graphics->push(name);
-        profiler.markers.pushed |= bit;
-        ++profiler.markers.frameGroups;
-        profiler.markers.frameDeepest = za::max(profiler.markers.frameDeepest, d + 1);
-    }
-    else
-    {
-        profiler.markers.pushed &= ~bit;
-    }
-}
-
-void glMarkerPop()
-{
-    if (profiler.markers.depth <= 0)
-    {
-        return;
-    }
-    const int d = --profiler.markers.depth;
-    if (d < 64 && ((profiler.markers.pushed >> d) & 1u))
-    {
-        profiler.markers.pushed &= ~(za::U64{1} << d);
-        profiler.graphics->pop();
-    }
-}
-
-void glMarkerFrame()
-{
-    profiler.markers.lastLeftOpen = profiler.markers.depth;
-    while (profiler.markers.depth > 0)
-    {
-        glMarkerPop();
-    }
-    profiler.markers.lastGroups   = profiler.markers.frameGroups;
-    profiler.markers.lastDeepest  = profiler.markers.frameDeepest;
-    profiler.markers.frameGroups  = 0;
-    profiler.markers.frameDeepest = 0;
-    vr_gl_markers_on              = 0;
-}
-
-void glMarkersReport_f()
-{
-    const int glDepth = profiler.graphics ? profiler.graphics->depth() : -1;
-    Con_Printf(
-        "vr_gl_markers %d (%s): the last frame's GL debug groups %d, nested %d deep; scopes left open at its "
-        "start %d; the GL's group stack now %d (1: none open)\n",
-        static_cast<int>(qvr::vr_gl_markers.value),
-        vr_gl_markers_on ? "on" : "off",
-        profiler.markers.lastGroups,
-        profiler.markers.lastDeepest,
-        profiler.markers.lastLeftOpen,
-        static_cast<int>(glDepth));
-}
-
 } // namespace
-
-extern "C" void VR_GLMarkerBegin(const char* name)
-{
-    glMarkerPush(name, true);
-}
-
-extern "C" void VR_GLMarkerEnd()
-{
-    glMarkerPop();
-}
 
 namespace qvr::profile
 {
@@ -203,8 +100,10 @@ double hitchMs()
 {
     return vr_profile_slow_ms.value > 0.f ? static_cast<double>(vr_profile_slow_ms.value) : 250.0;
 }
-// GPU frames in flight before a slot is read waiting.
-constexpr int gpuSlots = 6;
+// The core's frames whose records are kept: more than are in flight (three).
+constexpr int gpuSlots = 8;
+// Scopes inside passes timed at once: fewer than the core lets be open (vk_query.c).
+constexpr int mostTimed = 8;
 
 struct Node
 {
@@ -219,8 +118,6 @@ struct Node
     za::I64 frameNs{0};
     int     frameCalls{0};
     int     frameDraws{0}; // the draw calls made inside it (vr_profcounts.drawcalls), its children's included
-    za::I64 frameGl[VR_GLCT_KINDS]{}; // qeyeprof (vr_profile_glcalls): ticks inside GL calls, by kind, children's in
-    za::I64 frameGlCalls[VR_GLCT_KINDS]{}; // and the calls
     bool    cpuTouched{false};
     double  gpuFrameMs{0.0};
     bool    gpuTouched{false};
@@ -233,46 +130,66 @@ struct Node
     double  gpuSum{0.0};
     double  gpuMax{0.0};
     bool    gpu{false};
-    za::I64 glTicks[VR_GLCT_KINDS]{}; // qeyeprof: this interval's (kept frames only)
-    za::I64 glCalls[VR_GLCT_KINDS]{};
 };
 
 
+// A scope begun and not ended. (VR_GLMarkerBegin's: a name alone.)
 struct Open
 {
+    const char* name;
+    int         node{-1};  // in the call tree (vr_profile on), or -1
+    int         phase{-1}; // or -1: none
+    int         tag{-1};   // the perf recorder's event kind timed by it (the outermost of its kind), or -1
+    za::I64     start{0};
+    int         draws0{0};    // vr_profcounts.drawcalls at its start
+    qvk_cmd*    cmd{nullptr}; // where its label and its timestamps are, until the pass ends
+    bool        label{false};
+    int         timed{-1}; // index in its frame's scopes, or -1
+    int         slot{0};   // that frame's
+};
+
+// A pass begun and not ended: at most one a stream.
+struct OpenPass
+{
+    qvk_cmd*  cmd;
     int       node;
+    za::SizeT depth; // the scopes open at its begin
     za::I64   start;
-    int       gpuRec; // -1: CPU only
-    int       draws0; // vr_profcounts.drawcalls at its start
-    bool      gl;     // qeyeprof: vr_glct at its start in glAt (vr_glct_on)
-    vr_glct_t glAt;
+    int       draws0;
+    int       eyes;
 };
 
-
-// Adds what vr_glct gained since `at` to a node's frame (by kind).
-void glFold(za::I64* ticks, za::I64* calls, const vr_glct_t& at)
+struct PassRec
 {
-    for (int k = 0; k < VR_GLCT_KINDS; k++)
-    {
-        ticks[k] += vr_glct.ticks[k] - at.ticks[k];
-        calls[k] += vr_glct.calls[k] - at.calls[k];
-    }
-}
-
-struct GpuRec
-{
-    int node;
-    int begin;
-    int end;
-    int parent; // the GPU scope it is in (a node), or -1: its time adds to the frame's GPU time
+    int        name; // Capture::passNames
+    qvk_stream stream;
+    za::U64    phases; // bits: those open at its begin
+    int        eyes;
+    int        node;
+    double     ms;     // under 0: not known (yet)
+    qvk_query  work{}; // no pass: work outside of them, timed by this
 };
 
-struct GpuSlot
+struct ScopeRec
 {
-    za::Vector<unsigned> queries;
-    int                  used{0};
-    za::Vector<GpuRec>   recs;
+    qvk_query query;
+    int       phase;  // to which its time goes, or -1: the pass has it already, or an outer scope
+    int       node;   // or -1
+    int       parent; // the pass's or the timed scope's node that it is in: its time is off that one's own
+    int       eyes;
+};
+
+// What was recorded in one frame of the core's.
+struct GpuFrame
+{
+    za::U64              number{0};
+    za::U64              serial{0}; // the host frame's, or zero until there is one
+    za::Vector<PassRec>  passes;
+    za::Vector<ScopeRec> scopes;
     bool                 pending{false};
+    bool kept{false}; // its host frame in the sums (no hitch); else read back for the perf recorder alone
+    bool all{false};  // the phases' scopes inside passes timed too
+    bool tree{false}; // and those of the call tree
 };
 
 
@@ -306,37 +223,10 @@ struct PhaseTag
     int tag;
 };
 
-struct PhaseOpen
-{
-    int     phase; // -1: not a phase
-    za::I64 start;
-    int     gpuRec; // -1: none
-    int     tag;    // the perf recorder's event kind timed by it (the outermost of its kind), or -1
-};
-constexpr int phaseGpuSlots = 6;
-// A frame's at most: each view a teleporter shows draws the scene's phases again (vr_portals_recursion 2: about 120
-// timestamps a frame; 96 left the eyes' and the 3D's ends out, read as 0).
-constexpr int phaseGpuQueries = 512;
-struct PhaseGpuRec
-{
-    int phase;
-    int begin;
-    int end;
-};
-struct PhaseGpuSlot
-{
-    unsigned    queries[phaseGpuQueries]{};
-    int         used{0};
-    PhaseGpuRec recs[phaseGpuQueries / 2]{};
-    int         recCount{0};
-    bool        pending{false};
-    bool        kept{false}; // its frame in the sums (no hitch); else read back for the perf recorder alone
-    bool        all{true};   // eyerepeat: every phase timed in its frame; else the eyes' alone (phaseGpuEvery)
-    za::U64     serial{0};   // zero until this frame has a sample
-};
-// eyerepeat: the phases other than the eyes timed on the GPU in 1 frame in this many (about 190 GL calls a frame each:
-// a timestamp at each end and both read back; the Quest's driver ~1 us a call), the eyes in every frame (dynamic
-// resolution's input); every frame while the perf recorder or vr_bench records, or r_perf_off 268435456 (as before).
+static_assert(PhaseCount <= 64, "a bit a phase (PassRec::phases)");
+
+// The phases' scopes inside passes timed in 1 frame in this many; every frame while the perf recorder or vr_bench
+// records, or r_perf_off 268435456. The passes', and so the eyes' (dynamic resolution's input), are there in every one.
 constexpr int phaseGpuEvery = 8;
 
 
@@ -350,44 +240,46 @@ struct PhaseCacheEntry
 
 struct Capture
 {
-    za::Vector<Node> nodes; // [0]: the frame
-    za::Vector<int>  cpuTouched;
-    za::Vector<int>  gpuTouched;
-    za::Vector<Open> stack;
-    vr_glct_t        glFrameAt;
-    bool             glFrameOn        = false;
-    int              intervalGlFrames = 0;
-    GpuSlot          slots[gpuSlots];
-    int              slotIndex         = 0; // this frame's
-    int              gpuDepth          = 0;
-    bool             gpuOk             = false; // the GL calls there, and vr_profile_gpu (latched at the frame's start)
-    za::I64          frameStart        = 0;
-    za::I64          frameEnd          = 0; // VR_ProfileFrameEnd, when called (else the next frame's start)
-    bool             frameEnded        = false;
-    double           periodSum         = 0.0; // ms from a frame's start to the next's, idle time included
-    double           periodMax         = 0.0;
-    za::I64          intervalStart     = 0;
-    int              intervalFrames    = 0;
-    int              intervalGpuFrames = 0;
-    int              intervalHitches   = 0;
-    int              intervalStalls    = 0;
-    int              intervalNumber    = 0;
-    za::String       path; // this capture's file (empty: none written yet)
-    za::String       mapAtStart;
-    za::String       lastContext;
-    za::String       mapName = "none";
+    za::Vector<Node>                           nodes; // [0]: the frame
+    za::Vector<int>                            cpuTouched;
+    za::Vector<int>                            gpuTouched;
+    za::Vector<Open>                           stack;
+    za::Vector<OpenPass>                       openPasses;   // innermost last
+    int                                        passEyes = 0; // VR_ProfileEyes
+    qvk_query                                  work{};       // VR_ProfileWorkBegin's
+    GpuFrame                                   gpuFrames[gpuSlots];
+    za::Vector<PassMs>                         passMs; // resolve's: the frame's passes, each name once
+    za::Vector<GpuPiece>                       pieces; // and each where it lay
+    za::U64                                    piecesFrame{0};
+    za::Vector<char*>                          passNames;  // each name that a pass had, once, for good
+    ankerl::unordered_dense::map<za::U64, int> passNameOf; // its hash -> its place in passNames
+    int        labels = 0, labelsDeepest = 0;              // this frame's labels in passes, and their deepest nesting
+    int        lastLabels = 0, lastLabelsDeepest = 0;      // the last whole frame's (vr_gl_markers_report)
+    int        lastLeftOpen      = 0; // scopes still open at the frame's start (a modal dialog's frames): closed then
+    bool       gpuOk             = false; // vr_profile_gpu: this frame's (latched at its start)
+    za::I64    frameStart        = 0;
+    za::I64    frameEnd          = 0; // VR_ProfileFrameEnd, when called (else the next frame's start)
+    bool       frameEnded        = false;
+    double     periodSum         = 0.0; // ms from a frame's start to the next's, idle time included
+    double     periodMax         = 0.0;
+    za::I64    intervalStart     = 0;
+    int        intervalFrames    = 0;
+    int        intervalGpuFrames = 0;
+    int        intervalHitches   = 0;
+    int        intervalDropped   = 0;
+    int        intervalNumber    = 0;
+    za::String path; // this capture's file (empty: none written yet)
+    za::String mapAtStart;
+    za::String lastContext;
+    za::String mapName = "none";
     bool recording = false; // the call tree's CSV (vr_profile), apart from the systems' (collecting: `vr_profile_on`)
     ankerl::unordered_dense::map<const void*, PhaseTag> phaseOfName; // a name literal's address -> its phase and tag
-    za::Vector<PhaseOpen>                               phaseStack;
-    int             phaseGpuOpen = 0; // GPU records begun and not ended: each keeps room for its end
-    za::I64         phaseFrameNs[PhaseCount]{};
-    PhaseSums       phaseSums;
-    PhaseGpuSlot    phaseSlots[phaseGpuSlots];
-    int             phaseGpuFrames = 0;
-    int             phaseSlot      = 0;
-    bool            phaseGpuMade   = false;
-    PhaseCacheEntry phaseCache[256]{};
-    unsigned        gpuFrameCount = 0; // VR_ProfileFrame's frames: the GPU is timed on one in vr_profile_gpu
+    za::I64                                             phaseFrameNs[PhaseCount]{};
+    PhaseSums                                           phaseSums;
+    int                                                 phaseGpuFrames = 0;
+    bool                                                phaseAll       = true; // this host frame's GpuFrame::all
+    PhaseCacheEntry                                     phaseCache[256]{};
+    unsigned gpuFrameCount = 0; // VR_ProfileFrame's frames: the GPU is timed on one in vr_profile_gpu
 };
 mem::Process<Capture> capture;
 
@@ -418,134 +310,300 @@ mem::Process<Capture> capture;
     return pt;
 }
 
-// A GPU scope's time from its two timestamps, 0 for an impossible one. The Quest's tiler (questopt5) gave the eye's
-// "scene setup" ~8,900 ms now and then: its begin, taken before the eye's render pass opens, and its end, inside it,
-// came from timers that disagree there (or a query never written: 0). No scope of one frame spans a second.
-constexpr double     maxGpuScopeMs = 1000.0;
-[[nodiscard]] double gpuScopeMs(za::U64 b, za::U64 e)
+// A pass's name, kept for good: the caller's may be made up for the moment (a helper's targets name theirs).
+[[nodiscard]] int passName(const char* name)
 {
-    const double ms = b && e > b ? static_cast<double>(e - b) / 1e6 : 0.0;
-    return ms < maxGpuScopeMs ? ms : 0.0;
+    za::U64 hash = 0xCBF29CE484222325ull;
+    for (const char* c = name; *c; c++)
+    {
+        hash = (hash ^ static_cast<unsigned char>(*c)) * 0x100000001B3ull;
+    }
+    const auto it = capture.passNameOf.find(hash);
+    if (it != capture.passNameOf.end())
+    {
+        return it->second;
+    }
+    const za::SizeT size = ZA_STRLEN(name) + 1;
+    char*           kept = new char[size]; // (never freed: the tree's nodes and the reports point to it)
+    q_strlcpy(kept, name, size);
+    const int index = static_cast<int>(capture.passNames.size());
+    capture.passNames.pushBack(kept);
+    capture.passNameOf.emplace(hash, index);
+    return index;
 }
 
-void beginPhase(const char* name, bool gpu)
+[[nodiscard]] bool phaseOpen(int phase)
 {
-    const PhaseTag pt = phaseOf(name);
-    PhaseOpen      o{pt.phase, 0, -1, pt.tag >= 0 && profiler.graphics->scopeBegin(pt.tag) ? pt.tag : -1};
-    if (o.tag >= 0 || o.phase >= 0)
+    for (const Open& o : capture.stack)
     {
-        o.start = za::Clock::nowNanoseconds();
-    }
-    if (o.phase >= 0)
-    {
-        PhaseGpuSlot& s = capture.phaseSlots[capture.phaseSlot];
-        if (gpu && phaseInfo[o.phase].gpu && (s.all || eyesPhase(o.phase)) && capture.phaseGpuMade &&
-            s.used + 2 + capture.phaseGpuOpen <= phaseGpuQueries)
+        if (o.phase == phase)
         {
-            profiler.graphics->stamp(s.queries[s.used]);
-            ++capture.phaseGpuOpen;
-            o.gpuRec         = s.recCount++;
-            s.recs[o.gpuRec] = {o.phase, s.used++, -1};
+            return true;
         }
     }
-    capture.phaseStack.pushBack(o);
+    return false;
 }
 
-void endPhase()
+void dropGpuFrame(GpuFrame& f)
 {
-    if (capture.phaseStack.empty())
+    if (f.pending && f.serial)
     {
+        capture.phaseSums.gpuDropped += f.kept ? 1 : 0;
+        capture.intervalDropped += f.kept && f.tree ? 1 : 0;
+        profiler.graphics->gpuFrame(f.serial, nullptr);
+    }
+    f.pending = false;
+}
+
+// The records of the core's frame that is open now.
+[[nodiscard]] int gpuFrameNow()
+{
+    const za::U64 number = profiler.graphics->frameNumber();
+    const int     slot   = static_cast<int>(number % gpuSlots);
+    GpuFrame&     f      = capture.gpuFrames[slot];
+    if (f.number != number)
+    {
+        dropGpuFrame(f);
+        f.number = number;
+        f.serial = 0;
+        f.passes.clear();
+        f.scopes.clear();
+        f.pending = true;
+        f.kept    = false;
+        f.all     = capture.phaseAll;
+        f.tree    = capture.gpuOk && vr_profile_on;
+    }
+    return slot;
+}
+
+void touchGpu(int node, double ms);
+
+// One pass's or scope's time to its node's system; an eye's work to its eye.
+void systemGpu(int node, int eyes, double ms)
+{
+    const Node& n = capture.nodes[node];
+    if (!eyes || n.view != systems::rootView())
+    {
+        systems::gpu(n.system, n.view, ms);
         return;
     }
-    const PhaseOpen o = capture.phaseStack.back();
-    capture.phaseStack.popBack();
-    if (o.tag >= 0)
+    for (int eye = 0; eye < 2; eye++)
     {
-        profiler.graphics->scopeEnd(o.tag, za::Clock::nowNanoseconds() - o.start);
-    }
-    if (o.phase < 0)
-    {
-        return;
-    }
-    capture.phaseFrameNs[o.phase] += za::Clock::nowNanoseconds() - o.start;
-    PhaseGpuSlot& s = capture.phaseSlots[capture.phaseSlot];
-    // A begin keeps room for its own end and every open one's (phaseGpuOpen): scopes nested inside it never take it.
-    if (o.gpuRec >= 0)
-    {
-        --capture.phaseGpuOpen;
-    }
-    if (o.gpuRec >= 0 && s.used < phaseGpuQueries)
-    {
-        profiler.graphics->stamp(s.queries[s.used]);
-        s.recs[o.gpuRec].end = s.used++;
+        if (eyes & (1 << eye))
+        {
+            systems::gpu(n.system, systems::eyeView(eye), eyes == 3 ? ms * 0.5 : ms);
+        }
     }
 }
 
-// Reads a slot's timestamps if the GPU is done with them (never waits); false if not yet.
-bool resolvePhases(PhaseGpuSlot& s)
+// The finished frame's times into the call tree.
+void resolveTree(const GpuFrame& f)
 {
-    if (!s.pending)
+    for (const PassRec& r : f.passes)
     {
-        return true;
-    }
-    if (!profiler.graphics->ready(s.queries[s.used - 1]))
-    {
-        return false;
-    }
-    double  frameMs[PhaseCount]{};         // (vr_bench)
-    za::U64 first = ~za::U64{0}, last = 0; // (the perf recorder's GPU span)
-    za::U64 eyesEnd = 0, submitBegin = 0;  // (submitFromEyes)
-    for (int i = 0; i < s.recCount; i++)
-    {
-        const PhaseGpuRec& r = s.recs[i];
-        if (r.end < 0)
+        if (r.node < 0 || r.ms < 0.0)
         {
             continue;
         }
-        za::U64 b = 0, e = 0;
-        b               = profiler.graphics->result(s.queries[r.begin]);
-        e               = profiler.graphics->result(s.queries[r.end]);
-        const double ms = gpuScopeMs(b, e);
-        eyesEnd         = (r.phase == EyeL || r.phase == EyeR) && e > eyesEnd ? e : eyesEnd;
-        submitBegin     = r.phase == XrSubmit ? b : submitBegin;
-        if (ms <= 0.0)
+        for (int n = r.node; n >= 0; n = capture.nodes[n].parent)
         {
-            continue; // (an impossible span: none of the GPU span's ends either)
+            touchGpu(n, r.ms);
         }
-        frameMs[r.phase] += ms;
-        first = b < first ? b : first;
-        last  = e > last ? e : last;
+        systemGpu(r.node, r.eyes, r.ms);
     }
-    if constexpr (submitFromEyes)
+    for (const ScopeRec& s : f.scopes)
     {
-        frameMs[XrSubmit] += eyesEnd ? gpuScopeMs(eyesEnd, submitBegin) : 0.0;
+        double  ms   = 0.0;
+        za::U64 from = 0;
+        if (s.node < 0 || !profiler.graphics->timeDone(s.query, ms, from))
+        {
+            continue;
+        }
+        touchGpu(s.node, ms);
+        systemGpu(s.node, s.eyes, ms);
+        systemGpu(s.parent, s.eyes, -ms);
     }
-    const double eyes = eyesGpuMs(frameMs);
-    profiler.graphics->gpuFrame(s.serial, &frameMs, last > first ? static_cast<double>(last - first) / 1e6 : 0.0, eyes, s.kept);
-    s.pending = false;
-    if (!s.kept)
+    systems::gpuFrameDone(static_cast<int>(f.scopes.size()) * 2);
+    for (int i : capture.gpuTouched)
     {
-        return true; // (a hitch's: the perf recorder's alone)
+        Node& n = capture.nodes[i];
+        n.gpuSum += n.gpuFrameMs;
+        n.gpuMax     = za::max(n.gpuMax, n.gpuFrameMs);
+        n.gpu        = true;
+        n.gpuFrameMs = 0.0;
+        n.gpuTouched = false;
+    }
+    capture.gpuTouched.clear();
+    ++capture.intervalGpuFrames;
+}
+
+// The core's passes of a finished frame, in the order of their begins, as they were recorded here.
+struct PassReader
+{
+    GpuFrame* f;
+    za::SizeT at{0};
+    double    sum{0.0};
+
+    void add(int name, double ms, za::U64 from, za::U64 to, bool present = false)
+    {
+        capture.pieces.pushBack({capture.passNames[name], from, to, present});
+        sum += ms;
+        for (PassMs& p : capture.passMs)
+        {
+            if (p.name == capture.passNames[name])
+            {
+                p.ms += ms;
+                return;
+            }
+        }
+        capture.passMs.pushBack({capture.passNames[name], ms});
+    }
+};
+
+void readPass(void* ctx, const char* name, qvk_stream stream, uint64_t from, uint64_t to)
+{
+    PassReader&  r  = *static_cast<PassReader*>(ctx);
+    const double ms = to > from ? static_cast<double>(to - from) / 1e6 : 0.0;
+    for (za::SizeT i = r.at; i < r.f->passes.size(); i++)
+    {
+        PassRec& p = r.f->passes[i];
+        // (The core keeps 47 characters of a name.)
+        if (!p.work.id && p.stream == stream && ZA_STRNCMP(capture.passNames[p.name], name, 47) == 0)
+        {
+            p.ms = ms;
+            r.at = i + 1;
+            r.add(p.name, ms, from, to);
+            return;
+        }
+    }
+    r.add(passName(name), ms, from, to, true); // (the core's own: the window's present)
+}
+
+// The frame from its first piece's begin to its last one's end, and the wait for the display in it.
+void frameSpan(double& spanMs, double& waitMs)
+{
+    za::quickSort(capture.pieces.begin(), capture.pieces.end(), [](const GpuPiece& a, const GpuPiece& b) {
+        return a.from < b.from;
+    });
+    za::U64 last = capture.pieces.empty() ? 0 : capture.pieces[0].from, wait = 0;
+    for (const GpuPiece& p : capture.pieces)
+    {
+        wait += p.present && p.from > last ? p.from - last : 0;
+        last = za::max(last, p.to);
+    }
+    waitMs = static_cast<double>(wait) / 1e6;
+    spanMs = capture.pieces.empty() ? 0.0 : static_cast<double>(last - capture.pieces[0].from - wait) / 1e6;
+}
+
+// Reads the newest frame that the GPU is done with (never waits); the older ones are lost.
+void resolveGpu()
+{
+    const za::U64 done = profiler.graphics->passTimes(nullptr, nullptr);
+    for (int k = 0; k < gpuSlots; k++)
+    {
+        GpuFrame& f = capture.gpuFrames[k];
+        if (f.pending && f.number < done)
+        {
+            dropGpuFrame(f);
+        }
+    }
+    GpuFrame& f = capture.gpuFrames[done % gpuSlots];
+    if (!f.pending || f.number != done)
+    {
+        return;
+    }
+    f.pending = false;
+    capture.passMs.clear();
+    capture.pieces.clear();
+    capture.piecesFrame = done;
+    PassReader r{&f};
+    profiler.graphics->passTimes(readPass, &r);
+    for (PassRec& p : f.passes)
+    {
+        double  ms   = 0.0;
+        za::U64 from = 0;
+        if (p.work.id && profiler.graphics->timeDone(p.work, ms, from))
+        {
+            p.ms = ms;
+            r.add(p.name, ms, from, from + static_cast<za::U64>(ms * 1e6));
+        }
+    }
+    if (!f.serial)
+    {
+        return; // (no host frame's: a loading panel's)
+    }
+
+    double ms[PhaseCount]{};
+    for (const PassRec& p : f.passes)
+    {
+        if (p.ms < 0.0)
+        {
+            continue;
+        }
+        const za::U64 eyesOpen = p.phases & ((za::U64{1} << EyeL) | (za::U64{1} << EyeR));
+        for (int i = 0; i < PhaseCount; i++)
+        {
+            ms[i] += (p.phases >> i) & 1u ? p.ms : 0.0;
+        }
+        if (!eyesOpen && p.eyes)
+        {
+            ms[EyeL] += p.eyes == 3 ? p.ms * 0.5 : p.eyes == 1 ? p.ms : 0.0;
+            ms[EyeR] += p.eyes == 3 ? p.ms * 0.5 : p.eyes == 2 ? p.ms : 0.0;
+        }
+    }
+    for (const ScopeRec& s : f.scopes)
+    {
+        double  scope = 0.0;
+        za::U64 from  = 0;
+        if (s.phase >= 0 && profiler.graphics->timeDone(s.query, scope, from))
+        {
+            ms[s.phase] += scope;
+        }
+    }
+    const double eyes = eyesGpuMs(ms);
+    double       span = 0.0, wait = 0.0;
+    frameSpan(span, wait);
+    const GpuTimes times{ms, span, wait, r.sum, eyes, capture.passMs, f.kept};
+    profiler.graphics->gpuFrame(f.serial, &times);
+    if (!f.kept)
+    {
+        return; // (a hitch's: the perf recorder's alone)
     }
     for (int i = 0; i < PhaseCount; i++)
     {
-        capture.phaseSums.gpuMs[i] += s.all || eyesPhase(i) ? frameMs[i] : 0.0;
+        capture.phaseSums.gpuMs[i] += f.all || eyesPhase(i) ? ms[i] : 0.0;
     }
     ++capture.phaseSums.gpuFrames;
-    capture.phaseSums.gpuFramesAll += s.all ? 1 : 0;
-    recordGpuTime(s.serial, static_cast<float>(eyes));
-    return true;
+    capture.phaseSums.gpuFramesAll += f.all ? 1 : 0;
+    recordGpuTime(f.serial, static_cast<float>(eyes));
+    if (f.tree && vr_profile_on)
+    {
+        resolveTree(f);
+    }
+}
+
+// The host frame that ends has drawn the core's frames up to the open one: the last of them with passes is its own (the
+// window's or the headset's), one before it a loading panel's or a load's.
+[[nodiscard]] GpuFrame* closeGpuFrames()
+{
+    const za::U64 now  = profiler.graphics->frameNumber();
+    GpuFrame*     mine = nullptr;
+    for (GpuFrame& f : capture.gpuFrames)
+    {
+        if (f.pending && !f.serial && f.number < now && !f.passes.empty() && (!mine || f.number > mine->number))
+        {
+            mine = &f;
+        }
+    }
+    return mine;
 }
 
 // The frame's end for the phases (VR_ProfileFrame): its times into the sums, its GPU slot sent off,
 // the finished slots read back.
 void endPhaseFrame(za::I64 now, za::I64 start, za::I64 end)
 {
-    capture.phaseGpuOpen = 0;
-    capture.phaseStack.clear(); // a dialog's frame inside one (a Host_Error's were ended before its longjmp: onHostError)
-    const double  period = start > 0 ? static_cast<double>(now - start) / 1e6 : 0.0;
-    const bool    keep   = start > 0 && period <= hitchMs();
-    PhaseGpuSlot& s      = capture.phaseSlots[capture.phaseSlot];
+    const double period = start > 0 ? static_cast<double>(now - start) / 1e6 : 0.0;
+    const bool   keep   = start > 0 && period <= hitchMs();
     if (keep)
     {
         ++capture.phaseSums.frames;
@@ -566,56 +624,39 @@ void endPhaseFrame(za::I64 now, za::I64 start, za::I64 end)
     {
         ++capture.phaseSums.hitches;
     }
-    s.serial = 0;
     if (start > 0)
     {
         const za::I64 waits = capture.phaseFrameNs[XrWait] + capture.phaseFrameNs[XrAcquire] +
                               capture.phaseFrameNs[XrRelease] + capture.phaseFrameNs[XrSubmit] + capture.phaseFrameNs[Swap];
-        s.serial = recordFrame({static_cast<double>(start) / 1e9,
-                                static_cast<float>(period),
-                                static_cast<float>(za::max<za::I64>(0, end - start - waits)) / 1e6f,
-                                -1.f});
+        const za::U64 serial = recordFrame(
+            {static_cast<double>(start) / 1e9,
+             static_cast<float>(period),
+             static_cast<float>(za::max<za::I64>(0, end - start - waits)) / 1e6f,
+             -1.f});
         if (profiler.graphics)
         {
-            s.pending = (keep || profiler.graphics->recording()) && s.recCount > 0;
-            profiler.graphics->cpuFrame(s.serial,
+            GpuFrame* mine = keep || profiler.graphics->recording() ? closeGpuFrames() : nullptr;
+            if (mine)
+            {
+                mine->serial = serial;
+                mine->kept   = keep;
+            }
+            profiler.graphics->cpuFrame(serial,
                                         static_cast<double>(start) / 1e9,
                                         period,
                                         static_cast<double>(end - start) / 1e6,
                                         static_cast<double>(za::max<za::I64>(0, end - start - waits)) / 1e6,
                                         capture.phaseFrameNs,
-                                        s.pending);
+                                        mine != nullptr);
         }
     }
-    s.kept = keep;
     za::fill(capture.phaseFrameNs, za::I64{0});
-
-    if (!capture.phaseGpuMade && profiler.graphics && profiler.graphics->timers())
+    if (profiler.graphics)
     {
-        for (PhaseGpuSlot& slot : capture.phaseSlots)
-        {
-            profiler.graphics->generate(phaseGpuQueries, slot.queries);
-        }
-        capture.phaseGpuMade = true;
+        resolveGpu();
     }
-    capture.phaseSlot = (capture.phaseSlot + 1) % phaseGpuSlots;
-    for (int k = 0; k < phaseGpuSlots; k++) // oldest first: the ring's next slot is the oldest
-    {
-        if (!resolvePhases(capture.phaseSlots[(capture.phaseSlot + k) % phaseGpuSlots]))
-        {
-            break;
-        }
-    }
-    PhaseGpuSlot& next = capture.phaseSlots[capture.phaseSlot];
-    if (next.pending)
-    {
-        next.pending = false; // not done after this many frames: dropped, not waited for
-        capture.phaseSums.gpuDropped += next.kept ? 1 : 0;
-        profiler.graphics->gpuFrame(next.serial, nullptr, 0.0, 0.0, false);
-    }
-    next.used     = 0;
-    next.recCount = 0;
-    next.all = ++capture.phaseGpuFrames % phaseGpuEvery == 0 || (profiler.graphics && profiler.graphics->sampleAll());
+    capture.phaseAll = ++capture.phaseGpuFrames % phaseGpuEvery == 0 ||
+                       (profiler.graphics && profiler.graphics->sampleAll());
 }
 
 [[nodiscard]] int child(int parent, const char* name)
@@ -646,18 +687,6 @@ void endPhaseFrame(za::I64 now, za::I64 start, za::I64 end)
     return index;
 }
 
-[[nodiscard]] int query(GpuSlot& s)
-{
-    if (s.used == static_cast<int>(s.queries.size()))
-    {
-        const za::SizeT old = s.queries.size();
-        s.queries.resize(old + 64);
-        profiler.graphics->generate(64, s.queries.data() + old);
-    }
-    profiler.graphics->stamp(s.queries[s.used]);
-    return s.used++;
-}
-
 void resetInterval(za::I64 now)
 {
     for (Node& n : capture.nodes)
@@ -665,12 +694,9 @@ void resetInterval(za::I64 now)
         n.cpuSum = n.cpuMax = n.gpuSum = n.gpuMax = 0.0;
         n.calls                                   = 0;
         n.draws                                   = 0;
-        za::fill(n.glTicks, n.glTicks + VR_GLCT_KINDS, za::I64{0});
-        za::fill(n.glCalls, n.glCalls + VR_GLCT_KINDS, za::I64{0});
     }
-    capture.intervalGlFrames = 0;
-    capture.intervalStart    = now;
-    capture.intervalFrames = capture.intervalGpuFrames = capture.intervalHitches = capture.intervalStalls = 0;
+    capture.intervalStart  = now;
+    capture.intervalFrames = capture.intervalGpuFrames = capture.intervalHitches = capture.intervalDropped = 0;
     capture.periodSum = capture.periodMax = 0.0;
 }
 
@@ -721,17 +747,10 @@ void foldCpu(bool keep)
             n.cpuMax = za::max(n.cpuMax, ms);
             n.calls += n.frameCalls;
             n.draws += n.frameDraws;
-            for (int k = 0; k < VR_GLCT_KINDS; k++)
-            {
-                n.glTicks[k] += n.frameGl[k];
-                n.glCalls[k] += n.frameGlCalls[k];
-            }
         }
         n.frameNs    = 0;
         n.frameCalls = 0;
         n.frameDraws = 0;
-        za::fill(n.frameGl, n.frameGl + VR_GLCT_KINDS, za::I64{0});
-        za::fill(n.frameGlCalls, n.frameGlCalls + VR_GLCT_KINDS, za::I64{0});
         n.cpuTouched = false;
     }
     capture.cpuTouched.clear();
@@ -748,64 +767,12 @@ void touchGpu(int node, double ms)
     }
 }
 
-// Reads a slot's queries (waiting for them if `wait`); false if they are not available yet.
-bool resolve(GpuSlot& s, bool wait)
-{
-    if (!s.pending)
-    {
-        return true;
-    }
-    if (!wait)
-    {
-        if (!profiler.graphics->ready(s.queries[s.used - 1]))
-        {
-            return false;
-        }
-    }
-    for (const GpuRec& r : s.recs)
-    {
-        if (r.end < 0)
-        {
-            continue;
-        }
-        za::U64 b = 0, e = 0;
-        b               = profiler.graphics->result(s.queries[r.begin]);
-        e               = profiler.graphics->result(s.queries[r.end]);
-        const double ms = gpuScopeMs(b, e);
-        touchGpu(r.node, ms);
-        systems::gpu(capture.nodes[r.node].system, capture.nodes[r.node].view, ms);
-        if (r.parent < 0)
-        {
-            touchGpu(0, ms);
-        }
-        else
-        {
-            systems::gpu(capture.nodes[r.parent].system, capture.nodes[r.parent].view, -ms);
-        }
-    }
-    systems::gpuFrameDone(s.used);
-    for (int i : capture.gpuTouched)
-    {
-        Node& n = capture.nodes[i];
-        n.gpuSum += n.gpuFrameMs;
-        n.gpuMax     = za::max(n.gpuMax, n.gpuFrameMs);
-        n.gpu        = true;
-        n.gpuFrameMs = 0.0;
-        n.gpuTouched = false;
-    }
-    capture.gpuTouched.clear();
-    ++capture.intervalGpuFrames;
-    s.pending = false;
-    return true;
-}
-
+// (The capture begins or ends: what is under way isn't the tree's.)
 void dropGpu()
 {
-    for (GpuSlot& s : capture.slots)
+    for (GpuFrame& f : capture.gpuFrames)
     {
-        s.pending = false;
-        s.used    = 0;
-        s.recs.clear();
+        f.tree = false;
     }
 }
 
@@ -869,10 +836,7 @@ struct Stats
     return sum / za::max(capture.intervalGpuFrames, 1);
 }
 
-// The eyes' GPU time: the frame's GPU work in VR. The frame's GPU time (its outermost GPU scopes',
-// each from its first timestamp to its last) also holds the gaps between the eyes: the runtime's
-// calls ("xr acquire", "xr release", "xr submit"), where the GPU idles while the CPU waits in the
-// runtime, or runs the runtime's and other processes' work (the compositor, a streaming encoder).
+// The eyes' GPU time: the frame's GPU work in VR (the passes that draw an eye or were begun in its scope).
 [[nodiscard]] double gpuEyes()
 {
     double ms = 0.0;
@@ -981,7 +945,7 @@ void writeFile(double seconds)
                 "max is the worst frame; self excludes the child scopes\n");
         fputs(ctx.cStr(), f);
         fprintf(f,
-                "interval,seconds,frames,gpu_frames,hitches,gpu_stalls,depth,scope,path,calls,cpu_avg_ms,"
+                "interval,seconds,frames,gpu_frames,hitches,gpu_dropped,depth,scope,path,calls,cpu_avg_ms,"
                 "cpu_max_ms,cpu_self_ms,gpu_avg_ms,gpu_max_ms,gpu_self_ms\n");
     }
     else if (ctx != capture.lastContext)
@@ -992,8 +956,8 @@ void writeFile(double seconds)
     capture.lastContext = ctx;
 
     // The frame period (a frame's start to the next's, the frame rate cap's idle time included), then
-    // the scopes depth first, in the order they were first seen ("frame": _Host_Frame's time; its GPU
-    // time is its outermost GPU scopes').
+    // the scopes and passes depth first, in the order they were first seen ("frame": _Host_Frame's time; its GPU
+    // time is its passes').
     fprintf(f,
             "%d,%.2f,%d,%d,%d,%d,0,frame period,frame period,1.00,%.3f,%.3f,,,,\n",
             capture.intervalNumber,
@@ -1001,7 +965,7 @@ void writeFile(double seconds)
             capture.intervalFrames,
             capture.intervalGpuFrames,
             capture.intervalHitches,
-            capture.intervalStalls,
+            capture.intervalDropped,
             capture.periodSum / za::max(capture.intervalFrames, 1),
             capture.periodMax);
     za::Vector<int> todo{0};
@@ -1026,7 +990,7 @@ void writeFile(double seconds)
                 capture.intervalFrames,
                 capture.intervalGpuFrames,
                 capture.intervalHitches,
-                capture.intervalStalls,
+                capture.intervalDropped,
                 n.depth,
                 n.name,
                 path(i).cStr(),
@@ -1094,73 +1058,6 @@ void printTree()
     }
 }
 
-// qeyeprof (vr_profile_glcalls): each scope's time inside GL calls by kind, ms a frame (the timer's own cost per call
-// taken off), beside its CPU time; then the frame's calls by kind. Only the frames timed so (intervalGlFrames).
-void printGl()
-{
-    if (capture.intervalGlFrames == 0)
-    {
-        return;
-    }
-    // The timer pair's own ticks (an empty wrapped section), measured now: a wrapped call's ticks hold it once.
-    constexpr int pairs = 2000;
-    za::I64       empty = 0;
-    for (int i = 0; i < pairs; i++)
-    {
-        const long long t0 = VR_GLCTNow();
-        empty += VR_GLCTNow() - t0;
-    }
-    const double hz     = VR_GLCTHz();
-    const double pairT  = static_cast<double>(empty) / pairs;
-    const double frames = static_cast<double>(capture.intervalGlFrames);
-    const char* kinds[] = {"draw", "texbind", "texup", "bufbind", "bufup", "program", "uniform", "vertex", "state", "fb", "sync"};
-    static_assert(sizeof(kinds) / sizeof(kinds[0]) == VR_GLCT_KINDS, "a name per kind");
-    auto ms = [&](za::I64 ticks, za::I64 calls)
-    { return za::max(0.0, (static_cast<double>(ticks) - pairT * static_cast<double>(calls)) * 1000.0 / hz / frames); };
-    Con_Printf("vr_profile_glcalls: %d frames, timer %.0f Hz, pair %.1f ticks (%.0f ns) taken off each call\n",
-               capture.intervalGlFrames,
-               hz,
-               pairT,
-               pairT * 1e9 / hz);
-    za::String head;
-    for (const char* k : kinds)
-    {
-        qvr::strings::appendf(head, " %7s", k);
-    }
-    Con_Printf("GLT %-40s %6s %6s %6s%s\n", "scope (ms/frame)", "cpu", "gl", "own", head.cStr());
-    za::Vector<int> todo{0};
-    while (!todo.empty())
-    {
-        const int i = todo.back();
-        todo.popBack();
-        const Node& n = capture.nodes[i];
-        for (za::SizeT k = n.children.size(); k-- > 0;)
-        {
-            todo.pushBack(n.children[k]);
-        }
-        const double cpu = n.cpuSum / za::max(capture.intervalFrames, 1);
-        double       gl  = 0.0;
-        za::String   row;
-        for (int k = 0; k < VR_GLCT_KINDS; k++)
-        {
-            const double m = ms(n.glTicks[k], n.glCalls[k]);
-            gl += m;
-            qvr::strings::appendf(row, " %7.3f", m);
-        }
-        if (i != 0 && cpu < 0.02 && gl < 0.005)
-        {
-            continue;
-        }
-        Con_Printf("GLT %-40s %6.2f %6.3f %6.2f%s\n", path(i).cStr(), cpu, gl, za::max(0.0, cpu - gl), row.cStr());
-    }
-    za::String calls;
-    for (int k = 0; k < VR_GLCT_KINDS; k++)
-    {
-        qvr::strings::appendf(calls, " %7.0f", static_cast<double>(capture.nodes[0].glCalls[k]) / frames);
-    }
-    Con_Printf("GLT %-40s %6s %6s %6s%s\n", "calls a frame", "", "", "", calls.cStr());
-}
-
 void report(za::I64 now, bool full)
 {
     if (capture.intervalFrames == 0)
@@ -1194,13 +1091,12 @@ void report(za::I64 now, bool full)
     if (full)
     {
         printTree();
-        printGl();
-        if (capture.intervalHitches || capture.intervalStalls)
+        if (capture.intervalHitches || capture.intervalDropped)
         {
-            Con_Printf("%d hitches (frames over %.0f ms, left out), %d GPU read stalls\n",
+            Con_Printf("%d hitches (frames over %.0f ms, left out), %d frames' GPU times lost\n",
                        capture.intervalHitches,
                        hitchMs(),
-                       capture.intervalStalls);
+                       capture.intervalDropped);
         }
     }
     Con_Printf("  top GPU: %s\n  top CPU: %s\n  -> %s\n",
@@ -1245,68 +1141,92 @@ PhaseSums takePhases()
     return s;
 }
 
-void begin(const char* name, bool gpu)
-{
-    VR_TracyBegin(name, gpu);
-    if (!VR_OnMainThread())
-    {
-        // A scope on the thread pool (the sound mix: S_MixKick): Tracy's alone (each thread has its own); the tree, the
-        // phases and their GPU queries are the main thread's.
-        return;
-    }
-    glMarkerPush(name, gpu); // (each scope a level, so that end pops the group its begin pushed)
-    beginPhase(name, gpu);
-    if (!vr_profile_on)
-    {
-        return;
-    }
-    const int parent = capture.stack.empty() ? 0 : capture.stack.back().node;
-    Open      o{child(parent, name), za::Clock::nowNanoseconds(), -1, vr_profcounts.drawcalls, vr_glct_on != 0, {}};
-    if (o.gl)
-    {
-        o.glAt = vr_glct;
-    }
-    if (gpu && capture.gpuOk)
-    {
-        GpuSlot& s         = capture.slots[capture.slotIndex];
-        int      gpuParent = -1;
-        for (za::SizeT k = capture.stack.size(); k-- > 0;) // (the innermost first)
-        {
-            const auto it = &capture.stack[k];
-            if (it->gpuRec >= 0)
-            {
-                gpuParent = it->node;
-                break;
-            }
-        }
-        o.gpuRec = static_cast<int>(s.recs.size());
-        s.recs.pushBack({o.node, query(s), -1, gpuParent});
-        ++capture.gpuDepth;
-    }
-    capture.stack.pushBack(o);
-}
-
 namespace
 {
-
-void endScope()
+// The node that what begins now is a child of: the innermost scope's, or a pass's that was begun since.
+[[nodiscard]] int parentNode()
 {
-    if (!vr_profile_on || capture.stack.empty())
+    za::SizeT k = capture.stack.size();
+    while (k > 0 && capture.stack[k - 1].node < 0) // (a label alone, or begun with vr_profile off)
+    {
+        k--;
+    }
+    if (!capture.openPasses.empty() && capture.openPasses.back().node >= 0 && capture.openPasses.back().depth >= k)
+    {
+        return capture.openPasses.back().node;
+    }
+    return k > 0 ? capture.stack[k - 1].node : 0;
+}
+
+// The GPU's side of a scope that begins: its label, and its timestamps when they mean something here.
+void beginGpu(Open& o)
+{
+    const OpenPass* pass = capture.openPasses.empty() ? nullptr : &capture.openPasses.back();
+    if (pass && vr_gl_markers_on)
+    {
+        profiler.graphics->labelBegin(pass->cmd, o.name);
+        o.cmd      = pass->cmd;
+        o.label    = true;
+        int nested = 1;
+        for (const Open& s : capture.stack)
+        {
+            nested += s.label ? 1 : 0;
+        }
+        ++capture.labels;
+        capture.labelsDeepest = za::max(capture.labelsDeepest, nested);
+    }
+    if (!pass || !(capture.phaseAll || (vr_profile_on && capture.gpuOk)) || !profiler.graphics->scopeTimers())
     {
         return;
     }
-    const Open o = capture.stack.back();
-    capture.stack.popBack();
-    Node&         n  = capture.nodes[o.node];
-    const za::I64 ns = za::Clock::nowNanoseconds() - o.start;
+    const int slot  = gpuFrameNow();
+    GpuFrame& f     = capture.gpuFrames[slot];
+    const int phase = f.all && o.phase >= 0 && phaseInfo[o.phase].gpu && !phaseOpen(o.phase) ? o.phase : -1;
+    const int node  = f.tree ? o.node : -1;
+    int       timed = 0, parent = pass->node;
+    for (const Open& s : capture.stack)
+    {
+        timed += s.timed >= 0 ? 1 : 0;
+        parent = s.timed >= 0 && s.cmd == pass->cmd && s.node >= 0 ? s.node : parent;
+    }
+    if ((phase < 0 && node < 0) || timed >= mostTimed)
+    {
+        return;
+    }
+    const qvk_query q = profiler.graphics->timeBegin(pass->cmd, o.name);
+    if (!q.id)
+    {
+        return;
+    }
+    o.cmd   = pass->cmd;
+    o.slot  = slot;
+    o.timed = static_cast<int>(f.scopes.size());
+    f.scopes.pushBack({q, phase, node, parent, pass->eyes});
+}
+
+// Its end, or the pass's that it is in.
+void endGpu(Open& o)
+{
+    if (o.timed >= 0)
+    {
+        profiler.graphics->timeEnd(o.cmd, capture.gpuFrames[o.slot].scopes[o.timed].query);
+    }
+    if (o.label)
+    {
+        profiler.graphics->labelEnd(o.cmd);
+    }
+    o.timed = -1;
+    o.label = false;
+    o.cmd   = nullptr;
+}
+
+// A scope's or a pass's CPU time to its node, its own to its system, its parent's (whose time holds it) less.
+void foldTime(int node, za::I64 ns, int draws)
+{
+    Node& n = capture.nodes[node];
     n.frameNs += ns;
     ++n.frameCalls;
-    n.frameDraws += vr_profcounts.drawcalls - o.draws0;
-    if (o.gl)
-    {
-        glFold(n.frameGl, n.frameGlCalls, o.glAt);
-    }
-    // Its own time to its system; its parent's (whose time holds it) less.
+    n.frameDraws += draws;
     const Node& p = capture.nodes[n.parent];
     if (n.system != p.system || n.view != p.view)
     {
@@ -1316,17 +1236,78 @@ void endScope()
     if (!n.cpuTouched)
     {
         n.cpuTouched = true;
-        capture.cpuTouched.pushBack(o.node);
-    }
-    if (o.gpuRec >= 0)
-    {
-        GpuSlot& s           = capture.slots[capture.slotIndex];
-        s.recs[o.gpuRec].end = query(s);
-        --capture.gpuDepth;
+        capture.cpuTouched.pushBack(node);
     }
 }
 
+void endScope()
+{
+    if (capture.stack.empty())
+    {
+        return;
+    }
+    Open o = capture.stack.back();
+    capture.stack.popBack();
+    endGpu(o);
+    if (o.start == 0)
+    {
+        return;
+    }
+    const za::I64 ns = za::Clock::nowNanoseconds() - o.start;
+    if (o.tag >= 0)
+    {
+        profiler.graphics->scopeEnd(o.tag, ns);
+    }
+    if (o.phase >= 0)
+    {
+        capture.phaseFrameNs[o.phase] += ns;
+    }
+    if (o.node >= 0 && vr_profile_on)
+    {
+        foldTime(o.node, ns, vr_profcounts.drawcalls - o.draws0);
+    }
+}
+
+void glMarkersReport_f()
+{
+    Con_Printf("vr_gl_markers %d (%s): the last frame's labels inside passes %d, nested %d deep; scopes left open at its start %d\n",
+               static_cast<int>(vr_gl_markers.value),
+               vr_gl_markers_on ? "on" : "off",
+               capture.lastLabels,
+               capture.lastLabelsDeepest,
+               capture.lastLeftOpen);
+}
+
 } // namespace
+
+void begin(const char* name, bool gpu)
+{
+    VR_TracyBegin(name, gpu);
+    if (!VR_OnMainThread())
+    {
+        // A scope on the thread pool (the sound mix: S_MixKick): Tracy's alone (each thread has its own); the tree, the
+        // phases and the GPU's times are the main thread's.
+        return;
+    }
+    const PhaseTag pt = phaseOf(name);
+    Open           o{name};
+    o.phase = pt.phase;
+    o.tag   = pt.tag >= 0 && profiler.graphics->scopeBegin(pt.tag) ? pt.tag : -1;
+    if (vr_profile_on)
+    {
+        o.node   = child(parentNode(), name);
+        o.draws0 = vr_profcounts.drawcalls;
+    }
+    if (o.tag >= 0 || o.phase >= 0 || o.node >= 0)
+    {
+        o.start = za::Clock::nowNanoseconds();
+    }
+    if (gpu && profiler.graphics)
+    {
+        beginGpu(o);
+    }
+    capture.stack.pushBack(o);
+}
 
 void end()
 {
@@ -1335,23 +1316,19 @@ void end()
     {
         return; // (as begin)
     }
-    glMarkerPop();
-    endPhase();
     endScope();
 }
 
 int openScopes()
 {
-    return profiler.markers.depth; // (each main-thread begin pushes a level, whatever vr_profile is)
+    return static_cast<int>(capture.stack.size());
 }
 
 int onHostError()
 {
-    const int open = profiler.markers.depth;
-    while (profiler.markers.depth > 0) // (as end, each: Tracy's own capture.stack is VR_TracyAbort's, after the longjmp)
+    const int open = openScopes();
+    while (!capture.stack.empty()) // (as end, each: Tracy's own stack is VR_TracyAbort's, after the longjmp)
     {
-        glMarkerPop();
-        endPhase();
         endScope();
     }
     vr_profile_inqc = 0; // (PR_ExecuteProgram's "quakec" scope among them)
@@ -1386,28 +1363,166 @@ void attachView(const View& view)
 }
 const char* currentMarker()
 {
-    const int d = za::min(profiler.markers.depth, 64);
-    return d > 0 ? profiler.markers.names[d - 1] : nullptr;
+    return capture.stack.empty() ? nullptr : capture.stack.back().name;
 }
 const char* currentScope()
 {
-    return capture.stack.empty() ? nullptr : capture.nodes[capture.stack.back().node].name;
+    return currentMarker();
+}
+
+const za::Vector<GpuPiece>& gpuPieces()
+{
+    return capture.pieces;
+}
+za::U64 gpuPiecesFrame()
+{
+    return capture.piecesFrame;
 }
 } // namespace qvr::profile
+
+extern "C" void VR_GLMarkerBegin(const char* name)
+{
+    profile::Open o{name};
+    if (profiler.graphics && vr_gl_markers_on && !profile::capture.openPasses.empty())
+    {
+        profile::beginGpu(o);
+    }
+    profile::capture.stack.pushBack(o);
+}
+
+extern "C" void VR_GLMarkerEnd()
+{
+    profile::endScope();
+}
+
+extern "C" int VR_ProfileEyes(int eyes)
+{
+    const int was             = profile::capture.passEyes;
+    profile::capture.passEyes = eyes;
+    return was;
+}
+
+namespace qvr::profile
+{
+namespace
+{
+// A pass's record, or work's (`work` is its query then).
+[[nodiscard]] PassRec passRec(const char* name, int stream, int eyes, qvk_query work)
+{
+    const int id   = passName(name);
+    const int node = vr_profile_on ? child(parentNode(), capture.passNames[id]) : -1;
+    za::U64   bits = 0;
+    for (const Open& o : capture.stack)
+    {
+        bits |= o.phase >= 0 && phaseInfo[o.phase].gpu ? za::U64{1} << o.phase : za::U64{0};
+    }
+    // (A gate's view in the spectator camera's picture is no eye's. Outside VR there are none.)
+    eyes = (bits >> Spectator) & 1u || !profiler.graphics->inVR() ? 0 : eyes ? eyes : capture.passEyes;
+    return {id, static_cast<qvk_stream>(stream), bits, eyes, node, -1.0, work};
+}
+} // namespace
+} // namespace qvr::profile
+
+extern "C" void VR_ProfilePassBegin(qvk_cmd* c, const char* name, int stream, int eyes)
+{
+    using namespace qvr::profile;
+    if (!profiler.graphics)
+    {
+        return;
+    }
+    const PassRec r = passRec(name, stream, eyes, {});
+    capture.gpuFrames[gpuFrameNow()].passes.pushBack(r);
+    capture.openPasses.pushBack(
+        {c, r.node, capture.stack.size(), r.node >= 0 ? za::Clock::nowNanoseconds() : 0, vr_profcounts.drawcalls, r.eyes});
+}
+
+extern "C" void VR_ProfileWorkBegin(qvk_cmd* c, const char* name)
+{
+    using namespace qvr::profile;
+    capture.work = {};
+    if (!profiler.graphics || !VR_OnMainThread() || !profiler.graphics->scopeTimers())
+    {
+        return;
+    }
+    capture.work = profiler.graphics->timeBegin(c, name);
+    if (capture.work.id)
+    {
+        capture.gpuFrames[gpuFrameNow()].passes.pushBack(passRec(name, -1, 0, capture.work));
+    }
+}
+
+extern "C" void VR_ProfileWorkEnd(qvk_cmd* c)
+{
+    using namespace qvr::profile;
+    if (capture.work.id)
+    {
+        profiler.graphics->timeEnd(c, capture.work);
+    }
+    capture.work = {};
+}
+
+extern "C" void VR_ProfilePassEnd(qvk_cmd* c)
+{
+    using namespace qvr::profile;
+    for (za::SizeT k = capture.stack.size(); k-- > 0;) // (a label or a timestamp outlives no pass)
+    {
+        if (capture.stack[k].cmd == c)
+        {
+            endGpu(capture.stack[k]);
+        }
+    }
+    for (za::SizeT k = capture.openPasses.size(); k-- > 0;)
+    {
+        const OpenPass p = capture.openPasses[k];
+        if (p.cmd != c)
+        {
+            continue;
+        }
+        if (p.node >= 0 && vr_profile_on)
+        {
+            foldTime(p.node, za::Clock::nowNanoseconds() - p.start, vr_profcounts.drawcalls - p.draws0);
+        }
+        capture.openPasses.erase(capture.openPasses.begin() + static_cast<za::PtrDiffT>(k));
+        return;
+    }
+}
+
+extern "C" void VR_ProfilePassesAbort() // (the core ends what is open in them itself)
+{
+    using namespace qvr::profile;
+    capture.openPasses.clear();
+    capture.passEyes = 0;
+    for (Open& o : capture.stack)
+    {
+        o.cmd   = nullptr;
+        o.label = false;
+        o.timed = -1;
+    }
+}
+
 extern "C" void VR_ProfileFrame()
 {
     profile::systems::Counts frameCounts{};
     if (vr_profile_on && profiler.sample)
         profiler.sample(frameCounts);
     VR_TracyFrame();
-    glMarkerFrame();
     using namespace qvr::profile;
-    const char* map = profiler.graphics ? profiler.graphics->beginFrame()
-                      : VR_HostsWorld() ? VR_HostMapName()
-                                        : nullptr;
+    // Left open: a modal dialog's frame inside them (a Host_Error's were ended before its longjmp: onHostError).
+    capture.lastLeftOpen = openScopes();
+    while (!capture.stack.empty())
+    {
+        endScope();
+    }
+    capture.lastLabels        = capture.labels;
+    capture.lastLabelsDeepest = capture.labelsDeepest;
+    capture.labels = capture.labelsDeepest = 0;
+    vr_gl_markers_on                       = 0;
+    const char* map                        = profiler.graphics ? profiler.graphics->beginFrame()
+                                             : VR_HostsWorld() ? VR_HostMapName()
+                                                               : nullptr;
     if (capture.nodes.empty())
     {
-        return; // (B13: a dedicated server's frames too -- the CPU of many players; no GL there: capture.gpuOk stays false)
+        return; // (B13: a dedicated server's frames too -- the CPU of many players; no GPU there: capture.gpuOk stays false)
     }
     const za::I64 now = za::Clock::nowNanoseconds();
     endPhaseFrame(now, capture.frameStart, capture.frameEnded ? capture.frameEnd : now);
@@ -1420,19 +1535,11 @@ extern "C" void VR_ProfileFrame()
 
     if (vr_profile_on)
     {
-        while (!capture.stack.empty()) // left open (a Host_Error's were ended before its longjmp: onHostError)
-        {
-            endScope();
-        }
         Node&         root   = capture.nodes[0];
         const za::I64 hostNs = (capture.frameEnded ? capture.frameEnd : now) - capture.frameStart;
         root.frameNs         = hostNs;
         root.frameCalls      = 1;
-        if (capture.glFrameOn)
-        {
-            glFold(root.frameGl, root.frameGlCalls, capture.glFrameAt);
-        }
-        root.cpuTouched = true;
+        root.cpuTouched      = true;
         capture.cpuTouched.pushBack(0);
         const double period  = static_cast<double>(now - capture.frameStart) / 1e6;
         const bool   hitch   = period > hitchMs();
@@ -1442,40 +1549,16 @@ extern "C" void VR_ProfileFrame()
                                            ? frameTopScopes()
                                            : "";
         foldCpu(!hitch);
-        GpuSlot& s = capture.slots[capture.slotIndex];
         if (hitch)
         {
             ++capture.intervalHitches;
-            s.recs.clear();
         }
         else
         {
             ++capture.intervalFrames;
-            capture.intervalGlFrames += capture.glFrameOn ? 1 : 0;
             capture.periodSum += period;
             capture.periodMax = za::max(capture.periodMax, period);
         }
-        s.pending         = !s.recs.empty();
-        capture.slotIndex = (capture.slotIndex + 1) % gpuSlots;
-
-        // Read back what the GPU finished (oldest first; the ring's next slot is the oldest).
-        for (int k = 0; k < gpuSlots; k++)
-        {
-            if (!resolve(capture.slots[(capture.slotIndex + k) % gpuSlots], false))
-            {
-                break;
-            }
-        }
-        GpuSlot& next = capture.slots[capture.slotIndex];
-        if (next.pending)
-        {
-            resolve(next, true);
-            ++capture.intervalStalls;
-        }
-        next.used = 0;
-        next.recs.clear();
-        capture.gpuDepth = 0;
-
         frameCounts.traces     = counts.traces;
         frameCounts.hullChecks = counts.hullchecks;
         frameCounts.drawCalls  = counts.drawcalls;
@@ -1523,14 +1606,9 @@ extern "C" void VR_ProfileFrame()
     vr_profile_on     = want ? 1 : 0;
     vr_profile_fine   = want && vr_profile_detail.value >= 2.f ? 1 : 0;
     vr_profile_render = !want ? 0 : vr_profile_detail.value >= 4.f ? 2 : vr_profile_detail.value >= 3.f ? 1 : 0;
-    vr_glct_on        = want && vr_profile_glcalls.value != 0.f ? 1 : 0; // qeyeprof
-    capture.glFrameOn = vr_glct_on != 0;
-    capture.glFrameAt = vr_glct;
-    // The GPU's times on one frame in vr_profile_gpu: each timer query stalls the GPU's pipeline a little (about 0.12
-    // ms of the mock's eyes a frame for all the scopes' queries), so by default one frame in 4 is timed, and averaged.
+    // The scopes inside passes timed on one frame in vr_profile_gpu: their timestamps cost the GPU a little.
     const int gpuEvery = static_cast<int>(vr_profile_gpu.value);
-    capture.gpuOk      = profiler.graphics && profiler.graphics->timers() && gpuEvery >= 1 &&
-                         capture.gpuFrameCount++ % static_cast<unsigned>(gpuEvery) == 0;
+    capture.gpuOk = profiler.graphics && gpuEvery >= 1 && capture.gpuFrameCount++ % static_cast<unsigned>(gpuEvery) == 0;
     if (vr_profile_on)
     {
         systems::profilerTime(

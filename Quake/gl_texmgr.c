@@ -1525,7 +1525,11 @@ static void TexMgr_Upload32 (gltexture_t *glt, unsigned *data, double t0, qboole
 	{
 		if (glt->flags & (TEXPREF_CUBEMAP|TEXPREF_ARRAY))
 		{
-			qvk_mips (qvk_stream_cmd (QVK_BEFORE), glt->image, -1); // QVR: Vulkan
+			// QVR BEGIN: Vulkan
+			VR_ProfileWorkBegin (qvk_stream_cmd (QVK_BEFORE), "texture mips");
+			qvk_mips (qvk_stream_cmd (QVK_BEFORE), glt->image, -1);
+			VR_ProfileWorkEnd (qvk_stream_cmd (QVK_BEFORE));
+			// QVR END
 		}
 		else
 		{
@@ -2273,7 +2277,9 @@ void GLPalette_UpdateLookupTable (void)
 		const qvk_bind_image lut = {0, palette_lut, 0};
 		const qvk_dispatch_desc d = {.program = (uint16_t) QVK_PALETTE_INIT_AT (metric), .block = &block, .blocksize = sizeof (block),
 			.storage = &source, .numstorage = 1, .images = &lut, .numimages = 1, .x = 1, .y = 128, .z = 128};
+		VR_ProfileWorkBegin (c, "palette");
 		qvk_dispatch (c, &d);
+		VR_ProfileWorkEnd (c);
 	}
 	qvk_label_end (c);
 }
@@ -2322,7 +2328,9 @@ int GLPalette_Postprocess (void)
 			.storage = buffers, .numstorage = 2, .x = 256/64, .y = 1, .z = 1};
 		qvk_cmd *c = qvk_stream_cmd (QVK_BEFORE);
 		qvk_label_begin (c, "Postprocess palette");
+		VR_ProfileWorkBegin (c, "palette");
 		qvk_dispatch (c, &d);
+		VR_ProfileWorkEnd (c);
 		qvk_label_end (c);
 	}
 

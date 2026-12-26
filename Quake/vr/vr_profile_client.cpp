@@ -1,8 +1,9 @@
-// Graphics timer backend and draw diagnostics for the interactive host.
+// The profiler's Vulkan side (vr_profile_view.hpp) and the draw diagnostics, for the interactive host.
 #include "q_types.h"
 #include "cvar_type.h"
 #include "vr_strings.hpp"
 #include "vr_bench.hpp"
+#include "vr_tracy.h"
 #include "sys.h"
 #include "common.h"
 #include "cvar.h"
@@ -29,26 +30,28 @@
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/String/String.hpp"
-#include "q_gltypes.h"
-
+#include "Zancle/Chrono/Clock.hpp"
 
 #include "vr_profile_view.hpp"
 #include "vr_device.hpp"
+#include "vk/qvk.h"
+#include "r_passes.h"
 
 extern "C" qboolean glmarkers;
 using namespace qvr;
 namespace
 {
-// vr_gl_passes (Debug > Profiling): one frame's draw framebuffer binds in order, each with the draws made into it and
-// the profiler's innermost scope at the bind (vr_profile on), and each alias batch drawn (R_FlushAliasInstances): its
-// model, instances, draws, depth or shading pass, first entity's number (-1: not a network entity), skin and
-// triangles (from agent/quest: a tiler's render passes, the monsters' draws per model).
-struct PassBind
+// vr_gl_passes (Debug > Profiling): one frame's passes in order, each with the draws made into it and the profiler's
+// innermost scope at its begin, and each alias batch drawn (R_FlushAliasInstances): its model, instances, draws, depth
+// or shading pass, first entity's number (-1: not a network entity), skin and triangles.
+struct PassNote
 {
-    unsigned    fbo;
+    za::String  name;
+    int         stream;
     int         draws0;
+    int         draws; // under 0: not ended yet
     const char* scope;
-    const char* breaker; // not a bind: a call a tiler may end its render pass at (VR_GLPassBreak), in `scope`
+    qvk_cmd*    cmd;
 };
 struct AliasBatch
 {
@@ -64,85 +67,14 @@ struct AliasBatch
     int         lrz; // VR_LRZ_* (qlrz2)
     int         brk; // why it was drawn (r_alias.c ALIASBREAK_*: the next model differed in; 0 the list ended)
 };
-struct DrawNote // drawcalls: a draw (VR_GLDrawNote): the innermost scope or GL group there, the program bound
-{
-    const char* scope;
-    unsigned    program;
-    int         count; // 1, a multi-draw's commands (each a driver draw under OpenGL ES: vr_glsafe.cpp)
-    const char* file;  // its site
-    int         line;
-};
 struct GlPasses
 {
-    za::Vector<PassBind>   binds;
+    za::Vector<PassNote>   passes;
     za::Vector<AliasBatch> batches;
-    za::Vector<DrawNote>   draws;
-    int                    tool = -1; // debugger detection, once for this context
+    int                    tool = -1;  // debugger detection, once
+    za::U64                timesOf{0}; // vr_gl_passes: the core's frame whose times are still to print, or zero
 };
 mem::Device<GlPasses> glPasses;
-
-// drawcalls: the frame's draws by scope, program and site (the most first): draws, the runs they came in (a run: draws
-// in a row with that scope, program and site; more runs than one: something else drawn between), the program's name
-// (to its macros' '|') and the site (file:line)
-void printDraws()
-{
-    struct Row
-    {
-        const char* scope;
-        unsigned    program;
-        const char* file;
-        int         line;
-        int         draws;
-        int         runs;
-    };
-    za::Vector<Row> rows;
-    int             switches = 0;
-    int             total    = 0;
-    for (za::SizeT i = 0; i < glPasses.draws.size(); i++)
-    {
-        const DrawNote& d = glPasses.draws[i];
-        const DrawNote* p = i > 0 ? &glPasses.draws[i - 1] : nullptr;
-        const bool run = !p || p->scope != d.scope || p->program != d.program || p->file != d.file || p->line != d.line;
-        switches += p && p->program != d.program;
-        total += d.count;
-        Row* r = za::findIf(rows.begin(), rows.end(), [&](const Row& x) {
-            return x.scope == d.scope && x.program == d.program && x.file == d.file && x.line == d.line;
-        });
-        if (r == rows.end())
-        {
-            rows.pushBack({d.scope, d.program, d.file, d.line, 0, 0});
-            r = &rows.back();
-        }
-        r->draws += d.count;
-        r->runs += run;
-    }
-    za::insertionSort(rows.begin(), rows.end(), [](const Row& a, const Row& b) { return a.draws > b.draws; });
-    Con_Printf(
-        "vr_gl_passes: %d draws (%d calls) in %d scope/program/site rows, %d program switches between draws (draws, "
-        "runs in a row, scope, program, site)\n",
-        total,
-        static_cast<int>(glPasses.draws.size()),
-        static_cast<int>(rows.size()),
-        switches);
-    for (const Row& r : rows)
-    {
-        const char* name = GL_ProgramName(r.program);
-        int         n    = 0;
-        while (name[n] && name[n] != '|')
-        {
-            n++;
-        }
-        const char* file = r.file;
-        for (const char* c = r.file; *c; c++)
-        {
-            if (*c == '/' || *c == '\\')
-            {
-                file = c + 1;
-            }
-        }
-        Con_Printf("  draws %4d runs %4d  %-28s %-24.*s %s:%d\n", r.draws, r.runs, r.scope ? r.scope : "-", n, name, file, r.line);
-    }
-}
 
 void printPasses()
 {
@@ -181,47 +113,41 @@ void printPasses()
                    n ? lrz : "-",
                    breaks[za::min(za::max(a.brk, 0), 10)]);
     }
-    Con_Printf(
-        "vr_gl_passes: %d draw framebuffer binds and render pass breakers in the frame (fbo, draws after it, the "
-        "scope there; a breaker: what, in the bound fbo, and the GL group or scope it is in)\n",
-        static_cast<int>(glPasses.binds.size()));
-    unsigned bound = 0;
-    for (za::SizeT i = 0; i < glPasses.binds.size(); i++)
+    static constexpr const char* streams[QVK_STREAMS] = {"before", "views", "eyes", "window"};
+    Con_Printf("vr_gl_passes: %d passes and %d draws in the frame (stream, name, draws, the scope there)\n",
+               static_cast<int>(glPasses.passes.size()),
+               vr_profcounts.drawcalls);
+    for (za::SizeT i = 0; i < glPasses.passes.size(); i++)
     {
-        const PassBind& b   = glPasses.binds[i];
-        const int       end = i + 1 < glPasses.binds.size() ? glPasses.binds[i + 1].draws0 : vr_profcounts.drawcalls;
-        if (b.breaker)
-        {
-            Con_Printf("  %3d  break %-20s in fbo %3u %5d draws  %s\n",
-                       static_cast<int>(i),
-                       b.breaker,
-                       bound,
-                       end - b.draws0,
-                       b.scope ? b.scope : "-");
-            continue;
-        }
-        bound = b.fbo;
-        Con_Printf("  %3d fbo %3u %5d draws  %s\n", static_cast<int>(i), b.fbo, end - b.draws0, b.scope ? b.scope : "-");
+        const PassNote& p = glPasses.passes[i];
+        Con_Printf("  %3d %-6s %-32s %5d draws  %s\n",
+                   static_cast<int>(i),
+                   streams[p.stream & 3],
+                   p.name.cStr(),
+                   p.draws,
+                   p.scope ? p.scope : "-");
     }
 }
 } // namespace
 
 extern "C" int vr_glpass_trace = 0;
 
-extern "C" void VR_GLPassBind(unsigned fbo)
+extern "C" void VR_GLPassNote(qvk_cmd* c, const char* name, int stream)
 {
-    using namespace qvr::profile;
-    glPasses.binds.pushBack({fbo, vr_profcounts.drawcalls, currentScope(), nullptr});
+    glPasses.passes.pushBack({name, stream, vr_profcounts.drawcalls, -1, profile::currentScope(), c});
 }
 
-extern "C" void VR_GLDrawNote(int multi, const char* file, int line)
+extern "C" void VR_GLPassNoteEnd(qvk_cmd* c)
 {
-    glPasses.draws.pushBack({profile::currentMarker(), GL_CurrentProgram(), za::max(multi, 1), file, line});
-}
-
-extern "C" void VR_GLPassBreak(const char* what)
-{
-    glPasses.binds.pushBack({0u, vr_profcounts.drawcalls, profile::currentMarker(), what});
+    for (za::SizeT k = glPasses.passes.size(); k-- > 0;)
+    {
+        PassNote& p = glPasses.passes[k];
+        if (p.cmd == c && p.draws < 0)
+        {
+            p.draws = vr_profcounts.drawcalls - p.draws0;
+            return;
+        }
+    }
 }
 
 extern "C" void VR_GLAliasBatch(
@@ -246,30 +172,84 @@ namespace qvr::profile
 {
 namespace
 {
+// The newest finished frame's passes, as they run through Tracy's lane too.
+struct TracyLane
+{
+    za::U64   frame{0};
+    long long end{0}; // the newest pass's end, the lane's clock
+};
+mem::Device<TracyLane> tracyLane;
+
+void tracyPass(void*, const char* name, qvk_stream, uint64_t from, uint64_t to)
+{
+    tracyLane.end = za::max(tracyLane.end, static_cast<long long>(to));
+    VR_TracyGpuZone(2, name, static_cast<long long>(from), static_cast<long long>(to));
+}
+
+// Tracy's Vulkan lane (vr_tracy.cpp): every pass with the times that the core has of it anyway. The core has no clock
+// of the GPU's to ask, so the lane's "now" is the newest pass's end and it lies some three frames early beside the
+// CPU's. Scopes inside a pass have no zone there: their timestamps are durations (qvk_query_done), not places in time.
+void tracyPasses()
+{
+    const za::U64 done = qvk_pass_times(nullptr, nullptr);
+    if (done == tracyLane.frame)
+    {
+        return;
+    }
+    tracyLane.frame = done;
+    if (tracyLane.end)
+    {
+        VR_TracyGpuLane(2, "Quake VR Vulkan", [] { return tracyLane.end; });
+    }
+    qvk_pass_times(tracyPass, nullptr);
+}
+
+// vr_gl_passes' second half, a few frames later: what the GPU took for each, and between them.
+void printTimes()
+{
+    if (!glPasses.timesOf || profile::gpuPiecesFrame() < glPasses.timesOf)
+    {
+        return;
+    }
+    glPasses.timesOf = 0;
+    Con_Printf(
+        "vr_gl_passes: the frame's GPU times (each pass and named work, and what lay between it and the one before)\n");
+    za::U64 last = 0;
+    for (const profile::GpuPiece& p : profile::gpuPieces())
+    {
+        Con_Printf("  %8.4f ms after %8.4f ms of %s  %s\n",
+                   static_cast<double>(p.to - p.from) / 1e6,
+                   last && p.from > last ? static_cast<double>(p.from - last) / 1e6 : 0.0,
+                   p.present ? "waiting" : "none",
+                   p.name);
+        last = p.to;
+    }
+}
+
 const char* beginFrame()
 {
     const int mode = static_cast<int>(qvr::vr_gl_markers.value);
-    if (mode == 2 && glPasses.tool < 0 && GL_PushDebugGroupFunc)
+    if (mode == 2 && glPasses.tool < 0)
     {
         glPasses.tool = Sys_IsDebuggerPresent() || Sys_GraphicsDebuggerPresent() ? 1 : 0;
     }
-    vr_gl_markers_on = GL_PushDebugGroupFunc && GL_PopDebugGroupFunc &&
-                       (mode == 1 || (mode == 2 && glPasses.tool == 1) || glmarkers);
+    vr_gl_markers_on = mode == 1 || (mode == 2 && glPasses.tool == 1) || glmarkers;
     if (vr_glpass_trace)
     {
         printPasses(); // (before the frame's draw count is reset)
-        printDraws();
-        vr_glpass_trace = 0;
+        glPasses.timesOf = qvk_frame_number() - 1;
+        vr_glpass_trace  = 0;
     }
     else if (vr_gl_passes.value != 0.f)
     {
         Cvar_SetValueQuick(&vr_gl_passes, 0.f);
-        glPasses.binds.clear();
+        glPasses.passes.clear();
         glPasses.batches.clear();
-        glPasses.draws.clear();
         vr_glpass_trace = 1;
     }
 
+    tracyPasses();
+    printTimes();
     return bench::captureMapName();
 }
 void appendContext(za::String& c)
@@ -287,17 +267,8 @@ void appendContext(za::String& c)
     }
     qvr::strings::appendf(c, "# eye_resolution,%dx%d\n", w, h);
     qvr::strings::appendf(c, "# window,%dx%d\n", vid.width, vid.height);
-    qvr::strings::appendf(c, "# gl_renderer,%s\n", gl_renderer ? gl_renderer : "?");
-}
-int depth()
-{
-    GLint glDepth = -1;
-    if (GL_PushDebugGroupFunc)
-    {
-        glGetIntegerv(GL_DEBUG_GROUP_STACK_DEPTH, &glDepth);
-    }
-
-    return glDepth;
+    qvr::strings::appendf(c, "# gl_renderer,%s\n", qvk_device()->name);
+    qvr::strings::appendf(c, "# driver,%s\n", qvk_device()->driver);
 }
 // vr_test_dlights [<count> [<radius> [<distance>]]]: lasting dynamic lights as big as an explosion's, in a row before
 // the eyes, so the cost of big lights is measured on a still scene (a fight's explosions come and go); 0 removes them
@@ -378,7 +349,7 @@ void cpuFrame(za::U64 serial, double start, double period, double host, double b
     if (!active && vr_perf_record.value == 0.f)
         return;
     perfrec::FrameView view;
-    view.renderer = gl_renderer;
+    view.renderer = qvk_device()->name;
     if (active)
     {
         view.scale     = dynres::scale();
@@ -398,15 +369,104 @@ void cpuFrame(za::U64 serial, double start, double period, double host, double b
     }
     perfrec::frame(serial, start, period, host, busy, ns, view, pending);
 }
-void gpuFrame(za::U64 serial, const double (*ms)[PhaseCount], double span, double eyes, bool kept)
+void gpuFrame(za::U64 serial, const GpuTimes* t)
 {
-    if (!ms || perfrec::recording())
-        perfrec::gpu(serial, ms ? *ms : nullptr, span);
-    if (!kept)
+    if (!t || perfrec::recording())
+        perfrec::gpu(serial, t ? t->phases : nullptr, t ? t->spanMs : 0.0);
+    if (!t || !t->kept)
         return;
     if (bench::recording)
-        bench::gpuFrame(*ms);
-    dynres::gpuFrame(serial, eyes);
+        bench::gpuFrame(*t);
+    dynres::gpuFrame(serial, t->eyesMs);
+}
+
+bool timeDone(qvk_query q, double& ms, za::U64& from)
+{
+    uint64_t   out[4];
+    const bool done = qvk_query_done(q, out);
+    ms              = done ? static_cast<double>(out[0]) / 1e6 : 0.0;
+    from            = done ? out[1] : 0;
+    return done;
+}
+
+bool inVR()
+{
+    return vrActive();
+}
+bool scopeTimers()
+{
+    return !qvk_device()->tiler;
+}
+qvk_query timeBegin(qvk_cmd* c, const char* name)
+{
+    return qvk_query_begin(c, QVK_Q_TIME, name);
+}
+za::U64 frameNumber()
+{
+    return qvk_frame_number();
+}
+za::U64 passTimes(PassTimeLine line, void* ctx)
+{
+    return qvk_pass_times(line, ctx);
+}
+bool recordingFrames()
+{
+    return perfrec::recording();
+}
+bool sampleAll()
+{
+    return perfrec::recording() || vr_perf_record.value != 0.f || bench::recording || (r_perf_mask & 268435456);
+}
+
+// vr_profile_cost [<rounds>]: what a frame's timers cost the CPU, in pairs: a frame of the core's with 40 passes' worth
+// of timestamps (the core's own, there whether anybody asks or not) and 40 of the profiler's records, beside one
+// without. The middle one of the differences.
+void cost_f()
+{
+    constexpr int passes = 40;
+    const int     rounds = Cmd_Argc() > 1 ? za::clamp(Q_atoi(Cmd_Argv(1)), 3, 2000) : 200;
+    if (VID_FrameBegun() || R_OpenPass(nullptr))
+    {
+        Con_Printf("vr_profile_cost: not inside a frame\n");
+        return;
+    }
+    auto middle = [](za::Vector<double>& v)
+    {
+        za::quickSort(v.begin(), v.end(), [](double a, double b) { return a < b; });
+        return v[v.size() / 2];
+    };
+    auto frame = [](int stamps, int records)
+    {
+        const za::I64 t0 = za::Clock::nowNanoseconds();
+        for (int k = 0; k < records; k++) // (nobody ends this frame but us: its records are matched with no pass)
+        {
+            VR_ProfilePassBegin(nullptr, "cost", QVK_WINDOW, 0);
+            VR_ProfilePassEnd(nullptr);
+        }
+        qvk_cmd* const c = qvk_stream_cmd(QVK_BEFORE);
+        for (int k = 0; k < stamps; k++)
+        {
+            qvk_query_end(c, qvk_query_begin(c, QVK_Q_TIME, "cost"));
+        }
+        qvk_frame_end();
+        return static_cast<double>(za::Clock::nowNanoseconds() - t0) / 1e3;
+    };
+    za::Vector<double> stamps, records, bare;
+    for (int k = 0; k < rounds; k++)
+    {
+        const double none = frame(0, 0);
+        stamps.pushBack(frame(passes, 0) - none);
+        records.pushBack(frame(0, passes) - frame(0, 0));
+        bare.pushBack(none);
+    }
+    Con_Printf(
+        "vr_profile_cost: %d pairs, %d passes a frame: their timestamps %.2f us of the CPU's, the profiler's records "
+        "%.2f us, an empty frame %.2f us\n",
+        rounds,
+        passes,
+        middle(stamps),
+        middle(records),
+        middle(bare));
 }
 } // namespace
 void initView()
@@ -414,37 +474,27 @@ void initView()
     perfrec::init();
     Cmd_AddCommand("vr_test_dlights", [] { seat::withLocalSeat(Cmd_LocalSeat(), testDlights); });
     Cmd_AddCommand("vr_dlights_list", [] { seat::withLocalSeat(Cmd_LocalSeat(), dlightsList); });
-    static constexpr View
-        view{beginFrame,
-             [] { return bool(vrActive()); },
-             appendContext,
-             [](const char* name) { GL_PushDebugGroupFunc(GL_DEBUG_SOURCE_APPLICATION, 0, -1, name); },
-             [] { GL_PopDebugGroupFunc(); },
-             depth,
-             []
-    { return GL_QueryCounterFunc && GL_GetQueryObjectui64vFunc && GL_GetQueryObjectivFunc && GL_GenQueriesFunc; },
-             [](int count, unsigned* ids) { GL_GenQueriesFunc(count, ids); },
-             [](unsigned id) { GL_QueryCounterFunc(id, GL_TIMESTAMP); },
-             [](unsigned id)
-    {
-        GLint available = 0;
-        GL_GetQueryObjectivFunc(id, GL_QUERY_RESULT_AVAILABLE, &available);
-        return available != 0;
-    },
-             [](unsigned id) -> za::U64
-    {
-        GLuint64 result = 0;
-        GL_GetQueryObjectui64vFunc(id, GL_QUERY_RESULT, &result);
-        return result;
-    },
-             perfrec::tagOf,
-             perfrec::scopeBegin,
-             perfrec::scopeEnd,
-             [] { return perfrec::recording(); },
-             []
-    { return perfrec::recording() || vr_perf_record.value != 0.f || bench::recording || (r_perf_mask & 268435456); },
-             cpuFrame,
-             gpuFrame};
+    Cmd_AddCommand("vr_profile_cost", cost_f);
+    static constexpr View view{
+        .beginFrame    = beginFrame,
+        .inVR          = inVR,
+        .appendContext = appendContext,
+        .labelBegin    = qvk_label_begin,
+        .labelEnd      = qvk_label_end,
+        .scopeTimers   = scopeTimers,
+        .timeBegin     = timeBegin,
+        .timeEnd       = qvk_query_end,
+        .timeDone      = timeDone,
+        .frameNumber   = frameNumber,
+        .passTimes     = passTimes,
+        .tagOf         = perfrec::tagOf,
+        .scopeBegin    = perfrec::scopeBegin,
+        .scopeEnd      = perfrec::scopeEnd,
+        .recording     = recordingFrames,
+        .sampleAll     = sampleAll,
+        .cpuFrame      = cpuFrame,
+        .gpuFrame      = gpuFrame,
+    };
     attachView(view);
 }
 } // namespace qvr::profile

@@ -22,6 +22,7 @@ void classify(const char* name, int parentSystem, int parentView, int& system, i
 // The tree's root (the frame's own time): "other", shared.
 [[nodiscard]] int rootSystem();
 [[nodiscard]] int rootView();
+[[nodiscard]] int eyeView(int eye);
 
 // This frame's CPU time in a system and view (nanoseconds; negative to take a child scope's time off its parent).
 void cpu(int system, int view, za::I64 ns);

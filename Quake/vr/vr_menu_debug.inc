@@ -1017,9 +1017,8 @@ za::Vector<Item> pageDebugProfiling()
                   "splitscreen seat, an eye, the spectator camera, a view through a teleporter), where from, its size, "
                   "any drawn twice, and the views that drew the shadow maps (vr_debug_views <frames> for more frames)."),
         command("List the Frame's Render Passes", "vr_gl_passes 1")
-            .help("vr_gl_passes 1: the next frame's framebuffer binds in the console, in order, each with the draws made "
-                  "into it (and the profiler's scope at the bind with vr_profile on), the calls a tiler may end its render "
-                  "pass at (compute, blits, buffer and texture updates) with their GL group, and its alias batches."),
+            .help("vr_gl_passes 1: the next frame's render passes in the console, in order, each with the draws made "
+                  "into it and the profiler's scope at its begin, and its alias batches (r_passlist: each pass's targets)."),
         command("LRZ Probe: After the Clear", "vr_debug_lrz_probe 1")
             .help("vr_debug_lrz_probe n: at point n of each eye's scene (1 after the clear, 2 after the lenses' hidden "
                   "area, 3 after the opaque world and models, 4 after the sky, 5 at the end) a near magenta quad, then a "
@@ -1028,9 +1027,9 @@ za::Vector<Item> pageDebugProfiling()
         command("LRZ Probe: Behind the Scene", "vr_debug_lrz_probe -5")
             .help("vr_debug_lrz_probe -n: at point n one quad far behind the scene (the picture kept): killed where the "
                   "scene's own draws wrote the low-resolution depth."),
-        command("LRZ Probe: After Your Own Models", "vr_debug_lrz_probe 6")
-            .help("vr_debug_lrz_probe 6 / 7 / 8: the quads after your own models drawn first, after the world and brush "
-                  "models, or after opaque model batch vr_debug_alias_probe_at (vr_debug_alias_first and _count draw only "
+        command("LRZ Probe: After the World", "vr_debug_lrz_probe 7")
+            .help("vr_debug_lrz_probe 7 / 8: the quads after the world and brush models, or after opaque model batch "
+                  "vr_debug_alias_probe_at (vr_debug_alias_first and _count draw only "
                   "some batches; vr_debug_alias_lrz changes their state: questperf2)."),
         command("LRZ Probe: Off", "vr_debug_lrz_probe 0").help("vr_debug_lrz_probe 0: no probe quads."),
         command("Hide Gibs, Heads and Limbs", "vr_debug_hide_models \"gib,h_,#limb\"")
@@ -1103,7 +1102,6 @@ za::Vector<Item> pageDebugProfiling()
                   "vr_debug_window show)."),
         row(opt::vr_debug_frame_stall_ms),
         row(opt::vr_profile_detail),
-        row(opt::vr_profile_glcalls),
         row(opt::vr_draw_merge),
         row(opt::vr_profile_gpu),
         row(opt::vr_profile_interval),
@@ -1115,19 +1113,15 @@ za::Vector<Item> pageDebugProfiling()
             .help("vr_dynres_rules: the map's rule (the hub's lower floor, Arcane Dimensions' Render Scale cap; the "
                   "Quest's), and the floor and ceiling dynamic resolution uses now."),
         row(opt::vr_gl_markers),
-        command("GL Debug Groups Report", "vr_gl_markers_report")
-            .help("vr_gl_markers_report: the last frame's debug groups (console): how many were opened, the deepest "
-                  "nesting, and whether the GL's group stack was back to empty at the frame's start."),
+        command("Debug Labels Report", "vr_gl_markers_report")
+            .help("vr_gl_markers_report: the last frame's labels inside passes (console): how many, the deepest "
+                  "nesting, and the profiler's scopes left open at the frame's start."),
 #ifdef QVR_TRACY
-        command("Tracy Status", "vr_tracy_status").help("Connection, nesting, dropped zones and GPU query state."),
+        command("Tracy Status", "vr_tracy_status").help("Connection, nesting and dropped zones."),
         command("Tracy Full Capture Preset", "vr_tracy_preset full")
             .help("Every Tracy detail on for a full capture: GPU passes, QuakeC functions, physics per edict, render "
                   "steps per model; memory events off (docs/vr-port/TRACY.md, \"Full capture\")."),
         command("Tracy Detail Off (Defaults)", "vr_tracy_preset off").help("Every Tracy detail cvar back to its default."),
-        command("Tracy GPU Detail On", "vr_tracy_gpu_detail 1")
-            .help("A GPU zone for every pass, per eye: depth pre-pass, world, brush entities, models, water, sky, "
-                  "particles, decals, shadows, TAA, upscale, post, mirror, UI."),
-        command("Tracy GPU Detail Off", "vr_tracy_gpu_detail 0"),
         command("Tracy Render Detail On", "vr_tracy_render_detail 1")
             .help("Zones for each model's draw steps (frame, light, instance, smoothing, motion): a few a model an eye."),
         command("Tracy Render Detail Off", "vr_tracy_render_detail 0"),
@@ -1151,11 +1145,10 @@ za::Vector<Item> pageDebugProfiling()
                   "shading run the shader on, and those the shading keeps, in the console (shaded/kept: the work spent on "
                   "hidden pixels; Parallax Depth Split on the Views page is the A/B)."),
         command("Model Fragment Counts", "vr_model_fragments")
-            .help("vr_model_fragments [passes]: over the next 16 opaque model passes, each part's GPU time, vertices, "
-                  "triangles, fragments and samples kept, in the console: the world's models (monsters, gibs, "
-                  "corpses) and your own by part (hands, body, held, ...). On an NVIDIA GPU the fragments count as "
+            .help("vr_model_fragments [passes]: over the next 16 opaque model passes, the models' GPU time, vertices, "
+                  "triangles, fragments and samples kept, in the console. On an NVIDIA GPU the fragments count as "
                   "the same whatever the draw order or the shader's discards: GPU time, not this count, shows the hidden "
-                  "pixels' cost."),
+                  "pixels' cost. (A tiler has no time inside a pass.)"),
         command("Log Next 3 Seconds", "vr_profile_gpu 1; vr_frame_log 270")
             .help("vr_frame_log <frames>: each frame's CPU time (its top scopes), GPU time (its top systems and the "
                   "particles') and the particles (live, within half a metre, how many views they cover, half size), in "

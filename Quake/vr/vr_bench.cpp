@@ -23,19 +23,22 @@
 #include "cmd.h"
 #include "console.h"
 #include "client.h"
-#include "glquake.h"
 #include "host.h"
 #include "vr_backend.hpp"
 #include "vr_profile.h"
 #include "vr_profile.hpp"
+#include "vr_profile_view.hpp"
+#include "vk/qvk.h"
 #include "vr_files.hpp"
 #include "vr_lighting.hpp"
 #include "vr_main.hpp"
 #include "vr_particles.hpp"
 
+#include "Zancle/Algorithm/Find.hpp"
 #include "Zancle/Algorithm/Sort.hpp"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strlen.hpp"
 #include "Zancle/Base/Strncmp.hpp"
 #include "Zancle/Chrono/Clock.hpp"
@@ -225,23 +228,27 @@ struct Capture
     za::Vector<float> renderScale; // dynamic resolution's scale when each GPU frame was read back (1: dynres off)
     // The latency's proxy: a frame's pose (the tracking sampled, xrWaitFrame and xrLocateViews returned) to its submit
     // (xrEndFrame returned), ms; frames that submitted only.
-    za::Vector<float>      poseToSubmit;
-    za::I64                poseNs{0};
-    za::U64                cyclesBefore{0};
-    double                 cpuPhaseSum[PhaseCount]{};
-    za::Vector<float>      cpuPhase[PhaseCount]; // each frame's (ms): the JSON's percentiles of each phase
-    double                 gpuPhaseSum[PhaseCount]{};
-    int                    gpuFrames{0};
-    double                 countSum[CountCount]{};
-    int                    countMax[CountCount]{};
-    int                    countSamples{0};
-    int                    startCounts[CountCount]{};
-    za::U64                heapBefore{0};
-    za::U64                heapRequestedStart{0};
-    za::U64                heapRequestedBefore{0};
-    Mark                   marks[maxMarks];
-    int                    markCount{0};
-    za::Vector<LoadRecord> loads;
+    za::Vector<float>           poseToSubmit;
+    za::I64                     poseNs{0};
+    za::U64                     cyclesBefore{0};
+    double                      cpuPhaseSum[PhaseCount]{};
+    za::Vector<float>           cpuPhase[PhaseCount]; // each frame's (ms): the JSON's percentiles of each phase
+    double                      gpuPhaseSum[PhaseCount]{};
+    double                      gpuSpanSum{0.0}; // the frames' first pass to the last one's end, and the passes in it
+    double                      gpuPassesSum{0.0};
+    double                      gpuWaitSum{0.0}; // the GPU idle for the display, not in the span
+    za::Vector<profile::PassMs> gpuPasses;       // each pass by its name, summed
+    int                         gpuFrames{0};
+    double                      countSum[CountCount]{};
+    int                         countMax[CountCount]{};
+    int                         countSamples{0};
+    int                         startCounts[CountCount]{};
+    za::U64                     heapBefore{0};
+    za::U64                     heapRequestedStart{0};
+    za::U64                     heapRequestedBefore{0};
+    Mark                        marks[maxMarks];
+    int                         markCount{0};
+    za::Vector<LoadRecord>      loads;
 };
 Capture capture;
 
@@ -441,6 +448,19 @@ void writeLoads(FILE* f, const Capture& c)
     fprintf(f, "%s]\n", c.loads.empty() ? "" : "\n  ");
 }
 
+[[nodiscard]] bool isGpuPhase(const char* name)
+{
+    for (int i = 0; i < PhaseCount; i++)
+    {
+        const auto phase = static_cast<profile::Phase>(i);
+        if (profile::phaseGpu(phase) && ZA_STRCMP(profile::phaseName(phase), name) == 0)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
 void finish()
 {
     recording = false;
@@ -498,7 +518,13 @@ void finish()
             jsonEscaped(c.map.cStr()).cStr(),
             when);
     fprintf(f, "  \"frames\": %d,\n  \"seconds\": %.3f,\n  \"eye_resolution\": [%d, %d],\n", c.frames, seconds, w, h);
-    fprintf(f, "  \"gl_renderer\": \"%s\",\n", jsonEscaped(gl_renderer ? gl_renderer : "?").cStr());
+    // ("gl_renderer": the device's name, as the scripts and the kept numbers of the OpenGL days have it)
+    const qvk_caps* const gpu = qvk_device();
+    fprintf(f,
+            "  \"gl_renderer\": \"%s\",\n  \"api\": \"vulkan\",\n  \"driver\": \"%s\",\n  \"variant\": \"%s\",\n",
+            jsonEscaped(gpu->name).cStr(),
+            jsonEscaped(gpu->driver).cStr(),
+            gpu->tiler ? "tiler" : "desktop");
     fprintf(f, "  \"settings\": {");
     bool first = true;
     for (const char* name : profile::settingCvars)
@@ -564,9 +590,23 @@ void finish()
             first = false;
         }
     }
-    fprintf(f,
-            "},\n  \"heap_requested_kib\": %.1f,\n",
-            static_cast<double>(c.heapRequestedBefore - c.heapRequestedStart) / 1024.0);
+    const double gpuFrames = za::max(c.gpuFrames, 1);
+    for (const profile::PassMs& p : c.gpuPasses)
+    {
+        if (!isGpuPhase(p.name)) // (else its phase is there, which holds it)
+        {
+            fprintf(f, ", \"%s\": %.4f", jsonEscaped(p.name).cStr(), p.ms / gpuFrames);
+        }
+    }
+    fprintf(f, ", \"between passes\": %.4f},\n  \"gpu_pass_ms\": {", (c.gpuSpanSum - c.gpuPassesSum) / gpuFrames);
+    first = true;
+    for (const profile::PassMs& p : c.gpuPasses)
+    {
+        fprintf(f, "%s\"%s\": %.4f", first ? "" : ", ", jsonEscaped(p.name).cStr(), p.ms / gpuFrames);
+        first = false;
+    }
+    fprintf(f, "},\n  \"gpu_span_ms\": %.4f,\n  \"gpu_wait_ms\": %.4f,\n", c.gpuSpanSum / gpuFrames, c.gpuWaitSum / gpuFrames);
+    fprintf(f, "  \"heap_requested_kib\": %.1f,\n", static_cast<double>(c.heapRequestedBefore - c.heapRequestedStart) / 1024.0);
     fprintf(f, "  \"counts\": {");
     for (int k = 0; k < CountCount; k++)
     {
@@ -687,6 +727,9 @@ void begin_f()
     c.countSamples = 0;
     c.markCount    = 0;
     c.loads.clear();
+    c.gpuSpanSum = c.gpuPassesSum = c.gpuWaitSum = 0.0;
+    c.gpuPasses.clear();
+    c.gpuPasses.reserve(64);
     c.gpuFrames   = 0;
     c.frames      = 0;
     c.skip        = 1;
@@ -830,7 +873,7 @@ void frame(double periodMs, double hostMs, double busyMs, const za::I64 (&phaseN
     }
 }
 
-void gpuFrame(const double (&phaseMs)[profile::PhaseCount])
+void gpuFrame(const profile::GpuTimes& times)
 {
     Capture& c = capture;
     if (c.gpuSkipLeft > 0)
@@ -840,10 +883,27 @@ void gpuFrame(const double (&phaseMs)[profile::PhaseCount])
     }
     for (int i = 0; i < PhaseCount; i++)
     {
-        c.gpuPhaseSum[i] += phaseMs[i];
+        c.gpuPhaseSum[i] += times.phases[i];
     }
-    c.gpuEyes.pushBack(static_cast<float>(profile::eyesGpuMs(phaseMs)));
-    c.gpu3d.pushBack(static_cast<float>(phaseMs[profile::View3D]));
+    for (const profile::PassMs& p : times.passes)
+    {
+        profile::PassMs* const at = za::findIf(c.gpuPasses.begin(), c.gpuPasses.end(), [&](const profile::PassMs& q) {
+            return q.name == p.name;
+        });
+        if (at != c.gpuPasses.end())
+        {
+            at->ms += p.ms;
+        }
+        else
+        {
+            c.gpuPasses.pushBack(p);
+        }
+    }
+    c.gpuSpanSum += times.spanMs;
+    c.gpuPassesSum += times.passesMs;
+    c.gpuWaitSum += times.waitMs;
+    c.gpuEyes.pushBack(static_cast<float>(times.eyesMs));
+    c.gpu3d.pushBack(static_cast<float>(times.phases[profile::View3D]));
     c.renderScale.pushBack(dynres::scale());
     c.gpuFrames++;
 }

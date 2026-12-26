@@ -164,7 +164,8 @@ Quake/vr/vr_aggrip.cpp|aggripState Process The grip configuration and sliders ed
 Quake/vr/vr_framewatch.cpp|watch Process The one host frame's named steps and their longest times span every seat.
 Quake/vr/vr_profile_systems.cpp|reportData Process One capture aggregates all host frames and views and owns its logs, report history and panel data.
 Quake/vr/vr_profile.cpp|profiler Process One main-thread scope stack per host shared by CPU samples and the optional renderer.
-Quake/vr/vr_profile_client.cpp|glPasses Device Framebuffer binds and draw records for the shared graphics context.
+Quake/vr/vr_profile_client.cpp|glPasses Device One frame's passes and alias batches, for the shared graphics device.
+Quake/vr/vr_profile_client.cpp|tracyLane Device The core's newest finished frame, as Tracy's Vulkan lane has it.
 Quake/vr/vr_profile.cpp|capture Process Host frame timing rings, call tree, phase totals and capture file span every seat.
 Quake/vr/vr_mgroup_data.cpp|settings Process One registry of named group defaults and user settings across the game.
 Quake/vr/vr_mgroup_data.cpp|descriptions Process Stable menu strings describing the shared group table and health curve.
@@ -228,7 +229,7 @@ Quake/vr/vr_diagnostics.cpp|ownOutput thread_local Prevent recursive output on t
 Quake/vr/vr_diagnostics.cpp|skipNarrow thread_local Track nested diagnostic output on the emitting thread.
 Quake/vr/vr_alloccount.cpp|counters thread_local Count allocations on the measured thread only.
 Quake/vr/vr_alloccount.cpp|tracing thread_local Trace allocations only on the requesting thread.
-Quake/vr/vr_tracy.cpp|gpuLanes Device The one Direct3D 12 device's two queues, each a profiler lane for any seat's frame.
+Quake/vr/vr_tracy.cpp|gpuLanes Device The one Direct3D 12 device's two queues and the Vulkan core's passes, each a profiler lane for any seat's frame.
 Quake/vr/vr_tracy.cpp|thread thread_local Profiler state belongs to the calling thread.
 Quake/vr/vr_tracy.cpp|qcOpen thread_local QuakeC trace nesting follows this thread's call stack.
 Quake/vr/vr_tracy.cpp|qcDepth thread_local Current depth of this thread's QuakeC trace.
@@ -719,7 +720,6 @@ Quake/vr/vr_profile_client.cpp|vr_glpass_trace CLinkage Renderer profiling switc
 Quake/vr/vr_seat.cpp|cl_seat CLinkage Native client dispatch pointer changed by makeCurrent.
 Quake/vr/vr_tracy.cpp|vr_tracy_physics_zones CLinkage Frame-latched Tracy profiling flag shared with C.
 Quake/vr/vr_tracy.cpp|vr_tracy_render_zones CLinkage Frame-latched Tracy profiling flag shared with C.
-Quake/vr/vr_tracy.cpp|vr_tracy_gpu_zones CLinkage Frame-latched Tracy profiling flag shared with C.
 Quake/vr/vr_box3d_floattest.cpp|floatTestState SharedWorld One self-test's crates are entities of the server map's shared physics world.
 Quake/vr/vr_box3d_watertest.cpp|waterTestState SharedWorld One self-test's crates and grunts are entities of the server map's shared physics world.
 Quake/vr/vr_oneusescreen.cpp|scratch Scratch Reusable One-Use ammo screen queue and vertices, emptied each frame, released at map change.

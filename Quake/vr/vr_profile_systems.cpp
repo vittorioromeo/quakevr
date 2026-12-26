@@ -929,6 +929,11 @@ int rootView()
     return Shared;
 }
 
+int eyeView(int eye)
+{
+    return eye ? EyeR : EyeL;
+}
+
 void cpu(int system, int view, za::I64 ns)
 {
     reportData.frameCpu[system] += ns;

@@ -985,7 +985,7 @@ void	VID_Shutdown (void)
 	if (vid_initialized)
 	{
 		VID_FreeMouseCursors();
-		VR_TracyGLShutdown(); // QVR: Tracy's GPU zones shut down
+		VR_TracyAbort(); // QVR: Tracy's open zones
 		// QVR BEGIN: the core before its window
 		if (vid_corestarted)
 			qvk_shutdown ();

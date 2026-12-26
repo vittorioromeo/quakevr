@@ -1,4 +1,5 @@
-// Tracy v0.14.1 bridge. CPU nesting is per-thread; GL bookkeeping belongs to the main thread.
+// Tracy v0.14.1 bridge. CPU nesting is per-thread. The GPU's zones come with their times known, from whoever has them:
+// VR_TracyGpuZone (Vulkan's passes: vr_profile_client.cpp; Direct3D 12's work: vr_d3dbridge.cpp).
 // Explicit ends also allow Host_Error/Host_EndGame to unwind before longjmp recovery.
 #include "vr_tracy.h"
 #include "vr_api_content.h"
@@ -32,7 +33,8 @@
     #include "console.h"
     #include "cmd.h"
     #include "host.h"
-    #include "glquake.h"
+    #include "vk/qvk.h"
+    #include "vid.h"
     #include "vr_jobs.hpp"
     #include "vr_profile.hpp"
     #include "vr_profile.h"
@@ -42,12 +44,10 @@
     #include "vr_ragdoll.hpp"
     #include "vr_decals.hpp"
     #include "SDL_thread.h" // (SDL_threadID: the Tracy build, trimmed by an includes pass)
-    #include "SDL_video.h"  // (SDL_GL_GetCurrentContext, SDL_GL_GetProcAddress)
     #include "vr_particles.hpp"
 extern "C" int r_numactiveparticles;
 extern "C" int vr_tracy_physics_zones = 0;
 extern "C" int vr_tracy_render_zones  = 0;
-extern "C" int vr_tracy_gpu_zones     = 0;
     #ifdef _WIN32
 // GetProcessMemoryInfo (kernel32's K32 export), declared here rather than through <windows.h> (as vr_main.cpp's).
 namespace
@@ -74,15 +74,13 @@ extern "C" int         VR_IsNativeCampaignLaunch();
 
 namespace
 {
-constexpr unsigned maxDepth   = 256;
-constexpr unsigned maxNames   = 1024;
-constexpr unsigned queryCount = 4096;
+constexpr unsigned maxDepth = 256;
+constexpr unsigned maxNames = 1024;
 struct Open
 {
     TracyCZoneCtx cpu{};
     uint64_t      connection{};
     const char*   name{}; // a persistent name (VR_TracyCurrentName), null for VR_TracyBeginAt's
-    bool          gpu{};
 };
 struct Thread
 {
@@ -102,11 +100,7 @@ unsigned                      forceClosed{};
 bool                          abortedByError{};
 SDL_threadID                  mainThread{};
 cvar_t                        gpuEnabled = {"vr_tracy_gpu", "1", CVAR_NONE};
-cvar_t                        gpuDetail  = {"vr_tracy_gpu_detail", "0", CVAR_NONE};
-unsigned                      queries[queryCount]{};
-unsigned                      head{}, tail{}, pending{}, openGpu{}, contextSerial{};
-uint64_t                      connection{};
-bool                          gpuReady{};
+unsigned                      contextSerial{};
 struct GpuLane
 {
     za::Atomic<uint64_t> session{0}; // the connection `context` was made for
@@ -115,8 +109,7 @@ struct GpuLane
 };
 struct GpuLanes
 {
-    unsigned gl{};    // OpenGL's own context ID (contextSerial: the last one given out, a lane's too)
-    GpuLane  lane[2]; // the one D3D12 device's two queues
+    GpuLane lane[3]; // the one D3D12 device's two queues, the Vulkan core's passes
 };
 qvr::mem::Device<GpuLanes> gpuLanes;
 cvar_t                     qcDetail     = {"vr_tracy_qc_detail", "0", CVAR_NONE};
@@ -212,22 +205,6 @@ void                  memorySync()
     }
 }
 
-using QueryGen     = void(APIENTRY*)(int, unsigned*);
-using QueryDelete  = void(APIENTRY*)(int, const unsigned*);
-using QueryCounter = void(APIENTRY*)(unsigned, unsigned);
-using QueryIV      = void(APIENTRY*)(unsigned, unsigned, int*);
-using QueryU64     = void(APIENTRY*)(unsigned, unsigned, uint64_t*);
-using Integer64    = void(APIENTRY*)(unsigned, int64_t*);
-QueryGen           gen{};
-QueryDelete        del{};
-QueryCounter       counter{};
-QueryIV            available{};
-QueryU64           result{};
-Integer64          integer64{};
-constexpr unsigned timestamp      = 0x8E28;
-constexpr unsigned queryAvailable = 0x8867;
-constexpr unsigned queryResult    = 0x8866;
-
 const ___tracy_source_location_data* source(const char* name)
 {
     for (unsigned i = 0; i < thread.names; ++i)
@@ -258,79 +235,16 @@ const ___tracy_source_location_data* source(const char* name)
         thread.sources[thread.names++] = &s;
     return &s;
 }
-uint16_t query()
-{
-    const unsigned id = head;
-    counter(queries[id], timestamp);
-    head = (head + 1) % queryCount;
-    ++pending;
-    return static_cast<uint16_t>(id);
-}
-void collect()
-{
-    while (pending)
-    {
-        int ready = 0;
-        available(queries[tail], queryAvailable, &ready);
-        if (!ready)
-            break; // never wait for the GPU
-        uint64_t time = 0;
-        result(queries[tail], queryResult, &time);
-        ___tracy_emit_gpu_time({static_cast<int64_t>(time), static_cast<uint16_t>(tail), static_cast<uint8_t>(gpuLanes.gl)});
-        tail = (tail + 1) % queryCount;
-        --pending;
-    }
-}
-void gpuConnect(uint64_t session)
-{
-    if (!SDL_GL_GetCurrentContext())
-        return;
-    connection = session;
-    head = tail = pending = openGpu = 0;
-    gpuReady                        = false;
-    if (!queries[0])
-    {
-        gen       = reinterpret_cast<QueryGen>(SDL_GL_GetProcAddress("glGenQueries"));
-        del       = reinterpret_cast<QueryDelete>(SDL_GL_GetProcAddress("glDeleteQueries"));
-        counter   = reinterpret_cast<QueryCounter>(SDL_GL_GetProcAddress("glQueryCounter"));
-        available = reinterpret_cast<QueryIV>(SDL_GL_GetProcAddress("glGetQueryObjectiv"));
-        result    = reinterpret_cast<QueryU64>(SDL_GL_GetProcAddress("glGetQueryObjectui64v"));
-        integer64 = reinterpret_cast<Integer64>(SDL_GL_GetProcAddress("glGetInteger64v"));
-        if (!gen || !del || !counter || !available || !result || !integer64)
-            return;
-        gen(queryCount, queries);
-    }
-    // IDs in Tracy's wire format are 8-bit; do not wrap into an earlier context.
-    if (contextSerial >= 254)
-        return;
-    gpuLanes.gl  = ++contextSerial;
-    int64_t time = 0;
-    integer64(timestamp, &time); // one synchronization per connection/context, never per frame
-    ___tracy_emit_gpu_new_context(
-        {time, 1.f, static_cast<uint8_t>(gpuLanes.gl), 0, static_cast<uint8_t>(tracy::GpuContextType::OpenGl)});
-    constexpr char name[] = "Quake VR OpenGL";
-    ___tracy_emit_gpu_context_name({static_cast<uint8_t>(gpuLanes.gl), name, sizeof(name) - 1});
-    gpuReady = true;
-}
-bool coarse(const char* name)
-{
-    return ZA_STRCMP(name, "eye L") == 0 || ZA_STRCMP(name, "eye R") == 0 || ZA_STRCMP(name, "eyes: single pass") == 0 ||
-           ZA_STRCMP(name, "window view") == 0 || ZA_STRCMP(name, "shadow maps") == 0 || ZA_STRCMP(name, "3D") == 0;
-}
 void status()
 {
-    Con_Printf("Tracy 0.14.1: %s, CPU depth %u, dropped %u, force-closed at frame start %u, GPU %s detail %.0f pending %u context %u\n",
+    Con_Printf("Tracy 0.14.1: %s, CPU depth %u, dropped %u, force-closed at frame start %u, GPU lanes given out %u\n",
                TracyCIsConnected ? "connected" : "waiting on localhost:8086",
                thread.depth,
                dropped.loadRelaxed(),
                forceClosed,
-               gpuReady ? "ready" : "idle",
-               gpuDetail.value,
-               pending,
-               gpuLanes.gl);
-    Con_Printf("  detail: gpu %s, gpu_detail %s, qc %s, physics %s, render %s, memory %s (vr_tracy_preset full|off)\n",
+               contextSerial);
+    Con_Printf("  detail: gpu %s, qc %s, physics %s, render %s, memory %s (vr_tracy_preset full|off)\n",
                gpuEnabled.string,
-               gpuDetail.string,
                qcDetail.string,
                physicsDetail.string,
                renderDetail.string,
@@ -345,7 +259,7 @@ struct PresetValue
 // Memory detail stays off: its allocation events cost about 5 ms of CPU a frame in a fight (combat_48: busy p50 7.4 ms
 // against 2.5; archive/ROUND22.md, "Tracy coverage"). Turn it on by hand for an allocation capture, not a timing one.
 constexpr PresetValue presetValues[] =
-    {{&gpuEnabled, 1.f}, {&gpuDetail, 1.f}, {&qcDetail, 1.f}, {&physicsDetail, 1.f}, {&renderDetail, 1.f}, {&memoryDetail, 0.f}};
+    {{&gpuEnabled, 1.f}, {&qcDetail, 1.f}, {&physicsDetail, 1.f}, {&renderDetail, 1.f}, {&memoryDetail, 0.f}};
 void preset()
 {
     const char* which = Cmd_Argc() > 1 ? Cmd_Argv(1) : "";
@@ -452,7 +366,6 @@ extern "C" void VR_TracyInit()
     TracyCSetThreadName("Quake VR main");
     thread.named = true;
     Cvar_RegisterVariable(&gpuEnabled);
-    Cvar_RegisterVariable(&gpuDetail);
     Cvar_RegisterVariable(&qcDetail);
     Cvar_RegisterVariable(&memoryDetail);
     Cvar_RegisterVariable(&physicsDetail);
@@ -462,7 +375,6 @@ extern "C" void VR_TracyInit()
     Cmd_AddCommand("vr_tracy_test_memory", memoryTest);
     Cmd_AddCommand("vr_tracy_test_error", abortTest);
     Cmd_AddCommand("vr_tracy_test_stack", stackTest);
-    Cmd_AddCommand("vr_tracy_test_gl_reset", VR_TracyGLShutdown);
 }
 extern "C" void VR_TracyThreadName(const char* name)
 {
@@ -507,7 +419,7 @@ extern "C" void VR_TracyJobText(const char* from, const char* file, unsigned lin
                             text,
                             length < 0 ? 0 : za::min<za::SizeT>(static_cast<za::SizeT>(length), sizeof(text) - 1));
 }
-extern "C" void VR_TracyBegin(const char* name, int gpu)
+extern "C" void VR_TracyBegin(const char* name, [[maybe_unused]] int gpu) // (a scope's GPU time: its passes', in their lane)
 {
     if (thread.depth == maxDepth)
     {
@@ -536,20 +448,6 @@ extern "C" void VR_TracyBegin(const char* name, int gpu)
         return;
     }
     o.connection = o.cpu.connectionId;
-    if (gpu && gpuReady && gpuEnabled.value && SDL_ThreadID() == mainThread && (gpuDetail.value || coarse(name)) &&
-        connection == o.connection)
-    {
-        // Reserve one timestamp for each open zone's end; a full ring drops whole zones.
-        if (pending + openGpu + 2 > queryCount)
-            dropped.fetchAddRelaxed(1);
-        else
-        {
-            const uint16_t id = query();
-            ___tracy_emit_gpu_zone_begin({reinterpret_cast<uint64_t>(s), id, static_cast<uint8_t>(gpuLanes.gl)});
-            ++openGpu;
-            o.gpu = true;
-        }
-    }
 }
 extern "C" void VR_TracyEnd()
 {
@@ -561,12 +459,6 @@ extern "C" void VR_TracyEnd()
     if (!thread.depth)
         return;
     const Open o = thread.stack[--thread.depth];
-    if (o.gpu && gpuReady && connection == o.connection && tracy::GetProfiler().ConnectionId() == o.connection &&
-        TracyCIsConnected)
-    {
-        ___tracy_emit_gpu_zone_end({query(), static_cast<uint8_t>(gpuLanes.gl)});
-        --openGpu;
-    }
     if (o.cpu.active)
         ___tracy_emit_zone_end(o.cpu);
 }
@@ -592,7 +484,6 @@ extern "C" void VR_TracyFrame()
     VR_TracyAbort();
     vr_tracy_physics_zones = physicsDetail.value != 0.f;
     vr_tracy_render_zones  = renderDetail.value != 0.f;
-    vr_tracy_gpu_zones     = TracyCIsConnected && gpuReady && gpuEnabled.value != 0.f && gpuDetail.value != 0.f;
     TracyCFrameMark;
     memorySync();
     if (TracyCIsConnected)
@@ -633,7 +524,7 @@ extern "C" void VR_TracyFrame()
             VR_TracyBeginAt("Capture context", __FILE__, __LINE__);
             VR_TracyText(cl.mapname);
             VR_TracyText(com_gamedir);
-            VR_TracyText(gl_renderer ? gl_renderer : "unknown GL renderer");
+            VR_TracyText(qvk_device()->name);
             char        value[512];
             const char* campaign = VR_ActiveCampaignFolder();
             q_snprintf(value,
@@ -655,7 +546,6 @@ extern "C" void VR_TracyFrame()
                   "vr_tracy_qc_detail",
                   "vr_tracy_memory_detail",
                   "vr_tracy_gpu",
-                  "vr_tracy_gpu_detail",
                   "vr_tracy_physics_detail",
                   "vr_tracy_render_detail",
                   "vr_profile"})
@@ -718,18 +608,6 @@ extern "C" void VR_TracyFrame()
         VR_TracyPlot("Server edicts", qvr::svstatus::local().edictCount);
         VR_TracyPlot("Client visible entities", cl_numvisedicts);
     }
-    if (!TracyCIsConnected)
-    {
-        gpuReady   = false;
-        connection = 0;
-        head = tail = pending = openGpu = 0;
-        return;
-    }
-    const uint64_t session = tracy::GetProfiler().ConnectionId();
-    if (gpuEnabled.value && (!gpuReady || connection != session))
-        gpuConnect(session);
-    if (gpuReady)
-        collect();
 }
 extern "C" void VR_TracyDisplay(double ms, int missed)
 {
@@ -773,11 +651,16 @@ extern "C" void VR_TracyGpuLane(int lane, const char* name, long long (*now)(voi
     if (!TracyCIsConnected || !gpuEnabled.value)
         return;
     const uint64_t session = tracy::GetProfiler().ConnectionId();
-    if (l.session.loadAcquire() == session || contextSerial >= 254) // (8-bit context IDs: gpuConnect)
+    if (l.session.loadAcquire() == session ||
+        contextSerial >= 254) // (Tracy's context IDs are 8-bit: never one of an earlier connection's)
         return;
     l.context = ++contextSerial;
     ___tracy_emit_gpu_new_context_serial(
-        {now(), 1.f, static_cast<uint8_t>(l.context), 0, static_cast<uint8_t>(tracy::GpuContextType::Direct3D12)});
+        {now(),
+         1.f,
+         static_cast<uint8_t>(l.context),
+         0,
+         static_cast<uint8_t>(lane == 2 ? tracy::GpuContextType::Vulkan : tracy::GpuContextType::Direct3D12)});
     ___tracy_emit_gpu_context_name_serial({static_cast<uint8_t>(l.context), name, static_cast<uint16_t>(ZA_STRLEN(name))});
     l.session.storeRelease(session);
 }
@@ -1103,15 +986,5 @@ extern "C" void VR_TracyAllocationWindow(int enter)
             --memoryTransitions;
         memorySync(); // new header/cache state is now complete, including a late connection
     }
-}
-extern "C" void VR_TracyGLShutdown()
-{
-    VR_TracyAbort();
-    if (queries[0] && del)
-        del(queryCount, queries);
-    ZA_MEMSET(queries, 0, sizeof(queries));
-    gpuReady   = false;
-    connection = 0;
-    head = tail = pending = openGpu = 0;
 }
 #endif
