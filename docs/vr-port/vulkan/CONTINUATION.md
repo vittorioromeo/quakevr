@@ -90,3 +90,51 @@ in `pc_ab.py` and `quest_ab.py`, check the output pictures, and compare the same
 - Removed four obsolete OpenGL binding numbers from the shader constants. The migration
   helper retains explicit reference-only entries so it can still reconstruct the 184
   original files from next. Both the current consistency check and extraction were run.
+
+## World and visor panels, wounds
+
+- The hub signs are now readable in the mock headset and the multiview capture still uses
+  a single world pass. The direct-view test passed all 14 cases with these panels.
+- On PC the simulated mobile profile now excludes the wet-ground reflection loop just as
+  the Android build does. A full hub frame replayed on the Quest 3 passed all 88 checks
+  at 1x anisotropy. At 8x and 16x four checks still fail on fine wood detail. Keep the
+  same thresholds and compare the two renderers on the same GPU as well.
+- The visor panel tests passed both profiles. Some text edges differ from the original
+  on the reference GPU, especially in the mip chain with odd-sized levels.
+- The 100 ms wound test allowance could expire on an instrumented frame. That put the
+  eleven hits on two animation poses and made the results depend on the speed of the PC.
+  Request unlimited work for those test frames on both renderers. No game defaults changed.
+  The combined test passed 98 checks, including the wire outlines and the raw atlas data.
+
+## Native NVIDIA path
+
+- The optional module and the engine agree on version 5. The SDK and its
+  binaries stay outside the source tree. No vendor library was added to the
+  distributed files. The engine is the sole owner of the Vulkan device.
+- DLSS consumes native image views. A successful evaluation replaces the
+  current seat's composite before sharpening. Each generated frame uses a
+  fullscreen triangle to restore changed HUD pixels. The two presentations
+  share a worker with one outstanding batch, drained before acquire or teardown.
+- On the RTX 4090 all nine frame generation cases passed, including HDR, the
+  motion and overlay checks and recovery from slow frames. The 120 fps test
+  returned 118.9 rendered and 237.8 presented fps. This checks pacing at a cap.
+  Performance comparisons use separate matched runs on a quiet machine.
+- The standalone DLSS checks passed in forced-unavailable, DLAA, Quality and
+  Ultra Performance modes. The menu search never initialized the module.
+  Vulkan validation reported no errors in the surface-loss and resize tests.
+- See mail/G4.md for the NGX transfer dependency on the development runtime.
+  Use the process-wide shutdown entry point for this single-device context.
+  The per-device entry point caused a driver crash during exit in local tests.
+
+## Quest 3 after all F pieces
+
+The signed headset build at bfc5fab619 passed both sets of 37 package checks.
+The hub, combat and ad_magna script reported 367, 915 and 1,211 single-pass
+frames, no fallback and zero validation errors. The layer reports unused shader
+outputs. The main hub can start facing the lake or the walkway. Check the
+coordinates in the eye log before making a comparison. The first run of this
+build exposed four additional pipeline forms on the headset.
+
+The flat hit marker check now uses the same server and particle seeds on both
+renderers. Random recoil previously shifted unrelated pixels under the ring.
+Both renderers found 407 marker pixels on the right with the fixed seeds.

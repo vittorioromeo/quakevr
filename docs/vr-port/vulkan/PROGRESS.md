@@ -51,3 +51,8 @@ This table tracks local commits and the verification still open for each. See [t
 | F1 | 67a57d02cb | Grass, bends, fire, shadow casters and boughs. Combined grass_check passed 22 checks. |
 | F3 | 699b22e7d2 | Moving and baked decals, outlines and cut walls. Warm both mobile decal array variants. |
 | E9 | e9686cfee5 | Rain, wetness and detail arrays match on both profiles. |
+| F6 | 00a82665d4 | Carved signs, gadget and world panels. PC stereo and all 14 tile checks pass. |
+| E9, F6 | 8615907e0c | Align the desktop mobile simulation with the wet-ground shader on Adreno. |
+| F5 | 3cbbbb6649 | Visor, crosshairs, guest seats and overlays. Both profiles passed 35 eye checks. |
+| F4 | bfc5fab619 | Wound and blood masks. All 98 checks pass including the mobile profile under synchronization validation. |
+| G4 | 1ce177fd36 | Native DLSS, HUD and frame generation. All 9 scenarios, 17 surface tests, 152 upscaling and 60 hot-plug checks passed. |
