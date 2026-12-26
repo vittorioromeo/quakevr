@@ -2183,7 +2183,7 @@ static void LongList (const char *recorded)
 	com_argc = 4;
 	for (round = 0; round < 2; round++)
 	{
-		int		 all, before, left, pictures_ = 0;
+		int		 all, left;
 		double	 start, seconds;
 		uint32_t saves;
 		fclose (Sys_fopen (path, "wb"));
@@ -2203,14 +2203,11 @@ static void LongList (const char *recorded)
 		start = Sys_DoubleTime ();
 		qvk_pipelines_warm (text, NULL);
 		all = qvk_pipelines_left ();
-		vk_check (!Red (&asked), "a pipeline %s is there at once", round ? "of a warm list that was just read" : "that nobody made");
-		before = qvk_pipelines_left ();
-		while (!Red (&asked) && Sys_DoubleTime () < start + 60)
-			pictures_++;
+		vk_check (Red (&asked), "the first draw of a %s pipeline was dropped", round ? "queued" : "missing");
 		left = qvk_pipelines_left ();
-		Con_SafePrintf ("draws: a state %s: drawn after %.0f ms and %d pictures without it, %d of %d pipelines still to be made\n", round ? "that ends the warm list" : "that isn't in the list",
-						(Sys_DoubleTime () - start) * 1000, pictures_ + 1, left, all);
-		vk_check (before < all / 2 || left > before / 3, "a pipeline %s was made behind %d others", round ? "of the warm list's end that is needed now" : "that is needed now", before - left);
+		Con_SafePrintf ("draws: a state %s: drawn after %.0f ms on the first frame, %d of %d pipelines still to be made\n",
+						round ? "that ends the warm list" : "that isn't in the list", (Sys_DoubleTime () - start) * 1000, left, all);
+		vk_check (all < 32 || left > all / 3, "a pipeline needed now was made behind %d others", all - left);
 		vk_check (WaitForThem (), "a long warm list isn't done after a minute");
 		saves = vk_pipelines_saves (&seconds);
 		vk_check (saves > 1, "the pipelines' file was written %u times while %d were made", saves, all);
@@ -2266,9 +2263,9 @@ static void Pipelines (void)
 	}
 	vk_check (vk_pipelines_missed () == missed, "%u pipelines missed that the warm list has", vk_pipelines_missed () - missed);
 
-	{ // a missing one: the draw is left out, and it comes
+	{ // A missing one is counted once and drawn even the first time.
 		const bool first = Red (&cold);
-		vk_check (!first && vk_pipelines_missed () == missed + 1, "a missing pipeline: drawn %d, %u counted", first, vk_pipelines_missed () - missed);
+		vk_check (first && vk_pipelines_missed () == missed + 1, "a missing pipeline: drawn %d, %u counted", first, vk_pipelines_missed () - missed);
 		vk_check (WaitForThem (), "a missing pipeline isn't there after a minute");
 		vk_check (Red (&cold), "a missing pipeline doesn't draw once it is made");
 		vk_check (vk_pipelines_missed () == missed + 1, "a missing pipeline is counted again");

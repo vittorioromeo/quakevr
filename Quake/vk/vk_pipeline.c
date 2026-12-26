@@ -1,6 +1,6 @@
 // Quake/vk/vk_pipeline.c -- pipelines: made once for each different key, on threads of their own before they are needed (the warm
-// list, Quake/shaders/pipelines.txt), kept in the driver's own form in a file. A missing one is made then and there by such a
-// thread, its draws left out meanwhile, and a line says so.
+// list, Quake/shaders/pipelines.txt), kept in the driver's own form in a file. Promote a needed entry to the head and wait only
+// for it. Never skip a producer: its result can be read by another pass this frame or kept for all following frames.
 #include "../q_stdinc.h"
 #include "../sys.h"
 #include "../common.h"
@@ -37,7 +37,6 @@ typedef struct entry_s {
 	VkPipeline		pipeline;
 	vk_shape		shape;
 	struct entry_s *next; // of the queue
-	bool			told; // PIPELINE MISSED
 } entry_t;
 
 typedef struct {
@@ -825,20 +824,8 @@ static VkPipeline Use (entry_t *e, const qvk_state *s, bool fresh, bool wait)
 	}
 	if (__atomic_load_n (&e->made, __ATOMIC_ACQUIRE) == WAITING)
 	{
-		if (!fresh && !e->told) // (of the warm list, and not there yet)
+		if (!fresh)
 			Forward (e);
-		if (!wait)
-		{
-			if (!e->told && !fresh)
-			{
-				char text[600];
-				Line (e, s, true, text, sizeof (text));
-				Con_SafePrintf ("PIPELINE MISSED %s (the warm list has it: it is made next)\n", text);
-				missed++;
-			}
-			e->told = true;
-			return VK_NULL_HANDLE;
-		}
 		SDL_LockMutex (lock);
 		while (__atomic_load_n (&e->made, __ATOMIC_ACQUIRE) == WAITING)
 			SDL_CondWait (done, lock);
@@ -889,7 +876,6 @@ VkPipeline vk_compute (uint16_t program)
 	const uint32_t before = numentries;
 	pkey_t		   k;
 	entry_t		  *e;
-	VkPipeline	   pipeline;
 	if (!HasCode (program, "a dispatch"))
 		return VK_NULL_HANDLE;
 	if (!(vk_programs (NULL)[program].stages & VK_STAGE_CS))
@@ -902,8 +888,7 @@ VkPipeline vk_compute (uint16_t program)
 	k.program = program;
 	k.settings = word & vk_more (program)->settings;
 	e = Enter (&k);
-	pipeline = Use (e, NULL, numentries != before, patient);
-	return pipeline || patient ? pipeline : Use (e, NULL, false, true); // (missed, and said so: waited for all the same. A draw left out is back a frame later, a table that is made once would never be)
+	return Use (e, NULL, numentries != before, patient);
 }
 
 void qvk_constants (uint32_t settings)

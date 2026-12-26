@@ -1236,3 +1236,5 @@ quest  vr_triangles[MODE=3,BLENDED=0,RETRO=0]                                   
 quest  vr_triangles[MODE=4,BLENDED=0,RETRO=0]                                      -           -    NONE|RGBA|-|GFX|TRIANGLES                  scene:RGB10_A2/D24S8/x4/v1             # E1: the port's runs
 quest  vr_triangles[MODE=4,BLENDED=0,RETRO=0]                                      -           -    NONE|RGBA|-|GFX|TRIANGLES                  scene:RGBA8/D24S8/x4/v1/flipped        # E1: the port's runs
 quest  vr_triangles[MODE=4,BLENDED=0,RETRO=0]                                      -           -    NONE|RGBA|-|GFX|TRIANGLES                  scene:RGBA8/D24S8/x4/v2/flipped        # E1: the port's runs
+quest  alias[OIT=0,MODE=0,ALPHATEST=0,POSEVERTTYPE=1]                              0x80000000  1    NONE|RGBA|-|IQM|TRIANGLES                  scene:RGB10_A2/D24S8/x4/v1             # eyes.py: visor and models
+quest  alias_depth[POSEVERTTYPE=1]                                                 0x80000000  1    NONE|NO_COLOR|-|IQM|TRIANGLES              scene:RGB10_A2/D24S8/x4/v1             # eyes.py: visor and models

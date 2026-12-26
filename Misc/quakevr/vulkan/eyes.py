@@ -1,6 +1,6 @@
 """eyes.py -- the headset's eyes, held against docs/vr-port/vulkan/MAP_FRAME.md and DESIGN.md, section 3.
 
-  python Misc/quakevr/vulkan/eyes.py [--on plain,mobile] [--no-validation] [--keep]
+  python Misc/quakevr/vulkan/eyes.py [--on plain,mobile] [--no-validation]
 
 Starts this tree's game with the mock headset under the validation layer, as the PC and as the weakest Quest (-vkmobile), twice each:
   - with -vkallpasses: the frame's list of passes (r_passlist) in every form that the eyes have: an eye a pass or both in one pass, into two
@@ -47,7 +47,7 @@ FORMS = [
     ("gates", "vid_fsaa 4;vr_allpasses gates;vr_window_view 2;vr_spectator_rate 1", dict(layered=False, gates=True, spectator=True)),
     ("gates_one", "vr_mock_eye_layers 0;vr_stereo_single 1", dict(gates=True, spectator=True, single=True, layered=True)),
     ("scaled", "vr_allpasses gates;vr_window_view 1;vr_upscale 0;vr_render_scale 0.75", dict(layered=True, scaled=True, single=True)),
-    ("scaled_fsr", "vr_upscale 1", dict(layered=True, scaled=True)),
+    ("scaled_fsr", "vr_upscale 1", dict(layered=True, scaled=True, fsr=True)),
     ("scaled_two", "vr_upscale 0;vr_stereo_single 0", dict(scaled=True)),
 ]
 DIRECT = "vr_render_scale 1;vr_exposure 1;vr_gamma 1;vr_contrast 1;vr_grade 0;vr_dither 0;vr_bloom 0;r_oit 0"
@@ -63,6 +63,11 @@ PLAY = [
     ("play_part", "vr_mock_eye_layers 0;vr_stereo_single 0;vr_upscale 0;vr_render_scale 0.8;vr_menu_native 0;vr_eye_subimage 2", {}),
     ("play_part_one", "vr_stereo_single 1", {}),
     ("play_bare", "vr_render_scale 1;vr_eye_subimage 0;vr_visibility_mask 0;togglemenu;wait5;togglemenu", {}),
+    # A mirrored, asymmetric FOV projects the same circular lens into different places in the two eyes.
+    # Hold the view and UI still between the next three shots so only the lens mask can change those corners.
+    ("unmasked", "vr_mock_fov quest3;vr_stereo_single 0", {}),
+    ("masked", "vr_visibility_mask 1", {}),
+    ("masked_one", "vr_stereo_single 1", {}),
 ]
 
 LIVE = [(805, 245, 995, 350), (795, 730, 1005, 765), (490, 280, 560, 320)]  # the menu's frame rate and times, its pulsing link, its blinking cursor: they change by themselves
@@ -98,7 +103,10 @@ def frame(form, tiler):
     if single and not through:
         wanted.append(line("eyes", post, 2, 1, [IMAGE + " discard/store"], flipped=True))
     else:
-        wanted += [line("eyes", post, 1, 1, [IMAGE + " discard/store" + (" layer 1" if e and form.get("layered", tiler) else "")], flipped=True) for e in range(2)]
+        for e in range(2):
+            if form.get("fsr"):
+                wanted.append(line("eyes", "fsr easu", 1, 1, ["vr upscaled eye discard/store"]))
+            wanted.append(line("eyes", post, 1, 1, [IMAGE + " discard/store" + (" layer 1" if e and form.get("layered", tiler) else "")], flipped=True))
     if form.get("spectator"):
         wanted += drawn(EVERY, 1, samples, tiler)
         wanted.append(line("views", "spectator UI", 1, 1, [composite + " load/store"]))
@@ -215,10 +223,23 @@ def check(device, kind, forms, lines, folder, validate):
             if n or part.width >= shots["play_two", e].width:
                 fault("%s, a part of the image, eye %s: %s, %d pixels" % (device, e, part.size, n))
             n = differing(shots["play_two", e], shots["play_bare", e])
-            red = {name: menu(shots[name, e]) for name, _, _ in forms}
+            red = {name: menu(shots[name, e]) for name, _, _ in forms if name.startswith("play_")}
             print("%s, eye %s: %d pixels are the hidden area and the menu; the menu's red: %s" % (device, e, n, red))
             if n < 100000 or min(red[name] for name in red if name != "play_bare") < 20000 or red["play_bare"] > 2000:  # (the word "Paused" stays)
                 fault("%s: eye %s: no hidden area, or the menu isn't where it should be" % (device, e))
+            visible, masked = shots["unmasked", e], shots["masked", e]
+            delta = ImageChops.difference(visible, masked).convert("L").point(lambda x: 255 if x >= 8 else 0)
+            w, h = delta.size
+            corners = [delta.crop((x, 0, x + w // 3, h)).histogram()[255] for x in (0, w - w // 3)]
+            centre = delta.crop((w // 3, h // 3, 2 * w // 3, 2 * h // 3)).histogram()[255]
+            print("%s, eye %s: lens mask changes %s pixels at the sides, %s in the centre" % (device, e, corners, centre))
+            if sum(corners) < w * h // 100 or centre > w * h // 500:
+                fault("%s, eye %s: visibility mask is missing or covers the centre" % (device, e))
+            # With asymmetric FOV a few edges round differently. Keep the symmetric tests above bit-exact.
+            err = ImageChops.difference(masked, shots["masked_one", e])
+            n = sum(sum(channel.histogram()[9:]) for channel in err.split())
+            if n:
+                fault("%s, eye %s: %d channels of the asymmetric mask differ by more than 8 between stereo modes" % (device, e, n))
         n = differing(shots["play_two", "L"], shots["play_two", "R"])
         print("%s: the eyes differ by %d pixels" % (device, n))
         if n < 50:
