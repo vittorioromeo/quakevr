@@ -1459,3 +1459,13 @@ play   world_depth[WORLD_ARRAYS=0]                                              
 play   world_depth_holes[WORLD_ARRAYS=0]                                           -           1    NONE|NO_COLOR|-|WORLD|TRIANGLES            scene:R11G11B10F/D32FS8/x1/v2          # E3: foveation and dynamic resolution
 play   world_depth_holes[WORLD_ARRAYS=0]                                           -           1    NONE|NO_COLOR|-|WORLD|TRIANGLES            scene:R11G11B10F/D32FS8/x2/v2          # E3: foveation and dynamic resolution
 play   world_depth_holes[WORLD_ARRAYS=0]                                           -           1    NONE|NO_COLOR|-|WORLD|TRIANGLES            scene:R11G11B10F/D32FS8/x4/v1/rate     # E3: foveation and dynamic resolution
+
+play   world[OIT=0,DITHER=0,MODE=2,WORLD_ARRAYS=0]                                 -           -    ALPHA|RGBA|-|LIQUID|TRIANGLES              scene:R11G11B10F/D32FS8/x1/v1          # E8: liquid surfaces and HUD coverage
+play   world[OIT=0,DITHER=0,MODE=2,WORLD_ARRAYS=0]                                 -           -    ALPHA|RGBA|-|LIQUID|TRIANGLES              scene:R11G11B10F/D32FS8/x4/v2          # E8: liquid surfaces and HUD coverage
+quest  viewblend                                                                   -           -    NONE|A|-|NONE|TRIANGLES                    scene:RGB10_A2/-/x1/v1                 # E8: liquid surfaces and HUD coverage
+quest  viewblend                                                                   -           -    NONE|A|-|NONE|TRIANGLES                    scene:RGBA16F/-/x1/v1                  # E8: liquid surfaces and HUD coverage
+quest  world[OIT=0,DITHER=0,MODE=2,WORLD_ARRAYS=0]                                 -           -    ALPHA|RGBA|-|LIQUID|TRIANGLES              scene:R11G11B10F/D24S8/x1/v1           # E8: liquid surfaces and HUD coverage
+quest  world[OIT=0,DITHER=0,MODE=2,WORLD_ARRAYS=0]                                 -           -    ALPHA|RGBA|-|LIQUID|TRIANGLES              scene:R11G11B10F/D24S8/x4/v1           # E8: liquid surfaces and HUD coverage
+quest  world[OIT=0,DITHER=0,MODE=2,WORLD_ARRAYS=0]                                 -           -    ALPHA|RGBA|-|LIQUID|TRIANGLES              scene:R11G11B10F/D24S8/x4/v2           # E8: liquid surfaces and HUD coverage
+quest  world[OIT=1,DITHER=0,MODE=2,WORLD_ARRAYS=0]                                 -           -    OIT|RGBA|-|LIQUID|TRIANGLES                scene:RGBA16F+R8/D24S8/x1/v1           # E8: liquid surfaces and HUD coverage
+quest  world[OIT=1,DITHER=0,MODE=2,WORLD_ARRAYS=0]                                 -           -    OIT|RGBA|-|LIQUID|TRIANGLES                scene:RGBA16F+R8/D24S8/x1/v2           # E8: liquid surfaces and HUD coverage

@@ -187,3 +187,7 @@ vr/vr_dynres.cpp
 vr/vr_dynres.hpp
 vr/vr_foveated.cpp
 vr/vr_foveated.hpp
+
+# E8: liquid surfaces, caustics and the underwater view
+vr/vr_water.cpp
+vr/vr_water.hpp

@@ -398,6 +398,7 @@ static struct { // seat-shared: the view's that is drawn now, made again by each
 	int						numbatches, maxbatches;
 	bmodel_draw_indirect_t	*meshcmds;	// the wave mesh's commands
 	int						nummeshcmds, maxmeshcmds;
+	bool					foam, refract;	// what the current liquid pass reads
 	// what R_AddBModelPassCalls leaves out:
 	int						relief;		// 0 nothing, 1 what has no parallax relief, 2 what has it (R_PlanSolid)
 	int						part;		// C4v, the split by surface: 0 nothing, 1 the lit part, 2 the unlit part
@@ -648,7 +649,15 @@ static void R_AddBModelCall (int index, int first_instance, int num_instances, t
 	memset (call, 0, sizeof (*call));
 	call->flags = (zfix != 0) | ((r_fullbright_cheatsafe != false) << 2) | cc->flags;
 	if (t && TEXTYPE_ISLIQUID (t->type)) // QVR: the liquid's kind for its look (LiquidKind)
+	{
 		call->flags |= (t->type - TEXTYPE_FIRSTLIQUID + 1) << 3;
+		if (t->type != TEXTYPE_TELE)
+		{
+			const int look = t->type == TEXTYPE_LAVA ? 1 : t->type == TEXTYPE_SLIME ? 2 : 0;
+			bplan.foam |= r_framedata.foam[look][0] > 0.f;
+			bplan.refract |= t->type != TEXTYPE_LAVA;
+		}
+	}
 	call->wateralpha = t ? GL_WaterAlphaForTextureType (t->type) : 1.f;
 	call->tex = arrays ? cc->arrays[0] : cc->tex;
 	call->fullbright = arrays ? cc->arrays[1] : cc->fullbright;
@@ -875,7 +884,7 @@ The liquids of the entities up to `count`, the opaque ones or the translucent.
 */
 #include "vr/iw/r_world_liquidmesh.c" // QVR: the liquids' wave mesh (R_PlanLiquidMesh: vr/vr_water.cpp) (moved out as it was)
 
-static void R_PlanWater (int count, qboolean translucent)
+static void R_PlanWater (r_view_t *v, int count, qboolean translucent)
 {
 	entity_t **ents = bplan.ents;
 	const bool litwater = cl.worldmodel->haslitwater && r_litwater.value;
@@ -888,6 +897,7 @@ static void R_PlanWater (int count, qboolean translucent)
 	qboolean meshinst = false; // QVR: the world's liquids drawn from the geometric waves' mesh (vr/vr_water.cpp)
 	int i, j;
 
+	bplan.foam = bplan.refract = false;
 	b->oit = translucent ? oit : 0;
 
 	for (i = 0; i < count; /**/)
@@ -926,6 +936,18 @@ static void R_PlanWater (int count, qboolean translucent)
 
 	if (meshinst) // QVR
 		R_PlanLiquidMesh (list, state, translucent ? oit : 0, translucent);
+
+	// The two draws read different distances. A visible pool needs the copy only if it refracts.
+	if (!v->direct && v->kind != R_VIEW_PORTAL)
+	{
+		if (translucent)
+		{
+			v->wants_opaque = bplan.refract && r_framedata.water[2] > 0.f && R_GetEffectiveAlphaMode () == ALPHAMODE_OIT;
+			v->wants_distances |= bplan.foam || v->wants_opaque;
+		}
+		else
+			v->wants_foam = bplan.foam;
+	}
 }
 
 /*
@@ -1155,8 +1177,8 @@ bool R_World_Gather (r_view_t *v)
 	VR_TracyBegin ("brush plan", 0); // QVR: (profiling builds)
 	R_PlanInstances ();
 	R_PlanOpaque (bplan.numopaque);
-	R_PlanWater (bplan.numopaque, false); // only opaque entities can have opaque water
-	R_PlanWater (bplan.numents, true); // all entities can have translucent water
+	R_PlanWater (v, bplan.numopaque, false); // only opaque entities can have opaque water
+	R_PlanWater (v, bplan.numents, true); // all entities can have translucent water
 	R_PlanTranslucent (bplan.numopaque, bplan.numents, !oit || v->direct);
 	v->oit |= oit && bplan.numbatches && bplan.batches[bplan.numbatches - 1].list == BL_TRANSLUCENT;
 	R_PlanSimple (bplan.numopaque, BL_SKY, R_BModelState (0, QVK_V_WORLD, false), TEXTYPE_SKY, (textype_t) (TEXTYPE_SKY + 1), BP_SKY);

@@ -217,7 +217,7 @@ vec3 LiquidShade(vec3 tex, vec3 lit, vec3 light, vec3 pos, vec3 n, vec3 facing, 
 float LiquidSceneDistance(vec2 p)
 {
 	ivec2 last = min(textureSize(LiquidDepth, 0).xy, ivec2((SceneViewport.xy + SceneViewport.zw + 1.0) * 0.5)) - 1; // (the scene's part)
-	return texelFetch(LiquidDepth, ivec3(clamp(ivec2(p * 0.5), ivec2(0), last), QVR_VIEW), 0).r;
+	return texelFetch(LiquidDepth, ivec3(clamp(ivec2(p * 0.5), ivec2(SceneViewport.xy * 0.5), last), QVR_VIEW), 0).r;
 }
 vec2 LiquidSceneHere = vec2(0.); // ... at this pixel, read once (the foam's and the refraction's); y 1 once read
 float LiquidSceneDistanceHere()

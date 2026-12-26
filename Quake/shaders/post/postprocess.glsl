@@ -2,8 +2,8 @@
 QVR_BLOCK
 {
 	vec4 Params;
-	vec4 WaterParams; // QVR: time, wobble and blur (of the height; both 0: not under water)
-	vec4 WaterProj; // QVR: the projection: ndc x = x + y * left / forward, ndc y = z + w * up / forward
+	vec4 WaterParams[2]; // QVR: time, wobble and blur (of the height; both 0: not under water)
+	vec4 WaterProj[2]; // QVR: the projection: ndc x = x + y * left / forward, ndc y = z + w * up / forward
 	vec4 Tone; // QVR: exposure (0: no tone curve), the curve's knee and white point, the grade's strength (0: none)
 	vec4 Dither; // QVR: the eye's last dither: amplitude (0: none), the right eye's own noise (1), frame offset (0: fixed), the second eye's own of a pass of both (1)
 	vec4 SlowLook; // QVR: bullet time's look (vr/vr_bullettime.cpp): strength (0: none), desaturation, vignette; w: the comfort vignette (vr_input.cpp)
@@ -12,9 +12,9 @@ QVR_BLOCK
 	vec4 BloomMap; // QVR: QvrViewUV's map of the glow (vr/vr_bloom.cpp)
 	vec4 SceneMap; // QVR: ... of the scene's colours (WaterScene)
 	vec4 WaterTile; // QVR: splitscreen (uwseat): the seat's tile this draw warps in (x, y, w, h, pixels; w 0: the whole view)
-	vec3 WaterFwd; // QVR: the eye's axes in the world
-	vec3 WaterLeft; // QVR
-	vec3 WaterUp; // QVR
+	vec3 WaterFwd[2]; // QVR: the eye's axes in the world
+	vec3 WaterLeft[2]; // QVR
+	vec3 WaterUp[2]; // QVR
 	vec3 SlowTint; // QVR: ... its tint
 	float BloomStrength; // QVR
 	QVR_TEX GammaTexture_;

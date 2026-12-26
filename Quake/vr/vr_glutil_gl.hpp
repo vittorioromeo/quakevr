@@ -135,7 +135,3 @@ namespace qvr::upscale
 {
 void precompilePrograms();
 }
-namespace qvr::water
-{
-void precompilePrograms();
-}

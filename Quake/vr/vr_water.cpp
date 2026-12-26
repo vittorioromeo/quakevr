@@ -91,7 +91,7 @@
 #include "Zancle/String/String.hpp"
 #include "vr_api_core.h"
 #include "vr_api_runtime.h"
-#include "q_gltypes.h"
+#include "draw.h"
 #include "vr_api_render.h"
 
 
@@ -105,7 +105,7 @@ namespace
 // them, linearly filtered, 0 past its border. The shader reads it a cell out from a surface, on the side it is seen
 // from: the floors and walls of a pool are lit, a dry ledge over the water or the far side of a pool's wall not.
 
-GLuint          volumeTex             = 0;
+qvk_image       volumeTex{};
 const qmodel_t* volumeModel           = nullptr;
 char            volumeName[MAX_QPATH] = {};
 bool            volumeWet             = false;
@@ -306,6 +306,16 @@ struct VolumeScratch
 };
 mem::Cache<VolumeScratch> volumeScratch{"water volume", mem::MapChange};
 
+// A 3D image's layer is z. Floods update only the box of cells the rising surface passed through.
+void writeVolume(qvk_rect box, int first, int depth, const unsigned char* texels)
+{
+    for (int z = 0; z < depth; z++)
+    {
+        qvk_image_write(volumeTex, 0, first + z, box, texels, 0);
+        texels += box.w * box.h;
+    }
+}
+
 void buildVolume(qmodel_t* m)
 {
     volumeModel = m;
@@ -349,6 +359,7 @@ void buildVolume(qmodel_t* m)
     }
     if (!volumeWet)
     {
+        qvk_image_destroy(&volumeTex);
         return;
     }
 
@@ -406,22 +417,15 @@ void buildVolume(qmodel_t* m)
         }
     }
 
-    if (!volumeTex)
-    {
-        glGenTextures(1, &volumeTex);
-    }
-    GL_BindNative(GL_TEXTURE7, GL_TEXTURE_3D, volumeTex);
-    glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
-    GL_TexImage3DFunc(GL_TEXTURE_3D, 0, GL_R8, nx, ny, nz, 0, GL_RED, GL_UNSIGNED_BYTE, texels.data());
-    glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
-    glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-    glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-    glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_BORDER);
-    glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_BORDER);
-    glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_BORDER);
-    const float border[4] = {0.f, 0.f, 0.f, 0.f};
-    glTexParameterfv(GL_TEXTURE_3D, GL_TEXTURE_BORDER_COLOR, border);
-    GL_ObjectLabelFunc(GL_TEXTURE, volumeTex, -1, "vr liquid volume");
+    const qvk_image_desc desc{.name   = "vr liquid volume",
+                              .format = QVK_R8,
+                              .kind   = QVK_3D,
+                              .width  = nx,
+                              .height = ny,
+                              .depth  = nz,
+                              .use    = QVK_COPIED};
+    qvk_image_ensure(&volumeTex, &desc);
+    writeVolume({0, 0, nx, ny}, 0, nz, texels.data());
     Con_DPrintf("VR water: liquid volume %d x %d x %d, %g-unit cells from %g %g %g (%.1f ms, %d workers; texels %08x)\n",
                 nx,
                 ny,
@@ -439,7 +443,7 @@ void buildVolume(qmodel_t* m)
 // Avoids rebuilding and re-uploading up to 4M voxels on the main thread during grenade destruction.
 [[nodiscard]] bool tryUpdateVolumeSubBox(qmodel_t* m)
 {
-    if (!volumeTex || !volumeWet || volumeGeneration.dims[0] <= 0 || volumeGeneration.dims[1] <= 0 ||
+    if (!volumeTex.id || !volumeWet || volumeGeneration.dims[0] <= 0 || volumeGeneration.dims[1] <= 0 ||
         volumeGeneration.dims[2] <= 0 || volumeCell <= 0.f)
     {
         return false;
@@ -510,10 +514,7 @@ void buildVolume(qmodel_t* m)
         {
             volume.fill(m->nodes, CellBox{{lo[0], lo[1], lo[2]}, {hi[0], hi[1], hi[2]}});
         }
-        GL_BindNative(GL_TEXTURE7, GL_TEXTURE_3D, volumeTex);
-        glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
-        GL_TexSubImage3DFunc(GL_TEXTURE_3D, 0, lo[0], lo[1], lo[2], sx, sy, sz, GL_RED, GL_UNSIGNED_BYTE, subTexels.data());
-        glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
+        writeVolume({lo[0], lo[1], sx, sy}, lo[2], sz, subTexels.data());
     }
     volumeGeneration.hasFloods = curHas;
     volumeGeneration.floodLo   = curLo;
@@ -546,13 +547,12 @@ void readMoon(const qmodel_t* m)
 [[nodiscard]] bool tryUpdateVolumePassed(qmodel_t* m)
 {
     VolumeGeneration& g = volumeGeneration;
-    if (!volumeTex || !volumeWet || !g.hasFloods || g.cells != geomodwater::meshGeneration() ||
+    if (!volumeTex.id || !volumeWet || !g.hasFloods || g.cells != geomodwater::meshGeneration() ||
         g.carve != geomod::version() || volumeScratch.wet.size() != static_cast<za::SizeT>(m->numleafs) + 1)
     {
         return false;
     }
     geomodwater::passedSince(g.filledAt, realtime, volumeScratch.passed);
-    bool uploading = false;
     for (const geomodwater::PassedBox& box : volumeScratch.passed)
     {
         int lo[3], hi[3];
@@ -585,17 +585,7 @@ void readMoon(const qmodel_t* m)
             volume.fill(m->nodes,
                         CellBox{{lo[0], lo[1] + static_cast<int>(y0), lo[2]}, {hi[0], lo[1] + static_cast<int>(y1), hi[2]}});
         });
-        if (!uploading)
-        {
-            GL_BindNative(GL_TEXTURE7, GL_TEXTURE_3D, volumeTex);
-            glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
-            uploading = true;
-        }
-        GL_TexSubImage3DFunc(GL_TEXTURE_3D, 0, lo[0], lo[1], lo[2], sx, sy, sz, GL_RED, GL_UNSIGNED_BYTE, texels.data());
-    }
-    if (uploading)
-    {
-        glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
+        writeVolume({lo[0], lo[1], sx, sy}, lo[2], sz, texels.data());
     }
     return true;
 }
@@ -615,7 +605,7 @@ void checkVolume(qmodel_t* m, bool passed)
 {
 #ifndef __ANDROID__
     const VolumeGeneration& g = volumeGeneration;
-    if (!volumeTex || !volumeWet || g.dims[0] <= 0)
+    if (!volumeTex.id || !volumeWet || g.dims[0] <= 0)
     {
         return;
     }
@@ -623,10 +613,15 @@ void checkVolume(qmodel_t* m, bool passed)
     za::Vector<unsigned char> want(n), have(n);
     const VolumeFill volume{m, volumeScratch.wet, want, g.dims[0], g.dims[1], volumeCell, g.hasFloods, g.floodLo, g.floodHi};
     volume.fill(m->nodes, CellBox{{0, 0, 0}, {g.dims[0], g.dims[1], g.dims[2]}});
-    GL_BindNative(GL_TEXTURE7, GL_TEXTURE_3D, volumeTex);
-    glPixelStorei(GL_PACK_ALIGNMENT, 1);
-    glGetTexImage(GL_TEXTURE_3D, 0, GL_RED, GL_UNSIGNED_BYTE, have.data());
-    glPixelStorei(GL_PACK_ALIGNMENT, 4);
+    const qvk_rect layer{0, 0, g.dims[0], g.dims[1]};
+    for (int z = 0; z < g.dims[2]; z++)
+    {
+        if (!qvk_read(volumeTex, 0, z, layer, QVK_FMT_NONE, have.data() + z * layer.w * layer.h))
+        {
+            volumeGeneration.check.wrong++;
+            return;
+        }
+    }
     volumeGeneration.check.updates++;
     volumeGeneration.check.passed += passed ? 1 : 0;
     for (za::SizeT i = 0; i < n; i++)
@@ -679,202 +674,6 @@ void ensureVolume()
     }
 }
 
-// Unit 6 reads the opaque scene (refraction) and nothing else: smoothly, clamped.
-GLuint linearSampler = 0;
-
-void ensureSampler()
-{
-    if (linearSampler)
-    {
-        return;
-    }
-    GL_GenSamplersFunc(1, &linearSampler);
-    GL_SamplerParameteriFunc(linearSampler, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-    GL_SamplerParameteriFunc(linearSampler, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-    GL_SamplerParameteriFunc(linearSampler, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-    GL_SamplerParameteriFunc(linearSampler, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-    GL_BindSamplerFunc(6, linearSampler);
-}
-
-// How far the opaque scene is, for the refraction (unit 8): what is in front of a translucent liquid's surface is not
-// read through it (gl_shaders.h, LiquidRefract); and for the soft particles and sprites (vr_particles.cpp:
-// opaqueSceneDistances). Made once a view, as the first translucent liquid draws (or, with none, as the particles
-// draw after the translucent pass), by a small pass: the scene's depth/stencil is the target then (depth tested, its
-// stencil written), which a shader may not read. Half the size, in R32F, each texel the distance (along the view) of
-// the nearest of its four: at 3292 x 3524 it reads the 46 MB of depth once and writes 12 MB. Multisampled depth
-// (vid_fsaa, the particles only): its first sample.
-constexpr const char* distanceVs = gfx::fullscreenTriangleVs;
-
-constexpr const char* distanceFs = ""; // Quake/shaders/scene/distances.frag
-
-GLuint distanceProgram   = 0;
-bool   distanceFailed    = false;
-GLuint distanceProgramMs = 0; // from multisampled depth
-bool   distanceFailedMs  = false;
-
-// Two, used in turn: the next view's does not wait for the last one's reads.
-struct Distances
-{
-    GLuint texture = 0;
-    GLuint fbo     = 0;
-    int    width = 0, height = 0;
-};
-// Two for the eyes, two for the window's spectator camera (vr_window.cpp): each pair keeps its size.
-Distances distances[4];
-int       distancesIndex   = 0;
-int       distancesTurn[2] = {0, 0};
-int       distancesFrame   = -1; // r_framecount the current one is for (one a view: each eye)
-
-// This view's distances from the depth texture `source` (made now if not yet: then `restore` puts back the framebuffer
-// drawn to), 0 if there is none.
-// What makeDistances last sized its target for, per slot (the eyes', the spectator camera's).
-// (Each eye's, as single-pass stereo gives each eye its own depth texture; the spectator camera's.)
-struct SizedDistances
-{
-    GLuint source[3]      = {};
-    GLint  sourceWidth[3] = {}, sourceHeight[3] = {};
-    int    vidWidth[3] = {}, vidHeight[3] = {};
-    int serial[3] = {}; // gl_framebufs_serial: the window's made again at another size for the same vid (vr_flat_render_scale)
-};
-SizedDistances sizedDistances;
-
-// The scene distances' program (one sample or several), unless made or failed already.
-void makeDistanceProgram(bool multisampled)
-{
-    GLuint& program = multisampled ? distanceProgramMs : distanceProgram;
-    bool&   failed  = multisampled ? distanceFailedMs : distanceFailed;
-    if (program || failed)
-    {
-        return;
-    }
-    za::String fs = distanceFs;
-    if (multisampled)
-    {
-        fs.insert(fs.find('\n') + 1, "#define MULTISAMPLED\n");
-    }
-    program = gfx::glProgram(distanceVs, fs.cStr(), "vr scene distances");
-    failed  = !program;
-    gfx::ownDeferred(program, &failed);
-}
-
-GLuint makeDistances(GLuint source, bool multisampled, void (*restore)())
-{
-    if (portals::viewing())
-    {
-        return 0; // (the depth through a teleporter is oblique: no distances to be had from it)
-    }
-    bool& failed = multisampled ? distanceFailedMs : distanceFailed;
-    if (!source || failed)
-    {
-        return 0;
-    }
-    if (distancesFrame == r_framecount && distances[distancesIndex].texture)
-    {
-        return distances[distancesIndex].texture;
-    }
-    GLuint& program = multisampled ? distanceProgramMs : distanceProgram;
-    if (!program)
-    {
-        makeDistanceProgram(multisampled);
-        if (failed)
-        {
-            return 0;
-        }
-    }
-    const GLenum sourceTarget = multisampled ? GL_TEXTURE_2D_MULTISAMPLE : GL_TEXTURE_2D;
-
-    // The scene's size: the framebuffers' (vid's while they were made: an eye's, or the window's), asked of GL only
-    // for another texture (a query a view cost a quarter of a millisecond of CPU), or another size of vid: GL
-    // reuses a deleted texture's name, so framebuffers made anew at another size (vr_render_scale, the window) can
-    // come back under the same name.
-    // (One for the eyes' size, one for the window's views: the spectator camera's, or mixedseats' desk seat's flat
-    // view, drawn after the eyes: sharing the eyes' slot, its other size made the texture again and asked GL its
-    // source's size every view, a glGet stall of 4-5 ms in the next view's liquids.)
-    const bool windowView   = stereo::isWindowView();
-    const int  slot         = windowView ? 1 : 0;
-    const int  sized        = windowView ? 2 : stereo::eye() & 1;
-    GLuint&    sizedSource  = sizedDistances.source[sized];
-    GLint&     sourceWidth  = sizedDistances.sourceWidth[sized];
-    GLint&     sourceHeight = sizedDistances.sourceHeight[sized];
-    if (source != sizedSource || vid.width != sizedDistances.vidWidth[sized] ||
-        vid.height != sizedDistances.vidHeight[sized] || gl_framebufs_serial != sizedDistances.serial[sized])
-    {
-        sizedDistances.serial[sized]    = gl_framebufs_serial;
-        sizedDistances.vidWidth[sized]  = vid.width;
-        sizedDistances.vidHeight[sized] = vid.height;
-        GL_BindNative(GL_TEXTURE0, sourceTarget, source);
-        glGetTexLevelParameteriv(sourceTarget, 0, GL_TEXTURE_WIDTH, &sourceWidth);
-        glGetTexLevelParameteriv(sourceTarget, 0, GL_TEXTURE_HEIGHT, &sourceHeight);
-        sizedSource = source;
-    }
-    if (sourceWidth <= 0 || sourceHeight <= 0)
-    {
-        return 0;
-    }
-    const int width = (sourceWidth + 1) / 2, height = (sourceHeight + 1) / 2;
-
-    distancesTurn[slot] ^= 1;
-    distancesIndex    = slot * 2 + distancesTurn[slot];
-    Distances& target = distances[distancesIndex];
-    if (!target.texture || width != target.width || height != target.height)
-    {
-        if (target.texture)
-        {
-            GL_DeleteFramebuffersFunc(1, &target.fbo);
-            GL_DeleteNativeTexture(target.texture);
-        }
-        glGenTextures(1, &target.texture);
-        GL_BindNative(GL_TEXTURE8, GL_TEXTURE_2D, target.texture);
-        GL_TexStorage2DFunc(GL_TEXTURE_2D, 1, GL_R32F, width, height);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, 0);
-        GL_ObjectLabelFunc(GL_TEXTURE, target.texture, -1, "vr scene distances");
-        GL_GenFramebuffersFunc(1, &target.fbo);
-        GL_BindFramebufferFunc(GL_FRAMEBUFFER, target.fbo);
-        GL_FramebufferTexture2DFunc(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, target.texture, 0);
-        target.width  = width;
-        target.height = height;
-    }
-
-    // Into its own framebuffer (no depth or stencil: the tests pass), then back to the pass's: the half of the scene's
-    // viewport (from the corner: the readers' pixels), all of it but under dynamic resolution (its targets allocated at
-    // its ceiling, a part of them drawn: stereo::ViewSize; the readers keep to the part, SceneViewport).
-    int viewport[4];
-    R_SceneViewport(viewport);
-    GL_BindFramebufferFunc(GL_FRAMEBUFFER, target.fbo);
-    glViewport(0, 0, za::min(width, (viewport[0] + viewport[2] + 1) / 2), za::min(height, (viewport[1] + viewport[3] + 1) / 2));
-    GL_SetState(GLS_BLEND_OPAQUE | GLS_NO_ZTEST | GLS_NO_ZWRITE | GLS_CULL_NONE | GLS_ATTRIBS(0));
-    GL_UseProgram(program);
-    GL_BindNative(GL_TEXTURE0, sourceTarget, source);
-    GL_Uniform3fFunc(0, r_matproj[0 * 4 + 2], r_matproj[3 * 4 + 2], gl_clipcontrol_able ? 1.f : 0.f);
-    glDrawArrays(GL_TRIANGLES, 0, 3);
-    restore();
-    distancesFrame = r_framecount;
-    return target.texture;
-}
-
-// The liquids' (unit 8), as a pass of them draws: for the refraction (translucent ones), and the shoreline foam (any,
-// multisampled too). Made before opaque liquids draw, they are not in it: it is made again for whatever reads it
-// later in the view (the translucent liquids, the soft particles, the haze), with them.
-GLuint sceneDistances(bool translucent)
-{
-    const bool refract = translucent && r_framedata.water[2] > 0.f;
-    if (r_framedata.causticsscale[3] == 0.f || (!refract && r_framedata.water3[0] <= 0.f))
-    {
-        return 0;
-    }
-    qvk_tex color = 0, depth = 0;
-    int     samples = 1, viewport[4];
-    VR_SceneTarget(&color, &depth, &samples, viewport);
-    const GLuint made = makeDistances(depth, samples > 1, translucent ? R_RestoreTranslucentTarget : R_SetupGL);
-    if (!translucent)
-    {
-        distancesFrame = -1; // the opaque liquids are about to be drawn into the depth
-    }
-    return made;
-}
-
 // ----------------------------------------------------------------------------
 // Geometric waves (vr_water_geo_waves): the level faces of the world's water, slime and lava are cut by a world grid
 // (vr_water_geo_cell units) as a map's first view is drawn, into vertex and index buffers of their own; the liquid
@@ -907,7 +706,7 @@ struct MeshVert
     unsigned styles;
     float pin; // 0: not held (a sloped or vertical face), -1: a level face under more liquid; else 1 + how far the rim is, in units (up to kPinDistance)
 };
-static_assert(sizeof(MeshVert) == 40, "the vertex layout VR_WaterMeshBind gives");
+static_assert(sizeof(MeshVert) == 40, "the vertex layout QVK_V_LIQUID");
 
 struct MeshFace
 {
@@ -3260,11 +3059,10 @@ void uiTestRead(za::Vector<unsigned char>& out)
     uiTest.w = glwidth;
     uiTest.h = glheight;
     out.resize(static_cast<za::SizeT>(uiTest.w) * static_cast<za::SizeT>(uiTest.h) * 4u);
-    GLint previous = 0;
-    glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &previous);
-    GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, 0);
-    glReadPixels(glx, gly, uiTest.w, uiTest.h, GL_RGBA, GL_UNSIGNED_BYTE, out.data());
-    GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, static_cast<GLuint>(previous));
+    if (!qvk_read(qvk_window_image(), 0, 0, {glx, gly, uiTest.w, uiTest.h}, QVK_RGBA8, out.data()))
+    {
+        uiTest.tally.check(false, uiTestName, "could not read the window");
+    }
 }
 
 // Pixels of `a` that differ from `b` by more than a level or two (a menu's text edges, boxes and bars; not the faint
@@ -4174,22 +3972,9 @@ float surfaceCell()
 
 void releaseTargets()
 {
-    for (Distances& d : distances)
-    {
-        if (d.texture)
-        {
-            GL_DeleteFramebuffersFunc(1, &d.fbo);
-            GL_DeleteNativeTexture(d.texture);
-        }
-        d = Distances{};
-    }
-    sizedDistances = SizedDistances{};
-    distancesFrame = -1;
-}
-
-void sceneDepthChanged()
-{
-    distancesFrame = -1;
+    qvk_image_destroy(&volumeTex);
+    volumeModel = nullptr;
+    volumeWet   = false;
 }
 
 void prepare()
@@ -4203,34 +3988,10 @@ void prepare()
     VR_TimeAdd("liquids: the wave mesh", Sys_DoubleTime() - t1);
 }
 
-void opaqueSceneDistancesSize(int& width, int& height)
-{
-    width  = distances[distancesIndex].width;
-    height = distances[distancesIndex].height;
-}
-
 qvk_tex opaqueSceneDistances()
 {
-    // The depth the scene is drawn with (none: the window's own, not a texture): the liquids' when they made it.
-    GLuint source       = 0;
-    bool   multisampled = false;
-    if (GL_NeedsSceneEffects())
-    {
-        source       = framebufs.scene.depth_stencil_tex;
-        multisampled = framebufs.scene.samples > 1;
-    }
-    else if (GL_NeedsPostprocess() && stereo::directEye() < 2) // (2: an eye's own depth renderbuffer, no texture)
-    {
-        source = framebufs.composite.depth_stencil_tex;
-    }
-    return makeDistances(source, multisampled, R_SetupGL);
-}
-
-// Its GL programs made now (gfx::precompilePrograms, at start-up), as their first use would: no compile in play.
-void precompilePrograms()
-{
-    makeDistanceProgram(false);
-    makeDistanceProgram(true);
+    const r_view_t* v = nullptr;
+    return R_OpenPass(&v) && v ? v->set.image[QVK_VI_DISTANCES] : 0;
 }
 
 } // namespace qvr::water
@@ -4260,7 +4021,10 @@ extern "C" void VR_WaterDistances_Between(r_view_t* v)
     qvk_block_scene_distances b{};
     b.Proj[0]                              = r_matproj[0 * 4 + 2];
     b.Proj[1]                              = r_matproj[3 * 4 + 2];
-    b.Proj[2]                              = 1.f; // (reversed Z)
+    b.Bounds[0]                            = a.x;
+    b.Bounds[1]                            = a.y;
+    b.Bounds[2]                            = a.x + a.w - 1;
+    b.Bounds[3]                            = a.y + a.h - 1;
     (samples ? b.DepthSamples_ : b.Depth_) = qvk_sample_part(v->zbuffer, QVK_NEAREST, &depth);
     qvk_state s{};
     s.program  = static_cast<uint16_t>(QVK_SCENE_DISTANCES_AT(samples ? 1 : 0));
@@ -4272,13 +4036,11 @@ extern "C" void VR_WaterDistances_Between(r_view_t* v)
     R_EndPass(c);
 }
 
-// R_SetupView: this view's liquid settings for the shaders (the frame data), the caustics' volume on unit 7, the
-// refraction's sampler on unit 6. With an eye in a liquid and the underwater view on, r_waterwarp's screen warp is
+// The liquid settings for the shaders. With an eye in a liquid and the underwater view on, r_waterwarp's screen warp is
 // off (the post-processing wobbles instead) and Quake's colour shift takes the liquid's colour.
 extern "C" void VR_WaterView(int contents, int* waterwarp)
 {
     water::ensureVolume();
-    water::ensureSampler();
 
     const int actualContents = VR_LiquidContents(cl.worldmodel, r_refdef.vieworg, contents);
     if (actualContents != contents && !worldtrace::isLiquid(actualContents)) // (a flooded crater's: liquid, warped)
@@ -4314,7 +4076,7 @@ extern "C" void VR_WaterView(int contents, int* waterwarp)
 
     r_framedata.water[0]  = za::clamp(vr_water_waves.value, 0.f, 3.f);
     r_framedata.water[1]  = za::clamp(vr_water_fresnel.value, 0.f, 2.f);
-    r_framedata.water[2]  = VR_OpaqueSceneTexture() ? za::clamp(vr_water_refraction.value, 0.f, 3.f) : 0.f;
+    r_framedata.water[2]  = za::clamp(vr_water_refraction.value, 0.f, 3.f);
     r_framedata.water[3]  = za::clamp(vr_water_glints.value, 0.f, 3.f);
     r_framedata.water2[0] = za::clamp(vr_water_lava_glow.value, 0.f, 3.f);
     r_framedata.water2[1] = water::volumeWet ? za::clamp(vr_water_caustics.value, 0.f, 2.f) : 0.f;
@@ -4329,8 +4091,7 @@ extern "C" void VR_WaterView(int contents, int* waterwarp)
         r_framedata.causticsscale[a]  = water::volumeScale[a];
     }
     r_framedata.causticsorigin[3] = water::volumeCell;
-    // The shoreline foam (vr_water_foam); the scene's distances for the refraction and the foam (VR_WaterSceneDepth:
-    // made as liquids draw), if the scene's depth can be read.
+    // Which draws need the depth and the copy of the scene is known after R_PlanWater.
     r_framedata.water3[0] = za::clamp(vr_water_foam.value, 0.f, 2.f);
     for (int i = 0; i < 3; i++) // each liquid's look (water, lava, slime)
     {
@@ -4356,32 +4117,62 @@ extern "C" void VR_WaterView(int contents, int* waterwarp)
     r_framedata.teleportlook[1] = VR_TeleportOpacity();
     // the shimmer over a gate's view fading out over the eye's last units to its plane (LiquidShade; 0: never)
     r_framedata.teleportlook[2] = za::clamp(vr_teleporter_surface_fade.value, 0.f, 4.f) * units::metresToUnits();
-    int viewport[4];
-    R_SceneViewport(viewport);
-    for (int i = 0; i < 4;
-         i++) // (LiquidRefract, LiquidSceneDistance: the targets may be larger than it, dynamic resolution's)
+}
+
+// The direct path keeps depth and colour in the tile. Neither can be sampled there.
+extern "C" int VR_WaterUsesScene(void)
+{
+    return (R_GetEffectiveAlphaMode() == ALPHAMODE_OIT && vr_water_refraction.value > 0.f) ||
+           (vr_water_foam.value > 0.f && (water::foamLook(0).on || water::foamLook(1).on || water::foamLook(2).on));
+}
+
+// R_World_Gather already saw the liquid batches. Through a gate the depth is oblique, so neither the
+// distances nor the refraction can be made there. The caustics' volume is shared by all views.
+extern "C" bool VR_Water_Gather(r_view_t* v)
+{
+    const qvk_rect a      = v->area;
+    const bool     gate   = v->kind == R_VIEW_PORTAL;
+    const bool     sample = !gate && !v->direct;
+    if (!v->wants_opaque)
     {
-        r_framedata.sceneviewport[i] = static_cast<float>(viewport[i]);
+        r_framedata.water[2] = 0.f;
     }
-    r_framedata.portaluv[2] = static_cast<float>(r_refdef.vrect.width) / za::max(viewport[2], 1);
-    r_framedata.portaluv[3] = static_cast<float>(r_refdef.vrect.height) / za::max(viewport[3], 1);
-    // (the views through the gates are drawn at their targets' origin, never at glx, gly: vr_stereo.cpp renderPortal)
-    r_framedata.portaluv[0] = r_refdef.vrect.x - viewport[0] * r_framedata.portaluv[2];
-    r_framedata.portaluv[1] = glheight - r_refdef.vrect.y - r_refdef.vrect.height - viewport[1] * r_framedata.portaluv[3];
-    if (portals::viewing())
+    if (gate)
     {
-        // Through a teleporter the depth is oblique (vr_portals.cpp: VR_PortalClip): the scene's distances can't be
-        // read from it (opaqueSceneDistances: none), so no refraction or foam there.
-        r_framedata.water[2]         = 0.f;
-        r_framedata.water3[0]        = 0.f;
-        r_framedata.causticsscale[3] = 0.f;
+        r_framedata.water3[0]    = 0.f;
+        r_framedata.watercube[3] = 0.f;
     }
-    qvk_tex sceneColor = 0, sceneDepth = 0;
-    int     sceneSamples = 1, sceneViewport[4];
-    VR_SceneTarget(&sceneColor, &sceneDepth, &sceneSamples, sceneViewport);
-    const bool distancesOk = sceneDepth && !(sceneSamples > 1 ? water::distanceFailedMs : water::distanceFailed);
-    r_framedata.causticsscale[3] = (r_framedata.water[2] > 0.f || r_framedata.water3[0] > 0.f) && distancesOk ? 1.f : 0.f;
-    GL_BindNative(GL_TEXTURE7, GL_TEXTURE_3D, water::volumeWet ? water::volumeTex : 0);
+    r_framedata.causticsscale[3] = sample && (v->wants_foam || v->wants_distances) ? 1.f : 0.f;
+    if (water::volumeWet && r_framedata.water2[1] > 0.f)
+    {
+        v->set.image[QVK_VI_LIQUID_VOLUME] = qvk_sample(water::volumeTex, QVK_LINEAR | QVK_BORDER0);
+    }
+    if (r_framedata.watercube[3] > 0.f)
+    {
+        v->set.image[QVK_VI_LIQUID_CUBE] = VR_WaterCubeTexture();
+        if (!v->set.image[QVK_VI_LIQUID_CUBE])
+        {
+            r_framedata.watercube[3] = 0.f;
+        }
+    }
+
+    // Only the drawn part of a target is valid (dynamic resolution, split seats and portal views).
+    r_framedata.sceneviewport[0] = static_cast<float>(a.x);
+    r_framedata.sceneviewport[1] = static_cast<float>(a.y);
+    r_framedata.sceneviewport[2] = static_cast<float>(a.w);
+    r_framedata.sceneviewport[3] = static_cast<float>(a.h);
+    return v->wants_opaque || v->wants_foam || v->wants_distances;
+}
+
+// After the opaque liquids and before OIT. qvk_copy resolves multisampled colour too.
+extern "C" void VR_WaterOpaqueCopy_Between(r_view_t* v)
+{
+    QVR_GPU_PROFILE("refraction resolve");
+    qvk_cmd* const c = qvk_stream_cmd(v->stream);
+    for (int eye = 0; eye < v->eyes; eye++)
+    {
+        qvk_copy(c, v->opaque, 0, eye, v->area.x, v->area.y, v->scene, 0, eye, v->area);
+    }
 }
 
 // Fog_SetupFrame: under water, the liquid's fog (the thicker of it and the map's), the sky wholly fogged.
@@ -4408,13 +4199,6 @@ extern "C" int VR_MapLiquidAlpha(void)
 {
     return vr_map_liquid_alpha.value != 0.f;
 }
-
-// R_DrawBrushModels_Water: how far the opaque scene is, to refract by and for the foam, on unit 8 (0: none).
-extern "C" qvk_tex VR_WaterSceneDepth(int translucent)
-{
-    return water::sceneDistances(translucent != 0);
-}
-
 
 // SCR_UpdateScreen, before the views: a flat screen under water (the post-process warps the window): this frame's 2D
 // layers (a seat's HUD and menu in its tile, the shared menu, console and HUD) keep their coverage in the target's
@@ -4448,24 +4232,26 @@ extern "C" void VR_WaterUiMaskBegin(int clear)
     water::uiMask = true;
     if (clear)
     {
-        glEnable(GL_SCISSOR_TEST);
-        glScissor(glx, gly, glwidth, glheight);
-        glColorMask(GL_FALSE, GL_FALSE, GL_FALSE, GL_TRUE);
-        glClearColor(0.f, 0.f, 0.f, 0.f);
-        glClear(GL_COLOR_BUFFER_BIT);
-        glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
-        glDisable(GL_SCISSOR_TEST);
+        // qvk_clear_rect writes every channel. Write just alpha with the zero-colour full-screen triangle.
+        if (qvk_cmd* const c = R_OpenPass(nullptr))
+        {
+            const qvk_state state{.program = QVK_VIEWBLEND,
+                                  .vertex  = QVK_V_NONE,
+                                  .cull    = QVK_CULL_NONE,
+                                  .z       = QVK_Z_OFF,
+                                  .flags   = QVK_ONLY_A};
+            gfx::fullscreen(c, state, qvk_block_viewblend{}, {glx, gly, glwidth, glheight});
+        }
     }
-    GL_ResetState(); // re-applies the blend, now with VR_CanvasBlend's separate alpha
 }
 
-// After the 2D layer: the usual blend back (the mask stays for the post-process, which reads it).
+// The batch chooses its blend at flush time. Finish it while VR_CanvasBlend still asks for coverage.
 extern "C" void VR_WaterUiMaskEnd(void)
 {
     if (water::uiMaskDrawing)
     {
+        Draw_Flush();
         water::uiMaskDrawing = false;
-        GL_ResetState();
     }
 }
 
@@ -4507,6 +4293,16 @@ extern "C" void VR_WaterSeatDrawn(int seat)
     }
 }
 
+// With the underwater look off only the shared liquid shader's inside/outside flag still matters.
+int qvr::water::viewMedium()
+{
+    if (viewLiquid)
+    {
+        return viewLiquid;
+    }
+    return r_framedata.water2[2] != 0.f ? CONTENTS_WATER : 0;
+}
+
 // The post pass under water: the wobble and blur (postprocess.frag), reading the scene smoothly. Only the scene is in
 // it: the HUD, the menu, the lasers and the wrist's log are drawn over the eye's image after it (vr_stereo.cpp), the
 // wrist gadget and the rest of the world wobble.
@@ -4541,11 +4337,11 @@ extern "C" int VR_PostWater(vr_postwater_t* out)
 {
     const auto draw = [](const glm::vec3& w, const int x, const int y, const int width, const int height)
     {
-        // params' w is the 2D layer's coverage in the target's alpha, water::uiMask: 0 till VR_WaterUiMaskBegin keeps it there again
         vr_postwater_t d{};
         d.params[0]  = w.x;
         d.params[1]  = w.y;
         d.params[2]  = w.z;
+        d.params[3]  = water::uiMask ? 1.f : 0.f; // leave pixels covered by the UI unwarped
         d.scissor[0] = x;
         d.scissor[1] = y;
         d.scissor[2] = width;

@@ -210,8 +210,8 @@ extern "C"
     int VR_WaterPostProcess(void); // GL_NeedsPostprocess: a flat screen's view under water needs the post-process (its wobble)
     int VR_MapLiquidAlpha(
         void); // R_UpdateLiquidAlpha: nonzero if a map's own liquid alphas (worldspawn) win over the settings (vr_map_liquid_alpha)
-    qvk_tex VR_WaterSceneDepth(
-        int translucent); // liquids drawn: how far the opaque scene is, to refract by and for the foam (0: none)
+    int VR_WaterUsesScene(void); // direct eyes cannot sample the scene for refraction or foam
+    void VR_EyePostWater(void* block, const struct r_view_s* v); // VR_PostDraw: each eye's wobble in the postprocess block
     void VR_WaterMarkVis(
         const unsigned char* vis); // R_MarkSurfaces: the geometric waves' mesh faces seen this view (vis: the PVS, null all)
     int VR_WaterMeshActive(void); // R_DrawBrushModels_Water: nonzero to draw the world's liquids from that mesh
@@ -807,13 +807,6 @@ extern "C"
                             struct gltexture_s**    fullbright,
                             float extmat[4]); // R_AddBModelCall: the maps drawn; CF_SPECMAP if a specular map
 
-    // The scene's targets, for the module's passes over it (vr_gfx_gl.cpp; Ironwail's framebufs).
-    qvk_tex VR_OpaqueSceneTexture(void); // the opaque scene's colours translucent liquids can read (0: none)
-    void    VR_BindOpaqueScene(void);    // R_DrawBrushModels_Water: ... on unit 6, resolved first with MSAA
-    void    VR_SceneTarget(qvk_tex* color,
-                           qvk_tex* depth,
-                           int*     samples,
-                           int      viewport[4]); // the scene's textures (0: the window's), samples and viewport
     void VR_NativeTextureDeleted(qvk_tex texnum); // GL_DeleteNativeTexture: framebuffers kept with it attached deleted
                                                   // (a name GL hands out again is another texture)
 
