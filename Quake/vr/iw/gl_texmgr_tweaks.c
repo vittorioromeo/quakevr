@@ -87,7 +87,7 @@ void TexMgr_RebakeTweak (int id, qboolean colours, qboolean relief)
 	if (!id || isDedicated || !gltextures_base)
 		return;
 	VR_LoadJobsJoin (); // (a normal map on a job uploaded first)
-	in_reload_images = true; // no texture freed under the walks (see TexMgr_ReloadImages)
+	in_reload_images = true; // no texture freed under the walks
 	if (relief)
 		for (glt = active_gltextures; glt; glt = glt->next) // (one made on the way goes in front: not met)
 			if (texmgr_tweak[glt - gltextures_base] == id && normalmap_kind[glt - gltextures_base] == NORMALMAP_NONE)

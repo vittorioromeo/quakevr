@@ -15,3 +15,8 @@ One line a landed piece, newest last, written by `Misc/quakevr/vulkan/vk_land.sh
 | 12-26 06:00 | A5 | cb5ac58fac | Shared headers name qvk images, textures and views instead of OpenGL's numbers; eyeshot lives in vr_stereo.cpp; ledger.py --headers guards it |
 | 12-26 06:52 | B5 | 99b97717f0 | All 196 shader texts use the prelude's forms, proven equal to GL's for both eyes; both packs make every pipeline without a validation error |
 | 12-26 07:22 | B2 | 2b01b6d7f7 | The core draws: passes and their steps, descriptors, pipelines with their warm list and file, draws and dispatches, compared with the CPU's pictures on four devices |
+| 12-26 07:54 | M1 | 9f10eb242e | merge_next.py merges next daily, sorts, builds and names what is left; next 7de6d55636 is in, the reference stands there |
+| 12-26 08:04 | B3 | f6e56a8062 | The checker, copies, later reads, queries, labels, vr_dump, and the recorder with its replayer stand, tested with real draws under the validation layer |
+| 12-26 08:37 | C4 | 8aea657db6 | gfx:: draws on Vulkan in passes of one eye or both: triangles, tubes, particles, render targets, canvases; without eyes the runtime's panel shows this frame's canvas |
+| 12-26 08:52 | C1 | a8f64e8011 | The renderer's passes stand: views, order, targets that go when idle, the window's post pass with its wobble under water, vr_allpasses and allpasses.py to check them |
+| 12-26 09:10 | C3 | 63801d9a67 | The engine's textures are Vulkan images, equal to OpenGL's in every level and loaded no slower; the software look's palette too |

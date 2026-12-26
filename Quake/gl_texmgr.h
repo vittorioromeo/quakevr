@@ -156,7 +156,6 @@ int TexMgr_SetTweakScope (int id); // QVR (textweaks; vr/iw/gl_texmgr_tweaks.c):
 int TexMgr_TweakOf (const gltexture_t *glt); // QVR (textweaks): ... whose one is
 void TexMgr_RebakeTweak (int id, qboolean colours, qboolean relief); // QVR (textweaks): ... uploaded again with its look, in place
 void TexMgr_Init (void);
-void TexMgr_DeleteTextureObjects (void);
 void TexMgr_ApplySettings (void);
 void TexMgr_SetCanvasBias (float bias); // QVR: what QVK_CANVAS_BIAS means, from the frame after the next TexMgr_ApplySettings on
 qboolean TexMgr_UsesFilterOverride (void);
@@ -168,7 +167,6 @@ gltexture_t *TexMgr_LoadImage (qmodel_t *owner, const char *name, int width, int
 gltexture_t *TexMgr_LoadImageEx (qmodel_t *owner, const char *name, int width, int height, int depth, enum srcformat format,
 			       byte *data, const char *source_file, src_offset_t source_offset, unsigned flags);
 void TexMgr_ReloadImage (gltexture_t *glt, int shirt, int pants);
-void TexMgr_ReloadImages (void);
 qboolean TexMgr_GrowLightmap (gltexture_t *glt, int height, byte *data); // QVR (brushgrow): taller, its rows kept on the GPU
 void TexMgr_ReloadNobrightImages (void);
 

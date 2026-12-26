@@ -143,7 +143,7 @@ bool drawnAs(int num, DrawnAs& out)
         out.scaleOrigin = net->scaleOrigin;
         out.offset      = net->offset;
     }
-    out.size  = ENTSCALE_DECODE(e.scale);
+    out.size = ENTSCALE_DECODE(e.scale);
     // Only a limb uses frame as its root. Other outlines always use pose zero.
     out.frame = e.frame && ZA_STRSTR(out.model->name, limbmodel::suffix) ? e.frame : 0;
     return true;

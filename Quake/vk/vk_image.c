@@ -1195,12 +1195,12 @@ void vk_images_close (void)
 		vkDestroySampler (vk.device, samplers[k], NULL);
 	free (freeplaces);
 	free (touched);
-	free (places);
 	free (placeof);
-	freeplaces = touched = NULL;
-	places = NULL;
 	placeof = NULL;
 	maxplaceof = 0;
+	free (places);
+	freeplaces = touched = NULL;
+	places = NULL;
 	numfreeplaces = maxfreeplaces = nextplace = 0;
 	numtouched = maxtouched = numsamplers = 0;
 	memset (dummies, 0, sizeof (dummies));

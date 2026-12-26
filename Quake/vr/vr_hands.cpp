@@ -815,9 +815,9 @@ void placeTracked(const TrackingState& t, float m2u, float seatedLift)
     // eyes are the flat slide's -- the view, the hands and the body hung from the head all with it, as the flat slide's
     // crouch lowers its head (placeFlat); the head's own moves stay one to one on top. Its height (headHeight) with it,
     // so the body's floor stays the box's.
-    const glm::vec3   eyesTracked = 0.5f * (frame.eyes[0].pose.position + frame.eyes[1].pose.position) +
-                                    glm::vec3{0.f, seatedLift, 0.f};
-    const float       slideDrop   = slide::viewDrop(
+    const glm::vec3 eyesTracked = 0.5f * (frame.eyes[0].pose.position + frame.eyes[1].pose.position) +
+                                  glm::vec3{0.f, seatedLift, 0.f};
+    const float     slideDrop   = slide::viewDrop(
         base.z + (quakeFromTracking(eyesTracked - floorBelowHead) * m2u).z - rig().state.playerOrigin.z);
     base.z -= slideDrop;
     const auto toWorld = [&](const glm::vec3& trackingPos)

@@ -109,8 +109,11 @@ bool RenderTarget::ensure(const int w, const int h, const RenderTargetFormat& fo
     {
         wanted++;
     }
-    if (tex && width == w && height == h && levels == wanted && qvk_image_info(image)->format == format.format)
+    const auto sampler = static_cast<qvk_sampler>(format.sampler | (wanted > 1 ? QVK_MIP_LINEAR : 0));
+    if (tex && width == w && height == h && levels == wanted && qvk_image_info(image)->format == format.format &&
+        (!format.stored || (qvk_image_info(image)->use & QVK_STORED)))
     {
+        tex = qvk_sample(image, sampler); // (another sampler needs no other image)
         return true;
     }
     if (w < 1 || h < 1 || w > qvk_device()->max_image || h > qvk_device()->max_image)
@@ -126,7 +129,7 @@ bool RenderTarget::ensure(const int w, const int h, const RenderTargetFormat& fo
                               .levels = wanted,
                               .use = static_cast<uint32_t>(QVK_DRAWN | QVK_COPIED | (format.stored ? QVK_STORED : 0))};
     image  = qvk_image_create(&desc);
-    tex    = qvk_sample(image, static_cast<qvk_sampler>(format.sampler | (wanted > 1 ? QVK_MIP_LINEAR : 0)));
+    tex    = qvk_sample(image, sampler);
     width  = w;
     height = h;
     levels = wanted;
@@ -206,6 +209,17 @@ void renderTargetTest()
                       qvk_image_info(target.image)->format == QVK_RGBA8,
                   name,
                   "another format of the same size is not made");
+
+    const qvk_image last8 = target.image;
+    (void)t.check(target.ensure(64, 32, {.sampler = QVK_NEAREST, .mipmaps = true}, "target test") &&
+                      target.image.id == last8.id &&
+                      target.tex == qvk_sample(last8, static_cast<qvk_sampler>(QVK_NEAREST | QVK_MIP_LINEAR)),
+                  name,
+                  "another sampler: the same image, read by it");
+    (void)t.check(target.ensure(64, 32, {.mipmaps = true, .stored = true}, "target test") &&
+                      target.image.id != last8.id && (qvk_image_info(target.image)->use & QVK_STORED),
+                  name,
+                  "an image for dispatches is not made");
 
     const float far0 = 0.25f;
     float       z    = 0.f;

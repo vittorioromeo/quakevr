@@ -17,7 +17,7 @@ typedef struct r_view_s {
     qvk_image    rate, clusters;                               // clusters: this view's own light grid (3D RG32UI, 64 deep for two eyes: z + QVR_VIEW * LIGHT_TILES_Z)
     qvk_view     set;                                          // descriptor set 0, filled by the gathers, final when the first pass opens
     bool         oit /* V4: something translucent is in sight and R_GetEffectiveAlphaMode says OIT; else R_HOOKS_OIT draws blended, in V5 */, wants_distances, wants_opaque, wants_late_distances /* soft sprites wrote depth */; // filled by the gathers: which of the optional passes exist. A direct view's stay false
-    bool         wants_foam /* opaque liquids read the distances: V1a. wants_distances is for whoever reads them later */, wants_halfparticles /* V3's second pass */, wants_under /* V5u */;
+    bool         wants_foam /* opaque liquids read the distances: V1a. wants_distances is for whoever reads them later */, wants_halfparticles /* V3's second pass; then the sun volume and VR_SceneTranslucent draw in a pass of V5's that reads its depth */, wants_under /* V5u */, wants_solid_ghost /* R_AliasTranslucent draws depth: V4's is writable */;
     bool         finish;                                       // direct alone, by whoever sets the view up: the chain ends in step 3 (VR_Finish_Draw)
     float        viewproj[2][16], origin[2][3];                // one or two eyes, as QVK_VB_EYES has them
     float        frustum[4][4];                                // normal (inwards), distance: all culling, CPU and GPU; it holds both eyes. The PVS is both eyes', a back-face test asks both origins
@@ -64,7 +64,8 @@ void VR_UiDraw (qvk_cmd *c, const r_view_t *v);                // over it: HUD, 
 typedef struct { qvk_image scene, zbuffer, resolved, depth1x, motion; } r_targets_t;     // zeroed: none yet
 enum { R_TARGET_MOTION = 1 /* TAA, DLSS */, R_TARGET_TILE = 2 /* direct, with v->finish: the scene is a tile image of ours, step 3 alone writes the output */ };
 void R_ViewTargets (r_view_t *v, r_targets_t *t, int width, int height, qvk_format color, uint32_t flags); // fills scene to motion, by eyes, samples, direct and output, which are set. width, height: the images' size, of which v->area is drawn
-void R_FreeTargets (r_targets_t *t);
+void R_FreeTargets (r_targets_t *t);                            // by their owner when the view goes, and when its feature does: Vulkan backs all of it
+void R_TrimTargets (void);                                     // host.c, once a frame: frees the side targets, the window's and the cameras' of gl_rmain.c that no view used for 300 frames
 void R_DrawRound (r_view_t *views, int count);                 // one round's views and those through their gates: R_HOOKS_FRAME, then R_SetupView and R_DrawView for each
 void R_SetupView (r_view_t *v);                                // gl_rmain.c: what is still kept in globals of the view that is drawn next (r_origin, r_viewleaf, r_framedata ...)
 void R_ViewUploads (r_view_t *v, bool gathered);               // gl_rmain.c: its blocks and lights into v->set: the ranges before the gathers, the contents after them

@@ -199,15 +199,17 @@ static void Mesh (qvk_cmd *c, const qvk_state *s, qvk_range poses)
 	DrawState (c, s, &b, sizeof (b), storage, 2);
 }
 
-static void Dispatch (qvk_cmd *c, qvk_range out, qvk_image display)
+static void DispatchOf (qvk_cmd *c, qvk_range out, qvk_image display, uint32_t groups)
 {
 	const qvk_block_forms_store b = {.Source_ = qvk_sample (picture, QVK_NEAREST)};
 	const qvk_bind				storage[] = {{0, {data, 0, 256}}, {6, out}};
 	const qvk_bind_image		images[] = {{0, display, 0}, {1, stored, 0}, {2, grid, 0}};
 	const qvk_dispatch_desc		d = {
-			.program = QVK_FORMS_STORE, .block = &b, .blocksize = sizeof (b), .storage = storage, .numstorage = 2, .images = images, .numimages = 3, .x = 1, .y = 1, .z = 1};
+			.program = QVK_FORMS_STORE, .block = &b, .blocksize = sizeof (b), .storage = storage, .numstorage = 2, .images = images, .numimages = 3, .x = groups, .y = 1, .z = 1};
 	vk_check_dispatch (c, &d);
 }
+
+static void Dispatch (qvk_cmd *c, qvk_range out, qvk_image display) { DispatchOf (c, out, display, 1); }
 
 static void Late (void)
 {
@@ -226,6 +228,7 @@ static void Late (void)
 	Textures (c, &b);
 
 	RIGHT (Dispatch (qvk_stream_cmd (QVK_BEFORE), other, stored)); // beside what the draws read
+	RIGHT (DispatchOf (qvk_stream_cmd (QVK_BEFORE), space, display, 0)); // no groups: it writes nothing
 	FAULT (Dispatch (qvk_stream_cmd (QVK_BEFORE), (qvk_range) {space.buf, space.ofs + 512, 256}, stored), "the dispatch writes 256 bytes at",
 		   "the pass \"a test's pass\" with forms_mesh");
 	FAULT (Dispatch (qvk_stream_cmd (QVK_BEFORE), other, display), "writes the image \"a display\"", "the pass \"a test's pass\" with forms_textures reads");
@@ -366,6 +369,8 @@ static void Runtime (void)
 	qvk_image			 wrapped = qvk_image_wrap (vk_image (behind)->image, &d, vk_image (behind)->format, vk_image (behind)->home);
 	qvk_image			 tiled = Image ("the tile's depth", QVK_D24_S8, QVK_2D_ARRAY, 16, 2, 1, QVK_DRAWN | QVK_TILE | QVK_TILE_READ);
 	const uint32_t		 rows[4] = {0};
+	const byte			 full[4] = {vk_on11 ? 255 : 0, vk_on11 ? 255 : 0};
+	qvk_image			 rate;
 	const qvk_state		 tile = {.program = QVK_FORMS_TILE, .cull = QVK_CULL_NONE}, sky = {.program = QVK_FORMS_MESH, .z = QVK_Z_WRITE, .stencil = QVK_ST_MARK_SKY};
 	const qvk_state		 glass = {.program = QVK_FORMS_MESH_AT (0, 0, 0, 1), .z = QVK_Z_WRITE, .blend = QVK_BLEND_ALPHA}, smoke = {.program = QVK_FORMS_MESH, .z = QVK_Z_TEST, .blend = QVK_BLEND_ALPHA};
 	const qvk_state		 always = {.program = QVK_FORMS_MESH, .z = QVK_Z_ALWAYS_WRITE};
@@ -432,8 +437,24 @@ static void Runtime (void)
 	RIGHT (Mesh (c, &mesh, poses));
 	RIGHT (Mesh (c, &mesh, poses));
 	qvk_pass_end (c);
+
+	// The CPU reads a density map as the pass begins; a card's rates are read by the GPU, after every upload.
+	rate = Image ("a density map", vk_on11 ? QVK_RG8 : QVK_R8UI, QVK_2D, 1, 1, 1, QVK_DRAWN | QVK_RATE);
+	p[0] = (qvk_pass) {.name = "foveated", .color = {{.image = target, .load = QVK_CLEAR}}, .rate = rate};
+	qvk_image_write (rate, 0, 0, (qvk_rect) {0, 0, 1, 1}, full, 0);
+	FAULT (c = qvk_pass_begin (QVK_VIEWS, p, 1), "the density map \"a density map\" was written just now", "in the pass \"foveated\" (VIEWS, step 1 of 1)");
+	qvk_pass_end (c);
+	qvk_frame_end ();
+	RIGHT (c = qvk_pass_begin (QVK_VIEWS, p, 1));
+	qvk_pass_end (c);
+	qvk_frame_end ();
+	vk_caps.tiler = false;
+	qvk_image_write (rate, 0, 0, (qvk_rect) {0, 0, 1, 1}, full, 0);
+	RIGHT (c = qvk_pass_begin (QVK_VIEWS, p, 1));
+	qvk_pass_end (c);
 	vk_caps.tiler = tiler;
 	qvk_frame_end ();
+	qvk_image_destroy (&rate);
 	qvk_image_unwrap (&wrapped);
 	qvk_image_destroy (&behind);
 	qvk_image_destroy (&tiled);

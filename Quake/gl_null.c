@@ -2137,6 +2137,8 @@ void GL_CreateFrameBuffers (void)
 	int scenew = q_max (1, (int) ceilf (width * factor));
 	int sceneh = q_max (1, (int) ceilf (height * factor));
 	framebufs.token = token;
+	framebufs.width = width;
+	framebufs.height = height;
 	framebufs.scene_width = scenew;
 	framebufs.scene_height = sceneh;
 	framebufs.scene_factor = factor;

@@ -122,6 +122,7 @@ typedef struct {
 	uint32_t	 id;
 	uint32_t	 levels; // written since it was made
 	uint32_t	 round;	 // that the reads are of
+	uint32_t	 wrote;	 // the last round that wrote it
 	imageread_t *reads;
 	int			 count, most;
 	uint32_t	 full;	 // levels that hold something in every layer: a clear is nothing
@@ -202,7 +203,7 @@ static imagenote_t *ImageNote (qvk_image i)
 		n->id = i.id;
 		n->levels = 0;
 		n->nostencil = false;
-		n->round = 0;
+		n->round = n->wrote = 0;
 	}
 	if (n->round != roundnumber)
 		n->count = 0;
@@ -365,6 +366,7 @@ static void WroteImage (const qvk_cmd *c, qvk_image i, part_t part, bool clears,
 	int					  k;
 	n->levels |= part.levels;
 	n->nostencil = false;
+	n->wrote = roundnumber;
 	for (k = 0; k < n->count; k++)
 		if (n->reads[k].readers & late && Meet (&n->reads[k].part, &part) && (Whole (d, &part) || Holds (n, d, &part)))
 		{
@@ -733,6 +735,17 @@ static void TargetDone (qvk_cmd *c, const qvk_target *t, const qvk_pass *p, bool
 	slot->lost = whole; // (of a part the pink must do)
 }
 
+static void CheckRate (const qvk_cmd *c)
+{
+	const qvk_image		 i = c->chain[0].rate;
+	const vk_image_slot *slot = i.id ? vk_image (i) : NULL;
+	if (!slot || !slot->ours)
+		return;
+	ReadsImage (c, i, Part (&slot->desc, 0, -1, NULL), 1, false, What ("the pass's rate%s", "", 0));
+	if (vk_caps.tiler && ImageNote (i)->wrote == roundnumber) // (a density map; elsewhere the GPU reads it)
+		vk_error ("the density map \"%s\" was written just now, and the CPU reads it as the pass begins: it still has its old content. Fill it some frames before", slot->name);
+}
+
 static void SceneAgain (const qvk_cmd *c)
 {
 	const qvk_target *t = &c->chain[c->steps - 1].color[0];
@@ -787,6 +800,8 @@ static void PassBegins (qvk_cmd *c)
 			}
 		}
 	}
+	beginning = 0;
+	CheckRate (c);
 	beginning = c->steps - 1;
 	SceneAgain (c);
 	beginning = -1;
@@ -939,6 +954,8 @@ void vk_check_dispatch (qvk_cmd *c, const qvk_dispatch_desc *d)
 	lastprogram = d->program;
 	if (vk_recording)
 		vk_record_dispatch (c, d);
+	if (!d->indirect.size && (!d->x || !d->y || !d->z)) // (nothing runs)
+		return;
 	if (!vk_checking || !CheckProgram (c, d->program, d->block, d->blocksize, d->storage, d->numstorage, "the dispatch"))
 		return;
 	p = vk_programs (&count) + d->program;

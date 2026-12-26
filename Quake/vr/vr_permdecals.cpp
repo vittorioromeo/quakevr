@@ -1201,7 +1201,7 @@ void uploadTableRing()
     else if (hi > lo)
     {
         const za::SizeT n = hi - lo;
-        gfx::update(b, map.table.data() + lo, lo * sizeof(za::U32), n * sizeof(za::U32));
+        gfx::update(b, map.table.data(), lo * sizeof(za::U32), n * sizeof(za::U32));
         counts.tableBytes += static_cast<long long>(n * sizeof(za::U32));
     }
     r.all[k] = false;
@@ -1246,7 +1246,7 @@ void uploadTable()
                 last = pending.table[i];
             }
             const za::SizeT n = static_cast<za::SizeT>(last - first) + 1;
-            gfx::update(tableBuffer, map.table.data() + first, first * sizeof(za::U32), n * sizeof(za::U32));
+            gfx::update(tableBuffer, map.table.data(), first * sizeof(za::U32), n * sizeof(za::U32));
             counts.tableBytes += static_cast<long long>(n * sizeof(za::U32));
         }
     }

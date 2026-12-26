@@ -279,6 +279,13 @@ static void Faults (void)
 	c = qvk_stream_cmd (QVK_VIEWS);
 	qvk_label_begin (c, "a group");
 	FAULT (qvk_frame_end (), "a group", "qvk_label_end is missing");
+	// A pass that was refused: what is asked of it does nothing.
+	before = vk_errors;
+	qvk_label_begin (NULL, "nowhere");
+	b = qvk_query_begin (NULL, QVK_Q_SAMPLES, "nowhere");
+	qvk_query_end (NULL, b);
+	qvk_label_end (NULL);
+	vk_check (!b.id && vk_errors == before, "queries and labels of no pass: %s", vk_errortext);
 	Con_SafePrintf ("queries: %u faults on purpose, each said in words\n", faults);
 }
 

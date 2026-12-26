@@ -347,7 +347,7 @@ static qvk_image RateMap (int width, int height, int views)
 	const int		 texel = vk_on11 ? 32 : 16, w = (width + texel - 1) / texel, h = (height + texel - 1) / texel, bytes = vk_on11 ? 2 : 1;
 	const qvk_image_desc d = {.name = "replay: foveation", .format = vk_on11 ? QVK_RG8 : QVK_R8UI, .kind = views == 2 ? QVK_2D_ARRAY : QVK_2D, .width = w, .height = h, .layers = views,
 							  .use = QVK_DRAWN | USE_RATE};
-	byte *rows;
+	byte *rows, texel0[4];
 	int	  i, x, y;
 	for (i = 0; i < numratemaps; i++)
 		if (ratemaps[i].width == width && ratemaps[i].height == height && ratemaps[i].views == views)
@@ -369,6 +369,8 @@ static qvk_image RateMap (int width, int height, int views)
 	for (y = 0; y < views; y++)
 		qvk_image_write (ratemaps[i].image, 0, y, (qvk_rect) {0, 0, w, h}, rows, 0);
 	free (rows);
+	if (vk_on11) // the CPU reads a density map as the pass begins: the GPU must have filled it by then
+		qvk_read (ratemaps[i].image, 0, 0, (qvk_rect) {0, 0, 1, 1}, QVK_FMT_NONE, texel0);
 	numratemaps++;
 	return ratemaps[i].image;
 }

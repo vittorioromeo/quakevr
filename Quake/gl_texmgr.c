@@ -194,7 +194,7 @@ static void TexMgr_DescribeTextureModes_f (void) // QVR: Vulkan
 /*
 ===============
 TexMgr_SamplerOf -- the sampler of a texture's flags: forced nearest or linear, else gl_texturemode's (QVK_BY_MODE, so // QVR: Vulkan
-that a change of it changes no texture), or the smooth one of TexMgr_FilterMode
+that a change of it changes no texture), or the smooth one (TexMgr_FilterSmooth)
 ===============
 */
 static qvk_sampler TexMgr_SamplerOf (gltexture_t *glt) // QVR: Vulkan
@@ -354,7 +354,7 @@ qboolean TexMgr_UsesFilterOverride (void)
 // QVR BEGIN: the mipmapped textures drawn nearest (TexMgr_NearestKind)
 /*
 ===============
-TexMgr_NearestKind -- QVR: the mipmapped textures drawn nearest (gl_texturemode GL_NEAREST*, as TexMgr_FilterMode
+TexMgr_NearestKind -- QVR: the mipmapped textures drawn nearest (gl_texturemode GL_NEAREST*, as TexMgr_SamplerOf
 picks): 0 none, 1 Quake's own (the image files and normal maps smooth: vr_texture_smooth 1), 2 every one
 (vr/vr_permdecals.cpp: the permanent decals read on their texels)
 ===============
@@ -513,13 +513,16 @@ static void TexMgr_Imagelist_f (void)
 /*
 ===============
 TexMgr_ReadLevel -- QVR: a level of a texture (of its face or layer) as the GPU holds it, as RGBA bytes: what a normal
-map of two channels lacks reads as blue 0, alpha 255. false: it has no image
+map of two channels lacks reads as blue 0, alpha 255. false, and said: it has no image, or the read failed
 ===============
 */
 static qboolean TexMgr_ReadLevel (const gltexture_t *glt, int level, int layer, byte *out)
 {
 	const qvk_rect all = {0, 0, q_max (glt->width >> level, 1), q_max (glt->height >> level, 1)};
-	return glt->image.id && qvk_read (glt->image, level, layer, all, QVK_RGBA8, out);
+	if (glt->image.id && qvk_read (glt->image, level, layer, all, QVK_RGBA8, out))
+		return true;
+	Con_Printf ("TexMgr_ReadLevel: FAIL \"%s\", level %d, layer %d: not read\n", glt->name, level, layer);
+	return false;
 }
 // QVR END
 /*
@@ -548,6 +551,7 @@ static void TexMgr_Imagedump_f (void)
 	{
 		int channels = (glt->flags & TEXPREF_HASALPHA) ? 4 : 3;
 		int layers = glt->flags & TEXPREF_CUBEMAP ? 6 : glt->depth, layer, i; // QVR: Vulkan
+		qboolean read = true; // QVR
 		size_t texels = (size_t) glt->width * glt->height;
 
 		if (!glt->image.id || (filter && !q_strcasestr (glt->name, filter))) // QVR: Vulkan
@@ -562,8 +566,13 @@ static void TexMgr_Imagedump_f (void)
 		if (!buffer)
 // QVR BEGIN: Vulkan
 			Sys_Error ("TexMgr_Imagedump_f: out of memory (%dx%dx%d)", glt->width, glt->height, layers);
-		for (layer = 0; layer < layers; layer++)
-			TexMgr_ReadLevel (glt, 0, layer, buffer + texels * 4 * layer);
+		for (layer = 0; layer < layers && read; layer++)
+			read = TexMgr_ReadLevel (glt, 0, layer, buffer + texels * 4 * layer);
+		if (!read)
+		{
+			VR_HeapFree (buffer);
+			continue;
+		}
 		if (channels == 3)
 			for (i = 1; i < (int) (texels * layers); i++)
 				memmove (buffer + 3 * i, buffer + 4 * i, 3);
@@ -683,7 +692,8 @@ gltexture_t *TexMgr_NewTexture (void)
 	return glt;
 }
 
-//ericw -- workaround for preventing TexMgr_FreeTexture during TexMgr_ReloadImages
+//ericw -- no texture is freed by TexMgr_FreeTexture while others are reloaded: with an almost full hunk TexMgr_ReloadImage // QVR
+// has cache items freed, which frees their textures: the active_gltextures list would be corrupted under the walk // QVR
 static qboolean in_reload_images;
 
 // QVR BEGIN: a skin's normal map made on a job (vr/vr_normalmaps.cpp "VR_SkinNormalsPost"): TexMgr_LoadNormalMap
@@ -800,22 +810,6 @@ void TexMgr_FreeTexturesForOwners (qboolean (*match) (const qmodel_t *owner))
 	}
 }
 // QVR END
-
-/*
-================
-TexMgr_DeleteTextureObjects
-================
-*/
-void TexMgr_DeleteTextureObjects (void)
-{
-	gltexture_t *glt;
-
-	TexMgr_VariantsDropAll (); // QVR (splitprof): the images kept aside too
-	for (glt = active_gltextures; glt; glt = glt->next)
-	{
-		TexMgr_DeleteImage (glt); // QVR: Vulkan
-	} // QVR: Vulkan
-}
 
 #include "vr/iw/gl_texmgr_samplertest.c" // QVR: vr_tex_sampler_test
 /*
@@ -2048,32 +2042,6 @@ void TexMgr_ReadHeights (gltexture_t *nm)
 // QVR END
 
 #include "vr/iw/gl_texmgr_tweaks.c" // QVR (textweaks): a map texture's look baked into its texels
-/*
-================
-TexMgr_ReloadImages -- reloads all texture images. called only by vid_restart
-================
-*/
-void TexMgr_ReloadImages (void)
-{
-	gltexture_t *glt;
-	VR_LoadJobsJoin (); // QVR: the skins' normal maps made on jobs uploaded first (vr/vr_normalmaps.cpp)
-
-// ericw -- tricky bug: if the hunk is almost full, an allocation in TexMgr_ReloadImage
-// triggers cache items to be freed, which calls back into TexMgr to free the
-// texture. If this frees 'glt' in the loop below, the active_gltextures
-// list gets corrupted.
-// A test case is jam3_tronyn.bsp with -heapsize 65536, and do several mode
-// switches/fullscreen toggles
-// 2015-09-04 -- Cache_Flush workaround was causing issues (http://sourceforge.net/p/quakespasm/bugs/10/)
-// switching to a boolean flag.
-	in_reload_images = true;
-
-	for (glt = active_gltextures; glt; glt = glt->next) // QVR: Vulkan
-		TexMgr_ReloadImage (glt, -1, -1); // QVR: Vulkan
-
-	in_reload_images = false;
-}
-
 // QVR BEGIN: the sights' textures reloaded by name (vr_sights.cpp)
 /*
 ================
@@ -2087,7 +2055,7 @@ void TexMgr_ReloadImagesNamed (const char *prefix)
 	size_t len = strlen (prefix);
 	VR_LoadJobsJoin (); // QVR: the skins' normal maps made on jobs uploaded first (vr/vr_normalmaps.cpp)
 
-	in_reload_images = true; // no texture freed under the walk (see TexMgr_ReloadImages)
+	in_reload_images = true; // no texture freed under the walk
 	for (glt = active_gltextures; glt; glt = glt->next)
 		if (!q_strncasecmp (glt->name, prefix, (int) len))
 			TexMgr_ReloadImage (glt, -1, -1);
@@ -2124,7 +2092,7 @@ void TexMgr_SwapImagesNamed (const char *const *prefixes, int numprefixes, unsig
 				}
 	}
 
-	in_reload_images = true; // no texture freed under the walk (see TexMgr_ReloadImages)
+	in_reload_images = true; // no texture freed under the walk
 	for (i = 0; i < texmgr_swapnum; i++)
 	{
 		gltexture_t *glt = texmgr_swaplist[i];

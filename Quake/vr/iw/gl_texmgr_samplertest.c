@@ -4,7 +4,8 @@
 //
 // Two readings of the same texture are compared: what OpenGL's texture parameters were set to (TexMgr_SetFilterModes as
 // it was before the port, written out in SamplerWas), and what TexMgr_SamplerOf's sum means to the core (SamplerIs, the
-// rules of qvk.h). That the core's samplers do what they mean: -vkselftest samples with each.
+// rules of qvk.h). That the core's samplers do what they mean: -vkselftest samples with each; that the settings reach
+// the core: vr_vk_samplers (textures_check.py samplers).
 
 typedef struct
 {
@@ -34,7 +35,7 @@ static samplerstate_t SamplerWas (unsigned flags, int mode, qboolean smooth)
 	}
 	else // the mode's magnification for both
 		s.mag = s.min = mode >= 3;
-	s.clamp = (flags & TEXPREF_CLAMP) != 0;
+	s.clamp = (flags & (TEXPREF_CLAMP | TEXPREF_CUBEMAP)) != 0; // (GL_TEXTURE_CUBE_MAP_SEAMLESS: a cube's edges never wrapped)
 	return s;
 }
 
@@ -63,6 +64,13 @@ static const struct
 	{TEXPREF_NEAREST | TEXPREF_CLAMP, "NEAREST CLAMP"},
 	{TEXPREF_LINEAR | TEXPREF_CLAMP, "LINEAR CLAMP"},
 	{TEXPREF_MIPMAP | TEXPREF_CLAMP, "MIPMAP CLAMP"},
+	{TEXPREF_CUBEMAP, "CUBEMAP"},
+	{TEXPREF_CUBEMAP | TEXPREF_LINEAR, "CUBEMAP LINEAR"},
+	{TEXPREF_CUBEMAP | TEXPREF_MIPMAP, "CUBEMAP MIPMAP"},
+	{TEXPREF_CUBEMAP | TEXPREF_MIPMAP | TEXPREF_LINEAR, "CUBEMAP MIPMAP LINEAR"},
+	{TEXPREF_ARRAY, "ARRAY"},
+	{TEXPREF_ARRAY | TEXPREF_NEAREST | TEXPREF_CLAMP, "ARRAY NEAREST CLAMP"},
+	{TEXPREF_ARRAY | TEXPREF_MIPMAP, "ARRAY MIPMAP"},
 };
 
 /*

@@ -124,6 +124,7 @@ void TexMgr_UploadCheck_f (void)
 		const char *c;
 		byte *buffer;
 		int level;
+		qboolean read = true;
 		if ((glt->flags & (TEXPREF_CUBEMAP | TEXPREF_ARRAY)) || !glt->image.id)
 			continue;
 		buffer = (byte *) VR_HeapMalloc ((size_t) glt->width * glt->height * 4);
@@ -131,18 +132,22 @@ void TexMgr_UploadCheck_f (void)
 			Sys_Error ("TexMgr_UploadCheck_f: out of memory (%dx%d)", glt->width, glt->height);
 		for (c = glt->name; *c; c++)
 			h = (h ^ (byte) *c) * 1099511628211ull;
-		for (level = 0; level < n; level++)
+		for (level = 0; level < n && read; level++)
 		{
 			const int size[2] = {q_max (glt->width >> level, 1), q_max (glt->height >> level, 1)};
 			const size_t bytes = (size_t) size[0] * size[1] * 4;
 			size_t i;
-			TexMgr_ReadLevel (glt, level, 0, buffer);
+			read = TexMgr_ReadLevel (glt, level, 0, buffer);
+			if (!read)
+				break;
 			for (i = 0; i < sizeof (size); i++)
 				h = (h ^ ((const byte *) size)[i]) * 1099511628211ull;
 			for (i = 0; i < bytes; i++)
 				h = (h ^ buffer[i]) * 1099511628211ull;
 		}
 		VR_HeapFree (buffer);
+		if (!read) // (said, and left out)
+			continue;
 		if (list)
 			Con_Printf ("  %s: %d levels %016llx sampler %d\n", glt->name, n, h, TexMgr_SamplerOf (glt));
 		sum += h;

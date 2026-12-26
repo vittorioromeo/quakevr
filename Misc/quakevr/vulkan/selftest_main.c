@@ -289,6 +289,10 @@ void SDL_RestoreWindow (SDL_Window *window) { (void) window; }
 Uint32 SDL_GetWindowFlags (SDL_Window *window) { return window ? 0 : 0; }
 const char *SDL_GetError (void) { return "no SDL here"; }
 
+#ifdef QVR_REPLAY
+int VK_Replay (void); // replay/replay.c
+#endif
+
 // What the pipelines' threads and their file need beside (vk_pipeline.c).
 int	 com_numbasedirs;
 char com_basedirs[MAX_BASEDIRS][MAX_OSPATH];
@@ -336,9 +340,6 @@ int SDL_CondBroadcast (SDL_cond *c) { return pthread_cond_broadcast ((pthread_co
 int SDL_CondWait (SDL_cond *c, SDL_mutex *m) { return pthread_cond_wait ((pthread_cond_t *) c, (pthread_mutex_t *) m); }
 #endif
 void SDL_DestroyCond (SDL_cond *c) { free (c); }
-#ifdef QVR_REPLAY
-int VK_Replay (void); // replay/replay.c
-#endif
 
 #undef main
 int main (int argc, char **argv)
