@@ -1,8 +1,8 @@
-layout(binding=6) uniform sampler2D LiquidScene; // the opaque scene, while translucent liquids draw into the OIT buffers
-layout(binding=7) uniform sampler3D LiquidVolume; // where the water and slime are (1), a cell round them into walls
-layout(binding=8) uniform sampler2D LiquidDepth; // how far the opaque scene is (vr_water.cpp: half the size), with LiquidScene
-layout(binding=16) uniform samplerCube LiquidCube; // the room over the water (vr_envmap.cpp), each texel's distance in alpha
-layout(binding=17) uniform sampler2DArray PortalScene; // the view through a teleporter for this eye (vr_portals.cpp), by the eye's pixels
+QVR_VIEW_IMAGE(QVR_VI_OPAQUE_SCENE) sampler2DArray LiquidScene; // the opaque scene, while translucent liquids draw into the OIT buffers
+QVR_VIEW_IMAGE(QVR_VI_LIQUID_VOLUME) sampler3D LiquidVolume; // where the water and slime are (1), a cell round them into walls
+QVR_VIEW_IMAGE(QVR_VI_DISTANCES) sampler2DArray LiquidDepth; // how far the opaque scene is (vr_water.cpp: half the size), with LiquidScene
+QVR_VIEW_IMAGE(QVR_VI_LIQUID_CUBE) samplerCube LiquidCube; // the room over the water (vr_envmap.cpp), each texel's distance in alpha
+QVR_VIEW_IMAGE(QVR_VI_PORTALS) sampler2DArray PortalScene; // the view through a teleporter for this eye (vr_portals.cpp), by the eye's pixels; a view of both eyes: the second's in the other half of the layers
 
 #include "world/liquid_swell.glsl"
 // Quake's warp of the liquids' texture coordinates; lava's slower with the waves on.
@@ -102,16 +102,16 @@ vec4 LiquidPortal(vec3 pos, vec3 facing, out float eye)
             any(lessThan(pos, PortalMin[i].xyz - 2.0)) || any(greaterThan(pos, PortalMax[i].xyz + 2.0))) continue;
         vec2 size = vec2(textureSize(PortalScene, 0).xy);
         vec2 waver = vec2(sin(Time * 1.9 + dot(pos, vec3(0.071, 0.053, 0.089))), cos(Time * 1.6 + dot(pos, vec3(0.047, 0.083, 0.061))));
-        vec2 uv = (gl_FragCoord.xy * PortalUV.zw + PortalUV.xy) / size + waver * 0.0012;
+        vec2 uv = (QVR_FRAGCOORD.xy * PortalUV.zw + PortalUV.xy) / size + waver * 0.0012;
         eye = dot(EyePos, PortalPlane[i].xyz) - PortalPlane[i].w;
-        return vec4(textureLod(PortalScene, vec3(uv, float(i)), 0.0).rgb, PortalMin[i].w); // (one level: textureLod, no derivatives in this loop)
+        return vec4(textureLod(PortalScene, vec3(uv, float(i + QVR_VIEW * (textureSize(PortalScene, 0).z / 2))), 0.0).rgb, PortalMin[i].w); // (one level: textureLod, no derivatives in this loop)
     }
     eye = 0.;
     return vec4(0.);
 }
 
-#ifndef GL_ES
-layout(binding=18) uniform sampler2D GatePictureTex; // the hub gate's picture (vr_gatepicture.cpp): the colour, how far (a)
+#ifndef QVR_QUEST
+QVR_VIEW_IMAGE(QVR_VI_GATE_PICTURE) sampler2D GatePictureTex; // the hub gate's picture (vr_gatepicture.cpp): the colour, how far (a)
 // The hub's gate showing where it leads, on another map (GatePicture: vr_gatepicture.cpp): a still picture of the half
 // sphere ahead of its eye, equal areas (x ahead, y right, z up), with how far each texel is. The gate stands at that eye:
 // the pixel's ray is followed from the gate's face until it is as far from the eye as the picture says things are that
@@ -147,7 +147,7 @@ vec4 LiquidGatePicture(vec3 pos, vec3 facing, out float eye)
 // light from above; lava glows, its hot parts brightest (to bloom), pulsing slowly; teleports shimmer.
 vec3 LiquidShade(vec3 tex, vec3 lit, vec3 light, vec3 pos, vec3 n, vec3 facing, float h, uint kind, inout float alpha)
 {
-	vec3 ndx = dFdx(n), ndy = dFdy(n); // QVR: the waves' spread under the pixel widens the glints (vr_specular_aa: Parallax.w)
+	vec3 ndx = dFdx(n), ndy = QVR_DFDY(n); // QVR: the waves' spread under the pixel widens the glints (vr_specular_aa: Parallax.w)
 	float nspread = min(0.25 * (dot(ndx, ndx) + dot(ndy, ndy)), 0.09); // (also the reflection's blur)
 	float spread = nspread * Parallax.w;
 	if (kind == 1u)
@@ -161,7 +161,7 @@ vec3 LiquidShade(vec3 tex, vec3 lit, vec3 light, vec3 pos, vec3 n, vec3 facing, 
 		vec3 shimmer = lit * (1.0 + 0.2 * sin(Time * 3.0 + h * 8.0) * min(Water.x, 1.0));
 		float eye;
 		vec4 through = LiquidPortal(pos, facing, eye); // QVR: where it leads (vr_portals), a little of its shimmer over it
-#ifndef GL_ES
+#ifndef QVR_QUEST
 		if (through.a <= 0.)
 			through = LiquidGatePicture(pos, facing, eye); // QVR: the hub's, where it leads on another map
 #endif
@@ -216,14 +216,14 @@ vec3 LiquidShade(vec3 tex, vec3 lit, vec3 light, vec3 pos, vec3 n, vec3 facing, 
 // four pixels).
 float LiquidSceneDistance(vec2 p)
 {
-	ivec2 last = min(textureSize(LiquidDepth, 0), ivec2((SceneViewport.xy + SceneViewport.zw + 1.0) * 0.5)) - 1; // (the scene's part)
-	return texelFetch(LiquidDepth, clamp(ivec2(p * 0.5), ivec2(0), last), 0).r;
+	ivec2 last = min(textureSize(LiquidDepth, 0).xy, ivec2((SceneViewport.xy + SceneViewport.zw + 1.0) * 0.5)) - 1; // (the scene's part)
+	return texelFetch(LiquidDepth, ivec3(clamp(ivec2(p * 0.5), ivec2(0), last), QVR_VIEW), 0).r;
 }
 vec2 LiquidSceneHere = vec2(0.); // ... at this pixel, read once (the foam's and the refraction's); y 1 once read
 float LiquidSceneDistanceHere()
 {
 	if (LiquidSceneHere.y == 0.)
-		LiquidSceneHere = vec2(LiquidSceneDistance(gl_FragCoord.xy), 1.0);
+		LiquidSceneHere = vec2(LiquidSceneDistance(QVR_FRAGCOORD.xy), 1.0);
 	return LiquidSceneHere.x;
 }
 
@@ -242,19 +242,19 @@ vec4 LiquidRefract(vec4 c, vec3 pos, vec3 n, vec3 facing, uint kind)
 	vec4 c0 = ViewProj * vec4(pos, 1.0);
 	vec4 c1 = c0 + ViewProj * vec4(d, 0.0);
 	vec2 size = SceneViewport.zw; // the view's pixels (its targets may be larger: dynamic resolution's ceiling)
-	vec2 tsize = vec2(textureSize(LiquidScene, 0));
+	vec2 tsize = vec2(textureSize(LiquidScene, 0).xy);
 	vec2 shift = (c1.xy / c1.w - c0.xy / c0.w) * 0.5;
 	if (CausticsScale.w != 0.)
 	{
 		shift *= smoothstep(0.0, 12.0, LiquidSceneDistanceHere() - c0.w);
-		if (LiquidSceneDistance(gl_FragCoord.xy + shift * size) < c0.w)
-			shift *= LiquidSceneDistance(gl_FragCoord.xy + shift * (0.3 * size)) < c0.w ? 0.0 : 0.3;
+		if (LiquidSceneDistance(QVR_FRAGCOORD.xy + shift * size) < c0.w)
+			shift *= LiquidSceneDistance(QVR_FRAGCOORD.xy + shift * (0.3 * size)) < c0.w ? 0.0 : 0.3;
 	}
 	vec2 vlo = (SceneViewport.xy + 0.5) / tsize, vhi = (SceneViewport.xy + SceneViewport.zw - 0.5) / tsize; // its texels' centres
-	vec2 buv = gl_FragCoord.xy / size + shift; // (the view the whole texture: as before)
+	vec2 buv = QVR_FRAGCOORD.xy / size + shift; // (the view the whole texture: as before)
 	if (any(notEqual(size, tsize)) || any(notEqual(SceneViewport.xy, vec2(0.0)))) // a part of it: kept on the part's texels, as clamp-to-edge kept the whole's
-		buv = clamp(gl_FragCoord.xy / tsize + shift * (size / tsize), vlo, vhi);
-	vec3 behind = textureLod(LiquidScene, buv, 0.0).rgb; // (no mips: textureLod, after an early return)
+		buv = clamp(QVR_FRAGCOORD.xy / tsize + shift * (size / tsize), vlo, vhi);
+	vec3 behind = textureLod(LiquidScene, vec3(buv, QVR_VIEW), 0.0).rgb; // (no mips: textureLod, after an early return)
 	return vec4(mix(behind, c.rgb, c.a), 1.0);
 }
 
@@ -306,7 +306,7 @@ vec3 LiquidFoam(vec3 c, vec3 tex, vec3 light, vec3 pos, vec3 facing, float h, fl
 	float d = rim > 0. ? rim - 1.0 : 1e4;
 	if (CausticsScale.w != 0.)
 	{
-		float w = 1.0 / gl_FragCoord.w; // the surface's distance along the view
+		float w = 1.0 / QVR_FRAGCOORD.w; // the surface's distance along the view
 		float behind = LiquidSceneDistanceHere() - w;
 		if (behind >= 0.) // (less: something in front, beside it)
 			d = min(d, behind * dist / w);

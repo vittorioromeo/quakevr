@@ -1,0 +1,151 @@
+--- world/world.frag
++++ world/world.frag
+@@ -10,5 +10,3 @@
+ #include "lighting/lights.glsl"
+-#define LIGHT_CLUSTER_IMAGE_MODE readonly
+ #include "lighting/cluster_image.glsl"
+-#define QVR_RETRO_LUT QVR_RETRO_LUT_UNIT_WORLD
+ #include "common/retro.glsl" // retro textures (vr_retro.h)
+@@ -41,5 +39,14 @@
+ layout(location=15, component=1) flat in float in_lmofs;
+-	layout(location=9) flat in uvec4 in_samplers;
++layout(location=8) flat in uvec4 in_textures;
++#define Tex_ in_textures.x
++#define FullbrightTex_ in_textures.y
++#define NormalTex_ in_textures.z
++#define SpecTex_ in_textures.w
++#define Tex QVR_T(Tex_)
++#define FullbrightTex QVR_T(FullbrightTex_)
++#define NormalTex QVR_T(NormalTex_)
++#if WORLD_ARRAYS
++layout(location=16, component=1) flat in float in_layer;
++#endif
+ // the world fragment shader's Quake VR inputs
+-	layout(location=11) flat in uvec4 in_nmsampler; // QVR: the normal map, the specular map
+ layout(location=15, component=2) flat in float in_glow; // QVR
+@@ -330,28 +337,4 @@
+ #include "common/parallax_depth_out.glsl" // pixel depth offset (vr_parallax_depth_write): PDO 1 in glprogs.world_pdo only (solid, not OIT)
+-// The ES lite world (VR_GLESWorldLite, C4i; QUEST_OPTIMISATIONS.md 6p): the features the settings turn off taken out of
+-// the world's main() as constants, so that Adreno compiles none of their code (it pays for an untaken branch's
+-// registers). Each is a uniform's switch that is then always off: retro textures (vr_retro 0: Retro stays 0), retro
+-// lighting (vr_retrolight 0), normal maps (vr_normalmaps 0: LightTweak.w 0), the dynamic ambient occlusion
+-// (vr_ao_dynamic and vr_ao_brush 0: no occluders), caustics (vr_water_caustics 0), detail textures (vr_detail 0). After
+-// every function, so that only main()'s calls are replaced.
+-#ifdef QVR_LITE_NORETROLIGHT
+-#define RetroLightBegin(a, b, c, d, e, f)
+-#define RetroLightmapUV(uv, s) (uv)
+-#define RetroLightAt(p, b) (p)
+-#define RetroShadowAt(p, l) (l)
+-#define RetroLightWorld(a, b, c, d)
+-#endif
+-#ifdef QVR_LITE_NOBUMP
+-vec4 QvrLiteLightTweak() { return vec4(LightTweak.xyz, 0.0); }
+-#define LightTweak QvrLiteLightTweak()
+-#endif
+-#ifdef QVR_LITE_NOAO
+-#define DynamicAO(p, n, s, c, d) 1.0
+-#endif
+-#ifdef QVR_LITE_NOCAUSTICS
+-#define LiquidCaustics(p, n) 1.0
+-#endif
+-#ifdef QVR_LITE_NODETAIL
+-#define DetailFactor(a, b, c, d, e) 1.0
+-#endif // the ES lite world's features compiled out of main (VR_GLESWorldLite; QUEST_OPTIMISATIONS.md 6p)
++// Where a setting takes a feature out (QVR_SETTINGS), the switch it stands for is off in the frame's data too: a constant only so that Adreno compiles none
++// of its code (it pays for an untaken branch's registers: QUEST_OPTIMISATIONS.md 6p).
+ void main()
+@@ -398,8 +381,4 @@
+ #if MODE == WORLDSHADER_SOLID
+-#ifdef QVR_LITE_NOPARALLAX // vr_gles_define's probe (C4e); the ES lite world (C4g: VR_GLESWorldLite): no parallax code
+-	bool parallax = false; // (a carved decal sets it: its moved coordinates read with textureGrad)
+-#else
+ // parallax: the instance's depth (was: the fullbright flag test here)
+-	bool parallax = in_pdepth > 0.; // the instance's depth: the world's, an item box's (vr_parallax_items)
+-#endif
++	bool parallax = (QVR_SETTINGS & QVR_NO_PARALLAX) == 0u && in_pdepth > 0.; // the instance's depth: the world's, an item box's (vr_parallax_items); a carved decal sets it too
+ 	ParallaxPlane = Parallax3.x; // QVR: where the polygon sits in the relief (1: its bottom, vr_lighting.cpp)
+@@ -411,3 +390,3 @@
+ #endif
+-#if defined(QVR_LITE_NOCARVE) || QVR_NOMARKS // vr_gles_define's probe (C4e); the ES lite world (C4g): no carved decals' code
++#if QVR_NOMARKS
+ 	const bool carve_on = false;
+@@ -426,3 +405,3 @@
+ 	float carve_dark = 1.;
+-	if (DecalCarve.x > 0.0 && DecalClock.z > 0.0 && in_retro.w > 0.5)
++	if ((QVR_SETTINGS & QVR_NO_CARVE) == 0u && DecalCarve.x > 0.0 && DecalClock.z > 0.0 && in_retro.w > 0.5)
+ 	{
+@@ -498,5 +477,4 @@
+ // detail textures close by; a liquid's unlit texture
+-// detail textures close by; a liquid's unlit texture
+ #if MODE != WORLDSHADER_WATER && !DITHER
+-	bool detail_on = Detail.x > 0. && in_detail.z > 0. && (Retro <= 0 || RetroP2.z > 0.); // QVR: detail textures close by (vr/vr_detail.cpp); none where a retro set keeps none of the grain
++	bool detail_on = (QVR_SETTINGS & QVR_NO_DETAIL) == 0u && Detail.x > 0. && in_detail.z > 0. && (Retro <= 0 || RetroP2.z > 0.); // QVR: detail textures close by (vr/vr_detail.cpp); none where a retro set keeps none of the grain
+ #if MODE == WORLDSHADER_SOLID
+@@ -562,5 +540,4 @@
+ 	float blood_film = 1.0;
+-#ifndef QVR_LITE_NOPARALLAX
+-	blood_union = BloodRelief(NormalTex_, blood_union, puv, duvdx, duvdy, in_retro.xy, vec2(textureSize(Tex, 0).xy), blood_film);
+-#endif
++	if ((QVR_SETTINGS & QVR_NO_PARALLAX) == 0u)
++		blood_union = BloodRelief(NormalTex_, blood_union, puv, duvdx, duvdy, in_retro.xy, vec2(textureSize(Tex, 0).xy), blood_film);
+ 	QVR_MP vec3 total_marks = live_other * blood_union;
+@@ -619,3 +596,2 @@
+ // light contrast, normal maps in the baked light, specular
+-// light contrast, normal maps in the baked light, specular
+ 	if (LightTweak.x != 1. || AmbientLight.x > 0.) // QVR: the room's own fill light first (vr_ambient_light: a share of Quake's full light added to the lightmap), then the contrast about Quake's full light (vr_light_contrast): darker shade, lamps as bright
+@@ -630,3 +606,4 @@
+ #if MODE != WORLDSHADER_WATER
+-	if (LightTweak.w > 0.)
++	float normalmaps = (QVR_SETTINGS & QVR_NO_NORMALMAPS) != 0u ? 0.0 : LightTweak.w;
++	if (normalmaps > 0.)
+ 	{
+@@ -659,3 +636,3 @@
+ 		{
+-			vec4 carve_lux = (ShadowFlags & 128u) != 0u && (LightTweak.w <= 0. || LightTweak.y <= 0.) ? LuxDirection(lmuv, facing, duvdx, duvdy, dpdx, dpdy) : vec4(0.);
++			vec4 carve_lux = (ShadowFlags & 128u) != 0u && (normalmaps <= 0. || LightTweak.y <= 0.) ? LuxDirection(lmuv, facing, duvdx, duvdy, dpdx, dpdy) : vec4(0.);
+ 			carve_l = carve_lux.w > 0. ? LuxLight(facing, carve_lux.xyz) : carve_light;
+@@ -666,4 +643,6 @@
+ 	}
+-	total_light *= LiquidCaustics(in_pos, facing); // QVR: under water (vr_water_caustics)
+-	total_light *= DynamicAO(in_pos, AONormal(facing, luxdir), in_aoself, in_coord, in_depth); // QVR: what moves darkens the baked light near it (vr/vr_ao.cpp)
++	if ((QVR_SETTINGS & QVR_NO_CAUSTICS) == 0u)
++		total_light *= LiquidCaustics(in_pos, facing); // QVR: under water (vr_water_caustics)
++	if ((QVR_SETTINGS & QVR_NO_AO) == 0u)
++		total_light *= DynamicAO(in_pos, AONormal(facing, luxdir), in_aoself, in_coord, in_depth); // QVR: what moves darkens the baked light near it (vr/vr_ao.cpp)
+ 	if (AmbientLight.y > 0.) // QVR: a ceiling for the baked light (vr_light_cap): the brightest channel above the knee eased into the cap, the hue kept
+@@ -711,3 +690,3 @@
+ 		{
+-			float wet_h = LightTweak.w > 0.0 ? textureGrad(NormalTex, QVR_UV(puv), duvdx, duvdy).a : 1.0; // the texel's height
++			float wet_h = (QVR_SETTINGS & QVR_NO_NORMALMAPS) == 0u && LightTweak.w > 0.0 ? textureGrad(NormalTex, QVR_UV(puv), duvdx, duvdy).a : 1.0; // the texel's height
+ 			if (in_puddle.x > 0.0 && facing.z > 0.55 && wet_near > 0.2) // (else the terms before WetPool are 0)
+@@ -813,7 +792,3 @@
+ // no plane made here: facing is made first, in every mode, for the normal map
+-#ifdef QVR_LITE_NODLFALLOFF // the ES lite form (C4l): no DarkPlaces falloff (vr_dlight_falloff 0), its code out
+-			const bool darkplaces = false;
+-#else
+-			bool darkplaces = (ShadowFlags & 16u) != 0u; // QVR
+-#endif
++			bool darkplaces = (QVR_SETTINGS & QVR_NO_DLIGHT_FALLOFF) == 0u && (ShadowFlags & 16u) != 0u; // QVR
+ 			bool rl_spos_same = rl_spos == rl_pos; // QVR: the shadows' place is the lights' (the cones share their direction)
+@@ -827,9 +802,7 @@
+ 					mask ^= 1u << j;
+-#ifdef QVR_LITE_PLAINLIGHT // the ES lite form (C4p, QUEST_OPTIMISATIONS.md 6w): plain lights alone
++					if ((QVR_SETTINGS & QVR_PLAIN_LIGHTS) != 0u) // plain lights alone (QUEST_OPTIMISATIONS.md 6w)
+ 					{ // (no dynamic lights' or map lights' shadows, portal lights: their code out of the loop; a spot's cone kept; C4q: DarkPlaces' falloff kept, the Quest preset has it)
+ 						uint pk = ofs + uint(j);
+-#ifdef QVR_LITE_RIGNOWORLD // C4v, the rig's small lights (VR_DlightShadow's mark) on the player's models only
+-						if (Lights[pk].shadow2.w < 0.0)
++						if ((QVR_SETTINGS & QVR_RIG_NOT_ON_WORLD) != 0u && Lights[pk].shadow2.w < 0.0) // the rig's small lights (VR_DlightShadow's mark) on the player's models only
+ 							continue;
+-#endif
+ 						vec4 po = vec4(Lights[pk].origin, Lights[pk].radius);
+@@ -869,4 +842,4 @@
+ 						dynamic_light += padd * (darkplaces ? 0.5 : 1.0) * mix(1.0, pamb + (1.0 - pamb) * pscale * max(pndl, 0.0), DlightAngle) * pcol;
++						continue;
+ 					}
+-#else
+ 					uint lk = ofs + uint(j);
+@@ -922,3 +895,2 @@
+ 					dynamic_light += add * l_color;
+-#endif // (the plain form)
+ 				}

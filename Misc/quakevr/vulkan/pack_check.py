@@ -175,7 +175,7 @@ GLOW, FILTER2 = 1 << 10, 2 << 22  # programs.txt's MODEL_NO_GLOW, and SHADOW_FIL
 
 FAULTS = [
     ("a view block that isn't there", "forms/view.glsl", "QVR_VIEW_BLOCK(QVR_VB_OWN)", "QVR_VIEW_BLOCK(9)", "QVR_VIEW_BLOCK"),
-    ("a view buffer that isn't there", "forms/view.glsl", "QVR_VIEW_BUFFER(QVR_VS_LIGHTS)", "QVR_VIEW_BUFFER(7)", "QVR_VIEW_BUFFER"),
+    ("a view buffer that isn't there", "lighting/lights.glsl", "QVR_VIEW_BUFFER(QVR_VS_LIGHTS)", "QVR_VIEW_BUFFER(7)", "QVR_VIEW_BUFFER"),
     ("a view image that isn't there", "forms/surface.frag", "QVR_VIEW_IMAGE(QVR_VI_RAIN_MAP)", "QVR_VIEW_IMAGE(23)", "QVR_VIEW_IMAGE"),
     ("a view image of another kind", "forms/surface.frag", "QVR_VIEW_IMAGE(QVR_VI_LIGHTMAP)", "QVR_VIEW_IMAGE(QVR_VI_DETAIL)", "DETAIL is a sampler2DArray, not a sampler2D"),
     ("a view image of another number type", "forms/surface.frag", "QVR_VIEW_IMAGE(QVR_VI_RAIN_MAP)", "QVR_VIEW_IMAGE(QVR_VI_BOUGH_MAP)", "BOUGH_MAP is a sampler2D, not a isampler2D"),
@@ -217,10 +217,10 @@ FAULTS = [
     ("a combination of no axis", "programs.txt", "without MODE=holes MARKS=1", "without MODE=water MARKS=1", "without AXIS=value"),
     ("a define for a value of no axis", "programs.txt", "define FORMS_SOLID if MODE=solid", "define FORMS_SOLID if MODE=water", "if AXIS=value"),
     ("the prelude's block's number for a block of its own", "forms/tile.frag", "layout(location = 0) in vec2 in_uv;", "QVR_VIEW_BLOCK(QVR_VB_EYES) Mine { vec4 Radius; };\nlayout(location = 0) in vec2 in_uv;", "the prelude's QvrEyes has that one"),
-    ("another buffer at a number of the view's", "forms/tile.frag", "layout(location = 0) in vec2 in_uv;", "QVR_VIEW_BUFFER(QVR_VS_LIGHTS) Others { vec4 Other[]; };\nlayout(location = 0) in vec2 in_uv;", "FormsLights has that one"),
+    ("another buffer at a number of the view's", "forms/tile.frag", "layout(location = 0) in vec2 in_uv;", "QVR_VIEW_BUFFER(QVR_VS_LIGHTS) Others { vec4 Other[]; };\nlayout(location = 0) in vec2 in_uv;", "LightBuffer has that one"),
     ("a prelude's name at another place", "forms/tile.frag", "layout(location = 0) in vec2 in_uv;", "QVR_BUFFER(6) buffer QvrBlock { uint Count; };\nlayout(location = 0) in vec2 in_uv;", "the prelude has that name"),
     ("a bit of the settings word that nobody has", "forms/surface.frag", "(QVR_SETTINGS & QVR_MODEL_NO_GLOW)", "(QVR_SETTINGS & 0x40000000u)", "QVR_SETTINGS: bit 30"),
-    ("more bits of the settings word than a setting has", "forms/surface.frag", "(QVR_SHADOW_FILTER > 1u)", "((QVR_SETTINGS >> 22) > 1u)", "QVR_SETTINGS: bit 30, 31"),
+    ("more bits of the settings word than a setting has", "forms/surface.frag", "(QVR_SHADOW_FILTER > 1u)", "((QVR_SETTINGS >> 22) > 1u)", "QVR_SETTINGS: bit 30"),
     ("a wrong binding under a name like the prelude's", "forms/store.comp", "QVR_BUFFER(6) writeonly buffer FormsOut", "QVR_BUFFER(22) writeonly buffer QvrOut", "QVR_BUFFER(22)"),
 ]
 
@@ -233,11 +233,21 @@ def headers_dir():
     raise SystemExit("pack_check.py: no vk_local.h: neither in Quake/vk nor in scratch/headers/vk")
 
 
+def forms_alone(shaders):
+    """A copy of the texts whose programs.txt has the forms only: a fault needn't compile the whole game."""
+    shutil.copytree(SHADERS, shaders, dirs_exist_ok=True)
+    path = os.path.join(shaders, "programs.txt")
+    with open(path, encoding="utf-8") as f:
+        text = f.read()
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(text[:re.search(r"(?m)^program (?!forms_)", text).start()])
+
+
 def fault(out, i, f):
     name, file, old, new, expect = f[:5]
     folder = os.path.join(out, "faults", f"{i:02d}")
     shaders = os.path.join(folder, "shaders")
-    shutil.copytree(SHADERS, shaders, dirs_exist_ok=True)
+    forms_alone(shaders)
     path = os.path.join(shaders, file)
     with open(path, encoding="utf-8") as h:
         text = h.read()
@@ -280,8 +290,8 @@ def faults(out, jobs):
     hit = re.search(r"f\.frag:1: error: A_: a QVR_TEX in one of .* alone", said)
     say(code == 1 and bool(hit), "a field that is a texture in one stage alone: " + (hit[0] if hit else said))
     shaders = os.path.join(out, "faults", "viewport", "shaders")
-    shutil.copytree(SHADERS, shaders, dirs_exist_ok=True)
-    with open(os.path.join(SHADERS, "programs.txt"), encoding="utf-8") as f:
+    forms_alone(shaders)
+    with open(os.path.join(shaders, "programs.txt"), encoding="utf-8") as f:
         text = f.read()
     with open(os.path.join(shaders, "programs.txt"), "w", encoding="utf-8", newline="\n") as f:
         f.write(re.sub(r"(program forms_layered .*\n)    only pc.*\n", r"\1", text))
@@ -297,7 +307,7 @@ def faults(out, jobs):
     say(codes == [0, 0], f"the same text in the PC's pack, and as `only pc` for the Quest: exit {codes}")
     # Every word that a text may not name, each on a line of its own.
     shaders = os.path.join(out, "faults", "words", "shaders")
-    shutil.copytree(SHADERS, shaders, dirs_exist_ok=True)
+    forms_alone(shaders)
     path = os.path.join(shaders, "forms", "depth.vert")
     with open(os.path.join(SHADERS, "forms", "depth.vert"), encoding="utf-8") as f:
         text = f.read()

@@ -5,22 +5,27 @@
 // mounts are (the shapes' slot), the view behind blurred (Glass), bent by a ripple through the glass and towards the
 // mounts' edges like a lens rim, drained of colour and tinted. Where the shapes' b is 0 (nothing of the panel can be
 // there: most of its box), nothing. SlotC.w 1: the panels' alpha alone (bullet time's mask: no glass).
-layout(binding = 0) uniform sampler2D Atlas;
-layout(binding = 1) uniform sampler2D Glass;
-layout(location = 0) uniform vec4 Rect;    // the view's corner in the target, its width and height
-layout(location = 1) uniform vec4 Scan;    // strength, period (pixels), drift (pixels), the band's height (pixels from the bottom)
-layout(location = 2) uniform vec4 GlassP;  // on (0: no glass), its bend (pixels), its tint, its colour drained
-layout(location = 3) uniform vec4 GlassC;  // the tint's colour, how far in from the mounts' edges they bend it (pixels)
-layout(location = 4) uniform vec4 Lens;    // the layer's width and height (the view's), the lens (k), the zoom
-layout(location = 5) uniform vec4 Box;     // the panel's box in the layer (pixels, y down: x, y, w, h)
-layout(location = 6) uniform vec4 SlotA;   // its slots' corners in the atlas (texels: the box's bottom left): the back plate's, the face's
-layout(location = 7) uniform vec4 SlotB;   // the contents', what lies over them (glint, glows, frame)
-layout(location = 8) uniform vec4 SlotC;   // the glass's shapes' (r the back plate, g the face), the contents' and over's texels a layer pixel (the rest: 1), 1: alpha only
-layout(location = 9) uniform vec4 ShiftA;  // the sway (layer pixels): the back plate's, the contents'
-layout(location = 10) uniform vec4 ShiftB; // the face's (and what lies over it), the mount's fade, the contents' fade
-layout(location = 11) uniform float InkScan; // the scanlines' strength over the contents' ink, times Scan.x (vr_flat_visor_ink_crt)
-layout(location = 12) uniform vec4 Pop;      // the panel grown from its middle (layer pixels: x, y) by 1 / z (the centre print's pop in; 1 the rest)
-layout(location = 13) uniform vec4 Tear;     // the boot's glitch: rows torn sideways by at most x pixels (0: none), its seed, the colour fringes' (pixels), the bands' height (pixels)
+QVR_BLOCK
+{
+	vec4 Rect;    // the view's corner in the target, its width and height
+	vec4 Scan;    // strength, period (pixels), drift (pixels), the band's height (pixels from the bottom)
+	vec4 GlassP;  // on (0: no glass), its bend (pixels), its tint, its colour drained
+	vec4 GlassC;  // the tint's colour, how far in from the mounts' edges they bend it (pixels)
+	vec4 Lens;    // the layer's width and height (the view's), the lens (k), the zoom
+	vec4 Box;     // the panel's box in the layer (pixels, y down: x, y, w, h)
+	vec4 SlotA;   // its slots' corners in the atlas (texels: the box's bottom left): the back plate's, the face's
+	vec4 SlotB;   // the contents', what lies over them (glint, glows, frame)
+	vec4 SlotC;   // the glass's shapes' (r the back plate, g the face), the contents' and over's texels a layer pixel (the rest: 1), 1: alpha only
+	vec4 ShiftA;  // the sway (layer pixels): the back plate's, the contents'
+	vec4 ShiftB; // the face's (and what lies over it), the mount's fade, the contents' fade
+	vec4 Pop;      // the panel grown from its middle (layer pixels: x, y) by 1 / z (the centre print's pop in; 1 the rest)
+	vec4 Tear;     // the boot's glitch: rows torn sideways by at most x pixels (0: none), its seed, the colour fringes' (pixels), the bands' height (pixels)
+	float InkScan; // the scanlines' strength over the contents' ink, times Scan.x (vr_flat_visor_ink_crt)
+	QVR_TEX Atlas_;
+	QVR_TEX Glass_;
+};
+#define Atlas QVR_2D(Atlas_)
+#define Glass QVR_2D(Glass_)
 layout(location = 0) out vec4 Out;
 vec2 layerOf(vec2 v)
 {
@@ -67,7 +72,7 @@ vec4 panelAt(vec2 v, int n, inout float ink)
 void main()
 {
     invAtlas = 1.0 / vec2(textureSize(Atlas, 0));
-    vec2 p = gl_FragCoord.xy - Rect.xy;
+    vec2 p = QVR_FRAGCOORD.xy - Rect.xy;
     if (Tear.x > 0.0)
     {
         // The boot's glitch: some bands of rows torn sideways, each its own way.

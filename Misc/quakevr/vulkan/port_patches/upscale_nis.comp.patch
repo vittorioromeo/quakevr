@@ -1,0 +1,9 @@
+--- upscale/nis.comp
++++ upscale/nis.comp
+@@ -40,5 +40,3 @@
+ #define coef_usm QVR_2D(coef_usm_)
+-// The header's GLSL path is Vulkan's (a texture and a sampler combined where used): here the textures sample as they
+-// are (bilinear, clamped: the sampler it names).
+-#define sampler2D(texture, sampler) texture
++// (nis_scaler.glsl's NVTEX_* read these: whole samplers, bilinear and clamped)
+ #if NIS_WINDOW

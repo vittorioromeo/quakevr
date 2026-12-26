@@ -1,0 +1,13 @@
+--- ambient/sunvol.frag
++++ ambient/sunvol.frag
+@@ -1,3 +1,3 @@
+-// questcrash: SUNVOL_FETCH (the ES profile's eyes drawn straight into their swapchain: a depth renderbuffer, no scene
+-// distances) reads the scene's depth where the pixel is, in the tile (GL_ARM_shader_framebuffer_fetch_depth_stencil).
++// questcrash: SUNVOL_FETCH (the Quest's eyes drawn straight into their swapchain: no scene
++// distances) reads the scene's depth where the pixel is, in the tile (the chain's later step).
+ #include "common/framedata.glsl"
+@@ -27,3 +27,3 @@
+ {
+-    float z = gl_LastFragDepthARM;
++    float z = subpassLoad(QvrTileDepth).r;
+     vec3 zRow = vec3(ViewProj[0][2], ViewProj[1][2], ViewProj[2][2]);

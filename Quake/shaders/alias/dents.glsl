@@ -4,7 +4,7 @@
 // along it (1 round). Each pushes in as a smooth bowl (1 - t^2)^2 (t its distance in radii, squashed along the axis),
 // only where the surface faces its own (an arm lying on the chest in the rest pose isn't dented with it); the deepest
 // counts. Read by the alias vertex shader (the vertices pushed in) and fragment shader (the crater, its bowl's light).
-layout(std430, binding=12) restrict readonly buffer DentBuffer { vec4 Dents[]; };
+QVR_BUFFER(12) readonly buffer DentBuffer { vec4 Dents[]; };
 // How far the dents push in at rest point p (rest normal rn); t the nearest one's distance in its radii (out to
 // `reach` of them, shrunk where the surface turns away), g the depth's gradient (rest space).
 float DentDepth(vec3 p, vec3 rn, uint first, uint count, float reach, out float t, out vec3 g)

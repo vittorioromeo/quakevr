@@ -3,12 +3,12 @@ layout(local_size_x=64) in;
 
 #include "common/draw_command.glsl"
 
-layout(std430, binding=5) restrict readonly buffer DrawIndirectSrcBuffer
+QVR_BUFFER(5) readonly buffer DrawIndirectSrcBuffer
 {
 	DrawElementsIndirectCommand src_cmds[];
 };
 
-layout(std430, binding=6) restrict writeonly buffer DrawIndirectDstBuffer
+QVR_BUFFER(6) writeonly buffer DrawIndirectDstBuffer
 {
 	DrawElementsIndirectCommand dst_cmds[];
 };
@@ -19,7 +19,7 @@ struct DrawRemap
 	uint instance_data;
 };
 
-layout(std430, binding=7) restrict readonly buffer DrawRemapBuffer
+QVR_BUFFER(7) readonly buffer DrawRemapBuffer
 {
 	DrawRemap remap_data[];
 };
@@ -34,11 +34,7 @@ void main()
 		return;
 	DrawRemap remap = remap_data[thread_id];
 	DrawElementsIndirectCommand cmd = src_cmds[remap.src_call];
-#ifdef GL_ES // ES 3.1's field is reservedMustBeZero (a nonzero one: undefined); ES has no bindless, whose gl_BaseInstanceARB read it, and these draws have no instanced attribute
-	cmd.baseInstance = 0u;
-#else
 	cmd.baseInstance = remap.instance_data / MAX_INSTANCES;
-#endif
 	cmd.instanceCount = (remap.instance_data % MAX_INSTANCES) + 1u;
 	if (cmd.count == 0u)
 		cmd.instanceCount = 0u;

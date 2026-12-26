@@ -5,7 +5,7 @@
 layout(location = 0) out vec3 vRay; // to a point at one view depth (linear across the screen)
 void main()
 {
-    vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2)) * 2.0 - 1.0;
+    vec2 p = vec2(float((gl_VertexIndex << 1) & 2), float(gl_VertexIndex & 2)) * 2.0 - 1.0;
     vec4 h = inverse(ViewProj) * vec4(p, 0.5, 1.0);
     vRay = h.xyz / h.w - EyePos;
     gl_Position = vec4(p, 0.0, 1.0);

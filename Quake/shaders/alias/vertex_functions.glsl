@@ -26,12 +26,12 @@ vec3 ZeroBlend(vec3 pos, InstanceData inst)
 #if POSEVERTTYPE == 1 // PV_IQM
 int HeaviestBone() // QVR: the vertex's bone of the most weight (its side's, vr/vr_wounds.cpp; its part's, vr/vr_retro.cpp)
 {
-	int bone = in_indices.x;
+	uint bone = in_indices.x;
 	float most = in_weights.x;
 	if (in_weights.y > most) { bone = in_indices.y; most = in_weights.y; }
 	if (in_weights.z > most) { bone = in_indices.z; most = in_weights.z; }
 	if (in_weights.w > most) { bone = in_indices.w; }
-	return bone;
+	return int(bone);
 }
 #endif
 
@@ -39,8 +39,8 @@ int HeaviestBone() // QVR: the vertex's bone of the most weight (its side's, vr/
 // QVR: r_lerpmodels 3's limbs (vr/vr_animsmooth.cpp): each vertex's place in its rig's rest pose (model units), its bone
 // plus half how much it swings with it (0..0.5: its fit's residual), and each instance's bones' swings (3 rows each: the
 // bone's rigid motion between the poses less its chord, in the poses' units), added to the spline's place.
-layout(std430, binding=8) restrict readonly buffer SmoothRestBuffer { vec4 SmoothRest[]; };
-layout(std430, binding=9) restrict readonly buffer SmoothSwingBuffer { vec4 SmoothSwing[]; };
+QVR_BUFFER(8) readonly buffer SmoothRestBuffer { vec4 SmoothRest[]; };
+QVR_BUFFER(9) readonly buffer SmoothSwingBuffer { vec4 SmoothSwing[]; };
 vec3 RigSwing(uint base)
 {
 	vec4 r = SmoothRest[4u * uint(ALIAS_VERTEX_ID)];

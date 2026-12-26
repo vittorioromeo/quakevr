@@ -1,9 +1,7 @@
 // wounds, normal maps, occlusion, the model's light
-#ifdef QVR_APLAIN_NOWOUNDS // (the plain form: QVR_ALIAS_FS_PLAIN)
 	Wounds wounds = Wounds(0.0, 0.0, 0.0, result.rgb, 0.0, 0.0, vec3(0.0), vec2(0.0));
-#else
-	Wounds wounds = WoundsAt(uv, result.rgb); // QVR: wounds painted on the model (vr/vr_wounds.cpp)
-#endif
+	if ((QVR_SETTINGS & QVR_MODEL_NO_WOUNDS) == 0u)
+		wounds = WoundsAt(uv, result.rgb); // QVR: wounds painted on the model (vr/vr_wounds.cpp)
 	vec4 tone = instances[in_instance].SkinTone;
 	vec4 glove = instances[in_instance].Glove;
 	vec4 nails = instances[in_instance].Nails; // QVR: painted nails (vr_nails): the polish's colour, w 1 + its gloss (0 none)
@@ -11,8 +9,7 @@
 	vec2 gloveUV = uv, gloveDx = duvdx, gloveDy = duvdy; // QVR: where its painted layer is read (a cuff's: its rows mapped onto the cuff's own)
 	float leatherCover = 0.0, leatherGloss = 0.0;
 	float nailCover = 0.0; // QVR: the polish's cover (for its smooth coat and gloss: NailGloss)
-#ifndef QVR_APLAIN_NOSKIN
-	if (tone.w > 0.0 || glove.w > 0.0 || nails.w > 0.0) // QVR: skin only (vr_skin_tone): the skin's share of the look toned, painted blood/char keep their colour,
+	if ((QVR_SETTINGS & QVR_MODEL_NO_SKIN) == 0u && (tone.w > 0.0 || glove.w > 0.0 || nails.w > 0.0)) // QVR: skin only (vr_skin_tone): the skin's share of the look toned, painted blood/char keep their colour,
 	{ // their soft edges blending in (no untoned ring); gloves (vr_gloves) over it, the skin toned where they leave it bare
 		float skinShare = (1.0 - wounds.burn) * (1.0 - wounds.blood * instances[in_instance].WoundSide.w);
 		vec4 mask = textureGrad(SkinMaskTex, uv, duvdx, duvdy);
@@ -102,10 +99,8 @@
 		}
 		wounds.look += skinShare * (mix(toned, leather, cover) - result.rgb);
 	}
-#endif
 	result.rgb = wounds.look;
-#ifndef QVR_APLAIN_NOSTUMP
-	if (in_stump.w < 1.1) // QVR: a cut-off limb's stump (StumpFlesh): the cone closing it and round it, its edge ragged
+	if ((QVR_SETTINGS & QVR_MODEL_NO_STUMP) == 0u && in_stump.w < 1.1) // QVR: a cut-off limb's stump (StumpFlesh): the cone closing it and round it, its edge ragged
 	{
 		vec3 sc = in_stump.xyz * 2.5;
 		float cover = step(in_stump.w, 0.75 + 0.35 * StumpRand(ivec3(floor(sc)) + ivec3(9, 4, 2)));
@@ -113,7 +108,6 @@
 		wounds.gloss = mix(wounds.gloss, 0.25, cover); // (wet, not glazed)
 		wounds.flatten = max(wounds.flatten, cover);
 	}
-#endif
 	if (wounds.wet > 0.0 && instances[in_instance].GloveShell.w < 1.5) // QVR: the wet coat (vr/vr_wounds.cpp wetCoat): all of the look a little darker,
 	{ // evenly (not a fullbright texel's: unlit); w 2 (a brain chunk's own wetness: VR_AliasWetCoat) only shines
 		float wetDark = 0.3 * min(wounds.wet, 2.0);
@@ -123,11 +117,9 @@
 		result.rgb *= 1.0 - wetDark;
 		wounds.flatten = max(wounds.flatten, 0.35 * min(wounds.wet, 1.0)); // the film fills the bumps a little
 	}
-#ifdef QVR_APLAIN_NODENTS // (the plain form)
 	Dented dent = Dented(0.0, 0.0, 0.0, 1e9, vec3(0.0));
-#else
-	Dented dent = DentsAt(); // QVR: flesh dents (vr/vr_dents.cpp): raw flesh in the crater, a bloody rim round it
-#endif
+	if ((QVR_SETTINGS & QVR_MODEL_NO_DENTS) == 0u)
+		dent = DentsAt(); // QVR: flesh dents (vr/vr_dents.cpp): raw flesh in the crater, a bloody rim round it
 	if (dent.cover + dent.rim > 0.0)
 	{
 		result.rgb = mix(result.rgb, vec3(0.19, 0.012, 0.011) * (0.7 + 0.6 * dot(result.rgb, vec3(0.3, 0.59, 0.11))), dent.rim * 0.85);
@@ -143,18 +135,10 @@
 #else
 	vec3 emissive = result.rgb * (1.0 - result.a); // QVR: fullbright texels, unlit (ALPHABRIGHT skins keep them in the alpha)
 #endif
-#ifdef QVR_PROBE_ALOOKEND // vr_gles_define's probe (C4m): the models' shader ended after their look (skin, wounds, dents)
-	out_fragcolor = vec4(result.rgb * in_color.rgb, 1.0);
-	return;
-#endif
 	// QVR: the normal bent by the skin's normal map (vr_normalmaps), for the model's own light and the dynamic lights
 	vec3 n = normalize(in_nor);
-#ifdef QVR_APLAIN_NOBUMP
-	const float bumpk = 0.0;
-#else
-	float bumpk = instances[in_instance].AO.z * (1.0 - seamFlat); // QVR: its normal map's strength: a made one's LightTweak.w, an authored one's own (vr_normalmap_authored); none in the wrist's shared look (QVR_ALIAS_FS_SKINTINT)
-#endif
-	vec3 bumped = bumpk > 0. && (in_bumplight.w > 0. || NumLights > 0u || instances[in_instance].Ambient[0].w > 0.) ? BumpedNormalK(NormalTex, uv, duvdx, duvdy, dpdx, dpdy, n, bumpk) : n;
+	float bumpk = (QVR_SETTINGS & QVR_MODEL_NO_BUMP) != 0u ? 0.0 : instances[in_instance].AO.z * (1.0 - seamFlat); // QVR: its normal map's strength: a made one's LightTweak.w, an authored one's own (vr_normalmap_authored); none in the wrist's shared look (QVR_ALIAS_FS_SKINTINT)
+	vec3 bumped = bumpk > 0. && (in_bumplight.w > 0. || NumLights > 0u || instances[in_instance].Ambient[0].w > 0.) ? BumpedNormalK(NormalTex_, uv, duvdx, duvdy, dpdx, dpdy, n, bumpk) : n;
 	if (leatherCover > 0.) // QVR: a glove's leather: the skin's bumps (creases, nails) under it gone, its own relief instead:
 	{ // its painted relief's normal map (vr_glove_relief; vr_render.cpp gloveHeightToNormals: one tap, mipmapped) and its grain
 		float relief = instances[in_instance].GloveShell.y; // (over the wrist too: armseams2)
@@ -177,11 +161,9 @@
 		bumped = WoundBump(bumped, wounds.slope, duvdx, duvdy, dpdx, dpdy);
 	if (dent.depth > 0.0) // QVR: a flesh dent's bowl in the light (the mesh's own push is coarse: Quake's meshes are)
 		bumped = DentBump(normalize(mix(bumped, n, dent.cover)), dent.grad, drdx, drdy, dpdx, dpdy);
-#if defined(QVR_ALIAS_LEAN) // questspikes3: no sheen in the lean form
+#if QVR_ALIAS_LEAN // questspikes3: no sheen in the lean form
 #elif ALPHATEST
 	SpecularAA(0.0); // QVR: the normal map's spread only (no derivatives after the discard)
-#elif defined(QVR_PROBE_ANOSPECAA) // vr_gles_define's probe (C4m)
-	SpecularAA(0.0);
 #else
 	SpecularAA(Parallax.w > 0. ? NormalSpread(bumped) : 0.0); // QVR: the sheen's lobe widened by the bumps and curves under the pixel (vr_specular_aa)
 #endif
@@ -192,27 +174,29 @@
 	// (in_vao clamped: under foveated rendering's coarse shading a fragment's inputs are interpolated at its block's
 	// centre, which can be past the triangle's edge, where in_vao runs on below 0: sqrt gave NaN, drawn white)
 	float vao = clamp(in_vao, 0.0, 1.0);
-#ifdef QVR_APLAIN_VLIGHT // C4y: the plain forms' light worked out at the vertices (QVR_ALIAS_VS_VLIGHT)
-	QVR_MP vec3 own_light = in_vlight;
-#else
-	float occlusion = vao * DynamicAO(in_pos + EyePos, AONormal(n, in_bumplight.xyz), instances[in_instance].AO.x, in_coord, in_depth);
-#ifdef QVR_PROBE_AAMB // vr_gles_define's probe (C4m): the model's own light the vertex light alone
-	QVR_MP vec3 own_light = in_color.rgb;
-#else
-	QVR_MP vec3 own_light = in_color.rgb * ModelBumpShade(n, bumped) * ModelAmbient(n, bumped) * occlusion; // QVR
-#endif
-#endif
+	QVR_MP vec3 own_light = in_vlight; // C4y: the plain forms' light worked out at the vertices (alias.vert)
+	if ((QVR_SETTINGS & QVR_MODEL_VERTEX_LIGHT) == 0u)
+	{
+		float occlusion = vao;
+		if ((QVR_SETTINGS & (QVR_MODEL_NO_AO | QVR_NO_AO)) == 0u)
+			occlusion *= DynamicAO(in_pos + EyePos, AONormal(n, in_bumplight.xyz), instances[in_instance].AO.x, in_coord, in_depth);
+		own_light = in_color.rgb * ModelBumpShade(n, bumped) * ModelAmbient(n, bumped) * occlusion; // QVR
+	}
 	if (dent.depth > 0.0) // QVR: a dent's bowl shaded by the model's light whatever the bumps' share of it: its far wall lit, its near one dark
 		own_light *= max(1.0 + 1.2 * dot(bumped - n * dot(bumped, n), in_bumplight.xyz * inversesqrt(max(dot(in_bumplight.xyz, in_bumplight.xyz), 1e-6))), 0.3);
-#if defined(QVR_APLAIN_VLIGHT)
 	QVR_MP vec3 dyn_light = in_vdyn; // (C4y: no sheen from them)
 	spec = vec3(0.0);
-#else
-	float own_shade; // QVR: the map lights' shadows of moving things on its own light (propshadow): the model's light
-	vec3 own_baked = instances[in_instance].LightColor.rgb * (Fog.w < 0. ? 2.0 : 1.0); // as given (not the vertex's shade, which dims it)
-	QVR_MP vec3 dyn_light = ModelDynamicLights(n, bumped, own_baked, own_shade, spec) * sqrt(vao); // QVR
-	own_light *= own_shade;
-#endif
+	if ((QVR_SETTINGS & QVR_MODEL_VERTEX_LIGHT) == 0u)
+	{
+		dyn_light = vec3(0.0);
+		if ((QVR_SETTINGS & QVR_MODEL_NO_DLIGHTS) == 0u)
+		{
+			float own_shade; // QVR: the map lights' shadows of moving things on its own light (propshadow): the model's light
+			vec3 own_baked = instances[in_instance].LightColor.rgb * (BatchFog.w < 0. ? 2.0 : 1.0); // as given (not the vertex's shade, which dims it)
+			dyn_light = ModelDynamicLights(n, bumped, own_baked, own_shade, spec) * sqrt(vao); // QVR
+			own_light *= own_shade;
+		}
+	}
 	if (RetroLight[5].z > 0.) // QVR: retro lighting's levels (vr_retrolight.h; no derivatives after the discard)
 	{
 #if ALPHATEST

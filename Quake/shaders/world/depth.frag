@@ -6,9 +6,9 @@
 #include "common/parallax.glsl"
 #include "common/parallax_depth_out.glsl" // PDO 1
 
-layout(location=0) flat in uint in_flags;
-layout(location=2) in vec3 in_pos;
-layout(location=12) flat in float in_pdepth;
+layout(location=7) flat in uint in_flags;
+layout(location=0) in vec3 in_pos;
+layout(location=15, component=3) flat in float in_pdepth;
 
 // the opaque world's depth pre-pass with pixel depth offset (glprogs.world_depth_pdo, r_world.c): the shading pass
 // then passes only where its depth is as far as the pre-pass's or nearer, so the pre-pass writes how far the
@@ -18,10 +18,10 @@ layout(location=12) flat in float in_pdepth;
 void main()
 {
 #include "world/holes_discard.glsl"
-	gl_FragDepth = gl_FragCoord.z;
+	gl_FragDepth = QVR_FRAGCOORD.z;
 	if (in_pdepth > 0. && Parallax2.w > 0.)
 	{
-		vec3 dpdx = dFdx(in_pos), dpdy = dFdy(in_pos); // the shading pass's normal and ray (ParallaxUV's)
+		vec3 dpdx = dFdx(in_pos), dpdy = QVR_DFDY(in_pos); // the shading pass's normal and ray (ParallaxUV's)
 		vec3 n = normalize(cross(dpdx, dpdy));
 		n = dot(n, EyePos - in_pos) < 0. ? -n : n;
 		vec3 ray = in_pos - EyePos;

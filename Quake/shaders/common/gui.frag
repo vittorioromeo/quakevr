@@ -3,9 +3,12 @@
 // in Oklab's lightness, chroma and hue: the lightness kept as it is (highlights stay bright, shadows dark, the
 // contrast the same), the chroma times z (less only where the target's hue has no such colour in sRGB). Greys stay
 // grey; blues, purples and greens stay as they are; colours near the target hardly move.
-layout(binding=0) uniform sampler2D Tex;
-
-layout(location=0) uniform vec4 MenuRecolor; // QVR: x strength (0: off), y target hue (Oklab, radians), z chroma scale
+QVR_BLOCK
+{
+	vec4 MenuRecolor; // QVR: x strength (0: off), y target hue (Oklab, radians), z chroma scale
+	QVR_TEX Tex_;
+};
+#define Tex QVR_2D(Tex_)
 
 layout(location=0) centroid in vec2 in_uv;
 layout(location=1) centroid in vec4 in_color;

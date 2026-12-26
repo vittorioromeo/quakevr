@@ -1,22 +1,27 @@
 // The eye's pass: one fragment an output texel, the scene's depth and motion at the texel's place (nearest).
-layout(binding = 0) uniform sampler2D SceneDepth;
-layout(binding = 1) uniform sampler2D Motion; // xy uv a frame ago minus uv now, z the depth it was written at, w the stamp
-layout(location = 0) uniform mat4 InvViewProj;
-layout(location = 1) uniform mat4 PrevViewProj;
-layout(location = 2) uniform vec4 Params; // x the eye's stamp, y 1: reversed Z, zw the eye's drawn size (texels)
-layout(location = 3) uniform vec4 Planes; // x the submitted depth's near plane (units; far: infinite), zw the output's size
-layout(location = 4) uniform float ObjectMark; // the alpha of a model's own motion (the test's 2; the runtime's 1)
-layout(location = 5) uniform vec2 Tolerance; // the motion texel's depth against the scene's: relative, absolute
-layout(location = 6) uniform float MaxMotion; // the largest |xy| given (NDC): beyond it no frame's motion is real
-layout(location = 7) uniform vec2 Leave; // vr_spacewarp_debug: x 1 no motion at all, y 1 no models' own motion
+QVR_BLOCK
+{
+	mat4 InvViewProj;
+	mat4 PrevViewProj;
+	vec4 Params; // x the eye's stamp, y 1: reversed Z, zw the eye's drawn size (texels)
+	vec4 Planes; // x the submitted depth's near plane (units; far: infinite), zw the output's size
+	vec2 Tolerance; // the motion texel's depth against the scene's: relative, absolute
+	vec2 Leave; // vr_spacewarp_debug: x 1 no motion at all, y 1 no models' own motion
+	float ObjectMark; // the alpha of a model's own motion (the test's 2; the runtime's 1)
+	float MaxMotion; // the largest |xy| given (NDC): beyond it no frame's motion is real
+	QVR_TEX SceneDepth_;
+	QVR_TEX Motion_; // xy uv a frame ago minus uv now, z the depth it was written at, w the stamp
+};
+#define SceneDepth QVR_ARRAY(SceneDepth_)
+#define Motion QVR_ARRAY(Motion_)
 layout(location = 0) out vec4 OutMotion;
 bool finite3(vec3 v) { return !any(isnan(v)) && !any(isinf(v)); }
 void main()
 {
     bool reversed = Params.y > 0.5;
     ivec2 size = ivec2(Params.zw);
-    ivec2 q = clamp(ivec2(gl_FragCoord.xy / Planes.zw * Params.zw), ivec2(0), size - 1);
-    float d = texelFetch(SceneDepth, q, 0).r;
+    ivec2 q = clamp(ivec2(QVR_FRAGCOORD.xy / Planes.zw * Params.zw), ivec2(0), size - 1);
+    float d = texelFetch(SceneDepth, ivec3(q, QVR_VIEW), 0).r;
     if (reversed ? d >= 1.0 : d <= 0.0) // the lenses' hidden area (at the near plane): nothing there, far away
     {
         gl_FragDepth = 1.0;
@@ -36,7 +41,7 @@ void main()
     // the runtime's made-up frames pulled black squares from outside the picture).
     vec3 mv = c.w > Planes.x * 0.5 ? vec3(ndc.xy - c.xy / c.w, 2.0 * Planes.x * (1.0 / c.w - 1.0 / zNow)) : vec3(0.0);
     float mark = 1.0;
-    vec4 m = texelFetch(Motion, q, 0);
+    vec4 m = texelFetch(Motion, ivec3(q, QVR_VIEW), 0);
     if (Leave.y < 0.5 && abs(floor(m.w) - Params.x) < 0.5 && abs(m.z - d) <= max(abs(d) * Tolerance.x, Tolerance.y))
     {
         mv = vec3(-2.0 * m.xy, 0.0); // a model's own (uv a frame ago minus uv now: NDC now minus then, depth unknown)

@@ -1,0 +1,7 @@
+--- post/haze_block.glsl
++++ post/haze_block.glsl
+@@ -2,3 +2,3 @@
+ {
+-	vec4 Eye;       // xyz, w the time
++	float Time;
+ 	vec4 Params;

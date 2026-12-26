@@ -1,6 +1,6 @@
 vec3 QvrLiquidFlash(vec3 c, vec3 p, vec3 n)
 {
-#ifndef GL_ES
+#ifndef QVR_QUEST
 	if (Flash[0].w > 0.0)
 	{
 		vec3 v = normalize(EyePos - p);

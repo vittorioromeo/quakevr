@@ -10,14 +10,9 @@
 // this NVIDIA driver shaded the same fragments either way (vr_world_fragments; archive/ROUND22.md, "Conservative depth for the
 // parallax depth write", and "Removed perf attempts"). What it costs now: only the textures with relief, nearer than
 // the parallax's reach, are drawn by these programs (r_world.c R_DrawSolidSplit; "Parallax depth write's cost").
-#ifndef PDO
-	#define PDO 0
-#endif
 #if PDO
 	#define QVR_PDO 1
-	#ifndef GL_ES // (ES: no layout on gl_FragDepth; depth_any is its default)
 	layout(depth_any) out float gl_FragDepth;
-	#endif
 #else
 	#define QVR_PDO 0
 #endif

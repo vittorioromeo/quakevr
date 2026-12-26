@@ -9,7 +9,7 @@
 // may list another cell's boxes too, tested all the same), not every box. Bound per world draw (VR_GeomodBoxesBind,
 // r_world.c); the count is 0 while nothing is carved (vr_geomod 0's case), and nothing runs. (geomodflag: the
 // blast-carved spheres that came first in it, Path 2, are removed; the branch parked/worldholes keeps them.)
-layout(std430, binding=11) restrict readonly buffer WorldHoleBuffer
+QVR_VIEW_BUFFER(QVR_VS_HOLES) WorldHoleBuffer
 {
 	uint hole_boxes;
 	uint hole_buckets, hole_cell, hole_list;

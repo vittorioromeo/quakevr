@@ -1,0 +1,7 @@
+--- ambient/shafts_block.glsl
++++ ambient/shafts_block.glsl
+@@ -2,3 +2,3 @@
+ {
+-	vec4 Eye; // w: the clock (s);      // xyz, w the clock (s)
++	vec4 Eye; // xyz, w the clock (s)
+ 	vec4 Params;   // x brightness, y the scene's distances (1) or none, z far, w noise

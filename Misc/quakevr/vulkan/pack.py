@@ -537,6 +537,19 @@ def check_pair(vs, fs, bad):
             bad(fs.text.place(v["name"]), f"{v['name']}: location {v['location']} is a {type_name(v['type'])} here, and in {vs.text.place(o['name'])} `{o['name']}` is a {type_name(o['type'])}")
 
 
+# The Quest's driver breaks (no error, wrong picture) on a varying above location 26; above 14 it costs, so those are named (DESIGN.md, section 5).
+LAST_VARYING, MANY_VARYINGS = 26, 14
+
+
+def last_varying(s, bad):
+    """The highest location a vertex stage writes."""
+    at = [(v["location"] + slots_of(v["type"]) - 1, v["name"]) for v in s.info["outputs"] if v["location"] is not None]
+    for k, name in at:
+        if k > LAST_VARYING:
+            bad(s.text.place(name), f"{name}: location {k}: the Quest's driver takes none above {LAST_VARYING} (floats may share one: component =)")
+    return max(at)[0] if at else -1
+
+
 def check_block(a, b, bad):
     """Two stages or two variants of a program have the same block, or one has none."""
     if a.info["block"] and b.info["block"]:
@@ -968,7 +981,7 @@ def main(argv=None):
             modules.append(s.code)
         return places[s.code]
 
-    pairs, parts = set(), {}
+    pairs, parts, many = set(), {}, {}
     fieldkinds, storages = {}, {}
     for p, number, who, of, baked in variants:
         if any(s.info is None for s in of.values()) or any(s.info is None for _, b in baked for s in b.values()):
@@ -977,6 +990,8 @@ def main(argv=None):
             pairs.add((of["vs"].key, of["fs"].key))
             check_pair(of["vs"], of["fs"], bad)
             check_buffers(of["vs"], of["fs"], bad)
+        if platform == "quest" and number not in elsewhere and "vs" in of and (k := last_varying(of["vs"], bad)) > MANY_VARYINGS:
+            many[p.name] = max(k, many.get(p.name, 0))
         for s in of.values():
             strange = set(s.info["capabilities"]) - QUEST_HAS if platform == "quest" and number not in elsewhere else set()
             if strange - VIEWPORT_INDEX:
@@ -1074,6 +1089,8 @@ def main(argv=None):
     if args.report:
         write_if_new(args.report, json.dumps(dict(platform=platform, programs={str(k): v for k, v in records.items()}, modules=len(modules), modulesizes=[len(m) for m in modules],
                                                   blocks={n: b["type"] for n, b in blocks.items()}, viewsizes=viewsizes, count=lst.programs[-1].base + lst.programs[-1].count if lst.programs else 1), indent=1))
+    if many:
+        print(f"varyings above location {MANY_VARYINGS} (up to): " + ", ".join(f"{n} {k}" for n, k in many.items()))
     if picked:
         save(last, 0)
         print(f"pack {platform}: --only {args.only}: {len(records)} programs are right, {len(todo)} stages compiled, no pack made, {time.perf_counter() - started:.1f} s")

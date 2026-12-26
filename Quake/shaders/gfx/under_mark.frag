@@ -1,8 +1,12 @@
 // A full-screen triangle (halfCompositeVs). Marks (the stencil bit) the pixels as opaque as Opaque.
-layout(binding = 7) uniform sampler2D Under;
-layout(location = 0) uniform float Opaque;
+QVR_BLOCK
+{
+	float Opaque;
+	QVR_TEX Under_;
+};
+#define Under QVR_ARRAY(Under_)
 void main()
 {
-    if(texelFetch(Under, ivec2(gl_FragCoord.xy), 0).a < Opaque)
+    if(texelFetch(Under, ivec3(ivec2(QVR_FRAGCOORD.xy), QVR_VIEW), 0).a < Opaque)
         discard;
 }

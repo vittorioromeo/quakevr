@@ -1,0 +1,7 @@
+--- post/probe_world.vert
++++ post/probe_world.vert
+@@ -2,3 +2,3 @@
+ // too (5), in one colour: the world's vertex path cut down to its data.
+-QVR_VIEW_BLOCK(QVR_VB_FRAME) FrameDataUBO { mat4 ViewProj; };
++#include "common/stereo_views.glsl"
+ struct Instance { vec4 mat[3]; };

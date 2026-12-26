@@ -1,0 +1,27 @@
+--- gfx/shade_block.glsl
++++ gfx/shade_block.glsl
+@@ -2,2 +2,4 @@
+ {
++	mat4 Mvps[2]; // each eye's (a pass of one view: the first)
++	vec4 Eyes[2]; // xyz where it is (PARTICLES, TUBE_PATTERN, PortalCount)
+ 	vec4 Params;
+@@ -16,3 +18,2 @@
+ 	vec3 Size; // Mode 4's virtual screen: pixels across, down, scanlines a pixel
+-	vec3 PortalEye;
+ 	vec2 Band; // the falloffs drawn: above x, up to y (State::once's bands; else all)
+@@ -34,6 +35,4 @@
+ #if PARTICLES
+-	mat4 MVP;
+ 	vec4 TrimView; // actual target width, height, atlas width, height
+ 	vec4 Support[16]; // guarded base-level support in atlas UVs (40-55: 20 and 21 are the fragment shader's Taper and InkAlpha)
+-	vec3 Eye;
+ 	vec3 Right;
+@@ -56,4 +55,2 @@
+ #if TUBE_PATTERN
+-	mat4 MVP;
+-	vec3 Eye;
+ 	// (ropes8a) A tube's surface pattern (drawTube's `pattern`): 0 plain, 1 wood, 2 metal. `q` the surface point: x, y round
+@@ -70 +67,3 @@
+ #define Tex QVR_2D(Tex_)
++#define MVP Mvps[QVR_VIEW]
++#define Eye Eyes[QVR_VIEW].xyz
