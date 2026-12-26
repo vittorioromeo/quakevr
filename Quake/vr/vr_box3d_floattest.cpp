@@ -138,6 +138,38 @@ void unsupported_f()
     Con_Printf("unsupported: %s: %d of %d props asleep with nothing under them, %d awake\n", mapName(), found, props, awake);
 }
 
+// Exercise both ways a recycled sleeping set is acquired, including a world destroyed with a mix of live and free ids.
+[[nodiscard]] bool sleepSetReuse()
+{
+    const b3WorldDef def = b3DefaultWorldDef();
+    const b3WorldId  w   = b3CreateWorld(&def);
+    b3BodyDef        bd  = b3DefaultBodyDef();
+    bd.type              = b3_dynamicBody;
+    b3BodyId ids[32];
+    for (auto& id : ids)
+        id = b3CreateBody(w, &bd);
+
+    bool ok = true;
+    for (int pass = 0; pass < 3; ++pass)
+    {
+        for (auto id : ids)
+        {
+            b3Body_SetAwake(id, false);
+            ok = ok && !b3Body_IsAwake(id);
+        }
+        for (auto id : ids)
+        {
+            b3Body_SetAwake(id, true);
+            ok = ok && b3Body_IsAwake(id);
+        }
+    }
+    bd.isAwake = false;
+    const auto asleep = b3CreateBody(w, &bd);
+    ok = ok && !b3Body_IsAwake(asleep);
+    b3DestroyWorld(w);
+    return ok;
+}
+
 void floatTest_f()
 {
     if (!world)
@@ -148,6 +180,7 @@ void floatTest_f()
     }
     const progs::ServerVm vm;
     floatTestNow() = FloatTest{};
+    floatCheck(sleepSetReuse(), "sleeping sets can be reused by existing and new bodies");
     FloatTest& t   = floatTestNow();
     if (ZA_STRCMP(mapName(), "vrteleporters") != 0)
     {
