@@ -442,14 +442,19 @@ struct ParticleBatch { qvk_range range{}; za::SizeT count{0}; bool trim{false}; 
 }
 // GL names that shared headers carry as plain `unsigned` (piece A5 changes both ends at once, before wave 3). A texture is a qvk_tex, nothing else changes: vr_text3d.hpp, vr_visor.hpp,
 // vr_flatholster.hpp, vr_gadget.hpp, vr_grassbend.hpp, vr_grassburn.hpp, vr_amb_sunvol.hpp, vr_water.hpp, vr_portals.hpp endView, vr_spacewarp.hpp EyeInputs, vr_stereo.hpp StillView,
-// spectatorPreview. A framebuffer goes, and what it stood for comes:
+// spectatorPreview, vr_lighting.hpp shadowAtlasTexture, vr_permdecals.hpp flush, and in vr_api_render.h every VR_*Texture and *Clusters, VR_WaterSceneDepth. A framebuffer goes, and what it stood for comes:
 //   vr_backend.hpp      qvk_image acquireEyeImage(int eye) (an image of both eyes: the same for both), acquirePanelImage(int width, int height); SpaceWarpImages { qvk_image motion{}, depth{}; int width{0}, height{0}; }
 //   vr_stereo.hpp       void eyeSceneFormats(qvk_format& color, qvk_format& depth); eyeFramebufs() goes: r_view_t
 //   vr_temporal.hpp     void beginFrame(const stereo::ViewSize& size, int samples);      vr_upscale.hpp   void resample(r_view_t& v);
 //   vr_haze.hpp         qvk_tex copyScene(r_view_t& v, qvk_rect box, float copySize[2]); vr_portals.hpp   void takeShot(const r_view_t& v);
 //   vr_flathdr.hpp      qvk_image windowTarget(), postTarget(), source(); void drawForPresent(qvk_cmd* c, int w, int h), drawTarget(qvk_cmd* c, int w, int h, float gain = 1.f), drawSdr(qvk_cmd* c);
 //   vr_dlss.hpp         Inputs { r_view_t* target; ... } for its six names;              vr_gatetransition.hpp   drawEye is VR_Wash_Draw
-//   vr_dynres.hpp       void testLoad(qvk_cmd* c, const r_view_t& v);                    vr_imgui.hpp     void setPanel(qvk_image target, int width, int height, float texels);
+//   vr_dynres.hpp       void testLoad(qvk_cmd* c, const r_view_t& v);                    vr_imgui.hpp     void setPanel(qvk_image target, int width, int height, float texels); // width 0: the window
+//   vr_stereo.hpp       eyeshot (vr_eyeshot) is vr_stereo.cpp's own, nextEyeshot() is here: they were vr_tonemap.hpp's
+//   vr_api_render.h     qvk_image VR_PostProcessTarget(void); void VR_StereoSingleBeginScene(void); void VR_SceneTarget(qvk_tex* color, qvk_tex* depth, int* samples, int viewport[4]);
+//                       void VR_TemporalResolve(qvk_tex color, qvk_tex depth); qvk_tex VR_DlssOutput(void); void VR_DrawVisor(qvk_image target, int x, int y, int w, int h), VR_DrawFlatCrosshair (the same);
+//                       qvk_image VR_FlatLookSource(qvk_tex* texture) (the texture says whether there is one), VR_FlatUpscaleSource(int allocw, int alloch);
+//                       void VR_FlatUpscaleResolve(qvk_tex srctex, int srcw, int srch, int allocw, int alloch, qvk_image target, int x, int y, int w, int h);
 ```
 
 ```glsl
