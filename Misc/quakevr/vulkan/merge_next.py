@@ -51,6 +51,7 @@ STATE = OUT + "/state.json"
 SHADERS = "Quake/shaders/"
 CO = "Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
 MARK = re.compile(r"^<{7} ", re.M)
+TO_WINDOW = {"gl_rmain.c", "gl_texmgr.c"}  # GL_PostProcess, and the palette's table that it reads: without both a masked scene never shows
 GENERATED = [("Quake/vr/tunables/", "Misc/quakevr/includes/gen_tunable_areas.py")]  # a conflict there: next's side, then the generator
 
 
@@ -589,7 +590,10 @@ def reference(args):
     if not files:
         print("no ported file yet: no golden scene to compare")
         return 0 if good else 1
-    scenes = scenes_of(files, args.scenes_from)
+    if TO_WINDOW - set(files):  # (else the pictures hold what the loading screen left there, on the reference's side, or nothing, and compare that)
+        print(f"no golden scene proves anything yet: {', '.join(sorted(TO_WINDOW - set(files)))}, needed to bring a scene into the window, is neither ported nor named with --own")
+        return 0 if good and not args.own else 1
+    scenes = scenes_of([f for f in files if f not in TO_WINDOW] or files, args.scenes_from)  # (those two draw in all of them)
     if not scenes:
         raise Stop(f"no scene of {args.scenes_from} draws any of {', '.join(files)}")
     print(f"files that are ported{' or asked for' if args.own else ''}: {len(files)}; they draw in {len(scenes)} scenes: {' '.join(scenes)}")
@@ -597,7 +601,7 @@ def reference(args):
     only = "^(" + "|".join(scenes) + ")$"
     name = short(merged)[:7]
     record = [sys.executable, f"{HERE}/golden.py", "record", "--jobs", str(args.jobs), "--only", only] + ([] if eyes else ["--flat"])
-    judge = [sys.executable, f"{HERE}/golden.py", "compare", f"m_{name}_ref", "", "--only", only] + ([] if eyes else ["--flat"])
+    judge = [sys.executable, f"{HERE}/golden.py", "compare", f"m_{name}_ref", "", "--allow-empty", "--only", only] + ([] if eyes else ["--flat"])
     mask = ["--files", f"{TREE}/Quake/ported.txt", *args.own]
     tree = ["--tree", args.tree] + (mask if args.tree == args.ref_tree else [])
     steps = [("the reference, masked", [*record, "--tree", args.ref_tree, "--label", f"m_{name}_ref", *mask], "golden_ref.log")]
@@ -619,7 +623,17 @@ def reference(args):
         if args.dry:
             print(f"  {title}: {' '.join(cmd[1:])}")
         else:
-            good = run(title, cmd, log) and good
+            fine = run(title, cmd, log)
+            with open(f"{OUT}/{log}", encoding="utf-8") as f:
+                said = f.read()
+            if not fine and "record" in cmd:  # (a scene may well be black behind the mask, if it is on both sides: the comparison judges that)
+                fine = all(re.fullmatch(r"\S+ is black \(mean [\d.]+\)", x) for line in re.findall(r"PROBLEM: (.*)", said) for x in line.split("; ")) and "PROBLEM: " in said
+                print("    black pictures alone: " + ("the comparison judges them" if fine else "no"))
+            shows = re.search(r": (\d+) passed, (\d+) failed(?:, (\d+) empty)?", said) if "compare" in cmd else None
+            if shows:
+                print(f"    {shows[1]} pictures passed, {shows[2]} failed, {shows[3] or 0} black on both sides")
+                fine = fine and shows[1] != "0"
+            good = good and fine
     print("reference: " + ("nothing was run" if args.dry else "PASSED" if good else "FAILED"))
     return 0 if good else 1
 
