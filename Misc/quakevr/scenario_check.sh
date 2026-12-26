@@ -3,6 +3,8 @@
 # Arcane Dimensions' game folders (its ad_ maps found), with a toolgun entry selected as in his game:
 #   vr_scenario validate   each file's map, entries, settings and commands (SCNOK/SCNERR), each toolgun entry found
 #                          while selected (SCNSEL), every checklist tag's file (SCNSUM)
+#                          from a running game (map vrtesthall first), where the Test button starts them: every
+#                          spawn line's classname known there too (SCNLIVE)
 #   vr_scenario runall     each scene started and held 3 s of game time: none "not started", everything placed
 #                          (SCNPLACED), still there (SCNKEPT), the given weapons still in hand (SCNHANDS), SCNRUN OK;
 #                          SCNRUN SKIP (not a failure) when a scene names an add-on's entry this base lacks (Dwell, AD);
@@ -27,7 +29,7 @@ SEED=${SCENARIO_CHECK_SEED:-7}
 [[ "$SEED" =~ ^[0-9]+$ ]] || { echo "scenario_check: FAIL invalid seed"; exit 1; }
 MAXCHARS=1000
 MAXIDS=75
-VALIDATE="vr_scenario validate;"
+VALIDATE="map vrtesthall;wait60;vr_scenario validate;"
 RUNS=()   # each: one game's ids (" id1 id2 ..."); "" = every scene (no shard)
 LOGTAG=""
 if [ -n "$SHARD" ]; then
@@ -99,7 +101,8 @@ if echo "$OUT" | grep -q "^SCNERR|\|not started\|^SCNRUN|.*|FAIL|\|^SCNHANDS|.*|
 if [ -n "$VALIDATE_DONE" ]; then
     if ! echo "$VOUT" | grep -q "^SCNSUM|.*|0 with errors|.*|0 missing"; then fail=1; fi
     if ! echo "$VOUT" | grep -q "^SCNSEL|.*|0 not"; then fail=1; fi
+    if ! echo "$VOUT" | grep -q "^SCNLIVE|.*|0 with"; then fail=1; fi
 fi
-echo "$OUT" | grep "^SCNSUM\|^SCNSEL\|^SCNRUNSUM"
+echo "$OUT" | grep "^SCNSUM\|^SCNSEL\|^SCNLIVE\|^SCNRUNSUM"
 if [ $fail = 0 ]; then echo "scenario_check: PASS"; else echo "scenario_check: FAIL"; fi
 exit $fail

@@ -6,6 +6,7 @@ cvar vr_agogre 1
 start 0 -288 25 270
 god
 notarget
+give "Shotgun" main
 spawn monster_hogreham 170 85
 spawn monster_hogremac 170 0
 spawn monster_hogre 170 -85 0 -120
