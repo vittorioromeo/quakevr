@@ -344,9 +344,9 @@ inline glm::vec3 carrybody (Ent a0, Ent a1, const glm::vec3 &a2)
 	qcpp_builtin (qcvm, 122, a0, a1, a2);
 	return detail::retV ();
 }
-inline glm::vec3 carryfit (Ent a0, const glm::vec3 &a1, const glm::vec3 &a2)
+inline glm::vec3 carryfit (Ent a0, const glm::vec3 &a1, const glm::vec3 &a2, const glm::vec3 &a3, const glm::vec3 &a4)
 {
-	qcpp_builtin (qcvm, 113, a0, a1, a2);
+	qcpp_builtin (qcvm, 113, a0, a1, a2, a3, a4);
 	return detail::retV ();
 }
 inline glm::vec3 carryfrontpouch (Ent a0, const glm::vec3 &a1, const glm::vec3 &a2)

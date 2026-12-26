@@ -910,6 +910,9 @@ def portal_turn(s):
         srv.cmd("vr_portals_walk %d" % walk)
         _, status = b.wait(r"VR portal: replica .* walking %d \(flags\)" % walk, 8, mark, "updated portal flags")
         s.check("B received walking %d without a geometry resend" % walk, True, status)
+        if not walk:
+            _, line = b.wait(r"VR portal: plain triggers [1-9]", 8, mark, "ordinary teleport preview")
+            s.check("B received ordinary teleport triggers when walking was disabled", True, line)
 
     before = view(a)
     ma, mb = a.mark(), b.mark()
@@ -4767,18 +4770,15 @@ def foehold_where(srv, num, tag):
     return "; ".join(" ".join(l.split()) for l in srv.lines[mark:] if want.match(l))[:300]
 
 
-def foehold_take(s, srv, b, eb, cls, ahead, label, at=(2.4, -2.0, -6.5), then=()):
-    """A `cls` spawned `ahead` units before the host, B put 36 units in front of it and his main hand's grip closed on its
-    belly -> (its entity, where its belly was taken (world), the server's console mark before the grip), or None if it
-    was not taken by a limb (`at`: that place from its origin; `then`: the places tried after it, each when the fist
-    closed on nothing: a limb's place in the pose it stands in; then the run's notes say where the server had it at each step, small1213b: it is the
-    enemy that left B's hand, 33-58 cm from where it was spawned, not the hand that came late)."""
+def foehold_take(s, srv, b, eb, cls, ahead, label, at=(2.4, -2.0, -6.5), distance=36.0):
+    """Place B in front of a newly spawned enemy and close the main hand at the requested offset.
+    Return the enemy number, hand target and console mark if the server confirmed a limb grab."""
     since = spawned = srv.mark()
     srv.cmd("vr_physics_spawn %s %d 0" % (cls, ahead))
     _, line = srv.wait(r"vr_physics_spawn: \d+ %s at" % cls, 20, since, "%s spawned (%s)" % (cls, label))
     m = re.search(r"vr_physics_spawn: (\d+) \S+ at (-?\d+) (-?\d+) (-?\d+)", line)
     num, mx, my, mz = int(m.group(1)), float(m.group(2)), float(m.group(3)), float(m.group(4))
-    put_at(srv, b, eb, (mx, my - 36.0, HALL_Z), 90)
+    put_at(srv, b, eb, (mx, my - distance, HALL_Z), 90)
     where = ["B before it: " + foehold_where(srv, num, label + "_put")]
     # (raggrab_test's TORSO seen from a player facing +y: 2.4 units to his right of its middle, 5.8 before it, 3.5 under)
     belly = (mx + at[0], my + at[1], mz + at[2])  # (the fist ends 3.8 before the asked point and 3 over it)
@@ -4803,17 +4803,6 @@ def foehold_take(s, srv, b, eb, cls, ahead, label, at=(2.4, -2.0, -6.5), then=()
     where.append("B's hand there: " + foehold_where(srv, num, label + "_hand"))
     since = srv.mark()
     b.cmd("vr_mock_button main grip 1")
-    for other in then:
-        got = wait_quietly(srv, r"limb grab: %s \(%d\) taken by the main hand|main hand grips at .* no living enemy" % (cls, num), 4, since, "")
-        if got is None or "taken by" in got[1]:
-            break
-        belly = (mx + other[0], my + other[1], mz + other[2])
-        b.cmd("vr_mock_button main grip 0; vr_mock_hand_glide 0.3; vr_mock_hand_to main %.1f %.1f %.1f" % belly)
-        mark = srv.mark()
-        srv.cmd("vr_mp_after 0.45 foehold_again_%s" % label)
-        srv.wait(r"mp_after: .* foehold_again_%s" % label, 60, mark, "B's hand beside it (%s)" % label)
-        since = srv.mark()
-        b.cmd("vr_mock_hand_glide 0; vr_mock_button main grip 1")
     try:
         srv.wait(r"limb grab: %s \(%d\) taken by the main hand" % (cls, num), 15, since, "B's limb grab (%s)" % label)
     except StepFailed:
@@ -4946,10 +4935,6 @@ def foeshove(s):
         s.check("no error line at %s" % name, not bad, bad[0].strip()[:120] if bad else "")
 
 
-# The arm on B's right of an enemy facing him, standing (from its origin; its pose sways: tried in turn).
-ARM_PLACES = ((5.2, -1.0, -2.5), (8.0, -1.0, -3.0), (6.5, -4.0, 0.0), (8.5, 2.0, 0.0), (6.5, -5.0, 4.0), (4.0, -4.0, 2.0), (9.0, 3.0, -7.0))
-
-
 def limb_of_guest(s, srv, a, b, eb):
     """The arm B tore off and holds: jointed on the server, drawn bent the same by B and by A (vr_limb_drawn), in his hand,
     and after his hand turned it over (it bends as it hangs)."""
@@ -4961,6 +4946,8 @@ def limb_of_guest(s, srv, a, b, eb):
         srv.wait(r"mp_after: .* limbrip_%s" % tag, 60, m, "the limb hanging (%s)" % tag)
         line, there, drawn = limb_shapes(s, srv, [a, b], tag)
         s.check("the limb in B's hand is jointed and held on the server (%s)" % tag, len(there) >= 2 and ", held" in line, line[:200])
+        gap = re.search(r"gap ([\d.]+)", line)
+        s.check("the joint stays together (%s)" % tag, gap is not None and float(gap[1]) <= 1.0, line[:200])
         for i in (a, b):
             off = bend_apart(there, drawn[i.name])
             s.check("%s draws it bent as the server has it (%s; within 0.7 units)" % (i.name, tag), len(there) >= 2 and off <= 0.7, "%.2f units" % off)
@@ -5004,20 +4991,24 @@ def limbrip(s):
     srv, a, b, ea, eb = join(s, listen=True, level="vrtesthall", srv_first="developer 1",
                              first=lambda srv, a, ea: put_at(srv, a, ea, (-260.0, HALL_START_Y - 60.0, HALL_Z), 90))
     a.cmd("god; notarget; vr_stealth_corpses 0; vr_stealth_noise 0; vr_foegrab_debug 1; vr_knockdown_debug 1; vr_debug_ragdoll 1; "
-          "vr_foegrab_leniency 8; vr_debug_carry 2; tune vr_foegrab_raggrab_free 30; vr_foegrab_rip 1")
+          "vr_foegrab_leniency 8; vr_debug_carry 2; tune vr_foegrab_raggrab_free 30; vr_foegrab_rip 1; vr_agrunt_repl 0")
     b.cmd("god; notarget")
     for cls, ahead, label, want in (("monster_zombie", 160, "zombie", "torn off, it dies"),
                                     ("monster_army", 260, "grunt", "it holds (no Quad Damage, no Berserk)")):
-        got = foehold_take(s, srv, b, eb, cls, ahead, label, at=(6.5, -1.0, -5.5), then=ARM_PLACES)
+        # Within reach of the near arm. Use a standard grunt so a rifle tug cannot take the grip.
+        at = (-5, -3, 9) if label == "zombie" else (2, -7, 8)
+        got = foehold_take(s, srv, b, eb, cls, ahead, label, at=at, distance=28)
         s.check("B's grip on a %s's arm is a limb grab on the server" % label, got is not None)
         if not got:
             continue
         num, arm, since = got
         # B's own hand on the arm (he knows which body he holds, no more: view guestGrip), closed; A draws it where B does.
-        # (Drawn in to his arm's reach for it, he took it 1.1 m from his shoulder; then back, for the yank.)
+        held = re.search(r"ragdoll: %d part \d+ \((\w+)\) held on by hand 1" % num, " ".join(srv.lines[since:]))
+        s.check("B actually holds the %s's arm" % label, held is not None and held[1].startswith(("upperarm_", "forearm_")),
+                held[1] if held else "no part")
         mark = srv.mark()
-        b.cmd("vr_mock_hand_glide 0.8; vr_mock_hand main 0.25 0.95 -0.45")
-        srv.cmd("vr_mp_after 1.6 limbrip_held_%s" % label)
+        b.cmd("vr_mock_hand_glide 0.2; vr_mock_hand_to main %.1f %.1f %.1f" % (arm[0], arm[1] - 4, arm[2]))
+        srv.cmd("vr_mp_after 0.4 limbrip_held_%s" % label)
         srv.wait(r"mp_after: .* limbrip_held_%s" % label, 60, mark, "held for a moment")
         mark = b.mark()
         b.cmd("vr_ragdoll_hand_probe; echo limbrip_probed")
@@ -5033,10 +5024,10 @@ def limbrip(s):
         s.check("A draws B's hand on the %s where B does (within 2 units)" % label, apart is not None and apart <= 2.0,
                 "%.2f units" % apart if apart is not None else "no copy")
         mark = srv.mark()
-        b.cmd("vr_mock_hand_glide 0.8; vr_mock_hand_to main %.1f %.1f %.1f" % arm)
-        srv.cmd("vr_mp_after 1.2 limbrip_back_%s" % label)
+        b.cmd("vr_mock_hand_glide 0.2; vr_mock_hand_to main %.1f %.1f %.1f" % arm)
+        srv.cmd("vr_mp_after 0.25 limbrip_back_%s" % label)
         srv.wait(r"mp_after: .* limbrip_back_%s" % label, 60, mark, "back where he took it")
-        b.cmd("vr_mock_hand_glide 0.15; vr_mock_hand_to main %.1f %.1f %.1f" % (arm[0] + 28.0, arm[1] - 14.0, arm[2] + 10.0))
+        b.cmd("vr_mock_hand_glide 0.15; vr_mock_hand_to main %.1f %.1f %.1f" % (arm[0] - 28.0, arm[1] - 14.0, arm[2] + 10.0))
         try:
             _, line = srv.wait(r"player \d+'s main hand pulls at %s \(%d\)" % (cls, num), 20, since, "B's yank (%s)" % label)
         except StepFailed:
@@ -5697,6 +5688,29 @@ def prefs_of_checks(s, srv, ea, eb):
             "%s (want %s)" % (got, want))
 
 
+def single_slot(s):
+    """One remote player still needs the server's rules and their own preferences."""
+    srv = s.server(dedicated=True, maxplayers=1).start()
+    srv.cmd("vr_reload_pull_reach 6; vr_reload_ssg_open_angle 63; map e1m1; vr_mp_status")
+    srv.wait(r"mp_server: map=e1m1", 120, what="one-slot server")
+    a = s.client("A").start()
+    a.cmd("vr_reload_ssg_open_flick 1; vr_reload_pull_reach 1; vr_reload_ssg_open_angle 20")
+    a.cmd(s.connect_cmd(a))
+    _, joined = a.wait(r"mp_event: .*joined map=e1m1", 120, what="A joined")
+    ent = int(fields(joined)["self"])
+    for _ in range(20):
+        got = prefs_report(s, srv).get(ent, {})
+        if got.get("vr_reload_ssg_open_flick") == 1 and got.get("rig0") and got.get("rig1"):
+            break
+    s.check("the only guest sends their gesture preference",
+            got.get("has") == 1 and prefs_of(srv, ent, "vr_reload_ssg_open_flick") == 1, str(got))
+    s.check("the only guest sends both hand rigs", bool(got.get("rig0") and got.get("rig1")), str(got))
+    rules, head = rules_report(a, ["vr_reload_pull_reach", "vr_reload_ssg_open_angle"])
+    s.check("the only guest received server reload geometry", head.get("shadowed") == "1" and
+            rules.get("vr_reload_pull_reach", {}).get("value") == "6" and
+            rules.get("vr_reload_ssg_open_angle", {}).get("value") == "63", str((head, rules)))
+
+
 def prefs(s):
     """Per-player preferences (vr_clientprefs.cpp): each client's go up and the server judges each player by his own.
     A picks the Sticky weapon grip (vr_weapon_grip_mode 1), B keeps Hold (0), the dedicated server's own is Hold: both
@@ -5744,8 +5758,7 @@ def prefs(s):
 
     # (sysaudit2) The grapple rope's haptics (vr_grapple_haptics, QC VR_Grapple_Haptic's cvar_hget with self the player):
     # each player's own strength, B 0.25, A the default 1 -- it was the server's own for everyone (never sent).
-    # (gripgrab) The force grab's button, the list's later part (vr_prefs_wire.hpp prefCountFirst): B the grip, A the
-    # trigger; B's second, whole list taken after the first, A's first alone with the default for it.
+    # Exercise a late field in the same complete preference snapshot.
     b.cmd("vr_forcegrab_button 1")
     got = {}
     for _ in range(20):
@@ -5761,7 +5774,7 @@ def prefs(s):
         got = prefs_report(s, srv)
         if "vr_forcegrab_button" not in got.get(eb, {"vr_forcegrab_button": 1}):
             break
-    s.check("B's back to the trigger: his first list alone puts it back",
+    s.check("B's back to the trigger after replacing the complete snapshot",
             "vr_forcegrab_button" not in got.get(eb, {"vr_forcegrab_button": 1}), "server: %s" % got)
     b.cmd("vr_grapple_haptics 0.25")
     got = {}
@@ -5782,7 +5795,13 @@ def prefs(s):
     defaults = {"vr_flat_mantle": 1.0, "vr_flat_rope": 1.0, "vr_flat_mantle_reach": 20.0, "vr_reload_ssg_break": 1.0,
                 "vr_flat_1h_dagger": 1.0, "vr_ammo_pouch_mags_max": 6.0,
                 "vr_forcegrab_eligible_haptics": 1.0}
-    b.cmd("; ".join("%s %g" % kv for kv in own.items()))
+    # Both endpoints have different values. Check the game accessor, including
+    # a rate that would be formatted as 1e+06 by the old %g encoder.
+    own.update(vr_reload_ssg_open_flick=1, vr_reload_ssg_pry=0, vr_flat_shove=0,
+               vr_flat_kick=0, vr_cellcord_laser=0, vr_death_view=0)
+    defaults.update(vr_reload_ssg_open_flick=0, vr_reload_ssg_pry=1, vr_flat_shove=1,
+                    vr_flat_kick=1, vr_cellcord_laser=1, vr_death_view=2)
+    b.cmd("; ".join("%s %g" % kv for kv in own.items()) + "; vr_net_rate 1000000")
     got = {}
     for _ in range(20):  # (a definite end: at most 20 reports)
         got = prefs_report(s, srv)
@@ -5792,10 +5811,13 @@ def prefs(s):
     vother = {k: prefs_of(srv, ea, k) for k in own}
     s.check("the flat locomotion and reload hand choices are each player's own (the server's read: B his, A the defaults)",
             vb == own and vother == defaults, "B %s, A %s; the server's B: %s" % (vb, vother, got.get(eb)))
-    since = srv.mark()
-    srv.cmd("vr_mp_prefs_of %d vr_reload_mode" % eb)
-    _, l = srv.wait(r"vr_reload_mode is no per-player preference", 10, since, "vr_reload_mode a rule")
-    s.check("vr_reload_mode is the host's rule (no per-player preference)", bool(l), l)
+    rate = prefs_of(srv, eb, "vr_net_rate")
+    s.check("high network rates survive preference serialization", rate == 1000000, str(rate))
+    for rule in ("vr_reload_mode", "vr_reload_pull_reach", "vr_reload_ssg_open_angle"):
+        since = srv.mark()
+        srv.cmd("vr_mp_prefs_of %d %s" % (eb, rule))
+        _, l = srv.wait(rule + " is no per-player preference", 10, since, rule + " a rule")
+        s.check(rule + " is the host's rule", bool(l), l)
 
     # (sysprefs, part A Damage 10) Damage by the world (vr_hurt, the world the attacker) on B, a client of the dedicated
     # server: QVR_SVC_DAMAGEFROM tells him its blood has no direction (svc_damage's point, the world's bounds' middle,
@@ -6145,6 +6167,8 @@ def teleport_through(s):
     put_at(srv, a, ea, (500, 400, 24), 90)
     for name, at in (("near", (-256, 500, 28)), ("far", (-256, 400, 28))):
         put_at(srv, b, eb, at, 90)
+        if name == "far":
+            b.cmd("vr_portals 0")  # Drawing is optional, traversing a server gate still works.
         b.cmd("+teleport")
         report, last = "", None
         for _ in range(30):
@@ -10265,8 +10289,14 @@ def ragbody(s, lag=50.0, b_set="", rounds=3, both=False):
     grunt, ogre, knight and zombie, each shoved as he runs into them and on (his forward held here). He never goes through
     one, and his prediction meets their bodies (vr_netragdoll's bodyMetFlag): how far it had him from where the server did (4
     units in the middle, 10 at the 90th of 100; without it 16 and 21). `both`: A walks into the same one from its other
-    side."""
-    srv, a, b, ea, eb = join(s, flat="AB", level="vrtesthall", lag=lag, a_second=True)
+    side. QVR_RAGBODY_WIDTHS=16,32 sets the server's world and entity widths independently. Try 32,16 and 16,0 too."""
+    world, entities = map(int, os.environ.get("QVR_RAGBODY_WIDTHS", "16,-1").split(","))
+    widths = {"vr_hull_width": world, "vr_hull_ent_width": entities}
+    srv, a, b, ea, eb = join(s, flat="AB", level="vrtesthall", lag=lag, a_second=True,
+                             srv_first="; ".join("%s %d" % kv for kv in widths.items()))
+    rules, _ = rules_report(b, widths)
+    s.check("B predicts with the server's world and entity widths",
+            all(k in rules and same(rules[k]["value"], v) for k, v in widths.items()), str(rules))
     srv.cmd("notarget 1; god 1")
     put_at(srv, a, ea, (-420.0, -420.0, 25.0), 90)
     put_at(srv, b, eb, (0.0, -300.0, 25.0), 90)
@@ -11798,6 +11828,19 @@ def presses(s):
     p.drop_at_press = 10
     b.cmd("impulse %d; impulse %d" % IMPULSE_PAIR)
     s.check("two presses in a gap of 10: both done, once each", settled(was + 2) - was == 2, "%d" % (impulses_given(srv, eb) - was))
+    # Keep one gap open across a whole press window. Space commands across
+    # moves so the local seat FIFO never has to store the burst itself.
+    for burst in (16, 17, 32):
+        was, mark = impulses_given(srv, eb), b.mark()
+        p.drop_moves = 10000
+        try:
+            b.cmd("".join("impulse %d; wait; " % IMPULSE_PAIR[k & 1] for k in range(burst)) +
+                  "echo press_burst_done")
+            b.wait(r"^press_burst_done", 15, mark, "press burst sent")
+        finally:
+            p.drop_moves = 0
+        got = settled(was + burst, 120) - was
+        s.check("%d impulses in one gap delivered exactly once" % burst, got == burst, "%d given" % got)
     # The kick key: its blow goes to the server as an impulse of its own while the leg swings.
     was = impulses_given(srv, eb)
     for k in range(2):
@@ -17402,6 +17445,8 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
             avatar(s)
         elif test == "mp_body":
             body(s)
+        elif test == "mp_single_slot":
+            single_slot(s)
         elif test == "mp_prefs":
             prefs(s)
         elif test == "mp_schemes":
@@ -17738,6 +17783,7 @@ SUITE = [
     ("mp_pole", ()),
     ("mp_monkey", ()),
     ("mp_body", ()),
+    ("mp_single_slot", ()),
     ("mp_prefs", ()),
     ("mp_schemes", ()),
     ("mp_grab", ()),

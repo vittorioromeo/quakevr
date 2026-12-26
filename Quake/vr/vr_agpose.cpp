@@ -1894,7 +1894,7 @@ void write()
 
 // shippedRow's index (questopt5-6): each code's first row, sorted by code, made at the first lookup (the table is
 // fixed): a binary search instead of a walk of the 466 rows (~41 KB; a code with no row walked them all) for each of
-// the armed humanoids' key lookups, ~4 of agpose's ~8 us a call on the PC in ad_sepulcher. sv_perf_off 1024: the walk.
+// the armed humanoids' key lookups, ~4 of agpose's ~8 us a call on the PC in ad_sepulcher.
 struct ShippedAt
 {
     int code;
@@ -1939,17 +1939,6 @@ void makeShippedIndex()
 
 [[nodiscard]] int shippedRowOf(int code)
 {
-    if (static_cast<int>(sv_perf_off.value) & 1024)
-    {
-        for (int r = 0; r < shippedCount; r++)
-        {
-            if (shipped[r].code == code && code >= 0)
-            {
-                return r;
-            }
-        }
-        return -1;
-    }
     if (lookup.count < 0)
     {
         makeShippedIndex();

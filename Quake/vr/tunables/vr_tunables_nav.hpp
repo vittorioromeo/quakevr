@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "91dad2e3044d6eb8")
+#pragma detect_mismatch("qvr_tunables_table", "36be077c25248113")
 #endif
 
 namespace qvr
@@ -80,72 +80,72 @@ inline constexpr Tunable vr_nav_build_frames{"vr_nav_build_frames", "18", tunabl
 inline constexpr Tunable vr_nav_build_frames_tris{"vr_nav_build_frames_tris", "10000", tunableValue("10000")};
 inline constexpr Tunable vr_nav_build_share{"vr_nav_build_share", "0.25", tunableValue("0.25")};
 #else
-extern Tunable tunables[4018]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
-inline constexpr Tunable& vr_nav_cell = tunables[3171];
-inline constexpr Tunable& vr_nav_cell_height = tunables[3172];
-inline constexpr Tunable& vr_nav_tile = tunables[3173];
-inline constexpr Tunable& vr_nav_climb = tunables[3174];
-inline constexpr Tunable& vr_nav_slope = tunables[3175];
-inline constexpr Tunable& vr_nav_radius_step = tunables[3176];
-inline constexpr Tunable& vr_nav_repath = tunables[3177];
-inline constexpr Tunable& vr_nav_repath_move = tunables[3178];
-inline constexpr Tunable& vr_nav_unreach_backoff_max = tunables[3179];
-inline constexpr Tunable& vr_nav_follow_stop = tunables[3180];
-inline constexpr Tunable& vr_nav_follow_idle = tunables[3181];
-inline constexpr Tunable& vr_nav_follow_repath = tunables[3182];
-inline constexpr Tunable& vr_nav_corner_reached = tunables[3186];
-inline constexpr Tunable& vr_nav_water_cost = tunables[3187];
-inline constexpr Tunable& vr_nav_slime_cost = tunables[3188];
-inline constexpr Tunable& vr_nav_lava_cost = tunables[3189];
-inline constexpr Tunable& vr_nav_movers = tunables[3190];
-inline constexpr Tunable& vr_nav_clearance = tunables[3191];
-inline constexpr Tunable& vr_nav_narrow = tunables[3192];
-inline constexpr Tunable& vr_nav_narrow_cost = tunables[3193];
-inline constexpr Tunable& vr_nav_level = tunables[3194];
-inline constexpr Tunable& vr_nav_sidestep = tunables[3195];
-inline constexpr Tunable& vr_nav_drop = tunables[3196];
-inline constexpr Tunable& vr_nav_drop_max = tunables[3197];
-inline constexpr Tunable& vr_nav_drop_max_big = tunables[3198];
-inline constexpr Tunable& vr_nav_drop_cost = tunables[3199];
-inline constexpr Tunable& vr_nav_drop_push = tunables[3200];
-inline constexpr Tunable& vr_nav_drop_time = tunables[3201];
-inline constexpr Tunable& vr_nav_lifts = tunables[3202];
-inline constexpr Tunable& vr_nav_lift_cost = tunables[3203];
-inline constexpr Tunable& vr_nav_lift_wait = tunables[3208];
-inline constexpr Tunable& vr_nav_teleports = tunables[3209];
-inline constexpr Tunable& vr_nav_tele_cost = tunables[3210];
-inline constexpr Tunable& vr_nav_tele_time = tunables[3211];
-inline constexpr Tunable& vr_nav_trail = tunables[3212];
-inline constexpr Tunable& vr_nav_trail_search = tunables[3213];
-inline constexpr Tunable& vr_nav_trail_carry = tunables[3214];
-inline constexpr Tunable& vr_nav_alert = tunables[3215];
-inline constexpr Tunable& vr_nav_link_retry = tunables[3218];
-inline constexpr Tunable& vr_nav_plat_monsters = tunables[3219];
-inline constexpr Tunable& vr_nav_lift_rest = tunables[3220];
-inline constexpr Tunable& vr_nav_separation = tunables[3221];
-inline constexpr Tunable& vr_nav_separation_range = tunables[3222];
-inline constexpr Tunable& vr_nav_smooth = tunables[3223];
-inline constexpr Tunable& vr_nav_slots = tunables[3224];
-inline constexpr Tunable& vr_nav_slot_radius = tunables[3225];
-inline constexpr Tunable& vr_nav_slot_engage = tunables[3226];
-inline constexpr Tunable& vr_nav_props = tunables[3227];
-inline constexpr Tunable& vr_nav_prop_size = tunables[3228];
-inline constexpr Tunable& vr_nav_prop_mass = tunables[3229];
-inline constexpr Tunable& vr_nav_prop_rest = tunables[3230];
-inline constexpr Tunable& vr_nav_prop_move = tunables[3231];
-inline constexpr Tunable& vr_nav_melee_level = tunables[3232];
-inline constexpr Tunable& vr_nav_test_kinds = tunables[3233];
-inline constexpr Tunable& vr_nav_slide = tunables[3234];
-inline constexpr Tunable& vr_nav_stuck_log = tunables[3235];
-inline constexpr Tunable& vr_nav_prop_batch = tunables[3236];
-inline constexpr Tunable& vr_nav_job_frames = tunables[3237];
-inline constexpr Tunable& vr_nav_job_frames_first = tunables[3238];
-inline constexpr Tunable& vr_nav_job_frames_tile = tunables[3239];
-inline constexpr Tunable& vr_nav_job_frames_carve = tunables[3240];
-inline constexpr Tunable& vr_nav_job_frames_carve_tile = tunables[3241];
-inline constexpr Tunable& vr_nav_build_frames = tunables[3242];
-inline constexpr Tunable& vr_nav_build_frames_tris = tunables[3243];
-inline constexpr Tunable& vr_nav_build_share = tunables[3244];
+extern Tunable tunables[4028]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+inline constexpr Tunable& vr_nav_cell = tunables[3172];
+inline constexpr Tunable& vr_nav_cell_height = tunables[3173];
+inline constexpr Tunable& vr_nav_tile = tunables[3174];
+inline constexpr Tunable& vr_nav_climb = tunables[3175];
+inline constexpr Tunable& vr_nav_slope = tunables[3176];
+inline constexpr Tunable& vr_nav_radius_step = tunables[3177];
+inline constexpr Tunable& vr_nav_repath = tunables[3178];
+inline constexpr Tunable& vr_nav_repath_move = tunables[3179];
+inline constexpr Tunable& vr_nav_unreach_backoff_max = tunables[3180];
+inline constexpr Tunable& vr_nav_follow_stop = tunables[3181];
+inline constexpr Tunable& vr_nav_follow_idle = tunables[3182];
+inline constexpr Tunable& vr_nav_follow_repath = tunables[3183];
+inline constexpr Tunable& vr_nav_corner_reached = tunables[3187];
+inline constexpr Tunable& vr_nav_water_cost = tunables[3188];
+inline constexpr Tunable& vr_nav_slime_cost = tunables[3189];
+inline constexpr Tunable& vr_nav_lava_cost = tunables[3190];
+inline constexpr Tunable& vr_nav_movers = tunables[3191];
+inline constexpr Tunable& vr_nav_clearance = tunables[3192];
+inline constexpr Tunable& vr_nav_narrow = tunables[3193];
+inline constexpr Tunable& vr_nav_narrow_cost = tunables[3194];
+inline constexpr Tunable& vr_nav_level = tunables[3195];
+inline constexpr Tunable& vr_nav_sidestep = tunables[3196];
+inline constexpr Tunable& vr_nav_drop = tunables[3197];
+inline constexpr Tunable& vr_nav_drop_max = tunables[3198];
+inline constexpr Tunable& vr_nav_drop_max_big = tunables[3199];
+inline constexpr Tunable& vr_nav_drop_cost = tunables[3200];
+inline constexpr Tunable& vr_nav_drop_push = tunables[3201];
+inline constexpr Tunable& vr_nav_drop_time = tunables[3202];
+inline constexpr Tunable& vr_nav_lifts = tunables[3203];
+inline constexpr Tunable& vr_nav_lift_cost = tunables[3204];
+inline constexpr Tunable& vr_nav_lift_wait = tunables[3209];
+inline constexpr Tunable& vr_nav_teleports = tunables[3210];
+inline constexpr Tunable& vr_nav_tele_cost = tunables[3211];
+inline constexpr Tunable& vr_nav_tele_time = tunables[3212];
+inline constexpr Tunable& vr_nav_trail = tunables[3213];
+inline constexpr Tunable& vr_nav_trail_search = tunables[3214];
+inline constexpr Tunable& vr_nav_trail_carry = tunables[3215];
+inline constexpr Tunable& vr_nav_alert = tunables[3216];
+inline constexpr Tunable& vr_nav_link_retry = tunables[3219];
+inline constexpr Tunable& vr_nav_plat_monsters = tunables[3220];
+inline constexpr Tunable& vr_nav_lift_rest = tunables[3221];
+inline constexpr Tunable& vr_nav_separation = tunables[3222];
+inline constexpr Tunable& vr_nav_separation_range = tunables[3223];
+inline constexpr Tunable& vr_nav_smooth = tunables[3224];
+inline constexpr Tunable& vr_nav_slots = tunables[3225];
+inline constexpr Tunable& vr_nav_slot_radius = tunables[3226];
+inline constexpr Tunable& vr_nav_slot_engage = tunables[3227];
+inline constexpr Tunable& vr_nav_props = tunables[3228];
+inline constexpr Tunable& vr_nav_prop_size = tunables[3229];
+inline constexpr Tunable& vr_nav_prop_mass = tunables[3230];
+inline constexpr Tunable& vr_nav_prop_rest = tunables[3231];
+inline constexpr Tunable& vr_nav_prop_move = tunables[3232];
+inline constexpr Tunable& vr_nav_melee_level = tunables[3233];
+inline constexpr Tunable& vr_nav_test_kinds = tunables[3234];
+inline constexpr Tunable& vr_nav_slide = tunables[3235];
+inline constexpr Tunable& vr_nav_stuck_log = tunables[3236];
+inline constexpr Tunable& vr_nav_prop_batch = tunables[3237];
+inline constexpr Tunable& vr_nav_job_frames = tunables[3238];
+inline constexpr Tunable& vr_nav_job_frames_first = tunables[3239];
+inline constexpr Tunable& vr_nav_job_frames_tile = tunables[3240];
+inline constexpr Tunable& vr_nav_job_frames_carve = tunables[3241];
+inline constexpr Tunable& vr_nav_job_frames_carve_tile = tunables[3242];
+inline constexpr Tunable& vr_nav_build_frames = tunables[3243];
+inline constexpr Tunable& vr_nav_build_frames_tris = tunables[3244];
+inline constexpr Tunable& vr_nav_build_share = tunables[3245];
 #endif
 
 } // namespace qvr

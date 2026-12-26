@@ -1037,9 +1037,9 @@ Quake/vr/vr_ao.cpp|checkDiffered 1
 Quake/vr/vr_ao.cpp|checkSame 1
 Quake/vr/vr_ao.cpp|diskHits 1
 Quake/vr/vr_ao.cpp|diskMisses 1
+Quake/vr/vr_ao.cpp|diskQueued 1
 Quake/vr/vr_ao.cpp|diskRejected 1
 Quake/vr/vr_ao.cpp|diskSeconds 1
-Quake/vr/vr_ao.cpp|diskWritten 1
 Quake/vr/vr_ao.cpp|queueSeconds 1
 Quake/vr/vr_ao.cpp|slowestModel 1
 Quake/vr/vr_ao.cpp|slowestSeconds 1

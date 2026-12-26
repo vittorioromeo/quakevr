@@ -6,8 +6,8 @@
 //   FAKEXR_LOG            a file each copy appends to: loaded, instance made, instance destroyed, unloaded
 //   FAKEXR_FAIL_INSTANCE  copies (file names without .dll, comma-separated) whose xrCreateInstance fails
 //   FAKEXR_FAIL_SESSION   copies whose xrCreateSession gives XR_ERROR_INITIALIZATION_FAILED (-6)
-//   FAKEXR_LAYER_SWITCH   an environment variable's name: once that one is set, FAKEXR_FAIL_SESSION and FAKEXR_FAULT_*
-//                         do nothing (as if an API layer did them, turned off by its disable_environment variable)
+//   FAKEXR_LAYER_SWITCH   an environment variable's name: once that one is set, FAKEXR_FAIL_INSTANCE, FAKEXR_FAIL_SESSION
+//                         and FAKEXR_FAULT_* do nothing (as if an API layer did them, turned off by its disable_environment variable)
 //   FAKEXR_FAIL_GRAPHICS copies rejecting the graphics device at xrCreateSession
 //   FAKEXR_HEADSET        copies with a headset: a session, OpenGL swapchains (3 images each, made in the game's
 //                         context), frames (90 Hz times, not paced unless FAKEXR_PERIOD_MS), no input; at
@@ -248,7 +248,7 @@ XRAPI_ATTR XrResult XRAPI_CALL destroyDebugUtilsMessenger(XrDebugUtilsMessengerE
 
 XRAPI_ATTR XrResult XRAPI_CALL createInstance(const XrInstanceCreateInfo* /* info */, XrInstance* instance)
 {
-    if(listed("FAKEXR_FAIL_INSTANCE"))
+    if(listed("FAKEXR_FAIL_INSTANCE") && !layerOff())
     {
         log("xrCreateInstance failed (FAKEXR_FAIL_INSTANCE)");
         return XR_ERROR_RUNTIME_UNAVAILABLE;

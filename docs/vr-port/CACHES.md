@@ -37,7 +37,7 @@ own maps ("The shipped cache" below).
 | guns' convex pieces | `gunpieces` | `vr_box3d_mesh.cpp` cutGun / `vr_convex.cpp` | triangles, cut settings | `cutVersion` (+ Box3D's) | `vr_gun_pieces_cache` | - |
 | compiled hull trees, and the map's brushes they are compiled from (`<world>.hbr`: the walk, clip brushes and holes) | `hulls` | `vr_hull.cpp` | world's nodes and planes, the box (the brushes: `keyOf`, entities and the holes' settings too) | `treeVersion` (+ layout, brushes' `buildVersion`; the brushes' file `brushesVersion`) | `vr_hull_cache` | 1 GB |
 | big maps' model light grids | `lightgrid` | `vr_ambient.cpp` | lightmaps, styles and planes, the grid's size, `vr_model_light_grid_near`, the lit liquids' colours | `GRID_CACHE_VERSION` | always (no setting) | 256 MB |
-| occlusion bakes | `ao` | `vr_ao.cpp` | SHA-256 of poses, triangles, scale, origin, the bake's numbers | `BAKE_VERSION` | `vr_ao_cache` | 64 MB |
+| occlusion bakes (packed) | `ao` | `vr_ao.cpp` | SHA-256 of poses, triangles, scale, origin, the bake's numbers | `BAKE_VERSION` | `vr_ao_cache` | 64 MB |
 | skins' edge texels (packed) | `skinedges` | `vr_skinedge.cpp` VR_SkinEdgesModel | skin size, texture coordinates, triangles | `edgeVersion` | `vr_model_cache` | 64 MB |
 | dequantised poses (packed since 2026-12-07) | `dequant` | `vr_mdldequant.cpp` | poses, frames (poses, names), the game code's loops it takes | `dequantVersion` | `vr_mdl_dequant_cache` | 256 MB |
 | monsters' navmeshes | `navmesh` | `vr_nav.cpp` | the map's solids as triangles (world, clip brushes, still brush entities), the build's settings, the size class | `navVersion` (+ Detour's `DT_NAVMESH_VERSION`) | `vr_nav_cache` | 256 MB |
@@ -69,9 +69,13 @@ written once and never changed
 opens them at its first read and keeps them open; a read is a seek and a hash check. A damaged segment (its index's
 hash, cut short, another layout version) is removed and its records made again; a damaged record is a miss, made again
 and written to a newer segment (read first). New records wait in memory and go into one new segment on the pool when a
-map's load ends, past 32 MB, and at shutdown; past 8 segments at a first read they are merged into one (the product's
-budget kept). The older loose `.dqt` files are read once and moved into the next segment. `vr_model_cache_clear`
-(Debug > Profiling and Memory) removes the packed products; `vr_disk_pack_test` checks the layer (25 checks); `vr_cache_info` prints
+map's load ends, past 32 MB, and at shutdown. A store busy reading at the end of loading keeps its records
+until the next flush so that the first frame can proceed. Past 8 segments at a first read they are merged into one (the product's
+budget kept). Loose .dqt and .ao files move into a segment after a successful read.
+The AO index uses the first 64 bits of the digest. The reader also checks the full 256-bit key, both dimensions
+and the exact payload length before using a record. The original loose file survives until the segment is published.
+ `vr_model_cache_clear`
+(Debug > Profiling and Memory) removes dequantised poses and skin edges; `vr_disk_pack_test` checks the layer; `vr_cache_info` prints
 each open product's segments and records.
 
 ## The shipped cache

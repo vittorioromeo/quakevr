@@ -16,7 +16,7 @@
 //
 // His presses (78: an impulse, a tap of fire, jump or the off hand's fire) don't hang on their move's repeats: with
 // `pressFlag` in the count, [byte n][varint the first's number] and n presses (writePress) stand between the first move's
-// number and the moves. Each is in every packet until the server acknowledged a move whose packet carried it, and has a
+// number and the moves. Each is repeated in order within the budget until acknowledged by its own
 // number of its own on this connection: the server runs each once, with its move, or with the first after it that came.
 
 #pragma once

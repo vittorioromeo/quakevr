@@ -143,18 +143,4 @@ inline void portableSinCos(double x, double& s, double& c)
     c                  = q == 0 ? cr : q == 1 ? -sr : q == 2 ? -cr : sr;
 }
 
-[[nodiscard]] inline double portableSin(double x)
-{
-    double s = 0.0, c = 0.0;
-    portableSinCos(x, s, c);
-    return s;
-}
-
-[[nodiscard]] inline double portableCos(double x)
-{
-    double s = 0.0, c = 0.0;
-    portableSinCos(x, s, c);
-    return c;
-}
-
 } // namespace qvr::geom

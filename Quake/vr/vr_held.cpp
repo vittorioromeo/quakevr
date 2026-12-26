@@ -33,6 +33,8 @@
 #include "vr_backend.hpp"
 #include "vr_geom_closest.hpp"
 #include "vr_held.hpp"
+#include "vr_limbmodel.hpp"
+#include "Zancle/Base/Strstr.hpp"
 #include "vr_disarmhull.hpp"
 #include "vr_box3d.hpp"
 #include "vr_climb.hpp"
@@ -127,17 +129,6 @@ float roundPortEase(const hands::State& s, int roundHand)
     return geom::smoothstep(near, near * 2.f + 2.f, glm::distance(ref, s.loadPort[1 - roundHand]));
 }
 
-namespace
-{
-// What client entity `num` is drawn with: its model and the networked scale and offset, `size` Ironwail's scale.
-struct DrawnAs
-{
-    const qmodel_t* model{nullptr};
-    glm::vec3       scale{0.f}, scaleOrigin{0.f}, offset{0.f};
-    float           size{1.f};
-    int             frame{0};
-};
-
 bool drawnAs(int num, DrawnAs& out)
 {
     const entity_t& e = cl_entities[num];
@@ -153,10 +144,10 @@ bool drawnAs(int num, DrawnAs& out)
         out.offset      = net->offset;
     }
     out.size  = ENTSCALE_DECODE(e.scale);
-    out.frame = e.frame;
+    // Only a limb uses frame as its root. Other outlines always use pose zero.
+    out.frame = e.frame && ZA_STRSTR(out.model->name, limbmodel::suffix) ? e.frame : 0;
     return true;
 }
-} // namespace
 
 bool drawnBox(int num, glm::vec3& lo, glm::vec3& hi)
 {
@@ -1598,16 +1589,11 @@ void traceEntityImpl(int num)
     hs().traceEnt = num;
 }
 
-bool outerPoints(int num, za::Vector<glm::vec3>& out, za::Vector<glm::vec3>& held)
+void outerPoints(const DrawnAs& d, Outline& out, Outline& held)
 {
-    DrawnAs   d;
     glm::vec3 lo, hi;
     out.clear();
     held.clear();
-    if (!drawnAs(num, d))
-    {
-        return false;
-    }
     if (!outerPoints(d.model, d.scale, d.scaleOrigin, d.offset, out))
     {
         modelBox(d.model, d.scale, d.scaleOrigin, d.offset, lo, hi);
@@ -1620,14 +1606,13 @@ bool outerPoints(int num, za::Vector<glm::vec3>& out, za::Vector<glm::vec3>& hel
     {
         held = out;
     }
-    for (za::Vector<glm::vec3>* const of : {&out, &held})
+    for (Outline* const of : {&out, &held})
     {
         for (glm::vec3& p : *of)
         {
             p *= d.size;
         }
     }
-    return true;
 }
 
 int placeInHand(int hand, glm::vec3& origin, glm::mat3& axes, bool& bothHands, glm::vec3& otherHand)

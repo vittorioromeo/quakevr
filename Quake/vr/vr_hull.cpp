@@ -4213,14 +4213,12 @@ void proneStatus_f()
 } // namespace
 namespace detail
 {
+static_assert(entityWidth(16.f, -1.f) == 16.f && entityWidth(16.f, 0.f) == 0.f && entityWidth(16.f, 32.f) == 32.f &&
+              entityWidth(32.f, 16.f) == 16.f && entityWidth(0.f, -1.f) == 0.f && entityWidth(32.f, 4.f) == 8.f);
+
 float entWidthSetting()
 {
-    const float v = vr_hull_ent_width.value;
-    if (v < 0.f)
-    {
-        return vr_hull_width.value > 0.f ? widthSetting() : 0.f;
-    }
-    return v > 0.f ? za::clamp(v, minWidth, maxWidth) : 0.f;
+    return entityWidth(vr_hull_width.value, vr_hull_ent_width.value);
 }
 } // namespace detail
 namespace

@@ -16,6 +16,7 @@
 
 #include <glm/geometric.hpp>
 #include <glm/trigonometric.hpp>
+#include "vr_ragdoll.hpp"
 #include "vr_rig2.hpp"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
@@ -28,7 +29,9 @@ namespace
 {
     const entity_t& e = ctx.entities()[i];
     // (while a frame draws, its model is its copy on the authored rig: rig2::swapModels)
-    const qmodel_t* source = rig2::sourceModel(&e);
+    // (... and a downed one's its ragdoll's)
+    const qmodel_t* rag    = ragdoll::sourceModel(&e);
+    const qmodel_t* source = rag ? rag : rig2::sourceModel(&e);
     const qmodel_t* m      = source ? source : e.model;
     return m && e.msgtime == ctx.client().mtime[0] && hitreact_detail::armedRigOf(m);
 }
