@@ -6,6 +6,7 @@
     <RootNamespace>QuakeVR.Installer.SelfTest</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <EmbeddedResource Include="..\..\..\Android\app\src\main\AndroidManifest.xml" LogicalName="AndroidManifest.xml" Link="Android\AndroidManifest.xml" />
     <!-- The engine's campaign table: the expansions' readiness test compares it with ExpansionDetector.Campaigns. -->
     <EmbeddedResource Include="..\..\..\Quake\vr\vr_campaign_registry.cpp" LogicalName="vr_campaign_registry.cpp" Link="Engine\vr_campaign_registry.cpp" />
     <EmbeddedResource Include="..\..\..\Quake\vr\vr_gamedir.cpp" LogicalName="vr_gamedir.cpp" Link="Engine\vr_gamedir.cpp" />

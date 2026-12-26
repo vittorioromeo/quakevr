@@ -10,7 +10,7 @@
 //
 // Standalone (the Quest's preset, listed on every platform): the Low preset, then a second table of its own
 // (standaloneRows: resolution, passes, light paths, particle and gore caps) at one of three levels (Quest 3 72 Hz,
-// Quest 3 90 Hz, Quest 2 72 Hz); its own rows' values from before are kept in <gamedir>/standalone_my_settings.cfg (was
+// Quest 3/3S 90 Hz, Quest 2/Pro 72 Hz); its own rows' values from before are kept in <gamedir>/standalone_my_settings.cfg (was
 // quest_my_settings.cfg, moved on first use) and set back when another preset or My Settings is picked from it.
 //
 // Console: vr_graphics_preset 0..4 applies a preset (5: My Settings, 6: Standalone) and goes back to -1 (it is a

@@ -61,7 +61,7 @@ using presetcore::D;
 // compositor scales).
 // clang-format off
 constexpr presetcore::Row standaloneRows[] = {
-    //                                   Q3 72 Hz  Q3 90 Hz  Q2 72 Hz
+    //                                   Q3 72 Hz  Q3 90 Hz  Q2/Pro 72 Hz
     // The headset's refresh rate (preset90, his OK 2026-12-06): 90 at the 90 Hz level, 0 (the runtime's own, 72) at
     // the others, so a 72 Hz level picked after it asks for 72 again and saved configs still match them. Applied live
     // (vr_backend_openxr_quest.cpp, XR_FB_display_refresh_rate, the next frame); PC runtimes ignore it.
@@ -94,7 +94,7 @@ constexpr presetcore::Row standaloneRows[] = {
     {&vr_shadow_maplights,            {"0",      "0",      "0"}},
     {&vr_shadow_atlas,                {"2048",   "2048",   "2048"}},
     {&vr_shadow_distance,             {"768",    "640",    "512"}},
-    // Post-processing: bloom's chain of half-size passes off at 90 Hz and on the Quest 2 (the tone curve kept: the look)
+    // Post-processing: bloom's chain of half-size passes off at 90 Hz and on Quest 2/Pro (the tone curve kept)
     {&vr_bloom,                       {"0",      "0",      "0"}},     // off: the Quest 3 showed its chain as squares (C4f)
     {&vr_tonemap,                     {"2",      "2",      "2"}},     // (the PC default too since pcopt) the float scene in 32 bits (R11F_G11F_B10F), not 64: -1.4 ms of the Quest 3's GPU, the same picture (C4h)
     {&vr_heat_haze,                   {"0",      "0",      "0"}},
@@ -167,8 +167,9 @@ constexpr presetcore::Row standaloneRows[] = {
 };
 // clang-format on
 
-constexpr int standaloneLevelCount = 3;
-constexpr const char* standaloneLevelNames[standaloneLevelCount] = {"Quest 3 (72 Hz)", "Quest 3 (90 Hz)", "Quest 2 (72 Hz)"};
+constexpr int         standaloneLevelCount = 3;
+constexpr const char* standaloneLevelNames[standaloneLevelCount] =
+    {"Quest 3 (72 Hz)", "Quest 3 (90 Hz)", "Quest 2 / Quest Pro (72 Hz)"};
 constexpr presetcore::Table standaloneTable{"standalone",
                                             "Options > Graphics Presets > Standalone",
                                             standaloneRows,
@@ -176,9 +177,9 @@ constexpr presetcore::Table standaloneTable{"standalone",
                                             standaloneLevelNames,
                                             standaloneLevelCount};
 presetcore::Kind            standaloneKind{standaloneTable};
-constexpr int               levelLow = 1;              // Standalone starts from it
-char                        standaloneStateText[96]{}; // gfxpresets::stateName's "Standalone (Quest 2 (72 Hz))"
-char                        menuStateText[112]{};      // gfxpresets::menuStateLine's "Now: ..."
+constexpr int               levelLow = 1; // Standalone starts from it
+char standaloneStateText[96]{};           // gfxpresets::stateName's "Standalone (Quest 2 / Quest Pro (72 Hz))"
+char menuStateText[112]{};                // gfxpresets::menuStateLine's "Now: ..."
 
 // Its rows' values from before were kept in quest_my_settings.cfg until the preset was named Standalone (2026-11-22):
 // moved to standalone_my_settings.cfg the first time it is asked for, when there is none of the new name.
@@ -242,8 +243,8 @@ void applyStandaloneLevel(int level)
 
 void pickStandalone(int level); // (below: timed, pickUndo)
 
-// vr_standalone_preset [0 Quest 3 72 Hz | 1 Quest 3 90 Hz | 2 Quest 2 72 Hz | mine | save] (vr_quest_preset, its old
-// name): the Low preset, then the Standalone rows.
+// vr_standalone_preset [0 Quest 3 72 Hz | 1 Quest 3 90 Hz | 2 Quest 2 / Pro 72 Hz | mine | save] (vr_quest_preset, its
+// old name): the Low preset, then the Standalone rows.
 void standalonePresetCmd()
 {
     const char* const cmd = Cmd_Argv(0);
@@ -859,10 +860,20 @@ int lightenFor(const char* renderer)
 }
 
 // The Standalone level a headset starts with (its first start): the Quest 2's and the Quest Pro's chip (Adreno 650)
-// takes the Quest 2 level, the others (the Quest 3, the 3S: 740) the Quest 3's.
+// takes level 2. The Quest 3 and 3S (Adreno 740) start on level 0.
 [[nodiscard]] const char* firstStandalonePreset(const char* renderer)
 {
-    return renderer && ZA_STRSTR(renderer, "Adreno (TM) 6") ? "vr_standalone_preset 2\n" : "vr_standalone_preset 0\n";
+    // Driver names differ in the spelling of the trademark. Find the series number after the chip name.
+    const char* chip = renderer ? ZA_STRSTR(renderer, "Adreno") : nullptr;
+    if (chip)
+    {
+        chip += sizeof("Adreno") - 1;
+        while (*chip && (*chip < '0' || *chip > '9'))
+        {
+            ++chip;
+        }
+    }
+    return chip && *chip == '6' ? "vr_standalone_preset 2\n" : "vr_standalone_preset 0\n";
 }
 
 // vr_igpu_test (Debug > Profiling): the detection on known device names (Windows' drivers', Mesa's), then the first
@@ -906,6 +917,10 @@ void igpuTestCmd()
     };
     int passed = 0, failed = 0;
     (!ZA_STRCMP(firstStandalonePreset("Adreno (TM) 650"), "vr_standalone_preset 2\n") ? passed : failed)++;
+    (!ZA_STRCMP(firstStandalonePreset("Adreno 650"), "vr_standalone_preset 2\n") ? passed : failed)++;
+    (!ZA_STRCMP(firstStandalonePreset("Qualcomm Adreno(TM) 650"), "vr_standalone_preset 2\n") ? passed : failed)++;
+    (!ZA_STRCMP(firstStandalonePreset("Adreno 740"), "vr_standalone_preset 0\n") ? passed : failed)++;
+    (!ZA_STRCMP(firstStandalonePreset(nullptr), "vr_standalone_preset 0\n") ? passed : failed)++;
     (!ZA_STRCMP(firstStandalonePreset("Adreno (TM) 740"), "vr_standalone_preset 0\n") ? passed : failed)++;
     for (const Case& c : cases)
     {

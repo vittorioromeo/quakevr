@@ -287,6 +287,44 @@ static class QuestTests
             True(!s.Files.Any(f => f.DevicePath.StartsWith("rerelease/", StringComparison.Ordinal)), "no rerelease pak without its episodes");
         }),
 
+        ("quest: every supported model takes the same Vulkan APK and game files", () =>
+        {
+            using var xml = typeof(QuestTests).Assembly.GetManifestResourceStream("AndroidManifest.xml")!;
+            var root = System.Xml.Linq.XDocument.Load(xml).Root!;
+            System.Xml.Linq.XNamespace android = "http://schemas.android.com/apk/res/android";
+            var devices = root.Element("application")!.Elements("meta-data")
+                .Single(x => (string?)x.Attribute(android + "name") == "com.oculus.supportedDevices");
+            var models = new[] { "Quest_2", "Quest_Pro", "Quest_3", "Quest_3S" };
+            var names = models.Select(m => m.Replace("_", "").ToLowerInvariant());
+            var supported = devices.Attribute(android + "value")!.Value.Split('|');
+            True(supported.Order().SequenceEqual(names.Order()), "the APK lists the four Quest models");
+            var feature = root.Elements("uses-feature")
+                .Single(x => (string?)x.Attribute(android + "name") == "android.hardware.vulkan.version");
+            Eq("0x00401000", feature.Attribute(android + "version")!.Value, "Vulkan 1.1 on the older chip");
+            Eq("true", feature.Attribute(android + "required")!.Value, "the APK requires Vulkan");
+
+            var s = MakeSetup(dir, "quest-models");
+            foreach (var model in models)
+            {
+                var adb = new FakeAdb(dir("quest-models-" + model))
+                {
+                    Devices = $"List of devices attached\n{FakeAdb.Serial} device usb:1-1 model:{model} transport_id:1\n"
+                };
+                var device = QuestDeviceStatus.Parse(adb.Devices);
+                Eq(QuestDeviceState.Ready, device.State, model);
+                Eq(model.Replace('_', ' '), device.Device!.Model, model + " display name");
+                var installed = new QuestInstaller(adb).Install(new QuestPlan { ApkPath = s.Apk, Files = s.Files }, null, CancellationToken.None);
+                Eq(1, adb.Installs, model + " APK installed once");
+                True(adb.Commands.Contains($"-s {FakeAdb.Serial} install -r {s.Apk}"), model + " same APK");
+                Eq(s.Files.Count, installed.Pushed, model + " game files copied");
+                foreach (var file in s.Files)
+                {
+                    var path = Path.Combine(adb.DeviceFiles, file.DevicePath.Replace('/', '\\'));
+                    True(File.ReadAllBytes(path).SequenceEqual(File.ReadAllBytes(file.Source)), model + " " + file.DevicePath);
+                }
+            }
+        }),
+
         ("quest: the whole procedure on a fake headset (PC install, then the Quest from it; the PC install unchanged, the player's files kept)", () =>
         {
             var s = MakeSetup(dir, "quest-full");

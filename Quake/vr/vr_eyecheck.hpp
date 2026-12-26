@@ -15,7 +15,7 @@ enum class Way
 {
     Usual,       // as the settings say
     PlainImages, // the runtime's foveation off: plain eye images, through the post-process, no pass reading its own pixels
-    WholeShaders, // that, and the world's and the models' shaders whole (no lite forms), made again from their sources
+    WholeShaders, // plain images and full world and model shaders from the Vulkan pack
     Count
 };
 
@@ -42,7 +42,7 @@ struct State
     Way             testUntil = Way::Usual;
 };
 
-// The headset's one pair of eyes: a part of the GL safety's state (vr_glsafe.cpp has it).
+// The headset's one pair of eyes. vr_glsafe.cpp owns this state.
 [[nodiscard]] State& state();
 
 [[nodiscard]] Way way();
@@ -50,8 +50,8 @@ struct State
 // vr_xr_foveation as this run takes it (0 from Way::PlainImages on).
 [[nodiscard]] float foveation();
 
-// An eye's finished image (VR_RenderView: before the UI, at x, y, width x height of its layer; no pass of the eyes'
+// An eye's finished image (VR_RenderView: before release, at x, y, width x height of its layer; no pass of the eyes'
 // stream is open). On the Quest, a few looks after each map is up, then nothing until the next one.
-void lookAt(int eye, qvk_image image, int layer, int x, int y, int width, int height);
+void lookAt(int eye, qvk_image image, int layer, int x, int y, int width, int height, bool runtime);
 
 } // namespace qvr::eyecheck

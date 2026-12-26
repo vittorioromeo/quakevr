@@ -1570,10 +1570,10 @@ za::Vector<Item> pageDebugProfiling()
         command("OpenGL ES Report", "vr_gles_report")
             .help("vr_gles_report: the Quest (OpenGL ES 3.2) profile: what -glescompat turns off, the desktop-only GL "
                   "calls given their ES form and those still pending, and the shader errors an ES compile gave."),
-        command("Standalone Preset: Quest 2 72 Hz", "vr_standalone_preset 2")
-            .help("vr_standalone_preset 2 (0: Quest 3 at 72 Hz, the Graphics Presets page's Standalone; 1: Quest 3 at "
-                  "90 Hz; mine: back as before; vr_quest_preset is its old name): the Low graphics preset, then the "
-                  "Standalone rows (resolution, MSAA, shadows, bloom, particles, marks, bodies, blood near the eyes)."),
+        command("Standalone Preset: Quest 2 / Pro 72 Hz", "vr_standalone_preset 2")
+            .help("vr_standalone_preset 2 sets 72 Hz for Quest Pro and Quest 2. Quest 2 is untested and the largest maps "
+                  "may exceed its 6 GB of memory. For Quest 3 and 3S use 0 for 72 Hz or 1 for 90 Hz. Use mine to restore "
+                  "your settings."),
         command("Standalone Preset: Keep These as Mine", "vr_standalone_preset save")
             .help("vr_standalone_preset save: the Standalone rows' current values kept as the ones \"mine\" (and leaving "
                   "Standalone) sets back; restored, they count as your own (the per-map rules leave them alone)."),

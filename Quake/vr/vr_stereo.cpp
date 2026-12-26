@@ -1306,6 +1306,7 @@ void shootEyes(const r_view_t* views, int count, const EyeFrame& f, const qvk_im
     const glm::vec3 wobble = water::viewWobble();
     // clang-format off
     return !qvk_device()->tiler                                   ? ""
+           : eyecheck::way() != eyecheck::Way::Usual             ? "black eye recovery"
            : vr_tile_grade.value < 0.f                            ? "vr_tile_grade -1"
            : samples > 1 && tonemap::finishWanted()               ? "MSAA with a post-process finish"
            : single && !f.layered                                 ? "single-pass stereo without the two-layer image"
@@ -1547,8 +1548,9 @@ void showRates(r_view_t v, const EyeFrame& f, qvk_stream stream, qvk_image image
     for (int eye = 0; eye < 2; eye++) // (the Quest: is there a picture?)
     {
         // (qvk_read turns the rows of a runtime's image, ours it reads as they lie: the part is at the first ones)
-        const int y = be.eyeImagesOurs() ? 0 : f.imageHeight - f.shownHeight;
-        eyecheck::lookAt(eye, images[eye], f.layer(eye), 0, y, f.shownWidth, f.shownHeight);
+        const bool runtime = !be.eyeImagesOurs();
+        const int  y       = runtime ? f.imageHeight - f.shownHeight : 0;
+        eyecheck::lookAt(eye, images[eye], f.layer(eye), 0, y, f.shownWidth, f.shownHeight, runtime);
     }
     for (int eye = 0; eye < 2; eye++) // (after the submit that draws them)
     {

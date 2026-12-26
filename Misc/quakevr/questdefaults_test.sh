@@ -94,7 +94,7 @@ while IFS= read -r line; do
   esac
 done < $LOG4
 # The presets' names after each pick (the refresh rate a row: each still reads as itself, not Custom).
-for want in "Quest 3 (90 Hz)" "Quest 3 (72 Hz)" "Quest 2 (72 Hz)"; do
+for want in "Quest 3 (90 Hz)" "Quest 3 (72 Hz)" "Quest 2 / Quest Pro (72 Hz)"; do
   if grep -qF "graphics preset: Standalone, $want" $LOG5; then
     pass=$((pass + 1))
     echo "status after the pick: Standalone, $want (PASS)"

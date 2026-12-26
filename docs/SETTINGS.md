@@ -314,7 +314,9 @@ time hardly changes (it is the game's, not the drawing's).
 *My Settings* sets them all back exactly; *Save as My Settings* (press it twice) keeps the current values instead.
 Standalone also sets settings the other presets leave alone (the image size, MSAA, the light paths): their values from
 before are kept in `standalone_my_settings.cfg` and set back when you pick another preset or *My Settings* from it.
-`vr_standalone_preset 1` and `2` pick its Quest 3 90 Hz and Quest 2 levels.
+Standalone level 0 targets 72 Hz on Quest 3 and 3S. Use `vr_standalone_preset 1` for 90 Hz on either one.
+`vr_standalone_preset 2` targets 72 Hz on Quest Pro and Quest 2. Quest 2 is untested, and the largest
+maps may exceed its 6 GB of memory.
 
 Everything else on the Graphics pages has its own switch or slider. Anti-aliasing is not part of a preset (Options
 > Display and Graphics): 2x instead of 4x saves about 15% of the GPU time. For the cost of each effect, see the
@@ -558,7 +560,7 @@ hand off its second grip), **jump** (a hand or elbow jerking).
 | `vr_graphics_preset` | (not saved) | applies 0 Off (Quake), 1 Low, 2 Medium, 3 High, 4 Ultra, 5 My Settings, 6 Standalone, then goes back to -1 |
 | `vr_graphics_preset_save` | (command) | *Save as My Settings* |
 | `vr_graphics_preset_status` | (command) | prints which preset the settings match, and when Custom the settings that differ from the nearest |
-| `vr_standalone_preset` | (command) | Standalone at a level: 0 Quest 3 72 Hz (the menu's), 1 Quest 3 90 Hz, 2 Quest 2 72 Hz; `mine` sets back what it changed (`vr_quest_preset` is its old name) |
+| `vr_standalone_preset` | (command) | Standalone at a level: 0 Quest 3/3S 72 Hz, 1 Quest 3/3S 90 Hz, 2 Quest 2/Pro 72 Hz. `mine` sets back what it changed (`vr_quest_preset` is its old name) |
 | `vr_blood_near`, `vr_blood_near_mult` | 0, 1 | blood made nearer the eyes than this many units makes fewer particles, down to the multiplier at the eye (Standalone's close-up gore cap; 0: off) |
 | `vr_relit_maps` | 1 | use the relit maps when present (next map) |
 | `vr_bloom` | 0.08 (shipped) | bloom strength |

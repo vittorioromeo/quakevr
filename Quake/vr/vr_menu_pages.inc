@@ -1706,11 +1706,14 @@ void resetHandMoves()
                []()
     {
         gfxpresets::menuApplyStandalone(0);
-    }).help("Quest 3 at 72 Hz. Low with fewer effects, dynamic resolution and lower particle and body limits. Also available on PC."),
-        action("Standalone: Quest 3 90 Hz", []() { gfxpresets::menuApplyStandalone(1); })
-            .help("Lighter settings for 90 Hz on Quest 3, or a slower PC. The display sets the actual refresh rate."),
-        action("Standalone: Quest 2 72 Hz", []() { gfxpresets::menuApplyStandalone(2); })
-            .help("The Quest 2 graphics budget, also available on PC."),
+    }).help("Quest 3 and 3S at 72 Hz. Low with fewer effects, dynamic resolution and lower particle and body limits. Also available on PC."),
+        action("Standalone: Quest 3 90 Hz",
+               []()
+    {
+        gfxpresets::menuApplyStandalone(1);
+    }).help("Lighter settings for 90 Hz on Quest 3 and 3S, or a slower PC. The display sets the actual refresh rate."),
+        action("Standalone: Quest 2 / Pro 72 Hz", []() { gfxpresets::menuApplyStandalone(2); })
+            .help("Quest Pro and Quest 2 at 72 Hz. Quest 2 is untested. The largest maps may exceed its 6 GB of memory."),
         header("Your Own"),
         action("My Settings", gfxpresets::menuRestoreMine)
             .help("Your own graphics settings back, exactly as they were before you first picked a preset (or as you "

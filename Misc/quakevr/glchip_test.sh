@@ -1,42 +1,53 @@
 #!/bin/bash
-# glchip_test.sh <agent> -- the renderer on a headset chip we don't have (the Quest 2's Adreno 650), headless, drawn:
-#   its storage limits (-gllimits 24 4 4 24) under the ES form: every program of the Quest 2 level, of the whole shaders
-#     (the eye check's last way) and of the Quest 3 level within them, and within OpenGL ES's 16 samplers a stage
-#     (vr_gl_limits_audit; vr_gltexels.cpp); no shader error;
-#   the eye check (vr_eyecheck.cpp) on the run's own eyes, painted black: a picture at the third way, and none at all;
-#   the ladder and its memory on made-up looks, the shaders' text (vr_eyecheck_test, vr_gltexels_test), the PC's own limits.
-# A new storage block or texture in a shader fails here. Ends "glchip: N passed, M failed"; exits 1 on a failure.
+# glchip_test.sh <agent> -- the two Vulkan device profiles and a Quest with black eye images.
+# -vkmobile requests Vulkan 1.1 + extensions and caps descriptor sets, pushes and push constants like the Quest Pro.
+# -vkold makes the same device report Vulkan 1.0, so that each profile must refuse it and tell the player why.
+# The eyes are the mock's actual images. Only the live tests paint them black, at the end of drawing.
 AGENT=${1:?worktree name}
 QT_NAME=glchip
-source "$(dirname "$0")/qvrtest.sh"
-F="vr_gl_limits_audit: |limits_audit: heaviest|vr_eyecheck_test: |vr_gltexels_test: |vr_gles_report: |samplers in a stage|OVER|STALE"
-game() { bash "$KIT/run.sh" "$AGENT" -Draw -Timeout 400 -Filter "$F" -QuitOn "^vr_gl_limits_audit: [0-9]" "$@" 2>&1; }
-es() { QVR_GLES_COMPAT=1 QVR_GLES_CLIP_CONTROL=1 game -ExtraArgs "-gllimits 24 4 4 24" "$@"; }
-has() { grep -qaE "$2" <<<"$1" && echo 1 || echo 0; }
-compiled() { has "$1" "limits_audit: heaviest vertex stage [1-9]"; } # (a program with no storage block at all: no text was compiled)
-fits() { # fits <output> <what>: the audit's verdict (its line can be wrapped after "blocks")
-    check "$(($(compiled "$1") & $(has "$1" "^vr_gl_limits_audit: [1-9][0-9]* programs, 0 over")))" "$2: every program within the limits"
+source "${0%/*}/qvrtest.sh"
+mkdir -p "$TREE/scratch"
+F="VK_DEVICE:|Vulkan 1\\.|graphics driver|newer driver|vr_igpu_test:|vr_eyecheck_test:|eyes drawn straight|eyes through|black eye recovery|eyes check:|vr_eyecheck:|G6_DONE|qvk:|vk error|vk validation: [0-9]+ errors|VUID-|SYNC-HAZARD|Host_Error|Sys_Error|ENGINE CRASH|TIMEOUT|exit="
+play() {
+    LOG="$TREE/scratch/glchip_$1.log"
+    bash "$KIT/run.sh" "$AGENT" -Draw -Full -Timeout 400 -Filter "$F" -ExtraArgs "-novkwindow $2" \
+        -Script "$3;echo G6_DONE;toggleconsole;quit" > "$LOG" 2>&1
 }
-no_errors() { check "$(($(compiled "$1") & $(has "$1" "vr_gles_report: .*, 0 shader errors")))" "$2: no shader error"; }
+saw() { if grep -qaE "$1" "$LOG"; then check 1 "$2"; else check 0 "$2"; fi; }
+clean() {
+    saw 'G6_DONE' "$1 drew to the end"
+    if grep -qaE 'qvk:|vk error|vk validation: [1-9]|VUID-|SYNC-HAZARD|Host_Error|Sys_Error|ENGINE CRASH|TIMEOUT' "$LOG"; then
+        check 0 "$1 Vulkan checks"
+    else
+        check 1 "$1 Vulkan checks"
+    fi
+}
+old() {
+    play "old$1" "-flatscreenmode -noudp -vkold $2" 'echo SHOULD_NOT_START'
+    if grep -qa 'SHOULD_NOT_START\|G6_DONE' "$LOG"; then check 0 "$1 refused Vulkan 1.0"; else check 1 "$1 refused Vulkan 1.0"; fi
+    saw "lacks: Vulkan 1\\.$3 \\(it has 1\\.0\\)" "$1 reports the required version"
+    saw 'newer driver' "$1 suggests a driver update"
+}
+old desktop "" 3
+old mobile "-vkmobile" 1
+play desktop "-vkgoon" 'map e1m1;wait60;vr_igpu_test;vr_eyecheck_test'
+clean desktop
+saw 'Vulkan 1\.3 of' 'the PC profile requested Vulkan 1.3'
+saw 'vr_igpu_test: [1-9][0-9]* passed, 0 failed' 'the first preset on Adreno 650 and 740'
+saw 'vr_eyecheck_test: [1-9][0-9]* passed, 0 failed' 'black loading frames, fallback order, saved result, Vulkan eye readback'
 
-out=$(es -Script "vr_standalone_preset 2; map vrstart; wait150; vr_gltexels_test; vr_eyecheck_test live 2; wait2500; vr_gles_report; vr_gl_limits_audit; quit")
-check "$(has "$out" "storage are on in this run")" "4 blocks a shader: the arrays are read as buffer textures"
-expect_verdict "$out" "vr_eyecheck_test" "black eyes: the third way gives a picture, and is remembered"
-no_errors "$out" "the Quest 2 level"
-fits "$out" "the Quest 2 level"
-
-out=$(es -Script "vr_standalone_preset 2; map vrstart; wait150; vr_gl_world_dlmap 0; vr_gl_world_lite 0; wait400; vr_eyecheck_test live 3; wait3000; vr_gles_report; vr_gl_limits_audit; quit")
-expect_verdict "$out" "vr_eyecheck_test" "black every way: the usual one again, and remembered"
-no_errors "$out" "the whole shaders"
-fits "$out" "the whole shaders"
-
-out=$(es -Script "vr_standalone_preset 0; map e1m1; wait150; vr_gl_limits_audit; quit")
-fits "$out" "the Quest 3 level on that chip"
-
-out=$(game -Script "map e1m1; wait100; vr_eyecheck_test; vr_gltexels_test; vr_gl_limits_audit; quit")
-expect_verdict "$out" "vr_eyecheck_test" "the ladder of ways and its memory"
-expect_verdict "$out" "vr_gltexels_test" "the shaders' text"
-check "$(has "$out" "storage are off in this run")" "the PC's shaders are left as they are"
-fits "$out" "the PC"
+P='vr_preset_revert_fps 0;vr_standalone_preset 2;wait30;vr_dynres 0;vr_stereo_single 1;vr_eye_subimage 1;vr_render_scale 0.75;vr_mirror_hz 0'
+play normal "-vkmobile -vkgoon" "$P;vr_eyecheck_test live 0;map vrstart;wait500;vr_eyecheck"
+clean "Quest 2 / Pro"
+saw 'Vulkan 1\.1 of' 'the mobile profile requested Vulkan 1.1'
+saw 'vr_eyecheck_test: [1-9][0-9]* passed, 0 failed' 'a picture without falling back after loading the hub'
+saw 'eyes drawn straight' 'the ordinary path draws directly'
+play recover "-vkmobile -vkgoon" "$P;map vrstart;wait150;vr_eyecheck_test live 2;wait2500;vr_eyecheck"
+clean "recovery"
+saw 'black eye recovery' 'plain eyes leave the direct path'
+saw 'vr_eyecheck_test: [1-9][0-9]* passed, 0 failed' 'the third way gives a picture and is remembered'
+play black "-vkmobile -vkgoon" 'vr_preset_revert_fps 0;vr_standalone_preset 0;wait30;vr_dynres 0;map vrstart;wait150;vr_eyecheck_test live 3;wait3000;vr_eyecheck'
+clean "Quest 3 / 3S"
+saw 'vr_eyecheck_test: [1-9][0-9]* passed, 0 failed' 'black every way returns to normal and is remembered'
 verdict
 exit $fail

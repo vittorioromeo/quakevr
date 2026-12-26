@@ -73,7 +73,7 @@ constexpr int   blackBelow     = 4;     // of 255, each channel: black (the dith
 constexpr const char* wayNames[wayCount] = {
     "as usual",
     "plain eye images (no foveation, no in-tile pass)",
-    "plain eye images and the whole shaders, made again from their sources",
+    "plain eye images and full world and model shaders",
 };
 
 struct Look
@@ -240,10 +240,11 @@ void keepWay()
     return static_cast<float>(lit) / static_cast<float>(rows * width);
 }
 
-// (flipped, as all that draws into an eye's image: its first row is the top)
-void paintBlack(qvk_image image, int layer, int x, int y, int width, int height)
+// Match qvk_read's rectangle. It flips the runtime's images and reads the mock's own images as they lie.
+// At reduced render scales the unused part of the image must stay outside the painted rectangle.
+void paintBlack(qvk_image image, int layer, int x, int y, int width, int height, bool runtime)
 {
-    qvk_pass pass{.name = "eyes check: black", .flipped = true};
+    qvk_pass pass{.name = "eyes check: black", .flipped = runtime};
     pass.color[0]            = {.image = image, .layer = layer, .load = QVK_LOAD};
     qvk_cmd* const  c        = R_BeginPass(QVK_EYES, &pass, 1, nullptr);
     constexpr float black[4] = {0.f, 0.f, 0.f, 1.f};
@@ -257,6 +258,14 @@ void finishTest(Answer answer)
     const bool     none = state().testUntil == Way::Count;
     t.check(answer == (none ? Answer::AllBlack : Answer::Picture), "vr_eyecheck_test", "the answer");
     t.check(state().ladder.way == (none ? Way::Usual : state().testUntil), "vr_eyecheck_test", "the way it ended on");
+    if (!none && state().ladder.way != Way::Usual)
+    {
+        t.check(foveation() == 0.f, "vr_eyecheck_test", "the runtime's foveation off");
+        if (qvk_device()->tiler && state().ladder.way == Way::WholeShaders)
+        {
+            t.check(VR_GLESWorldLite() == 0, "vr_eyecheck_test", "the full shader settings");
+        }
+    }
     Ladder     kept;
     za::String text;
     const bool read = files::readText(memoryPath().cStr(), text) &&
@@ -300,10 +309,6 @@ void takeAnswer(Answer answer)
         VR_GLStep("eyes check: black, way %d now", static_cast<int>(state().ladder.way));
         keepWay();
         state().nextLook = realtime + firstLookAfter;
-        if (state().ladder.way == Way::WholeShaders)
-        {
-            VR_ProgCacheSetAside("the eyes were black");
-        }
     }
     if (state().test && state().ladder.known)
     {
@@ -350,6 +355,11 @@ void ladderTest(testkit::Tally& t)
     {
         Ladder l;
         t.check(feedAll(l, darkRoom, 50) == Answer::Wait && l.way == Way::Usual && !l.known, name, "a dark room never counts");
+        Ladder loading;
+        t.check(feedAll(loading, fade, 50) == Answer::Wait && loading.black == 0 && feed(loading, black) == Answer::Black &&
+                    feed(loading, good) == Answer::Picture && loading.way == Way::Usual && loading.black == 0,
+                name,
+                "a black loading frame before a picture keeps the usual path");
         Ladder lamp;
         t.check(feed(lamp, Look{true, 0.3f, 0.2f}) == Answer::Picture && lamp.known, name, "a picture in one ends it");
         t.check(feedAll(l, fade, 50) == Answer::Wait && l.way == Way::Usual && !l.known, name, "a covered view never counts");
@@ -373,19 +383,20 @@ void ladderTest(testkit::Tally& t)
     }
     {
         Ladder           l{Way::PlainImages, 0, false, true};
-        const za::String text = memoryText(l, "Adreno (TM) 650 | OpenGL ES 3.2 V@0819.0", "1.2.0 abc");
+        const za::String text = memoryText(l, "Adreno (TM) 650 | 819.0.0", "1.2.0 abc");
         Ladder           r;
-        t.check(remember(r, text.cStr(), "Adreno (TM) 650 | OpenGL ES 3.2 V@0819.0", "1.2.0 abc") &&
-                    r.way == Way::PlainImages && !r.known && !r.triedAll,
+        t.check(remember(r, text.cStr(), "Adreno (TM) 650 | 819.0.0", "1.2.0 abc") && r.way == Way::PlainImages &&
+                    !r.known && !r.triedAll,
                 name,
                 "the way remembered, and looked at again");
         Ladder other;
-        t.check(!remember(other, text.cStr(), "Adreno (TM) 740 | OpenGL ES 3.2 V@0837.0", "1.2.0 abc") &&
-                    other.way == Way::Usual,
+        t.check(!remember(other, text.cStr(), "Adreno (TM) 740 | 819.0.0", "1.2.0 abc") && other.way == Way::Usual,
                 name,
                 "another chip's not taken");
-        t.check(!remember(other, text.cStr(), "Adreno (TM) 650 | OpenGL ES 3.2 V@0819.0", "1.2.1 def") &&
-                    other.way == Way::Usual,
+        t.check(!remember(other, text.cStr(), "Adreno (TM) 650 | 837.0.0", "1.2.0 abc") && other.way == Way::Usual,
+                name,
+                "a driver update starts again");
+        t.check(!remember(other, text.cStr(), "Adreno (TM) 650 | 819.0.0", "1.2.1 def") && other.way == Way::Usual,
                 name,
                 "another version's not taken");
         t.check(!remember(other, "way 7\nchip a\napp b\n", "a", "b") && !remember(other, "", "a", "b") &&
@@ -408,9 +419,13 @@ void ladderTest(testkit::Tally& t)
         qvk_image            image   = qvk_image_create(&desc);
         qvk_image_clear(image, grey);
         t.check(sharePicture(image, 0, 0, 0, 64, 48) == 1.f, name, "a grey image is a picture");
-        paintBlack(image, 0, 0, 0, 32, 48);
+        paintBlack(image, 0, 0, 0, 32, 48, false);
         t.check(sharePicture(image, 0, 0, 0, 64, 48) == 0.5f, name, "painted black on its left half: half of one");
         t.check(sharePicture(image, 0, 0, 0, 32, 48) == 0.f, name, "... and that half alone is black");
+        paintBlack(image, 0, 0, 0, 64, 24, false);
+        t.check(sharePicture(image, 0, 0, 0, 64, 24) == 0.f && sharePicture(image, 0, 0, 24, 64, 24) == 0.5f,
+                name,
+                "a partial-height mock eye uses its first rows");
         qvk_image_destroy(&image);
     }
     {
@@ -424,7 +439,7 @@ void ladderTest(testkit::Tally& t)
             p[0] = p[1] = p[2] = black ? 0 : 51;
             p[3]               = 255;
         }
-        vk_window_runtimes([](qvk_image image) { paintBlack(image, 0, 0, 0, w / 2, h / 2); }, rows.data(), w, h, wrong);
+        vk_window_runtimes([](qvk_image image) { paintBlack(image, 0, 0, 0, w / 2, h / 2, true); }, rows.data(), w, h, wrong);
         t.check(!wrong[2] || (!wrong[0] && !wrong[1]), // (without the core's tests there is nothing to compare)
                 name,
                 va("a runtime's image painted black at its lower left: %d and %d pixels wrong", wrong[0], wrong[1]));
@@ -458,7 +473,7 @@ float foveation()
     return state().ladder.way == Way::Usual ? vr_xr_foveation.value : 0.f;
 }
 
-void lookAt(int eye, qvk_image image, int layer, int x, int y, int width, int height)
+void lookAt(int eye, qvk_image image, int layer, int x, int y, int width, int height, bool runtime)
 {
     if (!VR_Android() && !state().test)
     {
@@ -498,7 +513,7 @@ void lookAt(int eye, qvk_image image, int layer, int x, int y, int width, int he
     }
     if (state().test && state().ladder.way < state().testUntil)
     {
-        paintBlack(image, layer, x, y, width, height);
+        paintBlack(image, layer, x, y, width, height, runtime);
     }
     state().eyes[eye & 1] = sharePicture(image, layer, x, y, width, height);
     if (eye == 1)

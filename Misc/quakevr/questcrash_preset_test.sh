@@ -1,10 +1,10 @@
 #!/bin/bash
 # questcrash_preset_test.sh <agent> -- graphics presets picked mid-game on the Quest (his report 2026-11-26: Standalone
 # -> "Quake (off)" -> Low left the Quest under 1 fps, Standalone out of reach). Under the Quest's profile
-# (QVR_GLES_COMPAT=1, as -glescompat): a preset picked from Standalone keeps the headset's budget rows at Standalone's
+# (-vkmobile, Vulkan 1.1 + extensions): a preset picked from Standalone keeps the headset's budget rows at Standalone's
 # (the eyes' resolution, dynamic resolution, foveation, OIT, MSAA) and the must-haves hold (Low's shadowed dynamic
 # lights, Medium's shadowed map lights: 0); a pick whose frames stay under vr_preset_revert_fps is put back
-# (vr_preset_revert_test 500: each frame counted as 500 ms), one at 20 ms kept. On the PC (no ES profile) leaving
+# (vr_preset_revert_test 500: each frame counted as 500 ms), one at 20 ms kept. On the desktop profile (Vulkan 1.3) leaving
 # Standalone still puts its rows back as they were before it. The frame counts waited are what the timing needs
 # (a second's grace and 8 frames at the counted frame time). Prints "questpreset: N passed, M failed".
 AGENT=${1:-quest}
@@ -21,9 +21,13 @@ S="$S;vr_preset_revert_test 0;wait2"
 # questcrash2: a config saved by a build before questcrash (the PC's values in the budget rows: OIT on, full resolution,
 # no dynamic resolution, foveation off) is repaired by the start's vr_quest_check, the look's rows kept
 S="$S;r_oit 1;vr_render_scale 1;vr_dynres 0;vr_xr_foveation 0;vr_quest_check;wait2;echo QP oldcfg;$Q"
+# The lighter level on Quest 2 and Quest Pro must also survive leaving Standalone.
+S="$S;vr_standalone_preset 2;wait2;echo QP pro;$Q"
+S="$S;vr_graphics_preset 0;wait2;echo QP prooff;$Q"
+S="$S;vr_graphics_preset 1;wait2;echo QP prolow;$Q"
 S="$S;echo QP end;toggleconsole;quit"
-F="^QP |^\"(vr_|r_oit|vid_fsaa)|put back|budget rows|vr_quest_check: the config|graphics preset \(Quest\)|rror"
-env QVR_GLES_COMPAT=1 bash "$KIT/run.sh" "$AGENT" -Script "$S" -Filter "$F" -QuitOn "^QP end" -Timeout 180 > "$T/questpreset_es.log" 2>&1
+F="VK_DEVICE:|Vulkan 1|VUID-|vk error|qvk:|^QP |^\"(vr_|r_oit|vid_fsaa)|put back|budget rows|vr_quest_check: the config|graphics preset \(Quest\)|rror"
+bash "$KIT/run.sh" "$AGENT" -Draw -Full -ExtraArgs "-vkmobile -novkwindow" -Script "$S" -Filter "$F" -QuitOn "^QP end" -Timeout 180 > "$T/questpreset_mobile.log" 2>&1
 P="map e1m1;wait10;vr_standalone_preset 0;wait2;vr_graphics_preset 0;wait2;echo QP pcoff;$Q;echo QP end;toggleconsole;quit"
-bash "$KIT/run.sh" "$AGENT" -Script "$P" -Filter "$F" -QuitOn "^QP end" -Timeout 120 > "$T/questpreset_pc.log" 2>&1
-python "C:/OHWorkspace/qvr-agents/$AGENT/Misc/quakevr/questcrash_preset_check.py" "$T/questpreset_es.log" "$T/questpreset_pc.log"
+bash "$KIT/run.sh" "$AGENT" -Draw -Full -ExtraArgs "-novkwindow" -Script "$P" -Filter "$F" -QuitOn "^QP end" -Timeout 120 > "$T/questpreset_pc.log" 2>&1
+python "C:/OHWorkspace/qvr-agents/$AGENT/Misc/quakevr/questcrash_preset_check.py" "$T/questpreset_mobile.log" "$T/questpreset_pc.log"

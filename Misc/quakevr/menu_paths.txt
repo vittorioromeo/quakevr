@@ -321,7 +321,7 @@ vr_flat_model_fov|1|Options - Display and Graphics|Model FOV|Options > Display a
 |0|Graphics Presets|Ultra|Options > Graphics Presets > Ultra
 |0|Graphics Presets|Standalone|Options > Graphics Presets > Standalone
 |0|Graphics Presets|Standalone: Quest 3 90 Hz|Options > Graphics Presets > Standalone: Quest 3 90 Hz
-|0|Graphics Presets|Standalone: Quest 2 72 Hz|Options > Graphics Presets > Standalone: Quest 2 72 Hz
+|0|Graphics Presets|Standalone: Quest 2 / Pro 72 Hz|Options > Graphics Presets > Standalone: Quest 2 / Pro 72 Hz
 |0|Graphics Presets|My Settings|Options > Graphics Presets > My Settings
 |0|Graphics Presets|Save as My Settings|Options > Graphics Presets > Save as My Settings
 @page|1|Body and Display||Advanced Settings > Body and Display
@@ -7584,7 +7584,7 @@ vr_startup_log|2|Debug - Profiling and Memory|Startup Trace in the Console|Advan
 |2|Debug - Profiling and Memory|Retry the Full Renderer|Advanced Settings > Debug > Profiling and Memory > Retry the Full Renderer
 |2|Debug - Profiling and Memory|Recompile Shaders (Loading Panel)|Advanced Settings > Debug > Profiling and Memory > Recompile Shaders (Loading Panel)
 |2|Debug - Profiling and Memory|OpenGL ES Report|Advanced Settings > Debug > Profiling and Memory > OpenGL ES Report
-|2|Debug - Profiling and Memory|Standalone Preset: Quest 2 72 Hz|Advanced Settings > Debug > Profiling and Memory > Standalone Preset: Quest 2 72 Hz
+|2|Debug - Profiling and Memory|Standalone Preset: Quest 2 / Pro 72 Hz|Advanced Settings > Debug > Profiling and Memory > Standalone Preset: Quest 2 / Pro 72 Hz
 |2|Debug - Profiling and Memory|Standalone Preset: Keep These as Mine|Advanced Settings > Debug > Profiling and Memory > Standalone Preset: Keep These as Mine
 |2|Debug - Profiling and Memory|Quest Settings Check|Advanced Settings > Debug > Profiling and Memory > Quest Settings Check
 |2|Debug - Profiling and Memory|Preset Revert Test: 500 ms Frames|Advanced Settings > Debug > Profiling and Memory > Preset Revert Test: 500 ms Frames

@@ -2992,3 +2992,8 @@ quest  world[OIT=0,DITHER=0,MODE=2,WORLD_ARRAYS=0]                              
 quest  world_unlit[DITHER=0,MODE=1,WORLD_ARRAYS=1]                                 0x840000bc  1    NONE|RGBA|-|WORLD_WIND|TRIANGLES           scene:RGBA8/D24S8/x1>RGBA8/D24S8/x1/r80>RGBA8/-/x1/r11/v1/flipped # Stereo modes in the Quest hub and desktop combat
 play   water[OIT=0,DITHER=0]                                                       -           -    NONE|RGBA|-|LIQUID|TRIANGLES               scene:RGBA16F/D32FS8/x4/v1             # Linux flat game, full precision reflections
 quest  alias_opaque[MODE=2,POSEVERTTYPE=1]                                         0x80000000  1    NONE|RGBA|-|IQM|TRIANGLES                  scene:RGB10_A2/D24S8/x1/v1             # Mobile affine IQM
+quest  world_unlit[DITHER=0,MODE=1,WORLD_ARRAYS=1]  0x840000bc  1  NONE|RGBA|-|WORLD_WIND|TRIANGLES  scene:R11G11B10F/D24S8/x1/v2  # G6: vrstart, eye recovery
+quest  world_unlit_nomarks[DITHER=0,WORLD_ARRAYS=1]  0x80000000  1  NONE|RGBA|-|WORLD|TRIANGLES  scene:R11G11B10F/D24S8/x1/v2  # G6: vrstart, eye recovery
+quest  world_unlit[DITHER=0,MODE=0,WORLD_ARRAYS=0]  0x80000000  1  NONE|RGBA|-|WORLD|TRIANGLES  scene:R11G11B10F/D24S8/x1/v2  # G6: vrstart, eye recovery
+quest  world_unlit[DITHER=0,MODE=1,WORLD_ARRAYS=1]  0x80000000  1  NONE|RGBA|-|WORLD_WIND|TRIANGLES  scene:R11G11B10F/D24S8/x1/v2  # G6: vrstart, eye recovery
+quest  world[OIT=0,DITHER=0,MODE=2,WORLD_ARRAYS=0]  0x80000000  -  ALPHA|RGBA|-|WORLD_WIND|TRIANGLES  scene:R11G11B10F/D24S8/x1/v2  # G6: vrstart, eye recovery

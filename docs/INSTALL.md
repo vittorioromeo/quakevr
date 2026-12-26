@@ -137,6 +137,11 @@ Your Quake folder is only read. The game is started as
 
 ### Installing to a Meta Quest
 
+The same APK supports Quest 3, Quest 3S, Quest Pro and Quest 2. **Quest 2 is untested**, and the largest maps
+may exceed its 6 GB of memory. The game checks for Vulkan 1.1 and the required driver extensions on startup.
+Quest 3 and 3S start with Standalone level 0. Quest Pro and Quest 2 start with the lighter level 2.
+Both target 72 Hz. You can change this under **Options > Graphics Presets**.
+
 Tick **Meta Quest (standalone)** on the installer's first page (with **This PC**, or alone). After the PC steps the
 Install page shows a Quest card:
 
