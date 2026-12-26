@@ -112,6 +112,11 @@ def spent():
 def lock(what, holder, minutes=""):
     r = subprocess.run([BASH, KIT + "/scratch/quest_lock.sh", what, holder, *([str(minutes)] if minutes else [])],
                        capture_output=True, text=True, errors="replace", stdin=subprocess.DEVNULL)
+    if what == "acquire" and not r.returncode:  # (two that ask in the same second can both be told yes: the last one's name stands)
+        time.sleep(4)
+        now = subprocess.run([BASH, KIT + "/scratch/quest_lock.sh", "status"], capture_output=True, text=True, errors="replace", stdin=subprocess.DEVNULL)
+        if f"HELD by {holder} " not in now.stdout:
+            return 1, "lost to another in the same moment: " + now.stdout.strip()[:120]
     return r.returncode, r.stdout.strip()
 
 
@@ -233,7 +238,12 @@ def quantile(v, p):
 def measure(out, scenes):
     """numbers.json of a launch: per scene the figures of its blocks (each figure the median of the blocks'). A figure that a
     fifth of a block's frames didn't give (a renderer without a GPU timer) is left out: never a zero. RuntimeError: a block has
-    too few frames, or the headset's own menu had the focus in it (the game then shows its last frame again and draws nothing)."""
+    too few frames, the headset's own menu had the focus in it (the game then shows its last frame again and draws nothing), or the
+    game's own check of the eyes found them black last (a lost GPU context: 72 pictures a second of nothing)."""
+    with open(out + "/qab.log", encoding="utf-8", errors="replace") as f:
+        looks = [l for l in f if "VR: eyes check: the finished images" in l or "VR: eyes check: a picture" in l]
+    if looks and "BLACK" in looks[-1]:
+        raise RuntimeError(f"{out}: the eyes are black: {looks[-1].strip()[-200:]}")
     blocks, name = {}, None
     with open(out + "/perf.csv", encoding="utf-8", errors="replace") as f:
         rows = csv.reader(l for l in f if not l.startswith("#"))
@@ -376,7 +386,7 @@ def run(a):
                 print(f"NOT RUN: the headset was not free for {a.wait} minutes ({said})")
                 return 4
             print(f"waiting for the headset: {said}", flush=True)
-            time.sleep(30)
+            time.sleep(5)
             continue
         visit, was, back = time.time(), None, True
         try:
