@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "36be077c25248113")
+#pragma detect_mismatch("qvr_tunables_table", "ecd30cda41a17042")
 #endif
 
 namespace qvr
@@ -66,7 +66,7 @@ inline constexpr Tunable vr_wind_rain{"vr_wind_rain", "1.5", tunableValue("1.5")
 inline constexpr Tunable vr_wind_dust{"vr_wind_dust", "45", tunableValue("45")};
 inline constexpr Tunable vr_wind_volume{"vr_wind_volume", "0.5", tunableValue("0.5")};
 #else
-extern Tunable tunables[4028]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[4029]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_weaponstudio_fly_speed = tunables[2];
 inline constexpr Tunable& vr_water_splash_speed = tunables[74];
 inline constexpr Tunable& vr_weapon_relief = tunables[81];
@@ -107,17 +107,17 @@ inline constexpr Tunable& vr_water_foam_particle_shore = tunables[1736];
 inline constexpr Tunable& vr_water_foam_edge = tunables[1737];
 inline constexpr Tunable& vr_worn_backpack_lift_hold = tunables[1875];
 inline constexpr Tunable& vr_worn_backpack_lift_stiffness = tunables[1876];
-inline constexpr Tunable& vr_world_texarrays = tunables[3250];
-inline constexpr Tunable& vr_wind_front = tunables[3731];
-inline constexpr Tunable& vr_wind_grass = tunables[3732];
-inline constexpr Tunable& vr_wind_moss = tunables[3733];
-inline constexpr Tunable& vr_wind_trees = tunables[3734];
-inline constexpr Tunable& vr_wind_trees_calm = tunables[3735];
-inline constexpr Tunable& vr_wind_flames = tunables[3736];
-inline constexpr Tunable& vr_wind_flames_calm = tunables[3737];
-inline constexpr Tunable& vr_wind_rain = tunables[3738];
-inline constexpr Tunable& vr_wind_dust = tunables[3739];
-inline constexpr Tunable& vr_wind_volume = tunables[3740];
+inline constexpr Tunable& vr_world_texarrays = tunables[3251];
+inline constexpr Tunable& vr_wind_front = tunables[3732];
+inline constexpr Tunable& vr_wind_grass = tunables[3733];
+inline constexpr Tunable& vr_wind_moss = tunables[3734];
+inline constexpr Tunable& vr_wind_trees = tunables[3735];
+inline constexpr Tunable& vr_wind_trees_calm = tunables[3736];
+inline constexpr Tunable& vr_wind_flames = tunables[3737];
+inline constexpr Tunable& vr_wind_flames_calm = tunables[3738];
+inline constexpr Tunable& vr_wind_rain = tunables[3739];
+inline constexpr Tunable& vr_wind_dust = tunables[3740];
+inline constexpr Tunable& vr_wind_volume = tunables[3741];
 #endif
 
 } // namespace qvr

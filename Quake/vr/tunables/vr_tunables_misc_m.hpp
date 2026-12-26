@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "36be077c25248113")
+#pragma detect_mismatch("qvr_tunables_table", "ecd30cda41a17042")
 #endif
 
 namespace qvr
@@ -71,7 +71,7 @@ inline constexpr Tunable vr_magholster_kick_still{"vr_magholster_kick_still", "0
 inline constexpr Tunable vr_magholster_float_still{"vr_magholster_float_still", "0.15", tunableValue("0.15")};
 inline constexpr Tunable vr_magholster_float_still_time{"vr_magholster_float_still_time", "0.5", tunableValue("0.5")};
 #else
-extern Tunable tunables[4028]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[4029]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_melee_carried_blade_stab = tunables[127];
 inline constexpr Tunable& vr_melee_wall_volume = tunables[128];
 inline constexpr Tunable& vr_maps_fetch = tunables[169];
@@ -116,18 +116,18 @@ inline constexpr Tunable& vr_model_light_slime = tunables[1972];
 inline constexpr Tunable& vr_model_light_slime_range = tunables[1973];
 inline constexpr Tunable& vr_model_light_teleport = tunables[1974];
 inline constexpr Tunable& vr_model_light_teleport_range = tunables[1975];
-inline constexpr Tunable& vr_melee_body_speed = tunables[3110];
-inline constexpr Tunable& vr_melee_body_damage = tunables[3111];
-inline constexpr Tunable& vr_melee_body_min_part = tunables[3112];
-inline constexpr Tunable& vr_melee_momentum_floor = tunables[3113];
-inline constexpr Tunable& vr_menu_render_scale = tunables[3273];
-inline constexpr Tunable& vr_menu_native = tunables[3274];
-inline constexpr Tunable& vr_monster_lean = tunables[3314];
-inline constexpr Tunable& vr_monster_lean_spread = tunables[3315];
-inline constexpr Tunable& vr_monster_lean_react = tunables[3316];
-inline constexpr Tunable& vr_magholster_kick_still = tunables[3827];
-inline constexpr Tunable& vr_magholster_float_still = tunables[3828];
-inline constexpr Tunable& vr_magholster_float_still_time = tunables[3829];
+inline constexpr Tunable& vr_melee_body_speed = tunables[3111];
+inline constexpr Tunable& vr_melee_body_damage = tunables[3112];
+inline constexpr Tunable& vr_melee_body_min_part = tunables[3113];
+inline constexpr Tunable& vr_melee_momentum_floor = tunables[3114];
+inline constexpr Tunable& vr_menu_render_scale = tunables[3274];
+inline constexpr Tunable& vr_menu_native = tunables[3275];
+inline constexpr Tunable& vr_monster_lean = tunables[3315];
+inline constexpr Tunable& vr_monster_lean_spread = tunables[3316];
+inline constexpr Tunable& vr_monster_lean_react = tunables[3317];
+inline constexpr Tunable& vr_magholster_kick_still = tunables[3828];
+inline constexpr Tunable& vr_magholster_float_still = tunables[3829];
+inline constexpr Tunable& vr_magholster_float_still_time = tunables[3830];
 #endif
 
 } // namespace qvr

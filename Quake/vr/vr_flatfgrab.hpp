@@ -15,6 +15,7 @@
 
 #include <glm/vec3.hpp>
 #include <glm/mat3x3.hpp>
+#include <glm/gtc/quaternion.hpp>
 #include "vr_hands.hpp"
 
 namespace qvr::flatfgrab
@@ -25,6 +26,18 @@ void init();
 
 // E's press (flatplay::pollKeys): the hand is chosen and starts turning its palm out; nothing when neither hand is free.
 void press();
+
+// Where entity `ent` was drawn as H's hand `h` reached for it (it lies still until the hand has it: from there into the
+// hand, vr_held.cpp); false: not what it took.
+[[nodiscard]] bool lay(int h, int ent, glm::vec3& pos, glm::quat& rot);
+
+// The turn of what H's hand `h` reached for just now, as it lay (a weapon, drawn as the hand's gun once taken:
+// vr_drawblend.cpp); false: none.
+[[nodiscard]] bool layTurn(int h, glm::quat& rot);
+
+// How far (units) the body leans after H's hand `h` now, past the arm's reach (vr_flat_grab_reach_lean): the drawn arm
+// goes that much further.
+[[nodiscard]] float lean(int h);
 
 // Once a frame, from flatplay::frame (`on`: the mode runs and the fly camera isn't flying): each hand's grab stepped
 // (the turn's end sends the grab; the pull's end, from the server's STAT_QVR_FGMAIN / _FGOFF, starts the way back).

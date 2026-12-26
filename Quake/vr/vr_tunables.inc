@@ -2789,7 +2789,8 @@ QVR_TUNABLE(vr_flat_grab_push_mass, "54") // kg: the most of a pushed prop's or 
 QVR_TUNABLE(vr_flat_grab_push_angle, "60") // degrees: a pushed or dragged prop's or ragdoll's held point this far round from where the arm reaches (seen from the eyes, level) is let go of: too steep
 QVR_TUNABLE(vr_flat_grab_cone, "28") // degrees: angular cone around the crosshair when picking a target to grab (5..60)
 QVR_TUNABLE(vr_flat_grab_carry_dist, "30") // units ahead of the hands where a grabbed two-handed prop/crate sits (clamped clear of walls and body)
-QVR_TUNABLE(vr_flat_grab_reach_time, "0.14") // seconds the hand(s) take to reach forward when grabbing (0.02..0.6)
+QVR_TUNABLE(vr_flat_grab_reach_time, "0.18") // seconds the hand(s) take to reach what they grab (0.02..0.6)
+QVR_TUNABLE(vr_flat_grab_reach_lean, "0.6") // m: how far past the arm the body leans to put the hand on a thing at the feet (0..1)
 QVR_TUNABLE(vr_flat_grab_back_time, "0.18") // seconds the hand(s) take to ease back when releasing or missing (0.02..0.6)
 QVR_TUNABLE(vr_flat_grab_reach_fwd, "0.85") // reach-out pose: forward along the look, a share of the arm's reach
 QVR_TUNABLE(vr_flat_grab_reach_out, "-0.08") // reach-out pose: out at its side (negative: slightly inward)

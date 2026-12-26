@@ -804,6 +804,11 @@ float VR_FlatGrab_TakeDrag (game::Ent, game::Ent, glm::vec3, glm::vec3, float, f
 float VR_FlatGrab_TakeCarry (game::Ent, glm::vec3, glm::vec3, float, float);
 float VR_FlatGrab_TakeHandTouch (game::Ent, float, float);
 float VR_FlatGrab_TryGrab ();
+// handgrab: H's hand reaches for a thing and takes it there, by hand (C++ only, no table lines).
+float VR_FlatGrab_StartReach (game::Ent, game::Ent, float);
+game::Ent VR_FlatGrab_ReachedFor (game::Ent, float);
+void VR_FlatGrab_EndReach (game::Ent, float);
+void VR_FlatGrab_ReachFrame (game::Ent, float);
 void VR_FlatGrab_ReleaseHeld (game::Ent, game::Ent, glm::vec3);
 void VR_FlatGrab_ReleaseAll ();
 float VR_FlatGrab_CatchTry ();

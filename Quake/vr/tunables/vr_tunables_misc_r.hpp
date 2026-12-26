@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "36be077c25248113")
+#pragma detect_mismatch("qvr_tunables_table", "ecd30cda41a17042")
 #endif
 
 namespace qvr
@@ -55,7 +55,7 @@ inline constexpr Tunable vr_revgrip_2h_gate{"vr_revgrip_2h_gate", "1", tunableVa
 inline constexpr Tunable vr_revgrip_blocked_pulse{"vr_revgrip_blocked_pulse", "0.25", tunableValue("0.25")};
 inline constexpr Tunable vr_revgrip_2h_mirror{"vr_revgrip_2h_mirror", "1", tunableValue("1")};
 #else
-extern Tunable tunables[4028]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[4029]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_rigqol_small_u = tunables[3];
 inline constexpr Tunable& vr_rigqol_big_u = tunables[4];
 inline constexpr Tunable& vr_rigqol_small_deg = tunables[5];
@@ -87,15 +87,15 @@ inline constexpr Tunable& vr_ragknock_sure = tunables[1602];
 inline constexpr Tunable& vr_ragknock_air = tunables[1603];
 inline constexpr Tunable& vr_ragknock_low = tunables[1604];
 inline constexpr Tunable& vr_ragknock_low_ratio = tunables[1605];
-inline constexpr Tunable& vr_revgrip = tunables[3246];
-inline constexpr Tunable& vr_revgrip_flip_time = tunables[3247];
-inline constexpr Tunable& vr_revgrip_forcegrab = tunables[3248];
-inline constexpr Tunable& vr_revgrip_volume = tunables[3249];
-inline constexpr Tunable& vr_revgrip_pivot = tunables[3276];
-inline constexpr Tunable& vr_revgrip_pivot_shift = tunables[3277];
-inline constexpr Tunable& vr_revgrip_2h_gate = tunables[3278];
-inline constexpr Tunable& vr_revgrip_blocked_pulse = tunables[3279];
-inline constexpr Tunable& vr_revgrip_2h_mirror = tunables[3280];
+inline constexpr Tunable& vr_revgrip = tunables[3247];
+inline constexpr Tunable& vr_revgrip_flip_time = tunables[3248];
+inline constexpr Tunable& vr_revgrip_forcegrab = tunables[3249];
+inline constexpr Tunable& vr_revgrip_volume = tunables[3250];
+inline constexpr Tunable& vr_revgrip_pivot = tunables[3277];
+inline constexpr Tunable& vr_revgrip_pivot_shift = tunables[3278];
+inline constexpr Tunable& vr_revgrip_2h_gate = tunables[3279];
+inline constexpr Tunable& vr_revgrip_blocked_pulse = tunables[3280];
+inline constexpr Tunable& vr_revgrip_2h_mirror = tunables[3281];
 #endif
 
 } // namespace qvr

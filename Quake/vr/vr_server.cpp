@@ -3064,6 +3064,10 @@ int qvr::server::forceGrabState(edict_t* ent, int hand)
     const int targetOfs = hand ? f.mainhand_fgtarget : f.offhand_fgtarget;
     const int lockedOfs = hand ? f.mainhand_fglocked : f.offhand_fglocked;
     const int pulledOfs = hand ? f.mainhand_fgpulled : f.offhand_fgpulled;
+    if (edict_t* r = entityField(ent, hand ? f.mainhand_reach : f.offhand_reach); r && !r->free)
+    {
+        return NUM_FOR_EDICT(r) * 4; // (H's hand on its way to it: state 0, none of the force grab's look)
+    }
     if (edict_t* p = entityField(ent, pulledOfs);
         p && !p->free && fieldFloatOr(p, f.fg_state, 0.f) == 1.f && entityField(p, f.fg_player) == ent &&
         fieldFloatOr(p, f.fg_hand, -1.f) == static_cast<float>(hand))

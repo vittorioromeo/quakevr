@@ -389,20 +389,44 @@ glm::vec3 glowColor()
     return tint(0.65f, 1.f);
 }
 
-bool handTarget(int hand, int& ent, int& state, glm::vec3& at)
+// What the server sends of hand `hand`, a force grab's or H's reach (state None). False: nothing.
+static bool sentTarget(int hand, int& ent, int& state, glm::vec3& at)
 {
     if (hand < 0 || hand > 1 || cls.state != ca_connected)
     {
         return false;
     }
     const Target t = target(hand == 1 ? protocol::STAT_QVR_FGMAIN : protocol::STAT_QVR_FGOFF);
-    if (t.state == None || !valid(t.ent))
+    if (!valid(t.ent))
     {
         return false;
     }
     ent   = t.ent;
     state = t.state;
     at    = centre(t.ent);
+    return true;
+}
+
+bool handTarget(int hand, int& ent, int& state, glm::vec3& at)
+{
+    return sentTarget(hand, ent, state, at) && state != None;
+}
+
+bool reachTarget(int hand, int& ent, glm::vec3& at)
+{
+    int state = None;
+    return sentTarget(hand, ent, state, at) && state == None;
+}
+
+bool placeOf(int ent, glm::vec3& pos, glm::quat& rot)
+{
+    if (!valid(ent))
+    {
+        return false;
+    }
+    const entity_t& e = entityOf(ent);
+    pos               = geom::vec(e.origin);
+    rot               = glm::quat_cast(held::axesFromAngles(e.angles, e.model->type == mod_brush));
     return true;
 }
 
