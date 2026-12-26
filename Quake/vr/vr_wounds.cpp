@@ -1495,6 +1495,19 @@ int seatHealth[MAX_SPLITSEATS]{}; // seat-shared: by seat, seats 2-4's player's 
     return n && n->cstatic.state == ca_connected && n->cstatic.signon == SIGNONS;
 }
 
+// These passes access the current view entities and stats. Switch the full
+// render scope, and always restore the calling seat before returning.
+template<class Fn>
+void withDrawnSeats(int first, Fn fn)
+{
+    for (int s = first; s < MAX_SPLITSEATS; ++s)
+        if (!s || seatDrawn(s))
+        {
+            const seat::Scope in(seat::at(s));
+            fn(s);
+        }
+}
+
 // sysseat: player `num` is a seat 2-4's own, that seat drawn (otherSeats runs his own blood there).
 [[nodiscard]] bool ownSeatDrawn(const int num)
 {
@@ -3200,11 +3213,9 @@ void gearFrame()
 #ifndef QVR_NO_TESTS
     int mainShown = -1, attachShown = 0;
 #endif
-    for (int s = 0; s < MAX_SPLITSEATS; ++s)
+    withDrawnSeats(0, [&](int s)
     {
-        if (s && !seatDrawn(s))
-            continue;
-        const seat::Scope in(seat::at(s));
+        (void)s;
         auto& blood = seatBlood();
         for (int hand = 0; hand < 2; ++hand)
         {
@@ -3224,7 +3235,7 @@ void gearFrame()
             }
         }
         if (maskOfWeapon.empty())
-            continue;
+            return;
         entity_t* slots[protocol::numHolsters];
         int ids[protocol::numHolsters];
         holstered(slots, ids);
@@ -3243,7 +3254,7 @@ void gearFrame()
                 attachShown = uid;
 #endif
         }
-    }
+    });
 #ifndef QVR_NO_TESTS
     if (vr_test_attachblood.value != static_cast<float>(attachShown))
         Cvar_SetValueQuick(&vr_test_attachblood, static_cast<float>(attachShown));
@@ -4480,13 +4491,7 @@ void frame(const WorldStep&)
     {
         QVR_PROFILE("wounds entities"); // (questspikes: the parts timed apart, for the hitch log)
         gearFrame();                    // (before checkEntities: a hand's weapon let go keeps its blood)
-        payOwedBlood();
-        for (int s = 1; s < MAX_SPLITSEATS; ++s)
-            if (seatDrawn(s))
-            {
-                const seat::Scope in(seat::at(s));
-                payOwedBlood();
-            }
+        withDrawnSeats(0, [](int) { payOwedBlood(); });
         checkEntities();
     }
     {
@@ -4507,16 +4512,12 @@ void frame(const WorldStep&)
         splashFrame();
         gibHands(now);
         gibContacts(now);
-        for (int s = 1; s < MAX_SPLITSEATS; s++)
+        withDrawnSeats(1, [](int)
         {
-            if (seatDrawn(s)) // (sysseat: the gibs flying into each seat's own player, in his masks)
-            {
-                const seat::Scope in(seat::at(s));
-                otherSeatNow = true;
-                gibContacts(cl.time);
-                otherSeatNow = false;
-            }
-        }
+            otherSeatNow = true;
+            gibContacts(cl.time);
+            otherSeatNow = false;
+        });
         reopen(now);
     }
     const auto t2 = Sys_DoubleTime();
