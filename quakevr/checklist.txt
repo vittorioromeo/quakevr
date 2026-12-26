@@ -173,6 +173,7 @@ Flat-screen or VR: Look at the ammo screens on the burst rifle and the flare gun
 Flat-screen or VR: In the hub, look along the ten campaign stones before the portal: one you don't have has a worn, faint name and a black button; the others are easy to read. {tags:flatscreen,vr,graphics,mods} {test:hub_campaigns}
 Flat-screen or VR: Play three or four Survival Arena waves: the pacing feels right, no hitch as a wave starts, and no grunt stands frozen. {tags:flatscreen,vr,arena,enemies} {test:arena_run}
 Flat-screen: Turn on Advanced Settings > Body and Display > Recording (Window View) > Log Highlights: the window flashes white once with a beep. Kill the grunt and press Y (Mark This Moment): nothing shows on the picture. {tags:flatscreen,recording,menus} {test:flat_trailer_tools}
+Flat-screen: Look at the hub's arch from near, far and aside: a soft violet glow follows the edge of its opening right round the picture, pulses slowly, and leaves the picture easy to see. {tags:flatscreen,graphics} {test:hub_arch}
 
 [12. Splitscreen and bots]
 
