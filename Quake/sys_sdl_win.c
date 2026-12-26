@@ -213,7 +213,7 @@ int Sys_ReplaceFile (const char *oldname, const char *newname)
 	// QVR END
 	UTF8ToWideString (oldname, oldnamew, countof (oldnamew));
 	UTF8ToWideString (newname, newnamew, countof (newnamew));
-	// A reader without delete sharing can briefly block replacement of a cache entry.
+	// QVR BEGIN: a reader without delete sharing can briefly block replacement of a cache entry.
 	// Retry the same atomic move. Never unlink the destination or rewrite the temp file.
 	for (DWORD delay = 1; ; delay *= 2)
 	{
@@ -225,6 +225,7 @@ int Sys_ReplaceFile (const char *oldname, const char *newname)
 			break;
 		Sleep (delay);
 	}
+	// QVR END
 	VR_FileCacheForgetMoved (oldname, newname); // QVR: the loading's listings of both directories, once moved (vr_fscache.cpp)
 	return result;
 }
