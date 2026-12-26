@@ -633,8 +633,8 @@ namespace
 // The game told of the kick (its VR_FlatKick, a stomp's VR_FlatStomp: weapons.cpp's impulses), `t` into it.
 void sendBlow(Kick& k, float t)
 {
-    k.sent           = true;
-    k.foot.sentFrame = host_framecount; // (stomp2: the contact's frame, stompFoot())
+    k.sent            = true;
+    k.foot.sentFrame  = host_framecount; // (stomp2: the contact's frame, stompFoot())
     const int impulse = static_cast<int>(k.stomp ? qvr::StrikeImpulse::stomp : qvr::StrikeImpulse::kick);
     Cbuf_InsertText(va("impulse %d\n", impulse));
     if (vr_flatplay_debug.value)

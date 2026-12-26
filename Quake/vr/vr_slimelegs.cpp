@@ -428,14 +428,14 @@ int gesture(Session& s, Leg& l, V foot, float dt, double now, bool allowed, floa
     }
     if (!l.armed)
         return 0;
-    const float knee    = (l.rawThigh.z + 1.f) * 0.43f;
-    l.kneePeak          = za::max(l.kneePeak, knee);
-    l.peak              = za::max(l.peak, foot.z);
-    const V     pos     = rotate(foot, yaw - head);
-    V           v       = rotate(l.velocity, yaw - head) / clock;
-    const float height  = za::max(0.f, foot.z - s.drop);
-    const float out     = (pos.x * v.x + pos.y * v.y) / za::max(r, 0.01f);
-    const float lateral = (pos.x * v.y - pos.y * v.x) / za::max(r, 0.01f);
+    const float knee           = (l.rawThigh.z + 1.f) * 0.43f;
+    l.kneePeak                 = za::max(l.kneePeak, knee);
+    l.peak                     = za::max(l.peak, foot.z);
+    const V            pos     = rotate(foot, yaw - head);
+    V                  v       = rotate(l.velocity, yaw - head) / clock;
+    const float        height  = za::max(0.f, foot.z - s.drop);
+    const float        out     = (pos.x * v.x + pos.y * v.y) / za::max(r, 0.01f);
+    const float        lateral = (pos.x * v.y - pos.y * v.x) / za::max(r, 0.01f);
     qvr::StrikeImpulse strike;
     // Wait briefly for extension. A straight side kick rises, a shin
     // sweep stays low, and the fastest part often precedes contact.

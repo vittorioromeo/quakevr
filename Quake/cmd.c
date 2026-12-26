@@ -756,6 +756,7 @@ void Cmd_Unaliasall_f (void)
 #define	MAX_ARGS		1024 // QVR: was 80 (more were dropped silently; now also a warning, Cmd_AddArg)
 
 static	int			cmd_argc;
+// QVR BEGIN: a zone block for every token of every command was too much for the input and preference commands sent all the time
 // Keep token addresses stable until the next command. Common input commands
 // and player preference updates fit inline. Long scripts retain the old limit.
 static struct
@@ -765,6 +766,7 @@ static struct
 	size_t used;
 	int stored; // contiguous prefix in text, the rest owned by the zone
 } cmd_argv;
+// QVR END
 static	char		cmd_null_string[] = "";
 static	const char	*cmd_args = NULL;
 
@@ -952,7 +954,7 @@ const char	*Cmd_Argv (int arg)
 {
 	if (arg < 0 || arg >= cmd_argc)
 		return cmd_null_string;
-	return cmd_argv.args[arg];
+	return cmd_argv.args[arg]; // QVR: the tokens share a struct with their inline text
 }
 
 /*
@@ -976,6 +978,7 @@ void Cmd_AddArg (const char *arg)
 {
 	if (cmd_argc < MAX_ARGS)
 	{
+		// QVR BEGIN: no zone block for a token that fits inline (was Z_Strdup for each)
 		size_t bytes = strlen (arg) + 1;
 		if (cmd_argc == cmd_argv.stored && bytes <= sizeof(cmd_argv.text) - cmd_argv.used)
 		{
@@ -986,6 +989,7 @@ void Cmd_AddArg (const char *arg)
 		}
 		else
 			cmd_argv.args[cmd_argc] = Z_Strdup (arg);
+		// QVR END
 		cmd_argc++;
 		// QVR BEGIN: loud (the extra arguments were dropped silently)
 		if (cmd_argc > cmd_limits.max_argc)
@@ -1012,10 +1016,12 @@ void Cmd_TokenizeString (const char *text)
 	const char	*token; // QVR: VR_ParseToken's
 
 // clear the args from the last string
+	// QVR BEGIN: only the tokens that did not fit inline are the zone's (was every one)
 	for (i=cmd_argv.stored ; i<cmd_argc ; i++)
 		Z_Free (cmd_argv.args[i]);
 	cmd_argv.used = 0;
 	cmd_argv.stored = 0;
+	// QVR END
 
 	cmd_argc = 0;
 	cmd_args_warned = false; // QVR
@@ -1188,7 +1194,7 @@ static qboolean Cmd_Dispatch (const char *text, cmd_source_t src, const char **r
 // check functions
 	for (cmd=cmd_functions ; cmd ; cmd=cmd->next)
 	{
-		if (!q_strcasecmp (cmd_argv.args[0],cmd->name))
+		if (!q_strcasecmp (cmd_argv.args[0],cmd->name)) // QVR: the tokens share a struct with their inline text
 		{
 			if (src == src_client && cmd->srctype != src_client)
 			{
@@ -1225,7 +1231,7 @@ static qboolean Cmd_Dispatch (const char *text, cmd_source_t src, const char **r
 // check alias
 	for (a=cmd_alias ; a ; a=a->next)
 	{
-		if (!q_strcasecmp (cmd_argv.args[0], a->name))
+		if (!q_strcasecmp (cmd_argv.args[0], a->name)) // QVR: the tokens share a struct with their inline text
 		{
 			Cbuf_InsertText (a->value);
 			return true;

@@ -95,16 +95,16 @@ void registerSubscriber();
 const Source* localSource();
     #ifdef QVR_CLIENT_TU
 [[nodiscard]] const za::Vector<teleport::PlainTeleporter>& remotePlain();
-[[nodiscard]] const GateSet& viewGates();
-[[nodiscard]] bool           viewReady(const qmodel_t* world, bool refresh = false);
+[[nodiscard]] const GateSet&                               viewGates();
+[[nodiscard]] bool                                         viewReady(const qmodel_t* world, bool refresh = false);
 [[nodiscard]] bool                                         remoteWalk();
-[[nodiscard]] bool           viewWalk(bool ensure = true);
-[[nodiscard]] bool           viewOpen(const Side& side, bool playerOnly);
-[[nodiscard]] Side           viewReverse(const Side& entry);
+[[nodiscard]] bool                                         viewWalk(bool ensure = true);
+[[nodiscard]] bool                                         viewOpen(const Side& side, bool playerOnly);
+[[nodiscard]] Side                                         viewReverse(const Side& entry);
     #endif
 #endif
-constexpr int maxSides   = 512;
-constexpr int pageSize   = 16;
+constexpr int maxSides = 512;
+constexpr int pageSize = 16;
 // Opt-in plain trigger pages use negative count (-1 - total), first index and number of records.
 constexpr int plainBytes = 40; // three vectors and yaw
 constexpr int gateBytes  = 93; // 6 vectors, distance, yaw, area, leaf and trigger, flags

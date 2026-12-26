@@ -298,8 +298,9 @@ void selftest_f()
               queue.delivered.pose.foot == strike.foot,
           "merged sole move preserves queued sweep and facing");
     check(!queue.take() && !queue.delivered.pose.tracked(), "strike released when consumed");
-    h.kick = strike;
-    for (int pending : {16, 17, netmove::pressesMost})
+    h.kick               = strike;
+    const int backlogs[] = {16, 17, netmove::pressesMost};
+    for (const int pending : backlogs)
     {
         for (int j = 0; j < netmove::pressesMost; ++j)
             queue.add(7);

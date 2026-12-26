@@ -163,9 +163,9 @@ void unsupported_f()
             ok = ok && b3Body_IsAwake(id);
         }
     }
-    bd.isAwake = false;
+    bd.isAwake        = false;
     const auto asleep = b3CreateBody(w, &bd);
-    ok = ok && !b3Body_IsAwake(asleep);
+    ok                = ok && !b3Body_IsAwake(asleep);
     b3DestroyWorld(w);
     return ok;
 }
@@ -181,7 +181,7 @@ void floatTest_f()
     const progs::ServerVm vm;
     floatTestNow() = FloatTest{};
     floatCheck(sleepSetReuse(), "sleeping sets can be reused by existing and new bodies");
-    FloatTest& t   = floatTestNow();
+    FloatTest& t = floatTestNow();
     if (ZA_STRCMP(mapName(), "vrteleporters") != 0)
     {
         int       props = 0, awake = 0;

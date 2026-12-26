@@ -5078,7 +5078,9 @@ void reloadFreeSsgFrame (float xHand)
 		if (qbi::vlen (handVel - E (g)->velocity / m2u) < slowest)
 			continue; // (no hit this fast: left alone, no bracket)
 		const bool open = ((int)E (g)->weaponflags & qvr::weaponflags::ssgOpen) != 0; // (QVR_WPNFLAG_SSG_OPEN)
-		const float k = (float)(int)(open ? qvr::reloadgeometry::openAngle (qbi::cvar_hget (G->cvarh_vr_reload_ssg_open_angle)) : 0.0f) * 4.0f;
+		const float k = (float)(int)(open ? qvr::reloadgeometry::openAngle (qbi::cvar_hget (G->cvarh_vr_reload_ssg_open_angle))
+		                                  : 0.0f) *
+		                4.0f;
 		const glm::vec3 at0 = bi::weapondrawnpose (g, k, 66.0f);
 		if (at0 == glm::vec3 (0.0f))
 			continue; // (its model has no load port: no barrels to hit)

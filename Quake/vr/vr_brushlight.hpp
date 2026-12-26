@@ -54,10 +54,10 @@ constexpr int rectWidth = QVR_BRUSH_SLOT_LMW, rectHeight = QVR_BRUSH_SLOT_LMH;
 // dot(p, s.xyz) + s.w: the luxels lie on that grid, as Quake's).
 struct Face
 {
-    glm::dvec3             normal{0.0, 0.0, 1.0};
-    double                 dist{0.0};
+    glm::dvec3                     normal{0.0, 0.0, 1.0};
+    double                         dist{0.0};
     za::SmallVector<glm::dvec3, 4> poly; // most faces copied to bake jobs are quads
-    glm::dvec4             s{1.0, 0.0, 0.0, 0.0}, t{0.0, -1.0, 0.0, 0.0};
+    glm::dvec4                     s{1.0, 0.0, 0.0, 0.0}, t{0.0, -1.0, 0.0, 0.0};
 };
 
 // A face's lightmap in its brush's rectangle: w x h luxels a style, the styles side by side, `step` texture units

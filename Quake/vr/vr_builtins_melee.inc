@@ -635,7 +635,7 @@ void PF_findflagsdue()
     const int   deadline = G_INT(OFS_PARM3);
     const float now      = G_FLOAT(OFS_PARM4);
     const int   required = G_INT(OFS_PARM5);
-    const int fields = qcvm->progs->entityfields;
+    const int   fields   = qcvm->progs->entityfields;
     if (field < 0 || field >= fields || deadline < 0 || deadline >= fields || required < 0 || required >= fields)
     {
         PR_RunError("findflagsdue: invalid field offset");
@@ -978,16 +978,16 @@ void PF_carryplace()
     out[2]              = v.z;
 }
 
-// vector(entity e, vector handpos, vector palm, vector forward, vector up) carryfit: how far to move an object a hand grips so
-// that it sits against the palm, not sunk into the fist (vr_held.cpp; vr_held_surface_fit).
+// vector(entity e, vector handpos, vector palm, vector forward, vector up) carryfit: how far to move an object a hand
+// grips so that it sits against the palm, not sunk into the fist (vr_held.cpp; vr_held_surface_fit).
 void PF_carryfit()
 {
-    const float*    h   = G_VECTOR(OFS_PARM1);
-    const float*    p   = G_VECTOR(OFS_PARM2);
+    const float* h = G_VECTOR(OFS_PARM1);
+    const float* p = G_VECTOR(OFS_PARM2);
     // Legacy three-argument callers get a geometric basis across the palm.
     const glm::vec3 fwd = qcvm->argc >= 5 ? geom::vec(G_VECTOR(OFS_PARM3)) : glm::vec3{0.f};
-    const glm::vec3 up = qcvm->argc >= 5 ? geom::vec(G_VECTOR(OFS_PARM4)) : glm::vec3{0.f};
-    const glm::vec3 v = held::surfaceFit(G_EDICT(OFS_PARM0), geom::vec(h), geom::vec(p), fwd, up);
+    const glm::vec3 up  = qcvm->argc >= 5 ? geom::vec(G_VECTOR(OFS_PARM4)) : glm::vec3{0.f};
+    const glm::vec3 v   = held::surfaceFit(G_EDICT(OFS_PARM0), geom::vec(h), geom::vec(p), fwd, up);
     float*          out = G_VECTOR(OFS_RETURN);
     out[0]              = v.x;
     out[1]              = v.y;

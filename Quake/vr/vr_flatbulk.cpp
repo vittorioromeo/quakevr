@@ -121,7 +121,7 @@ mem::Cache<Candidates> grabCandidates{"flat grab candidates", mem::MapChange}; /
 struct Points
 {
     za::Array<glm::vec3, held::outlineCapacity> p{};
-    int                      n{0};
+    int                                         n{0};
 };
 
 [[nodiscard]] Points inHand(const Fit& fit, const held::Outline& outer)
@@ -169,9 +169,9 @@ struct Points
     // floor((N+1)^2/4). Dropping a late intersection changes the silhouette.
     constexpr int                         side = held::outlineCapacity + 1;
     za::Array<glm::vec2, side * side / 4> seen;
-    const int                    count = points.n;
-    int                          n     = 0;
-    const auto                   put   = [&](const glm::vec3& p)
+    const int                             count = points.n;
+    int                                   n     = 0;
+    const auto                            put   = [&](const glm::vec3& p)
     {
         if (n < static_cast<int>(seen.size()))
         {
@@ -341,7 +341,7 @@ void solve(Fit& fit, const held::Outline& outer, const held::Outline& held, floa
     const glm::vec3 shoulder = fit.shoulder;
     const float     span     = opt.reach;
     const float     most     = za::clamp(opt.share, 5.f, 100.f) * 0.01f;
-    const auto  place = [&](float fwd, float out, float down) { return glm::vec3{fwd, -side * out, -down} * span; };
+    const auto      place = [&](float fwd, float out, float down) { return glm::vec3{fwd, -side * out, -down} * span; };
 
     bool loose = outer.size() != held.size();
     for (za::SizeT i = 0; !loose && i < outer.size(); i++)
@@ -501,7 +501,7 @@ bool projectionOrderTest()
     }
     const auto  share = [](const Points& p) { return shareOf(outlineOf(p, glm::vec2{1.f}, {1.f, -1.f, -2.f})); };
     const float area  = share(forward);
-    return za::abs(area - 0.763872f) < 0.0001f && za::abs(area - share(reverse)) < 0.0001f;
+    return za::fabs(area - 0.763872f) < 0.0001f && za::fabs(area - share(reverse)) < 0.0001f;
 }
 #endif
 } // namespace qvr::flatbulk

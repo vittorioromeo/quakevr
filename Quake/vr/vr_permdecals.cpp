@@ -83,10 +83,10 @@ struct Layout
 // A face of the carved world's pieces with pages of its own (pieceFace), in world space.
 struct PieceFace
 {
-    int                   slot = -1, k = 0; // the GPU slot that holds it (vr_brush_upload.cpp), which of its faces
+    int slot = -1, k = 0; // the GPU slot that holds it (vr_brush_upload.cpp), which of its faces
     za::SmallVector<glm::vec3, 4> poly;
-    glm::vec3             normal{0.f}, middle{0.f}, lo{0.f}, hi{0.f};
-    Layout                l;
+    glm::vec3                     normal{0.f}, middle{0.f}, lo{0.f}, hi{0.f};
+    Layout                        l;
 };
 // Pages of the table in a row.
 struct PageRange
@@ -189,22 +189,22 @@ struct BoxGrid
 // the same map is loaded again with the same density.
 struct MapLayout
 {
-    const qmodel_t*             model           = nullptr;
-    char                        name[MAX_QPATH] = {};
-    int                         surfaces        = 0;
-    float                       density         = 1.f;
-    za::Vector<Layout>          faces;     // by the world model's surface index (its brush models' too)
-    za::Vector<za::U32>         laid;      // the surfaces laid out, in their pages' order (pageHeld)
-    za::Vector<za::U32>         held;      // by surface: its pages with a slot
-    za::Vector<za::U32>         marked;    // a bit a surface: those with one (markedFaces)
-    za::Vector<za::U32>         table;     // each page's slot + 1 (0: none)
-    za::Vector<const qmodel_t*> submodels; // by number (*n)
-    za::Vector<PieceFace>       pieces;    // (slot -1: free, in piecesFree)
-    za::Vector<za::U32>         piecesFree;
+    const qmodel_t*                     model           = nullptr;
+    char                                name[MAX_QPATH] = {};
+    int                                 surfaces        = 0;
+    float                               density         = 1.f;
+    za::Vector<Layout>                  faces;     // by the world model's surface index (its brush models' too)
+    za::Vector<za::U32>                 laid;      // the surfaces laid out, in their pages' order (pageHeld)
+    za::Vector<za::U32>                 held;      // by surface: its pages with a slot
+    za::Vector<za::U32>                 marked;    // a bit a surface: those with one (markedFaces)
+    za::Vector<za::U32>                 table;     // each page's slot + 1 (0: none)
+    za::Vector<const qmodel_t*>         submodels; // by number (*n)
+    za::Vector<PieceFace>               pieces;    // (slot -1: free, in piecesFree)
+    za::Vector<za::U32>                 piecesFree;
     za::Vector<za::SmallVector<int, 8>> bySlot;    // a GPU slot's pieces, by its faces (-1: none)
-    BoxGrid                     pieceGrid; // the pieces in use
-    BoxGrid                     stampGrid; // the kept marks (stamps) on the world, by their boxes
-    za::Vector<PageRange>       pieceFree; // of the pieces' pages, in order, never two that touch
+    BoxGrid                             pieceGrid; // the pieces in use
+    BoxGrid                             stampGrid; // the kept marks (stamps) on the world, by their boxes
+    za::Vector<PageRange>               pieceFree; // of the pieces' pages, in order, never two that touch
 };
 MapLayout map;
 
@@ -1793,8 +1793,8 @@ int pieceFace(int slot, int k, const za::Vector<glm::vec3>& poly, const glm::vec
         return -1;
     }
     PieceFace p;
-    p.slot   = slot;
-    p.k      = k;
+    p.slot = slot;
+    p.k    = k;
     p.poly.reserve(poly.size());
     for (const auto& v : poly)
         p.poly.pushBack(v);

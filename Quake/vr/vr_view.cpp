@@ -713,11 +713,11 @@ constexpr const char* pumpBodyModelName = "progs/vr_pumpbody_on_v_shot.mdl";
 // the gun is and the barrels turned down about the hinge by vr_reload_ssg_open_angle, dropping open and snapping shut
 // over a few frames (ssgStep: smooth at any frame rate); the barrels' skin shows its loaded chambers (0, 1, 2). Closed,
 // the gun is drawn as itself. Its load point turns with the barrels (setupWeapon), as its casings do (vr_shells.cpp).
-constexpr float ssgOpenSpeed      = 450.f; // degrees a second the barrels drop open,
-constexpr float ssgCloseSpeed     = 900.f; // and snap shut
-ClientStamp     worldSsgPrinted;           // (setupWorldSsgs' debug print: once a second)
-ClientStamp     worldMagPrinted;           // (setupMagazines' debug print of a lying gun's magazine: once a second)
-ClientStamp     worldScreenPrinted; // (setupWorldWeapons' debug print of a lying gun's ammo screen: once a second)
+constexpr float ssgOpenSpeed  = 450.f; // degrees a second the barrels drop open,
+constexpr float ssgCloseSpeed = 900.f; // and snap shut
+ClientStamp     worldSsgPrinted;       // (setupWorldSsgs' debug print: once a second)
+ClientStamp     worldMagPrinted;       // (setupMagazines' debug print of a lying gun's magazine: once a second)
+ClientStamp     worldScreenPrinted;    // (setupWorldWeapons' debug print of a lying gun's ammo screen: once a second)
 
 // The heavy revolver (QC vr_revolver.qc; Misc/quakevr/models_src/revolver/README.md: the parts, their origins): drawn in
 // the hands in its parts (setupRevolverParts): the frame with the hammer and trigger (frames 0 rest, 1 cocked, 2 the
@@ -821,12 +821,12 @@ float ssgHandStep(SsgDrawn& st, const qmodel_t* gun, int hand)
 
 float ssgStep(SsgDrawn& st, const qmodel_t* gun, int flags, bool breaks)
 {
-    const bool ssg = gun && modelmeta::is(gun, modelmeta::Id::VShot2);
+    const bool  ssg    = gun && modelmeta::is(gun, modelmeta::Id::VShot2);
     const float target = ssg && breaks && (flags & qvr::weaponflags::ssgOpen)
                              ? qvr::reloadgeometry::openAngle(vr_reload_ssg_open_angle.value)
                              : 0.f;
-    const float dt = st.time >= 0.0 ? static_cast<float>(CLAMP(0.0, vr_gametime - st.time, 0.1)) : 0.f;
-    st.time        = vr_gametime;
+    const float dt     = st.time >= 0.0 ? static_cast<float>(CLAMP(0.0, vr_gametime - st.time, 0.1)) : 0.f;
+    st.time            = vr_gametime;
     if (gun != st.gun)
     {
         st.gun   = gun;

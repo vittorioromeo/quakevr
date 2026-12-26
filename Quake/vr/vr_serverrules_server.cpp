@@ -5,6 +5,7 @@
 #include "cmd.h"
 #include "console.h"
 #include "cvar.h"
+#include "host.h"
 extern "C"
 {
 #include "host_local.h"

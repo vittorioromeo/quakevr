@@ -260,11 +260,11 @@ struct PaintQueue
 // thing was as it was struck, its splats moved on with it.
 struct LaterPaint
 {
-    PaintTarget  paint;
-    SplatList    splats;
-    int          in{-1}; // its layer, and the side it takes (layersOf)
-    int          side{-1};
-    glm::vec3    at{0.f};
+    PaintTarget paint;
+    SplatList   splats;
+    int         in{-1}; // its layer, and the side it takes (layersOf)
+    int         side{-1};
+    glm::vec3   at{0.f};
 };
 
 struct WoundScratch
@@ -272,10 +272,10 @@ struct WoundScratch
     SplatList  splats; // a wound's, a bloodied head's, a smear's, a splash's (each made and painted at once)
     SplatList  blown;  // a blow's spatter put on the side of what struck (facingBlow)
     PaintQueue pending, drawing;
-    za::Vector<LaterPaint>   later;
-    int                      nextOwn{0};
-    bool                     burnLast{false};
-    auto                     members()
+    za::Vector<LaterPaint> later;
+    int                    nextOwn{0};
+    bool                   burnLast{false};
+    auto                   members()
     {
         return mem::list(splats, blown, pending, drawing, later, nextOwn, burnLast);
     }
@@ -940,8 +940,8 @@ void flushPaints()
     {
         const PaintTarget& p      = drawing.targets[i];
         SplatList&         splats = drawing.batches[i];
-        int        in[2], side[2];
-        const int  count = layersOf(p.layer, in, side);
+        int                in[2], side[2];
+        const int          count = layersOf(p.layer, in, side);
         const bool         wait  = mayWait(p, splats);
         for (int k = 0; k < count;
              k++) // (your body's: its left side and middle into its layer, its right side into the last)
@@ -974,9 +974,9 @@ void paint(int layer, entity_t* e, const SplatList& splats)
         return;
     }
     begin();
-    const bool                other   = foreign && hasOther(layer);
-    SplatList&                batch       = woundsScratch.pending.batch(e, layer, other);
-    const bool                deduplicate = !allAtOnce();
+    const bool other       = foreign && hasOther(layer);
+    SplatList& batch       = woundsScratch.pending.batch(e, layer, other);
+    const bool deduplicate = !allAtOnce();
     for (const Splat& s : splats)
     {
         // (your body's and hands' wounds are each painted on all three, bridgeOwnWound: the same splat comes thrice)
@@ -1773,9 +1773,9 @@ void wound(const Target& t, const Event& ev)
     {
         return;
     }
-    Mask&              m         = masks[static_cast<za::SizeT>(layer)];
-    const float        hotBefore = m.hotLeft;
-    SplatList&         splats    = woundsScratch.splats;
+    Mask&       m         = masks[static_cast<za::SizeT>(layer)];
+    const float hotBefore = m.hotLeft;
+    SplatList&  splats    = woundsScratch.splats;
     splats.clear();
     const glm::vec3 dir = glm::length(ev.dir) > 0.1f ? glm::normalize(ev.dir) : glm::vec3{0.f, 0.f, -1.f};
 
@@ -3758,13 +3758,13 @@ void spatterFrom(const Event& ev, int saw)
             return; // (a blast's pellets, a cut's several hits: one spatter a frame)
         }
     }
-    float             dHand;
-    const int         hand = nearestHand(at, dHand);
-    const glm::vec3   eye{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
-    const float       dEye = glm::distance(eye, at);
-    const float       hit  = za::clamp(static_cast<float>(ev.amount) / 20.f, 0.5f, 2.f);
-    SplatList         splats;
-    float             reach;
+    float           dHand;
+    const int       hand = nearestHand(at, dHand);
+    const glm::vec3 eye{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
+    const float     dEye = glm::distance(eye, at);
+    const float     hit  = za::clamp(static_cast<float>(ev.amount) / 20.f, 0.5f, 2.f);
+    SplatList       splats;
+    float           reach;
     if (ev.kind == KindMelee && hand >= 0 && dHand < 40.f)
     {
         // A blow by your hand, or what it holds: the blade or fist in it bloodied, drops round it; a chainsaw's spray
@@ -3969,9 +3969,9 @@ void armMarks(int hand, int count, float size, float legs, bool lower)
     {
         return;
     }
-    const glm::vec3   up{0.f, 0.f, 1.f};
-    SplatList         splats;
-    glm::vec3         mid{0.f};
+    const glm::vec3 up{0.f, 0.f, 1.f};
+    SplatList       splats;
+    glm::vec3       mid{0.f};
     for (int i = 0; i < count; i++)
     {
         glm::vec3 a, b;
@@ -4718,8 +4718,8 @@ bool paintPalm(entity_t* e, int weapon, const glm::vec3& at, float radius, float
     {
         bindWeapon(layer, weapon);
     }
-    const float       s = za::clamp(strength, 0.f, 1.f);
-    SplatList         splats;
+    const float s = za::clamp(strength, 0.f, 1.f);
+    SplatList   splats;
     splats.pushBack(spatterSplat(at, radius * 1.4f, radius * (0.35f + 0.4f * s), radius, 0.35f + 0.5f * s, 0.8f));
     paint(layer, e, splats);
     return true;

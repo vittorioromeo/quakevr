@@ -949,11 +949,13 @@ void Simulation::update(const IPLCoordinateSpace3& listener, const Source* src, 
         za::copy(src, src + directJob.count, directJob.sources.begin());
         directJob.settings = s;
         if (auto* pool = jobs::pool())
-            directTask.post(*pool, [](void* ctx)
+            directTask.post(*pool,
+                            [](void* ctx)
             {
                 auto& sim = *static_cast<Simulation*>(ctx);
                 sim.runDirect(sim.directJob);
-            }, this);
+            },
+                            this);
         else
             runDirect(directJob);
     }
@@ -988,11 +990,13 @@ void Simulation::update(const IPLCoordinateSpace3& listener, const Source* src, 
         reflectionsJob.listener = listener;
         reflectionsJob.settings = s;
         if (auto* pool = jobs::pool())
-            reflectionsTask.post(*pool, [](void* ctx)
+            reflectionsTask.post(*pool,
+                                 [](void* ctx)
             {
                 auto& sim = *static_cast<Simulation*>(ctx);
                 sim.runReflections(sim.reflectionsJob);
-            }, this);
+            },
+                                 this);
         else
             runReflections(reflectionsJob);
     }

@@ -26,8 +26,8 @@ namespace
 struct Replica : GateSet
 {
     za::Vector<teleport::PlainTeleporter> plain;
-    int  expected = 0;
-    bool walking  = false;
+    int                                   expected = 0;
+    bool                                  walking  = false;
 
     bool ready() const
     {

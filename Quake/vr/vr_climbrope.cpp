@@ -349,7 +349,7 @@ struct RopeBody
 };
 struct RopeScratch
 {
-    za::Vector<Pusher> hands;
+    za::Vector<Pusher>   hands;
     bool                 gathered{};
     za::Vector<RopeBody> bodies; // the edicts whose box can push a rope, in number order (gatherBodies)
 
@@ -970,7 +970,7 @@ void disturb(Rope& r, float h, float dt)
             body.lo.z > hi.z)
             continue;
         const int num = body.num;
-        edict_t* e = EDICT_NUM(num);
+        edict_t*  e   = EDICT_NUM(num);
         if (e->free || e->v.absmax[0] < lo.x || e->v.absmin[0] > hi.x || e->v.absmax[1] < lo.y ||
             e->v.absmin[1] > hi.y || e->v.absmax[2] < lo.z || e->v.absmin[2] > hi.z)
         {

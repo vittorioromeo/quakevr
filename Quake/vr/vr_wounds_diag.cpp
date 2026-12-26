@@ -219,8 +219,8 @@ void wristTest_f()
     {
         return;
     }
-    const glm::vec3   axis = glm::normalize(sk.wrist[hand] - sk.elbow[hand]);
-    SplatList         splats;
+    const glm::vec3 axis = glm::normalize(sk.wrist[hand] - sk.elbow[hand]);
+    SplatList       splats;
     splats.pushBack(
         woundSplat(sk.wrist[hand], 0.12f * sk.m2w, glm::vec3{0.f, 0.f, 1.f}, axis, 1.f, 0.12f * sk.m2w, -1.f, 0.f, paintBlood));
     int before[2]{};
@@ -437,8 +437,8 @@ void spatterTest_f()
             Con_Printf("vr_gore_spatter_test: holster %d draws no weapon (id %d)\n", stat, holsterWeapon[stat]);
             return;
         }
-        const glm::vec3   at = originOf(*inHolster[stat]) + glm::normalize(glm::vec3{ahead.x, ahead.y, 0.f}) * 8.f;
-        SplatList         splats;
+        const glm::vec3 at = originOf(*inHolster[stat]) + glm::normalize(glm::vec3{ahead.x, ahead.y, 0.f}) * 8.f;
+        SplatList       splats;
         splats.pushBack(spatterSplat(at, 26.f, 1.5f, 8.f, 0.3f, 1.f));
         paintOnYou(splats, at, 26.f, true);
         end();

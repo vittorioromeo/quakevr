@@ -231,12 +231,12 @@ struct Obstacle
 // its links (as the mesh has them), and the job's data (null: nothing walkable left).
 struct ObstacleTile
 {
-    int                  x = 0, y = 0;
+    int                           x = 0, y = 0;
     za::SmallVector<za::SizeT, 4> obstacles; // indices into the batch snapshot
-    Tile                 out{0, 0, nullptr, 0};
-    double               ms     = 0.0;
-    bool                 carved = false,
-                         carveFlagged = false; // (geomodnav: built from the carved world; flagged by a carve for this batch)
+    Tile                          out{0, 0, nullptr, 0};
+    double                        ms     = 0.0;
+    bool                          carved = false,
+                                  carveFlagged = false; // (geomodnav: built from the carved world; flagged by a carve for this batch)
 };
 
 // navshare: an unreachable foe's search, kept for the chasers after (chaseSearch). A partial search goes through every
@@ -772,14 +772,14 @@ void triangulate(BrushSet& set, Geometry& g, float slope, za::Vector<TriChunk>& 
         boxLo = geom::vec(g.world->mins) - glm::vec3{worldBoxMargin};
         boxHi = geom::vec(g.world->maxs) + glm::vec3{worldBoxMargin};
     }
-    const glm::vec4 boxPlanes[6] = {{1.f, 0.f, 0.f, boxHi.x},
-                                    {-1.f, 0.f, 0.f, -boxLo.x},
-                                    {0.f, 1.f, 0.f, boxHi.y},
-                                    {0.f, -1.f, 0.f, -boxLo.y},
-                                    {0.f, 0.f, 1.f, boxHi.z},
-                                    {0.f, 0.f, -1.f, -boxLo.z}};
-    constexpr za::SizeT chunk = 256;
-    const za::SizeT     n     = set.brushes.size();
+    const glm::vec4     boxPlanes[6] = {{1.f, 0.f, 0.f, boxHi.x},
+                                        {-1.f, 0.f, 0.f, -boxLo.x},
+                                        {0.f, 1.f, 0.f, boxHi.y},
+                                        {0.f, -1.f, 0.f, -boxLo.y},
+                                        {0.f, 0.f, 1.f, boxHi.z},
+                                        {0.f, 0.f, -1.f, -boxLo.z}};
+    constexpr za::SizeT chunk        = 256;
+    const za::SizeT     n            = set.brushes.size();
     outs.resize((n + chunk - 1) / chunk);
     jobs::parallelFor(brushSite,
                       outs.size(),
@@ -1104,7 +1104,7 @@ void markObstacles(rcContext& ctx, const TileMarks& obstacles, const rcConfig& c
     for (const auto index : obstacles.tile.obstacles)
     {
         const Obstacle& o = obstacles.marks[index];
-        float verts[maxObstacleVerts * 3];
+        float           verts[maxObstacleVerts * 3];
         for (int k = 0; k < o.count; ++k)
         {
             verts[k * 3]     = o.xy[k * 2];
@@ -1869,10 +1869,10 @@ void binTiles(const Geometry&              g,
               za::Vector<za::Vector<int>>& brushBins)
 {
     const int   tilesX = grid.tilesX, tilesY = grid.tilesY;
-    const float tw     = static_cast<float>(cfg.tileSize) * cfg.cs;
-    const float border = static_cast<float>(cfg.borderSize) * cfg.cs;
+    const float tw       = static_cast<float>(cfg.tileSize) * cfg.cs;
+    const float border   = static_cast<float>(cfg.borderSize) * cfg.cs;
     const auto  slotOf   = [slots](int i) { return slots ? (*slots)[static_cast<za::SizeT>(i)] : i; };
-    const int  triCount = static_cast<int>(g.walkable.size());
+    const int   triCount = static_cast<int>(g.walkable.size());
     for (int t = 0; t < triCount; ++t)
     {
         float lo[2]{1e30f, 1e30f}, hi[2]{-1e30f, -1e30f};
@@ -3374,15 +3374,15 @@ void linksOf(const dtMeshTile& tile, za::Vector<Link>& out)
 // A batch's tiles built (the pool's job): their bins made the first time, then each with its obstacles and links.
 void runObstacleBatch(NavClass& c)
 {
-    const auto                t0           = za::Clock::nowNanoseconds();
-    const Geometry&           g            = navState.geo;
-    const Settings&           s            = c.settings;
-    const Grid                grid         = gridFor(g, s);
-    int                       narrowRadius = 0;
-    const rcConfig            cfg          = classConfig(s, c, grid, narrowRadius);
+    const auto      t0           = za::Clock::nowNanoseconds();
+    const Geometry& g            = navState.geo;
+    const Settings& s            = c.settings;
+    const Grid      grid         = gridFor(g, s);
+    int             narrowRadius = 0;
+    const rcConfig  cfg          = classConfig(s, c, grid, narrowRadius);
     // obsIndex is empty (-1) after scatter. Write directly into the permanent bins of newly touched tiles.
     auto& slots = c.obsIndex;
-    bool need = false;
+    bool  need  = false;
     for (const ObstacleTile& t : c.obsTiles)
     {
         const auto ti = static_cast<za::SizeT>(t.y * c.tilesX + t.x);

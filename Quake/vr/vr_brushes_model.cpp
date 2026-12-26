@@ -331,13 +331,13 @@ struct FaceDraw
 // build's state from phase to phase (each phase a function below, in the order build calls them).
 struct BrushBuild
 {
-    const Brush*           b{nullptr};
-    za::Vector<Winding>    polys;
-    glm::dvec3             lo{1e30}, hi{-1e30};
-    glm::dvec3             origin{0.0};
+    const Brush*                  b{nullptr};
+    za::Vector<Winding>           polys;
+    glm::dvec3                    lo{1e30}, hi{-1e30};
+    glm::dvec3                    origin{0.0};
     za::SmallVector<int, 16>      faceOf; // hull 0 plane to brush face
     za::SmallVector<FaceDraw, 16> draws;
-    const TextureTable*    table{nullptr}; // carvefast2: off the main thread: the textures from it only
+    const TextureTable*           table{nullptr}; // carvefast2: off the main thread: the textures from it only
 };
 
 // The faces with area, model space: hull 0's planes. Hulls 1 and 2: the planes pushed out by the box (its support
@@ -370,7 +370,7 @@ void buildHulls(BrushBuild& bb, Built& out)
         out.clipPlanes.pushBack(glm::vec4{p});
     }
     auto&           pushed = out.hullPlanes;
-    const qmodel_t* world = mapresources::brushWorld();
+    const qmodel_t* world  = mapresources::brushWorld();
     for (int h = 1; h <= 2; h++)
     {
         glm::dvec3 cmins{h == 1 ? -16.0 : -32.0, h == 1 ? -16.0 : -32.0, -24.0};
@@ -463,12 +463,12 @@ void buildEdges(BrushBuild& bb, Built& out)
 // The textures (the world's; a name it lacks: its first usable one), the used ones by their type.
 bool buildTextures(const BrushBuild& bb, Built& out)
 {
-    const auto*            view     = bb.table ? nullptr : materialView();
-    const auto*            dark     = bb.table ? &bb.table->dark : view ? &view->dark() : nullptr;
-    const Brush*           b        = bb.b;
-    const glm::dvec3&      origin   = bb.origin;
-    const auto&            faceOf   = bb.faceOf;
-    const int              numFaces = static_cast<int>(faceOf.size());
+    const auto*       view     = bb.table ? nullptr : materialView();
+    const auto*       dark     = bb.table ? &bb.table->dark : view ? &view->dark() : nullptr;
+    const Brush*      b        = bb.b;
+    const glm::dvec3& origin   = bb.origin;
+    const auto&       faceOf   = bb.faceOf;
+    const int         numFaces = static_cast<int>(faceOf.size());
     for (int k = 0; k < numFaces; k++)
     {
         const Face& f = b->faces[static_cast<za::SizeT>(faceOf[k])];

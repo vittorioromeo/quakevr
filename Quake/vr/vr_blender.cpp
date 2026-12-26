@@ -79,7 +79,7 @@ struct Link
     double          nextPoll{0.0};
     za::I64         seen{0}; // the request file's time last run (or found at the start)
     za::String      requestDir, requestFile;
-    files::StampAsk ask;     // its time now, on its way
+    files::StampAsk ask; // its time now, on its way
 };
 
 struct Preview

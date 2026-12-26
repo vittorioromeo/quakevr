@@ -378,7 +378,7 @@ void checkViews()
         {
             // split12: r_refdef is the current seat's (Seat::refdef): its input (the sighted mouse's fov scale) and its
             // client frame read its own view, not the last drawn seat's
-            const Scope in(at(s));
+            const Scope     in(at(s));
             const glm::vec3 otherEye = geom::vec(V_SeatViewOf(s == 0 ? 1 : 0)->drawnorg);
             check(nearView(otherEye, 1.f) && !nearView(otherEye, 0.f),
                   va("seat %d shares the other seat's near pose regardless of order", s + 1));

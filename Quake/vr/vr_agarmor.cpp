@@ -509,9 +509,9 @@ void bridgeBenchBody(const Shell& s, int pieces, const float* src, int have)
         b = BridgeBench{};
         return;
     }
-    b.frame         = host_framecount;
-    const int   was = r_perf_mask;
-    float       made[2][bridgeMostVerts * 12]{};
+    b.frame       = host_framecount;
+    const int was = r_perf_mask;
+    float     made[2][bridgeMostVerts * 12]{};
     for (int way = 0; way < 2; way++)
     {
         Cvar_SetQuick(&r_perf_off, va("%d", (was & ~524288) | (way ? 524288 : 0)));

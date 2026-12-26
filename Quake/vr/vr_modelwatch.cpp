@@ -72,9 +72,9 @@ using Listings = ankerl::unordered_dense::map<za::String, Names, qza::NameHash, 
 
 struct File
 {
-    int        model{0}; // the known model's index (Mod_KnownModel)
-    za::SizeT  path{0};  // offset in Watch::paths
-    za::I64    stamp{0}; // the last write time last seen
+    int       model{0}; // the known model's index (Mod_KnownModel)
+    za::SizeT path{0};  // offset in Watch::paths
+    za::I64   stamp{0}; // the last write time last seen
 };
 
 struct Folder
@@ -85,23 +85,23 @@ struct Folder
 
 struct Watch
 {
-    bool                   on{false};
-    za::String             gameDir; // the files were listed for it (a game change reuses the models' slots)
-    za::String             folderPath, probe; // scratch for folder and case-folded leaf
-    za::String             paths; // NUL-terminated paths and model names, all live until forget()
-    za::Vector<File>       files;
-    za::Vector<Folder>     folders;          // the files' folders, watched by the system
-    Listings               listings;         // the folders listed while models are being listed (dropped after)
-    za::Vector<za::SizeT>  listed;           // by known model index: name offset for watched files
-    za::Vector<char>       changed;          // by known model index: a file of it changed, not read again yet
-    int                    firstUnlisted{0}; // known models before it are listed (or not watched)
-    za::SizeT              next{0};          // the next file looked at
-    double                 owed{0.0};        // files owed a look, carried from frame to frame
-    double                 lastTime{0.0};
-    double                 nextAsk{0.0}; // the folders' notifications asked for next
-    int                    looking{0};   // cycles still to look at the files (a notification: until a quiet one)
-    bool                   changedThisCycle{false};
-    bool                   waiting{false}; // a changed model not whole yet (said once)
+    bool                  on{false};
+    za::String            gameDir;           // the files were listed for it (a game change reuses the models' slots)
+    za::String            folderPath, probe; // scratch for folder and case-folded leaf
+    za::String            paths;             // NUL-terminated paths and model names, all live until forget()
+    za::Vector<File>      files;
+    za::Vector<Folder>    folders;          // the files' folders, watched by the system
+    Listings              listings;         // the folders listed while models are being listed (dropped after)
+    za::Vector<za::SizeT> listed;           // by known model index: name offset for watched files
+    za::Vector<char>      changed;          // by known model index: a file of it changed, not read again yet
+    int                   firstUnlisted{0}; // known models before it are listed (or not watched)
+    za::SizeT             next{0};          // the next file looked at
+    double                owed{0.0};        // files owed a look, carried from frame to frame
+    double                lastTime{0.0};
+    double                nextAsk{0.0}; // the folders' notifications asked for next
+    int                   looking{0};   // cycles still to look at the files (a notification: until a quiet one)
+    bool                  changedThisCycle{false};
+    bool                  waiting{false}; // a changed model not whole yet (said once)
     // vr_model_watch_status's counts, since it was turned on
     za::I64 frames{0}, asks{0}, notes{0}, cycles{0}, looks{0}, changes{0}, reloads{0};
     double  seconds{0.0}; // spent here

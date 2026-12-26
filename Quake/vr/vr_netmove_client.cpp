@@ -264,8 +264,8 @@ int clientPeakBytes()
 
 void parseAck()
 {
-    const za::U32 seq = static_cast<za::U32>(MSG_ReadLong());
-    ClientState&  c   = seatNetMove().clientState;
+    const za::U32 seq      = static_cast<za::U32>(MSG_ReadLong());
+    ClientState&  c        = seatNetMove().clientState;
     const za::U32 accepted = static_cast<za::U32>(MSG_ReadLong());
     if (seq >= c.nextSeq || !seq)
         return;

@@ -352,9 +352,9 @@ public:
     Task(const Task&)            = delete;
     Task& operator=(const Task&) = delete;
 
-    void post(Pool& pool, void (*fn)(void*), void* context QVR_JOBS_WHERE);
+    void               post(Pool& pool, void (*fn)(void*), void* context QVR_JOBS_WHERE);
     [[nodiscard]] bool ready() const noexcept;
-    void wait() noexcept;
+    void               wait() noexcept;
 
     struct Job;
 

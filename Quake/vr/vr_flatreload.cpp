@@ -152,8 +152,8 @@ constexpr int dualHolsterShiftMain = 12;
     return h == HAND_MAIN ? "main" : "off";
 }
 
-constexpr int rvOpenBit         = 4096;   // STAT_QVR_REVOLVER's cylinder swung out (QC vr_revolver.qc .vr_rv_hud)
-constexpr int rvHeldBit         = 131072; // and a revolver in that hand
+constexpr int rvOpenBit = 4096;   // STAT_QVR_REVOLVER's cylinder swung out (QC vr_revolver.qc .vr_rv_hud)
+constexpr int rvHeldBit = 131072; // and a revolver in that hand
 
 // What hand `h`'s gun is drawn open as now (0 shut, 1 the super shotgun broken open, 2 the revolver's cylinder out).
 [[nodiscard]] int openKind(int h)

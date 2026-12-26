@@ -24,10 +24,10 @@ namespace
 constexpr int timerCount = 5; // nextthink and the attack_finished fields (vr_fields.inc)
 struct PlayerTime
 {
-    double             worldFrame = 0.0; // the world's frame while an entity runs in the player's time (0: none)
-    float              before[timerCount]{};
+    double worldFrame = 0.0; // the world's frame while an entity runs in the player's time (0: none)
+    float  before[timerCount]{};
     za::SmallVector<EntRef, 16> spawned;
-    bool               spawns = false; // what the player's frame spawned is looked for (its missiles in its time)
+    bool spawns = false; // what the player's frame spawned is looked for (its missiles in its time)
 };
 PlayerTime playerTime;
 // How many times faster than the world the player's own movement runs (Sandevistan, vr_timescale_move_realtime).

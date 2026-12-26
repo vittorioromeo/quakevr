@@ -58,17 +58,17 @@ constexpr int stopNow       = 2; // ... any other: at once
 // A surface whose light the carve changed (or is going back to its compiled light).
 struct Relit
 {
-    za::Vector<za::U8>   base;            // its compiled samples
-    int                  rect[4]{};       // its lightmap rectangle (x, y, w, h)
-    za::Vector<unsigned>    fade;            // consecutive source and target rectangles (empty: no fade)
+    za::Vector<za::U8>      base;      // its compiled samples
+    int                     rect[4]{}; // its lightmap rectangle (x, y, w, h)
+    za::Vector<unsigned>    fade;      // consecutive source and target rectangles (empty: no fade)
     [[nodiscard]] unsigned* target()
     {
         return fade.data() + fade.size() / 2;
     }
-    double               start{0.0};      // ... begun (realtime)
-    int                  step{-1};        // ... its last step uploaded
-    int                  steps{1};        // ... of this many (skylight3: by how far its light changes)
-    bool                 compiled{false}; // its samples the compiled ones again: dropped at the fade's end
+    double start{0.0};      // ... begun (realtime)
+    int    step{-1};        // ... its last step uploaded
+    int    steps{1};        // ... of this many (skylight3: by how far its light changes)
+    bool   compiled{false}; // its samples the compiled ones again: dropped at the fade's end
 };
 
 // A job: a few surfaces, nearest first, each its delta (made on the pool, a slice a frame).

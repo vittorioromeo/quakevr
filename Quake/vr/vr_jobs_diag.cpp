@@ -373,7 +373,7 @@ void test_f()
 
     {
         files::StampAsk ask;
-        za::I64         stamp = -1;
+        za::I64         stamp   = -1;
         const auto      receive = [&]
         {
             const za::Clock timer;
@@ -385,9 +385,9 @@ void test_f()
             }
             return !ask.take(stamp);
         };
-        bool ok = !ask.take(stamp);
+        bool          ok       = !ask.take(stamp);
         const za::I64 expected = files::lastWriteTime(".");
-        char path[] = ".";
+        char          path[]   = ".";
         ask.ask(path);
         path[0] = 0;
         ask.ask(path); // ignore until the first result is consumed
