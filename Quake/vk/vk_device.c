@@ -6,6 +6,7 @@
 #include "../console.h"
 #include "../platform.h"
 #include "vk_core.h"
+#include "vk_pacer.h"
 #include "vk_pack.h"
 #if defined(SDL_FRAMEWORK) || defined(NO_SDL_CONFIG)
 #include <SDL2/SDL.h>
@@ -1313,6 +1314,8 @@ void qvk_shutdown (void)
 	if (!vk.device)
 		return;
 	qvk_wait_idle ();
+	vk_thread_drain ();
+	vk_pace_wait ();
 	vk_thread_close ();
 	vk_window_close ();
 	vk_copies_close ();

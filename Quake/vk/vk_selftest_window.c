@@ -215,6 +215,37 @@ static bool Frame (const step_t *s, qvk_image from, const byte *corners, bool lo
 	return true;
 }
 
+// Do not inspect the counts after each frame: that would wait for every present, hiding races
+// between an outstanding job, a following acquire and replacement of the surface.
+static void MirrorFrames (qvk_image from, uint32_t without)
+{
+	const qvk_window_mode m = {.width = 640, .height = 480};
+	const vk_window_numbers before = vk_window_count ();
+	unsigned queued = 0;
+	vk_window_without = without;
+	vk_window_watch = false;
+	vk_window_mirror = true;
+	qvk_window_set (&m);
+	for (int i = 0; i < 80; ++i)
+	{
+		SDL_PumpEvents ();
+		DrawCorners (QVK_WINDOW, from, qvk_window_image (), false);
+		queued += qvk_present ();
+		qvk_frame_end ();
+		if (i == 39)
+			vk_window_lose ();
+		if (i % 8 == 7)
+			SDL_Delay (1);
+	}
+	const vk_window_numbers after = vk_window_count ();
+	const uint32_t shown = after.shown - before.shown, skipped = after.skipped - before.skipped;
+	vk_check (shown && shown == queued && shown + skipped == 80, "mirror %u queued, %u shown, %u skipped", queued, shown, skipped);
+	vk_check (after.lost == before.lost + 1, "mirror did not retire the lost surface");
+	Con_SafePrintf ("window: mirror %s, %u shown, %u skipped\n", after.how ? after.how : "none", shown, skipped);
+	vk_window_mirror = false;
+	vk_window_without = 0;
+}
+
 static void InAWindow (qvk_image from, const byte *corners)
 {
 	const uint32_t without[] = {0, 1u << VK_PRESENT_MODE_IMMEDIATE_KHR, 1u << VK_PRESENT_MODE_IMMEDIATE_KHR | 1u << VK_PRESENT_MODE_MAILBOX_KHR};
@@ -239,7 +270,10 @@ static void InAWindow (qvk_image from, const byte *corners)
 		s.vsync = 1; // (a mode is chosen when the swapchain is made)
 		Frame (&s, from, corners, false);
 	}
-	vk_window_without = 0;
+	MirrorFrames (from, without[2]); // last frame had vsync on, so this must choose FIFO for an unpaced mirror
+	s.vsync = 1;
+	Frame (&s, from, corners, false);
+	MirrorFrames (from, 0);
 	s.vsync = 0;
 	Frame (&s, from, corners, false);
 	qvk_wait_idle ();

@@ -23,8 +23,7 @@ void VID_LoadingSwap (void)
 	if (!VR_NoWindow () && !VR_SkipSwap ())
 	{
 		swapstart = Sys_DoubleTime ();
-		VID_ShowPicture ();
-		VR_MirrorPresented (swapstart);
+		VR_MirrorPresented (swapstart, VID_ShowPicture ());
 	}
 	VID_EndCoreFrame ();
 }

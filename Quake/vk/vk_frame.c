@@ -514,7 +514,7 @@ static void SubmitAll (const char *what)
 		vk_query_break (c, false);
 		vk_query_stream_end (c);
 		if (s == last)
-			vk_query_batch_end (c, shownwait != VK_NULL_HANDLE);
+			vk_query_batch_end (c, shownsignal != VK_NULL_HANDLE);
 		vk_must (vkEndCommandBuffer (c->cb), "vkEndCommandBuffer");
 		cbs[count++] = c->cb;
 		c->cb = VK_NULL_HANDLE;

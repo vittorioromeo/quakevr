@@ -1,6 +1,5 @@
-// The render thread acquires the images and submits the draws. A single
-// worker paces the presents while the host simulates the next real frame.
-// One job at most. Wait for it before the next acquire or swapchain change.
+// One worker for generated frames or the headset mirror. One job at most. Before the next acquire or
+// swapchain change, finish the previous job. A busy mirror can skip a frame without delaying the headset.
 #include "../q_stdinc.h"
 #include "../sys.h"
 #include "vk_pacer.h"
@@ -21,7 +20,7 @@ static struct {
 	SDL_Thread *thread;
 	SDL_mutex *lock;
 	SDL_cond *condition;
-	bool stop, pending, collect;
+	bool stop, pending, ready, collect;
 	vk_present_job job;
 	VkResult result;
 	uint32_t shown;
@@ -35,18 +34,26 @@ static void PresentMarker (VkSwapchainKHR chain, uint64_t frame, VkLatencyMarker
 	vkSetLatencyMarkerNV (vk.device, chain, &info);
 }
 
-VkResult vk_present_one (VkSwapchainKHR chain, const vk_present_image *item, uint64_t frame)
+static VkResult Present (VkSwapchainKHR chain, const vk_present_image *item, uint64_t frame)
 {
 	const VkPresentIdKHR id = {.sType = VK_STRUCTURE_TYPE_PRESENT_ID_KHR, .swapchainCount = 1, .pPresentIds = &item->serial};
 	const VkPresentInfoKHR info = {.sType = VK_STRUCTURE_TYPE_PRESENT_INFO_KHR, .pNext = item->serial ? &id : NULL,
 		.waitSemaphoreCount = 1, .pWaitSemaphores = &item->done, .swapchainCount = 1, .pSwapchains = &chain, .pImageIndices = &item->index};
 	VkResult result;
-	qvk_queue_lock ();
 	if (frame)
 		PresentMarker (chain, frame, VK_LATENCY_MARKER_PRESENT_START_NV);
 	result = vkQueuePresentKHR (vk.queue2 ? vk.queue2 : vk.queue, &info);
 	if (frame)
 		PresentMarker (chain, frame, VK_LATENCY_MARKER_PRESENT_END_NV);
+	return result;
+}
+
+VkResult vk_present_one (VkSwapchainKHR chain, const vk_present_image *item, uint64_t frame)
+{
+	qvk_queue_lock ();
+	// A failed submit never signals the image semaphore. This also covers a worker creation failure.
+	const VkResult submitted = vk_thread_on () ? vk_thread_result () : VK_SUCCESS;
+	const VkResult result = submitted < 0 ? submitted : Present (chain, item, frame);
 	qvk_queue_unlock ();
 	return result;
 }
@@ -83,6 +90,15 @@ static void Sample (double when, double ended, bool real)
 static void RunJob (void)
 {
 	const vk_present_job *j = &pacer.job;
+	if (j->count == 1)
+	{
+		// Only the mirror uses this path. Queue 2 is exclusively ours until the window collects this job.
+		// Taking the render queue's lock here would stall both the recorder and the XR runtime.
+		if (pacer.result >= 0)
+			pacer.result = Present (j->chain, j->images, 0);
+		pacer.shown = pacer.result >= 0;
+		return;
+	}
 	const VkSemaphoreWaitInfo wait = {.sType = VK_STRUCTURE_TYPE_SEMAPHORE_WAIT_INFO, .semaphoreCount = 1, .pSemaphores = &j->ready, .pValues = &j->value};
 	// Do not call vk_wait_for on the worker. Its cached counter is renderer-owned.
 	VkResult result = vkWaitSemaphores (vk.device, &wait, 2000000000ull);
@@ -115,21 +131,21 @@ static int SDLCALL Worker (void *arg)
 	SDL_LockMutex (pacer.lock);
 	for (;;)
 	{
-		while (!pacer.pending && !pacer.stop)
+		while (!pacer.ready && !pacer.stop)
 			SDL_CondWait (pacer.condition, pacer.lock);
 		if (pacer.stop)
 			break;
 		SDL_UnlockMutex (pacer.lock);
 		RunJob ();
 		SDL_LockMutex (pacer.lock);
-		pacer.pending = false;
+		pacer.ready = pacer.pending = false;
 		SDL_CondBroadcast (pacer.condition);
 	}
 	SDL_UnlockMutex (pacer.lock);
 	return 0;
 }
 
-static void Wait (void)
+void vk_pace_wait (void)
 {
 	if (!pacer.thread || !pacer.collect)
 		return;
@@ -138,7 +154,28 @@ static void Wait (void)
 	while (pacer.pending)
 		SDL_CondWait (pacer.condition, pacer.lock);
 	SDL_UnlockMutex (pacer.lock);
-	pacer.held += Sys_DoubleTime () - then;
+	if (pacer.job.count > 1)
+		pacer.held += Sys_DoubleTime () - then;
+}
+
+bool vk_mirror_pending (void)
+{
+	if (!pacer.collect || pacer.job.count != 1 || !pacer.thread)
+		return false;
+	SDL_LockMutex (pacer.lock);
+	const bool busy = pacer.pending;
+	SDL_UnlockMutex (pacer.lock);
+	return busy;
+}
+
+void vk_pace_ready (VkResult submitted)
+{
+	SDL_LockMutex (pacer.lock);
+	pacer.result = submitted;
+	pacer.ready = true;
+	// Both the worker and the window can be asleep here. Waking only the latter deadlocks.
+	SDL_CondBroadcast (pacer.condition);
+	SDL_UnlockMutex (pacer.lock);
 }
 
 void vk_pace_submit (const vk_present_job *job)
@@ -148,27 +185,36 @@ void vk_pace_submit (const vk_present_job *job)
 		pacer.lock = SDL_CreateMutex ();
 		pacer.condition = SDL_CreateCond ();
 		if (pacer.lock && pacer.condition)
-			pacer.thread = SDL_CreateThread (Worker, "generated presents", NULL);
+			pacer.thread = SDL_CreateThread (Worker, "window presents", NULL);
 	}
 	pacer.job = *job;
 	pacer.shown = 0;
 	pacer.collect = true;
 	if (!pacer.thread)
 	{
-		RunJob ();
+		if (job->count == 1)
+		{
+			pacer.result = vk_present_one (job->chain, job->images, 0);
+			pacer.shown = pacer.result >= 0;
+		}
+		else
+			RunJob ();
 		return;
 	}
 	SDL_LockMutex (pacer.lock);
 	pacer.pending = true;
-	SDL_CondSignal (pacer.condition);
 	SDL_UnlockMutex (pacer.lock);
+	if (job->count == 1 && vk_thread_on ())
+		vk_thread_mirror ();
+	else
+		vk_pace_ready (VK_SUCCESS);
 }
 
 VkResult vk_pace_finish (uint32_t *shown)
 {
 	if (!pacer.collect)
 		return VK_SUCCESS;
-	Wait ();
+	vk_pace_wait ();
 	pacer.collect = false;
 	*shown += pacer.shown;
 	return pacer.result;
@@ -176,7 +222,8 @@ VkResult vk_pace_finish (uint32_t *shown)
 
 qvk_pair_stats qvk_pair_measure (bool reset)
 {
-	Wait ();
+	if (pacer.job.count > 1)
+		vk_pace_wait ();
 	const pace_stats *s = &pacer.stats;
 	const double mean = s->gaps ? s->gap / s->gaps : 0.;
 	const double variance = s->gaps ? s->squares / s->gaps - mean * mean : 0.;
@@ -190,7 +237,7 @@ qvk_pair_stats qvk_pair_measure (bool reset)
 
 void vk_pace_close (void)
 {
-	Wait ();
+	vk_pace_wait ();
 	if (pacer.thread)
 	{
 		SDL_LockMutex (pacer.lock);

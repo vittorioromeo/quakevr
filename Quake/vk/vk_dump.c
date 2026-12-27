@@ -16,6 +16,7 @@
 #include "../cmd.h"
 #include "../console.h"
 #include "vk_core.h"
+#include "vk_pacer.h"
 #include <stdio.h>
 
 typedef struct {
@@ -464,6 +465,7 @@ static void Lose_f (void)
 		qvk_pass_begin (QVK_WINDOW, &p, 1);
 	}
 	vk_thread_drain ();
+	vk_pace_wait (); // the mirror can still be presenting on the second queue
 	vkDeviceWaitIdle (vk.device); // (a lost device runs nothing: what the end destroys is free)
 	vk_lose_planted = true;
 	vk_must (VK_ERROR_DEVICE_LOST, "planted by vr_vk_lose");

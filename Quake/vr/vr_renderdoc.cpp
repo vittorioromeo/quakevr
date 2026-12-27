@@ -30,6 +30,7 @@
 #include "host.h"
 #include "vr_menu.hpp"
 #include "vr_api_host.h"
+#include "vk/qvk.h"
 
 #include <stdio.h>
 
@@ -305,6 +306,11 @@ void presented()
     if (rd.step != Step::Capturing || !rd.device)
     {
         return;
+    }
+    // The marker follows the actual Vulkan present, even when the mirror has its own queue.
+    if (rd.framesLeft < 0 || rd.framesLeft == 1)
+    {
+        qvk_window_finish();
     }
     if (rd.framesLeft < 0)
     {

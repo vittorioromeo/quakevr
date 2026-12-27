@@ -125,8 +125,8 @@ extern "C"
     int VR_SkipSwap(void); // GL_EndRendering: nonzero to leave this frame unpresented (unpaced frames present
                            // ten a second: a present waits for the display's refresh, the bulk of such a frame;
                            // in VR the mirror at most once a refresh, vr_mirror_hz; unfocused vr_window_unfocused_rate)
-    void VR_MirrorPresented(double swapstart);  // GL_EndRendering: the window's swap, begun then, done (its time:
-                                                // OpenXR's timing line; vr_debug_mirror_vsync's wait)
+    void VR_MirrorPresented(double swapstart, int sent); // GL_EndRendering: the window's swap, begun then, done (its
+                                                         // time: OpenXR's timing line; vr_debug_mirror_vsync's wait)
     int VR_SwapIntervalOverride(int* interval); // VID_ApplyVSync: nonzero while VR runs (or unpaced frames), *interval
                                                 // 0 then: a present never waits for the desktop's vsync
     // NVIDIA Reflex in flat-screen play, on the Vulkan swapchain.

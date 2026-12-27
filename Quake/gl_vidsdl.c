@@ -458,10 +458,10 @@ static void VID_TellCore (void) // the window's size or vsync changed
 		qvk_window_set (&mode);
 }
 
-static void VID_ShowPicture (void) // the window's image, as it is now, to the screen
+static qboolean VID_ShowPicture (void) // the window's image, as it is now, to the screen
 {
 	VID_TellCore (); // (VR may have started or stopped: VID_PresentInterval)
-	qvk_present ();
+	return qvk_present ();
 }
 
 void VID_EndCoreFrame (void)
@@ -957,11 +957,11 @@ void GL_EndRendering (void)
 	{
 		const double swapstart = Sys_DoubleTime (); // QVR: the swap's time (VR_MirrorPresented)
 		VR_ReflexBeforePresent (); // QVR
-		VID_ShowPicture (); // QVR
+		vid_lastpresented = VID_ShowPicture (); // QVR
 		VR_ReflexAfterPresent (Sys_DoubleTime () - swapstart); // QVR
-		vid_lastpresented = true; // QVR
-		VR_MirrorPresented (swapstart); // QVR
-		VR_RenderDocPresented (); // QVR: the frame boundary RenderDoc sees
+		VR_MirrorPresented (swapstart, vid_lastpresented); // QVR
+		if (vid_lastpresented) // QVR
+			VR_RenderDocPresented (); // QVR: the frame boundary RenderDoc sees
 		// QVR END
 	}
 	VID_EndCoreFrame (); // QVR

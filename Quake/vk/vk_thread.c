@@ -767,6 +767,20 @@ VkResult vk_thread_submit (const VkSubmitInfo2 *s)
 	return vk_thread_result ();
 }
 
+// The mirror has its own queue. Wake the presenter only once the draw that signals its binary semaphore has
+// actually been submitted. No wait for the GPU, and a slow desktop cannot stall recording of the next eye.
+static void Make_Mirror (const call_t *c)
+{
+	(void) c;
+	vk_pace_ready (vk_thread_result ());
+}
+
+void vk_thread_mirror (void)
+{
+	New (Make_Mirror, VK_NULL_HANDLE, sizeof (call_t));
+	Publish ();
+}
+
 // One present at a time: its answer is asked for before the next image is acquired or the swapchain changes.
 typedef struct {
 	call_t			 c;

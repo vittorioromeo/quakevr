@@ -42,6 +42,11 @@ typedef struct {
 	bool latency;
 	unsigned reserved, batchLimit;
 	uint64_t presentid;
+	// Nonblocking FIFO mirror acquire, retained across skipped window frames.
+	VkFence acquired;
+	uint32_t pendingImage;
+	bool pending;
+	VkResult acquiredResult;
 } chain_t;
 
 static SDL_Window	  *window; // NULL: no picture leaves the game (-novkwindow, no Vulkan in SDL's driver, self-tests)
@@ -66,7 +71,7 @@ static int nextwait;
 
 static vk_window_numbers numbers;
 static const qvk_state	 wholepicture = {.program = QVK_PICTURE, .vertex = QVK_V_NONE, .cull = QVK_CULL_NONE};
-bool					 vk_window_small, vk_window_watch;
+bool					 vk_window_small, vk_window_watch, vk_window_mirror;
 uint32_t				 vk_window_ticket, vk_window_without;
 static qvk_image		 corners; // vk_window_corners: over the picture that is shown
 
@@ -114,6 +119,8 @@ static void DestroyChain (uint64_t a, uint64_t b)
 	(void) b;
 	for (i = 0; i < old->count; i++)
 		vkDestroySemaphore (vk.device, old->shown[i].drawn, NULL);
+	if (old->acquired)
+		vkDestroyFence (vk.device, old->acquired, NULL);
 	vkDestroySwapchainKHR (vk.device, old->chain, NULL);
 	free (old);
 }
@@ -126,8 +133,11 @@ static void DropChain (chain_t *c, bool closing)
 	uint32_t i;
 	if (!c->chain)
 		return;
-	if (!vk_lost)
+	if (!vk_lost || vk_lose_planted)
 	{
+		// Retirement, like queue idle below, must finish the outstanding WSI operation before destruction.
+		if (c->pending)
+			vk_must (vkWaitForFences (vk.device, 1, &c->acquired, VK_TRUE, UINT64_MAX), "vkWaitForFences (retiring mirror)");
 		qvk_queue_lock ();
 		vkQueueWaitIdle (vk.queue2 ? vk.queue2 : vk.queue);
 		qvk_queue_unlock ();
@@ -251,7 +261,11 @@ void qvk_window_hdr (const qvk_hdr *source)
 	bool update = source && (source->peak != hdr.peak || source->full != hdr.full);
 	hdr = source ? *source : (qvk_hdr) {0};
 	if (update)
-		SetMetadata ();
+	{
+		qvk_window_finish ();
+		if (now.chain)
+			SetMetadata ();
+	}
 }
 
 void qvk_window_watch (bool enable) { watchpresent = enable; }
@@ -366,6 +380,9 @@ static bool Ready (void)
 {
 	if (now.chain && now.reserved >= extraImages && !stale && !vk_window_small && (now.watchRequested || (!vk_window_watch && !watchpresent)) && now.vsync == mode.vsync && now.requested == mode.output && now.latency == vk_reflex_wanted () && now.width == mode.width && now.height == mode.height)
 		return true;
+	// Do not block a resize of the mirror on an image that the compositor still owns.
+	if (now.pending && vkGetFenceStatus (vk.device, now.acquired) == VK_NOT_READY)
+		return false;
 	if (Sys_DoubleTime () < tryagain)
 		return false;
 	return (surface || MakeSurface ()) && MakeChain ();
@@ -449,19 +466,58 @@ void qvk_pair_draw (qvk_image to, const qvk_pair *p, unsigned index, bool pq)
 	}
 }
 
+static bool Mirror (void)
+{
+	return !mode.vsync && (vk_window_mirror || VR_HeadsetUp ());
+}
+
+// Some desktops offer only FIFO. A zero-timeout acquire can succeed long before the display releases the
+// image. A semaphore wait for that image on our graphics queue would then delay BOTH eyes of the next frame.
+// Keep at most one such image, and draw the latest mirror when ownership actually arrives.
+static VkResult PollMirror (uint32_t *index)
+{
+	if (!now.acquired)
+	{
+		const VkFenceCreateInfo info = {.sType = VK_STRUCTURE_TYPE_FENCE_CREATE_INFO};
+		vk_must (vkCreateFence (vk.device, &info, NULL, &now.acquired), "vkCreateFence (mirror)");
+	}
+	if (!now.pending)
+	{
+		const VkResult r = vkAcquireNextImageKHR (vk.device, now.chain, 0, VK_NULL_HANDLE, now.acquired, &now.pendingImage);
+		if (r != VK_SUCCESS && r != VK_SUBOPTIMAL_KHR)
+			return r;
+		now.acquiredResult = r;
+		now.pending = true;
+	}
+	const VkResult r = vkWaitForFences (vk.device, 1, &now.acquired, VK_TRUE, 0);
+	if (r != VK_SUCCESS)
+		return r;
+	vk_must (vkResetFences (vk.device, 1, &now.acquired), "vkResetFences (mirror)");
+	now.pending = false;
+	*index = now.pendingImage;
+	return now.acquiredResult;
+}
+
 static VkResult Record (vk_present_image *item, const qvk_pair *p, unsigned n)
 {
-	const uint64_t patience = VR_HeadsetUp () && !mode.vsync ? 0 : PATIENCE; // a headset's frame never waits for the desktop
+	const uint64_t patience = Mirror () ? 0 : PATIENCE; // a headset's frame never waits for the desktop
 	const int	   w = nextwait;
 	const bool	   recording = vk_recording;
 	VkResult	   r;
 	uint32_t	   i = 0;
 
-	vk_wait_for (waits[w].value); // (four presents ago: done, but in tests that present without ending the frame)
-	r = vkAcquireNextImageKHR (vk.device, now.chain, patience, waits[w].got, VK_NULL_HANDLE, &i);
+	const bool poll = now.pending || (!patience && !p && !now.latency && now.how == VK_PRESENT_MODE_FIFO_KHR);
+	if (poll)
+		r = PollMirror (&i);
+	else
+	{
+		vk_wait_for (waits[w].value); // normally four presents ago, except when testing several presents per frame
+		r = vkAcquireNextImageKHR (vk.device, now.chain, patience, waits[w].got, VK_NULL_HANDLE, &i);
+	}
 	if (r != VK_SUCCESS && r != VK_SUBOPTIMAL_KHR)
 		return r;
-	nextwait = (nextwait + 1) % (int) countof (waits);
+	if (!poll)
+		nextwait = (nextwait + 1) % (int) countof (waits);
 	vk_recording = false; // (nobody can open a file whose last pass draws into this window)
 	if (p)
 		qvk_pair_draw (now.shown[i].image, p, n, now.output == QVK_HDR10);
@@ -478,9 +534,10 @@ static VkResult Record (vk_present_image *item, const qvk_pair *p, unsigned n)
 	}
 	if (vk_window_watch && now.watched && !vk_window_ticket)
 		vk_window_ticket = qvk_read_later (qvk_stream_cmd (QVK_WINDOW), now.shown[i].image, 0, 0, (qvk_rect) {0, 0, (int) now.size.width, (int) now.size.height}, QVK_RGBA8);
-	vk_submit_shown (waits[w].got, now.shown[i].drawn);
+	vk_submit_shown (poll ? VK_NULL_HANDLE : waits[w].got, now.shown[i].drawn);
 	vk_recording = recording;
-	waits[w].value = vk_submitted ();
+	if (!poll)
+		waits[w].value = vk_submitted ();
 	*item = (vk_present_image) {now.shown[i].drawn, i, now.latency ? ++now.presentid : 0};
 	return r;
 }
@@ -525,8 +582,15 @@ static VkResult Show (const qvk_pair *p)
 		vk_pace_submit (&job);
 		return r;
 	}
-	// Without vsync the present blocks nobody, so it goes where the frame's submits are. With it the wait for the display is what
-	// keeps the next frame's input fresh: here.
+	// Even an IMMEDIATE present can be paced by the compositor. Keep it off the recording thread for a headset
+	// mirror where we have a second queue. Reflex's markers need the same lock as its presents.
+	if (vk.queue2 && !now.latency && Mirror ())
+	{
+		job.count = 1;
+		vk_pace_submit (&job);
+		return r;
+	}
+	// With vsync the wait for the display keeps the next frame's input fresh: here.
 	if (vk_thread_on () && !mode.vsync)
 	{
 		vk_thread_present (now.chain, job.images, job.frame);
@@ -538,7 +602,7 @@ static VkResult Show (const qvk_pair *p)
 	return shown == VK_SUCCESS ? r : shown;
 }
 
-static void FinishPresents (void)
+void qvk_window_finish (void)
 {
 	VkResult r = vk_pace_finish (&numbers.shown);
 	if (vk_thread_presented (&r) && r >= 0)
@@ -551,20 +615,25 @@ static void FinishPresents (void)
 		vk_must (r, "the window's present");
 }
 
-void qvk_present (void)
+bool qvk_present (void)
 {
 	int tries;
 	const qvk_pair pair = requested;
 	requested = (qvk_pair) {0};
 	extraImages = pair.count;
 	if (!window || vk_lost)
-		return;
+		return false;
 	qvk_window_image ();
 	if (corners.id)
 		DrawInto (picture, corners, false);
 	// All else first: the screen's image holds back nothing but the draw into it.
 	qvk_submit (QVK_WINDOW);
-	FinishPresents ();
+	if (!pair.count && !watchpresent && !vk_window_watch && Mirror () && vk_mirror_pending ())
+	{
+		numbers.skipped++;
+		return false; // the previous image is still being presented, don't acquire another
+	}
+	qvk_window_finish ();
 	for (tries = 0; tries < 2; tries++)
 	{
 		VkResult r;
@@ -572,11 +641,11 @@ void qvk_present (void)
 			break;
 		r = Show (pair.count ? &pair : NULL);
 		if (r == VK_SUCCESS)
-			return;
+			return true;
 		if (r == VK_SUBOPTIMAL_KHR)
 		{
 			stale = !Fits ();
-			return;
+			return true;
 		}
 		if (r == VK_NOT_READY || r == VK_TIMEOUT)
 			break;
@@ -590,6 +659,7 @@ void qvk_present (void)
 		stale = true; // (at once, with the size that it has now)
 	}
 	numbers.skipped++;
+	return false;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -615,7 +685,7 @@ qvk_image qvk_window_image (void)
 
 vk_window_numbers vk_window_count (void)
 {
-	FinishPresents ();
+	qvk_window_finish ();
 	return numbers;
 }
 
@@ -649,7 +719,7 @@ static void Count_f (void)
 
 void vk_window_lose (void)
 {
-	FinishPresents ();
+	qvk_window_finish ();
 	if (surface)
 		LoseSurface (VK_ERROR_SURFACE_LOST_KHR);
 	tryagain = 0.0;

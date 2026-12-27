@@ -198,6 +198,7 @@ qvk_output qvk_window_available (void);
 qvk_output qvk_window_output (void);
 void       qvk_window_hdr (const qvk_hdr *source); // null clears the separate source
 uint32_t   qvk_window_shown (void);
+void       qvk_window_finish (void); // wait for outstanding presents at capture boundaries
 uint32_t   qvk_window_chains (void);
 void       qvk_window_lose (void); // simulate loss of the desktop surface
 void       qvk_window_watch (bool enable);
@@ -205,7 +206,7 @@ qvk_screen qvk_window_take (void); // the watched present in RGBA32F. Call qvk_r
 typedef struct { int width, height, vsync; bool floating; qvk_output output; } qvk_window_mode;
 void      qvk_window_set (const qvk_window_mode *m);
 qvk_image qvk_window_image (void);                                                           // ours, GL's rows; kept: screenshots and the loading panel read it
-void      qvk_present (void);                                                                // the last draw into the swapchain, flipped; never waits in VR
+bool      qvk_present (void);                                                                // true if queued for display, false if skipped
 void      qvk_constants (uint32_t settings);                                                 // the "lite" word: specialisation constant 1 of every program
 void      qvk_pipelines_warm (const char *list, const char *group, int samples);             // 0: all, else this MSAA level (compute at 1)
 int       qvk_pipelines_left (void);

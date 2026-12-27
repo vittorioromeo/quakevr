@@ -3404,9 +3404,14 @@ static void mirrorDebugVsync()
     }
 }
 
-// GL_EndRendering: the window's swap, begun at swapStart (Sys_DoubleTime), is done.
-extern "C" void VR_MirrorPresented(double swapStart)
+// GL_EndRendering: the window's swap was queued or skipped. Only charge the time spent by this thread.
+extern "C" void VR_MirrorPresented(double swapStart, int sent)
 {
+    if (!sent)
+    {
+        unpacedSwap.skipped++;
+        return;
+    }
     mirrorDebugVsync();
     // (vr_debug_mirror_bgcap, vr_debug_swap_hitch)
     mirrorcap::debugSwapWait(headsetUp() && !VR_Unpaced() && windowUnfocused());
@@ -3414,6 +3419,9 @@ extern "C" void VR_MirrorPresented(double swapStart)
     const double done = Sys_DoubleTime();
     const double ms   = (done - swapStart) * 1000.0;
     mirrorcap::presented(swapStart, done);
+    // A busy compositor can skip this attempt. Count the interval from the last successful handoff.
+    s.lastPresent = swapStart;
+    s.framesSince = 0;
     s.presented++;
     s.swapMs += ms;
     s.taken.swapMsMax = za::max(s.taken.swapMsMax, ms);
@@ -3491,9 +3499,7 @@ extern "C" int VR_SkipSwap()
             s.skipped++;
             return 1;
         case mirrorcap::Pace::Present:
-            s.capHz       = mirrorcap::presentHz();
-            s.lastPresent = now;
-            s.framesSince = 0;
+            s.capHz = mirrorcap::presentHz();
             return 0;
         case mirrorcap::Pace::Rule:
             break;
@@ -3525,7 +3531,6 @@ extern "C" int VR_SkipSwap()
     }
     else
     {
-        s.framesSince = 0;
         return 0;
     }
     if (now - s.lastPresent < interval || s.framesSince < frames)
@@ -3533,8 +3538,6 @@ extern "C" int VR_SkipSwap()
         s.skipped++;
         return 1;
     }
-    s.lastPresent = now;
-    s.framesSince = 0;
     return 0;
 }
 
