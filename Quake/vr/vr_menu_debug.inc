@@ -1547,8 +1547,8 @@ za::Vector<Item> pageDebugProfiling()
                   "off from the next start."),
         command("Standalone Preset: Quest 2 / Pro 72 Hz", "vr_standalone_preset 2")
             .help("vr_standalone_preset 2 sets 72 Hz for Quest Pro and Quest 2. Quest 2 is untested and the largest maps "
-                  "may exceed its 6 GB of memory. For Quest 3 and 3S use 0 for 72 Hz or 1 for 90 Hz. Use mine to restore "
-                  "your settings."),
+                  "may exceed its 6 GB of memory. For Quest 3 and 3S use 0 for 72 Hz, 1 for 90 Hz or 3 for 120 Hz. "
+                  "Use mine to restore your settings."),
         command("Standalone Preset: Keep These as Mine", "vr_standalone_preset save")
             .help("vr_standalone_preset save: the Standalone rows' current values kept as the ones \"mine\" (and leaving "
                   "Standalone) sets back; restored, they count as your own (the per-map rules leave them alone)."),

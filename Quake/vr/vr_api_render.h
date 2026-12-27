@@ -77,7 +77,7 @@ extern "C"
     int VR_DebugAliasLrz(void);                        // R_FlushAliasInstances: vr_debug_alias_lrz's bits (questperf2)
     int VR_DebugArmourBatch(const struct entity_s* e); // ... vr_debug_armour on this batch: -1 not drawn, else
                                                        // vr_debug_alias_lrz bits added (questspikes5)
-    int VR_SampleShading(void); // GL_SampleShading: GL_SAMPLE_SHADING may be on (vr_gl_sample_shading)
+    int VR_SampleShading(void);                        // allow per-sample shading with MSAA (vr_gl_sample_shading)
     // shootlights2: the brush models drawn this frame (their entities): where each is, for the broken lamps on a door,
     // a lift or a rising pillar to move with it (vr_shootlights_client.cpp).
     void VR_ShootlightsBrushEntities(struct entity_s** ents, int count);

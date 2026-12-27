@@ -691,8 +691,8 @@ QVR_CVAR(vr_xr_keep_graphics_dlls, "1", CVAR_NONE)
 // access violation: VDXR 1.1.0's null read in xrEnumerateSwapchainImages, 1.0.1) is caught: logged, that start fails
 // (Auto tries the next runtime, else flat) instead of the game; 0 the game crashes with its report (for a debugger).
 QVR_CVAR(vr_xr_guard, "1", CVAR_NONE)
-// 1: diagnostics mode from the next start (as -diagnostics, from the window's creation): a debug GL context and its
-// messages, the OpenXR loader's and debug messenger's output, the console, the crash report and the runtimes' logs in
+// 1: diagnostics mode from the next start (as -diagnostics, from the window's creation): Vulkan diagnostic messages,
+// the OpenXR loader's and debug messenger's output, the console, the crash report and the runtimes' logs in
 // <game folder>/diagnostics/<date>_<time> (vr_diagnostics.cpp). Slower: for a bug report only.
 QVR_CVAR(vr_diagnostics, "0", CVAR_ARCHIVE)
 // The OpenXR debug messages, every run (in the run's logs/<date>_<time>/openxr_debug.log, rate-limited: vr_runlogs.cpp;
@@ -775,8 +775,8 @@ QVR_CVAR(vr_debug_mirror_vsync, "0", CVAR_NONE)
 // next frame's end call instead (the driver working on its own thread); 0 off.
 QVR_CVAR(vr_debug_mirror_bgcap, "0", CVAR_NONE)
 // The eye images' size, times the runtime's recommended (each side; SteamVR's includes its own resolution setting, 150%
-// of the panel's area on Auto), at the next VR start: smaller images cost less to render, copy (SteamVR's OpenGL path
-// copies each into its own textures) and keep in video memory. 0.5 .. 1.
+// of the panel's area on Auto), at the next VR start: smaller images cost less to render and keep in video memory.
+// Range 0.5 .. 1.
 QVR_CVAR(vr_xr_eye_scale, "1", CVAR_ARCHIVE)
 // The Quest's runtime (Android; the PC's runtimes never get these extensions; vr_backend_openxr_quest.cpp), applied
 // while the session runs, again when changed; 0 leaves the runtime's own. vr_xr_refresh_rate: the display's refresh
@@ -885,7 +885,7 @@ QVR_CVAR(vr_xr_log_timing, "0", CVAR_NONE) // (1 before vr_cfg_version 202)
 // Debug > Profiling > World Models Pre-pass: 1 the world's models (monsters, items) drawn into the depth first, then
 // shaded once a pixel (as before); 0 shaded as drawn: a draw a batch less (the A/B; from agent/quest).
 QVR_CVAR(vr_alias_prepass_world, "1", CVAR_ARCHIVE) // saved (C5j): the Quest preset sets 0, kept across starts
-// qlrz, a probe: 0 GL_SAMPLE_SHADING never enabled (Ironwail enables it throughout; its rate is vid_fsaamode's).
+// qlrz, a probe: 0 disables sample shading. With MSAA and 1, vid_fsaamode sets the minimum shading fraction.
 QVR_CVAR(vr_gl_sample_shading, "1", CVAR_NONE)
 // Debug > Profiling > LRZ Probe (qlrz): is the tiler's early depth rejection (Adreno's LRZ) alive at a point of the
 // eye's scene? n > 0: at point n (1 after the clear, 2 after the lenses' hidden area, 3 after the opaque world and
@@ -2538,7 +2538,7 @@ QVR_CVAR(vr_rig_plain, "0", CVAR_ARCHIVE)             // your own body, hands, h
 // its own light and ambient cube per pixel, the dynamic lights added flat with Quake's lights (else the plain loop);
 // no normal maps, dynamic occlusion, sheen, rim light, reflections or dents' colour (their push stays). A batch with
 // skin tone, a stump or a morph keeps its usual form. 2 (a probe): lit at the vertices (QVR_APLAIN_VLIGHT). Needs the
-// plain forms (the ES profile; the PC's with vr_gl_pc_forms 1). No preset sets it yet (ROUND26 "questspikes3").
+// plain forms (mobile or PC with vr_gl_pc_forms 1). No preset sets it yet (ROUND26 "questspikes3").
 QVR_CVAR(vr_models_lean, "0", CVAR_ARCHIVE)
 // questspikes5: the lean form's dynamic lights (your head torch on a monster): 0 per pixel by the plain form's loop (the
 // spot's cone and the angle as the plain form lights them: the same picture), 1 added flat on the CPU with Quake's lights
@@ -2697,7 +2697,7 @@ QVR_CVAR(vr_blastmat_brick, "0.9", CVAR_ARCHIVE | QVR_RULE)
 QVR_CVAR(vr_blastmat_rock, "0.7", CVAR_ARCHIVE | QVR_RULE)
 QVR_CVAR(vr_blastmat_wood, "1", CVAR_ARCHIVE | QVR_RULE)
 QVR_CVAR(vr_blastmat_dirt, "1.5", CVAR_ARCHIVE | QVR_RULE)
-QVR_CVAR(vr_rig_lights_world, "1", CVAR_ARCHIVE) // (C4v, QUEST_OPTIMISATIONS.md 6zb; a cvar: the Quest preset sets it) 1: the rig's small lights (the guns' screen lights, the wrist gadget's two) light the walls as well as the hands and gear. 0 (the Quest preset's choice; his look call, so 1 there for now): they light the player's own models only, the world's shader skipping them (under the ES profile's plain lights' loop: vr_gl_lights_plain, QVR_LITE_RIGNOWORLD) and the world's unlit test ignoring them (vr_gl_world_unlit). No effect elsewhere (the PC's shaders).
+QVR_CVAR(vr_rig_lights_world, "1", CVAR_ARCHIVE) // (C4v, QUEST_OPTIMISATIONS.md 6zb; a cvar: the Quest preset sets it) 1: the rig's small lights (the guns' screen lights, the wrist gadget's two) light the walls as well as the hands and gear. 0 (the Quest preset's choice; his look call, so 1 there for now): they light the player's own models only, the world's shader skipping them (in the mobile shader's plain lighting loop: vr_gl_lights_plain, QVR_LITE_RIGNOWORLD) and the world's unlit test ignoring them (vr_gl_world_unlit). No effect elsewhere (the PC's shaders).
 // Debug > Profiling and Memory > Fast Lit Textures' Walk (Quest): (questperf) 1: R_WorldLitTextures' answer kept and
 // given again while the view's PVS and the lights' spheres are the same (the second eye; lights that stay put), else
 // worked out from a grid of the leaves round each light (the same answer: the hub 0.87 -> 0.08 ms CPU on the PC);
@@ -2708,7 +2708,7 @@ QVR_CVAR(vr_gl_world_lit_reuse, "1", CVAR_NONE)
 // lightmap's 16-unit grid) and the world is drawn without the lights' loop; 0 (default): the loop, per pixel. The
 // models and particles take the lights per pixel either way. No effect on the PC's shaders (no unlit world form).
 QVR_CVAR(vr_gl_world_dlmap, "0", CVAR_ARCHIVE) // saved (C5j): the Quest preset sets 1, kept across starts
-// Debug > Profiling and Memory > Quake-Style Dynamic Lights (Quest): (C5g, QUEST_OPTIMISATIONS.md 6zr) 1: under the ES profile
+// Debug > Profiling and Memory > Quake-Style Dynamic Lights (Quest): (C5g, QUEST_OPTIMISATIONS.md 6zr) 1: on standalone Quest
 // both of Quake's ways at once: the world's dynamic lights summed into a light texture once a frame (as
 // vr_gl_world_dlmap 1) and your body's added to its light on the CPU (as vr_gl_alias_body 2), each light as the
 // per-pixel loop gives it; 0 (default): as those two say (qvr::dlightmap::quakeLights). No effect on the PC's shaders.

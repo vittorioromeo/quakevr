@@ -9,9 +9,9 @@
 // comfort, gameplay, the body, calibration or sound.
 //
 // Standalone (the Quest's preset, listed on every platform): the Low preset, then a second table of its own
-// (standaloneRows: resolution, passes, light paths, particle and gore caps) at one of three levels (Quest 3 72 Hz,
-// Quest 3/3S 90 Hz, Quest 2/Pro 72 Hz); its own rows' values from before are kept in <gamedir>/standalone_my_settings.cfg (was
-// quest_my_settings.cfg, moved on first use) and set back when another preset or My Settings is picked from it.
+// (standaloneRows: resolution, passes, light paths, particle and gore caps) at one of four levels (Quest 3 72 Hz,
+// Quest 3/3S 90 Hz, Quest 2/Pro 72 Hz, Quest 3 120 Hz). Previous settings go to <gamedir>/standalone_my_settings.cfg
+// (was quest_my_settings.cfg, moved on first use) and set back when another preset or My Settings is picked from it.
 //
 // Console: vr_graphics_preset 0..4 applies a preset (5: My Settings, 6: Standalone) and goes back to -1 (it is a
 // button, not a state); vr_graphics_preset_save is Save as My Settings; vr_graphics_preset_status prints the state and,
@@ -40,7 +40,7 @@ inline constexpr int levelStandalone = 6; // vr_graphics_preset's Standalone
 
 void init();
 
-// A first start (vr_migrate_config new) on an integrated or handheld GPU (GL_RENDERER: AMD's APUs 610M-890M, Vega,
+// A first start (vr_migrate_config new) on an integrated or handheld GPU (device name, including AMD's APUs 610M-890M, Vega,
 // the Steam Deck's Van Gogh; Intel's UHD, Iris, Xe and integrated Arc): the Low preset and lighter flat-screen
 // settings, each only where still at its default. Nothing on Android (its Standalone preset) nor on other GPUs.
 void firstStartForGpu();

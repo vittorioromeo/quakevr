@@ -14946,7 +14946,7 @@ QVR_TOGGLE(vr_shadow_layered,
            "Layered Shadow Casters",
            "vr_shadow_layered: each shadow caster drawn once per light into all the faces it reaches (the GPU picks "
            "the face), instead of once per face: fewer draw calls, the same shadows. Off: a face at a time (also when "
-           "the GPU lacks GL_ARB_shader_viewport_layer_array).")
+           "the vertex shader cannot select the output layer).")
 QVR_TOGGLE(vr_alias_eye_cache,
            "Second Eye's Model Set-up",
            "vr_alias_eye_cache: each animated model's set-up that is the same for both eyes (its pose, place, light "
@@ -15056,12 +15056,12 @@ QVR_TOGGLE(vr_gl_world_lit_reuse,
            "A/B). The same picture, less CPU.")
 QVR_TOGGLE(vr_gl_quake_dlights,
            "Quake-Style Dynamic Lights (Quest)",
-           "vr_gl_quake_dlights: under the ES profile (the Quest), the dynamic lights as Quake added them, once a frame: on "
+           "vr_gl_quake_dlights: on standalone Quest, the dynamic lights as Quake added them, once a frame: on "
            "the world summed into a texture at the lightmap's 16-unit grid, on your body added to its light as one colour "
            "(On), or per pixel (Off). As bright either way; flatter (no sheen, no bumps), and much cheaper on the Quest.")
 QVR_TOGGLE(vr_gl_world_dlmap,
            "Dynamic Lights in the Lightmap (Quest)",
-           "vr_gl_world_dlmap: under the ES profile (the Quest), the dynamic lights added into the lightmap once a frame "
+           "vr_gl_world_dlmap: on standalone Quest, the dynamic lights added into the lightmap once a frame "
            "(Quake's own way, its 16-unit grid) and the world drawn without the lights' loop (On), or lit per pixel "
            "(Off, the default). Models and particles are lit per pixel either way.")
 QVR_TOGGLE(vr_permdecal_table_ring,

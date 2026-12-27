@@ -391,7 +391,7 @@ extern "C" int VR_DebugArmourBatch(const entity_t* e)
     return ((kind ? mask & 8 : mask & 16) ? 4 : 0) | (kind && (mask & 64) ? 64 : 0) | (kind && (mask & 128) ? 128 : 0);
 }
 
-// qlrz: GL_SAMPLE_SHADING on as Ironwail has it, unless vr_gl_sample_shading is 0.
+// qlrz: allow the MSAA shading fraction set in vid_fsaamode unless vr_gl_sample_shading is 0.
 extern "C" int VR_SampleShading(void)
 {
     return vr_gl_sample_shading.value != 0.f ? 1 : 0;
