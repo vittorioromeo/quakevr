@@ -125,8 +125,6 @@ extern "C"
                                     // against the app's, a warning if not (vr_android.cpp)
     void VR_AndroidDataNote(void);  // ... that warning again (Host_Error: missing files are its likely cause)
     const char* VR_AndroidDataNotice(void); // ... its centre print, once (null: none; vr_progs_client.cpp VR_ShowLoadNotice)
-    void VR_AndroidQuitBound(void); // Host_Shutdown on Android, once the config and the save are written: the rest
-                                    // bounded (a watchdog ends the process 2.5 s on: vr_android.cpp)
     void VR_AndroidLog(const char* text); // Sys_Printf on Android: the console's text into logcat, a line a message (vr_android.cpp)
     const char* VR_StandaloneFirstPreset(
         void); // Android's first run: the Standalone level of the headset's chip, as a command (vr_gfxpresets.cpp)

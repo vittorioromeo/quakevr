@@ -25,6 +25,9 @@
 #include "Zancle/Algorithm/Sort.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strcmp.hpp"
+#include "Zancle/Concurrency/Atomic.hpp"
+#include "Zancle/Concurrency/Thread.hpp"
+#include "Zancle/Chrono/Time.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/String/String.hpp"
@@ -117,6 +120,15 @@ struct Timings
     za::String lastQuit; // the previous session's quit, as printed
 };
 qvr::mem::Process<Timings> timings;
+
+// The quit's bound (VR_QuitBound). Its thread is made at the start and sleeps: at the quit a new one might not begin,
+// for the loader lock that the quit itself waits for.
+struct QuitBound
+{
+    za::Atomic<int>         ms{0};            // 0: no such quit
+    za::Atomic<const char*> stage{"nothing"}; // the last one done, for the log (a literal)
+};
+constinit qvr::mem::Process<QuitBound> quitBound;
 
 za::String quitPath()
 {
@@ -379,6 +391,11 @@ extern "C" void VR_TimeStart()
     qvr::startlog::start(timings.processStart); // the start-up trace (vr_startlog.cpp)
 }
 
+namespace
+{
+void quitWatch(); // below
+}
+
 extern "C" void VR_TimeInit()
 {
     qvr::startlog::init();
@@ -387,6 +404,10 @@ extern "C" void VR_TimeInit()
     Cmd_AddCommand("vr_debug_app_pause", debugAppPause_f);
     Cmd_AddCommand("vr_startup_times_check", startupTimesCheck_f);
     (void)qvr::files::readText(quitPath().cStr(), timings.lastQuit); // (none: no line)
+    if (!isDedicated)
+    {
+        za::Thread{[] { quitWatch(); }}.detach();
+    }
 }
 
 // quit (Host_Quit_f), or Host_Shutdown for any other way out: the quit's timing starts (once).
@@ -407,6 +428,7 @@ extern "C" void VR_TimeQuitMark(const char* stage)
 {
     if (timings.quit.open)
     {
+        quitBound.stage.storeRelease(stage);
         mark(timings.quit, stage, Sys_DoubleTime());
         // (as it goes: the log of a quit that never ends shows the last stage done; never a redraw)
         Con_SafePrintf("quit: %-40s %8.1f ms\n", stage, timings.quit.marks.back().ms);
@@ -445,6 +467,56 @@ extern "C" void VR_TimeQuitEnd(int error)
     {
         qvr::files::rename(tmp.cStr(), path.cStr());
     }
+}
+
+extern "C" int VR_QuitBounded()
+{
+    return quitBound.ms.loadAcquire() != 0;
+}
+
+// Host_Shutdown, the config and the save written. A compile, the driver, the loader lock or Windows' kernel can hold
+// the rest up (quithang: 45 s), the Quest's sound too: past `ms` the process ends where it is.
+extern "C" void VR_QuitBound(int ms)
+{
+    quitBound.ms.storeRelease(ms);
+    quitBound.ms.notifyAll();
+}
+
+namespace
+{
+void quitWatch()
+{
+    quitBound.ms.waitUntilAcquire([](int ms) { return ms != 0; });
+    const int ms = quitBound.ms.loadAcquire();
+    za::ThisThread::sleepFor(za::milliseconds(ms));
+    char text[256];
+    q_snprintf(text,
+               sizeof(text),
+               "quit: held up after the stage \"%s\": the process ends now (%d ms), its files are written\n",
+               quitBound.stage.loadAcquire(),
+               ms);
+    Con_SafePrintf("%s", text);
+#ifdef __ANDROID__
+    VR_AndroidLog(text);
+#endif
+    LOG_Flush();
+    qvr::plat::endProcess(0);
+}
+} // namespace
+
+// On the main thread, in such a quit.
+extern "C" void VR_QuitNow(const char* why)
+{
+    Con_SafePrintf("quit: %s: the process ends here, its files are written\n", why);
+    VR_TimeQuitMark("video: not closed");
+    VR_TimeQuitEnd(0);
+    LOG_Close();
+    qvr::plat::endProcess(0);
+}
+
+extern "C" void VR_ThreadsNormalPriority()
+{
+    qvr::plat::threadsNormalPriority();
 }
 
 extern "C" void VR_TimeMark(const char* stage)

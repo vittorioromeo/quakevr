@@ -13,6 +13,7 @@
     #include <ws2tcpip.h>
     #include <objbase.h>  // CoInitializeEx
     #include <shellapi.h> // ShellExecuteA
+    #include <tlhelp32.h> // the process's threads
 
     #include <stdio.h>
     #include <stdlib.h>
@@ -183,6 +184,39 @@ ThreadUsage threadUsage()
         u.cpuSeconds = static_cast<double>(fileTime(kernel) + fileTime(user)) * 1e-7;
     }
     return u;
+}
+
+void threadsNormalPriority()
+{
+    const HANDLE all = CreateToolhelp32Snapshot(TH32CS_SNAPTHREAD, 0);
+    if (all == INVALID_HANDLE_VALUE)
+    {
+        return;
+    }
+    THREADENTRY32 entry{};
+    entry.dwSize = sizeof(entry);
+    for (BOOL more = Thread32First(all, &entry); more; more = Thread32Next(all, &entry))
+    {
+        if (entry.th32OwnerProcessID != GetCurrentProcessId())
+        {
+            continue;
+        }
+        if (const HANDLE thread = OpenThread(THREAD_SET_INFORMATION | THREAD_QUERY_INFORMATION, FALSE, entry.th32ThreadID))
+        {
+            if (GetThreadPriority(thread) < THREAD_PRIORITY_NORMAL)
+            {
+                (void)SetThreadPriority(thread, THREAD_PRIORITY_NORMAL);
+            }
+            CloseHandle(thread);
+        }
+    }
+    CloseHandle(all);
+}
+
+void endProcess(int code)
+{
+    threadsNormalPriority(); // (one that never gets to run keeps the process there: seen for 46 s)
+    (void)TerminateProcess(GetCurrentProcess(), static_cast<UINT>(code));
 }
 
 void comInitThread()

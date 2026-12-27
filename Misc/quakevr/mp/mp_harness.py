@@ -227,6 +227,24 @@ def free_base_port(port, tries=40):
     return port, first
 
 
+CDB = r"C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\cdb.exe"
+
+
+def write_stacks(pid, exe, path):
+    """Every thread's stack of a game that doesn't end, into `path` -> the path, "" without a debugger (or if Windows
+    refuses: a process that is already being ended). It only looks: the game isn't changed; no symbols from the net."""
+    if os.name != "nt" or not os.path.exists(CDB):
+        return ""
+    env = {k: v for k, v in os.environ.items() if k != "_NT_SYMBOL_PATH"}
+    try:
+        with open(path, "w", encoding="utf-8") as f:
+            subprocess.run([CDB, "-pv", "-p", str(pid), "-y", os.path.dirname(exe), "-lines", "-c", "~*kn 40;qd"], stdout=f,
+                           stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, timeout=30, env=env, creationflags=NO_WINDOW)
+    except subprocess.TimeoutExpired:
+        pass
+    return path
+
+
 class Instance:
     def __init__(self, session, name, port, dedicated=0, flat=False, extra=(), net_guard_test=False):
         self.s = session
@@ -437,10 +455,15 @@ class Instance:
                 self.read()
                 # (vr_startup.cpp prints each stage as it is done; "total": past the last, the process itself never ended)
                 stages = [l.strip() for l in self.lines if l.startswith("quit: ")]
+                stacks = write_stacks(self.proc.pid, self.exe or self.s.exe, os.path.join(self.s.out, self.name + ".stacks.txt"))
+                killed = time.monotonic()
                 self.proc.kill()
                 self.proc.wait()
-                text = "%s: did not quit within %d s: killed; the quit's last stage done: %s" % (
-                    self.name, timeout, stages[-1] if stages else "none (the command not reached)")
+                # (quithang: a kill that takes seconds too: the process is stuck in Windows' kernel, mostly behind another
+                # game that was killed at the same moment and whose video memory is being cleared; not in our shutdown)
+                text = "%s: did not quit within %d s: killed, gone %.1f s later; the quit's last stage done: %s; stacks: %s" % (
+                    self.name, timeout, time.monotonic() - killed, stages[-1] if stages else "none (the command not reached)",
+                    stacks or "none (no cdb)")
                 self.s.note(text)
                 print("  note: " + text, flush=True)
                 return None

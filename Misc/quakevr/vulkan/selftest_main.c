@@ -300,6 +300,10 @@ int	 SDL_SemWaitTimeout (SDL_sem *s, Uint32 ms)
 #endif
 void VR_ProfileBegin (const char *name) { (void) name; }
 void VR_ProfileEnd (void) {}
+void VR_TimeQuitMark (const char *stage) { (void) stage; }
+int	 VR_QuitBounded (void) { return 0; } // (each test closes what it opened, all of it)
+void VR_QuitNow (const char *why) { (void) why; }
+void VR_ThreadsNormalPriority (void) {}
 int SDL_AtomicSet (SDL_atomic_t *a, int v) { return __atomic_exchange_n (&a->value, v, __ATOMIC_SEQ_CST); }
 int SDL_AtomicGet (SDL_atomic_t *a) { return __atomic_load_n (&a->value, __ATOMIC_SEQ_CST); }
 
@@ -368,6 +372,7 @@ int SDL_CondBroadcast (SDL_cond *c)
 	return 0;
 }
 int SDL_CondWait (SDL_cond *c, SDL_mutex *m) { return SleepConditionVariableCS ((CONDITION_VARIABLE *) c, (CRITICAL_SECTION *) m, INFINITE) ? 0 : -1; }
+int SDL_CondWaitTimeout (SDL_cond *c, SDL_mutex *m, Uint32 ms) { return SleepConditionVariableCS ((CONDITION_VARIABLE *) c, (CRITICAL_SECTION *) m, ms) ? 0 : SDL_MUTEX_TIMEDOUT; }
 #else
 int	 Sys_ReplaceFile (const char *oldname, const char *newname) { return rename (oldname, newname); }
 void Sys_mkdir (const char *path) { mkdir (path, 0777); }
@@ -381,6 +386,15 @@ SDL_cond *SDL_CreateCond (void)
 int SDL_CondSignal (SDL_cond *c) { return pthread_cond_signal ((pthread_cond_t *) c); }
 int SDL_CondBroadcast (SDL_cond *c) { return pthread_cond_broadcast ((pthread_cond_t *) c); }
 int SDL_CondWait (SDL_cond *c, SDL_mutex *m) { return pthread_cond_wait ((pthread_cond_t *) c, (pthread_mutex_t *) m); }
+int SDL_CondWaitTimeout (SDL_cond *c, SDL_mutex *m, Uint32 ms)
+{
+	struct timespec t;
+	clock_gettime (CLOCK_REALTIME, &t);
+	t.tv_nsec += (long) (ms % 1000u) * 1000000l;
+	t.tv_sec += ms / 1000u + t.tv_nsec / 1000000000l;
+	t.tv_nsec %= 1000000000l;
+	return pthread_cond_timedwait ((pthread_cond_t *) c, (pthread_mutex_t *) m, &t) ? SDL_MUTEX_TIMEDOUT : 0;
+}
 #endif
 void SDL_DestroyCond (SDL_cond *c) { free (c); }
 

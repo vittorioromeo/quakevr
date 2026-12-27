@@ -972,6 +972,18 @@ void VID_EndRendering (void) // QVR: Vulkan frame boundary
 
 
 #include "vr/iw/gl_vidsdl_loading.c" // QVR: the loading panel's frames in the window (vr/vr_shaderload.cpp) (moved out as it was)
+// QVR BEGIN: the player sees the game closed at once, whatever the shutdown still waits for
+void VID_QuitBegin (void)
+{
+	if (!vid_initialized)
+		return;
+	if (draw_context)
+		SDL_HideWindow (draw_context);
+	if (vid_corestarted)
+		qvk_pipelines_stop ();
+}
+// QVR END
+
 void	VID_Shutdown (void)
 {
 	if (vid_initialized)

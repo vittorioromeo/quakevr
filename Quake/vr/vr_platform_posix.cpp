@@ -92,6 +92,15 @@ ThreadUsage threadUsage()
     return u;
 }
 
+void threadsNormalPriority()
+{
+}
+
+void endProcess(int code)
+{
+    _exit(code);
+}
+
 void comInitThread()
 {
 }
