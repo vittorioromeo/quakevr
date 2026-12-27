@@ -48,7 +48,7 @@ def pose(t, mode):
         if not 0 <= x < 1.4:
             continue
         if i == 2:
-            return 25*min(1,x/.5,(1.4-x)/.5), 1.05 - 2.1*min(1,max(0,(x-.55)/.2)), 0
+            return 25*min(1,x/.5,(1.4-x)/.5), 1.05 - 2.1*min(1,max(0,(x-.55)/.14)), 0
         if i == 3:
             if mode == 2:  # high knee with hanging shin, fast drop
                 h = 85*min(1,x/.25,max(0,(.96-x)/.18))
@@ -136,7 +136,7 @@ def run(agent, mode, slow=False, weapon=False, record=False, stretch=False):
             if not slow and mode == 1 and t >= 11.6:
                 # A direct sideways kick kept at shin height.
                 x = t - 11.6
-                angle, axis, knee = 26*max(0,min(1,x/.11,(.6-x)/.3)),math.pi/2,0
+                angle, axis, knee = 26*max(0,min(1,x/.07,(.6-x)/.3)),math.pi/2,0
             if slow:
                 # The same extension twice, below threshold at 1x, a strong hit at 1/4 speed.
                 x = t - (3 if t < 6 else 7)
@@ -177,7 +177,7 @@ def run(agent, mode, slow=False, weapon=False, record=False, stretch=False):
         assert len(points) == 2 and math.dist(*[tuple(map(float, xy)) for xy in points]) > 3, points
         assert 'flatkick: game kicks 1' in second
         assert 'slimedone' in out and 'Host_Error' not in out
-        assert float(re.search(r'impulse 19 .*power ([\d.]+)',out)[1]) > 1.15
+        assert float(re.search(r'impulse 19 .*power ([\d.]+)',out)[1]) > 0.85
         return p.returncode
     assert [i for i, a in events] == ['19', '19', '113', '114'] + (['113'] if mode == 1 else []), events
     assert [int(events[i][1]) for i in [0,1,3]] == [0,90 if mode == 1 else -90,0], events
@@ -186,7 +186,7 @@ def run(agent, mode, slow=False, weapon=False, record=False, stretch=False):
     strikes = re.findall(r'impulse \d+ .*speed ([\d.]+) power ([\d.]+)', out)
     assert len(strikes) == len(events)
     for speed, power in strikes:
-        expected = .55 + min(1, max(0, (float(speed)-1.4)/(4-1.4)))
+        expected = .55 + min(1, max(0, (float(speed)-1.4)/(8-1.4)))
         assert float(speed) >= 1.4 and .55 <= float(power) <= 1.55
         assert abs(float(power)-expected) < .008, (speed, power, expected)
     if mode == 1:

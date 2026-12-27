@@ -399,7 +399,14 @@ QVR_SLIDER(vr_bodytrack_slime_smooth, "Leg Smoothing", 0.f, 0.15f, 0.005f, "%.3f
 QVR_TOGGLE(vr_bodytrack_slime_contacts,
            "Foot Contacts",
            "Both feet push loose objects and ragdolls even with Physical Kicks disabled.")
-QVR_SLIDER(vr_bodytrack_slime_sweep, "Sweep Height", 0.05f, 0.4f, 0.01f, "%.2f m", noExt, "Maximum height for a sideways kick to count as a shin sweep.")
+QVR_SLIDER(vr_bodytrack_slime_sweep,
+           "Sweep Height",
+           0.05f,
+           0.8f,
+           0.01f,
+           "%.2f m",
+           noExt,
+           "A fast sideways strike below this height is a sweep, a higher one a kick.")
 QVR_SLIDER(vr_bodytrack_slime_speed,
            "Kick Speed",
            0.5f,
@@ -407,7 +414,7 @@ QVR_SLIDER(vr_bodytrack_slime_speed,
            0.1f,
            "%.1f m/s",
            noExt,
-           "Minimum estimated foot speed. Raise this if small steps trigger attacks.")
+           "Slowest foot speed of a kick or stomp. A strike near the floor has to be 3 m/s faster than this, so that steps are none.")
 QVR_SLIDER(vr_bodytrack_slime_maxspeed,
            "Full Power Speed",
            1.f,
@@ -431,7 +438,7 @@ QVR_SLIDER(vr_bodytrack_slime_range,
            0.01f,
            "%.2f m",
            noExt,
-           "Minimum horizontal displacement for kicks and sweeps. Stomps use half this height.")
+           "How far out from straight below you the foot has to be for a kick or a sweep.")
 QVR_TOGGLE(vr_bodytrack_legs_walk,
            "Walk Over Tracked Legs",
            "With tracked legs: while you move (walking, running, in the air) the walk and run animation drives the "
