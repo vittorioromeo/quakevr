@@ -16,6 +16,7 @@
 #include "wad.h"
 
 #include "cvars/vr_cvars_debug.hpp"
+#include "cvars/vr_cvars_misc_n.hpp"
 #include "cvars/vr_cvars_particle.hpp"
 #include "qvk_programs.h"
 #include "vr_alloccount.h"
@@ -304,8 +305,13 @@ void drawOwnMotion(const Open& open, qvk_range vertices, za::SizeT count, const 
     const qvk_state s = stateOf(QVK_VR_TRIANGLES_MOTION, QVK_V_GFX, QVK_BLEND_NONE, QVK_CULL_NONE, QVK_Z_TEST, QVK_MOTION);
     qvk_draw_desc d = drawOf(s, b, count);
     d.vertices[0]   = vertices;
-    d.offset        = -4.f;
-    d.slope         = -1.f;
+    // The fragment shader records its biased depth. The D24 projection clamps the
+    // near plane to one unit (vr_stereo.cpp), increasing depth slopes by the same
+    // ratio. Undo that increase here so SpaceWarp still recognises the surface.
+    // Even four constant D24 steps alone would exceed its depth tolerance.
+    const bool fixedDepth = R_DepthFormat() == QVK_D24_S8;
+    d.offset              = fixedDepth ? 0.f : -4.f;
+    d.slope               = fixedDepth ? -za::clamp(vr_nearclip.value, 0.02f, 1.f) : -1.f;
     qvk_draw(open.c, &d);
 }
 
