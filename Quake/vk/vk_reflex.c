@@ -12,7 +12,7 @@ static struct {
 	VkLatencySubmissionPresentIdNV frame;
 	bool rendering;
 	uint64_t value;
-	unsigned mode, interval, applied, appliedInterval;
+	unsigned mode, applied;
 	const char *why;
 } reflex;
 
@@ -42,12 +42,12 @@ void vk_reflex_refused (const char *why)
 // host access during latency API calls, never during the semaphore wait.
 static void Apply (void)
 {
-	if (!reflex.chain || reflex.why ||
-		(reflex.applied == reflex.mode && reflex.appliedInterval == reflex.interval))
+	if (!reflex.chain || reflex.why || reflex.applied == reflex.mode)
 		return;
+	// The host timer limits simulation frames. Leave Reflex free to delay input only for GPU backpressure.
 	const VkLatencySleepModeInfoNV info = {.sType = VK_STRUCTURE_TYPE_LATENCY_SLEEP_MODE_INFO_NV,
 										   .lowLatencyMode = reflex.mode >= 1, .lowLatencyBoost = reflex.mode >= 2,
-										   .minimumIntervalUs = reflex.mode ? reflex.interval : 0};
+										   .minimumIntervalUs = 0};
 	qvk_queue_lock ();
 	VkResult r = vkSetLatencySleepModeNV (vk.device, reflex.chain, &info);
 	qvk_queue_unlock ();
@@ -59,14 +59,12 @@ static void Apply (void)
 		return;
 	}
 	reflex.applied = reflex.mode;
-	reflex.appliedInterval = reflex.interval;
 }
 
-void qvk_reflex_set (unsigned mode, unsigned limit_us)
+void qvk_reflex_set (unsigned mode)
 {
 	reflex.frame.presentID = 0;
 	reflex.mode = mode;
-	reflex.interval = mode ? limit_us : 0;
 	if (!mode)
 		reflex.why = NULL;
 	Apply ();
@@ -76,7 +74,7 @@ void vk_reflex_attach (VkSwapchainKHR chain)
 {
 	reflex.chain = chain;
 	reflex.frame.presentID = 0;
-	reflex.applied = reflex.appliedInterval = 0;
+	reflex.applied = 0;
 	if (chain)
 		Apply ();
 }

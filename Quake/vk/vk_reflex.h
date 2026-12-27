@@ -10,7 +10,7 @@ typedef struct {
     double sim_to_present, sim_to_gpu_end, gpu_render;
 } qvk_latency;
 const char *qvk_reflex_reason (void);
-void qvk_reflex_set (unsigned mode, unsigned limit_us);
+void qvk_reflex_set (unsigned mode);
 unsigned qvk_reflex_active (void);
 bool qvk_reflex_wait (uint64_t id);
 bool qvk_reflex_mark (int marker);

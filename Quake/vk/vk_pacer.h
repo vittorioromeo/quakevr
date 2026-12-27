@@ -17,6 +17,7 @@ typedef struct {
 	vk_present_image images[QVK_MAX_GENERATED + 1];
 } vk_present_job;
 
+VkQueue vk_present_queue (bool latency);
 VkResult vk_present_one (VkSwapchainKHR chain, const vk_present_image *item, uint64_t frame);
 void vk_pace_submit (const vk_present_job *job);
 bool vk_mirror_pending (void); // the second queue still has the previous mirror

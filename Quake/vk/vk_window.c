@@ -135,12 +135,20 @@ static void DropChain (chain_t *c, bool closing)
 		return;
 	if (!vk_lost || vk_lose_planted)
 	{
-		// Retirement, like queue idle below, must finish the outstanding WSI operation before destruction.
+		// PollMirror already acquired an image. Queue idle alone does not
+		// retire the outstanding WSI fence signal, even on suspend or close.
 		if (c->pending)
-			vk_must (vkWaitForFences (vk.device, 1, &c->acquired, VK_TRUE, UINT64_MAX), "vkWaitForFences (retiring mirror)");
+		{
+			VkResult r;
+			do
+				r = vkWaitForFences (vk.device, 1, &c->acquired, VK_TRUE, UINT64_MAX);
+			while (r == VK_TIMEOUT);
+			vk_must (r, "vkWaitForFences (retiring mirror)");
+		}
 		qvk_queue_lock ();
-		vkQueueWaitIdle (vk.queue2 ? vk.queue2 : vk.queue);
+		const VkResult idle = vkQueueWaitIdle (vk_present_queue (c->latency));
 		qvk_queue_unlock ();
+		vk_must (idle, "vkQueueWaitIdle (retiring swapchain)");
 	}
 	vk_reflex_attach (VK_NULL_HANDLE);
 	old = (chain_t *) malloc (sizeof (*old));
@@ -426,6 +434,7 @@ static void DrawHdr (qvk_image to)
 	const qvk_block_flat_hdr_present block = {
 		.Map = {hdr.paper, hdr.top, now.output == QVK_HDR10 ? 1.f : 0.f, 0.f},
 		.Curve = {hdr.gamma, hdr.whiten, hdr.knee, hdr.white}, .Src_ = qvk_sample (hdr.image, QVK_NEAREST)};
+	const bool was = vk_pipelines_patient (true);
 	qvk_cmd *c = qvk_pass_begin (QVK_WINDOW, &p, 1);
 	if (c)
 	{
@@ -433,6 +442,7 @@ static void DrawHdr (qvk_image to)
 		qvk_draw (c, &(qvk_draw_desc) {.state = &state, .block = &block, .blocksize = sizeof (block), .count = 3});
 		qvk_pass_end (c);
 	}
+	vk_pipelines_patient (was);
 }
 
 bool qvk_pair_request (const qvk_pair *p)
@@ -457,6 +467,7 @@ void qvk_pair_draw (qvk_image to, const qvk_pair *p, unsigned index, bool pq)
 		.Real_ = qvk_sample (p->real, QVK_NEAREST),
 		.Bare_ = qvk_sample (made ? p->hudless : p->real, QVK_NEAREST),
 		.Made_ = qvk_sample (made ? p->generated[index] : p->real, QVK_NEAREST)};
+	const bool was = vk_pipelines_patient (true);
 	qvk_cmd *c = qvk_pass_begin (QVK_WINDOW, &pass, 1);
 	if (c)
 	{
@@ -464,6 +475,7 @@ void qvk_pair_draw (qvk_image to, const qvk_pair *p, unsigned index, bool pq)
 		qvk_draw (c, &(qvk_draw_desc) {.state = &state, .block = &block, .blocksize = sizeof (block), .count = 3});
 		qvk_pass_end (c);
 	}
+	vk_pipelines_patient (was);
 }
 
 static bool Mirror (void)

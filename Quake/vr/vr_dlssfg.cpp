@@ -108,9 +108,10 @@ struct Bench
 {
     int      left            = 0; // frames to go (0: none)
     int      total           = 0;
-    int      warmup          = 0; // frames left out first (the map's start, NGX's first frames)
-    int      slowMs          = 0; // the last 40 of those made this much longer (a slow stretch just before the clock)
-    bool     started         = false; // (the clock starts at the first present after the command)
+    double   readyBy         = 0.0; // deadline for the first generated frame when benchmarking Frame Generation
+    int      warmup          = 0;   // frames left out first (the map's start, NGX's first frames)
+    int      slowMs          = 0;   // the last 40 of those made this much longer (a slow stretch just before the clock)
+    bool     started         = false; // timing starts after warmup
     double   start           = 0.0;
     unsigned presentsAtStart = 0;
     double   presentSeconds  = 0.0;
@@ -922,6 +923,22 @@ void benchPresent(double presentSeconds)
     {
         return;
     }
+    // NGX starts asynchronously. A fast run can finish all 90 warmup frames and even the sample before
+    // the first generated frame. The slow-frame trial would then measure a different renderer.
+    if (b.readyBy > 0.0)
+    {
+        if (!fg.generated)
+        {
+            if (Sys_DoubleTime() >= b.readyBy)
+            {
+                b.left = 0;
+                Con_Printf("dlssfg_bench: no generated frame in 30 seconds. %s\n", statusLine());
+                Con_Printf("dlssfg_bench: done\n");
+            }
+            return;
+        }
+        b.readyBy = 0.0;
+    }
     if (marking())
     {
         nextMarks();
@@ -1000,9 +1017,13 @@ void registerCommands()
     Cmd_AddCommand("vr_dlssfg_bench",
                    []
     {
-        fg.bench        = Bench{};
-        fg.bench.total  = Cmd_Argc() > 1 ? q_max(30, atoi(Cmd_Argv(1))) : 600;
-        fg.bench.left   = fg.bench.total;
+        fg.bench       = Bench{};
+        fg.bench.total = Cmd_Argc() > 1 ? q_max(30, atoi(Cmd_Argv(1))) : 600;
+        fg.bench.left  = fg.bench.total;
+        if (vr_flat_dlss_fg.value >= 1.f && static_cast<int>(vr_flat_upscale.value) == kUpscaleDlss)
+        {
+            fg.bench.readyBy = Sys_DoubleTime() + 30.0;
+        }
         fg.bench.warmup = 90;
         fg.bench.slowMs = Cmd_Argc() > 2 ? CLAMP(0, atoi(Cmd_Argv(2)), 90) : 0;
     });

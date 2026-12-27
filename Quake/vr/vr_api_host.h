@@ -129,7 +129,6 @@ extern "C"
     int VR_SwapIntervalOverride(int* interval); // VID_ApplyVSync: nonzero while VR runs (or unpaced frames), *interval
                                                 // 0 then: a present never waits for the desktop's vsync
     // NVIDIA Reflex in flat-screen play, on the Vulkan swapchain.
-    int VR_ReflexPaces(double interval); // Host_GetFrameInterval: the cap's interval; nonzero: Reflex limits the frames itself (no wait)
     void VR_ReflexFrameBegin(void); // _Host_Frame's top, before the input: Reflex's sleep, the simulation's start marker
     void VR_ReflexMark(int marker);    // a latency marker (1 simulation end, 2 render submit start, 6 input sample)
     void VR_ReflexBeforePresent(void); // frame generation and test captures

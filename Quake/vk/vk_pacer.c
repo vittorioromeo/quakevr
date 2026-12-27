@@ -2,6 +2,7 @@
 // swapchain change, finish the previous job. A busy mirror can skip a frame without delaying the headset.
 #include "../q_stdinc.h"
 #include "../sys.h"
+#include "vk_core.h"
 #include "vk_pacer.h"
 #include "vk_reflex.h"
 #if defined(SDL_FRAMEWORK) || defined(NO_SDL_CONFIG)
@@ -34,6 +35,13 @@ static void PresentMarker (VkSwapchainKHR chain, uint64_t frame, VkLatencyMarker
 	vkSetLatencyMarkerNV (vk.device, chain, &info);
 }
 
+// Reflex waits before reading the next input. Keep all presents for that swapchain, including generated
+// images, on the render queue to avoid a cross-queue wait. A headset mirror can run independently.
+VkQueue vk_present_queue (bool latency)
+{
+	return latency || !vk.queue2 ? vk.queue : vk.queue2;
+}
+
 static VkResult Present (VkSwapchainKHR chain, const vk_present_image *item, uint64_t frame)
 {
 	const VkPresentIdKHR id = {.sType = VK_STRUCTURE_TYPE_PRESENT_ID_KHR, .swapchainCount = 1, .pPresentIds = &item->serial};
@@ -42,7 +50,7 @@ static VkResult Present (VkSwapchainKHR chain, const vk_present_image *item, uin
 	VkResult result;
 	if (frame)
 		PresentMarker (chain, frame, VK_LATENCY_MARKER_PRESENT_START_NV);
-	result = vkQueuePresentKHR (vk.queue2 ? vk.queue2 : vk.queue, &info);
+	result = vkQueuePresentKHR (vk_present_queue (item->serial != 0), &info);
 	if (frame)
 		PresentMarker (chain, frame, VK_LATENCY_MARKER_PRESENT_END_NV);
 	return result;
@@ -112,6 +120,8 @@ static void RunJob (void)
 		while ((left = target - (when = Sys_DoubleTime ())) > 0.0)
 			if (left > 0.0012)
 				SDL_Delay ((Uint32) (left * 1000.0 - 0.2));
+			else
+				vk_spin_pause ();
 		const VkResult r = vk_present_one (j->chain, &j->images[n], real ? j->frame : 0);
 		if (r != VK_SUCCESS)
 			result = r;

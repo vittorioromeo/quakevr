@@ -524,12 +524,9 @@ static double FrameInterval (void)
 			maxfps = CLAMP (10.f, host_maxfps.value, 1000.f);
 		}
 
-		if (VR_ReflexPaces (1.0 / maxfps)) // QVR: NVIDIA Reflex's sleep mode limits the frames itself (vr/vr_reflex.cpp)
-			return 0.0;
 		return 1.0 / maxfps;
 	}
 
-	VR_ReflexPaces (0.0); // QVR: (no cap: Reflex's sleep mode none either)
 	return 0.0;
 }
 

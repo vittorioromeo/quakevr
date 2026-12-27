@@ -46,18 +46,16 @@ struct ReflexTest
 
 struct Reflex
 {
-    int        appliedMode     = 0; // the sleep mode set: 0 off, 1 on, 2 on + boost
-    unsigned   appliedInterval = 0;
-    double     interval        = 0.0; // the frame cap's interval (Host_GetFrameInterval; 0: none)
-    uint64_t   frameId         = 0;
-    bool       frameOpen       = false; // this frame slept and marks
-    unsigned   markersOk       = 0;
-    unsigned   markersFailed   = 0;
-    unsigned   sleeps          = 0;
-    double     sleepSeconds    = 0.0; // the sleeps' total wall time (vr_dlssfg_bench)
-    double     frameStart      = 0.0; // when this frame began, after the sleep (vr_dlssfg_bench's lag)
-    double     statsTime       = -1.0;
-    char       status[160]     = {};
+    int        appliedMode   = 0; // the sleep mode set: 0 off, 1 on, 2 on + boost
+    uint64_t   frameId       = 0;
+    bool       frameOpen     = false; // this frame slept and marks
+    unsigned   markersOk     = 0;
+    unsigned   markersFailed = 0;
+    unsigned   sleeps        = 0;
+    double     sleepSeconds  = 0.0; // the sleeps' total wall time (vr_dlssfg_bench)
+    double     frameStart    = 0.0; // when this frame began, after the sleep (vr_dlssfg_bench's lag)
+    double     statsTime     = -1.0;
+    char       status[160]   = {};
     ReflexTest test;
 };
 Reflex rx; // seat-shared: the one window's present and the driver's sleep mode
@@ -99,10 +97,8 @@ Reflex rx; // seat-shared: the one window's present and the driver's sleep mode
 void applySleepMode()
 {
     const int mode = force() ? 0 : wantedMode();
-    const unsigned interval = rx.interval > 0.0 && dlssfg::multiplier() == 1 ? static_cast<unsigned>(1e6 * rx.interval) : 0u;
-    qvk_reflex_set(static_cast<unsigned>(mode), interval);
-    rx.appliedMode     = static_cast<int>(qvk_reflex_active());
-    rx.appliedInterval = interval;
+    qvk_reflex_set(static_cast<unsigned>(mode));
+    rx.appliedMode = static_cast<int>(qvk_reflex_active());
 }
 
 void mark(int marker)
@@ -287,14 +283,6 @@ void registerCommands()
 } // namespace qvr::reflex
 
 using namespace qvr;
-
-// Host_GetFrameInterval: the frame cap's interval; nonzero while Reflex paces the frames itself (its sleep mode's
-// minimum interval), the main loop's own wait off then.
-extern "C" int VR_ReflexPaces(double interval)
-{
-    reflex::rx.interval = interval;
-    return reflex::active() && qvr::dlssfg::multiplier() == 1 ? 1 : 0; // (frame generation: the loop's wait, applySleepMode)
-}
 
 // _Host_Frame's top, before the input: Reflex's sleep (it waits so that the frame's input is read as late as the GPU
 // allows) and the simulation's start.

@@ -48,9 +48,19 @@ vid_vsync 0; vr_flat_upscale 4; vr_flat_dlss_mode 1; vr_flat_dlss_fg 1; map e1m1
 }
 { slow 22; slow 0; } > scratch/dlssfg_one.log
 tr '\r' '\n' < scratch/dlssfg_one.log | awk '
-    /^dlssfg_bench: fg/ { for (i = 1; i < NF; i++) if ($i == "real") fps[++n] = $(i + 1) }
+    /^dlssfg_bench: fg/ {
+        ++n
+        for (i = 1; i < NF; i++) {
+            value = i + 1
+            if ($i == "real") fps[n] = $value + 0
+            if ($i == "presented") shown[n] = $value + 0
+        }
+    }
     END {
-        ok = n == 2 && fps[2] + 0 > 0 && fps[1] + 0 >= 0.8 * fps[2]
+        # Both intervals must include the generated presents. Comparing a 1x baseline to 2x is meaningless.
+        pairs = n == 2 && fps[1] > 0 && fps[2] > 0 && shown[1] >= 1.8 * fps[1] && shown[2] >= 1.8 * fps[2]
+        ok = pairs && fps[1] >= 0.8 * fps[2]
+        if (!pairs) printf "dlssfg_test: expected 2x, got %.1f / %.1f and %.1f / %.1f presented / real fps\n", shown[1], fps[1], shown[2], fps[2]
         printf "dlssfg_test: after a slow stretch: %.1f real fps, without one %.1f: %s\n", fps[1], fps[2],
             ok ? "1 passed, 0 failed" : "0 passed, 1 failed"
         exit !ok

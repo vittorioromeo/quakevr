@@ -137,8 +137,10 @@ both and presented the window (`vr_d3dbridge.cpp`; the log has it).
 **NVIDIA Reflex**: Off, On, On + Boost, by the driver's `VK_NV_low_latency2`.
 
 - A frame's number follows one simulation through all its submissions and its present.
-- Reflex's own limiter replaces our frame wait while it runs, except with Frame Generation (9b.5). The sleep is at the
-  top of `_Host_Frame`, before input is read.
+- The host timer applies `host_maxfps` to simulation frames in every mode. At the top of `_Host_Frame`, before
+  reading input, Reflex can still wait for the GPU. Its driver frame limit stays at zero.
+- Presents on a Reflex swapchain share the render queue, including generated images. This keeps the wait before
+  input from depending on progress on a second queue. A headset mirror can use the second queue.
 - When it can't run, the row is dimmed with the reason.
 - `vr_reflex_stats` prints the latency (also in the menu: Debug > Profiling and Memory). Test: `reflex_test.sh`.
 
@@ -196,8 +198,8 @@ It pauses while a menu, the console or a loading screen shows. A HUD change can 
 
 ### 9b.5 Frame rates
 
-- **The FPS limit is the real frames' limit:** 2x shows twice it. Reflex sets no limit while frames are generated. The
-  driver counts the generated presents too, and its limit gave uneven, much lower rates.
+- **The FPS limit applies to real frames.** A 90 fps limit with 2x can show 180 fps. The driver counts
+  generated presents too, which gave uneven and much lower rates when its limiter was active.
 - The FPS counter counts the frames on the screen.
 - Where the game already reaches the display's refresh rate, 2x only halves the drawn frames. It pays off when the drawn
   frames are under half the refresh rate.
@@ -211,7 +213,8 @@ It pauses while a menu, the console or a loading screen shows. A HUD change can 
 - **Open:** when the GPU is the limit, both images of a frame reach the swapchain together, so the generated one is
   covered at once. Starting the beat when the GPU has made the frame spaces them evenly but cost 6% of the real frames.
 - **Measuring:** `vr_dlssfg_bench <frames> [slow ms]` prints real and presented FPS, waits, gaps and the GPU's
-  time. Compare GPU times with Frame Generation off: with it
+  time. When Frame Generation is requested with DLSS, the warmup starts at the first generated frame. The test
+  reports a failure if none arrives within 30 seconds. Compare GPU times with Frame Generation off. With it
   on, NGX's own time may or may not fall inside the measured span. Reflex's latency is right only without it.
 - `vr_dlssfg_stats`, `vr_dlssfg_shot` (the images as PNG files). Test: `dlssfg_test.sh` (nine cases; its header lists
   them). Judder can only be judged on a real display.

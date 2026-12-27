@@ -149,7 +149,12 @@ void locate()
     d.api = getApi ? getApi() : nullptr;
     if (!d.api || d.api->version != QVR_DLSS_ABI_VERSION)
     {
-        d.api      = nullptr;
+        d.api = nullptr;
+        if (d.module)
+        {
+            FreeLibrary(d.module);
+            d.module = nullptr;
+        }
         d.startWhy = kNoModule;
         return;
     }
@@ -594,12 +599,29 @@ void shutdown()
     finishStart(true);
     if (d.api && d.startTried)
     {
+        // A failed capability check can still leave an initialized NGX device.
         qvk_wait_idle();
         d.api->shutdown();
     }
     for (auto& view : d.views)
+    {
         qvk_image_destroy(&view.out);
+        view = {};
+    }
     d.api = nullptr;
+    if (d.module)
+    {
+        // This is the game's wrapper. The vendor core manages its own lifetime.
+        FreeLibrary(d.module);
+        d.module = nullptr;
+    }
+    d.startTried  = false;
+    d.locateTried = false;
+    d.startWhy    = nullptr;
+    d.failed      = false;
+    d.drawn       = false;
+    d.result      = {};
+    d.frame       = {};
 #endif
 }
 
