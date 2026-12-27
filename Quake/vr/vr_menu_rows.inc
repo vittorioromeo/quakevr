@@ -11896,15 +11896,15 @@ QVR_CYCLE(vr_foveated,
           {3.f, "Aggressive"})
 QVR_CYCLE(vr_xr_foveation,
           "Quest Foveation",
-          "Quest standalone: the headset draws the edges of each eye's view, which the lenses blur anyway, at a lower "
-          "resolution (fixed foveated rendering): faster, near-invisible through the lenses. Higher levels blur more of "
-          "the edges. High (Top) is the most aggressive: High with more of the top of the view (sky, ceilings) blurred "
-          "and the lower middle, where you mostly look, kept sharp.",
+          "On standalone Quest, shade the edges of each eye at lower resolution to save GPU time. High (Top) "
+          "keeps more detail below the center. Performance keeps the central 30 degrees on either side sharp "
+          "on Quest 3 and 3S. It uses High on headsets that rely on the runtime for foveation.",
           {0.f, "Off"},
           {1.f, "Low"},
           {2.f, "Medium"},
           {3.f, "High"},
-          {4.f, "High (Top)"})
+          {4.f, "High (Top)"},
+          {5.f, "Performance"})
 QVR_SLIDER(vr_xr_foveation_offset,
            "Quest Foveation: Shift",
            -30.f,

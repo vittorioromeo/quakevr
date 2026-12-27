@@ -10,7 +10,7 @@
 AGENT=${1:-quest}
 KIT=${KIT:-C:/OHWorkspace/qvr-kit}
 T=C:/OHWorkspace/qvr-agents/$AGENT/scratch; mkdir -p "$T"
-Q="vr_render_scale;vr_xr_foveation;r_oit;vid_fsaa;vr_dynres;vr_tonemap;vr_shadow_dlights;vr_shadow_maplights;vr_normalmaps"
+Q="vr_xr_refresh_rate;vr_render_scale;vr_xr_foveation;r_oit;vid_fsaa;vr_dynres;vr_tonemap;vr_shadow_dlights;vr_shadow_maplights;vr_normalmaps"
 S="map e1m1;wait10;vr_standalone_preset 0;wait2;echo QP standalone;$Q"
 S="$S;vr_graphics_preset 0;wait2;echo QP off;$Q"
 S="$S;vr_graphics_preset 1;wait2;echo QP low;$Q"
@@ -25,6 +25,9 @@ S="$S;r_oit 1;vr_render_scale 1;vr_dynres 0;vr_xr_foveation 0;vr_quest_check;wai
 S="$S;vr_standalone_preset 2;wait2;echo QP pro;$Q"
 S="$S;vr_graphics_preset 0;wait2;echo QP prooff;$Q"
 S="$S;vr_graphics_preset 1;wait2;echo QP prolow;$Q"
+# 120 Hz must survive a look change or config reload, but a custom 90 Hz setup must never opt in by proximity.
+S="$S;vr_standalone_preset 3;wait2;vr_quest_check;vr_graphics_preset 1;wait2;echo QP perf;$Q"
+S="$S;vr_standalone_preset 1;vr_xr_refresh_rate 80;vr_xr_foveation 4;vr_render_scale 1;r_oit 1;vr_quest_check;wait2;echo QP custom;$Q"
 S="$S;echo QP end;toggleconsole;quit"
 F="VK_DEVICE:|Vulkan 1|VUID-|vk error|qvk:|^QP |^\"(vr_|r_oit|vid_fsaa)|put back|budget rows|vr_quest_check: the config|graphics preset \(Quest\)|rror"
 bash "$KIT/run.sh" "$AGENT" -Draw -Full -ExtraArgs "-vkmobile -novkwindow" -Script "$S" -Filter "$F" -QuitOn "^QP end" -Timeout 180 > "$T/questpreset_mobile.log" 2>&1

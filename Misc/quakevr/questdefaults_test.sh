@@ -24,7 +24,10 @@ S1B="$S1B; vr_dynres_min 0.7; vr_render_scale 1; wait3; vr_dynres_rules ad 0.7 1
 S1B="$S1B; map vrstart; wait60; vr_dynres_rules hub 0.7 1"
 S1B="$S1B; vr_dynres_min 0.65; vr_render_scale 0.9; wait3; vr_dynres_rules hub 0.55 0.9; echo qd_run_end; toggleconsole; quit"
 bash $KIT/run.sh $AGENT -ExtraArgs "-game ad" -Script "$S1B" -QuitOn "qd_run_end" -Filter "vr_dynres_rules|qd_run_end" -Timeout 300 >> $LOG 2>&1
-S2="vr_render_scale 1; vr_dynres_max -1; vr_dynres_min 0.6; map vrstart; wait30; vr_dynres_rules hub 0.6 1; map e1m1; wait30; vr_dynres_rules none 0.6 1; echo qd_run_end; toggleconsole; quit"
+S2="vr_render_scale 1; vr_dynres_max -1; vr_dynres_min 0.6; map vrstart; wait30; vr_dynres_rules hub 0.6 1; map e1m1; wait30; vr_dynres_rules none 0.6 1"
+# An explicit dynamic resolution ceiling is independent of the selected preset.
+S2="$S2; vr_dynres_max 0.75; vr_standalone_preset 3; wait3; vr_dynres_rules none 0.5 0.75"
+S2="$S2; vr_dynres_max -1; wait3; vr_dynres_rules none 0.5 1; echo qd_run_end; toggleconsole; quit"
 bash $KIT/run.sh $AGENT -Script "$S2" -QuitOn "qd_run_end" -Filter "vr_dynres_rules|qd_run_end" -Timeout 200 >> $LOG 2>&1
 # Run 2b (Restore My Settings): the player's floor 0.7 kept as theirs, the Standalone preset (0.65: the hub lowers it),
 # then "mine" sets 0.7 back: the player's own (its record "mine"), the hub keeps 0.7.
@@ -52,12 +55,15 @@ bash $KIT/run.sh $AGENT -Script "$S4" -QuitOn "qd_run_end" -Filter "qv_check|\"v
 cat $LOG4 >> $LOG
 # Run 5 (preset90, his OK 2026-12-06): the Standalone levels' refresh rate. "Quest 3 (90 Hz)" asks for 90
 # (vr_xr_refresh_rate 90) and still reads as itself; a 72 Hz level picked after it sets 0 again (the runtime's 72).
-S5="vr_standalone_preset 1; wait3; echo qv_check q3_90 90; vr_xr_refresh_rate; vr_graphics_preset_status"
+S5="vr_standalone_preset 3; wait3; echo qv_check q3_120 120; vr_xr_refresh_rate; vr_graphics_preset_status"
+S5="$S5; echo qv_check q3_scale 1; vr_render_scale; echo qv_check q3_dynamic 1; vr_dynres; echo qv_check q3_edges 5; vr_xr_foveation"
+S5="$S5; vr_standalone_preset 1; wait3; echo qv_check q3_90 90; vr_xr_refresh_rate; vr_graphics_preset_status"
+S5="$S5; echo qv_check q3_high 3; vr_xr_foveation"
 S5="$S5; vr_standalone_preset 0; wait3; echo qv_check q3_72 0; vr_xr_refresh_rate; vr_graphics_preset_status"
 S5="$S5; vr_standalone_preset 1; wait3; vr_standalone_preset 2; wait3; echo qv_check q2_72 0; vr_xr_refresh_rate"
 S5="$S5; vr_graphics_preset_status; echo qd_run_end; toggleconsole; quit"
 LOG5=$W/scratch/questdefaults_test_refresh.log
-bash $KIT/run.sh $AGENT -Script "$S5" -QuitOn "qd_run_end" -Filter "qv_check|\"vr_xr_refresh_rate\" is|graphics preset|qd_run_end" -Timeout 200 > $LOG5 2>&1
+bash $KIT/run.sh $AGENT -Script "$S5" -QuitOn "qd_run_end" -Filter "qv_check|\"vr_(xr_refresh_rate|render_scale|dynres|xr_foveation)\" is|graphics preset|qd_run_end" -Timeout 200 > $LOG5 2>&1
 cat $LOG5 >> $LOG4
 pass=$(grep -c "vr_dynres_rules: PASS" $LOG)
 fail=$(grep -c "vr_dynres_rules: FAIL" $LOG)
@@ -78,7 +84,7 @@ while IFS= read -r line; do
       what=$(echo "$line" | sed 's/.*qv_check \([a-z0-9_]*\) \([0-9]*\).*/\1/')
       want=$(echo "$line" | sed 's/.*qv_check \([a-z0-9_]*\) \([0-9]*\).*/\2/')
       ;;
-    *'"vr_snd_voices" is'*|*'"vr_xr_refresh_rate" is'*)
+    *'"vr_snd_voices" is'*|*'"vr_xr_refresh_rate" is'*|*'"vr_render_scale" is'*|*'"vr_dynres" is'*|*'"vr_xr_foveation" is'*)
       [ -n "$want" ] || continue
       name=$(echo "$line" | sed 's/.*"\(vr_[a-z_]*\)" is ".*/\1/')
       got=$(echo "$line" | sed 's/.*"vr_[a-z_]*" is "\([^"]*\)".*/\1/')
@@ -94,7 +100,7 @@ while IFS= read -r line; do
   esac
 done < $LOG4
 # The presets' names after each pick (the refresh rate a row: each still reads as itself, not Custom).
-for want in "Quest 3 (90 Hz)" "Quest 3 (72 Hz)" "Quest 2 / Quest Pro (72 Hz)"; do
+for want in "Quest 3 (120 Hz)" "Quest 3 (90 Hz)" "Quest 3 (72 Hz)" "Quest 2 / Quest Pro (72 Hz)"; do
   if grep -qF "graphics preset: Standalone, $want" $LOG5; then
     pass=$((pass + 1))
     echo "status after the pick: Standalone, $want (PASS)"
@@ -103,10 +109,9 @@ for want in "Quest 3 (90 Hz)" "Quest 3 (72 Hz)" "Quest 2 / Quest Pro (72 Hz)"; d
     echo "FAIL: status after picking $want: $(grep -m1 'graphics preset' $LOG5 | cut -c1-80)"
   fi
 done
-# Thirteen rule checks, the shafts' one, the voices' three, the refresh rate's three and the status' three: fewer
-# lines than that is a run that ended early.
-if [ $((pass + fail)) -lt 23 ]; then
-  fail=$((fail + 23 - pass - fail))
-  echo "FAIL: $((pass + fail)) checks expected 23 (a run ended early: $LOG)"
+# 15 rules, shafts, 3 voices, 4 refresh rates, 4 scale or foveation checks and 4 status checks.
+if [ $((pass + fail)) -lt 31 ]; then
+  fail=$((fail + 31 - pass - fail))
+  echo "FAIL: $((pass + fail)) checks expected 31 (a run ended early: $LOG)"
 fi
 echo "questdefaults_test: $pass passed, $fail failed"

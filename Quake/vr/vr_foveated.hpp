@@ -7,6 +7,13 @@
 
 namespace qvr::foveated
 {
+// Level 5 tightens the central zone of our shading rate map. Runtime density maps only offer High.
+inline constexpr int        performanceLevel = 5;
+[[nodiscard]] constexpr int runtimeLevel(int level)
+{
+    return level == performanceLevel ? 3 : level;
+}
+
 [[nodiscard]] bool supported();
 [[nodiscard]] bool layered(int samples);
 // A distinct map per eye or two layers in one map for multiview. The attachment must
@@ -24,10 +31,10 @@ struct DensityZones
     float area = 0.f;
 };
 
-// The runtime's fixed foveation at `level` (vr_xr_foveation: 1 low, 2 medium, 3 high, 4 high (top)) as modelled:
-// centred on the part drawn (the runtime centres it on the rect submitted: ROUND25 "qfov4"), High (Top) lower, shifted
-// `offsetDegrees` up (vr_xr_foveation_offset), the density falling off as each level's pattern, in whole 2x1 / 2x2
-// steps; the driver reduces whole bins, so the true edges fall on bin edges.
+// The runtime's fixed foveation at `level` (vr_xr_foveation: 1 low, 2 medium, 3 high, 4 high (top), 5 as high) as
+// modelled: centred on the part drawn (the runtime centres it on the rect submitted: ROUND25 "qfov4"), High (Top)
+// lower, shifted `offsetDegrees` up (vr_xr_foveation_offset), the density falling off as each level's pattern, in whole
+// 2x1 / 2x2 steps; the driver reduces whole bins, so the true edges fall on bin edges.
 [[nodiscard]] DensityZones runtimeZones(int level, float offsetDegrees = 0.f);
 
 // Draw the debug overlay at full resolution after the scene has been resampled.

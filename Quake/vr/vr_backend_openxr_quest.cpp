@@ -17,6 +17,7 @@
 #include "Zancle/Base/Strcmp.hpp"
 #include "vr_jobs.hpp"
 #include "vr_eyecheck.hpp"
+#include "vr_foveated.hpp"
 
 #ifdef QVR_HAVE_OPENXR
 
@@ -353,7 +354,7 @@ void QuestExtensions::apply(XrSession session, const XrSwapchain (&eyes)[2])
         }
         // questfovmusic: 4 High (Top), Meta's fifth level (OVRPlugin's and VrApi's HighTop, 4: High with more of the
         // top reduced, past Khronos' enum); a runtime that refuses it gets High with the pattern shifted down instead.
-        const int                           wantedLevel = CLAMP(0, static_cast<int>(level), highTopLevel);
+        const int wantedLevel = CLAMP(0, foveated::runtimeLevel(static_cast<int>(level)), highTopLevel);
         XrFoveationLevelProfileCreateInfoFB levelInfo{XR_TYPE_FOVEATION_LEVEL_PROFILE_CREATE_INFO_FB};
         levelInfo.level          = static_cast<XrFoveationLevelFB>(wantedLevel);
         levelInfo.verticalOffset = offset;

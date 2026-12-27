@@ -53,7 +53,7 @@ namespace
 
 using presetcore::D;
 
-// Standalone (the Quest's preset; QUEST_OPTIMISATIONS.md section 6c on): the Low preset, then these rows, at three
+// Standalone (the Quest's preset; QUEST_OPTIMISATIONS.md section 6c on): the Low preset, then these rows, at four
 // targets, measured on the headset (the QUEST_PLAN sections in the comments). Listed with the graphics presets on every
 // platform (his call 2026-11-22: "the best settings for Quest standalone that provide a decent graphical experience
 // but prioritize hitting a stable 72FPS"); picked on the Quest's first start (host.c). The resolution: the share of
@@ -61,115 +61,115 @@ using presetcore::D;
 // compositor scales).
 // clang-format off
 constexpr presetcore::Row standaloneRows[] = {
-    //                                   Q3 72 Hz  Q3 90 Hz  Q2/Pro 72 Hz
-    // The headset's refresh rate (preset90, his OK 2026-12-06): 90 at the 90 Hz level, 0 (the runtime's own, 72) at
-    // the others, so a 72 Hz level picked after it asks for 72 again and saved configs still match them. Applied live
-    // (vr_backend_openxr_quest.cpp, XR_FB_display_refresh_rate, the next frame); PC runtimes ignore it.
-    {&vr_xr_refresh_rate,             {"0",      "90",     "0"}},
+    //                                   Q3 72 Hz  Q3 90 Hz  Q2/Pro   Q3 120 Hz
+    // Restore the runtime default on both 72 Hz presets. The 120 Hz preset starts with the 90 Hz
+    // effects. It can reach full scale in the campaign and trades some peripheral detail for GPU time.
+    {&vr_xr_refresh_rate,             {"0",      "90",     "0",      "120"}},
     // The eyes' pixels: the GPU's biggest lever (every pass scales with it)
-    {&vr_render_scale,                {"0.9",    "0.75",   "0.65"}},
-    {&vr_dynres,                      {"1",      "1",      "1"}},
-    {&vr_dynres_min,                  {"0.65",   "0.5",    "0.5"}},   // his call 2026-11-22 (C5i): 0.55 -> 0.65 now the world's lights are Quake's way (C5g/C5h: the fight 11.3 -> 7.0 ms); C4o had cut 0.65 -> 0.55
+    {&vr_render_scale,                {"0.9",    "0.75",   "0.65",   "1"}},
+    {&vr_dynres,                      {"1",      "1",      "1",      "1"}},
+    {&vr_dynres_min,                  {"0.65",   "0.5",    "0.5",    "0.5"}},   // his call 2026-11-22 (C5i): 0.55 -> 0.65 now the world's lights are Quake's way (C5g/C5h: the fight 11.3 -> 7.0 ms); C4o had cut 0.65 -> 0.55
     // qtune (ROUND25): 0.55 only in a fight (the eyes over the budget at 0.65 for half a second), back to 0.65 by the
     // usual slow rise: questperf's gib fight at 0.55 held 72 Hz (12.0 ms, 1.1% late; 0.65: 15.8, 21%)
-    {&vr_dynres_min_fight,            {"0.55",   "0",      "0"}},
-    {&vr_upscale,                     {"0",      "0",      "0"}},     // bilinear: no full-size pass
+    {&vr_dynres_min_fight,            {"0.55",   "0",      "0",      "0"}},
+    {&vr_upscale,                     {"0",      "0",      "0",      "0"}},     // bilinear: no full-size pass
     // qfov3/qfov4 (ROUND25): the runtime's fixed foveation (the eyes then drawn straight into the headset's images, one
     // render pass an eye). High on the Quest 3 (qfov4, clean launches of the gib fight: at 0.65 High 12.9-14.1 ms, Low
     // 14.1-15.2, none 16.6-18.2; at 0.9 High 14.6-15.2, Low 24.7-25.0; High at 0.78 costs what it does at 0.65: the
     // driver foveates by whole bins, and Low reduces next to none of a 0.9 eye). The Quest 2's bins were never
     // measured: Low there.
-    {&vr_xr_foveation,                {"3",      "3",      "1"}},
+    {&vr_xr_foveation,                {"3",      "3",      "1",      "5"}},
     // Vulkan multiview shares visibility, vertex setup and draw calls. A device
     // without multiview falls back to one pass per eye.
-    {&vr_multiview,               {"1",      "1",      "1"}},
-    {&vid_fsaa,                       {"0",      "0",      "0"}},     // off: 2x cost the Quest 3 ~100 ms a frame (C4e: e1m1 138 -> 41 ms; the float scene's MSAA resolved through memory, not on chip)
-    {&vr_taa,                         {"0",      "0",      "0"}},     // its history reads and writes: bandwidth
-    {&r_oit,                          {"0",      "0",      "0"}},     // translucent things sorted, not order-independent: OIT's own target is a render pass more an eye (-0.6 to -0.9 ms of the Quest 3's GPU, C4j)
+    {&vr_multiview,               {"1",      "1",      "1",      "1"}},
+    {&vid_fsaa,                       {"0",      "0",      "0",      "0"}},     // off: 2x cost the Quest 3 ~100 ms a frame (C4e: e1m1 138 -> 41 ms; the float scene's MSAA resolved through memory, not on chip)
+    {&vr_taa,                         {"0",      "0",      "0",      "0"}},     // its history reads and writes: bandwidth
+    {&r_oit,                          {"0",      "0",      "0",      "0"}},     // translucent things sorted, not order-independent: OIT's own target is a render pass more an eye (-0.6 to -0.9 ms of the Quest 3's GPU, C4j)
     // Shadows: no shadowed dynamic light, so the world's lights take the plain loop (vr_gl_lights_plain: a big light
     // ~3.5 ms of world shading with the shadow code compiled in, ~1 without; C4p, QUEST_OPTIMISATIONS.md 6w); the atlas a quarter
     // of Low's (16 MB of depth instead of 64) for whoever turns them on
-    {&vr_shadow_dlights,              {"0",      "0",      "0"}},
-    {&vr_shadow_dlight_size,          {"256",    "256",    "256"}},
-    {&vr_shadow_maplights,            {"0",      "0",      "0"}},
-    {&vr_shadow_atlas,                {"2048",   "2048",   "2048"}},
-    {&vr_shadow_distance,             {"768",    "640",    "512"}},
+    {&vr_shadow_dlights,              {"0",      "0",      "0",      "0"}},
+    {&vr_shadow_dlight_size,          {"256",    "256",    "256",    "256"}},
+    {&vr_shadow_maplights,            {"0",      "0",      "0",      "0"}},
+    {&vr_shadow_atlas,                {"2048",   "2048",   "2048",   "2048"}},
+    {&vr_shadow_distance,             {"768",    "640",    "512",    "640"}},
     // Post-processing: bloom's chain of half-size passes off at 90 Hz and on Quest 2/Pro (the tone curve kept)
-    {&vr_bloom,                       {"0",      "0",      "0"}},     // off: the Quest 3 showed its chain as squares (C4f)
-    {&vr_tonemap,                     {"2",      "2",      "2"}},     // (the PC default too since pcopt) the float scene in 32 bits (R11F_G11F_B10F), not 64: -1.4 ms of the Quest 3's GPU, the same picture (C4h)
-    {&vr_heat_haze,                   {"0",      "0",      "0"}},
-    {&vr_water_reflections,           {"0",      "0",      "0"}},     // (the envmap)
-    {&vr_rim_light,                   {"0",      "0",      "0"}},     // (the envmap)
+    {&vr_bloom,                       {"0",      "0",      "0",      "0"}},     // off: the Quest 3 showed its chain as squares (C4f)
+    {&vr_tonemap,                     {"2",      "2",      "2",      "2"}},     // (the PC default too since pcopt) the float scene in 32 bits (R11F_G11F_B10F), not 64: -1.4 ms of the Quest 3's GPU, the same picture (C4h)
+    {&vr_heat_haze,                   {"0",      "0",      "0",      "0"}},
+    {&vr_water_reflections,           {"0",      "0",      "0",      "0"}},     // (the envmap)
+    {&vr_rim_light,                   {"0",      "0",      "0",      "0"}},     // (the envmap)
     // Retro textures and retro lighting off (his own Quest config's; a fresh install had both on): the frozen close-up
     // gib fight at 0.65 cost 28.9 ms of the Quest 3's GPU with them on, 13.3 off (qworld, QUEST_OPTIMISATIONS.md
     // "Quest gib fight"); with them on, the first retro blood mark also sent the world to its lit program (39.1 ms, fixed)
-    {&vr_retro,                       {"0",      "0",      "0"}},
-    {&vr_retrolight,                  {"0",      "0",      "0"}},
+    {&vr_retro,                       {"0",      "0",      "0",      "0"}},
+    {&vr_retrolight,                  {"0",      "0",      "0",      "0"}},
     // qtune: your own models (~2.5 ms of the gib fight) by the plain / skin form: no normal maps, reflections, rim light
-    {&vr_rig_plain,                   {"1",      "1",      "1"}},
+    {&vr_rig_plain,                   {"1",      "1",      "1",      "1"}},
     // questspikes2 (his "looking at an enemy or model up close does not tank the framerate"): the models' parallax off
     // (the world's is already, Low's vr_parallax 0): two grunts at arm's length at 0.55 cost ~7 ms of the Quest 3's GPU
     // in their shading, their skins' parallax walk the largest part (two launches, ABCD DCBA: -3.8 and -0.7 ms; the
     // dynamic lights flat or at the vertices: no gain); the bumps and the picture otherwise as before
-    {&vr_parallax_models,             {"0",      "0",      "0"}},
-    {&vr_parallax_authored,           {"0",      "0",      "0"}},
+    {&vr_parallax_models,             {"0",      "0",      "0",      "0"}},
+    {&vr_parallax_authored,           {"0",      "0",      "0",      "0"}},
     // (questspikes3: vr_models_lean, the world's models' lean form, not a row yet: no gain shown on the headset, ROUND26)
     // Lights from things (each one a cluster entry every pixel near it walks)
-    {&vr_torch_lights,                {"2",      "2",      "1"}},
-    {&vr_lavanail_lights,             {"2",      "2",      "1"}},
-    {&vr_explosion_debris_lights,     {"2",      "2",      "0"}},
-    {&vr_rig_lights_world,            {"1",      "1",      "1"}},     // the rig's small lights on the walls: his look call (0 saves the world's lights' loop near walls; C4v, QUEST_OPTIMISATIONS.md 6zb)
+    {&vr_torch_lights,                {"2",      "2",      "1",      "2"}},
+    {&vr_lavanail_lights,             {"2",      "2",      "1",      "2"}},
+    {&vr_explosion_debris_lights,     {"2",      "2",      "0",      "2"}},
+    {&vr_rig_lights_world,            {"1",      "1",      "1",      "1"}},     // the rig's small lights on the walls: his look call (0 saves the world's lights' loop near walls; C4v, QUEST_OPTIMISATIONS.md 6zb)
     // The world's dynamic lights Quake's way, summed once a frame into a texture at the lightmap's grid, as bright as
     // the loop (his look call: OK, flatter): e1m1's frozen fight with 3 big lights 11.33 -> 7.00 ms of the Quest 3's GPU,
     // 72 Hz held (the loop dropped to 24), +1.5 ms CPU (C5g, QUEST_OPTIMISATIONS.md 6zr). Your body's Quake's way too
     // (vr_gl_quake_dlights: both at once): drawn by its usual form with the loop skipped, posed head 0.7 pitch 70 11.65 ->
     // 10.63 ms, pitch 35 8.71 -> 7.98, the fight the same (6.90 / 7.02) (C5h, 6zs).
-    {&vr_gl_world_dlmap,              {"1",      "1",      "1"}},
-    {&vr_gl_quake_dlights,            {"1",      "1",      "1"}},
+    {&vr_gl_world_dlmap,              {"1",      "1",      "1",      "1"}},
+    {&vr_gl_quake_dlights,            {"1",      "1",      "1",      "1"}},
     // The eyes' depth 24-bit fixed point, not 32-bit float: posed head 0.7, 4 rounds interleaved in one session, pitch 0
     // 5.30 -> 4.93 ms, pitch 35 8.93 -> 7.74 (C5h, 6zs); the near plane 1 unit, not 0.02 (held items are never cut).
-    {&vr_depth_float,                 {"0",      "0",      "0"}},
+    {&vr_depth_float,                 {"0",      "0",      "0",      "0"}},
     // Models: the world's models shaded as drawn, no depth pre-pass (the tiler's own early depth test does it): e1m1's
     // frozen fight -0.49 ms of the Quest 3's GPU, 20 draws fewer, the same picture (C4w, QUEST_OPTIMISATIONS.md 6zc)
-    {&vr_alias_prepass_world,         {"0",      "0",      "0"}},
+    {&vr_alias_prepass_world,         {"0",      "0",      "0",      "0"}},
     // Particles, marks, bodies: fill rate, the decal walk, and the CPU's physics (the big cores ~3x slower than a PC's)
-    {&vr_particle_max_screen,         {"0.08",   "0.06",   "0.05"}},
+    {&vr_particle_max_screen,         {"0.08",   "0.06",   "0.05",   "0.06"}},
     // his call 2026-11-29 ("reducing the amount of particles and small gibs on the Quest standalone preset, maybe 0.6x
     // the usual", questspikes2): the effects' particles 0.6x, the small gibs lying about 0.6x of the rows before (32 24 16)
     // and those a hit or a gibbing tears out 0.6x (vr_smallgibs_count_mult; qcidiom1)
-    {&vr_particle_mult,               {"0.6",    "0.6",    "0.6"}},
-    {&vr_particle_halfres,            {"1",      "1",      "1"}},
-    {&vr_decal_max,                   {"256",    "192",    "128"}},
-    {&vr_decal_bucket_max,            {"48",     "32",     "32"}},
-    {&vr_ragdoll_max,                 {"4",      "3",      "3"}},
-    {&vr_smallgibs_max,               {"19",     "14",     "10"}},     // (0.6x, his call above)
-    {&vr_smallgibs_count_mult,        {"0.6",    "0.6",    "0.6"}},    // (his call above)
+    {&vr_particle_mult,               {"0.6",    "0.6",    "0.6",    "0.6"}},
+    {&vr_particle_halfres,            {"1",      "1",      "1",      "1"}},
+    {&vr_decal_max,                   {"256",    "192",    "128",    "192"}},
+    {&vr_decal_bucket_max,            {"48",     "32",     "32",     "32"}},
+    {&vr_ragdoll_max,                 {"4",      "3",      "3",      "3"}},
+    {&vr_smallgibs_max,               {"19",     "14",     "10",     "14"}},     // (0.6x, his call above)
+    {&vr_smallgibs_count_mult,        {"0.6",    "0.6",    "0.6",    "0.6"}},    // (his call above)
     // (questspikes3: vr_box3d_gib_bullets / _gib_sleep / _gibs_awake_max not rows: the crowd blast's step the same on the
     // headset; its tail is the ragdolls' death throes, ROUND26)
-    {&vr_limbs_max,                   {"12",     "8",      "8"}},
+    {&vr_limbs_max,                   {"12",     "8",      "8",      "8"}},
     // qtune: gibs, heads and limbs settled 5 s after a fight past this many: the farthest from you go (none within 160)
-    {&vr_gore_trim_max,               {"24",     "20",     "16"}},
-    {&vr_explosion_debris_max,        {"32",     "24",     "16"}},
-    {&vr_gore_dents_max,              {"6",      "4",      "4"}},
+    {&vr_gore_trim_max,               {"24",     "20",     "16",     "20"}},
+    {&vr_explosion_debris_max,        {"32",     "24",     "16",     "24"}},
+    {&vr_gore_dents_max,              {"6",      "4",      "4",      "4"}},
     // Close-up blood thinned (pcopt E): a limb popped 4-30 units off the eye made 413 particles within 48 units, 64 at
     // 128 / 0.3 (its fountain still pours from the first frames: vr_flatblood_test 5); 96 leaves blood a few steps off
     // (the gib fight's 48-80 units) nearer to as it was
-    {&vr_blood_near,                  {"96",     "96",     "96"}},
-    {&vr_blood_near_mult,             {"0.3",    "0.3",    "0.3"}},
+    {&vr_blood_near,                  {"96",     "96",     "96",     "96"}},
+    {&vr_blood_near_mult,             {"0.3",    "0.3",    "0.3",    "0.3"}},
     // Grass off on Quest standalone to preserve mobile GPU headroom
-    {&vr_grass,                       {"0",      "0",      "0"}},
+    {&vr_grass,                       {"0",      "0",      "0",      "0"}},
     // ... and turned on there by hand it ends nearer than on PC (thinned out with distance: about half the blades
     // that 900 units took before)
-    {&vr_grass_distance,              {"900",    "900",    "700"}},
+    {&vr_grass_distance,              {"900",    "900",    "700",    "900"}},
     // questvox (his approval 2026-12-07, deepquest P11): 24 spatial voices, not 32 (the Quest's default too): the mix's
     // cost is the voices playing; the quietest and farthest of a crowd are panned as ever
-    {&vr_snd_voices,                  {"24",     "24",     "24"}},
+    {&vr_snd_voices,                  {"24",     "24",     "24",     "24"}},
 };
 // clang-format on
 
-constexpr int         standaloneLevelCount = 3;
+constexpr int         standalone120        = 3;
+constexpr int         standaloneLevelCount = 4;
 constexpr const char* standaloneLevelNames[standaloneLevelCount] =
-    {"Quest 3 (72 Hz)", "Quest 3 (90 Hz)", "Quest 2 / Quest Pro (72 Hz)"};
+    {"Quest 3 (72 Hz)", "Quest 3 (90 Hz)", "Quest 2 / Quest Pro (72 Hz)", "Quest 3 (120 Hz)"};
 constexpr presetcore::Table standaloneTable{"standalone",
                                             "Options > Graphics Presets > Standalone",
                                             standaloneRows,
@@ -243,8 +243,8 @@ void applyStandaloneLevel(int level)
 
 void pickStandalone(int level); // (below: timed, pickUndo)
 
-// vr_standalone_preset [0 Quest 3 72 Hz | 1 Quest 3 90 Hz | 2 Quest 2 / Pro 72 Hz | mine | save] (vr_quest_preset, its
-// old name): the Low preset, then the Standalone rows.
+// vr_standalone_preset [0 Quest 3 72 Hz | 1 Quest 3 90 Hz | 2 Quest 2 / Pro 72 Hz | 3 Quest 3 120 Hz | mine | save]
+// (vr_quest_preset, its old name): the Low preset, then the Standalone rows.
 void standalonePresetCmd()
 {
     const char* const cmd = Cmd_Argv(0);
@@ -364,6 +364,11 @@ int nearestStandalone()
     int bestCount = 1 << 30;
     for (int level = 0; level < standaloneLevelCount; level++)
     {
+        // A custom resolution or a repaired PC config must never opt the headset into 120 Hz.
+        if (level == standalone120 && vr_xr_refresh_rate.value != 120.f)
+        {
+            continue;
+        }
         if (const int n = standaloneKind.differing(level, false); n < bestCount)
         {
             best      = level;

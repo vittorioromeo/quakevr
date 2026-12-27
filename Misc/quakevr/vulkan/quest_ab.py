@@ -88,9 +88,11 @@ SCENES = {  # name: (scale, before the map, map, after it)
     "entrance": (0.55, "vr_campaign_native ad;skill 2;wait200;", "ad_magna", "wait180"),
     "sepulcher": (0.55, "vr_campaign_native ad;skill 2;wait200;", "ad_sepulcher", "wait180"),
 }
-# Live campaign entrances use the same lead-in as the e1m1 start.
-for level in ("e1m2", "e1m3", "e1m5", "e1m7", "e2m2", "e2m5", "e3m3", "e3m6", "e4m3", "e4m6"):
-    SCENES[level] = (0.75, "skill 1;", level, "wait60")
+# All 30 episode entrances, including secret levels. Keep eone as a valid label for older results.
+for episode, levels in enumerate((8, 7, 7, 8), 1):
+    for number in range(1, levels + 1):
+        level = f"e{episode}m{number}"
+        SCENES[level] = (0.75, "skill 1;", level, "wait60")
 DEFAULT_SCENES = "hub,fight,magna"
 
 

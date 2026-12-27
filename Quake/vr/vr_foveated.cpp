@@ -119,7 +119,6 @@ void computeRates(int                  width,
     const float     cosOuter = za::cos(glm::radians(outer));
     const bool      atLens   = centre == lens.centre;
     const glm::vec3 axis     = glm::normalize(glm::vec3{(centre - lens.centre) / lens.pixelsPerTangent, 1.f});
-    pixels[0] = pixels[1] = pixels[2] = 0.0;
     for (int ty = 0; ty < tilesY; ty++)
     {
         for (int tx = 0; tx < tilesX; tx++)
@@ -140,14 +139,28 @@ void computeRates(int                  width,
                                          glm::normalize(glm::vec3{(nearest - lens.centre) / lens.pixelsPerTangent, 1.f}));
                 rate = c > cosInner ? 0 : c > cosOuter ? 1 : 2;
             }
-            texels[static_cast<za::SizeT>(ty) * tilesX + tx] = rate;
-            pixels[rate] += static_cast<double>(x1 - x0) * (y1 - y0);
+            // The square fragment sizes 1x1, 2x2 and 4x4 have Vulkan encodings 0, 5 and 10.
+            texels[static_cast<za::SizeT>(ty) * tilesX + tx] = static_cast<unsigned char>(rate * 5);
+        }
+    }
+    // Only the debug overlay and the tests need a histogram. Include partial tiles at the far edges.
+    if (!pixels)
+    {
+        return;
+    }
+    pixels[0] = pixels[1] = pixels[2] = 0.0;
+    for (int ty = 0; ty < tilesY; ty++)
+    {
+        for (int tx = 0; tx < tilesX; tx++)
+        {
+            const int rate = texels[static_cast<za::SizeT>(ty) * tilesX + tx] / 5;
+            pixels[rate] += static_cast<double>(za::min(tw, width - tx * tw)) * za::min(th, height - ty * th);
         }
     }
 }
 
 // The wanted foveation: 0 none. The PC's vr_foveated; on a headset by itself Quest Foveation's level (vr_xr_foveation),
-// with or without the runtime's own map: 1 low to 3 high, 4 high with its centre lower.
+// with or without the runtime's own map: 1 low to 3 high, 4 high with its centre lower, 5 performance.
 [[nodiscard]] int level()
 {
     if (!VR_Android())
@@ -155,7 +168,11 @@ void computeRates(int                  width,
         return static_cast<int>(vr_foveated.value);
     }
     const int l = static_cast<int>(eyecheck::foveation());
-    return l > 1 && rates.eased ? l - 1 : l;
+    if (!rates.eased || l <= 1)
+    {
+        return l;
+    }
+    return l == performanceLevel ? 3 : l - 1;
 }
 
 // vr_xr_foveation_dynamic: a level less while the GPU has room, as the runtime does with its own map: once dynamic
@@ -180,17 +197,27 @@ void ease()
     }
 }
 
-// The angles (degrees from the view axis) within which the shading is full rate, and 2x2; 4x4 beyond.
+// Angles from the view axis in degrees, first at full rate, then at 2x2. Beyond that use 4x4.
+struct Zones
+{
+    float inner, outer;
+};
+
+[[nodiscard]] Zones presetZones(bool headset, int wanted)
+{
+    constexpr Zones pc[] = {{45.f, 60.f}, {35.f, 50.f}, {25.f, 40.f}};
+    // Low, Medium, High, High (Top) and Performance. Keep the same outer edge as High.
+    constexpr Zones quest[performanceLevel] = {{45.f, 60.f}, {40.f, 55.f}, {35.f, 50.f}, {35.f, 50.f}, {30.f, 50.f}};
+    return headset ? quest[za::clamp(wanted, 1, performanceLevel) - 1] : pc[za::clamp(wanted, 1, 3) - 1];
+}
+
 void radii(float& inner, float& outer)
 {
-    // conservative, balanced, aggressive; the headset's low, medium, high, high (top)
-    constexpr float presets[3][2] = {{45.f, 60.f}, {35.f, 50.f}, {25.f, 40.f}};
-    constexpr float quest[4][2]   = {{45.f, 60.f}, {40.f, 55.f}, {35.f, 50.f}, {35.f, 50.f}};
-    const float (&zones)[2] = VR_Android() ? quest[za::clamp(level(), 1, 4) - 1] : presets[za::clamp(level(), 1, 3) - 1];
-    inner = vr_foveated_inner.value > 0.f ? vr_foveated_inner.value : zones[0];
-    outer = vr_foveated_outer.value > 0.f ? vr_foveated_outer.value : zones[1];
-    inner = za::clamp(inner, 5.f, 89.f);
-    outer = za::clamp(outer, inner, 89.f);
+    const Zones zones = presetZones(VR_Android(), level());
+    inner             = vr_foveated_inner.value > 0.f ? vr_foveated_inner.value : zones.inner;
+    outer             = vr_foveated_outer.value > 0.f ? vr_foveated_outer.value : zones.outer;
+    inner             = za::clamp(inner, 5.f, 89.f);
+    outer             = za::clamp(outer, inner, 89.f);
 }
 
 // A headset's zones moved up (vr_xr_foveation_offset, degrees) and, high (top), down: the top of the view reduced more.
@@ -202,7 +229,7 @@ void radii(float& inner, float& outer)
         return 0.f;
     }
     constexpr float highTop = -11.f;
-    return za::tan(glm::radians((level() >= 4 ? highTop : 0.f) + za::clamp(vr_xr_foveation_offset.value, -30.f, 30.f)));
+    return za::tan(glm::radians((level() == 4 ? highTop : 0.f) + za::clamp(vr_xr_foveation_offset.value, -30.f, 30.f)));
 }
 
 [[nodiscard]] bool sameLens(const upscale::Lens& a, const upscale::Lens& b)
@@ -238,18 +265,12 @@ void fill(qvk_image texture, int layer, int eye, int width, int height, int samp
     const auto count  = static_cast<za::SizeT>(nx) * ny;
     auto&      texels = rates.texels;
     texels.resize(count);
-    double pixels[3];
-    computeRates(width, height, tw, th, lens, centre, inner, outer, texels.data(), pixels);
-    // Keep the requested rings visible in the overlay. Vulkan clamps the final
-    // combined rate for each pipeline's sample count (Rasterization, Fragment
-    // Shading Rates). The square encodings are 0, 5 and 10.
-    for (za::SizeT t = 0; t < count; ++t)
-    {
-        texels[t] *= 5;
-    }
+    const bool report = vr_foveated_debug.value != 0.f && !sameSetup;
+    double     pixels[3];
+    computeRates(width, height, tw, th, lens, centre, inner, outer, texels.data(), report ? pixels : nullptr);
     qvk_image_write(texture, 0, layer, {0, 0, nx, ny}, texels.data(), nx);
     img = {width, height, samples, layer, lens, inner, outer, centre, texture};
-    if (vr_foveated_debug.value != 0.f && !sameSetup)
+    if (report)
     {
         if (!(qvk_device()->rate4 & samples))
         {
@@ -357,7 +378,7 @@ DensityZones runtimeZones(int level, float offsetDegrees)
     constexpr float highTopShift  = -0.25f;
     constexpr float degreesToEdge = 45.f;
     DensityZones    z;
-    const int       l = za::clamp(level, 0, 4);
+    const int       l = za::clamp(runtimeLevel(level), 0, 4);
     z.gain            = gains[l];
     z.focalY          = (l == 4 ? highTopShift : 0.f) + za::clamp(offsetDegrees, -30.f, 30.f) / degreesToEdge;
     return z;
@@ -435,8 +456,19 @@ void gazeTest_f()
     za::Vector<unsigned char> texels(static_cast<za::SizeT>(tiles) * tiles);
     double                    pixels[3];
     auto                      rateAt = [&](float x, float y)
-    { return texels[static_cast<za::SizeT>(y / tile) * tiles + static_cast<za::SizeT>(x / tile)]; };
+    { return texels[static_cast<za::SizeT>(y / tile) * tiles + static_cast<za::SizeT>(x / tile)] / 5; };
     const float tan30 = za::tan(glm::radians(30.f)) * 800.f;
+
+    const Zones performance = presetZones(true, performanceLevel);
+    computeRates(size, size, tile, tile, lens, lens.centre, performance.inner, performance.outer, texels.data(), pixels);
+    tally.check(rateAt(800.f + tan30, 800.f) == 0 && rateAt(1400.f, 800.f) == 1 && rateAt(1584.f, 1584.f) == 2,
+                name,
+                "Performance keeps the central 30 degrees sharp and reduces the outer two zones");
+    const auto fallback = runtimeZones(performanceLevel, 0.f);
+    const auto high     = runtimeZones(3, 0.f);
+    tally.check(fallback.gain == high.gain && fallback.focalY == high.focalY && runtimeLevel(performanceLevel) == 3,
+                name,
+                "Performance falls back to High on a runtime density map");
 
     // At the lens centre (no gaze): the rates as ever, from the view axis.
     computeRates(size, size, tile, tile, lens, lens.centre, 25.f, 40.f, texels.data(), pixels);
@@ -465,11 +497,15 @@ void gazeTest_f()
         const float         right = strtof(vr_mock_gaze.string, &end);
         const float         up    = end ? strtof(end, nullptr) : 0.f;
         const upscale::Lens live  = upscale::lens(0, size, size);
-        const glm::vec2 want = live.centre +
-                               glm::vec2{za::tan(glm::radians(right)), za::tan(glm::radians(up))} * live.pixelsPerTangent;
-        const float          was     = vr_foveated_gaze.value;
-        bool                 gazed   = false;
-        const Backend* const be      = backend();
+        // The mock pitches first, then yaws. Yaw shortens the forward component by cos(right).
+        const float     yawCos = za::cos(glm::radians(right));
+        const float     depth  = yawCos * za::cos(glm::radians(up));
+        const glm::vec2 slope{za::tan(glm::radians(right)), depth >= 0.2f ? za::tan(glm::radians(up)) / yawCos : 0.f};
+        const glm::vec2 want    = live.centre + slope * live.pixelsPerTangent;
+        const bool      inView  = depth >= 0.2f && want.x >= 0.f && want.x < size && want.y >= 0.f && want.y < size;
+        const float     was     = vr_foveated_gaze.value;
+        bool            gazed   = false;
+        const Backend* const be = backend();
         const bool           tracker = be && be->eyeTracking() == EyeTracking::Ready;
         Cvar_SetValueQuick(&vr_foveated_gaze, 0.f);
         const glm::vec2 off = fovealCentre(0, live, size, size, gazed);
@@ -487,7 +523,11 @@ void gazeTest_f()
                    live.centre.x,
                    live.centre.y);
         Con_Printf("%s: eye tracker %d, status \"%s\"\n", name, tracker ? 1 : 0, gazeStatus());
-        if (tracker)
+        if (tracker && !inView)
+        {
+            tally.check(!gazed && on == live.centre, name, "mock gaze outside the view uses the lens centre");
+        }
+        else if (tracker)
         {
             tally.check(gazed && za::abs(on.x - want.x) <= static_cast<float>(tileX()) &&
                             za::abs(on.y - want.y) <= static_cast<float>(tileY()),

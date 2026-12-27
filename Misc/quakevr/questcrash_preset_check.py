@@ -51,6 +51,12 @@ def main():
     check(mobile_text.count("put back as before the pick") == 1, "Mobile: exactly one pick put back (the 500 ms one)")
     check(mobile.get("reverted", {}).get("vr_normalmaps") == "0", "Mobile reverted: High put back to Low (vr_normalmaps 0)")
     check(mobile.get("prolow", {}).get("vr_shadow_dlights") == "0", "Mobile Quest 2/Pro: Low keeps shadowed dynamic lights off")
+    perf = mobile.get("perf", {})
+    check(perf.get("vr_xr_refresh_rate") == "120" and perf.get("vr_render_scale") == "1"
+          and perf.get("vr_xr_foveation") == "5", "Mobile keeps an explicit 120 Hz choice across a look change")
+    custom = mobile.get("custom", {})
+    check(custom.get("vr_xr_refresh_rate") == "90" and custom.get("vr_xr_foveation") == "3",
+          f"Mobile config repair stays at 90 Hz for a customized preset {custom}")
     o = mobile.get("oldcfg", {})
     check(o.get("r_oit") == "0" and o.get("vr_dynres") == "1" and o.get("vr_render_scale") in ("0.9", "0.75", "0.65")
           and o.get("vr_xr_foveation") in ("3", "1"),
