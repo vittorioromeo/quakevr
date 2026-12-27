@@ -7,10 +7,14 @@ QVR_STORE(0, rg32ui) writeonly uimage3D LightClusters;
 
 QVR_BLOCK
 {
-	mat4	TransposedProj;
-	mat4	View;
-	int		FirstSlice; // the second eye's: LIGHT_TILES_Z (lighting/cluster_image.glsl)
+	mat4	TransposedProj[2];
+	mat4	View[2];
 };
+
+// All lanes must reach the shared-memory barrier, even at the edge of the grid.
+#if LIGHT_TILES_X % 8 != 0 || LIGHT_TILES_Y % 8 != 0 || MAX_LIGHTS != 64
+#error A cluster group covers 8 x 8 tiles and loads up to 64 lights
+#endif
 
 shared vec4 local_lights[MAX_LIGHTS]; // xyz = view space pos; w = radius
 
@@ -20,7 +24,8 @@ vec3 cluster_half_size;
 
 vec4 ExtractFrustumPlane(int axis, float ndcval, float side)
 {
-	vec4 plane = TransposedProj[axis] - ndcval * TransposedProj[3];
+	uint eye = gl_WorkGroupID.z / LIGHT_TILES_Z;
+	vec4 plane = TransposedProj[eye][axis] - ndcval * TransposedProj[eye][3];
 	return inversesqrt(dot(plane.xyz, plane.xyz)) * side * plane;
 }
 
@@ -30,18 +35,13 @@ void ComputeClusterPlanes(uvec3 gid)
 	const float TileSizeY = 2.0 / float(LIGHT_TILES_Y);
 	float x0 = -1.0 + float(gid.x) * TileSizeX;
 	float y0 = -1.0 + float(gid.y) * TileSizeY;
-	float z0 = exp2((float(gid.z) - ZLogBias) / ZLogScale);
+	float z0 = exp2((float(gid.z % LIGHT_TILES_Z) - ZLogBias) / ZLogScale);
 	cluster_planes[0] = ExtractFrustumPlane(0, x0,             -1.0);      // left
 	cluster_planes[1] = ExtractFrustumPlane(0, x0 + TileSizeX,  1.0);      // right
 	cluster_planes[2] = ExtractFrustumPlane(1, y0,             -1.0);      // bottom
 	cluster_planes[3] = ExtractFrustumPlane(1, y0 + TileSizeY,  1.0);      // top
 	cluster_planes[4] = vec4(-1.0, 0.0, 0.0,  z0);                         // near
 	cluster_planes[5] = vec4( 1.0, 0.0, 0.0, -z0 * exp2(1.0 / ZLogScale)); // far
-}
-
-float PointPlaneDistance(vec3 p, vec4 plane)
-{
-	return dot(p, plane.xyz) + plane.w;
 }
 
 vec3 IntersectDepthPlane(vec3 dir, float depth)
@@ -67,66 +67,49 @@ void ComputeClusterExtents()
 
 bool LightTouchesCluster(vec4 l)
 {
-#if 1
 	vec3 delta = max(abs(l.xyz - cluster_center) - cluster_half_size, 0.0);
-	if (dot(delta, delta) >= l.w * l.w)
-		return false;
-#endif
-#if 0
-	for (int i = 0; i < 6; i++)
-		if (PointPlaneDistance(l.xyz, cluster_planes[i]) > l.w)
-			return false;
-#endif
-	return true;
+	return !(dot(delta, delta) >= l.w * l.w);
 }
 
 void main()
 {
 	uvec3 gid = gl_GlobalInvocationID;
-	if (any(greaterThanEqual(gid, uvec3(LIGHT_TILES_X, LIGHT_TILES_Y, LIGHT_TILES_Z))))
-		return;
 	uint numlights = NumLights;
 	if (numlights == 0u)
 	{
-		imageStore(LightClusters, ivec3(gid) + ivec3(0, 0, FirstSlice), uvec4(0u));
+		imageStore(LightClusters, ivec3(gid), uvec4(0u));
 		return;
 	}
-	uint groupsize = gl_WorkGroupSize.x * gl_WorkGroupSize.y * gl_WorkGroupSize.z;
-	uint numpasses = (numlights + (groupsize - 1u)) / groupsize;
-	uint i, j, ofs;
-	for (i = 0u, ofs = 0u; i < numpasses; i++, ofs += groupsize)
+	uint index = gl_LocalInvocationIndex;
+	if (index < numlights)
 	{
-		uint index = gl_LocalInvocationIndex + ofs;
-		if (index < numlights)
-		{
-			Light l = Lights[index];
+		Light l = Lights[index];
 // a spot light's bounding sphere
-			vec3 center = l.origin;
-			float radius = l.radius;
-			float s = length(l.spot.xyz);
-			if (s > 0.) // QVR: a spot light: the smallest sphere round its cone (out to its radius)
-			{
-				vec3 dir = l.spot.xyz / s;
-				float c = clamp((l.spot.w - 1.0) / s, 0.0, 1.0); // the cosine of the outer cone
-				float along = c >= 0.7071 ? l.radius / (2.0 * c) : l.radius * c;
-				radius = c >= 0.7071 ? along : l.radius * sqrt(1.0 - c * c);
-				center += dir * along;
-				radius = min(radius * 1.01 + 1.0, l.radius);
-			} // a spot light's bounding sphere
-			local_lights[index] = vec4((View * vec4(center, 1.0)).xyz, radius);
-		}
+		vec3 center = l.origin;
+		float radius = l.radius;
+		float s = length(l.spot.xyz);
+		if (s > 0.) // QVR: a spot light: the smallest sphere round its cone (out to its radius)
+		{
+			vec3 dir = l.spot.xyz / s;
+			float c = clamp((l.spot.w - 1.0) / s, 0.0, 1.0); // the cosine of the outer cone
+			float along = c >= 0.7071 ? l.radius / (2.0 * c) : l.radius * c;
+			radius = c >= 0.7071 ? along : l.radius * sqrt(1.0 - c * c);
+			center += dir * along;
+			radius = min(radius * 1.01 + 1.0, l.radius);
+		} // a spot light's bounding sphere
+		local_lights[index] = vec4((View[gid.z / LIGHT_TILES_Z] * vec4(center, 1.0)).xyz, radius);
 	}
-	memoryBarrierShared();
 	barrier();
 
 	ComputeClusterPlanes(gid);
 	ComputeClusterExtents();
 
+	uint i;
 	uint clustermask[MAX_LIGHTS / 32];
 	for (i = 0u; i < uint(clustermask.length()); i++) // GLSL ES: no implicit int to uint conversion
 		clustermask[i] = 0u;
 	for (i = 0u; i < numlights; i++)
 		if (LightTouchesCluster(local_lights[i]))
 			clustermask[i >> 5u] |= 1u << (i & 31u);
-	imageStore(LightClusters, ivec3(gid) + ivec3(0, 0, FirstSlice), uvec4(clustermask[0], clustermask[1], 0u, 0u));
+	imageStore(LightClusters, ivec3(gid), uvec4(clustermask[0], clustermask[1], 0u, 0u));
 }

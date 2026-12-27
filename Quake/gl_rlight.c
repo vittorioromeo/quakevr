@@ -245,6 +245,13 @@ their places are known by now.
 static void R_LightGridFill (const r_view_t *v, qvk_image image)
 {
 	qvk_cmd *c = qvk_stream_cmd (QVK_BEFORE);
+	const qvk_bind_image grid = {0, image, 0};
+	qvk_block_cluster_lights block = {0};
+	// One dispatch covers both eyes. Its only inputs are host data and its output is this view's own grid.
+	// Keep the full dependency for the test image, shared between views and frames.
+	const qvk_dispatch_desc d = {.program = QVK_CLUSTER_LIGHTS, .block = &block, .blocksize = sizeof (block), .images = &grid, .numimages = 1,
+		.x = LIGHT_TILES_X / 8, .y = LIGHT_TILES_Y / 8, .z = LIGHT_TILES_Z * v->eyes,
+		.apart = (qvk_image_info (image)->use & QVK_IN_TURNS) != 0};
 	int e, i;
 
 	VR_ProfileWorkBegin (c, "light clustering");
@@ -252,17 +259,13 @@ static void R_LightGridFill (const r_view_t *v, qvk_image image)
 	qvk_set_view (c, &v->set);
 	for (e = 0; e < v->eyes; e++)
 	{
-		const qvk_bind_image grid = {0, image, 0};
-		qvk_block_cluster_lights block = {.FirstSlice = e * LIGHT_TILES_Z};
-		const qvk_dispatch_desc d = {.program = QVK_CLUSTER_LIGHTS, .block = &block, .blocksize = sizeof (block), .images = &grid, .numimages = 1,
-			.x = (LIGHT_TILES_X+7)/8, .y = (LIGHT_TILES_Y+7)/8, .z = LIGHT_TILES_Z}; // (not `apart`, though each has slices of its own: the validation layer knows an image's level as one thing)
 		float proj[16], view[16];
 		R_EyeMatrices (v, e, proj, view);
 		for (i = 0; i < 16; i++)
-			((float *) block.TransposedProj)[i] = proj[((i & 3) << 2) | (i >> 2)];
-		memcpy (block.View, view, sizeof (view));
-		qvk_dispatch (c, &d);
+			block.TransposedProj[e][i] = proj[((i & 3) << 2) | (i >> 2)];
+		memcpy (block.View[e], view, sizeof (view));
 	}
+	qvk_dispatch (c, &d);
 	qvk_label_end (c);
 	VR_ProfileWorkEnd (c);
 }
