@@ -2647,3 +2647,19 @@ quest  vr_lines  -  -  PREMUL|RGBA|-|NONE|TRIANGLES  scene:RGBA8/D24S8/x1>RGBA8/
 quest  vr_lines  -  -  PREMUL|RGBA|-|NONE|TRIANGLES  scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped
 quest  vr_lines  -  -  ALPHA|RGBA|-|NONE|TRIANGLES  scene:RGBA16F/D24S8/x4/v1
 quest  vr_lines  -  -  PREMUL|RGBA|-|NONE|TRIANGLES  scene:RGBA16F/D24S8/x4/v1
+
+# Desktop water, retro and temporal motion variants observed on the firing range and campaign maps.
+play  ambwebs  -  -  ALPHA|RGBA|-|WEB|TRIANGLES  scene:RGBA16F/D32FS8/x1/v1
+play  grass  -  -  NONE|RGBA|-|BLADES|TRIANGLES  scene:RGBA16F/D32FS8/x1/v1
+play  grass_contact  -  -  MUL|RGBA|-|BLADES|TRIANGLES  scene:RGBA16F/D32FS8/x1/v1
+play  light_shafts  -  -  PREMUL|RGBA|-|VEC4_4|TRIANGLES  scene:R11G11B10F+RGBA32F/D32FS8/x1/v1
+play  sky_layers[DITHER=0]  -  -  NONE|RGBA|-|WORLD|TRIANGLES  scene:RGBA16F/D32FS8/x1/v1
+play  sun_volume_composite  -  -  PREMUL|RGBA|-|NONE|TRIANGLES  scene:RGBA16F/D32FS8/x1/v1
+play  tube  -  -  NONE|RGBA|-|NONE|TRIANGLES  scene:RGBA16F/D32FS8/x1/v1
+play  vr_particles[PARTICLE_FORM=3,PARTICLE_HALF=0,PARTICLE_TRIMMED=0,PARTICLE_WASTED=0]  -  -  PREMUL|RGBA|-|NONE|TRIANGLES  scene:RGBA16F/D32FS8/x1/v1
+play  vr_triangles[MODE=0,BLENDED=0,RETRO=0]  -  -  NONE|RGBA|-|GFX|TRIANGLES  scene:RGBA16F/D32FS8/x1/v1
+play  vr_triangles[MODE=1,BLENDED=1,RETRO=0]  -  -  ALPHA_ADD|RGBA|-|GFX|TRIANGLES  scene:RGBA16F/D32FS8/x1/v1
+play  vr_triangles[MODE=3,BLENDED=0,RETRO=0]  -  -  NONE|RGBA|-|GFX|TRIANGLES  scene:RGBA16F/D32FS8/x1/v1
+play  vr_triangles[MODE=4,BLENDED=0,RETRO=0]  -  -  NONE|RGBA|-|GFX|TRIANGLES  scene:RGBA16F/D32FS8/x1/v1
+play  world_decal_retro[OIT=0,DITHER=0,WORLD_ARRAYS=0]  -  1  NONE|RGBA|MOTION|WORLD|TRIANGLES  scene:R11G11B10F+RGBA32F/D32FS8/x1/v1
+play  world_decal_retro[OIT=0,DITHER=0,WORLD_ARRAYS=0]  0x40000000  1  NONE|RGBA|MOTION|WORLD|TRIANGLES  scene:R11G11B10F+RGBA32F/D32FS8/x1/v1
