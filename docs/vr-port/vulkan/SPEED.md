@@ -184,3 +184,113 @@ In the combined Quest 3 test at 90 Hz and 0.75× (`s27wide90`), the first ad_mag
 The shader list had restricted NIS to desktop even though the headset could request it. The mobile program now uses 32 × 12 blocks to fit in 16 KiB of workgroup memory. Signed tile origins preserve the filter border. Surplus invocations stop after the last group barrier. The desktop still uses 32 × 24. A desktop test that dispatched each kernel at the same resolution found six pixels with a one-step color difference in a 960 × 540 capture. Both passed the sharpness, HUD and scale tests.
 
 On Quest 3 the first working version with variable-index loops was extremely slow. In the short e1m1 check at 0.6×, expanding the fixed filter taps reduced median GPU span from 295.87 ms at 640 MHz to 12.69 ms at 492 MHz. App fps went from 3.37 to 71.40 at a 72 Hz target (`s27nisq3` and `s27nisq2`). The reference here is the looped Vulkan kernel. No default setting changed. Captures at 0.4×, 0.5×, 0.6×, 0.75×, 0.9×, 0.99× and native had both eyes present. Outside the NIS range the renderer retains its existing fallback.
+
+## Reusing data across eyes and frames
+
+The cluster grid for each eye has its own output. A single compute dispatch builds both when both sets of lighting inputs are ready. The sequential path keeps its original ordering when the views reuse the same storage. Three 900-frame launches per build on the 4090, with single-pass stereo and pass timings on, gave the following medians in ms (`s27_clustersPC`).
+
+| Scene | GPU light clustering, before → after | GPU 3D, before → after |
+| --- | ---: | ---: |
+| 48 combatants | 0.0079 → 0.0009 | 2.776 → 2.762 |
+| Combined stress | 0.0105 → 0.0021 | 4.441 → 4.426 |
+
+For soft lines and points the GPU now expands one 64-byte record into a quad. The CPU used to build six 40-byte vertices for each eye. A frame and mutation check lets the second eye use an unchanged upload from the first. In the particularly heavy 48-combatant hit-zone, grab and disarm debug view, three runs per build gave 41.80 → 25.33 ms per frame for expansion on the GPU. Two more per build gave 25.12 → 22.32 ms for sharing uploads (`s27_lineBusy`, `s27_lineReuse`). These are debug-overlay numbers. Ordinary gameplay has far fewer lines. Desktop, overlay and emulated mobile comparisons passed 114 pictures in total.
+
+Characters can share the same starting bone transforms. The cache matches the immutable rig, all pose keys and exact interpolation inputs before entity-specific animation. Recomputing every hit in verification builds gave identical bone data for 21,499 hits on Quest and 6,471 on PC. The two-seat test passed 4 checks, the AD rigs passed 65, and all 32 comparison pictures passed. With the verification removed, the separate Quest profiler run showed armed relink time falling from 0.83 to 0.72 ms in ad_magna and 0.58 to 0.53 ms in the fight. At 90 Hz, 0.75×, reversing the build order gave whole-frame CPU busy medians of 11.18 → 11.12 and 6.62 → 6.54 ms, respectively, averaged over two launches per build (`s27scopePose`, `s27armBack`). The earlier run included a lower CPU frequency on the baseline.
+
+## Attachments, pipelines and tests
+
+The temporal resolve reads the stencil bits directly. Only DLSS still needs a separate reactive mask. For single-sample refraction with order-independent transparency, the shader can read the finished opaque scene while the pass writes accumulation and revealage. MSAA keeps its resolve. A 1680 × 1760 test with both features active eliminated 12,042,240 bytes of opaque color storage and 3,096,576 bytes of mask storage. That frees 14.4 MiB inside the allocator. The total size of its driver allocations stayed the same. The 4090's median GPU time changed by less than 0.01 ms in each of the three scenarios (`s27_passB`).
+
+Both temporal tests compared motion, history and reactive pixels against the reference. The headset test also compared SpaceWarp output. All 79 water, AA and multiview pictures passed, as did 84 pass combinations each on desktop and emulated mobile. The later warm-list comparison had six differences, all from one animated lava scene. Two independent recaptures passed against the earlier image, one with identical left-eye pixels and the other within one color step.
+
+The shader review covered the shared prelude and all shader directories. Static SPIR-V counts helped find candidates. Timing on the target hardware decided which changes to retain. The review also caught concurrent writes in the recording self-test. A single invocation now writes each output word.
+
+* [Godot's pipeline compilation monitors](https://docs.godotengine.org/en/stable/tutorials/performance/pipeline_compilations.html) separate loading work from first-use compilation during play. Tracking the latter here identified 14 common missing desktop combinations, accounting for 38 first-use events across the captures. The repeated firing-range run had no misses. A later headset run identified three additional direct-view combinations, including a blended overlay and IQM gore. All three are in the warm list now.
+* [Khronos on descriptor management](https://docs.vulkan.org/samples/latest/samples/performance/descriptor_management/README.html) discusses sharing buffers and reducing descriptor work. A trial grouping 64 model records per page removed most descriptor pushes but cost about 0.07 ms of CPU time in the combat and combined runs. It was discarded.
+* [Khronos on pipeline barriers](https://docs.vulkan.org/samples/latest/samples/performance/pipeline_barriers/README.html) explains how dependencies affect overlap. Submitting world culling earlier helped the first Quest fight comparison. Reversing the run order erased the gain and increased missed frames, so that submission stays batched.
+* [Meta on fixed foveation](https://developers.meta.com/vr/essentials/fixed-foveated-rendering/) recommends measuring on the target headset. On Quest 3, in one frozen fight at 1× and 120 Hz, switching off foveation raised GPU span from about 10.4 ms to 19.6 ms. These short diagnostic blocks in `s27diagt1` identify shading pressure. They do not predict the average rate during a level.
+
+## Foveation and headset rates
+
+The Quest 3 120 Hz preset is opt-in. It requests 120 Hz and starts at full scale, with dynamic resolution. On hardware with a fragment shading rate attachment, Performance uses a 30° full-rate radius, compared with 35° on High. Both use a second boundary at 50°. Other presets keep their previous boundaries. The runtime foveation fallback uses High. A failed refresh-rate request is retried at a limited rate.
+
+The 35°, 32°, 30°, 28°, 25° sweep in both directions gave GPU spans of 11.05 → 9.55 ms in the paused fight and 8.45 → 7.98 in the hub going from 35° to 30° (s27zones1). The cost is a coarser ring in the periphery. At 1680 × 1760, 0.53% and 0.51% of the hub's eye pixels changed by more than 16/255 in at least one channel. Repeating High changed 0.024% and 0.004%. In the fight these were 1.32% and 1.20% against repeat differences of 0.81% and 0.67% (s27zone120). Judge the ring in a headset, especially in peripheral text and fencing.
+
+* [Khronos' dynamic shading rate sample](https://docs.vulkan.org/samples/latest/samples/extensions/fragment_shading_rate_dynamic/README.html) uses compute to generate the rates. For a changing gaze on desktop we write directly into the rate attachment when the device supports the full image usage. The other path reuses tile calculations across columns and rows on the CPU. An exhaustive comparison over 5,100 cases matched 102,902,009 tiles. The GPU version matched 80 captured maps, including gaze at the edges and partial tiles. In four alternating pairs with gaze moving every frame at 2048, the desktop main-thread median was 1.05 → 1.01 ms in a quiet scene and essentially unchanged in combat (s27_fsrFinal).
+* [Qualcomm's per-view rendering techniques](https://www.qualcomm.com/developer/blog/2023/10/reducing-rendering-work-and-memory-operations-stereoscopic-scenes-new-multiview-extensions) suit different eye rectangles. On this headset the common projection would add roughly 408 pixels across a 1680-wide image. Our [Quest probe](PROBES.md) found increasing costs for separate viewports as the triangle count rose. The current projection and viewports stay.
+* [vkQuake's releases](https://github.com/Novum/vkQuake/releases) describe reducing draws by grouping geometry. In the Quest comparison alternating grouped and individual world draws, the grouped path gave about 8.86 ms of GPU time against 9.71 in AD Magna and 8.43 against 8.60 in the hub. The fight was mixed (s27arr1).
+
+### What the Quest 3 sustained
+
+The budget is 8.33 ms at 120 Hz and 11.11 ms at 90 Hz. CPU and GPU timelines overlap. Either can limit throughput. The app rate and skipped OpenXR periods show delivery more directly than the median render time.
+
+The first sweep of **all 30 campaign entrances** used the 90 Hz graphics preset forced to 120 Hz at fixed 1×, with AI running. Each map averaged 119.59–119.98 fps. There were 68 skipped XR periods across all maps and at most 15 on one map (s27c01 to s27c06, ThinLTO). These are stationary views.
+
+At 0.75×, 90 Hz, the same build gave these results with AI running (s27workAD). The two rows for Magna use the same level.
+
+| AD workload | App fps | GPU p50 ms | CPU busy p50 ms |
+| --- | ---: | ---: | ---: |
+| Sepulcher entrance | 89.72 | 6.14 | 7.50 |
+| Tears entrance | 89.79 | 4.45 | 7.63 |
+| Magna entrance | 85.94 | 7.63 | 10.43 |
+| Magna with every monster awake | 38.63 | 15.70 | 24.40 |
+
+Physics alone averaged 10.98 ms in the last case. Reducing the number of shaded pixels cannot recover this CPU time.
+
+### Quest 3 120 Hz preset and motion
+
+The opt-in preset uses a different foveation radius. Each row here comes from one live 120 Hz run at fixed scale and one with dynamic resolution (s27p120Lfix and s27p120Ldyn). Both used the same ThinLTO package, controller poses, ordinary monster AI and the explicit quest_preset_quest3_120.cfg file. SpaceWarp was off.
+
+| Scene | Fixed 1× fps | Dynamic fps | Scale seen in dynamic run | Fixed CPU / GPU p50 ms |
+| --- | ---: | ---: | ---: | ---: |
+| E1M1 entrance | 119.97 | 119.97 | 1.00 | 3.57 / 5.01 |
+| E3M6 entrance | 119.77 | 119.89 | 1.00 | 4.99 / 6.30 |
+| Hub | 109.50 | 119.47 | 0.80 | 4.58 / 8.07 |
+| Staged fight | 97.38 | 117.56 | 0.55–0.65 | 6.80 / 9.18 |
+
+The route tests use the desktop flight coordinates with enemies active, god mode and noclip. A human player's timing, turns and interactions will differ. The app rate covers all the recorded periods, including stutters. Each route uses three blocks, about 40 seconds on the 120 Hz display and about 30 at 90 Hz.
+
+| Camera route | Requested Hz | Fixed scale | App fps | Skipped periods | CPU / GPU p50 ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| E1M1 | 120 | 1.00 | 119.78 | 8 | 4.79 / 5.42 |
+| E3M6 | 120 | 1.00 | 117.72 | 73 | 5.14 / 5.63 |
+| E4M8 | 120 | 1.00 | 119.33 | 25 | 4.93 / 5.58 |
+| AD Tears | 90 | 0.75 | 75.98 | 328 | 12.35 / 5.42 |
+| AD Sepulcher | 90 | 0.75 | 88.43 | 36 | 8.46 / 5.26 |
+
+These fixed-scale runs were s27route0 and s27routeAD. The second AD run on the next build (s27routeADfinal) gave 77.28 and 88.27 fps. In Tears the CPU exceeded its 11.11 ms budget in 1,551 of 2,462 samples in the first run. Lowering the render scale alone leaves most of that CPU load in place.
+
+Dynamic resolution in a new build encountered a 691 ms frame on the first E1M1 run (111.67 fps). The shader pack had changed, invalidating the saved pipeline cache. Sequencing the maps in reverse with the cache warm gave 119.15 in E4M8, 116.47 in E3M6 and 119.77 in E1M1 (s27route1 and s27route2). Startup and cached performance both matter. The 120 Hz preset is useful for the campaign. It cannot guarantee 120 Hz in every room or fight.
+
+## Desktop comparison after integration
+
+On the RTX 4090, pc_ab run s27pcbody alternated the OpenGL reference and the optimized Vulkan build at e9d553ea4c. Each entry is the median of three launches per renderer, 900 frames per launch. The first five scenes use mock stereo at 2048 per eye. The last two have a 90 fps cap. Lower is better. The GPU column measures the 3D work.
+
+| Scene | Frame p50 ms, GL → Vulkan | Frame p99 ms | CPU p50 ms | GPU p50 ms |
+| --- | ---: | ---: | ---: | ---: |
+| E1M1, quiet | 1.84 → 1.05 | 2.31 → 2.62 | 0.98 → 0.98 | 1.29 → 0.92 |
+| 48 combatants | 5.33 → 4.10 | 6.64 → 6.37 | 5.25 → 4.03 | 3.30 → 2.94 |
+| Dense particles | 4.40 → 3.08 | 6.15 → 6.57 | 2.90 → 2.99 | 3.48 → 2.68 |
+| Combined stress | 9.96 → 9.13 | 11.46 → 11.27 | 9.88 → 9.06 | 5.43 → 4.62 |
+| E1M1, fight | 3.15 → 2.57 | 4.10 → 3.81 | 3.07 → 2.50 | 1.71 → 1.21 |
+| Flat, quiet | 11.11 → 11.11 | 11.18 → 11.28 | 1.10 → 1.15 | 0.41 → 0.25 |
+| Flat, fight | 11.11 → 11.11 | 11.21 → 11.19 | 2.06 → 2.31 | 0.61 → 0.36 |
+
+The two mock stereo p99 regressions recurred in all three pairs. In both scenes, the separate CPU and GPU p99 times improved. In flat play the cap dominates the frame time and there is a small increase in median CPU time. A real PC headset has its own frame scheduling and compositor.
+
+## Direct views and model data
+
+A direct eye view skipped the end of postprocessing, including the trim of unused targets. The once-per-frame cleanup now runs regardless of how the image reached the headset. On the mobile path at a mock eye size of 1024, switching from 0.75× with TAA and upscaling back to direct 1× released 27 MiB of temporal histories, 32 MiB of model positions and a 4 MiB upscaled image. All 63 MiB were still live before the fix after 400 waits. Driver blocks fell by 32 MiB. Turning TAA back on recreated the histories. Desktop, emulated mobile and flat temporal comparisons passed.
+
+Unreferenced MD3 vertices must not shift later surfaces. A test read back indices 0, 1, 2, 4, 5, 6 in a two-triangle model with six packed vertices. Advancing by the packed count gives 0 through 5. In multiview the first view now writes the shared model positions. When separate eye passes are used, each still records the models it sees, including objects visible to just one eye.
+
+## Image and platform checks on the integrated tree
+
+The earlier H3 captures were made before changes to the test hall and the portal on next. Direct comparison with those captures failed 112 desktop and 117 mobile pictures. Running the saved 0ef0d31cea client with the current game files isolated the effect of those content changes.
+
+* 291 of 295 desktop pictures matched. The reference emitted extra loading frames, so its six loading pictures were recaptured separately.
+* 297 of 301 emulated mobile pictures matched.
+* In both comparisons the four remaining differences were the front and side views of the hub portal in each eye. The images showed the new portal rim and lighting. Repeating the portal and loading tests against f430d6cab4, which already includes that change, passed 10 of 10 pictures on each path. This accounts for all 602 captures using two reference versions.
+
+The eight core self-test groups passed on Windows, the mobile profile and Linux lavapipe. On Linux the window test also passed loss and recreation of the surface, and three screenshots matched the corner checks. The Windows validation run captured 61 images in 12 scenes. All 12 reported zero errors under the existing message filter. One temporal scene counted 4,630 heuristic depth/stencil and model-position overlaps separately. Android ThinLTO passed all 37 package checks. The Android package was built for local headset measurement.

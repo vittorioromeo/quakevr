@@ -1,5 +1,8 @@
 # Quake VR UNLEASHED: Vulkan migration handoff
 
+**Historical snapshot from 00:50 on 27 December.** This predates the integration of the outstanding changes on next and the overnight optimization work.
+See [SPEED.md](SPEED.md) for measurements and test details. The branch state, remaining work and instructions below describe the earlier session.
+
 Written 2026-12-27, 00:50. **Start in `C:/OHWorkspace/qvr-agents/vulkan` on `agent/vulkan`.** The user asked for all work to stop and for this
 handoff, to save usage. Nothing is running: no game, build, headset job or worker. The headset's lock is free and its clock pin is cleared.
 
