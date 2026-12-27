@@ -29,6 +29,8 @@
 #include "vr_mem.hpp"
 #include "glquake.h"
 
+#include "Zancle/Base/Ctzll.hpp"
+#include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
@@ -56,18 +58,62 @@ struct FloorLine
     float           down = 0.f;
     trace_t         tr{};
 };
+// Each group covers 64 successive boxes. Only a brush in both the X and Y
+// band can meet a vertical line. The outer bands extend to infinity.
+struct BrushBands
+{
+    za::U64 bits[2][64]{};
+};
+
 struct FloorLines
 {
     za::Vector<FloorLine>            slots;   // a slot per entity (by its address), blobSlots of them once used
     za::Vector<worldtrace::BrushBox> brushes; // the moving brush models, gathered at each build()
+    za::Vector<BrushBands>           bands;
+    za::Vector<worldtrace::BrushBox> nearby;
     auto                             members()
     {
-        return mem::list(slots, brushes);
+        return mem::list(slots, brushes, bands, nearby);
     }
 };
 mem::Cache<FloorLines> floorLines{"blob shadows",
                                   mem::MapChange}; // seat-shared: a memo of lines through the world (the same for every seat)
 constexpr za::SizeT blobSlots = 1024;              // a power of two
+
+int brushBand(float v)
+{
+    return static_cast<int>(za::clamp(v * (1.f / 128.f) + 32.f, 0.f, 63.f));
+}
+
+void indexBrushes(int visible)
+{
+    const auto& boxes = floorLines.brushes;
+    auto&       bands = floorLines.bands;
+    bands.clear();
+    if (boxes.size() < 16 || visible < 16 || (r_perf_mask & 1))
+    {
+        return;
+    }
+    bands.assign((boxes.size() + 63) / 64, BrushBands{});
+    for (za::SizeT i = 0; i < boxes.size(); ++i)
+    {
+        const auto&   box = boxes[i];
+        const za::U64 bit = za::U64{1} << (i % 64);
+        for (int axis = 0; axis < 2; ++axis)
+        {
+            if (!(box.mins[axis] <= box.maxs[axis]))
+            {
+                bands.clear();
+                return;
+            }
+            const int last = brushBand(box.maxs[axis]);
+            for (int b = brushBand(box.mins[axis]); b <= last; ++b)
+            {
+                bands[i / 64].bits[axis][b] |= bit;
+            }
+        }
+    }
+}
 
 trace_t floorLine(const entity_t* key, const glm::vec3& from, float down)
 {
@@ -90,7 +136,31 @@ trace_t floorLine(const entity_t* key, const glm::vec3& from, float down)
         slot.down = down;
         slot.tr   = worldtrace::worldOnly(from, to);
     }
-    return worldtrace::withBrushBoxes(slot.tr, from, to, floorLines.brushes);
+    if (slot.tr.startsolid)
+    {
+        return slot.tr;
+    }
+    if (floorLines.bands.empty() || from.x != to.x || from.y != to.y)
+    {
+        return worldtrace::withBrushBoxes(slot.tr, from, to, floorLines.brushes);
+    }
+
+    // Keep brush order for equal hit fractions. The original box and hull
+    // tests below still decide every hit, including on the band boundaries.
+    auto&     nearby = floorLines.nearby;
+    const int x      = brushBand(from.x);
+    const int y      = brushBand(from.y);
+    nearby.clear();
+    za::SizeT base = 0;
+    for (const BrushBands& group : floorLines.bands)
+    {
+        for (za::U64 bits = group.bits[0][x] & group.bits[1][y]; bits != 0; bits &= bits - 1)
+        {
+            nearby.pushBack(floorLines.brushes[base + static_cast<za::SizeT>(ZA_CTZLL(bits))]);
+        }
+        base += 64;
+    }
+    return nearby.empty() ? slot.tr : worldtrace::withBrushBoxes(slot.tr, from, to, nearby);
 }
 
 // A disc on the floor below `from`, fading with the height above it beyond `lift` (gone at
@@ -136,7 +206,9 @@ void blob(const glm::vec3& from,
 // Quake marks as casting no shadow, not see-through ones.
 void entityBlobs()
 {
-    for (int i = 0; i < cl_numvisedicts; i++)
+    const int visible = cl_numvisedicts;
+    indexBrushes(visible);
+    for (int i = 0; i < visible; i++)
     {
         const entity_t* e = cl_visedicts[i];
         // Alias models, and the brush models of ammo and health boxes (maps/b_*.bsp).
