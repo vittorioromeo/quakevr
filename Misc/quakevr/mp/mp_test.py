@@ -5043,6 +5043,14 @@ def limbrip(s):
         took = len(re.findall(r"handslot: main hand takes vr_limb", text))
         s.check("a limb in a hand after it: %d" % (label == "zombie"), took == (label == "zombie"), "%d" % took)
         if label == "zombie":
+            for inst, name in ((a, "the host"), (b, "B")):  # (limbstream: the torn end pours blood at both)
+                mark = inst.mark()
+                inst.cmd("vr_limb_streams")
+                end, _ = inst.wait(r"limb streams: \d+", 20, mark, "%s's limb streams" % name)
+                pours = re.search(r"limb stream \d+ \S+: strength ([\d.]+), (\d+) points, starts ([\d.]+) units off the limb.*?"
+                                  r"along the way out (-?[\d.]+)", " ".join(" ".join(inst.lines[mark:end + 1]).split()))
+                s.check("the torn arm pours blood out of its end at %s" % name, pours is not None and float(pours[1]) > 0.05 and
+                        int(pours[2]) > 0 and float(pours[3]) <= 1.0 and float(pours[4]) > 0.8, pours[0][:200] if pours else "none")
             limb_of_guest(s, srv, a, b, eb)
         # (The hand drawn back: left out ahead of him, it struck the next one as he was put before it.)
         b.cmd("vr_mock_hand_glide 0; vr_mock_button main grip 0; vr_mock_hand main 0.3 0.8 -0.1 0 0 0")
