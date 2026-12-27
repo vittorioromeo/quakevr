@@ -1,0 +1,36 @@
+// The glow samples the small levels of a text board. A linear blit can miss an entire
+// stroke when an odd side shrinks. Integrate the footprint over the source texels instead.
+layout(local_size_x = 8, local_size_y = 8) in;
+QVR_STORE(0, rgba8) readonly image2D Board;
+QVR_STORE(1, rgba8) writeonly image2D Smaller;
+
+// For 2n+1 source texels and n destinations, footprint i covers parts of three
+// texels in the ratio (n-i) : n : (i+1). On a paired even axis the reference
+// filter straddles the boundary at 2i, clamping the first pair to the edge.
+vec3 weights(int size, int i)
+{
+    if (size == 1)
+        return vec3(1, 0, 0);
+    if ((size & 1) == 0)
+        return vec3(0.5, 0.5, 0);
+    int n = size / 2;
+    return vec3(n - i, n, i + 1) / float(size);
+}
+
+void main()
+{
+    ivec2 at = ivec2(gl_GlobalInvocationID.xy);
+    if (any(greaterThanEqual(at, imageSize(Smaller))))
+        return;
+    ivec2 size = imageSize(Board);
+    vec3 wx = weights(size.x, at.x);
+    vec3 wy = weights(size.y, at.y);
+    ivec2 odd = size & 1;
+    ivec2 start = at * 2 + odd - 1;
+    ivec2 taps = min(size, 2 + odd);
+    vec4 result = vec4(0);
+    for (int y = 0; y < taps.y; ++y)
+        for (int x = 0; x < taps.x; ++x)
+            result += imageLoad(Board, max(start + ivec2(x, y), ivec2(0))) * (wx[x] * wy[y]);
+    imageStore(Smaller, at, result);
+}

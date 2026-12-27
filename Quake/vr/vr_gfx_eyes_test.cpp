@@ -660,6 +660,17 @@ void canvases(testkit::Tally& t)
         }
     }
     t.check(centred, testName, "an odd-width panel keeps its mip rows centred");
+    // At 5 by 4 the first output texel covers 2.5 columns. The even axis
+    // clamps both taps to row zero, giving a one-pixel stroke a weight of 2/5.
+    t.check(canvas.ensure(5, 4, {.mipmaps = true, .stored = true}, "vr_gfx_eyes_test board"), testName, "a text board");
+    begin2D(canvas, 5, 4);
+    paint(0.f, 0.f, 1.f, 1.f, glm::vec3{0.f});
+    paint(0.f, 0.f, 0.2f, 0.25f, red);
+    end2D();
+    t.check(is(canvas.image, 1, 0, 0, 102, 0) && is(canvas.image, 1, 1, 0, 0, 0) && is(canvas.image, 1, 0, 1, 0, 0),
+            testName,
+            "a stroke survives an odd text board reduction");
+
     canvas.destroy();
     panel.destroy();
     inner.destroy();

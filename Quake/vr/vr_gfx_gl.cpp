@@ -1183,6 +1183,44 @@ void beginPass(CanvasPass& p, const RenderTarget& target, qvk_stream stream, con
     }
 }
 
+// Text boards opt into storage so their odd levels can use the area filter.
+// Keep the large even reductions on the blitter, and ordinary canvases on the single mip chain.
+void canvasMips(qvk_cmd* c, qvk_image image)
+{
+    const qvk_image_desc& d = *qvk_image_info(image);
+    if (!(d.use & QVK_STORED) || d.format != QVK_RGBA8)
+    {
+        qvk_mips(c, image, -1);
+        return;
+    }
+    int w = d.width;
+    int h = d.height;
+    for (int level = 1; level < d.levels; ++level)
+    {
+        const int dw = za::max(1, w / 2);
+        const int dh = za::max(1, h / 2);
+        if ((w > 1 && (w & 1)) || (h > 1 && (h & 1)))
+        {
+            const qvk_bind_image    images[]{{0, image, level - 1}, {1, image, level}};
+            const qvk_dispatch_desc reduce{
+                .program   = QVK_BOARD_MIP,
+                .images    = images,
+                .numimages = 2,
+                .x         = static_cast<uint32_t>((dw + 7) / 8),
+                .y         = static_cast<uint32_t>((dh + 7) / 8),
+                .z         = 1,
+            };
+            qvk_dispatch(c, &reduce);
+        }
+        else
+        {
+            qvk_scale(c, image, level, 0, {0, 0, dw, dh}, image, level - 1, 0, {0, 0, w, h}, true);
+        }
+        w = dw;
+        h = dh;
+    }
+}
+
 void endPass(CanvasPass& p)
 {
     R_EndPass(p.c);
@@ -1190,7 +1228,7 @@ void endPass(CanvasPass& p)
     {
         qvk_cmd* const c = qvk_stream_cmd(p.stream);
         VR_ProfileWorkBegin(c, "canvas mips");
-        qvk_mips(c, p.mipmapped, -1);
+        canvasMips(c, p.mipmapped);
         VR_ProfileWorkEnd(c);
     }
     p = {};

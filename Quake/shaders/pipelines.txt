@@ -2619,3 +2619,5 @@ quest  alias[OIT=1,MODE=0,ALPHATEST=0,POSEVERTTYPE=0]                           
 quest  world[OIT=0,DITHER=0,MODE=0,WORLD_ARRAYS=0]                                 0x800000c0  1    NONE|RGBA|-|WORLD_DECALS|TRIANGLES         scene:R11G11B10F/D24S8/x4/v1           # desktop and mobile graphics tests
 quest  world[OIT=0,DITHER=0,MODE=0,WORLD_ARRAYS=1]                                 0x800000c0  1    NONE|RGBA|-|WORLD_DECALS|TRIANGLES         scene:R11G11B10F/D24S8/x4/v1           # desktop and mobile graphics tests
 quest  alias_opaque[MODE=0,POSEVERTTYPE=0]                                         0x84020061  1    NONE|RGBA|-|MDL|TRIANGLES                  scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/rate/flipped # Quest 3, 72 and 90 Hz presets
+play   board_mip                                                                   -           -    -                                          dispatch                               # odd-sized text boards
+quest  board_mip                                                                   -           -    -                                          dispatch                               # odd-sized text boards

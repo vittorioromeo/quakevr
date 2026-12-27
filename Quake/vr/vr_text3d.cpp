@@ -1466,7 +1466,7 @@ void drawBoardImage(gfx::RenderTarget& target,
     const float fit   = za::sqrt(boardTexels / static_cast<float>(width * height));
     const int   scale = za::clamp(static_cast<int>(fit), 2, 8);
     worldImageDraws++;
-    if (!target.ensure(width * scale, height * scale, gfx::RenderTargetFormat{.mipmaps = true}, name))
+    if (!target.ensure(width * scale, height * scale, gfx::RenderTargetFormat{.mipmaps = true, .stored = true}, name))
     {
         Con_Warning("VR: a board's framebuffer is incomplete (%s)\n", name);
         return;
