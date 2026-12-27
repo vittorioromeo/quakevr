@@ -40,6 +40,7 @@ VR: With leg trackers on, swing your shin low across the grunt's legs: every tim
 VR: With leg trackers on, crouch and sweep one leg low and wide at the grunt: it is swept off its feet. {tags:vr,body,enemies} {test:leg_strikes}
 VR: With leg trackers on, raise your knee and stamp on the body at your feet: a thud, blood and a push each time. {tags:vr,body,enemies} {test:leg_stomp}
 VR: With leg trackers on, step towards, back from and around the grunt at your usual pace: no kick and no sweep ever goes off. {tags:vr,body,enemies} {test:leg_strikes}
+VR: Squat, or lift a knee with leg trackers on, and look down at your leg: it bends at the knee, with a full kneecap, instead of curving along its length. {tags:vr,body} {test:body_knee}
 
 [4. Bots and the wrist display]
 
