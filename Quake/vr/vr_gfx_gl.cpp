@@ -12,6 +12,7 @@
 #include "q_version.h"
 #include "r_passes.h"
 #include "screen.h"
+#include "sys.h"
 #include "vid.h"
 #include "wad.h"
 
@@ -427,6 +428,47 @@ void draw(za::Span<const Vertex> triangles, const glm::mat4& mvp, const State& s
     {
         const qvk_range vertices = qvk_upload(triangles.data(), static_cast<uint32_t>(triangles.sizeBytes()));
         drawVertices(open, vertices, triangles.size(), mvp, state, texture);
+    }
+}
+
+SoftLine* beginSoftLines(qvk_range& range, za::U32 count)
+{
+    static_assert(sizeof(SoftLine) == 64);
+    if (count > UINT32_MAX / sizeof(SoftLine))
+    {
+        Sys_Error("Too many lines for one upload (%u)", count);
+    }
+    range = qvk_upload(nullptr, count * sizeof(SoftLine));
+    return static_cast<SoftLine*>(qvk_ptr(range));
+}
+
+void drawSoftLines(qvk_range lines, const glm::vec3& eye, bool depthTest, bool additive)
+{
+    if (lines.size == 0)
+    {
+        return;
+    }
+    if (const Open open = openPass("lines"); open.c)
+    {
+        qvk_block_vr_lines block{};
+        setMvps(block.Mvps, sceneViewProjection(), false, open.view);
+        setFlatFov(block, true);
+        store4(block.Params, glm::vec4{eye, 0.f});
+        block.Band[0] = -1.f;
+        block.Band[1] = 2.f;
+
+        qvk_state state = stateOf(QVK_VR_LINES,
+                                  QVK_V_NONE,
+                                  additive ? QVK_BLEND_PREMUL : QVK_BLEND_ALPHA,
+                                  QVK_CULL_NONE,
+                                  depthTest ? QVK_Z_TEST : QVK_Z_OFF);
+        state.topology  = QVK_TRIANGLE_STRIP;
+        const qvk_bind records{0, lines};
+        qvk_draw_desc  d = drawOf(state, block, 4);
+        d.storage        = &records;
+        d.numstorage     = 1;
+        d.instances      = lines.size / sizeof(SoftLine);
+        qvk_draw(open.c, &d);
     }
 }
 

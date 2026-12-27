@@ -6,13 +6,11 @@
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
 #include <glm/mat4x4.hpp>
-#include <glm/geometric.hpp>
 #include "vr_hash.hpp"
 #include "vr_profile.hpp"
 #include "vr_seat_dispatch.hpp"
 
 #include "Zancle/Container/Vector.hpp"
-#include "Zancle/Math/Fabs.hpp"
 
 
 namespace qvr::lines
@@ -34,10 +32,32 @@ struct Line
 // splitfix3: one queue a seat (each seat's pass queues its own and draws its own: one for all, seat 2's tile drew seat
 // 1's lines again, his flatscreen Show Hit Zones round seat 2's own eye). What is queued outside the seats' passes is
 // seat 1's (the frame's setup: a headset's, one seat).
+struct LineBatch
+{
+    za::U32   counts[2]{}; // alpha, additive
+    qvk_range records[2]{};
+    za::U64   frame{};
+    bool      ready{};
+};
+
 struct SeatLines
 {
     za::Vector<Line>        queue;
-    za::Vector<gfx::Vertex> surfaces[2]; // scene, xray
+    za::Vector<gfx::Vertex> surfaces[2];  // scene, xray
+    LineBatch               batches[3]{}; // eye, scene, over the scene
+
+    LineBatch& batch(bool scene, bool over)
+    {
+        return batches[over ? 2 : scene ? 1 : 0];
+    }
+
+    void add(const Line& line)
+    {
+        queue.pushBack(line);
+        LineBatch& b = batch(line.scene, line.over);
+        ++b.counts[line.additive];
+        b.ready = false;
+    }
 };
 // clear() empties every slot once per frame, keeping the allocated buffers.
 seat::PerSeat<SeatLines, seat::Lifetime::Managed, seat::Replication::Local> seatLines;
@@ -47,54 +67,42 @@ seat::PerSeat<SeatLines, seat::Lifetime::Managed, seat::Replication::Local> seat
     return seatLines.get(seat::currentCtx());
 }
 
-// Blended over the scene [0], added onto it [1]; uv -1..1 across the width (and along a point):
-// the soft edge.
-za::Vector<gfx::Vertex> vertices[2];
-
-void quad(za::Vector<gfx::Vertex>& out, const glm::vec3 (&p)[4], const glm::vec4 (&c)[4], const glm::vec2 (&uv)[4])
-{
-    for (int i : {0, 1, 2, 0, 2, 3})
-    {
-        out.pushBack({p[i], uv[i], c[i]});
-    }
-}
-
 } // namespace
 
 void lineImpl(const glm::vec3& a, const glm::vec3& b, float width, const glm::vec4& colorA, const glm::vec4& colorB)
 {
-    mine().queue.pushBack({a, b, width, colorA, colorB, false});
+    mine().add({a, b, width, colorA, colorB, false});
 }
 
 void pointImpl(const glm::vec3& p, float size, const glm::vec4& color)
 {
-    mine().queue.pushBack({p, p, size, color, color, true});
+    mine().add({p, p, size, color, color, true});
 }
 
 // Premultiplied blending with no alpha adds the colour.
 void glow(const glm::vec3& a, const glm::vec3& b, float width, const glm::vec4& colorA, const glm::vec4& colorB)
 {
-    mine().queue.pushBack({a, b, width, {glm::vec3{colorA}, 0.f}, {glm::vec3{colorB}, 0.f}, false, true});
+    mine().add({a, b, width, {glm::vec3{colorA}, 0.f}, {glm::vec3{colorB}, 0.f}, false, true});
 }
 
 void glowPoint(const glm::vec3& p, float size, const glm::vec4& color)
 {
-    mine().queue.pushBack({p, p, size, {glm::vec3{color}, 0.f}, {glm::vec3{color}, 0.f}, true, true});
+    mine().add({p, p, size, {glm::vec3{color}, 0.f}, {glm::vec3{color}, 0.f}, true, true});
 }
 
 void sceneLineImpl(const glm::vec3& a, const glm::vec3& b, float width, const glm::vec4& colorA, const glm::vec4& colorB)
 {
-    mine().queue.pushBack({a, b, width, colorA, colorB, false, false, true});
+    mine().add({a, b, width, colorA, colorB, false, false, true});
 }
 
 void sceneGlow(const glm::vec3& a, const glm::vec3& b, float width, const glm::vec4& colorA, const glm::vec4& colorB)
 {
-    mine().queue.pushBack({a, b, width, {glm::vec3{colorA}, 0.f}, {glm::vec3{colorB}, 0.f}, false, true, true});
+    mine().add({a, b, width, {glm::vec3{colorA}, 0.f}, {glm::vec3{colorB}, 0.f}, false, true, true});
 }
 
 void sceneOverLine(const glm::vec3& a, const glm::vec3& b, float width, const glm::vec4& colorA, const glm::vec4& colorB)
 {
-    mine().queue.pushBack({a, b, width, colorA, colorB, false, false, true, true});
+    mine().add({a, b, width, colorA, colorB, false, false, true, true});
 }
 
 void triangleImpl(const glm::vec3& a, const glm::vec3& b, const glm::vec3& c, const glm::vec4& color, bool xray)
@@ -136,8 +144,6 @@ za::U64 digest(int& count)
 namespace
 {
 
-// The queue's lines of the scene's (or not) into `vertices`, facing `eye`, and drawn: depth-tested in the scene, but
-// those `over` it.
 void drawQueued(const glm::vec3& eye, bool scene, bool over = false)
 {
     const auto& surface = mine().surfaces[!scene];
@@ -147,69 +153,36 @@ void drawQueued(const glm::vec3& eye, bool scene, bool over = false)
                   gfx::sceneViewProjection(),
                   {.shade = gfx::Shade::Color, .blend = gfx::Blend::Alpha, .depthTest = scene, .depthWrite = false});
     }
-    vertices[0].clear();
-    vertices[1].clear();
-    for (const Line& l : mine().queue)
-    {
-        if (l.scene != scene || l.over != over)
-        {
-            continue;
-        }
-        za::Vector<gfx::Vertex>& out = vertices[l.additive];
-        if (l.point)
-        {
-            // A disc facing the eye.
-            const glm::vec3 toEye = glm::normalize(eye - l.a);
-            const glm::vec3 side  = glm::normalize(
-                glm::cross(toEye, za::fabs(toEye.z) < 0.99f ? glm::vec3{0.f, 0.f, 1.f} : glm::vec3{1.f, 0.f, 0.f}));
-            const glm::vec3 up = glm::cross(side, toEye);
-            const float     r  = l.width * 0.5f;
-            quad(out,
-                 {l.a - side * r - up * r, l.a + side * r - up * r, l.a + side * r + up * r, l.a - side * r + up * r},
-                 {l.colorA, l.colorA, l.colorA, l.colorA},
-                 {{-1.f, -1.f}, {1.f, -1.f}, {1.f, 1.f}, {-1.f, 1.f}});
-            continue;
-        }
-
-        // A ribbon along the line, turned to face the eye.
-        const glm::vec3 dir  = l.b - l.a;
-        glm::vec3       side = glm::cross(dir, eye - (l.a + l.b) * 0.5f);
-        if (glm::length(side) < 1e-4f)
-        {
-            continue;
-        }
-        side = glm::normalize(side) * (l.width * 0.5f);
-        quad(out,
-             {l.a - side, l.b - side, l.b + side, l.a + side},
-             {l.colorA, l.colorB, l.colorB, l.colorA},
-             {{0.f, -1.f}, {0.f, -1.f}, {0.f, 1.f}, {0.f, 1.f}});
-    }
-
-    if (vertices[0].empty() && vertices[1].empty())
+    // Each camera expands the same records. Reuse the upload for the other eye unless a line
+    // was appended in between, or a load ended the frame that owns the upload.
+    LineBatch& batch = mine().batch(scene, over);
+    if (!batch.counts[0] && !batch.counts[1])
     {
         return;
     }
-    const glm::mat4 viewProjection = gfx::sceneViewProjection();
-    if (!vertices[0].empty())
+    const auto frame = qvk_frame_number();
+    if (!batch.ready || batch.frame != frame)
     {
-        gfx::draw(vertices[0],
-                  viewProjection,
-                  {.shade        = gfx::Shade::SoftEdge,
-                   .blend        = gfx::Blend::Alpha,
-                   .depthTest    = scene && !over,
-                   .depthWrite   = false,
-                   .flatModelFov = true}); // (the laser, a gun's arcs)
+        gfx::SoftLine* dst[2]{};
+        for (int i = 0; i < 2; ++i)
+        {
+            if (batch.counts[i])
+            {
+                dst[i] = gfx::beginSoftLines(batch.records[i], batch.counts[i]);
+            }
+        }
+        for (const Line& l : mine().queue)
+        {
+            if (l.scene == scene && l.over == over)
+            {
+                *dst[l.additive]++ = {{l.a, l.width}, {l.b, l.point ? 1.f : 0.f}, l.colorA, l.colorB};
+            }
+        }
+        batch.frame = frame;
+        batch.ready = true;
     }
-    if (!vertices[1].empty())
-    {
-        gfx::draw(vertices[1],
-                  viewProjection,
-                  {.shade        = gfx::Shade::SoftEdge,
-                   .blend        = gfx::Blend::Premultiplied,
-                   .depthTest    = scene && !over,
-                   .depthWrite   = false,
-                   .flatModelFov = true});
-    }
+    gfx::drawSoftLines(batch.records[0], eye, scene && !over, false);
+    gfx::drawSoftLines(batch.records[1], eye, scene && !over, true);
 }
 
 } // namespace
@@ -242,6 +215,10 @@ void clear()
     seatLines.forEachStored([](int, SeatLines& l)
     {
         l.queue.clear();
+        for (LineBatch& b : l.batches)
+        {
+            b = {};
+        }
         l.surfaces[0].clear();
         l.surfaces[1].clear();
     });

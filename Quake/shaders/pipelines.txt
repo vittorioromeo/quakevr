@@ -2621,3 +2621,29 @@ quest  world[OIT=0,DITHER=0,MODE=0,WORLD_ARRAYS=1]                              
 quest  alias_opaque[MODE=0,POSEVERTTYPE=0]                                         0x84020061  1    NONE|RGBA|-|MDL|TRIANGLES                  scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/rate/flipped # Quest 3, 72 and 90 Hz presets
 play   board_mip                                                                   -           -    -                                          dispatch                               # odd-sized text boards
 quest  board_mip                                                                   -           -    -                                          dispatch                               # odd-sized text boards
+
+# Lines and points, including the direct Quest scene and its overlay.
+play   vr_lines  -  -  ALPHA|RGBA|-|NONE|TRIANGLES  scene:R11G11B10F/-/x1/v1
+play   vr_lines  -  -  ALPHA|RGBA|-|NONE|TRIANGLES  scene:R11G11B10F/D32FS8/x1/v1
+play   vr_lines  -  -  ALPHA|RGBA|-|NONE|TRIANGLES  scene:R11G11B10F/D32FS8/x4/v1
+play   vr_lines  -  -  ALPHA|RGBA|-|NONE|TRIANGLES  scene:R11G11B10F/D32FS8/x4/v2
+play   vr_lines  -  -  ALPHA|RGBA|-|NONE|TRIANGLES  scene:RGBA16F/D32FS8/x4/v1
+play   vr_lines  -  -  ALPHA|RGBA|-|NONE|TRIANGLES  scene:RGBA8/-/x1/v1/flipped
+play   vr_lines  -  -  ALPHA|RGBA|-|NONE|TRIANGLES  scene:RGBA8/-/x1/v2/flipped
+play   vr_lines  -  -  PREMUL|RGBA|-|NONE|TRIANGLES  scene:R11G11B10F/D32FS8/x4/v1
+play   vr_lines  -  -  PREMUL|RGBA|-|NONE|TRIANGLES  scene:R11G11B10F/D32FS8/x4/v2
+quest  vr_lines  -  -  ALPHA|RGBA|-|NONE|TRIANGLES  scene:R11G11B10F/-/x1/v1
+quest  vr_lines  -  -  ALPHA|RGBA|-|NONE|TRIANGLES  scene:R11G11B10F/D24S8/x4/v1
+quest  vr_lines  -  -  ALPHA|RGBA|-|NONE|TRIANGLES  scene:R11G11B10F/D24S8/x4/v2
+quest  vr_lines  -  -  ALPHA|RGBA|-|NONE|TRIANGLES  scene:RGBA8/-/x1/v1/flipped
+quest  vr_lines  -  -  ALPHA|RGBA|-|NONE|TRIANGLES  scene:RGBA8/-/x1/v2/flipped
+quest  vr_lines  -  -  ALPHA|RGBA|-|NONE|TRIANGLES  scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/flipped
+quest  vr_lines  -  -  ALPHA|RGBA|-|NONE|TRIANGLES  scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped
+quest  vr_lines  -  -  ALPHA|RGBA|-|NONE|TRIANGLES  scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/step1/flipped
+quest  vr_lines  -  -  ALPHA|RGBA|-|NONE|TRIANGLES  scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/step1/map/flipped
+quest  vr_lines  -  -  PREMUL|RGBA|-|NONE|TRIANGLES  scene:R11G11B10F/D24S8/x4/v1
+quest  vr_lines  -  -  PREMUL|RGBA|-|NONE|TRIANGLES  scene:R11G11B10F/D24S8/x4/v2
+quest  vr_lines  -  -  PREMUL|RGBA|-|NONE|TRIANGLES  scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/flipped
+quest  vr_lines  -  -  PREMUL|RGBA|-|NONE|TRIANGLES  scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped
+quest  vr_lines  -  -  ALPHA|RGBA|-|NONE|TRIANGLES  scene:RGBA16F/D24S8/x4/v1
+quest  vr_lines  -  -  PREMUL|RGBA|-|NONE|TRIANGLES  scene:RGBA16F/D24S8/x4/v1

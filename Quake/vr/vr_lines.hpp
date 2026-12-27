@@ -1,5 +1,5 @@
 // vr_lines.hpp -- soft lines and points in the world (crosshair laser, teleport aim), batched
-// per frame and drawn in each eye as camera-facing quads (core profile has no wide lines).
+// per seat and expanded into camera-facing quads in gfx/lines.vert.
 
 #pragma once
 

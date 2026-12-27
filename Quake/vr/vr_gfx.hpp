@@ -39,6 +39,14 @@ struct Vertex
     float soft{0.f}; // with State::sceneDistances: how close in front of the scene it fades out, in units (0: never)
 };
 
+// One record per eye-facing ribbon or point, shared with gfx/lines.vert.
+struct SoftLine
+{
+    glm::vec4 aWidth, bPoint, colorA, colorB;
+};
+SoftLine* beginSoftLines(qvk_range& range, za::U32 count);
+void      drawSoftLines(qvk_range lines, const glm::vec3& eye, bool depthTest, bool additive);
+
 enum class Shade
 {
     Color,         // the vertex colour
