@@ -19,16 +19,10 @@
 
 [1. Hub, tutorial and teleporters]
 
-VR: Step into the hub's VR Start portal with your head turned aside: its glowing violet edge opens round you as one rim, the place behind keeps its depth and stays before your eyes until the map is there, with no jump or black flash. {tags:vr,graphics} {test:hub_arch}
-VR: In the tutorial's lesson 7, read the GET PHYSICAL and PARRY boards beside the exit door, then press ANOTHER ENEMY on the far wall and try them: the boards are easy to read, and no green help panel comes up. {tags:vr,menus,enemies} {test:tutorial_limbs}
-VR: In the tutorial's lesson 8, read the HOLSTERS board over the bench and chain the shotgun to its holster as it says: let go of it anywhere and it flies back, and no green help panel comes up. {tags:vr,menus,body} {test:tutorial_holsters}
-VR: Aim the teleport into the teleporter with the blasted frame, near and far: the line and the ghost go on in the room beyond, and letting go puts you where the ghost stands. {tags:vr,physics} {test:telecarve_arc}
 
 [2. Armed ogres at close range]
 
-VR: Punch or grab the armed ogre's forearm, just below the elbow: it keeps its weapon. Then punch its fist hard, or grab the hand or the weapon itself and pull: that can disarm it. {tags:vr,enemies,quest} {test:ogre_armed}
-VR: Parry the armed ogre's chainsaw again and again: it usually takes about five good parries to knock it out of its hand, seldom one or two. {tags:vr,enemies,weapons,quest} {test:ogre_armed}
-VR: Sweep a long gun or a plank fast through the armed ogre's shins: about two good sweeps in five put it on its back. {tags:vr,enemies,quest} {test:ogre_armed}
+VR: Stab the armed ogre ahead in the head with your sword: the dent and the blood stay while it lives, and after it dies. {tags:vr,enemies,graphics} {test:dents_alive}
 
 [3. Limbs and grips]
 
@@ -36,22 +30,10 @@ VR: Sweep a long gun or a plank fast through the armed ogre's shins: about two g
 
 VR: Tear a grunt's arm off and hold it by the upper arm, then by the hand: the elbow bends as the rest hangs, and stops where an elbow does. {tags:vr,enemies} {test:limbrip_grunt}
 VR: Knock the zombie down, then grab an arm of the body on the floor and yank hard: the arm comes off in your hand. Dragging or lifting the body by the arm does not tear it. {tags:vr,enemies} {test:limbrip_zombie}
-VR: Swing the axe through a grunt's arm, leg or neck: what you cut off stays on the edge, an arm or leg hangs from it by its joints, and a hard swing that stops throws it off. {tags:vr,enemies,weapons} {test:limb_blade_axe}
-VR: Tear an arm off the Enforcer, pass it from hand to hand and turn it: your palm and fingers lie on the limb the whole time, with no gap and none inside it. {tags:vr,enemies} {test:limbrip_lineup}
-VR: Force-grab a shambler's torn limb and an ogre's head: your open hand lies on them, no finger beside or deep inside, and they don't cover too much of your view. {tags:vr,physics} {test:grip_limbs}
 
 ## Rocks, crates and gear
 
-VR: Pick up the rocks, bricks, torch, armour and crate by any side, corner or end: your palm rests on the thing and your fingers lie on it, none deep inside. It may turn a little as your hand closes, without a jump. {tags:vr,physics} {test:grip_touch}
-VR: Hold a rock, a brick or a head in both hands and let go with either one: it stays where it is and settles into the other hand as you move. {tags:vr,physics} {test:grip_touch}
-VR: Hold the large crate by two sides and pull it to your chest: it stops at your body, stays in both hands, and neither hand sinks into it. {tags:vr,physics} {test:grip_touch}
-VR: Take the large crate in one hand, a little to that side, and pull it to your chest: your hand slides along the crate and stays on the end of your arm, with no jump and no loose hand. {tags:vr,physics} {test:grip_touch}
-VR: Take the drill in both hands and bore into the wall: your second hand sits on its handlebar, and the hold looks and feels right. {tags:vr,weapons} {test:drill_range}
-VR: Fire Dwell's Rotary Shotgun, then charge the Crystal Lance and let go: the shotgun's rate and the lance's charge both feel right. {tags:vr,weapons,dwell} {test:dwell_vrmodels}
 VR: Look down at your own neck and chest, then at yourself in the mirror: the neck joins the head and the chest naturally. {tags:vr,body} {test:body_neck}
-VR: Hold the large crate by two sides, then let go with one hand: the other hand stays on the crate where it was, without a jump. {tags:vr,physics} {test:grip_touch}
-VR: Cut a piece off a grunt so it stays on the sword, then grab that piece with your other hand: the hand closes on it where you touched it, without a visible snap. {tags:vr,weapons,physics} {test:vr_skewer_snap}
-VR: Take hold of the grunt's backpack from behind and pull gently for a few seconds: it struggles but stays on its feet in front of you. Only a hard yank lifts it off them. {tags:vr,enemies,physics} {test:pack_pull}
 
 [4. Bots and the wrist display]
 
