@@ -451,3 +451,14 @@ mp_guestpanels' host twice didn't end within 20 s, its log's last line "quit: VR
 - A func_button spawned after the map's start is found by hands, props and feet (`vr_buttons_listed`).
 - **Test**: `Misc/quakevr/footpress_test.py` (13 games, two at a time). `vr_button_spawn wall|floor|off|shot` puts a button before the player;
   drawn only in a map that has the model itself (vrfiringrange). Scene `leg_button`.
+## kickopts: takes of what is no strike, cheaper physical kicks, the kick button rests (agent/kickopts, 2026-12-27)
+
+- **The player** (SlimeVR legs): Physical Kick Stamina (`vr_bodytrack_slime_stamina`, x0.50, the host's in multiplayer): a tracked kick, sweep or
+  stomp, hit or miss, costs half of the button's. Disable Kick Button (`vr_bodytrack_slime_no_button`, on): with Physical Kicks on and the legs
+  aligned and live, `vr_kick` and the stick flicked up do nothing; they work again when the stream stops. Flat screen and other seats: untouched.
+- **Recorder**: a second category, Tracked Feet: No Strike (`foot_no`): Not a Front Kick, Side Kick, Thai / Roundhouse, Shin Sweep, Crouched Sweep,
+  Stomp. Nothing may register in such a take. A button of its own on Record Kicks. Files `foot_no_<detail>_...`; `slimelegs_review.py` says what
+  one was taken for, `slimelegs_replay.py --cut` keeps it as a take that wants nothing. `foot_pose` and `foot_step` as before.
+- **Files**: `trackedStaminaMul` (`vr_flatkick_server.cpp`) in every kick's, sweep's and stomp's cost; `slimelegs::kicking`, asked in
+  `flatkick::press`; `vr_motion.cpp`. The low-stamina threshold reads the unscaled costs, as before.
+- **Tests**: `slimelegs_test.py 2 --costs` (tracked 3, 3, 4.5, 1.2; button 6, 2.4; refused, then working). Scene `foot_takes`.

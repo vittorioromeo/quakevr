@@ -29,6 +29,8 @@ struct Capture
 };
 void capture(Capture& out);
 int  pendingImpulse();
+// Physical Kicks is on and the legs are tracked now (aligned, samples coming in): never a flat-screen seat's.
+[[nodiscard]] bool kicking();
 // Once per VR input frame. Returns a stock attack impulse or zero.
 int frame(bool interactive, bool allowed, float headYaw, float turnYaw, float drop);
 int sample(glm::vec3& push, glm::vec3& foot);

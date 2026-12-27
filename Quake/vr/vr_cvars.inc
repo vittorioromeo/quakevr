@@ -2132,6 +2132,8 @@ QVR_CVAR(vr_bodytrack_slime_smooth, "0", CVAR_ARCHIVE) // pose smoothing in seco
 QVR_CVAR(vr_bodytrack_slime_sweep, "0.5", CVAR_ARCHIVE) // low strike ceiling, metres over the standing foot or the floor by the headset, the higher
 QVR_CVAR(vr_bodytrack_slime_contacts, "1", CVAR_ARCHIVE) // both tracked soles interact with physics objects
 QVR_CVAR(vr_bodytrack_slime_kicks, "0", CVAR_ARCHIVE) // physical attacks from tracked legs
+QVR_CVAR(vr_bodytrack_slime_stamina, "0.5", CVAR_ARCHIVE | QVR_RULE) // what the tracked legs' kicks, sweeps and stomps cost (a miss too), times the button's
+QVR_CVAR(vr_bodytrack_slime_no_button, "1", CVAR_ARCHIVE) // vr_kick does nothing while the tracked legs kick (aligned, live, vr_bodytrack_slime_kicks 1)
 QVR_CVAR(vr_bodytrack_slime_maxspeed, "8", CVAR_ARCHIVE) // speed for maximum kick strength (m/s)
 QVR_CVAR(vr_bodytrack_slime_speed, "1.4", CVAR_ARCHIVE) // minimum estimated foot speed in metres per second
 QVR_CVAR(vr_bodytrack_slime_stretch, "0.10", CVAR_ARCHIVE) // extra horizontal reach at full leg extension

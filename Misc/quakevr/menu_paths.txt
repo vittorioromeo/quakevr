@@ -663,6 +663,8 @@ vr_bodytrack_slime_torso|1|Body|Hip + Chest Blend|Advanced Settings > Body > Hip
 vr_bodytrack_slime_walk|1|Body|Walking Tracking|Advanced Settings > Body > Walking Tracking
 vr_bodytrack_slime_smooth|1|Body|Leg Smoothing|Advanced Settings > Body > Leg Smoothing
 vr_bodytrack_slime_kicks|1|Body|Physical Kicks|Advanced Settings > Body > Physical Kicks
+vr_bodytrack_slime_stamina|1|Body|Physical Kick Stamina|Advanced Settings > Body > Physical Kick Stamina
+vr_bodytrack_slime_no_button|1|Body|Disable Kick Button|Advanced Settings > Body > Disable Kick Button
 vr_bodytrack_slime_contacts|1|Body|Foot Contacts|Advanced Settings > Body > Foot Contacts
 vr_bodytrack_slime_sweep|1|Body|Sweep Height|Advanced Settings > Body > Sweep Height
 vr_bodytrack_slime_speed|1|Body|Kick Speed|Advanced Settings > Body > Kick Speed
@@ -736,6 +738,7 @@ vr_agarms_lod_margin|1|Graphics|Arms' Detail: View Margin|Advanced Settings > Gr
 |1|Graphics|Reset This Page|Advanced Settings > Graphics > Reset This Page
 @page|1|Motion Recorder||Advanced Settings > Motion Recorder
 |1|Motion Recorder|Select Tracked Feet|Advanced Settings > Motion Recorder > Select Tracked Feet
+|1|Motion Recorder|Select Tracked Feet: No Strike|Advanced Settings > Motion Recorder > Select Tracked Feet: No Strike
 |1|Motion Recorder|Melee Recording Room|Advanced Settings > Motion Recorder > Melee Recording Room
 vr_motion_armed|1|Motion Recorder|Arm Recorder|Advanced Settings > Motion Recorder > Arm Recorder
 vr_motion_category|1|Motion Recorder|Category|Advanced Settings > Motion Recorder > Category
@@ -3341,6 +3344,8 @@ vr_bodytrack_arm_fit_stretch|2|Tunables|Elbow Fit Stretch|Advanced Settings > De
 vr_bodytrack_legs|2|Tunables|Legs|Advanced Settings > Debug > Tunables > Legs
 vr_bodytrack_confidence|2|Tunables|Min Confidence|Advanced Settings > Debug > Tunables > Min Confidence
 vr_bodytrack_smooth|2|Tunables|Smoothing|Advanced Settings > Debug > Tunables > Smoothing
+vr_bodytrack_slime_lead|2|Tunables|SlimeVR Leg Display Lead|Advanced Settings > Debug > Tunables > SlimeVR Leg Display Lead
+vr_bodytrack_slime_ahead|2|Tunables|SlimeVR Leg Prediction|Advanced Settings > Debug > Tunables > SlimeVR Leg Prediction
 vr_hip_holster_crouch_z|2|Tunables|Hips Up|Advanced Settings > Debug > Tunables > Hips Up
 vr_hip_holster_crouch_pitch|2|Tunables|Hips Pitch|Advanced Settings > Debug > Tunables > Hips Pitch
 vr_hip_holster_crouch_yaw|2|Tunables|Hips Yaw|Advanced Settings > Debug > Tunables > Hips Yaw
@@ -7694,6 +7699,7 @@ vr_flat_prl_scrub|2|Debug - Reports|Procedural Reload: Scrub|Advanced Settings >
 |2|Debug - Reports|Front Kick Spot Test|Advanced Settings > Debug > Reports > Front Kick Spot Test
 |2|Debug - Reports|Shove Again Test|Advanced Settings > Debug > Reports > Shove Again Test
 |2|Debug - Reports|Run Into Shoved Enemies Test|Advanced Settings > Debug > Reports > Run Into Shoved Enemies Test
+|2|Debug - Reports|Get at Fallen Enemies Test|Advanced Settings > Debug > Reports > Get at Fallen Enemies Test
 |2|Debug - Reports|Front Kick Report|Advanced Settings > Debug > Reports > Front Kick Report
 |2|Debug - Reports|Arms Pose Report|Advanced Settings > Debug > Reports > Arms Pose Report
 |2|Debug - Reports|Leg Sweep Test|Advanced Settings > Debug > Reports > Leg Sweep Test

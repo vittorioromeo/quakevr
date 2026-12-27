@@ -770,6 +770,15 @@ void press(const char* from)
     {
         return;
     }
+    if (vr && vr_bodytrack_slime_no_button.value != 0.f && slimelegs::kicking())
+    {
+        k.blocked++; // (Disable Kick Button: the player's own legs kick)
+        if (vr_flatplay_debug.value)
+        {
+            Con_Printf("flatkick (%s): not while the tracked legs kick\n", from);
+        }
+        return;
+    }
     if (!vr &&
         flatlegsweep::wanted()) // (sweepkick: crouched, the kick key sweeps instead; the front kick refused: vr_flatlegsweep.cpp)
     {

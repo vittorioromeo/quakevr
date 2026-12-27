@@ -13,8 +13,9 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 TAKES = HERE / "slimelegs" / "takes.txt"
-# What each kind of take should give: the attack impulses (kick 19, sweep 113, stomp 114).
-WANTED = dict(front=[19], side=[19], thai=[19], shin=[113], sweep=[113], stomp=[114], nudge=[], step=[], pose=[])
+# What each kind of take should give: the attack impulses (kick 19, sweep 113, stomp 114). "no": foot_no_<strike>, a
+# movement that is not that strike, nor any other.
+WANTED = dict(front=[19], side=[19], thai=[19], shin=[113], sweep=[113], stomp=[114], nudge=[], step=[], pose=[], no=[])
 # Takes that hold something else than their name says.
 WANTED_TAKE = {"stomp_2026-12-27_16-51-27": [114, 114]}  # (two stomps in one take)
 
