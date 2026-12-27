@@ -5,8 +5,9 @@
 // server's moves (box3d: VR_RagBodyClip) and a remote client's predicted ones (netrag::clientBodyTrace) meet the same
 // parts by the same code: each part a capsule fitted once to its bone's vertices, placed by the ragdoll's pose.
 //
-// Met level only, as walls: nothing to stand on, no push up. The parts' reach shrinks as the body comes down (upright)
-// to none once its hips and chest are near the floor, and is never more than how near he is already: a body that falls or
+// Met level only, as walls: nothing to stand on, no push up. One gone over and mostly down is not met at all until it is
+// up again (box3d ragBodyMeets, which a remote client is told). A stagger's reach shrinks as the body comes down
+// (upright) to none once its hips and chest are near the floor, and is never more than how near he is already: a body that falls or
 // rises onto him, or that he is in as it turns solid, never holds, throws or sticks him; he only gets no deeper into it.
 
 #pragma once
@@ -30,7 +31,8 @@ struct Part
     glm::vec3 a{0.f}, b{0.f}; // its axis (a fit's: the bone's rest space, units; a shape's: the world)
     float     radius{0.f};
     int       bone{0};
-    bool      body{false}; // the hips, spine and chest (what upright goes by)
+    bool      body{false};       // the hips, spine and chest (what upright goes by)
+    glm::vec3 up{0.f, 0.f, 1.f}; // its way up as it stands (the same spaces)
 };
 inline constexpr int maxParts = 14;
 
@@ -51,6 +53,7 @@ struct Shape
     int                       count{0};
     float                     height{0.f}; // its hips' and chest's height, a share of its height standing
     float                     upright{0.f};
+    float                     lean{0.f};        // deg: its hips and chest from upright (as it stands: 0)
     glm::vec2                 lo{0.f}, hi{0.f}; // its parts' level bounds
 };
 // p_world = rot * (scale * p_rest) + pos for each of the pose's `bodies` bones (ragdoll::NetPose).

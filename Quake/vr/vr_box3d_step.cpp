@@ -2226,6 +2226,7 @@ extern "C" void VR_PhysicsFrameEnd(void)
         QVR_TRACY_CALL("box3d ledge break test", ledgeBreakTestFrame());
         QVR_TRACY_CALL("box3d ragdoll body test", ragBodyTestFrame(dt));
         ragBodySoakFrame(dt);
+        ragBodyNearFrame(dt);
         QVR_TRACY_CALL("box3d unstick props", unstickProps());
     }
     const double t1          = Sys_DoubleTime();
