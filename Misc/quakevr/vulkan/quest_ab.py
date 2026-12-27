@@ -14,6 +14,8 @@ flagged in the report. Leave it out to use the scene's scale in still tests or d
 --hz requests native refresh without SpaceWarp. --live runs real time with dynamic resolution, AI active and
 the same posed view. Live blocks use 8 times the requested Hz in waits (72 Hz if omitted). At 90 or 120 Hz
 --live defaults to the Quest 3 90 Hz graphics preset. Use --preset to override it.
+Live play runs with developer logging off. Use --developer to reproduce older timings with diagnostic
+messages enabled. A frozen comparison keeps developer logging on. Use a new label when changing modes.
 Display Hz uses OpenXR's median predicted period. App fps uses elapsed time across all timed rows.
 XR skips count skipped predicted display intervals. Scale is the median over those same rows.
 Scenes eone, entrance and sepulcher start e1m1, ad_magna and ad_sepulcher with their ordinary enemies.
@@ -76,8 +78,7 @@ RATES = ("display Hz", "app fps", "XR skips", "scale")
 SEED = "sv_random_seed 7;vr_particle_seed 7;vr_map_seed 7;vr_bench_seed 7"
 # Every frame the same game time, or a fight ends differently in every launch (as qvrbench.py on the PC); no tint and no kick
 # of the view from a wound: what is measured is the same picture.
-VIEW = "gl_polyblend 0;v_kicktime 0;con_notifytime 0;developer 1;sv_autosave 0;vr_tips 0"
-STILL = "vr_fixed_frames 1;vr_fixed_frames_rate 72;" + VIEW
+VIEW = "gl_polyblend 0;v_kicktime 0;con_notifytime 0;sv_autosave 0;vr_tips 0"
 # Fix the placement yaw independently of the player's body, which can turn between
 # launches even with the headset on the desk. In e1m1 the posed view faces -Y.
 # Both benchmark builds need the yaw argument and vr_debug_head_pose 2.
@@ -122,9 +123,14 @@ def block_frames(live=False, hz=None):
     return 8 * (hz or 72) if live else FRAMES
 
 
-def script(scenes, preset, *, live=False, hz=None, scale=None):
+def script(scenes, preset, *, live=False, hz=None, scale=None, developer=None):
     dynamic = live and scale is None
-    s = ["vr_debug_head_pose 2;vr_debug_hands_front 1;" + ("vr_fixed_frames 0;" + VIEW if live else STILL)]
+    # Some mods print the same invalid model frames tens of thousands of times in a minute.
+    # Preserve the frozen benchmark and allow live runs to reproduce older diagnostic captures.
+    if developer is None:
+        developer = not live
+    clock = "vr_fixed_frames 0" if live else "vr_fixed_frames 1;vr_fixed_frames_rate 72"
+    s = ["vr_debug_head_pose 2;vr_debug_hands_front 1", clock, VIEW, f"developer {int(developer)}"]
     # A cold pipeline cache can trip the preset safeguard during loading, even
     # before the first timed block. Keep the requested settings for this launch.
     s.append("vr_preset_revert_fps 0")
@@ -512,7 +518,7 @@ def about_launch(root, k, n):
 
 def refused(root, builds):
     """Why the label can't go on with these builds ({name: build.json's}); None: it can."""
-    defaults = {"pin": False, "live": False, "hz": None, "scale": None}
+    defaults = {"pin": False, "live": False, "hz": None, "scale": None, "developer": True}
     for d in sorted(os.listdir(root)):
         k, _, n = d.partition("_")
         if not k.isdigit() or not os.path.exists(f"{root}/{d}/numbers.json"):
@@ -571,6 +577,7 @@ def run(a):
         if not os.path.exists(path):
             sys.exit(f"no APK {path}")
     mode = {key: getattr(a, key) for key in ("live", "hz", "scale") if getattr(a, key, None)}
+    mode["developer"] = a.developer or not a.live
     builds = {n: {"md5": md5(p), "scenes": scenes, "preset": md5(a.preset), "model": a.model, "pin": a.pin, **mode} for n, p in apks.items()}
     why = refused(root, builds)
     if why:
@@ -737,6 +744,7 @@ def main():
     r.add_argument("--scenes", default=DEFAULT_SCENES, help="of " + ", ".join(SCENES))
     r.add_argument("--preset", help="graphics config (default Quest 3 72, or Quest 3 90 for --live at 90+ Hz)")
     r.add_argument("--live", action="store_true", help="unpaused real time with AI and by default dynamic resolution")
+    r.add_argument("--developer", action="store_true", help="enable diagnostic logging during live play as in older runs")
     r.add_argument("--scale", type=float, help="hold this render scale in all scenes, including during --live")
     r.add_argument("--hz", type=int, choices=(72, 80, 90, 120), help="request native refresh with SpaceWarp off")
     r.add_argument("--serial", default=q.SERIAL, help="the headset (adb devices); the Quest 3 of this PC, or $ANDROID_SERIAL, if not given")

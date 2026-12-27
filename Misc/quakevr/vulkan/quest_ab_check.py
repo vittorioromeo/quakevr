@@ -73,6 +73,19 @@ class QuestTiming(unittest.TestCase):
             self.assertTrue(ab.mode_warning(result | {"scale": 0.55}, "entrance", mode))
             self.assertTrue(ab.mode_warning(result | {"scale range": "0.5..1"}, "eone", mode))
 
+    def test_developer_output(self):
+        preset = f"{ab.BENCH}/quest_preset_quest3_90.cfg"
+        scenes = ["route_ad_tears"]
+        clean = ab.script(scenes, preset, live=True, hz=90, scale=0.75)
+        verbose = ab.script(scenes, preset, live=True, hz=90, scale=0.75, developer=True)
+        self.assertIn("developer 0", clean.splitlines())
+        self.assertEqual(clean.replace("developer 0", "developer 1"), verbose)
+        self.assertIn("developer 1", ab.script(["tears"], preset).splitlines())
+        with patch.object(ab.os, "listdir", return_value=["1_vk"]), patch.object(ab.os.path, "exists", return_value=True):
+            with patch.object(ab, "about_launch", return_value={"live": True}):
+                self.assertIsNone(ab.refused("runs", {"vk": {"live": True, "developer": True}}))
+                self.assertIn("--developer", ab.refused("runs", {"vk": {"live": True, "developer": False}}))
+
     def test_long_frames_count(self):
         cols = {"xr_period": 0, "period": 1, "scale": 2, "xr_missed": 3}
         data = {"hub_0": [["11.111", "10", "0.75", "0"], ["11.111", "20", "0.65", "1"]],
@@ -110,7 +123,8 @@ I/VrApi ( 17): FPS=72/72,CPU4/GPU=4/3,2361/545MHz,App=6.0ms
         self.assertFalse(ab.mode_warning({}, "magna", {}))  # Old recorder with no scale column.
 
     def test_resume(self):
-        modes = [{}, {"pin": True}, {"live": True}, {"hz": 90}, {"live": True, "hz": 90}, {"live": True, "hz": 120}]
+        modes = [{}, {"pin": True}, {"live": True}, {"hz": 90}, {"live": True, "hz": 90}, {"live": True, "hz": 120},
+                 {"live": True, "hz": 120, "developer": False}]
         with patch.object(ab.os, "listdir", return_value=["1_vk"]), patch.object(ab.os.path, "exists", return_value=True):
             for old in modes:
                 with patch.object(ab, "about_launch", return_value=old):
