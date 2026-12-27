@@ -955,13 +955,14 @@ void benchPresent(double presentSeconds)
     }
     if (!b.started)
     {
+        // Count completed presents at both boundaries. The last slow warmup pair can still be queued.
+        qvk_window_finish();
         b.started         = true;
-        b.start           = now;
-        b.lastPresent     = now;
+        b.start           = Sys_DoubleTime();
+        b.lastPresent     = b.start;
         b.presentsAtStart = qvk_window_shown();
         b.sleepAtStart    = reflex::sleepSeconds();
-        b.heldAtStart     = qvk_pair_measure(false).heldSeconds;
-        qvk_pair_measure(true);
+        b.heldAtStart     = qvk_pair_measure(true).heldSeconds;
         return;
     }
     b.presentSeconds += presentSeconds;
@@ -971,7 +972,8 @@ void benchPresent(double presentSeconds)
     {
         return;
     }
-    const double   seconds  = q_max(1e-6, now - b.start);
+    qvk_window_finish();
+    const double   seconds  = q_max(1e-6, Sys_DoubleTime() - b.start);
     const double   real     = b.total / seconds;
     const unsigned presents = qvk_window_shown() - b.presentsAtStart;
     const double   shown    = presents > 0 ? presents / seconds : real;

@@ -27,6 +27,7 @@ static struct {
 	uint32_t shown;
 	pace_stats stats;
 	double held;
+	double lastReal;
 } pacer;
 
 static void PresentMarker (VkSwapchainKHR chain, uint64_t frame, VkLatencyMarkerNV marker)
@@ -90,7 +91,10 @@ static void Sample (double when, double ended, bool real)
 	s->time = when;
 	s->calls += (ended - when) * 1000.0;
 	if (real)
+	{
+		pacer.lastReal = when;
 		s->real++;
+	}
 	else
 		s->gen++;
 }
@@ -111,6 +115,12 @@ static void RunJob (void)
 	// Do not call vk_wait_for on the worker. Its cached counter is renderer-owned.
 	VkResult result = vkWaitSemaphores (vk.device, &wait, 2000000000ull);
 	double target = Sys_DoubleTime ();
+	// A prolonged slow spell can keep the median high long after the next pair is ready.
+	// Use a short real-to-generated gap to bound the delay before the following real frame.
+	double spacing = j->spacing;
+	const double gap = target - pacer.lastReal;
+	if (pacer.lastReal > 0. && gap > 0. && gap < 0.75 * spacing)
+		spacing = gap;
 	if (result == VK_TIMEOUT)
 		result = VK_SUCCESS; // queue waits still order presentation
 	for (unsigned n = 0; n < j->count && result >= 0; ++n)
@@ -130,7 +140,7 @@ static void RunJob (void)
 			Sample (when, Sys_DoubleTime (), real);
 			++pacer.shown;
 		}
-		target += j->spacing;
+		target += spacing;
 	}
 	pacer.result = result;
 }

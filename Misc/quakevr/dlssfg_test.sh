@@ -17,7 +17,7 @@
 #     neighbours (in every fixed-frame run: the warp error, the worst band of rows' |G - R1| + |G - R0| over |R1 - R0|,
 #     at most 2 on average; good frames 1-1.6, the HDR waves were 2.7-5).
 #  9. after a slow stretch (vr_dlssfg_bench's second number: 40 frames 22 ms longer; the real clock) the next 30 frames run
-#     at 80% or more of their usual rate: the beat learnt from the slow frames doesn't hold the game back.
+#     at 80% or more of their usual rate. Compare medians of three short launches per condition.
 # 3-9 need an RTX 40-series card, the module and nvngx_dlss.dll + nvngx_dlssg.dll next to the exe
 # (copied from the SDK into the build folder for tests; never shipped). Each run ends on "dlssfg_test: N passed, M failed".
 source "$(dirname "$0")/vulkan/not_drawn.sh"
@@ -46,8 +46,14 @@ slow() { # <slow ms>
 vid_vsync 0; vr_flat_upscale 4; vr_flat_dlss_mode 1; vr_flat_dlss_fg 1; map e1m1; vr_dlssfg_bench 30 $1" \
         -QuitOn "^dlssfg_bench: done" -Timeout 150 -Filter "^dlssfg_bench: fg|rror|CRASH" 2>&1
 }
-{ slow 22; slow 0; } > scratch/dlssfg_one.log
+# Alternate launch order. Keep the 30-frame recovery window short enough to expose stale pacing.
+{ slow 22; slow 0; slow 0; slow 22; slow 22; slow 0; } > scratch/dlssfg_one.log
 tr '\r' '\n' < scratch/dlssfg_one.log | awk '
+    function median(a, b, c) {
+        if ((a <= b && b <= c) || (a >= b && b >= c)) return b
+        if ((b <= a && a <= c) || (b >= a && a >= c)) return a
+        return c
+    }
     /^dlssfg_bench: fg/ {
         ++n
         for (i = 1; i < NF; i++) {
@@ -57,11 +63,18 @@ tr '\r' '\n' < scratch/dlssfg_one.log | awk '
         }
     }
     END {
-        # Both intervals must include the generated presents. Comparing a 1x baseline to 2x is meaningless.
-        pairs = n == 2 && fps[1] > 0 && fps[2] > 0 && shown[1] >= 1.8 * fps[1] && shown[2] >= 1.8 * fps[2]
-        ok = pairs && fps[1] >= 0.8 * fps[2]
-        if (!pairs) printf "dlssfg_test: expected 2x, got %.1f / %.1f and %.1f / %.1f presented / real fps\n", shown[1], fps[1], shown[2], fps[2]
-        printf "dlssfg_test: after a slow stretch: %.1f real fps, without one %.1f: %s\n", fps[1], fps[2],
+        pairs = n == 6
+        for (i = 1; i <= n; i++) {
+            if (fps[i] <= 0 || shown[i] < 1.8 * fps[i]) {
+                printf "dlssfg_test: sample %d expected 2x, got %.1f / %.1f presented / real fps\n", i, shown[i], fps[i]
+                pairs = 0
+            }
+        }
+        if (n != 6) printf "dlssfg_test: expected six samples, got %d\n", n
+        after = median(fps[1], fps[4], fps[5])
+        normal = median(fps[2], fps[3], fps[6])
+        ok = pairs && after >= 0.8 * normal
+        printf "dlssfg_test: after a slow stretch: %.1f real fps, without one %.1f: %s\n", after, normal,
             ok ? "1 passed, 0 failed" : "0 passed, 1 failed"
         exit !ok
     }' || fails=$((fails + 1))
