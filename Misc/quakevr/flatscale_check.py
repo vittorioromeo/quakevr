@@ -98,7 +98,9 @@ def crops(path, shots):
 
 def main():
     shots_dir = sys.argv[1].strip() if len(sys.argv) > 1 else ""
-    files = sorted((os.path.join(shots_dir, f) for f in os.listdir(shots_dir) if f.lower().endswith(".png")),
+    # The window tests also save load_panel_*.png here. The scale test
+    # captures only e1m1. Still require exactly six frames in that sequence.
+    files = sorted((os.path.join(shots_dir, f) for f in os.listdir(shots_dir) if f.lower().startswith("e1m1_") and f.lower().endswith(".png")),
                    key=os.path.getmtime) if os.path.isdir(shots_dir) else []
     if len(files) != 6:
         print("flatscale: %d shots, 6 expected: FAIL" % len(files))
