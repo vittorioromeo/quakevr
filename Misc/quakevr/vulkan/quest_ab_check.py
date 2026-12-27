@@ -31,6 +31,31 @@ class QuestTiming(unittest.TestCase):
         self.assertIn("vr_dynres 0", frozen)
         self.assertEqual(frozen.count("pause"), len(scenes))
 
+    def test_camera_routes(self):
+        preset = f"{ab.BENCH}/quest_preset_quest3_120.cfg"
+        scenes = ["route_e1m1", "route_ad_tears", "e1m2"]
+        with self.assertRaisesRegex(ValueError, "require --live"):
+            ab.script(scenes, preset)
+        cmds = ab.script(scenes, preset, live=True, hz=120, scale=1).splitlines()
+        self.assertEqual(cmds.count("notarget 0"), len(scenes))
+        self.assertEqual(cmds.count("vr_render_scale 1"), len(scenes))
+        self.assertIn("map ad_tears", cmds)
+        for name in scenes:
+            paths = []
+            for k in range(ab.BLOCKS):
+                first = cmds.index(f"vr_perf_mark {name}_{k}") + 1
+                block = cmds[first:cmds.index("vr_perf_mark x", first)]
+                self.assertEqual(block.count("wait"), 960)
+                if name in ab.ROUTES:
+                    self.assertTrue(all(b.startswith("setpos ") for b in block[::2]))
+                    self.assertEqual(len(block), 1920)
+                    paths.extend(block[::2])
+                else:
+                    self.assertEqual(len(block), 960)
+            if name in ab.ROUTES:
+                self.assertGreater(len(set(paths)), 1000)
+                self.assertNotEqual(paths[0], paths[-1])
+
     def test_live_fixed_scale(self):
         for scale, hz in ((1.0, 120), (0.75, 90)):
             mode = dict(live=True, hz=hz, scale=scale)

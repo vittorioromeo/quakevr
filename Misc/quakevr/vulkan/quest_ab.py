@@ -17,6 +17,11 @@ the same posed view. Live blocks use 8 times the requested Hz in waits (72 Hz if
 Display Hz uses OpenXR's median predicted period. App fps uses elapsed time across all timed rows.
 XR skips count skipped predicted display intervals. Scale is the median over those same rows.
 Scenes eone, entrance and sepulcher start e1m1, ad_magna and ad_sepulcher with their ordinary enemies.
+For a moving view, use --live --scenes route_e1m1,route_e3m6,route_e4m8. Each scene flies one desktop
+benchmark path across three timed parts with AI enabled. This measures rendering, streaming and the simulation
+in god mode and noclip. It does not measure walking collisions or real headset motion. For a strict 1x test use
+--scale 1. For the new 120 Hz preset pass --preset Misc/quakevr/bench/quest_preset_quest3_120.cfg --hz 120.
+The default at 120 Hz still uses the 90 Hz graphics preset for comparison with older runs.
 The magna stress scene wakes all the monsters. For a live stress test, run that scene separately.
 
 Build the APKs with QVR_ANDROID_TESTS=1 (Android/release_apk.sh build): a release without the game's tests has no
@@ -93,7 +98,24 @@ for episode, levels in enumerate((8, 7, 7, 8), 1):
     for number in range(1, levels + 1):
         level = f"e{episode}m{number}"
         SCENES[level] = (0.75, "skill 1;", level, "wait60")
+ROUTES = {"route_" + level: SCENES[level] for level in SCENES if re.fullmatch(r"e[1-4]m[1-8]", level)}
+ROUTES.update(route_ad_tears=SCENES["tears"], route_ad_sepulcher=SCENES["sepulcher"])
+SCENES.update(ROUTES)
 DEFAULT_SCENES = "hub,fight,magna"
+
+
+def route_blocks(level, frames):
+    # Reuse the desktop flight's positions and turns. Spread one traversal over the timed wait commands,
+    # including both endpoints. A wait advances the command stream, which can run slower than the display.
+    from bench import qvrbench
+    flight = qvrbench.scenarios()["fly_" + level]
+    poses = [s for s in flight.body(0) if s.startswith("setpos ")]
+    if len(poses) < 2:
+        raise ValueError(f"{level}: missing camera route")
+    total = BLOCKS * frames
+    return [";".join(poses[i * (len(poses) - 1) // (total - 1)] + ";wait" for i in range(k * frames, (k + 1) * frames))
+            for k in range(BLOCKS)]
+
 
 
 def block_frames(live=False, hz=None):
@@ -123,11 +145,14 @@ def script(scenes, preset, *, live=False, hz=None, scale=None):
     frames = block_frames(live, hz)
     for name in scenes:
         default, before, level, after = SCENES[name]
+        if name in ROUTES and not live:
+            raise ValueError("camera routes require --live")
+        blocks = route_blocks(level, frames) if name in ROUTES else [f"wait{frames}"] * BLOCKS
         fixed = "" if dynamic else f"vr_render_scale {default if scale is None else scale};"
         pause = "" if live else "pause;"
         s.append(f"{SEED};{fixed}{before}map {level};wait240;god 1;notarget {int(not live)};vr_ao_finish;{after};vr_ao_finish;{pause}wait180")
         for k in range(BLOCKS):
-            s.append(f"echo QAB PART {name};vr_perf_mark {name}_{k};wait{frames};vr_perf_mark x;echo QAB REST;wait20")
+            s.append(f"echo QAB PART {name};vr_perf_mark {name}_{k};{blocks[k]};vr_perf_mark x;echo QAB REST;wait20")
         s.append(f"vr_bench_statehash;echo QAB SHOT {name};wait150")
     s.append("vr_perf_record 0;wait10;vr_android_export perf;vr_android_share export;wait10;echo QAB END")
     out = []
@@ -727,6 +752,8 @@ def main():
     t.set_defaults(f=report)
     a = p.parse_args()
     if a.cmd == "run":  # (quest_smoke's adb names the device by it, the lock's script by the variable)
+        if not a.live and any(name in ROUTES for name in a.scenes.split(",")):
+            p.error("camera routes require --live")
         if a.scale is not None and not 0.25 <= a.scale <= 2.0:
             p.error("--scale must be between 0.25 and 2.0")
         if a.preset is None:
