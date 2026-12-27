@@ -160,21 +160,39 @@ void update(StorageBuffer& buffer, const void* contents, za::SizeT offset, za::S
 // along its rays by `pull`, not nearer than 8 units. The corners' texture coordinates: the cell's (u0, v0, u1, v1).
 struct ParticleInstance
 {
-    glm::vec3 org;
-    float     half;
-    glm::vec4 color; // premultiplied
-    glm::vec3 vel;
-    float     streak;
-    float     cos, sin;
-    float     soft; // as Vertex::soft
-    float     pull;
-    glm::vec4 uv;
-    float     flat; // 1: lying on the horizontal plane
-    float     cell; // atlas cell for conservative support bounds; -1: full support
-    float     kind; // its atlas cell always (vr_debug_particle_waste's count by texture)
-    float     pad;
+    glm::vec3                org;
+    float                    half;
+    glm::vec4                color; // premultiplied
+    glm::vec3                vel;
+    float                    streak;
+    float                    cos, sin;
+    za::U32                  flags;          // low four bits: index in ParticleCells
+    float                    pad;            // negative: flicker depth and phase, > 0.5: skip retro
+    static constexpr za::U32 flat = 1u << 4; // lying on the horizontal plane
 };
-static_assert(sizeof(ParticleInstance) == 96);
+static_assert(sizeof(ParticleInstance) == 64);
+
+// One header per upload, followed by the instances (particles.vert, std430). The cell's
+// UVs include the half-texel inset and the actual image size, even for replacement art.
+struct ParticleCell
+{
+    glm::vec4 uv{};
+    glm::vec3 fade{}; // radius multiplier, minimum, maximum (before scale)
+    za::U32   kind{}; // vr_debug_particle_waste's texture, independent of custom UVs
+};
+struct ParticleCells
+{
+    ParticleCell entries[16]{};
+    float        scale{1.f};
+    za::U32      trimMask{};
+    za::U32      puffMask{};  // these cells pull by their fade, limited by radius and 12
+    float        fixedPull{}; // other cells (normally zero)
+};
+static_assert(sizeof(ParticleCell) == 32 && sizeof(ParticleCells) == 528);
+[[nodiscard]] constexpr za::U32 particleBytes(za::SizeT count)
+{
+    return static_cast<za::U32>(sizeof(ParticleCells) + count * sizeof(ParticleInstance));
+}
 
 // Particles uploaded for this frame (uploadParticles), valid until the frame ends.
 struct ParticleBatch
@@ -185,8 +203,10 @@ struct ParticleBatch
     unsigned  serial{0};   // the frame it was uploaded in: in another it isn't drawn, and said
 };
 // Base-level nonzero RGBA bounds, including a 16-texel atlas guard; in atlas UVs.
-void                        particleSupportBounds(za::Span<const glm::vec4> bounds, int width, int height);
-[[nodiscard]] ParticleBatch uploadParticles(za::Span<const ParticleInstance> particles, bool trim);
+void particleSupportBounds(za::Span<const glm::vec4> bounds, int width, int height);
+// Writes the header and returns the write-only instance span's start for the worker jobs.
+[[nodiscard]] ParticleInstance* beginParticles(qvk_range& range, const ParticleCells& cells, za::SizeT count);
+[[nodiscard]] ParticleBatch uploadParticles(za::Span<const ParticleInstance> particles, bool trim, const ParticleCells& cells);
 // Which of them a draw is for: all, or those small or large in the view (ParticleSplit).
 enum class ParticlePass : int
 {

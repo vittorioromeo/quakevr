@@ -710,13 +710,25 @@ void particleSupportBounds(za::Span<const glm::vec4> bounds, int width, int heig
     for (za::SizeT i = 0; i < bounds.size() && i < 16; i++)
         particle.support[i] = bounds[i];
 }
-ParticleBatch uploadParticles(za::Span<const ParticleInstance> particles, bool trim)
+
+ParticleInstance* beginParticles(qvk_range& range, const ParticleCells& cells, za::SizeT count)
+{
+    range       = qvk_upload(nullptr, particleBytes(count));
+    auto* bytes = static_cast<za::U8*>(qvk_ptr(range));
+    ZA_MEMCPY(bytes, &cells, sizeof(cells));
+    return reinterpret_cast<ParticleInstance*>(bytes + sizeof(cells));
+}
+
+ParticleBatch uploadParticles(za::Span<const ParticleInstance> particles, bool trim, const ParticleCells& cells)
 {
     if (particles.empty())
     {
         return {};
     }
-    return {qvk_upload(particles.data(), static_cast<uint32_t>(particles.sizeBytes())), particles.size(), trim, frameSerial()};
+    qvk_range range;
+    auto*     upload = beginParticles(range, cells, particles.size());
+    ZA_MEMCPY(upload, particles.data(), particles.sizeBytes());
+    return {range, particles.size(), trim, frameSerial()};
 }
 
 bool readParticleWaste(za::Span<za::U32> counts)

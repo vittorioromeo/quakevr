@@ -6,17 +6,29 @@
 #if PARTICLE_WASTE
 layout(location = 5) flat out int wasteSlot;
 #endif
+// ParticleCells is the shared header of this upload, followed by 64-byte ParticleInstance records.
+struct ParticleCell
+{
+    vec4 uv;
+    vec3 fade; // radius multiplier, minimum, maximum
+    uint kind;
+};
 struct Particle
 {
     vec4 orgHalf;   // org, half size
     vec4 color;     // premultiplied
     vec4 velStreak; // velocity, streak seconds
-    vec4 csSoft;    // cos, sin, soft fade, pull
-    vec4 uv;        // the cell: u0, v0, u1, v1
-    vec4 flags;     // x: flat
+    vec2 cs;
+    uint flags;     // cell in bits 0..3, horizontal in bit 4
+    float pad;      // flicker or skip retro
 };
 QVR_BUFFER(0) readonly buffer Particles
 {
+    ParticleCell cells[16];
+    float fadeScale;
+    uint trimMask;
+    uint puffMask;
+    float fixedPull;
     Particle particles[];
 };
 layout(location = 0) out vec2 uv;
@@ -40,16 +52,19 @@ void main()
     if(Reverse > 0)
         index = Reverse - 1 - index;
     Particle p = particles[index];
+    uint slot = p.flags & 15u;
+    ParticleCell cell = cells[slot];
 #if PARTICLE_PLAIN
-    particlePlain = p.flags.w;
-    particleCell = abs(p.uv.zw - p.uv.xy);
+    particlePlain = p.pad;
+    particleCell = abs(cell.uv.zw - cell.uv.xy);
 #endif
     int corner = gl_VertexIndex % 6;
     vec3 org = p.orgHalf.xyz;
     float h = p.orgHalf.w;
-    float c = p.csSoft.x, s = p.csSoft.y;
-    vec3 pr = p.flags.x != 0.0 ? vec3(1.0, 0.0, 0.0) : Right;
-    vec3 pu = p.flags.x != 0.0 ? vec3(0.0, 1.0, 0.0) : Up;
+    float c = p.cs.x, s = p.cs.y;
+    bool horizontal = (p.flags & 16u) != 0u;
+    vec3 pr = horizontal ? vec3(1.0, 0.0, 0.0) : Right;
+    vec3 pu = horizontal ? vec3(0.0, 1.0, 0.0) : Up;
     vec3 r = (pr * c + pu * s) * h;
     vec3 u = (pu * c - pr * s) * h;
     float streak = p.velStreak.w;
@@ -67,7 +82,8 @@ void main()
         }
     }
     vec3 o = org;
-    float pull = p.csSoft.w;
+    float fade = clamp(h * cell.fade.x, cell.fade.y, cell.fade.z) * fadeScale;
+    float pull = (puffMask & (1u << slot)) != 0u ? min(min(fade, h), 12.0) : fixedPull;
     if(Pull != 0 && pull > 0.0)
     {
         vec3 forward = cross(Up, Right);
@@ -91,9 +107,9 @@ void main()
     }
     // Flickering and twinkling (embers): three waves at 1, 2.75 and 4.25 times the clock, each at its own phase from the
     // particle's; n round 0.5, squared and scaled to a mean of 1 (dips and brief bright pops), by its depth.
-    if(p.flags.w < 0.0 && Flicker.y > 0.0)
+    if(p.pad < 0.0 && Flicker.y > 0.0)
     {
-        float v = -p.flags.w;
+        float v = -p.pad;
         float depth = min(floor(v) * (1.0 / 255.0) * Flicker.y, 1.0);
         float ph = fract(v) * 64.0;
         float t = Flicker.x * 6.2831853;
@@ -113,7 +129,7 @@ void main()
     {
         float across = PixelScale / max(centre.w, 1e-4);
         bool big = centre.w > 0.0 && 4.0 * length(r) * length(u) * across * across >= WasteBig * ViewSize.x * ViewSize.y;
-        wasteSlot = clamp(int(p.flags.z), 0, 31) * 2 + (big ? 1 : 0);
+        wasteSlot = clamp(int(cell.kind), 0, 31) * 2 + (big ? 1 : 0);
     }
 #endif
     if(gone)
@@ -146,7 +162,7 @@ void main()
     // UV.x follows u, UV.y follows r. Use the dual basis rather than assuming perpendicular
     // axes: this also handles stretched streaks and any non-orthogonal camera basis.
     float area = length(cross(u, r));
-    vec2 density = abs(p.uv.zw - p.uv.xy) * vec2(length(r), length(u)) /
+    vec2 density = abs(cell.uv.zw - cell.uv.xy) * vec2(length(r), length(u)) /
         max(2.0 * area, 1e-20) * vec2(textureSize(Tex, 0));
     density = max(density, vec2(1e-4));
     vec2 octave = log2(density) * 8.0 + 0.5;
@@ -154,11 +170,11 @@ void main()
     particleGridScale = vec3(1.0 / exp2(floor(octave) * 0.125), boundary || area < 1e-12 ? 1.0 : 0.0);
 #endif
     vec2 sg = signs[corner];
-    vec2 sampleUV = vec2(sg.x > 0.0 ? p.uv.z : p.uv.x, sg.y > 0.0 ? p.uv.w : p.uv.y);
+    vec2 sampleUV = vec2(sg.x > 0.0 ? cell.uv.z : cell.uv.x, sg.y > 0.0 ? cell.uv.w : cell.uv.y);
 #if PARTICLE_TRIM
-    if(Trim.x > 0.0 && p.flags.y >= 0.0)
+    if(Trim.x > 0.0 && (trimMask & (1u << slot)) != 0u)
     {
-        vec4 support = Support[clamp(int(p.flags.y), 0, 15)];
+        vec4 support = Support[slot];
         vec4 mid = MVP * vec4(o, 1.0);
         vec4 a = MVP * vec4(u, 0.0), b = MVP * vec4(r, 0.0);
         float variation = abs(a.w) + abs(b.w);
@@ -168,7 +184,7 @@ void main()
             vec2 ax = (a.xy * mid.w - mid.xy * a.w) / (mid.w * mid.w) * TrimView.xy * 0.5;
             vec2 bx = (b.xy * mid.w - mid.xy * b.w) / (mid.w * mid.w) * TrimView.xy * 0.5;
             float det = ax.x * bx.y - ax.y * bx.x;
-            vec2 range = (p.uv.zw - p.uv.xy) * TrimView.zw * 0.5;
+            vec2 range = (cell.uv.zw - cell.uv.xy) * TrimView.zw * 0.5;
             vec2 dx = abs(vec2(bx.y, ax.y) * range / det);
             vec2 dy = abs(vec2(bx.x, ax.x) * range / det);
             // Upper bound for both texture derivatives, with a margin for perspective,
@@ -190,10 +206,10 @@ void main()
                 if(safe && all(lessThanEqual(margin, vec2(15.0))))
                 {
                     vec4 bounds = support;
-                    vec2 lo = max(p.uv.xy, bounds.xy - margin / TrimView.zw);
-                    vec2 hi = min(p.uv.zw, bounds.zw + margin / TrimView.zw);
+                    vec2 lo = max(cell.uv.xy, bounds.xy - margin / TrimView.zw);
+                    vec2 hi = min(cell.uv.zw, bounds.zw + margin / TrimView.zw);
                     sampleUV = mix(lo, max(lo, hi), sg * 0.5 + 0.5);
-                    sg = (sampleUV - p.uv.xy) / (p.uv.zw - p.uv.xy) * 2.0 - 1.0;
+                    sg = (sampleUV - cell.uv.xy) / (cell.uv.zw - cell.uv.xy) * 2.0 - 1.0;
                 }
             }
         }
@@ -202,7 +218,7 @@ void main()
     vec3 pos = o + u * sg.x + r * sg.y;
     uv = sampleUV;
     color = tint;
-    soft = p.csSoft.z;
+    soft = fade;
     worldPos = pos;
     gl_Position = MVP * vec4(FlatFovDrawn(pos), 1.0);
     viewDepth = gl_Position.w;

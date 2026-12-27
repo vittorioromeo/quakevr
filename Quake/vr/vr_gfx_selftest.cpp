@@ -261,6 +261,11 @@ void particles(const Cell& cell, const Kit& kit, int kind)
 {
     setView(lookAt(cell, 60.f));
     za::Vector<ParticleInstance> all;
+    ParticleCells                cells;
+    const float                  fade = kind == 3 ? 12.f : 0.f;
+    cells.fixedPull                   = kind == 3 ? 10.f : 0.f;
+    cells.entries[0]                  = {{0.f, 0.f, 1.f, 1.f}, {0.f, fade, fade}, 0};
+    cells.entries[1]                  = {{0.f, 0.f, 0.5f, 0.5f}, {0.f, fade, fade}, 0};
     for (int i = 0; i < 24; i++)
     {
         const float      t = static_cast<float>(i) / 24.f, turn = t * 6.f * pi;
@@ -272,16 +277,12 @@ void particles(const Cell& cell, const Kit& kit, int kind)
         p.streak = kind == 1 ? 0.08f : 0.f;
         p.cos    = ZA_MATH_COSF(turn);
         p.sin    = ZA_MATH_SINF(turn);
-        p.soft   = kind == 3 ? 12.f : 0.f;
-        p.pull   = kind == 3 ? 10.f : 0.f;
-        p.uv     = i % 2 ? glm::vec4{0.f, 0.f, 0.5f, 0.5f} : glm::vec4{0.f, 0.f, 1.f, 1.f};
-        p.flat   = kind == 2 ? 1.f : 0.f;
-        p.cell   = -1.f;
+        p.flags  = static_cast<za::U32>(i % 2) | (kind == 2 ? ParticleInstance::flat : 0u);
         all.pushBack(p);
     }
     // (the split's scale: the cell's pixels a unit at distance 1, lookAt's zoom)
     const ParticleSplit split{.pixelScale = 1.6f * 64.f, .largePixels = 8.f, .viewWidth = pageSize, .viewHeight = pageSize};
-    drawParticles(uploadParticles(all, false),
+    drawParticles(uploadParticles(all, false, cells),
                   kind == 3,
                   State{.shade = Shade::Texture, .blend = Blend::Premultiplied, .sceneDistances = kind == 3 ? kit.distances : 0},
                   kit.levels,

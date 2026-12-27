@@ -193,12 +193,11 @@ void quad(za::Vector<Vertex>& out,
         p.half  = 1.5f + 6.f * t;
         p.color = glm::vec4{0.9f * t, 0.6f, 0.8f - 0.7f * t, 1.f} * (0.3f + 0.6f * t); // (premultiplied)
         p.cos   = 1.f;
-        p.uv    = {0.f, 0.f, 1.f, 1.f};
-        p.cell  = -1.f;
-        p.soft  = 6.f;
         all.pushBack(p);
     }
-    return uploadParticles(all, true);
+    ParticleCells cells;
+    cells.entries[0] = {{0.f, 0.f, 1.f, 1.f}, {0.f, 6.f, 6.f}, 0};
+    return uploadParticles(all, true, cells);
 }
 
 // What prepareParticlesHalf and prepareParticlesUnder made is in the picture.

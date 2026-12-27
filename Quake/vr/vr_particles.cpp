@@ -663,10 +663,13 @@ void run()
 
 // ---- Drawing --------------------------------------------------------------------------------
 
-gfx::Texture atlas       = 0;
-bool         atlasFailed = false;
-glm::vec4    cellUv[CellCount]{};
-bool         cellTrim[CellCount]{};
+gfx::Texture       atlas       = 0;
+bool               atlasFailed = false;
+gfx::ParticleCells cellUv{};
+bool               cellTrim[CellCount]{};
+
+static_assert(CellCount <= 16); // ParticleCells and the low four bits of ParticleInstance::flags
+void setCellSoftness();
 
 constexpr int cellSize     = 132; // 128 plus a border
 constexpr int atlasColumns = 4;
@@ -880,7 +883,7 @@ bool ensureAtlas()
                       static_cast<za::SizeT>(w * 4));
         }
         // Half a texel in, so that filtering stays inside the image.
-        cellUv[cell] = {(cx + 0.5f) / width, (cy + 0.5f) / height, (cx + w - 0.5f) / width, (cy + h - 0.5f) / height};
+        cellUv.entries[cell].uv = {(cx + 0.5f) / width, (cy + 0.5f) / height, (cx + w - 0.5f) / width, (cy + h - 0.5f) / height};
     };
 
     put(CellCircle, buildDisc(64).data(), 64, 64);
@@ -994,7 +997,7 @@ bool ensureAtlas()
     glm::vec4 support[CellCount];
     for (int cell = 0; cell < CellCount; cell++)
     {
-        const glm::vec4 uv = cellUv[cell];
+        const glm::vec4 uv = cellUv.entries[cell].uv;
         glm::vec2       lo{1.f}, hi{0.f};
         const int       x0 = za::max(0, static_cast<int>(uv.x * width - 16.f));
         const int       y0 = za::max(0, static_cast<int>(uv.y * height - 16.f));
@@ -1022,6 +1025,7 @@ bool ensureAtlas()
                                             glm::max(glm::vec2{uv.x, uv.y}, lo - margin));
         cellTrim[cell]       = size.x * size.y < 0.9f * (uv.z - uv.x) * (uv.w - uv.y);
     }
+    setCellSoftness();
     gfx::particleSupportBounds({support, CellCount}, width, height);
     atlas       = gfx::createTexture(width, height, pixels.data(), true, "particle atlas");
     atlasFailed = atlas == 0;
@@ -1434,43 +1438,56 @@ int capacity()
 // towards the eye by as much (`pull`, along the eye's rays: the same on screen, in both eyes; at most 12 units and
 // their radius): one born against a wall stays whole in its middle, one behind a wall does not show through it.
 // Ripples lying on a liquid stay hard (on an opaque liquid they would fade away). Times vr_soft_particles_scale.
-struct Softness
-{
-    float fade{0.f};
-    float pull{0.f};
-};
-
 [[nodiscard]] bool softOn()
 {
     return vr_soft_particles.value != 0.f && vr_soft_particles_scale.value > 0.f;
 }
 
-[[nodiscard]] Softness softness(Cell cell, float radius)
+[[nodiscard]] float softScale()
 {
-    float fade = 0.f;
-    bool  puff = false;
-    switch (cell)
+    return za::min(vr_soft_particles_scale.value, 4.f);
+}
+
+[[nodiscard]] glm::vec3 puffCurve()
+{
+    return {0.35f, 1.5f, 16.f};
+}
+
+// Once per atlas. The vertex shader clamps radius * x to [y, z] before applying this frame's scale.
+// The tests can supply their own texture coordinates, constant fade and fixed pull without an atlas.
+void detail::setCellSoftness()
+{
+    cellUv.trimMask = cellUv.puffMask = 0;
+    for (int i = 0; i < CellCount; ++i)
     {
-        case CellRing:
-            return {}; // (lying on a liquid)
-        case CellFoam:
-            fade = za::clamp(radius * 0.5f, 1.f, 4.f);
-            break; // (lying: none; standing, the shore's: soft on the rock)
-        case CellCircle:
-        case CellDrop:
-        case CellSpark:
-            fade = 1.5f;
-            break;
-        case CellRock:
-            fade = 1.f;
-            break;
-        default:
-            puff = true;
-            fade = za::clamp(radius * 0.35f, 1.5f, 16.f);
-            break;
+        gfx::ParticleCell& cell = cellUv.entries[i];
+        cell.kind               = static_cast<za::U32>(i);
+        if (cellTrim[i])
+        {
+            cellUv.trimMask |= 1u << i;
+        }
+        switch (static_cast<Cell>(i))
+        {
+            case CellRing:
+                cell.fade = {0.f, 0.f, 0.f};
+                break;
+            case CellFoam:
+                cell.fade = {0.5f, 1.f, 4.f}; // standing on the shore (lying: drawn separately)
+                break;
+            case CellCircle:
+            case CellDrop:
+            case CellSpark:
+                cell.fade = {0.f, 1.5f, 1.5f};
+                break;
+            case CellRock:
+                cell.fade = {0.f, 1.f, 1.f};
+                break;
+            default:
+                cell.fade = puffCurve();
+                cellUv.puffMask |= 1u << i;
+                break;
+        }
     }
-    fade *= za::min(vr_soft_particles_scale.value, 4.f);
-    return {fade, puff ? za::min(fade, radius, 12.f) : 0.f};
 }
 
 // ---- Lying on a liquid (a splash's rings and foam) ---------------------------------------------
@@ -1909,7 +1926,7 @@ void lightmapOf(Particle& p, za::SizeT index, LightStats& st)
 // What litLight needs of the frame.
 struct LitFrame
 {
-    const float*      curve; // lighting::lightCurve of each lightmap value
+    float             curve[256]; // owned until the instance jobs join
     const FrameLight* lights;
     int               lightCount;
     bool              darkplaces, retro, retroSqrt;
@@ -1947,7 +1964,8 @@ struct LitFrame
 }
 
 // Every particle's light this frame (lightOf), and the dynamic lights that reach any.
-void lightParticles()
+// Return true when fillInstances will finish lighting from this frame's samples.
+[[nodiscard]] bool lightParticles(LitFrame& lf)
 {
     const za::I64 start = za::Clock::nowNanoseconds();
     LightStats    st;
@@ -1975,33 +1993,28 @@ void lightParticles()
                                               glm::dot(axis, axis) > 0.f ? glm::vec4{axis, l.spot[3]} : glm::vec4{0.f}};
         }
     }
-    st.lights             = frameLightCount;
-    const bool darkplaces = vr_dlight_falloff.value != 0.f;
+    st.lights     = frameLightCount;
+    lf.lights     = frameLights;
+    lf.lightCount = frameLightCount;
+    lf.darkplaces = vr_dlight_falloff.value != 0.f;
     // lighting::lightCurve on every lightmap value once (a power each: not three for every particle).
-    float curve[256];
     for (int v = 0; v < 256; v++)
     {
         float k[3] = {static_cast<float>(v), 0.f, 0.f};
         lighting::lightCurve(k);
-        curve[v] = k[0];
+        lf.curve[v] = k[0];
     }
-    const bool     retro      = retrolight::on() && vr_retrolight_models.value != 0.f;
-    const float    retroSteps = retro ? za::clamp(vr_retrolight_model_steps.value, 0.f, 256.f) : 0.f;
-    const LitFrame lf{curve,
-                      frameLights,
-                      frameLightCount,
-                      darkplaces,
-                      retro,
-                      vr_retrolight_spacing.value != 0.f,
-                      retroSteps,
-                      retroSteps > 0.f ? 1.f / retroSteps : 0.f};
+    lf.retro         = retrolight::on() && vr_retrolight_models.value != 0.f;
+    lf.retroSqrt     = vr_retrolight_spacing.value != 0.f;
+    lf.retroSteps    = lf.retro ? za::clamp(vr_retrolight_model_steps.value, 0.f, 256.f) : 0.f;
+    lf.invRetroSteps = lf.retroSteps > 0.f ? 1.f / lf.retroSteps : 0.f;
     // The lightmap's light in order on this thread: the traces share a budget and a cache, and R_LightPoint its globals
     // (and the model's data: never read on the pool's threads). With many particles and lights, the dynamic lights
     // after it on the game's threads (each writing only its own lightOf: the same results however it is split);
     // else in the same pass (splitLightWork).
     const za::SizeT work    = static_cast<za::SizeT>(lightStats.lit) * static_cast<za::SizeT>(frameLightCount) +
                               4 * lightStats.reached;
-    const bool      split   = jobs::workers() > 0 && work >= splitLightWork;
+    const bool      split   = on && jobs::workers() > 0 && work >= splitLightWork;
     const bool      gridLit = ambient::gridOn();
     {
         // (profiling builds: on this thread, every particle's lightmap light; the dynamic lights too unless split)
@@ -2034,7 +2047,10 @@ void lightParticles()
             st.lit++;
         }
     }
-    if (split)
+    // Share the instance dispatch only when both passes would already split. Otherwise keep the
+    // separate 512-particle lighting chunks (or the inline work above).
+    const bool fuse = split && splitNow(pool.size()) && jobs::parallel();
+    if (split && !fuse)
     {
         za::Atomic<za::SizeT> reached{0};
         jobs::parallelFor(lightSite,
@@ -2046,7 +2062,7 @@ void lightParticles()
             for (za::SizeT i = begin; i < end; i++)
             {
                 const Particle& p = pool[i];
-                if (on && p.lighting != Lighting::Emissive)
+                if (p.lighting != Lighting::Emissive)
                 {
                     lightOf[i] = litLight(p, lf, n);
                 }
@@ -2062,6 +2078,7 @@ void lightParticles()
     lightTraceSum += st.traces;
     lightLitSum += st.lit;
     lightStats = st;
+    return fuse; // Fused work is timed under "particle verts" and its reaches are added after the join.
 }
 
 
@@ -2098,15 +2115,16 @@ int                 builtFrame = -1;                // host_framecount of the la
 struct InstanceChunk
 {
     glm::vec3 lo, hi;
-    za::SizeT lying;
+    za::SizeT lying, reached;
     bool      trim;
 };
 za::Vector<InstanceChunk> instanceChunks;        // (only grows)
 bool                      instancesTrim = false; // this frame's: a trimmed cell among them
 
-// The frame's instance records (instances, instanceCount, lying, the bounds), each particle's in its own slot (its index
-// in the pool) on the game's threads; then, if a splash's lying ones are among them, closed up in order on this thread.
-void fillInstances(gfx::ParticleInstance* upload = nullptr)
+// The frame's instance records (instances, instanceCount, lying, the bounds), each particle's in its own slot (its
+// index in the pool) on the game's threads; then, if a splash's lying ones are among them, closed up in order on this
+// thread. Returns the number of dynamic light reaches computed here (zero for pre-lit particles).
+za::SizeT fillInstances(const LitFrame* fused = nullptr, gfx::ParticleInstance* upload = nullptr)
 {
     lying.clear();
     if (instances.size() < pool.size())
@@ -2127,11 +2145,16 @@ void fillInstances(gfx::ParticleInstance* upload = nullptr)
                       [&](za::SizeT begin, za::SizeT end)
     {
         glm::vec3 lo{ZA_FLOAT_MAX}, hi{-ZA_FLOAT_MAX};
-        za::SizeT lyingHere = 0;
-        bool      trim      = false;
+        za::SizeT lyingHere = 0, reached = 0;
+        bool      trim = false;
         for (za::SizeT i = begin; i < end; i++)
         {
             Particle& p = pool[i];
+            // buildLying and the light report use the original pool index, even after compaction.
+            if (fused && p.lighting != Lighting::Emissive)
+            {
+                lightOf[i] = litLight(p, *fused, reached);
+            }
             if (p.flat && p.liquid)
             {
                 lyingHere++; // a splash's rings and foam (per view: buildLying)
@@ -2147,23 +2170,17 @@ void fillInstances(gfx::ParticleInstance* upload = nullptr)
                 p.csAngle = p.angle;
             }
             // Premultiplied: a glow's alpha 0 adds it.
-            const float            a  = za::min(p.color.a, 1.f);
-            const Softness         sn = softness(p.cell, 0.75f * p.scale);
-            gfx::ParticleInstance& q  = instances[i];
-            q.org                     = p.org;
-            q.half                    = 0.75f * p.scale;
+            const float            a = za::min(p.color.a, 1.f);
+            gfx::ParticleInstance& q = instances[i];
+            q.org                    = p.org;
+            q.half                   = 0.75f * p.scale;
             q.color  = {glm::vec3{p.color} * lightOf[i] * a, p.additive ? 0.f : a}; // (lit: lightParticles)
             q.vel    = p.vel;
             q.streak = p.streak;
             q.cos    = p.cs.x;
             q.sin    = p.cs.y;
-            q.soft   = sn.fade;
-            q.pull   = sn.pull;
-            q.uv     = cellUv[p.cell];
-            q.flat   = p.flat ? 1.f : 0.f;
-            q.cell   = cellTrim[p.cell] ? static_cast<float>(p.cell) : -1.f;
-            q.kind   = static_cast<float>(p.cell);
-            // flags.w: > 0.5 the shader skips retro textures (none does since the shore's spray, round 23); < 0 it
+            q.flags  = static_cast<za::U32>(p.cell) | (p.flat ? gfx::ParticleInstance::flat : 0u);
+            // pad: > 0.5 the shader skips retro textures (none does since the shore's spray, round 23); < 0 it
             // flickers (Particle::flicker): -(its depth in 255ths + a phase 0..1 from its death time).
             if (p.flicker)
             {
@@ -2182,12 +2199,12 @@ void fillInstances(gfx::ParticleInstance* upload = nullptr)
         {
             ZA_MEMCPY(upload + begin, instances.data() + begin, (end - begin) * sizeof(*upload));
         }
-        instanceChunks[begin / step] = {lo, hi, lyingHere, trim};
+        instanceChunks[begin / step] = {lo, hi, lyingHere, reached, trim};
     },
                       split);
 
     glm::vec3 lo{ZA_FLOAT_MAX}, hi{-ZA_FLOAT_MAX};
-    za::SizeT lyingAll   = 0;
+    za::SizeT lyingAll = 0, reachedAll = 0;
     instancesTrim        = false;
     const za::SizeT used = (pool.size() + step - 1) / step;
     for (za::SizeT c = 0; c < used; c++)
@@ -2196,6 +2213,7 @@ void fillInstances(gfx::ParticleInstance* upload = nullptr)
         lo                     = glm::min(lo, k.lo);
         hi                     = glm::max(hi, k.hi);
         lyingAll += k.lying;
+        reachedAll += k.reached;
         instancesTrim |= k.trim;
     }
     boundsMin     = lo;
@@ -2221,22 +2239,7 @@ void fillInstances(gfx::ParticleInstance* upload = nullptr)
         }
         instanceCount = out;
     }
-}
-
-void buildInstances()
-{
-    if (!splitNow(pool.size()) || pool.empty())
-    {
-        fillInstances();
-        batch = gfx::uploadParticles({instances.data(), instanceCount}, instancesTrim);
-        return;
-    }
-
-    // One allocation on the recording thread. The jobs write to it, then join before any draw can read it.
-    qvk_range   range  = qvk_upload(nullptr, static_cast<za::U32>(pool.size() * sizeof(gfx::ParticleInstance)));
-    auto* const upload = static_cast<gfx::ParticleInstance*>(qvk_ptr(range));
-    fillInstances(upload);
-    if (!lying.empty())
+    if (upload && !lying.empty())
     {
         // The first lying particle and all those after it moved or were omitted. Earlier chunks are complete
         // except the chunk containing that particle, skipped when it saw its first gap.
@@ -2245,9 +2248,27 @@ void buildInstances()
         {
             ZA_MEMCPY(upload + first, instances.data() + first, (instanceCount - first) * sizeof(*upload));
         }
-        range.size = static_cast<za::U32>(instanceCount * sizeof(*upload));
     }
-    batch = {range, instanceCount, instancesTrim, static_cast<unsigned>(qvk_frame_number())};
+    return reachedAll;
+}
+
+void buildInstances(const LitFrame* fused)
+{
+    // Snapshot once for all views, including a modal frame's re-upload of the same records.
+    cellUv.scale = softScale();
+    if (!splitNow(pool.size()) || pool.empty())
+    {
+        fillInstances();
+        batch = gfx::uploadParticles({instances.data(), instanceCount}, instancesTrim, cellUv);
+        return;
+    }
+
+    // One allocation on the recording thread. The jobs write to it, then join before any draw can read it.
+    qvk_range   range;
+    auto* const upload = gfx::beginParticles(range, cellUv, pool.size());
+    lightStats.reached += fillInstances(fused, upload);
+    range.size = gfx::particleBytes(instanceCount);
+    batch      = {range, instanceCount, instancesTrim, static_cast<unsigned>(qvk_frame_number())};
 }
 
 // This view's lying ones (lieOnLiquid), those in its frustum.
@@ -2315,7 +2336,7 @@ void buildLying()
             }
             const float     a     = za::min(p.color.a, 1.f);
             const glm::vec4 color = glm::vec4{glm::vec3{p.color} * lightOf[i] * a, p.additive ? 0.f : a} * nearFade;
-            lieOnLiquid(p, r, u, cellUv[p.cell], color, eye, flat, waveCell, eyeDistance, outVerts, outCount, lane);
+            lieOnLiquid(p, r, u, cellUv.entries[p.cell].uv, color, eye, flat, waveCell, eyeDistance, outVerts, outCount, lane);
         }
     };
     constexpr za::SizeT chunkStep = 16;
@@ -2478,6 +2499,54 @@ void lyingTest_f()
     Con_Printf("vr_particle_lying_test: %d times each way in the next view with particles\n", lyingTestAsk.times);
 }
 
+// Outside the timed runs. A lying particle ends the first chunk and the last record moves into
+// its slot. Check the original light indices and the compacted colours against serial lighting.
+[[nodiscard]] bool fusedLightTest()
+{
+    const FrameLight light{glm::vec3{0.f}, 64.f, 4096.f, 1.f / 64.f, {1.f, 0.5f, 0.25f}, glm::vec4{0.f}};
+    LitFrame         lf{};
+    lf.lights     = &light;
+    lf.lightCount = 1;
+    for (int v = 0; v < 256; v++)
+    {
+        lf.curve[v] = static_cast<float>(v);
+    }
+    Particle seed{};
+    seed.org         = glm::vec3{0.f};
+    seed.lighting    = Lighting::Lit;
+    seed.lightmap[0] = 32;
+    seed.lightmap[1] = 64;
+    seed.color       = {0.5f, 1.f, 0.25f, 0.5f};
+    pool.assign(particleChunk + 1, seed);
+    pool[0].lighting               = Lighting::Emissive;
+    pool[1].org.x                  = light.radius; // outside
+    pool[particleChunk - 1].flat   = true;
+    pool[particleChunk - 1].liquid = CONTENTS_WATER;
+    pool[particleChunk].org.x      = 32.f;
+    lightOf.assign(pool.size(), glm::vec3{1.f});
+    splitMode = Split::Always;
+    za::Vector<gfx::ParticleInstance> upload;
+    upload.resize(pool.size());
+    const za::SizeT reached = fillInstances(&lf, upload.data());
+    if (lying.size() != 1 || lying[0] != particleChunk - 1 || instanceCount != particleChunk)
+    {
+        return false;
+    }
+    za::SizeT expected = 0, out = 0;
+    for (za::SizeT i = 0; i < pool.size(); i++)
+    {
+        const Particle& p = pool[i];
+        const glm::vec3 l = p.lighting == Lighting::Lit ? litLight(p, lf, expected) : glm::vec3{1.f};
+        const glm::vec4 color{glm::vec3{p.color} * l * p.color.a, p.color.a};
+        if (lightOf[i] != l || (!p.flat && (instances[out].color != color || upload[out].color != color)))
+        {
+            return false;
+        }
+        out += p.flat ? 0 : 1;
+    }
+    return reached == expected && expected == particleChunk - 1;
+}
+
 // vr_particle_jobs_test: the particle passes on the game's threads against this thread alone (archive/ROUND24.md, "Particles on
 // the thread pool"). The particles as they are, and a burst of every preset before the view, stepped 240 times at 1/72 s
 // (simulate, then fillInstances) from the same start (the particles, the random sequence, the time) on this thread
@@ -2491,10 +2560,11 @@ void jobsTest_f()
         Con_Printf("vr_particle_jobs_test: FAIL (not in a map)\n");
         return;
     }
-    const za::Vector<Particle> saved     = pool;
-    const za::FastNonCryptoRng savedRng  = rng;
-    const double               savedTime = cl.time;
-    vec3_t                     fwd, right, up;
+    const za::Vector<glm::vec3> savedLight = lightOf;
+    const za::Vector<Particle>  saved      = pool;
+    const za::FastNonCryptoRng  savedRng   = rng;
+    const double                savedTime  = cl.time;
+    vec3_t                      fwd, right, up;
     AngleVectors(r_refdef.viewangles, fwd, right, up);
     const glm::vec3 eye = geom::vec(r_refdef.vieworg), f{fwd[0], fwd[1], fwd[2]}, r{right[0], right[1], right[2]};
     rng                 = za::FastNonCryptoRng{za::U32{0x5eedu}};
@@ -2603,6 +2673,12 @@ void jobsTest_f()
         last      = pool.size();
         hashes[m] = h;
     }
+    const bool litSame = fusedLightTest();
+    if (!litSame)
+    {
+        Con_Printf("vr_particle_jobs_test: fused particle lighting differs\n");
+    }
+    lightOf   = savedLight;
     splitMode = Split::Auto;
     pool      = saved;
     rng       = savedRng;
@@ -2616,7 +2692,7 @@ void jobsTest_f()
                    static_cast<unsigned long long>(hashes[m]),
                    ms[m]);
     }
-    const bool same = hashes[0] == hashes[1] && hashes[0] == hashes[2];
+    const bool same = litSame && hashes[0] == hashes[1] && hashes[0] == hashes[2];
     Con_Printf("vr_particle_jobs_test: 240 steps, up to %d particles (%d at the end, %d lying seen), %d workers%s: %s\n",
                static_cast<int>(most),
                static_cast<int>(last),
@@ -2640,7 +2716,8 @@ extern "C" int VR_SoftSprites(void)
 // explosion is set 8 units out from what the rocket hit.
 extern "C" float VR_SoftSpriteFade(float radius)
 {
-    return qvr::particles::softness(qvr::particles::CellExplosion, radius).fade;
+    const glm::vec3 curve = qvr::particles::puffCurve();
+    return za::clamp(radius * curve.x, curve.y, curve.z) * qvr::particles::softScale();
 }
 
 namespace qvr::particles
@@ -2849,12 +2926,14 @@ void buildFrame()
         QVR_PROFILE("particle sim");
         run();
     }
+    LitFrame lf;
+    bool     fuse;
     {
         QVR_PROFILE("particle light");
-        lightParticles(); // (after the first view's R_PushDlights: this frame's dynamic lights)
+        fuse = lightParticles(lf); // after the first view's R_PushDlights
     }
     QVR_PROFILE("particle verts");
-    buildInstances();
+    buildInstances(fuse ? &lf : nullptr);
 }
 
 // The particles' CPU work (once a frame), this view's lying ones, and which passes the view needs for them.
@@ -2878,7 +2957,7 @@ void gather(r_view_t& v)
         }
         else if (batch.count > 0 && batch.serial != static_cast<unsigned>(qvk_frame_number()))
         {
-            batch = gfx::uploadParticles({instances.data(), instanceCount}, instancesTrim); // (a modal message's frames)
+            batch = gfx::uploadParticles({instances.data(), instanceCount}, instancesTrim, cellUv); // (a modal message's frames)
         }
         {
             QVR_PROFILE("particle lying");
