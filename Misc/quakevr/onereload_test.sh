@@ -12,7 +12,8 @@ source "$(dirname "$0")/qvrtest.sh"
 QT_NAME=onereload
 S=$TREE/scratch/onereload; mkdir -p "$S"
 OLD="vr_cfg_version 234"
-SCR="$OLD; vr_reload_mode 3; vr_flat_reload 0; vr_migrate_config; echo onereload: off; vr_reload_mode"
+# (wait: the start's own timing lines, printed over the first frames, can cut into an echo)
+SCR="wait30; $OLD; vr_reload_mode 3; vr_flat_reload 0; vr_migrate_config; echo onereload: off; vr_reload_mode"
 SCR="$SCR; $OLD; vr_reload_mode 2; vr_flat_reload 0; vr_migrate_config; echo onereload: chosen; vr_reload_mode"
 SCR="$SCR; $OLD; vr_reload_mode 3; vr_flat_reload 1; vr_migrate_config; echo onereload: on; vr_reload_mode"
 SCR="$SCR; vr_reload_mode 3; vr_flat_reload 0; vr_migrate_config; echo onereload: current; vr_reload_mode"
