@@ -874,18 +874,18 @@ static void SCR_DrawFPS (void)
 	if (con_forcedup)
 	{
 		oldtime = realtime;
-		oldframecount = r_framecount;
+		oldframecount = host_framecount; // QVR: one frame across all seats and views
 		lastfps = 0;
 		return;
 	}
 
 	elapsed_time = realtime - oldtime;
-	frames = r_framecount - oldframecount;
+	frames = host_framecount - oldframecount; // QVR: count frames, not views
 
 	if (elapsed_time < 0 || frames < 0)
 	{
 		oldtime = realtime;
-		oldframecount = r_framecount;
+		oldframecount = host_framecount; // QVR: one frame across all seats and views
 		return;
 	}
 	// update value every 3/4 second
@@ -893,7 +893,7 @@ static void SCR_DrawFPS (void)
 	{
 		lastfps = frames * VR_FrameGenShownPerReal () / elapsed_time; // QVR: frame generation's frames counted too (vr/vr_dlssfg.cpp)
 		oldtime = realtime;
-		oldframecount = r_framecount;
+		oldframecount = host_framecount; // QVR: one frame across all seats and views
 	}
 
 	if (scr_showfps.value && scr_viewsize.value < 130 && lastfps)

@@ -110,8 +110,9 @@ bool RenderTarget::ensure(const int w, const int h, const RenderTargetFormat& fo
         wanted++;
     }
     const auto sampler = static_cast<qvk_sampler>(format.sampler | (wanted > 1 ? QVK_MIP_LINEAR : 0));
+    const uint32_t use = QVK_DRAWN | QVK_COPIED | (format.stored ? QVK_STORED : 0u) | (format.inVertex ? QVK_IN_VERTEX : 0u);
     if (tex && width == w && height == h && levels == wanted && qvk_image_info(image)->format == format.format &&
-        (!format.stored || (qvk_image_info(image)->use & QVK_STORED)))
+        (qvk_image_info(image)->use & use) == use)
     {
         tex = qvk_sample(image, sampler); // (another sampler needs no other image)
         return true;
@@ -122,12 +123,7 @@ bool RenderTarget::ensure(const int w, const int h, const RenderTargetFormat& fo
     }
     noteMade(name, w, h, width, height);
     destroy();
-    const qvk_image_desc desc{.name   = name,
-                              .format = format.format,
-                              .width  = w,
-                              .height = h,
-                              .levels = wanted,
-                              .use = static_cast<uint32_t>(QVK_DRAWN | QVK_COPIED | (format.stored ? QVK_STORED : 0))};
+    const qvk_image_desc desc{.name = name, .format = format.format, .width = w, .height = h, .levels = wanted, .use = use};
     image  = qvk_image_create(&desc);
     tex    = qvk_sample(image, sampler);
     width  = w;
@@ -220,6 +216,12 @@ void renderTargetTest()
                       target.image.id != last8.id && (qvk_image_info(target.image)->use & QVK_STORED),
                   name,
                   "an image for dispatches is not made");
+
+    const qvk_image fragmentOnly = target.image;
+    (void)t.check(target.ensure(64, 32, {.mipmaps = true, .stored = true, .inVertex = true}, "target test") &&
+                      target.image.id != fragmentOnly.id && (qvk_image_info(target.image)->use & QVK_IN_VERTEX),
+                  name,
+                  "a new vertex reader needs vertex-stage barriers");
 
     const float far0 = 0.25f;
     float       z    = 0.f;

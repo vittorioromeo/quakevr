@@ -520,7 +520,7 @@ static void SubmitAll (const char *what)
 		c->cb = VK_NULL_HANDLE;
 		memset (&c->sent, 0, sizeof (c->sent));
 	}
-	if (count)
+	if (count || shownwait || shownsignal)
 		Submit (cbs, count, what);
 	StagingSubmitted ();
 	DeferredSubmitted ();

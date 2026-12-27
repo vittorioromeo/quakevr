@@ -791,7 +791,7 @@ void main()
 		ivec3 cluster_coord;
 		cluster_coord.x = int(floor(in_coord.x));
 		cluster_coord.y = int(floor(in_coord.y));
-		cluster_coord.z = max(int(floor(log2(in_depth) * ZLogScale + ZLogBias)), 0); // nearer than the first slice (the VR near plane is nearer): in it
+		cluster_coord.z = clamp(int(floor(log2(in_depth) * ZLogScale + ZLogBias)), 0, LIGHT_TILES_Z - 1);
 		uvec2 clusterdata = QVR_LOAD_CLUSTER(cluster_coord).xy; // the view's (single-pass stereo)
 		if ((clusterdata.x | clusterdata.y) != 0u)
 		{

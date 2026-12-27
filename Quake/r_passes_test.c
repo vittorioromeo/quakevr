@@ -22,7 +22,7 @@
 #ifndef QVR_RELEASE
 
 extern cvar_t vid_fsaamode;
-void vk_pipelines_patient (bool on); // vk/vk_core.h, which needs Vulkan's headers: a pipeline that is missing is waited for
+bool vk_pipelines_patient (bool on); // vk/vk_core.h, which needs Vulkan's headers: a pipeline that is missing is waited for
 
 // A mark: a triangle in the lower left of its cell, one of four by four over the pass's area. The scene's passes have the cells 0
 // to 7 by their number, then:

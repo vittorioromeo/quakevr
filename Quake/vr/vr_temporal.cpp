@@ -968,7 +968,7 @@ extern "C" void VR_TemporalAliasMotion(const entity_t* e, int totalverts, int st
 {
     out[0] = out[1] = -1;
     out[2] = out[3] = 0;
-    if (!temporalState.frameActive || !standard || !e || totalverts <= 0)
+    if (!temporal::collecting() || !standard || !e || totalverts <= 0)
     {
         return;
     }
@@ -1040,7 +1040,7 @@ extern "C" void VR_TemporalPositions(int* motion, int stride, int count, qvk_ran
 extern "C" void VR_TemporalBrushPrev(const entity_t* e, const float world[12], float prev[12])
 {
     ZA_MEMCPY(prev, world, 12 * sizeof(float));
-    if (!temporalState.frameActive || !e || e == &cl_entities[0])
+    if (!temporal::collecting() || !e || e == &cl_entities[0])
     {
         return;
     }
