@@ -34,7 +34,11 @@ struct ThreadUsage
     long long preempted{0}, waited{0}, faults{0};
 };
 [[nodiscard]] ThreadUsage threadUsage();
-void                      comInitThread(); // COM on this worker thread (multithreaded; WASAPI's devices), else nothing
+// Every thread of this process below normal priority raised to it, a driver's own too (Windows; else nothing). A quit's: NVIDIA's
+// idle-priority helper can hold the loader lock, which each thread's end and the process's own wait for.
+void threadsNormalPriority();
+void endProcess(int code); // now: no destructor, no atexit, no DLL told (their locks may be held by a thread that is stuck)
+void comInitThread();      // COM on this worker thread (multithreaded; WASAPI's devices), else nothing
 // Sleeps about `seconds` on a high-resolution waitable timer (Windows 10 1803 and later; made on the first call):
 // false without one (and elsewhere). 0 seconds: whether there is one. (vr_sleep.cpp's frame cap)
 [[nodiscard]] bool hiResSleep(double seconds);

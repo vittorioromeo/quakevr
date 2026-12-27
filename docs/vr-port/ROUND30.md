@@ -370,3 +370,18 @@ mp_guestpanels' host twice didn't end within 20 s, its log's last line "quit: VR
   (`vr_bloodstream.cpp`) too. The painted blood already stayed (`sameLayout`, `vr_wounds.cpp`). With nobody dented the draw does no more work.
 - `vr_gore_dents_info` also counts each body's draws since the last report, with its dents and without.
 - **Tests**: `Misc/quakevr/livedents_test.sh` (armed ogre, grunt, knight, a plain ogre). Scene `dents_alive`.
+
+## quithang, part 2: closing the game while its pipelines are still being made (agent/quithang, 2026-12-27)
+
+- **The player**: the window is gone the moment you quit, and the game mostly ends within 2.5 s, also at a first start, with a map loading
+  or on a full PC. Before: 3 s more whenever a map was still loading, and up to 48 s on a full PC.
+- **Three waits**: (1) the queued-up signon of a local client that had left was tried for 3 s (`Host_ShutdownServer`); (2) each pipeline
+  thread's compile, at low priority; (3) Windows' loader lock: an idle-priority thread of NVIDIA's held it and never got to run beside our 16
+  compiles, and every thread's end waits for it ("save on quit" 45 s was the save thread's end, the save itself long written).
+- **Now**: `VID_QuitBegin` hides the window, no queued pipeline is begun any more and all the game's threads get normal priority. After 2 s
+  a compile that still runs isn't waited for: the pipelines' file is written and the process ends there, exit code 0 (`vkDestroyDevice` under
+  a compile isn't allowed). From the written config on, all the rest has 5 s (`VR_QuitBound`; the Quest's 2.5 s is the same code now); its
+  thread is made at the start, as a new one would wait for that lock too. An error's shutdown has no bound: its dialog comes after.
+- **Quit command to the process's end**, shaders new to the driver, median / worst in s: 80 quits before 0.8 to 4.9 / 5.9, after 0.4 to 2.2 /
+  2.3. On four busy cores, 40 each: before 1.3 to 42.6 / 48.6, after 0.9 to 2.3 / 16.3 (once: its last thread in Windows' kernel, part 1; next 5.9).
+- **Files**: `vk_pipeline.c` (`qvk_pipelines_stop`, `vk_pipelines_finish`), `vk_device.c`, `host.c`, `gl_vidsdl.c`, `vr_startup.cpp`, `vr_platform*`.

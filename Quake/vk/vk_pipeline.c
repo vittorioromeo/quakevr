@@ -5,6 +5,7 @@
 #include "../sys.h"
 #include "../common.h"
 #include "../console.h"
+#include "../vr/vr_api_runtime.h" // (VR_ThreadsNormalPriority)
 #include "vk_core.h"
 #include "vk_pack.h"
 #include "qvk_programs.h"
@@ -17,6 +18,7 @@
 #define MOST_THREADS 16
 #define SAVE_COUNT	 32	 // made since the file was written: again, or after
 #define SAVE_SECONDS 2.0 // whichever comes first
+#define QUIT_SECONDS 2.0 // a quit waits this long, from its start, for what is being compiled
 #define COMPUTE		 UINT32_MAX // a key's signature
 #define KEYED_FLAGS	 (QVK_WIRE | QVK_DEPTH_CLAMP | QVK_COVERAGE)
 
@@ -70,6 +72,8 @@ static SDL_mutex  *lock; // the queue's, and `done`'s
 static SDL_cond	  *more, *done;
 static SDL_Thread *threads[MOST_THREADS];
 static int		   numthreads, waiting; // entries that aren't made
+static int		   running;				// of those: a thread is at it
+static double	   stopped;				// when qvk_pipelines_stop came
 static entry_t	  *first, *last;
 
 static VkPipelineCache cache;
@@ -615,9 +619,11 @@ static int SDLCALL Work (void *ctx)
 		first = e->next;
 		if (!first)
 			last = NULL;
+		running++;
 		SDL_UnlockMutex (lock);
 		Make (e);
 		SDL_LockMutex (lock);
+		running--;
 		waiting--;
 		SDL_CondBroadcast (done);
 		// The file is written as they get done: a headset's first start makes them for a minute, and may be ended before that.
@@ -640,6 +646,11 @@ static int SDLCALL Work (void *ctx)
 
 static void Queue (entry_t *e, bool urgent)
 {
+	if (quitting) // (the threads begin nothing any more)
+	{
+		Make (e);
+		return;
+	}
 	if (!numthreads)
 	{
 		const int want = CLAMP (2, SDL_GetCPUCount () / (vk_on11 ? 1 : 2), vk_on11 ? 4 : MOST_THREADS);
@@ -666,10 +677,11 @@ static void Queue (entry_t *e, bool urgent)
 	SDL_UnlockMutex (lock);
 }
 
-// Somebody wants it now: to the queue's head, if no thread has it yet.
+// Somebody wants it now: to the queue's head, if no thread has it yet. In a quit no thread takes it any more: made here.
 static void Forward (entry_t *e)
 {
 	entry_t *before = NULL, *at;
+	bool	 mine;
 	SDL_LockMutex (lock);
 	for (at = first; at && at != e; at = at->next)
 		before = at;
@@ -681,7 +693,17 @@ static void Forward (entry_t *e)
 		e->next = first;
 		first = e;
 	}
+	mine = at && quitting;
+	if (mine)
+	{
+		first = e->next;
+		if (!first)
+			last = NULL;
+		waiting--;
+	}
 	SDL_UnlockMutex (lock);
+	if (mine)
+		Make (e);
 }
 
 int qvk_pipelines_left (void)
@@ -698,7 +720,7 @@ int qvk_pipelines_left (void)
 static void Drain (void)
 {
 	SDL_LockMutex (lock);
-	while (waiting || saving)
+	while ((quitting ? running : waiting) || saving)
 		SDL_CondWait (done, lock);
 	SDL_UnlockMutex (lock);
 }
@@ -1245,6 +1267,7 @@ void vk_pipelines_open (void)
 	more = SDL_CreateCond ();
 	done = SDL_CreateCond ();
 	quitting = false;
+	running = 0;
 	missed = 0;
 	record = p && p + 1 < com_argc ? Sys_fopen (com_argv[p + 1], "a") : NULL;
 	patient = p || COM_CheckParm ("-vkselftest");
@@ -1252,13 +1275,44 @@ void vk_pipelines_open (void)
 	OpenCache ();
 }
 
+// The game is closing: the threads begin nothing any more, and what they are at (they have low priority) no longer runs behind
+// everything else on a full PC.
+void qvk_pipelines_stop (void)
+{
+	if (!lock || quitting)
+		return;
+	SDL_LockMutex (lock);
+	quitting = true;
+	stopped = Sys_DoubleTime ();
+	SDL_CondBroadcast (more);
+	SDL_UnlockMutex (lock);
+	VR_ThreadsNormalPriority ();
+}
+
+// The file written, and at most QUIT_SECONDS from the stop waited for the compiles. How many still run: while there is one,
+// nothing that it uses may be destroyed, and no call ends it.
+int vk_pipelines_finish (void)
+{
+	int	   left, ms;
+	double until;
+	qvk_pipelines_stop ();
+	until = stopped + QUIT_SECONDS;
+	SDL_LockMutex (lock);
+	while (saving || (running && Sys_DoubleTime () < until)) // (a thread that writes the file: two would write the same one)
+	{
+		ms = (int) ((until - Sys_DoubleTime ()) * 1000.0) + 1;
+		SDL_CondWaitTimeout (done, lock, (uint32_t) CLAMP (1, ms, 1000));
+	}
+	left = running;
+	SDL_UnlockMutex (lock);
+	SaveCache (); // (beside a compile too: the driver guards its cache itself, vkCreatePipelineCache's flags being 0)
+	return left;
+}
+
 void vk_pipelines_close (void) // the device is idle
 {
 	uint32_t i;
-	SDL_LockMutex (lock);
-	quitting = true;
-	SDL_CondBroadcast (more);
-	SDL_UnlockMutex (lock);
+	qvk_pipelines_stop ();
 	for (i = 0; i < (uint32_t) numthreads; i++)
 		SDL_WaitThread (threads[i], NULL);
 	SaveCache ();

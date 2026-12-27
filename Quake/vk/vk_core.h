@@ -278,6 +278,7 @@ qvk_range vk_one_vertex (void); // (0,0,0,1): the attributes that a layout has a
 // ---- vk_pipeline.c
 extern uint32_t vk_pipelines_epoch; // counts up when pipelines are dropped or the settings word changes
 void			vk_pipelines_open (void);
+int				vk_pipelines_finish (void); // a quit, before the close: the file written, the compiles waited for, not for ever. How many still run: then no close
 void			vk_pipelines_close (void);
 bool			vk_pipelines_patient (bool on); // a missing one is made at once and waited for: tests, -vkrecordpipelines, the window. Says what it was
 bool			vk_pipelines_reload (const char *path); // vk_pack_load, and the pipelines of vk_pack_changed's programs are dropped

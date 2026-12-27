@@ -212,6 +212,7 @@ bool      qvk_present (void);                                                   
 void      qvk_constants (uint32_t settings);                                                 // the "lite" word: specialisation constant 1 of every program
 void      qvk_pipelines_warm (const char *list, const char *group, int samples);             // 0: all, else this MSAA level (compute at 1)
 int       qvk_pipelines_left (void);
+void      qvk_pipelines_stop (void);                                                               // the game is closing: none is begun any more
 void      qvk_memory_report (void (*line) (void *ctx, const char *name, qvk_image image /* 0: a buffer */, uint64_t bytes /* 0: in the tile only, or a runtime's */, uint32_t frame), void *ctx);
 #ifdef __cplusplus
 }

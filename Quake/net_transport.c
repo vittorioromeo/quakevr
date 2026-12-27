@@ -305,6 +305,11 @@ qboolean NET_QSocketIsLocal (const qsocket_t *s)
 	return s && s->loopServer;
 }
 
+qboolean NET_QSocketPeerGone (const qsocket_t *s)
+{
+	return NET_QSocketIsLocal (s) && !s->driverdata; // (Loop_Close)
+}
+
 int NET_QSocketLocalSeat (const qsocket_t *s)
 {
 	return NET_QSocketIsLocal (s) ? s->localSeat : -1;

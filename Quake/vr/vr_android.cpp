@@ -38,9 +38,6 @@
     #include <dirent.h>
     #include <sys/stat.h>
     #include <unistd.h>
-
-    #include "Zancle/Chrono/Time.hpp"
-    #include "Zancle/Concurrency/Thread.hpp"
 #endif
 
 namespace
@@ -552,25 +549,6 @@ extern "C" int VR_Android(void)
 extern "C" void VR_AndroidLog(const char* text)
 {
     logText(logLines, text, [](const char* line) { os::log(line, false); });
-}
-
-// A quit's shutdown bounded (Host_Shutdown, once the config is written; the activity's destroy sends SDL_QUIT, and
-// SDLActivity.onDestroy's UI thread waits for the game's thread to end). Seen on a Quest 3 (questrelaunch): closed
-// after a pause (the headset off the head, asleep), the sound's close (SDL's AAudio stream) took 3.6 s to over 10 s,
-// and the system kills an activity whose destroy takes 10 s (destroyTimeout) while a relaunch waits on it. The config
-// and the save on quit are written in the shutdown's first milliseconds (logcat's "quit: ... done" lines): past
-// quitBoundMs the process ends where it is.
-extern "C" void VR_AndroidQuitBound(void)
-{
-#ifdef __ANDROID__
-    static constexpr int quitBoundMs = 2500;
-    za::Thread{[]
-    {
-        za::ThisThread::sleepFor(za::milliseconds(quitBoundMs));
-        os::log("quit: the shutdown took too long (the sound's or the session's close): the process ends now", true);
-        _exit(0);
-    }}.detach();
-#endif
 }
 
 // The game data's version stamp (questrelaunch): Setup's Quest step copies quakevr/data_version.txt (the PC install's

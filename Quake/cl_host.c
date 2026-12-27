@@ -420,6 +420,7 @@ static void QuitClient (void)
 {
 	// Avoid redrawing the console over the last frame during disconnect.
 	scr_disabled_for_loading = true;
+	VID_QuitBegin ();
 	CL_Disconnect ();
 }
 

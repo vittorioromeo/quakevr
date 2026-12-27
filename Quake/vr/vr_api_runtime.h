@@ -77,6 +77,11 @@ extern "C"
         void); // quit (Host_Quit_f), else Host_Shutdown: the quit's timing starts (vr_startup_times prints the last session's)
     void VR_TimeQuitMark(const char* stage); // a stage of the quit just ended
     void VR_TimeQuitEnd(int error); // Host_Shutdown's end: the quit's stages printed, kept for the next session (not after an error)
+    // A quit whose rest is bounded (the config and the save on disk): the process ends `ms` on, wherever it is, exit code 0.
+    void VR_QuitBound(int ms); // (once)
+    int  VR_QuitBounded(void); // nonzero: such a quit is under way (an error's shutdown never is: its dialog follows)
+    void VR_QuitNow(const char* why); // the process ends here, without the rest of the shutdown
+    void VR_ThreadsNormalPriority(void); // none of the game's threads, a driver's too, behind the others any more (Windows)
     // "Loading..." in the headset before a level change (vr_loading.cpp, vr_loading_notice).
     int VR_LoadingDefer(void); // map, changelevel, restart, load: nonzero when the command is put off until the headset showed the notice (it runs again then)
     int VR_LoadingWaiting(void); // nonzero while such a command is put off (Host_AutoLoad: its load waits, not failed)

@@ -617,7 +617,8 @@ void Host_ShutdownServer(qboolean crash)
 		count = 0;
 		for (i=0, host_client = svs.clients ; i<svs.maxclients ; i++, host_client++)
 		{
-			if (host_client->active && host_client->message.cursize)
+			// QVR: not to a local client that has left (a quit as a map loads: nobody reads it, and these are 3 s)
+			if (host_client->active && host_client->message.cursize && !NET_QSocketPeerGone (host_client->netconnection))
 			{
 				if (NET_CanSendMessage (host_client->netconnection))
 				{
@@ -1733,6 +1734,8 @@ void Host_Shutdown(void)
 	VR_TimeQuitBegin (); // QVR: quit timing (vr_startup_times; from the quit command if it began there)
 #ifndef QVR_DEDICATED
 	if (Host_HasClient ())
+		VID_QuitBegin (); // QVR: (again: an error comes straight here)
+	if (Host_HasClient ())
 		VR_GPUStartupShutdown (host_parms->errstate != 0); // QVR: a quit or an error ends the GL start-up's log well (vr/vr_glsafe.cpp)
 #endif
 	VR_LogsEnd (); // QVR: the OpenXR messages' summary (vr/vr_runlogs.cpp)
@@ -1748,19 +1751,28 @@ void Host_Shutdown(void)
 #endif
 	// QVR END
 
-	Steam_Shutdown ();
-
 	Host_QueueDestroy (); // QVR: drain and release
-	VR_TimeQuitMark ("Steam, async queue"); // QVR
+	VR_TimeQuitMark ("async queue"); // QVR
 
-	Host_ShutdownSave ();
+	Host_WaitForSaveThread (); // QVR: the save on disk; its thread's end is waited for below (was Host_ShutdownSave)
 	VR_TimeQuitMark ("save on quit"); // QVR
 	Host_WriteConfiguration ();
 	// QVR BEGIN: the quit's timings (and the Quest's bounded quit)
 	VR_TimeQuitMark ("configuration written"); // QVR
+	// QVR: what the player keeps is on disk: the rest is bounded. A thread's end and a library's load or unload wait for Windows'
+	// loader lock, and while pipelines are being compiled on a full PC an idle-priority thread of the driver's can hold that for
+	// half a minute (quithang: "save on quit" took up to 45 s, all of it the save thread's end)
 #ifdef __ANDROID__
-	VR_AndroidQuitBound (); // QVR: the rest bounded: a close stuck in the sound's (after a pause) ends the process (vr_android.cpp)
+	// QVR: (questrelaunch) closed after a pause (the headset off the head, asleep), the sound's close (SDL's AAudio stream) took
+	// 3.6 s to over 10 s on a Quest 3, and the system kills an activity whose destroy takes 10 s while a relaunch waits on it
+	VR_QuitBound (2500);
+#elif !defined(QVR_DEDICATED)
+	if (Host_HasClient () && !host_parms->errstate) // (an error's dialog comes after the shutdown)
+		VR_QuitBound (5000);
 #endif
+	Steam_Shutdown (); // QVR: (was first)
+	Host_ShutdownSave ();
+	VR_TimeQuitMark ("Steam, save thread");
 	// QVR END
 
 // stop downloads before shutting down networking

@@ -2296,6 +2296,7 @@ void IN_SendKeyEvents (void)
 #endif
 
 		case SDL_QUIT:
+			VID_QuitBegin (); // QVR
 			CL_Disconnect ();
 			Sys_Quit ();
 			break;

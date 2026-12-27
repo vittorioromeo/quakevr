@@ -1339,6 +1339,8 @@ void qvk_shutdown (void)
 	vk_copies_close ();
 	vk_query_close ();
 	vk_check_close ();
+	if (VR_QuitBounded () && vk_pipelines_finish ())
+		VR_QuitNow ("a pipeline is still being compiled"); // (vkDestroyDevice under a compile is a crash)
 	vk_pipelines_close ();
 	VR_TimeQuitMark ("video: pipelines and their threads");
 	vk_sets_close ();
