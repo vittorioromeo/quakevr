@@ -47,7 +47,7 @@ namespace qvr::occlusion
 {
 namespace
 {
-constexpr int   bufferWidth    = 256;
+constexpr int   bufferWidth    = 384;
 constexpr int   mostRows       = 288;   // (both whole tiles)
 constexpr int   mostBuffers    = 8;     // four views of two eyes
 constexpr float nearest        = 1.f;   // units before the eye: what is nearer hides nothing and is never hidden
