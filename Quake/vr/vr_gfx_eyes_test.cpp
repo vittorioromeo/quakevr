@@ -31,6 +31,10 @@
 #include <glm/geometric.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 
+// vk/vk_core.h includes the Vulkan headers.
+extern "C" bool    vk_pipelines_patient(bool on);
+extern "C" za::U32 vk_pipelines_missed();
+
 namespace qvr::gfx::selftest
 {
 namespace
@@ -375,18 +379,6 @@ void makeScene()
     }
 }
 
-// True if there were pipelines to wait for.
-bool waitForPipelines()
-{
-    const bool   any   = qvk_pipelines_left() > 0;
-    const double until = Sys_DoubleTime() + 20.0;
-    while (qvk_pipelines_left() > 0 && Sys_DoubleTime() < until)
-    {
-        Sys_Sleep(1);
-    }
-    return any;
-}
-
 void onceAfterOnce(testkit::Tally& t);
 void ownMotion(testkit::Tally& t);
 void canvases(testkit::Tally& t);
@@ -396,22 +388,11 @@ void changedWhileRead(testkit::Tally& t);
 void compareEyes()
 {
     makeScene();
-    r_view_t   both = viewOf(0, 0, 2), one[2]{viewOf(1, 0, 1), viewOf(2, 1, 1)};
-    Drawn      drawn[3];
-    const auto drawAll = [&]
-    {
-        drawn[0] = drawScene(both);
-        drawn[1] = drawScene(one[0]);
-        drawn[2] = drawScene(one[1]);
-    };
-    drawAll();
-    for (int again = 0; again < 3 && waitForPipelines(); again++) // (one met for the first time leaves its draws out)
-    {
-        drawAll();
-    }
-
+    r_view_t       both   = viewOf(0, 0, 2), one[2]{viewOf(1, 0, 1), viewOf(2, 1, 1)};
+    const auto     missed = vk_pipelines_missed();
+    const Drawn    drawn[3]{drawScene(both), drawScene(one[0]), drawScene(one[1])};
     testkit::Tally t;
-    t.check(qvk_pipelines_left() == 0, testName, "every pipeline is made");
+    t.check(vk_pipelines_missed() == missed, testName, "each eye's pipelines are ready at first use");
     for (const Drawn& d : drawn)
     {
         t.check(d.half && d.filtered, testName, "the particles at half size are drawn");
@@ -471,7 +452,6 @@ void compareEyes()
 void onceAfterOnce(testkit::Tally& t)
 {
     r_view_t v = viewOf(1, 0, 1);
-    for (int again = 0; again < 2; again++) // (the second time its pipelines are made)
     {
         qvk_pass pass{};
         pass.name           = testName;
@@ -482,7 +462,8 @@ void onceAfterOnce(testkit::Tally& t)
         qvk_cmd* const c    = R_BeginPass(v.stream, &pass, 1, &v);
         if (!c)
         {
-            break;
+            t.check(false, testName, "open the stencil pass");
+            return;
         }
         qvk_set_view(c, &v.set);
         za::Vector<Vertex> one;
@@ -495,7 +476,6 @@ void onceAfterOnce(testkit::Tally& t)
         quad(one, {-0.5f, -1.f, 0.5f}, {1.5f, 0.f, 0.f}, {0.f, 2.f, 0.f}, {0.f, 1.f, 0.f, 1.f});
         draw(one, glm::mat4{1.f}, {.once = true, .clipSpace = true});
         R_EndPass(c);
-        waitForPipelines();
     }
     za::U8     first[4]{}, both[4]{};
     const bool read = qvk_read(v.scene, 0, 0, {side / 8, side / 2, 1, 1}, QVK_RGBA8, first) &&
@@ -521,7 +501,6 @@ void ownMotion(testkit::Tally& t)
     const glm::mat4 before = glm::translate(glm::mat4{1.f}, glm::vec3{0.25f, 0.f, 0.f});
     const State     state{.blend = Blend::Opaque, .depthWrite = true, .prevFromNow = &before, .clipSpace = true};
     bool            written = false;
-    for (int again = 0; again < 2; again++) // (the second time its pipeline is made)
     {
         qvk_pass pass{};
         pass.name           = testName;
@@ -534,13 +513,14 @@ void ownMotion(testkit::Tally& t)
         qvk_cmd* const c    = R_BeginPass(v.stream, &pass, 1, &v);
         if (!c)
         {
-            break;
+            t.check(false, testName, "open the motion pass");
+            qvk_image_destroy(&motion);
+            return;
         }
         qvk_set_view(c, &v.set);
         written = ownMotionWritten(state);
         draw(one, glm::mat4{1.f}, state);
         R_EndPass(c);
-        waitForPipelines();
     }
     float      in[4]{}, out[4]{};
     za::U8     colour[4]{};
@@ -586,13 +566,11 @@ void canvases(testkit::Tally& t)
             testName,
             "the canvases are made");
     const qvk_image runtime = makeImage("vr_gfx_eyes_test runtime", QVK_RGBA8, 32, 1);
-    for (int again = 0; again < 2; again++) // (the second time the pipelines are made)
     {
         begin2D(canvas, 64, 32);
         paint(0.f, 0.f, 0.5f, 1.f, dark);
         paint(0.5f, 0.f, 1.f, 1.f, light);
         end2D();
-        waitForPipelines();
     }
     t.check(is(canvas.image, 0, 5, 5, 51, 51) && is(canvas.image, 0, 60, 30, 153, 153),
             testName,
@@ -614,11 +592,7 @@ void canvases(testkit::Tally& t)
     t.check(is(panel.image, 0, 16, 30, 153, 153) && read && under[0] == 0 && under[3] == 0,
             testName,
             "the panel's canvas begins empty");
-    for (int again = 0; again < 2; again++)
-    {
-        copy(panel, runtime);
-        waitForPipelines();
-    }
+    copy(panel, runtime);
     t.check(is(runtime, 0, 16, 1, 153, 153) && !is(runtime, 0, 16, 30, 153, 153),
             testName,
             "a runtime's image has its first row at the top");
@@ -642,7 +616,6 @@ void canvases(testkit::Tally& t)
     pass.name = "vr_gfx_eyes_test around";
     za::Vector<Vertex> whole;
     quad(whole, {-1.f, -1.f, 0.5f}, {2.f, 0.f, 0.f}, {0.f, 2.f, 0.f}, glm::vec4{1.f});
-    for (int again = 0; again < 2; again++) // (the second time the pipelines are made)
     {
         qvk_cmd* const d = R_BeginPass(v.stream, &pass, 1, &v);
         beginCanvas(panel, 32, 32, true, -0.5f);
@@ -653,7 +626,6 @@ void canvases(testkit::Tally& t)
         end2D();
         qvk_set_view(d, &v.set);
         R_EndPass(d);
-        waitForPipelines();
     }
     t.check(is(inner.image, 0, 8, 8, 255, 0), testName, "a canvas shown by another one inside a pass");
 
@@ -702,7 +674,6 @@ void panelInTime(testkit::Tally& t)
     RenderTarget    panel;
     qvk_image       runtime = makeImage("vr_gfx_eyes_test runtime's panel", QVK_RGBA8, 32, 1);
     const glm::vec3 colours[3]{{1.f, 0.f, 0.f}, {0.f, 1.f, 0.f}, {0.f, 0.f, 1.f}};
-    waitForPipelines();
     for (int frame = 0; frame < 3; frame++)
     {
         beginCanvas(panel, 32, 32, false, 0.f, QVK_BEFORE);
@@ -815,7 +786,10 @@ void eyesTest_f()
         timeDraws();
         return;
     }
+    // Compile the test's own pipelines on demand. Other maps can keep warming in the background.
+    const bool patient = vk_pipelines_patient(true);
     compareEyes();
+    vk_pipelines_patient(patient);
 }
 
 } // namespace qvr::gfx::selftest

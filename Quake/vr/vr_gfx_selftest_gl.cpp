@@ -5,12 +5,13 @@
 #include "console.h"
 #include "glquake.h"
 #include "r_passes.h"
-#include "sys.h"
 #include "vr_device.hpp"
 #include "vr_geom.hpp"
 #include "vr_gfx.hpp"
 
 #include "Zancle/Base/Memcpy.hpp"
+
+extern "C" bool vk_pipelines_patient(bool on); // vk/vk_core.h, which needs Vulkan's headers
 
 namespace qvr::gfx::selftest
 {
@@ -36,22 +37,11 @@ mem::Device<Page> page;
 
 void whenDrawing(void (*draw)())
 {
-    // A frame is always being recorded, so at once. A pipeline met for the first time leaves its draws out until it is
-    // made: waited for, and the page drawn again over itself.
+    // The test page exercises every shade and blend. Make its private pipelines on first use
+    // without waiting for unrelated warm-up work or drawing the page again.
+    const bool patient = vk_pipelines_patient(true);
     draw();
-    for (int again = 0; again < 3 && qvk_pipelines_left() > 0; again++)
-    {
-        const double until = Sys_DoubleTime() + 20.0;
-        while (qvk_pipelines_left() > 0 && Sys_DoubleTime() < until)
-        {
-            Sys_Sleep(1);
-        }
-        draw();
-    }
-    if (const int left = qvk_pipelines_left())
-    {
-        Con_Printf("%s: FAIL %d pipelines are not made, their draws are missing\n", pageName, left);
-    }
+    vk_pipelines_patient(patient);
 
     // The canvas and page use WINDOW. Finish their round before the eyes submit through VIEWS.
     qvk_submit(QVK_WINDOW);

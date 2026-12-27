@@ -4,8 +4,7 @@
 # First made from the GL golden runs of the reference tree by Misc/quakevr/vulkan/pipelines.py (2026-12-26); from then on the
 # golden runs of the port add what is missing (-vkrecordpipelines).
 #
-# program   programs.txt's name, its axes in brackets. vr_triangles has no MODE where OpenGL's recording didn't tell it: make
-#           it for those that the pass can have, or leave it to the port's own recording.
+# program   programs.txt's name with every axis in declaration order, e.g. vr_triangles[MODE=2,BLENDED=1,RETRO=0]
 #
 # group     start: the loading picture and the menu. play: a PC's game. quest: a Quest's (the ES profile and the Standalone
 #           preset's settings, recorded on a PC: there the eyes went through the composite, so the direct path, the
@@ -39,7 +38,6 @@ start  gui                                                                      
 start  gui                                                                         -           -    MUL|RGBA|-|GUI|TRIANGLES                   post:RGBA16F/-/x1/v1                   # gl_draw.c: the window; the menus' backdrop in the software look
 start  palette_init[MODE=2]                                                        -           -    -                                          dispatch                               # gl_texmgr.c:2635; start_flat, start_quest, start_vr
 start  postprocess[PALETTIZE=0]                                                    -           -    NONE|RGBA|-|NONE|TRIANGLES                 window:window/x1/v1                    # gl_rmain.c:476; start_flat, start_quest, start_vr
-start  vr_triangles[BLENDED=1,RETRO=0]                                             -           -    PREMUL|RGBA|-|GFX|TRIANGLES                scene:RGB10_A2/D24S8/x1/v1             # vr_gfx_gl.cpp:1908; start_quest, start_vr
 play   alias[OIT=0,MODE=0,ALPHATEST=0,POSEVERTTYPE=0]                              -           1    NONE|RGBA|MOTION|MDL|TRIANGLES             scene:R11G11B10F+RGBA32F/D32FS8/x1/v1  # r_alias_meshpool.c:23; taa
 play   alias[OIT=0,MODE=0,ALPHATEST=0,POSEVERTTYPE=0]                              0x80000000  1    NONE|RGBA|-|MDL|TRIANGLES                  scene:R11G11B10F/D32FS8/x1/v1          # r_alias_meshpool.c:23; 5 scenes
 play   alias[OIT=0,MODE=0,ALPHATEST=0,POSEVERTTYPE=0]                              0x80000000  1    NONE|RGBA|-|MDL|TRIANGLES                  scene:R11G11B10F/D32FS8/x4/v1          # r_alias_meshpool.c:23; 51 scenes
@@ -128,7 +126,6 @@ play   ambwebs                                                                  
 play   ambwebs                                                                     -           -    ALPHA|RGBA|-|WEB|TRIANGLES                 scene:RGBA16F/D32FS8/x4/v1             # vr_amb_webs.cpp:3345; 39 scenes
 play   carved_text                                                                 -           -    MOD|RGBA|-|CARVED|TRIANGLES                scene:R11G11B10F/D32FS8/x4/v1          # vr_carvedtext.cpp:489; 5 scenes
 play   carved_text                                                                 -           -    MOD|RGBA|-|CARVED|TRIANGLES                scene:RGBA16F/D32FS8/x4/v1             # vr_carvedtext.cpp:489; 5 scenes
-play   clear_indirect[LITSPLIT=0]                                                  -           -    -                                          dispatch                               # r_world.c:222; 64 scenes
 play   clear_indirect                                                              -           -    -                                          dispatch                               # r_world.c:222; 64 scenes
 play   cull_mark[LITSPLIT=0]                                                       -           -    -                                          dispatch                               # r_world.c:245; 64 scenes
 play   grass                                                                       -           -    NONE|RGBA|-|BLADES|TRIANGLES               scene:R11G11B10F/D32FS8/x1/v1          # vr_grass.cpp:7835; 4 scenes
@@ -259,37 +256,7 @@ play   nis[NIS_WINDOW=1]                                                        
 play   spacewarp                                                                   -           -    NONE|RGBA|-|NONE|TRIANGLES                 scene:RGBA16F/D24S8/x1/v1              # vr_spacewarp.cpp: vr_spacewarp_test
 play   taa_mask                                                                    -           -    -                                          dispatch                               # vr_temporal.cpp:1449; flat_aa, taa
 play   taa_resolve                                                                 -           -    -                                          dispatch                               # vr_temporal.cpp:1483; flat_aa, taa
-play   vr_triangles[BLENDED=1,RETRO=0]                                             -           -    ALPHA_ADD|RGBA|-|GFX|TRIANGLES             scene:R11G11B10F+RGBA32F/D32FS8/x1/v1  # vr_gfx_gl.cpp:1908; taa
-play   vr_triangles[BLENDED=1,RETRO=0]                                             -           -    ALPHA_ADD|RGBA|-|GFX|TRIANGLES             scene:R11G11B10F/D32FS8/x1/v1          # vr_gfx_gl.cpp:1908; 5 scenes
-play   vr_triangles[BLENDED=1,RETRO=0]                                             -           -    ALPHA_ADD|RGBA|-|GFX|TRIANGLES             scene:R11G11B10F/D32FS8/x4/v1          # vr_gfx_gl.cpp:1908; 53 scenes
-play   vr_triangles[BLENDED=1,RETRO=0]                                             -           -    ALPHA_ADD|RGBA|-|GFX|TRIANGLES             scene:RGB10_A2/D24S8/x4/v1             # vr_gfx_gl.cpp:1908; grass
-play   vr_triangles[BLENDED=1,RETRO=0]                                             -           -    ALPHA_ADD|RGBA|-|GFX|TRIANGLES             scene:RGB10_A2/D32FS8/x4/v1            # vr_gfx_gl.cpp:1908; post_tone
-play   vr_triangles[BLENDED=1,RETRO=0]                                             -           -    ALPHA_ADD|RGBA|-|GFX|TRIANGLES             scene:RGBA16F+RGBA32F/D32FS8/x1/v1     # vr_gfx_gl.cpp:1908; flat_aa
-play   vr_triangles[BLENDED=1,RETRO=0]                                             -           -    ALPHA_ADD|RGBA|-|GFX|TRIANGLES             scene:RGBA16F/D32FS8/x4/v1             # vr_gfx_gl.cpp:1908; 64 scenes
-play   vr_triangles[BLENDED=1,RETRO=0]                                             -           -    ALPHA|RGBA|-|GFX|TRIANGLES                 eye:RGBA8/-/x1/v1                      # vr_gfx_gl.cpp:1908; 8 scenes
-play   vr_triangles[BLENDED=1,RETRO=0]                                             -           -    ALPHA|RGBA|-|GFX|TRIANGLES                 scene:R11G11B10F/D32FS8/x1/v1          # vr_gfx_gl.cpp:1908; 8 scenes
-play   vr_triangles[BLENDED=1,RETRO=0]                                             -           -    ALPHA|RGBA|-|GFX|TRIANGLES                 scene:R11G11B10F/D32FS8/x4/v1          # vr_gfx_gl.cpp:1908; 4 scenes
-play   vr_triangles[BLENDED=1,RETRO=0]                                             -           -    ALPHA|RGBA|-|GFX|TRIANGLES                 scene:RGBA16F/D32FS8/x1/v1             # vr_gfx_gl.cpp:1908; 64 scenes
-play   vr_triangles[BLENDED=1,RETRO=0]                                             -           -    ALPHA|RGBA|-|GFX|TRIANGLES                 scene:RGBA16F/D32FS8/x4/v1             # vr_gfx_gl.cpp:1889, vr_gfx_gl.cpp:1908; beam, flat_beam, gore
-play   vr_triangles[BLENDED=0,RETRO=0]                                             -           -    NONE|NO_COLOR|-|GFX|TRIANGLES              scene:RGBA16F/D32FS8/x4/v1             # vr_gfx_gl.cpp:1899; flat_beam
-play   vr_triangles[BLENDED=0,RETRO=0]                                             -           -    NONE|RGBA|-|GFX|TRIANGLES                  canvas:RGBA8/-/x1/v1                   # vr_gfx_gl.cpp:1908; 6 scenes
-play   vr_triangles[BLENDED=0,RETRO=0]                                             -           -    NONE|RGBA|-|GFX|TRIANGLES                  eye:RGBA8/-/x1/v1                      # vr_gfx_gl.cpp:1908; console_vr, menu_vr
-play   vr_triangles[BLENDED=0,RETRO=0]                                             -           -    NONE|RGBA|-|GFX|TRIANGLES                  scene:R11G11B10F+RGBA32F/D32FS8/x1/v1  # vr_gfx_gl.cpp:1908; taa
-play   vr_triangles[BLENDED=0,RETRO=0]                                             -           -    NONE|RGBA|-|GFX|TRIANGLES                  scene:R11G11B10F/D32FS8/x1/v1          # vr_gfx_gl.cpp:1908; 7 scenes
-play   vr_triangles[BLENDED=0,RETRO=0]                                             -           -    NONE|RGBA|-|GFX|TRIANGLES                  scene:R11G11B10F/D32FS8/x4/v1          # vr_gfx_gl.cpp:1908; 53 scenes
-play   vr_triangles[BLENDED=0,RETRO=0]                                             -           -    NONE|RGBA|-|GFX|TRIANGLES                  scene:RGB10_A2/D24S8/x4/v1             # vr_gfx_gl.cpp:1908; grass
-play   vr_triangles[BLENDED=0,RETRO=0]                                             -           -    NONE|RGBA|-|GFX|TRIANGLES                  scene:RGB10_A2/D32FS8/x4/v1            # vr_gfx_gl.cpp:1908; post_tone
-play   vr_triangles[BLENDED=0,RETRO=0]                                             -           -    NONE|RGBA|-|GFX|TRIANGLES                  scene:RGBA16F+RGBA32F/D32FS8/x1/v1     # vr_gfx_gl.cpp:1908; flat_aa
-play   vr_triangles[BLENDED=0,RETRO=0]                                             -           -    NONE|RGBA|-|GFX|TRIANGLES                  scene:RGBA16F/D32FS8/x4/v1             # vr_gfx_gl.cpp:1908; 64 scenes
-play   vr_triangles[BLENDED=1,RETRO=0]                                             -           -    PREMUL|B|-|GFX|TRIANGLES                   canvas:RGBA8/-/x1/v1                   # vr_gfx_gl.cpp:1908; 64 scenes
-play   vr_triangles[BLENDED=1,RETRO=0]                                             -           -    PREMUL|G|-|GFX|TRIANGLES                   canvas:RGBA8/-/x1/v1                   # vr_gfx_gl.cpp:1908; 64 scenes
-play   vr_triangles[BLENDED=1,RETRO=0]                                             -           -    PREMUL|RGBA|-|GFX|TRIANGLES                canvas:RGBA8/-/x1/v1                   # vr_gfx_gl.cpp:1908; 64 scenes
-play   vr_triangles[BLENDED=1,RETRO=0]                                             -           -    PREMUL|RGBA|-|GFX|TRIANGLES                eye:RGBA8/-/x1/v1                      # vr_gfx_gl.cpp:1908; 53 scenes
-play   vr_triangles[BLENDED=1,RETRO=0]                                             -           -    PREMUL|RGBA|-|GFX|TRIANGLES                scene:R11G11B10F/D32FS8/x1/v1          # vr_gfx_gl.cpp:1908; 7 scenes
-play   vr_triangles[BLENDED=1,RETRO=0]                                             -           -    PREMUL|RGBA|-|GFX|TRIANGLES                scene:R11G11B10F/D32FS8/x4/v1          # vr_gfx_gl.cpp:1908; ambient, beam, flashlight
-play   vr_triangles[BLENDED=1,RETRO=0]                                             -           -    PREMUL|RGBA|-|GFX|TRIANGLES                scene:RGBA16F/D32FS8/x1/v1             # vr_gfx_gl.cpp:1908; 64 scenes
-play   vr_triangles[BLENDED=1,RETRO=0]                                             -           -    PREMUL|RGBA|-|GFX|TRIANGLES                scene:RGBA16F/D32FS8/x4/v1             # vr_gfx_gl.cpp:1908; 4 scenes
-play   vr_triangles[BLENDED=1,RETRO=0]                                             -           -    PREMUL|R|-|GFX|TRIANGLES                   canvas:RGBA8/-/x1/v1                   # vr_gfx_gl.cpp:1908; 64 scenes
+play   vr_triangles[MODE=0,BLENDED=1,RETRO=0]                                      -           -    ALPHA_ADD|RGBA|-|GFX|TRIANGLES             scene:R11G11B10F/D32FS8/x1/v1          # OpenXR: colour, additive
 play   vr_triangles_motion                                                         -           -    NONE|RGBA|MOTION|GFX|TRIANGLES             scene:R11G11B10F+RGBA32F/D32FS8/x1/v1  # vr_gfx_gl.cpp:1698; taa
 play   vr_triangles[MODE=2,BLENDED=1,RETRO=1]                                      -           -    PREMUL|RGBA|-|GFX|TRIANGLES                scene:R11G11B10F/D32FS8/x1/v1          # vr_gfx_gl.cpp:1908; hub_gate
 play   vr_triangles[MODE=2,BLENDED=1,RETRO=1]                                      -           -    PREMUL|RGBA|-|GFX|TRIANGLES                scene:R11G11B10F/D32FS8/x4/v1          # vr_gfx_gl.cpp:1908; hub_gate, water_splash
@@ -693,7 +660,6 @@ quest  ambwebs                                                                  
 quest  ambwebs                                                                     -           -    ALPHA|RGBA|-|WEB|TRIANGLES                 scene:RGB10_A2/D24S8/x1/v1             # vr_amb_webs.cpp:3345; post_tone
 quest  ambwebs                                                                     -           -    ALPHA|RGBA|-|WEB|TRIANGLES                 scene:RGBA16F/D24S8/x1/v1              # vr_amb_webs.cpp:3345; 9 scenes
 quest  carved_text                                                                 -           -    MOD|RGBA|-|CARVED|TRIANGLES                scene:R11G11B10F/D24S8/x1/v1           # vr_carvedtext.cpp:489; 5 scenes
-quest  clear_indirect[LITSPLIT=1]                                                  -           -    -                                          dispatch                               # r_world.c:217; 64 scenes
 quest  clear_indirect                                                              -           -    -                                          dispatch                               # r_world.c:217; 64 scenes
 quest  cull_mark[LITSPLIT=1]                                                       -           -    -                                          dispatch                               # r_world.c:245; 64 scenes
 quest  grass                                                                       -           -    NONE|RGBA|-|BLADES|TRIANGLES               scene:R11G11B10F/D24S8/x1/v1           # vr_grass.cpp:7835; grass
@@ -797,38 +763,6 @@ quest  spacewarp                                                                
 quest  nis[NIS_WINDOW=0]                                                           -           -    -                                          dispatch                               # vr_upscale.cpp: an eye; upscale
 quest  taa_mask                                                                    -           -    -                                          dispatch                               # vr_temporal.cpp:1449; flat_aa, taa
 quest  taa_resolve                                                                 -           -    -                                          dispatch                               # vr_temporal.cpp:1483; flat_aa, taa
-quest  vr_triangles[BLENDED=1,RETRO=0]                                             -           -    ALPHA_ADD|RGBA|-|GFX|TRIANGLES             scene:R11G11B10F+RGBA32F/D24S8/x1/v1   # vr_gfx_gl.cpp:1908; taa
-quest  vr_triangles[BLENDED=1,RETRO=0]                                             -           -    ALPHA_ADD|RGBA|-|GFX|TRIANGLES             scene:R11G11B10F/D24S8/x1/v1           # vr_gfx_gl.cpp:1908; 52 scenes
-quest  vr_triangles[BLENDED=1,RETRO=0]                                             -           -    ALPHA_ADD|RGBA|-|GFX|TRIANGLES             scene:R11G11B10F/D24S8/x4/v1           # vr_gfx_gl.cpp:1908; msaa
-quest  vr_triangles[BLENDED=1,RETRO=0]                                             -           -    ALPHA_ADD|RGBA|-|GFX|TRIANGLES             scene:R11G11B10F/D32FS8/x4/v1          # vr_gfx_gl.cpp:1908; msaa
-quest  vr_triangles[BLENDED=1,RETRO=0]                                             -           -    ALPHA_ADD|RGBA|-|GFX|TRIANGLES             scene:RGB10_A2/D24S8/x1/v1             # vr_gfx_gl.cpp:1908; post_tone, world_depthwrite
-quest  vr_triangles[BLENDED=1,RETRO=0]                                             -           -    ALPHA_ADD|RGBA|-|GFX|TRIANGLES             scene:RGBA16F+RGBA32F/D24S8/x1/v1      # vr_gfx_gl.cpp:1908; flat_aa
-quest  vr_triangles[BLENDED=1,RETRO=0]                                             -           -    ALPHA_ADD|RGBA|-|GFX|TRIANGLES             scene:RGBA16F/D24S8/x1/v1              # vr_gfx_gl.cpp:1908; 12 scenes
-quest  vr_triangles[BLENDED=1,RETRO=0]                                             -           -    ALPHA_ADD|RGBA|-|GFX|TRIANGLES             scene:RGBA16F/D24S8/x4/v1              # vr_gfx_gl.cpp:1908; flat_aa
-quest  vr_triangles[BLENDED=1,RETRO=0]                                             -           -    ALPHA|RGBA|-|GFX|TRIANGLES                 eye:RGBA8/-/x1/v1                      # vr_gfx_gl.cpp:1908; 8 scenes
-quest  vr_triangles[BLENDED=1,RETRO=0]                                             -           -    ALPHA|RGBA|-|GFX|TRIANGLES                 scene:R11G11B10F+RGBA32F/D24S8/x1/v1   # vr_gfx_gl.cpp:1908; taa
-quest  vr_triangles[BLENDED=1,RETRO=0]                                             -           -    ALPHA|RGBA|-|GFX|TRIANGLES                 scene:R11G11B10F/D24S8/x1/v1           # vr_gfx_gl.cpp:1908; 52 scenes
-quest  vr_triangles[BLENDED=1,RETRO=0]                                             -           -    ALPHA|RGBA|-|GFX|TRIANGLES                 scene:R11G11B10F/D24S8/x4/v1           # vr_gfx_gl.cpp:1908; msaa
-quest  vr_triangles[BLENDED=1,RETRO=0]                                             -           -    ALPHA|RGBA|-|GFX|TRIANGLES                 scene:RGB10_A2/D24S8/x1/v1             # vr_gfx_gl.cpp:1908; post_tone, world_depthwrite
-quest  vr_triangles[BLENDED=1,RETRO=0]                                             -           -    ALPHA|RGBA|-|GFX|TRIANGLES                 scene:RGBA16F/D24S8/x1/v1              # vr_gfx_gl.cpp:1889, vr_gfx_gl.cpp:1908; 12 scenes
-quest  vr_triangles[BLENDED=0,RETRO=0]                                             -           -    NONE|NO_COLOR|-|GFX|TRIANGLES              scene:RGBA16F/D24S8/x1/v1              # vr_gfx_gl.cpp:1899; flat_beam
-quest  vr_triangles[BLENDED=0,RETRO=0]                                             -           -    NONE|RGBA|-|GFX|TRIANGLES                  canvas:RGBA8/-/x1/v1                   # vr_gfx_gl.cpp:1908; grass, hub_trees, panels3d
-quest  vr_triangles[BLENDED=0,RETRO=0]                                             -           -    NONE|RGBA|-|GFX|TRIANGLES                  eye:RGBA8/-/x1/v1                      # vr_gfx_gl.cpp:1908; 8 scenes
-quest  vr_triangles[BLENDED=0,RETRO=0]                                             -           -    NONE|RGBA|-|GFX|TRIANGLES                  scene:R11G11B10F+RGBA32F/D24S8/x1/v1   # vr_gfx_gl.cpp:1908; taa
-quest  vr_triangles[BLENDED=0,RETRO=0]                                             -           -    NONE|RGBA|-|GFX|TRIANGLES                  scene:R11G11B10F/D24S8/x1/v1           # vr_gfx_gl.cpp:1908; 52 scenes
-quest  vr_triangles[BLENDED=0,RETRO=0]                                             -           -    NONE|RGBA|-|GFX|TRIANGLES                  scene:R11G11B10F/D24S8/x4/v1           # vr_gfx_gl.cpp:1908; msaa
-quest  vr_triangles[BLENDED=0,RETRO=0]                                             -           -    NONE|RGBA|-|GFX|TRIANGLES                  scene:R11G11B10F/D32FS8/x4/v1          # vr_gfx_gl.cpp:1908; msaa
-quest  vr_triangles[BLENDED=0,RETRO=0]                                             -           -    NONE|RGBA|-|GFX|TRIANGLES                  scene:RGB10_A2/D24S8/x1/v1             # vr_gfx_gl.cpp:1908; post_tone, world_depthwrite
-quest  vr_triangles[BLENDED=0,RETRO=0]                                             -           -    NONE|RGBA|-|GFX|TRIANGLES                  scene:RGBA16F+RGBA32F/D24S8/x1/v1      # vr_gfx_gl.cpp:1908; flat_aa
-quest  vr_triangles[BLENDED=0,RETRO=0]                                             -           -    NONE|RGBA|-|GFX|TRIANGLES                  scene:RGBA16F/D24S8/x1/v1              # vr_gfx_gl.cpp:1908; 12 scenes
-quest  vr_triangles[BLENDED=0,RETRO=0]                                             -           -    NONE|RGBA|-|GFX|TRIANGLES                  scene:RGBA16F/D24S8/x4/v1              # vr_gfx_gl.cpp:1908; flat_aa
-quest  vr_triangles[BLENDED=1,RETRO=0]                                             -           -    PREMUL|B|-|GFX|TRIANGLES                   canvas:RGBA8/-/x1/v1                   # vr_gfx_gl.cpp:1908; 11 scenes
-quest  vr_triangles[BLENDED=1,RETRO=0]                                             -           -    PREMUL|G|-|GFX|TRIANGLES                   canvas:RGBA8/-/x1/v1                   # vr_gfx_gl.cpp:1908; 11 scenes
-quest  vr_triangles[BLENDED=1,RETRO=0]                                             -           -    PREMUL|RGBA|-|GFX|TRIANGLES                canvas:RGBA8/-/x1/v1                   # vr_gfx_gl.cpp:1908; 10 scenes
-quest  vr_triangles[BLENDED=1,RETRO=0]                                             -           -    PREMUL|RGBA|-|GFX|TRIANGLES                eye:RGBA8/-/x1/v1                      # vr_gfx_gl.cpp:1908; 64 scenes
-quest  vr_triangles[BLENDED=1,RETRO=0]                                             -           -    PREMUL|RGBA|-|GFX|TRIANGLES                scene:R11G11B10F/D24S8/x1/v1           # vr_gfx_gl.cpp:1908; 11 scenes
-quest  vr_triangles[BLENDED=1,RETRO=0]                                             -           -    PREMUL|RGBA|-|GFX|TRIANGLES                scene:RGBA16F/D24S8/x1/v1              # vr_gfx_gl.cpp:1908; 11 scenes
-quest  vr_triangles[BLENDED=1,RETRO=0]                                             -           -    PREMUL|R|-|GFX|TRIANGLES                   canvas:RGBA8/-/x1/v1                   # vr_gfx_gl.cpp:1908; 11 scenes
 quest  vr_triangles_motion                                                         -           -    NONE|RGBA|MOTION|GFX|TRIANGLES             scene:R11G11B10F+RGBA32F/D24S8/x1/v1   # vr_gfx_gl.cpp:1698; taa
 quest  tube                                                                        -           -    NONE|RGBA|-|NONE|TRIANGLES                 scene:R11G11B10F+RGBA32F/D24S8/x1/v1   # vr_gfx_gl.cpp:2773; taa
 quest  tube                                                                        -           -    NONE|RGBA|-|NONE|TRIANGLES                 scene:R11G11B10F/D24S8/x1/v1           # vr_gfx_gl.cpp:2773; 40 scenes
@@ -1874,6 +1808,7 @@ play   vr_triangles[MODE=0,BLENDED=1,RETRO=0]                   -           -   
 play   vr_triangles[MODE=0,BLENDED=1,RETRO=0]                   -           -    ALPHA_ADD|RGBA|-|GFX|TRIANGLES             scene:RGBA16F/D32FS8/x4/v1
 play   vr_triangles[MODE=0,BLENDED=1,RETRO=0]                   -           -    PREMUL|RGBA|-|GFX|TRIANGLES                scene:R11G11B10F/D32FS8/x4/v1/rate
 play   vr_triangles[MODE=2,BLENDED=1,RETRO=0]                   -           -    MOD|RGBA|-|GFX|TRIANGLES                   scene:R11G11B10F/D32FS8/x4/v1/rate
+play   vr_triangles[MODE=2,BLENDED=1,RETRO=1]                   -           -    MOD|RGBA|-|GFX|TRIANGLES                   scene:R11G11B10F/D32FS8/x4/v1/rate  # vr_decals.cpp: retro entity decals
 quest  alias_depth[POSEVERTTYPE=0]                              0x80000000  1    NONE|NO_COLOR|DEPTH_CLAMP|MDL|TRIANGLES    scene:RGBA16F/D24S8/x4/v1
 quest  sky_layers[DITHER=0]                                     -           -    NONE|RGBA|-|WORLD|TRIANGLES                scene:RGB10_A2/D24S8/x4/v1
 quest  sky_layers[DITHER=0]                                     -           -    NONE|RGBA|-|WORLD|TRIANGLES                scene:RGBA16F/D24S8/x4/v1
