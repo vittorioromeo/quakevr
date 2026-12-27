@@ -12322,7 +12322,7 @@ QVR_SLIDER(vr_xr_eye_scale,
            0.05f,
            "%.2f",
            noExt,
-           "The headset images' size, times the runtime's recommended (each side), at the next VR start. SteamVR's recommended is 1.5 times the panel's pixels by default (its own Render Resolution): 0.82 matches the panel. Smaller images cost less to draw, to copy (SteamVR copies an OpenGL game's every image) and in video memory. The menus' status box shows the eyes' size, the headset panel's if known (vr_xr_panel WxH sets it) and warns over 1.3 times its pixels.")
+           "The headset images' size, times the runtime's recommended (each side), at the next VR start. SteamVR's recommended is 1.5 times the panel's pixels by default (its own Render Resolution): 0.82 matches the panel. Smaller images take less time to draw and use less video memory. The menus' status box shows the eyes' size, the headset panel's if known (vr_xr_panel WxH sets it) and warns over 1.3 times its pixels.")
 QVR_CYCLE(vr_xr_unfocused,
           "Runtime Menu Open",
           "While the runtime's own menu (SteamVR's dashboard, Virtual Desktop's or Meta's menu) has the controllers: the game's last frame stays in view, not rendered again, which leaves the graphics card to the menu; or the game keeps rendering as usual.",

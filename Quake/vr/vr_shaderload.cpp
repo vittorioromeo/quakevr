@@ -423,7 +423,7 @@ extern "C" void VR_LoadPanelWrapped_f(void)
     int wrong[3]{};
     upload();
     vk_window_runtimes(drawInRuntimesImage, load.pixels, imageWidth, imageHeight, wrong);
-    Con_SafePrintf("vr_load_panel_wrapped: %s: %d pixels wrong read as GL's rows, %d from the image's top (upside down: %d)\n",
+    Con_SafePrintf("vr_load_panel_wrapped: %s: %d pixels wrong read bottom row first, %d from the image's top (upside down: %d)\n",
                    !wrong[0] && !wrong[1] && wrong[2] > 1000 ? "PASS" : "FAIL",
                    wrong[0],
                    wrong[1],

@@ -104,7 +104,7 @@ layout(location=16) flat out float out_aoself; // QVR: dynamic ambient occlusion
 layout(location=12) flat out vec4 out_extmat; // QVR: the external maps' numbers (vr/vr_extmaps.cpp)
 layout(location=4) out vec3 out_boxpos; // QVR: a held prop's blood (BoxWounds): where in its box, a unit its largest side
 layout(location=13) flat out vec4 out_wound; // QVR: its box mask (Instance.wound)
-layout(location=14) flat out vec4 out_retro; // QVR: retro textures (vr_retro.h): xy the texture's Quake size, z the set
+layout(location=14) flat out vec4 out_retro; // QVR: retro textures (common/retro.glsl): xy the texture's Quake size, z the set
 #if !defined(QVR_QUEST) && MODE != 2
 	layout(location=16, component=2) flat out vec2 out_puddle; // QVR: the water's level on it (vr/vr_puddles.cpp, WetPool in world/world.frag)
 #endif
@@ -216,7 +216,7 @@ void main()
 	out_aoself = instance.aoself; // QVR
 	out_wound = instance.wound; // QVR: a held prop's blood (BoxWounds)
 	out_boxpos = (in_pos - instance.woundbox.xyz) * instance.woundbox.w; // QVR
-	out_retro = vec4(call.retro.xy, call.retro.z > 0.0 ? call.retro.z - 1.0 : instance.retro.x, instance.retro.w); // QVR: retro textures (vr_retro.h); w 1: the world (its decals)
+	out_retro = vec4(call.retro.xy, call.retro.z > 0.0 ? call.retro.z - 1.0 : instance.retro.x, instance.retro.w); // QVR: retro textures (common/retro.glsl); w 1: the world (its decals)
 #if MODE == WORLDSHADER_SOLID && !QVR_NOMARKS
 	if (out_retro.w > 0.5 && DecalClock.z > 0.0)
 	{

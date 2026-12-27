@@ -1,7 +1,7 @@
 // attributes: location:type@offset. f1-f4 floats, n4 / s4 four bytes 0..1 / -1..1, b4 four bytes and h4 four ushorts as uint, u1 one uint;
 // z: (0,0,0,1) for all vertices (a disabled array); "|": the second buffer; "*": it goes on once an instance.
 V(NONE,         0,  0, "")                                                    // the full-screen triangle, particles, rain, tubes
-V(WORLD,        68, 0, "0:f3@0 1:f4@12 2:f1@28 3:b4@32 4:z 5:z 6:z")          // glvert_t, GLS_ATTRIBS(4)
+V(WORLD,        68, 0, "0:f3@0 1:f4@12 2:f1@28 3:b4@32 4:z 5:z 6:z")          // glvert_t, four enabled attributes
 V(WORLD_WIND,   68, 0, "0:f3@0 1:f4@12 2:f1@28 3:b4@32 4:f1@36 5:f3@40 6:z")  // (6)
 V(WORLD_DECALS, 68, 0, "0:f3@0 1:f4@12 2:f1@28 3:b4@32 4:f1@36 5:f3@40 6:f4@52") // (7)
 V(ENVMAP,       68, 8, "0:f3@0 1:f4@12 2:f1@28 3:b4@32 | 4:n4@0 5:n4@4")

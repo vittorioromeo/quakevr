@@ -1131,7 +1131,7 @@ struct IncompatibleLayer
 
 constexpr IncompatibleLayer incompatibleLayers[] = {
     {"XR_APILAYER_NOVENDOR_OBSMirror",
-     "OBS's OpenXR mirror supports Direct3D 11/12 only (with the game's OpenGL and VDXR it crashed in xrEnumerateSwapchainImages: 1.0.1)"},
+     "OBS OpenXR mirror 1.0.1 requires Direct3D 11 or 12 and cannot mirror this Vulkan session"},
 };
 
 // Why a layer is skipped ("" when it isn't known to be incompatible).

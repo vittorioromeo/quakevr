@@ -12,7 +12,7 @@ QVR_VIEW_BLOCK(QVR_VB_RETRO) RetroUBO
 {
 	vec4	RetroInfo; // x 1: on (vr_retro); y 1: the palette's table is there
 	uvec4	RetroPal[64]; // Quake's palette, RGB8 packed, four to a uvec4
-	vec4	RetroSets[192]; // QVR_RETRO_MAX_SETS sets of 3 (vr_retro.h)
+	vec4	RetroSets[192]; // QVR_RETRO_MAX_SETS sets of 3 (common/retro.glsl)
 	QVR_TEX	RetroLUT_; // 128 x 128 x 128: the palette's entry nearest to a colour
 };
 #define RetroLUT QVR_U3D(RetroLUT_)

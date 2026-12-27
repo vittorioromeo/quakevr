@@ -1,5 +1,5 @@
 // Quake/vk/vk_selftest_objects.c -- `-vkselftest objects`: 100,000 creates, writes, grows and destroys over 500 frames with a copy of
-// every content on the CPU, reads back compared with it, memory back to its start; a runtime's image read with GL's rows; a load
+// every content on the CPU, reads back compared with it, memory back to its start; a runtime image read bottom row first; a load
 // between two frames; what frames in flight still use, and memory with no frame ending; faults on purpose, which must be reported.
 #include "../q_stdinc.h"
 #include "../sys.h"
@@ -561,7 +561,7 @@ static void Runtime (void)
 		for (y = 0; y < RUNTIME_H; y++)
 			for (x = 0; x < RUNTIME_W; x++)
 				wrong += runtimegot[y * RUNTIME_W + x] != RuntimePixel (x, RUNTIME_H - 1 - y, layer);
-		vk_check (!wrong, "a wrapped image: %d pixels aren't in GL's runtimerows (layer %d)", wrong, layer);
+		vk_check (!wrong, "a wrapped image: %d pixels wrong reading bottom row first (layer %d)", wrong, layer);
 		wrong = 0;
 		vk_check (qvk_read (wrapped, 0, layer, some, QVK_RGBA32F, runtimefloats), "a part of a wrapped image read");
 		for (y = 0; y < some.h; y++)

@@ -1609,7 +1609,7 @@ void writeReport(const char* what, void* const* frames, int count, int skip)
     appendf("Safe mode: %s\n", graphicsStatus());
     char steps[1024];
     if (graphicsSteps(steps, sizeof(steps), 8) > 0)
-        appendf("GL, last steps: %s\n", steps);
+        appendf("Vulkan, last steps: %s\n", steps);
     appendf("Thread: %s (%lu)\n",
             pthread_equal(pthread_self(), mainThread) ? "main" : "not the main thread",
             (unsigned long)pthread_self());

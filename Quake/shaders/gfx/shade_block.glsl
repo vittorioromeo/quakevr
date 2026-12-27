@@ -27,7 +27,7 @@ QVR_BLOCK
 	// vr_teleporter_surface_opacity under 1, writes no depth: torch fire behind it showed over it).
 	int PortalCount;
 	float WasteFaint;
-	int RetroSet; // retro textures' set (vr_retro.h; 0 none): blocks in world units
+	int RetroSet; // retro textures' set (common/retro.glsl; 0 none): blocks in world units
 	// vr_particle_retro_min_blocks: at least this many retro blocks across a particle's texture (0: the world-unit grid
 	// alone). A drop smaller than a block was one flat square, big and untextured near the eye.
 	float MinBlocks; // (94-96: QVR_FLATFOV_GFX_GLSL's)

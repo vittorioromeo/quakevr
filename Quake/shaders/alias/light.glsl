@@ -197,7 +197,7 @@
 			own_light *= own_shade;
 		}
 	}
-	if (RetroLight[5].z > 0.) // QVR: retro lighting's levels (vr_retrolight.h; no derivatives after the discard)
+	if (RetroLight[5].z > 0.) // QVR: retro lighting's levels (lighting/retrolight.glsl; no derivatives after the discard)
 	{
 #if ALPHATEST
 		RetroLightModel(own_light, dyn_light, false);

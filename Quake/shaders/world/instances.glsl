@@ -7,7 +7,7 @@ struct Instance
 	float	aoself; // QVR: its own dynamic occlusion group (vr/vr_ao.cpp; 0 none)
 	vec4	wound; // QVR: a held prop's blood (vr/vr_wounds.cpp, BoxWounds): x its box mask's layer + 1 (0 none), yz its size in texels, w the blood's opacity
 	vec4	woundbox; // QVR: xyz its box's centre (the model's frame), w 1 / its largest side
-	vec4	retro; // QVR: retro textures (vr_retro.h): x its set (0 none)
+	vec4	retro; // QVR: retro textures (common/retro.glsl): x its set (0 none)
 	vec4	portalclip; // QVR: split brush prop
 	vec4	prevmat[3]; // QVR: its matrix one frame ago (temporal AA's motion vectors: vr/vr_temporal.cpp)
 };

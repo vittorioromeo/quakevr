@@ -7,7 +7,7 @@ progs/vrbody_00_00_skinmask.tga; vr_render.cpp VR_AliasSkinMask, the alias shade
   A  the glove's own relief (0.5 flat; none of the skin's painted detail): the seams sewn along the fingers' sides
      (fourchettes) and across their palm side's base, and round the thumb's base, each a groove (down to 0.15) with a
      row of raised stitches (0.8) either side; the shader's leather takes its colour and its bumps from it, its grain
-     its own (vr_glsl.h QVR_ALIAS_FS_LIGHT).
+     its own (shaders/alias/light.glsl).
 G and B are 0 off the glove, 0.55 at its edge rising to 1 a hem's width inside it (the shader darkens that band: the hem).
 The body's G and B are 0: its glove cuff over a bare forearm is drawn from the texture coordinates (vr_view.cpp
 gloveLook). Run with numpy and Pillow (py 3.13)."""

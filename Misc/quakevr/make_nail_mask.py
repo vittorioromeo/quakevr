@@ -5,7 +5,7 @@ twice the skin's resolution (1024 x 1024, 3 texels a mm, as the gloves' painted 
                                   finger's last segment): its proximal edge the cuticle's curve (the middle nearest the
                                   knuckle, the corners rounded), its sides just inside the nail's dark folds, out to the
                                   free edge; nothing on the fingertip pads or the skin round the nail.
-The shader (vr_glsl.h QVR_ALIAS_FS_LIGHT) tints the nail by the chosen colour inside it, keeping the hand's own
+The shader (shaders/alias/light.glsl) tints the nail by the chosen colour inside it, keeping the hand's own
 shading, and adds the polish's gloss. Deterministic. Run with numpy and Pillow (py 3.13):
   py -3.13 Misc/quakevr/make_nail_mask.py [--preview scratch/nails_preview.png]
 --preview writes the clean skin with the mask over it in red (for a quick look, not shipped).

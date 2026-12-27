@@ -13,7 +13,7 @@ scuffed paler, and the backs of the finger joints less so, with the leather bunc
 into deep creases on the palm's side; the palm's own folds; the seams along the fingers' sides and round the thumb
 (make_skin_masks.py's lines: its groove, a row of thread stitches either side) and three stitched "points" down the
 back of the hand; the fingertips worn; some scratches and scuffs. Deterministic (fixed seeds).
-The shader (vr_glsl.h GloveLeather) keeps the glove's hem and fine grain of its own on top.
+The shader (shaders/alias/functions.glsl GloveLeather) keeps the glove's hem and fine grain of its own on top.
 
 Edit the PNGs by hand in any image editor (docs/vr-port/GLOVES.md); this generator then refuses to overwrite them
 (genguard: --keep-edited, --force). Run with numpy and Pillow (py 3.13):

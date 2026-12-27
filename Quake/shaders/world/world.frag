@@ -9,7 +9,7 @@ QVR_VIEW_IMAGE(QVR_VI_DLIGHTMAP) QVR_MP sampler2D DlightTex; // QVR: C5g, the dy
 #define OIT_MAX SceneTone.x // QVR: translucent faces as bright as opaque ones in the eyes' float scene (a teleporter's view through)
 #include "lighting/lights.glsl"
 #include "lighting/cluster_image.glsl"
-#include "common/retro.glsl" // retro textures (vr_retro.h)
+#include "common/retro.glsl"
 #include "lighting/shadows.glsl"
 #include "lighting/ao.glsl"
 // the calls' and instances' blocks are never read here: not even declared where the driver has few storage
@@ -57,7 +57,7 @@ layout(location=16) flat in float in_aoself; // QVR: dynamic ambient occlusion's
 layout(location=12) flat in vec4 in_extmat; // QVR: the external maps' numbers (vr/vr_extmaps.cpp)
 layout(location=4) in vec3 in_boxpos; // QVR: a held prop's blood (BoxWounds)
 layout(location=13) flat in vec4 in_wound; // QVR: its box mask: x its layer + 1 (0 none), yz its size in texels, w the blood's opacity
-layout(location=14) flat in vec4 in_retro; // QVR: retro textures (vr_retro.h): xy the texture's Quake size, z the set
+layout(location=14) flat in vec4 in_retro; // QVR: retro textures (common/retro.glsl): xy the texture's Quake size, z the set
 #if !defined(QVR_QUEST) && MODE != 2
 	layout(location=16, component=2) flat in vec2 in_puddle;
 #endif
@@ -382,7 +382,7 @@ void main()
 	// QVR: parallax occlusion mapping (vr_parallax) moves where the textures are read; their mip level is still
 	// the surface's (the moved coordinates jump where the height field hides itself)
 	vec2 puv = uv;
-	RetroBegin(in_retro.z, in_retro.xy, duvdx, duvdy, dpdx, dpdy, facing); // retro textures (vr_retro.h; Retro 0: none); before the carved decals (their retro style's blocks)
+	RetroBegin(in_retro.z, in_retro.xy, duvdx, duvdy, dpdx, dpdy, facing); // retro textures (common/retro.glsl; Retro 0: none); before the carved decals (their retro style's blocks)
 #if MODE == WORLDSHADER_SOLID
 // parallax: the instance's depth (was: the fullbright flag test here)
 	bool parallax = (QVR_SETTINGS & QVR_NO_PARALLAX) == 0u && in_pdepth > 0.; // the instance's depth: the world's, an item box's (vr_parallax_items); a carved decal sets it too
@@ -427,7 +427,7 @@ void main()
 	const vec3 carve_bend = vec3(0.), carve_light = vec3(0.);
 	const float carve_dark = 1.;
 #endif
-	bool rl_lightmapped = (in_flags & CF_NOLIGHTMAP) == 0u; // retro lighting (vr_retrolight.h): the face's texel grid (its lightmap's, less 8)
+	bool rl_lightmapped = (in_flags & CF_NOLIGHTMAP) == 0u; // retro lighting (lighting/retrolight.glsl): the face's texel grid (its lightmap's, less 8)
 	if (RetroLight[2].w > 0.)
 	{
 		vec2 rl_t = rl_lightmapped ? in_lmuv * (vec2(textureSize(LMTex, 0).xy) * 16.) - 8.0 : in_uv * in_retro.xy;
@@ -495,7 +495,7 @@ void main()
 	if (detail_on) // (the mixes below, by 0..1, give a factor of 1 where they are by 0: the reads skipped there)
 	{
 		float detail = DetailFactor(in_detail, puv, duvdx, duvdy, distance(in_pos, EyePos));
-		if (Retro > 0) // QVR: retro textures keep as much of the grain as their set says (vr_retro.h)
+		if (Retro > 0) // QVR: retro textures keep as much of the grain as their set says (common/retro.glsl)
 			detail = mix(1.0, detail, RetroP2.z);
 #if MODE == WORLDSHADER_SOLID
 		detail = mix(1.0, detail, result.a);
@@ -578,7 +578,7 @@ void main()
 	vec2 lmsize = vec2(textureSize(LMTex, 0).xy) * 16.;
 	lmuv = (floor(lmuv * lmsize) + 0.5) / lmsize;
 #endif // DITHER
-	if (rl_lightmapped && RetroLight[1].x > 0.) // retro lighting: the lightmap on its blocky grid (vr_retrolight.h)
+	if (rl_lightmapped && RetroLight[1].x > 0.) // retro lighting: the lightmap on its blocky grid (lighting/retrolight.glsl)
 		lmuv = RetroLightmapUV(lmuv, vec2(textureSize(LMTex, 0).xy) * 16.);
 	QVR_MP vec4 lm0 = textureLod(LMTex, lmuv, 0.);
 	QVR_MP vec3 total_light;
@@ -678,7 +678,7 @@ void main()
 #if MODE != WORLDSHADER_WATER
 	if ((in_flags & CF_SPECMAP) != 0u) // QVR: an external pack's specular map (vr/vr_extmaps.cpp): the sheen's colour and
 	{ // brightness per texel, its lobe narrowed by the .mat's hardness (as bright on the whole)
-		specular_map = RetroAux(SpecTex_, puv, duvdx, duvdy).rgb * in_extmat.y; // (the retro textures' blocks: vr_retro.h)
+		specular_map = RetroAux(SpecTex_, puv, duvdx, duvdy).rgb * in_extmat.y; // (the retro textures' blocks: common/retro.glsl)
 		float hard = SpecLobe.x * in_extmat.z;
 		SpecLobe = vec2(hard, SpecLobe.y * (hard + 1.0) / (SpecLobe.x + 1.0));
 	}
@@ -856,7 +856,7 @@ void main()
 					vec3 l_origin = Lights[lk].origin;
 					float l_radius = Lights[lk].radius;
 					vec4 l_shadow = Lights[lk].shadow;
-// a light's shadow and spot cone (rl_pos, rl_spos, rl_mpos: in_pos, or retro lighting's blocks: vr_retrolight.h;
+// a light's shadow and spot cone (rl_pos, rl_spos, rl_mpos: in_pos, or retro lighting's blocks: lighting/retrolight.glsl;
 // rl_spos_same: rl_spos is rl_pos; to_eye: the unit direction from rl_pos to the eye)
 					if (l_shadow.w != 0.) // QVR: a map light's shadow of moving things
 					{
@@ -908,7 +908,7 @@ void main()
 // was total_light += max(min(dynamic_light, 1. - total_light), 0.); (the VR lights' loop adds it its own way, above)
 		}
 	}
-#if MODE == WORLDSHADER_ALPHATEST // retro lighting's levels (vr_retrolight.h; no derivatives after the discard)
+#if MODE == WORLDSHADER_ALPHATEST // retro lighting's levels (lighting/retrolight.glsl; no derivatives after the discard)
 	if (RetroLight[2].w > 0.)
 		RetroLightWorld(total_light, dynamic_light, rl_lightmapped, false);
 #else
@@ -996,7 +996,7 @@ void main()
 		b_spec = b_spec * blood_wet / (vec3(1.0) + b_spec * 1.1);
 		result.rgb += b_spec * vec3(1.0, 0.90, 0.88);
 	}
-#endif // wet/glossy blood sheen (vr/vr_glsl_world.h)
+#endif // wet/glossy blood sheen
 	result.rgb += fullbright;
 // force grab's glow; the liquid's look
 #if !QVR_NOMARKS // (as the blood)

@@ -1193,7 +1193,7 @@ static void SCR_DrawDevStats (void)
 	sprintf (str, "Tempents |%5i %5i", dev_stats.tempents, dev_peakstats.tempents);
 	Draw_String (x, (y++)*8-x, str);
 
-	sprintf (str, "GL upload|%4iK %4iK", dev_stats.gpu_upload/1024, dev_peakstats.gpu_upload/1024);
+	sprintf (str, "VK upload|%4iK %4iK", dev_stats.gpu_upload/1024, dev_peakstats.gpu_upload/1024); // QVR: Vulkan transfer counters
 	Draw_String (x, (y++)*8-x, str);
 }
 

@@ -167,7 +167,7 @@ layout(location=10) out vec4 out_morphpos; // QVR: where in the model's pose (by
 layout(location=7, component=3) flat out float out_morph; // QVR: and how far (Ambient[2].w; 0 not morphing)
 layout(location=3, component=3) out float out_vao; // QVR: the model's own occlusion here (vr/vr_ao.cpp), times its strength: 1 none
 layout(location=9) flat out float out_woundside; // QVR: 1 on its right side (its wound mask's other layer: vr/vr_wounds.cpp)
-layout(location=9, component=1) flat out float out_retroset; // QVR: its retro textures' set (vr/vr_retro.h; your body's by part)
+layout(location=9, component=1) flat out float out_retroset; // QVR: its retro textures' set (common/retro.glsl; your body's by part)
 layout(location=11) out vec3 out_restpos; // QVR: flesh dents (vr/vr_dents.cpp): where in the model's rest pose (units; zero: no dents)
 layout(location=12) out vec4 out_restnor; // QVR: ... its normal there, and its flesh (w: 0 a weapon)
 // the alias vertex shader's Quake VR outputs
@@ -396,7 +396,7 @@ void main()
 	else if (inst.SkinTint.w < 0.0) // a bare forearm's jointed hand: its rest pose's place (no stump: w 2), for the wrist's shared look (QVR_ALIAS_FS_SKINTINT)
 		out_stump.xyz = bind_pos;
 #endif // which side's wound mask it reads (your body's: one a side, vr/vr_wounds.cpp)
-// the retro textures' set of a vertex (vr/vr_retro.h): the instance's; your body's (RetroPart set) the first of its
+// the retro textures' set of a vertex (common/retro.glsl): the instance's; your body's (RetroPart set) the first of its
 // parts' sets (Hands, Arms, Torso, Legs) plus its heaviest bone's part (2 bits: RetroPart.xy the low, .zw the high).
 	out_retroset = inst.Retro.x;
 #if POSEVERTTYPE == 1

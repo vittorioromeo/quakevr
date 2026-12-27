@@ -33,7 +33,7 @@ static uint32_t Random (uint32_t below)
 	return (seed >> 8) % below;
 }
 
-// 1 bottom left, 2 bottom right, 3 top left, 4 top right; every pixel round them has a colour of its own. GL's rows: the first is the bottom.
+// 1 bottom left, 2 bottom right, 3 top left, 4 top right; every pixel round them has a colour of its own. The first row is the bottom.
 void vk_window_corners (byte *rows)
 {
 	int x, y, k;
@@ -103,7 +103,7 @@ static void InARuntimesImage (qvk_image from, const byte *corners)
 	qvk_frame_end ();
 	wrapped = qvk_image_wrap (vk_image (behind)->image, &d, vk_image (behind)->format, vk_image (behind)->home);
 	DrawCorners (QVK_EYES, from, wrapped, true);
-	vk_check (qvk_read (wrapped, 0, 0, all, QVK_RGBA8, got) && !Wrong (got, all.w, all.h, false, corners), "a runtime's image, read: not the corners in GL's rows");
+	vk_check (qvk_read (wrapped, 0, 0, all, QVK_RGBA8, got) && !Wrong (got, all.w, all.h, false, corners), "a runtime's image, read: not the corners in bottom-up order");
 	vk_check (qvk_read (behind, 0, 0, all, QVK_RGBA8, got) && !Wrong (got, all.w, all.h, true, corners), "a runtime's image: its first row isn't the picture's top");
 	qvk_image_unwrap (&wrapped);
 	qvk_image_destroy (&behind);
@@ -112,7 +112,7 @@ static void InARuntimesImage (qvk_image from, const byte *corners)
 }
 
 // `draw` puts a whole picture into what it is given: a runtime's image of its size. How many pixels are wrong when the image is read as
-// GL's rows, and when what lies there is read from its first row, the top; and how many are if it stood on its head (else the picture
+// bottom-up order, and when what lies there is read from its first row, the top; and how many are if it stood on its head (else the picture
 // proves nothing). rows: the picture, RGBA, the bottom first.
 static int Differ (const byte *a, const byte *b, int w, int h, bool turned)
 {
@@ -179,7 +179,7 @@ static bool Frame (const step_t *s, qvk_image from, const byte *corners, bool lo
 			Sys_Error ("vk: out of memory");
 		vk_check (qvk_read (qvk_window_image (), 0, 0, (qvk_rect) {0, 0, s->imagewidth, s->imageheight}, QVK_RGBA8, got) &&
 					  !Wrong (got, s->imagewidth, s->imageheight, false, corners),
-				  "the window's image %dx%d: not the corners in GL's rows", s->imagewidth, s->imageheight);
+				  "the window's image %dx%d: not the corners in bottom-up order", s->imagewidth, s->imageheight);
 		free (got);
 	}
 	qvk_present ();
@@ -207,7 +207,7 @@ static bool Frame (const step_t *s, qvk_image from, const byte *corners, bool lo
 		if (rows && s->imagewidth == w && s->imageheight == h) // (else it is filtered)
 		{
 			k = Wrong (rows, w, h, false, corners); // (a ticket turns a runtime's rows round, as qvk_read does)
-			vk_check (!k, "the screen's image %dx%d, vsync %d%s: %d pixels aren't the corners in GL's rows", w, h, s->vsync, s->hdr ? ", a float picture" : "", k);
+			vk_check (!k, "the screen's image %dx%d, vsync %d%s: %d pixels aren't the corners in bottom-up order", w, h, s->vsync, s->hdr ? ", a float picture" : "", k);
 		}
 		qvk_read_free (vk_window_ticket);
 		vk_window_ticket = 0;

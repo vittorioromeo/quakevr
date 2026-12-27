@@ -29,7 +29,7 @@ QVR_VIEW_BLOCK(QVR_VB_FRAME) FrameDataUBO
 	vec4	Ripple; // QVR: splash ripples (vr/vr_water.cpp: vr_water_ripples): x how many, y their rings' speed (units/s), z the wave number, w the share of them in the geometry
 	vec4	RippleAt[32]; // QVR: ... each's centre (xy), the surface's height (z), its age in seconds (w)
 	vec4	RippleAmp[8]; // QVR: ... each's height now, in units (four a vec4)
-	vec4	DecalClock; // QVR: the decals on the world (vr/vr_decals.cpp, world/decals.glsl): x now on their clock, y vr_decal_life, z 1 on (0: none, or drawn as meshes), w the decals' retro textures set (vr_retro.h; 0 none)
+	vec4	DecalClock; // QVR: the decals on the world (vr/vr_decals.cpp, world/decals.glsl): x now on their clock, y vr_decal_life, z 1 on (0: none, or drawn as meshes), w the decals' retro textures set (common/retro.glsl; 0 none)
 	vec4	WaterCube; // QVR: water reflections (vr/vr_envmap.cpp: vr_water_reflections): the water cube's centre (xyz), strength (w, 0 off)
 	vec4	WaterCube2; // QVR: ... the height of the surface it is for, how far from its centre it fades out, its sharpest mip level read, its last
 	vec4	PortalPlane[8]; // QVR: teleporters (vr/vr_portals.cpp: vr_portals): the side shown in this view, its plane (normal, distance)

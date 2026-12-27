@@ -42,7 +42,7 @@ layout(location=10) in vec4 in_morphpos; // QVR: the pose's space: a gun's morph
 layout(location=7, component=3) flat in float in_morph; // QVR
 layout(location=3, component=3) in float in_vao; // QVR: the model's own occlusion (vr/vr_ao.cpp)
 layout(location=9) flat in float in_woundside; // QVR: 1 on its right side (vr/vr_wounds.cpp: your body's mask, one a side)
-layout(location=9, component=1) flat in float in_retroset; // QVR: its retro textures' set (vr/vr_retro.h)
+layout(location=9, component=1) flat in float in_retroset; // QVR: its retro textures' set (common/retro.glsl)
 layout(location=11) in vec3 in_restpos; // QVR: flesh dents (vr/vr_dents.cpp): where in the model's rest pose
 layout(location=12) in vec4 in_restnor; // QVR: ... its normal there, and its flesh (w: 0 a weapon)
 layout(location=13) in vec4 in_stump; // QVR: a stump's flesh (StumpFlesh): xyz the rest pose's place, w how near a cut joint (1 its reach)

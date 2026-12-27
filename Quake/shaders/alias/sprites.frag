@@ -5,7 +5,7 @@
 QVR_BLOCK
 {
 	vec4 Soft; // QVR: x the fade distance (0: none), y 1: soft (premultiplied, after the translucent pass: r_sprite.c)
-	vec4 RetroSprite; // QVR: retro textures (vr/vr_retro.h): x the set (0 none), yz the texture's Quake size
+	vec4 RetroSprite; // QVR: retro textures (common/retro.glsl): x the set (0 none), yz the texture's Quake size
 	QVR_TEX Tex_;
 };
 #define Tex QVR_2D(Tex_)

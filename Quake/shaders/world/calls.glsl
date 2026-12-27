@@ -11,7 +11,7 @@ struct Call
 	vec4	uvclamp; // QVR: parallax mapping's rays stay in s .x to .z, t .y to .w, repeating (none where .z <= .x)
 	vec4	detail; // QVR: the texture's detail (vr/vr_detail.cpp): s and t scales (s < 0: axes swapped), strength (0 none), layer
 	vec4	extmat; // QVR: x/w generated normal/height multipliers; y/z external sheen/hardness
-	vec4	retro; // QVR: retro textures (vr_retro.h): xy the texture's Quake size, z its set (0: the instance's)
+	vec4	retro; // QVR: retro textures (common/retro.glsl): xy the texture's Quake size, z its set (0: the instance's)
 	vec4	puddle; // QVR: x the water's level on it (0 none), y how much the place noise shifts it (-1: no heights): vr/vr_puddles.cpp
 };
 const uint
