@@ -395,7 +395,14 @@ QVR_SLIDER(vr_bodytrack_slime_walk,
            "%.2f",
            noExt,
            "Tracking retained over the walking and running animations. Zero leaves locomotion to the game.")
-QVR_SLIDER(vr_bodytrack_slime_smooth, "Leg Smoothing", 0.f, 0.15f, 0.005f, "%.3f s", noExt, "More smoothing reduces tremor and adds delay.")
+QVR_SLIDER(vr_bodytrack_slime_smooth,
+           "Leg Smoothing",
+           0.f,
+           0.15f,
+           0.005f,
+           "%.3f s",
+           noExt,
+           "0: the legs keep up with you. Raise it only if they tremble: it adds delay.")
 QVR_TOGGLE(vr_bodytrack_slime_contacts,
            "Foot Contacts",
            "Both feet push loose objects and ragdolls even with Physical Kicks disabled.")

@@ -12,7 +12,10 @@
 #include "vr_units.hpp"
 #include "vr_geom.hpp"
 #include "vr_game_values.hpp" // (every platform: StrikeImpulse)
+#include "vr_backend.hpp"
+#include "vr_main.hpp"
 #include "cvars/vr_cvars_bodytrack.hpp"
+#include "tunables/vr_tunables_misc_b.hpp"
 #include "cmd.h"
 #include "console.h"
 #include "sys.h"
@@ -151,21 +154,47 @@ struct Reader
     }
 };
 
+// How a part of a leg turned between the last two samples (rad/s, the VMC room's or the leg's axes), for what is drawn
+// between them and up to the display time. Calmed: less of it as the turn slows down or changes its way, so that a kick
+// that stops or turns back is not drawn past its end.
+struct Turning
+{
+    V    last{};
+    V    rate{};
+    void note(const V& turn, float dt)
+    {
+        const V     now = turn / dt;
+        const float n = glm::length(now), before = glm::length(last);
+        rate = n > 1e-4f && before > 1e-4f
+                   ? now * za::max(0.f, glm::dot(now, last) / (n * before)) * za::min(1.f, n / before)
+                   : V{0.f};
+        last = now;
+    }
+    [[nodiscard]] Q ahead(float seconds) const
+    {
+        const float speed = glm::length(rate);
+        return speed > 1e-4f ? glm::angleAxis(za::min(speed * seconds, 0.6f), rate / speed) : Q{1, 0, 0, 0};
+    }
+};
 struct Leg
 {
-    Q      neutral[3]{};
-    float  thighUnits{}, shinUnits{};
-    Q      shoe{1, 0, 0, 0};
-    V      upper{down}, lower{down}, prev{}, velocity{};
-    float  peak{}, elapsed{}, downSpeed{}, kneePeak{};
-    double downAt{};
-    V      rawThigh{}, rawShin{}, fall{};
-    V      windup{};
-    float  windupLateral{};
-    float  highSpeed{};
-    bool   arc{};
-    double quiet{-1}, strikeUntil{};
-    bool   armed{};
+    Q     neutral[3]{};
+    float thighUnits{}, shinUnits{};
+    Q     shoe{1, 0, 0, 0}, rawShoe{1, 0, 0, 0};
+    // The sample the turning is measured from, and what of the leg turns.
+    V       fromThigh{}, fromShin{};
+    Q       fromShoe{1, 0, 0, 0};
+    Turning thighTurn{}, shinTurn{}, shoeTurn{};
+    V       upper{down}, lower{down}, prev{}, velocity{};
+    float   peak{}, elapsed{}, downSpeed{}, kneePeak{};
+    double  downAt{};
+    V       rawThigh{}, rawShin{}, fall{};
+    V       windup{};
+    float   windupLateral{};
+    float   highSpeed{};
+    bool    arc{};
+    double  quiet{-1}, strikeUntil{};
+    bool    armed{};
 };
 struct Tracking
 {
@@ -183,6 +212,10 @@ struct Tracking
     bool   aligned{}, live{};
     int    mode{}, port{}, tag{}, count{}, rejected{};
     double last{-1}, lastTick{-1}, alignAt{-1}, tagUntil{}, retry{};
+    double turnFrom{-1}; // the server's time of the sample the turning is measured from (< 0: none)
+    double clockLag{};   // this clock less the server's, by the packets that waited least to be read
+    double sampled{};    // when the last sample was made, on this clock
+    float  ahead{};      // seconds the drawn legs are ahead of it
     float  stamp{-1}, weight{}, offset{}, yaw{};
     char   line[96]{};
 };
@@ -379,6 +412,71 @@ V extendContact(V point, const Leg& leg)
         point = glm::normalize(point) * 47.f;
     const float gain = za::min(extension(leg.rawThigh, leg.rawShin), 47.f / za::max(1.f, glm::length(glm::vec2{point})));
     return {point.x * gain, point.y * gain, point.z};
+}
+
+// The way from one direction, or one rotation, to another: the axis times the angle.
+V turnOf(const V& from, const V& to)
+{
+    const V     c = glm::cross(from, to);
+    const float n = glm::length(c);
+    return n > 1e-6f ? c * (za::atan2(n, glm::dot(from, to)) / n) : V{0.f};
+}
+V turnOf(const Q& from, const Q& to)
+{
+    Q d = to * glm::conjugate(from);
+    if (d.w < 0.f)
+        d = -d;
+    const V     c{d.x, d.y, d.z};
+    const float n = glm::length(c);
+    return n > 1e-6f ? c * (2.f * za::atan2(n, d.w) / n) : V{0.f};
+}
+
+// A new sample: when it was made on this clock, and how fast the legs turn from the one before it. The server's stamps
+// say how far apart two samples are; when they were read here only says when a frame looked.
+void noteSample(Session& s, const Bones& b, double now, bool fresh)
+{
+    const double stamp = b.stamp >= 0.f ? double(b.stamp) : now;
+    const double lag   = now - stamp;
+    s.clockLag         = fresh ? lag : za::min(lag, s.clockLag + 0.00002); // (the clocks may drift by a little)
+    s.sampled          = stamp + s.clockLag;
+    const double since = stamp - s.turnFrom;
+    if (!fresh && s.turnFrom >= 0 && since >= 0. && since < 0.004)
+        return; // (too close together to tell a speed by: with the next one)
+    const bool known = !fresh && s.turnFrom >= 0 && since > 0. && since < 0.05;
+    s.turnFrom       = stamp;
+    for (Leg& l : s.legs)
+    {
+        if (known)
+        {
+            l.thighTurn.note(turnOf(l.fromThigh, l.rawThigh), float(since));
+            l.shinTurn.note(turnOf(l.fromShin, l.rawShin), float(since));
+            l.shoeTurn.note(turnOf(l.fromShoe, l.rawShoe), float(since));
+        }
+        else
+            l.thighTurn = l.shinTurn = l.shoeTurn = Turning{};
+        l.fromThigh = l.rawThigh;
+        l.fromShin  = l.rawShin;
+        l.fromShoe  = l.rawShoe;
+    }
+}
+
+// The legs as drawn and touching things, every frame: the server sends a pose some 65 times a second, and the head and
+// the hands are where they will be as the frame is shown, so the last sample is turned on to that time. Kicks are told
+// from the samples themselves (gesture).
+void draw(Session& s, double now, float tick, bool fresh)
+{
+    // The runtime's display time is on this clock with every Windows runtime (the performance counter).
+    const double shown = tracking().displayTime - now;
+    const double lead  = shown > -0.01 && shown < 0.1 ? shown : double(vr_bodytrack_slime_lead.value);
+    s.ahead            = float(za::clamp(now + lead - s.sampled, 0., double(vr_bodytrack_slime_ahead.value)));
+    const float tau    = za::clamp(vr_bodytrack_slime_smooth.value, 0.f, 0.15f);
+    const float alpha  = fresh || tau <= 0.f ? 1.f : 1.f - za::exp(-tick / tau);
+    for (Leg& l : s.legs)
+    {
+        l.upper = unit(glm::mix(l.upper, l.thighTurn.ahead(s.ahead) * l.rawThigh, alpha), down);
+        l.lower = unit(glm::mix(l.lower, l.shinTurn.ahead(s.ahead) * l.rawShin, alpha), down);
+        l.shoe  = glm::normalize(glm::slerp(l.shoe, l.shoeTurn.ahead(s.ahead) * l.rawShoe, alpha));
+    }
 }
 
 // Detector coordinates stay in the tracking room. Stick movement, snap turns
@@ -645,6 +743,11 @@ int frame(bool interactive, bool allowed, float headYaw, float turnYaw, float dr
     {
         if (!s.live)
             s.weight = za::max(0.f, s.weight - tick * 6.f);
+        else if (s.aligned)
+        {
+            s.yaw = s.offset + turnYaw; // (a turn on the stick goes on between two samples)
+            draw(s, now, tick, false);
+        }
         return 0;
     }
     if (gap)
@@ -705,7 +808,7 @@ int frame(bool interactive, bool allowed, float headYaw, float turnYaw, float dr
             l.neutral[1] = glm::conjugate(lower);
             l.neutral[2] = glm::conjugate(shoe);
         }
-        l.shoe       = glm::normalize(glm::slerp(l.shoe, shoe * l.neutral[2], alpha));
+        l.rawShoe    = glm::normalize(shoe * l.neutral[2]);
         const V shin = direction(lower * l.neutral[1]);
         // Without thighs we can observe only shin inclination. Approximate
         // a straight leg, with a forward bend for a tucked heel.
@@ -718,8 +821,6 @@ int frame(bool interactive, bool allowed, float headYaw, float turnYaw, float dr
             const V forward = unit(V{axis.z, -axis.x, 0.f}, V{1, 0, 0});
             thigh           = shin - 2.f * za::min(0.f, glm::dot(forward, shin)) * forward;
         }
-        l.upper      = unit(glm::mix(l.upper, thigh, alpha), down);
-        l.lower      = unit(glm::mix(l.lower, shin, alpha), down);
         l.rawThigh   = thigh;
         l.rawShin    = shin;
         const V foot = (thigh + shin - 2.f * down) * 0.43f;
@@ -727,6 +828,8 @@ int frame(bool interactive, bool allowed, float headYaw, float turnYaw, float dr
         if (hit)
             attack = hit;
     }
+    noteSample(s, b, now, gap || reset);
+    draw(s, now, tick, gap || reset);
     s.impulse = attack;
     s.contact = interactive && !reset;
     for (int i = 0; i < 2; ++i)
@@ -762,6 +865,7 @@ void capture(Capture& out)
     out.sweep     = vr_bodytrack_slime_sweep.value;
     out.stretch   = vr_bodytrack_slime_stretch.value;
     out.smooth    = vr_bodytrack_slime_smooth.value;
+    out.ahead     = s.ahead;
     out.impulse   = s.impulse;
     out.striker   = s.impulse ? s.striker + 1 : 0;
     out.power     = s.impulse ? s.power : 0.f;
