@@ -2330,7 +2330,7 @@ void VR_Bash_Pay (Ent self, float xBoth, float xArmed)
 		// (flatkick: the front kick costs vr_flat_kick_stamina times the two-handed shove's)
 		if (qvr::flatkick::gameKicking ())
 		{
-			t0 = t0 * qvr::flatkick::gameStaminaMul (); // (jumpkick: a jumping kick's times vr_flat_kick_jump_stamina)
+			t0 = t0 * qvr::flatkick::gameStaminaMul (G->self.ed ()); // (jumpkick: a jumping kick's times vr_flat_kick_jump_stamina)
 		}
 		else if (qvr::flatkick::gameFlatBlow () && qc::VR_FlatPlay (G->self))
 			t0 *= qvr::flatkick::flatScale (false).stamina;
@@ -3550,7 +3550,7 @@ void VR_FlatBlow_PayShare (float xBoth, float xShare)
 	float cost = qbi::cvar_hget (xBoth != 0.0f ? G->cvarh_vr_shove_stamina_cost_2h : G->cvarh_vr_shove_stamina_cost);
 	if (qvr::flatkick::gameKicking ())
 	{
-		cost = cost * qvr::flatkick::gameStaminaMul ();
+		cost = cost * qvr::flatkick::gameStaminaMul (G->self.ed ());
 	}
 	else if (qc::VR_FlatPlay (G->self))
 		cost *= qvr::flatkick::flatScale (false).stamina;
@@ -4013,7 +4013,8 @@ void VR_FlatStomp ()
 	const qvr::flatkick::Stomp s = qvr::flatkick::stompAim (G->self.ed (), yaw, pitch);
 	self.set (&qfields::vr_blow_time, G->time); // (bullet time's screen tap: vr_bullettime_tap_blow_quiet)
 	float cost = qbi::cvar_hget (G->cvarh_vr_shove_stamina_cost_2h) * qbi::max_ (0.0f, qvr::vr_flat_kick_stamina.value) *
-	             qc::clamp (qvr::vr_flat_kick_stomp_stamina.value, 0.0f, 10.0f);
+	             qc::clamp (qvr::vr_flat_kick_stomp_stamina.value, 0.0f, 10.0f) *
+	             qvr::flatkick::trackedStaminaMul (G->self.ed ());
 	if (!s.found)
 	{
 		cost = cost * qc::clamp (qvr::vr_flat_blow_miss_stamina.value, 0.0f, 1.0f);

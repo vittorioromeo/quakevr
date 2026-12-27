@@ -165,7 +165,8 @@ bool feed(Foot& foot, const Sample& in, const Settings& settings, Strike& out)
         foot.wide                = false;
         return false;
     }
-    if (fast < 0.5f * foot.fast)
+    // (Not while a strike builds up: a foot can stop between two samples.)
+    if (fast < 0.5f * foot.fast && foot.elapsed <= 0.f)
         foot.fast = 0.f;
     const bool gaining = fast > foot.fast;
     if (gaining)

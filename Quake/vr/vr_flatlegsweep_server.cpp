@@ -1152,7 +1152,7 @@ void gameStart(edict_s* player)
     // The stamina: the front kick's (the two-handed shove's times its Game: Stamina) times the sweep's own.
     // (A miss costs the share the kick and the shove's misses do, Blows: Miss Stamina; a leg that meets something owes the rest.)
     const float full  = vr_shove_stamina_cost_2h.value * za::max(0.f, vr_flat_kick_stamina.value) *
-                        za::clamp(vr_flat_legsweep_stamina.value, 0.f, 5.f);
+                        za::clamp(vr_flat_legsweep_stamina.value, 0.f, 5.f) * flatkick::trackedStaminaMul(player);
     const float share = za::clamp(vr_flat_blow_miss_stamina.value, 0.f, 1.f);
     r.stamina         = full * share;
     r.paid            = vr_shove_stamina.value != 0.f ? progs::staminaEffort(player, r.stamina, "a leg sweep") : 1.f;

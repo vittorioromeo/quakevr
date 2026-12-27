@@ -299,9 +299,11 @@ struct Physical
     float     power{1.f};
     glm::vec3 from{}, to{}, dir{};
 };
-Physical            physical(const edict_s* player);
-int                 pushPhysical(const edict_s* player, const Physical& leg, float speed, int& first);
-[[nodiscard]] int   trackedFlags(const edict_s* player);
+Physical          physical(const edict_s* player);
+int               pushPhysical(const edict_s* player, const Physical& leg, float speed, int& first);
+[[nodiscard]] int trackedFlags(const edict_s* player);
+// What the strike being run costs times a button's: vr_bodytrack_slime_stamina from the tracked legs, else 1.
+[[nodiscard]] float trackedStaminaMul(const edict_s* player);
 [[nodiscard]] float blowYaw(const edict_s* player, float viewYaw);
 // `jump`: a jumping kick (jumpKick), its Jumping multipliers on top of the kick's.
 void setGameKicking(bool on, bool jump = false);
@@ -309,8 +311,8 @@ void setGameKicking(bool on, bool jump = false);
 // ground at the blow. On the server's VM.
 [[nodiscard]] bool jumpKick(const edict_s* player);
 // The kick's numbers while VR_FlatKick runs (vr_flat_kick_stamina, _push, _damage; a jumping kick's times its
-// vr_flat_kick_jump_*); 1 for any other blow.
-[[nodiscard]] float gameStaminaMul();
+// vr_flat_kick_jump_*); 1 for any other blow. The stamina's includes trackedStaminaMul.
+[[nodiscard]] float gameStaminaMul(const edict_s* player);
 [[nodiscard]] float gamePushMul();
 [[nodiscard]] float gameDamageMul();
 // What a flat-screen player's kick or shove is times the headset's (vr_flat_kick_scale_*, vr_flat_shove_scale_*).

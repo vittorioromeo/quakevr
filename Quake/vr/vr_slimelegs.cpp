@@ -780,10 +780,15 @@ void init()
     Cmd_AddCommand("vr_slime_shape_test", shapeTest);
     Cmd_AddCommand("vr_slime_replay", replay_f);
 }
+bool kicking()
+{
+    const auto* s = currentSession();
+    return s && s->mode && s->live && s->aligned && vr_bodytrack_slime_kicks.value != 0.f;
+}
 int pendingImpulse()
 {
     auto* s = currentSession();
-    if (!s || !s->pending || !s->tag || !s->live || !s->aligned || vr_bodytrack_slime_kicks.value == 0.f)
+    if (!s || !s->pending || !s->tag || !kicking())
         return 0;
     s->sending = true;
     return s->pending;

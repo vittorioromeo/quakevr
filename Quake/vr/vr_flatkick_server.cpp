@@ -7,6 +7,7 @@
 #include "vr_api_host.h"
 #include "q_limits.h"
 #include "cvar_type.h"
+#include "cvars/vr_cvars_bodytrack.hpp"
 #include "cvars/vr_cvars_flat.hpp"
 #include "cvars/vr_cvars_misc_f.hpp"
 #include "cvars/vr_cvars_knockdown.hpp"
@@ -1829,10 +1830,15 @@ bool jumpKick(const edict_s* player)
     return player && !(static_cast<int>(player->v.flags) & FL_ONGROUND);
 }
 
-float gameStaminaMul()
+float trackedStaminaMul(const edict_s* player)
+{
+    return trackedFlags(player) ? za::clamp(vr_bodytrack_slime_stamina.value, 0.f, 10.f) : 1.f;
+}
+
+float gameStaminaMul(const edict_s* player)
 {
     return !blow.get().kicking ? 1.f
-                               : za::max(0.f, vr_flat_kick_stamina.value) *
+                               : za::max(0.f, vr_flat_kick_stamina.value) * trackedStaminaMul(player) *
                                      (blow.get().gameJump ? za::max(0.f, vr_flat_kick_jump_stamina.value) : 1.f);
 }
 
