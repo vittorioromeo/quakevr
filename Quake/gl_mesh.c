@@ -128,7 +128,7 @@ void RMesh_LoadVertexBuffer (qmodel_t *m, aliashdr_t *mainhdr) // QVR: Vulkan me
 			dstidx[f] = srcidx[f] + numverts;
 		VR_MeshOrder (dstidx, hdr->numindexes, (int) numverts + hdr->numverts_vbo); // QVR: fewer vertices transformed (vr/vr_meshorder.cpp)
 		numindexes += hdr->numindexes;
-		numverts += hdr->numverts;
+		numverts += hdr->numverts_vbo; // QVR: indices address the packed vertices. MD3 surfaces can omit unused vertices.
 	}
 
 	vertofs = 0;
