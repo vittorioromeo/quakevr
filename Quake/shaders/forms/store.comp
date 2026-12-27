@@ -24,6 +24,11 @@ void main()
     imageStore(History, at, vec4(mix(now.r, old, Blend)));
     imageStore(Display, at, now);
     imageAtomicAdd(Grid, ivec3(at, 0), 1u);
-    Results[at.x] = uint(now.r);
-    Count = 1u;
+    // The test buffer holds one row and a single header. Give each word one writer.
+    if (at.y == 0)
+    {
+        Results[at.x] = uint(now.r);
+        if (at.x == 0)
+            Count = 1u;
+    }
 }
