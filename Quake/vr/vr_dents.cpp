@@ -19,6 +19,7 @@
 #include "cvars/vr_cvars_misc_w.hpp"
 #include "vr_mem.hpp"
 #include "vr_ragdoll.hpp"
+#include "vr_render.hpp"
 
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Container/AnkerlUnorderedDense.hpp"
@@ -118,6 +119,9 @@ struct Body
     Dent            dents[maxDents];
     double          lastHit{0.0};
     bool            dirty{true}; // its rows to write
+    // Its draws since the last vr_gore_dents_info, with its dents and without (another model's), and the last one's model
+    int             drawnWith{0}, drawnWithout{0};
+    const qmodel_t* drawnAs{nullptr};
 };
 
 struct DentsState
@@ -142,9 +146,11 @@ int        writesTotal   = 0;   // bodies' rows written (the info)
 double     strikeSeconds = 0.0; // time spent placing dents (the info)
 int        strikes       = 0;
 
+// The .mdl `e` is of, whatever skinned copy a frame draws it with: a ragdoll's or a hit reaction's ("#rag"), a living
+// armed humanoid's on its authored rig ("#rig2": both skinned from the .mdl's pose 0, the dents' rest pose).
 [[nodiscard]] const qmodel_t* sourceOf(const entity_t* e)
 {
-    const qmodel_t* src = ragdoll::sourceModel(e);
+    const qmodel_t* src = render::sourceModel(e);
     return src ? src : e->model;
 }
 
@@ -827,14 +833,18 @@ void info_f()
                strikes,
                strikeSeconds * 1000.0,
                strikes ? strikeSeconds * 1e6 / strikes : 0.0);
-    for (const auto& [e, b] : dentsState.bodies)
+    for (auto& [e, b] : dentsState.bodies)
     {
         const int num = static_cast<int>(e - cl_entities);
-        Con_Printf("  %d %s: %d dents, slot %d\n",
+        Con_Printf("  %d %s: %d dents, slot %d, drawn %d with, %d without (as %s)\n",
                    num >= 0 && num < cl_max_edicts ? num : -1,
                    b.model ? b.model->name : "?",
                    b.count,
-                   b.slot);
+                   b.slot,
+                   b.drawnWith,
+                   b.drawnWithout,
+                   b.drawnAs ? b.drawnAs->name : "nothing");
+        b.drawnWith = b.drawnWithout = 0;
     }
     for (const auto& [m, f] : dentsState.flesh)
     {
@@ -866,10 +876,17 @@ extern "C" void VR_AliasDent(const entity_t* e, const void* aliashdr, float dent
         return;
     }
     const auto it = dents::dentsState.bodies.find(e);
-    if (it == dents::dentsState.bodies.end() || it->second.count <= 0 || it->second.model != dents::sourceOf(e))
+    if (it == dents::dentsState.bodies.end() || it->second.count <= 0)
     {
         return;
     }
+    it->second.drawnAs = e->model;
+    if (it->second.model != dents::sourceOf(e))
+    {
+        it->second.drawnWithout++;
+        return;
+    }
+    it->second.drawnWith++;
     const auto* hdr = static_cast<const aliashdr_t*>(aliashdr);
     const int   cap = za::clamp(static_cast<int>(vr_gore_dents_max.value), 1, dents::maxDents);
     dent[0]         = static_cast<float>(it->second.slot * dents::rowsPerBody + 1); // (its header before it)

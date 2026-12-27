@@ -346,3 +346,14 @@ The author's VR note: an enemy half lying on the floor still kept them away, so 
 - **Test**: `vr_ragbody_near [rounds] [foe]` (Debug > Tests). From going over to standing at its gun hand, 8 rounds a foe, mean (frames shut
   out again): armed grunt 0.85 s, 3 of 8 never (6), now 0.39 s (0); enforcer 0.60, 1 never (19), now 0.35 (0); knight 0.52, now 0.46;
   ogre 1.00 (2), now 0.54 (0); armed ogre 0.85, 1 of 4 never (6), now 0.65 (0); zombie 0.41, now 0.27. Scene `fall_disarm`.
+
+## livedents: a living armed enemy keeps its dents (agent/livedents, 2026-12-27)
+
+- **The player**: a blow, a cut or a shot dents a living armed ogre, grunt, enforcer or knight, and the dent stays: standing, walking,
+  staggering, dead. Before, only a body thrown about as a ragdoll showed dents; back on its feet it was whole again.
+- **Why**: a living armed humanoid is drawn with a skinned copy of its model (`#rig2`). The dents knew only the ragdoll's copy (`#rag`), took
+  the other for another model, and neither placed a dent on it nor drew the ones it had. Plain monsters (their own `.mdl`) were right.
+- **Now** `sourceOf` (`vr_dents.cpp`) asks `render::sourceModel`, which knows both copies; the blood streams' `ownModel`
+  (`vr_bloodstream.cpp`) too. The painted blood already stayed (`sameLayout`, `vr_wounds.cpp`). With nobody dented the draw does no more work.
+- `vr_gore_dents_info` also counts each body's draws since the last report, with its dents and without.
+- **Tests**: `Misc/quakevr/livedents_test.sh` (armed ogre, grunt, knight, a plain ogre). Scene `dents_alive`.
