@@ -51,7 +51,7 @@ vr_spacewarp.cpp:174, vr_temporal.cpp:549, vr_upscale.cpp:253. Dear ImGui compil
 - **The Quest's shaders run at medium precision although `vr_gl_mediump` is 0.** Its bit 29 is also set by `vr_gl_alias_nofb`, default 1 (vr_glsafe.cpp:804, :821), and `QVR_MP` asks only for the
   bit (iw/gl_shaders_strings.c:18). No config of the runs sets either, yet `QVR_MP mediump` is in 227 of 296, 527 of 594 and 617 of 686 stages of the three ES sets, and in no PC set (their mask drops the bit).
   Measurements that compared `vr_gl_mediump` 0 and 1 on the Quest with nofb at 1 compared the same shaders. **Mended on `next` on 2026-12-25**: medium precision has bit 6 of its own (`VR_GL_LITE_MEDIUMP_BIT`) and is on
-  by default, because it measured faster (QUEST_OPTIMISATIONS.md, "Medium precision"). The port keeps it for the Quest.
+  by default, because it measured faster (QUEST_OPTIMISATIONS.md, "Medium precision"). The Vulkan pack requests medium precision on Quest at build time. The old runtime switch is gone and Vulkan uses bit 6 for `NO_RETRO`.
 
 ### 1.3 The variants' axes
 
@@ -73,7 +73,7 @@ The lite word, `worldLiteBits` vr/vr_glsafe.cpp:787-905 (on the PC only what `vr
 | 1<<19..25 | shadow and light parts, filter in 22-23 | `vr_gl_lights_lite`, default 0 (:869) |
 | 1<<26, 27 | plain lights' loop, without the rig's lights | :855-867 |
 | 1<<28 | models lit at their vertices | :897 |
-| **1<<6** | medium precision, `vr_gl_mediump` (default 1, the Quest only); until 2026-12-25 it shared 1<<29 | see the bug above |
+| **1<<6** | GLES reference only, `vr_gl_mediump` after the fix on 2026-12-25 | Vulkan uses `NO_RETRO` here |
 | 1<<29 | form without the fullbright read (:821) | `vr_gl_alias_nofb`, default 1 |
 | 1<<30 | form without the dynamic lights' loop | :825 |
 

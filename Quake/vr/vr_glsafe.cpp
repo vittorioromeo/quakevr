@@ -529,9 +529,7 @@ static int worldLiteBits(void)
         {vr_ao_dynamic.value <= 0.f && vr_ao_brush.value <= 0.f, 8},
         {vr_water_caustics.value == 0.f, 16},
         {vr_retrolight.value == 0.f, 32},
-        // Retro textures. Under OpenGL ES Adreno's compiler then read every world texture at its smallest mip level,
-        // the walls flat, depending on the rest of the shader (QUEST_OPTIMISATIONS.md 6q, 6t); not seen under Vulkan,
-        // and looked for on the headset: Misc/quakevr/vulkan/quest_walls.py.
+        // NO_RETRO selects the world texture filter. Precision is fixed in the shader pack.
         {vr_retro.value == 0.f, 64},
         {vr_detail.value == 0.f, 128},
     };

@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "a92c8c75f8700d7b")
+#pragma detect_mismatch("qvr_tunables_table", "7e25ede93dc5aee4")
 #endif
 
 namespace qvr
@@ -39,7 +39,7 @@ inline constexpr Tunable vr_enemygun_spent_volume{"vr_enemygun_spent_volume", "0
 inline constexpr Tunable vr_enfrifle_damage{"vr_enfrifle_damage", "16", tunableValue("16")};
 inline constexpr Tunable vr_eye_subimage{"vr_eye_subimage", "1", tunableValue("1")};
 #else
-extern Tunable tunables[4023]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[4022]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_extmaps_green = tunables[53];
 inline constexpr Tunable& vr_enemy_drops_chance_mult = tunables[351];
 inline constexpr Tunable& vr_enemy_melee_ag_reach = tunables[1090];

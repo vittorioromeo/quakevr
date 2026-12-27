@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "a92c8c75f8700d7b")
+#pragma detect_mismatch("qvr_tunables_table", "7e25ede93dc5aee4")
 #endif
 
 namespace qvr
@@ -55,7 +55,7 @@ inline constexpr Tunable vr_revgrip_2h_gate{"vr_revgrip_2h_gate", "1", tunableVa
 inline constexpr Tunable vr_revgrip_blocked_pulse{"vr_revgrip_blocked_pulse", "0.25", tunableValue("0.25")};
 inline constexpr Tunable vr_revgrip_2h_mirror{"vr_revgrip_2h_mirror", "1", tunableValue("1")};
 #else
-extern Tunable tunables[4023]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[4022]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_rigqol_small_u = tunables[3];
 inline constexpr Tunable& vr_rigqol_big_u = tunables[4];
 inline constexpr Tunable& vr_rigqol_small_deg = tunables[5];
@@ -91,11 +91,11 @@ inline constexpr Tunable& vr_revgrip = tunables[3246];
 inline constexpr Tunable& vr_revgrip_flip_time = tunables[3247];
 inline constexpr Tunable& vr_revgrip_forcegrab = tunables[3248];
 inline constexpr Tunable& vr_revgrip_volume = tunables[3249];
-inline constexpr Tunable& vr_revgrip_pivot = tunables[3271];
-inline constexpr Tunable& vr_revgrip_pivot_shift = tunables[3272];
-inline constexpr Tunable& vr_revgrip_2h_gate = tunables[3273];
-inline constexpr Tunable& vr_revgrip_blocked_pulse = tunables[3274];
-inline constexpr Tunable& vr_revgrip_2h_mirror = tunables[3275];
+inline constexpr Tunable& vr_revgrip_pivot = tunables[3270];
+inline constexpr Tunable& vr_revgrip_pivot_shift = tunables[3271];
+inline constexpr Tunable& vr_revgrip_2h_gate = tunables[3272];
+inline constexpr Tunable& vr_revgrip_blocked_pulse = tunables[3273];
+inline constexpr Tunable& vr_revgrip_2h_mirror = tunables[3274];
 #endif
 
 } // namespace qvr

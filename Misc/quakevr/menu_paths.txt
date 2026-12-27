@@ -6287,7 +6287,6 @@ vr_gl_world_lite|2|Tunables|Lite World Shader (Quest)|Advanced Settings > Debug 
 vr_gl_alias_lite|2|Tunables|Lite Model Shader (Quest)|Advanced Settings > Debug > Tunables > Lite Model Shader (Quest)
 vr_gl_lights_lite|2|Tunables|Lite Lights Loop (Quest)|Advanced Settings > Debug > Tunables > Lite Lights Loop (Quest)
 vr_gl_lights_plain|2|Tunables|Plain Lights Loop (Quest)|Advanced Settings > Debug > Tunables > Plain Lights Loop (Quest)
-vr_gl_mediump|2|Tunables|Medium Precision Colours (Quest)|Advanced Settings > Debug > Tunables > Medium Precision Colours (Quest)
 vr_gl_world_unlit|2|Tunables|Unlit World Shader (Quest)|Advanced Settings > Debug > Tunables > Unlit World Shader (Quest)
 vr_gl_pc_forms|2|Tunables|Quest Shader Forms on PC|Advanced Settings > Debug > Tunables > Quest Shader Forms on PC
 vr_gl_alias_plain|2|Tunables|Plain Model Shader (Quest)|Advanced Settings > Debug > Tunables > Plain Model Shader (Quest)
@@ -6410,6 +6409,12 @@ vr_raggoals_gun_time|2|Tunables|Ragfire Goals: Gun Time|Advanced Settings > Debu
 vr_raggoals_gun_clear_up|2|Tunables|Ragfire Goals: Gun Clear Up|Advanced Settings > Debug > Tunables > Ragfire Goals: Gun Clear Up
 vr_raggoals_gun_clear_side|2|Tunables|Ragfire Goals: Gun Clear Side|Advanced Settings > Debug > Tunables > Ragfire Goals: Gun Clear Side
 vr_raggoals_gun_clear_most|2|Tunables|Ragfire Goals: Gun Clear Most|Advanced Settings > Debug > Tunables > Ragfire Goals: Gun Clear Most
+vr_raggoals_gun_solid_weight|2|Tunables|Ragfire Goals: Gun Solid Weight|Advanced Settings > Debug > Tunables > Ragfire Goals: Gun Solid Weight
+vr_raggoals_gun_plan|2|Tunables|Ragfire Goals: Gun Plan|Advanced Settings > Debug > Tunables > Ragfire Goals: Gun Plan
+vr_raggoals_gun_plan_follow|2|Tunables|Ragfire Goals: Gun Plan Follow|Advanced Settings > Debug > Tunables > Ragfire Goals: Gun Plan Follow
+vr_raggoals_gun_plan_swing|2|Tunables|Ragfire Goals: Gun Plan Swing Cost|Advanced Settings > Debug > Tunables > Ragfire Goals: Gun Plan Swing Cost
+vr_raggoals_gun_plan_via|2|Tunables|Ragfire Goals: Gun Plan Way Round|Advanced Settings > Debug > Tunables > Ragfire Goals: Gun Plan Way Round
+vr_raggoals_gun_plan_turn|2|Tunables|Ragfire Goals: Gun Plan Turn|Advanced Settings > Debug > Tunables > Ragfire Goals: Gun Plan Turn
 vr_raggoals_gun_lift|2|Tunables|Ragfire Goals: Gun Lift|Advanced Settings > Debug > Tunables > Ragfire Goals: Gun Lift
 vr_raggoals_torso_time|2|Tunables|Ragfire Goals: Torso Time|Advanced Settings > Debug > Tunables > Ragfire Goals: Torso Time
 vr_raggoals_torso_angle|2|Tunables|Ragfire Goals: Torso Angle|Advanced Settings > Debug > Tunables > Ragfire Goals: Torso Angle
@@ -7377,8 +7382,6 @@ vr_spacewarp_test|2|Debug - Profiling and Memory|SpaceWarp Test Images|Advanced 
 vr_profile_csv|2|Debug - Profiling and Memory|CSV Capture|Advanced Settings > Debug > Profiling and Memory > CSV Capture
 vr_profile_hitch|2|Debug - Profiling and Memory|Hitch Log|Advanced Settings > Debug > Profiling and Memory > Hitch Log
 vr_profile_slow_ms|2|Debug - Profiling and Memory|Slow Frames Kept|Advanced Settings > Debug > Profiling and Memory > Slow Frames Kept
-|2|Debug - Profiling and Memory|Foveate Scene Colours Only|Advanced Settings > Debug > Profiling and Memory > Foveate Scene Colours Only
-|2|Debug - Profiling and Memory|Foveate Scene Colours and Depth|Advanced Settings > Debug > Profiling and Memory > Foveate Scene Colours and Depth
 |2|Debug - Profiling and Memory|Rig Lights Off the Walls (Quest)|Advanced Settings > Debug > Profiling and Memory > Rig Lights Off the Walls (Quest)
 |2|Debug - Profiling and Memory|Rig Lights on the Walls|Advanced Settings > Debug > Profiling and Memory > Rig Lights on the Walls
 vr_gl_world_lit_reuse|2|Debug - Profiling and Memory|Fast Lit Textures' Walk (Quest)|Advanced Settings > Debug > Profiling and Memory > Fast Lit Textures' Walk (Quest)
@@ -7471,17 +7474,14 @@ vr_model_light_grid_show|2|Debug - Profiling and Memory|Show Light Probes|Advanc
 |2|Debug - Profiling and Memory|Posed Box And Light Direction Info|Advanced Settings > Debug > Profiling and Memory > Posed Box And Light Direction Info
 |2|Debug - Profiling and Memory|Model Mesh Pools Info|Advanced Settings > Debug > Profiling and Memory > Model Mesh Pools Info
 |2|Debug - Profiling and Memory|Model Light Grid Test|Advanced Settings > Debug > Profiling and Memory > Model Light Grid Test
-vr_stereo_single|2|Debug - Profiling and Memory|Single-Pass Stereo (Experimental)|Advanced Settings > Debug > Profiling and Memory > Single-Pass Stereo (Experimental)
+vr_multiview|2|Debug - Profiling and Memory|Single-Pass Stereo|Advanced Settings > Debug > Profiling and Memory > Single-Pass Stereo
 |2|Debug - Profiling and Memory|Single-Pass Stereo Info|Advanced Settings > Debug > Profiling and Memory > Single-Pass Stereo Info
 |2|Debug - Profiling and Memory|Multiview Shader Check|Advanced Settings > Debug > Profiling and Memory > Multiview Shader Check
 |2|Debug - Profiling and Memory|Load Times|Advanced Settings > Debug > Profiling and Memory > Load Times
 |2|Debug - Profiling and Memory|Simulate App Pause|Advanced Settings > Debug > Profiling and Memory > Simulate App Pause
-|2|Debug - Profiling and Memory|Programs Made in Play|Advanced Settings > Debug > Profiling and Memory > Programs Made in Play
 |2|Debug - Profiling and Memory|Integrated GPU Check|Advanced Settings > Debug > Profiling and Memory > Integrated GPU Check
 vr_cache_warmup|2|Debug - Profiling and Memory|Cache Warm-up|Advanced Settings > Debug > Profiling and Memory > Cache Warm-up
 vr_cache_shipped|2|Debug - Profiling and Memory|Read the Shipped Cache|Advanced Settings > Debug > Profiling and Memory > Read the Shipped Cache
-|2|Debug - Profiling and Memory|Clear Program Cache|Advanced Settings > Debug > Profiling and Memory > Clear Program Cache
-|2|Debug - Profiling and Memory|Program Cache Test|Advanced Settings > Debug > Profiling and Memory > Program Cache Test
 |2|Debug - Profiling and Memory|Disk Cache Test|Advanced Settings > Debug > Profiling and Memory > Disk Cache Test
 |2|Debug - Profiling and Memory|Clear Model Cache|Advanced Settings > Debug > Profiling and Memory > Clear Model Cache
 |2|Debug - Profiling and Memory|Disk Pack Test|Advanced Settings > Debug > Profiling and Memory > Disk Pack Test
@@ -7580,15 +7580,12 @@ vr_startup_log|2|Debug - Profiling and Memory|Startup Trace in the Console|Advan
 |2|Debug - Profiling and Memory|Quest Settings Check|Advanced Settings > Debug > Profiling and Memory > Quest Settings Check
 |2|Debug - Profiling and Memory|Preset Revert Test: 500 ms Frames|Advanced Settings > Debug > Profiling and Memory > Preset Revert Test: 500 ms Frames
 |2|Debug - Profiling and Memory|Preset Revert Test: Off|Advanced Settings > Debug > Profiling and Memory > Preset Revert Test: Off
-|2|Debug - Profiling and Memory|GL Sync Report|Advanced Settings > Debug > Profiling and Memory > GL Sync Report
-|2|Debug - Profiling and Memory|GL State Reads Report|Advanced Settings > Debug > Profiling and Memory > GL State Reads Report
 |2|Debug - Profiling and Memory|Render Target Memory Test|Advanced Settings > Debug > Profiling and Memory > Render Target Memory Test
-|2|Debug - Profiling and Memory|ES Texture Read-Back Test|Advanced Settings > Debug > Profiling and Memory > ES Texture Read-Back Test
+|2|Debug - Profiling and Memory|Image Read-Back Test|Advanced Settings > Debug > Profiling and Memory > Image Read-Back Test
 |2|Debug - Profiling and Memory|Safe Mode Judge Test|Advanced Settings > Debug > Profiling and Memory > Safe Mode Judge Test
 |2|Debug - Profiling and Memory|Android Layer Test|Advanced Settings > Debug > Profiling and Memory > Android Layer Test
 |2|Debug - Profiling and Memory|Eyes Check|Advanced Settings > Debug > Profiling and Memory > Eyes Check
 |2|Debug - Profiling and Memory|Eyes Check Test|Advanced Settings > Debug > Profiling and Memory > Eyes Check Test
-|2|Debug - Profiling and Memory|Buffer Textures Test|Advanced Settings > Debug > Profiling and Memory > Buffer Textures Test
 |2|Debug - Profiling and Memory|Game Code and Folders|Advanced Settings > Debug > Profiling and Memory > Game Code and Folders
 |2|Debug - Profiling and Memory|Preview: Game Data Missing Notice|Advanced Settings > Debug > Profiling and Memory > Preview: Game Data Missing Notice
 vr_diagnostics|2|Debug - Profiling and Memory|Diagnostics Mode|Advanced Settings > Debug > Profiling and Memory > Diagnostics Mode
@@ -7851,7 +7848,7 @@ vr_coop_flatseat|2|Debug - Reports|Diagnostic: Force Desktop Seat|Advanced Setti
 |2|Debug - Reports|Splitscreen: Join a Seat (Pad 1)|Advanced Settings > Debug > Reports > Splitscreen: Join a Seat (Pad 1)
 |2|Debug - Reports|Splitscreen: Fill to 3 Players (Pretend Pads)|Advanced Settings > Debug > Reports > Splitscreen: Fill to 3 Players (Pretend Pads)
 |2|Debug - Reports|Splitscreen: Fill to 4 Players (Pretend Pads)|Advanced Settings > Debug > Reports > Splitscreen: Fill to 4 Players (Pretend Pads)
-|2|Debug - Reports|Splitscreen: Fail the Direct3D 12 Present|Advanced Settings > Debug > Reports > Splitscreen: Fail the Direct3D 12 Present
+|2|Debug - Reports|Splitscreen: Lose the Vulkan Surface|Advanced Settings > Debug > Reports > Splitscreen: Lose the Vulkan Surface
 |2|Debug - Reports|Splitscreen: Leave the Last Seat|Advanced Settings > Debug > Reports > Splitscreen: Leave the Last Seat
 |2|Debug - Reports|Splitscreen: Seats Status|Advanced Settings > Debug > Reports > Splitscreen: Seats Status
 |2|Debug - Reports|Splitscreen: Seat 2's Menu|Advanced Settings > Debug > Reports > Splitscreen: Seat 2's Menu
@@ -8005,7 +8002,6 @@ vr_obsrec_as_if|2|Debug - Reports|Clean Recording: Act As If OBS Records|Advance
 |2|Debug - Tools|Reload Hand Model|Advanced Settings > Debug > Tools > Reload Hand Model
 |2|Debug - Tools|Reload Glove Paint|Advanced Settings > Debug > Tools > Reload Glove Paint
 |2|Debug - Tools|Reload Detail Textures|Advanced Settings > Debug > Tools > Reload Detail Textures
-|2|Debug - Tools|Reload Shaders|Advanced Settings > Debug > Tools > Reload Shaders
 |2|Debug - Tools|Nail Pistol Art|Advanced Settings > Debug > Tools > Nail Pistol Art
 |2|Debug - Tools|Flare Gun Art|Advanced Settings > Debug > Tools > Flare Gun Art
 |2|Debug - Tools|Heavy Revolver Art|Advanced Settings > Debug > Tools > Heavy Revolver Art

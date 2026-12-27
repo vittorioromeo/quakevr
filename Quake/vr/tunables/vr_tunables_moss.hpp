@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "a92c8c75f8700d7b")
+#pragma detect_mismatch("qvr_tunables_table", "7e25ede93dc5aee4")
 #endif
 
 namespace qvr
@@ -40,32 +40,32 @@ inline constexpr Tunable vr_moss_fire_far_full{"vr_moss_fire_far_full", "120", t
 inline constexpr Tunable vr_moss_budget{"vr_moss_budget", "1", tunableValue("1")};
 inline constexpr Tunable vr_moss_chunk_max{"vr_moss_chunk_max", "6000", tunableValue("6000")};
 #else
-extern Tunable tunables[4023]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
-inline constexpr Tunable& vr_moss_density = tunables[3739];
-inline constexpr Tunable& vr_moss_length = tunables[3740];
-inline constexpr Tunable& vr_moss_distance = tunables[3741];
-inline constexpr Tunable& vr_moss_spacing = tunables[3742];
-inline constexpr Tunable& vr_moss_edge = tunables[3743];
-inline constexpr Tunable& vr_moss_inner = tunables[3744];
-inline constexpr Tunable& vr_moss_roots = tunables[3745];
-inline constexpr Tunable& vr_moss_width = tunables[3746];
-inline constexpr Tunable& vr_moss_green = tunables[3747];
-inline constexpr Tunable& vr_moss_bright = tunables[3748];
-inline constexpr Tunable& vr_moss_texel = tunables[3749];
-inline constexpr Tunable& vr_moss_sway = tunables[3750];
-inline constexpr Tunable& vr_moss_push = tunables[3751];
-inline constexpr Tunable& vr_moss_push_you = tunables[3752];
-inline constexpr Tunable& vr_moss_push_hand = tunables[3753];
-inline constexpr Tunable& vr_moss_cut = tunables[3754];
-inline constexpr Tunable& vr_moss_cut_speed = tunables[3755];
-inline constexpr Tunable& vr_moss_burn = tunables[3756];
-inline constexpr Tunable& vr_moss_burn_blast = tunables[3757];
-inline constexpr Tunable& vr_moss_burn_flame = tunables[3758];
-inline constexpr Tunable& vr_moss_fire_far = tunables[3773];
-inline constexpr Tunable& vr_moss_fire_far_start = tunables[3774];
-inline constexpr Tunable& vr_moss_fire_far_full = tunables[3775];
-inline constexpr Tunable& vr_moss_budget = tunables[3776];
-inline constexpr Tunable& vr_moss_chunk_max = tunables[3777];
+extern Tunable tunables[4022]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+inline constexpr Tunable& vr_moss_density = tunables[3738];
+inline constexpr Tunable& vr_moss_length = tunables[3739];
+inline constexpr Tunable& vr_moss_distance = tunables[3740];
+inline constexpr Tunable& vr_moss_spacing = tunables[3741];
+inline constexpr Tunable& vr_moss_edge = tunables[3742];
+inline constexpr Tunable& vr_moss_inner = tunables[3743];
+inline constexpr Tunable& vr_moss_roots = tunables[3744];
+inline constexpr Tunable& vr_moss_width = tunables[3745];
+inline constexpr Tunable& vr_moss_green = tunables[3746];
+inline constexpr Tunable& vr_moss_bright = tunables[3747];
+inline constexpr Tunable& vr_moss_texel = tunables[3748];
+inline constexpr Tunable& vr_moss_sway = tunables[3749];
+inline constexpr Tunable& vr_moss_push = tunables[3750];
+inline constexpr Tunable& vr_moss_push_you = tunables[3751];
+inline constexpr Tunable& vr_moss_push_hand = tunables[3752];
+inline constexpr Tunable& vr_moss_cut = tunables[3753];
+inline constexpr Tunable& vr_moss_cut_speed = tunables[3754];
+inline constexpr Tunable& vr_moss_burn = tunables[3755];
+inline constexpr Tunable& vr_moss_burn_blast = tunables[3756];
+inline constexpr Tunable& vr_moss_burn_flame = tunables[3757];
+inline constexpr Tunable& vr_moss_fire_far = tunables[3772];
+inline constexpr Tunable& vr_moss_fire_far_start = tunables[3773];
+inline constexpr Tunable& vr_moss_fire_far_full = tunables[3774];
+inline constexpr Tunable& vr_moss_budget = tunables[3775];
+inline constexpr Tunable& vr_moss_chunk_max = tunables[3776];
 #endif
 
 } // namespace qvr
