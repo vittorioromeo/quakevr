@@ -48,7 +48,7 @@ namespace qvr::gatetransition
 namespace
 {
 
-constexpr glm::vec3 violetColour{0.13f, 0.045f, 0.24f}; // the portal's shimmer, darkened: easy on the eyes when held
+constexpr glm::vec3 violetColour = gatepicture::portalViolet * 0.25f; // darkened: easy on the eyes when held
 constexpr float     exitAhead = 56.f; // an exit's rim opens this far ahead (an arm and a half: one depth for both eyes)
 constexpr float     askedSeconds = 1.f;  // a hub button's command comes this soon after it is pressed
 constexpr float     viewHeight   = 22.f; // the picture's eye over the player's origin
@@ -533,7 +533,7 @@ void fill(qvk_block_gate_transition& block, int e, View view)
     put(block.Right[e], b, picture || !stepping ? 0.f : 1.f - s * s);
     put(block.Up[e], c, stepping ? 0.f : za::clamp(st.clock, 0.f, 1.f));
     put(block.Gate[e], gate, circle);
-    put(block.Glow, glm::vec3{0.55f, 0.2f, 0.95f} * glow, st.clock);
+    put(block.Glow, gatepicture::portalViolet * glow, st.clock);
     put(block.Lens[e],
         {(view.right - view.left) * 0.5f, (view.up - view.down) * 0.5f, (view.right + view.left) * 0.5f},
         (view.up + view.down) * 0.5f);
@@ -631,6 +631,23 @@ void holdFrame()
 bool holdOrFill(Backend& be)
 {
     return be.holdEyes() || stereo::fillEyes(be, colour());
+}
+
+float archGlow()
+{
+    switch (st.phase)
+    {
+        case Phase::Idle:
+            return 1.f;
+        case Phase::Stepping:
+            return 1.f - eased(st.clock * 4.f);
+        case Phase::Leaving:
+            return eased(st.clock);
+        case Phase::Holding:
+        case Phase::Melting:
+            break;
+    }
+    return 0.f;
 }
 
 float hudShare()

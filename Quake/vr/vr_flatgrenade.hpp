@@ -26,7 +26,7 @@ void apply(hands::State& s);
 // Carried fuse prop, identified by its replicated fuse state. Zero for any other item.
 [[nodiscard]] int fuseIn(int h);
 
-// Whether either hand holds what Grab / Pull (H) took (a prop, a ragdoll, a gib: the server's report): no shove
+// Whether either hand holds what Grab (H) took (a prop, a ragdoll, a gib: the server's report): no shove
 // meanwhile (flatplay::blowBlocked).
 [[nodiscard]] bool pullHolds();
 
@@ -58,7 +58,9 @@ void apply(hands::State& s);
 // by vr_flat_throw_guide_open (vr_view.cpp's finger curls).
 [[nodiscard]] float guideShare(int h);
 
-// How far hand `h` is reaching out for Grab / Pull (H; 0..1, eased) before taking hold: opens the empty hand's fingers
+// Whether H's hand `h` reaches for or holds something, an enemy too (the server's report).
+[[nodiscard]] bool grabHas(int h);
+// How far hand `h` is reaching out for Grab (H; 0..1, eased) before taking hold: opens the empty hand's fingers
 // slightly while reaching, closing once the grabbed object is in hand (vr_flatplay.cpp fistShare).
 [[nodiscard]] float grabOpenShare(int h);
 

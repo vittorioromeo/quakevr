@@ -25,3 +25,29 @@ perhaps by turning its body a little? How others do it, and what we took. No cod
   most (its chest, counted apart, 4.1); before 70% and 11 (13). On target 78% of the time (69%). About 0.2 ms a frame for each.
 - **Left**: guns over 48 units (the grunt's rifle, launchers, AD's plasma gun and defender) reach past the elbow into the chest from many
   places: there they stay clear but aim or fire less than when they went through the body.
+
+## A little overlap allowed (groundshots, 2026-12-26)
+
+Kept wholly out of its body, the gun came round to you later, and the shots it fired meanwhile went wide: the revolver's hits fell from
+60% of its shots to 44%. `vr_agrunt_ragfire_overlap` (units, 1; Debug > Tunables "Ragfire: Own Body Overlap"; 0 as before):
+
+- The gun's shape on its hand is made that much smaller each way (`gunSolid`, vr_box3d_gunbody.cpp), its mass kept. Its middle line
+  stays solid, so it never goes through a limb whatever the setting: over 2 to 3 units nothing more changes.
+- The planner's balls shrink by as much. Its shot may graze its own body `vr_agrunt_ragfire_graze` (3) times as deep.
+- Only while it lies and aims, with a gun off the level (`gunClears`); falling dead, held or getting up it is strict.
+
+`vr_agrunt_test 312` (you standing still at 16 places, 3 and 6 m, natural time down; hits a fall, all else as before the task; 96 falls a gun,
+144 for "before gunclear"; a difference under 0.15 is chance):
+
+| overlap | revolver | shotgun | super shotgun | over 0.25 u of the time (revolver / super shotgun) | deepest |
+| --- | --- | --- | --- | --- | --- |
+| before gunclear | 0.86 | 0.83 | 0.90 | 57% / 83% | 2.9 u |
+| 0 | 0.58 | 0.79 | 0.74 | 0% / 1% | 1.1 u |
+| 0.5 | 0.71 | 0.82 | 0.69 | 5% / 18% | 1.7 u |
+| 1 | 0.66 | 0.66 | 0.69 | 10% / 25% | 1.8 u |
+| 1.5 | 0.61 | 0.71 | 0.71 | 16% / 37% | 2.4 u |
+| 2 | 0.64 | 0.67 | 0.67 | 18% / 37% | 2.7 u |
+| 3 | 0.82 | 0.90 | 0.92 | 18% / 66% | 2.8 u |
+
+(Those with a graze as deep as the overlap; the default grazes 3 deep.) Overlap alone gives little back below 3; turning faster does more:
+RAGFIRE.md 4j.

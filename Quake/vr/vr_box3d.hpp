@@ -425,10 +425,10 @@ float propBladeHold(int              num,
                     float            lift);
 // That hold over (the hand let go, took hold afresh). A dragged prop's (propDrag) too.
 void propBladeRelease(int player, int hand);
-// The solid prop `num` dragged by `hand` of `player` by the point of its shape nearest `target` (units; taken as the hold
-// begins: flat-screen Grab / Pull, QC propdrag; vr_box3d_ragparts.cpp, "A big prop dragged by its surface"): that point
-// pulled to the hand by a linear spring of `hertz`, `force` N at most level, `lift` N up. Called each frame it is held. The
-// pull now (N; 0 as it begins); -1 not a solid prop, or let go of (its point more than `letGo` units off the hand).
+// The solid prop `num` dragged by `hand` of `player` by the point of its shape nearest `target` (units; taken as the
+// hold begins: flat-screen Grab, QC propdrag; vr_box3d_ragparts.cpp, "A big prop dragged by its surface"): that point
+// pulled to the hand by a linear spring of `hertz`, `force` N at most level, `lift` N up. Called each frame it is held.
+// The pull now (N; 0 as it begins); -1 not a solid prop, or let go of (its point more than `letGo` units off the hand).
 float propDrag(int num, edict_t* player, int hand, const glm::vec3& target, float force, float lift, float hertz, float letGo);
 // A prop that hand drags (the listen server's: the client draws the hand on it): its edict, the point held (world units, as
 // it lies now) and the hand's turn there (held::axesFromAngles(handrot, true)'s, turned with it). False: none.
@@ -575,8 +575,8 @@ struct LimbRelease
 int ragdollLimbRelease(edict_t* ent, LimbRelease& p, float& speed);
 // (foeshove2) A limb grab's stagger, going (standing, held or just let go of): how far it leans now, the lean it goes
 // over at while held (degrees), its body's level speed (m/s: its parts' momentum over its mass, as
-// ragdollLimbRelease's) and (foeshove3) the speed of the fastest hand holding it (m/s, the hand's own: a yank is the
-// hand's, not the body's sway under a still one). False: none (down, recovered, no ragdoll).
+// ragdollLimbRelease's) and (foeshove3) the speed of the fastest hand holding it (m/s, against its player's own place:
+// a yank is the arm's, not the body's sway under a still one, nor a knock that takes the player along). False: none (down, recovered, no ragdoll).
 struct LimbStance
 {
     float lean{0.f}, limit{0.f}, speed{0.f}, hand{0.f};
@@ -724,7 +724,7 @@ enum class RagdollGrabResult : int
     Weapon = 2,
 };
 RagdollGrabResult ragdollGrab(edict_t* corpse, edict_t* player, int hand);
-// Flatscreen Grab / Pull (QC ragdollgrabreach / ragdollthrow): reach-grab a limb of `corpse` nearest `target` within
+// Flatscreen Grab (QC ragdollgrabreach / ragdollthrow): reach-grab a limb of `corpse` nearest `target` within
 // `reach` units (preferring a part other than `avoidPart` when >= 0; returns part + 1, 0 none); throw releases all hands
 // of `player` holding `corpse` and launches its non-cut parts with `velocity` (units/s, scaled by vr_ragdoll_throw).
 // `aim` (the crosshair's direction through `target`; zero: none): the limb it meets beyond `target` is the one taken.
@@ -803,7 +803,7 @@ struct RagdollHold
     bool  tug{false}; // an armed monster's tug-of-war (ragdolltug): the hand holds its weapon, the hold its hand's limb
     float stretch{1.f};    // ... its held arm drawn up to this much longer towards `target` (ragdollTug what 9; 1 none)
     glm::vec3 target{0.f}; // where the hold pulls the limb's point `at` (your hand: world units, the server's step)
-    bool kept{false}; // a flat-screen Grab / Pull's, kept at the grab's arm length (vr_flat_grab_push: up to the reach ahead)
+    bool kept{false}; // a flat-screen Grab's, kept at the grab's arm length (vr_flat_grab_push: up to the reach ahead)
 };
 [[nodiscard]] bool ragdollHold(int player, int hand, RagdollHold& out);
 // Where on the ragdoll that hand's hold grips now (its anchor on the part, world units): the neck snap's head zone test

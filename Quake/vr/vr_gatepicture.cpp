@@ -11,6 +11,7 @@
 #include "vr_device.hpp"
 #include "vr_diskcache.hpp"
 #include "vr_geom.hpp"
+#include "vr_gatetransition.hpp" // (archGlow)
 #include "vr_jobs.hpp"
 #include "vr_lighting.hpp"
 #include "vr_main.hpp"
@@ -799,6 +800,10 @@ void hubFrame(const client_state_t& client)
         st.choice = -2;
         st.wanted = Place{};
     }
+    if (!possible()) // (the gate alone: its edge glows)
+    {
+        return;
+    }
     if (st.gate.found)
     {
         const int choice = chosenCampaign();
@@ -941,7 +946,7 @@ bool gatePlace(glm::vec3& eye, glm::vec3& ahead)
     const glm::vec3 size = st.gate.maxs - st.gate.mins;
     eye                  = st.gate.eye;
     ahead                = size.x < size.y ? glm::vec3{1.f, 0.f, 0.f} : glm::vec3{0.f, 1.f, 0.f};
-    return st.gate.found && st.hubGeneration == worldGeneration();
+    return possible() && st.gate.found && st.hubGeneration == worldGeneration();
 }
 
 qvk_image carry()
@@ -1022,7 +1027,7 @@ void beforeViews(const clientseat_t& net)
 
 void afterViews(clientseat_t& net, refdef_t& view)
 {
-    if (net.cstatic.state != ca_connected || net.cstatic.signon != SIGNONS || !net.cstate.worldmodel || !possible())
+    if (net.cstatic.state != ca_connected || net.cstatic.signon != SIGNONS || !net.cstate.worldmodel)
     {
         return;
     }
@@ -1039,7 +1044,7 @@ void afterViews(clientseat_t& net, refdef_t& view)
     hubFrame(net.cstate);
 }
 
-void frameData(float picture[3][4])
+void frameData(float picture[4][4])
 {
     const bool show = st.shown == Shown::Ready && !st.hidden && !stereo::isStill();
     for (int i = 0; i < 3; i++)
@@ -1047,9 +1052,11 @@ void frameData(float picture[3][4])
         picture[0][i] = st.gate.eye[i];
         picture[1][i] = st.gate.mins[i];
         picture[2][i] = st.gate.maxs[i];
+        picture[3][i] = portalViolet[i];
     }
     picture[0][3] = show ? static_cast<float>(za::clamp((realtime - st.readyAt) / fadeSeconds, 0.0, 1.0)) : 0.f;
     picture[1][3] = picture[2][3] = 0.f;
+    picture[3][3] = st.gate.found && st.hubGeneration == worldGeneration() ? gatetransition::archGlow() : 0.f;
 }
 
 } // namespace qvr::gatepicture

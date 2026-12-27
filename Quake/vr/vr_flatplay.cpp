@@ -7019,7 +7019,7 @@ void drawnOffset(const hands::State& s, int h, glm::vec3& pos, glm::vec3& angles
         const glm::vec3  root     = drawnSkeleton(s, k) && glm::distance(k.shoulder[h], poseRoot) < bodyJumpedOver
                                         ? k.shoulder[h]
                                         : poseRoot;
-        const float      span     = armSpan() * hold;
+        const float      span     = armSpan() * hold + flatfgrab::lean(h); // (H's: the body leans after its hand)
         const glm::vec3  reachOut = drawn - root;
         const float      d        = glm::length(reachOut);
         if (span > 0.f && d > span)

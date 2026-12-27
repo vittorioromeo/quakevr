@@ -8,6 +8,9 @@
 // off; `scratch2` 1 + the only weapon's row; `scratch4` 1 + the only way; you stand where it faced, `scratch3` units off,
 // 100 when 0): how much of the barrel (its grip to its muzzle) lies in its own torso, head or legs, for how long it aims
 // at you and holds its fire for its own body, how far its aim is off you and when it first fires.
+// Test 312 (groundshots): five guns knocked down for their natural time with you standing still at 16 places round them,
+// 3 and 6 m off (`scratch1` rounds, 3 when 0; `scratch2` 1 + the only gun; `scratch4` 1 + the only place): shots, hits on
+// you, seconds down, the gun's overlap with its own body. A revolver has to fire twice in most of its falls.
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
 #include "game_ent.h"
@@ -18,11 +21,13 @@
 #include "gview/vr_armedgrunt_gunbody_test.h"
 #include "game_fields.h"
 #include "../vr/vr_box3d.hpp"
+#include "../vr/tunables/vr_tunables_agrunt.hpp"
 #include "console.h"
 #include "cvar.h"
 
 #ifdef QVR_TESTS
 
+	#include <math.h>
 	#include <stdio.h>
 
 namespace
@@ -127,6 +132,12 @@ void SetCvar (const char* name, float v)
 	char* val = gb.msgs[gb.msg++ % kMsgs]; // (PR_SetEngineString keeps the pointer: a ring of buffers)
 	snprintf (val, sizeof gb.msgs[0], "%g", v);
 	bi::cvar_set (Str (PR_SetEngineString (name)), Str (PR_SetEngineString (val)));
+}
+
+// groundshots: units: what vr_agrunt_ragfire_overlap lets its gun into its own body on top of the tests' limits.
+float Allowed ()
+{
+	return qbi::max_ (0.0f, qvr::vr_agrunt_ragfire_overlap.value);
 }
 
 float CvarNow (const char* name)
@@ -369,17 +380,18 @@ void VR_AGGF_Frame ()
 				{
 					// (gunclear: from its first aimed frame lying on, never deeper in its own body than its limit)
 					const FallSum& f = gb.gun[i];
+					const float most = kFallGuns[i].most + Allowed () * 3.81f;
 					char* const clear = gb.msgs[gb.msg++ % kMsgs];
 					snprintf (clear,
 					          sizeof gb.msgs[0],
 					          "gunclear: %s: once it aims, %.1f cm in its own body at most (%.1f allowed), over %.0f cm %.1f%% of the time; its chest %.1f cm",
 					          kFallGuns[i].name,
 					          f.clearMost,
-					          kFallGuns[i].most,
+					          most,
 					          kClear,
 					          Share (f.clearOver, f.clearFrames),
 					          f.chestMost);
-					qc::VR_AGT_Check (Str (PR_SetEngineString (clear)), f.clearMost <= kFallGuns[i].most ? 1.0f : 0.0f);
+					qc::VR_AGT_Check (Str (PR_SetEngineString (clear)), f.clearMost <= most ? 1.0f : 0.0f);
 				}
 				AddFall (all, gb.gun[i]);
 			}
@@ -457,7 +469,7 @@ void VR_AGGF_Frame ()
 			m = grip + fw * 32.0f; // (a blade)
 		const char* part = "-";
 		const float in = qvr::box3d::ragdollLineInside (num, grip, m, part);
-		gb.through = in > kIn;
+		gb.through = in > kIn + Allowed ();
 		if (gb.through)
 			gb.part = part;
 		if (gun.kind != 2.0f)
@@ -559,6 +571,275 @@ void VR_AGGF_Frame ()
 	qc::VR_AGT_Remove (g_);
 	G->vr_agt_grunt = G->world;
 	gb.cases++;
+	G->vr_agt_step = 0.0f;
+}
+
+namespace
+{
+// Test 312 (groundshots): the guns, the measures of each.
+struct ShotGun
+{
+	float wid;
+	const char* name;
+};
+constexpr ShotGun kShotGuns[] =
+    {{31.0f, "revolver"}, {29.0f, "nail pistol"}, {4.0f, "shotgun"}, {6.0f, "nailgun"}, {5.0f, "super shotgun"}};
+constexpr int kNShotGuns = sizeof kShotGuns / sizeof kShotGuns[0];
+constexpr int kPlaces = 16; // you every 45 degrees round it, 3 and 6 m off
+constexpr float kShotFrom[2] = {79.0f, 157.0f}; // units
+constexpr float kCmUnit = 3.81f;
+constexpr float kOver = 0.25f; // units: its gun this deep in its body is in it
+constexpr float kYourHealth = 1000.0f;
+constexpr float kLate = 0.6f; // s: its last nails on their way as it gets up
+constexpr float kTwice = 80.0f; // %: a pistol grunt fires twice or more in this many of its falls at least
+
+struct ShotSum
+{
+	int falls, fired, twice, shots, hits;
+	float down, first; // s, summed
+	int frames, over; // lying frames once it aims; ... its gun in its own body
+	float deep, chest, hand; // the deepest (units)
+	float longest; // the longest it stayed in (s)
+	float deepAt; // the deepest: when (s after the shove)
+	int deepCase, deepRound;
+};
+
+struct GroundShots
+{
+	ShotSum gun[kNShotGuns], now;
+	int cases, round, rounds;
+	float t0, seen, health, in, downAt;
+	bool aimed;
+	glm::vec3 home, homeAng, stand;
+	float keep[2];
+};
+GroundShots gs;
+
+const char* const kShotCvars[2] = {"vr_agrunt_ragfire", "vr_agrunt_fall_keep_impact"};
+
+void AddShots (ShotSum& to, const ShotSum& f)
+{
+	to.falls += f.falls;
+	to.fired += f.fired;
+	to.twice += f.twice;
+	to.shots += f.shots;
+	to.hits += f.hits;
+	to.down += f.down;
+	to.first += f.first;
+	to.frames += f.frames;
+	to.over += f.over;
+	if (f.deep > to.deep)
+	{
+		to.deep = f.deep;
+		to.deepAt = f.deepAt;
+		to.deepCase = f.deepCase;
+		to.deepRound = f.deepRound;
+	}
+	to.chest = f.chest > to.chest ? f.chest : to.chest;
+	to.hand = f.hand > to.hand ? f.hand : to.hand;
+	to.longest = f.longest > to.longest ? f.longest : to.longest;
+}
+
+void PrintShots (const char* name, const ShotSum& f)
+{
+	const float n = f.falls ? (float)f.falls : 1.0f;
+	Con_Printf ("groundshots: %-13s %3d falls: %.2f shots, %.2f hits a fall (%.0f%%); once %3.0f%%, twice %3.0f%%; down %.2f s, first %.2f s\n",
+	            name,
+	            f.falls,
+	            (float)f.shots / n,
+	            (float)f.hits / n,
+	            Share (f.hits, f.shots),
+	            Share (f.fired, f.falls),
+	            Share (f.twice, f.falls),
+	            f.down / n,
+	            f.fired ? f.first / (float)f.fired : -1.0f);
+	Con_Printf ("groundshots: ... %-13s aimed, in its body %.1f%%, most %.2f u (chest %.2f, hand %.2f), longest %.2f s; worst: place %d round %d at %.2f s\n",
+	            name,
+	            Share (f.over, f.frames),
+	            f.deep,
+	            f.chest,
+	            f.hand,
+	            f.longest,
+	            f.deepCase,
+	            f.deepRound,
+	            f.deepAt);
+}
+} // namespace
+
+void VR_AGGS_Frame ()
+{
+	qcvm_t* const vm = qcvm;
+	float* const qg = vm->globals;
+	QG_VIEW* const G = (QG_VIEW*)qg;
+	const game::Ent p = G->vr_agt_player;
+	game::Ent g_ = G->vr_agt_grunt;
+	const int only = (int)Cvar_VariableValue ("scratch2") - 1;
+	const int onlyPlace = (int)Cvar_VariableValue ("scratch4") - 1;
+	const int count = kNShotGuns * kPlaces;
+
+	E (p)->flags = (float)((int)E (p)->flags & ~128); // (no FL_GODMODE: its hits are counted by your health)
+	if (G->vr_agt_step == 0.0f)
+	{
+		if (gs.rounds == 0)
+		{
+			gs = GroundShots {};
+			for (int i = 0; i < 2; i++)
+				gs.keep[i] = CvarNow (kShotCvars[i]);
+			SetCvar (kShotCvars[0], 1.0f);
+			SetCvar (kShotCvars[1], 100.0f); // (it keeps its weapon as it lands)
+			gs.rounds = (int)Cvar_VariableValue ("scratch1");
+			gs.rounds = gs.rounds < 1 ? 3 : gs.rounds;
+			// (the test hall's open west half, as test 248's)
+			gs.home = glm::vec3 (-200.0f, -100.0f, 24.0f);
+			gs.homeAng = glm::vec3 (0.0f, 90.0f, 0.0f);
+		}
+		while (gs.cases < count &&
+		       ((only >= 0 && gs.cases / kPlaces != only) || (onlyPlace >= 0 && gs.cases % kPlaces != onlyPlace)))
+			gs.cases++;
+		if (gs.cases >= count && ++gs.round < gs.rounds)
+		{
+			gs.cases = 0;
+			return;
+		}
+		if (gs.cases >= count)
+		{
+			for (int i = 0; i < kNShotGuns; i++)
+			{
+				if (gs.gun[i].falls)
+					PrintShots (kShotGuns[i].name, gs.gun[i]);
+			}
+			const ShotSum& f = gs.gun[0];
+			if (f.falls)
+			{
+				char* const what = gb.msgs[gb.msg++ % kMsgs];
+				snprintf (what,
+				          sizeof gb.msgs[0],
+				          "groundshots: a revolver grunt fires twice or more in %.0f%% of its falls (at least %.0f), %.2f shots each",
+				          Share (f.twice, f.falls),
+				          kTwice,
+				          (float)f.shots / (float)f.falls);
+				qc::VR_AGT_Check (Str (PR_SetEngineString (what)), Share (f.twice, f.falls) >= kTwice ? 1.0f : 0.0f);
+			}
+			for (int i = 0; i < 2; i++)
+				SetCvar (kShotCvars[i], gs.keep[i]);
+			SetCvar ("vr_agrunt_test", 0.0f);
+			E (p)->flags = (float)((int)E (p)->flags & ~64); // (FL_NOTARGET)
+			E (p)->health = 100.0f;
+			gs = GroundShots {};
+			return;
+		}
+		E (p)->flags = (float)((int)E (p)->flags | 64); // (FL_NOTARGET: it hears nothing yet)
+		bi::setorigin (p, gs.home);
+		E (p)->angles = gs.homeAng;
+		E (p)->velocity = glm::vec3 (0.0f);
+		G->vr_agt_grunt = g_ = qc::VR_AGT_Spawn (kShotGuns[gs.cases / kPlaces].wid, 100.0f);
+		QSETF (g_, fld::health, 5, 400.0f);
+		gs.t0 = G->time;
+		gs.now = ShotSum {};
+		gs.now.deepCase = gs.cases % kPlaces;
+		gs.now.deepRound = gs.round;
+		gs.in = 0.0f;
+		gs.downAt = 0.0f;
+		gs.aimed = false;
+		G->vr_agt_step = 1.0f;
+		return;
+	}
+	const int num = NUM_FOR_EDICT (PROG_TO_EDICT (g_.ofs ()));
+	const int place = gs.cases % kPlaces;
+	if (G->vr_agt_step == 1.0f)
+	{
+		if (!E (g_)->takedamage || G->time < gs.t0 + 0.3f)
+			return; // (its arms posed and sent first)
+		const float yaw = (E (g_)->angles.y + 45.0f * (float)(place / 2)) * 0.0174532925f;
+		gs.stand = E (g_)->origin + glm::vec3 (cosf (yaw), sinf (yaw), 0.0f) * kShotFrom[place % 2];
+		gs.stand.z = E (p)->origin.z;
+		bi::setorigin (p, gs.stand);
+		const float turn = kTurn * (2.0f * qbi::random () - 1.0f);
+		bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * (E (g_)->angles.y + 180.0f + turn));
+		qc::VR_Knockdown_Start (g_);
+		bi::ragdollshovetopple (g_, G->v_forward, 1.0f, 0.0f, 40.0f);
+		g_.set (&qfields::enemy, p);
+		E (p)->flags = (float)((int)E (p)->flags & ~64);
+		E (p)->health = gs.health = kYourHealth;
+		gs.seen = G->vr_ag_rf_fired;
+		gs.t0 = G->time;
+		G->vr_agt_step = 2.0f;
+		return;
+	}
+	const float t = G->time - gs.t0;
+	ShotSum& f = gs.now;
+	// You: still, whatever hits you (each frame with damage a hit).
+	bi::setorigin (p, gs.stand);
+	E (p)->velocity = glm::vec3 (0.0f);
+	f.hits += E (p)->health < gs.health ? 1 : 0;
+	E (p)->health = gs.health = kYourHealth;
+	if (G->vr_ag_rf_fired > gs.seen)
+	{
+		f.first = f.shots ? f.first : t;
+		f.shots += (int)(G->vr_ag_rf_fired - gs.seen);
+		gs.seen = G->vr_ag_rf_fired;
+	}
+	const game::Ent prop = E (g_)->vr_ag_prop;
+	const bool down = E (g_)->vr_knockdown == 1.0f && !E (g_)->vr_kd_rise && t < 15.0f;
+	if (down)
+	{
+		if (prop && t >= kSettle)
+		{
+			qc::VR_AG_DrawnFrame (prop);
+			const glm::vec3 fw = qbi::normalize (G->vr_ag_df_fw);
+			const glm::vec3 to = qbi::normalize (E (p)->origin - qc::weaponmuzzle (prop));
+			gs.aimed = gs.aimed || glm::dot (fw, to) >= 0.9848f; // (within kAimed once)
+			float chest = 0.0f, hand = 0.0f, gun = 0.0f;
+			const char* where = "-";
+			const float deep = qvr::box3d::ragdollGunInBody (num, chest, where) / kCmUnit;
+			qvr::box3d::ragdollGripDepth (num, hand, gun);
+			if (gs.aimed && deep >= 0.0f)
+			{
+				f.frames++;
+				gs.in = deep > kOver ? gs.in + G->frametime : 0.0f;
+				f.over += deep > kOver ? 1 : 0;
+				f.longest = gs.in > f.longest ? gs.in : f.longest;
+				f.chest = chest / kCmUnit > f.chest ? chest / kCmUnit : f.chest;
+				f.hand = hand > f.hand ? hand : f.hand;
+				if (deep > f.deep)
+				{
+					f.deep = deep;
+					f.deepAt = t;
+				}
+			}
+			if (CvarNow ("vr_agrunt_debug") >= 1.0f)
+				Con_Printf ("groundshots: t %.2f aim %.0f in %.2f u (%s) chest %.2f shots %d hits %d\n",
+				            t,
+				            glm::degrees (acosf (glm::clamp (glm::dot (fw, to), -1.0f, 1.0f))),
+				            deep,
+				            where,
+				            chest / kCmUnit,
+				            f.shots,
+				            f.hits);
+		}
+		return;
+	}
+	gs.downAt = gs.downAt > 0.0f ? gs.downAt : t;
+	if (t < gs.downAt + kLate && E (g_)->vr_kd_rise)
+		return;
+	f.falls = 1;
+	f.fired = f.shots >= 1 ? 1 : 0;
+	f.twice = f.shots >= 2 ? 1 : 0;
+	f.down = gs.downAt;
+	Con_Printf ("groundshots: fall round %d %s place %d: %d shots, %d hits, first %.2f s, down %.2f s, most %.2f u at %.2f s\n",
+	            gs.round,
+	            kShotGuns[gs.cases / kPlaces].name,
+	            place,
+	            f.shots,
+	            f.hits,
+	            f.first,
+	            f.down,
+	            f.deep,
+	            f.deepAt);
+	AddShots (gs.gun[gs.cases / kPlaces], f);
+	qc::VR_AGT_Remove (g_);
+	G->vr_agt_grunt = G->world;
+	gs.cases++;
 	G->vr_agt_step = 0.0f;
 }
 

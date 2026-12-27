@@ -53,6 +53,7 @@
 #include "vr_flycam.hpp"
 #include "vr_sightalign.hpp"
 #include "vr_units.hpp"
+#include "vr_flatfgrab.hpp"
 #include "vr_backend.hpp"
 #include "vr_bodycal.hpp"
 #include "vr_body.hpp"
@@ -1918,7 +1919,9 @@ void catchUpElbow(int              side,
     float&     held        = armEase.flatHeld[side];
     const bool keepStretch = onBlade || view::embedEasing(side);
     held                   = keepStretch ? za::max(held, now) : za::max(now, held - dt / ease * 0.5f);
-    const float most       = za::max(now, held);
+    // (H's hand on a thing at the feet: the arm goes as much further as the body leans after it, flatfgrab::lean.)
+    const float arm  = armEase.upperLen[side] + armEase.foreLen[side];
+    const float most = za::max(now, held) + (arm > 0.f ? flatfgrab::lean(side == 0 ? HAND_OFF : HAND_MAIN) / arm : 0.f);
     // (mantleanim, his flat note 2026-12-01: the mantle "causes the arms to stretch in a very unnatural way") A hand on a
     // flat mantle's ledge (easing on or off it too): at most vr_flat_mantle_arm_stretch (keepOnArm keeps it on the arm).
     const float mantle = climb::mantleArms(side == 0 ? HAND_OFF : HAND_MAIN);

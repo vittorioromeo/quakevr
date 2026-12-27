@@ -1544,6 +1544,7 @@ void drawTranslucent()
 
 void prepare()
 {
+    weaponfxScratch.ribbons.reserve(6 * maxTracers); // Two triangles per live streak.
     (void)view::viewModel(flashModelName);
 }
 

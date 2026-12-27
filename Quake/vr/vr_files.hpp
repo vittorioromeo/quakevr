@@ -97,6 +97,9 @@ private:
 // std::filesystem::create_directories: every missing directory of the path made. True: it is a directory now.
 bool createDirectories(const char* path);
 
+// Atomically claim a new subdirectory under parent. Never returns an existing directory. Empty on failure.
+[[nodiscard]] za::String createUniqueDirectory(const za::String& parent, const char* prefix);
+
 [[nodiscard]] bool exists(const char* path);      // a file or a directory (std::filesystem::exists)
 [[nodiscard]] bool isDirectory(const char* path); // (std::filesystem::is_directory)
 [[nodiscard]] bool isFile(const char* path);      // (std::filesystem::is_regular_file)

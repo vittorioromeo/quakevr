@@ -9,7 +9,7 @@ limb off and reads the hand on the torn piece:
   loose            a torn arm dropped and picked up again: the measure the torn piece in the hand is held to.
   rock             a rock picked up: the same.
   kinds            a grunt's, a knight's, an enforcer's and a death knight's upper arm (Tear Limbs Off at Always).
-  flat, seat2      flat-screen play: a zombie knocked down and held with Grab / Pull, then the punch key; by the second
+  flat, seat2      flat-screen play: a zombie knocked down and held with Grab, then the punch key; by the second
                    seat of a splitscreen game.
 
 Read (vr_ragdoll_hand_probe, vr_body_wrist_info): the gap between the drawn hand's wrist and the drawn forearm's end, the palm's and the

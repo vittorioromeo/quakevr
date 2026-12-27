@@ -75,6 +75,8 @@ constexpr float reachShare = 0.45f; // of a stroke: reaching (then pulling)
 constexpr float crawlSpeed = 0.7f;  // m/s: a crawl's pull at most
 constexpr float rollTime   = 1.6f;  // s: rolling onto his front to crawl, at most
 constexpr float rollRate   = 4.f;   // rad/s: its turn
+constexpr float rollFrom   = glm::radians(80.f); // its front this far round from its get-up's: it rolls over first
+constexpr float rollSteep  = 1.7f;               // RollOver::TrunkLine: as steep as it lies, up to this (60 degrees)
 
 [[nodiscard]] bool named(const char* name, const char* part)
 {
@@ -428,17 +430,19 @@ void reachTargets(const State& s, const Parts& p, int limb, za::Array<glm::quat,
 namespace
 {
 
-// A frame of rolling over: the whole body turned as one at rollRate (`sign`) about level `axis` (along its spine)
+// A frame of rolling over: the whole body turned as one at rollRate (`sign`) about `axis` (along its spine)
 // through the edge it rolls over (on the floor, on the side going down: the floor holds that side up and takes the
-// turn), eased: its parts' spin about it and their motion round it.
+// turn), eased: its parts' spin about it and their motion round it. `trunkEdge`: that edge its trunk's, not its limbs'
+// (ogreup: an ogre's arm flung out with its weapon put the edge 30 units off, and the turn about it threw the body up).
 void rollOver(const Parts&     p,
               const Context&   c,
               const glm::vec3& axis,
               float            sign,
               const glm::vec3& pelvis,
               float            floor,
-              float            rate = rollRate)
+              bool             trunkEdge = false)
 {
+    constexpr float rate = rollRate;
     const glm::vec3 up{0.f, 0.f, 1.f};
     b3Body_SetAwake(p.body[0], true);
     glm::vec3 side = glm::cross(up, axis);
@@ -449,7 +453,9 @@ void rollOver(const Parts&     p,
     float width = 0.1f;
     for (int b = 0; b < p.count; b++)
     {
-        if (!cut(p, b) && p.rig->bones[b].joint != ragdoll::Joint::Loose)
+        const Channel ch = channelOf(p.rig->bones[b]);
+        if (!cut(p, b) && p.rig->bones[b].joint != ragdoll::Joint::Loose &&
+            (!trunkEdge || (ch != Channel::Arms && ch != Channel::Legs)))
         {
             width = za::max(width, glm::dot(glmv(b3Body_GetWorldCenter(p.body[b])) - pelvis, side));
         }
@@ -1614,7 +1620,8 @@ bool staggerOutcome(StaggerWork& w, State& s, const Parts& p, const Context& c, 
         // hand was over by itself at 2.4 and 2.9 s in 2 of 4 (its 9 steps taken, sagging), in a hand moving 3 cm in 1
         // of 4; a grunt in a hand going 12 cm to and fro in 4 of 4 (3.3 s). A firm pull has its own rule (box3d
         // ragdollLimbHeld's `pull`); a hand that leads it away (heldPulled) takes its steps as before.)
-        if (g.grabbed && c.now < g.heldUntil && g.giveAfter < 0 && !g.heldPulled)
+        const bool inPlace = g.grabbed && c.now < g.heldUntil && g.giveAfter < 0 && !g.heldPulled;
+        if (inPlace)
         {
             if (g.steps - g.stepsBack <= 0 || g.stepBackAt < 0.f)
             {
@@ -1842,7 +1849,11 @@ bool staggerOutcome(StaggerWork& w, State& s, const Parts& p, const Context& c, 
                            (g.dying && g.dieBy > 0.f && t > g.dieBy);
         // (Over on its lean only far past its limit, or a while past it: a beaten one goes on its steps' count, a
         // steady one takes catch steps; or sagging.)
-        const bool tips0 = g.giveAfter >= 0 ? tooFar : (g.over >= 0.f && t - g.over >= staggerCatch * 3.f) || tooFar;
+        // (stillhand: held in its place its lean alone never takes it over, the hand bears it: a grunt held by its
+        // pelvis in a still hand sways to 50 degrees and back, and went over by itself in 3 takes of 26. Sagging, it
+        // does.)
+        const bool tips0 = g.giveAfter >= 0 ? tooFar
+                                            : !inPlace && ((g.over >= 0.f && t - g.over >= staggerCatch * 3.f) || tooFar);
         // (Held by a limb (raggrab): a foot the hold lifts off the floor (a leg's yank, a lift) a moment: it has lost
         // its footing.)
         bool footUp = false;
@@ -3226,9 +3237,81 @@ constexpr float riseLost     = 1.f; // m: its pelvis this far off the get-up's o
 // Pulled into the get-up's first frame where it will stand (its pin's pull and its muscles rising over the
 // preparation), then the get-up played by its body, its pelvis pinned to the clip's (risen by the pin, its weight held
 // up), held at its last frame: done.
+void riseCheckPrint(const State& s, const Parts& p, const Context& c, const char* how)
+{
+    const Rise& r = s.rise;
+    Con_Printf(
+        "risecheck: %d %s %s from its %s: over %.1f (its clip's %.1f) at %.2f, up %.0f pelvis %.0f, air %.2f, feet %.2f, upright %.2f "
+        "(its clip's %.2f), took %.2f, turned over %d\n",
+        c.num,
+        s.model ? s.model->name : "?",
+        how,
+        za::abs(r.layFront) > za::abs(r.layFlat) ? (r.layFront > 0.f ? "back" : "front") : "side",
+        r.over * p.m2u,
+        r.clipOver * p.m2u,
+        r.overAt,
+        r.upMost * p.m2u,
+        r.upPelvis * p.m2u,
+        r.airMost,
+        r.feetMost,
+        r.upright,
+        r.clipUpright,
+        static_cast<float>(c.now - s.begun),
+        r.rollAxis != glm::vec3{0.f} ? 1 : 0);
+}
+
+// The rise measured (Rise::over and on).
+void riseCheck(State& s, const Parts& p, const Context& c)
+{
+    Rise&           r = s.rise;
+    const float     t = static_cast<float>(c.now - s.begun);
+    const glm::vec3 pivot{p.rig->bones[0].pivot};
+    glm::quat       q;
+    glm::vec3       at;
+    ragdoll::bonePose(*p.rig, ragdoll::poseOfFrame(s.model, s.clip.last), 0, q, at);
+    const float     stand  = (s.origin + s.turn * ((q * pivot + at) * p.k)).z;
+    const glm::vec3 pelvis = worldPoint(p, 0, pivot);
+    const float     floor  = floorAt(c, pelvis, 1.f, stand - 1.f);
+    if (pelvis.z - stand > r.over)
+    {
+        r.over   = pelvis.z - stand;
+        r.overAt = t;
+    }
+    glm::vec3 vel;
+    (void)massCentre(p, &vel);
+    r.upMost     = za::max(r.upMost, vel.z);
+    r.upPelvis   = za::max(r.upPelvis, b3Body_GetLinearVelocity(p.body[0]).z);
+    float lowest = 1e30f, legs = 1e30f;
+    for (int b = 0; b < p.count; b++)
+    {
+        if (cut(p, b) || p.rig->bones[b].joint == ragdoll::Joint::Loose)
+        {
+            continue;
+        }
+        const float z = b3Body_ComputeAABB(p.body[b]).lowerBound.z;
+        lowest        = za::min(lowest, z);
+        legs          = b != 0 && channelOf(p.rig->bones[b]) == Channel::Legs ? za::min(legs, z) : legs;
+    }
+    // (Up: over three quarters of its standing height. Lying, the armed ogre's hips rest at 0.6 to 0.7 of it.)
+    const bool  up  = pelvis.z - floor > 0.75f * (stand - floor);
+    const float gap = 2.f / p.m2u;
+    r.air           = lowest - floor > gap ? r.air + c.dt : 0.f;
+    r.feet          = up && legs - floor > gap ? r.feet + c.dt : 0.f;
+    r.airMost       = za::max(r.airMost, r.air);
+    r.feetMost      = za::max(r.feetMost, r.feet);
+    if (up || r.air > 0.f)
+    {
+        r.upright = za::min(r.upright, (bodyRot(p, 0) * glm::inverse(q) * glm::vec3{0.f, 0.f, 1.f}).z);
+    }
+}
+
 void riseFrame(State& s, const Parts& p, const Context& c, const ClipPose& pose)
 {
     Rise& r = s.rise;
+    if (!r.done && (vr_debug_ragdoll.value || vr_knockdown_debug.value))
+    {
+        riseCheck(s, p, c);
+    }
     if (c.now < r.rollUntil)
     {
         // Rolling over first, until its front is round (then the pin takes it).
@@ -3240,7 +3323,14 @@ void riseFrame(State& s, const Parts& p, const Context& c, const ClipPose& pose)
         }
         else
         {
-            rollOver(p, c, r.rollAxis, r.rollSign, pelvis, floorAt(c, pelvis, 0.6f, pelvis.z - 0.2f));
+            // (Its trunk's line as it lies now.)
+            if (r.rolls == RollOver::TrunkLine)
+            {
+                const glm::vec3 spine = glmv(b3Body_GetWorldCenter(p.body[chestOf(p)])) - pelvis;
+                const glm::vec3 axis  = rollOverAxis(spine, r.rolls);
+                r.rollAxis            = glm::dot(axis, r.rollAxis) > 0.f ? axis : r.rollAxis;
+            }
+            rollOver(p, c, r.rollAxis, r.rollSign, pelvis, floorAt(c, pelvis, 0.6f, pelvis.z - 0.2f), r.rolls != RollOver::Farthest);
             holdLevel(p, c, r.lay);
         }
     }
@@ -3269,6 +3359,7 @@ void riseFrame(State& s, const Parts& p, const Context& c, const ClipPose& pose)
         if (vr_debug_ragdoll.value || vr_knockdown_debug.value)
         {
             Con_Printf("getup: %d lost its get-up (its pelvis %.0f units off): it slumps\n", c.num, r.error * p.m2u);
+            riseCheckPrint(s, p, c, "lost");
         }
         lapse(s, p, c.now);
         return;
@@ -3352,6 +3443,7 @@ void riseFrame(State& s, const Parts& p, const Context& c, const ClipPose& pose)
                 glm::length(level(r.last - r.lay)) * p.m2u,
                 r.most * p.m2u,
                 r.clipOwn * p.m2u);
+            riseCheckPrint(s, p, c, "risen");
         }
     }
 }
@@ -6028,6 +6120,37 @@ void beginFall(State& s, const Parts& p, const glm::vec3& dir, za::U32 slack, fl
     (void)p;
 }
 
+glm::vec3 rollOverAxis(const glm::vec3& spine, RollOver rolls)
+{
+    const glm::vec3 along = level(spine);
+    const float     flat  = glm::length(along);
+    if (flat <= 1e-3f)
+    {
+        return glm::vec3{0.f};
+    }
+    if (rolls != RollOver::TrunkLine)
+    {
+        return glm::normalize(along);
+    }
+    return glm::normalize(along / flat + glm::vec3{0.f, 0.f, za::clamp(spine.z / flat, -rollSteep, rollSteep)});
+}
+
+float rollOverAngle(const glm::vec3& front, const glm::vec3& spine, float wantedUp, RollOver rolls)
+{
+    const glm::vec3 axis = rollOverAxis(spine, rolls);
+    if (za::abs(wantedUp) <= 0.35f || axis == glm::vec3{0.f})
+    {
+        return 0.f;
+    }
+    const glm::vec3 to    = glm::vec3{0.f, 0.f, wantedUp > 0.f ? 1.f : -1.f};
+    const glm::vec3 from  = front - axis * glm::dot(front, axis);
+    const float     angle = za::atan2(glm::dot(glm::cross(from, to), axis), glm::dot(from, to));
+    // (Rolling about its trunk, from its side on: pulled straight round from there an ogre went over its head.)
+    const bool over = rolls != RollOver::Farthest ? za::abs(angle) > rollFrom
+                                                  : front.z * wantedUp < 0.f && za::abs(front.z) > 0.35f;
+    return over ? angle : 0.f;
+}
+
 void beginRise(State& s, const Parts& p, const RiseInfo& info, double now)
 {
     struggleGivesWay(s);
@@ -6043,19 +6166,40 @@ void beginRise(State& s, const Parts& p, const RiseInfo& info, double now)
     const int       chest = chestOf(p);
     const glm::vec3 x{1.f, 0.f, 0.f};
     const glm::vec3 front = bodyRot(p, chest) * x;
-    glm::quat       cq;
-    glm::vec3       ct;
+    r.layFront            = front.z; // (measured: riseCheck)
+    r.layFlat             = (bodyRot(p, chest) * glm::vec3{0.f, 1.f, 0.f}).z;
+    glm::quat cq;
+    glm::vec3 ct;
     ragdoll::bonePose(*p.rig, ragdoll::poseOfFrame(s.model, info.first), chest, cq, ct);
     r.front               = s.turn * (cq * x);
-    const glm::vec3 spine = level(glmv(b3Body_GetWorldCenter(p.body[chest])) - glmv(b3Body_GetWorldCenter(p.body[0])));
+    const glm::vec3 spine = glmv(b3Body_GetWorldCenter(p.body[chest])) - glmv(b3Body_GetWorldCenter(p.body[0]));
     float           roll  = 0.f;
-    if (front.z * r.front.z < 0.f && za::abs(front.z) > 0.35f && za::abs(r.front.z) > 0.35f && glm::length(spine) > 1e-3f)
+    if (const float turned = rollOverAngle(front, spine, r.front.z, info.rolls); turned != 0.f)
     {
-        r.rollAxis        = glm::normalize(spine);
-        r.rollSign        = glm::cross(r.rollAxis, front).z * r.front.z > 0.f ? 1.f : -1.f;
+        r.rollAxis        = rollOverAxis(spine, info.rolls);
+        r.rollSign        = turned > 0.f ? 1.f : -1.f;
         const float angle = za::acos(za::clamp(glm::dot(front, r.front), -1.f, 1.f));
         roll              = za::min(angle / rollRate + 0.15f, rollTime);
         r.rollUntil       = now + static_cast<double>(roll);
+    }
+    if (vr_debug_ragdoll.value || vr_knockdown_debug.value) // (riseCheck's)
+    {
+        float      height = 0.f;
+        const auto turnOf = [&](int f)
+        {
+            glm::quat q;
+            glm::vec3 at;
+            ragdoll::bonePose(*p.rig, ragdoll::poseOfFrame(s.model, f), 0, q, at);
+            height = (q * glm::vec3{p.rig->bones[0].pivot} + at).z * p.k;
+            return q;
+        };
+        const glm::quat stand  = glm::inverse(turnOf(info.last));
+        const float     stands = height;
+        for (int f = za::min(info.first, info.last); f <= za::max(info.first, info.last); f++)
+        {
+            r.clipUpright = za::min(r.clipUpright, (turnOf(f) * stand * glm::vec3{0.f, 0.f, 1.f}).z);
+            r.clipOver    = za::max(r.clipOver, height - stands);
+        }
     }
     const float t = t0 + roll; // (the rest after the roll)
     s.clip = Clip{info.first, info.last, static_cast<float>(info.first), now + static_cast<double>(roll + prep), fps};
@@ -6080,6 +6224,7 @@ void beginRise(State& s, const Parts& p, const RiseInfo& info, double now)
     s.pin.turnHertz = 12.f;
     s.pin.turnShare = 1.f;
     r.on            = true;
+    r.rolls         = info.rolls;
     setMode(s, Mode::Rising);
     r.prep   = prep;
     r.end    = now + static_cast<double>(roll + prep + static_cast<float>(za::abs(info.last - info.first)) / fps);

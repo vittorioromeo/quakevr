@@ -459,6 +459,14 @@ sfx_t *S_PrecacheGameSound (const char *name)
 
 #include "vr/iw/snd_dma_cutoffs.c" // QVR: snd_cutoffs, the sounds a new one cut off (moved out as it was)
 
+// QVR BEGIN: whether the channel plays a loop (its sample has a cue point)
+static qboolean S_ChannelLoops (const channel_t *ch)
+{
+	const sfxcache_t *sc = ch->sfx ? (const sfxcache_t *) Cache_Peek (&ch->sfx->cache) : NULL;
+	return sc && sc->loopstart >= 0;
+}
+// QVR END
+
 /*
 =================
 SND_PickChannel
@@ -491,11 +499,21 @@ channel_t *SND_PickChannel (int entnum, int entchannel)
 		if (snd_channels[ch_idx].entnum == cl.viewentity && entnum != cl.viewentity && snd_channels[ch_idx].sfx)
 			continue;
 
-		if (snd_channels[ch_idx].end - paintedtime < life_left)
+		// QVR BEGIN: a loop out of hearing isn't painted, so its end lies ever further back: the first to die, though
+		// channels were free, and silent for good once you came near again (an armed ogre's chainsaw). Loops go last
 		{
-			life_left = snd_channels[ch_idx].end - paintedtime;
-			first_to_die = ch_idx;
+			int life = snd_channels[ch_idx].end - paintedtime;
+			if (S_ChannelLoops (&snd_channels[ch_idx]))
+				life = q_max (life, 0) / 2 + 0x3fffffff;
+			else
+				life = q_min (life, 0x3ffffffe);
+			if (life < life_left)
+			{
+				life_left = life;
+				first_to_die = ch_idx;
+			}
 		}
+		// QVR END
 	}
 
 	if (first_to_die == -1)
@@ -734,8 +752,12 @@ static void S_StartChannel (int entnum, int entchannel, sfx_t *sfx, vec3_t origi
 	SND_Spatialize(target_chan);
 	S_SpatializeDesk (target_chan); // QVR: mixedseats
 
-	if (!target_chan->leftvol && !target_chan->rightvol && !target_chan->deskleft && !target_chan->deskright) // QVR: (or the desk player's)
+	// QVR BEGIN: (audible to the desk player too) an entity's loop started out of hearing is kept, silent: heard once you
+	// come near (dropped before, an armed ogre's chainsaw met on your way never idled). Its next sound or stop ends it
+	if (!target_chan->leftvol && !target_chan->rightvol && !target_chan->deskleft && !target_chan->deskright &&
+		(entnum <= 0 || entchannel <= 0 || S_AUTOCHANNEL (entchannel) || !(sc = S_LoadSound (sfx)) || sc->loopstart < 0))
 		return;		// not audible at all
+	// QVR END
 
 // new channel
 	sc = S_LoadSound (sfx);

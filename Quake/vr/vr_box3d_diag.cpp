@@ -551,8 +551,7 @@ void spawn_f()
 {
     if (!sv.active || Cmd_Argc() < 2 || svs.maxclients < 1)
     {
-        Con_Printf(
-            "usage: vr_physics_spawn <classname> [<distance> [<left> [<weapon> [<yaw>]]]] (weapon: an armed humanoid's, its number)\n");
+        Con_Printf("usage: vr_physics_spawn <classname> [<distance> [<left> [<weapon> [<weapon2> | <degrees> yaw]]]]\n");
         return;
     }
     const progs::ServerVm vm;
@@ -561,7 +560,10 @@ void spawn_f()
         return;
     // A repeatable benchmark can fix the placement direction. On an unworn
     // headset the body's yaw can point away from the posed camera.
-    const float heading = Cmd_Argc() > 5 ? static_cast<float>(Q_atof(Cmd_Argv(5))) : player->v.angles[1];
+    // Keep the angle in argument 5 so a benchmark works on an older build too.
+    // Without the explicit tag the number equips a weapon in the left hand.
+    const bool  posed   = Cmd_Argc() > 6 && !q_strcasecmp(Cmd_Argv(6), "yaw");
+    const float heading = posed ? static_cast<float>(Q_atof(Cmd_Argv(5))) : player->v.angles[1];
     vec3_t      yaw{0.f, heading, 0.f};
     vec3_t      forward, right, up;
     AngleVectors(yaw, forward, right, up);
@@ -618,8 +620,9 @@ void spawn_f()
     {
         angles.y = anglemod(heading + (facing == 1.f ? 180.f : facing == 2.f ? 0.f : facing == 4.f ? 90.f : -90.f));
     }
-    const float weapon = Cmd_Argc() > 4 ? static_cast<float>(Q_atof(Cmd_Argv(4))) : 0.f;
-    edict_t*    e      = qvr::box3d::spawnClass(Cmd_Argv(1), origin, angles, nullptr, "weapon", weapon);
+    const float weapon  = Cmd_Argc() > 4 ? static_cast<float>(Q_atof(Cmd_Argv(4))) : 0.f;
+    const float weapon2 = !posed && Cmd_Argc() > 5 ? static_cast<float>(Q_atof(Cmd_Argv(5))) : 0.f;
+    edict_t* e = qvr::box3d::spawnClass(Cmd_Argv(1), origin, angles, nullptr, "weapon", weapon, false, 0.f, "weapon2", weapon2);
     if (e)
     {
         Con_Printf("vr_physics_spawn: %d %s at %.0f %.0f %.0f\n",

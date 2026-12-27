@@ -4,6 +4,7 @@
 #include "decls/vr.h"
 #include "decls/base.h"
 #include "decls/frikbot.h"
+#include "decls/vr_armedgrunt.h"
 #include "decls/vr_carry.h"
 #include "decls/vr_melee.h"
 #include "decls/vr_run.h"
@@ -13,7 +14,12 @@
 #include "game_fields.h"
 #include "game_ent.h"
 #include "vr_radiuslist.h"
+#include "server.h"
+#include "console.h"
+#include "../vr/vr_edictindex.hpp"
+#include "../vr/vr_foegrab.hpp"
 #include "../vr/vr_geomoddoors.hpp"
+#include "../vr/tunables/vr_tunables_flat.hpp"
 
 namespace
 {
@@ -334,8 +340,8 @@ float VR_FlatGrab_CanHandGrab (Ent self, float xHand)
 		// return FALSE;
 		return 0.0f;
 	}
-	// (flatgrab: nor one a thing is flying to)
-	if (qc::VR_Forcegrab_IsPulling (self, xHand) != 0.0f)
+	// (flatgrab: nor one a thing is flying to, or that reaches for one)
+	if (qc::VR_Forcegrab_IsPulling (self, xHand) != 0.0f || qc::VR_FlatGrab_ReachedFor (self, xHand) != G->world)
 	{
 		return 0.0f;
 	}
@@ -693,23 +699,37 @@ glm::vec3 VR_FlatGrab_PlaceClear (Ent self, Ent e, glm::vec3 eye, glm::vec3 from
 	return G->trace_endpos;
 }
 
+// Whether the main hand is right of the other one as the player sees them (`right`: the view's).
+static bool mainOnRight (Ent self, const glm::vec3& right)
+{
+	QCPP_VM ();
+	return qdot (self->handpos - self->offhandpos, right) >= 0.0f;
+}
+
+// handgrab: which hand takes a thing at `at` (the author, 2026-12-26: the hands "very often" ended up crossed: it was the
+// main one whenever it was free): the one on that side of the view, straight ahead the main one; the free one if only one is.
+static float sideHand (Ent self, const glm::vec3& at, float canMain, float canOff)
+{
+	QCPP_VM ();
+	constexpr float straight = 2.0f; // units off the middle of the view
+	if (canMain == 0.0f || canOff == 0.0f)
+	{
+		return canMain != 0.0f ? G->TRUE_ : G->cVR_OffHand;
+	}
+	bi::makevectors (self->v_angle);
+	const glm::vec3 right = G->v_right;
+	const float across = qdot (at - qc::VRGetHeadPos (self), right);
+	return qbi::fabs (across) < straight || (across > 0.0f) == mainOnRight (self, right) ? G->TRUE_ : G->cVR_OffHand;
+}
+
 // vr_flatgrab.qc:309
 float VR_FlatGrab_TakeRagdoll (Ent self, Ent e, float canMain, float canOff, float reach, glm::vec3 aim)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FlatGrab_TakeRagdoll);
-	float h1, ternary, part1, takenBoth, h2, part2, t0, t2, t4;
+	float h1, part1, takenBoth, h2, part2, t0, t2, t4;
 	int ternary_77512, ternary_77513;
-	// float h1 = canMain ? cVR_MainHand : cVR_OffHand;
-	if (canMain != 0.0f)
-	{
-		ternary = G->TRUE_;
-	}
-	else
-	{
-		ternary = G->cVR_OffHand;
-	}
-	h1 = ternary;
+	h1 = sideHand (self, G->vr_flatgrab_hitpt, canMain, canOff);
 	// if(VR_Carry_Held(self, h1) == e)
 	t0 = qc::VR_Carry_Held (self, h1) == e;
 	if (QI (t0))
@@ -856,7 +876,7 @@ float VR_FlatGrab_TakeDrag (Ent self, Ent e, glm::vec3 eye, glm::vec3 aim, float
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FlatGrab_TakeDrag);
-	float both, half, ternary, took, first, h, can, ternary_77521, side, ternary_77523, t0, t1;
+	float both, half, ternary, took, first, h, can, ternary_77521, side, t0, t1;
 	int grab, ternary_77525, t2;
 	glm::vec3 entry, right, v4;
 	// vector entry = VR_FlatGrab_RayEntry(e, eye, aim);
@@ -908,17 +928,8 @@ float VR_FlatGrab_TakeDrag (Ent self, Ent e, glm::vec3 eye, glm::vec3 aim, float
 		}
 		if (can && F (OFS_RETURN))
 		{
-			// float side = (VRGetHandPos(h) - eye) * right >= 0 ? 1 : -1;
-			if (qdot (((self->handpos * float (h != G->cVR_OffHand)) + (self->offhandpos * float (h == G->cVR_OffHand))) - eye,
-			          right) >= 0.0f)
-			{
-				ternary_77523 = 1.0f;
-			}
-			else
-			{
-				ternary_77523 = -1.0f;
-			}
-			side = ternary_77523;
+			// (handgrab: the right hand's place is right of the left one's, wherever both are now)
+			side = mainOnRight (self, right) == (h == G->TRUE_) ? 1.0f : -1.0f;
 			// if(VR_FlatGrab_DragHold(e, h, entry + right * (side * half)))
 			t1 = qc::VR_FlatGrab_DragHold (self, e, h, entry + (right * (side * half))) != 0.0f;
 			if (QI (t1))
@@ -1103,25 +1114,223 @@ float VR_FlatGrab_TakeCarry (Ent e, glm::vec3 eye, glm::vec3 aim, float canMain,
 	return 0.0f;
 }
 
-// flatgrab: a thing held in one hand goes there as a force grab brings it (his note 2026-12-25: taken where it lay, with the
-// hand in its guard, it was held a quarter turn off, and nothing could be struck with it): the same flight and catch
-// (VR_Forcegrab_Launch, VR_Forcegrab_Catch), the hand turning its palm to it meanwhile (vr_flatfgrab.cpp). Its hand's bit
-// is set from here on, so H again (or let go of, in the hold mode) stops the flight or lets go. C++ only, no table line.
-float VR_FlatGrab_TakeFlight (Ent self, Ent e, float canMain)
+// handgrab: a thing taken in one hand is taken by hand (the author, 2026-12-26: H is "a manual hand grab", never a force
+// grab): the hand reaches out to it, open, its palm to it (vr_flatfgrab.cpp, by STAT_QVR_FGMAIN / _FGOFF), and closes on it
+// there (VR_FlatGrab_ReachFrame); then it comes back to its hold with the thing in it. Meanwhile the thing lies as it did.
+// The hand's bit is set from here on, so H again (or let go of, in the hold mode) calls the reach off or lets go.
+Ent VR_FlatGrab_ReachedFor (Ent self, float xHand)
+{
+	return xHand == 0.0f ? self->offhand_reach : self->mainhand_reach;
+}
+
+float VR_FlatGrab_StartReach (Ent self, Ent e, float xHand)
 {
 	QCPP_VM ();
-	const float h = canMain != 0.0f ? G->TRUE_ : G->cVR_OffHand;
-	qc::VR_Forcegrab_Launch (self, e, h);
-	qc::VR_Forcegrab_SetPulled (self, h, e);
-	self.set (&qfields::vr_flatgrab_hands, (float)((int)self->vr_flatgrab_hands | (int)qc::VR_FlatGrab_HandBit (h)));
-	G->vr_flatgrab_count = G->vr_flatgrab_count + 1.0f;
-	I (OFS_RETURN) = qc::VR_FlatGrenade_HandName (h).id ();
-	bi::dprint (bi::sprintf (qstr::flat_grab_took_s_with_s, E (e)->classname.bits (), F (OFS_RETURN)));
+	const bool off = xHand == G->cVR_OffHand;
+	self.set (off ? &qfields::offhand_reach : &qfields::mainhand_reach, e);
+	self.set (off ? &qfields::offhand_reach_at : &qfields::mainhand_reach_at, G->time + qvr::vr_flat_grab_reach_time.value);
+	self.set (&qfields::vr_flatgrab_hands, (float)((int)self->vr_flatgrab_hands | (int)qc::VR_FlatGrab_HandBit (xHand)));
+	Con_DPrintf ("flat grab: the %s hand reaches for %s\n", off ? "left" : "right", E (e)->classname.c_str ());
 	return G->TRUE_;
 }
 
+// The hand's reach is over (called off, or it takes the thing now): its bit with it.
+void VR_FlatGrab_EndReach (Ent self, float xHand)
+{
+	QCPP_VM ();
+	const bool off = xHand == G->cVR_OffHand;
+	self.set (off ? &qfields::offhand_reach : &qfields::mainhand_reach, G->world);
+	self.set (&qfields::vr_flatgrab_hands, (float)((int)self->vr_flatgrab_hands & ~(int)qc::VR_FlatGrab_HandBit (xHand)));
+}
+
+// What the hand holds after a reach, as a force grab's catch has it, without its sound and buzz: the thing as it lay, by
+// the point a force grab takes it by, at the hand.
+static float takeByHand (Ent self, Ent e, float xHand)
+{
+	QCPP_VM ();
+	const bool off = xHand == G->cVR_OffHand;
+	qc::VR_WP_Taken (e); // (a dead one's worn backpack comes off its back)
+	if (qc::VR_WallTorch_OnWall (e) != 0.0f)
+	{
+		qc::VR_WallTorch_Take (e);
+	}
+	const glm::vec3 oldOrg = e->origin, oldAng = e->angles;
+	e.set (&qfields::velocity, glm::vec3 (0.0f));
+	e.set (&qfields::avelocity, glm::vec3 (0.0f));
+	e.set (&qfields::vr_spin, glm::vec3 (0.0f));
+	bi::setorigin (e, (off ? self->offhandpos : self->handpos) - (qc::VR_Forcegrab_GrabPoint (e) - oldOrg));
+	const Ent oldSelf = game::self (), oldOther = game::other ();
+	self.set (&qfields::touchinghand, xHand);
+	e.set (&qfields::handtouch_hand, xHand);
+	e.set (&qfields::handtouch_ent, self);
+	G->self = e;
+	G->other = self;
+	G->forcegrabCatching = G->TRUE_;
+	QCALLD (e->handtouch);
+	G->forcegrabCatching = 0.0f;
+	G->self = self;
+	G->other = oldOther;
+	const bool held = qc::VR_Carry_Held (self, xHand) == e;
+	if (held)
+	{
+		bi::catchblend (xHand, e, oldOrg, oldAng);
+		self.set (&qfields::vr_flatgrab_hands,
+		          (float)((int)self->vr_flatgrab_hands | (int)qc::VR_FlatGrab_HandBit (xHand)));
+		G->vr_flatgrab_count = G->vr_flatgrab_count + 1.0f;
+		I (OFS_RETURN) = qc::VR_FlatGrenade_HandName (xHand).id ();
+		bi::dprint (bi::sprintf (qstr::flat_grab_took_s_with_s, E (e)->classname.bits (), F (OFS_RETURN)));
+	}
+	else if (e->solid != 0.0f && E (e)->carry_player == G->world)
+	{
+		bi::setorigin (e, oldOrg); // (not taken after all: it stays where it lay)
+	}
+	G->self = oldSelf;
+	return held ? G->TRUE_ : 0.0f;
+}
+
+// How far off, level, H takes hold of a living enemy: the arm and the lean the hand goes to a thing at the feet with (the
+// arm alone ends short of one standing against you).
+static float foeReach ()
+{
+	return qc::VR_FlatGrab_Reach () + (qbi::max_ (0.0f, qvr::vr_flat_grab_reach_lean.value) * qc::VRMetersToUnits ());
+}
+
+// Who holds weapon `e`: a living armed enemy; world: it is none's.
+static Ent weaponHolder (Ent e)
+{
+	QCPP_VM ();
+	const Ent g = e->owner;
+	return g != G->world && g->health > 0.0f && (g->vr_ag_prop == e || g->vr_ag_prop2 == e) ? g : G->world;
+}
+
+// Hand `xHand` is in the tug over an enemy's weapon (VR_AG_TugBegin).
+static bool tugs (Ent self, float xHand)
+{
+	QCPP_VM ();
+	for (int num = qvr::edictindex::nextFlagged (svs.maxclients, FL_MONSTER); num > 0;
+	     num = qvr::edictindex::nextFlagged (num, FL_MONSTER))
+	{
+		const Ent g (EDICT_TO_PROG (EDICT_NUM (num)));
+		if (g->vr_ag_tug_pl == self && (g->vr_ag_tug_hand == xHand || g->vr_ag_tug_two != 0.0f))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+// A living enemy on its feet, or its weapon: VR's hold's (vr_foegrab.cpp), not a thing's.
+static bool livingFoe (Ent e)
+{
+	QCPP_VM ();
+	if (weaponHolder (e) != G->world)
+	{
+		return true;
+	}
+	return ((int)e->flags & (int)G->FL_MONSTER_) != 0 && e->health > 0.0f && bi::isragdoll (e) == 0.0f;
+}
+
+// Each frame of a reach: given up when the thing or the hand is no longer to be had; taken once the hand is on it (over it
+// as the eyes see it: a thing at the feet is past the arm), at the latest a moment after it should be (a guest's lag).
+void VR_FlatGrab_ReachFrame (Ent self, float xHand)
+{
+	QCPP_VM ();
+	constexpr float handOver = 5.0f; // units: the hand this near the line from the eyes to the thing covers it
+	constexpr float lateMost = 0.25f; // s
+	const Ent e = qc::VR_FlatGrab_ReachedFor (self, xHand);
+	if (e == G->world)
+	{
+		return;
+	}
+	const bool off = xHand == G->cVR_OffHand;
+	const int side = off ? 0 : 1;
+	const glm::vec3 eye = qc::VRGetHeadPos (self);
+	const bool foe = livingFoe (e);
+	glm::vec3 spot (0.0f);
+	const bool there = foe ? qvr::foegrab::flatSpot (self.ed (), side, spot) : qc::VR_FlatGrab_IsEligible (self, e) != 0.0f;
+	if (!foe && there)
+	{
+		spot = qc::VR_FlatGrab_TargetPoint (e, eye, qbi::normalize (qc::VR_Forcegrab_Centre (e) - eye));
+	}
+	const float dist = there ? qc::VR_FlatGrab_ReachDist (self, eye, spot) : -1.0f;
+	if (!there || dist < 0.0f || dist > (foe ? foeReach () : qc::VR_FlatGrab_Reach ()) * 1.5f ||
+	    qc::VR_Hand_Free (self, xHand, G->FL_CLIENT_) == 0.0f)
+	{
+		Con_DPrintf ("flat grab: the %s hand gives its reach up\n", off ? "left" : "right");
+		if (foe)
+		{
+			qvr::foegrab::flatLetGo (self.ed (), side);
+		}
+		qc::VR_FlatGrab_EndReach (self, xHand);
+		return;
+	}
+	const float late = G->time - (off ? self->offhand_reach_at : self->mainhand_reach_at);
+	if (late < 0.0f)
+	{
+		return;
+	}
+	const glm::vec3 way = qbi::normalize ((foe ? spot : qc::VR_Forcegrab_GrabPoint (e)) - eye);
+	const glm::vec3 hand = (off ? self->offhandpos : self->handpos) - eye;
+	const float along = qdot (hand, way);
+	if (late < lateMost && (along <= 0.0f || qbi::vlen (hand - (way * along)) > handOver))
+	{
+		return;
+	}
+	if (weaponHolder (e) != G->world)
+	{
+		// (Its weapon: the grip closes on it as VR's does, H its press: the tug, or at once out of a shaky hand. The hand still
+		// too fast for a grab, or the weapon: again the next frame.)
+		self.set (off ? &qfields::offhand_lastgrabtime : &qfields::mainhand_lastgrabtime, G->time);
+		qc::VR_AG_HandGrab (e, self, xHand);
+		const bool tug = tugs (self, xHand);
+		if (!tug && qc::VRIsHandEmpty (self, xHand) != 0.0f && late < lateMost)
+		{
+			return;
+		}
+		qc::VR_FlatGrab_EndReach (self, xHand);
+		if (tug)
+		{
+			self.set (&qfields::vr_flatgrab_hands,
+			          (float)((int)self->vr_flatgrab_hands | (int)qc::VR_FlatGrab_HandBit (xHand)));
+		}
+		Con_DPrintf ("flat grab: the %s hand %s the enemy's weapon\n",
+		             off ? "left" : "right",
+		             tug                                       ? "holds on to"
+		             : qc::VRIsHandEmpty (self, xHand) != 0.0f ? "gets no hold of"
+		                                                       : "takes");
+		return;
+	}
+	qc::VR_FlatGrab_EndReach (self, xHand);
+	if (foe)
+	{
+		// (VR's own hold takes it from here, as a grip closed on it: its limb grab, its pack's and its weapon's tug)
+		qvr::foegrab::flatGrip (self.ed (), side);
+		self.set (&qfields::vr_flatgrab_hands,
+		          (float)((int)self->vr_flatgrab_hands | (int)qc::VR_FlatGrab_HandBit (xHand)));
+		Con_DPrintf ("flat grab: the %s hand closes on %s\n", off ? "left" : "right", E (e)->classname.c_str ());
+		return;
+	}
+	const float main = off ? 0.0f : G->TRUE_;
+	if (QCPP_SEQ (e->classname, qstr::thrown_weapon) || qc::VR_AxeStick_IsStuck (e) != 0.0f ||
+	    e->handtouch == G->weapon_touch)
+	{
+		const Ent oldSelf = game::self ();
+		G->self = self;
+		qc::VR_FlatGrab_TakeHandTouch (e, main, off ? G->TRUE_ : 0.0f);
+		G->self = oldSelf;
+	}
+	else if (qc::VR_Grab_TouchPickup (e) != 0.0f)
+	{
+		qc::VR_FlatGrab_TakePickup (self, e, main);
+	}
+	else
+	{
+		takeByHand (self, e, xHand);
+	}
+}
+
 // vr_flatgrab.qc:484
-// A weapon (it is wielded in its own grip), or a thing stuck in something (pulled out of it): taken at once.
+// A weapon (it is wielded in its own grip), or a thing stuck in something (pulled out of it): taken by the hand at it.
 float VR_FlatGrab_TakeHandTouch (Ent e, float canMain, float)
 {
 	QCPP_VM ();
@@ -1216,6 +1425,8 @@ float VR_FlatGrab_TakePickup (Ent self, Ent e, float canMain)
 	const float h = canMain != 0.0f ? G->TRUE_ : G->cVR_OffHand;
 	const float cls = e->classname.bits ();
 	const float items0 = self->items;
+	const float wpn0 = h == G->cVR_OffHand ? self->weapon2 : self->weapon;
+	const glm::vec3 oldOrg = e->origin, oldAng = e->angles;
 	const Ent oldSelf = game::self (), oldOther = game::other ();
 	self.set (&qfields::touchinghand, h);
 	e.set (&qfields::handtouch_hand, h);
@@ -1225,7 +1436,14 @@ float VR_FlatGrab_TakePickup (Ent self, Ent e, float canMain)
 	QCALLD (e->handtouch);
 	G->self = oldSelf;
 	G->other = oldOther;
-	const bool taken = QCPP_SEQ (e->model, G->string_null) || self->items != items0;
+	const bool wields = wpn0 == 0.0f && (h == G->cVR_OffHand ? self->weapon2 : self->weapon) != 0.0f;
+	if (wields)
+	{
+		G->self = self;
+		bi::catchblend (h, e, oldOrg, oldAng); // (a weapon comes up from where it lay)
+		G->self = oldSelf;
+	}
+	const bool taken = QCPP_SEQ (e->model, G->string_null) || self->items != items0 || wields;
 	if (taken)
 	{
 		G->vr_flatgrab_count = G->vr_flatgrab_count + 1.0f;
@@ -1283,6 +1501,40 @@ float VR_FlatGrab_TryGrab ()
 	reach = qc::VR_FlatGrab_Reach ();
 	// entity e = VR_FlatGrab_FindTarget(eye, aim);
 	e = qc::VR_FlatGrab_FindTarget (self, eye, aim).ofs ();
+	// A living enemy nearer than that under the crosshair: held by the spot aimed at.
+	{
+		const glm::vec3 thing = G->vr_flatgrab_hitpt;
+		const float far = foeReach () * 1.5f;
+		bi::traceline (eye, eye + (aim * far), G->TRUE_, self);
+		const float wall = G->trace_fraction;
+		const float most = e == G->world.ofs () ? wall : qbi::min_ (wall, qbi::vlen (thing - eye) / far);
+		edict_t* foe = nullptr;
+		float at = qvr::foegrab::flatReach (self.ed (), -1, eye, eye + (aim * far), most, foe);
+		// (Its weapon just shook a hand off, or another's is on it: the body behind.)
+		const Ent armed = foe ? weaponHolder (Ent (EDICT_TO_PROG (foe))) : Ent (G->world);
+		const bool weapons = armed == G->world ||
+		                     (G->time >= armed->vr_ag_tug_cool && (!armed->vr_ag_tug_pl || armed->vr_ag_tug_pl == self));
+		if (!weapons)
+		{
+			at = qvr::foegrab::flatReach (self.ed (), -1, eye, eye + (aim * far), most, foe, false);
+		}
+		const glm::vec3 spot = eye + (aim * (far * at));
+		if (foe && qc::VR_FlatGrab_ReachDist (self, eye, spot) <= foeReach ())
+		{
+			const float hand = sideHand (self, spot, canMain, canOff);
+			(void)qvr::foegrab::flatReach (self.ed (), hand == G->cVR_OffHand ? 0 : 1, eye, eye + (aim * far), most, foe, weapons);
+			ok = qc::VR_FlatGrab_StartReach (self, Ent (EDICT_TO_PROG (foe)), hand);
+			qc::VR_FlatGrab_SyncStat (self);
+			return ok;
+		}
+		if (foe)
+		{
+			Con_DPrintf ("flat grab: %s under the crosshair is too far (%.2f m)\n",
+			             Ent (EDICT_TO_PROG (foe))->classname.c_str (),
+			             qc::VR_FlatGrab_ReachDist (self, eye, spot) / qc::VRMetersToUnits ());
+		}
+		G->vr_flatgrab_hitpt = thing;
+	}
 	// if(e == world)
 	if (e == G->world.ofs ())
 	{
@@ -1319,42 +1571,22 @@ float VR_FlatGrab_TryGrab ()
 	}
 	else
 	{
-		t0 = QCPP_SEQ (E (e)->classname, qstr::thrown_weapon) || qc::VR_AxeStick_IsStuck (Ent (e)) != 0.0f;
-		if (!QI (t0))
+		// A weapon, a stuck thing and a pickup taken by its touch are light enough for one hand; so is what isn't dragged.
+		const bool inOneHand = QCPP_SEQ (E (e)->classname, qstr::thrown_weapon) ||
+		                       qc::VR_AxeStick_IsStuck (Ent (e)) != 0.0f || E (e)->handtouch == G->weapon_touch ||
+		                       qc::VR_Grab_TouchPickup (Ent (e)) != 0.0f;
+		if (inOneHand || qc::VR_FlatGrab_Drags (Ent (e)) == 0.0f)
 		{
-			t1 = E (e)->handtouch == G->weapon_touch;
-		}
-		if (t0 || t1)
-		{
-			// ok = VR_FlatGrab_TakeHandTouch(e, canMain, canOff);
-			ok = qc::VR_FlatGrab_TakeHandTouch (Ent (e), canMain, canOff);
-		}
-		// sysitems2: a pickup taken by its touch (a key, a powerup, AD's artifacts; any item with Carry off), as a VR hand's
-		// brush takes it
-		else if (qc::VR_Grab_TouchPickup (Ent (e)) != 0.0f)
-		{
-			ok = qc::VR_FlatGrab_TakePickup (self, Ent (e), canMain);
-			// else if(VR_FlatGrab_Drags(e))
+			ok = qc::VR_FlatGrab_StartReach (self, Ent (e), sideHand (self, qc::VR_Forcegrab_Centre (Ent (e)), canMain, canOff));
 		}
 		else
 		{
-			t0 = qc::VR_FlatGrab_Drags (Ent (e)) != 0.0f;
-			if (QI (t0))
+			// ok = VR_FlatGrab_TakeDrag(e, eye, aim, canMain, canOff);
+			ok = qc::VR_FlatGrab_TakeDrag (self, Ent (e), eye, aim, canMain, canOff);
+			if (!QI (ok))
 			{
-				// ok = VR_FlatGrab_TakeDrag(e, eye, aim, canMain, canOff);
-				ok = qc::VR_FlatGrab_TakeDrag (self, Ent (e), eye, aim, canMain, canOff);
-				// if(!ok)
-				if (!QI (ok))
-				{
-					// ok = VR_FlatGrab_TakeCarry(e, eye, aim, canMain, canOff);
-					ok = qc::VR_FlatGrab_TakeCarry (Ent (e), eye, aim, canMain, canOff);
-				}
-				// else
-			}
-			else
-			{
-				ok = qc::VR_FlatGrab_TakeFlight (self, Ent (e), canMain);
-				// if(ok)
+				// ok = VR_FlatGrab_TakeCarry(e, eye, aim, canMain, canOff);
+				ok = qc::VR_FlatGrab_TakeCarry (Ent (e), eye, aim, canMain, canOff);
 			}
 		}
 	}
@@ -1501,13 +1733,16 @@ void VR_FlatGrab_ReleaseAll ()
 		// if(self.vr_flatgrab_hands & bit)
 		if ((float)((int)self->vr_flatgrab_hands & (int)bit) != 0.0f)
 		{
-			// (flatgrab: still on its way to the hand: it falls where it is)
-			if (qc::VR_Forcegrab_IsPulling (self, h) != 0.0f)
+			// (handgrab: still reaching for it: the hand comes back empty)
+			if (qc::VR_FlatGrab_ReachedFor (self, h) != G->world)
 			{
-				const Ent pulled = h == G->cVR_OffHand ? self->offhand_fgpulled : self->mainhand_fgpulled;
-				bi::dprint (bi::sprintf (qstr::flat_grab_released_s_nl, E (pulled)->classname.bits ()));
-				qc::VR_Forcegrab_Miss (pulled);
-				qc::VR_Forcegrab_Restore (pulled);
+				qc::VR_FlatGrab_EndReach (self, h);
+				released = G->TRUE_;
+			}
+			// (an enemy, or its weapon or pack: the hand opens)
+			if (qvr::foegrab::flatLetGo (self.ed (), h == G->cVR_OffHand ? 0 : 1))
+			{
+				Con_DPrintf ("flat grab: the %s hand lets go of an enemy\n", h == G->cVR_OffHand ? "left" : "right");
 				released = G->TRUE_;
 			}
 			// entity e = VR_FlatGrab_Held(self, h);
@@ -1876,6 +2111,8 @@ void VR_FlatGrab_Frame ()
 			// }
 			h = h + 1.0f;
 		}
+		self.set (&qfields::offhand_reach, G->world);
+		self.set (&qfields::mainhand_reach, G->world);
 		// self.vr_flatgrab_hands = 0;
 		self.set (&qfields::vr_flatgrab_hands, 0.0f);
 		// self.vr_flatgrab_holdmode = FALSE;
@@ -1889,6 +2126,8 @@ void VR_FlatGrab_Frame ()
 	}
 	// float before = self.vr_flatgrab_hands;
 	before = self->vr_flatgrab_hands;
+	qc::VR_FlatGrab_ReachFrame (self, G->cVR_OffHand);
+	qc::VR_FlatGrab_ReachFrame (self, G->TRUE_);
 	// for(h = cVR_OffHand; h <= cVR_MainHand; h++)
 	h = G->cVR_OffHand;
 	for (;;)
@@ -1958,7 +2197,9 @@ void VR_FlatGrab_Frame ()
 			else
 			{
 				I (OFS_RETURN) = qc::VR_Carry_Held (G->self, h).ofs ();
-				if (I (OFS_RETURN) == G->world.ofs () && qc::VR_Forcegrab_IsPulling (self, h) == 0.0f)
+				if (I (OFS_RETURN) == G->world.ofs () && qc::VR_FlatGrab_ReachedFor (self, h) == G->world &&
+				    ternary_77503 == 0.0f && !qvr::foegrab::flatHolds (self.ed (), h == G->cVR_OffHand ? 0 : 1) &&
+				    !tugs (self, h))
 				{
 					// self.vr_flatgrab_hands = self.vr_flatgrab_hands - bit;
 					t1 = QF (QCPP_ADDRESS (G->self, fld::vr_flatgrab_hands, 222608));

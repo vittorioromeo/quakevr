@@ -1,5 +1,5 @@
 #!/bin/bash
-# sndloops_test.sh <agent> [weapons|saw] -- no looping sound outlives what plays it (doorloop: every loop's start is
+# sndloops_test.sh <agent> [weapons|saw|ogre] -- no looping sound outlives what plays it (doorloop: every loop's start is
 # reliable, as its end; ROUND28 "doorloop"). The sound on (-Sound): the loops this client's channels really play are
 # counted (vr_snd_loops clientcheck) beside the server's account (vr_snd_loops check).
 # weapons (flat, e1m1, a fresh map a part):
@@ -16,8 +16,11 @@
 #   the engines to stop instead of a fixed time: ROUND28 "watercrash")
 #   (the flames' loops, Arcane Dimensions' traps/flame_loop.wav and a burning tank's, are entities' loops as these:
 #   stopped by what replaces them or by ED_Free, the removed case).
+# ogre     an armed ogre's chainsaw idles whenever you are near it (ammosmear; the scene ogre_saw_idle): near, far (none),
+#   back after hundreds of other sounds, chasing you from out of sight (the sound at the ogre: placecheck), after a
+#   stroke, after a load near it and far from it, and a map's own ogres (vr_agogre 1).
 # Prints PASS/FAIL; exits 1 on a failure.
-AGENT=$1; WHAT=${2:-weapons saw}; KIT=${KIT:-C:/OHWorkspace/qvr-kit}
+AGENT=$1; WHAT=${2:-weapons saw ogre}; KIT=${KIT:-C:/OHWorkspace/qvr-kit}
 source "$(dirname "$0")/qvrtest.sh"
 L=vr_snd_loops
 fresh="map e1m1;wait15;god;notarget"
@@ -44,6 +47,22 @@ if [[ " $WHAT " == *" saw "* ]]; then
 		-Filter "^sawloops|^sndloops|TIMEOUT|exit=|Host_Error" 2>&1 | tr -d '\r')
 	grep -a "^sawloops\|^sndloops\|TIMEOUT\|Host_Error" <<<"$log" | cut -c1-200
 	expect_verdict "$log" "sawloops" "the armed grunts' chainsaws (vr_v1116_test 1)"
+fi
+if [[ " $WHAT " == *" ogre "* ]]; then
+	near="setpos 0 60 25 0 90 0" far="setpos 0 -3000 25 0 90 0" start="setpos 0 -288 25 0 90 0"
+	scene="vr_scenario ogre_saw_idle;wait150" H="$L heardcheck" others=""
+	for i in $(seq 1 40); do
+		others="$others;play misc/menu1.wav misc/menu2.wav weapons/pkup.wav weapons/lock4.wav items/armor1.wav items/health1.wav misc/r_tele1.wav misc/r_tele2.wav;wait6"
+	done
+	S="$scene;$H ogre_near 1 1 saw_idle;$far;wait30;$H ogre_far 0 0 saw_$others;$near;wait30;$H ogre_back 1 1 saw_idle"
+	S="$S;$scene;notarget;wait40;$far;wait8;$start;wait150;$L placecheck ogre_chasing 1 1 saw_;notarget;wait300;$H ogre_after_stroke 1 1 saw_idle"
+	S="$S;$scene;save sndloops1;wait5;load sndloops1;wait150;$H ogre_loaded 1 1 saw_idle"
+	S="$S;$far;wait30;save sndloops2;wait5;load sndloops2;wait150;$near;wait30;$H ogre_loaded_far 1 1 saw_idle"
+	S="$S;vr_agogre 1;map e1m2;wait150;$L clientcheck map_ogres 99 1 saw_idle;$L end sndloops_ogre;toggleconsole;quit"
+	log=$(bash $KIT/run.sh $AGENT -Sound -ExtraArgs "-flatscreenmode" -Script "$S" -QuitOn "sndloops_ogre: \d+ passed" -Timeout 300 \
+		-Filter "^sndloops|TIMEOUT|exit=|Host_Error" 2>&1 | tr -d '\r')
+	grep -a "^sndloops\|TIMEOUT\|Host_Error" <<<"$log" | cut -c1-200
+	expect_verdict "$log" "sndloops_ogre" "an armed ogre's chainsaw idles whenever you are near it"
 fi
 verdict
 exit $fail

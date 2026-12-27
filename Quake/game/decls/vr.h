@@ -804,6 +804,11 @@ float VR_FlatGrab_TakeDrag (game::Ent, game::Ent, glm::vec3, glm::vec3, float, f
 float VR_FlatGrab_TakeCarry (game::Ent, glm::vec3, glm::vec3, float, float);
 float VR_FlatGrab_TakeHandTouch (game::Ent, float, float);
 float VR_FlatGrab_TryGrab ();
+// handgrab: H's hand reaches for a thing and takes it there, by hand (C++ only, no table lines).
+float VR_FlatGrab_StartReach (game::Ent, game::Ent, float);
+game::Ent VR_FlatGrab_ReachedFor (game::Ent, float);
+void VR_FlatGrab_EndReach (game::Ent, float);
+void VR_FlatGrab_ReachFrame (game::Ent, float);
 void VR_FlatGrab_ReleaseHeld (game::Ent, game::Ent, glm::vec3);
 void VR_FlatGrab_ReleaseAll ();
 float VR_FlatGrab_CatchTry ();
@@ -2200,6 +2205,7 @@ void VR_AM_Row (float);
 float VR_AM_Resolve (float);
 float VR_AM_Stand (float);
 float VR_AM_Rush (float);
+void VR_EnemyShove_Blow (); // (launchershove: a gun's holder strikes its enemy: its shove, drawn)
 float VR_AM_PoseKind (float);
 float VR_AM_KnightBody (float);
 game::Str VR_AM_RowHead (float);

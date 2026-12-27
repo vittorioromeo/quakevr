@@ -653,13 +653,23 @@ struct Fall
     int   spinN{0};
 };
 
+// How one lying the other way up from its get-up rolls over first (ogreup).
+enum class RollOver : za::U8
+{
+    Farthest, // over its farthest part, an outflung arm too, only from 20 degrees past its side on
+    Trunk,    // over its trunk's edge, from its side on (rollFrom)
+    TrunkLine // ... and about its trunk's own line as it lies, not made level: propped up on an arm or its knees, its
+              // chest swung under it and its hips and legs went over its head
+};
+
 // A knocked-down monster getting up (beginRise; vr_ragactive.cpp, "Get-ups"): its body pulled into its get-up's first
 // frame where it will stand, then the get-up played by it, risen by its pelvis's pin; done at its last frame (held),
 // for vr_box3d.cpp to hand it back to the animated monster.
 struct Rise
 {
-    bool  on{false};
-    float prep{0.4f}; // s: pulled into the first frame
+    bool     on{false};
+    RollOver rolls{RollOver::Farthest}; // (RiseInfo's)
+    float    prep{0.4f};                // s: pulled into the first frame
     // Lying the other way up from its first frame (on its back, the frame on its front): it rolls over first, until
     // then, about a level axis (its spine's), that way; its front as the frame has it.
     double    rollUntil{0.0};
@@ -675,6 +685,14 @@ struct Rise
     // pelvis to its last's, level). World metres.
     glm::vec3 lay{0.f}, last{0.f};
     float     path[3]{}, most{0.f}, clipOwn{0.f}; // (most: its farthest from where it lay)
+    // How cleanly it rises (the debug's "risecheck" line, rise_test.sh), world metres and seconds: its pelvis's most
+    // over its standing height (and when), its middle's and pelvis's most upward speed, the longest spells with nothing
+    // of it on the floor and with both feet off it while its pelvis is up, and its pelvis's own up at its lowest
+    // meanwhile (a flip: under 0).
+    float over{-1e30f}, overAt{0.f}, upMost{0.f}, upPelvis{0.f};
+    float air{0.f}, airMost{0.f}, feet{0.f}, feetMost{0.f}, upright{1.f};
+    float clipUpright{1.f}, clipOver{0.f}; // (the clip's own)
+    float layFront{0.f}, layFlat{0.f};     // its front's up and its side's as it lay (which way up)
 };
 
 // A living one guarding its head from a blow (vr_ragdoll_active_guard; guard()): its arms up before its face, the
@@ -1058,6 +1076,8 @@ struct Context
     // Its aimed weapon's box where it is now (world, metres; half sizes, x along the barrel) and its hand's part (-1 none).
     int       gunHand{-1};
     glm::vec3 gunMid{0.f}, gunHalf{0.f};
+    float     gunGive{0.f};  // (m: how deep it may go into its own body: vr_agrunt_ragfire_overlap)
+    float     gunGraze{0.f}; // (... and its shot: vr_agrunt_ragfire_graze)
     glm::quat gunTurn{1.f, 0.f, 0.f, 0.f};
 };
 
@@ -1173,6 +1193,7 @@ void launchFall(State& s, float strength);
 // (rad); its pelvis pinned to the clip's (vr_ragdoll_active_getup_pin body weights), its muscles holding its weight.
 struct RiseInfo
 {
+    RollOver  rolls{RollOver::Farthest};
     int       first{-1}, last{-1};
     float     fps{10.f};
     float     prep{0.4f};
@@ -1180,6 +1201,11 @@ struct RiseInfo
     float     yaw{0.f};
 };
 void beginRise(State& s, const Parts& p, const RiseInfo& info, double now);
+// The axis it rolls over about: along `spine`, level (TrunkLine: as steep as it lies). 0: it is upright, there is none.
+[[nodiscard]] glm::vec3 rollOverAxis(const glm::vec3& spine, RollOver rolls);
+// How far it rolls over about that axis before its get-up (rad; 0: not): its chest's front points
+// `front`, its get-up's first frame's `wantedUp` up (-1..1).
+[[nodiscard]] float rollOverAngle(const glm::vec3& front, const glm::vec3& spine, float wantedUp, RollOver rolls);
 
 // The clip's frame now (its position: a frame and a share of the next; -1 none).
 [[nodiscard]] float clipFrame(const State& s, double now);

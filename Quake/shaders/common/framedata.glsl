@@ -50,7 +50,7 @@ QVR_VIEW_BLOCK(QVR_VB_FRAME) FrameDataUBO
 	vec4	SceneViewport; // QVR: the scene's viewport in its targets' pixels (x, y, width, height: R_SceneViewport; under dynamic resolution a part of larger targets, vr/vr_stereo.hpp ViewSize)
 	vec4	LightmapScale; // QVR (brushgrow): the world vertices' lightmap coordinates times xy: the texture's size now (a growth in place makes it taller), zw unused
 	vec4	CarveLook[8]; // QVR: carvetex (8: QVR_GEOMOD_LOOKS), the carved insides' tuned looks (vr/vr_geomod_rock.cpp): x saturation, y colour scale, z colour offset, w uv scale; a call's QVR_CF_LOOK names its row
-	vec4	GatePicture[3]; // QVR: the hub gate's picture (vr/vr_gatepicture.cpp; LiquidGatePicture): its eye (xyz), how much of it shows (w, 0 none); the gate's box
+	vec4	GatePicture[4]; // QVR: the hub gate's picture (vr/vr_gatepicture.cpp; LiquidGatePicture): its eye (xyz), how much of it shows (w, 0 none); the gate's box; its glow
 	vec4	Wind[6]; // QVR: the map's gusts of wind (vr/vr_wind.cpp VR_WindFrame says each number; QVR_WIND_GLSL)
 	vec4	Flash[3]; // QVR: lightning (vr/vr_lightning.cpp VR_LightningFrame says each number; vr_glsl_flash.h)
 	vec4	Bolt[31]; // QVR: ... its bolt's pieces, on the plane a unit away its way: from, to (QVR_BOLT_SEGMENTS)

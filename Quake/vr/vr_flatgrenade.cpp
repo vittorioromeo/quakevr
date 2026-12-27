@@ -25,6 +25,7 @@
 // taking it again as it eases back. vr_flat_grenade_debug 1 prints the steps (flatgren: ...); vr_flatgrenade_report the state.
 
 #include "vr_flatgrenade.hpp"
+#include "vr_flatfgrab.hpp"
 #include "keys_seat.h"
 #include "vr_hand.hpp"
 
@@ -86,7 +87,7 @@ constexpr int throwWind    = 1;
 constexpr int throwThrown  = 2;
 constexpr int throwPending = 3; // tap-drop vs hold-throw window (< vr_flat_throw_tap_time): no wind-up shown yet
 
-// The throw key's impulses (QC weapons.qc): 39 the key down, 40 up. Grab / pull (H): 96 toggle, 97 hold down, 98 hold up.
+// The throw key's impulses (QC weapons.qc): 39 the key down, 40 up. Grab (H): 96 toggle, 97 hold down, 98 hold up.
 constexpr int throwResendFrames = 8; // the key up while the server still winds up: 40 again this many frames on
 constexpr int pullRetryFrames   = 6; // hold mode: retry grab impulse while key held and nothing grabbed yet
 
@@ -100,12 +101,12 @@ struct Shares
     float charge{0.f}; // the wind-up's charge (its share of the full wind-up): drawn further back
     float guide{0.f};  // the other hand, free, guiding the throw (forward, its palm away, open: vr_flat_throw_guide_*)
     bool  guided{false};  // ... it guided last frame (its return's first frame: flathand::gripTakesBack)
-    float grabReach{0.f}; // Grab / Pull (H): brief forward reach-out animation
-    float grabHold{0.f};  // Grab / Pull (H): comfortable forward hold-out pose while carrying a 2H crate or ragdoll
+    float grabReach{0.f}; // Grab (H): brief forward reach-out animation
+    float grabHold{0.f};  // Grab (H): comfortable forward hold-out pose while carrying a 2H crate or ragdoll
     float grabPulse{0.f}; // remaining seconds of the brief reach-out pulse
 };
 
-// The grenade, throw/drop and grab/pull as drawn (no function-local statics: a named file-scope struct, CODE_STYLE.md).
+// The grenade, throw/drop and grab as drawn (no function-local statics: a named file-scope struct, CODE_STYLE.md).
 struct GrenadeState
 {
     Shares hand[2];
@@ -141,7 +142,7 @@ struct GrenadeState
     int  cancels{0};        // throws cancelled (impulse 41 sent on a fresh press)
     int  cancelResend{0};   // frames to the next 41 while the server still winds up after one
     bool cancelSent{false}; // 41 sent and the server still aims since (B held): resent every cancelResend frames
-    // The Grab / Pull key (H).
+    // The Grab key (H).
     bool grabHeld[2]{false, false}; // server reports this hand holds an H-grabbed prop or ragdoll
     bool grabHoldPose{false};       // server reports 2H prop or ragdoll held (extended hold-out pose)
     bool pullKeyDown{false};
@@ -389,7 +390,7 @@ void throwKey(int stat, float dt)
     }
 }
 
-// The Grab / Pull key (vr_flat_key_pull, default H): uses every available empty hand to grab physics props, crates,
+// The Grab key (vr_flat_key_pull, default H): uses every available empty hand to grab physics props, crates,
 // ragdolls and gibs in front of the player. Toggle mode (default, vr_flat_grab_hold 0): impulse 96 on press;
 // Hold mode (vr_flat_grab_hold 1): impulse 97 on press (and retry while searching), impulse 98 on release.
 void pullKey(int stat)
@@ -542,7 +543,7 @@ void frame(bool on)
 
     const int stat = cl.stats[protocol::STAT_QVR_FLATGREN];
     throwKey(stat, static_cast<float>(dt)); // B: unified throw / drop key
-    pullKey(stat);                          // H: Grab / Pull key
+    pullKey(stat);                          // H: Grab key
     const int phase = stat & 7;
     if (phase != gs().phase && vr_flat_grenade_debug.value)
     {
@@ -634,8 +635,12 @@ void frame(bool on)
         }
         const bool searching = holdMode && gs().pullKeyDown && !anyGrabHeld && held::handEmpty(h) &&
                                !flashlight::holds(h) && !lighter::held(h);
+        if (anyGrabHeld)
+        {
+            a.grabPulse = 0.f; // (something is reached for or held: the hands that do it have their own pose)
+        }
         const bool wantReach = (a.grabPulse > 0.f || searching) && !gs().grabHeld[h];
-        const bool wantHold  = gs().grabHeld[h] && gs().grabHoldPose;
+        const bool wantHold  = gs().grabHeld[h] && gs().grabHoldPose && !flatfgrab::holdsFoe(h);
         step(a.grabReach, wantReach, grabUp, grabDown, t);
         step(a.grabHold, wantHold, grabUp, grabDown, t);
         // (flathandpress2: back onto a two-handed grip, the guide held while the grip takes the hand under it, then
@@ -729,7 +734,7 @@ void apply(hands::State& s)
                                                     -vr_flat_grenade_fetch_down.value);
         const auto      pitch    = [](const Tunable& t) { return za::clamp(t.value, -90.f, 90.f); };
 
-        // Grab / Pull (H): hold-out pose for 2H props/ragdolls, and subtle forward reach-out animation when grabbing.
+        // Grab (H): hold-out pose for 2H props/ragdolls, and subtle forward reach-out animation when grabbing.
         // Applied before throw wind/follow so winding up B smoothly overrides from a held grab pose.
         if (a.grabHold > 0.f)
         {
@@ -946,7 +951,7 @@ bool busy(int h)
 {
     // (The phases only: on the way back after the throw the hand may take the grip again, so it eases from the
     // follow-through straight onto it.)
-    // The throw key's hand too (the other hand of a thing held in both lets go of it: letsGo), and Grab / Pull (H)
+    // The throw key's hand too (the other hand of a thing held in both lets go of it: letsGo), and Grab (H)
     // reaching, or on something big or a body (what it holds in the one hand is struck with as a force grab's: flatgrab).
     return h >= 0 && h < 2 &&
            (gs().ph[h] != 0 || (gs().throwPhase != 0 && gs().throwHand == h) ||
@@ -994,6 +999,11 @@ int swallowedButtons()
 float guideShare(int h)
 {
     return h >= 0 && h < 2 ? geom::smooth01(gs().hand[h].guide) : 0.f;
+}
+
+bool grabHas(int h)
+{
+    return h >= 0 && h < HAND_COUNT && gs().grabHeld[h];
 }
 
 float grabOpenShare(int h)

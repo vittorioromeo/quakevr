@@ -5,6 +5,7 @@
 #include "decls/base.h"
 #include "decls/combat.h"
 #include "decls/vr_ad.h"
+#include "decls/vr_armedgrunt.h"
 #include "decls/vr_carry.h"
 #include "decls/vr_melee.h"
 #include "gview/vr_knockdown.h"
@@ -158,7 +159,7 @@ float VR_KD_DownScale (Ent m)
 	// return max(0.05, monstergroupget(m, MGP_DOWNTIME)) / VR_Attr_Mult(m, VR_ATTR_ST_GETUP);
 	t0 = qbi::max_ (0.0500000007f, bi::monstergroupget (m, G->IID_NAILS_));
 	t0 = t0 / qc::VR_Attr_Mult (m, G->IID_WETSUIT_);
-	return t0;
+	return t0 * qc::VR_AG_RagFireTime (m); // (groundshots: a pistol's owner a little longer)
 }
 
 // vr_knockdown.qc:57

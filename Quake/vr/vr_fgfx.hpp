@@ -8,6 +8,7 @@
 #pragma once
 
 #include <glm/vec3.hpp>
+#include <glm/gtc/quaternion.hpp>
 #include "q_defs.h"
 #include "render.h"
 #include "vr_hands.hpp"
@@ -28,6 +29,12 @@ void queue(const hands::State& s, bool flat = false);
 // Hand `hand`'s (0 off, 1 main) force grab as the server sends it: its object's entity, its state (1 aimed at, 2 locked
 // on, 3 flying to the hand) and the point it is taken by (its middle as drawn; a weapon its handle). False: none.
 [[nodiscard]] bool handTarget(int hand, int& ent, int& state, glm::vec3& at);
+
+// The thing hand `hand` reaches for by H, to take it by hand (QC VR_FlatGrab_StartReach: the same stat, state 0: no
+// force grab, so none of its look), and the point it is taken by. False: none.
+[[nodiscard]] bool placeOf(int ent, glm::vec3& pos, glm::quat& rot); // where an entity is drawn, its origin and turn
+[[nodiscard]] bool reachSpot(int hand, glm::vec3& at); // the spot on a living enemy H's hand reaches for (false: none)
+[[nodiscard]] bool reachTarget(int hand, int& ent, glm::vec3& at);
 
 // Where a thing just sent flying lay (its middle, by the server's update before this one): read as handTarget first says 3.
 [[nodiscard]] glm::vec3 setOffFrom(int ent);

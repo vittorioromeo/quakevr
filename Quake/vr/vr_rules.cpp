@@ -516,6 +516,22 @@ int oursShared()
     return mapRules.oursShared;
 }
 
+bool spawnedByAny(const char* classname)
+{
+    if (VR_ED_FindFunction(classname))
+    {
+        return true;
+    }
+    for (const Ruleset& r : rulesets)
+    {
+        if (r.prefix && VR_ED_FindFunction(va("%s%s", r.prefix, classname)))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
 void registerCommands()
 {
     Cmd_AddCommand("vr_ruleset_info", infoCommand);

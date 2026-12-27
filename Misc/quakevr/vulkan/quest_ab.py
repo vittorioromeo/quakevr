@@ -77,7 +77,7 @@ STILL = "vr_fixed_frames 1;vr_fixed_frames_rate 72;" + VIEW
 # launches even with the headset on the desk. In e1m1 the posed view faces -Y.
 # Both benchmark builds need the yaw argument and vr_debug_head_pose 2.
 GRUNTS = ((56, -30), (56, 30), (64, 0), (80, -55), (80, 55), (90, 0))
-FIGHT = ("setpos 1312 1150 -240 0 270 0;wait60;" + ";".join(f"vr_physics_spawn monster_army {ahead} {left} 0 270" for ahead, left in GRUNTS)
+FIGHT = ("setpos 1312 1150 -240 0 270 0;wait60;" + ";".join(f"vr_physics_spawn monster_army {ahead} {left} 0 270 yaw" for ahead, left in GRUNTS)
          + ";wait30;vr_limb_test 10;wait40")
 SCENES = {  # name: (scale, before the map, map, after it)
     "hub": (0.80, "", "vrstart", "setpos -1200 -1310 48 0 90 0;wait30"),

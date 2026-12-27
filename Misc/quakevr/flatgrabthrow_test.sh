@@ -1,6 +1,6 @@
 #!/bin/bash
 # flatgrabthrow_test.sh <agent> -- end-to-end automated tests for flatscreen unified Throw / Drop on B
-# (vr_flat_key_throw, tap < vr_flat_throw_tap_time drops / releases stuck blade, hold throws) and Grab / Pull on H
+# (vr_flat_key_throw, tap < vr_flat_throw_tap_time drops / releases stuck blade, hold throws) and Grab on H
 # (vr_flat_key_pull, uses every available empty hand to grab crates, active/shoved ragdolls and gibs; Toggle default
 # vr_flat_grab_hold 0 and Hold mode vr_flat_grab_hold 1). flathold2: big props (crates, explosive boxes; vr_flat_grab_drag_mass)
 # dragged by their surface with the hands drawn on it, small ones (a health box, a rock, a gib) in the hand as a force grab's,

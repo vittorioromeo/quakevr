@@ -2126,6 +2126,7 @@ void gridCacheWorldCheck()
     {
         gridCacheCell = grid.cell;
         gridCache.clear();
+        gridCache.reserve(128);
         gridEviction        = {};
         gridCacheWorld      = cl.worldmodel;
         gridCacheGeneration = worldGeneration();

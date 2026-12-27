@@ -30,7 +30,9 @@ struct qgv_vr_enemyshove
 	float VR_MELEE_RIBS_; // 712
 	int _713[1048];
 	float cvarh_vr_agrunt_shove; // 1761
-	int _1762[705];
+	int _1762[494];
+	float cvarh_vr_dmg_gun_bash; // 2256
+	int _2257[210];
 	float cvarh_vr_enemy_melee_arc_debug; // 2467
 	int _2468[8];
 	float cvarh_vr_enemy_shove; // 2476

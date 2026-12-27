@@ -139,6 +139,8 @@ struct Scene
     glm::vec3                   gunOff{0.f}, gunHalf{0.f}; // its box's middle from its wrist, the hand's axes (m)
     glm::quat                   gunTurn{1.f, 0.f, 0.f, 0.f};
     float                       thickU{0.f}, thickL{0.f}; // its upper arm's and forearm's (m)
+    float                       give{0.f};  // m: its gun may go this deep into its body (its middle line never)
+    float                       graze{0.f}; // ... and its shot graze it as deep
     float                       floor{-1e30f};
     float                       swing{0.f};                  // the cost of each radian its arm has to swing
     glm::vec3                   up{0.f, 0.f, 1.f}, mid{0.f}; // (its body turned about `mid`: up as it is for it then)
@@ -209,8 +211,9 @@ struct Judged
 
     // Its box as two rows of balls along it (its height is mostly more than its breadth), then the shot's first way.
     const bool  tall   = k.gunHalf.z >= k.gunHalf.y;
-    const float thin   = tall ? k.gunHalf.y : k.gunHalf.z;
-    const float spread = (tall ? k.gunHalf.z : k.gunHalf.y) - thin;
+    const float half   = tall ? k.gunHalf.y : k.gunHalf.z;
+    const float spread = (tall ? k.gunHalf.z : k.gunHalf.y) - half;
+    const float thin   = za::max(half - k.give, 0.f); // (against its body: the floor gives nothing)
     const float reach  = glm::length(k.gunHalf) + planMargin;
     float       worst = 0.f, sum = 0.f;
     const auto  add = [&](float gap, float weight)
@@ -226,8 +229,8 @@ struct Judged
         for (int i = 0; i < gunAlong; i++)
         {
             const float     f    = -1.f + 2.f * static_cast<float>(i) / static_cast<float>(gunAlong - 1);
-            const glm::vec3 ball = row + turn * glm::vec3{f * za::max(k.gunHalf.x - thin, 0.f), 0.f, 0.f};
-            float           gap  = over(ball) - thin - k.floor;
+            const glm::vec3 ball = row + turn * glm::vec3{f * za::max(k.gunHalf.x - half, 0.f), 0.f, 0.f};
+            float           gap  = over(ball) - half - k.floor;
             for (int q = 0; q < k.n; q++)
             {
                 const Obstacle& c = k.body[static_cast<za::SizeT>(q)];
@@ -250,7 +253,7 @@ struct Judged
         {
             gap = za::min(gap, gapTo(k.body[static_cast<za::SizeT>(q)], ball));
         }
-        add(gap, 0.5f);
+        add(gap + k.graze, 0.5f);
     }
     // Its arm, as thick as it is, out of its trunk, legs and head and over the floor: it can't go where its body is
     // (planned folded into its chest, it lay against it 45 degrees short, its gun as far off you).
@@ -266,7 +269,7 @@ struct Judged
                 gap = za::min(gap, gapTo(c, ball) - thick);
             }
         }
-        const float in = za::clamp((armMargin - gap) / planMargin, 0.f, 4.f);
+        const float in = za::clamp((za::max(armMargin - k.give, 0.f) - gap) / planMargin, 0.f, 4.f);
         arm += in * in * (upper ? 0.5f : 1.f);
     };
     limb(k.shoulder + (elbow - k.shoulder) * 0.65f, k.thickU, true);
@@ -338,6 +341,8 @@ struct Judged
     k.gunOff             = glm::inverse(qh) * (c.gunMid - worldPoint(p, k.hand, p.rig->bones[k.hand].pivot));
     k.gunTurn            = glm::normalize(glm::inverse(qh) * c.gunTurn);
     k.gunHalf            = c.gunHalf;
+    k.give               = c.gunGive;
+    k.graze              = c.gunGraze;
     k.thickU             = thickOf(p, k.u);
     k.thickL             = thickOf(p, k.lo);
     k.swing              = vr_raggoals_gun_plan_swing.value;

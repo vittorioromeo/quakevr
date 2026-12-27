@@ -1724,7 +1724,7 @@ vr_flat_grenade|1|Locomotion|Quick Grenade (G)|Advanced Settings > Movement > Lo
 vr_flat_grenade_arm_mode|1|Locomotion|Quick Grenade Fire Button|Advanced Settings > Movement > Locomotion > Quick Grenade Fire Button
 vr_flat_swap_anim|1|Locomotion|Hand Swap Animation|Advanced Settings > Movement > Locomotion > Hand Swap Animation
 vr_flat_grab_preview|1|Locomotion|Force Grab Preview|Advanced Settings > Movement > Locomotion > Force Grab Preview
-vr_flat_grab_hold|1|Locomotion|Grab / Pull Key|Advanced Settings > Movement > Locomotion > Grab / Pull Key
+vr_flat_grab_hold|1|Locomotion|Grab Key|Advanced Settings > Movement > Locomotion > Grab Key
 vr_flat_drag_slowdown|1|Locomotion|Heavy Drag Slowdown|Advanced Settings > Movement > Locomotion > Heavy Drag Slowdown
 vr_flat_overhand_both|1|Locomotion|Quick Melee: Both Fists|Advanced Settings > Movement > Locomotion > Quick Melee: Both Fists
 vr_flat_1h_dagger|1|Locomotion|Daggers One-Handed|Advanced Settings > Movement > Locomotion > Daggers One-Handed
@@ -5455,33 +5455,33 @@ vr_flat_throw_up|2|Tunables|Throw: Above Aim|Advanced Settings > Debug > Tunable
 vr_flat_throw_spin|2|Tunables|Throw: Spin|Advanced Settings > Debug > Tunables > Throw: Spin
 vr_flat_throw_spin_time|2|Tunables|Throw: Blade Arrives First|Advanced Settings > Debug > Tunables > Throw: Blade Arrives First
 vr_flat_throw_release_pitch|2|Tunables|Throw: Release Pitch|Advanced Settings > Debug > Tunables > Throw: Release Pitch
-vr_flat_grab_reach|2|Tunables|Grab / Pull: Reach|Advanced Settings > Debug > Tunables > Grab / Pull: Reach
-vr_flat_grab_catch_window|2|Tunables|Grab / Pull: Catch Window|Advanced Settings > Debug > Tunables > Grab / Pull: Catch Window
-vr_flat_grab_catch_reach|2|Tunables|Grab / Pull: Catch Reach|Advanced Settings > Debug > Tunables > Grab / Pull: Catch Reach
-vr_flat_grab_drag_mass|2|Tunables|Grab / Pull: Drag From Mass|Advanced Settings > Debug > Tunables > Grab / Pull: Drag From Mass
-vr_flat_grab_drag_force|2|Tunables|Grab / Pull: Drag Force|Advanced Settings > Debug > Tunables > Grab / Pull: Drag Force
-vr_flat_grab_drag_lift|2|Tunables|Grab / Pull: Drag Lift|Advanced Settings > Debug > Tunables > Grab / Pull: Drag Lift
-vr_flat_grab_drag_hertz|2|Tunables|Grab / Pull: Drag Stiffness|Advanced Settings > Debug > Tunables > Grab / Pull: Drag Stiffness
-vr_flat_grab_drag_letgo|2|Tunables|Grab / Pull: Drag Let Go|Advanced Settings > Debug > Tunables > Grab / Pull: Drag Let Go
-vr_flat_grab_push|2|Tunables|Grab / Pull: Push Held Props|Advanced Settings > Debug > Tunables > Grab / Pull: Push Held Props
-vr_flat_grab_repose|2|Tunables|Grab / Pull: Hands Find Better Holds|Advanced Settings > Debug > Tunables > Grab / Pull: Hands Find Better Holds
-vr_flat_grab_repose_time|2|Tunables|Grab / Pull: Better Hold Check|Advanced Settings > Debug > Tunables > Grab / Pull: Better Hold Check
-vr_flat_grab_repose_angle|2|Tunables|Grab / Pull: Better Hold Turn|Advanced Settings > Debug > Tunables > Grab / Pull: Better Hold Turn
-vr_flat_grab_repose_ease|2|Tunables|Grab / Pull: Better Hold Ease|Advanced Settings > Debug > Tunables > Grab / Pull: Better Hold Ease
-vr_flat_grab_push_force|2|Tunables|Grab / Pull: Push Strength|Advanced Settings > Debug > Tunables > Grab / Pull: Push Strength
-vr_flat_grab_push_mass|2|Tunables|Grab / Pull: Push Mass|Advanced Settings > Debug > Tunables > Grab / Pull: Push Mass
-vr_flat_grab_push_angle|2|Tunables|Grab / Pull: Push Max Angle|Advanced Settings > Debug > Tunables > Grab / Pull: Push Max Angle
-vr_flat_grab_cone|2|Tunables|Grab / Pull: Cone|Advanced Settings > Debug > Tunables > Grab / Pull: Cone
-vr_flat_grab_carry_dist|2|Tunables|Grab / Pull: Carry Distance|Advanced Settings > Debug > Tunables > Grab / Pull: Carry Distance
-vr_flat_grab_reach_time|2|Tunables|Grab / Pull: Reach Time|Advanced Settings > Debug > Tunables > Grab / Pull: Reach Time
-vr_flat_grab_back_time|2|Tunables|Grab / Pull: Back Time|Advanced Settings > Debug > Tunables > Grab / Pull: Back Time
-vr_flat_grab_reach_fwd|2|Tunables|Grab / Pull: Reach Forward|Advanced Settings > Debug > Tunables > Grab / Pull: Reach Forward
-vr_flat_grab_reach_out|2|Tunables|Grab / Pull: Reach Out|Advanced Settings > Debug > Tunables > Grab / Pull: Reach Out
-vr_flat_grab_reach_down|2|Tunables|Grab / Pull: Reach Down|Advanced Settings > Debug > Tunables > Grab / Pull: Reach Down
-vr_flat_grab_hold_fwd|2|Tunables|Grab / Pull: Hold Forward|Advanced Settings > Debug > Tunables > Grab / Pull: Hold Forward
-vr_flat_grab_hold_out|2|Tunables|Grab / Pull: Hold Out|Advanced Settings > Debug > Tunables > Grab / Pull: Hold Out
-vr_flat_grab_hold_down|2|Tunables|Grab / Pull: Hold Down|Advanced Settings > Debug > Tunables > Grab / Pull: Hold Down
-vr_flat_grab_ragdoll_throw|2|Tunables|Grab / Pull: Ragdoll Throw Scale|Advanced Settings > Debug > Tunables > Grab / Pull: Ragdoll Throw Scale
+vr_flat_grab_reach|2|Tunables|Grab: Reach|Advanced Settings > Debug > Tunables > Grab: Reach
+vr_flat_grab_catch_window|2|Tunables|Grab: Catch Window|Advanced Settings > Debug > Tunables > Grab: Catch Window
+vr_flat_grab_catch_reach|2|Tunables|Grab: Catch Reach|Advanced Settings > Debug > Tunables > Grab: Catch Reach
+vr_flat_grab_drag_mass|2|Tunables|Grab: Drag From Mass|Advanced Settings > Debug > Tunables > Grab: Drag From Mass
+vr_flat_grab_drag_force|2|Tunables|Grab: Drag Force|Advanced Settings > Debug > Tunables > Grab: Drag Force
+vr_flat_grab_drag_lift|2|Tunables|Grab: Drag Lift|Advanced Settings > Debug > Tunables > Grab: Drag Lift
+vr_flat_grab_drag_hertz|2|Tunables|Grab: Drag Stiffness|Advanced Settings > Debug > Tunables > Grab: Drag Stiffness
+vr_flat_grab_drag_letgo|2|Tunables|Grab: Drag Let Go|Advanced Settings > Debug > Tunables > Grab: Drag Let Go
+vr_flat_grab_push|2|Tunables|Grab: Push Held Props|Advanced Settings > Debug > Tunables > Grab: Push Held Props
+vr_flat_grab_repose|2|Tunables|Grab: Hands Find Better Holds|Advanced Settings > Debug > Tunables > Grab: Hands Find Better Holds
+vr_flat_grab_repose_time|2|Tunables|Grab: Better Hold Check|Advanced Settings > Debug > Tunables > Grab: Better Hold Check
+vr_flat_grab_repose_angle|2|Tunables|Grab: Better Hold Turn|Advanced Settings > Debug > Tunables > Grab: Better Hold Turn
+vr_flat_grab_repose_ease|2|Tunables|Grab: Better Hold Ease|Advanced Settings > Debug > Tunables > Grab: Better Hold Ease
+vr_flat_grab_push_force|2|Tunables|Grab: Push Strength|Advanced Settings > Debug > Tunables > Grab: Push Strength
+vr_flat_grab_push_mass|2|Tunables|Grab: Push Mass|Advanced Settings > Debug > Tunables > Grab: Push Mass
+vr_flat_grab_push_angle|2|Tunables|Grab: Push Max Angle|Advanced Settings > Debug > Tunables > Grab: Push Max Angle
+vr_flat_grab_cone|2|Tunables|Grab: Cone|Advanced Settings > Debug > Tunables > Grab: Cone
+vr_flat_grab_carry_dist|2|Tunables|Grab: Carry Distance|Advanced Settings > Debug > Tunables > Grab: Carry Distance
+vr_flat_grab_reach_time|2|Tunables|Grab: Reach Time|Advanced Settings > Debug > Tunables > Grab: Reach Time
+vr_flat_grab_back_time|2|Tunables|Grab: Back Time|Advanced Settings > Debug > Tunables > Grab: Back Time
+vr_flat_grab_reach_fwd|2|Tunables|Grab: Reach Forward|Advanced Settings > Debug > Tunables > Grab: Reach Forward
+vr_flat_grab_reach_out|2|Tunables|Grab: Reach Out|Advanced Settings > Debug > Tunables > Grab: Reach Out
+vr_flat_grab_reach_down|2|Tunables|Grab: Reach Down|Advanced Settings > Debug > Tunables > Grab: Reach Down
+vr_flat_grab_hold_fwd|2|Tunables|Grab: Hold Forward|Advanced Settings > Debug > Tunables > Grab: Hold Forward
+vr_flat_grab_hold_out|2|Tunables|Grab: Hold Out|Advanced Settings > Debug > Tunables > Grab: Hold Out
+vr_flat_grab_hold_down|2|Tunables|Grab: Hold Down|Advanced Settings > Debug > Tunables > Grab: Hold Down
+vr_flat_grab_ragdoll_throw|2|Tunables|Grab: Ragdoll Throw Scale|Advanced Settings > Debug > Tunables > Grab: Ragdoll Throw Scale
 vr_flat_empty_fwd|2|Tunables|Empty Hand Forward|Advanced Settings > Debug > Tunables > Empty Hand Forward
 vr_flat_empty_down|2|Tunables|Empty Hand Down|Advanced Settings > Debug > Tunables > Empty Hand Down
 vr_flat_empty_out|2|Tunables|Empty Hand Out|Advanced Settings > Debug > Tunables > Empty Hand Out
@@ -6514,6 +6514,10 @@ vr_walljump_dust_count|2|Tunables|Dust Puff: Motes|Advanced Settings > Debug > T
 vr_walljump_dust_size|2|Tunables|Dust Puff: Size|Advanced Settings > Debug > Tunables > Dust Puff: Size
 vr_walljump_dust_speed|2|Tunables|Dust Puff: Drift|Advanced Settings > Debug > Tunables > Dust Puff: Drift
 vr_walljump_dust_life|2|Tunables|Dust Puff: Time|Advanced Settings > Debug > Tunables > Dust Puff: Time
+vr_agrunt_ragfire_overlap|2|Tunables|Ragfire: Own Body Overlap|Advanced Settings > Debug > Tunables > Ragfire: Own Body Overlap
+vr_agrunt_ragfire_graze|2|Tunables|Ragfire: Own Body Graze|Advanced Settings > Debug > Tunables > Ragfire: Own Body Graze
+vr_agrunt_ragfire_time|2|Tunables|Ragfire: Pistol Time Down|Advanced Settings > Debug > Tunables > Ragfire: Pistol Time Down
+vr_agrunt_ragfire_pistol|2|Tunables|Ragfire: Pistol Fire Rate|Advanced Settings > Debug > Tunables > Ragfire: Pistol Fire Rate
 vr_agrunt_ragfire_downmax|2|Tunables|Ragfire: Most Time Down|Advanced Settings > Debug > Tunables > Ragfire: Most Time Down
 vr_grass_bend|2|Tunables|Bend: Strength|Advanced Settings > Debug > Tunables > Bend: Strength
 vr_grass_bend_max|2|Tunables|Bend: Most|Advanced Settings > Debug > Tunables > Bend: Most

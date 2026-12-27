@@ -811,10 +811,12 @@ bool soundLoops_(int num)
 // verdict). `vr_snd_loops client` and `vr_snd_loops clientcheck <label> [most] [least]`: the same of the loops this
 // client plays (its sound on: the tests' -Sound; a remote client too: these and `end` need no server); `heardcheck
 // <label> [most] [least] [name]`: of those (with `name` in their sample's) that are heard now (a loop held while the
-// world stands plays on, silent: vr_soundmix.cpp). `vr_snd_loops load <label> <players> <taps> [send]`: the reliable
-// bytes of that many players each pressing and letting go a looping weapon's trigger <taps> times in one server frame
-// (written, measured, taken back: nothing is sent; `send`: kept, every client reads them: a remote client must end with
-// no loop, mp_test.py doorloop), PASS when they fit the frame's reliable buffer and a client's message.
+// world stands plays on, silent: vr_soundmix.cpp); `placecheck <label> [most] [least] [name]`: of those, the ones
+// within 80 units of the entity that plays them, as this client sees it now. `vr_snd_loops load <label> <players>
+// <taps> [send]`: the reliable bytes of that many players each pressing and letting go a looping weapon's trigger
+// <taps> times in one server frame (written, measured, taken back: nothing is sent; `send`: kept, every client reads
+// them: a remote client must end with no loop, mp_test.py doorloop), PASS when they fit the frame's reliable buffer and
+// a client's message.
 void soundLoops_f()
 {
     SoundLoops&       s    = soundLoops;
@@ -825,7 +827,8 @@ void soundLoops_f()
         s.tally.reset();
         return;
     }
-    if (!ZA_STRCMP(what, "client") || !ZA_STRCMP(what, "clientcheck") || !ZA_STRCMP(what, "heardcheck"))
+    if (!ZA_STRCMP(what, "client") || !ZA_STRCMP(what, "clientcheck") || !ZA_STRCMP(what, "heardcheck") ||
+        !ZA_STRCMP(what, "placecheck"))
     {
         if (const auto* local = clientworld::local())
             local->reportLoops(s.tally);
@@ -3064,6 +3067,10 @@ int qvr::server::forceGrabState(edict_t* ent, int hand)
     const int targetOfs = hand ? f.mainhand_fgtarget : f.offhand_fgtarget;
     const int lockedOfs = hand ? f.mainhand_fglocked : f.offhand_fglocked;
     const int pulledOfs = hand ? f.mainhand_fgpulled : f.offhand_fgpulled;
+    if (edict_t* r = entityField(ent, hand ? f.mainhand_reach : f.offhand_reach); r && !r->free)
+    {
+        return NUM_FOR_EDICT(r) * 4; // (H's hand on its way to it: state 0, none of the force grab's look)
+    }
     if (edict_t* p = entityField(ent, pulledOfs);
         p && !p->free && fieldFloatOr(p, f.fg_state, 0.f) == 1.f && entityField(p, f.fg_player) == ent &&
         fieldFloatOr(p, f.fg_hand, -1.f) == static_cast<float>(hand))

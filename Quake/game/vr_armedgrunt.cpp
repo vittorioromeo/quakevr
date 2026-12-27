@@ -261,6 +261,7 @@ constexpr game::StrImm its_fists {71505}; // "its fists"
 constexpr game::StrImm its_flare_gun_gone_takes_its {71528}; // "its flare gun gone: takes its %s (%g in reserve)"
 constexpr game::StrImm its_reach_for_a_weapon_cut {71485}; // "its reach for a weapon cut short: it stays on the floor"
 constexpr game::StrImm its_s_in_the_way_1f {71499}; // "its %s in the way %.1f s: fires anyway"
+constexpr game::StrImm gunclick_wav {54712}; // "gunclick.wav"
 constexpr game::StrImm its_second_gun_spent_thrown_away {71511}; // "its second gun spent: thrown away"
 constexpr game::StrImm its_stowed_s_dropped {71529}; // "its stowed %s dropped"
 constexpr game::StrImm its_weapon_gone {71486}; // "its weapon gone"
@@ -1173,6 +1174,96 @@ static float VR_AG_GiveUpFrom (Ent g_)
 	return g_->vr_ag_gunaxe && b ? qbi::max_ (from, qc::VR_AGR_GunFrom (g_)) : from;
 }
 
+// Its shove has pushed its enemy off (launchershove, his words 2026-12-26: "after a successful shove the grunt should try hard
+// to get in ranged attack range, and only if the player gets close again then he should step up and perform another shove"):
+// from now till it fires it makes for its gun's distance (VR_AG_GetAway) and shoves only an enemy really in its reach.
+void VR_AG_ShoveLanded (Ent g_)
+{
+	QCPP_VM ();
+	if (g_->vr_ag == 0.0f || !g_->vr_ag_prop || qc::VR_AG_HasRanges (g_->vr_ag_wid) == 0.0f)
+	{
+		return;
+	}
+	g_.set (&qfields::vr_ag_away, G->time);
+	g_.set (&qfields::vr_ag_away_far, 0.0f);
+	g_.set (&qfields::vr_ag_away_grew, G->time);
+	g_.set (&qfields::vr_ag_rush_till, 0.0f);
+	g_.set (&qfields::vr_ag_idle_at, G->time);
+	g_.set (&qfields::attack_finished, qbi::min_ (g_->attack_finished, G->time)); // (its gun: at once, far enough off)
+}
+
+// Called each step of its run while it gets away. True: it can't (no further from its enemy for vr_agrunt_away_patience
+// seconds and too near for its gun still); there, but with no shot for long, its ordinary patience goes on.
+static bool VR_AG_AwayOver (Ent g_)
+{
+	QCPP_VM ();
+	constexpr float further = 8.0f, longest = 6.0f;
+	const float now = G->time;
+	if (qc::VR_AG_Ranges (g_, g_) == 0.0f || now > g_->vr_ag_away + longest)
+	{
+		g_.set (&qfields::vr_ag_away, 0.0f);
+		g_.set (&qfields::vr_ag_idle_at, now);
+		return false;
+	}
+	const float d = qbi::vlen (E (g_->enemy)->origin - g_->origin);
+	if (d > g_->vr_ag_away_far + further || d >= G->vr_ag_rmin || qc::visible (g_, g_->enemy) == 0.0f)
+	{
+		g_.set (&qfields::vr_ag_away_far, qbi::max_ (d, g_->vr_ag_away_far));
+		g_.set (&qfields::vr_ag_away_grew, now);
+	}
+	if (now <= g_->vr_ag_away_grew + qvr::vr_agrunt_away_patience.value)
+	{
+		return false;
+	}
+	g_.set (&qfields::vr_ag_away, 0.0f);
+	return true;
+}
+
+// A launcher's holder getting away: `step` (its run's) and more from its enemy, turned round where it has far to go, else
+// backwards with its gun on it, round what stands behind it. False: far enough, it may fire.
+static bool VR_AG_GetAway (Ent self, float step)
+{
+	QCPP_VM ();
+	constexpr float past = 10.0f, facing = 48.0f; // (VR_AG_Ranges' least is as far past it; its shove wants you ahead)
+	const glm::vec3 from = self->origin - E (self->enemy)->origin;
+	const float need = qc::VR_AG_MinRange (self->vr_ag_wid) + past - qbi::vlen (from); // (clear of its own blast, a tough one too)
+	if (need <= 0.0f)
+	{
+		return false;
+	}
+	self.set (&qfields::attack_finished, qbi::min_ (self->attack_finished, G->time)); // (a shot held back: no wait for the next)
+	const float yaw = bi::vectoyaw (from);
+	const float side = self->lefty != 0.0f ? 1.0f : -1.0f;
+	const bool turned = need > qvr::vr_agrunt_away_turn.value && qbi::vlen (from) > qc::VR_EnemyShove_Reach (self) + facing;
+	self.set (&qfields::ideal_yaw, bi::anglemod (turned ? yaw : yaw + 180.0f));
+	bi::ChangeYaw ();
+	const float far = step * qvr::vr_agrunt_away_speed.value;
+	if (G->time < self->vr_ag_away_till && qc::VR_AG_Walk (self, self->vr_ag_away_yaw, far) != 0.0f)
+	{
+		return true;
+	}
+	self.set (&qfields::vr_ag_away_till, 0.0f);
+	for (const float turn : {0.0f, 30.0f, -30.0f, 60.0f, -60.0f, 90.0f, -90.0f, 135.0f, -135.0f})
+	{
+		constexpr float along = 90.0f, kept = 0.8f; // (degrees; s)
+		if (qbi::fabs (turn) > along && qbi::vlen (from) < qc::VR_EnemyShove_Reach (self) + facing)
+		{
+			break; // (out of a corner past you: not into your arms)
+		}
+		const float way = yaw + turn * side;
+		if (qc::VR_AG_Walk (self, way, far) != 0.0f)
+		{
+			if (qbi::fabs (turn) >= along)
+			{
+				self.set (&qfields::vr_ag_away_yaw, way); // (that way on: not back into the corner on its next step)
+				self.set (&qfields::vr_ag_away_till, G->time + kept);
+			}
+			return true;
+		}
+	}
+	return true; // (hemmed in: it stands; VR_AG_AwayOver)
+}
+
 // Patience (ogrepress, his words 2026-12-24: "if nothing happens for some period because the player is too close, the Armed
 // Humanoid would realize that they cannot shoot and just go for melee and rush the player"): a gun in its hand, ready to
 // attack, its enemy in sight but too near for that gun (or its shot held back by its own blast) for vr_agrunt_patience
@@ -1183,6 +1274,14 @@ static void VR_AG_Patience (Ent g_)
 	const Ent e = g_->enemy;
 	const float now = G->time;
 	float after = qvr::vr_agrunt_patience.value;
+	if (g_->vr_ag_away > 0.0f)
+	{
+		if (!VR_AG_AwayOver (g_))
+		{
+			return;
+		}
+		g_.set (&qfields::vr_ag_idle_at, now - 60.0f); // (hemmed in, or you keep up with it: at you now)
+	}
 	if (qc::VR_AG_Rushing (g_))
 	{
 		const float d = qbi::vlen (E (e)->origin - g_->origin);
@@ -1976,6 +2075,10 @@ float VR_AG_ShoveClose (Ent self, Ent g_)
 	{
 		close = close * qc::VR_AM_Rush (E (g_)->vr_ag_kind); // (a launcher's holder: no further into its blast)
 	}
+	if (E (g_)->vr_ag_away > 0.0f)
+	{
+		close = 0.0f; // (it has shoved you off: only you really in its reach again)
+	}
 	t2 = qc::VR_EnemyShove_Reach (g_) + close;
 	t0 = t0 <= t2 || qc::VR_AG_Rushing (g_); // (out of patience: from any distance)
 	if (QI (t0))
@@ -2026,6 +2129,15 @@ float VR_AG_ShoveCloseIn (float dist)
 	bi::ChangeYaw ();
 	// float reach = VR_EnemyShove_Reach(self);
 	reach = qc::VR_EnemyShove_Reach (G->self);
+	if (d <= reach)
+	{
+		bi::ChangeYaw (); // (in its reach: about twice as fast)
+		if (qc::VR_EnemyShove_Check () != 0.0f)
+		{
+			G->vr_ag_close_shoves = G->vr_ag_close_shoves + 1.0f;
+			return G->TRUE_;
+		}
+	}
 	// float step = min(dist, d - (reach - 12)); // (into its reach, a little inside it)
 	step = qbi::min_ (dist, d - (reach - 12.0f));
 	// if(step > 0.5 && VR_AG_Walk(self.ideal_yaw, step))
@@ -2040,6 +2152,10 @@ float VR_AG_ShoveCloseIn (float dist)
 		G->vr_ag_close_steps = G->vr_ag_close_steps + 1.0f;
 		// self.vr_ag_rback = 0;
 		game::self ().set (&qfields::vr_ag_rback, 0.0f);
+		if (qc::VR_EnemyShove_Check () != 0.0f) // (in its reach now: at once)
+		{
+			G->vr_ag_close_shoves = G->vr_ag_close_shoves + 1.0f;
+		}
 		// return TRUE;
 		return G->TRUE_;
 	}
@@ -2117,6 +2233,11 @@ float VR_AG_WalkFire (Ent self, float dt, float firing)
 	yaw = bi::vectoyaw (QV (OFS_RETURN) - self->origin);
 	// float step = v * dt;
 	step = v * dt;
+	if (self->vr_ag_away > 0.0f && qc::VR_AG_MinRange (self->vr_ag_wid) > 0.0f)
+	{
+		// (its shove has pushed you off: backing off at its run till its shot, or you were in its blast again by then)
+		return qc::VR_AG_RangeStep (self, yaw + 180.0f, qc::VR_AM_RunStep (self, 0.0f) * dt * 10.0f);
+	}
 	// float side = self.lefty ? 1 : -1;
 	if (self->lefty != 0.0f)
 	{
@@ -3319,6 +3440,10 @@ Ent VR_AG_MakeProp (Ent g_, float wid, float flags, Ent inst)
 	Ent (p).set (&qfields::weaponinst, Ent (ternary));
 	// p.netname = VR_AG_NameOf(wid, flags, p.weaponinst);
 	Ent (p).set (&qfields::netname, qc::VR_AG_NameOf (wid, flags, E (p)->weaponinst));
+	if (wid == 14.0f)
+	{
+		g_.set (&qfields::vr_ag_saw_snd, 0.0f); // (a chainsaw's or a drill's own idle: none plays on a new prop yet)
+	}
 	// if(wid == WID_FLAREGUN)
 	if (wid == 30.0f)
 	{
@@ -5395,6 +5520,7 @@ void VR_AG_ShootProp (Ent p)
 	}
 	game::self ().set (&qfields::vr_ag_idle_at, G->time); // (it fires: VR_AG_Patience from here on)
 	game::self ().set (&qfields::vr_ag_rush_quit, 0.0f);
+	game::self ().set (&qfields::vr_ag_away, 0.0f);
 	// makevectors(self.handrot); // (VR_AG_BlastSafe's arc used the globals)
 	bi::makevectors (E (G->self)->handrot);
 	// float aid = WeaponIdToAmmoId(wid, p.weaponflags);
@@ -6135,11 +6261,44 @@ void vr_ag_hunt ()
 	// };
 }
 
+// Held gun `p` is empty with nothing to load it with: its holder pulls the trigger once more, the player's empty click, from
+// the gun, then lets go of it (launchershove, his words 2026-12-26: "it would be cool if the "dry fire" sound was played before
+// dropping it, as a hint to the player"). True: it clicked a moment ago, it may go now.
+bool VR_AG_DryFired (Ent p)
+{
+	QCPP_VM ();
+	constexpr float before = 0.25f, stale = 1.0f; // s (thinks are 0.1 apart: 0.3)
+	const float since = G->time - E (p)->vr_ag_dry_at;
+	if (E (p)->vr_ag_dry_at > 0.0f && since >= before && since < stale)
+	{
+		return true;
+	}
+	if (E (p)->vr_ag_dry_at <= 0.0f || since >= stale || since < 0.0f)
+	{
+		p.set (&qfields::vr_ag_dry_at, G->time);
+		qc::sound (p, G->cVR_OffHand, qstr::gunclick_wav, 1.0f, G->TRUE_); // (CHAN_AUTO, ATTN_NORM)
+	}
+	return false;
+}
+
 // vr_armedgrunt.qc:2442
 void VR_AG_AfterAttack ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AG_AfterAttack);
+	{
+		const Ent self = game::self ();
+		const Ent a = self->vr_ag_prop, b = self->vr_ag_prop2;
+		const bool dryB = !b || qc::VR_AG_Spent (b) == 0.0f || self->vr_ag_reserve2 > 0.0f || qc::VR_AG_DryFired (b);
+		const bool dryA = !a || qc::VR_AG_Spent (a) == 0.0f || self->vr_ag_reserve > 0.0f || qc::VR_AG_DryFired (a);
+		if (!dryA || !dryB)
+		{
+			qc::VR_ADGun_MonsterStreamEnd (self, self->vr_ag_wid, G->cVR_OffHand);
+			self.set (&qfields::think, G->VR_AG_AfterAttack); // (its gun still on you)
+			self.set (&qfields::nextthink, G->time + 0.1f);
+			return;
+		}
+	}
 	float reload, sideQ, ternary, sideP, ternary_77505;
 	int p, q, t0;
 	// self.vr_ag_aim = '0 0 0';
@@ -7220,20 +7379,8 @@ void VR_AG_TakeDone (Ent g_)
 		return;
 	}
 	agAmmoSyncStats ().spurned++;
-	qc::VR_AG_SpurnDrop (g_, p);
-	const float side = E (p)->vr_ag_left != 0.0f ? -1.0f : 1.0f;
-	if (second)
-	{
-		qc::VR_AG_Swap (g_);
-	}
-	bi::makevectors (E (g_)->angles);
-	qc::VR_AG_DropHeld (g_, ((G->v_right * (90.0f * side)) + (G->v_forward * 40.0f)) + glm::vec3 (0.0f, 0.0f, 120.0f));
 	qc::VR_AG_Log (game::Str (PR_SetEngineString ("took it empty, nothing to load it with: thrown away")));
-	if (!E (g_)->vr_ag_prop)
-	{
-		qc::VR_AG_DrawMain (g_); // (its own weapon, if it has one stowed: its flare gun's owner)
-	}
-	qc::vr_ag_run1 ();
+	qc::VR_AG_AfterAttack (); // (its click, then away with it: SpurnDrop, its own weapon if it has one stowed)
 }
 
 // vr_armedgrunt.qc:2738
@@ -7780,7 +7927,7 @@ float VR_AG_Seeking ()
 }
 
 // vr_armedgrunt.qc:2901
-void VR_AG_Run (float d)
+static void VR_AG_RunStep (float d)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AG_Run);
@@ -7930,7 +8077,7 @@ void VR_AG_Run (float d)
 	t0 = QI (explosive && safe);
 	if (t0)
 	{
-		t1 = G->time < E (G->self)->vr_ag_dodge_until;
+		t1 = G->time < E (G->self)->vr_ag_dodge_until && E (G->self)->vr_ag_away <= 0.0f; // (its shove, or off: below)
 	}
 	if (QF (t0) && t1)
 	{
@@ -7964,6 +8111,11 @@ void VR_AG_Run (float d)
 		// return; // (you up close: it steps in and shoves, not backing off: vr_agrunt_shove_close)
 		return;
 	}
+	if (explosive != 0.0f && E (G->self)->vr_ag_away > 0.0f &&
+	    qc::visible (game::self (), E (G->self)->enemy) != 0.0f && VR_AG_GetAway (game::self (), d))
+	{
+		return;
+	}
 	// if(explosive && visible(self.enemy) && vlen(self.enemy.origin - self.origin) < VR_AG_MinRange(self.vr_ag_wid))
 	if (explosive != 0.0f)
 	{
@@ -7978,7 +8130,7 @@ void VR_AG_Run (float d)
 		if (t1 && qc::VR_AG_Rushing (G->self))
 		{
 			// (out of patience, no blade: a blow with the gun, or on at you)
-			if (d1 < 60.0f && G->time >= E (G->self)->attack_finished)
+			if (d1 < 60.0f && G->time >= E (G->self)->attack_finished && G->time >= E (G->self)->vr_eshove_next)
 			{
 				QCALLD (E (G->self)->th_melee);
 				qc::SUB_AttackFinished (game::self (), 1.0f);
@@ -8039,7 +8191,7 @@ void VR_AG_Run (float d)
 		t0 = QI (qbi::vlen (E (E (G->self)->enemy)->origin - E (G->self)->origin) < 60.0f);
 		if (t0)
 		{
-			t1 = G->time >= E (G->self)->attack_finished;
+			t1 = G->time >= E (G->self)->attack_finished && G->time >= E (G->self)->vr_eshove_next;
 		}
 		if (QF (t0) && t1)
 		{
@@ -8054,6 +8206,28 @@ void VR_AG_Run (float d)
 	// ai_run(d);
 	qc::ai_run (d);
 	// };
+}
+
+// A step of its run; no step taken with its enemy by it (turning to it, its shove not ready, nowhere to go): it stands
+// (launchershove, his words 2026-12-26: "his running animation still plays while he's standing still in front of the player").
+void VR_AG_Run (float d)
+{
+	QCPP_VM ();
+	const Ent self = game::self ();
+	const glm::vec3 was = self->origin;
+	const int next = self->think.num ();
+	VR_AG_RunStep (d);
+	if (self.ed ()->free || self->think.num () != next || !self->enemy || !self->vr_ag_prop ||
+	    qc::VR_AG_HasRanges (self->vr_ag_wid) == 0.0f)
+	{
+		return; // (an attack begun, or no gun in its hands)
+	}
+	glm::vec3 to = E (self->enemy)->origin - self->origin;
+	to.z = 0.0f;
+	if (qbi::vlen (self->origin - was) < 0.5f && (self->vr_ag_away > 0.0f || qbi::vlen (to) <= VR_AG_RushFrom (self)))
+	{
+		self.set (&qfields::frame, qc::VR_AM_StandFrame (self, qbi::floor (G->time * 10.0f)));
+	}
 }
 
 // vr_armedgrunt.qc:2997
@@ -8516,6 +8690,10 @@ float VR_AG_CheckAttack ()
 	{
 		chance = 1.0f; // (its charge given up, you far enough again: back to its gun at once)
 	}
+	if (E (G->self)->vr_ag_away > 0.0f && (explosive != 0.0f || d >= G->vr_ag_rmin))
+	{
+		chance = 1.0f; // (its shove has pushed you off: far enough now)
+	}
 	// if(random() < chance)
 	t0 = qbi::random () < chance;
 	if (QI (t0))
@@ -8575,6 +8753,13 @@ void VR_AG_Missile ()
 		// VR_AGR_NativeAttack(); // (its own gun: its monster's own attack frames and shots, vr_armedrepl.qc)
 		qc::VR_AGR_NativeAttack ();
 		// return;
+		return;
+	}
+	if (E (G->self)->vr_ag_away > 0.0f && qc::VR_AG_MinRange (E (G->self)->vr_ag_wid) > 0.0f)
+	{
+		// (its shove has pushed you off, far enough now: its gun is on you already, no more raising it while you come back)
+		game::self ().set (&qfields::vr_ag_shots, 0.0f);
+		qc::vr_ag_atk3 ();
 		return;
 	}
 	// vr_ag_atk1();

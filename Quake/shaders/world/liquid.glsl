@@ -150,6 +150,25 @@ vec4 LiquidGatePicture(vec3 pos, vec3 facing, out float eye)
 }
 #endif
 
+// The hub's arch: a glow along the edge of its opening, all round it (GatePicture[3]: the portal's violet, how strong; 0:
+// no such gate): a, from its most at the stone to none GateGlowWidth further in, in the grain of the teleporter's texture,
+// swelling slowly. The opening as its stones leave it (vrstart_gen.py): straight sides, then seven flat voussoirs.
+vec4 GateGlow(vec3 pos, vec3 facing, vec3 tex)
+{
+	const float GateGlowWidth = 7.0, Stone = 3.14159265 / 7.0;
+	vec3 lo = GatePicture[1].xyz, hi = GatePicture[2].xyz;
+	if (GatePicture[3].w <= 0. || abs(facing.z) > 0.5 || any(lessThan(pos, lo - 2.0)) || any(greaterThan(pos, hi + 2.0)))
+		return vec4(0.);
+	vec3 size = hi - lo, off = abs(pos - 0.5 * (lo + hi));
+	float radius = 0.5 * max(size.x, size.y), across = size.x > size.y ? off.x : off.y;
+	float up = pos.z - (hi.z - radius), inside = radius - across; // up: over where the arch springs
+	if (up > 0.)
+		inside = radius * cos(0.5 * Stone) - length(vec2(across, up)) * cos(mod(atan(up, across), Stone) - 0.5 * Stone);
+	float k = clamp(1.0 - min(inside, pos.z - lo.z) / GateGlowWidth, 0.0, 1.0);
+	float grain = 0.8 + 0.6 * min(dot(tex, vec3(1.0)), 0.6), pulse = 0.88 + 0.12 * sin(Time * 1.5);
+	return vec4(GatePicture[3].rgb, min(k * k * grain * pulse, 1.0) * GatePicture[3].w);
+}
+
 // A liquid's colour: tex its texture, lit that lit (light: by how much, 1 Quake's full light), n the waves' normal and
 // facing the flat one (towards the eye), h the waves' height. alpha: its opacity, in and out. Water and slime are more
 // see-through looking down and reflect a dim room colour at grazing angles (fresnel), glinting where the waves face a
@@ -174,14 +193,15 @@ vec3 LiquidShade(vec3 tex, vec3 lit, vec3 light, vec3 pos, vec3 n, vec3 facing, 
 		if (through.a <= 0.)
 			through = LiquidGatePicture(pos, facing, eye); // QVR: the hub's, where it leads on another map
 #endif
+		vec4 rim = GateGlow(pos, facing, tex); // QVR: the hub's arch: its edge glows
 		if (through.a > 0.)
 		{
 			alpha = 1.0;
 			float nearFade = TeleportLook.z > 0. ? clamp(eye / TeleportLook.z, 0.0, 1.0) : 1.0; // QVR: gone at the crossing
-			return mix(shimmer, through.rgb, through.a * (1.0 - 0.12 * TeleportLook.y * nearFade));
+			return mix(mix(shimmer, through.rgb, through.a * (1.0 - 0.12 * TeleportLook.y * nearFade)), rim.rgb, rim.a);
 		}
-		alpha *= TeleportLook.y;
-		return shimmer;
+		alpha = mix(alpha * TeleportLook.y, 1.0, rim.a);
+		return mix(shimmer, rim.rgb, rim.a);
 	}
 	vec3 v = normalize(EyePos - pos);
 	float cosv = clamp(dot(n, v), 0.0, 1.0);

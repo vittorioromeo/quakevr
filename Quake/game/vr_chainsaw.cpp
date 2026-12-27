@@ -244,6 +244,19 @@ void VR_Saw_SoundsLive ()
 		// e = VR_NextPlayer(e);
 		e = bi::find (Ent (e), fld::classname, qstr::player).ofs ();
 	}
+	// The armed humanoids' and the ones let go running: a loaded game has no sounds, and a map's own ogres start theirs as
+	// it spawns, before anyone hears it.
+	for (Ent m = bi::nextent (G->world); m; m = bi::nextent (m))
+	{
+		if (m->vr_ag_saw_snd != 0.0f)
+		{
+			m.set (&qfields::vr_ag_saw_snd, 0.0f);
+		}
+		if (m->vr_saw_prop_on != 0.0f)
+		{
+			qc::sound (m, G->TRUE_, qc::VR_Saw_MonsterSound (m->weaponflags, 1.0f), 1.0f, G->TRUE_);
+		}
+	}
 	// }
 	// };
 }

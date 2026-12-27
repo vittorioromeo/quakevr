@@ -5306,6 +5306,12 @@ void VR_AGTest_Frame ()
 		qc::VR_AGGF_Frame ();
 		return;
 	}
+	// else if(t == 312) { VR_AGGS_Frame(); } // (groundshots: how many shots a downed gunner fires and lands: vr_armedgrunt_gunbody_test.cpp)
+	if (t == 312.0f)
+	{
+		qc::VR_AGGS_Frame ();
+		return;
+	}
 	// else if(t == 280) { VR_AGCG_Frame(); } // (corpsegrip: the grip on a gun on a corpse, or in its dead hand, takes the gun; a limb beyond its reach the limb: vr_corpsegun_test.cpp)
 	if (t == 280.0f)
 	{
@@ -5388,6 +5394,24 @@ void VR_AGTest_Frame ()
 	if (t >= 306.0f && t <= 308.0f)
 	{
 		qc::VR_AGBP_Frame (t);
+		return;
+	}
+	// else if(t == 309) { VR_AGFollow_Frame(); } // (followed: you walk after each kind with a launcher: vr_launchershove_test.cpp)
+	if (t == 309.0f)
+	{
+		qc::VR_AGFollow_Frame ();
+		return;
+	}
+	// else if(t == 310) { VR_AGDry_Frame(); } // (dryfire: the click before an empty gun is thrown away: vr_launchershove_test.cpp)
+	if (t == 310.0f)
+	{
+		qc::VR_AGDry_Frame ();
+		return;
+	}
+	// else if(t == 311) { VR_AGPlain_Frame(); } // (plainshove: id's grunt and enforcer wait, an armed grunt doesn't: vr_launchershove_test.cpp)
+	if (t == 311.0f)
+	{
+		qc::VR_AGPlain_Frame ();
 		return;
 	}
 	// else if(t == 271) { VR_AGDG_Frame(); } // (deathgun: a dying grunt holds its gun through an ordinary death, last shots, then lets go; sudden deaths drop it at once: vr_armedgrunt_deathgun_test.cpp)

@@ -802,6 +802,7 @@ void build(AoSeat& as)
     const bool            pooling  = vr_ao_jobs.value != 0.f && dynamic > 0.f && host_framecount > as.gatherSerialUntil;
     if (pooling)
     {
+        gathered.reserve(128); // Leave room for new visible entities as the camera moves.
         gathered.resize(static_cast<za::SizeT>(count));
         bool first = true;
         for (int i = 0; i < count; i++)

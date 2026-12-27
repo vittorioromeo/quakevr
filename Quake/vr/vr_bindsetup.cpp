@@ -1320,7 +1320,7 @@ void padTest_f()
         {"crouch / slide", &vr_flat_key_crouch, K_BBUTTON}, {"lie down", &vr_flat_key_prone, K_ABUTTON_ALT},
         {"reload", &vr_flat_key_reload, K_XBUTTON}, {"force grab", &vr_flat_key_grab, K_DPAD_RIGHT},
         {"shove", &vr_flat_key_shove, K_YBUTTON}, {"throw / drop", &vr_flat_key_throw, K_DPAD_LEFT},
-        {"use (grab / pull)", &vr_flat_key_pull, K_BBUTTON_ALT}, {"left weapon wheel", &vr_flat_key_cycle_left, K_LSHOULDER},
+        {"use (grab)", &vr_flat_key_pull, K_BBUTTON_ALT}, {"left weapon wheel", &vr_flat_key_cycle_left, K_LSHOULDER},
         {"right weapon wheel", &vr_flat_key_cycle_right, K_RSHOULDER}, {"holster menu", &vr_flat_key_holster_menu, K_LTHUMB},
         {"swap hands", &vr_flat_key_swap, K_YBUTTON_ALT}, {"flashlight", &vr_flat_key_flashlight, K_DPAD_UP},
         {"quick grenade", &vr_flat_key_grenade, K_DPAD_DOWN}, {"next ammo", &vr_flat_key_ammo, K_XBUTTON_ALT},

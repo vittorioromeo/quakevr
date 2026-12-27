@@ -10,7 +10,8 @@ struct qgv_vr_armedgrunt_gunbody_test
 	int _0[30];
 	game::Ent world; // 30
 	float time; // 31
-	int _32[27];
+	float frametime; // 32
+	int _33[26];
 	glm::vec3 v_forward; // 59
 	int _62[37438];
 	glm::vec3 vr_ag_df_fw; // 37500

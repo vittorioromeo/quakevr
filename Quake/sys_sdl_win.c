@@ -213,7 +213,19 @@ int Sys_ReplaceFile (const char *oldname, const char *newname)
 	// QVR END
 	UTF8ToWideString (oldname, oldnamew, countof (oldnamew));
 	UTF8ToWideString (newname, newnamew, countof (newnamew));
-	result = MoveFileExW (oldnamew, newnamew, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH) ? 0 : -1;
+	// QVR BEGIN: a reader without delete sharing can briefly block replacement of a cache entry.
+	// Retry the same atomic move. Never unlink the destination or rewrite the temp file.
+	for (DWORD delay = 1; ; delay *= 2)
+	{
+		result = MoveFileExW (oldnamew, newnamew, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH) ? 0 : -1;
+		if (result == 0)
+			break;
+		DWORD error = GetLastError ();
+		if (delay > 8 || (error != ERROR_ACCESS_DENIED && error != ERROR_SHARING_VIOLATION))
+			break;
+		Sleep (delay);
+	}
+	// QVR END
 	VR_FileCacheForgetMoved (oldname, newname); // QVR: the loading's listings of both directories, once moved (vr_fscache.cpp)
 	return result;
 }

@@ -1,5 +1,5 @@
 #!/bin/bash
-# grabrepose_test.sh <agent> -- flat play's Grab / Pull (H) hands laid on what they hold find a better place on it as it
+# grabrepose_test.sh <agent> -- flat play's Grab (H) hands laid on what they hold find a better place on it as it
 # moves and turns (his flat note 2026-11-30: "as I drag or move objects around and they rotate or move as they're being
 # grabbed, it feels like my hands also rotate and move a little bit too much with them. So I think they should smoothly and
 # periodically find another pose which is the best for that particular object as it's being dragged, and try to keep the

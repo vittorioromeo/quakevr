@@ -1,4 +1,4 @@
-"""flatsamehold_test.py -- a thing taken by H (Grab / Pull) is held, struck with and thrown as one force-grabbed
+"""flatsamehold_test.py -- a thing taken by H (Grab) is held, struck with and thrown as one force-grabbed
 (ROUND29 "flatgrab").
 
     python flatsamehold_test.py <agent> [--seeds n] [--shots folder] [--logs folder] [--read folder] [thing ...]

@@ -70,7 +70,7 @@ def hall(reference):
             "vr_leg_holster_model_enabled 1", "vr_ammo_pouch_show 0", scenes.HALL,
             "vr_debug_drawn_moves motion_nomatch" if reference else "reset vr_debug_drawn_moves",
             "vr_mock_hand main 0.15 1.35 -0.45 0 0 0", "vr_mock_hand off -0.2 1.35 -0.4 -40 40 60",
-            "wait30", "vr_physics_spawn monster_dog 180 0 0 90", "wait100", turn(0), "wait10",
+            "wait30", "vr_physics_spawn monster_dog 180 0 0 90 yaw", "wait100", turn(0), "wait10",
             f"vr_physics_bigpile {DENSE} 340 bricks", "wait40", "vr_ao_finish",
             probe("front"), watch("front"), turn(35), "wait", turn(55), probe("edge"),
             turn(90), "wait", turn(135), "wait", turn(180), "wait4", probe("away"), watch("away"),

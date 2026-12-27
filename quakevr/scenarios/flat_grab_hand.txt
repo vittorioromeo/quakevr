@@ -1,0 +1,9 @@
+# flat_grab_hand: H takes things by hand, each hand on its own side (handgrab; docs/vr-port/ROUND30.md)
+title Flat-screen: a rock and a brick at your feet, one on each side, to take with H
+map vrtesthall
+start 0 -288 25 90
+god
+notarget
+spawn "Rock" 34 -12
+spawn "Brick" 34 12
+hint Play with -flatscreenmode, both hands empty. Step up, look down at the one on the left and press H: the left hand reaches out and takes it. The one on the right goes to the right hand. H again lets go.

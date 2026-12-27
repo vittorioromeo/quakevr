@@ -106,6 +106,19 @@ constexpr double recentBlastTime = 0.6; // s: a blast this recent throws a ragdo
 
 namespace
 {
+// One that rolls over about its trunk to get up (ActiveClass::rolls): the knight and the enforcer, whose rises broke
+// the limits as the ogres' did (rise_test.sh), and the ogres, about its own line too. The others' were clean, and stay.
+[[nodiscard]] constexpr ActiveClass trunkRoller(const char* classname, ragactive::RollOver rolls = ragactive::RollOver::Trunk)
+{
+    ActiveClass c{classname, true};
+    c.rolls = rolls;
+    return c;
+}
+[[nodiscard]] constexpr ActiveClass ogre(const char* classname)
+{
+    return trunkRoller(classname, ragactive::RollOver::TrunkLine);
+}
+
 // AD support: AD's humanoids (vr_ad_rigs.inc: each rig a pelvis, chest, head and two-bone arms and legs; their get-ups
 // their deaths backwards, the zombie knight's and the mummy's their own falls; archive/ROUND22.md, "Active rigs for
 // AD's humanoids"); AD's own grunt, enforcer, point knight and zombie share Quake VR's classnames. Not the centurion
@@ -113,15 +126,16 @@ namespace
 // bone, nothing to stand or stagger on).
 constexpr ActiveClass activeClasses[] =
     {{"monster_army", true},
-     {"monster_enforcer", true},
-     {"monster_knight", true},
+     trunkRoller("monster_enforcer"),
+     trunkRoller("monster_knight"),
      // clang-format off
-    {"monster_hell_knight", true}, {"monster_ogre", true}, {"monster_ogre_marksman", true}, {"monster_zombie", false},
+    {"monster_hell_knight", true}, ogre("monster_ogre"), ogre("monster_ogre_marksman"),
+    {"monster_zombie", false},
     {"monster_army_grenade", true}, {"monster_army_plasma", true}, {"monster_army_rocket", true},
     {"monster_defender", true}, {"monster_eliminator", true}, {"monster_pyro", true}, {"monster_fumigator", true},
     {"monster_dcrossbow", true}, {"monster_dfury", true}, {"monster_dguard", true}, {"monster_dknight", true},
     {"monster_dsergeant", true}, {"monster_zombiek", false}, {"monster_mummy", false}, {"monster_death_lord", true},
-    {"monster_death_guard", true}, {"monster_deflector", true}, {"monster_ogre_flak", true},
+    {"monster_death_guard", true}, {"monster_deflector", true}, ogre("monster_ogre_flak"),
     {"monster_dprince", true}, // (the Dark Prince: the death knight's mesh and rig, AdDprince)
              // clang-format on
              // The other Mini Bosses (Monster Groups): the minotaur (its rig a spine between pelvis and chest, AdMinotaur) and
@@ -3175,7 +3189,9 @@ void driveActive(Slot& s, float dt)
     }
     if (r.active.on && r.active.aim.on)
     {
-        c.gunHand = ragdollGunBox(r, c.gunMid, c.gunHalf, c.gunTurn);
+        c.gunHand  = ragdollGunBox(r, c.gunMid, c.gunHalf, c.gunTurn);
+        c.gunGive  = gunGive(r);
+        c.gunGraze = gunGraze(r);
     }
     if (const ragtest::Force* f = ragtest::forced(r.num); f && f->grab)
     {

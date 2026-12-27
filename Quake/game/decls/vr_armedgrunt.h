@@ -362,6 +362,8 @@ AgAmmoSyncStats& agAmmoSyncStats ();
 void VR_AG_TakeDone (game::Ent g); // (a take's last frame: reload first, throw away, or on)
 float VR_AG_Spurned (game::Ent g, game::Ent w); // (w: a weapon lying whose record g knows empty: not taken while so)
 void VR_AG_SpurnNote (game::Ent g, game::Ent inst); // (agdrop: g knows the gun of record inst empty)
+void VR_AG_ShoveLanded (game::Ent g); // (launchershove: its shove has pushed you off: to its gun's distance now)
+bool VR_AG_DryFired (game::Ent p); // (launchershove: held gun p, empty, has clicked a moment ago; else it clicks now)
 void VR_AG_SpurnDrop (game::Ent g, game::Ent p); // (agdrop: g drops its held p empty: it and monsters in sight know)
 void VR_AGAS_Frame (); // (vr_ammosync_test.cpp: hand-written, vr_agrunt_test 278)
 void VR_AGDrop_Frame (); // (vr_agdrop_test.cpp: hand-written, vr_agrunt_test 279)
@@ -389,8 +391,10 @@ void VR_HUMS_Frame (); // (vr_humscheme_test.cpp: hand-written)
 void VR_AGCG_Frame (); // (vr_corpsegun_test.cpp: hand-written)
 void VR_AGGG_Frame (); // (vr_armedgrunt_ghostgun_test.cpp: hand-written)
 void VR_AGRS_Frame (); // (vr_armedgrunt_ragspring_test.cpp: hand-written)
+float VR_AG_RagFireTime (game::Ent g); // (vr_armedgrunt_ragfire.cpp: how much longer a pistol's owner stays down)
 void VR_AGGB_Frame (); // (vr_armedgrunt_gunbody_test.cpp: hand-written)
 void VR_AGGF_Frame (); // (... its falls: test 284)
+void VR_AGGS_Frame (); // (... its shots while down: test 312)
 void VR_AGGL_Frame (); // (vr_gunlevel_test.cpp: hand-written)
 void VR_AGID_Frame (); // (vr_infectdog_test.cpp: hand-written)
 void VR_AGOS_Frame (); // (vr_ogresaw_test.cpp: hand-written)
@@ -405,6 +409,9 @@ void VR_AGPress_Frame ();
 void VR_AGGive_Frame ();
 void VR_AGShots_Frame ();
 void VR_AGPG_Frame ();
+void VR_AGFollow_Frame (); // (vr_launchershove_test.cpp: hand-written)
+void VR_AGDry_Frame ();
+void VR_AGPlain_Frame ();
 void VR_AGBP_Frame (float); // (vr_agbodypose_test.cpp: hand-written)
 void VR_BulletOrigin_Frame (); // (vr_bulletorigin_test.cpp: hand-written)
 void VR_AG_RagFire (game::Ent, game::Ent);

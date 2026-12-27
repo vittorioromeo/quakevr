@@ -857,7 +857,7 @@ struct LimbHold
     glm::mat4           toWorld{1.f};             // drawn there
     bool tug{false};  // a tug-of-war's hold: the hand on the weapon in the limb's hand (box3d::RagdollHold)
     bool drag{false}; // a big prop dragged by its surface (box3d::PropDragHold; num the prop, part -1)
-    bool kept{false}; // a limb held by flat-screen Grab / Pull, kept at the grab's arm (box3d::RagdollHold)
+    bool kept{false}; // a limb held by flat-screen Grab, kept at the grab's arm (box3d::RagdollHold)
 };
 [[nodiscard]] bool limbHold(int hand, LimbHold& out);
 
@@ -909,7 +909,8 @@ struct LimbEase
     bool        layHas{false};
     glm::vec3   layDrawnLocal{0.f}; // the laid hand's place last frame (the thing's frame), while layDrawnHas
     bool        layDrawnHas{false};
-    bool clamped{false}; // (the probe) the hand held short of where it is laid this frame (at the hold's farthest)
+    glm::vec3 layWorld{0.f}; // where the hand is, laid on the thing, while layHas (the other hand's choice: not across it)
+    bool clamped{false};     // (the probe) the hand held short of where it is laid this frame (at the hold's farthest)
     bool layForce{false}; // (vr_flat_grab_repose_probe move) weighed next frame, the best other place taken whatever it saves
     // (vr_flat_grab_repose_probe, read and cleared by it) while laid and fully drawn on: frames, re-poses, the hand's
     // turn off its hold pose at most (degrees), its palm's facing away from the eyes at least and summed (dot), its
