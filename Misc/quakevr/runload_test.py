@@ -136,6 +136,14 @@ same(g.do("load logs/runload_old", LOADED), ("3", "1", "1", "3"), "old: a save w
 
 # ---- the program started again
 g.do("load logs/runload_a", LOADED)
+for number in (16777215, 14503935):  # (the biggest, and an odd one over 2^23: a rounded read makes it another run's)
+    with open(SAVES + "logs/runload_n.sav", "w", encoding="latin1", newline="") as f:
+        f.write(re.sub(r"// qvr_settings \d+", "// qvr_settings %d" % number, text, count=1))
+    got = g.do("load logs/runload_n;wait30;save logs/runload_n", LOADED)
+    with open(SAVES + "logs/runload_n.sav", encoding="latin1") as f:
+        saved = re.search(r"// qvr_settings (\d+)", f.read())
+    check(got[4] == str(number) and bool(saved) and saved.group(1) == got[4], "a run's number read back exactly: %s" % got[4])
+g.do("load logs/runload_a", LOADED)
 g.do("vr_reload_mode 2;wait5;writeconfig %s" % CFG)
 g.quit()
 g = Game("two", "exec %s;" % CFG)

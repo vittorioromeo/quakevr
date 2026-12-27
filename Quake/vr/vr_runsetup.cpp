@@ -116,7 +116,7 @@ void onSettingsId(cvar_t* var)
 {
     if (var->value > 0.f)
     {
-        runsetupState.settingsId = cvarInt(*var);
+        runsetupState.settingsId = static_cast<int>(var->value); // (whole, up to 24 bits: cvarInt would round it)
     }
     else if (runsetupState.settingsId > 0) // (Reset All: the run being played is still the same one)
     {
