@@ -294,3 +294,88 @@ The earlier H3 captures were made before changes to the test hall and the portal
 * In both comparisons the four remaining differences were the front and side views of the hub portal in each eye. The images showed the new portal rim and lighting. Repeating the portal and loading tests against f430d6cab4, which already includes that change, passed 10 of 10 pictures on each path. This accounts for all 602 captures using two reference versions.
 
 The eight core self-test groups passed on Windows, the mobile profile and Linux lavapipe. On Linux the window test also passed loss and recreation of the surface, and three screenshots matched the corner checks. The Windows validation run captured 61 images in 12 scenes. All 12 reported zero errors under the existing message filter. One temporal scene counted 4,630 heuristic depth/stencil and model-position overlaps separately. Android ThinLTO passed all 37 package checks. The Android package was built for local headset measurement.
+
+## Desktop with the HD texture pack
+
+These are the checkout builds with the same local game files, 727 HD assets and the same saved graphics configuration. The tests used an isolated copy with configuration writes disabled. The E1M1 console listed 281 external texture paths. Retro shading, retro lighting, normal maps and parallax were enabled. The flat tests used 1920 x 1080 with vsync off and NVIDIA Reflex On + Boost. The stereo test used a mock headset at 2048 per eye.
+
+| E1M1 idle | Frame p50 ms, OpenGL to Vulkan | GPU 3D p50 ms, OpenGL to Vulkan | Frame p99 ms, OpenGL to Vulkan |
+| --- | ---: | ---: | ---: |
+| Flatscreen, uncapped | 2.027 to 2.906 | 1.794 to 0.614 | 3.344 to 3.440 |
+| Flatscreen, 360 fps cap | 2.752 to 2.953 | 1.587 to 0.613 | 4.267 to 4.994 |
+| PCVR, mock stereo | 2.314 to 1.114 | 1.174 to 0.871 | 3.514 to 2.773 |
+
+These individual runs compare the earlier local OpenGL executable to 323978ac74 on next. Repeating the uncapped Vulkan test gave 2.878 and 2.906 ms per frame. Turning both retro settings off and on in separate 300-frame tests changed GPU time from 0.543 to 0.613 ms. The GPU had headroom in the flat tests. Timing the wait before input showed 1.665 ms waiting for the previous present to finish on the worker, 0.017 ms in the Reflex sleep call and 0.004 ms on its semaphore in one uncapped run. This led to the separate frame pacing tests below.
+
+## Visibility history on Quest 3
+
+Two models that hashed to the same entry restarted each other's 16-frame grace period. At the AD Magna viewpoint a diagnostic build counted 33.3 collisions per frame. Four entries per bucket, with the oldest use replaced first, let the renderer reject another 23.7 model instances and 2,654 triangles per frame at that spot. The renderer still keeps 4,096 entries. On 64-bit targets the last use fits in existing padding.
+
+These are two launches per version, run base, change, change, base on Quest 3 with a 90 Hz display and 0.75 scale. The fixed views used a 492 MHz GPU. The routes kept AI and clock scaling active. CPU and GPU times are medians within each launch. Visibility on and off matched in the 82 fixed-camera and 24 moving-camera comparisons, including holes cut in walls.
+
+| Scene | Metric | Before | Four entries per bucket |
+| --- | --- | ---: | ---: |
+| AD Magna, fixed | GPU ms | 7.437, 7.238 | 6.926, 6.925 |
+| AD Magna entrance, fixed | GPU ms | 8.03, 8.24 | 7.57, 7.71 |
+| Hub, fixed | GPU ms | 8.65, 8.59 | 8.58, 8.65 |
+| AD Tears route | CPU ms | 12.13, 12.16 | 11.85, 11.67 |
+| AD Tears route | App fps | 76.94, 79.07 | 80.18, 80.14 |
+| AD Sepulcher route | App fps | 88.09, 88.35 | 88.06, 88.43 |
+
+The gain is clearest in AD Magna. The hub and Sepulcher frame rates were effectively unchanged. The route runs here include developer logging so that the original test remains reproducible.
+
+## First-use pipeline waits on Quest 3
+
+Each launch below started with an empty read-only game pipeline cache. The driver may still have its own cache. The device ran the moving E1M1 test at 120 Hz and 1.0 resolution scale. The renderer now prefers pipelines needed by the first playable view and includes the combinations for switching to a composite scene. The remaining warm list compiles in the background.
+
+| Warm order | App fps, two launches | Skipped XR intervals | Frames above 42 ms |
+| --- | ---: | ---: | ---: |
+| Earlier | 114.22, 112.18 | 251, 339 | 8, 9 |
+| Revised | 118.09, 118.26 | 79, 70 | 1, 1 |
+
+A separate AD Tears diagnostic found 2.51 seconds of waits longer than 3 ms, including one 927 ms water pipeline. With the missing combinations added, the route reported no missing keys. Frames above 42 ms fell from 15 to 3 and the longest frame fell from 1,401 to 159 ms. The two diagnostic launches had different tracing, so this is evidence about stalls and coverage. It does not measure a steady-state speedup.
+
+Generating the warm table is now an incremental build step. Decoding the generated data reproduced all 2,639 previous entries and the 34 added entries. The stored table fell from 558,490 to 289,181 bytes.
+
+## Fixed resolution with the reviewed renderer
+
+The live tests use a Quest 3, ThinLTO, the matching refresh-rate preset, unpaused simulation and normal game logging. A camera route moves through the level. An entrance test keeps the camera in one location. Each row is a single launch sample. The runtime can change CPU and GPU levels. The application frame rate includes the slow frames. CPU and GPU figures overlap, so adding them does not give frame time.
+
+| Test | Target Hz | Scale | App fps | CPU p50 / p99 ms | GPU p50 / p99 ms | Skipped XR intervals |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| E1M1 route | 120 | 1.00 | 119.76 | 4.86 / 7.44 | 5.45 / 6.75 | 8 |
+| E3M6 route | 120 | 1.00 | 118.66 | 5.16 / 8.17 | 5.80 / 7.64 | 44 |
+| E4M8 route | 120 | 1.00 | 118.87 | 5.07 / 8.21 | 5.55 / 7.74 | 39 |
+| AD Tears route | 90 | 0.75 | 86.58 | 9.97 / 14.76 | 4.92 / 9.46 | 76 |
+| AD Sepulcher route | 90 | 0.75 | 88.89 | 7.90 / 13.76 | 4.72 / 9.55 | 28 |
+| AD Tears entrance | 90 | 0.75 | 85.39 | 9.15 / 16.31 | 6.95 / 8.17 | 126 |
+| AD Sepulcher entrance | 90 | 0.75 | 89.86 | 7.44 / 10.26 | 5.90 / 7.15 | 5 |
+| AD Magna entrance | 90 | 0.75 | 86.46 | 10.17 / 14.43 | 8.01 / 8.87 | 99 |
+
+Skipped XR intervals count gaps between predicted display times. They cannot tell us how many frames the compositor repeated. Campaign scenes approach 120 Hz. Some CPU frame times in the heavier maps exceed the 11.11 ms budget at 90 Hz even with GPU time to spare. Lowering resolution alone cannot guarantee those deadlines.
+
+An earlier interleaved comparison, before the final diagnostics changes, gave these application rates at 120 Hz and 1.0 scale. The order was base, revised, revised, base. The base already had the new warm list.
+
+| Route | Base fps | Revised fps |
+| --- | ---: | ---: |
+| E1M1 | 118.76, 118.72 | 118.08, 119.86 |
+| E3M6 | 116.31, 116.24 | 117.00, 118.16 |
+| E4M8 | 119.44, 119.09 | 119.36, 119.74 |
+
+The clearest change here was E3M6. The smaller differences are within the spread of these short runs. Use quest_ab.py with --live and --scale for this test. For a comparison to older developer-logging runs also use --developer. On some maps printing a warning for every model can distort the CPU timing significantly.
+
+## Frame pacing with HD textures and Reflex Boost
+
+These Windows runs used the RTX 4090, personal graphics settings including retro lighting, the HD pack, three swapchain images, vsync off and Reflex Boost. The base is 323978ac74. Host pacing now applies the frame rate cap with Reflex enabled. The driver receives a zero minimum interval, with Reflex sleep and markers still active. The frame rate limit therefore has one owner. The low-latency path submits and presents on the render queue.
+
+Each cell in the timing columns is a mean of two per-launch values, in ms. The order was base, revised, revised, base. The first pair of rows isolated the pacing work with 1,200 frames per launch. The second sample included the other renderer changes and had significant background activity, with 2,100 frames per launch. Compare within each row. The load varied far more than would be acceptable for comparing rows from different samples.
+
+| Sample | E1M1 scene | Cap | Base p50 | Revised p50 | Base p99 | Revised p99 | Base mean | Revised mean |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Pacing | Idle | 360 | 2.863 | 2.777 | 4.782 | 2.909 | 2.911 | 2.795 |
+| Pacing | Fight | 360 | 4.474 | 4.270 | 5.738 | 5.359 | 4.457 | 4.249 |
+| Combined | Idle | 360 | 4.586 | 4.259 | 10.185 | 11.309 | 4.739 | 4.450 |
+| Combined | Idle | Off | 3.735 | 3.291 | 11.698 | 12.910 | 4.342 | 4.003 |
+| Combined | Fight | 360 | 5.638 | 5.163 | 16.575 | 13.772 | 6.695 | 6.107 |
+
+At 360 fps the budget is 2.778 ms. The pacing change reached that median in the quieter idle test. Driver-reported simulation to GPU end went from 5.685 to 5.355 ms there, and from 8.850 to 8.325 ms in the fight. Other runs under load gave mixed latency results and occasionally worse medians. In the combined test the idle p99 worsened both with and without the cap. These runs establish neither a universal latency improvement nor a sustained 360 fps under load. For frame generation, wait for the requested multiplier to appear in the runtime statistics before starting the timed window.
