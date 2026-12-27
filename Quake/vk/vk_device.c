@@ -27,7 +27,7 @@ qvk_native			   vk;
 qvk_caps			   vk_caps;
 VkPhysicalDeviceLimits vk_limits;
 bool				   vk_validating, vk_named, vk_on11, vk_lost, vk_lose_planted;
-uint32_t			   vk_pushedmax, vk_tablemax;
+uint32_t			   vk_tablemax;
 
 static SDL_mutex		*queuelock, *messagelock;
 static qvk_device_hooks	 hooks[8];
@@ -75,7 +75,6 @@ static const extension_t extensions[] = {
 	{VK_EXT_SHADER_VIEWPORT_INDEX_LAYER_EXTENSION_NAME, 0, MAY, ON_PC}, // (in 1.2's core as a feature of a struct that 1.1 hasn't: by name)
 	{VK_EXT_EXTENDED_DYNAMIC_STATE_3_EXTENSION_NAME, 0, MAY, ON_PC},
 	{VK_KHR_FRAGMENT_SHADING_RATE_EXTENSION_NAME, 0, MAY, ON_PC},
-	{VK_EXT_CALIBRATED_TIMESTAMPS_EXTENSION_NAME, 0, MAY, ON_PC},
 	{VK_KHR_SWAPCHAIN_EXTENSION_NAME, 0, NEED, ON_ALL, true},
 	{VK_KHR_EXTERNAL_MEMORY_EXTENSION_NAME, 0, MAY, ON_PC},
 	{VK_KHR_EXTERNAL_SEMAPHORE_EXTENSION_NAME, 0, MAY, ON_PC},
@@ -248,13 +247,54 @@ static message_t messages[64];
 static int		 nummessages;
 static uint32_t	 errors_, apart, expected;
 static char		 expecting[128];
-static bool		 expects;
+static bool		 expects, strictValidation;
 static struct {
 	char pass[48], image[48];
 } aparts[16];
 static int numaparts;
 
 static qvk_log_message diagnostic;
+
+// Some draws share a descriptor but address disjoint vertices. Only classify the layer's
+// range warning separately within the same annotated batch and for the exact buffer.
+static uint32_t vertexBatch, vertexApart;
+
+bool qvk_label_disjoint_vertices (qvk_cmd *c, qvk_range r)
+{
+	char name[48];
+	const vk_buffer_slot *b;
+	if (!vk_validating || strictValidation || !c || !r.size)
+		return false;
+	b = vk_buffer_slot_of (r.buf, "qvk_label_disjoint_vertices");
+	if (!b)
+		return false;
+	q_snprintf (name, sizeof (name), "vertices.%llx.%x.", (unsigned long long) (uint64_t) b->buffer, ++vertexBatch);
+	qvk_label_begin (c, name);
+	return true;
+}
+
+static bool SeparateVertices (const VkDebugUtilsMessengerCallbackDataEXT *data, const char *text)
+{
+	const char *previous = strstr (text, "by another vkCmdDrawIndexed[");
+	const char *label;
+	if (!previous || !data->cmdBufLabelCount || !strstr (text, "VK_SHADER_STAGE_VERTEX_BIT writes to VkBuffer"))
+		return false;
+	label = data->pCmdBufLabels[0].pLabelName;
+	if (!label || strncmp (label, "vertices.", 9) || !strstr (previous, label))
+		return false;
+	for (uint32_t i = 0; i < data->objectCount; i++)
+	{
+		const VkDebugUtilsObjectNameInfoEXT *object = &data->pObjects[i];
+		if (object->objectType == VK_OBJECT_TYPE_BUFFER)
+		{
+			char prefix[32];
+			q_snprintf (prefix, sizeof (prefix), "vertices.%llx.", (unsigned long long) object->objectHandle);
+			if (!strncmp (label, prefix, strlen (prefix)))
+				return true;
+		}
+	}
+	return false;
+}
 
 static VkBool32 VKAPI_PTR OnMessage (VkDebugUtilsMessageSeverityFlagBitsEXT severity, VkDebugUtilsMessageTypeFlagsEXT types,
 									 const VkDebugUtilsMessengerCallbackDataEXT *data, void *user)
@@ -274,7 +314,7 @@ static VkBool32 VKAPI_PTR OnMessage (VkDebugUtilsMessageSeverityFlagBitsEXT seve
 		SDL_UnlockMutex (messagelock);
 		return VK_FALSE;
 	}
-	if (error && strstr (id, "READ-AFTER-WRITE"))
+	if (error && !strictValidation && strstr (id, "READ-AFTER-WRITE"))
 		for (i = 0; i < numaparts; i++)
 			if (strstr (text, aparts[i].pass) && strstr (text, aparts[i].image))
 			{
@@ -282,11 +322,10 @@ static VkBool32 VKAPI_PTR OnMessage (VkDebugUtilsMessageSeverityFlagBitsEXT seve
 				SDL_UnlockMutex (messagelock);
 				return VK_FALSE;
 			}
-	// A model's surfaces, drawn one after the other, write where their vertices are, each its own, into the range of the model's
-	// instances (VR_TemporalPositions gives no two models the same): the layer knows the range alone. A read of what is written is an error.
-	if (error && strstr (id, "WRITE-AFTER-WRITE") && strstr (text, "[taa model positions]") && strstr (text, "by another vkCmdDrawIndexed"))
+	if (error && !strictValidation && strstr (id, "WRITE-AFTER-WRITE") && SeparateVertices (data, text))
 	{
 		apart++;
+		vertexApart++;
 		SDL_UnlockMutex (messagelock);
 		return VK_FALSE;
 	}
@@ -464,7 +503,7 @@ void vk_must (VkResult r, const char *what)
 
 // Functions newer than Vulkan 1.1 (vk_functions.inc uses 27): a 1.1 device has them under their extension's name.
 static const char *const newer[] = {
-	"vkQueueSubmit2", "vkGetSemaphoreCounterValue", "vkWaitSemaphores", "vkSignalSemaphore", "vkCreateRenderPass2", "vkCmdBeginRenderPass2",
+	"vkQueueSubmit2", "vkGetSemaphoreCounterValue", "vkWaitSemaphores", "vkCreateRenderPass2", "vkCmdBeginRenderPass2",
 	"vkCmdNextSubpass2", "vkCmdEndRenderPass2", "vkCmdBindVertexBuffers2", "vkCmdSetStencilOp", "vkCmdSetStencilTestEnable", "vkCmdSetCullMode",
 	"vkCmdSetFrontFace", "vkCmdSetPrimitiveTopology", "vkCmdSetDepthTestEnable", "vkCmdSetDepthWriteEnable", "vkCmdSetDepthCompareOp",
 	"vkCmdSetDepthBiasEnable", "vkCmdPipelineBarrier2", "vkCmdCopyBuffer2", "vkCmdCopyImage2", "vkCmdCopyBufferToImage2",
@@ -510,6 +549,7 @@ static void LoadFunctions (bool device)
 	vkGetInstanceProcAddr = ask0;
 }
 
+static void *loaderLibrary;
 static bool bysdl; // SDL opened the loader: it knows what a window's surface needs
 
 static bool OpenLoader (bool window)
@@ -520,13 +560,13 @@ static bool OpenLoader (bool window)
 	else
 	{ // without a window, or with one of a video driver that has no Vulkan: tests
 #if defined(_WIN32)
-		void *lib = Sys_LoadLibrary ("vulkan-1.dll");
+		loaderLibrary = Sys_LoadLibrary ("vulkan-1.dll");
 #elif defined(__ANDROID__)
-		void *lib = Sys_LoadLibrary ("libvulkan.so");
+		loaderLibrary = Sys_LoadLibrary ("libvulkan.so");
 #else
-		void *lib = Sys_LoadLibrary ("libvulkan.so.1");
+		loaderLibrary = Sys_LoadLibrary ("libvulkan.so.1");
 #endif
-		vkGetInstanceProcAddr = lib ? (PFN_vkGetInstanceProcAddr) Sys_GetLibraryFunction (lib, "vkGetInstanceProcAddr") : NULL;
+		vkGetInstanceProcAddr = loaderLibrary ? (PFN_vkGetInstanceProcAddr) Sys_GetLibraryFunction (loaderLibrary, "vkGetInstanceProcAddr") : NULL;
 	}
 	if (!vkGetInstanceProcAddr)
 		return false;
@@ -565,6 +605,7 @@ typedef struct {
 } layerdevice_t;
 
 static struct {
+	void *library;
 	PFN_vkGetInstanceProcAddr ask, loader; // the layer's; the one below it
 	PFN_vkGetDeviceProcAddr	  device;
 	bool					  ownmessages; // VK_EXT_debug_utils is the layer's: the loader mustn't hear of it
@@ -576,15 +617,23 @@ static struct {
 
 static VKAPI_ATTR VkResult VKAPI_CALL CreateBelow (const VkInstanceCreateInfo *ci, const VkAllocationCallbacks *a, VkInstance *out)
 {
+	const PFN_vkCreateInstance create = (PFN_vkCreateInstance) byhand.loader (NULL, "vkCreateInstance");
+	if (!byhand.ownmessages || !ci->enabledExtensionCount)
+		return create (ci, a, out);
+
+	// Keep every extension passed through the layer except its own debug utils.
 	VkInstanceCreateInfo mine = *ci;
-	const char			*names[32];
-	uint32_t			 i, n = 0;
-	for (i = 0; i < ci->enabledExtensionCount && n < countof (names); i++)
-		if (!byhand.ownmessages || strcmp (ci->ppEnabledExtensionNames[i], VK_EXT_DEBUG_UTILS_EXTENSION_NAME))
-			names[n++] = ci->ppEnabledExtensionNames[i];
-	mine.enabledExtensionCount = n;
+	const char **names = (const char **) malloc (sizeof (*names) * ci->enabledExtensionCount);
+	if (!names)
+		return VK_ERROR_OUT_OF_HOST_MEMORY;
+	mine.enabledExtensionCount = 0;
+	for (uint32_t i = 0; i < ci->enabledExtensionCount; i++)
+		if (strcmp (ci->ppEnabledExtensionNames[i], VK_EXT_DEBUG_UTILS_EXTENSION_NAME))
+			names[mine.enabledExtensionCount++] = ci->ppEnabledExtensionNames[i];
 	mine.ppEnabledExtensionNames = names;
-	return ((PFN_vkCreateInstance) byhand.loader (NULL, "vkCreateInstance")) (&mine, a, out);
+	const VkResult r = create (&mine, a, out);
+	free (names);
+	return r;
 }
 
 static VKAPI_ATTR PFN_vkVoidFunction VKAPI_CALL AskBelow (VkInstance instance, const char *name)
@@ -602,6 +651,7 @@ static bool LayerByHand (void)
 		Con_SafePrintf ("vk: no validation layer: %s\n", dlerror ());
 		return false;
 	}
+	byhand.library = lib;
 	byhand.ask = (PFN_vkGetInstanceProcAddr) dlsym (lib, "vkGetInstanceProcAddr");
 	byhand.loader = vkGetInstanceProcAddr;
 	return byhand.ask != NULL;
@@ -794,6 +844,7 @@ static const char *MakeInstance (const qvk_init_desc *d)
 	AddHooked (names, &count, countof (names), false, &offered);
 	free (offered.list);
 	vk_validating = layer;
+	strictValidation = layer && COM_CheckParm ("-vkstrict"); // expose even the diagnostics counted apart
 	diagnostic = d->diagnostic;
 	if (diagnostic)
 		diagnostic (0, 0, 0, "Vulkan", layer ? "Validation enabled" : "Validation layer unavailable");
@@ -1042,7 +1093,6 @@ static bool Check (VkPhysicalDevice gpu, bool window, char *lacks, size_t size)
 	p.pNext = &pushed;
 	vkGetPhysicalDeviceProperties2 (gpu, &p);
 	vk_limits = p.properties.limits;
-	vk_pushedmax = pushed.maxPushDescriptors;
 	table = q_min (indexing.maxDescriptorSetUpdateAfterBindSampledImages, indexing.maxPerStageDescriptorUpdateAfterBindSampledImages);
 	table = q_min (table, indexing.maxPerStageUpdateAfterBindResources);
 	table = q_min (table, indexing.maxUpdateAfterBindDescriptorsInAllPools);
@@ -1057,14 +1107,13 @@ static bool Check (VkPhysicalDevice gpu, bool window, char *lacks, size_t size)
 	LEAST (vk_limits.maxDescriptorSetUniformBuffersDynamic, NEED_DYNAMIC_UNIFORM, "dynamic uniform buffers")
 	LEAST (vk_limits.maxFragmentInputComponents, NEED_FS_COMPONENTS, "components of a fragment shader's inputs")
 	LEAST (vk_limits.maxBoundDescriptorSets, vk_pack_own_textures () ? 4u : 3u, "descriptor sets")
-	LEAST (vk_pushedmax, NEED_PUSHED, "pushed descriptors")
+	LEAST (pushed.maxPushDescriptors, NEED_PUSHED, "pushed descriptors")
 	LEAST (vk_tablemax, 4096u, "places in the texture table")
 #undef LEAST
 	if (vk_on11)
 	{ // no more than the Quest Pro has, on a Quest 3 and with -vkmobile too: CAPS.md
 		vk_limits.maxBoundDescriptorSets = q_min (vk_limits.maxBoundDescriptorSets, 4u);
 		vk_limits.maxPushConstantsSize = q_min (vk_limits.maxPushConstantsSize, 128u);
-		vk_pushedmax = q_min (vk_pushedmax, 32u);
 	}
 	return !*lacks;
 }
@@ -1250,7 +1299,7 @@ static void Close (void)
 		for (i = 0; i < nummessages; i++)
 			if (messages[i].count > 1)
 				Con_SafePrintf ("vk validation: %s x%u\n", messages[i].id, messages[i].count);
-		Con_SafePrintf ("vk validation: %u errors%s\n", errors_, apart ? va (", %u counted apart (a step that writes the stencil and reads the depth; a model's surfaces that write their vertices' places)", apart) : "");
+		Con_SafePrintf ("vk validation: %u errors%s\n", errors_, apart ? va (", %u counted apart (%u stencil/depth, %u disjoint vertex writes)", apart, apart - vertexApart, vertexApart) : "");
 	}
 	for (i = 0; i < nummessages; i++)
 		free (messages[i].text);
@@ -1262,6 +1311,14 @@ static void Close (void)
 	SDL_DestroyMutex (messagelock);
 	queuelock = messagelock = NULL;
 	ForgetFunctions ();
+#ifdef __ANDROID__
+	if (byhand.library)
+		dlclose (byhand.library);
+	memset (&byhand, 0, sizeof (byhand));
+#endif
+	if (loaderLibrary)
+		Sys_CloseLibrary (loaderLibrary);
+	loaderLibrary = NULL;
 	if (bysdl)
 		SDL_Vulkan_UnloadLibrary ();
 	bysdl = false;
@@ -1281,7 +1338,7 @@ bool qvk_init (const qvk_init_desc *d)
 	vk_lost = false;
 	plainstart = d->plain;
 	vk_fresh = d->fresh;
-	errors_ = apart = 0; // (kept after a close: a self-test's verdict counts what came then)
+	errors_ = apart = vertexApart = 0; // (kept after a close: a self-test's verdict counts what came then)
 	queuelock = SDL_CreateMutex ();
 	messagelock = SDL_CreateMutex ();
 	if (!OpenLoader (d->window != NULL))

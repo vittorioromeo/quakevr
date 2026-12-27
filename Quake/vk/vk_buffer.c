@@ -30,7 +30,7 @@ typedef struct {
 
 typedef struct {
 	chunk_t *chunks;
-	int		 count;
+	int		 count, capacity;
 } ring_t;
 
 static vk_slots	  buffers = {.bytes = sizeof (buffer_t)};
@@ -77,19 +77,15 @@ static buffer_t *NewBuffer (const char *name, uint32_t size, vk_memkind kind, qv
 		.usage = VK_BUFFER_USAGE_TRANSFER_SRC_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT | VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT | VK_BUFFER_USAGE_STORAGE_BUFFER_BIT |
 				 VK_BUFFER_USAGE_INDEX_BUFFER_BIT | VK_BUFFER_USAGE_VERTEX_BUFFER_BIT | VK_BUFFER_USAGE_INDIRECT_BUFFER_BIT,
 	};
-	VkBufferMemoryRequirementsInfo2 ask = {.sType = VK_STRUCTURE_TYPE_BUFFER_MEMORY_REQUIREMENTS_INFO_2};
-	VkMemoryRequirements2			need = {.sType = VK_STRUCTURE_TYPE_MEMORY_REQUIREMENTS_2};
 	VkBindBufferMemoryInfo			bind = {.sType = VK_STRUCTURE_TYPE_BIND_BUFFER_MEMORY_INFO};
 	buffer_t					   *b = (buffer_t *) vk_slot_new (&buffers, &out->id);
 
 	q_strlcpy (b->s.name, name ? name : "?", sizeof (b->s.name));
-	b->s.generation = out->id >> 20;
 	b->s.size = size;
 	b->kind = kind;
 	vk_must (vkCreateBuffer (vk.device, &info, NULL, &b->s.buffer), "vkCreateBuffer");
-	ask.buffer = bind.buffer = b->s.buffer;
-	vkGetBufferMemoryRequirements2 (vk.device, &ask, &need);
-	if (!vk_alloc (&need.memoryRequirements, kind, true, b->s.name, &b->s.mem))
+	bind.buffer = b->s.buffer;
+	if (!vk_alloc_resource (b->s.buffer, VK_NULL_HANDLE, kind, b->s.name, &b->s.mem))
 		Sys_Error ("Out of video memory: buffer \"%s\", %u KB", b->s.name, size >> 10);
 	bind.memory = b->s.mem.memory;
 	bind.memoryOffset = b->s.mem.ofs;
@@ -204,11 +200,12 @@ void qvk_buffer_grow (qvk_buffer *b, uint32_t size)
 {
 	buffer_t *old = b->id ? Slot (*b, "qvk_buffer_grow") : NULL, *larger;
 	qvk_buffer out;
-	if (old && old->s.size >= size)
+	if (b->id && (!old || old->s.size >= size))
 		return;
 	larger = NewBuffer (old ? old->s.name : "?", size, VKM_GPU, &out);
 	if (old && old->s.size)
 	{
+		// Earlier streams publish storage writes at stream end. Uploads precede this round's streams.
 		if (old->epoch == vk_uploads_epoch () && old->numwrote)
 			vk_uploads_again (); // what this round wrote into the old one comes first
 		BeforeWrite (larger, 0, old->s.size);
@@ -311,9 +308,13 @@ static qvk_range Ring (uint32_t size, bool gpu)
 		;
 	if (i == ring->count)
 	{
-		ring->chunks = (chunk_t *) realloc (ring->chunks, (i + 1) * sizeof (*ring->chunks));
-		if (!ring->chunks)
-			Sys_Error ("qvk_upload: out of memory");
+		if (i == ring->capacity)
+		{
+			ring->capacity = q_max (4, i * 2);
+			ring->chunks = (chunk_t *) realloc (ring->chunks, ring->capacity * sizeof (*ring->chunks));
+			if (!ring->chunks)
+				Sys_Error ("qvk_upload: out of memory");
+		}
 		c = &ring->chunks[ring->count++];
 		c->size = q_max (need, CHUNK_BYTES);
 		c->pos = 0;

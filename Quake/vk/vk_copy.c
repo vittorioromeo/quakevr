@@ -393,10 +393,10 @@ typedef struct {
 	uint32_t	  count; // of the tickets that had this place
 	qvk_buffer	  buf;
 	uint32_t	  size;
-	const void	 *rows; // in the buffer's memory
+	byte	 *rows; // in the buffer's memory
 	void		 *converted;
 	qvk_format	  raw, as;
-	uint32_t	  texels;
+	uint32_t	  texels, flipRows;
 	uint64_t	  frame; // T_READY: since when; T_FREE: the last use
 	double		  time;
 	bool		  told;
@@ -468,11 +468,10 @@ uint32_t qvk_read_later (qvk_cmd *c, qvk_image i, int level, int layer, qvk_rect
 									   .dstAccessMask = VK_ACCESS_2_HOST_READ_BIT};
 	const VkDependencyInfo	 dep = {.sType = VK_STRUCTURE_TYPE_DEPENDENCY_INFO, .memoryBarrierCount = 1, .pMemoryBarriers = &toHost};
 	VkCopyImageToBufferInfo2 info = {.sType = VK_STRUCTURE_TYPE_COPY_IMAGE_TO_BUFFER_INFO_2, .srcImageLayout = VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL};
-	VkBufferImageCopy2		*parts;
+	VkBufferImageCopy2 part = {.sType = VK_STRUCTURE_TYPE_BUFFER_IMAGE_COPY_2};
 	VkDeviceSize			 ofs;
 	side_t					 s;
 	ticket_t				*t;
-	uint32_t				 rowbytes, k;
 	bool					 depth, stencil, top;
 	if (!slot || !Outside (c, what) || !Side (&s, what, i, level, layer, r, READ))
 		return 0;
@@ -492,7 +491,6 @@ uint32_t qvk_read_later (qvk_cmd *c, qvk_image i, int level, int layer, qvk_rect
 							   : d->format == QVK_D32F_S8 || (d->format == QVK_D24_S8 && slot->format != VK_FORMAT_D24_UNORM_S8_UINT) ? QVK_D32F
 																																			 : d->format;
 		const uint64_t	 bytes = (uint64_t) vk_texel_bytes (raw) * (uint64_t) r.w * (uint64_t) r.h;
-		rowbytes = vk_texel_bytes (raw) * (uint32_t) r.w;
 		t = bytes <= 1u << 30 ? NewTicket ((uint32_t) bytes) : NULL;
 		if (!t)
 		{
@@ -506,31 +504,25 @@ uint32_t qvk_read_later (qvk_cmd *c, qvk_image i, int level, int layer, qvk_rect
 	t->count = (t->count + 1) & ((1u << (32 - TICKET_BITS)) - 1);
 	t->count = q_max (t->count, 1u);
 	t->texels = (uint32_t) r.w * (uint32_t) r.h;
+	t->flipRows = top && r.h > 1 ? (uint32_t) r.h : 0;
 	t->told = false;
 	q_strlcpy (t->name, slot->name, sizeof (t->name));
 
-	// GL's rows, of a runtime's image too: there every row is a part of its own, and the GPU turns the picture round.
-	info.regionCount = top ? (uint32_t) r.h : 1;
-	parts = (VkBufferImageCopy2 *) malloc (info.regionCount * sizeof (*parts));
-	if (!parts)
-		Sys_Error ("%s: out of memory", what);
+	// As in qvk_read, copy a single rectangle even for a runtime image. A region per
+	// row can exceed the recorder ring limit and misalign narrow depth/stencil rows.
 	info.dstBuffer = vk_buffer ((qvk_range) {t->buf, 0, t->size}, &ofs);
-	for (k = 0; k < info.regionCount; k++)
-	{
-		parts[k] = (VkBufferImageCopy2) {.sType = VK_STRUCTURE_TYPE_BUFFER_IMAGE_COPY_2,
-										 .bufferOffset = (VkDeviceSize) k * rowbytes,
-										 .imageSubresource = Layers (&s),
-										 .imageOffset = At (&s, r.x, top ? s.h - 1 - r.y - (int) k : r.y),
-										 .imageExtent = {(uint32_t) r.w, top ? 1u : (uint32_t) r.h, 1}};
-		parts[k].imageSubresource.aspectMask = stencil ? VK_IMAGE_ASPECT_STENCIL_BIT : depth ? VK_IMAGE_ASPECT_DEPTH_BIT : VK_IMAGE_ASPECT_COLOR_BIT;
-	}
+	part.bufferOffset = ofs;
+	part.imageSubresource = Layers (&s);
+	part.imageSubresource.aspectMask = stencil ? VK_IMAGE_ASPECT_STENCIL_BIT : depth ? VK_IMAGE_ASPECT_DEPTH_BIT : VK_IMAGE_ASPECT_COLOR_BIT;
+	part.imageOffset = At (&s, r.x, top ? s.h - r.y - r.h : r.y);
+	part.imageExtent = (VkExtent3D) {(uint32_t) r.w, (uint32_t) r.h, 1};
 	info.srcImage = slot->image;
-	info.pRegions = parts;
+	info.regionCount = 1;
+	info.pRegions = &part;
 	vk_image_to (c, i, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, VK_PIPELINE_STAGE_2_COPY_BIT, VK_ACCESS_2_TRANSFER_READ_BIT);
 	vkCmdCopyImageToBuffer2 (c->cb, &info);
 	vk_image_home (c, i, VK_PIPELINE_STAGE_2_COPY_BIT, 0);
 	vkCmdPipelineBarrier2 (c->cb, &dep);
-	free (parts);
 	vk_defer (Arrived, (uint64_t) (t - tickets), t->count);
 	return (uint32_t) (t - tickets) + 1 | t->count << TICKET_BITS;
 }
@@ -540,16 +532,41 @@ const void *qvk_read_map (uint32_t ticket)
 	ticket_t *t = TicketOf (ticket, "qvk_read_map");
 	if (!t || t->state != T_READY)
 		return NULL;
-	if (t->raw == t->as || (t->raw <= QVK_RGBA8_SRGB && t->as <= QVK_RGBA8_SRGB) || (t->raw == QVK_D32F && t->as == QVK_R32F))
-		return t->rows; // (the same bytes)
-	if (!t->converted)
+	if (t->converted)
+		return t->converted;
+	const bool same = (t->raw == t->as || (t->raw <= QVK_RGBA8_SRGB && t->as <= QVK_RGBA8_SRGB) || (t->raw == QVK_D32F && t->as == QVK_R32F));
+	const uint32_t rows = t->flipRows ? t->flipRows : 1;
+	const uint32_t width = t->texels / rows;
+	const size_t stride = (size_t) width * vk_texel_bytes (t->raw);
+	if (!same)
 	{
-		t->converted = malloc ((size_t) t->texels * vk_texel_bytes (t->as));
+		// Convert directly into GL row order. For our own images this
+		// remains a single conversion of all texels.
+		const size_t out = (size_t) width * vk_texel_bytes (t->as);
+		t->converted = malloc (rows * out);
 		if (!t->converted)
 			Sys_Error ("qvk_read_map: out of memory");
-		vk_convert (t->raw, t->rows, t->as, t->converted, t->texels);
+		for (uint32_t y = 0; y < rows; y++)
+			vk_convert (t->raw, t->rows + (rows - 1 - y) * stride, t->as, (byte *) t->converted + y * out, width);
+		return t->converted;
 	}
-	return t->converted;
+	// Swap once, after completion and before handing out the mapped pointer.
+	if (t->flipRows)
+	{
+		byte *row = (byte *) malloc (stride);
+		if (!row)
+			Sys_Error ("qvk_read_map: out of memory");
+		for (uint32_t y = 0; y < rows / 2; y++)
+		{
+			byte *a = t->rows + y * stride, *b = t->rows + (rows - 1 - y) * stride;
+			memcpy (row, a, stride);
+			memcpy (a, b, stride);
+			memcpy (b, row, stride);
+		}
+		free (row);
+		t->flipRows = 0;
+	}
+	return t->rows;
 }
 
 void qvk_read_free (uint32_t ticket)

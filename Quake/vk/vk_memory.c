@@ -1,4 +1,4 @@
-// Quake/vk/vk_memory.c -- device memory: blocks of 64 MB cut up by best fit, a block of its own for what is over 16 MB, none over
+// Quake/vk/vk_memory.c -- device memory: blocks of 64 MB cut up by best fit, dedicated blocks when required or over 16 MB, none over
 // 1 GB. Images and linear things (buffers) never share a block. Whatever is mapped is mapped once and is coherent.
 #include "../q_stdinc.h"
 #include "../sys.h"
@@ -79,11 +79,12 @@ static void RemoveSpan (block_t *b, int at)
 	memmove (b->spans + at, b->spans + at + 1, (b->numspans - at) * sizeof (*b->spans));
 }
 
-static VkDeviceSize AlignUp (VkDeviceSize v, VkDeviceSize a) { return (v + a - 1) / a * a; }
+// Vulkan memory requirements give power-of-two alignment.
+static VkDeviceSize AlignUp (VkDeviceSize v, VkDeviceSize a) { return (v + a - 1) & ~(a - 1); }
 
-static int NewBlock (uint32_t type, VkDeviceSize size, bool linear, bool own, const char *name)
+static int NewBlock (uint32_t type, VkDeviceSize size, bool linear, bool own, const VkMemoryDedicatedAllocateInfo *dedicated, const char *name)
 {
-	const VkMemoryAllocateInfo info = {.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO, .allocationSize = size, .memoryTypeIndex = type};
+	const VkMemoryAllocateInfo info = {.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO, .pNext = dedicated, .allocationSize = size, .memoryTypeIndex = type};
 	VkDeviceMemory			   memory = VK_NULL_HANDLE;
 	block_t					  *b;
 	uint32_t				   i;
@@ -114,13 +115,6 @@ static int NewBlock (uint32_t type, VkDeviceSize size, bool linear, bool own, co
 	b->numspans = 0;
 	b->mapped = NULL;
 	InsertSpan (b, 0, (span_t) {0, size});
-	if (Properties ()->memoryTypes[type].propertyFlags & VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT)
-	{ // (a GPU's too, where all memory is both: it costs an address range)
-		void *at = NULL;
-		if (Properties ()->memoryTypes[type].propertyFlags & VK_MEMORY_PROPERTY_HOST_COHERENT_BIT)
-			vk_must (vkMapMemory (vk.device, memory, 0, VK_WHOLE_SIZE, 0, &at), "vkMapMemory");
-		b->mapped = (byte *) at;
-	}
 	vk_name (VK_OBJECT_TYPE_DEVICE_MEMORY, (uint64_t) memory, own ? name : linear ? "a block of buffers" : "a block of images");
 	return (int) i;
 }
@@ -132,7 +126,7 @@ static void FreeBlock (block_t *b)
 	memset (b, 0, sizeof (*b));
 }
 
-static void Take (int block, int at, VkDeviceSize ofs, VkDeviceSize size, vk_memory *out)
+static void Take (int block, int at, VkDeviceSize ofs, VkDeviceSize size, vk_memkind kind, vk_memory *out)
 {
 	block_t			  *b = &blocks[block];
 	const span_t	   s = b->spans[at];
@@ -146,16 +140,28 @@ static void Take (int block, int at, VkDeviceSize ofs, VkDeviceSize size, vk_mem
 	out->memory = b->memory;
 	out->ofs = ofs;
 	out->size = size;
-	out->mapped = b->mapped ? b->mapped + ofs : NULL;
+	// A coherent type can serve both GPU and host requests. Map only on first host use.
+	if (kind == VKM_UPLOAD || kind == VKM_READBACK)
+	{
+		if (!b->mapped)
+		{
+			void *base = NULL;
+			vk_must (vkMapMemory (vk.device, b->memory, 0, VK_WHOLE_SIZE, 0, &base), "vkMapMemory");
+			b->mapped = (byte *) base;
+		}
+		out->mapped = b->mapped + ofs;
+	}
 	out->block = (uint32_t) block + 1;
 }
 
-static bool FromType (const VkMemoryRequirements *need, uint32_t type, bool linear, const char *name, vk_memory *out)
+static bool FromType (const VkMemoryRequirements *need, uint32_t type, vk_memkind kind, bool linear,
+					  const VkMemoryDedicatedAllocateInfo *dedicated, bool required, const char *name, vk_memory *out)
 {
 	uint32_t	 i;
 	int			 s, bestblock = -1, bestspan = 0;
 	VkDeviceSize best = ~0ull, bestofs = 0;
-	if (need->size <= OWN_BYTES)
+	const bool shared = !required && need->size <= OWN_BYTES;
+	if (shared)
 		for (i = 0; i < numblocks; i++)
 		{
 			const block_t *b = &blocks[i];
@@ -163,8 +169,10 @@ static bool FromType (const VkMemoryRequirements *need, uint32_t type, bool line
 				continue;
 			for (s = 0; s < b->numspans; s++)
 			{
+				if (b->spans[s].size < need->size || b->spans[s].size >= best)
+					continue;
 				const VkDeviceSize ofs = AlignUp (b->spans[s].ofs, need->alignment), end = b->spans[s].ofs + b->spans[s].size;
-				if (ofs + need->size <= end && b->spans[s].size < best)
+				if (ofs + need->size <= end)
 				{
 					best = b->spans[s].size;
 					bestblock = (int) i;
@@ -173,17 +181,18 @@ static bool FromType (const VkMemoryRequirements *need, uint32_t type, bool line
 				}
 			}
 		}
-	if (bestblock < 0 && need->size <= OWN_BYTES)
-		bestblock = NewBlock (type, BLOCK_BYTES, linear, false, name);
-	if (bestblock < 0) // too large, or no 64 MB left: as much as it needs
-		bestblock = NewBlock (type, need->size, linear, true, name);
+	if (bestblock < 0 && shared)
+		bestblock = NewBlock (type, BLOCK_BYTES, linear, false, NULL, name);
+	if (bestblock < 0) // required, large or no 64 MB left: bind just this resource at offset zero
+		bestblock = NewBlock (type, need->size, linear, true, dedicated, name);
 	if (bestblock < 0)
 		return false;
-	Take (bestblock, bestspan, bestofs, need->size, out);
+	Take (bestblock, bestspan, bestofs, need->size, kind, out);
 	return true;
 }
 
-bool vk_alloc (const VkMemoryRequirements *need, vk_memkind kind, bool linear, const char *name, vk_memory *out)
+static bool Alloc (const VkMemoryRequirements *need, vk_memkind kind, bool linear, const VkMemoryDedicatedAllocateInfo *dedicated,
+				   bool required, const char *name, vk_memory *out)
 {
 	const VkPhysicalDeviceMemoryProperties *p = Properties ();
 	int										round;
@@ -211,13 +220,36 @@ bool vk_alloc (const VkMemoryRequirements *need, vk_memkind kind, bool linear, c
 			}
 			if (!best)
 				break;
-			if (FromType (need, type, linear, name, out))
+			if (FromType (need, type, kind, linear, dedicated, required, name, out))
 				return true;
+			// Give the preferred heap another chance before spilling to a lower ranked type.
+			if (!round)
+			{
+				vk_memory_trim ();
+				break;
+			}
 			tried |= 1u << type;
 		}
-		vk_memory_trim ();
 	}
 	return false;
+}
+
+bool vk_alloc_resource (VkBuffer buffer, VkImage image, vk_memkind kind, const char *name, vk_memory *out)
+{
+	VkMemoryDedicatedRequirements flags = {.sType = VK_STRUCTURE_TYPE_MEMORY_DEDICATED_REQUIREMENTS};
+	VkMemoryRequirements2 need = {.sType = VK_STRUCTURE_TYPE_MEMORY_REQUIREMENTS_2, .pNext = &flags};
+	const VkMemoryDedicatedAllocateInfo dedicated = {.sType = VK_STRUCTURE_TYPE_MEMORY_DEDICATED_ALLOCATE_INFO, .buffer = buffer, .image = image};
+	if (buffer)
+	{
+		const VkBufferMemoryRequirementsInfo2 ask = {.sType = VK_STRUCTURE_TYPE_BUFFER_MEMORY_REQUIREMENTS_INFO_2, .buffer = buffer};
+		vkGetBufferMemoryRequirements2 (vk.device, &ask, &need);
+	}
+	else
+	{
+		const VkImageMemoryRequirementsInfo2 ask = {.sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_REQUIREMENTS_INFO_2, .image = image};
+		vkGetImageMemoryRequirements2 (vk.device, &ask, &need);
+	}
+	return Alloc (&need.memoryRequirements, kind, buffer != VK_NULL_HANDLE, &dedicated, flags.requiresDedicatedAllocation, name, out);
 }
 
 void vk_free (vk_memory *m)
@@ -390,6 +422,11 @@ void vk_slot_renew (vk_slots *s, uint32_t *id)
 void vk_slot_free (vk_slots *s, uint32_t id)
 {
 	const uint32_t i = id & INDEX_MASK;
+	if (!vk_slot_of (s, id))
+	{
+		vk_error ("vk_slot_free: invalid or stale slot %x", id);
+		return;
+	}
 	vk_slot_renew (s, &id);
 	s->state[i].used = false;
 	s->state[i].next = 0;

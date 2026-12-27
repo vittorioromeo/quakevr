@@ -1832,7 +1832,18 @@ static void Buffers (void)
 			t.b.Color[0] = (float) k;
 			qvk_draw (c, &d);
 		}
-		TakeFloats (c, &i, 64, 1);
+		qvk_pass_end (c);
+		qvk_submit (QVK_VIEWS);
+		// Simulate the next seat immediately reusing the first seat's fragment input.
+		// The draw must see the old data, even when both seats submit in the same frame.
+		c = qvk_stream_cmd (QVK_BEFORE);
+		const qvk_bind write = {1, qvk_all (buffer)};
+		const qvk_dispatch_desc reuse = {.program = QVK_TEST_WORDS, .storage = &write, .numstorage = 1};
+		vk_check (vk_dispatch_waits (c, &reuse) & VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT, "a compute overwrite must wait for submitted fragment reads");
+		Words (c, r, write.r, sizeof (third) / sizeof (uint32_t), 1, 0, false);
+		vk_check (!vk_dispatch_waits (c, &reuse), "repeated dispatch with no new readers");
+		vk_check (qvk_read (i, 0, 0, (qvk_rect) {0, 0, 64, 1}, QVK_RGBA32F, got32), "read the first seat after the overwrite");
+		qvk_image_destroy (&i);
 		for (k = 0; k < 64; k++)
 		{
 			const int at = k & 3 ? k : k & 15;
@@ -1843,7 +1854,7 @@ static void Buffers (void)
 		}
 		qvk_buffer_destroy (&buffer);
 	}
-	{ // a block over 128 bytes, two of them in one pass
+	{ // two blocks over 1 KiB in one pass, both with unset array fields
 		qvk_block_test_big	 b = {0};
 		const qvk_state		 s = {.program = QVK_TEST_BIG, .cull = QVK_CULL_NONE};
 		const qvk_draw_desc	 d = {.state = &s, .block = &b, .blocksize = sizeof (b), .count = 3, .scissor = {0, 0, 32, 1}};

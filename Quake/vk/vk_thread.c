@@ -53,14 +53,6 @@ static struct {
 #define LOAD(x)		__atomic_load_n (&(x), __ATOMIC_ACQUIRE)
 #define STORE(x, v) __atomic_store_n (&(x), (v), __ATOMIC_RELEASE)
 
-static inline void Breathe (void)
-{
-#if defined(__x86_64__) || defined(_M_X64)
-	__builtin_ia32_pause ();
-#elif defined(__aarch64__)
-	__asm__ volatile ("yield");
-#endif
-}
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // The main thread's side.
@@ -81,13 +73,15 @@ static void WaitFor (uint64_t place)
 	Publish ();
 	for (spins = 0; LOAD (shared.done) < place; spins++)
 		if (spins < 2000)
-			Breathe ();
+			vk_spin_pause ();
 		else
 		{
 			__atomic_store_n (&shared.waiting, 1, __ATOMIC_SEQ_CST);
-			if (__atomic_load_n (&shared.done, __ATOMIC_SEQ_CST) < place)
-				SDL_SemWaitTimeout (idle, 2); // (a post that comes too early or twice costs a turn of this loop)
-			STORE (shared.waiting, 0);
+			// As with asleep, cancel only if the other side has not claimed
+			// the wakeup. Otherwise consume exactly the one post it owes us.
+			if (__atomic_load_n (&shared.done, __ATOMIC_SEQ_CST) < place ||
+				!__atomic_exchange_n (&shared.waiting, 0, __ATOMIC_SEQ_CST))
+				SDL_SemWait (idle);
 		}
 }
 
@@ -159,7 +153,7 @@ static int SDLCALL Run (void *arg)
 		{
 			const double then = Sys_DoubleTime ();
 			while ((end = LOAD (shared.published)) == at && Sys_DoubleTime () - then < patience)
-				Breathe ();
+				vk_spin_pause ();
 			if (at == end)
 			{
 				if (LOAD (shared.stop))
@@ -188,7 +182,7 @@ static int SDLCALL Run (void *arg)
 			at += c->bytes;
 		}
 		__atomic_store_n (&shared.done, at, __ATOMIC_SEQ_CST);
-		if (__atomic_load_n (&shared.waiting, __ATOMIC_SEQ_CST))
+		if (__atomic_load_n (&shared.waiting, __ATOMIC_SEQ_CST) && __atomic_exchange_n (&shared.waiting, 0, __ATOMIC_SEQ_CST))
 			SDL_SemPost (idle);
 	}
 	return 0;
@@ -747,6 +741,16 @@ VkResult vk_thread_result (void) { return (VkResult) LOAD (shared.result); }
 VkResult vk_thread_submit (const VkSubmitInfo2 *s)
 {
 	submit_t *o;
+	const VkBaseInStructure *next = (const VkBaseInStructure *) s->pNext;
+	if (s->flags || (next && (next->sType != VK_STRUCTURE_TYPE_LATENCY_SUBMISSION_PRESENT_ID_NV || next->pNext)))
+	{
+		// Replay only knows the single Reflex structure. Submit anything else
+		// in order while the caller still owns the entire chain.
+		vk_thread_drain ();
+		if (vk_thread_result () >= 0)
+			Failed (vk_queue_submit_now (s));
+		return vk_thread_result ();
+	}
 	if (s->waitSemaphoreInfoCount + s->signalSemaphoreInfoCount > countof (o->semaphores))
 		Sys_Error ("vk_thread: a submit of %u semaphores", s->waitSemaphoreInfoCount + s->signalSemaphoreInfoCount);
 	o = (submit_t *) New (Make_Submit, VK_NULL_HANDLE, sizeof (*o) + s->commandBufferInfoCount * sizeof (*s->pCommandBufferInfos));

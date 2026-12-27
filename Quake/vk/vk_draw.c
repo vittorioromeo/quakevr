@@ -9,7 +9,6 @@
 #include "vk_pack.h"
 
 #define ALL_STAGES (VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT | VK_SHADER_STAGE_COMPUTE_BIT)
-#define MOST_BLOCK 1024 // bytes
 
 typedef struct {
 	uint8_t test, write, op;
@@ -62,7 +61,7 @@ static vk_bound *Bound (qvk_cmd *c)
 // What a draw and a dispatch have alike: block, textures, storage.
 
 // The block with a dummy in each empty field that isn't a plain 2D one (its 0 is black already).
-static const void *Filled (const vk_program *p, const void *block, uint32_t tmp[MOST_BLOCK / 4])
+static const void *Filled (const vk_program *p, const void *block, uint32_t *tmp, qvk_range *uploaded)
 {
 	const vk_field *f = vk_fields () + p->firstfield;
 	const void	   *out = block;
@@ -72,11 +71,19 @@ static const void *Filled (const vk_program *p, const void *block, uint32_t tmp[
 		if ((f->kind == QVK_2D && f->number == VK_NUMBER_FLOAT && !f->flags) || f->kind == VK_FIELD_UNUSED)
 			continue;
 		for (i = 0; i < f->count; i++)
-			if (!(((const uint32_t *) out)[f->offset / 4 + i] & 0xFFFFF))
+			if (!(((const uint32_t *) block)[f->offset / 4 + i] & 0xFFFFF))
 			{
 				if (out == block)
 				{
-					memcpy (tmp, block, p->blocksize);
+					if (tmp)
+						memcpy (tmp, block, p->blocksize);
+					else
+					{
+						// Large blocks go straight into the upload ring. Patch in place and keep
+						// reading the source, as writes to the GPU mapping may be combined.
+						*uploaded = qvk_upload (block, p->blocksize);
+						tmp = (uint32_t *) qvk_ptr (*uploaded);
+					}
 					out = tmp;
 				}
 				tmp[f->offset / 4 + i] = vk_dummy ((qvk_kind) f->kind, f->number, f->flags & VK_FIELD_MS, f->flags & VK_FIELD_SHADOW);
@@ -95,13 +102,44 @@ static qvk_range WrittenRange (const vk_program *p, uint32_t slot, qvk_range r)
 	return r.size || !vk_validating || !(p->written >> slot & 1) ? r : qvk_upload (none, sizeof (none));
 }
 
+// Storage masks combine the two graphics stages. Keep possible fragment reads across submissions until
+// OpenFrame has waited for their frame. Collisions and gaps between ranges can only add waits.
+typedef struct {
+	uint64_t frame;
+	uint32_t first, end;
+} fragment_read_t;
+
+static fragment_read_t fragmentReads[1024];
+static bool fragmentWaited[QVK_STREAMS];
+
+static void FragmentRead (qvk_range r, uint64_t frame)
+{
+	fragment_read_t *read = &fragmentReads[r.buf.id % countof (fragmentReads)];
+	if (!r.size)
+		return;
+	if (!read->frame || frame - read->frame >= VK_FRAMES)
+	{
+		read->first = r.ofs;
+		read->end = r.ofs + r.size;
+	}
+	else
+	{
+		read->first = q_min (read->first, r.ofs);
+		read->end = q_max (read->end, r.ofs + r.size);
+	}
+	read->frame = frame;
+}
+
 static void GiveStorage (qvk_cmd *c, const vk_program *p, const qvk_bind *binds, uint32_t numbinds)
 {
+	const uint64_t frame = c->open && (p->stages & VK_STAGE_FS) ? qvk_frame_number () : 0;
 	uint32_t left = p->storage, k;
 	for (k = 0; k < numbinds; k++)
 		if (left >> binds[k].slot & 1) // (another isn't the program's: the checker's matter)
 		{
 			left &= ~(1u << binds[k].slot);
+			if (frame)
+				FragmentRead (binds[k].r, frame);
 			vk_give_buffer (c, binds[k].slot, WrittenRange (p, binds[k].slot, binds[k].r));
 		}
 	for (; left; left &= left - 1) // nobody named these: the empty buffer
@@ -113,14 +151,16 @@ static void GiveStorage (qvk_cmd *c, const vk_program *p, const qvk_bind *binds,
 
 static void GiveBlock (qvk_cmd *c, vk_bound *b, const vk_program *p, const vk_program_more *m, uint16_t program, const void *block, VkPipelineBindPoint point)
 {
-	uint32_t tmp[MOST_BLOCK / 4];
+	uint32_t tmp[sizeof (c->sent.push) / sizeof (uint32_t)];
+	qvk_range uploaded = {0};
+	const bool big = (m->uses & VK_BIG_BLOCK) != 0;
 	if (!p->blocksize)
 		return;
-	block = Filled (p, block, tmp);
+	block = Filled (p, block, big ? NULL : tmp, &uploaded);
 	if (vk_pack_own_textures ())
 		vk_bind_own (c, point, program, block);
-	if (m->uses & VK_BIG_BLOCK)
-		vk_give_buffer (c, 31, qvk_upload (block, p->blocksize));
+	if (big)
+		vk_give_buffer (c, 31, uploaded.size ? uploaded : qvk_upload (block, p->blocksize));
 	else if (b->pushed < p->blocksize || memcmp (c->sent.push, block, p->blocksize))
 	{
 		const uint32_t size = (p->blocksize + 3u) & ~3u;
@@ -406,6 +446,13 @@ void qvk_draw (qvk_cmd *c, const qvk_draw_desc *d)
 	GiveBlock (c, b, p, m, d->state->program, d->block, VK_PIPELINE_BIND_POINT_GRAPHICS);
 	if (p->storage)
 		GiveStorage (c, p, d->storage, d->numstorage);
+	if (m->viewstorages && (p->stages & VK_STAGE_FS))
+	{
+		const uint64_t frame = qvk_frame_number ();
+		uint32_t mask = m->viewstorages;
+		for (; mask; mask &= mask - 1)
+			FragmentRead (c->view->storage[__builtin_ctz (mask)], frame);
+	}
 	if (m->uses & VK_USES_TILE)
 		for (k = 0; k < 2; k++)
 			if (st->inputs[k])
@@ -434,9 +481,9 @@ void qvk_draw (qvk_cmd *c, const qvk_draw_desc *d)
 		VkDeviceSize   ofs;
 		const VkBuffer buffer = vk_buffer (d->indirect, &ofs);
 		if (d->indices.size)
-			vkCmdDrawIndexedIndirect (c->cb, buffer, ofs, d->numindirect, 20);
+			vkCmdDrawIndexedIndirect (c->cb, buffer, ofs, d->numindirect, sizeof (VkDrawIndexedIndirectCommand));
 		else
-			vkCmdDrawIndirect (c->cb, buffer, ofs, d->numindirect, 16);
+			vkCmdDrawIndirect (c->cb, buffer, ofs, d->numindirect, sizeof (VkDrawIndirectCommand));
 	}
 	else if (d->indices.size)
 		vkCmdDrawIndexed (c->cb, d->count, q_max (d->instances, 1u), d->first, d->base, d->firstinstance);
@@ -451,9 +498,28 @@ void qvk_draw (qvk_cmd *c, const qvk_draw_desc *d)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-// The images that it writes wait for whoever may still read them (but those that take turns, QVK_IN_TURNS: the frames that read
-// one are done). Buffers don't, but for the vertices' work since the last
-// dispatch: a pass's pixels that still read one would hold a tiler up, so who writes such a buffer each frame has three.
+// BEFORE has seen all draws that can precede it. In later streams an earlier stream can still
+// record draws after this dispatch was recorded, so wait once even if the buffer isn't known yet.
+static bool WaitForFragments (const qvk_cmd *c, const qvk_dispatch_desc *d, uint32_t written)
+{
+	uint32_t k;
+	if (vk_states[c->stream].dispatched && fragmentWaited[c->stream])
+		return false;
+	for (k = 0; k < d->numstorage; k++)
+	{
+		const qvk_bind *b = &d->storage[k];
+		const qvk_range r = b->r;
+		const fragment_read_t *read = &fragmentReads[r.buf.id % countof (fragmentReads)];
+		if (!r.size || b->slot >= 16 || !(written >> b->slot & 1))
+			continue;
+		if (c->stream != QVK_BEFORE || (read->frame && qvk_frame_number () - read->frame < VK_FRAMES &&
+			r.ofs < read->end && read->first < r.ofs + r.size))
+			return true;
+	}
+	return false;
+}
+
+// Images marked QVK_IN_TURNS are only reused after their readers have finished.
 VkPipelineStageFlags2 vk_dispatch_waits (const qvk_cmd *c, const qvk_dispatch_desc *d)
 {
 	const vk_program	 *p = &vk_programs (NULL)[d->program];
@@ -461,6 +527,8 @@ VkPipelineStageFlags2 vk_dispatch_waits (const qvk_cmd *c, const qvk_dispatch_de
 	uint32_t			  k;
 	if (!vk_states[c->stream].dispatched && (p->written || p->images >> 8))
 		stages = VK_PIPELINE_STAGE_2_DRAW_INDIRECT_BIT | VK_PIPELINE_STAGE_2_VERTEX_INPUT_BIT | VK_PIPELINE_STAGE_2_VERTEX_SHADER_BIT;
+	if (p->written && WaitForFragments (c, d, p->written))
+		stages |= VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT;
 	for (k = 0; k < d->numimages; k++)
 		if (p->images >> (8 + d->images[k].slot) & 1)
 		{ // (all that may read it: nobody notes who samples through an index that was kept)
@@ -480,7 +548,13 @@ static void WaitForReaders (qvk_cmd *c, const vk_program *p, const qvk_dispatch_
 		vkCmdPipelineBarrier2 (c->cb, &info);
 	}
 	if (p->written || p->images >> 8)
+	{
+		if (!vk_states[c->stream].dispatched)
+			fragmentWaited[c->stream] = false;
+		if (stages & VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT)
+			fragmentWaited[c->stream] = true;
 		vk_states[c->stream].dispatched = true;
+	}
 }
 
 // Its storage images' views, by slot; false: one is missing or can't be stored to (said).

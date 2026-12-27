@@ -235,6 +235,14 @@ static bool Take (frame_t *f, poolkind_t kind, const part_t *p, uint64_t out[3])
 
 static uint64_t Nanoseconds (uint64_t ticks) { return (uint64_t) ((double) (ticks & tickmask) * tick); }
 
+// Short forward intervals can straddle the counter wrap. A larger modular
+// distance indicates overlapping stages (e.g. VIEWS starting before BEFORE ends).
+static uint64_t ElapsedNs (uint64_t from, uint64_t to)
+{
+	const uint64_t delta = (to - from) & tickmask;
+	return delta <= tickmask / 2 ? Nanoseconds (delta) : 0;
+}
+
 static void TakeFrame (frame_t *f)
 {
 	uint64_t out[3];
@@ -251,7 +259,7 @@ static void TakeFrame (frame_t *f)
 					e->out[n] += out[n];
 			else if (p->ends)
 			{
-				e->out[0] = Nanoseconds (out[0] - e->from);
+				e->out[0] = ElapsedNs (e->from, out[0]);
 				e->out[1] = Nanoseconds (e->from);
 			}
 			else
@@ -282,9 +290,7 @@ static void TakeFrame (frame_t *f)
 				Take (f, P_TIME, &f->parts[P_TIME][f->gaps[k].start], start))
 			{
 				// A later batch can start while the earlier batch is still in flight.
-				const uint64_t delta = (start[0] - finish[0]) & tickmask;
-				if (delta <= tickmask / 2)
-					idleNs += Nanoseconds (delta);
+				idleNs += ElapsedNs (finish[0], start[0]);
 			}
 		}
 		for (k = 0; k < f->numpasses; k++)
@@ -294,7 +300,7 @@ static void TakeFrame (frame_t *f)
 				continue;
 			donepasses[numdone] = f->passes[k];
 			donetimes[numdone][0] = Nanoseconds (from[0]);
-			donetimes[numdone][1] = Nanoseconds (from[0]) + Nanoseconds (to[0] - from[0]);
+			donetimes[numdone][1] = donetimes[numdone][0] + ElapsedNs (from[0], to[0]);
 			numdone++;
 		}
 	}

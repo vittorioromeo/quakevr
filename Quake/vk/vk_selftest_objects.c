@@ -505,8 +505,6 @@ static void Runtime (void)
 	const qvk_image_desc d = {
 		.name = "a runtime's image", .format = QVK_RGBA8, .kind = QVK_2D_ARRAY, .width = RUNTIME_W, .height = RUNTIME_H, .layers = 2, .use = QVK_DRAWN | QVK_COPIED};
 	VkImage						   image = VK_NULL_HANDLE;
-	VkImageMemoryRequirementsInfo2 ask = {.sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_REQUIREMENTS_INFO_2};
-	VkMemoryRequirements2		   need = {.sType = VK_STRUCTURE_TYPE_MEMORY_REQUIREMENTS_2};
 	VkBindImageMemoryInfo		   bind = {.sType = VK_STRUCTURE_TYPE_BIND_IMAGE_MEMORY_INFO};
 	const VkImageSubresourceRange  whole = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 1, 0, 2};
 	VkImageMemoryBarrier2		   b = {.sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER_2, .subresourceRange = whole};
@@ -524,9 +522,8 @@ static void Runtime (void)
 	int						 x, y, layer;
 
 	vk_must (vkCreateImage (vk.device, &info, NULL, &image), "vkCreateImage");
-	ask.image = bind.image = b.image = copy.dstImage = image;
-	vkGetImageMemoryRequirements2 (vk.device, &ask, &need);
-	if (!vk_alloc (&need.memoryRequirements, VKM_GPU, false, "a runtime's", &mem))
+	bind.image = b.image = copy.dstImage = image;
+	if (!vk_alloc_resource (VK_NULL_HANDLE, image, VKM_GPU, "a runtime's", &mem))
 		Sys_Error ("selftest: no memory");
 	bind.memory = mem.memory;
 	bind.memoryOffset = mem.ofs;
@@ -571,6 +568,24 @@ static void Runtime (void)
 				wrong += f[0] != (float) (some.x + x) / 255.f || f[1] != (float) (RUNTIME_H - 1 - some.y - y) / 255.f || f[2] != (float) layer / 255.f || f[3] != 1.f;
 			}
 		vk_check (!wrong, "a part of a wrapped image as runtimefloats: %d pixels (layer %d)", wrong, layer);
+		// The deferred path used to build a copy region per row. Compare both formats
+		// against the synchronous results, including the second map of each ticket.
+		c = qvk_stream_cmd (QVK_EYES);
+		const uint32_t raw = qvk_read_later (c, wrapped, 0, layer, all, QVK_FMT_NONE);
+		const uint32_t crop = qvk_read_later (c, wrapped, 0, layer, some, QVK_RGBA32F);
+		qvk_submit (QVK_EYES);
+		qvk_wait_idle ();
+		for (int repeat = 0; repeat < 2; ++repeat)
+		{
+			const void *bytes = raw ? qvk_read_map (raw) : NULL;
+			const void *rgba = crop ? qvk_read_map (crop) : NULL;
+			vk_check (bytes && !memcmp (bytes, runtimegot, sizeof (runtimegot)), "wrapped image deferred read (layer %d, map %d)", layer, repeat);
+			vk_check (rgba && !memcmp (rgba, runtimefloats, some.w * some.h * sizeof (*runtimefloats)), "wrapped image deferred crop (layer %d, map %d)", layer, repeat);
+		}
+		if (raw)
+			qvk_read_free (raw);
+		if (crop)
+			qvk_read_free (crop);
 	}
 	vk_check (vk_image_view (wrapped, NULL, true) != VK_NULL_HANDLE, "a wrapped image's plain view");
 
@@ -578,8 +593,10 @@ static void Runtime (void)
 	vk_errors_expected = true;
 	qvk_image_write (wrapped, 0, 0, all, runtimerows, 0);
 	qvk_image_clear (wrapped, black);
+	vk_image_view (wrapped, &(qvk_view_of) {.layers = -1}, true);
+	vk_image_view (wrapped, &(qvk_view_of) {.levels = -1}, true);
 	vk_errors_expected = false;
-	vk_check (vk_errors == errors + 2, "a write and a clear into a runtime's image: %u refused", vk_errors - errors);
+	vk_check (vk_errors == errors + 4, "a write, a clear and two invalid views of a runtime's image: %u refused", vk_errors - errors);
 	vk_errors = errors;
 	qvk_image_unwrap (&wrapped);
 	qvk_frame_end ();
@@ -979,6 +996,21 @@ static void Faults (void)
 	qvk_buffer_destroy (&b);
 	qvk_buffer_write (old, 0, &word, 4);
 	vk_check (vk_errors == errors + ++n && strstr (vk_errortext, "stale") && strstr (vk_errortext, "a deliberate fault"), "a write to a destroyed buffer said: %s", vk_errortext);
+	{
+		const uint32_t live = vk_buffers_live (), stale = old.id;
+		vk_slots slots = {.bytes = sizeof (uint32_t)};
+		uint32_t id, first, last;
+		qvk_buffer_grow (&old, 128);
+		vk_check (vk_errors == errors + ++n && old.id == stale && vk_buffers_live () == live, "a stale grow made a new buffer");
+		vk_slot_new (&slots, &id);
+		vk_slot_free (&slots, id);
+		first = slots.firstfree;
+		last = slots.lastfree;
+		vk_slot_free (&slots, id);
+		vk_check (vk_errors == errors + ++n && !slots.live && slots.firstfree == first && slots.lastfree == last && !slots.state[last].next,
+			"freeing a slot twice changed the free list");
+		vk_slots_close (&slots);
+	}
 	qvk_frame_end ();
 	qvk_ptr (kept);
 	vk_check (vk_errors == errors + ++n && strstr (vk_errortext, "stale"), "a range kept over a frame's end said: %s", vk_errortext);

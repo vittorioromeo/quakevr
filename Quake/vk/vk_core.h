@@ -16,7 +16,6 @@ extern bool		vk_named;		 // VK_EXT_debug_utils: names and labels reach the layer
 extern bool		vk_on11;		 // asked for as Vulkan 1.1: every Quest, -vkmobile
 extern bool		vk_lost;		 // the device is gone
 extern bool		vk_lose_planted; // or a test says so (vr_vk_lose): the driver isn't asked why
-extern uint32_t vk_pushedmax;	 // descriptors in the pushed set: 32 with -vkmobile, whatever the PC has
 extern uint32_t vk_tablemax;	 // places in the texture table: 65536 where the device has them
 bool vk_has (const char *extension); // it is on
 void vk_name (VkObjectType type, uint64_t handle, const char *name);
@@ -146,6 +145,15 @@ double	 vk_thread_waited (void); // seconds that vk_thread_drain took in all
 VkResult vk_thread_submit (const VkSubmitInfo2 *s); // later; what is told is vk_thread_result
 VkResult vk_thread_result (void);					// the first submit's that failed
 VkResult vk_queue_submit_now (const VkSubmitInfo2 *s); // vk_device.c: the submit itself, under the lock
+
+static inline void vk_spin_pause (void)
+{
+#if defined(__x86_64__) || defined(_M_X64)
+	__builtin_ia32_pause ();
+#elif defined(__aarch64__)
+	__asm__ volatile ("yield");
+#endif
+}
 
 // ---- vk_copy.c
 extern double vk_ticketpatience; // seconds after which a ticket that nobody freed is an error (a self-test's: none)

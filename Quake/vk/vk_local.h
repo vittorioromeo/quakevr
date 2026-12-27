@@ -8,24 +8,25 @@
 typedef enum { VKM_GPU, VKM_UPLOAD /* mapped, device local where there is such */, VKM_READBACK /* cached */, VKM_TILE /* lazily allocated */ } vk_memkind;
 typedef struct { VkDeviceMemory memory; VkDeviceSize ofs, size; void *mapped; uint32_t block; } vk_memory;
 typedef struct {
-    qvk_image_desc desc; char name[48]; uint32_t generation; bool ours, lost /* its content was dropped: sampling it is an error */;
+    qvk_image_desc desc; char name[48]; bool ours, lost /* its content was dropped: sampling it is an error */;
     VkImage image; VkFormat format; vk_memory mem; qvk_tex whole; // its place in the table, sampler 0
     VkImageLayout home;                                        // outside passes: READ_ONLY_OPTIMAL; GENERAL with QVK_STORED; a wrapped one's `outside`
     VkPipelineStageFlags2 readers;                             // who waits for its writers: fragment and compute, vertex too with QVK_IN_VERTEX
     uint64_t usedframe, madeframe;
 } vk_image_slot;
-typedef struct { char name[48]; uint32_t generation, size; VkBuffer buffer; vk_memory mem; uint64_t usedframe; } vk_buffer_slot;
+typedef struct { char name[48]; uint32_t size; VkBuffer buffer; vk_memory mem; uint64_t usedframe; } vk_buffer_slot;
 struct qvk_cmd {
     VkCommandBuffer cb; qvk_stream stream; qvk_pass chain[4]; int step, steps; bool open;
     VkRenderPass renderpass; uint32_t signature;               // the part of a pipeline's key that the pass gives
     VkPipelineStageFlags2 wrotestages; VkAccessFlags2 wrote;   // not yet waited for: by dispatches, copies, and by draws whose shaders store (taken up at the pass's end)
     const qvk_view *view; uint32_t viewsets[QVK_VIEW_BLOCKS];  // offsets last bound
-    struct { VkPipeline pipeline; uint32_t dynamic[8]; uint64_t set2; float push[32]; } sent; // what the command buffer already has
+    struct { VkPipeline pipeline; float push[32]; } sent; // what the command buffer already has
 };
 extern qvk_native vk;                                          // vk_device.c, with vk_caps, the limits and `bool vk_validating`
 extern qvk_caps vk_caps;
 extern VkPhysicalDeviceLimits vk_limits;
-bool             vk_alloc (const VkMemoryRequirements *need, vk_memkind kind, bool linear, const char *name, vk_memory *out); // vk_memory.c
+bool             vk_alloc_resource (VkBuffer buffer, VkImage image, vk_memkind kind, const char *name, vk_memory *out);
+
 void             vk_free (vk_memory *m);                       // at once: deferred ones go through vk_defer
 vk_image_slot   *vk_image (qvk_image i);                       // vk_image.c; NULL and an error for a stale handle
 VkImageView      vk_image_view (qvk_image i, const qvk_view_of *v, bool attachment);
@@ -40,7 +41,7 @@ void             vk_settle (qvk_cmd *c);                       // one memory bar
 uint64_t         vk_done (void);                               // the timeline's value now
 typedef struct { const char *name; const uint32_t *code[2]; uint32_t size[2]; uint8_t stages; uint16_t blocksize, storage, written, images, fields; uint32_t firstfield; } vk_program;
 const vk_program *vk_programs (int *count);                    // vk_pack.c. fields: the block's textures (offset, kind, number type, stage), for the dummies and the checker
-VkPipeline       vk_pipeline (const qvk_cmd *c, const qvk_state *s);    // vk_pipeline.c; 0: not there yet, the draw is left out and logged
+VkPipeline       vk_pipeline (const qvk_cmd *c, const qvk_state *s);    // vk_pipeline.c; waits for a pending pipeline, 0 on failure
 VkPipeline       vk_compute (uint16_t program);
 VkPipelineLayout vk_layout (void);                             // vk_descriptor.c: one for all programs
 void             vk_check_draw (qvk_cmd *c, const qvk_draw_desc *d);    // vk_check.c, developer builds

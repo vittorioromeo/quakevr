@@ -32,6 +32,7 @@ typedef struct {
 	uint8_t  outputs;                             // colour targets that it writes
 	uint8_t  imagesread;                          // storage images that it loads from (vk_program.images: bit N is there, bit 8 + N is written)
 	uint8_t  attributes[16];                      // the vertex's: number of components, 0x10 for uint; 0 is none
+	uint16_t locations, integers;              // active locations and those with unsigned inputs
 	uint16_t localsize[3];                        // a compute program's group
 } vk_program_more;
 

@@ -69,7 +69,7 @@ typedef struct {
 __asm__ (PACK_SECTION ".globl qvk_pack_data\n.balign 16\nqvk_pack_data:\n.incbin \"" QVK_PACK_FILE "\"\n.byte 0\n.text\n");
 extern const byte qvk_pack_data[];
 
-static pack_t pack, before; // before: what vk_pack_load replaced, kept for whoever still makes a pipeline from it
+static pack_t pack, before; // before: the previous pack for vk_pack_changed. Reload drains the pipeline workers first.
 
 static bool PartFits (const part_t *p, uint32_t size, uint32_t need)
 {
@@ -120,6 +120,16 @@ static const char *OpenPack (const byte *data, uint32_t size, pack_t *out)
 		const file_program_t *f = &out->files[i];
 		if (f->name >= h->strings.size || f->firstfield > numfields || f->fields > numfields - f->firstfield || f->firstbake > numbakes || f->bakes > numbakes - f->firstbake)
 			return "it is cut short or broken";
+		if (f->viewstorages >> QVK_VIEW_STORAGES)
+			return "a view storage binding is out of range";
+		if (!(f->uses & VK_BIG_BLOCK) && ((f->blocksize + 3u) & ~3u) > sizeof (((qvk_cmd *) 0)->sent.push))
+			return "a block exceeds the push constant range";
+		for (k = 0; k < f->fields; k++)
+		{
+			const file_field_t *field = &fields[f->firstfield + k];
+			if (field->offset % 4 || field->offset + 4u * field->count > f->blocksize)
+				return "a texture field is outside its block";
+		}
 		for (k = 0; k < 2; k++)
 			if (f->module[k] != VK_NO_CODE && f->module[k] >= h->nummodules)
 				return "it is cut short or broken";
@@ -158,6 +168,13 @@ static const char *OpenPack (const byte *data, uint32_t size, pack_t *out)
 		m->outputs = (uint8_t) f->outputs;
 		m->imagesread = (uint8_t) f->readimages;
 		memcpy (m->attributes, f->attributes, sizeof (m->attributes));
+		for (k = 0; k < 16; k++)
+		{
+			if (m->attributes[k])
+				m->locations |= 1u << k;
+			if (m->attributes[k] & 0x10)
+				m->integers |= 1u << k;
+		}
 		memcpy (m->localsize, f->localsize, sizeof (m->localsize));
 	}
 	for (i = 0; i < numfields; i++)
@@ -268,7 +285,7 @@ bool vk_pack_load (const char *path)
 	const char *why = "it can't be read";
 	byte	   *data = NULL;
 	long		size = 0;
-	FILE	   *f = fopen (path, "rb");
+	FILE	   *f = Sys_fopen (path, "rb");
 
 	memset (&fresh, 0, sizeof (fresh));
 	if (f)

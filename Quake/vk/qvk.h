@@ -172,6 +172,7 @@ uint64_t  qvk_submission_idle (void); // measured queue gaps in ns in that same 
 uint64_t  qvk_pass_times (void (*line) (void *ctx, const char *name, qvk_stream s, uint64_t from, uint64_t to), void *ctx); // every pass's two timestamps, in ns, of the newest frame that is done; its number
 void      qvk_label_begin (qvk_cmd *c, const char *name);
 void      qvk_label_end (qvk_cmd *c);
+bool      qvk_label_disjoint_vertices (qvk_cmd *c, qvk_range r); // validation only. End with qvk_label_end if true. Indexed draws must write distinct vertices in r.
 // ---- 11 device, window, settings
 typedef void (*qvk_log_message) (unsigned type, unsigned id, unsigned severity, const char *name, const char *text);
 typedef struct {

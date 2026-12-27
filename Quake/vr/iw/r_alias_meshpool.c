@@ -121,6 +121,10 @@ static int R_AliasDrawSurfs (aliasdraw_t *a, aliashdr_t *mainhdr, int which, qbo
 {
 	aliashdr_t *hdr;
 	int drawn = 0;
+	// gl_mesh.c offsets each surface's indices by the preceding packed vertex counts.
+	// All surfaces of an instance use the same motion buffer range, each its own vertices.
+	const bool separate = mainhdr->nextsurface && (a->state.flags & QVK_MOTION)
+		&& qvk_label_disjoint_vertices (a->c, a->binds[ALIASBIND_MOTIONCUR].r);
 	for (hdr = VR_AliasSurfaceFirst (ibuf.ent, mainhdr); hdr; hdr = VR_AliasSurfaceNext (ibuf.ent, mainhdr, hdr)) // QVR: a glove's shell first
 	{
 		const gltexture_t *skin = R_AliasSkinTexture (ibuf.ent, hdr, anim);
@@ -133,6 +137,8 @@ static int R_AliasDrawSurfs (aliasdraw_t *a, aliashdr_t *mainhdr, int which, qbo
 		R_AliasDrawSurf (a, hdr);
 		drawn++;
 	}
+	if (separate)
+		qvk_label_end (a->c);
 	return drawn;
 }
 

@@ -179,6 +179,7 @@ double Sys_DoubleTime (void)
 	return (double) now.QuadPart / (double) second.QuadPart;
 }
 void	  *Sys_LoadLibrary (const char *path) { return (void *) LoadLibraryA (path); }
+void Sys_CloseLibrary (void *lib) { FreeLibrary ((HMODULE) lib); }
 void	  *Sys_GetLibraryFunction (void *lib, const char *func) { return (void *) GetProcAddress ((HMODULE) lib, func); }
 SDL_mutex *SDL_CreateMutex (void)
 {
@@ -238,6 +239,7 @@ double Sys_DoubleTime (void)
 	return (double) t.tv_sec + (double) t.tv_nsec * 1e-9;
 }
 void	  *Sys_LoadLibrary (const char *path) { return dlopen (path, RTLD_LAZY); }
+void Sys_CloseLibrary (void *lib) { dlclose (lib); }
 void	  *Sys_GetLibraryFunction (void *lib, const char *func) { return dlsym (lib, func); }
 SDL_mutex *SDL_CreateMutex (void)
 {

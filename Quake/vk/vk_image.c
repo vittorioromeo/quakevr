@@ -71,7 +71,7 @@ typedef struct {
 	uint64_t			  epoch;	// of the next two: what was written in it, in `wrote`
 	int					  numwrote, lastwrote;
 	part_t				 *parts; // [0] the whole image, when it may be sampled
-	int					  numparts;
+	int					  numparts, maxparts;
 } image_t;
 
 typedef struct {
@@ -548,14 +548,15 @@ static part_t *Part (image_t *img, const qvk_view_of *of, bool attachment)
 	const format_t				*f = &formats[d->format];
 	const bool					 slices = d->kind == QVK_3D && attachment;
 	qvk_view_of					 v = of ? *of : (qvk_view_of) {.levels = attachment};
-	const int					 layers = slices ? q_max (d->depth >> v.level, 1) : vk_image_layers (d);
+	const int					 layers = slices ? q_max (d->depth >> CLAMP (0, v.level, 31), 1) : vk_image_layers (d);
 	VkImageViewUsageCreateInfo	 usage = {.sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_USAGE_CREATE_INFO};
 	VkImageViewCreateInfo		 info = {.sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO, .image = img->s.image};
 	const bool					 one = v.layers == 1; // one named layer is a 2D image, all of them are what the image is
 	part_t						*p;
 	int							 i;
 
-	if (v.level < 0 || v.level >= d->levels || v.layer < 0 || v.layer >= layers || v.levels > d->levels - v.level || v.layers > layers - v.layer)
+	if (v.level < 0 || v.level >= d->levels || v.layer < 0 || v.layer >= layers || v.levels < 0 || v.layers < 0 ||
+		v.levels > d->levels - v.level || v.layers > layers - v.layer)
 	{
 		vk_error ("\"%s\" has no part of levels %d+%d, layers %d+%d", img->s.name, v.level, v.levels, v.layer, v.layers);
 		return NULL;
@@ -600,9 +601,13 @@ static part_t *Part (image_t *img, const qvk_view_of *of, bool attachment)
 					  (d->use & QVK_TILE_READ ? VK_IMAGE_USAGE_INPUT_ATTACHMENT_BIT : 0);
 		info.pNext = &usage;
 	}
-	img->parts = (part_t *) realloc (img->parts, (img->numparts + 1) * sizeof (*img->parts));
-	if (!img->parts)
-		Sys_Error ("vk: out of memory");
+	if (img->numparts == img->maxparts)
+	{
+		img->maxparts = q_max (1, img->numparts * 2);
+		img->parts = (part_t *) realloc (img->parts, img->maxparts * sizeof (*img->parts));
+		if (!img->parts)
+			Sys_Error ("vk: out of memory");
+	}
 	p = &img->parts[img->numparts];
 	p->of = v;
 	p->attachment = attachment;
@@ -817,7 +822,7 @@ void qvk_image_write (qvk_image i, int level, int layer, qvk_rect r, const void 
 	d = &img->s.desc;
 	vk_image_level_size (d, level, &w, &h, &depth);
 	layers = d->kind == QVK_3D ? depth : vk_image_layers (d);
-	if (!rows || level < 0 || level >= d->levels || layer < 0 || layer >= layers || r.x < 0 || r.y < 0 || r.w < 1 || r.h < 1 || r.x + r.w > w || r.y + r.h > h)
+	if (!rows || level < 0 || level >= d->levels || layer < 0 || layer >= layers || r.x < 0 || r.y < 0 || r.w < 1 || r.h < 1 || r.w > w - r.x || r.h > h - r.y)
 	{
 		vk_error ("qvk_image_write: \"%s\" has no part %d %d %dx%d at level %d, layer %d", img->s.name, r.x, r.y, r.w, r.h, level, layer);
 		return;
@@ -872,9 +877,12 @@ static void Clear (image_t *img, uint32_t id, const float rgba[4], uint32_t sten
 	}
 	for (k = 0; k < 4; k++)
 		if (f->texel == AS_UINT8 || f->texel == AS_UINT32)
-			c.uint32[k] = (uint32_t) rgba[k];
+		{
+			const uint32_t limit = f->texel == AS_UINT8 ? UINT8_MAX : UINT32_MAX;
+			c.uint32[k] = !(rgba[k] > 0.f) ? 0u : rgba[k] >= (float) limit ? limit : (uint32_t) rgba[k];
+		}
 		else if (f->texel == AS_INT16)
-			c.int32[k] = (int32_t) rgba[k];
+			c.int32[k] = isnan (rgba[k]) ? 0 : (int32_t) CLAMP ((float) INT16_MIN, rgba[k], (float) INT16_MAX);
 		else
 			c.float32[k] = rgba[k];
 	vkCmdClearColorImage (cb, img->s.image, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, &c, 1, &range);
@@ -922,14 +930,11 @@ qvk_image qvk_image_create (const qvk_image_desc *want)
 	const format_t	   *f;
 	const bool			tile = want->use & QVK_TILE;
 	VkImageCreateInfo	info = {.sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO, .tiling = VK_IMAGE_TILING_OPTIMAL};
-	VkImageMemoryRequirementsInfo2 ask = {.sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_REQUIREMENTS_INFO_2};
-	VkMemoryRequirements2		   need = {.sType = VK_STRUCTURE_TYPE_MEMORY_REQUIREMENTS_2};
 	VkBindImageMemoryInfo		   bind = {.sType = VK_STRUCTURE_TYPE_BIND_IMAGE_MEMORY_INFO};
 
 	img = NewSlot (want, &out);
 	d = &img->s.desc;
 	f = &formats[d->format];
-	img->s.generation = out.id >> PLACE_BITS;
 	img->s.ours = true;
 	img->s.madeframe = qvk_frame_number ();
 	img->s.format = img->viewformat = vk_format (d->format);
@@ -961,9 +966,8 @@ qvk_image qvk_image_create (const qvk_image_desc *want)
 	if (VK_DEVELOPER && !vk_format_fits (info.format, info.imageType, info.usage, info.flags, d->samples))
 		Refuse (img, "this graphics driver has no such image");
 	vk_must (vkCreateImage (vk.device, &info, NULL, &img->s.image), "vkCreateImage");
-	ask.image = bind.image = img->s.image;
-	vkGetImageMemoryRequirements2 (vk.device, &ask, &need);
-	if (!vk_alloc (&need.memoryRequirements, tile ? VKM_TILE : VKM_GPU, false, img->s.name, &img->s.mem))
+	bind.image = img->s.image;
+	if (!vk_alloc_resource (VK_NULL_HANDLE, img->s.image, tile ? VKM_TILE : VKM_GPU, img->s.name, &img->s.mem))
 		Refuse (img, "out of video memory");
 	bind.memory = img->s.mem.memory;
 	bind.memoryOffset = img->s.mem.ofs;
@@ -1063,7 +1067,6 @@ qvk_image qvk_image_wrap (VkImage image, const qvk_image_desc *d, VkFormat creat
 {
 	qvk_image out;
 	image_t	 *img = NewSlot (d, &out);
-	img->s.generation = out.id >> PLACE_BITS;
 	img->s.madeframe = qvk_frame_number ();
 	img->s.image = image;
 	img->s.format = create;

@@ -41,11 +41,11 @@ typedef struct entry_s {
 } entry_t;
 
 typedef struct {
-	uint8_t	 there, binding[16];
+	uint8_t	 binding[16];
 	uint16_t have; // locations
 	VkFormat format[16];
 	uint16_t offset[16];
-	uint8_t	 whole[16]; // integers
+	uint16_t whole, bybinding[3]; // masks of integer attributes and the locations each buffer supplies
 	uint16_t stride[2];
 	bool	 instanced[2];
 } vertex_t;
@@ -233,7 +233,9 @@ static void ReadLayouts (void)
 								  : *p == 'h' ? VK_FORMAT_R16G16B16A16_UINT
 								  : *p == 'u' ? VK_FORMAT_R32_UINT
 											  : VK_FORMAT_R32G32B32A32_SFLOAT; // z
-				out->whole[at] = *p == 'b' || *p == 'h' || *p == 'u';
+				out->bybinding[out->binding[at]] |= 1u << at;
+				if (*p == 'b' || *p == 'h' || *p == 'u')
+					out->whole |= 1u << at;
 				while (*p && *p != ' ' && *p != '@')
 					p++;
 				if (*p == '@')
@@ -250,12 +252,9 @@ static void ReadLayouts (void)
 // The buffers that a program's attributes come from: bits 0 and 1 the draw's, 2 the one with (0,0,0,1).
 uint32_t vk_vertex_buffers (uint8_t vertex, uint16_t program)
 {
-	const vk_program_more *m = vk_more (program);
-	uint32_t			   out = 0, i;
-	for (i = 0; i < 16; i++)
-		if (m->attributes[i])
-			out |= 1u << vertices[vertex].binding[i];
-	return out;
+	const uint16_t used = vk_more (program)->locations;
+	const uint16_t *mask = vertices[vertex].bybinding;
+	return (used & mask[0] ? 1u : 0u) | (used & mask[1] ? 2u : 0u) | (used & mask[2] ? 4u : 0u);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -638,7 +637,7 @@ static int SDLCALL Work (void *ctx)
 	return 0;
 }
 
-static void Queue (entry_t *e, bool urgent)
+static void Queue (entry_t *e)
 {
 	if (!numthreads)
 	{
@@ -652,15 +651,12 @@ static void Queue (entry_t *e, bool urgent)
 		}
 	}
 	SDL_LockMutex (lock);
-	e->next = urgent ? first : NULL;
-	if (urgent)
-		first = e;
-	else if (last)
+	e->next = NULL;
+	if (last)
 		last->next = e;
 	else
 		first = e;
-	if (!last || !e->next)
-		last = e;
+	last = e;
 	waiting++;
 	SDL_CondSignal (more);
 	SDL_UnlockMutex (lock);
@@ -762,12 +758,15 @@ static const char *Unfit (const vk_program *p, const qvk_state *s)
 		return "it is a compute program";
 	if (m->uses & VK_USES_VIEWPORTS && !vk_caps.viewport_index)
 		return "it writes gl_ViewportIndex, and this device can't (qvk_caps.viewport_index)";
+	if (!(m->locations & ~vertices[s->vertex].have) && !((m->integers ^ vertices[s->vertex].whole) & m->locations))
+		return NULL;
+	// Only a malformed draw needs the exact location for diagnostics.
 	for (i = 0; i < 16; i++)
 		if (m->attributes[i])
 		{
 			if (!(vertices[s->vertex].have >> i & 1))
 				return va ("it reads the vertices' attribute %d, which the layout %s hasn't", i, vertexnames[s->vertex]);
-			if (!(m->attributes[i] & 0x10) != !vertices[s->vertex].whole[i])
+			if ((m->integers ^ vertices[s->vertex].whole) >> i & 1)
 				return va ("it reads the vertices' attribute %d as %s, and the layout %s has it otherwise", i, m->attributes[i] & 0x10 ? "integers" : "floats", vertexnames[s->vertex]);
 		}
 	return NULL;
@@ -823,19 +822,17 @@ static VkPipeline Use (entry_t *e, const qvk_state *s, bool fresh, bool wait)
 			fprintf (record, "%s\n", text);
 			fflush (record);
 		}
-		if (wait)
-			Make (e); // (here: nobody else is waited for)
-		else
+		if (!wait)
 		{
 			missed++;
 			Con_SafePrintf ("PIPELINE MISSED %s\n", text);
-			Queue (e, true);
 		}
+		// A first use has to wait anyway. Reserve the low priority queue for prewarming.
+		Make (e);
 	}
 	if (__atomic_load_n (&e->made, __ATOMIC_ACQUIRE) == WAITING)
 	{
-		if (!fresh)
-			Forward (e);
+		Forward (e);
 		SDL_LockMutex (lock);
 		while (__atomic_load_n (&e->made, __ATOMIC_ACQUIRE) == WAITING)
 			SDL_CondWait (done, lock);
@@ -1174,7 +1171,7 @@ void qvk_pipelines_warm (const char *list, const char *group, int samples)
 			else
 			{
 				asked++;
-				Queue (e, false);
+				Queue (e);
 			}
 			// A world program's twin for a map with a hole in it: else a blast's first crater would wait for it.
 			if (vk_more (program)->settings & ~k.settings & QVK_SET_WORLD_CARVED)
@@ -1185,7 +1182,7 @@ void qvk_pipelines_warm (const char *list, const char *group, int samples)
 				if (numentries != before)
 				{
 					asked++;
-					Queue (e, false);
+					Queue (e);
 				}
 			}
 		}
