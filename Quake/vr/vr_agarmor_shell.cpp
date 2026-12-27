@@ -537,9 +537,10 @@ struct PieceFrame
     float cap{-1.f}; // (a knight's upper arm: its top ring closed by a dome this high, of the ring's radius; Wearer::shoulderCap)
     const Body* body{nullptr}; // (a limb: the whole skin, for a ring its region doesn't reach: fillRadii)
     // (armour.txt's tweaks, planGrid: the first and last rows this many units further along the piece, its rows; 0 the generator's)
-    float shiftStart{0.f}, shiftEnd{0.f};
-    int   rows{0};
-    bool  hero{false}; // (its hero plates: vr_agarmor_hero and armour.txt's `hero`; heroRuns)
+    float   shiftStart{0.f}, shiftEnd{0.f};
+    int     rows{0};
+    za::U32 notOn{0}; // (the player's arms: the bone past the elbow, none of whose turn its plates take; plateWeights)
+    bool    hero{false}; // (its hero plates: vr_agarmor_hero and armour.txt's `hero`; heroRuns)
 };
 
 [[nodiscard]] float backCutOf(const char* model, int piece)
@@ -1133,8 +1134,7 @@ constexpr float copRaise  = 1.5f;  // a cop's step: this many times a plate's
 constexpr float plateFit  = 0.12f; // units off the skin: the rows' feet
 constexpr float plateStep = 0.62f; // how far a plate's lower edge stands proud of its foot: the step to the row below
 constexpr float plateSeam = 0.1f;  // units each side of a seam between neighbours in a row, at the lower edge
-constexpr float plateFootApart = 0.003f; // the feet's corners off the grid's: each slab closed by itself, nothing to see between
-constexpr float plateLap       = 0.34f; // how far a plate's lower edge reaches past its row, over the row below
+constexpr float plateLap  = 0.34f; // how far a plate's lower edge reaches past its row, over the row below
 constexpr float plateBevelWide = 0.3f, plateBevelHigh = 0.16f;
 constexpr float plateHighTorso = 3.4f, plateHighLimb = 4.2f,
                 plateHighLeg = 3.6f;     // wanted rows' heights (units; 2.5 and 2.9 (legs too) till
@@ -1706,6 +1706,83 @@ void smoothGrid(PlateGrid& g, bool torso)
     }
 }
 
+// The player's limb's plates over his whole skin after armour.txt's shaping (its bracers' rows, drawn out past their region
+// and tapered, left the forearm's muscle out over the second row's top edge): each corner raised just as far as the skin
+// asks where it can be seen, along the seams' feet and under the faces, which stand off their feet the further down.
+[[gnu::noinline]] void liftOverSkin(const Body& b, const PieceFrame& f, za::U32 limb, PlateGrid& g)
+{
+    constexpr int   cut   = 6;
+    constexpr float clear = 0.03f; // units (with plateFit, the feet's own)
+    za::Vector<int> tris;
+    for (int k = 0; k + 2 < count(b.tris); k += 3)
+    {
+        float on = 0.f;
+        for (int e = 0; e < 3; e++)
+        {
+            for (int i = 0; i < rig2::maxBones; i++)
+            {
+                on += ((limb >> static_cast<unsigned>(i)) & 1u) ? at(b.w, at(b.tris, k + e)).w[i] / 3.f : 0.f;
+            }
+        }
+        if (on > 0.5f)
+        {
+            tris.pushBack(k);
+        }
+    }
+    const auto dirOf   = [&](float az) { return f.fwd * za::cos(az) + f.left * za::sin(az); };
+    const auto skinOut = [&](const glm::vec3& o, const glm::vec3& d)
+    {
+        float most = 0.f;
+        for (const int k : tris)
+        {
+            const glm::vec3 a = at(b.p, at(b.tris, k)), e1 = at(b.p, at(b.tris, k + 1)) - a,
+                            e2  = at(b.p, at(b.tris, k + 2)) - a;
+            const glm::vec3 pv  = glm::cross(d, e2);
+            const float     det = glm::dot(e1, pv);
+            if (za::abs(det) < 1e-7f)
+            {
+                continue;
+            }
+            const glm::vec3 tv = o - a, qv = glm::cross(tv, e1);
+            const float     u = glm::dot(tv, pv) / det, v = glm::dot(d, qv) / det;
+            most = u >= -1e-3f && v >= -1e-3f && u + v <= 1.001f ? za::max(most, glm::dot(e2, qv) / det) : most;
+        }
+        return most;
+    };
+    for (int pass = 0; pass < 3; pass++)
+    {
+        for (int row = 0; row < g.rows; row++)
+        {
+            for (int i = 0; i <= cut * 2 + 1; i++)
+            {
+                const float     v = static_cast<float>(i / 2) / cut, u = i % 2 ? 0.5f : 0.f;
+                const glm::vec2 c = glm::mix(at(g.axis, row), at(g.axis, row + 1), v);
+                const glm::vec3 o = f.origin + f.up * (g.hAt(row) + (g.hAt(row + 1) - g.hAt(row)) * v) + f.fwd * c.x +
+                                    f.left * c.y;
+                const float     half = pi / static_cast<float>(g.cols);
+                const float chord = u > 0.f ? za::cos(half) : 1.f; // (a flat plate's middle is that much nearer the axis)
+                for (int col = 0; col < g.cols; col++)
+                {
+                    const float w00 = (1.f - v) * (1.f - u), w01 = (1.f - v) * u, w10 = v * (1.f - u), w11 = v * u;
+                    const float have  = g.at2(row, col) * w00 + g.at2(row, col + 1) * w01 + g.at2(row + 1, col) * w10 +
+                                        g.at2(row + 1, col + 1) * w11;
+                    const float proud = u > 0.f ? v * plateStep : 0.f;
+                    const float lack = (skinOut(o, dirOf(g.azOf(col) + half * 2.f * u)) + clear - proud) / chord - have;
+                    if (lack <= 0.f)
+                    {
+                        continue;
+                    }
+                    const float k = lack / za::max(w00 * w00 + w01 * w01 + w10 * w10 + w11 * w11, 1e-3f);
+                    g.at2(row, col) += k * w00;
+                    g.at2(row, col + 1) += k * w01;
+                    g.at2(row + 1, col) += k * w10;
+                    g.at2(row + 1, col + 1) += k * w11;
+                }
+            }
+        }
+    }
+}
+
 // The yoke's top ring: round the neck (its radius from the skin weighing on the neck).
 void closeYoke(const Body& b, const rig2::Rig& rig, const PieceFrame& f, PlateGrid& g)
 {
@@ -1850,10 +1927,11 @@ void addPlate(Shell&           s,
         const bool      lower = c == 2 || c == 3;
         const float     side  = c == 0 || c == 3 ? 1.f : -1.f;
         const glm::vec3 dn    = open[c] ? sideDown[c == 0 || c == 3 ? 0 : 1] : down;
-        // (an open side: only the feet's hair apart from its neighbour's, each slab still closed by itself)
-        foot[c] = corners[c] + across * (side * plateFootApart) + dn * (lower ? -plateFootApart : plateFootApart);
+        // (the feet on the grid's corners, exactly their neighbours': 0.003 units apart till 2026-12-27, a slit of 0.2
+        // mm that showed the skin deep under it as a row of dots, seen along the seam: elbowbend)
+        foot[c] = corners[c];
         edge[c] = lower ? corners[c] + outward[c] * za::max(proud - plateBevelHigh, 0.05f) +
-                              across * (side * (open[c] ? plateFootApart : plateSeam)) + dn * plateLap
+                              across * (open[c] ? 0.f : side * plateSeam) + dn * plateLap
                         : foot[c];
         face[c] = lower ? edge[c] + outward[c] * plateBevelHigh + across * (open[c] ? 0.f : side * plateBevelWide) -
                               dn * plateBevelWide
@@ -1959,8 +2037,8 @@ void addPlate(Shell&           s,
     tri(u[3], u[1], u[0]);
 }
 
-// The weights at a place: its region's vertices near it, blended by nearness.
-[[nodiscard]] W plateWeights(const Local& L, const glm::vec3& at0)
+// The weights at a place: its region's vertices near it, blended by nearness (none on the bones of `notOn`).
+[[nodiscard]] W plateWeights(const Local& L, const glm::vec3& at0, za::U32 notOn)
 {
     W     w;
     float total   = 0.f;
@@ -1980,9 +2058,10 @@ void addPlate(Shell&           s,
         const float k = 1.f / (0.25f + d * d);
         for (int b = 0; b < rig2::maxBones; b++)
         {
-            w.w[b] += at(L.w, v).w[b] * k;
+            const float share = ((notOn >> static_cast<unsigned>(b)) & 1u) ? 0.f : at(L.w, v).w[b] * k;
+            w.w[b] += share;
+            total += share;
         }
-        total += k;
     }
     for (int b = 0; b < rig2::maxBones; b++)
     {
@@ -2162,7 +2241,7 @@ template <typename DirAt>
     {
         for (int col = 0; col < g.cols; col++)
         {
-            at(weights, ring * g.cols + col) = plateWeights(L, cornerAt(ring, col));
+            at(weights, ring * g.cols + col) = plateWeights(L, cornerAt(ring, col), f.notOn);
         }
     }
     const auto dirAt = [&](int col)
@@ -2307,8 +2386,8 @@ template <typename DirAt>
             s.verts.pushBack(o);
             return count(s.verts) - 1;
         };
-        const int top  = put(apex, out, 0.5f, 0.5f, plateWeights(L, apex));
-        const int base = put(mid, -out, 0.5f, 0.5f, plateWeights(L, mid));
+        const int top  = put(apex, out, 0.5f, 0.5f, plateWeights(L, apex, f.notOn));
+        const int base = put(mid, -out, 0.5f, 0.5f, plateWeights(L, mid, f.notOn));
         // (the rim on the top ring, then a ring half way up bulging out past it (capBulge), so a pad's tip right by the
         // rim is under it too, then the apex)
         const int first = count(s.verts);
@@ -2324,7 +2403,7 @@ template <typename DirAt>
                     geom::safeNormalize(p - inner, out, 1e-6f),
                     0.5f + uv * za::cos(az),
                     0.5f + uv * za::sin(az),
-                    k == 0 ? at(weights, c) : plateWeights(L, p));
+                    k == 0 ? at(weights, c) : plateWeights(L, p, f.notOn));
             }
         }
         for (int c = 0; c < g.cols; c++)
@@ -3583,6 +3662,23 @@ za::U32 pieceRegionBones(const rig2::Rig& rig, int piece)
     return frameOf(rig, piece).bones;
 }
 
+za::U32 pieceLimbBones(const rig2::Rig& rig, int piece)
+{
+    const bool  arm  = piece >= PauldronL && piece <= BracerR;
+    const char* side = (piece - PauldronL) % 2 ? "_r" : "_l";
+    za::U32     out  = 0;
+    for (int i = 0; i < rig.numBones; i++)
+    {
+        const char* name = rig.bones[i].name;
+        const auto  is   = [&](const char* prefix) { return !ZA_STRNCMP(name, prefix, ZA_STRLEN(prefix)); };
+        const auto  len  = ZA_STRLEN(name);
+        const bool  on   = len > 2 && !ZA_STRCMP(name + len - 2, side) &&
+                           (arm ? is("upperarm") || is("fore") || is("wrist") : is("thigh") || is("shin"));
+        out |= on ? 1u << static_cast<unsigned>(i) : 0u;
+    }
+    return out;
+}
+
 void pieceAxes(const rig2::Rig& rig, int piece, glm::vec3& origin, glm::vec3& up, glm::vec3& fwd, glm::vec3& left)
 {
     const PieceFrame f = frameOf(rig, piece);
@@ -3673,6 +3769,13 @@ bool buildShell(qmodel_t* src, Shell& s)
         f.cap     = f.ends && (piece == PauldronL || piece == PauldronR) ? wearerOf(src->name).shoulderCap : -1.f;
         f.upper   = piece == PauldronL || piece == PauldronR || piece == ThighL || piece == ThighR;
         f.body    = &s.body;
+        // (elbowbend: the player's skin changes over from the one bone to the other short of the arms' rows; their corners,
+        // blended from the skin 4 cm round them, took a share of the other's turn and sank into it as the elbow folded)
+        if (skeletal && piece >= PauldronL && piece <= BracerR)
+        {
+            const int other = rig2::boneByName(*rig, limbBone[f.upper ? piece + 2 : piece - 2]);
+            f.notOn         = other >= 0 ? 1u << static_cast<unsigned>(other) : 0u;
+        }
         if (clean && f.ok && limbBone[piece])
         {
             limbSkin(s.body, *rig, piece, f.bones, limbSkins[piece], owns[piece]);
@@ -3811,6 +3914,10 @@ bool buildShell(qmodel_t* src, Shell& s)
                 }
             }
         }
+        if (skeletal && g.rows > 0 && limbBone[piece])
+        {
+            liftOverSkin(s.body, frames[piece], pieceLimbBones(*rig, piece), g);
+        }
     }
     for (int piece = 0; piece < NumPieces; piece++)
     {
@@ -3850,7 +3957,7 @@ bool buildShell(qmodel_t* src, Shell& s)
                     Vert        v;
                     v.p     = f.origin + f.up * g.hAt(ring) + f.fwd * c.x + f.left * c.y +
                               (f.fwd * za::cos(az) + f.left * za::sin(az)) * (g.at2(ring, col) + plateFit);
-                    v.w     = plateWeights(locals[piece], v.p);
+                    v.w     = plateWeights(locals[piece], v.p, f.notOn);
                     v.piece = piece;
                     s.verts.pushBack(v);
                 }

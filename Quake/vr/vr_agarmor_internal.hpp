@@ -318,6 +318,8 @@ void                       dumpShells();
 // The rig a shell is made on (the player's bones or the authored rig), a piece's region's bones and its frame (origin, up, fwd, left).
 [[nodiscard]] const rig2::Rig* rigOfShell(qmodel_t* src);
 [[nodiscard]] za::U32          pieceRegionBones(const rig2::Rig& rig, int piece);
+// The bones of the whole arm or leg a limb's piece is on, by their names, without the hand and the foot (the player's).
+[[nodiscard]] za::U32 pieceLimbBones(const rig2::Rig& rig, int piece);
 void pieceAxes(const rig2::Rig& rig, int piece, glm::vec3& origin, glm::vec3& up, glm::vec3& fwd, glm::vec3& left);
 
 // vr_agarmor_bridge.cpp: a point's weights as the armour model quantises them; its place posed by `bones` (rig bones,

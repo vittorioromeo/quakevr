@@ -46,6 +46,7 @@
 #include <glm/fwd.hpp>
 #include <glm/geometric.hpp>
 #include <glm/trigonometric.hpp>
+#include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/quaternion.hpp>
 #include <glm/mat4x4.hpp>
 
@@ -2032,8 +2033,265 @@ void popReport_f()
     popLiveCount = 0;
 }
 
+// ---- The player's skin under a bent limb's plates (elbowbend) ----
+namespace
+{
+
+struct SkinOut
+{
+    float seam{-9.f}, face{-9.f}; // units: the skin out past the seams' feet, past the faces (below 0: under them)
+    int   row{0}, col{0};         // the seam's
+    float slit{0.f};              // the widest gap between neighbours' feet
+    char  faceAt[48]{};           // where the face's worst is (row, column, across, down)
+};
+
+// The rest -> posed motion of each bone with elbows and knees bent by `bend` and the hands rolled by `roll` (degrees),
+// as vr_avatar.cpp poses the player's: the hinge square to the bone, the roll spread along the forearm.
+void skinPose(const rig2::Rig& rig, float bend, float roll, glm::mat4* m)
+{
+    for (int b = 0; b < rig.numBones; b++) // (a parent before its children: the model's own order)
+    {
+        const rig2::Bone& bone = rig.bones[b];
+        const auto        is   = [&](const char* prefix) { return !ZA_STRNCMP(bone.name, prefix, ZA_STRLEN(prefix)); };
+        glm::mat4         turn{1.f};
+        if (is("forearm") || is("shin"))
+        {
+            const glm::vec3 d = geom::safeNormalize(bone.end - bone.pivot, glm::vec3{0.f, 0.f, -1.f}, 1e-6f);
+            const glm::vec3 y{0.f, 1.f, 0.f};
+            turn = glm::rotate(turn, glm::radians(is("shin") ? bend : -bend), glm::normalize(y - d * glm::dot(y, d)));
+        }
+        else if ((is("foretwist") || is("wrist")) && bone.parent >= 0)
+        {
+            const rig2::Bone& fore = rig.bones[bone.parent];
+            const glm::vec3   d    = fore.end - fore.pivot;
+            const float       at   = glm::dot(bone.pivot - fore.pivot, d) / za::max(glm::dot(d, d), 1e-6f);
+            turn                   = glm::rotate(turn, glm::radians(roll * at), glm::normalize(d));
+        }
+        const glm::mat4 up = bone.parent >= 0 ? m[bone.parent] : glm::mat4{1.f};
+        m[b] = up * glm::translate(glm::mat4{1.f}, bone.pivot) * turn * glm::translate(glm::mat4{1.f}, -bone.pivot);
+    }
+}
+
+// How far the skin that lies under a limb piece's rows at rest stands out past its plates: past their feet along the
+// seams between a row's neighbours (the wedge between two plates shows it), and past their faces.
+[[nodiscard]] SkinOut skinOut(const Shell& s, const rig2::Rig& rig, const glm::mat4* m, int piece)
+{
+    constexpr float  reach = 2.5f; // units either way
+    SkinOut          out;
+    const Body&      b  = s.body;
+    const PlateTube& tb = s.tubes[piece];
+    const PlateGrid& g  = tb.grid;
+    if (!g.rows)
+    {
+        return out;
+    }
+    const za::U32         limb = pieceLimbBones(rig, piece);
+    const float           lo = za::min(g.hTop, g.hBottom), hi = za::max(g.hTop, g.hBottom);
+    za::Vector<glm::vec3> skin; // (its triangles, posed)
+    for (int k = 0; k + 2 < count(b.tris); k += 3)
+    {
+        float     low = 1e9f, high = -1e9f, on = 0.f;
+        glm::vec3 p[3];
+        for (int e = 0; e < 3; e++)
+        {
+            const int   v = at(b.tris, k + e);
+            const float h = glm::dot(at(b.p, v) - tb.origin, tb.up);
+            low           = za::min(low, h);
+            high          = za::max(high, h);
+            for (int i = 0; i < rig.numBones; i++)
+            {
+                on += ((limb >> static_cast<unsigned>(i)) & 1u) ? at(b.w, v).w[i] / 3.f : 0.f;
+            }
+            p[e] = popSkin(m, at(b.w, v), at(b.p, v), 1.f);
+        }
+        if (on > 0.5f && high > lo && low < hi)
+        {
+            for (const glm::vec3& q : p)
+            {
+                skin.pushBack(q);
+            }
+        }
+    }
+    int first = 0;
+    for (int p = 0; p < piece; p++)
+    {
+        first += s.pieceVerts[p];
+    }
+    const int             plates = s.pieceVerts[piece] / plateVerts;
+    za::Vector<glm::vec3> faces(static_cast<za::SizeT>(plates * 4), glm::vec3{0.f}), feet = faces;
+    for (int i = 0; i < plates * 4; i++)
+    {
+        const int   vi = first + i / 4 * plateVerts + i % 4;
+        const Vert &f = at(s.verts, vi), &u = at(s.verts, vi + plateVerts - 4);
+        at(faces, i) = popSkin(m, f.w, f.p, 1.f);
+        at(feet, i)  = popSkin(m, u.w, u.p, 1.f);
+    }
+    // (skin with another row's plate over it isn't seen: the row above laps over the next one's top)
+    const auto covered = [&](const glm::vec3& p, const glm::vec3& n, int row)
+    {
+        for (int k = 0; k < plates; k++)
+        {
+            float t = 0.f;
+            if (k / g.cols != row &&
+                (rayTriT(p, n, at(faces, k * 4), at(faces, k * 4 + 1), at(faces, k * 4 + 2), t) ||
+                 rayTriT(p, n, at(faces, k * 4), at(faces, k * 4 + 2), at(faces, k * 4 + 3), t)) &&
+                t > 0.f && t < reach)
+            {
+                return true;
+            }
+        }
+        return false;
+    };
+    const auto past = [&](const glm::vec3& p, const glm::vec3& n, int row)
+    {
+        float most = -9.f;
+        for (int k = 0; k + 2 < count(skin); k += 3)
+        {
+            float t = 0.f;
+            if (rayTriT(p, n, at(skin, k), at(skin, k + 1), at(skin, k + 2), t) && za::abs(t) <= reach)
+            {
+                most = za::max(most, t);
+            }
+        }
+        return most > -9.f && covered(p + n * most, n, row) ? -9.f : most;
+    };
+    for (int k = 0; k < plates; k++)
+    {
+        const glm::vec3 *face = &at(faces, k * 4), *foot = &at(feet, k * 4);
+        glm::vec3        n{0.f};
+        for (int c = 0; c < 4; c++)
+        {
+            const Vert& f = at(s.verts, first + k * plateVerts + c);
+            n += popSkin(m, f.w, f.n, 0.f);
+        }
+        n                 = geom::safeNormalize(n, glm::vec3{0.f, 0.f, 1.f}, 1e-6f);
+        const int     row = k / g.cols;
+        constexpr int cut = 6;
+        for (int i = 0; i <= cut; i++)
+        {
+            const float v = static_cast<float>(i) / cut;
+            for (int j = 0; j <= 2; j++)
+            {
+                const float     u    = static_cast<float>(j) * 0.5f;
+                const glm::vec3 p    = glm::mix(glm::mix(face[0], face[1], u), glm::mix(face[3], face[2], u), v);
+                const float     here = past(p, n, row);
+                if (here > out.face)
+                {
+                    out.face = here;
+                    q_snprintf(out.faceAt,
+                               sizeof(out.faceAt),
+                               "%d,%d %.1f %.2f",
+                               row,
+                               k % g.cols,
+                               static_cast<double>(u),
+                               static_cast<double>(v));
+                }
+            }
+            const float seam = past(glm::mix(foot[0], foot[3], v), n, row);
+            if (seam > out.seam)
+            {
+                out.seam = seam;
+                out.row  = row;
+                out.col  = k % g.cols;
+            }
+        }
+        // (the two plates' feet either side of a seam: a slit between them shows the skin, however deep under them it is)
+        const int next = k % g.cols == g.cols - 1 ? k - g.cols + 1 : k + 1;
+        out.slit       = za::max(out.slit,
+                                 za::max(glm::distance(foot[1], at(feet, next * 4)),
+                                         glm::distance(foot[2], at(feet, next * 4 + 3))));
+    }
+    return out;
+}
+
+} // namespace
+
+// vr_agarmor_skin_check [model]: the player's builds, bare and with bracers: how far the skin comes out past each
+// limb's plates straight and with the elbows and knees bent and the hands rolled (never: below 0), and no slit between
+// two plates' feet. Ends on "agarmor skin: N passed, M failed".
+QVR_DEBUG_CMD void skinCheck_f()
+{
+    constexpr const char* all[]   = {"progs/vrbody_lean.mdl",
+                                     "progs/vrbody.mdl",
+                                     "progs/vrbody_brawny.mdl",
+                                     "progs/vrbody_fem.mdl",
+                                     "progs/vrbody_lean_bare.mdl",
+                                     "progs/vrbody_bare.mdl",
+                                     "progs/vrbody_brawny_bare.mdl",
+                                     "progs/vrbody_fem_bare.mdl"};
+    constexpr float       bends[] = {40.f, 90.f, 140.f}, rolls[] = {-80.f, 0.f, 80.f};
+    constexpr float       slitMost = 0.0005f; // units (0.02 mm)
+    constexpr float       mm       = 38.1f;
+    int                   passed = 0, failed = 0;
+    for (const char* name : all)
+    {
+        if (Cmd_Argc() > 1 && ZA_STRCMP(Cmd_Argv(1), name) != 0)
+        {
+            continue;
+        }
+        qmodel_t*        src = Mod_ForName(name, false);
+        const Shell*     s   = src ? shellFor(src) : nullptr;
+        const rig2::Rig* rig = src ? rigOfShell(src) : nullptr;
+        for (int piece = PauldronL; piece < NumPieces; piece++)
+        {
+            if (!s || !rig)
+            {
+                failed++;
+                Con_Printf("agskin: FAIL: %s: no plates\n", name);
+                break;
+            }
+            glm::mat4 m[rig2::maxBones];
+            skinPose(*rig, 0.f, 0.f, m);
+            const SkinOut rest = skinOut(*s, *rig, m, piece);
+            bool          ok   = rest.seam <= 0.f && rest.face <= 0.f && rest.slit <= slitMost;
+            char          line[256]{};
+            for (const float bend : bends)
+            {
+                SkinOut worst;
+                for (const float roll : rolls)
+                {
+                    skinPose(*rig, bend, roll, m);
+                    const SkinOut o = skinOut(*s, *rig, m, piece);
+                    worst.slit      = za::max(worst.slit, o.slit);
+                    if (o.face > worst.face)
+                    {
+                        worst.face = o.face;
+                        q_strlcpy(worst.faceAt, o.faceAt, sizeof(worst.faceAt));
+                    }
+                    if (o.seam > worst.seam)
+                    {
+                        worst.seam = o.seam;
+                        worst.row  = o.row;
+                        worst.col  = o.col;
+                    }
+                }
+                ok = ok && worst.seam <= 0.f && worst.face <= 0.f && worst.slit <= slitMost;
+                q_strlcat(line,
+                          va("; %.0f: %.1f / %.1f (%d,%d; %s)",
+                             static_cast<double>(bend),
+                             static_cast<double>(worst.seam * mm),
+                             static_cast<double>(worst.face * mm),
+                             worst.row,
+                             worst.col,
+                             worst.faceAt),
+                          sizeof(line));
+            }
+            Con_Printf("agskin: %s: %s %s, mm the skin is out past the seams / faces: straight %.1f / %.1f%s\n",
+                       ok ? "PASS" : "FAIL",
+                       name,
+                       pieceNames[piece],
+                       static_cast<double>(rest.seam * mm),
+                       static_cast<double>(rest.face * mm),
+                       line);
+            (ok ? passed : failed)++;
+        }
+    }
+    qvr::testkit::verdict("agarmor skin", passed, failed);
+}
+
 void registerChecks()
 {
+    Cmd_AddCommand("vr_agarmor_skin_check", skinCheck_f);
     Cmd_AddCommand("vr_agarmor_check", check_f);
     Cmd_AddCommand("vr_agarmor_look_check", lookCheck_f);
     Cmd_AddCommand("vr_agarmor_pop_check", popCheck_f);
