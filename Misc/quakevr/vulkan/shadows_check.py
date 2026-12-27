@@ -22,7 +22,9 @@ CASES = {
     "lights": (ROOM + ";wait60" + LIGHTS, r"3 dynamic \(1 spot\)"),
     # Build this cache after joining the map. Earlier cameras can leave unused tiles with old depths.
     "maplights": ("vr_shadow_maplights 0;map e2m1;wait15;god 1;notarget 1;vr_ao_finish;vr_shadow_maplights 4;wait80", r"[1-4] map lights"),
-    "portal": ("map start;wait15;god 1;notarget 1;setpos 544 1320 24 0 90 0;wait100;vr_light_test 60 60 50;wait12",
+    # The reference shadows use the previous frame of gust animation. Hold its phase fixed for
+    # the depth comparison. Keep wind, bending and grass shadows enabled in both renderers.
+    "portal": ("vr_grass_gust 0;map start;wait15;god 1;notarget 1;setpos 544 1320 24 0 90 0;wait100;vr_light_test 60 60 50;wait12",
                r"[1-9] portal"),
     "ropes": ("map vrropesdemo;wait60;vr_rope_shadows 2;vr_rope_shadow_light;wait15;vr_rope_shadow_info",
               r"vr_rope_shadow_info: .* [1-9]\d* ropes made"),
