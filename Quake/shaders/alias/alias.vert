@@ -288,7 +288,8 @@ void main()
 #endif
 	out_prevclip = vec4(0.0); // QVR: temporal AA (vr/vr_temporal.cpp): where this vertex was drawn a frame ago
 #if !LAYERED && !WOUNDPAINT
-	if ((QVR_SETTINGS & QVR_NO_MOTION) == 0u && inst.Motion.x >= 0)
+	// The eyes share world-space positions. In multiview only view 0 stores them.
+	if ((QVR_SETTINGS & QVR_NO_MOTION) == 0u && QVR_VIEW == 0 && inst.Motion.x >= 0)
 		MotionCur[inst.Motion.x + ALIAS_VERTEX_ID] = vec4(lerpedVert, 1.0);
 	if (QVR_MOTION)
 		out_prevclip = PrevViewProj * vec4(inst.Motion.y >= 0 ? MotionPrev[inst.Motion.y + ALIAS_VERTEX_ID].xyz : lerpedVert, 1.0);

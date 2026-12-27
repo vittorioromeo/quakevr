@@ -904,6 +904,11 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 	R_AliasDrawSurfs (&a, mainhdr, translucent ? ALIASSKINS_ALL : ALIASSKINS_SOLID, !depthonly, showtris, anim);
 	if (dbglrz & 64) // QVR (questspikes5, vr_debug_armour 64): drawn again, every pixel failing the depth test: its geometry's cost again, unshaded
 	{
+		if (shaded.flags & QVK_MOTION)
+		{
+			a.state.flags &= ~QVK_MOTION;
+			qvk_constants (settings | QVK_SET_NO_MOTION); // the vertex stage still runs when every fragment fails depth
+		}
 		a.state.z = QVK_Z_NEARER;
 		R_AliasDrawSurfs (&a, mainhdr, translucent ? ALIASSKINS_ALL : ALIASSKINS_SOLID, !depthonly, showtris, anim);
 	}
