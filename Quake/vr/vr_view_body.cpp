@@ -173,9 +173,11 @@ struct PlayerPlates : view::PlateMorphs
     int fromEyes{0}, withHead{0}, fromEyesLast{0},
         withHeadLast{0}; // the pieces the views drew this frame, the last (the tests)
     int clone{0},
-        cloneLast{0}; // the pieces the body's mirror image drew (PlatePass::Clone) this frame, the last (the tests)
-    int   bridgePieces{0}; // the pieces the joints' leather is over this frame (entities.plate[plateBridge])
-    float plateBones[plateEntities][agarmor::playerPlatesMostBones * 12]{};
+        cloneLast{0};    // the pieces the body's mirror image drew (PlatePass::Clone) this frame, the last (the tests)
+    int bridgePieces{0}; // the pieces the joints' leather is over this frame (entities.plate[plateBridge])
+    // A shadow light can include or hide the helmet. The posed-box cache distinguishes
+    // these matrices by address, even when two lights draw the same plate in one pass.
+    float plateBones[2][plateEntities][agarmor::playerPlatesMostBones * 12]{};
     // Eyes, mirrors and shadows share the limb pose of this body for the frame.
     int             jointFrame{-1}, jointPieces{}, jointCount{};
     const qmodel_t* jointModel{};
@@ -731,7 +733,7 @@ int plateBonePoses(const entity_t* e, const float** matrices, PlatePass pass)
         }
         (pass == PlatePass::Clone ? p.clone : head ? p.withHead : p.fromEyes) |= pieces;
     }
-    float* out = p.plateBones[index];
+    float* out = p.plateBones[head ? 1 : 0][index];
     view_detail::fillPlateSlots(numSlots, slotBone, slotPiece, src, have, pieces, out);
     *matrices = out;
     return numSlots;
