@@ -19,10 +19,6 @@ namespace qvr::stereo
 
 void init(); // its commands (vr_stereo_targets_test)
 
-// The map's load (VR_NewMap's prewarm): on a map with teleporters showing where they lead, the views' targets made now
-// at the eyes' size, every depth vr_portals_recursion draws, not at the first gate seen (perf2: 47-613 ms then).
-void preparePortals();
-
 // VR stopped (vr_main.cpp stopBackend: vr_enabled 0, the session lost, a restart): every eye-sized image freed (the
 // eyes' and the spectator camera's scene targets, the resample target, the particles', TAA's, the glow's, the haze's,
 // the scene distances', the upscaler's), made again when the eyes are next drawn.

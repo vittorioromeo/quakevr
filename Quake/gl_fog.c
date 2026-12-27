@@ -385,10 +385,7 @@ void Fog_DisableGFog (void)
 //
 //==============================================================================
 
-cvar_t r_vfog = {"r_vfog", "1", CVAR_NONE};
-// QVR: was void Fog_DrawVFog (void){} (empty upstream stub; cleanup3 2026-12-08)
-
-void Fog_MarkModels (void){}
+// QVR: volumetric fog is handled by the scene lighting passes.
 
 //==============================================================================
 //
@@ -406,7 +403,7 @@ called whenever a map is loaded
 void Fog_NewMap (void)
 {
 	Fog_ParseWorldspawn (); //for global fog
-	Fog_MarkModels (); //for volumetric fog
+	// QVR: no per-model fog marking.
 }
 
 /*
@@ -423,7 +420,7 @@ void Fog_Init (void)
 	Cmd_AddCommand ("fog",Fog_FogCommand_f);
 	Cmd_AddCommand ("vr_fog_check", Fog_Check_f); // QVR
 
-	//Cvar_RegisterVariable (&r_vfog);
+	// QVR: removed the unused volumetric fog stub.
 
 	//set up global fog
 	fog_density = DEFAULT_DENSITY;

@@ -86,7 +86,6 @@ namespace
 struct Slot
 {
     const entity_t* ent{nullptr};
-    int seat{0}; // the splitscreen seat whose view drew it (each tile's motion its own, even from an entity shared)
     const qmodel_t* model{nullptr};
     long            frame{-1};
     int             verts{0};
@@ -146,7 +145,15 @@ struct TemporalState
     bool     taaWas{false};
     int      debugWas{0};
     const qmodel_t*  worldmodel{nullptr};
-    za::Vector<Slot> slots;
+    za::Vector<Slot> slots[flatViews]; // Allocated per active seat. The two eyes share the first table.
+
+    void clearSlots()
+    {
+        for (auto& table : slots)
+        {
+            table.clear();
+        }
+    }
 };
 TemporalState temporalState;
 
@@ -321,7 +328,7 @@ void ensureBuffers()
     if (!shared.positions.id)
     {
         shared.positions = qvk_buffer_create("taa model positions", 2 * halfBytes, nullptr);
-        temporalState.slots.clear(); // (nothing of a frame before is in there)
+        temporalState.clearSlots(); // (nothing of a frame before is in there)
     }
     if (!shared.stats.id)
     {
@@ -360,18 +367,18 @@ void dropIdle(unsigned idleFrames)
 // The entity's slot this frame (shifting the last frame's into prev); nullptr if the table is full.
 Slot* slotFor(const entity_t* e)
 {
-    if (temporalState.slots.size() != slotTableSize)
+    auto& slots = temporalState.slots[temporalState.flat ? temporalState.flatEye - flatView : 0];
+    if (slots.size() != slotTableSize)
     {
-        temporalState.slots.resize(slotTableSize);
+        slots.resize(slotTableSize);
     }
-    const int          seat = temporalState.flat ? temporalState.flatEye - flatView : 0;
-    const za::UIntPtrT key  = reinterpret_cast<za::UIntPtrT>(e);
-    int   i = static_cast<int>((((key >> 4) + static_cast<za::UIntPtrT>(seat)) * 2654435761u) & (slotTableSize - 1));
-    Slot* reuse = nullptr;
+    const za::UIntPtrT key   = reinterpret_cast<za::UIntPtrT>(e);
+    int                i     = static_cast<int>(((key >> 4) * 2654435761u) & (slotTableSize - 1));
+    Slot*              reuse = nullptr;
     for (int n = 0; n < slotTableSize; n++, i = (i + 1) & (slotTableSize - 1))
     {
-        Slot& s = temporalState.slots[static_cast<za::SizeT>(i)];
-        if (s.ent == e && s.seat == seat)
+        Slot& s = slots[static_cast<za::SizeT>(i)];
+        if (s.ent == e)
         {
             return &s;
         }
@@ -386,15 +393,14 @@ Slot* slotFor(const entity_t* e)
     }
     if (!reuse)
     {
-        reuse = &temporalState.slots[static_cast<za::SizeT>(i)];
+        reuse = &slots[static_cast<za::SizeT>(i)];
         if (reuse->ent)
         {
             return nullptr;
         }
     }
-    *reuse      = Slot{};
-    reuse->ent  = e;
-    reuse->seat = seat;
+    *reuse     = Slot{};
+    reuse->ent = e;
     return reuse;
 }
 
@@ -490,7 +496,7 @@ void begin(int width, int height, int samples, bool flat, int seat = 0)
     if (cl.worldmodel != temporalState.worldmodel) // a new map: no entity's previous frame, no history
     {
         temporalState.worldmodel = cl.worldmodel;
-        temporalState.slots.clear();
+        temporalState.clearSlots();
         for (EyeState& e : temporalState.eyes)
         {
             e.valid    = false;
@@ -1051,11 +1057,6 @@ extern "C" void VR_TemporalBrushPrev(const entity_t* e, const float world[12], f
         s->model = e->model;
     }
     ZA_MEMCPY(prev, s->prev, 12 * sizeof(float));
-}
-
-// (until r_alias.c and r_world.c draw with QVK_MOTION and call it no more)
-extern "C" void VR_TemporalMotionWrites(int /* on */)
-{
 }
 
 // Between the passes, after the scene: the eye's temporal pass (TAA, or a debug view) into its scene colour,

@@ -244,8 +244,8 @@ LastStart readLastStart(const char* path)
 // What the last start says about this one: 1 automatic safe mode, 0 not (`why` says which and why; "" nothing to say).
 // reportOnly (Android): only a crash report counts. A process gone without one there was stopped by the system or the
 // player (closed from the headset's menu, a force-stop, the memory killer; a signal, a driver's abort included, reaches
-// the crash handler), never the GL failing: a start closed right after its long first compile turned safe mode on
-// (hubcrash, 2026-11-24).
+// the crash handler), so a missing report alone does not implicate the renderer: a start closed right after its long
+// first compile turned safe mode on (hubcrash, 2026-11-24).
 bool judgeLastStart(const LastStart& last, char* why, za::SizeT whySize, bool reportOnly)
 {
     why[0] = 0;
@@ -470,7 +470,7 @@ extern "C" void VR_GPUStartupBegin(void)
 constexpr long long liteWorldBits  = 0xff;      // the world's features (programs.txt's NO_*)
 constexpr long long liteAliasBits  = 1 << 8;    // vr_gl_alias_lite
 constexpr long long litePlainBits  = 1023 << 9; // vr_gl_alias_plain_mask
-constexpr long long liteLightsBits = 511 << 19; // the lights' loops (gl_shaders.c GL_LightsLiteDefines)
+constexpr long long liteLightsBits = 511 << 19; // the lights' loops
 constexpr long long liteVlightBit  = 1 << 28;   // vr_gl_alias_vlight
 static_assert((liteWorldBits | liteAliasBits | litePlainBits | liteLightsBits | liteVlightBit | VR_SHADER_LITE_NOFB_BIT |
                VR_SHADER_LITE_FLAT_BIT) == liteWorldBits + liteAliasBits + litePlainBits + liteLightsBits +
@@ -493,15 +493,14 @@ static int worldLiteBits(void)
     }
     if (vr_gl_alias_lite.value != 0.f)
     {
-        lite |= 256; // C4j: the models' programs take bits 1 and 32 (gl_shaders.c GL_AliasLiteDefines)
+        lite |= 256; // C4j: the models' programs take bits 1 and 32
     }
     if (vr_gl_alias_plain.value != 0.f)
     {
-        // C4k: the models' plain form, its features from bit 9 (gl_shaders.c GL_AliasPlainDefinesV; vr_render.cpp
-        // VR_AliasPlainNeeds)
+        // C4k: the models' plain form, its features from bit 9 (VR_AliasPlainNeeds in vr_render.cpp)
         lite |= (static_cast<int>(vr_gl_alias_plain_mask.value) & 1023) << 9;
         // (C5f's bit 29, your body's own flat-lit form, gone in C5h: the usual form skips the loop, r_alias.c)
-        // qtune: the plain, gore and skin forms' variants (gl_shaders.c GL_AliasFormVariants): bit 29 without the
+        // qtune: the plain, gore and skin forms' variants: bit 29 without the
         // fullbright read (a batch whose skins have none), bit 30 without the dynamic lights' loop (a batch whose
         // lights are all added flat on the CPU: your body and, with vr_gl_alias_flat, the gore; Quake's lights only)
         if (vr_gl_alias_nofb.value != 0.f)
@@ -541,7 +540,7 @@ static int worldLiteBits(void)
         (vr_portals.value <= 0.f || vr_teleporters.value <= 0.f))
     {
         // C4p (QUEST_OPTIMISATIONS.md 6w): every light plain (no shadows, portal lights, DarkPlaces falloff): the world's lights'
-        // loop without their code, 1 << 26 (gl_shaders.c GL_LightsLiteDefines). The Quest 3 paid ~3.5 ms of the world's
+        // loop without their code, 1 << 26. The Quest 3 paid ~3.5 ms of the world's
         // shading for each light covering the view with that code merely compiled in (Adreno: registers), ~0.3 without.
         // C4q (6x): DarkPlaces' falloff in the plain loops (vr_dlight_falloff 1, the Quest preset's: the bit was never set
         // there before), and the models' loop the same (ModelDynamicLights in shaders/alias/functions.glsl).
@@ -559,7 +558,7 @@ static int worldLiteBits(void)
         // lights' shadows of moving things (vr_shadow_maplights 0: no light carries one), 1 << 20 DarkPlaces' falloff
         // (vr_dlight_falloff 0; the models' loop too), 1 << 21 the shadow filter's kernel as a constant (vr_shadow_filter
         // in bits 22-23), with retro lighting off (its hard shadows pick their own), 1 << 24 the portal lights' path
-        // (vr_portals 0), 1 << 25 one shadow filter's code for spot and point lights: gl_shaders.c GL_LightsLiteDefines.
+        // (vr_portals 0), 1 << 25 one shadow filter's code for spot and point lights.
         if (vr_shadow_maplights.value <= 0.f)
         {
             lite |= 1 << 19;
@@ -581,8 +580,8 @@ static int worldLiteBits(void)
     }
     if (vr_gl_alias_vlight.value != 0.f && (lite & (1 << 26)) != 0 && (lite & 8) != 0)
     {
-        // C4y (QUEST_OPTIMISATIONS.md 6ze): the models' plain forms lit at their vertices (gl_shaders.c
-        // GL_AliasPlainDefinesV: QVR_APLAIN_VLIGHT): only with every light plain and no dynamic occlusion, which they
+        // C4y (QUEST_OPTIMISATIONS.md 6ze): the models' plain forms lit at their vertices (QVR_APLAIN_VLIGHT)
+        // only with every light plain and no dynamic occlusion, which they
         // leave out (retro lighting keeps its levels, not its blocks)
         lite |= 1 << 28;
     }

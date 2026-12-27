@@ -179,7 +179,7 @@ int TexMgr_PadConditional (int s);
 
 qvk_tex TexMgr_Use (gltexture_t *glt); // for a draw's block or a view: its texnum, marked as used this frame. NULL: nulltexture's
 extern qvk_tex gl_palette_lut; // the palette's nearest colours (3D, uint)
-qvk_range RPalette_Range (int palette); // the 256 colours RPalette_Postprocess chose, for a shader's PaletteBuffer
+qvk_range RPalette_Postprocess (int slot, const float *blend, float gamma, float contrast); // tiles, window, headset
 // QVR END
 
 // QVR BEGIN: C linkage for the C++ files

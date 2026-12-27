@@ -129,9 +129,7 @@ extern	cvar_t	r_alphasort;
 extern	cvar_t	gl_clear;
 extern	cvar_t	gl_polyblend;
 extern	cvar_t	gl_nocolors;
-extern	cvar_t	gl_finish;
-
-extern	cvar_t	gl_playermip;
+// QVR: removed the unused synchronization and player mip switches.
 
 // QVR: OpenGL's state, functions, programs and buffers were here: the renderer is Vulkan's (vk/qvk.h, r_passes.h)
 extern	const char	*gl_vendor;
@@ -476,10 +474,8 @@ void R_EyeMatrices (const struct r_view_s *v, int eye, float proj[16], float vie
 void R_ClustersBoth_f (void); // QVR: gl_rlight.c: vr_clusters_both (developer builds)
 
 // QVR BEGIN: Vulkan palette buffers
-void RPalette_CreateResources (void);
 void RPalette_DeleteResources (void);
 void RPalette_UpdateLookupTable (void);
-int RPalette_Postprocess (void);
 // QVR END
 
 // QVR: alias mesh construction is private to the model loader.

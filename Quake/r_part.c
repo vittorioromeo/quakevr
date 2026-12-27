@@ -63,6 +63,13 @@ typedef struct particlevert_t {
 	byte		color[4]; // QVR: QVK_V_POINTS
 } particlevert_t;
 
+// QVR BEGIN: the classic particle pool is shared. Each view still supplies its own projection and shading.
+static struct {
+	uint64_t frame;
+	qvk_range vertices[2]; // normal, wireframe
+} particleUpload; // seat-shared: invalidated when a seat rolls back its extra effects
+// QVR END
+
 extern cvar_t r_showtris; // QVR: depth range of the wireframe draw
 
 /*
@@ -94,7 +101,10 @@ int R_ParticleCount (void)
 void R_ParticleTruncate (int n)
 {
 	if (n >= 0 && n < r_numactiveparticles)
+	{
 		r_numactiveparticles = n;
+		particleUpload.frame = 0;
+	}
 }
 // QVR END
 
@@ -140,7 +150,7 @@ void R_InitParticles (void)
 
 	particles = (particle_t *)
 			Hunk_AllocName (r_numparticles * sizeof(particle_t), "particles");
-	r_numactiveparticles = 0;
+	R_ClearParticles (); // QVR: reset the shared upload too
 
 	Cvar_RegisterVariable (&r_particles); //johnfitz
 	Cvar_SetCallback (&r_particles, R_SetParticleTexture_f);
@@ -217,6 +227,7 @@ R_ClearParticles
 */
 void R_ClearParticles (void)
 {
+	particleUpload.frame = 0; // QVR: a new pool may have the same size
 	r_numactiveparticles = 0;
 }
 
@@ -721,6 +732,7 @@ void CL_RunParticles (void)
 	}
 
 	r_numactiveparticles = active;
+	particleUpload.frame = 0; // QVR: the next view needs the new positions and colours
 }
 
 // QVR BEGIN: instance quads from the frame upload buffer in the opaque or translucent pass
@@ -737,51 +749,80 @@ bool R_Particles_Gather (r_view_t *v)
 	return true;
 }
 
-static void R_DrawParticles_Real (qvk_cmd *c, bool alpha, bool oit, bool showtris)
+// One range per look per frame for the normal pool. With a larger -particles limit
+// draw further batches as before, keeping individual allocations bounded.
+static qvk_range R_ParticleVertices (int first, int count, bool showtris)
+{
+	const uint32_t size = sizeof (particlevert_t) * count;
+	const uint64_t frame = qvk_frame_number ();
+	if (particleUpload.frame != frame)
+	{
+		particleUpload.frame = frame;
+		particleUpload.vertices[0].size = particleUpload.vertices[1].size = 0;
+	}
+	if (!first && particleUpload.vertices[showtris].size == size)
+		return particleUpload.vertices[showtris];
+
+	const qvk_range vertices = qvk_upload (NULL, size);
+	particlevert_t *out = qvk_ptr (vertices);
+	for (int i = 0; i < count; ++i)
+	{
+		const particle_t *p = &particles[first + i];
+		const uint32_t color = showtris ? UINT32_MAX : d_8to24table[(int) p->color];
+		VectorCopy (p->org, out[i].pos);
+		memcpy (out[i].color, &color, sizeof (color));
+	}
+	if (!first)
+		particleUpload.vertices[showtris] = vertices;
+	return vertices;
+}
+
+static void R_DrawParticles_Real (qvk_cmd *c, const r_view_t *v, bool alpha, bool oit, bool showtris)
 {
 	const float scale = texturescalefactor * 0.375f;
-	const qvk_block_particles block = {.Params = {scale * r_matproj[4], -scale * r_matproj[9], uvscale},
-									   .RetroParticles = showtris ? 0.f : VR_RetroParticles ()};
+	qvk_block_particles block = {.Params = {scale * r_matproj[4], -scale * r_matproj[9], uvscale},
+								 .RetroParticles = showtris ? 0.f : VR_RetroParticles ()};
+	if (v && v->eyes == 2 && r_numactiveparticles)
+	{
+		// The two lenses can magnify a billboard differently even with the same near and far planes.
+		float proj[16], view[16];
+		R_EyeMatrices (v, 1, proj, view);
+		block.RightScale[0] = scale * proj[4];
+		block.RightScale[1] = -scale * proj[9];
+	}
 	const qvk_state state = {.program = QVK_PARTICLES_AT (oit, !showtris && softemu == SOFTEMU_COARSE), .vertex = QVK_V_POINTS,
 							 .blend = oit ? QVK_BLEND_OIT : alpha ? QVK_BLEND_ALPHA : QVK_BLEND_NONE, .cull = QVK_CULL_NONE,
 							 .z = alpha ? QVK_Z_TEST : QVK_Z_WRITE, .stencil = oit ? QVK_ST_MARK_OIT : QVK_ST_OFF,
 							 .topology = QVK_TRIANGLE_STRIP, .flags = showtris ? QVK_WIRE : 0, .offset = showtris ? -3 : 0};
 	qvk_draw_desc draw = {.state = &state, .block = &block, .blocksize = sizeof (block), .count = 4,
 						  .zrange = showtris && r_showtris.value == 1.f ? QVK_RANGE_NEAR : QVK_RANGE_FULL};
-	int first, i;
-	for (first = 0; first < r_numactiveparticles; first += MAX_PARTICLES)
+	for (int first = 0; first < r_numactiveparticles; first += MAX_PARTICLES)
 	{
-		particlevert_t *out;
 		const int count = q_min (r_numactiveparticles - first, MAX_PARTICLES);
 		draw.instances = count;
-		draw.vertices[1] = qvk_upload (NULL, sizeof (*out) * count);
-		out = qvk_ptr (draw.vertices[1]);
-		for (i = 0; i < count; ++i)
-		{
-			const particle_t *p = &particles[first + i];
-			const uint32_t color = showtris ? UINT32_MAX : d_8to24table[(int) p->color];
-			VectorCopy (p->org, out[i].pos);
-			memcpy (out[i].color, &color, sizeof (color));
-		}
+		draw.vertices[1] = R_ParticleVertices (first, count, showtris);
 		qvk_draw (c, &draw);
 	}
 }
 
 void R_Particles_Draw (qvk_cmd *c, const r_view_t *v)
 {
-	(void) v;
-	R_DrawParticles_Real (c, false, false, false);
+	R_DrawParticles_Real (c, v, false, false, false);
 }
 
 void R_ParticlesTranslucent_Draw (qvk_cmd *c, const r_view_t *v)
 {
 	if (r_particles.value && (int) r_particles.value != 2 && r_numactiveparticles)
-		R_DrawParticles_Real (c, true, v->accum.id != 0, false);
+		R_DrawParticles_Real (c, v, true, v->accum.id != 0, false);
 }
 
 void R_DrawParticles_ShowTris (void)
 {
 	if (r_particles.value && r_numactiveparticles)
-		R_DrawParticles_Real (R_OpenPass (NULL), false, false, true);
+	{
+		const r_view_t *v;
+		qvk_cmd *c = R_OpenPass (&v);
+		R_DrawParticles_Real (c, v, false, false, true);
+	}
 }
 // QVR END

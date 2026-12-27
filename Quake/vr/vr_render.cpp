@@ -447,9 +447,7 @@ extern "C" int VR_AliasOpaqueForm(const entity_t* e)
     return !ve || ve->morph == 0.f ? 1 : 0;
 }
 
-// C4k: the models' plain form (glprogs.alias_plain; QUEST_OPTIMISATIONS.md 6r): the per-model features an instance's
-// data turns on, as the bits of vr_gl_alias_plain_mask (gl_shaders.c GL_AliasPlainDefinesV; the shaders'
-// QVR_ALIAS_FS_PLAIN): each the switch the fragment shader tests for it.
+// The feature bits in vr_gl_alias_plain_mask that the model's fragment shader needs for this instance.
 extern "C" int VR_AliasPlainNeeds(const vraliasinstance_t* vr)
 {
     int needs = 0;
@@ -508,7 +506,7 @@ extern "C" int VR_AliasGoreUse(int needs)
     {
         return 0;
     }
-    constexpr int goreKeeps = 4 | 8; // as vr_api.h VR_ALIAS_GORE_NEEDS (gl_shaders.c's gore programs)
+    constexpr int goreKeeps = 4 | 8; // as VR_ALIAS_GORE_NEEDS
     return (needs & static_cast<int>(vr_gl_alias_plain_mask.value) & ~goreKeeps) == 0 ? 1 : 0;
 }
 
@@ -520,7 +518,7 @@ extern "C" int VR_AliasSkinUse(int needs)
     {
         return 0;
     }
-    constexpr int skinKeeps = 1 | 4 | 8; // as vr_api.h VR_ALIAS_SKIN_NEEDS (gl_shaders.c's skin programs)
+    constexpr int skinKeeps = 1 | 4 | 8; // as VR_ALIAS_SKIN_NEEDS
     return (needs & static_cast<int>(vr_gl_alias_plain_mask.value) & ~skinKeeps) == 0 ? 1 : 0;
 }
 
@@ -566,7 +564,7 @@ extern "C" int VR_AliasSkinUse(int needs)
 }
 
 // questspikes3 (his "looking at an enemy or model up close does not tank the framerate"): the world's models' lean form
-// (glprogs.alias_lean, vr_models_lean; gl_shaders.c GL_AliasLeanDefines): two grunts filling the view cost ~6 ms of the
+// (alias_lean, vr_models_lean): two grunts filling the view cost ~6 ms of the
 // Quest 3's GPU in their shading (questspikes2: 12.7 ms with them, 6.2 depth-only). The skin, its recolour, the painted
 // wounds (the monsters' own coarse mask: one fetch), fullbrights and glows, the elite marker; its own light per pixel (the
 // ambient cube; no bumps or dynamic occlusion; the dynamic lights flat on the CPU with Quake's lights, else the loop). Every

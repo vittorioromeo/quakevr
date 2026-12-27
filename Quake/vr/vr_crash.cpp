@@ -253,8 +253,8 @@ char dialogText[4096];
 char frameText[1024];
 char crashGpu[512]; // VR_SetCrashGpu: the report's "GPU:" line
 char crashVr[1024]; // VR_SetCrashVr: the report's "VR:" line (the OpenXR runtime, its version, the headset, the layers)
-char glSteps[6144]; // the last GL breadcrumbs (VR_GPURecentSteps, vr_glsafe.cpp)
-// The main thread's context and stack, copied the moment another thread crashed (requestReport; a GL driver's own
+char gpuSteps[6144]; // seat-shared: one process crash report with the preceding renderer commands
+// The main thread's context and stack, copied the moment another thread crashed (requestReport; a graphics driver's own
 // thread: what the game had asked of it). The walk reads the copy: the main thread runs on while the report is written.
 constexpr SIZE_T mainStackMax = 512 * 1024;
 unsigned char    mainStack[mainStackMax];
@@ -850,8 +850,8 @@ void tryGLSteps()
 {
     __try
     {
-        if (graphicsSteps(glSteps, sizeof(glSteps), 12) > 0)
-            appendf("\nLast steps (oldest first; each named before its calls ran):\n%s", glSteps);
+        if (graphicsSteps(gpuSteps, sizeof(gpuSteps), 12) > 0)
+            appendf("\nLast steps (oldest first; each named before its calls ran):\n%s", gpuSteps);
     } __except (EXCEPTION_EXECUTE_HANDLER)
     {
     }
@@ -1171,7 +1171,7 @@ LONG WINAPI crashFilter(EXCEPTION_POINTERS* ep)
 
 /* A stack overflow: first thing, from the vectored handler (the unhandled filter runs after the dispatcher's search,
  * deeper in what is left of the stack). Only that exception: an access violation is often caught by whoever caused
- * it (the GL driver, the OpenXR runtime probe memory and handle their own), so those wait for the unhandled filter. */
+ * it (the graphics driver, the OpenXR runtime probe memory and handle their own), so those wait for the unhandled filter. */
 LONG CALLBACK stackOverflowHandler(EXCEPTION_POINTERS* ep)
 {
     if (ep->ExceptionRecord->ExceptionCode != EXCEPTION_STACK_OVERFLOW || IsDebuggerPresent())
@@ -1378,8 +1378,8 @@ extern "C" int VR_ErrorDialogSuppressed(const char* errorMsg)
 /*
 ==================
 VR_DescribeCallers -- the calling thread's stack as one line ("fn (file.c:12) < caller (file.c:34) < ..."), skip
-frames above the caller left out, at most depth frames, symbols from the build's .pdb: gl_vidsdl.c's GL debug callback
-names where a GL error came from, Host_Error its caller. Returns a hash of the frames' addresses (0: no stack).
+frames above the caller left out, at most depth frames, symbols from the build's .pdb.
+Returns a hash of the frames' addresses (0 if the stack is unavailable).
 ==================
 */
 extern "C" unsigned VR_DescribeCallers(char* out, int outSize, int skip, int depth)
@@ -1492,7 +1492,7 @@ bool      testRun               = false; // QVR_NO_ERROR_DIALOG: no dialog, qvr_
 pthread_t mainThread;
 char crashDir[PATH_MAX] = "quakevr/crash";     // VR_SetCrashDir: where the reports go (relative: the working directory)
 char crashContext[512];                        // VR_SetCrashContext: the map and map package (the report's "Map:")
-char crashGpu[512];                            // VR_SetCrashGpu: the GL renderer and driver
+char crashGpu[512];                            // VR_SetCrashGpu: the renderer and driver
 char crashVr[512];                             // VR_SetCrashVr: the VR backend and runtime
 char reportPath[PATH_MAX + 64];                // the last report written ("": none; VR_LastCrashReport)
 int  reporting = 0;                            // a fatal report under way (one per process)

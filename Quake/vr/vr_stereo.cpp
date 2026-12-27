@@ -1468,7 +1468,9 @@ void hideEarly(const EyeFrame& f)
     // The fog and the liquid shader's inside/outside flag belong to the shared frame block.
     // Split just the views where the eyes straddle a liquid's surface.
     const bool sameMedium = viewStates[0].medium == viewStates[1].medium;
-    if (single && sameMedium)
+    // The direct UI pass draws one tint for all its layers.
+    const bool sameTint = !direct || tintOf(viewStates[0]) == tintOf(viewStates[1]);
+    if (single && sameMedium && sameTint)
     {
         r_view_t both = views[0];
         both.eyes     = 2;
@@ -1482,7 +1484,9 @@ void hideEarly(const EyeFrame& f)
     }
     if (single && count == 2)
     {
-        stereosingle::twoPass(sameMedium ? "the eyes' frusta" : "eyes in different liquids");
+        stereosingle::twoPass(!sameMedium ? "eyes in different liquids"
+                              : !sameTint ? "different eye tints"
+                                          : "the eyes' frusta");
     }
 
     if (count == 2)
@@ -2014,17 +2018,9 @@ void init()
     panel::init();
 }
 
-void preparePortals() // (E10: the views' targets made as a map loads)
-{
-}
-
 } // namespace qvr::stereo
 
 using namespace qvr;
-
-extern "C" void VR_RenderPortalForView() // (V_RenderView's: the views through gates are a round's own, VR_PortalViews)
-{
-}
 
 // The flat screen's one view (SCR_UpdateScreen when VR_RenderView drew no eyes: flatscreen play, vr_enabled 0) set up as
 // the eyes' first: its models take the shadow pass's lerp and matrices (vr_shadow_setup_share; r_alias.c

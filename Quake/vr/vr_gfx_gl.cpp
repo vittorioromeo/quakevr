@@ -537,11 +537,12 @@ qvk_range range(const StorageBuffer& b)
 namespace
 {
 
-// The particles' targets of the view's own size, two of each: the eyes' size and the spectator camera's.
+// Cache the common particle target sizes independently for each pass.
+constexpr int particleTargetCount = 4; // eyes, portals and window tiles can need different shapes in one frame
 struct ParticleTargets
 {
-    qvk_image image[2]{};
-    za::U64   used[2]{}; // the frame each was last drawn in
+    qvk_image image[particleTargetCount]{};
+    za::U64   used[particleTargetCount]{}; // the frame each was last drawn in
     int       next{0};
     int       made{0}; // so far (made again each frame, they would thrash)
 };
@@ -565,19 +566,33 @@ constexpr za::U8 underMark = 0x7c; // the reverse-order marks: these bits of the
 
 [[nodiscard]] qvk_image targetFor(ParticleTargets& t, const char* name, int width, int height, int layers)
 {
-    for (int k = 0; k < 2; k++)
+    const auto frame = qvk_frame_number();
+    int        empty = -1, oldest = t.next;
+    for (int n = 0; n < particleTargetCount; n++)
     {
-        const qvk_image             i  = t.image[k];
-        const qvk_image_desc* const is = qvk_image_info(i);
-        if (i.id && is->width == width && is->height == height && is->layers == layers)
+        const int       k = (t.next + n) % particleTargetCount;
+        const qvk_image i = t.image[k];
+        if (!i.id)
         {
-            t.used[k] = qvk_frame_number();
+            empty = k;
+            continue;
+        }
+        const qvk_image_desc* const is = qvk_image_info(i);
+        if (is->width == width && is->height == height && is->layers == layers)
+        {
+            t.used[k] = frame;
             return i;
         }
+        if (!t.image[oldest].id || t.used[k] < t.used[oldest])
+        {
+            oldest = k;
+        }
     }
-    qvk_image& i   = t.image[t.next];
-    t.used[t.next] = qvk_frame_number();
-    t.next ^= 1;
+    // Recycle a stale shape on resize before growing the cache.
+    const int  slot = empty >= 0 && (!t.image[oldest].id || t.used[oldest] == frame) ? empty : oldest;
+    qvk_image& i    = t.image[slot];
+    t.used[slot]    = frame;
+    t.next          = (slot + 1) % particleTargetCount;
     t.made++;
     qvk_image_destroy(&i);
     const qvk_image_desc desc{.name   = name,
@@ -1004,7 +1019,7 @@ int underTargetsMade()
 
 void releaseSceneTargets()
 {
-    for (int i = 0; i < 2; i++)
+    for (int i = 0; i < particleTargetCount; i++)
     {
         qvk_image_destroy(&particle.half.image[i]);
         qvk_image_destroy(&particle.under.image[i]);
@@ -1016,7 +1031,7 @@ void trimSceneTargets(unsigned idle)
 {
     for (ParticleTargets* const t : {&particle.half, &particle.under})
     {
-        for (int i = 0; i < 2; i++)
+        for (int i = 0; i < particleTargetCount; i++)
         {
             if (t->image[i].id && t->used[i] + idle < qvk_frame_number())
             {

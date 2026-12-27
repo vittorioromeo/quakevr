@@ -51,6 +51,7 @@ struct Eye
     float         inner{}, outer{};
     glm::vec2     centre{};
     qvk_image     texture{};
+    qvk_rect      part{}; // direct rendering uses the runtime image's tile grid
     bool          dispatched{};
 };
 
@@ -75,7 +76,7 @@ int tileY()
 // The full-rate centre of the eye's width x height image (pixels; row 0 the bottom): where the gaze meets it
 // (vr_foveated_gaze, while the eye tracker tracks it; `gazed` true), the middle of its tile so the rates are remade
 // only when it moves a tile; else (no tracker, a blink, a gaze off the image) the lens centre.
-glm::vec2 fovealCentre(int eye, const upscale::Lens& lens, int width, int height, bool& gazed)
+glm::vec2 fovealCentre(int eye, const upscale::Lens& lens, int width, int height, bool& gazed, const qvk_rect* part = nullptr)
 {
     gazed                = false;
     const FrameState& fs = frameState();
@@ -88,14 +89,20 @@ glm::vec2 fovealCentre(int eye, const upscale::Lens& lens, int width, int height
     {
         return lens.centre;
     }
-    const glm::vec2 p = lens.centre + glm::vec2{d.x / -d.z, d.y / -d.z} * lens.pixelsPerTangent;
-    if (p.x < 0.f || p.y < 0.f || p.x >= static_cast<float>(width) || p.y >= static_cast<float>(height))
+    // Check the gaze against the local view before mapping to the target's
+    // tile grid. A direct view starts at the top of the runtime image.
+    const glm::vec2 slope{d.x / -d.z, d.y / -d.z};
+    const glm::vec2 p = lens.centre + slope * lens.pixelsPerTangent;
+    if (!(p.x >= 0.f && p.y >= 0.f && p.x < static_cast<float>(part ? part->w : width) &&
+          p.y < static_cast<float>(part ? part->h : height)))
     {
         return lens.centre;
     }
-    gazed = true;
-    return {(static_cast<float>(static_cast<int>(p.x) / tileX()) + 0.5f) * static_cast<float>(tileX()),
-            (static_cast<float>(static_cast<int>(p.y) / tileY()) + 0.5f) * static_cast<float>(tileY())};
+    gazed       = true;
+    const int x = static_cast<int>(p.x) + (part ? part->x : 0);
+    const int y = part ? height - part->y - 1 - static_cast<int>(p.y) : static_cast<int>(p.y);
+    return {(static_cast<float>(x / tileX()) + 0.5f) * static_cast<float>(tileX()),
+            (static_cast<float>(y / tileY()) + 0.5f) * static_cast<float>(tileY())};
 }
 
 // Each tw x th tile's rate (index into the palette) in a width x height image, from its point nearest `centre`: full
@@ -267,26 +274,33 @@ void fill(qvk_image texture, int layer, int eye, int width, int height, int samp
 {
     auto& img  = rates.eye[eye];
     auto  lens = part ? upscale::lens(eye, part->w, part->h) : upscale::lens(eye, width, height);
-    if (part) // (the image's first row is the top)
-    {
-        lens.centre = {static_cast<float>(part->x) + lens.centre.x, static_cast<float>(height - part->y) - lens.centre.y};
-    }
     float inner{}, outer{};
     radii(inner, outer);
     bool gazed{};
-    auto centre = part ? lens.centre : fovealCentre(eye, lens, width, height, gazed);
+    auto centre = fovealCentre(eye, lens, width, height, gazed, part);
+    if (part)
+    {
+        lens.centre = {static_cast<float>(part->x) + lens.centre.x, static_cast<float>(height - part->y) - lens.centre.y};
+        if (!gazed)
+        {
+            centre = lens.centre;
+        }
+    }
     if (!gazed)
     {
         centre.y += zonesUp() * lens.pixelsPerTangent.y * (part ? -1.f : 1.f); // (flipped: up is towards row 0)
     }
-    const bool sameSetup = !renewed && img.texture.id == texture.id && img.width == width && img.height == height &&
-                           img.samples == samples && sameLens(img.lens, lens) && img.inner == inner && img.outer == outer;
+    const qvk_rect area  = part ? *part : qvk_rect{};
+    const bool samePart  = img.part.x == area.x && img.part.y == area.y && img.part.w == area.w && img.part.h == area.h;
+    const bool sameSetup = samePart && !renewed && img.texture.id == texture.id && img.width == width &&
+                           img.height == height && img.samples == samples && sameLens(img.lens, lens) &&
+                           img.inner == inner && img.outer == outer;
     if (sameSetup && img.centre == centre)
     {
         return;
     }
     const bool report = vr_foveated_debug.value != 0.f && !sameSetup;
-    img               = {width, height, samples, layer, lens, inner, outer, centre, texture};
+    img               = {width, height, samples, layer, lens, inner, outer, centre, texture, area};
     if (gazed && (qvk_image_info(texture)->use & QVK_STORED) && !report && centre != lens.centre)
     {
         dispatchRates(texture, layer, width, height, lens, centre, inner, outer);
@@ -335,7 +349,15 @@ bool layered(int samples)
     return !supported() || level() < 1 || !(qvk_device()->rate2 & samples) || qvk_device()->layered_rate;
 }
 
-qvk_image rateImage(int eye, int views, int width, int height, int allocatedWidth, int allocatedHeight, int samples)
+static qvk_image buildRates(
+    int             eye,
+    int             views,
+    int             width,
+    int             height,
+    int             allocatedWidth,
+    int             allocatedHeight,
+    int             samples,
+    const qvk_rect* part)
 {
     if (level() < 1 || !supported() || !(qvk_device()->rate2 & samples) || width <= 0 || height <= 0)
     {
@@ -355,9 +377,14 @@ qvk_image rateImage(int eye, int views, int width, int height, int allocatedWidt
     const bool           renewed = qvk_image_ensure(&image, &desc);
     for (int layer = 0; layer < views; ++layer)
     {
-        fill(image, layer, eye + layer, width, height, samples, renewed);
+        fill(image, layer, eye + layer, width, height, samples, renewed, part);
     }
     return image;
+}
+
+qvk_image rateImage(int eye, int views, int width, int height, int allocatedWidth, int allocatedHeight, int samples)
+{
+    return buildRates(eye, views, width, height, allocatedWidth, allocatedHeight, samples, nullptr);
 }
 
 qvk_image rateImageFlipped(int eye, int views, const qvk_rect& part, int width, int height, int samples)
@@ -366,25 +393,11 @@ qvk_image rateImageFlipped(int eye, int views, const qvk_rect& part, int width, 
     {
         ease();
     }
-    if (level() < 1 || !supported() || !(qvk_device()->rate2 & samples) || part.w <= 0 || part.h <= 0)
+    if (part.w <= 0 || part.h <= 0)
     {
         return {};
     }
-    QVR_PROFILE("foveation");
-    auto&                image = views == 2 ? rates.both : rates.single[eye];
-    const qvk_image_desc desc{.name   = "eye shading rate",
-                              .format = QVK_R8UI,
-                              .kind   = views == 2 ? QVK_2D_ARRAY : QVK_2D,
-                              .width  = (width + tileX() - 1) / tileX(),
-                              .height = (height + tileY() - 1) / tileY(),
-                              .layers = views,
-                              .use    = QVK_RATE};
-    const bool           renewed = qvk_image_ensure(&image, &desc);
-    for (int layer = 0; layer < views; ++layer)
-    {
-        fill(image, layer, eye + layer, width, height, samples, renewed, &part);
-    }
-    return image;
+    return buildRates(eye, views, width, height, width, height, samples, &part);
 }
 
 void release()
@@ -423,7 +436,10 @@ void drawDebug(qvk_cmd* c, int eye, int width, int height, int sceneWidth, int s
         return;
     }
     const auto& img      = rates.eye[eye];
-    const bool  hasRates = level() >= 1 && img.texture.id && img.width == sceneWidth && img.height == sceneHeight;
+    const bool  direct   = img.part.h > 0;
+    const bool  fits     = direct ? img.part.w == width && img.part.h == height
+                                  : img.width == sceneWidth && img.height == sceneHeight;
+    const bool  hasRates = level() >= 1 && img.texture.id && fits;
     const auto  lens     = upscale::lens(eye, width, height);
     const bool  ring     = vr_upscale.value >= 1.f && upscale::radiusTangent() > 0.f;
     if (!hasRates && !ring && quest.gain <= 0.f)
@@ -437,7 +453,7 @@ void drawDebug(qvk_cmd* c, int eye, int width, int height, int sceneWidth, int s
           .Quest     = {quest.focalX, quest.focalY, quest.gain, quest.area},
           .Ring      = {ring ? upscale::radiusTangent() : 0.f, 1.5f / lens.pixelsPerTangent.x},
           .SceneSize = {static_cast<float>(sceneWidth), static_cast<float>(sceneHeight)},
-          .HasRates  = hasRates ? 1 : 0,
+          .HasRates  = hasRates ? (direct ? 2 : 1) : 0,
           .Rates_    = hasRates ? qvk_sample_part(img.texture, QVK_NEAREST, &part) : 0u};
     constexpr qvk_state state{.program = QVK_FOVEATED_DEBUG, .vertex = QVK_V_NONE, .blend = QVK_BLEND_ALPHA, .cull = QVK_CULL_NONE};
     gfx::fullscreen(c, state, b);
@@ -544,6 +560,10 @@ void gazeTest_f()
         tally.check(!gazed && off == live.centre, name, "vr_foveated_gaze 0: the lens centre");
         Cvar_SetValueQuick(&vr_foveated_gaze, 1.f);
         const glm::vec2 on = fovealCentre(0, live, size, size, gazed);
+        const qvk_rect  part{3, 5, size, size};
+        bool            flippedGaze{};
+        const auto      flipped = fovealCentre(0, live, size + 8, size + 16, flippedGaze, &part);
+        tally.check(flippedGaze == gazed, name, "direct gaze uses the visible eye bounds");
         Cvar_SetValueQuick(&vr_foveated_gaze, was);
         Con_Printf("%s: mock gaze %s: centre %.0f %.0f (want %.0f %.0f; the lens's %.0f %.0f)\n",
                    name,
@@ -565,6 +585,10 @@ void gazeTest_f()
                             za::abs(on.y - want.y) <= static_cast<float>(tileY()),
                         name,
                         "mock gaze: the centre follows it");
+            tally.check(flippedGaze && za::abs(flipped.x - (3.f + want.x)) <= static_cast<float>(tileX()) &&
+                            za::abs(flipped.y - (size + 11.f - want.y)) <= static_cast<float>(tileY()),
+                        name,
+                        "direct gaze follows the flipped, offset viewport");
             tally.check(ZA_STRSTR(gazeStatus(), "your eyes") != nullptr, name, "the menu line says the eyes");
         }
         else
@@ -606,8 +630,10 @@ void gazeTest_f()
             tally.check(same, name, "the submitted eye map matches the CPU tile classifier");
             if (vr_foveated_debug.value == 0.f && vr_foveated_gaze.value != 0.f)
             {
-                bool       gazed{};
-                const auto centre = fovealCentre(eye, map.lens, map.width, map.height, gazed);
+                bool        gazed{};
+                const auto* part   = map.part.h > 0 ? &map.part : nullptr;
+                const auto  lens   = part ? upscale::lens(eye, part->w, part->h) : map.lens;
+                const auto  centre = fovealCentre(eye, lens, map.width, map.height, gazed, part);
                 if (gazed && centre != map.lens.centre)
                 {
                     tally.check(map.dispatched && centre == map.centre, name, "the GPU drew the tracked gaze map");

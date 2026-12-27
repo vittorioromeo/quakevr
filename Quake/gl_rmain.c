@@ -115,7 +115,7 @@ cvar_t	r_lightmap = {"r_lightmap","0",CVAR_NONE};
 cvar_t	r_wateralpha = {"r_wateralpha","1",CVAR_ARCHIVE};
 cvar_t	r_litwater = {"r_litwater","1",CVAR_NONE};
 cvar_t	r_dynamic = {"r_dynamic","1",CVAR_ARCHIVE};
-cvar_t	r_perf_off = {"r_perf_off","0",CVAR_NONE}; // QVR (questopt5-7): the renderer's speed-ups off by bit, for A/B (1 blob shadows' floor cache, 2 the dynamic lightmap's merged uploads, 4 the alias cull stats always counted, 8 the dynamic lightmap's blocks sent even when the texture holds them; questopt5-8: 16 the SSBO bindings above 7 bound again even when they hold the range, 32 the alias shadow clip plane sent for each batch, 64 GL_CLIP_DISTANCE1 off after each alias batch, 128 the alias forms off (every opaque batch the full program: a measure), 256 the opaque world models not put in order of program; questopt5-9: 512 a posed model's box made anew in each eye, 1024 the light grid read anew each frame, 2048 the dynamic lightmap's uploads merged up to 4096 texels not written, not 1024, 4096 the light grid's reads kept also read anew and compared: vr_model_light_grid_info; questopt5-10: 8192 a posed model's box not kept by its pose serial, 16384 the ragdolls drawn found by a walk of their list, 32768 the posed boxes kept also made anew and compared: r_alias_posed_box_info, 65536 the models' light directions traced again where they were sampled, 131072 those kept also traced and compared: vr_model_light_dir_info, 262144 the armour's matrices made each time, not kept by their pose serial; questopt5-11: 524288 the joints' leather made as before: its skin samples and corners found again in each push pass; questopt5-12: 1048576 an alias batch for each skin; questopt5-15: 33554432 every world face walks the live decals, not only those a mark reaches, 67108864 none walks (a measure: the marks gone); eyerepeat: 134217728 the second eye finishes the models' light and makes the view entities' instance data again, 268435456 every phase timed on the GPU each frame, not 1 in 8; occlusion: 4194304 the models behind walls drawn; marksplit: 536870912 the unlit world's unmarked faces drawn with the marks' code too)
+cvar_t	r_perf_off = {"r_perf_off","0",CVAR_NONE}; // QVR (questopt5-7): the renderer's speed-ups off by bit, for A/B (1 blob shadows' floor cache, 2 the dynamic lightmap's merged uploads, 4 the alias cull stats always counted, 8 the dynamic lightmap's blocks sent even when the texture holds them; questopt5-8: 128 the alias forms off (every opaque batch the full program: a measure), 256 the opaque world models not put in order of program; questopt5-9: 512 a posed model's box made anew in each eye, 1024 the light grid read anew each frame, 2048 the dynamic lightmap's uploads merged up to 4096 texels not written, not 1024, 4096 the light grid's reads kept also read anew and compared: vr_model_light_grid_info; questopt5-10: 8192 a posed model's box not kept by its pose serial, 16384 the ragdolls drawn found by a walk of their list, 32768 the posed boxes kept also made anew and compared: r_alias_posed_box_info, 65536 the models' light directions traced again where they were sampled, 131072 those kept also traced and compared: vr_model_light_dir_info, 262144 the armour's matrices made each time, not kept by their pose serial; questopt5-11: 524288 the joints' leather made as before: its skin samples and corners found again in each push pass; questopt5-12: 1048576 an alias batch for each skin; questopt5-15: 33554432 every world face walks the live decals, not only those a mark reaches, 67108864 none walks (a measure: the marks gone); eyerepeat: 134217728 the second eye finishes the models' light and makes the view entities' instance data again, 268435456 every phase timed on the GPU each frame, not 1 in 8; occlusion: 4194304 the models behind walls drawn; marksplit: 536870912 the unlit world's unmarked faces drawn with the marks' code too)
 cvar_t	r_novis = {"r_novis","0",CVAR_ARCHIVE};
 #if defined(USE_SIMD)
 cvar_t	r_simd = {"r_simd","1",CVAR_ARCHIVE};
@@ -124,10 +124,10 @@ cvar_t	r_alphasort = {"r_alphasort","1",CVAR_ARCHIVE};
 cvar_t	r_oit = {"r_oit","1",CVAR_ARCHIVE};
 cvar_t	r_dither = {"r_dither", "1.0", CVAR_ARCHIVE};
 
-cvar_t	gl_finish = {"gl_finish","0",CVAR_NONE};
+// QVR: synchronization belongs to the Vulkan queue.
 cvar_t	gl_clear = {"gl_clear","1",CVAR_NONE};
 cvar_t	gl_polyblend = {"gl_polyblend","1",CVAR_NONE};
-cvar_t	gl_playermip = {"gl_playermip","0",CVAR_NONE};
+// QVR: player textures use the texture manager's mip levels.
 cvar_t	gl_nocolors = {"gl_nocolors","0",CVAR_NONE};
 
 //johnfitz -- new cvars
@@ -152,7 +152,6 @@ cvar_t	r_nolerp_list = {"r_nolerp_list", "progs/flame.mdl,progs/flame2.mdl,progs
 cvar_t	r_noshadow_list = {"r_noshadow_list", "progs/flame2.mdl,progs/flame.mdl,progs/bolt1.mdl,progs/bolt2.mdl,progs/bolt3.mdl,progs/laser.mdl", CVAR_NONE};
 cvar_t	r_showskel = {"r_showskel", "0", CVAR_NONE};
 
-extern cvar_t	r_vfog;
 extern cvar_t vid_fsaa; // QVR: (the scene's samples: framebufs.scene.samples)
 //johnfitz
 extern cvar_t	r_softemu_dither_screen;
@@ -293,6 +292,47 @@ static const qvk_state poststates[3] = {
 	{.program = QVK_POSTPROCESS_AT (2), .vertex = QVK_V_NONE, .cull = QVK_CULL_NONE},
 };
 
+// VR_PostWater coalesces dry tiles into one window draw. Split it again for seat blends.
+// Match wet draws by rectangle: inactive seats leave holes in the seat numbers.
+static int R_PaletteTiles (vr_postwater_t *water, int draws, int *seats, int *first)
+{
+	const qboolean dry = draws == 1;
+	int area = 0;
+	for (int seat = 0; seat < MAX_SPLITSEATS; seat++)
+	{
+		vrect_t tile;
+		int x, y;
+		if (!CL_SeatPlays (seat))
+			continue;
+		SCR_SeatRect (seat, &tile);
+		x = glx + tile.x;
+		y = gly + glheight - tile.y - tile.height;
+		if (dry)
+		{
+			vr_postwater_t *d = &water[draws];
+			*d = water[0];
+			d->scissor[0] = x;
+			d->scissor[1] = y;
+			d->scissor[2] = tile.width;
+			d->scissor[3] = tile.height;
+			seats[draws++] = seat;
+			area += tile.width * tile.height;
+		}
+		else
+		{
+			for (int i = 0; i < draws; i++)
+			{
+				const int *r = water[i].scissor;
+				if (r[0] == x && r[1] == y && r[2] == tile.width && r[3] == tile.height)
+					seats[i] = seat;
+			}
+		}
+	}
+	if (dry && area == glwidth * glheight)
+		*first = 1; // no uncovered part needs the untinted window draw
+	return draws;
+}
+
 /*
 =============
 VR_PostDraw -- QVR
@@ -307,10 +347,11 @@ void VR_PostDraw (qvk_cmd *c, const r_view_t *v)
 	const qvk_image_desc *from = qvk_image_info (v->composite);
 	const float w = (float) q_max (from->width, 1), h = (float) q_max (from->height, 1);
 	const int variant = q_min ((int) softemu, 2);
-	const qvk_bind palette = {0, RPalette_Range (RPalette_Postprocess ())}; // (its dispatch goes into BEFORE, not into this pass)
 	qvk_block_postprocess b = {0};
 	vr_postwater_t water[MAX_SPLITSEATS + 1];
-	const int draws = v->kind == R_VIEW_FLAT ? VR_PostWater (water) : 1;
+	int draws = v->kind == R_VIEW_FLAT ? VR_PostWater (water) : 1;
+	const bool split = variant && v->kind == R_VIEW_FLAT && SCR_SeatsDrawn () > 1;
+	int seats[MAX_SPLITSEATS + 1], first = 0;
 	int i;
 	float gamma = vid_gamma.value;
 	float contrast = q_min (2.0f, q_max (1.0f, vid_contrast.value));
@@ -333,9 +374,22 @@ void VR_PostDraw (qvk_cmd *c, const r_view_t *v)
 	VR_PostTone (&b, v); // QVR: the tone curve, grade, dither, bullet time's look and glow
 	if (v->kind == R_VIEW_EYE)
 		VR_EyePostWater (&b, v);
-	for (i = 0; i < draws; i++)
+	if (split)
+	{
+		for (i = 0; i < draws; i++)
+			seats[i] = MAX_SPLITSEATS;
+		draws = R_PaletteTiles (water, draws, seats, &first);
+	}
+	for (i = first; i < draws; i++)
 	{
 		qvk_rect scissor = {0};
+		qvk_bind palette = {0};
+		if (variant)
+		{
+			const int slot = split ? seats[i] : MAX_SPLITSEATS + (v->kind == R_VIEW_EYE ? 1 + (v->eye & 1) : 0);
+			const float *blend = !split ? V_SeatView ()->blend : slot < MAX_SPLITSEATS ? V_SeatViewOf (slot)->blend : NULL;
+			palette.r = RPalette_Postprocess (slot, blend, gamma, contrast);
+		}
 		if (v->kind == R_VIEW_FLAT)
 		{
 			const vr_postwater_t *d = &water[i];
@@ -1047,10 +1101,12 @@ still change in a gather, so it is written after them.
 */
 void R_ViewUploads (r_view_t *v, bool gathered)
 {
+	// R_PushDlights has finished before the first gather. Lights[] is an unsized array, so reserve only the active prefix.
+	const uint32_t lightbytes = (uint32_t) (sizeof (r_lightbuffer.lightstyles) + sizeof (r_lightbuffer.lights[0]) * q_max (r_framedata.numlights, 1));
 	if (!gathered)
 	{
 		v->set.block[QVK_VB_FRAME] = qvk_upload (NULL, sizeof (qvk_data_FrameDataUBO));
-		v->set.storage[QVK_VS_LIGHTS] = qvk_upload (NULL, sizeof (r_lightbuffer));
+		v->set.storage[QVK_VS_LIGHTS] = qvk_upload (NULL, lightbytes);
 		VR_TemporalView (v); // QVR: its motion vectors' block (vr/vr_temporal.cpp)
 		return;
 	}
@@ -1064,7 +1120,9 @@ void R_ViewUploads (r_view_t *v, bool gathered)
 	COMPILE_TIME_ASSERT (bolt_rows, Q_COUNTOF (r_framedata.bolt) == QVR_BOLT_SEGMENTS);
 	VR_LightningFrame (r_framedata.flash, r_framedata.bolt); // QVR: lightning (vr/vr_lightning.cpp)
 	R_FrameBlock ((byte *) qvk_ptr (v->set.block[QVK_VB_FRAME]));
-	memcpy (qvk_ptr (v->set.storage[QVK_VS_LIGHTS]), &r_lightbuffer, sizeof (r_lightbuffer.lightstyles) + sizeof (r_lightbuffer.lights[0]) * q_max (r_framedata.numlights, 1));
+	if (lightbytes > v->set.storage[QVK_VS_LIGHTS].size)
+		Sys_Error ("A gather added lights after R_PushDlights");
+	memcpy (qvk_ptr (v->set.storage[QVK_VS_LIGHTS]), &r_lightbuffer, lightbytes);
 
 	v->set.image[QVK_VI_ENV_CUBE] = VR_EnvCubeTexture ();
 	VR_RetroUpload (v); // QVR: retro textures' settings and palette (vr/vr_retro.cpp)

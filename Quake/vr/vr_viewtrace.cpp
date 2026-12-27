@@ -214,7 +214,7 @@ extern "C" void VR_DebugViewTrace(int multiview)
     char what[128];
     viewtrace::purpose(what, sizeof(what), multiview);
     // The frame's own views and views through gates; a gate's view comes before its camera's own
-    // (VR_RenderPortalForView), whose origin is the once-a-frame work's there (portals::cameraOrigin)
+    // (VR_PortalViews), whose origin is the once-a-frame work's there (portals::cameraOrigin)
     const glm::vec3 org{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
     if (!multiview && portals::viewing())
     {

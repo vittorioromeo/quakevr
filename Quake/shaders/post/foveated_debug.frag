@@ -5,7 +5,7 @@ QVR_BLOCK
 	vec4 Quest;     // the Quest's density zones: the focal point (the drawn part's -1..1), gain (0: none), area
 	vec2 Ring; // vr_upscale's radius and the ring's half width, as tangents (x 0: none)
 	vec2 SceneSize; // the drawn part's pixels
-	int HasRates;
+	int HasRates; // 1 scene pixels, 2 runtime pixels in the top-down attachment
 	QVR_TEX Rates_;
 };
 #define Rates QVR_U2D(Rates_)
@@ -15,7 +15,8 @@ void main()
     vec4 c = vec4(0.0);
     if(HasRates != 0)
     {
-        ivec2 t = clamp(ivec2(QVR_FRAGCOORD.xy * Map.xy * Map.zw), ivec2(0), textureSize(Rates, 0) - 1);
+        vec2 pixel = HasRates == 2 ? vec2(QVR_FRAGCOORD.x, QvrTarget.y - QVR_FRAGCOORD.y) : QVR_FRAGCOORD.xy * Map.xy;
+        ivec2 t = clamp(ivec2(pixel * Map.zw), ivec2(0), textureSize(Rates, 0) - 1);
         uint r = texelFetch(Rates, t, 0).r;
         if(r == 5u)
             c = vec4(1.0, 0.9, 0.0, 0.22);

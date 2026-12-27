@@ -63,8 +63,7 @@ extern "C"
     // Stereo rendering (gl_screen.c, gl_rmain.c).
     int VR_PortalDrawing(void);      // the offscreen pass requires a composite target in every camera mode
     int VR_PortalHideTeleport(void); // in a view through a teleporter, its teleport faces left out (vr_portals_recursion 0)
-    void VR_RenderPortalForView(void); // V_RenderView: this camera and its entities are ready
-    int  VR_RenderView(void);          // SCR_UpdateScreen: nonzero if it rendered the eyes
+    int  VR_RenderView(void);        // SCR_UpdateScreen: nonzero if it rendered the eyes
     void VR_WindowViewBegin(
         void); // SCR_UpdateScreen: around the flat screen's V_RenderView (the models' set-up shared with the shadow pass)
     void VR_WindowViewEnd(void);
@@ -86,14 +85,12 @@ extern "C"
     void VR_ViewSetup(const struct r_view_s* v); // R_SetupView: `v` is drawn next: an eye's own r_refdef again (vr_stereo.cpp)
     void VR_DebugViewTrace(int multiview); // R_SetupView: vr_debug_views (vr_viewtrace.cpp)
     // Both eyes in one view (vr_stereo_single.cpp, docs/vr-port/STEREO.md).
-    int     VR_StereoSinglePhase(void);                      // 1 while a view of both eyes is set up and drawn, else 0
-    void    VR_StereoSingleEyeOrigin(int eye, float out[3]); // of such a view: an eye's position
-    void    VR_StereoSingleEyeMatrices(int eye, float proj[16], float view[16]); // ... its projection and view matrices
-    qvk_tex VR_StereoSingleClusterTexture(void);       // (gl_rlight.c, until its lights are a view's: 0)
-    qvk_tex VR_StereoSingleEyeClusters(qvk_tex usual); // (the same: `usual`)
-    void    VR_GrassImpulse(const vec3_t pos,
-                            float        radius,
-                            float        strength); // cl_tent.c: radial blast/impact shockwave on grass (vr_grass.cpp)
+    int  VR_StereoSinglePhase(void);                      // 1 while a view of both eyes is set up and drawn, else 0
+    void VR_StereoSingleEyeOrigin(int eye, float out[3]); // of such a view: an eye's position
+    void VR_StereoSingleEyeMatrices(int eye, float proj[16], float view[16]); // ... its projection and view matrices
+    void VR_GrassImpulse(const vec3_t pos,
+                         float        radius,
+                         float        strength); // cl_tent.c: radial blast/impact shockwave on grass (vr_grass.cpp)
     void VR_GrassBurn(const vec3_t pos, float scale); // cl_tent.c: an explosion burns the grass under it (vr_grassburn.cpp)
     void VR_AmbWebsHit(const vec3_t pos, float radius, qboolean burn); // cl_tent.c: an explosion burns the cobwebs near
                                                                        // it, a shot's impact tears one (vr_amb_webs.cpp)
@@ -127,6 +124,7 @@ extern "C"
                              float level); // R_AnimateLight: a style's level ('a' 0 .. 'z' 25) this frame, softened in
                                            // VR (vr_lightstyle.cpp, vr_lightstyle_comfort)
     void VR_LightstyleFrame(void);         // R_AnimateLight, after every style: vr_lightstyle_rate's probe
+    int  VR_RetroUsesPalette(void);        // also needs the nearest-colour LUT when r_softemu is off
     void VR_RetroUpload(struct r_view_s* v); // R_ViewUploads: the view's retro settings and palette
     void VR_RetroCall(struct entity_s*        e,
                       const struct texture_s* t,
@@ -280,7 +278,6 @@ extern "C"
     void VR_TemporalProjection(float proj[16], const float view[16]); // R_ViewFromRefdef: the eye's jitter and motion block
     void VR_TemporalAliasMotion(const struct entity_s* e, int totalverts, int standard, int out[4]); // its vertex slots
     void VR_TemporalBrushPrev(const struct entity_s* e, const float world[12], float prev[12]); // its previous matrix
-    void VR_TemporalMotionWrites(int on); // the following draws write the motion target (the eye's scene bound)
     // ... the buffers of an alias instance's slots, for every draw of its programs: this frame's (MotionCur), the last's
     void VR_TemporalPositions(int* motion, int stride, int count, qvk_range* now, qvk_range* before);
     struct r_view_s;

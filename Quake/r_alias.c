@@ -594,6 +594,30 @@ void R_FlushAliasInstances (qboolean showtris)
 	else
 		R_FlushAliasInstancesNow (showtris);
 }
+// QVR: R_AliasPosedJoin matches the bone counts. Pose queries can reuse their result storage,
+// so copy each pose before asking for the next one. Write straight into the mapped frame range.
+static qvk_range R_UploadAliasBones (const float *first, int count)
+{
+	const uint32_t stride = sizeof (bonepose_t) * count;
+	if (ibuf.count == 1)
+		return qvk_upload (first, stride);
+
+	const qvk_range poses = qvk_upload (NULL, stride * ibuf.count);
+	byte *out = qvk_ptr (poses);
+	memcpy (out, first, stride);
+	for (int i = 1; i < ibuf.count; i++)
+	{
+		const float *bones = NULL;
+		const int n = aliasdepth ? VR_AliasShadowBonePoses (aliasinstents[i], &bones) : VR_AliasBonePoses (aliasinstents[i], &bones);
+		if (n != count || !bones)
+			continue; // Leave the offsets pointing into the first pose if the model changed.
+		memcpy (out + i * stride, bones, stride);
+		ibuf.inst[i].pose1 += i * count;
+		ibuf.inst[i].pose2 += i * count;
+	}
+	return poses;
+}
+
 static void R_FlushAliasInstancesNow (qboolean showtris)
 {
 	VR_TRACY_SCOPE ("alias flush"); // QVR: the batch's upload and draw (profiling builds)
@@ -823,32 +847,8 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 
 	R_FLUSH_STEP ("flush upload bind"); // QVR
 	numvrbones = poseverttype == PV_IQM ? (aliasdepth ? VR_AliasShadowBonePoses (ibuf.ent, &vrbones) : VR_AliasBonePoses (ibuf.ent, &vrbones)) : 0; // QVR: the shadow maps' with your head
-	if (numvrbones && ibuf.count > 1) // QVR: posed models batched (R_AliasPosedJoin): each instance's bones after the last's
-	{
-		if (aliasbatchbonescap < numvrbones * ibuf.count)
-		{
-			aliasbatchbonescap = numvrbones * ibuf.count;
-			aliasbatchbones = (bonepose_t *) realloc (aliasbatchbones, sizeof (bonepose_t) * aliasbatchbonescap);
-			if (!aliasbatchbones)
-				Sys_Error ("R_FlushAliasInstances: out of memory for %d bones", aliasbatchbonescap);
-		}
-		for (i = 0; i < ibuf.count; i++)
-		{
-			const float *bones = NULL;
-			const int n = i == 0 ? numvrbones : aliasdepth ? VR_AliasShadowBonePoses (aliasinstents[i], &bones) : VR_AliasBonePoses (aliasinstents[i], &bones);
-			if (i == 0)
-				bones = vrbones; // (the first's: asked once, above)
-			if (n != numvrbones || !bones)
-				bones = (const float *) aliasbatchbones; // (R_AliasPosedJoin checked the counts: never; the first's copy, not a pointer a later call may have reused)
-			memcpy (aliasbatchbones + i * numvrbones, bones, sizeof (bonepose_t) * numvrbones);
-			ibuf.inst[i].pose1 += i * numvrbones;
-			ibuf.inst[i].pose2 += i * numvrbones;
-		}
-		vrbones = (const float *) aliasbatchbones;
-		numvrbones *= ibuf.count;
-	}
-	if (numvrbones) // QVR: the entity's own bone matrices instead of the model's poses
-		a.binds[ALIASBIND_POSES].r = qvk_upload (vrbones, (uint32_t) (sizeof (bonepose_t) * numvrbones));
+	if (numvrbones)
+		a.binds[ALIASBIND_POSES].r = R_UploadAliasBones (vrbones, numvrbones);
 	else if (poseverttype == PV_IQM)
 		a.binds[ALIASBIND_POSES].r = (qvk_range) {model->meshvbo, (uint32_t) mainhdr->vboposeofs, (uint32_t) (sizeof (bonepose_t) * mainhdr->numbones * mainhdr->numposes)};
 	else

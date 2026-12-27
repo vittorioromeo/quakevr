@@ -418,7 +418,7 @@ void TexMgr_ApplySettings (void)
 
 // QVR BEGIN: Vulkan
 	{
-		// QVR: (no bias on a tiler: the Quest's pictures never had one, OpenGL ES has none)
+		// QVR: Keep the Quest's reference filtering unchanged on tilers.
 		const qboolean tiler = qvk_device ()->tiler;
 		canvasbias_set = canvasbias;
 		qvk_sampler_settings (gl_texfilter.mode, gl_texfilter.anisotropy, tiler ? 0.f : gl_texfilter.lodbias, tiler ? 0.f : canvasbias);
@@ -2132,11 +2132,16 @@ TexMgr_ReloadNobrightImages -- reloads all texture that were loaded with the nob
 */
 void TexMgr_ReloadNobrightImages (void) // QVR: Vulkan
 {
-	gltexture_t *glt; // QVR: Vulkan
+	// QVR BEGIN: finish texture jobs before walking the active list
+	gltexture_t *glt;
 
-	for (glt = active_gltextures; glt; glt = glt->next) // QVR: Vulkan
+	VR_LoadJobsJoin ();
+	in_reload_images = true;
+	for (glt = active_gltextures; glt; glt = glt->next)
 		if (glt->flags & (TEXPREF_NOBRIGHT|TEXPREF_ALPHABRIGHT))
 			TexMgr_ReloadImage(glt, -1, -1);
+	in_reload_images = false;
+	// QVR END
 }
 
 #include "vr/iw/gl_texmgr_reloadalpha.c" // QVR: the alpha-tested textures reloaded, their mips made again (vr_alpha_coverage) (moved out as it was)
@@ -2167,26 +2172,23 @@ qvk_tex TexMgr_Use (gltexture_t *glt) // QVR: Vulkan
 
 qvk_tex			gl_palette_lut; // the nearest colour of 128 x 128 x 128 (QVK_R8UI, 3D)
 static qvk_image	palette_lut;
-static qvk_buffer	palette_buffer[2]; // original + postprocessed
+static qvk_buffer palette_source;
+// All remaps run on BEFORE, so a later tile must not overwrite an earlier draw's palette.
+typedef struct
+{
+	qvk_buffer buffer;
+	float gamma, contrast;
+	vec4_t blend;
+} remapped_palette_t;
+static remapped_palette_t remapped[MAX_SPLITSEATS + 3]; // each tile, the window and both eyes
 
 static unsigned int cached_palette[256];
 static softemu_metric_t cached_softemu_metric = SOFTEMU_METRIC_INVALID;
-static float cached_gamma;
-static float cached_contrast;
-static vec4_t cached_blendcolor;
-
-/*
-================
-RPalette_InvalidateRemapped
-================
-*/
 static void RPalette_InvalidateRemapped (void)
 {
 	int i;
-	cached_gamma = -1.f;
-	cached_contrast = -1.f;
-	for (i = 0; i < 4; i++)
-		cached_blendcolor[i] = -1.f;
+	for (i = 0; i < (int) Q_COUNTOF (remapped); i++)
+		remapped[i].gamma = -1.f;
 }
 
 /*
@@ -2198,8 +2200,9 @@ void RPalette_DeleteResources (void)
 {
 	gl_palette_lut = 0;
 	qvk_image_destroy (&palette_lut);
-	qvk_buffer_destroy (&palette_buffer[1]);
-	qvk_buffer_destroy (&palette_buffer[0]);
+	for (int i = 0; i < (int) Q_COUNTOF (remapped); i++)
+		qvk_buffer_destroy (&remapped[i].buffer);
+	qvk_buffer_destroy (&palette_source);
 }
 
 /*
@@ -2207,28 +2210,17 @@ void RPalette_DeleteResources (void)
 RPalette_CreateResources
 ================
 */
-void RPalette_CreateResources (void)
+static void RPalette_CreateResources (void)
 {
 	const qvk_image_desc desc = {.name = "palette lut", .format = QVK_R8UI, .kind = QVK_3D, .width = 128, .height = 128, .depth = 128, .use = QVK_STORED};
 
 	palette_lut = qvk_image_create (&desc);
 	gl_palette_lut = qvk_sample (palette_lut, QVK_NEAREST);
-	palette_buffer[0] = qvk_buffer_create ("src palette buffer", sizeof (d_8to24table), NULL);
-	palette_buffer[1] = qvk_buffer_create ("remapped palette buffer", sizeof (d_8to24table), NULL);
+	palette_source = qvk_buffer_create ("src palette buffer", sizeof (d_8to24table), NULL);
 
 	memset (cached_palette, 0, sizeof (cached_palette));
 	cached_softemu_metric = SOFTEMU_METRIC_INVALID;
 	RPalette_InvalidateRemapped ();
-}
-
-/*
-================
-RPalette_Range -- the 256 colours RPalette_Postprocess chose, for a shader's PaletteBuffer
-================
-*/
-qvk_range RPalette_Range (int palette)
-{
-	return qvk_all (palette_buffer[palette ? 1 : 0]);
 }
 
 /*
@@ -2240,6 +2232,12 @@ void RPalette_UpdateLookupTable (void)
 {
 	softemu_metric_t metric;
 	qvk_cmd *c;
+
+	// Retro textures also use this table. Keep it across toggles once a view needs it.
+	if (!softemu && !VR_RetroUsesPalette ())
+		return;
+	if (!palette_lut.id)
+		RPalette_CreateResources ();
 
 	if (r_softemu_metric.value < 0.f)
 	{
@@ -2267,13 +2265,13 @@ void RPalette_UpdateLookupTable (void)
 	memcpy (cached_palette, d_8to24table, sizeof (cached_palette));
 	RPalette_InvalidateRemapped ();
 
-	qvk_buffer_write (palette_buffer[0], 0, d_8to24table, sizeof (d_8to24table));
+	qvk_buffer_write (palette_source, 0, d_8to24table, sizeof (d_8to24table));
 	c = qvk_stream_cmd (QVK_BEFORE);
 	qvk_label_begin (c, "cs: palette lut");
 	{
 		// (all 128 slices at once: a group is a row of 128, and the shader takes its slice from the group's own z)
 		const qvk_block_palette_init block = {.Offset = 0};
-		const qvk_bind		 source = {0, qvk_all (palette_buffer[0])};
+		const qvk_bind		 source = {0, qvk_all (palette_source)};
 		const qvk_bind_image lut = {0, palette_lut, 0};
 		const qvk_dispatch_desc d = {.program = (uint16_t) QVK_PALETTE_INIT_AT (metric), .block = &block, .blocksize = sizeof (block),
 			.storage = &source, .numstorage = 1, .images = &lut, .numimages = 1, .x = 1, .y = 128, .z = 128};
@@ -2288,42 +2286,31 @@ void RPalette_UpdateLookupTable (void)
 ================
 RPalette_Postprocess
 
-Applies viewblend, gamma, and contrast if needed
-
-Returns index of palette buffer to use (RPalette_Range):
-0 = original palette
-1 = postprocessed palette
+Applies the draw's view blend, gamma and contrast if needed.
 ================
 */
-int RPalette_Postprocess (void)
+qvk_range RPalette_Postprocess (int slot, const float *blend, float gamma, float contrast)
 {
-	const float *blend;
+	remapped_palette_t *p = &remapped[slot];
 
-	if (!softemu)
-		return 0;
+	if (!blend || !blend[3] || !gl_polyblend.value)
+		blend = vec4_origin;
+	if (gamma == 1.f && contrast == 1.f && !blend[3])
+		return qvk_all (palette_source);
 
-	blend = (V_SeatView ()->blend[3] && gl_polyblend.value) ? V_SeatView ()->blend : vec4_origin; // QVR: splitscreen: the seat's view blend (was v_blend)
+	if (!p->buffer.id)
+		p->buffer = qvk_buffer_create ("remapped palette buffer", sizeof (d_8to24table), NULL);
+	else if (p->gamma == gamma && p->contrast == contrast && !memcmp (p->blend, blend, sizeof (p->blend)))
+		return qvk_all (p->buffer);
 
-	/* can we use the original palette? */
-	if (vid_gamma.value == 1.f &&
-		vid_contrast.value == 1.f &&
-		blend[3] == 0.f)
-		return 0;
-
-	/* no change since last time? */
-	if (cached_gamma == vid_gamma.value &&
-		cached_contrast == vid_contrast.value &&
-		memcmp (cached_blendcolor, blend, 4 * sizeof (float)) == 0)
-		return 1;
-
-	cached_gamma = vid_gamma.value;
-	cached_contrast = vid_contrast.value;
-	memcpy (cached_blendcolor, blend, 4 * sizeof (float));
+	p->gamma = gamma;
+	p->contrast = contrast;
+	memcpy (p->blend, blend, sizeof (p->blend));
 
 	{
 		const qvk_block_palette_postprocess block = {.BlendColor = {blend[0], blend[1], blend[2], blend[3]},
-			.GammmaContrast = {vid_gamma.value, CLAMP (1.0f, vid_contrast.value, 2.0f)}};
-		const qvk_bind buffers[2] = {{0, qvk_all (palette_buffer[0])}, {1, qvk_all (palette_buffer[1])}};
+			.GammmaContrast = {gamma, contrast}};
+		const qvk_bind buffers[2] = {{0, qvk_all (palette_source)}, {1, qvk_all (p->buffer)}};
 		const qvk_dispatch_desc d = {.program = QVK_PALETTE_POSTPROCESS, .block = &block, .blocksize = sizeof (block),
 			.storage = buffers, .numstorage = 2, .x = 256/64, .y = 1, .z = 1};
 		qvk_cmd *c = qvk_stream_cmd (QVK_BEFORE);
@@ -2334,7 +2321,7 @@ int RPalette_Postprocess (void)
 		qvk_label_end (c);
 	}
 
-	return 1;
+	return qvk_all (p->buffer);
 }
 
 // QVR END

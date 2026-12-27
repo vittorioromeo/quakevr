@@ -990,13 +990,7 @@ void V_RenderView (void)
 	if (con_forcedup)
 		return;
 
-	// QVR BEGIN: portals; profiling scope
-	V_SetupView (); // QVR: split out
-	{
-		VR_TRACY_SCOPE ("view: portals for view"); // QVR: profiling builds only
-		VR_RenderPortalForView (); // each eye, flat-screen and spectator use their own portal view
-	}
-	// QVR END
+	V_SetupView (); // QVR: R_RenderView schedules portal views with the round.
 
 	// QVR BEGIN: profiling scope
 	{

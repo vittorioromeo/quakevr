@@ -238,8 +238,7 @@ static void R_StereoVis (size_t size)
 {
 	if (r_stereovissize < size)
 	{
-		free (r_stereovis);
-		r_stereovis = (byte *) malloc (size);
+		r_stereovis = (byte *) VR_HeapRealloc (r_stereovis, size);
 		if (!r_stereovis)
 			Sys_Error ("R_StereoVis: out of memory (%d bytes)", (int) size);
 		r_stereovissize = size;
@@ -323,8 +322,7 @@ void R_MarkSurfaces (const r_view_t *v) // QVR: the view: its eyes, its frustum
 	// no pixel of this view: VR_WorldLightsCheck)
 	if (r_lightsvissize < room)
 	{
-		free (r_lightsvis);
-		r_lightsvis = (byte *) malloc (room);
+		r_lightsvis = (byte *) VR_HeapRealloc (r_lightsvis, room);
 		if (!r_lightsvis)
 			Sys_Error ("R_MarkSurfaces: out of memory (the view's PVS, %d bytes)", (int) room);
 		r_lightsvissize = room;

@@ -212,8 +212,7 @@ void VID_SetMouseCursor (mousecursor_t cursor)
 //==========================================================================
 
 #define MIN_GAMMA		0.1f
-
-static int fsaa;
+// QVR: vid_fsaa supplies the sample count directly. Host_Init handles -fsaa.
 
 /*
 ================
@@ -866,8 +865,6 @@ static void VID_StartRenderer (void)
 	VR_LogsSystemLine (va ("GPU: %s\n", gpu)); // the run's system.txt (vr/vr_runlogs.cpp)
 
 	R_SizeWindowTargets ();
-	VR_GPUStep ("palette (RPalette_CreateResources)");
-	RPalette_CreateResources ();
 	VR_PipelinesStart ();
 	VR_GPUStep ("renderer started");
 }
@@ -886,7 +883,6 @@ void VID_BeginRendering (int *x, int *y, int *width, int *height) // QVR: Vulkan
 	{
 		vid.resized = false;
 		vid.recalc_refdef = true;
-		VID_TellCore (); // QVR
 		if (vid_saveresize.value)
 		{
 			qboolean was_locked = vid_locked;
@@ -1293,7 +1289,7 @@ void	VID_Init (void)
 	height = (int)vid_height.value;
 	refreshrate = (int)vid_refreshrate.value;
 	fullscreen = (int)vid_fullscreen.value;
-	fsaa = (int)vid_fsaa.value;
+	// QVR: Host_Init applies -fsaa after the configs, before the command line's +commands.
 
 	if (COM_CheckParm("-current"))
 	{
@@ -1336,10 +1332,6 @@ void	VID_Init (void)
 		else if (COM_CheckParm("-fullscreen") || COM_CheckParm("-f"))
 			fullscreen = true;
 	}
-
-	p = COM_CheckParm ("-fsaa");
-	if (p && p < com_argc-1)
-		fsaa = atoi(com_argv[p+1]);
 
 	// QVR BEGIN: -windowpos: the window placed (several games side by side)
 	p = COM_CheckParm ("-windowpos"); // QVR
@@ -1400,49 +1392,11 @@ void	VID_Init (void)
 // new proc by S.A., called by alt-return key binding.
 void	VID_Toggle (void)
 {
-	// disabling the fast path completely because SDL_SetWindowFullscreen was changing
-	// the window size on SDL2/WinXP and we weren't set up to handle it. --ericw
-	//
-	// TODO: Clear out the dead code, reinstate the fast path using SDL_SetWindowFullscreen
-	// inside VID_SetMode, check window size to fix WinXP issue. This will
-	// keep all the mode changing code in one place.
-	static qboolean vid_toggle_works = false;
-	qboolean toggleWorked;
-	Uint32 flags = 0;
-
+	// QVR BEGIN: fullscreen changes must rebuild the Vulkan swapchain
 	S_ClearBuffer ();
-
-	if (!vid_toggle_works)
-		goto vrestart;
-
-	if (!VID_GetFullscreen()) {
-		flags = vid_desktopfullscreen.value ? SDL_WINDOW_FULLSCREEN_DESKTOP : SDL_WINDOW_FULLSCREEN;
-	}
-
-	toggleWorked = SDL_SetWindowFullscreen(draw_context, flags) == 0;
-
-	if (toggleWorked)
-	{
-		Sbar_Changed ();	// Sbar seems to need refreshing
-
-		modestate = VID_GetFullscreen() ? MS_FULLSCREEN : MS_WINDOWED;
-
-		VID_SyncCvars();
-
-		// update mouse grab
-		if (key_dest == key_console)
-			IN_DeactivateForConsole();
-		else if (key_dest == key_menu)
-			IN_DeactivateForMenu();
-	}
-	else
-	{
-		vid_toggle_works = false;
-		Con_DPrintf ("SDL_WM_ToggleFullScreen failed, attempting VID_Restart\n");
-	vrestart:
-		Cvar_SetQuick (&vid_fullscreen, VID_GetFullscreen() ? "0" : "1");
-		Cbuf_AddText ("vid_restart\n");
-	}
+	Cvar_SetQuick (&vid_fullscreen, VID_GetFullscreen() ? "0" : "1");
+	Cbuf_AddText ("vid_restart\n");
+	// QVR END
 }
 
 /*

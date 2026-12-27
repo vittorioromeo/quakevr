@@ -1559,6 +1559,11 @@ void registerCvars()
 using namespace qvr;
 using namespace qvr::retro;
 
+extern "C" int VR_RetroUsesPalette(void)
+{
+    return on();
+}
+
 // The settings, packed palette and its nearest-colour table belong to this view.
 extern "C" void VR_RetroUpload(r_view_t* v)
 {

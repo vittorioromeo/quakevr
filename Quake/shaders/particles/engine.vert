@@ -8,7 +8,7 @@ layout(location=1) out vec4 out_color;
 layout(location=2) out vec3 out_pos;
 
 #include "particles/engine_block.glsl"
-#define ProjScale	Params.xy
+#define ProjScale	(QVR_VIEW == 0 ? Params.xy : RightScale)
 #define UVScale	Params.z
 
 #include "common/behind_gate.glsl" // behind a teleporter shown in this view

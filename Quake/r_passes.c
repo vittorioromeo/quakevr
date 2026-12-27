@@ -854,8 +854,18 @@ void R_DrawRound (r_view_t *views, int count)
 {
 	r_view_t round_views[MOST_VIEWS]; // (not static: a hook may draw a round of its own, a cube's faces)
 	int		 i, n = 0;
+	if (count < 0 || count > MOST_VIEWS)
+		Sys_Error ("R_DrawRound: invalid view count %d", count);
+	if (!count)
+		return;
 	for (i = 0; i < count; i++)
-		n += VR_PortalViews (&views[i], round_views + n, MOST_VIEWS - count - n);
+	{
+		const int room = MOST_VIEWS - count - n;
+		const int added = VR_PortalViews (&views[i], round_views + n, room);
+		if (added < 0 || added > room)
+			Sys_Error ("R_DrawRound: %d portal views for %d slots", added, room);
+		n += added;
+	}
 	memcpy (round_views + n, views, (size_t) count * sizeof (*views));
 #define H(name) name##_Frame (round_views, n + count);
 	R_HOOKS_FRAME (H)

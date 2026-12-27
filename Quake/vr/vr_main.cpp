@@ -2296,11 +2296,9 @@ constexpr PrewarmStep prewarmSteps[] = {
     {"gun anchors", view::prepareWorldWeapons}, // ~10 ms the first gun lying near
     {"torch on the guns", flashlight::prepareGunSpots}, // 1-2 ms the first time it came near each gun
     {"skin masks", VR_PrewarmSkinMasks},                // 17-75 ms the first frame (your hands' glove paint read again)
-    {"teleporter views", stereo::preparePortals}, // 47-613 ms the first gate seen (perf2, Tracy mp_bots8); deeppc2: the
-                                                  // eyes' made now too (12-14 ms of the first frame)
-    {"shadow atlases", lighting::prepareShadows}, // ~15 ms the first frame with shadows (deeppc2)
-    {"gadget font", fontstyle::prepareGadget},    // 17-22 ms the hologram's first message (perf2)
-    {"world fonts", fontstyle::prepareWorld},     // the first frame's boards and ammo screens (deeppc)
+    {"shadow atlases", lighting::prepareShadows},       // ~15 ms the first frame with shadows (deeppc2)
+    {"gadget font", fontstyle::prepareGadget},          // 17-22 ms the hologram's first message (perf2)
+    {"world fonts", fontstyle::prepareWorld},           // the first frame's boards and ammo screens (deeppc)
     {"gadget pictures", gadget::preparePictures}, // the wrist screen's 57 grey pictures (deeppc3: 1.3 ms, first frame)
     {"menu emblems", menu::prepareIcons},         // 7 ms the hub panel's first change to Arena Mode (perf2)
     {"main menu's letters", bigfont::prepare},    // 15-30 ms the main menu's first showing (perfopt_a)

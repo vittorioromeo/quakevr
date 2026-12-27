@@ -13,8 +13,6 @@ static vec3_t aliasinstperpixel[MAX_ALIAS_INSTANCES];
 static qboolean aliaslightflat; // R_AliasLightFinish: add the dynamic lights whatever vr_dlight_models says
 static qboolean aliasbodyflat; // the entity being added: its light has them added flat ...
 static vec3_t aliasbodyperpixel; // ... and this is its light without them
-static bonepose_t *aliasbatchbones;
-static int aliasbatchbonescap;
 
 // QVR: the layered shadow casters' (R_DrawAliasModelsDepthLayered): each batched instance's faces, and the shader's
 // FaceBuffer (gl_shaders.h): the faces' view-projections, then a draw per instance and face (its index | face << 16)

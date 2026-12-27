@@ -411,10 +411,10 @@ void R_Init (void)
 	Cvar_RegisterVariable (&r_oit);
 	Cvar_RegisterVariable (&r_dither);
 
-	Cvar_RegisterVariable (&gl_finish);
+	// QVR: no driver finish switch.
 	Cvar_RegisterVariable (&gl_clear);
 	Cvar_RegisterVariable (&gl_polyblend);
-	Cvar_RegisterVariable (&gl_playermip);
+	// QVR: no separate player mip selection.
 	Cvar_RegisterVariable (&gl_nocolors);
 
 	//johnfitz -- new cvars

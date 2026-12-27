@@ -1683,6 +1683,13 @@ void Host_Init (void)
 			cmd_before_stuffcmds = VR_StandaloneFirstPreset (); // QVR: the headset's own level (vr/vr_gfxpresets.cpp)
 		else if (VR_Android ()) // QVR: later runs: the saved settings checked against the Quest's (vr/vr_gfxpresets.cpp)
 			cmd_before_stuffcmds = "vr_quest_check\n";
+		// QVR: vid_fsaa is set in default.cfg. Give -fsaa the last word over presets, but let +commands change it again.
+		const int fsaaarg = COM_CheckParm ("-fsaa");
+		if (fsaaarg && fsaaarg + 1 < com_argc)
+		{
+			const int samples = CLAMP (0, Q_atoi (com_argv[fsaaarg + 1]), 64);
+			cmd_before_stuffcmds = Hunk_Strdup (va ("%s\nvid_fsaa %d\n", cmd_before_stuffcmds ? cmd_before_stuffcmds : "", samples), "fsaa");
+		}
 		VR_AndroidDataCheck (); // QVR: the game data's version stamp (Setup's) against the app's (vr_android.cpp)
 		// QVR: both after the configs, before the command line's +map/+exec (cmd.c Cmd_StuffCmds_f; they ran after
 		// them all, a +exec'd file's waits too: the guard's rows missed a scripted session, QUEST_OPTIMISATIONS.md 6zk)

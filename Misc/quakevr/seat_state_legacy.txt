@@ -206,9 +206,6 @@ Quake/gl_sky.c|skyflatcolor 1
 Quake/gl_sky.c|skyfog 1
 Quake/gl_sky.c|suf 1
 Quake/gl_texmgr.c|blacktexture 1
-Quake/gl_texmgr.c|cached_blendcolor 1
-Quake/gl_texmgr.c|cached_contrast 1
-Quake/gl_texmgr.c|cached_gamma 1
 Quake/gl_texmgr.c|cached_palette 1
 Quake/gl_texmgr.c|cached_softemu_metric 1
 Quake/gl_texmgr.c|currenttexture 1
@@ -248,7 +245,6 @@ Quake/gl_vidsdl.c|cursor_hand 1
 Quake/gl_vidsdl.c|cursor_ibeam 1
 Quake/gl_vidsdl.c|cursor_move 1
 Quake/gl_vidsdl.c|draw_context 1
-Quake/gl_vidsdl.c|fsaa 1
 Quake/gl_vidsdl.c|gl_max_anisotropy 1
 Quake/gl_vidsdl.c|gl_renderer 1
 Quake/gl_vidsdl.c|gl_vendor 1
@@ -716,8 +712,6 @@ Quake/vr/iw/pr_edict_svglobals.c|@qcvm 2
 Quake/vr/iw/pr_edict_svglobals.c|@sv 6
 Quake/vr/iw/pr_exec_run.c|@qcvm 7
 Quake/vr/iw/r_alias_caches.c|@cl 3
-Quake/vr/iw/r_alias_caches.c|aliasbatchbones 1
-Quake/vr/iw/r_alias_caches.c|aliasbatchbonescap 1
 Quake/vr/iw/r_alias_caches.c|aliasbodyflat 1
 Quake/vr/iw/r_alias_caches.c|aliasbodyperpixel 1
 Quake/vr/iw/r_alias_caches.c|aliasdepthcache 1
@@ -1529,7 +1523,6 @@ Quake/vr/vr_crash.cpp|dialogText 1
 Quake/vr/vr_crash.cpp|dumpPath 1
 Quake/vr/vr_crash.cpp|earlyCrashHandler 1
 Quake/vr/vr_crash.cpp|frameText 1
-Quake/vr/vr_crash.cpp|glSteps 1
 Quake/vr/vr_crash.cpp|handedOn 1
 Quake/vr/vr_crash.cpp|mainCaptured 1
 Quake/vr/vr_crash.cpp|mainContext 1
@@ -3545,14 +3538,6 @@ Quake/vr/vr_setup_server.cpp|@sv 4
 Quake/vr/vr_shaderload.cpp|@cl 3
 Quake/vr/vr_shaderload.cpp|@cls 1
 Quake/vr/vr_shaderload.cpp|load 1
-Quake/vr/vr_shadows.cpp|@cl 3
-Quake/vr/vr_shadows.cpp|@cl_entities 1
-Quake/vr/vr_shadows.cpp|@cl_numvisedicts 1
-Quake/vr/vr_shadows.cpp|@cl_visedicts 1
-Quake/vr/vr_shadows.cpp|@loop:for(inti=0;i<cl_numvisedicts;i++) 1
-Quake/vr/vr_shadows.cpp|@seat::current 2
-Quake/vr/vr_shadows.cpp|builtFrame 1
-Quake/vr/vr_shadows.cpp|vertices 1
 Quake/vr/vr_shells.cpp|@cl 38
 Quake/vr/vr_shells.cpp|@cl_numvisedicts 2
 Quake/vr/vr_shells.cpp|@cl_visedicts 1
@@ -5321,7 +5306,6 @@ reviewed:Quake/vr/vr_server.cpp|filtered 1
 reviewed:Quake/vr/vr_shaderload.cpp|bar 1
 reviewed:Quake/vr/vr_shaderload.cpp|expectedMarks 1
 reviewed:Quake/vr/vr_shaderload.cpp|mapWait 1
-reviewed:Quake/vr/vr_shadows.cpp|builtSeat 1
 reviewed:Quake/vr/vr_shells.cpp|gunCasings 1
 reviewed:Quake/vr/vr_shootlights_client.cpp|client 1
 reviewed:Quake/vr/vr_shootlights_client.cpp|counted 1
@@ -5544,6 +5528,9 @@ reviewed:Quake/vr/vr_hitreact.cpp|poolCheck 1
 reviewed:Quake/gl_texmgr.c|canvasbias 1
 reviewed:Quake/gl_texmgr.c|canvasbias_set 1
 reviewed:Quake/gl_texmgr.c|palette_lut 1
-reviewed:Quake/gl_texmgr.c|palette_buffer 1
+reviewed:Quake/gl_texmgr.c|palette_source 1
+reviewed:Quake/gl_texmgr.c|remapped 1
+reviewed:Quake/r_part.c|particleUpload 1
+reviewed:Quake/vr/vr_crash.cpp|gpuSteps 1
 reviewed:Quake/gl_draw.c|drawpass 1
 reviewed:Quake/gl_screen.c|scr_updating 1
