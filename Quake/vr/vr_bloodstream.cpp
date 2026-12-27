@@ -270,10 +270,11 @@ void across(const glm::vec3& a, glm::vec3& u, glm::vec3& w)
     return glm::normalize(a * c + (u * za::cos(phi) + w * za::sin(phi)) * s);
 }
 
-// The model an entity is of: a ragdoll drawn with its skinned model ("#rag") counts as its .mdl.
+// The model an entity is of: a body drawn with its skinned model (a ragdoll's "#rag", an armed one's "#rig2") counts as
+// its .mdl.
 [[nodiscard]] const qmodel_t* ownModel(const entity_t& e)
 {
-    const qmodel_t* source = ragdoll::sourceModel(&e);
+    const qmodel_t* source = render::sourceModel(&e);
     return source ? source : e.model;
 }
 
