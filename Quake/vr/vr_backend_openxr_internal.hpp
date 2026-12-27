@@ -115,6 +115,9 @@ struct QuestExtensions
     void               applyThreadHints(XrSession session);
     // The values applied (apply: again when a cvar or an eye swapchain changes; -1: not yet).
     float       refreshApplied{-1.f};
+    float       refreshTried{-1.f};
+    int         refreshRetry{};
+    void        applyRefreshRate(XrSession session);
     float       cpuApplied{-1.f};
     float       gpuApplied{-1.f};
     float       foveationApplied{-1.f};

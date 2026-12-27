@@ -243,6 +243,63 @@ void QuestExtensions::log(XrSession session) const
            threadSettings ? "offered (vr_xr_thread_hints)" : "not offered"));
 }
 
+// The nearest rate the runtime offers. A request can fail while a session is starting. Leave the last
+// good rate alone and retry after a couple of seconds. A new menu choice always takes effect immediately.
+void QuestExtensions::applyRefreshRate(XrSession session)
+{
+    const float refresh = vr_xr_refresh_rate.value;
+    if (refresh == refreshApplied)
+    {
+        refreshRetry = 0;
+        return;
+    }
+    if (refresh == refreshTried && refreshRetry > 0)
+    {
+        --refreshRetry;
+        return;
+    }
+    refreshTried  = refresh;
+    refreshRetry  = 240;
+    float   rate  = 0.f;
+    za::U32 count = 0;
+    float   offered[16]{};
+    if (refresh > 0.f && XR_SUCCEEDED(enumerateRefreshRates(session, 0, &count, nullptr)) && count > 0 && count <= 16 &&
+        XR_SUCCEEDED(enumerateRefreshRates(session, count, &count, offered)))
+    {
+        for (za::U32 i = 0; i < count; i++)
+        {
+            const float d    = offered[i] - refresh;
+            const float best = rate - refresh;
+            rate             = (rate == 0.f || d * d < best * best) ? offered[i] : rate;
+        }
+    }
+    if (refresh > 0.f && rate == 0.f)
+    {
+        xrruntime::note("OpenXR: no display rates available for %g Hz yet, will retry\n", static_cast<double>(refresh));
+        return;
+    }
+    if (rate > 0.f || refreshApplied > 0.f)
+    {
+        const XrResult result = requestRefreshRate(session, rate);
+        xrruntime::note("OpenXR: refresh rate %g Hz requested (vr_xr_refresh_rate %g): %s\n",
+                        static_cast<double>(rate),
+                        static_cast<double>(refresh),
+                        XR_SUCCEEDED(result) ? "done" : va("failed (%d), will retry", static_cast<int>(result)));
+        if (XR_FAILED(result))
+        {
+            return;
+        }
+    }
+    else
+    {
+        xrruntime::note(
+            "OpenXR: refresh rate left to the runtime (vr_xr_refresh_rate 0); vid_refreshrate %g is the desktop window's "
+            "and is ignored in the headset\n",
+            static_cast<double>(Cvar_VariableValue("vid_refreshrate")));
+    }
+    refreshApplied = refresh;
+}
+
 void QuestExtensions::apply(XrSession session, const XrSwapchain (&eyes)[2])
 {
     applyThreadHints(session);
@@ -251,41 +308,9 @@ void QuestExtensions::apply(XrSession session, const XrSwapchain (&eyes)[2])
         return; // (the PC: always)
     }
 
-    // The refresh rate: the nearest offered (0: the runtime's choice again, after one was asked for).
-    const float refresh = vr_xr_refresh_rate.value;
-    if (refreshRate && refresh != refreshApplied)
+    if (refreshRate)
     {
-        const bool asked = refreshApplied > 0.f;
-        refreshApplied   = refresh;
-        float   rate     = 0.f;
-        za::U32 count    = 0;
-        float   offered[16]{};
-        if (refresh > 0.f && XR_SUCCEEDED(enumerateRefreshRates(session, 0, &count, nullptr)) && count > 0 &&
-            count <= 16 && XR_SUCCEEDED(enumerateRefreshRates(session, count, &count, offered)))
-        {
-            for (za::U32 i = 0; i < count; i++)
-            {
-                const float d    = offered[i] - refresh;
-                const float best = rate - refresh;
-                rate             = (rate == 0.f || d * d < best * best) ? offered[i] : rate;
-            }
-        }
-        if (rate > 0.f || asked)
-        {
-            const XrResult result = requestRefreshRate(session, rate);
-            xrruntime::note("OpenXR: refresh rate %g Hz requested (vr_xr_refresh_rate %g): %s\n",
-                            static_cast<double>(rate),
-                            static_cast<double>(refresh),
-                            XR_SUCCEEDED(result) ? "done" : va("failed (%d)", static_cast<int>(result)));
-        }
-        else
-        {
-            // (his adb session, 2026-11-17: a saved vid_refreshrate 90 ran at 72 with no line saying why)
-            xrruntime::note(
-                "OpenXR: refresh rate left to the runtime (vr_xr_refresh_rate 0; 72 Hz unless the headset's "
-                "setting says otherwise); vid_refreshrate %g is the desktop window's and is ignored in the headset\n",
-                static_cast<double>(Cvar_VariableValue("vid_refreshrate")));
-        }
+        applyRefreshRate(session);
     }
 
     // The CPU and GPU levels (0: left as they are; the runtime's own from the next VR start).
