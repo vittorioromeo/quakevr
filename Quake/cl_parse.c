@@ -54,6 +54,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "host.h"
 #include "bgmusic.h"
 #include "steam.h"
+#include "vr/vr_api_host.h" // QVR: VR_AchievementAwarded
 #include "vr/vr_api_core.h"
 #include "vr/vr_api_runtime.h"
 #include "vr/vr_api_proto.h"
@@ -1533,8 +1534,8 @@ void CL_ParseServerMessage (void)
 			str = MSG_ReadString();
 			if (cls.demoplayback)
 				Con_DPrintf ("Ignoring svc_achievement (%s)\n", str);
-			else if (!Steam_SetAchievement (str))
-				Con_DPrintf ("Couldn't set achievement \"%s\"\n", str);
+			else
+				VR_AchievementAwarded (str); // QVR: listed (vr_achievements), and sent to Steam when it may be
 			break;
 		case svc_localsound:
 			CL_ParseLocalSound();

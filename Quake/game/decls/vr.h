@@ -911,6 +911,7 @@ game::Ent VR_Limb_Throw (game::Ent, game::Str, float, glm::vec3, glm::vec3, glm:
 void VR_Limb_SetMass (game::Ent, game::Ent, float);
 void VR_Limb_EndFountainThink (game::Ent);
 void VR_Limb_EndFountain (game::Ent, game::Ent, float, float);
+void VR_Limb_EndTorn (game::Ent);
 void VR_Limb_MakeRoom ();
 void VR_Limb_Stump (game::Ent, float, glm::vec3, float);
 void VR_Limb_PopEffects (game::Ent, glm::vec3, glm::vec3);

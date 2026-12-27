@@ -4720,11 +4720,13 @@ VrGunLook ownGunLook(int hand)
     const bool main = hand == HAND_MAIN;
     VrGunLook  l;
     const int  rv = cl.stats[main ? protocol::STAT_QVR_REVOLVER : protocol::STAT_QVR_REVOLVER2];
-    l.bits        = VrGunLook::gunBit | (magazinesShown() ? VrGunLook::magsShownBit : 0) |
-                    (cl.stats[protocol::STAT_QVR_RELOADMODE] == 0 ? VrGunLook::clipFullBit : 0) |
-                    ((cl.stats[protocol::STAT_QVR_MAGOUT] & (main ? 2 : 1)) ? VrGunLook::magOutBit : 0) |
-                    (ssgBreaks() ? VrGunLook::ssgBreaksBit : 0) | (rv ? VrGunLook::revolverBit : 0) |
-                    (ammoFollowsRoundsHere(entities().weapon[hand].ent.model) ? VrGunLook::ammoByMagBit : 0);
+    // (0: a gun whose own reloading is Off while others reload: no clip, drawn full: vr_server.cpp gunReloadOff)
+    const int clipSize = cl.stats[main ? protocol::STAT_QVR_WEAPONCLIPSIZE : protocol::STAT_QVR_WEAPONCLIPSIZE2];
+    l.bits             = VrGunLook::gunBit | (magazinesShown() ? VrGunLook::magsShownBit : 0) |
+                         (cl.stats[protocol::STAT_QVR_RELOADMODE] == 0 || clipSize == 0 ? VrGunLook::clipFullBit : 0) |
+                         ((cl.stats[protocol::STAT_QVR_MAGOUT] & (main ? 2 : 1)) ? VrGunLook::magOutBit : 0) |
+                         (ssgBreaks() ? VrGunLook::ssgBreaksBit : 0) | (rv ? VrGunLook::revolverBit : 0) |
+                         (ammoFollowsRoundsHere(entities().weapon[hand].ent.model) ? VrGunLook::ammoByMagBit : 0);
     // (reloadstudio3: the Reload Studio's lock draws the gun as a real reload has it on the locked key: open, magazine out.)
     l.flags = static_cast<za::U16>(
         flatprocreload::lockWeaponFlags(hand,
@@ -4732,8 +4734,7 @@ VrGunLook ownGunLook(int hand)
         0xFFFF);
     l.clip = static_cast<za::U8>(
         CLAMP(0, cl.stats[main ? protocol::STAT_QVR_WEAPONCLIP : protocol::STAT_QVR_WEAPONCLIP2], 255));
-    l.clipSize = static_cast<za::U8>(
-        CLAMP(0, cl.stats[main ? protocol::STAT_QVR_WEAPONCLIPSIZE : protocol::STAT_QVR_WEAPONCLIPSIZE2], 255));
+    l.clipSize = static_cast<za::U8>(CLAMP(0, clipSize, 255));
     l.revolver = rv;
     l.cylinder = cl.statsf[main ? protocol::STAT_QVR_REVOLVERCYL : protocol::STAT_QVR_REVOLVERCYL2];
     l.attach   = static_cast<za::U8>(

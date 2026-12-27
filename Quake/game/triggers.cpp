@@ -13,6 +13,7 @@
 #include "gview/triggers.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_achieve.h"
 #include "vr_to.h"
 
 namespace
@@ -166,6 +167,7 @@ void multi_trigger ()
 		G->found_secrets = G->found_secrets + 1.0f;
 		// WriteByte(MSG_ALL, SVC_FOUNDSECRET);
 		qc::WriteByte (to::everyone (), G->SVC_FOUNDSECRET_);
+		achieve::secret (self->enemy);
 		// self.think = SUB_Null;
 		self.set (&qfields::think, G->SUB_Null);
 		// if(skill == 0){
@@ -185,6 +187,7 @@ void multi_trigger ()
 	self.set (&qfields::takedamage, 0.0f);
 	// activator = self.enemy;
 	G->activator = self->enemy;
+	achieve::message (self->enemy, self->message);
 	// SUB_UseTargets();
 	qc::SUB_UseTargets ();
 	// if(self.wait > 0)

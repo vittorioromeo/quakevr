@@ -4508,7 +4508,8 @@ QVR_SLIDER(vr_limbs_end_fountain,
            "%.2f s",
            ext(0.f, 20.f),
            "How long the neck of a head cut off spurts a smaller fountain as it flies (and the cut end of a limb: "
-           "Limb Gore's Cut End Fountain, the same setting) (0: none) (vr_limbs_end_fountain).")
+           "Limb Gore's Cut End Fountain, the same setting). A thin stream pours on after it (0: neither) "
+           "(vr_limbs_end_fountain).")
 QVR_TOGGLE(vr_decap_corpses,
            "Corpses",
            "A slash at a ragdoll's (or a dying body's) head cuts it off instead of hurting the corpse: it never "
@@ -15551,11 +15552,6 @@ QVR_TOGGLE(vr_flat_wall_shot,
            "Playing on the desktop screen (-flatscreenmode): right against a wall the gun is turned out of it. On: it shoots "
            "from its muzzle the way it points, and the visor crosshair moves to that hit. Off: its shots still go through the "
            "crosshair (vr_flat_wall_shot).")
-QVR_TOGGLE(vr_flat_reload,
-           "Reloading",
-           "Playing on the desktop screen (-flatscreenmode): on, every gun has its clip, filled from your ammo by the hip-holster "
-           "reload: R (vr_flat_key_reload), or an empty clip with Auto Reload, takes the gun down to the nearest hip holster and "
-           "back. Off: no clips, every shot from your ammo (vr_flat_reload).")
 QVR_TOGGLE(vr_flat_autoreload,
            "Auto Reload",
            "Playing on the desktop screen with Reloading on: a gun whose clip runs empty reloads by itself, if your ammo has "

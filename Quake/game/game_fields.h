@@ -3427,6 +3427,9 @@ struct qfields
 	game::Ent mainhand_reach; // 4464: ... the right hand
 	float offhand_reach_at; // 4465: ... when the left hand is there
 	float mainhand_reach_at; // 4466: ... the right hand
+	float vr_ach_fired; // 4467: a player shot a gun this life (vr_achieve.h: Pacifist)
+	float vr_ach_hurt; // 4468: ... was hurt
+	float vr_ach_bolts; // 4469: a shambler's lightning casts
 };
 // (new fields go at the struct's end, after its last member: the progs' entityfields is sizeof (qfields); each has its line in
 // game_table.cpp's qcpp_fields.)

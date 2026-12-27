@@ -383,6 +383,11 @@ installer is needed when complete data is found. For other copies, keep each com
 assets or write into the borrowed installation. The last explicit base has priority; a damaged copy there is reported
 rather than silently replaced by another installation.
 
+**Steam achievements.** On a PC, when the Quake folder in use is Steam's own copy (or its `rerelease` folder) and Steam
+is running, QVR:U counts as playing Quake: playtime is tracked, and id's own maps give the rerelease's achievements under
+its own conditions. Copies from GOG or Epic, copied folders, standalone headsets, add-on maps and mods have none.
+`vr_achievements` in the console lists this session's; `-nosteamapi` on the command line keeps the game off Steam.
+
 The newer campaigns also need current language tables from the owned rerelease `id1` data; their expansion
 PAKs do not contain them. QVR:U borrows only these tables from the configured roots or enabled Steam/GOG
 discovery, without adding the borrowed `id1` maps/models to your campaign paths. `-nosteam`, `-nogog`, and

@@ -14,6 +14,7 @@
 #include "gview/orig_mon_shambler.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_achieve.h"
 
 namespace
 {
@@ -1001,6 +1002,7 @@ void CastLightning ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::CastLightning);
+	achieve::bolt (game::self ());
 	glm::vec3 org, dir, ternary, v0;
 	// self.effects = self.effects | EF_MUZZLEFLASH;
 	game::self ().set (&qfields::effects, (float)((int)E (G->self)->effects | (int)G->VR_ATT_DAGGER_));

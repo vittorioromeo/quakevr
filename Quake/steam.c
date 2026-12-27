@@ -25,6 +25,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "sys.h"
 #include "strl_fn.h"
 #include "common.h"
+#include "console.h"
 #include "image_pixels.h"
 #include "vr/vr_alloccount.h"
 #include "SDL_error.h"
@@ -374,6 +375,9 @@ qboolean Steam_FindGame (steamgame_t *game, int appid)
 		goto done_cfg;
 	}
 
+	if (!libparser.result) // QVR: (in no library: NULL was printed and measured)
+		goto done_cfg;
+
 	if ((size_t) q_snprintf (path, sizeof (path), "%s/steamapps/appmanifest_%s.acf", libparser.result, appidstr) >= sizeof (path))
 	{
 		Sys_Printf ("ERROR: Couldn't read Steam manifest for app %s (path too long).\n", appidstr);
@@ -393,6 +397,9 @@ qboolean Steam_FindGame (steamgame_t *game, int appid)
 		Sys_Printf ("ERROR: Couldn't parse Steam manifest for app %s.\n", appidstr);
 		goto done_manifest;
 	}
+
+	if (!acfparser.result) // QVR
+		goto done_manifest;
 
 	liblen = strlen (libparser.result);
 	sublen = strlen (acfparser.result);
@@ -472,6 +479,12 @@ static qboolean Steam_LoadLibrary (const steamgame_t *game)
 }
 
 
+// QVR BEGIN: Steam's library is loaded only once the start's check has cleared this (vr_achievements.cpp): an achievement
+// can't be taken back, so no test, script or mock headset, nor anything that forgets to ask, may reach the player's account
+const char	*steam_blocked = "not checked yet"; // why this run may not contact Steam; NULL: it may
+int			steam_contacts; // how often Steam_Init got past that
+// QVR END
+
 /*
 ========================
 Steam_Init
@@ -479,15 +492,20 @@ Steam_Init
 */
 qboolean Steam_Init (const steamgame_t *game)
 {
+	// QVR BEGIN
 	if (COM_CheckParm ("-nosteamapi"))
+		steam_blocked = "-nosteamapi";
+	if (steam_blocked)
 	{
-		Sys_Printf ("Steam API support disabled on the command line\n");
+		Con_DPrintf ("Steam: not contacted (%s)\n", steam_blocked);
 		return false;
 	}
+	// QVR END
 
 	if (!game->appid)
 		return false;
 
+	steam_contacts++; // QVR
 	if (SDL_setenv ("SteamAppId", va ("%d", game->appid), 1) != 0)
 	{
 		Sys_Printf ("ERROR: Couldn't set SteamAppId environment variable\n");
@@ -496,7 +514,7 @@ qboolean Steam_Init (const steamgame_t *game)
 
 	if (!Steam_LoadLibrary (game))
 	{
-		Sys_Printf ("Couldn't load Steam API library\n");
+		Con_Printf ("Steam: its library can't be loaded: no achievements this session\n"); // QVR: the console
 		return false;
 	}
 	Sys_Printf ("Loaded Steam API library\n");
@@ -509,28 +527,16 @@ qboolean Steam_Init (const steamgame_t *game)
 
 	if (!SteamAPI_IsSteamRunning_Func ())
 	{
-		Sys_Printf ("Steam not running\n");
-
-		SDL_ShowSimpleMessageBox (
-			SDL_MESSAGEBOX_INFORMATION,
-			"Steam not running",
-			"Steam must be running in order to update achievements,\n"
-			"track total time played, and show in-game status to your friends.\n"
-			"\n"
-			"If this functionality is important to you, please start Steam\n"
-			"before continuing.\n",
-			NULL
-		);
-
-		if (SteamAPI_IsSteamRunning_Func ())
-			Sys_Printf ("Steam is now running, continuing\n");
-		else
-			Sys_Printf ("Steam is still not running\n");
+		// QVR BEGIN: no message box (nobody answers one in a headset): a console line, and the game goes on without Steam
+		Con_Printf ("Steam: not running: no achievements nor playtime this session\n");
+		Steam_Shutdown ();
+		return false;
+		// QVR END
 	}
 
 	if (!SteamAPI_Init_Func ())
 	{
-		Sys_Printf ("Couldn't initialize Steam API\n");
+		Con_Printf ("Steam: it refused the game: no achievements this session\n"); // QVR: the console
 		Steam_Shutdown ();
 		return false;
 	}
@@ -562,13 +568,10 @@ qboolean Steam_Init (const steamgame_t *game)
 		return false;
 	}
 
-	steamapi.screenshots = SteamAPI_ISteamClient_GetISteamScreenshots_Func (steamapi.client, steamapi.hsteamuser, steamapi.hsteampipe, STEAMAPI_SCREENSHOTS_VERSION);
-	if (!steamapi.screenshots)
-		Sys_Printf ("Couldn't initialize SteamScreenshots interface\n");
-	else
-		SteamAPI_ISteamScreenshots_HookScreenshots_Func (steamapi.screenshots, true);
+	// QVR: Steam's screenshots interface isn't taken: the game's screenshots stay files in its folder, and Steam's own key
+	// takes Steam's (hooked, it did nothing: the game never reads Steam's callbacks)
 
-	Sys_Printf ("Steam API initialized\n");
+	Con_Printf ("Steam: connected: Quake's achievements and playtime count\n"); // QVR: the console
 
 	Steam_ClearStatus ();
 
@@ -599,7 +602,7 @@ Steam_SetAchievement
 */
 qboolean Steam_SetAchievement (const char *name)
 {
-	if (!steamapi.userstats || !SteamAPI_ISteamUserStats_SetAchievement_Func (steamapi.userstats, name))
+	if (steam_blocked || !steamapi.userstats || !SteamAPI_ISteamUserStats_SetAchievement_Func (steamapi.userstats, name)) // QVR: steam_blocked
 		return false;
 	SteamAPI_ISteamUserStats_StoreStats_Func (steamapi.userstats);
 	return true;

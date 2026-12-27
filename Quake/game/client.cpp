@@ -32,6 +32,7 @@
 #include "gview/client.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_achieve.h"
 #include "vr_to.h"
 #include "vr_radiuslist.h"
 #include "vr_mpwpnhands.h"
@@ -2364,6 +2365,7 @@ void ExitIntermission ()
 			qc::WriteByte (to::everyone (), G->IID_LAVA_SUPER_NAILGUN_);
 			// WriteString(MSG_ALL, "Congratulations!  You are victorious!\nThe minions of Quake have once again\nfallen before your mighty hand.\nIs this the last you will se
 			qc::WriteString (to::everyone (), qstr::congratulations_you_are_victorious_nl);
+			achieve::finale ("hipend", "ACH_COMPLETE_HIPEND", "ACH_COMPLETE_HIPEND_NIGHTMARE");
 			// intermission_exittime = time + 10000000;  // never allow exit
 			G->intermission_exittime = G->time + 10000000.0f;
 			// return;
@@ -2504,6 +2506,7 @@ void execute_changelevel (Ent self)
 	// }
 	// WriteByte(MSG_ALL, SVC_INTERMISSION);
 	qc::WriteByte (to::everyone (), G->IID_LAVA_NAILGUN_);
+	achieve::levelEnd ();
 	// };
 }
 
@@ -3560,6 +3563,7 @@ void PutClientInServer ()
 	// (the weapon the flat toolgun (F7) kept as he died: forgotten, else VR_FlatToolgun_Guard put it in a holster now)
 	game::self ().set (&qfields::vr_flattg_on, 0.0f);
 	game::self ().set (&qfields::vr_flattg_inst, G->world);
+	achieve::spawned (game::self ());
 	// self.classname = "player";
 	game::self ().set (&qfields::classname, qstr::player);
 	// self.health = 100;
@@ -5847,6 +5851,7 @@ void ClientObituary (Ent self, Ent targ, Ent attacker)
 				{
 					// deathstring2 = "'s discharge\n";
 					deathstring2 = qstr::s_discharge_nl.id ();
+					achieve::discharge (attacker);
 					// else if(rnum == WID_LASER_CANNON && random() >= 0.5) //MED
 				}
 				else

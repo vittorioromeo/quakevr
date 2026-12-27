@@ -1157,7 +1157,7 @@ struct qgv_vr_cvars_gen
 	float cvarh_vr_flat_parry_out_time; // 2575
 	float cvarh_vr_flat_prl_giveup; // 2576
 	float cvarh_vr_flat_proc_reload; // 2577
-	float cvarh_vr_flat_reload; // 2578
+	int _2578[1];
 	float cvarh_vr_flat_reload_close_delay; // 2579
 	float cvarh_vr_flat_reload_down; // 2580
 	game::PrefHandle cvarh_vr_flat_reload_hold; // 2581

@@ -24,7 +24,7 @@ designated initializers (a line names only the fields it needs; the others defau
 
 | field | what |
 | --- | --- |
-| `id` | `vr_runpick_<id>` (the screen's choice, archived, selected next time) and `vr_run_<id>` (the run's, not archived) |
+| `id` | `vr_runpick_<id>` (the screen's choice, archived, selected next time) and `vr_run_<id>` (the run's; archived only for the presets, Armed Humanoids and Smarter AI) |
 | `label`, `options`, `def`, `help`, `section` | the screen's row (a cycle, up to 4 options), its default (0), its help line, its header (Mutators) |
 | `pick`, `active` | `&vr_runpick_<id>`, `&vr_run_<id>` (`vr_runsetup_test` checks the names) |
 | `tags` | the run's summary ("Hard / Unleashed / Glass cannon": console, `vr_run`): each value's word, `""` for none |
@@ -43,8 +43,15 @@ designated initializers (a line names only the fields it needs; the others defau
 - **Changelevel:** the cvars stay. **Saved games** (normal, quick, auto: all go through `SaveData_Fill`): the line
   `// qvr_run skill=2 bn=0 style=3 ...` (`saveLine()`, written with the save's context). **Loading** reads it before the
   old game ends (`readSaveLines`, from `VR_ReadSaveInfo`) and sets the run when the load goes ahead (`onLoadGame`, from
-  `VR_OnBeginLoadGame`): each value and its `apply(Load)`, so a save of another run brings that run's presets back. A
-  save without the line: the mutators at `oldSave`, the presets left, a console line says so.
+  `VR_OnBeginLoadGame`). A save without the line: the mutators at `oldSave`, the presets left, a console line says so.
+- **Your settings and a load** (issue 93): a second line, `// qvr_settings <number> vr_reload_mode=0 ...`
+  (`settingsLine()`). The number says which run's settings the game is played with: `vr_run_settings_id`, a new one at
+  each Start, kept in the config. After it, the rows of the Gameplay and Gore presets that are not as the run's Style,
+  Gore, Armed Humanoids and Smarter AI set them (`chosenValue()`).
+  - The number is the one in use (a death, Load, Continue after the program was started again): no setting changes.
+  - Another number: that run's `apply(Load)`, then the rows in the line; its number is the one in use from then on.
+  - No such line (an older save): `apply(Load)` alone.
+  - A game without the Start (`map`, the Firing Range, the tutorial) keeps the number: it plays with the same settings.
 - **The hub** is no run: `playHub` ends one (the mutators back to their defaults; the presets stay).
 - **Your settings:** the presets go through their own machinery (`vr_presets.cpp`): the first apply keeps My Settings,
   and "My Settings" is a Style and Gore choice; Armed Humanoids and Smarter AI ("As Style", Off, On) set their Gameplay
@@ -154,8 +161,8 @@ choices themselves are the engine's line.
   step at most (never green <-> red). AD's upgrades only with AD mounted and its rules
   on. **Anything Goes:** a kind first, then any of it. **Melee Only:** nothing becomes a gun that was not one.
 - **The rolls:** a hash of the item's place and the run's seed (`vr_run_seed`, set at the run's start; sv_random_seed's
-  when a test fixes it): a map gets the same pickups all through a run (an Ironman restart too). Not in the save line:
-  a run loaded in a new session rolls its next maps anew. `vr_run_seed 0`: the server's random numbers.
+  when a test fixes it): a map gets the same pickups all through a run (an Ironman restart too), a loaded one too
+  (`seed=` in its save). `vr_run_seed 0`: the server's random numbers.
 
 ### Ironman
 

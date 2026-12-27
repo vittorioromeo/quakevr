@@ -49,6 +49,21 @@ constexpr float pressSpent = 0.25f; // s
 constexpr int   ways       = 8;     // letOut's
 constexpr float wayFar     = 4.f;   // units
 constexpr float strideLed  = 0.2f;  // m walked back: a step taken for it is not one of its balance's
+constexpr float upHeight   = 0.75f; // up again: its hips' and chest's share of their standing height
+constexpr float upLean     = 30.f;  // deg: ... and its lean at most
+
+// Mostly down (his VR note 2026-12-27: half lying, an armed grunt kept him from its gun): its feet carry it no more (a
+// stagger's do, however low it is) and it leans far over or has sunk low. So until it is up again: it settles propped
+// on an elbow or its gun, or sitting, no lower than some staggers.
+[[nodiscard]] bool mostlyDown(const RagdollBodies& r, const ragbody::Shape& s)
+{
+    if (r.bodyDown)
+    {
+        return s.height < upHeight || s.lean > upLean;
+    }
+    const bool onFeet = r.active.on && r.active.mode == ragactive::Mode::Stagger;
+    return !onFeet && (s.lean >= vr_ragbody_over.value || s.height <= vr_ragbody_low.value);
+}
 
 [[nodiscard]] const ragbody::Shape& shapeOf(RagdollBodies& r)
 {
@@ -76,6 +91,7 @@ constexpr float strideLed  = 0.2f;  // m walked back: a step taken for it is not
         pose.pos    = pos.data();
         r.bodyShape = ragbody::place(r.bodyFit, pose);
         r.bodyStep  = world->steps;
+        r.bodyDown  = mostlyDown(r, r.bodyShape);
     }
     return r.bodyShape;
 }
@@ -319,8 +335,9 @@ bool ragBodyMeets(int player, int num)
         return false;
     }
     // (Climbing, swimming or getting up, its way takes it where it must: walked through, as before.)
+    // (Mostly down too: he gets at its gun and its limbs.)
     const RagdollBodies* r = ragdollOf(num);
-    if (!r ||
+    if (!r || r->bodyDown ||
         (r->active.on &&
          (r->active.mode == qvr::ragactive::Mode::Climbing || r->active.mode == qvr::ragactive::Mode::Swimming ||
           r->active.mode == qvr::ragactive::Mode::Rising)) ||

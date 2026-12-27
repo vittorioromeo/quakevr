@@ -4562,7 +4562,8 @@ reviewed:Quake/vr/vr_box3d_ledgebreak.cpp|lbTest 1
 reviewed:Quake/vr/vr_box3d_ragbody.cpp|@SV_Move 1
 reviewed:Quake/vr/vr_box3d_ragbodytest.cpp|rb 1
 reviewed:Quake/vr/vr_box3d_ragbodytest.cpp|soak 1
-reviewed:Quake/vr/vr_box3d_ragbodytest.cpp|@SV_Move 2
+reviewed:Quake/vr/vr_box3d_ragbodytest.cpp|nearT 1
+reviewed:Quake/vr/vr_box3d_ragbodytest.cpp|@SV_Move 3
 reviewed:Quake/vr/vr_brushlight.cpp|bakeRenderWorld 1
 reviewed:Quake/vr/vr_brushlight.cpp|lateCount 1
 reviewed:Quake/vr/vr_brushlight.cpp|lateEvery 1

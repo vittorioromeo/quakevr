@@ -44,7 +44,8 @@ extern "C"
         int          numsounds; // QVR: the sound precache list (sv.sound_precache[1..]): the late ones precached
         const char*  sounds[MAX_SOUNDS]; // again at the load (a monster spawned mid-game: VR_ReadSaveInfo)
         unsigned int progscrc;           // QVR: the progs' CRC (qcvm->crc)
-        char vrcontext[1536]; // QVR: what the game is played as (VR_SaveContext: the campaign, the map package, titles; the run's line, up to 1024)
+        char vrcontext[8192]; // QVR: what the game is played as (VR_SaveContext: the campaign, the map package, titles;
+                              // the run's line, up to 1024, and its settings', up to 6000)
         const char* vrbrushes; // QVR: the runtime brushes' lines (VR_SaveBrushLines; valid until the next fill)
         const char* vrdecals;  // QVR: the permanent decals' lines (VR_SaveDecalLines; valid until the next fill)
         const char* vrcoop;    // QVR: a coop game's per-player blocks (VR_SaveCoopLines; valid until the next fill)

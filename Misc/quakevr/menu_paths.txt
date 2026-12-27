@@ -106,7 +106,7 @@ vr_turn_speed|0|Options - Comfort, Teleport and Turning|Turn Speed|Options > Com
 vr_weapon_grip_mode|0|Options - Weapons and Bullet Time|Weapon Grip|Options > Weapons and Bullet Time > Weapon Grip
 vr_weapon_load_grace|0|Options - Weapons and Bullet Time|Grip Grace After Loading|Options > Weapons and Bullet Time > Grip Grace After Loading
 vr_2h_mode|0|Options - Weapons and Bullet Time|Two-Handed|Options > Weapons and Bullet Time > Two-Handed
-vr_flat_reload|0|Options - Weapons and Bullet Time|Reloading|Options > Weapons and Bullet Time > Reloading
+vr_reload_mode|0|Options - Weapons and Bullet Time|Reloading|Options > Weapons and Bullet Time > Reloading
 vr_selfshot|0|Options - Weapons and Bullet Time|Shoot Yourself|Options > Weapons and Bullet Time > Shoot Yourself
 |0|Options - Weapons and Bullet Time|Activation|Options > Weapons and Bullet Time > Activation
 vr_bullettime_meter_mode|0|Options - Weapons and Bullet Time|Meter Refill|Options > Weapons and Bullet Time > Meter Refill
@@ -321,6 +321,7 @@ vr_flat_model_fov|1|Options - Display and Graphics|Model FOV|Options > Display a
 |0|Graphics Presets|Ultra|Options > Graphics Presets > Ultra
 |0|Graphics Presets|Standalone|Options > Graphics Presets > Standalone
 |0|Graphics Presets|Standalone: Quest 3 90 Hz|Options > Graphics Presets > Standalone: Quest 3 90 Hz
+|0|Graphics Presets|Standalone: Quest 3 120 Hz|Options > Graphics Presets > Standalone: Quest 3 120 Hz
 |0|Graphics Presets|Standalone: Quest 2 / Pro 72 Hz|Options > Graphics Presets > Standalone: Quest 2 / Pro 72 Hz
 |0|Graphics Presets|My Settings|Options > Graphics Presets > My Settings
 |0|Graphics Presets|Save as My Settings|Options > Graphics Presets > Save as My Settings
@@ -1698,7 +1699,7 @@ vr_flat_xhair_kick|1|Locomotion|Visor Crosshair Kick|Advanced Settings > Movemen
 vr_flat_xhair_kick_max|1|Locomotion|Visor Crosshair Kick Limit|Advanced Settings > Movement > Locomotion > Visor Crosshair Kick Limit
 vr_flat_xhair_kick_smooth|1|Locomotion|Visor Crosshair Kick Smoothing|Advanced Settings > Movement > Locomotion > Visor Crosshair Kick Smoothing
 vr_flat_xhair_reload_alpha|1|Locomotion|Visor Crosshair While Reloading|Advanced Settings > Movement > Locomotion > Visor Crosshair While Reloading
-vr_flat_reload|1|Locomotion|Reloading|Advanced Settings > Movement > Locomotion > Reloading
+vr_reload_mode|1|Locomotion|Reloading|Advanced Settings > Movement > Locomotion > Reloading
 vr_flat_autoreload|1|Locomotion|Auto Reload|Advanced Settings > Movement > Locomotion > Auto Reload
 vr_flat_proc_reload|1|Locomotion|Procedural Reload|Advanced Settings > Movement > Locomotion > Procedural Reload
 vr_flat_dual_reload|1|Locomotion|Dual Reload|Advanced Settings > Movement > Locomotion > Dual Reload
@@ -2442,7 +2443,7 @@ vr_hotblade_trail|1|Incandescent Blades|Swing Trail|Advanced Settings > Weapons 
 vr_body_interactions|1|Immersion|Body Picks Up Items|Advanced Settings > Weapons > Immersion > Body Picks Up Items
 vr_disablehaptics|1|Immersion|Haptics|Advanced Settings > Weapons > Immersion > Haptics
 vr_haptics_strength|1|Immersion|Vibration Strength|Advanced Settings > Weapons > Immersion > Vibration Strength
-vr_reload_mode|1|Immersion|Weapon Reloading Mode|Advanced Settings > Weapons > Immersion > Weapon Reloading Mode
+vr_reload_mode|1|Immersion|Reloading|Advanced Settings > Weapons > Immersion > Reloading
 vr_holster_haptics|1|Immersion|Holster Haptics|Advanced Settings > Weapons > Immersion > Holster Haptics
 vr_weapon_cycle_mode|1|Immersion|Weapon Cycle Mode|Advanced Settings > Weapons > Immersion > Weapon Cycle Mode
 vr_weaponwheel|1|Immersion|Weapon Wheel|Advanced Settings > Weapons > Immersion > Weapon Wheel
@@ -3164,6 +3165,9 @@ vr_limbs_joint_friction|2|Tunables|Limbs Joint Friction|Advanced Settings > Debu
 vr_limbs_ball_damping|2|Tunables|Limbs Ball Joint Damping|Advanced Settings > Debug > Tunables > Limbs Ball Joint Damping
 vr_limbs_hinge_damping|2|Tunables|Limbs Elbow And Knee Damping|Advanced Settings > Debug > Tunables > Limbs Elbow And Knee Damping
 vr_limbs_hang_damping|2|Tunables|Limbs Hanging Damping|Advanced Settings > Debug > Tunables > Limbs Hanging Damping
+vr_limbs_end_stream_time|2|Tunables|Limbs End Stream Time|Advanced Settings > Debug > Tunables > Limbs End Stream Time
+vr_limbs_end_stream_width|2|Tunables|Limbs End Stream Width|Advanced Settings > Debug > Tunables > Limbs End Stream Width
+vr_limbs_end_stream_speed|2|Tunables|Limbs End Stream Speed|Advanced Settings > Debug > Tunables > Limbs End Stream Speed
 vr_decap_pop_projectile|2|Tunables|Decap Pop Projectile|Advanced Settings > Debug > Tunables > Decap Pop Projectile
 vr_melee_carried_blade_stab|2|Tunables|Carried Blade Stab|Advanced Settings > Debug > Tunables > Carried Blade Stab
 vr_melee_wall_volume|2|Tunables|Punch And Bash On Walls Volume|Advanced Settings > Debug > Tunables > Punch And Bash On Walls Volume
@@ -3606,6 +3610,8 @@ vr_knockdown_restagger_topple|2|Tunables|Shove Again: Topple Boost|Advanced Sett
 vr_ragbody_margin|2|Tunables|Staggering Body: Margin|Advanced Settings > Debug > Tunables > Staggering Body: Margin
 vr_ragbody_up|2|Tunables|Staggering Body: Solid From|Advanced Settings > Debug > Tunables > Staggering Body: Solid From
 vr_ragbody_down|2|Tunables|Staggering Body: Gone By|Advanced Settings > Debug > Tunables > Staggering Body: Gone By
+vr_ragbody_over|2|Tunables|Falling Body: Let Through Leaning|Advanced Settings > Debug > Tunables > Falling Body: Let Through Leaning
+vr_ragbody_low|2|Tunables|Falling Body: Let Through Below|Advanced Settings > Debug > Tunables > Falling Body: Let Through Below
 vr_ragbody_push|2|Tunables|Staggering Body: Walked Back|Advanced Settings > Debug > Tunables > Staggering Body: Walked Back
 vr_knockdown_ledge_backpedal_balance|2|Tunables|Ledge Shove: Balance|Advanced Settings > Debug > Tunables > Ledge Shove: Balance
 vr_knockdown_ledge_topple|2|Tunables|Ledge Shove: Topple Within|Advanced Settings > Debug > Tunables > Ledge Shove: Topple Within
@@ -4150,6 +4156,9 @@ vr_agrunt_splash_share|2|Tunables|Launchers: Own Splash Accepted|Advanced Settin
 vr_agrunt_patience|2|Tunables|Patience: You Too Near|Advanced Settings > Debug > Tunables > Patience: You Too Near
 vr_agrunt_patience_rush|2|Tunables|Patience: Rush For|Advanced Settings > Debug > Tunables > Patience: Rush For
 vr_agrunt_patience_giveup|2|Tunables|Patience: Give Up Past|Advanced Settings > Debug > Tunables > Patience: Give Up Past
+vr_agrunt_away_speed|2|Tunables|Get Away: Speed|Advanced Settings > Debug > Tunables > Get Away: Speed
+vr_agrunt_away_turn|2|Tunables|Get Away: Turn Round Past|Advanced Settings > Debug > Tunables > Get Away: Turn Round Past
+vr_agrunt_away_patience|2|Tunables|Get Away: Patience|Advanced Settings > Debug > Tunables > Get Away: Patience
 vr_agrunt_stand_rush|2|Tunables|Stand Your Ground: Rush Share|Advanced Settings > Debug > Tunables > Stand Your Ground: Rush Share
 vr_agrunt_range_walkfire|2|Tunables|Walking Fire|Advanced Settings > Debug > Tunables > Walking Fire
 vr_agrunt_friendly_care|2|Tunables|Careful of Friends|Advanced Settings > Debug > Tunables > Careful of Friends
@@ -5474,6 +5483,7 @@ vr_flat_grab_push_angle|2|Tunables|Grab: Push Max Angle|Advanced Settings > Debu
 vr_flat_grab_cone|2|Tunables|Grab: Cone|Advanced Settings > Debug > Tunables > Grab: Cone
 vr_flat_grab_carry_dist|2|Tunables|Grab: Carry Distance|Advanced Settings > Debug > Tunables > Grab: Carry Distance
 vr_flat_grab_reach_time|2|Tunables|Grab: Reach Time|Advanced Settings > Debug > Tunables > Grab: Reach Time
+vr_flat_grab_reach_lean|2|Tunables|Grab: Lean|Advanced Settings > Debug > Tunables > Grab: Lean
 vr_flat_grab_back_time|2|Tunables|Grab: Back Time|Advanced Settings > Debug > Tunables > Grab: Back Time
 vr_flat_grab_reach_fwd|2|Tunables|Grab: Reach Forward|Advanced Settings > Debug > Tunables > Grab: Reach Forward
 vr_flat_grab_reach_out|2|Tunables|Grab: Reach Out|Advanced Settings > Debug > Tunables > Grab: Reach Out
@@ -7597,6 +7607,7 @@ vr_diagnostics|2|Debug - Profiling and Memory|Diagnostics Mode|Advanced Settings
 |2|Debug - Profiling and Memory|Diagnostics Status|Advanced Settings > Debug > Profiling and Memory > Diagnostics Status
 vr_diagnostics_xr_validation|2|Debug - Profiling and Memory|OpenXR Validation Layer|Advanced Settings > Debug > Profiling and Memory > OpenXR Validation Layer
 |2|Debug - Profiling and Memory|Start Mode Status|Advanced Settings > Debug > Profiling and Memory > Start Mode Status
+|2|Debug - Profiling and Memory|Achievements This Session|Advanced Settings > Debug > Profiling and Memory > Achievements This Session
 vr_xr_guard|2|Debug - Profiling and Memory|Runtime Crash Guard|Advanced Settings > Debug > Profiling and Memory > Runtime Crash Guard
 vr_xr_api_layers|2|Debug - Profiling and Memory|OpenXR API Layers|Advanced Settings > Debug > Profiling and Memory > OpenXR API Layers
 vr_xr_skip_incompatible_layers|2|Debug - Profiling and Memory|Skip Incompatible API Layers|Advanced Settings > Debug > Profiling and Memory > Skip Incompatible API Layers
@@ -8149,6 +8160,7 @@ vr_gadget_test_state|2|Debug - Tools|Gadget Screen Readings|Advanced Settings > 
 |2|Debug - Tools|Pommel Strike the Nearest Corpse|Advanced Settings > Debug > Tools > Pommel Strike the Nearest Corpse
 |2|Debug - Tools|Shotgun Pellets into the Nearest|Advanced Settings > Debug > Tools > Shotgun Pellets into the Nearest
 |2|Debug - Tools|Blood Streams: Where They Start|Advanced Settings > Debug > Tools > Blood Streams: Where They Start
+|2|Debug - Tools|Limb Streams: Where They Start|Advanced Settings > Debug > Tools > Limb Streams: Where They Start
 |2|Debug - Tools|Clear the Dummy's Dents and Streams|Advanced Settings > Debug > Tools > Clear the Dummy's Dents and Streams
 |2|Debug - Tools|Shocked Bodies|Advanced Settings > Debug > Tools > Shocked Bodies
 |2|Debug - Tools|Smoke Off the Bodies Near|Advanced Settings > Debug > Tools > Smoke Off the Bodies Near

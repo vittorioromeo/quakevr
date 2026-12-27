@@ -42,10 +42,17 @@ typedef struct steamgame_s {
 	char	library[MAX_OSPATH];
 } steamgame_t;
 
+// QVR BEGIN: from C++ too
+#ifdef __cplusplus
+extern "C" {
+#endif
+// QVR END
 qboolean			Steam_IsValidPath (const char *path);
 qboolean			Steam_FindGame (steamgame_t *game, int appid);
 qboolean			Steam_ResolvePath (char *path, size_t pathsize, const steamgame_t *game);
 
+extern const char	*steam_blocked; // QVR: why Steam may not be contacted; NULL: it may (vr_achievements.cpp clears it)
+extern int			steam_contacts; // QVR: how often Steam_Init got past that
 qboolean			Steam_Init (const steamgame_t *game);
 qboolean			Steam_SetAchievement (const char *name);
 void				Steam_ClearStatus (void);
@@ -58,5 +65,10 @@ void				Steam_Shutdown (void);
 qboolean			EGS_FindGame (char *path, size_t pathsize, const char *nspace, const char *itemid, const char *appname);
 
 quakeflavor_t		ChooseQuakeFlavor (void);
+// QVR BEGIN: from C++ too
+#ifdef __cplusplus
+}
+#endif
+// QVR END
 
 #endif /*_STEAM_H */

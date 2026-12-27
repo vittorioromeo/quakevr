@@ -345,6 +345,7 @@ Quake/vr/vr_netsnap_client.cpp|netsnapClientStateReset mem::Reset ClientState St
 Quake/vr/vr_painknock.cpp|painknockClientStateReset mem::Reset ClientState State registration for painknock calls reset.
 Quake/vr/vr_particles.cpp|particlesClientStateReset mem::Reset ClientWorld State registration for particles calls clear.
 Quake/vr/vr_permanent.cpp|serverWorldReset mem::Reset ServerWorld World registration for permanent calls forgetMap.
+Quake/vr/vr_portals_view.cpp|viewsReset mem::Reset ClientWorld State registration for portal views calls forgetViews: the last round's records, one round for every seat.
 Quake/vr/vr_predict_client.cpp|predictClientStateReset mem::Reset ClientState State registration for predict calls clientClear.
 Quake/vr/vr_revspin.cpp|revspinClientStateReset mem::Reset ClientState State registration for revspin calls reset.
 Quake/vr/vr_rigid.cpp|serverWorldReset mem::Reset ServerWorld State registration for physics calls resetRigidBodies.
@@ -878,3 +879,7 @@ Quake/vr/vr_temporal.cpp|shared Device The mask, the debug picture, the models' 
 Quake/vr/vr_upscale.cpp|images Device The upscaler's outputs, a table by seat for the window's, and NIS's constant tables.
 Quake/vr/vr_backend_openxr.cpp|prepared Device The one headset can select the Vulkan device before the first seat exists. The backend takes ownership at startup.
 Quake/vr/vr_foveated.cpp|rates Device shading-rate maps and reusable upload memory for the two lenses.
+Quake/vr/vr_achievements.cpp|session Device One Steam account and one list of achievements for the game, whatever the seats.
+Quake/game/vr_achieve.cpp|sink SharedWorld Where the achievements test counts what would be told; set only within its command.
+Quake/steam.c|steam_blocked NativeProcess Whether this run may contact Steam: one Steam for the process.
+Quake/steam.c|steam_contacts NativeProcess The same: how often it was contacted.

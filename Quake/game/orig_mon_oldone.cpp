@@ -8,6 +8,7 @@
 #include "gview/orig_mon_oldone.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_achieve.h"
 #include "vr_to.h"
 
 namespace
@@ -840,6 +841,7 @@ void finale_1 (Ent self)
 	Ent (timer).set (&qfields::nextthink, G->time + 1.0f);
 	// timer.think = finale_2;
 	Ent (timer).set (&qfields::think, G->finale_2);
+	achieve::finale ("end", "ACH_DEFEAT_SHUB", "ACH_DEFEAT_SHUB_NIGHTMARE");
 	// };
 }
 

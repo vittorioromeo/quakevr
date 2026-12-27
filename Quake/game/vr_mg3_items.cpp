@@ -12,6 +12,7 @@
 #include "gview/vr_mg3_items.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_achieve.h"
 
 namespace
 {
@@ -442,6 +443,7 @@ void MG3_hellknight_head_touch ()
 	}
 	// item_taken = TRUE; // (itemTouch: its targets fire)
 	G->item_taken = G->TRUE_;
+	achieve::bloodyNightmare ();
 	// bprint("$mg3_selected_bloody_nightmare");
 	bi::bprint (qstr::mg3_selected_bloody_nightmare);
 	// serverflags = serverflags | MG3_SF_BN_ACTIVE | MG3_SF_BN_DISCOVERED;

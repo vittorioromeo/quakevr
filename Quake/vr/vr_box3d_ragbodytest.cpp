@@ -295,6 +295,11 @@ void rbWatch(edict_t* p, float dt)
         if (!ragBodyMeets(NUM_FOR_EDICT(p), rb.ent[k]))
         {
             rb.inIt = rb.inIt && k != 0; // (climbing off, over the wall: not in the way)
+            if (const RagdollBodies* down = ragdollOf(rb.ent[k]); down && down->bodyDown) // (mostly down: let through)
+            {
+                s.downFrames++;
+                rb.wasDown = rb.wasDown || k == 0;
+            }
             continue;
         }
         rbCost(rb.ent[k], p);
@@ -1347,6 +1352,296 @@ void ragBodySoak_f()
                soak.doorAt.z);
     Cbuf_AddText("vr_knockdown 1\n");
     soakStage(SoakStage::Spawn);
+}
+
+// ---- vr_ragbody_near [rounds] [foe] ------------------------------------------------------------------------------------
+// How soon he gets at one going down (fallbody; his VR note 2026-12-27: "when the enemy is mostly on the ground, then the
+// player can get close"). vrtesthall, god, notarget. Each foe `rounds` times (4), in turn shoved with both hands and
+// knocked down outright, he left standing where he shoved it. Every frame: its state, its hips' and chest's height and
+// lean, and how near the hand that holds its weapon his body gets, going straight there. Of one that goes over: from when
+// it does (its stagger lost, or its knockdown) to when he can stand at that hand; whether a frame shut him out again
+// before it got up; how long it kept him off while mostly down (nearLean from upright, or nearLow of its height). Of one
+// staggering: the frames its body let him through. Ends "ragbody_near: N passed, M failed".
+namespace
+{
+
+constexpr const char* nearName     = "ragbody_near";
+constexpr const char* nearFoes[]   = {"monster_vr_grunt 110 0 4",
+                                      "monster_vr_enforcer 110 0 4",
+                                      "monster_vr_knight 110 0 0",
+                                      "monster_ogre 110 0",
+                                      "monster_vr_ogre 110 0 4",
+                                      "monster_zombie 110 0"};
+constexpr const char* nearTitles[] = {"armed grunt", "enforcer", "knight", "ogre", "armed ogre", "zombie"};
+constexpr int         nearCount    = 6;
+constexpr float       nearWatch    = 5.f;  // s
+constexpr float       nearAt       = 2.f;  // units: at its hand
+constexpr float       nearLean     = 60.f; // deg
+constexpr float       nearLow      = 0.4f;
+constexpr float       nearLate     = 0.1f; // s kept off one mostly down, at most
+
+struct NearSums
+{
+    int   rounds{0}, over{0}, never{0}, shutAgain{0}, staggerFrames{0}, staggerOpen{0};
+    float sum{0.f}, most{0.f}, offDown{0.f}, offMost{0.f}, leanMost{0.f}, lowest{1e30f};
+};
+
+struct Near
+{
+    bool           on{false}, watching{false}, asked{false}, in{false}, up{false}, ragged{false};
+    int            player{0}, rounds{4}, only{-1}, trial{0}, frames{0}, ent{0};
+    float          overAt{-1.f}, inAt{-1.f}, offDown{0.f};
+    glm::vec3      home{0.f};
+    NearSums       sums[nearCount];
+    testkit::Tally tally;
+};
+Near nearT; // seat-shared: a test's own (one at a time)
+
+[[nodiscard]] int nearFoe()
+{
+    return nearT.trial / nearT.rounds;
+}
+
+void nearEnd()
+{
+    for (int k = 0; k < nearCount; k++)
+    {
+        const NearSums& s = nearT.sums[k];
+        if (s.rounds == 0)
+        {
+            continue;
+        }
+        const int went = za::max(s.over - s.never, 1);
+        Con_Printf(
+            "%s: %s: %d rounds, %d went over; at its hand %.2f s after (mean), %.2f at most, %d never; kept off it mostly "
+            "down %.2f s in all, %.2f at most; shut out again %d; staggering: %d frames, %d open, lean to %.0f, height from "
+            "%.2f\n",
+            nearName,
+            nearTitles[k],
+            s.rounds,
+            s.over,
+            s.sum / static_cast<float>(went),
+            s.most,
+            s.never,
+            s.offDown,
+            s.offMost,
+            s.shutAgain,
+            s.staggerFrames,
+            s.staggerOpen,
+            s.leanMost,
+            s.staggerFrames > 0 ? s.lowest : 0.f);
+        const auto check = [&](bool ok, const char* what)
+        {
+            if (nearT.tally.check(ok, nearName, va("%s: %s", nearTitles[k], what)))
+            {
+                Con_Printf("%s: PASS %s: %s\n", nearName, nearTitles[k], what);
+            }
+        };
+        check(s.over > 0, "some went over");
+        check(s.never == 0 && s.offMost <= nearLate, "mostly down, it lets him at its hand");
+        check(s.shutAgain == 0, "once let in, he stays so until it is up");
+        check(s.staggerOpen == 0, "staggering on its feet, it stops him");
+    }
+    nearT.tally.verdict(nearName);
+    nearT.on = false;
+}
+
+void nearNext()
+{
+    NearSums& s = nearT.sums[nearFoe()];
+    s.rounds += nearT.ragged ? 1 : 0;
+    if (nearT.overAt >= 0.f)
+    {
+        s.over++;
+        s.never += nearT.inAt < 0.f ? 1 : 0;
+        const float took = nearT.inAt < 0.f ? 0.f : nearT.inAt - nearT.overAt;
+        s.sum += took;
+        s.most = za::max(s.most, took);
+        s.offDown += nearT.offDown;
+        s.offMost = za::max(s.offMost, nearT.offDown);
+    }
+    nearT.trial++;
+    nearT.frames   = 0;
+    nearT.watching = false;
+}
+
+void nearWatchFrame(edict_t* p, float dt)
+{
+    NearSums&            s    = nearT.sums[nearFoe()];
+    const float          time = static_cast<float>(nearT.frames) * dt;
+    const RagdollBodies* r    = ragdollOf(nearT.ent);
+    const auto*          b    = ragBodyShape(nearT.ent);
+    if (time >= nearWatch || (nearT.ragged && !b))
+    {
+        nearNext();
+        return;
+    }
+    if (!r || !b || r->count <= 0)
+    {
+        return;
+    }
+    nearT.ragged        = true;
+    const bool staggers = r->active.on && r->active.mode == ragactive::Mode::Stagger;
+    const bool rises    = r->active.on && r->active.mode == ragactive::Mode::Rising;
+    int        hand     = r->gunPart[0] >= 0 ? r->gunPart[0] : r->active.chain[1][1];
+    hand                = hand >= 0 && hand < r->count ? hand : 0;
+    const glm::vec3 at  = world->toU(b3Body_GetPosition(r->body[static_cast<za::SizeT>(hand)]));
+    // (From where he stands, and from beside it: one way in is enough. The level alone does not count against it.)
+    float gap = 1e30f;
+    for (int k = 0; k < 2; k++)
+    {
+        vec3_t to{at.x, at.y, p->v.origin[2]}, from;
+        VectorCopy(p->v.origin, from);
+        if (k == 1)
+        {
+            const glm::vec3 mid = world->toU(b3Body_GetPosition(r->body[0]));
+            glm::vec2       out = glm::vec2{at} - glm::vec2{mid};
+            out                 = glm::length(out) > 1.f ? glm::normalize(out) : glm::vec2{1.f, 0.f};
+            from[0]             = at.x + out.x * 60.f;
+            from[1]             = at.y + out.y * 60.f;
+        }
+        // (Whatever is in his way, its body or not.)
+        const trace_t t = SV_Move(from, p->v.mins, p->v.maxs, to, MOVE_NORMAL, p);
+        gap             = za::min(gap, glm::length(glm::vec2{t.endpos[0] - to[0], t.endpos[1] - to[1]}));
+    }
+    // (His way straight through its middle: what a stagger must stop.)
+    const glm::vec3 mid = world->toU(b3Body_GetPosition(r->body[0]));
+    glm::vec2       way = glm::vec2{mid} - glm::vec2{geom::vec(p->v.origin)};
+    way                 = glm::length(way) > 1.f ? glm::normalize(way) : glm::vec2{1.f, 0.f};
+    vec3_t  past{mid.x + way.x * 60.f, mid.y + way.y * 60.f, p->v.origin[2]};
+    trace_t through{};
+    through.fraction = 1.f;
+    VR_RagBodiesClip(p, p->v.origin, p->v.mins, p->v.maxs, past, &through);
+    const bool in = gap <= nearAt;
+    if (vr_debug_box3d.value)
+    {
+        Con_Printf("near %d %s t=%.3f m=%s h=%.2f up=%.2f lean=%.0f gap=%.1f through=%d meets=%d\n",
+                   nearT.trial,
+                   nearTitles[nearFoe()],
+                   time,
+                   r->active.on ? ragactive::modeName(r->active.mode) : "off",
+                   b->height,
+                   b->upright,
+                   b->lean,
+                   gap,
+                   through.fraction >= 1.f ? 1 : 0,
+                   ragBodyMeets(nearT.player, nearT.ent) ? 1 : 0);
+    }
+    if (staggers)
+    {
+        s.staggerFrames++;
+        s.staggerOpen += through.fraction >= 1.f ? 1 : 0;
+        s.leanMost = za::max(s.leanMost, b->lean);
+        s.lowest   = za::min(s.lowest, b->height);
+        return;
+    }
+    nearT.up = nearT.up || rises;
+    if (nearT.up)
+    {
+        return;
+    }
+    nearT.overAt = nearT.overAt < 0.f ? time : nearT.overAt;
+    if (in && nearT.inAt < 0.f)
+    {
+        nearT.inAt = time;
+    }
+    s.shutAgain += nearT.in && !in ? 1 : 0;
+    nearT.in = in;
+    nearT.offDown += !in && (b->lean > nearLean || b->height < nearLow) ? dt : 0.f;
+}
+
+} // namespace
+
+void ragBodyNearFrame(float dt)
+{
+    edict_t* p = nearT.on ? progs::edictAt(nearT.player) : nullptr;
+    if (!p || dt <= 0.f)
+    {
+        return;
+    }
+    nearT.frames++;
+    if (nearT.watching)
+    {
+        nearWatchFrame(p, dt);
+        return;
+    }
+    rbPlace(p, nearT.home);
+    if (nearT.frames == 1)
+    {
+        if (nearT.ent > 0 && progs::edictAt(nearT.ent))
+        {
+            Cbuf_AddText(va("vr_test_remove %d\n", nearT.ent));
+        }
+        nearT.ent   = 0;
+        nearT.asked = false;
+        if (nearT.only >= 0 && nearFoe() != nearT.only)
+        {
+            nearT.trial = nearFoe() < nearT.only ? nearT.only * nearT.rounds : nearCount * nearT.rounds;
+        }
+        if (nearT.trial >= nearCount * nearT.rounds)
+        {
+            nearEnd();
+        }
+        return;
+    }
+    if (nearT.frames > giveUp)
+    {
+        (void)nearT.tally.check(false, nearName, va("%s: not spawned", nearTitles[nearFoe()]));
+        nearNext();
+        return;
+    }
+    if (!nearT.asked && nearT.frames > 8 && !rbFind(p, 0))
+    {
+        nearT.asked  = true;
+        nearT.frames = 10;
+        Cbuf_AddText(va("vr_test_spawn_facing 1; vr_physics_spawn %s\n", nearFoes[nearFoe()]));
+        return;
+    }
+    if (!nearT.asked)
+    {
+        return;
+    }
+    nearT.ent  = nearT.ent > 0 ? nearT.ent : rbFind(p, 0);
+    edict_t* e = nearT.ent > 0 ? progs::edictAt(nearT.ent) : nullptr;
+    if (!e || nearT.frames < 70)
+    {
+        return;
+    }
+    glm::vec3 way = geom::vec(e->v.origin) - geom::vec(p->v.origin);
+    way.z         = 0.f;
+    glm::vec3 at  = geom::vec(e->v.origin) - glm::normalize(way) * shoveAt;
+    at.z          = nearT.home.z;
+    rbPlace(p, at);
+    srvrandom::seedNow(6100u + static_cast<za::U64>(nearT.trial % nearT.rounds));
+    Cbuf_AddText(nearT.trial % 2 == 0 ? "vr_knockdown_test 22\n" : "vr_knockdown_test 0\n");
+    nearT.watching = true;
+    nearT.ragged = nearT.in = nearT.up = false;
+    nearT.frames                       = 0;
+    nearT.overAt = nearT.inAt = -1.f;
+    nearT.offDown             = 0.f;
+}
+
+void ragBodyNear_f()
+{
+    if (!world)
+    {
+        Con_Printf("%s: no game\n", nearName);
+        return;
+    }
+    const progs::ServerVm vm;
+    edict_t*              p = progs::placementPlayer(Cmd_LocalSeat());
+    if (!p)
+    {
+        return;
+    }
+    nearT        = Near{};
+    nearT.player = NUM_FOR_EDICT(p);
+    nearT.home   = geom::vec(p->v.origin);
+    nearT.rounds = Q_atoi(Cmd_Argv(1)) > 0 ? za::min(Q_atoi(Cmd_Argv(1)), 40) : nearT.rounds;
+    nearT.only   = Cmd_Argc() > 2 ? Q_atoi(Cmd_Argv(2)) : -1;
+    nearT.on     = true;
+    Cbuf_AddText("vr_knockdown 1\n");
+    Con_Printf("%s: started (%d rounds a foe)\n", nearName, nearT.rounds);
 }
 
 } // namespace box3d::detail

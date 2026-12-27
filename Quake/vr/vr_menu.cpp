@@ -2527,6 +2527,31 @@ void              resetAll(); // (below: after the pages' building)
     return out;
 }
 
+// Reloading (vr_reload_mode), the one setting of both modes (onereload): a headset's row with its modes, the flat
+// screen's Off / On, where guns reload at the hips in every mode but Off. On: the mode set, or the last one but Off.
+[[nodiscard]] Item flatReloadingRow()
+{
+    const float mode = vr_reload_mode.value;
+    return cycle("Reloading", vr_reload_mode, {{0.f, "Off"}, {mode != 0.f ? mode : vr_reload_mode_last.value, "On"}})
+        .help(
+            "On: every gun has its clip, filled from your ammo: R, or an empty clip with Auto Reload, takes the gun down to "
+            "the nearest hip holster and back. Off: no clips, every shot from your ammo. The headset's Reloading is the same "
+            "setting: On keeps the mode chosen there (vr_reload_mode).");
+}
+
+[[nodiscard]] Item reloadingRow(Item vr)
+{
+    return byMode(ZA_MOVE(vr), flatReloadingRow(), "Reloading");
+}
+
+// vr_reload_mode set: the last mode but Off, for the flat screen's On.
+void onReloadModeSet(cvar_t* var)
+{
+    if (var->value != 0.f && var->value != vr_reload_mode_last.value)
+    {
+        Cvar_SetQuick(&vr_reload_mode_last, var->string);
+    }
+}
 
 [[nodiscard]] constexpr int outsidePlace(int state)
 {
@@ -8960,6 +8985,7 @@ void qvr::menu::init()
     Cvar_SetCallback(&vr_menu_coop_markers, onWrapperSet);
     Cvar_SetCallback(&vr_menu_mic_device, onWrapperSet);
     Cvar_SetCallback(&vr_menu_desk_audio, onWrapperSet);
+    Cvar_SetCallback(&vr_reload_mode, onReloadModeSet);
 }
 
 void qvr::menu::iconsGameDirChanged()

@@ -96,6 +96,7 @@ extern "C" void VR_SaveContext(char* out, za::SizeT size, const char* title, dou
                host ? static_cast<int>(host->v.armorvalue) : 0,
                mapTime);
     q_strlcat(out, qvr::runsetup::saveLine(), size); // the run's choices (// qvr_run: vr_runsetup.cpp, read on its load)
+    q_strlcat(out, qvr::runsetup::settingsLine(), size); // ... and the settings changed since (// qvr_settings)
 }
 
 extern "C" void VR_AutosaveRotate(const char* path)

@@ -1608,6 +1608,9 @@ za::Vector<Item> pageDebugProfiling()
         command("Start Mode Status", "vr_startmode_status")
             .help("vr_startmode_status: whether this start asked VR or flat screen, what it plays, and why VR didn't start. "
                   "+vr_startmode_test 1 on the command line asks in a test run too."),
+        command("Achievements This Session", "vr_achievements")
+            .help("vr_achievements: Quake's Steam achievements earned since the game started, whether Steam took each one, and "
+                  "if Steam isn't connected, why."),
         header("Startup (OpenXR runtime)"),
         row(opt::vr_xr_guard),
         row(opt::vr_xr_api_layers),
@@ -1901,6 +1904,11 @@ za::Vector<Item> pageDebugReports()
             .help("vr_ragbody_test [rounds] [still] [wall] [pair]: a grunt, an ogre, a knight and a zombie shoved while you run "
                   "on into them: how often and how deep you go into them as they stagger, fall and lie, and that nothing "
                   "holds or throws you. Ends \"ragbody_test: N passed, M failed\"."),
+        command("Get at Fallen Enemies Test",
+                "map vrtesthall; god; notarget; wait5; setpos 0 -300 25 0 90 0; noclip; wait15; vr_ragbody_near")
+            .help("vr_ragbody_near [rounds] [foe]: six kinds shoved or knocked down: how soon after one goes over you can "
+                  "stand at the hand that holds its weapon, that nothing shuts you out again before it gets up, and that one "
+                  "staggering on its feet still stops you. Ends \"ragbody_near: N passed, M failed\"."),
         command("Front Kick Report", "vr_flat_kick_report")
             .help("vr_flat_kick_report: the front kick as drawn (its parts' shares, the leg, the aim) and the game's last kick "
                   "(its aim, target, hits, push, stamina, knockdown chance). vr_flat_kick_now kicks from the console."),
@@ -3448,6 +3456,9 @@ za::Vector<Item> pageDebugTools()
                   "the vertex nearest the hit (the binding before) is; and the worst stretch drawn since the last time (a piece's "
                   "length over its length as poured: about 1 smooth, high a ribbon), the pieces faded and broken for it, the cuts "
                   "where the wound jumped (console)."),
+        command("Limb Streams: Where They Start", "vr_limb_streams")
+            .help("vr_limb_streams: each cut-off limb bleeding from its cut end: how far its blood starts from the limb as drawn, "
+                  "which way it leaves, and what the stumps' and limbs' jets cost (console)."),
         command("Clear the Dummy's Dents and Streams", "vr_dummy_gore_reset")
             .help("vr_dummy_gore_reset: every training dummy's dents, blood streams and painted wounds gone at once."),
         command("Shocked Bodies", "vr_shock_info; vr_shock_ragdoll_check")

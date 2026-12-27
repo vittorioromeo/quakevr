@@ -922,17 +922,11 @@ bool VR_PoseParries (Ent p)
 }
 
 // vr_util.qc:644
-float VRIsWeaponReloadingEnabled (Ent ent)
+float VRIsWeaponReloadingEnabled (Ent)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VRIsWeaponReloadingEnabled);
-	// if(VR_FlatPlay(ent))
-	if (qc::VR_FlatPlay (ent) != 0.0f)
-	{
-		// return cvar_hget(cvarh_vr_flat_reload) != 0;
-		return qbi::cvar_hget (G->cvarh_vr_flat_reload) != 0.0f;
-	}
-	// return VR_Reload_BestMode() != QVR_RELOADMODE_NONE;
+	// return VR_Reload_BestMode() != QVR_RELOADMODE_NONE; // (a flat-screen player's too, at the hips: onereload)
 	return qc::VR_Reload_BestMode () != G->cVR_OffHand;
 }
 
@@ -942,7 +936,6 @@ float VRIsWeaponReloadingEnabledForInst (Ent ent, float wid, Ent inst)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VRIsWeaponReloadingEnabledForInst);
 	float t0, t1;
-	bool t2;
 	// return VRIsWeaponReloadingEnabled(ent) &&
 	t0 = qc::VRIsWeaponReloadingEnabled (ent);
 	t1 = t0 != 0.0f;
@@ -964,15 +957,8 @@ float VRIsWeaponReloadingEnabledForInst (Ent ent, float wid, Ent inst)
 	t0 = t0 && t1;
 	if (QI (t0))
 	{
-		// (VR_FlatPlay(ent) || VR_Reload_ModeOfInst(wid, inst) != QVR_RELOADMODE_NONE); // (flat: every gun, at the hips)
-		t1 = qc::VR_FlatPlay (ent);
-		t2 = t1 != 0.0f;
-		if (!t2)
-		{
-			F (OFS_RETURN) = qc::VR_Reload_ModeOfInst (game::self (), wid, inst);
-			t2 = F (OFS_RETURN) != G->cVR_OffHand;
-		}
-		t1 = t1 || t2;
+		// VR_Reload_ModeOfInst(wid, inst) != QVR_RELOADMODE_NONE; // (the gun's own mode; flat: any but Off, at the hips)
+		t1 = qc::VR_Reload_ModeOfInst (game::self (), wid, inst) != G->cVR_OffHand;
 	}
 	return t0 && t1;
 }

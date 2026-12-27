@@ -285,3 +285,87 @@ Now and then an ogre with the saw and the launcher still went over its head as i
 - **Measured**: `rise_test` 18 of 18; with seeds 4 to 8 of saw and drill 111 of 112 rises, one with both feet off 0.11 s (0.10).
 - **The test's flip limit** was too loose: this one (0.76 upside down) didn't count, the limit was 0.91. Now 0.35.
   `PRE="tune ..."` runs console commands before each case.
+## steamach: Quake's Steam achievements and playtime (agent/steamach, 2026-12-27)
+
+A player's request (issue 94). With Steam's own copy of Quake in use and Steam running, QVR:U counts as playing Quake.
+- **Awards** (`game/vr_achieve.h`): all 38 of id's QuakeC, same names, conditions and receivers, on id's own maps only (the campaign's or
+  id1's pak0/pak1). id's "campaign" cvar is "not deathmatch" here. Pacifist: any gun's shot counts, no blow or throw does.
+- **Steam** (`vr/vr_achievements.cpp`, `steam.c`): decided once, at `vr_startgame`: after the configs, before the VR runtime. `steam_blocked`
+  is set from the start and only that check clears it: a run nobody plays, the mock headset, Android, a server or `-nosteamapi` never loads
+  Steam's library. Nothing is sent from a test scene or a take's playback. No message box: a console line.
+- **SteamAppId**: SteamVR's libraries read it too, so it is put back as it was right after `SteamAPI_Init`. Whether SteamVR also asks Steam
+  which app the process is, is not known.
+- **Screenshots** stay the game's files: Steam's screenshot interface is no longer taken (it took F12 without answering).
+- `vr_achievements` lists the session's (Debug menu); `vr_achievements <folder>` says whether that is Steam's copy.
+- **Test**: `achievements_test.sh` (42 conditions, and the refusal). Sending to Steam itself is only tried by a player.
+
+## guestgate: a co-op guest back in the hub no longer crashes (agent/guestgate, 2026-12-27)
+
+A guest whose last frame on the old map showed a teleporter's view crashed on the first frame of the next map.
+- **Cause**: the records of the last frame's gate views (`round`, `vr_portals_view.cpp`) name gates by their place in the gates' list. A map
+  change empties a guest's list, and the server's new one comes some frames later; the next frame's `R_SetupEye` asks for the shown
+  gates (`VR_PortalFrameData`) before its own round is made, so it read the old places in the empty list.
+- **Mend**: `forgetViews` (was `forgetRound`) also runs when the client's world goes (a `mem::Reset`, "portal views") and when the server
+  sends new gates (`parseScene`, the first page). The other readers of the records (`VR_PortalViewLeaf`, `VR_PortalPVSOrigin`) go by the same.
+- **Test**: `mp_test.py guestpanels`.
+## runload: dying or loading no longer resets your settings (agent/runload, 2026-12-27)
+
+A player's report (issue 93): "weapon reloading settings resets on death". A death loads the last save, and every load put the run's
+Style, Gore, Armed Humanoids and Smarter AI back: all their settings, not only reloading.
+- **Now** a save of the run you are playing changes no setting: after a death, by Load, by Continue after the program was restarted. What
+  you changed since the save stays too. Another run's save brings its presets back, and what you had changed in that run.
+- **How**: each Start draws a number (`vr_run_settings_id`, in the config). A save has it in a new line, `// qvr_settings`, with the preset
+  rows that differ from the run's choices. Same number: the settings are left alone. Older saves: as before.
+- The Firing Range, the tutorial and a typed `map` keep the number: settings tried there are kept when you load your run.
+- Reset All in the middle of a run stays reset after a death. Mutators, seed and skill: as before.
+- **Files**: `vr_runsetup.cpp` (`settingsLine`, `readSettingsLine`, `onLoadGame`), `vr_run_choices.cpp` (`chosenValue`), `vr_presets.cpp`
+  (`mineValue`), `savedata.h` (more room). Described in MUTATORS.md.
+- **Tests**: `Misc/quakevr/runload_test.py`, more checks in `vr_runsetup_test`. Scene `runload`.
+## onereload: one reloading setting for the headset and the flat screen (agent/onereload, 2026-12-27)
+
+- **The player**: Reloading is one setting (`vr_reload_mode`); the flat screen's own (`vr_flat_reload`) is gone. The headset shows its modes,
+  the flat screen Off / On: any mode but Off reloads there with R, at the hip. On takes the last mode used (`vr_reload_mode_last`, else
+  Immersive), so turning it off and on again on the flat screen keeps the headset's mode.
+- **A gun's own mode** (Per-Weapon Reload Overrides) counts on the flat screen, as off or on: a gun set to Disabled fires from the reserve
+  there, one with a mode of its own has its clip while Reloading is Off (`VRIsWeaponReloadingEnabledForInst`).
+- **Readouts**, in VR too: a gun that doesn't reload while others do is sent with a clip size of 0 (`gunReloadOff`, `vr_server.cpp`) and
+  drawn loaded: the HUD, the ammo screens and the holsters show it no clip. Before, they showed one it didn't use.
+- `reloadModeBest` left out the nail pistol and the revolver: with only one of them set to reload, the clients drew no clips.
+- **Old configs** (`configVersion` 235): `vr_flat_reload 0` with the headset's mode at its default becomes Off; a mode the player chose stays.
+- **Tests**: `onereload_test.sh` (the config step), `vr_systems_test 58` (`flatown`: a gun's own mode on the flat screen).
+## fallbody: a fallen enemy lets you get at its gun (agent/fallbody, 2026-12-27)
+
+The author's VR note: an enemy half lying on the floor still kept them away, so they could not grab its limbs or its gun.
+- **Was**: its body faded out of the way by height alone (`vr_ragbody_up`, `_down`). A grunt with a gun settles propped at 0.37 to 0.54 of
+  its standing height, leaning 55 to 66 degrees: it stopped you for as long as it lay there.
+- **Now**: an enemy whose feet no longer carry it (any state but the stagger) and that leans 55 degrees or more (`vr_ragbody_over`), or has
+  sunk to 0.42 of its height (`vr_ragbody_low`), is walked through until it is up again (`bodyDown`, `mostlyDown` in
+  `vr_box3d_ragbody.cpp`). No flicker: up again is over 0.75 of its height and under 30 degrees.
+- **Kept**: one staggering stops you from the first frame, however low; walking on walks it back; one getting up is walked through.
+- **Flat screen and co-op guests**: the same code; a guest is told by the flag there was (`bodyMetFlag`).
+- **Test**: `vr_ragbody_near [rounds] [foe]` (Debug > Tests). From going over to standing at its gun hand, 8 rounds a foe, mean (frames shut
+  out again): armed grunt 0.85 s, 3 of 8 never (6), now 0.39 s (0); enforcer 0.60, 1 never (19), now 0.35 (0); knight 0.52, now 0.46;
+  ogre 1.00 (2), now 0.54 (0); armed ogre 0.85, 1 of 4 never (6), now 0.65 (0); zombie 0.41, now 0.27. Scene `fall_disarm`.
+## limbstream: blood pours out of a cut-off limb's own end (agent/limbstream, 2026-12-27)
+
+- **The player**: a limb or head torn, cut or blown off pours a thin stream out of its cut end for 6 s, weaker and weaker, whether it is
+  held, waved, thrown or lying. It falls, splashes and marks like the body's, at about half the size. Torn off by bare hands it bursts harder.
+- **How**: the body's jet (`vr_stumpjet.cpp`) with a limb as its source. Each client finds the cut end itself, the middle of the model's cap
+  as the limb is drawn (`limbEnd`), so it starts on the limb in the hand too. A slow stream's strands stray less (`limbLoose`): with a
+  stump's they zigzagged. The server sends only the strength (`EventLimbEnd`, `stumppulse::limbEnd`), so a co-op player sees it.
+- **Limits**: 8 limbs at once, a new one ends the oldest (`limbEndsMakeRoom`); about 10 us a frame with 8. None with `vr_gore 0`,
+  `vr_gore_streams 0` or `vr_limbs_end_fountain 0`, nor from a statue's or a clean dummy's limb.
+- **Tunables**: `vr_limbs_end_stream_time`, `_width`, `_speed`. `vr_limb_streams` (Debug) prints where each starts and which way it goes.
+- **Tests**: `Misc/quakevr/foegrab/limbstream_test.py`: on the limb (within 1 unit) and along the way out for an arm, forearm, leg, shin and
+  head, held, thrown and lying.
+
+## livedents: a living armed enemy keeps its dents (agent/livedents, 2026-12-27)
+
+- **The player**: a blow, a cut or a shot dents a living armed ogre, grunt, enforcer or knight, and the dent stays: standing, walking,
+  staggering, dead. Before, only a body thrown about as a ragdoll showed dents; back on its feet it was whole again.
+- **Why**: a living armed humanoid is drawn with a skinned copy of its model (`#rig2`). The dents knew only the ragdoll's copy (`#rag`), took
+  the other for another model, and neither placed a dent on it nor drew the ones it had. Plain monsters (their own `.mdl`) were right.
+- **Now** `sourceOf` (`vr_dents.cpp`) asks `render::sourceModel`, which knows both copies; the blood streams' `ownModel`
+  (`vr_bloodstream.cpp`) too. The painted blood already stayed (`sameLayout`, `vr_wounds.cpp`). With nobody dented the draw does no more work.
+- `vr_gore_dents_info` also counts each body's draws since the last report, with its dents and without.
+- **Tests**: `Misc/quakevr/livedents_test.sh` (armed ogre, grunt, knight, a plain ogre). Scene `dents_alive`.

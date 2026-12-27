@@ -1,0 +1,10 @@
+# fall_disarm: a grunt with a shotgun in front of you, every shove knocks it down: walk up to it as it lies half up and take the
+# gun (fallbody, ROUND30.md; vr_ragbody_near).
+title Shove a grunt down and take its shotgun before it gets up
+map vrtesthall
+start 0 -300 25 90
+god
+notarget
+cvar vr_knockdown_chance 100
+spawnarmed monster_vr_grunt 4 0 60 0 0 180
+hint Shove the grunt with both hands: it goes down. Step in while it still lies half up and pull the shotgun out of its hand. While it staggers on its feet it stops you. Reset Test: a new grunt.

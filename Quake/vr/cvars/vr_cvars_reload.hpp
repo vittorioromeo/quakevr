@@ -10,6 +10,7 @@ namespace qvr
 {
 
 extern cvar_t vr_reload_mode;
+extern cvar_t vr_reload_mode_last;
 extern cvar_t vr_reload_mode_shot;
 extern cvar_t vr_reload_mode_sshot;
 extern cvar_t vr_reload_mode_nail;
