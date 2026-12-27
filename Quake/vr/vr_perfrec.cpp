@@ -59,9 +59,12 @@ constexpr TaggedScope taggedScopes[] = {{"quakec", VR_PERF_QC},
                                         {"permanent decals bake", VR_PERF_DECAL},
                                         {"permdecal atlas grown", VR_PERF_DECAL}};
 
-constexpr int detailSize = 256;
-constexpr int ringSize   = 16; // rows waiting for their GPU times (vr_profile.cpp keeps 6 frames' queries)
-constexpr int flushRows  = 72; // written out about once a second
+// Lightmap events can fill a row before a benchmark records its boundary.
+constexpr int eventBudget = 256;
+constexpr int itemSize    = 96;
+constexpr int detailSize  = eventBudget + itemSize; // keep room for one mark
+constexpr int ringSize    = 16; // rows waiting for their GPU times (vr_profile.cpp keeps 6 frames' queries)
+constexpr int flushRows   = 72; // written out about once a second
 
 struct Row
 {
@@ -85,7 +88,7 @@ struct Row
     int     count[VR_PERF_KINDS]{};
     float   ms[VR_PERF_KINDS]{};
     char    map[32]{};
-    char    detail[detailSize]{};
+    char    detail[detailSize + sizeof("|+2147483647 more")]{};
 };
 
 // The events of the frame under way (any thread: under the lock).
@@ -211,11 +214,12 @@ void segmentRow(const Row& r)
 
 void appendDetail(Pending& p, const char* kind, const char* name, double ms)
 {
-    char item[96];
+    char item[itemSize];
     const int wanted = q_snprintf(item, sizeof item, "%s%s:%s:%.1f", p.detailLen ? "|" : "", kind, name ? name : "", ms);
     // (q_snprintf returns the length the text would have had: a long name, vr_perf_mark's, is cut at item's end)
-    const int n = za::min(wanted, static_cast<int>(sizeof item) - 1);
-    if (n <= 0 || p.detailLen + n >= detailSize - 1)
+    const int n     = za::min(wanted, static_cast<int>(sizeof item) - 1);
+    const int limit = p.count[VR_PERF_MARK] ? detailSize : eventBudget;
+    if (n <= 0 || p.detailLen + n >= limit - 1)
     {
         ++p.dropped;
         return;

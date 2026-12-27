@@ -8,6 +8,20 @@ import quest_ab as ab
 
 
 class QuestTiming(unittest.TestCase):
+    def test_marker_shares_a_busy_frame(self):
+        head = "ev_mark_n,events\n"
+        lightmaps = "lightmap:runtime brush:0.0|" * 9
+        csv = head + f"1,{lightmaps}model:x:0.0|mark:route_e3m6_2:0.0|+9 more\n,inside\n1,mark:x:0.0\n,outside\n"
+        with patch("builtins.open", mock_open(read_data=csv)):
+            _, blocks, _ = ab.perf_blocks("run", ["route_e3m6"])
+            self.assertEqual(blocks, {"route_e3m6_2": [["", "inside"]]})
+
+    def test_dropped_marker_invalidates_launch(self):
+        for lost in ("lightmap:runtime brush:0.0|+12 more", "model:x:0.0", "mark:hub_0_cut:0.0"):
+            csv = f"ev_mark_n,events\n1,mark:hub_0:0.0\n,inside\n1,{lost}\n,outside\n"
+            with patch("builtins.open", mock_open(read_data=csv)), self.assertRaisesRegex(RuntimeError, "benchmark mark"):
+                ab.perf_blocks("run", ["hub"])
+
     def test_scenes(self):
         for hz in (72, 80, 90, 120):
             preset = f"{ab.BENCH}/quest_preset_quest3_{90 if hz >= 90 else 72}.cfg"

@@ -363,6 +363,7 @@ def quantile(v, p):
 def perf_blocks(out, scenes):
     """The timed rows, excluding both marker frames. Also usable on saved launches."""
     blocks, name, timed = {}, None, 0
+    marker = re.compile(r"(?:^|\|)mark:((?:%s)_\d|x):" % "|".join(map(re.escape, scenes)))
     with open(out + "/perf.csv", encoding="utf-8", errors="replace") as f:
         rows = csv.reader(l for l in f if not l.startswith("#"))
         cols = {c: i for i, c in enumerate(next(rows))}
@@ -370,9 +371,11 @@ def perf_blocks(out, scenes):
             if len(r) < len(cols) - 1:
                 continue
             timed += "gpu_span" in cols and r[cols["gpu_span"]] not in ("", "0")
-            event = ",".join(r[cols["events"]:]) if r[cols["ev_mark_n"]] else ""
-            m = re.search(r"\b((?:%s)_\d|x)\b" % "|".join(scenes), event)
-            if m:
+            if r[cols["ev_mark_n"]]:
+                event = ",".join(r[cols["events"]:])
+                m = marker.search(event)
+                if not m:
+                    raise RuntimeError(f"{out}: missing or invalid benchmark mark on CSV row {rows.line_num}")
                 name = None if m[1] == "x" else m[1]
                 continue  # (the mark's own frame belongs to neither side)
             if name:
