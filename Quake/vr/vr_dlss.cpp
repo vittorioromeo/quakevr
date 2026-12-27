@@ -294,6 +294,10 @@ const char* unavailableReason()
 {
     // (only the cheap checks: building a menu row (the Scaling page, Search, the Save Default warm-up) never starts NGX,
     // about 3 s, also in a headset session; flat-screen rendering starts it (active()), then its result shows here)
+    if (!temporal::flatViewsCollect())
+    {
+        return "DLSS is off for the desktop player sharing a game with a headset. Choosing DLSS uses FSR for upscaling.";
+    }
     return reason(false);
 }
 
@@ -315,7 +319,7 @@ unsigned resizeIdles()
 
 bool chosen(bool full)
 {
-    return picked() && !reason(full);
+    return picked() && temporal::flatViewsCollect() && !reason(full);
 }
 
 bool picked()

@@ -77,6 +77,8 @@
 #include "vr_deskaudio.hpp"
 #include "vr_flatholster.hpp"
 #include "vr_flatplay.hpp"
+#include "vr_dlss.hpp"
+#include "vr_temporal.hpp"
 #include "vr_geom.hpp"
 #include "vr_hands.hpp"
 #include "vr_main.hpp"
@@ -380,6 +382,8 @@ void checkModes()
         const Scope in(at(1));
         check(!vrActive() && !VR_IsActive() && flatplay::active() && headsetUp() && VR_HeadsetUp(),
               "seat 2 plays flat (no vrActive, flat play on) while the headset runs");
+        check(!temporal::flatViewsCollect() && !temporal::flatWanted() && !dlss::active() && dlss::unavailableReason(),
+              "the desk view has no temporal history and reports DLSS unavailable");
         // its hands posed from its own view at its own player (flatplay's, not the headset's tracking)
         const hands::State& h  = hands::current();
         const entity_t&     me = cl_entities[cl.viewentity];
@@ -1541,6 +1545,7 @@ void testFrame()
                      static_cast<int>(key_dest),
                      static_cast<int>(m_state)));
             check(vrActive() && flatplay::active() == false, "seat 1 still in the headset");
+            check(temporal::flatViewsCollect(), "the mixed-seat restriction ends when the desktop player leaves");
             pushKey(true);
             go(Step::KeyBack);
             return;

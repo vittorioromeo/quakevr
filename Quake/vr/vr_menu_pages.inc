@@ -2343,9 +2343,7 @@ void addFoamRows(za::Vector<Item>& items, const FoamRows& r)
         row(opt::vr_flat_grade_saturation),
         row(opt::vr_flat_vignette),
         row(opt::vr_flat_vignette_size),
-        row(opt::vr_flat_taa)
-            .unavailableBecause(
-                flatDlssOn() ? "Off while Upscaling is DLSS: DLSS does the antialiasing in TAA's place." : nullptr),
+        row(opt::vr_flat_taa).unavailableBecause(flatTaaOff()),
     };
 }
 

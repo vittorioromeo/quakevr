@@ -986,9 +986,19 @@ bool flatDlssOn()
     return !vrActive() && flatplay::flagGiven() && dlss::chosen(false);
 }
 
+const char* flatTaaOff()
+{
+    if (!temporal::flatViewsCollect())
+    {
+        return "Temporal antialiasing is off for the desktop player sharing a game with a headset.";
+    }
+    return flatDlssOn() ? "Off while Upscaling is DLSS: DLSS does the antialiasing in TAA's place." : nullptr;
+}
+
 int aaRowsState()
 {
-    return (msaaRowsOff() ? 1 : 0) | (flatDlssOn() ? 2 : 0) | (dlss::picked() ? 4 : 0) | (dlssfg::wanted() ? 8 : 0);
+    return (msaaRowsOff() ? 1 : 0) | (flatDlssOn() ? 2 : 0) | (dlss::picked() ? 4 : 0) | (dlssfg::wanted() ? 8 : 0) |
+           (temporal::flatViewsCollect() ? 0 : 16);
 }
 
 // DLSS Mode's row (menupause, his words 2026-12-03: "I would also like the DLSS mode entry to be grayed out unless DLSS
@@ -1037,9 +1047,7 @@ int aaRowsState()
 
 [[nodiscard]] za::Vector<Item> pageVrsGraphics()
 {
-    // (dlssopts) DLSS does the antialiasing in TAA's place (TEMPORAL.md 9a.8)
-    const char* const dlssTaa = flatDlssOn() ? "Off while Upscaling is DLSS: DLSS does the antialiasing in TAA's place."
-                                             : nullptr;
+    const char* const taaOff = flatTaaOff();
     return {
         toggle("Retro Textures", vr_retro)
             .help("Detailed textures drawn in Quake's chunky, pixelated look, crisp as you move your head."),
@@ -1049,10 +1057,10 @@ int aaRowsState()
             .help("Smoother edges: thin lines such as the gaps between planks stop crawling and breaking into dashes "
                   "as your head moves. 4x (as shipped) does most of it; 8x takes nearly twice 4x's GPU time for little more.")
             .unavailableBecause(msaaRowsOff()),
-        byMode(row(opt::vr_taa), row(opt::vr_flat_taa).unavailableBecause(dlssTaa), "Temporal Antialiasing (TAA)"),
+        byMode(row(opt::vr_taa), row(opt::vr_flat_taa).unavailableBecause(taaOff), "Temporal Antialiasing (TAA)"),
         row(opt::vr_taa_sharpen)
             .bothModes() // (flat TAA reads it too: vr_temporal.cpp)
-            .unavailableBecause(dlssTaa ? "Unused while Upscaling is DLSS: no TAA to sharpen." : nullptr),
+            .unavailableBecause(vrActive() ? nullptr : taaOff),
         row(opt::gl_texture_anisotropy),
         byMode(slider("Bloom", "vr_bloom", 0.f, 1.5f, 0.02f, "%.2f")
                    .extend()

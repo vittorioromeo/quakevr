@@ -426,7 +426,8 @@ bool flatWanted()
 
 bool flatViewsCollect()
 {
-    return SCR_ViewsDrawn() <= 1 || CL_SeatDesk() <= 0;
+    // SCR_ViewsDrawn adds the desk player to at least one other view.
+    return CL_SeatDesk() <= 0;
 }
 
 int windowSamples(int samples)
@@ -441,7 +442,7 @@ const char* msaaOffReason(bool vr)
     {
         return vr_taa.value != 0.f ? taa : nullptr;
     }
-    if (!flatplay::flagGiven())
+    if (!flatplay::flagGiven() || !flatViewsCollect())
     {
         return nullptr;
     }

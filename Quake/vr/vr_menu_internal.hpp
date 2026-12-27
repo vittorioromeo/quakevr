@@ -972,6 +972,7 @@ extern int         visorRowsBuilt[2]; // (menuopts) Visor Panel Size dimmed or n
 // follows them at once, not only once the menu is opened again.
 [[nodiscard]] const char*      msaaRowsOff();
 [[nodiscard]] bool             flatDlssOn();
+[[nodiscard]] const char*      flatTaaOff();
 [[nodiscard]] int              aaRowsState();
 void                           matchControllerPreview();
 za::Vector<Item>               pageAdvanced();
