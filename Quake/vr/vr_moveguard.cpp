@@ -72,7 +72,7 @@ void moveguardPlace(glm::vec3& p, const glm::vec3& base, float most, int& held)
         {
             const float turn = glm::dot(part.rot, part.rot);
             if (!(glm::length(part.at) <= legReachMetres * upm) || !(turn > 0.9f && turn < 1.1f) ||
-                !(part.length >= 0.5f && part.length <= 1.5f))
+                !(part.length >= 0.5f && part.length <= 2.f))
             {
                 return false;
             }
