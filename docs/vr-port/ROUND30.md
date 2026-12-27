@@ -437,3 +437,17 @@ mp_guestpanels' host twice didn't end within 20 s, its log's last line "quit: VR
   the player. It tests the arc now, from 45 degrees behind the foot to 80 ahead, as far out as the foot is.
 - **Judge**: `Misc/quakevr/slimelegs_replay.py`, the author's 36 takes in a second (`vr_slime_replay`): 18 right before, 36 now; mirrored, slower,
   faster, 45 and 120 Hz and noise 35 or 36. Calves alone 20 (8 before): they can't see a raised knee. `slimelegs_test.py takes 0|1`: whole game.
+
+## legsamples: tracked legs' strikes no longer depend on the frame rate (agent/legsamples, 2026-12-27)
+
+- **The player** (SlimeVR legs): a kick, sweep or stomp made while the game drops frames registers, as what it was and with its real speed.
+- **Why it was missed**: SlimeVR sends a pose each 15 ms, and a frame took only the newest of those that waited. A strike lasts 100 to 200 ms: a
+  frame of 100 ms saw one or two poses of it, and after a longer one the detector forgot the foot. A failing test run had 39 poses in one
+  frame of 498 ms.
+- **Now** (`vr_slimelegs.cpp`, `receive()`, `frame()`, `update()`): every pose that waited goes through the detector, at the time the server
+  stamped it with; the detector's clock is the server's too. The first strike of a frame counts. Strikes of over 0.5 s ago, or from a stall of over
+  1 s, don't. The socket's buffer holds a few seconds (a full one drops the newest). The drawn legs' turning speed has every pose as well.
+- **Judge**: `slimelegs_replay.py` plays the 36 takes ten times each as a game with few frames reads them. Frames of 11 to 100 ms: 260 of 360
+  right before, 360 now; 20 frames a second 357, 360. One pose in three lost: 346, a gap of over 0.1 s in a strike still loses it.
+- **Test**: `slimelegs_test.py takes` sends each recorded pose once, at its own time (it repeated the newest with a new stamp); `--slow <ms>`,
+  `--rough`. `vr_slime_status` says how many poses a frame found.

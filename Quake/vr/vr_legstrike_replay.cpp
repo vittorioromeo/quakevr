@@ -1,7 +1,8 @@
 // vr_legstrike_replay.cpp -- vr_slime_replay <file>: recorded leg takes (Misc/quakevr/slimelegs/takes.txt) through the
 // strike detector the game uses (vr_legstrike.cpp), without a headset or a map: what each take should give against what
 // it gives, then how many still come out right mirrored, slower, faster, at other rates, with noise, one after another,
-// and with the calves only. Misc/quakevr/slimelegs_replay.py runs it.
+// with the calves only, and as a game with few or uneven frames gets them, or with samples lost (ten chances a take).
+// Misc/quakevr/slimelegs_replay.py runs it.
 
 #include "vr_legstrike_replay.hpp"
 
@@ -56,6 +57,9 @@ struct Variant
     float       clock{1.f}; // the game's time scale
     bool        mirror{};
     bool        calves{};
+    float       fps{};     // the game's frames, which read what came since the last one (0: the recording's own)
+    float       slowest{}; // s: frames from 1 / fps up to this long, by chance
+    int         lose{};    // one sample in so many never comes
 };
 
 constexpr Variant variants[] = {
@@ -71,6 +75,17 @@ constexpr Variant variants[] = {
     {.name = "slow motion", .clock = 0.25f},
     {.name = "slow motion, 0.5x speed", .pace = 0.5f, .clock = 0.25f},
     {.name = "calves only", .calves = true},
+    {.name = "90 frames/s", .fps = 90.f},
+    {.name = "45 frames/s", .fps = 45.f},
+    {.name = "30 frames/s", .fps = 30.f},
+    {.name = "20 frames/s", .fps = 20.f},
+    {.name = "frames of 11 to 100 ms", .fps = 90.f, .slowest = 0.1f},
+    {.name = "120 Hz, 30 frames/s", .hz = 120.f, .fps = 30.f},
+    {.name = "120 Hz, 20 frames/s", .hz = 120.f, .fps = 20.f},
+    {.name = "1 in 3 lost", .lose = 3},
+    {.name = "1 in 3 lost, 90 frames/s", .fps = 90.f, .lose = 3},
+    {.name = "1 in 3 lost, 30 frames/s", .fps = 30.f, .lose = 3},
+    {.name = "120 Hz, 1 in 3 lost, 20 fr/s", .hz = 120.f, .fps = 20.f, .lose = 3},
 };
 
 struct Hit
@@ -161,7 +176,29 @@ struct Noise
     }
 };
 
-za::Vector<Row> shaped(const za::Vector<Row>& rows, const Variant& how)
+// What the game gets of the samples: some are lost, the rest wait for the next frame. `go`: another of the chances.
+za::Vector<Row> framed(const za::Vector<Row>& rows, const Variant& how, int go)
+{
+    za::Vector<Row> out;
+    Noise           noise{12345u + 7919u * static_cast<unsigned>(go)};
+    const auto      chance = [&] { return noise.next() * 0.5f + 0.5f; };
+    double          frame  = rows[0].sent + (how.fps > 0.f ? chance() / how.fps : 0.f);
+    for (Row r : rows)
+    {
+        if (how.lose && chance() * static_cast<float>(how.lose) < 1.f)
+            continue;
+        if (how.fps > 0.f)
+        {
+            while (frame < r.sent)
+                frame += how.slowest > 0.f ? glm::mix(1.f / how.fps, how.slowest, chance()) : 1.f / how.fps;
+            r.arrived = frame;
+        }
+        out.pushBack(r);
+    }
+    return out;
+}
+
+za::Vector<Row> shaped(const za::Vector<Row>& rows, const Variant& how, int go)
 {
     za::Vector<Row> out;
     if (how.hz > 0.f)
@@ -207,7 +244,7 @@ za::Vector<Row> shaped(const za::Vector<Row>& rows, const Variant& how)
             }
         }
     }
-    return out;
+    return how.fps > 0.f || how.lose ? framed(out, how, go) : out;
 }
 
 // The rows through the detector as slimelegs::frame() does it, with the game's cooldown after each strike.
@@ -220,11 +257,12 @@ za::Vector<Hit> play(const za::Vector<Row>& rows, const Variant& how, const Sett
     za::Vector<Hit>   hits;
     za::Vector<Speed> speeds[2];
     Foot              feet[2];
-    double            ready = -1.;
+    double            ready  = -1.;
+    bool              struck = false; // one a frame
     for (za::SizeT n = 0; n < rows.size(); n++)
     {
-        const Row& r      = rows[n];
-        bool       struck = false;
+        const Row& r = rows[n];
+        struck       = struck && r.arrived == rows[n - 1].arrived;
         for (int i = 0; i < 2; i++)
         {
             Sample in;
@@ -233,7 +271,7 @@ za::Vector<Hit> play(const za::Vector<Row>& rows, const Variant& how, const Sett
             in.thighs   = !how.calves;
             in.clock    = how.clock;
             in.dt       = n ? static_cast<float>(r.sent - rows[n - 1].sent) : 0.f;
-            in.now      = r.arrived;
+            in.now      = r.sent;
             in.toHead   = r.yaw;
             in.standing = feet[1 - i].at.z;
             in.drop     = r.drop;
@@ -386,23 +424,38 @@ void replay(const char* path, const Settings& settings, const Cooldown& cooldown
         int       good = 0;
         za::SizeT used = 0;
         missed[0]      = 0;
+        const int goes = how.fps > 0.f || how.lose ? 10 : 1; // (with chance in it)
+        float     when = 0.f;
+        int       hit  = 0;
         for (const Take& take : takes)
         {
-            const auto hits = play(shaped(take.rows, how), how, settings, cooldown);
-            const bool ok   = right(take, hits, -1e9, 1e9);
-            good += ok;
-            if (&how == variants)
+            bool noted = false; // (each take once)
+            for (int go = 0; go < goes; go++)
             {
-                printTake(take, hits, ok);
-                tally.check(ok);
+                const int  chance = go * 100 + static_cast<int>(&take - takes.data());
+                const auto hits   = play(shaped(take.rows, how, chance), how, settings, cooldown);
+                const bool ok     = right(take, hits, -1e9, 1e9);
+                good += ok;
+                if (ok && !hits.empty())
+                {
+                    when += static_cast<float>(hits[0].time);
+                    hit++;
+                }
+                if (&how == variants)
+                {
+                    printTake(take, hits, ok);
+                    tally.check(ok);
+                }
+                if (!ok && !noted)
+                    note(missed, used, take, hits, -1e9, 1e9);
+                noted |= !ok;
             }
-            if (!ok)
-                note(missed, used, take, hits, -1e9, 1e9);
         }
-        Con_Printf("slime rate %-30s %d of %d%s%s\n",
+        Con_Printf("slime rate %-30s %d of %d, first strike at %.0f ms%s%s\n",
                    how.name,
                    good,
-                   static_cast<int>(takes.size()),
+                   static_cast<int>(takes.size()) * goes,
+                   hit ? when / static_cast<float>(hit) * 1000.f : 0.f,
                    missed[0] ? ", wrong:" : "",
                    missed);
     }

@@ -56,6 +56,10 @@ using V = glm::vec3;
 using Q = glm::quat;
 constexpr V      down{0, 0, -1};
 constexpr double stale = 0.20;
+// A strike the player made while the picture stood still counts as it goes on, up to so long ago (s). After a longer
+// stall (a map that loaded) none of those that waited does.
+constexpr float  strikeAge = 0.50f;
+constexpr double stall     = 1.0;
 struct Bones
 {
     Q        q[10]{};
@@ -217,11 +221,14 @@ struct Tracking
     float  drop{};
     bool   aligned{}, live{};
     int    mode{}, port{}, tag{}, count{}, rejected{};
+    int    late{}, mostWaited{}; // packets out of order or doubled, the most samples a frame found waiting
+    float  longest{};            // the longest between two frames that read some, s
     double last{-1}, lastTick{-1}, alignAt{-1}, tagUntil{}, retry{};
-    double turnFrom{-1}; // the server's time of the sample the turning is measured from (< 0: none)
-    double clockLag{};   // this clock less the server's, by the packets that waited least to be read
-    double sampled{};    // when the last sample was made, on this clock
-    float  ahead{};      // seconds the drawn legs are ahead of it
+    double strikeClock{1}; // the strike detector's: the samples' own times, whenever they were read
+    double turnFrom{-1};   // the server's time of the sample the turning is measured from (< 0: none)
+    double clockLag{};     // this clock less the server's, by the packets that waited least to be read
+    double sampled{};      // when the last sample was made, on this clock
+    float  ahead{};        // seconds the drawn legs are ahead of it
     float  stamp{-1}, weight{}, offset{}, yaw{};
     char   line[96]{};
 };
@@ -234,6 +241,8 @@ struct Session : Tracking
     {
         static_cast<Tracking&>(*this) = Tracking{};
     }
+    // The samples since the last frame, the oldest first: about half a second of them, which only a stall fills.
+    Bones waiting[64]{};
 #ifdef _WIN32
     SOCKET        sock = INVALID_SOCKET;
     unsigned char packet[16384]{};
@@ -270,7 +279,8 @@ void closeInput(Session& s)
         sock = INVALID_SOCKET;
     }
 }
-bool receive(Session& s, Bones& latest, double now)
+// Every sample that came since the last frame, into `waiting`: how many.
+int receive(Session& s, double now)
 {
 
     auto& sock   = s.sock;
@@ -278,16 +288,16 @@ bool receive(Session& s, Bones& latest, double now)
     if (sock == INVALID_SOCKET)
     {
         if (now < s.retry)
-            return false;
+            return 0;
         s.retry = now + 2;
         WSADATA w{};
         if (WSAStartup(MAKEWORD(2, 2), &w))
-            return false;
+            return 0;
         sock = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
         if (sock == INVALID_SOCKET)
         {
             WSACleanup();
-            return false;
+            return 0;
         }
         sockaddr_in a{};
         a.sin_family      = AF_INET;
@@ -298,35 +308,54 @@ bool receive(Session& s, Bones& latest, double now)
         {
             Con_Printf("SlimeVR: cannot open loopback UDP %d\n", s.port);
             closeInput(s);
-            return false;
+            return 0;
         }
+        // A full buffer drops the newest packets: room for a few seconds.
+        const int room = 1 << 20;
+        setsockopt(sock, SOL_SOCKET, SO_RCVBUF, reinterpret_cast<const char*>(&room), sizeof(room));
     }
-    bool got = false;
-    for (int i = 0; i < 128; i++)
+    constexpr int most  = sizeof(s.waiting) / sizeof(s.waiting[0]);
+    int           count = 0;
+    for (int i = 0; i < 1024; i++)
     {
         const int n = recv(sock, reinterpret_cast<char*>(packet), sizeof(packet), 0);
-        if (n == SOCKET_ERROR)
+        if (n == SOCKET_ERROR && WSAGetLastError() != WSAEMSGSIZE)
             break;
         Bones b;
-        if (!Reader{packet, n}.bundle(b))
+        if (n == SOCKET_ERROR || !Reader{packet, n}.bundle(b))
         {
             s.rejected++;
             continue;
         }
-        if (b.stamp >= 0 && b.stamp <= (got ? latest.stamp : s.stamp) && now - s.last < stale)
+        // Out of order or doubled. Not after a silence, nor far back: a server started anew.
+        const float before = count ? s.waiting[count - 1].stamp : s.stamp;
+        if (b.stamp >= 0.f && b.stamp <= before && (now - s.last < stale || (count && before - b.stamp < 1.f)))
+        {
+            s.late++;
             continue;
-        latest = b;
-        got    = true;
+        }
+        if (count && b.stamp < 0.f && before < 0.f)
+            count--; // (without times only the newest tells anything)
+        else if (count == most)
+        {
+            for (int k = 1; k < most; k++)
+                s.waiting[k - 1] = s.waiting[k];
+            count--;
+        }
+        s.waiting[count++] = b;
     }
-    return got;
+    s.mostWaited = za::max(s.mostWaited, count);
+    if (count && s.last >= 0)
+        s.longest = za::max(s.longest, float(now - s.last));
+    return count;
 }
 #else
 void closeInput(Session& s)
 {
 }
-bool receive(Session& s, Bones&, double)
+int receive(Session&, double)
 {
-    return false;
+    return 0;
 }
 #endif
 V rotate(const V& v, float yaw)
@@ -367,7 +396,11 @@ void report()
     if (!session)
         return;
     auto& s = *session;
-    Con_Printf("SlimeVR: %s, %d frames, %d rejected, weight %.2f\n", status(0), s.count, s.rejected, s.weight);
+    Con_Printf("SlimeVR: %s, %d samples, %d rejected, weight %.2f\n", status(0), s.count, s.rejected, s.weight);
+    Con_Printf("SlimeVR: %d late, at most %d samples a frame, at most %.0f ms between two frames with some\n",
+               s.late,
+               s.mostWaited,
+               s.longest * 1000.f);
     if (s.aligned)
         Con_Printf("  alignment %.1f hip %.1f chest %.1f blend %.2f\n",
                    glm::degrees(heading(s.reference)),
@@ -493,8 +526,9 @@ legstrike::Settings strikeSettings()
             .sweepHeight = za::clamp(vr_bodytrack_slime_sweep.value, 0.05f, 0.80f)};
 }
 
-// One update of a leg through the detector (vr_legstrike.cpp); a strike becomes the pending attack.
-int gesture(Session& s, Leg& l, float dt, double now, bool allowed, float yaw, float head)
+// One sample of a leg through the detector (vr_legstrike.cpp); a strike becomes the pending attack, unless it is
+// `over`: from a sample that waited too long.
+int gesture(Session& s, Leg& l, float dt, double now, bool allowed, bool over, float yaw, float head)
 {
     legstrike::Strike hit;
     const bool        struck = legstrike::feed(l.foot,
@@ -503,16 +537,16 @@ int gesture(Session& s, Leg& l, float dt, double now, bool allowed, float yaw, f
                                                 .standing = s.legs[&l == s.legs ? 1 : 0].foot.at.z,
                                                 .drop     = s.drop,
                                                 .dt       = dt,
-                                                .now      = now,
+                                                .now      = s.strikeClock,
                                                 .toHead   = yaw - head,
                                                 .clock    = timescale::current(),
                                                 .allowed  = allowed,
                                                 .thighs   = s.mode == 2},
                                                strikeSettings(),
                                                hit);
-    if (l.foot.swinging)
+    if (l.foot.swinging && !over)
         l.strikeUntil = now + 0.15;
-    if (!struck)
+    if (!struck || over)
         return 0;
     const V&    pos     = hit.at;
     const float r       = glm::length(glm::vec2(pos));
@@ -550,6 +584,74 @@ int gesture(Session& s, Leg& l, float dt, double now, bool allowed, float yaw, f
                    hit.power,
                    hit.height);
     return impulse;
+}
+
+// What a sample is read with.
+struct Now
+{
+    double now{};
+    float  since{}; // from the sample before it, by the server's clock where it has one (0: not known)
+    float  head{};
+    bool   allowed{}, over{};
+    bool   fresh{}; // nothing to go on from the one before
+    bool   reset{}; // the pose to align to
+};
+
+// A sample: the trunk, both legs and their strikes. The attack, if it holds one.
+int update(Session& s, const Bones& b, const Now& at)
+{
+    const float tau       = za::clamp(vr_bodytrack_slime_smooth.value, 0.f, 0.15f);
+    const float alpha     = at.fresh || at.since <= 0.f || tau <= 0.f ? 1.f : 1.f - za::exp(-at.since / tau);
+    const Q     hips      = s.reference * b.q[0];
+    s.hip                 = glm::normalize(glm::slerp(s.hip, hips * s.hipRest, alpha));
+    const bool chestValid = (b.mask & 0x180u) == 0x180u;
+    if (chestValid)
+    {
+        const Q chest = hips * b.q[7] * b.q[8] * ((b.mask & 0x200u) ? b.q[9] : Q{1, 0, 0, 0});
+        if (!s.chestCalibrated)
+        {
+            s.chestCalibrated = true;
+            s.chestRest       = glm::conjugate(chest);
+        }
+        s.hasChest = true;
+        s.chest    = glm::normalize(glm::slerp(s.chest, chest * s.chestRest, alpha));
+    }
+    else
+        s.hasChest = false;
+    int attack = 0;
+    for (int i = 0; i < 2; i++)
+    {
+        Leg&    l     = s.legs[i];
+        const Q upper = hips * b.q[1 + 2 * i], lower = upper * b.q[2 + 2 * i];
+        // Without dedicated foot sensors SlimeVR sends the identity local
+        // foot rotation, effectively carrying the foot with the lower leg.
+        const Q shoe = lower * ((b.mask & (1u << (5 + i))) ? b.q[5 + i] : Q{1, 0, 0, 0});
+        if (at.reset)
+        {
+            l            = Leg{};
+            l.neutral[0] = glm::conjugate(upper);
+            l.neutral[1] = glm::conjugate(lower);
+            l.neutral[2] = glm::conjugate(shoe);
+        }
+        l.rawShoe    = glm::normalize(shoe * l.neutral[2]);
+        const V shin = direction(lower * l.neutral[1]);
+        // Without thighs we can observe only shin inclination. Approximate
+        // a straight leg, with a forward bend for a tucked heel.
+        V thigh = direction(upper * l.neutral[0]);
+        if (s.mode == 1)
+        {
+            // Recover a forward knee from a tucked heel even after a
+            // physical turn. The calf's yaw supplies its own forward axis.
+            thigh = legstrike::guessedThigh(shin, axes((lower * l.neutral[1]) * V{0, 0, 1}));
+        }
+        l.rawThigh    = thigh;
+        l.rawShin     = shin;
+        const int hit = gesture(s, l, at.since, at.now, !attack && at.allowed, at.over, s.yaw, at.head);
+        if (hit)
+            attack = hit;
+    }
+    noteSample(s, b, at.now, at.fresh);
+    return attack;
 }
 
 // vr_slime_shape_test: the bodies of the drawn legs against the drawn mesh, cm: how far the mesh comes out of them, and
@@ -759,16 +861,15 @@ int frame(bool interactive, bool allowed, float headYaw, float turnYaw, float dr
     const double now  = Sys_DoubleTime();
     const float  tick = float(za::clamp(now - s.lastTick, 0., 0.05));
     s.lastTick        = now;
-    Bones      b;
-    const bool got = receive(s, b, now);
-    const bool gap = s.last < 0 || now - s.last > stale;
+    const int  count  = receive(s, now);
+    const bool gap    = s.last < 0 || now - s.last > stale;
     if (gap)
     {
         s.live    = false;
         s.pending = 0;
         s.tag     = 0;
     }
-    if (!got)
+    if (!count)
     {
         if (!s.live)
             s.weight = za::max(0.f, s.weight - tick * 6.f);
@@ -781,15 +882,12 @@ int frame(bool interactive, bool allowed, float headYaw, float turnYaw, float dr
     }
     if (gap)
         s.weight = 0.f;
-    const float dt = gap ? 0.f : float(now - s.last);
-    // Updates arrive in bunches: a foot's speed goes by the sender's clock, where it has one.
-    const float sent     = b.stamp - s.stamp;
-    const float strikeDt = !gap && b.stamp >= 0.f && s.stamp >= 0.f && sent > 0.f && sent < 0.1f ? sent : dt;
-    s.count++;
-    s.last           = now;
-    s.stamp          = b.stamp;
-    s.live           = true;
-    const bool reset = s.alignAt >= 0 && now >= s.alignAt;
+    const float  dt      = gap ? 0.f : float(now - s.last);
+    const bool   stalled = now - s.last > stall;
+    const Bones& newest  = s.waiting[count - 1];
+    s.last               = now;
+    s.live               = true;
+    const bool reset     = s.alignAt >= 0 && now >= s.alignAt;
     if (reset)
     {
         s.alignAt = -1;
@@ -798,72 +896,40 @@ int frame(bool interactive, bool allowed, float headYaw, float turnYaw, float dr
         // Changing the zero pose alone leaves the axes of a swing in the
         // old VMC room. Express both current and neutral rotations in the
         // facing frame first. Unity Y yaw has the opposite sign to Quake Z.
-        s.reference = glm::angleAxis(heading(b.q[0]), V{0, 1, 0});
-        s.hipRest   = glm::conjugate(s.reference * b.q[0]);
+        s.reference = glm::angleAxis(heading(newest.q[0]), V{0, 1, 0});
+        s.hipRest   = glm::conjugate(s.reference * newest.q[0]);
         s.hasChest = s.chestCalibrated = false;
     }
     if (!s.aligned)
+    {
+        s.count += count;
+        s.stamp = newest.stamp;
         return 0;
-    s.drop                = za::clamp(drop, 0.f, 0.55f);
-    s.yaw                 = s.offset + turnYaw;
-    s.weight              = za::min(1.f, s.weight + dt * 5.f);
-    const float tau       = za::clamp(vr_bodytrack_slime_smooth.value, 0.f, 0.15f);
-    const float alpha     = gap || reset || tau <= 0.f ? 1.f : 1.f - za::exp(-dt / tau);
-    const Q     hips      = s.reference * b.q[0];
-    s.hip                 = glm::normalize(glm::slerp(s.hip, hips * s.hipRest, alpha));
-    const bool chestValid = (b.mask & 0x180u) == 0x180u;
-    if (chestValid)
-    {
-        const Q chest = hips * b.q[7] * b.q[8] * ((b.mask & 0x200u) ? b.q[9] : Q{1, 0, 0, 0});
-        if (!s.chestCalibrated)
-        {
-            s.chestCalibrated = true;
-            s.chestRest       = glm::conjugate(chest);
-        }
-        s.hasChest = true;
-        s.chest    = glm::normalize(glm::slerp(s.chest, chest * s.chestRest, alpha));
     }
-    else
-        s.hasChest = false;
+    s.drop     = za::clamp(drop, 0.f, 0.55f);
+    s.yaw      = s.offset + turnYaw;
+    s.weight   = za::min(1.f, s.weight + dt * 5.f);
     int attack = 0;
-    for (int i = 0; i < 2; i++)
+    // Each sample at its own time, however many a frame found: a kick is over in 100 to 200 ms.
+    for (int i = reset ? count - 1 : 0; i < count; i++)
     {
-        Leg&    l     = s.legs[i];
-        const Q upper = hips * b.q[1 + 2 * i], lower = upper * b.q[2 + 2 * i];
-        // Without dedicated foot sensors SlimeVR sends the identity local
-        // foot rotation, effectively carrying the foot with the lower leg.
-        const Q shoe = lower * ((b.mask & (1u << (5 + i))) ? b.q[5 + i] : Q{1, 0, 0, 0});
-        if (reset)
-        {
-            l            = Leg{};
-            l.neutral[0] = glm::conjugate(upper);
-            l.neutral[1] = glm::conjugate(lower);
-            l.neutral[2] = glm::conjugate(shoe);
-        }
-        l.rawShoe    = glm::normalize(shoe * l.neutral[2]);
-        const V shin = direction(lower * l.neutral[1]);
-        // Without thighs we can observe only shin inclination. Approximate
-        // a straight leg, with a forward bend for a tucked heel.
-        V thigh = direction(upper * l.neutral[0]);
-        if (mode == 1)
-        {
-            // Recover a forward knee from a tucked heel even after a
-            // physical turn. The calf's yaw supplies its own forward axis.
-            thigh = legstrike::guessedThigh(shin, axes((lower * l.neutral[1]) * V{0, 0, 1}));
-        }
-        l.rawThigh    = thigh;
-        l.rawShin     = shin;
-        const int hit = gesture(s,
-                                l,
-                                strikeDt,
-                                now,
-                                !attack && allowed && vr_bodytrack_slime_kicks.value != 0.f && !reset,
-                                s.yaw,
-                                headYaw);
-        if (hit)
+        const Bones& b    = s.waiting[i];
+        const float  sent = b.stamp >= 0.f && s.stamp >= 0.f ? b.stamp - s.stamp : 0.f;
+        // (Without the server's clock, or as it jumps, by this one's: the first of a frame only.)
+        const float since = sent > 0.f && sent < 0.1f ? sent : i ? 0.f : dt;
+        const Now   at{.now     = now,
+                       .since   = since,
+                       .head    = headYaw,
+                       .allowed = !attack && allowed && !stalled && !reset && vr_bodytrack_slime_kicks.value != 0.f,
+                       .over    = b.stamp >= 0.f && newest.stamp - b.stamp > strikeAge,
+                       .fresh   = reset || (gap && !i) || sent < 0.f,
+                       .reset   = reset};
+        s.count++;
+        s.stamp = b.stamp;
+        s.strikeClock += since;
+        if (const int hit = update(s, b, at))
             attack = hit;
     }
-    noteSample(s, b, now, gap || reset);
     draw(s, now, tick, gap || reset);
     s.impulse = attack;
     s.contact = interactive && !reset;

@@ -100,17 +100,19 @@ def pose_packet(t, dirs):
         packet += element('Bone/Pos', 'sfffffff', string(name) + struct.pack('>7f', 0, 0, 0, *turn))
     return packet
 
-def run_takes(agent, takes, knockdown):
+def run_takes(agent, takes, knockdown, slow=0, rough=False):
     """Recorded strikes through the whole game: every sweep has to meet the grunt in front (one that stays up without
-    knockdown), and the stomp to land on it once it is down."""
+    knockdown), and the stomp to land on it once it is down. `slow`: every frame that many ms longer; from 1000 on
+    none of the strikes may count. `rough`: packets swapped, doubled and broken, and a server that starts anew."""
     with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as probe:
         probe.bind(('127.0.0.1', 0))
         host = probe.getsockname()
     cmd = ('map vrtesthall;god;notarget;wait30;vr_flat_kick 0;vr_bodytrack_slime_port %d;vr_bodytrack_slime 2;'
            'vr_bodytrack_slime_kicks 1;vr_bodytrack_slime_debug 1;vr_flatplay_debug 1;vr_test_spawn 0;vr_test_spawn_dist 36;'
            'vr_flat_legsweep_chance %d;wait30;vr_slime_align;wait60;wait60;' % (host[1], knockdown))
-    cmd += 'impulse 241;wait10;vr_freeze_monsters 1;' + 'wait60;'*20
-    cmd += 'vr_flat_legsweep_report;echo slimedone;quit'
+    cmd += 'impulse 241;wait10;vr_freeze_monsters 1;'
+    cmd += f'vr_debug_frame_stall_ms {slow};' + 'wait10;'*(2800//(slow + 5)) if slow else 'wait60;'*20
+    cmd += 'vr_slime_status;vr_flat_legsweep_report;echo slimedone;quit'
     kit = Path(__file__).resolve().parents[4] / 'qvr-kit'
     p = subprocess.Popen(['C:/Program Files/Git/bin/bash.exe', kit/'run.sh', agent, '-Clean', '-RealTime', '-Timeout', '120',
                           '-Script', cmd, '-Filter', 'SlimeVR:|slimedone|flatstomp:|flatlegsweep:|legsweep:|Host_Error'],
@@ -125,24 +127,45 @@ def run_takes(agent, takes, knockdown):
     while waiting() and p.poll() is None:
         time.sleep(.025)
     start = time.monotonic()
-    plan, at = [], 4.
+    # As a server sends: a pose each 15 ms, the recorded ones at their own times, each once and stamped with its time,
+    # however late this process gets to it. From one take's last pose to the next one's first the legs move in 0.4 s.
+    plan, last = [], [(0, 0, -1)]*4
+    def hold(seconds, to=None):
+        nonlocal last
+        first, begin, steps = plan[-1][0] if plan else 0., last, round(seconds / .015)
+        for i in range(1, steps + 1):
+            share = min(1, i * .015 / .4)
+            last = [tuple(a + (b - a)*share for a, b in zip(*d)) for d in zip(begin, to or begin)]
+            plan.append((first + i*.015, last))
+    hold(3.)
     for name in takes:
         rows = take_rows(name)
+        hold(1., rows[0][1])
+        at = plan[-1][0] + .015 - rows[0][0]
         plan += [(at + t, dirs) for t, dirs in rows]
-        at += rows[-1][0] + 1.
-    straight = [(0, 0, -1)]*4
+        last = rows[-1][1]
+    hold(.6)
     with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as udp:
-        while p.poll() is None and plan:
-            t = time.monotonic() - start
-            while len(plan) > 1 and plan[1][0] <= t:
-                plan.pop(0)
-            if len(plan) == 1 and t > plan[0][0] + .5:
+        packets = [pose_packet(t if not rough or t < 7.5 else t - 7.5, dirs) for t, dirs in plan]
+        if rough:
+            for i in range(0, len(packets) - 1, 7):
+                packets[i], packets[i+1] = packets[i+1], packets[i]
+        for i, (t, dirs) in enumerate(plan):
+            if p.poll() is not None:
                 break
-            udp.sendto(pose_packet(t, plan[0][1] if t >= plan[0][0] else straight), host)
-            time.sleep(.012)
+            time.sleep(max(0., start + t - time.monotonic()))
+            udp.sendto(packets[i], host)
+            if rough and i % 5 == 0:
+                udp.sendto(packets[i], host)
+            if rough and i % 11 == 0:
+                udp.sendto(packets[i][:-9] if i % 2 else b'\xff'*20000, host)
     out = p.communicate(timeout=135)[0].decode(errors='replace')
     print(out)
+    print('samples sent', len(plan))
     got = [int(i) for i in re.findall(r'impulse (\d+) angle', out)]
+    if slow >= 1000:
+        assert not got and 'slimedone' in out and 'Host_Error' not in out, got
+        return p.returncode
     sweeps = 3 - 2*knockdown
     assert got == [113]*sweeps + [114]*knockdown, got
     assert re.search(rf'game sweeps {sweeps} .*met {sweeps}', out)
@@ -307,5 +330,6 @@ def run(agent, mode, slow=False, weapon=False, record=False, stretch=False):
 
 if __name__ == '__main__':
     if sys.argv[2] == 'takes':
-        sys.exit(run_takes(sys.argv[1], TAKES[int(sys.argv[3])], int(sys.argv[3])))
+        slow = int(sys.argv[sys.argv.index('--slow') + 1]) if '--slow' in sys.argv else 0
+        sys.exit(run_takes(sys.argv[1], TAKES[int(sys.argv[3])], int(sys.argv[3]), slow, '--rough' in sys.argv))
     sys.exit(run(sys.argv[1], int(sys.argv[2]), '--slow' in sys.argv, '--weapon' in sys.argv, '--record' in sys.argv, '--stretch' in sys.argv))
