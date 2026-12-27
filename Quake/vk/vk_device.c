@@ -313,8 +313,9 @@ static VkBool32 VKAPI_PTR OnMessage (VkDebugUtilsMessageSeverityFlagBitsEXT seve
 void vk_validation_print (void)
 {
 	int i;
-	if (!nummessages)
+	if (!vk_validating)
 		return;
+	// Driver callbacks append under this lock, even while the frame ends.
 	SDL_LockMutex (messagelock);
 	for (i = 0; i < nummessages; i++)
 		if (!messages[i].printed)
@@ -325,12 +326,23 @@ void vk_validation_print (void)
 	SDL_UnlockMutex (messagelock);
 }
 
+static uint32_t ValidationCount (const uint32_t *field)
+{
+	uint32_t count;
+	if (!messagelock) // self-tests also query the final counts after shutdown
+		return *field;
+	SDL_LockMutex (messagelock);
+	count = *field;
+	SDL_UnlockMutex (messagelock);
+	return count;
+}
+
 uint32_t vk_validation_errors (void)
 {
 	vk_thread_drain ();
-	return errors_;
+	return ValidationCount (&errors_);
 }
-uint32_t vk_validation_apart_count (void) { return apart; }
+uint32_t vk_validation_apart_count (void) { return ValidationCount (&apart); }
 
 void vk_validation_apart (const char *pass, const char *image)
 {
@@ -1313,8 +1325,10 @@ void qvk_shutdown (void)
 {
 	if (!vk.device)
 		return;
-	qvk_wait_idle ();
+	// Device loss skips GPU waits. Even then the recorder must finish with
+	// the handles before qvk_wait_idle runs deferred destruction.
 	vk_thread_drain ();
+	qvk_wait_idle ();
 	vk_pace_wait ();
 	vk_thread_close ();
 	vk_window_close ();
