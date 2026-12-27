@@ -169,6 +169,7 @@ Flat-screen or VR: In the hub, look along the ten campaign stones before the por
 Flat-screen or VR: Play three or four Survival Arena waves: the pacing feels right, no hitch as a wave starts, and no grunt stands frozen. {tags:flatscreen,vr,arena,enemies} {test:arena_run}
 Flat-screen: Turn on Advanced Settings > Body and Display > Recording (Window View) > Log Highlights: the window flashes white once with a beep. Kill the grunt and press Y (Mark This Moment): nothing shows on the picture. {tags:flatscreen,recording,menus} {test:flat_trailer_tools}
 Flat-screen: Turn off Options > Weapons and Bullet Time > Reloading, let the grunts kill you and press Respawn: Reloading is still off, and your shotgun fires on without a reload. {tags:flatscreen,menus,weapons} {test:runload}
+Flat-screen: Set Options > Weapons and Bullet Time > Reloading to Off, then back to On: with Off the shotgun's ammo is one number and R does nothing; with On its clip and your shells are two numbers again. {tags:flatscreen,menus,weapons} {test:flat_reload}
 
 [12. Splitscreen and bots]
 
