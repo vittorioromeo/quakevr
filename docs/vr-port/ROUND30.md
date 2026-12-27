@@ -299,6 +299,15 @@ A player's request (issue 94). With Steam's own copy of Quake in use and Steam r
 - `vr_achievements` lists the session's (Debug menu); `vr_achievements <folder>` says whether that is Steam's copy.
 - **Test**: `achievements_test.sh` (42 conditions, and the refusal). Sending to Steam itself is only tried by a player.
 
+## guestgate: a co-op guest back in the hub no longer crashes (agent/guestgate, 2026-12-27)
+
+A guest whose last frame on the old map showed a teleporter's view crashed on the first frame of the next map.
+- **Cause**: the records of the last frame's gate views (`round`, `vr_portals_view.cpp`) name gates by their place in the gates' list. A map
+  change empties a guest's list, and the server's new one comes some frames later; the next frame's `R_SetupEye` asks for the shown
+  gates (`VR_PortalFrameData`) before its own round is made, so it read the old places in the empty list.
+- **Mend**: `forgetViews` (was `forgetRound`) also runs when the client's world goes (a `mem::Reset`, "portal views") and when the server
+  sends new gates (`parseScene`, the first page). The other readers of the records (`VR_PortalViewLeaf`, `VR_PortalPVSOrigin`) go by the same.
+- **Test**: `mp_test.py guestpanels`.
 ## runload: dying or loading no longer resets your settings (agent/runload, 2026-12-27)
 
 A player's report (issue 93): "weapon reloading settings resets on death". A death loads the last save, and every load put the run's
