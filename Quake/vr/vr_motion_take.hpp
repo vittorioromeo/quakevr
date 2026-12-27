@@ -187,6 +187,9 @@ struct Category
 [[nodiscard]] const Category&             chosenCategory();
 [[nodiscard]] const Choice&               chosenDetail();
 [[nodiscard]] za::String                  chosenLabel();
+void                                      chooseCategory(const char* name); // vr_motion_category onto it
+// A take of the tracked legs (the categories foot and foot_no), by its label or its category.
+[[nodiscard]] bool footLabel(const za::String& label);
 
 // The category of a label ("" if none: a label of vr_motion_record's own).
 [[nodiscard]] za::String categoryOf(const za::String& label);

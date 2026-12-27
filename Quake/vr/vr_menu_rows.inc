@@ -370,6 +370,18 @@ QVR_CYCLE(vr_bodytrack_slime,
 QVR_TOGGLE(vr_bodytrack_slime_kicks,
            "Physical Kicks",
            "Use fast leg movements to kick, sweep low or stomp. Clear the space around you before enabling.")
+QVR_SLIDER(vr_bodytrack_slime_stamina,
+           "Physical Kick Stamina",
+           0.f,
+           2.f,
+           0.05f,
+           "x%.2f",
+           ext(0.f, 10.f),
+           "What kicks, sweeps and stomps with your own legs cost, hit or miss, times what the kick button's cost. 0: free.")
+QVR_TOGGLE(vr_bodytrack_slime_no_button,
+           "Disable Kick Button",
+           "While Physical Kicks is on and your legs are tracked, the kick button does nothing. It works again when "
+           "the trackers stop or are not aligned.")
 QVR_SLIDER(vr_bodytrack_slime_weight, "Standing Tracking", 0.f, 1.f, 0.05f, "%.2f", noExt, "How closely the avatar follows your legs while still.")
 QVR_SLIDER(vr_bodytrack_slime_feet,
            "Foot Rotation",

@@ -196,6 +196,10 @@ const za::Vector<Category> categoryList = {
         {any, {"front", "Front Kick"}, {"side", "Side Kick"}, {"thai", "Thai / Roundhouse"},
             {"shin", "Shin Sweep"}, {"sweep", "Crouched Sweep"}, {"stomp", "Stomp"},
             {"nudge", "Push Object"}, {"pose", "Pose / No Kick"}, {"step", "Step / No Kick"}}},
+    // The same strikes' twins: a movement that could be taken for one, and nothing at all should register.
+    {{"foot_no", "Tracked Feet: No Strike"},
+        {any, {"front", "Not a Front Kick"}, {"side", "Not a Side Kick"}, {"thai", "Not a Thai / Roundhouse"},
+            {"shin", "Not a Shin Sweep"}, {"sweep", "Not a Crouched Sweep"}, {"stomp", "Not a Stomp"}}},
     // clang-format on
 };
 } // namespace
@@ -235,6 +239,7 @@ za::Vector<int> categoryOrder()
          "shoulder_charge",
          "no_shoulder_charge",
          "foot",
+         "foot_no",
          "other"};
     const auto&     list = categories();
     za::Vector<int> out;
@@ -288,6 +293,23 @@ za::String categoryOf(const za::String& label)
         }
     }
     return best;
+}
+
+bool footLabel(const za::String& label)
+{
+    return label == "foot" || label.rfind("foot_", 0) == 0;
+}
+
+void chooseCategory(const char* name)
+{
+    const auto& list = categories();
+    for (za::SizeT i = 0; i < list.size(); i++)
+    {
+        if (!ZA_STRCMP(list[i].choice.name, name))
+        {
+            Cvar_SetValueQuick(&vr_motion_category, static_cast<float>(i));
+        }
+    }
 }
 
 za::String safeLabel(const za::String& label)
@@ -751,7 +773,7 @@ void emitRow(Sink& s, const Row& r, int frame, const TakeInfo& info, float u2m)
     raw("raw_head_", r.rawHead, false);
     raw("raw_m_", r.hands[HAND_MAIN].raw, true);
     raw("raw_o_", r.hands[HAND_OFF].raw, true);
-    if (info.category == "foot")
+    if (footLabel(info.category))
     {
         static constexpr slimelegs::Capture emptyFeet{};
         const auto&                         feet = r.feet.empty() ? emptyFeet : r.feet[0];
@@ -1549,9 +1571,8 @@ void pollSaves(bool wait)
 // The frame's row, from the hands (world), the runtime's tracking, the weapons and the last sample.
 [[nodiscard]] Row makeRow(const hands::State& s, bool tick, double svDt)
 {
-    Row        r;
-    const bool feet = rec == Rec::Off ? !ZA_STRCMP(chosenCategory().choice.name, "foot") && armedOrRecording()
-                                      : takeLabel == "foot" || takeLabel.rfind("foot_", 0) == 0;
+    Row r;
+    const bool feet = rec == Rec::Off ? footLabel(chosenCategory().choice.name) && armedOrRecording() : footLabel(takeLabel);
     if (feet)
     {
         r.feet.resize(1);

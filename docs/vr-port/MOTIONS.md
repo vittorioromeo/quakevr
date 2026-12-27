@@ -82,6 +82,8 @@ with them off.
 | Judo Throw Not Expected | `no_judo_throw` | both hands on it turning or moving it but no throw | slow, small, shove, lift, one_hand, adjusting |
 | Shoulder Charge | `shoulder_charge` | running at full speed into the dummy side-on, a shoulder leading, both hands low and close to the body (`shouldercharge`) | left, right, hands_clasped, arms_tucked, with_gun, with_melee |
 | Shoulder Charge Not Expected | `no_shoulder_charge` | running (or walking) into the dummy in another pose: no charge | running_guard, running_shove, running_gun, walking, sidestep, running_idle, running_melee |
+| Tracked Feet | `foot` | a strike or a push with leg trackers ([SLIMEVR.md](SLIMEVR.md), judged by `slimelegs_review.py`) | front, side, thai, shin, sweep, stomp, nudge, pose, step |
+| Tracked Feet: No Strike | `foot_no` | a movement of the legs that must register as nothing; the detail says what it could be mistaken for | front, side, thai, shin, sweep, stomp |
 | Other | `other` | anything else (`vr_motion_note`) | |
 
 The poses the evaluation reads, each server frame of the replay's labelled part (phase `rec`): the guard is `guard` >= 0

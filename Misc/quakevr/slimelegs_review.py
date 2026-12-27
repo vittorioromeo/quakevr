@@ -5,8 +5,10 @@ import math
 from pathlib import Path
 
 EXPECTED = dict(front=19, side=19, thai=19, shin=113, sweep=113, stomp=114,
-                nudge=0, step=0, pose=0)
+                nudge=0, step=0, pose=0, no=0)
 NAMES = {19: "kick", 113: "sweep", 114: "stomp", 0: "no strike"}
+# foot_no_<strike>: a movement that could be taken for that strike and must give nothing.
+NOT_A = dict(front="front kick", side="side kick", thai="roundhouse", shin="shin sweep", sweep="crouched sweep", stomp="stomp")
 
 
 def review(path):
@@ -39,8 +41,13 @@ def review(path):
     got = [int(r["sl_impulse"]) for r in strikes]
     want = [expected] if expected else []
     status = "unlabelled" if expected is None else "match" if got == want else "mismatch"
-    print(f"  Recognition {status}, expected {NAMES.get(expected, 'unspecified')}, "
-          f"got {', '.join(NAMES.get(i, str(i)) for i in got) or 'no strike'}")
+    taken = ", ".join(NAMES.get(i, str(i)) for i in got)
+    if detail == "no":
+        meant = NOT_A.get(path.stem.split("_")[2])
+        print(f"  Recognition {status}, not a {meant or 'strike'}: "
+              f"{'wrongly taken for a ' + taken if got else 'nothing registered, as it should'}")
+    else:
+        print(f"  Recognition {status}, expected {NAMES.get(expected, 'unspecified')}, got {taken or 'no strike'}")
     for r in strikes:
         side = "left" if r["sl_striker"] == "1" else "right"
         print(f"  {r['t']}s {side} power {r['sl_power']}")
