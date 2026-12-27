@@ -7,6 +7,10 @@
 
   python quest_ab.py run --label L_play --apk vk=<b.apk> --live --hz 90 --scenes hub,entrance,sepulcher
 
+  python quest_ab.py run --label L_full --apk vk=<b.apk> --launches 1 --live --hz 120 --scale 1 --scenes eone,e1m2,e1m3
+
+--scale requests a fixed render scale even during live play. A different scale or a range of scales is
+flagged in the report. Leave it out to use the scene's scale in still tests or dynamic scaling in live tests.
 --hz requests native refresh without SpaceWarp. --live runs real time with dynamic resolution, AI active and
 the same posed view. Live blocks use 8 times the requested Hz in waits (72 Hz if omitted). At 90 or 120 Hz
 --live defaults to the Quest 3 90 Hz graphics preset. Use --preset to override it.
@@ -84,6 +88,9 @@ SCENES = {  # name: (scale, before the map, map, after it)
     "entrance": (0.55, "vr_campaign_native ad;skill 2;wait200;", "ad_magna", "wait180"),
     "sepulcher": (0.55, "vr_campaign_native ad;skill 2;wait200;", "ad_sepulcher", "wait180"),
 }
+# Live campaign entrances use the same lead-in as the e1m1 start.
+for level in ("e1m2", "e1m3", "e1m5", "e1m7", "e2m2", "e2m5", "e3m3", "e3m6", "e4m3", "e4m6"):
+    SCENES[level] = (0.75, "skill 1;", level, "wait60")
 DEFAULT_SCENES = "hub,fight,magna"
 
 
@@ -91,7 +98,8 @@ def block_frames(live=False, hz=None):
     return 8 * (hz or 72) if live else FRAMES
 
 
-def script(scenes, preset, *, live=False, hz=None):
+def script(scenes, preset, *, live=False, hz=None, scale=None):
+    dynamic = live and scale is None
     s = ["vr_debug_head_pose 2;vr_debug_hands_front 1;" + ("vr_fixed_frames 0;" + VIEW if live else STILL)]
     # A cold pipeline cache can trip the preset safeguard during loading, even
     # before the first timed block. Keep the requested settings for this launch.
@@ -99,21 +107,21 @@ def script(scenes, preset, *, live=False, hz=None):
     with open(preset, encoding="utf-8") as f:
         for line in f:
             for cmd in line.partition("//")[0].strip().split(";"):
-                if cmd and not (live and cmd.strip().startswith(("vr_render_scale ", "vr_dynres "))):
+                if cmd and not ((live or scale is not None) and cmd.strip().startswith(("vr_render_scale ", "vr_dynres "))):
                     s.append(cmd)
-    if live:
-        s.append("vr_dynres 1")
+    if live or scale is not None:
+        s.append(f"vr_dynres {int(dynamic)}")
     if live or hz:
         s.append("vr_xr_spacewarp 0")
     if hz:
         s.append(f"vr_xr_refresh_rate {hz}")
     # Live controller positions are posed by debugPose. The runtime's body
     # joints can still move the avatar's arms independently, even on a desk.
-    s.append(f"wait30;vr_dynres {int(live)};vr_bodytrack 0;vr_perf_record 1;wait10")
+    s.append(f"wait30;vr_dynres {int(dynamic)};vr_bodytrack 0;vr_perf_record 1;wait10")
     frames = block_frames(live, hz)
     for name in scenes:
-        scale, before, level, after = SCENES[name]
-        fixed = "" if live else f"vr_render_scale {scale};"
+        default, before, level, after = SCENES[name]
+        fixed = "" if dynamic else f"vr_render_scale {default if scale is None else scale};"
         pause = "" if live else "pause;"
         s.append(f"{SEED};{fixed}{before}map {level};wait240;god 1;notarget {int(not live)};vr_ao_finish;{after};vr_ao_finish;{pause}wait180")
         for k in range(BLOCKS):
@@ -369,9 +377,9 @@ def scene_rates(cols, blocks, scene):
 
 def mode_warning(v, scene, mode):
     warning = rate_warning(v, mode.get("hz"))
-    if warning or mode.get("live") or scene not in SCENES or "scale" not in v:
+    if warning or (mode.get("live") and mode.get("scale") is None) or scene not in SCENES or "scale" not in v:
         return warning
-    expected = SCENES[scene][0]
+    expected = mode.get("scale") or SCENES[scene][0]
     if v["scale"] != expected or "scale range" in v:
         actual = v.get("scale range", v["scale"])
         return f"requested fixed scale {expected}, measured {actual}"
@@ -431,7 +439,7 @@ def measure(out, scenes, **mode):
         raise RuntimeError(f"{out}: the eyes are black, and no GPU time says otherwise: {black}")
     runtime, clocks, temps, speeds = runtime_stats(out)
     res = {}
-    frames = block_frames(**mode)
+    frames = block_frames(mode.get("live"), mode.get("hz"))
     for s in scenes:
         per = {}
         for k in range(BLOCKS):
@@ -477,7 +485,7 @@ def about_launch(root, k, n):
 
 def refused(root, builds):
     """Why the label can't go on with these builds ({name: build.json's}); None: it can."""
-    defaults = {"pin": False, "live": False, "hz": None}
+    defaults = {"pin": False, "live": False, "hz": None, "scale": None}
     for d in sorted(os.listdir(root)):
         k, _, n = d.partition("_")
         if not k.isdigit() or not os.path.exists(f"{root}/{d}/numbers.json"):
@@ -535,7 +543,7 @@ def run(a):
     for n, path in apks.items():
         if not os.path.exists(path):
             sys.exit(f"no APK {path}")
-    mode = {key: getattr(a, key) for key in ("live", "hz") if getattr(a, key, None)}
+    mode = {key: getattr(a, key) for key in ("live", "hz", "scale") if getattr(a, key, None)}
     builds = {n: {"md5": md5(p), "scenes": scenes, "preset": md5(a.preset), "model": a.model, "pin": a.pin, **mode} for n, p in apks.items()}
     why = refused(root, builds)
     if why:
@@ -701,7 +709,8 @@ def main():
     r.add_argument("--pin", action="store_true", help="request CPU 4 and GPU 3, read the kernel GPU clock and restore previous levels")
     r.add_argument("--scenes", default=DEFAULT_SCENES, help="of " + ", ".join(SCENES))
     r.add_argument("--preset", help="graphics config (default Quest 3 72, or Quest 3 90 for --live at 90+ Hz)")
-    r.add_argument("--live", action="store_true", help="unpaused real time with dynamic resolution and AI")
+    r.add_argument("--live", action="store_true", help="unpaused real time with AI and by default dynamic resolution")
+    r.add_argument("--scale", type=float, help="hold this render scale in all scenes, including during --live")
     r.add_argument("--hz", type=int, choices=(72, 80, 90, 120), help="request native refresh with SpaceWarp off")
     r.add_argument("--serial", default=q.SERIAL, help="the headset (adb devices); the Quest 3 of this PC, or $ANDROID_SERIAL, if not given")
     r.add_argument("--model", default="Quest 3", help="what that headset must be (ro.product.model): Quest 3, Quest 3S, Quest Pro, Quest 2")
@@ -716,6 +725,8 @@ def main():
     t.set_defaults(f=report)
     a = p.parse_args()
     if a.cmd == "run":  # (quest_smoke's adb names the device by it, the lock's script by the variable)
+        if a.scale is not None and not 0.25 <= a.scale <= 2.0:
+            p.error("--scale must be between 0.25 and 2.0")
         if a.preset is None:
             rate = 90 if a.live and (a.hz or 72) >= 90 else 72
             a.preset = f"{BENCH}/quest_preset_quest3_{rate}.cfg"

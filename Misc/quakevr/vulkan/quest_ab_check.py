@@ -31,6 +31,23 @@ class QuestTiming(unittest.TestCase):
         self.assertIn("vr_dynres 0", frozen)
         self.assertEqual(frozen.count("pause"), len(scenes))
 
+    def test_live_fixed_scale(self):
+        for scale, hz in ((1.0, 120), (0.75, 90)):
+            mode = dict(live=True, hz=hz, scale=scale)
+            cmds = ab.script(["eone", "e1m2", "entrance"], f"{ab.BENCH}/quest_preset_quest3_90.cfg", **mode).splitlines()
+            self.assertIn("vr_fixed_frames 0", cmds)
+            self.assertIn("vr_dynres 0", cmds)
+            self.assertNotIn("vr_dynres 1", cmds)
+            self.assertNotIn("pause", cmds)
+            self.assertIn("notarget 0", cmds)
+            self.assertEqual(cmds.count(f"vr_render_scale {scale}"), 3)
+            self.assertIn("map e1m2", cmds)
+            self.assertEqual(ab.block_frames(True, hz), 8 * hz)
+            result = {"display Hz": hz, "scale": scale}
+            self.assertFalse(ab.mode_warning(result, "entrance", mode))
+            self.assertTrue(ab.mode_warning(result | {"scale": 0.55}, "entrance", mode))
+            self.assertTrue(ab.mode_warning(result | {"scale range": "0.5..1"}, "eone", mode))
+
     def test_long_frames_count(self):
         cols = {"xr_period": 0, "period": 1, "scale": 2, "xr_missed": 3}
         data = {"hub_0": [["11.111", "10", "0.75", "0"], ["11.111", "20", "0.65", "1"]],
