@@ -1,0 +1,12 @@
+# dents_alive: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". A living enemy keeps its flesh dents.
+title Dents on the living: an armed ogre and a plain one standing still, a sword in your hand
+map vrtesthall
+start 0 -288 25 90
+god
+notarget
+cvar vr_gore_dents 1
+cvar vr_agogre 0
+give "Knight's Sword" main
+spawnarmed monster_vr_ogre 14 8 90 0
+spawn monster_ogre 90 110
+hint Stab or cut the ogre ahead in the head: the dent and the blood stay as it stands, staggers and walks, and when it dies. The plain ogre on your left the same. They don't see you: type notarget in the console and they fight.
