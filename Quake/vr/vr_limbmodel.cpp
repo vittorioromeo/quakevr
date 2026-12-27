@@ -78,15 +78,16 @@ za::Vector<za::UniquePtr<KeptName>> keptNames;
     }
     return nullptr;
 }
-constexpr int   stripRows        = 32;   // the flesh strip under each skin (texels): its left square the cap's
-constexpr int   minStripRows     = 8;    // (less room under a tall skin: as many rows as fit, at least these)
-constexpr int   maxSkinHeight    = 480;  // Mod_LoadAliasModel's MAX_LBM_HEIGHT
-constexpr float capTexelsPerUnit = 2.5f; // the cap's flesh as fine as the body stump's (vr_glsl.h StumpFlesh's cells)
+constexpr int stripRows     = 32;  // the flesh strip under each skin (texels): its left square the cap's
+constexpr int minStripRows  = 8;   // (less room under a tall skin: as many rows as fit, at least these)
+constexpr int maxSkinHeight = 480; // Mod_LoadAliasModel's MAX_LBM_HEIGHT
+constexpr float capTexelsPerUnit = 2.5f; // the cap's flesh as fine as the body stump's (StumpFlesh in shaders/alias/functions.glsl)
 
-// The cut's flesh (the same recipe as the body stump's, vr_glsl.h StumpFlesh: keep them alike), after Quake's own gibs'
-// and heads' necks: mostly dark reds of the palette's blood ramp (64..79), blotches of brown meat and pale sinew, dark
-// pits, a few wet glints; the bone in its middle. `c` a texel (cell) in the flesh's 3D noise, `r` how far out of the
-// middle (0) to the rim (1). Palette colours (0..255): the skin takes the nearest (nearestPalette).
+// The cut's flesh (the same recipe as the body stump's, StumpFlesh in shaders/alias/functions.glsl: keep them alike),
+// after Quake's own gibs' and heads' necks: mostly dark reds of the palette's blood ramp (64..79), blotches of brown
+// meat and pale sinew, dark pits, a few wet glints; the bone in its middle. `c` a texel (cell) in the flesh's 3D noise,
+// `r` how far out of the middle (0) to the rim (1). Palette colours (0..255): the skin takes the nearest
+// (nearestPalette).
 [[nodiscard]] za::U32 fleshHash(int x, int y, int z)
 {
     za::U32 h = static_cast<za::U32>(x) * 73856093u ^ static_cast<za::U32>(y) * 19349663u ^

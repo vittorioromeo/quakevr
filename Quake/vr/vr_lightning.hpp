@@ -6,10 +6,10 @@
 // - Who sees it: each strike is drawn from its number by a hash, its time by the game's clock. In a game with others (and
 //   its demo) the hash starts from the map's name, so everyone there sees the same ones with nothing on the network
 //   (with the same weather.txt); alone each load has other ones. The studio's Strike Now is one's own.
-// - The light: the sky's shaders brighten the sky round the strike and draw the bolt (vr_glsl_flash.h), so it lies behind
+// - The light: the sky's shaders brighten the sky round the strike and draw the bolt (QvrSkyFlash in shaders/sky/flash.glsl), so it lies behind
 //   everything and at no depth of its own. The ground, the walls, the grass and the liquids take the flash where the
 //   rain's map (vr_rainmap.hpp) says the sky reaches, models where they stand: none of it under a roof. The Quest has no
-//   rain map in its world's shader (vr_glsl_wet.h): there the sky, the rain and the models flash, the ground doesn't.
+//   rain map in its world's shader (QVR_WET in shaders/world/world.frag): there the sky, the rain and the models flash, the ground doesn't.
 // - Comfort: never more than 3 flashes in any second, the light's top held (vr_glsl_flash.h), and the player's own
 //   vr_storm_flashes: 2 Full, 1 Soft (one slow swell, much dimmer, no flicker), 0 Off (no flash, no bolt; the thunder stays).
 // - A map without `lightning`: no strikes, every number 0, no shader takes the branch.

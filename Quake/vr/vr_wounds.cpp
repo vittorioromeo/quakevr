@@ -936,8 +936,9 @@ namespace
 // ----------------------------------------------------------------------------
 // The masks.
 
-// A brush model's box mask (a held prop's, `box`: an ammo or health box, an explosive box; vr_glsl.h's BoxWounds): six
-// cells, 3 x 2, a side of its box each, its largest side boxTexels texels across a cell (at most a third of a layer).
+// A brush model's box mask (a held prop's, `box`: an ammo or health box, an explosive box; BoxWounds in
+// shaders/world/world.frag): six cells, 3 x 2, a side of its box each, its largest side boxTexels texels across a cell
+// (at most a third of a layer).
 constexpr float boxTexels = 2.5f; // a unit (the monsters' skins' about 2)
 
 // Its skin's shape: the region of a layer its mask takes (the skin's size up to 256 on its longer side; a fine mask's:
@@ -1571,7 +1572,7 @@ void onLiquid(Mask& m, const Event& ev)
     m.liquid    = ev.extra == 1 ? 1 : 0;
 }
 
-// How far from its centre a splat can paint (vr_glsl_alias.h QVR_WOUND_PAINT_FS): a burn's and a blast's radius; a
+// How far from its centre a splat can paint (shaders/alias/wound_paint.frag): a burn's and a blast's radius; a
 // wound's drops (2.22 radii, drawn out along it), its depth and its run. The other shapes' (liquids, rain): no end.
 [[nodiscard]] float splatReach(const Splat& s)
 {

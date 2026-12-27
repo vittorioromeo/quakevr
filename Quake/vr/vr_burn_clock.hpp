@@ -5,8 +5,8 @@ namespace qvr::burnfx
 {
 // burnall (his words 2026-12-13: "The new grass burning effects are awesome, can you make the moss and cobweb also use
 // that same effect?"): the one fire's timing, the grass's (vr_grassburn.cpp), the hanging moss's and the cobwebs'. Its
-// look is the shaders' one piece (vr_glsl.h QvrFireClock, QvrFireLight). Nothing in it is random: the same flame burns
-// the same way on every machine.
+// look uses QvrFireClock and QvrFireLight in shaders/ambient/fire_clock.glsl and shaders/ambient/fire_light.glsl.
+// Nothing in it is random: the same flame burns the same way on every machine.
 inline constexpr float FRONT_LOBES = 0.22f; // seconds the front is ahead or behind, by lobe (5 cells wide)
 inline constexpr float FRONT_CELL  = 0.07f; // ... and by cell
 // (a cobweb, thin and dry, and a hand or two across: a thread is gone in a fifth of a blade's time, and the front

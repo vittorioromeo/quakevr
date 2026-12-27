@@ -3543,12 +3543,12 @@ float rippleSpeed(int contents)
 // kMaxBlood; a new one inside a living one strengthens that one instead, and the weakest gives way when all are taken)
 // and put in each view's frame data: its centre, the surface's height, its radius now (spreading as the square root of
 // its age, 8 units to 60 over 20 seconds, bigger for more blood) and its strength now (fading out over
-// vr_water_blood_time). The liquid shaders (vr_glsl.h, LiquidBlood) mix a dark red into the surface there.
+// vr_water_blood_time). The liquid shaders (LiquidBlood in shaders/world/liquid.glsl) mix a dark red into the surface there.
 
 namespace
 {
 
-constexpr int   kMaxBlood         = 16; // vr_glsl.h's BloodAt
+constexpr int   kMaxBlood         = 16; // BloodAt in shaders/common/framedata.glsl
 constexpr float kMaxBloodStrength = 1.5f;
 
 struct BloodCloud

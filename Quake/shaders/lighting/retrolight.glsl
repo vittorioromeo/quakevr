@@ -1,4 +1,4 @@
-// QVR: retro lighting (vr/vr_retrolight.h). The pixel on its surface's grid, set by RetroLightBegin before any discard.
+// QVR: retro lighting. The pixel on its surface's grid, set by RetroLightBegin before any discard.
 vec2 RLTexel = vec2(0.0); // in Quake texels (the world: its lightmap's grid, as the texture's; models: the skin's)
 vec2 RLTexelDx = vec2(0.0), RLTexelDy = vec2(0.0); // its screen derivatives
 vec3 RLDs = vec3(0.0), RLDt = vec3(0.0); // world units a texel along the grid's s and t, on the surface

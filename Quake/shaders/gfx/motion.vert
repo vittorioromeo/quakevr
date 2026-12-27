@@ -6,7 +6,7 @@ QVR_BLOCK
 };
 #define MVP Mvps[QVR_VIEW]
 // State::prevFromNow's: the same triangles again into the eye's motion target alone (temporal::beginOwnMotion), their
-// texels as the scene's models write them (QVR_TEMPORAL_WRITE, vr_glsl.h; its block QVR_TEMPORAL_BLOCK's, binding 7).
+// texels as the scene's models write them (QVR_TEMPORAL_WRITE in common/temporal_out.glsl, TemporalBlock in common/temporal.glsl).
 #include "common/temporal.glsl"
 layout(location = 0) out vec4 PrevClip;
 void main()

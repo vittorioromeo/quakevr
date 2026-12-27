@@ -19,7 +19,7 @@
 // Water reflections (vr_water_reflections): another cube (6 x 128 x 128, RGBA16F, mipmapped) of the world round
 // the level water or slime nearest your eyes that you see from above, seen from just over its surface: the faces'
 // own textures, lit by the lightmaps, each texel's distance from the cube's centre in alpha. The liquid shaders
-// (vr_glsl.h, LiquidReflection) reflect it off the waves, following each reflected ray out to those distances (a
+// (LiquidReflection in shaders/world/liquid.glsl) reflect it off the waves, following each reflected ray out to those distances (a
 // reflection of where things are, not at infinity), on the faces at that height. Two cubes in turn, two faces a
 // frame into the one not read; once a frame for both eyes.
 

@@ -59,7 +59,7 @@ float GrassLuma(vec3 c)
 QVR_VIEW_IMAGE(QVR_VI_SHADOWS) sampler2DShadow ShadowAtlas;
 
 // How much of dynamic light i reaches pos (n: the floor's normal, the receiver's offset), 0..1: its shadow map read as
-// the world reads it (vr_glsl_lighting.h: SpotShadowAt for a spot's one tile, ShadowOffset + ShadowFace for six faces),
+// the world reads it (lighting/shadows.glsl: SpotShadowAt for a spot's one tile, ShadowOffset + ShadowFace for six faces),
 // a 2x2 filter; let through by its fading share as LightShadow
 float GrassShadow(int i, vec3 pos, vec3 n)
 {

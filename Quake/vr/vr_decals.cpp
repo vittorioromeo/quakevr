@@ -2302,7 +2302,7 @@ double expire()
 // Drawn in the world's shader (shaders/world/decals.glsl), with or without retro textures (as meshes over it,
 // vr_decals_world 0, until 2026-11-02; the brush entities' marks still are: drawEntityDecals).
 
-// What the shader reads (vr_glsl.h's Decal): one a mark, in the ring's order.
+// What the shader reads (Decal in shaders/world/decals.glsl): one a mark, in the ring's order.
 struct WorldDecal
 {
     glm::vec4 centre; // xyz, w its cell
@@ -4080,9 +4080,9 @@ extern "C" void VR_WorldMarkedSurfaces(unsigned* bits, int words)
     }
 }
 
-// R_SetupView: the carved marks' settings (DecalCarve, vr_glsl.h's CarveAt): the depth's multiplier (0: off, flat), the
-// rim's, the most steps a ray takes + 128 x the style (vr_decal_carve_style: 0 smooth, 1 retro, 2 faceted, 3 retro on
-// retro textures' blocks, else smooth), the distance past which they are flat.
+// R_SetupView: the carved marks' settings (DecalCarve, CarveAt in shaders/world/decals.glsl): the depth's multiplier
+// (0: off, flat), the rim's, the most steps a ray takes + 128 x the style (vr_decal_carve_style: 0 smooth, 1 retro, 2
+// faceted, 3 retro on retro textures' blocks, else smooth), the distance past which they are flat.
 extern "C" void VR_DecalCarveFrame(float out[4])
 {
     using namespace qvr;
@@ -4094,8 +4094,8 @@ extern "C" void VR_DecalCarveFrame(float out[4])
     out[3] = za::max(vr_decal_carve_fade.value, 16.f);
 }
 
-// R_SetupView: wet/glossy blood decal sheen (BloodSheen, vr_glsl_world.h): x permanent min sheen, y fresh max sheen,
-// z seconds for live blood to settle from max to min, w enabled.
+// R_SetupView: wet/glossy blood decal sheen (BloodSheen, shaders/world/world.frag): x permanent min sheen, y fresh max
+// sheen, z seconds for live blood to settle from max to min, w enabled.
 extern "C" void VR_BloodSheenFrame(float out[4])
 {
     using namespace qvr;
@@ -4112,7 +4112,7 @@ extern "C" void VR_BloodSheenFrame(float out[4])
     out[3] = 1.f;
 }
 
-// R_SetupView: how much the blood follows the textures' relief (BloodInfo.y, BloodRelief in vr_glsl_world.h).
+// R_SetupView: how much the blood follows the textures' relief (BloodInfo.y, BloodRelief in shaders/world/world.frag).
 extern "C" float VR_BloodReliefFrame(void)
 {
     return za::clamp(vr_gore_relief.value, 0.f, 2.f);

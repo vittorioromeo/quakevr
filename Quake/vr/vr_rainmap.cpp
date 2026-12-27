@@ -73,7 +73,7 @@ struct Cell
     za::I16 top0{NONE_TOP}, bottom0{NONE_BOTTOM}, top1{NONE_TOP}, bottom1{NONE_BOTTOM};
 };
 
-// What the wet ground's shader (vr_glsl_wet.h WetReach) can find in any cell it looks at from a place in this one, in
+// What the wet ground's shader (WetReach in shaders/world/world.frag) can find in any cell it looks at from a place in this one, in
 // height steps: below `low` none is rained on, from `high` on every one is. `high` is kept negative (widening is a min).
 struct Reach
 {

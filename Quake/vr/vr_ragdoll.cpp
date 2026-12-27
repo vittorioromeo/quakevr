@@ -1434,7 +1434,7 @@ const Rig* stumpLook(int num, float out[4])
         return nullptr;
     }
     // Each cut bone's thickness at its cut: its rest vertices' mean distance from its axis, over the third of it by its
-    // joint (the parent's ring the cone closes; vr_glsl.h StumpFlesh). Their mean, a little past it.
+    // joint (the parent's ring the cone closes; StumpFlesh in shaders/alias/functions.glsl). Their mean, a little past it.
     za::U32 bits = 0;
     float   sum  = 0.f;
     int     n    = 0;

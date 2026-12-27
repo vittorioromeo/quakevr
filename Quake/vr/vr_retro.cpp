@@ -1,4 +1,4 @@
-// vr_retro.cpp -- see vr_retro.hpp (the settings, the overrides) and vr_retro.h (the shaders' side).
+// vr_retro.cpp -- see vr_retro.hpp (the settings, the overrides) and shaders/common/retro.glsl (the shaders' side).
 
 #include "q_types.h"
 #include "cvar_type.h"

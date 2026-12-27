@@ -111,7 +111,7 @@ void main()
 	vec3 dpdx = dFdx(in_pos), dpdy = QVR_DFDY(in_pos); // QVR: for the normal map (before any discard)
 	vec3 drdx = dFdx(in_restpos), drdy = QVR_DFDY(in_restpos); // QVR: the rest pose's, for the flesh dents' bowls (DentBump)
 	vec2 duvdx = dFdx(uv), duvdy = QVR_DFDY(uv);
-	if (RetroLight[5].z > 0.) // QVR: retro lighting (vr_retrolight.h): the skin's grid, in its Quake texels (Retro.w: their share of the texture's)
+	if (RetroLight[5].z > 0.) // QVR: retro lighting (lighting/retrolight.glsl): the skin's grid, in its Quake texels (Retro.w: their share of the texture's)
 	{
 		vec4 rl_r = instances[in_instance].Retro;
 		vec2 rl_size = vec2(textureSize(Tex, 0)) * (rl_r.w > 0.0 ? rl_r.w : 1.0);
@@ -146,7 +146,7 @@ void main()
 			uv = ParallaxUV(NormalTex_, uv, duvdx, duvdy, dpdx, dpdy, n, in_pos, pdepth, in_pdepth < 0. ? max(Parallax.z, 8.0) : max(Parallax.z * 0.5, 4.0), vec4(0.));
 	}
 #endif // parallax occlusion mapping on the skin's heights
-	if ((QVR_SETTINGS & QVR_NO_RETRO) == 0u && RetroInfo.x > 0.0 && in_retroset >= 0.5) // QVR: retro textures (vr_retro.h)
+	if ((QVR_SETTINGS & QVR_NO_RETRO) == 0u && RetroInfo.x > 0.0 && in_retroset >= 0.5) // QVR: retro textures (common/retro.glsl)
 	{
 		vec4 retro = instances[in_instance].Retro;
 		RetroBegin(in_retroset, retro.y > 0.0 ? retro.yz : vec2(textureSize(Tex, 0)), duvdx, duvdy, dpdx, dpdy, normalize(cross(dpdx, dpdy)));

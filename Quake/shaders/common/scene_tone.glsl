@@ -1,7 +1,7 @@
 // The colour the world, the liquids and the models write (after the frame data, which holds SceneTone): clamped at
 // SceneTone.x (1, or the float scene's top), or, negative, drawn straight into the eye's 8-bit image (with
 // the Quest's fixed foveation): times the exposure (-SceneTone.x), rolled off with the post-process's tone curve
-// (QvrTonemap, vr_tonemap.h, with vr_tonemap.hpp's knee 0.8 and white point 4: w = 16) instead of clipping at 1.
+// (QvrTonemap in common/tone.glsl, with vr_tonemap.hpp's knee 0.8 and white point 4: w = 16) instead of clipping at 1.
 vec3 QvrSceneTone(vec3 c)
 {
 	if (SceneTone.x >= 0.0)

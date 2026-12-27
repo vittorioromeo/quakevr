@@ -1,6 +1,6 @@
 // vr_geomod_draw.cpp -- the carved world's boxes for the renderer (vr_geomod.hpp; DEFORMATION.md "Path 3"): inside a
 // promoted box the world's own faces give way to the runtime brushes promoted from them, so the solid world's shaders
-// discard the world's fragments there (QVR_WORLD_HOLES_DISCARD, vr_glsl_surface.h). The boxes' buffer is uploaded when
+// discard the world's fragments there (shaders/world/holes_discard.glsl). The boxes' buffer is uploaded when
 // they change (geomod::version) and bound before the world's draws (r_world.c) and the shadow casters' (vr_lighting.cpp).
 // (Was the world holes' buffer, Path 2's spheres, before geomodflag removed them: the branch parked/worldholes.)
 

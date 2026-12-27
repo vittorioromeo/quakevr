@@ -321,10 +321,11 @@ void registerCommands()
 
 } // namespace qvr::gusts
 
-// The frame data's Wind (vr_glsl.h): 0 xy the map's middle, z the most a place is late (0: no gusts), w the last frame's
-// seconds; each gust two: xy its way times its strength, z seconds since it began at the middle, w one over its length;
-// xy its front's seconds late a unit along; then what the readers do with it: 2.zw the grass's bend (radians) and the
-// moss's, 4.zw the boughs' swing in a calm and in a gust; 5 xy the dust carried along (units), z the boughs' clock.
+// The frame data's Wind (shaders/common/framedata.glsl): 0 xy the map's middle, z the most a place is late (0: no
+// gusts), w the last frame's seconds; each gust two: xy its way times its strength, z seconds since it began at the
+// middle, w one over its length; xy its front's seconds late a unit along; then what the readers do with it: 2.zw the
+// grass's bend (radians) and the moss's, 4.zw the boughs' swing in a calm and in a gust; 5 xy the dust carried along
+// (units), z the boughs' clock.
 extern "C" void VR_WindFrame(float out[6][4])
 {
     using namespace qvr;

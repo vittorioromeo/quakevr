@@ -9,10 +9,10 @@
 // slot up. A mark that has settled (vr_decals.cpp: shown, spread and darkened) is drawn once into each page
 // under it on the GPU, multiplied in as the live marks multiply what is under them, and leaves the live ring: the live
 // cap (vr_decal_max) no longer limits what stays. The world's shader reads the layer before the texture's light
-// (QVR_PERMDECAL_FUNCTIONS, vr_glsl.h): a page table lookup and one filtered read a pixel, whatever the number of
-// marks. A brush model's faces are laid out in its own space, so a mark on a door moves with it (baked at once: the
-// live marks are the static world's). Not on sky, liquids or fences, nor on the boxes made in the game (vr_brushes.cpp:
-// their marks stay live) or the models of their own files (b_*.bsp items: one model for every box).
+// (PermDecalsLook in shaders/world/permdecals.glsl): a page table lookup and one filtered read a pixel, whatever the
+// number of marks. A brush model's faces are laid out in its own space, so a mark on a door moves with it (baked at
+// once: the live marks are the static world's). Not on sky, liquids or fences, nor on the boxes made in the game
+// (vr_brushes.cpp: their marks stay live) or the models of their own files (b_*.bsp items: one model for every box).
 //
 // What was baked is kept as a list of stamps (each mark in its model's space), for the saves to bake again.
 
@@ -40,7 +40,7 @@ struct Stamp
     int       model;
 };
 
-// Whether `cell` of the marks' atlas is blood (merged with other blood, wet: vr_glsl_world.h's DecalsAt has the same test).
+// Whether `cell` of the marks' atlas is blood (merged with other blood, wet: DecalsAt in shaders/world/decals.glsl has the same test).
 [[nodiscard]] constexpr bool isBloodCell(int cell)
 {
     return cell >= 0 && (cell < 8 || (cell >= 16 && cell <= 28) || cell >= 31);

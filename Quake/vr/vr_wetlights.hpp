@@ -1,4 +1,4 @@
-// vr_wetlights.hpp -- the lights mirrored on wet ground (vr_weather.hpp, vr_glsl_wet.h): which, and how strongly.
+// vr_wetlights.hpp -- the lights mirrored on wet ground (vr_weather.hpp, WetLights in shaders/ambient/rainmap.glsl): which, and how strongly.
 //
 // - The sun or moon, the map's lights, and the torches: a torch that can be taken off its wall has its reflection where
 //   its flame is (on its wall, in a hand, thrown, on the ground), as bright as its fire, and none once it is out.

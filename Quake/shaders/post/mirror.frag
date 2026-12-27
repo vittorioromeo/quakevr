@@ -99,7 +99,7 @@ void main()
         c = QvrTonemap(c * Tone.x, Tone.yz);
     if(SlowLook.x > 0.0)
     {
-        // The headset's look (vr_glsl.h), centred on this camera's rectangle, regardless of its resolution or FOV.
+        // The headset's look (post/grade_dither.glsl), centred on this camera's rectangle, regardless of its resolution or FOV.
         float luma = dot(c, vec3(0.299, 0.587, 0.114));
         c = mix(c, vec3(luma), SlowLook.x * SlowLook.y);
         c *= mix(vec3(1.0), SlowTint, SlowLook.x);

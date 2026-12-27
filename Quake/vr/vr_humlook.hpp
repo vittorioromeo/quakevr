@@ -100,8 +100,8 @@ void instanceRows(const struct entity_s* e, float rows[4][4]);
 // tunables on top (Body > Clothes in Colour): vr_clothes_saturation (times his saturation), vr_clothes_lightness (the
 // shifted lightness times it), vr_clothes_sat_floor (the floor, 0.4 as made).
 inline constexpr float clothesLightReach = 0.85f; // (lightness 1 or 0: 85% of the way to white or black, details kept)
-// The shader's HumHue (vr_glsl_alias.h) on the CPU: `c` hue-shifted by `p` (hue 0..1, saturation factor, lightness,
-// floor); `q` the strength and the lightness's factor.
+// The shader's HumHue (shaders/alias/alias.frag) on the CPU: `c` hue-shifted by `p` (hue 0..1, saturation factor,
+// lightness, floor); `q` the strength and the lightness's factor.
 void humHue(const float c[3], const float p[4], const float q[2], float out[3]);
 // clothhue (vr_playercolour.cpp clothesRows): `e`'s rows hue-shifting a player body's clothes (Quake VR's body, id's
 // player.mdl: the player key's mask) to `hsl` (hue degrees, saturation, lightness as above; `rgb` his colour at its

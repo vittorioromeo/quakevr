@@ -4,9 +4,9 @@
 // and multiply what is drawn there (gfx::Blend::Modulate's way), so the wood's own texture, light, shadows and fog show
 // through. The letters are Quake's console font as the player's game has it (conchars, from gfx.wad or a mod's), square
 // steps and all: a picture of distances to their edges is made from it when first needed (makeFont). The shader
-// (vr_carvedtext_glsl.h) takes a groove's depth from that, walks the eye's ray into it, and lights its walls from where
-// the map's lights near it are (and the moving ones: shots, the flashlight), against the flat surface's light. Any text
-// at any time: nothing is drawn ahead, a change of text is other squares.
+// (shaders/ambient/carvedtext.frag) takes a groove's depth from that, walks the eye's ray into it, and lights its walls
+// from where the map's lights near it are (and the moving ones: shots, the flashlight), against the flat surface's
+// light. Any text at any time: nothing is drawn ahead, a change of text is other squares.
 //
 // Where: a text's `pos` is on the surface, its `angles` face it, `box` the room the letters have there (units), `scale`
 // the largest size of a capital (8 units times it); the letters shrink until they fit the box. The text "{continue}" is

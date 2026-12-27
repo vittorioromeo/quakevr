@@ -1,4 +1,4 @@
-// the retro textures' reads (QVR_RETRO_GLSL, twice: QVR_SAMPLER_TWINS)
+// the retro textures' reads (sampler form from common/texture_form.glsl)
 vec4 RetroTap(QVR_S tex, vec2 cell, float lod, bool quant)
 {
 	vec4 c = textureLod(QVR_T(tex), QVR_UV((cell + 0.5) / RetroGrid), lod);

@@ -1,6 +1,6 @@
 // vr_water.hpp -- liquids: water, slime, lava and teleports less flat, and the view with your head in them.
 //
-// The surfaces (vr_glsl.h, LIQUID_FUNCTIONS; both of Ironwail's liquid programs, lit and unlit water): waves as a
+// The surfaces (shaders/world/liquid.glsl; both of Ironwail's liquid programs, lit and unlit water): waves as a
 // sum of sines in the world (in the normal, the texture's warp and the refraction), and with vr_water_geo_waves long
 // swells that move the geometry too (the world's level liquid faces cut into a grid as a map loads, their vertices
 // raised in the vertex shaders, held still at the walls: vr_water.cpp's mesh, drawn by r_world.c), a fresnel term
@@ -157,11 +157,11 @@ void               testForceFloodBuild(int delayMs);
 // LiquidRipples). `seconds`: how soon it dies down to a third (0: vr_water_ripple_decay; a raindrop's: sooner).
 void addRipple(const glm::vec3& at, float strength, float seconds = 0.f);
 
-// Blood in the liquids (vr_water_blood; vr_glsl.h, LiquidBlood): blood let at `at`, `amount` of it (1 a hard hit's,
-// 1.5 at most), leaves a cloud spreading and fading on the surface of the water or slime it is in (up to it, 192 units
-// at most) or falls onto (`above` units at most below `at`; 0: none). False: no liquid there (nothing done); true:
-// in or over one (a cloud added, or none: lava, too deep, a teleport). A few point tests (CL_PointContents' leaf walk).
-// surfaceZ: the surface's height, when one was found.
+// Blood in the liquids (vr_water_blood; LiquidBlood in shaders/world/liquid.glsl): blood let at `at`, `amount` of it (1
+// a hard hit's, 1.5 at most), leaves a cloud spreading and fading on the surface of the water or slime it is in (up to
+// it, 192 units at most) or falls onto (`above` units at most below `at`; 0: none). False: no liquid there (nothing
+// done); true: in or over one (a cloud added, or none: lava, too deep, a teleport). A few point tests
+// (CL_PointContents' leaf walk). surfaceZ: the surface's height, when one was found.
 bool addBlood(const glm::vec3& at, float amount, float above = 24.f, float* surfaceZ = nullptr);
 // ... a cloud with its surface already known (`surface` on it: the wounds' waterline).
 void addBloodAt(const glm::vec3& surface, float amount);

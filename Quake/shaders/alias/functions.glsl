@@ -20,14 +20,14 @@ vec3 ModelDynamicLights(vec3 n, vec3 bumped, vec3 baked, out float ownShade, out
 	uvec2 clusterdata = offtiles ? uvec2(NumLights >= 32u ? ~0u : (1u << NumLights) - 1u, NumLights >= 64u ? ~0u : NumLights > 32u ? (1u << (NumLights - 32u)) - 1u : 0u) : QVR_LOAD_CLUSTER(cluster_coord).xy;
 	if ((clusterdata.x | clusterdata.y) == 0u)
 		return vec3(0.);
-	vec3 pos = RetroLightAt(in_pos + EyePos, RetroLight[5].y); /* QVR: or its retro lighting block's (vr_retrolight.h) */
+	vec3 pos = RetroLightAt(in_pos + EyePos, RetroLight[5].y); /* QVR: or its retro lighting block's (lighting/retrolight.glsl) */
 	vec3 spos = RetroShadowAt(in_pos + EyePos, pos); /* ... where the shadows are looked up */
 	bool darkplaces = (QVR_SETTINGS & QVR_NO_DLIGHT_FALLOFF) == 0u && (ShadowFlags & 16u) != 0u;
 	float unit = (ShadowFlags & 32u) != 0u ? 1.0 / 128.0 : BatchFog.w < 0. ? 2.0 / 200.0 : 1.0 / 200.0; // the sign of BatchFog.w: overbright models
 	float angleScale = darkplaces ? 1.0 : 2.0; // LightAngle doubles the lit part (over its ambient 0.3)
 	vec3 toEye = normalize(EyePos - pos);
 	vec3 total = vec3(0.);
-	// LightShadow, LightAngle(DP) and LightSpecular (SHADOW_FUNCTIONS) inlined, the light's distance and direction
+	// LightShadow, LightAngle(DP) and LightSpecular (lighting/shadows.glsl) inlined, the light's distance and direction
 	// worked out once for all three (and the direction to the eye once for all lights)
 	for (uint i = 0u, ofs = 0u; i < 2u; i++, ofs += 32u)
 	{

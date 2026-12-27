@@ -12,10 +12,10 @@ QVR_BUFFER(6) readonly buffer CmdCallBuffer { uint cmd_call[]; };
 #include "world/instances.glsl"
 #include "world/vertex.glsl"
 #include "world/liquid_swell.glsl"
-#include "common/zfix.glsl" // gl_zfix's push back (vr_glsl.h)
+#include "common/zfix.glsl" // gl_zfix's push back (QVR_ZFixDepth)
 layout(location=5) in vec3 in_surfacecentre; // QVR: BSP teleporter visual scaling pivot
 layout(location=4) in float in_swellpin; // QVR: the geometric waves' mesh (vr/vr_water.cpp); 0 elsewhere (unset)
-// the world vertex shader's permanent decals (QVR_PERMDECAL_FUNCTIONS): their attribute and outputs
+// the world vertex shader's permanent decals (world/permdecals.glsl): their attribute and outputs
 #if !QVR_NOMARKS
 layout(location=6) in vec4 in_grime; // QVR: the permanent decals' layer (glvert_t.grime): the texel on its face, the face's first page, its pages (across + 4096 down; 0: none)
 layout(location=5) out vec2 out_grime; // QVR
@@ -106,7 +106,7 @@ layout(location=4) out vec3 out_boxpos; // QVR: a held prop's blood (BoxWounds):
 layout(location=13) flat out vec4 out_wound; // QVR: its box mask (Instance.wound)
 layout(location=14) flat out vec4 out_retro; // QVR: retro textures (vr_retro.h): xy the texture's Quake size, z the set
 #if !defined(QVR_QUEST) && MODE != 2
-	layout(location=16, component=2) flat out vec2 out_puddle; // QVR: the water's level on it (vr/vr_puddles.cpp, vr/vr_glsl_wet.h)
+	layout(location=16, component=2) flat out vec2 out_puddle; // QVR: the water's level on it (vr/vr_puddles.cpp, WetPool in world/world.frag)
 #endif
 #if MODE == WORLDSHADER_WATER
 // the world vertex shader's Quake VR outputs
@@ -208,7 +208,7 @@ void main()
 	out_glow = instance.glow; // QVR
 	out_pdepth = instance.parallax * call.extmat.w; // QVR
 	out_uvclamp = call.uvclamp; // QVR
-#if !defined(QVR_QUEST) && MODE != 2 // the wet ground's puddles (vr/vr_glsl_wet.h)
+#if !defined(QVR_QUEST) && MODE != 2 // the wet ground's puddles (WetPool in world/world.frag)
 	out_puddle = call.puddle.xy;
 #endif
 	out_detail = call.detail; // QVR

@@ -5495,7 +5495,7 @@ float powerupGlowCode(const PowerupLook& look, bool body)
 {
     // (the body less: seen from inside, its edges are all round the view)
     const float strength = look.level > 0.f ? za::min(look.level * (body ? 0.3f : 0.6f), 1.f) : 0.f;
-    return strength > 0.f ? -2.f - 2.f * look.code - strength : 0.f; // (vr_glsl.h QVR_ALIAS_FS_GLOW decodes it)
+    return strength > 0.f ? -2.f - 2.f * look.code - strength : 0.f; // (shaders/alias/alias.frag decodes in_glow)
 }
 
 PowerupLook powerupLookOf(int items)

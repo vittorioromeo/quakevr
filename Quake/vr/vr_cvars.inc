@@ -1957,7 +1957,7 @@ QVR_CVAR(vr_glove_saturation, "0.45", CVAR_ARCHIVE)   // saturation (0 grey .. 1
 QVR_CVAR(vr_glove_lightness, "0.2", CVAR_ARCHIVE)     // and lightness (0 black, 0.5 the full colour, 1 white); the hand's own shading kept
 QVR_CVAR(vr_glove_thickness, "2.25", CVAR_ARCHIVE)       // their leather's thickness in mm (0..4): a shell over the hand (vr_handrig.cpp gloveShells) pushed out by it, its edge a wall down to the skin; 0 painted on the skin only
 QVR_CVAR(vr_glove_paint, "1", CVAR_ARCHIVE)         // their painted leather (progs/hand_rig_0N_00_glove*.png, make_glove_paint.py; docs/vr-port/GLOVES.md): worn knuckles, creases, stitches; 0 the plain leather
-QVR_CVAR(vr_glove_retro, "1", CVAR_ARCHIVE)          // Quake's look for the gloves' leather (vr_glsl_alias.h LeatherSteps): its texels as blocks (the skin's grid, ~1.3 a mm), each on a palette ramp's 16 colour steps in the chosen hue, dithered per texel; 0 smooth (finer detail, a pebbled grain up close)
+QVR_CVAR(vr_glove_retro, "1", CVAR_ARCHIVE)          // Quake's look for the gloves' leather (LeatherSteps in shaders/alias/functions.glsl): its texels as blocks (the skin's grid, ~1.3 a mm), each on a palette ramp's 16 colour steps in the chosen hue, dithered per texel; 0 smooth (finer detail, a pebbled grain up close)
 QVR_CVAR(vr_glove_relief, "1.25", CVAR_ARCHIVE)        // the painted leather's relief (a normal map made from _glove_height as it loads): stitches, seams, creases, grain in the light; 0 flat, 1 as the bracers', up to 2
 QVR_CVAR(vr_nails, "0", CVAR_ARCHIVE)                 // painted nails on the jointed hands (progs/hand_rig_0N_00_nails.png, make_nail_mask.py; docs/vr-port/GLOVES.md): full gloves cover them, fingerless ones show them
 QVR_CVAR(vr_nail_hue, "355", CVAR_ARCHIVE)            // the polish's colour: hue in degrees (0 red, 330 pink, 270 violet, 210 blue),
@@ -2796,7 +2796,7 @@ QVR_CVAR(vr_shadow_atlas, "8192", CVAR_ARCHIVE)        // shadow map atlas size 
 QVR_CVAR(vr_shadow_atlas_grow, "1", CVAR_ARCHIVE)   // the shadow atlases start small (64 MB, one row of map light slots) and grow as the map's lights need them, until the next map; 0: their full size at once (352 MB at the defaults)
 QVR_CVAR(vr_shadow_stats, "0", CVAR_NONE)            // print what is shadowed and the GPU time, once a second; 2: also each frame, every shadowed light and its shadow's strength
 QVR_CVAR(vr_shadow_layered, "1", CVAR_NONE)            // shadow casters drawn once per light into all the faces they reach (needs GL_ARB_shader_viewport_layer_array or the AMD/NV one, else 0), 0 once per face (Debug > Profiling; vr_shadow_layered_check)
-// Retro lighting (vr_retrolight.cpp, vr_retrolight.h; Graphics > Retro Lighting; archive/ROUND21.md "Retro lighting"): Quake's coarse light, fixed to the surfaces (no swimming in VR)
+// Retro lighting (vr_retrolight.cpp, shaders/lighting/retrolight.glsl; Graphics > Retro Lighting; archive/ROUND21.md "Retro lighting"): Quake's coarse light, fixed to the surfaces (no swimming in VR)
 QVR_CVAR(vr_retrolight, "1", CVAR_ARCHIVE)                  // the switch for all of it
 QVR_CVAR(vr_retrolight_spacing, "1", CVAR_ARCHIVE)          // the light levels' spacing: 0 even in light (Quake's colormap: the shade crushed to black at few levels), 1 even in brightness
 QVR_CVAR(vr_retrolight_edge_soft, "1", CVAR_ARCHIVE)        // the blocks' edges (lightmap, dynamic lights, shadows), pixels wide (0: nearest, crawls)
@@ -3159,7 +3159,7 @@ QVR_CVAR(vr_water_wobble, "1", CVAR_ARCHIVE)          // ... and a slow wobble o
 QVR_CVAR(vr_water_geo_waves, "1", CVAR_ARCHIVE)       // real waves: the level liquid surfaces cut into a grid whose vertices rise and fall with long swells
 QVR_CVAR(vr_water_geo_amplitude, "8", CVAR_ARCHIVE)   // ... their height in units (water's; lava's more, slime's less)
 QVR_CVAR(vr_water_foam, "1", CVAR_ARCHIVE)            // shoreline foam where water meets walls, steps and things standing in it (slime: a scum, lava: a hot rim): 0 off .. 2, every liquid's
-// Each liquid's foam (vr_water.cpp foamLook, vr_glsl.h LiquidFoam; archive/ROUND22.md, "Shoreline foam: per liquid, breathing,
+// Each liquid's foam (vr_water.cpp foamLook, LiquidFoam in shaders/world/liquid.glsl; archive/ROUND22.md, "Shoreline foam: per liquid, breathing,
 // particles"): water's vr_water_foam_*, lava's vr_lava_foam_*, slime's vr_slime_foam_* (teleports have none).
 QVR_CVAR(vr_water_foam_on, "1", CVAR_ARCHIVE)         // water's foam: 1 on, 0 off
 QVR_CVAR(vr_water_foam_opacity, "0.5", CVAR_ARCHIVE)  // ... how opaque it is (0..1.5, times)

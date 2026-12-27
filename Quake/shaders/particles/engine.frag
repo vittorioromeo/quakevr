@@ -7,7 +7,7 @@ layout(location=1) in vec4 in_color;
 layout(location=2) in vec3 in_pos;
 
 #include "particles/engine_block.glsl"
-#include "common/retro.glsl" // retro textures (vr/vr_retro.h)
+#include "common/retro.glsl" // retro textures (RetroBegin)
 
 #define OIT_OUTPUT_OUTPUT_NAME out_fragcolor
 #include "common/oit_output.glsl"

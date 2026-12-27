@@ -57,7 +57,7 @@ namespace
 {
 
 // A page's own texels across, its slot's (a texel of its neighbours' round it: the bilinear filter's), the mip levels
-// baked (32 to 4 texels a slot). QVR_PERMDECAL_FUNCTIONS (vr_glsl.h) has them too.
+// baked (32 to 4 texels a slot). shaders/world/permdecals.glsl has them too.
 constexpr int pageTexels = 30;
 constexpr int slotTexels = 32;
 constexpr int levels     = 4;

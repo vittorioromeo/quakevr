@@ -109,7 +109,7 @@ using namespace qvr;
 namespace
 {
 
-// Must match SHADOW_FUNCTIONS in vr_glsl.h.
+// Must match SHADOW_NEAR and SHADOW_BORDER in shaders/lighting/shadows.glsl.
 constexpr float shadowNear   = 1.f;
 constexpr float shadowBorder = 4.f;
 
@@ -192,7 +192,7 @@ int cubeViews(glm::vec2 origin, float size, ShadowView out[6])
     return 6;
 }
 
-// A spot light's frame: must match SpotShadowAt in vr_glsl_lighting.h and GrassShadow in gl_shaders.h.
+// A spot light's frame: must match SpotShadowAt in shaders/lighting/shadows.glsl and GrassShadow in shaders/ambient/grass.vert.
 void spotFrame(const glm::vec3& dir, glm::vec3& right, glm::vec3& up)
 {
     right = glm::normalize(glm::cross(dir, za::abs(dir.z) < 0.9f ? glm::vec3{0.f, 0.f, 1.f} : glm::vec3{1.f, 0.f, 0.f}));
@@ -3206,7 +3206,7 @@ extern "C" float VR_SpotCone(const gpulight_t* l, const float point[3])
 }
 
 // C5f (QUEST_OPTIMISATIONS.md 6zq): r_alias.c, your body under vr_gl_alias_body 2: a light's share at a point as the
-// models' per-pixel loop gives it (vr_glsl_alias.h ModelDynamicLights, the plain loop: DarkPlaces' falloff or Quake's,
+// models' per-pixel loop gives it (ModelDynamicLights in shaders/alias/functions.glsl, the plain loop: DarkPlaces' falloff or Quake's,
 // its spot cone), a surface facing it (no angle term), so the flat add is as bright as the per-pixel light it stands in
 // for. overbright: gl_overbright_models (the loop's unit for Quake's falloff, as the shader's Fog.w sign).
 extern "C" float VR_DlightFlatLit(const gpulight_t* l, const float point[3], int overbright)
@@ -3390,7 +3390,8 @@ extern "C" void VR_PushMapLights(void)
     }
     if (vr_shadow_maplight_models.value)
     {
-        flags |= 256u; // the map lights' shadows of moving things on the models' own light too (vr_glsl_alias.h, propshadow)
+        flags |= 256u; // the map lights' shadows of moving things on the models' own light too (ModelDynamicLights in
+                       // shaders/alias/functions.glsl, propshadow)
     }
     r_framedata.shadowflags = static_cast<int>(flags);
     // Lightmap contrast about Quake's full light (a lightmap value of a half, before the doubling):
@@ -3406,7 +3407,7 @@ extern "C" void VR_PushMapLights(void)
     r_framedata.ambient[0] = lighting::ambientFloor();
     r_framedata.ambient[1] = lighting::lightCap(); // the ceiling of the baked light (vr_light_cap; 0 off) and how softly it is reached
     r_framedata.ambient[2] = lighting::lightCapSoft();
-    r_framedata.ambient[3] = weather::wetGate(); // the wet look where rain reaches (vr_glsl_wet.h; 0: none)
+    r_framedata.ambient[3] = weather::wetGate(); // the wet look where rain reaches (shaders/world/world.frag; 0: none)
     // Parallax occlusion mapping on the world (the heights are in the normal maps' alpha): how deep, how far it
     // reaches, and the most steps along a ray.
     const bool parallax     = vr_parallax.value != 0.f && vr_normalmaps.value != 0.f;

@@ -5,7 +5,7 @@
 // What a liquid's own shader needs of it.
 #include "ambient/rainmap.glsl"
 #include "ambient/flash_open.glsl"
-#include "world/flash_liquid.glsl" // lightning on it (vr/vr_glsl_flash.h)
+#include "world/flash_liquid.glsl" // lightning on it (QvrLiquidFlash)
 
 layout(location=2) flat in float in_alpha;
 layout(location=1) in vec2 in_uv;

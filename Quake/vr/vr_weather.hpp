@@ -47,7 +47,7 @@ struct Weather
     float gust{0.f};   // 0..1: how strong its gusts of wind are (vr_wind.hpp; 0: none)
     float splash{1.f}; // splashes and rings, times
     float sound{1.f};  // how loud, times
-    float wet{0.f};    // 0..1: how wet what rain can reach looks (rain or not: a night after it); vr_glsl_wet.h
+    float wet{0.f}; // 0..1: how wet what rain can reach looks (rain or not: a night after it); shaders/world/world.frag
     float puddles{0.f};    // 0..1: how much water stands in the low parts of it
     float wetDark{-1.f};   // 0..0.95: how much darker stone and wood get wet (below 0: not set, vr_rain_wet_dark)
     float wetLights{-1.f}; // how strongly lights lie on wet ground, times (below 0: not set, vr_rain_wet_lights)

@@ -40,8 +40,8 @@ struct ViewSize
 };
 [[nodiscard]] ViewSize viewSize();
 
-// QvrViewUV's map (vr_viewuv_glsl.h) of a texture allocatedWidth x allocatedHeight of which the bottom left drawnWidth
-// x drawnHeight is read: drawn / allocated (exactly 1 when whole), half a texel, in its uv.
+// QvrViewUV's map (shaders/common/view_uv.glsl) of a texture allocatedWidth x allocatedHeight of which the bottom left
+// drawnWidth x drawnHeight is read: drawn / allocated (exactly 1 when whole), half a texel, in its uv.
 [[nodiscard]] glm::vec4 viewUvMap(int drawnWidth, int drawnHeight, int allocatedWidth, int allocatedHeight);
 
 // Whether a tint, blood or Quake's warp is still drawn over an eye's or the spectator camera's finished scene: its glow

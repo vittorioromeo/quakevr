@@ -10,7 +10,7 @@ QVR_BLOCK
 };
 #define Tex QVR_2D(Tex_)
 QVR_VIEW_IMAGE(QVR_VI_DISTANCES) sampler2DArray SceneDistances; // QVR: soft sprites (vr/vr_water.cpp's opaqueSceneDistances)
-#include "common/retro.glsl" // retro textures (vr/vr_retro.h)
+#include "common/retro.glsl" // retro textures (RetroBegin)
 
 layout(location=0) in vec2 in_uv;
 layout(location=1) in vec3 in_pos;

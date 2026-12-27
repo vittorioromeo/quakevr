@@ -26,7 +26,7 @@ QVR_VIEW_BLOCK(QVR_VB_FRAME) FrameDataUBO
 	vec4	FrameDetail;
 	vec4	SceneTone; // QVR: x the brightest models write (vr/vr_tonemap.cpp), yzw the force grab glow's colour
 	vec4	FrameWater3; // QVR: zw your own wounds' relief, burns' and blood's (vr/vr_wounds.cpp: vr_wounds_bump_burns, vr_wounds_bump_blood)
-	vec4	RetroLight[6]; // QVR: retro lighting (vr/vr_retrolight.h), as FRAMEDATA_BUFFER's
+	vec4	RetroLight[6]; // QVR: retro lighting (lighting/retrolight.glsl), as FRAMEDATA_BUFFER's
 	vec4	FrameRipple; // QVR: as FRAMEDATA_BUFFER's, up to the teleporters shown (QVR_BEHIND_SHOWN_GATE)
 	vec4	FrameRippleAt[32];
 	vec4	FrameRippleAmp[8];

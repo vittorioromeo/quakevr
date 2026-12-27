@@ -9,7 +9,7 @@
 QVR_VIEW_IMAGE(QVR_VI_SHADOWS) sampler2DShadow ShadowAtlas;
 QVR_VIEW_IMAGE(QVR_VI_SHADOWS_STATIC) sampler2DShadow ShadowStatic;
 
-#include "lighting/retrolight.glsl" // retro lighting (vr_retrolight.h)
+#include "lighting/retrolight.glsl" // retro lighting (RetroShadowQuant)
 #define SHADOW_NEAR 1.0
 #define SHADOW_BORDER 4.0
 // The faces' right and up (vr_lighting.cpp's cube views): +x (-y, z), -x (y, z), +y (x, z), -y (-x, z), +z (y, x), -z (-y, x).
@@ -213,7 +213,7 @@ float LightSpecular(vec3 n, float ndl, vec3 dir, vec3 toEye)
 // QVR: `axes` (models) makes t and b each of unit length, as a baker's tangent frame has them (Blender's): model
 // skins are rarely square (512 x 178), and scaled together, a slope along the long side came out a third as steep.
 #include "common/texture_form.glsl"
-// the bumped normal (SHADOW_FUNCTIONS, twice: QVR_SAMPLER_TWINS, vr_retro.h)
+// the bumped normal (sampler form from common/texture_form.glsl)
 vec3 BumpedNormalFrame(QVR_S tex, vec2 uv, vec2 duvdx, vec2 duvdy, vec3 dpdx, vec3 dpdy, vec3 n, float strength, bool axes)
 {
 	vec3 dp2perp = cross(dpdy, n);
@@ -230,7 +230,7 @@ vec3 BumpedNormalFrame(QVR_S tex, vec2 uv, vec2 duvdx, vec2 duvdy, vec3 dpdx, ve
 	}
 	else
 		k = inversesqrt(max(max(tt, bb), 1e-24));
-	vec4 s = RetroAux(tex, uv, duvdx, duvdy); // QVR: smooth, or the retro textures' blocks (vr_retro.h)
+	vec4 s = RetroAux(tex, uv, duvdx, duvdy); // QVR: smooth, or the retro textures' blocks (common/retro_samplers.glsl)
 	vec2 m = s.xy * 2.0 - 1.0; // x and y (RG8): z makes it unit length
 	float z = sqrt(max(1.0 - dot(m, m), 0.0025));
 	if (Parallax.w > 0. && s.z > 0.25) // QVR: RGBA maps keep z: the mip's averaged normal, shorter where the normals under it differ (SpecularAA)

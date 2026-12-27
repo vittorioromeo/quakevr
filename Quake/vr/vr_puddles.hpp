@@ -1,4 +1,4 @@
-// vr_puddles.hpp -- how high the water stands on each ground texture (a map's `puddles`; vr_weather.hpp, vr_glsl_wet.h).
+// vr_puddles.hpp -- how high the water stands on each ground texture (a map's `puddles`; vr_weather.hpp, WetPool in shaders/world/world.frag).
 //
 // A texel is wet by how far it lies under the water's level (wetness(), the shader's own sum). What level looks best is
 // each texture's own: high tiles need much, a low rock little. It looks best where wet and dry are mixed most within one

@@ -339,7 +339,7 @@ bool stormy()
 bool wantsMap()
 {
 #ifdef __ANDROID__
-    return false; // (the ES world's shader reads none: vr_glsl_wet.h)
+    return false; // (the Quest world shader omits QVR_WET in shaders/world/world.frag)
 #else
     return stormy() && vr_storm_flashes.value != 0.f;
 #endif
@@ -474,8 +474,9 @@ void registerCommands()
 
 } // namespace qvr::lightning
 
-// The frame data's Flash and Bolt (vr_glsl.h): 0 rgb the light on what lies open, w 1 where the rain's map can tell what
-// does; 1 xyz the way to the strike, w how much the sky lights up; 2 xy its way along the ground, z the bolt's strength.
+// The frame data's Flash and Bolt (shaders/common/framedata.glsl): 0 rgb the light on what lies open, w 1 where the
+// rain's map can tell what does; 1 xyz the way to the strike, w how much the sky lights up; 2 xy its way along the
+// ground, z the bolt's strength.
 extern "C" void VR_LightningFrame(float flash[3][4], float bolt[QVR_BOLT_SEGMENTS][4])
 {
     using namespace qvr;

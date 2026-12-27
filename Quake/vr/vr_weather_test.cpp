@@ -438,7 +438,7 @@ void puddles()
     }
 }
 
-// The shader's WetReach (vr_glsl_wet.h), on level ground at p.
+// The shader's WetReach (shaders/world/world.frag), on level ground at p.
 [[nodiscard]] float hash(const glm::vec2& p)
 {
     glm::vec3 p3 = glm::fract(glm::vec3{p.x, p.y, p.x} * 0.1031f);

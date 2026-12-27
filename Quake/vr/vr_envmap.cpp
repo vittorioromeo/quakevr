@@ -512,10 +512,10 @@ void drawFace(qvk_image tex, qvk_image depth, int face, const glm::vec3& at, con
 // The water's cube (vr_water_reflections): the room round the level water or slime nearest the eye that it sees
 // from above, as seen from just over that surface (`above` units), textured (the weapons' cube has each texture's
 // average colour: fine on a gun's small curved metal, blotchy in a calm pool), its texels' distances from its centre
-// in alpha. The liquid shaders (vr_glsl.h, LiquidReflection) follow the reflected ray from each point of the surface
-// out to the distances it gives, for a reflection where things are (not at infinity, as a plain cube map's). Two
-// cubes in turn: a round of six faces (two a frame) is drawn into the back one from one place while the front one
-// is read, then they swap, so the faces read are all seen from where the shaders think.
+// in alpha. The liquid shaders (LiquidReflection in shaders/world/liquid.glsl) follow the reflected ray from each point
+// of the surface out to the distances it gives, for a reflection where things are (not at infinity, as a plain cube
+// map's). Two cubes in turn: a round of six faces (two a frame) is drawn into the back one from one place while the
+// front one is read, then they swap, so the faces read are all seen from where the shaders think.
 namespace wet
 {
 

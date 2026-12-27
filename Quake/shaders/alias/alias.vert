@@ -95,7 +95,7 @@ struct PoseVertex
 
 #include "alias/vertex_functions.glsl" // the recoil steadied (ZeroBlend), the poses' occlusion
 #include "alias/dents.glsl" // flesh dents (vr/vr_dents.cpp)
-#include "common/flatfov_point.glsl" // flatscreen play's model FOV (vr/vr_flatfov_glsl.h)
+#include "common/flatfov_point.glsl" // flatscreen play's model FOV (FlatFovPoint)
 // C4y (QUEST_OPTIMISATIONS.md 6ze): the models' plain forms lit at their vertices (MODEL_VERTEX_LIGHT,
 // vr_gl_alias_vlight; the ES profile only, with no shadows or dynamic occlusion; retro lighting keeps its levels, not
 // its blocks): the model's own light times its ambient cube and its occlusion, plus the dynamic lights (the plain

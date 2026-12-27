@@ -1896,7 +1896,7 @@ void lightmapOf(Particle& p, za::SizeT index, LightStats& st)
     ZA_MEMCPY(t.rgb, p.lightmap, sizeof(t.rgb));
 }
 
-// DarkPlaces' falloff (vr_dlight_falloff; DarkPlacesAtten, vr_glsl.h).
+// DarkPlaces' falloff (vr_dlight_falloff; DarkPlacesAtten, shaders/lighting/shadows.glsl).
 [[nodiscard]] float darkplacesAtten(float dist, float invRadius)
 {
     const float d = dist * invRadius;

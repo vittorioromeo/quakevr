@@ -897,7 +897,7 @@ void info_f()
     describe(result.look);
 }
 
-// The shader's HumDye (vr_glsl_alias.h) on the CPU: `c` dyed by the row `col` (rgb, strength) at light/tint `lt`.
+// The shader's HumDye (shaders/alias/alias.frag) on the CPU: `c` dyed by the row `col` (rgb, strength) at light/tint `lt`.
 void humDye(const float c[3], const float col[4], const float lt[2], float out[3])
 {
     const auto  lum    = [](const float* v) { return v[0] * 0.299f + v[1] * 0.587f + v[2] * 0.114f; };

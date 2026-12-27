@@ -1,4 +1,4 @@
-// ParallaxUV (PARALLAX_FUNCTIONS, twice: QVR_SAMPLER_TWINS, vr_retro.h)
+// ParallaxUV (sampler form from common/texture_form.glsl)
 vec2 ParallaxUV(QVR_S tex, vec2 uv, vec2 duvdx, vec2 duvdy, vec3 dpdx, vec3 dpdy, vec3 n, vec3 ray, float depth,
 	float steps, vec4 uvclamp)
 {

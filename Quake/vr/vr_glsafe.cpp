@@ -544,7 +544,7 @@ static int worldLiteBits(void)
         // loop without their code, 1 << 26 (gl_shaders.c GL_LightsLiteDefines). The Quest 3 paid ~3.5 ms of the world's
         // shading for each light covering the view with that code merely compiled in (Adreno: registers), ~0.3 without.
         // C4q (6x): DarkPlaces' falloff in the plain loops (vr_dlight_falloff 1, the Quest preset's: the bit was never set
-        // there before), and the models' loop the same (vr_glsl_alias.h ModelDynamicLights; QVR_PROBE_NOAPLAIN undoes it).
+        // there before), and the models' loop the same (ModelDynamicLights in shaders/alias/functions.glsl).
         lite |= 1 << 26;
         if (vr_rig_lights_world.value == 0.f)
         {
