@@ -4391,6 +4391,19 @@ const Shell* shellAt(int index)
     return index >= 0 && index < count(assets.shells) ? &at(assets.shells, index) : nullptr;
 }
 
+za::Vector<int> slabsOf(const Shell& s)
+{
+    za::Vector<int> slab(s.verts.size(), 0);
+    for (int piece = 0, first = 0; piece < NumPieces; first += s.pieceVerts[piece], piece++)
+    {
+        for (int v = 0; v < s.pieceVerts[piece]; v++)
+        {
+            at(slab, first + v) = first + (piece == Helmet ? 0 : v / plateVerts * plateVerts);
+        }
+    }
+    return slab;
+}
+
 za::U32 shellRevision()
 {
     return revision.value;

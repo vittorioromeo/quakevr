@@ -333,6 +333,7 @@ int compareSplitUnits(const void* a, const void* b)
     // (and its copies in one place: a plate's face, bevels and rim are runs of their own, joined only at its seams'
     // copies (their own texture places); split apart they fell open, a rim or a bevel alone a long thin sliver)
     {
+        const za::Vector<int> slab = slabsOf(s);
         za::Vector<SplitUnit> byX;
         for (int v = 0; v < numVerts; v++)
         {
@@ -347,7 +348,7 @@ int compareSplitUnits(const void* a, const void* b)
             for (int k = i + 1; k < count(byX) && at(byX, k).key - at(byX, i).key < splitWeld; k++)
             {
                 const int u = at(byX, i).id, v = at(byX, k).id;
-                if (glm::length(at(s.verts, u).p - at(s.verts, v).p) < splitWeld)
+                if (at(slab, u) == at(slab, v) && glm::length(at(s.verts, u).p - at(s.verts, v).p) < splitWeld)
                 {
                     at(parent, splitRoot(parent, v)) = splitRoot(parent, u);
                 }

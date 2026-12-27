@@ -312,9 +312,12 @@ bool                       buildShell(qmodel_t* src, Shell& s);
 [[nodiscard]] int          shellNamed(const char* model);
 [[nodiscard]] const Shell* shellAt(int index);
 [[nodiscard]] za::U32      shellRevision();
-void                       clearShells();
-void                       describeShells();
-void                       dumpShells();
+// Each vertex's plate (its first vertex's index; the helmet: one). Neighbours' feet are at one place: what joins
+// vertices by place joins them within a plate only.
+[[nodiscard]] za::Vector<int> slabsOf(const Shell& s);
+void                          clearShells();
+void                          describeShells();
+void                          dumpShells();
 // The rig a shell is made on (the player's bones or the authored rig), a piece's region's bones and its frame (origin, up, fwd, left).
 [[nodiscard]] const rig2::Rig* rigOfShell(qmodel_t* src);
 [[nodiscard]] za::U32          pieceRegionBones(const rig2::Rig& rig, int piece);

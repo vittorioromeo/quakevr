@@ -485,5 +485,8 @@ mp_guestpanels' host twice didn't end within 20 s, its log's last line "quit: VR
 - **How full**: the point's depth against the straight arm's, at 90 and 140 degrees: 0.71 and 0.34 before, at least 0.82 and 0.42 now.
 - **The hand's roll** starts below the joint as before; none of it above. The elbow bends about both bones' own axis, so its point can't slide.
 - **Armour**: the elbow's leather is pushed out where the bent elbow is, as the knee's (`Bridge::corner`, `vr_agarmor_shell.cpp`; players only).
+- **Armour's plates**: two neighbours' feet were 0.2 mm apart (`plateFootApart`, gone; enemies' too): a slit onto the skin. The player's forearm
+  plates cut through his forearm, up to 13 mm (18 before the new elbow): their corners now go over the skin (`liftOverSkin`), and the arms' plates
+  take no turn from the bone past the elbow (`PieceFrame::notOn`).
 - **Dolls** made anew: 1610 vertices (1480), the count in `vr_ragdoll_rigs.cpp`.
-- **Tests**: `Misc/quakevr/vrbody_elbow_test.py` (no game). Scene `body_elbow`.
+- **Tests**: `Misc/quakevr/vrbody_elbow_test.py` (no game); `agarmor_skin_test.sh` (skin under the limbs' plates, bent and rolled). Scene `body_elbow`.

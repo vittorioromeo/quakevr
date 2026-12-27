@@ -392,14 +392,16 @@ QVR_DEBUG_CMD void checkModel(const char* modelName, int randoms, int& passed, i
     {
         EdgeMap uses;
         uses.init(count(s.tris));
-        // (by place: the seam's and the rim's copies welded)
-        za::Vector<int> weld(s.verts.size(), 0);
+        // (by place: the seam's and the rim's copies welded; a plate's own only: neighbours' feet are at one place, and
+        // each slab has to be closed by itself. The helmet: one shell)
+        const za::Vector<int> slab = slabsOf(s);
+        za::Vector<int>       weld(s.verts.size(), 0);
         for (int v = 0; v < count(s.verts); v++)
         {
             at(weld, v) = v;
             for (int u = 0; u < v; u++)
             {
-                if (at(weld, u) == u && at(s.verts, u).piece == at(s.verts, v).piece &&
+                if (at(weld, u) == u && at(slab, u) == at(slab, v) &&
                     glm::length(at(s.verts, u).p - at(s.verts, v).p) < 1e-4f)
                 {
                     at(weld, v) = u;
