@@ -708,4 +708,4 @@ void R_TimeRefresh_f (void)
 	Con_Printf ("%lf seconds (%.1lf fps)\n", time, 128/time);
 }
 
-// QVR: the wrappers of OpenGL's buffers and the frames' fences are the core's now (vk/qvk.h: buffers, streams); what isn't ported calls gl_null.c's
+// QVR: vk/vk_frame.c now owns streamed buffers and frame synchronization.

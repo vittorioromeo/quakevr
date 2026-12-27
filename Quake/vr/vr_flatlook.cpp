@@ -12,7 +12,6 @@
 #include "host.h"
 #include "qvk_programs.h"
 #include "r_passes.h"
-#include "vr_tonemap.h"
 #include "vr_seat.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_flatsight.hpp"

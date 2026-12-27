@@ -48,7 +48,6 @@
 #include "host.h"
 #include "vr_engine_render.hpp"
 #include "vr_backend.hpp"
-#include "vr_tonemap.h"
 #include "vr_crosshair.hpp"
 #include "vr_cvars.hpp"
 #include "vr_dynres.hpp"

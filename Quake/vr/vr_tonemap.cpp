@@ -1,4 +1,4 @@
-// vr_tonemap.cpp -- the eyes' tone curve, colour grade and last dither (see vr_tonemap.h).
+// vr_tonemap.cpp -- the eyes' tone curve, colour grade and last dither (see shaders/common/tone.glsl).
 
 #include "vr_tonemap.hpp"
 #include "q_types.h"

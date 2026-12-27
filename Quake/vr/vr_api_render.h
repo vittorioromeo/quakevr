@@ -17,11 +17,7 @@ along with this program; if not, write to the Free Software
 Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 
-// vr_api_render.h -- the renderer's hooks into the Quake VR module (see vr_api.h). These follow
-// Ironwail's OpenGL renderer (its framebuffers, post-process pass, projection matrix, alias
-// instancing and 2D canvas): another engine places equivalent calls in its own renderer, and
-// the module's renderer-bound code (vr_stereo, vr_gfx_gl, vr_render, vr_panel's canvas) is
-// what changes with it (docs/vr-port/PORTING.md). They are only called from the main thread.
+// Renderer hooks for Vulkan framebuffers, post-processing, projection, alias instances and the 2D canvas.
 
 #ifndef QVR_VR_API_RENDER_H
 #define QVR_VR_API_RENDER_H
@@ -917,7 +913,7 @@ extern "C"
     void VR_SkinEdgesModel(const char* model, int holey, int width, int height, const int* st, int numverts, const int* tris, int numtris);
     unsigned char* VR_SkinEdgeFill(const char* name, unsigned char* data, int width, int height, int bpp);
 
-    // The eyes' tone curve, grade and dither (vr_tonemap.cpp; see vr_tonemap.h).
+    // The eyes' tone curve, grade and dither (vr_tonemap.cpp; see vr_tonemap.hpp).
     unsigned VR_SceneColorFormat(
         unsigned format); // R_SizeWindowTargets: the scene's colour format (the eyes' float one with vr_tonemap)
     void VR_WindowTargetsDepth(

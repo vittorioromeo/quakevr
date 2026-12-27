@@ -1,11 +1,10 @@
 // vr_tonemap.hpp -- the eyes' tone curve, colour grade and last dither (vr_tonemap, vr_exposure, vr_grade,
-// vr_grade_strength, vr_dither; what they are for is said in vr_tonemap.h).
+// vr_grade_strength, vr_dither; what they are for is said in shaders/common/tone.glsl).
 
 #pragma once
 
 #include <glm/vec4.hpp>
 #include "vk/qvk.h"
-#include "vr_tonemap.h"
 
 namespace qvr::tonemap
 {

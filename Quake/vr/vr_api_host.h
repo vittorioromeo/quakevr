@@ -37,8 +37,7 @@ extern "C"
     void VR_ClientInit(void);          // interactive only, after VR_ServerInit: registers client commands and services
     void VR_ClientStopDownloads(void); // interactive only, before NET_Shutdown: cancels client downloads
     void VR_ClientShutdown(void);      // interactive only, before VR_ServerShutdown: shuts down client subsystems
-    void VR_BeforeVideoInit(void);     // Linux, VID_Init before SDL's video init: SDL asked for X11/GLX when the OpenXR
-                                       // runtime needs it (SteamVR: vr/vr_xr_runtime.hpp, beforeVideoInit)
+    void VR_BeforeVideoInit(void);     // Prepare OpenXR before SDL video init when the runtime is requested.
     void VR_NewMap(void);              // R_NewMap: a map loaded (the per-map data rebuilt, even for the same model)
     void VR_SignonPrewarm(void);   // CL_SignonReply 3: the load's last frame behind the loading screen (vr_main.cpp)
     void VR_UpdateBrushView(void); // after placed entities, before console commands

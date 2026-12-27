@@ -182,8 +182,6 @@ extern qvk_tex gl_palette_lut; // the palette's nearest colours (3D, uint)
 qvk_range GLPalette_Range (int palette); // the 256 colours GLPalette_Postprocess chose, for a shader's PaletteBuffer
 // QVR END
 
-// (for the files that still call OpenGL: gl_null.c has these) // QVR: Vulkan
-
 // QVR BEGIN: C linkage for the C++ files
 #ifdef __cplusplus
 }

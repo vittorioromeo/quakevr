@@ -2299,7 +2299,7 @@ double expire()
 }
 
 // ---- On the world's own surfaces -------------------------------------------------------------
-// Drawn in the world's shader (QVR_DECAL_FUNCTIONS, vr_glsl.h), with or without retro textures (as meshes over it,
+// Drawn in the world's shader (shaders/world/decals.glsl), with or without retro textures (as meshes over it,
 // vr_decals_world 0, until 2026-11-02; the brush entities' marks still are: drawEntityDecals).
 
 // What the shader reads (vr_glsl.h's Decal): one a mark, in the ring's order.
@@ -2314,7 +2314,7 @@ struct WorldDecal
 };
 static_assert(sizeof(WorldDecal) == 96);
 static_assert(cellsPerRow == 8 && cellRows == 5 && atlasWidth == 2048 && atlasHeight == 1280,
-              "QVR_DECAL_FUNCTIONS (vr_glsl.h) and the permanent layer's bake (vr_permdecals.cpp) have the atlas's layout");
+              "shaders/world/decals.glsl and the permanent layer's bake (vr_permdecals.cpp) have the atlas's layout");
 
 // The grid they are found in (DecalGrid): cells hashed into buckets as the shader hashes them. A mark is listed in the
 // buckets of the cells that reach its rectangle (at its full size, through the surface along its normal: where the shader

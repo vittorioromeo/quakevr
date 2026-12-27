@@ -7,7 +7,6 @@
 #include "vr_gfx.hpp" // (gfx::glProgram)
 #include "vr_glutil.hpp"
 #include "vr_testkit.hpp"
-#include "vr_tonemap.h"
 #include "vr_tonemap.hpp" // its knee and white point: the SDR picture's curve
 #include "cvars/vr_cvars_flat.hpp"
 #include "tunables/vr_tunables_flat.hpp"
@@ -261,7 +260,7 @@ struct Mapping
             za::clamp(vr_flat_hdr_whiten.value, 0.f, 1.f)};
 }
 
-// QvrTonemapTo (vr_tonemap.h) on the CPU: the curve with its knee k and white point wp, reaching hi.
+// QvrTonemapTo (shaders/common/tone.glsl) on the CPU: the curve with its knee k and white point wp, reaching hi.
 void toneTo(const float in[3], float out[3], float k, float wp, float hi)
 {
     const float c[3] = {za::max(in[0], 0.f), za::max(in[1], 0.f), za::max(in[2], 0.f)};

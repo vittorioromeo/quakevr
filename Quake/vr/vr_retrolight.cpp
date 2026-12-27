@@ -18,7 +18,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 
 // vr_retrolight.cpp -- retro lighting (Graphics > Retro Lighting; docs/vr-port/archive/ROUND21.md, "Retro lighting"):
-// the settings into the frame data's RetroLight[6] (the shaders' side: vr_retrolight.h).
+// the settings into the frame data's RetroLight[6] (see shaders/lighting/retrolight.glsl).
 #include "cvar_type.h"
 #include "cvars/vr_cvars_retrolight.hpp"
 #include "gl_model.h"
@@ -73,7 +73,7 @@ bool on()
 
 } // namespace qvr::retrolight
 
-// R_SetupView: the frame data's RetroLight[6] (vr_retrolight.h's layout); all 0 when off.
+// R_SetupView: the frame data's RetroLight[6] (shaders/lighting/retrolight.glsl); all 0 when off.
 extern "C" void VR_RetroLightFrameData(float out[24])
 {
     using namespace qvr;
