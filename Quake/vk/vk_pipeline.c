@@ -1083,7 +1083,10 @@ void qvk_pipelines_warm (const char *list, const char *group, int samples)
 		uint16_t	 program;
 		uint32_t	 before = numentries, settings;
 		pkey_t		 k;
-		q_strlcpy (line, list, q_min (sizeof (line), length + 1));
+		// Copy this line only. strlcpy would walk the entire remainder for its return value.
+		const size_t copied = q_min (sizeof (line) - 1, length);
+		memcpy (line, list, copied);
+		line[copied] = 0;
 		list += length;
 		list += strspn (list, "\r\n");
 		line[strcspn (line, "#")] = 0;
