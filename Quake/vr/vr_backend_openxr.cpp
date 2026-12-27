@@ -143,6 +143,7 @@ void resultText(XrInstance instance, XrResult result, char (&text)[XR_MAX_RESULT
 
 OpenXrBackend::~OpenXrBackend()
 {
+    qvk_device_hooks_remove(this);
     stop();
 }
 
@@ -1105,6 +1106,14 @@ VkPhysicalDevice OpenXrBackend::graphicsDevice(VkInstance vkInstance)
 bool OpenXrBackend::checkDevice()
 {
     const qvk_native& vk = *qvk_native_device();
+    // An XR session can restart on the same pair, but enable2 cannot adopt a device made by the window.
+    if (graphics.enable2 && (!vk.xr_instance || !vk.xr_device))
+    {
+        xrruntime::warn(
+            "OpenXR: this runtime requires Vulkan creation through OpenXR. Restart the game with the headset on.\n");
+        graphics.restart = true;
+        return false;
+    }
     if (graphicsDevice(vk.instance) != vk.gpu)
     {
         xrruntime::warn("OpenXR: the headset needs a different GPU. Restart the game with the headset on.\n");
@@ -1139,6 +1148,7 @@ void OpenXrBackend::installHooks()
     { return static_cast<OpenXrBackend*>(ctx)->graphicsDevice(vkInstance); };
     if (graphics.enable2)
     {
+        hooks.xr_vulkan2    = true;
         hooks.make_instance = [](void* ctx, const VkInstanceCreateInfo* info, VkInstance* out)
         {
             auto& xr = *static_cast<OpenXrBackend*>(ctx);

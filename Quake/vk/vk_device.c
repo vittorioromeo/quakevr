@@ -871,6 +871,7 @@ static const char *MakeInstance (const qvk_init_desc *d)
 		if (hooks[h].make_instance)
 		{
 			r = hooks[h].make_instance (hooks[h].ctx, &ci, &vk.instance);
+			vk.xr_instance = hooks[h].xr_vulkan2;
 			made = true;
 		}
 	if (!made)
@@ -1209,6 +1210,7 @@ static const char *MakeDevice (void)
 		if (hooks[h].make_device)
 		{
 			r = hooks[h].make_device (hooks[h].ctx, vk.gpu, &ci, &vk.device);
+			vk.xr_device = hooks[h].xr_vulkan2;
 			made = true;
 		}
 	if (!made)
@@ -1420,6 +1422,15 @@ void qvk_device_hooks_add (const qvk_device_hooks *h)
 		vk_error ("qvk_device_hooks_add: more than %d", (int) countof (hooks));
 	else
 		hooks[numhooks++] = *h;
+}
+
+void qvk_device_hooks_remove (void *ctx)
+{
+	int out = 0;
+	for (int i = 0; i < numhooks; ++i)
+		if (hooks[i].ctx != ctx)
+			hooks[out++] = hooks[i];
+	numhooks = out;
 }
 
 // (recursive: a runtime's call inside our own is fine. Whatever it does comes after all that was submitted before)
