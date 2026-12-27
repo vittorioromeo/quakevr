@@ -3610,6 +3610,8 @@ vr_knockdown_restagger_topple|2|Tunables|Shove Again: Topple Boost|Advanced Sett
 vr_ragbody_margin|2|Tunables|Staggering Body: Margin|Advanced Settings > Debug > Tunables > Staggering Body: Margin
 vr_ragbody_up|2|Tunables|Staggering Body: Solid From|Advanced Settings > Debug > Tunables > Staggering Body: Solid From
 vr_ragbody_down|2|Tunables|Staggering Body: Gone By|Advanced Settings > Debug > Tunables > Staggering Body: Gone By
+vr_ragbody_over|2|Tunables|Falling Body: Let Through Leaning|Advanced Settings > Debug > Tunables > Falling Body: Let Through Leaning
+vr_ragbody_low|2|Tunables|Falling Body: Let Through Below|Advanced Settings > Debug > Tunables > Falling Body: Let Through Below
 vr_ragbody_push|2|Tunables|Staggering Body: Walked Back|Advanced Settings > Debug > Tunables > Staggering Body: Walked Back
 vr_knockdown_ledge_backpedal_balance|2|Tunables|Ledge Shove: Balance|Advanced Settings > Debug > Tunables > Ledge Shove: Balance
 vr_knockdown_ledge_topple|2|Tunables|Ledge Shove: Topple Within|Advanced Settings > Debug > Tunables > Ledge Shove: Topple Within

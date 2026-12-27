@@ -673,6 +673,8 @@ QVR_TUNABLE(vr_knockdown_restagger_topple, "2.5") // stagger2: ... it goes over 
 QVR_TUNABLE(vr_ragbody_margin, "2") // units: a staggering, falling or rising enemy's body (vr_ragbody.hpp) stops your walk this far from its torso, hips, head and legs as they stand
 QVR_TUNABLE(vr_ragbody_up, "0.36") // ... with its hips and chest at least this share of their standing height over its feet it stops you as it stands (the lowest stagger measured, a knight's, 0.32 to 0.42)
 QVR_TUNABLE(vr_ragbody_down, "0.26") // ... less and less from there to this share, where you walk over it (the highest lying one 0.24)
+QVR_TUNABLE(vr_ragbody_over, "55") // deg: ... one no longer staggering on its feet with its torso this far from upright is mostly down: you walk through it until it is up again (half lying ones measured: 55 to 66; an ogre hunches 51 staggering)
+QVR_TUNABLE(vr_ragbody_low, "0.42") // ... so is one with its hips and chest at most this share of their standing height over its feet (sunk to its knees 0.42 to 0.47, half lying 0.37 to 0.54)
 QVR_TUNABLE(vr_ragbody_push, "80") // ... walking on into one that staggers walks it back this fast at full stick (units/s; 0: it holds you up)
 QVR_TUNABLE(vr_knockdown_ledge_backpedal_balance, "0.7") // its balance, from this to 1 by chance (its torso's tone: how it flails going back; under about this it sags too far to keep going)
 QVR_TUNABLE(vr_knockdown_ledge_topple, "56") // units: a shove with a ledge this near ahead of its middle topples it over at once (the old launch); further, up to vr_knockdown_ledge_backpedal_reach, it backpedals (his note, 2026-11-05)

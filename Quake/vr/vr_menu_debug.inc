@@ -1904,6 +1904,11 @@ za::Vector<Item> pageDebugReports()
             .help("vr_ragbody_test [rounds] [still] [wall] [pair]: a grunt, an ogre, a knight and a zombie shoved while you run "
                   "on into them: how often and how deep you go into them as they stagger, fall and lie, and that nothing "
                   "holds or throws you. Ends \"ragbody_test: N passed, M failed\"."),
+        command("Get at Fallen Enemies Test",
+                "map vrtesthall; god; notarget; wait5; setpos 0 -300 25 0 90 0; noclip; wait15; vr_ragbody_near")
+            .help("vr_ragbody_near [rounds] [foe]: six kinds shoved or knocked down: how soon after one goes over you can "
+                  "stand at the hand that holds its weapon, that nothing shuts you out again before it gets up, and that one "
+                  "staggering on its feet still stops you. Ends \"ragbody_near: N passed, M failed\"."),
         command("Front Kick Report", "vr_flat_kick_report")
             .help("vr_flat_kick_report: the front kick as drawn (its parts' shares, the leg, the aim) and the game's last kick "
                   "(its aim, target, hits, push, stamina, knockdown chance). vr_flat_kick_now kicks from the console."),

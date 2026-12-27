@@ -546,6 +546,7 @@ struct RagdollBodies
     int                 bodyStep{-1};
     za::U32             bodyLets{0}; // the players (a bit a client) it lets through until they are out of it (letOut)
     float               bodyPressed{0.f}; // s a player has been stopped by it as it falls
+    bool                bodyDown{false};  // gone over and mostly down: no player is stopped by it until it is up again
 };
 
 // A knocked-down monster getting up ("Knockdowns"): its ragdoll's last pose blended into its animation as it plays.
@@ -1978,6 +1979,8 @@ void               ragBodyTestFrame(float dt); // vr_ragbody_test (vr_box3d_ragb
 void               ragBodyTest_f();
 void               ragBodySoakFrame(float dt); // vr_ragbody_soak (the same file)
 void               ragBodySoak_f();
+void               ragBodyNearFrame(float dt); // vr_ragbody_near (the same file)
+void               ragBodyNear_f();
 void               unstickProps();
 void               pressStanding(float dt);
 void               rideStanding();

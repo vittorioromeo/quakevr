@@ -333,6 +333,19 @@ Style, Gore, Armed Humanoids and Smarter AI back: all their settings, not only r
 - `reloadModeBest` left out the nail pistol and the revolver: with only one of them set to reload, the clients drew no clips.
 - **Old configs** (`configVersion` 235): `vr_flat_reload 0` with the headset's mode at its default becomes Off; a mode the player chose stays.
 - **Tests**: `onereload_test.sh` (the config step), `vr_systems_test 58` (`flatown`: a gun's own mode on the flat screen).
+## fallbody: a fallen enemy lets you get at its gun (agent/fallbody, 2026-12-27)
+
+The author's VR note: an enemy half lying on the floor still kept them away, so they could not grab its limbs or its gun.
+- **Was**: its body faded out of the way by height alone (`vr_ragbody_up`, `_down`). A grunt with a gun settles propped at 0.37 to 0.54 of
+  its standing height, leaning 55 to 66 degrees: it stopped you for as long as it lay there.
+- **Now**: an enemy whose feet no longer carry it (any state but the stagger) and that leans 55 degrees or more (`vr_ragbody_over`), or has
+  sunk to 0.42 of its height (`vr_ragbody_low`), is walked through until it is up again (`bodyDown`, `mostlyDown` in
+  `vr_box3d_ragbody.cpp`). No flicker: up again is over 0.75 of its height and under 30 degrees.
+- **Kept**: one staggering stops you from the first frame, however low; walking on walks it back; one getting up is walked through.
+- **Flat screen and co-op guests**: the same code; a guest is told by the flag there was (`bodyMetFlag`).
+- **Test**: `vr_ragbody_near [rounds] [foe]` (Debug > Tests). From going over to standing at its gun hand, 8 rounds a foe, mean (frames shut
+  out again): armed grunt 0.85 s, 3 of 8 never (6), now 0.39 s (0); enforcer 0.60, 1 never (19), now 0.35 (0); knight 0.52, now 0.46;
+  ogre 1.00 (2), now 0.54 (0); armed ogre 0.85, 1 of 4 never (6), now 0.65 (0); zombie 0.41, now 0.27. Scene `fall_disarm`.
 ## limbstream: blood pours out of a cut-off limb's own end (agent/limbstream, 2026-12-27)
 
 - **The player**: a limb or head torn, cut or blown off pours a thin stream out of its cut end for 6 s, weaker and weaker, whether it is

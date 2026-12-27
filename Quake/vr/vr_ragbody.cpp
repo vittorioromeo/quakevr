@@ -7,6 +7,7 @@
 #include <glm/vec3.hpp>
 #include <glm/mat3x3.hpp>
 #include <glm/geometric.hpp>
+#include <glm/trigonometric.hpp>
 #include <glm/gtc/quaternion.hpp>
 #include "q_defs.h"
 #include "mathlib.h"
@@ -19,6 +20,7 @@
 #include "Zancle/Base/Memset.hpp"
 #include "Zancle/Container/Array.hpp"
 #include "Zancle/Math/Abs.hpp"
+#include "Zancle/Math/Atan2.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sqrt.hpp"
@@ -103,6 +105,7 @@ constexpr float inward  = 1e-4f;    // a move this little inward (units) goes al
     out.a      = rot * (p.a * scale) + pos;
     out.b      = rot * (p.b * scale) + pos;
     out.radius = p.radius * scale;
+    out.up     = rot * p.up;
     return out;
 }
 
@@ -212,6 +215,7 @@ Fit fit(const ragdoll::Rig& rig)
         {
             ragdoll::bonePose(rig, 0, b, r, at); // (its first frame: standing)
         }
+        p.up                                    = glm::inverse(r) * glm::vec3{0.f, 0.f, 1.f};
         stood[static_cast<za::SizeT>(f.count)]  = placed(p, r, at, 1.f);
         f.part[static_cast<za::SizeT>(f.count)] = p;
         f.count++;
@@ -233,13 +237,16 @@ Shape place(const Fit& f, const ragdoll::NetPose& pose)
     }
     s.lo = glm::vec2{1e30f};
     s.hi = glm::vec2{-1e30f};
+    glm::vec3 up{0.f};
     for (int k = 0; k < s.count; k++)
     {
         const Part&     p = s.part[static_cast<za::SizeT>(k)];
         const glm::vec2 a{p.a}, b{p.b};
         s.lo = glm::min(s.lo, glm::min(a, b) - p.radius);
         s.hi = glm::max(s.hi, glm::max(a, b) + p.radius);
+        up += p.body ? p.up : glm::vec3{0.f};
     }
+    s.lean             = glm::degrees(za::atan2(glm::length(glm::vec2{up}), up.z));
     const float stands = f.stands * pose.scale;
     s.height           = stands > 1.f ? bodyHeight(s.part, s.count) / stands : 0.f;
     const float down   = za::clamp(vr_ragbody_down.value, 0.f, 0.95f);
