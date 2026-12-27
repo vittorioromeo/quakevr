@@ -3,10 +3,14 @@
 
 #pragma once
 
+namespace qvr
+{
+class SeatCtx;
+}
 namespace qvr::shadows
 {
 
 // In the scene pass, after the opaque entities (VR_DrawSceneOpaque).
-void draw();
+void draw(const SeatCtx& ctx);
 
 } // namespace qvr::shadows

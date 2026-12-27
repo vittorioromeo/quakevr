@@ -2692,7 +2692,8 @@ extern "C" void VR_SceneOpaque_Draw(qvk_cmd* /*c*/, const r_view_t* /*v*/)
         adtank::drawOpaque();     // AD support: the flamethrowers' fuel tank and hose (vr_adtank.cpp)
         magholster::drawOpaque(); // the magnetic holsters' chains (vr_magholster.cpp)
     }
-    seat::withLocalSeat(CL_SeatIndex(),
+    const int seatIndex = CL_SeatIndex();
+    seat::withLocalSeat(seatIndex,
                         [](const SeatCtx& ctx)
     {
         if (!stereo::isStill())
@@ -2713,7 +2714,7 @@ extern "C" void VR_SceneOpaque_Draw(qvk_cmd* /*c*/, const r_view_t* /*v*/)
     }
     if (const auto* localMap = mapui::local())
         localMap->drawCheck(
-            CL_SeatIndex()); // vr_toolgun_permanent_loadtest: the permanent entities in this frame (vr_permanent.cpp)
+            seatIndex); // vr_toolgun_permanent_loadtest: the permanent entities in this frame (vr_permanent.cpp)
 
     if (!vrGame())
     {
@@ -2725,7 +2726,7 @@ extern "C" void VR_SceneOpaque_Draw(qvk_cmd* /*c*/, const r_view_t* /*v*/)
     shootlights::draw(); // the shot-out lamps dark, the hit ones flickering (vr_shootlights_client.cpp)
     {
         QVR_TRACY_SCOPE(zoneShadows, "text3d shadows"); // (profiling builds, perf2)
-        shadows::draw();
+        seat::withLocalSeat(seatIndex, shadows::draw);
     }
 
     const glm::mat4 viewProjection = gfx::sceneViewProjection();

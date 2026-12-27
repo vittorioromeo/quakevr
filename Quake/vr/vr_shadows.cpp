@@ -24,7 +24,7 @@
 #include "vr_modellight.hpp"
 #include "vr_shadows.hpp"
 #include "vr_profile.hpp"
-#include "vr_seat.hpp"
+#include "vr_seat_ctx.hpp"
 #include "vr_trace_client.hpp"
 #include "vr_mem.hpp"
 #include "glquake.h"
@@ -42,10 +42,17 @@ using namespace qvr;
 namespace
 {
 
-za::Vector<gfx::Vertex> vertices; // uv -1..1 across the disc
-int                     builtFrame = -1;
-// seat-shared: the seat the discs were last built for (splitscreen phase 8: each drawn seat's pass builds its own)
-int builtSeat = 0;
+// Reuse a seat's discs across its eyes. A mid-frame load can retire their Vulkan upload
+// even while the host frame stays the same.
+using Discs = za::Vector<gfx::SoftLine>;
+struct DiscBatch
+{
+    Discs     discs;
+    qvk_range records{};
+    za::U64   uploadedIn{};
+    int       builtFrame{-1};
+};
+seat::PerSeat<DiscBatch, seat::Lifetime::Managed, seat::Replication::Local> batches;
 
 // questopt5-7: each model's line down through the world's geometry kept (by the entity, checked by the line itself: the
 // same line meets the same world), the moving brush models' part made every frame (worldtrace::withBrushBoxes): the
@@ -165,7 +172,8 @@ trace_t floorLine(const entity_t* key, const glm::vec3& from, float down)
 
 // A disc on the floor below `from`, fading with the height above it beyond `lift` (gone at
 // `range` units), moved by `shift`. `key`: the entity it is for, its line kept (floorLine).
-void blob(const glm::vec3& from,
+void blob(Discs&           discs,
+          const glm::vec3& from,
           float            radius,
           float            range,
           float            strength,
@@ -188,34 +196,26 @@ void blob(const glm::vec3& from,
     const float     height = za::max(0.f, tr.fraction * (range + lift) - lift);
     const float     alpha  = strength * za::max(0.f, 1.f - height / range);
     const glm::vec3 centre = worldtrace::endPos(tr) + n * 0.25f + shift;
-    const glm::vec3 u      = glm::normalize(glm::cross(n, glm::vec3{0.f, 1.f, 0.f} + n * 0.001f)) * radius;
-    const glm::vec3 v      = glm::cross(n, u);
-
-    const glm::vec4   color{0.f, 0.f, 0.f, alpha};
-    const gfx::Vertex c[4] = {{centre - u - v, {-1.f, -1.f}, color},
-                              {centre + u - v, {1.f, -1.f}, color},
-                              {centre + u + v, {1.f, 1.f}, color},
-                              {centre - u + v, {-1.f, 1.f}, color}};
-    for (int i : {0, 1, 2, 0, 2, 3})
-    {
-        vertices.pushBack(c[i]);
-    }
+    const glm::vec4 color{0.f, 0.f, 0.f, alpha};
+    // A negative point flag gives the disc a fixed normal instead of facing the eye (gfx/lines.vert).
+    discs.pushBack({{centre, 2.f * radius}, {n, -1.f}, color, color});
 }
 
 // Monsters and items: alias models in the scene, not the player's own, not the flames and beams
 // Quake marks as casting no shadow, not see-through ones.
-void entityBlobs()
+void entityBlobs(const SeatCtx& ctx, Discs& discs)
 {
-    const int visible = cl_numvisedicts;
+    const int visible = ctx.visibleCount();
     indexBrushes(visible);
     for (int i = 0; i < visible; i++)
     {
-        const entity_t* e = cl_visedicts[i];
+        const entity_t* e = ctx.visible(i);
         // Alias models, and the brush models of ammo and health boxes (maps/b_*.bsp).
         const bool itemBox = e->model && e->model->type == mod_brush &&
-                             !qvr::modelmeta::has(e->model, qvr::modelmeta::Trait::Submodel) && e->model != cl.worldmodel;
+                             !qvr::modelmeta::has(e->model, qvr::modelmeta::Trait::Submodel) &&
+                             e->model != ctx.client().worldmodel;
         if (!e->model || (e->model->type != mod_alias && !itemBox) || (e->model->flags & MOD_NOSHADOW) ||
-            e == &cl_entities[cl.viewentity] || VR_IsViewEntity(e) || e->alpha != ENTALPHA_DEFAULT)
+            e == &ctx.entities()[ctx.viewEntity()] || VR_IsViewEntity(e) || e->alpha != ENTALPHA_DEFAULT)
         {
             continue;
         }
@@ -237,13 +237,13 @@ void entityBlobs()
         // From the origin: a monster's is its middle, an item's its base (the model's own bounds
         // may reach below the floor).
         const glm::vec3 from{e->origin[0], e->origin[1], e->origin[2] + 8.f};
-        blob(from, radius, 128.f, 0.6f, shift, 8.f + za::max(0.f, -mins.z * scale), e);
+        blob(discs, from, radius, 128.f, 0.6f, shift, 8.f + za::max(0.f, -mins.z * scale), e);
     }
 }
 
-void build()
+void build(const SeatCtx& ctx, Discs& discs)
 {
-    vertices.clear();
+    discs.clear();
 
     // vr_blob_shadows: 0 none, 1 always, 2 only where real shadows do not fall: the map lights cast
     // the shadows of moving things (vr_shadow_maplights), and the player's (vr_shadow_self).
@@ -260,45 +260,48 @@ void build()
     const int           mode = playerBlobs ? static_cast<int>(vr_player_shadows.value) : 0;
     if (s.valid && (mode == 2 || mode == 3))
     {
-        blob(s.playerOrigin, 14.f, 256.f, 0.65f);
+        blob(discs, s.playerOrigin, 14.f, 256.f, 0.65f);
     }
     if (s.valid && (mode == 1 || mode == 3))
     {
         for (const glm::vec3& hand : s.pos)
         {
-            blob(hand, 3.5f, 96.f, 0.7f);
+            blob(discs, hand, 3.5f, 96.f, 0.7f);
         }
     }
     if (vr_entity_shadows.value && entityBlobs_)
     {
         worldtrace::brushBoxes(floorLines.brushes);
-        entityBlobs();
+        entityBlobs(ctx, discs);
     }
 }
 
 } // namespace
 
 // From VR_DrawSceneOpaque (vr_text3d.cpp).
-void shadows::draw()
+void shadows::draw(const SeatCtx& ctx)
 {
     QVR_GPU_PROFILE("blob shadows");
-    if (!vrActive() || !cl.worldmodel)
+    if (!vrActive() || !ctx.client().worldmodel)
     {
         return;
     }
 
-    if (builtFrame != host_framecount || builtSeat != seat::current().index)
+    DiscBatch& batch = batches.get(ctx);
+    if (batch.builtFrame != host_framecount)
     {
-        builtFrame = host_framecount;
-        builtSeat  = seat::current().index;
-        build();
+        batch.builtFrame = host_framecount;
+        build(ctx, batch.discs);
+        batch.records = {};
     }
-    if (vertices.empty())
+    if (batch.discs.empty())
     {
         return;
     }
-
-    gfx::draw(vertices,
-              gfx::sceneViewProjection(),
-              {.shade = gfx::Shade::SoftEdge, .blend = gfx::Blend::Alpha, .depthTest = true, .depthWrite = false});
+    if (!batch.records.size || batch.uploadedIn != qvk_frame_number())
+    {
+        batch.uploadedIn = qvk_frame_number();
+        batch.records = qvk_upload(batch.discs.data(), static_cast<za::U32>(batch.discs.size() * sizeof(gfx::SoftLine)));
+    }
+    gfx::drawSoftLines(batch.records, glm::vec3{0.f}, true, false);
 }

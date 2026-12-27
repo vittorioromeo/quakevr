@@ -30,7 +30,16 @@ void main()
     float r = line.aWidth.w * 0.5;
     // Face the same camera as the original queue, including in multiview.
     vec3 eye = Params.xyz;
-    if (line.bPoint.w != 0.0)
+    // Floor shadows supply the normal in b. Preserve the CPU disc's basis, diagonal and orientation.
+    bool floorDisc = line.bPoint.w < 0.0;
+    if (floorDisc)
+    {
+        vec3 u = normalize(cross(b, vec3(0, 1, 0) + b * 0.001)) * r;
+        vec3 v = cross(b, u);
+        uv = vec2(end ? 1.0 : -1.0, across);
+        worldPos = a + uv.x * u + uv.y * v;
+    }
+    else if (line.bPoint.w != 0.0)
     {
         vec3 toEye = eye - a;
         if (dot(toEye, toEye) == 0.0)
@@ -57,6 +66,6 @@ void main()
     }
     color = end ? line.colorB : line.colorA;
     soft = 0.0;
-    gl_Position = MVP * vec4(FlatFovDrawn(worldPos), 1.0);
+    gl_Position = MVP * vec4(floorDisc ? worldPos : FlatFovDrawn(worldPos), 1.0);
     viewDepth = gl_Position.w;
 }
