@@ -12,8 +12,9 @@ A launch plays each scene, freezes it (`pause`) and measures 3 blocks of 360 fra
 one of six grunts coming apart close up, stopped 40 frames after the blow, 0.55), magna (Arcane Dimensions' ad_magna, every monster woken, 0.55); the graphics are the Quest
 preset's (--scenes tears: ad_tears, for its memory) (Misc/quakevr/bench/quest_preset_quest3_72.cfg, --preset) with the scale held. The numbers are the game's perf
 recorder's (a CSV of every frame: GPU from the first to the last timestamp, CPU busy, draws) and the runtime's own GPU time
-(VrApi's App=, a line a second). The headset lowers the GPU's clock when a scene has room: two GPU times compare only at the
-same "GPU MHz" (640 is the Quest 3's top one; the fight's went between 456 and 640). A picture of each scene is kept: look at it before believing a number.
+(VrApi's App=, a line a second). Compare GPU times at matching clocks. For developer headsets use --pin to request
+CPU level 4 and GPU level 3 for each launch and restore both previous settings afterwards. Sample the kernel's GPU clock
+just after each timed block. VrApi reports a requested clock that can differ. Check the readings and the scene pictures.
 It is the headset's own screencap, taken after the blocks: the timed runs never need -eyeshots. The process's memory (dumpsys meminfo) is read then too.
 
 The headset is shared: the lock (qvr-kit/scratch/quest_lock.sh) is taken for a visit of at most --minutes 10 and given back
@@ -24,6 +25,7 @@ the usual one wants a lock of its own: QUEST_LOCK_FILE in the environment.
 A run that stopped goes on where it was: the launches already there are not made again. Each launch keeps the md5 of its APK,
 its scenes and its preset (build.json): a label whose launches had others is refused, another build wants a label of its own. Nothing is saved in the player's config (-noconfigwrite)."""
 import argparse
+from contextlib import contextmanager
 import csv
 import hashlib
 import json
@@ -162,7 +164,33 @@ def battery():
             f"charger {'AC' if v['AC powered'] == 'true' else 'USB' if v['USB powered'] == 'true' else 'none'}, status {v['status']}")
 
 
-def play(out, scenes, preset, limit=LAUNCH_LIMIT):
+@contextmanager
+def clock_level(component, level):
+    prop = f"debug.oculus.{component}Level"
+    old = q.sh("getprop " + prop)
+    if not re.fullmatch(r"-?\d+|", old):
+        raise RuntimeError(f"cannot read {prop}")
+    try:
+        q.sh(f"setprop {prop} {level}")
+        if q.sh("getprop " + prop) != str(level):
+            raise RuntimeError(f"cannot set {prop} to {level}")
+        yield
+    finally:
+        q.sh(f"setprop {prop} '{old}'")
+        if q.sh("getprop " + prop) != old:
+            raise RuntimeError(f"cannot restore {prop} to {old!r}")
+
+
+@contextmanager
+def clocks(pin):
+    if pin:
+        with clock_level("cpu", 4), clock_level("gpu", 3):
+            yield
+    else:
+        yield
+
+
+def play(out, scenes, preset, limit=LAUNCH_LIMIT, pin=False):
     """One launch with the scenes, of at most `limit` seconds: the log and pictures in `out`. True: ran to its end."""
     with open(out + "/qab.cfg", "w", newline="\n") as f:
         f.write(script(scenes, preset))
@@ -186,36 +214,54 @@ def play(out, scenes, preset, limit=LAUNCH_LIMIT):
                 log.write(l)
                 lines.put(l)
         lines.put(None)
-    threading.Thread(target=reader, daemon=True).start()
+    thread = threading.Thread(target=reader, daemon=True)
+    thread.start()
+    rates = {name: [] for name in scenes} if pin else {}
+    scene = None
     start, wake, result = time.time(), 0.0, "TIME LIMIT"
-    while time.time() - start < limit:
-        if time.time() - wake > 3:
-            wake = time.time()
-            q.sh("input keyevent KEYCODE_WAKEUP")
-        try:
-            l = lines.get(timeout=1)
-        except queue.Empty:
-            continue
-        if l is None:
-            result = "LOG ENDED"
-            break
-        m = re.search(r"\): QAB SHOT (\S+)", l)
-        if m and q.P not in front():
-            print(f"  {m[1]}: no picture, our app isn't in front", flush=True)
-        elif m:
-            png = subprocess.run([q.ADB, "-s", q.SERIAL, "exec-out", "screencap", "-p"], capture_output=True, env=q.ENV, timeout=60, stdin=subprocess.DEVNULL).stdout
-            with open(f"{out}/{m[1]}.png", "wb") as f:
-                f.write(png)
-            with open(f"{out}/{m[1]}.meminfo.txt", "w", encoding="utf-8") as f:
-                f.write(q.sh("dumpsys meminfo " + q.P))
-        if re.search(r"\): QAB END", l):
-            result = "OK"
-            break
-        if re.search(r"Host_Error|Fatal signal|Abort message", l):
-            result = "CRASH " + l.strip()[:200]
-            break
-    p.terminate()
-    q.sh("am force-stop " + q.P)
+    try:
+        while time.time() - start < limit:
+            if time.time() - wake > 3:
+                wake = time.time()
+                q.sh("input keyevent KEYCODE_WAKEUP")
+            try:
+                l = lines.get(timeout=1)
+            except queue.Empty:
+                continue
+            if l is None:
+                result = "LOG ENDED"
+                break
+            if pin:
+                part = re.search(r"\): QAB PART (\S+)", l)
+                if part:
+                    scene = part[1]
+                elif scene in rates and "): QAB REST" in l:
+                    # The scene stays frozen. Keep the adb call outside the timed frames.
+                    hz = q.sh("cat /sys/class/kgsl/kgsl-3d0/gpuclk")
+                    rates[scene].append(int(hz) if hz.isdigit() else None)
+                    scene = None
+            m = re.search(r"\): QAB SHOT (\S+)", l)
+            if m and q.P not in front():
+                print(f"  {m[1]}: no picture, our app isn't in front", flush=True)
+            elif m:
+                png = subprocess.run([q.ADB, "-s", q.SERIAL, "exec-out", "screencap", "-p"], capture_output=True, env=q.ENV, timeout=60, stdin=subprocess.DEVNULL).stdout
+                with open(f"{out}/{m[1]}.png", "wb") as f:
+                    f.write(png)
+                with open(f"{out}/{m[1]}.meminfo.txt", "w", encoding="utf-8") as f:
+                    f.write(q.sh("dumpsys meminfo " + q.P))
+            if re.search(r"\): QAB END", l):
+                result = "OK"
+                break
+            if re.search(r"Host_Error|Fatal signal|Abort message", l):
+                result = "CRASH " + l.strip()[:200]
+                break
+    finally:
+        p.terminate()
+        p.wait(timeout=10)
+        thread.join(timeout=10)
+        q.sh("am force-stop " + q.P)
+    with open(out + "/clocks.json", "w") as f:
+        json.dump(rates, f)
     print(f"  {os.path.basename(out)}: {result} ({time.time() - start:.0f} s)", flush=True)
     return result == "OK"
 
@@ -309,6 +355,12 @@ def measure(out, scenes):
             if total:
                 res[s]["memory MB"] = round(int(total[1]) / 1024)
         res[s]["note"] = f"GPU level and clock {' / '.join(sorted(clocks.get(s, [])))}, {max(temps.get(s, [0])):.0f} C" + ("; the game's check called the eyes BLACK: look at the picture" if black else "")
+    if os.path.exists(out + "/clocks.json"):
+        with open(out + "/clocks.json") as f:
+            for scene, rates in json.load(f).items():
+                if scene in res:
+                    res[scene]["GPU Hz samples"] = rates
+                    res[scene]["note"] += f", kernel GPU Hz {rates}"
     with open(out + "/numbers.json", "w") as f:
         json.dump(res, f, indent=1)
     return res
@@ -330,7 +382,10 @@ def refused(root, builds):
             continue
         if n not in builds:
             return f"it has launches of {n!r}, which isn't among the APKs now"
-        for what, x in about_launch(root, k, n).items():
+        made = about_launch(root, k, n)
+        if made.get("pin", False) != builds[n].get("pin", False):
+            return f"launch {d} had a different --pin setting"
+        for what, x in made.items():
             if x != builds[n][what]:
                 return f"launch {d} was made with another {what}: {x}, now {builds[n][what]}"
     return None
@@ -377,7 +432,7 @@ def run(a):
     for n, path in apks.items():
         if not os.path.exists(path):
             sys.exit(f"no APK {path}")
-    builds = {n: {"md5": md5(p), "scenes": scenes, "preset": md5(a.preset), "model": a.model} for n, p in apks.items()}
+    builds = {n: {"md5": md5(p), "scenes": scenes, "preset": md5(a.preset), "model": a.model, "pin": a.pin} for n, p in apks.items()}
     why = refused(root, builds)
     if why:
         sys.exit(f"quest_ab.py: label {a.label}: {why}. Take a new label")
@@ -417,7 +472,9 @@ def run(a):
                 install(apks[n])
                 state = battery()
                 # (the lock runs out after --minutes: a launch that hangs ends before that)
-                ok = play(out, scenes, a.preset, min(LAUNCH_LIMIT, a.minutes * 60 - 30 - (time.time() - visit))) and fetch(out)
+                with clocks(a.pin):
+                    ok = play(out, scenes, a.preset, min(LAUNCH_LIMIT, a.minutes * 60 - 30 - (time.time() - visit)), a.pin)
+                ok = ok and fetch(out)
                 try:
                     res = measure(out, scenes) if ok else {}
                 except RuntimeError as e:  # (too few frames of a block)
@@ -496,6 +553,7 @@ def main():
     r.add_argument("--label", required=True)
     r.add_argument("--apk", action="append", required=True, help="name=path; one or two")
     r.add_argument("--launches", type=int, default=3)
+    r.add_argument("--pin", action="store_true", help="request CPU 4 and GPU 3, read the kernel GPU clock and restore previous levels")
     r.add_argument("--scenes", default=DEFAULT_SCENES, help="of " + ", ".join(SCENES))
     r.add_argument("--preset", default=BENCH + "/quest_preset_quest3_72.cfg")
     r.add_argument("--serial", default=q.SERIAL, help="the headset (adb devices); the Quest 3 of this PC, or $ANDROID_SERIAL, if not given")
