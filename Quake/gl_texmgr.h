@@ -85,7 +85,7 @@ typedef struct gltexture_s {
 	signed char			shirt; //0-13 shirt color, or -1 if never colormapped
 	signed char			pants; //0-13 pants color, or -1 if never colormapped
 //used for rendering
-	int			visframe; //matches r_framecount if texture was used this frame (TexMgr_Use) // QVR: Vulkan
+	int			visframe; //matches host_framecount if texture was used this frame (TexMgr_Use) // QVR: Vulkan
 } gltexture_t;
 
 extern gltexture_t *notexture;
@@ -165,6 +165,7 @@ gltexture_t *TexMgr_LoadImage (qmodel_t *owner, const char *name, int width, int
 			       byte *data, const char *source_file, src_offset_t source_offset, unsigned flags);
 gltexture_t *TexMgr_LoadImageEx (qmodel_t *owner, const char *name, int width, int height, int depth, enum srcformat format,
 			       byte *data, const char *source_file, src_offset_t source_offset, unsigned flags);
+void TexMgr_AbortReload (void); // QVR: Host_Error interrupted a texture reload
 void TexMgr_ReloadImage (gltexture_t *glt, int shirt, int pants);
 qboolean TexMgr_ReadLevel (const gltexture_t *glt, int level, int layer, byte *out); // QVR: Vulkan: a level as the GPU holds it, RGBA8 (tests, dumps)
 qboolean TexMgr_GrowLightmap (gltexture_t *glt, int height, byte *data); // QVR (brushgrow): taller, its rows kept on the GPU

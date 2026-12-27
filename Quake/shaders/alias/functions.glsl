@@ -13,7 +13,7 @@ vec3 ModelDynamicLights(vec3 n, vec3 bumped, vec3 baked, out float ownShade, out
 	ivec3 cluster_coord;
 	cluster_coord.x = int(floor(in_coord.x));
 	cluster_coord.y = int(floor(in_coord.y));
-	cluster_coord.z = max(int(floor(log2(in_depth) * ZLogScale + ZLogBias)), 0); /* nearer than the first slice (a held gun): in it */
+	cluster_coord.z = clamp(int(floor(log2(in_depth) * ZLogScale + ZLogBias)), 0, LIGHT_TILES_Z - 1);
 	/* off the light tiles (flatscreen play's model FOV: a part drawn on the screen whose true place, which is lit, is off */
 	/* it; an out-of-range load reads no lights: the part went dark below a line): every light, each tested by its reach */
 	bool offtiles = any(lessThan(cluster_coord.xy, ivec2(0))) || any(greaterThanEqual(cluster_coord.xy, ivec2(LIGHT_TILES_X, LIGHT_TILES_Y)));

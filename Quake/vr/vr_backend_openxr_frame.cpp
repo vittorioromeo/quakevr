@@ -459,11 +459,11 @@ void OpenXrBackend::endFrame(bool rendered)
         return;
     }
     frameBegun = false;
-    if (arrayHeld) // (the right eye not drawn: its image given back with what the left drew)
-    {
-        releaseImage(swapchains[0]);
-        arrayHeld = false;
-    }
+    // An interrupted frame may hold a separate eye or panel too. Only ready images may be released.
+    releaseImage(swapchains[0]);
+    releaseImage(swapchains[1]);
+    releaseImage(panel);
+    arrayHeld = false;
     for (int eye = 0; eye < 2; eye++) // (SpaceWarp's images still acquired: given back, not shown)
     {
         if (spaceWarpAcquired[eye])

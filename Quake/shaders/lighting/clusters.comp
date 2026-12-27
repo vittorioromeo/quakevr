@@ -40,7 +40,7 @@ void ComputeClusterPlanes(uvec3 gid)
 	cluster_planes[1] = ExtractFrustumPlane(0, x0 + TileSizeX,  1.0);      // right
 	cluster_planes[2] = ExtractFrustumPlane(1, y0,             -1.0);      // bottom
 	cluster_planes[3] = ExtractFrustumPlane(1, y0 + TileSizeY,  1.0);      // top
-	cluster_planes[4] = vec4(-1.0, 0.0, 0.0,  z0);                         // near
+	cluster_planes[4] = vec4(-1.0, 0.0, 0.0,  gid.z % LIGHT_TILES_Z == 0 ? 0.0 : z0);                         // near
 	cluster_planes[5] = vec4( 1.0, 0.0, 0.0, -z0 * exp2(1.0 / ZLogScale)); // far
 }
 

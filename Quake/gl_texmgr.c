@@ -619,7 +619,7 @@ float TexMgr_FrameUsage (void)
 
 	for (glt = active_gltextures; glt; glt = glt->next)
 	{
-		if (glt->visframe == r_framecount)
+		if (glt->visframe == host_framecount) // QVR: usage summed across all views
 		{
 			int faces = glt->flags & TEXPREF_CUBEMAP ? 6 : 1;
 			if (glt->flags & TEXPREF_MIPMAP)
@@ -695,6 +695,11 @@ gltexture_t *TexMgr_NewTexture (void)
 //ericw -- no texture is freed by TexMgr_FreeTexture while others are reloaded: with an almost full hunk TexMgr_ReloadImage // QVR
 // has cache items freed, which frees their textures: the active_gltextures list would be corrupted under the walk // QVR
 static qboolean in_reload_images;
+
+void TexMgr_AbortReload (void)
+{
+	in_reload_images = texmgr_inplace = texmgr_variantreload = false;
+}
 
 // QVR BEGIN: a skin's normal map made on a job (vr/vr_normalmaps.cpp "VR_SkinNormalsPost"): TexMgr_LoadNormalMap
 // lets TexMgr_LoadImage32 post it (texmgr_normalasync), which then returns without uploading (texmgr_normalposted);
@@ -1862,13 +1867,7 @@ static void TexMgr_ReloadImageMode (gltexture_t *glt, int shirt, int pants, qboo
 	byte	*src, *dst, *data = NULL, *translated;
 	int		mark, size, i;
 	enum srcformat fmt = glt->source_format;
-
-	// QVR BEGIN (splitprof): uploaded another way, its images kept aside (and its key) go
-	if (!heightsOnly && !texmgr_variantreload) // QVR
-	{
-		TexMgr_VariantsDrop (glt);
-		texmgr_variantkey[glt - gltextures_base] = 0;
-	}
+	int sourceWidth = glt->source_width, sourceHeight = glt->source_height;
 	// QVR END
 
 //
@@ -1900,8 +1899,8 @@ static void TexMgr_ReloadImageMode (gltexture_t *glt, int shirt, int pants, qboo
 		}
 	}
 	else if (glt->source_file[0] && !glt->source_offset) {
-		if (!texmgr_inplace || !(data = VR_TexTweakImage (glt->source_file, (int *)&glt->source_width, (int *)&glt->source_height, &fmt))) // QVR (textweaks): decoded once while its look is edited
-		data = Image_LoadImage (glt->source_file, (int *)&glt->source_width, (int *)&glt->source_height, &fmt); //simple file
+		if (!texmgr_inplace || !(data = VR_TexTweakImage (glt->source_file, &sourceWidth, &sourceHeight, &fmt))) // QVR (textweaks): decoded once while its look is edited
+		data = Image_LoadImage (glt->source_file, &sourceWidth, &sourceHeight, &fmt); //simple file
 	}
 	else if (!glt->source_file[0] && glt->source_offset) {
 		data = (byte *) glt->source_offset; //image in memory
@@ -1913,14 +1912,14 @@ static void TexMgr_ReloadImageMode (gltexture_t *glt, int shirt, int pants, qboo
 		}
 		// QVR END
 	}
-	if (!data && shirt > -1 && pants > -1) {
+	if (!data) { // QVR: preserve a texture whose source is missing even without a shirt translation
 invalid:	Con_Printf ("TexMgr_ReloadImage: invalid source for %s\n", glt->name);
 		Hunk_FreeToLowMark(mark);
 		return;
 	}
 
 	// QVR BEGIN: missing or changed relief source
-	if (heightsOnly && (!data || fmt != glt->source_format))
+	if (heightsOnly && fmt != glt->source_format)
 	{
 		Hunk_FreeToLowMark (mark);
 		return;
@@ -1929,6 +1928,15 @@ invalid:	Con_Printf ("TexMgr_ReloadImage: invalid source for %s\n", glt->name);
 	if (fmt != glt->source_format)
 		Sys_Error ("Texture %s changed format from %i to %i", glt->name, glt->source_format, fmt);
 
+	// QVR BEGIN: keep the live image, its variants and its dimensions until decoding succeeds
+	if (!heightsOnly && !texmgr_variantreload)
+	{
+		TexMgr_VariantsDrop (glt);
+		texmgr_variantkey[glt - gltextures_base] = 0;
+	}
+	glt->source_width = sourceWidth;
+	glt->source_height = sourceHeight;
+	// QVR END
 	glt->width = glt->source_width;
 	glt->height = glt->source_height;
 //
@@ -1990,11 +1998,6 @@ invalid:	Con_Printf ("TexMgr_ReloadImage: invalid source for %s\n", glt->name);
 // upload it
 //
 	// QVR BEGIN: textweaks: baked in place: its image stays
-	if (texmgr_inplace && !data) // its source gone: it keeps its image
-	{
-		Hunk_FreeToLowMark (mark);
-		return;
-	}
 	if (!heightsOnly && !texmgr_inplace) // (TexMgr_UploadBegin keeps its image, or makes a new one)
 		TexMgr_DeleteImage (glt);
 	// QVR END
@@ -2156,7 +2159,7 @@ qvk_tex TexMgr_Use (gltexture_t *glt) // QVR: Vulkan
 // QVR BEGIN: Vulkan
 	if (!glt)
 		glt = nulltexture;
-	glt->visframe = r_framecount;
+	glt->visframe = host_framecount;
 	return glt->texnum;
 // QVR END
 }

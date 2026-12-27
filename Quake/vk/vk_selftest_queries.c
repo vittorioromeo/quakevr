@@ -5,9 +5,7 @@
 #include "../common.h"
 #include "../console.h"
 #include "vk_core.h"
-#ifdef QVK_HAVE_VK_DRAW
 #include "qvk_programs.h"
-#endif
 
 #if VK_DEVELOPER
 #define WORK_BYTES (32u << 20)
@@ -175,7 +173,6 @@ static void Many (void)
 	vk_check (qvk_query_done ((qvk_query) {0}, out) && !out[0], "no query has no end");
 }
 
-#ifdef QVK_HAVE_VK_DRAW
 static void Triangle (qvk_cmd *c, qvk_rect r) // over the whole picture, cut to r
 {
 	const qvk_state			  s = {.program = QVK_FORMS_BIG, .cull = QVK_CULL_NONE};
@@ -267,7 +264,6 @@ static void Counts (void)
 	vk_check (vk_errors == errors, "an error while counting: %s", vk_errortext);
 	Con_SafePrintf ("queries: pixels, vertices and fragments of real draws counted, %d cases, each in one view, in two and around its pass\n", cases);
 }
-#endif
 
 static void Abort (void)
 {
@@ -334,9 +330,7 @@ void vk_selftest_queries (void)
 	Times ();
 	ManyPasses ();
 	Many ();
-#ifdef QVK_HAVE_VK_DRAW
 	Counts ();
-#endif
 	Abort ();
 	Faults ();
 	qvk_buffer_destroy (&work);

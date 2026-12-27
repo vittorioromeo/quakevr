@@ -384,6 +384,10 @@ static qvk_image buildRates(
 
 qvk_image rateImage(int eye, int views, int width, int height, int allocatedWidth, int allocatedHeight, int samples)
 {
+    if (eye == 0)
+    {
+        ease();
+    }
     return buildRates(eye, views, width, height, allocatedWidth, allocatedHeight, samples, nullptr);
 }
 

@@ -1847,6 +1847,7 @@ static void Buffers (void)
 		const qvk_bind write = {1, qvk_all (buffer)};
 		const qvk_dispatch_desc reuse = {.program = QVK_TEST_WORDS, .storage = &write, .numstorage = 1};
 		vk_check (vk_dispatch_waits (c, &reuse) & VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT, "a compute overwrite must wait for submitted fragment reads");
+		vk_check (vk_dispatch_waits (c, &reuse) & VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT, "a compute overwrite must wait for earlier read-only dispatches");
 		Words (c, r, write.r, sizeof (third) / sizeof (uint32_t), 1, 0, false);
 		vk_check (!vk_dispatch_waits (c, &reuse), "repeated dispatch with no new readers");
 		vk_check (qvk_read (i, 0, 0, (qvk_rect) {0, 0, 64, 1}, QVK_RGBA32F, got32), "read the first seat after the overwrite");

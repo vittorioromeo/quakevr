@@ -246,6 +246,7 @@ static void Host_UnwindGame (void)
 	if (!isDedicated)
 	{
 		R_AbortPasses (); // (before anything prints: a print may draw the screen)
+		TexMgr_AbortReload ();
 		Draw_Abort ();
 		SCR_AbortUpdate ();
 	}

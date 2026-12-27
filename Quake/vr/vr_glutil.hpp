@@ -18,6 +18,7 @@ struct RenderTargetFormat
     qvk_sampler sampler{QVK_LINEAR}; // (a shadow map's: with QVK_SHADOW)
     bool mipmaps{false}; // a whole mipmap chain (filtered trilinearly; rebuilt by its user: end2D, Shade::Screen's glow)
     bool stored{false};  // written by dispatches too (imageStore)
+    bool inVertex{false}; // sampled by a vertex shader
 };
 
 // An image drawn into, made for a size.

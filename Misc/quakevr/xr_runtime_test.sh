@@ -663,5 +663,29 @@ for test in timeout:0:1 error:1:2; do
     fi
 done
 fi
+if want 14; then
+# 14. With only Vulkan enable2, the runtime must have created both Vulkan objects.
+# The same fake headset is available at launch and when switching from the mock later.
+tag="$OUT/enable2"
+script="vr_xr_test 1;vr_xr_runtime 4;vr_xr_test_runtimes \"$OT\";vr_xr_test_active \"$OT\";vr_xr_test_processes \"\";vr_backend openxr;vr_enabled 1;wait30;echo ENABLE2_DONE;quit"
+vk2case() {
+    local log="$tag-$1" mode="$1"
+    shift
+    : > "$log.fake"
+    XR_RUNTIME_JSON="$OT" FAKEXR_HEADSET=fakexr_other FAKEXR_ONLY_VK2=fakexr_other FAKEXR_LOG="$log.fake" \
+        bash "$KIT/run.sh" "$NAME" -Draw -Script "$script" "$@" -Timeout 90 -Filter "VR:|OpenXR:|ENABLE2_DONE|Sys_Error|Host_Error|exit=" > "$log.log" 2>&1
+    check "$log.log" "enable2 $mode completes" "ENABLE2_DONE"
+}
+vk2case late
+check "$XRLOG" "enable2 only, late start explains restart" "requires Vulkan creation through OpenXR.*Restart"
+if grep -q "xrCreateSession" "$tag-late.fake"; then
+    echo "FAIL: an enable2-only session used a pre-existing non-XR device"
+    ((fails+=1))
+else
+    echo "PASS: no session on a pre-existing non-XR device"
+fi
+vk2case early -ExtraArgs "+vr_backend openxr"
+check "$tag-early.fake" "enable2 startup creates both objects before the session" "xrCreateVulkanInstanceKHR" "xrCreateVulkanDeviceKHR" "xrCreateSession"
+fi
 echo "xr_runtime_test: $fails failed"
 exit $((fails > 0))

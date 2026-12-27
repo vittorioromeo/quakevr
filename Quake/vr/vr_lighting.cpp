@@ -154,7 +154,9 @@ bool ensure(DepthTarget& t, int width, int height, const char* name)
     // (lit where the receiver is as near or nearer: GEQUAL)
     const bool complete = t.ensure(width,
                                    height,
-                                   gfx::RenderTargetFormat{.format = QVK_D32F, .sampler = QVK_LINEAR | QVK_SHADOW},
+                                   gfx::RenderTargetFormat{.format   = QVK_D32F,
+                                                           .sampler  = QVK_LINEAR | QVK_SHADOW,
+                                                           .inVertex = &t == &atlas},
                                    name);
     if (!complete)
     {
