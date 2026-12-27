@@ -795,6 +795,11 @@ const ZoneReport& detail::zoneReport()
     return painter();
 }
 } // namespace qvr::hitmodel
+extern "C" int VR_DrawnLerpWatching()
+{
+    return qvr::localpose::host().hits.watchedFrame().num > 0;
+}
+
 extern "C" void VR_DrawnLerpSample(const entity_t* e, int pose1, int pose2, float blend, const float* origin, const float* angles)
 {
     using namespace qvr::hitmodel;

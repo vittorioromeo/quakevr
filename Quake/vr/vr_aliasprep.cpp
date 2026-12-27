@@ -189,10 +189,10 @@ void aliasprep::init()
 }
 
 // Two thirds of a large map's models are behind its walls (vr_occlusion.cpp): none of what a drawn one needs is worked
-// out for them. Not while a gate may split them or the drawn moves are logged.
+// out for them. Not while a gate may split them or the drawn moves or poses are logged.
 extern "C" entity_t** VR_AliasShown(entity_t** ents, int* count, const r_view_s* view)
 {
-    prep.looked = *count >= MIN_LOOK && !VR_PortalAliasMay() && R_AliasTransformAheadOn();
+    prep.looked = *count >= MIN_LOOK && !VR_PortalAliasMay() && R_AliasTransformAheadOn() && !VR_DrawnLerpWatching();
     if (!prep.looked)
     {
         return ents;

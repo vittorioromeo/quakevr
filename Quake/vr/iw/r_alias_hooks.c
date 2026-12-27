@@ -37,7 +37,7 @@ qboolean R_AliasPassedOver (const r_view_t *v, entity_t *e)
 	lerpdata_t	lerpdata;
 	vec3_t		mins, maxs;
 
-	if (hdr->poseverttype == PV_IQM || VR_IsViewEntity (e) || VR_FlatModelFovEntity (e))
+	if (!R_AliasEarlyBounds (e, hdr))
 		return false;
 	R_GetEntityBounds (e, mins, maxs);
 	if (!R_CullBox (mins, maxs) && !VR_Occluded (v, e, mins, maxs, hdr->numtris))

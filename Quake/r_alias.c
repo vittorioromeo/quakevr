@@ -1135,6 +1135,13 @@ qboolean R_AliasTransformAheadOn (void)
 	return !VR_DebugDrawnOn () && !VR_DebugLiftOn ();
 }
 
+// Only skip the normal cull for a model R_AliasPassedOver actually tested. A list can also contain
+// unposed IQM models and the player's gear, which still need their own frustum and bounds.
+static qboolean R_AliasEarlyBounds (const entity_t *e, const aliashdr_t *hdr)
+{
+	return hdr->poseverttype != PV_IQM && !VR_IsViewEntity (e) && !VR_FlatModelFovEntity (e);
+}
+
 qboolean R_AliasTransformAhead (entity_t *st, const entity_t *id, lerpdata_t *lerpdata, float entity_matrix[16])
 {
 	aliashdr_t *hdr;
@@ -1345,7 +1352,7 @@ cull:
 	if (mode == ALIAS_STANDARD || mode == ALIAS_DEPTH) // QVR: the posed by their bones' box (R_AliasPosedBox)
 	{
 		int culled = 0; // QVR: only an empty face mask rejects the whole caster
-		const qboolean looked = mode == ALIAS_STANDARD && VR_AliasLooked (); // QVR: (those that aren't posed are in sight: R_AliasPassedOver)
+		const qboolean looked = mode == ALIAS_STANDARD && !posed && VR_AliasLooked () && R_AliasEarlyBounds (e, paliashdr); // QVR: R_AliasPassedOver
 		qboolean boxed = false; // (pmins, pmaxs hold it)
 		vec3_t pmins, pmaxs;
 		if (portal_split)
@@ -1362,7 +1369,7 @@ cull:
 				culled = !VR_FlatModelFovUncull (e) && R_CullBox (pmins, pmaxs);
 			boxed = true;
 		}
-		if (!culled && mode == ALIAS_STANDARD && !portal_split && !(looked && !posed) && !VR_IsViewEntity (e) && !VR_FlatModelFovUncull (e))
+		if (!culled && mode == ALIAS_STANDARD && !portal_split && !looked && !VR_IsViewEntity (e) && !VR_FlatModelFovUncull (e))
 		{
 			if (!boxed && !posed)
 				R_GetEntityBounds (e, pmins, pmaxs);

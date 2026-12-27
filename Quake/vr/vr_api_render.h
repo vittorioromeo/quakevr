@@ -405,6 +405,7 @@ extern "C"
     int        VR_AliasLooked(void);
     void       VR_AliasShownEnd(void);
     qboolean   R_AliasPassedOver(const struct r_view_s* view, entity_t* e);
+    int        VR_DrawnLerpWatching(void); // vr_drawnlerp_watch needs samples of hidden models too
     // aliaspool2: the model being set up now's transform run ahead (r_alias.c R_AliasTransform): 0 none, 1 taken (its
     // state after, its lerp before the pose hooks, its matrix), 2 the same but to compare (vr_alias_jobs 2:
     // VR_AliasTransformChecked) with the one worked out on the main thread
