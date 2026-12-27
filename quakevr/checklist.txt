@@ -34,6 +34,7 @@ VR: Knock the zombie down, then grab an arm of the body on the floor and yank ha
 ## Rocks, crates and gear
 
 VR: Look down at your own neck and chest, then at yourself in the mirror: the neck joins the head and the chest naturally. {tags:vr,body} {test:body_neck}
+VR: Tear a grunt's arm off with your bare hands, hold it up and wave it: blood bursts out of its torn end, then pours for some seconds, weaker and weaker, following the end and marking the floor. {tags:vr,enemies} {test:limbrip_grunt}
 
 [4. Bots and the wrist display]
 
