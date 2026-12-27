@@ -104,6 +104,7 @@ void parseScene()
         Host_Error("Invalid portal scene page");
     if (!first)
     {
+        forgetViews();
         remote.sides.clear();
         remote.exits.clear();
         remote.sides.reserve(count);

@@ -167,6 +167,17 @@ struct Round
 };
 Round round; // seat-shared: a round is one seat's, made and drawn before the next one's begins
 
+// A round's start; and the last one's records go with the gates they name (a new map, new gates from the server): the
+// next frame's R_SetupEye asks for the current view's (VR_PortalFrameData) before its own round is made.
+void forgetViews()
+{
+    round.count   = 0;
+    round.gates   = {};
+    round.current = round.pending = -1;
+    round.carried                 = false; // (an error jumped out of a round: r_refdef is made anew every frame)
+}
+mem::Reset viewsReset{"portal views", mem::ResetEvent::ClientWorld, mem::ResetPhase::State, &forgetViews}; // seat-shared: a registration
+
 // An image's size that grows at once and shrinks once it was too large for some seconds: nothing is made anew while a
 // gate comes and goes.
 constexpr za::U64 idleFrames = 300; // as r_passes_local.h's R_IDLE_FRAMES
@@ -571,14 +582,6 @@ void noteCamera(const Camera* cams, int eyes, const za::Array<ViewCandidate, 8>&
     return vr_portals.value > 0.f && viewReady(cl.worldmodel, true) && !viewGates().sides.empty();
 }
 
-void forgetRound()
-{
-    round.count   = 0;
-    round.gates   = {};
-    round.current = round.pending = -1;
-    round.carried                 = false; // (an error jumped out of a round: r_refdef is made anew every frame)
-}
-
 struct Making
 {
     const r_view_t&               of;
@@ -755,7 +758,7 @@ void freePictures(Pictures& p)
 
 void update(const float* origin, const float* angles)
 {
-    forgetRound();
+    forgetViews();
     if (!ready())
     {
         return;
@@ -1066,7 +1069,7 @@ extern "C" int VR_PortalViews(const r_view_t* of, r_view_t* out, int max)
     }
     if (!round.collecting)
     {
-        forgetRound();
+        forgetViews();
         round.collecting = true;
 #ifndef QVR_RELEASE
         marksRound(of);

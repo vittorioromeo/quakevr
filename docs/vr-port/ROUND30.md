@@ -285,3 +285,13 @@ Now and then an ogre with the saw and the launcher still went over its head as i
 - **Measured**: `rise_test` 18 of 18; with seeds 4 to 8 of saw and drill 111 of 112 rises, one with both feet off 0.11 s (0.10).
 - **The test's flip limit** was too loose: this one (0.76 upside down) didn't count, the limit was 0.91. Now 0.35.
   `PRE="tune ..."` runs console commands before each case.
+
+## guestgate: a co-op guest back in the hub no longer crashes (agent/guestgate, 2026-12-27)
+
+A guest whose last frame on the old map showed a teleporter's view crashed on the first frame of the next map.
+- **Cause**: the records of the last frame's gate views (`round`, `vr_portals_view.cpp`) name gates by their place in the gates' list. A map
+  change empties a guest's list, and the server's new one comes some frames later; the next frame's `R_SetupEye` asks for the shown
+  gates (`VR_PortalFrameData`) before its own round is made, so it read the old places in the empty list.
+- **Mend**: `forgetViews` (was `forgetRound`) also runs when the client's world goes (a `mem::Reset`, "portal views") and when the server
+  sends new gates (`parseScene`, the first page). The other readers of the records (`VR_PortalViewLeaf`, `VR_PortalPVSOrigin`) go by the same.
+- **Test**: `mp_test.py guestpanels`.

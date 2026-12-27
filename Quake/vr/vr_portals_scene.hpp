@@ -101,6 +101,7 @@ const Source* localSource();
 [[nodiscard]] bool                                         viewWalk(bool ensure = true);
 [[nodiscard]] bool                                         viewOpen(const Side& side, bool playerOnly);
 [[nodiscard]] Side                                         viewReverse(const Side& entry);
+void forgetViews(); // the last round's views name gates by their place in viewGates().sides: called when those change
     #endif
 #endif
 constexpr int maxSides = 512;
