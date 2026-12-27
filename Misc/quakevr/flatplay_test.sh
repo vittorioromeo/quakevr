@@ -59,9 +59,9 @@ for MODE in locked feel; do
     case "$line" in PASS\ *) check 1 "${line#PASS }";; FAIL\ *) check 0 "${line#FAIL }";; *) echo "$line";; esac
   done < <(python "$HERE/flatplay_lock.py" "$HERE/scratch/flatlock_$MODE.log" $MODE)
 done
-# (Flat-screen play reloads at the hips since 2026-11-08: vr_flat_reload 1, the default; 0 no clips, as before.)
-log=$(tb_run_sh -ExtraArgs "-flatscreenmode" -Script "map e1m1; wait60; vr_reload_test 0; impulse 125; wait3; vr_flat_reload 0; wait2; impulse 125; wait3; toggleconsole; quit" -Filter "^reload: the player" 2>&1)
-check $(echo "$log" | grep -q "reloads 1 (flatscreen 1)" && echo "$log" | grep -q "reloads 0 (flatscreen 1)" && echo 1 || echo 0) "flatscreen: the player's own mode, reloading at the hips (vr_flat_reload 1), none with vr_flat_reload 0"
+# (Flat-screen play reloads at the hips since 2026-11-08: vr_reload_mode 3, the default; 0 no clips, as before.)
+log=$(tb_run_sh -ExtraArgs "-flatscreenmode" -Script "map e1m1; wait60; vr_reload_test 0; impulse 125; wait3; vr_reload_mode 0; wait2; impulse 125; wait3; toggleconsole; quit" -Filter "^reload: the player" 2>&1)
+check $(echo "$log" | grep -q "reloads 1 (flatscreen 1)" && echo "$log" | grep -q "reloads 0 (flatscreen 1)" && echo 1 || echo 0) "flatscreen: the player's own mode, reloading at the hips (vr_reload_mode 3), none with vr_reload_mode 0"
 log=$(tb_run_sh -Script "map e1m1; wait60; vr_reload_test 0; impulse 125; wait3; toggleconsole; quit" -Filter "^reload: the player" 2>&1)
 check $(echo "$log" | grep -q "reloads 1 (flatscreen 0)" && echo 1 || echo 0) "in the headset: reloading, not flatscreen"
 log=$(tb_run_sh -ExtraArgs "-flatscreenmode" -Script "vr_flat_holsters 0; map e1m1; wait60; vr_test_weaponinst 0; impulse 2; wait5; impulse 2; wait5; impulse 2; wait5; impulse 120; wait3; impulse 2; wait5; impulse 120; wait3; toggleconsole; quit" -Filter "^weaponinst: main" 2>&1)

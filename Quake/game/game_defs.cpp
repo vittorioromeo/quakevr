@@ -76322,7 +76322,6 @@ static const QCppInitS initstrings[] = {
 	{52237, "vr_flat_parry_out_time"},
 	{52238, "vr_flat_prl_giveup"},
 	{52239, "vr_flat_proc_reload"},
-	{52240, "vr_flat_reload"},
 	{52241, "vr_flat_reload_close_delay"},
 	{52242, "vr_flat_reload_down"},
 	{52243, "vr_flat_reload_hold"},

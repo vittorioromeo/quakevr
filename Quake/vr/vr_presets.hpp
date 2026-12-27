@@ -63,6 +63,12 @@ public:
     // The level's name (clamped to the table's levels).
     [[nodiscard]] const char* levelName(int level) const;
 
+    // The row of a setting (by its name); nullptr: none.
+    [[nodiscard]] const Row* findRow(const char* name) const;
+
+    // A row's value in My Settings; nullptr: none kept.
+    [[nodiscard]] const char* mineValue(const Row& row);
+
     // A row's value at a level.
     [[nodiscard]] const char* target(const Row& row, int level) const;
 
@@ -119,10 +125,9 @@ private:
         za::String value;
     };
 
-    void                     loadMine();
-    void                     writeMine();
-    void                     captureMine();
-    [[nodiscard]] const Row* findRow(const char* name) const;
+    void loadMine();
+    void writeMine();
+    void captureMine();
 
     const Table&          t;
     za::String            mineFrom; // the file My Settings were read from (another game folder: read again)

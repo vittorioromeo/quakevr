@@ -12,6 +12,8 @@
 //             (its heft) less (B Dual 6)
 //   flatswitch  flat play's weapon switch with a part-empty nailgun: in Immersive reloading it comes back with its clip,
 //             the reserve untouched; in the hip holsters' mode it comes back full (B top 4)
+//   flatown   flat play follows the one reloading setting and each gun's own (onereload): a nailgun set to Off beside
+//             reloading guns has no clip (its shots from the reserve), one with a mode of its own while the rest is Off has
 //   gremsteal a gremlin's weapon steal takes a holstered gun: the holster empty, the gremlin holding it (quickslotrm)
 // Ends on its verdict line ("sysweap: N passed, M failed"). Written on game_ent.h. A test file: built only with the tests
 // (QVR_TESTS).
@@ -223,8 +225,6 @@ void flatSwitch (const Ent p)
 	const Arms arms (p);
 	const float flat0 = p->vr_flatscreen, nailsHad = p->ammo_nails;
 	const float reload0 = Cvar_VariableValue ("vr_reload_mode");
-	const float flatReload0 = Cvar_VariableValue ("vr_flat_reload");
-	Cvar_SetValue ("vr_flat_reload", 1.0f);
 	p.set (&qfields::vr_flatscreen, 1.0f);
 	if (p->weapon != nailgunWid)
 	{
@@ -237,7 +237,6 @@ void flatSwitch (const Ent p)
 	const float size = qc::VR_ClipSizeIn (p, handMain);
 	cycled (p, modeHip, clip0, nails0, hipClip, hipNails);
 	Cvar_SetValue ("vr_reload_mode", reload0);
-	Cvar_SetValue ("vr_flat_reload", flatReload0);
 	p.set (&qfields::vr_flatscreen, flat0);
 	p.set (&qfields::ammo_nails, nailsHad);
 	arms.restore (p);
@@ -254,6 +253,47 @@ void flatSwitch (const Ent p)
 	check (hipClip == size && hipNails == nails0 + clip0 - size,
 	       "flatswitch: the hip holsters' mode: switched away and back it reloads (that mode's rule, control)");
 }
+// flatown: whether the flat player's nailgun and shotgun reload with vr_reload_mode `mode` and the nailgun's own `nail`.
+void flatOwn (const Ent p)
+{
+	QCPP_VM ();
+	constexpr float nailgunWid = 6.0f; // WID_NAILGUN
+	struct Case
+	{
+		float mode, nail;
+		bool nailgun, shotgun;
+		const char* what;
+	};
+	constexpr Case cases[] = {
+	    {3.0f, -1.0f, true, true, "flatown: Immersive, no gun of its own: both have clips"},
+	    {3.0f, 0.0f, false, true, "flatown: the nailgun's own Off: no clip, the shotgun keeps its own"},
+	    {0.0f, -1.0f, false, false, "flatown: Off: no clips"},
+	    {0.0f, 2.0f, true, false, "flatown: Off, the nailgun's own Hip Holsters: it alone has a clip"},
+	};
+	const float flat0 = p->vr_flatscreen;
+	const float mode0 = Cvar_VariableValue ("vr_reload_mode"), nail0 = Cvar_VariableValue ("vr_reload_mode_nail");
+	const float shot0 = Cvar_VariableValue ("vr_reload_mode_shot");
+	Cvar_SetValue ("vr_reload_mode_shot", -1.0f);
+	p.set (&qfields::vr_flatscreen, 1.0f);
+	for (const Case& c : cases)
+	{
+		Cvar_SetValue ("vr_reload_mode", c.mode);
+		Cvar_SetValue ("vr_reload_mode_nail", c.nail);
+		const bool nailgun = qc::VRIsWeaponReloadingEnabledForInst (p, nailgunWid, G->world) != 0.0f;
+		const bool shotgun = qc::VRIsWeaponReloadingEnabledForInst (p, widShotgun, G->world) != 0.0f;
+		Con_Printf ("sysweap: flatown: mode %g, the nailgun's %g: the nailgun %d, the shotgun %d\n",
+		            c.mode,
+		            c.nail,
+		            nailgun,
+		            shotgun);
+		check (nailgun == c.nailgun && shotgun == c.shotgun, c.what);
+	}
+	p.set (&qfields::vr_flatscreen, flat0);
+	Cvar_SetValue ("vr_reload_mode", mode0);
+	Cvar_SetValue ("vr_reload_mode_nail", nail0);
+	Cvar_SetValue ("vr_reload_mode_shot", shot0);
+}
+
 // gremsteal (quickslotrm): a gremlin's weapon steal with the holsters, the one weapon mode (Quick Slots removed with
 // their branch here): the nailgun alone in the left hip holster, the gremlin beside the player tries until it steals
 // (its own dice: 40% refused, a random slot); the holster is empty after, the hands untouched, the gremlin holds the
@@ -367,6 +407,7 @@ void VR_SysWeapTest_Start ()
 	ammo ();
 	hold (p);
 	flatSwitch (p);
+	flatOwn (p);
 	gremSteal (p);
 	qc::VR_Test_Verdict ();
 }

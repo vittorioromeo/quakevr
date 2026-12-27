@@ -131,8 +131,10 @@ it arrives in. With it, what the mode puts in a hand stays there: `E` takes, `1`
 and a hand lets go of nothing by itself (`G` is the key for letting go).
 
 **Reloading** (his words 2026-11-08; Movement > Locomotion, Desktop Screen Play > Reloading, Auto Reload).
-`vr_flat_reload 1`: every gun has its clip, whatever the headset's Reloading mode and the guns' own overrides
-(`VRIsWeaponReloadingEnabled`, `Quake/game/vr_util.cpp`), refilled as VR's Hip Holsters mode refills it (`VRTryReloadWeapon` /
+`vr_reload_mode` is the one reloading setting of both modes (onereload; `vr_flat_reload` is gone): in every mode but 0 a
+gun has its clip here, and a gun's own mode (`vr_reload_mode_<gun>`) counts as on or off: Off, it fires from the reserve
+and no readout shows a clip. The menus' row is Off / On on the flat screen; On is the last mode used
+(`vr_reload_mode_last`). The clip (`VRIsWeaponReloadingEnabledForInst`, `Quake/game/vr_util.cpp`), refilled as VR's Hip Holsters mode refills it (`VRTryReloadWeapon` /
 `VRReloadWeapon`: the same clip and reserve sums, sounds and haptics). It starts only from `R` (`vr_flat_key_reload`,
 `impulse 55`: every hand whose gun's clip has room and whose ammo has rounds, both when dual wielding) or from an empty
 clip (`vr_flat_autoreload 1`; off by default since 2026-11-09). Never from a holster a hand passes (the flat gun at rest sits in the right upper holster's
@@ -151,7 +153,7 @@ up for the whole trip and the client draws it from that bit with the same times.
 hangs relaxed until the gun is back (`vr_flatsight.cpp`, `vr_twohand.cpp`). Another weapon in the hand cancels it
 (before the hip nothing moved). The weapon cycle (`1`, `2`) puts a gun's clip back into the reserve and takes the next gun
 loaded from it, as a pickup comes (`VR_FlatReload_CycleOut` / `CycleIn`): the hand's magazine record is carried from one
-gun to the next (`VRCycleEntWeaponInst`), so its rounds were lost or loaded into the wrong gun. `vr_flat_reload 0`: no
+gun to the next (`VRCycleEntWeaponInst`), so its rounds were lost or loaded into the wrong gun. `vr_reload_mode 0`: no
 clips, every shot from the reserve, as before.
 
 **The procedural reload** (flatprocreload, his words 2026-11-28; Desktop Screen Play > Procedural Reload,
@@ -209,7 +211,7 @@ Flatscreen > Reload's times:
   pushed out at `vr_flat_mag_eject_speed`, 40 u/s; the nail pistol's slides out of its grip first), and the reload seats
   a new one at the hip (QVR_WPNFLAG_NOMAG cleared, the magazine-in sound). R on a clip not yet empty keeps its magazine.
 - The magazines are always drawn in flat-screen play (`magazinesShown()` in `Quake/vr/vr_view.cpp`: the held guns',
-  the holsters', the guns lying about; full with `vr_flat_reload 0`). Its box is sent as in VR (where an ejected one
+  the holsters', the guns lying about; full with `vr_reload_mode 0`). Its box is sent as in VR (where an ejected one
   starts), but a flat hand never takes hold of it (`magazineHand`).
 - `vr_flat_revolver_eject` (1): the revolver fired empty swings its cylinder out by itself
   `vr_flat_revolver_open_delay` (0.15 s) after its last shot (`VR_Revolver_Open`), its six spent shells thrown out once
@@ -935,7 +937,7 @@ crosshair, the eye's nudges, the nudges held with the crouch keys, and section f
 against the crosshair's point (`flataim:`), for a moved sight, a nudged eye and hipfire, at a knight 64 and 300 away and the
 far wall of `vrtesthall` (at most 0.09 units off the line, and every pellet count above 0 at the knights), and the control:
 the moved sight with `vr_flat_aim_point 0` passes 26.4 units off the point and misses him. Section f shoots from the reserve
-(`vr_flat_reload 0`: the shotgun's clip of 8 would run dry before its last two shots) with the look 2 degrees down, so the
+(`vr_reload_mode 0`: the shotgun's clip of 8 would run dry before its last two shots) with the look 2 degrees down, so the
 crosshair crosses the knight at 300 at his chest rather than grazing his animated head. The settled sight's muzzle is gated
 against what the sight asks (`asked`: the bore under the sights, 1.02 units for the shotgun since its irons' tops became the
 aim line), not a fixed 1 unit.
@@ -1577,7 +1579,7 @@ binds for the headset's grips and reloads; a flat grab could reuse K/L).
 | Force grab | point and grip | mouse 4 | done |
 | Drop | open the hand | B tapped; 6 / 7 the left / right hand | done |
 | Swap hands, holsters, weapon wheel | reach and grip | 3; Tab (holster menu); 1, 2 and the wheel | done |
-| Reload | magazines, pump, break-open, revolver flicks | R (the flat trip); the immersive parts VR only (`vr_flat_reload`) | done |
+| Reload | magazines, pump, break-open, revolver flicks | R (the flat trip); the immersive parts VR only (`vr_reload_mode`) | done |
 | Two-handed grip, two-handed melee | the free hand on the grip | automatic | done |
 | Carry in both hands, slam | two grips | LMB strikes with what the hand holds | both hands: VR only |
 | Bullet time | the gadget tap or the stick press | Z | done |

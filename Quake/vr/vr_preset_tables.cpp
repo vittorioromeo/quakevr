@@ -186,7 +186,7 @@ constexpr presetcore::Row rows[] = {
     {&vr_grenade_catch,                 {"0",     D,     D}}, // grenades as physics (0: Quake's)
     {&vr_grenade_shoot,                 {"0",     D,     D}}, // shots set grenades off
     {&vr_bullettime_enabled,            {"0",     "0",   D}},
-    {&vr_reload_mode,                   {"0",     D,     D}}, // 0: the guns fire from the reserve
+    {&vr_reload_mode,                   {"0",     D,     D}}, // 0: the guns fire from the reserve (flat play too)
     // A gun's own reloading mode (-1: follows vr_reload_mode): Classic leaves none to override the "no reloading".
     {&vr_reload_mode_shot,              {"-1",    D,     D}},
     {&vr_reload_mode_sshot,             {"-1",    D,     D}},
@@ -200,8 +200,6 @@ constexpr presetcore::Row rows[] = {
     {&vr_reload_mode_adplasma,          {"-1",    D,     D}},
     {&vr_reload_mode_npistol,           {"-1",    D,     D}},
     {&vr_reload_mode_revolver,          {"-1",    D,     D}},
-    // Flat-screen play's own reloading (at the hips, whatever the modes above): Classic has none there either.
-    {&vr_flat_reload,                   {"0",     D,     D}},
     // Recoil on everywhere (his call, 2026-11-15): the models' own baked kick is always cancelled (vr_kickcancel.cpp),
     // so at 0 a gun had no kick at all, not Quake's.
     {&vr_weapon_recoil,                 {D,       D,     D}},

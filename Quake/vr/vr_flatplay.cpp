@@ -35,6 +35,7 @@
 #include <stdlib.h>
 #include "vr_bindpanel.hpp"
 #include "vr_flatholster.hpp"
+#include "vr_reload_mode.hpp"
 #include "vr_tracy.h"
 
 #include <glm/vec2.hpp>
@@ -7778,7 +7779,7 @@ void status_f()
     Con_Printf(
         "  the game code: reloading %s (R; auto %s), body interactions on, 1, 2 and the wheel cycle (empty hand "
         "included) the weapons collected into the left and right hand, an ammo or health box grabbed with E taken at once.\n",
-        vr_flat_reload.value != 0.f ? "at the hip holsters" : "off",
+        reloadModeBest() != 0 ? "at the hip holsters" : "off",
         vr_flat_autoreload.ofThisSeat() != 0.f ? "on" : "off");
     Con_Printf(
         "  the flashlight: worn on the head, out at the start; F lights it and puts it out, and it stays as F left "

@@ -2787,14 +2787,12 @@ constexpr const char* tutVrRows[]{"vr_swim",
                                   "vr_climb_push_weapons",
                                   "vr_climb_push_water",
                                   "vr_climb_push_strict",
-                                  "vr_reload_mode",
                                   "vr_2h_mode",
                                   "vr_weapon_grip_mode",
                                   "vr_magholster",
                                   "vr_crosshair",
                                   "vr_flashlight_side"};
 constexpr const char* tutFlatRows[]{"vr_flat_mantle",
-                                    "vr_flat_reload",
                                     "vr_flat_autoreload",
                                     "vr_flat_aim_mode",
                                     "vr_menu_flat_crosshair",
@@ -4263,7 +4261,7 @@ void hutChecks()
                                    "vr_forcegrab_aim",
                                    "vr_forcegrab_leniency"};
     constexpr const char*
-        flatRows[]{"vr_flat_reload", "vr_menu_flat_crosshair", "vr_flat_upscale", "vr_menu_grass", "gamma", "cl_alwaysrun"};
+        flatRows[]{"vr_reload_mode", "vr_menu_flat_crosshair", "vr_flat_upscale", "vr_menu_grass", "gamma", "cl_alwaysrun"};
     if (vrActive())
     {
         for (const char* n : vrRows)
@@ -4279,7 +4277,7 @@ void hutChecks()
         }
         for (const char* n : vrRows)
         {
-            const bool both = !ZA_STRCMP(n, "vr_menu_grass");
+            const bool both = !ZA_STRCMP(n, "vr_menu_grass") || !ZA_STRCMP(n, "vr_reload_mode");
             mt.tally.check(both || !was(n), "worldui_map_test", va("vrstart's pavilion hides %s on a flat screen", n));
         }
     }
@@ -4298,13 +4296,32 @@ void mapTestEnd()
 // A setting the other mode's rows hold (the pavilion's and vrtutorial's pages): hidden on a world panel in this mode.
 [[nodiscard]] bool otherModeSetting(const cvar_t& c, bool vr)
 {
-    static constexpr const char* headsetOnly
-        []{"vr_snap_turn",        "vr_turn_speed",    "vr_stick_swap",       "vr_bodycal_seated", "vr_world_scale",
-           "vr_comfort_preset",   "vr_movement_mode", "vr_teleport_enabled", "vr_hud_mode",       "vr_crosshair",
-           "vr_weapon_grip_mode", "vr_gadget_arm",    "vr_flashlight_side",  "vr_reload_mode",    "vr_2h_mode",
-           "vr_body_mode",        "vr_tips",          "cl_forwardspeed",     "vr_swim",           "vr_armrun",
-           "vr_armrun_leniency",  "vr_render_scale",  "vr_upscale",          "vr_bloom",          "vr_forcegrab_button",
-           "vr_forcegrab_aim"};
+    static constexpr const char*
+                                 headsetOnly[]{"vr_snap_turn",
+                                               "vr_turn_speed",
+                                               "vr_stick_swap",
+                                               "vr_bodycal_seated",
+                                               "vr_world_scale",
+                                               "vr_comfort_preset",
+                                               "vr_movement_mode",
+                                               "vr_teleport_enabled",
+                                               "vr_hud_mode",
+                                               "vr_crosshair",
+                                               "vr_weapon_grip_mode",
+                                               "vr_gadget_arm",
+                                               "vr_flashlight_side",
+                                               "vr_2h_mode",
+                                               "vr_body_mode",
+                                               "vr_tips",
+                                               "cl_forwardspeed",
+                                               "vr_swim",
+                                               "vr_armrun",
+                                               "vr_armrun_leniency",
+                                               "vr_render_scale",
+                                               "vr_upscale",
+                                               "vr_bloom",
+                                               "vr_forcegrab_button",
+                                               "vr_forcegrab_aim"};
     static constexpr const char* desktopOnly[]{"vr_menu_flat_crosshair", "sensitivity", "fov", "m_pitch"};
     if (vr)
     {
