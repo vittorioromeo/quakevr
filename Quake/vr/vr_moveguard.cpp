@@ -392,6 +392,7 @@ void selftest_f()
     check(guard(h, base, upm).places == 0 && h.legs.own(0) && h.legs.own(1), "legs in a strike kept");
     h.legs.shown |= 2 * VrLegs::striking;
     check(guard(h, base, upm).places == 1 && !h.legs.shown, "a seventh leg part: no legs");
+    h.legs                 = testLegs(upm);
     h.legs.part[1][2].at.x = 3.f * upm;
     check(guard(h, base, upm).places == 1 && !h.legs.shown, "a foot out of reach: no legs");
     h.legs               = testLegs(upm);
