@@ -121,6 +121,7 @@ struct QuestExtensions
     float       cpuApplied{-1.f};
     float       gpuApplied{-1.f};
     float       foveationApplied{-1.f};
+    bool        dynamicApplied{false};
     float       offsetApplied{0.f}; // vr_xr_foveation_offset's, with the level
     XrSwapchain foveated[2]{XR_NULL_HANDLE, XR_NULL_HANDLE};
     // C4p: vr_xr_foveation changed while the eye swapchains are in use: the runtime crashed in xrEndFrame after the
@@ -292,6 +293,13 @@ private:
         za::Vector<qvk_image> images;
         za::Vector<qvk_image> density;
         za::U32               acquired{};
+        enum class State
+        {
+            Idle,
+            Waiting,
+            Ready
+        };
+        State state{State::Idle};
     };
     static void forget(Swapchain& sc); // its record emptied (the swapchain destroyed, or kept by retireSwapchain)
 
@@ -377,7 +385,7 @@ private:
     XrFrameState            frameState{XR_TYPE_FRAME_STATE};
     XrView                  views[2]{{XR_TYPE_VIEW}, {XR_TYPE_VIEW}};
     bool                    fovLogged{false}; // the runtime's fields of view said (once: questvis)
-    XrViewConfigurationView configViews[2]{{XR_TYPE_VIEW_CONFIGURATION_VIEW}, {XR_TYPE_VIEW_CONFIGURATION_VIEW}};
+    XrViewConfigurationView commonView{XR_TYPE_VIEW_CONFIGURATION_VIEW};
     bool                    visibilityMaskExtension{false}; // XR_KHR_visibility_mask enabled
     // XR_EXT_user_presence (vr_xr_user_presence; from PR #75, by Kasper Olesen): enabled when offered; the system's
     // sensor (supportsUserPresence); the headset off by the runtime's last XrEventDataUserPresenceChangedEXT (on until
@@ -594,7 +602,7 @@ private:
 
     [[nodiscard]] qvk_image acquireImage(Swapchain& sc);
 
-    bool releaseImage(const Swapchain& sc);
+    bool releaseImage(Swapchain& sc);
 
     static void destroySpace(XrSpace& space);
 

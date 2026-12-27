@@ -367,10 +367,10 @@ void OpenXrBackend::eyeResolution(int& width, int& height) const
 EyeSizes OpenXrBackend::eyeSizes() const
 {
     EyeSizes s;
-    s.recommendedWidth  = static_cast<int>(configViews[0].recommendedImageRectWidth);
-    s.recommendedHeight = static_cast<int>(configViews[0].recommendedImageRectHeight);
-    s.maxWidth          = static_cast<int>(configViews[0].maxImageRectWidth);
-    s.maxHeight         = static_cast<int>(configViews[0].maxImageRectHeight);
+    s.recommendedWidth  = static_cast<int>(commonView.recommendedImageRectWidth);
+    s.recommendedHeight = static_cast<int>(commonView.recommendedImageRectHeight);
+    s.maxWidth          = static_cast<int>(commonView.maxImageRectWidth);
+    s.maxHeight         = static_cast<int>(commonView.maxImageRectHeight);
     s.width             = swapchains[0].width;
     s.height            = swapchains[0].height;
     return s;
@@ -1219,21 +1219,32 @@ const char* OpenXrBackend::formatName(za::I64 format)
 
 qvk_image OpenXrBackend::acquireImage(Swapchain& sc)
 {
-    XrSwapchainImageAcquireInfo acquireInfo{XR_TYPE_SWAPCHAIN_IMAGE_ACQUIRE_INFO};
-    za::U32                     index = 0;
-    traceFrame("xrAcquireSwapchainImage, xrWaitSwapchainImage",
-               &sc == &panel           ? " (the panel)"
-               : &sc == &swapchains[0] ? " (the left eye)"
-                                       : " (the right eye)");
-    double   t0       = Sys_DoubleTime();
-    XrResult acquired = XR_SUCCESS;
-    QVR_TRACY_CALL("xrAcquireSwapchainImage", acquired = besideGraphicsQueue([&] {
-        return xrAcquireSwapchainImage(sc.handle, &acquireInfo, &index);
-    }));
-    timeCall(CallAcquire, t0);
-    if (!check(acquired, "xrAcquireSwapchainImage"))
+    // A timeout or failed wait leaves the oldest acquisition pending. Retry
+    // that wait before acquiring another image, even across frames.
+    double t0{};
+    if (sc.state == Swapchain::State::Ready)
     {
         return {};
+    }
+    if (sc.state == Swapchain::State::Idle)
+    {
+        XrSwapchainImageAcquireInfo acquireInfo{XR_TYPE_SWAPCHAIN_IMAGE_ACQUIRE_INFO};
+        traceFrame("xrAcquireSwapchainImage, xrWaitSwapchainImage",
+                   &sc == &panel           ? " (the panel)"
+                   : &sc == &swapchains[0] ? " (the left eye)"
+                                           : " (the right eye)");
+        t0                = Sys_DoubleTime();
+        XrResult acquired = XR_SUCCESS;
+        QVR_TRACY_CALL("xrAcquireSwapchainImage", acquired = besideGraphicsQueue([&] {
+            return xrAcquireSwapchainImage(sc.handle, &acquireInfo, &sc.acquired);
+        }));
+        timeCall(CallAcquire, t0);
+        if (!check(acquired, "xrAcquireSwapchainImage"))
+        {
+            lostBy(acquired, "xrAcquireSwapchainImage");
+            return {};
+        }
+        sc.state = Swapchain::State::Waiting;
     }
 
     XrSwapchainImageWaitInfo waitInfo{XR_TYPE_SWAPCHAIN_IMAGE_WAIT_INFO};
@@ -1242,22 +1253,28 @@ qvk_image OpenXrBackend::acquireImage(Swapchain& sc)
     XrResult waited  = XR_SUCCESS;
     QVR_TRACY_CALL("xrWaitSwapchainImage", waited = xrWaitSwapchainImage(sc.handle, &waitInfo));
     timeCall(CallWaitImage, t0);
-    if (!check(waited, "xrWaitSwapchainImage"))
+    if (waited == XR_TIMEOUT_EXPIRED || !check(waited, "xrWaitSwapchainImage"))
     {
+        lostBy(waited, "xrWaitSwapchainImage");
         return {};
     }
+    sc.state         = Swapchain::State::Ready;
+    const auto index = sc.acquired;
     if (index >= sc.images.size())
     {
         xrruntime::warn("OpenXR: acquired image %u outside the swapchain\n", index);
         releaseImage(sc);
         return {};
     }
-    sc.acquired = index;
     return sc.images[index];
 }
 
-bool OpenXrBackend::releaseImage(const Swapchain& sc)
+bool OpenXrBackend::releaseImage(Swapchain& sc)
 {
+    if (sc.state != Swapchain::State::Ready)
+    {
+        return false;
+    }
     traceFrame("xrReleaseSwapchainImage",
                &sc == &panel           ? " (the panel)"
                : &sc == &swapchains[0] ? " (the left eye)"
@@ -1266,6 +1283,8 @@ bool OpenXrBackend::releaseImage(const Swapchain& sc)
     XrResult                    released = XR_SUCCESS;
     QVR_TRACY_CALL("xrReleaseSwapchainImage",
                    released = onGraphicsQueue([&] { return xrReleaseSwapchainImage(sc.handle, &releaseInfo); }));
+    sc.state = Swapchain::State::Idle;
+    lostBy(released, "xrReleaseSwapchainImage");
     return check(released, "xrReleaseSwapchainImage");
 }
 
@@ -1325,32 +1344,57 @@ bool OpenXrBackend::createSwapchains()
         return false;
     }
 
+    XrViewConfigurationView configViews[2]{{XR_TYPE_VIEW_CONFIGURATION_VIEW}, {XR_TYPE_VIEW_CONFIGURATION_VIEW}};
     if (!check(xrEnumerateViewConfigurationViews(instance, systemId, XR_VIEW_CONFIGURATION_TYPE_PRIMARY_STEREO, 2, &viewCount, configViews),
                "xrEnumerateViewConfigurationViews"))
         return false;
+    const auto& left  = configViews[0];
+    const auto& right = configViews[1];
+    if (viewCount != 2 || !left.recommendedImageRectWidth || !left.recommendedImageRectHeight ||
+        !right.recommendedImageRectWidth || !right.recommendedImageRectHeight)
+    {
+        xrruntime::warn("OpenXR: invalid stereo view sizes %ux%u and %ux%u\n",
+                        left.recommendedImageRectWidth,
+                        left.recommendedImageRectHeight,
+                        right.recommendedImageRectWidth,
+                        right.recommendedImageRectHeight);
+        return false;
+    }
+
+    // Both the renderer and array swapchains use one extent. Cover both
+    // recommendations where possible, within both eyes' limits.
+    commonView            = left;
+    const auto sharedAxis = [](za::U32 a, za::U32 b, za::U32 maxA, za::U32 maxB, za::U32& limit)
+    {
+        limit = za::min(maxA ? maxA : a, maxB ? maxB : b);
+        return za::min(za::max(a, b), limit);
+    };
+    commonView.recommendedImageRectWidth  = sharedAxis(left.recommendedImageRectWidth,
+                                                       right.recommendedImageRectWidth,
+                                                       left.maxImageRectWidth,
+                                                       right.maxImageRectWidth,
+                                                       commonView.maxImageRectWidth);
+    commonView.recommendedImageRectHeight = sharedAxis(left.recommendedImageRectHeight,
+                                                       right.recommendedImageRectHeight,
+                                                       left.maxImageRectHeight,
+                                                       right.maxImageRectHeight,
+                                                       commonView.maxImageRectHeight);
     Con_Printf("OpenXR: recommended %ux%u per eye, largest %ux%u\n",
-               configViews[0].recommendedImageRectWidth,
-               configViews[0].recommendedImageRectHeight,
-               configViews[0].maxImageRectWidth,
-               configViews[0].maxImageRectHeight);
+               commonView.recommendedImageRectWidth,
+               commonView.recommendedImageRectHeight,
+               commonView.maxImageRectWidth,
+               commonView.maxImageRectHeight);
     xrruntime::logLine(
         va("OpenXR: eyes: recommended %ux%u (%.1f Mpx), largest %ux%u, %u samples recommended\n",
-           configViews[0].recommendedImageRectWidth,
-           configViews[0].recommendedImageRectHeight,
-           configViews[0].recommendedImageRectWidth * configViews[0].recommendedImageRectHeight * 1e-6,
-           configViews[0].maxImageRectWidth,
-           configViews[0].maxImageRectHeight,
-           configViews[0].recommendedSwapchainSampleCount));
+           commonView.recommendedImageRectWidth,
+           commonView.recommendedImageRectHeight,
+           commonView.recommendedImageRectWidth * commonView.recommendedImageRectHeight * 1e-6,
+           commonView.maxImageRectWidth,
+           commonView.maxImageRectHeight,
+           commonView.recommendedSwapchainSampleCount));
 
     // Quake renders gamma-encoded colours: an sRGB swapchain written without sRGB
     // conversion hands them to the compositor unchanged.
-    if (configViews[0].recommendedImageRectWidth == 0 || configViews[0].recommendedImageRectHeight == 0)
-    {
-        xrruntime::warn("OpenXR: the runtime recommends %ux%u eye images\n",
-                        configViews[0].recommendedImageRectWidth,
-                        configViews[0].recommendedImageRectHeight);
-        return false;
-    }
     step("xrEnumerateSwapchainFormats");
     za::U32 formatCount = 0;
     if (!check(xrEnumerateSwapchainFormats(session, 0, &formatCount, nullptr), "xrEnumerateSwapchainFormats"))
@@ -1418,8 +1462,8 @@ bool OpenXrBackend::createEyeSwapchains()
         const za::I32 size = static_cast<za::I32>(static_cast<float>(recommended) * scale + 0.5f);
         return za::min(za::max(size, za::I32{64}), static_cast<za::I32>(za::max(largest, recommended)));
     };
-    const za::I32 w = scaled(configViews[0].recommendedImageRectWidth, configViews[0].maxImageRectWidth);
-    const za::I32 h = scaled(configViews[0].recommendedImageRectHeight, configViews[0].maxImageRectHeight);
+    const za::I32 w = scaled(commonView.recommendedImageRectWidth, commonView.maxImageRectWidth);
+    const za::I32 h = scaled(commonView.recommendedImageRectHeight, commonView.maxImageRectHeight);
     clearTrackingHistory();
     if (scale != 1.f)
     {
@@ -1427,8 +1471,8 @@ bool OpenXrBackend::createEyeSwapchains()
                         w,
                         h,
                         scale,
-                        configViews[0].recommendedImageRectWidth,
-                        configViews[0].recommendedImageRectHeight);
+                        commonView.recommendedImageRectWidth,
+                        commonView.recommendedImageRectHeight);
     }
     const auto destroyBoth = [this]
     {

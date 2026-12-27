@@ -640,5 +640,28 @@ for t in none:"no layers" switched:"the layers off already (vr_xr_api_layers 0)"
 done
 check "$W/fixed.log" "a layer without a switch: named" "can't turn off .*: XR_APILAYER_TEST_fixed" "failed to start openxr"
 fi
+if want 13; then
+# 13. A failed image wait leaves one acquired image. Wait again for that image before its release.
+# Use asymmetric eye recommendations. The two eyes must agree on one size within both maxima.
+for test in timeout:0:1 error:1:2; do
+    kind="${test%%:*}"; rest="${test#*:}"; multi="${rest%:*}"; layers="${rest#*:}"
+    tag="$OUT/wait_$kind"
+    : > "$tag.fake"
+    script="vr_xr_test 1;vr_xr_runtime 4;vr_xr_test_runtimes \"$ST\";vr_xr_test_active \"$ST\";vr_xr_test_processes \"vrserver.exe\""
+    script="$script;vr_multiview $multi;vr_backend openxr;vr_enabled 1;sv_autosave 0;vr_dynres 0;vr_setup_pending 0;vr_render_scale 1"
+    XR_RUNTIME_JSON="$(cygpath -w "$ST")" FAKEXR_HEADSET=fakexr_steam FAKEXR_LOG="$(cygpath -w "$tag.fake")" \
+        FAKEXR_EYE=320x352 FAKEXR_RIGHT_EYE=400x304 FAKEXR_WAIT_RETRY="$kind" \
+        bash "$KIT/run.sh" "$NAME" -Draw -RealTime -Script "$script;wait25;map e1m1;wait60;echo RETRY_DONE;quit" \
+        -Timeout 120 -Filter "VR:|OpenXR:|RETRY_DONE|Sys_Error|Host_Error|exit=" > "$tag.log" 2>&1
+    check "$tag.log" "image wait $kind, asymmetric views" "OpenXR: recommended 400x352 per eye, largest 640x608" "RETRY_DONE"
+    check "$tag.fake" "image wait $kind, $layers layer(s)" "xrCreateSwapchain 400x352 .*layers $layers" \
+        "image wait (timed out|failed)" "retried wait on the same acquisition" "released after wait retry" \
+        "xrDestroySession: .* [1-9][0-9]* projection layers \\(0 without"
+    if grep -qE 'bad acquire|bad release|LAYER_INVALID' "$tag.fake" || grep -qE 'Sys_Error|Host_Error|XR_ERROR_CALL_ORDER_INVALID' "$tag.log"; then
+        echo "FAIL: image wait $kind, invalid call order or failed frame"
+        fails=$((fails + 1))
+    fi
+done
+fi
 echo "xr_runtime_test: $fails failed"
 exit $((fails > 0))

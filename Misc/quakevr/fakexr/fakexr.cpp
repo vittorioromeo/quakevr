@@ -15,6 +15,8 @@
 //                         since the last frame: a frame shown again)
 //   FAKEXR_HEADSET_AFTER  n: the fake headset is found only after n xrGetSystem calls (SteamVR still starting)
 //   FAKEXR_EYE            WxH, the eyes' recommended size (400x440)
+//   FAKEXR_RIGHT_EYE      WxH, a different recommended size for the right eye
+//   FAKEXR_WAIT_RETRY     timeout or error, the first image wait on each swapchain
 //   FAKEXR_SYSTEM         the headset's name (systemName: "FakeXR headset"), e.g. "Meta Quest 3" (its panel known)
 //   FAKEXR_UNFOCUS        a-b: the session VISIBLE (not focused: as with SteamVR's dashboard) from xrWaitFrame a to b
 //   FAKEXR_END            n:kind, the session ended at xrWaitFrame n as the runtimes end it: exit (the player quit the
@@ -317,7 +319,7 @@ struct FakeSwapchain
     VkDeviceMemory memory[imageCount]{};
     VkFence fences[imageCount]{};
     bool pending[imageCount]{};
-    bool acquired{}, waited{};
+    bool acquired{}, waited{}, waitFailed{}, waitRetried{};
     uint32_t layers{}, index{};
     uint32_t next{0};
     bool everReleased{false};
@@ -821,6 +823,13 @@ XRAPI_ATTR XrResult XRAPI_CALL enumerateViewConfigurationViews(
         views[i].recommendedImageRectHeight = hs.eyeHeight;
         views[i].maxImageRectWidth = hs.eyeWidth * 2;
         views[i].maxImageRectHeight = hs.eyeHeight * 2;
+        char right[64];
+        if(i == 1 && envText("FAKEXR_RIGHT_EYE", right, sizeof(right)))
+        {
+            sscanf(right, "%ux%u", &views[i].recommendedImageRectWidth, &views[i].recommendedImageRectHeight);
+            views[i].maxImageRectWidth = views[i].recommendedImageRectWidth * 2;
+            views[i].maxImageRectHeight = views[i].recommendedImageRectHeight * 2;
+        }
         views[i].recommendedSwapchainSampleCount = 1;
         views[i].maxSwapchainSampleCount = 4;
     }
@@ -931,7 +940,10 @@ XRAPI_ATTR XrResult XRAPI_CALL acquireSwapchainImage(XrSwapchain swapchain, cons
         log("xrAcquireSwapchainImage: a swapchain whose images failed");
     }
     if(sc->acquired)
+    {
+        log("bad acquire before release");
         return XR_ERROR_CALL_ORDER_INVALID;
+    }
     sc->acquired = true;
     *index = sc->index = sc->next;
     sc->next = (sc->next + 1) % imageCount;
@@ -943,6 +955,14 @@ XRAPI_ATTR XrResult XRAPI_CALL waitSwapchainImage(XrSwapchain handle, const XrSw
     FakeSwapchain* sc = findSwapchain(handle);
     if(!sc || !sc->acquired || sc->waited)
         return XR_ERROR_CALL_ORDER_INVALID;
+    char mode[32];
+    if(!sc->waitFailed && !sc->everReleased && envText("FAKEXR_WAIT_RETRY", mode, sizeof(mode)))
+    {
+        sc->waitFailed = true;
+        const bool timeout = !strcmp(mode, "timeout");
+        log(timeout ? "image wait timed out" : "image wait failed");
+        return timeout ? XR_TIMEOUT_EXPIRED : XR_ERROR_RUNTIME_FAILURE;
+    }
     const auto i = sc->index;
     if(sc->pending[i])
     {
@@ -950,6 +970,11 @@ XRAPI_ATTR XrResult XRAPI_CALL waitSwapchainImage(XrSwapchain handle, const XrSw
            graphics.vkResetFences(graphics.device, 1, &sc->fences[i]) != VK_SUCCESS)
             return XR_ERROR_RUNTIME_FAILURE;
         sc->pending[i] = false;
+    }
+    if(sc->waitFailed && !sc->waitRetried)
+    {
+        log("retried wait on the same acquisition");
+        sc->waitRetried = true;
     }
     sc->waited = true;
     return XR_SUCCESS;
@@ -963,11 +988,18 @@ XRAPI_ATTR XrResult XRAPI_CALL releaseSwapchainImage(XrSwapchain swapchain, cons
         return XR_ERROR_HANDLE_INVALID;
     }
     if(!sc->acquired || !sc->waited)
+    {
+        log("bad release before successful wait");
         return XR_ERROR_CALL_ORDER_INVALID;
+    }
     sc->acquired = sc->waited = false;
     if(graphics.vkQueueSubmit(graphics.queue, 0, nullptr, sc->fences[sc->index]) != VK_SUCCESS)
         return XR_ERROR_RUNTIME_FAILURE;
     sc->pending[sc->index] = true;
+    if(sc->waitRetried && !sc->everReleased)
+    {
+        log("released after wait retry");
+    }
     sc->everReleased = sc->releasedSinceEnd = true;
     return XR_SUCCESS;
 }

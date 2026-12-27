@@ -350,12 +350,11 @@ void QuestExtensions::apply(XrSession session, const XrSwapchain (&eyes)[2])
     const float level = eyecheck::foveation(); // (vr_xr_foveation; none once the eyes were found black)
     // vr_xr_foveation_dynamic (qfov): the runtime lowers the level below vr_xr_foveation's while the GPU has room
     // (XR_FOVEATION_DYNAMIC_LEVEL_ENABLED_FB); kept with the level as one value (+10).
-    const bool  dynamic = vr_xr_foveation_dynamic.value != 0.f && level > 0.f;
-    const float wanted  = level + (dynamic ? 10.f : 0.f);
+    const bool dynamic = vr_xr_foveation_dynamic.value != 0.f && level > 0.f;
     // questfovmusic: the pattern's vertical shift in degrees (XrFoveationLevelProfileCreateInfoFB::verticalOffset)
     const float offset  = level > 0.f ? CLAMP(-30.f, vr_xr_foveation_offset.value, 30.f) : 0.f;
     const bool  newEyes = eyes[0] != foveated[0] || eyes[1] != foveated[1];
-    const bool  differs = wanted != foveationApplied || offset != offsetApplied;
+    const bool  differs = level != foveationApplied || dynamic != dynamicApplied || offset != offsetApplied;
     if (foveation && eyes[0] != XR_NULL_HANDLE && eyes[1] != XR_NULL_HANDLE && (differs || newEyes))
     {
         // questcrash: a level over 0 needs capable images, Off plain ones: across 0, new swapchains (made for the level)
@@ -365,7 +364,8 @@ void QuestExtensions::apply(XrSession session, const XrSwapchain (&eyes)[2])
             return;
         }
         const bool changed = differs;
-        foveationApplied   = wanted;
+        foveationApplied   = level;
+        dynamicApplied     = dynamic;
         offsetApplied      = offset;
         foveated[0]        = eyes[0];
         foveated[1]        = eyes[1];
@@ -398,7 +398,8 @@ void QuestExtensions::apply(XrSession session, const XrSwapchain (&eyes)[2])
             profile                  = XR_NULL_HANDLE;
             result                   = createFoveationProfile(session, &profileInfo, &profile);
         }
-        for (int eye = 0; eye < 2 && XR_SUCCEEDED(result); eye++)
+        const int count = eyes[0] == eyes[1] ? 1 : 2;
+        for (int eye = 0; eye < count && XR_SUCCEEDED(result); eye++)
         {
             XrSwapchainStateFoveationFB state{XR_TYPE_SWAPCHAIN_STATE_FOVEATION_FB};
             state.profile = profile;
