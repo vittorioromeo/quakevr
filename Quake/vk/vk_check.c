@@ -746,7 +746,7 @@ static void CheckRate (const qvk_cmd *c)
 	if (!slot || !slot->ours)
 		return;
 	ReadsImage (c, i, Part (&slot->desc, 0, -1, NULL), 1, false, What ("the pass's rate%s", "", 0));
-	if (vk_caps.tiler && ImageNote (i)->wrote == roundnumber) // (a density map; elsewhere the GPU reads it)
+	if (!vk_caps.rate_image && ImageNote (i)->wrote == roundnumber) // density maps are consumed earlier than shading rates
 		vk_error ("the density map \"%s\" was written just now, and the CPU reads it as the pass begins: it still has its old content. Fill it some frames before", slot->name);
 }
 

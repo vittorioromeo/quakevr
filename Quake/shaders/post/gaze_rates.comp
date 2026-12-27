@@ -1,0 +1,30 @@
+// Map each tile to its nearest point on the gaze axis, including a partial tile at the frame edge.
+layout(local_size_x = 8, local_size_y = 8) in;
+
+QVR_BLOCK
+{
+    ivec4 SizeTile;
+    vec4 Lens;
+    vec4 CentreRadii;
+    vec3 Axis;
+    int EyeLayer;
+};
+
+QVR_STORE(0, r8ui) writeonly uimage2DArray Rates;
+
+void main()
+{
+    ivec2 tile = ivec2(gl_GlobalInvocationID.xy);
+    ivec2 p = tile * SizeTile.zw;
+    if (any(greaterThanEqual(p, SizeTile.xy)))
+        return;
+
+    vec2 nearest = clamp(CentreRadii.xy, vec2(p), vec2(min(p + SizeTile.zw, SizeTile.xy)));
+    // Match the CPU classifier at angular boundaries. Keep the order of the three additions.
+    precise vec3 ray = vec3((nearest - Lens.xy) / Lens.zw, 1.0);
+    precise float scale = 1.0 / sqrt(ray.x * ray.x + ray.y * ray.y + 1.0);
+    precise vec3 paxis = Axis * (ray * scale);
+    precise float c = paxis.x + paxis.y + paxis.z;
+    uint rate = c > CentreRadii.z ? 0u : c > CentreRadii.w ? 5u : 10u;
+    imageStore(Rates, ivec3(tile, EyeLayer), uvec4(rate));
+}

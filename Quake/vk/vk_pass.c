@@ -433,6 +433,12 @@ void vk_passes_open (void)
         vk_caps.rate_width = (int)texelmax[0];
         vk_caps.rate_height = (int)texelmax[1];
         vk_caps.layered_rate = rates.layeredShadingRateAttachments;
+        // The PC gaze shader stores straight into the attachment. Check the combined use, including
+        // the overlay and transfers. Some devices expose storage and shading rate separately.
+        vk_caps.rate_storage = !vk_caps.tiler && !vk_has (VK_EXT_FRAGMENT_DENSITY_MAP_EXTENSION_NAME) &&
+                               vk_format_fits (VK_FORMAT_R8_UINT, VK_IMAGE_TYPE_2D,
+                                               VK_IMAGE_USAGE_FRAGMENT_SHADING_RATE_ATTACHMENT_BIT_KHR | VK_IMAGE_USAGE_STORAGE_BIT |
+                                               VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT, 0, 1);
         vk_caps.rate2 = vk_caps.rate4 = 0;
         // A 4x4 fragment isn't universal, and with MSAA a device can offer fewer rates.
         uint32_t count = 0;

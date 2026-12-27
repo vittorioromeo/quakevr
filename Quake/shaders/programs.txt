@@ -404,3 +404,5 @@ program palette_init cs=post/palette_init.comp   # palette init
     axis MODE 0 1 2
 program palette_postprocess cs=post/palette_postprocess.comp   # palette postprocess
 program board_mip cs=post/board_mip.comp   # area filter for text boards
+program gaze_rates cs=post/gaze_rates.comp
+    only pc

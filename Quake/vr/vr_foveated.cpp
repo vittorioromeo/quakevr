@@ -31,6 +31,7 @@
 #include "vr_api_fs.h"
 #include "Zancle/Base/GetArraySize.hpp"
 #include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Base/Memcmp.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strstr.hpp"
 #include "Zancle/Container/Vector.hpp"
@@ -50,6 +51,7 @@ struct Eye
     float         inner{}, outer{};
     glm::vec2     centre{};
     qvk_image     texture{};
+    bool          dispatched{};
 };
 
 struct RateCache
@@ -237,6 +239,29 @@ void radii(float& inner, float& outer)
     return a.centre == b.centre && a.pixelsPerTangent == b.pixelsPerTangent;
 }
 
+// Regenerate the map when the gaze moves to a different tile. A fixed centre can reuse one map.
+void dispatchRates(qvk_image texture, int layer, int width, int height, const upscale::Lens& lens, glm::vec2 centre, float inner, float outer)
+{
+    const int       tw = tileX(), th = tileY();
+    const glm::vec3 axis = glm::normalize(glm::vec3{(centre - lens.centre) / lens.pixelsPerTangent, 1.f});
+    const qvk_block_gaze_rates
+        block{.SizeTile    = {width, height, tw, th},
+              .Lens        = {lens.centre.x, lens.centre.y, lens.pixelsPerTangent.x, lens.pixelsPerTangent.y},
+              .CentreRadii = {centre.x, centre.y, za::cos(glm::radians(inner)), za::cos(glm::radians(outer))},
+              .Axis        = {axis.x, axis.y, axis.z},
+              .EyeLayer    = layer};
+    const qvk_bind_image    output{.slot = 0, .image = texture};
+    const qvk_dispatch_desc d{.program   = QVK_GAZE_RATES,
+                              .block     = &block,
+                              .blocksize = sizeof(block),
+                              .images    = &output,
+                              .numimages = 1,
+                              .x         = static_cast<za::U32>((width + 8 * tw - 1) / (8 * tw)),
+                              .y         = static_cast<za::U32>((height + 8 * th - 1) / (8 * th)),
+                              .z         = 1};
+    qvk_dispatch(qvk_stream_cmd(QVK_BEFORE), &d);
+}
+
 // One write at a new size or new gaze tile. The fixed centre costs no per-frame upload.
 void fill(qvk_image texture, int layer, int eye, int width, int height, int samples, bool renewed, const qvk_rect* part = nullptr)
 {
@@ -260,16 +285,22 @@ void fill(qvk_image texture, int layer, int eye, int width, int height, int samp
     {
         return;
     }
+    const bool report = vr_foveated_debug.value != 0.f && !sameSetup;
+    img               = {width, height, samples, layer, lens, inner, outer, centre, texture};
+    if (gazed && (qvk_image_info(texture)->use & QVK_STORED) && !report && centre != lens.centre)
+    {
+        dispatchRates(texture, layer, width, height, lens, centre, inner, outer);
+        img.dispatched = true;
+        return;
+    }
     const int  tw = tileX(), th = tileY();
     const int  nx = (width + tw - 1) / tw, ny = (height + th - 1) / th;
     const auto count  = static_cast<za::SizeT>(nx) * ny;
     auto&      texels = rates.texels;
     texels.resize(count);
-    const bool report = vr_foveated_debug.value != 0.f && !sameSetup;
-    double     pixels[3];
+    double pixels[3];
     computeRates(width, height, tw, th, lens, centre, inner, outer, texels.data(), report ? pixels : nullptr);
     qvk_image_write(texture, 0, layer, {0, 0, nx, ny}, texels.data(), nx);
-    img = {width, height, samples, layer, lens, inner, outer, centre, texture};
     if (report)
     {
         if (!(qvk_device()->rate4 & samples))
@@ -313,13 +344,14 @@ qvk_image rateImage(int eye, int views, int width, int height, int allocatedWidt
     QVR_PROFILE("foveation");
     const int            tw = tileX(), th = tileY();
     auto&                image = views == 2 ? rates.both : rates.single[eye];
+    const bool           gpu   = qvk_device()->rate_storage;
     const qvk_image_desc desc{.name   = "eye shading rate",
                               .format = QVK_R8UI,
-                              .kind   = views == 2 ? QVK_2D_ARRAY : QVK_2D,
+                              .kind   = gpu || views == 2 ? QVK_2D_ARRAY : QVK_2D,
                               .width  = (allocatedWidth + tw - 1) / tw,
                               .height = (allocatedHeight + th - 1) / th,
                               .layers = views,
-                              .use    = QVK_RATE};
+                              .use    = QVK_RATE | (gpu ? QVK_STORED : 0u)};
     const bool           renewed = qvk_image_ensure(&image, &desc);
     for (int layer = 0; layer < views; ++layer)
     {
@@ -541,6 +573,49 @@ void gazeTest_f()
             tally.check(!gazed && on == live.centre, name, "no eye tracker: the lens centre, the gaze ignored");
             tally.check(ZA_STRSTR(gazeStatus(), "no eye tracking") != nullptr, name, "the menu line says the lens centre");
         }
+    }
+    // Only the explicit test reads back the maps. A single-pass frame shares one image between eyes.
+    if (vr_mock_gaze.string[0] && level() > 0 && supported() && qvk_device()->rate_storage)
+    {
+        int compared = 0, dispatched = 0;
+        for (int eye = 0; eye < 2; ++eye)
+        {
+            const Eye& map = rates.eye[eye];
+            if (!map.texture.id || !(qvk_image_info(map.texture)->use & QVK_STORED))
+            {
+                continue;
+            }
+            ++compared;
+            dispatched += map.dispatched;
+            const int                 nx = (map.width + tileX() - 1) / tileX();
+            const int                 ny = (map.height + tileY() - 1) / tileY();
+            za::Vector<unsigned char> expected(static_cast<za::SizeT>(nx) * ny);
+            za::Vector<unsigned char> actual(expected.size());
+            computeRates(map.width, map.height, tileX(), tileY(), map.lens, map.centre, map.inner, map.outer, expected.data(), nullptr);
+            const bool read = qvk_read(map.texture, 0, map.layer, {0, 0, nx, ny}, QVK_R8UI, actual.data());
+            const bool same = read && ZA_MEMCMP(actual.data(), expected.data(), expected.size()) == 0;
+            if (read && !same)
+            {
+                int i = 0;
+                while (actual[i] == expected[i])
+                {
+                    ++i;
+                }
+                Con_Printf("%s: eye %d tile %d %d gave %d, expected %d\n", name, eye, i % nx, i / nx, actual[i], expected[i]);
+            }
+            tally.check(same, name, "the submitted eye map matches the CPU tile classifier");
+            if (vr_foveated_debug.value == 0.f && vr_foveated_gaze.value != 0.f)
+            {
+                bool       gazed{};
+                const auto centre = fovealCentre(eye, map.lens, map.width, map.height, gazed);
+                if (gazed && centre != map.lens.centre)
+                {
+                    tally.check(map.dispatched && centre == map.centre, name, "the GPU drew the tracked gaze map");
+                }
+            }
+        }
+        tally.check(compared == 2, name, "read the submitted maps for both eyes");
+        Con_Printf("%s: %d maps checked, %d generated on the GPU\n", name, compared, dispatched);
     }
     tally.verdict(name);
 }

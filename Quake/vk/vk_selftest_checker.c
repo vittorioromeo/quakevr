@@ -396,13 +396,13 @@ static void Runtime (void)
 	qvk_image			 wrapped = qvk_image_wrap (vk_image (behind)->image, &d, vk_image (behind)->format, vk_image (behind)->home);
 	qvk_image			 tiled = Image ("the tile's depth", QVK_D24_S8, QVK_2D_ARRAY, 16, 2, 1, QVK_DRAWN | QVK_TILE | QVK_TILE_READ);
 	const uint32_t		 rows[4] = {0};
-	const byte			 full[4] = {vk_on11 ? 255 : 0, vk_on11 ? 255 : 0};
+	const byte			 full[4] = {vk_caps.rate_image ? 0 : 255, vk_caps.rate_image ? 0 : 255};
 	qvk_image			 rate;
 	const qvk_state		 tile = {.program = QVK_FORMS_TILE, .cull = QVK_CULL_NONE}, sky = {.program = QVK_FORMS_MESH, .z = QVK_Z_WRITE, .stencil = QVK_ST_MARK_SKY};
 	const qvk_state		 glass = {.program = QVK_FORMS_MESH_AT (0, 0, 0, 1), .z = QVK_Z_WRITE, .blend = QVK_BLEND_ALPHA}, smoke = {.program = QVK_FORMS_MESH, .z = QVK_Z_TEST, .blend = QVK_BLEND_ALPHA};
 	const qvk_state		 always = {.program = QVK_FORMS_MESH, .z = QVK_Z_ALWAYS_WRITE};
 	const qvk_range		 poses = {data, 0, 256};
-	const bool			 tiler = vk_caps.tiler;
+	const bool			 tiler = vk_caps.tiler, rate_image = vk_caps.rate_image;
 	qvk_pass			 p[2] = {{.name = "the scene",
 								  .color = {{.image = wrapped, .load = QVK_CLEAR}},
 								  .depth = {.image = tiled, .load = QVK_CLEAR, .store = QVK_DROP},
@@ -466,20 +466,23 @@ static void Runtime (void)
 	qvk_pass_end (c);
 
 	// The CPU reads a density map as the pass begins; a card's rates are read by the GPU, after every upload.
-	rate = Image ("a density map", vk_on11 ? QVK_RG8 : QVK_R8UI, QVK_2D, 1, 1, 1, QVK_DRAWN | QVK_RATE);
+	rate = Image ("a density map", vk_caps.rate_image ? QVK_R8UI : QVK_RG8, QVK_2D, 1, 1, 1, QVK_DRAWN | QVK_RATE);
 	p[0] = (qvk_pass) {.name = "foveated", .color = {{.image = target, .load = QVK_CLEAR}}, .rate = rate};
 	qvk_image_write (rate, 0, 0, (qvk_rect) {0, 0, 1, 1}, full, 0);
+	// Test both ways on a tiler. The image itself must retain the real device format.
+	vk_caps.rate_image = false;
 	FAULT (c = qvk_pass_begin (QVK_VIEWS, p, 1), "the density map \"a density map\" was written just now", "in the pass \"foveated\" (VIEWS, step 1 of 1)");
 	qvk_pass_end (c);
 	qvk_frame_end ();
 	RIGHT (c = qvk_pass_begin (QVK_VIEWS, p, 1));
 	qvk_pass_end (c);
 	qvk_frame_end ();
-	vk_caps.tiler = false;
+	vk_caps.rate_image = true;
 	qvk_image_write (rate, 0, 0, (qvk_rect) {0, 0, 1, 1}, full, 0);
 	RIGHT (c = qvk_pass_begin (QVK_VIEWS, p, 1));
 	qvk_pass_end (c);
 	vk_caps.tiler = tiler;
+	vk_caps.rate_image = rate_image;
 	qvk_frame_end ();
 	qvk_image_destroy (&rate);
 	qvk_image_unwrap (&wrapped);
