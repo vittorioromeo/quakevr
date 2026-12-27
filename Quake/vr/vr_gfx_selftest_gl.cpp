@@ -52,6 +52,9 @@ void whenDrawing(void (*draw)())
     {
         Con_Printf("%s: FAIL %d pipelines are not made, their draws are missing\n", pageName, left);
     }
+
+    // The canvas and page use WINDOW. Finish their round before the eyes submit through VIEWS.
+    qvk_submit(QVK_WINDOW);
 }
 
 Texture distancesTexture(int width, int height, const float* red, const char* label)
