@@ -106,6 +106,7 @@ struct Seen
 {
     const void* key;
     int         frame;
+    int         used;
 };
 
 struct Round
@@ -989,11 +990,30 @@ extern "C" qboolean VR_Occluded(const r_view_t* view, const void* key, const flo
     round.hiddenModels += hidden;
     round.hiddenTriangles += hidden ? triangles : 0;
     const auto address = reinterpret_cast<za::SizeT>(key);
-    Seen&      seen    = state.seen[(address >> 4 ^ address >> 16) & (state.seen.size() - 1)];
-    if (!hidden || seen.key != key)
+    const auto hash    = (address >> 4 ^ address >> 16);
+    // Four ways in the original space. A colliding entity must not restart another model's grace period
+    // every frame. Keep the last use separate from the last visible frame.
+    Seen* const ways = &state.seen[(hash & (state.seen.size() / 4 - 1)) * 4];
+    Seen*       slot = ways;
+    for (int i = 0; i < 4; ++i)
     {
-        seen = {key, r_framecount}; // (never asked about before: drawn)
-        return false;
+        if (ways[i].key == key || !ways[i].key)
+        {
+            slot = &ways[i];
+            break;
+        }
+        if (ways[i].used < slot->used)
+        {
+            slot = &ways[i];
+        }
     }
-    return r_framecount - seen.frame > keepFrames || r_framecount < seen.frame;
+    const bool reject = hidden && slot->key == key &&
+                        (r_framecount - slot->frame > keepFrames || r_framecount < slot->frame);
+    if (!hidden || slot->key != key)
+    {
+        slot->key   = key;
+        slot->frame = r_framecount;
+    }
+    slot->used = r_framecount;
+    return reject;
 }
