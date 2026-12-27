@@ -111,6 +111,27 @@ static void Times (void)
 			  (unsigned) (first.ns / 1000), second.count, (unsigned) (second.ns / 1000));
 }
 
+// Several seats can record more than 256 passes. Cross two timestamp pool boundaries.
+static void ManyPasses (void)
+{
+	enum { COUNT = 513 };
+	sought_t find = {"repeated pass"}, tail = {"final pass"};
+	qvk_cmd *c = qvk_stream_cmd (QVK_EYES);
+	const uint64_t number = qvk_frame_number ();
+	int k;
+	for (k = 0; k < COUNT; k++)
+	{
+		c->chain[0].name = k == COUNT - 1 ? tail.name : find.name;
+		vk_pass_time (c, true);
+		vk_pass_time (c, false);
+	}
+	for (k = 0; k < VK_FRAMES; k++)
+		qvk_frame_end ();
+	vk_check (qvk_pass_times (Seek, &find) == number, "many passes reported for the wrong frame");
+	qvk_pass_times (Seek, &tail);
+	vk_check (find.count == COUNT - 1 && tail.count == 1, "read %d of %d pass times, last pass seen %d times", find.count + tail.count, COUNT, tail.count);
+}
+
 // More in one frame than one pool holds, over more frames than are in flight, labels between them.
 static void Many (void)
 {
@@ -311,6 +332,7 @@ void vk_selftest_queries (void)
 	work = qvk_buffer_create ("work", 2 * WORK_BYTES, NULL);
 	qvk_frame_end ();
 	Times ();
+	ManyPasses ();
 	Many ();
 #ifdef QVK_HAVE_VK_DRAW
 	Counts ();

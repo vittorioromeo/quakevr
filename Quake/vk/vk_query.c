@@ -10,7 +10,6 @@
 #define POOL_QUERIES 1024
 #define PLACES		 2 // of every query: a pass of two views takes two (of a timestamp the first counts), and lavapipe two behind such a pass as well
 #define MOST_BATCHES 32
-#define MOST_PASSES	 256
 #define MOST_OPEN	 16
 
 typedef enum { P_TIME, P_SAMPLES, P_STATS, P_KINDS } poolkind_t;
@@ -38,11 +37,20 @@ typedef struct {
 } part_t;		// one query of Vulkan's: a timestamp, or a count between two interruptions of its pass
 
 typedef struct {
-	char	 name[48];
-	uint32_t from, to; // timestamps: indices of parts
-	uint32_t stream;
-	bool	 ended;
+	char	   name[48];
+	qvk_stream stream;
+} passname_t;
+
+typedef struct {
+	passname_t pass;
+	uint32_t   from, to; // timestamp indices
+	bool	   ended;
 } passtime_t;
+
+typedef struct {
+	passname_t pass;
+	uint64_t   from, to; // nanoseconds
+} passresult_t;
 
 typedef struct {
 	pools_t	   kinds[P_KINDS];
@@ -54,8 +62,8 @@ typedef struct {
 		int passes;       // pass count at the boundary
 	} gaps[MOST_BATCHES];
 	int numgaps, viewsStart;
-	passtime_t passes[MOST_PASSES];
-	int		   numpasses;
+	passtime_t *passes;
+	int		   numpasses, maxpasses;
 	uint64_t   number; // the frame's
 } frame_t;
 
@@ -87,9 +95,9 @@ static int		  current;
 static entry_t	  entries[ENTRIES];
 static uint32_t	  nextentry;
 static stream_t	  streams[QVK_STREAMS] = {{.pass = -1}, {.pass = -1}, {.pass = -1}, {.pass = -1}};
-static passtime_t donepasses[MOST_PASSES]; // of the newest frame that is done
-static uint64_t	  donetimes[MOST_PASSES][2], doneframe;
-static int		  numdone;
+static passresult_t *donepasses; // of the newest frame that is done
+static uint64_t doneframe;
+static int numdone, maxdone;
 static uint64_t idleNs;
 static double	  tick; // ns
 static uint64_t	  tickmask;
@@ -278,6 +286,11 @@ static void TakeFrame (frame_t *f)
 		}
 	if (f->numpasses && tickmask)
 	{
+		if (f->numpasses > maxdone)
+		{
+			maxdone = f->maxpasses;
+			donepasses = (passresult_t *) Grown (donepasses, maxdone * sizeof (*donepasses));
+		}
 		numdone = 0;
 		doneframe = f->number;
 		idleNs = 0;
@@ -298,10 +311,10 @@ static void TakeFrame (frame_t *f)
 			uint64_t from[3], to[3];
 			if (!f->passes[k].ended || !Take (f, P_TIME, &f->parts[P_TIME][f->passes[k].from], from) || !Take (f, P_TIME, &f->parts[P_TIME][f->passes[k].to], to))
 				continue;
-			donepasses[numdone] = f->passes[k];
-			donetimes[numdone][0] = Nanoseconds (from[0]);
-			donetimes[numdone][1] = donetimes[numdone][0] + ElapsedNs (from[0], to[0]);
-			numdone++;
+			passresult_t *result = &donepasses[numdone++];
+			result->pass = f->passes[k].pass;
+			result->from = Nanoseconds (from[0]);
+			result->to = result->from + ElapsedNs (from[0], to[0]);
 		}
 	}
 }
@@ -346,6 +359,8 @@ void vk_query_close (void)
 {
 	int f, kind, k;
 	for (f = 0; f < VK_FRAMES; f++)
+	{
+		free (frames[f].passes);
 		for (kind = 0; kind < P_KINDS; kind++)
 		{
 			for (k = 0; k < frames[f].kinds[kind].count; k++)
@@ -356,6 +371,11 @@ void vk_query_close (void)
 			free (frames[f].kinds[kind].pools);
 			free (frames[f].parts[kind]);
 		}
+	}
+	free (donepasses);
+	donepasses = NULL;
+	maxdone = 0;
+	doneframe = 0;
 	memset (frames, 0, sizeof (frames));
 	memset (entries, 0, sizeof (entries));
 	for (k = 0; k < QVK_STREAMS; k++)
@@ -542,12 +562,15 @@ static void Time (qvk_cmd *c, bool begin, const char *name)
 	if (begin)
 	{
 		st->pass = -1;
-		if (f->numpasses == MOST_PASSES)
-			return;
+		if (f->numpasses == f->maxpasses)
+		{
+			f->maxpasses = q_max (f->maxpasses * 2, 64);
+			f->passes = (passtime_t *) Grown (f->passes, f->maxpasses * sizeof (*f->passes));
+		}
 		vk_stream_begin (c);
 		p = &f->passes[f->numpasses];
-		q_strlcpy (p->name, name ? name : "?", sizeof (p->name));
-		p->stream = c->stream;
+		q_strlcpy (p->pass.name, name ? name : "?", sizeof (p->pass.name));
+		p->pass.stream = c->stream;
 		p->ended = false;
 		p->from = (uint32_t) Stamp (c, 0, false);
 		st->pass = f->numpasses++;
@@ -640,7 +663,7 @@ uint64_t qvk_pass_times (void (*line) (void *ctx, const char *name, qvk_stream s
 {
 	int k;
 	for (k = 0; k < numdone && line; k++)
-		line (ctx, donepasses[k].name, (qvk_stream) donepasses[k].stream, donetimes[k][0], donetimes[k][1]);
+		line (ctx, donepasses[k].pass.name, donepasses[k].pass.stream, donepasses[k].from, donepasses[k].to);
 	return doneframe;
 }
 
