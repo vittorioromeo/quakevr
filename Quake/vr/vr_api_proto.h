@@ -104,7 +104,7 @@ extern "C"
     int VR_FlatHudClip(
         int  left,
         int* clip,
-        int* clipSize); // flatscreen play reloading (vr_flat_reload): 1 when the left (1) or right (0) hand's gun has a
+        int* clipSize); // flatscreen play reloading (vr_reload_mode): 1 when the left (1) or right (0) hand's gun has a
                         // clip, which the status bars draw big with the reserve small beside it; its rounds and its size
     int VR_FlatHudHand(
         int  left,

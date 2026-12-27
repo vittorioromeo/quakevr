@@ -4857,7 +4857,10 @@ QVR_CVAR(vr_jobs_parallel, "1", CVAR_NONE)          // parallelFor (the grasp so
 // the hip holsters (manual-simple); 3 manual-immersive (shipped; vr_cfg_version 97 gives it to configs with the old default
 // 2): the guns that load by hand (the shotgun so far) take rounds from the ammo pouch on the front of the belt, held in the
 // other hand and pushed into the gun's loading port; the others reload at the hip holsters, as 2. Bots never reload.
+// The one reloading setting (onereload; the flat screen's own, vr_flat_reload, is gone): a flat-screen player reloads at the
+// hips (R, or vr_flat_autoreload) in every mode but 0; his menus show Off / On, On the last mode used but Off.
 QVR_CVAR(vr_reload_mode, "3", CVAR_ARCHIVE | QVR_RULE)
+QVR_CVAR(vr_reload_mode_last, "3", CVAR_ARCHIVE) // the last vr_reload_mode but 0 (kept by the menu): what the flat screen's Reloading: On sets
 // Per-weapon reload overrides (Advanced Settings > Weapons > Reloading > Per-Weapon Reload Overrides): the reloading mode of
 // one gun, in vr_reload_mode's values (0 off, 1 all holsters, 2 hip holsters, 3 immersive); -1 (the default) follows
 // vr_reload_mode. Per gun: vr_reload_mode_<shot|sshot|nail|snail|gl|prox|rl|light> (QC VR_Reload_ModeOf; the server's
@@ -5454,11 +5457,10 @@ QVR_CVAR(vr_flat_swap_debug, "0", CVAR_NONE)            // 1: the hand swap's an
 QVR_CVAR(vr_flat_swap_seen, "-1", CVAR_NONE)            // test aid: how the last swap key press was drawn (vr_flatswap.cpp): 0 at once (nothing drawn), 1 the hands met, 2 a weapon in both hands (release, pass, attach); QC vr_flatswap_test
 QVR_CVAR(vr_flat_swap_vis_faults, "-1", CVAR_NONE)      // test aid: the watch through the last swap key press (vr_flatswap.cpp, vr_flatswap_vis_report): its faulty frames (a hand or the weapon not drawn, the weapon off the screen, a hand dipping off it, not a number); -1 while watching; QC vr_flatswap_test 3
 QVR_CVAR(vr_flatswap_test, "0", CVAR_NONE)              // -flatscreenmode only: the swap key with every two-handed weapon and with carried things (vr_flatswap_test.qc; Debug > Tests > Flat Swap)
-QVR_CVAR(vr_flat_reload, "1", CVAR_ARCHIVE | QVR_RULE)             // flat-screen play reloads: every gun has its clip, filled from the ammo by the hip-holster reload (VR's Reloading: Hip Holsters), started by R or vr_flat_autoreload; 0: no clips, every shot from the ammo (as before 2026-11-08)
 QVR_CVAR(vr_flat_attach_debug, "0", CVAR_NONE)         // 1: the flat-screen Attach key's trip printed step by step (flatattach: ...; vr_flatattach.cpp)
 QVR_CVAR(vr_flat_reload_debug, "0", CVAR_NONE)         // 1: the flat-screen reload's drawn trip printed step by step (flatreload: ...; vr_flatreload.cpp)
 QVR_CVAR(vr_flat_reload_pose, "-1", CVAR_NONE)         // test aid: 0..1 holds the main hand that far on the way to its hip holster, muzzle down, with no reload (-1 off): a hand at the holster that must not reload
-QVR_CVAR(vr_flat_ssg_break, "1", CVAR_ARCHIVE | QVR_PREF)          // flat-screen play with clips (vr_flat_reload): the super shotgun fired empty breaks open by itself (vr_flat_ssg_break_delay later), its spent shells thrown out, and can't fire until a reload closes it (his words 2026-11-10); 0: as before (its shells out at the hip)
+QVR_CVAR(vr_flat_ssg_break, "1", CVAR_ARCHIVE | QVR_PREF)          // flat-screen play with clips (vr_reload_mode): the super shotgun fired empty breaks open by itself (vr_flat_ssg_break_delay later), its spent shells thrown out, and can't fire until a reload closes it (his words 2026-11-10); 0: as before (its shells out at the hip)
 QVR_CVAR(vr_flat_mag_eject, "1", CVAR_ARCHIVE | QVR_PREF)          // the same: a magazine gun (nailgun, super nailgun, thunderbolt, nail pistol) fired empty drops its magazine (VR's physical one, vr_flat_mag_eject_delay later); the reload seats a new one at the hip
 QVR_CVAR(vr_flat_revolver_eject, "1", CVAR_ARCHIVE | QVR_PREF)     // the same: the revolver fired empty swings its cylinder out by itself (vr_flat_revolver_open_delay later), its spent shells thrown out, and dry-clicks out; a reload with shells left swings it out as it starts; home after the rounds go in (vr_flat_reload_close_delay)
 QVR_CVAR(vr_flat_autoreload, "0", CVAR_ARCHIVE | QVR_PREF)        // flat-screen play: 1: a gun whose clip is empty reloads by itself (when its ammo has rounds); 0 (default since 2026-11-09, his call): only R reloads
@@ -5658,7 +5660,7 @@ QVR_CVAR(vr_flat_xhair_smooth, "0.15", CVAR_ARCHIVE)    // seconds it takes to f
 QVR_CVAR(vr_flat_xhair_kick, "2", CVAR_ARCHIVE)          // a shot's feedback (his words 2026-11-10): the visor crosshair's lines pushed out from the point, their length kept, this many pixels at 1080 per degree of the gun's drawn muzzle rise and cm of its kick back (its recoil, in sync; 0 off .. 10); two merged crosshairs: the more kicked
 QVR_CVAR(vr_flat_xhair_kick_max, "24", CVAR_ARCHIVE)     // and no further than this (pixels at 1080; 0..64)
 QVR_CVAR(vr_flat_xhair_kick_smooth, "0.04", CVAR_ARCHIVE) // and smoothed over this (seconds; 0 the recoil as is .. 0.3)
-QVR_CVAR(vr_flat_xhair_reload_alpha, "0.35", CVAR_ARCHIVE) // a gun away on its reload trip (vr_flat_reload): its crosshair at this share of its opacity, as a gun the wall stops (0 hidden .. 1 as ever)
+QVR_CVAR(vr_flat_xhair_reload_alpha, "0.35", CVAR_ARCHIVE) // a gun away on its reload trip: its crosshair at this share of its opacity, as a gun the wall stops (0 hidden .. 1 as ever)
 QVR_CVAR(vr_flat_wall_shot, "1", CVAR_ARCHIVE)           // flatscreen play: 1 a gun a wall turned (vr_flat_wall_tilt, vr_flat_wall_slide) shoots from its muzzle the way it points, and the visor crosshair shows that hit; 0 its shots still go through the crosshair
 QVR_CVAR(vr_flat_viewmodel_z_smooth, "0", CVAR_ARCHIVE) // terrainik5: optional extra flatscreen drawn viewmodel vertical smoothing (seconds to 95% settle; 0 off .. 0.3)
 QVR_CVAR(vr_flat_bob_ik_sync, "1", CVAR_ARCHIVE)      // terrainik5: 1 syncs flatscreen weapon walk bob to the avatar IK gait cycle; 0 legacy independent bob

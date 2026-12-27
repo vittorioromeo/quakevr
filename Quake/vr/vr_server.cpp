@@ -352,23 +352,46 @@ void broadcastNewPrecaches(const char* const (&list)[N], int& known, int subcmd)
     return inst ? static_cast<int>(fieldFloat(inst, fields().wi_uid)) : 0;
 }
 
-// The magazine size of weapon `wid` whose record is `inst` (QC VR_ClipSizeOf: the kind's own, the Widowmaker's tube), 0
-// when unknown: every gun's, held or not, for its ammo screen's warning colour.
-[[nodiscard]] int clipSizeOf(float wid, edict_t* inst)
+// What a game function (id, record) answers of weapon `wid` whose record is `inst`, as a whole number.
+[[nodiscard]] int askOfWeapon(func_t fn, float wid, edict_t* inst)
 {
-    const func_t fn = bindings().ClipSizeOf;
-    if (!fn || wid <= 0.f || !sv.active)
-    {
-        return 0;
-    }
     qcvm_t* old = nullptr;
     PR_PushQCVM(&sv.qcvm, &old);
     G_FLOAT(OFS_PARM0) = wid;
     G_INT(OFS_PARM1)   = inst ? EDICT_TO_PROG(inst) : 0;
     PR_ExecuteProgram(fn);
-    const int size = static_cast<int>(G_FLOAT(OFS_RETURN));
+    const int answer = static_cast<int>(G_FLOAT(OFS_RETURN));
     PR_PopQCVM(old);
-    return za::clamp(size, 0, 255);
+    return answer;
+}
+
+// The reloading mode a player's client draws by (STAT_QVR_RELOADMODE): the highest of any gun's, a flat player's the hips'.
+[[nodiscard]] int shownReloadMode(bool flat)
+{
+    const int best = reloadModeBest();
+    return flat && best != 0 ? 2 : best;
+}
+
+// Whether weapon `wid` (its record `inst`) fires from the reserve while other guns have clips: its own mode Off
+// (vr_reload_mode_<gun>), or the global one it follows. Not one that never reloads (its clip is its only ammo).
+[[nodiscard]] bool gunReloadOff(float wid, edict_t* inst)
+{
+    const Bindings& b = bindings();
+    return b.SupportsReload && b.ReloadModeOfInst && wid > 0.f && reloadSomeOff() &&
+           askOfWeapon(b.SupportsReload, wid, inst) != 0 && askOfWeapon(b.ReloadModeOfInst, wid, inst) == 0;
+}
+
+// The magazine size of weapon `wid` whose record is `inst` (QC VR_ClipSizeOf: the kind's own, the Widowmaker's tube), 0
+// when unknown: every gun's, held or not, for its ammo screen's warning colour.
+// 0 too for a gun that doesn't reload while others do (gunReloadOff): the clients show it no clip.
+[[nodiscard]] int clipSizeOf(float wid, edict_t* inst)
+{
+    const func_t fn = bindings().ClipSizeOf;
+    if (!fn || wid <= 0.f || !sv.active || gunReloadOff(wid, inst))
+    {
+        return 0;
+    }
+    return za::clamp(askOfWeapon(fn, wid, inst), 0, 255);
 }
 
 // Whether the run refuses `ent` (QC VR_Run_RefusesEnt; Melee Only: a gun, ammunition, a backpack with rounds): no loot
@@ -3128,6 +3151,14 @@ extern "C" void VR_CalcStats(client_t* client, int* statsi, float* statsf)
     statsi[STAT_QVR_WEAPONUID2]  = weaponUid(inst(f.weaponinst2));
     stat(STAT_QVR_WEAPONCLIPSIZE, f.weaponclipsize);
     stat(STAT_QVR_WEAPONCLIPSIZE2, f.weaponclipsize2);
+    if (gunReloadOff(ent->v.weapon, inst(f.weaponinst)))
+    {
+        statsf[STAT_QVR_WEAPONCLIPSIZE] = 0.f; // (no clip shown)
+    }
+    if (gunReloadOff(fieldFloatOr(ent, f.weapon2, 0.f), inst(f.weaponinst2)))
+    {
+        statsf[STAT_QVR_WEAPONCLIPSIZE2] = 0.f;
+    }
     stat(STAT_QVR_MELEE, f.vr_melee_hud);
     stat(STAT_QVR_HOTBLADE, f.vr_hot_hud); // incandescent blades' glow (vr_meleehud.cpp)
     stat(STAT_QVR_HOTBLADEHOLSTER, f.vr_hot_hud2);
@@ -3138,10 +3169,9 @@ extern "C" void VR_CalcStats(client_t* client, int* statsi, float* statsf)
     stat(STAT_QVR_REVOLVERCYL2, f.vr_rv_cyl2);
     // The highest of the global mode and the guns' own (vr_reload_mode_<gun>; -1 follows the global): the clients draw the
     // pouch and the magazines if any gun reloads by hand.
-    // A flat-screen player (.vr_flatscreen) reloads at the hip holsters whatever the headset's mode (vr_flat_reload; QC
-    // VRIsWeaponReloadingEnabled): 2, so his ammo screens show the clip and no pouch or magazine is drawn for him.
-    const bool flatPlayer       = fieldFloatOr(ent, f.vr_flatscreen, 0.f) != 0.f;
-    statsi[STAT_QVR_RELOADMODE] = flatPlayer ? (vr_flat_reload.value != 0.f ? 2 : 0) : reloadModeBest();
+    // A flat-screen player (.vr_flatscreen) reloads at the hip holsters in every mode but Off (shownReloadMode): 2, so his
+    // ammo screens show the clip and no pouch or magazine is drawn for him.
+    statsi[STAT_QVR_RELOADMODE] = shownReloadMode(fieldFloatOr(ent, f.vr_flatscreen, 0.f) != 0.f);
     stat(STAT_QVR_FLATRELOAD, f.vr_flatrl);
     if (fieldFloatOr(ent, f.vr_fdrl_step, 0.f) != 0.f)
     {
@@ -3591,28 +3621,32 @@ void writeGunLooks(sizebuf_t* msg, edict_t* ent, const VrDrawnHolsters& holsters
     const bool          vrProgs = bindings().isVrProgs;
     const bool          flat    = vrProgs && fieldFloatOr(ent, f.vr_flatscreen, 0.f) != 0.f;
     // (as VR_CalcStats' STAT_QVR_RELOADMODE for him, and the client's magazinesShown, ssgBreaks)
-    const int mode   = flat ? (vr_flat_reload.value != 0.f ? 2 : 0) : reloadModeBest();
+    const int mode   = shownReloadMode(flat);
     const int magOut = static_cast<int>(fieldFloatOr(ent, f.vr_mag_out, 0.f));
     const int ammoMag = static_cast<int>(fieldFloatOr(ent, f.vr_ammomag, 0.f)); // (ammomags: QC VR_Reload_AmmoByMag's hands)
     const auto clipOf = [&](edict_t* r)
     { return r ? CLAMP(0, static_cast<int>(fieldFloatOr(r, f.wi_clip, 0.f)), 255) : 0; };
     for (int h = 0; h < 2; h++)
     {
-        const bool main = h == 1;
-        VrGunLook  l;
-        l.bits = (mode == 3 || flat ? VrGunLook::magsShownBit : 0) | (mode == 0 ? VrGunLook::clipFullBit : 0) |
+        const bool     main = h == 1;
+        VrGunLook      l;
+        edict_t* const inst = vrProgs ? weaponInst(ent, main ? f.weaponinst : f.weaponinst2) : nullptr;
+        const bool     off  = vrProgs && gunReloadOff(main ? ent->v.weapon : fieldFloatOr(ent, f.weapon2, 0.f), inst);
+        l.bits = (mode == 3 || flat ? VrGunLook::magsShownBit : 0) | (mode == 0 || off ? VrGunLook::clipFullBit : 0) |
                  ((mode == 3 && clientprefs::of(vr_reload_ssg_break, ent) != 0.f) || flat ? VrGunLook::ssgBreaksBit : 0);
-        edict_t* const inst  = vrProgs ? weaponInst(ent, main ? f.weaponinst : f.weaponinst2) : nullptr;
-        const int      flags = static_cast<int>(fieldFloatOr(ent, main ? f.weaponflags : f.weaponflags2, 0.f));
-        const int      rv    = static_cast<int>(fieldFloatOr(ent, main ? f.vr_rv_hud : f.vr_rv_hud2, 0.f));
+        const int flags = static_cast<int>(fieldFloatOr(ent, main ? f.weaponflags : f.weaponflags2, 0.f));
+        const int rv    = static_cast<int>(fieldFloatOr(ent, main ? f.vr_rv_hud : f.vr_rv_hud2, 0.f));
         if (vrProgs && (inst || flags || rv))
         {
             l.bits |= VrGunLook::gunBit | ((magOut & (main ? 2 : 1)) ? VrGunLook::magOutBit : 0) |
                       (rv ? VrGunLook::revolverBit : 0) | ((ammoMag & (main ? 2 : 1)) ? VrGunLook::ammoByMagBit : 0);
-            l.flags    = static_cast<za::U16>(flags & 0xFFFF);
-            l.clip     = static_cast<za::U8>(clipOf(inst));
-            l.clipSize = static_cast<za::U8>(
-                CLAMP(0, static_cast<int>(fieldFloatOr(ent, main ? f.weaponclipsize : f.weaponclipsize2, 0.f)), 255));
+            l.flags = static_cast<za::U16>(flags & 0xFFFF);
+            l.clip  = static_cast<za::U8>(clipOf(inst));
+            l.clipSize = off ? static_cast<za::U8>(0)
+                             : static_cast<za::U8>(
+                                   CLAMP(0,
+                                         static_cast<int>(fieldFloatOr(ent, main ? f.weaponclipsize : f.weaponclipsize2, 0.f)),
+                                         255));
             l.revolver = rv;
             l.cylinder = fieldFloatOr(ent, main ? f.vr_rv_cyl : f.vr_rv_cyl2, 0.f);
             l.attach   = static_cast<za::U8>(attach::kindOfRecord(inst));

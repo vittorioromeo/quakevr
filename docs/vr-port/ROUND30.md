@@ -285,3 +285,16 @@ Now and then an ogre with the saw and the launcher still went over its head as i
 - **Measured**: `rise_test` 18 of 18; with seeds 4 to 8 of saw and drill 111 of 112 rises, one with both feet off 0.11 s (0.10).
 - **The test's flip limit** was too loose: this one (0.76 upside down) didn't count, the limit was 0.91. Now 0.35.
   `PRE="tune ..."` runs console commands before each case.
+
+## onereload: one reloading setting for the headset and the flat screen (agent/onereload, 2026-12-27)
+
+- **The player**: Reloading is one setting (`vr_reload_mode`); the flat screen's own (`vr_flat_reload`) is gone. The headset shows its modes,
+  the flat screen Off / On: any mode but Off reloads there with R, at the hip. On takes the last mode used (`vr_reload_mode_last`, else
+  Immersive), so turning it off and on again on the flat screen keeps the headset's mode.
+- **A gun's own mode** (Per-Weapon Reload Overrides) counts on the flat screen, as off or on: a gun set to Disabled fires from the reserve
+  there, one with a mode of its own has its clip while Reloading is Off (`VRIsWeaponReloadingEnabledForInst`).
+- **Readouts**, in VR too: a gun that doesn't reload while others do is sent with a clip size of 0 (`gunReloadOff`, `vr_server.cpp`) and
+  drawn loaded: the HUD, the ammo screens and the holsters show it no clip. Before, they showed one it didn't use.
+- `reloadModeBest` left out the nail pistol and the revolver: with only one of them set to reload, the clients drew no clips.
+- **Old configs** (`configVersion` 235): `vr_flat_reload 0` with the headset's mode at its default becomes Off; a mode the player chose stays.
+- **Tests**: `onereload_test.sh` (the config step), `vr_systems_test 58` (`flatown`: a gun's own mode on the flat screen).

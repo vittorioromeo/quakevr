@@ -80,9 +80,8 @@ match. It has no menu row and no board in the hub any more (Run Setup and the pr
 | `vr_grenade_catch` | grenades as physics you can catch and throw back (2 also yours); 0: Quake's | 0 | 2 | 2 |  |
 | `vr_grenade_shoot` | shots, blows and blasts set grenades off | 0 | 1 | 1 | ? |
 | `vr_bullettime_enabled` | bullet time (gadget tap) | 0 | 0 | 1 |  |
-| `vr_reload_mode` | reloading (3 immersive); 0: guns fire from the reserve | 0 | 3 | 3 |  |
-| `vr_reload_mode_<gun>` (12: shot, sshot, nail, snail, gl, prox, rl, light, widow, adplasma, npistol, revolver) | a gun's own reloading mode; -1 follows `vr_reload_mode`, so at Classic no override of yours keeps a gun reloading in VR | -1 | default | default |  |
-| `vr_flat_reload` | flat-screen play's reloading (at the hips, its own path: the modes above don't reach it); 0: guns fire from the reserve | 0 | 1 | 1 |  |
+| `vr_reload_mode` | reloading (3 immersive), the flat screen's too; 0: guns fire from the reserve | 0 | 3 | 3 |  |
+| `vr_reload_mode_<gun>` (12: shot, sshot, nail, snail, gl, prox, rl, light, widow, adplasma, npistol, revolver) | a gun's own reloading mode; -1 follows `vr_reload_mode`, so at Classic no override of yours keeps a gun reloading | -1 | default | default |  |
 | `vr_weapon_recoil` | programmatic recoil kicks the gun in your hand (the models' baked kick is always taken out, so 0 is no kick at all) | default | 1 | 1 |  |
 | `vr_portals_walk` | seamless teleporters (walk and shoot through); 0: Quake's teleport | 0 | 1 | 1 |  |
 | `vr_teleporter_pair_exits` | two-way gates come out of the paired gate's face; 0: at the marker | 0 | 1 | 1 | ? |

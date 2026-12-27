@@ -559,6 +559,8 @@ extern "C" void VR_OnProgsLoaded()
     b.AxeStick_Plate          = findFunction("VR_AxeStick_Plate");
     b.AxeStick_Think          = findFunction("VR_AxeStick_Think");
     b.ClipSizeOf              = findFunction("VR_ClipSizeOf");
+    b.SupportsReload          = findFunction("WeaponIdToSupportsReload");
+    b.ReloadModeOfInst        = findFunction("VR_Reload_ModeOfInst");
     b.RunRefusesEnt           = findFunction("VR_Run_RefusesEnt");
     b.LooseGunTakes           = findFunction("wpnthrow_hand_takes");
     b.KdTrig_BodyHit          = findFunction("VR_KdTrig_BodyHit");

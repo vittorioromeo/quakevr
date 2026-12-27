@@ -458,7 +458,7 @@ built-in ones.
 | `vr_2h_mode` | 2 | two-handed: 0 off, 1 basic, 2 virtual stock |
 | `vr_2h_handoff` | 1 | two-handed hand-off |
 | `vr_holster_weapons_draw_hip`, `_upper`, `_shoulder` | 1, 1, 0 | each pair's holstered guns drawn (0: hidden, still taken and put away there) |
-| `vr_reload_mode` | 2 | reloading: 0 none, 1 all holsters, 2 hip holsters |
+| `vr_reload_mode` | 3 | reloading: 0 none, 1 all holsters, 2 hip holsters, 3 immersive (flat screen: 0 off, else on) |
 | `vr_crosshair` | 0 | 0 off, 1 dot, 2 laser, 3 soft laser |
 | `vr_weapon_throw_velocity_mult` | 1 | throw speed |
 | `vr_throw_gravity` | 9.81 | thrown things' gravity; 0 is Quake's |

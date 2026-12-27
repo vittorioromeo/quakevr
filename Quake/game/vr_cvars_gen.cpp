@@ -1197,7 +1197,6 @@ constexpr CvarHandleMake cvarHandleMakes[] = {
     {52237, 78954, &QG_VIEW::cvarh_vr_flat_parry_out_time}, // vr_flat_parry_out_time
     {52238, 78957, &QG_VIEW::cvarh_vr_flat_prl_giveup}, // vr_flat_prl_giveup
     {52239, 78960, &QG_VIEW::cvarh_vr_flat_proc_reload}, // vr_flat_proc_reload
-    {52240, 78963, &QG_VIEW::cvarh_vr_flat_reload}, // vr_flat_reload
     {52241, 78966, &QG_VIEW::cvarh_vr_flat_reload_close_delay}, // vr_flat_reload_close_delay
     {52242, 78969, &QG_VIEW::cvarh_vr_flat_reload_down}, // vr_flat_reload_down
     {52243, 78972, &QG_VIEW::cvarh_vr_flat_reload_hold}, // vr_flat_reload_hold

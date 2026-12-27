@@ -89,7 +89,6 @@ extern cvar_t vr_flat_swap_anim;
 extern cvar_t vr_flat_swap_debug;
 extern cvar_t vr_flat_swap_seen;
 extern cvar_t vr_flat_swap_vis_faults;
-extern cvar_t vr_flat_reload;
 extern cvar_t vr_flat_attach_debug;
 extern cvar_t vr_flat_reload_debug;
 extern cvar_t vr_flat_reload_pose;

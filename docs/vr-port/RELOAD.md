@@ -34,6 +34,9 @@ the gun's port are, as drawn) and draws.
     Box3D bodies), each with its ammo id (`.vr_ammo_aid`) and count (`.vr_ammo_count`). While one is held, each frame
     it is checked against the other hand's port (`VR_Reload_HeldFrame`, from `VR_Carry_HandFrame`); let go of at the
     pouch it is refunded (`VR_Reload_LetGo`, before the carry's own let-go, as the grenade's).
+- **The flat screen.** The same setting (`vr_reload_mode` and each gun's own): any mode but 0 is the hip trip there
+  (FLATPLAY.md, "Reloading"). A gun whose own mode is Off while others reload is sent with a clip size of 0
+  (`vr_server.cpp` `gunReloadOff`), so no readout shows it a clip, in VR too.
 - **Multiplayer and co-op.** Everything above runs per player on the server: the pouch, the props and the counts are
   that player's; other players see the props as entities. The client sends only its hotspot and port points (as it
   does the muzzle). A loose ammo prop is anyone's: picked up, it goes into whoever's gun or pouch it is put in (it is

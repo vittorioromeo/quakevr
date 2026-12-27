@@ -55,24 +55,38 @@ extern "C" cvar_t gl_texture_anisotropy; // gl_texmgr.c
 namespace qvr
 {
 
+// Each gun's own reloading mode (-1: the global one's).
+constexpr const cvar_t* gunReloadModes[]{&vr_reload_mode_shot,
+                                         &vr_reload_mode_sshot,
+                                         &vr_reload_mode_nail,
+                                         &vr_reload_mode_snail,
+                                         &vr_reload_mode_gl,
+                                         &vr_reload_mode_prox,
+                                         &vr_reload_mode_rl,
+                                         &vr_reload_mode_light,
+                                         &vr_reload_mode_widow,
+                                         &vr_reload_mode_adplasma,
+                                         &vr_reload_mode_npistol,
+                                         &vr_reload_mode_revolver};
+
 int reloadModeBest()
 {
     int best = static_cast<int>(vr_reload_mode.value);
-    for (const cvar_t* gun :
-         {&vr_reload_mode_shot,
-          &vr_reload_mode_sshot,
-          &vr_reload_mode_nail,
-          &vr_reload_mode_snail,
-          &vr_reload_mode_gl,
-          &vr_reload_mode_prox,
-          &vr_reload_mode_rl,
-          &vr_reload_mode_light,
-          &vr_reload_mode_widow,
-          &vr_reload_mode_adplasma})
+    for (const cvar_t* gun : gunReloadModes)
     {
-        best = static_cast<int>(gun->value) > best ? static_cast<int>(gun->value) : best;
+        best = za::max(best, static_cast<int>(gun->value));
     }
     return best;
+}
+
+bool reloadSomeOff()
+{
+    bool off = static_cast<int>(vr_reload_mode.value) == 0;
+    for (const cvar_t* gun : gunReloadModes)
+    {
+        off = off || static_cast<int>(gun->value) == 0;
+    }
+    return off && reloadModeBest() != 0;
 }
 
 // (the kinds, QVR_RULE / QVR_PREF / QVR_OWN, are no engine flags: kept apart, kindRowsAll)
@@ -539,7 +553,9 @@ const NamedDefaultChange namedDefaultChanges[] = {
 // 233 (twoarms): an armed monster's main grip saved as all zeros is dropped (aggrip::dropZeroed): resetting the
 // settings near one wrote it (Reset All to Defaults, resetall, the Grip Editor's Reset This Page), its gun held 3 units
 // off. 234: the previous one-pass renderer was opt-in. Prefer Vulkan multiview on standalone headsets.
-constexpr int configVersion = 234;
+// 235 (onereload): the flat screen's own Reloading (vr_flat_reload) is gone: vr_reload_mode is the one setting. A
+// config with it off and the headset's still at its default takes Off for both; a headset mode the player chose stays.
+constexpr int configVersion = 235;
 // 221: the worn pack's one fit: its config lines' values (VR_RetiredCvar keeps them), each kind's slider, what the death knight adds.
 struct RetiredPackFit
 {
@@ -563,8 +579,10 @@ struct ConfigMigration
     float gunModelPitch = weapons::gunModelPitchBase;
     // 227: r_scale (Ironwail's, removed by flatscale): its line's value in the config just executed (VR_RetiredCvar
     // keeps it; 0 when there is none).
-    float          renderScale = 0.f;
-    RetiredPackFit packFits[7] = {
+    float renderScale = 0.f;
+    // 235: whether the config just executed had flat-screen reloading off (vr_flat_reload 0, retired).
+    bool           flatReloadOff = false;
+    RetiredPackFit packFits[7]   = {
         // clang-format off
         {"vr_worn_backpack_x", vr_worn_backpack_grunt_x, vr_worn_backpack_knight_x, vr_worn_backpack_dknight_x, 0.f, false, 0.f},
         {"vr_worn_backpack_y", vr_worn_backpack_grunt_y, vr_worn_backpack_knight_y, vr_worn_backpack_dknight_y, 0.f, false, 0.f},
@@ -582,6 +600,7 @@ struct ConfigMigration
         struggleClasses.clear();
         gunModelPitch = weapons::gunModelPitchBase;
         renderScale   = 0.f;
+        flatReloadOff = false;
         for (auto& fit : packFits)
             fit.seen = false;
     }
@@ -1198,6 +1217,11 @@ void migrateConfig()
     {
         Cvar_SetValueQuick(&vr_multiview, 1.f);
     }
+    if (from < 235 && migration.flatReloadOff && vr_reload_mode.value == Q_atof(vr_reload_mode.default_string))
+    {
+        Cvar_SetQuick(&vr_reload_mode, "0");
+        Con_DPrintf("VR: vr_flat_reload 0: now vr_reload_mode 0, the one reloading setting\n");
+    }
     Cvar_SetValueQuick(&vr_cfg_version, static_cast<float>(configVersion));
 }
 
@@ -1491,6 +1515,8 @@ const cvar_t* dedicatedClientCvar(const char* name)
 // an "Unknown command" (cmd.c asks here); the line is dropped quietly and the next config write leaves it out. Names
 // gone before 1.0.1 (in its own list; no 1.0.1 config has them) went with the migration's cut at 1.0.1 (2026-11-08).
 constexpr const char* retiredCvars[] = {
+    // 2026-12-27 (onereload): vr_reload_mode is the flat screen's setting too (VR_RetiredCvar keeps an Off for version 235)
+    "vr_flat_reload",
     // Removed with the old renderer. These lines can still occur in a saved config.
     "gl_compress_textures",
     "vr_gl_mediump",
@@ -1984,6 +2010,10 @@ extern "C" int VR_RetiredCvar(const char* name)
             if (!q_strcasecmp(name, "r_scale") && Cmd_Argc() > 1)
             {
                 qvr::migration.renderScale = static_cast<float>(Q_atof(Cmd_Argv(1))); // (for the migration to 227)
+            }
+            if (!q_strcasecmp(name, "vr_flat_reload") && Cmd_Argc() > 1)
+            {
+                qvr::migration.flatReloadOff = Q_atof(Cmd_Argv(1)) == 0.f; // (for the migration to 235)
             }
             if (!q_strcasecmp(name, "vr_gunmodelpitch") && Cmd_Argc() > 1)
             {

@@ -29,9 +29,7 @@ struct qgv_vr_holsterammo_test
 	game::PrefHandle cvarh_vr_ammo_switch_empty_hand; // 1889
 	int _1890[678];
 	game::PrefHandle cvarh_vr_flat_mag_eject; // 2568
-	int _2569[9];
-	float cvarh_vr_flat_reload; // 2578
-	int _2579[692];
+	int _2569[702];
 	float cvarh_vr_reload_mode; // 3271
 	int _3272[2];
 	float cvarh_vr_reload_mode_light; // 3274
