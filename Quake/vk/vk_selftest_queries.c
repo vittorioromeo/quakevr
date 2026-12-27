@@ -116,11 +116,16 @@ static void Many (void)
 {
 	enum { COUNT = 1500 };
 	static qvk_query q[COUNT];
+	qvk_query		 span = {0};
+	sought_t		 tail = {"last pool"};
 	uint64_t		 out[4];
 	int				 frame, k, missing = 0;
 	for (frame = 0; frame < 8; frame++)
 	{
 		qvk_cmd *c = qvk_stream_cmd ((qvk_stream) (frame % QVK_STREAMS));
+		// In the reused slot, time from the first pool through a pass in the last one.
+		if (frame == 7)
+			span = qvk_query_begin (c, QVK_Q_TIME, "across pools");
 		qvk_label_begin (c, "many times");
 		for (k = 0; k < COUNT; k++)
 		{
@@ -130,8 +135,19 @@ static void Many (void)
 		qvk_label_end (c);
 		if (frame < 7)
 			qvk_frame_end ();
+		else
+		{
+			c->chain[0].name = tail.name;
+			vk_pass_time (c, true);
+			Copies (c, 2);
+			vk_pass_time (c, false);
+			qvk_query_end (c, span);
+			vk_check (!qvk_query_done (span, out), "a reused timestamp pool gave a time before submit");
+		}
 	}
 	Wait (q[0], out);
+	qvk_pass_times (Seek, &tail);
+	vk_check (tail.count == 1 && tail.ns && qvk_query_done (span, out) && out[0] >= tail.ns, "a time across pools failed to include the last pass");
 	for (k = 0; k < COUNT; k++)
 		missing += !qvk_query_done (q[k], out) || (k % 3 == 0 && out[0]);
 	vk_check (!missing, "%d of %d queries have no result, or counted samples where nothing was drawn", missing, COUNT);

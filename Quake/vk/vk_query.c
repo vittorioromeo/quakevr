@@ -16,14 +16,19 @@
 typedef enum { P_TIME, P_SAMPLES, P_STATS, P_KINDS } poolkind_t;
 
 typedef struct {
-	VkQueryPool pool;
-	int			used; // of POOL_QUERIES / PLACES
+	uint64_t ticks, available;
+} timestamp_t;
+
+typedef struct {
+	VkQueryPool  pool;
+	int			 used; // of POOL_QUERIES / PLACES
+	bool		 taken;
+	timestamp_t *times; // only for P_TIME, kept for the life of this pool
 } pool_t;
 
 typedef struct {
-	pool_t	 *pools;
-	int		  count;
-	uint64_t *results; // taken as the frame's place comes round: 1 + a query's numbers for each of its places
+	pool_t *pools;
+	int		count;
 } pools_t;
 
 typedef struct {
@@ -150,7 +155,7 @@ static int NewPart (poolkind_t kind, uint32_t entry, bool ends)
 	if (k == p->count)
 	{
 		p->pools = (pool_t *) Grown (p->pools, (k + 1) * sizeof (*p->pools));
-		p->pools[k] = (pool_t) {MakePool (kind), 0};
+		p->pools[k] = (pool_t) {.pool = MakePool (kind)};
 		p->count++;
 	}
 	if (f->numparts[kind] == f->maxparts[kind])
@@ -175,14 +180,43 @@ static int Stamp (qvk_cmd *c, uint32_t entry, bool ends)
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // Results. The frame's work is done; what isn't there now (the Quest's second place of a statistics query) never comes.
 
+// TakeFrame is the only reader, after this frame slot's submission has finished.
+// Fetch a pool on first use: a stream start without a matching pass needs no read.
+static bool TakeTime (pool_t *pool, int place, uint64_t *out)
+{
+	if (!tickmask)
+		return false;
+	if (!pool->taken)
+	{
+		const uint32_t count = (uint32_t) pool->used * PLACES;
+		const size_t   bytes = count * sizeof (*pool->times);
+		if (!pool->times)
+			pool->times = (timestamp_t *) Grown (NULL, POOL_QUERIES * sizeof (*pool->times));
+		const VkResult r = vkGetQueryPoolResults (vk.device, pool->pool, 0, count, bytes, pool->times, sizeof (*pool->times),
+												  VK_QUERY_RESULT_64_BIT | VK_QUERY_RESULT_WITH_AVAILABILITY_BIT);
+		// VK_NOT_READY is normal for unused second places. Each availability word still counts.
+		if (r < 0)
+			memset (pool->times, 0, bytes);
+		pool->taken = true;
+	}
+	if (!pool->times[place].available)
+		return false;
+	*out = pool->times[place].ticks; // only the first place, even in multiview
+	return true;
+}
+
 static bool Take (frame_t *f, poolkind_t kind, const part_t *p, uint64_t out[3])
 {
+	pool_t *pool = &f->kinds[kind].pools[p->pool];
+	if (kind == P_TIME)
+		return TakeTime (pool, p->place, out);
+
 	uint64_t		  got[PLACES][4] = {{0}};
 	const VkDeviceSize stride = (VkDeviceSize) (numbers[kind] + 1) * sizeof (uint64_t);
 	uint64_t		  flat[PLACES * 4] = {0};
 	int				  k, n;
 	bool			  any = false;
-	const VkResult	  r = vkGetQueryPoolResults (vk.device, f->kinds[kind].pools[p->pool].pool, (uint32_t) p->place, PLACES, sizeof (flat), flat, stride,
+	const VkResult	  r = vkGetQueryPoolResults (vk.device, pool->pool, (uint32_t) p->place, PLACES, sizeof (flat), flat, stride,
 												 VK_QUERY_RESULT_64_BIT | VK_QUERY_RESULT_WITH_AVAILABILITY_BIT);
 	out[0] = out[1] = out[2] = 0;
 	if (r < 0)
@@ -190,7 +224,7 @@ static bool Take (frame_t *f, poolkind_t kind, const part_t *p, uint64_t out[3])
 	for (k = 0; k < PLACES; k++)
 	{
 		memcpy (got[k], flat + k * (numbers[kind] + 1), (size_t) stride);
-		if (!got[k][numbers[kind]] || (kind == P_TIME && k))
+		if (!got[k][numbers[kind]])
 			continue;
 		any = true;
 		for (n = 0; n < numbers[kind]; n++)
@@ -293,6 +327,7 @@ void vk_query_reset (int frame)
 			{
 				vkResetQueryPool (vk.device, f->kinds[kind].pools[k].pool, 0, (uint32_t) f->kinds[kind].pools[k].used * PLACES);
 				f->kinds[kind].pools[k].used = 0;
+				f->kinds[kind].pools[k].taken = false;
 			}
 		f->numparts[kind] = 0;
 	}
@@ -308,7 +343,10 @@ void vk_query_close (void)
 		for (kind = 0; kind < P_KINDS; kind++)
 		{
 			for (k = 0; k < frames[f].kinds[kind].count; k++)
+			{
 				vkDestroyQueryPool (vk.device, frames[f].kinds[kind].pools[k].pool, NULL);
+				free (frames[f].kinds[kind].pools[k].times);
+			}
 			free (frames[f].kinds[kind].pools);
 			free (frames[f].parts[kind]);
 		}
