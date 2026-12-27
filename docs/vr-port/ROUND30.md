@@ -402,8 +402,9 @@ mp_guestpanels' host twice didn't end within 20 s, its log's last line "quit: VR
 ## legfeel: tracked legs push with their own shape and trail less (agent/legfeel, 2026-12-27)
 - **Shape**: a 9 cm ball ahead of the toes did the pushing. Now each drawn boot, shin and thigh is a body: a hull of 24 corners
   fitted to the body model as it loads (`avatar::drawnLegs`), placed where the leg was drawn (`VrLegs` in the move, protocol 81,
-  bounded in `vr_moveguard.cpp`), kinematic on the server (`vr_box3d_legs.cpp`). Within 1 cm of the mesh (2 at the longest
-  Leg IK Stretch); up to 3 cm off (5) in a bent knee's fold, where the mesh itself bends.
+  bounded in `vr_moveguard.cpp`), kinematic on the server (`vr_box3d_legs.cpp`). Within 1 cm of the mesh in every
+  build and at every Leg IK Stretch (each part's stretch along its bone is sent apart from its shape); up to 3 cm off in a bent
+  knee's fold, where the mesh itself bends.
 - Only the boots push while the walk has the legs; what a leg starts inside of is passed through; nothing during a strike.
 - **Delay**: a pose comes every 15 ms, is 9 ms old at a frame's end, was smoothed by 35 ms more, and the headset shows the frame
   later still, for which head and hands are predicted and the legs were not. The legs are now turned on to that time by their own

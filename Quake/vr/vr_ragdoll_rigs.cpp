@@ -690,10 +690,10 @@ constexpr SeedTable seedTables[] = {
     // clang-format on
     // A dead player's body as his avatar's own (avatardoll; QC vr_deathdoll.qc, Misc/quakevr/make_vrdoll.py): each build's body,
     // rigged by its authored rig only (quakevr/rigs/vrdoll*.rig2.txt; one frame, no death frames: no seeds, never derived).
-    {modelmeta::Id::VrDollLean, 1250, nullptr, 0, 0, {0, 0}, {0, 0}},
-    {modelmeta::Id::VrDoll, 1250, nullptr, 0, 0, {0, 0}, {0, 0}},
-    {modelmeta::Id::VrDollBrawny, 1250, nullptr, 0, 0, {0, 0}, {0, 0}},
-    {modelmeta::Id::VrDollFem, 1250, nullptr, 0, 0, {0, 0}, {0, 0}},
+    {modelmeta::Id::VrDollLean, 1480, nullptr, 0, 0, {0, 0}, {0, 0}},
+    {modelmeta::Id::VrDoll, 1480, nullptr, 0, 0, {0, 0}, {0, 0}},
+    {modelmeta::Id::VrDollBrawny, 1480, nullptr, 0, 0, {0, 0}, {0, 0}},
+    {modelmeta::Id::VrDollFem, 1480, nullptr, 0, 0, {0, 0}, {0, 0}},
 };
 
 [[nodiscard]] const SeedTable* tableOf(const qmodel_t* model)

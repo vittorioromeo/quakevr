@@ -3266,6 +3266,28 @@ namespace
             -(m[2] * t.x + m[6] * t.y + m[10] * t.z)};
 }
 
+// The way a bone runs in the model as it was bound, and is stretched along (skinBone): its x axis.
+[[nodiscard]] glm::vec3 bindAlong(const qmodel_t* model, int bone)
+{
+    const auto*  hdr = static_cast<const aliashdr_t*>(Mod_Extradata(const_cast<qmodel_t*>(model)));
+    const float* m   = reinterpret_cast<const boneinfo_t*>(reinterpret_cast<const byte*>(hdr) + hdr->boneinfo)[bone]
+                           .inverse.mat;
+    return glm::normalize(glm::vec3{m[0], m[1], m[2]});
+}
+
+// A part's own axes in the model as it was bound: up along its bone from the next joint, forward as near the model's as
+// that leaves (VrLegs); the boot's the model's.
+[[nodiscard]] glm::mat3 partAxes(const qmodel_t* model, int bone, int part)
+{
+    if (part == 2)
+    {
+        return glm::mat3{1.f};
+    }
+    const glm::vec3 up   = -bindAlong(model, bone);
+    const glm::vec3 left = glm::normalize(glm::cross(up, glm::vec3{1.f, 0.f, 0.f}));
+    return {glm::cross(left, up), left, up};
+}
+
 // The model's vertices that make up a part of a leg: those its bone holds, and the rings at its ends it shares with the
 // next (the boot: its own only, its shaft goes with the shin).
 template <typename Fn>
@@ -3310,8 +3332,11 @@ void fitLegs(ModelInfo& info)
     {
         const int             bone  = info.boneOf[legJoint(0, part)];
         const glm::vec3       joint = bindJoint(info.model, bone);
+        const glm::mat3       own   = glm::transpose(partAxes(info.model, bone, part));
         za::Vector<glm::vec3> mesh;
-        eachLegVertex(info.model, bone, part, [&](const iqmvert_t& v, float) { mesh.pushBack(geom::vec(v.xyz) - joint); });
+        eachLegVertex(info.model, bone, part, [&](const iqmvert_t& v, float) {
+            mesh.pushBack(own * (geom::vec(v.xyz) - joint));
+        });
         if (mesh.empty())
         {
             continue;
@@ -4221,30 +4246,24 @@ bool drawnLegs(VrLegs& out)
             const int       bone  = info->boneOf[legJoint(side, part)];
             const glm::vec3 joint = bindJoint(posed.model, bone);
             const float*    m     = &posed.skin[static_cast<za::SizeT>(bone) * 12];
-            glm::mat3   axes{glm::vec3{m[0], m[4], m[8]}, glm::vec3{m[1], m[5], m[9]}, glm::vec3{m[2], m[6], m[10]}};
-            const float size = glm::length(axes[2]);
-            if (!(size > 1e-3f))
+            glm::mat3 axes{glm::vec3{m[0], m[4], m[8]}, glm::vec3{m[1], m[5], m[9]}, glm::vec3{m[2], m[6], m[10]}};
+            const glm::vec3 along  = bindAlong(posed.model, bone);
+            const float     longer = glm::length(axes * along);
+            if (!(longer > 1e-3f))
             {
                 return false; // (a leg cut off)
             }
-            VrLegs::Part& to = out.part[side][part];
-            to.at            = posed.origin + moved(bone, joint);
-            to.rot    = glm::normalize(glm::quat_cast(glm::mat3{axes[0] / size, axes[1] / size, axes[2] / size}));
-            to.length = 1.f;
-            if (part < 2)
-            {
-                // Stretched, the next bone starts further on, and the ring they share is drawn half way there.
-                const int       after = info->boneOf[legJoint(side, part + 1)];
-                const glm::vec3 next = bindJoint(posed.model, after), end = moved(bone, next);
-                const glm::vec3 along = end - moved(bone, joint);
-                const float     whole = glm::dot(along, along);
-                to.length             = 1.f + 0.5f * glm::dot(moved(after, next) - end, along) / za::max(whole, 1e-3f);
-            }
+            // The bone's turn alone: its stretch (the leg fit, Leg IK Stretch, a kick's reach) taken back along it.
+            const glm::mat3 turn = axes * (glm::mat3{1.f} + (1.f / longer - 1.f) * glm::outerProduct(along, along));
+            VrLegs::Part&   to   = out.part[side][part];
+            to.at                = posed.origin + moved(bone, joint);
+            to.rot               = glm::normalize(glm::quat_cast(turn * partAxes(posed.model, bone, part)));
+            to.length            = part < 2 ? longer : 1.f;
             if (side == 0)
             {
                 for (int i = 0; i < VrLegs::corners; i++)
                 {
-                    out.shape[part][i] = info->legShape[part][i] * (size * posed.scale);
+                    out.shape[part][i] = info->legShape[part][i] * posed.scale;
                 }
             }
         }

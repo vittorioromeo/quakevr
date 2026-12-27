@@ -241,9 +241,9 @@ struct VrKick
 };
 
 // The tracked legs as this client drew them, for the bodies that push things (vr_box3d_legs.cpp): each part a hull, its
-// corners round its joint (hip, knee, ankle) in the body model's axes at rest (forward, left, up), units, taken from
-// the drawn mesh itself (avatar::drawnLegs). The right leg's are the left's mirrored. The corners stay the same for a
-// whole game, so only the places go up with each move (the delta codec).
+// corners round its joint (hip, knee, ankle) in the part's own axes (forward, left, up along its bone), units, taken
+// from the drawn mesh itself, unstretched (avatar::drawnLegs). The right leg's are the left's mirrored. The corners
+// stay the same for a whole game, so only the places go up with each move (the delta codec).
 struct VrLegs
 {
     static constexpr int    parts    = 3; // thigh, shin, foot
@@ -254,7 +254,7 @@ struct VrLegs
     {
         glm::vec3 at{0.f}; // its joint, from the player's origin
         glm::quat rot{1.f, 0.f, 0.f, 0.f};
-        float     length{1.f}; // how much longer it is drawn (Leg IK Stretch)
+        float     length{1.f}; // how much longer it is drawn along its bone (the leg fit, Leg IK Stretch)
     };
     za::U8             shown{0}; // bit side (0 left) * parts + part: that part pushes things
     Part               part[2][parts]{};
