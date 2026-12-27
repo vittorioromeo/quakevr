@@ -383,7 +383,6 @@ program spacewarp vs=common/fullscreen.vert fs=temporal/spacewarp.frag   # vr sp
 program fsr_easu vs=common/fullscreen.vert fs=upscale/fsr_easu.frag   # vr fsr easu
 program upscale_compose vs=common/fullscreen.vert fs=upscale/compose.frag   # vr upscale compose
 program nis cs=upscale/nis.comp   # vr nis, vr nis window
-    only pc
     axis NIS_WINDOW 0 1
 program dlss_depth cs=upscale/dlss_depth.comp   # vr dlss depth copy
     only pc

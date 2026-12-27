@@ -409,23 +409,35 @@ NVF4 GetInterpEdgeMap(const NVF4 edge[2][2], NVF phase_frac_x, NVF phase_frac_y)
     return lerp(h0, h1, phase_frac_y);
 }
 
+// QVR: Index the local filter arrays with constants on Adreno. Dynamic indexing
+// of these arrays is slow on the Quest 3. Keep the output loop and barriers intact.
+// A row can expand a nested set of taps, so give the two loops distinct names.
+#ifdef QVR_QUEST
+#define QVR_NIS_AT(i, n, body) { const NVI i = n; body }
+#define QVR_NIS_TAPS2(i, body) QVR_NIS_AT(i, 0, body) QVR_NIS_AT(i, 1, body)
+#define QVR_NIS_TAPS4(i, body) QVR_NIS_TAPS2(i, body) QVR_NIS_AT(i, 2, body) QVR_NIS_AT(i, 3, body)
+#define QVR_NIS_TAPS6(i, body) QVR_NIS_TAPS4(i, body) QVR_NIS_AT(i, 4, body) QVR_NIS_AT(i, 5, body)
+#define QVR_NIS_ROWS2(j, body) QVR_NIS_AT(j, 0, body) QVR_NIS_AT(j, 1, body)
+#define QVR_NIS_ROWS4(j, body) QVR_NIS_ROWS2(j, body) QVR_NIS_AT(j, 2, body) QVR_NIS_AT(j, 3, body)
+#define QVR_NIS_ROWS6(j, body) QVR_NIS_ROWS4(j, body) QVR_NIS_AT(j, 4, body) QVR_NIS_AT(j, 5, body)
+#else
+#define QVR_NIS_TAPS2(i, body) NIS_UNROLL for (NVI i = 0; i < 2; ++i) { body }
+#define QVR_NIS_TAPS4(i, body) NIS_UNROLL for (NVI i = 0; i < 4; ++i) { body }
+#define QVR_NIS_TAPS6(i, body) NIS_UNROLL for (NVI i = 0; i < 6; ++i) { body }
+#define QVR_NIS_ROWS2(j, body) NIS_UNROLL for (NVI j = 0; j < 2; ++j) { body }
+#define QVR_NIS_ROWS4(j, body) NIS_UNROLL for (NVI j = 0; j < 4; ++j) { body }
+#define QVR_NIS_ROWS6(j, body) NIS_UNROLL for (NVI j = 0; j < 6; ++j) { body }
+#endif
+
 NVF EvalPoly6(const NVF pxl[6], NVI phase_int)
 {
     NVF y = 0.f;
     {
-        NIS_UNROLL
-        for (NVI i = 0; i < 6; ++i)
-        {
-            y += shCoefScaler[phase_int][i] * pxl[i];
-        }
+        QVR_NIS_TAPS6(i, y += shCoefScaler[phase_int][i] * pxl[i];)
     }
     NVF y_usm = 0.f;
     {
-        NIS_UNROLL
-        for (NVI i = 0; i < 6; ++i)
-        {
-            y_usm += shCoefUSM[phase_int][i] * pxl[i];
-        }
+        QVR_NIS_TAPS6(i, y_usm += shCoefUSM[phase_int][i] * pxl[i];)
     }
 
     // let's compute a piece-wise ramp based on luma
@@ -449,17 +461,11 @@ NVF EvalPoly6(const NVF pxl[6], NVI phase_int)
 NVF FilterNormal(const NVF p[6][6], NVI phase_x_frac_int, NVI phase_y_frac_int)
 {
     NVF h_acc = 0.0f;
-    NIS_UNROLL
-    for (NVI j = 0; j < 6; ++j)
-    {
+    QVR_NIS_ROWS6(j,
         NVF v_acc = 0.0f;
-        NIS_UNROLL
-        for (NVI i = 0; i < 6; ++i)
-        {
-            v_acc += p[i][j] * shCoefScaler[phase_y_frac_int][i];
-        }
+        QVR_NIS_TAPS6(i, v_acc += p[i][j] * shCoefScaler[phase_y_frac_int][i];)
         h_acc += v_acc * shCoefScaler[phase_x_frac_int][j];
-    }
+    )
 
     // let's return the sum unpacked -> we can accumulate it later
     return h_acc;
@@ -473,11 +479,7 @@ NVF AddDirFilters(NVF p[6][6], NVF phase_x_frac, NVF phase_y_frac, NVI phase_x_f
         // 0 deg filter
         NVF interp0Deg[6];
         {
-            NIS_UNROLL
-                for (NVI i = 0; i < 6; ++i)
-                {
-                    interp0Deg[i] = lerp(p[i][2], p[i][3], phase_x_frac);
-                }
+            QVR_NIS_TAPS6(i, interp0Deg[i] = lerp(p[i][2], p[i][3], phase_x_frac);)
         }
         f += EvalPoly6(interp0Deg, phase_y_frac_int) * w.x;
     }
@@ -486,11 +488,7 @@ NVF AddDirFilters(NVF p[6][6], NVF phase_x_frac, NVF phase_y_frac, NVI phase_x_f
         // 90 deg filter
         NVF interp90Deg[6];
         {
-            NIS_UNROLL
-                for (NVI i = 0; i < 6; ++i)
-                {
-                    interp90Deg[i] = lerp(p[2][i], p[3][i], phase_y_frac);
-                }
+            QVR_NIS_TAPS6(i, interp90Deg[i] = lerp(p[2][i], p[3][i], phase_y_frac);)
         }
 
         f += EvalPoly6(interp90Deg, phase_x_frac_int) * w.y;
@@ -520,20 +518,12 @@ NVF AddDirFilters(NVF p[6][6], NVF phase_x_frac, NVF phase_y_frac, NVI phase_x_f
         NVF pphase_p45 = phase_x_frac + phase_y_frac;
         if (pphase_p45 >= 1)
         {
-            NIS_UNROLL
-                for (NVI i = 0; i < 6; i++)
-                {
-                    interp45Deg[i] = temp_interp45Deg[i + 1];
-                }
+            QVR_NIS_TAPS6(i, interp45Deg[i] = temp_interp45Deg[i + 1];)
             pphase_p45 = pphase_p45 - 1;
         }
         else
         {
-            NIS_UNROLL
-                for (NVI i = 0; i < 6; i++)
-                {
-                    interp45Deg[i] = temp_interp45Deg[i];
-                }
+            QVR_NIS_TAPS6(i, interp45Deg[i] = temp_interp45Deg[i];)
         }
 
         f += EvalPoly6(interp45Deg, NVI(pphase_p45 * 64)) * w.z;
@@ -563,20 +553,12 @@ NVF AddDirFilters(NVF p[6][6], NVF phase_x_frac, NVF phase_y_frac, NVI phase_x_f
         NVF pphase_p135 = 1 + (phase_x_frac - phase_y_frac);
         if (pphase_p135 >= 1)
         {
-            NIS_UNROLL
-                for (NVI i = 0; i < 6; ++i)
-                {
-                    interp135Deg[i] = temp_interp135Deg[i + 1];
-                }
+            QVR_NIS_TAPS6(i, interp135Deg[i] = temp_interp135Deg[i + 1];)
             pphase_p135 = pphase_p135 - 1;
         }
         else
         {
-            NIS_UNROLL
-                for (NVI i = 0; i < 6; ++i)
-                {
-                    interp135Deg[i] = temp_interp135Deg[i];
-                }
+            QVR_NIS_TAPS6(i, interp135Deg[i] = temp_interp135Deg[i];)
         }
 
         f += EvalPoly6(interp135Deg, NVI(pphase_p135 * 64)) * w.w;
@@ -627,8 +609,10 @@ void NVScaler(NVU2 blockIdx, NVU threadIdx)
             const NVF tx = (srcBlockStartX + px + kInputViewportOriginX + kShift) * kSrcNormX;
             const NVF ty = (srcBlockStartY + py + kInputViewportOriginY + kShift) * kSrcNormY;
 #else
-            const NVF tx = (srcBlockStartX + px + kShift) * kSrcNormX;
-            const NVF ty = (srcBlockStartY + py + kShift) * kSrcNormY;
+            // QVR: an upscaled tile at the origin starts at -1. Add signed
+            // offsets so the clamp sampler sees the near edge.
+            const NVF tx = (srcBlockStartX + NVI(px) + kShift) * kSrcNormX;
+            const NVF ty = (srcBlockStartY + NVI(py) + kShift) * kSrcNormY;
 #endif
             NVF p[2][2];
 #if NIS_TEXTURE_GATHER
@@ -677,15 +661,9 @@ void NVScaler(NVU2 blockIdx, NVU threadIdx)
 
             NVU tileCornerIdx = (py + 1) * kTilePitch + px + 1;
             NVF p[4][4];
-            NIS_UNROLL_INNER
-            for (NVI j = 0; j < 4; j++)
-            {
-                NIS_UNROLL_INNER
-                for (NVI k = 0; k < 4; k++)
-                {
-                    p[j][k] = shPixelsY[tileCornerIdx + j * kTilePitch + k];
-                }
-            }
+            QVR_NIS_ROWS4(j,
+                QVR_NIS_TAPS4(k, p[j][k] = shPixelsY[tileCornerIdx + j * kTilePitch + k];)
+            )
 
             shEdgeMap[edgeMapIdx] = NVH4(GetEdgeMap(p, 0, 0));
             shEdgeMap[edgeMapIdx + 1] = NVH4(GetEdgeMap(p, 0, 1));
@@ -700,6 +678,13 @@ void NVScaler(NVU2 blockIdx, NVU threadIdx)
     const NVI2 pos = NVI2(NVU(threadIdx) % NVU(NIS_BLOCK_WIDTH), NVU(threadIdx) / NVU(NIS_BLOCK_WIDTH));
     // x coord inside the output image
     const NVI dstX = dstBlockX + pos.x;
+#if NIS_GLSL && !NIS_VIEWPORT_SUPPORT
+    // QVR: the dispatch covers whole blocks. All shared loads and
+    // barriers have finished, so edge threads may leave independently.
+    const NVI2 outputSize = imageSize(out_texture);
+    if (dstX >= outputSize.x)
+        return;
+#endif
     // x coord inside the input image
     const NVF srcX = (0.5f + dstX) * kScaleX - 0.5f;
     // nearest integer part
@@ -718,6 +703,10 @@ void NVScaler(NVU2 blockIdx, NVU threadIdx)
     {
         // y coord inside the output image
         const NVI dstY = dstBlockY + pos.y + k * (NIS_THREAD_GROUP_SIZE / NIS_BLOCK_WIDTH);
+#if NIS_GLSL && !NIS_VIEWPORT_SUPPORT
+        if (dstY >= outputSize.y)
+            break;
+#endif
         // y coord inside the input image
         const NVF srcY = (0.5f + dstY) * kScaleY - 0.5f;
 #if NIS_VIEWPORT_SUPPORT
@@ -734,31 +723,19 @@ void NVScaler(NVU2 blockIdx, NVU threadIdx)
             // generate weights for directional filters
             const NVI startEdgeMapIdx = py * kEdgeMapPitch + px;
             NVF4 edge[2][2];
-            NIS_UNROLL
-            for (NVI i = 0; i < 2; i++)
-            {
-                NIS_UNROLL
-                for (NVI j = 0; j < 2; j++)
-                {
-                    // need to shift edge map sampling since it's a 2x2 centered inside 6x6 grid
-                    edge[i][j] = shEdgeMap[startEdgeMapIdx + (i * kEdgeMapPitch) + j];
-                }
-            }
+            // The edge samples are the centre 2x2 of the 6x6 support.
+            QVR_NIS_ROWS2(i,
+                QVR_NIS_TAPS2(j, edge[i][j] = shEdgeMap[startEdgeMapIdx + (i * kEdgeMapPitch) + j];)
+            )
             const NVF4 w = GetInterpEdgeMap(edge, fx, fy) * NIS_SCALE_INT;
 
             // load 6x6 support to regs
             const NVI startTileIdx = py * kTilePitch + px;
             NVF p[6][6];
             {
-                NIS_UNROLL
-                for (NVI i = 0; i < 6; ++i)
-                {
-                    NIS_UNROLL
-                    for (NVI j = 0; j < 6; ++j)
-                    {
-                        p[i][j] = shPixelsY[startTileIdx + i * kTilePitch + j];
-                    }
-                }
+                QVR_NIS_ROWS6(i,
+                    QVR_NIS_TAPS6(j, p[i][j] = shPixelsY[startTileIdx + i * kTilePitch + j];)
+                )
             }
 
             // weigth for luma

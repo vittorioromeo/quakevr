@@ -3,7 +3,7 @@
 // FSR 1 (vr_upscale 1): EASU, a pass over the lens circle's bounding box into an image of the target's size, then a
 // draw over the whole target: RCAS on the EASU result within the circle, a bilinear tap of the rendered image outside
 // it, the two blended over a thin band at the circle's edge.
-// NIS (vr_upscale 2): NVScaler, a compute pass over the box's 32x24 blocks into the same image (its sharpening is
+// NIS (vr_upscale 2): NVScaler, a compute pass over the box's blocks into the same image (its sharpening is
 // built in), then the same draw copying it within the circle.
 // The first half needs no pass open (filter); the second is one draw (compose.frag), for an eye in the pass that its UI
 // is drawn in too. Quake/shaders/upscale holds the vendors' own shaders. The constants are made on the CPU:
@@ -266,7 +266,13 @@ void nisDispatch(qvk_stream stream, const NISConfig& config, bool window, qvk_te
         images.coefScaler = coefficients(coef_scale, "vr nis scaler coefficients");
         images.coefUsm    = coefficients(coef_usm, "vr nis usm coefficients");
     }
-    constexpr int       blockWidth = 32, blockHeight = 24;
+    // Match upscale/nis.comp. The Quest pack uses 13,424 bytes of workgroup
+    // storage at 32 x 12 instead of 21,776 at 32 x 24.
+#ifdef __ANDROID__
+    constexpr int blockWidth = 32, blockHeight = 12;
+#else
+    constexpr int blockWidth = 32, blockHeight = 24;
+#endif
     const int           bx0 = box.x / blockWidth, by0 = box.y / blockHeight;
     const int           bx1 = (box.x + box.w + blockWidth - 1) / blockWidth;
     const int           by1 = (box.y + box.h + blockHeight - 1) / blockHeight;

@@ -6,7 +6,12 @@
 #define NIS_HLSL_6_2 0
 #define NIS_CLAMP_OUTPUT 0
 #define NIS_BLOCK_WIDTH 32
+// Match nisDispatch. The short tile fits in 16 KiB of workgroup memory.
+#ifdef QVR_QUEST
+#define NIS_BLOCK_HEIGHT 12
+#else
 #define NIS_BLOCK_HEIGHT 24
+#endif
 #define NIS_THREAD_GROUP_SIZE 128
 layout(local_size_x = NIS_THREAD_GROUP_SIZE) in;
 QVR_BLOCK
