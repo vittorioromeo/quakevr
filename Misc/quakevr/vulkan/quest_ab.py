@@ -385,6 +385,37 @@ def rate_warning(v, hz):
     return ""
 
 
+def runtime_stats(out, check_focus=True):
+    """Use only the game's own VrApi lines inside timed blocks. A pinned
+    performance level can still select different CPU frequencies."""
+    runtime, clocks, temps, speeds = {}, {}, {}, {}
+    pid, scene, session = None, None, "unknown"
+    for l in open(out + "/qab.log", encoding="utf-8", errors="replace"):
+        m = re.search(r"I/QuakeVR\s*\(\s*(\d+)\)", l)
+        pid = m[1] if m else pid
+        m = re.search(r"QAB (PART (\S+)|REST)", l)
+        if m:
+            scene = m[2]
+        m = re.search(r"\d session ([A-Z]+)\b", l)
+        session = m[1] if m else session
+        if check_focus and scene and session != "FOCUSED":
+            raise RuntimeError(f"{out}: {scene}: the session was {session}, not FOCUSED: nothing drawn")
+        m = re.search(r"VrApi\s*\(\s*(\d+)\): FPS=", l)
+        if m and scene and m[1] == pid:
+            app = re.search(r"App=([\d.]+)", l)
+            if app:
+                runtime.setdefault(scene, []).append(float(app[1]))
+            c = re.search(r"CPU4/GPU=(\S+?),(\d+)/(\d+)MHz", l)
+            clocks.setdefault(scene, set()).add(f"{c[1]} {c[2]}/{c[3]} MHz" if c else "?")
+            if c:
+                rates = speeds.setdefault(scene, {})
+                for key, raw in (("CPU MHz", c[2]), ("GPU MHz", c[3])):
+                    rates.setdefault(key, []).append(int(raw))
+            temps.setdefault(scene, []).append(float((re.search(r"Temp=([\d.]+)C", l) or [0, "0"])[1]))
+    medians = {s: {k: round(statistics.median(v)) for k, v in rates.items()} for s, rates in speeds.items()}
+    return runtime, clocks, temps, medians
+
+
 def measure(out, scenes, **mode):
     """numbers.json of a launch: per scene the figures of its blocks (timings are medians of the blocks' figures). A figure that a
     fifth of a block's frames didn't give (a renderer without a GPU timer) is left out: never a zero. RuntimeError: a block has
@@ -398,25 +429,7 @@ def measure(out, scenes, **mode):
     cols, blocks, timed = perf_blocks(out, scenes)
     if black and not timed:
         raise RuntimeError(f"{out}: the eyes are black, and no GPU time says otherwise: {black}")
-    runtime, clocks, mhz, temps, pid, scene, session = {}, {}, {}, {}, None, None, "unknown"
-    for l in open(out + "/qab.log", encoding="utf-8", errors="replace"):
-        m = re.search(r"I/QuakeVR\s*\(\s*(\d+)\)", l)
-        pid = m[1] if m else pid
-        m = re.search(r"QAB (PART (\S+)|REST)", l)
-        if m:
-            scene = m[2]
-        m = re.search(r"\d session ([A-Z]+)\b", l)
-        session = m[1] if m else session
-        if scene and session != "FOCUSED":
-            raise RuntimeError(f"{out}: {scene}: the session was {session}, not FOCUSED: nothing drawn")
-        m = re.search(r"VrApi\s*\(\s*(\d+)\): FPS=", l)
-        if m and scene and m[1] == pid:
-            runtime.setdefault(scene, []).append(float(re.search(r"App=([\d.]+)", l)[1]))
-            c = re.search(r"CPU4/GPU=(\S+?),(\d+)/(\d+)MHz", l)
-            clocks.setdefault(scene, set()).add(f"{c[1]} {c[3]} MHz" if c else "?")
-            if c:
-                mhz.setdefault(scene, []).append(float(c[3]))
-            temps.setdefault(scene, []).append(float((re.search(r"Temp=([\d.]+)C", l) or [0, "0"])[1]))
+    runtime, clocks, temps, speeds = runtime_stats(out)
     res = {}
     frames = block_frames(**mode)
     for s in scenes:
@@ -437,13 +450,12 @@ def measure(out, scenes, **mode):
         res[s].update(scene_rates(cols, blocks, s))
         if runtime.get(s):
             res[s]["runtime GPU"] = round(statistics.median(runtime[s]), 3)
-        if mhz.get(s):
-            res[s]["GPU MHz"] = round(statistics.median(mhz[s]))
+        res[s].update(speeds.get(s, {}))
         if os.path.exists(f"{out}/{s}.meminfo.txt"):  # (all of the process's, the GPU's part of it too)
             total = re.search(r"TOTAL PSS:\s+(\d+)", open(f"{out}/{s}.meminfo.txt", encoding="utf-8").read())
             if total:
                 res[s]["memory MB"] = round(int(total[1]) / 1024)
-        res[s]["note"] = f"GPU level and clock {' / '.join(sorted(clocks.get(s, [])))}, {max(temps.get(s, [0])):.0f} C" + ("; the game's check called the eyes BLACK: look at the picture" if black else "")
+        res[s]["note"] = f"CPU/GPU levels and clocks {' / '.join(sorted(clocks.get(s, [])))}, {max(temps.get(s, [0])):.0f} C" + ("; the game's check called the eyes BLACK: look at the picture" if black else "")
     if os.path.exists(out + "/clocks.json"):
         with open(out + "/clocks.json") as f:
             for scene, rates in json.load(f).items():
@@ -621,6 +633,13 @@ def load(label):
                 cols, blocks, _ = perf_blocks(out, about["_scenes"])
                 for s in got:
                     got[s].update(scene_rates(cols, blocks, s))
+            # Older reports kept the GPU frequency alone. Recover CPU frequency
+            # from the matching timed log when available, leaving saved runs intact.
+            if not any("CPU MHz" in v for v in got.values()) and os.path.isfile(out + "/qab.log"):
+                speeds = runtime_stats(out, check_focus=False)[3]
+                for s in got:
+                    if "CPU MHz" in speeds.get(s, {}):
+                        got[s]["CPU MHz"] = speeds[s]["CPU MHz"]
             for s in about["_scenes"]:
                 v = got.get(s, {})
                 warning = mode_warning(v, s, build)
@@ -631,6 +650,8 @@ def load(label):
                 if samples:
                     v["kernel MHz"] = statistics.median(samples) / 1e6
                 metrics = JUDGED + ("runtime GPU", "GPU MHz", "draws", "memory MB") + RATES
+                if "CPU MHz" in v:
+                    metrics += ("CPU MHz",)
                 if samples:
                     metrics += ("kernel MHz",)
                 for m in metrics:
@@ -652,7 +673,7 @@ def report(a):
     if len(names) == 2:
         for scene, data in numbers.items():
             clock = "kernel MHz" if "kernel MHz" in data else "GPU MHz"
-            for metric in ("display Hz", "scale", clock):
+            for metric in ("display Hz", "scale", "CPU MHz", clock):
                 values = [ab_numbers.there(data.get(metric, {}).get(n, [])) for n in names]
                 if all(values) and statistics.median(values[0]) != statistics.median(values[1]):
                     print(f"CAUTION {scene} differs in {metric} between builds.")

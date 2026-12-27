@@ -2,7 +2,7 @@
 """Exercise the Quest benchmark without a headset, APK or saved run."""
 import shlex
 import unittest
-from unittest.mock import patch
+from unittest.mock import mock_open, patch
 
 import quest_ab as ab
 
@@ -43,6 +43,19 @@ class QuestTiming(unittest.TestCase):
         self.assertEqual(ab.scene_rates({}, data, "hub"), {})
         data["hub_0"][0][3] = ""
         self.assertNotIn("XR skips", ab.scene_rates(cols, data, "hub"))
+
+    def test_measured_clocks(self):
+        log = """I/QuakeVR ( 17): 2 session FOCUSED
+I/QuakeVR ( 17): QAB PART fight
+I/VrApi ( 19): FPS=72/72,CPU4/GPU=4/3,999/999MHz,App=9.9ms
+I/VrApi ( 17): FPS=72/72,CPU4/GPU=4/3,2208/492MHz,App=5.1ms
+I/QuakeVR ( 17): QAB REST
+I/VrApi ( 17): FPS=72/72,CPU4/GPU=4/3,2361/545MHz,App=6.0ms
+"""
+        with patch("builtins.open", mock_open(read_data=log)):
+            runtime, _, _, speeds = ab.runtime_stats("run")
+        self.assertEqual(runtime, {"fight": [5.1]})
+        self.assertEqual(speeds, {"fight": {"CPU MHz": 2208, "GPU MHz": 492}})
 
     def test_fixed_scale(self):
         # A median alone hides a short rollback to the preset scale.
