@@ -412,3 +412,15 @@ mp_guestpanels' host twice didn't end within 20 s, its log's last line "quit: VR
 - **The dolls** (`make_vrdoll.py`) were older than the neck's skirt; same bones and limits.
 - **The elbow** has the blend over some 13 cm, a plain half-and-half joint: not changed.
 - **Tests**: `Misc/quakevr/vrbody_knee_test.py` (no game). Scene `body_knee`.
+## legkicks: tracked legs' strikes are recognised (agent/legkicks, 2026-12-27)
+
+- **The player** (SlimeVR legs): shin sweeps, crouched sweeps and stomps register, one strike each. Stepping or backing off near an enemy no
+  longer sweeps. A sweep meets the enemy in front of the foot's arc. A kick lands as high as the foot gets. Power has a scale again.
+- **Why they were missed**: a foot was only ready after a rest near its aligned spot, which a fighting stance never is; a sweep had to be
+  under 21 cm, real ones pass at 30 to 45; any quick step low and sideways was one. Every real strike was over 4 m/s, so all had full power.
+- **Now** (`vr_legstrike.cpp`): any rest near the floor readies the foot; the path tells sweep from kick; near the floor a strike has to be 3 m/s
+  faster and the knee opening; a stomp needs a raised knee. Defaults: Sweep Height 0.5 m (0.21), Full Power Speed 8 m/s (4).
+- **The hit** (`vr_flatlegsweep_server.cpp`): a tracked sweep only tested the 16 units behind the foot at the moment it struck, often still beside
+  the player. It tests the arc now, from 45 degrees behind the foot to 80 ahead, as far out as the foot is.
+- **Judge**: `Misc/quakevr/slimelegs_replay.py`, the author's 36 takes in a second (`vr_slime_replay`): 18 right before, 36 now; mirrored, slower,
+  faster, 45 and 120 Hz and noise 35 or 36. Calves alone 20 (8 before): they can't see a raised knee. `slimelegs_test.py takes 0|1`: whole game.

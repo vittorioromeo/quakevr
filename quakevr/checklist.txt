@@ -36,6 +36,10 @@ VR: Knock the zombie down, then grab an arm of the body on the floor and yank ha
 VR: Look down at your own neck and chest, then at yourself in the mirror: the neck joins the head and the chest naturally. {tags:vr,body} {test:body_neck}
 VR: Tear a grunt's arm off with your bare hands, hold it up and wave it: blood bursts out of its torn end, then pours for some seconds, weaker and weaker, following the end and marking the floor. {tags:vr,enemies} {test:limbrip_grunt}
 VR: Shove the armed grunt down and step in while it still lies half up: its body no longer holds you off, and you can pull the shotgun out of its hand before it gets up. {tags:vr,enemies,physics} {test:fall_disarm}
+VR: With leg trackers on, swing your shin low across the grunt's legs: every time it falls over sideways. {tags:vr,body,enemies} {test:leg_strikes}
+VR: With leg trackers on, crouch and sweep one leg low and wide at the grunt: it is swept off its feet. {tags:vr,body,enemies} {test:leg_strikes}
+VR: With leg trackers on, raise your knee and stamp on the body at your feet: a thud, blood and a push each time. {tags:vr,body,enemies} {test:leg_stomp}
+VR: With leg trackers on, step towards, back from and around the grunt at your usual pace: no kick and no sweep ever goes off. {tags:vr,body,enemies} {test:leg_strikes}
 
 [4. Bots and the wrist display]
 
