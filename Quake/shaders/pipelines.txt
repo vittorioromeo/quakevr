@@ -2664,3 +2664,8 @@ play  vr_triangles[MODE=3,BLENDED=0,RETRO=0]  -  -  NONE|RGBA|-|GFX|TRIANGLES  s
 play  vr_triangles[MODE=4,BLENDED=0,RETRO=0]  -  -  NONE|RGBA|-|GFX|TRIANGLES  scene:RGBA16F/D32FS8/x1/v1
 play  world_decal_retro[OIT=0,DITHER=0,WORLD_ARRAYS=0]  -  1  NONE|RGBA|MOTION|WORLD|TRIANGLES  scene:R11G11B10F+RGBA32F/D32FS8/x1/v1
 play  world_decal_retro[OIT=0,DITHER=0,WORLD_ARRAYS=0]  0x40000000  1  NONE|RGBA|MOTION|WORLD|TRIANGLES  scene:R11G11B10F+RGBA32F/D32FS8/x1/v1
+
+# Live headset passes in the campaign and AD with fragment shading rate.
+quest  vr_lines  -  -  PREMUL|RGBA|-|NONE|TRIANGLES  scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/step1/rate/flipped
+quest  alias_gore[MODE=0,POSEVERTTYPE=1]  0xa403e661  1  NONE|RGBA|-|IQM|TRIANGLES  scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/rate/flipped
+quest  world_unlit[DITHER=0,MODE=0,WORLD_ARRAYS=0]  0x840000ff  1  ALPHA|RGBA|-|WORLD_DECALS|TRIANGLES  scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/rate/flipped
