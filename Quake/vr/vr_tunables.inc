@@ -380,6 +380,8 @@ QVR_TUNABLE(vr_bodytrack_arm_fit_stretch, "1.5") // how far that fit may lengthe
 QVR_TUNABLE(vr_bodytrack_legs, "1") // the legs' share: the feet and knees towards the generated legs (Quest 3 guesses them) (0 .. 1; climbing and swimming feet keep theirs)
 QVR_TUNABLE(vr_bodytrack_confidence, "0.5") // below this confidence (0 .. 1) the tracking eases out to the guesses (vr_bodytrack_stats' "gate" line: when it did)
 QVR_TUNABLE(vr_bodytrack_smooth, "0.04") // seconds the tracked joints are smoothed over (0: raw)
+QVR_TUNABLE(vr_bodytrack_slime_lead, "0.02") // seconds from a frame's start to its display, where the runtime's display time isn't on the game's clock (vr_slimelegs.cpp draw)
+QVR_TUNABLE(vr_bodytrack_slime_ahead, "0.04") // seconds SlimeVR legs are drawn ahead of their last sample at most (0: as received)
 
 // Body > Body - Crouched Pose
 QVR_TUNABLE(vr_hip_holster_crouch_z, "0")

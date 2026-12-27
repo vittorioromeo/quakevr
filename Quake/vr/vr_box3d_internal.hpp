@@ -41,6 +41,7 @@
 #include "cvars/vr_cvars_ragdoll.hpp"
 #include "tunables/vr_tunables_ragdoll.hpp"
 #include "vr_mem.hpp"
+#include "vr_move.hpp"
 #include "vr_physsound.hpp"
 #include "vr_ragdoll.hpp"
 #include "vr_ragactive.hpp"
@@ -876,12 +877,18 @@ struct World
         const qmodel_t* mag{nullptr}; // (Weapon) its seated magazine, solid with it (view::DrawnWeapon::mag)
         bool            operator==(const ReachKey&) const = default;
     };
-    struct Sole
+    // The players' tracked legs (by client; the left thigh, shin and foot, then the right's): vr_box3d_legs.cpp.
+    struct LegBody
     {
-        b3BodyId body{b3_nullBodyId};
-        int      contact{};
+        b3BodyId                              body{b3_nullBodyId};
+        b3ShapeId                             shape{b3_nullShapeId};
+        float                                 length{1.f}; // what its hull was made of (VrLegs)
+        za::Array<glm::vec3, VrLegs::corners> corner{};
+        za::Vector<int> ignore;     // what it passes through until clear of it (inside it as it was made)
+        int             contact{0}; // what it touched last (the recorder's events)
     };
-    za::Vector<za::Array<Sole, 2>> soles;
+    za::Vector<za::Array<LegBody, 2 * VrLegs::parts>> legs;
+    za::Vector<int>                                   legsInside; // (syncLeg's: no allocation a frame)
     struct HandBody
     {
         b3BodyId        body{b3_nullBodyId};
@@ -1861,17 +1868,21 @@ float holdPropDrag(int num, edict_t* player, int hand, const glm::vec3& target, 
 [[nodiscard]] float    grabReach(int player, int hand);
 [[nodiscard]] unsigned shapeGeneration();
 
-void                           writeProp(edict_t* ent, Slot& s);
-[[nodiscard]] b3Quat           rotationOf(edict_t* ent, const Slot& s);
-[[nodiscard]] bool             graced(int player, int num);
-bool                           isSmallGib(edict_t* ent);
-float                          monsterDropAge(edict_t* ent);
-[[nodiscard]] bool             smallGibSpared(int num);
-void                           traceGibContacts();
-[[nodiscard]] bool             bornInside(int a, int b);
-void                           noteThrows();
-void                           syncHands(float dt);
-[[nodiscard]] World::HandBody* reachOf(b3BodyId body, int player);
+void                                writeProp(edict_t* ent, Slot& s);
+[[nodiscard]] b3Quat                rotationOf(edict_t* ent, const Slot& s);
+[[nodiscard]] bool                  graced(int player, int num);
+bool                                isSmallGib(edict_t* ent);
+float                               monsterDropAge(edict_t* ent);
+[[nodiscard]] bool                  smallGibSpared(int num);
+void                                traceGibContacts();
+[[nodiscard]] bool                  bornInside(int a, int b);
+void                                noteThrows();
+void                                syncHands(float dt);
+[[nodiscard]] World::HandBody*      reachOf(b3BodyId body, int player);
+void                                syncLegs(edict_t* player, int num, float dt); // vr_box3d_legs.cpp
+[[nodiscard]] const World::LegBody* legOf(b3BodyId body, int player);
+// Whether the leg passes through `num` now: made around it, or its player just threw it.
+[[nodiscard]] bool legSkips(const World::LegBody& leg, int player, int num);
 // The players' hand bodies' (the fists' spheres, the reach bodies) touching contacts now (vr_physics_frametime's count).
 [[nodiscard]] int reachTouchCount();
 // The awake ragdolls' parts' contacts now, added into `out` by kind (ContactSplit; each pair once).

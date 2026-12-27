@@ -80,6 +80,7 @@
 #include "vr_seated.hpp"
 #include "vr_view.hpp"
 #include "vr_mpavatar.hpp"
+#include "vr_move.hpp"
 
 #include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/Strcmp.hpp"
@@ -167,6 +168,8 @@ struct ArmEase
 struct Posed
 {
     const entity_t*                   ent{nullptr};
+    const qmodel_t*                   model{nullptr}; // (with `frame`: kept by hide())
+    glm::vec3                         origin{0.f};    // the entity's
     float                             scale{0.f};
     za::Array<float, JointCount * 12> skin{};
     za::U32                           stumpMask{0};
@@ -2747,6 +2750,7 @@ struct ModelInfo
     bool                       usable{false};
     bool                       bare{false}; // bare forearms (progs/vrbody*_bare)
     za::Array<int, JointCount> boneOf{};
+    glm::vec3                  legShape[VrLegs::parts][VrLegs::corners]{}; // the left leg's parts' hulls (fitLegs)
 };
 
 za::Vector<ModelInfo> infos;
@@ -3243,6 +3247,141 @@ namespace
 qvr::mem::Reset avatarModelSlotsReset{"avatar", qvr::mem::ResetEvent::ModelSlots, qvr::mem::ResetPhase::State, &reset};
 } // namespace
 
+namespace
+{
+[[nodiscard]] constexpr int legJoint(int side, int part)
+{
+    return (side == 0 ? ThighL : ThighR) + part;
+}
+
+// Where a joint is in the model as it was bound (the inverse bind matrix is [R^T | -R^T p]).
+[[nodiscard]] glm::vec3 bindJoint(const qmodel_t* model, int bone)
+{
+    const auto*     hdr = static_cast<const aliashdr_t*>(Mod_Extradata(const_cast<qmodel_t*>(model)));
+    const float*    m   = reinterpret_cast<const boneinfo_t*>(reinterpret_cast<const byte*>(hdr) + hdr->boneinfo)[bone]
+                              .inverse.mat;
+    const glm::vec3 t{m[3], m[7], m[11]};
+    return {-(m[0] * t.x + m[4] * t.y + m[8] * t.z),
+            -(m[1] * t.x + m[5] * t.y + m[9] * t.z),
+            -(m[2] * t.x + m[6] * t.y + m[10] * t.z)};
+}
+
+// The way a bone runs in the model as it was bound, and is stretched along (skinBone): its x axis.
+[[nodiscard]] glm::vec3 bindAlong(const qmodel_t* model, int bone)
+{
+    const auto*  hdr = static_cast<const aliashdr_t*>(Mod_Extradata(const_cast<qmodel_t*>(model)));
+    const float* m   = reinterpret_cast<const boneinfo_t*>(reinterpret_cast<const byte*>(hdr) + hdr->boneinfo)[bone]
+                           .inverse.mat;
+    return glm::normalize(glm::vec3{m[0], m[1], m[2]});
+}
+
+// A part's own axes in the model as it was bound: up along its bone from the next joint, forward as near the model's as
+// that leaves (VrLegs); the boot's the model's.
+[[nodiscard]] glm::mat3 partAxes(const qmodel_t* model, int bone, int part)
+{
+    if (part == 2)
+    {
+        return glm::mat3{1.f};
+    }
+    const glm::vec3 up   = -bindAlong(model, bone);
+    const glm::vec3 left = glm::normalize(glm::cross(up, glm::vec3{1.f, 0.f, 0.f}));
+    return {glm::cross(left, up), left, up};
+}
+
+// The model's vertices that make up a part of a leg: those its bone holds, and the rings at its ends it shares with the
+// next (the boot: its own only, its shaft goes with the shin).
+template <typename Fn>
+void eachLegVertex(const qmodel_t* model, int bone, int part, Fn fn)
+{
+    for (const aliashdr_t* hdr = static_cast<const aliashdr_t*>(Mod_Extradata(const_cast<qmodel_t*>(model))); hdr;
+         hdr                   = Mod_NextSurface(const_cast<aliashdr_t*>(hdr)))
+    {
+        if (hdr->poseverttype != aliashdr_t::PV_IQM)
+        {
+            continue;
+        }
+        const auto* v = reinterpret_cast<const iqmvert_t*>(reinterpret_cast<const byte*>(hdr) + hdr->vertexes);
+        for (int i = 0; i < hdr->numverts_vbo; i++)
+        {
+            int weight = 0;
+            for (int w = 0; w < 4; w++)
+            {
+                weight += v[i].idx[w] == bone ? v[i].weight[w] : 0;
+            }
+            if (weight >= (part == 2 ? 230 : 100))
+            {
+                fn(v[i], static_cast<float>(weight) / 255.f);
+            }
+        }
+    }
+}
+
+// The hull corners of the left leg's parts, from the model: the vertex furthest out of the corners so far, by the
+// direction it is furthest out in, until there are enough (within some millimetres of the whole mesh's hull).
+void fitLegs(ModelInfo& info)
+{
+    constexpr int directions = 256;
+    glm::vec3     dirs[directions];
+    for (int d = 0; d < directions; d++) // (evenly over the sphere: the golden angle)
+    {
+        const float z = 1.f - 2.f * (static_cast<float>(d) + 0.5f) / directions;
+        const float r = za::sqrt(1.f - z * z), a = 2.39996323f * static_cast<float>(d);
+        dirs[d] = {r * za::cos(a), r * za::sin(a), z};
+    }
+    for (int part = 0; part < VrLegs::parts; part++)
+    {
+        const int             bone  = info.boneOf[legJoint(0, part)];
+        const glm::vec3       joint = bindJoint(info.model, bone);
+        const glm::mat3       own   = glm::transpose(partAxes(info.model, bone, part));
+        za::Vector<glm::vec3> mesh;
+        eachLegVertex(info.model, bone, part, [&](const iqmvert_t& v, float) {
+            mesh.pushBack(own * (geom::vec(v.xyz) - joint));
+        });
+        if (mesh.empty())
+        {
+            continue;
+        }
+        glm::vec3 furthest[directions], out[VrLegs::corners];
+        float     missing[directions]; // how far the mesh goes past the corners, by direction
+        for (int d = 0; d < directions; d++)
+        {
+            furthest[d] = mesh[0];
+            for (const glm::vec3& p : mesh)
+            {
+                furthest[d] = glm::dot(p - furthest[d], dirs[d]) > 0.f ? p : furthest[d];
+            }
+            missing[d] = 1e9f;
+        }
+        const auto worst = [&]
+        {
+            int at = 0;
+            for (int d = 1; d < directions; d++)
+            {
+                at = missing[d] > missing[at] ? d : at;
+            }
+            return at;
+        };
+        for (int i = 0; i < VrLegs::corners; i++)
+        {
+            const int       to     = worst();
+            const glm::vec3 corner = furthest[to];
+            info.legShape[part][i] = corner;
+            out[i]                 = dirs[to];
+            for (int d = 0; d < directions; d++)
+            {
+                missing[d] = za::min(missing[d], glm::dot(furthest[d] - corner, dirs[d]));
+            }
+        }
+        // Most of what is still missing: the mesh about as much out of the hull as the hull out of the mesh.
+        const float more = 0.7f * missing[worst()];
+        for (int i = 0; i < VrLegs::corners; i++)
+        {
+            info.legShape[part][i] += out[i] * more;
+        }
+    }
+}
+} // namespace
+
 bool usable(qmodel_t* model)
 {
     if (const ModelInfo* known = infoOf(model))
@@ -3293,6 +3432,7 @@ bool usable(qmodel_t* model)
 
     info.usable = true;
     info.bare   = ZA_STRSTR(model->name, "_bare.") != nullptr; // (progs/vrbody*_bare.mdl)
+    fitLegs(info);
     return true;
 }
 
@@ -3719,6 +3859,8 @@ glm::vec3 pose(const hands::State& sIn, qmodel_t* model, const entity_t* ent, co
     posed.m2w = b.m2w;
 
     posed.ent        = ent;
+    posed.model      = model;
+    posed.origin     = origin;
     posed.frame      = host_framecount;
     posed.bodyYaw    = s.bodyYaw;
     posed.headAngles = s.headAngles;
@@ -4064,6 +4206,84 @@ bool posedMesh(za::Vector<glm::vec3>&     verts,
         }
     }
     return !tris.empty();
+}
+
+namespace
+{
+// The own body's model as last posed, this frame or the last, its legs drawn; else null.
+[[nodiscard]] const ModelInfo* lastPosedLegs()
+{
+    const auto& posed = activeBody().posed;
+    if (!posed.legs || !posed.model || posed.frame < 0 || host_framecount - posed.frame > 1)
+    {
+        return nullptr;
+    }
+    const ModelInfo* const info = infoOf(posed.model);
+    return info && info->usable ? info : nullptr;
+}
+} // namespace
+
+bool drawnLegs(VrLegs& out)
+{
+    const ModelInfo* const info = lastPosedLegs();
+    if (!info)
+    {
+        return false;
+    }
+    const auto& posed = activeBody().posed;
+    // A joint of the bind pose moved by a bone's skinning (world, from the entity).
+    const auto moved = [&](int bone, const glm::vec3& p)
+    {
+        const float* m = &posed.skin[static_cast<za::SizeT>(bone) * 12];
+        return posed.scale * glm::vec3{m[0] * p.x + m[1] * p.y + m[2] * p.z + m[3],
+                                       m[4] * p.x + m[5] * p.y + m[6] * p.z + m[7],
+                                       m[8] * p.x + m[9] * p.y + m[10] * p.z + m[11]};
+    };
+    for (int side = 0; side < 2; side++)
+    {
+        for (int part = 0; part < VrLegs::parts; part++)
+        {
+            const int       bone  = info->boneOf[legJoint(side, part)];
+            const glm::vec3 joint = bindJoint(posed.model, bone);
+            const float*    m     = &posed.skin[static_cast<za::SizeT>(bone) * 12];
+            glm::mat3 axes{glm::vec3{m[0], m[4], m[8]}, glm::vec3{m[1], m[5], m[9]}, glm::vec3{m[2], m[6], m[10]}};
+            const glm::vec3 along  = bindAlong(posed.model, bone);
+            const float     longer = glm::length(axes * along);
+            if (!(longer > 1e-3f))
+            {
+                return false; // (a leg cut off)
+            }
+            // The bone's turn alone: its stretch (the leg fit, Leg IK Stretch, a kick's reach) taken back along it.
+            const glm::mat3 turn = axes * (glm::mat3{1.f} + (1.f / longer - 1.f) * glm::outerProduct(along, along));
+            VrLegs::Part&   to   = out.part[side][part];
+            to.at                = posed.origin + moved(bone, joint);
+            to.rot               = glm::normalize(glm::quat_cast(turn * partAxes(posed.model, bone, part)));
+            to.length            = part < 2 ? longer : 1.f;
+            if (side == 0)
+            {
+                for (int i = 0; i < VrLegs::corners; i++)
+                {
+                    out.shape[part][i] = info->legShape[part][i] * posed.scale;
+                }
+            }
+        }
+    }
+    return true;
+}
+
+bool legMesh(int side, int part, za::Vector<glm::vec4>& out)
+{
+    out.clear();
+    const ModelInfo* const info = lastPosedLegs();
+    if (!info)
+    {
+        return false;
+    }
+    const auto& posed = activeBody().posed;
+    eachLegVertex(posed.model, info->boneOf[legJoint(side, part)], part, [&](const iqmvert_t& v, float held) {
+        out.pushBack(glm::vec4{posed.origin + skinnedVertex(v) * posed.scale, held});
+    });
+    return !out.empty();
 }
 
 void hide()

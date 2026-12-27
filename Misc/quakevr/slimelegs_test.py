@@ -114,7 +114,7 @@ def run_takes(agent, takes, knockdown):
     kit = Path(__file__).resolve().parents[4] / 'qvr-kit'
     p = subprocess.Popen(['C:/Program Files/Git/bin/bash.exe', kit/'run.sh', agent, '-Clean', '-RealTime', '-Timeout', '120',
                           '-Script', cmd, '-Filter', 'SlimeVR:|slimedone|flatstomp:|flatlegsweep:|legsweep:|Host_Error'],
-                         env=dict(os.environ, QVR_LANE='32'), stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+                         env=dict(os.environ, QVR_LANE=os.environ.get('QVR_LANE','32')), stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     def waiting():
         with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as probe:
             try:
@@ -164,7 +164,6 @@ def run(agent, mode, slow=False, weapon=False, record=False, stretch=False):
             except OSError:
                 return False
             return True
-    assert available()
     setup = ('wait30;vr_flat_kick 0;vr_bodytrack_slime_port %d;vr_bodytrack_slime %d;vr_bodytrack_slime_kicks 1;'
              'vr_bodytrack_slime_debug 1;vr_flatplay_debug 1;wait30;vr_slime_align;' % (port, mode))
     cmd = 'map vrtesthall;god;notarget;wait30;'
@@ -172,7 +171,9 @@ def run(agent, mode, slow=False, weapon=False, record=False, stretch=False):
         assert mode == 2 and not slow and not weapon and not record
         cmd += setup + 'vr_bodytrack_slime_smooth 0;' + 'wait60;'*5
         for amount in (0, .1, .25):
-            cmd += f'vr_bodytrack_slime_stretch {amount};wait30;vr_slime_status;'
+            cmd += f'vr_bodytrack_slime_stretch {amount};wait30;vr_slime_status;vr_slime_shape_test;'
+        # The bodies that push things against the drawn legs, one held out: every stretch, then every build at the default one.
+        cmd += 'vr_bodytrack_slime_stretch .1;' + ''.join(f'vr_body_build {b};wait30;vr_slime_shape_test;' for b in range(4)) + 'vr_body_build 0;'
     elif record:
         assert mode == 2 and not slow and not weapon
         cmd = 'map vrmelee-recording;god;notarget;wait30;' + setup
@@ -201,8 +202,8 @@ def run(agent, mode, slow=False, weapon=False, record=False, stretch=False):
         cmd = cmd.replace('vr_slime_align;', 'vr_bodytrack_slime_torso 0.5;vr_slime_align;')
     kit = Path(__file__).resolve().parents[4] / 'qvr-kit'
     args = ['C:/Program Files/Git/bin/bash.exe', kit/'run.sh', agent, '-Clean', '-RealTime', '-Timeout','120',
-            '-Script',cmd,'-Filter','SlimeVR:|ankle target|alignment |displacement |Motion recorder|foot_thai|vr_crate|vr_physics_spawn|slimedone|flatkick: game|flatstomp:|flatlegsweep:|flatkick:|legsweep:|unknown command|Host_Error']
-    p = subprocess.Popen(args, env=dict(os.environ,QVR_LANE='32'), stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+            '-Script',cmd,'-Filter','SlimeVR:|legshape|ankle target|alignment |displacement |Motion recorder|foot_thai|vr_crate|vr_physics_spawn|slimedone|flatkick: game|flatstomp:|flatlegsweep:|flatkick:|legsweep:|unknown command|Host_Error']
+    p = subprocess.Popen(args, env=dict(os.environ,QVR_LANE=os.environ.get('QVR_LANE','32')), stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     start = time.monotonic()
     # A low-priority mock may start late while a real headset is active.
     # Never play the trace into an unopened socket.
@@ -249,6 +250,9 @@ def run(agent, mode, slow=False, weapon=False, record=False, stretch=False):
     if stretch:
         targets = re.findall(r'ankle target ([\d.]+) m horizontal ([\d.]+) m high, stretch ([\d.]+)', out)
         assert [i for i, a in events] == ['19'], events
+        # cm off, away from the joints and at them, at every stretch and in every build.
+        worst = [tuple(map(float, w)) for w in re.findall(r'legshape: 6 parts, worst ([\d.]+) cm, at the joints ([\d.]+) cm', out)]
+        assert len(worst) == 7 and all(w <= 1 and k <= 3 for w, k in worst), worst
         assert len(targets) == 6 and 'slimedone' in out and 'Host_Error' not in out
         for j, scale in enumerate((1, 1.1, 1.25)):
             assert tuple(map(float, targets[j*2])) == (0, 0, 1), targets

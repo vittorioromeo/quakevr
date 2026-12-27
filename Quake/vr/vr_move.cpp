@@ -537,6 +537,20 @@ struct Raw
             vector(m.kick.hip);
             vector(m.kick.foot);
         }
+        byteValue(m.legs.shown);
+        if (m.legs.shown)
+        {
+            for (auto& side : m.legs.part)
+                for (auto& part : side)
+                {
+                    vector(part.at);
+                    rotation(part.rot, true);
+                    real(part.length);
+                }
+            for (auto& part : m.legs.shape)
+                for (auto& corner : part)
+                    vector(corner);
+        }
     }
 };
 static_assert(

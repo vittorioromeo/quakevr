@@ -76,7 +76,7 @@ constexpr int moveBudget = DATAGRAM_MTU - 128; // the moves' share of a packet, 
 constexpr int moveWholeBytes   = maxValues * 5 + (maxValues + 7) / 8 + (maxValues + 63) / 64; // a whole move at most
 constexpr int pressBudget      = 256; // ... and its presses (the later ones in the next packets)
 constexpr int moveHeaderBytes  = 32 + pressBudget;
-constexpr int moveScratchBytes = 8192; // (the newest and its repeats, each whole at most)
+constexpr int moveScratchBytes = 16384; // (the newest and its repeats, each whole at most)
 static_assert(moveScratchBytes >= moveHeaderBytes + (repeats + 1) * moveWholeBytes, "writeMoves' scratch holds them");
 static_assert(moveHeaderBytes + moveWholeBytes <= QVR_MOVE_BUFFER, "CL_SendMove's buffer holds a whole move");
 struct MoveScratch
@@ -534,9 +534,11 @@ void selftest_f()
     bool feet = true;
     for (const bool strike : {false, true, false})
     {
-        move.kick.flags = strike ? 0x8d : VrKick::soles;
-        move.kick.hip   = {0.f, 4.f, 3.f};
-        move.kick.foot  = {18.f, -4.f, 4.f};
+        move.kick             = strike ? VrKick{0x8d, {0.f, 4.f, 3.f}, {18.f, -4.f, 4.f}} : VrKick{};
+        move.legs             = VrLegs{};
+        move.legs.shown       = strike ? 0 : 63;
+        move.legs.part[1][2]  = {{4.f, -5.f, -22.5f}, {0.8f, 0.f, 0.6f, 0.f}, 1.05f};
+        move.legs.shape[2][3] = {7.25f, -1.5f, -2.75f};
         quantize(t.m, t.q);
         raw.cursize = 0;
         writeDelta(&raw, t.base, t.q);
@@ -547,10 +549,14 @@ void selftest_f()
         dequantize(t.read, t.back);
         feet   = feet && ok && !msg_badread && t.back.vr.kick.tracked() == strike &&
                  t.back.vr.kick.flags == move.kick.flags && t.back.vr.kick.foot == move.kick.foot &&
-                 t.back.vr.kick.hip == move.kick.hip;
+                 t.back.vr.kick.hip == move.kick.hip && t.back.vr.legs.shown == move.legs.shown &&
+                 t.back.vr.legs.part[1][2].at == move.legs.part[1][2].at &&
+                 za::fabs(glm::dot(t.back.vr.legs.part[1][2].rot, move.legs.part[1][2].rot)) > 0.9999f &&
+                 za::fabs(t.back.vr.legs.part[1][2].length - 1.05f) < 0.001f &&
+                 t.back.vr.legs.shape[2][3] == move.legs.shape[2][3];
         t.base = t.q;
     }
-    check(feet, "both soles, tracked sweep, then both soles round trip through remote deltas");
+    check(feet, "drawn legs, tracked sweep, then drawn legs round trip through remote deltas");
     // A press alone: an impulse, a tap, and a strike with its sweep and heading.
     raw.cursize = 0;
     Press sent[3]{{.seq = 991, .impulse = 10},

@@ -770,6 +770,7 @@ void emitRow(Sink& s, const Row& r, int frame, const TakeInfo& info, float u2m)
         s.num("sl_sweep", feet.sweep, 4);
         s.num("sl_stretch", feet.stretch, 4);
         s.num("sl_smooth", feet.smooth, 4);
+        s.num("sl_ahead", feet.ahead, 4);
         s.integer("sl_impulse", feet.impulse);
         s.integer("sl_striker", feet.striker);
         s.num("sl_power", feet.power, 4);

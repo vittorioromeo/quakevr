@@ -29,6 +29,11 @@
 #include "Zancle/Container/Vector.hpp"
 
 
+namespace qvr
+{
+struct VrLegs;
+}
+
 namespace qvr::avatar
 {
 
@@ -496,6 +501,12 @@ struct GaitNow
 // A point on the drawn body as posed now: vertices `vert` (numbered as posedMesh numbers them) skinned and blended by `bary`
 // (world units): three vertices' walk, not the mesh's, for your own wounds' blood (vr_playergore.cpp). False when not posed.
 [[nodiscard]] bool posedPoint(const unsigned vert[3], const glm::vec3& bary, glm::vec3& at);
+
+// The own body's legs as last posed (this frame or the last), for the bodies that push things (vr_box3d_legs.cpp):
+// every part's place (world) and shape, none marked shown. False when no legs are drawn.
+[[nodiscard]] bool drawnLegs(VrLegs& out);
+// The same part's drawn vertices (world; w: how much its bone holds each, 0..1), for a test.
+[[nodiscard]] bool legMesh(int side, int part, za::Vector<glm::vec4>& out);
 
 // Not drawn this frame.
 void hide();

@@ -222,7 +222,7 @@ server authoritative game/vr_wpnholster game/vr_wpnstate_test game/waypoints/map
 server authoritative game/waypoints/map_dm3 game/waypoints/map_dm4 game/waypoints/map_dm5 game/waypoints/map_dm6
 server authoritative game/weaponident_test game/weapons game/weapons_test game/world
 server authoritative vr/vr_blowline vr/vr_bodycontact vr/vr_box3d_api vr/vr_box3d_corpses
-server authoritative vr/vr_box3d_crush vr/vr_box3d_diag_piles vr/vr_box3d_diag_player vr/vr_box3d_flail vr/vr_box3d_limb
+server authoritative vr/vr_box3d_crush vr/vr_box3d_diag_piles vr/vr_box3d_diag_player vr/vr_box3d_flail vr/vr_box3d_legs vr/vr_box3d_limb
 server authoritative vr/vr_box3d_ledgebreak vr/vr_box3d_floattest vr/vr_box3d_portaltest vr/vr_box3d_watertest vr/vr_box3d_presstest vr/vr_box3d_ragparts
 server authoritative vr/vr_box3d_ragbody vr/vr_box3d_ragbodytest
 server authoritative vr/vr_box3d_standing vr/vr_box3d_struggle vr/vr_box3d_wornpack vr/vr_brushes_diag

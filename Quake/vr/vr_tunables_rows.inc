@@ -383,6 +383,8 @@ QVR_TUNABLE_SLIDER(vr_bodytrack_arm_fit_stretch, "Elbow Fit Stretch", 1.0f, 2.0f
 QVR_TUNABLE_SLIDER(vr_bodytrack_legs, "Legs", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 1.0f, "How much of the tracked legs (Quest 3 guesses them from your upper body: generated legs). Climbing and swimming feet keep theirs.")
 QVR_TUNABLE_SLIDER(vr_bodytrack_confidence, "Min Confidence", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 1.0f, "Below this confidence the tracking eases out to the guessed body.")
 QVR_TUNABLE_SLIDER(vr_bodytrack_smooth, "Smoothing", 0.0f, 0.2f, 0.01f, "%.2f s", 0.0f, 0.2f, "How long the tracked joints are smoothed over.")
+QVR_TUNABLE_SLIDER(vr_bodytrack_slime_lead, "SlimeVR Leg Display Lead", 0.0f, 0.06f, 0.005f, "%.3f s", 0.0f, 0.1f, "From a frame's start to its display, where the headset's runtime does not say.")
+QVR_TUNABLE_SLIDER(vr_bodytrack_slime_ahead, "SlimeVR Leg Prediction", 0.0f, 0.06f, 0.005f, "%.3f s", 0.0f, 0.1f, "How far ahead of their last sample SlimeVR legs are drawn at most. 0: as received.")
 
 QVR_TUNABLE_GROUP("Body > Body - Crouched Pose")
 QVR_TUNABLE_SLIDER(vr_hip_holster_crouch_z, "Hips Up", -10.0f, 10.0f, 0.25f, "%+.2f", -30.0f, 30.0f, "Crouched, the hip holsters higher (negative: lower), units.")
