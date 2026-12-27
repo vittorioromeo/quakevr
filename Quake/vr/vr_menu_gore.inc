@@ -149,7 +149,8 @@
         slider("Cut End Fountain", vr_limbs_end_fountain, 0.f, 4.f, 0.25f, "%.2f s")
             .extend(0.f, 20.f)
             .help("How long the cut end of a limb (or a head's neck) spurts a smaller fountain of its own as it flies, "
-                  "dying away (the stump's: Decapitation > Fountain) (0: none) (vr_limbs_end_fountain)."),
+                  "dying away (the stump's: Decapitation > Fountain). A thin stream pours on after it (0: neither) "
+                  "(vr_limbs_end_fountain)."),
         slider("Enforcer Laser Pops", vr_decap_pop_laser, 0.f, 1.f, 0.05f, "%.2f")
             .help("An enforcer's laser bolt that kills with a head or limb hit (an enemy's into another monster, or your "
                   "enforcer's rifle) pops it at this chance (times Head or Limb Chance) (vr_decap_pop_laser)."),

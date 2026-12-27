@@ -3451,6 +3451,9 @@ za::Vector<Item> pageDebugTools()
                   "the vertex nearest the hit (the binding before) is; and the worst stretch drawn since the last time (a piece's "
                   "length over its length as poured: about 1 smooth, high a ribbon), the pieces faded and broken for it, the cuts "
                   "where the wound jumped (console)."),
+        command("Limb Streams: Where They Start", "vr_limb_streams")
+            .help("vr_limb_streams: each cut-off limb bleeding from its cut end: how far its blood starts from the limb as drawn, "
+                  "which way it leaves, and what the stumps' and limbs' jets cost (console)."),
         command("Clear the Dummy's Dents and Streams", "vr_dummy_gore_reset")
             .help("vr_dummy_gore_reset: every training dummy's dents, blood streams and painted wounds gone at once."),
         command("Shocked Bodies", "vr_shock_info; vr_shock_ragdoll_check")

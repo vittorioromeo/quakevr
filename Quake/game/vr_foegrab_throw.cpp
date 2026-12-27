@@ -782,6 +782,7 @@ float VR_FoeGrab_LimbRip (Ent m, float xHand, float xBone, glm::vec3 xWay)
 	qc::VR_Haptic_NeckBreak (xHand);
 	if (piece != G->world)
 	{
+		qc::VR_Limb_EndTorn (piece); // (its blood bursts out as it comes off)
 		// (Into the closed hand: where the ragdoll's hold had it, it hung beside the hand. grip::serverTake `torn`.)
 		bi::setorigin (piece, E (piece)->origin + xWay);
 		G->vr_carry_asheld = 3.0f;

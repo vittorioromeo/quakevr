@@ -18,7 +18,9 @@
 #include "vr_stumppulse.h"
 #include "vr_gibblast.h"
 #include "../vr/tunables/vr_tunables_gore.hpp"
+#include "../vr/tunables/vr_tunables_misc_l.hpp"
 #include "../vr/vr_box3d.hpp"
+#include "../vr/vr_gore.hpp"
 
 namespace
 {
@@ -894,7 +896,7 @@ void VR_Limb_EndFountainThink (Ent self)
 	// float age = time - self.ltime;
 	age = G->time - self->ltime;
 	// if(age > self.wait || h.model == "" || h.model != self.netname || h.vr_gib_made != self.vr_limb_born)
-	t3 = age > self->wait;
+	t3 = age > qbi::max_ (self->wait, self->delay);
 	if (!QI (t3))
 	{
 		t4 = QI (QCPP_SEQ (E (h)->model, qstr::empty));
@@ -918,6 +920,19 @@ void VR_Limb_EndFountainThink (Ent self)
 	}
 	// self.nextthink = time + VR_DECAP_SPURT_TICK;
 	self.set (&qfields::nextthink, G->time + G->VR_MELEE_FREE_GRIP_);
+	// Its stream (vr_stumpjet.cpp), for .delay s: how strong now; where the cut end is and points is the client's own, as the
+	// limb is drawn. The spray round it, .wait s.
+	if (age < self->delay)
+	{
+		bi::particle2 (self->vr_limb_end,
+		               glm::vec3 (stumppulse::limbEnd (age, self->delay, self->cnt != 0.0f) * 7.0f, 0.0f, 0.0f),
+		               (float)qvr::gore::EventLimbEnd,
+		               (float)NUM_FOR_EDICT (Ent (h).ed ()));
+	}
+	if (age > self->wait)
+	{
+		return;
+	}
 	// vector off = modelpoint(h, h.angles, self.vr_limb_end);
 	off = bi::modelpoint (Ent (h), E (h)->angles, qvr::box3d::limbEnd (PROG_TO_EDICT (h), self->vr_limb_end));
 	// vector out = normalize(off);
@@ -939,6 +954,42 @@ void VR_Limb_EndFountainThink (Ent self)
 	// vr_limb_endspurts = vr_limb_endspurts + n;
 	G->vr_limb_endspurts = G->vr_limb_endspurts + n;
 	// };
+}
+
+// The most cut-off limbs that bleed at once: one more, and the oldest stops.
+constexpr int VR_LIMB_ENDS_MOST = 8;
+static void limbEndsMakeRoom ()
+{
+	QCPP_VM ();
+	int n = 0;
+	int oldest = G->world.ofs ();
+	for (int e = bi::find (G->world, fld::classname, qstr::vr_limb_fountain).ofs (); e;
+	     e = bi::find (Ent (e), fld::classname, qstr::vr_limb_fountain).ofs ())
+	{
+		n++;
+		if (oldest == G->world.ofs () || E (e)->ltime < E (oldest)->ltime)
+		{
+			oldest = e;
+		}
+	}
+	if (n >= VR_LIMB_ENDS_MOST)
+	{
+		bi::remove (Ent (oldest));
+	}
+}
+
+// Limb or head `h`, just made, was torn off by a player's hands: its cut end bursts harder.
+void VR_Limb_EndTorn (Ent h)
+{
+	QCPP_VM ();
+	for (int e = bi::find (G->world, fld::classname, qstr::vr_limb_fountain).ofs (); e;
+	     e = bi::find (Ent (e), fld::classname, qstr::vr_limb_fountain).ofs ())
+	{
+		if (E (e)->owner == h)
+		{
+			Ent (e).set (&qfields::cnt, 1.0f);
+		}
+	}
 }
 
 // vr_limbs.qc:201
@@ -1023,6 +1074,7 @@ void VR_Limb_EndFountain (Ent h, Ent c, float xBone, float xHead)
 		// end = (lo + hi) * 0.5 + d * t;
 		end = ((lo + hi) * 0.5f) + (d * t);
 	}
+	limbEndsMakeRoom ();
 	// entity f = spawn();
 	f = bi::spawn ().ofs ();
 	// f.classname = "vr_limb_fountain";
@@ -1043,6 +1095,9 @@ void VR_Limb_EndFountain (Ent h, Ent c, float xBone, float xHead)
 	Ent (f).set (&qfields::ltime, G->time);
 	// f.wait = len;
 	Ent (f).set (&qfields::wait, len);
+	// (nothing pours out of a clean training dummy's or a statue's)
+	Ent (f).set (&qfields::delay,
+	             qc::VR_Dummy_Clean (c) != 0.0f || qc::VR_Hit_Statue (c) != 0.0f ? 0.0f : qvr::vr_limbs_end_stream_time.value);
 	// f.think = VR_Limb_EndFountainThink;
 	Ent (f).set (&qfields::think, G->VR_Limb_EndFountainThink);
 	// f.nextthink = time;

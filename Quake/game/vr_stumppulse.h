@@ -30,4 +30,14 @@ struct Pulse
 	const float second = p > 0.34f ? 0.22f * za::exp (-(p - 0.34f) * 9.0f) : 0.0f;
 	return {fade * za::min (1.0f, push + second), beat, fade};
 }
+
+// The blood out of a cut-off limb's own cut end (0..1), `age` seconds of `length` after the cut: no heart behind it, so a
+// burst as it comes off (`torn` off by hand: twice as strong), then what is in it runs out.
+[[nodiscard]] inline float limbEnd (float age, float length, bool torn)
+{
+	const float t = za::min (za::max (age, 0.0f) / za::max (0.1f, length), 1.0f);
+	const float left = 1.0f - t;
+	const float burst = (torn ? 1.0f : 0.5f) * za::exp (-za::max (age, 0.0f) * (torn ? 2.5f : 4.0f));
+	return za::min (1.0f, 0.42f * left * za::sqrt (left) + burst);
+}
 } // namespace stumppulse
