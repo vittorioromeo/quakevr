@@ -59,6 +59,39 @@ void moveguardPlace(glm::vec3& p, const glm::vec3& base, float most, int& held)
     return za::abs(v);
 }
 
+// Legs a body can have: each joint in reach, a true rotation, no part longer or fatter than a leg.
+[[nodiscard]] bool legsHold(const VrLegs& legs, float upm)
+{
+    if (legs.shown >= 1 << (2 * VrLegs::parts))
+    {
+        return false;
+    }
+    for (const auto& side : legs.part)
+    {
+        for (const VrLegs::Part& part : side)
+        {
+            const float turn = glm::dot(part.rot, part.rot);
+            if (!(glm::length(part.at) <= legReachMetres * upm) || !(turn > 0.9f && turn < 1.1f) ||
+                !(part.length >= 0.5f && part.length <= 1.5f))
+            {
+                return false;
+            }
+        }
+    }
+    for (const auto& part : legs.shape)
+    {
+        for (const glm::vec3& c : part)
+        {
+            if (!(za::abs(c.x) <= legWideMetres * upm && za::abs(c.y) <= legWideMetres * upm &&
+                  za::abs(c.z) <= legLongMetres * upm))
+            {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
 } // namespace
 
 Held guard(VrMove& m, const glm::vec3& base, float upm, int slot)
@@ -130,14 +163,6 @@ Held guard(VrMove& m, const glm::vec3& base, float upm, int slot)
         m.kick = {};
         h.places++;
     }
-    else if (m.kick.kind() == VrKick::Kind::Soles)
-    {
-        if (!VrKick::inReach(m.kick.hip) || !VrKick::inReach(m.kick.foot))
-        {
-            m.kick = {};
-            h.places++;
-        }
-    }
     else if (m.kick.tracked())
     {
         const auto& k     = m.kick;
@@ -160,6 +185,11 @@ Held guard(VrMove& m, const glm::vec3& base, float upm, int slot)
             m.kick = {};
             h.places++;
         }
+    }
+    if (m.legs.shown && !legsHold(m.legs, upm)) // (written to be false for a value not a number)
+    {
+        m.legs = {};
+        h.places++;
     }
     // (Not the hands and holsters as drawn, nor the ammo pouch: the other players' drawing of him, and places no hand
     // reaches past its own bound -- the last frame's view, a frame behind his origin at a spawn or a teleport.)
@@ -233,6 +263,28 @@ Counts counts(int slot)
 namespace
 {
 
+// A pair of legs as drawn, about a real body's size.
+[[nodiscard]] VrLegs testLegs(float upm)
+{
+    VrLegs legs;
+    legs.shown = (1 << (2 * VrLegs::parts)) - 1;
+    for (int side = 0; side < 2; side++)
+    {
+        for (int part = 0; part < VrLegs::parts; part++)
+        {
+            legs.part[side][part].at = glm::vec3{0.f, side ? -0.1f : 0.1f, -0.1f - 0.45f * static_cast<float>(part)} * upm;
+        }
+    }
+    for (auto& part : legs.shape)
+    {
+        for (int i = 0; i < VrLegs::corners; i++)
+        {
+            part[i] = glm::vec3{i & 1 ? 0.1f : -0.1f, i & 2 ? 0.1f : -0.1f, i & 4 ? 0.f : -0.45f} * upm;
+        }
+    }
+    return legs;
+}
+
 // vr_moveguard_selftest: made-up moves through the bounds -- an honest one (a tall player's hands up, a long two-handed
 // weapon's muzzle at arm's length, a fast real throw) untouched; a cheat's (a hand, a muzzle across the map, a
 // supersonic throw, NaNs) held at the bounds, counted; the room-scale budget: a walk at a walking head's pace never
@@ -290,13 +342,13 @@ void selftest_f()
     h.headAngles.y = 72.f;
     queue.attach(h);
     const auto strike = h.kick;
-    h.kick.flags      = VrKick::soles;
+    h.kick            = {};
     queue.add(0);
     queue.attach(h);
     check(queue.take() == 7 && !queue.delivered.pose.tracked(), "earlier impulse cannot consume a strike");
     check(queue.take() == 113 && queue.delivered.pose.tracked() && queue.delivered.yaw == 72.f &&
               queue.delivered.pose.foot == strike.foot,
-          "merged sole move preserves queued sweep and facing");
+          "a merged move without a kick preserves queued sweep and facing");
     check(!queue.take() && !queue.delivered.pose.tracked(), "strike released when consumed");
     h.kick               = strike;
     const int backlogs[] = {16, 17, netmove::pressesMost};
@@ -333,17 +385,23 @@ void selftest_f()
     h.kick.foot.y = ZA_FLOAT_NAN;
     check(guard(h, base, upm).places == 1 && !h.kick.flags, "invalid foot contact rejected");
 
-    h.kick.flags = VrKick::soles;
-    h.kick.hip   = {5.f, 4.f, 4.f};
-    h.kick.foot  = {6.f, -4.f, 4.f};
-    check(guard(h, base, upm).places == 0 && h.kick.kind() == VrKick::Kind::Soles && !h.kick.tracked(),
-          "two sole centres kept");
-    h.kick.hip.x = 50.f;
-    check(guard(h, base, upm).places == 1 && !h.kick.flags, "out of range sole rejected");
-    h.kick.flags  = VrKick::soles;
-    h.kick.hip.x  = 5.f;
-    h.kick.foot.z = ZA_FLOAT_NAN;
-    check(guard(h, base, upm).places == 1 && !h.kick.flags, "nonfinite sole rejected");
+    h      = honest;
+    h.legs = testLegs(upm);
+    check(guard(h, base, upm).places == 0 && h.legs.shown == 63, "legs as drawn kept");
+    h.legs.part[1][2].at.x = 3.f * upm;
+    check(guard(h, base, upm).places == 1 && !h.legs.shown, "a foot out of reach: no legs");
+    h.legs               = testLegs(upm);
+    h.legs.shape[2][5].x = 2.f * upm;
+    check(guard(h, base, upm).places == 1 && !h.legs.shown, "a foot two metres long: no legs");
+    h.legs                 = testLegs(upm);
+    h.legs.part[0][1].at.z = ZA_FLOAT_NAN;
+    check(guard(h, base, upm).places == 1 && !h.legs.shown, "a knee nowhere: no legs");
+    h.legs                = testLegs(upm);
+    h.legs.part[0][1].rot = glm::quat{0.f, 0.f, 0.f, 0.f};
+    check(guard(h, base, upm).places == 1 && !h.legs.shown, "a shin turned by no rotation: no legs");
+    h.legs                   = testLegs(upm);
+    h.legs.part[1][0].length = 9.f;
+    check(guard(h, base, upm).places == 1 && !h.legs.shown, "a thigh stretched ninefold: no legs");
 
     VrMove cheat            = honest;
     cheat.hands[1].pos      = base + glm::vec3{5000.f, 0.f, 0.f};

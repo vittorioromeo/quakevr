@@ -210,8 +210,7 @@ struct VrKick
     static constexpr za::U8 active = 1, jump = 2, posed = 4;
     // Posed with a heading (upper nibble) carries a tracked foot instead.
     // hip encodes world velocity direction times 8 * strength. foot is
-    // relative to the player's floor centre. Between attacks both vectors
-    // instead carry the left and right sole centres in that same frame.
+    // relative to the player's floor centre.
     // Only the horizontal component gains reach. Retain the old vertical
     // bound and limit horizontal range even for a fully stretched kick.
     static bool inReach(const glm::vec3& point)
@@ -219,20 +218,16 @@ struct VrKick
         const float xy = point.x * point.x + point.y * point.y;
         return point.z >= 0.f && xy <= 48.f * 48.f && xy / (1.25f * 1.25f) + point.z * point.z <= 48.f * 48.f;
     }
-    static constexpr za::U8 soles     = 0x94;
     static constexpr za::U8 sweepLeft = 8;
     enum class Kind
     {
         None,
         Posed,
         Strike,
-        Soles,
         Invalid
     };
     Kind kind() const
     {
-        if (flags == soles)
-            return Kind::Soles;
         if (flags & 0xf0)
             return (flags & (posed | active | jump)) == (posed | active) ? Kind::Strike : Kind::Invalid;
         return flags & posed ? Kind::Posed : Kind::None;
@@ -243,6 +238,29 @@ struct VrKick
     }
     za::U8    flags{};
     glm::vec3 hip{0.f}, foot{0.f};
+};
+
+// The tracked legs as this client drew them, for the bodies that push things (vr_box3d_legs.cpp): each part a hull, its
+// corners round its joint (hip, knee, ankle) in the body model's axes at rest (forward, left, up), units, taken from
+// the drawn mesh itself (avatar::drawnLegs). The right leg's are the left's mirrored. The corners stay the same for a
+// whole game, so only the places go up with each move (the delta codec).
+struct VrLegs
+{
+    static constexpr int parts   = 3; // thigh, shin, foot
+    static constexpr int corners = 24;
+    struct Part
+    {
+        glm::vec3 at{0.f}; // its joint, from the player's origin
+        glm::quat rot{1.f, 0.f, 0.f, 0.f};
+        float     length{1.f}; // how much longer it is drawn (Leg IK Stretch)
+    };
+    za::U8             shown{0}; // bit side (0 left) * parts + part: that part pushes things
+    Part               part[2][parts]{};
+    glm::vec3          shape[parts][corners]{};
+    [[nodiscard]] bool has(int side, int which) const
+    {
+        return (shown & (1 << (side * parts + which))) != 0;
+    }
 };
 
 struct VrMove
@@ -306,6 +324,7 @@ struct VrMove
     int    pressButton{0};
     int    pressHand{-1};
     VrKick kick;
+    VrLegs legs;
 };
 
 void writeVrMove(sizebuf_t* buf, const VrMove& move);

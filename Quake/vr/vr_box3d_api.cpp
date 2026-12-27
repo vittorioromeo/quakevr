@@ -143,6 +143,8 @@ void init()
          activeKindNamed,
          ragdollFallStats,
          debugDraw,
+         legGap,
+         legCorners,
          activeRagdollDraw,
          struggleDraw,
          forEachFuelRope,

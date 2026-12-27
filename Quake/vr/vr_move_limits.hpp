@@ -3,14 +3,17 @@
 namespace qvr::moveguard
 {
 // The bounds, in metres (times unitsPerMetre: the player's world scale) and seconds.
-inline constexpr float  reachMetres  = 3.f;   // a place (hand, muzzle, port, head, lamp...) from the move's origin
-inline constexpr float  scaleFloor   = 1.5f;  // ... at a world scale of at least this (vr_world_scale 1.2 by default)
-inline constexpr float  boxMetres    = 1.f;   // a magazine's or the ammo pouch's half-axis at most
-inline constexpr float  launchMetres = 1.5f;  // a projectile's start from its muzzle (the AD crossbow's bolt)
-inline constexpr float  speedMost    = 40.f;  // m/s: a hand's, a throw's, the head's
-inline constexpr float  spinMost     = 150.f; // rad/s: a hand's turn (a throw's spin)
-inline constexpr float  walkMost     = 6.f;   // m/s: the room-scale walk over time (a walking head's, at 2x Room Scale)
-inline constexpr float  walkBurst    = 2.f;   // m: ... and at once (a lean recentred, the body swung by a turn)
+inline constexpr float  reachMetres    = 3.f;   // a place (hand, muzzle, port, head, lamp...) from the move's origin
+inline constexpr float  scaleFloor     = 1.5f;  // ... at a world scale of at least this (vr_world_scale 1.2 by default)
+inline constexpr float  legReachMetres = 2.f;   // a drawn leg's joint from the player's origin
+inline constexpr float  legWideMetres  = 0.4f;  // a leg's part's corner from its joint, forward or aside
+inline constexpr float  legLongMetres  = 0.8f;  // ... and along it
+inline constexpr float  boxMetres      = 1.f;   // a magazine's or the ammo pouch's half-axis at most
+inline constexpr float  launchMetres   = 1.5f;  // a projectile's start from its muzzle (the AD crossbow's bolt)
+inline constexpr float  speedMost      = 40.f;  // m/s: a hand's, a throw's, the head's
+inline constexpr float  spinMost       = 150.f; // rad/s: a hand's turn (a throw's spin)
+inline constexpr float  walkMost       = 6.f; // m/s: the room-scale walk over time (a walking head's, at 2x Room Scale)
+inline constexpr float  walkBurst      = 2.f; // m: ... and at once (a lean recentred, the body swung by a turn)
 inline constexpr float  fistReachMetres  = 0.3f; // a fist sphere's centre from the hand's own point
 inline constexpr float  fistRadiusMetres = 0.1f; // ... and its radius
 inline constexpr double rewindMost = 0.55; // s: how far behind his newest message a client says he drew the others

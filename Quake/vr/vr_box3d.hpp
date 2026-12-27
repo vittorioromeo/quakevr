@@ -231,9 +231,13 @@ void blast(const glm::vec3& at, float damage);
 
 // vr_debug_physics_shapes: every body's shapes as wireframes in the world (this frame's lines), coloured by what it is
 // and does: props awake (green; fast, continuous: white) and asleep (blue), held (yellow), doors and plats (purple),
-// monsters (orange), players (cyan), pickups hanging (grey); a prop's centre of mass, and an awake one's contact
+// monsters (orange), players (cyan), pickups hanging (grey), tracked legs (amber); a prop's centre of mass, and an awake one's contact
 // points (red: pressed in; pink: apart). The local server's (a listen server: nothing on a client of another).
 void debugDraw(int viewer);
+// How far `at` (world) is out of client `player`'s leg body (VrLegs' side and part), units (inside: negative); false: none.
+bool legGap(int player, int side, int part, const glm::vec3& at, float& gap);
+// That body's corners (world), at most `most`: how many.
+int legCorners(int player, int side, int part, glm::vec3* out, int most);
 // vr_ragdoll_active_debug: the active ragdolls' targets (vr_ragactive.hpp debugDraw): drawn with or without the shapes.
 void activeRagdollDraw();
 // vr_debug_disarm (vr_disarmviz.cpp): part `bone` of edict `num`'s ragdoll, its shapes as wireframes (this frame's

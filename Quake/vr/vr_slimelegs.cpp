@@ -12,8 +12,14 @@
 #include "vr_units.hpp"
 #include "vr_geom.hpp"
 #include "vr_game_values.hpp" // (every platform: StrikeImpulse)
+#include "vr_avatar.hpp"
 #include "vr_backend.hpp"
+#include "vr_body_queries.hpp"
 #include "vr_main.hpp"
+#include "vr_view.hpp"
+#include "client.h"
+#include "vr_seat.hpp"
+#include "vr_testkit.hpp"
 #include "cvars/vr_cvars_bodytrack.hpp"
 #include "tunables/vr_tunables_misc_b.hpp"
 #include "cmd.h"
@@ -195,6 +201,7 @@ struct Leg
     bool    arc{};
     double  quiet{-1}, strikeUntil{};
     bool    armed{};
+    float   share{}, gait{}; // of the pose drawn last: how much of it is tracked, how much the walk's animation
 };
 struct Tracking
 {
@@ -204,7 +211,7 @@ struct Tracking
     Q      reference{1, 0, 0, 0}, hipRest{1, 0, 0, 0}, chestRest{1, 0, 0, 0};
     Q      hip{1, 0, 0, 0}, chest{1, 0, 0, 0};
     bool   hasChest{};
-    V      push{}, target{}, soles[2]{};
+    V      push{}, target{};
     bool   contact{}, allowed{};
     int    impulse{}, striker{};
     float  head{}, power{};
@@ -640,6 +647,80 @@ int gesture(Session& s, Leg& l, V foot, float dt, double now, bool allowed, floa
                    height);
     return impulse;
 }
+
+// vr_slime_shape_test: the bodies of the drawn legs against the drawn mesh, cm: how far the mesh comes out of them, and
+// how far their corners are from it. Where two parts meet the bodies overlap as the mesh bends: what is within the next
+// part's body counts as covered, and the rings two bones share, which fold as a joint bends, have a bound of their own.
+void shapeCheck(const SeatCtx& ctx)
+{
+    static constexpr const char* names[] = {"thigh", "shin", "foot"};
+    const int                    me      = ctx.client().viewentity;
+    const auto&                  bodies  = bodyview::local();
+    const float                  cm      = 100.f / units::metresToUnits();
+    const glm::vec3 origin{ctx.entities()[me].origin[0], ctx.entities()[me].origin[1], ctx.entities()[me].origin[2]};
+    const V         shift = view::netDrawnShift(origin);
+    za::Vector<glm::vec4> mesh;
+    float                 worst = 0.f, worstJoint = 0.f;
+    int                   found = 0;
+    // How far a point is out of the leg's bodies, or of all but one (`but`), cm.
+    const auto apart = [&](int side, int but, const V& p)
+    {
+        float least = 1e9f;
+        for (int part = 0; part < VrLegs::parts; ++part)
+            if (float gap = 0.f; part != but && bodies.legGap(me, side, part, p, gap))
+                least = za::min(least, gap * cm);
+        return least;
+    };
+    for (int side = 0; side < 2; ++side)
+        for (int part = 0; part < VrLegs::parts; ++part)
+        {
+            float out = -1e9f, off = 0.f, joint = 0.f, gap = 0.f;
+            if (!avatar::legMesh(side, part, mesh) || !bodies.legGap(me, side, part, V{mesh[0]}, gap))
+            {
+                Con_Printf("legshape: %s %s: no body\n", side ? "right" : "left", names[part]);
+                continue;
+            }
+            for (glm::vec4& v : mesh)
+            {
+                v += glm::vec4{shift, 0.f};
+                float& most = v.w < 0.9f ? joint : out;
+                most        = za::max(most, apart(side, -1, V{v}));
+            }
+            V         corners[64];
+            const int count = bodies.legCorners(me, side, part, corners, 64);
+            for (int i = 0; i < count; ++i)
+            {
+                if (apart(side, part, corners[i]) < 0.f)
+                    continue;
+                float nearest = 1e9f, held = 0.f;
+                for (const glm::vec4& v : mesh)
+                    if (const float away = glm::distance(V{v}, corners[i]) * cm; away < nearest)
+                    {
+                        nearest = away;
+                        held    = v.w;
+                    }
+                float& most = held < 0.9f ? joint : off;
+                most        = za::max(most, nearest);
+            }
+            found++;
+            worst      = za::max(worst, za::max(out, off));
+            worstJoint = za::max(worstJoint, joint);
+            Con_Printf("legshape: %s %s: the mesh %.2f cm out of it, its %d corners %.2f cm off the mesh, at the joints %.2f cm\n",
+                       side ? "right" : "left",
+                       names[part],
+                       out,
+                       count,
+                       off,
+                       joint);
+        }
+    Con_Printf("legshape: %d parts, worst %.2f cm, at the joints %.2f cm\n", found, worst, worstJoint);
+    const bool ok = found == 6 && worst <= 1.f && worstJoint <= 5.f;
+    testkit::verdict("legshape", ok, !ok);
+}
+void shapeTest()
+{
+    seat::withLocalSeat(0, shapeCheck);
+}
 } // namespace
 
 const char* status(int)
@@ -661,6 +742,7 @@ void init()
 {
     Cmd_AddCommand("vr_slime_align", align);
     Cmd_AddCommand("vr_slime_status", report);
+    Cmd_AddCommand("vr_slime_shape_test", shapeTest);
 }
 int pendingImpulse()
 {
@@ -681,18 +763,31 @@ int sample(V& push, V& foot)
         return 0;
     if (!s.sending)
     {
-        if (!s.contact || vr_bodytrack_slime_contacts.value == 0.f || Sys_DoubleTime() < s.tagUntil)
-            return 0;
-        push = s.soles[0];
-        foot = s.soles[1];
-        return VrKick::soles;
+        return 0;
     }
     s.sending  = false;
     s.pending  = 0;
-    s.tagUntil = Sys_DoubleTime() + 0.14; // pause sole physics only, never expire a queued attack
+    s.tagUntil = Sys_DoubleTime() + 0.14; // pause the legs' pushing only, never expire a queued attack
     push       = s.push;
     foot       = s.target;
     return s.tag;
+}
+
+void contacts(VrLegs& out, const V& origin, const V& shift)
+{
+    const auto* s = currentSession();
+    if (!s || !s->mode || !s->live || !s->aligned || !s->contact || vr_bodytrack_slime_contacts.value == 0.f ||
+        Sys_DoubleTime() < s->tagUntil || !avatar::drawnLegs(out))
+        return;
+    for (int side = 0; side < 2; ++side)
+    {
+        // While the walk's animation has the legs only the boots push: a stride must not kick things about.
+        const Leg& l     = s->legs[side];
+        const int  parts = l.share < 0.5f && l.gait < 0.1f ? 0 : l.gait > 0.1f ? 1 << 2 : (1 << VrLegs::parts) - 1;
+        out.shown |= static_cast<za::U8>(parts << (side * VrLegs::parts));
+        for (auto& part : out.part[side])
+            part.at += shift - origin;
+    }
 }
 
 int frame(bool interactive, bool allowed, float headYaw, float turnYaw, float drop)
@@ -832,15 +927,6 @@ int frame(bool interactive, bool allowed, float headYaw, float turnYaw, float dr
     draw(s, now, tick, gap || reset);
     s.impulse = attack;
     s.contact = interactive && !reset;
-    for (int i = 0; i < 2; ++i)
-    {
-        const Leg& l    = s.legs[i];
-        const V    toes = axes(l.shoe * V{0, 0, 1});
-        V          sole = rotate(ankleUnits(l) + V{toes.x, toes.y, 0.f} * 4.f, s.yaw) +
-                          rotate(V{0.f, i == 0 ? 4.f : -4.f, 0.f}, s.yaw + glm::degrees(heading(s.hip)));
-        sole.z          = 3.6f + za::max(0.f, sole.z - s.drop * units::metresToUnits());
-        s.soles[i]      = extendContact(sole, l);
-    }
     return attack;
 }
 
@@ -909,9 +995,11 @@ bodytrack::FootAxes leg(int side, const V& hip, float thigh, float shin, float f
     if (!session)
         return {};
     auto& s = *session;
+    auto& l = s.legs[side];
+    l.share = 0.f;
+    l.gait  = gait;
     if (s.weight <= 0.f || keep <= 0.f)
         return {};
-    auto& l = s.legs[side];
     if (thigh > 1.f && shin > 1.f)
     {
         l.thighUnits = thigh;
@@ -921,6 +1009,7 @@ bodytrack::FootAxes leg(int side, const V& hip, float thigh, float shin, float f
     const float strike = za::clamp(float(l.strikeUntil - Sys_DoubleTime()) * 8.f, 0.f, 1.f);
     const float motion = 1.f - za::clamp(gait, 0.f, 1.f) * (1.f - walk) * (1.f - strike);
     const float w      = za::clamp(vr_bodytrack_slime_weight.value * keep * motion * s.weight, 0.f, 1.f);
+    l.share            = w;
     const V     upper = rotate(l.upper, s.yaw), lower = rotate(l.lower, s.yaw);
     const float gain   = extension(l.upper, l.lower);
     V           offset = upper * thigh + lower * shin;

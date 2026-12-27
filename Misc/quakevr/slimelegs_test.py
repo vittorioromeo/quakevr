@@ -59,17 +59,19 @@ def pose(t, mode):
     return 0,0,0
 
 def run(agent, mode, slow=False, weapon=False, record=False, stretch=False):
-    port = 39671
-    host = ('127.0.0.1', port)
     side = 'Left' if mode == 1 else 'Right'
-    def available():
+    def free(port):
         with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as probe:
             try:
-                probe.bind(host)
+                probe.bind(('127.0.0.1', port))
             except OSError:
                 return False
             return True
-    assert available()
+    # Another tree's run of this test may hold the first ones.
+    port = next(p for p in range(39700 + os.getpid() % 60, 39791) if free(p))
+    host = ('127.0.0.1', port)
+    def available():
+        return free(port)
     setup = ('wait30;vr_flat_kick 0;vr_bodytrack_slime_port %d;vr_bodytrack_slime %d;vr_bodytrack_slime_kicks 1;'
              'vr_bodytrack_slime_debug 1;vr_flatplay_debug 1;wait30;vr_slime_align;' % (port, mode))
     cmd = 'map vrtesthall;god;notarget;wait30;'
@@ -77,7 +79,9 @@ def run(agent, mode, slow=False, weapon=False, record=False, stretch=False):
         assert mode == 2 and not slow and not weapon and not record
         cmd += setup + 'vr_bodytrack_slime_smooth 0;' + 'wait60;'*5
         for amount in (0, .1, .25):
-            cmd += f'vr_bodytrack_slime_stretch {amount};wait30;vr_slime_status;'
+            cmd += f'vr_bodytrack_slime_stretch {amount};wait30;vr_slime_status;vr_slime_shape_test;'
+        # The bodies that push things against the drawn legs, one held out: every stretch, then every build.
+        cmd += ''.join(f'vr_body_build {b};wait30;vr_slime_shape_test;' for b in range(4)) + 'vr_body_build 0;'
     elif record:
         assert mode == 2 and not slow and not weapon
         cmd = 'map vrmelee-recording;god;notarget;wait30;' + setup
@@ -154,6 +158,8 @@ def run(agent, mode, slow=False, weapon=False, record=False, stretch=False):
     if stretch:
         targets = re.findall(r'ankle target ([\d.]+) m horizontal ([\d.]+) m high, stretch ([\d.]+)', out)
         assert [i for i, a in events] == ['19'], events
+        shapes = re.findall(r'legshape: (\d+) passed, (\d+) failed', out)
+        assert shapes == [('1', '0')] * 7, shapes
         assert len(targets) == 6 and 'slimedone' in out and 'Host_Error' not in out
         for j, scale in enumerate((1, 1.1, 1.25)):
             assert tuple(map(float, targets[j*2])) == (0, 0, 1), targets
