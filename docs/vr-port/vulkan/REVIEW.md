@@ -112,10 +112,19 @@ This section uses the second report's line numbers. It covers the priority fixes
 
 ### Open work
 
-This pass did not establish the other proposed performance gains or complete the remaining audit. Prioritize the NGX parameter lifetimes, derivatives after discard, direct-path read-only depth and sprite blending, and the reactive stencil overrides. Verify mixed desktop water, haze timing, eye-specific retro data and mirror ownership with paired images. Further work includes brush growth failure handling, non-texture error recovery, shader edge cases, release-only tools, obsolete build files, and type and ownership cleanup. Treat the PGO refresh, shader and pipeline variants, subgroup, pooling, packing, and tiler proposals as experiments. No performance gain is claimed from the second audit.
+This pass did not establish the other proposed performance gains or complete the remaining audit. The beta 16 section below covers the next fixes. Verify mixed desktop water, haze timing, eye-specific retro data and mirror ownership with paired images. Further work includes brush growth failure handling, non-texture error recovery, shader edge cases, release-only tools, obsolete build files, and type and ownership cleanup. Treat the PGO refresh, shader and pipeline variants, subgroup, pooling, packing, and tiler proposals as experiments. No performance gain is claimed from the second audit.
 
 ### Validation on the second pass
 
 The Windows game built. The Vulkan tests passed with validation on Windows, Windows with -vkmobile, and Linux lavapipe. Draw checks numbered 4,523, 4,505 and 4,506 respectively. Each profile also passed 138 query checks and 242 recording checks. The mobile pass test reported zero mismatches across 84 views, 10,908 points and 2,497 frustum checks. The render-target tests passed 19 checks on each game profile. The mobile gaze test passed nine. The mobile profile is a desktop simulation. This revision has no fresh headset measurement.
 
 The simulated OpenXR runtime suite passed 144 checks, including retries after failed image waits on separate and array swapchains. A timeout does not make an acquired image ready for release. See [OpenXR swapchain image access](https://github.com/KhronosGroup/OpenXR-Docs/blob/main/specification/sources/chapters/rendering.adoc).
+
+### Final checks for beta 16
+
+- 88–95. The depth shader computes its position gradients before cutting holes. World rendering captures retro-light and grime gradients before the cut and uses explicit gradients for carved faces, including the original mip bias. Dithering reuses the position gradients. Particle sampling and the display shader use gradients or a mip level calculated before discard. This covers specific reads. Blood thickness, visor and decal baking still warrant separate image comparisons.
+- 107–112. Each DLSS view and the frame generator now owns an NGX parameter map and the Vulkan resource descriptors it points at. Size queries use the capability map. Feature recreation and failed creation release their own maps. Initialization takes no queue handle. No new lock was added.
+- 145–146. Sun shafts still use a read-only depth input. The scene effects, x-ray outlines and debug lines do not need to write depth. The classic view weapon can, so a visible one gets a writable step after the sun. Tracked hands normally suppress that weapon. The pass test places another triangle behind the weapon mark and checks that it stays hidden. The once-only and particle draws leave the pass's reactive stencil default alone.
+- 152. With soft fading unavailable, the opaque sprite pass now leaves translucent entities for the existing premultiplied pass, with no fade texture. This keeps their alpha and avoids writing depth over other effects.
+
+The Windows and mobile simulation pass tests covered 84 views each, with 10,956 and 10,908 points respectively plus 2,497 frustum checks per profile. No points differed. The RTX driver passed four DLSS cases and nine frame generation cases and split-screen upscaling passed 152 checks.

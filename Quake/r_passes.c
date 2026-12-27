@@ -631,14 +631,23 @@ static void Walk (walk_t *w, bool counting)
 	w->total = w->passes;
 }
 
-// The direct path: one pass of at most three steps, into the output itself. All that blends is blended, never OIT; the sky, which
-// may mark the stencil, comes after the last opaque draw. Step 2 is there for the sun volume alone, which marches to the depth of
-// its pixel, step 3 for the finish, which reads the pixel's colour. Several samples can't be read in the tile: one step then.
+static void NextStep (walk_t *w, const qvk_pass *chain)
+{
+	Mark (w->c, w->v, w->passes, chain[w->passes].tile_reads);
+	w->passes++;
+	qvk_pass_next (w->c);
+	qvk_set_view (w->c, &w->v->set);
+}
+
+// The direct path keeps the scene in one render pass. The sun needs read-only depth.
+// Tracked hands hide the classic weapon, so only a visible view model needs a
+// writable step after the sun. The optional finish reads the preceding colour.
 static void Direct (walk_t *w)
 {
 	r_view_t  *v = w->v;
 	const bool ms = v->samples > 1, own = v->scene.id != v->output.id, volume = w->has[HAS_VR_SunVolume] && !ms, finish = v->finish && !ms;
-	qvk_pass   chain[3] = {
+	const bool weapon = volume && (NOT_IN_PLAY || R_IsViewModelVisible ());
+	qvk_pass   chain[4] = {
 		  {.name = "direct", .color = {{.image = v->scene, .layer = v->layer, .load = QVK_CLEAR, .clear = {r_clearvalue[0], r_clearvalue[1], r_clearvalue[2], r_clearvalue[3]}}},
 		   .depth = {.image = v->zbuffer, .load = QVK_CLEAR, .store = QVK_DROP}, .views = (uint8_t) v->eyes, .flipped = true, .area = v->area, .rate = v->rate, .sample_shading = SampleShading (v)}};
 	int steps = 1;
@@ -658,6 +667,13 @@ static void Direct (walk_t *w)
 		chain[steps].color[0].load = chain[steps].depth.load = QVK_LOAD;
 		chain[steps].depth_readonly = true;
 		chain[steps++].tile_reads = 0x80;
+		if (weapon)
+		{
+			chain[steps] = chain[0];
+			chain[steps].name = "direct: view model";
+			chain[steps].color[0].load = chain[steps].depth.load = QVK_LOAD;
+			steps++;
+		}
 	}
 	if (finish)
 	{
@@ -677,22 +693,18 @@ static void Direct (walk_t *w)
 	DRAW (VR_SceneEffects)
 	if (volume)
 	{
-		Mark (w->c, v, w->passes, chain[w->passes].tile_reads);
-		w->passes++;
-		qvk_pass_next (w->c);
-		qvk_set_view (w->c, &v->set);
+		NextStep (w, chain);
 		DRAW (VR_SunVolume)
 	}
 	DRAW (VR_SceneTranslucent)
 	DRAW (VR_ArenaXray)
+	if (weapon)
+		NextStep (w, chain);
 	DRAW (R_ViewModel)
 	DRAW (R_DebugLines)
 	if (finish)
 	{
-		Mark (w->c, v, w->passes, chain[w->passes].tile_reads);
-		w->passes++;
-		qvk_pass_next (w->c);
-		qvk_set_view (w->c, &v->set);
+		NextStep (w, chain);
 		DRAW_IF (VR_Finish, true)
 	}
 	R_HOOKS_FINISH (DRAW)

@@ -17,11 +17,11 @@ layout(location=15, component=3) flat in float in_pdepth;
 // shade again under nearer surfaces there (a few units), and the shading pass writes the hits' real depth.
 void main()
 {
+	vec3 dpdx = dFdx(in_pos), dpdy = QVR_DFDY(in_pos);
 #include "world/holes_discard.glsl"
 	gl_FragDepth = QVR_FRAGCOORD.z;
 	if (in_pdepth > 0. && Parallax2.w > 0.)
 	{
-		vec3 dpdx = dFdx(in_pos), dpdy = QVR_DFDY(in_pos); // the shading pass's normal and ray (ParallaxUV's)
 		vec3 n = normalize(cross(dpdx, dpdy));
 		n = dot(n, EyePos - in_pos) < 0. ? -n : n;
 		vec3 ray = in_pos - EyePos;

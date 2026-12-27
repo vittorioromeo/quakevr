@@ -30,6 +30,7 @@ struct Core
 {
     HMODULE dll = nullptr;
     InitProjectIdFn initProjectId = nullptr;
+    GetCapabilityParametersFn allocateParameters = nullptr;
     GetCapabilityParametersFn getCapabilityParameters = nullptr;
     DestroyParametersFn destroyParameters = nullptr;
     CreateFeatureFn createFeature = nullptr;
@@ -38,14 +39,32 @@ struct Core
     ShutdownFn shutdown = nullptr;
 };
 
+// The Vulkan runtime expects an image description followed by the resource
+// kind (zero for an image view) and whether this use writes to it.
+struct Resource
+{
+    QvrDlssImage image;
+    unsigned int kind = 0;
+    bool writable = false;
+
+    void* parameter() { return image.image ? this : nullptr; }
+};
+static_assert(sizeof(QvrDlssImage) == 48 && sizeof(Resource) == 56);
+
+// The parameter map holds pointers to these descriptors. Keep them at stable
+// addresses for the entire feature lifetime, including across seat changes.
 struct Feature
 {
+    Parameter* params = nullptr;
+    Resource color{}, depth{}, motion{}, mask{}, out{};
     Handle* handle = nullptr;
     int renderW = 0, renderH = 0, outW = 0, outH = 0, mode = -1, flags = 0;
 };
 
 struct FgFeature
 {
+    Parameter* params = nullptr;
+    Resource color{}, hudless{}, depth{}, motion{}, out{};
     Handle* handle = nullptr;
     int w = 0, h = 0, renderW = 0, renderH = 0;
     int hdr = 0; // its backbuffer's format (QvrDlssFgEval.hdr)
@@ -57,7 +76,7 @@ struct Module
     void* device = nullptr;
     FeatureCommonInfo info{};
     const wchar_t* path = nullptr;
-    Parameter* params = nullptr;
+    Parameter* params = nullptr; // capabilities and optimal size only
     Feature features[QVR_DLSS_MAX_VIEWS]; // a view's each (splitscreen: each seat's tile its own history)
     FgFeature fg;
     // Frame generation's matrices: view to clip, clip to view, clip to lens clip, clip to previous clip, previous clip
@@ -123,6 +142,7 @@ bool loadCore(char* why, int whyLen)
         return false;
     }
     const bool all = bind(m.core.initProjectId, "NVSDK_NGX_VULKAN_Init_ProjectID_Ext") &&
+                     bind(m.core.allocateParameters, "NVSDK_NGX_VULKAN_AllocateParameters") &&
                      bind(m.core.getCapabilityParameters, "NVSDK_NGX_VULKAN_GetCapabilityParameters") &&
                      bind(m.core.destroyParameters, "NVSDK_NGX_VULKAN_DestroyParameters") &&
                      bind(m.core.createFeature, "NVSDK_NGX_VULKAN_CreateFeature") &&
@@ -151,22 +171,15 @@ int perfOf(int mode)
     }
 }
 
-// The Vulkan runtime expects an image description followed by the resource
-// kind (zero for an image view) and whether this use writes to it.
-struct Resource
-{
-    QvrDlssImage image;
-    unsigned int kind = 0;
-    bool writable = false;
-
-    void* parameter() { return image.image ? this : nullptr; }
-};
-static_assert(sizeof(QvrDlssImage) == 48 && sizeof(Resource) == 56);
 void releaseFeature(Feature& f)
 {
     if(f.handle)
     {
         m.core.releaseFeature(f.handle);
+    }
+    if(f.params)
+    {
+        m.core.destroyParameters(f.params);
     }
     f = Feature{};
 }
@@ -176,6 +189,10 @@ void releaseFg()
     if(m.fg.handle)
     {
         m.core.releaseFeature(m.fg.handle);
+    }
+    if(m.fg.params)
+    {
+        m.core.destroyParameters(m.fg.params);
     }
     m.fg = FgFeature{};
 }
@@ -260,7 +277,6 @@ int evaluate(const QvrDlssEval* e, char* why, int whyLen)
         return 1;
     }
     void* cl = e->commandList;
-    Parameter* p = m.params;
     const int flags = kFlagMvLowRes | kFlagAutoExposure | (e->hdr ? kFlagIsHdr : 0) | (e->depthInverted ? kFlagDepthInverted : 0);
     if(e->view < 0 || e->view >= QVR_DLSS_MAX_VIEWS)
     {
@@ -273,19 +289,26 @@ int evaluate(const QvrDlssEval* e, char* why, int whyLen)
     if(remake)
     {
         releaseFeature(f);
-        p->Set("CreationNodeMask", 1u);
-        p->Set("VisibilityNodeMask", 1u);
-        p->Set("Width", static_cast<unsigned>(e->renderWidth));
-        p->Set("Height", static_cast<unsigned>(e->renderHeight));
-        p->Set("OutWidth", static_cast<unsigned>(e->outputWidth));
-        p->Set("OutHeight", static_cast<unsigned>(e->outputHeight));
-        p->Set("PerfQualityValue", perfOf(e->mode));
-        p->Set("DLSS.Feature.Create.Flags", flags);
-        p->Set("DLSS.Enable.Output.Subrects", 0);
-        const Result r = m.core.createFeature(cl, kFeatureSuperSampling, p, &f.handle);
+        const Result allocation = m.core.allocateParameters(&f.params);
+        if(failed(allocation) || !f.params)
+        {
+            f.params = nullptr;
+            say(why, whyLen, "Could not allocate DLSS parameters", allocation);
+            return 1;
+        }
+        f.params->Set("CreationNodeMask", 1u);
+        f.params->Set("VisibilityNodeMask", 1u);
+        f.params->Set("Width", static_cast<unsigned>(e->renderWidth));
+        f.params->Set("Height", static_cast<unsigned>(e->renderHeight));
+        f.params->Set("OutWidth", static_cast<unsigned>(e->outputWidth));
+        f.params->Set("OutHeight", static_cast<unsigned>(e->outputHeight));
+        f.params->Set("PerfQualityValue", perfOf(e->mode));
+        f.params->Set("DLSS.Feature.Create.Flags", flags);
+        f.params->Set("DLSS.Enable.Output.Subrects", 0);
+        const Result r = m.core.createFeature(cl, kFeatureSuperSampling, f.params, &f.handle);
         if(failed(r) || !f.handle)
         {
-            f = Feature{};
+            releaseFeature(f);
             say(why, whyLen, "DLSS's feature not made", r);
             return 1;
         }
@@ -296,25 +319,29 @@ int evaluate(const QvrDlssEval* e, char* why, int whyLen)
         f.mode = e->mode;
         f.flags = flags;
     }
-    Resource color{e->color}, depth{e->depth}, motion{e->motion}, mask{e->mask}, out{e->output, 0, true};
-    p->Set("Color", color.parameter());
-    p->Set("Output", out.parameter());
-    p->Set("Depth", depth.parameter());
-    p->Set("MotionVectors", motion.parameter());
-    p->Set("DLSS.Input.Bias.Current.Color.Mask", mask.parameter());
-    p->Set("TransparencyMask", static_cast<void*>(nullptr));
-    p->Set("ExposureTexture", static_cast<void*>(nullptr));
-    p->Set("Jitter.Offset.X", e->jitterX);
-    p->Set("Jitter.Offset.Y", e->jitterY);
-    p->Set("Sharpness", 0.f);
-    p->Set("Reset", remake || e->reset ? 1 : 0);
-    p->Set("MV.Scale.X", e->mvScaleX == 0.f ? 1.f : e->mvScaleX);
-    p->Set("MV.Scale.Y", e->mvScaleY == 0.f ? 1.f : e->mvScaleY);
-    p->Set("DLSS.Render.Subrect.Dimensions.Width", static_cast<unsigned>(e->renderWidth));
-    p->Set("DLSS.Render.Subrect.Dimensions.Height", static_cast<unsigned>(e->renderHeight));
-    p->Set("DLSS.Pre.Exposure", 1.f);
-    p->Set("DLSS.Exposure.Scale", 1.f);
-    const Result r = m.core.evaluateFeature(cl, f.handle, p, nullptr);
+    f.color = Resource{e->color};
+    f.depth = Resource{e->depth};
+    f.motion = Resource{e->motion};
+    f.mask = Resource{e->mask};
+    f.out = Resource{e->output, 0, true};
+    f.params->Set("Color", f.color.parameter());
+    f.params->Set("Output", f.out.parameter());
+    f.params->Set("Depth", f.depth.parameter());
+    f.params->Set("MotionVectors", f.motion.parameter());
+    f.params->Set("DLSS.Input.Bias.Current.Color.Mask", f.mask.parameter());
+    f.params->Set("TransparencyMask", static_cast<void*>(nullptr));
+    f.params->Set("ExposureTexture", static_cast<void*>(nullptr));
+    f.params->Set("Jitter.Offset.X", e->jitterX);
+    f.params->Set("Jitter.Offset.Y", e->jitterY);
+    f.params->Set("Sharpness", 0.f);
+    f.params->Set("Reset", remake || e->reset ? 1 : 0);
+    f.params->Set("MV.Scale.X", e->mvScaleX == 0.f ? 1.f : e->mvScaleX);
+    f.params->Set("MV.Scale.Y", e->mvScaleY == 0.f ? 1.f : e->mvScaleY);
+    f.params->Set("DLSS.Render.Subrect.Dimensions.Width", static_cast<unsigned>(e->renderWidth));
+    f.params->Set("DLSS.Render.Subrect.Dimensions.Height", static_cast<unsigned>(e->renderHeight));
+    f.params->Set("DLSS.Pre.Exposure", 1.f);
+    f.params->Set("DLSS.Exposure.Scale", 1.f);
+    const Result r = m.core.evaluateFeature(cl, f.handle, f.params, nullptr);
     if(failed(r))
     {
         say(why, whyLen, "DLSS's evaluation failed", r);
@@ -351,12 +378,12 @@ int fgAvailable(int* maxCount, char* why, int whyLen)
 // One frame generation parameter of each kind (the values NVIDIA's own Vulkan helper would set from our inputs)
 void setUi(const char* name, unsigned v)
 {
-    m.params->Set(name, v);
+    m.fg.params->Set(name, v);
 }
 
 void setF(const char* name, float v)
 {
-    m.params->Set(name, v);
+    m.fg.params->Set(name, v);
 }
 
 void setSubrect(const char* prefix, unsigned w, unsigned h)
@@ -381,13 +408,19 @@ int fgEvaluate(const QvrDlssFgEval* e, char* why, int whyLen)
         return 1;
     }
     void* cl = e->commandList;
-    Parameter* p = m.params;
     FgFeature& f = m.fg;
     const bool remake = !f.handle || f.w != e->width || f.h != e->height || f.renderW != e->renderWidth ||
                         f.renderH != e->renderHeight || f.hdr != e->hdr;
     if(remake)
     {
         releaseFg();
+        const Result allocation = m.core.allocateParameters(&f.params);
+        if(failed(allocation) || !f.params)
+        {
+            f.params = nullptr;
+            say(why, whyLen, "Could not allocate Frame Generation parameters", allocation);
+            return 1;
+        }
         setUi("CreationNodeMask", 1);
         setUi("VisibilityNodeMask", 1);
         setUi("Width", static_cast<unsigned>(e->width));
@@ -396,10 +429,10 @@ int fgEvaluate(const QvrDlssFgEval* e, char* why, int whyLen)
         setUi("DLSSG.InternalWidth", static_cast<unsigned>(e->renderWidth));
         setUi("DLSSG.InternalHeight", static_cast<unsigned>(e->renderHeight));
         setUi("DLSSG.DynamicResolution", 0);
-        const Result r = m.core.createFeature(cl, kFeatureFrameGeneration, p, &f.handle);
+        const Result r = m.core.createFeature(cl, kFeatureFrameGeneration, f.params, &f.handle);
         if(failed(r) || !f.handle)
         {
-            f = FgFeature{};
+            releaseFg();
             say(why, whyLen, "Frame Generation's feature not made", r);
             return 1;
         }
@@ -409,18 +442,22 @@ int fgEvaluate(const QvrDlssFgEval* e, char* why, int whyLen)
         f.renderH = e->renderHeight;
         f.hdr = e->hdr;
     }
-    Resource color{e->backbuffer}, hudless{e->hudless}, depth{e->depth}, motion{e->motion}, out{e->output, 0, true};
+    f.color = Resource{e->backbuffer};
+    f.hudless = Resource{e->hudless};
+    f.depth = Resource{e->depth};
+    f.motion = Resource{e->motion};
+    f.out = Resource{e->output, 0, true};
     void* const none = nullptr;
-    p->Set("DLSSG.Backbuffer", color.parameter());
-    p->Set("DLSSG.MVecs", motion.parameter());
-    p->Set("DLSSG.Depth", depth.parameter());
-    p->Set("DLSSG.HUDLess", hudless.parameter());
-    p->Set("DLSSG.UI", none);
-    p->Set("DLSSG.UIAlpha", none);
-    p->Set("DLSSG.BidirectionalDistortionField", none);
-    p->Set("DLSSG.OutputInterpolated", out.parameter());
-    p->Set("DLSSG.OutputReal", none);
-    p->Set("DLSSG.OutputDisableInterpolation", none);
+    f.params->Set("DLSSG.Backbuffer", f.color.parameter());
+    f.params->Set("DLSSG.MVecs", f.motion.parameter());
+    f.params->Set("DLSSG.Depth", f.depth.parameter());
+    f.params->Set("DLSSG.HUDLess", f.hudless.parameter());
+    f.params->Set("DLSSG.UI", none);
+    f.params->Set("DLSSG.UIAlpha", none);
+    f.params->Set("DLSSG.BidirectionalDistortionField", none);
+    f.params->Set("DLSSG.OutputInterpolated", f.out.parameter());
+    f.params->Set("DLSSG.OutputReal", none);
+    f.params->Set("DLSSG.OutputDisableInterpolation", none);
 
     setUi("DLSSG.MultiFrameCount", static_cast<unsigned>(e->count));
     setUi("DLSSG.MultiFrameIndex", static_cast<unsigned>(e->index));
@@ -434,11 +471,11 @@ int fgEvaluate(const QvrDlssFgEval* e, char* why, int whyLen)
     }
     memcpy(mats[3], e->clipToPrevClip, sizeof(mats[3]));
     memcpy(mats[4], e->prevClipToClip, sizeof(mats[4]));
-    p->Set("DLSSG.CameraViewToClip", static_cast<void*>(mats[0]));
-    p->Set("DLSSG.ClipToCameraView", static_cast<void*>(mats[1]));
-    p->Set("DLSSG.ClipToLensClip", static_cast<void*>(mats[2]));
-    p->Set("DLSSG.ClipToPrevClip", static_cast<void*>(mats[3]));
-    p->Set("DLSSG.PrevClipToClip", static_cast<void*>(mats[4]));
+    f.params->Set("DLSSG.CameraViewToClip", static_cast<void*>(mats[0]));
+    f.params->Set("DLSSG.ClipToCameraView", static_cast<void*>(mats[1]));
+    f.params->Set("DLSSG.ClipToLensClip", static_cast<void*>(mats[2]));
+    f.params->Set("DLSSG.ClipToPrevClip", static_cast<void*>(mats[3]));
+    f.params->Set("DLSSG.PrevClipToClip", static_cast<void*>(mats[4]));
 
     setF("DLSSG.JitterOffsetX", e->jitterX);
     setF("DLSSG.JitterOffsetY", e->jitterY);
@@ -489,7 +526,7 @@ int fgEvaluate(const QvrDlssFgEval* e, char* why, int whyLen)
     setSubrect("OutputInterpolated", w, h);
     setSubrect("OutputReal", 0, 0);
 
-    const Result r = m.core.evaluateFeature(cl, f.handle, p, nullptr);
+    const Result r = m.core.evaluateFeature(cl, f.handle, f.params, nullptr);
     if(failed(r))
     {
         say(why, whyLen, "Frame Generation's evaluation failed", r);
