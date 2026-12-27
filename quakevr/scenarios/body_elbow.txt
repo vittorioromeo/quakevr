@@ -1,0 +1,6 @@
+# body_elbow: the player's own elbows, looked at directly and in the mirror (elbowbend).
+title Your elbows: looked at and in the mirror
+map vrtesthall
+god
+notarget
+hint Bend an arm in front of you and look at its elbow, then in the mirror beside Options > Player Appearance's panel: the arm bends at the elbow, its point full on the outside, a fold inside, straight above and below it. Turn the hand both ways.

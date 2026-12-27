@@ -196,7 +196,7 @@ def loft(rings, block, cap_start=True, cap_end=True, sides=SIDES, per=1, power=2
     the two joined by a band of triangles stitching the coarse ring to the fine one (C5c: the bare forearm 144 sides
     only where it is fitted round the hand, the arm up to it 24; 10874 -> 4900 triangles, the same look). `weigh`: a
     function of a ring's middle, a vertex's angle round it (0 along u) and the ring's weights giving the vertex's own
-    (the knee: knee_weights())."""
+    (the knee: knee_weights(); the elbow: elbow_weights())."""
     gaps = len(rings) - 1
     counts = [len(spans(c)) for c in (per if isinstance(per, (list, tuple)) else [per] * gaps)]
     rings, vs = refine(rings, per, vpos, power)
@@ -381,6 +381,36 @@ def knee_weights(side, knee):
         t = max(0.0, min(1.0, (down - middle) / (2 * KNEE_SPAN) + 0.5))
         t = t * t * (3 - 2 * t)
         return w(*[(n + side, b) for n, b in (("thigh_", 1 - t), ("calf_", t)) if b > 1e-6])
+    return weigh
+
+
+# The elbow (elbowbend, 2026-12-27: "Sharpen the elbow"): the knee's way. Behind, on the outside of the bend, the skin is
+# the forearm's from well above the joint on, as the ulna's point is, so that the point of a bent elbow stands out full;
+# in the crook it changes at the joint, where the two fold. Above the joint, so the forearm's roll (fore_w: none at the
+# elbow) has no part in it. The outside is the bones' hint, the rings' u axis: the engine turns both arm bones' hint into
+# the bend's plane (solveArm), so it stays there however the elbow swings.
+ELBOW_MIDDLE = (-0.037, -0.010, 0.004)  # metres past the joint the change is half done: outside, beside, in the crook
+ELBOW_SPAN = 0.025                     # ... and to either side of that until it is done
+# The rings near it: their places between the upper arm's last ring and the joint, and the joint and the forearm's first.
+ELBOW_ABOVE = (0, 0.23, 0.38, 0.53, 0.68, 0.84)
+ELBOW_BELOW = (0, 0.26, 0.54)
+
+
+def elbow_weights(side, elbow, fd, fl):
+    """loft()'s `weigh` for the arm: each vertex's share of the upper arm and the forearm by its ring's place along the
+    arm (`fd` its direction, `fl` the forearm's length) and its angle (0 outside), so the same in every build."""
+    outside, beside, crook = ELBOW_MIDDLE
+
+    def weigh(centre, a, ws):
+        past = dot(sub(centre, elbow), fd)
+        if not -0.079 < past < 0.049:  # the shoulder's and the forearm's own rings
+            return ws
+        f = math.cos(a)
+        middle = lerp(beside, outside if f > 0 else crook, abs(f))
+        t = max(0.0, min(1.0, (past - middle) / (2 * ELBOW_SPAN) + 0.5))
+        t = t * t * (3 - 2 * t)
+        fore = [(j, b * t) for j, b in fore_w(side, max(0.0, past) / fl)]
+        return [(j, b) for j, b in w(("upperarm_" + side, 1 - t)) + fore if b > 1e-6]
     return weigh
 
 
@@ -707,7 +737,7 @@ def build_mesh(m, bare=False, shape=None):
             (add(elbow, mul(fd, 0.15)), fa, fv, lerp(0.046 * fm, 0.037 * wm, 3 / 7),
              lerp(0.040 * fm, 0.029 * wm, 3 / 7), fore_w(side, 0.15 / fl)),
         ]
-        per = [2, 1, 1, 1, 2, 2, 1, 1]
+        per = [2, 1, 1, 1, ELBOW_ABOVE, ELBOW_BELOW, 1, 1]
         vpos = [i / 9 for i in range(8)] + [(7 + 3 / 7) / 9]
         if bare:
             # Bare (vrbody*_bare): the skin goes on to the wrist, narrowing from the forearm's thick half to the
@@ -726,7 +756,8 @@ def build_mesh(m, bare=False, shape=None):
             vpos += [(7 + 2 * (d - 0.12) / 0.14) / 9 for d, _ in rings_b] + [1.0 - 2 * lip_m / 0.14 / 9, 1.0]
         # (bare: 144 sides only from the last forearm ring on, where the arm is fitted round the hand; 24 up to it)
         loft(arm, "skin", sides=24 if bare else 12, per=per, vpos=vpos, cap_end=not bare,
-             hi_sides=144 if bare else None, hi_from=len(arm) - 2 if bare else None)
+             hi_sides=144 if bare else None, hi_from=len(arm) - 2 if bare else None,
+             weigh=elbow_weights(side, elbow, fd, fl))
         # A leather bracer over the forearm's lower half (its straps show how the forearm turns),
         # ending at the wrist in a flared lip over the base of the hand. The arm meets make_hand_rig.py's
         # hand at its wrist: the wrist's ring holds the hand's wrist with a few millimetres to spare,

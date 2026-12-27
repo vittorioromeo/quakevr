@@ -1728,7 +1728,7 @@
   "by": "make_vrbody.py"
  },
  "quakevr/progs/vrbody_bare.md5mesh": {
-  "sha256": "3dffdb2f27b9e888b48ec80fcad39c04d23d31c901c4f8ae2f419c19db5e375f",
+  "sha256": "68cd2abd6ddc10eaa6eac641ff365f22f822be02cb17c49d6c354b5166875625",
   "by": "make_vrbody.py"
  },
  "quakevr/progs/vrbody_bare.mdl": {
@@ -1752,7 +1752,7 @@
   "by": "make_vrbody.py"
  },
  "quakevr/progs/vrbody_brawny_bare.md5mesh": {
-  "sha256": "895db464dd387a13098f2895b54ce6bcac0e9e299d643ba12793f55a8d0c14d7",
+  "sha256": "a0bcce975fec1a3e1d3d971eceb9b3472e40c1781b205955055134c284ede987",
   "by": "make_vrbody.py"
  },
  "quakevr/progs/vrbody_brawny_bare.mdl": {
@@ -1784,7 +1784,7 @@
   "by": "make_vrbody.py"
  },
  "quakevr/progs/vrbody_fem_bare.md5mesh": {
-  "sha256": "0cf14a9c96e60dfa3aab47a8ebd0ed9d65032289e920a0be34252445d86e84d4",
+  "sha256": "659e21564d3c7b4b33521911f7e07f463747f9736ebe5cf2dec59efff9e099d5",
   "by": "make_vrbody.py"
  },
  "quakevr/progs/vrbody_fem_bare.mdl": {
@@ -1808,7 +1808,7 @@
   "by": "make_vrbody.py"
  },
  "quakevr/progs/vrbody_lean_bare.md5mesh": {
-  "sha256": "3b2c37c85659f2d2496cee1e9077f6791b909f7f395f44349c43061ab281fad8",
+  "sha256": "ce159cf68d441a08fb24bcf237caeaed16cac34641a2792dfeb9b09d7697a565",
   "by": "make_vrbody.py"
  },
  "quakevr/progs/vrbody_lean_bare.mdl": {
@@ -1816,19 +1816,19 @@
   "by": "make_vrbody.py"
  },
  "quakevr/progs/vrdoll.mdl": {
-  "sha256": "745bd84a1af7f6930d627b4b1daded197706a34befaf1d38d6c8d6d53b5c507f",
+  "sha256": "32d1eb31e29719aedc7a0e2a549956ccb6f4cac4296f627dd7ef7b5d2c6fb6a3",
   "by": "make_vrdoll.py"
  },
  "quakevr/progs/vrdoll_brawny.mdl": {
-  "sha256": "09def0083c4fc4505208ca5f67914fb9e18f4d69b782a4b9a21f87ee48d22c2e",
+  "sha256": "2e85dcbd65cfd9b160e3aeaff3a094a303176d75716ee0097e48b29802371d9a",
   "by": "make_vrdoll.py"
  },
  "quakevr/progs/vrdoll_fem.mdl": {
-  "sha256": "280a89f1da5d941378af438e89a31851a134be3faaeb7f631b36fb5af77aea25",
+  "sha256": "a995f50d8484b84c014730473fe1dc7d6783bc5cefa1e1f5eb2e834a52429a64",
   "by": "make_vrdoll.py"
  },
  "quakevr/progs/vrdoll_lean.mdl": {
-  "sha256": "fdff56ec58e21fcfa02df83032d1324d44cf86d20b16095331b9c8b43015a303",
+  "sha256": "94fe05b958acf89ce1a52649e8f5607c75fc903cfb4fd3b6a23229ba71dd8ee8",
   "by": "make_vrdoll.py"
  },
  "quakevr/progs/vrenforcer.mdl": {
@@ -1964,19 +1964,19 @@
   "source": "Misc/quakevr/src_models/blend/zombie/zombie.blend"
  },
  "quakevr/rigs/vrdoll.rig2.txt": {
-  "sha256": "4e5fa60f0435aad55c4bece35ee819e9df96477ec9058c8a15541145333f0942",
+  "sha256": "4e53bbb622fd81c677155d70a3fd9c87ec2a7d898966f2ef9a7fe67ecc3ae953",
   "by": "make_vrdoll.py"
  },
  "quakevr/rigs/vrdoll_brawny.rig2.txt": {
-  "sha256": "a0192bb9513e1df4182602aa9adefccc10f76beef11253984c1b346a43fce6d8",
+  "sha256": "bc8a5c667667156bd7c3d59182afaf3eeffd776555cf94e4da09030eaa08ed26",
   "by": "make_vrdoll.py"
  },
  "quakevr/rigs/vrdoll_fem.rig2.txt": {
-  "sha256": "5c2ce161fe3a4a371d844c038eaa52f8deaa43987ff3e9f2fa7c5f7e4884abc8",
+  "sha256": "697865ad37531c5498cc9078a7ad919bec3ccb9eae1237f3df32baa4832b5778",
   "by": "make_vrdoll.py"
  },
  "quakevr/rigs/vrdoll_lean.rig2.txt": {
-  "sha256": "e52ae3c7aea43ee351e0ad29b089458fc5bf12684e660043c27fa2fd10425a89",
+  "sha256": "1f34dfbdbc5dafdbaccd7fa9112fc6ebe6003d8c2d982e6f1a18a863ad2bd0db",
   "by": "make_vrdoll.py"
  },
  "quakevr/sound/vr/dyn_blast.wav": {

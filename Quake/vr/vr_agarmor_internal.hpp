@@ -254,9 +254,9 @@ struct Bridge
     glm::vec3 bulge{0.f}; // ... its middle pushed (bulge: the model's axes at rest, turned with each end's bone)
     Skinned   under[bridgeMostUnder];    // the skin between the rows (kept under the leather at any bend)
     float underAlong[bridgeMostUnder]{}; // ... each one's place along the leather at rest (0 the upper row, 1 the lower)
-    int       numUnder{0};
-    bool      corner{false}; // (legknee) the player's knee: a corner in front (make_vrbody.py knee_weights), not an arc
-    glm::vec3 pivot{0.f};    // the joint (rest; the lower part's bone's pivot): the curve's turn is round it
+    int numUnder{0};
+    bool corner{false}; // the player's: a corner outside the bend (make_vrbody.py elbow_weights, knee_weights), not an arc
+    glm::vec3 pivot{0.f}; // the joint (rest; the lower part's bone's pivot): the curve's turn is round it
 };
 
 // What a bridge made: its end rings against the rows they meet, and the skin left outside it (vr_agarmor_bridge_check).

@@ -3406,7 +3406,7 @@ void sleeveEnds(Bridge& br, const armourdata::Override& tu, const armourdata::Ov
         br.plates[0] = rows[up];
         br.plates[1] = rows[lo];
         br.pivot     = rig.bones[bl].pivot;
-        br.corner    = (lo == ShinL || lo == ShinR) && isPlayerBody(rig.model.cStr());
+        br.corner    = isPlayerBody(rig.model.cStr());
         if (!skinRingOf(s.body, frames[up], grids[up], grids[up].rows, bu, br.skin[0]) ||
             !skinRingOf(s.body, frames[lo], grids[lo], 0, bl, br.skin[1]))
         {

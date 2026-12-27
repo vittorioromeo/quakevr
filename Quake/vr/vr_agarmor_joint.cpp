@@ -424,7 +424,7 @@ bool evalBridge(const Shell& s,
         glm::vec2 xy{0.f};
     };
     Sample sampleOf[bridgeMostUnder];
-    // (legknee) A corner's skin in front of the bend is not where it lies at rest along an arc: its place there is the one
+    // (legknee, elbowbend) A corner's skin outside the bend is not where it lies at rest along an arc: its place there is the one
     // whose ring's plane it is in, where the planes fan out and never cross (the inside, where they do, keeps the rest's).
     const auto fannedPlace = [&](const glm::vec3& u, float atRest)
     {

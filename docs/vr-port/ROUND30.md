@@ -476,3 +476,14 @@ mp_guestpanels' host twice didn't end within 20 s, its log's last line "quit: VR
 - **Files**: `trackedStaminaMul` (`vr_flatkick_server.cpp`) in every kick's, sweep's and stomp's cost; `slimelegs::kicking`, asked in
   `flatkick::press`; `vr_motion.cpp`. The low-stamina threshold reads the unscaled costs, as before.
 - **Tests**: `slimelegs_test.py 2 --costs` (tracked 3, 3, 4.5, 1.2; button 6, 2.4; refused, then working). Scene `foot_takes`.
+## elbowbend: the body's arms bend at the elbow (agent/elbowbend, 2026-12-27)
+
+- **The player**: a bent arm has an elbow: its point stays full on the outside, the crook folds, upper arm and forearm stay straight. Before, it
+  was a soft curve that got thin when bent far. Also on the flat-screen body, other players and dead players' dolls. A straight arm is as before.
+- **Why**: the skin went over from the upper arm's bone to the forearm's half and half over some 13 cm. Now within 5 cm of the joint, 3.7 cm
+  higher at the point than at the joint (`elbow_weights`, `ELBOW_*` in `make_vrbody.py`), with more rings there; shared by the four builds.
+- **How full**: the point's depth against the straight arm's, at 90 and 140 degrees: 0.71 and 0.34 before, at least 0.82 and 0.42 now.
+- **The hand's roll** starts below the joint as before; none of it above. The elbow bends about both bones' own axis, so its point can't slide.
+- **Armour**: the elbow's leather is pushed out where the bent elbow is, as the knee's (`Bridge::corner`, `vr_agarmor_shell.cpp`; players only).
+- **Dolls** made anew: 1610 vertices (1480), the count in `vr_ragdoll_rigs.cpp`.
+- **Tests**: `Misc/quakevr/vrbody_elbow_test.py` (no game). Scene `body_elbow`.
