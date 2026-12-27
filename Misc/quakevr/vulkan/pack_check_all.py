@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""pack_check_all.py -- pack_check.py's `all`: every program that the game makes today, in the prelude's form, packed for PC and Quest.
+"""pack_check_all.py -- compare the live list with the OpenGL inventory and test conversion of that inventory.
 
 The programs: the dump's (corpus.json and corpus/: what the running game handed to the driver, MAP_SHADERS.md) and those that no run
 made, put together here from that time's C sources. glsl_to_vk.py --prelude turns them into texts for pack.py.
@@ -54,7 +54,7 @@ def not_dumped(corpus, texts, out):
     c = shader_move.Mover(shader_move.Sources(REPO, WITH_TEXTS), shader_move.read_table(read(*shader_move.TABLE.split("/"))))
     add("in-tile grade", {"vert": texts(full, "vert"), "frag": c.value("Quake/vr/iw/gl_shaders_reload.c", "VR_InTileFragmentGLSL()")})
     add("dlss depth copy", {"comp": c.value("Quake/vr/vr_dlss.cpp", "depthCopyCs")})
-    add("depth readback", {"vert": c.value("Quake/vr/vr_glutil_gl.cpp", "depthBitsVs"), "frag": c.value("Quake/vr/vr_glutil_gl.cpp", "depthBitsFs")})
+    add("depth readback", {"vert": c.value("Quake/vr/vr_glutil.cpp", "depthBitsVs"), "frag": c.value("Quake/vr/vr_glutil.cpp", "depthBitsFs")})
     pair = {e: "#version 430\n" + c.value("Quake/thirdparty/imgui/imgui_impl_opengl3.cpp", f"{n}_shader_glsl_410_core") for e, n in (("vert", "vertex"), ("frag", "fragment"))}
     pair["vert"] = pair["vert"].replace("uniform mat4 ProjMtx", "layout(location = 0) uniform mat4 ProjMtx")
     pair["frag"] = pair["frag"].replace("uniform sampler2D Texture", "layout(binding = 0) uniform sampler2D Texture")
@@ -74,33 +74,40 @@ def load(dump):
     return corpus, texts
 
 
-# Listed in programs.txt, and made by no run that was dumped.
-NOT_DUMPED = {"alias min", "ambient sun volume fetch", "vr in-tile grade", "vr dlss depth copy", "readback depth bits", "imgui"}
+# These have no GL inventory entry. The remarks on hidden_area and picture describe their use.
+VULKAN_ONLY = {"hidden_area", "picture", "rain_splash", "envmap_average", "frame_generation_present"}
+
+# GL names in the list but absent from this corpus, including the lazy GL_WorldDecalRetroProgram(..., pdo=true).
+NOT_DUMPED = {"alias min", "ambient sun volume fetch", "vr in-tile grade", "vr dlss depth copy", "readback depth bits", "imgui",
+              "world pdo decal retro"}
 
 
-def check_list(out, dump, say):
-    """programs.txt with its commented-out programs in: it parses, and has every program the dump has, by name and defines."""
+def check_list(dump, say):
+    """Check all active declarations, then compare the GL families and their defines with the dump."""
     print("list")
     corpus, texts = load(dump)
-    lines = read("Quake", "shaders", "programs.txt").splitlines()
-    whole = [re.sub(r"^# ((    )?(program|axis|define|only|without) )", r"\1", line) for line in lines]
-    path = os.path.join(out, "list_programs.txt")
-    with open(path, "w", encoding="utf-8", newline="\n") as f:
-        f.write("\n".join(whole) + "\n")
-    lst = pack.List(path, "Quake/shaders/programs.txt")
+    path = "Quake/shaders/programs.txt"
+    lines = read(path).splitlines()
+    lst = pack.List(os.path.join(REPO, path), path)
     variants = {p.name: list(lst.variants(p)) for p in lst.programs}
-    say(not lst.errors, f"programs.txt with its commented lines in: {len(lst.programs)} programs, {sum(map(len, variants.values()))} with their axes, {sum(a != b for a, b in zip(lines, whole))} lines to uncomment"
+    say(not lst.errors, f"{path}: {len(lst.programs)} programs, {sum(map(len, variants.values()))} with their axes"
         + "".join("\n        " + e for e in lst.errors[:10]))
     from pack_check import headers_dir
     with open(os.path.join(headers_dir(), "qvk.h"), encoding="utf-8") as f:
-        clash = pack.name_clashes(lst, "Quake/shaders/programs.txt", f.read())
+        clash = pack.name_clashes(lst, path, f.read())
     say(not clash, "no name of them is one of qvk.h's" + "".join("\n        " + e for e in clash))
-    families = {}
+    families, missing = {}, []
     for p in lst.programs:
-        if p.name.startswith("forms_"):
+        if p.name.startswith(("forms_", "test_")) or p.name in VULKAN_ONLY:
             continue
-        for name in re.split(r", (?=vr )", whole[p.line - 1].split("   # ", 1)[1].strip()):
+        label = lines[p.line - 1].partition("#")[2].strip()
+        if not label:
+            missing.append(f"{path}:{p.line}: {p.name}")
+            continue
+        # Some particle names contain commas of their own.
+        for name in re.split(r",\s*(?=vr )", label):
             families.setdefault(name, []).append(p)
+    say(not missing, "GL family labels on all other programs" + "".join("\n        missing: " + m for m in missing))
     # What each program of the dump is made with: the defines in its name, a module's own at the head of its text. The settings aside.
     named = {d for p in lst.programs for d in [x[0] for x in p.defines] + [a.name for a in p.axes]}
     tokens = {t.split()[0] for p in corpus["programs"] for t in p["name"].partition("|")[2].split(";") if t.strip()}
@@ -124,18 +131,30 @@ def check_list(out, dump, say):
     say(set(dumped) - set(families) == set(), f"all {len(dumped)} names of the dump's programs are in it" + "".join("\n        not there: " + f for f in sorted(set(dumped) - set(families))))
     say(set(families) - set(dumped) == NOT_DUMPED, "and these, which no dump has: " + ", ".join(sorted(set(families) - set(dumped))))
     wrong, right = [], 0
-    for family, made in dumped.items():
+    spoken = {n for m in dumped.values() for d in m for n, _ in d}  # e.g. PARTICLE_FORM is in no dumped name
+    # GL_WorldDecalRetroProgram in vr/iw/gl_shaders_programs.c made this family lazily, so check its three forms from source.
+    expected = dict(dumped)
+    expected["world pdo decal retro"] = {frozenset({("OIT", "0"), ("DITHER", str(d)), ("MODE", "0"), ("PDO", "1")}) for d in range(3)}
+    for family, made in expected.items():
         have = []
-        for p in families.get(family, []):
+        programs = families.get(family, [])
+        for p in programs:
             for _, chosen, _ in variants[p.name]:
                 have.append(dict(pack.defines_of(p, chosen), **{a.name: str(chosen[a.name]) for a in p.axes}))
-        spoken = {n for m in dumped.values() for d in m for n, _ in d}  # (an axis of the list's own, such as PARTICLE_FORM, is in no dumped name)
+        if family == "clear indirect draw params":
+            # r_world.c passes LitCmds at dispatch time now. The cull/mark shader still needs both modes.
+            modes = {frozenset(), frozenset({("QVR_LITSPLIT", "1")})}
+            shared = (len(programs) == 1 and programs[0].name == "clear_indirect" and programs[0].only is None
+                      and programs[0].files == {"cs": "world/clear_indirect.comp"} and have == [{}])
+            say(made == modes and shared, "both GL clear modes map to one shared clear_indirect dispatch"
+                + ("" if made == modes and shared else f" (GL {made}, Vulkan {programs})"))
+            continue
         for want in made:
             if any({(k, v) for k, v in h.items() if k in spoken} == set(want) for h in have):
                 right += 1
             else:
                 wrong.append(f"{family}: " + "; ".join(" ".join(x) for x in sorted(want)))
-    say(not wrong, f"{right} different sets of defines in the dump: each is a combination of the axes there" + "".join("\n        not there: " + w for w in wrong[:20]))
+    say(not wrong, f"{right} matching define sets from the dump and the lazy PDO decal forms" + "".join("\n        not there: " + w for w in wrong[:20]))
 
 
 def check(out, dump, jobs, say, build, read_report, read_back):
@@ -172,6 +191,7 @@ def check(out, dump, jobs, say, build, read_report, read_back):
     say(r.returncode == 0, "glsl_to_vk.py --prelude: " + (said[-1] if said else "?"))
     if r.returncode:
         print("\n".join(said[:20]))
+        return
     with open(os.path.join(shaders, "programs.txt"), encoding="utf-8") as f:
         lines = f.read().splitlines()
     tile = [a for a, b in zip(lines, lines[1:]) if "QVR_TILE_READS" in b]

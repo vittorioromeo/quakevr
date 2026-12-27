@@ -8,9 +8,9 @@ forms   the texts in Quake/shaders for PC and Quest, textures from the table and
 faults  planted faults, one at a time: each is refused, with the file and the line
 c       qvk_programs.h as C11 and C++20, a struct that disagrees is refused by its assert; vk/vk_pack.c reads what pack.py wrote
 again   nothing changed: nothing done; one text changed: only its stages are compiled; what a second pack changed is found
-list    programs.txt with its commented-out programs in: every program of the game's dump is there, by its name and its defines
-all     every program of the game's dump (corpus.json) through glsl_to_vk.py --prelude and pack.py, for both platforms, and the forms
-        that no dump has; about five minutes
+list    the live Vulkan list against the historical OpenGL dump, by name and defines
+all     the historical OpenGL dump and extra source-derived programs through glsl_to_vk.py --prelude and pack.py for both platforms
+        (use forms for the current Vulkan shaders)
 list and all need --dump <the folder with corpus.json and corpus/>. Without a word: the first four, about 25 seconds.
 """
 import argparse
@@ -526,7 +526,7 @@ def main():
         again(out)
     import pack_check_all
     if "list" in what:
-        pack_check_all.check_list(out, args.dump, say)
+        pack_check_all.check_list(args.dump, say)
     if "all" in what:
         pack_check_all.check(out, args.dump, args.jobs, say, build, report, read_back)
     print(f"pack_check: {'PASSED' if not failed else f'FAILED, {len(failed)} wrong'} ({time.perf_counter() - start:.0f} s)")

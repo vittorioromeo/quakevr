@@ -463,6 +463,26 @@ def calls(text, name, change):
     return text
 
 
+def compact_varyings(stages, names):
+    """Keep the original interstage links but close gaps such as GL's out_prevclip at 29.
+    Vertex attributes and colour attachments have fixed locations and must stay put."""
+    links, used = [], set()
+    for ext, direction in (("vert", "out"), ("frag", "in")):
+        if ext not in stages:
+            continue
+        for v in stages[ext].varyings:
+            if v["dir"] != direction:
+                continue
+            loc = v["location"]
+            if loc is None:
+                loc = names[ext, direction, v["name"]]
+            links.append((v, loc))
+            used.update(range(loc, loc + locations_of(v["type"], v["count"])))
+    packed = {loc: i for i, loc in enumerate(sorted(used))}
+    for v, loc in links:
+        v["location"] = packed[loc]
+
+
 def to_prelude(texts):
     """texts: {ext: preprocessed GLSL}. Returns ({ext: a text for pack.py}, the program's defines, issues)."""
     stages = {e: Stage(e, t) for e, t in texts.items()}
@@ -470,6 +490,7 @@ def to_prelude(texts):
         scan(st)
     uniforms, _, _, issues = plan_uniforms(stages, 1 << 30)
     names, more = link_varyings(stages)
+    compact_varyings(stages, names)
     issues, defines = issues + more, []
     taking = {}  # functions that are handed samplers: name -> {argument: its types}. Two of one name for two types get two names
     for st in stages.values():

@@ -18,7 +18,7 @@ Options: --shaders <folder>       other texts (default Quake/shaders)
          --textures table|own     a block's textures from the table (default), or as samplers in a set of the draw's own, 3
          --settings constant|baked  the settings as a specialisation constant (default), or also a copy of the code for each `bake` word
          --report <json>          everything known of each program
-         --converted              the texts are glsl_to_vk.py --prelude's: the view's blocks 0 and 1 have several layouts there still
+         --converted              test the historical GL corpus, with its old view layouts and per-eye fields
          --jobs N, --force (compile all again)
 
 programs.txt (# starts a comment):
@@ -495,7 +495,7 @@ def members_of(t):
     return [n for m in t[2] for n in (m[0], *members_of(m[2]))] if t[0] == "s" else []
 
 
-def check_stage(s, bad, settings):
+def check_stage(s, bad, settings, converted=False):
     """The bindings against the prelude's, the textures against their fields. Errors go to bad(place, what). settings: programs.txt's."""
     info, place = s.info, s.text.place
     slots = {}
@@ -533,9 +533,12 @@ def check_stage(s, bad, settings):
         other = slots.setdefault((where, n), name)
         if other != name:
             bad(place(name), f"{shown}: {other} has that one")
-    for t in [b["type"] for b in info["bindings"] if b["what"] in ("uniform", "buffer") and not is_prelude(b["name"], b["set"], b["binding"])] + ([info["block"]["type"]] if info["block"] else []):
-        for name in sorted({*members_of(t)} & {*EACH_EYES}):
-            bad(place(name), f"{name}: each eye has its own, in the prelude's QvrEyes: use common/stereo_views.glsl's {name.removeprefix('Frame')}, or name another view's otherwise")
+    # The converted GL dump tests compilation only. It still carries the original per-eye
+    # copies, including those in draw blocks. Every live Vulkan variant must use QvrEyes.
+    if not converted:
+        for t in [b["type"] for b in info["bindings"] if b["what"] in ("uniform", "buffer") and not is_prelude(b["name"], b["set"], b["binding"])] + ([info["block"]["type"]] if info["block"] else []):
+            for name in sorted({*members_of(t)} & {*EACH_EYES}):
+                bad(place(name), f"{name}: each eye has its own, in the prelude's QvrEyes: use common/stereo_views.glsl's {name.removeprefix('Frame')}, or name another view's otherwise")
     fields = {f[0]: f for f in info["block"]["type"][2]} if info["block"] else {}
     for name, kinds in info["textures"]:
         if name not in s.text.textures:
@@ -1018,7 +1021,7 @@ def main(argv=None):
 
     done = [s for s in stages.values() if s.info]
     for s in done:
-        check_stage(s, bad, lst.settings)
+        check_stage(s, bad, lst.settings, args.converted)
     relaxed = [s for s in done if "QVR_MP" in s.text.words]
     if platform == "quest" and relaxed and not any(s.info["relaxed"] for s in relaxed):
         bad(shown(relaxed[0].text.name) + ":1", "QVR_MP is in the texts and no value is RelaxedPrecision")
