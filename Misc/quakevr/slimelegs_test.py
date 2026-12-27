@@ -269,10 +269,9 @@ def run(agent, mode, slow=False, weapon=False, record=False, stretch=False, cost
     if stretch:
         targets = re.findall(r'ankle target ([\d.]+) m horizontal ([\d.]+) m high, stretch ([\d.]+)', out)
         assert [i for i, a in events] == ['19'], events
-        # cm off, away from the joints and at them: the default build within 1, the others 1.2, the longest stretch 2.
+        # cm off, away from the joints and at them, at every stretch and in every build.
         worst = [tuple(map(float, w)) for w in re.findall(r'legshape: 6 parts, worst ([\d.]+) cm, at the joints ([\d.]+) cm', out)]
-        limits = [(1, 3), (1, 3), (2, 5), (1.2, 3), (1.2, 3), (1.2, 3), (1.2, 3)]
-        assert len(worst) == 7 and all(w <= l and k <= m for (w, k), (l, m) in zip(worst, limits)), worst
+        assert len(worst) == 7 and all(w <= 1 and k <= 3 for w, k in worst), worst
         assert len(targets) == 6 and 'slimedone' in out and 'Host_Error' not in out
         for j, scale in enumerate((1, 1.1, 1.25)):
             assert tuple(map(float, targets[j*2])) == (0, 0, 1), targets
