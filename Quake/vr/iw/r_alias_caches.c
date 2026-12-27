@@ -49,6 +49,8 @@ typedef struct {
 	float		model_matrix[16];
 	float		bounds_matrix[16];
 	int			instok;		// inst and the swing rows kept (vr_shadow_setup_share)
+	unsigned	boxserial, boxgen; // nonzero serial: boxmins/maxs already transformed for this pose
+	int			boxcount;
 	const float	*boxbones;	// a posed caster's box (R_AliasPosedBox) and the bone matrices it is of (NULL: none)
 	vec3_t		boxmins, boxmaxs;
 	int			smoothfirst;	// its swing rows: where they are kept (VR_AnimSmoothKeep), how many, where they were in the batch
@@ -123,6 +125,7 @@ static aliasdepthentry_t *R_AliasDepthSlot (const entity_t *e, qboolean *hit)
 		if (s->gen != aliasdepthgen)
 		{
 			s->gen = 0; // claimed below once set up
+			s->boxserial = 0;
 			return s;
 		}
 		if (s->ent == e)

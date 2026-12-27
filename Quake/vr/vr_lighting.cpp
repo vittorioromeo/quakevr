@@ -76,6 +76,7 @@
 
 #include "Zancle/Algorithm/AnyOf.hpp"
 #include "Zancle/Algorithm/Sort.hpp"
+#include "Zancle/Base/Assert.hpp"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/Memset.hpp"
@@ -425,9 +426,29 @@ struct IndirectCommand
     uint32_t baseInstance;
 };
 
+// Shared only by the dynamic lights of one renderAll. Keep the visible list's order (including ties in
+// the batch sort). Pose classification and ordinary bounds are lazy: most models can miss every light.
+struct AliasCandidate
+{
+    entity_t* e;
+    float     reach;
+    int       selfLevel; // 0: world model, 1: body, 2: other view entity
+    int       posed{-1}; // ordinary pose only, never the light's shadow bones
+    bool      boxed{};
+    vec3_t    mins{}, maxs{};
+};
+
+struct AliasCandidates
+{
+    bool                        collected{};
+    za::Vector<AliasCandidate>  all;
+    za::Vector<AliasCandidate*> selected; // parallel to aliasCasters for this light
+};
+
 // A shadow map's draw's buffers (the main thread).
 struct CasterScratch
 {
+    AliasCandidates             dynamicAliases;
     za::Vector<glm::mat4>       brushModels; // the brush casters' model matrices
     za::Vector<entity_t*>       faceCasters; // the alias casters drawn in this face (layered: in their faces)
     za::Vector<unsigned char>   posed;       // whether each alias caster is posed by bones
@@ -439,17 +460,32 @@ struct CasterScratch
     za::Vector<IndirectCommand> commands;    // and commands
     auto                        members()
     {
-        return qvr::mem::list(brushModels, faceCasters, posed, layered, holey, holeyBits, draws, entries, commands);
+        return qvr::mem::list(dynamicAliases.collected,
+                              dynamicAliases.all,
+                              dynamicAliases.selected,
+                              brushModels,
+                              faceCasters,
+                              posed,
+                              layered,
+                              holey,
+                              holeyBits,
+                              draws,
+                              entries,
+                              commands);
     }
 };
 mem::Scratch<CasterScratch> casterScratch{"shadow casters"};
 
-bool touches(const entity_t* e, const glm::vec3& light, float radius)
+float modelReach(const entity_t* e)
 {
     const glm::vec3 lo{e->model->mins[0], e->model->mins[1], e->model->mins[2]};
     const glm::vec3 hi{e->model->maxs[0], e->model->maxs[1], e->model->maxs[2]};
-    const float     r = za::max(glm::length(lo), glm::length(hi)) * VR_EntityScale(e);
-    return glm::distance(geom::vec(e->origin), light) < radius + r;
+    return za::max(glm::length(lo), glm::length(hi)) * VR_EntityScale(e);
+}
+
+bool touches(const entity_t* e, const glm::vec3& light, float radius)
+{
+    return glm::distance(geom::vec(e->origin), light) < radius + modelReach(e);
 }
 
 // Whether the box lo..hi comes within `radius` of `p`.
@@ -596,45 +632,81 @@ void collectGroups(const glm::vec3& light, float radius)
 // bounds don't include: they are tested with a wider sphere here and in each face (renderLight).
 float viewEntityReach(const entity_t* e)
 {
-    const glm::vec3 lo{e->model->mins[0], e->model->mins[1], e->model->mins[2]};
-    const glm::vec3 hi{e->model->maxs[0], e->model->maxs[1], e->model->maxs[2]};
-    return za::max(glm::length(lo), glm::length(hi)) * VR_EntityScale(e) * 2.f + 16.f;
+    return modelReach(e) * 2.f + 16.f;
 }
 
-void collectAliases(const glm::vec3& light, float radius, int ownEntity, bool self, bool bothRooms = false)
+void collectAliases(const glm::vec3& light,
+                    float            radius,
+                    int              ownEntity,
+                    bool             self,
+                    bool             bothRooms = false,
+                    AliasCandidates* shared    = nullptr)
 {
+    ZA_ASSERT(!shared || !bothRooms);
     aliasCasters.clear();
+    if (shared)
+    {
+        shared->selected.clear();
+    }
     const int selfCasters = self ? static_cast<int>(vr_shadow_self.value) : 0;
     if (!r_drawentities.value && !bothRooms)
     {
         return;
     }
-    for (int i = 0; i < cl_numvisedicts; i++)
+    const entity_t* owner = &cl_entities[ownEntity];
+    if (!shared || !shared->collected)
     {
-        entity_t* e = cl_visedicts[i];
-        if (!e->model || VR_EntityModelStale(e) || e->model->type != mod_alias || (e->model->flags & MOD_NOSHADOW) ||
-            e->alpha != ENTALPHA_DEFAULT || e == &cl_entities[ownEntity])
+        for (int i = 0; i < cl_numvisedicts; i++)
         {
-            continue;
-        }
-        if (VR_IsViewEntity(e))
-        {
-            if (view::cloneSource(e))
-            {
-                continue; // the body's mirror image (vr_bodyclone.cpp): drawn only
-            }
-            const bool body = modelmeta::has(e->model, modelmeta::Trait::ContainsBody);
-            if (selfCasters <= 0 || (selfCasters == 1 && !body) ||
-                glm::distance(geom::vec(e->origin), light) > radius + viewEntityReach(e))
+            entity_t* e = cl_visedicts[i];
+            if (!e->model || VR_EntityModelStale(e) || e->model->type != mod_alias ||
+                (e->model->flags & MOD_NOSHADOW) || e->alpha != ENTALPHA_DEFAULT)
             {
                 continue;
             }
+            int level = 0;
+            if (VR_IsViewEntity(e))
+            {
+                if (view::cloneSource(e))
+                {
+                    continue; // the body's mirror image (vr_bodyclone.cpp): drawn only
+                }
+                level = modelmeta::has(e->model, modelmeta::Trait::ContainsBody) ? 1 : 2;
+            }
+            if (shared)
+            {
+                // Even this light's owner and excluded view models can cast into a later light.
+                shared->all.pushBack({e, level ? viewEntityReach(e) : modelReach(e), level});
+            }
+            else if (e != owner && (!level || selfCasters >= level))
+            {
+                if (level ? glm::distance(geom::vec(e->origin), light) > radius + viewEntityReach(e)
+                          : !touches(e, light, radius))
+                {
+                    continue;
+                }
+                aliasCasters.pushBack(e);
+            }
         }
-        else if (!touches(e, light, radius))
+    }
+    if (shared)
+    {
+        shared->collected = true;
+        for (AliasCandidate& c : shared->all)
         {
-            continue;
+            if (c.e == owner || (c.selfLevel && selfCasters < c.selfLevel))
+            {
+                continue;
+            }
+            // The original view sphere includes its boundary, touches() excludes it.
+            const float distance = glm::distance(geom::vec(c.e->origin), light);
+            if (c.selfLevel ? distance > radius + c.reach : !(distance < radius + c.reach))
+            {
+                continue;
+            }
+            aliasCasters.pushBack(c.e);
+            shared->selected.pushBack(&c);
         }
-        aliasCasters.pushBack(e);
     }
     // The camera's list has been culled to one room. Virtual-light shadows need blockers on both path segments.
     if (bothRooms)
@@ -840,19 +912,21 @@ bool layeredShadows()
 // reaches by the same tests a face at a time makes (R_CullModelForEntity on the face's frustum, the view entities'
 // wider sphere, the posed ones in every face), set up once (lerp, matrices, bones); the holey-skinned ones (their
 // fragment shader's alpha test) a face at a time after.
-void drawLayered(AtlasPass&        pass,
-                 const glm::vec3&  light,
-                 float             radius,
-                 const ShadowView* views,
-                 int               numViews,
-                 float             size,
-                 za::SizeT         worldCount,
-                 bool              brushes,
-                 bool              aliases,
-                 unsigned*         faceMask,
-                 const glm::vec4&  plane,
-                 qvk_range         ibuf,
-                 bool              clipped)
+void drawLayered(
+    AtlasPass&        pass,
+    const glm::vec3&  light,
+    float             radius,
+    const ShadowView* views,
+    int               numViews,
+    float             size,
+    za::SizeT         worldCount,
+    bool              brushes,
+    bool              aliases,
+    unsigned*         faceMask,
+    const glm::vec4&  plane,
+    qvk_range         ibuf,
+    bool              clipped,
+    AliasCandidates*  shared)
 {
     qvk_rect       rects[6]{};
     CasterScratch& cs = casterScratch;
@@ -963,11 +1037,21 @@ void drawLayered(AtlasPass&        pass,
             // Posed casters are culled later against their animated bounds.
             if (!cs.posed[i])
             {
-                bits              = 0;
-                const bool  view  = VR_IsViewEntity(e);
-                const float reach = view ? viewEntityReach(e) : 0.f;
-                vec3_t      mins, maxs;
-                R_GetEntityBounds(e, mins, maxs);
+                bits                  = 0;
+                AliasCandidate* c     = shared ? shared->selected[i] : nullptr;
+                const bool      view  = c ? c->selfLevel != 0 : VR_IsViewEntity(e) != 0;
+                const float     reach = view ? (c ? c->reach : viewEntityReach(e)) : 0.f;
+                vec3_t          localMins, localMaxs;
+                float*          mins = c ? c->mins : localMins;
+                float*          maxs = c ? c->maxs : localMaxs;
+                if (!c || !c->boxed)
+                {
+                    R_GetEntityBounds(e, mins, maxs);
+                    if (c)
+                    {
+                        c->boxed = true;
+                    }
+                }
                 for (int face = 0; face < numViews; face++)
                 {
                     if ((visible & (1u << face)) && (!view || sphereInView(planes[face], e->origin, reach)) &&
@@ -992,7 +1076,7 @@ void drawLayered(AtlasPass&        pass,
             }
             else
             {
-                cs.layered.pushBack({e, static_cast<unsigned char>(bits), cs.posed[i]});
+                cs.layered.pushBack({e, static_cast<unsigned char>(bits), cs.posed[i], numViews == 6});
             }
         }
         // By model and posed state: depth-only opaque casters bind no skin textures, so all skins of the same model
@@ -1055,7 +1139,8 @@ void renderLight(AtlasPass&        pass,
                  bool              brushes,
                  bool              aliases,
                  unsigned*         faceMask = nullptr,
-                 const glm::vec4*  clip     = nullptr)
+                 const glm::vec4*  clip     = nullptr,
+                 AliasCandidates*  shared   = nullptr)
 {
     const glm::vec4 plane = clip ? *clip : glm::vec4{0.f, 0.f, 0.f, 1.f};
     R_AliasShadowClip(clip ? &plane[0] : nullptr);
@@ -1088,10 +1173,21 @@ void renderLight(AtlasPass&        pass,
     // model's bounds); each face gets them all.
     za::Vector<entity_t*>&     faceCasters = casterScratch.faceCasters;
     za::Vector<unsigned char>& posed       = casterScratch.posed;
+    ZA_ASSERT(!shared || shared->selected.size() == aliasCasters.size());
     posed.resize(aliasCasters.size());
     for (za::SizeT i = 0; aliases && i < aliasCasters.size(); i++)
     {
+        AliasCandidate* c = shared ? shared->selected[i] : nullptr;
+        if (c && c->posed >= 0)
+        {
+            posed[i] = static_cast<unsigned char>(c->posed);
+            continue;
+        }
         posed[i] = VR_AliasBonePoses(aliasCasters[i], nullptr) != 0;
+        if (c)
+        {
+            c->posed = posed[i];
+        }
     }
     avatar::shadowLight(light); // your body's head in this light's shadow (vr_shadow_head)
     worldHoles = worldCount && holesNear(light, radius);
@@ -1103,7 +1199,7 @@ void renderLight(AtlasPass&        pass,
     const bool layered = layeredShadows();
     if (layered)
     {
-        drawLayered(pass, light, radius, views, numViews, size, worldCount, brushes, aliases, faceMask, plane, ibuf, clip != nullptr);
+        drawLayered(pass, light, radius, views, numViews, size, worldCount, brushes, aliases, faceMask, plane, ibuf, clip != nullptr, shared);
     }
     for (int face = 0; !layered && face < numViews; face++) // a face at a time (vr_shadow_layered 0, or no extension)
     {
@@ -2551,6 +2647,7 @@ extern "C" void VR_ShadowMaps_Frame(const r_view_t* round, int count)
             requests.pushBack({slot.size, &slot.origin, &slot.size, slot.spot ? 1.f : 3.f, slot.spot ? 1.f : 2.f});
         }
     }
+    const bool multipleDlights = requests.size() > 1;
     for (MapSlot& s : mapSlots)
     {
         if (s.light >= 0 && s.hasCasters)
@@ -2749,6 +2846,12 @@ extern "C" void VR_ShadowMaps_Frame(const r_view_t* round, int count)
         profile::begin("dlight shadows", true);
         pickGrassLights(viewCtx, history.slots, eye);
         const bool ropesNear = pickRopeLights(viewCtx, history.slots);
+        AliasCandidates* shared = multipleDlights && setupCacheOn && layeredShadows() ? &casterScratch.dynamicAliases : nullptr;
+        if (shared)
+        {
+            shared->collected = false;
+            shared->all.clear();
+        }
         // Dynamic lights: the world, doors and lifts, and models.
         for (int i = 0; i < MAX_DLIGHTS; i++)
         {
@@ -2791,10 +2894,12 @@ extern "C" void VR_ShadowMaps_Frame(const r_view_t* round, int count)
             collectAliases(center,
                            reach,
                            l.key > 0 && l.key < viewCtx.client().num_entities ? l.key : 0,
-                           l.key != viewCtx.client().viewentity);
+                           l.key != viewCtx.client().viewentity,
+                           false,
+                           shared);
             profile::end();
             profile::end();
-            renderLight(pass, p, l.radius, views, numViews, slot.size, worldCount, true, true);
+            renderLight(pass, p, l.radius, views, numViews, slot.size, worldCount, true, true, nullptr, nullptr, shared);
             if (grassLights[i])
             {
                 grass::shadowLightBegin(eye);

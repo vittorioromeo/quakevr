@@ -261,6 +261,16 @@ static qboolean R_AliasPosedBox (entity_t *e, aliashdr_t *hdr, const float model
 			if (kept->hdr == hdr && kept->gen == gen && kept->serial == serial && kept->numbones == numbones)
 			{
 				R_AliasPosedTally (e->model, hdr->numbones, 0);
+				// Same pass, entity, model and frame (R_AliasDepthSlot), same pose and bind box.
+				// Ask for the light's serial every time: a head or plate can change with the light.
+				if (cached && cachehit && cached->boxserial == serial && cached->boxgen == gen &&
+					cached->boxcount == numbones && !(perf & 32768))
+				{
+					cached->boxbones = NULL; // as on the serial hit through the transform below
+					VectorCopy (cached->boxmins, mins);
+					VectorCopy (cached->boxmaxs, maxs);
+					return true;
+				}
 				if (perf & 32768)
 				{
 					numbones = aliasdepth ? VR_AliasShadowBonePoses (e, &bones) : VR_AliasBonePoses (e, &bones);
@@ -327,6 +337,9 @@ through:
 	if (cached)
 	{
 		cached->boxbones = bones;
+		cached->boxserial = kept ? serial : 0;
+		cached->boxgen = gen;
+		cached->boxcount = numbones;
 		VectorCopy (mins, cached->boxmins);
 		VectorCopy (maxs, cached->boxmaxs);
 	}
@@ -359,6 +372,25 @@ static unsigned char R_AliasFacesOf (unsigned char faces, const vec3_t mins, con
 		int outside[4] = {0, 0, 0, 0};
 		if (!(faces & (1u << f)))
 			continue;
+		// On a cube face, x, y and w each depend on a different axis. The two opposite
+		// corners give both endpoints for each. Either x or y endpoint can occur with
+		// the larger w. Keep the original operation order and strict side comparisons.
+		if (aliasfaces->cube)
+		{
+			float x[2], y[2], w[2], farw;
+			for (k = 0; k < 2; k++)
+			{
+				const float *p = k ? maxs : mins;
+				x[k] = m[0] * p[0] + m[4] * p[1] + m[8] * p[2] + m[12];
+				y[k] = m[1] * p[0] + m[5] * p[1] + m[9] * p[2] + m[13];
+				w[k] = m[3] * p[0] + m[7] * p[1] + m[11] * p[2] + m[15];
+			}
+			farw = w[0] > w[1] ? w[0] : w[1];
+			if (!((x[0] < -farw && x[1] < -farw) || (x[0] > farw && x[1] > farw) ||
+				  (y[0] < -farw && y[1] < -farw) || (y[0] > farw && y[1] > farw)))
+				out |= (unsigned char) (1u << f);
+			continue;
+		}
 		for (k = 0; k < 8; k++)
 		{
 			float p[3], x, y, w;
