@@ -1,0 +1,8 @@
+# leg_strikes: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". Tracked legs (SlimeVR, docs/vr-port/SLIMEVR.md).
+title Tracked legs: a grunt right in front to kick, sweep and step around
+map vrtesthall
+start 0 -288 25 90
+god
+notarget
+cvar vr_bodytrack_slime_kicks 1
+spawn "Grunt" 44 0

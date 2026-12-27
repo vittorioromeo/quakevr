@@ -422,6 +422,9 @@ int gesture(Session& s, Leg& l, float dt, double now, bool allowed, float yaw, f
     s.push              = rotate(glm::normalize(hit.velocity), head) * (hit.power * 8.f);
     s.target            = rotate(ankleUnits(l), yaw);
     s.target.z = hit.kind == StrikeImpulse::stomp ? 2.f : 3.f + za::max(0.f, s.target.z - s.drop * units::metresToUnits());
+    if (hit.kind == StrikeImpulse::sweep) // (at the legs, however high a hip out of line puts the foot)
+        s.target.z = za::min(s.target.z, 14.f);
+    s.target += rotate(hit.lead, head) * units::metresToUnits();
     // Offset from hip centre to ankle and toe.
     s.target += rotate(V{0.f, &l == s.legs ? 4.f : -4.f, 0.f}, head);
     if (r > 0.08f)

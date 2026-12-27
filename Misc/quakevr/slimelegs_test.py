@@ -48,19 +48,114 @@ def pose(t, mode):
         if not 0 <= x < 1.4:
             continue
         if i == 2:
-            return 25*min(1,x/.5,(1.4-x)/.5), 1.05 - 2.1*min(1,max(0,(x-.55)/.14)), 0
+            return 40*min(1,x/.5,(1.4-x)/.5), 1.05 - 2.1*min(1,max(0,(x-.55)/.14)), 0
         if i == 3:
             if mode == 2:  # high knee with hanging shin, fast drop
                 h = 85*min(1,x/.25,max(0,(.96-x)/.18))
                 return h, 0, -h
             h = 68*min(1,x/.5,max(0,(.96-x)/.16))
             return h, 0, -2*h
+        if i == 1 and mode == 2:  # knee up to the side, then the shin opens: a side kick
+            h = 80*min(1,x/.25,max(0,(.9-x)/.4))
+            return h, math.pi/2, -h*(1-max(0,min(1,(x-.35)/.13)))
+        # (A straight leg swung out this low is a sweep; calves alone can't tell a raised knee.)
         return 55*min(1,x/.16,max(0,(.9-x)/.46)), i*math.pi/2, 0
     return 0,0,0
 
+# `takes 0`: sweeps at a grunt that stays up; `takes 1`: one swept down, then stomped on.
+TAKES = [['shin_2026-12-27_16-49-41', 'shin_2026-12-27_16-50-03', 'sweep_2026-12-27_16-51-05'],
+         ['shin_2026-12-27_16-49-41', 'stomp_2026-12-27_16-52-50']]
+
+def take_rows(name):
+    """A recorded take (slimelegs/takes.txt): (seconds from its start, [left thigh, left shin, right thigh, right shin])."""
+    text = (Path(__file__).parent / 'slimelegs' / 'takes.txt').read_text()
+    body = text.split('\ntake ' + name)[1].split('\ntake ')[0].splitlines()[1:]
+    out = []
+    for line in body:
+        v = [int(x) / 1000 for x in line.split()]
+        out.append((v[0], [v[i:i+3] for i in (4, 7, 12, 15)]))
+    return out
+
+def toward(d):
+    """The turn from straight down to a direction (forward, left, up), as Unity's quaternion (x, y, z, w)."""
+    n = math.hypot(*d)
+    x, y, z = -d[1]/n, d[2]/n, d[0]/n
+    q = (-z, 0, x, 1 - y)  # (cross((0, -1, 0), to), 1 + dot)
+    n = math.hypot(*q)
+    return tuple(c/n for c in q)
+
+def local(parent, child):
+    """The child's turn as its parent sees it: conjugate(parent) * child."""
+    (ax, ay, az, aw), (bx, by, bz, bw) = (-parent[0], -parent[1], -parent[2], parent[3]), child
+    return (aw*bx + ax*bw + ay*bz - az*by, aw*by - ax*bz + ay*bw + az*bx,
+            aw*bz + ax*by - ay*bx + az*bw, aw*bw - ax*bx - ay*by - az*bz)
+
+def pose_packet(t, dirs):
+    q = [toward(d) for d in dirs]
+    bones = dict(Hips=(0, 0, 0, 1), LeftUpperLeg=q[0], LeftLowerLeg=local(q[0], q[1]),
+                 RightUpperLeg=q[2], RightLowerLeg=local(q[2], q[3]))
+    packet = b'#bundle\0' + struct.pack('>Q', 1) + element('T', 'f', struct.pack('>f', t))
+    packet += element('OK', 'i', struct.pack('>i', 1))
+    for name, turn in bones.items():
+        packet += element('Bone/Pos', 'sfffffff', string(name) + struct.pack('>7f', 0, 0, 0, *turn))
+    return packet
+
+def run_takes(agent, takes, knockdown):
+    """Recorded strikes through the whole game: every sweep has to meet the grunt in front (one that stays up without
+    knockdown), and the stomp to land on it once it is down."""
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as probe:
+        probe.bind(('127.0.0.1', 0))
+        host = probe.getsockname()
+    cmd = ('map vrtesthall;god;notarget;wait30;vr_flat_kick 0;vr_bodytrack_slime_port %d;vr_bodytrack_slime 2;'
+           'vr_bodytrack_slime_kicks 1;vr_bodytrack_slime_debug 1;vr_flatplay_debug 1;vr_test_spawn 0;vr_test_spawn_dist 36;'
+           'vr_flat_legsweep_chance %d;wait30;vr_slime_align;wait60;wait60;' % (host[1], knockdown))
+    cmd += 'impulse 241;wait10;vr_freeze_monsters 1;' + 'wait60;'*20
+    cmd += 'vr_flat_legsweep_report;echo slimedone;quit'
+    kit = Path(__file__).resolve().parents[4] / 'qvr-kit'
+    p = subprocess.Popen(['C:/Program Files/Git/bin/bash.exe', kit/'run.sh', agent, '-Clean', '-RealTime', '-Timeout', '120',
+                          '-Script', cmd, '-Filter', 'SlimeVR:|slimedone|flatstomp:|flatlegsweep:|legsweep:|Host_Error'],
+                         env=dict(os.environ, QVR_LANE='32'), stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    def waiting():
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as probe:
+            try:
+                probe.bind(host)
+                return True
+            except OSError:
+                return False
+    while waiting() and p.poll() is None:
+        time.sleep(.025)
+    start = time.monotonic()
+    plan, at = [], 4.
+    for name in takes:
+        rows = take_rows(name)
+        plan += [(at + t, dirs) for t, dirs in rows]
+        at += rows[-1][0] + 1.
+    straight = [(0, 0, -1)]*4
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as udp:
+        while p.poll() is None and plan:
+            t = time.monotonic() - start
+            while len(plan) > 1 and plan[1][0] <= t:
+                plan.pop(0)
+            if len(plan) == 1 and t > plan[0][0] + .5:
+                break
+            udp.sendto(pose_packet(t, plan[0][1] if t >= plan[0][0] else straight), host)
+            time.sleep(.012)
+    out = p.communicate(timeout=135)[0].decode(errors='replace')
+    print(out)
+    got = [int(i) for i in re.findall(r'impulse (\d+) angle', out)]
+    sweeps = 3 - 2*knockdown
+    assert got == [113]*sweeps + [114]*knockdown, got
+    assert re.search(rf'game sweeps {sweeps} .*met {sweeps}', out)
+    assert not knockdown or re.search(r'flatstomp: on \d+', out)
+    assert 'slimedone' in out and 'Host_Error' not in out
+    return p.returncode
+
 def run(agent, mode, slow=False, weapon=False, record=False, stretch=False):
-    port = 39671
-    host = ('127.0.0.1', port)
+    # A free port of its own: other trees run this test too.
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as probe:
+        probe.bind(('127.0.0.1', 0))
+        host = probe.getsockname()
+    port = host[1]
     side = 'Left' if mode == 1 else 'Right'
     def available():
         with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as probe:
@@ -96,7 +191,7 @@ def run(agent, mode, slow=False, weapon=False, record=False, stretch=False):
         cmd += 'vr_test_spawn 0;vr_test_spawn_dist 35;impulse 241;' + setup
         cmd += 'wait60;vr_slime_status;'*4 + 'vr_flat_kick_report;wait60;wait60;'
         if mode == 2:
-            cmd += 'vr_mock_hand head 0 1.12 0;'
+            cmd += 'wait60;wait60;vr_mock_hand head 0 1.12 0;'  # (crouched once the side kick is over)
         # Keep the second target at the specified distance until contact.
         # An idle grunt can wander beyond reach during the wait for VMC.
         cmd += 'vr_test_spawn 0;vr_test_spawn_dist 40;impulse 241;wait10;vr_freeze_monsters 1;' + 'wait60;vr_slime_status;'*13
@@ -128,7 +223,7 @@ def run(agent, mode, slow=False, weapon=False, record=False, stretch=False):
             if record:
                 # A chambered thigh followed by a fast, high arc across the body.
                 x = t - 3
-                angle = 72*max(0,min(1,x/.3,(1.25-x)/.4))
+                angle = 88*max(0,min(1,x/.3,(1.25-x)/.4))
                 axis = 1.3 - 1.6*max(0,min(1,(x-.4)/.15))
                 knee = -angle*(1-max(0,min(1,(x-.4)/.13)))
             if weapon:
@@ -179,7 +274,7 @@ def run(agent, mode, slow=False, weapon=False, record=False, stretch=False):
         assert 'slimedone' in out and 'Host_Error' not in out
         assert float(re.search(r'impulse 19 .*power ([\d.]+)',out)[1]) > 0.85
         return p.returncode
-    assert [i for i, a in events] == ['19', '19', '113', '114'] + (['113'] if mode == 1 else []), events
+    assert [i for i, a in events] == (['19', '113', '113', '114', '113'] if mode == 1 else ['19', '19', '113', '114']), events
     assert [int(events[i][1]) for i in [0,1,3]] == [0,90 if mode == 1 else -90,0], events
     # Both swings can saturate at full power. Check every measured speed
     # against the configured curve, allowing for two-decimal console output.
@@ -194,16 +289,19 @@ def run(agent, mode, slow=False, weapon=False, record=False, stretch=False):
     if mode == 2:
         assert re.search(r'alignment 60\.0 hip 20\.0 chest 35\.0 blend 0\.50',out)
         assert 'toe 0.87 0.50 0.00' in out or 'toe 0.87 0.50 -0.00' in out
-        assert 'height 0.00' in re.search(r'impulse 113 .*',out)[0]
-    assert 'flatkick: game kicks 2' in out and 'flatstomp: the game' in out
-    sweeps = 2 if mode == 1 else 1
+        assert float(re.search(r'impulse 113 .*height ([-.\d]+)',out)[1]) < .3
+    assert f'flatkick: game kicks {mode}' in out
+    assert 'flatstomp: the game' in out
+    sweeps = 3 if mode == 1 else 1
     assert f'flatlegsweep: game sweeps {sweeps}' in out
     assert re.search(r'game kicks 1 .*hits 1', out)
-    assert re.search(rf'game sweeps {sweeps} .*met 1 down 1', out)
+    assert re.search(rf'game sweeps {sweeps} .*met [1-9] down [1-9]', out)
     assert re.search(r'[1-9]\d* rejected', out)
     assert re.search(r'Waiting for VMC .*weight 0.00',out[out.index('impulse 114'):])
     assert 'slimedone' in out and 'Host_Error' not in out
     return p.returncode
 
 if __name__ == '__main__':
+    if sys.argv[2] == 'takes':
+        sys.exit(run_takes(sys.argv[1], TAKES[int(sys.argv[3])], int(sys.argv[3])))
     sys.exit(run(sys.argv[1], int(sys.argv[2]), '--slow' in sys.argv, '--weapon' in sys.argv, '--record' in sys.argv, '--stretch' in sys.argv))

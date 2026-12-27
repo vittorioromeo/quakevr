@@ -40,6 +40,7 @@ constexpr float extendTime  = 0.05f; // s a strike may still gain height
 constexpr float gainTime    = 0.12f; // and speed
 constexpr float slowing     = 0.85f; // or till it is down to this share of its best speed
 constexpr float heightAhead = 0.03f; // s: the height is judged where the foot will be
+constexpr float landAhead   = 0.05f; // s: and a kick lands there, still on its way out and up as it is recognised
 
 constexpr float stompTop  = 0.22f; // a stomp's foot was up at least this far over the standing foot, m
 constexpr float stompKnee = 0.18f; // by its knee, up so far: a heel flicked back and let down is none
@@ -130,15 +131,26 @@ bool feed(Foot& foot, const Sample& in, const Settings& settings, Strike& out)
     {
         const float full  = za::max(settings.fullSpeed, settings.speed + 0.1f);
         const float power = 0.55f + za::clamp((speed - settings.speed) / (full - settings.speed), 0.f, 1.f);
-        out               = Strike{.kind     = kind,
-                                   .at       = pos,
-                                   .velocity = velocity,
-                                   .speed    = speed,
-                                   .power    = power,
-                                   .lateral  = foot.fastLateral,
-                                   .height   = height};
-        foot.armed        = false;
-        foot.swinging     = true;
+        // A kick's foot still goes on, no further from the hip than the leg is long.
+        V lead{0.f};
+        if (kind == StrikeImpulse::kick)
+        {
+            constexpr V hip{0.f, 0.f, 2.f * boneLength};
+            lead = turned(V{foot.velocity.x, foot.velocity.y, za::max(0.f, foot.velocity.z)}, in.toHead) * landAhead;
+            const V     leg  = pos + lead - hip;
+            const float most = za::max(2.f * boneLength, glm::length(pos - hip));
+            lead             = hip + leg * za::min(1.f, most / za::max(glm::length(leg), 0.01f)) - pos;
+        }
+        out           = Strike{.kind     = kind,
+                               .at       = pos,
+                               .lead     = lead,
+                               .velocity = velocity,
+                               .speed    = speed,
+                               .power    = power,
+                               .lateral  = foot.fastLateral,
+                               .height   = height};
+        foot.armed    = false;
+        foot.swinging = true;
         return true;
     };
 

@@ -55,7 +55,7 @@ struct Foot
 struct Strike
 {
     StrikeImpulse kind{};
-    glm::vec3     at{}, velocity{};
+    glm::vec3     at{}, lead{}, velocity{}; // lead: from there to where a kick lands
     float         speed{}, power{}, lateral{}, height{};
 };
 
