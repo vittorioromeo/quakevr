@@ -5766,7 +5766,7 @@ Headset A/B only; no code changed. Scripts and logs' tables: `review/mixworkers/
 - **Against the pass before grassblast** (mixstall's R, 3 launches): T2's blast blocks are the same within the
   spread (hole 432 / 223 / 123 against 484 / 233 / 121, frame period 29.0 / 24.7 / 19.5 against 28.9 / 25.9 / 18.8,
   join 0.02 / 0.06 / 0.02 against 0.00 / 0.02 / 0.01). e1m1's `sound` max of about 2 ms is still there in every variant.
-- **Headset.** The Quest 3 only (serial 2G0YC1ZF7L01NQ, its model checked by every script; -s on every adb command
+- **Headset.** The Quest 3 only (its model checked by every script; -s on every adb command
   from the second session on, when the Quest Pro came into use for PC VR; before that it was the only device adb listed). Given back as it was: see the report.
 
 ## unfocusedfps (posebake): the game window's frame rate when it isn't focused, a setting
