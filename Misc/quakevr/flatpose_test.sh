@@ -148,18 +148,18 @@ check $(awk -v a="$h0" -v b="$h1" -v c="$k1" -v l="$(awk -v o="${eyeOwn:-0}" 'BE
 # hipfire -- a shot at a knight 64 away, one at a knight 300 away, and one at the wall. vr_debug_shots' line says where the
 # server's shot left from and along what; the last flataim: line says what the crosshair was on. Then the control: the first
 # aim's offsets with vr_flat_aim_point 0, a shot along the view, at the knight at 64.
-# Two things keep it the same every run (2026-11-09): the shots come from the reserve (vr_flat_reload 0, put back at the
+# Two things keep it the same every run (2026-11-09): the shots come from the reserve (vr_reload_mode 0, put back at the
 # end): with the clips of 2026-11-08 the shotgun's 8 ran dry before the hipfire wall and the control, which never fired;
 # and the look is 3.5 degrees down (setpos at the hall's start), so the crosshair crosses the knights at 64 and at 300 under
 # the top of their animated heads, which his idle frames took off it now and then. (2 degrees until his eyes rose to his
 # body's own height, 25 units over his origin: the crosshair then passed over the knight at 64, and the shot with it.) The
 # wall at 640 is still the wall (the floor is 700 away with the eye nudged down).
-AT="tune vr_flat_sway 0; tune vr_flat_bob 0; tune vr_flat_turnlag 0; vr_flat_reload 0; setpos 0 -288 25 3.5 90 0"
+AT="tune vr_flat_sway 0; tune vr_flat_bob 0; tune vr_flat_turnlag 0; vr_reload_mode 0; setpos 0 -288 25 3.5 90 0"
 K() { echo "vr_test_spawn 5; vr_test_spawn_dist $1; impulse 241; wait25; +attack; wait3; -attack; wait30; vr_test_kill 1; wait90"; } # (the shot body at rest on the floor before the next shot: it flew through its ray)
 W="wait10; +attack; wait3; -attack; wait30"
 ALL="$(K 64); $(K 300); $W"
 log=$HERE/scratch/pose_point.log
-tb_run_sh -Low -ExtraArgs "-flatscreenmode" -Script "sv_random_seed 1; map vrtesthall; wait60; god; notarget; developer 1; r_norefresh 0; vr_mock_eye_size 256; vr_debug_shots 1; vr_ragdoll_active 0; impulse 154; $AT; wait60; vr_flatplay_debug 2; vr_flat_aim 1; tune vr_flat_ads_screen_y -1; tune vr_flat_ads_screen_x 1; wait40; $ALL; tune vr_flat_ads_screen_y 0; tune vr_flat_ads_screen_x 0; tune vr_flat_cam_fwd 12; tune vr_flat_cam_up -6; tune vr_flat_cam_side 4; wait30; $ALL; tune vr_flat_cam_fwd 0; tune vr_flat_cam_up 0; tune vr_flat_cam_side 0; vr_flat_aim 0; wait40; $ALL; vr_flat_aim 1; tune vr_flat_ads_screen_y -15; tune vr_flat_ads_screen_x 25; tune vr_flat_aim_point 0; wait40; $(K 64); tune_reset; vr_flat_reload 1; toggleconsole; quit" -Filter "^flataim: main|^shot: from" > "$log" 2>&1
+tb_run_sh -Low -ExtraArgs "-flatscreenmode" -Script "sv_random_seed 1; map vrtesthall; wait60; god; notarget; developer 1; r_norefresh 0; vr_mock_eye_size 256; vr_debug_shots 1; vr_ragdoll_active 0; impulse 154; $AT; wait60; vr_flatplay_debug 2; vr_flat_aim 1; tune vr_flat_ads_screen_y -1; tune vr_flat_ads_screen_x 1; wait40; $ALL; tune vr_flat_ads_screen_y 0; tune vr_flat_ads_screen_x 0; tune vr_flat_cam_fwd 12; tune vr_flat_cam_up -6; tune vr_flat_cam_side 4; wait30; $ALL; tune vr_flat_cam_fwd 0; tune vr_flat_cam_up 0; tune vr_flat_cam_side 0; vr_flat_aim 0; wait40; $ALL; vr_flat_aim 1; tune vr_flat_ads_screen_y -15; tune vr_flat_ads_screen_x 25; tune vr_flat_aim_point 0; wait40; $(K 64); tune_reset; vr_reload_mode 3; toggleconsole; quit" -Filter "^flataim: main|^shot: from" > "$log" 2>&1
 # One line a shot: how far the point stands off the line it left on, what was at that point, how far, what the pellets hit.
 shots() { grep -aE "^(flataim: main|shot: from)" "$1" | tr -d "'" | awk '
     /^flataim:/ { for (i = 1; i <= NF; i++) { if ($i == "at") { x = $(i+1); y = $(i+2); z = $(i+3) } if ($i == "away") a = $(i+1) } next }

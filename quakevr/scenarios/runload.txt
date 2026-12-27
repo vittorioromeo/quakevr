@@ -1,0 +1,5 @@
+# runload: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". Settings changed in a run stay after a
+# death (issue 93: the last save's load put the run's Style back over them; Misc/quakevr/runload_test.py, headless).
+title Dying keeps your settings
+map e1m1
+hint Turn Reloading off (Options > Weapons and Bullet Time), let the grunts kill you and press Respawn: Reloading is still off, and your guns fire without a reload.

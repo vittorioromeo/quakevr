@@ -15551,11 +15551,6 @@ QVR_TOGGLE(vr_flat_wall_shot,
            "Playing on the desktop screen (-flatscreenmode): right against a wall the gun is turned out of it. On: it shoots "
            "from its muzzle the way it points, and the visor crosshair moves to that hit. Off: its shots still go through the "
            "crosshair (vr_flat_wall_shot).")
-QVR_TOGGLE(vr_flat_reload,
-           "Reloading",
-           "Playing on the desktop screen (-flatscreenmode): on, every gun has its clip, filled from your ammo by the hip-holster "
-           "reload: R (vr_flat_key_reload), or an empty clip with Auto Reload, takes the gun down to the nearest hip holster and "
-           "back. Off: no clips, every shot from your ammo (vr_flat_reload).")
 QVR_TOGGLE(vr_flat_autoreload,
            "Auto Reload",
            "Playing on the desktop screen with Reloading on: a gun whose clip runs empty reloads by itself, if your ammo has "

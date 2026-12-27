@@ -153,7 +153,7 @@ extern "C" int VR_FlatHudHand(int left, int* count, int* ammoPic)
     return c.shown ? 1 : 0;
 }
 
-// A flat-screen player's gun with a clip (the server reloads for him: STAT_QVR_RELOADMODE, vr_flat_reload; not a gun whose
+// A flat-screen player's gun with a clip (the server reloads for him: STAT_QVR_RELOADMODE, vr_reload_mode; not a gun whose
 // clip is its only ammo, whose counter is its clip already): its rounds and size. The status bars draw the clip in the big
 // numbers and the reserve (the hand's counter) in small type beside it (his words 2026-11-08: "the current ammunition in
 // the clip in big font, and the total ammunition in storage in small font"). Every hudstyle; flat-screen play only.

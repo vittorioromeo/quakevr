@@ -451,12 +451,10 @@ int itemCollectionPageMode = -1; // the mode the page was built for (Backpacks T
         row(opt::vr_gadget_arm).vrOnly(),
         row(opt::vr_flashlight_side).vrOnly(),
         row(opt::vr_tips).vrOnly(),
-        byMode(cycle("Reloading", vr_reload_mode, hutReloadChoices())
-                   .help("Guns have magazines. Immersive: the shotgun is loaded a shell at a time from the ammo pouch on "
-                         "your belt, the other guns at the hip holsters. Simple: a gun held at a hip holster reloads. "
-                         "Off: no reloading."),
-               row(opt::vr_flat_reload),
-               "Reloading"),
+        reloadingRow(cycle("Reloading", vr_reload_mode, hutReloadChoices())
+                         .help("Guns have magazines. Immersive: the shotgun is loaded a shell at a time from the ammo pouch on "
+                               "your belt, the other guns at the hip holsters. Simple: a gun held at a hip holster reloads. "
+                               "Off: no reloading.")),
         cycle("Two-Handed Aim", vr_2h_mode, {{0.f, "Off"}, {1.f, "Basic"}, {2.f, "Virtual Stock"}})
             .vrOnly()
             .help("Hold a gun with both hands to steady it. Virtual Stock: a gun brought near your shoulder also aims "
@@ -831,12 +829,10 @@ void resetBodyEquipment()
             .help("Hold a gun with both hands to steady it. Virtual Stock: a gun brought near your shoulder also aims "
                   "from it, as against a real stock. (On the desktop screen two-handed holds follow flat play's own "
                   "stances.)"),
-        byMode(cycle("Reloading Mode", vr_reload_mode, reloadChoices())
-                   .help("Guns have magazines. Immersive: the shotgun is loaded a shell at a time from the ammo pouch on "
-                         "your belt, the other guns at the hip holsters. Simple: a gun held at a hip holster reloads. "
-                         "Disabled: no reloading."),
-               row(opt::vr_flat_reload),
-               "Reloading"),
+        reloadingRow(cycle("Reloading Mode", vr_reload_mode, reloadChoices())
+                         .help("Guns have magazines. Immersive: the shotgun is loaded a shell at a time from the ammo pouch on "
+                               "your belt, the other guns at the hip holsters. Simple: a gun held at a hip holster reloads. "
+                               "Disabled: no reloading.")),
         row(opt::vr_selfshot).vrOnly(), // (its damage: Advanced Settings > Combat > Damage and Knockback)
     };
 }

@@ -95,6 +95,19 @@ const Row* Kind::findRow(const char* name) const
     return nullptr;
 }
 
+const char* Kind::mineValue(const Row& row)
+{
+    loadMine();
+    for (const MineEntry& e : mine)
+    {
+        if (!ZA_STRCMP(e.name.cStr(), row.var->name))
+        {
+            return e.value.cStr();
+        }
+    }
+    return nullptr;
+}
+
 za::String Kind::minePath() const
 {
     return za::String{com_gamedir} + "/" + t.what + (testFile ? "_my_settings_test.cfg" : "_my_settings.cfg");

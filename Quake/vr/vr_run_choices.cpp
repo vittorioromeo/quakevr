@@ -99,29 +99,36 @@ void applyGore(int value, Phase)
 }
 
 // Armed Humanoids, Smarter AI: rows of the Gameplay preset set over the Style (My Settings kept first).
-void setGameplayRows(cvar_t* const* vars, int n, int value)
+constexpr cvar_t* armedRows[]   = {&vr_agrunt_repl, &vr_agknight, &vr_agdknight};
+constexpr cvar_t* smartAiRows[] = {&vr_ai_enhanced};
+
+[[nodiscard]] const char* switchValue(int value)
+{
+    return value == 2 ? "1" : "0";
+}
+
+template <int n>
+void setGameplayRows(cvar_t* const (&vars)[n], int value)
 {
     if (value <= 0)
     {
         return; // (as the Style left them)
     }
     gameplaypresets::kind().keepMine();
-    for (int i = 0; i < n; i++)
+    for (cvar_t* const var : vars)
     {
-        Cvar_SetQuick(vars[i], value == 2 ? "1" : "0");
+        Cvar_SetQuick(var, switchValue(value));
     }
 }
 
 void applyArmed(int value, Phase)
 {
-    cvar_t* const vars[] = {&vr_agrunt_repl, &vr_agknight, &vr_agdknight};
-    setGameplayRows(vars, 3, value);
+    setGameplayRows(armedRows, value);
 }
 
 void applySmartAi(int value, Phase)
 {
-    cvar_t* const vars[] = {&vr_ai_enhanced};
-    setGameplayRows(vars, 1, value);
+    setGameplayRows(smartAiRows, value);
 }
 
 // Melee Only holds the Starting gun at nothing.
@@ -259,6 +266,36 @@ const Mutator registry[] = {
 // clang-format on
 
 static_assert(sizeof(registry) / sizeof(registry[0]) == registryCount);
+
+const char* chosenValue(presetcore::Kind& kind, const presetcore::Row& row)
+{
+    const bool gameplay = &kind == &gameplaypresets::kind();
+    if (gameplay)
+    {
+        for (const cvar_t* const var : armedRows)
+        {
+            if (var == row.var && vr_run_armed.value > 0.f)
+            {
+                return switchValue(cvarInt(vr_run_armed));
+            }
+        }
+        for (const cvar_t* const var : smartAiRows)
+        {
+            if (var == row.var && vr_run_smartai.value > 0.f)
+            {
+                return switchValue(cvarInt(vr_run_smartai));
+            }
+        }
+    }
+    const int level = cvarInt(gameplay ? vr_run_style : vr_run_gore); // (0 My Settings, else the preset's level + 1)
+    if (level > 0)
+    {
+        return kind.target(row, level - 1);
+    }
+    const char* const mine = kind.mineValue(row);
+    return mine ? mine : row.var->default_string ? row.var->default_string : "0";
+}
+
 int count()
 {
     return registryCount;

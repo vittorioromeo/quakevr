@@ -78,7 +78,6 @@ constexpr game::StrImm the_wheel_s_trade_the_shotgun_2 {57416}; // "the wheel's 
 constexpr game::StrImm vr {57421}; // "VR"
 constexpr game::StrImm vr_ammo_switch_empty_hand {51551}; // "vr_ammo_switch_empty_hand"
 constexpr game::StrImm vr_flat_mag_eject {52230}; // "vr_flat_mag_eject"
-constexpr game::StrImm vr_flat_reload {52240}; // "vr_flat_reload"
 constexpr game::StrImm vr_reload_mode {52933}; // "vr_reload_mode"
 constexpr game::StrImm vr_reload_mode_light {52936}; // "vr_reload_mode_light"
 constexpr game::StrImm vr_reload_mode_nail {52937}; // "vr_reload_mode_nail"
@@ -739,8 +738,8 @@ void VR_AmmoSwitch_Test ()
 	float t5 = F (77521); // (read before written on a path: the VM's slot)
 	float t7 = F (77523); // (read before written on a path: the VM's slot)
 	float t9 = F (82253); // (read before written on a path: the VM's slot)
-	float oldFlat, oldReload, oldFlatReload, oldFlatEject, oldNail, oldSnail, oldLight, oldEmptyHand, flat, fromSec, l,
-	    lw, ternary, short0, t0;
+	float oldFlat, oldReload, oldFlatEject, oldNail, oldSnail, oldLight, oldEmptyHand, flat, fromSec, l, lw, ternary,
+	    short0, t0;
 	int delayedMag, busyMag, t1;
 	// VR_Test_BeginFlags("ammoswitch_test", VR_TEST_LOUD);
 	qc::VR_Test_BeginFlags (qstr::ammoswitch_test, G->TRUE_);
@@ -748,8 +747,6 @@ void VR_AmmoSwitch_Test ()
 	oldFlat = E (G->self)->vr_flatscreen;
 	// float oldReload = cvar_hget(cvarh_vr_reload_mode);
 	oldReload = qbi::cvar_hget (G->cvarh_vr_reload_mode);
-	// float oldFlatReload = cvar_hget(cvarh_vr_flat_reload);
-	oldFlatReload = qbi::cvar_hget (G->cvarh_vr_flat_reload);
 	// float oldFlatEject = cvar_hget(cvarh_vr_flat_mag_eject);
 	oldFlatEject = bi::hostpref (G->cvarh_vr_flat_mag_eject);
 	// float oldNail = cvar_hget(cvarh_vr_reload_mode_nail);
@@ -762,8 +759,6 @@ void VR_AmmoSwitch_Test ()
 	oldEmptyHand = bi::hostpref (G->cvarh_vr_ammo_switch_empty_hand);
 	// cvar_set("vr_reload_mode", ftos(QVR_RELOADMODE_IMMERSIVE));
 	bi::cvar_set (qstr::vr_reload_mode, Str (QI (bi::ftos (G->QVR_HS_LEFT_SHOULDER_HOLSTER_).bits ())));
-	// cvar_set("vr_flat_reload", "1");
-	bi::cvar_set (qstr::vr_flat_reload, qstr::n1_2);
 	// cvar_set("vr_flat_mag_eject", "1");
 	bi::cvar_set (qstr::vr_flat_mag_eject, qstr::n1_2);
 	// cvar_set("vr_reload_mode_nail", "-1");
@@ -1000,8 +995,6 @@ void VR_AmmoSwitch_Test ()
 	game::self ().set (&qfields::vr_flatscreen, oldFlat);
 	// cvar_set("vr_reload_mode", ftos(oldReload));
 	bi::cvar_set (qstr::vr_reload_mode, Str (QI (bi::ftos (oldReload).bits ())));
-	// cvar_set("vr_flat_reload", ftos(oldFlatReload));
-	bi::cvar_set (qstr::vr_flat_reload, Str (QI (bi::ftos (oldFlatReload).bits ())));
 	// cvar_set("vr_flat_mag_eject", ftos(oldFlatEject));
 	bi::cvar_set (qstr::vr_flat_mag_eject, Str (QI (bi::ftos (oldFlatEject).bits ())));
 	// cvar_set("vr_reload_mode_nail", ftos(oldNail));

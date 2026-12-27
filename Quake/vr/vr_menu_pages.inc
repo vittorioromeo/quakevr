@@ -483,12 +483,10 @@
 [[nodiscard]] za::Vector<Item> pageTutorialWeapons()
 {
     return {
-        byMode(cycle("Reloading", vr_reload_mode, reloadChoices())
-                   .help("Guns have magazines. Immersive: the shotgun is loaded a shell at a time from the ammo pouch on "
-                         "your belt, the other guns at the hip holsters. Simple: a gun held at a hip holster reloads. "
-                         "Disabled: no reloading."),
-               row(opt::vr_flat_reload),
-               "Reloading"),
+        reloadingRow(cycle("Reloading", vr_reload_mode, reloadChoices())
+                         .help("Guns have magazines. Immersive: the shotgun is loaded a shell at a time from the ammo pouch on "
+                               "your belt, the other guns at the hip holsters. Simple: a gun held at a hip holster reloads. "
+                               "Disabled: no reloading.")),
         row(opt::vr_flat_autoreload).flatOnly(),
         cycle("Two-Handed Aim", vr_2h_mode, {{2.f, "Virtual Stock"}, {1.f, "Basic"}, {0.f, "Off"}})
             .vrOnly()
@@ -607,7 +605,7 @@
         row(opt::vr_flat_xhair_kick_smooth),
         row(opt::vr_flat_xhair_reload_alpha),
         header("Desktop Reloading and Holsters"),
-        row(opt::vr_flat_reload),
+        flatReloadingRow().flatOnly(),
         row(opt::vr_flat_autoreload),
         row(opt::vr_flat_proc_reload),
         row(opt::vr_flat_dual_reload),
@@ -1107,7 +1105,7 @@ void resetHandMoves()
         row(opt::vr_disablehaptics),
         row(opt::vr_haptics_strength),
         header("Weapons and Holsters"),
-        row(opt::vr_reload_mode),
+        reloadingRow(row(opt::vr_reload_mode)),
         open("Holster Zones", pageIndex(pageHolsterZones))
             .help("Where a hand (and the gun it holds) is at a holster or a pouch: a box at each, as drawn, their sizes and "
                   "places, and a wireframe of them."),
@@ -1543,7 +1541,7 @@ void resetHandMoves()
                 "This gun's reloading mode. Use Global: Reloading's mode. Immersive: loaded by hand (the shotgun a "
                 "shell at a time, the nailguns and the thunderbolt a magazine, the launchers a round at the muzzle), "
                 "from the ammo pouch. Simple: reloaded at a hip holster. Simple (all holsters): at any holster. "
-                "Disabled: it fires from your ammo, no magazine.");
+                "Disabled: it fires from your ammo, no magazine. On the desktop screen any mode but Disabled reloads with R.");
     };
     za::Vector<Item> list{
         header("Per-Weapon Reload Overrides"),
@@ -1573,16 +1571,17 @@ void resetHandMoves()
 [[nodiscard]] za::Vector<Item> pageReloading()
 {
     return {
-        cycle("Reloading",
-              "vr_reload_mode",
-              {{0.f, "Off"}, {1.f, "Holsters (All)"}, {2.f, "Holsters (Hips)"}, {3.f, "Immersive"}})
-            .help("Off: the guns fire from your ammo, no magazines. Holsters: a gun held at a holster (any, or the hips') "
-                  "reloads. Immersive: guns are loaded by hand from the ammo pouch on the front of your belt (it gives "
-                  "what the gun in your other hand takes): the shotgun a shell at a time into the port under it; the "
-                  "nailgun, the super nailgun and the thunderbolt a magazine into its well (out by B/Y, a hard pull, or "
-                  "bumped out by the next); the grenade, proximity and rocket launchers a round at a time butt first into "
-                  "the muzzle; the other guns reload at the hip holsters for now. A gun brought to the pouch by its port "
-                  "or well reloads there too (Reloading at the Pouch: two guns, no free hand)."),
+        reloadingRow(
+            cycle("Reloading",
+                  "vr_reload_mode",
+                  {{0.f, "Off"}, {1.f, "Holsters (All)"}, {2.f, "Holsters (Hips)"}, {3.f, "Immersive"}})
+                .help("Off: the guns fire from your ammo, no magazines. Holsters: a gun held at a holster (any, or the hips') "
+                      "reloads. Immersive: guns are loaded by hand from the ammo pouch on the front of your belt (it gives "
+                      "what the gun in your other hand takes): the shotgun a shell at a time into the port under it; the "
+                      "nailgun, the super nailgun and the thunderbolt a magazine into its well (out by B/Y, a hard pull, or "
+                      "bumped out by the next); the grenade, proximity and rocket launchers a round at a time butt first into "
+                      "the muzzle; the other guns reload at the hip holsters for now. A gun brought to the pouch by its port "
+                      "or well reloads there too (Reloading at the Pouch: two guns, no free hand).")),
         open("Per-Weapon Reload Overrides", pageIndex(pageReloadOverrides))
             .help("A reloading mode of its own for each gun (or Use Global): the shotgun loaded by hand while the nailguns reload at the hips, say."),
         header("Weapons"),

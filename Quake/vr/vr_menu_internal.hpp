@@ -824,6 +824,8 @@ extern mem::Cache<PageTexts>          pageTexts;
 [[nodiscard]] Item                    progressBar(float (*fraction)(), const char* (*text)());
 extern mem::Scratch<MenuReadouts>     readouts;
 [[nodiscard]] za::Vector<Choice>      reloadChoices();
+[[nodiscard]] Item                    flatReloadingRow();
+[[nodiscard]] Item                    reloadingRow(Item vr);
 void                                  resetAll();
 void                                  resetHandOffsets();
 void                                  randomAppearance(); // Player Appearance > Randomize (vr_appearance_random)

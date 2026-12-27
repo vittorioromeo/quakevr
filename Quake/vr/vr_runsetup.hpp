@@ -5,7 +5,8 @@
 // next. Its choices are one registry (vr_run_choices.cpp, `registry`): each an id, a label, its options, its default, a
 // help line, its section on the Run Setup screen, and what it does:
 // - vr_runpick_<id> (saved in the config): the screen's choice, selected next time;
-// - vr_run_<id> (not in the config): the run's own, set from the pick when the run starts (start()), written into every
+// - vr_run_<id> (in the config only if it sets settings): the run's own, set from the pick when the run starts
+// (start()), written into every
 //   saved game (the `// qvr_run` line: saveLine()) and set back from it when one is loaded (readSaveLines(),
 //   onLoadGame()); a changelevel keeps it (a cvar). The QC reads it (vr_run.qc's hooks, a file per mutator);
 // - apply(value, phase): what a choice sets beyond its cvar (the difficulty, the presets, the armed and AI switches);
@@ -152,8 +153,14 @@ void endRun();
 // SaveData_Fill (VR_SaveContext): "// qvr_run id=v id=v ... seed=v\n" (seed: vr_run_seed, set back on the load).
 [[nodiscard]] const char* saveLine();
 
-// VR_ReadSaveInfo: the loading save's line kept; onLoadGame (VR_OnBeginLoadGame) sets the run from it, or the old-save
-// values with a console line when it has none.
+// ... and "// qvr_settings <vr_run_settings_id> name=value ...\n": which run's settings the game is played with, and the
+// Gameplay and Gore presets' rows that are not as the run's choices set them (the player's changes since its start).
+[[nodiscard]] const char* settingsLine();
+
+// VR_ReadSaveInfo: the loading save's lines kept; onLoadGame (VR_OnBeginLoadGame) sets the run from them, or the
+// old-save values with a console line when it has none. A save of the run being played (its settings' id is
+// vr_run_settings_id: a death, Load, Continue after the program was started again) changes no setting; another run's
+// brings back its presets, then what the player had changed in it when it was saved.
 void readSaveLines(const char* text);
 void onLoadGame();
 
