@@ -33,7 +33,6 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 TREE = HERE.parents[3]
 OUT = Path(os.environ.get("QVR_PROBE_OUT", TREE / "scratch" / "probe"))
-SDK = Path(os.environ.get("QVR_VULKAN_SDK", "F:/QVR-Work/gpulight/VulkanSDK"))
 NDK = Path(os.environ.get("QVR_NDK", "F:/QuakeVRDev/android-sdk/ndk/27.2.12479018"))
 WSL = os.environ.get("QVR_WSL", "archlinux")
 PLATFORMS = ("windows", "quest", "linux")
@@ -43,6 +42,8 @@ SPIRV_FOR = "vulkan1.1"
 
 sys.path.insert(0, str(TREE / "Misc" / "quakevr"))
 import qvr_paths  # noqa: E402
+
+SDK = Path(os.environ.get("QVR_VULKAN_SDK") or os.environ.get("VULKAN_SDK") or qvr_paths.KIT_VULKAN_SDK)
 
 
 class BuildError(Exception):

@@ -44,11 +44,12 @@ import gl_inventory as inv  # noqa: E402
 import ledger  # noqa: E402
 import shader_move  # noqa: E402
 from qvrtest import KIT  # noqa: E402
+from qvr_paths import KIT_VULKAN_SDK  # noqa: E402
 
 TREE = inv.TREE.replace("\\", "/")
 AGENTS = "C:/OHWorkspace/qvr-agents"
 BASH = "C:/Program Files/Git/bin/bash.exe"
-SDK = "F:/QVR-Work/gpulight/VulkanSDK"
+SDK = os.environ.get("QVR_VULKAN_SDK") or os.environ.get("VULKAN_SDK") or KIT_VULKAN_SDK
 OUT = TREE + "/scratch/merge_next"
 STATE = OUT + "/state.json"
 SHADERS = "Quake/shaders/"

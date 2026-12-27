@@ -43,7 +43,7 @@ vec3 FromYCoCg(vec3 c) { return vec3(c.x + c.y - c.z, c.x + c.z, c.x - c.y - c.z
 vec2 MotionAt(ivec2 q, float d, vec2 texel, out float obj, out float w, out float pw)
 {
     vec2 uv = (vec2(q) + 0.5) * texel - Jitter.xy;
-    vec4 h = InvViewProj * vec4(uv * 2.0 - 1.0, Reversed() ? d : d * 2.0 - 1.0, 1.0);
+    vec4 h = InvViewProj * vec4(uv * 2.0 - 1.0, d, 1.0);
     w = 1.0 / h.w;
     vec4 c = PrevViewProj * vec4(h.xyz / h.w, 1.0);
     pw = c.w;
@@ -200,20 +200,27 @@ void main()
 {
     ivec2 p = ivec2(gl_GlobalInvocationID.xy);
     ivec2 size = ivec2(ViewSize); // the view's size (the scene textures can be larger: its corner is the view; the history too, the eyes' under dynamic resolution)
-    if (gl_LocalInvocationIndex == 0u)
+    // Mode is uniform across the workgroup. Only the reprojection test shares counters.
+    if (Mode == 3)
     {
-        sErr = 0u;
-        sIdent = 0u;
-        sCount = 0u;
+        if (gl_LocalInvocationIndex == 0u)
+        {
+            sErr = 0u;
+            sIdent = 0u;
+            sCount = 0u;
+        }
+        barrier();
     }
-    barrier();
     if (all(lessThan(p, size)))
         Resolve(p, size, 1.0 / vec2(size));
-    barrier();
-    if (gl_LocalInvocationIndex == 0u && sCount > 0u)
+    if (Mode == 3)
     {
-        atomicAdd(Stats[Eye * 4 + 0], sErr);
-        atomicAdd(Stats[Eye * 4 + 1], sIdent);
-        atomicAdd(Stats[Eye * 4 + 2], sCount);
+        barrier();
+        if (gl_LocalInvocationIndex == 0u && sCount > 0u)
+        {
+            atomicAdd(Stats[Eye * 4 + 0], sErr);
+            atomicAdd(Stats[Eye * 4 + 1], sIdent);
+            atomicAdd(Stats[Eye * 4 + 2], sCount);
+        }
     }
 }

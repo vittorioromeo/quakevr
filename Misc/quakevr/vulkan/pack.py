@@ -14,6 +14,7 @@ Both packs are SPIR-V 1.3 for Vulkan 1.1 (docs/vr-port/vulkan/DECISIONS.md, 4), 
 
 Options: --shaders <folder>       other texts (default Quake/shaders)
          --only <regex>           checks these programs alone, while others are still wrong: makes no pack and no header
+         --no-tests               omit the developer self-test modules, preserving program numbers and the C interface
          --ship                   the PC's pack without the code that is `only quest` (else it is there: -vkmobile runs the Quest's path)
          --textures table|own     a block's textures from the table (default), or as samplers in a set of the draw's own, 3
          --settings constant|baked  the settings as a specialisation constant (default), or also a copy of the code for each `bake` word
@@ -354,19 +355,21 @@ def own_textures(text, fields):
 # ---- compiling
 
 def find_sdk():
-    """glslc and spirv-val out of one folder: VULKAN_SDK's, the known one of this project's PCs, the PATH's, the Android NDK's. Else what the PATH has:
-    glslc or glslangValidator, spirv-val if it is there ("" where a tool isn't)."""
+    """Prefer a matched compiler and validator. Explicit SDKs, PATH and the NDK take priority."""
     exe = ".exe" if os.name == "nt" else ""
     folders = []
-    if os.environ.get("VULKAN_SDK"):
-        folders += [os.path.join(os.environ["VULKAN_SDK"], d) for d in ("Bin", "bin")]
-    folders += [os.path.join("F:\\QVR-Work\\gpulight\\VulkanSDK", "Bin")]
+    for key in ("VULKAN_SDK", "QVR_VULKAN_SDK"):
+        if os.environ.get(key):
+            folders += [os.path.join(os.environ[key], d) for d in ("Bin", "bin")]
     on_path = shutil.which("glslc")
     if on_path:
         folders.append(os.path.dirname(on_path))
     for root in (os.environ.get("ANDROID_NDK_HOME"), os.environ.get("ANDROID_NDK_ROOT"), os.environ.get("ANDROID_NDK")):
         if root and os.path.isdir(os.path.join(root, "shader-tools")):
             folders += [os.path.join(root, "shader-tools", d) for d in os.listdir(os.path.join(root, "shader-tools"))]
+    if os.name == "nt":
+        from qvr_paths import KIT_VULKAN_SDK
+        folders.append(os.path.join(KIT_VULKAN_SDK, "Bin"))
     for d in folders:
         if all(os.path.isfile(os.path.join(d, t + exe)) for t in ("glslc", "spirv-val")):
             return {t: os.path.join(d, t + exe) for t in ("glslc", "spirv-val", "spirv-opt")}
@@ -374,7 +377,7 @@ def find_sdk():
     if sdk["glslc"] or sdk["glslangValidator"]:
         return sdk
     raise SystemExit("pack.py: error: no shader compiler: glslc and spirv-val are neither in VULKAN_SDK (" + (os.environ.get("VULKAN_SDK") or "not set") +
-                     "), F:/QVR-Work/gpulight/VulkanSDK, the PATH nor the NDK's shader-tools, and the PATH has no glslangValidator.\n"
+                     "), QVR_VULKAN_SDK, the PATH nor the NDK's shader-tools, and the PATH has no glslangValidator.\n"
                      "Install the Vulkan SDK (https://vulkan.lunarg.com; its core is enough) or point VULKAN_SDK at one.\n"
                      "Linux: Arch `shaderc spirv-tools`, Debian and Ubuntu `glslc spirv-tools`, Fedora `glslc spirv-tools`; `glslang` (Debian: `glslang-tools`) does for glslc.\n"
                      "Or a finished pack of the same sources: cmake -DQVR_VK_PACK_FROM=<the folder qvr_shaders of a build that has one>.")
@@ -857,6 +860,7 @@ def main(argv=None):
     ap.add_argument("--shaders", default=os.path.join(REPO, "Quake", "shaders"))
     ap.add_argument("--only")
     ap.add_argument("--ship", action="store_true")
+    ap.add_argument("--no-tests", action="store_true")
     ap.add_argument("--textures", choices=("table", "own"), default="table")
     ap.add_argument("--settings", choices=("constant", "baked"), default="constant")
     ap.add_argument("--report")
@@ -879,7 +883,7 @@ def main(argv=None):
     tool = [os.path.join(HERE, "pack.py"), os.path.join(HERE, "pack_spirv.py")]
     made = [os.path.join(out, n) for n in ("qvk_programs.h", "qvk_pack_data.h", "shaders.qvkpack")]
     cache_path = os.path.join(out, "cache.bin")
-    options = [platform, args.ship, args.textures, args.settings, args.converted, root, os.environ.get("VULKAN_SDK")]
+    options = [platform, args.ship, args.no_tests, args.textures, args.settings, args.converted, root, os.environ.get("VULKAN_SDK"), os.environ.get("QVR_VULKAN_SDK")]
     cache = {}
     if not args.force:
         try:
@@ -978,7 +982,9 @@ def main(argv=None):
         if picked and not picked.search(p.name):
             continue
         for number, chosen, only in lst.variants(p):
-            if only and only != platform and (platform == "quest" or args.ship):
+            # Keep the depth readback ID reserved and the same generated headers in both builds.
+            unused = p.name == "depth_bits" or (args.no_tests and p.name.startswith(("forms_", "test_")))
+            if (unused and not args.converted) or (only and only != platform and (platform == "quest" or args.ship)):
                 elsewhere.add(number)
             defines = defines_of(p, chosen)
             for a in p.axes:

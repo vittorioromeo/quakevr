@@ -29,10 +29,10 @@ void main()
         return;
     }
     vec2 uv = (vec2(q) + 0.5) / Params.zw;
-    vec3 ndc = vec3(uv * 2.0 - 1.0, reversed ? d : d * 2.0 - 1.0);
+    vec3 ndc = vec3(uv * 2.0 - 1.0, d);
     vec4 h = InvViewProj * vec4(ndc, 1.0);
     float zNow = 1.0 / h.w; // the distance along the view now (units: clip w)
-    // The depth as Meta's GLES sample submits it: OpenGL's, near plane Planes.x, the far one infinite (1 - near / z):
+    // Submit forward depth with an infinite far plane (1 - near / z),
     // the runtime's most used form, whatever the scene's own convention (reversed Z, its planes)
     gl_FragDepth = clamp(1.0 - Planes.x / max(zNow, 1e-6), 0.0, 1.0);
     vec4 c = PrevViewProj * vec4(h.xyz / h.w, 1.0);

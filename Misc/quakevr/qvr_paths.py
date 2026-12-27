@@ -104,6 +104,10 @@ def find_cmake():
                      "QVR_CMAKE=<cmake.exe>)")
 
 
+# Portable SDK used by the local Windows test kit when no compiler is installed.
+KIT_VULKAN_SDK = "F:/QVR-Work/gpulight/VulkanSDK"
+
+
 def find_llvm():
     """The LLVM tools' folder (clang-format, clang-tidy, clang-cl), as Windows/cmake/clangcl-toolchain.cmake finds it:
     QVR_LLVM_DIR, else Visual Studio's VC/Tools/Llvm/x64/bin (VSINSTALLDIR, else vswhere's newest install with the C++

@@ -332,7 +332,7 @@ if (NOT QVR_DEDICATED)
 	# build has made (WSL: build that first).
 	set(QVR_VK_PACK_FROM "" CACHE PATH "Quake VR: a folder with a finished shader pack (pack.py's --out), for a machine without a shader compiler")
 	set(from "${QVR_VK_PACK_FROM}")
-	if (NOT from AND NOT WIN32 AND NOT ANDROID AND "$ENV{VULKAN_SDK}" STREQUAL "")
+	if (NOT from AND NOT WIN32 AND NOT ANDROID AND "$ENV{VULKAN_SDK}" STREQUAL "" AND "$ENV{QVR_VULKAN_SDK}" STREQUAL "")
 		find_program(QVR_GLSLC NAMES glslc glslangValidator)
 		if (NOT QVR_GLSLC AND EXISTS "${CMAKE_CURRENT_LIST_DIR}/../../build/win-release/qvr_shaders/pack.stamp")
 			set(from "${CMAKE_CURRENT_LIST_DIR}/../../build/win-release/qvr_shaders")
@@ -351,15 +351,20 @@ if (NOT QVR_DEDICATED)
 	else()
 		find_package(Python3 REQUIRED COMPONENTS Interpreter)
 		set(QVR_VK_PLATFORM pc)
+		set(QVR_VK_PACK_ARGS)
+		if (QVR_RELEASE)
+			list(APPEND QVR_VK_PACK_ARGS --no-tests)
+		endif()
 		if (ANDROID)
 			set(QVR_VK_PLATFORM quest)
 		endif()
 		file(GLOB_RECURSE QVR_VK_PACK_IN CONFIGURE_DEPENDS "${CMAKE_CURRENT_LIST_DIR}/../shaders/*"
 			"${CMAKE_CURRENT_LIST_DIR}/../../Misc/quakevr/vulkan/pack*.py")
 		add_custom_command(OUTPUT "${QVR_VK_SHADERS}/pack.stamp"
-			COMMAND "${Python3_EXECUTABLE}" "${QVR_VK_PACK}" --platform ${QVR_VK_PLATFORM} --out "${QVR_VK_SHADERS}"
+			COMMAND "${Python3_EXECUTABLE}" "${QVR_VK_PACK}" --platform ${QVR_VK_PLATFORM} ${QVR_VK_PACK_ARGS} --out "${QVR_VK_SHADERS}"
 				--stamp "${QVR_VK_SHADERS}/pack.stamp"
-			DEPENDS ${QVR_VK_PACK_IN} "${CMAKE_CURRENT_LIST_DIR}/../vk/qvk.h" "${CMAKE_CURRENT_LIST_DIR}/../vk/qvk_vertex.inc"
+			DEPENDS ${QVR_VK_PACK_IN} "${CMAKE_CURRENT_LIST_DIR}/../../Misc/quakevr/qvr_paths.py"
+				"${CMAKE_CURRENT_LIST_DIR}/../vk/qvk.h" "${CMAKE_CURRENT_LIST_DIR}/../vk/qvk_vertex.inc"
 			BYPRODUCTS "${QVR_VK_SHADERS}/qvk_programs.h" "${QVR_VK_SHADERS}/qvk_pack_data.h" "${QVR_VK_SHADERS}/shaders.qvkpack"
 			COMMENT "Quake VR shader pack (${QVR_VK_PLATFORM})"
 			VERBATIM)

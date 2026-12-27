@@ -147,6 +147,7 @@ program world_pdo_decal_retro vs=world/world.vert fs=world/world.frag   # world 
     define MODE 0
     define PDO 1
 program world_depth vs=world/world.vert   # world depth
+    define QVR_DEPTH_ONLY 1
     only quest WORLD_ARRAYS 0 1
     define OIT 0
     define DITHER 0
@@ -224,9 +225,11 @@ program alias_min vs=alias/alias.vert fs=alias/alias.frag   # alias min
     define QVR_ALIAS_OPAQUE 1
     define QVR_PROBE_AMIN 1
 program alias_depth vs=alias/alias.vert   # alias depth
+    define QVR_DEPTH_ONLY 1
     axis POSEVERTTYPE 0 1 2
     define MODE 0
 program alias_depth_layered vs=alias/alias.vert   # alias depth layered
+    define QVR_DEPTH_ONLY 1
     only pc
     axis POSEVERTTYPE 0 1 2
     define MODE 0
@@ -342,7 +345,7 @@ program envmap vs=lighting/envmap.vert fs=lighting/envmap.frag   # vr envmap
 program scene_distances vs=common/fullscreen.vert fs=scene/distances.frag   # vr scene distances
     axis SAMPLES one many
     define MULTISAMPLED 1 if SAMPLES=many
-# (OpenGL ES's only: it can't read a depth image back)
+# Reserved for numbering and conversion tests. Frame readback now copies from the depth image.
 program depth_bits vs=common/depth_bits.vert fs=common/depth_bits.frag   # readback depth bits
 
 # ---- the whole picture

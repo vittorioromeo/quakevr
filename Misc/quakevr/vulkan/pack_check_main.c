@@ -8,6 +8,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+FILE *Sys_fopen (const char *path, const char *mode) { return fopen (path, mode); }
+
 void Con_Printf (const char *fmt, ...)
 {
 	va_list args;

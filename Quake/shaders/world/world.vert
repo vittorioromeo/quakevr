@@ -166,6 +166,8 @@ void main()
 #else
 	QVR_CLIP(2, gl_Position.w - (Parallax3.y - 1.0));
 #endif
+// The plain depth pass has no fragment shader. Keep its exact position and clip distances above.
+#if !QVR_DEPTH_ONLY
 	out_prevclip = vec4(0.0); // QVR: temporal AA (vr/vr_temporal.cpp): where it was a frame ago, if it moves by itself or is a liquid
 	if (QVR_MOTION && (instance.prevmat[0] != instance.mat[0] || instance.prevmat[1] != instance.mat[1] || instance.prevmat[2] != instance.mat[2]))
 		out_prevclip = PrevViewProj * vec4(TransformPrev(position, instance), 1.0);
@@ -249,4 +251,5 @@ void main()
 	else
 		out_textures.y = call.tex;
 	out_textures.zw = uvec2(call.normalmap, call.specularmap);
+#endif // !QVR_DEPTH_ONLY
 }

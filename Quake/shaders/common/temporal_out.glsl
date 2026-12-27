@@ -1,4 +1,4 @@
-// The motion target (colour attachment 1, written while VR_TemporalMotionWrites has it on): xy uv a frame ago minus uv
+// The motion target (colour attachment 1, written with QVK_MOTION): xy uv a frame ago minus uv
 // now (unjittered), z the depth, w the eye's stamp (-1: the camera's motion; + 0.5: a liquid, its warp animated).
 // Written first in main (before any early return: an output left unwritten is undefined).
 #if !OIT

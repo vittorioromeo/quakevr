@@ -387,8 +387,32 @@ def read_back(name, out):
     return exe
 
 
+def test_omissions(out):
+    # The release and development executables share the ID space. Only the code may disappear.
+    names = ("forms_fixture", "scene", "test_fixture", "depth_bits", "finish")
+    programs = "".join(f"program {n} vs=full.vert fs={n}.frag\n" for n in names)
+    texts = {n + ".frag": FRAG + f"void main() {{ o = vec4(in_uv, {i}.0, 1.0); }}\n" for i, n in enumerate(names)}
+    for platform in ("pc", "quest"):
+        headers, packs = [], []
+        for args in ([], ["--no-tests"]):
+            result, said, folder = small(out, "omissions_" + platform, programs, texts, *args, platform=platform)
+            if result:
+                say(False, said)
+                return
+            with open(os.path.join(folder, "qvk_programs.h"), "rb") as f:
+                headers.append(f.read())
+            data = report(folder)
+            code = modules(folder, data)
+            packs.append({p["name"]: (i, code[p["code"][1]]) for i, p in data["programs"].items()})
+        dev, release = packs
+        say(headers[0] == headers[1] and dev.keys() == set(names) - {"depth_bits"} and
+            release == {n: dev.get(n) for n in ("scene", "finish")},
+            f"{platform}: excluding self-tests preserves the header, program numbers and game modules")
+
+
 def in_c(out):
     print("c")
+    test_omissions(out)
     folder = os.path.join(out, "forms_pc")
     if not os.path.isfile(os.path.join(folder, "report.json")):
         build(folder, "pc")

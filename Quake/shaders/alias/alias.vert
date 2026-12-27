@@ -192,10 +192,12 @@ QVR_BLOCK
 void main()
 {
 	InstanceData inst = instances[ALIAS_INSTANCE_ID];
+#if !QVR_DEPTH_ONLY
 	out_glow = inst.Glow.x; // QVR
 	out_fbboost = inst.Glow.z; // QVR
 	out_pdepth = inst.Glow.w; // QVR: parallax mapping's depth (vr_parallax_models)
 	out_texcoord = in_uv;
+#endif
 // a jointed hand on a bare forearm (vr/vr_view.cpp skinTint: SkinTint.w < 0): its end inside the arm (bind x below
 // SkinTintRange.x) folded onto the wrist's middle line (SkinTintRange.yz), a cone within the arm however the wrist
 // bends, never through its skin
@@ -270,7 +272,9 @@ void main()
 	if (inst.GloveShell.x > 0.0 && in_uv.x >= 1.5) // QVR: a glove's shell (vr/vr_handrig.cpp gloveShells): its u + 2 (1 +
 	{ // 15 times its share of the thickness): pushed out along its normal by that share; u 2 along for the fragments
 		float mark = floor(in_uv.x * 0.5);
+#if !QVR_DEPTH_ONLY
 		out_texcoord.x = in_uv.x - 2.0 * mark + 2.0;
+#endif
 		vec3 sn = mix(pose1.nor, pose2.nor, inst.Blend);
 		lerpedPos += sn * (inversesqrt(max(dot(sn, sn), 1e-8)) * inst.GloveShell.x * (mark - 1.0) * (1.0 / 15.0));
 	}
@@ -286,6 +290,8 @@ void main()
 	bool flatfov = inst.Motion.z != 0 && FlatFovScale > 0.0; // QVR: flatscreen play's model FOV: only where it is drawn; its light, fog and motion keep the true place
 	gl_Position = ViewProj * vec4(flatfov ? FlatFovPoint(lerpedVert, EyePos, vec3(ViewProj[0][3], ViewProj[1][3], ViewProj[2][3]), vec3(FlatFovScale, FlatFovNear, FlatFovFar)) : lerpedVert, 1.0);
 #endif
+// The plain depth pass has no fragment shader. Keep its exact position and clip distances above.
+#if !QVR_DEPTH_ONLY
 	out_prevclip = vec4(0.0); // QVR: temporal AA (vr/vr_temporal.cpp): where this vertex was drawn a frame ago
 #if !LAYERED && !WOUNDPAINT
 	// The eyes share world-space positions. In multiview only view 0 stores them.
@@ -413,4 +419,5 @@ void main()
 	if (inst.WoundSide.z > 0.5 && abs(out_woundside - (inst.WoundSide.z - 1.0)) > 0.5) // the other side's: not in this layer
 		gl_Position = vec4(4.0, 4.0, 0.0, 1.0);
 #endif
+#endif // !QVR_DEPTH_ONLY
 }
