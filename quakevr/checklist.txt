@@ -158,20 +158,8 @@ VR: In the Arena Wave Editor (Advanced Settings > Debug > Views), build, save an
 
 [9. Armed enemies]
 
-Flat-screen or VR: In the Survival Arena the ogres hold a chainsaw or a drill and a gun of their wave (from wave 8; a boss from wave 10), also with Armed Ogres off. {tags:flatscreen,vr,enemies,weapons} {test:arena_ogres}
-Flat-screen or VR: Strafe round the ogre while it shoots at you: its whole head turns to you, jaw, mouth and neck too, with no part left behind. {tags:flatscreen,vr,enemies} {test:armed_fire}
-Flat-screen or VR: Shoot the hammer and the mace in the ogres' hands with the shotgun you start with: the weapon sparks and rings, and after a few shots it flies out of the ogre's hands. {tags:flatscreen,vr,enemies,weapons,mods} {test:ogre_special}
-Flat-screen or VR: Let the hell knight come at you and step round him as he strikes: his dark shoulder stays under its armour plate as he turns his face to you. {tags:flatscreen,vr,enemies} {test:meleeaudit_hknight}
-Flat-screen or VR: Walk up to the armed ogre, walk far off, and come back: its chainsaw idles each time you are near, louder the closer you get. {tags:vr,flatscreen,enemies,audio} {test:ogre_saw_idle}
-Flat-screen or VR: Walk right up to the grunt with the rocket launcher and keep following it: it shoves you off at once, runs for its distance and fires, and shoves again only when you reach it. {tags:flatscreen,vr,enemies,weapons} {test:launcher_close}
-Flat-screen or VR: Let the armed grunt shoot until its gun is empty: the gun clicks just before it throws it away. {tags:flatscreen,vr,enemies,weapons,audio} {test:grunt_dryfire}
-Flat-screen or VR: Shove the pistol grunts over and stand still: each mostly fires twice before it gets up, its gun at most a little into its leg (Advanced Settings > Debug > Tunables > Ragfire: Own Body Overlap). {tags:flatscreen,vr,enemies,weapons} {test:agrunt_ragfire}
-Flat-screen or VR: Shove the ogres over, from the front and from behind, and wait: each rolls over on the floor and stands up. None is thrown up in the air or goes over its own head. {tags:flatscreen,vr,enemies,physics} {test:ogre_getup}
 
 [10. Things in your hand, sounds and liquids]
-Flat-screen or VR: Look at the blood trails behind the brain chunk, the small gib and the big gib that slide away from you: each trail is about as wide as its piece. {tags:vr,flatscreen,graphics} {test:smear_widths}
-Flat-screen or VR: Look at the ammo screens on the burst rifle and the flare gun: blocky digits that read easily, in a dull, dirty, scratched frame. {tags:vr,flatscreen,weapons,graphics} {test:oneuse_screens}
-Flat-screen: Look down at the rock or the brick and press H: the hand on its side reaches out, closes on it and brings it up, with no beam, glow or force sound, and the hands do not cross. {tags:flatscreen,physics} {test:flat_grab_hand}
 Flat-screen: Press H at the grunt's chest or arm: the hand takes hold there; turn or walk and he is pulled along, and H again lets him go. {tags:flatscreen,enemies,physics} {test:flat_grab_live}
 Flat-screen: Look at the launcher in the grunt's hands, press H and step back: the hand holds on to it and tears it loose, and you have it. {tags:flatscreen,weapons,enemies} {test:flat_grab_live}
 
@@ -180,7 +168,7 @@ Flat-screen: Look at the launcher in the grunt's hands, press H and step back: t
 Flat-screen or VR: In the hub, look along the ten campaign stones before the portal: one you don't have has a worn, faint name and a black button; the others are easy to read. {tags:flatscreen,vr,graphics,mods} {test:hub_campaigns}
 Flat-screen or VR: Play three or four Survival Arena waves: the pacing feels right, no hitch as a wave starts, and no grunt stands frozen. {tags:flatscreen,vr,arena,enemies} {test:arena_run}
 Flat-screen: Turn on Advanced Settings > Body and Display > Recording (Window View) > Log Highlights: the window flashes white once with a beep. Kill the grunt and press Y (Mark This Moment): nothing shows on the picture. {tags:flatscreen,recording,menus} {test:flat_trailer_tools}
-Flat-screen: Look at the hub's arch from near, far and aside: a soft violet glow follows the edge of its opening right round the picture, pulses slowly, and leaves the picture easy to see. {tags:flatscreen,graphics} {test:hub_arch}
+Flat-screen: Turn off Options > Weapons and Bullet Time > Reloading, let the grunts kill you and press Respawn: Reloading is still off, and your shotgun fires on without a reload. {tags:flatscreen,menus,weapons} {test:runload}
 
 [12. Splitscreen and bots]
 
