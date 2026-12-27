@@ -6,10 +6,9 @@
 #
 # program   programs.txt's name with every axis in declaration order, e.g. vr_triangles[MODE=2,BLENDED=1,RETRO=0]
 #
-# group     start: the loading picture and the menu. play: a PC's game. quest: a Quest's (the ES profile and the Standalone
-#           preset's settings, recorded on a PC: there the eyes went through the composite, so the direct path, the
-#           world drawn straight into the eye's picture, is NOT in here: the port records it on the headset). debug: debug views. A Quest makes start and quest, a PC start and play;
-#           what both draw stands in both.
+# group     start: loading and menus. play: desktop. quest: standalone. debug: diagnostic views.
+#           Each device warms start, then play or quest. The initial reference recordings went through
+#           the composite pass. Direct eye variants and shading rates come from live headset recordings.
 # settings  the settings word (programs.txt's `setting` bits: what the Quest's presets leave out of a shader); "-": none, 0
 # planes    the clip planes that apply: 0 a light's exit, 1 a teleporter's half, 2 the relief's split; "-": none
 # state     blend|colours written|flags|vertex layout|topology's class (qvk.h's names, without QVK_). Cull, front face, depth
@@ -452,6 +451,127 @@ play   scene_distances[SAMPLES=0]                                               
 play   scene_distances[SAMPLES=1]                                                  -           -    NONE|RGBA|-|NONE|TRIANGLES                 scene:R32F/-/x1/v1                     # the port: E5's passes
 play   scene_distances[SAMPLES=1]                                                  -           -    NONE|RGBA|-|NONE|TRIANGLES                 scene:R32F/-/x1/v2                     # the port: E5's passes
 play   debug3d                                                                     -           -    ALPHA|RGBA|-|POS_COLOR|LINES               scene:RGB10_A2/D32FS8/x4/v1            # the port
+# Standalone loading panels, culling and the first direct view, in headset startup order.
+quest  vr_triangles[MODE=2,BLENDED=0,RETRO=0]                                      -           -    NONE|RGBA|-|GFX|TRIANGLES                  eye:RGBA8/-/x1/v1/flipped              # vr_gfx_gl.cpp
+quest  vr_triangles[MODE=2,BLENDED=1,RETRO=0]                                      -           -    PREMUL|RGBA|-|GFX|TRIANGLES                window:RGB10_A2/-/x1/v1                # vr_gfx_gl.cpp
+quest  clear_indirect                                                              -           -    -                                          dispatch                               # r_world.c:217; 64 scenes
+quest  cull_mark[LITSPLIT=1]                                                       -           -    -                                          dispatch                               # r_world.c:245; 64 scenes
+quest  gather_indirect                                                             -           -    -                                          dispatch                               # the port
+quest  world_arrays_merge                                                          -           -    -                                          dispatch                               # r_world_arrays.c:47; 64 scenes
+quest  cluster_lights                                                              -           -    -                                          dispatch                               # gl_rlight.c:252; 64 scenes
+quest  world_unlit_nomarks[DITHER=0,WORLD_ARRAYS=1]                                0x840000fd  1    NONE|RGBA|-|WORLD|TRIANGLES                scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 OpenXR
+quest  rain                                                                        -           -    PREMUL|RGBA|-|NONE|TRIANGLES               scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map # headset hub and combat, layered direct
+quest  rain_splash                                                                 -           -    PREMUL|RGBA|-|NONE|TRIANGLES               scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map # headset hub and combat, layered direct
+quest  world_unlit_nomarks[DITHER=0,WORLD_ARRAYS=0]                                0x840000fd  1    NONE|RGBA|-|WORLD|TRIANGLES                scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 OpenXR
+quest  alias_depth[POSEVERTTYPE=0]                                                 0x80000000  1    NONE|NO_COLOR|DEPTH_CLAMP|MDL|TRIANGLES    scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map # G2 Quest 3 OpenXR
+quest  alias_plain[MODE=0,POSEVERTTYPE=0]                                          0xa407fe61  1    NONE|RGBA|DEPTH_CLAMP|MDL|TRIANGLES        scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 OpenXR
+quest  alias_depth[POSEVERTTYPE=1]                                                 0x80000000  1    NONE|NO_COLOR|DEPTH_CLAMP|IQM|TRIANGLES    scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map # G2 Quest 3 OpenXR
+quest  alias_plain[MODE=0,POSEVERTTYPE=1]                                          0xa407fe61  1    NONE|RGBA|DEPTH_CLAMP|IQM|TRIANGLES        scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 OpenXR
+quest  alias_plain[MODE=0,POSEVERTTYPE=0]                                          0xa403fe61  1    NONE|RGBA|DEPTH_CLAMP|MDL|TRIANGLES        scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 OpenXR
+quest  alias_skin[MODE=0,POSEVERTTYPE=1]                                           0xa407e461  1    NONE|RGBA|DEPTH_CLAMP|IQM|TRIANGLES        scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 OpenXR
+quest  alias_skin[MODE=0,POSEVERTTYPE=1]                                           0xa403e461  1    NONE|RGBA|DEPTH_CLAMP|IQM|TRIANGLES        scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 OpenXR
+quest  vr_triangles[MODE=0,BLENDED=0,RETRO=0]                                      -           -    NONE|RGBA|-|GFX|TRIANGLES                  scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 OpenXR
+quest  vr_triangles[MODE=3,BLENDED=0,RETRO=0]                                      -           -    NONE|RGBA|-|GFX|TRIANGLES                  scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 OpenXR
+quest  water[OIT=0,DITHER=0]                                                       0x80000000  -    NONE|RGBA|-|WORLD_WIND|TRIANGLES           scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 OpenXR
+quest  sky_layers[DITHER=0]                                                        -           -    NONE|RGBA|-|WORLD|TRIANGLES                scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 OpenXR
+quest  water[OIT=0,DITHER=0]                                                       0x80000000  -    ALPHA|RGBA|-|WORLD_WIND|TRIANGLES          scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 OpenXR
+quest  ambwebs                                                                     -           -    ALPHA|RGBA|-|WEB|TRIANGLES                 scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map # headset hub and combat, layered direct
+quest  tile_grade                                                                  -           -    NONE|RGBA|-|NONE|TRIANGLES                 scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/step1/map/flipped # G2 Quest 3 OpenXR
+quest  vr_triangles[MODE=2,BLENDED=1,RETRO=0]                                      -           -    PREMUL|RGBA|-|GFX|TRIANGLES                scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/step1/map/flipped # G2 Quest 3 OpenXR
+quest  vr_triangles[MODE=4,BLENDED=0,RETRO=0]                                      -           -    NONE|RGBA|-|GFX|TRIANGLES                  scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 OpenXR
+quest  vr_particles[PARTICLE_FORM=0,PARTICLE_HALF=0,PARTICLE_TRIMMED=0,PARTICLE_WASTED=0] -           -    PREMUL|RGBA|-|NONE|TRIANGLES               scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 OpenXR
+
+# Direct scene variants and wound painting used during play. The Quest 3 remaps /map to /rate.
+quest  wound_paint[POSEVERTTYPE=0]                                                 -           -    MAX|RGBA|-|MDL|TRIANGLES                   wounds:RGBA8/-/x1/v1                   # r_alias_wounds.c:142; firefields, gore
+quest  wound_paint[POSEVERTTYPE=1]                                                 -           -    MAX|RGBA|-|IQM|TRIANGLES                   wounds:RGBA8/-/x1/v1                   # r_alias_wounds.c:142; beam, firefields
+quest  alias[OIT=0,MODE=0,ALPHATEST=0,POSEVERTTYPE=0]                              0x84020061  1    ALPHA|RGBA|-|MDL|TRIANGLES                 scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 OpenXR
+quest  alias_gore[MODE=0,POSEVERTTYPE=0]                                           0xa403e661  1    NONE|RGBA|-|MDL|TRIANGLES                  scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 OpenXR
+quest  alias_gore[MODE=0,POSEVERTTYPE=0]                                           0xa403e661  1    NONE|RGBA|DEPTH_CLAMP|MDL|TRIANGLES        scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 OpenXR
+quest  alias_opaque[MODE=0,POSEVERTTYPE=1]                                         0x84020061  1    NONE|RGBA|-|IQM|TRIANGLES                  scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 OpenXR
+quest  alias_plain[MODE=0,POSEVERTTYPE=0]                                          0xa403fe61  1    NONE|RGBA|-|MDL|TRIANGLES                  scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 OpenXR
+quest  alias_plain[MODE=0,POSEVERTTYPE=0]                                          0xa407fe61  1    NONE|RGBA|-|MDL|TRIANGLES                  scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 OpenXR
+quest  alias_plain[MODE=0,POSEVERTTYPE=1]                                          0xa403fe61  1    NONE|RGBA|-|IQM|TRIANGLES                  scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 OpenXR
+quest  alias_plain[MODE=0,POSEVERTTYPE=1]                                          0xa407fe61  1    NONE|RGBA|-|IQM|TRIANGLES                  scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 OpenXR
+quest  sky_cubemap[ANIM=0,DITHER=0]                                                -           -    NONE|RGBA|-|WORLD|TRIANGLES                scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 OpenXR
+quest  sprites[DITHER=0]                                                           -           -    NONE|RGBA|-|POS_UV|TRIANGLES               scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 OpenXR
+quest  tube                                                                        -           -    NONE|RGBA|-|NONE|TRIANGLES                 scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 OpenXR
+quest  viewblend                                                                   -           -    ALPHA|RGBA|-|NONE|TRIANGLES                scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/step1/map/flipped # G2 Quest 3 OpenXR
+quest  vr_triangles[MODE=0,BLENDED=1,RETRO=0]                                      -           -    ALPHA|RGBA|-|GFX|TRIANGLES                 scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/step1/map/flipped # G2 Quest 3 OpenXR
+quest  vr_triangles[MODE=1,BLENDED=1,RETRO=0]                                      -           -    ALPHA_ADD|RGBA|-|GFX|TRIANGLES             scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 OpenXR
+quest  vr_triangles[MODE=1,BLENDED=1,RETRO=0]                                      -           -    ALPHA|RGBA|-|GFX|TRIANGLES                 scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 OpenXR
+quest  vr_triangles[MODE=1,BLENDED=1,RETRO=0]                                      -           -    ALPHA|RGBA|-|GFX|TRIANGLES                 scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/step1/map/flipped # G2 Quest 3 OpenXR
+quest  vr_triangles[MODE=1,BLENDED=1,RETRO=0]                                      -           -    PREMUL|RGBA|-|GFX|TRIANGLES                scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 OpenXR
+quest  vr_triangles[MODE=2,BLENDED=1,RETRO=0]                                      -           -    ALPHA|RGBA|-|GFX|TRIANGLES                 scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/step1/map/flipped # G2 Quest 3 OpenXR
+quest  vr_triangles[MODE=2,BLENDED=1,RETRO=0]                                      -           -    MOD|RGBA|-|GFX|TRIANGLES                   scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 OpenXR
+quest  vr_triangles[MODE=2,BLENDED=1,RETRO=0]                                      -           -    PREMUL|RGBA|-|GFX|TRIANGLES                scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 OpenXR
+quest  vr_triangles[MODE=5,BLENDED=1,RETRO=0]                                      -           -    PREMUL|RGBA|-|GFX|TRIANGLES                scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 OpenXR
+quest  world[OIT=0,DITHER=0,MODE=2,WORLD_ARRAYS=0]                                 0x84000060  -    ALPHA|RGBA|-|WORLD_WIND|TRIANGLES          scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 OpenXR
+quest  world_unlit[DITHER=0,MODE=0,WORLD_ARRAYS=1]                                 0x840000ff  1    NONE|RGBA|-|WORLD_DECALS|TRIANGLES         scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 OpenXR
+quest  world_unlit[DITHER=0,MODE=0,WORLD_ARRAYS=1]                                 0x840000ff  1    NONE|RGBA|-|WORLD|TRIANGLES                scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 OpenXR
+quest  world_unlit[DITHER=0,MODE=1,WORLD_ARRAYS=1]                                 0x840000fc  1    NONE|RGBA|-|WORLD|TRIANGLES                scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 OpenXR
+quest  world_unlit_nomarks[DITHER=0,WORLD_ARRAYS=0]                                0x840000fd  1    NONE|RGBA|-|WORLD_DECALS|TRIANGLES         scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 OpenXR
+quest  world_unlit_nomarks[DITHER=0,WORLD_ARRAYS=1]                                0x840000fd  1    NONE|RGBA|-|WORLD_DECALS|TRIANGLES         scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 OpenXR
+quest  alias_gore[MODE=0,POSEVERTTYPE=0]                                           0xa407e661  1    NONE|RGBA|-|MDL|TRIANGLES                  scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 OpenXR
+quest  wound_paint[POSEVERTTYPE=0]                                                 -           -    MAX|RGBA|WIRE|MDL|TRIANGLES                wounds:RGBA8/-/x1/v1
+quest  wound_paint[POSEVERTTYPE=1]                                                 -           -    MAX|RGBA|WIRE|IQM|TRIANGLES                wounds:RGBA8/-/x1/v1
+quest  wound_paint[POSEVERTTYPE=2]                                                 -           -    MAX|RGBA|-|MDL|TRIANGLES                   wounds:RGBA8/-/x1/v1
+quest  wound_paint[POSEVERTTYPE=2]                                                 -           -    MAX|RGBA|WIRE|MDL|TRIANGLES                wounds:RGBA8/-/x1/v1
+quest  moss                                                                        -           -    NONE|RGBA|-|BLADES|TRIANGLES               scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map # headset hub and combat, layered direct
+quest  carved_text                                                                 -           -    MOD|RGBA|-|CARVED|TRIANGLES                scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 multiview with foveation and signs
+quest  vr_triangles[MODE=0,BLENDED=1,RETRO=0]                                      -           -    ALPHA_ADD|RGBA|-|GFX|TRIANGLES             scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 monster wake
+quest  alias_gore[MODE=0,POSEVERTTYPE=1]                                           0xa403e661 1    NONE|RGBA|DEPTH_CLAMP|IQM|TRIANGLES        scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # H3, the headset's own pass
+quest  grass                                                                       -          -    NONE|RGBA|-|BLADES|TRIANGLES               scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map # H3, the headset's own pass
+quest  grass_contact                                                               -          -    MUL|RGBA|-|BLADES|TRIANGLES                scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map # H3, the headset's own pass
+quest  world[OIT=0,DITHER=0,MODE=0,WORLD_ARRAYS=0]                                 0x840000ff 1    NONE|RGBA|-|WORLD_DECALS|TRIANGLES         scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # H3, the headset's own pass
+quest  world[OIT=0,DITHER=0,MODE=0,WORLD_ARRAYS=1]                                 0x840000ff 1    NONE|RGBA|-|WORLD_DECALS|TRIANGLES         scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # H3, the headset's own pass
+quest  world[OIT=0,DITHER=0,MODE=0,WORLD_ARRAYS=1]                                 0x840000ff 1    NONE|RGBA|-|WORLD|TRIANGLES                scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # H3, the headset's own pass
+quest  world[OIT=0,DITHER=0,MODE=1,WORLD_ARRAYS=1]                                 0x840000fc 1    NONE|RGBA|-|WORLD|TRIANGLES                scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # H3, the headset's own pass
+quest  world_unlit[DITHER=0,MODE=0,WORLD_ARRAYS=0]                                 0x840000ff 1    NONE|RGBA|-|WORLD_DECALS|TRIANGLES         scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # H3, the headset's own pass
+quest  world_unlit[DITHER=0,MODE=0,WORLD_ARRAYS=0]                                 0x840000ff 1    NONE|RGBA|-|WORLD|TRIANGLES                scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # H3, the headset's own pass
+quest  alias_opaque[MODE=0,POSEVERTTYPE=0]                                         0x84020061  1    NONE|RGBA|-|MDL|TRIANGLES                  scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/rate/flipped # Quest 3, 72 and 90 Hz presets
+quest  vr_lines  -  -  ALPHA|RGBA|-|NONE|TRIANGLES  scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped
+quest  vr_lines  -  -  ALPHA|RGBA|-|NONE|TRIANGLES  scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/step1/map/flipped
+quest  vr_lines  -  -  PREMUL|RGBA|-|NONE|TRIANGLES  scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped
+quest  vr_lines  -  -  PREMUL|RGBA|-|NONE|TRIANGLES  scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/step1/rate/flipped
+quest  alias_gore[MODE=0,POSEVERTTYPE=1]  0xa403e661  1  NONE|RGBA|-|IQM|TRIANGLES  scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/rate/flipped
+quest  world_unlit[DITHER=0,MODE=0,WORLD_ARRAYS=0]  0x840000ff  1  ALPHA|RGBA|-|WORLD_DECALS|TRIANGLES  scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/rate/flipped
+quest  alias[OIT=0,MODE=0,ALPHATEST=0,POSEVERTTYPE=1]  0x84020061  1  ALPHA|RGBA|-|IQM|TRIANGLES  scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/rate/flipped
+quest  alias[OIT=0,MODE=0,ALPHATEST=1,POSEVERTTYPE=0]  0x84020061  1  NONE|RGBA|-|MDL|TRIANGLES  scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/rate/flipped
+quest  world_unlit[DITHER=0,MODE=0,WORLD_ARRAYS=0]  0x840000ff  1  ALPHA|RGBA|-|WORLD|TRIANGLES  scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/rate/flipped
+quest  world_unlit[DITHER=0,MODE=1,WORLD_ARRAYS=0]  0x840000fc  1  ALPHA|RGBA|-|WORLD|TRIANGLES  scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/rate/flipped
+
+# Standalone composite scene and one-view captures recorded on AD Tears and Sepulcher.
+quest  world_unlit[DITHER=0,MODE=1,WORLD_ARRAYS=1]  0x840000fc  1  NONE|RGBA|-|WORLD|TRIANGLES  scene:RGB10_A2/D24S8/x1/v1
+quest  world_unlit_nomarks[DITHER=0,WORLD_ARRAYS=1]  0x840000fd  1  NONE|RGBA|-|WORLD_DECALS|TRIANGLES  scene:R11G11B10F/D24S8/x1/v2/rate
+quest  world_unlit_nomarks[DITHER=0,WORLD_ARRAYS=0]  0x840000fd  1  NONE|RGBA|-|WORLD_DECALS|TRIANGLES  scene:R11G11B10F/D24S8/x1/v2/rate
+quest  world_unlit[DITHER=0,MODE=0,WORLD_ARRAYS=1]  0x840000ff  1  NONE|RGBA|-|WORLD_DECALS|TRIANGLES  scene:R11G11B10F/D24S8/x1/v2/rate
+quest  world_unlit[DITHER=0,MODE=1,WORLD_ARRAYS=1]  0x840000fc  1  NONE|RGBA|-|WORLD|TRIANGLES  scene:R11G11B10F/D24S8/x1/v2/rate
+quest  alias_depth[POSEVERTTYPE=0]  0x80000000  1  NONE|NO_COLOR|DEPTH_CLAMP|MDL|TRIANGLES  scene:R11G11B10F/D24S8/x1/v2/rate
+quest  alias_plain[MODE=0,POSEVERTTYPE=0]  0xa407fe61  1  NONE|RGBA|DEPTH_CLAMP|MDL|TRIANGLES  scene:R11G11B10F/D24S8/x1/v2/rate
+quest  alias_depth[POSEVERTTYPE=1]  0x80000000  1  NONE|NO_COLOR|DEPTH_CLAMP|IQM|TRIANGLES  scene:R11G11B10F/D24S8/x1/v2/rate
+quest  alias_plain[MODE=0,POSEVERTTYPE=1]  0xa407fe61  1  NONE|RGBA|DEPTH_CLAMP|IQM|TRIANGLES  scene:R11G11B10F/D24S8/x1/v2/rate
+quest  alias_plain[MODE=0,POSEVERTTYPE=0]  0xa403fe61  1  NONE|RGBA|DEPTH_CLAMP|MDL|TRIANGLES  scene:R11G11B10F/D24S8/x1/v2/rate
+quest  alias_gore[MODE=0,POSEVERTTYPE=0]  0xa403e661  1  NONE|RGBA|DEPTH_CLAMP|MDL|TRIANGLES  scene:R11G11B10F/D24S8/x1/v2/rate
+quest  alias_skin[MODE=0,POSEVERTTYPE=1]  0xa407e461  1  NONE|RGBA|DEPTH_CLAMP|IQM|TRIANGLES  scene:R11G11B10F/D24S8/x1/v2/rate
+quest  alias_skin[MODE=0,POSEVERTTYPE=1]  0xa403e461  1  NONE|RGBA|DEPTH_CLAMP|IQM|TRIANGLES  scene:R11G11B10F/D24S8/x1/v2/rate
+quest  alias_plain[MODE=0,POSEVERTTYPE=0]  0xa403fe61  1  NONE|RGBA|-|MDL|TRIANGLES  scene:R11G11B10F/D24S8/x1/v2/rate
+quest  sprites[DITHER=0]  -  -  NONE|RGBA|-|POS_UV|TRIANGLES  scene:R11G11B10F/D24S8/x1/v2/rate
+quest  vr_triangles[MODE=4,BLENDED=0,RETRO=0]  -  -  NONE|RGBA|-|GFX|TRIANGLES  scene:R11G11B10F/D24S8/x1/v2/rate
+quest  moss  -  -  NONE|RGBA|-|BLADES|TRIANGLES  scene:R11G11B10F/D24S8/x1/v2/rate
+quest  vr_triangles[MODE=1,BLENDED=1,RETRO=0]  -  -  ALPHA|RGBA|-|GFX|TRIANGLES  scene:R11G11B10F/D24S8/x1/v2/rate
+quest  vr_triangles[MODE=0,BLENDED=0,RETRO=0]  -  -  NONE|RGBA|-|GFX|TRIANGLES  scene:R11G11B10F/D24S8/x1/v2/rate
+quest  sky_cubemap[ANIM=0,DITHER=0]  -  -  NONE|RGBA|-|WORLD|TRIANGLES  scene:R11G11B10F/D24S8/x1/v2/rate
+quest  water[OIT=0,DITHER=0]  0x80000000  -  ALPHA|RGBA|-|WORLD_WIND|TRIANGLES  scene:R11G11B10F/D24S8/x1/v2/rate
+quest  alias[OIT=0,MODE=0,ALPHATEST=0,POSEVERTTYPE=0]  0x84020061  1  ALPHA|RGBA|-|MDL|TRIANGLES  scene:R11G11B10F/D24S8/x1/v2/rate
+quest  ambwebs  -  -  ALPHA|RGBA|-|WEB|TRIANGLES  scene:R11G11B10F/D24S8/x1/v2/rate
+quest  vr_triangles[MODE=1,BLENDED=1,RETRO=0]  -  -  ALPHA_ADD|RGBA|-|GFX|TRIANGLES  scene:R11G11B10F/D24S8/x1/v2/rate
+quest  vr_particles[PARTICLE_FORM=0,PARTICLE_HALF=0,PARTICLE_TRIMMED=0,PARTICLE_WASTED=0]  -  -  PREMUL|RGBA|-|NONE|TRIANGLES  scene:R11G11B10F/D24S8/x1/v2/rate
+quest  alias_plain[MODE=0,POSEVERTTYPE=1]  0xa403fe61  1  NONE|RGBA|-|IQM|TRIANGLES  scene:R11G11B10F/D24S8/x1/v2/rate
+quest  world_unlit[DITHER=0,MODE=0,WORLD_ARRAYS=0]  0x840000ff  1  ALPHA|RGBA|-|WORLD_DECALS|TRIANGLES  scene:R11G11B10F/D24S8/x1/v2/rate
+quest  tube  -  -  NONE|RGBA|-|NONE|TRIANGLES  scene:R11G11B10F/D24S8/x1/v2/rate
+quest  vr_lines  -  -  ALPHA|RGBA|-|NONE|TRIANGLES  scene:RGB10_A2/D24S8/x1/v1
+quest  vr_lines  -  -  ALPHA|RGBA|-|NONE|TRIANGLES  scene:R11G11B10F/D24S8/x1/v2/rate
+
 quest  alias_depth[POSEVERTTYPE=0]                                                 0x80000000  1    NONE|NO_COLOR|-|MDL|TRIANGLES              scene:R11G11B10F/D32FS8/x4/v1          # r_alias_meshpool.c:23; msaa
 quest  alias_depth[POSEVERTTYPE=0]                                                 0x80000000  1    NONE|NO_COLOR|-|MDL|TRIANGLES              shadow:-/D32F/x1/v1                    # r_alias_meshpool.c:23; msaa
 quest  alias_depth[POSEVERTTYPE=0]                                                 0x80000000  1    NONE|NO_COLOR|DEPTH_CLAMP|MDL|TRIANGLES    scene:R11G11B10F/D24S8/x1/v1           # r_alias_meshpool.c:23; 16 scenes
@@ -495,8 +615,6 @@ quest  ambwebs                                                                  
 quest  ambwebs                                                                     -           -    ALPHA|RGBA|-|WEB|TRIANGLES                 scene:RGB10_A2/D24S8/x1/v1             # vr_amb_webs.cpp:3345; post_tone
 quest  ambwebs                                                                     -           -    ALPHA|RGBA|-|WEB|TRIANGLES                 scene:RGBA16F/D24S8/x1/v1              # vr_amb_webs.cpp:3345; 9 scenes
 quest  carved_text                                                                 -           -    MOD|RGBA|-|CARVED|TRIANGLES                scene:R11G11B10F/D24S8/x1/v1           # vr_carvedtext.cpp:489; 5 scenes
-quest  clear_indirect                                                              -           -    -                                          dispatch                               # r_world.c:217; 64 scenes
-quest  cull_mark[LITSPLIT=1]                                                       -           -    -                                          dispatch                               # r_world.c:245; 64 scenes
 quest  grass                                                                       -           -    NONE|RGBA|-|BLADES|TRIANGLES               scene:R11G11B10F/D24S8/x1/v1           # vr_grass.cpp:7835; grass
 quest  grass                                                                       -           -    NONE|RGBA|-|BLADES|TRIANGLES               scene:R11G11B10F/D32FS8/x4/v1          # vr_grass.cpp:7835; msaa
 quest  grass_contact                                                               -           -    MUL|RGBA|-|BLADES|TRIANGLES                scene:R11G11B10F/D24S8/x1/v1           # vr_grass.cpp:7658; grass
@@ -504,7 +622,6 @@ quest  grass_contact                                                            
 quest  gui                                                                         -           -    ALPHA|RGBA|-|GUI|TRIANGLES                 canvas:RGBA8/-/x1/v1                   # gl_draw_group.c:131; 64 scenes
 quest  gui                                                                         -           -    ALPHA|RGBA|-|GUI|TRIANGLES                 post:RGBA16F/D24S8/x1/v1               # gl_draw_group.c:131; 11 scenes
 quest  gui                                                                         -           -    CANVAS|RGBA|-|GUI|TRIANGLES                post:RGBA16F/D24S8/x1/v1               # gl_draw_group.c:131; flat_water
-quest  cluster_lights                                                              -           -    -                                          dispatch                               # gl_rlight.c:252; 64 scenes
 quest  moss                                                                        -           -    NONE|RGBA|-|BLADES|TRIANGLES               scene:R11G11B10F/D24S8/x1/v1           # vr_amb_moss.cpp:2871; 18 scenes
 quest  moss                                                                        -           -    NONE|RGBA|-|BLADES|TRIANGLES               scene:R11G11B10F/D24S8/x4/v1           # vr_amb_moss.cpp:2871; msaa
 quest  moss                                                                        -           -    NONE|RGBA|-|BLADES|TRIANGLES               scene:R11G11B10F/D32FS8/x4/v1          # vr_amb_moss.cpp:2871; msaa
@@ -560,7 +677,6 @@ quest  flat_look                                                                
 quest  flat_look                                                                   -           -    NONE|RGBA|-|NONE|TRIANGLES                 post:RGBA16F/D24S8/x1/v1               # vr_flatlook.cpp:271; 11 scenes
 quest  fsr_easu                                                                    -           -    NONE|RGBA|-|NONE|TRIANGLES                 canvas:RGBA8/-/x1/v1                   # vr_upscale.cpp:660; upscale
 quest  fsr_easu                                                                    -           -    NONE|RGBA|-|NONE|TRIANGLES                 post:RGBA16F/-/x1/v1                   # vr_upscale.cpp:660; flat_aa
-quest  gather_indirect                                                             -           -    -                                          dispatch                               # the port
 quest  mirror                                                                      -           -    NONE|RGBA|-|NONE|TRIANGLES                 scene:RGB10_A2/D24S8/x1/v1             # vr_stereo.cpp:1042; 53 scenes
 quest  hidden_area                                                                 -           -    NONE|RGBA|-|VEC4|TRIANGLES                 scene:R11G11B10F/D24S8/x4/v1           # vr_stereo.cpp
 quest  hidden_area                                                                 -           -    NONE|RGBA|-|VEC4|TRIANGLES                 scene:R11G11B10F/D24S8/x4/v2           # vr_stereo.cpp
@@ -637,7 +753,6 @@ quest  vr_triangles[MODE=1,BLENDED=1,RETRO=0]                                   
 quest  vr_triangles[MODE=1,BLENDED=1,RETRO=0]                                      -           -    ALPHA|RGBA|-|GFX|TRIANGLES                 eye:RGBA8/D24S8/x1/v2/flipped          # vr_gfx_gl.cpp
 quest  vr_triangles[MODE=1,BLENDED=1,RETRO=0]                                      -           -    ALPHA|RGBA|-|GFX|TRIANGLES                 eye:RGBA8/D24S8/x1/v1/flipped          # vr_gfx_gl.cpp
 quest  vr_triangles[MODE=2,BLENDED=0,RETRO=0]                                      -           -    NONE|RGBA|-|GFX|TRIANGLES                  eye:RGBA8/D24S8/x4/v1/flipped          # vr_gfx_gl.cpp
-quest  vr_triangles[MODE=2,BLENDED=0,RETRO=0]                                      -           -    NONE|RGBA|-|GFX|TRIANGLES                  eye:RGBA8/-/x1/v1/flipped              # vr_gfx_gl.cpp
 quest  vr_triangles[MODE=2,BLENDED=0,RETRO=0]                                      -           -    NONE|RGBA|-|GFX|TRIANGLES                  scene:R11G11B10F/-/x1/v1               # vr_gfx_gl.cpp
 quest  vr_triangles[MODE=2,BLENDED=0,RETRO=0]                                      -           -    NONE|RGBA|-|GFX|TRIANGLES                  eye:RGBA8/-/x1/v2/flipped              # vr_gfx_gl.cpp
 quest  vr_triangles[MODE=2,BLENDED=0,RETRO=0]                                      -           -    NONE|RGBA|-|GFX|TRIANGLES                  window:RGB10_A2/-/x1/v1                # vr_gfx_gl.cpp
@@ -651,7 +766,6 @@ quest  vr_triangles[MODE=2,BLENDED=1,RETRO=0]                                   
 quest  vr_triangles[MODE=2,BLENDED=1,RETRO=0]                                      -           -    PREMUL|RGBA|-|GFX|TRIANGLES                eye:RGBA8/-/x1/v2/flipped              # vr_gfx_gl.cpp
 quest  vr_triangles[MODE=2,BLENDED=1,RETRO=0]                                      -           -    PREMUL|RGBA|-|GFX|TRIANGLES                eye:RGBA8/D24S8/x4/v2/flipped          # vr_gfx_gl.cpp
 quest  vr_triangles[MODE=2,BLENDED=1,RETRO=0]                                      -           -    PREMUL|RGBA|-|GFX|TRIANGLES                eye:RGBA8/D24S8/x4/v1/flipped          # vr_gfx_gl.cpp
-quest  vr_triangles[MODE=2,BLENDED=1,RETRO=0]                                      -           -    PREMUL|RGBA|-|GFX|TRIANGLES                window:RGB10_A2/-/x1/v1                # vr_gfx_gl.cpp
 quest  vr_triangles[MODE=2,BLENDED=1,RETRO=0]                                      -           -    PREMUL|RGBA|-|GFX|TRIANGLES                scene:RGBA16F/-/x1/v1                  # vr_gfx_gl.cpp
 quest  vr_triangles[MODE=2,BLENDED=1,RETRO=0]                                      -           -    PREMUL|RGBA|-|GFX|TRIANGLES                eye:RGBA8/D24S8/x1/v2/flipped          # vr_gfx_gl.cpp
 quest  vr_triangles[MODE=2,BLENDED=1,RETRO=0]                                      -           -    PREMUL|RGBA|-|GFX|TRIANGLES                eye:RGBA8/D24S8/x1/v1/flipped          # vr_gfx_gl.cpp
@@ -701,14 +815,11 @@ quest  world[OIT=1,DITHER=0,MODE=0,WORLD_ARRAYS=0]                              
  quest world[OIT=1,DITHER=0,MODE=2,WORLD_ARRAYS=0]                                 -           -    OIT|RGBA|-|WORLD_WIND|TRIANGLES            scene:RGBA16F+R8/D24S8/x4/v2           # recorded by the port: portal, portal_loop, a gate at one eye's edge, eyes.py
  quest world[OIT=0,DITHER=0,MODE=0,WORLD_ARRAYS=0]                                 -           1    NONE|RGBA|-|WORLD|TRIANGLES                scene:R11G11B10F/D24S8/x4/v2           # recorded by the port: portal, portal_loop, a gate at one eye's edge, eyes.py
  quest world[OIT=1,DITHER=0,MODE=2,WORLD_ARRAYS=0]                                 -           -    OIT|RGBA|-|WORLD_WIND|TRIANGLES            scene:RGBA16F+R8/D24S8/x4/v1           # recorded by the port: portal, portal_loop, a gate at one eye's edge, eyes.py
-quest  world_arrays_merge                                                          -           -    -                                          dispatch                               # r_world_arrays.c:47; 64 scenes
 quest  world_decal_retro[OIT=1,DITHER=0,WORLD_ARRAYS=0]                            -           1    OIT|RGBA|-|WORLD|TRIANGLES                 scene:RGBA16F+R8/D24S8/x4/v1           # the port
  quest world_decal_retro[OIT=0,DITHER=0,WORLD_ARRAYS=1]                            -           1    NONE|RGBA|-|WORLD|TRIANGLES                scene:R11G11B10F/D24S8/x4/v2           # recorded by the port: portal, portal_loop, a gate at one eye's edge, eyes.py
  quest world_decal_retro[OIT=0,DITHER=0,WORLD_ARRAYS=0]                            -           1    NONE|RGBA|-|WORLD|TRIANGLES                scene:R11G11B10F/D24S8/x4/v2           # recorded by the port: portal, portal_loop, a gate at one eye's edge, eyes.py
 quest  world_depth[WORLD_ARRAYS=0]                                                 -           1    NONE|NO_COLOR|-|WORLD|TRIANGLES            scene:R11G11B10F+RGBA32F/D24S8/x1/v1   # r_world_arrays.c:324; taa
 quest  world_depth[WORLD_ARRAYS=0]                                                 -           1    NONE|NO_COLOR|-|WORLD|TRIANGLES            scene:RGBA16F+RGBA32F/D24S8/x1/v1      # r_world_arrays.c:324; flat_aa
-quest  wound_paint[POSEVERTTYPE=0]                                                 -           -    MAX|RGBA|-|MDL|TRIANGLES                   wounds:RGBA8/-/x1/v1                   # r_alias_wounds.c:142; firefields, gore
-quest  wound_paint[POSEVERTTYPE=1]                                                 -           -    MAX|RGBA|-|IQM|TRIANGLES                   wounds:RGBA8/-/x1/v1                   # r_alias_wounds.c:142; beam, firefields
 quest  debug3d                                                                     -           -    ALPHA|RGBA|-|POS_COLOR|LINES               scene:RGB10_A2/D24S8/x4/v1             # the port
 quest  bloom_bright                                                                -           -    NONE|RGBA|-|NONE|TRIANGLES                 scene:R11G11B10F/-/x1/v2               # the port: E5's passes
 quest  bloom_down                                                                  -           -    NONE|RGBA|-|NONE|TRIANGLES                 scene:R11G11B10F/-/x1/v2               # the port: E5's passes
@@ -1300,26 +1411,20 @@ play   vr_triangles[MODE=0,BLENDED=1,RETRO=0]                                   
 play   vr_triangles[MODE=1,BLENDED=1,RETRO=0]                                      -           -    ALPHA_ADD|RGBA|-|GFX|TRIANGLES             scene:RGBA16F/D32FS8/x4/v1             # G3 HDR present
 play   vr_triangles[MODE=3,BLENDED=0,RETRO=0]                                      -           -    NONE|RGBA|-|GFX|TRIANGLES                  scene:RGBA16F/D32FS8/x4/v1             # G3 HDR present
 play   vr_triangles[MODE=4,BLENDED=0,RETRO=0]                                      -           -    NONE|RGBA|-|GFX|TRIANGLES                  scene:RGBA16F/D32FS8/x4/v1             # G3 HDR present
-quest  alias[OIT=0,MODE=0,ALPHATEST=0,POSEVERTTYPE=0]                              0x84020061  1    ALPHA|RGBA|-|MDL|TRIANGLES                 scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 OpenXR
 quest  alias_depth[POSEVERTTYPE=0]                                                 0x80000000  1    NONE|NO_COLOR|DEPTH_CLAMP|MDL|TRIANGLES    scene:R11G11B10F/D24S8/x1>RGBA8/-/x1/r1/v1/map # G2 Quest 3 OpenXR
 quest  alias_depth[POSEVERTTYPE=0]                                                 0x80000000  1    NONE|NO_COLOR|DEPTH_CLAMP|MDL|TRIANGLES    scene:R11G11B10F/D24S8/x1>RGBA8/-/x1/r1/v2/map # G2 Quest 3 OpenXR
 quest  alias_depth[POSEVERTTYPE=0]                                                 0x80000000  1    NONE|NO_COLOR|DEPTH_CLAMP|MDL|TRIANGLES    scene:RGBA8/D24S8/x1/v2/map            # G2 Quest 3 OpenXR
 quest  alias_depth[POSEVERTTYPE=0]                                                 0x80000000  1    NONE|NO_COLOR|DEPTH_CLAMP|MDL|TRIANGLES    scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v1/map # G2 Quest 3 OpenXR
-quest  alias_depth[POSEVERTTYPE=0]                                                 0x80000000  1    NONE|NO_COLOR|DEPTH_CLAMP|MDL|TRIANGLES    scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map # G2 Quest 3 OpenXR
 quest  alias_depth[POSEVERTTYPE=0]                                                 0x80000000  1    NONE|NO_COLOR|DEPTH_CLAMP|MDL|TRIANGLES    scene:RGBA8/D24S8/x2/v2/map            # G2 Quest 3 OpenXR
 quest  alias_depth[POSEVERTTYPE=0]                                                 0x80000000  1    NONE|NO_COLOR|DEPTH_CLAMP|MDL|TRIANGLES    scene:RGBA8/D24S8/x4/v2/map            # G2 Quest 3 OpenXR
 quest  alias_depth[POSEVERTTYPE=1]                                                 0x80000000  1    NONE|NO_COLOR|DEPTH_CLAMP|IQM|TRIANGLES    scene:R11G11B10F/D24S8/x1>RGBA8/-/x1/r1/v1/map # G2 Quest 3 OpenXR
 quest  alias_depth[POSEVERTTYPE=1]                                                 0x80000000  1    NONE|NO_COLOR|DEPTH_CLAMP|IQM|TRIANGLES    scene:R11G11B10F/D24S8/x1>RGBA8/-/x1/r1/v2/map # G2 Quest 3 OpenXR
 quest  alias_depth[POSEVERTTYPE=1]                                                 0x80000000  1    NONE|NO_COLOR|DEPTH_CLAMP|IQM|TRIANGLES    scene:RGBA8/D24S8/x1/v2/map            # G2 Quest 3 OpenXR
 quest  alias_depth[POSEVERTTYPE=1]                                                 0x80000000  1    NONE|NO_COLOR|DEPTH_CLAMP|IQM|TRIANGLES    scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v1/map # G2 Quest 3 OpenXR
-quest  alias_depth[POSEVERTTYPE=1]                                                 0x80000000  1    NONE|NO_COLOR|DEPTH_CLAMP|IQM|TRIANGLES    scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map # G2 Quest 3 OpenXR
 quest  alias_depth[POSEVERTTYPE=1]                                                 0x80000000  1    NONE|NO_COLOR|DEPTH_CLAMP|IQM|TRIANGLES    scene:RGBA8/D24S8/x2/v2/map            # G2 Quest 3 OpenXR
 quest  alias_depth[POSEVERTTYPE=1]                                                 0x80000000  1    NONE|NO_COLOR|DEPTH_CLAMP|IQM|TRIANGLES    scene:RGBA8/D24S8/x4/v2/map            # G2 Quest 3 OpenXR
 quest  alias_gore[MODE=0,POSEVERTTYPE=0]                                           0xa403e661  1    NONE|RGBA|-|MDL|TRIANGLES                  scene:R11G11B10F/D24S8/x1/v2           # G2 Quest 3 OpenXR
-quest  alias_gore[MODE=0,POSEVERTTYPE=0]                                           0xa403e661  1    NONE|RGBA|-|MDL|TRIANGLES                  scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 OpenXR
 quest  alias_gore[MODE=0,POSEVERTTYPE=0]                                           0xa403e661  1    NONE|RGBA|DEPTH_CLAMP|MDL|TRIANGLES        scene:R11G11B10F/D24S8/x1/v2           # G2 Quest 3 OpenXR
-quest  alias_gore[MODE=0,POSEVERTTYPE=0]                                           0xa403e661  1    NONE|RGBA|DEPTH_CLAMP|MDL|TRIANGLES        scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 OpenXR
-quest  alias_opaque[MODE=0,POSEVERTTYPE=1]                                         0x84020061  1    NONE|RGBA|-|IQM|TRIANGLES                  scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 OpenXR
 quest  alias_plain[MODE=0,POSEVERTTYPE=0]                                          0xa403fe61  1    NONE|RGBA|-|MDL|TRIANGLES                  scene:R11G11B10F/D24S8/x1/v1           # G2 Quest 3 OpenXR
 quest  alias_plain[MODE=0,POSEVERTTYPE=0]                                          0xa403fe61  1    NONE|RGBA|-|MDL|TRIANGLES                  scene:R11G11B10F/D24S8/x1/v2           # G2 Quest 3 OpenXR
 quest  alias_plain[MODE=0,POSEVERTTYPE=0]                                          0xa403fe61  1    NONE|RGBA|-|MDL|TRIANGLES                  scene:R11G11B10F/D24S8/x1>RGBA8/-/x1/r1/v1/map/flipped # G2 Quest 3 OpenXR
@@ -1328,7 +1433,6 @@ quest  alias_plain[MODE=0,POSEVERTTYPE=0]                                       
 quest  alias_plain[MODE=0,POSEVERTTYPE=0]                                          0xa403fe61  1    NONE|RGBA|-|MDL|TRIANGLES                  scene:RGB10_A2/D24S8/x1/v1             # G2 Quest 3 OpenXR
 quest  alias_plain[MODE=0,POSEVERTTYPE=0]                                          0xa403fe61  1    NONE|RGBA|-|MDL|TRIANGLES                  scene:RGBA8/D24S8/x1/v2/map/flipped    # G2 Quest 3 OpenXR
 quest  alias_plain[MODE=0,POSEVERTTYPE=0]                                          0xa403fe61  1    NONE|RGBA|-|MDL|TRIANGLES                  scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v1/map/flipped # G2 Quest 3 OpenXR
-quest  alias_plain[MODE=0,POSEVERTTYPE=0]                                          0xa403fe61  1    NONE|RGBA|-|MDL|TRIANGLES                  scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 OpenXR
 quest  alias_plain[MODE=0,POSEVERTTYPE=0]                                          0xa403fe61  1    NONE|RGBA|-|MDL|TRIANGLES                  scene:RGBA8/D24S8/x2/v2/map/flipped    # G2 Quest 3 OpenXR
 quest  alias_plain[MODE=0,POSEVERTTYPE=0]                                          0xa403fe61  1    NONE|RGBA|-|MDL|TRIANGLES                  scene:RGBA8/D24S8/x4/v2/map/flipped    # G2 Quest 3 OpenXR
 quest  alias_plain[MODE=0,POSEVERTTYPE=0]                                          0xa403fe61  1    NONE|RGBA|DEPTH_CLAMP|MDL|TRIANGLES        scene:R11G11B10F/D24S8/x1/v1           # G2 Quest 3 OpenXR
@@ -1338,10 +1442,8 @@ quest  alias_plain[MODE=0,POSEVERTTYPE=0]                                       
 quest  alias_plain[MODE=0,POSEVERTTYPE=0]                                          0xa403fe61  1    NONE|RGBA|DEPTH_CLAMP|MDL|TRIANGLES        scene:R11G11B10F/D24S8/x4/v2           # G2 Quest 3 OpenXR
 quest  alias_plain[MODE=0,POSEVERTTYPE=0]                                          0xa403fe61  1    NONE|RGBA|DEPTH_CLAMP|MDL|TRIANGLES        scene:RGBA8/D24S8/x1/v2/map/flipped    # G2 Quest 3 OpenXR
 quest  alias_plain[MODE=0,POSEVERTTYPE=0]                                          0xa403fe61  1    NONE|RGBA|DEPTH_CLAMP|MDL|TRIANGLES        scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v1/map/flipped # G2 Quest 3 OpenXR
-quest  alias_plain[MODE=0,POSEVERTTYPE=0]                                          0xa403fe61  1    NONE|RGBA|DEPTH_CLAMP|MDL|TRIANGLES        scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 OpenXR
 quest  alias_plain[MODE=0,POSEVERTTYPE=0]                                          0xa403fe61  1    NONE|RGBA|DEPTH_CLAMP|MDL|TRIANGLES        scene:RGBA8/D24S8/x2/v2/map/flipped    # G2 Quest 3 OpenXR
 quest  alias_plain[MODE=0,POSEVERTTYPE=0]                                          0xa403fe61  1    NONE|RGBA|DEPTH_CLAMP|MDL|TRIANGLES        scene:RGBA8/D24S8/x4/v2/map/flipped    # G2 Quest 3 OpenXR
-quest  alias_plain[MODE=0,POSEVERTTYPE=0]                                          0xa407fe61  1    NONE|RGBA|-|MDL|TRIANGLES                  scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 OpenXR
 quest  alias_plain[MODE=0,POSEVERTTYPE=0]                                          0xa407fe61  1    NONE|RGBA|DEPTH_CLAMP|MDL|TRIANGLES        scene:R11G11B10F/D24S8/x1/v1           # G2 Quest 3 OpenXR
 quest  alias_plain[MODE=0,POSEVERTTYPE=0]                                          0xa407fe61  1    NONE|RGBA|DEPTH_CLAMP|MDL|TRIANGLES        scene:R11G11B10F/D24S8/x1/v2           # G2 Quest 3 OpenXR
 quest  alias_plain[MODE=0,POSEVERTTYPE=0]                                          0xa407fe61  1    NONE|RGBA|DEPTH_CLAMP|MDL|TRIANGLES        scene:R11G11B10F/D24S8/x1>RGBA8/-/x1/r1/v1/map/flipped # G2 Quest 3 OpenXR
@@ -1349,11 +1451,8 @@ quest  alias_plain[MODE=0,POSEVERTTYPE=0]                                       
 quest  alias_plain[MODE=0,POSEVERTTYPE=0]                                          0xa407fe61  1    NONE|RGBA|DEPTH_CLAMP|MDL|TRIANGLES        scene:R11G11B10F/D24S8/x4/v2           # G2 Quest 3 OpenXR
 quest  alias_plain[MODE=0,POSEVERTTYPE=0]                                          0xa407fe61  1    NONE|RGBA|DEPTH_CLAMP|MDL|TRIANGLES        scene:RGBA8/D24S8/x1/v2/map/flipped    # G2 Quest 3 OpenXR
 quest  alias_plain[MODE=0,POSEVERTTYPE=0]                                          0xa407fe61  1    NONE|RGBA|DEPTH_CLAMP|MDL|TRIANGLES        scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v1/map/flipped # G2 Quest 3 OpenXR
-quest  alias_plain[MODE=0,POSEVERTTYPE=0]                                          0xa407fe61  1    NONE|RGBA|DEPTH_CLAMP|MDL|TRIANGLES        scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 OpenXR
 quest  alias_plain[MODE=0,POSEVERTTYPE=0]                                          0xa407fe61  1    NONE|RGBA|DEPTH_CLAMP|MDL|TRIANGLES        scene:RGBA8/D24S8/x2/v2/map/flipped    # G2 Quest 3 OpenXR
 quest  alias_plain[MODE=0,POSEVERTTYPE=0]                                          0xa407fe61  1    NONE|RGBA|DEPTH_CLAMP|MDL|TRIANGLES        scene:RGBA8/D24S8/x4/v2/map/flipped    # G2 Quest 3 OpenXR
-quest  alias_plain[MODE=0,POSEVERTTYPE=1]                                          0xa403fe61  1    NONE|RGBA|-|IQM|TRIANGLES                  scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 OpenXR
-quest  alias_plain[MODE=0,POSEVERTTYPE=1]                                          0xa407fe61  1    NONE|RGBA|-|IQM|TRIANGLES                  scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 OpenXR
 quest  alias_plain[MODE=0,POSEVERTTYPE=1]                                          0xa407fe61  1    NONE|RGBA|DEPTH_CLAMP|IQM|TRIANGLES        scene:R11G11B10F/D24S8/x1/v1           # G2 Quest 3 OpenXR
 quest  alias_plain[MODE=0,POSEVERTTYPE=1]                                          0xa407fe61  1    NONE|RGBA|DEPTH_CLAMP|IQM|TRIANGLES        scene:R11G11B10F/D24S8/x1/v2           # G2 Quest 3 OpenXR
 quest  alias_plain[MODE=0,POSEVERTTYPE=1]                                          0xa407fe61  1    NONE|RGBA|DEPTH_CLAMP|IQM|TRIANGLES        scene:R11G11B10F/D24S8/x1>RGBA8/-/x1/r1/v1/map/flipped # G2 Quest 3 OpenXR
@@ -1361,7 +1460,6 @@ quest  alias_plain[MODE=0,POSEVERTTYPE=1]                                       
 quest  alias_plain[MODE=0,POSEVERTTYPE=1]                                          0xa407fe61  1    NONE|RGBA|DEPTH_CLAMP|IQM|TRIANGLES        scene:R11G11B10F/D24S8/x4/v2           # G2 Quest 3 OpenXR
 quest  alias_plain[MODE=0,POSEVERTTYPE=1]                                          0xa407fe61  1    NONE|RGBA|DEPTH_CLAMP|IQM|TRIANGLES        scene:RGBA8/D24S8/x1/v2/map/flipped    # G2 Quest 3 OpenXR
 quest  alias_plain[MODE=0,POSEVERTTYPE=1]                                          0xa407fe61  1    NONE|RGBA|DEPTH_CLAMP|IQM|TRIANGLES        scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v1/map/flipped # G2 Quest 3 OpenXR
-quest  alias_plain[MODE=0,POSEVERTTYPE=1]                                          0xa407fe61  1    NONE|RGBA|DEPTH_CLAMP|IQM|TRIANGLES        scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 OpenXR
 quest  alias_plain[MODE=0,POSEVERTTYPE=1]                                          0xa407fe61  1    NONE|RGBA|DEPTH_CLAMP|IQM|TRIANGLES        scene:RGBA8/D24S8/x2/v2/map/flipped    # G2 Quest 3 OpenXR
 quest  alias_plain[MODE=0,POSEVERTTYPE=1]                                          0xa407fe61  1    NONE|RGBA|DEPTH_CLAMP|IQM|TRIANGLES        scene:RGBA8/D24S8/x4/v2/map/flipped    # G2 Quest 3 OpenXR
 quest  alias_skin[MODE=0,POSEVERTTYPE=1]                                           0xa403e461  1    NONE|RGBA|DEPTH_CLAMP|IQM|TRIANGLES        scene:R11G11B10F/D24S8/x1/v1           # G2 Quest 3 OpenXR
@@ -1371,7 +1469,6 @@ quest  alias_skin[MODE=0,POSEVERTTYPE=1]                                        
 quest  alias_skin[MODE=0,POSEVERTTYPE=1]                                           0xa403e461  1    NONE|RGBA|DEPTH_CLAMP|IQM|TRIANGLES        scene:R11G11B10F/D24S8/x4/v2           # G2 Quest 3 OpenXR
 quest  alias_skin[MODE=0,POSEVERTTYPE=1]                                           0xa403e461  1    NONE|RGBA|DEPTH_CLAMP|IQM|TRIANGLES        scene:RGBA8/D24S8/x1/v2/map/flipped    # G2 Quest 3 OpenXR
 quest  alias_skin[MODE=0,POSEVERTTYPE=1]                                           0xa403e461  1    NONE|RGBA|DEPTH_CLAMP|IQM|TRIANGLES        scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v1/map/flipped # G2 Quest 3 OpenXR
-quest  alias_skin[MODE=0,POSEVERTTYPE=1]                                           0xa403e461  1    NONE|RGBA|DEPTH_CLAMP|IQM|TRIANGLES        scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 OpenXR
 quest  alias_skin[MODE=0,POSEVERTTYPE=1]                                           0xa403e461  1    NONE|RGBA|DEPTH_CLAMP|IQM|TRIANGLES        scene:RGBA8/D24S8/x2/v2/map/flipped    # G2 Quest 3 OpenXR
 quest  alias_skin[MODE=0,POSEVERTTYPE=1]                                           0xa403e461  1    NONE|RGBA|DEPTH_CLAMP|IQM|TRIANGLES        scene:RGBA8/D24S8/x4/v2/map/flipped    # G2 Quest 3 OpenXR
 quest  alias_skin[MODE=0,POSEVERTTYPE=1]                                           0xa407e461  1    NONE|RGBA|-|IQM|TRIANGLES                  scene:RGB10_A2/D24S8/x1/v1             # G2 Quest 3 OpenXR
@@ -1382,33 +1479,25 @@ quest  alias_skin[MODE=0,POSEVERTTYPE=1]                                        
 quest  alias_skin[MODE=0,POSEVERTTYPE=1]                                           0xa407e461  1    NONE|RGBA|DEPTH_CLAMP|IQM|TRIANGLES        scene:R11G11B10F/D24S8/x4/v2           # G2 Quest 3 OpenXR
 quest  alias_skin[MODE=0,POSEVERTTYPE=1]                                           0xa407e461  1    NONE|RGBA|DEPTH_CLAMP|IQM|TRIANGLES        scene:RGBA8/D24S8/x1/v2/map/flipped    # G2 Quest 3 OpenXR
 quest  alias_skin[MODE=0,POSEVERTTYPE=1]                                           0xa407e461  1    NONE|RGBA|DEPTH_CLAMP|IQM|TRIANGLES        scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v1/map/flipped # G2 Quest 3 OpenXR
-quest  alias_skin[MODE=0,POSEVERTTYPE=1]                                           0xa407e461  1    NONE|RGBA|DEPTH_CLAMP|IQM|TRIANGLES        scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 OpenXR
 quest  alias_skin[MODE=0,POSEVERTTYPE=1]                                           0xa407e461  1    NONE|RGBA|DEPTH_CLAMP|IQM|TRIANGLES        scene:RGBA8/D24S8/x2/v2/map/flipped    # G2 Quest 3 OpenXR
 quest  alias_skin[MODE=0,POSEVERTTYPE=1]                                           0xa407e461  1    NONE|RGBA|DEPTH_CLAMP|IQM|TRIANGLES        scene:RGBA8/D24S8/x4/v2/map/flipped    # G2 Quest 3 OpenXR
 quest  sky_cubemap[ANIM=0,DITHER=0]                                                -           -    NONE|RGBA|-|WORLD|TRIANGLES                scene:R11G11B10F/D24S8/x1/v2           # G2 Quest 3 OpenXR
 quest  sky_cubemap[ANIM=0,DITHER=0]                                                -           -    NONE|RGBA|-|WORLD|TRIANGLES                scene:RGB10_A2/D24S8/x1/v1             # G2 Quest 3 OpenXR
-quest  sky_cubemap[ANIM=0,DITHER=0]                                                -           -    NONE|RGBA|-|WORLD|TRIANGLES                scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 OpenXR
 quest  sky_layers[DITHER=0]                                                        -           -    NONE|RGBA|-|WORLD|TRIANGLES                scene:R11G11B10F/D24S8/x1>RGBA8/-/x1/r1/v1/map/flipped # G2 Quest 3 OpenXR
 quest  sky_layers[DITHER=0]                                                        -           -    NONE|RGBA|-|WORLD|TRIANGLES                scene:R11G11B10F/D24S8/x1>RGBA8/-/x1/r1/v2/map/flipped # G2 Quest 3 OpenXR
 quest  sky_layers[DITHER=0]                                                        -           -    NONE|RGBA|-|WORLD|TRIANGLES                scene:RGBA8/D24S8/x1/v2/map/flipped    # G2 Quest 3 OpenXR
 quest  sky_layers[DITHER=0]                                                        -           -    NONE|RGBA|-|WORLD|TRIANGLES                scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v1/map/flipped # G2 Quest 3 OpenXR
-quest  sky_layers[DITHER=0]                                                        -           -    NONE|RGBA|-|WORLD|TRIANGLES                scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 OpenXR
 quest  sky_layers[DITHER=0]                                                        -           -    NONE|RGBA|-|WORLD|TRIANGLES                scene:RGBA8/D24S8/x2/v2/map/flipped    # G2 Quest 3 OpenXR
 quest  sky_layers[DITHER=0]                                                        -           -    NONE|RGBA|-|WORLD|TRIANGLES                scene:RGBA8/D24S8/x4/v2/map/flipped    # G2 Quest 3 OpenXR
 quest  sprites[DITHER=0]                                                           -           -    NONE|RGBA|-|POS_UV|TRIANGLES               scene:RGB10_A2/D24S8/x1/v1             # G2 Quest 3 OpenXR
-quest  sprites[DITHER=0]                                                           -           -    NONE|RGBA|-|POS_UV|TRIANGLES               scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 OpenXR
 quest  tile_grade                                                                  -           -    NONE|RGBA|-|NONE|TRIANGLES                 scene:R11G11B10F/D24S8/x1>RGBA8/-/x1/r1/v1/step1/map/flipped # G2 Quest 3 OpenXR
 quest  tile_grade                                                                  -           -    NONE|RGBA|-|NONE|TRIANGLES                 scene:R11G11B10F/D24S8/x1>RGBA8/-/x1/r1/v2/step1/map/flipped # G2 Quest 3 OpenXR
 quest  tile_grade                                                                  -           -    NONE|RGBA|-|NONE|TRIANGLES                 scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v1/step1/map/flipped # G2 Quest 3 OpenXR
-quest  tile_grade                                                                  -           -    NONE|RGBA|-|NONE|TRIANGLES                 scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/step1/map/flipped # G2 Quest 3 OpenXR
 quest  tube                                                                        -           -    NONE|RGBA|-|NONE|TRIANGLES                 scene:RGB10_A2/D24S8/x1/v1             # G2 Quest 3 OpenXR
-quest  tube                                                                        -           -    NONE|RGBA|-|NONE|TRIANGLES                 scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 OpenXR
-quest  viewblend                                                                   -           -    ALPHA|RGBA|-|NONE|TRIANGLES                scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/step1/map/flipped # G2 Quest 3 OpenXR
 quest  vr_particles[PARTICLE_FORM=0,PARTICLE_HALF=0,PARTICLE_TRIMMED=0,PARTICLE_WASTED=0] -           -    PREMUL|RGBA|-|NONE|TRIANGLES               scene:R11G11B10F/D24S8/x1>RGBA8/-/x1/r1/v1/map/flipped # G2 Quest 3 OpenXR
 quest  vr_particles[PARTICLE_FORM=0,PARTICLE_HALF=0,PARTICLE_TRIMMED=0,PARTICLE_WASTED=0] -           -    PREMUL|RGBA|-|NONE|TRIANGLES               scene:R11G11B10F/D24S8/x1>RGBA8/-/x1/r1/v2/map/flipped # G2 Quest 3 OpenXR
 quest  vr_particles[PARTICLE_FORM=0,PARTICLE_HALF=0,PARTICLE_TRIMMED=0,PARTICLE_WASTED=0] -           -    PREMUL|RGBA|-|NONE|TRIANGLES               scene:RGBA8/D24S8/x1/v2/map/flipped    # G2 Quest 3 OpenXR
 quest  vr_particles[PARTICLE_FORM=0,PARTICLE_HALF=0,PARTICLE_TRIMMED=0,PARTICLE_WASTED=0] -           -    PREMUL|RGBA|-|NONE|TRIANGLES               scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v1/map/flipped # G2 Quest 3 OpenXR
-quest  vr_particles[PARTICLE_FORM=0,PARTICLE_HALF=0,PARTICLE_TRIMMED=0,PARTICLE_WASTED=0] -           -    PREMUL|RGBA|-|NONE|TRIANGLES               scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 OpenXR
 quest  vr_particles[PARTICLE_FORM=0,PARTICLE_HALF=0,PARTICLE_TRIMMED=0,PARTICLE_WASTED=0] -           -    PREMUL|RGBA|NOT_PER_SAMPLE|NONE|TRIANGLES  scene:RGBA8/D24S8/x2/v2/map/flipped    # G2 Quest 3 OpenXR
 quest  vr_particles[PARTICLE_FORM=0,PARTICLE_HALF=0,PARTICLE_TRIMMED=0,PARTICLE_WASTED=0] -           -    PREMUL|RGBA|NOT_PER_SAMPLE|NONE|TRIANGLES  scene:RGBA8/D24S8/x4/v2/map/flipped    # G2 Quest 3 OpenXR
 quest  vr_triangles[MODE=0,BLENDED=0,RETRO=0]                                      -           -    NONE|RGBA|-|GFX|TRIANGLES                  scene:R11G11B10F/D24S8/x1>RGBA8/-/x1/r1/v1/map/flipped # G2 Quest 3 OpenXR
@@ -1416,16 +1505,13 @@ quest  vr_triangles[MODE=0,BLENDED=0,RETRO=0]                                   
 quest  vr_triangles[MODE=0,BLENDED=0,RETRO=0]                                      -           -    NONE|RGBA|-|GFX|TRIANGLES                  scene:RGB10_A2/D24S8/x1/v1             # G2 Quest 3 OpenXR
 quest  vr_triangles[MODE=0,BLENDED=0,RETRO=0]                                      -           -    NONE|RGBA|-|GFX|TRIANGLES                  scene:RGBA8/D24S8/x1/v2/map/flipped    # G2 Quest 3 OpenXR
 quest  vr_triangles[MODE=0,BLENDED=0,RETRO=0]                                      -           -    NONE|RGBA|-|GFX|TRIANGLES                  scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v1/map/flipped # G2 Quest 3 OpenXR
-quest  vr_triangles[MODE=0,BLENDED=0,RETRO=0]                                      -           -    NONE|RGBA|-|GFX|TRIANGLES                  scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 OpenXR
 quest  vr_triangles[MODE=0,BLENDED=0,RETRO=0]                                      -           -    NONE|RGBA|-|GFX|TRIANGLES                  scene:RGBA8/D24S8/x2/v2/map/flipped    # G2 Quest 3 OpenXR
 quest  vr_triangles[MODE=0,BLENDED=0,RETRO=0]                                      -           -    NONE|RGBA|-|GFX|TRIANGLES                  scene:RGBA8/D24S8/x4/v2/map/flipped    # G2 Quest 3 OpenXR
-quest  vr_triangles[MODE=0,BLENDED=1,RETRO=0]                                      -           -    ALPHA|RGBA|-|GFX|TRIANGLES                 scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/step1/map/flipped # G2 Quest 3 OpenXR
 quest  vr_triangles[MODE=1,BLENDED=1,RETRO=0]                                      -           -    ALPHA_ADD|RGBA|-|GFX|TRIANGLES             scene:R11G11B10F/D24S8/x1>RGBA8/-/x1/r1/v1/map/flipped # G2 Quest 3 OpenXR
 quest  vr_triangles[MODE=1,BLENDED=1,RETRO=0]                                      -           -    ALPHA_ADD|RGBA|-|GFX|TRIANGLES             scene:R11G11B10F/D24S8/x1>RGBA8/-/x1/r1/v2/map/flipped # G2 Quest 3 OpenXR
 quest  vr_triangles[MODE=1,BLENDED=1,RETRO=0]                                      -           -    ALPHA_ADD|RGBA|-|GFX|TRIANGLES             scene:RGB10_A2/D24S8/x1/v1             # G2 Quest 3 OpenXR
 quest  vr_triangles[MODE=1,BLENDED=1,RETRO=0]                                      -           -    ALPHA_ADD|RGBA|-|GFX|TRIANGLES             scene:RGBA8/D24S8/x1/v2/map/flipped    # G2 Quest 3 OpenXR
 quest  vr_triangles[MODE=1,BLENDED=1,RETRO=0]                                      -           -    ALPHA_ADD|RGBA|-|GFX|TRIANGLES             scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v1/map/flipped # G2 Quest 3 OpenXR
-quest  vr_triangles[MODE=1,BLENDED=1,RETRO=0]                                      -           -    ALPHA_ADD|RGBA|-|GFX|TRIANGLES             scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 OpenXR
 quest  vr_triangles[MODE=1,BLENDED=1,RETRO=0]                                      -           -    ALPHA_ADD|RGBA|-|GFX|TRIANGLES             scene:RGBA8/D24S8/x2/v2/map/flipped    # G2 Quest 3 OpenXR
 quest  vr_triangles[MODE=1,BLENDED=1,RETRO=0]                                      -           -    ALPHA_ADD|RGBA|-|GFX|TRIANGLES             scene:RGBA8/D24S8/x4/v2/map/flipped    # G2 Quest 3 OpenXR
 quest  vr_triangles[MODE=1,BLENDED=1,RETRO=0]                                      -           -    ALPHA|RGBA|-|GFX|TRIANGLES                 scene:R11G11B10F/D24S8/x1>RGBA8/-/x1/r1/v1/map/flipped # G2 Quest 3 OpenXR
@@ -1433,41 +1519,30 @@ quest  vr_triangles[MODE=1,BLENDED=1,RETRO=0]                                   
 quest  vr_triangles[MODE=1,BLENDED=1,RETRO=0]                                      -           -    ALPHA|RGBA|-|GFX|TRIANGLES                 scene:RGB10_A2/D24S8/x1/v1             # G2 Quest 3 OpenXR
 quest  vr_triangles[MODE=1,BLENDED=1,RETRO=0]                                      -           -    ALPHA|RGBA|-|GFX|TRIANGLES                 scene:RGBA8/D24S8/x1/v2/map/flipped    # G2 Quest 3 OpenXR
 quest  vr_triangles[MODE=1,BLENDED=1,RETRO=0]                                      -           -    ALPHA|RGBA|-|GFX|TRIANGLES                 scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v1/map/flipped # G2 Quest 3 OpenXR
-quest  vr_triangles[MODE=1,BLENDED=1,RETRO=0]                                      -           -    ALPHA|RGBA|-|GFX|TRIANGLES                 scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 OpenXR
-quest  vr_triangles[MODE=1,BLENDED=1,RETRO=0]                                      -           -    ALPHA|RGBA|-|GFX|TRIANGLES                 scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/step1/map/flipped # G2 Quest 3 OpenXR
 quest  vr_triangles[MODE=1,BLENDED=1,RETRO=0]                                      -           -    ALPHA|RGBA|-|GFX|TRIANGLES                 scene:RGBA8/D24S8/x2/v2/map/flipped    # G2 Quest 3 OpenXR
 quest  vr_triangles[MODE=1,BLENDED=1,RETRO=0]                                      -           -    ALPHA|RGBA|-|GFX|TRIANGLES                 scene:RGBA8/D24S8/x4/v2/map/flipped    # G2 Quest 3 OpenXR
 quest  vr_triangles[MODE=1,BLENDED=1,RETRO=0]                                      -           -    PREMUL|RGBA|-|GFX|TRIANGLES                scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v1/step1/map/flipped # G2 Quest 3 OpenXR
-quest  vr_triangles[MODE=1,BLENDED=1,RETRO=0]                                      -           -    PREMUL|RGBA|-|GFX|TRIANGLES                scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 OpenXR
-quest  vr_triangles[MODE=2,BLENDED=1,RETRO=0]                                      -           -    ALPHA|RGBA|-|GFX|TRIANGLES                 scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/step1/map/flipped # G2 Quest 3 OpenXR
-quest  vr_triangles[MODE=2,BLENDED=1,RETRO=0]                                      -           -    MOD|RGBA|-|GFX|TRIANGLES                   scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 OpenXR
 quest  vr_triangles[MODE=2,BLENDED=1,RETRO=0]                                      -           -    PREMUL|RGBA|-|GFX|TRIANGLES                scene:R11G11B10F/D24S8/x1>RGBA8/-/x1/r1/v1/step1/map/flipped # G2 Quest 3 OpenXR
 quest  vr_triangles[MODE=2,BLENDED=1,RETRO=0]                                      -           -    PREMUL|RGBA|-|GFX|TRIANGLES                scene:R11G11B10F/D24S8/x1>RGBA8/-/x1/r1/v2/step1/map/flipped # G2 Quest 3 OpenXR
 quest  vr_triangles[MODE=2,BLENDED=1,RETRO=0]                                      -           -    PREMUL|RGBA|-|GFX|TRIANGLES                scene:RGBA8/D24S8/x1/v2/map/flipped    # G2 Quest 3 OpenXR
 quest  vr_triangles[MODE=2,BLENDED=1,RETRO=0]                                      -           -    PREMUL|RGBA|-|GFX|TRIANGLES                scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v1/step1/map/flipped # G2 Quest 3 OpenXR
-quest  vr_triangles[MODE=2,BLENDED=1,RETRO=0]                                      -           -    PREMUL|RGBA|-|GFX|TRIANGLES                scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 OpenXR
-quest  vr_triangles[MODE=2,BLENDED=1,RETRO=0]                                      -           -    PREMUL|RGBA|-|GFX|TRIANGLES                scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/step1/map/flipped # G2 Quest 3 OpenXR
 quest  vr_triangles[MODE=2,BLENDED=1,RETRO=0]                                      -           -    PREMUL|RGBA|-|GFX|TRIANGLES                scene:RGBA8/D24S8/x2/v2/map/flipped    # G2 Quest 3 OpenXR
 quest  vr_triangles[MODE=2,BLENDED=1,RETRO=0]                                      -           -    PREMUL|RGBA|-|GFX|TRIANGLES                scene:RGBA8/D24S8/x4/v2/map/flipped    # G2 Quest 3 OpenXR
 quest  vr_triangles[MODE=3,BLENDED=0,RETRO=0]                                      -           -    NONE|RGBA|-|GFX|TRIANGLES                  scene:RGB10_A2/D24S8/x1/v1             # G2 Quest 3 OpenXR
 quest  vr_triangles[MODE=3,BLENDED=0,RETRO=0]                                      -           -    NONE|RGBA|-|GFX|TRIANGLES                  scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v1/map/flipped # G2 Quest 3 OpenXR
-quest  vr_triangles[MODE=3,BLENDED=0,RETRO=0]                                      -           -    NONE|RGBA|-|GFX|TRIANGLES                  scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 OpenXR
 quest  vr_triangles[MODE=4,BLENDED=0,RETRO=0]                                      -           -    NONE|RGBA|-|GFX|TRIANGLES                  scene:R11G11B10F/D24S8/x1>RGBA8/-/x1/r1/v1/map/flipped # G2 Quest 3 OpenXR
 quest  vr_triangles[MODE=4,BLENDED=0,RETRO=0]                                      -           -    NONE|RGBA|-|GFX|TRIANGLES                  scene:R11G11B10F/D24S8/x1>RGBA8/-/x1/r1/v2/map/flipped # G2 Quest 3 OpenXR
 quest  vr_triangles[MODE=4,BLENDED=0,RETRO=0]                                      -           -    NONE|RGBA|-|GFX|TRIANGLES                  scene:RGB10_A2/D24S8/x1/v1             # G2 Quest 3 OpenXR
 quest  vr_triangles[MODE=4,BLENDED=0,RETRO=0]                                      -           -    NONE|RGBA|-|GFX|TRIANGLES                  scene:RGBA8/D24S8/x1/v2/map/flipped    # G2 Quest 3 OpenXR
 quest  vr_triangles[MODE=4,BLENDED=0,RETRO=0]                                      -           -    NONE|RGBA|-|GFX|TRIANGLES                  scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v1/map/flipped # G2 Quest 3 OpenXR
-quest  vr_triangles[MODE=4,BLENDED=0,RETRO=0]                                      -           -    NONE|RGBA|-|GFX|TRIANGLES                  scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 OpenXR
 quest  vr_triangles[MODE=4,BLENDED=0,RETRO=0]                                      -           -    NONE|RGBA|-|GFX|TRIANGLES                  scene:RGBA8/D24S8/x2/v2/map/flipped    # G2 Quest 3 OpenXR
 quest  vr_triangles[MODE=4,BLENDED=0,RETRO=0]                                      -           -    NONE|RGBA|-|GFX|TRIANGLES                  scene:RGBA8/D24S8/x4/v2/map/flipped    # G2 Quest 3 OpenXR
 quest  vr_triangles[MODE=5,BLENDED=1,RETRO=0]                                      -           -    PREMUL|RGBA|-|GFX|TRIANGLES                scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v1/map/flipped # G2 Quest 3 OpenXR
-quest  vr_triangles[MODE=5,BLENDED=1,RETRO=0]                                      -           -    PREMUL|RGBA|-|GFX|TRIANGLES                scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 OpenXR
 quest  water[OIT=0,DITHER=0]                                                       0x80000000  -    ALPHA|RGBA|-|WORLD_WIND|TRIANGLES          scene:R11G11B10F/D24S8/x1>RGBA8/-/x1/r1/v1/map/flipped # G2 Quest 3 OpenXR
 quest  water[OIT=0,DITHER=0]                                                       0x80000000  -    ALPHA|RGBA|-|WORLD_WIND|TRIANGLES          scene:R11G11B10F/D24S8/x1>RGBA8/-/x1/r1/v2/map/flipped # G2 Quest 3 OpenXR
 quest  water[OIT=0,DITHER=0]                                                       0x80000000  -    ALPHA|RGBA|-|WORLD_WIND|TRIANGLES          scene:RGB10_A2/D24S8/x1/v1             # G2 Quest 3 OpenXR
 quest  water[OIT=0,DITHER=0]                                                       0x80000000  -    ALPHA|RGBA|-|WORLD_WIND|TRIANGLES          scene:RGBA8/D24S8/x1/v2/map/flipped    # G2 Quest 3 OpenXR
 quest  water[OIT=0,DITHER=0]                                                       0x80000000  -    ALPHA|RGBA|-|WORLD_WIND|TRIANGLES          scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v1/map/flipped # G2 Quest 3 OpenXR
-quest  water[OIT=0,DITHER=0]                                                       0x80000000  -    ALPHA|RGBA|-|WORLD_WIND|TRIANGLES          scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 OpenXR
 quest  water[OIT=0,DITHER=0]                                                       0x80000000  -    ALPHA|RGBA|-|WORLD_WIND|TRIANGLES          scene:RGBA8/D24S8/x2/v2/map/flipped    # G2 Quest 3 OpenXR
 quest  water[OIT=0,DITHER=0]                                                       0x80000000  -    ALPHA|RGBA|-|WORLD_WIND|TRIANGLES          scene:RGBA8/D24S8/x4/v2/map/flipped    # G2 Quest 3 OpenXR
 quest  water[OIT=0,DITHER=0]                                                       0x80000000  -    NONE|RGBA|-|WORLD_WIND|TRIANGLES           scene:R11G11B10F/D24S8/x1/v1           # G2 Quest 3 OpenXR
@@ -1477,18 +1552,10 @@ quest  water[OIT=0,DITHER=0]                                                    
 quest  water[OIT=0,DITHER=0]                                                       0x80000000  -    NONE|RGBA|-|WORLD_WIND|TRIANGLES           scene:R11G11B10F/D24S8/x4/v2           # G2 Quest 3 OpenXR
 quest  water[OIT=0,DITHER=0]                                                       0x80000000  -    NONE|RGBA|-|WORLD_WIND|TRIANGLES           scene:RGBA8/D24S8/x1/v2/map/flipped    # G2 Quest 3 OpenXR
 quest  water[OIT=0,DITHER=0]                                                       0x80000000  -    NONE|RGBA|-|WORLD_WIND|TRIANGLES           scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v1/map/flipped # G2 Quest 3 OpenXR
-quest  water[OIT=0,DITHER=0]                                                       0x80000000  -    NONE|RGBA|-|WORLD_WIND|TRIANGLES           scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 OpenXR
 quest  water[OIT=0,DITHER=0]                                                       0x80000000  -    NONE|RGBA|-|WORLD_WIND|TRIANGLES           scene:RGBA8/D24S8/x2/v2/map/flipped    # G2 Quest 3 OpenXR
 quest  water[OIT=0,DITHER=0]                                                       0x80000000  -    NONE|RGBA|-|WORLD_WIND|TRIANGLES           scene:RGBA8/D24S8/x4/v2/map/flipped    # G2 Quest 3 OpenXR
 quest  world[OIT=0,DITHER=0,MODE=2,WORLD_ARRAYS=0]                                 0x84000060  -    ALPHA|RGBA|-|WORLD_WIND|TRIANGLES          scene:R11G11B10F/D24S8/x1/v2           # G2 Quest 3 OpenXR
-quest  world[OIT=0,DITHER=0,MODE=2,WORLD_ARRAYS=0]                                 0x84000060  -    ALPHA|RGBA|-|WORLD_WIND|TRIANGLES          scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 OpenXR
-quest  world_unlit[DITHER=0,MODE=0,WORLD_ARRAYS=1]                                 0x840000ff  1    NONE|RGBA|-|WORLD_DECALS|TRIANGLES         scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 OpenXR
-quest  world_unlit[DITHER=0,MODE=0,WORLD_ARRAYS=1]                                 0x840000ff  1    NONE|RGBA|-|WORLD|TRIANGLES                scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 OpenXR
-quest  world_unlit[DITHER=0,MODE=1,WORLD_ARRAYS=1]                                 0x840000fc  1    NONE|RGBA|-|WORLD|TRIANGLES                scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 OpenXR
-quest  world_unlit_nomarks[DITHER=0,WORLD_ARRAYS=0]                                0x840000fd  1    NONE|RGBA|-|WORLD_DECALS|TRIANGLES         scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 OpenXR
-quest  world_unlit_nomarks[DITHER=0,WORLD_ARRAYS=0]                                0x840000fd  1    NONE|RGBA|-|WORLD|TRIANGLES                scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 OpenXR
 quest  world_unlit_nomarks[DITHER=0,WORLD_ARRAYS=1]                                0x840000fd  1    NONE|RGBA|-|WORLD_DECALS|TRIANGLES         scene:R11G11B10F/D24S8/x1/v2           # G2 Quest 3 OpenXR
-quest  world_unlit_nomarks[DITHER=0,WORLD_ARRAYS=1]                                0x840000fd  1    NONE|RGBA|-|WORLD_DECALS|TRIANGLES         scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 OpenXR
 quest  world_unlit_nomarks[DITHER=0,WORLD_ARRAYS=1]                                0x840000fd  1    NONE|RGBA|-|WORLD|TRIANGLES                scene:R11G11B10F/D24S8/x1/v1           # G2 Quest 3 OpenXR
 quest  world_unlit_nomarks[DITHER=0,WORLD_ARRAYS=1]                                0x840000fd  1    NONE|RGBA|-|WORLD|TRIANGLES                scene:R11G11B10F/D24S8/x1/v2           # G2 Quest 3 OpenXR
 quest  world_unlit_nomarks[DITHER=0,WORLD_ARRAYS=1]                                0x840000fd  1    NONE|RGBA|-|WORLD|TRIANGLES                scene:R11G11B10F/D24S8/x1>RGBA8/-/x1/r1/v1/map/flipped # G2 Quest 3 OpenXR
@@ -1497,10 +1564,8 @@ quest  world_unlit_nomarks[DITHER=0,WORLD_ARRAYS=1]                             
 quest  world_unlit_nomarks[DITHER=0,WORLD_ARRAYS=1]                                0x840000fd  1    NONE|RGBA|-|WORLD|TRIANGLES                scene:RGB10_A2/D24S8/x1/v1             # G2 Quest 3 OpenXR
 quest  world_unlit_nomarks[DITHER=0,WORLD_ARRAYS=1]                                0x840000fd  1    NONE|RGBA|-|WORLD|TRIANGLES                scene:RGBA8/D24S8/x1/v2/map/flipped    # G2 Quest 3 OpenXR
 quest  world_unlit_nomarks[DITHER=0,WORLD_ARRAYS=1]                                0x840000fd  1    NONE|RGBA|-|WORLD|TRIANGLES                scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v1/map/flipped # G2 Quest 3 OpenXR
-quest  world_unlit_nomarks[DITHER=0,WORLD_ARRAYS=1]                                0x840000fd  1    NONE|RGBA|-|WORLD|TRIANGLES                scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 OpenXR
 quest  world_unlit_nomarks[DITHER=0,WORLD_ARRAYS=1]                                0x840000fd  1    NONE|RGBA|-|WORLD|TRIANGLES                scene:RGBA8/D24S8/x2/v2/map/flipped    # G2 Quest 3 OpenXR
 quest  world_unlit_nomarks[DITHER=0,WORLD_ARRAYS=1]                                0x840000fd  1    NONE|RGBA|-|WORLD|TRIANGLES                scene:RGBA8/D24S8/x4/v2/map/flipped    # G2 Quest 3 OpenXR
-quest  alias_gore[MODE=0,POSEVERTTYPE=0]                                           0xa407e661  1    NONE|RGBA|-|MDL|TRIANGLES                  scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 OpenXR
 play   alias[OIT=0,MODE=0,ALPHATEST=1,POSEVERTTYPE=0]           0x80000000  0+1  NONE|NO_COLOR|-|MDL|TRIANGLES              shadow:-/D32F/x1/v1
 play   alias_depth[POSEVERTTYPE=0]                              0x80000000  0+1  NONE|NO_COLOR|-|MDL|TRIANGLES              shadow:-/D32F/x1/v1
 play   alias_depth[POSEVERTTYPE=0]                              0x80000000  1    NONE|NO_COLOR|-|MDL|TRIANGLES              shadow:-/D32F/x1/v1
@@ -2202,22 +2267,18 @@ play   wound_paint_box                                                          
 quest  viewblend                                                                   -           -    REVSUB|RGBA|-|NONE|TRIANGLES               wounds:R8/-/x1/v1
 quest  wound_paint[POSEVERTTYPE=0]                                                 -           -    MAX|RGBA|-|MDL|TRIANGLES                   wounds:R8/-/x1/v1
 quest  wound_paint[POSEVERTTYPE=0]                                                 -           -    MAX|RGBA|WIRE|MDL|TRIANGLES                wounds:R8/-/x1/v1
-quest  wound_paint[POSEVERTTYPE=0]                                                 -           -    MAX|RGBA|WIRE|MDL|TRIANGLES                wounds:RGBA8/-/x1/v1
 quest  wound_paint[POSEVERTTYPE=0]                                                 -           -    REVSUB|RGBA|-|MDL|TRIANGLES                wounds:R8/D24S8/x1/v1
 quest  wound_paint[POSEVERTTYPE=0]                                                 -           -    REVSUB|RGBA|-|MDL|TRIANGLES                wounds:RGBA8/D24S8/x1/v1
 quest  wound_paint[POSEVERTTYPE=0]                                                 -           -    REVSUB|RGBA|WIRE|MDL|TRIANGLES             wounds:R8/D24S8/x1/v1
 quest  wound_paint[POSEVERTTYPE=0]                                                 -           -    REVSUB|RGBA|WIRE|MDL|TRIANGLES             wounds:RGBA8/D24S8/x1/v1
 quest  wound_paint[POSEVERTTYPE=1]                                                 -           -    MAX|RGBA|-|IQM|TRIANGLES                   wounds:R8/-/x1/v1
 quest  wound_paint[POSEVERTTYPE=1]                                                 -           -    MAX|RGBA|WIRE|IQM|TRIANGLES                wounds:R8/-/x1/v1
-quest  wound_paint[POSEVERTTYPE=1]                                                 -           -    MAX|RGBA|WIRE|IQM|TRIANGLES                wounds:RGBA8/-/x1/v1
 quest  wound_paint[POSEVERTTYPE=1]                                                 -           -    REVSUB|RGBA|-|IQM|TRIANGLES                wounds:R8/D24S8/x1/v1
 quest  wound_paint[POSEVERTTYPE=1]                                                 -           -    REVSUB|RGBA|-|IQM|TRIANGLES                wounds:RGBA8/D24S8/x1/v1
 quest  wound_paint[POSEVERTTYPE=1]                                                 -           -    REVSUB|RGBA|WIRE|IQM|TRIANGLES             wounds:R8/D24S8/x1/v1
 quest  wound_paint[POSEVERTTYPE=1]                                                 -           -    REVSUB|RGBA|WIRE|IQM|TRIANGLES             wounds:RGBA8/D24S8/x1/v1
 quest  wound_paint[POSEVERTTYPE=2]                                                 -           -    MAX|RGBA|-|MDL|TRIANGLES                   wounds:R8/-/x1/v1
-quest  wound_paint[POSEVERTTYPE=2]                                                 -           -    MAX|RGBA|-|MDL|TRIANGLES                   wounds:RGBA8/-/x1/v1
 quest  wound_paint[POSEVERTTYPE=2]                                                 -           -    MAX|RGBA|WIRE|MDL|TRIANGLES                wounds:R8/-/x1/v1
-quest  wound_paint[POSEVERTTYPE=2]                                                 -           -    MAX|RGBA|WIRE|MDL|TRIANGLES                wounds:RGBA8/-/x1/v1
 quest  wound_paint[POSEVERTTYPE=2]                                                 -           -    REVSUB|RGBA|-|MDL|TRIANGLES                wounds:R8/D24S8/x1/v1
 quest  wound_paint[POSEVERTTYPE=2]                                                 -           -    REVSUB|RGBA|-|MDL|TRIANGLES                wounds:RGBA8/D24S8/x1/v1
 quest  wound_paint[POSEVERTTYPE=2]                                                 -           -    REVSUB|RGBA|WIRE|MDL|TRIANGLES             wounds:R8/D24S8/x1/v1
@@ -2242,10 +2303,6 @@ play   vr_triangles[MODE=3,BLENDED=0,RETRO=0]                                   
 play   vr_triangles[MODE=4,BLENDED=0,RETRO=0]                                      -           -    NONE|RGBA|-|GFX|TRIANGLES                  scene:RGBA16F+RGBA32F/D32FS8/x1/v1     # flat DLSS motion and generated output
 play   world_depth_holes[WORLD_ARRAYS=0]                                           -           1    NONE|NO_COLOR|-|WORLD|TRIANGLES            scene:RGBA16F+RGBA32F/D32FS8/x1/v1     # flat DLSS motion and generated output
 play   world_decal_retro[OIT=0,DITHER=0,WORLD_ARRAYS=0]                            -           1    NONE|RGBA|MOTION|WORLD|TRIANGLES           scene:RGBA16F+RGBA32F/D32FS8/x1/v1     # desktop moving decals with motion
-quest  ambwebs                                                                     -           -    ALPHA|RGBA|-|WEB|TRIANGLES                 scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map # headset hub and combat, layered direct
-quest  moss                                                                        -           -    NONE|RGBA|-|BLADES|TRIANGLES               scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map # headset hub and combat, layered direct
-quest  rain                                                                        -           -    PREMUL|RGBA|-|NONE|TRIANGLES               scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map # headset hub and combat, layered direct
-quest  rain_splash                                                                 -           -    PREMUL|RGBA|-|NONE|TRIANGLES               scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map # headset hub and combat, layered direct
 play   vr_particles[PARTICLE_FORM=0,PARTICLE_HALF=0,PARTICLE_TRIMMED=0,PARTICLE_WASTED=0] -          -    UNDER|RGBA|-|NONE|TRIANGLES                scene:RGBA16F/D32FS8/x1/v2             # E1: particles and reverse-order stencil
 play   vr_particles_half_depth                                                      -          -    PREMUL|RGBA|-|NONE|TRIANGLES               scene:R11G11B10F/D32FS8/x1/v1          # E1: particles and reverse-order stencil
 play   vr_particles_under                                                           -          -    PREMUL|RGBA|FULL_RATE|NONE|TRIANGLES       scene:R11G11B10F/D32FS8/x1/v1          # E1: particles and reverse-order stencil
@@ -2483,7 +2540,6 @@ play   vr_triangles_motion                                                      
 play   world[OIT=0,DITHER=0,MODE=0,WORLD_ARRAYS=0]                                 -           1    NONE|RGBA|MOTION|WORLD|TRIANGLES           scene:R11G11B10F+RGBA32F/D32FS8/x1/v1/rate # E3 temporal eyes with varying render scale
 play   world_depth[WORLD_ARRAYS=0]                                                 -           1    NONE|NO_COLOR|-|WORLD|TRIANGLES            scene:R11G11B10F+RGBA32F/D32FS8/x1/v1/rate # E3 temporal eyes with varying render scale
 play   world_depth_holes[WORLD_ARRAYS=0]                                           -           1    NONE|NO_COLOR|-|WORLD|TRIANGLES            scene:R11G11B10F+RGBA32F/D32FS8/x1/v1/rate # E3 temporal eyes with varying render scale
-quest  carved_text                                                                 -           -    MOD|RGBA|-|CARVED|TRIANGLES                scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 multiview with foveation and signs
 play   alias[OIT=0,MODE=0,ALPHATEST=0,POSEVERTTYPE=1]                              0x80000000  1    NONE|RGBA|-|IQM|TRIANGLES                  scene:R11G11B10F/D32FS8/x1/v1/rate     # E2 two eyes and multiview with combat models
 play   alias_depth[POSEVERTTYPE=1]                                                 0x80000000  1    NONE|NO_COLOR|-|IQM|TRIANGLES              scene:R11G11B10F/D32FS8/x1/v1/rate     # E2 two eyes and multiview with combat models
 play   rain                                                                        -           -    PREMUL|RGBA|-|NONE|TRIANGLES               scene:R11G11B10F/D32FS8/x1/v1/rate     # E2 two eyes and multiview with combat models
@@ -2530,7 +2586,6 @@ quest  world_unlit_nomarks[DITHER=0,WORLD_ARRAYS=0]                             
 quest  world_unlit_nomarks[DITHER=0,WORLD_ARRAYS=0]                                0x840000fd  1    NONE|RGBA|-|WORLD|TRIANGLES                scene:RGBA8/D24S8/x1>RGBA8/D24S8/x1/r80>RGBA8/-/x1/r11/v1/flipped # E2 two eyes and multiview with combat models
 quest  world_unlit_nomarks[DITHER=0,WORLD_ARRAYS=1]                                0x840000fd  1    NONE|RGBA|-|WORLD_DECALS|TRIANGLES         scene:RGBA8/D24S8/x1>RGBA8/D24S8/x1/r80>RGBA8/-/x1/r11/v1/flipped # E2 two eyes and multiview with combat models
 quest  world_unlit_nomarks[DITHER=0,WORLD_ARRAYS=1]                                0x840000fd  1    NONE|RGBA|-|WORLD|TRIANGLES                scene:RGBA8/D24S8/x1>RGBA8/D24S8/x1/r80>RGBA8/-/x1/r11/v1/flipped # E2 two eyes and multiview with combat models
-quest  vr_triangles[MODE=0,BLENDED=1,RETRO=0]                                      -           -    ALPHA_ADD|RGBA|-|GFX|TRIANGLES             scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # G2 Quest 3 monster wake
 play   rain                                                                        -           -    PREMUL|RGBA|-|NONE|TRIANGLES               scene:R11G11B10F+RGBA32F/D32FS8/x1/v1/rate # H1 mobile eyes, array and affine paths
 play   rain_splash                                                                 -           -    PREMUL|RGBA|-|NONE|TRIANGLES               scene:R11G11B10F+RGBA32F/D32FS8/x1/v1/rate # H1 mobile eyes, array and affine paths
 play   world_decal_retro[OIT=0,DITHER=0,WORLD_ARRAYS=0]                            -           1    NONE|RGBA|MOTION|WORLD|TRIANGLES           scene:R11G11B10F+RGBA32F/D32FS8/x1/v1/rate # H1 mobile eyes, array and affine paths
@@ -2574,13 +2629,10 @@ play   world[OIT=1,DITHER=0,MODE=2,WORLD_ARRAYS=0]                              
 quest  world[OIT=1,DITHER=0,MODE=2,WORLD_ARRAYS=0]                                  0x80000000 -    OIT|RGBA|-|WORLD_WIND|TRIANGLES            scene:RGBA16F+R8/D24S8/x1/v1           # E10, portal and portal_loop
 quest  world_unlit[DITHER=0,MODE=1,WORLD_ARRAYS=1]                                  0x80000080 1    NONE|RGBA|COVERAGE|WORLD_WIND|TRIANGLES    scene:R11G11B10F/D24S8/x4/v2           # E10, portal and portal_loop
 quest  alias_gore[MODE=0,POSEVERTTYPE=1]                                           0xa403e661 1    NONE|RGBA|DEPTH_CLAMP|IQM|TRIANGLES        scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/flipped # H3, the headset's own pass
-quest  alias_gore[MODE=0,POSEVERTTYPE=1]                                           0xa403e661 1    NONE|RGBA|DEPTH_CLAMP|IQM|TRIANGLES        scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # H3, the headset's own pass
 quest  ambwebs                                                                     -          -    ALPHA|RGBA|-|WEB|TRIANGLES                 scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2 # H3, the headset's own pass
 quest  carved_text                                                                 -          -    MOD|RGBA|-|CARVED|TRIANGLES                scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/flipped # H3, the headset's own pass
 quest  grass                                                                       -          -    NONE|RGBA|-|BLADES|TRIANGLES               scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2 # H3, the headset's own pass
-quest  grass                                                                       -          -    NONE|RGBA|-|BLADES|TRIANGLES               scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map # H3, the headset's own pass
 quest  grass_contact                                                               -          -    MUL|RGBA|-|BLADES|TRIANGLES                scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2 # H3, the headset's own pass
-quest  grass_contact                                                               -          -    MUL|RGBA|-|BLADES|TRIANGLES                scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map # H3, the headset's own pass
 quest  moss                                                                        -          -    NONE|RGBA|-|BLADES|TRIANGLES               scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2 # H3, the headset's own pass
 quest  rain                                                                        -          -    PREMUL|RGBA|-|NONE|TRIANGLES               scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2 # H3, the headset's own pass
 quest  rain_splash                                                                 -          -    PREMUL|RGBA|-|NONE|TRIANGLES               scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2 # H3, the headset's own pass
@@ -2588,15 +2640,9 @@ quest  vr_triangles[MODE=0,BLENDED=1,RETRO=0]                                   
 quest  vr_triangles[MODE=0,BLENDED=1,RETRO=0]                                      -          -    ALPHA|RGBA|-|GFX|TRIANGLES                 scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/step1/flipped # H3, the headset's own pass
 quest  vr_triangles[MODE=2,BLENDED=1,RETRO=0]                                      -          -    ALPHA|RGBA|-|GFX|TRIANGLES                 scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/step1/flipped # H3, the headset's own pass
 quest  world[OIT=0,DITHER=0,MODE=0,WORLD_ARRAYS=0]                                 0x840000ff 1    NONE|RGBA|-|WORLD_DECALS|TRIANGLES         scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/flipped # H3, the headset's own pass
-quest  world[OIT=0,DITHER=0,MODE=0,WORLD_ARRAYS=0]                                 0x840000ff 1    NONE|RGBA|-|WORLD_DECALS|TRIANGLES         scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # H3, the headset's own pass
 quest  world[OIT=0,DITHER=0,MODE=0,WORLD_ARRAYS=1]                                 0x840000ff 1    NONE|RGBA|-|WORLD_DECALS|TRIANGLES         scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/flipped # H3, the headset's own pass
-quest  world[OIT=0,DITHER=0,MODE=0,WORLD_ARRAYS=1]                                 0x840000ff 1    NONE|RGBA|-|WORLD_DECALS|TRIANGLES         scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # H3, the headset's own pass
 quest  world[OIT=0,DITHER=0,MODE=0,WORLD_ARRAYS=1]                                 0x840000ff 1    NONE|RGBA|-|WORLD|TRIANGLES                scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/flipped # H3, the headset's own pass
-quest  world[OIT=0,DITHER=0,MODE=0,WORLD_ARRAYS=1]                                 0x840000ff 1    NONE|RGBA|-|WORLD|TRIANGLES                scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # H3, the headset's own pass
 quest  world[OIT=0,DITHER=0,MODE=1,WORLD_ARRAYS=1]                                 0x840000fc 1    NONE|RGBA|-|WORLD|TRIANGLES                scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/flipped # H3, the headset's own pass
-quest  world[OIT=0,DITHER=0,MODE=1,WORLD_ARRAYS=1]                                 0x840000fc 1    NONE|RGBA|-|WORLD|TRIANGLES                scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # H3, the headset's own pass
-quest  world_unlit[DITHER=0,MODE=0,WORLD_ARRAYS=0]                                 0x840000ff 1    NONE|RGBA|-|WORLD_DECALS|TRIANGLES         scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # H3, the headset's own pass
-quest  world_unlit[DITHER=0,MODE=0,WORLD_ARRAYS=0]                                 0x840000ff 1    NONE|RGBA|-|WORLD|TRIANGLES                scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped # H3, the headset's own pass
 quest  alias_opaque[MODE=0,POSEVERTTYPE=0]                                         0x80000040  1    NONE|RGBA|-|MDL|TRIANGLES                  scene:R11G11B10F/D24S8/x1/v1           # shadow maps with retro textures off
 quest  alias_opaque[MODE=0,POSEVERTTYPE=0]                                         0x80000040  1    NONE|RGBA|-|MDL|TRIANGLES                  scene:R11G11B10F/D24S8/x4/v1           # shadow maps with retro textures off
 quest  alias_opaque[MODE=0,POSEVERTTYPE=0]                                         0x80000040  1    NONE|RGBA|DEPTH_CLAMP|MDL|TRIANGLES        scene:R11G11B10F/D24S8/x1/v1           # shadow maps with retro textures off
@@ -2619,7 +2665,6 @@ quest  alias[OIT=0,MODE=0,ALPHATEST=0,POSEVERTTYPE=1]                           
 quest  alias[OIT=1,MODE=0,ALPHATEST=0,POSEVERTTYPE=0]                              0x80000040  1    OIT|RGBA|-|MDL|TRIANGLES                   scene:RGBA16F+R8/D24S8/x4/v1           # desktop and mobile graphics tests
 quest  world[OIT=0,DITHER=0,MODE=0,WORLD_ARRAYS=0]                                 0x800000c0  1    NONE|RGBA|-|WORLD_DECALS|TRIANGLES         scene:R11G11B10F/D24S8/x4/v1           # desktop and mobile graphics tests
 quest  world[OIT=0,DITHER=0,MODE=0,WORLD_ARRAYS=1]                                 0x800000c0  1    NONE|RGBA|-|WORLD_DECALS|TRIANGLES         scene:R11G11B10F/D24S8/x4/v1           # desktop and mobile graphics tests
-quest  alias_opaque[MODE=0,POSEVERTTYPE=0]                                         0x84020061  1    NONE|RGBA|-|MDL|TRIANGLES                  scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/rate/flipped # Quest 3, 72 and 90 Hz presets
 play   board_mip                                                                   -           -    -                                          dispatch                               # odd-sized text boards
 quest  board_mip                                                                   -           -    -                                          dispatch                               # odd-sized text boards
 
@@ -2639,13 +2684,10 @@ quest  vr_lines  -  -  ALPHA|RGBA|-|NONE|TRIANGLES  scene:R11G11B10F/D24S8/x4/v2
 quest  vr_lines  -  -  ALPHA|RGBA|-|NONE|TRIANGLES  scene:RGBA8/-/x1/v1/flipped
 quest  vr_lines  -  -  ALPHA|RGBA|-|NONE|TRIANGLES  scene:RGBA8/-/x1/v2/flipped
 quest  vr_lines  -  -  ALPHA|RGBA|-|NONE|TRIANGLES  scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/flipped
-quest  vr_lines  -  -  ALPHA|RGBA|-|NONE|TRIANGLES  scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped
 quest  vr_lines  -  -  ALPHA|RGBA|-|NONE|TRIANGLES  scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/step1/flipped
-quest  vr_lines  -  -  ALPHA|RGBA|-|NONE|TRIANGLES  scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/step1/map/flipped
 quest  vr_lines  -  -  PREMUL|RGBA|-|NONE|TRIANGLES  scene:R11G11B10F/D24S8/x4/v1
 quest  vr_lines  -  -  PREMUL|RGBA|-|NONE|TRIANGLES  scene:R11G11B10F/D24S8/x4/v2
 quest  vr_lines  -  -  PREMUL|RGBA|-|NONE|TRIANGLES  scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/flipped
-quest  vr_lines  -  -  PREMUL|RGBA|-|NONE|TRIANGLES  scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped
 quest  vr_lines  -  -  ALPHA|RGBA|-|NONE|TRIANGLES  scene:RGBA16F/D24S8/x4/v1
 quest  vr_lines  -  -  PREMUL|RGBA|-|NONE|TRIANGLES  scene:RGBA16F/D24S8/x4/v1
 
@@ -2664,8 +2706,3 @@ play  vr_triangles[MODE=3,BLENDED=0,RETRO=0]  -  -  NONE|RGBA|-|GFX|TRIANGLES  s
 play  vr_triangles[MODE=4,BLENDED=0,RETRO=0]  -  -  NONE|RGBA|-|GFX|TRIANGLES  scene:RGBA16F/D32FS8/x1/v1
 play  world_decal_retro[OIT=0,DITHER=0,WORLD_ARRAYS=0]  -  1  NONE|RGBA|MOTION|WORLD|TRIANGLES  scene:R11G11B10F+RGBA32F/D32FS8/x1/v1
 play  world_decal_retro[OIT=0,DITHER=0,WORLD_ARRAYS=0]  0x40000000  1  NONE|RGBA|MOTION|WORLD|TRIANGLES  scene:R11G11B10F+RGBA32F/D32FS8/x1/v1
-
-# Live headset passes in the campaign and AD with fragment shading rate.
-quest  vr_lines  -  -  PREMUL|RGBA|-|NONE|TRIANGLES  scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/step1/rate/flipped
-quest  alias_gore[MODE=0,POSEVERTTYPE=1]  0xa403e661  1  NONE|RGBA|-|IQM|TRIANGLES  scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/rate/flipped
-quest  world_unlit[DITHER=0,MODE=0,WORLD_ARRAYS=0]  0x840000ff  1  ALPHA|RGBA|-|WORLD_DECALS|TRIANGLES  scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/rate/flipped
