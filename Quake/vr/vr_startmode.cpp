@@ -56,9 +56,11 @@ constexpr double idleRestart = 60.0;
     return i && i + 1 < com_argc ? Q_atoi(com_argv[i + 1]) : static_cast<int>(vr_startmode_test.value);
 }
 
-// A start no player sits at: a page would wait for nobody. (The kit, the multiplayer harness, Setup's preparation run
-// and the game's own background copies all set the variables.)
-[[nodiscard]] const char* automatedRun()
+} // namespace
+
+// A start no player sits at: a page would wait for nobody, and no achievement is his. (The kit, the multiplayer
+// harness, Setup's preparation run and the game's own background copies all set the variables.)
+const char* automatedRun()
 {
     for (const char* name : {"QVR_TEST_BACKGROUND", "QVR_TEST_HIDDEN", "QVR_NO_ERROR_DIALOG"})
     {
@@ -86,6 +88,9 @@ constexpr double idleRestart = 60.0;
     }
     return nullptr;
 }
+
+namespace
+{
 
 // Why this start asks nothing (the flag, variable or platform that says so); null: it asks.
 [[nodiscard]] const char* noQuestion()

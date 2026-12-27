@@ -42,6 +42,9 @@ struct StartMode
 
 void registerCommands();
 
+// A start no player sits at (a test, a script, Setup's preparation, a background copy): the flag or variable that says so.
+[[nodiscard]] const char* automatedRun();
+
 // VR_BeginFrame, before the backend starts, and VR_StartGame_f (the start's map): whether they wait for the answer.
 // The first call after the configs ran decides (the flags, a remembered choice) or asks.
 [[nodiscard]] bool waitsForAnswer();

@@ -23,6 +23,7 @@ commands apply, the engine reads the `+cvar` from the command line early (`+vr_b
 | `-vrmode` | Play in VR: the start asks nothing (vr_startmode.cpp). Without it or `-flatscreenmode` a start asks "VR or flat screen?" (VR after 15 s without an answer; Remember My Choice sets Options > Start Game In) | Setup's shortcuts, Play button and Steam launch options, `QuakeVR.bat`, the Linux launcher, qvr.ps1 |
 | `-flatscreenmode` | Flat-screen mode: the VR gameplay on the desktop, no headset (vr_flatplay.cpp); nothing asked, no VR runtime started. With `-vrmode` too: flat | the installer's flat shortcut, `QuakeVR Flat Screen.bat`, README, ~180 tests |
 | `-diagnostics` | Diagnostics mode for this run only (`vr_diagnostics 1` is the saved setting) | the diagnostics shortcut, INSTALL.md, xr_runtime_test.sh |
+| `-nosteamapi` | Steam not contacted: no achievements nor playtime (vr_achievements.cpp). Any run nobody plays (the question's list above, the mock headset) never does either | players who don't want them; achievements_test.sh |
 | `-bugreport` | The bug report bundle (vr_runlogs.cpp) | the bug-report shortcut, docs |
 | `-hidemirror` | No desktop window, the game always "focused": a standalone headset's (the Steam Frame) | Steam Frame players, the Linux/WSL kit runs |
 | `-unattended` | Nobody wears the headset: its presence sensor (XR_EXT_user_presence) is ignored | the Quest's unmanned perf scripts, xr_runtime_test.sh |

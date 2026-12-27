@@ -8,6 +8,7 @@
 #include "gview/rogue_ending.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_achieve.h"
 #include "vr_to.h"
 
 namespace
@@ -372,6 +373,7 @@ void actor_fire1 (Ent self)
 	qc::WriteByte (to::everyone (), G->IID_LAVA_SUPER_NAILGUN_);
 	// WriteString (MSG_ALL, "\nFinally, Quake's Temporal Teleporter\nyields to your assault. A high\npitched scream emits from the\ndevastated device as stressed stee
 	qc::WriteString (to::everyone (), qstr::nl_finally_quake_s_temporal_teleporter);
+	achieve::finale ("r2m8", "ACH_COMPLETE_R2M8", "ACH_COMPLETE_R2M8_NIGHTMARE");
 	// };
 }
 

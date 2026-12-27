@@ -13,6 +13,7 @@
 #include "gview/vr_stealth.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_achieve.h"
 #include "vr_radiuslist.h"
 #include "../vr/tunables/vr_tunables_stealth.hpp"
 #include "vr/vr_tracy.h" // (QVR_TRACY_SCOPE: the noise think's zones)
@@ -5200,6 +5201,7 @@ void VR_Stealth_Shot (Ent shooter, float xWeapon)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Stealth_Shot);
+	achieve::shot (shooter, xWeapon);
 	float t1 = F (80710); // (read before written on a path: the VM's slot)
 	float r, t0;
 	// float r = 1000;

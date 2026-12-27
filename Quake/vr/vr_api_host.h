@@ -42,6 +42,7 @@ extern "C"
     void VR_SignonPrewarm(void);   // CL_SignonReply 3: the load's last frame behind the loading screen (vr_main.cpp)
     void VR_UpdateBrushView(void); // after placed entities, before console commands
     void VR_BeginFrame(void);      // once per host frame, after input events and before console commands
+    void VR_AchievementAwarded(const char* name); // svc_achievement, not a demo's (vr_achievements.cpp)
     void VR_MpTestInit(void); // Host_Init, after VR_ClientInit: multiplayer test aids (vr_mptest.cpp: -cmdinbox, vr_mp_*)
     void VR_MpTestFrame(void); // once per host frame, before console commands: the inbox's new lines; vr_mp_watch
     void VR_MpTestViewInit(void);

@@ -29871,6 +29871,9 @@ static const QCppField qcpp_fields[] = {
 	{"mainhand_reach", 4464, 4},
 	{"offhand_reach_at", 4465, 2},
 	{"mainhand_reach_at", 4466, 2},
+	{"vr_ach_fired", 4467, 2},
+	{"vr_ach_hurt", 4468, 2},
+	{"vr_ach_bolts", 4469, 2},
 };
 const QCppProgs qcpp_progs = {(int)Q_COUNTOF (qcpp_functions), (unsigned)(sizeof (qfields) / sizeof (int)),
 							 (int)Q_COUNTOF (qcpp_fields), qcpp_functions, qcpp_fields};

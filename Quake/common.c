@@ -3479,8 +3479,7 @@ storesetup:
 			flavor = remastered[0] ? QUAKE_FLAVOR_REMASTERED : QUAKE_FLAVOR_ORIGINAL;
 		q_strlcpy (path, flavor == QUAKE_FLAVOR_REMASTERED ? remastered : original, sizeof (path));
 
-		if (steamquake.appid)
-			Steam_Init (&steamquake);
+		// QVR: Steam_Init was called here; now once the configs have run, however the folder was found (vr_achievements.cpp)
 
 		if (COM_SetBaseDir (path))
 		{

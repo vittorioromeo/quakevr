@@ -285,3 +285,16 @@ Now and then an ogre with the saw and the launcher still went over its head as i
 - **Measured**: `rise_test` 18 of 18; with seeds 4 to 8 of saw and drill 111 of 112 rises, one with both feet off 0.11 s (0.10).
 - **The test's flip limit** was too loose: this one (0.76 upside down) didn't count, the limit was 0.91. Now 0.35.
   `PRE="tune ..."` runs console commands before each case.
+## steamach: Quake's Steam achievements and playtime (agent/steamach, 2026-12-27)
+
+A player's request (issue 94). With Steam's own copy of Quake in use and Steam running, QVR:U counts as playing Quake.
+- **Awards** (`game/vr_achieve.h`): all 38 of id's QuakeC, same names, conditions and receivers, on id's own maps only (the campaign's or
+  id1's pak0/pak1). id's "campaign" cvar is "not deathmatch" here. Pacifist: any gun's shot counts, no blow or throw does.
+- **Steam** (`vr/vr_achievements.cpp`, `steam.c`): decided once, at `vr_startgame`: after the configs, before the VR runtime. `steam_blocked`
+  is set from the start and only that check clears it: a run nobody plays, the mock headset, Android, a server or `-nosteamapi` never loads
+  Steam's library. Nothing is sent from a test scene or a take's playback. No message box: a console line.
+- **SteamAppId**: SteamVR's libraries read it too, so it is put back as it was right after `SteamAPI_Init`. Whether SteamVR also asks Steam
+  which app the process is, is not known.
+- **Screenshots** stay the game's files: Steam's screenshot interface is no longer taken (it took F12 without answering).
+- `vr_achievements` lists the session's (Debug menu); `vr_achievements <folder>` says whether that is Steam's copy.
+- **Test**: `achievements_test.sh` (42 conditions, and the refusal). Sending to Steam itself is only tried by a player.

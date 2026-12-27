@@ -1608,6 +1608,9 @@ za::Vector<Item> pageDebugProfiling()
         command("Start Mode Status", "vr_startmode_status")
             .help("vr_startmode_status: whether this start asked VR or flat screen, what it plays, and why VR didn't start. "
                   "+vr_startmode_test 1 on the command line asks in a test run too."),
+        command("Achievements This Session", "vr_achievements")
+            .help("vr_achievements: Quake's Steam achievements earned since the game started, whether Steam took each one, and "
+                  "if Steam isn't connected, why."),
         header("Startup (OpenXR runtime)"),
         row(opt::vr_xr_guard),
         row(opt::vr_xr_api_layers),

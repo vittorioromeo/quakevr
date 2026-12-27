@@ -878,3 +878,7 @@ Quake/vr/vr_temporal.cpp|shared Device The mask, the debug picture, the models' 
 Quake/vr/vr_upscale.cpp|images Device The upscaler's outputs, a table by seat for the window's, and NIS's constant tables.
 Quake/vr/vr_backend_openxr.cpp|prepared Device The one headset can select the Vulkan device before the first seat exists. The backend takes ownership at startup.
 Quake/vr/vr_foveated.cpp|rates Device shading-rate maps and reusable upload memory for the two lenses.
+Quake/vr/vr_achievements.cpp|session Device One Steam account and one list of achievements for the game, whatever the seats.
+Quake/game/vr_achieve.cpp|sink SharedWorld Where the achievements test counts what would be told; set only within its command.
+Quake/steam.c|steam_blocked NativeProcess Whether this run may contact Steam: one Steam for the process.
+Quake/steam.c|steam_contacts NativeProcess The same: how often it was contacted.

@@ -274,6 +274,7 @@
 #include "vr_visor.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_startmode.hpp"
+#include "vr_achievements.hpp"
 #include "vr_flycam.hpp"
 #include "vr_ragtool.hpp"
 #include "vr_imgui.hpp"
@@ -718,6 +719,8 @@ void VR_StartGame_f()
         qvr::prepare::start();
         return;
     }
+
+    achievements::start(); // (before the VR runtime starts, next frame: what SteamAPI_Init leaves in the environment)
 
     // VR or flat screen not known yet: run again once the player has answered (vr_startmode.cpp).
     if (startmode::waitsForAnswer())
@@ -2658,7 +2661,8 @@ extern "C" void VR_ClientInit()
     retro::registerCvars();
     weight::registerCommands();
     painknock::registerCommands();
-    startmode::registerCommands(); // vr_startmode_status, vr_startmode_choose
+    startmode::registerCommands();    // vr_startmode_status, vr_startmode_choose
+    achievements::registerCommands(); // vr_achievements
     xrruntime::registerCommands(); // (before the backend first starts: XR_RUNTIME_JSON as the game was started with it)
     Cvar_SetCallback(&vr_enabled, onBackendSettingChanged);
     Cvar_SetCallback(&vr_backend, onBackendSettingChanged);
@@ -3088,6 +3092,7 @@ extern "C" void VR_BeginFrame()
 
     startmode::frame(svstatus::local().active && !SCR_InPlay());
     startmode::waitTestFrame();
+    achievements::frame();
     if (state->restartRequested && !earlyPending && !(vr_enabled.value && startmode::waitsForAnswer()))
     {
         state->restartRequested = false;

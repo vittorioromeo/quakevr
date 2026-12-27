@@ -213,6 +213,7 @@ server authoritative game/vr_sysbayonet_test game/vr_syshands2_test game/vr_sysh
 server authoritative game/vr_sysitems_test game/vr_sysitems_vr_test game/vr_sysprefs_test game/vr_systems_test
 server authoritative game/vr_systhrow_test game/vr_sysweap2_test game/vr_sysweap_test game/vr_teeth
 server authoritative game/vr_testutil game/vr_throwdmg_test game/vr_throwgib_test game/vr_throwpoint_test
+server authoritative game/vr_achieve game/vr_achieve_test
 server authoritative game/vr_tips game/vr_to game/vr_to_test game/vr_toolgun game/vr_trailer game/vr_tutorial game/vr_util game/vr_v1116_test
 server authoritative game/vr_vrblade_test game/vr_walltorch game/vr_walltorch_test game/vr_waterzap_test
 server authoritative game/vr_weaponinst game/vr_weaponinst_test game/vr_weaponutil game/vr_wornpack
@@ -553,7 +554,7 @@ shared process vr/vr_mapui
 client local vr/vr_permanent_client
 client replicated vr/vr_mapui_client vr/vr_flail
 client local vr/vr_stealth
-client local vr/vr_startmode vr/vr_startmode_waittest
+client local vr/vr_startmode vr/vr_startmode_waittest vr/vr_achievements
 server authoritative vr/vr_stealth_server
 client local vr/vr_flashlight
 server authoritative vr/vr_solo_server

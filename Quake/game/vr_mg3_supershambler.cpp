@@ -13,6 +13,7 @@
 #include "gview/vr_mg3_supershambler.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_achieve.h"
 
 namespace
 {
@@ -1452,6 +1453,7 @@ void SupCastLightning ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::SupCastLightning);
+	achieve::bolt (game::self ());
 	float dist;
 	glm::vec3 org, dir, v0;
 	// self.effects = self.effects | EF_MUZZLEFLASH;

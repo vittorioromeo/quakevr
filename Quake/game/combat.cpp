@@ -36,6 +36,7 @@
 #include "gview/combat.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_achieve.h"
 #include "vr_to.h"
 #include "vr_dynamite.h"
 #include "vr_gibblast.h"
@@ -1964,6 +1965,7 @@ void Killed (Ent targ, Ent attacker)
 	}
 	// self.enemy = attacker;
 	game::self ().set (&qfields::enemy, attacker);
+	achieve::monsterKilled (targ, attacker);
 	// if(self.vr_mg3_infected && (self.flags & FL_MONSTER))
 	t0 = QI (E (G->self)->vr_mg3_infected);
 	t1 = QF (t0) != 0.0f;
@@ -4988,6 +4990,7 @@ float T_DamageDeal (Ent targ, Ent inflictor, Ent attacker, float damage, float i
 	take = qc::VR_Trailer_Take (targ, attacker, take);
 	// float healthBefore = targ.health;
 	healthBefore = E (targ)->health;
+	achieve::hurt (targ, take);
 	// targ.health = targ.health - take;
 	t1 = QF (QCPP_ADDRESS (targ, fld::health, 91826));
 	QCPP_STOREP (QI (t1), QI (E (targ)->health - take));
@@ -5063,6 +5066,7 @@ float T_DamageDeal (Ent targ, Ent inflictor, Ent attacker, float damage, float i
 	qc::VR_WP_Hit (targ, inflictor, attacker, take);
 	// VR_KdTrig_Hit(targ, inflictor, attacker, take);
 	qc::VR_KdTrig_Hit (targ, inflictor, attacker, take);
+	achieve::shamblerHit (targ, inflictor, attacker, take, isVRMelee != 0.0f);
 	// oldself = self;
 	// self = targ;
 	{
