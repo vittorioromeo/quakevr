@@ -2129,10 +2129,10 @@ QVR_CVAR(vr_bodytrack_slime_torso, "0", CVAR_ARCHIVE) // enable only with physic
 QVR_CVAR(vr_bodytrack_slime_feet, "1", CVAR_ARCHIVE) // foot orientation from VMC
 QVR_CVAR(vr_bodytrack_slime_walk, "0", CVAR_ARCHIVE) // tracking retained while walking
 QVR_CVAR(vr_bodytrack_slime_smooth, "0", CVAR_ARCHIVE) // pose smoothing in seconds (0: the legs are drawn as they will be at the display time)
-QVR_CVAR(vr_bodytrack_slime_sweep, "0.21", CVAR_ARCHIVE) // low strike ceiling, metres
+QVR_CVAR(vr_bodytrack_slime_sweep, "0.5", CVAR_ARCHIVE) // low strike ceiling, metres over the standing foot or the floor by the headset, the higher
 QVR_CVAR(vr_bodytrack_slime_contacts, "1", CVAR_ARCHIVE) // both tracked soles interact with physics objects
 QVR_CVAR(vr_bodytrack_slime_kicks, "0", CVAR_ARCHIVE) // physical attacks from tracked legs
-QVR_CVAR(vr_bodytrack_slime_maxspeed, "4", CVAR_ARCHIVE) // speed for maximum kick strength (m/s)
+QVR_CVAR(vr_bodytrack_slime_maxspeed, "8", CVAR_ARCHIVE) // speed for maximum kick strength (m/s)
 QVR_CVAR(vr_bodytrack_slime_speed, "1.4", CVAR_ARCHIVE) // minimum estimated foot speed in metres per second
 QVR_CVAR(vr_bodytrack_slime_stretch, "0.10", CVAR_ARCHIVE) // extra horizontal reach at full leg extension
 QVR_CVAR(vr_bodytrack_slime_range, "0.27", CVAR_ARCHIVE) // minimum reach from rest in metres

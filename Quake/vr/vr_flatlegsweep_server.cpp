@@ -47,11 +47,13 @@ namespace qvr::flatlegsweep
 namespace
 {
 
-constexpr float legShare  = 0.4f;  // a monster's legs: the lowest share of its height (as the headset sweep's)
-constexpr float maxFeet   = 100.f; // units/s: a swept one's feet slide no faster (as the headset sweep's)
-constexpr float arcStep   = 3.f;   // degrees: the game's sweep tests the leg every this much of the arc
-constexpr int   legPoints = 5;     // ... at this many points from near his middle out to the foot
-constexpr int   maxMet    = 8;     // the monsters one sweep meets (each once; it passes any more by)
+constexpr float legShare      = 0.4f;  // a monster's legs: the lowest share of its height (as the headset sweep's)
+constexpr float maxFeet       = 100.f; // units/s: a swept one's feet slide no faster (as the headset sweep's)
+constexpr float arcStep       = 3.f;   // degrees: the game's sweep tests the leg every this much of the arc
+constexpr float trackedBehind = 45.f;  // degrees of a tracked foot's arc behind the foot as it strikes
+constexpr float trackedAhead  = 80.f;  // and still to come
+constexpr int   legPoints     = 5;     // ... at this many points from near his middle out to the foot
+constexpr int   maxMet        = 8;     // the monsters one sweep meets (each once; it passes any more by)
 
 // ---- the game's sweep (the server's) --------------------------------------------------------------------------------
 
@@ -225,14 +227,22 @@ void sweepLeg(GameReport& report, edict_t* player, ServerSweep& s, float u0, flo
     float from, to;
     arc(s.trackedSide >= 0 ? s.trackedSide : (vr_flat_legsweep_leg.value != 0.f ? 1 : 0), from, to);
     const float     sign = to >= from ? 1.f : -1.f;
-    const float     t0 = glm::mix(from, to, u0), t1 = glm::mix(from, to, u1);
-    const int       steps  = s.leg.active ? 6 : za::max(1, static_cast<int>(za::ceil(za::abs(t1 - t0) / arcStep)));
-    const float     radius = za::clamp(vr_flat_legsweep_hit_radius.value, 8.f, 96.f);
-    const float     width  = za::clamp(vr_flat_legsweep_hit_width.value, 1.f, 24.f);
-    const float     yaw    = s.trackedSide >= 0 ? s.trackedYaw : player->v.v_angle[1];
-    const glm::vec3 org    = geom::vec(player->v.origin);
-    const float     z = s.leg.active ? s.leg.to.z
-                                     : player->v.absmin[2] + za::clamp(vr_flat_legsweep_hit_height.value, -8.f, 32.f);
+    const glm::vec3 org  = geom::vec(player->v.origin);
+    // A tracked foot strikes as it gets fast, often at the player's side: the enemy is further along its arc, where the
+    // foot gets some 0.1 s later.
+    if (s.leg.active)
+    {
+        from = -sign * trackedBehind;
+        to   = sign * trackedAhead;
+    }
+    const float t0 = glm::mix(from, to, u0), t1 = glm::mix(from, to, u1);
+    const int   steps  = za::max(1, static_cast<int>(za::ceil(za::abs(t1 - t0) / arcStep)));
+    const float radius = s.leg.active ? glm::length(glm::vec2{s.leg.to - org})
+                                      : za::clamp(vr_flat_legsweep_hit_radius.value, 8.f, 96.f);
+    const float width  = za::clamp(vr_flat_legsweep_hit_width.value, 1.f, 24.f);
+    const float yaw    = s.trackedSide >= 0 ? s.trackedYaw : player->v.v_angle[1];
+    const float z      = s.leg.active ? s.leg.to.z
+                                      : player->v.absmin[2] + za::clamp(vr_flat_legsweep_hit_height.value, -8.f, 32.f);
     for (int e = 1; e < qcvm->num_edicts && s.metCount < maxMet; e++) // (every edict: a sweep is short)
     {
         edict_t*  m     = EDICT_NUM(e);
@@ -252,12 +262,7 @@ void sweepLeg(GameReport& report, edict_t* player, ServerSweep& s, float u0, flo
             const float     theta = glm::mix(t0, t1, static_cast<float>(k) / steps);
             const glm::vec3 dir   = levelDir(yaw + theta);
             bool            met   = false;
-            if (s.leg.active)
-            {
-                const glm::vec3 point = glm::mix(s.leg.from, s.leg.to, float(k) / steps);
-                met                   = point.x >= lo.x && point.x <= hi.x && point.y >= lo.y && point.y <= hi.y;
-            }
-            for (int j = 0; !s.leg.active && j < legPoints && !met; j++)
+            for (int j = 0; j < legPoints && !met; j++)
             {
                 const glm::vec3 p = org + dir * (radius * (0.35f + 0.65f * j / (legPoints - 1)));
                 met               = p.x >= lo.x && p.x <= hi.x && p.y >= lo.y && p.y <= hi.y;

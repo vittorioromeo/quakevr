@@ -1,0 +1,6 @@
+# body_knee: the player's own knees, looked at from above and in the mirror (legknee).
+title Your knees: from above and in the mirror
+map vrtesthall
+god
+notarget
+hint Squat, or lift a knee with leg trackers on. Look down at it, then in the mirror beside Options > Player Appearance's panel: the leg bends at the knee, with a full kneecap, and stays straight above and below it.

@@ -646,100 +646,100 @@ w 621 thigh_l 1
 w 622 thigh_l 1
 w 623 thigh_l 1
 w 624 thigh_l 1
-w 625 thigh_l 0.75 shin_l 0.25
-w 626 thigh_l 0.75 shin_l 0.25
-w 627 thigh_l 0.75 shin_l 0.25
-w 628 thigh_l 0.75 shin_l 0.25
-w 629 thigh_l 0.75 shin_l 0.25
-w 630 thigh_l 0.75 shin_l 0.25
-w 631 thigh_l 0.75 shin_l 0.25
-w 632 thigh_l 0.75 shin_l 0.25
-w 633 thigh_l 0.75 shin_l 0.25
-w 634 thigh_l 0.75 shin_l 0.25
-w 635 thigh_l 0.75 shin_l 0.25
-w 636 thigh_l 0.75 shin_l 0.25
-w 637 thigh_l 0.75 shin_l 0.25
-w 638 thigh_l 0.5 shin_l 0.5
-w 639 thigh_l 0.5 shin_l 0.5
-w 640 thigh_l 0.5 shin_l 0.5
-w 641 thigh_l 0.5 shin_l 0.5
-w 642 thigh_l 0.5 shin_l 0.5
-w 643 thigh_l 0.5 shin_l 0.5
-w 644 thigh_l 0.5 shin_l 0.5
-w 645 thigh_l 0.5 shin_l 0.5
-w 646 thigh_l 0.5 shin_l 0.5
-w 647 thigh_l 0.5 shin_l 0.5
-w 648 thigh_l 0.5 shin_l 0.5
-w 649 thigh_l 0.5 shin_l 0.5
-w 650 thigh_l 0.5 shin_l 0.5
-w 651 shin_l 0.75 thigh_l 0.25
-w 652 shin_l 0.75 thigh_l 0.25
-w 653 shin_l 0.75 thigh_l 0.25
-w 654 shin_l 0.75 thigh_l 0.25
-w 655 shin_l 0.75 thigh_l 0.25
-w 656 shin_l 0.75 thigh_l 0.25
-w 657 shin_l 0.75 thigh_l 0.25
-w 658 shin_l 0.75 thigh_l 0.25
-w 659 shin_l 0.75 thigh_l 0.25
-w 660 shin_l 0.75 thigh_l 0.25
-w 661 shin_l 0.75 thigh_l 0.25
-w 662 shin_l 0.75 thigh_l 0.25
-w 663 shin_l 0.75 thigh_l 0.25
-w 664 shin_l 1
-w 665 shin_l 1
-w 666 shin_l 1
-w 667 shin_l 1
-w 668 shin_l 1
-w 669 shin_l 1
-w 670 shin_l 1
-w 671 shin_l 1
-w 672 shin_l 1
-w 673 shin_l 1
-w 674 shin_l 1
-w 675 shin_l 1
-w 676 shin_l 1
-w 677 shin_l 0.5 foot_l 0.5
-w 678 shin_l 0.5 foot_l 0.5
-w 679 shin_l 0.5 foot_l 0.5
-w 680 shin_l 0.5 foot_l 0.5
-w 681 shin_l 0.5 foot_l 0.5
-w 682 shin_l 0.5 foot_l 0.5
-w 683 shin_l 0.5 foot_l 0.5
-w 684 shin_l 0.5 foot_l 0.5
-w 685 shin_l 0.5 foot_l 0.5
-w 686 shin_l 0.5 foot_l 0.5
-w 687 shin_l 0.5 foot_l 0.5
-w 688 shin_l 0.5 foot_l 0.5
-w 689 shin_l 0.5 foot_l 0.5
+w 625 thigh_l 1
+w 626 thigh_l 1
+w 627 thigh_l 1
+w 628 thigh_l 1
+w 629 thigh_l 1
+w 630 thigh_l 1
+w 631 thigh_l 1
+w 632 thigh_l 1
+w 633 thigh_l 1
+w 634 thigh_l 1
+w 635 thigh_l 1
+w 636 thigh_l 1
+w 637 thigh_l 1
+w 638 thigh_l 1
+w 639 thigh_l 1
+w 640 thigh_l 1
+w 641 thigh_l 1
+w 642 thigh_l 1
+w 643 thigh_l 1
+w 644 thigh_l 1
+w 645 thigh_l 1
+w 646 thigh_l 1
+w 647 thigh_l 1
+w 648 thigh_l 1
+w 649 thigh_l 1
+w 650 thigh_l 1
+w 651 thigh_l 1
+w 652 thigh_l 1
+w 653 thigh_l 1
+w 654 thigh_l 1
+w 655 thigh_l 1
+w 656 thigh_l 0.965 shin_l 0.035
+w 657 thigh_l 0.914 shin_l 0.086
+w 658 thigh_l 0.965 shin_l 0.035
+w 659 thigh_l 1
+w 660 thigh_l 1
+w 661 thigh_l 1
+w 662 thigh_l 1
+w 663 thigh_l 1
+w 664 thigh_l 1
+w 665 thigh_l 1
+w 666 thigh_l 1
+w 667 thigh_l 1
+w 668 thigh_l 0.881 shin_l 0.119
+w 669 thigh_l 0.65 shin_l 0.35
+w 670 thigh_l 0.552 shin_l 0.448
+w 671 thigh_l 0.65 shin_l 0.35
+w 672 thigh_l 0.881 shin_l 0.119
+w 673 thigh_l 1
+w 674 thigh_l 1
+w 675 thigh_l 1
+w 676 thigh_l 1
+w 677 thigh_l 1
+w 678 thigh_l 1
+w 679 thigh_l 1
+w 680 thigh_l 0.926 shin_l 0.074
+w 681 thigh_l 0.624 shin_l 0.376
+w 682 shin_l 0.648 thigh_l 0.352
+w 683 shin_l 0.741 thigh_l 0.259
+w 684 shin_l 0.648 thigh_l 0.352
+w 685 thigh_l 0.624 shin_l 0.376
+w 686 thigh_l 0.926 shin_l 0.074
+w 687 thigh_l 1
+w 688 thigh_l 1
+w 689 thigh_l 1
 w 690 thigh_l 1
-w 691 shin_l 0.5 foot_l 0.5
-w 692 foot_l 0.6 shin_l 0.4
-w 693 foot_l 0.6 shin_l 0.4
-w 694 foot_l 0.6 shin_l 0.4
-w 695 foot_l 0.6 shin_l 0.4
-w 696 foot_l 0.6 shin_l 0.4
-w 697 foot_l 0.6 shin_l 0.4
-w 698 foot_l 0.6 shin_l 0.4
-w 699 foot_l 0.6 shin_l 0.4
-w 700 foot_l 0.6 shin_l 0.4
-w 701 foot_l 0.6 shin_l 0.4
-w 702 foot_l 0.6 shin_l 0.4
-w 703 foot_l 0.6 shin_l 0.4
-w 704 foot_l 0.6 shin_l 0.4
-w 705 shin_l 1
-w 706 shin_l 1
+w 691 thigh_l 1
+w 692 thigh_l 0.88 shin_l 0.12
+w 693 thigh_l 0.5 shin_l 0.5
+w 694 shin_l 0.844 thigh_l 0.156
+w 695 shin_l 1
+w 696 shin_l 1
+w 697 shin_l 1
+w 698 shin_l 0.844 thigh_l 0.156
+w 699 thigh_l 0.5 shin_l 0.5
+w 700 thigh_l 0.88 shin_l 0.12
+w 701 thigh_l 1
+w 702 thigh_l 1
+w 703 thigh_l 0.896 shin_l 0.104
+w 704 thigh_l 0.814 shin_l 0.186
+w 705 thigh_l 0.525 shin_l 0.475
+w 706 shin_l 0.862 thigh_l 0.138
 w 707 shin_l 1
 w 708 shin_l 1
 w 709 shin_l 1
 w 710 shin_l 1
 w 711 shin_l 1
-w 712 shin_l 1
-w 713 shin_l 1
-w 714 shin_l 1
-w 715 shin_l 1
-w 716 shin_l 1
-w 717 shin_l 1
-w 718 shin_l 1
+w 712 shin_l 0.862 thigh_l 0.138
+w 713 thigh_l 0.525 shin_l 0.475
+w 714 thigh_l 0.814 shin_l 0.186
+w 715 thigh_l 0.896 shin_l 0.104
+w 716 thigh_l 0.587 shin_l 0.413
+w 717 shin_l 0.526 thigh_l 0.474
+w 718 shin_l 0.815 thigh_l 0.185
 w 719 shin_l 1
 w 720 shin_l 1
 w 721 shin_l 1
@@ -747,11 +747,11 @@ w 722 shin_l 1
 w 723 shin_l 1
 w 724 shin_l 1
 w 725 shin_l 1
-w 726 shin_l 1
-w 727 shin_l 1
-w 728 shin_l 1
-w 729 shin_l 1
-w 730 shin_l 1
+w 726 shin_l 0.815 thigh_l 0.185
+w 727 shin_l 0.526 thigh_l 0.474
+w 728 thigh_l 0.587 shin_l 0.413
+w 729 shin_l 0.768 thigh_l 0.232
+w 730 shin_l 0.859 thigh_l 0.141
 w 731 shin_l 1
 w 732 shin_l 1
 w 733 shin_l 1
@@ -761,513 +761,743 @@ w 736 shin_l 1
 w 737 shin_l 1
 w 738 shin_l 1
 w 739 shin_l 1
-w 740 shin_l 1
-w 741 shin_l 1
+w 740 shin_l 0.859 thigh_l 0.141
+w 741 shin_l 0.768 thigh_l 0.232
 w 742 shin_l 1
 w 743 shin_l 1
-w 744 foot_l 1
-w 745 foot_l 1
-w 746 foot_l 1
-w 747 foot_l 1
-w 748 foot_l 1
-w 749 foot_l 1
-w 750 foot_l 1
-w 751 foot_l 1
-w 752 foot_l 1
-w 753 foot_l 1
-w 754 foot_l 1
-w 755 foot_l 1
-w 756 foot_l 1
-w 757 foot_l 1
-w 758 foot_l 1
-w 759 foot_l 1
-w 760 foot_l 1
-w 761 foot_l 1
-w 762 foot_l 1
-w 763 foot_l 1
-w 764 foot_l 1
-w 765 foot_l 1
-w 766 foot_l 1
-w 767 foot_l 1
-w 768 foot_l 1
-w 769 foot_l 1
-w 770 foot_l 1
-w 771 foot_l 1
-w 772 foot_l 1
-w 773 foot_l 1
-w 774 foot_l 1
-w 775 foot_l 1
-w 776 foot_l 1
-w 777 foot_l 1
-w 778 foot_l 1
-w 779 foot_l 1
-w 780 foot_l 1
-w 781 foot_l 1
-w 782 foot_l 1
-w 783 foot_l 1
-w 784 foot_l 1
-w 785 foot_l 1
-w 786 foot_l 1
-w 787 foot_l 1
-w 788 foot_l 1
-w 789 foot_l 1
-w 790 foot_l 1
-w 791 foot_l 1
-w 792 foot_l 1
-w 793 foot_l 1
-w 794 foot_l 1
-w 795 foot_l 1
-w 796 foot_l 1
-w 797 foot_l 1
-w 798 foot_l 1
-w 799 foot_l 1
-w 800 foot_l 1
-w 801 foot_l 1
-w 802 foot_l 1
-w 803 foot_l 1
-w 804 foot_l 1
-w 805 foot_l 1
-w 806 foot_l 1
-w 807 foot_l 1
-w 808 foot_l 1
-w 809 foot_l 1
-w 810 foot_l 1
-w 811 foot_l 1
-w 812 clavicle_r 0.6 upperarm_r 0.4
-w 813 clavicle_r 0.6 upperarm_r 0.4
-w 814 clavicle_r 0.6 upperarm_r 0.4
-w 815 clavicle_r 0.6 upperarm_r 0.4
-w 816 clavicle_r 0.6 upperarm_r 0.4
-w 817 clavicle_r 0.6 upperarm_r 0.4
-w 818 clavicle_r 0.6 upperarm_r 0.4
-w 819 clavicle_r 0.6 upperarm_r 0.4
-w 820 clavicle_r 0.6 upperarm_r 0.4
-w 821 clavicle_r 0.6 upperarm_r 0.4
-w 822 clavicle_r 0.6 upperarm_r 0.4
-w 823 clavicle_r 0.6 upperarm_r 0.4
-w 824 clavicle_r 0.6 upperarm_r 0.4
-w 825 upperarm_r 0.575 clavicle_r 0.425
-w 826 upperarm_r 0.575 clavicle_r 0.425
-w 827 upperarm_r 0.575 clavicle_r 0.425
-w 828 upperarm_r 0.575 clavicle_r 0.425
-w 829 upperarm_r 0.575 clavicle_r 0.425
-w 830 upperarm_r 0.575 clavicle_r 0.425
-w 831 upperarm_r 0.575 clavicle_r 0.425
-w 832 upperarm_r 0.575 clavicle_r 0.425
-w 833 upperarm_r 0.575 clavicle_r 0.425
-w 834 upperarm_r 0.575 clavicle_r 0.425
-w 835 upperarm_r 0.575 clavicle_r 0.425
-w 836 upperarm_r 0.575 clavicle_r 0.425
-w 837 upperarm_r 0.575 clavicle_r 0.425
-w 838 upperarm_r 0.75 clavicle_r 0.25
-w 839 upperarm_r 0.75 clavicle_r 0.25
-w 840 upperarm_r 0.75 clavicle_r 0.25
-w 841 upperarm_r 0.75 clavicle_r 0.25
-w 842 upperarm_r 0.75 clavicle_r 0.25
-w 843 upperarm_r 0.75 clavicle_r 0.25
-w 844 upperarm_r 0.75 clavicle_r 0.25
-w 845 upperarm_r 0.75 clavicle_r 0.25
-w 846 upperarm_r 0.75 clavicle_r 0.25
-w 847 upperarm_r 0.75 clavicle_r 0.25
-w 848 upperarm_r 0.75 clavicle_r 0.25
-w 849 upperarm_r 0.75 clavicle_r 0.25
-w 850 upperarm_r 0.75 clavicle_r 0.25
-w 851 upperarm_r 1
-w 852 upperarm_r 1
-w 853 upperarm_r 1
-w 854 upperarm_r 1
-w 855 upperarm_r 1
-w 856 upperarm_r 1
-w 857 upperarm_r 1
-w 858 upperarm_r 1
-w 859 upperarm_r 1
-w 860 upperarm_r 1
-w 861 upperarm_r 1
-w 862 upperarm_r 1
-w 863 upperarm_r 1
-w 864 upperarm_r 1
-w 865 upperarm_r 1
-w 866 upperarm_r 1
-w 867 upperarm_r 1
-w 868 upperarm_r 1
-w 869 upperarm_r 1
-w 870 upperarm_r 1
-w 871 upperarm_r 1
-w 872 upperarm_r 1
-w 873 upperarm_r 1
-w 874 upperarm_r 1
-w 875 upperarm_r 1
-w 876 upperarm_r 1
-w 877 upperarm_r 1
-w 878 upperarm_r 1
-w 879 upperarm_r 1
-w 880 upperarm_r 1
-w 881 upperarm_r 1
-w 882 upperarm_r 1
-w 883 upperarm_r 1
-w 884 upperarm_r 1
-w 885 upperarm_r 1
-w 886 upperarm_r 1
-w 887 upperarm_r 1
-w 888 upperarm_r 1
-w 889 upperarm_r 1
-w 890 upperarm_r 0.75 forearm_r 0.25
-w 891 upperarm_r 0.75 forearm_r 0.25
-w 892 upperarm_r 0.75 forearm_r 0.25
-w 893 upperarm_r 0.75 forearm_r 0.25
-w 894 upperarm_r 0.75 forearm_r 0.25
-w 895 upperarm_r 0.75 forearm_r 0.25
-w 896 upperarm_r 0.75 forearm_r 0.25
-w 897 upperarm_r 0.75 forearm_r 0.25
-w 898 upperarm_r 0.75 forearm_r 0.25
-w 899 upperarm_r 0.75 forearm_r 0.25
-w 900 upperarm_r 0.75 forearm_r 0.25
-w 901 upperarm_r 0.75 forearm_r 0.25
-w 902 upperarm_r 0.75 forearm_r 0.25
-w 903 upperarm_r 0.5 forearm_r 0.5
-w 904 upperarm_r 0.5 forearm_r 0.5
-w 905 upperarm_r 0.5 forearm_r 0.5
-w 906 upperarm_r 0.5 forearm_r 0.5
-w 907 upperarm_r 0.5 forearm_r 0.5
-w 908 upperarm_r 0.5 forearm_r 0.5
-w 909 upperarm_r 0.5 forearm_r 0.5
-w 910 upperarm_r 0.5 forearm_r 0.5
-w 911 upperarm_r 0.5 forearm_r 0.5
-w 912 upperarm_r 0.5 forearm_r 0.5
-w 913 upperarm_r 0.5 forearm_r 0.5
-w 914 upperarm_r 0.5 forearm_r 0.5
-w 915 upperarm_r 0.5 forearm_r 0.5
-w 916 forearm_r 0.75 upperarm_r 0.25
-w 917 forearm_r 0.75 upperarm_r 0.25
-w 918 forearm_r 0.75 upperarm_r 0.25
-w 919 forearm_r 0.75 upperarm_r 0.25
-w 920 forearm_r 0.75 upperarm_r 0.25
-w 921 forearm_r 0.75 upperarm_r 0.25
-w 922 forearm_r 0.75 upperarm_r 0.25
-w 923 forearm_r 0.75 upperarm_r 0.25
-w 924 forearm_r 0.75 upperarm_r 0.25
-w 925 forearm_r 0.75 upperarm_r 0.25
-w 926 forearm_r 0.75 upperarm_r 0.25
-w 927 forearm_r 0.75 upperarm_r 0.25
-w 928 forearm_r 0.75 upperarm_r 0.25
-w 929 forearm_r 1
-w 930 forearm_r 1
-w 931 forearm_r 1
-w 932 forearm_r 1
-w 933 forearm_r 1
-w 934 forearm_r 1
-w 935 forearm_r 1
-w 936 forearm_r 1
-w 937 forearm_r 1
-w 938 forearm_r 1
-w 939 forearm_r 1
-w 940 forearm_r 1
-w 941 forearm_r 1
-w 942 forearm_r 1
-w 943 forearm_r 1
-w 944 forearm_r 1
-w 945 forearm_r 1
-w 946 forearm_r 1
-w 947 forearm_r 1
-w 948 forearm_r 1
-w 949 forearm_r 1
-w 950 forearm_r 1
-w 951 forearm_r 1
-w 952 forearm_r 1
-w 953 forearm_r 1
-w 954 forearm_r 1
-w 955 forearm_r 1
-w 956 forearm_r 1
-w 957 forearm_r 1
-w 958 forearm_r 1
-w 959 forearm_r 1
-w 960 forearm_r 1
-w 961 forearm_r 1
-w 962 forearm_r 1
-w 963 forearm_r 1
-w 964 forearm_r 1
-w 965 forearm_r 1
-w 966 forearm_r 1
-w 967 forearm_r 1
-w 968 clavicle_r 0.6 upperarm_r 0.4
-w 969 forearm_r 1
-w 970 forearm_r 1
-w 971 forearm_r 1
-w 972 forearm_r 1
-w 973 forearm_r 1
-w 974 forearm_r 1
-w 975 forearm_r 1
-w 976 forearm_r 1
-w 977 forearm_r 1
-w 978 forearm_r 1
-w 979 forearm_r 1
-w 980 forearm_r 1
-w 981 forearm_r 1
-w 982 forearm_r 1
-w 983 forearm_r 1
-w 984 forearm_r 1
-w 985 forearm_r 1
-w 986 forearm_r 1
-w 987 forearm_r 1
-w 988 forearm_r 1
-w 989 forearm_r 1
-w 990 forearm_r 1
-w 991 forearm_r 1
-w 992 forearm_r 1
-w 993 forearm_r 1
-w 994 forearm_r 1
-w 995 forearm_r 1
-w 996 forearm_r 1
-w 997 forearm_r 1
-w 998 forearm_r 1
-w 999 forearm_r 1
-w 1000 forearm_r 1
-w 1001 forearm_r 1
-w 1002 forearm_r 1
-w 1003 forearm_r 1
-w 1004 forearm_r 1
-w 1005 forearm_r 1
-w 1006 forearm_r 1
-w 1007 forearm_r 1
-w 1008 forearm_r 1
-w 1009 hand_r 1
-w 1010 hand_r 1
-w 1011 hand_r 1
-w 1012 hand_r 1
-w 1013 hand_r 1
-w 1014 hand_r 1
-w 1015 hand_r 1
-w 1016 hand_r 1
-w 1017 hand_r 1
-w 1018 hand_r 1
-w 1019 hand_r 1
-w 1020 hand_r 1
-w 1021 hand_r 1
-w 1022 hand_r 1
-w 1023 hand_r 1
-w 1024 hand_r 1
-w 1025 hand_r 1
-w 1026 hand_r 1
-w 1027 hand_r 1
-w 1028 hand_r 1
-w 1029 hand_r 1
-w 1030 hand_r 1
-w 1031 hand_r 1
-w 1032 hand_r 1
-w 1033 hand_r 1
-w 1034 hand_r 1
+w 744 shin_l 1
+w 745 shin_l 1
+w 746 shin_l 1
+w 747 shin_l 1
+w 748 shin_l 1
+w 749 shin_l 1
+w 750 shin_l 1
+w 751 shin_l 1
+w 752 shin_l 1
+w 753 shin_l 1
+w 754 shin_l 1
+w 755 shin_l 1
+w 756 shin_l 1
+w 757 shin_l 1
+w 758 shin_l 1
+w 759 shin_l 1
+w 760 shin_l 1
+w 761 shin_l 1
+w 762 shin_l 1
+w 763 shin_l 1
+w 764 shin_l 1
+w 765 shin_l 1
+w 766 shin_l 1
+w 767 shin_l 1
+w 768 shin_l 1
+w 769 shin_l 1
+w 770 shin_l 1
+w 771 shin_l 1
+w 772 shin_l 1
+w 773 shin_l 1
+w 774 shin_l 1
+w 775 shin_l 1
+w 776 shin_l 1
+w 777 shin_l 1
+w 778 shin_l 1
+w 779 shin_l 1
+w 780 shin_l 1
+w 781 shin_l 0.5 foot_l 0.5
+w 782 shin_l 0.5 foot_l 0.5
+w 783 shin_l 0.5 foot_l 0.5
+w 784 shin_l 0.5 foot_l 0.5
+w 785 shin_l 0.5 foot_l 0.5
+w 786 shin_l 0.5 foot_l 0.5
+w 787 shin_l 0.5 foot_l 0.5
+w 788 shin_l 0.5 foot_l 0.5
+w 789 shin_l 0.5 foot_l 0.5
+w 790 shin_l 0.5 foot_l 0.5
+w 791 shin_l 0.5 foot_l 0.5
+w 792 shin_l 0.5 foot_l 0.5
+w 793 shin_l 0.5 foot_l 0.5
+w 794 thigh_l 1
+w 795 shin_l 0.5 foot_l 0.5
+w 796 foot_l 0.6 shin_l 0.4
+w 797 foot_l 0.6 shin_l 0.4
+w 798 foot_l 0.6 shin_l 0.4
+w 799 foot_l 0.6 shin_l 0.4
+w 800 foot_l 0.6 shin_l 0.4
+w 801 foot_l 0.6 shin_l 0.4
+w 802 foot_l 0.6 shin_l 0.4
+w 803 foot_l 0.6 shin_l 0.4
+w 804 foot_l 0.6 shin_l 0.4
+w 805 foot_l 0.6 shin_l 0.4
+w 806 foot_l 0.6 shin_l 0.4
+w 807 foot_l 0.6 shin_l 0.4
+w 808 foot_l 0.6 shin_l 0.4
+w 809 shin_l 1
+w 810 shin_l 1
+w 811 shin_l 1
+w 812 shin_l 1
+w 813 shin_l 1
+w 814 shin_l 1
+w 815 shin_l 1
+w 816 shin_l 1
+w 817 shin_l 1
+w 818 shin_l 1
+w 819 shin_l 1
+w 820 shin_l 1
+w 821 shin_l 1
+w 822 shin_l 1
+w 823 shin_l 1
+w 824 shin_l 1
+w 825 shin_l 1
+w 826 shin_l 1
+w 827 shin_l 1
+w 828 shin_l 1
+w 829 shin_l 1
+w 830 shin_l 1
+w 831 shin_l 1
+w 832 shin_l 1
+w 833 shin_l 1
+w 834 shin_l 1
+w 835 shin_l 1
+w 836 shin_l 1
+w 837 shin_l 1
+w 838 shin_l 1
+w 839 shin_l 1
+w 840 shin_l 1
+w 841 shin_l 1
+w 842 shin_l 1
+w 843 shin_l 1
+w 844 shin_l 1
+w 845 shin_l 1
+w 846 shin_l 1
+w 847 shin_l 1
+w 848 foot_l 1
+w 849 foot_l 1
+w 850 foot_l 1
+w 851 foot_l 1
+w 852 foot_l 1
+w 853 foot_l 1
+w 854 foot_l 1
+w 855 foot_l 1
+w 856 foot_l 1
+w 857 foot_l 1
+w 858 foot_l 1
+w 859 foot_l 1
+w 860 foot_l 1
+w 861 foot_l 1
+w 862 foot_l 1
+w 863 foot_l 1
+w 864 foot_l 1
+w 865 foot_l 1
+w 866 foot_l 1
+w 867 foot_l 1
+w 868 foot_l 1
+w 869 foot_l 1
+w 870 foot_l 1
+w 871 foot_l 1
+w 872 foot_l 1
+w 873 foot_l 1
+w 874 foot_l 1
+w 875 foot_l 1
+w 876 foot_l 1
+w 877 foot_l 1
+w 878 foot_l 1
+w 879 foot_l 1
+w 880 foot_l 1
+w 881 foot_l 1
+w 882 foot_l 1
+w 883 foot_l 1
+w 884 foot_l 1
+w 885 foot_l 1
+w 886 foot_l 1
+w 887 foot_l 1
+w 888 foot_l 1
+w 889 foot_l 1
+w 890 foot_l 1
+w 891 foot_l 1
+w 892 foot_l 1
+w 893 foot_l 1
+w 894 foot_l 1
+w 895 foot_l 1
+w 896 foot_l 1
+w 897 foot_l 1
+w 898 foot_l 1
+w 899 foot_l 1
+w 900 foot_l 1
+w 901 foot_l 1
+w 902 foot_l 1
+w 903 foot_l 1
+w 904 foot_l 1
+w 905 foot_l 1
+w 906 foot_l 1
+w 907 foot_l 1
+w 908 foot_l 1
+w 909 foot_l 1
+w 910 foot_l 1
+w 911 foot_l 1
+w 912 foot_l 1
+w 913 foot_l 1
+w 914 foot_l 1
+w 915 foot_l 1
+w 916 clavicle_r 0.6 upperarm_r 0.4
+w 917 clavicle_r 0.6 upperarm_r 0.4
+w 918 clavicle_r 0.6 upperarm_r 0.4
+w 919 clavicle_r 0.6 upperarm_r 0.4
+w 920 clavicle_r 0.6 upperarm_r 0.4
+w 921 clavicle_r 0.6 upperarm_r 0.4
+w 922 clavicle_r 0.6 upperarm_r 0.4
+w 923 clavicle_r 0.6 upperarm_r 0.4
+w 924 clavicle_r 0.6 upperarm_r 0.4
+w 925 clavicle_r 0.6 upperarm_r 0.4
+w 926 clavicle_r 0.6 upperarm_r 0.4
+w 927 clavicle_r 0.6 upperarm_r 0.4
+w 928 clavicle_r 0.6 upperarm_r 0.4
+w 929 upperarm_r 0.575 clavicle_r 0.425
+w 930 upperarm_r 0.575 clavicle_r 0.425
+w 931 upperarm_r 0.575 clavicle_r 0.425
+w 932 upperarm_r 0.575 clavicle_r 0.425
+w 933 upperarm_r 0.575 clavicle_r 0.425
+w 934 upperarm_r 0.575 clavicle_r 0.425
+w 935 upperarm_r 0.575 clavicle_r 0.425
+w 936 upperarm_r 0.575 clavicle_r 0.425
+w 937 upperarm_r 0.575 clavicle_r 0.425
+w 938 upperarm_r 0.575 clavicle_r 0.425
+w 939 upperarm_r 0.575 clavicle_r 0.425
+w 940 upperarm_r 0.575 clavicle_r 0.425
+w 941 upperarm_r 0.575 clavicle_r 0.425
+w 942 upperarm_r 0.75 clavicle_r 0.25
+w 943 upperarm_r 0.75 clavicle_r 0.25
+w 944 upperarm_r 0.75 clavicle_r 0.25
+w 945 upperarm_r 0.75 clavicle_r 0.25
+w 946 upperarm_r 0.75 clavicle_r 0.25
+w 947 upperarm_r 0.75 clavicle_r 0.25
+w 948 upperarm_r 0.75 clavicle_r 0.25
+w 949 upperarm_r 0.75 clavicle_r 0.25
+w 950 upperarm_r 0.75 clavicle_r 0.25
+w 951 upperarm_r 0.75 clavicle_r 0.25
+w 952 upperarm_r 0.75 clavicle_r 0.25
+w 953 upperarm_r 0.75 clavicle_r 0.25
+w 954 upperarm_r 0.75 clavicle_r 0.25
+w 955 upperarm_r 1
+w 956 upperarm_r 1
+w 957 upperarm_r 1
+w 958 upperarm_r 1
+w 959 upperarm_r 1
+w 960 upperarm_r 1
+w 961 upperarm_r 1
+w 962 upperarm_r 1
+w 963 upperarm_r 1
+w 964 upperarm_r 1
+w 965 upperarm_r 1
+w 966 upperarm_r 1
+w 967 upperarm_r 1
+w 968 upperarm_r 1
+w 969 upperarm_r 1
+w 970 upperarm_r 1
+w 971 upperarm_r 1
+w 972 upperarm_r 1
+w 973 upperarm_r 1
+w 974 upperarm_r 1
+w 975 upperarm_r 1
+w 976 upperarm_r 1
+w 977 upperarm_r 1
+w 978 upperarm_r 1
+w 979 upperarm_r 1
+w 980 upperarm_r 1
+w 981 upperarm_r 1
+w 982 upperarm_r 1
+w 983 upperarm_r 1
+w 984 upperarm_r 1
+w 985 upperarm_r 1
+w 986 upperarm_r 1
+w 987 upperarm_r 1
+w 988 upperarm_r 1
+w 989 upperarm_r 1
+w 990 upperarm_r 1
+w 991 upperarm_r 1
+w 992 upperarm_r 1
+w 993 upperarm_r 1
+w 994 upperarm_r 0.75 forearm_r 0.25
+w 995 upperarm_r 0.75 forearm_r 0.25
+w 996 upperarm_r 0.75 forearm_r 0.25
+w 997 upperarm_r 0.75 forearm_r 0.25
+w 998 upperarm_r 0.75 forearm_r 0.25
+w 999 upperarm_r 0.75 forearm_r 0.25
+w 1000 upperarm_r 0.75 forearm_r 0.25
+w 1001 upperarm_r 0.75 forearm_r 0.25
+w 1002 upperarm_r 0.75 forearm_r 0.25
+w 1003 upperarm_r 0.75 forearm_r 0.25
+w 1004 upperarm_r 0.75 forearm_r 0.25
+w 1005 upperarm_r 0.75 forearm_r 0.25
+w 1006 upperarm_r 0.75 forearm_r 0.25
+w 1007 upperarm_r 0.5 forearm_r 0.5
+w 1008 upperarm_r 0.5 forearm_r 0.5
+w 1009 upperarm_r 0.5 forearm_r 0.5
+w 1010 upperarm_r 0.5 forearm_r 0.5
+w 1011 upperarm_r 0.5 forearm_r 0.5
+w 1012 upperarm_r 0.5 forearm_r 0.5
+w 1013 upperarm_r 0.5 forearm_r 0.5
+w 1014 upperarm_r 0.5 forearm_r 0.5
+w 1015 upperarm_r 0.5 forearm_r 0.5
+w 1016 upperarm_r 0.5 forearm_r 0.5
+w 1017 upperarm_r 0.5 forearm_r 0.5
+w 1018 upperarm_r 0.5 forearm_r 0.5
+w 1019 upperarm_r 0.5 forearm_r 0.5
+w 1020 forearm_r 0.75 upperarm_r 0.25
+w 1021 forearm_r 0.75 upperarm_r 0.25
+w 1022 forearm_r 0.75 upperarm_r 0.25
+w 1023 forearm_r 0.75 upperarm_r 0.25
+w 1024 forearm_r 0.75 upperarm_r 0.25
+w 1025 forearm_r 0.75 upperarm_r 0.25
+w 1026 forearm_r 0.75 upperarm_r 0.25
+w 1027 forearm_r 0.75 upperarm_r 0.25
+w 1028 forearm_r 0.75 upperarm_r 0.25
+w 1029 forearm_r 0.75 upperarm_r 0.25
+w 1030 forearm_r 0.75 upperarm_r 0.25
+w 1031 forearm_r 0.75 upperarm_r 0.25
+w 1032 forearm_r 0.75 upperarm_r 0.25
+w 1033 forearm_r 1
+w 1034 forearm_r 1
 w 1035 forearm_r 1
-w 1036 hand_r 1
-w 1037 thigh_r 1
-w 1038 thigh_r 1
-w 1039 thigh_r 1
-w 1040 thigh_r 1
-w 1041 thigh_r 1
-w 1042 thigh_r 1
-w 1043 thigh_r 1
-w 1044 thigh_r 1
-w 1045 thigh_r 1
-w 1046 thigh_r 1
-w 1047 thigh_r 1
-w 1048 thigh_r 1
-w 1049 thigh_r 1
-w 1050 thigh_r 1
-w 1051 thigh_r 1
-w 1052 thigh_r 1
-w 1053 thigh_r 1
-w 1054 thigh_r 1
-w 1055 thigh_r 1
-w 1056 thigh_r 1
-w 1057 thigh_r 1
-w 1058 thigh_r 1
-w 1059 thigh_r 1
-w 1060 thigh_r 1
-w 1061 thigh_r 1
-w 1062 thigh_r 1
-w 1063 thigh_r 0.75 shin_r 0.25
-w 1064 thigh_r 0.75 shin_r 0.25
-w 1065 thigh_r 0.75 shin_r 0.25
-w 1066 thigh_r 0.75 shin_r 0.25
-w 1067 thigh_r 0.75 shin_r 0.25
-w 1068 thigh_r 0.75 shin_r 0.25
-w 1069 thigh_r 0.75 shin_r 0.25
-w 1070 thigh_r 0.75 shin_r 0.25
-w 1071 thigh_r 0.75 shin_r 0.25
-w 1072 thigh_r 0.75 shin_r 0.25
-w 1073 thigh_r 0.75 shin_r 0.25
-w 1074 thigh_r 0.75 shin_r 0.25
-w 1075 thigh_r 0.75 shin_r 0.25
-w 1076 thigh_r 0.5 shin_r 0.5
-w 1077 thigh_r 0.5 shin_r 0.5
-w 1078 thigh_r 0.5 shin_r 0.5
-w 1079 thigh_r 0.5 shin_r 0.5
-w 1080 thigh_r 0.5 shin_r 0.5
-w 1081 thigh_r 0.5 shin_r 0.5
-w 1082 thigh_r 0.5 shin_r 0.5
-w 1083 thigh_r 0.5 shin_r 0.5
-w 1084 thigh_r 0.5 shin_r 0.5
-w 1085 thigh_r 0.5 shin_r 0.5
-w 1086 thigh_r 0.5 shin_r 0.5
-w 1087 thigh_r 0.5 shin_r 0.5
-w 1088 thigh_r 0.5 shin_r 0.5
-w 1089 shin_r 0.75 thigh_r 0.25
-w 1090 shin_r 0.75 thigh_r 0.25
-w 1091 shin_r 0.75 thigh_r 0.25
-w 1092 shin_r 0.75 thigh_r 0.25
-w 1093 shin_r 0.75 thigh_r 0.25
-w 1094 shin_r 0.75 thigh_r 0.25
-w 1095 shin_r 0.75 thigh_r 0.25
-w 1096 shin_r 0.75 thigh_r 0.25
-w 1097 shin_r 0.75 thigh_r 0.25
-w 1098 shin_r 0.75 thigh_r 0.25
-w 1099 shin_r 0.75 thigh_r 0.25
-w 1100 shin_r 0.75 thigh_r 0.25
-w 1101 shin_r 0.75 thigh_r 0.25
-w 1102 shin_r 1
-w 1103 shin_r 1
-w 1104 shin_r 1
-w 1105 shin_r 1
-w 1106 shin_r 1
-w 1107 shin_r 1
-w 1108 shin_r 1
-w 1109 shin_r 1
-w 1110 shin_r 1
-w 1111 shin_r 1
-w 1112 shin_r 1
-w 1113 shin_r 1
-w 1114 shin_r 1
-w 1115 shin_r 0.5 foot_r 0.5
-w 1116 shin_r 0.5 foot_r 0.5
-w 1117 shin_r 0.5 foot_r 0.5
-w 1118 shin_r 0.5 foot_r 0.5
-w 1119 shin_r 0.5 foot_r 0.5
-w 1120 shin_r 0.5 foot_r 0.5
-w 1121 shin_r 0.5 foot_r 0.5
-w 1122 shin_r 0.5 foot_r 0.5
-w 1123 shin_r 0.5 foot_r 0.5
-w 1124 shin_r 0.5 foot_r 0.5
-w 1125 shin_r 0.5 foot_r 0.5
-w 1126 shin_r 0.5 foot_r 0.5
-w 1127 shin_r 0.5 foot_r 0.5
-w 1128 thigh_r 1
-w 1129 shin_r 0.5 foot_r 0.5
-w 1130 foot_r 0.6 shin_r 0.4
-w 1131 foot_r 0.6 shin_r 0.4
-w 1132 foot_r 0.6 shin_r 0.4
-w 1133 foot_r 0.6 shin_r 0.4
-w 1134 foot_r 0.6 shin_r 0.4
-w 1135 foot_r 0.6 shin_r 0.4
-w 1136 foot_r 0.6 shin_r 0.4
-w 1137 foot_r 0.6 shin_r 0.4
-w 1138 foot_r 0.6 shin_r 0.4
-w 1139 foot_r 0.6 shin_r 0.4
-w 1140 foot_r 0.6 shin_r 0.4
-w 1141 foot_r 0.6 shin_r 0.4
-w 1142 foot_r 0.6 shin_r 0.4
-w 1143 shin_r 1
-w 1144 shin_r 1
-w 1145 shin_r 1
-w 1146 shin_r 1
-w 1147 shin_r 1
-w 1148 shin_r 1
-w 1149 shin_r 1
-w 1150 shin_r 1
-w 1151 shin_r 1
-w 1152 shin_r 1
-w 1153 shin_r 1
-w 1154 shin_r 1
-w 1155 shin_r 1
-w 1156 shin_r 1
-w 1157 shin_r 1
-w 1158 shin_r 1
-w 1159 shin_r 1
-w 1160 shin_r 1
-w 1161 shin_r 1
-w 1162 shin_r 1
-w 1163 shin_r 1
-w 1164 shin_r 1
-w 1165 shin_r 1
-w 1166 shin_r 1
-w 1167 shin_r 1
-w 1168 shin_r 1
-w 1169 shin_r 1
-w 1170 shin_r 1
-w 1171 shin_r 1
-w 1172 shin_r 1
-w 1173 shin_r 1
-w 1174 shin_r 1
-w 1175 shin_r 1
-w 1176 shin_r 1
-w 1177 shin_r 1
-w 1178 shin_r 1
-w 1179 shin_r 1
-w 1180 shin_r 1
-w 1181 shin_r 1
-w 1182 foot_r 1
-w 1183 foot_r 1
-w 1184 foot_r 1
-w 1185 foot_r 1
-w 1186 foot_r 1
-w 1187 foot_r 1
-w 1188 foot_r 1
-w 1189 foot_r 1
-w 1190 foot_r 1
-w 1191 foot_r 1
-w 1192 foot_r 1
-w 1193 foot_r 1
-w 1194 foot_r 1
-w 1195 foot_r 1
-w 1196 foot_r 1
-w 1197 foot_r 1
-w 1198 foot_r 1
-w 1199 foot_r 1
-w 1200 foot_r 1
-w 1201 foot_r 1
-w 1202 foot_r 1
-w 1203 foot_r 1
-w 1204 foot_r 1
-w 1205 foot_r 1
-w 1206 foot_r 1
-w 1207 foot_r 1
-w 1208 foot_r 1
-w 1209 foot_r 1
-w 1210 foot_r 1
-w 1211 foot_r 1
-w 1212 foot_r 1
-w 1213 foot_r 1
-w 1214 foot_r 1
-w 1215 foot_r 1
-w 1216 foot_r 1
-w 1217 foot_r 1
-w 1218 foot_r 1
-w 1219 foot_r 1
-w 1220 foot_r 1
-w 1221 foot_r 1
-w 1222 foot_r 1
-w 1223 foot_r 1
-w 1224 foot_r 1
-w 1225 foot_r 1
-w 1226 foot_r 1
-w 1227 foot_r 1
-w 1228 foot_r 1
-w 1229 foot_r 1
-w 1230 foot_r 1
-w 1231 foot_r 1
-w 1232 foot_r 1
-w 1233 foot_r 1
-w 1234 foot_r 1
-w 1235 foot_r 1
-w 1236 foot_r 1
-w 1237 foot_r 1
-w 1238 foot_r 1
-w 1239 foot_r 1
-w 1240 foot_r 1
-w 1241 foot_r 1
-w 1242 foot_r 1
-w 1243 foot_r 1
-w 1244 foot_r 1
-w 1245 foot_r 1
-w 1246 foot_r 1
-w 1247 foot_r 1
-w 1248 foot_r 1
-w 1249 foot_r 1
+w 1036 forearm_r 1
+w 1037 forearm_r 1
+w 1038 forearm_r 1
+w 1039 forearm_r 1
+w 1040 forearm_r 1
+w 1041 forearm_r 1
+w 1042 forearm_r 1
+w 1043 forearm_r 1
+w 1044 forearm_r 1
+w 1045 forearm_r 1
+w 1046 forearm_r 1
+w 1047 forearm_r 1
+w 1048 forearm_r 1
+w 1049 forearm_r 1
+w 1050 forearm_r 1
+w 1051 forearm_r 1
+w 1052 forearm_r 1
+w 1053 forearm_r 1
+w 1054 forearm_r 1
+w 1055 forearm_r 1
+w 1056 forearm_r 1
+w 1057 forearm_r 1
+w 1058 forearm_r 1
+w 1059 forearm_r 1
+w 1060 forearm_r 1
+w 1061 forearm_r 1
+w 1062 forearm_r 1
+w 1063 forearm_r 1
+w 1064 forearm_r 1
+w 1065 forearm_r 1
+w 1066 forearm_r 1
+w 1067 forearm_r 1
+w 1068 forearm_r 1
+w 1069 forearm_r 1
+w 1070 forearm_r 1
+w 1071 forearm_r 1
+w 1072 clavicle_r 0.6 upperarm_r 0.4
+w 1073 forearm_r 1
+w 1074 forearm_r 1
+w 1075 forearm_r 1
+w 1076 forearm_r 1
+w 1077 forearm_r 1
+w 1078 forearm_r 1
+w 1079 forearm_r 1
+w 1080 forearm_r 1
+w 1081 forearm_r 1
+w 1082 forearm_r 1
+w 1083 forearm_r 1
+w 1084 forearm_r 1
+w 1085 forearm_r 1
+w 1086 forearm_r 1
+w 1087 forearm_r 1
+w 1088 forearm_r 1
+w 1089 forearm_r 1
+w 1090 forearm_r 1
+w 1091 forearm_r 1
+w 1092 forearm_r 1
+w 1093 forearm_r 1
+w 1094 forearm_r 1
+w 1095 forearm_r 1
+w 1096 forearm_r 1
+w 1097 forearm_r 1
+w 1098 forearm_r 1
+w 1099 forearm_r 1
+w 1100 forearm_r 1
+w 1101 forearm_r 1
+w 1102 forearm_r 1
+w 1103 forearm_r 1
+w 1104 forearm_r 1
+w 1105 forearm_r 1
+w 1106 forearm_r 1
+w 1107 forearm_r 1
+w 1108 forearm_r 1
+w 1109 forearm_r 1
+w 1110 forearm_r 1
+w 1111 forearm_r 1
+w 1112 forearm_r 1
+w 1113 hand_r 1
+w 1114 hand_r 1
+w 1115 hand_r 1
+w 1116 hand_r 1
+w 1117 hand_r 1
+w 1118 hand_r 1
+w 1119 hand_r 1
+w 1120 hand_r 1
+w 1121 hand_r 1
+w 1122 hand_r 1
+w 1123 hand_r 1
+w 1124 hand_r 1
+w 1125 hand_r 1
+w 1126 hand_r 1
+w 1127 hand_r 1
+w 1128 hand_r 1
+w 1129 hand_r 1
+w 1130 hand_r 1
+w 1131 hand_r 1
+w 1132 hand_r 1
+w 1133 hand_r 1
+w 1134 hand_r 1
+w 1135 hand_r 1
+w 1136 hand_r 1
+w 1137 hand_r 1
+w 1138 hand_r 1
+w 1139 forearm_r 1
+w 1140 hand_r 1
+w 1141 thigh_r 1
+w 1142 thigh_r 1
+w 1143 thigh_r 1
+w 1144 thigh_r 1
+w 1145 thigh_r 1
+w 1146 thigh_r 1
+w 1147 thigh_r 1
+w 1148 thigh_r 1
+w 1149 thigh_r 1
+w 1150 thigh_r 1
+w 1151 thigh_r 1
+w 1152 thigh_r 1
+w 1153 thigh_r 1
+w 1154 thigh_r 1
+w 1155 thigh_r 1
+w 1156 thigh_r 1
+w 1157 thigh_r 1
+w 1158 thigh_r 1
+w 1159 thigh_r 1
+w 1160 thigh_r 1
+w 1161 thigh_r 1
+w 1162 thigh_r 1
+w 1163 thigh_r 1
+w 1164 thigh_r 1
+w 1165 thigh_r 1
+w 1166 thigh_r 1
+w 1167 thigh_r 1
+w 1168 thigh_r 1
+w 1169 thigh_r 1
+w 1170 thigh_r 1
+w 1171 thigh_r 1
+w 1172 thigh_r 1
+w 1173 thigh_r 1
+w 1174 thigh_r 1
+w 1175 thigh_r 1
+w 1176 thigh_r 1
+w 1177 thigh_r 1
+w 1178 thigh_r 1
+w 1179 thigh_r 1
+w 1180 thigh_r 1
+w 1181 thigh_r 1
+w 1182 thigh_r 1
+w 1183 thigh_r 1
+w 1184 thigh_r 1
+w 1185 thigh_r 1
+w 1186 thigh_r 1
+w 1187 thigh_r 1
+w 1188 thigh_r 1
+w 1189 thigh_r 1
+w 1190 thigh_r 1
+w 1191 thigh_r 1
+w 1192 thigh_r 1
+w 1193 thigh_r 1
+w 1194 thigh_r 1
+w 1195 thigh_r 1
+w 1196 thigh_r 1
+w 1197 thigh_r 1
+w 1198 thigh_r 0.965 shin_r 0.035
+w 1199 thigh_r 0.914 shin_r 0.086
+w 1200 thigh_r 0.965 shin_r 0.035
+w 1201 thigh_r 1
+w 1202 thigh_r 1
+w 1203 thigh_r 1
+w 1204 thigh_r 1
+w 1205 thigh_r 1
+w 1206 thigh_r 1
+w 1207 thigh_r 1
+w 1208 thigh_r 1
+w 1209 thigh_r 1
+w 1210 thigh_r 0.881 shin_r 0.119
+w 1211 thigh_r 0.65 shin_r 0.35
+w 1212 thigh_r 0.552 shin_r 0.448
+w 1213 thigh_r 0.65 shin_r 0.35
+w 1214 thigh_r 0.881 shin_r 0.119
+w 1215 thigh_r 1
+w 1216 thigh_r 1
+w 1217 thigh_r 1
+w 1218 thigh_r 1
+w 1219 thigh_r 1
+w 1220 thigh_r 1
+w 1221 thigh_r 1
+w 1222 thigh_r 0.926 shin_r 0.074
+w 1223 thigh_r 0.624 shin_r 0.376
+w 1224 shin_r 0.648 thigh_r 0.352
+w 1225 shin_r 0.741 thigh_r 0.259
+w 1226 shin_r 0.648 thigh_r 0.352
+w 1227 thigh_r 0.624 shin_r 0.376
+w 1228 thigh_r 0.926 shin_r 0.074
+w 1229 thigh_r 1
+w 1230 thigh_r 1
+w 1231 thigh_r 1
+w 1232 thigh_r 1
+w 1233 thigh_r 1
+w 1234 thigh_r 0.88 shin_r 0.12
+w 1235 thigh_r 0.5 shin_r 0.5
+w 1236 shin_r 0.844 thigh_r 0.156
+w 1237 shin_r 1
+w 1238 shin_r 1
+w 1239 shin_r 1
+w 1240 shin_r 0.844 thigh_r 0.156
+w 1241 thigh_r 0.5 shin_r 0.5
+w 1242 thigh_r 0.88 shin_r 0.12
+w 1243 thigh_r 1
+w 1244 thigh_r 1
+w 1245 thigh_r 0.896 shin_r 0.104
+w 1246 thigh_r 0.814 shin_r 0.186
+w 1247 thigh_r 0.525 shin_r 0.475
+w 1248 shin_r 0.862 thigh_r 0.138
+w 1249 shin_r 1
+w 1250 shin_r 1
+w 1251 shin_r 1
+w 1252 shin_r 1
+w 1253 shin_r 1
+w 1254 shin_r 0.862 thigh_r 0.138
+w 1255 thigh_r 0.525 shin_r 0.475
+w 1256 thigh_r 0.814 shin_r 0.186
+w 1257 thigh_r 0.896 shin_r 0.104
+w 1258 thigh_r 0.587 shin_r 0.413
+w 1259 shin_r 0.526 thigh_r 0.474
+w 1260 shin_r 0.815 thigh_r 0.185
+w 1261 shin_r 1
+w 1262 shin_r 1
+w 1263 shin_r 1
+w 1264 shin_r 1
+w 1265 shin_r 1
+w 1266 shin_r 1
+w 1267 shin_r 1
+w 1268 shin_r 0.815 thigh_r 0.185
+w 1269 shin_r 0.526 thigh_r 0.474
+w 1270 thigh_r 0.587 shin_r 0.413
+w 1271 shin_r 0.768 thigh_r 0.232
+w 1272 shin_r 0.859 thigh_r 0.141
+w 1273 shin_r 1
+w 1274 shin_r 1
+w 1275 shin_r 1
+w 1276 shin_r 1
+w 1277 shin_r 1
+w 1278 shin_r 1
+w 1279 shin_r 1
+w 1280 shin_r 1
+w 1281 shin_r 1
+w 1282 shin_r 0.859 thigh_r 0.141
+w 1283 shin_r 0.768 thigh_r 0.232
+w 1284 shin_r 1
+w 1285 shin_r 1
+w 1286 shin_r 1
+w 1287 shin_r 1
+w 1288 shin_r 1
+w 1289 shin_r 1
+w 1290 shin_r 1
+w 1291 shin_r 1
+w 1292 shin_r 1
+w 1293 shin_r 1
+w 1294 shin_r 1
+w 1295 shin_r 1
+w 1296 shin_r 1
+w 1297 shin_r 1
+w 1298 shin_r 1
+w 1299 shin_r 1
+w 1300 shin_r 1
+w 1301 shin_r 1
+w 1302 shin_r 1
+w 1303 shin_r 1
+w 1304 shin_r 1
+w 1305 shin_r 1
+w 1306 shin_r 1
+w 1307 shin_r 1
+w 1308 shin_r 1
+w 1309 shin_r 1
+w 1310 shin_r 1
+w 1311 shin_r 1
+w 1312 shin_r 1
+w 1313 shin_r 1
+w 1314 shin_r 1
+w 1315 shin_r 1
+w 1316 shin_r 1
+w 1317 shin_r 1
+w 1318 shin_r 1
+w 1319 shin_r 1
+w 1320 shin_r 1
+w 1321 shin_r 1
+w 1322 shin_r 1
+w 1323 shin_r 0.5 foot_r 0.5
+w 1324 shin_r 0.5 foot_r 0.5
+w 1325 shin_r 0.5 foot_r 0.5
+w 1326 shin_r 0.5 foot_r 0.5
+w 1327 shin_r 0.5 foot_r 0.5
+w 1328 shin_r 0.5 foot_r 0.5
+w 1329 shin_r 0.5 foot_r 0.5
+w 1330 shin_r 0.5 foot_r 0.5
+w 1331 shin_r 0.5 foot_r 0.5
+w 1332 shin_r 0.5 foot_r 0.5
+w 1333 shin_r 0.5 foot_r 0.5
+w 1334 shin_r 0.5 foot_r 0.5
+w 1335 shin_r 0.5 foot_r 0.5
+w 1336 thigh_r 1
+w 1337 shin_r 0.5 foot_r 0.5
+w 1338 foot_r 0.6 shin_r 0.4
+w 1339 foot_r 0.6 shin_r 0.4
+w 1340 foot_r 0.6 shin_r 0.4
+w 1341 foot_r 0.6 shin_r 0.4
+w 1342 foot_r 0.6 shin_r 0.4
+w 1343 foot_r 0.6 shin_r 0.4
+w 1344 foot_r 0.6 shin_r 0.4
+w 1345 foot_r 0.6 shin_r 0.4
+w 1346 foot_r 0.6 shin_r 0.4
+w 1347 foot_r 0.6 shin_r 0.4
+w 1348 foot_r 0.6 shin_r 0.4
+w 1349 foot_r 0.6 shin_r 0.4
+w 1350 foot_r 0.6 shin_r 0.4
+w 1351 shin_r 1
+w 1352 shin_r 1
+w 1353 shin_r 1
+w 1354 shin_r 1
+w 1355 shin_r 1
+w 1356 shin_r 1
+w 1357 shin_r 1
+w 1358 shin_r 1
+w 1359 shin_r 1
+w 1360 shin_r 1
+w 1361 shin_r 1
+w 1362 shin_r 1
+w 1363 shin_r 1
+w 1364 shin_r 1
+w 1365 shin_r 1
+w 1366 shin_r 1
+w 1367 shin_r 1
+w 1368 shin_r 1
+w 1369 shin_r 1
+w 1370 shin_r 1
+w 1371 shin_r 1
+w 1372 shin_r 1
+w 1373 shin_r 1
+w 1374 shin_r 1
+w 1375 shin_r 1
+w 1376 shin_r 1
+w 1377 shin_r 1
+w 1378 shin_r 1
+w 1379 shin_r 1
+w 1380 shin_r 1
+w 1381 shin_r 1
+w 1382 shin_r 1
+w 1383 shin_r 1
+w 1384 shin_r 1
+w 1385 shin_r 1
+w 1386 shin_r 1
+w 1387 shin_r 1
+w 1388 shin_r 1
+w 1389 shin_r 1
+w 1390 foot_r 1
+w 1391 foot_r 1
+w 1392 foot_r 1
+w 1393 foot_r 1
+w 1394 foot_r 1
+w 1395 foot_r 1
+w 1396 foot_r 1
+w 1397 foot_r 1
+w 1398 foot_r 1
+w 1399 foot_r 1
+w 1400 foot_r 1
+w 1401 foot_r 1
+w 1402 foot_r 1
+w 1403 foot_r 1
+w 1404 foot_r 1
+w 1405 foot_r 1
+w 1406 foot_r 1
+w 1407 foot_r 1
+w 1408 foot_r 1
+w 1409 foot_r 1
+w 1410 foot_r 1
+w 1411 foot_r 1
+w 1412 foot_r 1
+w 1413 foot_r 1
+w 1414 foot_r 1
+w 1415 foot_r 1
+w 1416 foot_r 1
+w 1417 foot_r 1
+w 1418 foot_r 1
+w 1419 foot_r 1
+w 1420 foot_r 1
+w 1421 foot_r 1
+w 1422 foot_r 1
+w 1423 foot_r 1
+w 1424 foot_r 1
+w 1425 foot_r 1
+w 1426 foot_r 1
+w 1427 foot_r 1
+w 1428 foot_r 1
+w 1429 foot_r 1
+w 1430 foot_r 1
+w 1431 foot_r 1
+w 1432 foot_r 1
+w 1433 foot_r 1
+w 1434 foot_r 1
+w 1435 foot_r 1
+w 1436 foot_r 1
+w 1437 foot_r 1
+w 1438 foot_r 1
+w 1439 foot_r 1
+w 1440 foot_r 1
+w 1441 foot_r 1
+w 1442 foot_r 1
+w 1443 foot_r 1
+w 1444 foot_r 1
+w 1445 foot_r 1
+w 1446 foot_r 1
+w 1447 foot_r 1
+w 1448 foot_r 1
+w 1449 foot_r 1
+w 1450 foot_r 1
+w 1451 foot_r 1
+w 1452 foot_r 1
+w 1453 foot_r 1
+w 1454 foot_r 1
+w 1455 foot_r 1
+w 1456 foot_r 1
+w 1457 foot_r 1
+w 1458 chest 1
+w 1459 chest 1
+w 1460 chest 1
+w 1461 chest 1
+w 1462 chest 1
+w 1463 chest 1
+w 1464 chest 1
+w 1465 chest 1
+w 1466 chest 1
+w 1467 chest 1
+w 1468 chest 1
+w 1469 neck 1
+w 1470 neck 1
+w 1471 neck 1
+w 1472 neck 1
+w 1473 neck 1
+w 1474 neck 1
+w 1475 neck 1
+w 1476 neck 1
+w 1477 neck 1
+w 1478 neck 1
+w 1479 neck 1
