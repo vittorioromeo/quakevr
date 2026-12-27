@@ -1,0 +1,10 @@
+# leg_button: buttons pressed with the feet (buttons.cpp VR_Buttons_FeetFrame); leg trackers (docs/vr-port/SLIMEVR.md) or the kick key. Test: Misc/quakevr/footpress_test.py.
+title A low wall button ahead of your left foot, a floor button ahead of your right one
+# (vrfiringrange has the button's model of its own: one a map loads later is not drawn.)
+map vrfiringrange
+start 240 -524 56 0
+god
+notarget
+cmd vr_button_spawn wall 27 12
+cmd vr_button_spawn floor 24 -12 10
+hint Leg trackers on and aligned (Options > Body): touch the wall button slowly with your left boot, then tread on the floor button with your right one. Then kick the wall button. Without trackers the kick key does it.

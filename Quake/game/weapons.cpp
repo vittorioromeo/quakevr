@@ -9232,6 +9232,7 @@ void ImpulseCommands ()
 	{
 		qc::VR_FlatReload_ProcCancelAll (qstr::a_quick_melee_a_shove);
 		qvr::flatlegsweep::gameStart (G->self.ed ());
+		qc::VR_Buttons_FootSweep (game::self ());
 		game::self ().set (&qfields::impulse, 0.0f);
 		return;
 	}

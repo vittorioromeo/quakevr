@@ -1,10 +1,16 @@
 // buttons.cpp -- the game code of QuakeC's buttons.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "console.h"
 #include "vr/vr_tracy.h" // (QVR_TRACY_SCOPE: the game functions' zones)
 #include "vr/vr_hubchoice.hpp"
 #include "vr/vr_levelexit.h" // (VR_LevelExitButton)
+#include "vr/vr_box3d.hpp"
+#include "vr/vr_flatkick.hpp"
+#include "vr/vr_flatlegsweep.hpp"
 #include "vr/vr_flatpress.hpp" // (flathandpress2: flatpress::claims, VR_Button_PressBy)
+#include "vr/vr_move.hpp"
+#include "vr/vr_server.hpp"
 #include "decls/base.h"
 #include "decls/dwell.h"
 #include "decls/frikbot.h"
@@ -924,21 +930,26 @@ float VR_Button_Pressable (Ent xButton)
 	return t0 && QF (t1);
 }
 
-// buttons.qc:307
+// buttons.qc:307. Hand -1: a foot (no buzz in a hand).
 void VR_Button_PressBy (Ent xPlayer, float xHand, Ent xButton)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Button_PressBy);
 	int oself, t0;
-	// (flathandpress2: a weapon or a prop never presses a wall button a flat hand reaches for: the hand's touch does.)
-	if (qvr::flatpress::claims (NUM_FOR_EDICT (PROG_TO_EDICT (xPlayer.ofs ())),
-	                            NUM_FOR_EDICT (PROG_TO_EDICT (xButton.ofs ()))) ||
+	const bool foot = xHand < 0.0f;
+	// (flathandpress2: a weapon or a prop never presses a wall button a flat hand reaches for: the hand's touch does. A kick
+	// at it is meant.)
+	if ((!foot && qvr::flatpress::claims (NUM_FOR_EDICT (PROG_TO_EDICT (xPlayer.ofs ())),
+	                                      NUM_FOR_EDICT (PROG_TO_EDICT (xButton.ofs ())))) ||
 	    buttonRefuses (xButton, xPlayer))
 	{
 		return;
 	}
 	// xPlayer.touchinghand = xHand; // the buzz's hand (VRButtonPressHaptic)
-	xPlayer.set (&qfields::touchinghand, xHand);
+	if (!foot)
+	{
+		xPlayer.set (&qfields::touchinghand, xHand);
+	}
 	// entity oself = self;
 	oself = G->self.ofs ();
 	// self = xButton;
@@ -953,7 +964,10 @@ void VR_Button_PressBy (Ent xPlayer, float xHand, Ent xButton)
 	// self.enemy = xPlayer;
 	game::self ().set (&qfields::enemy, xPlayer);
 	// VRButtonPressHaptic(xPlayer);
-	qc::VRButtonPressHaptic (xPlayer);
+	if (!foot)
+	{
+		qc::VRButtonPressHaptic (xPlayer);
+	}
 	// button_fire();
 	qc::button_fire (game::self ());
 	// self = oself;
@@ -1188,6 +1202,97 @@ void VR_Buttons_WeaponFrame ()
 		h = h + 1.0f;
 	}
 	// };
+}
+
+// ---- the feet (footpress) ----
+
+// The first listed button (VR_Buttons_List), the list made again if a button was spawned since.
+static Ent firstButton ()
+{
+	QCPP_VM ();
+	if (!QI (G->vr_buttons_listed))
+	{
+		qc::VR_Buttons_List ();
+	}
+	return Ent (G->vr_buttons.ofs ());
+}
+
+// Every server frame: a tracked boot (vr_slimelegs.cpp) that touches a button presses it, as a hand's touch does. Not the
+// walk animation's legs (VrLegs::own).
+void VR_Buttons_FeetFrame (Ent player)
+{
+	QCPP_VM ();
+	const auto* move = qvr::server::clientMove (player.ed ());
+	if (!move || player->health <= 0.0f || !(move->legs.own (0) || move->legs.own (1)))
+	{
+		return;
+	}
+	constexpr float legReach = 64.0f; // units: no boot is further out of the player's box
+	const bool told = qbi::cvar_hget (G->cvarh_vr_debug_wallbuttons) >= 2.0f;
+	Ent next (0);
+	for (Ent b = firstButton (); b.ofs () != G->world.ofs (); b = next)
+	{
+		next = Ent (E (b)->vr_button_next.ofs ());
+		const glm::vec3 lo = E (b)->origin + E (b)->mins;
+		const glm::vec3 hi = E (b)->origin + E (b)->maxs;
+		if (glm::any (glm::lessThan (hi, E (player)->absmin - legReach)) ||
+		    glm::any (glm::greaterThan (lo, E (player)->absmax + legReach)) || !QI (qc::VR_Button_Pressable (b)))
+		{
+			continue;
+		}
+		for (int side = 0; side < 2; side++)
+		{
+			const float gap = qvr::box3d::bootGap (player.ed (), side, lo, hi);
+			if (told && gap >= 0.0f)
+			{
+				Con_Printf ("button: %s boot %.1f units from %d\n", side ? "right" : "left", gap, NUM_FOR_EDICT (b.ed ()));
+			}
+			if (gap == 0.0f)
+			{
+				G->vr_button_how = game::Str::engine (side ? "the right boot" : "the left boot");
+				qc::VR_Button_PressBy (player, -1.0f, b);
+				break;
+			}
+		}
+	}
+}
+
+// A kick's, a sweep's or a stomp's foot on its way `from`..`to`: the buttons it meets are pressed, as far as the first
+// wall or prop it meets.
+void VR_Buttons_FootStrike (Ent player, glm::vec3 from, glm::vec3 to)
+{
+	QCPP_VM ();
+	constexpr float shoe = 4.0f; // units: half a shoe's width (a tracked strike's push: flatkick::pushPhysical)
+	const auto met = qvr::flatkick::contact (player.ed (), from, to, shoe);
+	const glm::vec3 end = met.hit ? met.point : to;
+	Ent next (0);
+	for (Ent b = firstButton (); b.ofs () != G->world.ofs (); b = next)
+	{
+		next = Ent (E (b)->vr_button_next.ofs ());
+		if (QI (qc::VR_Button_Pressable (b)) &&
+		    QI (qc::VR_SegmentMeetsBox (from, end, shoe, E (b)->origin + E (b)->mins, E (b)->origin + E (b)->maxs)))
+		{
+			G->vr_button_how = game::Str::engine ("a kick");
+			qc::VR_Button_PressBy (player, -1.0f, b);
+		}
+	}
+}
+
+// A leg sweep: the kick key's all along its arc, a tracked one where the foot was (his boot does the rest).
+void VR_Buttons_FootSweep (Ent player)
+{
+	QCPP_VM ();
+	if (const auto leg = qvr::flatkick::physical (player.ed ()); leg.active)
+	{
+		qc::VR_Buttons_FootStrike (player, leg.from, leg.to);
+		return;
+	}
+	constexpr int steps = 8;
+	glm::vec3 from, to;
+	for (int i = 0; i <= steps && qvr::flatlegsweep::legAt (player.ed (), float (i) / steps, from, to); i++)
+	{
+		qc::VR_Buttons_FootStrike (player, from, to);
+	}
 }
 
 // buttons.qc:415
@@ -1558,6 +1663,7 @@ void func_button (Ent self)
 		self.set (&qfields::handtouch, G->button_handtouch);
 		// self.vr_wpntouch = button_wpntouch;
 		self.set (&qfields::vr_wpntouch, G->button_wpntouch);
+		G->vr_buttons_listed = 0.0f; // (one spawned later is pressed as the map's own are)
 		// if(!self.speed)
 	}
 	if (!QI (self->speed))

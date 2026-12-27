@@ -246,8 +246,10 @@ struct VrKick
 // whole game, so only the places go up with each move (the delta codec).
 struct VrLegs
 {
-    static constexpr int parts   = 3; // thigh, shin, foot
-    static constexpr int corners = 24;
+    static constexpr int    parts    = 3; // thigh, shin, foot
+    static constexpr int    corners  = 24;
+    static constexpr za::U8 striking = 1 << (2 * parts); // in `shown`: a strike is on, whose blow does the pushing (the
+                                                         // bodies stay out of it; the boots still press buttons)
     struct Part
     {
         glm::vec3 at{0.f}; // its joint, from the player's origin
@@ -260,6 +262,11 @@ struct VrLegs
     [[nodiscard]] bool has(int side, int which) const
     {
         return (shown & (1 << (side * parts + which))) != 0;
+    }
+    // Whether the player moves this leg himself: of a leg the walk's animation has only the boot is sent.
+    [[nodiscard]] bool own(int side) const
+    {
+        return has(side, 1) && has(side, 2);
     }
 };
 

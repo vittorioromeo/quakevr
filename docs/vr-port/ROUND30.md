@@ -436,3 +436,17 @@ mp_guestpanels' host twice didn't end within 20 s, its log's last line "quit: VR
   the player. It tests the arc now, from 45 degrees behind the foot to 80 ahead, as far out as the foot is.
 - **Judge**: `Misc/quakevr/slimelegs_replay.py`, the author's 36 takes in a second (`vr_slime_replay`): 18 right before, 36 now; mirrored, slower,
   faster, 45 and 120 Hz and noise 35 or 36. Calves alone 20 (8 before): they can't see a raised knee. `slimelegs_test.py takes 0|1`: whole game.
+
+## footpress: buttons can be pressed with the feet (agent/footpress, 2026-12-27)
+
+- **The player**: a tracked boot (SlimeVR) that touches a button presses it, on a wall or in the floor, as a hand does. So do a tracked kick,
+  sweep or stomp, and the kick key's in VR and on the flat screen. Before, none of them pressed a button.
+- **As for hands**: locked, switched off, VR-only and shootable buttons keep their rules; a boot left on a button presses it again
+  each time it comes back out. No buzz in the hands. The walk animation's legs press nothing.
+- **The touch** (`VR_Buttons_FeetFrame`, `buttons.cpp`): the drawn boot's 24 corners against the button's box (`box3d::bootGap`,
+  `vr_box3d_legs.cpp`), so it goes when the boot is seen to reach it. It is part of Foot Contacts.
+- **The strike** (`VR_Buttons_FootStrike`, `VR_Buttons_FootSweep`): the foot's path, as far as the first wall or prop. During a tracked strike
+  the legs are still sent, marked `VrLegs::striking`: they push nothing (the blow does) but press buttons, without Foot Contacts too.
+- A func_button spawned after the map's start is found by hands, props and feet (`vr_buttons_listed`).
+- **Test**: `Misc/quakevr/footpress_test.py` (13 games, two at a time). `vr_button_spawn wall|floor|off|shot` puts a button before the player;
+  drawn only in a map that has the model itself (vrfiringrange). Scene `leg_button`.

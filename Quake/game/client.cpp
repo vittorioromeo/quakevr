@@ -6925,6 +6925,7 @@ void PlayerVRMelee ()
 	qc::VR_Clash_Frame (game::self ());
 	// VR_Buttons_WeaponFrame(); // a held weapon touching a wall button presses it, all of it (buttons.qc)
 	qc::VR_Buttons_WeaponFrame ();
+	qc::VR_Buttons_FeetFrame (game::self ());
 	// VR_Gib_HeldFrame(); // a gib held in one hand struck by the other (vr_carry.qc)
 	qc::VR_Gib_HeldFrame ();
 	// VR_Bash();

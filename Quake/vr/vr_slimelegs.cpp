@@ -709,9 +709,10 @@ int sample(V& push, V& foot)
 
 void contacts(VrLegs& out, const V& origin, const V& shift)
 {
-    const auto* s = currentSession();
-    if (!s || !s->mode || !s->live || !s->aligned || !s->contact || vr_bodytrack_slime_contacts.value == 0.f ||
-        Sys_DoubleTime() < s->tagUntil || !avatar::drawnLegs(out))
+    const auto* s        = currentSession();
+    const bool  striking = s && Sys_DoubleTime() < s->tagUntil;
+    if (!s || !s->mode || !s->live || !s->aligned || !s->contact ||
+        (vr_bodytrack_slime_contacts.value == 0.f && !striking) || !avatar::drawnLegs(out))
         return;
     for (int side = 0; side < 2; ++side)
     {
@@ -722,6 +723,8 @@ void contacts(VrLegs& out, const V& origin, const V& shift)
         for (auto& part : out.part[side])
             part.at += shift - origin;
     }
+    if (striking && out.shown)
+        out.shown |= VrLegs::striking;
 }
 
 int frame(bool interactive, bool allowed, float headYaw, float turnYaw, float drop)

@@ -1183,6 +1183,22 @@ void gameStart(edict_s* player)
     s.paid  = r.paid;
 }
 
+bool legAt(edict_s* player, float share, glm::vec3& from, glm::vec3& to)
+{
+    const int slot = progs::clientSlot(player);
+    if (slot < 0 || slot >= MAX_SCOREBOARD || !sweepers.get(slot).current.on || sweepers.get(slot).current.trackedSide >= 0)
+    {
+        return false;
+    }
+    float first, last;
+    arc(vr_flat_legsweep_leg.value != 0.f ? 1 : 0, first, last);
+    from   = geom::vec(player->v.origin);
+    from.z = player->v.absmin[2] + za::clamp(vr_flat_legsweep_hit_height.value, -8.f, 32.f);
+    to     = from + levelDir(player->v.v_angle[1] + glm::mix(first, last, share)) *
+                        za::clamp(vr_flat_legsweep_hit_radius.value, 8.f, 96.f);
+    return true;
+}
+
 void serverFrame(bool worldRan)
 {
     if (!worldRan || !sv.active)

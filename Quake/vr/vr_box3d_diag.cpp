@@ -634,6 +634,70 @@ void spawn_f()
     }
 }
 
+// vr_button_spawn <wall | floor | off | shot> [<ahead> [<left> [<up>]]]: a func_button to press, for a player who faces
+// east (its brush model faces west): on a panel, its face `ahead` units from him and its bottom `up` over the floor, or
+// in the floor, its middle `ahead`, standing out by `up` (4). `off`: a wall button its map has disabled; `shot`: one that wants to be shot.
+void buttonSpawn_f()
+{
+    if (Cmd_Argc() < 2)
+    {
+        Con_Printf("usage: vr_button_spawn <wall | floor | off | shot> [<ahead> [<left> [<up>]]]\n");
+        return;
+    }
+    const progs::ServerVm vm;
+    const edict_t*        player = progs::placementPlayer(Cmd_LocalSeat());
+    if (!player)
+    {
+        return;
+    }
+    constexpr float thick = 8.f, tall = 32.f, proud = 4.f; // (maps/vr_spawnbutton.bsp: make_spawn_buttons.py)
+    const char*     kind  = Cmd_Argv(1);
+    const bool      floor = !q_strcasecmp(kind, "floor");
+    const auto number = [](int i, float none) { return Cmd_Argc() > i ? static_cast<float>(Q_atof(Cmd_Argv(i))) : none; };
+    const float ahead = number(2, 24.f), up = number(4, floor ? proud : thick);
+    glm::vec3   at    = vec(player->v.origin) + glm::vec3{ahead, number(3, 0.f), player->v.mins[2]};
+    const char* model = "maps/vr_spawnbutton.bsp";
+    edict_t*    e     = nullptr;
+    if (floor)
+    {
+        // (Its lip: what is left standing out once it is pressed.)
+        at += glm::vec3{0.5f * thick, 0.f, up - tall};
+        e = qvr::box3d::spawnClass("func_button", at, glm::vec3{0.f, -2.f, 0.f}, model, "lip", tall - up + 1.f);
+    }
+    else
+    {
+        at.x += thick;
+        (void)qvr::box3d::spawnClass("func_wall",
+                                     glm::vec3{at.x, at.y, at.z + za::min(up - tall, 0.f)},
+                                     glm::vec3{0.f},
+                                     "maps/vr_spawnpanel.bsp");
+        at.z += up;
+        const bool off = !q_strcasecmp(kind, "off"), shot = !q_strcasecmp(kind, "shot");
+        e = qvr::box3d::spawnClass("func_button",
+                                   at,
+                                   glm::vec3{0.f},
+                                   model,
+                                   off    ? "spawnflags"
+                                   : shot ? "health"
+                                          : "lip",
+                                   off    ? 2.f
+                                   : shot ? 1.f
+                                          : 4.f);
+    }
+    if (e)
+    {
+        Con_Printf("vr_button_spawn: %d, a %s button, %.0f %.0f %.0f to %.0f %.0f %.0f\n",
+                   NUM_FOR_EDICT(e),
+                   kind,
+                   e->v.absmin[0],
+                   e->v.absmin[1],
+                   e->v.absmin[2],
+                   e->v.absmax[0],
+                   e->v.absmax[1],
+                   e->v.absmax[2]);
+    }
+}
+
 // vr_physics_fling <number | classname | props | nearest> <speed> [<yaw> [<up>]]: sets their velocity, `speed` units/s
 // along `yaw` (degrees; the player's view by default) and `up` units/s up (0): a prop sent skidding along the floor
 // (its scrape: the physics sounds), or tossed. `nearest`: the loose prop nearest the player. For tests (Debug menu:
@@ -892,6 +956,7 @@ void startup()
     Cmd_AddCommand("vr_shock_ragdoll_check", shockCheck_f);
     Cmd_AddCommand("vr_physics_inside", inside_f);
     Cmd_AddCommand("vr_physics_spawn", spawn_f);
+    Cmd_AddCommand("vr_button_spawn", buttonSpawn_f);
     Cmd_AddCommand("vr_physics_fling", fling_f);
     Cmd_AddCommand("vr_physics_forcegrab", forcegrabCheck_f);
     Cmd_AddCommand("vr_physics_portals", portalInfo_f);
