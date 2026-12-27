@@ -1397,13 +1397,12 @@ const Choice fpsLimits[] = {{30.f, "30"},   {60.f, "60"},   {72.f, "72"},   {90.
 // The headset paces VR independently of the desktop mirror.
 [[nodiscard]] Item vsyncRow()
 {
-    return cycle("V-Sync", "vid_vsync", {{0.f, "Off"}, {1.f, "On"}, {-1.f, "Adaptive"}, {2.f, "Half Rate"}})
+    return cycle("V-Sync", "vid_vsync", {{0.f, "Off"}, {1.f, "On"}, {-1.f, "Adaptive"}})
         .hiddenInVr() // (vrfps: not shown in VR at all)
         .help(
-            "Waits for the monitor before showing a frame: no tearing, a little more delay. Adaptive waits only while "
-            "the game keeps up with the monitor (a frame late tears instead of stuttering; the driver must support "
-            "it, else On). Half Rate shows each frame for two refreshes. Flat screen only: in VR the headset's "
-            "refresh rate paces the frames.");
+            "On waits for the monitor to prevent tearing and adds a little delay. Adaptive allows tearing when "
+            "a frame is late. It falls back to On if the driver lacks support. This setting applies only to flat "
+            "screens. In VR the headset sets the pace.");
 }
 
 [[nodiscard]] Item fpsLimitRow()

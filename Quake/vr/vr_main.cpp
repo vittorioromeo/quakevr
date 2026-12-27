@@ -2401,7 +2401,7 @@ UnpacedSwap unpacedSwap;
 {
     return unpacedSwap.interval != swapIntervalFlat
                ? unpacedSwap.interval
-               : CLAMP(-4, static_cast<int>(Cvar_VariableValue("vid_vsync")), 4);
+               : CLAMP(-1, static_cast<int>(Cvar_VariableValue("vid_vsync")), 1);
 }
 
 // vr_debug_clock: the host's frame count and the wall clock (ms), and, from the previous call, the frames' mean period:

@@ -8113,9 +8113,16 @@ void graphicsRowsTest()
              dimmed("NVIDIA Reflex") ? "dimmed" : "live",
              reflexHere ? "runs" : "can't run"));
 
-    // V-Sync: Off, On, Adaptive, Half Rate, each set on vid_vsync.
+    // Old configs with a multi-refresh interval should display On.
+    for (const float oldSync : {2.f, 3.f, 4.f})
+    {
+        Cvar_SetValueQuick(vsync, oldSync);
+        const Item* r = rowOf("V-Sync");
+        check(r && r->choices.size() == 3 && r->choices[currentChoice(*r)].value == 1.f,
+              va("vid_vsync %g displays On", oldSync));
+    }
     Cvar_SetValueQuick(vsync, 0.f);
-    const float wantSync[] = {1.f, -1.f, 2.f, 0.f};
+    const float wantSync[] = {1.f, -1.f, 0.f};
     bool        syncOk     = rowOf("V-Sync") != nullptr;
     for (const float w : wantSync)
     {
@@ -8125,7 +8132,7 @@ void graphicsRowsTest()
         }
         syncOk = syncOk && vsync->value == w;
     }
-    check(syncOk, "V-Sync: right steps Off > On > Adaptive > Half Rate > Off on vid_vsync");
+    check(syncOk, "V-Sync cycles Off > On > Adaptive > Off on vid_vsync");
 
     // Frame Rate Limit: Unlimited, then the next; the monitor's rate among the choices.
     Cvar_SetValueQuick(maxfps, 0.f);

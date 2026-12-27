@@ -924,7 +924,8 @@ static int VID_PresentInterval (void)
 {
 	int interval = (int) vid_vsync.value;
 	VR_SwapIntervalOverride (&interval);
-	return interval;
+	// QVR: old configs can request several refreshes. Vulkan selects by sign.
+	return CLAMP (-1, interval, 1);
 }
 
 // QVR END

@@ -114,7 +114,9 @@ def picture(a, name):
 def game(a, form):
     steps = ["vk_window_corners", "vid_unlock", "map e1m1", "wait30", "screenshot", "wait2",
              "vid_width 800", "vid_height 600", "vid_restart", "screenshot", "wait10", "screenshot", "wait2",
-             "vid_vsync 1", "wait10", "vk_window_count", "vid_vsync -1", "wait10", "vk_window_count", "vid_vsync 0", "wait10", "vk_window_count",
+             "vid_vsync 1", "wait10", "vk_window_count",
+             "vid_vsync 2", "wait2", "vid_vsync 3", "wait2", "vid_vsync 4", "wait2", "vk_window_count",
+             "vid_vsync -1", "wait10", "vk_window_count", "vid_vsync 0", "wait10", "vk_window_count",
              "vr_debug_window minimize", "wait10", "vk_window_count", "wait30", "vk_window_count", "vr_debug_window show", "wait20", "vk_window_count", "screenshot", "wait2",
              "vk_window_lose", "wait10", "vk_window_count", "screenshot", "wait2",
              "vid_width 1024", "vid_height 512", "vid_restart", "wait10", "vr_load_panel_shot 0.5", "map e1m2", "wait30", "vr_load_panel_shot 0", "screenshot", "wait2",
@@ -136,7 +138,9 @@ def game(a, form):
         check(not wrong.any(), "%s: the corners, 3 and 4 on top: %d pixels differ" % (name, wrong.sum()))
     counts = [(int(n), how, int(shown)) for n, how, shown in re.findall(r"vk_window_test: (\d+) swapchains, the last \S+ (\w+); (\d+) frames shown", log)]
     print("    " + " ".join("%d:%s:%d" % c for c in counts))
-    if check(len(counts) == 8, "%d counts of 8" % len(counts)):
+    if check(len(counts) == 9, "%d counts of 9" % len(counts)):
+        check(counts[0][:2] == counts[1][:2], "legacy intervals 2, 3 and 4 keep the same FIFO swapchain")
+        counts = counts[1:]  # Keep the last On sample for the mode and window checks below.
         check([c[1] for c in counts[:3]] == ["FIFO", "FIFO_RELAXED", "IMMEDIATE"], "vsync 1, -1, 0 are " + ", ".join(c[1] for c in counts[:3]))
         check(counts[4][2] == counts[3][2], "minimised, no frame is shown: %d" % (counts[4][2] - counts[3][2]))
         check(counts[5][2] > counts[4][2] + 5, "back again, %d are" % (counts[5][2] - counts[4][2]))
