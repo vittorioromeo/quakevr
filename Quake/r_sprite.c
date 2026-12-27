@@ -315,19 +315,24 @@ static void R_DrawSpriteModel_Real (entity_t *e, qboolean showtris)
 bool R_Sprites_Gather (r_view_t *v)
 {
 	int opaque, translucent;
+	const bool fade = !v->direct && v->kind != R_VIEW_PORTAL && VR_SoftSprites ();
+	entity_t **blended;
 	softsprites = R_GetVisEntities (mod_sprite, false, &opaque);
-	R_GetVisEntities (mod_sprite, true, &translucent);
-	numsoftsprites = !v->direct && v->kind != R_VIEW_PORTAL && VR_SoftSprites () ? opaque + translucent : 0;
-	return !numsoftsprites && opaque + translucent > 0;
+	blended = R_GetVisEntities (mod_sprite, true, &translucent);
+	// Hard sprites still need the blended pass for entity alpha. Leave the
+	// opaque ones here so they can occlude the rest of the scene as usual.
+	numsoftsprites = fade ? opaque + translucent : translucent;
+	if (!fade)
+		softsprites = blended;
+	return !fade && opaque > 0;
 }
 
 void R_Sprites_Draw (qvk_cmd *c, const r_view_t *v)
 {
-	int i, opaque, translucent;
+	int i, opaque;
 	entity_t **ents = R_GetVisEntities (mod_sprite, false, &opaque);
 	(void) c, (void) v;
-	R_GetVisEntities (mod_sprite, true, &translucent);
-	for (i = 0; i < opaque + translucent; i++)
+	for (i = 0; i < opaque; i++)
 		R_DrawSpriteModelCopies (ents[i], false);
 	R_FlushSpriteInstances ();
 }
