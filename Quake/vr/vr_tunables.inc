@@ -181,6 +181,9 @@ QVR_TUNABLE(vr_limbs_joint_friction, "0.12") // N m per kg of the part past it: 
 QVR_TUNABLE(vr_limbs_ball_damping, "25") // 1/s: how fast the turning of a cut-off limb's ball joints (an ankle, a wrist) dies away (0: a hanging foot goes round without end)
 QVR_TUNABLE(vr_limbs_hinge_damping, "8") // 1/s: the same for its hinges (an elbow, a knee)
 QVR_TUNABLE(vr_limbs_hang_damping, "3") // 1/s: how fast the turning of what hangs from a held or skewered limb dies away (its joints; 0: only the small gibs damping)
+QVR_TUNABLE(vr_limbs_end_stream_time, "6") // s: a cut-off limb's (or head's) cut end pours blood for, weakening (0: none; none either with vr_limbs_end_fountain 0)
+QVR_TUNABLE(vr_limbs_end_stream_width, "1.15") // units across, at its strongest (a body's limb stump: 2), times vr_gore_streams_width
+QVR_TUNABLE(vr_limbs_end_stream_speed, "95") // units/s its blood leaves the cut end at, at its strongest (a body's stump: 265)
 QVR_TUNABLE(vr_decap_pop_projectile, "0.5") // any other projectile's kill at the head or a limb (a nail, a spike, AD's crossbow bolt, a lump of flesh; every game's: QC VR_Proj_Begin) pops it at this chance, as a laser bolt's (0: never; explosives pop by their blast, vr_limbs_blast_chance)
 
 // Combat > Other

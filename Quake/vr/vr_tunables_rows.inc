@@ -184,6 +184,9 @@ QVR_TUNABLE_SLIDER(vr_limbs_joint_friction, "Limbs Joint Friction", 0.0f, 1.0f, 
 QVR_TUNABLE_SLIDER(vr_limbs_ball_damping, "Limbs Ball Joint Damping", 0.0f, 60.0f, 1.0f, "%.0f", 0.0f, 200.0f, "1/s: how fast the turning of a cut-off limb's ankles and wrists dies away (0: a hanging foot goes round without end)")
 QVR_TUNABLE_SLIDER(vr_limbs_hinge_damping, "Limbs Elbow And Knee Damping", 0.0f, 60.0f, 1.0f, "%.0f", 0.0f, 200.0f, "1/s: how fast the turning of a cut-off limb's elbows and knees dies away")
 QVR_TUNABLE_SLIDER(vr_limbs_hang_damping, "Limbs Hanging Damping", 0.0f, 10.0f, 0.5f, "%.1f", 0.0f, 50.0f, "1/s: how fast the turning of what hangs from a held or skewered limb dies away (0: only the small gibs damping)")
+QVR_TUNABLE_SLIDER(vr_limbs_end_stream_time, "Limbs End Stream Time", 0.0f, 20.0f, 0.5f, "%.1f", 0.0f, 60.0f, "s: a cut-off limb's (or head's) cut end pours blood for, weakening (0: none; none either with Cut End Fountain at 0)")
+QVR_TUNABLE_SLIDER(vr_limbs_end_stream_width, "Limbs End Stream Width", 0.0f, 3.0f, 0.05f, "%.2f", 0.0f, 8.0f, "units across, at its strongest (a body's limb stump: 2), times the blood streams' width")
+QVR_TUNABLE_SLIDER(vr_limbs_end_stream_speed, "Limbs End Stream Speed", 0.0f, 250.0f, 5.0f, "%.0f", 0.0f, 600.0f, "units/s its blood leaves the cut end at, at its strongest (a body's stump: 265)")
 QVR_TUNABLE_SLIDER(vr_decap_pop_projectile, "Decap Pop Projectile", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 5.0f, "any other projectile's kill at the head or a limb (a nail, a spike, AD's crossbow bolt, a lump of flesh; every game's: QC VR_Proj_Begin) pops it at this chance, as a laser bolt's (0: never; explosives pop by their blast, vr_limbs_blast_chance)")
 
 QVR_TUNABLE_GROUP("Combat > Other")

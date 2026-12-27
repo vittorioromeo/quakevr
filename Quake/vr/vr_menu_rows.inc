@@ -4508,7 +4508,8 @@ QVR_SLIDER(vr_limbs_end_fountain,
            "%.2f s",
            ext(0.f, 20.f),
            "How long the neck of a head cut off spurts a smaller fountain as it flies (and the cut end of a limb: "
-           "Limb Gore's Cut End Fountain, the same setting) (0: none) (vr_limbs_end_fountain).")
+           "Limb Gore's Cut End Fountain, the same setting). A thin stream pours on after it (0: neither) "
+           "(vr_limbs_end_fountain).")
 QVR_TOGGLE(vr_decap_corpses,
            "Corpses",
            "A slash at a ragdoll's (or a dying body's) head cuts it off instead of hurting the corpse: it never "

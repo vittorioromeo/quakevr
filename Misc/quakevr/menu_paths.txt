@@ -3165,6 +3165,9 @@ vr_limbs_joint_friction|2|Tunables|Limbs Joint Friction|Advanced Settings > Debu
 vr_limbs_ball_damping|2|Tunables|Limbs Ball Joint Damping|Advanced Settings > Debug > Tunables > Limbs Ball Joint Damping
 vr_limbs_hinge_damping|2|Tunables|Limbs Elbow And Knee Damping|Advanced Settings > Debug > Tunables > Limbs Elbow And Knee Damping
 vr_limbs_hang_damping|2|Tunables|Limbs Hanging Damping|Advanced Settings > Debug > Tunables > Limbs Hanging Damping
+vr_limbs_end_stream_time|2|Tunables|Limbs End Stream Time|Advanced Settings > Debug > Tunables > Limbs End Stream Time
+vr_limbs_end_stream_width|2|Tunables|Limbs End Stream Width|Advanced Settings > Debug > Tunables > Limbs End Stream Width
+vr_limbs_end_stream_speed|2|Tunables|Limbs End Stream Speed|Advanced Settings > Debug > Tunables > Limbs End Stream Speed
 vr_decap_pop_projectile|2|Tunables|Decap Pop Projectile|Advanced Settings > Debug > Tunables > Decap Pop Projectile
 vr_melee_carried_blade_stab|2|Tunables|Carried Blade Stab|Advanced Settings > Debug > Tunables > Carried Blade Stab
 vr_melee_wall_volume|2|Tunables|Punch And Bash On Walls Volume|Advanced Settings > Debug > Tunables > Punch And Bash On Walls Volume
@@ -7604,6 +7607,7 @@ vr_diagnostics|2|Debug - Profiling and Memory|Diagnostics Mode|Advanced Settings
 |2|Debug - Profiling and Memory|Diagnostics Status|Advanced Settings > Debug > Profiling and Memory > Diagnostics Status
 vr_diagnostics_xr_validation|2|Debug - Profiling and Memory|OpenXR Validation Layer|Advanced Settings > Debug > Profiling and Memory > OpenXR Validation Layer
 |2|Debug - Profiling and Memory|Start Mode Status|Advanced Settings > Debug > Profiling and Memory > Start Mode Status
+|2|Debug - Profiling and Memory|Achievements This Session|Advanced Settings > Debug > Profiling and Memory > Achievements This Session
 vr_xr_guard|2|Debug - Profiling and Memory|Runtime Crash Guard|Advanced Settings > Debug > Profiling and Memory > Runtime Crash Guard
 vr_xr_api_layers|2|Debug - Profiling and Memory|OpenXR API Layers|Advanced Settings > Debug > Profiling and Memory > OpenXR API Layers
 vr_xr_skip_incompatible_layers|2|Debug - Profiling and Memory|Skip Incompatible API Layers|Advanced Settings > Debug > Profiling and Memory > Skip Incompatible API Layers
@@ -8156,6 +8160,7 @@ vr_gadget_test_state|2|Debug - Tools|Gadget Screen Readings|Advanced Settings > 
 |2|Debug - Tools|Pommel Strike the Nearest Corpse|Advanced Settings > Debug > Tools > Pommel Strike the Nearest Corpse
 |2|Debug - Tools|Shotgun Pellets into the Nearest|Advanced Settings > Debug > Tools > Shotgun Pellets into the Nearest
 |2|Debug - Tools|Blood Streams: Where They Start|Advanced Settings > Debug > Tools > Blood Streams: Where They Start
+|2|Debug - Tools|Limb Streams: Where They Start|Advanced Settings > Debug > Tools > Limb Streams: Where They Start
 |2|Debug - Tools|Clear the Dummy's Dents and Streams|Advanced Settings > Debug > Tools > Clear the Dummy's Dents and Streams
 |2|Debug - Tools|Shocked Bodies|Advanced Settings > Debug > Tools > Shocked Bodies
 |2|Debug - Tools|Smoke Off the Bodies Near|Advanced Settings > Debug > Tools > Smoke Off the Bodies Near

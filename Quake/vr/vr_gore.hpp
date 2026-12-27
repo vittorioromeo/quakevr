@@ -36,6 +36,9 @@ inline constexpr int EventSmash  = 44;
 // EventStump: a stump pouring (QC VR_Decap_FountainThink, 20 a second; vr_stumpjet.cpp): `count` the body's entity,
 // `dir.x / 7` how strong now (0..1), `dir.y * 16` the joint cut (-1 the neck).
 inline constexpr int EventStump = 45;
+// EventLimbEnd: a cut-off limb's cut end pouring (QC VR_Limb_EndFountainThink, 20 a second; vr_stumpjet.cpp): `org` the
+// cut end in the limb's model's space, `count` the limb's entity, `dir.x / 7` how strong now (0..1).
+inline constexpr int EventLimbEnd = 46;
 
 // A particle2 message (parseParticle2): true if it was one of the gore's events (drawn as marks
 // only), false for the particles to draw it.

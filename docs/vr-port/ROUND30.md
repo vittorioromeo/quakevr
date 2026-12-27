@@ -346,6 +346,18 @@ The author's VR note: an enemy half lying on the floor still kept them away, so 
 - **Test**: `vr_ragbody_near [rounds] [foe]` (Debug > Tests). From going over to standing at its gun hand, 8 rounds a foe, mean (frames shut
   out again): armed grunt 0.85 s, 3 of 8 never (6), now 0.39 s (0); enforcer 0.60, 1 never (19), now 0.35 (0); knight 0.52, now 0.46;
   ogre 1.00 (2), now 0.54 (0); armed ogre 0.85, 1 of 4 never (6), now 0.65 (0); zombie 0.41, now 0.27. Scene `fall_disarm`.
+## limbstream: blood pours out of a cut-off limb's own end (agent/limbstream, 2026-12-27)
+
+- **The player**: a limb or head torn, cut or blown off pours a thin stream out of its cut end for 6 s, weaker and weaker, whether it is
+  held, waved, thrown or lying. It falls, splashes and marks like the body's, at about half the size. Torn off by bare hands it bursts harder.
+- **How**: the body's jet (`vr_stumpjet.cpp`) with a limb as its source. Each client finds the cut end itself, the middle of the model's cap
+  as the limb is drawn (`limbEnd`), so it starts on the limb in the hand too. A slow stream's strands stray less (`limbLoose`): with a
+  stump's they zigzagged. The server sends only the strength (`EventLimbEnd`, `stumppulse::limbEnd`), so a co-op player sees it.
+- **Limits**: 8 limbs at once, a new one ends the oldest (`limbEndsMakeRoom`); about 10 us a frame with 8. None with `vr_gore 0`,
+  `vr_gore_streams 0` or `vr_limbs_end_fountain 0`, nor from a statue's or a clean dummy's limb.
+- **Tunables**: `vr_limbs_end_stream_time`, `_width`, `_speed`. `vr_limb_streams` (Debug) prints where each starts and which way it goes.
+- **Tests**: `Misc/quakevr/foegrab/limbstream_test.py`: on the limb (within 1 unit) and along the way out for an arm, forearm, leg, shin and
+  head, held, thrown and lying.
 
 ## livedents: a living armed enemy keeps its dents (agent/livedents, 2026-12-27)
 

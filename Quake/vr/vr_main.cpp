@@ -131,6 +131,7 @@
 #include "vr_gorepresets.hpp"
 #include "vr_gameplaypresets.hpp"
 #include "vr_bloodstream.hpp"
+#include "vr_stumpjet.hpp"
 #include "vr_goresound.hpp"
 #include "vr_shootlights.hpp"
 #include "vr_grasssound.hpp"
@@ -2898,6 +2899,7 @@ extern "C" void VR_ClientInit()
     bloodprints::registerCommands();       // vr_bloodprints_test, vr_bloodprints_info
     bloodflow::registerCommands();         // vr_bloodflow_info, vr_bloodflow_test
     Cmd_AddCommand("vr_gore_streams_info", bloodstream::info_f);
+    Cmd_AddCommand("vr_limb_streams", stumpjet::info_f);
     Cmd_AddCommand("vr_dummy_gore_reset", wounds::dummyReset_f);
     Cmd_AddCommand("vr_memstats", VR_MemStats_f);
     Cmd_AddCommand("vr_prepare_models", prepare::precacheModels_f); // (Setup's preparation run, vr_prepare.cpp)
