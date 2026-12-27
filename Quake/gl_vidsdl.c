@@ -898,8 +898,12 @@ void GL_BeginRendering (int *x, int *y, int *width, int *height)
 		VID_RecalcInterfaceSize ();
 		R_SizeWindowTargets (); // QVR
 	}
-	if (framebufs.token != VR_WindowTargetsToken ()) // QVR: the headset put on or off in the Quest's app
+	// QVR BEGIN: release the window images while the headset owns presentation.
+	if (framebufs.token != VR_WindowTargetsToken ())
 		R_SizeWindowTargets ();
+	if (framebufs.token)
+		qvk_window_suspend ();
+	// QVR END
 
 	*x = *y = 0;
 	*width = vid.width;

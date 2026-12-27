@@ -258,6 +258,11 @@ static void InAWindow (qvk_image from, const byte *corners)
 		vk_check (Frame (&s, from, corners, true), "the hidden window shows no frame (vsync %d)", s.vsync);
 		Con_SafePrintf ("window: vsync %d is %s\n", s.vsync, vk_window_count ().how);
 	}
+	live = vk_window_count ().chains;
+	qvk_window_suspend ();
+	qvk_window_suspend (); // a headset may stay up for many frames
+	vk_check (Frame (&s, from, corners, true), "no picture on return to the window");
+	vk_check (vk_window_count ().chains == live + 1, "suspending the window did not retire the old swapchain");
 	for (k = 1; k < 3; k++) // vsync 0 where the driver has no IMMEDIATE, then no MAILBOX either
 	{
 		int i, frames = 0;

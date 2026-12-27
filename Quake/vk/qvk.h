@@ -205,6 +205,7 @@ void       qvk_window_watch (bool enable);
 qvk_screen qvk_window_take (void); // the watched present in RGBA32F. Call qvk_read_free when done.
 typedef struct { int width, height, vsync; bool floating; qvk_output output; } qvk_window_mode;
 void      qvk_window_set (const qvk_window_mode *m);
+void      qvk_window_suspend (void); // outside passes, retire the hidden window and its swapchain until the next present
 qvk_image qvk_window_image (void);                                                           // ours, GL's rows; kept: screenshots and the loading panel read it
 bool      qvk_present (void);                                                                // true if queued for display, false if skipped
 void      qvk_constants (uint32_t settings);                                                 // the "lite" word: specialisation constant 1 of every program

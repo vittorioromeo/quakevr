@@ -664,6 +664,22 @@ bool qvk_present (void)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+void qvk_window_suspend (void)
+{
+	// A loading frame may have presented before OpenXR started. Keep the surface for Ready ().
+	const qvk_image_desc *d;
+	if (vk_lost)
+		return;
+	// A lost surface can leave just the old picture. Keep a token already made at the new size.
+	d = picture.id ? qvk_image_info (picture) : NULL;
+	if (!now.chain && (!d || (d->width == mode.width && d->height == mode.height)))
+		return;
+	qvk_window_finish ();
+	if (picture.id)
+		qvk_image_destroy (&picture);
+	DropChain (&now, false);
+}
+
 void qvk_window_set (const qvk_window_mode *m)
 {
 	if (m->width != mode.width || m->height != mode.height || m->vsync != mode.vsync || m->floating != mode.floating || m->output != mode.output)
