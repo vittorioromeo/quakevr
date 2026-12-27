@@ -490,3 +490,13 @@ mp_guestpanels' host twice didn't end within 20 s, its log's last line "quit: VR
   take no turn from the bone past the elbow (`PieceFrame::notOn`).
 - **Dolls** made anew: 1610 vertices (1480), the count in `vr_ragdoll_rigs.cpp`.
 - **Tests**: `Misc/quakevr/vrbody_elbow_test.py` (no game); `agarmor_skin_test.sh` (skin under the limbs' plates, bent and rolled). Scene `body_elbow`.
+## holsterstrap: the holsters' straps lie close (agent/holsterstrap, 2026-12-27)
+
+- **The player**: an empty holster's two straps lie flat on it (before: stiff open loops). With a weapon in a chest holster they are drawn in, so
+  none comes out through the arm hanging beside it (before: 1.1 cm out of the upper arm, with every weapon). Other players' holsters too.
+- **Nothing moves**: the holsters, the weapons and the zones are where they were. A weapon in a hip holster: the straps as before.
+- **How**: `legholster.mdl` has four frames (`make_holster.py --loops`), picked by `sheathFrame` (`vr_view.cpp`): 0 a weapon on the hip, 1 empty,
+  2 a gun on the chest (the loops go in at its sides), 3 a melee weapon on the chest (the loops pass in front of its haft; weapons.txt `melee`).
+- It was the lower strap that came through, not the upper one. A long gun's own barrel still passes through a hanging arm, as before.
+- **Test**: `Misc/quakevr/holsterstrap_test.py` (one undrawn game: weapons 1 to 31, both arm poses, the four builds; `vr_holster_dump`).
+  Scene `holster_straps`.

@@ -34,7 +34,8 @@ struct qgv_vr_embed_test
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 	float AID_LAVA_NAILS_; // 634
 	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[2];
+	int _636[1];
+	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
 	float MOVETYPE_BOUNCE_; // 638
 	float IID_WETSUIT_; // 639
 	int _640[8];

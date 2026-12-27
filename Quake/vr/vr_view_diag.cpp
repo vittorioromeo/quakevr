@@ -62,6 +62,7 @@
 #include "vr_handrig.hpp"
 #include "vr_hands.hpp"
 #include "vr_held.hpp"
+#include "vr_holsterzones.hpp"
 #include "vr_jobs.hpp"
 #include "vr_main.hpp"
 #include "vr_mem.hpp"
@@ -2591,6 +2592,75 @@ void flatPoseProbe_f()
     }
 }
 #ifndef QVR_NO_TESTS
+// vr_holster_dump <label>: the hip and chest holsters, the guns in them and their zones, and your drawn arms, in the
+// world, written to holster_<label>.txt in the game folder for holsterstrap_test.py (the straps against the arms).
+static void holsterDump_f()
+{
+    za::Vector<glm::vec3>     verts;
+    za::Vector<unsigned>      tris;
+    za::Vector<unsigned char> parts;
+    avatar::Skeleton          k;
+    FILE* const f = fopen(va("%s/holster_%s.txt", com_gamedir, Cmd_Argc() > 1 ? Cmd_Argv(1) : "dump"), "w");
+    if (!f || !avatar::skeleton(k) || !avatar::posedMesh(verts, tris, parts))
+    {
+        Con_Printf("vr_holster_dump: no body\n");
+        if (f)
+        {
+            fclose(f);
+        }
+        return;
+    }
+    fprintf(f, "m2w %.4f\n", k.m2w);
+    for (int hand = 0; hand < 2; hand++)
+    {
+        const glm::vec3 &a = k.shoulder[hand], &b = k.elbow[hand], &c = k.wrist[hand];
+        fprintf(f, "arm %d %.4f %.4f %.4f %.4f %.4f %.4f %.4f %.4f %.4f\n", hand, a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z);
+    }
+    constexpr int zoneOf[LeftShoulder]{body::LeftHip, body::RightHip, body::LeftUpper, body::RightUpper};
+    for (int h = 0; h < LeftShoulder; h++)
+    {
+        for (const ViewEntity* ve : {&entities().holsterSlot[h], &entities().holster[h]})
+        {
+            if (!ve->visible || !ve->ent.model)
+            {
+                continue;
+            }
+            const glm::mat4 m = grasp::shapeToWorld(ve->ent, ve->mirrored);
+            fprintf(f, "gear %d %s %d", h, ve->ent.model->name, ve->ent.frame);
+            for (int c = 0; c < 4; c++)
+            {
+                fprintf(f, " %.5f %.5f %.5f", m[c].x, m[c].y, m[c].z);
+            }
+            fprintf(f, "\n");
+        }
+        zones::Box box;
+        if (zones::boxNow(hands::current(), zoneOf[h], box))
+        {
+            fprintf(f,
+                    "zone %d %.4f %.4f %.4f %.4f %.4f %.4f\n",
+                    h,
+                    box.centre.x,
+                    box.centre.y,
+                    box.centre.z,
+                    box.half.x,
+                    box.half.y,
+                    box.half.z);
+        }
+    }
+    for (const glm::vec3& v : verts)
+    {
+        fprintf(f, "v %.4f %.4f %.4f\n", v.x, v.y, v.z);
+    }
+    for (za::SizeT i = 0; i < parts.size(); i++)
+    {
+        if (parts[i] == 2)
+        {
+            fprintf(f, "t %u %u %u\n", tris[3 * i], tris[3 * i + 1], tris[3 * i + 2]);
+        }
+    }
+    fclose(f);
+}
+
 // Compare the simulation's authored placement with the normal render path.
 static void modelSpaceTest_f()
 {
@@ -2802,6 +2872,7 @@ void qvr::view::registerDiagCommands()
     Cmd_AddCommand("vr_grasp_bench", graspBench_f);
 #ifndef QVR_NO_TESTS
     Cmd_AddCommand("vr_model_space_test", modelSpaceTest_f);
+    Cmd_AddCommand("vr_holster_dump", holsterDump_f);
     Cmd_AddCommand("vr_grip_contacts", gripContacts_f);
     Cmd_AddCommand("vr_hold_place", holdPlace_f);
 #endif
