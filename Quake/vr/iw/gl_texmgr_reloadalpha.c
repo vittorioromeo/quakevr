@@ -11,6 +11,7 @@ void TexMgr_ReloadAlphaTested (void)
 {
 	gltexture_t *glt;
 
+	VR_LoadJobsJoin ();
 	in_reload_images = true; // no texture freed under the walk
 	for (glt = active_gltextures; glt; glt = glt->next)
 		if (TexMgr_AlphaTested (glt))

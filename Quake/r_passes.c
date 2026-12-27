@@ -375,7 +375,8 @@ static void Scene (walk_t *w, const char *name)
 		if (last && tiler) // what nobody reads any more need not leave the tile
 		{
 			p.color[0].store = p.color[1].store = v->samples > 1 ? QVK_DROP : QVK_STORE;
-			p.depth.store = v->motion.id && v->samples == 1 ? QVK_STORE : QVK_DROP;
+			// Gate pictures sample the still's depth after this pass even without motion vectors.
+			p.depth.store = (v->motion.id || v->kind == R_VIEW_STILL) && v->samples == 1 ? QVK_STORE : QVK_DROP;
 		}
 		w->c = R_BeginPass (v->stream, &p, 1, v);
 	}
