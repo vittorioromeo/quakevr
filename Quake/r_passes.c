@@ -795,7 +795,6 @@ static void DrawView (r_view_t *v)
 	{
 		VR_TemporalResolve_Between (v);
 		VR_Dlss_Between (v);
-		VR_Upscale_Between (v);
 	}
 	if (w.wash)
 		Wash (&w);

@@ -76,8 +76,6 @@ struct Images
 };
 mem::Device<Images> images;
 
-constexpr int idleFrames = 300; // an image that nothing used for so many frames goes
-
 [[nodiscard]] qvk_image ensureTarget(Target& t, int width, int height, qvk_format format, uint32_t use, const char* name)
 {
     const qvk_image_desc desc{.name = name, .format = format, .kind = QVK_2D, .width = width, .height = height, .use = use};
@@ -86,7 +84,7 @@ constexpr int idleFrames = 300; // an image that nothing used for so many frames
     return t.image;
 }
 
-void dropIdle(Target& t)
+void dropIdle(Target& t, unsigned idleFrames)
 {
     if (t.image.id && t.used + idleFrames < qvk_frame_number())
     {
@@ -612,14 +610,13 @@ extern "C" void VR_FlatUpscaleResolve(
     }
 }
 
-// Between the passes, after a view: the images that no resample used for some seconds go. (The resamples themselves
-// want the finished picture: they come after the post-process, R_WarpScaleView and the eyes' own pass.)
-extern "C" void VR_Upscale_Between(r_view_t* /* v */)
+// The resamples run after the post-process. Direct frames bypass it but must still retire unused images.
+extern "C" void VR_TrimUpscaleTargets(unsigned idle)
 {
     for (upscale::Target& t : upscale::images.windowUp)
     {
-        upscale::dropIdle(t);
+        upscale::dropIdle(t, idle);
     }
-    upscale::dropIdle(upscale::images.flatSource);
-    upscale::dropIdle(upscale::images.eyeUp);
+    upscale::dropIdle(upscale::images.flatSource, idle);
+    upscale::dropIdle(upscale::images.eyeUp, idle);
 }

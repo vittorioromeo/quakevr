@@ -223,6 +223,8 @@ void R_TrimTargets (void)
 	}
 	R_TrimSideTargets ();
 	VR_TrimParticleTargets (R_IDLE_FRAMES);
+	VR_TrimTemporalTargets (R_IDLE_FRAMES);
+	VR_TrimUpscaleTargets (R_IDLE_FRAMES);
 	VR_PortalTrimTargets (); // QVR: the views through teleporters' (vr/vr_portals_view.cpp)
 }
 

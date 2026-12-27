@@ -206,6 +206,8 @@ extern "C"
                                                   // swells' pin, the foam's distance to the shore)
     float VR_ArenaXrayGlow(
         const struct entity_s* e); // R_DrawAliasModel_Real (its outline pass): the glow it is drawn with (vr_arenaxray.cpp)
+    void VR_TrimTemporalTargets(unsigned idle);
+    void VR_TrimUpscaleTargets(unsigned idle);
     void VR_TrimParticleTargets(unsigned idle); // R_TrimTargets: the particles' targets unused for `idle` frames go
     int VR_SoftSprites(void); // the sprites, but in a direct view: nonzero to leave them to VR_SceneEffects_Draw, soft (R_DrawSpriteModelsSoft)
     float VR_SoftSpriteFade(float radius); // ... how close in front of the scene a sprite of that radius fades out

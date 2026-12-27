@@ -99,7 +99,6 @@ struct Slot
 constexpr int      slotTableSize = 4096; // a power of two
 constexpr int      vertsPerHalf  = 1 << 20;
 constexpr uint32_t halfBytes     = vertsPerHalf * 16u;
-constexpr int      idleFrames    = 300; // a view that wasn't resolved for so many frames gives its images back
 // EyeState's index for flat-screen play's window view (vr_flat_taa), after the two eyes; splitscreen: flatView + the
 // seat, each tile its own history (splitdlss)
 constexpr int flatView   = 2;
@@ -333,10 +332,10 @@ void ensureBuffers()
 }
 
 // What no view used for some seconds goes: TAA switched off, a seat left, the headset put down.
-void dropIdle()
+void dropIdle(unsigned idleFrames)
 {
     const uint64_t now  = qvk_frame_number();
-    const auto     idle = [now](uint64_t used) { return used + idleFrames < now; };
+    const auto     idle = [now, idleFrames](uint64_t used) { return used + idleFrames < now; };
     for (EyeState& e : temporalState.eyes)
     {
         if (e.history[0].id && idle(e.usedFrame))
@@ -1064,7 +1063,12 @@ extern "C" void VR_TemporalMotionWrites(int /* on */)
 extern "C" void VR_TemporalResolve_Between(r_view_t* v)
 {
     temporal::resolve(*v);
-    temporal::dropIdle();
+}
+
+// Also runs while the scene goes straight to the display and there is no resolve for either eye.
+extern "C" void VR_TrimTemporalTargets(unsigned idle)
+{
+    temporal::dropIdle(idle);
 }
 
 // SCR_UpdateScreen, no eyes drawn: the window's view, with flat-screen play's TAA (vr_flat_taa) the eyes' way: the same

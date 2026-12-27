@@ -38,7 +38,7 @@ typedef struct r_view_s {
 #define R_HOOKS_EFFECTS(H) /* V5, today's order. VR_SceneEffects: webs, soft sprites, texts, flashlight beam, rain; VR_SceneTranslucent: shaft glows, tracers, loot beams, hub ray, wisps, arcs, particles */ \
     H(VR_Haze) H(VR_BulletTrails) H(VR_SceneEffects) H(VR_SunVolume) H(VR_SceneTranslucent) H(VR_ArenaXray) H(R_ViewModel) H(R_DebugLines)
 #define R_HOOKS_FINISH(H)  /* V6w, over the finished scene */ H(VR_Wash)
-#define R_HOOKS_POST(H)    /* between passes, in this order */ H(VR_TemporalResolve) H(VR_Dlss) H(VR_Upscale) H(VR_Bloom)
+#define R_HOOKS_POST(H)    /* between passes, in this order */ H(VR_TemporalResolve) H(VR_Dlss) H(VR_Bloom)
 #ifdef __cplusplus
 extern "C" {
 #endif
