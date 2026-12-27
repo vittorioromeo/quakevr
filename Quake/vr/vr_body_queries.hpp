@@ -17,6 +17,8 @@ struct Queries
     decltype(&box3d::activeKindNamed)   activeKindNamed;
     decltype(&box3d::ragdollFallStats)  ragdollFallStats;
     decltype(&box3d::debugDraw)         debugDraw;
+    decltype(&box3d::legGap)            legGap;
+    decltype(&box3d::legCorners)        legCorners;
     decltype(&box3d::activeRagdollDraw) activeRagdollDraw;
     decltype(&box3d::struggleDraw)      struggleDraw;
     decltype(&box3d::forEachFuelRope)   forEachFuelRope;

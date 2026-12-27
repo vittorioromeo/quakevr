@@ -236,6 +236,17 @@ void debugDraw(int viewer)
         }
     }
     activeRagdollDraw(); // (and the active ragdolls' targets, with vr_ragdoll_active_debug)
+    // The players' tracked legs (vr_box3d_legs.cpp): amber.
+    for (const auto& legs : world->legs)
+    {
+        for (const World::LegBody& leg : legs)
+        {
+            if (B3_IS_NON_NULL(leg.body))
+            {
+                drawHull(b3Shape_GetHull(leg.shape), b3Body_GetTransform(leg.body), {1.f, 0.8f, 0.2f, 1.f}, width);
+            }
+        }
+    }
     // The hands' and weapons' reach bodies (syncReach): white-blue.
     const glm::vec4 reachColour{0.6f, 0.85f, 1.f, 0.7f};
     for (const auto& both : world->hands)

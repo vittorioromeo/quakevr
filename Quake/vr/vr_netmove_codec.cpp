@@ -246,6 +246,23 @@ constexpr void visitMove(WireMove& m, V& v)
     v.integer(r.kick.flags);
     v.abs(r.kick.hip, drawnScale);
     v.abs(r.kick.foot, drawnScale);
+    v.integer(r.legs.shown);
+    for (auto& side : r.legs.part)
+    {
+        for (VrLegs::Part& part : side)
+        {
+            v.abs(part.at, posScale);
+            v.thumb(part.rot, 32767.f);
+            v.real(part.length, 1000.f);
+        }
+    }
+    for (auto& part : r.legs.shape)
+    {
+        for (glm::vec3& corner : part)
+        {
+            v.abs(corner, posScale);
+        }
+    }
 }
 
 struct Counter : movefields::Coverage

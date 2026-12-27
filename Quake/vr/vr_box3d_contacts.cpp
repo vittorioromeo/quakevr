@@ -616,9 +616,14 @@ bool preSolve(b3ShapeId a, b3ShapeId b, b3Pos point, b3Vec3 normal, float separa
     {
         return false;
     }
+    if (const World::LegBody* leg = hb ? nullptr : legOf(b3Shape_GetBody(reach), numOf(reach));
+        leg && legSkips(*leg, numOf(reach), numOf(other)))
+    {
+        return false;
+    }
     const b3BodyId  reachBody = b3Shape_GetBody(reach), propBody = b3Shape_GetBody(other);
     const glm::vec3 n = towardsProp(propBody, point, normal);
-    if (pressHit(reach, other, n, separation)) // (pressed into what holds it: the hand gives, notePress)
+    if (hb && pressHit(reach, other, n, separation)) // (pressed into what holds it: the hand gives, notePress)
     {
         return false;
     }

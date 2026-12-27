@@ -126,6 +126,7 @@
 #include "vr_trace_client.hpp"
 #include "vr_twohand.hpp"
 #include "vr_view.hpp"
+#include "vr_slimelegs.hpp"
 #include "vr_walljump.hpp"
 #include "vr_weapons.hpp"
 #include "vr_weaponfx.hpp"
@@ -695,6 +696,10 @@ void poseMove(VrMove& move)
     // The monsters' senses (QC vr_stealth.qc): his lamp as lit and the light on him, as this client sees them.
     move.light = stealth::lightAt(move.origin);
     move.kick  = flatkick::sampleKick(ctx.index());
+    if (ctx.index() == 0 && !move.kick.flags && vrActive()) // (a kick is its own blow, not a push)
+    {
+        slimelegs::contacts(move.legs, move.origin, view::netDrawnShift(move.origin));
+    }
 
     // The server walks the player by this over its frame (units per second).
     if (host_frametime > 0.0)
