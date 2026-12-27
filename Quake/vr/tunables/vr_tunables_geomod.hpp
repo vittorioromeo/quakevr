@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "da45fec09d080fbb")
+#pragma detect_mismatch("qvr_tunables_table", "dd0fdfede9a85773")
 #endif
 
 namespace qvr
@@ -83,75 +83,75 @@ inline constexpr Tunable vr_geomod_look_rock_sat{"vr_geomod_look_rock_sat", "1",
 inline constexpr Tunable vr_geomod_look_rock_relief{"vr_geomod_look_rock_relief", "3", tunableValue("3")};
 inline constexpr Tunable vr_geomod_look_rock_scale{"vr_geomod_look_rock_scale", "0.5", tunableValue("0.5")};
 #else
-extern Tunable tunables[4030]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
-inline constexpr Tunable& vr_geomod_blast_radius_min = tunables[170];
-inline constexpr Tunable& vr_geomod_blast_radius_max = tunables[171];
-inline constexpr Tunable& vr_geomod_grip = tunables[172];
-inline constexpr Tunable& vr_geomod_blast_reserve = tunables[173];
-inline constexpr Tunable& vr_geomod_blast_ms = tunables[174];
-inline constexpr Tunable& vr_geomod_protect_across = tunables[175];
-inline constexpr Tunable& vr_geomod_rubble_life = tunables[176];
-inline constexpr Tunable& vr_geomod_rubble_max = tunables[177];
-inline constexpr Tunable& vr_geomod_rubble_sound = tunables[178];
-inline constexpr Tunable& vr_geomod_island_max = tunables[179];
-inline constexpr Tunable& vr_geomod_island_small = tunables[180];
-inline constexpr Tunable& vr_geomod_door_damage = tunables[181];
-inline constexpr Tunable& vr_geomod_door_frame = tunables[182];
-inline constexpr Tunable& vr_geomod_lights = tunables[183];
-inline constexpr Tunable& vr_geomod_lights_reach = tunables[184];
-inline constexpr Tunable& vr_geomod_lights_broken = tunables[185];
-inline constexpr Tunable& vr_geomod_door_throw = tunables[186];
-inline constexpr Tunable& vr_geomod_door_spin = tunables[187];
-inline constexpr Tunable& vr_geomod_door_size_max = tunables[188];
-inline constexpr Tunable& vr_geomod_door_bits_min = tunables[189];
-inline constexpr Tunable& vr_geomod_door_bits_max = tunables[190];
-inline constexpr Tunable& vr_geomod_door_rebreak_min = tunables[191];
-inline constexpr Tunable& vr_geomod_door_rebreak_max = tunables[192];
-inline constexpr Tunable& vr_geomod_door_levels = tunables[193];
-inline constexpr Tunable& vr_geomod_door_bit_damage = tunables[194];
-inline constexpr Tunable& vr_geomod_door_bit_small = tunables[195];
-inline constexpr Tunable& vr_geomod_door_bit_fade = tunables[196];
-inline constexpr Tunable& vr_geomod_door_bit_rubble = tunables[197];
-inline constexpr Tunable& vr_geomod_door_hollow = tunables[198];
-inline constexpr Tunable& vr_geomod_door_bit_kg_max = tunables[199];
-inline constexpr Tunable& vr_geomod_door_bits_light = tunables[200];
-inline constexpr Tunable& vr_geomod_bedrock_texture = tunables[227];
-inline constexpr Tunable& vr_geomod_insides_force = tunables[228];
-inline constexpr Tunable& vr_geomod_look_dirt_bright = tunables[229];
-inline constexpr Tunable& vr_geomod_look_dirt_contrast = tunables[230];
-inline constexpr Tunable& vr_geomod_look_dirt_sat = tunables[231];
-inline constexpr Tunable& vr_geomod_look_dirt_relief = tunables[232];
-inline constexpr Tunable& vr_geomod_look_dirt_scale = tunables[233];
-inline constexpr Tunable& vr_geomod_look_brick_bright = tunables[234];
-inline constexpr Tunable& vr_geomod_look_brick_contrast = tunables[235];
-inline constexpr Tunable& vr_geomod_look_brick_sat = tunables[236];
-inline constexpr Tunable& vr_geomod_look_brick_relief = tunables[237];
-inline constexpr Tunable& vr_geomod_look_brick_scale = tunables[238];
-inline constexpr Tunable& vr_geomod_look_concrete_bright = tunables[239];
-inline constexpr Tunable& vr_geomod_look_concrete_contrast = tunables[240];
-inline constexpr Tunable& vr_geomod_look_concrete_sat = tunables[241];
-inline constexpr Tunable& vr_geomod_look_concrete_relief = tunables[242];
-inline constexpr Tunable& vr_geomod_look_concrete_scale = tunables[243];
-inline constexpr Tunable& vr_geomod_look_stone_bright = tunables[244];
-inline constexpr Tunable& vr_geomod_look_stone_contrast = tunables[245];
-inline constexpr Tunable& vr_geomod_look_stone_sat = tunables[246];
-inline constexpr Tunable& vr_geomod_look_stone_relief = tunables[247];
-inline constexpr Tunable& vr_geomod_look_stone_scale = tunables[248];
-inline constexpr Tunable& vr_geomod_look_metal_bright = tunables[249];
-inline constexpr Tunable& vr_geomod_look_metal_contrast = tunables[250];
-inline constexpr Tunable& vr_geomod_look_metal_sat = tunables[251];
-inline constexpr Tunable& vr_geomod_look_metal_relief = tunables[252];
-inline constexpr Tunable& vr_geomod_look_metal_scale = tunables[253];
-inline constexpr Tunable& vr_geomod_look_wood_bright = tunables[254];
-inline constexpr Tunable& vr_geomod_look_wood_contrast = tunables[255];
-inline constexpr Tunable& vr_geomod_look_wood_sat = tunables[256];
-inline constexpr Tunable& vr_geomod_look_wood_relief = tunables[257];
-inline constexpr Tunable& vr_geomod_look_wood_scale = tunables[258];
-inline constexpr Tunable& vr_geomod_look_rock_bright = tunables[259];
-inline constexpr Tunable& vr_geomod_look_rock_contrast = tunables[260];
-inline constexpr Tunable& vr_geomod_look_rock_sat = tunables[261];
-inline constexpr Tunable& vr_geomod_look_rock_relief = tunables[262];
-inline constexpr Tunable& vr_geomod_look_rock_scale = tunables[263];
+extern Tunable tunables[4033]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+inline constexpr Tunable& vr_geomod_blast_radius_min = tunables[173];
+inline constexpr Tunable& vr_geomod_blast_radius_max = tunables[174];
+inline constexpr Tunable& vr_geomod_grip = tunables[175];
+inline constexpr Tunable& vr_geomod_blast_reserve = tunables[176];
+inline constexpr Tunable& vr_geomod_blast_ms = tunables[177];
+inline constexpr Tunable& vr_geomod_protect_across = tunables[178];
+inline constexpr Tunable& vr_geomod_rubble_life = tunables[179];
+inline constexpr Tunable& vr_geomod_rubble_max = tunables[180];
+inline constexpr Tunable& vr_geomod_rubble_sound = tunables[181];
+inline constexpr Tunable& vr_geomod_island_max = tunables[182];
+inline constexpr Tunable& vr_geomod_island_small = tunables[183];
+inline constexpr Tunable& vr_geomod_door_damage = tunables[184];
+inline constexpr Tunable& vr_geomod_door_frame = tunables[185];
+inline constexpr Tunable& vr_geomod_lights = tunables[186];
+inline constexpr Tunable& vr_geomod_lights_reach = tunables[187];
+inline constexpr Tunable& vr_geomod_lights_broken = tunables[188];
+inline constexpr Tunable& vr_geomod_door_throw = tunables[189];
+inline constexpr Tunable& vr_geomod_door_spin = tunables[190];
+inline constexpr Tunable& vr_geomod_door_size_max = tunables[191];
+inline constexpr Tunable& vr_geomod_door_bits_min = tunables[192];
+inline constexpr Tunable& vr_geomod_door_bits_max = tunables[193];
+inline constexpr Tunable& vr_geomod_door_rebreak_min = tunables[194];
+inline constexpr Tunable& vr_geomod_door_rebreak_max = tunables[195];
+inline constexpr Tunable& vr_geomod_door_levels = tunables[196];
+inline constexpr Tunable& vr_geomod_door_bit_damage = tunables[197];
+inline constexpr Tunable& vr_geomod_door_bit_small = tunables[198];
+inline constexpr Tunable& vr_geomod_door_bit_fade = tunables[199];
+inline constexpr Tunable& vr_geomod_door_bit_rubble = tunables[200];
+inline constexpr Tunable& vr_geomod_door_hollow = tunables[201];
+inline constexpr Tunable& vr_geomod_door_bit_kg_max = tunables[202];
+inline constexpr Tunable& vr_geomod_door_bits_light = tunables[203];
+inline constexpr Tunable& vr_geomod_bedrock_texture = tunables[230];
+inline constexpr Tunable& vr_geomod_insides_force = tunables[231];
+inline constexpr Tunable& vr_geomod_look_dirt_bright = tunables[232];
+inline constexpr Tunable& vr_geomod_look_dirt_contrast = tunables[233];
+inline constexpr Tunable& vr_geomod_look_dirt_sat = tunables[234];
+inline constexpr Tunable& vr_geomod_look_dirt_relief = tunables[235];
+inline constexpr Tunable& vr_geomod_look_dirt_scale = tunables[236];
+inline constexpr Tunable& vr_geomod_look_brick_bright = tunables[237];
+inline constexpr Tunable& vr_geomod_look_brick_contrast = tunables[238];
+inline constexpr Tunable& vr_geomod_look_brick_sat = tunables[239];
+inline constexpr Tunable& vr_geomod_look_brick_relief = tunables[240];
+inline constexpr Tunable& vr_geomod_look_brick_scale = tunables[241];
+inline constexpr Tunable& vr_geomod_look_concrete_bright = tunables[242];
+inline constexpr Tunable& vr_geomod_look_concrete_contrast = tunables[243];
+inline constexpr Tunable& vr_geomod_look_concrete_sat = tunables[244];
+inline constexpr Tunable& vr_geomod_look_concrete_relief = tunables[245];
+inline constexpr Tunable& vr_geomod_look_concrete_scale = tunables[246];
+inline constexpr Tunable& vr_geomod_look_stone_bright = tunables[247];
+inline constexpr Tunable& vr_geomod_look_stone_contrast = tunables[248];
+inline constexpr Tunable& vr_geomod_look_stone_sat = tunables[249];
+inline constexpr Tunable& vr_geomod_look_stone_relief = tunables[250];
+inline constexpr Tunable& vr_geomod_look_stone_scale = tunables[251];
+inline constexpr Tunable& vr_geomod_look_metal_bright = tunables[252];
+inline constexpr Tunable& vr_geomod_look_metal_contrast = tunables[253];
+inline constexpr Tunable& vr_geomod_look_metal_sat = tunables[254];
+inline constexpr Tunable& vr_geomod_look_metal_relief = tunables[255];
+inline constexpr Tunable& vr_geomod_look_metal_scale = tunables[256];
+inline constexpr Tunable& vr_geomod_look_wood_bright = tunables[257];
+inline constexpr Tunable& vr_geomod_look_wood_contrast = tunables[258];
+inline constexpr Tunable& vr_geomod_look_wood_sat = tunables[259];
+inline constexpr Tunable& vr_geomod_look_wood_relief = tunables[260];
+inline constexpr Tunable& vr_geomod_look_wood_scale = tunables[261];
+inline constexpr Tunable& vr_geomod_look_rock_bright = tunables[262];
+inline constexpr Tunable& vr_geomod_look_rock_contrast = tunables[263];
+inline constexpr Tunable& vr_geomod_look_rock_sat = tunables[264];
+inline constexpr Tunable& vr_geomod_look_rock_relief = tunables[265];
+inline constexpr Tunable& vr_geomod_look_rock_scale = tunables[266];
 #endif
 
 } // namespace qvr

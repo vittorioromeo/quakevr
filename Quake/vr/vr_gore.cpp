@@ -847,6 +847,11 @@ bool event(const glm::vec3& org, const glm::vec3& dir, int preset, int count)
         stumpjet::word(count, static_cast<int>(za::floor(dir.y * 16.f + 0.5f)), dir.x / 7.f);
         return true;
     }
+    if (preset == EventLimbEnd)
+    {
+        stumpjet::limbWord(count, org, dir.x / 7.f);
+        return true;
+    }
     if ((preset < EventHit || preset > EventCorpse) && preset != EventSmash)
     {
         return false;

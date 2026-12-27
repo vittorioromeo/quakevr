@@ -333,3 +333,15 @@ Style, Gore, Armed Humanoids and Smarter AI back: all their settings, not only r
 - `reloadModeBest` left out the nail pistol and the revolver: with only one of them set to reload, the clients drew no clips.
 - **Old configs** (`configVersion` 235): `vr_flat_reload 0` with the headset's mode at its default becomes Off; a mode the player chose stays.
 - **Tests**: `onereload_test.sh` (the config step), `vr_systems_test 58` (`flatown`: a gun's own mode on the flat screen).
+## limbstream: blood pours out of a cut-off limb's own end (agent/limbstream, 2026-12-27)
+
+- **The player**: a limb or head torn, cut or blown off pours a thin stream out of its cut end for 6 s, weaker and weaker, whether it is
+  held, waved, thrown or lying. It falls, splashes and marks like the body's, at about half the size. Torn off by bare hands it bursts harder.
+- **How**: the body's jet (`vr_stumpjet.cpp`) with a limb as its source. Each client finds the cut end itself, the middle of the model's cap
+  as the limb is drawn (`limbEnd`), so it starts on the limb in the hand too. A slow stream's strands stray less (`limbLoose`): with a
+  stump's they zigzagged. The server sends only the strength (`EventLimbEnd`, `stumppulse::limbEnd`), so a co-op player sees it.
+- **Limits**: 8 limbs at once, a new one ends the oldest (`limbEndsMakeRoom`); about 10 us a frame with 8. None with `vr_gore 0`,
+  `vr_gore_streams 0` or `vr_limbs_end_fountain 0`, nor from a statue's or a clean dummy's limb.
+- **Tunables**: `vr_limbs_end_stream_time`, `_width`, `_speed`. `vr_limb_streams` (Debug) prints where each starts and which way it goes.
+- **Tests**: `Misc/quakevr/foegrab/limbstream_test.py`: on the limb (within 1 unit) and along the way out for an arm, forearm, leg, shin and
+  head, held, thrown and lying.
