@@ -37,15 +37,22 @@ namespace
 {
 constexpr float legSink = 0.01f; // m: what is sunk deeper in a leg as its body is made, the leg passes through until clear
 
-// The part's corners in its own frame, m: the left leg's as sent, the right's their mirror image, as long as it is drawn.
+// The part's corners in its own frame, m: the left leg's as sent, the right's their mirror image. Drawn longer (Leg IK
+// Stretch), only its end is further on: the ring it shares with the next part.
 [[nodiscard]] b3HullData* legHull(const VrLegs& legs, int side, int part)
 {
+    float end = 0.f;
+    for (const glm::vec3& c : legs.shape[part])
+    {
+        end = za::min(end, c.z);
+    }
+    const float                        further = (legs.part[side][part].length - 1.f) * end;
     za::Array<b3Vec3, VrLegs::corners> points{};
     for (int i = 0; i < VrLegs::corners; i++)
     {
         const glm::vec3& c                = legs.shape[part][i];
         points[static_cast<za::SizeT>(i)] = world->toM(
-            glm::vec3{c.x, side ? -c.y : c.y, c.z * legs.part[side][part].length});
+            glm::vec3{c.x, side ? -c.y : c.y, c.z < 0.8f * end ? c.z + further : c.z});
     }
     return b3CreateHull(points.data(), VrLegs::corners, VrLegs::corners);
 }

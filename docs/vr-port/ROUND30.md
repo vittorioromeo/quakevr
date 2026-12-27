@@ -398,3 +398,16 @@ mp_guestpanels' host twice didn't end within 20 s, its log's last line "quit: VR
 - **Quit command to the process's end**, shaders new to the driver, median / worst in s: 80 quits before 0.8 to 4.9 / 5.9, after 0.4 to 2.2 /
   2.3. On four busy cores, 40 each: before 1.3 to 42.6 / 48.6, after 0.9 to 2.3 / 16.3 (once: its last thread in Windows' kernel, part 1; next 5.9).
 - **Files**: `vk_pipeline.c` (`qvk_pipelines_stop`, `vk_pipelines_finish`), `vk_device.c`, `host.c`, `gl_vidsdl.c`, `vr_startup.cpp`, `vr_platform*`.
+
+## legfeel: tracked legs push with their own shape and trail less (agent/legfeel, 2026-12-27)
+- **Shape**: a 9 cm ball ahead of the toes did the pushing. Now each drawn boot, shin and thigh is a body: a hull of 24 corners
+  fitted to the body model as it loads (`avatar::drawnLegs`), placed where the leg was drawn (`VrLegs` in the move, protocol 81,
+  bounded in `vr_moveguard.cpp`), kinematic on the server (`vr_box3d_legs.cpp`). Within 1 cm of the mesh (2 at the longest
+  Leg IK Stretch); up to 3 cm off (5) in a bent knee's fold, where the mesh itself bends.
+- Only the boots push while the walk has the legs; what a leg starts inside of is passed through; nothing during a strike.
+- **Delay**: a pose comes every 15 ms, is 9 ms old at a frame's end, was smoothed by 35 ms more, and the headset shows the frame
+  later still, for which head and hands are predicted and the legs were not. The legs are now turned on to that time by their own
+  turning speed (`vr_slimelegs.cpp`, at most `vr_bodytrack_slime_ahead` 0.04 s, calmed as they slow) and Leg Smoothing starts at 0.
+  On 34 recorded takes, 30 ms ahead: the ankle 43 mm off unpredicted, 12 mm predicted; it overshoots a kick's end by 9 mm on average.
+  The kick detector keeps the raw poses.
+- Look: Debug > Physics Shapes (amber). Tests: `vr_slime_shape_test`, `slimelegs_test.py 2 --stretch`.

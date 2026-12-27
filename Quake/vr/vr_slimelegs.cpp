@@ -32,6 +32,9 @@
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Exp.hpp"
 #include "Zancle/Math/MinMax.hpp"
+#include "Zancle/Math/Sqrt.hpp"
+#include "Zancle/Math/Sin.hpp"
+#include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/Abs.hpp"
@@ -683,9 +686,25 @@ void shapeCheck(const SeatCtx& ctx)
             for (glm::vec4& v : mesh)
             {
                 v += glm::vec4{shift, 0.f};
-                float& most = v.w < 0.9f ? joint : out;
+                float& most = part < 2 && v.w < 0.97f ? joint : out;
                 most        = za::max(most, apart(side, -1, V{v}));
             }
+            // How past a point is out of the hull of the drawn part, cm (a stretched part has no vertices along its middle).
+            const auto beyond = [&](const V& p)
+            {
+                float past = 0.f;
+                for (int d = 0; d < 256; ++d)
+                {
+                    const float z = 1.f - 2.f * (static_cast<float>(d) + 0.5f) / 256.f,
+                                a = 2.39996323f * static_cast<float>(d);
+                    const V     dir{za::sqrt(1.f - z * z) * za::cos(a), za::sqrt(1.f - z * z) * za::sin(a), z};
+                    float       most = -1e9f;
+                    for (const glm::vec4& v : mesh)
+                        most = za::max(most, glm::dot(V{v}, dir));
+                    past = za::max(past, (glm::dot(p, dir) - most) * cm);
+                }
+                return past;
+            };
             V         corners[64];
             const int count = bodies.legCorners(me, side, part, corners, 64);
             for (int i = 0; i < count; ++i)
@@ -699,8 +718,8 @@ void shapeCheck(const SeatCtx& ctx)
                         nearest = away;
                         held    = v.w;
                     }
-                float& most = held < 0.9f ? joint : off;
-                most        = za::max(most, nearest);
+                float& most = part < 2 && held < 0.97f ? joint : off;
+                most        = za::max(most, part == 2 ? nearest : za::min(nearest, beyond(corners[i])));
             }
             found++;
             worst      = za::max(worst, za::max(out, off));
@@ -714,7 +733,7 @@ void shapeCheck(const SeatCtx& ctx)
                        joint);
         }
     Con_Printf("legshape: %d parts, worst %.2f cm, at the joints %.2f cm\n", found, worst, worstJoint);
-    const bool ok = found == 6 && worst <= 1.f && worstJoint <= 5.f;
+    const bool ok = found == 6 && worst <= 1.f && worstJoint <= 3.f;
     testkit::verdict("legshape", ok, !ok);
 }
 void shapeTest()

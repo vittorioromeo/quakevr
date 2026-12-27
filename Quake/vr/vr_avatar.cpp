@@ -3347,11 +3347,11 @@ void fitLegs(ModelInfo& info)
                 missing[d] = za::min(missing[d], glm::dot(furthest[d] - corner, dirs[d]));
             }
         }
-        // What is still missing, halved: the mesh as much out of the hull as the hull out of the mesh.
-        const float half = 0.5f * missing[worst()];
+        // Most of what is still missing: the mesh about as much out of the hull as the hull out of the mesh.
+        const float more = 0.7f * missing[worst()];
         for (int i = 0; i < VrLegs::corners; i++)
         {
-            info.legShape[part][i] += out[i] * half;
+            info.legShape[part][i] += out[i] * more;
         }
     }
 }
