@@ -35,11 +35,20 @@ def tread(t):  # the knee up, the boot put down ahead for a moment, and back the
     return 55 * up - 13 * down, -55 * up + 55 * down
 
 
+def sweep(t):  # the straight leg out to the side, then a fast low arc across the front
+    x = t - 3
+    if not 0 <= x < 1.4:
+        return 0, 0
+    return 42 * min(1, x / .5, (1.4 - x) / .5), 0, 1.05 - 2.1 * min(1, max(0, (x - .55) / .14))
+
+
 # name: (the buttons, the leg, physical kicks, the presses wanted (None: a report), more commands, flat screen)
 CASES = {
     'slow': ('vr_button_spawn wall 21;', slow, 0, 1, '', False),
     'near': ('vr_button_spawn wall 26;', slow, 0, 0, '', False),
     'floor': ('vr_button_spawn floor 23 5 14;', tread, 0, 1, '', False),
+    'scenefloor': ('vr_button_spawn floor 24 12 14;', tread, 0, 1, '', False),  # (scenarios/leg_button.txt's, for the left leg)
+    'sweep': ('vr_button_spawn wall 20 0 8;', sweep, 1, 1, '', False),
     'off': ('vr_button_spawn off 21;', slow, 0, 0, '', False),
     'kick': ('vr_button_spawn wall 23;', kick, 1, 1, '', False),
     'nocontacts': ('vr_button_spawn wall 23;', kick, 1, 1, 'vr_bodytrack_slime_contacts 0;', False),
@@ -88,8 +97,8 @@ def play(agent, name, lane):
         with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as udp:
             while p.poll() is None and time.monotonic() - start < 9:
                 t = time.monotonic() - start
-                angle, knee = leg(t) if leg else (0, 0)
-                udp.sendto(frame(t, angle, 0, knee, 'Left'), host)
+                angle, knee, *axis = leg(t) if leg else (0, 0)
+                udp.sendto(frame(t, angle, axis[0] if axis else 0, knee, 'Left'), host)
                 time.sleep(.008)
     return p.communicate(timeout=100)[0].decode(errors='replace').replace('\r', '')
 
