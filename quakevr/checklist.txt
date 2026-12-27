@@ -44,6 +44,9 @@ VR: Squat, or lift a knee with leg trackers on, and look down at your leg: it be
 VR: With leg trackers on, slowly push the crate with the tip of your boot: it moves only when the drawn boot touches it. {tags:vr,body,physics} {test:leg_push}
 VR: With leg trackers on, slowly lean your shin against the crate: it slides away from the drawn shin. {tags:vr,body,physics} {test:leg_push}
 VR: With leg trackers on, look down and swing one leg back and forth, then stop: the drawn leg keeps up with yours and doesn't shoot past. {tags:vr,body} {test:leg_push}
+VR: With leg trackers on, kick the grunt once and look at the stamina on your wrist screen: it drops by about 15 of 100, half of what a kick with the button takes. {tags:vr,body} {test:leg_strikes}
+VR: With leg trackers on and aligned, click the right stick in front of the grunt: no kick comes, only your own legs kick. {tags:vr,body} {test:leg_strikes}
+VR: In Record Kicks press Select Tracked Feet: No Strike, pick Not a Stomp under Detail, arm the recorder and record a step: the message says SAVED foot_no_stomp. {tags:vr,body} {test:foot_takes}
 
 [4. Bots and the wrist display]
 
