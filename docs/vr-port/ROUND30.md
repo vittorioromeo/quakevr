@@ -285,3 +285,17 @@ Now and then an ogre with the saw and the launcher still went over its head as i
 - **Measured**: `rise_test` 18 of 18; with seeds 4 to 8 of saw and drill 111 of 112 rises, one with both feet off 0.11 s (0.10).
 - **The test's flip limit** was too loose: this one (0.76 upside down) didn't count, the limit was 0.91. Now 0.35.
   `PRE="tune ..."` runs console commands before each case.
+
+## runload: dying or loading no longer resets your settings (agent/runload, 2026-12-27)
+
+A player's report (issue 93): "weapon reloading settings resets on death". A death loads the last save, and every load put the run's
+Style, Gore, Armed Humanoids and Smarter AI back: all their settings, not only reloading.
+- **Now** a save of the run you are playing changes no setting: after a death, by Load, by Continue after the program was restarted. What
+  you changed since the save stays too. Another run's save brings its presets back, and what you had changed in that run.
+- **How**: each Start draws a number (`vr_run_settings_id`, in the config). A save has it in a new line, `// qvr_settings`, with the preset
+  rows that differ from the run's choices. Same number: the settings are left alone. Older saves: as before.
+- The Firing Range, the tutorial and a typed `map` keep the number: settings tried there are kept when you load your run.
+- Reset All in the middle of a run stays reset after a death. Mutators, seed and skill: as before.
+- **Files**: `vr_runsetup.cpp` (`settingsLine`, `readSettingsLine`, `onLoadGame`), `vr_run_choices.cpp` (`chosenValue`), `vr_presets.cpp`
+  (`mineValue`), `savedata.h` (more room). Described in MUTATORS.md.
+- **Tests**: `Misc/quakevr/runload_test.py`, more checks in `vr_runsetup_test`. Scene `runload`.

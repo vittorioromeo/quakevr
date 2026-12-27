@@ -4,11 +4,14 @@
 #include "vr_run_choices.hpp"
 #include "cvar_type.h"
 #include "cvars/vr_cvars_agrunt.hpp"
+#include "cvars/vr_cvars_bullettime.hpp"
+#include "cvars/vr_cvars_gore.hpp"
 #include "cvars/vr_cvars_misc_a.hpp"
 #include "cvars/vr_cvars_misc_i.hpp"
 #include "cvars/vr_cvars_misc_m.hpp"
 #include "cvars/vr_cvars_misc_n.hpp"
 #include "cvars/vr_cvars_misc_r.hpp"
+#include "cvars/vr_cvars_reload.hpp"
 #include "cvars/vr_cvars_run.hpp"
 #include "strl_fn.h"
 #include "common.h"
@@ -20,6 +23,7 @@
 #include "console.h"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/String/String.hpp"
+#include "Zancle/String/StringView.hpp"
 #include "vr_engine_server.hpp"
 #include "vr_gameplaypresets.hpp"
 #include "vr_gorepresets.hpp"
@@ -63,6 +67,13 @@ void oldBloodySkill(cvar_t* var)
     }
 }
 
+// A setting changed in the loading save's run (its `// qvr_settings` line).
+struct SavedSetting
+{
+    cvar_t*    var;
+    za::String value;
+};
+
 // The loading save's line (readSaveLines -> onLoadGame), the line written (saveLine).
 struct RunsetupState
 {
@@ -72,14 +83,88 @@ struct RunsetupState
     int         pendingSeed{0};         // the run's seed (vr_run_seed: `seed=`)
     bool        pendingHaveSeed{false}; // ... the line has one (a save from before it was: a new one drawn)
     bool        haveLine{false};
-    bool        reading{false};         // readSaveLines ran for the save being loaded
-    char        line[1024]{};           // (about 12 characters a choice: room for many more; saveLine checks it fits)
-    bool        runSet{false};          // the run's values set since the last map began (start, endRun, vr_run, a load)
-    bool        started{false};         // ... by a Start whose map comes at once (startWith): see keepStartValues
-    bool        startMap{false};        // ... and the `map` it began is this one (newGame): the next spawn's
+    bool        reading{false};       // readSaveLines ran for the save being loaded
+    int         settingsId{0};        // vr_run_settings_id's last number (a reset of the settings doesn't end the run)
+    int         pendingSettingsId{0}; // the loading save's (0: it has no `// qvr_settings` line)
+    za::Vector<SavedSetting> pendingSettings; // ... the settings in it
+    za::String               settingsText;    // the line written (settingsLine)
+    char line[1024]{};                  // (about 12 characters a choice: room for many more; saveLine checks it fits)
+    bool runSet{false};                 // the run's values set since the last map began (start, endRun, vr_run, a load)
+    bool started{false};                // ... by a Start whose map comes at once (startWith): see keepStartValues
+    bool startMap{false};               // ... and the `map` it began is this one (newGame): the next spawn's
     za::Vector<za::String> startValues; // the presets' settings as the Start left them (keepStartValues)
 };
 RunsetupState runsetupState;
+
+constexpr za::SizeT settingsLineMax = 6000; // (savedata.h's vrcontext has room for it)
+
+// The presets whose rows the Style, Gore, Armed Humanoids and Smarter AI set.
+template <typename F>
+void forEachPreset(F&& f)
+{
+    f(gameplaypresets::kind());
+    f(gorepresets::kind());
+}
+
+// The settings in use are another run's from now on.
+void setSettingsId(int id)
+{
+    Cvar_SetValueQuick(&vr_run_settings_id,
+                       static_cast<float>(id > 0 ? id : static_cast<int>(srvrandom::freshSeed(0xFFFFFFu))));
+}
+void onSettingsId(cvar_t* var)
+{
+    if (var->value > 0.f)
+    {
+        runsetupState.settingsId = cvarInt(*var);
+    }
+    else if (runsetupState.settingsId > 0) // (Reset All: the run being played is still the same one)
+    {
+        Cvar_SetValueQuick(var, static_cast<float>(runsetupState.settingsId));
+    }
+}
+
+// The save's `// qvr_settings` line: the names checked against the presets' tables, the others passed over.
+void readSettingsLine(const char* text)
+{
+    runsetupState.pendingSettingsId = 0;
+    runsetupState.pendingSettings.clear();
+    constexpr const char* head = "\n// qvr_settings ";
+    const char*           p    = text ? ZA_STRSTR(text, head) : nullptr;
+    if (!p)
+    {
+        return;
+    }
+    p += ZA_STRLEN(head);
+    runsetupState.pendingSettingsId = atoi(p);
+    const auto ends                 = [](char c) { return static_cast<unsigned char>(c) <= ' '; };
+    while (*p && *p != '\n' && *p != '\r')
+    {
+        const char* const word   = p;
+        const char*       equals = nullptr;
+        for (; !ends(*p); p++)
+        {
+            equals = !equals && *p == '=' ? p : equals;
+        }
+        if (equals)
+        {
+            const za::String name{za::StringView{word, static_cast<za::SizeT>(equals - word)}};
+            forEachPreset([&](presetcore::Kind& k)
+            {
+                if (const presetcore::Row* row = k.findRow(name.cStr()))
+                {
+                    runsetupState.pendingSettings.pushBack(
+                        SavedSetting{row->var,
+                                     za::String{za::StringView{equals + 1, static_cast<za::SizeT>(p - equals - 1)}}});
+                }
+            });
+        }
+        while (*p && *p != '\n' && ends(*p))
+        {
+            p++;
+        }
+    }
+}
 
 // The tutorial's game (newGame): the skill to put back when it is left.
 struct Tutorial
@@ -435,6 +520,73 @@ void armedCheckCmd()
     }
 }
 
+// What a load does to the settings changed since a run's start (issue 93); called with a run of Classic, Minimal gore,
+// armed humanoids loaded, and leaves it so.
+void settingsTest(testkit::Tally& t)
+{
+    constexpr const char* name    = "runsetup";
+    const auto            saveNow = []
+    {
+        za::String text{"header\n"};
+        text += saveLine();
+        text += settingsLine();
+        return text;
+    };
+    const auto load = [](const za::String& text)
+    {
+        readSaveLines(text.cStr());
+        onLoadGame();
+    };
+    const za::String plain = saveNow();
+    t.check(!ZA_STRSTR(plain.cStr(), " vr_"), name, "a run as its choices set it: no setting in its save");
+    Cvar_Set("vr_reload_mode", "2");
+    Cvar_Set("vr_agknight", "0"); // (Armed Humanoids on)
+    Cvar_Set("vr_gore_pools", "1");
+    const za::String a = saveNow();
+    t.check(ZA_STRSTR(a.cStr(), " vr_reload_mode=2") && ZA_STRSTR(a.cStr(), " vr_agknight=0") &&
+                ZA_STRSTR(a.cStr(), " vr_gore_pools=1") && !ZA_STRSTR(a.cStr(), "vr_agrunt_repl"),
+            name,
+            va("the settings changed in it, and only those, in its save (%s)", settingsLine()));
+    Cvar_Set("vr_bullettime_enabled", "1");
+    load(a);
+    t.check(vr_reload_mode.value == 2.f && vr_bullettime_enabled.value == 1.f && vr_agknight.value == 0.f,
+            name,
+            "the run being played loaded: no setting changed, one changed since the save neither");
+    Cvar_Set("vr_run_settings_id", "0");
+    load(a);
+    t.check(vr_bullettime_enabled.value == 1.f, name, "... after Reset All too");
+
+    start(false); // another run (the picks': Unleashed)
+    Cvar_Set("vr_reload_mode", "1");
+    const za::String b = saveNow();
+    load(a);
+    t.check(vr_run_style.value == 1.f && vr_reload_mode.value == 2.f && vr_agknight.value == 0.f &&
+                vr_agrunt_repl.value == 1.f && vr_nav.value == 0.f && vr_bullettime_enabled.value == 0.f &&
+                vr_gore_pools.value == 1.f && gorepresets::matching() == gorepresets::choiceCustom,
+            name,
+            "another run's save: its presets, and what was changed in it when saved");
+    load(b);
+    t.check(vr_run_style.value == 3.f && vr_reload_mode.value == 1.f && vr_nav.value != 0.f, name, "... and back again");
+    za::String odd = plain;
+    odd.resize(odd.size() - 1);
+    odd += " vr_runpick_style=0 nonsense=4 = vr_reload_mode=1\n";
+    const float pick = vr_runpick_style.value;
+    load(odd);
+    t.check(vr_runpick_style.value == pick && vr_reload_mode.value == 1.f, name, "a name of no preset's: passed over");
+
+    za::SizeT longest = ZA_STRLEN("// qvr_settings 16777215\n");
+    forEachPreset([&](presetcore::Kind& k)
+    {
+        for (const presetcore::Row& row : k.table())
+        {
+            longest += ZA_STRLEN(row.var->name) + 10; // " name=0.123456"
+        }
+    });
+    t.check(longest < settingsLineMax, name, va("every row fits the settings' line (%d)", static_cast<int>(longest)));
+    load(b);
+    load(plain); // (the run as it was, its number the same)
+}
+
 void testCmd()
 {
     testkit::Tally        t;
@@ -443,7 +595,8 @@ void testCmd()
     gorepresets::kind().useTestFile(true);
     gameplaypresets::kind().keepMine(); // (the test files: the settings as they are now, set back at the end)
     gorepresets::kind().keepMine();
-    float picks[registryCount];
+    const int settingsBefore = runsetupState.settingsId;
+    float     picks[registryCount];
     for (int i = 0; i < registryCount; i++)
     {
         const Mutator& m = registry[i];
@@ -618,6 +771,8 @@ void testCmd()
             name,
             "load A: the presets' values back (Classic + armed, Gore Minimal)");
 
+    settingsTest(t);
+
     // An old save (no line): the mutators' defaults, the presets as they are.
     readSaveLines("header\n// qvr_save 3 progs 0 build x\n");
     onLoadGame();
@@ -748,6 +903,7 @@ void testCmd()
     gameplaypresets::kind().useTestFile(false);
     gorepresets::kind().useTestFile(false);
     gameplaypresets::syncClassic();
+    setSettingsId(settingsBefore);
     t.verdict(name);
 }
 
@@ -759,14 +915,13 @@ namespace
 template <typename F>
 void forEachPresetVar(F&& f)
 {
-    presetcore::Kind* const kinds[] = {&gameplaypresets::kind(), &gorepresets::kind()};
-    for (presetcore::Kind* k : kinds)
+    forEachPreset([&](presetcore::Kind& k)
     {
-        for (int r = 0; r < k->table().rowCount; r++)
+        for (const presetcore::Row& row : k.table())
         {
-            f(k->table().rows[r].var);
+            f(row.var);
         }
-    }
+    });
 }
 
 // presetlate (his flat report 2026-11-15: the Style took effect on the second start only): the presets' settings as
@@ -827,6 +982,7 @@ void startWith(int (*value)(int), bool mapNow)
     // one every run even with the same choices. In the saved games (`seed=`): a loaded run's next maps roll as its did.
     Cvar_SetValueQuick(&vr_run_seed, static_cast<float>(newSeed()));
     Cvar_Set("vr_run_hubgo", "0");
+    setSettingsId(0);
     runsetupState.runSet   = true;
     runsetupState.started  = mapNow;
     runsetupState.startMap = false;
@@ -961,6 +1117,10 @@ void beforeMapLoad(bool loadingSave)
     {
         Cvar_SetValueQuick(&vr_run_seed, static_cast<float>(newSeed()));
     }
+    if (runsetupState.settingsId <= 0)
+    {
+        setSettingsId(0); // (never a run started from the Run Setup: its saves are known by it all the same)
+    }
     runsetupState.report.presetSets = !loadingSave && runsetupState.startMap ? restoreStartValues() : 0;
     runsetupState.started           = false;
     runsetupState.startMap          = false;
@@ -1003,8 +1163,42 @@ const char* saveLine()
     return runsetupState.line;
 }
 
+const char* settingsLine()
+{
+    za::String& line = runsetupState.settingsText;
+    line             = va("// qvr_settings %d", runsetupState.settingsId);
+    int left         = 0;
+    forEachPreset([&](presetcore::Kind& k)
+    {
+        for (const presetcore::Row& row : k.table())
+        {
+            const char* const value = row.var->string;
+            if (presetcore::same(value, chosenValue(k, row)))
+            {
+                continue;
+            }
+            if (line.size() + ZA_STRLEN(row.var->name) + ZA_STRLEN(value) + 3 >= settingsLineMax)
+            {
+                left++;
+                continue;
+            }
+            line += ' ';
+            line += row.var->name;
+            line += '=';
+            line += value;
+        }
+    });
+    if (left > 0)
+    {
+        Con_Printf("Run setup: %d changed settings left out of the save: settingsLineMax needs more room\n", left);
+    }
+    line += '\n';
+    return line.cStr();
+}
+
 void readSaveLines(const char* text)
 {
+    readSettingsLine(text);
     runsetupState.reading  = true;
     runsetupState.haveLine = parseRunLine(text,
                                           runsetupState.pending,
@@ -1027,6 +1221,16 @@ void onLoadGame()
             "Run setup: this saved game has no run choices (saved before they were): the mutators at their "
             "defaults, the presets as they are\n");
     }
+    // The run being played (a death, Load, Continue): the settings are its own, with what the player changed since the
+    // save. Only another run's save sets them.
+    const bool playing = runsetupState.pendingSettingsId > 0 && runsetupState.pendingSettingsId == runsetupState.settingsId;
+    const auto applyRow = [playing](int i)
+    {
+        if (!playing)
+        {
+            applyActive(i, Phase::Load);
+        }
+    };
     // The saved run's seed: its next maps' pickups, crates and barrels, enemy swaps as that run's, not the run played
     // before the load. A save from before the seed was saved: a new one (sv_random_seed's when a test fixes it).
     Cvar_SetValueQuick(&vr_run_seed,
@@ -1037,19 +1241,33 @@ void onLoadGame()
         if (runsetupState.pendingHave[i])
         {
             setActive(i, runsetupState.pending[i]);
-            applyActive(i, Phase::Load);
+            applyRow(i);
         }
         else if (m.oldSave >= 0)
         {
             setActive(i, m.oldSave);
-            applyActive(i, Phase::Load);
+            applyRow(i);
         }
         else if (m.active != &skill)
         {
             setActive(i, 0); // (My Settings, As Style: left as they are)
         }
     }
-    Con_Printf("Run setup: the saved game's run: %s\n", summary(false));
+    if (!playing)
+    {
+        setSettingsId(runsetupState.pendingSettingsId);
+        for (const SavedSetting& s : runsetupState.pendingSettings)
+        {
+            presetcore::setAsPlayers(s.var, s.value.cStr());
+        }
+        gorepresets::sync();
+        gameplaypresets::syncClassic();
+    }
+    Con_Printf("Run setup: the saved game's run: %s (%s)\n",
+               summary(false),
+               playing ? "the one being played: the settings stay as they are"
+                       : va("another run: its presets, %d settings changed in it",
+                            static_cast<int>(runsetupState.pendingSettings.size())));
 }
 
 void init()
@@ -1081,6 +1299,8 @@ void init()
             Cvar_SetCallback(registry[i].active, [](cvar_t*) { runsetupState.runSet = true; });
         }
     }
+    Cvar_SetCallback(&vr_run_settings_id, onSettingsId);
+    onSettingsId(&vr_run_settings_id); // (a config read before this)
     Cvar_SetCallback(&vr_runpick_bn, oldBloodyPick);
     Cvar_SetCallback(&vr_maps_skill, oldBloodySkill);
     oldBloodyPick(&vr_runpick_bn); // (a config read before this)

@@ -5144,7 +5144,8 @@ QVR_CVAR(vr_maps_max_download_mb, "0", CVAR_ARCHIVE)  // a package's zip refused
 QVR_CVAR(vr_maps_debug_free_mb, "0", CVAR_NONE)       // test aid: the free disk space the map installer is told it has, in MB (0: the real one). A low disk simulated
 QVR_CVAR(vr_maps_skill, "1", CVAR_ARCHIVE)              // the Run Setup screen's Difficulty (the Map Library's Play, New Game, the hub): the last choice (0 Easy .. 3 Nightmare; an old config's 4, Bloody Nightmare, becomes 3), selected next time. A start map with skill halls skips it
 // The run setup (vr_runsetup.cpp; docs/vr-port/MUTATORS.md): vr_runpick_<id> is the Run Setup screen's choice (saved,
-// selected next time), vr_run_<id> the run's own (not saved in the config: in each saved game, restored on its load;
+// selected next time), vr_run_<id> the run's own (in each saved game, restored on its load; not in the config but for
+// those that set settings;
 // the QC reads it). `vr_run` prints them all, `vr_run <id> <value>` sets one.
 QVR_CVAR(vr_runsetup_ask, "1", CVAR_ARCHIVE)          // 1: New Game, the Map Library's Play, Official Campaigns and the hub's teleporter show the Run Setup screen first; 0: the run starts at once with the last choices
 QVR_CVAR(vr_runpick_bn, "0", CVAR_NONE)               // old: Run Setup's Bloody Nightmare toggle (out of the menus since runsetup3): set to 1 (an old config) it sets vr_maps_skill 3 (Nightmare) and goes back to 0
@@ -5161,10 +5162,12 @@ QVR_CVAR(vr_runpick_ironman, "0", CVAR_ARCHIVE)       // Run Setup: Ironman (no 
 QVR_CVAR(vr_runpick_enemycount, "0", CVAR_ARCHIVE)    // Run Setup: Enemy Count: 0 1x (the map's), 1 2x, 2 3x
 QVR_CVAR(vr_runpick_enemyrandom, "0", CVAR_ARCHIVE)   // Run Setup: Randomized Enemies: 0 off, 1 balanced, 2 anything goes
 QVR_CVAR(vr_run_bn, "0", CVAR_NONE)                   // a loaded save's Bloody Nightmare (`bn=1`: its summary says so; 0 at every start: the game's serverflags carry it)
-QVR_CVAR(vr_run_style, "0", CVAR_NONE)                // the run's Style (as vr_runpick_style): applied at its start and on loading its saves
-QVR_CVAR(vr_run_gore, "0", CVAR_NONE)                 // the run's Gore preset (as vr_runpick_gore)
-QVR_CVAR(vr_run_armed, "0", CVAR_NONE)                // the run's Armed Humanoids (as vr_runpick_armed)
-QVR_CVAR(vr_run_smartai, "0", CVAR_NONE)              // the run's Smarter AI (as vr_runpick_smartai)
+// (The four that set settings are in the config: they say what the settings in it were made from.)
+QVR_CVAR(vr_run_settings_id, "0", CVAR_ARCHIVE)      // the run whose settings are in use: a new number at each run's start, a loaded save's own. A save with this number is of the run being played: loading it changes no setting (vr_runsetup.cpp)
+QVR_CVAR(vr_run_style, "0", CVAR_ARCHIVE)             // the run's Style (as vr_runpick_style): applied at its start and on loading another run's save
+QVR_CVAR(vr_run_gore, "0", CVAR_ARCHIVE)              // the run's Gore preset (as vr_runpick_gore)
+QVR_CVAR(vr_run_armed, "0", CVAR_ARCHIVE)             // the run's Armed Humanoids (as vr_runpick_armed)
+QVR_CVAR(vr_run_smartai, "0", CVAR_ARCHIVE)           // the run's Smarter AI (as vr_runpick_smartai)
 QVR_CVAR(vr_run_startgun, "0", CVAR_NONE)             // the run's Starting gun (as vr_runpick_startgun; QC vr_run_startgun.qc, at a new game's parms)
 QVR_CVAR(vr_run_startmelee, "0", CVAR_NONE)           // the run's Starting melee weapon (as vr_runpick_startmelee; the same file)
 QVR_CVAR(vr_run_meleeonly, "0", CVAR_NONE)            // the run's Melee Only: guns are not picked up and do not fire, the axe at the start (QC vr_run_meleeonly.qc)

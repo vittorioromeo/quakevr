@@ -9,6 +9,7 @@ namespace qvr
 {
 
 extern cvar_t vr_run_bn;
+extern cvar_t vr_run_settings_id;
 extern cvar_t vr_run_style;
 extern cvar_t vr_run_gore;
 extern cvar_t vr_run_armed;

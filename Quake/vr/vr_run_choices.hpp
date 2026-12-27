@@ -1,6 +1,12 @@
 #pragma once
 #include "vr_runsetup.hpp"
 
+namespace qvr::presetcore
+{
+class Kind;
+struct Row;
+} // namespace qvr::presetcore
+
 // Internal contract between run selection, save metadata and the live run.
 namespace qvr::runsetup
 {
@@ -9,7 +15,10 @@ inline constexpr int startGunNothing = 3;
 extern const Mutator registry[];
 [[nodiscard]] int    cvarInt(const cvar_s& c);
 [[nodiscard]] int    clampValue(const Mutator& m, int value);
-bool                 parseRunLine(const char* text, int* values, bool* have, int& seed, bool& haveSeed);
+// What the run's Style, Gore, Armed Humanoids and Smarter AI make of a preset's row (My Settings: the value kept, none
+// kept the default).
+[[nodiscard]] const char* chosenValue(presetcore::Kind& kind, const presetcore::Row& row);
+bool                      parseRunLine(const char* text, int* values, bool* have, int& seed, bool& haveSeed);
 struct SpawnReport
 {
     int               presetSets{};
