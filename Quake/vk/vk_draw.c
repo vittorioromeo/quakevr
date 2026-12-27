@@ -527,6 +527,9 @@ VkPipelineStageFlags2 vk_dispatch_waits (const qvk_cmd *c, const qvk_dispatch_de
 	uint32_t			  k;
 	if (!vk_states[c->stream].dispatched && (p->written || p->images >> 8))
 		stages = VK_PIPELINE_STAGE_2_DRAW_INDIRECT_BIT | VK_PIPELINE_STAGE_2_VERTEX_INPUT_BIT | VK_PIPELINE_STAGE_2_VERTEX_SHADER_BIT;
+	// A read-only dispatch leaves no pending writes for vk_settle. Order its reads before reuse.
+	if (p->written && !(c->wrotestages & VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT))
+		stages |= VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT;
 	if (p->written && WaitForFragments (c, d, p->written))
 		stages |= VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT;
 	for (k = 0; k < d->numimages; k++)
@@ -611,9 +614,9 @@ void qvk_dispatch (qvk_cmd *c, const qvk_dispatch_desc *d)
 	}
 	if (!StorageViews (p, d, views) || (!d->indirect.size && (!d->x || !d->y || !d->z)))
 		return;
+	WaitForReaders (c, p, d);
 	if (!d->apart)
 		vk_settle (c);
-	WaitForReaders (c, p, d);
 	vk_crumb (p->name);
 
 	b = Bound (c);

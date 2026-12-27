@@ -8,7 +8,7 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-typedef struct { VkInstance instance; VkPhysicalDevice gpu; VkDevice device; VkQueue queue, queue2; uint32_t family; PFN_vkGetInstanceProcAddr getproc; } qvk_native;
+typedef struct { VkInstance instance; VkPhysicalDevice gpu; VkDevice device; VkQueue queue, queue2; uint32_t family; PFN_vkGetInstanceProcAddr getproc; bool xr_instance, xr_device; } qvk_native;
 const qvk_native *qvk_native_device (void);
 bool qvk_native_extension (bool device, const char *name); // for runtimes started after video init
 uint64_t qvk_native_completed_frame (void);                // all commands and deferred destructions through this frame are finished
@@ -18,8 +18,10 @@ typedef struct {                                               // set before qvk
     VkResult (*make_device) (void *ctx, VkPhysicalDevice gpu, const VkDeviceCreateInfo *ci, VkDevice *out); // NULL: ours
     int (*extensions) (void *ctx, bool device, const char **names, int max);                         // wanted, not required
     void *ctx;
+    bool xr_vulkan2; // creation callbacks use XR_KHR_vulkan_enable2
 } qvk_device_hooks;
 void            qvk_device_hooks_add (const qvk_device_hooks *h);
+void            qvk_device_hooks_remove (void *ctx); // discard a pending registration before its context dies
 qvk_image       qvk_image_wrap (VkImage image, const qvk_image_desc *d, VkFormat create, VkImageLayout outside); // a runtime's image: handed over and given back in `outside`.
                                                                // d->use as its swapchain was made: without QVK_TILE_READ a chain that reads it is refused. Drawn into by flipped passes alone
 void            qvk_image_unwrap (qvk_image *i);               // its views die when the frames that use it are done; the runtime's swapchain after that

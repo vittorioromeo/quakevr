@@ -395,9 +395,7 @@ static void Look (const char *path)
 				const vkr_bytes *r = (const vkr_bytes *) p;
 				uint32_t		 now[1 + SIZE];
 				vk_check (r->ofs == 0 && r->size == sizeof (now) && qvk_read_buffer (qvk_all (t.results), now) && !memcmp (now, r + 1, sizeof (now)), "what the dispatch wrote");
-#ifdef QVK_HAVE_VK_DRAW
 				vk_check (now[0] == 1 && now[SIZE] != MARK, "the recorded frame's dispatch wrote %u and %u", now[0], now[SIZE]);
-#endif
 				wrote++;
 			}
 			if (k->type == VKR_RESULT && k->index < countof (images))
