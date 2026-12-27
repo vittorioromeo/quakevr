@@ -81,9 +81,12 @@ const char* bodytrackAvailability(int)
         row(opt::vr_bodytrack_slime_walk),
         row(opt::vr_bodytrack_slime_smooth),
         row(opt::vr_bodytrack_slime_kicks),
+        row(opt::vr_bodytrack_slime_stamina),
+        row(opt::vr_bodytrack_slime_no_button),
         row(opt::vr_bodytrack_slime_contacts),
         open("Record Kicks", pageIndex(pageMotionRecorder))
-            .help("Load the Melee Recording Room, choose Tracked Feet and a detail, then arm the recorder."),
+            .help("Load the Melee Recording Room, choose Tracked Feet (or No Strike, for movements that must do nothing) "
+                  "and a detail, then arm the recorder."),
         row(opt::vr_bodytrack_slime_sweep),
         row(opt::vr_bodytrack_slime_speed),
         row(opt::vr_bodytrack_slime_maxspeed),

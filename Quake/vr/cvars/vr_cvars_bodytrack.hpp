@@ -18,6 +18,8 @@ extern cvar_t vr_bodytrack_slime_smooth;
 extern cvar_t vr_bodytrack_slime_sweep;
 extern cvar_t vr_bodytrack_slime_contacts;
 extern cvar_t vr_bodytrack_slime_kicks;
+extern cvar_t vr_bodytrack_slime_stamina;
+extern cvar_t vr_bodytrack_slime_no_button;
 extern cvar_t vr_bodytrack_slime_maxspeed;
 extern cvar_t vr_bodytrack_slime_speed;
 extern cvar_t vr_bodytrack_slime_stretch;

@@ -150,7 +150,21 @@ def run_takes(agent, takes, knockdown):
     assert 'slimedone' in out and 'Host_Error' not in out
     return p.returncode
 
-def run(agent, mode, slow=False, weapon=False, record=False, stretch=False):
+def check_costs(out, events):
+    """The tracked strikes cost half of the button's; the button does nothing until the stream stops."""
+    assert [i for i, a in events] == ['19', '19', '113', '114'], events
+    tracked, button = out[:out.index('Waiting for VMC')], out[out.index('Waiting for VMC'):]
+    def paid(text):
+        return [float(x) for x in re.findall(r'stamina: .* left \(.*, -([\d.]+)\)', text)]
+    print('stamina paid, tracked legs', paid(tracked), 'button', paid(button))
+    kick, side, sweep, stomp = paid(tracked)
+    # (No button sweeps in VR: its cost against the kick's, vr_flat_legsweep_stamina.)
+    assert kick == side and paid(button) == [2*kick, 2*stomp] and sweep == 1.5*kick
+    assert 'flatkick (vr_kick): not while the tracked legs kick' in tracked and ' leg, aim ' not in tracked
+    assert 'flatkick (vr_kick): not while' not in button and len(re.findall(r'flatkick \(vr_kick\): the \w+ leg', button)) == 2
+    assert 'slimedone' in out and 'Host_Error' not in out
+
+def run(agent, mode, slow=False, weapon=False, record=False, stretch=False, costs=False):
     # A free port of its own: other trees run this test too.
     with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as probe:
         probe.bind(('127.0.0.1', 0))
@@ -174,10 +188,15 @@ def run(agent, mode, slow=False, weapon=False, record=False, stretch=False):
             cmd += f'vr_bodytrack_slime_stretch {amount};wait30;vr_slime_status;vr_slime_shape_test;'
         # The bodies that push things against the drawn legs, one held out: every stretch, then every build at the default one.
         cmd += 'vr_bodytrack_slime_stretch .1;' + ''.join(f'vr_body_build {b};wait30;vr_slime_shape_test;' for b in range(4)) + 'vr_body_build 0;'
+    elif costs:
+        # Every strike misses. The kick button between two strikes, then again (a kick, a stomp) without a stream.
+        assert mode == 2 and not slow and not weapon and not record
+        cmd += 'developer 1;' + setup + 'vr_flat_kick 1;' + 'wait60;'*6 + 'vr_kick;' + 'wait60;'*2 + 'vr_mock_hand head 0 1.12 0;' + 'wait60;'*9
+        cmd += 'vr_slime_status;vr_kick;' + 'wait60;'*3 + 'vr_mock_look 80 0;wait30;vr_kick;' + 'wait60;'*3
     elif record:
         assert mode == 2 and not slow and not weapon
-        cmd = 'map vrmelee-recording;god;notarget;wait30;' + setup
-        cmd += 'wait60;'*2 + 'vr_motion_record foot_thai;' + 'wait60;'*4 + 'vr_motion_stop;' + 'wait60;'*3
+        cmd ='map vrmelee-recording;god;notarget;wait30;' + setup
+        cmd += 'wait60;'*2 + 'vr_motion_record foot_no_thai;' + 'wait60;'*4 + 'vr_motion_stop;' + 'wait60;'*3
     elif weapon:
         assert mode == 2 and not slow
         cmd = 'sv_random_seed 1;vr_map_seed 1;' + cmd
@@ -202,7 +221,7 @@ def run(agent, mode, slow=False, weapon=False, record=False, stretch=False):
         cmd = cmd.replace('vr_slime_align;', 'vr_bodytrack_slime_torso 0.5;vr_slime_align;')
     kit = Path(__file__).resolve().parents[4] / 'qvr-kit'
     args = ['C:/Program Files/Git/bin/bash.exe', kit/'run.sh', agent, '-Clean', '-RealTime', '-Timeout','120',
-            '-Script',cmd,'-Filter','SlimeVR:|legshape|ankle target|alignment |displacement |Motion recorder|foot_thai|vr_crate|vr_physics_spawn|slimedone|flatkick: game|flatstomp:|flatlegsweep:|flatkick:|legsweep:|unknown command|Host_Error']
+            '-Script',cmd,'-Filter','SlimeVR:|legshape|ankle target|alignment |displacement |Motion recorder|foot_no_thai|stamina: |flatkick \\(|vr_crate|vr_physics_spawn|slimedone|flatkick: game|flatstomp:|flatlegsweep:|flatkick:|legsweep:|unknown command|Host_Error']
     p = subprocess.Popen(args, env=dict(os.environ,QVR_LANE=os.environ.get('QVR_LANE','32')), stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     start = time.monotonic()
     # A low-priority mock may start late while a real headset is active.
@@ -261,7 +280,11 @@ def run(agent, mode, slow=False, weapon=False, record=False, stretch=False):
         return p.returncode
     if record:
         assert [i for i, a in events] == ['19'], events
-        assert 'foot_thai' in out and 'slimedone' in out and 'Host_Error' not in out
+        # (A roundhouse under a negative's name: slimelegs_review.py has to say what it was taken for.)
+        assert 'foot_no_thai' in out and 'slimedone' in out and 'Host_Error' not in out
+        return p.returncode
+    if costs:
+        check_costs(out, events)
         return p.returncode
     if weapon:
         assert events == [('19', '0')], events
@@ -298,7 +321,7 @@ def run(agent, mode, slow=False, weapon=False, record=False, stretch=False):
     assert 'flatstomp: the game' in out
     sweeps = 3 if mode == 1 else 1
     assert f'flatlegsweep: game sweeps {sweeps}' in out
-    assert re.search(r'game kicks 1 .*hits 1', out)
+    assert re.search(r'game kicks 1 .*hits 1 .*stamina 15\.0', out)  # (half of the button's 30: Physical Kick Stamina)
     assert re.search(rf'game sweeps {sweeps} .*met [1-9] down [1-9]', out)
     assert re.search(r'[1-9]\d* rejected', out)
     assert re.search(r'Waiting for VMC .*weight 0.00',out[out.index('impulse 114'):])
@@ -308,4 +331,4 @@ def run(agent, mode, slow=False, weapon=False, record=False, stretch=False):
 if __name__ == '__main__':
     if sys.argv[2] == 'takes':
         sys.exit(run_takes(sys.argv[1], TAKES[int(sys.argv[3])], int(sys.argv[3])))
-    sys.exit(run(sys.argv[1], int(sys.argv[2]), '--slow' in sys.argv, '--weapon' in sys.argv, '--record' in sys.argv, '--stretch' in sys.argv))
+    sys.exit(run(sys.argv[1], int(sys.argv[2]), '--slow' in sys.argv, '--weapon' in sys.argv, '--record' in sys.argv, '--stretch' in sys.argv, '--costs' in sys.argv))

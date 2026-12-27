@@ -602,14 +602,11 @@ int motionPageCategory = -1;
     motionPageCategory = static_cast<int>(vr_motion_category.value);
     return {
         header("Record Melee and Foot Tracking"),
-        action("Select Tracked Feet",
-               []()
-    {
-        const auto& choices = motion::categories();
-        for (za::SizeT i = 0; i < choices.size(); ++i)
-            if (!ZA_STRCMP(choices[i].choice.name, "foot"))
-                Cvar_SetValueQuick(&vr_motion_category, static_cast<float>(i));
-    }).help("Choose the intended kick, sweep, stomp or no-kick example under Detail."),
+        action("Select Tracked Feet", [] { motion::chooseCategory("foot"); })
+            .help("Movements that should count: choose the kick, sweep or stomp under Detail."),
+        action("Select Tracked Feet: No Strike", [] { motion::chooseCategory("foot_no"); })
+            .help("Movements that must do nothing. Choose under Detail what yours could be mistaken for (Not a Stomp, "
+                  "Not a Front Kick)."),
         command("Melee Recording Room", "map vrmelee-recording")
             .help("All melee weapons and one central training dummy, with clear room to record your motions."),
         row(opt::vr_motion_armed),
