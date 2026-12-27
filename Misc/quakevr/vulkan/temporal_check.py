@@ -59,7 +59,7 @@ def moments(args):
     return [m for m in MOMENTS if not (args.flat and m[0].startswith(("map", "spacewarp")))]
 
 
-def script(args, out, folder):
+def script(args, out, folder, reference):
     """The game's commands; a moment's dumps are a .cfg of `folder` (a lane's quakevr/): the command line holds only so much."""
     words = dict(taa="vr_flat_taa", lag="wait1", look="setpos 0 -288 25", left="0 92 0", right="0 90 0", up="-2 90 0", down="0 90 0", turn="0 97 0",
                  scale="vr_flat_render_scale") if args.flat else \
@@ -74,7 +74,9 @@ def script(args, out, folder):
         for i in range(2 if args.flat else 4):
             dumps.append("vr_dump image taa_history#%d 0 %s/%s_history%d.bin" % (i, out, name, i))
             dumps.append("vr_dump image taa_history_depth#%d 0 %s/%s_depth%d.bin" % (i, out, name, i))
-        dumps.append("vr_dump image taa_reactive_mask 0 %s/%s_mask.bin" % (out, name))
+        # TAA no longer materializes the mask. Read exactly the stencil its resolve uses (FIRST disables MSAA).
+        source = "taa_reactive_mask" if reference else "scene_depth/stencil:stencil"
+        dumps.append("vr_dump image %s 0 %s/%s_mask.bin" % (source, out, name))
         if name == "spacewarp":
             dumps += ["vr_dump image vr_spacewarp_test_motion 0 %s/sw_motion.bin" % out, "vr_dump image vr_spacewarp_test_depth 0 %s/sw_depth.bin" % out]
         with open("%s/temporal_%s.cfg" % (folder, name), "w") as f:
@@ -93,7 +95,7 @@ def run(tree, lane, args, out):
         env["QVR_REF_FILES"] = ";".join("@" + os.path.abspath(f).replace("\\", "/") if f.endswith(".txt") else f for f in args.files)
     else:
         extra += ["-vkrecordpipelines %s/pipelines.txt" % out] + (["-vkmobile"] if args.mobile else [])
-    r = subprocess.run([golden.BASH, golden.KIT + "/run.sh", tree, "-Draw", "-Base", "qbase", "-Script", script(args, out, "%s/bases/%s/qbase.lane%d/quakevr" % (golden.KIT, tree, lane)), "-Timeout", "240", "-QuitOn", "GOLDEN_DONE",
+    r = subprocess.run([golden.BASH, golden.KIT + "/run.sh", tree, "-Draw", "-Base", "qbase", "-Script", script(args, out, "%s/bases/%s/qbase.lane%d/quakevr" % (golden.KIT, tree, lane), tree == "vkref"), "-Timeout", "240", "-QuitOn", "GOLDEN_DONE",
                         "-Filter", r"vr_dump|TEMPORAL|exit|rror|FAIL"] + (["-ExtraArgs", " ".join(extra)] if extra else []),
                        env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
     with open(out + "/log.txt", "w", encoding="utf-8") as f:
@@ -108,7 +110,7 @@ def shapes(path):
     with open(path, encoding="utf-8") as f:
         for line in f:
             w = line.rstrip("\n").split("\t")
-            if len(w) > 3 and w[0] == "image" and w[1].startswith("taa "):
+            if len(w) > 3 and w[0] == "image" and (w[1].startswith("taa ") or w[1] == "scene depth/stencil"):
                 found.setdefault(w[1], []).append(tuple(int(n) for n in w[3].split("x")[:2]))
     return found
 
@@ -130,6 +132,9 @@ def compare(args, port, ref):
         nonlocal bad
         bad += not ok
         print("%s %s" % ("ok  " if ok else "FAIL", text))
+    # Runs before the fused resolve dumped an R8 mask. DLSS can still have an R8 allocation.
+    with open(port + "/log.txt", encoding="utf-8") as log:
+        raw = '"scene_depth/stencil:stencil"' in log.read()
     ways = {}
     for name, _ in moments(args):
         if args.only and not re.search(args.only, name):
@@ -184,8 +189,11 @@ def compare(args, port, ref):
             say(finite and wrong.mean() <= args.history_off and deep.mean() <= args.history_off,
                 "%-10s history %d: colours off %.4f%% (mean %.5f), depth off %.4f%%%s" % (
                     name, i, 100 * wrong.mean(), np.abs(a - b).mean(), 100 * deep.mean(), "" if finite else ", NOT FINITE"))
-        a, b = (load("%s/%s_mask.bin" % (x, name), y["taa reactive mask"][0], 1, "u1") for x, y in ((port, here), (ref, there)))
-        if a is not None and b is not None and a.shape >= b.shape:
+        a = load("%s/%s_mask.bin" % (port, name), here["scene depth/stencil" if raw else "taa reactive mask"][0], 1, "u1")
+        if raw and a is not None:
+            a = ((a & 6) != 0).astype(np.uint8) * 255
+        b = load("%s/%s_mask.bin" % (ref, name), there["taa reactive mask"][0], 1, "u1")
+        if a is not None and b is not None and a.shape[0] >= b.shape[0] and a.shape[1] >= b.shape[1]:
             a = a[:b.shape[0], :b.shape[1]]
             say((a != b).mean() <= args.off, "%-10s mask: %d reactive, %d off" % (name, (b > 0).sum(), (a != b).sum()))
         else:

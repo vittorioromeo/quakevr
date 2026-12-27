@@ -324,7 +324,7 @@ typedef struct
 	r_view_t *v;
 	bool	  has[HAS_COUNT];
 	uint32_t  want, real; // bits of r_between_t: what comes between, and what of it is a hook's work and not the test's
-	bool	  foam, late, oit, wash, motion1x;
+	bool	  foam, late, oit, wash, motion1x, sampleScene;
 	qvk_image motionms;
 	// the walk's own
 	bool	 counting, open, depthread; // depthread: the scene's next pass reads its depth and doesn't write it
@@ -570,7 +570,15 @@ static void Translucent (walk_t *w)
 	}
 	if (w->c)
 	{
-		qvk_set_view (w->c, &v->set);
+		if (w->sampleScene)
+		{
+			// Only OIT reads the scene here. The next scene pass writes it again.
+			qvk_view view = v->set;
+			view.image[QVK_VI_OPAQUE_SCENE] = qvk_sample (v->scene, QVK_LINEAR);
+			qvk_set_view (w->c, &view);
+		}
+		else
+			qvk_set_view (w->c, &v->set);
 		R_HOOKS_OIT (DRAW)
 		Mark (w->c, v, R_MARK_OIT, 0);
 		R_EndPass (w->c);
@@ -604,7 +612,8 @@ static void Walk (walk_t *w, bool counting)
 	Scene (w, "opaque liquids");
 	R_HOOKS_LIQUID (DRAW)
 	Between (w, R_IN_DISTANCES);
-	Between (w, R_IN_OPAQUE);
+	if (!w->sampleScene)
+		Between (w, R_IN_OPAQUE);
 	if (!w->late)
 		OfDistances (w);
 	if (w->oit)
@@ -758,6 +767,8 @@ static void DrawView (r_view_t *v)
 	}
 
 	s = SidesOf (v);
+	// Single-sample refraction can read the scene while OIT writes accum and reveal.
+	w.sampleScene = v->wants_opaque && v->oit && v->samples == 1 && !r_passtest;
 	if (w.oit)
 	{
 		v->accum = Side (s, SIDE_ACCUM, "oit accum", QVK_RGBA16F, 1, v->samples, 0);
@@ -765,7 +776,7 @@ static void DrawView (r_view_t *v)
 	}
 	if (w.foam || w.late || w.want >> R_IN_DISTANCES & 1)
 		v->distances = Side (s, SIDE_DISTANCES, "vr scene distances", QVK_R32F, 2, 1, 0);
-	if (w.want >> R_IN_OPAQUE & 1)
+	if (!w.sampleScene && (w.want >> R_IN_OPAQUE & 1))
 		v->opaque = Side (s, SIDE_OPAQUE, "vr opaque scene", qvk_image_info (v->scene)->format, 1, 1, QVK_COPIED);
 	if (w.want >> R_IN_HALFSUN & 1)
 		v->halfsun = Side (s, SIDE_HALFSUN, "vr sun volume half", QVK_RGBA16F, 2, 1, 0);

@@ -11,14 +11,14 @@ QVR_BLOCK
 	QVR_TEX SceneColor_;
 	QVR_TEX SceneDepth_;
 	QVR_TEX Motion_;    // xy the motion, z the depth it was written at, w the stamp (+ 0.5: a liquid)
-	QVR_TEX Mask_;      // the reactive mask (stencil bits 2, 4)
+	QVR_TEX Stencil_;   // reactive pixels, as in mask.comp
 	QVR_TEX History_;   // the previous frame's result (linear filtered)
 	QVR_TEX PrevDepth_; // the previous frame's distances along the view
 };
 #define SceneColor QVR_ARRAY(SceneColor_)
 #define SceneDepth QVR_ARRAY(SceneDepth_)
 #define Motion QVR_ARRAY(Motion_)
-#define Mask QVR_2D(Mask_)
+#define Stencil QVR_U2D(Stencil_)
 #define History QVR_2D(History_)
 #define PrevDepth QVR_2D(PrevDepth_)
 QVR_STORE(0, rgba16f) writeonly image2D HistoryOut;
@@ -149,7 +149,7 @@ void Resolve(ivec2 p, ivec2 size, vec2 texel)
         float far = max(max(q4.x, q4.y), max(max(q4.z, q4.w), 0.0));
         rejected = far < pw * (obj > 0.5 ? 0.9 : 0.97) - 1.0;
     }
-    float mask = texelFetch(Mask, p, 0).r;
+    float mask = (texelFetch(Stencil, p, 0).r & 6u) != 0u ? 1.0 : 0.0;
     float reactive = max(mask, obj > 1.5 ? 0.5 : 0.0);
 
     if (Mode == 0)

@@ -551,11 +551,17 @@ void endEye()
     temporalState.eyeActive = false;
 }
 
+// TAA reads the stencil during resolve. Only the DLSS input requires a separate R8 image.
+[[nodiscard]] qvk_tex reactiveStencil(const r_view_t& v)
+{
+    const qvk_view_of stencil{.layers = 1, .aspect = QVK_ASPECT_STENCIL};
+    return qvk_sample_part(v.depth1x, QVK_NEAREST, &stencil);
+}
+
 qvk_image reactiveMask(const r_view_t& v)
 {
     const qvk_image_desc     targets = *qvk_image_info(v.depth1x); // (kept: a later create may be given its place)
-    const qvk_view_of        stencil{.layers = 1, .aspect = QVK_ASPECT_STENCIL};
-    const qvk_block_taa_mask block{.Stencil_ = qvk_sample_part(v.depth1x, QVK_NEAREST, &stencil)};
+    const qvk_block_taa_mask block{.Stencil_ = reactiveStencil(v)};
     ensureImage(shared.mask, "taa reactive mask", QVK_R8, targets.width, targets.height);
     shared.maskUsed = qvk_frame_number();
     const qvk_bind_image    out{.slot = 3, .image = shared.mask};
@@ -723,7 +729,6 @@ void keep(EyeState& e)
 [[nodiscard]] qvk_image resolvePass(const r_view_t& v, EyeState& e, const float inverse[16], int mode, bool reset)
 {
     const qvk_image_desc targets = *qvk_image_info(v.composite);
-    const qvk_image      mask    = reactiveMask(v);
     const int            next    = e.cur ^ 1;
     if (mode != 0)
     {
@@ -742,7 +747,7 @@ void keep(EyeState& e)
         .SceneColor_ = qvk_sample(v.composite, QVK_NEAREST),
         .SceneDepth_ = qvk_sample(v.depth1x, QVK_NEAREST),
         .Motion_     = qvk_sample(v.motion, QVK_NEAREST),
-        .Mask_       = qvk_sample(mask, QVK_NEAREST),
+        .Stencil_    = reactiveStencil(v),
         .History_    = qvk_sample(e.history[e.cur], QVK_LINEAR),
         .PrevDepth_  = qvk_sample(e.depth[e.cur], QVK_NEAREST),
     };
