@@ -93,8 +93,9 @@ def block_frames(live=False, hz=None):
 
 def script(scenes, preset, *, live=False, hz=None):
     s = ["vr_debug_head_pose 2;vr_debug_hands_front 1;" + ("vr_fixed_frames 0;" + VIEW if live else STILL)]
-    if live or hz:
-        s.append("vr_preset_revert_fps 0")  # Disable automatic rollback before picking a preset.
+    # A cold pipeline cache can trip the preset safeguard during loading, even
+    # before the first timed block. Keep the requested settings for this launch.
+    s.append("vr_preset_revert_fps 0")
     with open(preset, encoding="utf-8") as f:
         for line in f:
             for cmd in line.partition("//")[0].strip().split(";"):
@@ -361,7 +362,20 @@ def scene_rates(cols, blocks, scene):
         result["XR skips"] = int(sum(missed))
     if scales and min(scales) > 0:
         result["scale"] = statistics.median(scales)
+        if min(scales) != max(scales):
+            result["scale range"] = f"{min(scales):g}..{max(scales):g}"
     return result
+
+
+def mode_warning(v, scene, mode):
+    warning = rate_warning(v, mode.get("hz"))
+    if warning or mode.get("live") or scene not in SCENES or "scale" not in v:
+        return warning
+    expected = SCENES[scene][0]
+    if v["scale"] != expected or "scale range" in v:
+        actual = v.get("scale range", v["scale"])
+        return f"requested fixed scale {expected}, measured {actual}"
+    return ""
 
 
 def rate_warning(v, hz):
@@ -563,7 +577,7 @@ def run(a):
                         metrics = JUDGED + ("runtime GPU",) + RATES
                         figures = "  ".join(f"{m} {v[m]:.2f}" if m in v else f"{m} MISSING" for m in metrics)
                         print(f"    {s:6} {figures}  {v['note']}", flush=True)
-                        warning = rate_warning(v, mode.get("hz"))
+                        warning = mode_warning(v, s, mode)
                         if warning:
                             print(f"    WARNING {s}: {warning}", flush=True)
                     with open(out + "/build.json", "w") as f:
@@ -609,7 +623,7 @@ def load(label):
                     got[s].update(scene_rates(cols, blocks, s))
             for s in about["_scenes"]:
                 v = got.get(s, {})
-                warning = rate_warning(v, build.get("hz"))
+                warning = mode_warning(v, s, build)
                 if warning:
                     strange.append(f"{k}_{n} {s}: {warning}")
                 notes += [f"{k}_{n} {s}: {v['note']}"] if "note" in v else []

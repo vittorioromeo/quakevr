@@ -27,6 +27,7 @@ class QuestTiming(unittest.TestCase):
 
         frozen = ab.script(scenes, preset).splitlines()
         self.assertIn("vr_fixed_frames 1", frozen)
+        self.assertLess(frozen.index("vr_preset_revert_fps 0"), frozen.index("vr_perf_record 1"))
         self.assertIn("vr_dynres 0", frozen)
         self.assertEqual(frozen.count("pause"), len(scenes))
 
@@ -35,12 +36,23 @@ class QuestTiming(unittest.TestCase):
         data = {"hub_0": [["11.111", "10", "0.75", "0"], ["11.111", "20", "0.65", "1"]],
                 "hub_1": [["8.333", "30", "0.75", "2"]], "fight_0": [["8.333", "10", "0.5", "3"]]}
         stats = ab.scene_rates(cols, data, "hub")
-        self.assertEqual(stats, {"app fps": 50.0, "display Hz": 90, "scale": 0.75, "XR skips": 3, "Hz range": "90..120"})
+        self.assertEqual(stats, {"app fps": 50.0, "display Hz": 90, "scale": 0.75, "scale range": "0.65..0.75",
+                                 "XR skips": 3, "Hz range": "90..120"})
         self.assertTrue(ab.rate_warning(stats, 90))
         self.assertFalse(ab.rate_warning(stats, None))
         self.assertEqual(ab.scene_rates({}, data, "hub"), {})
         data["hub_0"][0][3] = ""
         self.assertNotIn("XR skips", ab.scene_rates(cols, data, "hub"))
+
+    def test_fixed_scale(self):
+        # A median alone hides a short rollback to the preset scale.
+        mixed = ab.scene_rates({"scale": 0}, {"magna_0": [["0.55"], ["0.9"], ["0.55"]]}, "magna")
+        self.assertEqual(mixed["scale"], 0.55)
+        self.assertIn("0.55..0.9", ab.mode_warning(mixed, "magna", {}))
+        self.assertTrue(ab.mode_warning({"scale": 0.9}, "magna", {}))
+        self.assertFalse(ab.mode_warning({"scale": 0.55}, "magna", {}))
+        self.assertFalse(ab.mode_warning(mixed, "magna", {"live": True}))
+        self.assertFalse(ab.mode_warning({}, "magna", {}))  # Old recorder with no scale column.
 
     def test_resume(self):
         modes = [{}, {"pin": True}, {"live": True}, {"hz": 90}, {"live": True, "hz": 90}, {"live": True, "hz": 120}]
