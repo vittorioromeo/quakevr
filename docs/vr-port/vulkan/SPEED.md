@@ -150,3 +150,37 @@ The reference and both Vulkan paths produced identical first mip levels for a 1,
 The tiled mobile path also rejected the preset screens' own motion. It recorded the depth of a second draw with an offset for D32. The D24 projection clamps the near plane at one unit. Matching the slope to that projection and dropping the constant D24 offset restored the motion. One motion sample and one unrelated depth sample out of 65,536 still differ in the desktop mobile emulation. The desktop VR, desktop mobile and flat-screen temporal checks pass with their original tolerances. The mobile check is a comparison of submitted images. Only a hardware session can verify what a player sees with runtime-generated frames.
 
 A follow-up trial deferred draining the recording thread when the driver had already accepted the older signal needed by a frame slot. In three unprofiled runs per build, the dense particle frame median fell 3.27 → 3.16, but its p99 rose 6.75 → 7.02 and combat p99 rose 6.67 → 6.84. We removed this trial. The tested game retains the explicit drain when a wait is needed.
+
+## Using less memory and avoiding repeat work
+
+The Windows startup list has 9 immediate and 1,048 deferred pipeline entries in the measured run. Copying a line used to scan the entire rest of the file for its length. Limiting the copy to the line removed about 686 MB of repeated reads. It reduced the measured time in that function from 44 to 3.1 ms. The two sets of pipeline entries stayed the same.
+
+For sequential stereo views, the second eye reuses the first eye's motion image and resolved depth. The temporal and SpaceWarp passes consume those inputs within one eye. History images and the final color stay separate. A 1680 × 1760 RGBA32F motion image is 45.1 MiB. Since temporal rendering disables eye MSAA, this estimate counts no extra saving for resolved depth. Both the stereo and flat temporal comparisons passed. The reference binary now sees the same map directories as the Vulkan build. The older GL tree's test hall had different geometry and entity numbering.
+
+On Android a loading picture can allocate a swapchain and a full-size window texture before OpenXR takes over. The renderer releases them while the headset owns presentation and retains the surface. The self-test suspends twice and then presents again. In four alternating launches on Quest 3 (`s27hide`), Android reported the following means in MiB after the timed blocks. Graphics memory contributes to process PSS, so the two savings must not be added.
+
+| Scene | Graphics before → after | Process PSS before → after |
+| --- | ---: | ---: |
+| Hub | 1,209.1 → 1,157.8 | 2,423.9 → 2,357.5 |
+| ad_magna | 1,356.8 → 1,277.8 | 2,861.9 → 2,791.2 |
+
+## Culling on large maps
+
+Each group of 64 moving brush models now has one X and one Y index. A downward shadow trace visits the candidates common to both bands, in the same order as before, using the same inclusive box and hull tests. A test build also ran the exhaustive scan for each trace on ad_magna and ad_tfuma. The logged checkpoints cover 180,002 matching traces, including hit fractions, planes and endpoints. The two scans considered 22,218,374 box tests. The index passed 176,417 candidates on to the box test.
+
+Widening the software occlusion buffer from 256 to 384 columns costs up to 144 KiB per eye plus tile metadata. The tests compared 82 still and 34 moving views with the cull disabled, including carved holes and reappearance. With detailed profiling on, three alternating Windows runs per build (`wideD`, 900 frames each) gave these frame medians in ms.
+
+| Scene | 256 columns | 384 columns |
+| --- | ---: | ---: |
+| ad_tears | 2.837 | 2.728 |
+| ad_sepulcher | 2.837 | 2.804 |
+| 48 combatants | 4.451 | 4.455 |
+| Combined | 9.986 | 9.992 |
+
+In the combined Quest 3 test at 90 Hz and 0.75× (`s27wide90`), the first ad_magna baseline included time at a lower CPU frequency. Restricting the comparison to launches at 2361/492 MHz, CPU/GPU medians for the baseline were 11.35/7.67 ms and for the two new runs 10.80/7.40 and 10.77/7.31. App rates were 81.88, 84.90 and 85.96 fps. These are frozen views, with the non-LTO build. The baseline has too few matched runs to infer a reliable change in missed intervals.
+
+## Optional NIS scaling on Quest
+
+The shader list had restricted NIS to desktop even though the headset could request it. The mobile program now uses 32 × 12 blocks to fit in 16 KiB of workgroup memory. Signed tile origins preserve the filter border. Surplus invocations stop after the last group barrier. The desktop still uses 32 × 24. A desktop test that dispatched each kernel at the same resolution found six pixels with a one-step color difference in a 960 × 540 capture. Both passed the sharpness, HUD and scale tests.
+
+On Quest 3 the first working version with variable-index loops was extremely slow. In the short e1m1 check at 0.6×, expanding the fixed filter taps reduced median GPU span from 295.87 ms at 640 MHz to 12.69 ms at 492 MHz. App fps went from 3.37 to 71.40 at a 72 Hz target (`s27nisq3` and `s27nisq2`). The reference here is the looped Vulkan kernel. No default setting changed. Captures at 0.4×, 0.5×, 0.6×, 0.75×, 0.9×, 0.99× and native had both eyes present. Outside the NIS range the renderer retains its existing fallback.
