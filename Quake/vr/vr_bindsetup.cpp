@@ -2623,7 +2623,7 @@ namespace qvr::bindsetup
 void worldDraw(float x, float y, bool pointing, bool held, float (&transform)[4], float (&box)[4])
 {
     const WorldScreenScope scope{x, y, pointing, held};
-    GL_SetCanvas(CANVAS_MENU);
+    Draw_SetCanvas(CANVAS_MENU);
     drawScreen();
     drawtransform_t t{};
     Draw_GetCanvasTransform(CANVAS_MENU, &t);

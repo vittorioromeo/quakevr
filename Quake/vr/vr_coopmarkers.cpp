@@ -340,10 +340,10 @@ void flatLabel(const glm::vec2& centre,
     {
         flatIcon(glm::vec2{x0, y0 + (h - iconTall(cs)) * 0.5f}, iconTall(cs), scheme, rgb, alpha);
     }
-    GL_PushCanvasColor(rgb.r, rgb.g, rgb.b, alpha);
+    Draw_PushCanvasColor(rgb.r, rgb.g, rgb.b, alpha);
     Draw_StringEx(x0 + wi + (wt - wn) * 0.5f, y0, cs, name);
     Draw_StringEx(x0 + wi + (wt - wd) * 0.5f, y0 + cs * 1.2f, ds, dist);
-    GL_PopCanvasColor();
+    Draw_PopCanvasColor();
 }
 
 } // namespace
@@ -367,7 +367,7 @@ extern "C" void VR_CoopMarkersDraw(void)
     {
         return;
     }
-    GL_SetCanvas(CANVAS_DEFAULT);
+    Draw_SetCanvas(CANVAS_DEFAULT);
     // The view's rectangle in the canvas (the tile's gui pixels; r_refdef.vrect is in its GL pixels).
     const float     kx = static_cast<float>(vid.guiwidth) / static_cast<float>(za::max(1, glwidth));
     const float     ky = static_cast<float>(vid.guiheight) / static_cast<float>(za::max(1, glheight));

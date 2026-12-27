@@ -215,7 +215,7 @@ void draw(const SeatCtx& ctx)
         keys += va("%s: %s", jumpKey(ctx).cStr(), slot >= 0 ? "fly freely" : "watch a teammate");
     }
 
-    GL_SetCanvas(CANVAS_DEFAULT);
+    Draw_SetCanvas(CANVAS_DEFAULT);
     const float kx     = static_cast<float>(vid.guiwidth) / static_cast<float>(za::max(1, glwidth));
     const float ky     = static_cast<float>(vid.guiheight) / static_cast<float>(za::max(1, glheight));
     const float width  = view->vrect.width * kx;
@@ -230,9 +230,9 @@ void draw(const SeatCtx& ctx)
     const float black[3]{0.f, 0.f, 0.f};
     Draw_FillEx(middle - w * 0.5f - cs, top - cs * 0.5f, w + cs * 2.f, cs * (keys.empty() ? 2.f : 3.5f), black, 0.45f);
     Draw_StringEx(middle - static_cast<float>(who.size()) * cs * 0.5f, top, cs, who.cStr());
-    GL_PushCanvasColor(1.f, 1.f, 1.f, 0.75f);
+    Draw_PushCanvasColor(1.f, 1.f, 1.f, 0.75f);
     Draw_StringEx(middle - static_cast<float>(keys.size()) * cs * 0.5f, top + cs * 1.5f, cs, keys.cStr());
-    GL_PopCanvasColor();
+    Draw_PopCanvasColor();
 }
 
 } // namespace qvr::fallencam

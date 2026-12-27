@@ -2177,10 +2177,10 @@ static vec4_t cached_blendcolor;
 
 /*
 ================
-GLPalette_InvalidateRemapped
+RPalette_InvalidateRemapped
 ================
 */
-static void GLPalette_InvalidateRemapped (void)
+static void RPalette_InvalidateRemapped (void)
 {
 	int i;
 	cached_gamma = -1.f;
@@ -2191,10 +2191,10 @@ static void GLPalette_InvalidateRemapped (void)
 
 /*
 ================
-GLPalette_DeleteResources
+RPalette_DeleteResources
 ================
 */
-void GLPalette_DeleteResources (void)
+void RPalette_DeleteResources (void)
 {
 	gl_palette_lut = 0;
 	qvk_image_destroy (&palette_lut);
@@ -2204,10 +2204,10 @@ void GLPalette_DeleteResources (void)
 
 /*
 ================
-GLPalette_CreateResources
+RPalette_CreateResources
 ================
 */
-void GLPalette_CreateResources (void)
+void RPalette_CreateResources (void)
 {
 	const qvk_image_desc desc = {.name = "palette lut", .format = QVK_R8UI, .kind = QVK_3D, .width = 128, .height = 128, .depth = 128, .use = QVK_STORED};
 
@@ -2218,25 +2218,25 @@ void GLPalette_CreateResources (void)
 
 	memset (cached_palette, 0, sizeof (cached_palette));
 	cached_softemu_metric = SOFTEMU_METRIC_INVALID;
-	GLPalette_InvalidateRemapped ();
+	RPalette_InvalidateRemapped ();
 }
 
 /*
 ================
-GLPalette_Range -- the 256 colours GLPalette_Postprocess chose, for a shader's PaletteBuffer
+RPalette_Range -- the 256 colours RPalette_Postprocess chose, for a shader's PaletteBuffer
 ================
 */
-qvk_range GLPalette_Range (int palette)
+qvk_range RPalette_Range (int palette)
 {
 	return qvk_all (palette_buffer[palette ? 1 : 0]);
 }
 
 /*
 ================
-GLPalette_UpdateLookupTable
+RPalette_UpdateLookupTable
 ================
 */
-void GLPalette_UpdateLookupTable (void)
+void RPalette_UpdateLookupTable (void)
 {
 	softemu_metric_t metric;
 	qvk_cmd *c;
@@ -2265,7 +2265,7 @@ void GLPalette_UpdateLookupTable (void)
 
 	cached_softemu_metric = metric;
 	memcpy (cached_palette, d_8to24table, sizeof (cached_palette));
-	GLPalette_InvalidateRemapped ();
+	RPalette_InvalidateRemapped ();
 
 	qvk_buffer_write (palette_buffer[0], 0, d_8to24table, sizeof (d_8to24table));
 	c = qvk_stream_cmd (QVK_BEFORE);
@@ -2286,16 +2286,16 @@ void GLPalette_UpdateLookupTable (void)
 
 /*
 ================
-GLPalette_Postprocess
+RPalette_Postprocess
 
 Applies viewblend, gamma, and contrast if needed
 
-Returns index of palette buffer to use (GLPalette_Range):
+Returns index of palette buffer to use (RPalette_Range):
 0 = original palette
 1 = postprocessed palette
 ================
 */
-int GLPalette_Postprocess (void)
+int RPalette_Postprocess (void)
 {
 	const float *blend;
 

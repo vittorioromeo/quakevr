@@ -748,7 +748,7 @@ void drawFlash()
         return;
     }
     static constexpr float white[3] = {1.f, 1.f, 1.f};
-    GL_SetCanvas(CANVAS_DEFAULT);
+    Draw_SetCanvas(CANVAS_DEFAULT);
     Draw_FillEx(0.f, 0.f, static_cast<float>(vid.width), static_cast<float>(vid.height), white, 1.f);
 }
 

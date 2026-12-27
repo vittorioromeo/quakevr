@@ -666,7 +666,7 @@ LookCheck lookCheck(int kind, int slot, int num)
                                sizeof(unsigned short) * static_cast<za::SizeT>(h[0]->numindexes));
     if (out.triangles)
     {
-        // (the .mdl's texture places as gl_mesh.c's GLMesh_LoadVertexBuffer makes them, in texels)
+        // (the .mdl's texture places as gl_mesh.c's RMesh_LoadVertexBuffer makes them, in texels)
         const auto* desc = reinterpret_cast<const aliasmesh_t*>(reinterpret_cast<const byte*>(h[0]) + h[0]->meshdesc);
         const auto* v    = reinterpret_cast<const iqmvert_t*>(reinterpret_cast<const byte*>(h[1]) + h[1]->vertexes);
         const float padW = static_cast<float>(TexMgr_PadConditional(h[0]->skinwidth)),

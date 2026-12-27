@@ -209,7 +209,7 @@ void R_WorldLitLeavesBuild (void)
 		if (!r_litsurftex)
 			Sys_Error ("R_WorldLitLeavesBuild: out of memory (%d surfaces)", r_litsurfcap);
 	}
-	texidx = (int *) malloc (sizeof (texidx[0]) * q_max (cl.worldmodel->numtextures, 1)); // (as GL_BuildBModelMarkBuffers' texidx)
+	texidx = (int *) malloc (sizeof (texidx[0]) * q_max (cl.worldmodel->numtextures, 1)); // (as R_BuildBModelMarkBuffers' texidx)
 	if (!texidx)
 		Sys_Error ("R_WorldLitLeavesBuild: out of memory (%d textures)", cl.worldmodel->numtextures);
 	for (i = 0; i < cl.worldmodel->numtextures; i++)

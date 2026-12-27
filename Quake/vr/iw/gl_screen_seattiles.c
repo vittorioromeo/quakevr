@@ -13,7 +13,7 @@ glheight, vid's sizes): the view, the refdef, the status bar and the crosshair a
 them out in the window. One seat: the whole window, the frame drawn as it always was.
 ==================
 */
-static vrect_t scr_window; // seat-shared: the window this frame (GL_BeginRendering's; the tiles' parent while a seat's pass shrinks glwidth)
+static vrect_t scr_window; // seat-shared: the window this frame (VID_BeginRendering's; the tiles' parent while a seat's pass shrinks glwidth)
 
 void SCR_SeatWindow (vrect_t *out)
 {
@@ -236,7 +236,7 @@ static const int scr_markerat = 20; // the marker's middle, in the tile's canvas
 
 static void SCR_DrawSeatMarker (int seat)
 {
-	GL_SetCanvas (CANVAS_DEFAULT);
+	Draw_SetCanvas (CANVAS_DEFAULT);
 	Draw_FillEx (scr_markerat - 12, scr_markerat - 12, 24, 24, scr_seatcolors[seat], 1.f);
 	Draw_String (scr_markerat + 18, scr_markerat - 4, va ("seat %d", seat + 1));
 }

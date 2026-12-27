@@ -663,7 +663,7 @@ int dropdown(Ui& ui, const Rect& r, const char* label, const char* const* labels
     {
         if (!enabled)
         {
-            GL_PushCanvasColor(1.f, 1.f, 1.f, 0.4f);
+            Draw_PushCanvasColor(1.f, 1.f, 1.f, 0.4f);
         }
         text(r.x0 + 2.f, r.cy() - 3.f, 6.f, label, true);
         const bool hover = enabled && hovering(box);
@@ -678,7 +678,7 @@ int dropdown(Ui& ui, const Rect& r, const char* label, const char* const* labels
         line(p, cx, cy + 1.5f, cx + 3.f, cy - 1.5f, 1.f, c);
         if (!enabled)
         {
-            GL_PopCanvasColor();
+            Draw_PopCanvasColor();
         }
     }
     return picked;
@@ -892,7 +892,7 @@ bool thumbTile(Ui& ui, const Rect& r, int entry)
     {
         if (!available)
         {
-            GL_PushCanvasColor(1.f, 1.f, 1.f, 0.4f);
+            Draw_PushCanvasColor(1.f, 1.f, 1.f, 0.4f);
         } // AD support
         const bool chosen = available && toolgun::selectedSpawnable() == entry; // AD support
         const bool hover  = available && hovering(r);                           // AD support
@@ -935,7 +935,7 @@ bool thumbTile(Ui& ui, const Rect& r, int entry)
     }
     if (ui.mode == Mode::Draw && !available)
     {
-        GL_PopCanvasColor();
+        Draw_PopCanvasColor();
     } // AD support
     return clicked;
 }

@@ -326,9 +326,9 @@ static void SCR_DrawCenterStringBG (seathud_t *hud, int y, float alpha) // QVR: 
 	case 1:
 		len = (hud->center_maxcols + 3) & ~1; // QVR: splitscreen: the seat's HUD (seathud_t)
 		x = (320 - len * 8) / 2;
-		GL_PushCanvasColor (1.f, 1.f, 1.f, alpha * scr_menubgalpha.value);
+		Draw_PushCanvasColor (1.f, 1.f, 1.f, alpha * scr_menubgalpha.value); // QVR: Vulkan canvas state
 		M_DrawTextBox (x - 8, y - 12, len, lines + 1);
-		GL_PopCanvasColor ();
+		Draw_PopCanvasColor (); // QVR: Vulkan canvas state
 		break;
 
 	case 2:
@@ -364,7 +364,7 @@ static void SCR_DrawCenterString (seathud_t *hud) //actually do the drawing
 	int		capx; // QVR: keycaps: the cap's left (its start mark's), -1 none
 	float	alpha, forcedalpha;
 
-	GL_SetCanvas (CANVAS_MENU); //johnfitz
+	Draw_SetCanvas (CANVAS_MENU); //johnfitz // QVR: Vulkan canvas state
 
 // the finale prints the characters one at a time
 	if (cl.intermission)
@@ -382,7 +382,7 @@ static void SCR_DrawCenterString (seathud_t *hud) //actually do the drawing
 	if (M_ForcedCenterPrint (&forcedalpha))
 		alpha *= forcedalpha * forcedalpha;
 
-	GL_PushCanvasColor (1.f, 1.f, 1.f, alpha);
+	Draw_PushCanvasColor (1.f, 1.f, 1.f, alpha); // QVR: Vulkan canvas state
 
 	hud->erase_center = 0; // QVR: splitscreen: the seat's HUD (seathud_t)
 	start = hud->centerstring;
@@ -440,7 +440,7 @@ static void SCR_DrawCenterString (seathud_t *hud) //actually do the drawing
 		start++;		// skip the \n
 	} while (1);
 
-	GL_PopCanvasColor ();
+	Draw_PopCanvasColor (); // QVR: Vulkan canvas state
 }
 
 // QVR: a centre print shown `seconds` at least (QC viewmessage without a headset: vr_worldtext.cpp).
@@ -910,14 +910,14 @@ static void SCR_DrawFPS (void)
 			x = 320 - 16 - (strlen(st)<<3);
 			y = 8;
 			if (SCR_IsClockVisible ()) y += 8; //make room for clock
-			GL_SetCanvas (CANVAS_TOPRIGHT);
+			Draw_SetCanvas (CANVAS_TOPRIGHT); // QVR: Vulkan canvas state
 		}
 		else
 		{
 			x = 320 - (strlen(st)<<3);
 			y = 200 - 8;
 			if (SCR_IsClockVisible ()) y -= 8; //make room for clock
-			GL_SetCanvas (CANVAS_BOTTOMRIGHT);
+			Draw_SetCanvas (CANVAS_BOTTOMRIGHT); // QVR: Vulkan canvas state
 		}
 		Draw_String (x, y, st);
 		scr_tileclear_updates = 0;
@@ -963,7 +963,7 @@ static void SCR_DrawSpeed (void)
 			char str[12];
 
 			sprintf (str, "%d", (int) display_speed);
-			GL_SetCanvas (CANVAS_CROSSHAIR);
+			Draw_SetCanvas (CANVAS_CROSSHAIR); // QVR: Vulkan canvas state
 			y = CLAMP (glcanvas.top, 4.f + scr_showspeed_ofs.value, glcanvas.bottom - 8.f);
 			Draw_String (-(int)strlen(str)*4, y, str);
 		}
@@ -1001,12 +1001,12 @@ static void SCR_DrawClock (void)
 	//draw it
 	if (hudstyle == HUD_CLASSIC)
 	{
-		GL_SetCanvas (CANVAS_BOTTOMRIGHT);
+		Draw_SetCanvas (CANVAS_BOTTOMRIGHT); // QVR: Vulkan canvas state
 		Draw_String (320 - (strlen(str)<<3), 200 - 8, str);
 	}
 	else
 	{
-		GL_SetCanvas (CANVAS_TOPRIGHT);
+		Draw_SetCanvas (CANVAS_TOPRIGHT); // QVR: Vulkan canvas state
 		Draw_String (320 - 16 - (strlen(str)<<3), 8, str);
 	}
 
@@ -1077,20 +1077,20 @@ static void SCR_DrawDemoControls (void)
 
 	if (cl.intermission)
 	{
-		GL_SetCanvas (CANVAS_MENU);
+		Draw_SetCanvas (CANVAS_MENU); // QVR: Vulkan canvas state
 		y = LERP (glcanvas.bottom, glcanvas.top, 0.125f) + 8;
 	}
 	else
 	{
-		GL_SetCanvas (CANVAS_SBAR);
+		Draw_SetCanvas (CANVAS_SBAR); // QVR: Vulkan canvas state
 		y = glcanvas.bottom - 68;
 	}
 	x = (glcanvas.left + glcanvas.right) / 2 - TIMEBAR_CHARS / 2 * 8;
 
 	// Draw status box background
-	GL_SetCanvasColor (1.f, 1.f, 1.f, scr_sbaralpha.value);
+	Draw_SetCanvasColor (1.f, 1.f, 1.f, scr_sbaralpha.value); // QVR: Vulkan canvas state
 	M_DrawTextBox (x - 8, y - 8, TIMEBAR_CHARS, 1);
-	GL_SetCanvasColor (1.f, 1.f, 1.f, 1.f);
+	Draw_SetCanvasColor (1.f, 1.f, 1.f, 1.f); // QVR: Vulkan canvas state
 
 	// Print playback status on the left (paused/playing/fast-forward/rewind)
 	// Note: character #13 works well as a forward symbol, but Alkaline 1.2 changes it to a disk.
@@ -1142,9 +1142,9 @@ static void SCR_DrawDemoControls (void)
 	len = strlen (str);
 	// M_DrawTextBox effectively rounds width up to a multiple of 2,
 	// so if our length is odd we pad by half a character on each side
-	GL_SetCanvasColor (1.f, 1.f, 1.f, scr_sbaralpha.value);
+	Draw_SetCanvasColor (1.f, 1.f, 1.f, scr_sbaralpha.value); // QVR: Vulkan canvas state
 	M_DrawTextBox (x - 8 - (len & 1) * 8 / 2, y - 8, len + (len & 1), 1);
-	GL_SetCanvasColor (1.f, 1.f, 1.f, 1.f);
+	Draw_SetCanvasColor (1.f, 1.f, 1.f, 1.f); // QVR: Vulkan canvas state
 	Draw_String (x, y, str);
 }
 
@@ -1162,7 +1162,7 @@ static void SCR_DrawDevStats (void)
 	if (!devstats.value)
 		return;
 
-	GL_SetCanvas (CANVAS_BOTTOMLEFT);
+	Draw_SetCanvas (CANVAS_BOTTOMLEFT); // QVR: Vulkan canvas state
 
 	Draw_Fill (x, y*8, 21*8, 10*8, 0, 0.5); //dark rectangle
 
@@ -1219,7 +1219,7 @@ static void SCR_DrawTurtle (void)
 	if (count < 3)
 		return;
 
-	GL_SetCanvas (CANVAS_DEFAULT); //johnfitz
+	Draw_SetCanvas (CANVAS_DEFAULT); //johnfitz // QVR: Vulkan canvas state
 
 	Draw_Pic (V_SeatView ()->viewrect.x, V_SeatView ()->viewrect.y, scr_turtle); // QVR: the seat's view
 }
@@ -1236,7 +1236,7 @@ static void SCR_DrawNet (void)
 	if (cls.demoplayback)
 		return;
 
-	GL_SetCanvas (CANVAS_DEFAULT); //johnfitz
+	Draw_SetCanvas (CANVAS_DEFAULT); //johnfitz // QVR: Vulkan canvas state
 
 	Draw_Pic (V_SeatView ()->viewrect.x+64, V_SeatView ()->viewrect.y, scr_net); // QVR: the seat's view
 }
@@ -1267,15 +1267,15 @@ static void SCR_DrawPause (void)
 	else
 		alpha = 1.f;
 
-	GL_SetCanvas (CANVAS_MENU); //johnfitz
-	GL_PushCanvasColor (1.f, 1.f, 1.f, alpha);
+	Draw_SetCanvas (CANVAS_MENU); //johnfitz
+	Draw_PushCanvasColor (1.f, 1.f, 1.f, alpha);
 	recolor = Draw_SetMenuRecolor (true); // QVR: in the menus' red
 
 	pic = Draw_CachePic ("gfx/pause.lmp");
 	Draw_Pic ( (320 - pic->width)/2, (240 - 48 - pic->height)/2, pic); //johnfitz -- stretched menus
 
 	Draw_SetMenuRecolor (recolor); // QVR
-	GL_PopCanvasColor ();
+	Draw_PopCanvasColor ();
 
 	scr_tileclear_updates = 0; //johnfitz
 }
@@ -1293,7 +1293,7 @@ static void SCR_DrawLoading (void)
 	if (!scr_drawloading)
 		return;
 
-	GL_SetCanvas (CANVAS_MENU); //johnfitz
+	Draw_SetCanvas (CANVAS_MENU); //johnfitz
 	recolor = Draw_SetMenuRecolor (true); // QVR: in the menus' red
 
 	pic = Draw_CachePic ("gfx/loading.lmp");
@@ -1315,7 +1315,7 @@ static void SCR_DrawSaving (void)
 	if (!Host_IsSaving ())
 		return;
 
-	GL_SetCanvas (CANVAS_TOPRIGHT);
+	Draw_SetCanvas (CANVAS_TOPRIGHT); // QVR: Vulkan canvas state
 
 	x = 320 - 16 - draw_disc->width;
 	y = 8;
@@ -1343,7 +1343,7 @@ static void SCR_DrawCrosshair (void)
 	if (VR_FlatXhairOn ()) // QVR: flatscreen play's visor crosshair instead (vr/vr_flatxhair.cpp)
 		return;
 
-	GL_SetCanvas (CANVAS_CROSSHAIR);
+	Draw_SetCanvas (CANVAS_CROSSHAIR);
 	// QVR BEGIN: the flatscreen ironsight's picture moved on the screen takes the crosshair with it (0 0 outside it).
 	float shiftx, shifty;
 	VR_FlatCrosshairShift (&shiftx, &shifty);
@@ -1352,9 +1352,9 @@ static void SCR_DrawCrosshair (void)
 	const float alpha = VR_FlatCrosshairAlpha ();
 	if (alpha <= 0.f)
 		return;
-	GL_PushCanvasColor (1.f, 1.f, 1.f, alpha);
+	Draw_PushCanvasColor (1.f, 1.f, 1.f, alpha);
 	Draw_Character(-4 + (int)(shiftx * canvas), -4 + (int)(shifty * canvas), crosshair_char);
-	GL_PopCanvasColor ();
+	Draw_PopCanvasColor ();
 	// QVR END
 }
 
@@ -1554,7 +1554,7 @@ static void SCR_DrawEdictInfo (void)
 	if (VEC_SIZE (bbox_edicts.linked) == 0 && VEC_SIZE (r_pointfile) == 0)
 		return;
 
-	GL_SetCanvas (CANVAS_INFO);
+	Draw_SetCanvas (CANVAS_INFO);
 	SCR_SetupProjToCanvasMap (&proj2canvas);
 	VectorMA (r_origin, 8.f, vpn, crosshair);
 
@@ -2163,7 +2163,7 @@ static void SCR_DrawNotifyString (void)
 	int		j;
 	int		x, y;
 
-	GL_SetCanvas (CANVAS_MENU); //johnfitz
+	Draw_SetCanvas (CANVAS_MENU); //johnfitz // QVR: Vulkan canvas state
 
 	start = scr_notifystring;
 
@@ -2365,7 +2365,7 @@ static void SCR_DrawFrame (void) // QVR: was SCR_UpdateScreen's (below)
 
 	// QVR END
 
-	GL_BeginRendering (&glx, &gly, &glwidth, &glheight);
+	VID_BeginRendering (&glx, &gly, &glwidth, &glheight);
 	scr_window.width = glwidth; // QVR: splitscreen: the tiles' window (a seat's pass shrinks glwidth to its tile)
 	scr_window.height = glheight;
 	split = SCR_SeatsDrawn () > 1; // QVR
@@ -2415,11 +2415,11 @@ static void SCR_DrawFrame (void) // QVR: was SCR_UpdateScreen's (below)
 		VR_FrameGenHudless (); // QVR: DLSS Frame Generation's test frame (its HUD-less copy: VR_FrameGenView, R_RenderView) (vr/vr_dlssfg.cpp)
 	// QVR END
 
-	VR_GLMarkerBegin ("2D"); // QVR
+	VR_GPUMarkerBegin ("2D"); // QVR
 	VR_ProfileBeginGPU ("2D"); // QVR: profile
 
 	VR_Begin2D (); // QVR: to a canvas shown in the headset
-	GL_Set2D ();
+	Draw_Set2D ();
 	// QVR BEGIN: flat under water: the 2D layer's coverage kept, so the post-process's warp leaves it alone
 	VR_WaterUiMaskBegin (!split); // (splitscreen: each seat's tile was cleared in its pass, its HUD there)
 	// QVR END
@@ -2453,17 +2453,17 @@ static void SCR_DrawFrame (void) // QVR: was SCR_UpdateScreen's (below)
 	}
 	else if (!split && cl.intermission == 1 && key_dest == key_game) //end of level (QVR: a seat's in its tile with splitscreen)
 	{
-		GL_PushCanvasColor (1.f, 1.f, 1.f, VR_GateTransitionOverlay ()); // QVR: with the view as a level's change covers it (vr/vr_gatetransition.cpp)
+		Draw_PushCanvasColor (1.f, 1.f, 1.f, VR_GateTransitionOverlay ()); // QVR: with the view as a level's change covers it (vr/vr_gatetransition.cpp)
 		Sbar_IntermissionOverlay ();
-		GL_PopCanvasColor (); // QVR
+		Draw_PopCanvasColor (); // QVR
 		SCR_DrawDemoControls ();
 	}
 	else if (!split && cl.intermission == 2 && key_dest == key_game) //end of episode // QVR: splitscreen: no seat's intermission screen over the tiles (was cl.intermission == 2 && ...)
 	{
-		GL_PushCanvasColor (1.f, 1.f, 1.f, VR_GateTransitionOverlay ()); // QVR: as above
+		Draw_PushCanvasColor (1.f, 1.f, 1.f, VR_GateTransitionOverlay ()); // QVR: as above
 		Sbar_FinaleOverlay ();
 		SCR_CheckDrawCenterString (hud); // QVR: splitscreen: the seat's HUD
-		GL_PopCanvasColor (); // QVR
+		Draw_PopCanvasColor (); // QVR
 		SCR_DrawDemoControls ();
 	}
 	else
@@ -2514,10 +2514,10 @@ static void SCR_DrawFrame (void) // QVR: was SCR_UpdateScreen's (below)
 	// QVR END
 	VR_ProfileEnd (); // QVR
 
-	VR_GLMarkerEnd (); // QVR
+	VR_GPUMarkerEnd (); // QVR
 
 	VR_ProfileBegin ("swap"); // QVR: profile
-	GL_EndRendering ();
+	VID_EndRendering ();
 	VR_ProfileEnd (); // QVR
 }
 

@@ -228,7 +228,7 @@ extern "C" void VR_SeatMenuDraw()
         const int      h    = key_dest == key_menu ? owner.seat : -1;
         const char*    line = h >= 0 && h != s ? va("paused: player %d's menu", h + 1) : "paused";
         const qboolean was  = M_BeginMenuLook();
-        GL_SetCanvas(CANVAS_MENU);
+        Draw_SetCanvas(CANVAS_MENU);
         M_PrintWhite(160 - 4 * static_cast<int>(ZA_STRLEN(line)), 8, line);
         M_EndMenuLook(was);
     }

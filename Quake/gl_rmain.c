@@ -231,13 +231,13 @@ void R_TrimTargets (void)
 R_WindowTarget -- QVR
 
 The image that the 3D view ends in and that everything 2D is drawn over: "composite colors" when the post-process
-is still to come (GL_PostProcess), else the window's own.
+is still to come (R_PostProcess), else the window's own.
 =============
 */
 qvk_image R_WindowTarget (void)
 {
 	camera_t *cam = &cameras[R_CameraKind ()];
-	if (!GL_NeedsPostprocess ())
+	if (!R_NeedsPostprocess ())
 		return qvk_window_image ();
 	R_CameraImage (&cam->composite, &cam->compositeused, "composite colors", (qvk_format) framebufs.format, QVK_COPIED);
 	return cam->composite;
@@ -266,17 +266,17 @@ static const float NOISESCALE = 9.f / 255.f;
 
 /*
 =============
-GL_PostProcess
+R_PostProcess
 
 The window's: V8 of the frame (r_passes.c). An eye's is asked of R_DrawPost by who draws the eyes.
 =============
 */
-void GL_PostProcess (void)
+void R_PostProcess (void)
 {
 	const qvk_rect area = {glx, gly, glwidth, glheight};
 	r_view_t v = {.kind = R_VIEW_FLAT, .eyes = 1, .samples = 1, .width = glwidth, .height = glheight, .stream = QVK_WINDOW};
 
-	if (!GL_NeedsPostprocess () || VR_RenderingEye ())
+	if (!R_NeedsPostprocess () || VR_RenderingEye ())
 		return;
 	v.composite = R_WindowTarget ();
 	v.output = VR_PostProcessTarget (); // QVR: the window's HDR target
@@ -305,7 +305,7 @@ void VR_PostDraw (qvk_cmd *c, const r_view_t *v)
 	const qvk_image_desc *from = qvk_image_info (v->composite);
 	const float w = (float) q_max (from->width, 1), h = (float) q_max (from->height, 1);
 	const int variant = q_min ((int) softemu, 2);
-	const qvk_bind palette = {0, GLPalette_Range (GLPalette_Postprocess ())}; // (its dispatch goes into BEFORE, not into this pass)
+	const qvk_bind palette = {0, RPalette_Range (RPalette_Postprocess ())}; // (its dispatch goes into BEFORE, not into this pass)
 	qvk_block_postprocess b = {0};
 	vr_postwater_t water[MAX_SPLITSEATS + 1];
 	const int draws = v->kind == R_VIEW_FLAT ? VR_PostWater (water) : 1;
@@ -722,22 +722,22 @@ void R_StereoViewMatrices (float proj[16], float view[16], float viewproj[16])
 
 /*
 =============
-GL_NeedsSceneEffects
+R_NeedsSceneEffects
 
 Whether the 3D view is drawn into targets of its own, not into R_WindowTarget itself
 =============
 */
-qboolean GL_NeedsSceneEffects (void)
+qboolean R_NeedsSceneEffects (void)
 {
 	return framebufs.scene.samples > 1 || water_warp || r_refdef.scale != 1 || VR_BloodActive () || VR_FlatTaaActive (); // QVR
 }
 
 /*
 =============
-GL_NeedsPostprocess
+R_NeedsPostprocess
 =============
 */
-qboolean GL_NeedsPostprocess (void)
+qboolean R_NeedsPostprocess (void)
 {
 	return vid_gamma.value != 1.f || vid_contrast.value != 1.f || softemu || R_GetEffectiveAlphaMode () == ALPHAMODE_OIT
 		|| VR_RenderingEye () || VR_PortalDrawing () // QVR: an offscreen camera always has a target
@@ -1747,7 +1747,7 @@ void R_SizeWindowTargets (void)
 	framebufs.scene_height = q_max (1, (int) ceilf (framebufs.height * framebufs.scene_factor));
 	framebufs.format = VR_SceneColorFormat (QVK_RGB10A2); // (float with a tone of its own)
 	VR_WindowTargetsDepth ();
-	framebufs.max_samples = VR_GLSafeOff (VR_GLSAFE_MSAA) ? 1 : qvk_device ()->max_samples;
+	framebufs.max_samples = VR_GPUSafeOff (VR_GPU_SAFE_MSAA) ? 1 : qvk_device ()->max_samples;
 	framebufs.scene.samples = CLAMP (1, VR_SceneSamples (Q_nextPow2 ((int) q_max (1.f, vid_fsaa.value))), framebufs.max_samples);
 }
 
@@ -1756,7 +1756,7 @@ void R_SizeWindowTargets (void)
 R_ChooseTargets -- QVR
 
 Where the view through r_refdef is drawn: into R_WindowTarget itself, or into a scene of its own that is warped, scaled or
-resolved on its way there (GL_NeedsSceneEffects). Whether it is.
+resolved on its way there (R_NeedsSceneEffects). Whether it is.
 ================
 */
 static bool R_ChooseTargets (r_view_t *v)
@@ -1769,7 +1769,7 @@ static bool R_ChooseTargets (r_view_t *v)
 	v->width = viewport[2];
 	v->height = viewport[3];
 	v->samples = 1;
-	if (GL_NeedsSceneEffects ())
+	if (R_NeedsSceneEffects ())
 	{
 		v->samples = CLAMP (1, framebufs.scene.samples, qvk_device ()->max_samples);
 		cam->targetsused = qvk_frame_number ();

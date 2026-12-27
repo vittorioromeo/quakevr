@@ -27,7 +27,7 @@ static void SCR_DrawSbar (void)
 
 static void SCR_DrawWindowHud (void)
 {
-	GL_Set2D ();
+	Draw_Set2D ();
 	Sbar_Draw ();
 	Draw_Flush ();
 }
@@ -98,7 +98,7 @@ static void SCR_DrawSeatPass (int s, int was, const vrect_t *tile_in, int turn)
 			VectorCopy (r_refdef.vieworg, sv->drawnorg);
 			VectorCopy (vright, sv->drawnright); // (its sound listener's)
 			VR_ProfileBeginGPU ("seat hud");
-			GL_Set2D ();
+			Draw_Set2D ();
 			VR_WaterUiMaskBegin (1); // QVR: flat under water: this tile's HUD and menu keep their coverage (unwarped)
 			SCR_DrawSeatHud (SCR_SeatHud ());
 			if (s == CL_SeatDesk () && VR_SeatOwnKeyDest () && scr_conseat == s && scr_con_current) // (mixedseats phase 3: the desk player's console, in his view)
@@ -113,10 +113,10 @@ static void SCR_DrawSeatPass (int s, int was, const vrect_t *tile_in, int turn)
 		else
 		{
 			const char *line = va ("seat %d: joining", s + 1);
-			GL_Set2D ();
-			GL_SetCanvas (CANVAS_DEFAULT); // (splitfix: on black, not the tile's last picture)
+			Draw_Set2D ();
+			Draw_SetCanvas (CANVAS_DEFAULT); // (splitfix: on black, not the tile's last picture)
 			Draw_Fill (0, 0, vid.width, vid.height, 0, 1.f);
-			GL_SetCanvas (CANVAS_MENU);
+			Draw_SetCanvas (CANVAS_MENU);
 			Draw_String (160 - 4 * (int) strlen (line), 96, line);
 		}
 		if (scr_seatmarkers.value)
@@ -146,12 +146,12 @@ static void SCR_DrawGapTile (void)
 	SCR_SeatWindow (&win);
 	SCR_LayoutTileOf (4, 3, win.width, win.height, &tile);
 	SCR_SeatPassBegin (&tile, &saved);
-	GL_Set2D ();
-	GL_SetCanvas (CANVAS_DEFAULT);
+	Draw_Set2D ();
+	Draw_SetCanvas (CANVAS_DEFAULT);
 	Draw_Fill (0, 0, vid.width, vid.height, 0, 1.f);
 	if (VR_HostsWorld () && VR_HostCapacity () > 3)
 	{
-		GL_SetCanvas (CANVAS_MENU);
+		Draw_SetCanvas (CANVAS_MENU);
 		Draw_String (160 - 4 * (int) strlen (line), 96, line);
 	}
 	Draw_EndWindow ();

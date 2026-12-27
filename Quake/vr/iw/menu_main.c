@@ -552,11 +552,11 @@ static void M_Main_DrawHeader (int item, int x, int y, float right, qboolean sel
 
 	Draw_FillQuad (caret, selected ? m_main_header_text : m_main_red, 1.f);
 	if (selected)
-		GL_PushCanvasColor (1.f, 0.92f, 0.90f, 1.f);
+		Draw_PushCanvasColor (1.f, 0.92f, 0.90f, 1.f);
 	else
-		GL_PushCanvasColor (m_main_header_text[0], m_main_header_text[1], m_main_header_text[2], 1.f);
+		Draw_PushCanvasColor (m_main_header_text[0], m_main_header_text[1], m_main_header_text[2], 1.f);
 	M_PrintWhite (x - 6, y + 2, M_Main_Label (item));
-	GL_PopCanvasColor ();
+	Draw_PopCanvasColor ();
 	Draw_FillEx ((float) (x - 6), (float) y + 12.f, right - (float) (x - 6), 1.f, m_main_red, 0.95f);
 }
 
@@ -639,13 +639,13 @@ static int M_Main_FoldClipBegin (int item, float left, float right, int viewTop,
 		return -1;
 	*clipTop = top;
 	Draw_SetClipRect (left, top, right - left, bottom - top);
-	GL_PushCanvasColor (1.f, 1.f, 1.f, fade);
+	Draw_PushCanvasColor (1.f, 1.f, 1.f, fade);
 	return 1;
 }
 
 static void M_Main_FoldClipEnd (float left, float right, int viewTop, qboolean scrolls)
 {
-	GL_PopCanvasColor ();
+	Draw_PopCanvasColor ();
 	if (scrolls)
 		Draw_SetClipRect (left, (float) viewTop, right - left, (float) m_main_lay.view);
 	else

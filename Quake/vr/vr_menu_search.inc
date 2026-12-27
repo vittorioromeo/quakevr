@@ -2068,11 +2068,11 @@ void drawSearch()
             const int top = static_cast<int>(y + 4.f);
             drawItemValue(*item, vx, top, top, 8, false, end, widest, static_cast<int>(s.right) - vx - (dev ? 24 : 4));
             if (dim)
-                GL_PopCanvasColor();
+                Draw_PopCanvasColor();
         }
         searchTrail(s, r, search.hoverResult == r ? m_mousex : s.left, m_mousey, true);
         if (partial)
-            GL_PopCanvasColor();
+            Draw_PopCanvasColor();
     }
     Draw_ResetClipping();
     if (s.scrolls())

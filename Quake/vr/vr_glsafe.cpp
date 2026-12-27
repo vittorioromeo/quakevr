@@ -1,11 +1,11 @@
 // vr_glsafe.cpp -- the renderer's start-up breadcrumbs and safe mode (1.0.1: a Radeon RX 7900 XTX crashed inside AMD's
 // driver, on one of its own threads, before any map; archive/ROUND21.md "AMD start-up crash"), and the settings' lite word.
 //
-// Breadcrumbs (VR_GLStep): each start-up step, named before its calls, kept in memory (the crash report's "Last steps",
+// Breadcrumbs (VR_GPUStep): each start-up step, named before its calls, kept in memory (the crash report's "Last steps",
 // vr_crash.cpp) and written while the game starts to <game folder>/crash/startup_steps.log, unbuffered (the line is in the
 // file before the call that may crash), and to qconsole.log (-condebug).
 //
-// Safe mode (VR_GLSafeOff): what the renderer can do without off for the run, each one logged: the device's optional
+// Safe mode (VR_GPUSafeOff): what the renderer can do without off for the run, each one logged: the device's optional
 // extensions and the second queue, the pipelines' file of the last runs, MSAA, and the shadow atlas at 4096.
 //   - "-glsafe" or "vr_glsafe 1" (read before the window opens): this run.
 //   - automatic: the last start's startup_steps.log has no end line (it died before its first map was drawn) and it
@@ -91,7 +91,7 @@ struct GlsafeState
     double               t0    = -1.0;
     FILE*                log   = nullptr; // startup_steps.log while the game starts
     char                 logPath[1024]{};
-    bool                 started = false; // VR_GLStartupBegin ran
+    bool                 started = false; // VR_GPUStartupBegin ran
     bool                 ended   = false;
     int                  safe    = 0;  // 1: safe mode this run
     bool                 anew = false; // the last start crashed after its pipelines were asked for: made anew, not read
@@ -100,7 +100,7 @@ struct GlsafeState
     bool                 mapSpawned     = false;
     int                  framesSinceMap = 0;
     int                  frames         = 0;
-    double               aliveMs        = 0.0; // the last "== alive" line (VR_GLFrame)
+    double               aliveMs        = 0.0; // the last "== alive" line (VR_GPUFrame)
     qvr::eyecheck::State eyes; // whether there is a picture in them, and how they are drawn (vr_eyecheck.cpp)
 };
 GlsafeState glsafe;
@@ -311,13 +311,13 @@ const char* featureName(int feature)
 {
     switch (feature)
     {
-        case VR_GLSAFE_EXTRAS:
+        case VR_GPU_SAFE_EXTRAS:
             return "the device's optional extensions and the second queue";
-        case VR_GLSAFE_PIPELINES:
+        case VR_GPU_SAFE_PIPELINES:
             return "the pipelines kept from the last runs";
-        case VR_GLSAFE_MSAA:
+        case VR_GPU_SAFE_MSAA:
             return "MSAA";
-        case VR_GLSAFE_SHADOW_ATLAS:
+        case VR_GPU_SAFE_SHADOW_ATLAS:
             return "the 8192 shadow atlas (4096)";
         default:
             return "?";
@@ -326,7 +326,7 @@ const char* featureName(int feature)
 
 } // namespace
 
-extern "C" void VR_GLStep(const char* fmt, ...)
+extern "C" void VR_GPUStep(const char* fmt, ...)
 {
     Step& s = glsafe.steps[glsafe.total % stepCount];
     s.ms    = nowMs();
@@ -345,7 +345,7 @@ extern "C" void VR_GLStep(const char* fmt, ...)
     }
 }
 
-extern "C" int VR_GLRecentSteps(char* out, int outSize, int count)
+extern "C" int VR_GPURecentSteps(char* out, int outSize, int count)
 {
     int len           = 0;
     out[0]            = 0;
@@ -366,13 +366,13 @@ extern "C" int VR_GLRecentSteps(char* out, int outSize, int count)
 
 // VID_Init, before the window: the last start's log read, this one's begun, safe mode decided (vr_glsafe is read
 // from the config by then).
-extern "C" void VR_GLStartupBegin(void)
+extern "C" void VR_GPUStartupBegin(void)
 {
     if (glsafe.started)
     {
         return;
     }
-    static constexpr crash::Graphics diagnostics{VR_GLSafeDescribe, VR_GLStartupCrashed, VR_GLRecentSteps};
+    static constexpr crash::Graphics diagnostics{VR_GPUSafeDescribe, VR_GPUStartupCrashed, VR_GPURecentSteps};
     crash::attachGraphics(diagnostics);
     glsafe.started = true;
     char dir[1024];
@@ -445,11 +445,11 @@ extern "C" void VR_GLStartupBegin(void)
                "== Quake VR %s start-up log (the renderer's steps, each written before it runs)\n",
                VR_BuildVersion());
     writeLog(head);
-    VR_GLStep("safe mode: %s", glsafe.why);
+    VR_GPUStep("safe mode: %s", glsafe.why);
     glsafe.anew = last.exists && !last.ended && last.crashed && last.hadSet;
     if (glsafe.anew) // (safe mode or not: a file a driver crashes on would crash every start)
     {
-        VR_GLStep("the pipelines kept from the last runs are not read (the last start crashed after asking for them)");
+        VR_GPUStep("the pipelines kept from the last runs are not read (the last start crashed after asking for them)");
     }
     if (glsafe.safe)
     {
@@ -465,16 +465,16 @@ extern "C" void VR_GLStartupBegin(void)
 }
 
 // The lite word: what the settings leave unused, compiled out of the shaders by specialisation constants
-// (VR_GLESWorldLite: all of it on tilers; the PC's share, vr_gl_pc_forms).
+// (VR_ShaderSettings: all of it on tilers; the PC's share, vr_gl_pc_forms).
 // Every bit but the sign's is taken, each by one setting. A new one goes into this check too.
 constexpr long long liteWorldBits  = 0xff;      // the world's features (programs.txt's NO_*)
 constexpr long long liteAliasBits  = 1 << 8;    // vr_gl_alias_lite
 constexpr long long litePlainBits  = 1023 << 9; // vr_gl_alias_plain_mask
 constexpr long long liteLightsBits = 511 << 19; // the lights' loops (gl_shaders.c GL_LightsLiteDefines)
 constexpr long long liteVlightBit  = 1 << 28;   // vr_gl_alias_vlight
-static_assert((liteWorldBits | liteAliasBits | litePlainBits | liteLightsBits | liteVlightBit | VR_GL_LITE_NOFB_BIT |
-               VR_GL_LITE_FLAT_BIT) == liteWorldBits + liteAliasBits + litePlainBits + liteLightsBits + liteVlightBit +
-                                           VR_GL_LITE_NOFB_BIT + VR_GL_LITE_FLAT_BIT,
+static_assert((liteWorldBits | liteAliasBits | litePlainBits | liteLightsBits | liteVlightBit | VR_SHADER_LITE_NOFB_BIT |
+               VR_SHADER_LITE_FLAT_BIT) == liteWorldBits + liteAliasBits + litePlainBits + liteLightsBits +
+                                               liteVlightBit + VR_SHADER_LITE_NOFB_BIT + VR_SHADER_LITE_FLAT_BIT,
               "two of the lite form's settings share a bit");
 static int worldLiteBits(void)
 {
@@ -506,11 +506,11 @@ static int worldLiteBits(void)
         // lights are all added flat on the CPU: your body and, with vr_gl_alias_flat, the gore; Quake's lights only)
         if (vr_gl_alias_nofb.value != 0.f)
         {
-            lite |= VR_GL_LITE_NOFB_BIT;
+            lite |= VR_SHADER_LITE_NOFB_BIT;
         }
         if (vr_gl_alias_flat.value != 0.f && (vr_gl_quake_dlights.value != 0.f || vr_gl_alias_body.value >= 2.f))
         {
-            lite |= VR_GL_LITE_FLAT_BIT;
+            lite |= VR_SHADER_LITE_FLAT_BIT;
         }
     }
     if (vr_gl_world_lite.value < 2.f)
@@ -591,7 +591,7 @@ static int worldLiteBits(void)
 
 // Mobile shaders omit unused features through Vulkan specialization constants.
 // Use the actual device profile here so -vkmobile takes the very same paths.
-extern "C" int VR_GLLiteForms(int part)
+extern "C" int VR_LiteForms(int part)
 {
     if (qvk_device()->tiler)
     {
@@ -600,47 +600,46 @@ extern "C" int VR_GLLiteForms(int part)
     return (static_cast<int>(vr_gl_pc_forms.value) & part) != 0 ? 1 : 0;
 }
 
-extern "C" int VR_GLESWorldLite(void)
+extern "C" int VR_ShaderSettings(void)
 {
     if (qvk_device()->tiler)
     {
         return worldLiteBits();
     }
     int keep = 0; // the PC: only the parts vr_gl_pc_forms takes (the lights' lite form and the vertex-lit probe never)
-    if (VR_GLLiteForms(VR_GL_PCFORM_MODELS))
+    if (VR_LiteForms(VR_SHADER_PCFORM_MODELS))
     {
-        keep |= 256 |
-                (1023 << 9); // the models' lite and plain forms (gl_shaders.c GL_AliasLiteDefines, GL_AliasPlainDefinesV)
+        keep |= 256 | (1023 << 9); // the models' lite and plain forms
     }
-    if (VR_GLLiteForms(VR_GL_PCFORM_PLAINLIGHTS))
+    if (VR_LiteForms(VR_SHADER_PCFORM_PLAINLIGHTS))
     {
         keep |= (1 << 26) | (1 << 27);
     }
-    if (VR_GLLiteForms(VR_GL_PCFORM_LITEWORLD))
+    if (VR_LiteForms(VR_SHADER_PCFORM_LITEWORLD))
     {
         keep |= 1 | 2 | 4 | 8 | 16 | 32 | 64 | 128;
     }
-    const int unlit = VR_GLLiteForms(VR_GL_PCFORM_UNLIT) ? VR_GL_PCFORM_UNLIT_BIT : 0; // (the programs made: gl_shaders.c)
+    const int unlit = VR_LiteForms(VR_SHADER_PCFORM_UNLIT) ? VR_SHADER_PCFORM_UNLIT_BIT : 0;
     return keep || unlit ? (worldLiteBits() & keep) | unlit : 0;
 }
 
-extern "C" int VR_GLSafeOff(int feature)
+extern "C" int VR_GPUSafeOff(int feature)
 {
     if (glsafe.safe && !(glsafe.logged & static_cast<unsigned>(feature)))
     {
         glsafe.logged |= static_cast<unsigned>(feature);
-        VR_GLStep("safe mode: %s off", featureName(feature));
+        VR_GPUStep("safe mode: %s off", featureName(feature));
         Con_SafePrintf("Safe mode: %s off\n", featureName(feature));
     }
-    return glsafe.safe || (feature == VR_GLSAFE_PIPELINES && glsafe.anew) ? 1 : 0;
+    return glsafe.safe || (feature == VR_GPU_SAFE_PIPELINES && glsafe.anew) ? 1 : 0;
 }
 
-extern "C" int VR_GLSafeMode(void)
+extern "C" int VR_GPUSafeMode(void)
 {
     return glsafe.safe;
 }
 
-extern "C" const char* VR_GLSafeDescribe(void)
+extern "C" const char* VR_GPUSafeDescribe(void)
 {
     return glsafe.why[0] ? glsafe.why : "not decided yet";
 }
@@ -654,7 +653,7 @@ void endStartup(const char* how)
         glsafe.ended = true;
         return;
     }
-    VR_GLStep("start-up over: %s", how);
+    VR_GPUStep("start-up over: %s", how);
     char line[512];
     q_snprintf(line, sizeof(line), "%s%s; safe mode: %s\n", endLine, how, glsafe.why);
     writeLog(line);
@@ -664,8 +663,8 @@ void endStartup(const char* how)
 }
 } // namespace
 
-// GL_EndRendering, before the swap: the first frames named; the start-up's end, frames after the first map spawned.
-extern "C" void VR_GLFrame(void)
+// VID_EndRendering, before the swap: the first frames named; the start-up's end, frames after the first map spawned.
+extern "C" void VR_GPUFrame(void)
 {
     if (glsafe.ended)
     {
@@ -674,7 +673,7 @@ extern "C" void VR_GLFrame(void)
     glsafe.frames++;
     if (glsafe.frames <= 3)
     {
-        VR_GLStep("frame %d: swap", glsafe.frames);
+        VR_GPUStep("frame %d: swap", glsafe.frames);
     }
     if (const double ms = nowMs(); glsafe.log && ms - glsafe.aliveMs >= aliveEveryMs)
     {
@@ -689,22 +688,22 @@ extern "C" void VR_GLFrame(void)
     }
 }
 
-extern "C" void VR_GLMapSpawned(const char* map)
+extern "C" void VR_GPUMapSpawned(const char* map)
 {
     if (!glsafe.ended && !glsafe.mapSpawned)
     {
         glsafe.mapSpawned = true;
-        VR_GLStep("map %s spawned", map ? map : "?");
+        VR_GPUStep("map %s spawned", map ? map : "?");
     }
 }
 
 // Host_Shutdown: a quit or an error (Sys_Error, reported: not a crash) ends the start-up well.
-extern "C" void VR_GLStartupShutdown(int error)
+extern "C" void VR_GPUStartupShutdown(int error)
 {
     endStartup(error ? "an error (Sys_Error)" : "a quit before the first map");
 }
 
-extern "C" void VR_GLStartupCrashed(void)
+extern "C" void VR_GPUStartupCrashed(void)
 {
     if (glsafe.log && !glsafe.ended)
     {
@@ -738,14 +737,14 @@ void retry_f()
 
 void glsafeStatus_f()
 {
-    Con_Printf("Safe mode: %s\n", VR_GLSafeDescribe());
-    for (int bit = 1; bit <= VR_GLSAFE_SHADOW_ATLAS; bit <<= 1)
+    Con_Printf("Safe mode: %s\n", VR_GPUSafeDescribe());
+    for (int bit = 1; bit <= VR_GPU_SAFE_SHADOW_ATLAS; bit <<= 1)
     {
         Con_Printf("  %-60s %s\n", featureName(bit), glsafe.safe ? "off (safe mode)" : "allowed");
     }
     Con_Printf("Start-up log: %s\n", glsafe.logPath);
     char recent[stepCount * (stepLength + 24)];
-    VR_GLRecentSteps(recent, sizeof(recent), 8);
+    VR_GPURecentSteps(recent, sizeof(recent), 8);
     Con_Printf("Last steps:\n%s", recent);
 }
 
@@ -804,7 +803,7 @@ void judgeTest_f()
 }
 } // namespace
 
-extern "C" void VR_GLSafeInit(void)
+extern "C" void VR_GPUSafeInit(void)
 {
     Cmd_AddCommand("vr_glsafe_retry", retry_f);
     Cmd_AddCommand("vr_glsafe_status", glsafeStatus_f);

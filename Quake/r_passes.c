@@ -333,7 +333,7 @@ typedef struct
 	qvk_cmd *c;
 } walk_t;
 
-static float SampleShading (const r_view_t *v) { return v->samples > 1 && VR_GLSampleShading () ? CLAMP (0.f, vid_fsaamode.value, 1.f) : 0.f; }
+static float SampleShading (const r_view_t *v) { return v->samples > 1 && VR_SampleShading () ? CLAMP (0.f, vid_fsaamode.value, 1.f) : 0.f; }
 
 static void Mark (qvk_cmd *c, const r_view_t *v, int number, int tile_reads)
 {

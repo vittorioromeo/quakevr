@@ -69,7 +69,7 @@ extern "C"
         void); // SCR_UpdateScreen: around the flat screen's V_RenderView (the models' set-up shared with the shadow pass)
     void VR_WindowViewEnd(void);
     int  VR_RenderingEye(void);           // forces the post-process path while rendering an eye
-    qvk_image VR_PostProcessTarget(void); // GL_PostProcess: the image it writes (0: the window's, or the eyes' resample target)
+    qvk_image VR_PostProcessTarget(void); // R_PostProcess: the image it writes (0: the window's, or the eyes' resample target)
     void VR_OverrideProjection(float matrix[16]); // R_SetFrustum: the eye's asymmetric projection
     void VR_DebugAliasBatchesBegin(void); // R_DrawEntitiesOnList's opaque pass: its alias batches numbered from 0 (questperf2)
     int VR_DebugAliasBatchDrawn(int* probe);           // R_FlushAliasInstances: this opaque batch is drawn
@@ -77,7 +77,7 @@ extern "C"
     int VR_DebugAliasLrz(void);                        // R_FlushAliasInstances: vr_debug_alias_lrz's bits (questperf2)
     int VR_DebugArmourBatch(const struct entity_s* e); // ... vr_debug_armour on this batch: -1 not drawn, else
                                                        // vr_debug_alias_lrz bits added (questspikes5)
-    int VR_GLSampleShading(void); // GL_SampleShading: GL_SAMPLE_SHADING may be on (vr_gl_sample_shading)
+    int VR_SampleShading(void); // GL_SampleShading: GL_SAMPLE_SHADING may be on (vr_gl_sample_shading)
     // shootlights2: the brush models drawn this frame (their entities): where each is, for the broken lamps on a door,
     // a lift or a rising pillar to move with it (vr_shootlights_client.cpp).
     void VR_ShootlightsBrushEntities(struct entity_s** ents, int count);
@@ -111,8 +111,8 @@ extern "C"
     struct gltexture_s;
     void VR_WarmSamples(int samples); // queue the mobile pipelines for a new MSAA setting before drawing its views
     void VR_WorldArraysNewMap(
-        void); // GL_BuildBModelMarkBuffers: the world's textures in arrays (vr_worldarrays.cpp), made at the next view
-    void VR_WorldArraysClear(void);                            // GL_DeleteBModelBuffers
+        void); // R_BuildBModelMarkBuffers: the world's textures in arrays (vr_worldarrays.cpp), made at the next view
+    void VR_WorldArraysClear(void);                            // R_DeleteBModelBuffers
     void VR_WorldArraysTexture(const struct gltexture_s* glt); // textweaks: its texels changed in place: copied again
     int VR_WorldArraysBegin(void); // R_World_Gather: made (again) when wanted; nonzero: in use (R_WorldInArrays, vr_world_texarrays)
     int VR_WorldArraysLookup(const struct texture_s*   t,
@@ -151,7 +151,7 @@ extern "C"
     // (vr_geomod_vis.cpp); null: the all-visible one.
     const unsigned char* VR_GeomodViewVis(const unsigned char* vis, const float* org, const struct qmodel_s* world);
     void                 VR_PermDecalsLayout(
-        void); // GL_BuildBModelVertexBuffer: the world's faces laid out for the permanent decals' layer (vr_permdecals.cpp)
+        void); // R_BuildBModelVertexBuffer: the world's faces laid out for the permanent decals' layer (vr_permdecals.cpp)
     void VR_PermDecalsVertex(const struct qmodel_s* m,
                              int                    surface,
                              const float*           pos,
@@ -187,10 +187,10 @@ extern "C"
                                          // frame's 2D layers keep their coverage in alpha
     void VR_WaterUiTestFrame(void);      // VR_FrameDrawn: vr_water_ui_test
     void VR_WaterUiMaskBegin(
-        int clear); // after GL_Set2D: flat under water, the 2D layer's coverage kept in alpha (clear: the viewport's first)
+        int clear); // after Draw_Set2D: flat under water, the 2D layer's coverage kept in alpha (clear: the viewport's first)
     void VR_WaterUiMaskEnd(void); // SCR_UpdateScreen after the 2D layer
     int  VR_WaterUiMaskOn(void);  // VR_CanvasBlend: the 2D layer is drawing its coverage
-    int VR_WaterPostProcess(void); // GL_NeedsPostprocess: a flat screen's view under water needs the post-process (its wobble)
+    int VR_WaterPostProcess(void); // R_NeedsPostprocess: a flat screen's view under water needs the post-process (its wobble)
     int VR_MapLiquidAlpha(
         void); // R_UpdateLiquidAlpha: nonzero if a map's own liquid alphas (worldspawn) win over the settings (vr_map_liquid_alpha)
     void VR_EyePostWater(void* block, const struct r_view_s* v); // VR_PostDraw: each eye's wobble in the postprocess block
@@ -211,7 +211,7 @@ extern "C"
     float VR_SoftSpriteFade(float radius); // ... how close in front of the scene a sprite of that radius fades out
 
     // The 2D layer (gl_screen.c, gl_vidsdl.c): drawn to a canvas shown in the headset.
-    void VR_Begin2D(void); // SCR_UpdateScreen, before GL_Set2D
+    void VR_Begin2D(void); // SCR_UpdateScreen, before Draw_Set2D
     void VR_End2D(void (*windowHud)(
         void)); // SCR_UpdateScreen, after Draw_Flush: windowHud draws the HUD on the window, under the canvas
     void VR_FlatSeatPanels(
@@ -220,8 +220,8 @@ extern "C"
                                // both (the canvas's a classic status bar, for a hand)
     int VR_CanvasBlend(void);  // GL_SetStateEx, alpha blending: nonzero if it set the blend
     int VR_CanvasPixels(int* width,
-                        int* height); // GL_Set2D, Draw_SetClipRect: nonzero while the 2D pass draws into the headset's
-                                      // canvas, its size in pixels (vr_menu_resolution: not the window's)
+                        int* height); // Draw_Set2D, Draw_SetClipRect: nonzero while the 2D pass draws into the
+                                      // headset's canvas, its size in pixels (vr_menu_resolution: not the window's)
     int VR_ConsoleZone(
         float* x,
         float* y,
@@ -286,7 +286,7 @@ extern "C"
     // SCR_UpdateScreen: seat `seat`'s V_RenderView in the window, with flat-screen play's TAA (vr_flat_taa) around it
     // and its reflections' cubes brought up to date first (drawn in this frame if it is its `turn`: one tile's a frame)
     void VR_FlatRenderView(int seat, int turn);
-    int VR_FlatTaaActive(void); // GL_NeedsSceneEffects: 1 while the window's view is drawn under it (the scene in its own target)
+    int VR_FlatTaaActive(void); // R_NeedsSceneEffects: 1 while the window's view is drawn under it (the scene in its own target)
     void VR_DebugAliasPose(const struct entity_s* e,
                            const void*            aliashdr,
                            int                    pose1,
@@ -440,7 +440,7 @@ extern "C"
                               const void* aliashdr,
                               unsigned*   out); // GL_MakeAliasModelDisplayLists: per pose and vertex, its dequantised
                                                 // offset from the stored bytes (vr_mdldequant.cpp)
-    // CPU staging for GLMesh_LoadVertexBuffer. Valid until the next upload on the render thread.
+    // CPU staging for RMesh_LoadVertexBuffer. Valid until the next upload on the render thread.
     typedef struct
     {
         unsigned char*  vertices;
@@ -448,7 +448,7 @@ extern "C"
         unsigned short* flameRefs;
     } qvr_alias_upload_t;
     qvr_alias_upload_t VR_AliasUploadBuffers(size_t vertexBytes, size_t indexBytes, size_t flameCount);
-    void VR_AliasFlameRefs(const void* aliashdr, unsigned short* refs); // GLMesh_LoadVertexBuffer: per VBO vertex, 0 or
+    void VR_AliasFlameRefs(const void* aliashdr, unsigned short* refs); // RMesh_LoadVertexBuffer: per VBO vertex, 0 or
                                                                         // 1 + the gun vertex a muzzle flash's vertex rides on
     void VR_AliasMorph(const struct entity_s* e,
                        const void*            aliashdr,
@@ -587,7 +587,7 @@ extern "C"
 
     // The DarkPlaces look (vr_lighting.cpp; docs/vr-port/LIGHTING.md, round 10).
     void VR_PostProcessGamma(float* gamma,
-                             float* contrast); // GL_PostProcess: while rendering an eye, the headset's (vr_gamma, vr_contrast)
+                             float* contrast); // R_PostProcess: while rendering an eye, the headset's (vr_gamma, vr_contrast)
     int VR_TextureSmoothing(void); // TexMgr_ApplySettings: 1 replacement textures smooth, 2 all (vr_texture_smooth)
     int VR_NormalMaps(void);       // Mod_LoadTextures, skins: nonzero to make normal maps (vr_normalmaps)
     int VR_AlphaMipCoverage(
@@ -803,7 +803,7 @@ extern "C"
     // Model loading (vr_modelload.cpp; gl_model.c). `mod` is the model loading, `hdr` its aliashdr_t.
     void VR_FillSurfaceLux(struct msurface_s* surf,
                            unsigned*          lux_data,
-                           int lightmap_width); // GL_BuildLightmaps: a lit face's light directions (deluxemaps)
+                           int lightmap_width); // R_BuildLightmaps: a lit face's light directions (deluxemaps)
     unsigned VR_SurfaceLuxel(const struct msurface_s* surf, int i); // ... luxel i's (a carved piece's: vr_brushlight.cpp)
     void VR_ItemTextureClamp(
         struct qmodel_s* mod); // Mod_LoadBrushModel: an item box's faces' texture ranges (maps/b_*: parallax stops at their edges)
@@ -864,7 +864,7 @@ extern "C"
 
 
     // Dynamic ambient occlusion (vr_ao.cpp; see vr_ao.hpp).
-    // GLMesh_LoadVertexBuffer: a Quake model's per-pose, per-vertex visibility (0 fully occluded .. 255 open), numposes
+    // RMesh_LoadVertexBuffer: a Quake model's per-pose, per-vertex visibility (0 fully occluded .. 255 open), numposes
     // x numverts in the model's own vertex order; NULL when there is none (not a single-surface .mdl). Cached by model.
     const unsigned char* VR_AliasVertexAO(struct qmodel_s* model, const void* aliashdr);
     // A mesh's triangles put in an order that transforms fewer vertices (vr_meshorder.cpp); the same triangles.
@@ -948,8 +948,8 @@ extern "C"
         void); // flatscreen play, bullet time's look on the window: the post-process pass is needed (vr_tonemap.cpp)
     int VR_FlatLook(void); // flatscreen play's look (glow, grade, vignette) on: the post-process's target is needed (vr_flatlook.cpp)
     qvk_output VR_FlatHdrOutput(void);
-    void VR_FlatHdrFrame(void); // GL_BeginRendering: flat-screen HDR output's choice for the frame, its float target (vr_flathdr.cpp)
-    void VR_FlatHdrResolve(void); // GL_EndRendering, after the tools' windows: the float target's SDR picture into the back buffer
+    void VR_FlatHdrFrame(void); // VID_BeginRendering: flat-screen HDR output's choice for the frame, its float target (vr_flathdr.cpp)
+    void VR_FlatHdrResolve(void); // VID_EndRendering, after the tools' windows: the float target's SDR picture into the back buffer
     // R_WarpScaleView: the image to draw the window's view into for the look to read, and its texture (0: the window's
     // target as ever)
     qvk_image VR_FlatLookSource(qvk_tex* texture);
@@ -1024,7 +1024,7 @@ extern "C"
     // (vr_brush_budget_mb): R_RuntimeBrushRebuild makes the lightmaps and brush buffers again with more slots (the
     // map's own lightmap blocks, and the slots there before, stay where they were: the texture's row of blocks is as
     // wide as the most slots need, set at the map's load).
-    int VR_RuntimeBrushSlots(void);    // GL_BuildLightmaps: how many slots to reserve now (vr_brush_slots_start, grown)
+    int VR_RuntimeBrushSlots(void);    // R_BuildLightmaps: how many slots to reserve now (vr_brush_slots_start, grown)
     int VR_RuntimeBrushSlotsMax(void); // ... the most the reserve may grow to this map (vr_brush_budget_mb)
     int R_RuntimeBrushRebuild(
         void); // the reserve grown (brushgrow: 1 in place, its slots kept) or made again (0: the brushes re-sent)
@@ -1050,7 +1050,7 @@ extern "C"
 
     // geomodrelight (vr_worldrelight.cpp): world surface `surf`'s (an msurface_t of cl.worldmodel) lightmap rectangle
     // in lightmap_texture (rect: x, y, w, h; w counts its taps: Ironwail's packed styles); with `from` and `to` (`cap`
-    // texels each), what the texture has there now and what its samples make (GL_FillSurfaceLightmap), the texture and
+    // texels each), what the texture has there now and what its samples make (R_FillSurfaceLightmap), the texture and
     // its copy left as they were. Its texels (w x h), 0: none (an unlit surface, no lightmap).
     int R_WorldSurfaceLightmap(void* surf, unsigned* from, unsigned* to, int cap, int rect[4]);
     // `texels` (rect's w x h) written into the lightmap texture and its copy (lightmap_data) at rect.

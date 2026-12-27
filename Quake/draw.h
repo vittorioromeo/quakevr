@@ -66,8 +66,8 @@ qpic_t *Draw_PicFromWad (const char *name);
 qpic_t *Draw_CachePic (const char *path);
 qpic_t *Draw_TryCachePic (const char *path, unsigned int texflags);
 void Draw_Flush (void);
-// QVR BEGIN: Vulkan: the window's pass for all that is drawn over it. GL_Set2D opens it, unless a canvas is drawn into
-void Draw_BeginWindow (void); // opened again as it was, without GL_Set2D's fresh start
+// QVR BEGIN: Vulkan: the window's pass for all that is drawn over it. Draw_Set2D opens it, unless a canvas is drawn into
+void Draw_BeginWindow (void); // opened again as it was, without Draw_Set2D's fresh start
 void Draw_EndWindow (void); // before a pass of another's in the window's stream, before a seat's view, at the frame's end
 void Draw_Abort (void); // after R_AbortPasses
 // QVR END
@@ -82,11 +82,11 @@ void Draw_ResetClipping (void);
 void Draw_GetCanvasTransform (canvastype canvas, drawtransform_t *transform);
 void Draw_GetTransformBounds (const drawtransform_t *transform, float *left, float *top, float *right, float *bottom);
 
-void GL_SetCanvas (canvastype newcanvas); //johnfitz
+void Draw_SetCanvas (canvastype newcanvas); //johnfitz
 void Draw_CanvasToPixels (float x, float y, float *px, float *py); // QVR: a spot of the canvas in effect, in the 2D pass's pixels (tests)
-void GL_SetCanvasColor (float r, float g, float b, float a);
-void GL_PushCanvasColor (float r, float g, float b, float a);
-void GL_PopCanvasColor (void);
+void Draw_SetCanvasColor (float r, float g, float b, float a);
+void Draw_PushCanvasColor (float r, float g, float b, float a);
+void Draw_PopCanvasColor (void);
 
 // QVR BEGIN: C linkage for the C++ files
 #ifdef __cplusplus

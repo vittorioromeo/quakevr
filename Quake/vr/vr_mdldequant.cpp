@@ -1202,7 +1202,7 @@ void prepare(const qmodel_s* model)
     {
         return;
     }
-    // As GLMesh_LoadVertexBuffer does at the model's first upload (which then finds them ready).
+    // As RMesh_LoadVertexBuffer does at the model's first upload (which then finds them ready).
     for (aliashdr_t* hdr = mainhdr; hdr; hdr = Mod_NextSurface(hdr))
     {
         if (hdr->dequant && !hdr->dequantready)

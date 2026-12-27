@@ -1418,7 +1418,7 @@ void studioDraw2D()
         st.mark[static_cast<za::SizeT>(t)] = 0;
     }
     gfx::updatePicture(pic, st.rgba.data());
-    GL_SetCanvas(CANVAS_TOPRIGHT);
+    Draw_SetCanvas(CANVAS_TOPRIGHT);
     // (a tall skin, Quake VR's body's 256 x 1024, fitted to 170 high)
     const float w = za::min(150.f, 170.f * static_cast<float>(s->w) / static_cast<float>(s->h)),
                 h = w * static_cast<float>(s->h) / static_cast<float>(s->w), x = 320.f - 4.f - w, y = 16.f;

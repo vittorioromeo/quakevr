@@ -392,7 +392,7 @@ extern "C" int VR_DebugArmourBatch(const entity_t* e)
 }
 
 // qlrz: GL_SAMPLE_SHADING on as Ironwail has it, unless vr_gl_sample_shading is 0.
-extern "C" int VR_GLSampleShading(void)
+extern "C" int VR_SampleShading(void)
 {
     return vr_gl_sample_shading.value != 0.f ? 1 : 0;
 }
@@ -435,7 +435,7 @@ extern "C" int VR_AliasOpaqueForm(const entity_t* e)
 {
     // (no opaque form outside the ES profile: 0 there, so the batches don't split on a morph for no program's sake,
     // R_Alias_CanAddToBatch, and Auto means what its text says)
-    if (vr_gl_alias_opaque.value == 0.f || !e || !VR_GLLiteForms(VR_GL_PCFORM_MODELS))
+    if (vr_gl_alias_opaque.value == 0.f || !e || !VR_LiteForms(VR_SHADER_PCFORM_MODELS))
     {
         return 0;
     }

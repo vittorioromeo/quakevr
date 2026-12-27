@@ -7,7 +7,7 @@
 //   keys and mouse are held back (the game's own key handling sees none of them), except the console's key while ImGui
 //   has no text field, so the console still opens. The menus and the console (key_dest not the game) get every event.
 // - A frame: beginFrame() (the host frame's start, after the events: VR_BeginFrame), the tool's windows built, then
-//   render() last in the frame (GL_EndRendering, after the post-process, before the present and vr_screenshot_frames'
+//   render() last in the frame (VID_EndRendering, after the post-process, before the present and vr_screenshot_frames'
 //   shot), over the window's picture (vr_imgui_qvk.cpp, whose header has what a tool puts into its windows by hand).
 // - Its settings (the windows' places and sizes) in quakevr/imgui.ini.
 // - In a headset session the desktop window is the mirror: a tool that works there (the Arena Wave Editor) draws into a

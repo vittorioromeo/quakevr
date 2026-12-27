@@ -32,7 +32,7 @@ void VID_LoadingSwap (void)
 =================
 VID_LoadingLastFrame -- QVR
 
-The loading panel's backdrop (flatloadbar2): the number of the last frame GL_EndRendering drew (0: none yet), which the
+The loading panel's backdrop (flatloadbar2): the number of the last frame VID_EndRendering drew (0: none yet), which the
 window's image holds till the panel draws into it.
 =================
 */
@@ -45,7 +45,7 @@ unsigned VID_LoadingLastFrame (void)
 =================
 VID_FrameBegun -- QVR
 
-Whether a frame is being drawn: GL_BeginRendering was, GL_EndRendering is still to come. By the core's number, so an error that
+Whether a frame is being drawn: VID_BeginRendering was, VID_EndRendering is still to come. By the core's number, so an error that
 jumps out of a frame leaves nothing behind once the host has ended the core's (host.c).
 =================
 */

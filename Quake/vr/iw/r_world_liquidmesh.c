@@ -59,7 +59,7 @@ static void R_PlanLiquidMesh (bmodel_list_t list, qvk_state state, uint16_t oit,
 		texture_t *t = model->textures[model->usedtextures[j]];
 		const unsigned *ranges;
 		const float *zoffsets;
-		if ((GL_WaterAlphaForEntityTextureType (worldent, t->type) < 1.f) != translucent)
+		if ((R_WaterAlphaForEntityTextureType (worldent, t->type) < 1.f) != translucent)
 			continue;
 		n = VR_WaterMeshRanges (model->usedtextures[j], &ranges, &zoffsets);
 		for (k = 0; k < n; k++)

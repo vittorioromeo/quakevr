@@ -16,7 +16,7 @@ static void SCR_DrawRelight (void)
 	if (!text)
 		return;
 
-	GL_SetCanvas (CANVAS_TOPRIGHT);
+	Draw_SetCanvas (CANVAS_TOPRIGHT);
 	w = 8 * (int) strlen (text);
 	x = 320 - 8 - w;
 	Draw_String (x, 40, text);
@@ -39,7 +39,7 @@ static void SCR_DrawTakes (void)
 	if (!text)
 		return;
 
-	GL_SetCanvas (CANVAS_TOPRIGHT); // (the top left holds the notify lines)
+	Draw_SetCanvas (CANVAS_TOPRIGHT); // (the top left holds the notify lines)
 	x = 320.f - 4.f - 8.f * s * (float) strlen (text);
 	if (light && fmod (realtime, 1.0) < 0.7)
 		Draw_FillEx (x - 8.f * s, 4.f, 6.f * s, 6.f * s, red, 1.f);
@@ -64,7 +64,7 @@ static void SCR_DrawVoiceNote (void)
 		return;
 
 	// (the top middle of the screen, at the console's text scale and a quarter more: clear of the HUD's corners)
-	GL_SetCanvas (CANVAS_DEFAULT);
+	Draw_SetCanvas (CANVAS_DEFAULT);
 	s = 1.25f * (float) vid.guiwidth / (float) vid.conwidth;
 	light = rec ? 12.f * s : 0.f;
 	w = 8.f * s * (float) strlen (text);

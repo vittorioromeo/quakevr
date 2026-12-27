@@ -1032,7 +1032,7 @@ void drawIntoCanvas(gfx::RenderTarget& target, int width, int height, bool mipma
     drawingToCanvas                           = true;
     drawTarget                                = &target;
     gfx::beginCanvas(target, width, height, mipmaps, -CLAMP(0.f, vr_menu_sharpen.value, 1.f));
-    GL_Set2D();
+    Draw_Set2D();
     draw();
     Draw_ResetClipping();    // (and flushed)
     drawingToCanvas = false; // (before: endCanvas puts the usual blend back)

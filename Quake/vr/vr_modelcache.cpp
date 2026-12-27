@@ -13,7 +13,7 @@
 // same name, now first in the search path, is found instead: reloaded). The palette's and colormap's files likewise, for
 // every model (their skins are made with them): either changed, nothing is kept. A kept model stays in its slot
 // (Mod_ResetAll), its cache entry (Cache_FlushExcept), its textures (TexMgr_NewGame) and buffers
-// (GLMesh_DeleteVertexBuffers); the VR caches that hold models still empty themselves (VR_OnGameDirChanged) and are
+// (RMesh_DeleteVertexBuffers); the VR caches that hold models still empty themselves (VR_OnGameDirChanged) and are
 // made again for it. Only a campaign switch keeps models: the `game` command runs the new game's configuration, whose
 // settings may load them otherwise. vr_campaign_keep_models 0: none kept.
 

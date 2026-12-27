@@ -572,7 +572,7 @@ private:
                         runtime[0] ? runtime : "the runtime",
                         what,
                         text);
-        VR_GLStep("OpenXR: %s crashed: %s (caught)", what, text);
+        VR_GPUStep("OpenXR: %s crashed: %s (caught)", what, text);
         return XR_ERROR_RUNTIME_FAILURE;
     }
 

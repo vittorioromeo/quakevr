@@ -389,7 +389,7 @@ extern "C" int VR_ImGuiTextMode(void)
     return ImGui::GetIO().WantTextInput ? TEXTMODE_ON : TEXTMODE_NOPOPUP;
 }
 
-// GL_EndRendering, after the post-process and before the present (and vr_screenshot_frames' shot): the frame's windows
+// VID_EndRendering, after the post-process and before the present (and vr_screenshot_frames' shot): the frame's windows
 // drawn over the window's picture, or into a panel's own.
 extern "C" void VR_ImGuiRender(void)
 {

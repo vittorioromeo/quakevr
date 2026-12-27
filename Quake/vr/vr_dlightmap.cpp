@@ -557,7 +557,7 @@ void collectWorld(const mnode_t* node, const glm::vec3& c, float r, int light, z
 [[nodiscard]] bool placeSurface(const msurface_t* s, Work& wk)
 {
     // (questrender: a face without baked light, a dark room's, is lit too: it has black texels of its own in a lit map,
-    // GL_PackLitSurfaces; it was skipped, and the flashlight lit only the faces some map light reached)
+    // R_PackLitSurfaces; it was skipped, and the flashlight lit only the faces some map light reached)
     if ((s->flags & (SURF_DRAWSKY | SURF_DRAWTURB | SURF_DRAWTILED)) || s->lightmaptexturenum < 0 ||
         !cl.worldmodel->lightdata)
     {

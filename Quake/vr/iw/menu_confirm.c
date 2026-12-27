@@ -195,7 +195,7 @@ static void M_Confirm_Draw (void)
 		Draw_FadeScreen (1.f);
 	}
 
-	GL_SetCanvas (CANVAS_MENU);
+	Draw_SetCanvas (CANVAS_MENU);
 	M_Confirm_Layout (&l);
 	M_DrawTextBox (l.x, l.y, l.cols, l.lines);
 	M_NoteDialogBox (l.x, l.y, l.cols, l.lines);

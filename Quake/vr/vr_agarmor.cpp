@@ -836,9 +836,9 @@ bool makeModel(qmodel_t* mod)
 
     if (mod->meshvbo.id)
     {
-        GLMesh_DeleteVertexBuffer(mod);
+        RMesh_DeleteVertexBuffer(mod);
     }
-    GLMesh_LoadVertexBuffer(mod, hdr);
+    RMesh_LoadVertexBuffer(mod, hdr);
     mod->type      = mod_alias;
     mod->needload  = false;
     mod->numframes = 1;

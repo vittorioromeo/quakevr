@@ -327,7 +327,7 @@ void Sbar_Init (void)
 
 /*
 =============
-Sbar_DrawPic -- johnfitz -- rewritten now that GL_SetCanvas is doing the work
+Sbar_DrawPic -- johnfitz -- rewritten now that Draw_SetCanvas is doing the work -- QVR: Vulkan canvas state
 =============
 */
 void Sbar_DrawPic (int x, int y, qpic_t *pic)
@@ -342,14 +342,14 @@ Sbar_DrawPicAlpha -- johnfitz
 */
 void Sbar_DrawPicAlpha (int x, int y, qpic_t *pic, float alpha)
 {
-	GL_SetCanvasColor(1,1,1,alpha);
+	Draw_SetCanvasColor(1,1,1,alpha); // QVR: Vulkan canvas state
 	Draw_Pic (x, y + 24, pic);
-	GL_SetCanvasColor(1,1,1,1); // ericw -- changed from glColor3f to work around intel 855 bug with "r_oldwater 0" and "scr_sbaralpha 0"
+	Draw_SetCanvasColor(1,1,1,1); // ericw -- changed from glColor3f to work around intel 855 bug with "r_oldwater 0" and "scr_sbaralpha 0" // QVR: Vulkan canvas state
 }
 
 /*
 ================
-Sbar_DrawCharacter -- johnfitz -- rewritten now that GL_SetCanvas is doing the work
+Sbar_DrawCharacter -- johnfitz -- rewritten now that Draw_SetCanvas is doing the work -- QVR: Vulkan canvas state
 ================
 */
 void Sbar_DrawCharacter (int x, int y, int num)
@@ -359,7 +359,7 @@ void Sbar_DrawCharacter (int x, int y, int num)
 
 /*
 ================
-Sbar_DrawString -- johnfitz -- rewritten now that GL_SetCanvas is doing the work
+Sbar_DrawString -- johnfitz -- rewritten now that Draw_SetCanvas is doing the work -- QVR: Vulkan canvas state
 ================
 */
 void Sbar_DrawString (int x, int y, const char *str)
@@ -838,7 +838,7 @@ void Sbar_DrawInventoryQW (void)
 	{
 		int extraguns = 2 * hipnotic;
 
-		GL_SetCanvas (CANVAS_SBAR_QW_INV);
+		Draw_SetCanvas (CANVAS_SBAR_QW_INV); // QVR: Vulkan canvas state
 
 		// weapons
 		for (i = 0; i < 7; i++)
@@ -995,7 +995,7 @@ void Sbar_DrawInventoryQW (void)
 	}
 
 	// draw items/powerups with main hud
-	GL_SetCanvas (CANVAS_SBAR);
+	Draw_SetCanvas (CANVAS_SBAR); // QVR: Vulkan canvas state
 
 	flashon = 0;
 	// items
@@ -1307,7 +1307,7 @@ static void Sbar_DrawSigils (void)
 	if (!SCR_SeatHud ()->showscores && (cl.time - t > 3.f || scr_viewsize.value >= 120)) // QVR: splitscreen: the seat's HUD
 		return;
 
-	GL_SetCanvas (CANVAS_SBAR);
+	Draw_SetCanvas (CANVAS_SBAR); // QVR: Vulkan canvas state
 
 	x = 160 - 32/2;
 	if (SCR_SeatHud ()->showscores) // QVR: splitscreen: the seat's HUD
@@ -1684,7 +1684,7 @@ void Sbar_Draw (void)
 	{
 		if (SCR_SeatHud ()->showscores || cl.stats[STAT_HEALTH] <= 0)
 		{
-			GL_SetCanvas (CANVAS_SBAR);
+			Draw_SetCanvas (CANVAS_SBAR);
 			Sbar_DrawPicAlpha (0, 0, sb_scorebar, scr_sbaralpha.value);
 			Sbar_DrawScoreboard ();
 			sb_updates = 0;
@@ -1699,7 +1699,7 @@ void Sbar_Draw (void)
 
 	sb_updates++;
 
-	GL_SetCanvas (CANVAS_DEFAULT); //johnfitz
+	Draw_SetCanvas (CANVAS_DEFAULT); //johnfitz // QVR: Vulkan canvas state
 
 	//johnfitz -- don't waste fillrate by clearing the area behind the sbar
 	w = CLAMP (320.0f, scr_sbarscale.value * 320.0f, (float)glwidth);
@@ -1722,7 +1722,7 @@ void Sbar_Draw (void)
 
 	if (hudstyle == HUD_CLASSIC || hudstyle == HUD_QUAKEWORLD)
 	{
-		GL_SetCanvas (CANVAS_SBAR); //johnfitz
+		Draw_SetCanvas (CANVAS_SBAR); //johnfitz // QVR: Vulkan canvas state
 
 		if (hudstyle == HUD_CLASSIC)	//classic hud
 		{
@@ -1743,9 +1743,9 @@ void Sbar_Draw (void)
 			{
 				if (!Sbar_MiniScoreboardSizeCheck() || cl.gametype != GAME_DEATHMATCH)
 				{
-					GL_SetCanvas(CANVAS_SBAR_QW_INV);
+					Draw_SetCanvas(CANVAS_SBAR_QW_INV); // QVR: Vulkan canvas state
 					Sbar_DrawFragsQW();
-					GL_SetCanvas(CANVAS_SBAR);
+					Draw_SetCanvas(CANVAS_SBAR); // QVR: Vulkan canvas state
 				}
 			}
 		}
@@ -1821,14 +1821,14 @@ void Sbar_Draw (void)
 	{
 		if (SCR_SeatHud ()->showscores || cl.stats[STAT_HEALTH] <= 0) // QVR: splitscreen: the seat's HUD
 		{
-			GL_SetCanvas (CANVAS_SBAR); //johnfitz
+			Draw_SetCanvas (CANVAS_SBAR); //johnfitz // QVR: Vulkan canvas state
 			Sbar_DrawPicAlpha (0, 0, sb_scorebar, scr_sbaralpha.value); //johnfitz -- scr_sbaralpha
 			Sbar_DrawScoreboard ();
 			sb_updates = 0;
 		}
 		else if (scr_viewsize.value < 120) //johnfitz -- check viewsize instead of sb_lines
 		{
-			GL_SetCanvas (CANVAS_SBAR2);
+			Draw_SetCanvas (CANVAS_SBAR2);
 
 			// QVR BEGIN: flatscreen play's own layout (vr_flat_hud)
 			if (VR_FlatHudOn ()) // QVR: flatscreen play's own layout (vr_flat_hud)
@@ -1940,7 +1940,7 @@ void Sbar_DeathmatchOverlay (void)
 	char	num[12];
 	scoreboard_t	*s;
 
-	GL_SetCanvas (CANVAS_MENU); //johnfitz
+	Draw_SetCanvas (CANVAS_MENU); //johnfitz // QVR: Vulkan canvas state
 
 	pic = Draw_CachePic ("gfx/ranking.lmp");
 	M_DrawPic ((320-pic->width)/2, 8, pic);
@@ -1988,7 +1988,7 @@ void Sbar_DeathmatchOverlay (void)
 		y += 10;
 	}
 
-	GL_SetCanvas (CANVAS_SBAR); //johnfitz
+	Draw_SetCanvas (CANVAS_SBAR); //johnfitz // QVR: Vulkan canvas state
 }
 
 /*
@@ -2083,7 +2083,7 @@ void Sbar_IntermissionOverlay (void)
 		return;
 	}
 
-	GL_SetCanvas (CANVAS_MENU); //johnfitz
+	Draw_SetCanvas (CANVAS_MENU); //johnfitz // QVR: Vulkan canvas state
 
 	q_snprintf (time, sizeof (time), "%d:%02d", cl.completed_time / 60, cl.completed_time % 60);
 	q_snprintf (secrets, sizeof (secrets), "%d/%2d", cl.stats[STAT_SECRETS], cl.stats[STAT_TOTALSECRETS]);
@@ -2130,7 +2130,7 @@ void Sbar_FinaleOverlay (void)
 	qpic_t	*pic;
 	qboolean recolor; // QVR
 
-	GL_SetCanvas (CANVAS_MENU); //johnfitz
+	Draw_SetCanvas (CANVAS_MENU); //johnfitz // QVR: Vulkan canvas state
 
 	recolor = Draw_SetMenuRecolor (true); // QVR: in the menus' red
 	pic = Draw_CachePic ("gfx/finale.lmp");

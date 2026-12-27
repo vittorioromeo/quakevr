@@ -73,7 +73,7 @@ void R_DrawPost (r_view_t *v, qvk_stream s, const qvk_rect *area /* of the outpu
 void R_EyesBlock (r_view_t *v, qvk_image target);              // QVK_VB_EYES of v->set, for passes into an image of that size
 void R_EyesBlockFlipped (r_view_t *v, qvk_image target, const qvk_rect *part); // flipped subimage: coordinates relative to the shown area
 qvk_range R_QuadIndices (void);                                // 16-bit indices 0,1,2,0,2,3 for at least 1024 quads
-qvk_image R_WindowTarget (void);                               // gl_rmain.c: where the window's 3D view ends and all 2D goes: "composite colors" when GL_PostProcess is still to come, else the window's image. One layer
+qvk_image R_WindowTarget (void);                               // gl_rmain.c: where the window's 3D view ends and all 2D goes: "composite colors" when R_PostProcess is still to come, else the window's image. One layer
 qvk_rect R_WindowRect (void);                                  // the view of r_refdef in it (a seat's tile)
 void R_PassesInit (void);                                      // r_passlist, -vkallpasses
 qvk_format R_DepthFormat (void);                               // D32F_S8, on a tiler D24_S8

@@ -663,7 +663,7 @@ static qvk_cmd *Draw_BatchPass (void)
 	if (!c && !drawpass.lost && !drawpass.noarea)
 	{
 		drawpass.lost = true;
-		Con_SafePrintf ("\x02Warning: Draw_Flush: 2D drawn while no pass is open (GL_Set2D or gfx::begin2D comes first)\n");
+		Con_SafePrintf ("\x02Warning: Draw_Flush: 2D drawn while no pass is open (Draw_Set2D or gfx::begin2D comes first)\n");
 	}
 	return drawpass.clipped && (drawpass.clip.w <= 0 || drawpass.clip.h <= 0) ? NULL : c;
 }
@@ -764,10 +764,10 @@ static void Draw_SetBlending (qvk_blend blend) // QVR: Vulkan
 #include "vr/iw/gl_draw_menurecolor.c" // QVR: the menus' recolour (moved out as it was)
 /*
 ================
-GL_SetCanvasColor
+Draw_SetCanvasColor -- QVR: Vulkan canvas state
 ================
 */
-void GL_SetCanvasColor (float r, float g, float b, float a)
+void Draw_SetCanvasColor (float r, float g, float b, float a) // QVR: Vulkan canvas state
 {
 	glcanvas.colorstack[glcanvas.colorstacktop] =
 		((uint32_t) CLAMP(0.f, r * 255.f + 0.5f, 255.f) <<  0) |
@@ -779,25 +779,25 @@ void GL_SetCanvasColor (float r, float g, float b, float a)
 
 /*
 ================
-GL_PushCanvasColor
+Draw_PushCanvasColor -- QVR: Vulkan canvas state
 ================
 */
-void GL_PushCanvasColor (float r, float g, float b, float a)
+void Draw_PushCanvasColor (float r, float g, float b, float a) // QVR: Vulkan canvas state
 {
 	if (++glcanvas.colorstacktop >= (int) Q_COUNTOF (glcanvas.colorstack))
-		Sys_Error ("GL_PushCanvasColor: overflow");
-	GL_SetCanvasColor (r, g, b, a);
+		Sys_Error ("Draw_PushCanvasColor: overflow"); // QVR: Vulkan canvas state
+	Draw_SetCanvasColor (r, g, b, a);
 }
 
 /*
 ================
-GL_PopCanvasColor
+Draw_PopCanvasColor -- QVR: Vulkan canvas state
 ================
 */
-void GL_PopCanvasColor (void)
+void Draw_PopCanvasColor (void) // QVR: Vulkan canvas state
 {
 	if (--glcanvas.colorstacktop < 0)
-		Sys_Error ("GL_PopCanvasColor: underflow");
+		Sys_Error ("Draw_PopCanvasColor: underflow"); // QVR: Vulkan canvas state
 }
 
 /*
@@ -894,7 +894,7 @@ static void Draw_TextOutline (float x, float y, float dimx, float dimy, float fc
 	if (!a)
 		return;
 
-	GL_PushCanvasColor (0.f, 0.f, 0.f, a / 255.f);
+	Draw_PushCanvasColor (0.f, 0.f, 0.f, a / 255.f);
 	for (i = 0; i < 8; i++)
 	{
 		float ox = x + dirs[i][0] * stepx;
@@ -905,7 +905,7 @@ static void Draw_TextOutline (float x, float y, float dimx, float dimy, float fc
 		Draw_SetVertex (verts++, ox+dimx, oy+dimy, fcol + fsize, frow + fsize);
 		Draw_SetVertex (verts++, ox,      oy+dimy, fcol,         frow + fsize);
 	}
-	GL_PopCanvasColor ();
+	Draw_PopCanvasColor ();
 }
 // QVR END
 /*
@@ -1070,9 +1070,9 @@ void Draw_SubPic (float x, float y, float w, float h, qpic_t *pic, float s1, flo
 	Draw_SetTexture (gl->gltexture);
 
 	if (rgb)
-		GL_PushCanvasColor (rgb[0], rgb[1], rgb[2], alpha);
+		Draw_PushCanvasColor (rgb[0], rgb[1], rgb[2], alpha); // QVR: Vulkan canvas state
 	else
-		GL_PushCanvasColor (1.f, 1.f, 1.f, alpha);
+		Draw_PushCanvasColor (1.f, 1.f, 1.f, alpha); // QVR: Vulkan canvas state
 
 	verts = Draw_AllocQuad ();
 	Draw_SetVertex (verts++, x,   y,   LERP (gl->sl, gl->sh, s1), LERP (gl->tl, gl->th, t1));
@@ -1080,7 +1080,7 @@ void Draw_SubPic (float x, float y, float w, float h, qpic_t *pic, float s1, flo
 	Draw_SetVertex (verts++, x+w, y+h, LERP (gl->sl, gl->sh, s2), LERP (gl->tl, gl->th, t2));
 	Draw_SetVertex (verts++, x,   y+h, LERP (gl->sl, gl->sh, s1), LERP (gl->tl, gl->th, t2));
 
-	GL_PopCanvasColor ();
+	Draw_PopCanvasColor (); // QVR: Vulkan canvas state
 }
 
 #include "vr/iw/gl_draw_texrect.c" // QVR: a texture drawn whole over a rectangle (the wrist gadget's Doom screen) (moved out as it was)
@@ -1124,13 +1124,13 @@ void Draw_ConsoleBackground (void)
 	alpha = (con_forcedup) ? 1.0f : scr_conalpha.value;
 	luma = scr_conbrightness.value;
 
-	GL_SetCanvas (CANVAS_CONSOLE); //in case this is called from weird places
+	Draw_SetCanvas (CANVAS_CONSOLE); //in case this is called from weird places // QVR: Vulkan canvas state
 
 	if (alpha > 0.0f)
 	{
-		GL_PushCanvasColor (luma, luma, luma, alpha);
+		Draw_PushCanvasColor (luma, luma, luma, alpha); // QVR: Vulkan canvas state
 		Draw_Pic (0, 0, pic);
-		GL_PopCanvasColor ();
+		Draw_PopCanvasColor (); // QVR: Vulkan canvas state
 	}
 }
 
@@ -1151,7 +1151,7 @@ void Draw_TileClear (int x, int y, int w, int h)
 
 	gl = (glpic_t *)draw_backtile->data;
 
-	GL_PushCanvasColor (1.f, 1.f, 1.f, 1.f);
+	Draw_PushCanvasColor (1.f, 1.f, 1.f, 1.f); // QVR: Vulkan canvas state
 
 	Draw_SetTexture (gl->gltexture);
 
@@ -1166,7 +1166,7 @@ void Draw_TileClear (int x, int y, int w, int h)
 	Draw_SetVertex (verts++, (x+w)*scalex, (y+h)*scaley, (x+w)*scalex*uvscale, (y+h)*scaley*uvscale + uvbias);
 	Draw_SetVertex (verts++, x*scalex,     (y+h)*scaley, x*scalex*uvscale,     (y+h)*scaley*uvscale + uvbias);
 
-	GL_PopCanvasColor ();
+	Draw_PopCanvasColor (); // QVR: Vulkan canvas state
 }
 
 /*
@@ -1183,7 +1183,7 @@ void Draw_FillEx (float x, float y, float w, float h, const float *rgb, float al
 	if (alpha <= 0.f)
 		return;
 
-	GL_PushCanvasColor (rgb[0], rgb[1], rgb[2], alpha); //johnfitz -- added alpha
+	Draw_PushCanvasColor (rgb[0], rgb[1], rgb[2], alpha); //johnfitz -- added alpha // QVR: Vulkan canvas state
 	Draw_SetTexture (whitetexture);
 
 	verts = Draw_AllocQuad ();
@@ -1192,7 +1192,7 @@ void Draw_FillEx (float x, float y, float w, float h, const float *rgb, float al
 	Draw_SetVertex (verts++, x+w, y+h, 0.f, 0.f);
 	Draw_SetVertex (verts++, x,   y+h, 0.f, 0.f);
 
-	GL_PopCanvasColor ();
+	Draw_PopCanvasColor (); // QVR: Vulkan canvas state
 }
 
 #include "vr/iw/gl_draw_fillquad.c" // QVR: any four-cornered shape filled (flatscreen play's hit markers) (moved out as it was)
@@ -1263,7 +1263,7 @@ void Draw_PartialFadeScreen (float x0, float x1, float y0, float y1, float alpha
 		clr[0] = LERP (0.56f, 1.f, s);
 		clr[1] = LERP (0.43f, 1.f, s);
 		clr[2] = LERP (0.13f, 1.f, s);
-		GL_PushCanvasColor (clr[0], clr[1], clr[2], 1.f);
+		Draw_PushCanvasColor (clr[0], clr[1], clr[2], 1.f); // QVR: Vulkan canvas state
 		verts = Draw_AllocQuad ();
 		Draw_SetVertex (verts++, x0, y1, u0*smax, v1*tmax);
 		Draw_SetVertex (verts++, x1, y1, u1*smax, v1*tmax);
@@ -1273,7 +1273,7 @@ void Draw_PartialFadeScreen (float x0, float x1, float y0, float y1, float alpha
 		Draw_SetBlending (QVK_BLEND_ALPHA); // QVR: Vulkan
 		s = CLAMP (0.f, alpha, 1.f);
 		s = (sqrt (s) + s) * 0.5f;	// ~0.6 with scr_menubgalpha 0.5
-		GL_SetCanvasColor (0.095f, 0.08f, 0.045f, s);
+		Draw_SetCanvasColor (0.095f, 0.08f, 0.045f, s); // QVR: Vulkan canvas state
 	}
 	else if (type == MENUBG_WINQUAKE || type == MENUBG_WINQUAKE_SCALED)
 	{
@@ -1292,20 +1292,20 @@ void Draw_PartialFadeScreen (float x0, float x1, float y0, float y1, float alpha
 		{
 			Draw_SetBlending (QVK_BLEND_MUL); // QVR: Vulkan
 			s = 2.f - q_min (1.f, alpha) * 2.f;
-			GL_PushCanvasColor (s, s, s, 1.f);
+			Draw_PushCanvasColor (s, s, s, 1.f); // QVR: Vulkan canvas state
 		}
 		else
 		{
 			Draw_SetBlending (QVK_BLEND_ALPHA); // QVR: Vulkan
 			s = q_max (0.f, alpha) * 2.f;
-			GL_PushCanvasColor (0.f, 0.f, 0.f, s);
+			Draw_PushCanvasColor (0.f, 0.f, 0.f, s); // QVR: Vulkan canvas state
 		}
 	}
 	else // MENUBG_GLQUAKE
 	{
 		Draw_SetTexture (whitetexture);
 		Draw_SetBlending (QVK_BLEND_ALPHA); // QVR: Vulkan
-		GL_PushCanvasColor (0.f, 0.f, 0.f, alpha);
+		Draw_PushCanvasColor (0.f, 0.f, 0.f, alpha);
 	}
 
 	verts = Draw_AllocQuad ();
@@ -1315,7 +1315,7 @@ void Draw_PartialFadeScreen (float x0, float x1, float y0, float y1, float alpha
 	Draw_SetVertex (verts++, x0, y0, u0*smax, v0*tmax);
 
 	Draw_SetBlending (QVK_BLEND_ALPHA); // QVR: Vulkan
-	GL_PopCanvasColor ();
+	Draw_PopCanvasColor ();
 
 	Sbar_Changed();
 }
@@ -1553,10 +1553,10 @@ static void Draw_Viewport (void)
 
 /*
 ================
-GL_SetCanvas -- johnfitz -- support various canvas types
+Draw_SetCanvas -- johnfitz -- support various canvas types -- QVR: Vulkan canvas state
 ================
 */
-void GL_SetCanvas (canvastype newcanvas)
+void Draw_SetCanvas (canvastype newcanvas) // QVR: Vulkan canvas state
 {
 	int fx, fy, fw, fh; // QVR: the flat screen's VR menu panel (below)
 	qboolean panel;
@@ -1643,10 +1643,10 @@ void Draw_Abort (void)
 
 /*
 ================
-GL_Set2D
+Draw_Set2D
 ================
 */
-void GL_Set2D (void)
+void Draw_Set2D (void)
 {
 	glcanvas.type = CANVAS_INVALID;
 	glcanvas.texture = NULL;
@@ -1664,6 +1664,6 @@ void GL_Set2D (void)
 			Draw_Viewport ();
 	}
 	// QVR END
-	GL_SetCanvas (CANVAS_DEFAULT);
-	GL_SetCanvasColor (1.f, 1.f, 1.f, 1.f);
+	Draw_SetCanvas (CANVAS_DEFAULT);
+	Draw_SetCanvasColor (1.f, 1.f, 1.f, 1.f);
 }

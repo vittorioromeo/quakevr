@@ -137,10 +137,10 @@ static qboolean R_RuntimeBrushGrow (void)
 
 	for (i = 0; i < gl_bmodel_litcmd_count && gl_bmodel_litcmd_cap; i++)
 		litsum += gl_bmodel_litcmd_cap[i];
-	// (the lit commands' room past the slots: the world's indices again, every surface's: GL_BuildBModelMarkBuffers)
+	// (the lit commands' room past the slots: the world's indices again, every surface's: R_BuildBModelMarkBuffers)
 	numindexes = (int) (gl_bmodel_ibo_size / sizeof (uint32_t)) + (want - had) * QVR_BRUSH_SLOT_INDEXES;
 	numverts = firstvert + want * QVR_BRUSH_SLOT_VERTS;
-	// (the layout GL_BuildBModelMarkBuffers and GL_BuildBModelVertexBuffer made, else a rebuild)
+	// (the layout R_BuildBModelMarkBuffers and R_BuildBModelVertexBuffer made, else a rebuild)
 	if (want <= had || had <= 0 || xblocks <= 0 || !cl.worldmodel || !lightmap_texture || !lightmap_data ||
 		!brush_reserve_lmblock || !brush_reserve_lmxy || (lux_texture && !lux_data) || !gl_bmodel_vbo.id || !gl_bmodel_ibo.id ||
 		!gl_bmodel_indirect_buffer.id || (gl_bmodel_litcmd_count > 0 && !gl_bmodel_litcmd_cap) ||
@@ -207,7 +207,7 @@ static qboolean R_RuntimeBrushGrow (void)
 		}
 		lightmap_caprows = newh;
 	}
-	if (newh > oldh && !cl.worldmodel->lightdata) // (an unlit map: grey, as GL_BuildLightmaps fills it)
+	if (newh > oldh && !cl.worldmodel->lightdata) // (an unlit map: grey, as R_BuildLightmaps fills it)
 	{
 		size_t t;
 		for (t = (size_t) lightmap_width * oldh; t < (size_t) lightmap_width * newh; t++)
@@ -244,7 +244,7 @@ static qboolean R_RuntimeBrushGrow (void)
 	{
 		if (!TexMgr_GrowLightmap (lightmap_texture, newh, (byte *) lightmap_data) ||
 			(lux_texture && !TexMgr_GrowLightmap (lux_texture, newh, (byte *) lux_data)))
-			return false; // (its texels as a rebuild keeps them: GL_BuildLightmaps' kept rows)
+			return false; // (its texels as a rebuild keeps them: R_BuildLightmaps' kept rows)
 		lightmap_grownframe = qvk_frame_number ();
 	}
 
@@ -255,7 +255,7 @@ static qboolean R_RuntimeBrushGrow (void)
 	tail = (bmodel_draw_indirect_t *) VR_HeapCalloc (numtex - keepcmd, sizeof (tail[0]));
 	if (!tail)
 		Sys_Error ("R_RuntimeBrushGrow: out of memory (%d commands)", numtex - keepcmd);
-	for (i = keepcmd; i < numtex; i++) // (as GL_BuildBModelMarkBuffers makes them: empty, after the world's indices)
+	for (i = keepcmd; i < numtex; i++) // (as R_BuildBModelMarkBuffers makes them: empty, after the world's indices)
 	{
 		tail[i - keepcmd].firstIndex = (uint32_t) firstindex;
 		tail[i - keepcmd].instanceCount = 1;
@@ -309,7 +309,7 @@ static qboolean R_RuntimeBrushGrow (void)
 
 // QVR (geomodcap): the reserve made again, VR_RuntimeBrushSlots's slots now (it grows): the lightmaps and the brush
 // buffers built again as R_NewMap builds them (the map's texels from its samples: a carve's relit ones too; its blocks
-// where they were, GL_BuildLightmaps keeping the row's width), every runtime brush and flood written again into its
+// where they were, R_BuildLightmaps keeping the row's width), every runtime brush and flood written again into its
 // slot (VR_RuntimeBrushesUpload: not drawn until then). The old textures freed (a load's are its world's, freed with it).
 // brushgrow: first grown in place (R_RuntimeBrushGrow), the world's part and the slots there left as they are (only
 // the groups' commands written again: 1 returned); made again only if it can't (0: every slot to be written again).
@@ -339,16 +339,16 @@ int R_RuntimeBrushRebuild (void)
 	lux_texture = NULL;
 	const double t0 = Sys_DoubleTime (); // (perfnight_pc: each step's time, developer 1)
 	brush_reserve_growing = true;
-	GL_BuildLightmaps ();
+	R_BuildLightmaps ();
 	brush_reserve_growing = false;
 	const double t1 = Sys_DoubleTime ();
-	GL_DeleteBModelBuffers ();
-	GL_BuildBModelVertexBuffer ();
+	R_DeleteBModelBuffers ();
+	R_BuildBModelVertexBuffer ();
 	const double t2 = Sys_DoubleTime ();
-	GL_BuildBModelMarkBuffers ();
+	R_BuildBModelMarkBuffers ();
 	const double t3 = Sys_DoubleTime ();
 	VR_RuntimeBrushesUpload ();
-	r_framecount = framecount; // (GL_BuildLightmaps' 1: no dlight cache at a load)
+	r_framecount = framecount; // (R_BuildLightmaps' 1: no dlight cache at a load)
 	Con_DPrintf ("brushes: rebuilt %dx%d lightmap %.1f ms, vertices %.1f, marks %.1f, upload %.1f\n", lightmap_width,
 		lightmap_height, (t1 - t0) * 1000.0, (t2 - t1) * 1000.0, (t3 - t2) * 1000.0, (Sys_DoubleTime () - t3) * 1000.0);
 	return 0;
@@ -507,7 +507,7 @@ int R_WorldSurfaceLightmap (void *surfp, unsigned *from, unsigned *to, int cap, 
 		surf->styles[0] == 255 || surf->lightmaptexturenum < 0 || surf->lightmaptexturenum >= lightmap_count)
 		return 0;
 	lm = &lightmaps[surf->lightmaptexturenum];
-	w = ((surf->extents[0] >> 4) + 1) * GL_NumLightmapTaps (surf);
+	w = ((surf->extents[0] >> 4) + 1) * R_NumLightmapTaps (surf);
 	h = (surf->extents[1] >> 4) + 1;
 	rect[0] = lm->xofs + surf->light_s;
 	rect[1] = lm->yofs + surf->light_t;
@@ -522,7 +522,7 @@ int R_WorldSurfaceLightmap (void *surfp, unsigned *from, unsigned *to, int cap, 
 	// (made where the texture's copy is, then the copy put back as it was: the caller writes when it wants)
 	for (r = 0; r < h; r++)
 		memcpy (from + r * w, lightmap_data + (rect[1] + r) * lightmap_width + rect[0], w * sizeof (unsigned));
-	GL_FillSurfaceLightmap (surf);
+	R_FillSurfaceLightmap (surf);
 	for (r = 0; r < h; r++)
 	{
 		memcpy (to + r * w, lightmap_data + (rect[1] + r) * lightmap_width + rect[0], w * sizeof (unsigned));

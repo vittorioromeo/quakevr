@@ -37,9 +37,9 @@ extern "C" {
 #endif
 // QVR END
 
-void GL_BeginRendering (int *x, int *y, int *width, int *height);
-void GL_EndRendering (void);
-void GL_Set2D (void);
+void VID_BeginRendering (int *x, int *y, int *width, int *height);
+void VID_EndRendering (void);
+void Draw_Set2D (void);
 
 extern	int glx, gly, glwidth, glheight;
 
@@ -395,17 +395,19 @@ typedef struct bmodel_gpu_surf_s {
 } bmodel_gpu_surf_t;
 // QVR END
 
-void GL_BuildLightmaps (void);
+void R_BuildLightmaps (void); // QVR: Vulkan lightmap storage
 
-void GL_DeleteBModelBuffers (void);
-void GL_BuildBModelVertexBuffer (void);
-void GL_BuildBModelMarkBuffers (void);
+// QVR BEGIN: Vulkan mesh storage
+void R_DeleteBModelBuffers (void);
+void R_BuildBModelVertexBuffer (void);
+void R_BuildBModelMarkBuffers (void);
 int R_CulledCommands (void); // QVR: the commands the world's GPU cull fills: the world's and the still brush models' (quest90)
-void GLMesh_LoadVertexBuffer (qmodel_t *m, aliashdr_t *hdr);
-void GLMesh_LoadVertexBuffers (void);
-void GLMesh_DeleteVertexBuffers (void);
-void GLMesh_DeleteVertexBuffer (qmodel_t *m); // QVR: one model's (Mod_ReloadAliasModel)
-void GLMesh_PoolInit (void); // QVR (questopt5-12): the alias mesh pools' cvar and command (r_alias_pool, r_alias_pool_info)
+void RMesh_LoadVertexBuffer (qmodel_t *m, aliashdr_t *hdr);
+void RMesh_LoadVertexBuffers (void);
+void RMesh_DeleteVertexBuffers (void);
+void RMesh_DeleteVertexBuffer (qmodel_t *m); // QVR: one model's (Mod_ReloadAliasModel)
+void RMesh_PoolInit (void); // QVR (questopt5-12): the alias mesh pools' cvar and command (r_alias_pool, r_alias_pool_info)
+// QVR END
 
 int R_LightPoint (vec3_t p, float ofs, lightcache_t *cache);
 // QVR BEGIN
@@ -428,7 +430,7 @@ void VID_LoadingSize (int *w, int *h); // QVR: the loading panel's frames in the
 void VID_LoadingSwap (void); // QVR
 void VID_ReadLastFrame (int x, int y, int w, int h, void *rgb); // QVR: pixels of the last frame drawn, presented or not (screenshot)
 void VID_ReadPicture (qvk_image picture, int x, int y, int w, int h, void *rgb); // QVR: the same of another image; what lies beyond its edges is black
-qboolean VID_FrameBegun (void); // QVR: between GL_BeginRendering and GL_EndRendering: the core's frame isn't anybody else's to end
+qboolean VID_FrameBegun (void); // QVR: between VID_BeginRendering and VID_EndRendering: the core's frame isn't anybody else's to end
 int VID_LastFrameInFront (void); // QVR: that frame was presented
 unsigned VID_LoadingLastFrame (void); // QVR: the last frame drawn (0: none yet), in the window's image (the panel's backdrop)
 // QVR END
@@ -473,10 +475,12 @@ struct r_view_s;
 void R_EyeMatrices (const struct r_view_s *v, int eye, float proj[16], float view[16]); // QVR: gl_rmain.c: an eye's own out of a view (r_passes.h)
 void R_ClustersBoth_f (void); // QVR: gl_rlight.c: vr_clusters_both (developer builds)
 
-void GLPalette_CreateResources (void);
-void GLPalette_DeleteResources (void);
-void GLPalette_UpdateLookupTable (void);
-int GLPalette_Postprocess (void);
+// QVR BEGIN: Vulkan palette buffers
+void RPalette_CreateResources (void);
+void RPalette_DeleteResources (void);
+void RPalette_UpdateLookupTable (void);
+int RPalette_Postprocess (void);
+// QVR END
 
 // QVR: alias mesh construction is private to the model loader.
 
@@ -504,11 +508,11 @@ void Sky_LoadSkyBox (const char *name);
 void Sky_SetupFrame (void);
 qboolean Sky_IsAnimated (void);
 
-qboolean GL_NeedsSceneEffects (void); // QVR
-qboolean GL_NeedsPostprocess (void);
-void GL_PostProcess (void);
+qboolean R_NeedsSceneEffects (void); // QVR
+qboolean R_NeedsPostprocess (void);
+void R_PostProcess (void);
 
-float GL_WaterAlphaForTextureType (textype_t type);
+float R_WaterAlphaForTextureType (textype_t type);
 // QVR BEGIN: liquid alphas; the profiler's wrappers (vr_profile_report); C linkage
 void R_UpdateLiquidAlpha (void); // QVR: the liquids' alphas from the settings, the map's vis and keys (gl_rmisc.c)
 

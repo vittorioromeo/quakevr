@@ -131,12 +131,12 @@ void printPasses()
 
 extern "C" int vr_glpass_trace = 0;
 
-extern "C" void VR_GLPassNote(qvk_cmd* c, const char* name, int stream)
+extern "C" void VR_GPUPassNote(qvk_cmd* c, const char* name, int stream)
 {
     glPasses.passes.pushBack({name, stream, vr_profcounts.drawcalls, -1, profile::currentScope(), c});
 }
 
-extern "C" void VR_GLPassNoteEnd(qvk_cmd* c)
+extern "C" void VR_GPUPassNoteEnd(qvk_cmd* c)
 {
     for (za::SizeT k = glPasses.passes.size(); k-- > 0;)
     {
@@ -149,7 +149,7 @@ extern "C" void VR_GLPassNoteEnd(qvk_cmd* c)
     }
 }
 
-extern "C" void VR_GLAliasBatch(
+extern "C" void VR_AliasBatch(
     const char* model,
     int         instances,
     int         draws0,

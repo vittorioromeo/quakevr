@@ -189,8 +189,8 @@ void catchUpAO(qmodel_t* sk, qmodel_t* src)
         m.aoLookedAt = realtime;
         if (VR_AliasVertexAO(src, sh) && shadeLikeMdl(src, sh, verts, hdr->numverts_vbo))
         {
-            GLMesh_DeleteVertexBuffer(sk);
-            GLMesh_LoadVertexBuffer(sk, hdr);
+            RMesh_DeleteVertexBuffer(sk);
+            RMesh_LoadVertexBuffer(sk, hdr);
         }
     }
 }
@@ -1048,9 +1048,9 @@ bool makeSkinnedModel(qmodel_t* mod)
 
     if (mod->meshvbo.id)
     {
-        GLMesh_DeleteVertexBuffer(mod);
+        RMesh_DeleteVertexBuffer(mod);
     }
-    GLMesh_LoadVertexBuffer(mod, hdr);
+    RMesh_LoadVertexBuffer(mod, hdr);
     mod->type      = mod_alias;
     mod->needload  = false;
     mod->numframes = numFrames;

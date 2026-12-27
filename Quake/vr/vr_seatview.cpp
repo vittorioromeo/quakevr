@@ -122,7 +122,7 @@ extern "C" void VR_SeatSeparators(void)
     SCR_SeatWindow(&win);
     const gadget::VisorColors c    = gadget::visorColors();
     const float               core = za::max(2.f, static_cast<float>(win.height) / 360.f); // (3 pixels at 1080 lines)
-    GL_SetCanvas(CANVAS_DEFAULT);
+    Draw_SetCanvas(CANVAS_DEFAULT);
     int edges = 0, probeX = -1, probeY = -1;
     for (int s = 0; s < seat::maxSeats; s++)
     {

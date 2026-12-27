@@ -201,7 +201,7 @@ void putEye(Block& b, const r_view_t& v)
     putSlowLook(b, bullettime::look(), input::comfortVignette()); // (the eyes only: not the spectator camera)
 }
 
-// Flatscreen play's window needs the post-process pass while bullet time's look is on (GL_NeedsPostprocess).
+// Flatscreen play's window needs the post-process pass while bullet time's look is on (R_NeedsPostprocess).
 // The look is a whole-window pass: with the menu or the console up it would tint them too, so it waits (flat single
 // player and every splitscreen tile alike; the headset's panels are drawn after the eyes' post-process: unaffected).
 [[nodiscard]] bool flatLookWanted()

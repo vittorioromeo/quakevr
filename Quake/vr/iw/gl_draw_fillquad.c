@@ -17,13 +17,13 @@ void Draw_FillQuad (const float *xy, const float *rgb, float alpha)
 	if (alpha <= 0.f)
 		return;
 
-	GL_PushCanvasColor (rgb[0], rgb[1], rgb[2], alpha);
+	Draw_PushCanvasColor (rgb[0], rgb[1], rgb[2], alpha);
 	Draw_SetTexture (whitetexture);
 
 	verts = Draw_AllocQuad ();
 	for (i = 0; i < 4; i++)
 		Draw_SetVertex (verts++, xy[i*2], xy[i*2+1], 0.f, 0.f);
 
-	GL_PopCanvasColor ();
+	Draw_PopCanvasColor ();
 }
 

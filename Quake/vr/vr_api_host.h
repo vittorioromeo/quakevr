@@ -120,11 +120,11 @@ extern "C"
     void VR_HeadlessView(void); // ... and instead: the eyes' views and view entities set up (what the game reads), no GL
     int VR_DebugWindowUnfocused(void); // main loop: vr_debug_window_unfocused (the flat screen's background sleep, tests)
     int VR_UnfocusedFullRate(void); // main loop: vr_window_unfocused_rate 1: no sleep for a lost focus on a flat screen
-    int VR_NoWindow(void); // GL_EndRendering: Android with VR running: no window image nor present (vr_android_window)
-    int VR_SkipSwap(void); // GL_EndRendering: nonzero to leave this frame unpresented (unpaced frames present
+    int VR_NoWindow(void); // VID_EndRendering: Android with VR running: no window image nor present (vr_android_window)
+    int VR_SkipSwap(void); // VID_EndRendering: nonzero to leave this frame unpresented (unpaced frames present
                            // ten a second: a present waits for the display's refresh, the bulk of such a frame;
                            // in VR the mirror at most once a refresh, vr_mirror_hz; unfocused vr_window_unfocused_rate)
-    void VR_MirrorPresented(double swapstart, int sent); // GL_EndRendering: the window's swap, begun then, done (its
+    void VR_MirrorPresented(double swapstart, int sent); // VID_EndRendering: the window's swap, begun then, done (its
                                                          // time: OpenXR's timing line; vr_debug_mirror_vsync's wait)
     int VR_SwapIntervalOverride(int* interval); // VID_ApplyVSync: nonzero while VR runs (or unpaced frames), *interval
                                                 // 0 then: a present never waits for the desktop's vsync
@@ -135,10 +135,10 @@ extern "C"
     void VR_ReflexBeforePresent(void); // frame generation and test captures
     void VR_ReflexAfterPresent(double seconds);
     void VR_RenderDocPresented(
-        void); // GL_EndRendering, after the desktop window's present (RenderDoc's frame boundary; vr_renderdoc_status counts them)
+        void); // VID_EndRendering, after the desktop window's present (RenderDoc's frame boundary; vr_renderdoc_status counts them)
     void VR_ShotFrameTest_f(void);    // vr_shotframe_test (vr_shotframe_test.cpp)
     void VR_ShotFrameTestDrawn(void); // VR_FrameDrawn: vr_shotframe_test's stamp
-    void VR_FrameDrawn(void);         // GL_EndRendering, before the present: vr_screenshot_frames's screenshot of it
+    void VR_FrameDrawn(void);         // VID_EndRendering, before the present: vr_screenshot_frames's screenshot of it
     int  VR_ModalMessageFrame(void);  // SCR_ModalMessage's loop: with a headset, a frame showing the
                                       // dialog (the runtime paces it); zero without one (the loop sleeps)
     int VR_TestModalAnswer(void);     // SCR_ModalMessage, M_Confirm: vr_test_modal_answer's answer once the dialog has

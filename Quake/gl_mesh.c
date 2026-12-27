@@ -49,14 +49,14 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 /*
 ================
-GLMesh_LoadVertexBuffer
+RMesh_LoadVertexBuffer -- QVR: Vulkan mesh storage
 
 Upload the given alias model's mesh to a VBO
 
 Original code by MH from RMQEngine
 ================
 */
-void GLMesh_LoadVertexBuffer (qmodel_t *m, aliashdr_t *mainhdr)
+void RMesh_LoadVertexBuffer (qmodel_t *m, aliashdr_t *mainhdr) // QVR: Vulkan mesh storage
 {
 	VR_TRACY_SCOPE ("alias mesh upload"); // QVR: profiling builds only
 	int totalvbosize = 0;
@@ -98,8 +98,8 @@ void GLMesh_LoadVertexBuffer (qmodel_t *m, aliashdr_t *mainhdr)
 		Sys_Error ("Model %s has too many verts (%d)", m->name, numverts);
 
 	if (mainhdr->poseverttype == PV_QUAKE1) // QVR: the dequantised offsets after the poses (PoseFrac)
-		totalvbosize = GLMesh_Align (totalvbosize) + mainhdr->numposes * numverts * sizeof (unsigned);
-	totalvbosize = GLMesh_Align (totalvbosize);
+		totalvbosize = RMesh_Align (totalvbosize) + mainhdr->numposes * numverts * sizeof (unsigned);
+	totalvbosize = RMesh_Align (totalvbosize);
 	if (mainhdr->poseverttype == PV_QUAKE1 || mainhdr->poseverttype == PV_MD3)
 		totalvbosize += numverts * sizeof (meshst_t);
 	else
@@ -225,7 +225,7 @@ void GLMesh_LoadVertexBuffer (qmodel_t *m, aliashdr_t *mainhdr)
 		if (mainhdr->poseverttype == PV_QUAKE1)
 		{
 			unsigned *frac;
-			vertofs = GLMesh_Align (vertofs);
+			vertofs = RMesh_Align (vertofs);
 			for (hdr = mainhdr; hdr; hdr = Mod_NextSurface (hdr))
 				hdr->vbofracofs = vertofs;
 			frac = (unsigned *) (vbodata + vertofs);
@@ -253,13 +253,13 @@ void GLMesh_LoadVertexBuffer (qmodel_t *m, aliashdr_t *mainhdr)
 		}
 
 		// copy bone poses
-		vertofs = GLMesh_Align (vertofs); // QVR
+		vertofs = RMesh_Align (vertofs); // QVR
 		for (hdr = mainhdr; hdr; hdr = Mod_NextSurface (hdr))
 			hdr->vboposeofs = vertofs;
 		memcpy (vbodata + mainhdr->vboposeofs, (byte *)mainhdr + mainhdr->boneposedata, mainhdr->numposes * mainhdr->numbones * sizeof (bonepose_t));
 	}
 
-	vertofs = GLMesh_Align (vertofs); // QVR
+	vertofs = RMesh_Align (vertofs); // QVR
 
 	// fill in the ST coords at the end of the buffer
 	if (mainhdr->poseverttype == PV_QUAKE1 || mainhdr->poseverttype == PV_MD3)
@@ -283,16 +283,16 @@ void GLMesh_LoadVertexBuffer (qmodel_t *m, aliashdr_t *mainhdr)
 	}
 
 	// QVR BEGIN: questopt5-12: its old block or buffers released; into a pool, or its own buffers
-	GLMesh_ReleaseBuffers (m); // QVR (questopt5-12): its block in a pool, or its own buffers
+	RMesh_ReleaseBuffers (m); // QVR (questopt5-12): its block in a pool, or its own buffers
 
 	// QVR (questopt5-12): into a pool: the vertices at the block's start, the indices after them; every offset made the pool's
-	if (r_alias_pool.value && GLMesh_PoolAlloc ((int) GLMesh_Align (totalvbosize) + (int) (numindexes * sizeof (unsigned short)), &m->meshpool, &m->meshpoolofs))
+	if (r_alias_pool.value && RMesh_PoolAlloc ((int) RMesh_Align (totalvbosize) + (int) (numindexes * sizeof (unsigned short)), &m->meshpool, &m->meshpoolofs))
 	{
 		const meshpool_t *p = &meshpools[m->meshpool];
-		const intptr_t base = m->meshpoolofs, idxbase = base + (intptr_t) GLMesh_Align (totalvbosize);
-		const int align = GLMesh_PoolAlign ();
+		const intptr_t base = m->meshpoolofs, idxbase = base + (intptr_t) RMesh_Align (totalvbosize);
+		const int align = RMesh_PoolAlign ();
 
-		m->meshpoolsize = ((int) GLMesh_Align (totalvbosize) + (int) (numindexes * sizeof (unsigned short)) + align - 1) / align * align;
+		m->meshpoolsize = ((int) RMesh_Align (totalvbosize) + (int) (numindexes * sizeof (unsigned short)) + align - 1) / align * align;
 		m->meshpool++;
 		for (hdr = mainhdr; hdr; hdr = Mod_NextSurface (hdr))
 		{
@@ -322,12 +322,12 @@ void GLMesh_LoadVertexBuffer (qmodel_t *m, aliashdr_t *mainhdr)
 
 /*
 ================
-GLMesh_LoadVertexBuffers
+RMesh_LoadVertexBuffers -- QVR: Vulkan mesh storage
 
 Loop over all precached alias models, and upload each one to a VBO.
 ================
 */
-void GLMesh_LoadVertexBuffers (void)
+void RMesh_LoadVertexBuffers (void) // QVR: Vulkan mesh storage
 {
 	int j;
 	qmodel_t *m;
@@ -340,27 +340,27 @@ void GLMesh_LoadVertexBuffers (void)
 
 		hdr = (aliashdr_t *) Mod_Extradata (m);
 		
-		GLMesh_LoadVertexBuffer (m, hdr);
+		RMesh_LoadVertexBuffer (m, hdr); // QVR: Vulkan mesh storage
 	}
 }
 
 /*
 ================
-GLMesh_DeleteVertexBuffers
+RMesh_DeleteVertexBuffers -- QVR: Vulkan mesh storage
 
 Delete VBOs for all loaded alias models
 ================
 */
 // QVR BEGIN: one model's buffers freed (Mod_ReloadAliasModel)
-void GLMesh_DeleteVertexBuffer (qmodel_t *m) // QVR: one model's (Mod_ReloadAliasModel)
+void RMesh_DeleteVertexBuffer (qmodel_t *m) // QVR: one model's (Mod_ReloadAliasModel)
 {
 	if (isDedicated)
 		return;
-	GLMesh_ReleaseBuffers (m);
+	RMesh_ReleaseBuffers (m);
 }
 // QVR END
 
-void GLMesh_DeleteVertexBuffers (void)
+void RMesh_DeleteVertexBuffers (void)
 {
 	int j;
 	qmodel_t *m;
@@ -374,7 +374,7 @@ void GLMesh_DeleteVertexBuffers (void)
 		if (m->type != mod_alias) continue;
 		if (VR_ModelKept (m)) continue; // QVR: a campaign switch keeps it (vr_modelkeep.cpp)
 		
-		GLMesh_ReleaseBuffers (m); // QVR (questopt5-12): or its pool block freed
+		RMesh_ReleaseBuffers (m); // QVR (questopt5-12): or its pool block freed
 	}
-	GLMesh_PoolSettle (true); // QVR (geomodquest2): the map's blocks given back at once (a load: nothing drawn this frame reads them)
+	RMesh_PoolSettle (true); // QVR (geomodquest2): the map's blocks given back at once (a load: nothing drawn this frame reads them)
 }

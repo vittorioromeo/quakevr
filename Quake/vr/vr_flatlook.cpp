@@ -31,7 +31,7 @@ namespace
 
 // The pass (Quake/shaders/post/flatlook.frag): the view's copy (Scene, at 0,0) back into the window's target at
 // Rect.xy, the glow added, graded and vignetted. The colours are Quake's as shown (gamma-encoded; the window's own
-// gamma and contrast come after, in GL_PostProcess). Tone mapping (vr_flat_tonemap: Tone.x 1, a float scene up to
+// gamma and contrast come after, in R_PostProcess). Tone mapping (vr_flat_tonemap: Tone.x 1, a float scene up to
 // tonemap::sceneMax): the eyes' curve with their knee and white point rolls the top off, once: at the grade's exposure
 // in the grade, at 1 in what the grade's strength blends from. Without it (Quake's clamp: an 8-bit scene) the grade's
 // own roll-off of what its exposure pushes past 1. The grade: exposure (its top rolled off by the eyes' tone curve,
@@ -97,7 +97,7 @@ void ensureCopy(int w, int h)
 [[nodiscard]] bool drawn()
 {
     const vrect_t& view = r_refdef.vrect;
-    return active() && !stereo::isRenderingEye() && !VR_PortalDrawing() && GL_NeedsPostprocess() && view.width >= 16 &&
+    return active() && !stereo::isRenderingEye() && !VR_PortalDrawing() && R_NeedsPostprocess() && view.width >= 16 &&
            view.height >= 16;
 }
 
@@ -189,7 +189,7 @@ void init()
 
 using namespace qvr;
 
-// GL_NeedsPostprocess: flatscreen play's look draws into the post-process's target.
+// R_NeedsPostprocess: flatscreen play's look draws into the post-process's target.
 extern "C" int VR_FlatLook(void)
 {
     return flatlook::active() ? 1 : 0;

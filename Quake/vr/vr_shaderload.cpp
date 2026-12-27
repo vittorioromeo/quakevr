@@ -454,7 +454,7 @@ extern "C" void VR_PipelinesStart(void)
     load.pipelines = qvk_pipelines_left();
     load.starting  = true;
     load.asked     = Sys_DoubleTime();
-    VR_GLStep("pipelines: %d begun", load.pipelines);
+    VR_GPUStep("pipelines: %d begun", load.pipelines);
 }
 
 // On a tiler each VkPipeline keeps driver storage until the device is
@@ -476,7 +476,7 @@ extern "C" int VR_PipelinesPending(void)
     if (load.starting && !qvk_pipelines_left())
     {
         load.starting = false;
-        VR_GLStep("pipelines: done in %.0f ms", (Sys_DoubleTime() - load.asked) * 1000.0);
+        VR_GPUStep("pipelines: done in %.0f ms", (Sys_DoubleTime() - load.asked) * 1000.0);
         if (qvk_device()->tiler && load.warmedSamples != ~0u)
         {
             VR_WarmSamples(1);

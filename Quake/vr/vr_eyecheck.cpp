@@ -53,7 +53,7 @@
 #include <cstdlib>
 
 extern "C" char com_gamedir[];
-extern "C" void VR_GLStep(const char* fmt, ...);
+extern "C" void VR_GPUStep(const char* fmt, ...);
 
 extern "C" void vk_window_runtimes(void (*draw)(qvk_image to), const byte* rows, int w, int h, int wrong[3]); // vk/vk_selftest_window.c
 
@@ -263,7 +263,7 @@ void finishTest(Answer answer)
         t.check(foveation() == 0.f, "vr_eyecheck_test", "the runtime's foveation off");
         if (qvk_device()->tiler && state().ladder.way == Way::WholeShaders)
         {
-            t.check(VR_GLESWorldLite() == 0, "vr_eyecheck_test", "the full shader settings");
+            t.check(VR_ShaderSettings() == 0, "vr_eyecheck_test", "the full shader settings");
         }
     }
     Ladder     kept;
@@ -306,7 +306,7 @@ void takeAnswer(Answer answer)
     }
     if (answer == Answer::Next || answer == Answer::AllBlack)
     {
-        VR_GLStep("eyes check: black, way %d now", static_cast<int>(state().ladder.way));
+        VR_GPUStep("eyes check: black, way %d now", static_cast<int>(state().ladder.way));
         keepWay();
         state().nextLook = realtime + firstLookAfter;
     }
@@ -537,9 +537,9 @@ extern "C" void VR_EyeCheckStart(const char* renderer, const char* version)
         return;
     }
     const bool mine = remember(state().ladder, text.cStr(), state().chip, VR_BuildVersion());
-    VR_GLStep("eyes check: %s: way %d",
-              mine ? "remembered" : "another chip's, driver's or version's memory left",
-              static_cast<int>(state().ladder.way));
+    VR_GPUStep("eyes check: %s: way %d",
+               mine ? "remembered" : "another chip's, driver's or version's memory left",
+               static_cast<int>(state().ladder.way));
     if (mine)
     {
         Con_SafePrintf("VR: eyes check: on this headset an earlier start had black eyes: %s%s\n",

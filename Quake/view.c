@@ -598,7 +598,7 @@ static void V_PolyBlend (seatview_t *sv) // QVR: splitscreen: the seat's blend
 		// If we're already rendering to an intermediate image (for warp/scale/MSAA) // QVR: was FBO
 		// then we can apply the color blending when blitting the intermediate texture
 		// (to save the memory bandwidth an extra full-screen alpha blend would consume)
-		if (GL_NeedsSceneEffects ())
+		if (R_NeedsSceneEffects ()) // QVR: Vulkan scene effects
 			return;
 	}
 

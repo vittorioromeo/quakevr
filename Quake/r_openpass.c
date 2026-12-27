@@ -43,7 +43,7 @@ qvk_cmd *R_BeginPass (qvk_stream s, const qvk_pass *chain, int count, const r_vi
 	R_PassSeen (s, chain, count);
 	VR_ProfilePassBegin (open->cmd, open->name, s, !v || (v->kind != R_VIEW_EYE && v->kind != R_VIEW_PORTAL) ? 0 : v->eyes == 2 ? 3 : 1 << (v->eye & 1));
 	if (vr_glpass_trace)
-		VR_GLPassNote (open->cmd, open->name, s);
+		VR_GPUPassNote (open->cmd, open->name, s);
 	return open->cmd;
 }
 
@@ -65,7 +65,7 @@ void R_EndPass (qvk_cmd *c)
 	if (i != numopenpasses - 1)
 		Con_Warning ("R_EndPass: \"%s\" ends before \"%s\", which began inside it\n", openpasses[i].name, openpasses[numopenpasses - 1].name);
 	if (vr_glpass_trace)
-		VR_GLPassNoteEnd (c);
+		VR_GPUPassNoteEnd (c);
 	VR_ProfilePassEnd (c); // (before: what it timed inside ends inside)
 	qvk_pass_end (c);
 	for (numopenpasses--; i < numopenpasses; i++)

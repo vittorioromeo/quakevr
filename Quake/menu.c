@@ -417,13 +417,13 @@ static void M_PrintDotFill (int x, int y, const char *text, int cols, qboolean c
 		--cols;
 	}
 
-	GL_SetCanvasColor (1.f, 1.f, 1.f, 0.375f);
+	Draw_SetCanvasColor (1.f, 1.f, 1.f, 0.375f); // QVR: Vulkan canvas state
 	while (cols --> 0)
 	{
 		M_DrawCharacter (x, y, '.' ^ mask);
 		x += 8;
 	}
-	GL_SetCanvasColor (1.f, 1.f, 1.f, 1.f);
+	Draw_SetCanvasColor (1.f, 1.f, 1.f, 1.f); // QVR: Vulkan canvas state
 }
 
 int M_PrintWordWrap (int x, int y, const char *text, int width, int height, qboolean color)
@@ -755,9 +755,9 @@ void M_List_DrawSearch (const menulist_t *list, int cx, int cy, int maxlen)
 		M_DrawCharacter (cx + (i-ofs)*8, cy, list->search.text[i]);
 
 	alpha = CLAMP (0.f, (float) list->search.timeout / SEARCH_FADE_TIMEOUT, 1.f);
-	GL_SetCanvasColor (1.f, 1.f, 1.f, alpha);
+	Draw_SetCanvasColor (1.f, 1.f, 1.f, alpha); // QVR: Vulkan canvas state
 	M_DrawCharacter (cx + (i-ofs)*8, cy, list->search.errtimeout ? 11^128 : 11);
-	GL_SetCanvasColor (1.f, 1.f, 1.f, 1.f);
+	Draw_SetCanvasColor (1.f, 1.f, 1.f, 1.f); // QVR: Vulkan canvas state
 }
 
 qboolean M_List_UseScrollbar (menulist_t *list, int yrel)
@@ -1992,17 +1992,17 @@ void M_Maps_Draw (void)
 				else
 					q_strlcpy (buf, message, sizeof (buf));
 
-				GL_SetCanvasColor (1, 1, 1, 0.375f);
+				Draw_SetCanvasColor (1, 1, 1, 0.375f); // QVR: Vulkan canvas state
 				for (/**/; j < namecols; j++)
 					M_DrawCharacter (x + j*8, y + i*8, '.' | mask);
 				if (message)
-					GL_SetCanvasColor (1, 1, 1, 1);
+					Draw_SetCanvasColor (1, 1, 1, 1); // QVR: Vulkan canvas state
 
 				M_PrintScroll (x + namecols*8, y + i*8, desccols*8, buf,
 					selected ? mapsmenu.ticker.scroll_time : 0.0, true);
 				
 				if (!message)
-					GL_SetCanvasColor (1, 1, 1, 1);
+					Draw_SetCanvasColor (1, 1, 1, 1); // QVR: Vulkan canvas state
 			}
 		}
 
@@ -4766,7 +4766,7 @@ static void M_Options_DrawFadeScreen (void)
 	int y, firstvis, numvis;
 	float frac, y0, y1;
 
-	GL_SetCanvas (CANVAS_MENU);
+	Draw_SetCanvas (CANVAS_MENU); // QVR: Vulkan canvas state
 	y0 = glcanvas.top;
 	y1 = glcanvas.bottom;
 
@@ -4851,7 +4851,7 @@ void M_Options_Draw (void)
 
 	alpha = 1.f - optionsmenu.preview.frac;
 	alpha *= alpha;
-	GL_PushCanvasColor (1.f, 1.f, 1.f, alpha);
+	Draw_PushCanvasColor (1.f, 1.f, 1.f, alpha); // QVR: Vulkan canvas state
 
 	// QVR (menulayout3, his item 22): no vanilla title plaque
 
@@ -4883,13 +4883,13 @@ void M_Options_Draw (void)
 		if (enabled != wasenabled || modedim != wasmodedim) // QVR: or its mode's dimming
 		{
 			float val = !enabled ? 0.375f : modedim ? 0.6f : 1.f; // QVR: the other mode's row dimmed less than a disabled one
-			GL_SetCanvasColor (val, val, val, alpha);
+			Draw_SetCanvasColor (val, val, val, alpha);
 			wasenabled = enabled;
 			wasmodedim = modedim; // QVR
 		}
 
 		if (isolated)
-			GL_PushCanvasColor (1.f, 1.f, 1.f, 1.f);
+			Draw_PushCanvasColor (1.f, 1.f, 1.f, 1.f); // QVR: Vulkan canvas state
 
 		M_Options_DrawItem (y, option);
 
@@ -4898,25 +4898,25 @@ void M_Options_Draw (void)
 			M_DrawArrowCursor (OPTIONS_MIDPOS - 20, y);
 
 		if (isolated)
-			GL_PopCanvasColor ();
+			Draw_PopCanvasColor (); // QVR: Vulkan canvas state
 
 		y += 8;
 	}
 
 	// QVR BEGIN: the dimmed row's note under the list (M_Options_ModeNote)
-	GL_SetCanvasColor (1.f, 1.f, 1.f, alpha); // QVR: the note at full brightness
+	Draw_SetCanvasColor (1.f, 1.f, 1.f, alpha); // QVR: the note at full brightness
 	note = M_Options_IsSelectable (optionsmenu.list.cursor) ? M_Options_ModeNote (M_Options_GetSelected ()) : NULL;
 	if (note) // QVR: why the selected row is dimmed, under the list (clear of its ellipsis bar)
 		M_Print ((320 - 8 * (int) strlen (note)) / 2, q_min (y + (M_List_GetOverflow (&optionsmenu.list) > 0 ? 12 : 4), m_top + m_height - 8), note);
 	// QVR END
 
-	GL_PopCanvasColor ();
+	Draw_PopCanvasColor ();
 
 	if (M_ForcedQuitMessage (&alpha))
 	{
-		GL_PushCanvasColor (1.f, 1.f, 1.f, alpha);
+		Draw_PushCanvasColor (1.f, 1.f, 1.f, alpha); // QVR: Vulkan canvas state
 		M_DrawQuitMessage ();
-		GL_PopCanvasColor ();
+		Draw_PopCanvasColor (); // QVR: Vulkan canvas state
 	}
 }
 
@@ -5451,18 +5451,18 @@ static void M_Keys_DrawFlatKeys (const menukeybind_t *item, qboolean cursor, int
 			break;
 		if (slot > 0)
 		{
-			GL_SetCanvasColor (1.f, 1.f, 1.f, 0.375f);
+			Draw_SetCanvasColor (1.f, 1.f, 1.f, 0.375f);
 			M_Print (x, y, ",");
-			GL_SetCanvasColor (1.f, 1.f, 1.f, 1.f);
+			Draw_SetCanvasColor (1.f, 1.f, 1.f, 1.f);
 			x += 16;
 		}
 		if (empty && slot != picked)
-			GL_SetCanvasColor (1.f, 1.f, 1.f, 0.375f);
+			Draw_SetCanvasColor (1.f, 1.f, 1.f, 0.375f);
 		if (slot == picked)
 			M_PrintWhite (x, y, name);
 		else
 			M_Print (x, y, name);
-		GL_SetCanvasColor (1.f, 1.f, 1.f, 1.f);
+		Draw_SetCanvasColor (1.f, 1.f, 1.f, 1.f);
 		x += strlen (name) * 8;
 		if (!empty && M_Keys_Clash (item, keys[slot], NULL, 0)) // a flat key and a bind on one key
 		{
@@ -5544,9 +5544,9 @@ void M_Keys_Draw (void)
 			{
 				if (j)
 				{
-					GL_SetCanvasColor (1.f, 1.f, 1.f, 0.375f);
+					Draw_SetCanvasColor (1.f, 1.f, 1.f, 0.375f); // QVR: Vulkan canvas state
 					print_fn (x, y, ",");
-					GL_SetCanvasColor (1.f, 1.f, 1.f, 1.f);
+					Draw_SetCanvasColor (1.f, 1.f, 1.f, 1.f); // QVR: Vulkan canvas state
 					x += 16;
 				}
 				name = Key_KeynumToFriendlyString (keys[j]);
@@ -5564,10 +5564,10 @@ void M_Keys_Draw (void)
 			if (j == 0)
 			{
 				if (!active)
-					GL_SetCanvasColor (1.f, 1.f, 1.f, 0.375f);
+					Draw_SetCanvasColor (1.f, 1.f, 1.f, 0.375f); // QVR: Vulkan canvas state
 				hint = (bind_grab && i == keysmenu.list.cursor && Key_GetGamepadAltModifierState()) ? "Alt-???" : "???";
 				print_fn (x, y, hint);
-				GL_SetCanvasColor (1.f, 1.f, 1.f, 1.f);
+				Draw_SetCanvasColor (1.f, 1.f, 1.f, 1.f); // QVR: Vulkan canvas state
 			}
 		}
 		else if (keysmenu.filtered_items[i].description[0]) // QVR: a group's title (white) or note
@@ -6042,7 +6042,7 @@ void M_Quit_Draw (void) //johnfitz -- modified for new quit message
 		// dialogs; M_Draw ends on the window's canvas (the panel's frame): back on the menu's, centred in the panel
 		if (VR_MenuCanvas (&sx, &sy))
 			Draw_FadeScreen (1.f);
-		GL_SetCanvas (CANVAS_MENU);
+		Draw_SetCanvas (CANVAS_MENU);
 		// QVR END
 	}
 
@@ -7084,7 +7084,7 @@ void M_DrawPanel (void) // QVR: Ironwail's M_Draw (M_Draw picks the panel)
 		m_recursiveDraw = false;
 	}
 
-	GL_SetCanvas (CANVAS_MENU); //johnfitz
+	Draw_SetCanvas (CANVAS_MENU); //johnfitz
 	// QVR BEGIN: the VR menu style's panel, column, banner and version label
 	VR_MenuDrawFlatPanel (); // QVR: the flat screen's VR menu panel's background
 	VR_MenuDrawColumn (); // QVR: the VR menu style's content column (menulayout3)

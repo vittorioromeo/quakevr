@@ -88,7 +88,7 @@ static short	*brush_reserve_lmblock;	// QVR: ... each slot's lightmap rectangle:
 static int		*brush_reserve_lmxy;	// QVR: ... and its texel in lightmap_texture (2 a slot: brush_reserve.lmxy)
 static int		brush_reserve_xblocks;	// QVR (geomodcap): the lightmap's blocks a row (set at a map's load: the most slots') // seat-shared: the one lightmap's
 static int		brush_reserve_room;		// QVR (geomodcap): ... the most slots its height allows (0: not set yet) // seat-shared: the one lightmap's
-static qboolean	brush_reserve_growing;	// QVR (geomodcap): GL_BuildLightmaps from R_RuntimeBrushRebuild (the row kept) // seat-shared: the one lightmap's
+static qboolean	brush_reserve_growing;	// QVR (geomodcap): R_BuildLightmaps from R_RuntimeBrushRebuild (the row kept) // seat-shared: the one lightmap's
 // QVR (brushgrow): the height the vertices' lightmap coordinates are divided by: the texture's when the vertices were
 // made (a load, a rebuild); a growth in place makes the texture taller and leaves the vertices, the shaders scaling
 // their v by this over lightmap_height (R_LightmapVScale: the frame data's LightmapScale)
@@ -271,10 +271,10 @@ static int AllocBlock (int w, int h, short *x, short *y)
 
 /*
 ========================
-GL_NumLightmapTaps
+R_NumLightmapTaps -- QVR: Vulkan lightmap storage
 ========================
 */
-static int GL_NumLightmapTaps (const msurface_t *surf)
+static int R_NumLightmapTaps (const msurface_t *surf) // QVR: Vulkan lightmap storage
 {
 	if (surf->styles[1] == 255)
 		return 1;
@@ -285,10 +285,10 @@ static int GL_NumLightmapTaps (const msurface_t *surf)
 
 /*
 ========================
-GL_FillSurfaceLightmap
+R_FillSurfaceLightmap -- QVR: Vulkan lightmap storage
 ========================
 */
-static void GL_FillSurfaceLightmap (msurface_t *surf)
+static void R_FillSurfaceLightmap (msurface_t *surf) // QVR: Vulkan lightmap storage
 {
 	lightmap_t	*lm;
 	int			smax, tmax;
@@ -352,10 +352,10 @@ static void GL_FillSurfaceLightmap (msurface_t *surf)
 
 /*
 ==================
-GL_FreeLightmapData
+R_FreeLightmapData -- QVR: Vulkan lightmap storage
 ==================
 */
-static void GL_FreeLightmapData (void)
+static void R_FreeLightmapData (void) // QVR: Vulkan lightmap storage
 {
 	if (lightmap_data)
 	{
@@ -384,10 +384,10 @@ static void GL_FreeLightmapData (void)
 
 /*
 ==================
-GL_PackLitSurfaces
+R_PackLitSurfaces -- QVR: Vulkan lightmap storage
 ==================
 */
-static void GL_PackLitSurfaces (void)
+static void R_PackLitSurfaces (void) // QVR: Vulkan lightmap storage
 {
 	int			i, j, k, pass, bins[256];
 	int			maxblack[2] = {0, 0};
@@ -422,7 +422,7 @@ static void GL_PackLitSurfaces (void)
 				maxblack[0] = q_max (maxblack[0], w);
 				maxblack[1] = q_max (maxblack[1], h);
 			}
-			w *= GL_NumLightmapTaps (surf);
+			w *= R_NumLightmapTaps (surf); // QVR: Vulkan lightmap storage
 			w = q_min (w, 255);
 
 			// use light_s temporarily as a sort key
@@ -440,7 +440,7 @@ static void GL_PackLitSurfaces (void)
 	lit_surf_order[1] = (int *) VR_HeapRealloc (lit_surf_order[1], sizeof (lit_surf_order[1][0]) * VEC_SIZE (lit_surfs)); // QVR: the engine's counted heap
 
 	if (!lit_surf_order[0] || !lit_surf_order[1])
-		Sys_Error ("GL_PackLitSurfaces: out of memory (%" SDL_PRIu64 " surfs)", (uint64_t) VEC_SIZE (lit_surfs));
+		Sys_Error ("R_PackLitSurfaces: out of memory (%" SDL_PRIu64 " surfs)", (uint64_t) VEC_SIZE (lit_surfs)); // QVR: Vulkan lightmap storage
 
 	for (i = 0, j = VEC_SIZE (lit_surfs); i < j; i++)
 		lit_surf_order[0][i] = i;
@@ -486,7 +486,7 @@ static void GL_PackLitSurfaces (void)
 		surf = lit_surfs[lit_surf_order[0][i]];
 		smax = (surf->extents[0]>>4)+1;
 		tmax = (surf->extents[1]>>4)+1;
-		smax *= GL_NumLightmapTaps (surf);
+		smax *= R_NumLightmapTaps (surf); // QVR: Vulkan lightmap storage
 		num_lightmap_samples += smax * tmax;
 
 		if (surf->samples || own_black) // QVR: questrender: the unlit faces' own black blocks in a lit map (own_black)
@@ -504,13 +504,13 @@ static void GL_PackLitSurfaces (void)
 
 /*
 ==================
-GL_BuildLightmaps -- called at level load time
+R_BuildLightmaps -- called at level load time -- QVR: Vulkan lightmap storage
 
 Builds the lightmap texture
 with all the surfaces from all brush models
 ==================
 */
-void GL_BuildLightmaps (void)
+void R_BuildLightmaps (void) // QVR: Vulkan lightmap storage
 {
 	int			i, j, xblocks, yblocks, lmsize;
 	lightmap_t	*lm;
@@ -536,10 +536,10 @@ void GL_BuildLightmaps (void)
 	// QVR END
 
 	//Spike -- wipe out all the lightmap data (johnfitz -- the gltexture objects were already freed by Mod_ClearAll)
-	GL_FreeLightmapData ();
+	R_FreeLightmapData ();
 
 	// allocate lightmap blocks
-	GL_PackLitSurfaces ();
+	R_PackLitSurfaces ();
 	// QVR BEGIN (geomodcap): at a map's load, the texture's row of blocks as wide as the map's blocks and the most slots'
 	// need (kept as the reserve grows: the blocks there before stay where they were), and the most slots its height
 	// then allows
@@ -567,7 +567,7 @@ void GL_BuildLightmaps (void)
 		brush_reserve_lmblock = (short *) VR_HeapCalloc (brush_reserve.slots * 3, sizeof (short));
 		brush_reserve_lmxy = (int *) VR_HeapCalloc (brush_reserve.slots * 2, sizeof (int));
 		if (!brush_reserve_lmblock || !brush_reserve_lmxy)
-			Sys_Error ("GL_BuildLightmaps: out of memory for %d runtime brush slots", brush_reserve.slots);
+			Sys_Error ("R_BuildLightmaps: out of memory for %d runtime brush slots", brush_reserve.slots);
 		for (i = 0; i < brush_reserve.slots; i++)
 			brush_reserve_lmblock[i * 3] = (short) AllocBlock (QVR_BRUSH_SLOT_LMW, QVR_BRUSH_SLOT_LMH,
 				&brush_reserve_lmblock[i * 3 + 1], &brush_reserve_lmblock[i * 3 + 2]);
@@ -584,10 +584,10 @@ void GL_BuildLightmaps (void)
 	lmsize = lightmap_width * lightmap_height;
 	if (q_max(lightmap_width, lightmap_height) > gl_max_texture_size)
 	{
-		// dimensions get zero-ed out in GL_FreeLightmapData, save them for the error message
+		// dimensions get zero-ed out in R_FreeLightmapData, save them for the error message // QVR: Vulkan lightmap storage
 		int w = lightmap_width;
 		int h = lightmap_height;
-		GL_FreeLightmapData ();
+		R_FreeLightmapData (); // QVR: Vulkan lightmap storage
 		Host_Error ("Lightmap texture overflow: needed %dx%d, max is %dx%d\n", w, h, gl_max_texture_size, gl_max_texture_size);
 	}
 
@@ -604,7 +604,7 @@ void GL_BuildLightmaps (void)
 	lightmap_data = (unsigned *) VR_HeapCalloc ((size_t) lightmap_width * lightmap_caprows, sizeof (*lightmap_data)); // QVR: the engine's counted heap
 	// QVR END
 	if (!lightmap_data)
-		Sys_Error ("GL_BuildLightmaps: out of memory on %" SDL_PRIu64 " bytes", (uint64_t)(lmsize * sizeof (*lightmap_data)));
+		Sys_Error ("R_BuildLightmaps: out of memory on %" SDL_PRIu64 " bytes", (uint64_t)(lmsize * sizeof (*lightmap_data))); // QVR: Vulkan lightmap storage
 
 	// compute offsets for each lightmap block
 	for (i=0; i<lightmap_count; i++)
@@ -634,7 +634,7 @@ void GL_BuildLightmaps (void)
 		memcpy (lightmap_data, kept_data, (size_t) kept_w * kept_h * sizeof (*lightmap_data));
 	else
 		for (i = 0, j = VEC_SIZE (lit_surfs); i < j; i++)
-			GL_FillSurfaceLightmap (lit_surfs[i]);
+			R_FillSurfaceLightmap (lit_surfs[i]);
 
 	// QVR BEGIN: the runtime brushes' rectangles, grey until a brush's light is written there
 	if (brush_reserve.slots > 0)
@@ -688,7 +688,7 @@ void GL_BuildLightmaps (void)
 	{
 		lux_data = (unsigned *) VR_HeapCalloc ((size_t) lightmap_width * lightmap_caprows, sizeof (*lux_data)); // QVR (brushgrow): as lightmap_data
 		if (!lux_data)
-			Sys_Error ("GL_BuildLightmaps: out of memory on %" SDL_PRIu64 " bytes", (uint64_t)(lmsize * sizeof (*lux_data)));
+			Sys_Error ("R_BuildLightmaps: out of memory on %" SDL_PRIu64 " bytes", (uint64_t)(lmsize * sizeof (*lux_data)));
 		if (kept_lux && developer.value < 2) // QVR (perfnight_pc): a growth's kept rows (as the lightmap's)
 			memcpy (lux_data, kept_lux, (size_t) kept_w * kept_h * sizeof (*lux_data));
 		else
@@ -832,10 +832,10 @@ qvr_index_region_t R_WorldIndexRegion (int view)
 
 /*
 ==================
-GL_DeleteBModelBuffers
+R_DeleteBModelBuffers -- QVR: Vulkan brush buffers
 ==================
 */
-void GL_DeleteBModelBuffers (void)
+void R_DeleteBModelBuffers (void) // QVR: Vulkan brush buffers
 {
 	// QVR BEGIN
 	qvk_buffer_destroy (&gl_bmodel_vbo);
@@ -865,12 +865,12 @@ void GL_DeleteBModelBuffers (void)
 
 /*
 ==================
-GL_BuildBModelVertexBuffer
+R_BuildBModelVertexBuffer -- QVR: Vulkan brush buffers
 
 Rebuilds gl_bmodel_vbo with all surfaces from world + all brush models
 ==================
 */
-void GL_BuildBModelVertexBuffer (void)
+void R_BuildBModelVertexBuffer (void) // QVR: Vulkan brush buffers
 {
 	unsigned int	numverts, varray_bytes, varray_index;
 	int			i, j, k;
@@ -899,7 +899,7 @@ void GL_BuildBModelVertexBuffer (void)
 	varray_bytes = sizeof (glvert_t) * numverts;
 	varray = (glvert_t *) VR_HeapMalloc (varray_bytes); // QVR: the engine's counted heap
 	if (!varray)
-		Sys_Error ("GL_BuildBModelVertexBuffer: out of memory on %u bytes", varray_bytes);
+		Sys_Error ("R_BuildBModelVertexBuffer: out of memory on %u bytes", varray_bytes);
 	memset (varray + brush_reserve.firstvert, 0, sizeof (glvert_t) * (numverts - brush_reserve.firstvert)); // QVR
 	varray_index = 0;
 	VR_PermDecalsLayout (); // QVR: the world's faces laid out for the permanent decals (vr/vr_permdecals.cpp)
@@ -1105,10 +1105,10 @@ int R_CulledCommands (void)
 
 /*
 ===============
-GL_BuildBModelMarkBuffers
+R_BuildBModelMarkBuffers -- QVR: Vulkan brush buffers
 ===============
 */
-void GL_BuildBModelMarkBuffers (void)
+void R_BuildBModelMarkBuffers (void) // QVR: Vulkan brush buffers
 {
 	int			i, j, k, sum;
 	int			numtex = 0, numtris = 0, maxnumtex = 0, nummark = 0;
@@ -1127,13 +1127,13 @@ void GL_BuildBModelMarkBuffers (void)
 
 	if (!world)
 		return;
-	bmodel_splitforms = qvk_device ()->tiler || VR_GLLiteForms (VR_GL_PCFORM_UNLIT);
+	bmodel_splitforms = qvk_device ()->tiler || VR_LiteForms (VR_SHADER_PCFORM_UNLIT);
 
 	// the commands the cull fills come first: the world's, then the still brush models'
 	still = (byte *) VR_HeapCalloc (q_max (world->numsubmodels, 1), 1);
 	stillmodels = (qmodel_t **) VR_HeapCalloc (MAX_MODELS, sizeof (stillmodels[0]));
 	if (!still || !stillmodels)
-		Sys_Error ("GL_BuildBModelMarkBuffers: out of memory (%d submodels)", world->numsubmodels);
+		Sys_Error ("R_BuildBModelMarkBuffers: out of memory (%d submodels)", world->numsubmodels);
 	R_FindStillBModels (world, still);
 	// count bmodel textures and triangles
 	for (k = 0; k < 3; k++)
@@ -1193,19 +1193,19 @@ void GL_BuildBModelMarkBuffers (void)
 	gl_bmodel_marksurf_buffer_size = nummark * sizeof(mark[0]);
 	cmds = (bmodel_draw_indirect_t *) VR_HeapCalloc (numtex, sizeof(cmds[0])); // QVR: the engine's counted heap
 	if (!cmds)
-		Sys_Error ("GL_BuildBModelMarkBuffers: out of memory (%d cmds)", numtex);
+		Sys_Error ("R_BuildBModelMarkBuffers: out of memory (%d cmds)", numtex);
 	idx = (uint32_t *) VR_HeapCalloc (numtris * 3, sizeof(idx[0])); // QVR: the engine's counted heap
 	if (!idx)
-		Sys_Error ("GL_BuildBModelMarkBuffers: out of memory (%d indices)", numtris * 3);
+		Sys_Error ("R_BuildBModelMarkBuffers: out of memory (%d indices)", numtris * 3);
 	mark = (bmodel_gpu_marksurf_t *) VR_HeapCalloc (nummark, sizeof (mark[0])); // QVR: the engine's counted heap
 	if (!mark)
-		Sys_Error ("GL_BuildBModelMarkBuffers: out of memory (%d marksurfs)", nummark);
+		Sys_Error ("R_BuildBModelMarkBuffers: out of memory (%d marksurfs)", nummark);
 	surfs = (bmodel_gpu_surf_t *) VR_HeapCalloc (cl.worldmodel->numsurfaces, sizeof(surfs[0])); // QVR: the engine's counted heap
 	if (!surfs)
-		Sys_Error ("GL_BuildBModelMarkBuffers: out of memory (%d surfs)", cl.worldmodel->numsurfaces);
+		Sys_Error ("R_BuildBModelMarkBuffers: out of memory (%d surfs)", cl.worldmodel->numsurfaces);
 	texidx = (int *) VR_HeapCalloc (maxnumtex, sizeof(texidx[0])); // QVR: the engine's counted heap
 	if (!texidx)
-		Sys_Error ("GL_BuildBModelMarkBuffers: out of memory (%d tex indices)", maxnumtex);
+		Sys_Error ("R_BuildBModelMarkBuffers: out of memory (%d tex indices)", maxnumtex); // QVR: Vulkan brush buffers
 
 	// fill marksurface data
 	for (i = sum = 0; i < cl.worldmodel->numleafs; i++)
@@ -1232,7 +1232,7 @@ void GL_BuildBModelMarkBuffers (void)
 		float flip = (src->flags & SURF_PLANEBACK) ? -1.f : 1.f;
 
 		if (src->texinfo->texnum < 0 || src->texinfo->texnum >= cl.worldmodel->numtextures)
-			Sys_Error ("GL_BuildBModelMarkBuffers: bad texnum %d (total=%d)", src->texinfo->texnum, cl.worldmodel->numtextures);
+			Sys_Error ("R_BuildBModelMarkBuffers: bad texnum %d (total=%d)", src->texinfo->texnum, cl.worldmodel->numtextures); // QVR: Vulkan brush buffers
 
 		memcpy (dst->mins, src->mins, 3 * sizeof (float));
 		memcpy (dst->maxs, src->maxs, 3 * sizeof (float));
@@ -1288,7 +1288,7 @@ void GL_BuildBModelMarkBuffers (void)
 	{
 		gl_bmodel_litcmd_cap = (int *) VR_HeapCalloc (gl_bmodel_litcmd_count, sizeof (gl_bmodel_litcmd_cap[0]));
 		if (!gl_bmodel_litcmd_cap)
-			Sys_Error ("GL_BuildBModelMarkBuffers: out of memory (%d lit commands)", gl_bmodel_litcmd_count);
+			Sys_Error ("R_BuildBModelMarkBuffers: out of memory (%d lit commands)", gl_bmodel_litcmd_count);
 		for (i = 0; i < gl_bmodel_litcmd_count; i++)
 			gl_bmodel_litcmd_cap[i] = cmds[gl_bmodel_litcmd_first + i].count;
 	}
@@ -1299,7 +1299,7 @@ void GL_BuildBModelMarkBuffers (void)
 		gl_bmodel_cmdcap = (int *) VR_HeapCalloc (numtex, sizeof (gl_bmodel_cmdcap[0]));
 		vertcmd = (uint32_t *) VR_HeapCalloc (numverts, sizeof (vertcmd[0]));
 		if (!gl_bmodel_cmdcap || !vertcmd)
-			Sys_Error ("GL_BuildBModelMarkBuffers: out of memory (%d vertex commands)", numverts);
+			Sys_Error ("R_BuildBModelMarkBuffers: out of memory (%d vertex commands)", numverts);
 		for (i = 0; i < brush_reserve.firstcmd; i++)
 			gl_bmodel_cmdcap[i] = cmds[i].count;
 		// QVR (geomodbatch): the runtime brushes' slot and group commands: -1, their count the copy's (gl_bmodel_cmds,

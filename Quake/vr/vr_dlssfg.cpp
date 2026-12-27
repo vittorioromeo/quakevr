@@ -1057,9 +1057,9 @@ extern "C" void VR_FrameGenView(void)
     }
     // The visor, HUD, crosshair and messages are drawn after this snapshot.
     // Run the same post-process now so both inputs have the same colors.
-    if (GL_NeedsPostprocess())
+    if (R_NeedsPostprocess())
     {
-        GL_PostProcess();
+        R_PostProcess();
     }
     const dlssfg::Set& set = dlssfg::fg.sets[dlssfg::fg.cur];
     dlssfg::mark(dlssfg::kHudlessBegin);

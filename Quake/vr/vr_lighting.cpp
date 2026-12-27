@@ -1817,7 +1817,7 @@ void staticAtlasSize(int used, float size, int& w, int& h)
 [[nodiscard]] int atlasWidth()
 {
     const float atlasMax = static_cast<float>(
-        za::clamp(qvk_device()->max_image, 1024, VR_GLSafeOff(VR_GLSAFE_SHADOW_ATLAS) ? 4096 : 8192));
+        za::clamp(qvk_device()->max_image, 1024, VR_GPUSafeOff(VR_GPU_SAFE_SHADOW_ATLAS) ? 4096 : 8192));
     return static_cast<int>(pow2Floor(za::clamp(vr_shadow_atlas.value, 1024.f, atlasMax)));
 }
 
@@ -3106,7 +3106,7 @@ extern "C" void VR_DlightShadow(int index, gpulight_t* out)
     // C4v: a rig light the world's programs skip (vr_rig_lights_world 0: QVR_LITE_RIGNOWORLD; shadow2.w unread for an
     // unshadowed dynamic light); VR_WorldLightsCheck ignores it too
     if (index >= 0 && index < MAX_DLIGHTS && out->shadow[2] == 0.f && rigLights[index].key == cl_dlights[index].key &&
-        rigLights[index].die == cl_dlights[index].die && (VR_GLESWorldLite() & QVK_SET_RIG_NOT_ON_WORLD))
+        rigLights[index].die == cl_dlights[index].die && (VR_ShaderSettings() & QVK_SET_RIG_NOT_ON_WORLD))
     {
         out->shadow2[3] = -1.f;
     }
@@ -3757,7 +3757,7 @@ extern "C" int VR_ModelDlightsPerPixel(void)
 // ----------------------------------------------------------------------------
 // The DarkPlaces look (round 10)
 
-// GL_PostProcess: the eyes are neutral unless the player sets the headset's own gamma and contrast;
+// R_PostProcess: the eyes are neutral unless the player sets the headset's own gamma and contrast;
 // the desktop's (often raised for a monitor) would brighten the headset.
 extern "C" void VR_PostProcessGamma(float* gamma, float* contrast)
 {

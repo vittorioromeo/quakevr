@@ -23,7 +23,7 @@ static void SCR_DrawNetHud (void)
 			if (SCR_IsClockVisible ()) y += 8;
 			if (scr_showfps.value) y += 8;
 			x = 320 - 16 - ((int) strlen (line) << 3);
-			GL_SetCanvas (CANVAS_TOPRIGHT);
+			Draw_SetCanvas (CANVAS_TOPRIGHT);
 		}
 		else
 		{
@@ -31,7 +31,7 @@ static void SCR_DrawNetHud (void)
 			if (SCR_IsClockVisible ()) y -= 8;
 			if (scr_showfps.value) y -= 8;
 			x = 320 - ((int) strlen (line) << 3);
-			GL_SetCanvas (CANVAS_BOTTOMRIGHT);
+			Draw_SetCanvas (CANVAS_BOTTOMRIGHT);
 		}
 		Draw_String (x, y, line);
 		scr_tileclear_updates = 0;

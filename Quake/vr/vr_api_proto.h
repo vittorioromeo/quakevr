@@ -280,7 +280,7 @@ extern "C"
         int campaign); // COM_SwitchGame, before the game folders change: the palette's and colormap's files noted
     void VR_ModelsKeepDecide(void); // ... after: the alias models every lookup of which finds the same file again, kept
     int  VR_ModelKept(const struct qmodel_s* mod); // nonzero: kept (Mod_ResetAll, Cache_FlushExcept, TexMgr_NewGame,
-                                                   // GLMesh_DeleteVertexBuffers leave it)
+                                                   // RMesh_DeleteVertexBuffers leave it)
     qboolean VR_ModelCacheKept(cache_user_t* c);   // Cache_FlushExcept's test: a kept model's cache entry
     void     VR_ModelsKeepEnd(void);               // ... the switch done: none kept any more (their records stay)
     // Every map keeps the item boxes' brush models (maps/b_*.bsp) and their textures, under host_hunklevel (vr_modelkeep.cpp)

@@ -947,7 +947,7 @@ Mod_LoadLux -- the light's directions (deluxemaps): a .lux beside the map's .lit
 writes it and DarkPlaces, FTE and QuakeSpasm-Spiked read it: "QLIT", version 1, then 3 bytes (x, y, z mapped from
 -1..1 to 0..255) for each byte of the lighting lump, in the same order (every style of a face has its own), the
 direction the light comes from at the luxel in the face's texture space (x along the texture's s axis, y against its
-t axis, z the face's normal: ericw-tools' light/write.cc). GL_BuildLightmaps makes a texture of them.
+t axis, z the face's normal: ericw-tools' light/write.cc). R_BuildLightmaps makes a texture of them.
 =================
 */
 static void Mod_LoadLux (qmodel_t *model, const lump_t *l, const char *modelFile)

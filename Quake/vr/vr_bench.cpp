@@ -944,7 +944,7 @@ void loadDone(const char*                     what,
 
 void loadMark(const char* stage)
 {
-    VR_GLStep("done: %s", stage);
+    VR_GPUStep("done: %s", stage);
     loadbar::mark(stage);
 }
 

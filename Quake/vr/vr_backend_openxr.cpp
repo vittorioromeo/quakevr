@@ -552,7 +552,7 @@ void OpenXrBackend::step(const char* format, ...)
     va_start(args, format);
     q_vsnprintf(text, sizeof(text), format, args);
     va_end(args);
-    VR_GLStep("OpenXR: %s", text);
+    VR_GPUStep("OpenXR: %s", text);
     VR_DiagnosticsNote(va("step: %s\n", text));
     xrruntime::logLine(va("%s OpenXR: %s\n", wallClock(), text));
     setCrashVr(text);

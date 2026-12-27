@@ -122,7 +122,7 @@ struct State
     Display           display;
     double            nextQuery = 0.0;
     bool              frameOn   = false; // this frame's choice
-    bool              written   = false; // GL_PostProcess drew into the target this frame
+    bool              written   = false; // R_PostProcess drew into the target this frame
     bool              fresh     = false; // resolve()d: the target holds the frame the next present shows
     gfx::RenderTarget target;            // the window's float target
     long long         resolves     = 0;
@@ -898,7 +898,7 @@ void init()
 
 using namespace qvr;
 
-// GL_BeginRendering: this frame's choice (the window's screen asked again now and then), the float target made.
+// VID_BeginRendering: this frame's choice (the window's screen asked again now and then), the float target made.
 extern "C" qvk_output VR_FlatHdrOutput()
 {
     return flathdr::presentsHdr() ? flathdr::st.available : QVK_SDR;

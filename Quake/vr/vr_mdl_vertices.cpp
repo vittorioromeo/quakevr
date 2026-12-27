@@ -40,7 +40,7 @@ glm::vec3 modelVertex(const void* aliashdr, int pose1, int pose2, float blend, i
 
 void restVertex(const void* aliashdr, int meshVertex, float xyz[3], signed char normal[3])
 {
-    // (as GLMesh_LoadVertexBuffer uploads pose 0 and the alias shader moves it by PoseFrac)
+    // (as RMesh_LoadVertexBuffer uploads pose 0 and the alias shader moves it by PoseFrac)
     const auto* hdr = static_cast<const aliashdr_t*>(aliashdr);
     const int v = reinterpret_cast<const aliasmesh_t*>(reinterpret_cast<const byte*>(hdr) + hdr->meshdesc)[meshVertex].vertindex;
     const trivertx_t& t  = posesOf(hdr)[v];

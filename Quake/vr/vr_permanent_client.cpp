@@ -135,7 +135,7 @@ void drawFlat(const SeatCtx& ctx)
         }
         if (!canvas)
         {
-            GL_SetCanvas(CANVAS_DEFAULT);
+            Draw_SetCanvas(CANVAS_DEFAULT);
             canvas = true;
         }
         const char* text = va("permanent %d", id);
@@ -143,9 +143,9 @@ void drawFlat(const SeatCtx& ctx)
         const float x = x0 + hw + n.x * hw - w * 0.5f, y = y0 + hh - n.y * hh - cs;
         const float black[3]{0.f, 0.f, 0.f};
         Draw_FillEx(x - 2.f, y - 2.f, w + 4.f, cs + 4.f, black, 0.4f);
-        GL_PushCanvasColor(labelTint.r, labelTint.g, labelTint.b, 1.f);
+        Draw_PushCanvasColor(labelTint.r, labelTint.g, labelTint.b, 1.f);
         Draw_StringEx(x, y, cs, text);
-        GL_PopCanvasColor();
+        Draw_PopCanvasColor();
     });
 }
 

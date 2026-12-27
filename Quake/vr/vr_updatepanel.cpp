@@ -639,7 +639,7 @@ void draw()
                      also[i],
                      static_cast<int>(ZA_STRLEN(also[i])),
                      true);
-            GL_PopCanvasColor();
+            Draw_PopCanvasColor();
         }
     }
     if (const Box& b = l.button[notesPart]; b.x1 > b.x0)

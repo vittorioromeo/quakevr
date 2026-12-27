@@ -1102,7 +1102,7 @@ extern "C" void VR_FlatRenderView(int seat, int turn)
     temporal::endEye();
 }
 
-// GL_NeedsSceneEffects: the window's view drawn in the scene's own target while it collects (the resolve reads it).
+// R_NeedsSceneEffects: the window's view drawn in the scene's own target while it collects (the resolve reads it).
 extern "C" int VR_FlatTaaActive()
 {
     return temporalState.flat && temporalState.eyeActive ? 1 : 0;

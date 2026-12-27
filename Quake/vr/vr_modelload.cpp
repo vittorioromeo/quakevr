@@ -52,7 +52,7 @@ normal crossed with it, z the normal; alpha 255 (faces without them keep 0: the 
 them in the frame (s, -t, normal), s and t the texture's axes as they are (not in the face's plane where a wall's
 texture is projected from the side: Mod_LoadLux), one direction for each style: turned back into world directions
 here, and the styles' added together, each as strong as its light at the luxel (the shader can't combine them by the
-styles' current values, and flickering and switched lights share the steady one's direction anyway). GL_BuildLightmaps
+styles' current values, and flickering and switched lights share the steady one's direction anyway). R_BuildLightmaps
 calls it for each lit face: `lux_data`, lightmap_width texels a row, is laid out as the lightmaps.
 ========================
 */

@@ -362,7 +362,7 @@ void init()
 
 using namespace qvr::worldarrays;
 
-// GL_BuildBModelMarkBuffers: a map's buffers made: its arrays at the next view
+// R_BuildBModelMarkBuffers: a map's buffers made: its arrays at the next view
 extern "C" void VR_WorldArraysNewMap(void)
 {
     st.wanted     = true;
@@ -372,7 +372,7 @@ extern "C" void VR_WorldArraysNewMap(void)
     st.statFrame  = -1;
 }
 
-// GL_DeleteBModelBuffers
+// R_DeleteBModelBuffers
 extern "C" void VR_WorldArraysClear(void)
 {
     clearArrays();

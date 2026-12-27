@@ -253,7 +253,7 @@ char dialogText[4096];
 char frameText[1024];
 char crashGpu[512]; // VR_SetCrashGpu: the report's "GPU:" line
 char crashVr[1024]; // VR_SetCrashVr: the report's "VR:" line (the OpenXR runtime, its version, the headset, the layers)
-char glSteps[6144]; // the last GL breadcrumbs (VR_GLRecentSteps, vr_glsafe.cpp)
+char glSteps[6144]; // the last GL breadcrumbs (VR_GPURecentSteps, vr_glsafe.cpp)
 // The main thread's context and stack, copied the moment another thread crashed (requestReport; a GL driver's own
 // thread: what the game had asked of it). The walk reads the copy: the main thread runs on while the report is written.
 constexpr SIZE_T mainStackMax = 512 * 1024;

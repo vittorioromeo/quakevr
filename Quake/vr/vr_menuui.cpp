@@ -2426,9 +2426,9 @@ constexpr float flatScaleMax = 1.f;
 
 // The flat screen's panel: the window's shape, vr_menu_flat_scale of its size, its middle at vr_menu_flat_x, _y (shares
 // of the window, 0 to 1: with the panel no bigger than the window, a corner of it always on the window). The menu
-// canvas is laid out as on the whole window and drawn into the panel's rect (gl_draw.c GL_SetCanvas: the viewport), so
-// the layout is the headset's whatever its size; the desktop mouse goes through the same rect (menu.c M_Mousemove). Its
-// corners take the mouse: pressed, the panel follows it; the wheel while held resizes it round the mouse (the zoom
+// canvas is laid out as on the whole window and drawn into the panel's rect (gl_draw.c Draw_SetCanvas: the viewport),
+// so the layout is the headset's whatever its size; the desktop mouse goes through the same rect (menu.c M_Mousemove).
+// Its corners take the mouse: pressed, the panel follows it; the wheel while held resizes it round the mouse (the zoom
 // buttons' step), as the Weapon Studio's window moves and keeps its rect.
 struct FlatPanel
 {
@@ -4741,7 +4741,7 @@ extern "C" void VR_MenuDrawFlatFrame()
     {
         return;
     }
-    GL_SetCanvas(CANVAS_DEFAULT); // (the window's viewport again: the handles reach outside the panel)
+    Draw_SetCanvas(CANVAS_DEFAULT); // (the window's viewport again: the handles reach outside the panel)
     const FlatPanel& f = flatPanelState;
     const WindowRect r = flatFrameRect();
     // Window pixels to the default canvas's units (the window's virtual screen).
@@ -5500,7 +5500,7 @@ extern "C" void VR_MenuDrawStatus()
         statusBox.lines = M_WaitingForKeyBinding() ? statusBox.lines : 0;
         return;
     }
-    GL_SetCanvas(CANVAS_MENU);
+    Draw_SetCanvas(CANVAS_MENU);
     auto& lines = scratch.status;
     auto& own   = scratch.statusOwn;
     lines.clear();
@@ -5790,7 +5790,7 @@ extern "C" void VR_MenuDrawOverlay()
             if (l.labels)
             {
                 float x = ix + ToolbarLayout::icon + ToolbarLayout::labelGap;
-                GL_PushCanvasColor(1.f, 1.f, 1.f, enabled ? 1.f : 0.4f);
+                Draw_PushCanvasColor(1.f, 1.f, 1.f, enabled ? 1.f : 0.4f);
                 const char* label = t == ToolChecklist ? checklistLabel : toolLabel(t);
                 for (const char* c = label; *c; ++c, x += 8.f)
                     Draw_CharacterEx(x, yc - 4.f, 8.f, 8.f, hot && t != ToolSearch && t != ToolFavorites ? *c : (*c | 128));
@@ -5800,7 +5800,7 @@ extern "C" void VR_MenuDrawOverlay()
                 x += 8.f;
                 for (const char* c = suffix; *c; ++c, x += 8.f)
                     Draw_CharacterEx(x, yc - 4.f, 8.f, 8.f, *c);
-                GL_PopCanvasColor();
+                Draw_PopCanvasColor();
             }
         }
     }

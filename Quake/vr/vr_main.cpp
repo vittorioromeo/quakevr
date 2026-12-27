@@ -1989,7 +1989,7 @@ void statusLines(za::Vector<za::String>& out)
     out.pushBack(za::String{line});
     // Safe mode (vr_glsafe.cpp): a warning line (white on red), the graphics' optional features off this run; the
     // reason in the console and startup_steps.log, Debug > Profiling and Memory's Retry Full Renderer (vr_glsafe_retry) to leave it.
-    if (VR_GLSafeMode())
+    if (VR_GPUSafeMode())
     {
         out.pushBack(za::String{"! Safe mode: reduced graphics"});
         out.pushBack(za::String{"! Debug > Profiling and Memory: why, and retry"});
@@ -2573,7 +2573,7 @@ extern "C" void VR_ClientAttach()
          bodycal::endPreview,
          agarmor::invalidateModels,
          ragdoll::resetViewModels,
-         VR_GLMapSpawned});
+         VR_GPUMapSpawned});
     brushes::attachMaterials(
         {[](const char* name) -> texture_s*
     {
@@ -2601,7 +2601,7 @@ extern "C" void VR_ClientAttach()
 
 extern "C" void VR_ClientInit()
 {
-    VR_GLSafeInit();      // vr_glsafe_retry, vr_glsafe_status
+    VR_GPUSafeInit();     // vr_glsafe_retry, vr_glsafe_status
     VR_EyeCheckInit();    // vr_eyecheck, vr_eyecheck_test
     imgprefetch::start(); // the images the start-up and the first map load decode, decoded ahead (the file system is up)
     Cmd_AddCommand("vr_menu_body_clone_info", bodyclone::info_f);
@@ -3404,7 +3404,7 @@ static void mirrorDebugVsync()
     }
 }
 
-// GL_EndRendering: the window's swap was queued or skipped. Only charge the time spent by this thread.
+// VID_EndRendering: the window's swap was queued or skipped. Only charge the time spent by this thread.
 extern "C" void VR_MirrorPresented(double swapStart, int sent)
 {
     if (!sent)

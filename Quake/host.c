@@ -1733,7 +1733,7 @@ void Host_Shutdown(void)
 	VR_TimeQuitBegin (); // QVR: quit timing (vr_startup_times; from the quit command if it began there)
 #ifndef QVR_DEDICATED
 	if (Host_HasClient ())
-		VR_GLStartupShutdown (host_parms->errstate != 0); // QVR: a quit or an error ends the GL start-up's log well (vr/vr_glsafe.cpp)
+		VR_GPUStartupShutdown (host_parms->errstate != 0); // QVR: a quit or an error ends the GL start-up's log well (vr/vr_glsafe.cpp)
 #endif
 	VR_LogsEnd (); // QVR: the OpenXR messages' summary (vr/vr_runlogs.cpp)
 	VR_DiagnosticsEnd (0); // QVR: diagnostics mode: the summaries, the logs copied, the folder shown (vr/vr_diagnostics.cpp)

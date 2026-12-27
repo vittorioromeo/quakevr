@@ -857,16 +857,16 @@ extern "C" void VR_MenuDrawVersion()
     drawSmall(b.xc - b.titleWidth * 0.5f, b.titleY, size, va("%.*s", b.titleChars, v.text));
     const char* version = v.text + ZA_STRLEN(versionTitle);
     const float devX    = drawSmall(b.xc - b.versionWidth * 0.5f, b.versionY, size, version);
-    GL_PopCanvasColor();
+    Draw_PopCanvasColor();
     if (b.dev)
     {
         pushFaded(0.45f); // (subtle: a build not made for a release)
         drawSmall(devX, b.versionY, size, versionDevMark);
-        GL_PopCanvasColor();
+        Draw_PopCanvasColor();
     }
     pushFaded(0.6f);
     drawSmall(b.xc - b.authorWidth * 0.5f, b.authorY, size, versionAuthor);
-    GL_PopCanvasColor();
+    Draw_PopCanvasColor();
 
     // The button: a soft glow round it pulsing (vr_menu_kofi_glow, vr_menu_kofi_pulse), to draw the eye; its frame lit as
     // the corner's buttons under the laser or the mouse, its text white (where the page opened, a while once pressed).
@@ -913,7 +913,7 @@ extern "C" void VR_MenuDrawVersion()
         const float w = buildInfoSize * static_cast<float>(ZA_STRLEN(b.build[row]));
         drawSmall(b.xc - w * 0.5f, b.buildY + static_cast<float>(row) * buildInfoStep / k, buildInfoSize, b.build[row]);
     }
-    GL_PopCanvasColor();
+    Draw_PopCanvasColor();
 
     drawUpdateNotice(b);
 }

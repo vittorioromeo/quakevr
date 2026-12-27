@@ -11,7 +11,7 @@ The viewport R_SetupGL sets for the scene (x, y, width, height), without a glGet
 */
 void R_SceneViewport (int viewport[4])
 {
-	if (!GL_NeedsSceneEffects ())
+	if (!R_NeedsSceneEffects ())
 	{
 		viewport[0] = glx + r_refdef.vrect.x;
 		viewport[1] = gly + glheight - r_refdef.vrect.y - r_refdef.vrect.height;

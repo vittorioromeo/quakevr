@@ -1311,7 +1311,7 @@ void begin2D(const RenderTarget& target, int virtualWidth, int virtualHeight, qv
     glcanvas.transform.offset[1] = 1.f;
     Draw_GetTransformBounds(&glcanvas.transform, &glcanvas.left, &glcanvas.top, &glcanvas.right, &glcanvas.bottom);
     glcanvas.blendmode = QVK_BLEND_ALPHA;
-    GL_SetCanvasColor(1.f, 1.f, 1.f, 1.f);
+    Draw_SetCanvasColor(1.f, 1.f, 1.f, 1.f);
 }
 
 void end2D()
@@ -1364,7 +1364,7 @@ void color(const glm::vec4& rgba)
         sign(&rgba, sizeof(rgba));
         return;
     }
-    GL_SetCanvasColor(rgba.r, rgba.g, rgba.b, rgba.a);
+    Draw_SetCanvasColor(rgba.r, rgba.g, rgba.b, rgba.a);
 }
 
 void fill(float x, float y, float w, float h, const glm::vec3& rgb)

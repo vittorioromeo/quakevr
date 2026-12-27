@@ -7,7 +7,7 @@
 // loaded from here. The structure is declared here as renderdoc_app.h (MIT) has it, up to 1.1.2.
 //
 // A capture is begun and ended by hand on our Vulkan device, from one of the window's presents to the frames-th after
-// (GL_EndRendering, after both eyes were rendered: one capture holds both), whether or not a swapchain showed them.
+// (VID_EndRendering, after both eyes were rendered: one capture holds both), whether or not a swapchain showed them.
 // Presents the mirror skips (the unfocused window's, vr_window_unfocused_rate 2 or a driver's cap, the unpaced test
 // frames) end no frame: the capture waits for the next one. vr_renderdoc_status counts the presents against the game's
 // frames.

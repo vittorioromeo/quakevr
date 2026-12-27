@@ -19,7 +19,7 @@ static void Mod_BuildAliasMesh (qmodel_t *model, aliashdr_t *pheader, const stve
 			verts[i*pheader->numverts + j] = poseverts[i][j];
 
 	// QVR BEGIN: room for each vertex's path along its animations dequantised (vr/vr_mdldequant.cpp), computed
-	// by the first upload (GLMesh_LoadVertexBuffer): the positions' offsets, then the normals
+	// by the first upload (RMesh_LoadVertexBuffer): the positions' offsets, then the normals
 	pheader->dequant = (byte *) Hunk_Alloc (pheader->numposes * pheader->numverts * 2 * sizeof (unsigned)) - (byte *)pheader;
 	pheader->dequantready = 0;
 	// QVR END

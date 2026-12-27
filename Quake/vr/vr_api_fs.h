@@ -59,33 +59,33 @@ extern "C"
     // The renderer's start-up breadcrumbs and safe mode (vr_glsafe.cpp; archive/ROUND21.md "AMD start-up crash").
     enum
     {
-        VR_GLSAFE_EXTRAS       = 1 << 0, // the device's optional extensions and the second queue (qvk_init_desc.plain)
-        VR_GLSAFE_PIPELINES    = 1 << 1, // the pipelines' file of the last runs read (qvk_init_desc.fresh)
-        VR_GLSAFE_MSAA         = 1 << 2, // multisampled scene targets
-        VR_GLSAFE_SHADOW_ATLAS = 1 << 3  // the shadow atlas above 4096
+        VR_GPU_SAFE_EXTRAS    = 1 << 0,   // the device's optional extensions and the second queue (qvk_init_desc.plain)
+        VR_GPU_SAFE_PIPELINES = 1 << 1,   // the pipelines' file of the last runs read (qvk_init_desc.fresh)
+        VR_GPU_SAFE_MSAA      = 1 << 2,   // multisampled scene targets
+        VR_GPU_SAFE_SHADOW_ATLAS = 1 << 3 // the shadow atlas above 4096
     };
-    enum // pcopt: the ES profile's program forms the PC takes too (vr_gl_pc_forms' bits; VR_GLLiteForms)
+    enum // pcopt: the mobile program variants the PC takes too (vr_gl_pc_forms' bits; VR_LiteForms)
     {
-        VR_GL_PCFORM_MODELS      = 1 << 0, // the models' plain, gore and skin forms (vr_gl_alias_plain/gore/skin)
-        VR_GL_PCFORM_PLAINLIGHTS = 1 << 1, // the plain lights' loop while no light is shadowed (vr_gl_lights_plain)
-        VR_GL_PCFORM_UNLIT       = 1 << 2, // the unlit world and its split by surface (vr_gl_world_unlit)
-        VR_GL_PCFORM_LITEWORLD   = 1 << 3 // the lite world: the settings' dead features compiled out (vr_gl_world_lite)
+        VR_SHADER_PCFORM_MODELS      = 1 << 0, // the models' plain, gore and skin forms (vr_gl_alias_plain/gore/skin)
+        VR_SHADER_PCFORM_PLAINLIGHTS = 1 << 1, // the plain lights' loop while no light is shadowed (vr_gl_lights_plain)
+        VR_SHADER_PCFORM_UNLIT       = 1 << 2, // the unlit world and its split by surface (vr_gl_world_unlit)
+        VR_SHADER_PCFORM_LITEWORLD = 1 << 3 // the lite world: the settings' dead features compiled out (vr_gl_world_lite)
     };
-#define VR_GL_PCFORM_UNLIT_BIT \
-    (1 << 30) // VR_GLESWorldLite's bit on the PC: the unlit world's programs made (gl_shaders.c)
-#define VR_GL_LITE_NOFB_BIT (1 << 29) // ... the models' variant without the fullbright read (vr_gl_alias_nofb)
-#define VR_GL_LITE_FLAT_BIT (1 << 30) // ... and the one without the dynamic lights' loop (vr_gl_alias_flat)
-    int VR_GLLiteForms(int part); // vr_glsafe.cpp: nonzero: the program forms of `part` (VR_GL_PCFORM_*) in use (ES: all)
+#define VR_SHADER_PCFORM_UNLIT_BIT (1 << 30) // the PC world program split flag in VR_ShaderSettings
+#define VR_SHADER_LITE_NOFB_BIT    (1 << 29) // ... the models' variant without the fullbright read (vr_gl_alias_nofb)
+#define VR_SHADER_LITE_FLAT_BIT    (1 << 30) // ... and the one without the dynamic lights' loop (vr_gl_alias_flat)
+    int VR_LiteForms(int part); // vr_glsafe.cpp: nonzero: the program forms of `part` (VR_SHADER_PCFORM_*) in use (mobile: all)
 #define VR_ALIAS_GORE_NEEDS \
     (4 | 8) // C4x: the features the models' gore form keeps (wounds and the wet coat, dents: vr_api_render.h VR_AliasPlainNeeds' bits)
 #define VR_ALIAS_SKIN_NEEDS \
-    (1 | 4 | 8)                 // C4y: ... and its skin form (skin tone, gloves, nails too: your body, bare hands)
-    int VR_GLESWorldLite(void); // vr_glsafe.cpp: the world programs' lite form under the ES profile (bits: 1 no parallax, 2 no carved decals; 0 the whole)
-    void VR_GLStartupCrashed(
+    (1 | 4 | 8) // C4y: ... and its skin form (skin tone, gloves, nails too: your body, bare hands)
+    int VR_ShaderSettings(
+        void); // vr_glsafe.cpp: the shader specialization word for this device (bits: 1 no parallax, 2 no carved decals; 0 the whole)
+    void VR_GPUStartupCrashed(
         void); // the crash handler: "== crashed" in startup_steps.log while the game starts (the next start's safe mode)
-    void VR_GLStep(const char* fmt, ...) FUNC_PRINTF(1, 2); // a breadcrumb, before the GL call it names: the crash
-                                                            // report's last steps; startup_steps.log while the game starts
-    int VR_GLRecentSteps(char* out, int outSize, int count); // vr_crash.cpp: the last `count` breadcrumbs, a line each; how many
+    void VR_GPUStep(const char* fmt, ...) FUNC_PRINTF(1, 2); // a breadcrumb, before the GL call it names: the crash
+                                                             // report's last steps; startup_steps.log while the game starts
+    int VR_GPURecentSteps(char* out, int outSize, int count); // vr_crash.cpp: the last `count` breadcrumbs, a line each; how many
     // Every run's logs (vr_runlogs.cpp): <game folder>/logs/<date>_<time>/, the last 5 runs kept; the bug report.
     void VR_LogsBegin(void); // Host_Init after the filesystem: the run's folder, console.log; -bugreport: the report made, exit
     void VR_LogsEnd(void);                    // Host_Shutdown: the OpenXR messages' summary
@@ -108,14 +108,14 @@ extern "C"
     void        VR_DiagnosticsNote(const char* line); // a line of the backend's in openxr_debug.log (vr_runlogs.cpp)
     void        VR_DiagnosticsEnd(int crashed); // Host_Shutdown (0), the crash handler (1): summaries, the logs copied
     void        VR_DiagnosticsInit(void);       // VR_ServerInit: vr_diagnostics_status
-    void        VR_GLStartupBegin(void);   // VID_Init, before the window: the last start's log read, safe mode decided
-    int         VR_GLSafeOff(int feature); // nonzero: VR_GLSAFE_* off this run (safe mode; logged once)
-    int         VR_GLSafeMode(void);       // nonzero: safe mode this run
-    const char* VR_GLSafeDescribe(void);   // "off", "on (-glsafe)", ...
-    void        VR_GLFrame(void);          // GL_EndRendering, before the swap
-    void        VR_GLMapSpawned(const char* map);       // VR_NoteMapSpawn
-    void        VR_GLStartupShutdown(int error);        // Host_Shutdown: the start-up's log ended (a quit, an error)
-    void        VR_GLSafeInit(void);                    // VR_ClientInit: vr_glsafe_retry, vr_glsafe_status
+    void        VR_GPUStartupBegin(void);   // VID_Init, before the window: the last start's log read, safe mode decided
+    int         VR_GPUSafeOff(int feature); // nonzero: VR_GPU_SAFE_* off this run (safe mode; logged once)
+    int         VR_GPUSafeMode(void);       // nonzero: safe mode this run
+    const char* VR_GPUSafeDescribe(void);   // "off", "on (-glsafe)", ...
+    void        VR_GPUFrame(void);          // VID_EndRendering, before the swap
+    void        VR_GPUMapSpawned(const char* map);      // VR_NoteMapSpawn
+    void        VR_GPUStartupShutdown(int error);       // Host_Shutdown: the start-up's log ended (a quit, an error)
+    void        VR_GPUSafeInit(void);                   // VR_ClientInit: vr_glsafe_retry, vr_glsafe_status
     const char* VR_AndroidStart(int argc, char** argv); // main, first: on Android (or -fakeandroid on the PC) the base
                                                         // folder and the crash reports' folder (<base>/quakevr/crash;
                                                         // the handler: vr_crash.cpp's); the base folder to use, or NULL

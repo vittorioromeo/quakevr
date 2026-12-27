@@ -59,9 +59,9 @@ static int				nummeshresting;						// seat-shared: (meshresting)
 
 cvar_t r_alias_pool = {"r_alias_pool", "1", CVAR_NONE}; // QVR (questopt5-12)
 
-static size_t GLMesh_Align (size_t ofs) { return (ofs + MESH_ALIGN - 1) & ~(size_t) (MESH_ALIGN - 1); }
+static size_t RMesh_Align (size_t ofs) { return (ofs + MESH_ALIGN - 1) & ~(size_t) (MESH_ALIGN - 1); }
 
-static int GLMesh_PoolAlign (void)
+static int RMesh_PoolAlign (void)
 {
 	int a = MESH_ALIGN, b = (int) sizeof (iqmvert_t), x = a, y = b;
 	while (y) // (the vertex strides 8 and 32: a common multiple of them and the alignment)
@@ -73,7 +73,7 @@ static int GLMesh_PoolAlign (void)
 	return a / x * b;
 }
 
-static void GLMesh_PoolFree (int pool, int ofs, int size)
+static void RMesh_PoolFree (int pool, int ofs, int size)
 {
 	meshpool_t *p = &meshpools[pool];
 	int i, j;
@@ -113,24 +113,24 @@ static void GLMesh_PoolFree (int pool, int ofs, int size)
 }
 
 // QVR (geomodquest2): the blocks that have rested given back (all: this frame's too)
-static void GLMesh_PoolSettle (qboolean all)
+static void RMesh_PoolSettle (qboolean all)
 {
 	int i, n;
 
 	if (!nummeshresting)
 		return;
 	for (n = 0; n < nummeshresting && (all || meshresting[n].frame != qvk_frame_number ()); n++)
-		GLMesh_PoolFree (meshresting[n].pool, meshresting[n].ofs, meshresting[n].size);
+		RMesh_PoolFree (meshresting[n].pool, meshresting[n].ofs, meshresting[n].size);
 	for (i = n; i < nummeshresting; i++)
 		meshresting[i - n] = meshresting[i];
 	nummeshresting -= n;
 }
 
 // QVR (geomodquest2): a block freed: it rests before it is given back (meshresting_t)
-static void GLMesh_PoolRest (int pool, int ofs, int size)
+static void RMesh_PoolRest (int pool, int ofs, int size)
 {
 	if (nummeshresting == MESHPOOL_RESTING_MAX)
-		GLMesh_PoolSettle (true);
+		RMesh_PoolSettle (true);
 	meshresting[nummeshresting].pool = pool;
 	meshresting[nummeshresting].ofs = ofs;
 	meshresting[nummeshresting].size = size;
@@ -138,14 +138,14 @@ static void GLMesh_PoolRest (int pool, int ofs, int size)
 	nummeshresting++;
 }
 
-static qboolean GLMesh_PoolAlloc (int size, int *pool, int *ofs)
+static qboolean RMesh_PoolAlloc (int size, int *pool, int *ofs)
 {
 	int i, j;
-	const int align = GLMesh_PoolAlign ();
+	const int align = RMesh_PoolAlign ();
 	qboolean bound = false;
 
 	size = (size + align - 1) / align * align;
-	GLMesh_PoolSettle (false); // QVR (geomodquest2)
+	RMesh_PoolSettle (false); // QVR (geomodquest2)
 	for (i = 0; ; i++)
 	{
 		meshpool_t *p;
@@ -192,11 +192,11 @@ static qboolean GLMesh_PoolAlloc (int size, int *pool, int *ofs)
 }
 
 // the model's buffers given back: its pool block freed (to rest first: geomodquest2), or its own buffers deleted
-static void GLMesh_ReleaseBuffers (qmodel_t *m)
+static void RMesh_ReleaseBuffers (qmodel_t *m)
 {
 	if (m->meshpool)
 	{
-		GLMesh_PoolRest (m->meshpool - 1, m->meshpoolofs, m->meshpoolsize);
+		RMesh_PoolRest (m->meshpool - 1, m->meshpoolofs, m->meshpoolsize);
 		m->meshpool = 0;
 	}
 	else
@@ -211,7 +211,7 @@ static void GLMesh_ReleaseBuffers (qmodel_t *m)
 }
 
 // a pooled model's parts, where they are and how long: what vr_dump's bytes of the pool are, to compare with OpenGL's
-static void GLMesh_PoolParts (qmodel_t *m)
+static void RMesh_PoolParts (qmodel_t *m)
 {
 	const aliashdr_t *main = (const aliashdr_t *) Mod_Extradata (m);
 	aliashdr_t *hdr;
@@ -242,12 +242,12 @@ static void GLMesh_PoolParts (qmodel_t *m)
 
 /*
 ================
-GLMesh_PoolInfo_f
+RMesh_PoolInfo_f
 
 r_alias_pool_info [parts]: the pools' use; with an argument each model's parts in them too
 ================
 */
-void GLMesh_PoolInfo_f (void)
+void RMesh_PoolInfo_f (void)
 {
 	int i, j, models = 0, pooled = 0, bytes = 0;
 	qmodel_t *m;
@@ -273,7 +273,7 @@ void GLMesh_PoolInfo_f (void)
 			pooled++;
 			bytes += m->meshpoolsize;
 			if (Cmd_Argc () > 1)
-				GLMesh_PoolParts (m);
+				RMesh_PoolParts (m);
 		}
 	}
 	Con_Printf ("alias mesh pools: r_alias_pool %g, %d pools, this map's %d models, %d pooled (%.2f MB); %d uploads to own buffers, %d bytes lost, %d blocks resting\n",
@@ -281,7 +281,7 @@ void GLMesh_PoolInfo_f (void)
 }
 
 // r_alias_pool changed: the loaded models uploaded again, to the pools or to their own buffers
-static void GLMesh_PoolMode_f (cvar_t *var)
+static void RMesh_PoolMode_f (cvar_t *var)
 {
 	int i;
 	qmodel_t *m;
@@ -293,14 +293,14 @@ static void GLMesh_PoolMode_f (cvar_t *var)
 	{
 		if (m->type != mod_alias || m->needload || !m->meshvbo.id || (!m->meshpool == !r_alias_pool.value))
 			continue;
-		GLMesh_LoadVertexBuffer (m, (aliashdr_t *) Mod_Extradata (m));
+		RMesh_LoadVertexBuffer (m, (aliashdr_t *) Mod_Extradata (m));
 	}
 }
 
-void GLMesh_PoolInit (void)
+void RMesh_PoolInit (void)
 {
 	Cvar_RegisterVariable (&r_alias_pool);
-	Cvar_SetCallback (&r_alias_pool, GLMesh_PoolMode_f);
-	Cmd_AddCommand ("r_alias_pool_info", GLMesh_PoolInfo_f);
+	Cvar_SetCallback (&r_alias_pool, RMesh_PoolMode_f);
+	Cmd_AddCommand ("r_alias_pool_info", RMesh_PoolInfo_f);
 	R_AliasEyesTestInit ();
 }

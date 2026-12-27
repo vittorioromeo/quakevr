@@ -119,7 +119,7 @@ void seed(const qmodel_t*         world,
 [[nodiscard]] double groupShade(int group);
 // Texels `from` faded towards `to` by a/256, byte by byte, into `out` (n each): the relight's and the bake's fades.
 void blendTexels(const unsigned* from, const unsigned* to, za::SizeT n, unsigned a, unsigned* out);
-// lmcolour: the rectangle's texels as the world's shader reads them (GL_FillSurfaceLightmap's layout): a map of one
+// lmcolour: the rectangle's texels as the world's shader reads them (R_FillSurfaceLightmap's layout): a map of one
 // or two styles each style's RGB side by side, as the bake writes them (`light`); of three or four, three taps of
 // `w` luxels: the styles' red, green and blue, a style a byte. `light` and `out`: rectWidth x rectHeight, apart.
 // (Written as the bake has them, a map of 3+ styles drew its styles' colours as red, green and blue: rainbow squares.)

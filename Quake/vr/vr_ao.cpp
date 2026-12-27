@@ -1939,7 +1939,7 @@ void integrateBakes()
             auto* hdr = static_cast<aliashdr_t*>(Mod_Extradata(m));
             if (hdr && hdr->poseverttype == aliashdr_t::PV_QUAKE1 && modelHash(hdr) == job->hash)
             {
-                GLMesh_LoadVertexBuffer(m, hdr);
+                RMesh_LoadVertexBuffer(m, hdr);
             }
         }
     }

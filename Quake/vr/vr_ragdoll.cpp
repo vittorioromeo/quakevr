@@ -224,8 +224,8 @@ void               catchUpAO(qmodel_t* skinned, const Rig& rig)
     look->at = realtime;
     if (fillAO(rig, verts, hdr->numverts_vbo))
     {
-        GLMesh_DeleteVertexBuffer(skinned);
-        GLMesh_LoadVertexBuffer(skinned, hdr);
+        RMesh_DeleteVertexBuffer(skinned);
+        RMesh_LoadVertexBuffer(skinned, hdr);
     }
 }
 
@@ -1892,9 +1892,9 @@ extern "C" int VR_SyntheticModel(qmodel_t* mod)
 
     if (mod->meshvbo.id)
     {
-        GLMesh_DeleteVertexBuffer(mod); // (made again: its cache was given back)
+        RMesh_DeleteVertexBuffer(mod); // (made again: its cache was given back)
     }
-    GLMesh_LoadVertexBuffer(mod, hdr);
+    RMesh_LoadVertexBuffer(mod, hdr);
     mod->type      = mod_alias;
     mod->needload  = false;
     mod->numframes = numFrames;

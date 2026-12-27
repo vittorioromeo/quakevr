@@ -133,7 +133,7 @@ struct Node
 };
 
 
-// A scope begun and not ended. (VR_GLMarkerBegin's: a name alone.)
+// A scope begun and not ended. (VR_GPUMarkerBegin's: a name alone.)
 struct Open
 {
     const char* name;
@@ -1383,7 +1383,7 @@ za::U64 gpuPiecesFrame()
 }
 } // namespace qvr::profile
 
-extern "C" void VR_GLMarkerBegin(const char* name)
+extern "C" void VR_GPUMarkerBegin(const char* name)
 {
     profile::Open o{name};
     if (profiler.graphics && vr_gl_markers_on && !profile::capture.openPasses.empty())
@@ -1393,7 +1393,7 @@ extern "C" void VR_GLMarkerBegin(const char* name)
     profile::capture.stack.pushBack(o);
 }
 
-extern "C" void VR_GLMarkerEnd()
+extern "C" void VR_GPUMarkerEnd()
 {
     profile::endScope();
 }

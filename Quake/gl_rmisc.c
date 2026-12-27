@@ -184,10 +184,10 @@ static void R_ShowbboxesFilterClear_f (void)
 
 /*
 ====================
-GL_Fullbrights_f -- johnfitz
+R_Fullbrights_f -- johnfitz -- QVR: the renderer's fullbrights
 ====================
 */
-static void GL_Fullbrights_f (cvar_t *var)
+static void R_Fullbrights_f (cvar_t *var) // QVR: the renderer's fullbrights
 {
 	TexMgr_ReloadNobrightImages ();
 }
@@ -339,10 +339,10 @@ static void R_SetNovis_f (cvar_t *var)
 
 /*
 ====================
-GL_WaterAlphaForTextureType
+R_WaterAlphaForTextureType -- QVR: the renderer's water opacity
 ====================
 */
-float GL_WaterAlphaForTextureType (textype_t type)
+float R_WaterAlphaForTextureType (textype_t type) // QVR: the renderer's water opacity
 {
 	if (type == TEXTYPE_LAVA)
 		return map_lavaalpha > 0 ? map_lavaalpha : map_fallbackalpha;
@@ -394,7 +394,7 @@ void R_Init (void)
 	Cvar_SetCallback (&r_perf_off, R_PerfMaskChanged);
 	R_PerfMaskChanged (&r_perf_off);
 #endif
-	GLMesh_PoolInit (); // QVR (questopt5-12)
+	RMesh_PoolInit (); // QVR (questopt5-12)
 	Cmd_AddCommand ("r_alias_posed_box_info", R_AliasPosedBoxInfo_f); // QVR (questopt5-10)
 	Cmd_AddCommand ("vr_model_light_dir_info", VR_ModelLightDirInfo_f); // QVR (questopt5-10: vr/vr_modellight.cpp)
 	// QVR END
@@ -435,7 +435,7 @@ void R_Init (void)
 	Cvar_RegisterVariable (&r_showfields_align);
 	Cvar_RegisterVariable (&gl_farclip);
 	Cvar_RegisterVariable (&gl_fullbrights);
-	Cvar_SetCallback (&gl_fullbrights, GL_Fullbrights_f);
+	Cvar_SetCallback (&gl_fullbrights, R_Fullbrights_f); // QVR: the renderer's fullbrights
 	Cvar_RegisterVariable (&gl_overbright_models);
 	Cvar_RegisterVariable (&r_lerpmodels);
 	Cvar_RegisterVariable (&r_lerpmove);
@@ -651,13 +651,15 @@ void R_NewMap (void)
 	R_ClearParticles ();
 	VEC_CLEAR (r_pointfile);
 
-	GL_BuildLightmaps ();
+	// QVR BEGIN: Vulkan brush buffers
+	R_BuildLightmaps ();
 	VR_TimeMark ("R_NewMap: lightmaps"); // QVR
-	GL_DeleteBModelBuffers ();
-	GL_BuildBModelVertexBuffer ();
-	GL_BuildBModelMarkBuffers ();
+	R_DeleteBModelBuffers ();
+	R_BuildBModelVertexBuffer ();
+	R_BuildBModelMarkBuffers ();
 	VR_RuntimeBrushesUpload (); // QVR: the runtime brushes into their slots again (vr/vr_brushes.cpp)
 	VR_TimeMark ("R_NewMap: brush model buffers"); // QVR
+	// QVR END
 	//ericw -- no longer load alias models into a VBO here, it's done in Mod_LoadAliasModel
 
 	r_framecount = 0; //johnfitz -- paranoid?
@@ -696,10 +698,10 @@ void R_TimeRefresh_f (void)
 	start = Sys_DoubleTime ();
 	for (i = 0; i < 128; i++)
 	{
-		GL_BeginRendering(&glx, &gly, &glwidth, &glheight);
+		VID_BeginRendering(&glx, &gly, &glwidth, &glheight); // QVR: Vulkan frame boundary
 		r_refdef.viewangles[1] = i*(360.0/128.0);
 		R_RenderView ();
-		GL_EndRendering ();
+		VID_EndRendering (); // QVR: Vulkan frame boundary
 	}
 
 	qvk_wait_idle (); // QVR: was glFinish

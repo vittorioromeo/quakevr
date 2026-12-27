@@ -82,8 +82,8 @@ vmode_t	modelist[MAX_MODE_LIST];
 int		nummodes;
 
 static qboolean	vid_initialized = false;
-static uint64_t	vid_framebegun; // QVR: seat-shared: the window's; the core's frame that GL_BeginRendering began in (VID_FrameBegun)
-static unsigned	vid_framesdrawn; // QVR: seat-shared: the window's; QVR: frames GL_EndRendering drew (VID_LoadingLastFrame: the loading panel's backdrop)
+static uint64_t	vid_framebegun; // QVR: seat-shared: the window's; the core's frame that VID_BeginRendering began in (VID_FrameBegun)
+static unsigned	vid_framesdrawn; // QVR: seat-shared: the window's; QVR: frames VID_EndRendering drew (VID_LoadingLastFrame: the loading panel's backdrop)
 static qboolean	vid_lastpresented; // QVR: seat-shared: the window's; QVR: the last of them presented (else left out: VR_SkipSwap)
 
 static SDL_Window	*draw_context; // QVR: (its GL context is gone)
@@ -442,8 +442,8 @@ static void VID_StartCore (void)
 		.validate = COM_CheckParm ("-vkdebug") != 0 || VR_DiagnosticsOn (),
 		.diagnostic = VR_DiagnosticsOn () ? VR_DiagnosticsVulkan : NULL,
 		.mobile = COM_CheckParm ("-vkmobile") != 0,
-		.plain = VR_GLSafeOff (VR_GLSAFE_EXTRAS),
-		.fresh = VR_GLSafeOff (VR_GLSAFE_PIPELINES),
+		.plain = VR_GPUSafeOff (VR_GPU_SAFE_EXTRAS),
+		.fresh = VR_GPUSafeOff (VR_GPU_SAFE_PIPELINES),
 	};
 	if (!qvk_init (&desc))
 		Sys_Error ("Vulkan could not be started");
@@ -866,19 +866,19 @@ static void VID_StartRenderer (void)
 	VR_LogsSystemLine (va ("GPU: %s\n", gpu)); // the run's system.txt (vr/vr_runlogs.cpp)
 
 	R_SizeWindowTargets ();
-	VR_GLStep ("palette (GLPalette_CreateResources)");
-	GLPalette_CreateResources ();
+	VR_GPUStep ("palette (RPalette_CreateResources)");
+	RPalette_CreateResources ();
 	VR_PipelinesStart ();
-	VR_GLStep ("renderer started");
+	VR_GPUStep ("renderer started");
 }
 // QVR END
 
 /*
 =================
-GL_BeginRendering -- sets values of glx, gly, glwidth, glheight
+VID_BeginRendering -- sets values of glx, gly, glwidth, glheight -- QVR: Vulkan frame boundary
 =================
 */
-void GL_BeginRendering (int *x, int *y, int *width, int *height)
+void VID_BeginRendering (int *x, int *y, int *width, int *height) // QVR: Vulkan frame boundary
 {
 	VID_TellCore (); // QVR: (VR may have started or stopped: VR_NoWindow)
 	vid_framebegun = qvk_frame_number (); // QVR
@@ -909,11 +909,13 @@ void GL_BeginRendering (int *x, int *y, int *width, int *height)
 	*width = vid.width;
 	*height = vid.height;
 
+	// QVR BEGIN: Vulkan palette buffers
 	VR_TracyBegin ("palette, texture settings", 0); // QVR: (profiling builds)
 	VR_TracyBegin ("palette table", 0); // QVR: (profiling builds)
-	GLPalette_UpdateLookupTable ();
+	RPalette_UpdateLookupTable ();
 	VR_TracyEnd (); // QVR
 	VR_TracyBegin ("texture settings", 0); // QVR: (profiling builds)
+	// QVR END
 	TexMgr_ApplySettings ();
 	// QVR BEGIN
 	VR_TracyEnd ();
@@ -935,13 +937,13 @@ static int VID_PresentInterval (void)
 // QVR END
 /*
 =================
-GL_EndRendering
+VID_EndRendering -- QVR: Vulkan frame boundary
 =================
 */
-void GL_EndRendering (void)
+void VID_EndRendering (void) // QVR: Vulkan frame boundary
 {
 	if (!framebufs.token) // QVR: Android with VR running: no window image (VR_NoWindow, vr/vr_main.cpp)
-		GL_PostProcess ();
+		R_PostProcess ();
 
 	if (!scr_skipupdate)
 		// QVR BEGIN: the flat-screen tools' windows (the Rig Studio), last (vr/vr_imgui.cpp)
@@ -951,7 +953,7 @@ void GL_EndRendering (void)
 	if (!scr_skipupdate)
 		VR_FrameDrawn (); // QVR: vr_screenshot_frames
 
-	VR_GLFrame (); // QVR: the start-up's breadcrumbs (vr/vr_glsafe.cpp)
+	VR_GPUFrame (); // QVR: the start-up's breadcrumbs (vr/vr_glsafe.cpp)
 	if (!scr_skipupdate) // QVR
 		// QVR END
 	{
@@ -1282,7 +1284,7 @@ void	VID_Init (void)
 	}
 	CFG_ReadCvarOverrides(read_vars, num_readvars);
 	VR_DiagnosticsBegin (); // QVR: vr_diagnostics 1 (-diagnostics began it already: vr/vr_diagnostics.cpp)
-	VR_GLStartupBegin (); // QVR: the last start's startup_steps.log read, this one's begun, safe mode decided
+	VR_GPUStartupBegin (); // QVR: the last start's startup_steps.log read, this one's begun, safe mode decided
 
 	VID_InitModelist();
 	VID_InitMouseCursors();
@@ -1370,9 +1372,9 @@ void	VID_Init (void)
 	vid.colormap = host_colormap;
 	vid.fullbright = 256 - LittleLong (*((int *)vid.colormap + 2048));
 
-	VR_GLStep ("window and Vulkan device (VID_SetMode %dx%d, fullscreen %d)", width, height, fullscreen); // QVR
+	VR_GPUStep ("window and Vulkan device (VID_SetMode %dx%d, fullscreen %d)", width, height, fullscreen); // QVR
 	VID_SetMode (width, height, refreshrate, fullscreen);
-	VR_GLStep ("vsync (VID_ApplyVSync)"); // QVR
+	VR_GPUStep ("vsync (VID_ApplyVSync)"); // QVR
 	VID_ApplyVSync ();
 
 	PL_SetWindowIcon(draw_context); // QVR: pass the window directly

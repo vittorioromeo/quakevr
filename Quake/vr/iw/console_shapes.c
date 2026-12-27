@@ -27,8 +27,8 @@ static void Con_Box (int x0, int y0, int x1, int y1, const float *rgb, float alp
 
 static void Con_DrawStringTint (int x, int y, const char *s, const float *rgb, float alpha)
 {
-	GL_PushCanvasColor (rgb[0], rgb[1], rgb[2], alpha * con_drawalpha);
+	Draw_PushCanvasColor (rgb[0], rgb[1], rgb[2], alpha * con_drawalpha);
 	for (; *s; s++, x += 8)
 		Draw_Character (x, y, *s);
-	GL_PopCanvasColor ();
+	Draw_PopCanvasColor ();
 }

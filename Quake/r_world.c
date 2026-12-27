@@ -334,16 +334,16 @@ void R_MarkSurfaces (const r_view_t *v) // QVR: the view: its eyes, its frustum
 
 /*
 ================
-GL_WaterAlphaForEntityTextureType
+R_WaterAlphaForEntityTextureType
  
 Returns the water alpha to use for the entity and texture type combination.
 ================
 */
-float GL_WaterAlphaForEntityTextureType (entity_t *ent, textype_t type)
+float R_WaterAlphaForEntityTextureType (entity_t *ent, textype_t type)
 {
 	float entalpha;
 	if (ent == NULL || ent->alpha == ENTALPHA_DEFAULT)
-		entalpha = GL_WaterAlphaForTextureType(type);
+		entalpha = R_WaterAlphaForTextureType(type);
 	else
 		entalpha = ENTALPHA_DECODE(ent->alpha);
 	// QVR: a teleporter's surface fades (VR_TeleportOpacity)
@@ -697,7 +697,7 @@ static void R_AddBModelCall (int index, int first_instance, int num_instances, t
 			bplan.refract |= t->type != TEXTYPE_LAVA;
 		}
 	}
-	call->wateralpha = t ? GL_WaterAlphaForTextureType (t->type) : 1.f;
+	call->wateralpha = t ? R_WaterAlphaForTextureType (t->type) : 1.f;
 	call->tex = arrays ? cc->arrays[0] : cc->tex;
 	call->fullbright = arrays ? cc->arrays[1] : cc->fullbright;
 	// QVR: the call's normal and specular maps, clamp, detail and retro
@@ -904,7 +904,7 @@ static qboolean R_EntHasWater (entity_t *ent, qboolean translucent)
 		int numtex = ent->model->texofs[i+1] - ent->model->texofs[i];
 		if (i == TEXTYPE_TELE && VR_PortalHideTeleport ()) // QVR: only the entrance overlays stars (views within views: theirs too)
 			continue;
-		if (numtex && (GL_WaterAlphaForEntityTextureType (ent, (textype_t)i) < 1.f) == translucent)
+		if (numtex && (R_WaterAlphaForEntityTextureType (ent, (textype_t)i) < 1.f) == translucent)
 			return true;
 	}
 	return false;
@@ -962,7 +962,7 @@ static void R_PlanWater (r_view_t *v, int count, qboolean translucent)
 			if ((isworld && VR_WaterMeshActive () && t->type != TEXTYPE_TELE) ||
 				(t->type == TEXTYPE_TELE && VR_PortalHideTeleport ()))
 				continue;
-			if ((GL_WaterAlphaForEntityTextureType (e, t->type) < 1.f) != translucent)
+			if ((R_WaterAlphaForEntityTextureType (e, t->type) < 1.f) != translucent)
 				continue;
 			R_AddBModelCall (model->firstcmd + j, bmodel_first_instance[first], numinst, R_TextureAnimation (t, frame), !isworld, e); // QVR: was ..., !isworld): the entity (its retro set)
 		}
@@ -1224,7 +1224,7 @@ static bool R_PlanWorld (r_view_t *v)
 	bplan.inarrays = VR_WorldArraysBegin () != 0;
 	// QVR: same bits as the models for the shared lights. Each program masks
 	// the word down to what its SPIR-V actually uses.
-	bplan.settings = (uint32_t) VR_GLESWorldLite () & ~QVK_SET_WORLD_CARVED;
+	bplan.settings = (uint32_t) VR_ShaderSettings () & ~QVK_SET_WORLD_CARVED;
 	if (VR_GeomodBoxesCount () + VR_GeomodHolesWarm (cl.worldmodel, r_framecount) > 0) // (a map's first frame too: its pipelines before the first crater)
 		bplan.settings |= QVK_SET_WORLD_CARVED;
 	if (!v->motion.id && qvk_device ()->tiler)

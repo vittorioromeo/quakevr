@@ -248,8 +248,8 @@ extern "C"
     int VR_MenuFlatViewport(int* x,
                             int* y,
                             int* w,
-                            int* h); // GL_SetCanvas, Draw_SetClipRect, M_Mousemove: nonzero while it is shown, its rect
-                                     // in the window's pixels (x, y its top left, from glx, gly's top)
+                            int* h); // Draw_SetCanvas, Draw_SetClipRect, M_Mousemove: nonzero while it is shown, its
+                                     // rect in the window's pixels (x, y its top left, from glx, gly's top)
     int VR_MenuFlatMouse(
         int screenx,
         int screeny); // M_Mousemove, first: the window's mouse seen; nonzero if it took the move (a corner of the panel dragged)
@@ -327,7 +327,7 @@ extern "C"
                                      // none): one bound to a tool's toggle (vr_armourstudio_window) is the game's too
     int VR_ImGuiTextMode(void); // Key_TextEntry in the game: -1 no tool's ImGui; else a textmode_t (SDL's text input on
                                 // while a tool is open: ImGui's fields get typed chars)
-    void VR_ImGuiRender(void); // GL_EndRendering, before the swap: the flat-screen tools' ImGui windows drawn (vr_imgui.cpp)
+    void VR_ImGuiRender(void); // VID_EndRendering, before the swap: the flat-screen tools' ImGui windows drawn (vr_imgui.cpp)
     int VR_RigStudioView(float* origin,
                          float* angles); // V_CalcRefdef: the Rig Studio's camera over the view (nonzero: set; vr_rigstudio.cpp)
     int VR_RigStudioHolds(void); // Host_ServerFrame: nonzero while the Rig Studio holds the game still (its scene frozen)

@@ -371,7 +371,7 @@ extern "C" void VR_FlatHitDraw(void)
         }
         if (!canvas)
         {
-            GL_SetCanvas(CANVAS_CROSSHAIR);
+            Draw_SetCanvas(CANVAS_CROSSHAIR);
             canvas = true;
         }
         const float mid = glm::radians(markAngle(h));

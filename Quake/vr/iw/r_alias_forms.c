@@ -5,18 +5,18 @@
 =================
 R_AliasPassBegin -- QVR
 
-A list of models begins: whose pass it draws into, and the settings that hold for it (VR_GLESWorldLite reads many cvars)
+A list of models begins: whose pass it draws into, and the settings that hold for it (VR_ShaderSettings reads many cvars)
 =================
 */
 static const r_view_t	*aliasview; // seat-shared: whose pass is drawn into (NULL: no view's, or no pass is open)
-static int				aliaslite; // seat-shared: VR_GLESWorldLite's bits
+static int				aliaslite; // seat-shared: VR_ShaderSettings's bits
 static qvk_zrange		aliaszrange; // seat-shared: the view model's part of the depth, the triangles' in front of it all
 static qboolean			aliasoitpass; // seat-shared: V4 is drawn (R_AliasTranslucent_Draw)
 static void R_AliasPassBegin (void)
 {
 	if (!R_OpenPass (&aliasview))
 		aliasview = NULL;
-	aliaslite = VR_GLESWorldLite ();
+	aliaslite = VR_ShaderSettings ();
 }
 
 // QVR: the settings word stays at 0 outside the models' draws: whoever wants another sets it for its own
@@ -36,7 +36,7 @@ with another settings word, by which the driver compiles the unused parts away (
 */
 #define ALIASFEATURES ((aliaslite >> 9) & 1023) // the settings' bits 9 to 18 (QVK_SET_MODEL_NO_*): what a form may leave out
 
-static qboolean R_AliasFormsOn (void) { return VR_GLLiteForms (VR_GL_PCFORM_MODELS) && ALIASFEATURES != 0; }
+static qboolean R_AliasFormsOn (void) { return VR_LiteForms (VR_SHADER_PCFORM_MODELS) && ALIASFEATURES != 0; }
 
 static uint32_t R_AliasSettings (void) // every alias program's
 {
@@ -55,7 +55,7 @@ static uint16_t R_AliasForm (const entity_t *e, int mode, int poseverttype, int 
 	*formid = 2;
 	if (!R_AliasFormsOn ())
 		return QVK_ALIAS_OPAQUE_AT (mode, poseverttype);
-	variant &= (aliaslite & VR_GL_LITE_NOFB_BIT ? ALIASVAR_NOFB : 0) | (aliaslite & VR_GL_LITE_FLAT_BIT ? ALIASVAR_FLAT : 0);
+	variant &= (aliaslite & VR_SHADER_LITE_NOFB_BIT ? ALIASVAR_NOFB : 0) | (aliaslite & VR_SHADER_LITE_FLAT_BIT ? ALIASVAR_FLAT : 0);
 	if (VR_AliasLeanWanted () && VR_AliasLeanUse (e, aliasneeds)) // QVR (questspikes3): the world's models' lean form (vr_models_lean)
 	{
 		*formid = 7;

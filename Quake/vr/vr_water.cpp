@@ -2906,7 +2906,7 @@ void markMesh(const byte* vis)
 
 // ----------------------------------------------------------------------------
 // The underwater view: no pass of its own. The fog is the engine's (Fog_SetupFrame: every shader has it), the tint
-// Quake's colour shift in the liquid's colour, the wobble and blur the eye's post-processing (GL_PostProcess).
+// Quake's colour shift in the liquid's colour, the wobble and blur the eye's post-processing (R_PostProcess).
 
 int   viewLiquid = 0;   // the contents the eye is in this view (0: none, or the underwater view off)
 float viewLight  = 1.f; // how lit the place is (1: Quake's full light), for the fog's colour
@@ -2982,7 +2982,7 @@ void viewTestFrame(int contents)
     viewTest.tally.check(w.z > 0.f, viewTestName, va("its blur on (%.4f)", w.z));
     if (!vrActive())
     {
-        viewTest.tally.check(VR_WaterPostProcess() != 0 && GL_NeedsPostprocess(),
+        viewTest.tally.check(VR_WaterPostProcess() != 0 && R_NeedsPostprocess(),
                              viewTestName,
                              "a flat screen: the post-process draws it");
     }
@@ -4209,7 +4209,7 @@ extern "C" void VR_WaterUiMaskFrame(int seats)
     water::uiMaskWanted = !vrActive() && !water::uiMaskOff && VR_WaterPostProcess() != 0;
 }
 
-// A 2D layer's start (after GL_Set2D): `clear`: the viewport's alpha cleared to "nothing drawn" (a flat view's whole
+// A 2D layer's start (after Draw_Set2D): `clear`: the viewport's alpha cleared to "nothing drawn" (a flat view's whole
 // window, a seat's tile, after its view), then the layer's blend accumulates its coverage there; the post-process
 // leaves the covered pixels unwarped (the menu, the console and the HUD are not distorted with the world).
 extern "C" void VR_WaterUiMaskBegin(int clear)
@@ -4250,7 +4250,7 @@ extern "C" int VR_WaterUiMaskOn(void)
     return water::uiMaskDrawing;
 }
 
-// GL_EndRendering (VR_FrameDrawn): the window as presented: vr_water_ui_test reads it.
+// VID_EndRendering (VR_FrameDrawn): the window as presented: vr_water_ui_test reads it.
 extern "C" void VR_WaterUiTestFrame(void)
 {
     water::uiTestFrame();
@@ -4306,7 +4306,7 @@ glm::vec3 qvr::water::viewWobble()
     return {static_cast<float>(cl.time), wobble, blur};
 }
 
-// GL_NeedsPostprocess: a flat screen's view under water wobbles in the post-process too (an eye has its target anyway).
+// R_NeedsPostprocess: a flat screen's view under water wobbles in the post-process too (an eye has its target anyway).
 extern "C" int VR_WaterPostProcess(void)
 {
     if (stereo::isRenderingEye() || !water::underwaterViewHere())

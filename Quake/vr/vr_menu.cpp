@@ -6064,7 +6064,7 @@ float rowFade = 1.f;
 
 void pushRowColor(float r, float g, float b, float a)
 {
-    GL_PushCanvasColor(r, g, b, a * rowFade);
+    Draw_PushCanvasColor(r, g, b, a * rowFade);
 }
 
 // The selected row's bar (the VR menu style), x0..x1 round letters `dim` tall from y: false where there is none (the
@@ -6172,7 +6172,7 @@ void drawGroupRow(const Item& item, int y, bool selected)
         fitAtWord(text, (316 - indent - markRoom) / q_max(dim, 1), line, sizeof(line));
         pushRowColor(1.f, 1.f, 1.f, dimmed ? 0.4f : 1.f);
         M_PrintEx(indent + markRoom, y, dim, line);
-        GL_PopCanvasColor();
+        Draw_PopCanvasColor();
         return;
     }
     const char* tagLeft    = item.look == Item::Lead && item.tagLeftArg ? item.tagLeftArg(item.arg) : "";
@@ -6217,7 +6217,7 @@ void drawGroupRow(const Item& item, int y, bool selected)
     {
         M_PrintEx(textX, y, dim, text);
     }
-    GL_PopCanvasColor();
+    Draw_PopCanvasColor();
     if (tagLen > 0 || tagLeftLen > 0)
     {
         pushRowColor(1.f, 1.f, 1.f, (dimmed ? 0.6f : 1.f) * tagAlpha);
@@ -6229,7 +6229,7 @@ void drawGroupRow(const Item& item, int y, bool selected)
         {
             M_PrintEx(indent, y + dim - minorDim, minorDim, tagLeft);
         }
-        GL_PopCanvasColor();
+        Draw_PopCanvasColor();
     }
 }
 
@@ -6376,7 +6376,7 @@ void drawItem(const Item& item, int y, float open, bool selected)
     rowFade = fade;
     if (fade < 1.f)
     {
-        GL_PushCanvasColor(1.f, 1.f, 1.f, fade);
+        Draw_PushCanvasColor(1.f, 1.f, 1.f, fade);
     }
     drawItemLooked(item, y, open, selected);
     if (qvr::menu::developerLevel())
@@ -6385,14 +6385,14 @@ void drawItem(const Item& item, int y, float open, bool selected)
         float xc, yc;
         if (noteIconSpot(item, y, xc, yc))
         {
-            GL_PushCanvasColor(1.f, 1.f, 1.f, fade); // the row's fade, not a widget's tint
+            Draw_PushCanvasColor(1.f, 1.f, 1.f, fade); // the row's fade, not a widget's tint
             paintNoteIcon(xc, yc);
-            GL_PopCanvasColor();
+            Draw_PopCanvasColor();
         }
     }
     if (fade < 1.f)
     {
-        GL_PopCanvasColor();
+        Draw_PopCanvasColor();
     }
     rowFade = 1.f;
 }
@@ -6747,7 +6747,7 @@ void drawItemLooked(const Item& item, int y, float open, bool selected)
             {
                 M_Print(x, y, text);
             }
-            GL_PopCanvasColor();
+            Draw_PopCanvasColor();
         }
         return;
     }
@@ -6782,7 +6782,7 @@ void drawItemLooked(const Item& item, int y, float open, bool selected)
         }
         if (tinted)
         {
-            GL_PopCanvasColor();
+            Draw_PopCanvasColor();
         }
         return;
     }
@@ -6808,7 +6808,7 @@ void drawItemLooked(const Item& item, int y, float open, bool selected)
             {
                 M_Print(x, y, item.toggleLabel(item.arg, b));
             }
-            GL_PopCanvasColor();
+            Draw_PopCanvasColor();
         }
         if (item.meter)
         {
@@ -6861,7 +6861,7 @@ void drawItemLooked(const Item& item, int y, float open, bool selected)
     drawItemValue(item, midPos, y, y8, dim, selected, right, widest);
     if (dimmed)
     {
-        GL_PopCanvasColor();
+        Draw_PopCanvasColor();
     }
     noteWorldRow(static_cast<float>(labelX - 14),
                  static_cast<float>(za::max(right, widest) + 6),

@@ -2020,7 +2020,7 @@ extern "C" const char* VR_SaveDecalLines(void)
     return qvr::permdecals::saveLines(qvr::permdecals::saves.live);
 }
 
-// GL_BuildBModelVertexBuffer: the world model's faces laid out (kept if the same map is loaded again at the same
+// R_BuildBModelVertexBuffer: the world model's faces laid out (kept if the same map is loaded again at the same
 // density: what was baked stays).
 extern "C" void VR_PermDecalsLayout(void)
 {
@@ -2130,7 +2130,7 @@ extern "C" void VR_PermDecalsLayout(void)
     }
 }
 
-// GL_BuildBModelVertexBuffer: a vertex's coordinates in the layer (QVR_WORLD_VS_PERMDECALS): its texel on face
+// R_BuildBModelVertexBuffer: a vertex's coordinates in the layer (QVR_WORLD_VS_PERMDECALS): its texel on face
 // `surface` of model `m`, the face's first page and its pages (across + 4096 down); zero: none.
 extern "C" void VR_PermDecalsVertex(const qmodel_t* m, int surface, const float* pos, float out[4])
 {

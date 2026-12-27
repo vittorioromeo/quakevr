@@ -193,9 +193,9 @@ bool makeBridgeModel(qmodel_t* mod, const Shell& s, const aliashdr_t* kh)
     hdr->indexes      = reinterpret_cast<byte*>(indexes) - reinterpret_cast<byte*>(hdr);
     if (mod->meshvbo.id)
     {
-        GLMesh_DeleteVertexBuffer(mod);
+        RMesh_DeleteVertexBuffer(mod);
     }
-    GLMesh_LoadVertexBuffer(mod, hdr);
+    RMesh_LoadVertexBuffer(mod, hdr);
     mod->type      = mod_alias;
     mod->needload  = false;
     mod->numframes = 1;

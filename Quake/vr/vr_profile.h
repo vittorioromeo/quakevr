@@ -50,9 +50,9 @@ extern "C"
     void VR_ProfileWorkEnd(struct qvk_cmd* c);
 
     extern int vr_glpass_trace; // vr_gl_passes: this frame's passes and alias batches are being noted
-    void       VR_GLPassNote(struct qvk_cmd* c, const char* name, int stream); // r_openpass.c, while vr_glpass_trace
-    void       VR_GLPassNoteEnd(struct qvk_cmd* c);
-    void       VR_GLAliasBatch(
+    void       VR_GPUPassNote(struct qvk_cmd* c, const char* name, int stream); // r_openpass.c, while vr_glpass_trace
+    void       VR_GPUPassNoteEnd(struct qvk_cmd* c);
+    void       VR_AliasBatch(
         const char* model,
         int         instances,
         int         draws0,
@@ -79,10 +79,10 @@ extern "C"
     // with its name; a GPU scope begun inside a pass is a label in it, named as its profile scope. These open one alone
     // (the main thread; balanced as scopes). VR_GPUZoneBegin/End: Tracy's zone (vr_tracy.h) and the label, one name.
     extern int vr_gl_markers_on;
-    void       VR_GLMarkerBegin(const char* name);
-    void       VR_GLMarkerEnd(void);
-#define VR_GPUZoneBegin(name) (VR_TracyBegin(name, 1), VR_GLMarkerBegin(name))
-#define VR_GPUZoneEnd()       (VR_GLMarkerEnd(), VR_TracyEnd())
+    void       VR_GPUMarkerBegin(const char* name);
+    void       VR_GPUMarkerEnd(void);
+#define VR_GPUZoneBegin(name) (VR_TracyBegin(name, 1), VR_GPUMarkerBegin(name))
+#define VR_GPUZoneEnd()       (VR_GPUMarkerEnd(), VR_TracyEnd())
 
     // Latched at each frame's start: whether the profiler collects this frame (vr_profile, the panel or the CSV
     // capture), and whether it also times every trace and builtin call (vr_profile_detail 2). The hot paths (each

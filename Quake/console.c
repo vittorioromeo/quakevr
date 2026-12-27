@@ -2311,7 +2311,7 @@ void Con_DrawNotify (void)
 	float	alpha;
 	qboolean	onwrist = VR_NotifyOnWrist () || VR_RecordingClean (); // QVR: the wrist gadget shows them instead; recording mode: none
 
-	GL_SetCanvas (CANVAS_CONSOLE); //johnfitz
+	Draw_SetCanvas (CANVAS_CONSOLE); //johnfitz // QVR: Vulkan canvas state
 	v = vid.conheight; //johnfitz
 
 	for (i = Con_NotifyFirst (); i <= con_current; i++) // QVR: (the current seat's tile's: splitscreen)
@@ -2323,7 +2323,7 @@ void Con_DrawNotify (void)
 
 		clearnotify = 0;
 
-		GL_SetCanvasColor (1.f, 1.f, 1.f, alpha);
+		Draw_SetCanvasColor (1.f, 1.f, 1.f, alpha); // QVR: Vulkan canvas state
 		if (con_notifycenter.value)
 		{
 			int len = con_linewidth;
@@ -2335,7 +2335,7 @@ void Con_DrawNotify (void)
 		else
 			for (x = 0; x < con_linewidth; x++)
 				Draw_Character ((x+1)<<3, v, text[x]);
-		GL_SetCanvasColor (1.f, 1.f, 1.f, 1.f);
+		Draw_SetCanvasColor (1.f, 1.f, 1.f, 1.f); // QVR: Vulkan canvas state
 
 		v += 8;
 
@@ -2446,10 +2446,10 @@ void Con_DrawInput (void)
 // draw tab completion hint
 	if (key_tabhint[0])
 	{
-		GL_PushCanvasColor (1.0f, 1.0f, 1.0f, 0.75f * con_drawalpha);
+		Draw_PushCanvasColor (1.0f, 1.0f, 1.0f, 0.75f * con_drawalpha);
 		for (i = 0; key_tabhint[i] && i+1+len-ofs < con_linewidth+CON_MARGIN*2; i++)
 			Draw_Character ((i+1+len-ofs)<<3, y, key_tabhint[i] | 0x80);
-		GL_PopCanvasColor ();
+		Draw_PopCanvasColor ();
 	}
 
 // johnfitz -- new cursor handling
@@ -2520,7 +2520,7 @@ void Con_DrawConsole (int lines, qboolean drawbg, qboolean drawinput)
 		return;
 
 	con_vislines = lines * vid.conheight / glheight;
-	GL_SetCanvas (CANVAS_CONSOLE);
+	Draw_SetCanvas (CANVAS_CONSOLE);
 	Con_UpdateLayout ();
 
 // draw the background
@@ -2539,7 +2539,7 @@ void Con_DrawConsole (int lines, qboolean drawbg, qboolean drawinput)
 	if (!forced)
 		alpha = 1.f;
 	con_drawalpha = alpha;
-	GL_PushCanvasColor (1.f, 1.f, 1.f, alpha);
+	Draw_PushCanvasColor (1.f, 1.f, 1.f, alpha);
 
 // draw the buffer text (QVR, consolemod: rows con_layout.pitch apart up from the log's bottom; the bottom one the
 // scrollback's notice while scrolled back)
@@ -2595,7 +2595,7 @@ void Con_DrawConsole (int lines, qboolean drawbg, qboolean drawinput)
 	Con_DrawScrollbar ();
 	Con_DrawBar ();
 
-	GL_PopCanvasColor ();
+	Draw_PopCanvasColor ();
 	con_drawalpha = 1.f;
 	// QVR END
 }

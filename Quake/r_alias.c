@@ -717,7 +717,7 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 		// the 1x1 black texture: -1.05 ms of the Quest 3's posed head, C5h), no lights' loop when they are all added flat
 		int variant = dlightsflat ? ALIASVAR_FLAT : 0;
 		qboolean fb = false;
-		if ((aliaslite & VR_GL_LITE_NOFB_BIT) && gl_fullbrights.value && !r_lightmap_cheatsafe)
+		if ((aliaslite & VR_SHADER_LITE_NOFB_BIT) && gl_fullbrights.value && !r_lightmap_cheatsafe)
 			for (i = 0; i < ibuf.count && !fb; i++)
 				if (!i || aliasinstents[i]->skinnum != aliasinstents[i - 1]->skinnum)
 					for (hdr = VR_AliasSurfaceFirst (ibuf.ent, mainhdr); hdr && !fb; hdr = VR_AliasSurfaceNext (ibuf.ent, mainhdr, hdr))
@@ -931,7 +931,7 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 		int tris = 0;
 		for (hdr = mainhdr; hdr; hdr = Mod_NextSurface (hdr))
 			tris += hdr->numindexes / 3;
-		VR_GLAliasBatch (model->name, ibuf.count, draws0, aliasdepth, ibuf.ent >= cl_entities && ibuf.ent < cl_entities + cl_max_edicts ? (int)(ibuf.ent - cl_entities) : -1, ibuf.ent->skinnum,
+		VR_AliasBatch (model->name, ibuf.count, draws0, aliasdepth, ibuf.ent >= cl_entities && ibuf.ent < cl_entities + cl_max_edicts ? (int)(ibuf.ent - cl_entities) : -1, ibuf.ent->skinnum,
 			depthonly ? 0 : formid, aliasneeds, tris, lrzflags, aliasbatchbreak);
 	}
 	// QVR END

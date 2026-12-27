@@ -459,7 +459,7 @@ void drawIconPicture(const gfx::Picture* pic, float x, float y, float w, float h
     const qboolean recolor = Draw_SetMenuRecolor(false);
     pushRowColor(r, g, b, a);
     Draw_TextureRect(x, y, w, h, static_cast<gltexture_t*>(pic->texture), 1.f);
-    GL_PopCanvasColor();
+    Draw_PopCanvasColor();
     Draw_SetMenuRecolor(recolor);
 }
 
@@ -589,7 +589,7 @@ void drawIconRow(const Item& item, int y, bool selected)
             {
                 pushRowColor(1.f, 1.f, 1.f, hover ? 1.f : 1.f - dim * 0.6f);
                 M_PrintEx(nx, ny, nm.dim, part[line]);
-                GL_PopCanvasColor();
+                Draw_PopCanvasColor();
             }
         }
     }

@@ -81,7 +81,7 @@ enum Phase
     BlobShadows,
     EnvCube,
     Bloom,
-    PostProcess, // GL_PostProcess (tone curve, grade, gamma; resolve/warp)
+    PostProcess, // R_PostProcess (tone curve, grade, gamma; resolve/warp)
     Upscale,     // the resample into the eye's image (vr_upscale)
     Ui,
     HiddenArea,
