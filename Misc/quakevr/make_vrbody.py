@@ -183,7 +183,7 @@ def add_vert(pos, weights, st):
 
 
 def loft(rings, block, cap_start=True, cap_end=True, sides=SIDES, per=1, power=2.0, vrange=(0.0, 1.0), vpos=None,
-         hi_sides=None, hi_from=None):
+         hi_sides=None, hi_from=None, weigh=None):
     """rings: list of (centre, u axis, v axis, radius along u, radius along v, weights). `per`: the loft is drawn
     with that many spans between each two rings given (a number, or one per gap), the rings in between on a smooth
     curve through them (refine()); the texture runs along the rings given as it would without them. `power`: the
@@ -194,9 +194,11 @@ def loft(rings, block, cap_start=True, cap_end=True, sides=SIDES, per=1, power=2
     ellipse (the bare forearm's end, fitted to the hand: hand_slice()). `hi_sides`, `hi_from`: the rings from the gap
     before the ring given at index `hi_from` on (its rings in between and it) have hi_sides sides, the rest `sides`,
     the two joined by a band of triangles stitching the coarse ring to the fine one (C5c: the bare forearm 144 sides
-    only where it is fitted round the hand, the arm up to it 24; 10874 -> 4900 triangles, the same look)."""
+    only where it is fitted round the hand, the arm up to it 24; 10874 -> 4900 triangles, the same look). `weigh`: a
+    function of a ring's middle, a vertex's angle round it (0 along u) and the ring's weights giving the vertex's own
+    (the knee: knee_weights())."""
     gaps = len(rings) - 1
-    counts = per if isinstance(per, (list, tuple)) else [per] * gaps
+    counts = [len(spans(c)) for c in (per if isinstance(per, (list, tuple)) else [per] * gaps)]
     rings, vs = refine(rings, per, vpos, power)
     # The last coarse ring (the given ring before hi_from), in the refined rings; past it all fine
     last_lo = sum(counts[:hi_from - 1]) if hi_sides else len(rings) - 1
@@ -231,7 +233,7 @@ def loft(rings, block, cap_start=True, cap_end=True, sides=SIDES, per=1, power=2
                     sa = math.copysign(abs(sa) ** (2.0 / power), sa)
                 p = add(centre, add(mul(ua, ca * ru), mul(va, sa * rv)))
             st = (u0 + (u1 - u0) * k / sides, v0 + (v1 - v0) * (vrange[0] + (vrange[1] - vrange[0]) * vs[r]))
-            add_vert(p, weights, st)
+            add_vert(p, weigh(centre, a, weights) if weigh else weights, st)
     for r in range(len(rings) - 1):
         lo, hi = ring_sides[r], ring_sides[r + 1]
         if lo == hi:
@@ -285,8 +287,13 @@ def ring_point(ring, a, power=2.0):
     return (ca * ring[3], sa * ring[4])
 
 
+def spans(count):
+    """Where a gap's rings are along it (0 .. 1): `count` even spans, or the places themselves (a tuple, from 0)."""
+    return count if isinstance(count, tuple) else [j / count for j in range(count)]
+
+
 def refine(rings, per, vpos=None, power=2.0):
-    """The rings with more between each two (`per` spans a gap: a number or one per gap): centres and radii on
+    """The rings with more between each two (`per` spans a gap: a number or one per gap; spans()): centres and radii on
     Catmull-Rom curves through the rings given (so they keep their places and sizes: the holster plates and the
     flashlight clip are worked out from them), axes and weights blended. Also each ring's place along the texture
     (0 .. 1: `vpos`, one per ring given, or the rings given evenly spaced as before)."""
@@ -303,9 +310,8 @@ def refine(rings, per, vpos=None, power=2.0):
         r0 = rings[max(0, i - 1)]
         r1, r2 = rings[i], rings[i + 1]
         r3 = rings[min(gaps, i + 2)]
-        for j in range(counts[i]):
-            t = j / counts[i]
-            if j == 0:
+        for t in spans(counts[i]):
+            if t == 0:
                 out.append(r1)
             else:
                 c = cr(r0[0], r1[0], r2[0], r3[0], t)
@@ -346,6 +352,36 @@ def fore_w(side, f):
             t = min(1.0, max(0.0, (f - f0) / (f1 - f0)))
             return w(*[(n + side, b) for n, b in ((n0, 1 - t), (n1, t)) if b > 1e-6])
     return w(("wrist_" + side, 1.0))
+
+
+# The knee (legknee, 2026-12-27: "it looks more like the leg is making a smooth curve", "a little bit more sharp and more
+# human-like"): the leg's rings used to share the thigh's and the calf's turns over the 39 cm between the thigh's middle
+# and the calf's, a hose. Now over a few cm, and not at one height all round (knee_weights): in front the cloth stays the
+# thigh's on past the joint, down to the kneecap's lower edge, so that a bent knee keeps its full thickness (a joint's
+# plain half and half pulls its front in: 0.7 of it at 90 degrees, 0.34 at 140), the shin starting under it; behind it
+# changes at the joint, where the two fold into a crease.
+KNEE_MIDDLE = (-0.010, 0.020, 0.054)  # metres below the joint the change is half done: behind, beside, in front
+KNEE_SPAN = 0.030                     # ... and to either side of that until it is done
+# The rings near it: their places between the thigh's middle and the knee, and between the knee and the calf's fullest.
+KNEE_ABOVE = (0, 0.45, 0.72, 0.86, 0.94)
+KNEE_BELOW = (0, 0.11, 0.21, 0.31, 0.42, 0.54, 0.74)
+
+
+def knee_weights(side, knee):
+    """loft()'s `weigh` for the leg: each vertex's share of the thigh and the calf by its ring's height and its angle (0
+    in front), so the same in every build (vrbody.blend's shape keys share the weights)."""
+    behind, beside, front = KNEE_MIDDLE
+
+    def weigh(centre, a, ws):
+        down = knee[2] - centre[2]
+        if down > 0.15:  # the calf's fullest on: the ring's own (the ankle's)
+            return ws
+        f = math.cos(a)
+        middle = lerp(beside, front if f > 0 else behind, abs(f))
+        t = max(0.0, min(1.0, (down - middle) / (2 * KNEE_SPAN) + 0.5))
+        t = t * t * (3 - 2 * t)
+        return w(*[(n + side, b) for n, b in (("thigh_", 1 - t), ("calf_", t)) if b > 1e-6])
+    return weigh
 
 
 # The bare forearms (vrbody*_bare: vr_body_bracers 0) end on the jointed hand (progs/hand_rig.md5mesh, make_hand_rig.py),
@@ -730,7 +766,7 @@ def build_mesh(m, bare=False, shape=None):
             (add(knee, (0.0, 0.0, -0.15)), calf[2], calf[1], leg_r[3][0], leg_r[3][1], w(("calf_" + side, 1.0))),
             (add(ankle, (0.0, 0.0, 0.04)), calf[2], calf[1], leg_r[4][0], leg_r[4][1],
              w(("calf_" + side, 0.5), ("foot_" + side, 0.5))),
-        ], "cloth", sides=12, per=[1, 2, 2, 1])
+        ], "cloth", sides=12, per=[1, KNEE_ABOVE, KNEE_BELOW, 1], weigh=knee_weights(side, knee))
         # The ranger's tall boots: a shaft over the calf, from the ankle to below the knee, flared at
         # its top.
         sh_r = ([(0.060, 0.057), (0.062 * torso, 0.059 * torso), (0.075 * torso, 0.069 * torso),

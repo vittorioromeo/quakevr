@@ -423,7 +423,27 @@ bool evalBridge(const Shell& s,
         float     f{0.f}, ru{0.f}, creaseOf{0.f};
         glm::vec2 xy{0.f};
     };
-    Sample     sampleOf[bridgeMostUnder];
+    Sample sampleOf[bridgeMostUnder];
+    // (legknee) A corner's skin in front of the bend is not where it lies at rest along an arc: its place there is the one
+    // whose ring's plane it is in, where the planes fan out and never cross (the inside, where they do, keeps the rest's).
+    const auto fannedPlace = [&](const glm::vec3& u, float atRest)
+    {
+        const auto ahead    = [&](int i) { return glm::dot(rg.turn[i] * glm::vec3{0.f, 0.f, 1.f}, u - rg.centre[i]); };
+        const int  mid      = last / 2;
+        const glm::vec3 off = u - rg.centre[mid];
+        const float     outer  = smooth01(-3.f * glm::dot(off, rg.inside[mid]) / za::max(glm::length(off), 1e-4f));
+        float           before = ahead(0), place = before < 0.f ? 0.f : static_cast<float>(last);
+        for (int i = 1; i <= last && before >= 0.f; i++)
+        {
+            const float here = ahead(i);
+            if (here < 0.f)
+            {
+                place = static_cast<float>(i - 1) + before / (before - here);
+            }
+            before = here;
+        }
+        return glm::mix(atRest, place, outer);
+    };
     const auto sampleAt = [&](int k, Sample& o)
     {
         o.seg = -1;
@@ -435,12 +455,13 @@ bool evalBridge(const Shell& s,
         // (measured in the leather's cross-section at its own place along it, from where it lies at rest: found between
         // the posed rings' planes, it went from one stretch to another far along as a bend's crossed planes swept by,
         // or came into one from none, and its push jumped with it, the corners flung out and back)
-        const float     where = za::clamp(br.underAlong[k], 0.f, 1.f) * static_cast<float>(last);
-        const int       seg   = za::min(static_cast<int>(where), last - 1);
-        const float     f     = where - static_cast<float>(seg);
-        const glm::vec3 c     = rg.centre[seg] + (rg.centre[seg + 1] - rg.centre[seg]) * f;
-        const glm::quat q     = glm::slerp(rg.turn[seg], rg.turn[seg + 1], f);
-        const glm::vec3 l     = glm::inverse(q) * (u - c);
+        const float     atRest = za::clamp(br.underAlong[k], 0.f, 1.f) * static_cast<float>(last);
+        const float     where  = br.corner ? glm::mix(atRest, fannedPlace(u, atRest), smooth01(3.f * bend)) : atRest;
+        const int       seg    = za::min(static_cast<int>(where), last - 1);
+        const float     f      = where - static_cast<float>(seg);
+        const glm::vec3 c      = rg.centre[seg] + (rg.centre[seg + 1] - rg.centre[seg]) * f;
+        const glm::quat q      = glm::slerp(rg.turn[seg], rg.turn[seg + 1], f);
+        const glm::vec3 l      = glm::inverse(q) * (u - c);
         const glm::vec2 xy{l.x, l.y};
         const float     ru = glm::length(xy);
         if (ru < 1e-4f)

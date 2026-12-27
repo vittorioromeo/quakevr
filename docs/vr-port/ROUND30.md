@@ -398,3 +398,17 @@ mp_guestpanels' host twice didn't end within 20 s, its log's last line "quit: VR
 - **Quit command to the process's end**, shaders new to the driver, median / worst in s: 80 quits before 0.8 to 4.9 / 5.9, after 0.4 to 2.2 /
   2.3. On four busy cores, 40 each: before 1.3 to 42.6 / 48.6, after 0.9 to 2.3 / 16.3 (once: its last thread in Windows' kernel, part 1; next 5.9).
 - **Files**: `vk_pipeline.c` (`qvk_pipelines_stop`, `vk_pipelines_finish`), `vk_device.c`, `host.c`, `gl_vidsdl.c`, `vr_startup.cpp`, `vr_platform*`.
+
+## legknee: the body's legs bend at the knee (agent/legknee, 2026-12-27)
+
+- **The player**: a bent leg has a knee: thigh and shin stay straight, the kneecap stays full, the back folds. Before, the whole leg curved.
+  The same model is the flat-screen body, the other players and (newly made from it) the dead player's doll. Straight legs look as before.
+- **Why**: the leg's skin went over from the thigh's bone to the calf's along 39 cm. Now within about 8 cm of the joint, in front a little lower
+  than behind (`knee_weights`, `KNEE_*` in `make_vrbody.py`), with more rings there. By ring and angle, so the four builds share their weights.
+- **The leg's fit** (`vr_body_leg_fit`) moved the joints apart but stretched only the cloth at the knee; now it stretches thigh and shin
+  (`solveLeg`, `vr_avatar_legs.cpp`). The joints' places are as before.
+- **Armour**: the knee's leather is pushed out where the bent knee now is, not where its skin lay at rest (`fannedPlace`,
+  `vr_agarmor_joint.cpp`; the player's knees only). No trousers through it at 140 degrees.
+- **The dolls** (`make_vrdoll.py`) were older than the neck's skirt; same bones and limits.
+- **The elbow** has the blend over some 13 cm, a plain half-and-half joint: not changed.
+- **Tests**: `Misc/quakevr/vrbody_knee_test.py` (no game). Scene `body_knee`.
