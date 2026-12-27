@@ -21,6 +21,7 @@ typedef struct
 } r_passtest_t;
 extern const r_passtest_t *r_passtest; // NULL: play
 
+qboolean R_IsViewModelVisible (void);
 void R_PassesTestInit (void);  // the command and the switch
 void R_PassesTestFrame (void); // once, before the first view is drawn
 int R_PassesTestGates (const r_view_t *of, r_view_t *out, int max); // `vr_allpasses gates`: a gate for each eye that is none of the map's (VR_PortalViews asks)

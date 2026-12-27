@@ -216,6 +216,12 @@ static VkRenderPass MakeObject (const recipe_t *r)
 												   .srcAccessMask = (VkAccessFlags) WRITES,
 												   .dstAccessMask = (VkAccessFlags) (USES_COLOR | USES_Z) | VK_ACCESS_INPUT_ATTACHMENT_READ_BIT,
 												   .dependencyFlags = VK_DEPENDENCY_BY_REGION_BIT | (r->views > 1 ? VK_DEPENDENCY_VIEW_LOCAL_BIT : 0)};
+		// The next step can write depth again after reading it as an input attachment.
+		if (s && r->step[s - 1].input[1] != NONE && f->depth != NONE)
+		{
+			waits[s - 1].srcStageMask |= VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT;
+			waits[s - 1].srcAccessMask |= VK_ACCESS_INPUT_ATTACHMENT_READ_BIT;
+		}
 	}
 	vk_must (vkCreateRenderPass2 (vk.device, &info, NULL, &out), "vkCreateRenderPass2");
 	return out;

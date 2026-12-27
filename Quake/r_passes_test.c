@@ -149,7 +149,13 @@ static void PassMark (qvk_cmd *c, const r_view_t *v, int number, int tile_reads)
 		const float x = -1.f + 0.025f, y = -1.f + 0.05f, at[4] = {x, y, x + 0.2f, y + 0.35f};
 		Rect (c, &readdepth, at, 0.75f, black, green, 3);
 	}
-	Mark (c, number ? &marktest : &markwrite, number);
+	if (v->direct && number == 2) // the weapon after the sun must still occlude a farther fragment
+	{
+		Mark (c, &markwrite, number);
+		Triangle (c, &marktest, number, 0.25f, white);
+	}
+	else
+		Mark (c, number ? &marktest : &markwrite, number);
 }
 
 static void Hook (const char *name)
@@ -520,7 +526,7 @@ static void TryDirect (int samples, int eyes, bool volume, bool finish, bool til
 	for (e = 0; e < eyes; e++)
 	{
 		const bool several = samples > 1;
-		ExpectMarks ("the output", out, v.layer + e, e, &v.area, true, drawn.marks, r_clearvalue, volume && !several, finish && !several ? (volume ? 2 : 1) : -1);
+		ExpectMarks ("the output", out, v.layer + e, e, &v.area, true, drawn.marks, r_clearvalue, volume && !several, finish && !several ? (volume ? 3 : 1) : -1);
 	}
 	r_passtest = NULL;
 	R_FreeTargets (&targets);

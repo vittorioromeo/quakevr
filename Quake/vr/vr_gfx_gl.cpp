@@ -288,7 +288,6 @@ void drawOnce(const Open& open, qvk_draw_desc d, qvk_state s, qvk_block_vr_trian
     s.stencil = QVK_ST_ONCE_CLEAR;
     s.flags   = QVK_NO_COLOR;
     qvk_draw(open.c, &d);
-    qvk_stencil_default(open.c, QVK_ST_OFF); // (the reactive mark ends at such a draw)
 }
 
 // After a draw with State::prevFromNow: its vertices again, writing their own motion where they were drawn (the same
@@ -835,7 +834,6 @@ void drawParticles(const ParticleBatch& batch,
                            QVK_Z_OFF,
                            QVK_FULL_RATE), // (a copy of its pixels)
                    b);
-        qvk_stencil_default(open.c, QVK_ST_OFF); // (the reactive mark ends at such a draw)
         particle.underView = nullptr;
         return;
     }

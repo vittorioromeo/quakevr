@@ -369,6 +369,15 @@ void main()
 	facing = dot(facing, EyePos - in_pos) < 0. ? -facing : facing;
 	QVR_MP vec3 specular_light = vec3(0.); // QVR: dynamic lights' sheen, added over the texture
 	QVR_MP vec3 specular_map = vec3(1.); // QVR: an external pack's specular map's colour here (QVR_WORLD_FS_LIGHT)
+	bool rl_lightmapped = (in_flags & CF_NOLIGHTMAP) == 0u; // retro lighting (lighting/retrolight.glsl): the face's texel grid (its lightmap's, less 8)
+	if (RetroLight[2].w > 0.)
+	{
+		vec2 rl_t = rl_lightmapped ? in_lmuv * (vec2(textureSize(LMTex, 0).xy) * 16.) - 8.0 : in_uv * in_retro.xy;
+		RetroLightBegin(rl_t, dFdx(rl_t), QVR_DFDY(rl_t), dpdx, dpdy, RetroLight[0]);
+	}
+#if MODE == WORLDSHADER_SOLID && !QVR_NOMARKS
+	vec2 grime_dx = dFdx(in_grime), grime_dy = QVR_DFDY(in_grime);
+#endif
 // the carved world's boxes (vr/vr_geomod_draw.cpp): the world's own solid fragment inside one is discarded.
 // After the derivatives above (their convention), before any texture read below
 #if MODE == WORLDSHADER_SOLID
@@ -427,17 +436,17 @@ void main()
 	const vec3 carve_bend = vec3(0.), carve_light = vec3(0.);
 	const float carve_dark = 1.;
 #endif
-	bool rl_lightmapped = (in_flags & CF_NOLIGHTMAP) == 0u; // retro lighting (lighting/retrolight.glsl): the face's texel grid (its lightmap's, less 8)
-	if (RetroLight[2].w > 0.)
-	{
-		vec2 rl_t = rl_lightmapped ? in_lmuv * (vec2(textureSize(LMTex, 0).xy) * 16.) - 8.0 : in_uv * in_retro.xy;
-		RetroLightBegin(rl_t, dFdx(rl_t), QVR_DFDY(rl_t), dpdx, dpdy, RetroLight[0]);
-	}
+	// In the carved variant a neighbour may have been discarded. Use the
+	// gradients from the intact quad, even when the UVs did not move.
+	bool useGrad = parallax;
+#if MODE == WORLDSHADER_SOLID
+	useGrad = useGrad || (QVR_SETTINGS & QVR_WORLD_CARVED) != 0u;
+#endif
 	if ((in_flags & CF_USE_FULLBRIGHT) != 0u) // parallax: the moved coordinates
 	{ // (no ?: with RetroSample, which is of full precision: the others' reads would be too)
 		if (Retro > 0)
 			fullbright = RetroSample(FullbrightTex_, puv, duvdx, duvdy, false).rgb;
-		else if (parallax)
+		else if (useGrad)
 			fullbright = textureGrad(FullbrightTex, QVR_UV(puv), duvdx, duvdy).rgb;
 		else
 			fullbright = texture(FullbrightTex, QVR_UV(uv)).rgb;
@@ -448,19 +457,19 @@ void main()
 	else
 	{
 #if DITHER >= 2
-	if (parallax)
+	if (useGrad)
 		result = textureGrad(Tex, QVR_UV(puv), duvdx * 0.5, duvdy * 0.5); // QVR: a mip bias of -1
 	else
 		result = texture(Tex, QVR_UV(uv), -1.0);
 #elif DITHER
 // parallax: the relief's texture coordinates
-	if (parallax)
+	if (useGrad)
 		result = textureGrad(Tex, QVR_UV(puv), duvdx * 0.70710678, duvdy * 0.70710678); // QVR: -0.5
 	else
 		result = texture(Tex, QVR_UV(uv), -0.5);
 #else
 // vr_gles_define's probe (C4k): the level from main()'s derivatives, read by textureLod
-	if (parallax)
+	if (useGrad)
 		result = textureGrad(Tex, QVR_UV(puv), duvdx, duvdy); // QVR
 	else
 		result = texture(Tex, QVR_UV(uv));
@@ -537,7 +546,6 @@ void main()
 		vec3 decal_pos = parallax ? in_pos + ParallaxShiftWorld(puv - uv, duvdx, duvdy, dpdx, dpdy) : in_pos;
 		live_other = DecalsAt(decal_pos, in_pos, facing, dpdx, dpdy, live_bm, live_bc, live_bf);
 	}
-	vec2 grime_dx = dFdx(in_grime), grime_dy = QVR_DFDY(in_grime);
 	vec4 perm = vec4(1.0, 1.0, 1.0, 0.0);
 	if (PermDecals.x > 0.0 && in_grimepages.y > 4096.5)
 	{
@@ -1033,7 +1041,7 @@ void main()
 #endif // alpha to coverage; the liquid's alpha and refraction
 	out_fragcolor = result;
 #if DITHER == 1
-	vec3 dpos = fwidth(in_pos);
+	vec3 dpos = abs(dpdx) + abs(dpdy);
 	float farblend = clamp(max(dpos.x, max(dpos.y, dpos.z)) * 0.5 - 0.125, 0., 1.);
 	farblend *= farblend;
 	out_fragcolor.rgb = sqrt(out_fragcolor.rgb);

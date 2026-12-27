@@ -3116,7 +3116,8 @@ extern "C" void VR_SceneEffects_Draw(qvk_cmd* c, const r_view_t* v)
     if (R_SoftSpritesPending())
     {
         QVR_GPU_PROFILE("sprites");
-        R_DrawSpriteModelsSoft(particles::stateIn(*v).sceneDistances); // first: they stood for opaque (and write depth)
+        // Hard sprites only need entity alpha. No depth texture is available in these views.
+        R_DrawSpriteModelsSoft(v->direct || v->kind == R_VIEW_PORTAL ? 0 : particles::stateIn(*v).sceneDistances);
     }
     text3d::drawTranslucent(); // the floating texts, the wrist log (vr_text3d.cpp)
     if (!stereo::isStill())
