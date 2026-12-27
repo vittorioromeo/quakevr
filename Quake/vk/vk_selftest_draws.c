@@ -1578,11 +1578,18 @@ static void Shadings (void)
 	if (vk_caps.foveation)
 	{
 		const bool			 map = vk_has (VK_EXT_FRAGMENT_DENSITY_MAP_EXTENSION_NAME);
-		const qvk_image_desc d = {.name = "test foveation", .format = map ? QVK_RG8 : QVK_R8UI, .width = 32, .height = 32, .use = QVK_DRAWN | QVK_RATE};
-		qvk_image			 rate = qvk_image_create (&d);
-		byte				 bytes[32 * 32 * 2];
-		memset (bytes, map ? 64 : 5 /* 2x2 */, sizeof (bytes)); // a quarter of the density each way
-		qvk_image_write (rate, 0, 0, (qvk_rect) {0, 0, 32, 32}, bytes, map ? 64 : 32);
+		// 512 pixels need 64 shading-rate texels on Adreno (8x8), 32 on a 16x16 device.
+		const int w = map ? 32 : 1 + 511 / vk_caps.rate_width;
+		const int h = map ? 32 : 1 + 511 / vk_caps.rate_height;
+		const int pitch = w * (map ? 2 : 1);
+		const qvk_image_desc d = {.name = "test foveation", .format = map ? QVK_RG8 : QVK_R8UI, .width = w, .height = h, .use = QVK_DRAWN | QVK_RATE};
+		qvk_image rate = qvk_image_create (&d);
+		byte *bytes = (byte *) malloc ((size_t) pitch * h);
+		if (!bytes)
+			Sys_Error ("test foveation: out of memory");
+		memset (bytes, map ? 64 : 5 /* 2x2 */, (size_t) pitch * h);
+		qvk_image_write (rate, 0, 0, (qvk_rect) {0, 0, w, h}, bytes, pitch);
+		free (bytes);
 		CountShadings (1, 0, 0, none, 64, false); // the frame that fills it: a density map is read when a pass begins to be recorded
 		n = CountShadings (1, 0, 0, rate, 512, false);
 		vk_check (n > 1000 && n <= 512 * 512 / 4 + 4096, "512x512 at %s: %u shadings", map ? "a quarter of the density" : "the rate 2x2", n);
@@ -2421,6 +2428,17 @@ static void Faults (void)
 		const qvk_pass chain[2] = {{.name = "test: chain", .color = {{.image = i, .load = QVK_CLEAR}}}, {.name = "test: chain, 2", .color = {{.image = i, .load = QVK_LOAD}}, .tile_reads = 1}};
 		vk_check (!qvk_pass_begin (QVK_VIEWS, chain, 2), "a chain that reads an image without QVK_TILE_READ begins");
 		Fault ("wasn't made with QVK_TILE_READ");
+	}
+	if (vk_caps.rate_image)
+	{
+		const qvk_image_desc desc = {.name = "test short grid", .format = QVK_R8UI, .width = 1, .height = 1, .use = QVK_RATE};
+		qvk_image rate = qvk_image_create (&desc);
+		qvk_image wide = Target ("test wide target", QVK_RGBA8, vk_caps.rate_width + 1, vk_caps.rate_height, 1, 1, 0);
+		const qvk_pass shortgrid = {.name = "test: grid", .color = {{.image = wide, .load = QVK_CLEAR}}, .area = {0, 0, 1, 1}, .rate = rate};
+		vk_check (!qvk_pass_begin (QVK_VIEWS, &shortgrid, 1), "pass began with a short rate image");
+		Fault ("does not cover");
+		qvk_image_destroy (&rate);
+		qvk_image_destroy (&wide);
 	}
 	c = qvk_pass_begin (QVK_VIEWS, &(qvk_pass) {.name = "test: nothing"}, 1);
 	vk_check (!c, "a pass without targets begins");

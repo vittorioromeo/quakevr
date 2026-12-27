@@ -563,7 +563,7 @@ static void Note (recipe_t *r, int32_t at, VkImageLayout layout, uint32_t *used)
 	*used |= 1u << at;
 }
 
-static void AttachMap (open_t *o, qvk_image image, bool density)
+static bool AttachMap (open_t *o, qvk_image image, bool density)
 {
 	const vk_image_slot *slot = vk_image (image);
 	recipe_t			*r = &o->recipe;
@@ -571,11 +571,25 @@ static void AttachMap (open_t *o, qvk_image image, bool density)
 	const int			 at = r->count, layers = slot ? vk_image_layers (&slot->desc) : 0;
 	qvk_view_of			 of = {.levels = 1, .layers = q_min (r->views, layers)};
 	// The runtime supplies a density map with the same layers as the colour image.
-    // In a two-pass frame the right eye starts at layer one even for a tile-only scene.
-    if (density && r->views == 1 && layers > 1)
-        of.layer = o->c->chain[0].color[0].layer;
-    if (!slot || !(o->views[at] = vk_image_view (image, &of, true)))
-		return;
+	// In a two-pass frame the right eye starts at layer one even for a tile-only scene.
+	if (density && r->views == 1 && layers > 1)
+		of.layer = o->c->chain[0].color[0].layer;
+	if (!slot)
+		return false;
+	if (!density)
+	{
+		// The rate grid must cover the framebuffer even when only a smaller area is drawn.
+		const vk_stream_state *st = &vk_states[o->c->stream];
+		if ((uint64_t) slot->desc.width * texelmax[0] < (uint32_t) st->width ||
+			(uint64_t) slot->desc.height * texelmax[1] < (uint32_t) st->height)
+		{
+			vk_error ("shading rate image \"%s\" (%dx%d at most %ux%u pixels per tile) does not cover the %dx%d framebuffer",
+					  slot->name, slot->desc.width, slot->desc.height, texelmax[0], texelmax[1], st->width, st->height);
+			return false;
+		}
+	}
+	if (!(o->views[at] = vk_image_view (image, &of, true)))
+		return false;
 	r->count++;
 	r->att[at] = (attachment_t) {slot->format,
 								 1,
@@ -594,13 +608,14 @@ static void AttachMap (open_t *o, qvk_image image, bool density)
 	if (density)
 	{
 		r->map = at;
-		return;
+		return true;
 	}
 	r->rate = at;
 	for (r->texel[0] = (int32_t) texelmin[0]; r->texel[0] < (int32_t) texelmax[0] && r->texel[0] * slot->desc.width < vk_states[o->c->stream].width; r->texel[0] *= 2)
 		;
 	for (r->texel[1] = (int32_t) texelmin[1]; r->texel[1] < (int32_t) texelmax[1] && r->texel[1] * slot->desc.height < vk_states[o->c->stream].height; r->texel[1] *= 2)
 		;
+	return true;
 }
 
 static qvk_format FormatAt (const open_t *o, int32_t at) { return at == NONE ? QVK_FMT_NONE : vk_image (o->uses[at].image)->desc.format; }
@@ -706,8 +721,9 @@ static bool Describe (open_t *o, vk_shape *shape)
 			if ((k == COLORS ? f->depth : f->color[k]) != NONE)
 				w->samples = (uint8_t) r->att[k == COLORS ? f->depth : f->color[k]].samples;
 	}
-	if (c->chain[0].rate.id && (vk_has (VK_EXT_FRAGMENT_DENSITY_MAP_EXTENSION_NAME) || vk_has (VK_KHR_FRAGMENT_SHADING_RATE_EXTENSION_NAME)))
-		AttachMap (o, c->chain[0].rate, vk_has (VK_EXT_FRAGMENT_DENSITY_MAP_EXTENSION_NAME));
+	if (c->chain[0].rate.id && (vk_has (VK_EXT_FRAGMENT_DENSITY_MAP_EXTENSION_NAME) || vk_has (VK_KHR_FRAGMENT_SHADING_RATE_EXTENSION_NAME)) &&
+		!AttachMap (o, c->chain[0].rate, vk_has (VK_EXT_FRAGMENT_DENSITY_MAP_EXTENSION_NAME)))
+		return false;
 	for (s = 0; s < c->steps; s++)
 	{
 		uint32_t before = 0, after = 0;

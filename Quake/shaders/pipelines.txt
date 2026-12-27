@@ -2690,6 +2690,13 @@ quest  vr_lines  -  -  PREMUL|RGBA|-|NONE|TRIANGLES  scene:R11G11B10F/D24S8/x4/v
 quest  vr_lines  -  -  PREMUL|RGBA|-|NONE|TRIANGLES  scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/flipped
 quest  vr_lines  -  -  ALPHA|RGBA|-|NONE|TRIANGLES  scene:RGBA16F/D24S8/x4/v1
 quest  vr_lines  -  -  PREMUL|RGBA|-|NONE|TRIANGLES  scene:RGBA16F/D24S8/x4/v1
+play   vr_lines  -  -  ALPHA|RGBA|-|NONE|TRIANGLES  scene:R11G11B10F/D32FS8/x4/v1/rate
+play   vr_lines  -  -  ALPHA|RGBA|-|NONE|TRIANGLES  scene:R11G11B10F/D32FS8/x4/v2/rate
+quest  vr_lines  -  -  ALPHA|RGBA|-|NONE|TRIANGLES  scene:RGBA8/D24S8/x1>RGBA8/D24S8/x1/r80>RGBA8/-/x1/r11/v1/flipped
+quest  vr_lines  -  -  ALPHA|RGBA|-|NONE|TRIANGLES  scene:RGBA8/D24S8/x1>RGBA8/D24S8/x1/r80>RGBA8/-/x1/r11/v1/step1/flipped
+quest  vr_lines  -  -  ALPHA|RGBA|-|NONE|TRIANGLES  scene:RGBA8/D24S8/x1>RGBA8/D24S8/x1/r80>RGBA8/-/x1/r11/v2/flipped
+quest  vr_lines  -  -  ALPHA|RGBA|-|NONE|TRIANGLES  scene:RGBA8/D24S8/x1>RGBA8/D24S8/x1/r80>RGBA8/-/x1/r11/v2/step1/flipped
+quest  vr_lines  -  -  PREMUL|RGBA|-|NONE|TRIANGLES  scene:RGBA8/D24S8/x1>RGBA8/D24S8/x1/r80>RGBA8/-/x1/r11/v1/step2/flipped
 
 # Desktop water, retro and temporal motion variants observed on the firing range and campaign maps.
 play  ambwebs  -  -  ALPHA|RGBA|-|WEB|TRIANGLES  scene:RGBA16F/D32FS8/x1/v1
