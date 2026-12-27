@@ -333,3 +333,18 @@ Style, Gore, Armed Humanoids and Smarter AI back: all their settings, not only r
 - `reloadModeBest` left out the nail pistol and the revolver: with only one of them set to reload, the clients drew no clips.
 - **Old configs** (`configVersion` 235): `vr_flat_reload 0` with the headset's mode at its default becomes Off; a mode the player chose stays.
 - **Tests**: `onereload_test.sh` (the config step), `vr_systems_test 58` (`flatown`: a gun's own mode on the flat screen).
+
+## quithang: a game that hangs at its quit is held up by another one that was killed (agent/quithang, 2026-12-27)
+
+mp_guestpanels' host twice didn't end within 20 s, its log's last line "quit: VR shut down". Nothing changes for the player.
+- **What it waits for**: Windows' kernel. When another game that uses the GPU is killed (or crashes) at that moment, our quit stands in
+  `vkDestroyDevice` (nvoglv64 -> `NtGdiDdDDIFreeGpuVirtualAddress`) or in `SDL_WaitThread` for pipeline threads that have finished their work
+  and can't end (`vk_pipelines_close`). None of our locks or threads is in it. Stacks: minidumps of the stalled game.
+- **How often**: no game killed near it: all of 246 quits ended in time. Another killed within 0.25 s of the quit: 8 of 137 stalled for 0.4 to
+  5.5 s, and 6 of the killed games took over 6 s to go. The 20 s hang itself didn't come back, so that it is the same wait is a conclusion:
+  both times another game had just died (B by its crash, mended in guestgate; a golden.py run, which run.sh's `-QuitOn` kills), and the host
+  lived on for some 32 s after its own kill. So a forced exit is no cure.
+- **Now**: the log names the renderer's stages one by one ("quit: video: GPU idle, swapchain gone", "pipelines and their threads",
+  "images, buffers, memory", "Vulkan device", "window"), and the online tests write a hung game's stacks (`<name>.stacks.txt`, cdb) and how
+  long its kill took.
+- **Files**: `vk_device.c` (`qvk_shutdown`), `host.c`, `mp_harness.py` (`write_stacks`, `Instance.stop`), `selftest_main.c`.

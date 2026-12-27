@@ -8,6 +8,7 @@
 #include "vk_core.h"
 #include "vk_pacer.h"
 #include "vk_pack.h"
+#include "../vr/vr_api_runtime.h" // (VR_TimeQuitMark)
 #if defined(SDL_FRAMEWORK) || defined(NO_SDL_CONFIG)
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_vulkan.h>
@@ -1332,17 +1333,23 @@ void qvk_shutdown (void)
 	vk_pace_wait ();
 	vk_thread_close ();
 	vk_window_close ();
+	// Named one by one in the log: Windows can hold any of them up for as long as it clears away another game's
+	// video memory that was killed just before (vkDestroyDevice, and the end of a thread that used the GPU: in the kernel).
+	VR_TimeQuitMark ("video: GPU idle, swapchain gone");
 	vk_copies_close ();
 	vk_query_close ();
 	vk_check_close ();
 	vk_pipelines_close ();
+	VR_TimeQuitMark ("video: pipelines and their threads");
 	vk_sets_close ();
 	vk_passes_close ();
 	vk_images_close ();
 	vk_buffers_close ();
 	vk_frame_close ();
 	vk_memory_close ();
+	VR_TimeQuitMark ("video: images, buffers, memory");
 	Close ();
+	VR_TimeQuitMark ("video: Vulkan device");
 }
 
 const qvk_caps	 *qvk_device (void) { return &vk_caps; }

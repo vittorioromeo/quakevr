@@ -298,6 +298,7 @@ int	 SDL_SemWaitTimeout (SDL_sem *s, Uint32 ms)
 #endif
 void VR_ProfileBegin (const char *name) { (void) name; }
 void VR_ProfileEnd (void) {}
+void VR_TimeQuitMark (const char *stage) { (void) stage; }
 int SDL_AtomicSet (SDL_atomic_t *a, int v) { return __atomic_exchange_n (&a->value, v, __ATOMIC_SEQ_CST); }
 int SDL_AtomicGet (SDL_atomic_t *a) { return __atomic_load_n (&a->value, __ATOMIC_SEQ_CST); }
 

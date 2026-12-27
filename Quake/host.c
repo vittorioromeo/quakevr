@@ -1792,7 +1792,7 @@ void Host_Shutdown(void)
 		VR_ServerShutdown (); // QVR
 		VR_TimeQuitMark ("VR shut down (backend, pool, caches)"); // QVR
 		VID_Shutdown();
-		VR_TimeQuitMark ("video (Vulkan device, window)"); // QVR
+		VR_TimeQuitMark ("video: window"); // QVR (the renderer's own: vk_device.c)
 	}
 	else
 #endif
