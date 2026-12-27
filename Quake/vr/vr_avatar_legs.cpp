@@ -2085,15 +2085,11 @@ void solveLeg(Body& b, const glm::vec3& stand, int side, bool shown, glm::mat3& 
     // shin, the top of the foot towards the knee's front.
     const glm::vec3 toe = bd.toe[side] - bd.pos[foot];
     f.pos               = knee + shinDir * shinNow;
-    if (legLong != 1.f)
-    {
-        t.stretch = legLong; // (the mesh's thigh and shin lengthen with the chain, as a kick's)
-        c.stretch = legLong;
-    }
+    // Drawn along the bone, the mesh's thigh and shin lengthen with the chain: with a kick's or a reach's stretch, and
+    // (legknee) with the leg fit (legM2w), whose whole difference the few cm of cloth at the knee took otherwise.
+    t.stretch = c.stretch = b.legM2w / za::max(b.m2w, 1e-3f) * (kicking ? kickStretch : legLong);
     if (kicking)
     {
-        t.stretch = kickStretch; // (drawn along the bone: the mesh's thigh and shin lengthen with the chain)
-        c.stretch = kickStretch;
         if (sweeping)
         {
             flatlegsweep::legPosed(side, t.pos, knee, f.pos, a, l);

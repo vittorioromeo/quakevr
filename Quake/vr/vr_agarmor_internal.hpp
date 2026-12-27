@@ -222,7 +222,7 @@ inline constexpr int bridgeMostFolds = 4; // (the rings within one entity's 256 
 inline constexpr int bridgeMostRings = 9;
 inline constexpr int ringVerts       = bridgeCols + 1; // (a ring's corners and its seam's copy)
 inline constexpr int bridgeMostVerts = NumJoints * bridgeMostRings * (bridgeCols + 1);
-inline constexpr int bridgeMostUnder = 96; // the skin's vertices between the rows a joint keeps under its leather
+inline constexpr int bridgeMostUnder = 160; // the skin's vertices between the rows a joint keeps under its leather
 
 // A point carried by the bones as an armour vertex is: its rest place, its weights quantised as the armour model's are
 // (makeModel), so its posed place is the drawn plate's to the float.
@@ -255,7 +255,8 @@ struct Bridge
     Skinned   under[bridgeMostUnder];    // the skin between the rows (kept under the leather at any bend)
     float underAlong[bridgeMostUnder]{}; // ... each one's place along the leather at rest (0 the upper row, 1 the lower)
     int       numUnder{0};
-    glm::vec3 pivot{0.f}; // the joint (rest; the lower part's bone's pivot): the curve's turn is round it
+    bool      corner{false}; // (legknee) the player's knee: a corner in front (make_vrbody.py knee_weights), not an arc
+    glm::vec3 pivot{0.f};    // the joint (rest; the lower part's bone's pivot): the curve's turn is round it
 };
 
 // What a bridge made: its end rings against the rows they meet, and the skin left outside it (vr_agarmor_bridge_check).
