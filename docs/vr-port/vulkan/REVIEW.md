@@ -85,3 +85,36 @@ The full raw validation log remains available with -vkdebug -vkstrict. Validatio
 - The combined PC and Quest shader tests passed. The Linux client built with no warnings. The window test recovered from 16 surface losses and matched all three reference screenshots. Both render profiles passed 210 image comparisons in total across 23 scenes each.
 - On the physical Quest 3 the extended draw test used a fixed 32 by 32 shading-rate image for a 512 by 512 framebuffer. This covers a quarter of that framebuffer on an 8 by 8 device. The eye code in vr_foveated.cpp already rounds both allocated dimensions up by the reported tile sizes. The test now does the same. vk_pass.c rejects a short grid even if the render area fits. The corrected test measured 65,792 shadings at 2 by 2, and 262,144 at full rate. With the game startup list and validation, all 4,596 draw checks passed. The device also passed 2,782 object, 14,163 copy, 138 query, 242 recording and 148 checker tests. All six groups reported zero validation errors.
 - The separate-eye and multiview test found seven missing line pipeline variants. After adding them, the desktop, mobile and hub runs reported zero misses. The desktop images matched. The mobile left eye differed at one of 826,112 pixels on the RTX 4090, red 163 against 162 at (410, 550). Two older builds reproduced the exact values. The test still requires byte equality. The right eye matched. On hub water the existing stillness test passed.
+
+## Second audit of 8406c8dedc
+
+This section uses the second report's line numbers. It covers the priority fixes and identifies remaining work. The first audit above has its own numbering.
+
+### Findings addressed
+
+- 59–67. Grass reads the dynamic shadow atlas in a vertex shader. Its render target now asks for QVK_IN_VERTEX and the reuse check includes that usage. vk_pass.c uses the resulting reader mask on both sides of the pass. renderTargetTest upgrades an existing target of the same size. A single-sample R_VIEW_STILL now stores depth on tilers because renderStill passes it to gate pictures even without motion vectors. Direct eye targets retain their discard policy.
+- 73–76. A read-only compute dispatch leaves no write for vk_settle to publish. Storage overwrites now wait for compute readers too. A pending compute write already supplies that dependency at settlement. The explicit apart option still exempts independent work. The draw test checks the compute stage as well as a submitted fragment read.
+- 83–86, 150. Clamp both world and model Z indices before adding the eye offset. The first cluster starts at zero to include lights between the actual near plane and the logarithmic range. Its far plane still uses the original logarithmic boundary. Portal projection changes need a separate check.
+- 102–105. The alias and brush history writers use the same collecting predicate as projection jitter. A frame with temporal processing enabled can still contain views that should leave history alone.
+- 121–139. Missing texture data returns before translation or invalidation. The decoder writes tentative dimensions locally. The abort path clears the three texture reload flags. Alpha-test reload joins outstanding jobs before walking the list. The declaration of vk_pipelines_patient in r_passes_test.c now matches the bool return type.
+- 147, 154. An outstanding presentation signal or wait now triggers submission even with no command buffers. Frame end checks both eyes and the panel for ready images. releaseImage leaves pending waits untouched.
+- 300–322. The FPS display and texture usage count host frames. The renderer retains a separate per-view counter for visibility. Both shading-rate paths evaluate the Android easing logic on eye zero.
+- 328–331. The standalone runner already emitted QVK_HAVE_VK_DRAW from the file list in selftest.py. Removing the guards also enables the checks in developer builds made without that generator. Nine query cases ran on each Windows profile, each with a single view, two views and a query around the pass.
+
+### Claims checked against the code
+
+- 51–57. The [invocation group rule](https://docs.vulkan.org/samples/latest/samples/extensions/descriptor_indexing/README.html) applies within each draw ID. R_MergeGroup requires matching base, fullbright, normal and specular handles and fullbright use. The per-vertex layer is a texture coordinate. See the first audit above.
+- 78–81. SubmitAll calls vk_query_stream_end, which calls vk_settle even on tilers and when timing is disabled. Prior shader writes are published to subsequent transfer reads. The growth copy handles overlapping uploads in its own epoch separately. A same-round shader write executes after uploads by design.
+- 97–101. [GLSL barrier semantics](https://docs.vulkan.org/glsl/latest/chapters/builtinfunctions.html) cover shared workgroup variables. Other memory classes have different requirements.
+- 148, 207–215. Enter allocates at least 1,024 slots before Slot when the old table size is zero. vk_pipeline updates the stream entry on a miss. Changing the settings word really does invalidate the cache. Keying by settings needs measurement. Keep the existing compiler path given the previous driver failures.
+- 174–181, 217–220, 237–241, 280–282. The packer already skips depth_bits and release test modules. The PC pack supports mobile simulation. RG motion would drop depth and the view stamp. SpaceWarp half precision needs its own validation. MotionAt already reuses the result for a matching nearest pixel. The warm list is generated incrementally.
+
+### Open work
+
+This pass did not establish the other proposed performance gains or complete the remaining audit. Prioritize a late-start test with FAKEXR_ONLY_VK2, the NGX parameter lifetimes, derivatives after discard, direct-path read-only depth and sprite blending, and the reactive stencil overrides. Verify mixed desktop water, haze timing, eye-specific retro data and mirror ownership with paired images. Further work includes brush growth failure handling, non-texture error recovery, shader edge cases, release-only tools, obsolete build files, and type and ownership cleanup. Treat the PGO refresh, shader and pipeline variants, subgroup, pooling, packing, and tiler proposals as experiments. No performance gain is claimed from the second audit.
+
+### Validation on the second pass
+
+The Windows game built. The Vulkan tests passed with validation on Windows, Windows with -vkmobile, and Linux lavapipe. Draw checks numbered 4,523, 4,505 and 4,506 respectively. Each profile also passed 138 query checks and 242 recording checks. The mobile pass test reported zero mismatches across 84 views, 10,908 points and 2,497 frustum checks. The render-target tests passed 19 checks on each game profile. The mobile gaze test passed nine. The mobile profile is a desktop simulation. This revision has no fresh headset measurement.
+
+The simulated OpenXR runtime suite passed 144 checks, including retries after failed image waits on separate and array swapchains. A timeout does not make an acquired image ready for release. See [OpenXR swapchain image access](https://github.com/KhronosGroup/OpenXR-Docs/blob/main/specification/sources/chapters/rendering.adoc).
