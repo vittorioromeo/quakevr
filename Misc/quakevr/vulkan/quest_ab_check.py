@@ -1,0 +1,79 @@
+#!/usr/bin/env python3
+"""Exercise the Quest benchmark without a headset, APK or saved run."""
+import shlex
+import unittest
+from unittest.mock import patch
+
+import quest_ab as ab
+
+
+class QuestTiming(unittest.TestCase):
+    def test_scenes(self):
+        for hz in (72, 80, 90, 120):
+            preset = f"{ab.BENCH}/quest_preset_quest3_{90 if hz >= 90 else 72}.cfg"
+            scenes = ["hub", "fight", "entrance"]
+            cmds = ab.script(scenes, preset, live=True, hz=hz).splitlines()
+            self.assertNotIn("pause", cmds)
+            self.assertNotIn("notarget 1", cmds)
+            self.assertIn("vr_fixed_frames 0", cmds)
+            self.assertIn("vr_dynres 1", cmds)
+            self.assertIn("vr_xr_spacewarp 0", cmds)
+            self.assertIn(f"vr_xr_refresh_rate {hz}", cmds)
+            self.assertFalse(any(c.strip().startswith("vr_render_scale ") for c in cmds))
+            for scene in scenes:
+                first = cmds.index(f"vr_perf_mark {scene}_0") + 1
+                self.assertEqual(cmds[first:first + hz * 8], ["wait"] * (hz * 8))
+                self.assertEqual(cmds[first + hz * 8], "vr_perf_mark x")
+
+        frozen = ab.script(scenes, preset).splitlines()
+        self.assertIn("vr_fixed_frames 1", frozen)
+        self.assertIn("vr_dynres 0", frozen)
+        self.assertEqual(frozen.count("pause"), len(scenes))
+
+    def test_long_frames_count(self):
+        cols = {"xr_period": 0, "period": 1, "scale": 2, "xr_missed": 3}
+        data = {"hub_0": [["11.111", "10", "0.75", "0"], ["11.111", "20", "0.65", "1"]],
+                "hub_1": [["8.333", "30", "0.75", "2"]], "fight_0": [["8.333", "10", "0.5", "3"]]}
+        stats = ab.scene_rates(cols, data, "hub")
+        self.assertEqual(stats, {"app fps": 50.0, "display Hz": 90, "scale": 0.75, "XR skips": 3, "Hz range": "90..120"})
+        self.assertTrue(ab.rate_warning(stats, 90))
+        self.assertFalse(ab.rate_warning(stats, None))
+        self.assertEqual(ab.scene_rates({}, data, "hub"), {})
+        data["hub_0"][0][3] = ""
+        self.assertNotIn("XR skips", ab.scene_rates(cols, data, "hub"))
+
+    def test_resume(self):
+        modes = [{}, {"pin": True}, {"live": True}, {"hz": 90}, {"live": True, "hz": 90}, {"live": True, "hz": 120}]
+        with patch.object(ab.os, "listdir", return_value=["1_vk"]), patch.object(ab.os.path, "exists", return_value=True):
+            for old in modes:
+                with patch.object(ab, "about_launch", return_value=old):
+                    for new in modes:
+                        self.assertEqual(bool(ab.refused("runs", {"vk": new})), old != new)
+
+    def test_restore(self):
+        props = {"debug.oculus.cpuLevel": "", "debug.oculus.gpuLevel": "2"}
+        saved = props.copy()
+
+        def shell(cmd):
+            action, key, *value = shlex.split(cmd)
+            if action == "getprop":
+                return props[key]
+            self.assertEqual(action, "setprop")
+            if fail and key.endswith("gpuLevel") and value == ["3"]:
+                return
+            props[key] = value[0]
+
+        with patch.object(ab.q, "sh", shell):
+            fail = False
+            with self.assertRaises(KeyboardInterrupt), ab.clocks(True):
+                self.assertEqual(list(props.values()), ["4", "3"])
+                raise KeyboardInterrupt
+            self.assertEqual(props, saved)
+            fail = True
+            with self.assertRaises(RuntimeError), ab.clocks(True):
+                self.fail("continued after GPU setting failed")
+            self.assertEqual(props, saved)
+
+
+if __name__ == "__main__":
+    unittest.main()

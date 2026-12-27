@@ -1,14 +1,24 @@
 #!/usr/bin/env python3
-"""quest_ab.py -- two APKs in turns on a Quest (the 3; any other with --serial and --model), at a fixed render scale (DESIGN.md section 10, "How it is measured").
+"""quest_ab.py -- two APKs in turns on a Quest (the 3; any other with --serial and --model), at a fixed render scale by default (DESIGN.md section 10).
 
   python quest_ab.py run --label L --apk gl=<a.apk> --apk vk=<b.apk> [--launches 3] [--scenes hub,fight,magna] [--holder NAME]
   python quest_ab.py run --label L_noise --apk gl=<a.apk> --apk twin=<a.apk>      the noise: one APK against itself
   python quest_ab.py report --label L [--noise L_noise]                           the table and the verdict (ab_numbers.py)
 
+  python quest_ab.py run --label L_play --apk vk=<b.apk> --live --hz 90 --scenes hub,entrance,sepulcher
+
+--hz requests native refresh without SpaceWarp. --live runs real time with dynamic resolution, AI active and
+the same posed view. Live blocks use 8 times the requested Hz in waits (72 Hz if omitted). At 90 or 120 Hz
+--live defaults to the Quest 3 90 Hz graphics preset. Use --preset to override it.
+Display Hz uses OpenXR's median predicted period. App fps uses elapsed time across all timed rows.
+XR skips count skipped predicted display intervals. Scale is the median over those same rows.
+Scenes eone, entrance and sepulcher start e1m1, ad_magna and ad_sepulcher with their ordinary enemies.
+The magna stress scene wakes all the monsters. For a live stress test, run that scene separately.
+
 Build the APKs with QVR_ANDROID_TESTS=1 (Android/release_apk.sh build): a release without the game's tests has no
 vr_test_monsters and no vr_limb_test, and its fights stay empty.
 
-A launch plays each scene, freezes it (`pause`) and measures 3 blocks of 360 frames: hub (vrstart, scale 0.80), fight (e1m1,
+By default a launch plays each scene, freezes it (`pause`) and measures 3 blocks of 360 frames: hub (vrstart, scale 0.80), fight (e1m1,
 one of six grunts coming apart close up, stopped 40 frames after the blow, 0.55), magna (Arcane Dimensions' ad_magna, every monster woken, 0.55); the graphics are the Quest
 preset's (--scenes tears: ad_tears, for its memory) (Misc/quakevr/bench/quest_preset_quest3_72.cfg, --preset) with the scale held. The numbers are the game's perf
 recorder's (a CSV of every frame: GPU from the first to the last timestamp, CPU busy, draws) and the runtime's own GPU time
@@ -53,10 +63,12 @@ EXPORT = f"/sdcard/Android/data/{q.P}/files/export"
 BLOCKS, FRAMES = 3, 360
 LAUNCH_LIMIT = 330  # seconds: a first start compiles its shaders for up to 75, a launch then plays for about 100
 JUDGED = ("GPU p50", "GPU p99", "CPU p50", "CPU p99", "frame p50")
+RATES = ("display Hz", "app fps", "XR skips", "scale")
 SEED = "sv_random_seed 7;vr_particle_seed 7;vr_map_seed 7;vr_bench_seed 7"
 # Every frame the same game time, or a fight ends differently in every launch (as qvrbench.py on the PC); no tint and no kick
 # of the view from a wound: what is measured is the same picture.
-STILL = "vr_fixed_frames 1;vr_fixed_frames_rate 72;gl_polyblend 0;v_kicktime 0;con_notifytime 0;developer 1;sv_autosave 0;vr_tips 0"
+VIEW = "gl_polyblend 0;v_kicktime 0;con_notifytime 0;developer 1;sv_autosave 0;vr_tips 0"
+STILL = "vr_fixed_frames 1;vr_fixed_frames_rate 72;" + VIEW
 # Fix the placement yaw independently of the player's body, which can turn between
 # launches even with the headset on the desk. In e1m1 the posed view faces -Y.
 # Both benchmark builds need the yaw argument and vr_debug_head_pose 2.
@@ -68,21 +80,43 @@ SCENES = {  # name: (scale, before the map, map, after it)
     "fight": (0.55, "", "e1m1", FIGHT),
     "magna": (0.55, "vr_campaign_native ad;skill 2;wait200;", "ad_magna", "vr_test_monsters 4;wait30;vr_test_monsters 2;wait200"),
     "tears": (0.55, "vr_campaign_native ad;skill 2;wait200;", "ad_tears", "wait200"),
+    "eone": (0.75, "skill 1;", "e1m1", "wait60"),
+    "entrance": (0.55, "vr_campaign_native ad;skill 2;wait200;", "ad_magna", "wait180"),
+    "sepulcher": (0.55, "vr_campaign_native ad;skill 2;wait200;", "ad_sepulcher", "wait180"),
 }
 DEFAULT_SCENES = "hub,fight,magna"
 
 
-def script(scenes, preset):
-    s = ["vr_debug_head_pose 2;vr_debug_hands_front 1;" + STILL]
-    s += [l.split("//")[0].strip() for l in open(preset, encoding="utf-8") if l.split("//")[0].strip()]
+def block_frames(live=False, hz=None):
+    return 8 * (hz or 72) if live else FRAMES
+
+
+def script(scenes, preset, *, live=False, hz=None):
+    s = ["vr_debug_head_pose 2;vr_debug_hands_front 1;" + ("vr_fixed_frames 0;" + VIEW if live else STILL)]
+    if live or hz:
+        s.append("vr_preset_revert_fps 0")  # Disable automatic rollback before picking a preset.
+    with open(preset, encoding="utf-8") as f:
+        for line in f:
+            for cmd in line.partition("//")[0].strip().split(";"):
+                if cmd and not (live and cmd.strip().startswith(("vr_render_scale ", "vr_dynres "))):
+                    s.append(cmd)
+    if live:
+        s.append("vr_dynres 1")
+    if live or hz:
+        s.append("vr_xr_spacewarp 0")
+    if hz:
+        s.append(f"vr_xr_refresh_rate {hz}")
     # Live controller positions are posed by debugPose. The runtime's body
     # joints can still move the avatar's arms independently, even on a desk.
-    s.append("wait30;vr_dynres 0;vr_bodytrack 0;vr_perf_record 1;wait10")
+    s.append(f"wait30;vr_dynres {int(live)};vr_bodytrack 0;vr_perf_record 1;wait10")
+    frames = block_frames(live, hz)
     for name in scenes:
         scale, before, level, after = SCENES[name]
-        s.append(f"{SEED};vr_render_scale {scale};{before}map {level};wait240;god 1;notarget 1;vr_ao_finish;{after};vr_ao_finish;pause;wait180")
+        fixed = "" if live else f"vr_render_scale {scale};"
+        pause = "" if live else "pause;"
+        s.append(f"{SEED};{fixed}{before}map {level};wait240;god 1;notarget {int(not live)};vr_ao_finish;{after};vr_ao_finish;{pause}wait180")
         for k in range(BLOCKS):
-            s.append(f"echo QAB PART {name};vr_perf_mark {name}_{k};wait{FRAMES};vr_perf_mark x;echo QAB REST;wait20")
+            s.append(f"echo QAB PART {name};vr_perf_mark {name}_{k};wait{frames};vr_perf_mark x;echo QAB REST;wait20")
         s.append(f"vr_bench_statehash;echo QAB SHOT {name};wait150")
     s.append("vr_perf_record 0;wait10;vr_android_export perf;vr_android_share export;wait10;echo QAB END")
     out = []
@@ -190,10 +224,10 @@ def clocks(pin):
         yield
 
 
-def play(out, scenes, preset, limit=LAUNCH_LIMIT, pin=False):
+def play(out, scenes, preset, limit=LAUNCH_LIMIT, pin=False, **mode):
     """One launch with the scenes, of at most `limit` seconds: the log and pictures in `out`. True: ran to its end."""
     with open(out + "/qab.cfg", "w", newline="\n") as f:
-        f.write(script(scenes, preset))
+        f.write(script(scenes, preset, **mode))
     q.adb("push", out + "/qab.cfg", "/data/local/tmp/qab.cfg")
     q.sh(f"mv -f /data/local/tmp/qab.cfg {q.DEV}/qab.cfg && chmod 666 {q.DEV}/qab.cfg")
     q.sh("input keyevent KEYCODE_WAKEUP")
@@ -236,7 +270,7 @@ def play(out, scenes, preset, limit=LAUNCH_LIMIT, pin=False):
                 if part:
                     scene = part[1]
                 elif scene in rates and "): QAB REST" in l:
-                    # The scene stays frozen. Keep the adb call outside the timed frames.
+                    # Keep the adb call outside the timed frames.
                     hz = q.sh("cat /sys/class/kgsl/kgsl-3d0/gpuclk")
                     rates[scene].append(int(hz) if hz.isdigit() else None)
                     scene = None
@@ -284,16 +318,8 @@ def quantile(v, p):
     return v[min(len(v) - 1, int(p * len(v)))] if v else None
 
 
-def measure(out, scenes):
-    """numbers.json of a launch: per scene the figures of its blocks (each figure the median of the blocks'). A figure that a
-    fifth of a block's frames didn't give (a renderer without a GPU timer) is left out: never a zero. RuntimeError: a block has
-    too few frames, the headset's own menu had the focus in it (the game then shows its last frame again and draws nothing), or the
-    GPU's timer stopped before its end (a lost GPU context: 72 pictures a second of nothing). The game's own check of the eyes
-    decides only where there was no timer at all: it calls an eye with under 2 % of lit pixels BLACK, an empty view too, and
-    looks no more once it has its answer for a map."""
-    with open(out + "/qab.log", encoding="utf-8", errors="replace") as f:
-        looks = [l for l in f if "VR: eyes check: the finished images" in l or "VR: eyes check: a picture" in l]
-    black = looks[-1].strip()[-200:] if looks and "BLACK" in looks[-1] else ""
+def perf_blocks(out, scenes):
+    """The timed rows, excluding both marker frames. Also usable on saved launches."""
     blocks, name, timed = {}, None, 0
     with open(out + "/perf.csv", encoding="utf-8", errors="replace") as f:
         rows = csv.reader(l for l in f if not l.startswith("#"))
@@ -309,6 +335,53 @@ def measure(out, scenes):
                 continue  # (the mark's own frame belongs to neither side)
             if name:
                 blocks.setdefault(name, []).append(r)
+    return cols, blocks, timed
+
+
+def scene_rates(cols, blocks, scene):
+    """Use every measured frame across blocks, including the long ones."""
+    rows = [r for k in range(BLOCKS) for r in blocks.get(f"{scene}_{k}", [])]
+
+    def samples(col):
+        if col not in cols or any(not r[cols[col]] for r in rows):
+            return []  # An older recorder may lack the field. Omit partial measurements.
+        return [float(r[cols[col]]) for r in rows]
+
+    result = {}
+    periods, xr = samples("period"), samples("xr_period")
+    missed, scales = samples("xr_missed"), samples("scale")
+    if periods and min(periods) > 0:
+        result["app fps"] = round(1000 / statistics.mean(periods), 3)
+    if xr and min(xr) > 0:
+        result["display Hz"] = round(1000 / statistics.median(xr))
+        low, high = round(1000 / max(xr)), round(1000 / min(xr))
+        if low != high:
+            result["Hz range"] = f"{low}..{high}"
+    if missed:
+        result["XR skips"] = int(sum(missed))
+    if scales and min(scales) > 0:
+        result["scale"] = statistics.median(scales)
+    return result
+
+
+def rate_warning(v, hz):
+    if hz and (v.get("display Hz") != hz or "Hz range" in v):
+        actual = v.get("Hz range", v.get("display Hz", "unknown"))
+        return f"requested {hz} Hz, measured {actual} Hz"
+    return ""
+
+
+def measure(out, scenes, **mode):
+    """numbers.json of a launch: per scene the figures of its blocks (timings are medians of the blocks' figures). A figure that a
+    fifth of a block's frames didn't give (a renderer without a GPU timer) is left out: never a zero. RuntimeError: a block has
+    too few frames, the headset's own menu had the focus in it (the game then shows its last frame again and draws nothing), or the
+    GPU's timer stopped before its end (a lost GPU context: 72 pictures a second of nothing). The game's own check of the eyes
+    decides only where there was no timer at all: it calls an eye with under 2 % of lit pixels BLACK, an empty view too, and
+    looks no more once it has its answer for a map."""
+    with open(out + "/qab.log", encoding="utf-8", errors="replace") as f:
+        looks = [l for l in f if "VR: eyes check: the finished images" in l or "VR: eyes check: a picture" in l]
+    black = looks[-1].strip()[-200:] if looks and "BLACK" in looks[-1] else ""
+    cols, blocks, timed = perf_blocks(out, scenes)
     if black and not timed:
         raise RuntimeError(f"{out}: the eyes are black, and no GPU time says otherwise: {black}")
     runtime, clocks, mhz, temps, pid, scene, session = {}, {}, {}, {}, None, None, "unknown"
@@ -331,11 +404,12 @@ def measure(out, scenes):
                 mhz.setdefault(scene, []).append(float(c[3]))
             temps.setdefault(scene, []).append(float((re.search(r"Temp=([\d.]+)C", l) or [0, "0"])[1]))
     res = {}
+    frames = block_frames(**mode)
     for s in scenes:
         per = {}
         for k in range(BLOCKS):
             rows = blocks.get(f"{s}_{k}", [])
-            if len(rows) < FRAMES * 0.8:
+            if len(rows) < frames * 0.8:
                 raise RuntimeError(f"{out}: {s} block {k}: {len(rows)} frames")
             of = lambda c: [float(r[cols[c]]) for r in rows if r[cols[c]]]  # noqa: E731
             for metric, col, p in (("GPU p50", "gpu_span", 0.5), ("GPU p99", "gpu_span", 0.99), ("CPU p50", "busy", 0.5), ("CPU p99", "busy", 0.99),
@@ -346,6 +420,7 @@ def measure(out, scenes):
                     raise RuntimeError(f"{out}: {s} block {k}: the GPU's timer stopped ({len(values)} of {len(rows)} frames): the GPU context is lost")
                 per.setdefault(metric, []).append(quantile(values, p) if given else None)
         res[s] = {m: round(statistics.median(v), 3) for m, v in per.items() if None not in v}
+        res[s].update(scene_rates(cols, blocks, s))
         if runtime.get(s):
             res[s]["runtime GPU"] = round(statistics.median(runtime[s]), 3)
         if mhz.get(s):
@@ -376,18 +451,20 @@ def about_launch(root, k, n):
 
 def refused(root, builds):
     """Why the label can't go on with these builds ({name: build.json's}); None: it can."""
+    defaults = {"pin": False, "live": False, "hz": None}
     for d in sorted(os.listdir(root)):
         k, _, n = d.partition("_")
         if not k.isdigit() or not os.path.exists(f"{root}/{d}/numbers.json"):
             continue
         if n not in builds:
             return f"it has launches of {n!r}, which isn't among the APKs now"
-        made = about_launch(root, k, n)
-        if made.get("pin", False) != builds[n].get("pin", False):
-            return f"launch {d} had a different --pin setting"
+        made = defaults | about_launch(root, k, n)
+        wanted = defaults | builds[n]
         for what, x in made.items():
-            if x != builds[n][what]:
-                return f"launch {d} was made with another {what}: {x}, now {builds[n][what]}"
+            if what not in wanted or x != wanted[what]:
+                if what in defaults:
+                    return f"launch {d} had a different --{what} setting"
+                return f"launch {d} was made with another {what}: {x}, now {wanted.get(what)}"
     return None
 
 
@@ -432,7 +509,8 @@ def run(a):
     for n, path in apks.items():
         if not os.path.exists(path):
             sys.exit(f"no APK {path}")
-    builds = {n: {"md5": md5(p), "scenes": scenes, "preset": md5(a.preset), "model": a.model, "pin": a.pin} for n, p in apks.items()}
+    mode = {key: getattr(a, key) for key in ("live", "hz") if getattr(a, key, None)}
+    builds = {n: {"md5": md5(p), "scenes": scenes, "preset": md5(a.preset), "model": a.model, "pin": a.pin, **mode} for n, p in apks.items()}
     why = refused(root, builds)
     if why:
         sys.exit(f"quest_ab.py: label {a.label}: {why}. Take a new label")
@@ -473,16 +551,21 @@ def run(a):
                 state = battery()
                 # (the lock runs out after --minutes: a launch that hangs ends before that)
                 with clocks(a.pin):
-                    ok = play(out, scenes, a.preset, min(LAUNCH_LIMIT, a.minutes * 60 - 30 - (time.time() - visit)), a.pin)
+                    ok = play(out, scenes, a.preset, min(LAUNCH_LIMIT, a.minutes * 60 - 30 - (time.time() - visit)), a.pin, **mode)
                 ok = ok and fetch(out)
                 try:
-                    res = measure(out, scenes) if ok else {}
+                    res = measure(out, scenes, **mode) if ok else {}
                 except RuntimeError as e:  # (too few frames of a block)
                     print(f"  {e}", flush=True)
                     ok = False
                 if ok:
                     for s, v in res.items():
-                        print(f"    {s:6} " + "  ".join(f"{m} {v[m]:.2f}" if m in v else f"{m} MISSING" for m in JUDGED + ("runtime GPU",)) + f"  {v['note']}", flush=True)
+                        metrics = JUDGED + ("runtime GPU",) + RATES
+                        figures = "  ".join(f"{m} {v[m]:.2f}" if m in v else f"{m} MISSING" for m in metrics)
+                        print(f"    {s:6} {figures}  {v['note']}", flush=True)
+                        warning = rate_warning(v, mode.get("hz"))
+                        if warning:
+                            print(f"    WARNING {s}: {warning}", flush=True)
                     with open(out + "/build.json", "w") as f:
                         json.dump(builds[n], f)
                     with open(out + "/state.txt", "w") as f:
@@ -514,14 +597,29 @@ def load(label):
             continue
         runs += 1
         for n in names:
-            made = about_launch(root, k, n)["md5"]
+            build = about_launch(root, k, n)
+            made = build["md5"]
             if made != about[n]["md5"]:
                 strange.append(f"launch {k}_{n} is of another APK ({made})")
-            got = json.load(open(f"{root}/{k}_{n}/numbers.json"))
+            out = f"{root}/{k}_{n}"
+            got = json.load(open(f"{out}/numbers.json"))
+            if not any("app fps" in v for v in got.values()) and os.path.isfile(out + "/perf.csv"):
+                cols, blocks, _ = perf_blocks(out, about["_scenes"])
+                for s in got:
+                    got[s].update(scene_rates(cols, blocks, s))
             for s in about["_scenes"]:
                 v = got.get(s, {})
+                warning = rate_warning(v, build.get("hz"))
+                if warning:
+                    strange.append(f"{k}_{n} {s}: {warning}")
                 notes += [f"{k}_{n} {s}: {v['note']}"] if "note" in v else []
-                for m in JUDGED + ("runtime GPU", "GPU MHz", "draws", "memory MB"):
+                samples = [hz for hz in v.get("GPU Hz samples", []) if hz]
+                if samples:
+                    v["kernel MHz"] = statistics.median(samples) / 1e6
+                metrics = JUDGED + ("runtime GPU", "GPU MHz", "draws", "memory MB") + RATES
+                if samples:
+                    metrics += ("kernel MHz",)
+                for m in metrics:
                     numbers.setdefault(s, {}).setdefault(m, {}).setdefault(n, []).append(v.get(m))
             notes.append(f"{k}_{n}: " + open(f"{root}/{k}_{n}/state.txt").read().strip())
     return about, names, numbers, notes, runs, strange
@@ -535,9 +633,21 @@ def report(a):
         noise = ab_numbers.noise_of(twins, tn[0], tn[1])
     lines, over = ab_numbers.table(numbers, names, noise)
     print("\n".join(lines))
-    print(f"\n{runs} launches of each; ms, but for draws, clock and memory. " + "; ".join(f"{n}: md5 {about[n]['md5']}" for n in names))
+    unit = "launch" if runs == 1 else "launches"
+    print(f"\n{runs} {unit} per build, timings in ms. " + ", ".join(f"{n} md5 {about[n]['md5']}" for n in names))
+    if len(names) == 2:
+        for scene, data in numbers.items():
+            clock = "kernel MHz" if "kernel MHz" in data else "GPU MHz"
+            for metric in ("display Hz", "scale", clock):
+                values = [ab_numbers.there(data.get(metric, {}).get(n, [])) for n in names]
+                if all(values) and statistics.median(values[0]) != statistics.median(values[1]):
+                    print(f"CAUTION {scene} differs in {metric} between builds.")
+    print("XR skips count skipped predicted display intervals. They do not measure compositor repeats.")
     if a.notes:
         print("\n".join("- " + n for n in notes))
+    if len(names) == 1 and strange:
+        print("NOT COMPLETE: " + "; ".join(strange))
+        return 1
     if len(names) > 1:
         lacks = strange + ab_numbers.lacking(numbers, names, about["_scenes"], JUDGED, runs)
         line = ab_numbers.bar_line(over, runs, about["_launches"], lacks)
@@ -555,7 +665,9 @@ def main():
     r.add_argument("--launches", type=int, default=3)
     r.add_argument("--pin", action="store_true", help="request CPU 4 and GPU 3, read the kernel GPU clock and restore previous levels")
     r.add_argument("--scenes", default=DEFAULT_SCENES, help="of " + ", ".join(SCENES))
-    r.add_argument("--preset", default=BENCH + "/quest_preset_quest3_72.cfg")
+    r.add_argument("--preset", help="graphics config (default Quest 3 72, or Quest 3 90 for --live at 90+ Hz)")
+    r.add_argument("--live", action="store_true", help="unpaused real time with dynamic resolution and AI")
+    r.add_argument("--hz", type=int, choices=(72, 80, 90, 120), help="request native refresh with SpaceWarp off")
     r.add_argument("--serial", default=q.SERIAL, help="the headset (adb devices); the Quest 3 of this PC, or $ANDROID_SERIAL, if not given")
     r.add_argument("--model", default="Quest 3", help="what that headset must be (ro.product.model): Quest 3, Quest 3S, Quest Pro, Quest 2")
     r.add_argument("--holder", default="quest_ab")
@@ -569,6 +681,9 @@ def main():
     t.set_defaults(f=report)
     a = p.parse_args()
     if a.cmd == "run":  # (quest_smoke's adb names the device by it, the lock's script by the variable)
+        if a.preset is None:
+            rate = 90 if a.live and (a.hz or 72) >= 90 else 72
+            a.preset = f"{BENCH}/quest_preset_quest3_{rate}.cfg"
         q.SERIAL = q.ENV["ANDROID_SERIAL"] = os.environ["ANDROID_SERIAL"] = a.serial
     return a.f(a)
 
