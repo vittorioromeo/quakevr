@@ -1,0 +1,6 @@
+# foot_takes: recording leg-tracker takes (docs/vr-port/SLIMEVR.md, "Record a kick or pose").
+title Leg-tracker takes: the training dummy, empty hands, Physical Kicks on
+map vrmelee-recording
+god
+cvar vr_bodytrack_slime_kicks 1
+hint Advanced Settings > Body > Record Kicks: Select Tracked Feet, or Select Tracked Feet: No Strike for a movement that must do nothing. Choose the Detail, Arm Recorder, close the menu, click the off stick, move, click again.
