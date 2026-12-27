@@ -379,3 +379,17 @@ Each cell in the timing columns is a mean of two per-launch values, in ms. The o
 | Combined | Fight | 360 | 5.638 | 5.163 | 16.575 | 13.772 | 6.695 | 6.107 |
 
 At 360 fps the budget is 2.778 ms. The pacing change reached that median in the quieter idle test. Driver-reported simulation to GPU end went from 5.685 to 5.355 ms there, and from 8.850 to 8.325 ms in the fight. Other runs under load gave mixed latency results and occasionally worse medians. In the combined test the idle p99 worsened both with and without the cap. These runs establish neither a universal latency improvement nor a sustained 360 fps under load. For frame generation, wait for the requested multiplier to appear in the runtime statistics before starting the timed window.
+
+## Repeat on the integrated Quest 3 build
+
+Each route ran once after the benchmark marker fix, with the headset clock, fixed render scale, the selected refresh rate and ThinLTO. This sample predates seven extra line warmups and the rate-image coverage guard. The original headset app was restored and checked after each visit. All five routes produced complete markers.
+
+| Route | Display Hz | Scale | App fps | CPU p50 / p99 ms | GPU p50 / p99 ms | Skipped XR intervals |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| E1M1 | 120 | 1.00 | 119.80 | 4.72 / 7.26 | 5.52 / 6.84 | 6 |
+| E3M6 | 120 | 1.00 | 117.62 | 5.37 / 8.44 | 5.87 / 7.81 | 91 |
+| E4M8 | 120 | 1.00 | 119.31 | 4.95 / 8.38 | 5.81 / 7.71 | 19 |
+| AD Tears | 90 | 0.75 | 86.05 | 10.00 / 15.35 | 4.97 / 9.41 | 87 |
+| AD Sepulcher | 90 | 0.75 | 88.47 | 7.99 / 14.66 | 4.86 / 9.64 | 41 |
+
+An XR interval is counted when the next predicted display time advances by more than one refresh. These counts cannot establish how many frames the compositor repeated. CPU and GPU work can overlap. E3M6 and E4M8 have CPU tails above the 8.33 ms budget. Both AD routes have CPU tails well over 11.11 ms while the GPU p99 remains below it.
