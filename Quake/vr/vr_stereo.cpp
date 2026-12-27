@@ -147,7 +147,7 @@ struct Ui
 struct Drawing
 {
     Ui   ui;                      // of the pass being drawn
-    bool borrowedDepth   = false; // the right eye's targets hold the left's depth
+    bool borrowedDepth   = false; // the right eye's targets hold the left's depth, its resolve and motion
     bool borrowedSamples = false; // ... and its multisampled colours
 };
 mem::Device<Drawing> drawing;
@@ -249,6 +249,8 @@ void returnBorrowed()
     if (drawing.borrowedDepth)
     {
         eyeCameras[1].targets.zbuffer = {};
+        eyeCameras[1].targets.motion  = {};
+        eyeCameras[1].targets.depth1x = {};
     }
     if (drawing.borrowedSamples)
     {
@@ -272,8 +274,12 @@ void ensureEyes(r_view_t* views, int count, int allocatedWidth, int allocatedHei
     }
     r_targets_t&       right = eyeCameras[1].targets;
     const r_targets_t& left  = eyeCameras[0].targets;
-    right.zbuffer            = left.zbuffer;
-    drawing.borrowedDepth    = true;
+    // R_RenderRound resolves temporal AA and SpaceWarp for each eye before drawing the next.
+    // Only the current-frame inputs are shared. Each eye keeps its own history and resolved colour.
+    right.zbuffer         = left.zbuffer;
+    right.motion          = left.motion;
+    right.depth1x         = left.depth1x;
+    drawing.borrowedDepth = true;
     if (views[0].samples > 1)
     {
         if (right.scene.id)

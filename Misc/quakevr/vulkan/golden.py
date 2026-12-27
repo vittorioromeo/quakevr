@@ -172,19 +172,25 @@ def copy(src, dst):
         g.write(f.read())
 
 
-def prepare_lane(tree, base, lane):
+def prepare_lane(tree, base, lane, data_tree=None):
     """The lane's links to the tree's data, before run.ps1 makes them: for a tree that lies on another drive behind a
     junction (F:, the port's), PowerShell gives their target without its drive and run.ps1's links all fail, the game then
-    without maps and models."""
+    without maps and models. With data_tree set, use its read-only game directories in a dedicated lane so a
+    reference binary frozen at an earlier revision sees the current maps. Leave existing links alone on mismatch."""
     import _winapi
-    src = "%s/%s/quakevr" % (AGENTS, tree)
+    src = "%s/%s/quakevr" % (AGENTS, data_tree or tree)
     dst = "%s/bases/%s/%s.lane%d/quakevr" % (KIT, tree, base, lane)
     if not os.path.isdir("%s/bases/%s/%s" % (KIT, tree, base)):
         sys.exit("golden.py: no game folder bases/%s/%s in the kit" % (tree, base))
     os.makedirs(dst, exist_ok=True)
     for name in os.listdir(src):
-        if os.path.isdir(src + "/" + name) and name not in LANE_OWN and not os.path.exists(dst + "/" + name):
-            _winapi.CreateJunction(os.path.realpath(src + "/" + name), dst + "/" + name)
+        source, target = src + "/" + name, dst + "/" + name
+        if not os.path.isdir(source) or name in LANE_OWN:
+            continue
+        if not os.path.lexists(target):
+            _winapi.CreateJunction(os.path.realpath(source), target)
+        elif data_tree and not os.path.samefile(source, target):
+            sys.exit("golden.py: %s belongs to different game data. Choose a fresh lane." % target)
 
 
 def mask_words(args):

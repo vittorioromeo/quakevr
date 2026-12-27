@@ -70,8 +70,7 @@ def script(args, out, folder):
         s.append("echo TEMPORAL %s" % name)
         s.append("exec temporal_%s.cfg" % name)
         dumps = ["vr_dump list %s/%s.txt" % (out, name)]
-        for i in range(1 if args.flat else 2):
-            dumps.append("vr_dump image taa_motion#%d 0 %s/%s_motion%d.bin" % (i, out, name, i))
+        dumps.append("vr_dump image taa_motion#0 0 %s/%s_motion0.bin" % (out, name))
         for i in range(2 if args.flat else 4):
             dumps.append("vr_dump image taa_history#%d 0 %s/%s_history%d.bin" % (i, out, name, i))
             dumps.append("vr_dump image taa_history_depth#%d 0 %s/%s_depth%d.bin" % (i, out, name, i))
@@ -85,7 +84,8 @@ def script(args, out, folder):
 
 def run(tree, lane, args, out):
     os.makedirs(out, exist_ok=True)
-    golden.prepare_lane(tree, "qbase", lane)
+    # The reference executable predates changes to vrtesthall. Both renderers must see the same geometry.
+    golden.prepare_lane(tree, "qbase", lane, data_tree=os.path.basename(TREE) if tree == "vkref" else None)
     env = dict({"SLOTS": "6"}, **os.environ)
     env["QVR_LANE"] = str(lane)
     extra = ["-flatscreenmode -noudp"] if args.flat else []
@@ -138,7 +138,7 @@ def compare(args, port, ref):
         for k in ("taa history", "taa history depth"):
             if set(here.get(k, [])) != set(there.get(k, [])):
                 say(False, "%s: %s is %s, the reference's %s" % (name, k, here.get(k), there.get(k)))
-        # ---- the motion: the reference has one image for both eyes, the right eye's now; the port one an eye
+        # Both use one motion image. Older captures had one per eye, so keep comparing their latest stamp.
         # (the window's view at a smaller scale: the port's images of the scene's size, the view their corner)
         size = there["taa motion"][0]
         r = load("%s/%s_motion0.bin" % (ref, name), size, 4, "<f4")
@@ -229,7 +229,7 @@ def main():
     if not args.compare_only:
         with ThreadPoolExecutor(2) as pool:
             jobs = [] if args.reference_only else [pool.submit(run, os.path.basename(TREE), args.lane, args, port)]
-            jobs += [] if args.port_only else [pool.submit(run, "vkref", args.lane + 10, args, ref)]
+            jobs += [] if args.port_only else [pool.submit(run, "vkref", args.lane + 50000, args, ref)]
             for j in jobs:
                 j.result()
     if args.port_only and not os.path.exists(ref) or args.reference_only and not os.path.exists(port):
