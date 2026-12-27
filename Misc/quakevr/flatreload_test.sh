@@ -70,7 +70,7 @@ run ssgpose "$FLAT" "$BASE; vr_flat_autoreload 0; impulse 175; wait5; impulse 15
 FILTER="^(revolver frames: .* hand 1 |flatreload_test)"
 run hammer "$FLAT" "$BASE; vr_flat_autoreload 0; vr_test_give_wid 31; impulse 149; give s 50; wait40; vr_reload_debug 3; +attack; wait12; -attack; wait20; vr_flat_aim 1; wait40; +attack; wait12; -attack; wait20; vr_reload_debug 0"
 FILTER="^(flat ?reload|flathud: (left|right) hand|  stance|flatreload_test|reload: |a dry click|flatxhair: (main|off) kick)"
-run kick "$FLAT" "$BASE; vr_flat_reload 0; vr_flat_xhair_style 1; $SG; wait10; vr_flat_xhair_probe; +attack; wait4; -attack; vr_flat_xhair_probe; wait90; vr_flat_xhair_probe"
+run kick "$FLAT" "$BASE; vr_reload_mode 0; vr_flat_xhair_style 1; $SG; wait10; vr_flat_xhair_probe; +attack; wait4; -attack; vr_flat_xhair_probe; wait90; vr_flat_xhair_probe"
 
 python "$HERE/flatreload_check.py" "$S"
 exit $?

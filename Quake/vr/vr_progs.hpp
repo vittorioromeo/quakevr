@@ -106,6 +106,8 @@ struct Bindings
     func_t LooseGunTakes{0}; // QC wpnthrow_hand_takes: a hand on a loose gun takes it now (vr_physics.cpp gunUnderHand)
     func_t ClipSizeOf{
         0}; // a weapon's own magazine size, by id and record (QC VR_ClipSizeOf: vr_server.cpp, the ammo screens' warnings)
+    func_t SupportsReload{0}; // whether a kind of weapon has clips to reload, by id (QC WeaponIdToSupportsReload)
+    func_t ReloadModeOfInst{0}; // a weapon's own reloading mode, by id and record (QC VR_Reload_ModeOfInst: vr_server.cpp)
     func_t AxeStick_Plate{
         0}; // a thrown blade about to stick in a body: whether an unbroken plate stops it there (QC vr_axestick.qc)
     func_t AxeStick_Stuck{0}; // a thrown axe's blade stuck in something (QC vr_axestick.qc; vr_axestick.cpp)

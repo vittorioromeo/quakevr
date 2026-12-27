@@ -33,9 +33,7 @@ struct qgv_vr_util
 	float CONTENT_WATER_; // 650
 	int _651[1];
 	float CONTENT_LAVA_; // 652
-	int _653[1925];
-	float cvarh_vr_flat_reload; // 2578
-	int _2579[959];
+	int _653[2885];
 	float cvarh_vr_snd_pitch_jitter; // 3538
 	int _3539[330];
 	game::Ent vr_fire_prop; // 3869

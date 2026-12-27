@@ -299,3 +299,15 @@ Style, Gore, Armed Humanoids and Smarter AI back: all their settings, not only r
 - **Files**: `vr_runsetup.cpp` (`settingsLine`, `readSettingsLine`, `onLoadGame`), `vr_run_choices.cpp` (`chosenValue`), `vr_presets.cpp`
   (`mineValue`), `savedata.h` (more room). Described in MUTATORS.md.
 - **Tests**: `Misc/quakevr/runload_test.py`, more checks in `vr_runsetup_test`. Scene `runload`.
+## onereload: one reloading setting for the headset and the flat screen (agent/onereload, 2026-12-27)
+
+- **The player**: Reloading is one setting (`vr_reload_mode`); the flat screen's own (`vr_flat_reload`) is gone. The headset shows its modes,
+  the flat screen Off / On: any mode but Off reloads there with R, at the hip. On takes the last mode used (`vr_reload_mode_last`, else
+  Immersive), so turning it off and on again on the flat screen keeps the headset's mode.
+- **A gun's own mode** (Per-Weapon Reload Overrides) counts on the flat screen, as off or on: a gun set to Disabled fires from the reserve
+  there, one with a mode of its own has its clip while Reloading is Off (`VRIsWeaponReloadingEnabledForInst`).
+- **Readouts**, in VR too: a gun that doesn't reload while others do is sent with a clip size of 0 (`gunReloadOff`, `vr_server.cpp`) and
+  drawn loaded: the HUD, the ammo screens and the holsters show it no clip. Before, they showed one it didn't use.
+- `reloadModeBest` left out the nail pistol and the revolver: with only one of them set to reload, the clients drew no clips.
+- **Old configs** (`configVersion` 235): `vr_flat_reload 0` with the headset's mode at its default becomes Off; a mode the player chose stays.
+- **Tests**: `onereload_test.sh` (the config step), `vr_systems_test 58` (`flatown`: a gun's own mode on the flat screen).

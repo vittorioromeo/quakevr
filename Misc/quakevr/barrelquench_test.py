@@ -43,7 +43,7 @@ def main():
     a = ap.parse_args()
     hand = "" if a.flat else "vr_mock_hand main 0.15 1.2 -0.45 70 0 0;wait5;"
     script = ("map vrtesthall;wait60;god;notarget;vr_debug_gunfx 1;vr_gunfx 1;vr_gunfx_heat 1;vr_gunfx_heat_time 1;"
-              "vr_gunfx_cool_time 3;vr_gunfx_heat_glow 1;vr_hotblade_sound 1;vr_weapon_grip_mode 1;vr_reload_mode 0;vr_flat_reload 0;impulse 9;wait2;"
+              "vr_gunfx_cool_time 3;vr_gunfx_heat_glow 1;vr_hotblade_sound 1;vr_weapon_grip_mode 1;vr_reload_mode 0;impulse 9;wait2;"
               + hand +
               "vr_test_give_wid 6;impulse 149;wait5;echo quenchtest dry;+attack;wait54;-attack;"
               "echo quenchtest dunk;" + POOL + ";wait72;"
