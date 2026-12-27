@@ -64,9 +64,10 @@ PLAY = [
     ("play_two", "menu_vr", {}),
     ("play_one", "vr_stereo_single 1", {}),
     ("play_one_images", "vr_mock_eye_layers 1", {}),
-    ("play_part", "vr_mock_eye_layers 0;vr_stereo_single 0;vr_upscale 0;vr_render_scale 0.8;vr_menu_native 0;vr_eye_subimage 2", {}),
+    # Keep the menu visible without its automatic full-resolution floor hiding the subimage on tilers.
+    ("play_part", "vr_mock_eye_layers 0;vr_stereo_single 0;vr_upscale 0;vr_render_scale 0.8;vr_menu_native 0;vr_menu_render_scale 0;vr_eye_subimage 2", {}),
     ("play_part_one", "vr_stereo_single 1", {}),
-    ("play_bare", "vr_render_scale 1;vr_eye_subimage 0;vr_visibility_mask 0;togglemenu;wait5;togglemenu", {}),
+    ("play_bare", "vr_render_scale 1;vr_menu_render_scale -1;vr_eye_subimage 0;vr_visibility_mask 0;togglemenu;wait5;togglemenu", {}),
     # A mirrored, asymmetric FOV projects the same circular lens into different places in the two eyes.
     # Hold the view and UI still between the next three shots so only the lens mask can change those corners.
     ("unmasked", "vr_mock_fov quest3;vr_stereo_single 0", {}),
@@ -132,7 +133,8 @@ def script(forms, before):
 def play(device, kind, forms, validate, results):
     tiler = device == "mobile"
     # (the marks are plain colours: without the glow over them, whose passes are then the stand-ins', and the dither)
-    before = ["vr_mock_eye_layers 1", "vr_bloom 0", "vr_dither 0"] if kind == "passes" else ["vr_mock_hidden_area 1"]
+    # Background cube updates span several frames and can appear anywhere in a capture of the eye passes.
+    before = ["vr_mock_eye_layers 1", "vr_bloom 0", "vr_dither 0", "vr_weapon_reflections 0"] if kind == "passes" else ["vr_mock_hidden_area 1"]
     extra = "-vkdebug -vkgoon" + (" -vkallpasses" if kind == "passes" else "") + (" -vkmobile" if tiler else "")
     env = allpasses.environment(validate)
     lane = {"plain": 0, "mobile": 2}[device] + (kind == "play")
@@ -174,7 +176,8 @@ def differing(a, b, live=()):
         return -1
     a, b = a.copy(), b.copy()
     for box in live:
-        box = tuple(round(v * a.width / 1024) for v in box)
+        # Tilers round the height down to a whole tile. Scale each axis of the live UI independently.
+        box = tuple(round(v * a.size[i % 2] / 1024) for i, v in enumerate(box))
         a.paste(0, box)
         b.paste(0, box)
     return sum(ImageChops.difference(a, b).convert("L").point(lambda v: 255 if v else 0).histogram()[1:])
@@ -229,7 +232,11 @@ def check(device, kind, forms, lines, folder, validate):
             part, one = shots["play_part", e], shots["play_part_one", e]
             n = differing(part, one, LIVE)
             print("%s, a part of the image, eye %s: %dx%d, %d pixels differ from an eye a pass" % (device, e, *part.size, n))
-            if n or part.width >= shots["play_two", e].width:
+            w, h = shots["play_two", e].size
+            expected = round(w * 0.8), round(h * 0.8)
+            if device == "mobile":  # The density map requires a whole number of 32-pixel rows.
+                expected = expected[0], expected[1] // 32 * 32
+            if n or part.size != expected or one.size != expected:
                 fault("%s, a part of the image, eye %s: %s, %d pixels" % (device, e, part.size, n))
             n = differing(shots["play_two", e], shots["play_bare", e])
             red = {name: menu(shots[name, e]) for name, _, _ in forms if name.startswith("play_")}
