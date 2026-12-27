@@ -7,11 +7,17 @@ QVR_BUFFER(7) readonly buffer FaceBuffer
 	mat4	FaceViewProj[6];
 	uint	FaceDraws[];
 };
-#define ALIAS_INSTANCE_ID int(FaceDraws[QVR_INSTANCE] & 0xFFFFu)
+// Grouped draws start after two mesh offsets. Direct fallback draws start at zero.
+#define ALIAS_INSTANCE_ID int(FaceDraws[gl_InstanceIndex] & 0xFFFFu)
+#define ALIAS_VERTEX_ID (gl_VertexIndex - gl_BaseVertex)
+#define ALIAS_POSE_BASE (gl_BaseInstance == 0 ? BatchPoseBase : FaceDraws[gl_BaseInstance - 2])
+#define ALIAS_FRAC_BASE (gl_BaseInstance == 0 ? BatchFracBase : FaceDraws[gl_BaseInstance - 1])
 #else
 #define ALIAS_INSTANCE_ID QVR_INSTANCE
-#endif
 #define ALIAS_VERTEX_ID (gl_VertexIndex - BatchBaseVertex) // QVR (questopt5-12): the model's own vertex (drawn by base vertex)
+#define ALIAS_POSE_BASE BatchPoseBase
+#define ALIAS_FRAC_BASE BatchFracBase
+#endif
 invariant gl_Position; // QVR: the models' depth pre-pass (glprogs.alias_depth) gives the very same depths
 
 struct PoseVertex
@@ -60,14 +66,14 @@ struct PoseVertex
 	};
 	vec3 Dequantised (vec3 pos, uint index) // (none: the bytes exactly, the same instructions after as before)
 	{
-		uint frac = PoseFrac[BatchFracBase + index];
+		uint frac = PoseFrac[ALIAS_FRAC_BASE + index];
 		return frac == 0u ? pos : pos + unpackSnorm4x8(frac).xyz * 0.5;
 	}
 #endif
 
 	PoseVertex GetPoseVertex (uint pose)
 	{
-		uvec2 data = PackedPosNor[BatchPoseBase + pose + uint(ALIAS_VERTEX_ID)]; // the alias mesh pools' batches (BatchPoseBase, questopt5-12)
+		uvec2 data = PackedPosNor[ALIAS_POSE_BASE + pose + uint(ALIAS_VERTEX_ID)]; // the alias mesh pools' batches (BatchPoseBase, questopt5-12)
 #if POSEVERTTYPE == 2 // PV_MD3
 		PoseVertex ret;
 		ret.pos = vec3((ivec3(data.xxy >> uvec3(0, 16, 0)) & 65535) - 32768);
@@ -273,7 +279,7 @@ void main()
 	QVR_CLIP(0, dot(vec4(lerpedVert, 1.0), ShadowClip)); // QVR: virtual light exit plane
 	QVR_CLIP(1, dot(vec4(lerpedVert, 1.0), inst.PortalClip)); // QVR: split model
 #if LAYERED // QVR: the face this draw is for
-	uint face = FaceDraws[QVR_INSTANCE] >> 16;
+	uint face = FaceDraws[gl_InstanceIndex] >> 16;
 	gl_Position = FaceViewProj[face] * vec4(lerpedVert, 1.0);
 	gl_ViewportIndex = int(face);
 #else

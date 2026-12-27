@@ -859,8 +859,23 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 	a.binds[ALIASBIND_HUM].r = VR_HumlookWords (); // QVR: the armed humanoids' recolour masks (HumMasks: vr/vr_humlook.cpp)
 	if (shaded.flags & QVK_MOTION)
 		VR_TemporalPositions (ibuf.inst[0].motion, (int) sizeof (ibuf.inst[0]), ibuf.count, &a.binds[ALIASBIND_MOTIONCUR].r, &a.binds[ALIASBIND_MOTIONPREV].r); // QVR: where the vertices are and were (vr/vr_temporal.cpp)
-	if (layered) // QVR: the faces' view-projections and the draws (holey skins are drawn a face at a time: vr_lighting.cpp)
+	if (layered)
+	{
+		a.state = shaded;
+		if (depthonly && !dbglrz && R_AliasGroupShadow (&a, mainhdr, anim))
+		{
+			vr_profcounts.aliasdrawn += drawcount;
+			rs_aliaspasses += mainhdr->numtris * drawcount;
+			if (vr_profile_render == 2)
+				VR_ProfileEnd ();
+			ibuf.count = 0;
+			return;
+		}
+		if (aliasfacebuf.group)
+			aliasfacebuf.fallback++;
+		R_AliasSubmitShadows (); // earlier casters must precede this ordinary draw
 		a.binds[ALIASBIND_FACES].r = qvk_upload (&aliasfacebuf, (uint32_t) (sizeof (aliasfacebuf.viewproj) + sizeof (aliasfacebuf.draws[0]) * drawcount));
+	}
 	vr_profcounts.aliasdrawn += drawcount; // QVR: profile (a model drawn into a view: layered, once per face)
 
 	R_FLUSH_STEP ("flush draw"); // QVR
@@ -1475,6 +1490,8 @@ cull:
 
 	// QVR BEGIN: layered shadow casters: its faces (a posed one's: those its box reaches)
 	aliasinstfaces[ibuf.count] = facemask; // QVR: layered shadow casters: its faces (a posed one's: those its box reaches)
+	if (aliasfaces)
+		aliasfacebuf.slots[ibuf.count] = cached;
 	aliasinstents[ibuf.count] = e; // QVR: (a posed batch's bones: R_AliasPosedJoin)
 	aliasinstflat[ibuf.count] = aliasbodyflat; // QVR (C5f)
 	if (aliasbodyflat)
@@ -1561,6 +1578,7 @@ cull:
 		memcpy (cached->model_matrix, model_matrix, sizeof (model_matrix));
 		memcpy (cached->bounds_matrix, bounds_matrix, sizeof (bounds_matrix));
 		cached->instok = 0; // (below, once its instance is made)
+		cached->gpurow = 0;
 		if (!posed)
 			cached->boxbones = NULL; // (a posed one's: kept at the cull)
 		cached->gen = aliasdepthgen;

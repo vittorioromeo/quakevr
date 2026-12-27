@@ -747,7 +747,10 @@ def attribute(t):
 
 def interface_of(text):
     """What the C side was built with, as 8 bytes: the header without its asserts' words, which only say where a text has a field."""
-    return hashlib.sha256(re.sub(r'"[^"]*"', '""', text).encode()).digest()[:8]
+    # The generated structs cannot describe the contents of a runtime-sized array. FaceDraws
+    # now carries mesh offsets before each group of faces. Reject a reload using the old layout.
+    storage = b"alias.FaceDraws=2\0"
+    return hashlib.sha256(storage + re.sub(r'"[^"]*"', '""', text).encode()).digest()[:8]
 
 
 def write_pack(platform, args, count, records, names, modules, views, interface):

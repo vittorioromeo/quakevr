@@ -106,8 +106,20 @@ qvk_device ()->viewport_index and opaque skins (not MF_HOLEY: those keep their f
 void R_DrawAliasModelsDepthLayered (const alias_caster_t *casters, int count, const float *faceviewproj)
 {
 	int i;
+	alias_shadow_group_t group;
+	group.count = group.words = 0;
+	aliasfacebuf.group = aliasdepthkeep && !vr_glpass_trace ? &group : NULL;
 	R_AliasPassBegin ();
 	memcpy (aliasfacebuf.viewproj, faceviewproj, sizeof (aliasfacebuf.viewproj));
+	if (aliasfacebuf.group)
+	{
+		// Reserve for this light with room for new casters on the following lights.
+		// A batch that would overrun the allocation uses its usual direct draw.
+		_Static_assert (2 * MAX_ALIAS_INSTANCES <= 65536, "face word's 16-bit instance index");
+		if (!aliasfacebuf.rows)
+			aliasfacebuf.capacity = q_min (2 * MAX_ALIAS_INSTANCES, q_max (64, 2 * count));
+		memcpy (group.faces.viewproj, faceviewproj, sizeof (group.faces.viewproj));
+	}
 	aliasdepth = true;
 	for (i = 0; i < count; i++)
 	{
@@ -115,6 +127,8 @@ void R_DrawAliasModelsDepthLayered (const alias_caster_t *casters, int count, co
 		R_ALIAS_STEP ("alias shadow model", R_DrawAliasModel_Real (casters[i].e, ALIAS_DEPTH)); // QVR: (vr_tracy_render_detail)
 	}
 	R_FlushAliasInstances (false);
+	R_AliasSubmitShadows ();
+	aliasfacebuf.group = NULL;
 	aliasfaces = NULL;
 	aliasdepth = false;
 	R_AliasPassEnd ();

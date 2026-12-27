@@ -6,7 +6,7 @@ vec3 ZeroBlend(vec3 pos, InstanceData inst) { return pos; }
 // gl_mesh.c) keeps the flash's size: moved only as far as the gun vertex it rides on (its 4th bytes) is steadied.
 vec3 PackedPos(uint index)
 {
-	return Dequantised(vec3((PackedPosNor[BatchPoseBase + index].xxx >> uvec3(0, 8, 16)) & 255u), index); // dequantised (vr_mdldequant.cpp)
+	return Dequantised(vec3((PackedPosNor[ALIAS_POSE_BASE + index].xxx >> uvec3(0, 8, 16)) & 255u), index); // dequantised (vr_mdldequant.cpp)
 }
 vec3 ZeroBlend(vec3 pos, InstanceData inst)
 {
@@ -14,7 +14,7 @@ vec3 ZeroBlend(vec3 pos, InstanceData inst)
 		return pos;
 	uint zero = uint(inst.Padding) & 0xFFFFFFu;
 	float blend = float(uint(inst.Padding) >> 24) / 255.0;
-	uvec2 z = PackedPosNor[BatchPoseBase + zero + uint(ALIAS_VERTEX_ID)];
+	uvec2 z = PackedPosNor[ALIAS_POSE_BASE + zero + uint(ALIAS_VERTEX_ID)];
 	if ((z.y & 0x80000000u) == 0u)
 		return mix(pos, PackedPos(zero + uint(ALIAS_VERTEX_ID)), blend);
 	uint ref = (z.x >> 24) | ((z.y >> 16) & 0x7F00u);
@@ -261,7 +261,7 @@ vec3 RigRebuild(uint base, vec3 pos, inout vec3 nor)
 // (gl_mesh.c); a muzzle flash's vertex keeps its gun vertex there (the flag in its normal's 4th byte): none.
 float PoseAO(uint pose)
 {
-	uvec2 data = PackedPosNor[BatchPoseBase + pose + uint(ALIAS_VERTEX_ID)];
+	uvec2 data = PackedPosNor[ALIAS_POSE_BASE + pose + uint(ALIAS_VERTEX_ID)];
 	return (data.y & 0x80000000u) != 0u ? 1.0 : float(data.x >> 24) * (1.0 / 255.0);
 }
 #elif POSEVERTTYPE == 1 // PV_IQM

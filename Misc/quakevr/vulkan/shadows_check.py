@@ -37,14 +37,24 @@ def capture(side, name):
     who = f"{name}, {'reference' if side.ref else side.form}"
     files = [Path(side.out) / f"{name}_{a}.bin" for a in ATLASES]
     dumps = "".join(f";vr_dump image {a} 0 {p.as_posix()}" for a, p in zip(ATLASES, files))
-    log = side.run(name, PRE + script + dumps + ";vr_shadow_layered_check;wait8", draw=True)
+    # Compare identical layered draws with and without the instance cache. The three
+    # lights in this room share enough casters to exercise indirect draw grouping.
+    grouped = not side.ref and side.form == "pc" and name == "lights"
+    checks = ";vr_shadow_layered_check;wait8"
+    if grouped:
+        checks += ";developer 1;vr_shadow_layered 1;vr_shadow_layered_check 1 cache;wait8"
+    log = side.run(name, PRE + script + dumps + checks, draw=True)
     buffers.check(re.search(evidence, log) is not None, f"{who}: light or rope reached the atlas")
     if not side.ref:
         buffers.check("PIPELINE MISSED" not in log, f"{who}: all pipelines ready")
         if side.form == "pc":
             comparisons = re.findall(r"^  (?:static )?atlas \d+x\d+: (\d+) texels differ", log, re.M)
-            buffers.check(comparisons == ["0", "0"] and "no viewport indexing" not in log,
+            buffers.check(comparisons == ["0", "0"] * (2 if grouped else 1) and "no viewport indexing" not in log,
                           f"{who}: face and layered depth, differing texels {comparisons}")
+            if grouped:
+                counts = re.findall(r"shadow group .*instance rows (\d+) -> (\d+).*draws (\d+) -> (\d+)", log)
+                buffers.check(any(0 < int(b) < int(a) and 0 < int(d) < int(c) for a, b, c, d in counts),
+                              f"{who}: cached rows and grouped draws both used")
     result = {}
     for atlas, path in zip(ATLASES, files):
         if not buffers.check(path.is_file() and "written to " + path.as_posix() in log, f"{who}: wrote {atlas}"):

@@ -135,3 +135,131 @@ static int R_AliasDrawSurfs (aliasdraw_t *a, aliashdr_t *mainhdr, int which, qbo
 	}
 	return drawn;
 }
+
+// Consecutive single-surface opaque casters from the same mesh pool. Each light still selects
+// its faces. Its commands point into one list of (pose base, fraction base, instance/face ...).
+// Only the instance rows span lights, and only while R_AliasDepthCacheBegin's entries are valid.
+typedef struct {
+	uint32_t count, instances, first;
+	int32_t base;
+	uint32_t firstinstance;
+} alias_shadow_cmd_t;
+_Static_assert (sizeof (alias_shadow_cmd_t) == 20, "indexed indirect command");
+
+typedef struct alias_shadow_group_s {
+	aliasdraw_t draw;
+	alias_shadow_cmd_t commands[64];
+	int count, words;
+	struct {
+		float viewproj[6][16];
+		uint32_t data[2 + 6 * MAX_ALIAS_INSTANCES];
+	} faces;
+} alias_shadow_group_t;
+
+static void R_AliasSubmitShadows (void)
+{
+	alias_shadow_group_t *g = aliasfacebuf.group;
+	aliasdraw_t *a;
+	if (!g || !g->count)
+		return;
+
+	a = &g->draw;
+	a->d.state = &a->state;
+	a->d.block = a->clip;
+	a->d.storage = a->binds;
+	a->binds[ALIASBIND_INSTANCES].r = aliasfacebuf.instances;
+	a->binds[ALIASBIND_INSTANCES].r.size = (uint32_t) (sizeof (aliasglobal_t) + aliasfacebuf.rows * sizeof (aliasinstance_t));
+	a->binds[ALIASBIND_FACES].r = qvk_upload (&g->faces, (uint32_t) (sizeof (g->faces.viewproj) + g->words * sizeof (uint32_t)));
+	if (g->count == 1)
+	{
+		a->d.count = g->commands[0].count;
+		a->d.first = g->commands[0].first;
+		a->d.firstinstance = g->commands[0].firstinstance;
+	}
+	else
+	{
+		a->d.indirect = qvk_upload (g->commands, (uint32_t) (g->count * sizeof (g->commands[0])));
+		a->d.numindirect = (uint32_t) g->count;
+	}
+	qvk_constants (QVK_SET_NO_MOTION);
+	qvk_draw (a->c, &a->d);
+	aliasfacebuf.commands += g->count;
+	aliasfacebuf.submits++;
+	g->count = g->words = 0;
+}
+
+static qboolean R_AliasShadowCompatible (const aliasdraw_t *a, const aliasdraw_t *b)
+{
+	int i;
+	if (a->c != b->c || a->d.zrange != b->d.zrange || memcmp (&a->state, &b->state, sizeof (a->state)) ||
+		memcmp (a->clip, b->clip, sizeof (a->clip)) || a->d.vertices[0].buf.id != b->d.vertices[0].buf.id ||
+		a->d.indices.buf.id != b->d.indices.buf.id)
+		return false; // R_AliasMesh binds the entire vertex and index buffers
+	for (i = ALIASBIND_POSES; i < ALIASBIND_FACES; i++)
+		if (memcmp (&a->binds[i].r, &b->binds[i].r, sizeof (qvk_range)))
+			return false;
+	return true;
+}
+
+static qboolean R_AliasGroupShadow (aliasdraw_t *a, const aliashdr_t *hdr, int anim)
+{
+	alias_shadow_group_t *g = aliasfacebuf.group;
+	int i, need = 0;
+	uint32_t first;
+	byte *dst;
+
+	// A single mesh with a skin draws once, in either the solid or blended depth pass.
+	// Keep IQM, per-batch swing offsets, missing cache entries and the overflow path unchanged.
+	if (!g || ibuf.posed || (hdr->poseverttype != PV_QUAKE1 && hdr->poseverttype != PV_MD3) ||
+		hdr->nextsurface || !R_AliasSkinTexture (ibuf.ent, hdr, anim))
+		return false;
+	for (i = 0; i < ibuf.count; i++)
+	{
+		const aliasdepthentry_t *s = aliasfacebuf.slots[i];
+		if (!s || s->gen != aliasdepthgen || s->ent != aliasinstents[i] || !s->instok || s->smoothrows ||
+			!ENTALPHA_OPAQUE (aliasinstents[i]->alpha))
+			return false;
+		need += !s->gpurow;
+	}
+	if (aliasfacebuf.rows + need > aliasfacebuf.capacity)
+		return false;
+
+	if (g->count && (g->count == countof (g->commands) || g->words + 2 + a->d.instances > countof (g->faces.data) ||
+		!R_AliasShadowCompatible (&g->draw, a)))
+		R_AliasSubmitShadows ();
+	if (need)
+	{
+		// Append only. Earlier commands bind just the prefix that existed at their submission.
+		if (!aliasfacebuf.rows)
+			aliasfacebuf.instances = qvk_upload (NULL, (uint32_t) (sizeof (aliasglobal_t) + aliasfacebuf.capacity * sizeof (aliasinstance_t)));
+		dst = (byte *) qvk_ptr (aliasfacebuf.instances);
+		if (!dst)
+			return false;
+		if (!aliasfacebuf.rows)
+			memset (dst, 0, sizeof (aliasglobal_t)); // mesh offsets come from the command and face list
+		for (i = 0; i < ibuf.count; i++)
+		{
+			aliasdepthentry_t *s = aliasfacebuf.slots[i];
+			if (!s->gpurow)
+			{
+				memcpy (dst + sizeof (aliasglobal_t) + aliasfacebuf.rows * sizeof (aliasinstance_t), &ibuf.inst[i], sizeof (aliasinstance_t));
+				s->gpurow = ++aliasfacebuf.rows;
+			}
+		}
+	}
+
+	aliasfacebuf.uses += ibuf.count;
+	if (!g->count)
+		g->draw = *a; // rebind its self-pointers at submission
+	g->faces.data[g->words++] = ibuf.global.posebase;
+	g->faces.data[g->words++] = ibuf.global.fracbase;
+	first = (uint32_t) g->words;
+	for (i = 0; i < (int) a->d.instances; i++)
+	{
+		uint32_t face = aliasfacebuf.draws[i];
+		g->faces.data[g->words++] = (face & 0xffff0000u) | (uint32_t) (aliasfacebuf.slots[face & 0xffffu]->gpurow - 1);
+	}
+	g->commands[g->count++] = (alias_shadow_cmd_t) {
+		(uint32_t) hdr->numindexes, a->d.instances, (uint32_t) (hdr->eboofs / (intptr_t) sizeof (unsigned short)), a->d.base, first};
+	return true;
+}

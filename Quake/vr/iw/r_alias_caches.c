@@ -23,6 +23,13 @@ static unsigned char aliasinstfaces[MAX_ALIAS_INSTANCES];
 static struct {
 	float		viewproj[6][16];
 	uint32_t	draws[MAX_ALIAS_INSTANCES * 6];
+
+	// Layered shadows only. One light's ordered draws and this pass's immutable instance rows.
+	struct alias_shadow_group_s *group;
+	struct aliasdepthentry_s *slots[MAX_ALIAS_INSTANCES];
+	qvk_range instances;
+	int rows, capacity;
+	int uses, commands, submits, fallback; // vr_shadow_layered_check, last pass
 } aliasfacebuf;
 
 // QVR: the shadow maps' casters set up once a pass over the lights (R_AliasDepthCacheBegin/End, vr_lighting.cpp's
@@ -38,7 +45,7 @@ static struct {
 // other lights' batches; and the first eye's scene takes the pass's lerp and matrices for the same entities instead of
 // setting them up again (R_AliasTransformShared: R_AliasTransform is the same for a light and an eye). 0: only the
 // lerp and the matrix, as before.
-typedef struct {
+typedef struct aliasdepthentry_s {
 	const entity_t	*ent;
 	const qmodel_t	*model;
 	int			frame;
@@ -57,6 +64,7 @@ typedef struct {
 	int			smoothrows;
 	int			smoothat;
 	aliasinstance_t	inst;
+	int			gpurow; // 1 + the row in aliasfacebuf.instances, 0 until first used
 } aliasdepthentry_t;
 static aliasdepthentry_t	aliasdepthcache[ALIASDEPTH_CACHE_SIZE];
 static int					aliasdepthgen; // the pass's (0: none)
@@ -82,6 +90,8 @@ void R_AliasDepthCacheBegin (qboolean on)
 		aliasdepthgens = 1;
 	}
 	aliasdepthgen = on ? aliasdepthgens : 0;
+	aliasfacebuf.rows = 0; // the next light that needs rows takes a new frame allocation
+	aliasfacebuf.uses = aliasfacebuf.commands = aliasfacebuf.submits = aliasfacebuf.fallback = 0;
 	aliasdepthlast = 0;
 	// the swing rows are kept in the store the eyes' cache keeps its own in (cleared as the first eye begins): kept here
 	// only outside the eyes' modes (then cleared here: none kept), or in the first eye's (whose clearing came first)
@@ -104,6 +114,9 @@ void R_AliasDepthShare (int mode)
 
 void R_AliasDepthCacheStats (int *hits, int *misses)
 {
+	if (aliasfacebuf.commands || aliasfacebuf.fallback)
+		Con_DPrintf ("shadow group (last pass): instance rows %d -> %d (capacity %d), draws %d -> %d, %d fallback batches\n",
+			aliasfacebuf.uses, aliasfacebuf.rows, aliasfacebuf.capacity, aliasfacebuf.commands, aliasfacebuf.submits, aliasfacebuf.fallback);
 	*hits = aliasdepthhits;
 	*misses = aliasdepthmisses;
 	aliasdepthhits = aliasdepthmisses = 0;
