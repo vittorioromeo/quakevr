@@ -238,6 +238,9 @@ void debugDraw(int viewer);
 bool legGap(int player, int side, int part, const glm::vec3& at, float& gap);
 // That body's corners (world), at most `most`: how many.
 int legCorners(int player, int side, int part, glm::vec3* out, int most);
+// How far the boot of `player`'s tracked leg `side` (0 left) is from the box `lo`..`hi`, units (0: it touches it): the
+// boot as his client drew it, as far as the level lets it. Below 0: no such boot, or the walk's animation has the leg.
+[[nodiscard]] float bootGap(edict_t* player, int side, const glm::vec3& lo, const glm::vec3& hi);
 // vr_ragdoll_active_debug: the active ragdolls' targets (vr_ragactive.hpp debugDraw): drawn with or without the shapes.
 void activeRagdollDraw();
 // vr_debug_disarm (vr_disarmviz.cpp): part `bone` of edict `num`'s ragdoll, its shapes as wireframes (this frame's

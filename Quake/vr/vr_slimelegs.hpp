@@ -34,7 +34,8 @@ int  pendingImpulse();
 // Once per VR input frame. Returns a stock attack impulse or zero.
 int frame(bool interactive, bool allowed, float headYaw, float turnYaw, float drop);
 int sample(glm::vec3& push, glm::vec3& foot);
-// The drawn legs that push things now (Foot Contacts), from `origin`; the body was drawn `shift` ago (view::netDrawnShift).
+// The drawn legs that push things and press buttons now (Foot Contacts; through a strike without it too), from
+// `origin`; the body was drawn `shift` ago (view::netDrawnShift).
 void                contacts(VrLegs& out, const glm::vec3& origin, const glm::vec3& shift);
 bodytrack::Trunk    torso();
 bodytrack::FootAxes leg(

@@ -37,17 +37,40 @@ namespace
 {
 constexpr float legSink = 0.01f; // m: what is sunk deeper in a leg as its body is made, the leg passes through until clear
 
-// The part's corners in its own frame, m: the left leg's as sent, the right's their mirror image, as long as it is drawn.
-[[nodiscard]] b3HullData* legHull(const VrLegs& legs, int side, int part)
+using LegCorners = za::Array<glm::vec3, VrLegs::corners>;
+
+// The part's corners in its own frame, units: the left leg's as sent, the right's their mirror image, as long as it is
+// drawn.
+[[nodiscard]] LegCorners cornersOf(const VrLegs& legs, int side, int part)
 {
-    za::Array<b3Vec3, VrLegs::corners> points{};
+    LegCorners out{};
     for (int i = 0; i < VrLegs::corners; i++)
     {
-        const glm::vec3& c                = legs.shape[part][i];
-        points[static_cast<za::SizeT>(i)] = world->toM(
-            glm::vec3{c.x, side ? -c.y : c.y, c.z * legs.part[side][part].length});
+        const glm::vec3& c             = legs.shape[part][i];
+        out[static_cast<za::SizeT>(i)] = glm::vec3{c.x, side ? -c.y : c.y, c.z * legs.part[side][part].length};
+    }
+    return out;
+}
+
+[[nodiscard]] b3HullData* legHull(const VrLegs& legs, int side, int part)
+{
+    const LegCorners                   corners = cornersOf(legs, side, part);
+    za::Array<b3Vec3, VrLegs::corners> points{};
+    for (za::SizeT i = 0; i < corners.size(); i++)
+    {
+        points[i] = world->toM(corners[i]);
     }
     return b3CreateHull(points.data(), VrLegs::corners, VrLegs::corners);
+}
+
+// Where the part's joint is, as far as the level lets it: round where the player is now (the client drew it round where
+// he was a frame ago).
+[[nodiscard]] glm::vec3 placeOf(edict_t* player, const VrLegs& legs, int side, int part)
+{
+    const glm::vec3 org  = vec(player->v.origin);
+    const glm::vec3 pos  = org + legs.part[side][part].at;
+    const auto      wall = qvr::worldtrace::serverLine(org, pos, player);
+    return wall.startsolid || wall.fraction < 1.f ? glm::vec3{vec(wall.endpos)} : pos;
 }
 
 [[nodiscard]] bool sameShape(const World::LegBody& leg, const VrLegs& legs, int side, int part)
@@ -150,15 +173,8 @@ void syncLeg(World::LegBody& leg, edict_t* player, int num, const VrLegs* legs, 
         dropLeg(leg);
         return;
     }
-    // From where the player is now: the client drew it round where he was a frame ago.
-    const glm::vec3 org  = vec(player->v.origin);
-    glm::vec3       pos  = org + legs->part[side][part].at;
-    const glm::quat rot  = legs->part[side][part].rot;
-    const auto      wall = qvr::worldtrace::serverLine(org, pos, player);
-    if (wall.startsolid || wall.fraction < 1.f)
-    {
-        pos = vec(wall.endpos);
-    }
+    const glm::vec3 pos = placeOf(player, *legs, side, part);
+    const glm::quat rot = legs->part[side][part].rot;
     if (B3_IS_NULL(leg.body))
     {
         b3HullData* hull = legHull(*legs, side, part);
@@ -228,7 +244,11 @@ void syncLegs(edict_t* player, int num, float dt)
 {
     const bool  playing = !player->free && svs.clients[num - 1].active && player->v.health > 0.f;
     const auto* move    = playing ? qvr::server::clientMove(player) : nullptr;
-    auto&       bodies  = world->legs[static_cast<za::SizeT>(num)];
+    if (move && (move->legs.shown & VrLegs::striking))
+    {
+        move = nullptr; // (the strike's own blow pushes)
+    }
+    auto& bodies = world->legs[static_cast<za::SizeT>(num)];
     for (int i = 0; i < 2 * VrLegs::parts; i++)
     {
         World::LegBody& leg = bodies[static_cast<za::SizeT>(i)];
@@ -306,5 +326,34 @@ int legCorners(int player, int side, int part, glm::vec3* out, int most)
         out[i] = world->toU(b3TransformPoint(xf, points[i]));
     }
     return count;
+}
+
+float bootGap(edict_t* player, int side, const glm::vec3& lo, const glm::vec3& hi)
+{
+    constexpr int boot = VrLegs::parts - 1;
+    const auto*   move = world ? server::clientMove(player) : nullptr;
+    if (!move || !move->legs.own(side))
+    {
+        return -1.f;
+    }
+    const LegCorners                   corners = cornersOf(move->legs, side, boot);
+    const glm::vec3                    at      = placeOf(player, move->legs, side, boot) - lo;
+    const glm::quat                    rot     = move->legs.part[side][boot].rot;
+    za::Array<b3Vec3, VrLegs::corners> foot{};
+    for (za::SizeT i = 0; i < corners.size(); i++)
+    {
+        foot[i] = world->toM(at + rot * corners[i]);
+    }
+    za::Array<b3Vec3, 8> box{};
+    for (za::SizeT i = 0; i < box.size(); i++)
+    {
+        box[i] = world->toM((hi - lo) * glm::vec3{(i & 1) != 0, (i & 2) != 0, (i & 4) != 0});
+    }
+    b3DistanceInput in{};
+    in.proxyA    = {foot.data(), static_cast<int>(foot.size()), 0.f};
+    in.proxyB    = {box.data(), static_cast<int>(box.size()), 0.f};
+    in.transform = b3Transform_identity;
+    b3SimplexCache cache{};
+    return b3ShapeDistance(&in, &cache, nullptr, 0).distance * world->m2u;
 }
 } // namespace qvr::box3d

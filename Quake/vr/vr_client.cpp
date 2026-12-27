@@ -696,7 +696,8 @@ void poseMove(VrMove& move)
     // The monsters' senses (QC vr_stealth.qc): his lamp as lit and the light on him, as this client sees them.
     move.light = stealth::lightAt(move.origin);
     move.kick  = flatkick::sampleKick(ctx.index());
-    if (ctx.index() == 0 && !move.kick.flags && vrActive()) // (a kick is its own blow, not a push)
+    // (The kick key's kick is its own blow, not a push.)
+    if (ctx.index() == 0 && (!move.kick.flags || move.kick.tracked()) && vrActive())
     {
         slimelegs::contacts(move.legs, move.origin, view::netDrawnShift(move.origin));
     }

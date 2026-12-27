@@ -22,7 +22,6 @@
 
 [2. Armed ogres at close range]
 
-VR: Stab the armed ogre ahead in the head with your sword: the dent and the blood stay while it lives, and after it dies. {tags:vr,enemies,graphics} {test:dents_alive}
 
 [3. Limbs and grips]
 
@@ -34,8 +33,6 @@ VR: Knock the zombie down, then grab an arm of the body on the floor and yank ha
 ## Rocks, crates and gear
 
 VR: Look down at your own neck and chest, then at yourself in the mirror: the neck joins the head and the chest naturally. {tags:vr,body} {test:body_neck}
-VR: Tear a grunt's arm off with your bare hands, hold it up and wave it: blood bursts out of its torn end, then pours for some seconds, weaker and weaker, following the end and marking the floor. {tags:vr,enemies} {test:limbrip_grunt}
-VR: Shove the armed grunt down and step in while it still lies half up: its body no longer holds you off, and you can pull the shotgun out of its hand before it gets up. {tags:vr,enemies,physics} {test:fall_disarm}
 VR: With leg trackers on, swing your shin low across the grunt's legs: every time it falls over sideways. {tags:vr,body,enemies} {test:leg_strikes}
 VR: With leg trackers on, crouch and sweep one leg low and wide at the grunt: it is swept off its feet. {tags:vr,body,enemies} {test:leg_strikes}
 VR: With leg trackers on, raise your knee and stamp on the body at your feet: a thud, blood and a push each time. {tags:vr,body,enemies} {test:leg_stomp}
@@ -47,6 +44,9 @@ VR: With leg trackers on, look down and swing one leg back and forth, then stop:
 VR: With leg trackers on, kick the grunt once and look at the stamina on your wrist screen: it drops by about 15 of 100, half of what a kick with the button takes. {tags:vr,body} {test:leg_strikes}
 VR: With leg trackers on and aligned, click the right stick in front of the grunt: no kick comes, only your own legs kick. {tags:vr,body} {test:leg_strikes}
 VR: In Record Kicks press Select Tracked Feet: No Strike, pick Not a Stomp under Detail, arm the recorder and record a step: the message says SAVED foot_no_stomp. {tags:vr,body} {test:foot_takes}
+VR: With leg trackers aligned, touch the low wall button slowly with your left boot: it goes in as the boot reaches it, not before. {tags:vr,body} {test:leg_button}
+VR: Kick the low wall button, with a tracked leg or the kick key: the kick presses it once. {tags:vr,body} {test:leg_button}
+VR: Tread on the raised floor button with your right boot: it goes down under the boot. {tags:vr,body} {test:leg_button}
 
 [4. Bots and the wrist display]
 

@@ -9,6 +9,7 @@
 #include "game_consts.h"
 #include "decls/vr_melee.h"
 #include "decls/vr_armedgrunt.h"
+#include "decls/base.h"
 #include "decls/combat.h"
 #include "decls/frikbot.h"
 #include "decls/vr.h"
@@ -3828,6 +3829,10 @@ void VR_FlatShove (float xHand, float xBoth)
 		lineFrom = glm::vec3 (self->origin.x, self->origin.y, at.z);
 		lineTo = at + fwd * (G->VR_BLADE_FROM_AXE_ * m2u * G->vr_bash_reach_mul + 2.0f);
 	}
+	if (kick)
+	{
+		qc::VR_Buttons_FootStrike (self, lineFrom, lineTo);
+	}
 	// The kick's contact (a wall, a brush, a prop's mesh) when no monster took it: a melee hit there (VR_FlatKick_Strike).
 	const qvr::flatkick::Contact
 	    contact = QI (hits)
@@ -4012,6 +4017,7 @@ void VR_FlatStomp ()
 	const float pitch = qvr::flatkick::trackedFlags (G->self.ed ()) ? 80.0f : self->v_viewangle.x;
 	const qvr::flatkick::Stomp s = qvr::flatkick::stompAim (G->self.ed (), yaw, pitch);
 	self.set (&qfields::vr_blow_time, G->time); // (bullet time's screen tap: vr_bullettime_tap_blow_quiet)
+	qc::VR_Buttons_FootStrike (self, s.at + glm::vec3 (0.0f, 0.0f, 24.0f), s.at);
 	float cost = qbi::cvar_hget (G->cvarh_vr_shove_stamina_cost_2h) * qbi::max_ (0.0f, qvr::vr_flat_kick_stamina.value) *
 	             qc::clamp (qvr::vr_flat_kick_stomp_stamina.value, 0.0f, 10.0f) *
 	             qvr::flatkick::trackedStaminaMul (G->self.ed ());
