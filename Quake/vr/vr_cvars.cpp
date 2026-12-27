@@ -1491,6 +1491,9 @@ const cvar_t* dedicatedClientCvar(const char* name)
 // an "Unknown command" (cmd.c asks here); the line is dropped quietly and the next config write leaves it out. Names
 // gone before 1.0.1 (in its own list; no 1.0.1 config has them) went with the migration's cut at 1.0.1 (2026-11-08).
 constexpr const char* retiredCvars[] = {
+    // Removed with the old renderer. These lines can still occur in a saved config.
+    "gl_compress_textures",
+    "vr_gl_mediump",
     // 2026-12-25 (coopsync): the other players' holstered guns are always placed on their bodies (their places aren't sent)
     "vr_drill_sound_old",
     "vr_mp_holsters_on_body",
