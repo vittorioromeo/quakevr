@@ -21,6 +21,7 @@
 #include "vr_rig2.hpp"
 #include "vr_rig2_armed.hpp"
 #include "vr_agarms.hpp"
+#include "vr_asset_cache.hpp"
 #include "vr_agbody.hpp"
 #include "vr_animsmooth.hpp"
 #include "vr_agfeet.hpp"
@@ -41,6 +42,9 @@
 #include "host.h"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Macros.hpp"
+#include "Zancle/Algorithm/Copy.hpp"
+#include "Zancle/Base/Memcmp.hpp"
+#include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/PtrDiffT.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strchr.hpp"
@@ -170,6 +174,27 @@ struct ArmStats
 };
 ArmStats armStats;
 int liveSplined = 0, liveBlended = 0; // (posedSmooth: drawn along the spline, between two poses; vr_rig2_live_check)
+
+// Main thread only, before any entity's layers, kicks, feet or arms. The immutable
+// authored rigs have this same asset lifetime (retireAuthored keeps old rigs alive).
+struct BasePose
+{
+    const ragdoll::Rig* rig{nullptr};
+    za::U32             blendBits{0};
+    int                 poses[4]{};
+    bool                splined{false};
+    rigpose::Spline     spline;
+    rigpose::Rigid      bones[ragdoll::maxBones];
+};
+struct BasePoses
+{
+    za::Vector<BasePose> slots;
+    auto                 members()
+    {
+        return mem::list(slots);
+    }
+};
+mem::AssetCache<BasePoses> basePoses{"authored base poses"};
 
 // The authored bones' indices of a side (0 right, 1 left), the rig's (by name, once per rig).
 struct Side
@@ -663,16 +688,55 @@ void posedSmooth(const entity_t*     e,
 {
     // (r_lerpmodels 3: its bones along the animation smoothing's spline through four poses, each bone's turn about its
     // joint carried by its parent: rigpose::along, the old path's limbs; else between the lerp's two)
-    int             poses[4];
+    // Keep splineOf's per-entity history even on hits. Compare its actual keys and coefficients.
+    int             poses[4]{};
     rigpose::Spline s;
-    if (animsmooth::splineOf(e, hdr, pose1, pose2, blend, poses, s.w, s.rot))
+    const bool      splined = animsmooth::splineOf(e, hdr, pose1, pose2, blend, poses, s.w, s.rot);
+    if (splined)
     {
-        rigpose::along(rig, poses, s, 0u, out);
         liveSplined++;
+    }
+    else
+    {
+        liveBlended++;
+        poses[1] = pose1;
+        poses[2] = pose2;
+    }
+
+    constexpr unsigned slotBits = 7;
+    if (basePoses.slots.empty())
+    {
+        basePoses.slots.resize(1u << slotBits);
+    }
+    za::U32 bits = 0;
+    static_assert(sizeof(bits) == sizeof(blend));
+    if (pose1 != pose2) // posedBetween uses exactly zero for a single pose
+    {
+        ZA_MEMCPY(&bits, &blend, sizeof(bits));
+    }
+    const auto    id   = static_cast<za::U32>(reinterpret_cast<za::SizeT>(&rig) >> 4);
+    const za::U32 hash = (id + static_cast<za::U32>(pose1) * 257u + static_cast<za::U32>(pose2)) ^ bits;
+    BasePose&     p    = basePoses.slots[(hash * 2654435761u) >> (32 - slotBits)];
+    if (p.rig == &rig && p.blendBits == bits && p.splined == splined && !ZA_MEMCMP(p.poses, poses, sizeof(poses)) &&
+        (!splined || (!ZA_MEMCMP(p.spline.w, s.w, sizeof(s.w)) && !ZA_MEMCMP(p.spline.rot, s.rot, sizeof(s.rot)))))
+    {
+        za::copy(p.bones, p.bones + rig.numBones, out);
         return;
     }
-    posedBetween(rig, pose1, pose2, blend, out);
-    liveBlended++;
+    if (splined)
+    {
+        rigpose::along(rig, poses, s, 0u, out);
+    }
+    else
+    {
+        posedBetween(rig, pose1, pose2, blend, out);
+    }
+    p.rig       = &rig;
+    p.blendBits = bits;
+    p.splined   = splined;
+    p.spline    = s;
+    ZA_MEMCPY(p.poses, poses, sizeof(poses));
+    za::copy(out, out + rig.numBones, p.bones);
 }
 
 namespace

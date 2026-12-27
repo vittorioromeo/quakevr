@@ -37,6 +37,7 @@ Quake/vr/vr_humlook_server.cpp|published SharedWorld One reliable broadcast base
 Quake/vr/vr_mpavatar_server.cpp|received PerConnection Calibration for each connected player, replicated to observers.
 Quake/vr/vr_agarmor_server.cpp|published SharedWorld Reliable armour state shared by active clients and join snapshots for this map.
 Quake/vr/vr_portals_gates.cpp|clients PerConnection Each player retains their own exit side and unsent crossing turn until disconnect or map change.
+Quake/vr/vr_rig2_game.cpp|basePoses AssetCache Authored bones use immutable rig data and exact interpolation inputs shared across seats, before any entity-specific adjustments.
 Quake/vr/vr_rig2_files.cpp|catalog AssetCache Authored skeletons and missing-file results are keyed by model name in the mounted game.
 Quake/vr/vr_rig2.cpp|boneBoxes Cache Boxes of the shared models rest vertices, by rig and model.
 Quake/vr/vr_rigdata.cpp|registry AssetCache Animation tracks are shared model assets loaded from game files, independent of playback.
