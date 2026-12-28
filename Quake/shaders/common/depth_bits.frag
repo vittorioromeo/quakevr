@@ -7,5 +7,6 @@ QVR_BLOCK
 layout(location = 0) out uvec4 Bits;
 void main()
 {
-    Bits = uvec4(floatBitsToUint(texelFetch(Depth, ivec2(QVR_FRAGCOORD.xy), Level).r), 0u, 0u, 0u);
+    ivec2 pixel = ivec2(QVR_FRAGCOORD.xy);
+    Bits = uvec4(floatBitsToUint(texelFetch(Depth, pixel, Level).r), 0u, 0u, 0u);
 }

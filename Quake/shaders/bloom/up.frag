@@ -24,7 +24,8 @@ vec3 TapOwn(vec2 uv) { return texture(Own, vec3(clamp(uv, OwnDrawn.xy, OwnDrawn.
 void main()
 {
     vec2 invOwn = 1.0 / vec2(textureSize(Own, 0).xy);
-    vec2 uv = QVR_FRAGCOORD.xy * invOwn;
+    vec2 pixel = QVR_FRAGCOORD.xy;
+    vec2 uv = pixel * invOwn;
     vec2 su = uv * SmallerScale;
     vec2 o = Params.zw * Params.x;
     if(Soft > 0.0) // the tent wider by the blur's variance (2 Soft own texels squared; the tent's: 2 spread squared)
@@ -43,7 +44,7 @@ void main()
     }
     else
     {
-        own = texelFetch(Own, ivec3(ivec2(QVR_FRAGCOORD.xy), QVR_VIEW), 0).rgb;
+        own = texelFetch(Own, ivec3(ivec2(pixel), QVR_VIEW), 0).rgb;
     }
     c = c * (Extra.x / 16.0) + own * Params.y;
     if(Extra.y > 0.0)

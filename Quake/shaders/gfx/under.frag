@@ -7,7 +7,8 @@ QVR_BLOCK
 layout(location = 0) out vec4 result;
 void main()
 {
-    result = texelFetch(Under, ivec3(ivec2(QVR_FRAGCOORD.xy), QVR_VIEW), 0);
+    ivec2 pixel = ivec2(QVR_FRAGCOORD.xy);
+    result = texelFetch(Under, ivec3(pixel, QVR_VIEW), 0);
     if(result == vec4(0.0))
         discard;
 }
