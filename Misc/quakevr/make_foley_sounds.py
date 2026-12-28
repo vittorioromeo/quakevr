@@ -8,8 +8,8 @@
 #                         script, Misc/quakevr/foley/reload_mag_in_recorded.wav, so a rerun needs no source) with the
 #                         body of the old synthesised one under it (mag_in_blend())
 #   reload_empty.wav      the ammo pouch found empty (QC vr_reload.qc; a hand meeting flat, empty leather)
-#   reload_full.wav       the last shell in, the tube full (QC vr_reload.qc, vr_revolver.qc): layered under the last insert's
-#                         bright click (reload_shell_in*.wav), so a dull, low thump: the weight, not another click
+#   reload_full.wav       the last shell in. A second knock follows the recorded thump so the full cue is
+#                         audible over the insert (issue #92). See full_blend().
 #   flashlight_attach.wav, flashlight_detach.wav  the flashlight's clamp latching onto a gun, and unlatched off it
 #                         (vr_magholster.cpp). The attach is the detach played backwards, ending on its latch (his ask
 #                         2026-12-07: "for consistency"; attach_from_detach(): made from the shipped flashlight_detach.wav)
@@ -33,7 +33,7 @@
 #
 # Usage: python Misc/quakevr/make_foley_sounds.py <folder of decoded WAVs> [out folder, default quakevr/sound/vr]
 #                                               [--only name.wav,name.wav]  (just these: the other sources not needed)
-# The two made from files in the repository (flashlight_attach.wav, reload_mag_in.wav) run after the cuts.
+# The sounds made from files in the repository run after the cuts.
 #
 # Each: cut at the times in CUTS (the source's seconds), high-passed at 30 Hz (first order), optionally low-passed, faded in
 # over its first 3 ms and out over its last 30 ms (cosines), then brought to the A-weighted loudness of the synthesised file it
@@ -69,13 +69,13 @@ CUTS = (
     # (to FOLEY: mag_in_blend()'s recording; the catch's click peaks at 1.239 s)
     ("reload_mag_in_recorded.wav", "fs_171209", 44100, 1.185, 0.30, 0, -12.1, 0),
     ("reload_empty.wav", "dropLeather", 22050, 0.112, 0.25, 0, -19.3, 0),
-    ("reload_full.wav", "bookPlace2", 22050, 0.024, 0.26, 1500, -14.4, 0),
+    ("reload_full_recorded.wav", "bookPlace2", 22050, 0.024, 0.26, 1500, -14.4, 0),
     ("flashlight_detach.wav", "metalClick", 44100, 0.030, 0.37, 0, -19.4, 0),
     # the button pressed (0.000 s) and let go (0.108 s), each ~25 ms; at the synthesised clicks' levels
     ("flashlight_on.wav", "switch_002", 44100, -0.005, 0.165, 0, -20.0, 1),
     ("flashlight_off.wav", "switch_002", 44100, -0.005, 0.165, 0, -18.3, -1),
 )
-IN_FOLEY = ("reload_mag_in_recorded.wav",)
+IN_FOLEY = ("reload_mag_in_recorded.wav", "reload_full_recorded.wav")
 
 # flashlight_attach.wav: the detach backwards from where its tail is 50 dB under its loudest to the latch's onset (its
 # first sample within 20 dB of the loudest), at the replaced attach's level
@@ -170,6 +170,25 @@ def attach_from_detach(detach_path):
     return fade(y, rate, FADE_OUT, FADE_IN), rate  # (the tail now leads in: the long fade first)
 
 
+def full_blend(recorded_path):
+    """Keep the recorded hit. Let the follower knock after the shell's latch (80 ms on all three takes)."""
+    y, rate = load(recorded_path)
+    assert rate == SYNTH_RATE
+    # The second knock of the original reload_full, with a shorter tail so it fits the same 260 ms cue.
+    start = round(0.125 * rate)
+    rng = random.Random(641)
+    lp = OnePole(2000)
+    knock = ((620, 0.9, 0.009), (980, 0.6, 0.006), (1450, 0.3, 0.004), (330, 0.6, 0.02))
+    phase = [0.0]
+    for i in range(start, len(y)):
+        t = (i - start) / rate
+        hit = partials(t, 0.86, knock) * min(1.0, t / 0.0004)
+        hit += rng.uniform(-1, 1) * math.exp(-t / 0.003) * 0.4
+        hit += thud(t, phase, 55.0, 90.0, 0.045) * 0.9
+        y[i] += 0.72 * math.tanh(lp(hit) * 1.7)
+    return fade(y, rate), rate
+
+
 def synth_mag_in():
     """The synthesised magazine insert reload_mag_in.wav was until soundpass (make_sounds.py's, 22050 Hz): a short slide
     of steel on steel, then at 0.05 s the catch snapping over (a hard click) and the magazine knocking home."""
@@ -262,7 +281,9 @@ def main():
     for name, make, arg, target in (("flashlight_attach.wav", attach_from_detach,
                                      os.path.join(out_dir, "flashlight_detach.wav"), ATTACH_TARGET),
                                     ("reload_mag_in.wav", mag_in_blend, os.path.join(FOLEY, "reload_mag_in_recorded.wav"),
-                                     MAG_IN_TARGET)):
+                                     MAG_IN_TARGET),
+                                    ("reload_full.wav", full_blend, os.path.join(FOLEY, "reload_full_recorded.wav"),
+                                     -14.4)):
         if only is not None and name not in only:
             continue
         y, rate = make(arg)

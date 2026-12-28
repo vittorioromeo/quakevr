@@ -20,7 +20,7 @@
 #   reload_pouch.wav  immersive reloading (QC vr_reload.qc): a shell taken from the front ammo pouch or put back (soft
 #                 leather's grainy rustle, shells nudging, muted); (the shell pushed into the shotgun's port,
 #                 reload_shell_in*.wav: recorded, cut by make_reload_shell_sounds.py; the pouch found empty and the tube
-#                 full, reload_empty.wav and reload_full.wav: recorded, cut by make_foley_sounds.py)
+#                 full, reload_empty.wav and reload_full.wav: made by make_foley_sounds.py)
 #   reload_blocked.wav  a shell held to a full shotgun (the gate's dry click: it won't open)
 #   pack_full.wav  a box put away while full up of it (QC vr_carry.qc VR_Carry_FullCue): a dull falling double pat on a
 #                 stuffed pack

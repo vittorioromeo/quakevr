@@ -22,10 +22,8 @@
 # clicks' energy is above 11 kHz, which 22050 Hz would lose), faded in over its first 15 ms and out over its last
 # 30 ms (cosines), brought to the A-weighted loudness of the synthesised insert it replaces (-14.6 dB over its loud
 # frames, those within 20 dB of the loudest; Quake's weapons/guncock.wav: -18.1) with the latch's click rounded off
-# under -1 dBFS by make_burst_sounds.py's soft knee. The "full" cue (reload_full.wav, a low double knock) and the
-# "can't" click (reload_blocked.wav) stay synthesised (make_sounds.py): the full knock layers under the last insert's
-# click, giving the bright recording weight; the takes' "Shell in Chamber" slide-close is a long bright triple click
-# that would smear it and sounds like the action being cycled.
+# under -1 dBFS by make_burst_sounds.py's soft knee. The full cue (make_foley_sounds.py) adds a low knock
+# after the last insert's click. The blocked click (reload_blocked.wav) is made by make_sounds.py.
 
 import os
 import struct
